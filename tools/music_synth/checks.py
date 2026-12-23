@@ -6,6 +6,7 @@
     leaps       after a leap of more than a fifth the tune turns back, or it was a chord's own step
     parallels   no fifths or octaves in a row between the tune and the bass (style "organum" may)
     dissonance  a second, seventh or tritone against the bass is a passing note, a held-over one, or marked with !
+    harmony     a chord with a false fifth in a figure is written as one ("2d")
     bounds      60 to 150 s (a tavern tune 35 s and more), four sections or more, two or more different ones, silence at the end
 """
 from __future__ import annotations
@@ -184,14 +185,14 @@ def dissonance(p: sc.Piece) -> list[str]:
                     continue
                 i = up.index(u)
                 before, after = up[i - 1] if i else None, up[i + 1] if i + 1 < len(up) else None
-                step_in = before is not None and abs(u.midi - before.midi) <= 2
-                step_out = after is not None and abs(after.midi - u.midi) <= 2
+                step_in = before is not None and abs(u.step - before.step) == 1
+                step_out = after is not None and abs(after.step - u.step) == 1
                 if u.at == t and u.dur <= 1 and (step_in and step_out or u.dur <= Fr(1, 2) and (step_in or step_out)):
                     continue                                          # passing by, or a neighbour
                 if u.at < t and step_out:
                     continue                                          # held over, and goes down or up a step
                 j = lo.index(b)
-                if b.at == t and b.dur <= 1 and j and j + 1 < len(lo) and abs(lo[j - 1].midi - b.midi) <= 2 and abs(lo[j + 1].midi - b.midi) <= 2:
+                if b.at == t and b.dur <= 1 and j and j + 1 < len(lo) and abs(lo[j - 1].step - b.step) == 1 and abs(lo[j + 1].step - b.step) == 1:
                     continue                                          # the bass passes
                 if p.doc.get("drone") and b.dur >= p.bar and u.dur <= 1 and (step_in or step_out):
                     continue                                          # over a lying drone
@@ -209,7 +210,20 @@ def bounds(p: sc.Piece) -> list[str]:
     return out
 
 
-ALL = (ranges, density, ends, leaps, parallels, dissonance, bounds)
+def harmony(p: sc.Piece) -> list[str]:
+    """A broken or held chord whose fifth is not one, in a figure: only where the chord line says so ("2d")."""
+    out = []
+    sections = sc.sections_of(p.doc)
+    used = {e["sec"] for e in p.doc["order"] for v in e.values() if isinstance(v, str) and v.startswith("@")}
+    for name in sorted(used):
+        for at, _, root, kind in sc.chords(sections[name]["chords"], p.bar):
+            gap = sc.semitones(root + 4, "", p.mode) - sc.semitones(root, "", p.mode)
+            if gap != 7 and kind != "d":
+                out.append(f"harmony: {name} bar {int(at / p.bar) + 1}: the chord on {root + 1} has a fifth of {gap} semitones")
+    return out
+
+
+ALL = (ranges, density, ends, leaps, parallels, dissonance, harmony, bounds)
 
 
 def check(p: sc.Piece) -> list[str]:

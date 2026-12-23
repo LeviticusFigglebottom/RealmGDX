@@ -1,0 +1,46 @@
+{
+ "format": "realm-score/1",
+ "id": "council",
+ "title": "The Long Table",
+ "about": "a council sits: a low string asks, another answers, nobody is in a hurry to agree",
+ "seed": 43,
+ "tonic": "A",
+ "mode": "aeolian",
+ "meter": "4/4",
+ "bpm": 80,
+ "room": "hall",
+ "lufs": -23,
+ "form": "A A B A coda; the first line always asks",
+ "players": {
+  "viol": {"instrument": "low_fiddle", "role": "lead", "octave": 3, "pan": -0.3, "gain": 0},
+  "fiddle": {"instrument": "fiddle", "role": "second", "octave": 3, "pan": 0.35, "gain": -3},
+  "lute": {"instrument": "lute", "role": "figure", "octave": 2, "pan": 0.1, "gain": -4},
+  "low": {"instrument": "low_fiddle", "role": "bass", "octave": 2, "pan": 0, "gain": -4},
+  "organ": {"instrument": "organ", "role": "pad", "octave": 3, "pan": 0, "gain": -13}
+ },
+ "figures": {"count": "r - f - R - f -", "held": "r+f"},
+ "sections": {
+  "A": {
+   "bars": 8,
+   "tune": "1q 5q. 6e 5q | 3q 2h. /? | -q (3 4 5) | (4q 3) 2h /? | 1q 5q. 6e 1'q | (7q 6) 5h | (4q 3) 2 7, | 1w /",
+   "second": "1h 1 | 7,w | 1h 1 | 2h 7, | 1h 3 | 2h 1 | 1h 7, | 1w /",
+   "bass": "1w | 5w | 6h 1 | 2h 5 | 1h 3 | 5h 3 | 4h 5 | 1w /",
+   "chords": "1 5 6_1 7_5 1_3 5_3 4_5 1o"
+  },
+  "B": {
+   "bars": 8,
+   "tune": "5q 5 6 5 | 7h 5 | 4q 4 5 4 | 6h 4 /? | (3q 4 5 6) | (7q 1') 2'h | (1'q 7 6 5) | 5w /?",
+   "second": "3q 3 4 3 | 5h 3 | 2q 2 3 2 | 4h 2 | (1q 2 3 4) | (5q 5) 4h | (3q 2) 1 3 | 2w /?",
+   "bass": "1h 4q 3 | 3h 3 | 2h 1q 2 | 4h 2 | 6h 3 | 5h 7 | 6h 4q 1 | 5w /?",
+   "chords": "1:2_4:1_3:1 3 7 4_7 6_3 5_7 6:2_4:1_1:1 5"
+  },
+  "coda": {"bars": 4, "tune": "1q 5q. 6e 5q | 3q 2h. /? | (2h 7,) | 1w /", "second": "1h 1 | 7,w | 7,h 7, | 1w /", "bass": "1w | 5w | 5h 5 | 1w /", "chords": "1 5 5 1o"}
+ },
+ "order": [
+  {"sec": "A", "viol": "tune", "dyn": "mp"},
+  {"sec": "A", "mark": "A2", "viol": "tune", "fiddle": "second", "lute": "@count", "low": "bass", "dyn": "mp"},
+  {"sec": "B", "fiddle": "tune", "viol": "second", "lute": "@count", "low": "bass", "organ": "@held-", "dyn": "mf", "bpm": 88},
+  {"sec": "A", "mark": "A3", "viol": "tune", "fiddle": "second", "low": "bass", "organ": "@held-", "dyn": "mf"},
+  {"sec": "coda", "viol": "tune", "fiddle": "second", "low": "bass", "dyn": "p", "rit": 0.7}
+ ]
+}

@@ -155,9 +155,9 @@ def sound(name: str) -> tuple[sc.Piece, dict[str, np.ndarray]]:
     return p, finish(p, mix(p))
 
 
-def encode(x: np.ndarray, path: Path, mono: bool, rate: int, quality: float) -> int:
+def encode(x: np.ndarray, path: Path, mono: bool, rate: int, quality: float, spread: bool = True) -> int:
     path.parent.mkdir(parents=True, exist_ok=True)
-    y = np.mean(x, axis=1)[:, None] * math.sqrt(2.0) if mono else x
+    y = np.mean(x, axis=1)[:, None] * (math.sqrt(2.0) if spread else 1.0) if mono else x
     y = np.clip(y, -0.98, 0.98)
     pcm = np.round(y * 32767.0).astype("<i2").tobytes()
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", str(SR), "-ac", str(y.shape[1]), "-i", "-", "-map_metadata", "-1",
@@ -192,8 +192,8 @@ def make(name: str) -> tuple[str, list[dict], str]:
     told = []
     lines = rows(p, parts)
     for row, (layer, x) in zip(lines, parts.items()):
-        mono = bool(p.doc.get("mono", False))
-        size = encode(x, OUT / (row["name"] + ".ogg"), mono, q["rate"], q["quality_mono"] if mono else q["quality"])
+        mono = bool(p.doc.get("mono", False)) or layer == "drums"
+        size = encode(x, OUT / (row["name"] + ".ogg"), mono, q["rate"], q["quality_mono"] if mono else q["quality"], layer == "main")
         told.append(f"{row['name']}: {row['seconds']} s, {k.lufs(x):.1f} LUFS, peak {k.peak_db(x):.1f} dB, {size // 1024} KiB")
     return name, lines, "\n".join(told)
 

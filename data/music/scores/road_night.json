@@ -1,0 +1,44 @@
+{
+ "format": "realm-score/1",
+ "id": "road_night",
+ "title": "Lantern and Hedge",
+ "about": "the road by night: the same way out in the minor, slower; one low string and a lute, somebody hums",
+ "seed": 32,
+ "tonic": "E",
+ "mode": "dorian",
+ "meter": "6/8",
+ "bpm": 62,
+ "room": "open",
+ "lufs": -23,
+ "form": "intro A B A coda; A is the day's road in another mode",
+ "players": {
+  "viol": {"instrument": "low_fiddle", "role": "lead", "octave": 3, "pan": -0.1, "gain": 0},
+  "hum": {"instrument": "hum", "role": "pad", "octave": 4, "pan": 0.25, "gain": -6, "far": 1.6},
+  "lute": {"instrument": "lute", "role": "figure", "octave": 3, "pan": -0.35, "gain": -1},
+  "low": {"instrument": "low_fiddle", "role": "bass", "octave": 3, "pan": 0.15, "gain": -8}
+ },
+ "figures": {"drip": "r - f R - T", "held": "r+f"},
+ "sections": {
+  "intro": {"bars": 4, "chords": "1o 7 4 1o"},
+  "A": {
+   "bars": 8,
+   "tune": "(1e 2 3) 5q 6e | 5q. 1'q. | (7e 6 5) 6q 5e | 3q. 2q. /? | (1e 2 3) 5q 6e | (5q 3e) (4q 2e) | (3e 2 1) (2q 7,e) | 1h. /",
+   "bass": "1q. 1 | 1q. 4, | 4,q. 2 | 1q. 5, | 1q. 1 | 1q. 2 | 1q. 5, | 1,h. /",
+   "chords": "1 1_4 4_2 1_5 1 1_2 1_5 1o"
+  },
+  "B": {
+   "bars": 8,
+   "tune": "5q. 1'q. | (7q 6e) 5q. | (6q 5e) 4q. | 3h. /? | 5q. 1'q. | (2'q 1'e) 7q. | (6e 5 4) 5q 3e | 2h. /?",
+   "bass": "3,q. 4, | 5,q. 3, | 4,q. 2 | 1h. | 3,q. 4, | 7,q. 5, | 4,q. 1 | 5,h. /?",
+   "chords": "3_4 5_3 4_2 1 3_4 7_5 4_1 5"
+  },
+  "coda": {"bars": 4, "tune": "(1e 2 3) 5q 6e | 5q. 3q. | 2h. | 1h. /", "bass": "1q. 1 | 1q. 1 | 5,h. | 1,h. /", "chords": "1 1o 5 1o"}
+ },
+ "order": [
+  {"sec": "intro", "lute": "@drip", "dyn": "p"},
+  {"sec": "A", "viol": "tune", "lute": "@drip", "low": "bass-", "dyn": "mp"},
+  {"sec": "B", "viol": "tune", "lute": "@drip", "hum": "@held-", "low": "bass", "dyn": "mp"},
+  {"sec": "A", "mark": "A2", "viol": "tune", "hum": "@held-", "lute": "@drip", "low": "bass-", "dyn": "mp"},
+  {"sec": "coda", "viol": "tune", "lute": "@drip", "low": "bass", "dyn": "p", "rit": 0.65}
+ ]
+}

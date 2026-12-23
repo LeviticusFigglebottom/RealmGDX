@@ -1,0 +1,58 @@
+{
+ "format": "realm-score/1",
+ "id": "road_day",
+ "title": "The Way Out",
+ "about": "the road by day: home's tune walked backwards, a fiddle and a flute over a lute, at a walker's pace",
+ "seed": 31,
+ "tonic": "G",
+ "mode": "mixolydian",
+ "meter": "6/8",
+ "bpm": 90,
+ "room": "open",
+ "lufs": -22,
+ "most_a_second": 16,
+ "form": "intro A A B A C A coda; C remembers home once, in the middle of the way",
+ "players": {
+  "fiddle": {"instrument": "fiddle", "role": "lead", "octave": 4, "pan": -0.1, "gain": 0},
+  "flute": {"instrument": "flute", "role": "second", "octave": 4, "pan": 0.35, "gain": -3},
+  "lute": {"instrument": "lute", "role": "figure", "octave": 3, "pan": -0.4, "gain": -2},
+  "low": {"instrument": "low_fiddle", "role": "bass", "octave": 3, "pan": 0.1, "gain": -7},
+  "drum": {"instrument": "frame_drum", "role": "drum", "octave": 3, "pan": 0.15, "gain": -13}
+ },
+ "figures": {"walk": "r f R f T f", "wide": "r+f R T R f R", "step": "Dq Ke Tq Ke"},
+ "sections": {
+  "intro": {"bars": 4, "chords": "1 1 7 1"},
+  "A": {
+   "bars": 8,
+   "tune": "(1e 2 3) 5q 6e | 5q. 1'q. | (7e 6 5) 6q 5e | 3q. 2q. /? | (1e 2 3) 5q 6e | (5q 3e) (4q 2e) | (3e 2 1) (2q 7,e) | 1h. /",
+   "second": "1q. 3q 4e | 3q. 3q. | 4q 3e 4q 2e | 1q. 7,q. /? | 1q. 3q 4e | 3q 1e 2q 7,e | 1q. 7,q 5,e | 5,h. /",
+   "bass": "1q. 1 | 1q. 6, | 4,q. 2 | 1q. 5, | 1q. 1 | 1q. 2 | 6,q. 5, | 1,h. /",
+   "chords": "1 1_6 4_2 1_5 1 1_2 6_5 1o"
+  },
+  "B": {
+   "bars": 8,
+   "tune": "6q. 1'q. | (7q 6e) 5q. | (4q 5e) (6q 4e) | 5h. /? | 6q. 2'q. | (1'q 7e) 6q. | (5e 4 3) 4q 2e | 5h. /?",
+   "second": "4q. 6q. | (5q 4e) 3q. | (2q 3e) (4q 2e) | 3h. | 4q. 4q. | (3q 2e) 1q. | (3e 2 1) 7,q 7,e | 7,h. /?",
+   "bass": "4,q. 4, | 7,q. 1 | 2q. 4, | 1h. | 4,q. 2 | 6,q. 4, | 1q. 2 | 5,h. /?",
+   "chords": "4 7_1 2_4 1 4_2 6_4 1_2 5"
+  },
+  "C": {
+   "bars": 8,
+   "tune": "1q. 5q. | (6q 5e) 3q. | 2q. 1q. /? | (1q 2e) (3q 5e) | 6q. 5q. | (1'q 6e) (5q 3e) | (2e 3 2) 7,q. | 1h. /",
+   "second": "3q. 3q. | (4q 3e) 1q. | 7,q. 1q. | 1q 7,e 1q 3e | 4q. 3q. | (3q 1e) (3q 1e) | (7,e 1 7,) 5,q. | 5,h. /",
+   "bass": "1q. 3, | 4,q. 1 | 5,q. 6, | 6,q. 1 | 4,q. 1 | 6,q. 3, | 5,q. 5, | 1h. /",
+   "chords": "1 4_1 5_6 6_1 4_1 6_1 5 1o"
+  },
+  "coda": {"bars": 4, "tune": "(1e 2 3) 5q 6e | 5q. 1'q. | 5h. | 1'h. /", "bass": "1q. 1 | 1q. 6, | 1h. | 1,h. /", "chords": "1 1_6 1o 1o"}
+ },
+ "order": [
+  {"sec": "intro", "lute": "@walk", "drum": "%step", "dyn": "p"},
+  {"sec": "A", "fiddle": "tune", "lute": "@walk", "low": "bass-", "drum": "%step", "dyn": "mp"},
+  {"sec": "A", "mark": "A2", "fiddle": "tune", "flute": "second", "lute": "@walk", "low": "bass", "drum": "%step", "dyn": "mf"},
+  {"sec": "B", "flute": "tune", "fiddle": "second-", "lute": "@wide", "low": "bass", "dyn": "mp"},
+  {"sec": "A", "mark": "A3", "fiddle": "tune", "flute": "second", "lute": "@walk", "low": "bass", "drum": "%step", "dyn": "mf"},
+  {"sec": "C", "flute": "tune", "fiddle": "second-", "lute": "@wide", "low": "bass", "dyn": "p"},
+  {"sec": "A", "mark": "A4", "fiddle": "tune", "flute": "second", "lute": "@walk", "low": "bass", "drum": "%step", "dyn": "f"},
+  {"sec": "coda", "fiddle": "tune", "lute": "@wide", "low": "bass", "dyn": "mp", "rit": 0.7}
+ ]
+}

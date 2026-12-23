@@ -1,5 +1,5 @@
 {
  "_doc": "Which pieces are rendered, and how they are written to disk.",
- "encode": {"rate": 32000, "quality": 0.0, "quality_mono": 1.0},
- "pieces": ["home"]
+ "encode": {"rate": 24000, "quality": 0.0, "quality_mono": 0.5},
+ "pieces": ["home", "home_night", "road_day", "road_night", "wild", "holy", "court", "council", "war", "fight", "death", "loss", "victory", "feast", "dungeon", "dread", "vault", "town@canopy_kin", "town@clanfolk", "town@fenfolk", "town@fjordfolk", "town@forgefolk", "town@goblin_warren", "town@hedgefolk", "town@imperial", "town@steppe_riders", "town@wellfolk", "tavern_reel", "tavern_jig", "tavern_song", "tavern_ale", "tavern_round"]
 }

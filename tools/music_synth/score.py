@@ -108,8 +108,8 @@ def turned(notes: list[Note], how: str) -> list[Note]:
     return out
 
 
-def read(text: str, bar: Fr, motifs: dict[str, str] | None = None, level: float = 0.5, where: str = "") -> tuple[list[Note], Fr]:
-    """The notes of one text and how long it is. Bars are checked against the meter."""
+def read(text: str, bar: Fr | None, motifs: dict[str, str] | None = None, level: float = 0.5, where: str = "") -> tuple[list[Note], Fr]:
+    """The notes of one text and how long it is. Bars are checked against the meter (None: a motif, which has none)."""
     notes: list[Note] = []
     at, last, i, bar_at, in_slur, first_in_slur, phrase = Fr(0), Fr(1), 0, Fr(0), False, False, 0
     dyn, marks = level, []              # (index of the first note, level, "ramp" or "")
@@ -122,7 +122,7 @@ def read(text: str, bar: Fr, motifs: dict[str, str] | None = None, level: float 
             raise ScoreError(f"{where}: cannot read {text[i:i + 24]!r}")
         i = m.end()
         if m["bar"]:
-            if at - bar_at != bar:
+            if bar is not None and at - bar_at != bar:
                 raise ScoreError(f"{where}: bar of {at - bar_at} beats, meter has {bar}: ...{text[max(0, i - 40):i]}")
             bar_at = at
         elif m["ask"] or m["end"]:
@@ -145,12 +145,12 @@ def read(text: str, bar: Fr, motifs: dict[str, str] | None = None, level: float 
             name = re.match(r"\{\s*(\w+)", m["motif"])[1]
             if name not in (motifs or {}):
                 raise ScoreError(f"{where}: no motif {name!r}")
-            part, whole = read(motifs[name].replace("|", " "), bar, motifs, dyn, name)
+            part, _ = read(motifs[name].replace("|", " "), None, motifs, dyn, name)
             part = turned(part, m["motif"][1:-1].strip()[len(name):])
             whole = max(n.at + n.dur for n in part)
             for n in part:
                 notes.append(replace(n, at=n.at + at, vel=dyn, phrase=phrase, end=""))
-                if (n.at + at + n.dur - bar_at) >= bar:
+                if bar is not None and (n.at + at + n.dur - bar_at) >= bar:
                     bar_at += bar * ((n.at + at + n.dur - bar_at) // bar)
             at += whole
             if text[i:].lstrip().startswith("|") and at == bar_at:
@@ -173,7 +173,7 @@ def read(text: str, bar: Fr, motifs: dict[str, str] | None = None, level: float 
             if in_slur:
                 first_in_slur = False
             at += last
-    if (at - bar_at) not in (0, bar):
+    if bar is not None and (at - bar_at) not in (0, bar):
         raise ScoreError(f"{where}: ends in the middle of a bar ({at - bar_at} beats)")
     for k, (a, lv, ramp) in enumerate(marks):            # <..f>: from the level before to lv, until the next mark
         if ramp:
@@ -188,12 +188,12 @@ def read(text: str, bar: Fr, motifs: dict[str, str] | None = None, level: float 
 
 
 def chords(text: str, bar: Fr) -> list[tuple[Fr, Fr, int, str]]:
-    """'1 4:2_1:1 7o': a chord a bar, or several with their beats. o: no third; M: major third; s: fourth for third."""
+    """'1 4:2_1:1 7o': a chord a bar, or several with their beats. o: no third; M: major third; s: fourth for third; d: a diminished chord, meant."""
     out, at = [], Fr(0)
     for b in text.replace("|", " ").split():
         parts = b.split("_")
         for p in parts:
-            m = re.fullmatch(r"([1-7])([oMsm]?)(?::([\d./]+))?", p)
+            m = re.fullmatch(r"([1-7])([oMsmd]?)(?::([\d./]+))?", p)
             if not m:
                 raise ScoreError(f"no chord: {p!r}")
             d = Fr(m[3]) if m[3] else bar / len(parts)
@@ -272,16 +272,14 @@ def for_people(doc: dict, people: str) -> dict:
     """The same score played by another people: its mode, its tonic, its instruments by the role of each player."""
     c = common("cultures")["cultures"][people]
     out = json.loads(json.dumps(doc))
-    own = out.pop("use", None)
-    if own == "culture":                                  # the arrangement is the score's, the tune is the people's
-        for key in ("meter", "bpm", "mode", "tonic", "title", "about", "seed"):
+    if out.pop("use", None) == "culture":                 # the arrangement is the score's, the tune is the people's
+        for key in ("meter", "bpm", "mode", "tonic", "title", "about", "seed", "players", "sections", "drone", "room", "lufs", "order", "style"):
             if key in c:
                 out[key] = c[key]
-        out["sections"] = c["sections"]
         out["figures"] = {**out.get("figures", {}), **c.get("figures", {})}
-        out["players"] = c["players"]
-        out["order"] = c.get("order", out["order"])
-        out["room"] = c.get("room", out.get("room", "hall"))
+        for entry in out["order"]:                        # a people has not every player the arrangement names
+            for player in [q for q in entry if q in ("lead", "other", "second", "bass", "fig", "pad", "drum", "bells") and q not in out["players"]]:
+                del entry[player]
         out["people"] = people
         return out
     out["mode"], out["tonic"] = c["mode"], c["tonic"]
@@ -293,21 +291,70 @@ def for_people(doc: dict, people: str) -> dict:
     return out
 
 
+def under(tune: list[Note], bass: list[Note], mode: str, bar: Fr) -> list[Note]:
+    """A second voice made from the tune ("&under"): a third or a sixth below, or a chord's note between, moving as little
+    as it can, never a fifth or an octave after the same with the tune, never rough against the bass. Short notes off
+    the beat are left to the tune alone."""
+    out: list[Note] = []
+    prev, prev_gap = None, None
+    for n in tune:
+        if n.step is None or n.at % 1 and n.dur <= Fr(1, 2) and out and n.end == "":
+            if out[-1].at + out[-1].dur == n.at and not any(out[-1].at < b.at < n.at + n.dur for b in bass):
+                out[-1].dur += n.dur
+            continue
+        low = next((b for b in bass if b.at <= n.at < b.at + b.dur), None)
+        best = None
+        for d in (-3, -7, -5) if n.end == "/" and n.step % 7 == 0 else (-2, -5, -4, -7, -3):
+            s = n.step + d
+            gap = (semitones(n.step, n.alter, mode) - semitones(s, "", mode)) % 12
+            if gap in (1, 2, 6, 10, 11):
+                continue
+            if low is not None and (semitones(s, "", mode) - semitones(low.step, low.alter, mode)) % 12 in (1, 2, 5, 6, 10, 11):
+                continue
+            if prev is not None and gap in (0, 7) and prev_gap == gap and s != prev:
+                continue
+            cost = abs(s - prev) if prev is not None else abs(d + 2)
+            cost += {-2: 0, -5: 0.4, -4: 1.6, -7: 2.5, -3: 1.8}[d] + (4 if prev is not None and abs(s - prev) > 4 else 0)
+            if best is None or cost < best[0]:
+                best = (cost, s, gap)
+        if best is None:
+            if out and out[-1].at + out[-1].dur == n.at and low is not None:
+                prev = None
+            continue
+        out.append(Note(at=n.at, dur=n.dur, step=best[1], vel=n.vel * 0.85, slur=n.slur, phrase=n.phrase, end=n.end))
+        prev, prev_gap = best[1], best[2]
+    return out
+
+
+def sections_of(doc: dict) -> dict:
+    """A section may be another score's: "A": "home/A", or {"from": "home/A", "chords": ...} with lines of its own."""
+    out = {}
+    for name, sec in doc["sections"].items():
+        if isinstance(sec, dict) and "from" in sec:
+            other, theirs = sec["from"].split("/")
+            sec = {**load(other)["sections"][theirs], **{k: v for k, v in sec.items() if k != "from"}}
+        if isinstance(sec, str):
+            other, theirs = sec.split("/")
+            sec = load(other)["sections"][theirs]
+        out[name] = sec
+    return out
+
+
 def build(doc: dict, name: str = "") -> Piece:
     """Lays the sections one after another, gives every note its pitch and its second."""
     num, den = (int(v) for v in doc["meter"].split("/"))
     bar = Fr(num * 4, den)
-    beat = Fr(3, 2) if den == 8 and num % 3 == 0 else Fr(1)
+    beat = Fr(3, 2) if den == 8 and num % 3 == 0 else Fr(1, 2) if den == 8 else Fr(1)
     tonic = NAMES[doc["tonic"][0]] + {"b": -1, "#": 1}.get(doc["tonic"][1:], 0)
     motifs = {k: v["notes"] for k, v in common("motifs")["motifs"].items()}
     motifs.update(doc.get("motifs", {}))
     p = Piece(name or doc["id"], doc, doc["mode"], tonic, bar, beat, players=doc["players"])
-    ranges = common("instruments")["instruments"]
     order = [dict(o) for o in doc["order"]]
+    sections = sections_of(doc)
     at, plan, phrase0 = Fr(0), [], 0                       # plan: (first beat, last beat, bpm, slows to, over bars)
     for entry in order:
         sec_name = entry["sec"]
-        sec = doc["sections"][sec_name]
+        sec = sections[sec_name]
         n_bars = int(sec["bars"])
         whole = bar * n_bars
         level = DYN[entry.get("dyn", "mf")]
@@ -327,6 +374,11 @@ def build(doc: dict, name: str = "") -> Piece:
             where = f"{p.id}/{sec_name}/{part}"
             if part.startswith("@"):
                 notes = figure(doc["figures"][part[1:]], sec["chords"], bar, level * soft)
+            elif part == "&under":
+                tune, _ = read(sec["tune"], bar, motifs, level * soft, where)
+                low, _ = read(sec["bass"], bar, motifs, level, where)
+                notes = under(tune, low, p.mode, bar)
+                part = "second"
             elif part.startswith("%"):
                 one, ln = read(doc["figures"][part[1:]], bar, motifs, level * soft, where)
                 notes = []
@@ -368,7 +420,6 @@ def build(doc: dict, name: str = "") -> Piece:
     p.bars = [seconds(bar * k) for k in range(int(at / bar) + 1)]
     p.beats = [seconds(beat * k) for k in range(int(at / beat) + 1)]
     p.seconds = p.bars[-1]
-    del ranges
     return p
 
 

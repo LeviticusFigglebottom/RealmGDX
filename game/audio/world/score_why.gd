@@ -31,6 +31,8 @@ static func of(f: SoundFacts, news: String, players: bool, road_reach_m: float) 
 		return _s("home", "the home village by day") if f.town == "home" else _s("town", "a town of the %s" % (f.people if f.people != "" else "hearthfolk"))
 	if f.town_near > 0.0:
 		return _s("none", "between the town and the country: neither")
+	if f.place == SoundFacts.INSIDE:
+		return _s("none", "in a house: only who plays in it")
 	if f.head_under:
 		return _s("none", "under water")
 	if f.road_m <= road_reach_m:

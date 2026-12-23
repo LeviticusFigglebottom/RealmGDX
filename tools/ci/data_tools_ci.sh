@@ -40,6 +40,7 @@
 #                                       in walked-world text must not rise above tools/voice_lint/baseline.json
 #  (21) op_lint tests + check           script operators whose first run races between worker threads (engine a661dfdbc)
 #  (21) signal_fit tests + check        handlers, callbacks and calls by name that do not fit what calls them
+#       music_synth tests              the score: tuning, rules of composition, bar lines and loudness of every piece (docs/MUSIC.md)
 #  (21) audio_bus_lint tests + check   the mixer's buses are made in one place, never without the audio lock
 #  (21) datalint tests + data check     cross-area rules over data/ (S003/S004 keys come from data/packs/registries.json)
 #  (22) mod_lint tests + example packs  pack resolver twin, hostile fixtures; example_pack and heathland_kit lint clean (--strict)
@@ -331,6 +332,7 @@ gate "op_lint check (no open operators in worker code)"           $PY -I -B tool
 gate "signal_fit tests"                                           pytest_suite tools/signal_fit/tests
 gate "signal_fit check (handlers fit their signals)"              $PY -I -B tools/signal_fit/signal_fit.py
 gate "audio_synth kit tests"                                        pytest_suite tools/audio_synth/tests
+gate "music_synth tests (instruments, composition, files)"          pytest_suite tools/music_synth/tests
 gate "audio_bus_lint tests"                                         pytest_suite tools/audio_bus_lint/tests
 gate "audio_bus_lint check (buses only under the audio lock)"       $PY -I -B tools/audio_bus_lint/audio_bus_lint.py
 gate "datalint tests"                                             pytest_suite tools/datalint/tests

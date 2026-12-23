@@ -446,6 +446,11 @@ func _stop(how: String) -> void:
 
 func _end(how: String) -> void:
 	var id := String(now["id"])
+	if how == "its end":
+		_voices[_on].gain = 0.0
+		_voices[_on].target = 0.0
+		_voices[_on].player.volume_db = SILENT
+		_voices[_on].player.stop()
 	_note({"what": "end", "piece": id, "how": how, "at": at_s()})
 	piece_ended.emit(id, how)
 	now = {}
@@ -548,6 +553,11 @@ func _note(d: Dictionary) -> void:
 	log_.append(d)
 	if log_.size() > 256:
 		log_.pop_front()
+
+
+## Whether the score itself is to be heard, its last chord too.
+func sounding() -> bool:
+	return not now.is_empty() or _voices.any(func(v: Voice) -> bool: return v.gain > 0.0316)
 
 
 ## How many musics are to be heard now: a voice that fades for a cut counts while it is above -30 dB.

@@ -41,5 +41,5 @@
  "ring_s": 1.6,
  "layer_s": 0.12,
  "tavern": {"tunes": ["tavern_reel", "tavern_jig", "tavern_song", "tavern_ale", "tavern_round"], "between_s": [9, 26], "stop_s": 0.5, "gain_db": 0, "unit_m": 5.0, "reach_m": 34.0,
-  "open_hz": 9000, "behind_hz": 620, "behind_db": -7, "head_m": 1.2, "quiet_within_m": 30.0}
+  "open_hz": 9000, "behind_hz": 620, "behind_db": -7, "head_m": 1.2, "valley_hours": [18, 24], "quiet_within_m": 30.0}
 }

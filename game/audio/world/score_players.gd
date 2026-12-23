@@ -2,7 +2,7 @@ class_name ScorePlayers
 extends Node
 ## The music of people who play: an instrument in somebody's hands is a sound at that place, not the score. A musician
 ## is what `add` was given: a Callable that says where he sits and whether he plays now. The nearest that plays has the
-## one player; the tune stops when he stops. Behind a wall it is dull and softer. No musician, no music.
+## one player; he waits till the score has rung out, and the tune stops when he stops. Behind a wall it is dull and softer. No musician, no music.
 
 const FOLDER := "res://audio/music/%s.ogg"
 
@@ -20,6 +20,8 @@ var _gain := 0.0
 var _left := 0.0                          # seconds the tune still has
 var _n := 0
 var _ray_in := 0.0
+var _look_in := 0.0
+var _within := false                      # the one who plays sits in a house that is not built here: always dull
 
 
 func setup(score: ScoreVoice) -> void:
@@ -43,20 +45,60 @@ func drop(key: String) -> void:
 	musicians.erase(key)
 
 
+## The valley's own: the singer with the lute on the green (ValleyStories sets him there as "story_singer"), and the
+## tavern's bard, who plays behind the Flagon's door in the evening hours (`valley_hours`), not while the town is besieged.
+func find_in_valley(lv: Node, f: SoundFacts) -> void:
+	for n: Node in lv.get_children():
+		if n is StandIns:
+			var key := "singer:%d" % n.get_instance_id()
+			if (n as StandIns).has_person("story_singer"):
+				if not musicians.has(key):
+					add(key, _stands_and_plays.bind(weakref(n)))
+			else:
+				drop(key)
+	var door := lv.get_node_or_null(^"FlagonDoor") as FlagonDoor
+	var span: Array = _cfg.get("valley_hours", [18, 24])
+	if door == null or f.siege or f.hour < float(span[0]) or f.hour >= float(span[1]):
+		drop("flagon")
+	elif not musicians.has("flagon"):
+		var e := door.entry()
+		if e.get("door") is Vector3:
+			var at: Vector3 = (e["door"] as Vector3) - (e.get("out_dir", Vector3.ZERO) as Vector3) * 3.0
+			add("flagon", _behind_the_door.bind(at))
+
+
+static func _stands_and_plays(ref: WeakRef) -> Dictionary:
+	var s := ref.get_ref() as StandIns
+	if s == null or not s.is_inside_tree() or not s.has_person("story_singer"):
+		return {"plays": false}
+	return {"pos": (s._people["story_singer"] as Dictionary)["pos"], "plays": true}
+
+
+static func _behind_the_door(at: Vector3) -> Dictionary:
+	return {"pos": at, "plays": true, "within": true}
+
+
 func sounding() -> bool:
 	return tune != "" and _gain > 0.03
 
 
 ## Somebody plays (or only breathes between two tunes) near enough that other music would lie over it.
 func heard(f: SoundFacts) -> bool:
-	return who != "" and _p.global_position.distance_to(f.pos) < float(_cfg.get("quiet_within_m", 30.0))
+	var reach := float(_cfg.get("quiet_within_m", 30.0)) * (0.5 if behind else 1.0)
+	return who != "" and _p.global_position.distance_to(f.pos) < reach
 
 
 func tick(dt: float, f: SoundFacts) -> void:
+	_look_in -= dt
+	if _look_in <= 0.0:
+		_look_in = 2.0
+		var lv: Node = _score._ws.host if _score._ws != null else null
+		if lv != null and is_instance_valid(lv) and lv.get(&"player_actor") != null:
+			find_in_valley(lv, f)
 	var best := ""
 	var best_d := _p.max_distance
 	var at := Vector3.ZERO
-	for key: String in musicians:
+	for key: String in musicians if not f.in_fight else {}:       # nobody plays while blades are out
 		var look: Callable = musicians[key]
 		if not look.is_valid():
 			continue
@@ -67,6 +109,7 @@ func tick(dt: float, f: SoundFacts) -> void:
 				best_d = d
 				best = key
 				at = m["pos"]
+				_within = m.get("within", false) == true
 	if best != who:
 		if who != "":
 			_note({"what": "players", "who": who, "on": false})
@@ -110,7 +153,7 @@ func _choose() -> void:
 		ResourceLoader.load_threaded_request(path)
 		_asked = path
 		return
-	if wait_s > 0.0 or ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_LOADED:
+	if wait_s > 0.0 or _score.sounding() or ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_LOADED:
 		return
 	_p.stream = ResourceLoader.load_threaded_get(path) as AudioStream
 	_asked = ""
@@ -129,6 +172,10 @@ func _walls(dt: float, f: SoundFacts) -> void:
 	if who == "" or _ray_in > 0.0 or not _p.is_inside_tree() or not f.pos.is_finite():
 		return
 	_ray_in = 0.25
+	if _within:
+		behind = true
+		_p.attenuation_filter_cutoff_hz = float(_cfg.get("behind_hz", 620.0))
+		return
 	var space := _p.get_world_3d().direct_space_state if _p.get_world_3d() != null else null
 	if space == null:
 		return
