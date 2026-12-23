@@ -329,6 +329,9 @@ func _older_waiting(seq: int) -> int:
 # ------------------------------------------------------------------ one new system at a time
 
 var met := {}                     # system -> played minute it was first offered, and the one in it as "system#who"
+const STILL_MPS := 0.3            # slower than this he stands
+var _still_at := Vector2.INF
+var _still_s := 0.0
 var shown_round := false          # he asked to be shown the valley (ValleyOrientation.choose "begin")
 
 
@@ -426,15 +429,33 @@ func _who_the_goal_asks_for(rule: InteractPick, cands: Array, pos: Vector3, fwd:
 	return rule.pick(theirs, pos, fwd) if not InteractPick.choose(theirs, pos, fwd).is_empty() else {}
 
 
+## He has stopped: whoever he stands before answers, paced or not. The pacing keeps people quiet whom he walks past; one he
+## goes up to and stops at must never stand there dumb (test_fix_companions FC1: three of six had no words at all).
+func stands_before_one() -> bool:
+	return _still_s >= float((_r("new_systems", {}) as Dictionary).get("stands_s", 0.6))
+
+
+## How long he has stood where he is (a turn on the spot is standing).
+func _watch_standing(dt: float) -> void:
+	var a := host.get(&"player_actor") as Node3D
+	if a == null or not a.is_inside_tree():
+		return
+	var at := Vector2(a.global_position.x, a.global_position.z)
+	_still_s = _still_s + dt if at.distance_to(_still_at) <= STILL_MPS * dt else 0.0
+	_still_at = at
+
+
 ## LivingValley.interact_target: the pick among what may come up now.
 func pick(rule: InteractPick, cands: Array, pos: Vector3, fwd: Vector3) -> Dictionary:
 	var asked := _who_the_goal_asks_for(rule, cands, pos, fwd)
 	if not asked.is_empty():
-		meet(system_of(asked))
+		meet(system_of(asked), who_of(asked))
 		return asked
 	if not pacing_systems():
 		return rule.pick(cands, pos, fwd)
-	var t := rule.pick(cands.filter(func(c: Dictionary) -> bool: return may_meet(system_of(c), who_of(c))), pos, fwd)
+	var stands := stands_before_one()
+	var t := rule.pick(cands.filter(func(c: Dictionary) -> bool:
+		return stands and who_of(c) != "" or may_meet(system_of(c), who_of(c))), pos, fwd)
 	meet(system_of(t), who_of(t))
 	return t
 
@@ -471,6 +492,7 @@ func bind() -> void:
 func tick(dt: float) -> void:
 	if host == null or host.get(&"session") == null:
 		return
+	_watch_standing(dt)
 	bind()
 	var h := _hud()
 	if h == null:
