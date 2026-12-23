@@ -318,15 +318,34 @@ func _way_to(rec: Dictionary, hero: Vector3) -> Dictionary:
 	if old:
 		_ways_sought += 1
 		var pts := paths.way(Vector3(rec.cell), hero, _wide(rec))
-		if not shut_by_hand.is_empty() and (pts.is_empty() or pts[-1].distance_to(hero) * S >= 2.0):
-			var at_door := _way_to_door(rec, hero)
+		if not shut_by_hand.is_empty():
+			var at_door := _rather_the_door(rec, pts, hero)
 			if not at_door.is_empty():
 				rec["way"] = {way = at_door.way, i = 0, len = DungeonPaths.length_of(at_door.way) * S, t = sim_time, to = hero, whole = false, door = at_door.door}
 				return rec["way"]
 		w = {way = pts, i = 0, len = (DungeonPaths.length_of(pts) + (pts[0].distance_to(Vector3(rec.cell)) if not pts.is_empty() else 0.0)) * S, t = sim_time, to = hero,
-			whole = not pts.is_empty() and pts[-1].distance_to(hero) * S < 2.0 + float(_wide(rec) - DungeonPaths.TIGHT) * 1.5 * S}
+			whole = _comes_to(pts, hero, 2.0 + float(_wide(rec) - DungeonPaths.TIGHT) * 1.5 * S)}
 		rec["way"] = w
 	return w
+
+
+## A shut door is between them. Whoever must beat it down first takes the way round, if one is within his reach (LEASH_M);
+## one with hands opens it when that is sooner than going round. {way, door}, or {}: he goes the way `pts`.
+const DOOR_WORTH_M := 3.0        # of walking, the time it takes to open one
+
+func _rather_the_door(rec: Dictionary, pts: PackedVector3Array, hero: Vector3) -> Dictionary:
+	var round_m := DungeonPaths.length_of(pts) * S if _comes_to(pts, hero, 2.0) else INF
+	if round_m < Vector3(rec.cell).distance_to(hero) * S * 1.5 + DOOR_WORTH_M:
+		return {}
+	var d := _way_to_door(rec, hero)
+	if d.is_empty() or round_m <= LEASH_M and (_at_doors(rec, String(d.door)).how != &"open" or float(d.len_m) + DOOR_WORTH_M >= round_m):
+		return {}
+	return d
+
+
+## Whether the way `pts` ends within `m` of `to`, with no shut door between: a man one pace behind it is not reached.
+func _comes_to(pts: PackedVector3Array, to: Vector3, m: float) -> bool:
+	return not pts.is_empty() and pts[-1].distance_to(to) * S < m and not paths.shut_between(pts[-1], to)
 
 
 ## Whether a body at `rec` could hear or see him from there: nothing between them, or a way no longer than WAY_ROUND
@@ -472,6 +491,8 @@ func _search(rec: Dictionary) -> void:
 			return
 		h = {way = paths.way(Vector3(rec.cell), Vector3(rec.home), _wide(rec)), i = 0, back = true, look = 0.0}
 		rec["hunt"] = h
+	if bool(h.back) and rec.has("tells"):
+		_tell_others(rec)
 	if _goes_through(rec, h):
 		return
 	if not bool(h.back):
@@ -487,6 +508,27 @@ func _search(rec: Dictionary) -> void:
 		if Vector3(rec.cell).distance_to(Vector3(rec.home)) * S < 1.5 or bool(rec.get("astray", false)):
 			rec.home = Vector3(rec.cell)     # (home, or as near to it as it can get)
 		rec["astray"] = true
+		rec.erase("tells")
+
+
+## On his way back to his post he rouses whom he passes: they turn to where he lost him, and for TOLD_S they notice
+## anybody from farther off. (The lord of the place and those who lie in wait are not his to rouse.)
+const TELL_M := 4.0
+const TOLD_S := 45.0
+const TOLD_K := 1.6
+
+func _tell_others(rec: Dictionary) -> void:
+	var me := Vector3(rec.cell)
+	for o: Dictionary in occupants:
+		if o == rec or not bool(o.alive) or bool(o.awake) or o.has("db_boss") or bool(o.get("lurk", false)) or bool(o.get("dormant", false)) \
+				or sim_time < float(o.get("told_until", 0.0)) - TOLD_S * 0.5:
+			continue
+		var at := Vector3(o.cell)
+		if me.distance_to(at) * S > TELL_M or wall_between(me, at):
+			continue
+		o["told_until"] = sim_time + TOLD_S
+		var to: Vector3 = (rec.get("last_hero", me) as Vector3) - at
+		o.yaw = atan2(to.x, to.z)
 
 
 ## An awake body does not let the hero walk into its chest: nearer than a sword's length it gives ground, a step at a
@@ -741,7 +783,8 @@ func _at_doors(rec: Dictionary, id: String) -> Dictionary:
 	return {how = &"beat", force = force}
 
 
-## The way to the shut door that lies between it and `to`: {way, door} or {}. The nearest by the way round, of those it can come at.
+## The way to the shut door that lies between it and `to`: {way, door} or {}. The nearest by the way round, of those it can come at;
+## one it can do nothing with only when there is no other.
 func _way_to_door(rec: Dictionary, to: Vector3) -> Dictionary:
 	var me := Vector3(rec.cell)
 	var best := {}
@@ -757,9 +800,10 @@ func _way_to_door(rec: Dictionary, to: Vector3) -> Dictionary:
 			if pts.is_empty() or Vector2(pts[-1].x - foot.x, pts[-1].z - foot.z).length() * S > 1.0 + float(rec.radius):
 				continue
 			var l := DungeonPaths.length_of(pts) + mid.distance_to(to)
-			if l < best_l:
-				best_l = l
-				best = {way = pts, door = id}
+			var rank := l + (1.0e5 if String(_at_doors(rec, id).how) == "" else 0.0)
+			if rank < best_l:
+				best_l = rank
+				best = {way = pts, door = id, len_m = l * S}
 	return best
 
 
@@ -795,7 +839,7 @@ func _goes_through(rec: Dictionary, h: Dictionary) -> bool:
 		h["door"] = ""
 		var pts: PackedVector3Array = h.way
 		var to := Vector3(rec.home) if bool(h.back) else rec.get("last_hero", Vector3(rec.home)) as Vector3
-		if pts.is_empty() or pts[-1].distance_to(to) * S >= 2.0:
+		if not _comes_to(pts, to, 2.0):
 			var d := _way_to_door(rec, to)
 			if not d.is_empty() and _at_doors(rec, String(d.door)).how == &"open":
 				h["door"] = String(d.door)
@@ -898,7 +942,7 @@ func _apply_tuning(rec: Dictionary, ai: MonsterAI) -> void:
 
 ## How near this player may come before the body notices him.
 func wake_radius(_rec: Dictionary, _row: Dictionary) -> float:
-	return float(_rec.get("wake_m", WAKE_M))   # cloud DB: a delve setting's wits
+	return float(_rec.get("wake_m", WAKE_M)) * (TOLD_K if sim_time < float(_rec.get("told_until", -1.0)) else 1.0)   # cloud DB: a delve setting's wits
 
 
 ## A species' looks as [name, outfits, coat, two-handed], or none.
@@ -1484,11 +1528,14 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 		if bool(rec.awake) and rec.has("last_hero") and paths != null:
 			rec["hunt"] = {way = paths.way(Vector3(rec.cell), rec.last_hero, _wide(rec)), i = 0, back = false, look = 0.0}
 			rec["astray"] = false
+		if bool(rec.awake):
+			rec["tells"] = true
 		rec.awake = false
 		rec["lost_t"] = -1.0
 		_search(rec)
 		return false
 	rec["hunt"] = {}
+	rec.erase("tells")
 	if not bool(rec.awake) and not IMPACT_MATERIAL.has(String(rec.species)) and float(rec.seen_t) < 0.0 and int(rec.hurt_by_slot) < 0 \
 			and MonsterLook.clips(String(rec.figure)).has("notice"):
 		rec.seen_t = 0.0                  # it stops, and lets him know it has seen him

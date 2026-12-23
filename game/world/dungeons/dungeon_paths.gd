@@ -157,6 +157,16 @@ func in_shut(x: int, y: int, z: int) -> bool:
 	return false
 
 
+## Does a shut door, gate or seal stand between two bodies whose feet are at `a` and `b` (cells)?
+func shut_between(a: Vector3, b: Vector3) -> bool:
+	for box: Array in shut.values():
+		var lo: Vector3i = box[0]
+		var hi: Vector3i = box[1]
+		if AABB(Vector3(lo), Vector3(hi - lo)).intersects_segment(a + Vector3.UP * 14.0, b + Vector3.UP * 14.0) != null:
+			return true
+	return false
+
+
 const ROUND: Array[Vector2i] = [Vector2i(3, 0), Vector2i(-3, 0), Vector2i(0, 3), Vector2i(0, -3), Vector2i(2, 2), Vector2i(2, -2), Vector2i(-2, 2), Vector2i(-2, -2)]
 
 ## The cells of room round a place, to all sides and over steps, up to `most`: a whole number of TIGHTs; 0 where nobody goes.
