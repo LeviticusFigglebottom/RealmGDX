@@ -512,10 +512,10 @@ func h_puffin(o: Vector3, yaw: float, s: float, low := false) -> void:
 			if low and i == 0:
 				continue
 			for k in 6:                                        # white shirt and white cheeks; the rest is the coat
-				var a: Vector3 = rings[i][k] * s
-				var b: Vector3 = rings[i][posmod(k + 1, 6)] * s
-				var d: Vector3 = rings[i + 1][posmod(k + 1, 6)] * s
-				var e: Vector3 = rings[i + 1][k] * s
+				var a: Vector3 = (rings[i] as PackedVector3Array)[k] * s
+				var b: Vector3 = (rings[i] as PackedVector3Array)[posmod(k + 1, 6)] * s
+				var d: Vector3 = (rings[i + 1] as PackedVector3Array)[posmod(k + 1, 6)] * s
+				var e: Vector3 = (rings[i + 1] as PackedVector3Array)[k] * s
 				var out := (a + b) * 0.5 * Vector3(1, 0, 1)
 				var shirt := (k == 1 and i < 2) or (i == 2 and k < 3)
 				var cc := h_shade("featherwhite" if shirt else "tar", 0.4)
@@ -525,7 +525,7 @@ func h_puffin(o: Vector3, yaw: float, s: float, low := false) -> void:
 		var bk: Array[Vector3] = [Vector3(0, 0.405, 0.085 + nod) * s, Vector3(0.036, 0.35, 0.085 + nod) * s, Vector3(0, 0.30, 0.080 + nod) * s, Vector3(-0.036, 0.35, 0.085 + nod) * s]
 		for k in 4:
 			h_face(bk[k], bk[posmod(k + 1, 4)], tip, (bk[k] + bk[posmod(k + 1, 4)]) * 0.5 - Vector3(0, 0.355, 0.07) * s, col("orange" if k < 3 else "beak", r(), 1.1))
-		h_face(rings[4][0] * s, rings[4][2] * s, rings[4][4] * s, Vector3.UP, h_shade("tar", 0.4))
+		h_face((rings[4] as PackedVector3Array)[0] * s, (rings[4] as PackedVector3Array)[2] * s, (rings[4] as PackedVector3Array)[4] * s, Vector3.UP, h_shade("tar", 0.4))
 		if not low:
 			for q: float in [-1.0, 1.0]:
 				h_face(Vector3(0.05 * q, 0.03, 0.02) * s, Vector3(0.01 * q, 0.012, 0.14) * s, Vector3(0.10 * q, 0.012, 0.13) * s, Vector3.UP, col("orange", 0.2)))
@@ -1169,13 +1169,13 @@ func _clock_house() -> void:
 	box(o + Vector3(0.95, 1.02, f - 0.95), Vector3(2.3, 0.05, 0.85), "linen", 0, 0, 0, 1.0, WOOD, true)
 	box(o + Vector3(0.95, 0.90, f - 0.53), Vector3(2.3, 0.22, 0.02), "cream", 0, 0, 0, 0.75, WOOD, true)
 	for i in 5:                                            # five chairs, five places
-		var cx: float = 0.95 + [-0.75, 0.0, 0.75, -1.38, 1.38][i]
+		var cx: float = 0.95 + float([-0.75, 0.0, 0.75, -1.38, 1.38][i])
 		var cz: float = f - (1.62 if i < 3 else 0.95)
 		for e: float in [-0.16, 0.16]:
 			box(o + Vector3(cx + (e if i < 3 else 0.0), 1.05, cz + (0.0 if i < 3 else e)), Vector3(0.045, 1.0, 0.045), "plank", 0, 0, 0, 0.8)
 		for k in 2:
 			box(o + Vector3(cx, 1.28 + 0.2 * float(k), cz), Vector3(0.34 if i < 3 else 0.04, 0.09, 0.04 if i < 3 else 0.34), "plank", 0, 0, 0, 0.8)
-		var px: float = 0.95 + [-0.72, 0.0, 0.72, -0.98, 0.98][i]
+		var px: float = 0.95 + float([-0.72, 0.0, 0.72, -0.98, 0.98][i])
 		var pz: float = f - (1.20 if i < 3 else 0.86)
 		lathe(o + Vector3(px, 1.05, pz), PackedVector2Array([Vector2(0.05, 0.0), Vector2(0.12, 0.03), Vector2(0.0, 0.02)]), "blue", 9, STONE, true, 1.6)
 		lathe(o + Vector3(px + 0.17, 1.05, pz + 0.04), PackedVector2Array([Vector2(0.035, 0.0), Vector2(0.04, 0.12), Vector2(0.0, 0.11)]), "wood", 7, STONE, true)
@@ -1498,7 +1498,7 @@ func _white_hand() -> void:
 		for i in 9:
 			var t := float(i) / 8.0
 			var z := lerpf(-15.9, -float(f[2]), t)
-			var half: float = float(f[3]) * [0.98, 1.0, 0.97, 1.0, 1.0, 0.95, 0.86, 0.60, 0.14][i]
+			var half: float = float(f[3]) * float([0.98, 1.0, 0.97, 1.0, 1.0, 0.95, 0.86, 0.60, 0.14][i])
 			var mid := lerpf(float(f[0]), float(f[1]), t)
 			rows.append([z, mid - half, mid + half])
 		var blurred := bool(f[4])
@@ -1510,7 +1510,7 @@ func _white_hand() -> void:
 	var trows: Array = []
 	for i in 9:
 		var t2 := float(i) / 8.0
-		var half2: float = 1.35 * [1.25, 1.12, 1.0, 0.98, 1.0, 0.98, 0.86, 0.58, 0.12][i]
+		var half2: float = 1.35 * float([1.25, 1.12, 1.0, 0.98, 1.0, 0.98, 0.86, 0.58, 0.12][i])
 		trows.append([lerpf(-0.8, 8.0, t2), -half2, half2])
 	h_scrape(trows, th, "chalk")
 	for i in 30:                                           # grass come back over the finger nobody owns now
@@ -1603,7 +1603,7 @@ func _organ_cave() -> void:
 		gem(mouth + Vector3(cos(a5) * 1.15 * t2 * t2 + 0.3, 2.9 * t2 * rr(0.7, 1.1), sin(a5) * 1.15 * t2 * t2), 0.022, 0.035, "snow", false)
 	_solid(hole + Vector3(0, gy(0, hole.z) + 0.5, 0), Vector3(1.0, 1.4, 1.0))
 	for i in 6:                                            # the cliff's own bones, showing behind
-		var a6: float = PI + [0.15, 0.48, 0.70, 1.12, 2.35, 2.62][i]
+		var a6: float = PI + float([0.15, 0.48, 0.70, 1.12, 2.35, 2.62][i])
 		var o6 := on(cos(a6) * 7.4, hole.z + sin(a6) * 6.4)
 		var h: float = [0.7, 1.5, 0.9, 0.5, 0.6, 1.1][i]
 		var w := rr(0.7, 1.3)

@@ -685,7 +685,7 @@ func _the_kiss() -> void:
 	patch(0, -1.0, 9.0, 9.5, "sand", 0.03, 5, 34, 0.12, 1.15)
 	patch(0, -1.2, 4.2, 6.5, "cream", 0.06, 3, 26, 0.2, 1.0)
 	for i in 6:                                            # the kites: three hang at the gap itself, their tails down in the light
-		var top := Vector3([0.0, -0.3, 0.55, 0.25, -0.1, 0.5][i], base + [21.0, 19.4, 17.8, 16.0, 20.6, 19.9][i], [0.2, 0.0, 0.3, -0.4, -4.6, 0.6][i])
+		var top := Vector3([0.0, -0.3, 0.55, 0.25, -0.1, 0.5][i], base + float([21.0, 19.4, 17.8, 16.0, 20.6, 19.9][i]), [0.2, 0.0, 0.3, -0.4, -4.6, 0.6][i])
 		_h_kite(top, ["skyblue", "yolk", "white", "turquoise", "poppy", "violet"][i], ["poppy", "turquoise", "red", "yolk", "white", "yolk"][i], 0.75 + 0.18 * float(posmod(i * 2, 3)), 5 + posmod(i, 4))
 	var line := PackedVector3Array([Vector3(0.05, base + 22.0, -0.4), Vector3(0.5, base + 12.0, -0.2), Vector3(1.9, base + 3.0, 0.5), on(2.4, 0.9, 0.12)])
 	limb(line, PackedFloat32Array([0.012, 0.012, 0.012, 0.012]), "white", 3)
@@ -1152,7 +1152,7 @@ func _elephants_road() -> void:
 			var ends := smoothstep(0.0, 0.10, u) * (1.0 - smoothstep(0.90, 1.0, u))
 			var k := int(roundf(w * 7.0))
 			var wob := (h_noise(Vector3(z * 0.5, float(k), s * 4.0)) - 0.5)
-			var x: float = [1.35, 1.62, 1.86, 2.1, 2.7, 4.0, 5.8, 7.6][k] + wob * (0.12 if k < 3 else 0.7)
+			var x: float = float([1.35, 1.62, 1.86, 2.1, 2.7, 4.0, 5.8, 7.6][k]) + wob * (0.12 if k < 3 else 0.7)
 			var y: float = [-0.05, 0.12, 0.52, 0.94, 1.16, 0.95, 0.42, -0.06][k]
 			return on(x * s, z, (y + (wob * 0.22 if k > 2 and k < 7 else 0.0)) * (ends if y > 0.0 else 1.0))
 		h_sheet(44, 7, bank, func(mid: Vector3, nm: Vector3, h: float) -> Color:
