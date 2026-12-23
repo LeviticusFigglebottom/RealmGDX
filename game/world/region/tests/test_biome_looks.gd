@@ -106,6 +106,7 @@ func _run() -> void:
 	_ok(lk3.map_bytes() != lk.map_bytes(), "another seed, another map")
 	# ---- transition across a border
 	_transition(lk)
+	_transition(lk3)
 	# ---- region off: Belorgard's materials
 	var ow := VoxelOverworld.new()
 	var base := ow.terrain_material()
@@ -175,6 +176,11 @@ func _transition(lk: RegionBiomeLook) -> void:
 				var w1 := d.biome_weights(s1.x, s1.y)
 				if w1.size() > maxi(ia, ib):
 					third = maxf(third, 1.0 - w1[ia] - w1[ib])
+			# (and it begins in the one land and ends in the other: what changes over it is measured against its two ends)
+			var e0 := c - dir * 100.0
+			var e1 := c + dir * 100.0
+			if ia >= d.biome_weights(e0.x, e0.y).size() or ib >= d.biome_weights(e1.x, e1.y).size() or d.biome_weights(e0.x, e0.y)[ia] < 0.8 or d.biome_weights(e1.x, e1.y)[ib] < 0.8:
+				continue
 			if turns > 0 or third > 0.2:
 				continue
 			var smooth: Array[Color] = []
