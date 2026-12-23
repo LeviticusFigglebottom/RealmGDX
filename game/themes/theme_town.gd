@@ -68,13 +68,17 @@ static func _load() -> void:
 			for r: Variant in _doc.get("sites", []):
 				if r is Dictionary and not _rows.has(String((r as Dictionary).get("id", ""))):
 					_rows[String((r as Dictionary).get("id", ""))] = r
-			_pack = ThemeSitesLedger.load_active_pack()
 		_key = key
 	_mutex.unlock()
 
 
+## The theme's manifest, for its building types ({} without a town). Main thread: reading it checks the whole pack.
 static func pack() -> Dictionary:
-	doc()
+	if on() and _pack.is_empty():
+		var read := ThemeSitesLedger.load_active_pack()
+		_mutex.lock()
+		_pack = read
+		_mutex.unlock()
 	return _pack
 
 
@@ -163,6 +167,7 @@ static func apply(plan: Object) -> void:
 
 static func _retyped(st: Dictionary, row: Dictionary) -> Dictionary:
 	var s := st.duplicate()
+	pack()
 	var ty := type_of(String(row["type"]))
 	var lot: Array = ty.get("lot_size", [96, 72, 96])
 	s["kind"] = "structure"
@@ -193,16 +198,20 @@ static func is_theme_type(kind: String) -> bool:
 
 ## VoxelCraft.grow_structure for a site of the theme's: {vol, meta} as the other builders give it (worker threads).
 static func grow(kind: String, seed_v: int) -> Dictionary:
-	_load()
+	_mutex.lock()
 	var row: Dictionary = _rows.get(kind.get_slice(":", 2), {})
+	_mutex.unlock()
 	return grow_type(String(row.get("type", "")), seed_v, row.get("with", {}) as Dictionary, row.get("plus", []) as Array)
 
 
 ## One of the theme's building types as a craft volume: its ops in order, with the measures of `with` over the type's
 ## and `plus` after them. Every column that stands on the ground is footed four voxels into it.
 static func grow_type(type_id: String, seed_v: int, with: Dictionary = {}, plus: Array = []) -> Dictionary:
-	_load()
-	var plan := ThemePlannerCore.plan_building(_pack, type_id, seed_v, Vector3i(0, 0, 1), type_id)
+	# The documents are read on the main thread before a job starts (VoxelCraftJob.start): a worker only takes them.
+	_mutex.lock()
+	var held := _pack
+	_mutex.unlock()
+	var plan := ThemePlannerCore.plan_building(held, type_id, seed_v, Vector3i(0, 0, 1), type_id)
 	var lot := Vector3i(16, 16, 16)
 	var gy := ThemeOpRegistry.GROUND_PAD_DEPTH + 1
 	var vol := VoxelVolume.new()
@@ -219,13 +228,14 @@ static func grow_type(type_id: String, seed_v: int, with: Dictionary = {}, plus:
 	for p: Variant in plus:
 		ops.append((p as Dictionary).duplicate(true))
 	var reg := ThemeOpRegistry.new()
-	reg.register_pack_module(_pack)
+	reg.register_pack_module(held)
 	vol.create(Vector3i(lot.x + 4, lot.y + 4, lot.z + 4))
-	var res := ThemePlannerCore.build_structure_in_volume(vol, plan, _pack, reg, Vector3i(2, 0, 2))
+	var res := ThemePlannerCore.build_structure_in_volume(vol, plan, held, reg, Vector3i(2, 0, 2))
 	if not bool(res.get("ok", false)):
 		push_warning("ThemeTown: '%s' did not build: %s %s" % [type_id, String(res.get("error", "")), String(res.get("failed_op", ""))])
 	gy = int(plan["ground_y"]) + 1
-	var raised := bool(type_of(type_id).get("raised", false))      # placed by height (a bridge): its piles are its own
+	var types: Dictionary = (held.get("structures", {}) as Dictionary).get("types", {})
+	var raised := bool((types.get(type_id, {}) as Dictionary).get("raised", false))      # placed by height (a bridge): its piles are its own
 	for z in (0 if raised else lot.z + 4):
 		for x in lot.x + 4:
 			if vol.get_column_top(x, z) < gy:
@@ -239,7 +249,7 @@ static func grow_type(type_id: String, seed_v: int, with: Dictionary = {}, plus:
 	if pal is VoxelPalette:
 		vol.set_meta(&"m4_palette", pal)
 	var col := Color.WHITE
-	var ember: Variant = (((_pack.get("palettes", {}) as Dictionary).get("groups", {}) as Dictionary).get("ember", {}) as Dictionary).get("hex", [])
+	var ember: Variant = (((held.get("palettes", {}) as Dictionary).get("groups", {}) as Dictionary).get("ember", {}) as Dictionary).get("hex", [])
 	if ember is Array and not (ember as Array).is_empty():
 		col = Color.html(String((ember as Array)[0]))
 	var lights: Array = []

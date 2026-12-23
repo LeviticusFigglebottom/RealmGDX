@@ -75,7 +75,7 @@ class VoxelCanvas extends RefCounted:
 		_alias_palette_group(&"plast", ["wall_infill", "cover_primary", "stone_primary"])
 		_alias_palette_group(&"brick", ["accent", "stone_primary"])
 		_alias_palette_group(&"nodule_stone", ["stone_dark", "stone_primary"])
-		if volume != null:
+		if is_instance_valid(volume):
 			palette.apply_to(volume)
 
 	func _alias_palette_group(target: StringName, candidates: Array) -> void:
@@ -166,7 +166,7 @@ class VoxelCanvas extends RefCounted:
 			var prev_role := String(mat_role_by_id.get(prev, ""))
 			if not prev_role.is_empty():
 				role_counts[prev_role] = maxi(0, int(role_counts.get(prev_role, 0)) - 1)
-		if volume != null:
+		if is_instance_valid(volume):
 			volume.set_voxel(wp.x, wp.y, wp.z, mat_id)
 		if mat_id == 0:
 			_cells.erase(wp)
@@ -270,7 +270,7 @@ class VoxelCanvas extends RefCounted:
 		return _cells.size()
 
 	func compute_voxel_hash() -> String:
-		if volume == null:
+		if not is_instance_valid(volume):
 			return ""
 		var ctx := HashingContext.new()
 		ctx.start(HashingContext.HASH_SHA256)
@@ -595,7 +595,7 @@ func _run_data_op(ctx: Dictionary, steps: Array, defaults: Dictionary) -> Dictio
 	for st_v: Variant in steps:
 		var st: Dictionary = st_v
 		var kind := _data_step_kind(st)
-		var a: Array = []
+		var a: Array[float] = []
 		for x: Variant in (st[kind] as Array):
 			a.append(_dnum(x, params))
 		var role := String(st.get("role", "stone_primary"))

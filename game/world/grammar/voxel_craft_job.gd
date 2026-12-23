@@ -52,6 +52,7 @@ static func style_tag(site: Dictionary) -> String:
 
 func start(sites: Array) -> void:
 	craft = Craft.new()
+	ThemeTown.pack()                # B5: read here, before the workers ask (nothing for the default theme)
 	_src_hash = _sources_hash()
 	if _src_hash != "":
 		DirAccess.make_dir_recursive_absolute(CACHE_DIR)
