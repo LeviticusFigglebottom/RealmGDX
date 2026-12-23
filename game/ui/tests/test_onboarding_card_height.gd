@@ -6,12 +6,20 @@ extends SceneTree
 ##   CH3  no card lost its deed: the hint stands in full, the lesson names its key or its straw man, no quotation is left open
 ##   CH4  the journal keeps the step's full words
 ##   CH5  planted: the full words on the card are over the limit
+##   CH6  a step's words for a town in a dearth: the whole card stands, under the limit
 ##   godot --headless --path game --script res://ui/tests/test_onboarding_card_height.gd
 
 const LineT := preload("res://quests/orientation/orientation_line.gd")
 const LIMIT := 220.0
 const DRIVES: Array[String] = ["", "resident", "drive.debt", "drive.kin", "drive.vow", "drive.rival", "drive.heirloom"]
 const KEYS := {"interact": "E", "move": "WASD", "block": "right mouse", "attack": "left mouse", "heavy_attack": "hold left mouse", "cast_bolt": "G", "swap_weapon": "Q", "open_journal": "J"}
+
+## A town whose grain is dear, as far as the line reads one.
+class _DearTown extends RefCounted:
+	class Stalls extends RefCounted:
+		var market := {"price_mult_bp": {&"grain": 40000}}
+	var surfaces := Stalls.new()
+
 
 var _failed := 0
 var _checks := 0
@@ -35,6 +43,7 @@ func _tall() -> float:
 
 
 func _run() -> void:
+	PlayerController._ensure_actions()          # the keys as the game binds them: without, the hint reads "(unbound: Move Forward)"
 	var stage := Control.new()
 	stage.size = Vector2(1600, 900)
 	root.add_child(stage)
@@ -107,5 +116,23 @@ func _run() -> void:
 	_ok("CH3", lost.is_empty(), "each still says what to do", lost.slice(0, 6))
 	_ok("CH4", journal_bad.is_empty(), "the journal keeps the full words", journal_bad)
 	_ok("CH5", planted > LIMIT, "planted: the full words are %.0f" % planted)
+	var dl := LineT.new()
+	dl.offer(0, "blade")
+	dl.begin(0)
+	var town := _DearTown.new()
+	dl.session = town
+	var dear: Array = []
+	var dear_bad: Array = []
+	for sid: String in LineT.step_ids():
+		if not dl.is_dear(sid):
+			continue
+		(dl.get(&"_slots") as Dictionary)[0]["step"] = LineT.step_index(sid)
+		var beat := dl.beat(0, resolve)
+		ov.set_quest_beat(0, beat)
+		var h: float = await _tall()
+		dear.append([sid, h])
+		if h > LIMIT or not ov._body_lbl.text.begins_with(LineT.step_text(sid, "card", "dear")) or LineT.step_text(sid, "card", "dear") == LineT.step_text(sid, "card", "default"):
+			dear_bad.append([sid, h, ov._body_lbl.text])
+	_ok("CH6", dear.size() > 0 and dear_bad.is_empty(), "a dearth's words stand whole on the card", dear_bad if not dear_bad.is_empty() else dear)
 	print("ONBOARDING CARD HEIGHT: %s (%d checks, %d failed)" % ["PASS" if _failed == 0 else "FAIL", _checks, _failed])
 	quit(1 if _failed > 0 else 0)

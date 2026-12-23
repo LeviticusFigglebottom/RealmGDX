@@ -77,6 +77,10 @@ public:
     Array plot_targets(int64_t actor_id, int64_t action, int64_t amount_cp) const;
     Array plot_rejections(int64_t since_index) const;
     PackedStringArray plot_actions() const;
+    // Succession by claim (OP_P_SEAT, SIM_CONTRACT §20.13; chronicle/src/players.cpp). Journaled like every player command.
+    bool submit_seat(int64_t actor_id, int64_t slot, int64_t realm_id, int64_t claimant_id, int64_t cause_event, int64_t client_seq);
+    Dictionary seat_check(int64_t actor_id, int64_t realm_id, int64_t claimant_id) const;
+    Array seat_rejections(int64_t since_index) const;
     PackedStringArray directive_kinds() const;
     int64_t event_count() const;
     Array events_since(int64_t index, double min_importance, bool major_only) const;
@@ -128,6 +132,8 @@ public:
     bool nudge(int64_t target, int64_t trait, int64_t delta);   // target 0 => ruler of realm #1; <0 => ruler of realm #-target
     // Debug fire (host journal entry, OP_FIRE_IGNITE at the next tick), as chronicle_cli --ignite.
     bool debug_ignite(int64_t settlement_id, int64_t intensity, int64_t delay_hours);
+    bool debug_declare_war(int64_t realm_id, int64_t on_realm_id);   // cloud U: journaled test setup (a war another ruler brings)
+    Array war_calls(int64_t actor_id) const;                  // cloud U: calls to arms not yet answered
     bool debug_set_host_troops(int64_t army_id, int64_t troops);   // cloud U: journaled test setup (a stronger host)
 
 protected:

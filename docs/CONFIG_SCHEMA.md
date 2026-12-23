@@ -251,7 +251,7 @@ Every response act is a Deed with a cause: the player can join the chain, which 
 
 ## 11. Knob reference (generated from `schema.json`)
 
-Schema version 2. There are 333 knobs: 30 basic, 271 advanced and 32 hidden (49 flagged *live*, changeable during play). By scope: 286 world, 37 player, 10 machine (§3). Strikethrough options are declared but unavailable.
+Schema version 2. There are 335 knobs: 30 basic, 273 advanced and 32 hidden (51 flagged *live*, changeable during play). By scope: 288 world, 37 player, 10 machine (§3). Strikethrough options are declared but unavailable.
 
 ### World (`world`)
 
@@ -435,6 +435,8 @@ Realms, admin capacity, plots, war, succession, governments.
 | `politics.war_answer_max` | int | 0..6 | `2` | advanced | chronicle.politics | - | A ruler's war: at most this many neighbours who feel threatened answer a declaration together with the realm it names. 0: none do. *(live)* |
 | `politics.war_answer_fear` | float | 1.0..10.0 | `1.5` | advanced | chronicle.politics | - | A ruler's war: a neighbour feels threatened when the declaring realm can put this many times its men in the field. *(live)* |
 | `politics.war_siege_days` | int | 1..360 | `6` | advanced | chronicle.politics | - | A ruler's war: a town of a realm whose host is beaten and gone falls to a siege within this many days, in a declared war. *(live)* |
+| `politics.war_levy_floor_share` | float | 0.0..0.3 | `0.0` | advanced | chronicle.politics | - | A ruler's war: the share of a realm's people a declared war calls out at the least, between 40 and 120 hands. 0: at least 40, whatever its size. *(live)* |
+| `politics.war_league_max` | int | 0..6 | `3` | advanced | chronicle.politics | - | A ruler's war: at most this many realms answer when a small crown calls a league against a neighbour that outweighs it; their men join its host. 0: no such call. *(live)* |
 
 ### Factions (`factions`)
 

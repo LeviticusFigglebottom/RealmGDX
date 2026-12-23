@@ -371,7 +371,10 @@
     },
     {
       "id": "errand",
+      "dear_good": "grain",
+      "dear_at_bp": 25000,
       "card": {
+        "dear": "\"Grain is dear now; bring me a measure, I pay what it cost,\" Marta says, \"and read the board.\"",
         "default": "\"A measure of grain for my ovens,\" Marta says, \"and read the board while you are out.\"",
         "blade": "\"Grain for my ovens,\" Marta says, \"and read the board. If anyone wants a sword, it is nailed up there.\"",
         "bow": "\"Grain for my ovens,\" Marta says, \"and read the board. Somebody always offers coin for wolves.\"",
@@ -384,6 +387,7 @@
       "objective": "Buy at the market, and read the notice board by the market cross.",
       "giver": "Marta Quillfeather",
       "body": {
+        "dear": "\"You will have seen it in their faces,\" Marta says. \"The carts came in light and the granary floor is swept. Grain costs what it never should. Bring me one measure for my ovens and I will pay you what it cost; half the street eats my bread. And read the board while you are out.\" The market cross is quiet for the hour, and nobody haggles over the slates.",
         "default": "\"A measure of grain for my ovens,\" Marta says, \"and while you are out, read the notice board. If you mean to stay, you will want to know who is owed what.\" The market cross is busy at this hour, prices chalked on slates, the board beside it white with nails.",
         "blade": "\"A measure of grain for my ovens,\" Marta says, \"and read the board while you are out. If anyone in this valley wants a sword, it will be nailed up there.\" The market cross is busy at this hour, prices chalked on slates.",
         "bow": "\"A measure of grain for my ovens,\" Marta says, \"and read the board. Somebody will be offering coin for wolves; somebody always is.\" The market cross is busy at this hour, prices chalked on slates.",
@@ -402,10 +406,12 @@
         "board_read": "The board read"
       },
       "done": {
+        "dear": "Marta counts the price of a measure into your hand, and a little over. \"I asked, so I pay. Bread by noon, and nobody asks me who had the first loaf.\"",
         "default": "The board is full of other people's trouble, and the grain is heavier than it looked. Marta waves the change away."
       },
       "reward": {
-        "coin_cp": 10
+        "coin_cp": 10,
+        "dear_covers": true
       }
     },
     {
@@ -655,6 +661,9 @@
         ]
       },
       "errand": {
+        "dear": [
+          "It's a hungry town you've come to, love. One measure for the ovens, whatever they ask; I'll pay you what it cost."
+        ],
         "default": [
           "Grain for the ovens, and read the board. Go on, the morning won't wait and neither will my bread."
         ]

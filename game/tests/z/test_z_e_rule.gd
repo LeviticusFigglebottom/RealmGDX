@@ -22,7 +22,7 @@ const ZF := preload("res://tests/z/test_z_belorgard_fit.gd")
 
 ## The bands where the old uses acted with no words: {act: [from m, to m]} from the use's point (flat).
 const SILENT_BANDS := {"rest": [3.6, 7.6], "barrow": [3.6, 5.6], "forge": [6.6, 6.95]}
-const WORDS := {"rest": "Rest at the tavern", "forge": "Work at the smithy", "barrow": "Descend into"}
+const WORDS := {"rest": "Rest at the tavern", "forge": "Work at the smithy", "barrow": ""}   # the barrow's are its own file's (BarrowEnd)
 
 var checks := 0
 var fails := 0
@@ -134,6 +134,10 @@ func _silent_spots(act: String, at: Vector3) -> Array:
 	return out
 
 
+static func _words(act: String) -> String:
+	return String((BarrowEnd.text()["prompts"] as Dictionary)["mouth"]) if act == "barrow" else String(WORDS[act])
+
+
 ## Spots where the HUD would name `act`'s words (the old use in reach of its prompt) and nothing else is picked.
 func _worded_spots(act: String, at: Vector3) -> Array:
 	var keep := v.player_actor.global_position
@@ -144,7 +148,7 @@ func _worded_spots(act: String, at: Vector3) -> Array:
 			var ang := TAU * float(i) / 16.0
 			LJ.stand(v, Vector3(at.x + sin(ang) * r, 0.0, at.z + cos(ang) * r), at)
 			var here := v.player_actor.global_position
-			if String(v.hud._resolve_parent_proximity_prompt(v, here)).contains(String(WORDS[act])) and ZF.side_answers(v).is_empty():
+			if String(v.hud._resolve_parent_proximity_prompt(v, here)).contains(_words(act)) and ZF.side_answers(v).is_empty():
 				out.append(here)
 	LJ.stand(v, keep)
 	return out
@@ -201,7 +205,9 @@ func _run() -> void:
 	_gate("E4", bool(pr.get("tried", false)) and String(pr.get("changed", "")) != "",
 		"planted fault: with the old reach back, E with no words near the Flagon acts again (E2's check catches it)",
 		"%s; changed: %s" % [String(pr.get("at", "-")), String(pr.get("changed", "-"))])
-	# E3: where the HUD shows the words, E does that.
+	# E3: where the HUD shows the words, E does that. The barrow is gone into at the archway on the hill since 22 December (the
+	# stair in the smith's yard is dead: E2 above holds that nothing happens there).
+	pts["barrow"] = v.world.barrow_way_up()["pos"]
 	for act: String in ["forge", "rest", "barrow"]:
 		var spots := _worded_spots(act, pts[act])
 		var said := ""
@@ -209,7 +215,7 @@ func _run() -> void:
 		for p: Vector3 in spots.slice(0, 6):
 			await _go(p, pts[act])
 			said = v.hud.prompt_text()
-			if not said.contains(String(WORDS[act])):
+			if not said.contains(_words(act)):
 				continue
 			var before := _state()
 			await _key_e()
@@ -225,7 +231,7 @@ func _run() -> void:
 				ok = did.contains("rests") and did.contains("minute")
 			"barrow":
 				ok = did.contains("below false->true")
-		_gate("E3", ok, "where the HUD says '%s', E does it" % String(WORDS[act]), "said '%s'; changed: %s" % [said, did])
+		_gate("E3", ok, "where the HUD says '%s', E does it" % _words(act), "said '%s'; changed: %s" % [said, did])
 		if act != "barrow":         # the stair is last: he is below now, and the run ends there
 			await _go(start, pts[act])
 	await _end()

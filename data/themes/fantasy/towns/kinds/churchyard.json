@@ -1,0 +1,294 @@
+{
+ "id": "churchyard",
+ "doc": "The quiet acre, and the sexton who knows everybody in it.",
+ "types": [
+  "churchyard",
+  "crypt",
+  "ossuary",
+  "columbarium",
+  "necropolis_quarter"
+ ],
+ "frontage": false, "over_cap": true,
+ "tier_min": "hamlet",
+ "rarity": 0.0,
+ "needs": {},
+ "why": "Everybody in {town} has somebody here.",
+ "words": {
+  "noun": "churchyard",
+  "verb": "Go in at the gate of",
+  "names": [
+   "The Quiet Acre",
+   "The Yew Gate",
+   "The Long Rest",
+   "{owner}'s Acre"
+  ],
+  "greet": [
+   "\"Mind the edge of that one. He was always hard to get past.\"",
+   "\"They're no trouble. It's the visitors.\"",
+   "\"You're early,\" says the sexton, and laughs until it is a cough."
+  ],
+  "crisis": {
+   "siege": "\"We bury them inside the wall now. There's not much inside.\"",
+   "famine": "\"Small ones. I don't want to talk about it.\"",
+   "fire": "\"We had room. We had room last week.\"",
+   "plague": "\"Stay on the path. Don't touch the new ones.\"",
+   "war": "\"Empty boxes, some of them. It matters all the same.\"",
+   "unrest": "\"They leave this place alone. Even drunk.\""
+  }
+ },
+ "staff": [
+  {
+   "role": "sexton",
+   "shift": "day",
+   "n": 1
+  },
+  {
+   "role": "bell ringer",
+   "shift": "evening",
+   "n": [
+    0,
+    1
+   ]
+  }
+ ],
+ "hours": {
+  "open": 6,
+  "close": 20
+ },
+ "stock": [
+  {
+   "id": "grave_candle",
+   "words": "a candle for a grave",
+   "price": 1,
+   "qty": [
+    8,
+    24
+   ],
+   "use": {
+    "keep": "candle"
+   }
+  },
+  {
+   "id": "yew_sprig",
+   "words": "a sprig of the old yew",
+   "price": 2,
+   "qty": [
+    4,
+    12
+   ],
+   "use": {
+    "buff": {
+     "id": "blessed",
+     "label": "Yew in your collar",
+     "hours": 12
+    }
+   }
+  },
+  {
+   "id": "ash_bread",
+   "words": "a round of the bread they bake for the dead",
+   "price": 2,
+   "qty": [
+    4,
+    12
+   ],
+   "use": {
+    "eat": {
+     "nutrition": 20.0
+    }
+   }
+  }
+ ],
+ "buys": [],
+ "buy_bp": 9000,
+ "till": [
+  10,
+  25,
+  50,
+  90
+ ],
+ "acts": [
+  {
+   "id": "tend_stones", "minutes": 60,
+   "label": "Tend the oldest stones",
+   "hint": "Ivy, moss and names nobody says any more. An hour, and you can read them.",
+   "once_per_day": true,
+   "effects": [
+    {
+     "tire": 40.0
+    },
+    {
+     "fame": 1
+    },
+    {
+     "friend": 4
+    }
+   ],
+   "text": "A mason, two sisters, and somebody whose name was never cut. You clear that one as well."
+  },
+  {
+   "id": "night_wager", "from_hour": 18, "until_hour": 1,
+   "label": "Stand the midnight wager",
+   "hint": "From the yew to the far wall and back, alone, with a candle. Something is always said to follow.",
+   "once_per_day": true,
+   "open_only": false,
+   "chance": {
+    "p": 0.55,
+    "win": [
+     {
+      "fame": 3
+     },
+     {
+      "coin": 6
+     }
+    ],
+    "lose": [
+     {
+      "fame": -1
+     }
+    ],
+    "win_text": "You come back with the candle lit. You do not tell them that it went out, and that it lit again.",
+    "lose_text": "Something touched your sleeve. It was a bramble. You are nearly sure it was a bramble."
+   }
+  },
+  {
+   "id": "sextons_tale", "minutes": 30,
+   "label": "Ask who lies under the leaning stone",
+   "hint": "The sexton will tell it. The sexton has been waiting for somebody to ask.",
+   "once_per_day": true,
+   "effects": [
+    {
+     "rumour": true
+    },
+    {
+     "friend": 2
+    }
+   ],
+   "text": "It takes some time, and there is a goat in it."
+  }
+ ],
+ "thief": {
+  "label": "Open the rich man's vault",
+  "hint": "They bury them with their rings on. Everybody knows it, and nobody says so.",
+  "open_only": false,
+  "chance": {
+   "p": 0.35,
+   "friend_bp": 0,
+   "busy_bp": 0,
+   "win": [
+    {
+     "good": [
+      "luxury",
+      1
+     ]
+    },
+    {
+     "fame": -1
+    }
+   ],
+   "lose": [
+    {
+     "friend": -60
+    },
+    {
+     "law": "Theft"
+    },
+    {
+     "fame": -6
+    }
+   ],
+   "win_text": "The ring comes off as if he had been waiting to be rid of it.",
+   "lose_text": "A lantern. The sexton does not shout. The sexton only says your name, and writes it down."
+  },
+  "id": "rob_grave"
+ },
+ "lord": {
+  "id": "family_plot",
+  "label": "Have the wall plot cleared for your house",
+  "hint": "There is somebody in it.",
+  "effects": [
+   {
+    "fame": -3
+   },
+   {
+    "friend": -15
+   },
+   {
+    "standing": "Threaten"
+   }
+  ],
+  "text": "The sexton's cap comes off to the stones, and not to you.",
+  "rank_min": 3,
+  "once_per_day": true
+ },
+ "friend": {
+  "id": "sextons_key",
+  "label": "Borrow the sexton's key",
+  "hint": "The little door, the cool room, and a jug nobody else knows about.",
+  "effects": [
+   {
+    "drink": 25.0
+   },
+   {
+    "heal": 0.1
+   },
+   {
+    "rumour": true
+   }
+  ],
+  "text": "\"Quietest place in town. Best company, too.\"",
+  "min_friend": 50,
+  "once_per_day": true
+ },
+ "wealth": [
+  {
+   "price_bp": 9000,
+   "stock_bp": 7500,
+   "add": []
+  },
+  {
+   "price_bp": 10000,
+   "stock_bp": 10000
+  },
+  {
+   "price_bp": 11500,
+   "stock_bp": 11500
+  },
+  {
+   "price_bp": 13000,
+   "stock_bp": 12500,
+   "add": [
+    {
+     "id": "wax_taper",
+     "words": "a tall taper of white wax",
+     "price": 9,
+     "qty": [
+      2,
+      8
+     ],
+     "use": {
+      "good": [
+       "luxury",
+       1
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "culture": {},
+ "crisis": {
+  "siege": {
+   "stock_bp": 4000
+  },
+  "plague": {
+   "hours": {
+    "open": 8,
+    "close": 12
+   }
+  },
+  "famine": {
+   "stock_bp": 5000
+  }
+ }
+}
