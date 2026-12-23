@@ -1,6 +1,6 @@
 # Result 1223_014358_weapons-careful7 (part, GT4)
 - game: claude/trial-s4b-next @ 9685a4aa in a scratch clone, driver game/tests/qa/pt2 from claude/pt-barrow-careful 58739cd05; Godot 4.8-beta5 Linux headless (no GPU), real time, own XDG_DATA_HOME, two runs at a time
-- 1 of 14 runs done
+- 2 of 14 runs done
 
 **The driver needs one word more on this candidate.** As it came all runs end at once with `CAREFUL did not get in`: since 073d6f857 `anchors.dungeon_portal` is only a point on the green, and the way down is `anchors.barrow_mouth` (valley_world.gd:612). In the scratch clone line 38 of pt_barrow_careful.gd reads `anchors.barrow_mouth`; nothing else is changed. `pt_barrow.gd:66` has the same old word.
 
@@ -8,9 +8,17 @@ GT4 also added two prints (no change of what he does): `GT4 long: ...` when no b
 
 | run | who | end | downs | by whom | bandages, food used | lowest health after a fight | longest fight | below, s | casts begun, left, broken, given up, longest without a spell | stood still |
 |---|---|---|---|---|---|---|---|---|---|---|
-| sword1 | sword | **NOT through**, 1 of 7 left | 0 | - | 4, 1 | 65 | 16.4 s | 85 | - | no |
+| own1 | own knife | **round of the rooms ended**, 1 of 7 left | 0 | - | 0, 1 | 24 | 75.0 s | 234 | - | 1 fights to the time limit without a loss of health |
+| sword1 | sword | **round of the rooms ended**, 1 of 7 left | 0 | - | 4, 1 | 65 | 16.4 s | 85 | - | no |
 
 The lines as printed:
+
+own1: exit 0, 350 s in all, 1 beside at the start, SCRIPT ERROR 0
+```
+   in hand wpn.blade.arming, bar ["Steel arming sword x0", "Iron dagger x0", " x0", " x0", " x0", "Heel of bread x1", " x0"]
+    TOAST [d1 18:30 +30m] You eat: heel of bread.
+CAREFUL {"alive":1,"arm":"own","bandages":0,"blows_with_staff":0,"broken":0,"casts":0,"downs":0,"downs_by":{},"errors":0,"fights":[{"down":false,"hp0":86,"hp1":80,"secs":6.7},{"down":false,"hp0":70,"hp1":52,"secs":9.1},{"down":false,"hp0":52,"hp1":38,"secs":75.0},{"down":false,"hp0":38,"hp1":38,"secs":75.0},{"down":false,"hp0":38,"hp1":38,"secs":3.8},{"down":false,"hp0":38,"hp1":38,"secs":8.3},{"down":false,"hp0":38,"hp1":24,"secs":5.7}],"foes":7,"given_up":0,"hurt_by":{"?":2.6,"Giant Spider":22.6,"Goblin":14.6,"Skeleton":13.4},"left":0,"longest_without_s":0.0,"secs":233.756,"still":false,"stood_back":541,"used":{"bandages":0,"food":1}}
+```
 
 sword1: exit 0, 204 s in all, 0 beside at the start, SCRIPT ERROR 0
 ```
