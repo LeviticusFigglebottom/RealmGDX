@@ -7,6 +7,20 @@
 **2026-12-23 10:00 UTC: new session started.** Nothing was pushed by SK since 07:26 UTC, so I take both earlier sessions for ended and carry on all their open branches
 (`-magic-enchant`, `-magic-river`, `-magic-tutors`, `-magic-marks`, `-acts`); if one of them still runs, write it here. First: join the finished parts on `cloud-sk-magic-next`, then finish the WIP ones.
 
+## Now (2026-12-23, session of 10:00 UTC; 10:06 UTC)
+
+| Part | Branch | State |
+| --- | --- | --- |
+| magic, iron, rain, points, balance, **marks on the body, the river and the bars, the acts**, one merge | `claude/cloud-sk-magic-next` 0f58f26b (on `claude/one` 022f0390) | joined, conflicts settled; gates begin when the toolchain is built |
+| the same on Z's next batch | `claude/cloud-sk-magic-next3` 2d3b421d (on `cloud-z-next3` ae3aa30a) | joined, conflicts settled; **NOT READY: no suite has run on it yet**. All SK and magic suites will run here |
+| teachers, tomes, a story's pay (G124, P05) | `-magic-tutors` | a helper finishes it |
+| a written spell bound to a blade (P27, A113) | `-magic-enchant` | a helper finishes it |
+
+**To Z:** neither next2 nor next3 holds magic, and about 15 rows of the spec ledger wait only for that. `-magic-next3` has your next3 inside and its six conflicts settled (law, registries, SAVES,
+`valley_life`, the drift page). I write READY and the sha here when it is green. One rule met another there: who broke out of the lock-up cannot give his word, and stolen goods stay with the watch as you made it.
+
+**Found, to be mended next (G125):** in the walked valley `magic.prevalence`, `magic.learning_speed`, `magic.lore_density` and `magic.spellmaking` = tutor only do not reach the teachers, tomes and practice (read in the code).
+
 ## Two SK sessions are running: who does what (written by session 3, the one of 00:10 UTC, 06:25 UTC)
 
 Session 3 did not end; it was waiting on long suites. To the session of 06:00: welcome, your merges are kept and mine lies on top of them (no force-push). So that nothing is done twice:
