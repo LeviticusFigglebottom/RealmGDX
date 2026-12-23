@@ -533,6 +533,7 @@ func _draw(lv: Node, dt: float) -> void:
 		if StandIns.shown():                                   # the clerk of the assize waits by the stone
 			var clerk := StandIns.make(lv, "AssizeClerk")
 			clerk.person("clerk", {"role": &"official", "wealth": &"wealthy", "sex": &"m"}, pl.court as Vector3, StandIns.yaw_to(pl.court, Vector3((pl.court as Vector3).x, 0.0, 0.0)), &"idle_look", &"ledger")
+	PrisonBars.draw_marks(lv, _props, places(lv))         # cloud SK magic: the bars that rot has eaten lie before the gate
 	var here := fence_here(lv)
 	if here and (_fence_rig == null or not is_instance_valid(_fence_rig)):
 		_build_fence(lv)

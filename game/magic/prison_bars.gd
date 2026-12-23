@@ -3,8 +3,8 @@ extends RefCounted
 ## Cloud SK magic (docs/cloud/sk/reach/magic_river.md): rot on the bars of the road watch's lock-up. A prisoner who
 ## knows the school lays it on with his bare palm from the cell's own card (ValleyLawLife.open_cell): each of `stages`
 ## casts takes Will, rot's bite of his own health and minutes of the clock. The guard is at the rail, on his round or
-## dozing, hour by hour, and the card says which: at the rail he sees it (at the start of the work or when the hour turns
-## in the middle of it), dozing he may hear the last bar fall. Whoever else of the watch sees him at it calls out too.
+## dozing, hour by hour, and the card says which: at the rail he sees it, from his round he may be back early, dozing he
+## may hear the last bar fall. Whoever else of the watch sees him at it calls out too.
 ## The sentence, the crime and what is owed are ValleyLaw's (eat_bar, caught_at_bars, break_out). Numbers:
 ## data/magic/walked.json "bars"; words: the theme's. No state here.
 
@@ -73,7 +73,7 @@ static func on_cell_card(lv: Node, slot: int, spec: Dictionary) -> void:
 		{"k": word("bars"), "v": _stage_word(int(b.eaten))}])
 	var why := _refused(lv)
 	(spec["choices"] as Array).append({"id": CHOICE, "text": word("choice", {"n": int(b.eaten) + 1, "of": int(rules().get("stages", 1))}), "enabled": why == "" and lw.minutes_left(slot) > 0,
-		"hint": word(why) if why != "" else word("hint", {"will": int(rules().get("will", 0)), "minutes": int(rules().get("minutes", 0))})})
+		"hint": word(why) if why != "" else word("hint", {"will": int(rules().get("will", 0)), "time": ValleyMagicLife._time_words(int(rules().get("minutes", 0)))})})
 
 
 ## "" | "short" (of Will) | "weak" (the bite would be the end of him).
@@ -99,7 +99,17 @@ static func on_arrest_row(session: Object, slot: int, row: Dictionary) -> void:
 
 # ------------------------------------------------------------------ the work
 
-## One cast on the bars. {ok, out, caught: "" | "seen" | "heard", line}.
+## Whether the guard comes back early from the round he is on in the hour of `tick`, or (`last`) wakes from his doze.
+static func finds(world_seed: int, slot: int, tick: int, does: String, last: bool) -> String:
+	var n := RealmRng.draw_int_range(world_seed, slot + 2, RealmRng.STREAM_MAG_WITCH_HUNT, KEY + 1, tick / 60, 0, 99)
+	if does == "rail":
+		return "seen"
+	if does == "round" and n < int(rules().get("back_pct", 0)):
+		return "back"
+	return "heard" if does == "doze" and last and n < int(rules().get("hears_pct", 0)) else ""
+
+
+## One cast on the bars. {ok, out, caught: "" | "seen" | "back" | "heard", line}.
 static func lay(lv: Node, slot: int) -> Dictionary:
 	var out := {"ok": false, "out": false, "caught": "", "line": ""}
 	var c := ValleyMagicLife.craft(lv)
@@ -118,18 +128,11 @@ static func lay(lv: Node, slot: int) -> Dictionary:
 	c.note_rot(slot)
 	if lv.has_method(&"spell_form_vfx") and DisplayServer.get_name() != "headless":
 		(lv.call(&"spell_form_vfx") as SpellFormVfx).play("rot", "touch", a.global_position + Vector3.UP, a.global_position + Vector3(sin(a.face_yaw), 1.1, cos(a.face_yaw)), {"quiet": true})
-	var sd := _seed(lw)
-	var watched := int(lw.bars(slot).watched)
 	var t0 := lw.now_tick()
-	var seen := guard_does(sd, t0, watched) == "rail" or _watch_sees(lv, a.global_position)
-	ValleyLawLife.pass_minutes(lv, int(rules().get("minutes", 0)))
-	# He has worked up to `minutes` and no longer, though the clock moves in greater steps.
-	var end := mini(lw.now_tick(), t0 + int(rules().get("minutes", 0)))
-	var last := int(lw.bars(slot).eaten) + 1 >= int(rules().get("stages", 1))
-	if seen or guard_does(sd, end, watched) == "rail":
+	out.caught = finds(_seed(lw), slot, t0, guard_does(_seed(lw), t0, int(lw.bars(slot).watched)), int(lw.bars(slot).eaten) + 1 >= int(rules().get("stages", 1)))
+	if out.caught == "" and _watch_sees(lv, a.global_position):
 		out.caught = "seen"
-	elif last and guard_does(sd, end, watched) == "doze" and RealmRng.draw_int_range(sd, slot + 2, RealmRng.STREAM_MAG_WITCH_HUNT, KEY + 1, end, 0, 99) < int(rules().get("hears_pct", 0)):
-		out.caught = "heard"
+	ValleyLawLife.pass_minutes(lv, int(rules().get("minutes", 0)))
 	if out.caught != "":
 		var more := int(rules().get("more_hours", 0))
 		lw.caught_at_bars(slot, more, int(rules().get("watch_hours", 0)))
@@ -157,3 +160,40 @@ static func _watch_sees(lv: Node, at: Vector3) -> bool:
 		var id := int(o.get("id", 0))
 		return dl.store.persons.has(id) and dl.store.token(int(dl.store.persons[id].role)) == &"role.guard")
 	return not CrimeWitness.witnesses(dl.store, dl.join_slot(int(lv.get(&"local_slot"))), 0, at, watch, Callable(pr, &"_los")).is_empty()
+
+
+# ------------------------------------------------------------------ what is seen of it (with a display only)
+
+## The eaten bars, black and crooked, in the grass before the gate: as many as are gone now, all of them while he is at large.
+static func draw_marks(lv: Node, props: Node3D, pl: Dictionary) -> void:
+	var lw := ValleyLaw.of(lv.get(&"session"))
+	if lw == null or not pl.has("cell") or props == null:
+		return
+	var slot := int(lv.get(&"local_slot"))
+	var n := int(rules().get("stages", 0)) if lw.owed_hours(slot) > 0 else int(lw.bars(slot).eaten)
+	var had := props.get_node_or_null(^"EatenBars") as Node3D
+	if n == (int(had.get_meta(&"n")) if had != null else 0):
+		return
+	if had != null:
+		had.free()
+	if n <= 0:
+		return
+	var root := Node3D.new()
+	root.name = "EatenBars"
+	root.set_meta(&"n", n)
+	props.add_child(root)
+	var to: Vector3 = (pl.cell_door as Vector3) - (pl.cell as Vector3)
+	root.position = (pl.cell as Vector3) + to * 0.72
+	root.rotation.y = atan2(to.x, to.z)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.10, 0.12, 0.07)
+	mat.roughness = 1.0
+	for i in n:
+		var bar := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(0.0625, 0.0625, 0.9 - 0.2 * i)
+		bar.mesh = box
+		bar.material_override = mat
+		bar.position = Vector3(-0.35 + 0.35 * i, 0.05, 0.1 * i)
+		bar.rotation.y = 0.5 - 0.6 * i
+		root.add_child(bar)

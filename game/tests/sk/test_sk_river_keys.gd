@@ -17,7 +17,7 @@ extends SceneTree
 ##   RK12 the breakout in ValleyLaw: the rest and the watch's hold are owed, survive a save, and are served with the next time
 ## Planted faults: SK_MAGIC_FAULT=<path in walked.json>[=<json>] (sk_magic_journey.gd plant); the gate named must fail:
 ##   ice.shapes.bolt RK1, ice.shapes.wave RK2, ice.keep=9 RK3, ice.clear_m=0 RK4, ice.cold_mult=1 RK5, ice.melt.bolt=0 RK6,
-##   ice.foes.wade_m=9 RK7, ice.foes.give_up_s RK8, bars.night.doze=0 RK11. SK_RIVER_FAULT=save RK10 and RK12, =bed RK9
+##   ice.foes.wade_m=9 RK7, ice.foes.give_up_s RK8, bars.night.doze=0 or bars.back_pct=0 RK11. SK_RIVER_FAULT=save RK10 and RK12, =bed RK9
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_river_keys.gd
 
 const J := preload("res://tests/sk/sk_magic_journey.gd")
@@ -279,7 +279,7 @@ func _heat() -> void:
 	_dart(4.0)
 	_dart(10.5)
 	var two := ice.patches.size() == 2
-	var f := _foe(Vector3(4.5, lv.world.stand_y_at(4.5, 0.5), 0.5))
+	var f := _foe(Vector3(4.2, lv.world.stand_y_at(4.2, 0.5), 0.5))
 	var wind := hero.vitals.stamina
 	var log := _dart(4.0, "heat")
 	var st := field.statuses(String(f.id))
@@ -388,8 +388,14 @@ func _guard() -> void:
 	var other := 0
 	for h in 200:
 		other += 1 if PrisonBars.guard_does(12, h * 60) != PrisonBars.guard_does(11, h * 60) else 0
-	_gate("RK11", same and not (by.day as Dictionary).has("doze") and int(by.day.get("round", 0)) > 300 and int(by.night.get("doze", 0)) > 120 and int(by.night.get("rail", 0)) > 30 and other > 40 \
-		and PrisonBars.guard_does(11, 700, 701) == "rail", "the guard's hours", "%s, another journey differs in %d of 200" % [by, other])
+	var rates := {"round": 0, "doze": 0, "first": 0}
+	for h in 1000:
+		rates.round += 1 if PrisonBars.finds(11, 0, h * 60, "round", false) == "back" else 0
+		rates.doze += 1 if PrisonBars.finds(11, 0, h * 60, "doze", true) == "heard" else 0
+		rates.first += 1 if PrisonBars.finds(11, 0, h * 60, "doze", false) != "" else 0
+	var chance := absi(int(rates.round) - 200) < 60 and absi(int(rates.doze) - 400) < 70 and int(rates.first) == 0 and PrisonBars.finds(11, 0, 0, "rail", false) == "seen"
+	_gate("RK11", chance and same and not (by.day as Dictionary).has("doze") and int(by.day.get("round", 0)) > 300 and int(by.night.get("doze", 0)) > 120 and int(by.night.get("rail", 0)) > 30 and other > 40 \
+		and PrisonBars.guard_does(11, 700, 701) == "rail", "the guard's hours, and what he finds", "%s, found out in a thousand: %s, another journey differs in %d of 200" % [by, rates, other])
 
 
 func _owed() -> void:

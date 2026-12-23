@@ -97,10 +97,10 @@
   "foes": {"wade_m": 0.85, "swim_mps": 1.5, "give_up_s": 9.0, "round_m": 60.0}
  },
  "bars": {
-  "doc": "Rot on the bars of the lock-up (game/scenes/valley/valley_law_life.gd, from the cell's own card). stages casts, each will and bite_hp and minutes of the clock. The guard is at the rail, on his round or dozing, hour by hour (weights by day and by night, drawn from the world's seed): at the rail he sees it, dozing he may hear the last bar go (hears_pct), on his round neither. Caught: more_hours on the sentence, the bars mended, and he stays at the rail for watch_hours.",
-  "stages": 3, "will": 14.0, "bite_hp": 6.0, "minutes": 20, "night_from_h": 21, "night_to_h": 5,
+  "doc": "Rot on the bars of the lock-up (game/scenes/valley/valley_law_life.gd, from the cell's own card). stages casts, each will and bite_hp and minutes of the clock. The guard is at the rail, on his round or dozing, hour by hour (weights by day and by night, drawn from the world's seed): at the rail he sees it, from his round he may be back early (back_pct), dozing he may hear the last bar go (hears_pct). Caught: more_hours on the sentence, the bars mended, and he stays at the rail for watch_hours.",
+  "stages": 3, "will": 14.0, "bite_hp": 6.0, "minutes": 60, "night_from_h": 21, "night_to_h": 5,
   "day": {"rail": 50, "round": 50, "doze": 0}, "night": {"rail": 20, "round": 35, "doze": 45},
-  "hears_pct": 40, "more_hours": 4, "watch_hours": 6
+  "back_pct": 20, "hears_pct": 40, "more_hours": 4, "watch_hours": 6
  },
  "bodies": {
   "doc": "What a spell does to a body (game/magic/spell_field.gd). base: raw damage per shape before the school's `hurt`, the recipe's strength and the body's armour. dtype: the damage words of data/monsters (the first the species knows, else the last). dead_from: a body whose weakness to sanctity is at least this recoils from it. mend.aura_m: how far a mantle mends his own (a band on the march keeps about 3.1 m behind him, combat/warband.json).",

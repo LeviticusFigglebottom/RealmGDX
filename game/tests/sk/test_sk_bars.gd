@@ -4,13 +4,13 @@ extends SceneTree
 ## Seeded, said here: the sentence itself (twenty hours, as the arrest's "go quietly" begins it: that way in is
 ## test_life_law's) with three measures of grain in the pack; Rot is put into his hand after the first look at the card
 ## (learning it is test_sk_magic_places); his Will is filled and his health made whole before each cast on the bars; where
-## the guard's hours are not the wanted ones he waits by the card's own "Wait an hour".
+## the guard's hours are not the wanted ones (or he would be back early) he waits by the card's own "Wait an hour".
 ##   BR0  New Journey; locked up, hands empty; the cell's card offers no way out to one who does not know rot
 ##   BR1  knowing it: the card shows the guard, the bars and the choice; with too little Will it is shut. Fault: bars
 ##   BR2  laid on with the guard at the rail: seen; the bars are mended, more hours are put on, he stays at the rail
 ##        Fault: bars.more_hours=0
 ##   BR3  a bar at a time while the guard is on his round: Will, health and the clock pay, the bars go, he is outside
-##        Fault: bars.bite_hp=0; bars.stages=1
+##        Fault: bars.bite_hp=0; bars.stages=1; bars.minutes=0
 ##   BR4  out: hands his own, the breakout on the one wanted record with its bounty and a warrant, the rest and his grain
 ##        owed; the arrest card does not take coin for it. Fault: SK_RIVER_FAULT=owed
 ##   BR5  the same after a quick save and a quick load
@@ -85,10 +85,10 @@ func _guard_now() -> String:
 	return PrisonBars.guard_does(PrisonBars._seed(law()), law().now_tick(), int(law().bars(slot).watched))
 
 
-## Waits by the card until the guard does `what` for the next `mins` minutes. False when the time runs out first.
-func _wait_for(what: String, mins: int) -> bool:
+## Waits by the card until the guard does `what` (and is not back early from it). False when the time runs out first.
+func _wait_for(what: String) -> bool:
 	for _i in 30:
-		if _guard_now() == what and PrisonBars.guard_does(PrisonBars._seed(law()), law().now_tick() + mins, int(law().bars(slot).watched)) == what:
+		if _guard_now() == what and (what == "rail" or PrisonBars.finds(PrisonBars._seed(law()), slot, law().now_tick(), what, true) == ""):
 			return true
 		if law().minutes_left(slot) <= 60 or not await _card():
 			return false
@@ -140,7 +140,7 @@ func _run() -> void:
 		"one who knows rot is offered the bars", "guard: %s; bars: %s; '%s'" % [_fact(PrisonBars.word("guard")), _fact(PrisonBars.word("bars")), row.get("text", "")])
 
 	# ---- caught
-	var rail := await _wait_for("rail", 0)
+	var rail := await _wait_for("rail")
 	var left := law().minutes_left(slot)
 	_well()
 	await _card()
@@ -154,7 +154,7 @@ func _run() -> void:
 	var paid := true
 	var n := 0
 	while law().serving(slot) and n < 6:
-		if not await _wait_for("round", 20):
+		if not await _wait_for("round"):
 			print("INFO no round long enough: %d minutes left, guard %s" % [law().minutes_left(slot), _guard_now()])
 			break
 		_well()
@@ -166,7 +166,7 @@ func _run() -> void:
 		n += 1
 		var w2 := v._valley_spells().will_of(v.player_actor.actor_id)
 		print("INFO bar %d: Will %.0f of %.0f, health %.0f -> %.0f, %d minutes; '%s'" % [n, w2.cur, w2.max, hp, v.player_actor.vitals.hp, law().now_tick() - t, life.last_line])
-		paid = paid and float(w2.cur) < float(w2.max) - 5.0 and v.player_actor.vitals.hp <= hp - 5.0 and law().now_tick() > t
+		paid = paid and float(w2.cur) < float(w2.max) - 5.0 and v.player_actor.vitals.hp <= hp - 5.0 and law().now_tick() >= t + 60
 		await J.frames(self, 2)
 	await J.frames(self, 10)
 	var off := ValleyLawLife._flat(v.player_actor.global_position, cell)
