@@ -74,7 +74,7 @@ static func shop_plan(keeper: String, place: int, week: int, seed_val: int, popu
 				r -= maxi(1, int(float(pool[id]) * 10.0))
 				if r < 0:
 					out.append({"base": id, "opts": {}, "salt": ki * 40 + i})
-					if kind in ["food", "things"]:
+					if kind in ["food", "things"] and String(GearCatalog.thing_row(id).get("use", "")) != "read":     # one of a book, not a stack
 						for extra in _draw(seed_val, place, 700 + ki * 40 + week * 997, i, 1, 3):
 							out.append({"base": id, "opts": {}, "salt": ki * 40 + i})
 					else:
@@ -163,13 +163,20 @@ static func real_thing(it: ItemModel, data: CraftingData, hoard: String, ctx: Di
 			pool = h["_tomb"] if hoard in ["crypt_hoard", "tomb_hoard", "temple_hoard"] else h["old_weapon"]
 		"victim_belongings":
 			pool = h["victim_belongings"]
+		"grave_goods":
+			if not hoard in ["barrow_hoard", "crypt_hoard", "tomb_hoard"]:
+				return it
+			pool = h.get("grave_goods", [""])
 		_:
 			return it
 	var who := RealmRng.hash_string("%d|%s" % [it.craft_key, hoard]) & 0x7FFFFFFFFFFF
 	var c := ctx.duplicate()
 	c["person"] = who
 	c["wealth"] = "rich" if pool == h["_tomb"] or pool == h["_barrow"] else "middling"
-	var made := GearMaker.make(data, String(pool[_draw(int(ctx.get("seed", 1)), who, 6, 0, 0, pool.size() - 1)]), c, {"worn": float(_draw(int(ctx.get("seed", 1)), who, 7, 0, 20, 65)) / 100.0})
+	var what := String(pool[_draw(int(ctx.get("seed", 1)), who, 6, 0, 0, pool.size() - 1)])
+	if what == "":
+		return it
+	var made := GearMaker.make(data, what, c, {"worn": float(_draw(int(ctx.get("seed", 1)), who, 7, 0, 20, 65)) / 100.0})
 	if made == null:
 		return it
 	if it.base_id == "wight_blade":

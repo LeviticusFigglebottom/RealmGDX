@@ -398,6 +398,7 @@ $godotSuites = @(
     @{ Name = "test_life_skills"; Script = "res://tests/life/test_life_skills.gd" },
     # cloud SK: the skill tree engine on the real data (every perk's keys, bounds, saves, npc trees; seconds).
     @{ Name = "test_sk_book"; Script = "res://tests/sk/test_sk_book.gd" },
+    @{ Name = "test_sk_pace"; Script = "res://tests/sk/test_sk_pace.gd" },
     # cloud SK part 8: seven bots, one a path, thirty days on the real trees; pace, power and variety bands (seconds).
     @{ Name = "test_sk_bots"; Script = "res://tests/sk/test_sk_bots.gd" },
     # cloud SK: New Journey -> seed, learning by doing, the choice card after a rest, the drill-master unlearns, model, save/load.
@@ -427,6 +428,8 @@ $godotSuites = @(
     @{ Name = "test_sk_lore"; Script = "res://tests/sk/test_sk_lore.gd" },
     # Cloud SK magic, core: a spell learned, written, readied and cast from New Journey by keys and cards.
     @{ Name = "test_sk_magic_core"; Script = "res://tests/sk/test_sk_magic_core.gd" },
+    # A school from a person, a book and a story's pay (spec G124).
+    @{ Name = "test_sk_magic_tutor"; Script = "res://tests/sk/test_sk_magic_tutor.gd" },
     # Cloud SK magic, bodies: what each school does to a body at its consumer (no valley), and lived from New Journey.
     @{ Name = "test_sk_magic_bodies_keys"; Script = "res://tests/sk/test_sk_magic_bodies_keys.gd" },
     @{ Name = "test_sk_magic_bodies"; Script = "res://tests/sk/test_sk_magic_bodies.gd" },

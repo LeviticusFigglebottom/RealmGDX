@@ -237,6 +237,9 @@ func use(iid: int) -> Dictionary:
 func _body_uses(r: Dictionary) -> void:
 	if not bool(r.get("ok", false)):
 		return
+	if String(r.get("use", "")) == "read":
+		ValleyMagicLife.open_tome(host, String(r.get("base_id", "")).trim_prefix("kit."), String(r.get("title", "")))      # cloud SK: a tome of magic opens at its page
+		return
 	var actor: RigActor = host.get("player_actor")
 	if actor != null and is_instance_valid(actor) and actor.vitals != null:
 		var v := actor.vitals

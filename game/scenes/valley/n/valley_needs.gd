@@ -982,6 +982,7 @@ func card_choices(slot: int) -> Array:
 		var dp := dressing_price(slot)
 		if dp > 0:     # lane N (QA audit 1 round 2): she sees to the hurt too, not only the fevered
 			out.append({"id": "dress", "text": L["dress"] % dp, "hint": L["dress_hint"], "enabled": have >= dp})
+		out.append_array(ValleyMagicLife.healer_rows(host, HEALER_KEY))     # cloud SK: she teaches too, and this card may have the key before her talk
 	out.append({"id": "leave", "text": L["leave"], "hint": "", "enabled": true})
 	return out
 
@@ -1029,6 +1030,10 @@ func _on_card_choice(choice_id: String) -> void:
 	if choice_id == "room":
 		_card.dismiss()
 		choose(_card_slot, choice_id)
+		return
+	if choice_id == ValleyMagicLife.ASK:
+		_card.dismiss()
+		ValleyMagicLife.open_tutor.call_deferred(host)
 		return
 	var out := choose(_card_slot, choice_id)
 	_present_card({"title": String(L["hatch_title"] if _card_kind == "hatch" else L["healer_title"]), "text": String(out.get("line", ""))})

@@ -2,7 +2,10 @@ class_name ValleyMagicLife
 extends RefCounted
 ## Cloud SK magic (docs/cloud/sk/MAGIC.md): the places of the walked valley where magic is learned and spells are
 ## written, on the interact key (a ValleyLife provider, "magic"). The rules are SpellCraft's; the words the theme's.
-##   table   the writing table by the wise-woman's bench: schools, shapes, and the writing of spells;
+##   table   the writing table by the wise-woman's bench: shapes, and the writing of spells;
+##   tutor   a person of the town (walked.json tutor.people, the first one alive): the schools, asked for in talk, at a
+##           price that follows how they regard the learner, for a favour instead of coin, or not at all;
+##   tome    a book from a stall, a chest, a grave or a story, read from the pack (ValleyGear.use, open_tome);
 ##   shrine  a wayside shrine: a choice on that place's own card (cloud Y's ValleyPlaces; shrine_choices, keep_vigil);
 ##   alley   the back alley, while the man who deals there is about.
 ## Each card is one step: what is here -> a school -> a shape -> plain or a flourish. Per player slot (lv.local_slot).
@@ -14,10 +17,12 @@ const SEEN_M := 5.0
 var last_line := ""                # tests: the last thing said to the player
 var last_law: Dictionary = {}      # tests: what the law made of the last spell cast here (MagicLaw.on_cast)
 var _card: InteractionCardPresenter = null
-var _step := ""                    # "place" | "school" | "form" | "flourish" | "strike" | "law"
+var _step := ""                    # "place" | "school" | "form" | "flourish" | "strike" | "law" | "tome"
 var _place := ""
 var _school := ""
 var _form := ""
+var _tome := ""
+var _tome_title := ""
 var _at: Dictionary = {}           # place -> Vector3
 var _at_world := 0
 var silent_day := -1               # the day a hallowed blade was last said to be silent (SpellBinding.on_blow)
@@ -176,6 +181,212 @@ static func keep_vigil(lv: Node, choice_id: String) -> Dictionary:
 		"text": c.word("learned", "", {"name": school_name(id)}) if bool(r["ok"]) else refusal(c, r)}
 
 
+# ------------------------------------------------------------------ the person who teaches (ValleyTalk)
+
+const ASK := "tutor:ask"
+
+## Who teaches the schools here now: {key, id, name}; the first of tutor.people who is alive, {} when none is.
+static func tutor_of(lv: Node) -> Dictionary:
+	var s: Object = lv.get(&"session") as Object if lv != null else null
+	var deeds: ValleyDeeds = s.get(&"deeds") as ValleyDeeds if s != null else null
+	var st: Object = deeds.ensure() if deeds != null else null
+	if st == null:
+		return {}
+	for key: String in SpellCraft.tutor_rules().get("people", []):
+		var id := deeds.person_by_key(key)
+		var p: Dictionary = (st.get(&"persons") as Dictionary).get(id, {})
+		if not p.is_empty() and (int(p["flags"]) & PersonStore.E.P_ALIVE) != 0:
+			return {"key": key, "id": id, "name": String(st.call(&"display_name", id))}
+	return {}
+
+
+## How that person stands to this slot's player (SpellCraft.tutor_terms).
+static func terms_of(lv: Node, tutor: Dictionary) -> Dictionary:
+	var c := craft(lv)
+	var st: Object = (c.session.get(&"deeds") as ValleyDeeds).ensure()
+	var slot := int(lv.get(&"local_slot"))
+	return c.tutor_terms(slot, int(st.call(&"opinion", int(tutor["id"]), ValleyTalk.of(lv).call(&"_player_person"))), MagicLaw._charged(c, slot))
+
+
+## "Matron ..., by the well": who teaches and where the day has them.
+static func tutor_line(lv: Node, c: SpellCraft) -> String:
+	var t := tutor_of(lv)
+	if t.is_empty():
+		return _tw(c, "none")
+	var where: Dictionary = (c.words().get("tutor", {}) as Dictionary).get("where", {})
+	var ai: Variant = lv.get(&"ai_director")
+	var res: ValleyResidents = (ai as Object).get(&"residents") as ValleyResidents if ai != null and is_instance_valid(ai) else null
+	var a := res.agent(String(t["key"])) if res != null else null
+	var at := "indoors"
+	if a != null and a.phase == ValleyResidents.PH_WALK:
+		at = "walking"
+	elif a != null and a.phase == ValleyResidents.PH_AT:
+		at = a.zone if where.has(a.zone) else "walking"
+	return _tw(c, "at", {"name": t["name"], "where": where.get(at, "")})
+
+
+static func _tw(c: SpellCraft, id: String, fill: Dictionary = {}) -> String:
+	return c.word("tutor", id, fill)
+
+
+static func _more_to_teach(c: SpellCraft, slot: int) -> bool:
+	return c.taught_at("tutor").any(func(t: Dictionary) -> bool: return not c.knows(slot, String(t["kind"]), String(t["id"])))
+
+
+## The healer's own card (ValleyNeeds) has the interact key as often as her talk: the same row there, while `key` is the
+## one who teaches and stands before him (her door's card opens without her too).
+static func healer_rows(lv: Node, key: String) -> Array:
+	var c := craft(lv)
+	if c == null or not _magic_on(lv) or String(tutor_of(lv).get("key", "")) != key or not _more_to_teach(c, int(lv.get(&"local_slot"))):
+		return []
+	var ai: Variant = lv.get(&"ai_director")
+	var res: ValleyResidents = (ai as Object).get(&"residents") as ValleyResidents if ai != null and is_instance_valid(ai) else null
+	var a := res.agent(key) if res != null else null
+	var me: Variant = lv.get(&"player_actor")
+	if a == null or not a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] or me == null or (me as Node3D).global_position.distance_to(a.pos) > SEEN_M:
+		return []
+	return [{"id": ASK, "text": _tw(c, "ask"), "enabled": true, "hint": ""}]
+
+
+static func open_tutor(lv: Node) -> void:
+	var ml := of(lv)
+	if ml != null:
+		ml._place = "tutor"
+		ml.open_place(lv)
+
+
+## ValleyTalk._decorate's hook: the tutor's menu offers the lesson while there is a school of theirs left to learn.
+static func talk_decorate(talk: ValleyTalk, out: Dictionary, npc: int) -> Dictionary:
+	var lv: Node = talk.host
+	if npc == 0 or bool(out.get("closed", false)) or not _magic_on(lv) or int(tutor_of(lv).get("id", 0)) != npc:
+		return out
+	var c := craft(lv)
+	var menu: Array = (out.get("menu", []) as Array).duplicate()
+	if not _more_to_teach(c, talk.player_slot) or menu.any(func(r: Dictionary) -> bool: return String(r["id"]) in ["family:back", ASK]):
+		return out
+	var at := menu.size()
+	for i in menu.size():
+		if String((menu[i] as Dictionary).get("id", "")) == "farewell":
+			at = i
+			break
+	menu.insert(at, {"id": ASK, "label": _tw(c, "ask")})
+	out["menu"] = menu
+	return out
+
+
+## ValleyTalk._scene_choice's hook: the talk closes and the lesson's card opens in its place.
+static func talk_choice(talk: ValleyTalk, choice: String) -> Dictionary:
+	if choice != ASK:
+		return {}
+	(func() -> void:
+		talk.close()
+		open_tutor(talk.host)).call_deferred()
+	return {"npc": talk.talking, "player": talk._player_person(), "speaker": talk._giver_name(talk.talking), "lines": [], "menu": [], "closed": true, "outcome": "lesson"}
+
+
+## The tutor's card: what they say to one they regard so, each school with its price or their reason, a favour.
+func _open_tutor(lv: Node) -> void:
+	var c := craft(lv)
+	var slot := int(lv.get(&"local_slot"))
+	var t := tutor_of(lv)
+	if t.is_empty():
+		return
+	var terms := terms_of(lv, t)
+	var tw: Dictionary = c.words().get("tutor", {})
+	var no := String(terms["refuses"])
+	var choices: Array = []
+	for row: Dictionary in c.taught_at("tutor"):
+		var id := String(row["id"])
+		if c.knows(slot, String(row["kind"]), id):
+			continue
+		var r := c.check(slot, String(row["kind"]), id, "tutor", terms)
+		var price := _tw(c, "owed_cost", {"time": _time_words(int(r["minutes"]))}) if bool(r["owed"]) else _cost(c, r)
+		choices.append({"id": "learn:%s:%s" % [row["kind"], id], "text": c.word("learn", String(row["kind"]), {"name": school_name(id)}), "enabled": bool(r["ok"]),
+			"hint": "%s %s" % [c.word("effects", id), price if bool(r["ok"]) else _tutor_refusal(c, r)]})
+	if no == "" and not choices.is_empty():
+		var f: Dictionary = SpellCraft.tutor_rules().get("favour", {})
+		var have := StationCraft.flora_count(c.session, slot, String(f.get("flora", "")))
+		var open := c.favour_open(slot)
+		choices.append({"id": "favour", "text": _tw(c, "favour", {"count": int(f.get("count", 0))}), "enabled": open and have >= int(f.get("count", 0)),
+			"hint": String((tw["refuse"] as Dictionary).get("favour_wait", "")) if not open else (_tw(c, "favour_hint") if have >= int(f.get("count", 0)) else _tw(c, "favour_short", {"have": have, "count": int(f.get("count", 0))}))})
+	choices.append({"id": "leave", "text": c.word("back", ""), "enabled": true, "hint": ""})
+	var band := int(terms["band"])
+	_present(lv, "place", {"title": String(t["name"]), "subtitle": _tw(c, "subtitle"),
+		"body": String((tw["refuse"] as Dictionary).get(no, "")) if no != "" else String((tw["says"] as Array)[band]), "choices": choices,
+		"facts": [{"k": _tw(c, "regard"), "v": String((tw["bands"] as Array)[band])}, {"k": _tw(c, "owed"), "v": str(c.owed(slot))},
+			{"k": c.word("purse", ""), "v": "%d %s" % [c.coin(slot), c.word("coin", "")]}]})
+
+
+static func _tutor_refusal(c: SpellCraft, r: Dictionary) -> String:
+	var own := String(((c.words().get("tutor", {}) as Dictionary).get("refuse", {}) as Dictionary).get(String(r["reason"]), ""))
+	return own if own != "" else refusal(c, r)
+
+
+## Hands over the favour: the goods go, the regard warms, a lesson is owed.
+func _favour(lv: Node) -> void:
+	var c := craft(lv)
+	var slot := int(lv.get(&"local_slot"))
+	var t := tutor_of(lv)
+	var f: Dictionary = SpellCraft.tutor_rules().get("favour", {})
+	var n := int(f.get("count", 0))
+	if t.is_empty() or String(terms_of(lv, t)["refuses"]) != "" or not c.favour_open(slot) or StationCraft.flora_count(c.session, slot, String(f.get("flora", ""))) < n:
+		return
+	StationCraft.take_flora(c.session, slot, String(f["flora"]), n)
+	((c.session.get(&"deeds") as ValleyDeeds).ensure() as PersonStore).nudge_rel(int(t["id"]), ValleyTalk.of(lv)._player_person(), int(f.get("regard", 0)), 10)
+	c.note_favour(slot)
+	_say(lv, _tw(c, "favour_done", {"name": t["name"]}))
+
+
+# ------------------------------------------------------------------ a tome
+
+## The page of a book of magic, opened from the pack or the quick bar: what it teaches, what it asks, and the reading.
+static func open_tome(lv: Node, tome_id: String, title: String) -> void:
+	var ml := of(lv)
+	if ml == null or SpellCraft.tome(tome_id).is_empty():
+		return
+	ml._tome = tome_id
+	ml._tome_title = title
+	var orch: Variant = lv.get(&"hud_orchestrator")      # the pack he took it from is put away
+	if orch != null and is_instance_valid(orch) and bool((orch as Object).call(&"is_any_modal_open")):
+		(orch as Object).call(&"close_screens")
+	ml._show_tome(lv)
+
+
+## Why this is no place to read ("" when it is): a fight, the dark of a barrow.
+static func _no_reading(lv: Node) -> String:
+	if bool(lv.get(&"_in_dungeon")):
+		return "below"
+	var foes: Variant = lv.call(&"_melee_foes") if lv.has_method(&"_melee_foes") else null
+	return "fight" if foes != null and is_instance_valid(foes) and bool((foes as Object).call(&"is_player_in_combat", int(lv.get(&"local_slot")))) else ""
+
+
+func _show_tome(lv: Node) -> void:
+	var c := craft(lv)
+	var r := c.check_tome(int(lv.get(&"local_slot")), _tome)
+	var schools := String(r["kind"]) == "schools"
+	var nm := school_name(String(r["id"])) if schools else form_name(String(r["id"]))
+	var b := LoreSk.book(c.session)
+	var asks := {"skill": b.word("skills", String(r["skill"])) if b != null else String(r["skill"]), "level": int(r["level"])}
+	var no := _no_reading(lv) if bool(r["ok"]) else String(r["reason"])
+	_present(lv, "tome", {"title": _tome_title, "subtitle": c.word("tome", "subtitle"),
+		"body": String(((c.words().get("tome", {}) as Dictionary).get("pages", {}) as Dictionary).get(_tome, "")),
+		"facts": [{"k": c.word("tome", "teaches"), "v": nm}, {"k": c.word("tome", "asks"), "v": "%s %d" % [asks["skill"], asks["level"]]}],
+		"choices": [{"id": "read", "text": c.word("tome", "read"), "enabled": no == "", "hint": "%s %s" % [c.word("effects" if schools else "forms", String(r["id"])),
+				c.word("tome", "read_hint", {"time": _time_words(int(r["minutes"]))}) if no == "" else c.word("tome", no, asks)]},
+			{"id": "leave", "text": c.word("tome", "close"), "enabled": true, "hint": ""}]})
+
+
+func _read(lv: Node) -> void:
+	var c := craft(lv)
+	if _no_reading(lv) != "":
+		return
+	var r := c.read_tome(int(lv.get(&"local_slot")), _tome)
+	if not bool(r["ok"]):
+		return
+	ValleyLawLife.pass_minutes(lv, int(r["minutes"]))
+	_say(lv, c.word("tome", "learned", {"name": school_name(String(r["id"])) if String(r["kind"]) == "schools" else form_name(String(r["id"]))}))
+
+
 # ------------------------------------------------------------------ names
 
 static func _names(section: String, id: String, field: String) -> String:
@@ -266,6 +477,9 @@ func _book_line(c: SpellCraft, slot: int) -> String:
 
 
 func open_place(lv: Node) -> void:
+	if _place == "tutor":
+		_open_tutor(lv)
+		return
 	var c := craft(lv)
 	var slot := int(lv.get(&"local_slot"))
 	var choices: Array = []
@@ -292,10 +506,12 @@ func open_place(lv: Node) -> void:
 		choices.append({"id": "strike", "text": c.word("strike_menu", ""), "enabled": true, "hint": ""})
 	if _place == "table":
 		choices.append_array(SpellBindingCard.rows(c, slot))
+	var facts := [{"k": c.word("know", ""), "v": _names_line(c, slot)}, {"k": c.word("book", ""), "v": _book_line(c, slot)},
+		{"k": c.word("purse", ""), "v": "%d %s" % [c.coin(slot), c.word("coin", "")]}]
+	if _place == "table":
+		facts.append({"k": _tw(c, "teaches"), "v": tutor_line(lv, c)})
 	_present(lv, "place", {"title": _place_word(c, _place, "title"), "subtitle": _place_word(c, _place, "subtitle"),
-		"body": _place_word(c, _place, "body"), "choices": choices,
-		"facts": [{"k": c.word("know", ""), "v": _names_line(c, slot)}, {"k": c.word("book", ""), "v": _book_line(c, slot)},
-			{"k": c.word("purse", ""), "v": "%d %s" % [c.coin(slot), c.word("coin", "")]}]})
+		"body": _place_word(c, _place, "body"), "choices": choices, "facts": facts})
 
 
 static func _gear(lv: Node) -> PlayerGear:
@@ -388,14 +604,22 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 				_open_step(lv, "flourish")
 		"mod":
 			_write(lv, c, slot, [part[1]] if part[1] != "" else [])
+		"favour":
+			_favour(lv)
+			open_place(lv)
+		"read":
+			_read(lv)
 		"learn":
-			var r := c.learn(slot, part[1], part[2], _place)
+			var t := tutor_of(lv) if _place == "tutor" else {}
+			var r := c.learn(slot, part[1], part[2], _place, terms_of(lv, t) if not t.is_empty() else {})
 			if not bool(r["ok"]):
-				_say(lv, refusal(c, r))
+				_say(lv, _tutor_refusal(c, r) if _place == "tutor" else refusal(c, r))
 				return
 			ValleyLawLife.pass_minutes(lv, int(r["minutes"]))
-			_say(lv, c.word("learned", "", {"name": school_name(part[2]) if part[1] == "schools" else form_name(part[2])}))
-			open_place(lv)
+			var nm := school_name(part[2]) if part[1] == "schools" else form_name(part[2])
+			_say(lv, _tw(c, "learned", {"name": t["name"], "school": nm}) if not t.is_empty() else c.word("learned", "", {"name": nm}))
+			if t.is_empty():
+				open_place(lv)      # (a lesson has taken its hour, and the day has moved the teacher on)
 
 
 func _write(lv: Node, c: SpellCraft, slot: int, mods: Array) -> void:

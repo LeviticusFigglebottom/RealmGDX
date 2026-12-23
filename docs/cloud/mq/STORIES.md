@@ -131,6 +131,7 @@ Chronicle's succession by claim, SIM_CONTRACT §20.13: the named claimant takes 
 exiled if alive; refused with the Chronicle's reason - `dead`, `rules`, `player`, `not_sworn` - or `figure` when the
 role fell back to a story figure; `ValleyStories.last_seat` keeps the answer). "The Crown"'s `crowned` ending kills
 the king, then crowns the claimant it names.
+`{text}`, `notice` `{text}`, `proclaim` `{text, title}`, `pin` `{at: anchor, label}`, `plot` `{act: start|join|revolt}`, `item` `{thing: id}` (a book of magic, `data/magic/walked.json` `tomes`).
 
 ## Writing
 

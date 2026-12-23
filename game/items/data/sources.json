@@ -1,6 +1,6 @@
 {
   "format": "realm-item-sources/1",
-  "doc": "Items lane. Where things come from, so every weapon the combat data defines can be found by someone who looks in the right place (ItemSources). `keepers`: who sells what: how many of each kind by the size of the place, and the weights within a kind (a country's own arms weigh more: data/combat/loadouts.json culture_biome_tags). `foes`: what a fighter carries by the way he fights, and what else is on him. `hoards`: what an old weapon or a dead man's things in a lair turn out to be. `tier` 0 common .. 2 rare: a hamlet's smith has 0, a town's 0-1, a city's all. `held_back`: nobody sells, carries or starts with these until they do what they are for (a net must hold, a flask must break); whoever owns one keeps it. Take an id off this list to bring it back.",
+  "doc": "Items lane. Where things come from, so every weapon the combat data defines can be found by someone who looks in the right place (ItemSources). `keepers`: who sells what: how many of each kind by the size of the place, and the weights within a kind (a country's own arms weigh more: data/combat/loadouts.json culture_biome_tags). `foes`: what a fighter carries by the way he fights, and what else is on him. `hoards`: what an old weapon, a dead man's things or a barrow's grave goods in a lair turn out to be (\"\": what it says it is). `tier` 0 common .. 2 rare: a hamlet's smith has 0, a town's 0-1, a city's all. `held_back`: nobody sells, carries or starts with these until they do what they are for (a net must hold, a flask must break); whoever owns one keeps it. Take an id off this list to bring it back.",
   "held_back": ["wpn.thrown.net", "wpn.thrown.flask"],
   "size": {"hamlet": {"max_pop": 220, "tier": 0, "mult": 1.0}, "town": {"max_pop": 1400, "tier": 1, "mult": 1.6}, "city": {"max_pop": 1000000000, "tier": 2, "mult": 2.4}},
   "keepers": {
@@ -16,7 +16,7 @@
       "weapons": {"wpn.short.knife": [5, 0], "wpn.blunt.club": [3, 0], "wpn.blunt.staff": [4, 0], "wpn.ranged.sling": [3, 0], "wpn.ranged.shortbow": [3, 0], "wpn.thrown.knife": [2, 0], "wpn.thrown.net": [2, 0], "wpn.ranged.longbow": [2, 1], "wpn.thrown.javelin": [2, 0], "wpn.ranged.crossbow": [2, 1], "wpn.thrown.flask": [2, 1], "wpn.unarmed.knuckles": [1, 1]},
       "clothes": {"clo.tunic": [4, 0], "clo.tunic_blue": [2, 0], "clo.tunic_green": [2, 0], "clo.tunic_red": [2, 0], "clo.hose": [3, 0], "clo.breeches": [3, 0], "clo.boots": [3, 0], "clo.shoes": [2, 0], "clo.cloak": [3, 0], "clo.hooded_mantle": [2, 0], "clo.coat": [2, 0], "clo.straw_hat": [2, 0], "clo.robe": [2, 0], "arm.gloves": [2, 0], "arm.hood": [2, 0], "arm.hat": [2, 0], "arm.gambeson": [2, 0], "arm.jerkin": [2, 0], "arm.bracers": [2, 0], "arm.boots": [2, 0], "clo.apron": [1, 0], "clo.tunic_fine": [2, 1], "clo.cloak_riding": [2, 1], "clo.robe_fine": [1, 1], "arm.fur_mantle": [1, 1], "clo.cloak_fine": [1, 2], "arm.tabard": [1, 2]},
       "food": {"bread": [5, 0], "cheese": [4, 0], "apple": [4, 0], "smoked_venison": [3, 0], "salted_provisions": [3, 0], "small_beer": [3, 0]},
-      "things": {"bandages": [4, 0], "arrow_quiver": [4, 0], "bolt_case": [2, 1], "torch": [3, 0], "flint": [2, 0], "rope": [2, 0], "waterskin": [2, 0], "whetstone": [3, 0], "lantern": [1, 0], "healing_draught": [2, 0], "bedroll": [1, 0]}}
+      "things": {"bandages": [4, 0], "arrow_quiver": [4, 0], "bolt_case": [2, 1], "torch": [3, 0], "flint": [2, 0], "rope": [2, 0], "waterskin": [2, 0], "whetstone": [3, 0], "lantern": [1, 0], "healing_draught": [2, 0], "bedroll": [1, 0], "tome_earth": [0.3, 0], "tome_sigil": [0.3, 0], "tome_mantle": [0.2, 1]}}
   },
   "foes": {
     "falchion": ["wpn.blade.curved", "wpn.blade.chopper", "wpn.blade.curved"],
@@ -42,12 +42,13 @@
     "3": {"coin": [120, 420], "arms": 2, "plate": 1, "things": 3, "wealth": "noble"},
     "arms": ["wpn.blade.arming", "wpn.blade.long", "wpn.blade.curved", "wpn.blade.great", "wpn.blade.thin", "wpn.heavy.axe", "wpn.heavy.great_axe", "wpn.heavy.war_pick", "wpn.blunt.mace", "wpn.blunt.flail", "wpn.blunt.warhammer", "wpn.polearm.halberd", "wpn.polearm.glaive", "wpn.polearm.lucerne", "wpn.polearm.boar_spear", "wpn.short.stiletto", "wpn.short.parrying", "wpn.ranged.longbow", "wpn.ranged.crossbow", "wpn.blunt.staff", "shd.heater", "shd.tower", "shd.round"],
     "plate": ["arm.coif", "arm.open_helm", "arm.great_helm", "arm.mail_shirt", "arm.hauberk", "arm.scale_coat", "arm.brigandine", "arm.breastplate", "arm.cuirass", "arm.vambraces", "arm.gauntlets", "arm.greaves", "arm.sabatons", "arm.spaulders"],
-    "things": ["healing_draught", "healing_draught", "bandages", "clo.signet", "clo.cloak_fine", "clo.robe_fine", "books", "lantern", "arrow_quiver", "salted_provisions", "rope"]
+    "things": ["healing_draught", "healing_draught", "bandages", "clo.signet", "clo.cloak_fine", "clo.robe_fine", "books", "lantern", "arrow_quiver", "salted_provisions", "rope", "tome_earth", "tome_sigil", "tome_mantle"]
   },
   "hoards": {
     "old_weapon": ["wpn.blade.arming", "wpn.polearm.spear", "wpn.heavy.axe", "wpn.short.dagger", "wpn.blunt.mace", "wpn.blade.chopper", "wpn.heavy.war_pick", "wpn.blunt.flail"],
     "_barrow": ["wpn.blade.arming", "wpn.blade.long", "wpn.blade.great", "wpn.heavy.great_axe", "wpn.polearm.spear", "wpn.blunt.flail", "wpn.heavy.axe", "shd.round", "arm.open_helm"],
     "_tomb": ["wpn.blade.great", "wpn.polearm.glaive", "wpn.polearm.halberd", "wpn.polearm.lucerne", "wpn.blade.thin", "wpn.short.parrying", "wpn.blunt.warhammer", "shd.heater", "arm.great_helm", "arm.breastplate"],
-    "victim_belongings": ["clo.boots", "clo.cloak", "wpn.short.knife", "arm.gloves", "clo.hose", "wpn.blunt.staff", "arm.jerkin", "salted_provisions", "bandages"]
+    "victim_belongings": ["clo.boots", "clo.cloak", "wpn.short.knife", "arm.gloves", "clo.hose", "wpn.blunt.staff", "arm.jerkin", "salted_provisions", "bandages"],
+    "grave_goods": ["", "", "", "", "tome_earth", "", "", "", "", "tome_sigil", "", "", "", "", "tome_mantle", ""]
   }
 }

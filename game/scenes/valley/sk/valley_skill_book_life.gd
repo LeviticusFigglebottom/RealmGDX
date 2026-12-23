@@ -115,18 +115,20 @@ func ensure(lv: Node) -> SkillBook:
 		_book.points_gained.connect(_on_points)
 		_book.perk_chosen.connect(_on_chosen)
 		_bind_hooks(lv)
+	var ws := _ws(lv)
+	# The New Journey settings player.skill_rate and player.perk_pace (JourneyKnobs puts them on the weapon model) hold for
+	# every skill. Before the start is seeded: which tiers a start has open is a matter of the pace.
+	if ws != null and not (is_equal_approx(_book.rate_mult, ws.skill_rate) and is_equal_approx(_book.pace_mult, ws.perk_pace)):
+		_book.configure({"skill_speed": ws.skill_rate, "perk_pace": ws.perk_pace})
 	if not _book.is_seeded(_slot):
 		seed_start(lv)
 	SkActs.of(lv)                       # the acts that answer to a key (docs/cloud/sk/ACTS.md)
-	var ws := _ws(lv)
 	if ws != null and ws != _ws_bound:
 		_ws_bound = ws
 		ws.perk_gate = Callable(_book, &"legacy_allowed")
 		ws.use_recorded.connect(_on_weapon_use)
 	elif ws != null and not ws.perk_gate.is_valid():
 		ws.perk_gate = Callable(_book, &"legacy_allowed")
-	if ws != null and not is_equal_approx(_book.rate_mult, ws.skill_rate):
-		_book.configure({"skill_speed": ws.skill_rate})  # the New Journey setting player.skill_rate speeds every skill
 	return _book
 
 
@@ -235,10 +237,12 @@ func _on_weapon_use(player_slot: int, family: String, result: Dictionary) -> voi
 	if _book == null or player_slot != _slot:
 		return
 	var src := "weapon_hit:" + family
+	# The weapon model's XP carries player.skill_rate already, and the book applies it itself: once is what was asked for.
+	var won := float(result.get("xp_gained", 0)) / maxf(_ws_bound.skill_rate if _ws_bound != null else 1.0, 0.01)
 	if _book.sources.has(src):
-		_book.use(_slot, src, float(result.get("xp_gained", 0)))
+		_book.use(_slot, src, won)
 	elif _book.skills.has(family):
-		_book.practise(_slot, family, float(result.get("xp_gained", 0)), "weapon_hit")
+		_book.practise(_slot, family, won, "weapon_hit")
 
 
 ## The weapon in hand's tree keys folded into WeaponSkills' felt numbers, bounded by WeaponSkills.FELT_CAPS.

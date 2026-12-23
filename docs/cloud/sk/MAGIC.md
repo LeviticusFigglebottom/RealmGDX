@@ -29,12 +29,14 @@ never touches a foe. 3. Everything is known from the start and free. 4. Rot and 
 ## The design: few spells that feel different
 
 **Know, write, carry, cast.** A spell is a school in a shape. Every staff-bearer knows three schools (heat, water,
-charge) and two shapes (touch, bolt). The rest is learned in three places, each reached on foot, with coin, time and
+charge) and two shapes (touch, bolt). The rest is learned in these places, each reached on foot, with coin, time and
 some practice in Elements or Mysteries (the skill trees; there is no second skill system):
 
 | Place | Teaches | Price |
 | --- | --- | --- |
-| the writing table by the wise-woman's bench | a plain staff (the default start has none); cold, earth; the shapes fan, wall, sigil, line, mantle; here spells are written | coin, an hour |
+| the writing table by the wise-woman's bench | a plain staff (the default start has none); the shapes fan, wall, sigil, line, mantle; here spells are written | coin, an hour |
+| a person: Matron Edyth Barrow (after her Sister Odile Vane), met in talk | cold; earth to one she thinks well of | coin by her regard, or a favour; an hour |
+| a tome: a stall now and then, a deep chest, a barrow's grave goods, a story's pay | earth, sigil, mantle, at less practice than the table asks | the book's price or the finding; hours |
 | the wayside shrine (88, -16), on its own card (cloud Y) | sanctity | an offering and a two-hour vigil |
 | the alley behind the Flagon, after dark | rot | coin, and it is banned |
 
