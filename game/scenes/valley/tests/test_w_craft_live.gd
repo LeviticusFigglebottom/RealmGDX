@@ -515,20 +515,29 @@ func _gate_sell(lv: LivingValley) -> void:
 		prices.append(int(r["price_cp"]))
 		quotes.append(r["quote"])
 		coin_ok = coin_ok and surf.coin_of(slot) == c0 + int(r["price_cp"])
-	_ok("SELL", "the smith buys your best pieces and pays into the one purse", prices.size() == StationCraft.SALES_PER_DAY and coin_ok, str(prices))
+	# His day's purse (test_w_no_money_loop NL5) may go on one fine piece: then he offers all he has, and that ends his day.
+	var spent := 0
+	for pc: int in prices:
+		spent += pc
+	var full := prices.size() == StationCraft.SALES_PER_DAY or sc.buyer_full(lv.session, slot, "forge")
+	_ok("SELL", "the smith buys your best pieces and pays into the one purse, no more than his day's coin", not prices.is_empty() and full and coin_ok
+		and spent <= sc.buyer_purse(lv.session, "forge"), "%s of %d" % [str(prices), sc.buyer_purse(lv.session, "forge")])
+	var next := sc.best_piece(lv.session, slot, "forge")
+	if next != null:
+		quotes.append(sc.quote(lv.session, slot, "forge", next))
 	var band_ok := true
 	var sagging := true
 	for i in quotes.size():
 		var q: Dictionary = quotes[i]
 		var p := int(q["price"])
-		band_ok = band_ok and p <= int(ceil(float(q["fair"]) * StationCraft.TOWN_BAND.y)) and p >= int(floor(float(q["fair"]) * StationCraft.TOWN_BAND.x * StationCraft.GLUT_FLOOR))
+		band_ok = band_ok and p <= int(ceil(float(q["fair"]) * StationCraft.TOWN_BAND.y)) and (bool(q["short"]) or p >= int(floor(float(q["fair"]) * StationCraft.TOWN_BAND.x * StationCraft.GLUT_FLOOR)))
 		if i > 0:
 			sagging = sagging and float(q["glut_factor"]) < float((quotes[i - 1] as Dictionary)["glut_factor"])
-	_ok("SELL", "each sale eases the smith's bid (glut) and every price stays within the town's band", band_ok and sagging and quotes.size() == 3, str(quotes.map(func(q: Dictionary) -> String: return "%d/%d x%.2f" % [int(q["price"]), int(q["fair"]), float(q["glut_factor"])])))
+	_ok("SELL", "each sale eases the smith's bid (glut) and every price stays within the town's band", band_ok and sagging and quotes.size() >= 2, str(quotes.map(func(q: Dictionary) -> String: return "%d/%d x%.2f" % [int(q["price"]), int(q["fair"]), float(q["glut_factor"])])))
 	var b := _button(lv, "sell")
 	var capped := lv.session.submit_sim_command(slot, &"station_sell", {"station": "forge"})
-	_ok("SELL", "a fourth sale the same day is refused (the card's choice is off)", (b == null or b.disabled)
-		and String((capped.get("result", {}) as Dictionary).get("error", "")) in ["day cap", "nothing to sell"], str(capped.get("result", {})))
+	_ok("SELL", "another sale the same day is refused (the card's choice is off)", (b == null or b.disabled)
+		and String((capped.get("result", {}) as Dictionary).get("error", "")) in ["day cap", "buyer purse", "nothing to sell"], str(capped.get("result", {})))
 	var g0 := int(sc.buyer_state(lv.session, slot, "forge")["glut"])
 	var clock: Variant = lv.living_clock
 	if clock != null:
@@ -561,8 +570,8 @@ func _gate_sell(lv: LivingValley) -> void:
 		else:
 			page_err = String(pres.get("error", ""))
 			break
-	_ok("SELL", "the Crafting page's sale meets the same buyer's day cap (%d sold, then refused)" % page_sold,
-		page_sold == StationCraft.SALES_PER_DAY and page_err == "day cap", "sold %d, then %s" % [page_sold, page_err])
+	_ok("SELL", "the Crafting page's sale meets the same buyer's bounds (%d sold, then refused)" % page_sold,
+		page_sold >= 1 and page_sold <= StationCraft.SALES_PER_DAY and page_err in ["day cap", "buyer purse"], "sold %d, then %s" % [page_sold, page_err])
 	# Planted fault: wipe the day's count and the smith's spent purse behind the bounds' back and keep selling: the
 	# same bound (sales per day per buyer) catches it.
 	if clock != null:   # a fresh day's lots for the fault's pieces (the page's sales above used the day's)

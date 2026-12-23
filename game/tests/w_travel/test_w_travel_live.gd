@@ -137,6 +137,10 @@ func _stand(v: LivingValley, p: Vector3, look_at: Vector3) -> void:
 	var yaw := atan2(look_at.x - p.x, look_at.z - p.z)
 	v.player_actor.rotation.y = yaw
 	v.player_actor.face_yaw = yaw
+	for _i in 1800:                                  # the country holds him until the ground there is live: no key acts till then
+		if not v.world.is_held(v.player_actor):
+			break
+		await _frames(1)
 	await _frames(2)
 
 
@@ -462,8 +466,11 @@ func _the_roads() -> void:
 		var legs6 := 0
 		while (bool(rt.ferry_status(slot).get("open", true)) or s.active_settlement_id != home_sid) and legs6 < 10:
 			var tgt6 := home_idx if s.active_settlement_id != home_sid else town_idx
-			await _trip_via_waystone(v, tgt6)
+			var r6 := await _trip_via_waystone(v, tgt6)
+			var at6 := v.player_actor.global_position
 			await _settle_road(v, rt, slot)
+			print("    evening leg %d: to %d, now settlement %s, scene's place %d, at (%.0f, %.0f) then (%.0f, %.0f) %s" % [legs6 + 1, tgt6, s.settlement_name(s.active_settlement_id),
+				int(v.get(&"_hamlet_idx")), at6.x, at6.z, v.player_actor.global_position.x, v.player_actor.global_position.z, str(r6.get("error", ""))])
 			legs6 += 1
 		tp6 = rt.ensure_places()
 		var fu2: Variant = tp6.use_point("ferry_landing")
@@ -472,6 +479,9 @@ func _the_roads() -> void:
 			await _press_action(&"interact")
 			var b := _card_button(v, "ferry_cross")
 			var hr := posmod(int(s.chronicle.call(&"get_tick")), 1440) / 60
+			# Home by his own feet, not by a trip: the crossing leads to the far shore all the same.
+			_gate("T6", s.active_settlement_id == home_sid and String(rt.ferry_status(slot).get("dest", "")) == s.settlement_name(lake_sid),
+				"from the home jetty the ferry goes to the lake, however he came home", "%s, scene's place %d" % [str(rt.ferry_status(slot).get("dest", "")), int(v.get(&"_hamlet_idx"))])
 			_gate("T6", b != null and b.disabled and _card_text(v).contains("night"), "at night (%02d:00) the ferry is tied up: the crossing is refused on its card" % hr, _card_text(v).replace("\n", " | ").left(200))
 			rt.close_card()
 			await _frames(2)

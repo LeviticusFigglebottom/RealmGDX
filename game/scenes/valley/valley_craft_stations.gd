@@ -199,7 +199,7 @@ func choices(station: String) -> Array:
 	if best != null:
 		var q := sc.quote(sess, slot, station, best)
 		out.append({"id": "sell", "text": "Sell %s your %s (%s)" % [String(StationCraft.STATION_SPECS[station]["buyer"]), best.display_name, VoiceWords.money(int(q["price"]))],
-			"hint": "Fair worth %d; the buyer pays x%.2f; %d sold here today of %d" % [int(q["fair"]), float(q["glut_factor"]), int(q["sold_today"]), int(q.get("sales_cap", StationCraft.SALES_PER_DAY))],
+			"hint": ("It is worth %s, but that is all the coin he has for your work today." % VoiceWords.money(int(q["fair"]))) if bool(q.get("short", false)) else "Fair worth %d; the buyer pays x%.2f; %d sold here today of %d" % [int(q["fair"]), float(q["glut_factor"]), int(q["sold_today"]), int(q.get("sales_cap", StationCraft.SALES_PER_DAY))],
 			"enabled": int(q["sold_today"]) < int(q.get("sales_cap", StationCraft.SALES_PER_DAY)) and int(q["price"]) <= int(q["purse_left"])})
 	if station == "forge":
 		_order_rows(out, sess, sc, slot)

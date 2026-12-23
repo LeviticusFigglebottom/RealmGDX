@@ -371,8 +371,13 @@ func quote(session: Object, slot: int, station: String, item: ItemModel) -> Dict
 	var gf := glut_factor(glut_seen(bk, slot, int(b["glut"])))
 	# The town's prices are in the piece's worth already (W: fair is measured against town_cost), so not counted again.
 	var price := maxi(1, int(round(float(fair) * gf * (sk_fx(session, slot, "smithing.sale_mult") if station == "forge" else 1.0))))  # cloud SK
-	return {"fair": fair, "town": snappedf(tf, 0.001), "glut": int(b["glut"]), "glut_factor": snappedf(gf, 0.001), "price": price,
-		"purse_left": buyer_purse(session, station) - int(b["spent_cp"]),
+	# A piece worth more than his day's purse is not turned away for good: he offers the purse, if that is half its worth or more.
+	var left := buyer_purse(session, station) - int(b["spent_cp"])
+	var short := price > left and left * 2 >= price
+	if short:
+		price = left
+	return {"fair": fair, "short": short, "town": snappedf(tf, 0.001), "glut": int(b["glut"]), "glut_factor": snappedf(gf, 0.001), "price": price,
+		"purse_left": left,
 		"sold_today": int((sales_by_slot.get(slot, {}) as Dictionary).get(station, 0)),
 		"sales_cap": sales_cap(session, slot, station)}
 

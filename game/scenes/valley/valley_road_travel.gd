@@ -1571,8 +1571,10 @@ func ferry_status(slot: int) -> Dictionary:
 	var ends := _ferry_ends()
 	if ends[0] < 0 or ends[1] < 0:
 		return {"open": false, "why": "no crossing"}
-	var cur := int(host.get(&"_hamlet_idx")) if host != null else 0
-	var dest_idx := ends[1] if cur != ends[1] else ends[0]
+	# From the town he stands in: who walked home from the far shore was offered a crossing to where he was (the scene's
+	# own index knows trips only; follow_place keeps the slot's town).
+	var far_sid := int((s.valley_map.hamlets[ends[1]] as Dictionary)["settlement_id"])
+	var dest_idx := ends[1] if int(s.slot_locations.get(slot, s.active_settlement_id)) != far_sid else ends[0]
 	var dsid := int((s.valley_map.hamlets[dest_idx] as Dictionary)["settlement_id"])
 	var plan := s.plan_settlement_travel(slot, dsid, "trot")
 	var hours := maxf(0.5, snappedf(float(plan.get("travel_hours", 2.0)) * float(int(fc.get("hours_bp", 5000))) / 10000.0, 0.5))
