@@ -161,7 +161,9 @@ const NEWS_PER_DAY := 2
 const NEWS_REALM_FLOOR := 0.3
 const NEWS_SALIENCE := 100
 const NEWS_CONFIDENCE := 190
-const NEWS_SKIP: Array[StringName] = [&"Deed", &"PlayerJoined", &"PlayerLeft", &"DebugNudge", &"InjectorStarted"]
+const NEWS_SKIP: Array[StringName] = [&"Deed", &"PlayerJoined", &"PlayerLeft", &"DebugNudge"]
+## A shock that struck the world by itself says which (chronicle InjectorKind -> the talk's subkind).
+const SHOCKS := {3: &"monster_migration", 4: &"prophet"}
 var _news_cursor := 0          # the Chronicle's event count already read (runtime: a load starts from its own count)
 var _news_day := -1
 var _news_today := 0
@@ -230,7 +232,7 @@ func take_town_news(from_tick: int, to_tick: int) -> int:
 		var cid := int(ev.get("id", 0))
 		var mag := clampi(int(float(ev.get("importance", 0.3)) * float(E.FX_ONE)), E.FX_ONE / 10, E.FX_ONE * 2)
 		var id: int = store.emit_event(E.EVENT_KINDS[int(ev.kind)], [], int(store.settlement_id) if bool(p.here) else 0, mag,
-			&"chronicle", [0, 0], [cid, 0], 0, E.O_CHRONICLE, 0, int(ev.get("tick", 0)))
+			SHOCKS.get(int(ev.get("subkind", 0)), &"chronicle") if E.EVENT_KINDS[int(ev.kind)] == &"InjectorStarted" else &"chronicle", [0, 0], [cid, 0], 0, E.O_CHRONICLE, 0, int(ev.get("tick", 0)))
 		var who: Array = [hearers[posmod(cid, hearers.size())]]
 		if bool(p.here) and hearers.size() > 1:
 			who.append(hearers[posmod(cid / 7 + 1, hearers.size())])

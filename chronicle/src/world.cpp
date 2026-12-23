@@ -896,6 +896,7 @@ static EntityId fact_subject(const World& w, const Person& p, const Event& e) {
     case EK_FAMINE: case EK_FIRE_CONTAINED: case EK_CARAVAN_LOST: case EK_REBUILT:
         return e.place && id_type(e.place) == T_SETTLEMENT ? leader_of(w, w.settlement(e.place).owner) : 0;
     case EK_FELL_IN_BATTLE: return e.actors[0].id;
+    case EK_INJECTOR_STARTED: return e.subkind == INK_PROPHET ? e.actors[0].id : 0;
     case EK_DEED: return e.actors[0].id;
     case EK_SITUATION_OPENED: case EK_SITUATION_CLOSED:
     case EK_SITE_CLEARED: case EK_THREAT_ESCALATED: case EK_MONSTER_RAID: case EK_CARAVAN_RECOVERED:
@@ -930,6 +931,9 @@ i8 fact_valence(const World&, const Person& p, const Event& e) {
     case EK_EXECUTION: return (i8)cl(-t[T_KIND] / 2 - t[T_HONEST] / 5 + (t[T_LOYAL] > 0 ? t[T_LOYAL] / 5 : 0));
     case EK_PLOT_REVEALED: return p.liege == e.actors[0].id ? (i8)cl(t[T_LOYAL] / 3) : 0;
     case EK_FAMINE: return home ? (i8)-35 : 0;
+    case EK_INJECTOR_STARTED:                    // a prophet moves the pious and annoys the rest; beasts on the move frighten
+        if (!home) return 0;
+        return e.subkind == INK_PROPHET ? (i8)(t[T_PIOUS] >= 0 ? 25 : -15) : (i8)-25;
     case EK_FIRE_CONTAINED: return home ? (i8)cl(15 - (i32)(e.magnitude * 50 / 65536)) : 0;
     case EK_REBUILT: return home ? (i8)20 : 0;
     case EK_CARAVAN_LOST: return home ? (i8)-12 : 0;

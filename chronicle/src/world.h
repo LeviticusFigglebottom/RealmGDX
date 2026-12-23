@@ -391,6 +391,7 @@ struct Params {
     i32 realm_lo, realm_hi, minor_lo, minor_hi;
     bool succ_primo = true, succ_elective = true;
     bool inj_plague = true, inj_drought = true, inj_ore = true;
+    bool inj_migration = true, inj_prophet = true;
     bool fire_in_towns = true, firebreaks = true;
     u8 fire_response = FRS_ORGANISED;
     i32 culture_count = 5;

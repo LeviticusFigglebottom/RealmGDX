@@ -8,6 +8,10 @@ extends SceneTree
 ##   LD05 a den the town's men emptied is empty in the wood as well, and people say who did it
 ##   LD06 an older world, whose Chronicle has no dens: the wolves live by themselves, as before
 ##   LD07 planted fault: a nest that is not the history's den leaves the history alone when he clears it
+##   LD08 by night a strong den's pack hunts on a road outside the town: he meets it there; by day, or with a weak den, it
+##        is at home, and it is the same road all night
+##   LD09 a prophet and beasts driven from their ground (G032) come in the history, and a townsman tells of each
+##   LD10 the shocks nothing reads (omen, flood, blight) are not offered in New Journey's rules
 ##
 ##   godot --headless --path game --script res://tests/pr/test_living_den.gd   (exit = failures)
 
@@ -60,6 +64,7 @@ func _go() -> void:
 	var den := pl.history_den(v)
 	u.check(int(den.get("beasts", 0)) > 0 and String(ns.get("history_den", "")) == str(den["id"]), "LD01 the den in the wood is the history's den", [den, ns])
 	print("den %s" % str(den))
+	await _prowl(u, v, pl)
 	# LD02: the days go by and nobody goes there.
 	var ev0 := int(ch.call(&"event_count"))
 	var raid := {}
@@ -138,5 +143,104 @@ func _go() -> void:
 	var n1 := int(ch.call(&"event_count"))
 	pl.clear_nest(v, "alder_boar_wallow")
 	u.check(int(ch.call(&"event_count")) == n1, "LD07 planted fault: another nest is not the history's den")
+	_shocks(u, v)
+	_offer(u)
 	await LJ.finish(self, j)
 	quit(u.finish())
+
+
+## The next time it is `h` o'clock (the wild reads the Chronicle's hour).
+func _to_hour(v: LivingValley, h: float) -> void:
+	var ch: Object = v.session.chronicle
+	var t := int(ch.call(&"get_tick"))
+	ch.call(&"run_to_tick", t + posmod(int(h * 60.0) - t % 1440, 1440))
+
+
+func _prowl(u: Object, v: LivingValley, pl: ValleyPlaces) -> void:
+	var ce: ValleyCombatEncounters = v.combat_encounters
+	var home := ce._wolf_home
+	var had: int = int(pl.wn.model["prowl_beasts"])
+	pl.wn.model["prowl_beasts"] = 1
+	_to_hour(v, 23.0)
+	await _frames(40)
+	var out := ce._wolf_home
+	var spot := pl.prowl_spot(v)
+	_to_hour(v, 1.0)
+	var w: ValleyWorld = v.world
+	var edge := w.road_edge_at(out.x, out.z)
+	var howled := false
+	LJ.stand(v, LJ.ground(v, Vector3(out.x + 12.0, 0.0, out.z)))
+	for _i in 400:                                      # they trot down from the wood: 3 m a second
+		await process_frame
+		howled = howled or ce._wolves.any(func(x: Dictionary) -> bool: return bool(x["aggro"]))
+		if howled:
+			break
+		for x: Dictionary in ce._wolves:                # the walk itself is not what is tested here
+			if String(x["state"]) == "return":
+				x["pos"] = x["home_pos"]
+	u.check(spot.is_finite() and out.distance_to(home) > 40.0 and edge < 3.0 and Vector2(out.x, out.z).length() >= 70.0 and howled, "LD08 by night the pack hunts on a road, and he meets it there", [home, out, edge, howled])
+	print("prowl: from %s to %s" % [str(home), str(out)])
+	for x: Dictionary in ce._wolves:
+		x["aggro"] = false
+	LJ.stand(v, LJ.ground(v, Vector3(6.5, 0.0, -20.0)))
+	_to_hour(v, 12.0)
+	await _frames(40)
+	var by_day := ce._wolf_home
+	pl.wn.model["prowl_beasts"] = 99
+	_to_hour(v, 23.0)
+	u.check(by_day.distance_to(home) < 2.0 and not pl.prowl_spot(v).is_finite(), "LD08 by day, or with a weak den, it is at home", [by_day, home])
+	pl.wn.model["prowl_beasts"] = had
+	_to_hour(v, 12.0)
+	await _frames(20)
+
+
+func _shocks(u: Object, v: LivingValley) -> void:
+	var st: Object = v.session.deeds.store
+	var gr: Object = v.session.deeds.dialogue.grammar
+	var Ctx: GDScript = load("res://dialogue/dialogue_context.gd")
+	var who := 0
+	for id: int in st.persons.keys():
+		if who == 0 and String(st.token(int(st.persons[id].get("role", 0)))).begins_with("role."):
+			who = id
+	var said := {}
+	for kind: StringName in [&"prophet", &"monster_migration", &"chronicle"]:
+		var ev: int = st.emit_event(&"InjectorStarted", [], int(st.settlement_id), 65536, kind)
+		st.add_info(who, ev, 1, 190, 0, 0, 100)
+		var row := {}
+		for r: Dictionary in st.info_of(who):
+			if int(r.event) == ev:
+				row = r
+		var c: Dictionary = Ctx.world(st, {})
+		c.speaker = Ctx.speaker(st, who)
+		c.fact = Ctx.fact(st, who, row, 0, gr)
+		said[kind] = gr.realise("rumour.body", c, 7, {"transforms": false})
+	print("told: %s" % str(said))
+	# The Chronicle's own: years go by until both have happened somewhere.
+	var ch: Object = v.session.chronicle
+	var n0 := int(ch.call(&"event_count"))
+	var seen := {}
+	for _y in 60:
+		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 360 * 1440)
+		for e: Dictionary in ch.call(&"events_since", n0, 0.0, false):
+			if String(e.get("text", "")).contains("preaches in"):
+				seen[4] = int(e.get("subkind", 0))
+			elif String(e.get("text", "")).contains("driven from their ground"):
+				seen[3] = int(e.get("subkind", 0))
+		n0 = int(ch.call(&"event_count"))
+		if seen.size() == 2:
+			break
+	u.check(seen == {3: 3, 4: 4} or seen == {4: 4, 3: 3}, "LD09 both come in the history", seen)
+	u.check((String(said[&"prophet"]).contains("preacher") or String(said[&"prophet"]).contains("prophet")) and String(said[&"monster_migration"]).contains("beasts have come down")
+		and ValleyDeeds.SHOCKS[3] == &"monster_migration" and ValleyDeeds.SHOCKS[4] == &"prophet" and not ValleyDeeds.NEWS_SKIP.has(&"InjectorStarted"), "LD09 a townsman tells of each", said)
+	u.check(not String(said[&"chronicle"]).contains("prophet") and not String(said[&"chronicle"]).contains("beasts have"), "LD09 planted fault: a shock without its name is not told as one", said)
+
+
+func _offer(u: Object) -> void:
+	var sc := M6SchemaConfig.new()
+	sc.load_all()
+	var host := Control.new()
+	root.add_child(host)
+	var ui: Dictionary = sc.build_ui(host, {"default_tier": "all"})
+	var boxes: Dictionary = ((ui["widget_registry"]["sim.injector_set"] as Dictionary)["controls"] as Dictionary)["set_boxes"]
+	u.check(boxes.has("prophet") and boxes.has("monster_migration") and boxes.has("plague") and not boxes.has("omen") and not boxes.has("flood") and not boxes.has("blight_spread"), "LD10 no dead shock is offered", boxes.keys())
+	host.queue_free()

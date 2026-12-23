@@ -22,4 +22,8 @@ bool moves_a_border(u16 event_kind);
 // What the monthly injector chances are multiplied by: 1 until the map has stood still for kStandstillYears, then one
 // more for every ten years, at most 4.
 fx standstill_scale(const World& w, Tick t);
+// Two more pressure injectors (GAME_PLAN 2, ledger G032; living models only): beasts driven into a province from outside
+// it, and a prophet in one of its towns. False when nothing came of it.
+bool beasts_migrate(World& w, EntityId province);
+bool prophet_arises(World& w, EntityId province);
 } // namespace chr

@@ -82,6 +82,8 @@ void resolve_params(World& w, const Knobs& k, u64 seed) {
     P.inj_plague = k.set_contains(KnobId::sim_injector_set, "plague", true);
     P.inj_drought = k.set_contains(KnobId::sim_injector_set, "drought", true);
     P.inj_ore = k.set_contains(KnobId::sim_injector_set, "ore_strike", true);
+    P.inj_migration = k.set_contains(KnobId::sim_injector_set, "monster_migration", true);   // both: living models only (lairs.cpp)
+    P.inj_prophet = k.set_contains(KnobId::sim_injector_set, "prophet", true);
     P.culture_count = fx_floor(k.fixed(KnobId::culture_count, fx_from_int(5)));
     if (P.culture_count < 1) P.culture_count = 1;
     P.notable_budget = fx_floor(k.fixed(KnobId::perf_notable_budget, fx_from_int(4000)));

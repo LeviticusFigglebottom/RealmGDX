@@ -107,6 +107,28 @@ int main(int argc, char** argv) {
         w.emit(EK_SETTLEMENT_CAPTURED, w.settlements[0].id, {}, 0, 0, FX_ONE, FXR(1, 2));
         check(s49 == FX_ONE && s50 == fx_from_int(2) && s95 == fx_from_int(4) && standstill_scale(w, 60 * TICKS_PER_YEAR) == FX_ONE, "5 fifty still years bring more shocks, a moved border ends it");
     }
+    {   // [6] G032: beasts driven from their ground, and a prophet
+        Chronicle ch(nullptr, 64);
+        if (!make_world(ch, "old_empire", 4, {})) return 1;
+        World& w = ch.world_mut();
+        bool came = false; EntityId place = 0;
+        for (auto& p : w.provinces) if (!came) { came = beasts_migrate(w, p.id); if (came) for (auto& e : w.events) if (e.kind == EK_INJECTOR_STARTED) place = e.place; }
+        const EntityId den = came ? lair_of_town(w, place) : 0;
+        check(came && den && raids(w, den) == 1 && has_open_situation(w, place, SK_THREAT), "6 beasts come in from another province and fall on the town as they come");
+        EventId ev = 0; for (auto& p : w.provinces) if (!ev && prophet_arises(w, p.id)) ev = w.events.back().id;
+        const EntityId who = ev ? w.event(ev).actors[0].id : 0; size_t told = 0;
+        if (ev) w.each_settlement_living(w.event(ev).place, [&](const Person& p) { for (auto& f : p.facts) told += f.event == ev; });
+        check(who && w.person(who).traits[T_PIOUS] > 24 && w.person(who).fame > FXR(1, 4) && told > 0, "6 a prophet of the town's own people, and they speak of it", S(told));
+        size_t n[2] = {};
+        for (int off = 0; off < 2; ++off) {
+            Chronicle c2(nullptr, 64);
+            Sets s; if (off || plant) s.push_back({"sim.injector_set", "[\"plague\",\"drought\",\"ore_strike\"]"});
+            if (!make_world(c2, "daggerfall_classic", 1, s)) return 1;
+            c2.run_until(60 * TICKS_PER_YEAR, nullptr);
+            for (auto& e : c2.world().events) n[off] += e.kind == EK_INJECTOR_STARTED;
+        }
+        check(n[0] > 0 && n[1] == 0, "6 both come by themselves in sixty years, none when the rule leaves them out", S(n[0]) + " / " + S(n[1]));
+    }
     std::printf("lairs: %s\n", g_fails ? "FAIL" : "ok");
     return g_fails ? 1 : 0;
 }

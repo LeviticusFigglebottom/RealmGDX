@@ -464,6 +464,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	_discover(lv)
 	_watch_wolves(lv)
 	_calm_pack(lv)
+	_send_pack(lv)
 	var rig: Variant = lv.get(&"atmosphere_rig")
 	if _markers is StandIns and is_instance_valid(_markers) and rig is AtmosphereRig and is_instance_valid(rig):
 		var h := (rig as AtmosphereRig).get_hour()
@@ -1440,6 +1441,62 @@ func _wake_pack(lv: Node) -> bool:
 	if any:
 		ce.call(&"_alert_wolf_pack", "")
 	return any
+
+
+const PROWL_FROM := 20.5         # the dark (one idea of dark: 20:30 to 05:00)
+const PROWL_TO := 5.0
+var _prowl_key := ""
+
+
+## Where the den's pack hunts tonight: Vector3.INF = at home. By night, when the town's den is strong in the history
+## (`prowl_beasts` or more), it comes down to one of the roads outside the town, another one each night (cloud PR: a road
+## in a Dark Age is a danger of its own; where no strong den lives the wolves stay in their wood).
+func prowl_spot(lv: Node) -> Vector3:
+	var h := hour(lv)
+	if h >= PROWL_TO and h < PROWL_FROM:
+		return Vector3.INF
+	var id := ""
+	for n: String in wn.ids:
+		if bool(wn.rec(n).get("history", false)):
+			id = n
+	if id == "":
+		return Vector3.INF
+	var ns := nest_state(lv, id)
+	var w := _world(lv)
+	if w == null or wn.is_cleared(ns) or int(ns.get("paused_until", -1)) > today(lv) or int(history_den(lv).get("beasts", 0)) < int(wn.model.get("prowl_beasts", 10)):
+		return Vector3.INF
+	var den := pos_of(lv, id)
+	var band: Array = wn.model.get("prowl_m", [75.0, 130.0])
+	var at: Array[Vector2] = []
+	var lines: Dictionary = w.get_road_splines()
+	var names: Array = lines.keys()
+	names.sort()
+	for r: Variant in names:
+		for p_v: Variant in lines[r]:
+			var q := Vector2(p_v.x, p_v.y) if p_v is Vector2 else Vector2((p_v as Vector3).x, (p_v as Vector3).z)
+			var d := q.length()
+			if d >= float(band[0]) and d <= float(band[1]) and q.distance_to(Vector2(den.x, den.z)) >= 50.0 and w.river_edge_at(q.x, q.y) > 4.0:
+				at.append(q)
+	if at.is_empty():
+		return Vector3.INF
+	var night := today(lv) - (1 if h < PROWL_TO else 0)          # one night is one hunt, also after midnight
+	var s := at[RealmRng.draw_int_range(_seed(lv), RealmRng.hash_string(id) & 0x7FFFFFFF, STREAM_HUNT, night, 9001, 0, at.size() - 1)]
+	return Vector3(s.x, w.ground_y_at(s.x, s.y), s.y)
+
+
+func _send_pack(lv: Node) -> void:
+	var ce: Object = lv.get(&"combat_encounters")
+	if ce == null or not ce.has_method(&"set_wolf_prowl"):
+		return
+	var key := "%d:%d:%d" % [ce.get_instance_id(), today(lv), int(hour(lv) * 2.0)]
+	if key == _prowl_key:
+		return
+	var to := prowl_spot(lv)
+	if not bool(ce.call(&"set_wolf_prowl", to)):
+		return                                          # in a fight: asked again at the next tick
+	_prowl_key = key
+	if to.is_finite():
+		_rumour(lv, "wild_nest:prowl:%d" % (today(lv) / 5), String(wn.words().get("prowl", "")))
 
 
 ## Each of the pack's wolves that dies is one fewer in the den; the den's last makes it cleared.

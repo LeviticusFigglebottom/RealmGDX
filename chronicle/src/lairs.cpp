@@ -190,6 +190,66 @@ void lairs_day(World& w, Tick t) {
     }
 }
 
+// The strongest den outside the province leaves its ground for the emptiest town here (its old den stands empty); where the
+// world has no other den a pack comes in from beyond the map. They are hungry: they fall on the town as they come.
+bool beasts_migrate(World& w, EntityId pid) {
+    const Province& pv = w.province(pid);
+    if (pv.settlements.empty() || w.map.empty()) return false;
+    RngCursor r(w.R, pid, Stream::INJ_MonsterMigration, (u64)w.tick);
+    const EntityId sid = pv.settlements[r.below((u32)pv.settlements.size())];
+    if (!w.settlement(sid).population || lair_of_town(w, sid)) return false;
+    size_t from = w.sites.size();
+    for (size_t i = 0; i < w.sites.size(); ++i) {
+        const Site& l = w.sites[i];
+        if (l.kind != SR_LAIR || !l.population) continue;
+        const EntityId t = town_of(w, l);
+        if (!t || w.settlement(t).province == pid) continue;
+        if (from == w.sites.size() || l.population > w.sites[from].population) from = i;
+    }
+    const EntityId old = from < w.sites.size() ? w.sites[from].id : 0;
+    const i32 n = std::max<i32>(old ? w.sites[from].population : 0, 5 + (i32)r.below(4));
+    // An empty den by this town is taken before a new one is dug, so the rows do not grow with the years.
+    size_t den = w.sites.size();
+    for (size_t i = 0; i < w.sites.size() && den == w.sites.size(); ++i)
+        if (w.sites[i].kind == SR_LAIR && !w.sites[i].population && town_of(w, w.sites[i]) == sid) den = i;
+    if (den < w.sites.size()) set_beasts(w.sites[den], n);
+    else if (!dig_den(w, w.settlement(sid), r, n)) return false;
+    if (old) lair_cull(w, old, 99);
+    const EntityId now = w.sites[den].id;
+    const EventId ev = w.emit(EK_INJECTOR_STARTED, sid, {{sid, AR_VICTIM}, {now, AR_AGENT}, {old, AR_INSTRUMENT}}, 0, 0, w.sites[den].threat, F(4, 10), n, 0, 0, EO_INJECTOR);
+    w.events.back().subkind = INK_MONSTER_MIGRATION;
+    w.witness(ev);
+    const EventId raid = lair_raid(w, now, ev);
+    if (raid && w.P.quests_density > 0) open_lair_threat(w, sid, now, raid);
+    return true;
+}
+
+// The most pious grown notable of the province who holds no crown preaches, and many follow: he is known far off, his
+// town grows restless and its lord's right is doubted. A place without such a man has no prophet.
+bool prophet_arises(World& w, EntityId pid) {
+    const Province& pv = w.province(pid);
+    EntityId who = 0, town = 0; i32 most = 24;
+    for (EntityId sid : pv.settlements)
+        w.each_settlement_living(sid, [&](const Person& p) {
+            if (!(p.flags & PF_ALIVE) || !(p.flags & PF_NOTABLE) || (p.flags & (PF_PLAYER | PF_OUTLAW | PF_CAPTIVE)) || p.role == ROLE_CHILD ||
+                p.role == ROLE_RULER || p.traits[T_PIOUS] <= most) return;
+            who = p.id; town = sid; most = p.traits[T_PIOUS];
+        });
+    if (!who) return false;
+    Person& p = w.person(who);
+    p.fame = fx_min(FX_ONE, fx_add(p.fame, F(35, 100)));
+    Settlement& s = w.settlement(town);
+    s.unrest = fx_min(FX_ONE, fx_add(s.unrest, F(15, 100)));
+    if (s.owner && (w.faction(s.owner).flags & FF_ALIVE)) {
+        Faction& f = w.faction(s.owner);
+        f.legitimacy = fx_max(F(5, 100), fx_sub(f.legitimacy, F(4, 100)));
+    }
+    const EventId ev = w.emit(EK_INJECTOR_STARTED, town, {{who, AR_AGENT}, {town, AR_TARGET}}, 0, 0, FX_ONE, F(45, 100), 0, 0, 0, EO_INJECTOR);
+    w.events.back().subkind = INK_PROPHET;
+    w.witness(ev);
+    return true;
+}
+
 bool moves_a_border(u16 k) {
     switch (k) {
     case EK_SETTLEMENT_CAPTURED: case EK_ANNEXED: case EK_REVOLT: case EK_REALM_FELL: case EK_COLONY_FOUNDED: case EK_COLONY_JOINED:
