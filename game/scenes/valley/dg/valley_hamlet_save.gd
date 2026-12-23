@@ -8,7 +8,8 @@ extends RefCounted
 
 const SCHEMA_VERSION := 1
 const FIELDS: Array[String] = ["hearth_x_cm", "hearth_z_cm", "town_serial", "seen_event", "rent_tick", "name_rolls",
-	"raid_event", "raid_tick", "raid_who"]      # a raid still to be met (ValleyHamletRaid); 0 none, and absent in older saves
+	"raid_event", "raid_tick", "raid_who",      # a raid still to be met (ValleyHamletRaid); 0 none, and absent in older saves
+	"fire_event", "fire_tick", "fire_state", "fire_over", "fire_lost", "fire_homes", "fire_house"]      # a fire (ValleyHamletFire), as the raid
 const META := &"lane_dg_hamlet_save"
 const SUB_NAME := "valley_hamlet"
 

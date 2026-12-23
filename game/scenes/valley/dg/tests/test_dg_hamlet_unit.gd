@@ -67,7 +67,7 @@ func _run() -> void:
 
 func _words() -> void:
 	var src := ""
-	for f: String in ["valley_hamlet", "valley_hamlet_people"]:
+	for f: String in ["valley_hamlet", "valley_hamlet_people", "valley_hamlet_raid", "valley_hamlet_fire"]:
 		src += FileAccess.get_file_as_string("res://scenes/valley/dg/%s.gd" % f)
 	var re := RegEx.create_from_string("word\\(\"([a-z0-9_]+)\"")
 	var words: Dictionary = (ValleyHamlet.data()["words"] as Dictionary).duplicate()
@@ -129,6 +129,9 @@ func _save() -> void:
 	broken["seen_event"] = -3
 	_ok("SAVE", "a broken record is refused", not bool(back.from_dict(0, broken)["ok"]))
 	_ok("SAVE", "a save from before it loads", bool(back.from_dict(1, {})["ok"]) and back.take_restored(1).is_empty())
+	var old := {"schema_version": 1, "hearth_x_cm": 8123, "hearth_z_cm": -4410, "town_serial": 7, "seen_event": 91234, "rent_tick": 1036800, "name_rolls": 2}
+	var got := {} if _plant == "SAVE" or not bool(back.from_dict(2, old)["ok"]) else back.take_restored(2)
+	_ok("SAVE", "a save from before raids and fires were kept loads with none open", int(got.get("fire_event", -1)) == 0 and int(got.get("raid_event", -1)) == 0 and int(got.get("seen_event", 0)) == 91234)
 
 
 func _route() -> void:

@@ -1642,6 +1642,7 @@ func interact_candidates(pos: Vector3) -> Array:
 	var out: Array = []
 	if world == null or active():
 		return out
+	out.append_array(fire.water_candidates(_slot(), pos))
 	for s_v: Variant in state.keys():
 		for r: Dictionary in here(int(s_v)):
 			var kind := String(r["kind"])
@@ -1684,6 +1685,8 @@ func prompt_of(slot: int, r: Dictionary) -> String:
 
 ## The interact key on a piece (LivingValley.use_interact_target).
 func interact(t: Dictionary) -> bool:
+	if t.has("water"):
+		return fire.use_water(_slot(), t)
 	var owner_slot := int(t["slot"])
 	var r := piece(owner_slot, int(t["ref"]))
 	if r.is_empty():

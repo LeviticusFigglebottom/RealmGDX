@@ -8,6 +8,7 @@ extends RefCounted
 ## left is drawn as always; he mends it by building again.
 ## Nothing but the slot's own pieces is touched: the site holds his frame and the ground it stands on, no more.
 
+signal watered(slot: int)
 signal caught(slot: int, house: int)
 signal burnt(slot: int, id: int, kind: String)
 signal went_out(slot: int, lost: int)
@@ -24,6 +25,8 @@ var works: ValleyWorks = null
 var caster: ValleySpellCaster = null
 var _live := {}                        # site id -> {slot, ids, fuel, look, lost, cold, burning, sig, turn}
 var _torches: Array[Dictionary] = []   # {slot, id (piece), left, actor}
+var _pours: Array[Dictionary] = []     # {site id, at (its own metres), actor}: buckets thrown, for the next step
+var bucket := {}                       # slot -> true: he carries a full one
 var _kept := {}                        # slot -> [works.changes, its frames]
 
 
@@ -36,6 +39,8 @@ func bind(p_caster: ValleySpellCaster) -> void:
 		return
 	caster = p_caster
 	_live.clear()
+	_pours.clear()
+	bucket.clear()
 	caster.own_sites = Callable(self, &"rows_near")
 	caster.own_job = Callable(self, &"job_of")
 	caster.after_step = Callable(self, &"_after_step")
@@ -164,10 +169,103 @@ func slot_of(site_id: String) -> int:
 	return int((_live[site_id] as Dictionary)["slot"]) if _live.has(site_id) else -1
 
 
+## The site a piece of `slot` belongs to, awake or not.
+func site_name(slot: int, id: int) -> String:
+	for g: Array in _groups(slot):
+		for r: Dictionary in g:
+			if int(r["id"]) == id:
+				return "works:%d:%d" % [slot, int((g[0] as Dictionary)["id"])]
+	return ""
+
+
+func burns(site_id: String) -> bool:
+	return _live.has(site_id) and bool(_live[site_id]["burning"])
+
+
+func lost_of(site_id: String) -> int:
+	return int(_live[site_id]["lost"]) if _live.has(site_id) else 0
+
+
+## Whether a torch is still held to the piece `id` of `slot`.
+func torch_at(slot: int, id: int) -> bool:
+	return _torches.any(func(t: Dictionary) -> bool: return int(t["slot"]) == slot and int(t["id"]) == id)
+
+
+## Nobody is there to see it any more: the torch goes and the site with it; what has burnt has burnt.
+func put_down(slot: int, id: int, site_id: String) -> void:
+	for t: Dictionary in _torches.duplicate():
+		if int(t["slot"]) == slot and int(t["id"]) == id:
+			_torches.erase(t)
+	if not _live.has(site_id):
+		return
+	for site: ValleyMatterSite in caster.sites.duplicate():
+		if site.site_id == site_id:
+			caster.remove_site(site)
+
+
+# ------------------------------------------------------------------ his own bucket
+
+## The interact rows of a burning house: the water butt beside it, and with a full bucket the flames within a throw.
+func water_candidates(slot: int, pos: Vector3) -> Array:
+	var out: Array = []
+	if not is_instance_valid(caster) or _live.is_empty():
+		return out
+	if not burning():
+		bucket.erase(slot)
+		return out
+	for site: ValleyMatterSite in caster.sites:
+		if not burns(site.site_id):
+			continue
+		var at := site.to_world(site.butt)
+		var act := "fill"
+		var reach := works.num("butt_m", 2.0)
+		if bucket.has(slot):
+			act = "throw"
+			reach = works.num("throw_m", 3.5)
+			var f := site.watch.nearest_fire(site.to_local(pos + Vector3.UP))
+			if f.is_empty():
+				continue
+			at = site.to_world(f["pos"] as Vector3)
+		if Vector2(at.x - pos.x, at.z - pos.z).length() > reach or absf(at.y - pos.y) > works.num("throw_up_m", 3.5):
+			continue
+		out.append({"id": "works:water:" + site.site_id, "kind": "works", "water": act, "site": site.site_id, "at": at, "pos": Vector3(at.x, pos.y, at.z), "reach": reach,
+			"fixed": true, "prompt": "[@interact] %s" % works.word("prompt_" + act)})
+	return out
+
+
+func use_water(slot: int, t: Dictionary) -> bool:
+	if String(t["water"]) == "fill":
+		bucket[slot] = true
+		works._toast(works.word("bucket_full"))
+		return true
+	if not bucket.has(slot) or not is_instance_valid(caster):
+		return false
+	bucket.erase(slot)
+	for site: ValleyMatterSite in caster.sites:
+		if site.site_id == String(t["site"]):
+			_pours.append({"site": site.site_id, "at": site.to_local(t["at"] as Vector3), "actor": int((caster.players.get(slot, {}) as Dictionary).get("actor", 0))})
+			if caster.visuals and works.host.has_method(&"spell_form_vfx"):
+				var from := (works._actor(slot) as Node3D).global_position + Vector3(0.0, 1.0, 0.0)
+				(works.host.call(&"spell_form_vfx") as Object).call(&"play", "water", "cone", from, from + ((t["at"] as Vector3) - from).limit_length(4.0), {})
+			watered.emit(slot)
+			return true
+	return false
+
+
+## Between two steps, when no worker holds the sim.
+func _pour() -> void:
+	for p: Dictionary in _pours:
+		for site: ValleyMatterSite in caster.sites:
+			if site.site_id == String(p["site"]) and planted != &"dry_bucket":
+				site.fire.throw_water(int(p["actor"]), p["at"] as Vector3)
+	_pours.clear()
+
+
 # ------------------------------------------------------------------ after each step of the matter
 
 func _after_step(_c: ValleySpellCaster) -> void:
 	_hold_torches()
+	_pour()
 	for site: ValleyMatterSite in caster.sites.duplicate():
 		var l: Dictionary = _live.get(site.site_id, {})
 		if l.is_empty():
@@ -222,7 +320,7 @@ func set_alight(slot: int, id: int, actor := 0) -> bool:
 	var r := works.piece(slot, id)
 	if not is_instance_valid(caster) and works.host != null and works.host.has_method(&"_valley_spells"):
 		works.host.call(&"_valley_spells")       # nobody has cast a spell yet: the valley makes its matter on demand (and binds us)
-	if not is_instance_valid(caster) or r.is_empty() or is_stone(r) or planted == &"no_fire":
+	if not is_instance_valid(caster) or r.is_empty() or is_stone(r) or planted == &"no_fire" or not bool(caster.knobs.get("systems.fire_spread", true)):
 		return false
 	_torches.append({"slot": slot, "id": id, "left": TORCH_S, "actor": actor})
 	return true

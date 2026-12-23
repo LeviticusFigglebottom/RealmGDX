@@ -282,14 +282,15 @@ func _road_side(fire: Vector3, off: float) -> Vector2:
 	return best
 
 
-## A timber wall of a house that is not the player's own, and where one stands before it. {} when there is none.
-func _wall_for_torch(slot: int, fire: Vector3) -> Dictionary:
+## A timber wall of a house that is not the player's own, and where one stands before it: {id, at, house}; {} when there
+## is none. `only`: of this house, whichever it is.
+func _wall_for_torch(slot: int, fire: Vector3, only := 0) -> Dictionary:
 	var works := ValleyWorks.of(hamlet.host)
 	var sv := hamlet.survey(slot)
 	var best := {}
 	var best_d := INF
 	for b: Dictionary in works.buildings(slot):
-		if "w:" + str(b["id"]) == String(sv.get("own", "")):
+		if "w:" + str(b["id"]) == String(sv.get("own", "")) or (only != 0 and int(b["id"]) != only):
 			continue
 		var c: Vector3 = b["centre"]
 		if Vector2(c.x - fire.x, c.z - fire.z).length() > ValleyHamlet.rule("place_m"):
@@ -304,5 +305,5 @@ func _wall_for_torch(slot: int, fire: Vector3) -> Dictionary:
 			var d := at.distance_to(Vector2(fire.x, fire.z))
 			if d < best_d and Rect2(c.x - (b["half"] as Vector2).x, c.z - (b["half"] as Vector2).y, (b["half"] as Vector2).x * 2.0, (b["half"] as Vector2).y * 2.0).has_point(at) == false:
 				best_d = d
-				best = {"id": id, "at": at}
+				best = {"id": id, "at": at, "house": int(b["id"])}
 	return best
