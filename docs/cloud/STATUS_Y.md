@@ -32,6 +32,8 @@ session 6 keeps the 24, the table, the evenings (`cloud-y-evenings`) and the vil
   once in passing, then not for 150 s of play; whoever stands still has everyone's words at once; encounters, places, threads and villains are never held back. `test_road_quiet` 4/4 (half an hour's walk past somebody every 25 m: 12 offers, 159 s apart at the
   least; without it 123). **Not measured on a real road.** Please walk your three seeds with it and tune its numbers; I have stopped my own count.
 - Found on the way, for your view too: a load builds a new pager and new woods, which had forgotten the ground kept for the forms, and trees grew through the mill. `ValleyPlaces.hold_country` now tells the woods before the first tree, on a load as well.
+- **Joined: `claude/cloud-y-scenic2` `c3393ffe9`** (07:20 UTC; tests on it are running, not READY). 68 of the 74 places have a form. For your six: a form of your kit goes into `scenic_forms_a|b|c.gd` and its `IDS` as before, and gets one row in
+  `scenic_palette.json` `forms` (`"kit": true`, radius, seen, tall, bare: where no blade grows); take its name off `COMING` in `test_wild_scenic.gd`. `ScenicStand` stands both kits up; `ScenicView` keeps only how the parts are put up.
 
 ## Handoff (2026-12-23, lane Y session 5; for Z, the lead, QA and the next Y session)
 
