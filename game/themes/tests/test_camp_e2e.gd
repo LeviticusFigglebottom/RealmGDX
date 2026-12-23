@@ -238,6 +238,12 @@ func _go() -> void:
 	if OS.get_environment("CAMP_DUMP") != "":
 		for t: String in d.seen:
 			print("SEEN ", t.replace("\n", " / "), "   <", String(d.seen[t]).replace("\n", " / ").left(120), ">")
+	var may := _may_say(["greet.open", "farewell.line", "quirk.tic"])
+	var slips := {}
+	for t: String in may:
+		if not default_words.found_in(t).is_empty():
+			slips[t] = [may[t], default_words.found_in(t)]
+	u.check(may.size() > 150 and slips.is_empty(), "C8: of %d lines the camp's people may greet, part or mutter with, none speaks of the default town" % may.size(), slips)
 	print("DEBT: %d different texts needed the overlay:" % ThemeWording.overlaid.size())
 	for s: String in ThemeWording.overlaid:
 		print("    '%s' -> '%s'" % [s.left(110).replace("\n", " / "), String(ThemeWording.overlaid[s]).left(110).replace("\n", " / ")])
@@ -255,6 +261,24 @@ func _go() -> void:
 	ThemeKeyGate.planted_open = false
 	print("%d key presses" % d.keys)
 	quit(u.finish())
+
+
+## Every line the grammar can reach from `roots` ({text: symbol}), whether it was drawn this time or not.
+func _may_say(roots: Array) -> Dictionary:
+	var gr: Object = d.v.session.deeds.dialogue.grammar
+	var out := {}
+	var done := {}
+	var refs := RegEx.create_from_string("#([a-z_.]+)")
+	while not roots.is_empty():
+		var s := String(roots.pop_back())
+		if done.has(s) or not (gr.get(&"symbols") as Dictionary).has(s):
+			continue
+		done[s] = true
+		for f: Dictionary in gr.get(&"symbols")[s]:
+			out[String(f.t)] = s
+			for m: RegExMatch in refs.search_all(String(f.t)):
+				roots.append(m.get_string(1))
+	return out
 
 
 func _now() -> Dictionary:

@@ -114,7 +114,8 @@ var _right_box: VBoxContainer
 
 
 static func tr_key(key: String) -> String:
-	return String(STRINGS.get(key, key))
+	var own := ThemeWording.ui(key)      # B5: a theme with a town of its own says this in its own words
+	return own if own != "" else String(STRINGS.get(key, key))
 
 
 func _ready() -> void:

@@ -177,7 +177,8 @@
     {
      "when": {
       "days": {"racks_full": 1},
-      "until": {"racks_full": 2}
+      "until": {"racks_full": 2},
+      "not": ["outcasts_home"]
      },
      "text": "{keeper} ladles deep. \"Fish in the pot, and I did not have to water it. The old ones slept through the night.\" She looks toward the path. \"Quiet out there, though.\""
     },
