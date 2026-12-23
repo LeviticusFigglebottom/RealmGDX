@@ -695,31 +695,31 @@ it does not look about, so a first visit by a person takes longer.
 | house_that_counts | lantern_lit | steady | yes | 4.6 | 0 | 0 | 2/0/0 of 2 | 2 | 3 | 5/11 | 1 | 5/14 |
 | house_that_counts | lantern_lit | expert | yes | 5.0 | 0 | 0 | 2/0/0 of 2 | 2 | 2 | 1/11 | 1 | 8/13 |
 | house_that_counts | wayfarer | steady | yes | 4.8 | 0 | 0 | 2/0/0 of 2 | 2 | 3 | 4/10 | 1 | 5/14 |
-| house_that_counts | wayfarer | expert | yes | 4.9 | 0 | 0 | 2/0/0 of 2 | 2 | 2 | 1/10 | 1 | 8/13 |
+| house_that_counts | wayfarer | expert | yes | 5.0 | 0 | 0 | 2/0/0 of 2 | 2 | 2 | 2/10 | 1 | 8/13 |
 | house_that_counts | old_blood | steady | yes | 4.8 | 0 | 0 | 2/0/0 of 2 | 2 | 3 | 6/6 | 1 | 5/14 |
 | house_that_counts | old_blood | expert | yes | 5.0 | 0 | 0 | 2/0/0 of 2 | 2 | 2 | 2/6 | 1 | 8/13 |
 | house_that_counts | no_quarter | steady | no (gave_up) | 5.7 | 5 | 0 | 0/0/0 of 0 | 0 | 0 | 8/5 | 0 | 17/5 |
 | house_that_counts | no_quarter | expert | no (gave_up) | 5.9 | 5 | 0 | 0/0/0 of 0 | 0 | 0 | 7/5 | 0 | 17/5 |
 | last_shift | lantern_lit | steady | yes | 7.1 | 0 | 0 | 2/0/0 of 2 | 2 | 4 | 5/18 | 1 | 11/22 |
 | last_shift | lantern_lit | expert | yes | 7.5 | 0 | 0 | 2/0/0 of 2 | 2 | 4 | 4/18 | 1 | 13/22 |
-| last_shift | wayfarer | steady | yes | 7.4 | 0 | 0 | 2/0/0 of 2 | 1 | 3 | 10/12 | 1 | 10/21 |
-| last_shift | wayfarer | expert | yes | 7.7 | 0 | 0 | 2/0/0 of 2 | 2 | 4 | 3/12 | 1 | 15/22 |
+| last_shift | wayfarer | steady | yes | 6.8 | 0 | 0 | 2/0/0 of 2 | 0 | 2 | 8/12 | 1 | 9/20 |
+| last_shift | wayfarer | expert | yes | 7.9 | 0 | 0 | 2/0/0 of 2 | 2 | 4 | 4/12 | 1 | 13/22 |
 | last_shift | old_blood | steady | no (gave_up) | 14.9 | 6 | 1 | 2/0/0 of 2 | 2 | 4 | 13/6 | 1 | 104/22 |
 | last_shift | old_blood | expert | yes | 8.5 | 0 | 0 | 2/0/0 of 2 | 2 | 4 | 9/6 | 1 | 17/22 |
 | last_shift | no_quarter | steady | no (gave_up) | 11.6 | 4 | 3 | 1/0/0 of 1 | 2 | 2 | 19/2 | 0 | 39/11 |
 | last_shift | no_quarter | expert | yes | 12.0 | 1 | 1 | 2/0/0 of 2 | 2 | 4 | 17/5 | 1 | 47/22 |
 | tower_downward | lantern_lit | steady | yes | 9.9 | 0 | 0 | 2/0/0 of 2 | 2 | 5 | 12/24 | 1 | 16/28 |
 | tower_downward | lantern_lit | expert | yes | 10.8 | 0 | 0 | 1/0/1 of 2 | 3 | 6 | 6/24 | 1 | 21/29 |
-| tower_downward | wayfarer | steady | yes | 10.3 | 0 | 0 | 2/0/0 of 2 | 2 | 5 | 18/16 | 1 | 18/28 |
-| tower_downward | wayfarer | expert | yes | 11.3 | 0 | 0 | 1/0/1 of 2 | 3 | 6 | 6/16 | 1 | 23/29 |
+| tower_downward | wayfarer | steady | yes | 11.7 | 1 | 0 | 2/0/0 of 2 | 1 | 4 | 22/16 | 1 | 35/27 |
+| tower_downward | wayfarer | expert | yes | 11.3 | 0 | 0 | 1/0/1 of 2 | 3 | 6 | 8/16 | 1 | 23/29 |
 | tower_downward | old_blood | steady | yes | 11.7 | 1 | 1 | 2/0/0 of 2 | 2 | 5 | 15/8 | 1 | 39/28 |
 | tower_downward | old_blood | expert | yes | 12.3 | 0 | 0 | 1/0/1 of 2 | 3 | 6 | 9/8 | 1 | 25/29 |
 | tower_downward | no_quarter | steady | no (gave_up) | 9.3 | 8 | 1 | 0/0/0 of 0 | 0 | 0 | 12/2 | 0 | 28/4 |
 | tower_downward | no_quarter | expert | no (gave_up) | 10.5 | 7 | 2 | 0/0/0 of 0 | 0 | 0 | 16/2 | 0 | 33/4 |
 | drowned_choir | lantern_lit | steady | yes | 12.1 | 0 | 0 | 4/0/0 of 4 | 3 | 6 | 10/29 | 1 | 20/36 |
 | drowned_choir | lantern_lit | expert | yes | 13.6 | 0 | 0 | 4/0/0 of 4 | 3 | 6 | 7/29 | 1 | 24/36 |
-| drowned_choir | wayfarer | steady | yes | 12.9 | 0 | 0 | 4/0/0 of 4 | 3 | 6 | 18/19 | 1 | 22/36 |
-| drowned_choir | wayfarer | expert | yes | 14.9 | 0 | 0 | 4/0/0 of 4 | 3 | 6 | 6/19 | 1 | 24/36 |
+| drowned_choir | wayfarer | steady | yes | 12.9 | 0 | 0 | 4/0/0 of 4 | 3 | 6 | 15/19 | 1 | 22/36 |
+| drowned_choir | wayfarer | expert | yes | 14.8 | 0 | 0 | 4/0/0 of 4 | 3 | 6 | 5/19 | 1 | 24/36 |
 | drowned_choir | old_blood | steady | yes | 25.8 | 4 | 2 | 4/0/0 of 4 | 2 | 6 | 28/9 | 1 | 166/35 |
 | drowned_choir | old_blood | expert | yes | 14.5 | 0 | 0 | 4/0/0 of 4 | 3 | 6 | 18/9 | 1 | 27/36 |
 | drowned_choir | no_quarter | steady | no (gave_up) | 12.6 | 9 | 2 | 0/0/0 of 0 | 1 | 1 | 16/1 | 0 | 32/4 |
@@ -729,6 +729,9 @@ What it says (the last three settings played on 23 December, after the bosses' b
 earlier run):
 - **lantern_lit:** all twelve runs cleared, no deaths. **wayfarer** (the default): 12 of 12. **old_blood:** 10 of 12.
   **no_quarter:** 2 of 12 (borrowed_supper (expert), last_shift (expert)).
+- The wayfarer rows of the four that go down were played again after their steps were built: 8 of 8 cleared, every boss slain,
+  minutes much as before. The steady player fell once in the Tower. Over four seeds (11 to 14) he falls there as often with the
+  steps as without them (7 times each); with seed 13 he clears it neither way: the lich is too much for him there.
 - **Fairness.** No death came by a blow without a tell. Changed because of what the runs showed: at tier 4 the lich felled the steady
   player six to eight times, since one stroke took most of his health (now half at most, BU15); the founder of the House struck
   every second and a half and met a player with an empty kit (now slower, and a store lies on the tomb's level: three seeds of
