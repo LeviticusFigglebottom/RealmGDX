@@ -21,9 +21,9 @@ Code `game/scenes/valley/dg/earth_ways*.gd`, one ValleyLife provider (`earth_way
 **With no tool:** a cell he can walk out of only tells him what it would take. **Nobody was shut in before this either:** doors below never close behind anyone, a hidden wall can be searched from within, and a one-way door opens from its own side (checked over 72 plans). Were he shut in all the same, bare hands do it, 27 presses.
 
 **Where it lives:** one more blocker, `moment:hole:<room>`, laid on the level's worker before the walk; the save has the tag `hole:<room>` in the same `moment` set. A hole that is not through yet is whole again after a load.
-**What it costs:** see "Main thread" below.
+**Main thread:** `ValleySiteDungeons._rebuild_chunks` makes chunks at once (80 to 120 ms for a hole, the level drawn). A hole's chunks and those of a heap cleared with a tool are made on a worker and set down one a frame: the worst frame of a whole hole 9.6 ms, a chunk's shape at most 1.4 ms (4.9 in the walked valley with other work beside it). The pick's one press at the mine's heap 38 ms (taking 83 000 cells away), where one pull by hand is 147 ms. Doors, and the heap pulled by hand, still do it at once. Headless, on four shared cores.
 
-**Main thread:** `ValleySiteDungeons._rebuild_chunks` makes chunks at once (80 to 120 ms for a hole, the level drawn). A hole's chunks and those of a heap cleared with a tool are made on a worker and set down one a frame (MEASURED). Doors, and the heap pulled by hand, still do it at once.
+**With the moments:** a heap that fell in play used to fall three frames running, and `shut_door` forgot which ways it had cut: dug free, a body went through and none of the level's own did. One line in `site_stage.gd` (it falls once); tell the dungeons lane.
 
 ## (d) A ditch: LIVE
 **Fire:** a cottage that burns is simulated in cells of 1/16 m with a yard of grass, and grass carries fire. Ground dug away in the yard is taken out of those cells (when the house wakes for the fire, and while one digs). In a real cottage's matter, a fire lit in the grass 1.5 m out burnt 582 of 648 cells of grass on the house's side; with a trench half a metre wide between them, none.
