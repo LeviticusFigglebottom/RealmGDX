@@ -1482,8 +1482,9 @@ func _build_hud() -> void:
 	_target_poise_bar = _PoiseLine.new(300.0)
 	_target_poise_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	tv.add_child(_target_poise_bar)
-	_target_sub_lbl = _hud_label(14, _Art.FONT_BODY_ITALIC)
+	_target_sub_lbl = _hud_label(18, _Art.FONT_BODY, _Metrics.FLOOR_BODY)      # "Blocked": his only word on whether the arrow counted
 	_target_sub_lbl.name = "TargetNote"
+	_target_sub_lbl.set_meta(&"hud_font_full_scale", true)
 	_target_sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_target_sub_lbl.visible = false
 	tv.add_child(_target_sub_lbl)
