@@ -387,6 +387,11 @@ var slow_ms := 0                  # the slowest frame since the last row (wall m
 var hitches: Array = []           # frames over 1 s: {at, ms, doing}
 
 
+## The batch gate (first hour and one night): QA_CAP_MIN=1300 stops any driver after that many played minutes.
+var _cap_min := int(OS.get_environment("QA_CAP_MIN")) if OS.has_environment("QA_CAP_MIN") else 0
+var _capped := false
+
+
 func observe() -> void:
 	if v == null or v.hud == null:
 		return
@@ -403,6 +408,13 @@ func observe() -> void:
 			hitches.append({"at": clock_str(), "ms": dt, "doing": doing, "panel": panel()})
 			print("    HITCH %d ms at %s (%s)" % [dt, clock_str(), doing])
 	_last_obs_ms = now_ms
+	if _cap_min > 0 and played_min() >= _cap_min and not _capped:
+		_capped = true
+		log_row("(cap)", "the gate's %d played minutes are over: the run stops here" % _cap_min)
+		print_bins()
+		print("  toast repeats: " + str(summary().toast_repeats))
+		write_json()
+		tree.quit(0)
 	var dseq: Variant = v.get(&"_defeat_seq")
 	var sky_now := _sky_min()
 	var ch_now := chron()

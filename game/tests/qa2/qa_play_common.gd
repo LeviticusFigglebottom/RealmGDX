@@ -80,7 +80,7 @@ func purse() -> int:
 # ---------------------------------------------------------------- boot
 
 ## Title -> New Journey -> a way to begin -> Begin Journey, by the buttons a player clicks.
-func boot(experience_id: String, seed_val := 11) -> Dictionary:
+func boot(experience_id: String, seed_val := 11, crown := "") -> Dictionary:
 	var tmp := OS.get_user_data_dir().path_join("qa_play_" + tag)
 	DirAccess.make_dir_recursive_absolute(tmp)
 	launcher = FD.make_launcher(tree, tmp, tag)
@@ -110,6 +110,18 @@ func boot(experience_id: String, seed_val := 11) -> Dictionary:
 	if eb != null:
 		eb.pressed.emit()
 	await frames(2)
+	if crown != "":                       # "Rule a Realm" offers up to three crowns: that card, clicked
+		var cb: Button = null
+		var t_count := Time.get_ticks_msec()
+		while cb == null and Time.get_ticks_msec() - t_count < 60000:
+			await frames(1)
+			cb = menu.find_child("Crown_" + crown, true, false) as Button
+		info["crown_button"] = cb != null
+		if cb != null:
+			cb.pressed.emit()
+			await frames(2)
+			var chosen := menu.find_child("Crown_" + crown, true, false) as Button
+			info["crown_card"] = " / ".join(chosen.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)) if chosen != null else ""
 	var pitch := menu.find_child("ExperiencePitch", true, false) as Label
 	info["pitch"] = pitch.text if pitch != null else ""
 	info["experience_id"] = String(menu.get(&"experience_id"))
@@ -580,6 +592,11 @@ func delta(a: Dictionary, b: Dictionary) -> String:
 	return "; ".join(out)
 
 
+## The batch gate (first hour and one night): QA_CAP_MIN=1300 stops any driver after that many played minutes.
+var _cap_min := int(OS.get_environment("QA_CAP_MIN")) if OS.has_environment("QA_CAP_MIN") else 0
+var _capped := false
+
+
 func log_row(place: String, prompt: String, action: String, result: String, extra := {}) -> Dictionary:
 	var b := _bucket()
 	var row := {"t": clock(), "tick": tick(), "place": place, "prompt": prompt, "action": action, "result": result}
@@ -598,6 +615,10 @@ func log_row(place: String, prompt: String, action: String, result: String, extr
 	var text := prompt + " " + result + " " + " ".join(toasts) + " " + str(extra.get("card", ""))
 	b["new_words"] = int(b["new_words"]) + _words(text)
 	timeline.append(row)
+	if _cap_min > 0 and tick() - start_tick >= _cap_min and not _capped:
+		_capped = true
+		print("[%s] CAP: the gate's %d played minutes are over, the run stops here" % [tag, _cap_min])
+		tree.create_timer(0.1).timeout.connect(func() -> void: tree.quit(0))
 	print("[%s] %s | %s | %s | %s | %s%s" % [tag, row.t, place, prompt, action, result,
 		("  TOASTS " + str(toasts)) if not toasts.is_empty() else ""])
 	if extra.has("card") and not (extra["card"] as Dictionary).is_empty():
