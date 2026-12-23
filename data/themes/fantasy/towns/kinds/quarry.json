@@ -1,0 +1,369 @@
+{
+ "id": "quarry",
+ "doc": "A bitten hillside and the people who bite it: masons above, haulers below, and a bell before the wedges go in.",
+ "types": [
+  "quarry",
+  "mine_head"
+ ],
+ "frontage": false, "over_cap": true,
+ "tier_min": "hamlet",
+ "rarity": 0.0,
+ "needs": {},
+ "why": "Half of {town} was once inside this hill.",
+ "words": {
+  "noun": "quarry",
+  "verb": "Go down to",
+  "names": [
+   "{owner}'s Face",
+   "The Grey Bite",
+   "The Bell and Wedge",
+   "The Deep Bench"
+  ],
+  "greet": [
+   "\"When the bell goes, you go. Don't look up to see why.\"",
+   "\"Good stone rings. Bad stone tells you nothing till you're under it.\"",
+   "\"The hill's in no hurry. Neither are we.\""
+  ],
+  "crisis": {
+   "siege": "\"We're cutting shot. Round is quick.\"",
+   "famine": "\"I've half the hammers I had. The other half can't lift one.\"",
+   "fire": "\"Now they want stone. They wanted thatch, before.\"",
+   "plague": "\"Headstones. Small ones, some.\"",
+   "war": "\"Walls, walls, walls.\"",
+   "unrest": "\"The hammers are locked up. Ask the captain.\""
+  }
+ },
+ "staff": [
+  {
+   "role": "quarry master",
+   "shift": "day",
+   "n": 1
+  },
+  {
+   "role": "cutter",
+   "shift": "day",
+   "n": [
+    1,
+    3
+   ]
+  },
+  {
+   "role": "hauler",
+   "shift": "day",
+   "n": [
+    1,
+    2
+   ]
+  }
+ ],
+ "hours": {
+  "open": 6,
+  "close": 17
+ },
+ "stock": [
+  {
+   "id": "cut_block",
+   "words": "a squared block",
+   "price": 12,
+   "qty": [
+    4,
+    10
+   ],
+   "use": {
+    "good": [
+     "stone",
+     1
+    ]
+   }
+  },
+  {
+   "id": "hone_stone",
+   "words": "a fine hone",
+   "price": 7,
+   "qty": [
+    2,
+    8
+   ],
+   "use": {
+    "buff": {
+     "id": "keen_edge",
+     "label": "A fresh edge",
+     "hours": 24
+    }
+   }
+  },
+  {
+   "id": "odd_stone",
+   "words": "a stone with a fern in it",
+   "price": 9,
+   "qty": [
+    1,
+    3
+   ],
+   "use": {
+    "keep": "fern_stone"
+   }
+  },
+  {
+   "id": "ore_lump",
+   "words": "a lump of ore",
+   "price": 11,
+   "qty": [
+    2,
+    6
+   ],
+   "use": {
+    "good": [
+     "iron",
+     1
+    ]
+   }
+  }
+ ],
+ "buys": [
+  "stone",
+  "tools_weapons",
+  "meat_fish"
+ ],
+ "buy_bp": 9000,
+ "till": [
+  90,
+  180,
+  340,
+  600
+ ],
+ "acts": [
+  {
+   "id": "ring_the_wedge",
+   "label": "Swing on the wedge line",
+   "hint": "Five wedges, five hammers, one beat. The whole bench comes away at once or not at all.",
+   "once_per_day": true,
+   "chance": {
+    "p": 0.6,
+    "friend_bp": 20,
+    "win": [
+     {
+      "coin": 12
+     },
+     {
+      "friend": 4
+     },
+     {
+      "tire": 70.0
+     }
+    ],
+    "lose": [
+     {
+      "coin": 4
+     },
+     {
+      "tire": 70.0
+     }
+    ],
+    "win_text": "The bench sighs and lies down whole. Nobody speaks for a moment. They never do.",
+    "lose_text": "It splits crooked. \"Rubble,\" says the master. \"Good rubble, though.\""
+   }
+  },
+  {
+   "id": "find_flaw",
+   "label": "Tap out the flawed block (3 copper)",
+   "hint": "Eight blocks and a little hammer. One of them is lying.",
+   "cost": 3,
+   "chance": {
+    "p": 0.35,
+    "win": [
+     {
+      "coin": 10
+     },
+     {
+      "fame": 1
+     }
+    ],
+    "lose": [],
+    "win_text": "Tick, tick, tick, tock. \"That one.\" The master splits it to be sure, and pays.",
+    "lose_text": "You choose a sound one. The cutter splits it for you, sadly."
+   }
+  },
+  {
+   "id": "lift_stone",
+   "label": "Lift the haulers' stone",
+   "hint": "It has a name, and a line worn in the grass where it always comes down.",
+   "once_per_day": true,
+   "chance": {
+    "p": 0.3,
+    "win": [
+     {
+      "fame": 4
+     },
+     {
+      "buff": {
+       "id": "bench_champion",
+       "label": "Lifted the haulers' stone",
+       "hours": 24
+      }
+     }
+    ],
+    "lose": [
+     {
+      "tire": 30.0
+     },
+     {
+      "fame": 1
+     }
+    ],
+    "win_text": "It comes to your knee, your belt, your chest. They will tell this one for a while.",
+    "lose_text": "It does not move. It has been not moving for ninety years."
+   }
+  }
+ ],
+ "thief": {
+  "id": "pocket_ore",
+  "label": "Pocket a lump from the sorting table",
+  "hint": "They count carts, not lumps.",
+  "chance": {
+   "p": 0.45,
+   "friend_bp": 0,
+   "busy_bp": 1200,
+   "win": [
+    {
+     "good": [
+      "iron",
+      1
+     ]
+    }
+   ],
+   "lose": [
+    {
+     "friend": -50
+    },
+    {
+     "law": "Theft"
+    },
+    {
+     "fame": -3
+    }
+   ],
+   "win_text": "It weighs down your coat all the way home.",
+   "lose_text": "They count lumps."
+  }
+ },
+ "lord": {
+  "id": "stone_levy",
+  "label": "Call in stone for the walls",
+  "hint": "Your walls, your hill.",
+  "effects": [
+   {
+    "good": [
+     "stone",
+     2
+    ]
+   },
+   {
+    "friend": -10
+   },
+   {
+    "standing": "Threaten"
+   }
+  ],
+  "text": "Two blocks go on the sledge. The bell rings once, though nothing is falling.",
+  "rank_min": 3,
+  "once_per_day": true
+ },
+ "friend": {
+  "id": "old_gallery",
+  "label": "Ask to see the old gallery",
+  "hint": "Where the master's grandfather stopped digging, and why.",
+  "effects": [
+   {
+    "rumour": true
+   },
+   {
+    "good": [
+     "stone",
+     1
+    ]
+   }
+  ],
+  "text": "Marks on the wall in a hand nobody knows. \"We stopped. You would have too.\"",
+  "min_friend": 50,
+  "once_per_day": true
+ },
+ "wealth": [
+  {
+   "price_bp": 9000,
+   "stock_bp": 7500,
+   "add": [
+    {
+     "id": "gravel_load",
+     "words": "a load of gravel",
+     "price": 2,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "keep": "gravel"
+     }
+    }
+   ]
+  },
+  {
+   "price_bp": 10000,
+   "stock_bp": 10000
+  },
+  {
+   "price_bp": 11500,
+   "stock_bp": 11500
+  },
+  {
+   "price_bp": 13000,
+   "stock_bp": 12500,
+   "add": [
+    {
+     "id": "marble_slab",
+     "words": "a slab of white stone with one grey vein",
+     "price": 40,
+     "qty": [
+      1,
+      3
+     ],
+     "use": {
+      "good": [
+       "stone",
+       3
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "culture": {},
+ "crisis": {
+  "siege": {
+   "price_bp": 15000,
+   "stock_bp": 5000
+  },
+  "famine": {
+   "price_bp": 11000
+  },
+  "fire": {
+   "stock_bp": 5000
+  },
+  "plague": {
+   "hours": {
+    "open": 9,
+    "close": 14
+   }
+  },
+  "war": {
+   "price_bp": 12500,
+   "stock_bp": 7000
+  },
+  "unrest": {
+   "hours": {
+    "open": 9,
+    "close": 15
+   }
+  }
+ }
+}

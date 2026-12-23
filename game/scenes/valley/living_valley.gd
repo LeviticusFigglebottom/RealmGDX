@@ -1717,7 +1717,7 @@ func _wake_clear_of_foes() -> void:
 				to = town
 				woke = "town"
 		if to != Vector3.INF:
-			to.y = float(world.landscape.ground_y_at(to.x, to.z)) + 0.1
+			to.y = float(world.ground_y_at(to.x, to.z)) + 0.1
 			world.teleport_player(player_actor, to)
 			player_actor.velocity = Vector3.ZERO
 	if combat_encounters != null and is_instance_valid(combat_encounters):

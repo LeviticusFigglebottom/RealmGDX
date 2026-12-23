@@ -1055,6 +1055,7 @@ func nature_api(lv: Node) -> Object:
 		return null
 	for prop: StringName in [&"places", &"nature_places"]:
 		var o: Variant = region.get(prop)
+		# signal_fit: ok the door for the PC nature lane's set pieces
 		if o is Object and is_instance_valid(o) and (o as Object).has_method(&"items_in"):
 			return o
 	return null
@@ -1067,6 +1068,7 @@ func nature_near(lv: Node, pos: Vector3) -> Array:
 		return []
 	var kinds: Array = acts.get("kinds", [])
 	var r := NAT_REACH_LOOK_M
+	# signal_fit: ok NaturePlaces.items_in comes with the PC's nature lane (trial-s4b); nature_api asks first
 	var got: Variant = api.call(&"items_in", Rect2(pos.x - r, pos.z - r, r * 2.0, r * 2.0))
 	var out: Array = []
 	var w := _world(lv)

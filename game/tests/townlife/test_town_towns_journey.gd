@@ -356,6 +356,7 @@ func _run() -> void:
 	for b5: Dictionary in (e_v["businesses"] as Array):
 		if String(b5["kind"]) == "inn" or (inn.is_empty() and String(b5["kind"]) == "tavern"):
 			inn = b5
+	await D.to_dusk()
 	var t0 := TownLife.now_min(v)
 	var slept := false
 	if not inn.is_empty() and await _open(inn):

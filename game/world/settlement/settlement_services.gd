@@ -349,7 +349,7 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 	var choices: Array = []
 	for g: String in goods:
 		var gn := StringName(g)
-		var price := sf.buy_price(gn, mid)
+		var price := sf.buy_price_for(slot, gn, mid)
 		var left := int(m.stock.get(gn, 0))
 		choices.append({"id": "buy:" + g, "text": word("buy") % [ValleySurfaces.display_name(gn), price],
 			"enabled": left > 0 and sf.coin_of(slot) >= price,
@@ -361,7 +361,7 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 		if sf.goods_of(slot, gk) <= 0 or sells >= int(cfg().get("card_sells_max", 5)):
 			continue
 		sells += 1
-		var sp := sf.sell_price(gk, mid)
+		var sp := sf.sell_price_for(slot, gk, mid)
 		choices.append({"id": "sell:" + String(gk), "text": word("sell") % [ValleySurfaces.display_name(gk), sp],
 			"enabled": int(m.merchant_coin) >= sp, "hint": word("sell_hint") % sf.goods_of(slot, gk)})
 	if host != null and host.get(&"valley_gear") is ValleyGear:

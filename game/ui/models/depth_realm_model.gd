@@ -5,7 +5,7 @@ extends SessionCardsModel
 ##
 ## Binds live (duck-typed, null-safe) to:
 ##   - `ValleySession.m13_session` (`M13Session`: `mounted`, `naval`, `civic_mod`)
-##   - `HorsemanshipStablesSim` (via `ensure_horsemanship` / `ensure_stables_sim` / `horsemanship_sim`)
+##   - `HorsemanshipStablesSim` (via `ensure_horsemanship` / `horsemanship_sim`)
 ##
 ## Every mutation routes strictly through `ValleySession.submit_sim_command()` (`SessionCardsModel.submit()`).
 ## MULTIPLAYER_READY: strictly per `player_slot`; zero Nodes, zero Controls, zero singletons, zero raw RNG.
@@ -23,8 +23,6 @@ func _m13() -> M13Session:
 	if session == null:
 		return null
 	var m_v: Variant = session.get(&"m13_session")
-	if m_v == null and session.has_method(&"ensure_m13_session"):
-		m_v = session.call(&"ensure_m13_session", player_slot)
 	return m_v as M13Session if m_v is M13Session else null
 
 
@@ -49,10 +47,6 @@ func _stables() -> HorsemanshipStablesSim:
 	var st_v: Variant = null
 	if session.has_method(&"ensure_horsemanship"):
 		st_v = session.call(&"ensure_horsemanship", player_slot)
-	elif session.has_method(&"ensure_stables_sim"):
-		st_v = session.call(&"ensure_stables_sim", player_slot)
-	elif session.has_method(&"ensure_horsemanship_sim"):
-		st_v = session.call(&"ensure_horsemanship_sim", player_slot)
 	else:
 		st_v = session.get(&"horsemanship_sim")
 		if st_v == null:

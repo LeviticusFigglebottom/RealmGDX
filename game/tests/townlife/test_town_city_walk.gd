@@ -39,6 +39,7 @@ func _gate(id: String, ok: bool, what: String, detail := "") -> void:
 ## Beds at the inn (the first row on its board that is a night's sleep) until it is day.
 func _bed(v: LivingValley, inn: Dictionary) -> void:
 	for _i in 4:
+		await D.to_dusk()
 		await _go(v, inn)
 		await D.press(&"interact")
 		await D.click("buy")

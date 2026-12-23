@@ -251,7 +251,7 @@ func _wire_live_hooks() -> void:
 		livelihoods.needs_disease.needs_sim = needs
 		livelihoods.settlement_id = active_settlement_id if active_settlement_id != 0 else 1
 		if swim != null and livelihoods.water_field != null and not swim.water_query.is_valid():
-			swim.water_query = Callable(livelihoods.water_field, &"surface_y")
+			swim.water_query = livelihoods.water_field.query_world_y
 	if m13_session != null:
 		m13_session.attach_notice_feed(notice_feed)
 		if hub_notables != null:

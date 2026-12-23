@@ -55,11 +55,6 @@ func towns(lv: Node) -> Array:
 	for t: Dictionary in region_towns(lv):
 		_towns.append({"town": t, "businesses": TownModel.plan_town(seed, t)})
 	TownIdentity.decorate(_towns)   # each generated town's headline, its lacks and the one thing only it has
-	for hn: String in handlers.keys():   # a part's own businesses (one the player founded)
-		var h: Object = handlers[hn]
-		if h.has_method(&"extra_businesses"):
-			for t: Dictionary in _towns:
-				(t["businesses"] as Array).append_array(h.call(&"extra_businesses", self, lv, t["town"]) as Array)
 	return _towns
 
 

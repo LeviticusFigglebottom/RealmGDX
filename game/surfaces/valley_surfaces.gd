@@ -334,6 +334,21 @@ func sell_price_for(player_slot: int, good: StringName, market_id: StringName = 
 	return maxi(unit, mini(roundi(float(unit) * m), (buy_price_for(player_slot, good, market_id) * 9) / 10))
 
 
+## What a stall whose board stands at `mult_bp` for `good` would pay `player_slot`: sell_price_for's rule for a market that
+## is not open yet (the waystone's word from another town).
+func sell_price_at(player_slot: int, good: StringName, mult_bp: int) -> int:
+	var base := int(BASE_PRICES.get(good, 10))
+	var unit := maxi(1, (base * mult_bp * SELL_RATIO_BP) / (BP * BP))
+	if skill_book == null or not skill_book.has_slot(player_slot):
+		return unit
+	var m := skill_book.fx(player_slot, "trade.sell_mult")
+	if m <= 1.0:
+		return unit
+	var board := maxi(1, (base * mult_bp) / BP)
+	var mine := mini(board, maxi(maxi(1, (base * MIN_PRICE_MULT_BP) / BP), roundi(float(board) * skill_book.fx(player_slot, "trade.buy_mult"))))
+	return maxi(unit, mini(roundi(float(unit) * m), (mine * 9) / 10))
+
+
 ## cloud F: the market a trade goes to: Belorgard's own (`market`) for "", else an opened settlement market ({} if none).
 func market_of(market_id: StringName = &"") -> Dictionary:
 	if market_id == &"":

@@ -437,13 +437,7 @@ func _ensure_buses() -> void:
 	if _sound_bank != null:
 		_sound_bank.ensure_buses()
 		return
-	for bus_name: StringName in SoundBank.SUB_BUSES:
-		var idx := AudioServer.get_bus_index(bus_name)
-		if idx == -1:
-			AudioServer.add_bus()
-			idx = AudioServer.bus_count - 1
-			AudioServer.set_bus_name(idx, bus_name)
-		AudioServer.set_bus_send(idx, SoundBank.BUS_MASTER)
+	AudioBuses.need(SoundBank.SUB_BUSES)
 
 
 func _ensure_bus_effects() -> void:
