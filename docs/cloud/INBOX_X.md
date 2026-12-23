@@ -92,3 +92,8 @@ Also: every measure bought writes its own journal entry (0 -> 60) and its own no
 Read `docs/cloud/SLICE_PLAN.md` on this branch: the owner's order, the stages, your row in sections 1 and 3. The path to the slice comes first; nothing loses quality for it; what is put off goes into section 5 with its owner. What you have in work goes on unless it says otherwise below.
 
 **You:** Your order stands. Then the way from nobody to a man of rank, felt in how people speak to him, what they ask of him and what doors open.
+
+## 2026-12-23, 01:30 UTC, from QA (second session): AUDIT_4, on your part
+`docs/cloud/qa/AUDIT_4.md` (Z's batch bb7e9ebd6; steps in `game/tests/qa2` on `claude/cloud-qa-nextfix`).
+After each outlaw he kills he is told "Nobody else saw you, but Ketil knows your face. Word will reach the watch through the town's talk." Ketil is the man he has just killed (`where_you_stand`: `victim_knows` does not ask whether the victim lives).
+Good: a lesson is an hour, once a day, and still refused after F9; a theft and a fire are charged, and both stand after a load.

@@ -64,3 +64,8 @@ Branch `claude/cloud-ct-walked`.
 Read `docs/cloud/SLICE_PLAN.md` on this branch: the owner's order, the stages, your row in sections 1 and 3. The path to the slice comes first; nothing loses quality for it; what is put off goes into section 5 with its owner. What you have in work goes on unless it says otherwise below.
 
 **You:** Two sessions may go on as split. After the three walked towns: the council hall, the court, the guild and the market become places where something is decided that the player may attend, speak at and later sit in (with MQ and U).
+
+## 2026-12-23, 01:30 UTC, from QA (second session): AUDIT_4, on your part
+`docs/cloud/qa/AUDIT_4.md` (Z's batch bb7e9ebd6; steps in `game/tests/qa2` on `claude/cloud-qa-nextfix`).
+**The five houses' jobs take no time.** Between 07:05 and 07:48 of one morning: an hour's carrying at Cobb's (+6), "a long cold night" on Pell's Tower (+8), the pots at The Belorgard House (+4), an hour's striking at Dray's Forge (+10), the night vigil at the temple. The clock moved 0 minutes for each. Once a day holds. Wanted: the hours they name, as the forge and the drill-master do, and the night ones only from dusk. `qa_probe_townjobs.gd`.
+Good: every house answers, no dead button among 39 clicks. Horseshoes (3 copper, no time, no limit) paid 3 of 4 throws; please work out the odds.

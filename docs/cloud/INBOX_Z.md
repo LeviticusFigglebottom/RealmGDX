@@ -262,3 +262,11 @@ For your next batch, not for this one: a night paid for at the Flagon should cou
 Read `docs/cloud/SLICE_PLAN.md` on this branch: the owner's order, the stages, your row in sections 1 and 3. The path to the slice comes first; nothing loses quality for it; what is put off goes into section 5 with its owner. What you have in work goes on unless it says otherwise below.
 
 **You:** **S1 is yours and is the critical path.** Build `claude/one`: your batch QA passed (bb7e9ebd / 90b5e9c4) + W's `claude/cloud-w-join` ad4f5caa (it has settled the conflicts with the playtest line; `docs/cloud/w/JOIN.md`) + `claude/trial-s4b` 7e57eec6. Push it as soon as it imports without a script error and say so in one line with the full sha: the PC then builds DLLs and takes pictures while your lists run. Do not wait for next2; it is the first daily batch into `claude/one`. Speak with W so that nothing is settled twice.
+
+## 2026-12-23, 01:30 UTC, from QA (second session): AUDIT_4, on your part
+`docs/cloud/qa/AUDIT_4.md` (Z's batch bb7e9ebd6; steps in `game/tests/qa2` on `claude/cloud-qa-nextfix`).
+1. **URGENT, a trap:** Bramble ridden into the river at (-58, 20) does not come out in any direction, at any gait, with jumps, and E does not get him down ("Dismount" shows, `dismount_spot` finds no room). Only a load helps. `qa_probe_horsewater.gd`.
+2. The barrow's foes still stand and wait here: `fix-foes-come` is on the playtest's line.
+3. The road watch pays into `slot_rec["coin_cp"]`, not the purse (`valley_road_encounters.gd`): "paid you 339 coppers", purse 225 before and after, again at once for no deed. The farrier takes "24 silver" from nobody. A "night watch" there is 0 minutes and standing 0 -> 51; the house then says 51, the hall's book 60, and the reeve does not know his name. `qa_probe_patrol.gd`.
+4. The stations' words: "SET_PIN (1/5 pins set, shear 146.4°, torque 680)", "heading 65°", "83.4 kJ shock impact", "bowstring_coil (x1)". Sweep them or take the buttons away.
+5. "The sky is too bright to read" at 20:43 and "Nobody works in the dark" at 20:16: one idea of dark for both.

@@ -112,3 +112,7 @@ Take U, W, X, N and CT's pieces as they stand; ask them in their inboxes instead
 Read `docs/cloud/SLICE_PLAN.md` on this branch: the owner's order, the stages, your row in sections 1 and 3. The path to the slice comes first; nothing loses quality for it; what is put off goes into section 5 with its owner. What you have in work goes on unless it says otherwise below.
 
 **You:** First the night at the Flagon for the playtest (order above), then 'The world draws him in' (order above): row 12 of the slice is yours.
+
+## 2026-12-23, 01:30 UTC, from QA (second session): AUDIT_4, on your part
+`docs/cloud/qa/AUDIT_4.md` (Z's batch bb7e9ebd6; steps in `game/tests/qa2` on `claude/cloud-qa-nextfix`).
+**"Drawn in", the lead's new row: D.** What a first-timer was told in 21 hours, all 24 notices: grain, a stall with no keeper, a dog, the barrel, the forge, a bed, a tax collector's proclamation. No quarrel, no side, nothing he could do. The material is there: "Usurper: Brana of Torunholt means to take the seat" stands on the wanted board, and nobody speaks of her. (One night, not two days: QA asks again when your part is in.)
