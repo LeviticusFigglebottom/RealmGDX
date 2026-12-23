@@ -12,6 +12,7 @@ extends SceneTree
 ##   GATE_BOOTS="5:hearthfolk/village,fjordfolk/town,imperial/village;6:..."   seed and its three places; default: PART_1
 ##   GATE_PART=1..4   one of the shipped lists below (together 40 places and more)
 ##   GATE_USE=0       reach only
+##   GATE_ONLY=settlement_hamlet_2,settlement_hamlet_3   only these places of each boot (a machine short of memory cuts long runs)
 ## STAGED by code, and only these: the hour of the day, 2000 coins a boot, his wound (30 health gone), his horse (given him and set by
 ## the stable's door), and after a place is done what it still holds against him is struck.
 ##
@@ -64,8 +65,11 @@ func _run() -> void:
 		c.tl().pay(c.v, 2000)
 		var recs: Array = SettlementServices.design_of(c.v).settlement_recs.filter(func(r: Dictionary) -> bool:
 			return int(r.get("settlement_id", 0)) != 0 and String(r.get("tier", "")) in TIER.keys())
+		var only := OS.get_environment("GATE_ONLY")
 		for ri in recs.size():
 			var rec: Dictionary = recs[ri]
+			if only != "" and not String(rec["id"]) in only.split(","):
+				continue
 			var people := String(rec["culture"])
 			var full: bool = use and not used.has(people)
 			await _place(seed_val, rec, full)
@@ -115,6 +119,7 @@ func _place(seed_val: int, rec: Dictionary, full: bool) -> void:
 		if not _line(bool(d["ok"]), "%s: %s" % [where, k], "%s %s" % [d["how"], d.get("saw", "")]):
 			notes.append("NOTE %d %s %s: %s, %s" % [seed_val, rec["id"], rec["culture"], k, d["how"]])
 	rows.append(row)
+	_print_row(row)              # at once: a run the machine cuts short still leaves the places it has done
 
 
 ## What the place still holds against him is struck, so that the next service is not the watch's (STAGED).
@@ -443,7 +448,11 @@ func _table() -> void:
 	print("\n| Seed | Place | People | Tier | %s |" % " | ".join(COLUMNS))
 	print("| --- | --- | --- | --- |%s" % " --- |".repeat(COLUMNS.size()))
 	for r: Dictionary in rows:
-		print("| %d | %s %s | %s | %s | %s |" % [r["seed"], r["name"], r["id"], r["people"], r["tier"], " | ".join(COLUMNS.map(func(k: String) -> String: return String(r[k])))])
+		_print_row(r)
 	print("%d places, %d peoples" % [rows.size(), used.size()])
 	for n: String in notes:
 		print(n)
+
+
+func _print_row(r: Dictionary) -> void:
+	print("| %d | %s %s | %s | %s | %s |" % [r["seed"], r["name"], r["id"], r["people"], r["tier"], " | ".join(COLUMNS.map(func(k: String) -> String: return String(r[k])))])
