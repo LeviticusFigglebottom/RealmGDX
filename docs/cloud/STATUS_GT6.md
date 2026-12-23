@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 05:52 UTC (running: 053618_one-trial data_tools, 054554_dungeons test_wide_bodies -- --seeds=2, 054644_dungeons test_site_moments, 054644_dungeons test_site_moments -- --plant=forget; 254 suites waiting)
+Heartbeat: 2026-12-23 05:53 UTC (running: 054554_dungeons test_wide_bodies -- --seeds=2, 054644_dungeons test_site_moments, 054644_dungeons test_site_moments -- --plant=forget, 053618_one-trial_s4b test_barrow_mouth; 253 suites waiting)
 
 ## Now
 | request | branch | commit | state |
@@ -10,7 +10,7 @@ Heartbeat: 2026-12-23 05:52 UTC (running: 053618_one-trial data_tools, 054554_du
 | 024748_lead-one_c | claude/cloud-z-one | ad69750d | 0/200 done, 0 red |
 | 052011_dungeons | claude/prod-bow-probe | 49da8971 | 4/4 done, 0 red |
 | 052001_dungeons | claude/prod-bow-probe | 49da8971 | 0/12 done, 0 red |
-| 053618_one-trial | claude/pc-one-trial | 6578bc11 | 12/37 done, 2 red |
+| 053618_one-trial | claude/pc-one-trial | 6578bc11 | 13/37 done, 3 red |
 | 054125_people | claude/people-bearing | 66df3d8f | 0/13 done, 0 red |
 | 053618_one-trial_base | claude/one (feeder claude/cloud-z-one) | ad69750d | 1/1 done, 0 red |
 | 054554_dungeons | claude/prod-wide-bodies | c9b28ceb | 0/3 done, 0 red |

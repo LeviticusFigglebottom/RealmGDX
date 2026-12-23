@@ -1,6 +1,6 @@
-# Result 1223_053618_one-trial (part, 25 to come, by GT6)
+# Result 1223_053618_one-trial (part, 24 to come, by GT6)
 - branch: claude/pc-one-trial @ 6578bc11; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly unless said
-- **10 pass, 2 red, 25 to come**; SCRIPT ERROR lines: 0; leaks at exit: test_leaving_asks, test_barrow_end, test_two_journeys, test_barrow_no_standstill --fixed-fps 60, test_ws8b_valley_barrow, test_barrow_mouth
+- **10 pass, 3 red, 24 to come**; SCRIPT ERROR lines: 0; leaks at exit: test_leaving_asks, test_barrow_end, test_two_journeys, test_barrow_no_standstill --fixed-fps 60, test_ws8b_valley_barrow, test_barrow_mouth
 
 Names that are not on the branch, and what was run for them: test_released_formats = test_save_released_formats; test_flagon_night = test_flagon_night_counts; test_realm_travel = test_wave9_realm_travel; **test_wide_bodies is not on this branch (claude/prod-wide-bodies is not merged)**: on that branch it is green (1223_045124). op_lint runs alone and inside data_tools.
 test_life_journey does not exist either (life_journey.gd is a helper): test_town_life_journey and test_road_life_journey run in its place.
@@ -24,6 +24,7 @@ Reds run on ad69750d too: RES_1223_053618_one-trial_base.md.
 | test_ws8b_species_hooks | pass | 66 | 0 |
 | test_barrow_mouth | **FAIL** rc=1 | 172 | 0 |
 | test_ws8c_lurk_lock | pass | 54 | 0 |
+| data_tools | **FAIL** rc=1 | 871 | 0 |
 
 **test_ws8b_valley_barrow** (rc=1, 88 s)
 ```
@@ -34,5 +35,29 @@ Reds run on ad69750d too: RES_1223_053618_one-trial_base.md.
 ```
   [FAIL] BM1 its words from before the arch to the foot of the stair and nowhere else ["5.5 m: \'[@interact] Go down into Hollowbone Barrow\'", "3.5 m: \'[@interact] Go down into Hollowbone Barrow\'", "1.0 m: \'[@interact] Go down into Hollowbone Barrow\'", "-1.0 m: \'[@interact] Go down into Hollowbone Barrow\'", "-3.0 m: \'[@interact] Go down into Hollowbone Barrow\'", "-4.5 m: \'[@interact] Go down into Hollowbone Barrow\'"]
 SUMMARY test_barrow_mouth: 4 passed, 1 failed
+```
+
+**data_tools** (rc=1, 871 s)
+```
+FAILED tools/input_lint/tests/test_key_text_lint.py::test_real_tree_baseline_is_zero
+-- FAIL: input_lint tests (24 s)
+FAILED tools/release_pkg/tests/test_release_pkg.py::test_how_to_play_keys_match_default_bindings
+-- FAIL: release_pkg tests (0 s)
+-- FAIL: key_text_lint check (no key name in a player sentence: [@action]) (5 s)
+-- FAIL: voice_lint check (VOICE.md 7: no new findings per file) (7 s)
+copy_write_lint: FAIL, 1
+FAILED tools/copy_write_lint/tests/test_copy_write_lint.py::test_the_game_is_clean
+-- FAIL: copy_write_lint tests (2 s)
+copy_write_lint: FAIL, 1
+-- FAIL: copy_write_lint check (no write lost in a cast) (2 s)
+FAILED tools/mod_lint/tests/test_mod_lint.py::test_spec_covers_every_open_data_file
+-- FAIL: mod_lint tests (152 s)
+FAILED: input_lint tests
+FAILED: release_pkg tests
+FAILED: key_text_lint check (no key name in a player sentence: [@action])
+FAILED: voice_lint check (VOICE.md 7: no new findings per file)
+FAILED: copy_write_lint tests
+FAILED: copy_write_lint check (no write lost in a cast)
+FAILED: mod_lint tests
 ```
 
