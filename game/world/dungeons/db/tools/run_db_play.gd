@@ -159,6 +159,8 @@ func _run() -> void:
 	var cap := int(float(_arg("cap", "25")) * 3600.0)
 	var refused := {}
 	_enter()
+	var hops := 0
+	var known_at := -1
 	var idle_n := 0
 	var idle_at := -1
 	while frames_below < cap:
@@ -226,7 +228,13 @@ func _run() -> void:
 				_see()
 				(bot.mem[bot.level].visited as Dictionary)[room] = true
 			continue
-		var link := bot._pick_link()
+		if await _seek_foe():
+			continue
+		# another level with work left; two stairs in a row that brought nothing new are enough
+		var known := _known()
+		hops = 0 if known > known_at else hops + 1
+		known_at = known
+		var link := bot._pick_link() if hops <= 2 + 2 * (plan.levels as Array).size() else ""
 		_doing = "link %s" % link
 		if link != "":
 			var fl2 := bot._flood_from(bot._key_of(_me()))
@@ -236,8 +244,6 @@ func _run() -> void:
 				await _descend()
 				_enter()
 				continue
-		if await _seek_foe():
-			continue
 		out.ended = "stood_not_knowing"
 		out["left_standing"] = p.foes().map(func(f: Dictionary) -> String: return "%s %.0f m off" % [String(f.name), (f.pos as Vector3).distance_to(_me())])
 		break
@@ -260,6 +266,17 @@ func _landed(hit: Dictionary) -> void:
 	var row: Array = h.get_or_add(String(hit.get("target_name", "")), [0, 0.0])
 	row[0] = int(row[0]) + 1
 	row[1] = snappedf(float(row[1]) + float(hit.get("damage", 0.0)), 0.1)
+
+
+## How much of the place he knows and has done: rooms seen, packs slain, things opened.
+func _known() -> int:
+	var st := bot.save.site_state(bot.site_id)
+	var n := 0
+	for k: String in ["packs_slain", "rewards_looted", "locks_opened", "secrets_opened", "oneways_opened"]:
+		n += (st.get(k, []) as Array).size()
+	for lv: Variant in bot.mem.keys():
+		n += ((bot.mem[lv] as Dictionary).visited as Dictionary).size()
+	return n
 
 
 func _cleared() -> bool:
