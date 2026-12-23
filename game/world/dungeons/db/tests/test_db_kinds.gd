@@ -160,13 +160,13 @@ func _run() -> void:
 					if String(l.kind) != "surface" and not bool(l.get("shortcut", false)):
 						links += 1
 				var lint := SiteDungeonLint.lint(p, RU)
-				if (p.levels as Array).size() != 1 or int(p.stats.rooms) < int(den_rooms[0]) or int(p.stats.rooms) > int(den_rooms[1]) or links > 0 or not bool(lint.ok):
+				if (p.levels as Array).size() != 1 or int(p.stats.rooms) < int(den_rooms[0]) or int(p.stats.rooms) > int(den_rooms[1]) + SiteDungeonLint.DEN_SIDE or links > 0 or not bool(lint.ok):
 					den_bad.append("%s s%d: %d rooms %d levels %s" % [k, s, int(p.stats.rooms), (p.levels as Array).size(), str(lint.violations)])
 	var bands := []
 	for t in range(1, 7):
 		bands.append(SiteSize.band_of_tier(RU, t))
 	_ok("K2", dens >= 40 and den_bad.is_empty() and den_above == 0 and bands == ["hold", "hold", "delve", "delve", "deep_delve", "deep_delve"],
-		"dens at tier 1 only, %d-%d rooms on one level, no stair, lint clean; tiers read as named bands" % [int(den_rooms[0]), int(den_rooms[1])],
+		"dens at tier 1 only, %d-%d rooms and at most two beside on one level, no stair, lint clean; tiers read as named bands" % [int(den_rooms[0]), int(den_rooms[1])],
 		"%d dens, bad %s, above tier 1 %d, bands %s" % [dens, str(den_bad.slice(0, 2)), den_above, str(bands)])
 	# K3 legible from outside
 	var lines: Array = []
@@ -349,7 +349,7 @@ func _riddles(kinds: Array, knobs: Dictionary, RU: Dictionary, TH: Dictionary) -
 		for L: Dictionary in q.levels:
 			for id: String in (L.rooms as Dictionary).keys():
 				if not (q.mission.spine as Array).has(id):
-					(L.rooms[id] as Dictionary).role = "secret"          # no side room a riddle could stand in
+					(L.rooms[id] as Dictionary).role = "stair_up"        # no side room a riddle could stand in (the old rule put them into secret rooms too)
 		var way: Array = (q.mission.spine as Array).filter(func(id: String) -> bool:
 			var r: Dictionary = q.levels[SiteMission._lvl(id)].rooms[id]
 			return String(r.role) in ["room", "hall", "junction", "set_piece", "key", "lever", "side"] and not (r.features as Array).any(func(f: Dictionary) -> bool: return String(f.id) in ["spiral_stair", "lake", "lava", "pool"]))
