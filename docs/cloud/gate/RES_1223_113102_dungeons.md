@@ -1,14 +1,16 @@
-# Result 1223_113102_dungeons (part, 10 to come, 13:03 UTC, by GT8)
+# Result 1223_113102_dungeons (part, 8 to come, 13:42 UTC, by GT8)
 - branch: claude/prod-content@9d3e7139; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | BASE_test_db_kinds | 0 | 84 | 0 | 0 |
 | BASE_test_s_site_dungeon_reach | 0 | 185 | 0 | 1 |
+| BASE_test_save_memory | 0 | 278 | 0 | 1 |
 | BASE_test_site_dungeon_plan | 0 | 342 | 0 | 0 |
 | NEWER_0e2da5ad_test_db_kinds | 1 | 133 | 0 | 0 |
 | NEWER_0e2da5ad_test_s_site_dungeon_reach | 1 | 177 | 0 | 1 |
 | NEWER_0e2da5ad_test_site_dungeon_plan | 1 | 631 | 0 | 0 |
+| again_test_save_memory | 0 | 303 | 0 | 1 |
 | content_12seeds | 1 | 224 | 0 | 0 |
 | data_tools | 1 | 1254 | 0 | 0 |
 | kept | 0 | 666 | 0 | 0 |
@@ -47,6 +49,10 @@ SUMMARY: 21/21 PASS, 0 FAIL
 **BASE_test_s_site_dungeon_reach** (rc=0, 185 s)
 ```
 SUMMARY: 6/6 PASS, 0 FAIL
+```
+
+**BASE_test_save_memory** (rc=0, 278 s)
+```
 ```
 
 **BASE_test_site_dungeon_plan** (rc=0, 342 s)
@@ -95,6 +101,10 @@ WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for de
   [FAIL] [K:smugglers_cove] 200 seeds x tiers 1-6 lint clean -- seed 1093822 tier 1: ["DEN_TOO_BIG:6 rooms, 1 levels"]
   [FAIL] [N2] dungeon.loop_ratio sets the loops -- 4 vs 16
 SUMMARY: 98/109 PASS, 11 FAIL
+```
+
+**again_test_save_memory** (rc=0, 303 s)
+```
 ```
 
 **content_12seeds** (rc=1, 224 s)
