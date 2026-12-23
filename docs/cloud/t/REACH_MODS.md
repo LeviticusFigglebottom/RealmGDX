@@ -173,6 +173,8 @@ there, so its value stays out of the save's rule table, which the core checks ag
   thing in L-458, the dungeon's own cache key, needs nothing: that cache lives in memory (`SiteLive._cache`) and packs change only at a start.
 - Laws, dishes and the crime tables of a mod's people: those houses' models know a fixed list of ids (`CcData.CULTURE_IDS`,
   `CulinaryBrewingSim.REGIONAL_TRADITIONS`) and take another people's for the rest.
+- Barns, halls and wells on a mod's land are of the common materials: `M4BiomeData` knows the materials of a fixed list of lands
+  and builds as on the meadow elsewhere, on most of the game's own lands too. The houses follow the land's and the people's files.
 - With the mod off, the people of such a town are named by the plain rules when their faces are made anew; the town's name stays.
 
 ### To photograph (`REALM_REGION=1`)

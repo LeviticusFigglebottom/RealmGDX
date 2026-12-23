@@ -97,7 +97,8 @@ static func plain() -> StringName:
 
 
 ## Tells the log, once for each people and matter, that the data does not say `what` ("how it builds").
-static func say_plain(id: String, what: String) -> void:
+## `taken` is whose way stands in ("" the plain one).
+static func say_plain(id: String, what: String, taken := "") -> void:
 	if id == "" or planted == "silent" or _own_ids().has(id):
 		return
 	_lock.lock()
@@ -107,8 +108,8 @@ static func say_plain(id: String, what: String) -> void:
 	var pack := String((_plan.get("packs", {}) as Dictionary).get(id, ""))
 	_lock.unlock()
 	if first:
-		push_warning("The people '%s'%s: nothing here says %s, so the plain way of '%s' is taken." % [
-			id, " of the mod \"%s\"" % pack if pack != "" else "", what, plain()])
+		push_warning("The people '%s'%s: nothing here says %s, so %s '%s' is taken." % [
+			id, " of the mod \"%s\"" % pack if pack != "" else "", what, "the plain way of" if taken == "" else "that of", plain() if taken == "" else StringName(taken)])
 
 
 ## What the log has been told (tests).
