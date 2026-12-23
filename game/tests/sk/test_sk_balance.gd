@@ -14,8 +14,8 @@ extends SceneTree
 ##   BL7  what must cost, costs: Rot bites its own hand every cast; a mending touch is no cheaper than a bolt
 ##   BL8  planted: with the walked prices taken away the caster leaves the same three with Will in hand, and BL4 sees it
 ## Planted faults: SK_BALANCE="fault=<paths in data/magic/walked.json, comma between>" takes those rules out before the run:
-## will fails BL7 and BL8 (nothing left to take away), bodies.schools.rot.bite_hp BL7, bodies.schools.earth.hurt BL6; with a value
-## it sets the rule: @@F1@@, @@F2@@.
+## will fails BL7 and BL8 (nothing left to take away), bodies.schools.rot.bite_hp BL7, bodies.schools.earth.hurt BL5 and BL6; with a value
+## it sets the rule: bodies.base.cone:60.0 fails BL4, bodies.known_bolt.damage_mult:0.15 BL6.
 ## The wide sweep, by argument: SK_BALANCE="hours=0,1,3,6,10;seeds=4;out=<file>" (builds=, fights=, from=, sees=, feet=,
 ## practice=live, walked=<another walked.json>, set=<path>:<value>|..., hear=1, serve=<directory of jobs>): one JSON line a
 ## fight, no gates; an hour and more. The tables of the document are these.
@@ -165,7 +165,7 @@ func _gates() -> void:
 			if t < bt:
 				bt = t
 				best = b
-			if t > 30.0:
+			if t > 20.0:  # the slowest of them takes 13 s, the quickest 5
 				slow.append("%s %s %.0f s" % [b, f, t])
 		firsts[f] = best
 	for b: String in ["flame", "stone", "storm", "sanctity"]:
