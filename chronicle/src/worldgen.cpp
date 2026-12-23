@@ -5,6 +5,7 @@
 #include "knobs.h"
 #include "knob_ids.h"
 #include "pipeline.h"
+#include "lairs.h"
 
 namespace chr {
 
@@ -81,6 +82,8 @@ void resolve_params(World& w, const Knobs& k, u64 seed) {
     P.inj_plague = k.set_contains(KnobId::sim_injector_set, "plague", true);
     P.inj_drought = k.set_contains(KnobId::sim_injector_set, "drought", true);
     P.inj_ore = k.set_contains(KnobId::sim_injector_set, "ore_strike", true);
+    P.inj_migration = k.set_contains(KnobId::sim_injector_set, "monster_migration", true);   // both: living models only (lairs.cpp)
+    P.inj_prophet = k.set_contains(KnobId::sim_injector_set, "prophet", true);
     P.culture_count = fx_floor(k.fixed(KnobId::culture_count, fx_from_int(5)));
     if (P.culture_count < 1) P.culture_count = 1;
     P.notable_budget = fx_floor(k.fixed(KnobId::perf_notable_budget, fx_from_int(4000)));
@@ -95,6 +98,10 @@ void resolve_params(World& w, const Knobs& k, u64 seed) {
     P.climate_c = k.fixed(KnobId::world_climate, fx_from_int(9));
     P.guilds = k.fixed(KnobId::factions_guilds, FX_ONE);
     P.wild = P.economy_living ? fx_clamp(fx_sub(k.fixed(KnobId::monsters_pressure, FXR(1, 2)), FXR(1, 2)), 0, fx_from_int(2)) : 0;
+    P.lair_pressure = P.economy_living ? fx_clamp(k.fixed(KnobId::monsters_pressure, FXR(1, 2)), 0, fx_from_int(4)) : 0;
+    P.lair_growth = k.fixed(KnobId::monsters_lair_growth, FX_ONE);
+    P.lair_empty_ticks = (Tick)fx_floor(fx_mul(k.fixed(KnobId::monsters_recolonize_years, fx_from_int(3)), fx_from_int(360))) * TICKS_PER_DAY;
+    P.stagnation_guard = k.fixed(KnobId::sim_stagnation_guard, FX_ONE) != 0;
     if (P.economy_living && !P.gen_v2)                 // (v2 grows its own woods by climate)
         P.hearth = fx_clamp(fx_add(FX_ONE, fx_div(fx_sub(fx_from_int(9), P.climate_c), fx_from_int(26))), FXR(1, 2), fx_from_int(2));
     P.climate_spread = k.fixed(KnobId::world_climate_spread, FX_ONE);
@@ -824,6 +831,7 @@ void generate_world(World& w) {
         w.emit(EK_FOUNDED, f.capital, {{f.id, AR_AGENT}, {f.leader, AR_AGENT}}, 0, 0, FX_ONE, FXR(2, 10));
     // 9. M3: a Site per settlement and its buildings from the founding to year 0 (sites.cpp; no draws).
     generate_sites(w);
+    lairs_make(w);                                      // lairs.cpp: living economy only
     // 10. M4: settlement livestock herds/flocks + wild biome packs (animals.cpp; GEN_AnimalTraits only).
     generate_animals(w);
 }

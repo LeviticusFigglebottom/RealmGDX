@@ -3010,6 +3010,34 @@ func set_wolves_lie_low(on: bool) -> void:
 	wolves_lie_low = on
 
 
+var _wolf_den := Vector3.INF      # where the pack is at home; _wolf_home is where it hunts from now
+
+
+## Where the pack hunts from (ValleyPlaces, by night, when the den is strong in the history): a stretch of road, or its den
+## again (Vector3.INF). It trots there; a pack that is fighting stays until it breaks off. True when it goes, or is there.
+func set_wolf_prowl(to: Vector3) -> bool:
+	if _wolves.is_empty():
+		return false
+	if not _wolf_den.is_finite():
+		_wolf_den = _wolf_home
+	var at := to if to.is_finite() else _wolf_den
+	if _flat_dist(at, _wolf_home) < 1.0:
+		return true
+	for w: Dictionary in _wolves:
+		if bool(w["alive"]) and bool(w["aggro"]):
+			return false
+	var by := at - _wolf_home
+	_wolf_home = Vector3(at.x, _ground_y(at.x, at.z, at.y), at.z)
+	for w: Dictionary in _wolves:
+		var h: Vector3 = (w["home_pos"] as Vector3) + by
+		w["home_pos"] = Vector3(h.x, _ground_y(h.x, h.z, at.y), h.z)
+		w["patrol_points"] = (w["patrol_points"] as Array).map(func(p: Vector3) -> Vector3: return Vector3(p.x + by.x, _ground_y(p.x + by.x, p.z + by.z, at.y), p.z + by.z))
+		if bool(w["alive"]) and String(w["state"]) in ["patrol", "idle"]:
+			w["state"] = "return"
+			w["state_t"] = 0.0
+	return true
+
+
 func _wolf_pack_break_off() -> void:
 	for o: Dictionary in _wolves:
 		if not bool(o["alive"]):

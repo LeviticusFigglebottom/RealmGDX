@@ -12,6 +12,7 @@
 #include "animals.h"
 #include "situations.h"
 #include "m4_views.h"
+#include "lairs.h"
 #include "pipeline.h"
 
 using namespace godot;
@@ -652,6 +653,7 @@ bool Chronicle::submit_deed(const Dictionary& deed) {
         else if (nm == "DEED_KILL_BANDIT_CAPTAIN" || nm == "kill_bandit_captain") { d.kind = chr::DK_KILL; d.subkind = chr::DS_KILL_BANDIT_CAPTAIN; }
         else if (nm == "DEED_MEDIATE_FEUD" || nm == "mediate_feud") { d.kind = chr::DK_MEDIATE; d.subkind = chr::DS_MEDIATE_FEUD; }
         else if (nm == "DEED_SETTLE_DEBT" || nm == "settle_debt") { d.kind = chr::DK_GIFT; d.subkind = chr::DS_SETTLE_DEBT; }
+        else if (nm == "DEED_CLEAR_LAIR" || nm == "clear_lair") { d.kind = chr::DK_KILL; d.subkind = chr::DS_CLEAR_LAIR; }
         else if (nm == "DEED_RESCUE_MISSING" || nm == "rescue_missing") { d.kind = chr::DK_RESCUE; d.subkind = chr::DS_RESCUE_MISSING; }
         else return false;
     } else {
@@ -1038,6 +1040,7 @@ Array Chronicle::get_sites(const String& kind) const {
             d["depth_tier"] = (int64_t)r.depth_tier;
         } else if (r.kind == chr::SR_LAIR) {
             d["depth_tier"] = (int64_t)r.depth_tier;
+            if (chr::lair_alive(w, r.id)) d["beasts"] = (int64_t)w.site(r.id).population;   // a den that lives (lairs.cpp)
         }
         Array hist;
         for (const chr::PoiSiteHistory& h : r.history) {

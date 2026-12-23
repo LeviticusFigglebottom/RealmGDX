@@ -158,7 +158,7 @@ static func effects_now(session: Object, d: Dictionary, slot: int = 0) -> Array[
 	var gb := int(b.get("grain_cp", 0))
 	var ga := int(a.get("grain_cp", 0))
 	var gn := int(now.get("grain_cp", 0))
-	if kind == "kill_bandit_captain" and gb == ga:
+	if kind in ["kill_bandit_captain", "clear_lair"] and gb == ga:
 		pass  # the captain's death moves no price within a session (safety feeds the caravans): no price line
 	elif gb != ga:
 		out.append({"surface": "prices", "text": "Grain on %s's board went from %s to %s a measure (%s); today it is %s." % [
@@ -192,6 +192,9 @@ static func effects_now(session: Object, d: Dictionary, slot: int = 0) -> Array[
 				out.append({"surface": "road", "text": "The raid threat on %s is ended; the watch counts the crag road clear." % town})
 			else:
 				out.append({"surface": "road", "text": "The watch counts the crag road clear of raiders."})
+		"clear_lair":
+			out.append({"surface": "road", "text": ("Nobody asks for help against the beasts round %s any more." if bool(b.get("threat", false)) and not bool(a.get("threat", false))
+				else "The herds of %s go out to grass again.") % town})
 	var heard := heard_count(session, slot, int(c.get("people_event", 0)))
 	if heard > 0:
 		out.append({"surface": "talk", "text": "%d %s in %s %s heard of it." % [heard, "person" if heard == 1 else "people", town, "has" if heard == 1 else "have"]})

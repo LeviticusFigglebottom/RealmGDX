@@ -2573,6 +2573,8 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 			res = quest_director.deed_kill_bandit_captain(chronicle, player_slot, sid, target_id, quest_log)
 			if bool(res.get("ok", false)):
 				get_structure_state(sid)["bandits_cleared"] = true
+		"clear_lair":
+			res = quest_director.deed_clear_lair(chronicle, player_slot, sid, quest_log)
 		"raid_caravan":
 			var cid := int(opts.get("caravan_id", _pick_active_caravan_id()))
 			var csnap: Dictionary = chronicle.call(&"view").call(&"party", cid) if cid != 0 else {}
@@ -2633,6 +2635,7 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 			"burn_granary": "Granary Put to the Torch",
 			"deliver_grain": "Grain Relief Delivered",
 			"kill_bandit_captain": "Bandit Captain Slain",
+			"clear_lair": "The Den Is Empty",
 			"raid_caravan": "Valley Caravan Raided",
 			"escort_caravan": "Caravan Escorted Safely",
 		}
@@ -2640,6 +2643,7 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 			"burn_granary": "Fire consumed the tithe granary at %s; grain prices surged across the square." % sname,
 			"deliver_grain": "Delivered sacks of grain into %s, easing hunger and steadying market prices." % sname,
 			"kill_bandit_captain": "Cleared the raider leader menacing %s and restored safety to the road." % sname,
+			"clear_lair": "The beasts that hunted round %s are dead. The herds can go out again." % sname,
 			"raid_caravan": "Plundered a valley trade caravan on the road; merchants brace for shortages.",
 			"escort_caravan": "Saw a trade caravan safely through to market in %s." % sname,
 		}

@@ -391,6 +391,7 @@ struct Params {
     i32 realm_lo, realm_hi, minor_lo, minor_hi;
     bool succ_primo = true, succ_elective = true;
     bool inj_plague = true, inj_drought = true, inj_ore = true;
+    bool inj_migration = true, inj_prophet = true;
     bool fire_in_towns = true, firebreaks = true;
     u8 fire_response = FRS_ORGANISED;
     i32 culture_count = 5;
@@ -414,6 +415,10 @@ struct Params {
     fx hearth = FX_ONE;           // economy.model=living, classic map: firewood a head by world.climate (cold 1.5, hot 0.5)
     fx wild = 0;                  // monsters.pressure over its ordinary 0.5 (0..2), living economy: what the wild takes
     fx guilds = FX_ONE;           // factions.guilds as a share of the ordinary (off 0, few 0.5, many 1.8), living economy
+    // Lairs (lairs.h; living economy only): monsters.pressure and monsters.lair_growth as they stand, and how long an
+    // emptied den stays empty (monsters.recolonize_years). sim.stagnation_guard: shocks rise when no border moves.
+    fx lair_pressure = 0, lair_growth = FX_ONE; Tick lair_empty_ticks = 0;
+    bool stagnation_guard = true;
     bool economy_living = false;  // economy.model=living: surplus wears down and glutted trades move (sys_economy, sys_people)
     bool politics_v2 = false;   // living politics (uprisings, wars for a few towns, share cap in play): v2 or politics.model=living
     // politics.model=living only (not the v2 map alone, so the v2 goldens keep their meaning): the roads up for a
@@ -472,6 +477,8 @@ struct World {
     std::vector<i64> diagnostics;        // rejected inputs {tick, slot, seq, reason} (not saved, not hashed, §8.1)
     std::string knob_text;               // canonical resolved knob table
     std::vector<EntityId> touched;       // settlements whose [derived] cache needs a rebuild after the pass
+
+    Tick border_moved = 0;               // [derived] tick of the last event that moved a border (lairs.h moves_a_border)
 
     // Map (regenerated from seed + knobs; immutable in M1, so not saved and not hashed).
     Map map;

@@ -1436,7 +1436,8 @@ func _create_knob_row(kd: Dictionary, compact: bool, ui_handle: Dictionary) -> D
 			controls["options"] = allowed
 
 		"set":
-			var allowed := _allowed_options(kd)
+			# What nothing reads yet is not offered (`not_offered`); it stays legal in a saved rule set.
+			var allowed: Array[String] = _allowed_options(kd).filter(func(o: String) -> bool: return not (o in (kd.get("not_offered", []) as Array)))
 			var set_cbs := {}
 			var wrap := HBoxContainer.new()
 			wrap.add_theme_constant_override(&"separation", 4)

@@ -3,6 +3,7 @@
 // drops the command if they fail. Only here (and the Inbox) are Events created (§9.1).
 #include <algorithm>
 #include "pipeline.h"
+#include "lairs.h"
 
 namespace chr {
 namespace {
@@ -794,6 +795,10 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         } else if (c.a[0] == 1) {
             EventId ev = w.emit(EK_DROUGHT, pv.capital, {{pv.id, AR_VICTIM}}, 0, 0, FX_ONE, F(4, 10), 0, 0, 0, EO_INJECTOR);
             w.province(c.target).drought_until = w.tick + c.a[1]; w.province(c.target).drought_event = ev;
+        } else if (c.a[0] == INK_MONSTER_MIGRATION) {
+            beasts_migrate(w, c.target);
+        } else if (c.a[0] == INK_PROPHET) {
+            prophet_arises(w, c.target);
         } else {
             Settlement& s = w.settlement((EntityId)c.a[1]);
             s.yield[GOOD_METAL] = fx_add(s.yield[GOOD_METAL], F(1, 2));

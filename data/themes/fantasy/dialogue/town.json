@@ -2528,6 +2528,30 @@
     "w": 3
    },
    {
+    "t": "there's a preacher at {fact.place}. My sister walked a day to hear him, and came home barefoot.",
+    "when": [
+     "fact.kind == event.InjectorStarted",
+     "fact.subkind == prophet"
+    ],
+    "w": 3
+   },
+   {
+    "t": "they follow a prophet at {fact.place} now. The lord's men stand at the back and count heads.",
+    "when": [
+     "fact.kind == event.InjectorStarted",
+     "fact.subkind == prophet"
+    ],
+    "w": 3
+   },
+   {
+    "t": "beasts have come down on {fact.place}. Not ours. Something drove them out of their own woods.",
+    "when": [
+     "fact.kind == event.InjectorStarted",
+     "fact.subkind == monster_migration"
+    ],
+    "w": 3
+   },
+   {
     "t": "something came out of the woods near {fact.place}. Took sheep. Maybe more.",
     "when": [
      "fact.kind == event.MonsterRaid"

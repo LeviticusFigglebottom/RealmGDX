@@ -2156,7 +2156,8 @@
       "read_by": [
         "chronicle.history"
       ],
-      "doc": "Enabled pressure injectors.",
+      "not_offered": ["omen", "flood", "blight_spread"],
+      "doc": "Shocks that strike a world by themselves: plague, drought, beasts driven from their ground, a prophet, a new vein of ore.",
       "options": [
         "plague",
         "drought",

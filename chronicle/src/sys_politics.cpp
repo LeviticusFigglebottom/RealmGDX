@@ -2,6 +2,7 @@
 // uncovered, injectors, armies (hourly), succession and revolt reactions. READ-ONLY intents.
 #include <algorithm>
 #include "pipeline.h"
+#include "lairs.h"
 
 namespace chr {
 namespace {
@@ -457,12 +458,20 @@ void intent_injector(Ctx& c) {
     if (pv.settlements.empty()) return;
     const fx ls = live_chance_scale(w);
     auto sc = [&](fx p) { return ls == FX_ONE ? p : fx_mul(p, ls); };
+    const fx still = standstill_scale(w, c.tick);           // lairs.h: a map that has not moved for fifty years gets more shocks
+    auto ij = [&](fx p) { return still == FX_ONE ? sc(p) : fx_mul(sc(p), still); };
     RngCursor r = c.rng(Stream::INJ_Roll);
-    bool plague = r.chance(sc(F(1, 1000))), drought = r.chance(sc(F(2, 1000))), strike = r.chance(sc(F(1, 1000)));
+    bool plague = r.chance(ij(F(1, 1000))), drought = r.chance(ij(F(2, 1000))), strike = r.chance(ij(F(1, 1000)));
     u32 pick = r.below((u32)pv.settlements.size());
     if (w.P.inj_plague && plague && pv.plague_until <= c.tick) c.emit(OP_INJECTOR, pv.id, 0, 12 * TICKS_PER_MONTH);
     if (w.P.inj_drought && drought && pv.drought_until <= c.tick) c.emit(OP_INJECTOR, pv.id, 1, 6 * TICKS_PER_MONTH);
     if (w.P.inj_ore && strike) c.emit(OP_INJECTOR, pv.id, 2, (i64)pv.settlements[pick]);
+    if (w.P.politics_living && w.P.economy_living) {       // draws of their own: a classic world's are untouched (lairs.cpp)
+        RngCursor more(w.R, pv.id, Stream::INJ_Roll, (u64)c.tick ^ (0x4D4F5645ull << 32));   // "MOVE"
+        const bool beasts = more.chance(ij(F(1, 1000))), prophet = more.chance(ij(F(1, 1000)));
+        if (w.P.inj_migration && beasts) c.emit(OP_INJECTOR, pv.id, INK_MONSTER_MIGRATION);
+        if (w.P.inj_prophet && prophet) c.emit(OP_INJECTOR, pv.id, INK_PROPHET);
+    }
     // Colony founding (S10): in a town that owes nobody fealty, its most ambitious free notable may
     // gather the free holds of the province under a charter (POL_Colony, scaled by
     // politics.colony_founding). Bigger towns and more ambitious founders move first.

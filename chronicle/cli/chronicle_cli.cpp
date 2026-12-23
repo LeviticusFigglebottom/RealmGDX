@@ -12,6 +12,7 @@
 #include <map>
 #include <string>
 #include <vector>
+#include "lairs.h"
 #include "chronicle.h"
 #include "knobs.h"
 #include "rules.h"
@@ -1006,6 +1007,20 @@ int main(int argc, char** argv) {
             pwar += p.liege && id_type(p.liege) == T_FACTION && !w.faction(p.liege).wars.empty();
         }
         std::printf("open: wars %zu, plots %zu, players in a realm at war %zu, players in a plot %zu\n", wars / 2, plots, pwar, pplot);
+        // Lairs (src/lairs.cpp) and the longest time in which no border moved (the guard against a standstill, G033).
+        size_t dens = 0, empty = 0, beasts = 0; int raids = 0, cleared = 0, moved = 0, prophets = 0; std::vector<EntityId> hit;
+        for (auto& st : w.sites) if (st.kind == SR_LAIR) { if (st.population) { ++dens; beasts += st.population; } else ++empty; }
+        Tick last = 0, still = 0;
+        for (auto& e : w.events) {
+            if (e.kind == EK_MONSTER_RAID) { ++raids; hit.push_back(e.place); }
+            if (e.kind == EK_SITE_CLEARED && id_type(e.actors[1].id) == T_SITE && w.site(e.actors[1].id).kind == SR_LAIR) ++cleared;
+            if (e.kind == EK_INJECTOR_STARTED) { moved += e.subkind == INK_MONSTER_MIGRATION; prophets += e.subkind == INK_PROPHET; }
+            if (moves_a_border(e.kind)) { still = std::max(still, e.tick - last); last = e.tick; }
+        }
+        still = std::max(still, w.tick - last);
+        std::sort(hit.begin(), hit.end()); hit.erase(std::unique(hit.begin(), hit.end()), hit.end());
+        std::printf("lairs: living %zu (beasts %zu), empty %zu, raids %d on %zu towns, hunted down %d times, beasts on the move %d, prophets %d; longest standstill %lld years\n",
+                    dens, beasts, empty, raids, hit.size(), cleared, moved, prophets, (long long)(still / TICKS_PER_YEAR));
     }
 
     if (summary) {
