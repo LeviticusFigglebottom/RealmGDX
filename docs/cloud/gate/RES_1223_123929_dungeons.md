@@ -1,12 +1,23 @@
-# Result 1223_123929_dungeons (part, 2 to come, 12:52 UTC, by GT8)
+# Result 1223_123929_dungeons (part, 1 to come, 12:53 UTC, by GT8)
 - branch: claude/prod-moments-one@22059f03; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
+| moments_ice_cavern | 0 | 215 | 0 | 0 |
 | moments_mine | 0 | 221 | 0 | 0 |
 | moments_siege_tunnel | 1 | 224 | 0 | 0 |
 | moments_spire | 1 | 142 | 0 | 0 |
 | op_lint | 0 | 124 | 0 | 0 |
+
+**moments_ice_cavern** (rc=0, 215 s)
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+  [PASS] MO1 20 kinds with a stage []
+  [PASS] MO2 ice_cavern: staged in 6 of 6 levels, new faults of the walk [], no room in []
+  [PASS] MO14 ice_cavern: a hair first (gap 0.00), then 0.14, then 1.00 of 7 pieces toward way 0 of 3; he lives true; after a load way 0, 1.00
+SUMMARY test_site_moments: 3 passed, 0 failed
+```
 
 **moments_mine** (rc=0, 221 s)
 ```
@@ -62,5 +73,7 @@ op_lint: 0 open operators (92923f95's `site_live.gd::points` is mended).
 
 **spire MO2 is red, and it matters: the new piece shuts a way.** In hold 0 the walk no longer reaches level 2: its rooms, the hero room, the links K02 and K03, the shortcut's mechanism, a reward and **the boss** (whole line below). The same plan without the piece passes, since the check counts only faults the piece brings.
 It is so in both hold plans (0 and 1), in hold 1 with the key `lock0` out of reach too, so such a spire could not be finished. Common to both: the spiral stair K02 has neither foot nor top reachable ("STAIR_FOOT_UNREACHABLE:K02:spiral_up", "STAIR_TOP_..."), so the machine very likely stands on or before that stair. Dens and delves show no new fault.
+
+mine: 10 of 10, MO4 is mended. **siege_tunnel MO8 now says why: a wolf (`site_0/L0R01/wolf#0`) stands in the way that should fall,** and by MO3's own rule it does not fall on a body. The moment behaves as meant; the test has to take a way with nobody in it, or put the wolf out of it first.
 
 
