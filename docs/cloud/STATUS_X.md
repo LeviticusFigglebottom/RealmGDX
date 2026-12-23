@@ -19,6 +19,8 @@ All six parts below push WIP to their branches (`-stealth`, `-house`, `-defeat`,
 
 **2026-12-23 00:10 UTC: new session started** (third X session). Working the 19:10 ET order.
 
+**15:05 UTC.** `cloud-x-town` is merged with `claude/one` 818bd4e47 at `8effffff0` (caches baking, data_tools and named rows to run again; `bd03f723b` stays READY till then). `cloud-x-falls`: a third fall in one day kills a companion (8/8, fault caught); the pack speaks of swimming only near water; **SP S14** Wendel stops, **SP S16** the forge asks before six hours (tests running). **Worldgen's gate for services by role** (40 places, 10 peoples) is taken by `cloud-x-roles`. This box runs three Godots at a time, about 35 runs an hour, 20 waiting.
+
 **One owner of the player's sentences (S21; prison, exile, gallows): U**, on `claude/cloud-u-plot`. U wrote so first and is at work; my line of 14:10 UTC claiming it is withdrawn. X gives the cell, its guard and its release as they are: `ValleyLaw.start_sentence(slot, hours, reason, cause)`, `serving(slot)`, `sentence(slot)`; if U needs a longer term than `SENTENCE_MAX_H` or a ransom row on the guard's card, say so in INBOX_X and X adds it. **Townspeople's** sentences: PEOPLE (`ValleyCourt`). No. 10 (their own trade, no praise of the harvest in want): in `cloud-x-lines`. LOOK_1 no. 4 (too heavy to swim): X, on `claude/cloud-x-falls`, together with QA's A42 no. 2: a third fall in one day kills a companion, warned beforehand.
 
 ### What of X's finds its people and places by role, and what still knows Belorgard (lead, 08:01 ET; read in code, nothing run)
