@@ -760,6 +760,8 @@ func prepare_for_teardown() -> void:
 	if _torn_down:
 		return
 	ValleyPassage.drop(self)              # a defeat's hours half passed go with the journey being left
+	if autosave_manager != null:
+		ValleyPlayLog.of(self).finish()
 	_torn_down = true
 	_ready_done = false
 	_town_name = _TownName.swap(_town_name, "")
@@ -1107,6 +1109,7 @@ func _mount_autosave() -> void:
 	autosave_manager = AutosaveManager.new(prefs_store, _effective_saves_root(), true)
 	autosave_manager.autosave_completed.connect(_on_autosave_completed)
 	_name_new_journey()
+	ValleyPlayLog.of(self)                # cloud T: the play log, kept only when he switched it on in Settings
 
 
 ## A journey's folder was named by its seed alone, and every player is offered the same seed first: his second New Journey
@@ -2030,6 +2033,7 @@ func _process(dt: float) -> void:
 	if not _in_dungeon:
 		_deeds_presenter().tick(dt)
 	ValleyOrientation.of(self).tick(dt)  # prod-quest: the orientation questline (card, journal, events)
+	ValleyAwareness.of(self).tick(dt)  # cloud T: the awareness eye
 	ValleyFirstHour.of(self).tick(dt)  # cloud Z first hour: one goal on screen, notices paced (data/ui/first_hour.json)
 	_sync_district_banner(false)
 

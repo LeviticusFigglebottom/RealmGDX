@@ -1512,6 +1512,7 @@ func _build_settings_view() -> void:
 					"text_scale": _effective_text_scale(),
 					"is_host": is_host_caller,
 					"close_text": "Back",
+					"saves_root": _effective_saves_root(),
 				})
 				if w.has_signal(&"closed"):
 					w.connect(&"closed", _on_settings_window_closed)
@@ -2501,10 +2502,16 @@ func _build_realm_page() -> void:
 	_preset_forecast_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_preset_forecast_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	seed_row.add_child(_preset_forecast_lbl)
+	_wizard_body.add_child(_forecast_line())
 
 	_build_setting_row()
 	_sync_preset_cards()
 	_update_preset_forecast_label(true)
+
+
+## Cloud T (GAME_PLAN 5.4): twenty years of the realm under the rules as they stand, told on both pages that set them.
+func _forecast_line() -> Control:
+	return JourneyForecast.make(schema_config, func() -> int: return JourneyKnobsT.prologue_years(schema_config))
 
 
 ## The setting, only when more than one has a world to begin in.
@@ -3084,6 +3091,7 @@ func _rebuild_advanced_body(tab_id: String) -> void:
 			"on_jump_in": func() -> void: set_wizard_step(STEP_ORIGIN),
 		})
 	else:
+		_advanced_body.add_child(_forecast_line())
 		schema_ui_handle = schema_config.build_ui(_advanced_body, {
 			"default_tier": "basic",
 			"compact": false,

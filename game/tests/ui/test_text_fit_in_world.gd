@@ -93,7 +93,7 @@ func _walk() -> void:
 	await h.pad(JOY_BUTTON_X)
 	var hud := lv.hud
 	await _reach("TW4 Chronicle Book", hud._book_modal)
-	for i in 4:
+	for i in ChronicleBook.CHAPTER_KEYS.size():
 		await h.fit("TW3 Chronicle Book / %d" % (i + 1), hud._book_modal)
 		await h.pad(JOY_BUTTON_RIGHT_SHOULDER)
 	await h.pad(JOY_BUTTON_B)

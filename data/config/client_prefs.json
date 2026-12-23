@@ -52,6 +52,11 @@
       "id": "save",
       "label": "Host Save Policy",
       "doc": "Host-owned autosave slot rotation, cadence, debounce, and trigger toggles (docs/SAVES.md §3 & §6 Q8). Kept outside Chronicle KNOB and the world hash."
+    },
+    {
+      "id": "records",
+      "label": "Play Log",
+      "doc": "Opt-in local records for playtests (GAPS G-40). Off by default; written beside the journey's saves and never sent anywhere."
     }
   ],
   "prefs": [
@@ -616,6 +621,15 @@
       "scope": "host",
       "per_player": false,
       "doc": "Trigger a host autosave at a dungeon entrance on the last tick outside (docs/SAVES.md §3). Host-only policy."
+    },
+    {
+      "key": "records.play_log",
+      "type": "bool",
+      "default": false,
+      "group": "records",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Keep a play log for this player: real time played, defeats, the purse over time and how soon the world answered a deed, one file per sitting beside the journey's saves (GAPS G-40, ValleyPlayLog). Off writes nothing. Local only; never enters a save or the world hash."
     }
   ]
 }

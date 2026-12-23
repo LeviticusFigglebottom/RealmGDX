@@ -1892,6 +1892,24 @@ func get_lock_on_candidates(_slot: int = 0, lockable_only := true) -> Array:
 	return out
 
 
+## For the awareness eye: who here could notice, or has noticed, a player at `pos`: [{id, name, dist, notice_m, knows}].
+## The same distances and the same exceptions as the outlaws' and the wolves' own ticks (a truce, a held card, a pack that
+## lies low, one on its way home); a body that is no foe or has left the fight is not in it.
+func awareness_rows(pos: Vector3) -> Array:
+	var out: Array = []
+	for f: Dictionary in _fighters + _wolves:
+		var wolf := String(f["kind"]) == "wolf"
+		if not bool(f["alive"]) or not bool(f.get("present", true)) or String(f["state"]) in ["yielded", "defeated", "parted", "return", "flee"] \
+				or not (wolf or String(f["kind"]) == "bandit"):
+			continue
+		var knows := bool(f.get("aggro", false))
+		if not knows and (bool(f.get("held", false)) or (wolf and wolves_lie_low) or (not wolf and not f.has("side") and in_truce(pos))):
+			continue
+		out.append({"id": String(f["id"]), "name": String(f.get("display_name", "")), "dist": _flat_dist(f["pos"] as Vector3, pos),
+			"notice_m": WOLF_AGGRO_RADIUS_M if wolf else BANDIT_AGGRO_RADIUS_M, "knows": knows})
+	return out
+
+
 ## P3 combat-feel: a knockback slide (CombatFeelHooks), on the record only: the next tick grounds it and places
 ## the body there. Nothing moves a target that is down or away.
 func nudge_target(id: String, delta: Vector3) -> void:

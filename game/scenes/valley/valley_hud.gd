@@ -149,6 +149,7 @@ var _goal_text := ""
 ## Cloud MQ play: where the goal line's next meeting is (world metres), drawn on the compass ribbon as a larger gilt
 ## mark; Vector3.INF for none. ValleyStories writes it (docs/cloud/mq/PLAY.md).
 var goal_point := Vector3.INF
+var awareness_eye: AwarenessEye
 ## Called with each new line the feedback line shows (ValleyFirstHour counts what reaches the screen).
 var shown_hook: Callable = Callable()
 
@@ -317,6 +318,12 @@ func goal_text() -> String:
 	return _goal_text
 
 
+## What the awareness eye shows (ValleyAwareness.read's row); {} puts it away.
+func set_awareness(row: Dictionary) -> void:
+	if awareness_eye != null and awareness_eye.show_row(row):
+		_sync_ambient_visibility()
+
+
 func is_goal_visible() -> bool:
 	return _goal_panel != null and _goal_panel.is_visible_in_tree() and _goal_text != ""
 
@@ -368,6 +375,9 @@ func _sync_ambient_visibility() -> void:
 		_location_banner.visible = (not hide_talk) and (not _almanac_open) and (_location_timer > 0.0) and not target_on and not _vitals_in_combat
 	if _status_toast_panel != null:
 		_status_toast_panel.visible = (not hide_talk) and (_status_toast_timer > 0.0)
+	if awareness_eye != null:
+		# it also stands beside a card that offers a wrong (a stall, the granary): that is when it is wanted most
+		awareness_eye.visible = awareness_eye.on and not _dialogue_open and not is_any_overlay_open() and (not _external_suppressed or awareness_eye.over_card)
 	if _goal_panel != null:
 		_goal_panel.visible = (not hide_talk) and _goal_text != ""
 	if _crosshair != null:
@@ -1403,6 +1413,11 @@ func _build_hud() -> void:
 	_goal_lbl.max_lines_visible = 2
 	_goal_panel.add_child(_goal_lbl)
 
+	# 8c. The awareness eye (ValleyAwareness feeds it): who sees the player while he sneaks or does wrong
+	awareness_eye = AwarenessEye.new()
+	_holder(_Layout.AWARENESS).add_child(awareness_eye)
+	_pin(awareness_eye, 0.5, 0.5, Vector2.ZERO)
+
 	# 9. Crosshair (screen centre) and lock-on marker (projected); both hidden until the camera track asks
 	_crosshair = _Crosshair.new()
 	_crosshair.name = "Crosshair"
@@ -1433,6 +1448,7 @@ func _build_hud() -> void:
 	_Layout.tag(_prompt_panel, _Layout.PROMPT)
 	_Layout.tag(_status_toast_panel, _Layout.FEEDBACK)
 	_Layout.tag(_goal_panel, _Layout.STORY_CARD)
+	_Layout.tag(awareness_eye, _Layout.AWARENESS)
 
 
 func _apply_skins() -> void:
@@ -1472,6 +1488,7 @@ func _apply_skins() -> void:
 		ws.apply(s, ink)
 	_weapon_lbl.custom_minimum_size = Vector2(320.0 * s, 0.0)
 	_prompt_key.apply(full, ink)
+	awareness_eye.apply(s, ink, gilt, wash_mod)
 	_crosshair.apply(s)
 	_side_mark.apply(s)
 
@@ -1745,7 +1762,7 @@ func toggle_chronicle_book(session: ValleySession) -> bool:
 	var next_vis := not _book_modal.visible
 	close_all_overlays()
 	if next_vis and session != null:
-		_book_ctrl.open_for_settlement(session.chronicle, session.active_settlement_id, active_slot, session.quest_log)
+		_book_ctrl.open_for_settlement(session.chronicle, session.active_settlement_id, active_slot, session.quest_log, JourneyRules.of_session(session))
 		_book_modal.visible = true
 		_sync_ambient_visibility()
 	return _book_modal.visible

@@ -312,6 +312,16 @@ func identify(slot: int, kind: StringName, pos: Vector3, observers: Array, wit: 
 	return {"identified": seen_through, "by": by, "disguised": true, "seen_through": seen_through, "torn": torn}
 
 
+## Whether anyone of the witnesses `wit` could put a name to `slot` for an act at `pos`: `identify`'s own rule, asked
+## beforehand (it wears no disguise and charges nobody). For the awareness eye.
+func would_name(slot: int, pos: Vector3, observers: Array, wit: Array) -> bool:
+	var hooded := disguised(slot)
+	var nr := _fx(slot, "roguery.name_range_mult", 1.0)
+	if not hooded and nr >= 0.999:
+		return not wit.is_empty()
+	return not CrimeWitness.identifying(observers, pos, wit, hood_m(slot) if hooded else NAME_M * nr).is_empty()
+
+
 ## Cloud SK: how close (m) a witness or a guard must come to see through `slot`'s hood (IDENTIFY_M x roguery.hood_m_mult).
 func hood_m(slot: int) -> float:
 	return IDENTIFY_M * _fx(slot, "roguery.hood_m_mult", 1.0)

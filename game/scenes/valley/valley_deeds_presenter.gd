@@ -141,6 +141,14 @@ func is_card_open() -> bool:
 	return _card != null and is_instance_valid(_card) and _card.is_open()
 
 
+## A card that offers a wrong is open (a kept stall, the granary): {victim: the Person robbed, who is no witness of it, 0
+## for none}, else {}. For the awareness eye.
+func wrong_card() -> Dictionary:
+	if not is_card_open() or not (_card_kind in ["stall", "granary"]):
+		return {}
+	return {"victim": int(_card_ctx.get("keeper", 0)) if _card_kind == "stall" else 0}
+
+
 # ------------------------------------------------------------------ interact
 
 ## The interact key near the granary, the notice board or a working stall. True when it opened a card.
