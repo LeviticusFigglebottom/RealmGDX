@@ -16,6 +16,7 @@ extends SceneTree
 ##   MD3  a sword hurt in that fight, following him as the band walks: his Sanctity Mantle mends them both; a Flame
 ##        Mantle's wait does not. Fault: bodies.schools.sanctity.mend.aura, or mend.aura_m (it reached 2.4 m: nobody)
 ##   MD4  the Sanctity Wall's ground mends the hurt sword who stands on it, and not one who stands off it
+##        (the same sword; where the Mantle left him near whole the test takes 30 of his health first)
 ##        Fault: bodies.schools.sanctity.mend.ward
 ## SK_MAGIC_FAULT=<path>[=<json>] plants one (sk_magic_journey.gd plant).
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_magic_town.gd
@@ -396,13 +397,15 @@ func _mends() -> void:
 
 	# ---- the wall: hallowed ground
 	await J.press(self, &"warband_hold")
-	await _secs(2.0)
-	w = _worst()
-	if w.is_empty():                               # mended whole: the same sword, hurt again as the fight hurt him
+	var was := Vector3.INF
+	for _i in 20:                                  # until he stands in his place
+		await _secs(0.5)
+		if body(m).global_position.distance_to(was) < 0.05:
+			break
+		was = body(m).global_position
+	if body(m).vitals.max_hp - body(m).vitals.hp < 20.0:      # mended by the Mantle: hurt again as the fight hurt him
 		body(m).vitals.hp = body(m).vitals.max_hp - 30.0
-		w = {"m": m, "hurt": 30.0}
-		print("INFO the sword was whole again: 30 taken off him by the test")
-	m = w.m
+		print("INFO %s was near whole again: 30 down by the test" % m.name)
 	await LJ.walk_to(self, v, body(m).global_position, 1.3)
 	await J.ready(self, v, "Sanctity Wall")
 	J.fill(v)

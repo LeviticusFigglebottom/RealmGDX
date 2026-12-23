@@ -195,7 +195,8 @@ func _stand_off(m: float) -> void:
 
 ## Waits, whole and with his eyes on him, for the next spell to begin. True when it did.
 func _next_cast(m: float) -> bool:
-	for _try in 5:
+	var since := live.best.sim_time                # (he rests nine seconds between two, and closes in meanwhile)
+	while live.best.sim_time - since < 45.0:
 		keep_well = true
 		await _stand_off(m)
 		b.last = ""
@@ -211,6 +212,8 @@ func _next_cast(m: float) -> bool:
 			if d < 2.6 or d > m + 5.0:
 				break
 			await process_frame
+		await process_frame
+	print("INFO he cast nothing in 45 s: %.1f m off, Will %.0f, casting %s, state %s, held %.1f, reels %.1f" % [W.flat(_him(), here()), b.caster.will, b.caster.casting, (_rec().ai as MonsterAI).state, float(_rec().hold_t), float(_rec().reel_t)])
 	return false
 
 

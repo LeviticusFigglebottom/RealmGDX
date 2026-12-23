@@ -25,7 +25,7 @@ extends SceneTree
 ## before the run; the gate named here must then fail: shapes.cone.reach_m BK1, statuses.burning.raw BK2, statuses.frozen.s
 ## BK3, schools.charge.leap_wet_m BK4, schools.water.shove_m BK5, schools.earth.poise BK6, schools.rot.bite_hp BK7,
 ## schools.sanctity.hurt_dead BK8, schools.sanctity.hush_s BK9, shapes.bolt.reach_m BK10, shapes.rune.reach_m BK11,
-## turns.else BK12, turns.solid BK13, shapes.rune.keep BK14, shapes.aura.reach_m BK15, schools.charge.leap_m BK16.
+## turns.else BK12, turns.solid BK13, shapes.rune.keep BK14, shapes.aura.reach_m BK15, schools.charge.leap_m BK16. BK17 fails with SpellField._bind_judge asking the local seat's body alone.
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_magic_bodies_keys.gd
 
 const Rig := preload("res://world/dungeons/tests/ws8b_barrow_rig.gd")

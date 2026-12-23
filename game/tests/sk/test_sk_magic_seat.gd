@@ -12,8 +12,8 @@ extends SceneTree
 ##   MS3  Rot stains his hand and Sanctity's refusal is his; slot 0's hand is clean
 ##   MS4  Flame seen in the street: slot 1 is warned, then charged; slot 0 has no warning and no bounty
 ##   MS5  quick save and quick load bring back his book, his warning and his charge to him alone
-## Planted faults (each put into the code and taken out): SpellCraft/left_hand told slot 0 instead of local_slot fails
-## MS2..MS4.
+## Planted fault (put into a copy of the code): ValleyMagicLife.left_hand telling rot's stain, the law and the field slot 0
+## instead of the caster's fails MS2, MS3, MS4 and MS5.
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_magic_seat.gd
 
 const J := preload("res://tests/sk/sk_magic_journey.gd")

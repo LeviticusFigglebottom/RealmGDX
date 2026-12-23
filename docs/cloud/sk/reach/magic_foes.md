@@ -53,7 +53,8 @@ stranger falls in 6 s).
 
 - Light, sound and pose of a wind-up are checked as numbers (charge on the animator, sound beats counted), never seen or
   heard. The lich's body has no casting clip: he raises himself as for a blow.
-- The lich was fought by hand-stepped tests and DB's bots, not walked to in the valley and beaten there.
+- The lich is walked to from Belorgard and his spell stood in, stepped out of, walled off and broken there
+  (`test_sk_magic_lich`, seed 1, a spire 814 m off, its third level). He was not beaten there: the test holds his health up.
 - The chance of a caster on a road was checked on the draw (165 of 400), not by walking to one: the live test moves the
   encounter's number on to one whose draw has him.
 - The hedge-caster's fan, a charge bolt's jolt and his staff blow when cornered are not in the live test.

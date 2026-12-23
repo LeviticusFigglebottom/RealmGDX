@@ -54,10 +54,11 @@ Several faults were in the code together, so a later gate may have failed becaus
 
 ## Not proved
 
-- **Defence** has only a stand-in for the valley's foes behind it (LR8). No fight was brought into the town.
+- **Defence** is played live in `test_sk_magic_town` (MD1, MD2): toll-takers fought on the road follow him in. They are put
+  there by the test; whether a fight comes into the town by itself in ordinary play was not measured.
 - The **second voice** over a head, and everything else on screen: headless only.
 - The hood: a hooded caster nobody can name is ValleyLaw's own path, not played with a spell.
-- A licence running out after 90 days, a second player slot in the live valley, and any journey knob but "culture" live.
+- A licence running out after 90 days, and any journey knob but "culture" live.
 
 ## For cloud session X
 
