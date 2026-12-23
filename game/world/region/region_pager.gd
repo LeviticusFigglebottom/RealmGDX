@@ -190,6 +190,8 @@ var growers := clampi(OS.get_processor_count() / 6, 1, 4)
 const PACK_EVERY_MS := 5000           # idle prefabs' surfaces are packed away this often (RegionSites.pack_idle) ...
 const PACK_IDLE_MS := 20000           # ... once no site has asked for them this long
 var _pack_task := -1
+var _to_store: Array[String] = []     # prefab keys grown here and not yet on disk (RegionSites.store_finished)
+var _store_task := -1
 var _packed_at := 0
 const SITE_JOBS := 2                  # site tasks in flight
 var far_sites := {}                   # Vector2i -> MeshInstance3D: a page's far stand-ins of its sites (PADS.md section 9)
@@ -431,6 +433,9 @@ func _exit_tree() -> void:
 	if _pack_task >= 0:
 		_join(_pack_task)
 		_pack_task = -1
+	if _store_task >= 0:
+		_join(_store_task)
+		_store_task = -1
 	if _up_task >= 0:
 		_join(_up_task)
 		_up_task = -1
@@ -971,6 +976,24 @@ func _want_sites(focus: Array[Vector3]) -> void:
 		if _pack_task < 0 and Time.get_ticks_msec() - _packed_at > PACK_EVERY_MS:
 			_packed_at = Time.get_ticks_msec()
 			_pack_task = WorkerThreadPool.add_task(sites_kit.pack_idle.bind(PACK_IDLE_MS), false, "region pack surfaces")
+		_store_next()
+
+
+## Grown houses go to disk one at a time on a low-priority worker, and the cache is held to its size after the last.
+func _store_next() -> void:
+	if _store_task >= 0:
+		if not WorkerThreadPool.is_task_completed(_store_task):
+			return
+		WorkerThreadPool.wait_for_task_completion(_store_task)
+		_store_task = -1
+	if _to_store.is_empty():
+		return
+	var part: Dictionary = _key_part[_to_store.pop_front()]
+	var last := _to_store.is_empty()
+	_store_task = WorkerThreadPool.add_task(func() -> void:
+		sites_kit.store_finished(part)
+		if last:
+			RegionSites.CraftJob.prune(), false, "region store finished prefab")
 
 
 ## The block's roadside (RegionRoadside.build_block): its merged props and labels under the root (shown with the
@@ -1013,6 +1036,8 @@ func _site_task(run: SiteRun, mat: Material, glow: Material) -> void:
 func _step_key_ready(key: String) -> void:
 	_key_state[key] = 3
 	sites_kit.mark_key_ready(key, not visuals)
+	if visuals and not sites_kit.from_disk(key):
+		_to_store.append(key)
 
 
 ## One step, after its shapes: the site's node under its block's root, its body, its fence gone and its stand-in

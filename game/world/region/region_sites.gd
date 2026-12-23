@@ -639,7 +639,13 @@ func prefab(part: Dictionary) -> Dictionary:
 	var out := {}
 	if String(part["kind"]) == "poi":
 		# A place of interest grows from its own grammar (docs/cloud/l/POIS.md), not the craft job.
-		out = PoiGrammar.prefab(part["spec"])
+		if src == "-":
+			src = CraftJob._sources_hash()
+		var pj := CraftJob.new()
+		pj._src_hash = src
+		out = pj._pf_lookup(_disk_key(part))
+		if out.is_empty():
+			out = PoiGrammar.prefab(part["spec"])
 	else:
 		if src == "-":
 			src = CraftJob._sources_hash()
@@ -651,10 +657,13 @@ func prefab(part: Dictionary) -> Dictionary:
 		job.built.resize(1)
 		job._grow(0)
 		out = job.built[0]
-		if not out.has("mesh") and out.has("surfaces"):
-			# A prefab from the user cache (the valley's own buildings write it) comes as surfaces, not a mesh.
+	var on_disk: Array = out.get("surfaces", [])
+	out.erase("surfaces")                    # held once, in _surfs, where they can be put away
+	if not on_disk.is_empty():
+		out["mesh"] = null                    # nothing goes to the card and nothing is read back; prefab_drawable makes one
+		if not drop_meshes:
 			var m := ArrayMesh.new()
-			for sf: Array in out["surfaces"]:
+			for sf: Array in on_disk:
 				m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sf[0] as Array)
 				if bool(sf[1]):
 					m.surface_set_name(m.get_surface_count() - 1, "glow")
@@ -664,9 +673,9 @@ func prefab(part: Dictionary) -> Dictionary:
 	_mutex.lock()
 	_src_hash = src
 	_prefabs[key] = out
-	if out.has("surfaces") and not is_instance_valid(out.get("mesh")):
+	if not on_disk.is_empty() and not is_instance_valid(out.get("mesh")):
 		# Read whole from the craft job's finished-prefab cache: its surfaces are here already, nothing to read back.
-		_surfs[key] = out["surfaces"]
+		_surfs[key] = on_disk
 	if out.get("coarse") is Array:
 		var cs: Array = out["coarse"]
 		_surfs[key + "|coarse"] = [[cs[0], false], [cs[1], true]].filter(func(sf: Array) -> bool: return typeof(sf[0]) != TYPE_NIL)
@@ -714,6 +723,39 @@ func read_surface(key: String, si: int) -> void:
 		_surfs[key] = []
 	(_surfs[key] as Array).append(rec)
 	_mutex.unlock()
+
+
+## What a part is called on disk: its key, and for a place of interest what it was told to grow.
+static func _disk_key(part: Dictionary) -> String:
+	return "%s|%s" % [part_key(part), var_to_str(part["spec"]).sha256_text()] if String(part["kind"]) == "poi" else part_key(part)
+
+
+func from_disk(key: String) -> bool:
+	_mutex.lock()
+	var yes := bool((_prefabs.get(key, {}) as Dictionary).get("pf_cached", false))
+	_mutex.unlock()
+	return yes
+
+
+## Low-priority worker (RegionPager, once a prefab is ready): a prefab grown here goes to disk finished, so that the next
+## visit, or the next start, neither grows it nor asks the card for it. True when a file was written.
+func store_finished(part: Dictionary) -> bool:
+	var key := part_key(part)
+	_mutex.lock()
+	var pf: Dictionary = (_prefabs.get(key, {}) as Dictionary).duplicate()
+	var src := _src_hash
+	_mutex.unlock()
+	if pf.is_empty() or bool(pf.get("pf_cached", false)) or src == "-" or src == "":
+		return false
+	var surfs: Array = []
+	for sf: Array in _surfaces(key):
+		surfs.append([decode_raw((sf[0] as Dictionary)["raw"]) if sf[0] is Dictionary else sf[0], sf[1]])
+	if surfs.is_empty():
+		return false
+	var job := CraftJob.new()
+	job._src_hash = src
+	job.pf_store(_disk_key(part), pf, surfs, _surfaces(key + "|coarse") if pf.has("coarse") else [])
+	return true
 
 
 ## Main thread, after a prefab's last read: sites that need it may merge it from now on. Its own mesh is let go (its
