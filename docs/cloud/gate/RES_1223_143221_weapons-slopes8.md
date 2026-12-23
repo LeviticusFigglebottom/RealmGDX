@@ -1,6 +1,6 @@
-# Result 1223_143221_weapons-slopes8 (part, 14:44 UTC)
+# Result 1223_143221_weapons-slopes8 (final)
 - branch: claude/prod-slopes-keep @ bd0264cb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 2 pass, 1 red; SCRIPT ERROR 0
+- 3 pass, 1 red; SCRIPT ERROR 0
 
 **test_another_ground on bd0264cb: 4 places differ now, 369 on 5f029402.** The four, as printed:
 ```
@@ -17,11 +17,10 @@
 | test_another_ground | - | RED (exit 1) | 365 | 3.7 | 0 | 610 | bd0264cb |
 | test_kept_ground | - | PASS | 278 | 3.6 | 0 | 366 | bd0264cb |
 | test_valley_ground | - | PASS | 152 | 2.1 | 0 | - | bd0264cb |
+| test_home_land | - | PASS | 1167 | 3.9 | 0 | 2562 | bd0264cb |
 
 test_another_ground, the failing lines:
 ```
 FAIL and the same when it is opened inside another journey: 4 differ
 SUMMARY 1 FAILED
 ```
-
-To come: test_home_land
