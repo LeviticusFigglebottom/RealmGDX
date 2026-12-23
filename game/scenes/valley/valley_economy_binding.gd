@@ -624,6 +624,8 @@ func nearest_rehost(pos: Vector3, radius_m: float = REHOST_RADIUS_M) -> Dictiona
 
 func open_rehost(rh: Dictionary) -> bool:
 	var id := String(rh["id"])
+	if WildHunt.led(host, id):       # cloud Y: the spoor post and the blind say where the game stands, as the warden does
+		return true
 	match String(rh["kind"]):
 		"station":
 			var r1: Variant = host.call(&"action_open_activity_station", id)

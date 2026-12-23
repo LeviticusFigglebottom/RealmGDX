@@ -519,6 +519,9 @@ $godotSuites = @(
     @{ Name = "test_wild_places_data"; Script = "res://tests/wild/test_wild_places_data.gd" },
     # Cloud Y part 4: nests and hunting grounds move with season, world and hunting, and recover (headless, seconds).
     @{ Name = "test_wild_nests"; Script = "res://tests/wild/test_wild_nests.gd" },
+    # Cloud Y, the hunt: the wind, the prints, the buyer (pure, seconds); stalked, shot, dressed and sold by keys (minutes).
+    @{ Name = "test_wild_hunt"; Script = "res://tests/wild/test_wild_hunt.gd" },
+    @{ Name = "test_wild_hunt_journey"; Script = "res://tests/wild/test_wild_hunt_journey.gd" },
     # Cloud Y parts 3/4: from New Journey, a shrine's ritual, a hunt at Stag Hollow, save/load (about 2 min).
     @{ Name = "test_wild_places_journey"; Script = "res://tests/wild/test_wild_places_journey.gd" },
     # QA audit 1 #10 (Y): the explorer's route by clicks and keys; every place there has a prompt and an act that changes something.
@@ -749,6 +752,8 @@ $godotSuites = @(
     # lane N land: the strip, the race, the quarry, the wood, the pen and the produce buyer (unit; e2e from New Journey, ~2 min).
     @{ Name = "test_n_land_unit"; Script = "res://scenes/valley/n/tests/test_n_land_unit.gd" },
     @{ Name = "test_n_land_e2e"; Script = "res://scenes/valley/n/tests/test_n_land_e2e.gd" },
+    # lane N: the living herds hunted with real arrows: a clean shot, a wounded deer followed, the wood thinned (~3 min).
+    @{ Name = "test_n_hunt_e2e"; Script = "res://scenes/valley/n/tests/test_n_hunt_e2e.gd" },
     @{ Name = "test_w_ledger_land"; Script = "res://tests/w_ledger/test_w_ledger_land.gd" },
     # lane N needs: player.needs = full in the walked valley (docs/cloud/n/reach/needs.md; the e2e ~2 min).
     @{ Name = "test_n_needs_unit"; Script = "res://scenes/valley/n/tests/test_n_needs_unit.gd" },

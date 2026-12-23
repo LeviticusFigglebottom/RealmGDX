@@ -65,6 +65,7 @@ var last_thanks := ""
 var last_result: Dictionary = {}
 var restored_echo: Dictionary = {}
 var day_runs := 0
+var hunt: ValleyHunt = null             # the valley's own beasts, hunted (valley_hunt.gd)
 
 var _written_bp: Dictionary = {}     # good -> the multiplier this node last wrote to the market
 var _card: InteractionCardPresenter = null
@@ -138,6 +139,7 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 		visuals = p_visuals
 		for row_v: Variant in (data().get("places", []) as Array):
 			_place(row_v as Dictionary)
+		hunt = ValleyHunt.make(self)
 	_bind_clock()
 	_bind_surfaces()
 	if shared.is_empty():
@@ -225,6 +227,17 @@ func _place(row: Dictionary) -> void:
 		_stand_keeper(id, pos, row.get("keeper", {}) as Dictionary)
 
 
+## The holder of the bodies that stand at the land's places.
+func keepers() -> StandIns:
+	if _keepers == null or not is_instance_valid(_keepers):
+		_keepers = StandIns.new()
+		_keepers.name = "LandKeepers"
+		_keepers.host = host
+		add_child(_keepers)
+		_keeper_ids.clear()
+	return _keepers
+
+
 var _keepers: StandIns = null
 var _keeper_ids: Array[String] = []
 
@@ -232,12 +245,7 @@ var _keeper_ids: Array[String] = []
 func _stand_keeper(id: String, pos: Vector3, k: Dictionary) -> void:
 	if k.is_empty() or not StandIns.shown():
 		return
-	if _keepers == null or not is_instance_valid(_keepers):
-		_keepers = StandIns.new()
-		_keepers.name = "LandKeepers"
-		_keepers.host = host
-		add_child(_keepers)
-		_keeper_ids.clear()
+	keepers()
 	var off: Array = k.get("at", [0.0, -1.2])
 	var at := StandIns.low_ground(world, pos + Vector3(float(off[0]), 0.0, float(off[1])))
 	_keepers.person(id, k.get("look", {}), at, StandIns.yaw_to(at, pos + Vector3(0.0, 0.0, 0.6)), &"idle_look", StringName(String(k.get("holds", ""))))
@@ -301,7 +309,7 @@ func _new_shared() -> Dictionary:
 
 static func _new_slot() -> Dictionary:
 	return {"rent_until": -1, "hens": 0, "goats": 0, "fed_day": -1, "eggs": 0, "milk": 0,
-		"caught": 0, "dug": 0, "hunted": 0, "harvested": 0, "sold": {}}
+		"caught": 0, "dug": 0, "hunted": 0, "harvested": 0, "scraps": 0, "sold": {}}
 
 
 func _ensure_slot(slot: int) -> Dictionary:
@@ -339,9 +347,24 @@ func tool_item(slot: int, tool_id: String) -> ItemModel:
 	if thing == "" or not _ledger_on(slot):
 		return null
 	for it: ItemModel in _ledger().list_items(slot):
-		if it.base_id == "kit." + thing:
+		if it.base_id == "kit." + thing or (tool_row(tool_id).has("weapon") and is_bow(it)):
 			return it
 	return null
+
+
+## Cloud Y, the hunt: a bow that looses arrows, and is his own (a lender's practice bow is not).
+static func is_bow(it: ItemModel) -> bool:
+	return GearCatalog.kind(it) == &"weapon" and GearCatalog.archetype_of(it) == "recurve_bow" and not it.craft_spec.has(ValleyGear.LOAN_KEY)
+
+
+## The slot's own bow; a bundle bought from the warden before bows were real ones is strung for him. Null: he has none.
+func string_bow(slot: int) -> ItemModel:
+	var it := tool_item(slot, "bow")
+	if it != null and not is_bow(it):
+		_ledger().remove_item(slot, it.item_id)
+		_mint_tool(slot, "bow")
+		it = tool_item(slot, "bow")
+	return it
 
 
 ## Makes the tool a thing the slot owns, into the pack (not the hand). False when there is no ledger to hold it.
@@ -353,7 +376,8 @@ func _mint_tool(slot: int, tool_id: String) -> bool:
 	var led := _ledger()
 	var g := PlayerGear.of(s, slot)
 	var ctx := GearMaker.context(s, int(led.slot_state(slot).get("person_id", 0)), "poor", posmod(_tick_now(), 100000))
-	var it := GearMaker.make(led.data, "kit." + thing, ctx)
+	var arm: Dictionary = tool_row(tool_id).get("weapon", {})          # cloud Y: the hunting bow is a bow, not a bundle
+	var it := GearMaker.make(led.data, String(arm.get("base", "kit." + thing)), ctx, {"name": String(arm["name"]), "tier": String(arm["tier"])} if not arm.is_empty() else {})
 	if it == null or g == null:
 		return false
 	return bool(g.take_new(it, false).get("ok", false))
@@ -1199,6 +1223,12 @@ func interact(t: Dictionary) -> bool:
 	var id := String(t.get("ref", ""))
 	if not places.has(id):
 		return false
+	if id.begins_with(ValleyHunt.PREFIX):
+		last_result = hunt.dress(_slot(), id)
+		last_line = String(last_result["line"])
+		_toast(last_line)
+		worked.emit(_slot(), "dress", last_result)
+		return true
 	open_card(_slot(), id)
 	return true
 
@@ -1501,6 +1531,8 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 					"enabled": purse >= int(tb.get("price_cp", 45)), "hint": String(tb.get("seller", ""))})
 			else:
 				choices.append({"id": "hunt", "text": "Hunt the wood", "enabled": true, "hint": "The deer feed at dawn and dusk"})
+			if keeper_here(place_id):
+				choices.insert(0, WildHunt.ask_row())   # cloud Y: the way into the real hunt, first
 		"pen":
 			var pc := cfg("pen")
 			var hens := int(rec["hens"])
@@ -1546,6 +1578,9 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 				facts.append({"k": String((ValleyOrders.cfg().get("words", {}) as Dictionary).get("fact", "")), "v": String(ord["fact"])})
 				choices = (ord["choices"] as Array) + choices
 				body = String(ord["body"])
+			var game := WildHunt.buyer_row(self, slot)    # cloud Y: hides and game, the hunt's one buyer
+			if not game.is_empty():
+				choices.append(game)
 			if not keeper_here(place_id):
 				body = keeper_gone_line(place_id)
 			elif choices.is_empty():
@@ -1664,6 +1699,10 @@ func _choose(slot: int, place_id: String, choice_id: String) -> Dictionary:
 			return _dig(slot)
 		"hunt":
 			return _hunt(slot)
+		WildHunt.ASK:
+			return WildHunt.ask(self, slot) if keeper_here(place_id) else {"ok": false, "line": keeper_gone_line(place_id)}
+		WildHunt.SELL:
+			return WildHunt.sell(self, slot)
 		"feed", "fodder":
 			var pc := cfg("pen")
 			if int(rec["hens"]) + int(rec["goats"]) <= 0:
