@@ -1,0 +1,5 @@
+# Request 1223_165604_look-ahead
+- lane: look-ahead
+- branch: claude/prod-ui-build-ahead
+- commit: 552f84fab90c5a971059a9a071eea356c070b876
+- suites: test_map_old_save test_pages_ahead test_map_truth test_player_screens test_ten_screens_host test_atlas_sheet test_overhaul_p1_ui_detox test_playable_wave4_wiring test_playable_wave5_integrated test_journey_card test_continue_there test_m_deeds_live test_z_first_hour test_orphan test_mouse_capture_modals
