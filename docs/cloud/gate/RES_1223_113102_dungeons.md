@@ -1,4 +1,4 @@
-# Result 1223_113102_dungeons (part, 13 to come, 12:40 UTC, by GT8)
+# Result 1223_113102_dungeons (part, 12 to come, 12:42 UTC, by GT8)
 - branch: claude/prod-content@9d3e7139; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -22,6 +22,7 @@
 | test_db_loot_ten | 0 | 90 | 0 | 0 |
 | test_db_site_after | 0 | 81 | 0 | 0 |
 | test_s_site_dungeon_reach | 1 | 125 | 0 | 1 |
+| test_save_behind_play | 0 | 93 | 0 | 0 |
 | test_save_released_formats | 0 | 89 | 0 | 0 |
 | test_save_scale_recovery_and_migration | 0 | 7 | 0 | 0 |
 | test_site_dungeon_plan | 1 | 478 | 0 | 0 |
@@ -200,6 +201,10 @@ WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for de
    at: cleanup (core/object/object.cpp:2609)
 ```
 
+**test_save_behind_play** (rc=0, 93 s)
+```
+```
+
 **test_save_released_formats** (rc=0, 89 s)
 ```
 RELEASED_SAVE_FORMATS_SUMMARY: passed=50 failed=0
@@ -274,6 +279,6 @@ No test_site_moments and no suite named for the site save on this branch (test_s
 
 test_db_kinds is 21 of 21 on the base: the reds are this branch's. **test_db_judge J1b** is red for the same dens.
 
-**Compared:** claude/one 022f03905 has all three green (test_site_dungeon_plan 109 of 109, test_db_kinds 21 of 21, test_s_site_dungeon_reach 6 of 6). So every one of these reds is this branch's. The newer 0e2da5ade has the same seven in test_db_kinds: drawing small sites more often does not mend the dens.
+**Compared:** claude/one 022f03905 has all three green (test_site_dungeon_plan 109 of 109, test_db_kinds 21 of 21, test_s_site_dungeon_reach 6 of 6). So every one of these reds is this branch's. The newer 0e2da5ade has the same reds in all three (11, 7 and SR3): drawing small sites more often does not mend the dens.
 
 
