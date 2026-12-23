@@ -21,15 +21,18 @@ Without the rebuild the game runs as before (every call asks `has_method` first)
   goods that do not arrive.
 - **Hosts.** Slower by the same ground; a siege in it makes less headway, and in snow the besieger loses more men.
 - **Seasons in the hand.** Firewood, meat, cloth and warm clothes are dear in winter, apples very dear in winter and
-  spring, grain cheap after harvest; the same at buying and selling. The turn of a season is told. The warmth shown on each garment now
+  spring, grain cheap after harvest; the same at buying and selling, at home and at every other settlement's stalls (each has a market of its own, which had no season at first: the waystone told 45 and the stall paid 47). The turn of a season is told. The warmth shown on each garment now
   counts: clothes keep off the cold. Feasts keep the calendar's season (a journey begun in winter had spring's) and are told on
   the morning; the seat at the table was there already.
 - **Ice on the millpond.** Weeks of frost make a floor he can walk on; it groans while it is young. Thin ice is there to be seen, cracks
   for two and a half seconds with a warning, and goes: cold water, never death by itself; the hole stays open three hours. A
   horse still has water before her, and a boat is frozen fast. The mill race and the river never freeze.
 
+- **The season he chose.** "Season you begin in" was reckoned on the calendar's first day and the clock then moved to the opening day: a chosen
+  winter opened at 28 degrees. All four seasons missed. Now it holds for the day he begins on (`test_we_start_season` 11/11, planted). Older journeys keep theirs.
+
 ## The Chronicle change
-`OP_ROAD_WEATHER`, `RWTH` chunk, `CaravanHazard` 5-8 (docs/SIM_CONTRACT.md 20.13). On the final change `tools/ci/chronicle_ci.sh` ran whole:
+`OP_ROAD_WEATHER`, `RWTH` chunk (its reader keeps the command's own bounds: a crafted save is refused, planted), `CaravanHazard` 5-8 (docs/SIM_CONTRACT.md 20.13). On the final change `tools/ci/chronicle_ci.sh` ran whole:
 **goldens 6/6 OK, long goldens 18/18 OK** (100 years, seeds 1-3), threads, save and replay, all standalone tests: ALL PORTABLE GATES
 PASS. (A later rename of one field, `haul_loss`, is spelling only.) Before that every golden was broken by the lane's new knob
 row, which was not `staged`; core has the fix.
