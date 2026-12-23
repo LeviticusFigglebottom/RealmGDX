@@ -275,7 +275,7 @@ func _count(lv: Node, sim: ElectionCampaignSim, c: Dictionary) -> void:
 		ledger.set_town_chair(int(c["settlement_id"]), who)
 	var pl: Dictionary = (doc()["pledges"] as Dictionary).get(String(win["platform_id"]), {}) as Dictionary
 	var done := String(pl.get("done", ""))
-	ValleyCouncil.of(s).enact_pledge(String(pl.get("motion", "")), _title(c, -1), _votes_line(c, -1) + " " + done, "election:%d" % int(c["town_day"]))
+	ValleyCouncil.of(s).enact_pledge(String(pl.get("motion", "")), _title(c, w_slot), _votes_line(c, w_slot) + " " + done, "election:%d" % int(c["town_day"]))
 	var fame: Dictionary = doc().get("fame", {}) as Dictionary
 	for sk: Variant in (c["by_slot"] as Dictionary).keys():
 		var slot := int(str(sk))
@@ -344,7 +344,7 @@ func extra_body(tl: Object, lv: Node, biz: Dictionary, _st: Dictionary) -> Strin
 
 ## "4 to 3", the most first.
 static func votes_words(votes: Dictionary) -> String:
-	var ns := votes.values()
+	var ns := votes.values().filter(func(n: Variant) -> bool: return int(n) > 0 or votes.size() < 3)
 	ns.sort()
 	ns.reverse()
 	return word("to").join(PackedStringArray(ns.map(func(n: Variant) -> String: return str(int(n)))))

@@ -9,13 +9,15 @@ extends SceneTree
 ##   ED5  a stranger has no vote and cannot stand, and the buttons say why
 ##   ED6  one speech for the one behind: half an hour, votes move, and it is spent
 ##   ED7  one vote bought: the price leaves the one purse; told of, the watch asks for more than before
-##   ED8  quick save, another vote bought, quick load: the speech and the first vote are kept, the second is undone
+##   ED9p planted: after a quick save, the count seats nobody, and ED10's reading of the council catches it
+##   ED8  quick save, another vote bought and that count held, quick load: the speech and the first vote are kept, the rest undone
 ##   ED9  the count by the clerk's "wait": a winner, the votes, what the player's word and money did to it
-##   ED9p planted: the count seats nobody, and ED10's reading of the council catches it
 ##   ED10 the winner sits on the realm's council in the town's chair, five as before, and is found there on the hall's card
 ##   ED11 the promise is kept in town: goods cheaper at the stalls, or a watch's shift better paid
 ##   ED12 once per election: the table only tells what came of it, by evening all is packed up, everyone back to their day
-##   ED13 loaded back before the count, sworn to the realm at its hall: he stands himself, votes, and the count seats whom it names
+##   ED13 loaded back before the count, sworn to the realm at its hall: he stands himself and votes; a bought vote is told of, and
+##        the watch wants him
+##   ED14 a town that likes him chooses him: the chair is his, and an Elder's rank
 ## Run: godot --headless --path game --script res://tests/townlife/test_town_election_day.gd
 
 const TD := preload("res://tests/townlife/town_drive.gd")
@@ -298,14 +300,7 @@ func _fortnight() -> void:
 	var two := (_sim().acts_of(_c(), 0)["bribes"] as Array).size()
 	var spent := not bool(_row("election:offer").get("enabled", true))
 	await D.click("leave")
-	await D.press(&"quick_load")
-	await D.frames(90)
-	_refind()
-	el.refresh(tl, v)
-	var a := _sim().acts_of(_c(), 0)
-	_gate("ED8", second and two == 2 and spent and (a["bribes"] as Array).size() == 1 and not (a["speech"] as Dictionary).is_empty() and _purse() == m1 and RealmRng.canonical_json(_votes()) == mid and el.meets(tl, v).size() == 3
-		and (_c()["candidates"] as Dictionary).keys().all(func(k: String) -> bool: return k in ks), "quick save, a second vote, quick load: as it was saved", "%d then %d bought, purse %d / %d, %s / %s" % [two, (a["bribes"] as Array).size(), m1, _purse(), mid, _votes()])
-	# ---- the count, once with the old fault, then as it is
+	# ---- the count with the old fault, then back to the save
 	TownElection.planted_no_chair = true
 	await _meet(TownElection.CLERK)
 	await D.click("election:wait")
@@ -317,6 +312,10 @@ func _fortnight() -> void:
 	await D.frames(90)
 	_refind()
 	el.refresh(tl, v)
+	var a := _sim().acts_of(_c(), 0)
+	_gate("ED8", String(_c()["state"]) == "open" and second and two == 2 and spent and (a["bribes"] as Array).size() == 1 and not (a["speech"] as Dictionary).is_empty() and _purse() == m1 and RealmRng.canonical_json(_votes()) == mid and el.meets(tl, v).size() == 3
+		and (_c()["candidates"] as Dictionary).keys().all(func(k: String) -> bool: return k in ks), "quick save, a second vote and a count, quick load: as it was saved, before the count", "%d then %d bought, purse %d / %d, %s / %s" % [two, (a["bribes"] as Array).size(), m1, _purse(), mid, _votes()])
+	# ---- the count as it is
 	var council := ValleyCouncil.of(v.session)
 	var fid := council.town_faction()
 	var was := _councillors()
@@ -373,15 +372,27 @@ func _fortnight() -> void:
 	var stood: bool = await D.click("election:stand:low_levy")
 	var voted: bool = await D.click("election:vote")
 	print("  sworn: rank %d; stood %s, voted %s, %s" % [tl.rank_of(v), stood, voted, _votes()])
+	# ---- a vote asked of somebody who tells
+	c = _c()
+	var teller := 0
+	for e: Dictionary in (c["electors"] as Dictionary).values():
+		if TownElection.tells(int(v.session.world_seed), 0, int(c["town_day"]), e) and int(e["id"]) != int(_sim().acts_of(c, 0)["bribes"][0]["elector_id"]):
+			teller = int(e["id"])
+	var bo0 := _bounty()
 	await D.click("election:offer")
-	for r: Dictionary in (tl.last_card["choices"] as Array):
-		if String(r["id"]).begins_with("election:buy:") and bool(r["enabled"]):
-			await D.click(String(r["id"]))
-			break
+	var asked: bool = await D.click("election:buy:%d" % teller)
+	_gate("ED13", stood and voted and int(_votes().get("slot_0", 0)) >= 1 and teller != 0 and asked and _bounty() > bo0 and _body().contains("watch has your name") and int(c["candidates"]["slot_0"]["scandal_bp"]) > 0,
+		"sworn at the hall he stands and votes; the honest one he asks holds the coin up: he is shamed, the watch wants him", "%s bounty %d -> %d, %s" % [_body(), bo0, _bounty(), _votes()])
+	# scaffolding: a town that has known him for years (five of the seven), so that he wins it
+	var n := 0
+	for e: Dictionary in (c["electors"] as Dictionary).values():
+		if n < 5 and int(e["id"]) != teller:
+			(e["opinions"] as Dictionary)["slot_0"] = 2000
+			n += 1
 	await D.click("election:wait")
 	c = _c()
-	_gate("ED13", stood and voted and String(c["state"]) == "closed" and int(c["tally"]["votes"].get("slot_0", 0)) >= 1 and _seated(c), "sworn, he stands, votes, and whom the count names sits: %s" % c["candidates"][String(c["winner_id"])]["name"],
-		"%s, rank %d, chair %s" % [str(c["tally"]["votes"]), tl.rank_of(v), _ledger().town_chair(int(v.session.active_settlement_id))])
+	_gate("ED14", String(c["winner_id"]) == "slot_0" and _seated(c) and _body().contains("You are chosen") and _body().contains("Without you it was") and _councillors().size() == 4, "chosen, he holds the town's chair and an Elder's rank",
+		"%s rank %d, chair %s" % [_body(), tl.rank_of(v), _ledger().town_chair(int(v.session.active_settlement_id))])
 
 
 func table_posted() -> int:

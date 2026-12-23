@@ -110,6 +110,29 @@ func _run() -> void:
 	_ok("EL3b", hint_right >= 100, "the plea the button says moves the most is the best one more often than not", "%d of 200" % hint_right)
 	_ok("EL4", best_turns >= 40 and best_turns <= 130 and all_turns > best_turns and all_turns <= 195 and harms > 0, "words alone turn some elections, words, money and a vote more, never all", "speech %d, all %d of 200, %d speeches fell flat of 600" % [best_turns, all_turns, harms])
 
+	var own := 0
+	var idle := 0
+	for x: int in days:
+		var s4 := ElectionCampaignSim.new(11)
+		var c4 := _open(s4, 11, x)
+		var id4 := int(c4["id"])
+		var pledge := "low_levy" if x % 2 == 0 else "strong_watch"
+		s4.stand_candidate(0, id4, pledge, 3, "You")
+		idle += int(String(s4.count(c4)["winner_id"]) == "slot_0")
+		var tops := {}
+		for e: Dictionary in (c4["electors"] as Dictionary).values():
+			tops[TownElection.care_of(s4, e)] = int(tops.get(TownElection.care_of(s4, e), 0)) + 1
+		var order := tops.keys()
+		order.sort_custom(func(a: String, b: String) -> bool: return int(tops[a]) > int(tops[b]) or (tops[a] == tops[b] and a < b))
+		s4.deliver_speech(0, id4, order[0])
+		var left: Array = (c4["electors"] as Dictionary).values().filter(func(e: Dictionary) -> bool: return String(s4.count(c4)["ballots"][int(e["id"])]["candidate_id"]) != "slot_0")
+		left.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(TownElection.offer_of(a)["price"]) < int(TownElection.offer_of(b)["price"]))
+		for e: Dictionary in left.slice(0, 2):
+			s4.buy_vote(0, id4, int(e["id"]), int(TownElection.offer_of(e)["price"]), int(TownElection.tells(11, 0, x, e)))
+		s4.cast_ballot(0, id4, "slot_0")
+		own += int(String(s4.count(c4)["winner_id"]) == "slot_0")
+	_ok("EL4b", own >= 30 and own <= 140 and own > idle, "a player who stands can win it by working for it, and does not always", "%d of 200, %d without a word" % [own, idle])
+
 	var day: int = days[3]
 	var sim := ElectionCampaignSim.new(11)
 	var c := _open(sim, 11, day)
