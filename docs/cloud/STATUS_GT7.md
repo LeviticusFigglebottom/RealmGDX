@@ -1,7 +1,7 @@
 # STATUS GT7 (cloud test runner: z*, one*, claude/one and its feeder, claude/pc-one-*, claude/cloud-*)
 
 ## HANDOFF 23 Dec
-(kept true by GT7 while it runs; written 20:02 UTC)
+(kept true by GT7 while it runs; written 20:10 UTC)
 
 **What is where**
 | thing | state |
@@ -13,7 +13,7 @@
 
 **Next three steps, in order**
 1. The rest of the series alone on the playtest 5ab9c11bf in turn with 818bd4e47, three a side: `test_valley_mounts` PERF, then `test_valley_matter_perf` (0 runs to go). Into RES_1223_155637_one-playtest3.md.
-2. `1223_181726_one-trunk`: the whole core profile of `claude/one` 5db69a54a (467 rows to go; the green ones are listed in its RES, so leave those out); every red also on 818bd4e47.
+2. `1223_181726_one-trunk`: the whole core profile of `claude/one` 5db69a54a (460 rows to go; the green ones are listed in its RES, so leave those out); every red also on 818bd4e47.
 3. Then the queue as `gate/QUEUE.md` says: z*, one*, `claude/pc-one-*`, `claude/cloud-*`; requests on prod-slopes-keep, prod-motion-stand and prod-ui-compass first.
 
 **Known reds, not to be hunted again**
