@@ -114,8 +114,8 @@ func _stand_about(sec: float, join: bool) -> void:
 func _greet() -> void:
 	var best := 30.0
 	var at := Vector3.INF
-	for a: ValleyResidents.Agent in p.v.ai_director.residents.agents:           # whom he sees out of doors
-		if a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and a.age != "child" and a.drawn and not (a.key in _greeted.slice(-6)):
+	for a: ValleyResidents.Agent in p.v.ai_director.residents.agents:           # whom he sees out of doors (headless draws nobody)
+		if a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and a.age != "child" and not (a.key in _greeted.slice(-6)):
 			var d: float = a.pos.distance_to(p.pos())
 			if d < best:
 				best = d

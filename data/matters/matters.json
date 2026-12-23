@@ -22,7 +22,9 @@
     "names_count": "That makes {n} of the {need} {who} needs.",
     "names_full": "That is the last name {who} needed. The council will read it.",
     "days": "It is settled in {n} days.", "tomorrow": "It is settled tomorrow.", "today": "It is settled today.",
-    "folk_open": ["{a} and {b} are at odds again. {Title}, this time.", "You'll have heard {a} and {b}. No? {Title}. You will.", "Mind {a} and {b}, they're not speaking. {Title}."],
+    "folk_open": ["{a} and {b} are at odds again. {Title}, this time.", "You'll have heard {a} and {b}. No? {Title}. You will.", "Mind {a} and {b}, they're not speaking. {Title}.",
+      "Half the town's for {a} and half for {b}. {Title}, if you're asking.", "{who} was round here about {title}. I said what I'd say to you: that's the one with the right of it.", "If {a} asks you about {title}, you never spoke to me. Nor if {b} does."],
+    "after_bark": "You there. I've a word for you.",
     "folk_row": "What is it between {a} and {b}?", "folk_holds": "I hold with {who}, myself. {when}", "folk_barks": ["{a} and {b}, at it again.", "{who} has the right of it."],
     "about_row": "What is it between you and {other}?", "side_row": "I'll speak up for you.", "side_said": "{who} nods. \"I'll not forget it.\"",
     "rumour": "{a} and {b} are at odds over {title}.",
@@ -35,6 +37,7 @@
     "runner_title": "Word from the Town",
     "runner_sits": "\"The council sits tonight, about {title}. {who} says to come to the hall this evening if you want to be heard.\"",
     "runner_ends": "\"It's settled. {text} {who} said to find you first.\"",
+    "runner_lost": "\"It's settled. {text} {who} wanted you to hear it from a friend, seeing it went against you both.\"",
     "runner_close": "Thank {who}",
     "deed_side": "spoke for {who} over {title}"
   },

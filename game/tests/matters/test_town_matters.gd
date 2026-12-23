@@ -9,6 +9,7 @@ extends SceneTree
 ##   TM7  a week later each side speaks of it once, his name in it when it was his doing; the price term falls to nothing
 ##   TM8  saved in the middle and loaded: the same end
 ##   TM9  a town with nothing true to quarrel about, and the planted silence, say nothing
+##   TM11 the runner comes from the side he stood by, won or lost
 ##   TM10 the war's matter needs a war
 ##   godot --headless --path game --script res://tests/matters/test_town_matters.gd
 
@@ -101,6 +102,16 @@ func _initialize() -> void:
 	peace.advance(_snap(101, {}))
 	g.advance(_snap(101, {}, {"war": true}))
 	_ok("TM10", String(g.cur.get("id", "")) == "war_grain" and peace.cur.is_empty(), "a realm at war is quarrelled about, a realm at peace is not", [g.cur.get("id"), peace.cur])
+
+	var nw := TownMatters.new()
+	nw.day = 107
+	nw.past = [{"id": "cheap_grain", "day": 107, "won": "b", "heard": 1, "said": {"0": "b"}, "worked": {"0": "a"}, "told": {}, "text": ""}, ]
+	nw.add_news(0, "ends", "cheap_grain", "b")
+	nw.add_news(1, "ends", "cheap_grain", "b")
+	nw.past[0]["said"]["1"] = "b"
+	var lost := ValleyMatters.news_text(nw, nw.next_news(0), 0)
+	var won := ValleyMatters.news_text(nw, nw.next_news(1), 1)
+	_ok("TM11", lost.contains("Wendel wanted you to hear it") and won.contains("Dain said to find you first"), "his own side sends to him, won or lost", [lost, won])
 
 	var f := TownMatters.new()
 	_run(f, 2, {"grain": "glut"})

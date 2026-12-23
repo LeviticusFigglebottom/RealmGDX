@@ -326,7 +326,7 @@ func _run_two() -> void:
 		var fl: Array = talk.last_response.get("lines", [])
 		folk = String((fl[0] as Dictionary)["text"]) if not fl.is_empty() else ""
 		talk.close()
-	_ok("VM13", near and off > 0.0 and off < 9.0 and open_line.contains("Vela and Torwald") and folk.contains("toll") and folk.contains("I hold with"), "they have it out near where he is; anyone he asks says who, over what, and whom they side with", ["%.1f m" % off, open_line, folk])
+	_ok("VM13", near and off > 0.0 and off < 9.0 and open_line.to_lower().contains("the stall toll") and folk.contains("toll") and folk.contains("I hold with"), "they have it out near where he is; anyone he asks says who, over what, and whom they side with", ["%.1f m" % off, open_line, folk])
 	t.cur["heard"] = 1
 	var lean0 := c.ledger().leaning(fid, mid_id)
 	var side := "a" if lean0.x <= lean0.y else "b"          # he takes up the side that would lose

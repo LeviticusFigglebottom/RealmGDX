@@ -60,6 +60,7 @@ var _phase := ""                         # "" | gather | wait | talk | linger
 var _hearing := false
 var _since := 0                          # the Chronicle minute they set out
 var _run_since := 0
+var _last_runner := ""                   # not the same one twice running
 var _why := ""                           # why the last try came to nothing (tests)
 var _moved := 0                          # how often they went after him, this time
 var _t := 0.0
@@ -523,7 +524,7 @@ func _send_runner(lv: Node) -> void:
 	var best := RUN_LEASH_M
 	var key := ""
 	for a: ValleyResidents.Agent in res.agents:
-		if (a.phase != ValleyResidents.PH_AT and a.phase != ValleyResidents.PH_WALK) or res.external_hold.has(a.eid) or a.seated or a.speaker == "" or a.age == "child" \
+		if (a.phase != ValleyResidents.PH_AT and a.phase != ValleyResidents.PH_WALK) or res.external_hold.has(a.eid) or a.seated or a.speaker == "" or a.age == "child" or a.key == _last_runner \
 				or String(a.person.get("role", "")) in ((TownMatters.data()["rules"] as Dictionary)["runner_not"] as Array) or a.activity == "stall_front" or a.key in [String((m["a"] as Dictionary)["key"]), String((m["b"] as Dictionary)["key"])]:
 			continue
 		var d := me.distance_to(Vector2(a.pos.x, a.pos.z))
@@ -532,6 +533,7 @@ func _send_runner(lv: Node) -> void:
 			key = a.key
 	if key != "":
 		_run = _take(res, key, me, me)
+		_last_runner = key
 		_run_since = _now(lv)
 	_run_t = 0.0
 	_run_called = false
@@ -584,11 +586,14 @@ static func news_text(t: TownMatters, n: Dictionary, slot: int) -> String:
 	var won := String(n.get("won", ""))
 	var s := String((t.cur.get("said", {}) as Dictionary).get(str(slot), "a")) if String(n["kind"]) == "sits" else won
 	var args := names(id)
+	for row: Dictionary in t.past:               # his own side sends to him, won or lost
+		if String(n["kind"]) == "ends" and String(row["id"]) == id and int(row["day"]) == int(n["day"]):
+			s = String((row["worked"] as Dictionary).get(str(slot), (row["said"] as Dictionary).get(str(slot), won)))
 	args["who"] = String((m[s if s != "" else "a"] as Dictionary)["name"])
 	if String(n["kind"]) == "sits":
 		return TownMatters.word("runner_sits", args)
 	args["text"] = String(((m["ends"] as Dictionary)[won] as Dictionary)["text"])
-	return TownMatters.word("runner_ends", args)
+	return TownMatters.word("runner_ends" if s == won else "runner_lost", args)
 
 
 # ------------------------------------------------------------------ the interact key
@@ -886,11 +891,12 @@ static func talk_decorate(talk: Object, out: Dictionary, npc: int, opening: bool
 			out["lines"] = lines
 			vm.log.append({"day": t.day, "what": "after", "id": String(al["id"]), "yours": bool(al["yours"])})
 		elif not t.cur.is_empty() and not vm._folk_said.has(_folk_key(t, key)) and _side_of(t, key) == "":
+			var nth: int = vm._folk_said.size() + t.count      # not the same words from two mouths running
 			vm._folk_said[_folk_key(t, key)] = true
 			t.cur["told"] = true
 			var says: Array = (TownMatters.data()["words"] as Dictionary)["folk_open"]
 			var ls: Array = out.get("lines", [])
-			ls.append({"who": npc, "text": String(says[posmod(key.hash(), says.size())]).format(_folk_args(t, key)), "kind": "matters"})
+			ls.append({"who": npc, "text": String(says[posmod(nth, says.size())]).format(_folk_args(t, key)), "kind": "matters"})
 			out["lines"] = ls
 			vm.log.append({"day": t.day, "what": "folk", "id": String(t.cur["id"]), "key": key})
 	out["menu"] = _with_rows(lv, out.get("menu", []), key, false)
@@ -923,6 +929,9 @@ static func _folk_args(t: TownMatters, key: String) -> Dictionary:
 ## A word in passing about the matter that is on, for the residents' own barks ("" when none is on or it is too long).
 static func town_bark(lv: Node, key: String, max_chars: int) -> String:
 	var t := _tm(lv)
+	if t != null and not t.after_line(_slot(lv), key).is_empty():
+		var call := TownMatters.word("after_bark")
+		return call if call.length() <= max_chars else ""
 	if t == null or t.cur.is_empty() or _side_of(t, key) != "" or posmod(t.day + key.hash(), 3) != 0:
 		return ""
 	var says: Array = (TownMatters.data()["words"] as Dictionary)["folk_barks"]
