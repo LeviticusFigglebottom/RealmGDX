@@ -153,8 +153,14 @@ func _go() -> void:
 	# P5: what the default town's law would come for
 	var dl: Object = d.v.session.deeds
 	var rec: Dictionary = {}
-	for _i in 6:
-		rec = dl.call(&"record", 0, &"Assault", {"victim_key": "ser_aldric", "pos": d.at(), "observers": d.v._deeds_presenter().observers()})
+	for k: String in ["ser_aldric", "rowan_ash", "odile_vane", "torwald_reed", "garren_pike", "dain_copper"]:      # before people who see it
+		var a: ValleyResidents.Agent = d.v.ai_director.residents.agent(k)
+		if a == null or a.phase != ValleyResidents.PH_AT or not (dl.call(&"arrest_goal", 0) as Dictionary).is_empty():
+			continue
+		await d.walk(a.pos, 1.7, 60.0)
+		for _i in 3:
+			rec = dl.call(&"record", 0, &"Assault", {"victim_key": k, "pos": d.at(), "observers": d.v._deeds_presenter().observers()})
+			await d.frames(40)
 	u.check(not (await _arrest_card(6.0)), "P5: no arrest card opens in the camp", [rec, dl.call(&"arrest_goal", 0)])
 
 	# P6
