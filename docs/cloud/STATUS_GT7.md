@@ -58,3 +58,4 @@
 - heartbeat 2026-12-23 17:04 UTC. 1223_155637_one-playtest3: 121 green, 1 red, 113 to go; z-next4_core: 161 green, 6 red, 259 to go
 - heartbeat 2026-12-23 17:21 UTC. 1223_155637_one-playtest3: 157 green, 3 red, 81 to go; z-next4_core: 161 green, 6 red, 259 to go
 - 2026-12-23 17:22 UTC: one-playtest3: 154 green, 4 red. New: test_valley_deeds_live on a3cfded76 (the arrest card of Sergeant Pike comes up within ten frames of the fire; the granary's card does close). The others are known (AI tick, the spider's web) or mended (the settings count). INBOX 12:19 ET: test_ai_round_three runs alone, three a side in turn, after the round.
+- 2026-12-23 17:22 UTC: Correction: test_valley_deeds_live is red 1 of 3 on a3cfded76, a race between the arrest card and the test's two frames, not a steady fault.
