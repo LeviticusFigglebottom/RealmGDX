@@ -23,6 +23,7 @@ extends Node3D
 signal return_to_menu_requested
 
 const _DataRoot = preload("res://core/data_root.gd")
+const LandOf := preload("res://world/region/land_of.gd")
 const _ProcessPriority = preload("res://core/process_priority.gd")
 const _ValleyHUD = preload("res://scenes/valley/valley_hud.gd")
 const _ValleyPauseMenu = preload("res://scenes/valley/valley_pause_menu.gd")
@@ -276,6 +277,8 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 	var travel_back := mode == "realm_travel" and _initial_load_path != "" and FileAccess.file_exists(_initial_load_path)
 	if int(session_config.get("home_land_seed", 0)) > 0:      # back from another scene: the ground this journey stands on
 		opts["home_land_seed"] = int(session_config["home_land_seed"])
+	if session_config.has("home_land"):
+		opts["home_land"] = String(session_config["home_land"])
 	if travel_back:
 		# The travel snapshot replaces the whole session right after boot, so boot the cheapest world.
 		opts["jump_in_year"] = 0
@@ -323,6 +326,7 @@ func journey_state() -> Dictionary:
 	if session != null:
 		out["seed"] = session.world_seed
 		out["home_land_seed"] = session.home_land_seed
+		out["home_land"] = session.home_land if session.lands_told else "?"
 		out["preset"] = session.preset_name
 		out["theme_id"] = session.theme_id
 		out["settlement_id"] = session.active_settlement_id
@@ -967,13 +971,15 @@ func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
 	weather_sim = session.weather_sim
 	var target_biome := "underdeep" if _in_dungeon else (String(world.biome_id) if world != null else session.active_hamlet_biome())
 	var rlook: RegionBiomeLook = world.region.look if (not _in_dungeon and world != null and world.region != null) else null
+	if rlook == null and not _in_dungeon and world != null and is_instance_valid(world.overworld):
+		rlook = world.overworld.home_look()       # the home valley alone, in another climate than its own: null in the temperate one
 	var look_at := player_actor.global_position if (player_actor != null and is_instance_valid(player_actor)) else Vector3.ZERO
 	var weather_biome := target_biome
 	if rlook != null:                      # cloud L looks: the region's biome where this viewer stands
 		target_biome = rlook.biome_at(look_at)
 		_look_key = rlook.viewer_key(look_at)
 		weather_biome = _carry_weather_biome(rlook, look_at, target_biome)
-	var snap := session.sync_weather_to_world(weather_biome, -1, true)
+	var snap := session.sync_weather_to_world(weather_biome, -1, true, rlook != null and session.lands_told)
 	if rlook != null:
 		snap = rlook.tint_snapshot(snap, look_at)
 		snap["tint_fade_s"] = _weather_carry.fade_s()
@@ -1261,7 +1267,7 @@ func _build_orchestrator_sites() -> Array:
 			"id": sid,
 			"name": String(h.get("name", "Hamlet")),
 			"kind": "settlement",
-			"biome": String(h.get("biome", "temperate_meadow")).replace("_", " ").capitalize(),
+			"biome": LandOf.name_of(LandOf.of_settlement(session, sid)),
 			"culture": String(h.get("culture", "hearthfolk")),
 			"pos": norm_p,
 			"roads": neighbors,
@@ -1727,6 +1733,7 @@ func _spawn_local_player() -> void:
 	player_ctrl.can_recapture_mouse = Callable(self, &"_can_recapture_live_mouse")
 	# Camera numbers are PlayerController's own now (framed for a scale-1.0 hero); the valley adds nothing.
 	player_ctrl.host_owns_weapon_swap = true
+	world.fight_ctrl_fn = _fighting_controller
 	player_ctrl.cam_pitch = PlayerController.TP_INITIAL_PITCH
 	player_ctrl.set_view(_starting_view())
 	_bind_lock_on_and_aim_hud()
@@ -1877,6 +1884,11 @@ func _starting_view() -> StringName:
 			and String(prefs_store.get_pref(local_slot, "camera.perspective")) == "first_person":
 		return &"fp"
 	return &"tp"
+
+
+## Whose fight opens the crowns before the lens (ValleyWorld._clear_fight).
+func _fighting_controller() -> PlayerController:
+	return player_ctrl if is_instance_valid(player_ctrl) else null
 
 
 func _lock_on_candidates(p_slot: int = 0) -> Array:
@@ -3349,9 +3361,12 @@ static func _flat_at(at: Variant, pos: Vector3) -> Vector3:
 
 ## What the interact key would use now ({} when nothing is in reach); the prompt asks the same.
 func interact_target() -> Dictionary:
-	if player_actor == null:
-		return {}
-	return ValleyFirstHour.of(self).pick(_interact_pick, interact_candidates(), player_actor.global_position, interact_forward())
+	last_interact_target = {} if player_actor == null else ValleyFirstHour.of(self).pick(_interact_pick, interact_candidates(), player_actor.global_position, interact_forward())
+	return last_interact_target
+
+
+## What interact_target() answered last: the thing the words of interact_prompt() are about.
+var last_interact_target := {}
 
 
 ## The prompt for what the key would use now ("" when nothing): the words the HUD shows (ValleyHUD reads this for
@@ -3539,6 +3554,9 @@ func action_context_interact() -> void:
 	if player_actor == null or world == null or player_actor.is_down():     # (the HUD shows no prompt then)
 		return
 	var pos := player_actor.global_position
+	var seen := hud.prompt_text() if hud != null and hud.is_prompt_visible() else ""      # what stood on the screen when he pressed
+	if hud != null:
+		hud.ask_prompt_now()               # the words asked anew in the moment of the key
 	if _in_dungeon:
 		if valley_gear != null and not valley_gear.candidate(pos).is_empty():   # what he laid down below
 			valley_gear.take_heap(String(valley_gear.candidate(pos)["ref"]))
@@ -3562,6 +3580,8 @@ func action_context_interact() -> void:
 		&"rest":
 			ValleyRest.of(self).ask_inn()  # lane N time (QA audit 1 item 8): the room is asked for on a card, by night only
 		&"forge":
+			if hud != null and seen != String(u["words"]):
+				return                 # it takes six hours at once: never before its words were seen (at the edge of reach they come up only now)
 			action_forge_shift()   # lane X: once a day, takes its hours, says why when refused
 
 
@@ -4740,7 +4760,7 @@ func _valley_spells() -> ValleySpellCaster:
 		_spells.view_parent = world
 	if world != null and world.overworld != null and world.overworld.field != null:
 		var fld: Variant = world.overworld.field
-		_spells.ground_fn = func(x: float, z: float) -> float: return float(fld.height_at(x, z))
+		_spells.ground_fn = func(x: float, z: float) -> float: return float(fld.surface_at(x, z))
 	if player_actor != null:
 		var person := int(session.game_session.slots.person_of(local_slot)) if (session != null and session.game_session != null) else 0
 		var pa := player_actor

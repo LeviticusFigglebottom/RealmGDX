@@ -285,7 +285,7 @@
     "hoard_keeper": {
       "reach": 30,
       "mouth_m": 0.2,
-      "stir": {"cue": "spell_earth_cast", "n": 0, "loud": "call", "reach": 30, "caption_m": 20, "caption": "Stone grates on stone", "always": true, "pitch": 0.8, "db": -6.0}
+      "stir": {"cue": "stone_grate", "n": 1, "loud": "call", "reach": 30, "caption_m": 20, "caption": "Stone grates on stone", "always": true, "db": -6.0}
     },
     "giant_spider": {
       "stir": {"cue": "spider_scuttle", "n": 0, "loud": "call", "reach": 22, "caption_m": 14, "caption": "Dry legs on a web overhead", "always": true, "db": -7.0},

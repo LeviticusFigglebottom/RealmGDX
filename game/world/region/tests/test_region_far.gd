@@ -50,16 +50,35 @@ static func _sha(arrays: Array) -> String:
 	return c.finish().hex_encode().substr(0, 16)
 
 
-## Far cell tops of a page from its arrays: Vector2i (cell) -> y, read from the quads whose normal is straight up.
+## Each far cell of a page, from its arrays: Vector2i (cell) -> its corners' heights, round from the first. Every quad is a cell.
 static func _tops(arrays: Array, p: Vector2i) -> Dictionary:
 	var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	var n: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	var r := RegionGrid.page_rect(p)
 	var out := {}
 	for k in range(0, v.size(), 4):
-		if n[k] != Vector3.UP:
+		out[Vector2i(int(round((v[k].x - r.position.x) / RegionPager.FAR_CELL)), int(round((v[k].z - r.position.y) / RegionPager.FAR_CELL)))] = Vector4(v[k].y, v[k + 1].y, v[k + 2].y, v[k + 3].y)
+	return out
+
+
+## The highest a far cell stands over a square of it (u, w: its low corner, s: its side, all in shares of the cell): the
+## quad is two triangles, parted from its first corner to its third.
+static func _top_over(q: Vector4, u: float, w: float, s: float) -> float:
+	var hi := -INF
+	for c: Vector2 in [Vector2(u, w), Vector2(u + s, w), Vector2(u, w + s), Vector2(u + s, w + s)]:
+		hi = maxf(hi, q.x + (q.y - q.x) * c.x + (q.z - q.y) * c.y if c.x >= c.y else q.x + (q.z - q.w) * c.x + (q.w - q.x) * c.y)
+	return hi
+
+
+## A page's far corners along one side: metres along it -> y; NAN where two of the page's own cells disagree.
+static func _border(arrays: Array, p: Vector2i, side: Vector2i) -> Dictionary:
+	var r := RegionGrid.page_rect(p)
+	var out := {}
+	for q: Vector3 in (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+		var off := q.x - (r.end.x if side.x > 0 else r.position.x) if side.x != 0 else q.z - (r.end.y if side.y > 0 else r.position.y)
+		if absf(off) > 0.01:
 			continue
-		out[Vector2i(int(round((v[k].x - r.position.x) / RegionPager.FAR_CELL)), int(round((v[k].z - r.position.y) / RegionPager.FAR_CELL)))] = v[k].y
+		var at := int(round(q.z if side.x != 0 else q.x))
+		out[at] = q.y if not out.has(at) or is_equal_approx(float(out[at]), q.y) else NAN
 	return out
 
 
@@ -78,6 +97,49 @@ static func _mm_box(mmi: MultiMeshInstance3D) -> AABB:
 
 
 ## Surfaces of the MeshInstance3Ds under a site's node: its draw calls in the colour pass.
+## Far trees against the far ground under their feet, as it lies under shown blocks and as it rises past them.
+func _feet(rg: RegionPager, design: RegionDesign, where: String) -> void:
+	var lk := RegionBiomeLook.new()                          # only its presence counts here: the ground is told, not coloured
+	var pages := {}
+	var low := PackedFloat32Array()
+	var high := PackedFloat32Array()
+	var K := int(RegionGrid.PAGE_M / RegionPager.FAR_CELL)
+	for q: RegionPager.Quad in rg._quads:
+		if q.state != RegionPager.LIVE:
+			continue
+		var p := q.page.id
+		if not pages.has(p):
+			pages[p] = RegionPager.far_ground_arrays(design, p, rg._ring_cols, lk)
+		var v: PackedVector3Array = pages[p][Mesh.ARRAY_VERTEX]
+		var uv: PackedVector2Array = pages[p][Mesh.ARRAY_TEX_UV]
+		var at := {}                                         # cell -> its first vertex
+		for i in range(0, v.size(), 4):
+			at[Vector2i(int(floor(v[i].x / RegionPager.FAR_CELL)), int(floor(v[i].z / RegionPager.FAR_CELL)))] = i
+		for sp: String in q.far:
+			var f: PackedFloat32Array = q.far[sp]
+			for o in range(0, f.size(), FloraField.STRIDE * 7):          # one tree in seven
+				var t := Vector3(f[o + 3], f[o + 7], f[o + 11])
+				var c := Vector2i(int(floor(t.x / RegionPager.FAR_CELL)), int(floor(t.z / RegionPager.FAR_CELL)))
+				if not at.has(c):
+					continue
+				var b: int = at[c]
+				var fx := (t.x - v[b].x) / RegionPager.FAR_CELL
+				var fz := (t.z - v[b].z) / RegionPager.FAR_CELL
+				var sunk := lerpf(lerpf(v[b].y, v[b + 1].y, fx), lerpf(v[b + 3].y, v[b + 2].y, fx), fz)
+				var rise := lerpf(lerpf(uv[b].y, uv[b + 1].y, fx), lerpf(uv[b + 3].y, uv[b + 2].y, fx), fz) - RegionPager.FAR_KIND
+				low.append(t.y - sunk)
+				high.append(t.y - sunk - rise)
+	low.sort()
+	high.sort()
+	var n := low.size()
+	if n == 0:
+		_ok(false, "%s: no far tree to measure" % where)
+		return
+	print("     %s: %d trunks on %d pages. Foot over the far ground, median / 95 in 100 / worst: under shown blocks %.2f / %.2f / %.2f m, past them %.2f / %.2f / %.2f m" % [
+		where, n, pages.size(), low[n / 2], low[n * 95 / 100], low[n - 1], high[n / 2], high[n * 95 / 100], high[n - 1]])
+	_ok(n >= 40 and high[n / 2] < 0.3 and high[n * 95 / 100] < 0.6 and high[n * 5 / 100] > -0.8, "%s: past the shown blocks the trees stand on the far ground (5 in 100 more than %.2f m deep)" % [where, -high[n * 5 / 100]])
+
+
 ## The farmstead's views (PADS.md section 8, and two from afar), counted: [name, eye, looking at, far plane].
 static func _views(rg: RegionPager, st: Dictionary) -> Array:
 	var y := float(st["y"])
@@ -151,7 +213,7 @@ func _sites(rg: RegionPager, at: Array) -> void:
 	var na: PackedVector3Array = (fs.mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_NORMAL] if fs != null else PackedVector3Array()
 	var hp: Vector2 = (st["parts"] as Array)[0]["pos"]
 	for k in va.size():
-		if na[k].y > 0.99 and Vector2(va[k].x, va[k].z).distance_to(hp) < 3.0:
+		if na[k].y > 0.3 and Vector2(va[k].x, va[k].z).distance_to(hp) < 3.0:
 			hi_house = maxf(hi_house, va[k].y)
 		if na[k].y > 0.99 and absf(va[k].y - (y - RegionSites.FAR_YARD_SINK)) < 0.001:
 			at_yard += 1
@@ -182,6 +244,11 @@ func _sites(rg: RegionPager, at: Array) -> void:
 	var smoke: MultiMeshInstance3D = rg.site_smoke.get(owner.page.id)
 	print("     chimney smoke of page %s: %s" % [owner.page.id, ("%d puffs, 1 MultiMesh" % smoke.multimesh.instance_count) if smoke != null else "none (no chimney cap on its buildings)"])
 	# Before and after: the same site built with each part its own mesh (as before) and merged per material.
+	# Its houses were let go once the stand-in had them: a focus 490 m off asks for them again, as a rider's coming does.
+	at[0] = Vector3(c.x + 490.0, y + 2.0, c.y)
+	t0 = Time.get_ticks_msec()
+	while not rg.sites_kit.site_ready(st) and Time.get_ticks_msec() - t0 < 300000:
+		await process_frame
 	var ow := rg.overworld
 	var old := rg.sites_kit.build(st, true, ow.material(), ow.glow_material(), false)
 	var new := rg.sites_kit.build(st, true, ow.material(), ow.glow_material(), true)
@@ -337,14 +404,14 @@ func _run() -> void:
 	var rb := ring.get_aabb() if ring != null else AABB()
 	_ok(ring != null and absf(rb.position.x + ext.end.x + 768.0) < 0.01 and absf(rb.end.x - ext.end.x - 768.0) < 0.01, "the far ring runs from the open pages' edge (%.0f m) to %.0f m and stands up to %.0f m high" % [ext.end.x, rb.end.x, rb.end.y])
 	# The closing rim over every eye inside the unseen wall (PLAN_WORLD.md section 5f): the ring's ground in its full
-	# rim, as drawn (4 m steps), stands over the highest ground a player can stand on plus a rider's eye.
+	# rim, as drawn, stands over the highest ground a player can stand on plus a rider's eye.
 	var rim_lo := INF
 	for back: float in [D.RIM_FULL_M + 4.0, 766.0]:
 		var e := ext.end.x + back
 		var t := -e
 		while t < e:
 			for xz: Vector2 in [Vector2(t, -e), Vector2(e, t), Vector2(-t, e), Vector2(-e, -t)]:
-				rim_lo = minf(rim_lo, roundf(design.sample_vista_height(xz.x, xz.y) / VoxelOverworld.RING_STEP) * VoxelOverworld.RING_STEP)
+				rim_lo = minf(rim_lo, design.sample_vista_height(xz.x, xz.y))
 			t += 8.0
 	_ok(rim_lo >= design.top_y + 2.6, "the ring's full rim stands %.1f m at the lowest, over the highest ground inside the unseen wall (%.1f m) and a rider's eye: no sight line from where a player stands passes under the horizon past the ring's end" % [rim_lo, design.top_y])
 
@@ -386,27 +453,14 @@ func _run() -> void:
 				arrays[pa] = RegionPager.far_ground_arrays(design, pa, rg._ring_cols)
 			if not arrays.has(pb):
 				arrays[pb] = RegionPager.far_ground_arrays(design, pb, rg._ring_cols)
-			var ta := _tops(arrays[pa], pa)
-			var tb := _tops(arrays[pb], pb)
-			cells_ok = cells_ok and ta.size() == K * K
-			# A side that page `pa` drops toward `pb` must end at `pb`'s own top there.
-			var side := pb - pa
-			var ra := RegionGrid.page_rect(pa)
-			var v: PackedVector3Array = arrays[pa][Mesh.ARRAY_VERTEX]
-			var n: PackedVector3Array = arrays[pa][Mesh.ARRAY_NORMAL]
-			for k in range(0, v.size(), 4):
-				if n[k] == Vector3.UP or Vector2(n[k].x, n[k].z).dot(Vector2(side)) < 0.01:
-					continue
-				var on_edge := (side.x != 0 and absf(v[k].x - (ra.end.x if side.x > 0 else ra.position.x)) < 0.01) or (side.y != 0 and absf(v[k].z - (ra.end.y if side.y > 0 else ra.position.y)) < 0.01)
-				if not on_edge:
-					continue
-				seam += 1
-				var along := minf(v[k].z, v[k + 1].z) - ra.position.y if side.x != 0 else minf(v[k].x, v[k + 1].x) - ra.position.x
-				var c := int(round(along / RegionPager.FAR_CELL))
-				var cell := Vector2i((0 if side.x > 0 else K - 1) if side.x != 0 else c, (0 if side.y > 0 else K - 1) if side.y != 0 else c)
-				if absf(float(tb.get(cell, INF)) - v[k + 2].y) > 0.001:
+			cells_ok = cells_ok and _tops(arrays[pa], pa).size() == K * K
+			var ea := _border(arrays[pa], pa, pb - pa)
+			var eb := _border(arrays[pb], pb, pa - pb)
+			seam += ea.size()
+			for at2: int in ea:
+				if not eb.has(at2) or not absf(float(ea[at2]) - float(eb[at2])) < 0.001:
 					seam_bad += 1
-	_ok(cells_ok and seam_bad == 0 and seam > 0, "pages have all %d cells, and the %d sides that drop across four page borders end on the neighbour's own cells (%d do not)" % [K * K, seam, seam_bad])
+	_ok(cells_ok and seam_bad == 0 and seam == 8 * (K + 1), "pages have all %d cells, and the %d corners along four page borders stand at one height from both sides (%d do not)" % [K * K, seam, seam_bad])
 
 	# ---- under the live ground, cell for cell (four pages; `-- all=1` checks every open page, some three minutes more)
 	var under_pages := pages.duplicate()
@@ -429,11 +483,10 @@ func _run() -> void:
 		var sum := 0.0
 		var per := int(RegionPager.FAR_CELL * F.INV_CELL)
 		for cell: Vector2i in tops:
-			var lo := 1 << 30
+			var gap := INF
 			for j in per:
 				for i in per:
-					lo = mini(lo, f.cell_h(cell.x * per + i, cell.y * per + j))
-			var gap := float(lo) * F.CELL - float(tops[cell])
+					gap = minf(gap, float(f.cell_h(cell.x * per + i, cell.y * per + j)) * F.CELL - _top_over(tops[cell], float(i) / float(per), float(j) / float(per), 1.0 / float(per)))
 			if gap < worst:
 				worst_at = Vector2(RegionGrid.page_rect(p).position) + (Vector2(cell) + Vector2(0.5, 0.5)) * RegionPager.FAR_CELL
 			worst = minf(worst, gap)
@@ -442,7 +495,7 @@ func _run() -> void:
 		pg.ready = false                     # or the pager would hand out the field it makes next while it is half made
 		worst_all = minf(worst_all, worst)
 		var info := Vector2(design._query_road_info(worst_at.x, worst_at.y).x, design._query_river_info(worst_at.x, worst_at.y).x)
-		_ok(worst >= 0.0, "page %s: every far cell lies under the lowest of the %d field cells it covers (the nearest comes within %.2f m, at (%.0f, %.0f), %.0f m from a road and %.0f m from the river; %.2f m under on average)" % [p, per * per, worst, worst_at.x, worst_at.y, info.x, info.y, sum / float(tops.size())])
+		_ok(worst >= 0.0, "page %s: every far cell lies under each of the %d field cells it covers (the nearest comes within %.2f m, at (%.0f, %.0f), %.0f m from a road and %.0f m from the river; %.2f m under on average)" % [p, per * per, worst, worst_at.x, worst_at.y, info.x, info.y, sum / float(tops.size())])
 
 	print("     over %d pages the nearest a far cell comes to the live ground above it is %.2f m" % [under_pages.size(), worst_all])
 
@@ -562,6 +615,14 @@ func _run() -> void:
 			quads, Time.get_ticks_msec() - t0, float(rg.far_stats.get("quad_ms_max", 0.0)), trees_q_live, trees_b])
 		_ok(range_bad == 0 and checked > 0 and block_far == 0, "%d species-quads checked: the quad's MultiMesh holds its blocks' trees, begins after every block's near trees end and before any block's far trees end%s; no block keeps a far MultiMesh of its own (%d)" % [checked, ", and is their visibility parent" if rg.far_tree_parent else "", block_far])
 		_ok(cam_bad == 0 and cams_checked > 0 and (both == 0 or not rg.far_tree_parent), "from %d camera-block-species cases round the live quads every tree is drawn as exactly one mesh (%d not); the middle and the quad's both drawn in %d (far_tree_parent %s)" % [cams_checked, cam_bad, both, rg.far_tree_parent])
+
+	if VoxelOverworld.Bank.Fine.on():
+		_feet(rg, design, "round (300, 0)")
+		at[0] = Vector3(-600.0, 5.0, -315.0)               # the blighted land of seed 1: a wood seen over bare ground
+		t0 = Time.get_ticks_msec()
+		while not rg.far_trees_settled([at[0]] as Array[Vector3]) and Time.get_ticks_msec() - t0 < 180000:
+			await process_frame
+		_feet(rg, design, "round (-600, -315)")
 
 	at[0] = Vector3(1.0e6, 5, 0)
 	t0 = Time.get_ticks_msec()

@@ -594,6 +594,13 @@ func get_biome_meta(bid: String) -> Dictionary:
 	var key := bid.strip_edges().to_lower()
 	if _biome_catalog.has(key):
 		return (_biome_catalog[key] as Dictionary).duplicate(true)
+	if key != "":                          # a land the Chronicle's registry does not list (DataRoot._with_country): Belorgard may wear one
+		for e: Variant in DataRoot.country_registry().get("add", []):
+			if e is Dictionary and String((e as Dictionary).get("id", "")) == key:
+				var own: Variant = DataRoot.load_json("biomes/%s.json" % key)
+				if own is Dictionary:
+					_biome_catalog[key] = _parse_biome_climate(key, e, own)
+					return (_biome_catalog[key] as Dictionary).duplicate(true)
 	if _biome_catalog.has("temperate_meadow"):
 		return (_biome_catalog["temperate_meadow"] as Dictionary).duplicate(true)
 	return _parse_biome_climate(key if key != "" else "temperate_meadow", {}, {})
@@ -1973,9 +1980,7 @@ func export_state_dict(include_checksum: bool = true) -> Dictionary:
 		body["knob_dynamic_overlays"] = true
 	if not dynamic_overlays.is_empty():
 		body["dynamic_overlays"] = dynamic_overlays.duplicate(true)
-	if include_checksum:
-		body["checksum_sha256"] = RealmRng.hash_variant(body)
-	return body
+	return RealmRng.sealed(body, "checksum_sha256") if include_checksum else body
 
 
 ## Transactional state restore: validates format, schema version, checksum, and field types before mutating!

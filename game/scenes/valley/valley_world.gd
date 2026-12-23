@@ -38,6 +38,7 @@ const DUNGEON_WORLD_OFFSET := Vector3(8192.0, 0.0, 0.0)
 const DUNGEON_SLOT_M := 512.0
 const DUNGEON_WORLD_OFFSET_V1 := Vector3(1400.0, 0.0, 0.0)   # where player records of schema 1 have the barrow
 const PLANTS_FAR_M := 24.0              # a body moved farther than this waits for the plants round it to stand
+const HOUSES_WAIT_S := 90.0             # ... and this long for the houses of a place (a first visit may have to grow them)
 const PLANTS_WAIT_S := 6.0              # ... but no longer than this once its ground is live
 const ARRIVAL_LIFT := 0.05
 const SWIM_COVE_RECT := Rect2i(92, 608, 168, 120)
@@ -74,8 +75,13 @@ var legacy_no_collision := false     # Negative control: omit collision to prove
 
 ## Phase 4 Landscape & World Metadata
 var landscape: ValleyLandscapeBuilder
+var home_land := ""                      # what Belorgard's ground wears in this world's climate (ValleySession.home_land)
 var water_level: float = _LandscapeBuilderT.WATER_LEVEL
 var world_bounds: Rect2 = _LandscapeBuilderT.WORLD_BOUNDS
+var canopy_fade := CanopyFade.new()      # the crowns between the lens and a foe who fights him (_clear_fight)
+var fight_ctrl_fn := Callable()          # -> the PlayerController whose foes those are (LivingValley sets it)
+var _fight_scan := 0.0
+var _fight_rows: Array[Dictionary] = []
 var ground_carpet: GroundCarpet = null   # the small plants and small life near every lens (world/nature)
 var nature_voice: NatureVoice = null     # birds, bees and far wolves (world/nature)
 var wild_monsters: WildMonsters = null  # the lairs of the open country (AiDirector owns it), null with the region off
@@ -277,6 +283,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	var ground_seed := world_seed_val
 	if session != null and hamlet_idx == 0:
 		ground_seed = session.home_land_seed
+	home_land = session.home_land if session != null and hamlet_idx == 0 else String(opts.get("home_land", ""))
 
 	_clear_roots()
 	structures.clear()
@@ -313,7 +320,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		region.name = "RegionPager"
 		region.use_native = OS.get_environment("REALM_REGION_NATIVE") != "0"
 		var rplan := RegionDesign.plan_for(session, settlement_id, world_seed_val, opts)
-		var settle_in := SettlementPlanner.journey_inputs(session, rplan)
+		var settle_in := SettlementPlanner.journey_inputs(session, rplan, RegionLay.key_of(world_seed_val, settlement_id))
 		settle_in["roadside"] = RegionRoadside.journey_facts(session, rplan, String(culture_id))   # cloud L roadside
 		region.prepare(landscape, world_seed_val, rplan, settle_in)
 		world_bounds = region.bounds()
@@ -351,6 +358,9 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		overworld = _VoxelOverworldT.new()
 		overworld.name = "VoxelOverworld"
 		overworld.focus_fn = _overworld_focus_points
+		overworld.home_land = home_land
+		if home_land != "":
+			overworld.climate_c = float(preload("res://world/region/region_plan_inputs.gd").resolve_knobs(preload("res://core/journey_knobs.gd").overrides_of(session)).get("climate_c", 9.0))
 		overworld.flora_k = LookKnobs.num(LookKnobs.from(preload("res://core/journey_knobs.gd").overrides_of(session)), "flora")
 		_terrain_root.add_child(overworld)
 		if region != null:
@@ -383,7 +393,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 			nature_voice.name = "NatureVoice"
 			nature_voice.region = region
 			nature_voice.seed_val = ground_seed
-			nature_voice.basin = String(biome_id)
+			nature_voice.basin = home_land if home_land != "" else String(biome_id)
 			nature_voice.focus_fn = _overworld_focus_points
 			nature_voice.night_fn = func() -> float: return overworld.night_t if is_instance_valid(overworld) else 0.0
 			_terrain_root.add_child(nature_voice)
@@ -456,6 +466,15 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	# Bind unified water query across BOTH Valley River/Millpond AND Flooded Reliquary dungeon basins!
 	if session != null and session.swim != null:
 		session.swim.water_query = query_water_y
+	if build_visuals_enabled and DisplayServer.get_name() != "headless":
+		# The view from under the river: its murk, the shafts of light, silt drifting by the eye.
+		var under := Underwater.new()
+		under.name = "UnderwaterView"
+		under.river_height = query_water_y
+		under.river = true
+		if region != null and region.look != null:
+			under.river_look = region.look.dress_water
+		add_child(under)
 
 	# 10. Initialize native MatterSim material table for live physics-to-deed arson proof.
 	_setup_matter_sim()
@@ -673,7 +692,7 @@ func terrain_field_at(x: float, z: float) -> VoxelTerrainField:
 func terrain_y_at(x: float, z: float) -> float:
 	var f := terrain_field_at(x, z)
 	if f != null:
-		return f.height_at(x, z)
+		return f.surface_at(x, z)
 	return region.design.sample_height(x, z) if region != null else ground_y_at(x, z)
 
 
@@ -1182,7 +1201,7 @@ func arrive(body: Node3D, world_p: Vector3, from_net := false) -> Dictionary:
 		p = nearest_ground(world_p)
 		corrected = true
 		_arrival_note("%s was bound for %s, where there is no ground; set down at %s instead" % [body.name, _FallNetT.pos_str(world_p), _FallNetT.pos_str(p)])
-	if in_dungeon(p) or (ground_live_at(p.x, p.z) and (from_net or body.global_position.distance_to(p) < PLANTS_FAR_M or plants_stand(p))):
+	if in_dungeon(p) or (ground_live_at(p.x, p.z) and (from_net or body.global_position.distance_to(p) < PLANTS_FAR_M or (plants_stand(p) and houses_stand(p)))):
 		_set_down(body, mount, p, from_net)
 		if corrected:
 			arrival_released.emit(body, p, true)
@@ -1209,6 +1228,24 @@ func plants_stand(p: Vector3) -> bool:
 		return false
 	var ff: FloraField = overworld.field_nodes if overworld != null else null
 	return ff == null or not ff.is_inside_tree() or ff.stands_at(p)
+
+
+## True when the places round `p` stand whole, as far as they can be told from their silhouettes (RegionPager.houses_stand).
+func houses_stand(p: Vector3) -> bool:
+	return region == null or in_dungeon(p) or region.houses_stand(p)
+
+
+## The loading card's line while the houses round `p` are still to come ("" when none are), in the world's words.
+func houses_words(p: Vector3) -> String:
+	var w: Dictionary = region.houses_to_come(p) if region != null and not in_dungeon(p) else {}
+	if w.is_empty():
+		return ""
+	var there := String(w["name"])
+	if not bool(w["near"]):
+		return "Far roofs rise along the skyline%s." % (", those of %s first" % there if there != "" else "")
+	if int(w["done"]) >= int(w["of"]):
+		return "%s: the last doors are hung." % (there if there != "" else "Close by")
+	return "%s is being raised: %d of %d kinds of building have their timbers up." % [there if there != "" else "What stands close by", w["done"], w["of"]]
 
 
 ## True while `body` (or the mount under it) waits for its ground.
@@ -1325,7 +1362,7 @@ func _tick_holds(dt: float) -> void:
 		var gy := ground_y_at(h.at.x, h.at.z)
 		if _ground_live_round(h.at.x, h.at.z):
 			h.t_ground += dt
-			if not h.net and h.t_ground < PLANTS_WAIT_S and (h.t < 0.1 or not plants_stand(h.at)):
+			if not h.net and ((h.t_ground < PLANTS_WAIT_S and (h.t < 0.1 or not plants_stand(h.at))) or (h.t_ground < HOUSES_WAIT_S and not houses_stand(h.at))):
 				if h.rider == null:                    # pinned on until the plants in view stand
 					h.body.global_position = h.at
 					if h.body is CharacterBody3D:
@@ -1737,6 +1774,7 @@ func _draw_levels() -> void:
 func _process(dt: float) -> void:
 	_sim_time += dt
 	_draw_levels()
+	_clear_fight(dt)
 	if site_dungeons != null:
 		site_dungeons.advance(SITE_LEVEL_BUDGET_US)      # a prefetched site level is assembled a little a frame
 	if granary_mesh != null:
@@ -1745,6 +1783,31 @@ func _process(dt: float) -> void:
 	# Rotate the undershot wooden watermill paddlewheel smoothly in the river current!
 	if mill_wheel != null and is_instance_valid(mill_wheel):
 		mill_wheel.rotation.x -= dt * 0.78
+
+
+## No crown hides a foe who fights the player, whichever view he plays in: the tree material's cut follows those who know
+## of him, and the one he is locked on, within CanopyFade.FOE_M. Four looks a second while there is none, twenty once
+## there is: a wolf at a run comes 0.4 m between two of them, well inside the gap (CanopyFade.RADIUS).
+func _clear_fight(dt: float) -> void:
+	if overworld == null or not fight_ctrl_fn.is_valid():
+		return
+	var pc := fight_ctrl_fn.call() as PlayerController
+	if pc == null or not is_instance_valid(pc.actor) or not pc.actor.is_inside_tree():
+		return
+	_fight_scan -= dt
+	if _fight_scan <= 0.0:
+		_fight_rows = CombatReadiness.foes_near(pc.actor, pc.lock, get_tree(), CanopyFade.FOE_M + 2.0)
+		_fight_scan = 0.25 if _fight_rows.is_empty() else 0.05
+	if _fight_rows.is_empty() and canopy_fade.cut <= 0.0:
+		return
+	var feet: Array = []
+	for r: Dictionary in _fight_rows:
+		if not bool(r.get("hostile", r.get("aggro", true))) and String(r["id"]) != pc.lock.target_id:
+			continue
+		var p: Vector3 = r["point"]
+		var f: Vector3 = r.get("feet", p - Vector3(0.0, 1.0, 0.0))
+		feet.append(Vector4(f.x, f.y, f.z, clampf(p.y - f.y, 0.4, 6.0)))
+	canopy_fade.follow([overworld.tree_material()], pc.actor.global_position, feet, true, dt)
 
 
 func _granary_mesh() -> ValleyGranaryMesh:

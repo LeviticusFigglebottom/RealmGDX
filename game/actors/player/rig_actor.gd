@@ -182,6 +182,7 @@ var skill_mods: Dictionary = {}
 ## much a hard landing checks the stride).
 var athletic_mods: Dictionary = {}
 var _block_t := 99.0          # seconds since the guard went up (parry window)
+var _guard_kept := false      # it came up by itself, the button still down
 var _riposte := 0.0           # seconds left of the riposte window after a parry
 ## The one parry authority for a player body (P3 combat-feel ruling, docs/prod/combat-feel/README.md): when the host
 ## sets it (LivingValley: CombatSys.parry_open for this slot: profiles.json frames x stance, no re-raise mashing),
@@ -377,7 +378,7 @@ func execute(cmd: GameCommand) -> void:
 		&"attack_retarget":
 			fsm.retarget(StringName(a.get("dir", fsm.dir)))
 		&"block":
-			_set_block(bool(a.get("on", false)), StringName(a.get("dir", &"")))
+			_set_block(bool(a.get("on", false)), StringName(a.get("dir", &"")), bool(a.get("kept", false)))
 		&"dodge":
 			dodge(a.get("dir", Vector3.ZERO))
 		&"shove":
@@ -453,7 +454,9 @@ func _chain_family() -> StringName:
 	return family
 
 
-func _set_block(on: bool, d: StringName) -> void:
+## `kept`: the button was down all along and the guard comes up again after a blow, a roll or a stagger: it guards, and is
+## no parry (that is a guard raised to meet a blow).
+func _set_block(on: bool, d: StringName, kept := false) -> void:
 	if is_down() or yielded:
 		return
 	if on and saddle != null and not saddle.has_board():
@@ -466,6 +469,7 @@ func _set_block(on: bool, d: StringName) -> void:
 	fsm.set_block(on)
 	if fsm.state == ActionFSM.State.BLOCK and not was:
 		_block_t = 0.0
+		_guard_kept = kept
 
 
 func _set_stance(s: StringName, instant := false) -> void:
@@ -1810,7 +1814,7 @@ func receive_hit(info: Dictionary) -> StringName:
 				matched = true
 				mode = &"assist"
 		if not needs_match or matched:
-			var in_window := bool(parry_judge.call()) if parry_judge.is_valid() else _block_t <= CombatRules.parry_window(family, stance)
+			var in_window := false if _guard_kept else bool(parry_judge.call()) if parry_judge.is_valid() else _block_t <= CombatRules.parry_window(family, stance)
 			if in_window and not info.get("guard_break", false):
 				_riposte = float((CombatData.vitals().get("parry", {}).get("result", {}) as Dictionary).get("riposte_window", 0.6))
 				noise.emit(&"parry", global_position)

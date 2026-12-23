@@ -11,6 +11,8 @@
   },
   "vacant": {"doc": "Houses nobody lives in, for sale (cloud X, ValleyHomesCountry): so many by tier, the last of the place's homes, as long as min_left homes are lived in.",
     "by_tier": {"hamlet": 1, "village": 1, "town": 2, "city": 3, "metropolis": 3, "capital": 3}, "min_left": 3},
+  "standing": {"doc": "a household's wealth for its clothes, 0 to 3: the place's own, its quarter's step (settlement_rules.json tiers district_wealth), and now and then a step up or down (up_p, down_p); callings: the dress of who works in such a building, stall: of who keeps a stall", "up_p": 0.18, "down_p": 0.3,
+    "callings": {"temple": "priest", "chapel": "priest", "cathedral": "priest", "monastery": "priest", "almshouse": "priest", "barracks": "guard", "gaol": "guard", "guildhall": "merchant", "market_hall": "merchant", "trading_post": "merchant", "exchange": "merchant", "goldsmith": "merchant"}, "stall": "merchant"},
   "home_role": "commoner",
   "child_role": "child",
   "notable_job_roles": ["innkeep", "smith", "trader", "farmer", "fisher", "woodcutter", "miner", "merchant", "baker", "weaver"],

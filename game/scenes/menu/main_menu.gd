@@ -231,8 +231,14 @@ var _crowns_asked := 0            # the newest request to count them; an older o
 var _crown_home := 0              # the capital the slot was placed in by its realm (0: the first place on offer)
 var _crown_box: VBoxContainer = null
 ## Where this slot's journey begins (the value `start.place` takes; JourneyPlaces).
-var journey_places := JourneyPlaces.new()
+var journey_places := JourneyPlaces.new():
+	set(v):
+		journey_places = v
+		if not v.arrived.is_connected(_on_places_arrived):
+			v.arrived.connect(_on_places_arrived)
 var _start_place: Dictionary = {}
+var _land_world := 0                   # the world `_home_id` was found for
+var _home_id := 0                      # the settlement the journey begins in (_find_home)
 var _creator_view: CharacterCreator = null
 var journey_creator: Dictionary = {}
 var _advanced_view: Control = null
@@ -383,9 +389,12 @@ func ensure_initialized() -> void:
 
 	if watch_mode == null:
 		watch_mode = M6WatchMode.new()
+		watch_mode.land_of = _land_of
 
 	if spawn_picker == null:
 		spawn_picker = M6SpawnPicker.new()
+		spawn_picker.land_of = _land_of
+		journey_places = journey_places    # its `arrived` is heard from here on
 
 	if l10n_bridge == null:
 		l10n_bridge = L10nRuntimeBridgeT.new(null, true)
@@ -977,8 +986,21 @@ func _begin_in(sid: int, crown: Dictionary) -> int:
 	return 0 if sid == _crown_home else sid
 
 
+## The settlement the journey is about to begin in: the ruled realm's capital, the one chosen, else the largest.
+func _find_home() -> void:
+	journey_places.about(schema_config.active_preset_id, schema_config.get_user_overrides(), schema_config.active_seed)
+	_home_id = _crown_home if _crown_home != 0 else int(spawn_picker.get_slot_state(player_slot).get("settlement_id", 0))
+	if _home_id == 0 and M6WatchMode._is_live_chronicle(watch_mode.ch):
+		var most := -1
+		for s: Dictionary in watch_mode.ch.call(&"get_settlements"):
+			if int(s["population"]) > most or (int(s["population"]) == most and int(s["id"]) < _home_id):
+				most = int(s["population"])
+				_home_id = int(s["id"])
+
+
 ## The places on offer, the ruled realm's capital first (JourneyPlaces makes the first the walked town).
 func _start_roster() -> Array[Dictionary]:
+	_find_home()
 	var roster := spawn_picker.inspect_settlements(watch_mode.ch)
 	for i in roster.size():
 		if int(roster[i]["id"]) == _crown_home:
@@ -2548,10 +2570,29 @@ static func _thousands(n: int) -> String:
 	return ("-" if n < 0 else "") + s + out
 
 
+func _world_rules() -> Dictionary:
+	return JourneyKnobsT.world_rules(schema_config.active_preset_id, schema_config.get_user_overrides())
+
+
+## The country's plan is made: the page says now what it could not say before.
+func _on_places_arrived() -> void:
+	if _on_origin_page():
+		_rebuild_wizard_step_body()
+
+
+## The land a settlement of the chosen world stands in (JourneyPlaces.land_of), "" while that is not known.
+func _land_of(settlement_id: int, word: String) -> String:
+	var world := [schema_config.active_preset_id, schema_config.active_seed, schema_config.get_user_overrides()].hash()
+	if world != _land_world:
+		_find_home()
+		_land_world = world
+	return journey_places.land_of(settlement_id, _home_id, word)
+
+
 ## The places this journey may begin in (JourneyPlaces), the hub first.
 func open_start_places(roster: Array) -> Array[Dictionary]:
 	var ch: Object = watch_mode.ch
-	var open := journey_places.open(roster, ch.call(&"get_settlements") if ch != null else [], schema_config.active_seed, schema_config.get_user_overrides(), schema_config.knobs_by_key)
+	var open := journey_places.open(roster, ch.call(&"get_settlements") if ch != null else [], schema_config.active_seed, _world_rules(), schema_config.knobs_by_key, not _on_origin_page())
 	return open if _crown_home == 0 else open.slice(0, 1)     # a ruler begins in the capital
 
 

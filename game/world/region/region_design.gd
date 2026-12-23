@@ -43,6 +43,7 @@ const FLOOR_FAR_M := 240.0
 const RIM_FROM_M := 300.0             # the far ring's closing rim begins this far past the open pages' edge,
 const RIM_FULL_M := 640.0             # ... stands in full from here to the ring's end (768 m),
 const RIM_Y := 230.0                  # ... and is this high at least (`sample_vista_height`),
+const RIM_PEAK_M := 110.0             # ... with peaks up to this much higher,
 const RIM_OVER_M := 12.0              # ... and at least this much over the highest ground inside the unseen wall (`rim_y`)
 const HIGHROAD_GRADE := 0.145         # a highroad's bed between its points (see `_setup_roads`)
 const REACH_DEPTH_M := 0.95           # water over the highest bed downstream, in Belorgard's own upper channel
@@ -171,11 +172,15 @@ var dungeon_roster: Dictionary = {}
 ## Set before setup when a journey has them: settlement id -> Chronicle facts; resolved settlement.* knobs.
 var settlement_facts := {}
 var settlement_knobs := {}
+## What has befallen houses (settlement id, house id) -> "" or a state (TownMarks.variant_of; SettlementPlanner.apply_marks).
+## Read once, on the thread that calls setup (the main one in the game).
+var variant_of := Callable()
+var home_land := ""                    # the land Belorgard's basin wears in this world's climate (HomeLand), "" its own meadow
 
 
 ## A plan for `seed_v` from default inputs (no session), or from a journey's settlements and overrides.
-static func make_plan(seed_v: int, settlements: Array = [], focus_id := 0, overrides: Dictionary = {}) -> Dictionary:
-	return RegionPlanner.plan(RegionPlanInputs.build(seed_v, settlements, focus_id, overrides))
+static func make_plan(seed_v: int, settlements: Array = [], focus_id := 0, overrides: Dictionary = {}, home_land := "?") -> Dictionary:
+	return RegionPlanner.plan(RegionPlanInputs.build(seed_v, settlements, focus_id, overrides, home_land))
 
 
 ## `p_plan`: a region plan (PLAN_FORMAT.md); empty makes one from the seed and default inputs.
@@ -188,6 +193,9 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	plan = p_plan if not p_plan.is_empty() else make_plan(p_seed)
 	assert(not plan.has("error"), "region plan: %s" % str(plan.get("error", "")))
 	assert(int(plan["version"]) == RegionPlan.VERSION)
+	home_land = String(plan["basin"]["biome"])
+	if home_land == "temperate_meadow":
+		home_land = ""
 	half = float(plan["bounds"]["half_m"])
 	skirt = float(plan["basin"]["skirt_m"])
 	page_max = int(ceil((half + EDGE_MARGIN_M - HALF_B) / RegionGrid.PAGE_M))
@@ -983,6 +991,7 @@ func _setup_roads() -> void:
 				var up := maxf(_level(bo[O_S]) - float(rec["water_y"]), 0.0)
 				rec["deck_y"] = float(rec["deck_y"]) + up
 				rec["water_y"] = float(rec["water_y"]) + up
+		rec["deck_y"] = ceilf(float(rec["deck_y"]) * 4.0) * 0.25      # on the ground's own steps
 		bridges.append(rec)
 		if not bridge_by_road.has(String(bg["road"])):
 			bridge_by_road[String(bg["road"])] = []
@@ -1044,13 +1053,10 @@ func _setup_roads() -> void:
 	if _use_native and RegionPageField.kernel_ok():
 		bed_kernel = ClassDB.instantiate(&"RegionDesignKernel")
 		bed_kernel.call(&"setup", _kernel_data())
+	var first := {}                      # road id -> [heights, pins] before any easing
+	var node_y := {}                     # where a road ends -> [height, does it stay]
 	for id in road_ids:
 		var poly: PackedVector2Array = road_splines[id]
-		var k := int(road_kinds[id])
-		var w := 0.0
-		for rd: Dictionary in plan["roads"]:
-			if String(rd["id"]) == id:
-				w = float(rd["half_width"])
 		var n := poly.size()
 		var hs := PackedFloat64Array()
 		hs.resize(n)
@@ -1085,11 +1091,31 @@ func _setup_roads() -> void:
 			hs[q] = y
 		# A road that starts on a gate takes Belorgard's own bed height there.
 		for end: int in [0, n - 1]:
+			var stays := pin[end] == 1
+			if not stays:
+				_river(float(poly[end].x), float(poly[end].y), o)
+				stays = o[O_EDGE] < 6.0
 			pin[end] = 1
 			for si in bel._road_segments.size():
 				var sb: Vector2 = bel._road_segments[si]["b"]
 				if sb.distance_to(poly[end]) < 0.01:
 					hs[end] = float(bf._seg_hb[si])
+					stays = true
+			var at := _node_key(poly[end])
+			var had: Array = node_y.get(at, [hs[end], false])
+			node_y[at] = [hs[end] if stays or not bool(had[1]) else float(had[0]), stays or bool(had[1])]
+		first[id] = [hs, pin]
+	_ease_nodes(first, node_y)
+	for id in road_ids:
+		var poly: PackedVector2Array = road_splines[id]
+		var k := int(road_kinds[id])
+		var w := 0.0
+		for rd: Dictionary in plan["roads"]:
+			if String(rd["id"]) == id:
+				w = float(rd["half_width"])
+		var n := poly.size()
+		var hs: PackedFloat64Array = first[id][0]
+		var pin: PackedByteArray = first[id][1]
 		for _pass in 10:
 			var prev := hs.duplicate()
 			for q in range(1, n - 1):
@@ -1099,7 +1125,7 @@ func _setup_roads() -> void:
 		# steeper the road cuts into it or is banked up, as roads are. A highroad's bed is held to HIGHROAD_GRADE, under
 		# 1 in 6 by the cells' rounding: the bed is cut in 0.25 m cells, each end of a 10 m stretch may round 0.125 m
 		# the wrong way, and 1.5 m in 10 is the steepest the cells can then show.
-		var grade := HIGHROAD_GRADE if k == 1 else 0.25
+		var grade := _grades(poly, hs, pin, HIGHROAD_GRADE if k == 1 else LANE_GRADE)
 		for _pass in 12:
 			_hold_grade(poly, hs, pin, grade)
 		for _pass in 2:
@@ -1151,7 +1177,8 @@ func _index_roads() -> void:
 var town_roads: Array = []            # [a, b, half width, kind]
 
 
-func give_ground(towns: Array[PackedVector2Array]) -> void:
+## From `gates_from` on the grounds are the gates' own strips: a road ends there in a point, not in a round head as wide as itself.
+func give_ground(towns: Array[PackedVector2Array], gates_from := 1 << 30) -> void:
 	town_roads = []
 	var o := PackedFloat64Array()
 	o.resize(O_N)
@@ -1165,14 +1192,18 @@ func give_ground(towns: Array[PackedVector2Array]) -> void:
 	var kind := PackedByteArray()
 	var segs: Array[Dictionary] = []
 	var cut := false
+	var ends: Array[Vector2] = []
 	for i in _sax.size():
 		var a := Vector2(_sax[i], _saz[i])
 		var b := Vector2(_sbx[i], _sbz[i])
 		var ts: Array[float] = [0.0, 1.0]
-		for poly in towns:
+		for n in towns.size():
+			var poly := towns[n]
 			for k in poly.size():
 				var x: Variant = Geometry2D.segment_intersects_segment(a, b, poly[k], poly[(k + 1) % poly.size()])
 				if x != null:
+					if n >= gates_from:
+						ends.append(x)
 					ts.append(clampf(a.distance_to(x) / maxf(a.distance_to(b), 0.001), 0.0, 1.0))
 		ts.sort()
 		for q in range(1, ts.size()):
@@ -1200,6 +1231,8 @@ func give_ground(towns: Array[PackedVector2Array]) -> void:
 			segs.append({"a": pa, "b": pb, "hw": _shw[i], "kind": int(_skind[i])})
 	if not cut:
 		return
+	for e in ends:
+		_point_end(e, ax, az, bx, bz, hw, ha, hb, kind, segs)
 	_sax = ax
 	_saz = az
 	_sbx = bx
@@ -1214,6 +1247,69 @@ func give_ground(towns: Array[PackedVector2Array]) -> void:
 		"sb_start": _sb_start, "sb_items": _sb_items}, true)
 	if native != null:
 		native.call(&"setup", data)
+
+
+const END_STEP_M := 0.5
+const END_VERGE_M := 0.9               # a road's cells reach this far past its half width
+
+## A road that ends at `at` comes to a point there. With its full width it ended in a round head of cells, level at the end's
+## height, that no gate's way may lie on: four metres flat with a step before them. What it leaves is the way's (RegionSites).
+static func _point_end(at: Vector2, ax: PackedFloat64Array, az: PackedFloat64Array, bx: PackedFloat64Array, bz: PackedFloat64Array,
+		hw: PackedFloat64Array, ha: PackedFloat64Array, hb: PackedFloat64Array, kind: PackedByteArray, segs: Array[Dictionary]) -> void:
+	var from := at
+	var gone := 0.0
+	var last := -1
+	while true:
+		var i := -1
+		var many := 0
+		for k in ax.size():
+			if k != last and (Vector2(ax[k], az[k]).distance_to(from) < 0.02 or Vector2(bx[k], bz[k]).distance_to(from) < 0.02):
+				i = k
+				many += 1
+		if many != 1:
+			return                                         # the road's end, or a junction: there it keeps its width
+		var w := hw[i]
+		var full := w + END_VERGE_M
+		var turned := Vector2(ax[i], az[i]).distance_to(from) >= 0.02
+		var p := Vector2(bx[i], bz[i]) if turned else Vector2(ax[i], az[i])
+		var q := Vector2(ax[i], az[i]) if turned else Vector2(bx[i], bz[i])
+		var yp := hb[i] if turned else ha[i]
+		var yq := ha[i] if turned else hb[i]
+		var l := p.distance_to(q)
+		var k0 := 0.0
+		var first := true
+		while k0 < l - 0.001:
+			var k1 := l if gone + k0 >= full or l - k0 < END_STEP_M * 1.5 else k0 + END_STEP_M
+			var u := p.lerp(q, k0 / l)
+			var v := p.lerp(q, k1 / l)
+			var row := {"a": u, "b": v, "hw": clampf(gone + k0 - END_VERGE_M, 0.05, w), "kind": int(kind[i])}
+			if first:
+				ax[i] = u.x
+				az[i] = u.y
+				bx[i] = v.x
+				bz[i] = v.y
+				ha[i] = lerpf(yp, yq, k0 / l)
+				hb[i] = lerpf(yp, yq, k1 / l)
+				hw[i] = row["hw"]
+				segs[i] = row
+				last = i
+				first = false
+			else:
+				ax.append(u.x)
+				az.append(u.y)
+				bx.append(v.x)
+				bz.append(v.y)
+				ha.append(lerpf(yp, yq, k0 / l))
+				hb.append(lerpf(yp, yq, k1 / l))
+				hw.append(row["hw"])
+				kind.append(int(kind[i]))
+				segs.append(row)
+				last = ax.size() - 1
+			k0 = k1
+		gone += l
+		if gone >= full:
+			return
+		from = q
 
 
 var road_beds := {}                   # region road id -> PackedFloat64Array of bed heights, one per point
@@ -1501,17 +1597,106 @@ func cave_mouths() -> Array:
 	return _caves
 
 
-## One pass up the road and one back: no point further above or below its neighbour than `grade` allows. Pinned
+const LANE_GRADE := 0.225             # a lane or trail. Drawn, a way's cells stand in quarter metres and are graded over 2.8 m, which adds up to 0.09: a cart takes 0.32
+
+
+static func _node_key(p: Vector2) -> Vector2i:
+	return Vector2i(roundi(p.x * 8.0), roundi(p.y * 8.0))
+
+
+## Where roads meet, the ground may stand higher than the road between two such places can climb: held to it at both ends, a road
+## of twenty metres made all it lacked in one step (a cliff of five metres at a junction, found on horseback). So those places give
+## way first, over the whole net: the high one is cut, the low one banked up, until every road has room for its climb. A gate of
+## Belorgard, a hamlet's pad, a bridge and a river's bank stay.
+func _ease_nodes(first: Dictionary, node_y: Dictionary) -> void:
+	var held: Array = []                                    # [key or null, height, key or null, height, most it may climb]
+	for id: String in road_ids:
+		var poly: PackedVector2Array = road_splines[id]
+		var hs: PackedFloat64Array = first[id][0]
+		var pin: PackedByteArray = first[id][1]
+		var grade := (HIGHROAD_GRADE if int(road_kinds[id]) == 1 else LANE_GRADE) * 0.96
+		var n := poly.size()
+		var from := 0
+		var run := 0.0
+		for q in range(1, n):
+			run += float(poly[q].distance_to(poly[q - 1]))
+			if pin[q] == 1:
+				var ka: Variant = _node_key(poly[0]) if from == 0 else null
+				var kb: Variant = _node_key(poly[n - 1]) if q == n - 1 else null
+				if ka != null or kb != null:
+					held.append([ka, hs[from], kb, hs[q], run * grade])
+				from = q
+				run = 0.0
+	for _turn in 200:
+		var moved := false
+		for h: Array in held:
+			var ya: float = float(node_y[h[0]][0]) if h[0] != null else float(h[1])
+			var yb: float = float(node_y[h[2]][0]) if h[2] != null else float(h[3])
+			var over := absf(ya - yb) - float(h[4])
+			if over <= 0.001:
+				continue
+			var fa := h[0] != null and not bool(node_y[h[0]][1])
+			var fb := h[2] != null and not bool(node_y[h[2]][1])
+			if not fa and not fb:
+				continue
+			var up := signf(ya - yb)
+			if fa:
+				node_y[h[0]][0] = ya - up * over * (0.5 if fb else 1.0)
+			if fb:
+				node_y[h[2]][0] = yb + up * over * (0.5 if fa else 1.0)
+			moved = true
+		if not moved:
+			break
+	for id2: String in road_ids:
+		var poly2: PackedVector2Array = road_splines[id2]
+		var hs2: PackedFloat64Array = first[id2][0]
+		hs2[0] = float(node_y[_node_key(poly2[0])][0])
+		hs2[hs2.size() - 1] = float(node_y[_node_key(poly2[poly2.size() - 1])][0])
+		first[id2][0] = hs2
+
+
+## The grade each stretch of a road is held to: `grade`, or where what stands at both its ends leaves no room for that, the one even
+## slope between them, never a step.
+static func _grades(poly: PackedVector2Array, hs: PackedFloat64Array, pin: PackedByteArray, grade: float) -> PackedFloat64Array:
+	var out := PackedFloat64Array()
+	out.resize(poly.size())
+	var from := 0
+	var run := 0.0
+	for q in range(1, poly.size()):
+		run += float(poly[q].distance_to(poly[q - 1]))
+		if pin[q] == 1:
+			var g := maxf(grade, absf(hs[q] - hs[from]) / maxf(run, 0.01) * 1.001)
+			for i in range(from + 1, q + 1):
+				out[i] = g
+			from = q
+			run = 0.0
+	return out
+
+
+## Places where a road's own bed climbs faster than a cart can, in words: none should.
+func road_cliffs(most := 0.3) -> PackedStringArray:
+	var out := PackedStringArray()
+	for id: String in road_ids:
+		var poly: PackedVector2Array = road_splines[id]
+		var hs: PackedFloat64Array = road_beds[id]
+		for q in range(1, poly.size()):
+			var l := float(poly[q].distance_to(poly[q - 1]))
+			if absf(hs[q] - hs[q - 1]) > most * l + 0.02:
+				out.append("%s climbs %.2f m in %.1f m at (%.0f, %.0f)" % [id, absf(hs[q] - hs[q - 1]), l, poly[q].x, poly[q].y])
+	return out
+
+
+## One pass up the road and one back: no point further above or below its neighbour than the stretch's grade allows. Pinned
 ## points (a bridge, a pad, the road's ends) stay.
-static func _hold_grade(poly: PackedVector2Array, hs: PackedFloat64Array, pin: PackedByteArray, grade: float) -> void:
+static func _hold_grade(poly: PackedVector2Array, hs: PackedFloat64Array, pin: PackedByteArray, grade: PackedFloat64Array) -> void:
 	var n := poly.size()
 	for q in range(1, n - 1):
 		if pin[q] == 0:
-			var reach := grade * float(poly[q].distance_to(poly[q - 1]))
+			var reach := grade[q] * float(poly[q].distance_to(poly[q - 1]))
 			hs[q] = clampf(hs[q], hs[q - 1] - reach, hs[q - 1] + reach)
 	for q in range(n - 2, 0, -1):
 		if pin[q] == 0:
-			var reach2 := grade * float(poly[q].distance_to(poly[q + 1]))
+			var reach2 := grade[q + 1] * float(poly[q].distance_to(poly[q + 1]))
 			hs[q] = clampf(hs[q], hs[q + 1] - reach2, hs[q + 1] + reach2)
 
 
@@ -2302,7 +2487,12 @@ static func plan_for(session: Object, settlement_id: int, seed_v: int, opts: Dic
 			var over: Dictionary = {}
 			if gs is Object and (gs as Object).get("config_overrides") is Dictionary:
 				over = (gs as Object).get("config_overrides")
-			var p := make_plan(seed_v, (ch as Object).call(&"get_settlements"), settlement_id, over)
+			var rows: Array = (ch as Object).call(&"get_settlements")
+			var lay := RegionLay.register(session)            # the numbers this journey's country was first laid from
+			if lay != null:
+				rows = lay.rows(RegionLay.key_of(seed_v, settlement_id), rows)
+			var worn: Variant = session.get("home_land")
+			var p := make_plan(seed_v, rows, settlement_id, over, String(worn) if worn is String else "?")
 			if not p.has("error"):
 				return p
 			push_warning("region plan from the journey failed (%s); planning from the seed alone" % str(p["error"]))
@@ -2359,7 +2549,9 @@ func sample_vista_height(x: float, z: float) -> float:
 	var h := design_height(x, z)
 	var d := maxf(absf(x), absf(z)) - ext
 	if d > RIM_FROM_M:
-		var rim := _ss(RIM_FROM_M, RIM_FULL_M, d) * (rim_y + 70.0 * _fb(x * 0.0031 + 1.7, z * 0.0031 - 6.2, 2, 383))
+		# Peaks and saddles stand on it, so that the end of the world has a mountain's outline and never a wall's.
+		var ridge := 1.0 - absf(2.0 * _fb(x * 0.0052 - 3.1, z * 0.0052 + 8.4, 3, 389) - 1.0)
+		var rim := _ss(RIM_FROM_M, RIM_FULL_M, d) * (rim_y + 70.0 * _fb(x * 0.0031 + 1.7, z * 0.0031 - 6.2, 2, 383) + RIM_PEAK_M * ridge * ridge)
 		if h < rim:
 			h = rim
 	return h
@@ -2434,9 +2626,23 @@ func pads_height(x: float, z: float, h: float) -> float:
 	if hit.is_empty():
 		return h
 	var unit1 := false
+	var on_way := false                                # a way is the topmost thing here: it stands at the mean of its pads (RegionPageField._ways)
+	var sw := 0.0
+	var sy := 0.0
+	var lx := (floorf((floorf(x * 4.0) + 0.5) * 0.5) + 0.5) * 0.5
+	var lz := (floorf((floorf(z * 4.0) + 0.5) * 0.5) + 0.5) * 0.5
 	for k in range(0, hit.size(), 3):
-		h = lerpf(site_pads[int(hit[k]) + 3], h, hit[k + 1])
+		var p := int(hit[k])
+		h = lerpf(site_pads[p + 3], h, hit[k + 1])
 		unit1 = unit1 or hit[k + 2] > 0.0
+		if hit[k + 2] > 0.0:
+			on_way = RegionPageField.is_way(site_pads, p)
+			if on_way:
+				var w := RegionPageField.way_weight(Vector2(lx - site_pads[p], lz - site_pads[p + 1]).length(), site_pads[p + 2])
+				sw += w
+				sy += w * site_pads[p + 3]
+	if on_way:
+		h = sy / sw
 	return roundf(h * 4.0) * 0.25 if unit1 else h
 
 
@@ -2456,6 +2662,51 @@ func pads_mat(x: float, z: float) -> int:
 	o.resize(O_N)
 	_road((floorf(x * 4.0) + 0.5) * 0.25, (floorf(z * 4.0) + 0.5) * 0.25, o)
 	return mat if o[O_ROAD] > 0.4 else -1
+
+
+## The bed of a road at `p` as it is drawn and trodden: the cells stand in quarter metres and a way is graded over the three
+## metres round (VoxelTerrainMesher._road_grade), so what lies on it must take that height, not the plan's. INF off a road.
+func graded_bed(p: Vector2) -> float:
+	var o := PackedFloat64Array()
+	o.resize(O_N)
+	var sum := 0.0
+	var n := 0
+	for i in 7:
+		for j in 7:
+			var q := p + Vector2(float(i) - 3.0, float(j) - 3.0) * 0.46
+			_road(q.x, q.y, o)
+			if o[O_ROAD] < 0.9:
+				sum += roundf(o[O_BED] * 4.0) * 0.25
+				n += 1
+	return sum / float(n) if n > 0 else INF
+
+
+## Is the ground at (x, z) a way (a road's bed, or a town's street laid as one), and how high: [is, height].
+func way_at(x: float, z: float) -> Array:
+	x = floorf(x * 4.0) * 0.25 + 0.125                 # the cell it falls in, as the ground is made
+	z = floorf(z * 4.0) * 0.25 + 0.125
+	var hit := _pads_at(x, z)
+	for k in range(0, hit.size(), 3):                   # as RegionPageField._ways: whatever lies over the street, its cells are way
+		var p := int(hit[k])
+		if RegionPageField.is_way(site_pads, p) and Vector2(x - site_pads[p], z - site_pads[p + 1]).length() < site_pads[p + 2] - 0.5:
+			return [true, sample_height(x, z)]
+	var o := PackedFloat64Array()
+	o.resize(O_N)
+	_road(x, z, o)
+	return [true, o[O_BED]] if o[O_ROAD] < 0.9 else [false, sample_height(x, z)]      # sample_height is the hill, not the road's bed on it
+
+
+## A way's height at `p` as it is drawn and trodden, streets included: the mean of its quarter-metre cells three metres round.
+func graded_way(p: Vector2) -> float:
+	var sum := 0.0
+	var n := 0
+	for i in 7:
+		for j in 7:
+			var here := way_at(p.x + (float(i) - 3.0) * 0.46, p.y + (float(j) - 3.0) * 0.46)
+			if bool(here[0]):
+				sum += roundf(float(here[1]) * 4.0) * 0.25
+				n += 1
+	return sum / float(n) if n > 0 else INF
 
 
 ## The pads that reach the cell under (x, z), in laying order, 3 numbers each: [index in site_pads, the apron's

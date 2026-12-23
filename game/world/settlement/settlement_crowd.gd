@@ -44,7 +44,7 @@ const HEAD_YAW_MAX := ValleyResidents.HEAD_YAW_MAX
 const DENSIFY_M := 6.0
 const JOIN_M := 4.5
 const CENTRE_JOIN_M := 14.0
-const WEALTH_LOOK: Array[StringName] = [&"poor", &"common", &"common", &"wealthy"]
+const WEALTH_LOOK: Array[StringName] = [&"poor", &"common", &"common", &"wealthy"]      # a household's standing (SettlementPeople)
 const LOOK_ROLE := {"innkeep": "innkeeper", "child": "commoner"}
 
 const PH_INDOORS := &"indoors"
@@ -83,6 +83,8 @@ class Agent extends RefCounted:
 	var age := "adult"
 	var by_hour := PackedInt32Array()   # hour -> schedule entry index (SettlementPlaces.where's rule)
 	var stag := PackedInt32Array()      # hour -> departure minutes after the hour
+	var hour_at := -1                   # the hour hour_from was asked for
+	var hour_from := 0                  # the hour in which what they do at hour_at began; -1: they do the same all day
 	var spots: Array = []               # entry -> {anchor, pt: Vector2, yaw, indoors, kind}
 	var routes: Dictionary = {}         # "from>to" entry pair -> {pts: PackedVector2Array, cum: PackedFloat32Array}
 	var phase: StringName = &"indoors"
@@ -493,12 +495,11 @@ func _plan(a: Agent, minute: float, budgeted: bool) -> Dictionary:
 	var m := fposmod(minute, 1440.0)
 	var h := int(m / 60.0)
 	var cur := a.by_hour[h]
-	var h0 := h
-	var back := 0
-	while back < 23 and a.by_hour[posmod(h0 - 1, 24)] == cur:
-		h0 = posmod(h0 - 1, 24)
-		back += 1
-	if back >= 23:
+	if a.hour_at != h:                  # asked by everyone in every frame, and another only once an hour
+		a.hour_at = h
+		a.hour_from = _since(a.by_hour, h)
+	var h0 := a.hour_from
+	if h0 < 0:
 		return {"entry": cur}
 	var prev := a.by_hour[posmod(h0 - 1, 24)]
 	var dep := float(h0 * 60 + a.stag[h0])
@@ -516,6 +517,16 @@ func _plan(a: Agent, minute: float, budgeted: bool) -> Dictionary:
 	if walked >= length:
 		return {"entry": cur}
 	return {"entry": cur, "key": "%d>%d" % [prev, cur], "route": rt, "walked": walked, "length": length}
+
+
+## The hour in which the entry of hour `h` began, going back round the clock; -1 when it is the same all day.
+static func _since(by_hour: PackedInt32Array, h: int) -> int:
+	var h0 := h
+	var back := 0
+	while back < 23 and by_hour[posmod(h0 - 1, 24)] == by_hour[h]:
+		h0 = posmod(h0 - 1, 24)
+		back += 1
+	return -1 if back >= 23 else h0
 
 
 ## Who is near enough to be given room: the other drawn residents and every viewer.
@@ -1090,6 +1101,10 @@ func _rig_id(a: Agent) -> String:
 	return "settlement:" + a.key
 
 
+func _wealth_of(a: Agent) -> StringName:
+	return WEALTH_LOOK[clampi(int(a.r.get("standing", a.town.rec.get("wealth", 1))), 0, 3)]
+
+
 func _look_person(a: Agent) -> Dictionary:
 	var rec := a.town.rec
 	var role := String(a.r.get("role", "commoner"))
@@ -1103,8 +1118,8 @@ func _look_person(a: Agent) -> Dictionary:
 		person_seed = pseed,
 		lineage_seed = (AiData.key_id(String(a.r.get("household", a.r.get("home", "")))) & 0xFFFF) + 1,
 		culture = StringName(String(rec.get("culture", "hearthfolk"))),
-		role = StringName(String(LOOK_ROLE.get(role, role))),
-		wealth = WEALTH_LOOK[clampi(int(rec.get("wealth", 1)), 0, 3)],
+		role = StringName(String(a.r.get("calling", LOOK_ROLE.get(role, role)))),
+		wealth = _wealth_of(a),
 		sex = StringName(String(a.r.get("sex", "m"))),
 		age_band = StringName(a.age),
 	}
@@ -1112,7 +1127,7 @@ func _look_person(a: Agent) -> Dictionary:
 
 func _look_ctx(a: Agent) -> Dictionary:
 	var rec := a.town.rec
-	return {culture = StringName(String(rec.get("culture", "hearthfolk"))), wealth = WEALTH_LOOK[clampi(int(rec.get("wealth", 1)), 0, 3)],
+	return {culture = StringName(String(rec.get("culture", "hearthfolk"))), wealth = _wealth_of(a),
 		variety = LookKnobs.num(_look_k(), "variety"), gore = "off"}
 
 

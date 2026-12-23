@@ -522,8 +522,9 @@ func _slope(i: int, j: int) -> float:
 # ===================================================================== Biomes
 
 ## Score of one biome at every `stride`-th node: lerp(patchwork noise, climate fit, fidelity) x weight.
-## Writes into `into` when given (stride 1); returns the mean.
-func _biome_scores(d: Dictionary, w: float, fidelity: float, patch_wl: float, stride: int, into: Variant) -> float:
+## Writes into `into` when given (stride 1). With `fits` it appends the climate fit alone, 0..1, a value per node visited, and
+## to `quality` the score before its weight.
+func _biome_scores(d: Dictionary, w: float, fidelity: float, patch_wl: float, stride: int, into: Variant, fits: Variant = null, quality: Variant = null) -> void:
 	var rb: Dictionary = rules["biomes"]
 	var req_m := float(rb["river_required_m"])
 	var pref_m := float(rb["river_prefer_m"])
@@ -544,8 +545,6 @@ func _biome_scores(d: Dictionary, w: float, fidelity: float, patch_wl: float, st
 	var river_mode := String(d.get("river", "any"))
 	var mode := 1 if river_mode == "required" else (2 if river_mode == "prefer" else 0)
 	var out: PackedFloat64Array = into if into != null else PackedFloat64Array()
-	var total := 0.0
-	var count := 0
 	for j in range(0, n, stride):
 		var z := _gx(j)
 		for i in range(0, n, stride):
@@ -576,9 +575,329 @@ func _biome_scores(d: Dictionary, w: float, fidelity: float, patch_wl: float, st
 			var s := (sb + (fit - sb) * fidelity) * w
 			if into != null:
 				out[o] = s
-			total += s
-			count += 1
-	return total / float(maxi(count, 1))
+			if fits != null:
+				(fits as Array).append(fit)
+				(quality as Array).append(s / w)
+
+
+## The share of the map a land must lead on to be worth walking to: an area, so less of a greater country.
+func _least_share() -> float:
+	var rb: Dictionary = rules["biomes"]
+	return clampf(float(rb["min_km2"]) * 1.0e6 / (4.0 * half * half), float(rb["min_share_valid"]) * 1.25, float(rb["min_share"]))
+
+
+## A value by [[at, value], ...], straight between and level beyond.
+static func _along(by: Array, at: float) -> float:
+	var v := float(by[0][1])
+	for q in range(1, by.size()):
+		var a := float(by[q - 1][0])
+		if at > a:
+			v = lerpf(float(by[q - 1][1]), float(by[q][1]), minf((at - a) / (float(by[q][0]) - a), 1.0))
+	return v
+
+
+## Which lands this world has, as indices into `elig`: the basin's own first, then again and again the one that adds most to
+## what is already there. What a land adds is how far its score rises over the best so far, on the mean over the map, so
+## that strong ground in one corner counts and an all-rounder that is second everywhere does not; among those that add nearly as
+## much a draw decides, weighted by it, so that worlds differ. A land the climate has too little ground for is not asked. The
+## strange ones (rules biomes.strange) are places and no usual country: a draw says how many a world has, mostly one or none.
+const LANDS_KEY := 60                  # these draws' keys in the biome stream
+
+func _choose_lands(elig: Array, elig_w: PackedFloat64Array, fidelity: float, patch_wl: float, basin_biome: String, all: bool) -> Array:
+	var rb: Dictionary = rules["biomes"]
+	var ne := elig.size()
+	var want := int(knobs.get("biome_target_count", 0))
+	var auto := want <= 0
+	if auto:                               # by the length of a side: [[km, lands]], straight between
+		want = int(floorf(_along(rb["auto_count"], half * 2.0 / 1000.0) + _f01(RealmRng.STREAM_WG_BIOMES, LANDS_KEY, 0)))
+	want = clampi(want, 1, ne)
+	var step := maxi(3, n / 60)
+	var fits: Array = []
+	var quality: Array = []
+	for b in ne:
+		fits.append([])
+		quality.append([])
+		_biome_scores(elig[b], elig_w[b], fidelity, patch_wl, step, null, fits[b], quality[b])
+	var m := (fits[0] as Array).size()
+	var strange: Array = rb["strange"]
+	var odd := want                        # how many strange ones may come: no bound where the player named the lands
+	if all and auto:
+		var u := _f01(RealmRng.STREAM_WG_BIOMES, LANDS_KEY, 1)
+		var p: Array = rb["strange_p"]
+		odd = 0 if u < float(p[0]) else (1 if u < float(p[0]) + float(p[1]) or want < 7 else 2)
+	var pool: Array = []
+	var sel: Array = []
+	var best := PackedFloat64Array()
+	best.resize(m)
+	var add := func(b: int) -> void:
+		sel.append(b)
+		pool.erase(b)
+		var qb: Array = quality[b]
+		for o in m:
+			best[o] = maxf(best[o], qb[o])
+	for b2 in ne:
+		if String(elig[b2]["id"]) == basin_biome:
+			add.call(b2)
+	if all and auto:                       # a wet side has its fen or its lakes now and then, by a draw of its own: a wood is as good a
+		var wet := 0                       # score there, and they would hardly ever come
+		var seen := 0
+		for j in range(0, n, step):
+			for i in range(0, n, step):
+				seen += 1
+				wet += 1 if g_r[j * n + i] >= float(rb["wet_rain"]) else 0
+		var by: Dictionary = rb["wet_p"]
+		var u2 := _f01(RealmRng.STREAM_WG_BIOMES, LANDS_KEY, 3)
+		if float(wet) >= 0.2 * float(seen):
+			for id: String in by:
+				if u2 < float(by[id]):
+					for bw in ne:
+						if String(elig[bw]["id"]) == id and not sel.has(bw) and sel.size() < want:
+							var good := 0
+							for v: float in fits[bw]:
+								good += 1 if v >= float(rb["strong_fit"]) else 0
+							if float(good) >= _least_share() * float(m):
+								add.call(bw)
+					break
+				u2 -= float(by[id])
+	for b3 in ne:
+		if sel.has(b3):
+			continue
+		var strong := 0
+		for v: float in fits[b3]:
+			strong += 1 if v >= float(rb["strong_fit"]) else 0
+		if not all or not auto or float(strong) >= _least_share() * float(m):
+			pool.append(b3)
+	var usual := 0
+	for b6: int in pool + sel:
+		usual += 0 if strange.has(String(elig[b6]["id"])) else 1
+	stats["lands_fit"] = usual             # so many usual lands this world has ground for: a dry or frozen one honestly has few
+	if all and auto and want >= usual and usual >= 6:      # room for every one of them: it does without one or two, or all such worlds were alike
+		var without := int(_f01(RealmRng.STREAM_WG_BIOMES, LANDS_KEY, 4) * (3.0 if usual >= 8 else 2.0))
+		want = maxi(mini(want, usual - without + odd), sel.size())
+	for turn in range(sel.size(), want):
+		var left := want - turn
+		var gains := {}
+		var top := 0.0
+		for b4: int in pool:
+			var is_odd := strange.has(String(elig[b4]["id"]))
+			if is_odd and odd <= 0 or not is_odd and odd >= left and odd < want:
+				continue                   # the strange ones come last, when the usual country is chosen
+			var g := 0.0
+			var q2: Array = quality[b4]
+			for o2 in m:
+				g += maxf(float(q2[o2]) - best[o2], 0.0)
+			g *= sqrt(elig_w[b4])
+			gains[b4] = g
+			top = maxf(top, g)
+		if gains.is_empty():
+			if odd > 0 and odd < want:
+				odd = 0                    # none of them fits here
+				continue
+			break
+		var near: Array = []
+		var ws: Array = []
+		for b5: int in pool:
+			if gains.has(b5) and float(gains[b5]) >= top * float(rb["near_equal"]):
+				near.append(b5)
+				ws.append(float(gains[b5]) + 1.0e-9)
+		var pick: int = near[clampi(RealmRng.pick_weighted_index(ws, seed, 0, RealmRng.STREAM_WG_BIOMES, LANDS_KEY + 2, turn), 0, near.size() - 1)]
+		if strange.has(String(elig[pick]["id"])) and odd < want:
+			odd -= 1
+		add.call(pick)
+	return sel
+
+
+## A land that still holds more than its most gives up the ground it holds least firmly, to the land that is next best there and has
+## room; so it draws back from its edges and keeps its heart. The basin's own land takes none (it would be Belorgard again).
+func _give_back(win: PackedInt32Array, scores: Array, bias: PackedFloat64Array, most: Array, odd_ones: PackedByteArray, basin_idx: int, hold: PackedByteArray) -> void:
+	var k := scores.size()
+	var full := float(n * n)
+	var counts := PackedInt32Array()
+	counts.resize(k)
+	for o in n * n:
+		counts[win[o]] += 1
+	for si in k:
+		var over := counts[si] - int(float(most[si]) * full)
+		if over <= 0 or si == basin_idx or k <= 4 and odd_ones[si] == 0:
+			continue
+		var own: PackedFloat64Array = scores[si]
+		var firm := PackedFloat64Array()       # how much better it is here than the next best, node by node
+		firm.resize(n * n)
+		firm.fill(INF)
+		var next := PackedInt32Array()
+		next.resize(n * n)
+		var alone := 0                     # ground where no other land of this world can stand at all
+		for o in n * n:
+			if win[o] != si or hold[o] == 1:
+				continue
+			var s2 := 0.0
+			var other := false
+			for sj in k:
+				if sj != si and sj != basin_idx and float((scores[sj] as PackedFloat64Array)[o]) > 0.0:
+					other = true
+				if sj == si or sj == basin_idx or float(counts[sj]) > float(most[sj]) * full * 0.95:
+					continue
+				var s := float((scores[sj] as PackedFloat64Array)[o]) * bias[sj]
+				if s > s2:
+					s2 = s
+					next[o] = sj
+			alone += 0 if other else 1
+			if s2 > 0.0:
+				firm[o] = own[o] / s2
+		(stats.get_or_add("lands_alone", {}) as Dictionary)[String(sel_defs[si]["id"])] = float(alone) / full
+		var line := firm.duplicate()
+		line.sort()
+		var cut := line[mini(over, line.size()) - 1]
+		for o in n * n:
+			if firm[o] <= cut and firm[o] < INF and over > 0 and win[o] == si:
+				win[o] = next[o]
+				counts[si] -= 1
+				counts[next[o]] += 1
+				over -= 1
+
+
+## A land whose largest piece was cut small again (by another's patch, an overlay) grows from that piece, node by node at its rim,
+## out of the lands that have plenty.
+func _whole_pieces(win: PackedInt32Array, k: int, usual_k: int, basin_idx: int, hold: PackedByteArray, rich: float) -> void:
+	var whole := int(ceilf(float((rules["biomes"] as Dictionary)["piece_km2"]) * 1.0e6 / (cell * cell)))
+	var sizes := _pieces(win, k)
+	var counts := PackedInt32Array()
+	counts.resize(k)
+	for o in n * n:
+		counts[win[o]] += 1
+	for si in usual_k:
+		if si == basin_idx or sizes[si] >= whole or sizes[si] == 0:
+			continue
+		var seen := PackedByteArray()
+		seen.resize(n * n)
+		var rim: Array[int] = []
+		for o in n * n:                    # the first node of a piece of that size is in the largest one
+			if win[o] != si or seen[o] == 1:
+				continue
+			var piece: Array[int] = [o]
+			seen[o] = 1
+			var head := 0
+			while head < piece.size():
+				for e: int in _beside(piece[head]):
+					if seen[e] == 0 and win[e] == si:
+						seen[e] = 1
+						piece.append(e)
+				head += 1
+			if piece.size() == sizes[si]:
+				rim = piece
+				break
+		var at := 0
+		var has := rim.size()
+		while at < rim.size() and has < whole:
+			for e2: int in _beside(rim[at]):
+				var from := win[e2]
+				if from == si or from >= usual_k or from == basin_idx or hold[e2] == 1 or float(counts[from]) < float(whole) * rich or has >= whole:
+					continue
+				win[e2] = si
+				counts[from] -= 1
+				counts[si] += 1
+				has += 1
+				rim.append(e2)
+			at += 1
+		stats["lands_grown"] = int(stats.get("lands_grown", 0)) + 1
+
+
+## How many degrees the world's mean lies outside a land's own temperatures.
+func _off_climate(d: Dictionary) -> float:
+	var tr: Array = d["temperature_c"]
+	var c := float(knobs.get("climate_c", 9.0))
+	return maxf(maxf(float(tr[0]) - c, c - float(tr[1])), 0.0)
+
+
+## What balancing by weight could not bring down is worn back from its rim, layer by layer, by the lands that lie beside it: a
+## strange land to a place in its country, any other (where five lands and more have come) to under half of it.
+func _wear_back(win: PackedInt32Array, k: int, usual_k: int, basin_idx: int, hold: PackedByteArray, odd_ones: PackedByteArray) -> void:
+	var rb: Dictionary = rules["biomes"]
+	var counts := PackedInt32Array()
+	counts.resize(k)
+	for o in n * n:
+		counts[win[o]] += 1
+	var most := PackedInt32Array()
+	for si in usual_k:
+		most.append(int(float(rb["worn_strange" if odd_ones[si] == 1 else "worn_most"]) * float(n * n)))
+	var near := basin_half * float(rb["basin_reach_frac"])      # the basin's own land is worn too, but not round the basin
+	for si in usual_k:
+		if k < 5 and odd_ones[si] == 0:
+			continue
+		while counts[si] > most[si]:
+			var src := win.duplicate()
+			var before := counts[si]
+			for o2 in n * n:
+				if src[o2] != si or hold[o2] == 1 or counts[si] <= most[si]:
+					continue
+				var ax := _gx(o2 % n)
+				var az := _gx(o2 / n)
+				if si == basin_idx and ax * ax + az * az < near * near:
+					continue
+				for e: int in _beside(o2):
+					var to := src[e]
+					if to != si and to < usual_k and odd_ones[to] == 0 and counts[to] < most[to]:
+						win[o2] = to
+						counts[to] += 1
+						counts[si] -= 1
+						break
+			if counts[si] == before:
+				stats["lands_stuck"] = [si, basin_idx, Array(counts), Array(most), Array(odd_ones)]
+				break
+			stats["lands_worn"] = int(stats.get("lands_worn", 0)) + 1
+
+
+func _beside(o: int) -> Array[int]:
+	var out: Array[int] = []
+	if o % n > 0:
+		out.append(o - 1)
+	if o % n < n - 1:
+		out.append(o + 1)
+	if o >= n:
+		out.append(o - n)
+	if o < n * n - n:
+		out.append(o + n)
+	return out
+
+
+## How many nodes the largest whole piece of each of `k` lands has.
+func _pieces(win: PackedInt32Array, k: int) -> PackedInt32Array:
+	var most := PackedInt32Array()
+	most.resize(k)
+	var seen := PackedByteArray()
+	seen.resize(n * n)
+	var q := PackedInt32Array()
+	q.resize(n * n)
+	for o in n * n:
+		if seen[o] == 1:
+			continue
+		var b := win[o]
+		var tail := 1
+		var head := 0
+		q[0] = o
+		seen[o] = 1
+		while head < tail:
+			var c := q[head]
+			head += 1
+			var i := c % n
+			if i > 0 and seen[c - 1] == 0 and win[c - 1] == b:
+				seen[c - 1] = 1
+				q[tail] = c - 1
+				tail += 1
+			if i < n - 1 and seen[c + 1] == 0 and win[c + 1] == b:
+				seen[c + 1] = 1
+				q[tail] = c + 1
+				tail += 1
+			if c >= n and seen[c - n] == 0 and win[c - n] == b:
+				seen[c - n] = 1
+				q[tail] = c - n
+				tail += 1
+			if c < n * n - n and seen[c + n] == 0 and win[c + n] == b:
+				seen[c + n] = 1
+				q[tail] = c + n
+				tail += 1
+		most[b] = maxi(most[b], tail)
+	return most
 
 
 func _build_biomes() -> Dictionary:
@@ -602,6 +921,8 @@ func _build_biomes() -> Dictionary:
 		if is_basin:
 			elig.append(d)
 			elig_w.append(maxf(w, 0.5))
+		elif all and not enabled.has(id) and _off_climate(d) > float((rules["biomes"] as Dictionary)["step_of_warmth_c"]):
+			continue                       # no savanna in a frozen world, however warm a valley of it
 		elif (all or enabled.has(id)) and w > 0.0:
 			elig.append(d)
 			elig_w.append(w)
@@ -626,6 +947,11 @@ func _build_biomes() -> Dictionary:
 	var temp_n := LatticeNoise.new(seed, RealmRng.STREAM_WG_CLIMATE, 1, half, 700.0)
 	var rain_n := LatticeNoise.new(seed, RealmRng.STREAM_WG_CLIMATE, 2, half, 600.0)
 	var h_ref := float(r_sy[r_sy.size() - 1])
+	# The longer the country, the further apart its ends in warmth and rain; how wet a world is goes by its climate and a draw,
+	# and another says which side lies in the rain shadow.
+	var ends := _along(rc["ends_by_km"], half * 2.0 / 1000.0)
+	var rain_mean := _along(rc["rain_by_c"], mean_c) + float(rc["rain_draw"]) * (_f01(RealmRng.STREAM_WG_CLIMATE, 1, 1) * 2.0 - 1.0)
+	var lee := float(rc["rain_gradient"]) * ends * (1.0 if _f01(RealmRng.STREAM_WG_CLIMATE, 1, 2) < 0.5 else -1.0)
 	g_t.resize(n * n)
 	g_r.resize(n * n)
 	g_e.resize(n * n)
@@ -641,37 +967,16 @@ func _build_biomes() -> Dictionary:
 			elif axis == "noise":
 				g = temp_n.at(z, x) * 2.0 - 1.0
 			g_e[o] = e
-			g_t[o] = mean_c + spread * (float(rc["gradient_c"]) * g + float(rc["noise_c"]) * (temp_n.at(x, z) * 2.0 - 1.0)) \
+			g_t[o] = mean_c + spread * (float(rc["gradient_c"]) * ends * g + float(rc["noise_c"]) * (temp_n.at(x, z) * 2.0 - 1.0)) \
 					- lapse * (e - alt_base) / 1000.0
-			g_r[o] = clampf(float(rc["rain_mean"]) * rain_mul
-					+ spread * (float(rc["rain_noise"]) * (rain_n.at(x, z) * 2.0 - 1.0) - float(rc["rain_gradient"]) * x / half)
+			g_r[o] = clampf(rain_mean * rain_mul
+					+ spread * (float(rc["rain_noise"]) * (rain_n.at(x, z) * 2.0 - 1.0) - lee * x / half)
 					+ float(rc["rain_orographic"]) * clampf((e - alt_base) / 600.0, 0.0, 1.0), 0.0, 1.0)
 
 	# Score of every eligible biome at every node: lerp(patchwork noise, climate fit, fidelity) x weight.
 	var patch_wl := clampf(float(knobs.get("biome_patch_scale_km", 1.0)), 0.25, 8.0) * 1000.0 * float(rb["patch_wavelength_frac"])
-	var ne := elig.size()
-	var mean := PackedFloat64Array()
-	mean.resize(ne)
-	for b in ne:
-		mean[b] = _biome_scores(elig[b], elig_w[b], fidelity, patch_wl, 3, null)
-
-	# Which K biomes: the best mean scores; the basin's own biome is always in.
-	var want := int(knobs.get("biome_target_count", 0))
-	if want <= 0:
-		want = int(rb["auto_count"])
-	var k := clampi(want, 1, ne)
-	var order: Array = []
-	for b in ne:
-		order.append(b)
-	order.sort_custom(func(a: int, b: int) -> bool:
-		var ba := String(elig[a]["id"]) == basin_biome
-		var bb := String(elig[b]["id"]) == basin_biome
-		if ba != bb:
-			return ba
-		if mean[a] != mean[b]:
-			return mean[a] > mean[b]
-		return a < b)
-	var sel: Array = order.slice(0, k)
+	var sel := _choose_lands(elig, elig_w, fidelity, patch_wl, basin_biome, all)
+	var k := sel.size()
 	sel.sort()
 	sel_defs = []
 	var basin_idx := 0
@@ -703,7 +1008,13 @@ func _build_biomes() -> Dictionary:
 	bias.fill(1.0)
 	var win := PackedInt32Array()
 	win.resize(n * n)
-	var min_share := minf(float(rb["min_share"]), 0.6 / float(k))
+	var min_share := minf(_least_share(), 0.6 / float(k))
+	var most: Array = []                   # no land takes the whole country, and a strange one stays a place in it
+	for si in k:
+		most.append(float(rb["strange_most"] if (rb["strange"] as Array).has(String(sel_defs[si]["id"])) and all else rb["most_share"]))
+	var odd_ones := PackedByteArray()
+	for si in k:
+		odd_ones.append(1 if float(most[si]) < float(rb["most_share"]) else 0)
 	var counts := PackedInt32Array()
 	var tally := PackedInt32Array()
 	tally.resize(k)
@@ -748,21 +1059,31 @@ func _build_biomes() -> Dictionary:
 			if float(counts[si]) / float(n * n) < min_share:
 				bias[si] *= float(rb["balance_gain"])
 				low = true
+			elif (k > 4 or odd_ones[si] == 1) and si != basin_idx and float(counts[si]) / float(n * n) > float(most[si]):
+				bias[si] /= 1.0 + (float(rb["balance_gain"]) - 1.0) * 0.5
+				low = true
 		if not low:
 			break
+	_give_back(win, scores, bias, most, odd_ones, basin_idx, hold)
 
-	# Guarantee: a biome that still leads on too little ground gets one coherent patch where it fits best.
+	# Guarantee: a biome that still leads on too little ground, or on scraps none of which is a walk of its own, gets one
+	# coherent patch where it fits best.
 	var need := int(ceilf(min_share * float(n * n)))
 	var locked := hold.duplicate()
 	var reach_m := sqrt(float(need)) * cell
+	var whole := float(rb["piece_km2"]) * 1.0e6 / (cell * cell)
 	for _iter in 2 * k:
 		counts = PackedInt32Array()
 		counts.resize(k)
 		for o in n * n:
 			counts[win[o]] += 1
+		var pieces := _pieces(win, k)
 		var poor := -1
+		var least := 1.0
 		for si in k:
-			if counts[si] < need and (poor < 0 or counts[si] < counts[poor]):
+			var has := minf(float(counts[si]) / float(need), float(pieces[si]) / whole if si != basin_idx else 1.0)
+			if has < least:
+				least = has
 				poor = si
 		if poor < 0:
 			break
@@ -799,7 +1120,11 @@ func _build_biomes() -> Dictionary:
 				locked[o] = 1
 		stats["biomes_patched"] = int(stats.get("biomes_patched", 0)) + 1
 
+	var usual_k := k
 	k = _lay_overlays(win, k, all, enabled, user_w)
+	_wear_back(win, k, usual_k, basin_idx, hold, odd_ones)
+	_whole_pieces(win, k, usual_k, basin_idx, hold, 3.0)
+	_whole_pieces(win, k, usual_k, basin_idx, hold, 1.6)   # what is still cut short may ask of the smaller lands too
 
 	# Blend: box blur of the one-hot field over biomes.edge_blend_m, then bytes that add up to 255.
 	var rad := maxi(1, int(roundf(clampf(float(knobs.get("biome_edge_blend_m", 48.0)), 8.0, 256.0) / (2.0 * cell))))
@@ -848,9 +1173,8 @@ func _build_biomes() -> Dictionary:
 
 ## Overlay biomes (inputs.overlays) laid over their hosts, one ragged patch each: whether one comes is a draw against
 ## OVERLAY_P x biomes.overlay_rate cubed (none at 0, now and then a wide valley has one at 1, nearly every valley one or
-## two at 2). A patch keeps out of the basin's reach and off the bounds. A valley of the usual size has no room for a full
-## patch between the two: over 1 the patch is made to fit, up to 1 it stays away, as it did before the rule was read.
-## Returns the new count of biomes.
+## two at 2); some have a chance of their own (rules biomes.overlay_p: a desert mostly has its oasis). A patch keeps out of the
+## basin's reach and off the bounds, and is made to fit between the two. Returns the new count of biomes.
 const OVERLAY_P := 0.12
 const OVERLAY_KEY := 40                # this draw's keys in the biome stream
 
@@ -860,6 +1184,7 @@ func _lay_overlays(win: PackedInt32Array, k: int, all: bool, enabled: Array, use
 		return k
 	var taken := {}                        # node -> overlay index
 	var come: Array = []
+	var own_p: Dictionary = (rules["biomes"] as Dictionary).get("overlay_p", {})
 	var clear_m := basin_half * float((rules["biomes"] as Dictionary)["basin_reach_frac"]) + 80.0
 	for oi in (_overlays as Array).size():
 		var ov: Dictionary = _overlays[oi]
@@ -867,7 +1192,7 @@ func _lay_overlays(win: PackedInt32Array, k: int, all: bool, enabled: Array, use
 		if bool(ov.get("asked", false)) and rate <= 1.0:
 			continue
 		var w := clampf(float(user_w.get(id, 1.0)), 0.0, 10.0)
-		if (not all and not enabled.has(id)) or _f01(RealmRng.STREAM_WG_BIOMES, OVERLAY_KEY, oi) >= OVERLAY_P * rate * rate * rate * w:
+		if (not all and not enabled.has(id)) or _f01(RealmRng.STREAM_WG_BIOMES, OVERLAY_KEY, oi) >= float(own_p.get(id, OVERLAY_P)) * rate * rate * rate * w:
 			continue
 		var hosts: Array = ov["hosts"]
 		var host_ok := PackedByteArray()
@@ -875,7 +1200,7 @@ func _lay_overlays(win: PackedInt32Array, k: int, all: bool, enabled: Array, use
 			host_ok.append(1 if hosts.has("*") or hosts.has(String(sel_defs[si]["id"])) else 0)
 		var want := int(ceilf(maxf(float(ov["max_share"]), 0.035) * float(n * n)))
 		var reach := sqrt(float(want) / 3.14159265) * cell
-		if rate > 1.0 and reach > (half - clear_m) * 0.34:
+		if reach > (half - clear_m) * 0.34:
 			reach = maxf((half - clear_m) * 0.34, 60.0)
 			want = int(3.14159265 * reach * reach / (cell * cell))
 		var fray := LatticeNoise.new(seed, RealmRng.STREAM_WG_BIOMES, OVERLAY_KEY + 1 + oi, half, 160.0)

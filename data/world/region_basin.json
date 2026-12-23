@@ -6,6 +6,8 @@
   "half_m": 256.0,
   "skirt_m": 64.0,
   "biome": "temperate_meadow",
+  "preset_lands": ["deepwood", "highland_moor", "steppe"],
+  "home_lands": {"frozen": ["taiga"], "cold": ["highland_moor", "birch_hills"], "warm": ["olive_terraces", "laurel_forest"], "hot": ["savanna", "cactus_scrub"]},
   "segs_per_span": 8,
   "hub_radius_m": 54.0,
   "hub_ground_y": 3.25,

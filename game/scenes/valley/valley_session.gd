@@ -71,10 +71,17 @@ var world_seed: int = 1
 ## field was played on the ground of its own world_seed and keeps that.
 const HOME_LAND := 1
 var home_land_seed: int = HOME_LAND
+## What that ground wears in this world's climate (HomeLand): "" the temperate meadow it was made in, else a land's id. Decided when a
+## journey is begun; a save without the field keeps the meadow it was played on.
+const HomeLandT := preload("res://world/region/home_land.gd")
+var home_land := ""
+## Whether this journey was begun when places had a land of their own (LandOf); one from before keeps the words it had.
+var lands_told := true
+const LandOf := preload("res://world/region/land_of.gd")
 ## Which state of the home valley's ground a save was made on. Whoever changes that ground raises it by one in the same commit and
 ## names his squares in ValleySitePlan.MOVED_GROUND. A save with a lower number (none = 0: every journey released up to 2026-12-22)
 ## has who and what stood there set on the ground of today, once (ValleyWorld.settled); the next save carries this number.
-const GROUND_REV := 1
+const GROUND_REV := 2
 var ground_rev: int = GROUND_REV               # what a save writes
 var saved_ground_rev: int = GROUND_REV         # what the save this journey was loaded from said
 var jump_in_year: int = 2
@@ -242,6 +249,7 @@ func _rebuild_subsystems(seed_val: int) -> void:
 	_register_session_subsystems()
 	DungeonBarrowSave.register(self)  # WS8b: the barrow's occupants (DUNG), applied when ValleyWorld mounts the barrow
 	OrientationLine.register(self)  # prod-quest: the orientation questline "The Road In" (PLYR, per slot)
+	RegionLay.register(self)  # what the country was laid from, kept with the save (TRVL "region_lay")
 	SiteDungeonSave.register(self)  # site dungeons: per-site + per-slot state (DUNG "site_dungeons")
 	_bind_theme_exchange()  # B5: the rebuilt market follows the theme's exchange rule
 	site_dungeon_roster = {}
@@ -515,6 +523,8 @@ func m9_m11_m13_status(player_slot: int = 0) -> Dictionary:
 ## A surface biome as the journey sees it: the journey's world.climate biome when the realm's rules set one (the
 ## weather already lives there), else `world_biome` unchanged (lane c-config; the HUD's bind context uses it).
 func surface_biome(world_biome: String) -> String:
+	if lands_told or home_land != "":      # Belorgard wears a land of this climate; round it every land has its own weather
+		return LandOf.home(self) if world_biome in ["", LandOf.MEADOW] else world_biome
 	var climate := _JourneyKnobs.weather_biome(_JourneyKnobs.overrides_of(self))
 	return climate if climate != "" else world_biome
 
@@ -522,6 +532,10 @@ func surface_biome(world_biome: String) -> String:
 ## The biome the active hamlet lives under: the journey's world.climate when the realm's rules set one (lane
 ## c-config: one valley, one climate; JourneyKnobs.CLIMATE_WEATHER), else the hamlet's own from the ValleyMap.
 func active_hamlet_biome() -> String:
+	if lands_told:
+		return LandOf.here(self)
+	if home_land != "":
+		return home_land
 	var climate := _JourneyKnobs.weather_biome(_JourneyKnobs.overrides_of(self))
 	if climate != "":
 		return climate
@@ -535,16 +549,15 @@ func active_hamlet_biome() -> String:
 
 
 ## Synchronizes authoritative WeatherClimateSim to the active hamlet biome & Chronicle tick.
+## `exact`: the biome named is the land stood on, looked up by the ground itself (a meadow of the country is one).
 ## Preserves active manual weather override when `preserve_override == true` on surface biomes.
-func sync_weather_to_world(biome_override: String = "", tick_override: int = -1, preserve_override: bool = true) -> Dictionary:
+func sync_weather_to_world(biome_override: String = "", tick_override: int = -1, preserve_override: bool = true, exact := false) -> Dictionary:
 	var target_biome := biome_override.strip_edges().to_lower()
 	if target_biome == "":
 		target_biome = active_hamlet_biome()
-	elif weather_sim != null and not bool(weather_sim.get_biome_meta(target_biome).get("surface_precipitation_blocked", false)):
+	elif not exact and weather_sim != null and not bool(weather_sim.get_biome_meta(target_biome).get("surface_precipitation_blocked", false)):
 		# A surface biome (the valley world's own) lives under the journey's climate; underground ones keep theirs.
-		var climate := _JourneyKnobs.weather_biome(_JourneyKnobs.overrides_of(self))
-		if climate != "":
-			target_biome = climate
+		target_biome = surface_biome(target_biome)
 	var target_tick := tick_override if tick_override >= 0 else _current_chronicle_tick()
 	if weather_sim == null:
 		weather_sim = WeatherClimateSim.new(world_seed, target_biome, target_tick, true)
@@ -813,6 +826,9 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	# Decided once, here, and then only read: the switch may have moved when the save is opened. A journey begun with the country
 	# on stands on its own seed for now, because the country's plan meets the valley's rim by it.
 	home_land_seed = int(opts.get("home_land_seed", world_seed if _DataRoot.country_on() else HOME_LAND))
+	var land_word := String(opts.get("home_land", HomeLandT.begin(preset_name, own_rules, overrides, world_seed)))
+	lands_told = land_word != "?"          # "?": on the road in a journey from before the word
+	home_land = HomeLandT.known(land_word)
 	var adopt_person := maxi(0, int(opts.get("adopt_person", 0)))
 	var bg_in: Dictionary = (opts.get("background") as Dictionary).duplicate(true) if opts.get("background") is Dictionary else {}
 
@@ -3293,6 +3309,8 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	if not _valley_adapter.restored_shared:
 		saved_ground_rev = 0
 		home_land_seed = world_seed      # a save from before the valley kept its own state
+		home_land = ""
+		lands_told = false
 	var env: Dictionary = res.get("envelope", {})
 	var hdr_after: Dictionary = env.get("header", {})
 	if _valley_adapter.restored_theme_id != "":
@@ -3805,16 +3823,18 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			"voxel_summary": _session.last_voxel_state_summary.duplicate(true),
 			"valley_map": _session.valley_map.to_dict(),
 		}
+		if _session.lands_told:                # a journey from before the word goes on without it
+			out["home_land"] = _session.home_land
 		if _session.rules_kept:
 			out["own_rules"] = _session.own_rules.duplicate(true)
 		if _session.weather_sim != null:
 			out["weather_state"] = _session.weather_sim.export_state_dict(true)
 		if _session.m9_world != null and not _session.m9_world.active_slots().is_empty():
-			out["m9_world_json"] = _session.m9_world.save_json()
+			out["m9_world_json"] = RealmRng.json_text(_session.m9_world.to_dict(true))
 		if _session.m9_spell_bridge != null:
-			out["m9_bridge_json"] = RealmRng.canonical_json(_session.m9_spell_bridge.export_state_dict())
+			out["m9_bridge_json"] = RealmRng.json_text(_session.m9_spell_bridge.export_state_dict())
 		if _session.livelihoods != null and not _session.livelihoods.slot_ids().is_empty():
-			out["livelihoods_json"] = RealmRng.canonical_json(_session.livelihoods.export_state_dict())
+			out["livelihoods_json"] = RealmRng.json_text(_session.livelihoods.export_state_dict())
 		if _session.maritime_sim != null:
 			out["maritime_state"] = _session.maritime_sim.export_state_dict(true)
 		elif not _session._staged_maritime_state.is_empty():
@@ -3874,6 +3894,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		_session.own_rules = (vs.get("own_rules", {}) as Dictionary).duplicate(true)
 		_session.world_seed = int(vs.get("world_seed", _session.world_seed))
 		_session.home_land_seed = int(vs.get("home_land_seed", _session.world_seed))
+		_session.home_land = HomeLandT.known(String(vs.get("home_land", "")))
+		_session.lands_told = vs.has("home_land")
 		_session.saved_ground_rev = int(vs.get("ground_rev", 0))
 		restored_shared = true
 		_session.jump_in_year = int(vs.get("jump_in_year", _session.jump_in_year))
@@ -4042,6 +4064,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 					return "TRVL.gather_state[%s].items must be a Dictionary" % str(gk)
 		if vs.has("preset_name") and not (vs["preset_name"] is String):
 			return "TRVL.preset_name must be a String"
+		if vs.has("home_land") and not (vs["home_land"] is String):
+			return "TRVL.home_land must be a String"
 		if vs.has("own_rules") and not (vs["own_rules"] is Dictionary):
 			return "TRVL.own_rules must be a Dictionary"
 		if vs.has("journey") and not (vs["journey"] is Dictionary):

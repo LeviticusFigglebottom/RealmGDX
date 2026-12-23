@@ -27,16 +27,80 @@
     }
   ],
   "placement": {
+    "alpine": {
+      "temperature_c": [
+        -18,
+        6
+      ],
+      "rainfall": [
+        0.3,
+        0.9
+      ],
+      "elevation_m": [
+        640,
+        3000
+      ]
+    },
+    "crystal_barrens": {
+      "temperature_c": [
+        -18,
+        25
+      ]
+    },
     "desert_dunes": {
       "temperature_c": [
         22,
         40
+      ],
+      "rainfall": [
+        0.0,
+        0.24
       ]
     },
     "fen": {
       "temperature_c": [
         -2,
         12
+      ],
+      "elevation_m": [
+        0,
+        240
+      ],
+      "rainfall": [
+        0.68,
+        1.0
+      ]
+    },
+    "birch_hills": {
+      "temperature_c": [
+        -3,
+        10
+      ]
+    },
+    "highland_moor": {
+      "temperature_c": [
+        -2,
+        9
+      ]
+    },
+    "pine_upland": {
+      "temperature_c": [
+        -4,
+        9
+      ]
+    },
+    "lakeland": {
+      "temperature_c": [
+        -2,
+        14
+      ],
+      "elevation_m": [
+        0,
+        320
+      ],
+      "rainfall": [
+        0.5,
+        0.95
       ]
     },
     "jungle": {
@@ -69,6 +133,12 @@
       "elevation_m": [
         0,
         800
+      ]
+    },
+    "taiga": {
+      "temperature_c": [
+        -13,
+        3
       ]
     },
     "tundra": {

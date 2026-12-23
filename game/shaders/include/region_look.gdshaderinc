@@ -2,13 +2,17 @@
 // `region_look` on: Belorgard's materials never set it, so its ground and water draw exactly as before.
 // look_map: one RGBA8 texel per few metres over the open pages: R = biome slot a, G = slot b, B = toward b, A = Belorgard.
 // look_pal: one row per slot (+ Belorgard's default row last), linear colours: 0..87 material*4+shade, 88.. patch shades,
-// 132.. strata, 140.. earth, 143 water shallow, 144 deep, 145 snow, 146/147 parameters, 148.. riser references.
+// 132.. strata, 140.. earth, 143 water shallow, 144 deep, 145 snow, 146/147 parameters, 148.. riser references, 151 the bare
+// skin (grass, ripples, cracks, ice), 152 how the beds lie (tilt, warp, uneven, dirt), 153 (snow least, most, wet
+// hollows, scars of bare rock in the turf), 154 dirt (alpha: how far open ground takes the colour of the bed under it).
 
 uniform bool region_look = false;
 uniform sampler2D look_map : filter_nearest, repeat_disable;
 uniform sampler2D look_pal : filter_nearest, repeat_disable;
 uniform vec4 look_rect = vec4(0.0, 0.0, 4.0, 1.0);   // origin x, origin z, metres per texel, texels a side
-uniform int look_def_row = 0;
+uniform int look_def_row = 0;                         // Belorgard's own tables: what every baked colour is measured by
+uniform int look_home_row = -1;                       // the row Belorgard's basin is drawn in where the world's climate is not its own; -1 = look_def_row's, as baked
+uniform bool look_home_only = false;                  // Belorgard's own chunks: no map is read, all of it lies in look_home_row
 uniform float look_dither = 0.55;
 uniform float look_grain = 1.5;
 
@@ -32,15 +36,77 @@ vec4 lk_texel(ivec2 i) {
 	return texelFetch(look_map, clamp(i, ivec2(0), ivec2(n - 1)), 0);
 }
 
+// Where snow drifts and where the wind keeps the ground bare, 0..1. Plain sines, so that a tree asks the very same drift
+// (RegionBiomeLook.drift_at): the two must stay alike.
+float lk_drift(vec2 p) {
+	return 0.5 + 0.22 * sin(p.x * 0.115 + 2.1 * sin(p.y * 0.047 + 0.6)) + 0.19 * sin(p.y * 0.141 + 1.8 * sin(p.x * 0.063 + 2.0))
+		+ 0.11 * sin((p.x + p.y) * 0.33 + 1.3 * sin(p.x * 0.21 - p.y * 0.17));
+}
+
+// How much of slot s's ground snow covers at p, before drifts: more the higher the land, less under trees and on a steep bank.
+float lk_snow_much(int s, float y, bool wood, float steep) {
+	vec4 pa = lk_pal(s, 146);
+	vec2 sw = lk_pal(s, 153).rg;
+	return mix(sw.x, sw.y, smoothstep(pa.x - pa.y, pa.x + pa.y, y)) - (wood ? 0.14 : 0.0) - 0.7 * smoothstep(0.45, 1.3, steep);
+}
+
+// ... and on something standing there: only where the ground has some, so no roof is white in a green valley.
+float lk_snow_on(int s, float y, float more) {
+	float much = lk_snow_much(s, y, false, 0.0);
+	return much + more * smoothstep(0.08, 0.30, much);
+}
+
+// Snow on level open ground at wp, 0..1, as the ground there draws it (RegionBiomeLook.snow_at): for what stands on it.
+// `more` = how much more of it stays there than on the ground (a roof: no one treads it, nothing thaws it from below).
+float look_snow_on(vec3 wp, float more) {
+	float home = 0.0;
+	if (look_home_row >= 0 && lk_pal(look_home_row, 1).a > 1.5 && lk_pal(look_home_row, 147).w > 0.5) {
+		home = smoothstep(-0.05, 0.05, lk_snow_on(look_home_row, wp.y, more) * 1.3 - 0.15 - lk_drift(wp.xz));
+	}
+	if (look_home_only) {
+		return home;
+	}
+	vec4 tx = lk_texel(ivec2(floor((wp.xz - look_rect.xy) / look_rect.z)));
+	float acc = 0.0;
+	for (int k = 0; k < 2; k++) {
+		int s = int((k == 0 ? tx.r : tx.g) * 255.0 + 0.5);
+		if (lk_pal(s, 1).a > 1.5 && lk_pal(s, 147).w > 0.5) {
+			acc += (k == 0 ? 1.0 - tx.b : tx.b) * smoothstep(-0.05, 0.05, lk_snow_on(s, wp.y, more) * 1.3 - 0.15 - lk_drift(wp.xz));
+		}
+	}
+	return mix(acc, home, tx.a);
+}
+
+float look_snow(vec3 wp) {
+	return look_snow_on(wp, 0.0);
+}
+
+// The colour of the rock's bed at p: beds dip, bend, swell and pinch out, and no run of eight comes twice in the same order.
+vec3 lk_bed(int s, vec3 p, float band, int cnt, bool layers) {
+	vec4 bd = lk_pal(s, 152);
+	float lie = p.y + bd.x * dot(p.xz, vec2(0.83, 0.56)) + (lk_n(p.xz / 46.0) - 0.5) * bd.y * 2.0 + (lk_n(p.xz / 11.0) - 0.5) * bd.y * 0.35;
+	float b = lie / max(band, 0.25);
+	b += bd.z * (lk_n(vec2(b * 0.41, 1.7)) - 0.5) * 2.0 + (lk_n(vec2(p.x + p.z, p.y * 2.0) * 0.8) - 0.5) * 0.22;
+	float n = floor(b);
+	float cyc = floor(n / float(cnt));
+	int k = layers ? int(mod(n + floor(lk_h(vec2(cyc, 5.3)) * float(cnt)) * step(0.001, bd.z), float(cnt))) : int(lk_h(vec2(n, 3.7)) * float(cnt));
+	vec3 col = lk_pal(s, 132 + k).rgb;
+	if (bd.w > 0.0 && lk_h(vec2(n, 9.1)) < bd.w) {        // a line of dirt on the bed's foot, thick here and gone there
+		float th = 0.34 * smoothstep(0.30, 0.75, lk_n(vec2((p.x - p.z) * 0.13, n * 3.1)));
+		col = mix(col, lk_pal(s, 154).rgb, (1.0 - smoothstep(th * 0.6, th + 0.02, b - n)) * step(0.01, th) * 0.85);
+	}
+	return col * (1.0 + bd.z * 0.26 * (lk_n(vec2((p.x + p.z) * 0.7, p.y * 0.10)) - 0.5));      // weather runs down the face
+}
+
 // Slot s's target for a surface: face 0 = top of material ms, 1 = rock riser, 2 = earth riser, 3 = turf lip.
-vec3 lk_slot(int s, int ms, int face, vec3 wp) {
+// `steep` = rise over run; `white` = how much snow lies there.
+vec3 lk_slot(int s, int ms, int face, vec3 wp, float steep, out float white) {
+	white = 0.0;
 	vec4 pb = lk_pal(s, 147);
 	if (face == 1) {
 		vec4 pa = lk_pal(s, 146);
 		int cnt = max(int(pb.z + 0.5), 1);
-		float band = floor(wp.y / max(pa.z, 0.25));
-		int k = pa.w > 0.5 ? int(mod(band, float(cnt))) : int(lk_h(vec2(band, 3.7)) * float(cnt));
-		return lk_pal(s, 132 + k).rgb;
+		return lk_bed(s, wp, pa.z, cnt, pa.w > 0.5);
 	}
 	if (face == 2) {
 		return lk_pal(s, 140 + int(mod(floor(wp.y * 2.0), 3.0))).rgb;
@@ -57,10 +123,20 @@ vec3 lk_slot(int s, int ms, int face, vec3 wp) {
 	if (pa0.w > 0.5 && (mat == 12 || mat == 13)) {
 		// Layered rock (badlands, desert, ash): bare tops take the band of their height, at the shade's tone.
 		int cnt = max(int(pb.z + 0.5), 1);
-		vec3 st = lk_pal(s, 132 + int(mod(floor(wp.y / max(pa0.z, 0.25)), float(cnt)))).rgb;
+		vec3 st = lk_bed(s, wp, pa0.z, cnt, true);
 		vec3 lw = vec3(0.2126, 0.7152, 0.0722);
 		float tone = dot(c.rgb, lw) / max(dot(lk_pal(s, mat * 4).rgb, lw), 0.0001);
 		c.rgb = st * tone / 0.8 * 0.85;
+	}
+	float through = lk_pal(s, 154).a;
+	if (through > 0.0 && mat != 12 && mat != 13 && mat != 3) {
+		c.rgb = mix(c.rgb, lk_bed(s, wp, pa0.z, max(int(pb.z + 0.5), 1), true) * 1.06, through * smoothstep(0.25, 0.6, m2));
+	}
+	float scars = lk_pal(s, 153).a;
+	if (scars > 0.0 && mat < 4) {
+		// The rock lies close under the turf: where feet and rain have opened it, it shows.
+		float w = lk_n(wp.xz / 13.0 + 60.0) * 0.55 + lk_n(wp.xz / 3.1 - 9.0) * 0.33 + lk_n(wp.xz * 1.9) * 0.12 + 0.55 * steep;
+		c.rgb = mix(c.rgb, lk_pal(s, 48 + (ms - mat * 4)).rgb, smoothstep(0.0, 0.035, w - (0.98 - scars)));
 	}
 	vec4 pl = lk_pal(s, 88 + mat * 2);
 	if (pl.a > 0.5) {
@@ -72,34 +148,37 @@ vec3 lk_slot(int s, int ms, int face, vec3 wp) {
 	}
 	vec3 col = c.rgb * (1.0 + (m2 - 0.5) * pb.y);
 	if (c.a > 1.5 && pb.w > 0.5) {
-		vec4 pa = lk_pal(s, 146);
-		float sn = lk_n(wp.xz / 7.0);
-		float f = smoothstep(pa.x - pa.y, pa.x + pa.y, wp.y + (sn - 0.5) * pa.y);
+		// It lies in drifts, with a frayed rim.
+		float f = smoothstep(-0.05, 0.05, lk_snow_much(s, wp.y, mat == 3, steep) * 1.3 - 0.15 - lk_drift(wp.xz) + (lk_n(wp.xz * 1.3) - 0.5) * 0.16 + (lk_n(wp.xz * 5.0) - 0.5) * 0.06);
 		col = mix(col, lk_pal(s, 145).rgb * (0.94 + 0.02 * float(3 - (ms - mat * 4))), f);
+		white = f;
 	}
 	return col;
 }
 
 // The cell colour `base` (mesher colour with baked AO) recoloured for the biomes at wp. kind = UV.y (surface kind).
-vec3 look_recolour(vec3 base, int ms, vec3 wp, vec3 nrm, float kind) {
+// `white` = how much snow lies there.
+vec3 look_ground(vec3 base, int ms, vec3 wp, vec3 nrm, float kind, out float white) {
 	int face = 0;
 	vec3 ref;
-	if (nrm.y > 0.5) {
+	white = 0.0;
+	float steep = nrm.y > 0.04 ? length(nrm.xz) / nrm.y : 0.0;
+	if (nrm.y > 0.04) {
 		int mat = ms / 4;
 		// Setts, flags, kerb and yards are built work: Belorgard's own colours everywhere.
 		if (mat == 7 || mat == 8 || mat == 17 || mat == 19 || mat == 20) {
 			return base;
 		}
 		ref = lk_pal(look_def_row, ms).rgb;
-	} else if (abs(nrm.y) < 0.5 && kind - floor(kind + 0.05) > 0.1) {
+	} else if (abs(nrm.y) <= 0.04 && kind - floor(kind + 0.05) > 0.1) {
 		ref = lk_pal(look_def_row, ms).rgb;      // a small step: its own top's colour (VoxelTerrainMesher._emit_riser, soft)
-	} else if (abs(nrm.y) < 0.5 && kind > 1.5 && kind < 2.5) {
+	} else if (abs(nrm.y) <= 0.04 && kind > 1.5 && kind < 2.5) {
 		face = 1;
 		ref = lk_pal(look_def_row, 148).rgb;
-	} else if (abs(nrm.y) < 0.5 && kind > 5.5 && kind < 6.5) {
+	} else if (abs(nrm.y) <= 0.04 && kind > 5.5 && kind < 6.5) {
 		face = 2;
 		ref = lk_pal(look_def_row, 149).rgb;
-	} else if (abs(nrm.y) < 0.5 && kind > 9.5 && kind < 10.5) {
+	} else if (abs(nrm.y) <= 0.04 && kind > 9.5 && kind < 10.5) {
 		face = 3;
 		ref = lk_pal(look_def_row, ms).rgb * 0.74;
 	} else {
@@ -109,6 +188,14 @@ vec3 look_recolour(vec3 base, int ms, vec3 wp, vec3 nrm, float kind) {
 	// edge, where the interpolated colour runs off to black, blue or white: held to what the mesher can bake.
 	vec3 shade_k = clamp(base / max(ref, vec3(0.0001)), vec3(face == 0 ? 0.35 : 0.2), vec3(face == 0 ? 1.15 : 2.2));
 	base = shade_k * ref;
+	float home_white = 0.0;
+	if (look_home_row >= 0) {
+		base = shade_k * lk_slot(look_home_row, ms, face, wp, steep, home_white);
+	}
+	if (look_home_only) {
+		white = home_white;
+		return base;
+	}
 	vec2 g = (wp.xz - look_rect.xy) / look_rect.z - 0.5;
 	ivec2 i0 = ivec2(floor(g));
 	vec2 f = fract(g);
@@ -123,16 +210,58 @@ vec3 look_recolour(vec3 base, int ms, vec3 wp, vec3 nrm, float kind) {
 		float t = tx.b;
 		float td = clamp(t + (gn - 0.5) * look_dither * min(1.0, 8.0 * t * (1.0 - t)), 0.0, 1.0);
 		td = smoothstep(0.25, 0.75, td);
-		vec3 tgt = mix(lk_slot(a, ms, face, wp), lk_slot(b, ms, face, wp), td);
+		vec3 tgt = vec3(0.0);
+		float sn;
+		if (td < 0.999) {
+			tgt = lk_slot(a, ms, face, wp, steep, sn) * (1.0 - td);
+			white += sn * (1.0 - td) * (1.0 - tx.a) * wgt;
+		}
+		if (td > 0.001) {
+			tgt += lk_slot(b, ms, face, wp, steep, sn) * td;
+			white += sn * td * (1.0 - tx.a) * wgt;
+		}
 		vec3 col = shade_k * tgt;
 		acc += mix(col, base, tx.a) * wgt;
+		white += home_white * tx.a * wgt;
 	}
 	return acc;
+}
+
+vec3 look_recolour(vec3 base, int ms, vec3 wp, vec3 nrm, float kind) {
+	float white;
+	return look_ground(base, ms, wp, nrm, kind, white);
+}
+
+// What grows or does not grow at xz: x = how much of the ground's tint is turf's, y = wind ripples, z = dried cracks, w = ice.
+// Belorgard is all turf.
+// `damp` = how much of its hollows stands under water.
+vec4 look_skin(vec2 xz, out float damp) {
+	vec4 hs = look_home_row >= 0 ? lk_pal(look_home_row, 151) : vec4(1.0, 0.0, 0.0, 0.0);
+	float hd = look_home_row >= 0 ? lk_pal(look_home_row, 153).b : 0.0;
+	if (look_home_only) {
+		damp = hd;
+		return hs;
+	}
+	vec4 tx = lk_texel(ivec2(floor((xz - look_rect.xy) / look_rect.z + (vec2(lk_h(floor(xz * 2.0)), lk_h(floor(xz * 2.0) + 7.0)) - 0.5))));
+	vec4 sk = mix(lk_pal(int(tx.r * 255.0 + 0.5), 151), lk_pal(int(tx.g * 255.0 + 0.5), 151), tx.b);
+	damp = mix(lk_pal(int(tx.r * 255.0 + 0.5), 153).b, lk_pal(int(tx.g * 255.0 + 0.5), 153).b, tx.b);
+	damp = mix(damp, hd, tx.a);
+	return mix(sk, hs, tx.a);
 }
 
 // Water tints for the biomes at wp (shallow, deep), mixed toward the material's own where Belorgard holds. Returns
 // (clarity 0..1, 1 where the biome has snow: its slack water freezes at the edge).
 vec2 look_water(vec2 xz, inout vec3 shallow, inout vec3 deep) {
+	vec2 home = vec2(0.7, 0.0);
+	if (look_home_row >= 0) {
+		shallow = lk_pal(look_home_row, 143).rgb;
+		vec4 hd = lk_pal(look_home_row, 144);
+		deep = hd.rgb;
+		home = vec2(hd.a, lk_pal(look_home_row, 147).w);
+	}
+	if (look_home_only) {
+		return home;
+	}
 	vec2 g = (xz - look_rect.xy) / look_rect.z - 0.5;
 	ivec2 i0 = ivec2(floor(g));
 	vec2 f = fract(g);
@@ -149,7 +278,7 @@ vec2 look_water(vec2 xz, inout vec3 shallow, inout vec3 deep) {
 		vec4 da = lk_pal(a, 144);
 		vec4 db = lk_pal(b, 144);
 		vec3 dp = mix(da.rgb, db.rgb, tx.b);
-		more += mix(vec2(mix(da.a, db.a, tx.b), mix(lk_pal(a, 147).w, lk_pal(b, 147).w, tx.b)), vec2(0.7, 0.0), tx.a) * wgt;
+		more += mix(vec2(mix(da.a, db.a, tx.b), mix(lk_pal(a, 147).w, lk_pal(b, 147).w, tx.b)), home, tx.a) * wgt;
 		s_acc += mix(sh, shallow, tx.a) * wgt;
 		d_acc += mix(dp, deep, tx.a) * wgt;
 	}
