@@ -21,7 +21,7 @@ import au_kit as k  # noqa: E402
 
 FOLDER = {"music": "music", "amb": "amb", "loop": "sfx", "sfx": "sfx"}
 CLICK = 0.02                 # a one-shot that begins or ends above this share of full scale clicks
-LANES = ("moment_sounds.json", "place_sounds.json", "people_sounds.json", "score_sounds.json")      # the manifests held to the plan
+LANES = ("moment_sounds.json", "place_sounds.json", "people_sounds.json", "score_sounds.json", "deed_sounds.json")      # the manifests held to the plan
 
 
 def faults(x: np.ndarray, kind: str, plan: dict) -> tuple[dict, list[str]]:
