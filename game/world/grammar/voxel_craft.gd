@@ -274,9 +274,10 @@ func _add_poles(p: Pen, mesh: ArrayMesh, col: PackedVector3Array) -> void:
 		var rb: float = q[4]
 		var d := (b - a).normalized()
 		var side := d.cross(Vector3.UP if absf(d.y) < 0.9 else Vector3.RIGHT).normalized()
-		for s in 6:
-			var u0 := side.rotated(d, TAU * (float(s) - 0.5) / 6.0)
-			var u1 := side.rotated(d, TAU * (float(s) + 0.5) / 6.0)
+		var sides := 6 if ra < 3.5 else 12                 # a shaft; a tree's trunk is rounder
+		for s in sides:
+			var u0 := side.rotated(d, TAU * (float(s) - 0.5) / float(sides))
+			var u1 := side.rotated(d, TAU * (float(s) + 0.5) / float(sides))
 			var out := (u0 + u1).normalized()
 			var cc := fm.col(String(group), VoxelVolume.hash3(s, i, p.sd + 3))
 			var m2 := Vector2(a.x + b.x, a.z + b.z) * 0.5 * S
@@ -1008,7 +1009,7 @@ func _wall_run(p: Pen, x0: int, z0: int, x1: int, z1: int, h := 15) -> void:
 						continue
 					var id: int = joint if gap or bed else int(tones[int(tone * tones.size())])
 					var m := VoxelVolume.hash3(floori((x + 200) / 5.0), sd, floori((z + 200) / 5.0))
-					if d > 1.8 and float(yy) < m * 7.0 - 1.6:
+					if d > 1.8 and yy >= 1 and float(yy) < m * 6.0 - 2.2 + 1.5 * VoxelVolume.hash3(x, yy, z):      # never the lowest: the footing draws that down the bank
 						id = moss[int(VoxelVolume.hash3(x, yy, z) * moss.size())]
 					_wall_set(p, x, yy, z, id)
 			var cap: Array = laid[courses.size() * 2]
