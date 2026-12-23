@@ -9,7 +9,7 @@
   "_ingredients": "What some things in the pot add on top of their part in its quality: warm spice heats the blood, honey lasts.",
   "ingredients": {"spice.warm": {"warmth": 1.6}, "honey": {"hours": 1.3}},
   "doneness": {"done": 1.0, "overdone": 0.7, "underdone": 0.5, "raw": 0.5, "burnt": 0.0},
-  "_spoil": "CraftProfile.compute_freshness over the days since it was cooked; the pack counts as a cool place.",
+  "_spoil": "How a dish keeps: by the days since it was cooked; the pack counts as a cool place.",
   "ambient_c": 10.0,
   "freshness": {"fresh": 1.0, "stale": 0.8, "turning": 0.45, "spoiled": 0.0},
   "_queasy": "Eating a spoilt dish (cooking.json, spoilage.sickness: queasy, stamina comes back slower for 2 hours). Always, not by a draw, and half as hard as the table's x0.5: the card has said so beforehand.",

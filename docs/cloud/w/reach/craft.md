@@ -238,7 +238,10 @@ Branch `claude/cloud-w-table`. Checked headless only; nothing here was seen.
 
 ### Before
 
-- A dish in the pack could be eaten, but its profile's buffs were never read (`_consume_ledger_item` looked for a key `buff`
+- "Eat" on the pack's page did nothing at all: the page was never given the body (`gear_host` reached no hub), so the thing was
+  gone, with no notice, no health and no hunger met; bread and draughts too, and "Lay down" was missing there. The quick bar
+  worked. `ValleyEconomyBinding.hub_ctx` gives it now.
+- A dish could be eaten from the quick bar, but its profile's buffs were never read (`_consume_ledger_item` looked for a key `buff`
   that no dish has), it fed half a point of hunger, and it never went off (`condition.freshness` stayed 255). The hatch's hot
   meal wrote a `cooked_buff`, which acted only in a `player.needs = full` journey and was shown nowhere.
 - Gear did wear: every blow that lands or is taken costs a hit (`ValleyGear`), and worn, damaged and broken pieces do less.
@@ -258,7 +261,7 @@ Branch `claude/cloud-w-table`. Checked headless only; nothing here was seen.
   towns' inns' too.
 - **It goes off** by the days since it was cooked (`CraftProfile.compute_freshness`, a cool pack): a stew in a day and a half,
   a pie or a loaf in more than a week. Stale and turning it does less. Spoilt it feeds nobody and he is queasy for two hours
-  (stamina a quarter slower); with the needs full it can give the ague, as before. No keeper buys it.
+  (stamina comes back a quarter slower: CRAFTING's "queasy", always and milder instead of by a draw); with the needs full it can give the ague, as before. No keeper buys it.
 - **Eat it** in the pack (`Eat`), from the quick bar, or off the kitchen's card ("Eat your stew").
 
 ### Now: mending
@@ -277,6 +280,7 @@ On the forge's card, "Mend worn gear" (`MendRules`, `data/ai/valley_mend.json`, 
 
 - The other buffs of CRAFTING section 9 (hearty, fortified, clear head, soothing) and palate fatigue: no rule in the walked
   world reads them yet. A dish that has gone stale still sells at its full worth until it is spoilt.
+- The tag of a spoilt dish still counts what it would have filled ("Fills you"), above the words that say not to eat it.
 - Dishes do not show their state on the pack's picture, only in words.
 
 ### Photograph (PC, GPU)
