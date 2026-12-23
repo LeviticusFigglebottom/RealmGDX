@@ -88,6 +88,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 	WalkRound.town(nav)
 	table = ResidentScheduleTable.new(world_seed, true)
 	AwayTown.recast(table, valley)   # cloud Y: another town's posts are kept by its own people
+	ValleyLivesLife.open_town(valley, table)      # cloud X lives: whoever has a post now, with their name and look
 	var gen_names: Array = []
 	for tp: Dictionary in table.people:
 		gen_names.append(String(tp["name"]))

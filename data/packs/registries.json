@@ -3593,6 +3593,23 @@
    ]
   },
   {
+   "id": "ai.town_lives",
+   "match": "ai/town_lives.json",
+   "collections": [
+    {
+     "path": "relations",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "sex",
+      "age",
+      "word"
+     ]
+    }
+   ]
+  },
+  {
    "id": "ai.valley_weave",
    "match": "ai/valley_weave.json",
    "collections": []

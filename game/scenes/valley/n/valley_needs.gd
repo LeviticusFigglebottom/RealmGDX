@@ -95,6 +95,24 @@ const L := {
 	"symptoms_seen": "You feel the fever coming on: %s",
 }
 
+
+
+## `text` with the healer's name as it is now (TownLives: Edyth may have died, and another taken the post).
+func healer_said(text: String) -> String:
+	var dl := _deeds_of_town()
+	return TownLives.renamed(dl.store.lives, HEALER_KEY, text) if dl != null and dl.store != null else text
+
+
+func _healer_gone() -> bool:
+	var dl := _deeds_of_town()
+	return dl != null and dl.store != null and (dl.store.lives.get("empty", {}) as Dictionary).has(HEALER_KEY)
+
+
+func _deeds_of_town() -> ValleyDeeds:
+	var s := _session()
+	return s.deeds if s != null else null
+
+
 var host: Node = null
 var world: ValleyWorld = null
 var visuals := true
@@ -570,7 +588,7 @@ func _advance_outbreak(day: int) -> void:
 				keys.append(a.key)
 	for ev: String in outbreak.advance(day, keys, _world_seed()):
 		if ev == "started":
-			_notice(L["outbreak_start"])
+			_notice(healer_said(L["outbreak_start"]))
 		elif ev == "ended":
 			_notice(L["outbreak_end"])
 		elif ev.begins_with("recovered:"):
@@ -598,7 +616,7 @@ func _watch_outbreak(slot: int, a: RigActor) -> void:
 			_near_sick[slot] = true
 			if cool <= 0.0:
 				_remark_cool[ag.eid] = 20.0
-				var line := SICK_LINES[posmod(ag.eid + remarks_said, SICK_LINES.size())]
+				var line := healer_said(SICK_LINES[posmod(ag.eid + remarks_said, SICK_LINES.size())])
 				remarks_said += 1
 				last_remark = "%s: %s" % [ag.speaker, line]
 				if res.gate != null:
@@ -654,6 +672,8 @@ func interact_candidates(pos: Vector3) -> Array:
 		var pt: Dictionary = _points[id]
 		if not full and String(pt["kind"]) != "healer":
 			continue     # needs not full: only the healer (she dresses wounds in every journey)
+		if String(pt["kind"]) == "healer" and _healer_gone():
+			continue     # nobody has the post today
 		var at: Vector3 = pt["pos"]
 		if Vector2(at.x - pos.x, at.z - pos.z).length() > REACH_M + 0.5:
 			continue
@@ -706,7 +726,7 @@ static func prompt_of(kind: String) -> String:
 
 
 func prompt_for(slot: int) -> String:
-	return prompt_of(String(interact_target(slot).get("kind", "")))
+	return healer_said(prompt_of(String(interact_target(slot).get("kind", ""))))
 
 
 ## The valley's key on a candidate of ours (LivingValley.use_interact_target).
@@ -856,7 +876,7 @@ func dress_wounds(slot: int) -> Dictionary:
 	var s := _session()
 	if s != null and s.surfaces != null and s.surfaces.has_player(slot):
 		s.surfaces.set_hp(slot, int(s.surfaces.player_state(slot).get("max_hp", 100)))
-	return {"ok": true, "paid": price, "line": L["dressed"]}
+	return {"ok": true, "paid": price, "line": healer_said(L["dressed"])}
 
 
 # ------------------------------------------------------------------ her talk
@@ -906,7 +926,7 @@ func talk_choice(talk: ResidentTalk, choice: String) -> Dictionary:
 	var deeds: Variant = s.get(&"deeds") if s != null else null
 	var store: Object = (deeds as Object).call(&"ensure") if deeds != null else null
 	var pid := int(talk.call(&"_player_person"))
-	var speaker := String(store.call(&"display_name", npc)) if store != null else String(L["healer_title"])
+	var speaker := String(store.call(&"display_name", npc)) if store != null else healer_said(L["healer_title"])
 	if choice == "needs:remedy":
 		_card_from_talk.call_deferred(talk, slot)
 		return {"npc": npc, "player": pid, "speaker": speaker, "lines": [], "menu": [], "closed": true, "outcome": "healer"}
@@ -994,7 +1014,7 @@ func _present_card(notice: Dictionary) -> void:
 		spec["subtitle"] = L["hatch_sub"]
 		spec["body"] = L["hatch_body"]
 	else:
-		spec["title"] = L["healer_title"]
+		spec["title"] = healer_said(L["healer_title"])
 		spec["subtitle"] = L["healer_sub"]
 		var sick := not _shown_diseases(_state(slot)).is_empty()
 		var body := String(L["healer_sick"] if sick else (L["healer_hurt"] if dressing_price(slot) > 0 else L["healer_well"]))
@@ -1031,7 +1051,7 @@ func _on_card_choice(choice_id: String) -> void:
 		choose(_card_slot, choice_id)
 		return
 	var out := choose(_card_slot, choice_id)
-	_present_card({"title": String(L["hatch_title"] if _card_kind == "hatch" else L["healer_title"]), "text": String(out.get("line", ""))})
+	_present_card({"title": String(L["hatch_title"] if _card_kind == "hatch" else healer_said(L["healer_title"])), "text": String(out.get("line", ""))})
 
 
 func _on_card_dismissed() -> void:

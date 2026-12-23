@@ -28,6 +28,7 @@
      "mount_gear.json",
      "mounts.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_clock.json",
      "valley_family.json",
      "valley_weave.json",
@@ -232,6 +233,7 @@
      "mount_gear.json",
      "mounts.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_clock.json",
      "valley_family.json",
      "valley_weave.json",
@@ -1073,6 +1075,7 @@
      "mount_gear.json",
      "mounts.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_clock.json",
      "valley_family.json",
      "valley_weave.json",
@@ -1914,6 +1917,7 @@
      "mount_gear.json",
      "mounts.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_clock.json",
      "valley_family.json",
      "valley_weave.json",
@@ -2999,6 +3003,7 @@
      "mount_gear.json",
      "mounts.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_clock.json",
      "valley_family.json",
      "valley_weave.json",
@@ -3139,6 +3144,7 @@
      "mount_gear.json",
      "mounts.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_clock.json",
      "valley_family.json",
      "valley_weave.json",
@@ -3282,6 +3288,7 @@
      "mount_gear.json",
      "mounts.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_clock.json",
      "valley_family.json",
      "valley_weave.json",
@@ -4243,6 +4250,7 @@
      "mount_gear.json",
      "mounts.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_clock.json",
      "valley_family.json",
      "valley_weave.json",
@@ -4571,6 +4579,7 @@
      "mount_gear.json",
      "mounts.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_clock.json",
      "valley_family.json",
      "valley_weave.json",
@@ -4671,6 +4680,7 @@
      "mount_gear.json",
      "mounts.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_clock.json",
      "valley_family.json",
      "valley_weave.json",
@@ -4771,6 +4781,7 @@
      "mount_gear.json",
      "mounts.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_clock.json",
      "valley_family.json",
      "valley_weave.json",
@@ -4959,6 +4970,7 @@
      "mount_gear.json",
      "mounts.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_clock.json",
      "valley_family.json",
      "valley_weave.json",
@@ -6355,6 +6367,68 @@
         }
        ]
       },
+      "burying": {
+       "landmark": "wayside_shrine",
+       "pos": [
+        88,
+        -16
+       ],
+       "frame_yaw_rad": 0.0,
+       "frame_doc": "the town's burying ground, beside the wayside shrine (docs/cloud/x/lives.md): twelve plots in two rows, stones to the north; the mourners stand round the foot of the grave (ValleyResidents, anchor graveside)",
+       "anchors": {
+        "grave": [
+         [
+          -6.0,
+          -1.5
+         ],
+         [
+          -8.2,
+          -1.5
+         ],
+         [
+          -10.4,
+          -1.5
+         ],
+         [
+          -12.6,
+          -1.5
+         ],
+         [
+          -14.8,
+          -1.5
+         ],
+         [
+          -17.0,
+          -1.5
+         ],
+         [
+          -6.0,
+          -5.5
+         ],
+         [
+          -8.2,
+          -5.5
+         ],
+         [
+          -10.4,
+          -5.5
+         ],
+         [
+          -12.600000000000001,
+          -5.5
+         ],
+         [
+          -14.8,
+          -5.5
+         ],
+         [
+          -17.0,
+          -5.5
+         ]
+        ]
+       },
+       "seats": []
+      },
       "crossroads": {
        "landmark": "belorgard_crossroads",
        "pos": [
@@ -6621,6 +6695,10 @@
        "anchor": "kneel",
        "face": "face",
        "pose": "kneel"
+      },
+      "mourning": {
+       "anchor": "graveside",
+       "pose": "mourn"
       },
       "tending_shrine": {
        "anchor": "tend",
@@ -7731,6 +7809,7 @@
      "mount_gear.json",
      "mounts.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_clock.json",
      "valley_family.json",
      "valley_weave.json",
@@ -11616,6 +11695,7 @@
      "mount_gear.json",
      "mounts.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_clock.json",
      "valley_family.json",
      "valley_weave.json",
@@ -13374,6 +13454,7 @@
      "mount_gear.json",
      "mounts.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_clock.json",
      "valley_family.json",
      "valley_weave.json",
@@ -14730,6 +14811,7 @@
      "mount_gear.json",
      "mounts.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_clock.json",
      "valley_family.json",
      "valley_weave.json",
@@ -15132,6 +15214,7 @@
      "mount_gear.json",
      "mounts.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_clock.json",
      "valley_family.json",
      "valley_weave.json",
@@ -16653,6 +16736,7 @@
      "mount_gear.json",
      "mounts.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_clock.json",
      "valley_family.json",
      "valley_weave.json",
@@ -16803,6 +16887,7 @@
      "mount_gear.json",
      "mounts.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_clock.json",
      "valley_family.json",
      "valley_weave.json",
@@ -17312,6 +17397,7 @@
      "mounts.json",
      "remover_notes.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_clock.json",
      "valley_family.json",
      "valley_weave.json",

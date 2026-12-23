@@ -274,6 +274,8 @@ func _run() -> void:
 		"war-band firsts": (WarBandData.doc().get("names", {}) as Dictionary).get("first", []),
 		"road walkers": (_json("ai/ambient_barks.json").get("road_names", {}) as Dictionary).get("given", []),
 	}
+	for sex: String in (TownLives.cfg()["names"] as Dictionary):
+		pools["heirs and children " + sex] = (TownLives.cfg()["names"] as Dictionary)[sex]
 	for role: String in ManorEstateSim.RETAINER_NAMES:
 		pools["manor " + role] = ManorEstateSim.RETAINER_NAMES[role]
 	for r: Dictionary in (_json("ai/belorgard_residents.json").get("residents", []) as Array):
