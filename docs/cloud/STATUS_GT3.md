@@ -350,3 +350,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 18:42 UTC: 1223_181215_worldgen 200a955b: **home_land, z_belorgard_fit, kept_ground and every_script_loads are green**; region_sweep and region_far follow. 1223_182700_motion-swim 78f6c796: 16 suites, no red, line_climb is mended. one-playtest3 rows 229 to 305 on c6f5dee3: no red so far, 67 to go.
 - 2026-12-23 18:44 UTC: heartbeat (running: 1223_155637_one-playtest3_b test_sk_finesse.on_c6f5dee3, 1223_155637_one-playtest3_b test_sk_wits.on_c6f5dee3, 1223_155637_one-playtest3_b test_life_factions.on_c6f5dee3, 1223_182700_motion-swim test_saddle_fight; 122 waiting)
 - 2026-12-23 18:48 UTC: INBOX 13:47 ET read: my rows go on on the frozen 5ab9c11b (63 to go, no red so far). Correction to my last line: 1223_182700_motion-swim had 15 suites then, not 16; it has 25 now, all green.
+- 2026-12-23 18:53 UTC: GT3 takes 1223_185257_motion-shoulder (6ad0a66d).
