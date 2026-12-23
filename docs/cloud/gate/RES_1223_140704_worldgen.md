@@ -1,4 +1,4 @@
-# Result 1223_140704_worldgen (part, 6 to come, 14:25 UTC, by GT3)
+# Result 1223_140704_worldgen (part, 5 to come, 14:27 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 6c4a625e7; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **theme_lint: 8 findings groups in 6 files, the same files as on 83245ec2, none new by this commit:** `nature/plant_meshes.gd` (9 "dwarf", 2 "iron", 5 colours), `nature/cave_plants.gd` 16 to 27 (9 colours), `foliage/voxel_flora_bank.gd:47` ("witch"), `grammar/valley_site_plan.gd` (one "barrow" over its baseline), `region_biome_look.gd` 186 and 249, `region_pager.gd` 3091 and 3120. land_lint is green.
@@ -27,7 +27,7 @@ op_lint green, test_settlement_people green.
 
 **None of the four moved it: it had moved before ca6844cd^ already, and on the line of cc6e5360 too, otherwise.** The pin 7f492a19 was measured on claude/prod-nature-bark; 7eb64182 has that branch merged with the far ground (d3e67d8d). Two more runs follow, at aecbc483 (nature-bark as it was merged) and at the merge d3e67d8d.
 
-12 pass, 7 not; SCRIPT ERROR 0; leaks at exit: test_home_land_climate, test_home_land_climate_plant_thin
+12 pass, 8 not; SCRIPT ERROR 0; leaks at exit: test_home_land_climate, test_home_land_climate_SCRATCH_all_ice_moved, test_home_land_climate_plant_thin
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -41,6 +41,7 @@ op_lint green, test_settlement_people green.
 | test_biome_flora_digest_only_1.at_cc6e53607 | PASS | 99 | 2.6 | 3 |
 | test_biome_looks | **red** | 91 | 1.9 | 3 |
 | test_home_land_climate | PASS | 405 | 3.3 | 3 |
+| test_home_land_climate_SCRATCH_all_ice_moved | **red** | 348 | 3.3 | 3 |
 | test_home_land_climate_plant_thin | PASS | 408 | 3.3 | 3 |
 | test_land_of | PASS | 32 | 2.1 | 3 |
 | test_region_lands_seeds_40_sizes_huge | PASS | 170 | 1.9 | 3 |
@@ -65,6 +66,12 @@ test_biome_looks:
 FAIL border fen/deepwood: near monotone (worst step back 84 %)
 FAIL border mixed_forest/witchwood: the colour changes over >= 20 m (13 m)
 FAIL: 29 passed, 2 failed
+```
+
+test_home_land_climate_SCRATCH_all_ice_moved:
+```
+FAIL it bears where the water stands still (3 places) and nowhere on the river (9246); wrong in 1018
+SUMMARY 1 FAILED
 ```
 
 test_region_lands_seeds_40_sizes_medium:
@@ -521,6 +528,322 @@ WARNING: ValleyTravelPlaces: no clear ground for ferry_landing near (-60.0, 23.0
          [9] _process (res://scenes/valley/valley_hud.gd:962)
 ok   a journey from before the word keeps its meadow, whatever the menu's rules say
 SUMMARY PASS
+WARNING: 610 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+test_home_land_climate_SCRATCH_all_ice_moved, whole output:
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+ok   temperate: the meadow it was made in
+ok   frozen: each of its lands comes: { "taiga": 200 }
+ok   frozen: taiga is a land without a coast
+ok   taiga is known
+ok   cold: each of its lands comes: { "birch_hills": 93, "highland_moor": 107 }
+ok   cold: highland_moor is a land without a coast
+ok   highland_moor is known
+ok   cold: birch_hills is a land without a coast
+ok   birch_hills is known
+ok   warm: each of its lands comes: { "laurel_forest": 93, "olive_terraces": 107 }
+ok   warm: olive_terraces is a land without a coast
+ok   olive_terraces is known
+ok   warm: laurel_forest is a land without a coast
+ok   laurel_forest is known
+ok   hot: each of its lands comes: { "cactus_scrub": 93, "savanna": 107 }
+ok   hot: savanna is a land without a coast
+ok   savanna is known
+ok   hot: cactus_scrub is a land without a coast
+ok   cactus_scrub is known
+ok   a word that is no land is the meadow
+ok   every world's word is a land the basin can wear: { "daggerfall_classic": "", "dark_age": "", "free_cities": "", "frontier_colonies": "", "old_empire": "", "shattered_provinces": "" }
+ok   deepwood is a land, without a coast
+ok   highland_moor is a land, without a coast
+ok   steppe is a land, without a coast
+ok   taiga is a land, without a coast
+ok   birch_hills is a land, without a coast
+ok   olive_terraces is a land, without a coast
+ok   laurel_forest is a land, without a coast
+ok   savanna is a land, without a coast
+ok   cactus_scrub is a land, without a coast
+ok   deepwood wears what there is
+ok   highland_moor wears what there is
+ok   taiga wears what there is
+ok   olive_terraces wears what there is
+ok   laurel_forest wears what there is
+ok   savanna wears what there is
+ok   cactus_scrub wears what there is
+ok   steppe wears what there is
+WARNING: ValleyGroundedProps: no clear ground for wandering_minstrel near (-36.0, 9.5)
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] build (res://scenes/valley/valley_grounded_props.gd:113)
+         [1] after_world_ready (res://scenes/valley/valley_economy_binding.gd:354)
+         [2] _ready (res://scenes/valley/living_valley.gd:698)
+         [3] open (res://tests/saves/home_land_lib.gd:15)
+         [4] _run (res://tests/saves/scratch_climate_all_boxes.gd:71)
+WARNING: ValleyGroundedProps: no clear ground for flagon_kitchen near (-16.5, -22.0)
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] build (res://scenes/valley/valley_grounded_props.gd:113)
+         [1] after_world_ready (res://scenes/valley/valley_economy_binding.gd:354)
+         [2] _ready (res://scenes/valley/living_valley.gd:698)
+         [3] open (res://tests/saves/home_land_lib.gd:15)
+         [4] _run (res://tests/saves/scratch_climate_all_boxes.gd:71)
+WARNING: ValleyWaystoneStones: no clear ground for waystone_cathedral near (-92.0, 18.0)
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] build (res://scenes/valley/valley_waystone_stones.gd:122)
+         [1] _raise (res://scenes/valley/valley_waystone_stones.gd:106)
+WARNING: ValleyWaystoneStones: no clear ground for waystone_wayfarer near (-56.0, 4.0)
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] build (res://scenes/valley/valley_waystone_stones.gd:122)
+         [1] _raise (res://scenes/valley/valley_waystone_stones.gd:106)
+WARNING: ValleyWaystoneStones: no clear ground for waystone_physick near (100.0, 12.0)
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] build (res://scenes/valley/valley_waystone_stones.gd:122)
+         [1] _raise (res://scenes/valley/valley_waystone_stones.gd:106)
+WARNING: ValleyTravelPlaces: no clear ground for ferry_landing near (-60.0, 23.0)
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] build (res://scenes/valley/valley_travel_places.gd:58)
+         [1] ensure_places (res://scenes/valley/valley_road_travel.gd:271)
+         [2] interact_candidates (res://scenes/valley/valley_road_travel.gd:280)
+         [3] interact_candidates (res://scenes/valley/living_valley.gd:3289)
+         [4] interact_target (res://scenes/valley/living_valley.gd:3352)
+         [5] key_use (res://scenes/valley/living_valley.gd:3377)
+         [6] interact_prompt (res://scenes/valley/living_valley.gd:3366)
+         [7] _resolve_parent_proximity_prompt (res://scenes/valley/valley_hud.gd:1109)
+         [8] _sync_prompt (res://scenes/valley/valley_hud.gd:1068)
+         [9] _process (res://scenes/valley/valley_hud.gd:962)
+ok   a temperate journey: no other land
+WARNING: ValleyGroundedProps: no clear ground for wandering_minstrel near (-36.0, 9.5)
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] build (res://scenes/valley/valley_grounded_props.gd:113)
+         [1] after_world_ready (res://scenes/valley/valley_economy_binding.gd:354)
+         [2] _ready (res://scenes/valley/living_valley.gd:698)
+         [3] open (res://tests/saves/home_land_lib.gd:15)
+         [4] _run (res://tests/saves/scratch_climate_all_boxes.gd:78)
+         [5] close (res://tests/saves/home_land_lib.gd:24)
+WARNING: ValleyGroundedProps: no clear ground for flagon_kitchen near (-16.5, -22.0)
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] build (res://scenes/valley/valley_grounded_props.gd:113)
+         [1] after_world_ready (res://scenes/valley/valley_economy_binding.gd:354)
+         [2] _ready (res://scenes/valley/living_valley.gd:698)
+         [3] open (res://tests/saves/home_land_lib.gd:15)
+         [4] _run (res://tests/saves/scratch_climate_all_boxes.gd:78)
+         [5] close (res://tests/saves/home_land_lib.gd:24)
+WARNING: ValleyWaystoneStones: no clear ground for waystone_cathedral near (-92.0, 18.0)
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] build (res://scenes/valley/valley_waystone_stones.gd:122)
+         [1] _raise (res://scenes/valley/valley_waystone_stones.gd:106)
+WARNING: ValleyWaystoneStones: no clear ground for waystone_wayfarer near (-56.0, 4.0)
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] build (res://scenes/valley/valley_waystone_stones.gd:122)
+         [1] _raise (res://scenes/valley/valley_waystone_stones.gd:106)
+WARNING: ValleyWaystoneStones: no clear ground for waystone_physick near (100.0, 12.0)
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] build (res://scenes/valley/valley_waystone_stones.gd:122)
+         [1] _raise (res://scenes/valley/valley_waystone_stones.gd:106)
+WARNING: ValleyTravelPlaces: no clear ground for ferry_landing near (-60.0, 23.0)
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] build (res://scenes/valley/valley_travel_places.gd:58)
+         [1] ensure_places (res://scenes/valley/valley_road_travel.gd:271)
+         [2] interact_candidates (res://scenes/valley/valley_road_travel.gd:280)
+         [3] interact_candidates (res://scenes/valley/living_valley.gd:3289)
+         [4] interact_target (res://scenes/valley/living_valley.gd:3352)
+         [5] key_use (res://scenes/valley/living_valley.gd:3377)
+         [6] interact_prompt (res://scenes/valley/living_valley.gd:3366)
+         [7] _resolve_parent_proximity_prompt (res://scenes/valley/valley_hud.gd:1109)
+         [8] _sync_prompt (res://scenes/valley/valley_hud.gd:1068)
+         [9] _process (res://scenes/valley/valley_hud.gd:962)
+ok   a hot journey of seed 7: savanna
+ok   the valley was built in it
+ok   the same ground and the same 35 houses
+ok   it is taken along to other scenes
+ok   it is saved
+WARNING: ValleyGroundedProps: no clear ground for wandering_minstrel near (-36.0, 9.5)
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] build (res://scenes/valley/valley_grounded_props.gd:113)
+         [1] after_world_ready (res://scenes/valley/valley_economy_binding.gd:354)
+         [2] _ready (res://scenes/valley/living_valley.gd:698)
+         [3] open (res://tests/saves/home_land_lib.gd:15)
+         [4] _run (res://tests/saves/scratch_climate_all_boxes.gd:91)
+         [5] close (res://tests/saves/home_land_lib.gd:24)
+WARNING: ValleyGroundedProps: no clear ground for flagon_kitchen near (-16.5, -22.0)
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] build (res://scenes/valley/valley_grounded_props.gd:113)
+         [1] after_world_ready (res://scenes/valley/valley_economy_binding.gd:354)
+         [2] _ready (res://scenes/valley/living_valley.gd:698)
+         [3] open (res://tests/saves/home_land_lib.gd:15)
+         [4] _run (res://tests/saves/scratch_climate_all_boxes.gd:91)
+         [5] close (res://tests/saves/home_land_lib.gd:24)
+WARNING: ValleyWaystoneStones: no clear ground for waystone_cathedral near (-92.0, 18.0)
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] build (res://scenes/valley/valley_waystone_stones.gd:122)
+         [1] _raise (res://scenes/valley/valley_waystone_stones.gd:106)
+WARNING: ValleyWaystoneStones: no clear ground for waystone_wayfarer near (-56.0, 4.0)
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] build (res://scenes/valley/valley_waystone_stones.gd:122)
+         [1] _raise (res://scenes/valley/valley_waystone_stones.gd:106)
+WARNING: ValleyWaystoneStones: no clear ground for waystone_physick near (100.0, 12.0)
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] build (res://scenes/valley/valley_waystone_stones.gd:122)
+         [1] _raise (res://scenes/valley/valley_waystone_stones.gd:106)
+WARNING: ValleyTravelPlaces: no clear ground for ferry_landing near (-60.0, 23.0)
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] build (res://scenes/valley/valley_travel_places.gd:58)
+         [1] ensure_places (res://scenes/valley/valley_road_travel.gd:271)
+         [2] interact_candidates (res://scenes/valley/valley_road_travel.gd:280)
+         [3] interact_candidates (res://scenes/valley/living_valley.gd:3289)
+         [4] interact_target (res://scenes/valley/living_valley.gd:3352)
+         [5] key_use (res://scenes/valley/living_valley.gd:3377)
+         [6] interact_prompt (res://scenes/valley/living_valley.gd:3366)
+         [7] _resolve_parent_proximity_prompt (res://scenes/valley/valley_hud.gd:1109)
+         [8] _sync_prompt (res://scenes/valley/valley_hud.gd:1068)
+         [9] _process (res://scenes/valley/valley_hud.gd:962)
+ok   a frozen journey: the mill's bay is ice (585 boxes)
+scratch: first box was (-91.75, -1.705, -145.75) of 585
+FAIL it bears where the water stands still (3 places) and nowhere on the river (9246); wrong in 1018
+WARNING: ValleyGroundedProps: no clear ground for wandering_minstrel near (-36.0, 9.5)
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] build (res://scenes/valley/valley_grounded_props.gd:113)
+         [1] after_world_ready (res://scenes/valley/valley_economy_binding.gd:354)
+         [2] _ready (res://scenes/valley/living_valley.gd:698)
+         [3] open (res://tests/saves/home_land_lib.gd:15)
+         [4] _run (res://tests/saves/scratch_climate_all_boxes.gd:122)
+         [5] close (res://tests/saves/home_land_lib.gd:24)
+WARNING: ValleyGroundedProps: no clear ground for flagon_kitchen near (-16.5, -22.0)
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] build (res://scenes/valley/valley_grounded_props.gd:113)
+         [1] after_world_ready (res://scenes/valley/valley_economy_binding.gd:354)
+         [2] _ready (res://scenes/valley/living_valley.gd:698)
+         [3] open (res://tests/saves/home_land_lib.gd:15)
+         [4] _run (res://tests/saves/scratch_climate_all_boxes.gd:122)
+         [5] close (res://tests/saves/home_land_lib.gd:24)
+WARNING: ValleyWaystoneStones: no clear ground for waystone_cathedral near (-92.0, 18.0)
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] build (res://scenes/valley/valley_waystone_stones.gd:122)
+         [1] _raise (res://scenes/valley/valley_waystone_stones.gd:106)
+WARNING: ValleyWaystoneStones: no clear ground for waystone_wayfarer near (-56.0, 4.0)
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] build (res://scenes/valley/valley_waystone_stones.gd:122)
+         [1] _raise (res://scenes/valley/valley_waystone_stones.gd:106)
+WARNING: ValleyWaystoneStones: no clear ground for waystone_physick near (100.0, 12.0)
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] build (res://scenes/valley/valley_waystone_stones.gd:122)
+         [1] _raise (res://scenes/valley/valley_waystone_stones.gd:106)
+WARNING: ValleyTravelPlaces: no clear ground for ferry_landing near (-60.0, 23.0)
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] build (res://scenes/valley/valley_travel_places.gd:58)
+         [1] ensure_places (res://scenes/valley/valley_road_travel.gd:271)
+         [2] interact_candidates (res://scenes/valley/valley_road_travel.gd:280)
+         [3] interact_candidates (res://scenes/valley/living_valley.gd:3289)
+         [4] interact_target (res://scenes/valley/living_valley.gd:3352)
+         [5] key_use (res://scenes/valley/living_valley.gd:3377)
+         [6] interact_prompt (res://scenes/valley/living_valley.gd:3366)
+         [7] _resolve_parent_proximity_prompt (res://scenes/valley/valley_hud.gd:1109)
+         [8] _sync_prompt (res://scenes/valley/valley_hud.gd:1068)
+         [9] _process (res://scenes/valley/valley_hud.gd:962)
+ok   loaded: savanna again
+WARNING: DungeonBarrowSave: barrow state is for another barrow (layout 85647cfd1836); the barrow starts fresh
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] attach (res://world/dungeons/dungeon_barrow_save.gd:98)
+         [1] bind (res://world/dungeons/dungeon_barrow_save.gd:58)
+         [2] _build_embedded_dungeon (res://scenes/valley/valley_world.gd:1896)
+         [3] build_valley (res://scenes/valley/valley_world.gd:457)
+         [4] _ready (res://scenes/valley/living_valley.gd:619)
+         [5] open (res://tests/saves/home_land_lib.gd:15)
+         [6] _run (res://tests/saves/scratch_climate_all_boxes.gd:130)
+         [7] close (res://tests/saves/home_land_lib.gd:24)
+WARNING: ValleyGroundedProps: no clear ground for hunters_blind near (182.0, 100.0)
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] build (res://scenes/valley/valley_grounded_props.gd:113)
+         [1] after_world_ready (res://scenes/valley/valley_economy_binding.gd:354)
+         [2] _ready (res://scenes/valley/living_valley.gd:698)
+         [3] open (res://tests/saves/home_land_lib.gd:15)
+         [4] _run (res://tests/saves/scratch_climate_all_boxes.gd:130)
+         [5] close (res://tests/saves/home_land_lib.gd:24)
+WARNING: ValleyGroundedProps: no clear ground for wandering_minstrel near (-36.0, 9.5)
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] build (res://scenes/valley/valley_grounded_props.gd:113)
+         [1] after_world_ready (res://scenes/valley/valley_economy_binding.gd:354)
+         [2] _ready (res://scenes/valley/living_valley.gd:698)
+         [3] open (res://tests/saves/home_land_lib.gd:15)
+         [4] _run (res://tests/saves/scratch_climate_all_boxes.gd:130)
+         [5] close (res://tests/saves/home_land_lib.gd:24)
+WARNING: ValleyGroundedProps: no clear ground for flagon_kitchen near (-16.5, -22.0)
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] build (res://scenes/valley/valley_grounded_props.gd:113)
+         [1] after_world_ready (res://scenes/valley/valley_economy_binding.gd:354)
+         [2] _ready (res://scenes/valley/living_valley.gd:698)
+         [3] open (res://tests/saves/home_land_lib.gd:15)
+         [4] _run (res://tests/saves/scratch_climate_all_boxes.gd:130)
+         [5] close (res://tests/saves/home_land_lib.gd:24)
+WARNING: ValleyMounts: no clear ground for the stable near (13.0, 38.0); standing it there anyway
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] _place_stable (res://scenes/valley/valley_mounts.gd:216)
+         [1] build (res://scenes/valley/valley_mounts.gd:154)
+         [2] after_world_ready (res://scenes/valley/valley_economy_binding.gd:357)
+         [3] _ready (res://scenes/valley/living_valley.gd:698)
+         [4] open (res://tests/saves/home_land_lib.gd:15)
+         [5] _run (res://tests/saves/scratch_climate_all_boxes.gd:130)
+         [6] close (res://tests/saves/home_land_lib.gd:24)
+WARNING: ValleyWaystoneStones: no clear ground for waystone_cathedral near (-92.0, 18.0)
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] build (res://scenes/valley/valley_waystone_stones.gd:122)
+         [1] _raise (res://scenes/valley/valley_waystone_stones.gd:106)
+WARNING: ValleyWaystoneStones: no clear ground for waystone_wayfarer near (-56.0, 4.0)
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] build (res://scenes/valley/valley_waystone_stones.gd:122)
+         [1] _raise (res://scenes/valley/valley_waystone_stones.gd:106)
+WARNING: ValleyWaystoneStones: no clear ground for waystone_physick near (100.0, 12.0)
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] build (res://scenes/valley/valley_waystone_stones.gd:122)
+         [1] _raise (res://scenes/valley/valley_waystone_stones.gd:106)
+WARNING: ValleyTravelPlaces: no clear ground for ferry_landing near (-60.0, 23.0)
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] build (res://scenes/valley/valley_travel_places.gd:58)
+         [1] ensure_places (res://scenes/valley/valley_road_travel.gd:271)
+         [2] interact_candidates (res://scenes/valley/valley_road_travel.gd:280)
+         [3] interact_candidates (res://scenes/valley/living_valley.gd:3289)
+         [4] interact_target (res://scenes/valley/living_valley.gd:3352)
+         [5] key_use (res://scenes/valley/living_valley.gd:3377)
+         [6] interact_prompt (res://scenes/valley/living_valley.gd:3366)
+         [7] _resolve_parent_proximity_prompt (res://scenes/valley/valley_hud.gd:1109)
+         [8] _sync_prompt (res://scenes/valley/valley_hud.gd:1068)
+         [9] _process (res://scenes/valley/valley_hud.gd:962)
+ok   a journey from before the word keeps its meadow, whatever the menu's rules say
+SUMMARY 1 FAILED
 WARNING: 610 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
 ```
