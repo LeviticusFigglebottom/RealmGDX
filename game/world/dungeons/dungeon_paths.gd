@@ -4,11 +4,17 @@ extends RefCounted
 ## level (on its worker). MonsterAI walks straight at its quarry and slides along what it meets; behind a wall wider than
 ## a post it stood there for ever, having noticed the hero through the stone. Whoever has no straight way takes one of these.
 ## A place counts where a body has room (the cell and three either way, as DungeonBestiary._move_clamped asks), and two
-## places are joined when that body can walk from one to the other in a line.
+## places are joined when that body can walk from one to the other in a line. A body wider than a man (width_of) takes only
+## the places with room for its shoulders: every place knows how much it has.
 
 const BLOCK := 4                 # cells: one place in each block of this size (0.25 m)
 const LEVEL := 10                # cells of height kept apart
 const STEP := 2.4                # cells: the pieces a walk is tried in
+
+const TIGHT := 3                 # cells the middle of the narrowest body keeps from where a man could no longer stand
+const WIDTHS := 6                # so many widths are told apart ...
+const WIDEST := TIGHT * WIDTHS   # ... and this is the widest
+const MAN_R := 4.5               # cells: a stand cell has this much room round it already (DungeonWalkability.CAP_R)
 
 var cols: Dictionary = {}        # Vector2i(x, z) -> PackedInt32Array of stand heights
 var graph := AStar3D.new()
@@ -19,6 +25,14 @@ var _h := 0
 var _ids: Dictionary[Vector3i, int] = {}        # Vector3i block -> point id
 var shut: Dictionary = {}        # id of a closed door, gate or seal -> [lo, hi) cells: nobody of the level opens one
 var _cut: Dictionary = {}        # id -> the joins it cut: [[point, point]]
+var _of_room: Dictionary[int, PackedInt64Array] = {}    # room -> the points with just so much of it (TIGHT, 2 x TIGHT ... WIDEST)
+var _for := TIGHT                # the width the graph is open for: points with less room are switched off
+
+
+## The room a body of this radius (metres) needs at its middle, in cells: a whole number of TIGHTs, for the walk is felt in
+## steps of that; up to a hand of its shoulder may touch the stone.
+static func width_of(radius_m: float) -> int:
+	return clampi(roundi((radius_m * 16.0 - MAN_R - 1.0) / float(TIGHT)), 1, WIDTHS) * TIGHT
 
 
 static func build(p_cols: Dictionary) -> DungeonPaths:
@@ -55,6 +69,10 @@ static func build(p_cols: Dictionary) -> DungeonPaths:
 		var id: int = o._ids.size()
 		o._ids[k2] = id
 		o.graph.add_point(id, place[k2])
+		var has: int = o.room(place[k2])
+		var same: PackedInt64Array = o._of_room.get(has, PackedInt64Array())
+		same.append(id)
+		o._of_room[has] = same
 	var beside: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(1, -1)]
 	for k3: Vector3i in place:
 		var a: Vector3 = place[k3]
@@ -139,7 +157,61 @@ func in_shut(x: int, y: int, z: int) -> bool:
 	return false
 
 
-func room_at(c: Vector3) -> bool:
+const ROUND: Array[Vector2i] = [Vector2i(3, 0), Vector2i(-3, 0), Vector2i(0, 3), Vector2i(0, -3), Vector2i(2, 2), Vector2i(2, -2), Vector2i(-2, 2), Vector2i(-2, -2)]
+
+## The cells of room round a place, to all sides and over steps, up to `most`: a whole number of TIGHTs; 0 where nobody goes.
+func room(c: Vector3, most := WIDEST) -> int:
+	if not room_at(c):
+		return 0
+	var x := roundi(c.x)
+	var z := roundi(c.z)
+	var y0 := _stand(x, roundi(c.y), z)
+	var out := most
+	for d: Vector2i in ROUND:
+		var y := y0
+		var k := 0
+		var n := 0
+		while k < out:
+			n += 1
+			y = _stand(x + d.x * n, y, z + d.y * n)
+			if y < 0:
+				break
+			k += TIGHT
+		out = mini(out, maxi(k, TIGHT))
+		if out <= TIGHT:
+			break
+	return out
+
+
+## Opens the graph for a body of width `w` (width_of).
+func _fit(w: int) -> void:
+	if w == _for:
+		return
+	for r: int in _of_room:
+		var off: bool = r < w
+		if off != (r < _for):
+			for id: int in _of_room[r]:
+				graph.set_point_disabled(id, off)
+	_for = w
+
+
+## The nearest place with room for a body of width `w`; INF when the level has none.
+func roomy(c: Vector3, w := TIGHT) -> Vector3:
+	_fit(w)
+	var id := graph.get_closest_point(c) if graph.get_point_count() > 0 else -1
+	return graph.get_point_position(id) if id >= 0 else Vector3.INF
+
+
+## The way out of a tight place: the nearest place with room that it can get to in a line, squeezed as it is.
+func out_of(c: Vector3, w: int) -> Vector3:
+	_fit(w)
+	var id := _near(c, w)
+	return graph.get_point_position(id) if id >= 0 else Vector3.INF
+
+
+func room_at(c: Vector3, w := TIGHT) -> bool:
+	if w > TIGHT:
+		return room(c, w) >= w
 	var x := roundi(c.x)
 	var z := roundi(c.z)
 	var y := _stand(x, roundi(c.y), z)
@@ -147,7 +219,7 @@ func room_at(c: Vector3) -> bool:
 
 
 ## Whether a body can walk from `a` to `b` in a line, or to `short` cells before it.
-func walk_clear(a: Vector3, b: Vector3, short := 0.0) -> bool:
+func walk_clear(a: Vector3, b: Vector3, short := 0.0, w := TIGHT) -> bool:
 	var flat := Vector3(b.x - a.x, 0.0, b.z - a.z)
 	var left := flat.length() - short
 	if left <= 0.0:
@@ -157,7 +229,7 @@ func walk_clear(a: Vector3, b: Vector3, short := 0.0) -> bool:
 	while left > 0.0:
 		var next := at + dir * minf(STEP, left)
 		left -= STEP
-		if not room_at(next):
+		if not room_at(next, w):
 			return false
 		next.y = stand(next)
 		at = next
@@ -165,7 +237,9 @@ func walk_clear(a: Vector3, b: Vector3, short := 0.0) -> bool:
 
 
 ## The place of the graph a body at `c` steps to first: the nearest it can walk to, else the nearest of all.
-func _near(c: Vector3) -> int:
+func _near(c: Vector3, w := TIGHT) -> int:
+	_fit(w)
+	var has := w if w == TIGHT or room_at(c, w) else TIGHT     # (one that stands in a tight place has to get out of it first)
 	var b := Vector3i(floori(c.x / BLOCK), floori(c.y / LEVEL), floori(c.z / BLOCK))
 	var best := -1
 	var bd := INF
@@ -176,11 +250,11 @@ func _near(c: Vector3) -> int:
 					continue
 				for dy in [-1, 0, 1]:
 					var id := int(_ids.get(b + Vector3i(dx, dy, dz), -1))
-					if id < 0:
+					if id < 0 or (w > TIGHT and graph.is_point_disabled(id)):
 						continue
 					var p := graph.get_point_position(id)
 					var d := p.distance_squared_to(c)
-					if d < bd and walk_clear(c, p):
+					if d < bd and walk_clear(c, p, 0.0, has):
 						bd = d
 						best = id
 		if best >= 0:
@@ -189,9 +263,9 @@ func _near(c: Vector3) -> int:
 
 
 ## The way from `a` to `b` (cells), or as near to `b` as there is a way. Empty: this level has no graph.
-func way(a: Vector3, b: Vector3) -> PackedVector3Array:
-	var ia := _near(a)
-	var ib := _near(b)
+func way(a: Vector3, b: Vector3, w := TIGHT) -> PackedVector3Array:
+	var ia := _near(a, w)
+	var ib := _near(b, w)
 	if ia < 0 or ib < 0:
 		return PackedVector3Array()
 	return graph.get_point_path(ia, ib, true)
@@ -201,13 +275,13 @@ func way(a: Vector3, b: Vector3) -> PackedVector3Array:
 ## found by halves. (Trying one after the other from here made a walk of every place on it: up to 18 ms in a long hall.)
 const AHEAD := 72.0              # cells: 4.5 m
 
-func ahead(at: Vector3, pts: PackedVector3Array, i: int) -> int:
+func ahead(at: Vector3, pts: PackedVector3Array, i: int, w := TIGHT) -> int:
 	var far := i
 	while far < pts.size() - 1 and at.distance_squared_to(pts[far + 1]) < AHEAD * AHEAD:
 		far += 1
 	var by := far - i
 	while by > 0:
-		if walk_clear(at, pts[i + by]):
+		if walk_clear(at, pts[i + by], 0.0, w):
 			return i + by
 		by = by >> 1
 	return i

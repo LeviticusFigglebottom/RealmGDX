@@ -108,6 +108,7 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 	elif owner != slot:
 		last_result = {"ok": false, "error": "locked"}
 		_say(lv, ValleyHomes.word("locked"))
+		WorldSound.tell(lv, "door:locked", Vector3.INF)   # cloud AU
 	elif h.is_seized(slot, bid):
 		open_seized(lv, bid)
 	else:
