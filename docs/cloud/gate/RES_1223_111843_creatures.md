@@ -1,4 +1,4 @@
-# Result 1223_111843_creatures (partial, 13:00 UTC, by GT5; 6 of 10)
+# Result 1223_111843_creatures (partial, 13:03 UTC, by GT5; 7 of 10)
 - taken by GT5, 2026-12-23 12:15 UTC
 - branch: claude/prod-roost-beast @ e7513099; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -10,8 +10,9 @@
 | test_beast_hunt | PASS | 110 | 2.6 | 0 | 0 |
 | test_roost_beast | PASS | 105 | 2.7 | 0 | 0 |
 | test_ws8_dungeon_occupants | **red** (exit 1) | 149 | 2.5 | 0 | 1 |
+| test_fauna_life | PASS | 114 | 2.6 | 0 | 0 |
 
-Still to come: test_wide_bodies, test_fauna_life, test_biome_fauna, test_wild_monsters
+Still to come: test_wide_bodies, test_biome_fauna, test_wild_monsters
 
 ### test_ws8_dungeon_occupants: failing lines
 ```
