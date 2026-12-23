@@ -1,15 +1,44 @@
 # STATUS GT4 (cloud test runner, new account)
 
-## Now
-| part | branch | commit | state | gates | PC must look at |
-|---|---|---|---|---|---|
-| runner | - | - | at most 4 jobs, 13.4 GB, own XDG_DATA_HOME each; GT4's lanes: weapons, motion, people, worldgen, lead | - | - |
-| running | claude/prod-weapons-saddle-alone | 056f638a | 000323_weapons-saddle-alone | - | - |
-| answered | claude/fix-bare-foes | 47e62627 | 232220_weapons-barewall2: 33/33 and 6/6, EF4/EF5 red only with loose foes | - | a caster in the pack gets no spell off |
-| answered | claude/trial-s4b | b0ed0215 | 193734_lead: 15 of 15, but 122 objects leak a world: SoundBank.warm() (f24d5a31) | - | - |
-| open finding | claude/trial-s4b | b0ed0215 and before | `settlement_crowd.gd:883` appends to a copy: streets are never joined to each other | - | townsfolk's ways in a town |
+## HANDOFF 23 Dec (GT4; written 19:25 UTC, kept true)
 
-Everything else GT4 answered stands in the RES files and in the log below.
+**What GT4 is:** a test runner. It owns no game branch and has no unfinished code: every result is in docs/cloud/gate/RES_1223_*.md, pushed as each suite ends. There is no WIP to save. Not in git: the runner's own scripts (my orders allow a claude/cloud-gt4-* branch only when a repository script needs a mend); what they do is below and is quickly written again.
+
+**Claimed and not finished (each RES says "part"). If GT4 is silent for 40 minutes, anybody may take these; the RES names what is done:**
+| order | request | branch @ sha | state |
+|---|---|---|---|
+| 1 | 155637_one-playtest3_c, core rows 306 to 343 (lead) | claude/pc-playtest3 @ 5ab9c11b (frozen; early rows on c6f5dee3) | 33 of 38 done, 32 green, 1 red that is red on the trunk too; left: rows 324 and 328 to 331 (test_story_play_war, _below, _faith, _guilds, _wild) |
+| 2 | 184024_openings9, four seeds | claude/prod-weapons-openings @ bd67f86f | not begun |
+| 3 | 183402_horse13 | claude/prod-weapons-horse @ b4fde0fd | loads; test_ride_roads and test_horse_bitten left |
+| 4 | 183544_next2, then 182208_next1 (both on the newer sha) | claude/prod-weapons-next @ c9f6a340 | test_combat_brains green, the rest left; the measure first |
+| 5 | 190924_lords2 and 183033_lords1 (both on the newer sha) | claude/prod-weapons-lords @ 89f296e2 | not begun; LR2, LR3 known red |
+| 6 | 185708_cardout1 | claude/prod-weapons-cardout @ 5fd251ee | not begun |
+| 7 | 163217_ridetick: test_valley_mounts ALONE on the box, in turn: 78d49c98 once, b4fde0fd twice | | batch 5 80.2 and 80.0 us, the old horse d183e116 101.3 us |
+| 8 | 111704_place: the 14 kinds left of test_site_dungeon_play (5 GB each) | claude/prod-weapons-place @ 3c198cdc | no hurry |
+| 9 | 160533_arms6: all foes, three per process (memory) | claude/prod-weapons-table @ 78e4b529 | not begun, no hurry |
+
+**Finished today:** everything else in the gate folder signed GT4. Older RES files of 22 Dec that still say "part" were superseded.
+
+**Findings that wait for somebody (not for GT4):**
+- Lead: a freeze is open in the trunk by the code: the main thread waits for a low-priority worker task while the region pager's `_site_task` (`region_sites.mesh_arrays`, `surface_get_arrays` on a worker) waits for the main thread. The pool gives low-priority tasks 0.3 of its threads: one on 4 cores. RES_1223_163829_trees4.
+- Leaf: a monster trembles in the corner beside a shut door; `if shut and not paths.room_at(from):` in `DungeonBestiary._move_clamped`, tried green. RES_1223_141212_leaf3_b.
+- Arrows: the quiver comes one tick after the bow (P6B-08). RES_1223_165456_arrows3.
+- Trees: TF4 is the test's (a wolf is still after him). RES_1223_174404_trees5.
+- Horse: four "trunk at the gallop" rows ask for a stand under 0.3 s, setting off alone is 0.6 s. RES_1223_173059_horse9.
+- Known red on the trunk 818bd4e47: test_rumours_journey RJ7 (two roads on the signpost, three wanted).
+
+**How a run is made (a stranger can start here):**
+- One git worktree per commit; `tools/ci/cloud_linux_toolchain.sh` in it builds the extensions (cached by their sources) and imports; about 3 minutes.
+- `godot --headless --path game --script res://<suite>.gd [-- args]`, a fresh XDG_DATA_HOME each, the exit code is the verdict. `--fixed-fps N` only where the head of the test itself names it.
+- data_tools is `bash tools/ci/data_tools_ci.sh`, about 17 minutes. A measure has no verdict: copy its lines.
+- At most 4 side by side and 12.9 GB reserved. Peaks: a valley suite 3 to 4 GB, test_tree_felling and test_overhaul_p6b_live_combat 5.6, story plays up to 5. Exit -9 is the memory limit and no verdict: run it again with more room.
+- Claim by pushing the RES file first; if the push meets another runner's claim, back out.
+- A red: read it, repeat it, run it on the base commit, then name the cause; a cause is written as a guess until a copy of the test has shown it. Copies and trial mends stay local.
+- A timing row (PERF) counts only when nothing runs beside.
+
+**Traps:** "122 ObjectDB instances leaked" a world is SoundBank.warm(), known. Some tests print the words SCRIPT ERROR themselves; only a line that begins with them counts. A test may stand for ever after or before its SUMMARY: look at CPU ticks and gdb. The engine has no symbols, but the names of the running script functions can be read from the stack of the process: a pointer to a GDScriptFunction, whose first two members are the StringNames of the function and of its file. Never check out another commit in a worktree while a test runs in it.
+
+**Next three steps:** the last playtest rows; openings9 and horse13; next2, next1, lords2, lords1, cardout1 in that order. **I wait for nobody.**
 
 ## Log
 - 2026-12-22 16:35 UTC (about): GT4 session started; first line pushed.
