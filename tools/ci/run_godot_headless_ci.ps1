@@ -228,6 +228,7 @@ $godotSuites = @(
     @{ Name = "test_w_haggle_live"; Script = "res://tests/w_travel/test_w_haggle_live.gd" },
     @{ Name = "test_w_want_behind"; Script = "res://tests/w_travel/test_w_want_behind.gd" },
     @{ Name = "test_w_collector_live"; Script = "res://tests/w_travel/test_w_collector_live.gd" },
+    @{ Name = "test_w_own_trade_live"; Script = "res://tests/w_travel/test_w_own_trade_live.gd" },
     @{ Name = "test_w_fix_ruler_live"; Script = "res://tests/w_ruler/test_w_fix_ruler_live.gd" },
     @{ Name = "test_release_dev_gate"; Script = "res://tests/slice_ws1/test_release_dev_gate.gd" },
     # WS11: the exported-EXE flow probe (title -> New Journey -> valley -> save -> Continue), walked headless.
@@ -482,6 +483,7 @@ $godotSuites = @(
     @{ Name = "test_town_bank"; Script = "res://world/townlife/tests/test_town_bank.gd" },
     @{ Name = "test_town_own"; Script = "res://world/townlife/tests/test_town_own.gd" },
     @{ Name = "test_town_own_card"; Script = "res://world/townlife/tests/test_town_own_card.gd" },
+    @{ Name = "test_town_own_trade"; Script = "res://world/townlife/tests/test_town_own_trade.gd" },
     @{ Name = "test_town_credit"; Script = "res://world/townlife/tests/test_town_credit.gd" },
     # Cloud CT: Belorgard's businesses from New Journey by player commands (shut at dusk, sleep, buy, haggle, work, save, steal).
     @{ Name = "test_town_life_journey"; Script = "res://tests/townlife/test_town_life_journey.gd" },
