@@ -16,8 +16,8 @@ extends SceneTree
 ##   CG10 the second slot has its own quest and mark, and the first slot's does not move
 ##   CG11 the plain signs of places only once he has found them
 ##   CG12 the goal is told once: the goal line steps aside while the guided road's card is open
-##   CG13 the window of the map, journal, inventory, market and crafting pages fits the screen at its first opening
-##   CG15 the banner over the goal and the mark of a locked foe stand on their places, talk over a head and the prompt's side too, at four sizes
+##   CG13 the window of the map, journal, inventory, market and crafting pages fits the screen at its first opening (a real window only)
+##   CG15 the banner over the goal and the mark of a locked foe stand on their places, talk over a head and the prompt's side too, at four sizes (a real window only)
 ##   CG16 the banner hangs 30 to 40 cm over a head, small or tall; CG17 the key goes to the person the step asks for
 ##   CG14 every side of the sky the guided day names is the true one
 ## The planted fault (`-- --planted`) turns the ribbon's north a few degrees: CG1 must fail;
@@ -31,6 +31,7 @@ const BarkLabelScript := preload("res://dialogue/ui/bark_label.gd")
 const PromptSide := preload("res://ui/kit/prompt_side.gd")
 const STANDS := [Vector2(0, 30), Vector2(-4, -12), Vector2(26, 28)]
 const NEAR_DEG := 2.0
+const SIZES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3440, 1440)]
 
 var u: Object
 var v: LivingValley
@@ -211,6 +212,7 @@ func _go() -> void:
 	_to_step("yard")
 	var foe: Dictionary = (v.combat_encounters.get(&"_targets_by_id") as Dictionary)["duelist_ser_aldric"]
 	var was: Vector3 = foe["pos"]
+	foe["present"] = true                 # the day begins in the evening: he has gone home
 	var worst2 := 0.0
 	var span := 0.0
 	var b0 := float(_look()["bearing"])
@@ -338,89 +340,99 @@ func _go() -> void:
 	ql.pin_quest(0, "orient_" + OrientationLine.of(v.session).current_step_id(0))
 	await _frames(60)
 	var ov: OnboardingOverlay = v.hud_orchestrator.onboarding_overlay
-	var with_card := ov.is_effectively_visible(0) and not v.hud.is_goal_visible()
+	var with_card := ov.is_effectively_visible(0) and v.hud.is_goal_visible() == ov.compact_quest      # folded to its title, it leaves the goal to the line
+	var was_seen := {"card": ov.is_effectively_visible(0), "folded": ov.compact_quest, "line": v.hud.is_goal_visible(), "suppressed": v.hud.get(&"_external_suppressed"), "overlay": v.hud.is_any_overlay_open(), "talk": v.hud.get(&"_dialogue_open"),
+		"page": (v.hud_orchestrator.screens_host as PlayerScreensHost).is_open(), "pause": v.pause_menu.visible}
 	ValleyOrientation.of(v).choose("hide")
 	await _frames(60)
-	u.check(with_card and v.hud.is_goal_visible(), "CG12: the card open, no goal line; the card hidden, the line", [with_card, v.hud.goal_text()])
+	u.check(with_card and v.hud.is_goal_visible(), "CG12: the card open, no goal line; the card hidden, the line", [with_card, was_seen, v.hud.goal_text()])
 	ql.pin_quest(0, "t_grain")
 	await _frames(60)
 	u.check(v.hud.is_goal_visible() and v.hud.goal_text() == "Words of t_grain", "CG12: another quest followed: the line tells that one")
 
-	# CG13: the window of the pages stands inside the screen from each page's first opening, at both sizes, at big text too
-	var host: PlayerScreensHost = v.hud_orchestrator.screens_host
-	var bad: Array = []
-	for scale: float in [1.0, 1.5]:
-		for res: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720)]:
-			root.size = res
-			host.close()
-			host.set_culture_context("", "", false, false, scale)
-			await _frames(3)
-			for page: StringName in [&"map", &"journal", &"inventory", &"market", &"crafting"]:
-				host.open_screen(page)
-				await _frames(20)
-				var wr: Rect2 = (host.get(&"_win") as Object).call(&"window_rect")
-				var canvas := Metrics.canvas_size(root)
-				if wr.position.y < 0.0 or wr.end.y > canvas.y or wr.end.x > canvas.x or wr.size.y < canvas.y * 0.5:
-					bad.append("%s %s x%.1f: %s in %s" % [page, str(res), scale, str(wr), str(canvas)])
-	u.check(bad.is_empty(), "CG13: five pages, two sizes, two text sizes: every window inside the screen", bad)
-	host.close()
+	# CG13 and CG15 need a real window: a headless one takes no size, and what they judge is a size
+	if DisplayServer.get_name() == "headless":
+		print("      CG13, CG15: not judged without a window (gdrun.sh -w)")
+	else:
+		# CG13: the window of the pages stands inside the screen from each page's first opening, at four sizes, at big text too
+		var host: PlayerScreensHost = v.hud_orchestrator.screens_host
+		var bad: Array = []
+		for scale: float in [1.0, 1.5]:
+			for res: Vector2i in SIZES:
+				root.size = res
+				host.close()
+				host.set_culture_context("", "", false, false, scale)
+				await _frames(3)
+				for page: StringName in [&"map", &"journal", &"inventory", &"market", &"crafting"]:
+					host.open_screen(page)
+					await _frames(20)
+					var wr: Rect2 = (host.get(&"_win") as Object).call(&"window_rect")
+					var canvas := Metrics.canvas_size(root)
+					if wr.position.y < 0.0 or wr.end.y > canvas.y or wr.end.x > canvas.x or wr.size.y < canvas.y * 0.5:
+						bad.append("%s %s x%.1f: %s in %s" % [page, str(res), scale, str(wr), str(canvas)])
+		u.check(bad.is_empty(), "CG13: five pages, four sizes, two text sizes: every window inside the screen", bad)
+		host.close()
 
-	# CG15: the banner over the goal and the mark of a locked foe stand where the lens shows them, whatever the window's stretch
-	_to_step("arrival")
-	_put(Vector2(-20, -6))
-	v.player_ctrl.cam_yaw = -deg_to_rad(_true_deg(door) - 20.0)
-	for res: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3440, 1440)]:
-		root.size = res
-		await _frames(12)
-		_look()
-		var cam := root.get_viewport().get_camera_3d()
-		v.hud.set(&"_goal_seen", true)
-		v.hud.call(&"_update_goal_sign")
-		var sign_off := (v.hud.get(&"_goal_sign") as Control).position.distance_to(_through_the_lens(cam, v.hud.call(&"_sign_at")))
-		var foe_at := cam.global_transform * Vector3(2.0, 0.5, -9.0)
-		v.hud.set(&"_lock_active", true)
-		v.hud.set(&"_lock_use_world", true)
-		v.hud.set(&"_lock_world", foe_at)
-		v.hud.call(&"_update_lock_marker")
-		var mark: Control = v.hud.get(&"_lock_marker")
-		var lock_off := (mark.position + mark.size * 0.5).distance_to(_through_the_lens(cam, foe_at))
-		v.hud.set(&"_lock_active", false)
-		var bark := BarkLabelScript.new() as Label3D
-		bark.text = "Good day"
-		v.add_child(bark)
-		bark.global_position = foe_at
-		var talk_off := (bark.call(&"_screen_box") as Rect2).get_center().distance_to(_through_the_lens(cam, foe_at))
-		bark.free()
-		var sides := [PromptSide.of(cam, cam.global_transform * Vector3(-1.5, -1.0, -9.0), 1.0), PromptSide.of(cam, cam.global_transform * Vector3(1.5, -1.0, -9.0), 0.0)]
-		u.check(sign_off < 2.0 and lock_off < 2.0 and talk_off < 2.0 and sides == [0.0, 1.0],
-			"CG15: at %s the banner, the lock mark, talk over a head and the prompt's side are true" % res, [sign_off, lock_off, talk_off, sides])
+		# CG15: the banner over the goal and the mark of a locked foe stand where the lens shows them, whatever the window's stretch
+		_to_step("arrival")
+		_put(Vector2(-20, -6))
+		v.player_ctrl.cam_yaw = -deg_to_rad(_true_deg(door) - 20.0)
+		for res: Vector2i in SIZES:
+			root.size = res
+			await _frames(12)
+			_look()
+			var cam := v.hud.get_viewport().get_camera_3d()
+			v.hud.set(&"goal", {"key": "door", "title": "", "pos": door, "person": false, "tall": 0.0, "way": ""})
+			v.hud.set(&"_goal_seen", true)
+			(v.hud.get(&"_compass_ribbon") as Control).visible = true
+			v.hud.call(&"_update_goal_sign")
+			var sign_off := (v.hud.get(&"_goal_sign") as Control).position.distance_to(_through_the_lens(cam, v.hud.call(&"_sign_at")))
+			var foe_at := cam.global_transform * Vector3(2.0, 0.5, -9.0)
+			v.hud.set(&"_lock_active", true)
+			v.hud.set(&"_lock_use_world", true)
+			v.hud.set(&"_lock_world", foe_at)
+			v.hud.call(&"_update_lock_marker")
+			var mark: Control = v.hud.get(&"_lock_marker")
+			var lock_off := (mark.position + mark.size * 0.5).distance_to(_through_the_lens(cam, foe_at))
+			v.hud.set(&"_lock_active", false)
+			var bark := BarkLabelScript.new() as Label3D
+			bark.text = "Good day"
+			v.add_child(bark)
+			bark.global_position = foe_at
+			var talk_off := (bark.call(&"_screen_box") as Rect2).get_center().distance_to(_through_the_lens(cam, foe_at))
+			bark.free()
+			var sides := [PromptSide.of(cam, cam.global_transform * Vector3(-1.5, -1.0, -9.0), 1.0), PromptSide.of(cam, cam.global_transform * Vector3(1.5, -1.0, -9.0), 0.0)]
+			u.check(sign_off < 2.0 and lock_off < 2.0 and talk_off < 2.0 and sides == [0.0, 1.0],
+				"CG15: window %s: the banner, the lock mark, talk over a head and the prompt's side are true" % root.size, [sign_off, lock_off, talk_off, sides, v.hud.get(&"goal"), (v.hud.get(&"_compass_ribbon") as Control).visible, v.hud.get(&"_vitals_in_combat"), cam.is_position_behind(v.hud.call(&"_sign_at")), (v.hud.get(&"_goal_sign") as Control).position])
 
 	# CG16: the banner hangs just over the head, of the smallest of the town as of the tallest
-	var small: ValleyResidents.Agent = null
-	var tall: ValleyResidents.Agent = null
-	for a: ValleyResidents.Agent in (v.ai_director.get(&"residents") as ValleyResidents).agents:
-		if a.rig == null or a.seated or a.phase == ValleyResidents.PH_AWAY:
-			continue
-		small = a if small == null or a.rig.height < small.rig.height else small
-		tall = a if tall == null or a.rig.height > tall.rig.height else tall
-	var over: Array = []
-	for a: ValleyResidents.Agent in ([small, tall] if small != null else []):
-		var at: Dictionary = Goal.call(&"_resident", v, a.speaker)
+	var lent: Array = (v.ai_director.get(&"residents") as ValleyResidents).agents.filter(func(a: ValleyResidents.Agent) -> bool: return a.phase != ValleyResidents.PH_AWAY and not a.seated).slice(0, 2)
+	for i in lent.size():                   # nobody is drawn without a screen: a body of each height is lent to two of them
+		lent[i].rig = CrowdRig.new()
+		lent[i].rig.height = [1.15, 2.05][i]
+	var gaps: Array = []
+	for a: ValleyResidents.Agent in lent:
+		var at: Dictionary = Goal._resident(v, a.speaker)
 		v.hud.set(&"goal", {"pos": at["pos"], "person": true, "tall": at["tall"]})
-		over.append(snappedf((v.hud.call(&"_sign_at") as Vector3).y - a.pos.y - a.rig.height, 0.01))
+		gaps.append(snappedf((v.hud.call(&"_sign_at") as Vector3).y - a.pos.y - a.rig.height, 0.01))
+		a.rig.free()
+		a.rig = null
 	_to_step("yard")
+	foe["present"] = true
+	ql.pin_quest(0, "orient_yard")
 	var al := Goal.goal(v, 0)
-	u.check(over.size() == 2 and over.all(func(m: float) -> bool: return m >= 0.3 and m <= 0.4) and float(al["tall"]) > 1.4 and float(al["tall"]) < 2.1,
-		"CG16: 30 to 40 cm over a head of %.2f m and one of %.2f m; Ser Aldric stands %.2f m" % [small.rig.height if small != null else 0.0, tall.rig.height if tall != null else 0.0, al["tall"]], over)
+	u.check(gaps.size() == 2 and gaps.all(func(m: float) -> bool: return m >= 0.3 and m <= 0.4) and float(al["tall"]) > 1.4 and float(al["tall"]) < 2.1,
+		"CG16: 30 to 40 cm over a head at 1.15 m and one at 2.05 m; Ser Aldric stands %.2f m" % al["tall"], gaps)
 
 	# CG17: the key offers the one the step asks for before a neighbour who stands nearer, and the neighbour when he is out of reach
 	var he: Vector3 = al["pos"]
-	var beside := {"id": "comp:ask:x", "pos": he + Vector3(0.9, 0, 0), "reach": 2.6, "fixed": false}
-	var him := {"id": "combat:duelist_ser_aldric", "pos": he, "reach": 3.4, "fixed": true}
+	var beside := {"id": "comp:ask:x", "pos": he + Vector3(0.9, 0, 0.14), "reach": 2.6, "fixed": false}
+	var him := {"id": "combat:duelist_ser_aldric", "pos": he, "reach": 3.4, "fixed": false}
 	var hr := ValleyFirstHour.of(v)
-	var near_id := String(hr.pick(InteractPick.new(), [beside, him], he + Vector3(1.9, 0, 0.6), Vector3(-1, 0, -0.6)).get("id", ""))
+	var near_id := String(hr.pick(InteractPick.new(), [beside, him], he + Vector3(1.9, 0, 0.3), Vector3(-1, 0, -0.3)).get("id", ""))
+	var plain_id := String(InteractPick.new().pick([beside, him], he + Vector3(1.9, 0, 0.3), Vector3(-1, 0, -0.3)).get("id", ""))
 	var far_id := String(hr.pick(InteractPick.new(), [beside, him], he + Vector3(3.45, 0, 0), Vector3(-1, 0, 0)).get("id", ""))
-	u.check(near_id == him["id"] and far_id == beside["id"], "CG17: E is Ser Aldric's while the step asks for him", [near_id, far_id])
+	u.check(plain_id == beside["id"] and near_id == him["id"] and far_id == beside["id"], "CG17: E is Ser Aldric's while the step asks for him; the plain rule alone gives his neighbour", [plain_id, near_id, far_id])
 
 	# CG14: a side of the sky named in the guided day's words is the true one
 	_sides_of_the_sky()

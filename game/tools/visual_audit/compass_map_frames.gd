@@ -35,6 +35,8 @@ func _world() -> void:
 			await _shoot("c1_%s" % s[0], 4)
 	if "steps" in _shots:
 		await _steps(v)
+	elif "aldric" in _shots:
+		await _aldric(v)
 	if "map" in _shots:
 		await _map(v)
 
@@ -52,11 +54,32 @@ func _steps(v: LivingValley) -> void:
 	l._start_step(0, 0)
 	await _go(v, Vector2(-20, -6), Vector2(-23, -20), 1.5)
 	await _shoot("c3_sign_at_the_door", 4)
+	await _aldric(v)
+
+
+## Ser Aldric in his yard with the banner over him, from two sides.
+func _aldric(v: LivingValley) -> void:
+	var l := ValleyOrientation.of(v).line()
 	l._slots[0]["step"] = OrientationLine.step_index("yard")
 	l._start_step(0, OrientationLine.step_index("yard"))
+	v.atmosphere_rig.set_hour(9.5, true)          # he keeps his yard in the forenoon only
+	await _seconds(3.0)
 	var al: Vector3 = v.combat_encounters.get_target_status(ValleyOrientation.DUELIST_ID)["pos"]
 	await _go(v, Vector2(al.x + 5.0, al.z - 5.0), Vector2(al.x + 1.6, al.z + 1.6), 2.5)      # from inside the yard, a little to his side
 	await _shoot("c3_sign_over_aldric", 4)
+	_where(v)
+	await _go(v, Vector2(al.x + 3.4, al.z + 2.6), Vector2(al.x, al.z), 2.5)
+	await _shoot("c4_sign_over_aldric_near", 4)
+	_where(v)
+
+
+func _where(v: LivingValley) -> void:
+	var t: Dictionary = (v.combat_encounters.get(&"_targets_by_id") as Dictionary)[ValleyOrientation.DUELIST_ID]
+	var cam := v.get_viewport().get_camera_3d()
+	var a := t["actor"] as EncounterActor
+	_note("goal %s" % v.hud.goal)
+	_note("his place %s, body %s, seen %s, %.2f m; sign %s, drawn at %s; feet on the canvas %s, crown %s; canvas %s" % [t["pos"], a.global_position, a.is_visible_in_tree(), a.figure_height,
+		v.hud.call(&"_sign_at"), (v.hud.get(&"_goal_sign") as Control).position, cam.unproject_position(a.global_position), cam.unproject_position(a.global_position + Vector3.UP * a.figure_height), v.get_viewport().get_visible_rect().size])
 
 
 func _map(v: LivingValley) -> void:
