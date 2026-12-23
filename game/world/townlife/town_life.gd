@@ -292,6 +292,15 @@ func card_open() -> bool:
 	return _card != null and is_instance_valid(_card) and _card.is_open()
 
 
+## Whether an act's own effects put a harmful deed on the law's record.
+static func _breaks_law(a: Dictionary) -> bool:
+	for part: String in ["effects", "win", "lose"]:
+		for ef: Variant in (a.get(part, []) as Array if a.get(part) is Array else []):
+			if ef is Dictionary and DeedJudge.is_harmful(StringName(str((ef as Dictionary).get("law", "")))):
+				return true
+	return false
+
+
 ## The business's main page again, with `extra` words above the greeting (parts redraw with this after a choice).
 func present_main(lv: Node, extra: String) -> Dictionary:
 	return _present_main(lv, extra)
@@ -330,7 +339,8 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 			if cost > 0:
 				label += " (%d %s)" % [cost, String(TownCatalog.top().get("money_word", ""))]
 			choices.append({"id": "act:" + String(a["id"]), "text": label, "enabled": bool(e["enabled"]),
-				"hint": String(ctx["no_bed"]) if String(e["why"]) == "bed" else String(a.get("hint", ""))})
+				"hint": String(ctx["no_bed"]) if String(e["why"]) == "bed" else String(a.get("hint", "")),
+				"harm": String(e["role"]) == "thief" or _breaks_law(a)})
 	if int(st.get("debt", 0)) > 0 and not banned(st):
 		var dv := v.duplicate()
 		dv["debt"] = int(st["debt"])

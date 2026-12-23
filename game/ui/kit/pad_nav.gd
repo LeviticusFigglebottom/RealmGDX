@@ -120,7 +120,8 @@ static func follow_focus_in(root: Control) -> void:
 	if root == null or not is_instance_valid(root):
 		return
 	for sc: Node in root.find_children("*", "ScrollContainer", true, false):
-		(sc as ScrollContainer).follow_focus = true
+		if not sc.has_meta(&"outer_scroll"):       # OuterScroll follows the focus in its own way
+			(sc as ScrollContainer).follow_focus = true
 	if root is ScrollContainer:
 		(root as ScrollContainer).follow_focus = true
 
@@ -201,6 +202,21 @@ static func nearest_toward(from: Control, cands: Array[Control], side: int) -> C
 			best_score = score
 			best = c
 	return best
+
+
+## Left and right step along `row` in reading order, over the line breaks of a flow row. Godot picks the neighbour by
+## the shortest gap between edges, so in a wrapped row of short words on tight lines the line above or below wins over
+## the next word, and some words are never reached. Call it after the row is filled. The two ends stay Godot's.
+static func chain_row(row: Control) -> void:
+	var prev: Control = null
+	for n: Node in row.get_children():
+		var c := n as Control
+		if c == null or c.is_queued_for_deletion() or not c.visible or c.focus_mode == Control.FOCUS_NONE:
+			continue
+		if prev != null:
+			prev.focus_neighbor_right = prev.get_path_to(c)
+			c.focus_neighbor_left = c.get_path_to(prev)
+		prev = c
 
 
 static func first_focusable(root: Control) -> Control:

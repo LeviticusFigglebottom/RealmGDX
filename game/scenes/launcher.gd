@@ -363,6 +363,7 @@ func ensure_core_initialized() -> Dictionary:
 			prefs_store.load_slot(slot)
 			if is_host_caller:
 				prefs_store.load_host()
+		AccessibilityLive.apply_ui_scale(self, prefs_store, slot)   # also for a world started without the Title
 		if input_binder == null:
 			input_binder = InputBinder.new(true, "", prefs_dir)
 			input_binder.load_slot(slot)

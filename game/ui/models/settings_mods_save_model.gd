@@ -672,8 +672,6 @@ func pref_cards(group_id: String = "") -> Array:
 	return out
 
 
-## The debug-group actions a player keeps in a release build, and the group the Controls page lists each under.
-const PLAYER_DEBUG_GROUP_ACTIONS := {"debug_freecam_toggle": "camera"}
 const _DevGateT := preload("res://core/dev_gate.gd")
 
 
@@ -685,13 +683,9 @@ func binding_cards(group_id: String = "") -> Array:
 	for rec: Dictionary in bn.actions_ordered:
 		var grp := String(rec.get("group", ""))
 		var aid := String(rec.get("id", ""))
-		# Developer keys are not the player's: a release build lists only the one a player keeps (photo mode, under
-		# Camera); a debug build lists them all.
-		if grp == "debug":
-			if PLAYER_DEBUG_GROUP_ACTIONS.has(aid):
-				grp = String(PLAYER_DEBUG_GROUP_ACTIONS[aid])
-			elif not _DevGateT.dev_tools_enabled():
-				continue
+		# Developer keys are not the player's: a release build lists none of them, a debug build lists them all.
+		if grp == "debug" and not _DevGateT.dev_tools_enabled():
+			continue
 		if gf != "" and grp != gf:
 			continue
 		var label := String(rec.get("label", aid)).strip_edges()

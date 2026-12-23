@@ -205,6 +205,7 @@ func _viewport_size() -> Vector2:
 
 func _on_viewport_resized() -> void:
 	_layout()
+	_size_windows()
 
 
 func _hud_scale() -> float:
@@ -220,6 +221,7 @@ func set_text_scale(v: float) -> void:
 	if _root != null:
 		_apply_skins()
 		_layout()
+	_size_windows()
 
 
 func set_hud_frame_mode(mode: String) -> void:
@@ -1619,7 +1621,7 @@ func _ensure_windows() -> void:
 		preferred = _book_ctrl.focus_target,
 		on_close = _close_windows_from_ui,
 		on_tab = func(d: int) -> void: _book_ctrl.step_chapter(d, active_slot),
-		on_scroll = func(d: int) -> void: _book_ctrl.step_page(d, active_slot),
+		on_scroll = func(d: int) -> void: _book_ctrl.read_on(d, active_slot),
 	})
 
 	# The player's Worldline: a parchment page in the book's material, scrolling inside the frame
@@ -1696,6 +1698,20 @@ func _ensure_windows() -> void:
 	_map_journal_lbl = _map_section(rv, "Traveller's journal")
 	_map_modal = mp
 	_PadNav.attach(mp, {focus_root = scroll, scroll = scroll, on_close = _close_windows_from_ui})
+	_size_windows()
+
+
+## The HUD's own windows (the Chronicle Book, the Worldline, the valley map) follow the player's text size too.
+func _size_windows() -> void:
+	if _book_modal == null:
+		return
+	# The sketch gives way on a small canvas; the words beside it scroll.
+	var canvas := _Metrics.canvas_size(get_viewport())
+	_map_canvas.custom_minimum_size = Vector2(minf(500.0, canvas.x * 0.42), clampf(canvas.y - 300.0, 160.0, 520.0) if canvas.y < 820.0 else 520.0)
+	for w: Control in [_book_modal, _ledger_modal, _wl_modal, _map_modal]:
+		w.call(&"configure", {text_scale = text_scale})
+	_book_ctrl.set_text_scale(text_scale)
+	_ledger_ctrl.set_text_scale(text_scale)
 
 
 func _map_section(parent: Control, title: String) -> Label:

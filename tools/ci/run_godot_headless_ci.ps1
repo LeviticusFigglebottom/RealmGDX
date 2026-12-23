@@ -191,14 +191,25 @@ $godotSuites = @(
     # with only the new keys (old keys dead), sprint toggled from the pause menu obeyed in the world, saved per slot
     # (LivingValley, ~2-3 min).
     @{ Name = "test_controls_remap_journey"; Script = "res://tests/ui/test_controls_remap_journey.gd" },
+    # Controls (cloud T): every default key and pad route pressed in the valley does what its own action does; planted: photo mode back on the next-spell key; a saved file's keys outrank a new default (LivingValley, ~5 min).
+    @{ Name = "test_world_key_receivers"; Script = "res://tests/ui/test_world_key_receivers.gd" },
+    # The same sweep below ground (the barrow) and in the saddle (LivingValley, ~4 min each).
+    @{ Name = "test_world_key_receivers_below"; Script = "res://tests/ui/test_world_key_receivers_below.gd" },
+    @{ Name = "test_world_key_receivers_saddle"; Script = "res://tests/ui/test_world_key_receivers_saddle.gd" },
     # Controls words (cloud T): sentences name actions; the HUD prompt, a live sign, a toast and the codex read the bound key, follow a rebind and a pad press; planted hard-coded [E] caught (LivingValley, ~2 min).
     @{ Name = "test_input_prompt_words"; Script = "res://tests/ui/test_input_prompt_words.gd" },
-    # Controls words (cloud T): at text 1.75 and UI 2.0 (2560x1440 -> 1280x720) every Title page, Settings tab, creator page and Ledger page shows its words whole (TextFitAudit; planted fixed-width/ellipsis/mid-word/clipped labels caught).
+    # Controls words (cloud T): at every row of the interface scale's limit table (text 1.0 and 1.75, 1280x720) every Title page, Settings tab, creator page and Ledger page shows its words whole (TextFitAudit; planted fixed-width/ellipsis/mid-word/clipped labels caught).
     @{ Name = "test_text_fit_largest"; Script = "res://tests/ui/test_text_fit_largest.gd" },
+    # Interface scale (cloud T): limited by the canvas, told in Settings, the saved choice kept; a real Window node resized both ways, the text size moves the limit (planted: a scale without the limit, a window that does not follow its size). ~20 s.
+    @{ Name = "test_ui_scale_limit"; Script = "res://tests/ui/test_ui_scale_limit.gd" },
     # Controls words (cloud T): the in-world pages (pause menu, every hub tab, Chronicle Book, Worldline) at text 1.75 on 1280x720; a ratchet on cut words per page (LivingValley, ~2 min).
     @{ Name = "test_text_fit_in_world"; Script = "res://tests/ui/test_text_fit_in_world.gd" },
+    @{ Name = "test_text_fit_world_cards"; Script = "res://tests/ui/test_text_fit_world_cards.gd" },
+    @{ Name = "test_text_fit_inn_talk"; Script = "res://tests/ui/test_text_fit_inn_talk.gd" },
     # Controls words (cloud T): colour is never the only sign (valley map marks, a card's shut choice, status badges; planted colour-only pair caught).
     @{ Name = "test_colour_not_alone"; Script = "res://tests/ui/test_colour_not_alone.gd" },
+    # Cloud T: a crime, an attack or an end is never the first focus of a card (planted: the marks taken off).
+    @{ Name = "test_card_first_focus"; Script = "res://tests/ui/test_card_first_focus.gd" },
     @{ Name = "test_pad_creator"; Script = "res://scenes/menu/tests/test_pad_creator.gd" },
     # Controls pad (cloud T): the default pad layout reaches every non-debug action (direct, LB/RB/View layer chord,
     # pad_route), chord tokens parse/conflict/persist, layers and taps live, prompts flip pad <-> keys (planted faults).
@@ -354,9 +365,14 @@ $godotSuites = @(
     @{ Name = "test_valley_saddle"; Script = "res://scenes/valley/n/tests/test_valley_saddle.gd" },
     # Vertical slice WS2: the Flagon's door (valley -> inn interior -> valley), the OPENING scene half from New Journey
     # (two runs, about 6 min), and no AI furniture inside the world-furnished hall.
+    # Cloud T: the interact key does what the screen says and nothing where it says nothing (valley, Flagon, Vault; planted faults).
     @{ Name = "test_key_as_told"; Script = "res://scenes/valley/tests/test_key_as_told.gd" },
+    @{ Name = "test_key_as_told_country"; Script = "res://scenes/valley/tests/test_key_as_told_country.gd" },
+    @{ Name = "test_inn_key_as_told"; Script = "res://scenes/inn/tests/test_inn_key_as_told.gd" },
+    @{ Name = "test_vault_key_as_told"; Script = "res://scenes/dungeon/tests/test_vault_key_as_told.gd" },
     @{ Name = "test_flagon_door"; Script = "res://tests/slice_ws2/test_flagon_door.gd" },
     @{ Name = "test_esc_takes_the_top"; Script = "res://tests/ui/test_esc_takes_the_top.gd" },
+    @{ Name = "test_esc_hamlet_inn"; Script = "res://tests/ui/test_esc_hamlet_inn.gd" },
     # P1 perf: the Flagon's door parks the valley and keeps the inn warm (no rebuild either way), 0 orphans.
     @{ Name = "test_door_parking"; Script = "res://tests/prod_perf/test_door_parking.gd" },
     # P1 perf: the caches shipped in the package (manifest, hashes, export filter, lookups, a mod misses), and a

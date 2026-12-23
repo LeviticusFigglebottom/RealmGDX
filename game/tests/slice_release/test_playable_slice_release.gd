@@ -604,7 +604,7 @@ func _run() -> void:
 	_ok(
 		bool(d_res.get("ok", false)) and dung_hud != null and dung_panel != null
 		and dung_menu_btn != null and dung_walk_btn != null and dung_hint != null
-		and dung_hint.text == "[W][A][S][D] Move · [Right Click] Look · [E] Doors · [Tab] Walk/Fly · [Esc] Free Cursor"   # filled from actions (InputPrompt): the dungeon's walk/fly is debug_freecam_toggle
+		and dung_hint.text == "[W][A][S][D] Move · [Right Click] Look · [E] Doors · [-] Walk/Fly · [Esc] Free Cursor"   # filled from actions (InputPrompt): the dungeon's walk/fly is debug_freecam_toggle
 		and _subtree_upright(dung_hud),
 		"SR-32 Sunken Vault Dungeon mounts enhanced dark-stone HUD with Walk/Fly button & controls hint strip (100% upright)",
 		"hint='%s'" % (dung_hint.text if dung_hint != null else "")

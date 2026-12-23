@@ -16,7 +16,7 @@ const MOUSE_TOKENS := {1: "@mouse_left", 2: "@mouse_right", 3: "@mouse_middle", 
 ## Readable names for keys whose engine names are terse.
 const KEYCAP_WORDS := {
 	"Escape": "Esc", "QuoteLeft": "`", "Apostrophe": "'", "Semicolon": ";", "BracketLeft": "[", "BracketRight": "]",
-	"Comma": ",", "Period": ".", "CapsLock": "Caps Lock", "PageUp": "Pg Up", "PageDown": "Pg Down",
+	"Comma": ",", "Period": ".", "CapsLock": "Caps Lock", "Minus": "-", "Equal": "=", "Slash": "/", "BackSlash": "\\", "PageUp": "Pg Up", "PageDown": "Pg Down",
 	"Up": "↑", "Down": "↓", "Left": "←", "Right": "→", "Ctrl": "Ctrl", "Shift": "Shift", "Alt": "Alt",
 	"Space": "Space", "Enter": "Enter", "Tab": "Tab", "Backspace": "Backspace",
 }

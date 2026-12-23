@@ -713,9 +713,9 @@ func _ensure_ui() -> void:
 	root_v.add_child(_title_lbl)
 
 	# Toolbar: how near the chart is drawn.
-	var zoom_row := HBoxContainer.new()
+	var zoom_row := Page.WordRow.new()
 	zoom_row.name = "ZoomToggleRow"
-	zoom_row.add_theme_constant_override("separation", 6)
+	zoom_row.separation = 6
 	root_v.add_child(zoom_row)
 
 	var zoom_cap := Label.new()
@@ -968,12 +968,12 @@ func _render_inspector() -> void:
 		ch_hdr.theme_type_variation = "SectionLabel"
 		ch_hdr.text = "CHARTED PLACES"
 		_inspector_box.add_child(ch_hdr)
-		var wrap := GridContainer.new()
-		wrap.columns = 2
-		wrap.add_theme_constant_override("h_separation", 6)
-		wrap.add_theme_constant_override("v_separation", 6)
-		_inspector_box.add_child(wrap)
+		var pair: Page.WordRow = null
 		for i in mini(4, _sites.size()):
+			if i % 2 == 0:             # two and two; a name too long for half the leaf takes a line of its own
+				pair = Page.WordRow.new()
+				pair.separation = 6
+				_inspector_box.add_child(pair)
 			var s: Dictionary = _sites[i]
 			var sid: int = int(s.get("id", 0))
 			var sb := Button.new()
@@ -982,7 +982,7 @@ func _render_inspector() -> void:
 			sb.clip_text = true
 			Page.toolbar_button(sb, page_theme(), text_scale, sid == _selected_site_id)
 			sb.pressed.connect(select_site.bind(sid))
-			wrap.add_child(sb)
+			pair.add_child(sb)
 
 
 # ------------------------------------------------------------------------------

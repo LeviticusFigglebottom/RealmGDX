@@ -336,6 +336,7 @@ func set_pref_value(key: String, value: Variant) -> void:
 	if ckey == "accessibility.text_size":
 		text_scale = clampf(float(res["value"]), 0.85, 1.75)
 		_apply_theme()
+		AccessibilityLive.apply_ui_scale(self, st, player_slot)   # the text size moves the limit on the scale
 	if ckey.begins_with("audio."):
 		PrefsT.apply_audio_buses(st, player_slot)
 	if input_binder != null and (ckey.begins_with("input.toggle_") or ckey == "input.gamepad_deadzone"):
@@ -439,6 +440,22 @@ func _on_quit() -> void:
 	get_tree().quit(0)
 
 
+## True while something open closes itself on the back key: a station, an event, a talk, a page or a card of the place,
+## or a window outside it (the waypost's journal). The menu asks instead of trusting its place in the tree.
+func _back_is_taken() -> bool:
+	for holder: StringName in [&"hamlet_stations", &"hamlet_events"]:
+		var h: Variant = demo.get(holder)
+		if h is Object and is_instance_valid(h) and bool((h as Object).call(&"is_modal_open")):
+			return true
+	var hub: Variant = demo.get(&"world_hud")
+	if hub is WorldHudOrchestrator and (hub as WorldHudOrchestrator).is_any_modal_open():
+		return true
+	for n: Node in get_tree().get_nodes_in_group(&"back_key_takers"):
+		if bool(n.call(&"back_is_taken")):
+			return true
+	return false
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if demo == null:
 		return
@@ -459,6 +476,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not want_toggle:
 		return
 	if demo.is_automated_mode() or demo.is_rebuilding():
+		return
+	if not visible and _back_is_taken():
 		return
 	if visible:
 		close(true)

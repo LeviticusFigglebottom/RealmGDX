@@ -1037,8 +1037,8 @@ func build_ui(parent: Control, opts := {}) -> Dictionary:
 		preset_buttons[pid] = btn
 
 	# 3. Filter Toolbar: Tier pills + Group OptionButton + Search LineEdit + Count
-	var filter_row := HBoxContainer.new()
-	filter_row.add_theme_constant_override(&"separation", 6)
+	var filter_row := (load("res://ui/kit/word_row.gd") as GDScript).new() as Container
+	filter_row.set(&"separation", 6)
 	root_box.add_child(filter_row)
 
 	var basic_count := 0
@@ -1093,6 +1093,7 @@ func build_ui(parent: Control, opts := {}) -> Dictionary:
 	# 4. Scrollable Schema Knob List (100% of knobs in `knobs_ordered` rendered dynamically!)
 	var scroll := ScrollContainer.new()
 	scroll.name = "KnobScroll"
+	scroll.custom_minimum_size.y = 170.0     # some rules stay in view on a low screen; the page around it scrolls
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

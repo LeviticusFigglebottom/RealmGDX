@@ -240,7 +240,7 @@ func open_granary() -> Dictionary:
 	var choices: Array = [
 		{"id": "deliver", "text": ThemeData.word("granary.deliver", "Give your grain to the granary"), "enabled": grain > 0,
 			"hint": ("You carry %s of grain." % VoiceWords.count(grain, "measure") if grain > 0 else "You carry no grain. The market sells it by the measure.") + need_txt},
-		{"id": "burn", "text": ThemeData.word("granary.burn", "Set the thatch alight"), "enabled": not burned,
+		{"id": "burn", "text": ThemeData.word("granary.burn", "Set the thatch alight"), "enabled": not burned, "harm": true,
 			"hint": "Fire is a deed. Whoever sees it will remember it, and so will the price of bread."},
 	]
 	_card_kind = "granary"
@@ -316,7 +316,7 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 		var sp := sf.sell_price_for(player_slot, gk)
 		choices.append({"id": "sell:" + String(gk), "text": SettlementServices.word("sell") % [ValleySurfaces.display_name(gk), sp],
 			"enabled": barter or int(sf.market.merchant_coin) >= sp, "hint": SettlementServices.word("sell_hint") % sf.goods_of(player_slot, gk)})
-	choices.append({"id": "steal", "text": "Lift something while %s looks away" % dl.store.first_name(keeper), "enabled": true,
+	choices.append({"id": "steal", "text": "Lift something while %s looks away" % dl.store.first_name(keeper), "enabled": true, "harm": true,
 		"hint": "Theft is a deed. Eyes in the square may be on you."})
 	choices.append({"id": "wares", "text": "Look over the wares", "enabled": true, "hint": "Clothes, food, a knife or a bow: bought and sold."})
 	# Cloud X B2 law: goods in the pack can be offered; an honest stall will not buy what is marked stolen.
@@ -394,7 +394,7 @@ static func _arrest_row(id: String, label: String, r: Dictionary) -> Dictionary:
 		"arrest:jail":
 			return {"id": id, "text": label, "enabled": true, "hint": "A night in the cells, and the crime is answered."}
 		_:
-			return {"id": id, "text": label, "enabled": true, "hint": "Steel against the watch. Belorgard will not forget it."}
+			return {"id": id, "text": label, "enabled": true, "harm": true, "hint": "Steel against the watch. Belorgard will not forget it."}
 
 
 func _on_choice(id: String) -> void:

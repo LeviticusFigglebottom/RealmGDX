@@ -897,8 +897,18 @@ func choices_of(s: int, run: Dictionary, ctx: Dictionary) -> Array:
 		if c.has("check"):
 			hint = (hint + " " if hint != "" else "") + word("odds", {"odds": "%d%%" % int(round(odds(run, c["check"]) * 100.0))})
 		out.append({"id": String(c["id"]), "text": fmt(s, run, String(c.get("text", "")), {"cost": cost}), "hint": hint,
-			"enabled": why == "", "why": why, "cost": cost})
+			"enabled": why == "", "why": why, "cost": cost, "harm": harms(c)})
 	return out
+
+
+## Whether a choice is a crime or a cruelty: the writer says so (`harm`), or its own deed is a harmful one.
+static func harms(c: Dictionary) -> bool:
+	if bool(c.get("harm", false)):
+		return true
+	for ef: Variant in (c.get("effects", []) as Array):
+		if ef is Dictionary and String((ef as Dictionary).get("do", "")) == "deed" and DeedJudge.is_harmful(StringName(String((ef as Dictionary).get("kind", "")).capitalize())):
+			return true
+	return false
 
 
 ## The odds of a check: base + per-var weights, clamped 0.05..0.95.

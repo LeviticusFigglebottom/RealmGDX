@@ -813,9 +813,9 @@ func _ensure_ui() -> void:
 	_error_panel.add_child(_error_lbl)
 
 	# 4 Chapter tabs
-	var tab_row := HBoxContainer.new()
+	var tab_row := Page.WordRow.new()
 	tab_row.name = "ChapterTabs"
-	tab_row.add_theme_constant_override("separation", 5)
+	tab_row.separation = 5
 	root_v.add_child(tab_row)
 
 	_chapter_buttons.clear()
@@ -830,9 +830,9 @@ func _ensure_ui() -> void:
 		_chapter_buttons.append(cb)
 
 	# Search & Filter toolbar
-	var search_row := HBoxContainer.new()
+	var search_row := Page.WordRow.new()
 	search_row.name = "SearchFilterBar"
-	search_row.add_theme_constant_override("separation", 6)
+	search_row.separation = 6
 	root_v.add_child(search_row)
 
 	_search_edit = LineEdit.new()
@@ -851,6 +851,8 @@ func _ensure_ui() -> void:
 	_filter_btn.custom_minimum_size = Vector2(170, 0)
 	_filter_btn.pressed.connect(cycle_filter_mode)
 	search_row.add_child(_filter_btn)
+	_filter_btn.focus_neighbor_left = _filter_btn.get_path_to(_search_edit)       # also when the field has a line of its own
+	_search_edit.focus_neighbor_bottom = _search_edit.get_path_to(_filter_btn)
 
 	_clear_btn = Button.new()
 	_clear_btn.name = "ClearSearchBtn"
@@ -881,7 +883,7 @@ func _ensure_ui() -> void:
 	_left_sec_lbl = Label.new()
 	_left_sec_lbl.name = "ChapterHeading"
 	_left_sec_lbl.theme_type_variation = "SectionLabel"
-	_left_sec_lbl.clip_text = true
+	_left_sec_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	left_v.add_child(_left_sec_lbl)
 
 	var folio_well: Dictionary = Page.well("FolioWell", "InnerRecessPanel", 2)
@@ -892,9 +894,9 @@ func _ensure_ui() -> void:
 	left_v.add_child(folio_well["panel"] as Control)
 
 	# Pagination footer
-	var pag := HBoxContainer.new()
+	var pag := Page.WordRow.new()
 	pag.name = "PaginationRow"
-	pag.add_theme_constant_override("separation", 6)
+	pag.separation = 6
 	left_v.add_child(pag)
 
 	_prev_btn = Button.new()

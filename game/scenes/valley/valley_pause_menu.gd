@@ -23,6 +23,7 @@ var _dim: ColorRect
 var _panel: PanelContainer
 var _root_vbox: VBoxContainer
 var _main_view: VBoxContainer
+var _menu_scroll: ScrollContainer
 var _eyebrow: Label
 var _title: Label
 var _status: Label
@@ -131,7 +132,14 @@ func _build() -> void:
 	_main_view = VBoxContainer.new()
 	_main_view.name = "PauseMainView"
 	_main_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_child(_main_view)
+	# On a canvas too low for the column even at its tightest the buttons scroll; else this holds them and does nothing.
+	_menu_scroll = ScrollContainer.new()
+	_menu_scroll.name = "PauseMenuScroll"
+	_menu_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_menu_scroll.follow_focus = true
+	_menu_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_child(_menu_scroll)
+	_menu_scroll.add_child(_main_view)
 
 	_menu_buttons.clear()
 
@@ -351,7 +359,11 @@ func _apply_theme() -> void:
 	var tight := false
 	while true:
 		_style_column(eff, tight)
+		var list_h := _main_view.get_combined_minimum_size().y
+		_menu_scroll.custom_minimum_size.y = 0.0
 		var need := _root_vbox.get_combined_minimum_size()
+		_menu_scroll.custom_minimum_size.y = maxf(120.0, minf(list_h, inner.y - need.y))
+		need.y += list_h
 		if (need.x <= inner.x + 0.5 and need.y <= inner.y + 0.5) or (tight and eff <= 0.85):
 			break
 		if not tight:

@@ -138,6 +138,9 @@ func update(t: float) -> void:
 		return
 	var up := bool(veil.call(&"is_up"))
 	if clock.showing(t) and not up:
+		var orch: Variant = host.get(&"hud_orchestrator") if host != null else null
+		if orch is Object and is_instance_valid(orch) and (orch as Object).get(&"text_scale") is float:
+			veil.call(&"set_text_scale", (orch as Object).get(&"text_scale"))
 		veil.call(&"raise", TITLE, LINE, _place)
 	elif not clock.showing(t) and up:
 		veil.call(&"lower", 0)

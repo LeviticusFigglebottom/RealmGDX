@@ -332,11 +332,9 @@ func _vault_follow_hero() -> void:
 
 ## Lane scenes: what the interact key would do here, in the player's words, for the player's HUD.
 func _vault_prompt_words() -> String:
-	for m: Object in [alcove_sanctuary, reliquary_bridge, hazards_warden]:
-		if m != null and is_instance_valid(m):
-			var w := String(m.get(&"prompt_words"))
-			if w != "":
-				return w
+	var m: Object = {&"alcove": alcove_sanctuary, &"altar": reliquary_bridge, &"hazard": hazards_warden}.get(_vault_use_kind())
+	if m != null:
+		return String(m.get(&"prompt_words"))
 	var d := _door_in_reach()
 	if d != null:
 		if d.locked and not d.is_open:
@@ -491,6 +489,11 @@ func mount_vault_fight(build_visuals: bool = true) -> Dictionary:
 	return vault_fight.setup(self, DungeonReliquaryBridge.DEFAULT_SEED, build_visuals)
 
 
+## The altar, the traps, the Warden and the alcove shut on the back key before the pause menu may open.
+func _panel_takes_back() -> bool:
+	return is_reliquary_open() or is_hazards_panel_open() or is_alchemy_alcove_open()
+
+
 func is_reliquary_open() -> bool:
 	return is_instance_valid(reliquary_bridge) and reliquary_bridge.is_panel_opened()
 
@@ -535,18 +538,31 @@ func _on_reliquary_panel_closed(_slot_id: int) -> void:
 			MouseCaptureOwner.hold(self, &"dungeon_panel", false)
 
 
-func _try_interact_reliquary() -> bool:
-	if not is_instance_valid(reliquary_bridge):
-		return false
-	var probe_pos := _walker.global_position if (_walking and is_instance_valid(_walker)) else (_cam.global_position if is_instance_valid(_cam) else Vector3.ZERO)
-	if reliquary_bridge.is_position_near_altar(probe_pos):
-		if is_instance_valid(hazards_warden):
-			var h_hit := hazards_warden.find_nearest_interactable(probe_pos)
-			if String(h_hit.get("kind", "none")) != "none" and float(h_hit.get("dist_m", 999.0)) < reliquary_bridge.distance_to_altar(probe_pos):
-				return false
-		action_open_reliquary(local_slot)
-		return true
-	return false
+## What the interact key uses where the player stands: &"alcove", &"altar", &"hazard", &"door", or &"" (nothing). The
+## prompts and the key both read it, so the key does what the words say: the nearest of alcove, altar and hazard, the
+## altar before a hazard it is level with, and a door only when none of them is in reach.
+func _vault_use_kind() -> StringName:
+	var pos := _walker.global_position if (_walking and is_instance_valid(_walker)) else (_cam.global_position if is_instance_valid(_cam) else Vector3.ZERO)
+	if _alcove_is_closest_interactable(pos):
+		return &"alcove"
+	var hazard_m := INF
+	if is_instance_valid(hazards_warden):
+		var hit := hazards_warden.find_nearest_interactable(pos)
+		if String(hit.get("kind", "none")) != "none":
+			hazard_m = float(hit["dist_m"])
+	if is_instance_valid(reliquary_bridge) and reliquary_bridge.is_position_near_altar(pos) and hazard_m >= reliquary_bridge.distance_to_altar(pos):
+		return &"altar"
+	if hazard_m < INF:
+		return &"hazard"
+	return &"door" if _door_in_reach() != null else &""
+
+
+func _use_vault_key() -> void:
+	match _vault_use_kind():
+		&"alcove": _alcove_try_interact()
+		&"altar": action_open_reliquary(local_slot)
+		&"hazard": _hazards_try_interact()
+		&"door": _use_door()
 
 
 func _hazards_build_warden() -> void:
@@ -2248,21 +2264,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_look = false
 			return
 	if _walking and InputMap.has_action(&"interact") and event.is_action_pressed(&"interact"):
-		var probe_i := _walker.global_position if is_instance_valid(_walker) else Vector3.ZERO
-		if _alcove_is_closest_interactable(probe_i) and _alcove_try_interact():
-			pass
-		elif not _try_interact_reliquary():
-			if not _hazards_try_interact():
-				if not _alcove_try_interact():
-					_use_door()
+		_use_vault_key()
 	elif not _walking and InputMap.has_action(&"shove") and event.is_action_pressed(&"shove"):
-		var probe_s := _cam.global_position if is_instance_valid(_cam) else Vector3.ZERO
-		if _alcove_is_closest_interactable(probe_s) and _alcove_try_interact():
-			pass
-		elif not _try_interact_reliquary():
-			if not _hazards_try_interact():
-				if not _alcove_try_interact():
-					_use_door()
+		_use_vault_key()
 	elif vault_player_mode and InputMap.has_action(&"toggle_help") and event.is_action_pressed(&"toggle_help"):
 		vault_player_hud.toggle_help()
 	elif vault_player_mode and not _vault_dev_shortcuts:
@@ -2358,15 +2362,13 @@ func _process(delta: float) -> void:
 	if vault_hud != null and is_instance_valid(vault_hud) and vault_hud.is_any_modal_open():
 		return
 	var prompt_pos := _walker.global_position if (_walking and is_instance_valid(_walker)) else (_cam.global_position if is_instance_valid(_cam) else Vector3.ZERO)
-	var alcove_priority := _alcove_is_closest_interactable(prompt_pos)
-	var reliquary_prompt := false
+	var use := _vault_use_kind()          # one of them speaks: the one the key would use
 	if is_instance_valid(reliquary_bridge):
-		reliquary_prompt = reliquary_bridge.update_proximity_prompt(prompt_pos, _walking)
-	var hazards_prompt := false
+		reliquary_bridge.update_proximity_prompt(prompt_pos, _walking, use != &"altar")
 	if is_instance_valid(hazards_warden):
-		hazards_prompt = hazards_warden.update_proximity_prompt(prompt_pos, _walking, reliquary_prompt or alcove_priority)
+		hazards_warden.update_proximity_prompt(prompt_pos, _walking, use != &"hazard")
 	if is_instance_valid(alcove_sanctuary):
-		alcove_sanctuary.update_proximity_prompt(prompt_pos, _walking, (reliquary_prompt or hazards_prompt) and not alcove_priority)
+		alcove_sanctuary.update_proximity_prompt(prompt_pos, _walking, use != &"alcove")
 	if _walking:
 		if vault_hero != null:
 			_vault_follow_hero()

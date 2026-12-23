@@ -701,7 +701,7 @@ func open_card(lv: Node) -> Dictionary:
 		if need.has("money") and money < int(v.get(String(need["money"]), 0)):
 			ok = false
 		choices.append({"id": String(c["id"]), "text": WildEncounterDirector.fill(String(c.get("label", c["id"])), v), "enabled": ok,
-			"hint": WildEncounterDirector.fill(String(c.get("hint", "")), v)})
+			"hint": WildEncounterDirector.fill(String(c.get("hint", "")), v), "harm": _harms(c)})
 	var facts: Array = [
 		{"k": String(w.get("fact_road", "Where")), "v": String(v.get("road", ""))},
 		{"k": String(w.get("fact_number", "Their number")), "v": str(int(v.get("count", 1)))},
@@ -712,6 +712,12 @@ func open_card(lv: Node) -> Dictionary:
 	return _card.present({"title": WildEncounterDirector.fill(String(tx.get("title", kind)), v), "subtitle": String(v.get("road", "")),
 		"body": WildEncounterDirector.fill(String(tx.get("body", "")), v), "facts": facts, "choices": choices,
 		"show_hints": true, "realm_material": "manuscript"})
+
+
+## Whether a choice is a robbery, a bribe or a fight, read from what it already says it does.
+static func _harms(c: Dictionary) -> bool:
+	var law := String(c.get("law", (c.get("win", {}) as Dictionary).get("law", "")))
+	return bool(c.get("fight", false)) or String(c.get("standing", "")) == "steal" or DeedJudge.is_harmful(StringName(law))
 
 
 func _ensure_card(lv: Node, slot: int) -> void:

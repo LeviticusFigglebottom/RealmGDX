@@ -658,9 +658,9 @@ func _ensure_ui() -> void:
 	root_v.add_child(_title_lbl)
 
 	# Dedicated tab row (identical skeleton across all 13 cultures, zero horizontal overflow)
-	var tab_row := HBoxContainer.new()
+	var tab_row := Page.WordRow.new()
 	tab_row.name = "CharacterTabRow"
-	tab_row.add_theme_constant_override("separation", 5)
+	tab_row.separation = 5
 	tab_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	root_v.add_child(tab_row)
 
@@ -776,6 +776,7 @@ func _make_small_label(txt: String, variation: String = "", font_delta: int = -1
 		lbl.add_theme_font_size_override("font_size", sz)
 	if wrap:
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		Page.WholeWords.keep(lbl)
 	return lbl
 
 
