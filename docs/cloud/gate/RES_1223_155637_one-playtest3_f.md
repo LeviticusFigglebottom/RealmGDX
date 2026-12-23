@@ -36,14 +36,14 @@
 | test_n_weave_e2e | PASS | 314 | 3.6 | 0 | 2 |
 | test_n_time_e2e | PASS | 217 | 3.3 | 0 | 1 |
 | test_n_cards_e2e | PASS | 106 | 3.1 | 0 | 1 |
-| test_n_rv_plots_e2e | PASS | 132 | 3.1 | 1 | 1 |
-| test_n_rv_words_e2e | PASS | 260 | 3.0 | 1 | 1 |
+| test_n_rv_plots_e2e | PASS | 132 | 3.1 | 0 | 1 |
+| test_n_rv_words_e2e | PASS | 260 | 3.0 | 0 | 1 |
 | test_n_wading_e2e | PASS | 86 | 3.2 | 0 | 1 |
-| test_n_audit2_e2e | **red** (exit 1) | 151 | 3.1 | 1 | 1 |
-| test_n_band_e2e | **red** (exit 2) | 323 | 3.1 | 1 | 1 |
+| test_n_audit2_e2e | **red** (exit 1) | 151 | 3.1 | 0 | 1 |
+| test_n_band_e2e | **red** (exit 2) | 323 | 3.1 | 0 | 1 |
 | test_n_away_markets | PASS | 36 | 2.1 | 0 | 0 |
 | test_n_battle_rest_e2e | PASS | 82 | 3.2 | 0 | 1 |
-| test_n_fix_barrel_dog_on_818bd4e4 | **red** (exit 5) | 111 | 3.1 | 1 | 1 |
+| test_n_fix_barrel_dog_on_818bd4e4 | **red** (exit 5) | 111 | 3.1 | 0 | 1 |
 | test_n_orders_e2e | PASS | 139 | 3.4 | 0 | 1 |
 
 Still to come: test_n_band_e2e_on_818bd4e4, test_n_band_e2e_again_alone, test_n_audit2_e2e_on_818bd4e4, test_n_audit2_e2e_again_alone, test_n_fix_barrel_dog_again_alone
@@ -83,3 +83,4 @@ Still to come: test_n_band_e2e_on_818bd4e4, test_n_band_e2e_again_alone, test_n_
 
 ## Notes
 - SCRIPT ERROR: none so far; a 1 in that column would be the suites' own row 'ERRORS :: 0 SCRIPT ERROR in the run', which the counter took for one (put right).
+- test_n_audit2_e2e and test_n_band_e2e are red in the rows GT3 explained in part b: BARREL_E is the test's own plant (Emeric of Pellenford stands nearer than the barrel), the two PLACES rows are as on claude/one 022f0390. test_n_rv_words_e2e, red there, is green here. **test_n_fix_barrel_dog is the same Emeric, but there it is the game's own row: at 15:12 the player walks up to the performer's barrel by keys and the key offers to speak with Emeric, not the barrel.** The runs on 818bd4e47 and the second runs follow.
