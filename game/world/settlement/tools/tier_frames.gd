@@ -3,7 +3,7 @@ extends "res://tools/visual_audit/route_perf.gd"
 ## Chronicle places (site_plans.json) and the culture asked, as town_lab.gd does, then photographs. GPU:
 ##
 ##   REALM_REGION=1 godot --path game --script res://world/settlement/tools/tier_frames.gd -- out=<dir> --saves-root=<dir> \
-##       --prefs-dir=<dir> places=town:hearthfolk,city:imperial,capital:fjordfolk [only=1,2] [hour=12,19] [eye=1.7] [views=road,gate,square,street,above]
+##       --prefs-dir=<dir> places=town:hearthfolk,city:imperial,capital:fjordfolk [only=1,2] [hour=12,19] [eye=1.7] [shapes=green,quay] [views=road,gate,square,street,above]
 ##
 ## Views (tier_<n>_<culture>_<tier>_<view>.png): road 95 m out along the arrival road, gate before the first gate, square
 ## across the market, street down a side street, quarter another, compound the castle or the close, wall along the outside, above from 75 m up,
@@ -26,6 +26,7 @@ func _run() -> void:
 	for p: String in places:
 		facts.append(Lab.facts_of(p))
 	SettlementPlanner.tool_facts = facts
+	SettlementPlanner.tool_shapes = Array(String(args.get("shapes", "")).split(",", false))      # shapes=green,quay: asked of hamlet_1, hamlet_2 ...
 	DirAccess.make_dir_recursive_absolute(_out)
 	create_timer(float(args.get("quit_s", "420"))).timeout.connect(func() -> void:
 		print("tier_frames: hard quit (watchdog)")
@@ -96,6 +97,8 @@ func _run() -> void:
 		if i >= places.size() or (not only.is_empty() and not only.has(str(i))):
 			continue
 		var tag := "tier_%d_%s_%s" % [i, rec["culture"], String(rec.get("tier", "hamlet"))]
+		if String(rec.get("shape", "")) != "":
+			tag = "tier_%s_s%s_%d_%s" % [rec["shape"], args.get("seed", "0"), i, rec["culture"]]
 		var ty := {}
 		for b: Dictionary in rec["buildings"]:
 			ty[String(b["type"])] = int(ty.get(String(b["type"]), 0)) + 1

@@ -1301,12 +1301,12 @@ func _place_hamlets(biome_field: Dictionary) -> Array:
 	var basin_clear := float(hr["basin_clear_m"]) * scale
 	var river_clear := float(hr["river_clear_m"])
 	var used_biomes := {}
+	var seats_used := {}
 	var placed_pos: Array[Vector2] = []
 	var unplaced := 0
 	for hk in count:
 		var rec: Dictionary = others[hk] if hk < others.size() else {}
-		var radius := P.q16(clampf(float(hr["radius_base_m"]) + float(hr["radius_per_tier_m"]) * float(int(rec.get("tier", 0)))
-				+ sqrt(float(maxi(int(rec.get("population", 0)), 0))) * 0.5, float(hr["radius_base_m"]), float(hr["radius_max_m"])))
+		var radius := 0.0
 		var bx := float(int(rec.get("x", 0)) - fx)
 		var bz := float(int(rec.get("z", 0)) - fz)
 		if rec.is_empty() or (bx == 0.0 and bz == 0.0):
@@ -1314,10 +1314,18 @@ func _place_hamlets(biome_field: Dictionary) -> Array:
 			bz = _f01(RealmRng.STREAM_WG_SITE_FOUNDING, hk + 1, 2) * 2.0 - 1.0
 		var bearing := _unit(bx, bz)
 		var ring := float(hr["ring_frac"]) * half * (1.0 + float(hr["ring_jitter_frac"]) * (_f01(RealmRng.STREAM_WG_SITE_FOUNDING, hk + 1, 3) * 2.0 - 1.0))
+		# Where such a place is founded: on level land, on a bank, on a slope, under a hill. Not two running alike while others wait.
+		var seat := _draw_seat(hk, seats_used)
 		var best := -1
 		var best_s := -1.0e30
 		var relax := 1.0
-		for _try in 4:
+		for attempt in 5:
+			var lies: Dictionary = (hr["seats"] as Dictionary)[seat]
+			var full := P.q16(clampf(float(hr["radius_base_m"]) + float(hr["radius_per_tier_m"]) * float(int(rec.get("tier", 0)))
+					+ sqrt(float(maxi(int(rec.get("population", 0)), 0))) * 0.5, float(hr["radius_base_m"]), float(hr["radius_max_m"])))
+			radius = P.q16(minf(full, float(lies.get("level_m", 999.0))))       # so much of it is levelled; the rest follows the land
+			river_clear = float(lies.get("river_clear_m", hr["river_clear_m"]))
+			var wants := lies.has("river_m") or lies.has("slope") or lies.has("hill_m")
 			for j in n:
 				var z := _gx(j)
 				for i in n:
@@ -1328,7 +1336,9 @@ func _place_hamlets(biome_field: Dictionary) -> Array:
 					var o := j * n + i
 					if g_redge[o] < radius + river_clear:
 						continue
-					if _slope(i, j) > max_slope * relax:
+					if not wants and _slope(i, j) > max_slope * relax:
+						continue
+					if wants and not _seat_ok(lies, i, j, o):
 						continue
 					var near := false
 					for pp: Vector2 in placed_pos:
@@ -1338,7 +1348,7 @@ func _place_hamlets(biome_field: Dictionary) -> Array:
 					if near:
 						continue
 					var rough := _pad_range(i, j, radius) / (2.0 * radius)
-					if rough > max_slope * relax:
+					if rough > (float(lies["rough"]) if lies.has("rough") else max_slope * relax):
 						continue
 					var r := sqrt(x * x + z * z)
 					var def: Dictionary = sel_defs[g_dom[o]]
@@ -1346,7 +1356,7 @@ func _place_hamlets(biome_field: Dictionary) -> Array:
 					var water := 1.0 if wet <= 200.0 else 1.0 / (1.0 + ((wet - 200.0) / 200.0) * ((wet - 200.0) / 200.0))
 					var s := 1.6 * (x * bearing.x + z * bearing.y) / maxf(r, 1.0) \
 							- 2.0 * absf(r - ring) / half \
-							- 0.8 * rough / max_slope \
+							- (0.0 if wants else 0.8 * rough / max_slope) \
 							+ 0.5 * water \
 							+ 0.6 * float(def.get("habitability", 0.5)) \
 							+ (0.0 if used_biomes.has(g_dom[o]) else 0.5) \
@@ -1356,14 +1366,18 @@ func _place_hamlets(biome_field: Dictionary) -> Array:
 						best = o
 			if best >= 0:
 				break
-			relax *= 1.5
+			if attempt == 0 and wants:              # no such ground where it could stand: level land, then
+				seat = "level"
+			else:
+				relax *= 1.5
 		if best < 0:
 			unplaced += 1
 			continue
 		var bi := best % n
 		var bj := best / n
 		var pos := Vector2(_gx(bi), _gx(bj))
-		var ground := P.q16(_level_pad(bi, bj, radius))
+		var ground := P.q16(_level_pad(bi, bj, radius, float((hr["seats"][seat] as Dictionary).get("feather_cells", 3.0))))
+		seats_used[seat] = int(seats_used.get(seat, 0)) + 1
 		placed_pos.append(pos)
 		used_biomes[g_dom[best]] = true
 		var hid := "hamlet_%d" % (out.size())
@@ -1371,12 +1385,57 @@ func _place_hamlets(biome_field: Dictionary) -> Array:
 			"id": hid, "kind": String(kinds["hamlet"]), "hub": false, "settlement_id": int(rec.get("id", 0)),
 			"name": String(rec.get("name", "")), "synthetic": int(rec.get("id", 0)) == 0, "pos": pos, "radius_m": radius,
 			"ground_y": ground, "biome": String(ids[g_dom[best]]), "culture": String(rec.get("culture", "")),
-			"population": int(rec.get("population", 0)), "tier": int(rec.get("tier", 0)), "node": hid,
+			"population": int(rec.get("population", 0)), "tier": int(rec.get("tier", 0)), "node": hid, "seat": seat,
 		})
 		hamlet_nodes.append(best)
 	if unplaced > 0:
 		stats["hamlets_unplaced"] = unplaced
 	return out
+
+
+## The seat a place is founded on (region_rules.json hamlets.seats): by weight, one not yet taken in this country while any is left.
+func _draw_seat(hk: int, used: Dictionary) -> String:
+	var seats: Dictionary = (rules["hamlets"] as Dictionary)["seats"]
+	var ids: Array = seats.keys()
+	ids.sort()
+	var fresh: Array = ids.filter(func(id: String) -> bool: return not used.has(id))
+	if fresh.is_empty():
+		fresh = ids
+	var sum := 0.0
+	for id: String in fresh:
+		sum += float((seats[id] as Dictionary)["weight"])
+	var u := _f01(RealmRng.STREAM_WG_SITE_FOUNDING, hk + 1, 4) * sum
+	for id2: String in fresh:
+		u -= float((seats[id2] as Dictionary)["weight"])
+		if u < 0.0:
+			return id2
+	return String(fresh[fresh.size() - 1])
+
+
+## Does the ground at node (i, j) offer what the seat asks: a bank so near, a slope so steep, a hill so high beside it?
+func _seat_ok(lies: Dictionary, i: int, j: int, o: int) -> bool:
+	if lies.has("river_m"):
+		var span: Array = lies["river_m"]
+		if g_redge[o] < float(span[0]) or g_redge[o] > float(span[1]):
+			return false
+	if lies.has("slope"):
+		var s2: Array = lies["slope"]
+		var sl := _slope(i, j)
+		if sl < float(s2[0]) or sl > float(s2[1]):
+			return false
+	if lies.has("hill_m"):
+		var hs: Array = lies["hill_m"]
+		var up := 0.0
+		var reach := int(ceilf(64.0 / cell))
+		for dj in range(-reach, reach + 1):
+			for di in range(-reach, reach + 1):
+				var d := sqrt(float(di * di + dj * dj)) * cell
+				if d < 38.0 or d > 64.0 or i + di < 0 or j + dj < 0 or i + di >= n or j + dj >= n:
+					continue
+				up = maxf(up, g_elev[(j + dj) * n + i + di] - g_elev[o])
+		if up < float(hs[0]) or up > float(hs[1]):
+			return false
+	return true
 
 
 ## Highest minus lowest design ground among the grid nodes within `radius` of node (i, j).
@@ -1395,7 +1454,7 @@ func _pad_range(i: int, j: int, radius: float) -> float:
 
 
 ## Levels the design ground under a hamlet pad to its mean height and feathers it out; returns that height.
-func _level_pad(i: int, j: int, radius: float) -> float:
+func _level_pad(i: int, j: int, radius: float, feather_cells := 3.0) -> float:
 	var reach := int(ceilf(radius / cell))
 	var total := 0.0
 	var count := 0
@@ -1405,7 +1464,7 @@ func _level_pad(i: int, j: int, radius: float) -> float:
 				total += g_elev[clampi(j + dj, 0, n - 1) * n + clampi(i + di, 0, n - 1)]
 				count += 1
 	var ground := roundf(total / float(maxi(count, 1)) * P.Q_POS) / P.Q_POS
-	var feather := 3.0 * cell
+	var feather := feather_cells * cell
 	var reach2 := int(ceilf((radius + feather) / cell))
 	for dj in range(-reach2, reach2 + 1):
 		for di in range(-reach2, reach2 + 1):

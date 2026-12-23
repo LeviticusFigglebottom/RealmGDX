@@ -911,6 +911,8 @@ static func _pad(cx: _Ctx, group: String, pads: PackedFloat64Array) -> void:
 ## Tools only (town_plans, settlement_draw_calls): the tier index of hamlet_1, hamlet_2 ... in turn, as a Chronicle
 ## record would give it; empty in the game.
 static var tool_tiers: Array = []
+## Tools only: the shape asked of hamlet_1, hamlet_2 ... in turn (rules "village_shapes"); empty in the game.
+static var tool_shapes: Array = []
 ## Tools only (town_lab, tier_frames): facts laid over hamlet_1, hamlet_2 ...: {culture, prosperity, plan}; empty in the game.
 static var tool_facts: Array = []
 
@@ -924,6 +926,9 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 	if hk >= 0 and hk < tool_tiers.size():
 		hm = hm.duplicate()
 		hm["tier"] = int(tool_tiers[hk])
+	if hk >= 0 and hk < tool_shapes.size():
+		hm = hm.duplicate()
+		hm["shape"] = String(tool_shapes[hk])
 	var cx := _Ctx.new()
 	cx.design = design
 	cx.hm = hm
@@ -1042,7 +1047,7 @@ static func finish_place(cx: _Ctx, pf: Dictionary, r: Dictionary, plan: Dictiona
 		"lamps": lamps, "streets": street_recs, "fields": fields, "sites": sites.map(func(x: Dictionary) -> String: return String(x["id"])),
 		"max_reach": max_reach, "misses": cx.why}
 	if bool(o["town"]):
-		for k9: String in ["tier", "layout", "net", "districts", "walls", "compounds", "square", "own_ground"]:
+		for k9: String in ["tier", "layout", "net", "districts", "walls", "compounds", "square", "own_ground", "shape"]:
 			rec[k9] = o[k9]
 	var arr := arrival
 	if not plan.is_empty():
