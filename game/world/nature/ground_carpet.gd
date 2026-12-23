@@ -720,7 +720,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 	step = CELL / float(n)
 	var design: RegionDesign = region.design if is_instance_valid(region) else null
 	var look: RegionBiomeLook = region.look if is_instance_valid(region) and (not home or _climate) else null
-	if home and _climate and look == null and overworld.has_method(&"home_look"):
+	if home and _climate and not is_instance_valid(look) and overworld.has_method(&"home_look"):
 		look = overworld.call(&"home_look")              # the country is closed: Belorgard's climate has a table of its own
 	var ringed := 1 if ring == "near" else (2 if ring == "mid" else 3)
 	var graves: Array = Burial.fields(design, rect.grow(4.0)) if not home else []

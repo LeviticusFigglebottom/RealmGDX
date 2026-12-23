@@ -22,6 +22,8 @@ const HEAD_M := 2.4                  # a rider's head and shoulders above the wa
 
 var fails := 0
 var judged := 0
+var longest := 0                     # the longest wait for ground, ms, and what it was for: in the summary, so that a slower country shows
+var longest_for := ""
 
 
 func _ok(c: bool, what: String) -> void:
@@ -47,6 +49,73 @@ func _where(p: Vector2, d: RegionDesign) -> String:
 	var y := d.sample_height(p.x, p.y)
 	var r := root.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p.x, y + 120.0, p.y), Vector3(p.x, y - 60.0, p.y), 1))
 	return " (planned at %.1f, %s)" % [y, "nothing there at all" if r.is_empty() else "found at %.1f" % (r["position"] as Vector3).y]
+
+
+## Waits till `there` says so. A slow machine is not a missing ground: it gives up when the pager has done nothing for `still_ms`,
+## or after five minutes. Says how long it took and, if long, what the place waited for. False: it never came.
+func _come(rg: RegionPager, there: Callable, at: Vector2, who: String, still_ms := 60000) -> bool:
+	var t0 := Time.get_ticks_msec()
+	var f0 := Engine.get_process_frames()          # what waits for the main thread's next frame is told by their number, not by the clock
+	var moved := t0
+	var done := -1
+	var want := ""
+	while not there.call():
+		var n := 0
+		for step: String in rg.stats.get("steps", {}):
+			if not step.begins_with("_want") and not step.begins_with("_caster"):
+				n += int(rg.stats["steps"][step][0])
+		var now := Time.get_ticks_msec()
+		if n != done:
+			done = n
+			moved = now
+		if want == "" and now - t0 > 3000:
+			want = "after 3 s it waited for: " + _waits_for(rg, at)
+		if now - t0 > 20000 and not want.contains("after 20 s"):
+			want += "; after 20 s and %d frames for: " % (Engine.get_process_frames() - f0) + _waits_for(rg, at)
+			print("       (%.1f, %.1f), %s, %s" % [at.x, at.y, who, want])
+		if now - moved > still_ms or now - t0 > 300000:
+			print("       never came, %d s, (%.1f, %.1f), %s: %s" % [(now - t0) / 1000, at.x, at.y, who, _waits_for(rg, at)])
+			return false
+		await process_frame
+	if Time.get_ticks_msec() - t0 > longest:
+		longest = Time.get_ticks_msec() - t0
+		longest_for = "%s at (%.1f, %.1f), %d frames, %s" % [who, at.x, at.y, Engine.get_process_frames() - f0, want if want != "" else "nothing long"]
+	return true
+
+
+## What the country cost by its own clocks: the pager's steps on the main thread, the growth of the houses, the jobs of blocks and
+## sites. The box may be shared; the counts are the same everywhere, and the times can be told apart by kind.
+func _cost(rg: RegionPager) -> void:
+	var per: Dictionary = rg.stats.get("steps", {})
+	var names := per.keys()
+	names.sort_custom(func(a: String, b: String) -> bool: return int(per[a][2]) > int(per[b][2]))
+	var said := PackedStringArray()
+	for k: String in names.slice(0, 9):
+		said.append("%s %d x, %.0f ms" % [k, per[k][0], per[k][2] / 1000.0])
+	print("       cost, steps: ", "; ".join(said))
+	var g: Dictionary = rg.sites_kit.get("grow_ms")
+	var gk := g.keys()
+	gk.sort_custom(func(a: String, b: String) -> bool: return float(g[a]) > float(g[b]))
+	var sum := 0.0
+	for k2: String in gk:
+		sum += float(g[k2])
+	print("       cost, prefabs: %d grown in %.0f ms; the longest %s" % [gk.size(), sum, ", ".join(gk.slice(0, 6).map(func(k3: String) -> String: return "%s %.0f" % [k3.left(60), g[k3]]))])
+	for of: String in ["block_job_ms", "site_ms", "site_shape_us", "site_step_us"]:
+		var v: Array = rg.stats.get(of, [])
+		if not v.is_empty():
+			print("       cost, %s: %d, in all %.0f, the longest %.0f" % [of, v.size(), v.reduce(func(a: float, b: float) -> float: return a + b, 0.0), v.max()])
+
+
+func _waits_for(rg: RegionPager, p: Vector2) -> String:
+	var b := rg.block_at(p.x, p.y)
+	if b == null:
+		return "no block there"
+	var out := "field %s, block state %d" % ["ready" if b.page.ready else "not ready", b.state]
+	for run in rg.site_runs:
+		if run.state != RegionPager.LIVE and run.rect.has_point(p):
+			var owed := run.keys.filter(func(k: String) -> bool: return int(rg._key_state.get(k, 0)) != 3)
+			out += "; a site in state %d, its block %d, %d m off, prefabs owed %d of %d" % [run.state, run.block.state, int(run.block.rect.get_center().distance_to(p)), owed.size(), run.keys.size()]
+	return out + "; steps in line %d, prefabs growing %d" % [rg._misc_steps.size() + rg._commit.size(), rg._grow.size()]
 
 
 ## What a horse's trunk and her rider's knees would strike, standing at `p` on ground `y` and facing along the way: its name, or "".
@@ -153,7 +222,7 @@ func _run() -> void:
 	for i in SETS.size():
 		if set_i < 0 or set_i == i:
 			await _ride(i, only)
-	print("SUMMARY %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
+	print("SUMMARY %s (the longest wait for ground %.1f s: %s)" % ["PASS" if fails == 0 else "%d FAILED" % fails, longest / 1000.0, longest_for])
 	quit(0 if fails == 0 else 1)
 
 
@@ -228,13 +297,10 @@ func _ride(set_i: int, only: String) -> void:
 				return true
 			if not live.call() or at[0].distance_to(Vector3(p.x, 5, p.y)) > 40.0:
 				at[0] = Vector3(p.x, 5, p.y)
-				var t0 := Time.get_ticks_msec()
-				while not (live.call() and rg.collision_live(p.x + (pa[1] as Vector2).x * 12.0, p.y + (pa[1] as Vector2).y * 12.0)) and Time.get_ticks_msec() - t0 < (60000 if late < 4 else 500):
-					await process_frame
-				if Time.get_ticks_msec() - t0 >= 500 and not live.call():
+				await _come(rg, func() -> bool: return live.call() and rg.collision_live(p.x + (pa[1] as Vector2).x * 12.0, p.y + (pa[1] as Vector2).y * 12.0),
+					p, String(way[0]), 60000 if late < 4 else 500)
+				if not live.call():
 					late += 1
-					if late <= 4:
-						print("       not live after its wait: (%.1f, %.1f), %s" % [p.x, p.y, way[0]])
 				await physics_frame
 				await physics_frame
 			var n := Vector2(-(pa[1] as Vector2).y, (pa[1] as Vector2).x)
@@ -264,8 +330,7 @@ func _ride(set_i: int, only: String) -> void:
 		var gd: Vector2 = (gt[2] as Vector2).normalized()
 		at[0] = Vector3(gp.x, 5, gp.y)
 		var t2 := Time.get_ticks_msec()
-		while not [gp, gp + gd * 7.0, gp - gd * 7.0].all(func(q: Vector2) -> bool: return rg.collision_live(q.x, q.y)) and Time.get_ticks_msec() - t2 < 60000:
-			await process_frame
+		await _come(rg, func() -> bool: return [gp, gp + gd * 7.0, gp - gd * 7.0].all(func(q: Vector2) -> bool: return rg.collision_live(q.x, q.y)), gp, "a gate")
 		await physics_frame
 		await physics_frame
 		var bars := gate_bars(space, gp, gd, rg.ground_y(gp.x, gp.y))
@@ -302,6 +367,9 @@ func _ride(set_i: int, only: String) -> void:
 	print("       %.0f m of way felt, three tracks" % looked)
 	_ok(looked > (40.0 if only == "gates" else 500.0) and float(judged) * STEP_M > looked * 2.5, "every track felt was judged (%d heights)" % judged)
 	_ok(is_finite(plant_at.x), "a clear place was found for the planted sills")
+	_cost(rg)
+	var off := Vector2(d.half + 4000.0, 0.0)              # where no page can ever come
+	_ok(not await _come(rg, func() -> bool: return rg.collision_live(off.x, off.y), off, "planted: outside the country", 2000), "ground that never comes is told from ground that comes late")
 	_ok(late == 0, "the ground was there under every step (%d places it was not)" % late)
 	for kind2: String in ["gate", "bridge", "town", "road"]:
 		_ok((faults.get(kind2, []) as Array).is_empty(), "%s: %d places a cart would stop at" % [kind2, (faults.get(kind2, []) as Array).size()])

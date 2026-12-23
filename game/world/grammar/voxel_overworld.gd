@@ -94,7 +94,7 @@ var _home_ground: ShaderMaterial = null
 
 
 func home_look() -> RegionBiomeLook:
-	if home_land != "" and _home_look == null:
+	if home_land != "" and not is_instance_valid(_home_look):
 		_home_look = RegionBiomeLook.of_home(home_land, climate_c, world_seed)
 	return _home_look
 
@@ -916,7 +916,10 @@ func _build_flora() -> void:
 		bank.start_region(ring_design as RegionDesign, tree_material() if visuals else null, glow_material() if visuals else null)
 		home_flora = bank.home_flora(ring_design as RegionDesign)
 	elif Bank.Fine.on() and not _page and OS.get_environment("REALM_BIOME_FLORA") != "0":
-		home_flora = bank.lone_home_flora(world_seed, flora_k, tree_material() if visuals else null, glow_material() if visuals else null)
+		home_flora = bank.lone_home_flora(world_seed, flora_k, tree_material() if visuals else null, glow_material() if visuals else null, home_land)
+	if visuals and home_look() != null:     # snow on boughs and roofs as on the ground below (the pager does it again with its own table)
+		home_look().dress_plants(tree_material())
+		home_look().dress_plants(material())
 	var counts := _scatter_flora(buckets, Rect2i(0, 0, int(512.0 / SCATTER_M), int(512.0 / SCATTER_M)), Rect2(-253.0, -253.0, 506.0, 506.0))
 	tree_n += counts.x
 	under_n += counts.y
