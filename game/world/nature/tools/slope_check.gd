@@ -68,7 +68,7 @@ func _measure(vw: ValleyWorld, now: bool, last: Dictionary) -> Dictionary:
 	for b: StaticBody3D in ov.get_node(^"FloraCollision").get_children():
 		for own: int in b.get_shape_owners():
 			var xf := b.shape_owner_get_transform(own)
-			var sz := (b.shape_owner_get_shape(own, 0) as BoxShape3D).size
+			var sz := Bank.size_of(b.shape_owner_get_shape(own, 0))
 			var g := f.height_at(xf.origin.x, xf.origin.z)
 			if xf.origin.y - sz.y * 0.5 - g > 1.8 or xf.origin.y + sz.y * 0.5 - g < 0.4:
 				continue
@@ -141,6 +141,7 @@ func _measure(vw: ValleyWorld, now: bool, last: Dictionary) -> Dictionary:
 	var veiled := 0
 	var by := {}                           # what stopped them
 	var unseen: Array[String] = []         # stopped, and the line passes the drawn plant by more than an arrow's breadth and a half
+	var widest := {}                       # kind -> by how much at most
 	var shapes := {}                       # kind -> TriangleMesh of what is drawn
 	for k in range(0, spots.size(), maxi(1, spots.size() / 1500)):
 		for d: Vector2 in [Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0), Vector2(0, -1)]:
@@ -170,14 +171,17 @@ func _measure(vw: ValleyWorld, now: bool, last: Dictionary) -> Dictionary:
 					var at := body.shape_owner_get_transform(body.shape_find_owner(hit["shape"])).origin
 					var its: Array = _whose(drawn, at)
 					by[its[0]] = int(by.get(its[0], 0)) + 1
-					if its[0] != "" and not _drawn_there(ov, shapes, its, a, z):
-						unseen.append("%s (%.1f, %.1f)" % [its[0], at.x, at.z])
+					var miss := _miss(ov, shapes, its, a, z) if its[0] != "" else 0.0
+					if miss > 0.06:
+						unseen.append("%s (%.1f, %.1f) by %.2f" % [its[0], at.x, at.z, miss])
+						widest[its[0]] = maxf(float(widest.get(its[0], 0.0)), miss)
 					break
 				not_these.append(hit["rid"])
 			veiled += 1 if leaves else 0
 	print("SLOPE %s: %d bow lines of 25 m the ground leaves free: %d stopped by wood (%.1f%%), %d pass through leaves (%.1f%%)" % [said, lines, wood, 100.0 * wood / maxi(lines, 1), veiled, 100.0 * veiled / maxi(lines, 1)])
-	print("SLOPE %s: stopped by %s; %d of them beside what is drawn: %s" % [said, by, unseen.size(), unseen.slice(0, 8)])
+	print("SLOPE %s: stopped by %s; %d of them beside what is drawn, by at most %s: %s" % [said, by, unseen.size(), widest, unseen.slice(0, 8)])
 	if now:
+		await _cost(vw, spots)
 		var near := INF
 		var added: Array[Vector2] = []
 		var kinds := {}
@@ -231,8 +235,8 @@ func _whose(drawn: Dictionary, at: Vector3) -> Array:
 	return out
 
 
-## Whether the line a..z, or one beside it by 6 cm, meets the plant as it is drawn.
-func _drawn_there(ov: VoxelOverworld, shapes: Dictionary, its: Array, a: Vector3, z: Vector3) -> bool:
+## By how much the line a..z passes the plant as it is drawn (m): 0 if it meets it, 9 if by more than 60 cm.
+func _miss(ov: VoxelOverworld, shapes: Dictionary, its: Array, a: Vector3, z: Vector3) -> float:
 	var v: String = its[0]
 	if not shapes.has(v):
 		var arr: Array = ov.bank.arrays_of(v)
@@ -244,11 +248,12 @@ func _drawn_there(ov: VoxelOverworld, shapes: Dictionary, its: Array, a: Vector3
 		tm.create_from_faces(faces)
 		shapes[v] = tm
 	var inv := (its[1] as Transform3D).affine_inverse()
-	var side := (z - a).cross(Vector3.UP).normalized() * 0.06
-	for off: Vector3 in [Vector3.ZERO, side, -side, Vector3.UP * 0.06, Vector3.DOWN * 0.06]:
-		if not (shapes[v] as TriangleMesh).intersect_segment(inv * (a + off), inv * (z + off)).is_empty():
-			return true
-	return false
+	var side := (z - a).cross(Vector3.UP).normalized()
+	for by: float in [0.0, 0.03, 0.06, 0.1, 0.15, 0.2, 0.3, 0.45, 0.6]:
+		for off: Vector3 in [side, -side, Vector3.UP, Vector3.DOWN]:
+			if not (shapes[v] as TriangleMesh).intersect_segment(inv * (a + off * by), inv * (z + off * by)).is_empty():
+				return by
+	return 9.0
 
 
 ## The cells a walker reaches from `start`.
@@ -276,3 +281,67 @@ func _near(seen: PackedByteArray, side: int, i: int, j: int) -> bool:
 			if seen[(j + dj) * side + i + di] == 1:
 				return true
 	return false
+
+
+## What the boles of eight sides cost: the same lines and the same standing capsules asked in turn with them and with square boxes of
+## their size in their place, five rounds of each; the middle one counts.
+func _cost(vw: ValleyWorld, spots: Array[Vector2]) -> void:
+	var f := vw.overworld.field
+	var turned: Array = []                 # [body, shape owner, prism, box]
+	var plain := 0
+	var twin := {}                         # prism -> its box: shared as the prisms are
+	for root_name: NodePath in [^"FloraCollision", ^"FloraWood"]:
+		for b: StaticBody3D in vw.overworld.get_node(root_name).get_children():
+			for own: int in b.get_shape_owners():
+				var sh := b.shape_owner_get_shape(own, 0)
+				if sh is BoxShape3D:
+					plain += 1
+					continue
+				if not twin.has(sh):
+					twin[sh] = Bank.shape_of(Bank.size_of(sh), false)
+				turned.append([b, own, sh, twin[sh]])
+	var space := vw.get_world_3d().direct_space_state
+	var body := CapsuleShape3D.new()
+	body.radius = 0.4
+	body.height = 1.8
+	var times := {"eight": [], "square": []}
+	for turn in 10:
+		var said := "eight" if turn % 2 == 0 else "square"
+		for t: Array in turned:
+			var b2 := t[0] as StaticBody3D
+			b2.shape_owner_clear_shapes(t[1])
+			b2.shape_owner_add_shape(t[1], t[2] if said == "eight" else t[3])
+		for i in 3:
+			await physics_frame
+		var t0 := Time.get_ticks_usec()
+		var asked := 0
+		for k in range(0, spots.size(), maxi(1, spots.size() / 1500)):
+			var y := f.height_at(spots[k].x, spots[k].y)
+			var from := Vector3(spots[k].x, y + 1.5, spots[k].y)
+			for a8 in 8:
+				var to := from + Vector3(sin(a8 * TAU / 8.0), 0.05, cos(a8 * TAU / 8.0)) * 25.0
+				space.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1))
+				asked += 1
+		var t1 := Time.get_ticks_usec()
+		var q := PhysicsShapeQueryParameters3D.new()
+		q.shape = body
+		q.collision_mask = 1
+		for k in range(0, spots.size(), maxi(1, spots.size() / 1500)):
+			q.transform = Transform3D(Basis.IDENTITY, Vector3(spots[k].x, f.height_at(spots[k].x, spots[k].y) + 1.0, spots[k].y))
+			for a8 in 8:
+				q.motion = Vector3(sin(a8 * TAU / 8.0), 0.0, cos(a8 * TAU / 8.0)) * 2.0
+				space.cast_motion(q)
+		(times[said] as Array).append(Vector2(float(t1 - t0) / asked, float(Time.get_ticks_usec() - t1) / asked))
+	var said2: Array[String] = []
+	for w: String in times:
+		var rays: Array = (times[w] as Array).map(func(v: Vector2) -> float: return v.x)
+		var walks: Array = (times[w] as Array).map(func(v: Vector2) -> float: return v.y)
+		rays.sort()
+		walks.sort()
+		said2.append("%s: %.2f us a line, %.2f us a walker's step of 2 m" % [w, rays[2], walks[2]])
+	print("SLOPE cost: %d shapes in the valley, %d of them of eight sides from %d kinds; %s" % [plain + turned.size(), turned.size(), twin.size(), "; ".join(said2)])
+	# As they were, for whoever asks after.
+	for t3: Array in turned:
+		(t3[0] as StaticBody3D).shape_owner_clear_shapes(t3[1])
+		(t3[0] as StaticBody3D).shape_owner_add_shape(t3[1], t3[2])
+	await physics_frame
