@@ -290,8 +290,8 @@ void answer_raid(World& w, Place& p, i64 id, i64 permille) {
     const i64 back = raid.payload[0] * permille / 1000;
     const fxl staple = s.stock[GOOD_STAPLE], fare = s.stock[GOOD_FARE];
     const fxl got = fxl_from_int(back);
-    const fxl grain = staple + fare > 0 ? fxl_mul(got, fx_ratio(staple, staple + fare)) : got;   // as the two stood, so they were taken
-    s.stock[GOOD_STAPLE] += grain; s.stock[GOOD_FARE] += got - grain;
+    const fxl part = staple + fare > 0 ? fxl_mul(got, fx_ratio(staple, staple + fare)) : got;   // as the two stood, so they were taken
+    s.stock[GOOD_STAPLE] += part; s.stock[GOOD_FARE] += got - part;
     s.food_security = fx_clamp(fx_ratio(s.stock[GOOD_STAPLE] + s.stock[GOOD_FARE], fxl_from_int((i64)s.population * 30) + FX_ONE), 0, FX_ONE);
     s.safety = fx_min(FX_ONE, fx_add(s.safety, FXR(permille * 25, 100000)));     // a raid beaten off leaves it surer than before
     s.unrest = fx_max(0, fx_sub(s.unrest, FXR(permille * 10, 100000)));
