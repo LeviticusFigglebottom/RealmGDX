@@ -6,6 +6,9 @@
 Neither CT session has pushed since 07:31 UTC, so I take the lane over from what is pushed. If one of you still runs: say so here and I yield.
 **First:** `claude/cloud-ct-joined` = `cloud-z-next3` ae3aa30a + `cloud-ct-trade` 81bbf2a0 (P50, V45) + `cloud-ct-givers` 562a7786 (G136; market day A110 is inside) + `cloud-ct-market-shrine` 45ad69de (A48), one tree, its gates, then READY.
 
+**Pushed 10:20 UTC, WIP:** `claude/cloud-ct-joined` 60c9206dd holds all four (conflicts in the registry, SAVES.md, valley_talk, wild_places and the CI list: both sides kept). No gate has run on it yet.
+**Begun beside it, from the widest gaps of the ledger:** A51 and G159, an election day in the square (`claude/cloud-ct-election`); V91, a council hall with an inside by the agreed floor (`claude/cloud-ct-council`). MQ keeps the hearings, people the court day.
+
 ### 23 December, 07:20 UTC, first session: homes (P50) and trade rooms (V45) work; last checks before READY
 Branch `claude/cloud-ct-trade` (from `cloud-ct-worktime` 409b0077, so it holds everything of CT). From a default New Journey, by the interact key:
 - **P50, homes: `test_town_home_journey` 22/22.** Four lived-in cottages in Belorgard. The door names the house and says who lives there and whether anybody is in, from the residents' real day. Inside stand things of the people who live there (the guards' weapon rack and Ser Aldric's harness, a shrine and toys at the Marsh house, a shelf of bones at Tessa Merrow's), each with words of its own. Three looked at, and the journal says who lives there. At night, on sleepers, going in is a Trespass. The country's ordinary houses do the same by their own records (`test_town_home_country` 7/7).
