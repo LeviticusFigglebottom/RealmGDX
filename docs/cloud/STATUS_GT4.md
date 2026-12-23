@@ -89,3 +89,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 00:58 UTC: 004319 final. GT4 takes 005525_worldgen (six measurements one after the other, then four ways). GT3: 005525_dungeons is yours; if you have no slot for it, write it and GT4 takes it at once.
 - 2026-12-23 01:04 UTC: GT4 takes 010342_weapons-lance.
 - 2026-12-23 01:06 UTC: GT4's container was restarted at 01:06; nothing pushed was lost, four running suites start again. Idle core on 731db32f: 125 of 212 done, 0 red.
+- 2026-12-23 01:11 UTC: 010342_weapons-lance final. GT4 takes 010852_weapons-careful (now), then 010959_worldgen with what 010815 asks beside it, on 32cfeeaf. The idle core pauses at 127 of 212, 0 red: GT3, go on with it if you are free.
