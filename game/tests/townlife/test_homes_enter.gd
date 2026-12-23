@@ -1,5 +1,5 @@
 extends SceneTree
-## The four named houses of the walked town (towns/homes.json) are walked into: the player's own body is pushed from
+## The named houses of the walked town (homes and trades), towns/homes.json, are walked into: the player's own body is pushed from
 ## 1.5 m outside `ValleyWorld.home_inside(site).door` to 1.5 m inside it, in a default journey. A push at the wall
 ## beside the door must stop (the planted fault), and a site without dwellers answers {}.
 ## godot --headless --path game --script res://tests/townlife/test_homes_enter.gd
@@ -46,7 +46,7 @@ func _run() -> void:
 	await drive.boot("", 3, {})
 	v = drive.v
 	var homes: Dictionary = HomeDwellers.all()
-	_ok(homes.size() >= 4, "%d named homes" % homes.size())
+	_ok(homes.size() >= 10, "%d named homes" % homes.size())
 	for id: String in homes:
 		var hi: Dictionary = v.world.home_inside(id)
 		if hi.is_empty():
@@ -66,6 +66,16 @@ func _run() -> void:
 		var ground := 0
 		for l: Dictionary in hi["looks"]:
 			ground += 1 if String(l["floor"]) == "g" else 0
+		if (homes[id] as Dictionary).has("trade"):
+			var ks: Array = (hi["looks"] as Array).filter(func(l: Dictionary) -> bool: return String(l["kind"]) == "keeper" and l.has("yaw"))
+			_ok(ks.size() == 1, "%s: its keeper has a place and a way to face" % id)
+			if ks.size() == 1:
+				var kp: Vector3 = ks[0]["pos"]
+				var p := v.player_actor
+				p.global_position = kp + Vector3(0, 0.12, 0)
+				await physics_frame
+				var held := p.test_move(p.global_transform, Vector3.ZERO)
+				_ok(not held and p.test_move(p.global_transform, Vector3(0, -0.3, 0)), "%s: a body stands at the keeper's place, clear and on the floor" % id)
 		_ok(ground >= 4, "%s: %d things to look at, %d on the ground floor" % [id, (hi["looks"] as Array).size(), ground])
 	_ok(v.world.home_inside("market_cross").is_empty() and v.world.home_inside("cottage_e").is_empty(), "a site without dwellers answers {}")
 	await drive.finish()

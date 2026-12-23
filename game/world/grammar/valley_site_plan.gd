@@ -293,7 +293,7 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 	sites.assign(sites.filter(func(st: Dictionary) -> bool: return not CLEARED_FOR_WALKING.has(String(st["id"]))))
 	var homes := HomeDwellers.all()
 	for st: Dictionary in sites:
-		if homes.get(String(st["id"])) is Dictionary and String(st["type"]) == "cottage":
+		if homes.get(String(st["id"])) is Dictionary and String(st["kind"]) == "structure":
 			st["home"] = homes[String(st["id"])]          # who its inside is furnished for (the walls stay the seed's)
 
 

@@ -1093,7 +1093,8 @@ func prefetch_site_dungeon(slot: int) -> bool:
 
 ## The inside of a named house of the walked town (towns/homes.json), in the world, as its walls stand:
 ## {door (the doorway's centre on its sill), out (unit, outward), w, h, looks: [{kind, pos (floor under a body that
-## looks at the piece, reachable from the door), floor ("g" | "u")}]}; {} for a site that has none.
+## looks at the piece, reachable from the door), floor ("g" | "u")}]}; a trade's house also has the look "keeper", where
+## its keeper stands at work, with `yaw` (face_yaw's sense: 0 looks along +Z); {} for a site that has none.
 func home_inside(site_id: String) -> Dictionary:
 	var ins: Dictionary = overworld.insides.get(site_id, {}) if is_instance_valid(overworld) else {}
 	var fd: Dictionary = ins.get("front_door", {})
@@ -1102,7 +1103,11 @@ func home_inside(site_id: String) -> Dictionary:
 	var xf: Transform3D = ins["xf"]
 	var looks: Array[Dictionary] = []
 	for l: Dictionary in ins["looks"]:
-		looks.append({"kind": String(l["kind"]), "pos": xf * (l["pos"] as Vector3), "floor": String(l["floor"])})
+		var look := {"kind": String(l["kind"]), "pos": xf * (l["pos"] as Vector3), "floor": String(l["floor"])}
+		if l.has("way"):
+			var way: Vector3 = xf.basis * (l["way"] as Vector3)
+			look["yaw"] = atan2(way.x, way.z)
+		looks.append(look)
 	return {"door": xf * (fd["at"] as Vector3), "out": xf.basis * Vector3(0, 0, 1), "w": float(fd["w"]), "h": float(fd["h"]), "looks": looks}
 
 

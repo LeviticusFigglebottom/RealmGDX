@@ -208,6 +208,16 @@ func _mark(f: StringName, p: Vector2i, v: int, only_free := true) -> void:
 	F.occ[i] = v
 
 
+## The keeper of a trade's house (TradeRooms) stands at `at` on the ground floor, facing `way`.
+func keeper(at: Vector2i, way: Vector2i) -> void:
+	_target(&"g", [at], &"keeper")
+	_keeper_way = way
+
+
+var _keeper_way := Vector2i.ZERO
+var placed: Array = []             # the wall pieces of the ground floor in order: [kind, its use point, toward its wall]
+
+
 func _target(f: StringName, alts: Array, kind := &"") -> void:
 	(fl[f].targets as Array).append(alts)
 	(fl[f].kinds as Array).append(kind)
@@ -365,7 +375,10 @@ func _looks() -> Array:
 			if best.x < 0:
 				notes.append("unreached %s %s" % [kind, f])
 				continue
-			out.append([kind, String(f), best.x, int(F.y), best.y])
+			var row: Array = [kind, String(f), best.x, int(F.y), best.y]
+			if kind == "keeper":
+				row.append_array([_keeper_way.x, _keeper_way.y])
+			out.append(row)
 	return out
 
 
@@ -790,6 +803,9 @@ func _build_stair(s: Dictionary, G: int, U: int) -> void:
 ## Room programs (STRUCTURES.md §5): hall/kitchen below, chambers above; the role's workplace in the
 ## lean-to when there is one. Counts and extras scale with wealth.
 func _furnish() -> void:
+	if plan.interior.has("trade"):
+		preload("res://world/trade_rooms.gd").new(self).furnish(plan.interior.trade, fl.has(&"u") and not stair.is_empty())
+		return
 	var rich := wealth == &"wealthy"
 	var poor := wealth == &"poor"
 	var two := fl.has(&"u") and not stair.is_empty()
@@ -1123,6 +1139,8 @@ func _wall(f: StringName, room: StringName, w: int, dep: int, h: int, draw: Call
 		for q: Vector2i in cells:
 			_mark(f, q, 1, false)
 		_target(f, cd[5], kind)
+		if f == &"g":
+			placed.append([kind, cd[5][0], d])
 		_rescan(f, bb.grow(3))
 		_overhang(f, bb.grow(3), before, cells, kind)
 		notes.append("%s %s at %s" % [kind, f, str(o)])
