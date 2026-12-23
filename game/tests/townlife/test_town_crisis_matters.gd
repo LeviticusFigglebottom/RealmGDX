@@ -104,8 +104,12 @@ func _finish(e: Dictionary, who: Dictionary, choice: String) -> Dictionary:
 	var friends := {}
 	for b: Dictionary in (e["businesses"] as Array):
 		friends[String(b["bid"])] = int(tl.state_of(v, b)["friend"])
-	if await _open(who["ender"]) and await D.click(_row("matter:end:%s" % sid)):
-		out["text"] = String(tl.last_outcome.get("text", ""))
+	if await _open(who["ender"]):
+		var rows := str(D.card_ids()).left(300)
+		if await D.click(_row("matter:end:%s" % sid)):
+			out["text"] = String(tl.last_outcome.get("text", ""))
+		if String(out["text"]) == "":
+			print("  [no end at %s, %.1f h: rows %s, record %s, crises %s, outcome %s]" % [who["ender"]["name"], TownLife.hour_of(v), rows, str(tm.record(tl, v, sid)), str(tl.crises_at(v, sid)), str(tl.last_outcome).left(200)])
 	var won: Variant = tl.last_outcome.get("won", null)
 	await _leave()
 	if not (won is bool):
