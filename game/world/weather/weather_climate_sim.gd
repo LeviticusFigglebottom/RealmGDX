@@ -188,6 +188,8 @@ var ground_river_bps: int = 0           # 0..10000 how high the rivers run (one 
 var land_id: String = ""                # the surface biome the ground above belongs to ("" = the biome of the sim)
 var land_grounds: Dictionary = {}       # land -> [soak, snow, ice, pass, tick] as he left it
 var land_turn_tick: int = 0             # when the land he came into brings its own weather (0: it is here)
+var dry_spell: bool = false              # the history has a drought on this country (Chronicle): hardly a shower till it ends
+var dry_since: int = 0                  # the tick it was first felt here
 var knob_consequences: float = 1.0      # weather.consequences: how hard the weather acts (0 = it is only seen)
 
 var _biome_catalog: Dictionary = {}     # biome_id -> parsed immutable profile Dictionary
@@ -1111,7 +1113,7 @@ func advance_ticks(ticks: int) -> Dictionary:
 		var b_slot := posmod(b, 4)
 		var b_base_season := clampi(posmod(b_day, DAYS_PER_YEAR) / DAYS_PER_SEASON, 0, 3)
 		var b_season := posmod(b_base_season + _season_offset, 4) if knob_seasons else clampi(_locked_season_index, 0, 3)
-		var row := get_markov_row(biome_id, b_season, weather_state)
+		var row := _live_row(b_season, weather_state)
 		var next_st := _pick_state_from_weights(row, b_day, b_slot, transition_count + 1)
 		if next_st != weather_state:
 			prev_weather_state = weather_state
@@ -1137,6 +1139,34 @@ const LAND_FORGET_TICKS := 1440 * 20     # a ground left longer ago is reckoned 
 const LAND_CHAIN_BLOCKS := 48            # the unseen weather of a land runs in stretches of this many turns (12 days)
 
 var _rows: Dictionary = {}               # "land season state" -> Markov row, while an unseen chain is run
+
+
+## A drought of the history comes over the country or ends (ValleyWeRoads asks the Chronicle): the sky the player sees
+## is the one his fields and prices suffer. It ends in the next rain the season has.
+func set_dry_spell(on: bool) -> void:
+	if on == dry_spell:
+		return
+	dry_spell = on
+	dry_since = current_tick if on else 0
+
+
+const DRY_PCT := {"rain": 8, "storm": 12, "fog": 30, "snow": 35, "blizzard": 35, "overcast": 60, "clear": 150, "heatwave": 220}
+
+
+## The odds of the live sky's next turn: the land's Markov row, in a drought with hardly any rain in it.
+func _live_row(season_i: int, from_state: String) -> Dictionary:
+	var row := get_markov_row(biome_id, season_i, from_state)
+	if not dry_spell:
+		return row
+	@warning_ignore("integer_division")
+	for st: String in WEATHER_STATES:
+		row[st] = int(row[st]) * int(DRY_PCT.get(st, 100)) / 100
+	return _normalize_weights_bps(row)
+
+
+## A land's own weather as a drought leaves it: the rain passes over.
+func _dried(st: String) -> String:
+	return "overcast" if dry_spell and st in ["rain", "storm"] else st
 
 
 ## The land under the open sky whose weather and ground this is (below ground: the one above).
@@ -1194,7 +1224,7 @@ func land_state_now(bid: String) -> String:
 	if bid == land_id and land_turn_tick == 0 or bid == "":
 		return weather_state
 	var b := current_tick / 360
-	return land_states(bid, b, b)[0]
+	return _dried(land_states(bid, b, b)[0])
 
 
 ## Comes into land `to`: the ground he leaves is remembered, the ground there is its own: as he left it, with the days
@@ -1232,7 +1262,7 @@ func _ground_of(bid: String) -> void:
 	var b0 := from / 360
 	var states := land_states(bid, b0, current_tick / 360)
 	for i in states.size():
-		weather_state = states[i]
+		weather_state = _dried(states[i])
 		_step_ground(maxi(from, (b0 + i) * 360), mini(current_tick, (b0 + i + 1) * 360))
 	biome_id = keep[0]
 	weather_state = keep[1]
@@ -1246,7 +1276,7 @@ func _land_turn(ground_from: int) -> int:
 	var at := land_turn_tick
 	land_turn_tick = 0
 	_step_ground(ground_from, at)
-	var st := land_states(biome_id, at / 360, at / 360)[0]
+	var st := _dried(land_states(biome_id, at / 360, at / 360)[0])
 	transition_count += 1
 	if st != weather_state:
 		prev_weather_state = weather_state
@@ -1309,9 +1339,9 @@ func _step_ground(from_tick: int, to_tick: int) -> void:
 		ground_pass_bps -= ground_pass_bps / 400   # it settles, and the road wardens dig
 		ground_pass_bps = clampi(ground_pass_bps, 0, BPS_SCALE)
 		# The rivers: rain runs into them at once, more off soaked ground, and melting snow with it; two days let them fall.
-		ground_river_bps += falls * (40 + ground_soak_bps / 100) / 1000 if not frozen_fall else 0
-		ground_river_bps += mini(300, melted / 3)
-		ground_river_bps = clampi(ground_river_bps - 60 - ground_river_bps / 28, 0, BPS_SCALE)
+		ground_river_bps += falls * (20 + ground_soak_bps / 250) / 1000 if not frozen_fall else 0
+		ground_river_bps += mini(400, melted * 2)
+		ground_river_bps = clampi(ground_river_bps - 25 - ground_river_bps / 28, 0, BPS_SCALE)
 		var dry := int(_GROUND_DRY_BPS.get(weather_state, 100))
 		ground_soak_bps -= ground_soak_bps / 80     # what runs off by itself
 		ground_soak_bps -= dry * clampi(60 + t_dc / 2, 20, 260) / 100
@@ -1391,7 +1421,7 @@ func peek_turns(turns: int = 1) -> Array[Dictionary]:
 	var start_block := current_tick / 360
 	for b in range(start_block + 1, start_block + 1 + clampi(turns, 0, 12)):
 		if land_turn_tick > current_tick and land_turn_tick <= b * 360 and land_turn_tick > (b - 1) * 360 and not _manual_override_active:
-			st = land_states(biome_id, land_turn_tick / 360, land_turn_tick / 360)[0]
+			st = _dried(land_states(biome_id, land_turn_tick / 360, land_turn_tick / 360)[0])
 			seq += 1
 			out.append({"in_ticks": land_turn_tick - current_tick, "state": st})
 			if land_turn_tick == b * 360:
@@ -1400,7 +1430,7 @@ func peek_turns(turns: int = 1) -> Array[Dictionary]:
 			var b_day := (b * 360) / TICKS_PER_DAY
 			var base_s := clampi(posmod(b_day, DAYS_PER_YEAR) / DAYS_PER_SEASON, 0, 3)
 			var b_season := posmod(base_s + _season_offset, 4) if knob_seasons else clampi(_locked_season_index, 0, 3)
-			st = _pick_state_from_weights(get_markov_row(biome_id, b_season, st), b_day, posmod(b, 4), seq + 1)
+			st = _pick_state_from_weights(_live_row(b_season, st), b_day, posmod(b, 4), seq + 1)
 			seq += 1
 		out.append({"in_ticks": b * 360 - current_tick, "state": st})
 	return out
@@ -2273,6 +2303,9 @@ func export_state_dict(include_checksum: bool = true) -> Dictionary:
 		body["land_id"] = land_id
 	if not land_grounds.is_empty():
 		body["land_grounds"] = land_grounds.duplicate(true)
+	if dry_spell:
+		body["dry_spell"] = true
+		body["dry_since"] = dry_since
 	if land_turn_tick != 0:
 		body["land_turn_tick"] = land_turn_tick
 	if not is_equal_approx(knob_consequences, 1.0):
@@ -2356,6 +2389,8 @@ func import_state_dict(snap: Variant, require_checksum: bool = true) -> Dictiona
 	ground_ice_bps = clampi(int(d.get("ground_ice_bps", 0)), 0, BPS_SCALE)
 	ground_pass_bps = clampi(int(d.get("ground_pass_bps", 0)), 0, BPS_SCALE)
 	ground_river_bps = clampi(int(d.get("ground_river_bps", 0)), 0, BPS_SCALE)
+	dry_spell = bool(d.get("dry_spell", false))
+	dry_since = clampi(int(d.get("dry_since", 0)), 0, current_tick) if dry_spell else 0
 	land_id = String(d.get("land_id", "" if surface_precipitation_blocked else biome_id))
 	if land_id != "" and not has_biome(land_id):
 		land_id = ""

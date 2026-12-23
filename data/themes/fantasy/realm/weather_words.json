@@ -1,5 +1,5 @@
 {
-  "doc": "What people say and see of the weather (cloud WE; game/scenes/valley/we/we_weather_life.gd). air: what each thing that shortens sight is called. words: the lines the player reads when it mattered ({0} = the air, {1} = names). cover: added to the hint of a deed when few would see it. signs: said in passing before a change comes, by the state that is coming; `old` only by the old, whose knees know ({when} = rough time). Name and line together must fit 48 characters. calls, goods, passed: called out when it turns. ask: the question in a talk; answers by the state that is coming, holds by the state that stays ({when}, {hours}). knee: an old one's opening. Every sign and answer is read off the weather that truly comes.",
+  "doc": "What people say and see of the weather (cloud WE; game/scenes/valley/we/we_weather_life.gd). air: what each thing that shortens sight is called. words: the lines the player reads when it mattered ({0} = the air, {1} = names). cover: added to the hint of a deed when few would see it. signs: said in passing before a change comes, by the state that is coming; `old` only by the old, whose knees know ({when} = rough time). Name and line together must fit 48 characters. calls, goods, passed: called out when it turns. ask: the question in a talk; answers by the state that is coming, holds by the state that stays ({when}, {hours}). drought: how they begin while the country has had no rain for weeks. knee: an old one's opening. Every sign and answer is read off the weather that truly comes.",
   "air": {"fog": "fog", "rain": "rain", "storm": "storm", "snow": "falling snow", "blizzard": "blizzard", "sandstorm": "blowing sand", "dark": "dark"},
   "words": {
     "hid_person": "The {0} hides you. Somebody near would have seen you on a clear day.",
@@ -56,6 +56,11 @@
   "passed": ["It's blown over.", "Out you go, it's done.", "There. That's the worst."],
   "ask": "What will the weather do?",
   "knee": ["My knee's ached since I woke. ", "I've buried three weather-prophets. Listen. ", "Old bones don't lie. "],
+  "drought": [
+    "Not a drop that counts. Look at the wheat: straw before it was ever corn. ",
+    "The well-rope is two spans longer than it was in spring. ",
+    "The priest prays for rain and the miller counts his sacks. I know who I believe. "
+  ],
   "answers": {
     "clear": ["It'll clear {when}, {hours}.", "This won't last. Fair sky {when}, {hours}, if the wind keeps."],
     "overcast": ["It'll cloud over {when}, {hours}. No worse than that, yet.", "Grey sky {when}, {hours}. Dry, though."],

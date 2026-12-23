@@ -195,6 +195,8 @@ Array Chronicle::get_settlements() const {
         d["siege_progress"] = bool(d["besieged"]) ? (double)s.siege_progress / (double)chr::FX_ONE : 0.0;
         d["walls"] = (int64_t)s.walls; d["garrison"] = (int64_t)s.garrison;
         d["plague"] = chr::id_index(s.province) < w.provinces.size() && w.province(s.province).plague_until > w.tick;
+        const bool dry = chr::id_index(s.province) < w.provinces.size() && w.province(s.province).drought_until > w.tick;
+        d["drought"] = dry; d["drought_days"] = dry ? (int64_t)((w.province(s.province).drought_until - w.tick) / 1440 + 1) : (int64_t)0;
         out.push_back(d);
     }
     return out;
