@@ -1,4 +1,4 @@
-# Result 1223_113102_dungeons (part, 8 to come, 13:43 UTC, by GT8)
+# Result 1223_113102_dungeons (part, 7 to come, 17:41 UTC, by GT8)
 - branch: claude/prod-content@9d3e7139; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -10,6 +10,7 @@
 | NEWER_0e2da5ad_test_db_kinds | 1 | 133 | 0 | 0 |
 | NEWER_0e2da5ad_test_s_site_dungeon_reach | 1 | 177 | 0 | 1 |
 | NEWER_0e2da5ad_test_site_dungeon_plan | 1 | 631 | 0 | 0 |
+| again_test_db_bots | 1 | 1068 | 0 | 0 |
 | again_test_save_memory | 0 | 303 | 0 | 1 |
 | content_12seeds | 1 | 224 | 0 | 0 |
 | data_tools | 1 | 1254 | 0 | 0 |
@@ -101,6 +102,21 @@ WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for de
   [FAIL] [K:smugglers_cove] 200 seeds x tiers 1-6 lint clean -- seed 1093822 tier 1: ["DEN_TOO_BIG:6 rooms, 1 levels"]
   [FAIL] [N2] dungeon.loop_ratio sets the loops -- 4 vs 16
 SUMMARY: 98/109 PASS, 11 FAIL
+```
+
+**again_test_db_bots** (rc=1, 1068 s)
+```
+  [FAIL] BT5 the same sample, seed and skill play the same run -- ["deaths: 2 vs 1", "downtime_h: 12.0 vs 6.0", "revisits: 11 vs 9", "blows_taken: 20 vs 19", "blows_parried: 4 vs 3", "blows_blocked: 7 vs 8", "swings: 30 vs 33", "swing_hits: 30 vs 33"]
+SUMMARY: 20/21 PASS, 1 FAIL (1031421 ms)
+(tail)
+| cave | den | 1 | expert | yes | 1.0 | 0 | 0 | 3/3 | 0 (0) | 0/3 | 0 | 0/0/0 of 0 | yes/yes | 1 + 4 | 0 |
+| cave | hold | 1 | novice | yes | 3.4 | 1 | 0 | 4/3 | 0 (0) | 16/8 | 1 | 0/0/0 of 0 | yes/yes | 1 + 10 | 0 |
+| cave | hold | 1 | steady | yes | 4.1 | 0 | 0 | 7/3 | 0 (0) | 11/10 | 1 | 1/0/0 of 1 | yes/yes | 0 + 11 | 0 |
+| cave | hold | 1 | expert | yes | 4.4 | 0 | 0 | 3/3 | 0 (0) | 11/10 | 1 | 1/0/0 of 1 | yes/yes | 0 + 11 | 0 |
+  [PASS] BT4 every run's progress is the save's own (over the CommandBus) -- []
+  [FAIL] BT5 the same sample, seed and skill play the same run -- ["deaths: 2 vs 1", "downtime_h: 12.0 vs 6.0", "revisits: 11 vs 9", "blows_taken: 20 vs 19", "blows_parried: 4 vs 3", "blows_blocked: 7 vs 8", "swings: 30 vs 33", "swing_hits: 30 vs 33"]
+  [PASS] BT6 every delve setting is a parameter the bots read (4)
+SUMMARY: 20/21 PASS, 1 FAIL (1031421 ms)
 ```
 
 **again_test_save_memory** (rc=0, 303 s)
@@ -390,5 +406,7 @@ test_db_kinds is 21 of 21 on the base: the reds are this branch's. **test_db_jud
 **data_tools 1 gate red: mod_lint tests** (the new tables were not in the pack registry). Green on the newer 0e2da5ade, see RES_1223_115310.
 
 **test_save_memory: no fault.** Run again with less beside it M2 is green, and so is the base; 44.7 MB was the loaded box.
+
+**From here on the parts not yet begun (build, play, entrance, again_test_db_bots) run on the newest head, a6cbcbc2** of this branch; all rows without NEWER_/BASE_ above them are of 9d3e7139.
 
 
