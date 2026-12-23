@@ -34,7 +34,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 sys.path.insert(1, os.path.join(REPO, "tools", "datalint"))
 
-from packlib import render, resolve  # noqa: E402
+from packlib import errands, render, resolve  # noqa: E402
 from packlib.spec import Spec  # noqa: E402
 
 
@@ -104,6 +104,9 @@ def main(argv=None) -> int:
     for n in notes:
         resolver.setup.add("reject", "mods", reason=n)
     report = resolver.report()
+    if resolver.has_overlay(errands.REL):         # an errand with steps the game would leave out
+        for fault in errands.faults(resolver.load(errands.REL), errands.people(resolver.load("ai/belorgard_residents.json"))):
+            report.add("reject", "merged", errands.REL, reason=fault)
     lint_new = None
     if not a.no_datalint and resolver.layers:
         lint_new = datalint_new(resolver, a.data, a.contract)

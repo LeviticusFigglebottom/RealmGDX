@@ -36,6 +36,7 @@ static func of(lv: Node) -> ValleyLife:
 ## One line per B2 part. Keep this list sorted by name.
 func register_all(_lv: Node) -> void:
 	add_provider("companions", ValleyCompanionLife.new())  # B2 part 3: recruit, follow, opinions, camp, gear
+	add_provider("errands", ValleyErrandLife.new())  # cloud MQ: the errands with steps: asked, done, answered for (game/world/errands)
 	add_provider("factions", ValleyFactionHall.new())  # the realm's hall: join, rank, council, members' door
 	add_provider("law", ValleyLawLife.new())  # cloud X B2 part 5: lock-up, assize, fence (valley_law_life.gd)
 	add_provider("matters", ValleyMatters.new())  # cloud MQ: the town's quarrel, heard, joined, decided (game/world/matters)

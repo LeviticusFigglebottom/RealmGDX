@@ -3857,6 +3857,9 @@ func _mount_combat_stack() -> void:
 
 ## What a resident says in passing of the town: its quarrel (cloud MQ), else its troubles (ValleyDeeds.town_bark).
 func _town_line(key: String, max_chars: int) -> String:
+	var asks := ValleyErrandLife.town_bark(self, key, max_chars)     # cloud MQ: a favour to ask, or a word for him
+	if asks != "":
+		return asks
 	var quarrel := ValleyMatters.town_bark(self, key, max_chars)
 	return quarrel if quarrel != "" else session.deeds.town_bark(local_slot, key, max_chars)
 

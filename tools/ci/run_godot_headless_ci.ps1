@@ -529,6 +529,10 @@ $godotSuites = @(
     @{ Name = "test_story_lines"; Script = "res://tests/stories/test_story_lines.gd" },
     # Cloud MQ: a theme's words for the lines (data/themes/<theme>/stories): real keys, valid placeholders, full coverage, no fantasy words, 6 planted faults (seconds).
     @{ Name = "test_story_theme_words"; Script = "res://tests/stories/test_story_theme_words.gd" },
+    # Cloud MQ, order V88: the errands' shelf: the validator with its planted faults, what is offered when, all ten both ways to what is said days
+    # later, saved in the middle, the other theme (about 1 min); then three errands in three days by keys from New Journey, F5/F9, a follow-up (about 10 min).
+    @{ Name = "test_errand_shelf"; Script = "res://tests/errands/test_errand_shelf.gd" },
+    @{ Name = "play_errands"; Script = "res://tests/errands/play_errands.gd" },
     # Cloud MQ, "the world draws him in": the rules of the town's quarrels (about 5 s), then in the walked valley: overheard, joined, saved, ended, a
     # runner with the outcome; and a week later, the paper for names, the hearing at the hall and the council's vote (about 2 min each).
     @{ Name = "test_town_matters"; Script = "res://tests/matters/test_town_matters.gd" },

@@ -708,6 +708,7 @@ func _register_session_subsystems() -> void:
 	StoryEngine.register(self)  # cloud MQ: the great stories, shared marks and per-slot runs (LAIR, stories)
 	ValleyExtendedSave.register(self)  # Wave 6: VOXD, RSCH, KEYF, BUBL/STLH, GATH, LAIR & extended PLYR
 	WildEncounterLog.register(self)  # cloud Y: encounters on the road, per slot (PLYR, wild_encounters)
+	ErrandShelf.register(self)  # cloud MQ: the errands' shelf: offered, taken, done, what they left in the prices, per slot (PLYR, errands)
 	OnwardLog.register(self)  # cloud Y: the threads of days two to four, per slot (PLYR, onward)
 	RoadLifeLog.register(self)  # cloud U: the road's people met, per slot (PLYR, road_life)
 	TownLifeLog.register(self)  # cloud CT: shelves, keepers' friendship and buffs at the towns' businesses, per slot (PLYR, town_life)
@@ -2471,6 +2472,7 @@ func _sync_market_prices_from_chronicle(settlement_id: int) -> void:
 		surfaces.market.stock[tid] = st_units
 	ValleySiege.apply_market(self)  # a siege of the walked town: dearer food, thinner stock, a shut stall
 	TownMatters.apply_market(self)  # cloud MQ: how the town's last quarrels ended, in its prices
+	ErrandShelf.apply_market(self)  # cloud MQ: what an errand's ending did to a stall's price
 	ValleyStories.apply_market(self)  # cloud MQ: what the great stories' endings left in the town's prices
 	DbBossRegion.apply_market(self, settlement_id)   # cloud DB: a dragon over the town: dearer food (bounded)
 
@@ -3086,6 +3088,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	ValleyNeedsSave.begin_load(self)  # lane N needs
 	ValleyHomesteadSave.begin_load(self)  # lane N home
 	WildEncounterLog.begin_load(self)  # cloud Y: a save from before encounters keeps nobody on the road
+	ErrandShelf.begin_load(self)  # cloud MQ: a save from before the errands' shelf begins it afresh
 	OnwardLog.begin_load(self)  # cloud Y: a save from before the threads begins them afresh
 	var pre_ext := ValleyExtendedSave.snapshot_all(self)
 

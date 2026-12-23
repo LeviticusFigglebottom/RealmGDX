@@ -40,7 +40,7 @@ only; **D** a debug key only; **-** missing.
 | --- | --- | --- |
 | Notice board: Chronicle Situations as quests | W | E at the board (6.5, -22.5): "[E] Read the notice board" -> `ValleyDeedsPresenter.open_board` (`valley_deeds_presenter.gd:226`), 5 rows, "Take on" -> `ValleyQuestBoard.accept` (`valley_quest_board.gd:208`) -> `accept_quest_via_bus` (`valley_session.gd:2226`). Resolved by the Chronicle's predicate in `QuestDirector.sync` (`quest_director.gd:422`); a close posts a proclamation and a map pin (`valley_quest_board.gd:111 _proclaim`) |
 | Board: M5 beat quests (`SituationDensityDirector`, 40 templates) | W accept / - resolve | accepted on the same card; `resolve_quest_branch` and `advance_quest_beat` (`density_director.gd:555, 578`) have no live caller; they end only by moot/fail on the clock (:820-824) |
-| Board: errands (`data/quests/errands.json`) | - | the format exists (`ValleyErrands`, hand-in at the board), the game ships none |
+| Board and talk: errands (`data/quests/errands.json`) | W | ten of them (`ErrandShelf`, `ValleyErrandLife`; docs/QUESTS.md "Errands"): one or two on offer at a time, by the board or in the giver's own talk; plain pack rows are handed in at the board as before |
 | Quest from talk | W | a giver (`GIVER_KEYS`) adds "I'll take it on" -> `ValleyQuestBoard.accept_from_hook` (`valley_quest_board.gd:252`) |
 | Dynamic quests (predicates, slot filling from real people, approach credit) | H | `game/quests/dynamic/*`; "not wired in" (`docs/DYNAMIC_QUESTS.md`); no caller outside tests |
 | `story_templates.json` / `dark_templates.json` | H | loaded by `QuestData`/`M5QuestCatalog`; slots filled from hard-coded name lists, not Chronicle people |

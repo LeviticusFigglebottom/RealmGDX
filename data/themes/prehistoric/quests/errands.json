@@ -1,0 +1,325 @@
+{
+ "format": "realm-errands-words/1",
+ "schema_version": 1,
+ "doc": "Prehistoric words over data/quests/errands.json (ValleyErrands, StoryEngine.over_words): words only, keyed like the base (an errand by id, a step by its index). A word left out stays the base's. The people's names are the theme's own already ({alias}).",
+ "words": {
+  "stall": "Look over the mat",
+  "fact_money": "Your shells",
+  "made_knife": "the knife you made",
+  "moot": "Somebody it needed has left the camp. Nobody blames you."
+ },
+ "errands": {
+  "cheese": {
+   "title": "The Fish on the Rack",
+   "offer": "Left on the rack behind the food store: one smoked fish. Whole last night, not whole this morning. I am not angry. I would like to know. Old {wendel}.",
+   "objective": "Find out who ate {wendel}'s fish.",
+   "steps": {
+    "0": {
+     "goal": "Look behind the food store, where {wendel} smokes his fish.",
+     "label": "Look over the rack",
+     "say": "A rack in the shade, and half a fish on it. The rest went in big flat bites, low down. There are long grey hairs stuck in the smoke-fat. Whoever it was has a tail."
+    },
+    "1": {
+     "goal": "Ask {harl} about his old pack-beast: by the store at dawn, at his mat morning and evening.",
+     "label": "Your pack-beast likes fish.",
+     "say": "\"Ah.\" He looks at the beast. The beast looks at a cloud. \"She's old. She's four teeth left, and it's soft. If he hears, he'll want her on a short rope all night, and she cries. Couldn't it be rats? There's always rats. Nobody ever had to pay for a rat.\""
+    }
+   },
+   "choice": {
+    "goal": "Tell {wendel} who ate it: at the trading ground when the sun is past its height, else out in his rows.",
+    "ask": "\"Well? Was it a fox? I've lain awake on it. I said to myself, not a fox. A fox takes the whole fish.\"",
+    "ways": {
+     "a": {
+      "label": "It was {harl}'s pack-beast.",
+      "say": "\"Her. With those teeth.\" He counts you six shells, slowly, twice. \"I'll speak to {harl}. Kindly. But I'll speak.\""
+     },
+     "b": {
+      "say": "\"Rats!\" He is almost pleased. \"Then I'll want the heavy deadfalls.\"",
+      "later": {
+       "say": "\"Eleven deadfalls I've set. I've caught {harl}'s foot, and my own thumb, and no rat. You did say rats?\"",
+       "ways": {
+        "b": {
+         "label": "It was {harl}'s beast. I'm sorry.",
+         "say": "He laughs until he has to hold on to something. \"The beast! And me out there in the dark with a torch, whispering at rats.\""
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "button": {
+   "title": "One Toggle, with a Hare on It",
+   "offer": "Lost near the well: a bone toggle with a hare cut on it, off my good winter hide. Eight shells to whoever brings it. It is only a toggle. {vela}, at her mat.",
+   "objective": "Find {vela}'s toggle.",
+   "steps": {
+    "0": {
+     "goal": "Ask {child}, who plays by the well all day, about {vela}'s toggle.",
+     "label": "Have you seen a toggle with a hare on it?",
+     "say": "\"No.\" A hand goes into a pouch and stays there. \"If I had, I'd have found it, so it'd be mine. And it's lucky. I had it when I jumped the whole stream.\""
+    }
+   },
+   "choice": {
+    "goal": "Get the toggle back from {child}, or tell {vela} at her mat who has it.",
+    "ways": {
+     "a": {
+      "say": "\"Five!\" The toggle lands in your palm, warm. \"It was nearly used up anyway.\"",
+      "then": {
+       "0": {
+        "goal": "Take the toggle to {vela} at her mat.",
+        "say": "\"That's him. Look at those ears.\" She has her awl out before you have your shells. She doesn't ask where he was."
+       }
+      },
+      "later": {
+       "say": "\"I jumped the stream again, without. I fell in. Then I jumped it again and I didn't. So it was never the toggle. You paid five for nothing!\""
+      }
+     },
+     "b": {
+      "hint": "No toggle, no eight.",
+      "say": "\"Lucky, is it.\" She turns that over. \"It was on my mother's hide. She jumped streams too, I'm told. Well. Leave it.\"",
+      "later": {
+       "say": "\"I've sewn the hare on a hood for {child}. A loose toggle's a lost toggle. And hides are down a little this week, at my mat. Don't ask me why. I keep humming.\""
+      }
+     }
+    }
+   }
+  },
+  "stones": {
+   "offer": "The old knot-cord gives the west crossing fourteen stones on the north side. I have counted thirteen. I have counted five times. Will somebody else please count. {rowan}, keeper of the cord.",
+   "objective": "Count the stones on the west crossing.",
+   "steps": {
+    "0": {
+     "goal": "Count the stones on the north side of the west crossing.",
+     "label": "Count the stones",
+     "say": "Thirteen. You start again from the other end. Thirteen. No gap, no fresh earth, nothing in the water. There never was a fourteenth. Somebody tied one knot too many once, and it has been true ever since."
+    }
+   },
+   "choice": {
+    "goal": "Tell {rowan} what you counted: at the food store before midday, at the trading ground later on.",
+    "ways": {
+     "a": {
+      "label": "Thirteen. The cord is wrong.",
+      "hint": "He will have to untie it before everyone, and he won't sleep.",
+      "say": "\"Thirteen,\" he says, very quietly, to the cord. \"Then what else is tied in here that never was?\" He gives you five shells and forgets to count them.",
+      "later": {
+       "say": "\"The elders have answered. They are sorry the crossing is short, and will I kindly find the stone.\" He shows you the knot they sent. \"I've put you down as my witness. They think well of witnesses.\""
+      }
+     },
+     "b": {
+      "later": {
+       "say": "\"I went and counted again. So I know what you did.\" He straightens the cord. It was straight. \"I slept two nights first. I've worked out what two nights are worth to me. Here. It comes to six.\""
+      }
+     }
+    }
+   }
+  },
+  "slate": {
+   "title": "Fourteen on the Bone",
+   "offer": "{dain} has owed me fourteen shells since the thaw. He is charming about it. I am not to go near his mat with the ladle again. Fetch them and keep four. {marta}, at the long hearth.",
+   "steps": {
+    "0": {
+     "goal": "Ask {dain} at his mat for {marta}'s fourteen shells."
+    }
+   },
+   "choice": {
+    "ways": {
+     "a": {
+      "hint": "He won't forget who shamed him at his own mat.",
+      "say": "He counts them out one at a time, with a small sigh for each. The next mat has gone very quiet, to hear better.",
+      "then": {
+       "0": {
+        "goal": "Bring {marta} her fourteen: she comes out to the trading ground before midday.",
+        "say": "\"He paid? With shells?\" She counts them, and counts them. \"Four's yours. I'd have put twenty on the sick mother.\""
+       }
+      }
+     },
+     "b": {
+      "say": "\"Halfway to the ancestors,\" says {dain}, beaming, and closes your hand over the six.",
+      "then": {
+       "0": {
+        "goal": "Tell {marta} about the sick mother: she comes out to the trading ground before midday.",
+        "say": "\"Oh, the poor man.\" She rubs fourteen notches off the bone with her thumb. \"You tell him to take his time.\""
+       }
+      },
+      "later": {
+       "say": "\"His mother was in. On foot, over the hill, with a haunch of deer. Such a colour!\" She is holding the ladle. \"So. Do we say you owe me ten, or do we say nothing, and I remember it?\"",
+       "ways": {
+        "a": {
+         "hint": "And a clean bone."
+        },
+        "b": {
+         "say": "\"Nothing it is,\" says {marta}, and cuts something into the bone, and doesn't turn it round."
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "salve": {
+   "title": "Herbs for One Pot",
+   "choice": {
+    "goal": "Give the pot to {garren} on his round for his knee, or to {child} by the well for the cough.",
+    "ways": {
+     "a": {
+      "say": "\"Who told you about the knee? Does everyone know about the knee?\" He has two fingers in it already. \"Here. That's not for you. It's for not telling anyone else.\""
+     },
+     "b": {
+      "hint": "{garren} would have paid, and he goes on limping.",
+      "later": {
+       "say": "\"I heard there was a pot. I heard it went to the little one. Good.\" He shifts off the knee. \"No, good. I mean it. Was there any left on the spoon?\"",
+       "ways": {
+        "a": {
+         "say": "\"For me? On purpose?\" He puts them inside his hood, where nobody will look."
+        }
+       }
+      }
+     }
+    }
+   },
+   "steps": {
+    "0": {
+     "say": "\"Not two, not four. You count, I see.\" The leaves go into the pot, and she stops. \"One pot. I had hoped it might be more. / There's {garren}'s knee that minds the gate, / and {child}'s cough, that's grown of late. / You take it. I can't rhyme and weigh.\""
+    }
+   }
+  },
+  "knife": {
+   "offer": "I say anyone with two hands can make a knife. {dain} says not anyone. There are shells on it. Wanted: anyone. My fire, your stuff, and be quick about it. {orin}.",
+   "objective": "Make a knife at {orin}'s fire.",
+   "steps": {
+    "0": {
+     "say": "He looks along it, and thumbs it, and sucks his thumb. \"That's ugly,\" he says happily. \"That's a knife. {dain} will weep.\" Then he scratches his neck. \"I'd hang it over my door. Only {lyra} snapped hers on a bone, and the hunt sees to that when it remembers to.\""
+    }
+   },
+   "choice": {
+    "goal": "Let {orin} have the knife for his door, or give it to {lyra}, at the spear ground of an afternoon.",
+    "ways": {
+     "a": {
+      "say": "He ties it up himself. \"Half of what {dain} lost, and what the stuff cost you. And everyone who comes in here will ask me about it, which they'll wish they hadn't.\"",
+      "later": {
+       "say": "\"They ask who made it. I say, a stranger. They say, how hard can it be, then, and I trade them the stuff. It's coming back as knives. You never saw such knives. Tools are cheap this week.\""
+      }
+     },
+     "b": {
+      "later": {
+       "say": "\"It holds. I've cut a goat out of a thorn bush with it, and then the boy who went in after the goat.\" She gives you something wrapped in a leaf. \"Found on my round. I asked everyone whose it was. Now it's yours.\""
+      }
+     }
+    }
+   }
+  },
+  "lamp": {
+   "asked": "\"May I ask you something? You walk about after dark. When the night drum is done there's the way home, and there's something on it, by the standing stone. I speak with the dead. I'm not supposed to mind. I run.\"",
+   "offer": "Something waits by the stone after dark, and {odile} runs home past it every evening.",
+   "objective": "Find out what waits by the standing stone.",
+   "steps": {
+    "0": {
+     "goal": "After dusk, keep watch by the standing stone for an hour.",
+     "say": "An hour. A branch says the same thing over and over. Then something low comes up the path, stops, and looks at you with two green sparks. A fox, going home like everybody else. That's all there is."
+    }
+   },
+   "choice": {
+    "goal": "Tell {odile} what is on the path: at the stone, or at the trading ground around midday.",
+    "ways": {
+     "a": {
+      "later": {
+       "say": "\"I have struck two posts and {garren}. He told me he was sorry! I walk now. Take this, the bowl was full. They say one should pay for a good stick.\""
+      }
+     },
+     "b": {
+      "later": {
+       "say": "\"I walked. I said the names of all the dead aloud, twice, rather fast. He sat down to listen! I've started him on the long songs. These grow where he sleeps. I went and looked. I went and looked!\""
+      }
+     }
+    }
+   }
+  },
+  "post": {
+   "title": "An Hour for the Night-Watcher",
+   "offer": "{garren} owes the hunt an hour on the north path after dark, and would sooner owe it than stand it.",
+   "asked": "\"You've got legs. I'm due an hour on the north path tonight, and I'm due a drink with a man who's leaving. I can't do both. You could do one. No, not the drink.\"",
+   "objective": "Stand {garren}'s hour on the north path.",
+   "steps": {
+    "0": {
+     "goal": "After dusk, stand {garren}'s hour on the north path.",
+     "label": "Stand {garren}'s hour",
+     "say": "Nobody comes. On the marker stone somebody has scratched a stroke for every night {garren} stood here. There are four strokes. There ought to be a great many more, and the first spear can count."
+    }
+   },
+   "choice": {
+    "goal": "{torwald} walks his round by the trading ground all day, and will ask who stood the north path.",
+    "ask": "\"North path, last night. I had somebody look. Somebody stood there, and it was none of mine. Mine cough. Who was it?\"",
+    "ways": {
+     "a": {
+      "hint": "A lie to the first spear. {garren} will be good for ten.",
+      "then": {
+       "0": {
+        "goal": "Tell {garren} on his round that the first spear heard him cough.",
+        "say": "\"Coughed! I could kiss you. I won't. Here.\" It's ten shells, and they're warm; he has been holding them since morning."
+       }
+      },
+      "later": {
+       "say": "\"I stood the north path myself last night. Nobody coughs there. It's the smoke here in the camp that does it. I only mention it.\""
+      }
+     },
+     "b": {
+      "say": "\"Thank you.\" He ties no knot for it, which is worse. \"He can have that path for the next five nights, then. You may tell him or not.\"",
+      "later": {
+       "say": "\"Five nights on that path, thanks to you. Sober, all five. I've heard owls. I didn't know we had owls.\" He puts out his hand. \"I'm still angry. Shake it.\""
+      }
+     }
+    }
+   }
+  },
+  "verse": {
+   "title": "How the Song Ends",
+   "asked": "\"A moment. There is a song about me. The children sing it by the well, and they stop when I come. I should like to know how it ends. I take it that it ends well.\"",
+   "offer": "The children sing a song about {aldric}, and stop when he comes. He would like to know how it ends.",
+   "objective": "Find out how the song about {aldric} ends.",
+   "steps": {
+    "0": {
+     "goal": "Ask {child} by the well for the song about {aldric}.",
+     "say": "{child} looks left, looks right, and sings very fast. \"He went out bold, he went out tall, he met a goose beside the wall. The goose said boo.\" A breath. \"There's another bit, where they make the goose chief.\""
+    }
+   },
+   "choice": {
+    "goal": "Tell {aldric} how the song ends: at the spear ground by day, at the trading ground later on.",
+    "ways": {
+     "a": {
+      "later": {
+       "say": "\"I had them sing it to me. All of it. I put them right on one thing: it hissed. It did not say boo.\" He coughs. \"My spears heard me laugh. It seems they had shells on whether I could.\""
+      }
+     },
+     "b": {
+      "label": "You go out, and the whole camp weeps."
+     }
+    }
+   }
+  },
+  "parcel": {
+   "asked": "\"Quick, while it's quiet. This goes to {maelis}, across the trading ground. Don't shake it, don't rub it. And if {rowan} with the tally asks you what it is, it's a dried fish.\"",
+   "offer": "A small tight bundle from {tessa}, for {maelis} across the trading ground. It is not a dried fish.",
+   "objective": "Take {tessa}'s bundle to {maelis}.",
+   "choice": {
+    "goal": "Take {tessa}'s bundle to {maelis} at her mat, or to {rowan} and his tally-cord.",
+    "ways": {
+     "a": {
+      "label": "From {tessa}. It's a dried fish.",
+      "hint": "The chief goes without his share.",
+      "say": "\"What a small fish,\" says {maelis}, and it's under the mat before the word is out. It has left your fingers red.",
+      "later": {
+       "say": "\"Red ochre, while it lasts, and a little under the usual. I gave a little under the usual. You carry a fish very well.\""
+      }
+     },
+     "b": {
+      "label": "I think this owes the chief a share.",
+      "say": "He unpicks the knot and saves the string. \"Ochre. Not told to anyone. Oh dear.\" He keeps lifting out more. \"Oh, that is a great deal of ochre.\"",
+      "later": {
+       "say": "\"You'll want to know what it cost me. The share, and half again. And now I tell them at the first tent, and they wave me through, and I'm home while it's light.\" She tightens a strap. \"I'm not thanking you. I'm telling you.\""
+      }
+     }
+    }
+   }
+  }
+ }
+}

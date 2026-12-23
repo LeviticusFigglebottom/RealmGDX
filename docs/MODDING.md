@@ -252,6 +252,32 @@ founds keep the game's cultures.
 into the journal, buys or brings the goods, and hands them in at the board for the reward. Market goods:
 `grain`, `meat_fish`, `timber`, `stone`, `iron`, `tools_weapons`, `cloth`, `luxury`.
 
+An errand can also be done step by step, for a named person, with a choice and somebody who speaks of it days later. Such a
+row has `steps` (`goal` and `reward` may then be `{}`; a `reward` is paid whichever way it ends). The game's own ten in
+`data/quests/errands.json` are the examples. All of it is optional but what the list calls required:
+
+- `cast` (required): `{ "<alias>": "<resident key>" }` (keys of `data/ai/belorgard_residents.json`; the two children are
+  `children_0` and `children_1`). `{alias}` in any text becomes that person's first name in this world and theme.
+- `giver` (required): an alias. `ask`: `"board"` (default) or `"talk"`, then `asked` holds the giver's own words.
+- `when`: `first` (true: may be the one notice of the first evening), `band` `{ "<market good>": ["glut" | "cheap" | "fair" |
+  "dear" | "scarce"] }`, `war` (true or false). Never offered in a siege, nor while one of the cast is away with the levy.
+- `days` (default 2) it is offered, `take_days` (default 6) it is the player's; `with_it`: what he is handed when he takes it;
+  `lapse`: what is thought of him who lets it lie.
+- `steps`: a list of `{ "do": "talk", "who": alias }`, `{ "do": "look", "at": [x, z] }` or `{ "do": "guard", "at": [x, z],
+  "hours": [18, 24], "minutes": 60 }`, each with `goal` (the task, at most 96 letters), `label` (what he presses) and `say`
+  (what is said or seen).
+- `choice`: `goal`, `who`, `ask` and at least two `ways`; a way has `label`, `hint`, `say`, may be said to another `who`, may
+  go on with more steps (`then`), and has a `later`: `{ "days": n, "who": alias, "say": "..." }`, with `ways` of its own when
+  it asks for an answer. One way must be open to a player with nothing.
+- A step, a way and a `later` may carry `needs` (he must have it), `costs`, `gives` (`money` up to 40, `goods`, `flora`
+  `herbs` or `mushrooms`; `made`: a recipe of a crafting station, not in `gives`) and `eff`: `mind` `{ alias: -200..200 }`
+  (what they think of him, of 1000), `standing` (`civic_service`, `help_poor`, `defend_town`), `price` `{ "good", "bp":
+  -2000..2000, "days": 1..14 }` (the town's price of a good, 100 to the hundredth).
+
+What a way costs and brings is written on its button from the numbers. `mod_lint` names every fault of such a row, and the
+game leaves a faulty row out. Another theme's words go in `data/themes/<theme>/quests/errands.json`, `{ "errands": { "<id>":
+{ ... } } }`, keyed like the row, a step by its number.
+
 ### 8.5 An item
 
 1. `data/monsters/loot.json`: `{ "items": { "<id>": { "tags": [...], "value": 3.0, "uses": [...], "doc": "...",
@@ -278,7 +304,7 @@ into the journal, buys or brings the goods, and hands them in at the board for t
   priority that says which one should win.
 - `mod_lint` refuses (exit code not 0): a wrong `pack.json` (format, id, name, version), a folder name that is not
   the id, any script or program file, a row that loses its id or lacks a required key (for example an errand with
-  no `reward`). An unknown manifest key is a warning, and `--strict` makes every warning fail.
+  no `reward`, or one with `steps` whose choice is none). An unknown manifest key is a warning, and `--strict` makes every warning fail.
 - The game applies the same rules when it starts and skips what `mod_lint` refuses; nothing in a pack runs.
 - The planted cases are tested in `tools/mod_lint/tests/test_heathland_kit.py`; the whole path, from the Mod Manager
   to the six kinds in the world, in `game/tests/modkit/test_modkit_pack_e2e.gd`.

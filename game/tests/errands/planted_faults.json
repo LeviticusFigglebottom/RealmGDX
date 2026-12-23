@@ -1,0 +1,29 @@
+{
+ "doc": "Faults planted into data/quests/errands.json for the validator and its twin (tools/mod_lint/tests/test_errands.py, game/tests/errands/test_errand_shelf.gd): {errand, at [path], set | drop, says: what the finding must contain}.",
+ "faults": [
+  {"errand": "cheese", "at": ["giver"], "set": "nobody", "says": "nobody gives it"},
+  {"errand": "cheese", "at": ["cast", "harl"], "set": "harl_of_elsewhere", "says": "nobody in the town is harl_of_elsewhere"},
+  {"errand": "cheese", "at": ["offer"], "set": "", "says": "no offer"},
+  {"errand": "lamp", "at": ["asked"], "drop": true, "says": "asked in talk without a word"},
+  {"errand": "lamp", "at": ["ask"], "set": "shout", "says": "asked neither on the board nor in talk"},
+  {"errand": "lamp", "at": ["steps", 0, "minutes"], "set": 0, "says": "a watch without hours or minutes"},
+  {"errand": "stones", "at": ["steps", 0, "at"], "drop": true, "says": "is nowhere"},
+  {"errand": "stones", "at": ["steps", 0, "do"], "set": "dance", "says": "no such deed 'dance'"},
+  {"errand": "stones", "at": ["steps", 0, "goal"], "drop": true, "says": "no goal"},
+  {"errand": "slate", "at": ["steps", 0, "who"], "set": "his_mother", "says": "speaks with nobody"},
+  {"errand": "slate", "at": ["choice", "ways", "b"], "drop": true, "says": "no choice to make"},
+  {"errand": "slate", "at": ["choice", "ways", "a", "hint"], "drop": true, "says": "no hint"},
+  {"errand": "slate", "at": ["choice", "ways", "a", "later"], "drop": true, "says": "nobody tells of it later"},
+  {"errand": "slate", "at": ["choice", "ways", "b", "later", "ways", "b", "costs"], "set": {"money": 3}, "says": "no way out of it"},
+  {"errand": "button", "at": ["choice", "ways", "b", "costs"], "set": {"money": 5}, "says": "no way out of it"},
+  {"errand": "button", "at": ["choice", "ways", "b", "eff", "mind"], "set": {"mayor": 10}, "says": "moves the mind of nobody (mayor)"},
+  {"errand": "button", "at": ["choice", "ways", "b", "later", "eff", "price", "bp"], "set": -9000, "says": "a price out of bounds"},
+  {"errand": "button", "at": ["choice", "ways", "a", "then", 0, "gives", "money"], "set": 800, "says": "gives too much"},
+  {"errand": "knife", "at": ["steps", 0, "needs", "made"], "set": "castle", "says": "nobody can make 'castle'"},
+  {"errand": "salve", "at": ["steps", 0, "costs", "flora"], "set": {"orchids": 3}, "says": "no such herb orchids"},
+  {"errand": "parcel", "at": ["when", "band", "luxury"], "set": ["ruinous"], "says": "no such price ruinous"},
+  {"errand": "parcel", "at": ["with_it", "goods"], "set": {"cloves": 1}, "says": "no such good cloves"},
+  {"errand": "verse", "at": ["choice", "ways", "a", "eff", "standing"], "set": "sainthood", "says": "unknown standing 'sainthood'"},
+  {"errand": "verse", "at": ["choice", "ways", "a", "say"], "set": "{goose} hisses.", "says": "{goose} is never filled"}
+ ]
+}

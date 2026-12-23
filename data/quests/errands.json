@@ -1,6 +1,302 @@
 {
  "format": "realm-errands/1",
  "schema_version": 1,
- "doc": "Errands: small authored quests a data pack posts on the settlement's notice board (ValleyErrands, docs/MODDING.md). The game ships none; a pack adds rows. Row: id, title, offer, objective, done_line (the pack's own words), days (the clock shown on the board), settlement (optional valley hamlet key, default the arrival town), goal {good, count} (a market good the player brings to the board), reward {pay (money), hoard (a monsters/loot.json hoard id, rolled into the player's inventory), spell (a magic/spells.json id the player learns)}.",
- "errands": []
+ "doc": "Errands: small authored quests (ValleyErrands, docs/MODDING.md 8.4). A plain row: id, title, offer, objective, done_line (the pack's own words), days (the clock shown on the board), settlement (optional valley hamlet key, default the arrival town), goal {good, count} (a market good the player brings to the board), reward {pay (money), hoard (a monsters/loot.json hoard id, rolled into the player's inventory), spell (a magic/spells.json id the player learns)}. A row with steps is one of the shelf's (ErrandShelf, docs/QUESTS.md 'Errands'): cast {alias: resident key}, giver, ask 'board' or 'talk' (then asked: the giver's words), when {first: fit for the first evening, band {good: [bands]}, war}, days it is offered, take_days it stays his, steps [{do talk|look|guard, who or at [x, z], goal, label, say, costs, gives, eff, hours, minutes}], with_it {goods: what he is handed when he takes it}, lapse {mind: what the giver thinks when he lets it lie}, choice {goal, who, ask, ways {a, b: {who, label, hint, costs, gives, eff, say, then [steps], later {days, who, say, gives, eff, ways}}}}. Costs and what a way brings are said on the button from their numbers. {alias} in a text is that person's first name in this world and theme. A text may claim only what the numbers do or what nobody can go and look at.",
+ "words": {
+  "take": "I'll do it.",
+  "taken": "\"Good. I'll say no more about it till it's done.\"",
+  "costs": "You give {what}.",
+  "gives": "You get {what}.",
+  "lack": "You haven't got {what}.",
+  "made_knife": "the knife you made",
+  "speak": "Have a word with {who}",
+  "stall": "Look at the stall",
+  "leave": "Later",
+  "go_on": "Go on",
+  "well": "\"Good. That's that, then.\"",
+  "fact_money": "Your purse",
+  "pin": "{who} ({title})",
+  "pin_due": "{who} has a word for you ({title})",
+  "due": "{who} has been asking where you are.",
+  "bark_ask": "You there. Have you a moment?",
+  "bark_due": "There you are. I've a word for you.",
+  "on_post": "You take up the watch: {n} minutes, and stay close.",
+  "left_post": "You have walked off the watch. It begins again.",
+  "not_now": "That is for the hours between {from} and {to}.",
+  "lapsed": "It took too long. {who} has stopped waiting.",
+  "moot": "Somebody it needed has left the town. Nobody blames you."
+ },
+ "errands": [
+  {
+   "id": "cheese", "title": "The Cheese Behind the Granary", "cast": {"wendel": "wendel_marsh", "harl": "harl_tenpenny"}, "giver": "wendel",
+   "when": {"first": true}, "days": 2, "take_days": 6,
+   "offer": "Kept behind the granary, in the shade: one goat's cheese. Round last night, not round this morning. I am not angry. I would like to know. Old {wendel}.",
+   "objective": "Find out who ate {wendel}'s cheese.", "goal": {}, "reward": {},
+   "steps": [
+    {"do": "look", "at": [20.5, -26.5], "goal": "Look behind the granary, where {wendel} keeps his cheese.", "label": "Look over the cheese shelf",
+     "say": "A board in the shade, and half a cheese on it. The rest went in big flat bites, low down. There are long grey hairs in the rind. Whoever it was has a tail."},
+    {"do": "talk", "who": "harl", "goal": "Ask {harl} about his mule: by the granary at dawn, at his stall morning and evening.", "label": "Your mule likes cheese.",
+     "say": "\"Ah.\" He looks at the mule. The mule looks at a cloud. \"She's old. She's four teeth left, and it's soft. If he hears, he'll want her on a short rope all night, and she cries. Couldn't it be rats? There's always rats. Nobody ever had to pay for a rat.\""}
+   ],
+   "choice": {
+    "who": "wendel", "goal": "Tell {wendel} who ate it: at the market about three, else out in his rows.",
+    "ask": "\"Well? Was it a fox? I've lain awake on it. I said to myself, not a fox. A fox takes the lot.\"",
+    "ways": {
+     "a": {"label": "It was {harl}'s mule.", "hint": "{harl} trusted you with that.", "gives": {"money": 6}, "eff": {"mind": {"wendel": 60, "harl": -70}},
+      "say": "\"The mule. With those teeth.\" He counts you six, slowly, twice. \"I'll speak to {harl}. Kindly. But I'll speak.\"",
+      "later": {"days": 3, "who": "harl", "eff": {"mind": {"harl": 40}},
+       "say": "\"I've paid the old man. She's on the short rope now, nights. She won't look at me. She's looking at you, though. Go on, say something to her.\""}},
+     "b": {"label": "Rats. Big ones.", "hint": "It's a lie, and he pays nothing for rats.", "eff": {"mind": {"harl": 90}},
+      "say": "\"Rats!\" He is almost pleased. \"Then I'll want the heavy traps.\"",
+      "later": {"days": 3, "who": "wendel",
+       "say": "\"Eleven traps I've set. I've caught {harl}'s boot, and my own thumb, and no rat. You did say rats?\"",
+       "ways": {
+        "a": {"label": "Rats. Clever ones.", "hint": "He would like to believe you.", "eff": {"mind": {"harl": 30, "wendel": -30}},
+         "say": "\"Clever,\" he says, and looks at his thumb. \"Cleverer than me, then. That's most things.\""},
+        "b": {"label": "It was the mule. I'm sorry.", "hint": "Better late. {harl} won't think so.", "eff": {"mind": {"wendel": 70, "harl": -60}},
+         "say": "He laughs until he has to hold on to something. \"The mule! And me out there at midnight with a lamp, whispering at rats.\""}
+       }}}
+    }
+   }
+  },
+  {
+   "id": "button", "title": "One Button, with a Hare on It", "cast": {"vela": "vela_loom", "child": "children_0"}, "giver": "vela",
+   "when": {"first": true}, "days": 2, "take_days": 5,
+   "offer": "Lost near the well: a horn button with a hare on it, off my good coat. Eight to whoever brings it. It is only a button. {vela}, at her stall.",
+   "objective": "Find {vela}'s button.", "goal": {}, "reward": {},
+   "steps": [
+    {"do": "talk", "who": "child", "goal": "Ask {child}, who plays by the well all day, about {vela}'s button.", "label": "Have you seen a button with a hare on it?",
+     "say": "\"No.\" A hand goes into a pocket and stays there. \"If I had, I'd have found it, so it'd be mine. And it's lucky. I had it when I jumped the whole ditch.\""}
+   ],
+   "choice": {
+    "who": "child", "goal": "Get the button back from {child}, or tell {vela} at her stall who has it.",
+    "ways": {
+     "a": {"label": "I'll buy the luck off you.", "hint": "{vela} pays eight for it.", "costs": {"money": 5}, "eff": {"mind": {"child": -20}},
+      "say": "\"Five!\" The button lands in your palm, warm. \"It was nearly used up anyway.\"",
+      "then": [{"do": "talk", "who": "vela", "goal": "Take the button to {vela} at her stall.", "label": "Is this the one?", "gives": {"money": 8}, "eff": {"mind": {"vela": 50}},
+       "say": "\"That's him. Look at those ears.\" She has a needle out before you have your money. She doesn't ask where he was."}],
+      "later": {"days": 2, "who": "child", "eff": {"mind": {"child": 60}},
+       "say": "\"I jumped the ditch again, without. I fell in. Then I jumped it again and I didn't. So it was never the button. You paid five for nothing!\""}},
+     "b": {"who": "vela", "label": "{child} has it, and it's lucky.", "hint": "No button, no eight.", "eff": {"mind": {"vela": 40, "child": 60}},
+      "say": "\"Lucky, is it.\" She turns that over. \"It was my mother's coat. She jumped ditches too, I'm told. Well. Leave it.\"",
+      "later": {"days": 3, "who": "vela", "eff": {"price": {"good": "cloth", "bp": -900, "days": 7}, "mind": {"vela": 30}},
+       "say": "\"I've sewn the hare on a cap for {child}. A loose button's a lost button. And cloth's down a little this week, at my stall. Don't ask me why. I keep humming.\""}}
+    }
+   }
+  },
+  {
+   "id": "stones", "title": "The Fourteenth Stone", "cast": {"rowan": "rowan_ash"}, "giver": "rowan",
+   "when": {"first": true}, "days": 2, "take_days": 6,
+   "offer": "The realm's book gives the west bridge fourteen capstones on the north side. I have counted thirteen. I have counted five times. Will somebody else please count. {rowan}, clerk.",
+   "objective": "Count the stones on the west bridge.", "goal": {}, "reward": {},
+   "steps": [
+    {"do": "look", "at": [-58.5, 7.5], "goal": "Count the capstones on the north side of the west bridge.", "label": "Count the capstones",
+     "say": "Thirteen. You start again from the other end. Thirteen. No gap, no fresh mortar, nothing in the water. There never was a fourteenth. Somebody wrote it down wrong once, and it has been true ever since."}
+   ],
+   "choice": {
+    "who": "rowan", "goal": "Tell {rowan} what you counted: at the granary before noon, at the market about three.",
+    "ask": "\"Don't say it quickly. Did you count the end ones? People forget the end ones. Well?\"",
+    "ways": {
+     "a": {"label": "Thirteen. The book is wrong.", "hint": "He will have to write to the realm, and he won't sleep.", "gives": {"money": 5}, "eff": {"mind": {"rowan": 50}},
+      "say": "\"Thirteen,\" he says, very quietly, to the book. \"Then what else is in here that never was?\" He gives you five and forgets to count it.",
+      "later": {"days": 4, "who": "rowan", "eff": {"standing": "civic_service"},
+       "say": "\"They've answered. The realm regrets that the bridge is short, and will I kindly find the stone.\" He holds it up so you can see the seal. \"I've put you down as my witness. They think well of witnesses.\""}},
+     "b": {"label": "Fourteen. You missed one.", "hint": "He sleeps tonight. It isn't so, and he pays nobody for being wrong himself.", "eff": {"mind": {"rowan": 30}},
+      "say": "\"The end one,\" he says. \"It's always the end one.\" His shoulders come down an inch.",
+      "later": {"days": 3, "who": "rowan", "gives": {"money": 6}, "eff": {"mind": {"rowan": 40}},
+       "say": "\"I went and counted again. So I know what you did.\" He squares his papers. They were square. \"I slept two nights first. I've worked out what two nights are worth to me. Here. It comes to six.\""}}
+    }
+   }
+  },
+  {
+   "id": "slate", "title": "Fourteen on the Slate", "cast": {"marta": "marta_quillfeather", "dain": "dain_copper"}, "giver": "marta",
+   "days": 2, "take_days": 6,
+   "offer": "{dain} has owed me fourteen since the spring. He is charming about it. I am not to go near his stall with the ladle again. Fetch it and keep four. {marta}, at the inn.",
+   "objective": "Fetch {marta}'s fourteen from {dain}.", "goal": {}, "reward": {},
+   "steps": [
+    {"do": "talk", "who": "dain", "goal": "Ask {dain} at his stall for {marta}'s fourteen.", "label": "Fourteen, for {marta}.",
+     "say": "\"Fourteen! Is it fourteen?\" He could not be happier to see you. \"Here's a thought. I give you six, now, for your trouble. And you tell her my mother's ill. She isn't. She's never been better. But it's a lovely thing to say.\""}
+   ],
+   "choice": {
+    "who": "dain", "goal": "Settle it with {dain}: the fourteen for {marta}, or his six and his story.",
+    "ways": {
+     "a": {"label": "The fourteen. Out loud, if you like.", "hint": "He won't forget who shamed him at his own stall.", "eff": {"mind": {"dain": -90}},
+      "say": "He counts it out one at a time, with a small sigh for each. The next stall has gone very quiet, to hear better.",
+      "then": [{"do": "talk", "who": "marta", "goal": "Bring {marta} her fourteen: she comes out to the market about eleven.", "label": "Fourteen. He counted it himself.", "gives": {"money": 4}, "eff": {"mind": {"marta": 80}},
+       "say": "\"He paid? With money?\" She counts it, and counts it. \"Four's yours. I'd have put twenty on the sick mother.\""}],
+      "later": {"days": 4, "who": "dain", "gives": {"money": 3}, "eff": {"mind": {"dain": 70}},
+       "say": "\"My friend! I pay one debt and all at once people want to lend to me. Three of them! Nobody ever did before. I don't know whether to thank you. I'll thank you a little.\""}},
+     "b": {"label": "Is she very ill, your mother?", "hint": "Then it's you who lies to {marta}.", "gives": {"money": 6}, "eff": {"mind": {"dain": 60}},
+      "say": "\"At death's door,\" says {dain}, beaming, and closes your hand over the six.",
+      "then": [{"do": "talk", "who": "marta", "goal": "Tell {marta} about the sick mother: she comes out to the market about eleven.", "label": "His mother's ill.",
+       "say": "\"Oh, the poor man.\" She wipes the fourteen off the slate with her thumb. \"You tell him to take his time.\""}],
+      "later": {"days": 4, "who": "marta",
+       "say": "\"His mother was in. On foot, over the hill, with a ham. Such a colour!\" She is holding the ladle. \"So. Do we say you owe me ten, or do we say nothing, and I remember it?\"",
+       "ways": {
+        "a": {"label": "Here's ten.", "hint": "And a clean slate.", "costs": {"money": 10}, "eff": {"mind": {"marta": 70}},
+         "say": "\"There. Now you're only a fool. I like fools. They eat.\""},
+        "b": {"label": "Let's say nothing.", "hint": "She has a very good memory.", "eff": {"mind": {"marta": -120}},
+         "say": "\"Nothing it is,\" says {marta}, and writes something on the slate, and doesn't turn it round."}
+       }}}
+    }
+   }
+  },
+  {
+   "id": "salve", "title": "Herbs for One Jar", "cast": {"edyth": "edyth_barrow", "garren": "garren_pike", "child": "children_1"}, "giver": "edyth",
+   "days": 3, "take_days": 6,
+   "offer": "Three bunches green, before they dry, / and I will boil and strain and try. / The herb beds, or wherever they grow. / {edyth}, by the well. I'm slow.",
+   "objective": "Bring {edyth} 3 herbs.", "goal": {}, "reward": {},
+   "steps": [
+    {"do": "talk", "who": "edyth", "goal": "Pick 3 herbs and bring them to {edyth}, on the bench by the well around noon.", "label": "Three herbs, as you asked.", "costs": {"flora": {"herbs": 3}},
+     "say": "\"Not two, not four. You count, I see.\" The leaves go into the pot, and she stops. \"One jar. I had hoped it might be more. / There's {garren}'s knee that minds the gate, / and {child}'s cough, that's grown of late. / You take it. I can't rhyme and weigh.\""}
+   ],
+   "choice": {
+    "goal": "Give the jar to {garren} on his round for his knee, or to {child} by the well for the cough.",
+    "ways": {
+     "a": {"who": "garren", "label": "For your knee. Twice a day.", "hint": "The cough will have to run its week.", "gives": {"money": 5}, "eff": {"mind": {"garren": 70}, "standing": "help_poor"},
+      "say": "\"Who told you about the knee? Does everyone know about the knee?\" He has the lid off already. \"Here. That's not for you. It's for not telling anyone else.\"",
+      "later": {"days": 3, "who": "edyth", "eff": {"mind": {"edyth": 30}},
+       "say": "\"The knee is sound, the cough is gone. / It took its week and then moved on. / I'd have lain awake on either one.\""}},
+     "b": {"who": "child", "label": "This is for the cough. It tastes like a pond.", "hint": "The sergeant would have paid, and he goes on limping.", "eff": {"mind": {"child": 70, "edyth": 50}, "standing": "help_poor"},
+      "say": "{child} swallows, goes green, and coughs once more, to be polite. \"Is there any left?\"",
+      "later": {"days": 3, "who": "garren",
+       "say": "\"I heard there was a jar. I heard it went to the little one. Good.\" He shifts off the knee. \"No, good. I mean it. Was there any left on the spoon?\"",
+       "ways": {
+        "a": {"label": "I picked you some more.", "hint": "He can boil it himself.", "costs": {"flora": {"herbs": 2}}, "gives": {"money": 6}, "eff": {"mind": {"garren": 80}},
+         "say": "\"For me? On purpose?\" He puts them inside his helmet, where nobody will look."},
+        "b": {"label": "Not a drop.", "hint": "He won't ask twice.", "eff": {"mind": {"garren": -10}},
+         "say": "\"Thought so,\" he says, and walks on, one leg at a time."}
+       }}}
+    }
+   }
+  },
+  {
+   "id": "knife", "title": "Anyone with Two Hands", "cast": {"orin": "orin_forge", "lyra": "lyra_fenwick", "dain": "dain_copper"}, "giver": "orin",
+   "days": 3, "take_days": 8,
+   "offer": "I say anyone with two hands can make a knife. {dain} says not anyone. There's money on it. Wanted: anyone. My forge, your iron and wood, and be quick about it. {orin}.",
+   "objective": "Make a knife at {orin}'s forge.", "goal": {}, "reward": {},
+   "steps": [
+    {"do": "talk", "who": "orin", "goal": "Make a knife at the forge (1 iron, 1 timber: the stalls sell both) and show {orin}.", "label": "Two hands. One knife.", "needs": {"made": "knife"},
+     "say": "He looks along it, and bends it, and it bends back. \"That's ugly,\" he says happily. \"That's a knife. {dain} will weep.\" Then he scratches his neck. \"I'd hang it over my door. Only {lyra} snapped hers on a gate, and the watch buys new ones when it remembers to.\""}
+   ],
+   "choice": {
+    "goal": "Let {orin} have the knife for his door, or give it to {lyra}, in the yard of an afternoon.",
+    "ways": {
+     "a": {"who": "orin", "label": "Hang it up.", "hint": "{lyra} goes without.", "costs": {"made": "knife"}, "gives": {"money": 24}, "eff": {"mind": {"orin": 70, "dain": -30}},
+      "say": "He bangs in the nail himself. \"Half of what {dain} lost, and what the iron cost you. And everyone who comes in here will ask me about it, which they'll wish they hadn't.\"",
+      "later": {"days": 5, "who": "orin", "eff": {"price": {"good": "tools_weapons", "bp": -900, "days": 7}, "mind": {"orin": 30}},
+       "say": "\"They ask who made it. I say, a stranger. They say, how hard can it be, then, and I sell them the iron. It's coming back as knives. You never saw such knives. Tools are cheap this week.\""}},
+     "b": {"who": "lyra", "label": "You broke yours. This one's ugly.", "hint": "She can't pay. It's a knife somebody will use.", "costs": {"made": "knife"}, "eff": {"mind": {"lyra": 120, "orin": 30}, "standing": "defend_town"},
+      "say": "\"It is ugly.\" It is on her belt already. \"Will it hold?\" You say it will. She nods, and that seems to be the thanks.",
+      "later": {"days": 4, "who": "lyra", "gives": {"goods": {"luxury": 1}}, "eff": {"mind": {"lyra": 40}},
+       "say": "\"It holds. I've cut a goat out of a hedge with it, and then the boy who went in after the goat.\" She gives you something wrapped in a leaf. \"Found on my round. I asked everyone whose it was. Now it's yours.\""}}
+    }
+   }
+  },
+  {
+   "id": "lamp", "title": "The Dark Stretch", "cast": {"odile": "odile_vane", "garren": "garren_pike"}, "giver": "odile", "ask": "talk",
+   "days": 2, "take_days": 6,
+   "asked": "\"May I ask you something? You walk about after dark. After the evening office there's the road home, and there's something on it, by the shrine. I'm a priest. I'm not supposed to mind. I run.\"",
+   "offer": "Something waits by the shrine road after dark, and {odile} runs home past it every evening.",
+   "objective": "Find out what waits on the shrine road.", "goal": {}, "reward": {},
+   "steps": [
+    {"do": "guard", "at": [80.0, -10.0], "hours": [18, 24], "minutes": 60, "goal": "After six, keep watch by the shrine road for an hour.", "label": "Wait here in the dark",
+     "say": "An hour. A branch says the same thing over and over. Then something low comes up the road, stops, and looks at you with two green coins. A fox, going home like everybody else. That's all there is."}
+   ],
+   "choice": {
+    "who": "odile", "goal": "Tell {odile} what is on the road: at the shrine, or on the alms bench at noon.",
+    "ask": "\"You stood there? The whole hour? Tell me. No, wait. Yes. Tell me.\"",
+    "ways": {
+     "a": {"label": "Walk with a good stick. I'll cut you one.", "hint": "Something to hold on to. She won't ask what it was.", "costs": {"goods": {"timber": 1}}, "eff": {"mind": {"odile": 90}},
+      "say": "\"A stick. Against the dark?\" She tries the weight of it, and stands differently. \"Oh. Oh, I see.\"",
+      "later": {"days": 4, "who": "odile", "gives": {"money": 8}, "eff": {"mind": {"odile": 20}},
+       "say": "\"I have struck two gateposts and Sergeant {garren}. He apologised to me! I walk now. Take this, the bowl was full. They say one should pay for a good stick.\""}},
+     "b": {"label": "It's one fox, and he's afraid of you.", "hint": "The truth, and nothing to hold on to.", "eff": {"mind": {"odile": 40}},
+      "say": "\"Of me?\" She thinks about it. She seems to like it more the longer she thinks. \"Of me.\"",
+      "later": {"days": 3, "who": "odile", "gives": {"flora": {"herbs": 3}}, "eff": {"mind": {"odile": 70}},
+       "say": "\"I walked. I said the whole creed aloud, twice, rather fast. He sat down to listen! I've started him on the psalms. These grow where he sleeps. I went and looked. I went and looked!\""}}
+    }
+   }
+  },
+  {
+   "id": "post", "title": "An Hour for the Sergeant", "cast": {"garren": "garren_pike", "torwald": "torwald_reed"}, "giver": "garren", "ask": "talk",
+   "days": 2, "take_days": 6,
+   "asked": "\"You've got legs. I'm due an hour on the north road tonight, and I'm due a drink with a man who's leaving. I can't do both. You could do one. No, not the drink.\"",
+   "offer": "{garren} owes the watch an hour on the north road after dark, and would sooner owe it than stand it.",
+   "objective": "Stand {garren}'s hour on the north road.", "goal": {}, "reward": {},
+   "steps": [
+    {"do": "guard", "at": [3.0, -48.0], "hours": [18, 24], "minutes": 60, "goal": "After six, stand {garren}'s hour on the north road.", "label": "Stand the sergeant's hour",
+     "say": "Nobody comes. On the milestone somebody has scratched a stroke for every night the sergeant stood here. There are four strokes. There ought to be a great many more, and the captain can count."}
+   ],
+   "choice": {
+    "who": "torwald", "goal": "{torwald} walks his round by the square all day, and he will ask who stood the north road.",
+    "ask": "\"North road, last night. I had somebody look. Somebody stood there, and it was none of mine. Mine cough. Who was it?\"",
+    "ways": {
+     "a": {"label": "It was {garren}. I heard him cough.", "hint": "A lie to the captain. {garren} will be good for ten.", "eff": {"mind": {"garren": 60}},
+      "say": "\"Did you.\" He looks at you for as long as it takes to cough. \"Then that's settled.\"",
+      "then": [{"do": "talk", "who": "garren", "goal": "Tell {garren} on his round that the captain heard him cough.", "label": "He thinks you coughed.", "gives": {"money": 10}, "eff": {"mind": {"garren": 40}},
+       "say": "\"Coughed! I could kiss you. I won't. Here.\" It's ten, and it's warm; he has been holding it since morning."}],
+      "later": {"days": 3, "who": "torwald", "eff": {"mind": {"torwald": -60}},
+       "say": "\"I stood the north road myself last night. Nobody coughs there. It's the dust here in the square that does it. I only mention it.\""}},
+     "b": {"label": "It was me. {garren} asked me to.", "hint": "The truth, and {garren} pays for it.", "eff": {"mind": {"torwald": 80, "garren": -130}, "standing": "civic_service"},
+      "say": "\"Thank you.\" He writes nothing down, which is worse. \"He can have that road for the rest of the week, then. You may tell him or not.\"",
+      "later": {"days": 5, "who": "garren", "eff": {"mind": {"garren": 100}},
+       "say": "\"Five nights on that road, thanks to you. Sober, all five. I've heard owls. I didn't know we had owls.\" He puts out his hand. \"I'm still angry. Shake it.\""}}
+    }
+   }
+  },
+  {
+   "id": "verse", "title": "How the Verse Ends", "cast": {"aldric": "ser_aldric", "child": "children_0"}, "giver": "aldric", "ask": "talk",
+   "days": 3, "take_days": 6,
+   "asked": "\"A moment of your time. There is a verse about me. The children sing it by the well, and they stop when I come. I should like to know how it ends. I assume it ends well.\"",
+   "offer": "The children sing a verse about {aldric}, and stop when he comes. He would like to know how it ends.",
+   "objective": "Find out how the verse about {aldric} ends.", "goal": {}, "reward": {},
+   "steps": [
+    {"do": "talk", "who": "child", "goal": "Ask {child} by the well for the verse about {aldric}.", "label": "Sing me the one about {aldric}.",
+     "say": "{child} looks left, looks right, and sings very fast. \"He rode out bold, he rode out tall, he met a goose beside the wall. The goose said boo.\" A breath. \"There's another bit, where they knight the goose.\""}
+   ],
+   "choice": {
+    "who": "aldric", "goal": "Tell {aldric} how the verse ends: in the yard by day, at the market about three.",
+    "ask": "\"Well? You may speak freely. Within reason.\"",
+    "ways": {
+     "a": {"label": "There's a goose in it. The goose wins.", "hint": "He asked for it. He won't pay for it.", "eff": {"mind": {"aldric": -70}},
+      "say": "For some time nothing moves in his face. \"I was nine,\" he says. \"It was a large goose.\"",
+      "later": {"days": 4, "who": "aldric", "eff": {"mind": {"aldric": 150}, "standing": "civic_service"},
+       "say": "\"I had them sing it to me. All of it. I corrected them on one point: it hissed. It did not say boo.\" He coughs. \"My yard heard me laugh. It appears they had a wager on whether I could.\""}},
+     "b": {"label": "You ride out, and the whole town weeps.", "hint": "It's a lie, and a happy man pays for it.", "gives": {"money": 12}, "eff": {"mind": {"aldric": 60}},
+      "say": "\"Weeps?\" He stands a little taller. \"Would you say that line again? Slowly.\"",
+      "later": {"days": 3, "who": "child",
+       "say": "\"He came and asked us for the one where everybody weeps. We don't know that one! He looked so sad that we made it up for him. It costs two if you don't want him to know who said weeps.\"",
+       "ways": {
+        "a": {"label": "Two. And not a word.", "hint": "Cheap, for a secret.", "costs": {"money": 2}, "eff": {"mind": {"child": 40}},
+         "say": "{child} bites it, the way {aldric}'s men do. \"I never saw you before in my life.\""},
+        "b": {"label": "Tell him, then.", "hint": "He will hear it from them.", "eff": {"mind": {"aldric": -90, "child": 10}},
+         "say": "{child} is off across the green before you've finished. You can hear it from here. \"It was THAT ONE said weeps!\""}
+       }}}
+    }
+   }
+  },
+  {
+   "id": "parcel", "title": "Don't Shake It", "cast": {"tessa": "tessa_road", "maelis": "maelis_coin", "rowan": "rowan_ash"}, "giver": "tessa", "ask": "talk",
+   "when": {"band": {"luxury": ["fair", "dear", "scarce"]}}, "days": 2, "take_days": 5,
+   "asked": "\"Quick, while it's quiet. This goes to {maelis}, across the square. Don't shake it, don't smell it. And if {rowan} the clerk asks you what it is, it's a cheese.\"",
+   "offer": "A small tight parcel from {tessa}, for {maelis} across the square. It is not a cheese.",
+   "objective": "Take {tessa}'s parcel to {maelis}.", "goal": {}, "reward": {},
+   "with_it": {"goods": {"luxury": 1}}, "lapse": {"mind": {"tessa": -160}},
+   "steps": [],
+   "choice": {
+    "goal": "Take {tessa}'s parcel to {maelis} at her stall, or to {rowan} and his toll book.",
+    "ways": {
+     "a": {"who": "maelis", "label": "From {tessa}. It's a cheese.", "hint": "The realm goes without its toll.", "costs": {"goods": {"luxury": 1}}, "gives": {"money": 12}, "eff": {"mind": {"tessa": 60, "maelis": 40}},
+      "say": "\"What a small cheese,\" says {maelis}, and it's under the counter before the word is out. The air smells of cloves.",
+      "later": {"days": 3, "who": "maelis", "eff": {"price": {"good": "luxury", "bp": -1200, "days": 8}},
+       "say": "\"Cloves, while they last, and a little under the usual. I paid a little under the usual. You carry a cheese very well.\""}},
+     "b": {"who": "rowan", "label": "I think this owes you a toll.", "hint": "Nothing for you, and {tessa} will know who.", "costs": {"goods": {"luxury": 1}}, "eff": {"mind": {"rowan": 70, "tessa": -140}, "standing": "civic_service"},
+      "say": "He unpicks the knot and saves the string. \"Cloves. Undeclared. Oh dear.\" He keeps lifting out more. \"Oh, that is a great many cloves.\"",
+      "later": {"days": 4, "who": "tessa", "eff": {"mind": {"tessa": 90}},
+       "say": "\"You'll want to know what it cost me. The toll, and half again. And now I pay it at the gate, and they wave me through, and I'm home for supper.\" She tightens a strap. \"I'm not thanking you. I'm telling you.\""}}
+    }
+   }
+  }
+ ]
 }

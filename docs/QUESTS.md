@@ -251,6 +251,30 @@ maps onto an existing kind. **Every consequence row that names a person now sche
 the requested stream `QST_Callback` (`quests.callback_rate`), so the people you helped or wronged come back within
 2–20 game days.
 
+## 10c. Errands (the small favours of the home town)
+
+`data/quests/errands.json`: ten authored errands (order V88), each for a named resident of the walked town, done with what
+exists there: look, ask, carry, buy, gather, make, keep a watch, tell the truth or not. Each has one choice whose price is on
+the button, and days later somebody who speaks of it, or asks something more. The format is in docs/MODDING.md 8.4.
+
+| Part | File | What it does |
+| --- | --- | --- |
+| Rules and memory | `game/quests/errand_shelf.gd` (`ErrandShelf`) | what is on offer each day, how far each slot is, what the endings hold a price at; the validator; saved per slot |
+| Doing | `game/quests/valley_errands.gd` (`ValleyErrands`) | what a person has for him (`with`), a place (`places`), the deed itself (`do`): purse, goods in the one ledger, minds, standing, price; plain pack rows as before |
+| Seeing | `game/world/errands/valley_errand_life.gd` (`ValleyErrandLife`) | rows in a resident's talk, a card at a stall, places and watches, pins, the compass, a call in passing |
+| Board | `ValleyQuestBoard` | unchanged: it lists what `ValleyErrands.open_for` gives it |
+
+- **How many.** The first evening: one, a quiet one, on the board. After that two at a time, at least one on the board while one
+  is left, the other may be asked in talk. Offered and taken together at most three. An offer stands two or three days; three
+  different ones can be met within three days. The world's seed decides the order (`QST_Detect`), a lapsed offer goes to the back.
+- **Only true ones.** `when` names what must hold (a price band, war or peace); an errand is not offered in a siege or while one of
+  its people marches with the levy, and one already taken is let go then. All are done inside the closed home valley; none is
+  offered in another town.
+- **Honest costs.** A button says what it costs and brings from the same numbers the deed uses. One way is always open to a player
+  with nothing.
+- **Lying about.** Six days after it was taken an errand lapses, and the giver minds a little.
+- Not the town's quarrels (docs/cloud/mq/DRAWN_IN.md) and not the threads on the road (docs/cloud/y/ONWARD.md).
+
 ## 11. RNG streams and knobs used
 
 | Choice | Stream | Knob (bound scale) |
