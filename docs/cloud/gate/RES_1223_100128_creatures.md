@@ -1,13 +1,22 @@
-# Result 1223_100128_creatures (part, 1 to come, 10:17 UTC, by GT3)
+# Result 1223_100128_creatures (part, 1 to come, 10:27 UTC, by GT3)
 - branch: claude/prod-lord-probe @ 09573912b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-2 pass, 1 not; SCRIPT ERROR 0; leaks at exit: none
+**test_lord_fights 87 of 88: LF4, the bog hag stands 4.54 m high in a hall 3.6 m high.** Every other of the 15 lords passes LF1 to LF5. It is a measure, not a time, so load has no part in it; a second run follows. roost_dragon is not laid out in this hall (hearth_drake stands there), the test's own remark.
+
+2 pass, 2 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| test_db_boss_duels | **red** | 887 | 3.7 | 1 |
 | test_db_bosses_unit | PASS | 27 | 1.9 | 2 |
 | test_db_trophy | PASS | 167 | 2.5 | 2 |
 | test_lord_fights | **red** | 272 | 2.5 | 0 |
+
+test_db_boss_duels:
+```
+  [FAIL] DD1 whoever reads it beats every boss (25), by parry, by dodge and by guard -- ["barrow_king/dodge:fell boss 27%", "barrow_king/guard:fell boss 49%", "gaoler/dodge:fell boss 6%", "grey_lady/guard:fell boss 13%"]
+SUMMARY: 10/11 PASS, 1 FAIL
+```
 
 test_lord_fights:
 ```

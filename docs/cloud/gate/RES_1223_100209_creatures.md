@@ -1,14 +1,15 @@
-# Result 1223_100209_creatures (part, 3 to come, 10:26 UTC, by GT3)
+# Result 1223_100209_creatures (part, 3 to come, 10:27 UTC, by GT3)
 - branch: claude/prod-lord-probe @ 09573912b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**test_dungeon_roost: RO2, seed 1, the fight room L2R03 is a little short of floor (205, wanted 208); it was 207 in this lane's 1223_054502.** Everything else in it passes. A run on this commit's first parent 343418ac follows.
+**test_dungeon_roost: RO2, seed 1, the fight room L2R03 is a little short of floor (205, wanted 208); it was 207 in this lane's 1223_054502.** Everything else in it passes. The run on the lane's own parent 9066083b follows (343418ac, the integration parent, does not have the test).
 
-1 pass, 1 not; SCRIPT ERROR 0; leaks at exit: none
+2 pass, 1 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_dungeon_roost | **red** | 36 | 1.0 | 3 |
 | test_lord_bodies | PASS | 6 | 0.5 | 3 |
+| test_roost_beast | PASS | 97 | 2.6 | 3 |
 
 test_dungeon_roost:
 ```
