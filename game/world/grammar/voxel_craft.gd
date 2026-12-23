@@ -935,23 +935,104 @@ func _scarecrow_figure(p: Pen, x: int, z: int) -> void:
 	p.box(&"straw", x + 13, 20, z, x + 14, 22, z + 1)
 
 
+## A drystone field wall, laid stone by stone: courses of unlike heights, stones of unlike lengths that stand a little
+## proud of or behind one another, open joints of the stone's own shade, moss at the foot, flat cap stones, and here and
+## there a cap fallen off and lying by the wall.
 func _wall_run(p: Pen, x0: int, z0: int, x1: int, z1: int, h := 15) -> void:
-	var n := maxi(absi(x1 - x0), absi(z1 - z0))
-	for i in n + 1:
-		var x := x0 + int(round(float(x1 - x0) * float(i) / float(maxi(n, 1))))
-		var z := z0 + int(round(float(z1 - z0) * float(i) / float(maxi(n, 1))))
-		for dz in range(-3, 4):
-			for dx in range(-3, 4):
-				if absi(dx) + absi(dz) > 5:
-					continue
-				var top := h - (1 if (absi(dx) > 2 or absi(dz) > 2) else 0)
-				for y in top:
-					var vx := p.cx + x + dx
-					var vz := p.cz + z + dz
-					if vx >= 0 and vz >= 0 and vx < p.size.x and vz < p.size.z:
-						p.vol.set_voxel(vx, p.gy + y, vz, Masonry.rubble(p.pal, vx, p.gy + y, vz, &"cobble"))
-		if i % 5 < 3:
-			p.box(&"stone", x - 1, h, z - 1, x + 1, h + 2, z + 1)
+	var a := Vector2(x0, z0)
+	var run := Vector2(x1 - x0, z1 - z0)
+	var n := maxf(run.length(), 1.0)
+	var dir := run / n
+	var side := Vector2(-dir.y, dir.x)
+	var tones: Array = (p.pal.groups[&"cobble"] as Array) + (p.pal.groups[&"stone"] as Array)
+	var joint: int = p.pal.groups[&"dstone"][p.pal.groups[&"dstone"].size() - 1]
+	var moss: Array = p.pal.groups[&"moss"]
+	var sd := p.sd + x0 * 31 + z0 * 17
+	# the courses, big stones low: [first voxel, height]
+	var courses: Array[Vector2i] = []
+	var y := 0
+	while y < h:
+		var ch := 3 if VoxelVolume.hash3(sd, y, 3) < 0.55 else (4 if y < h / 2 else 2)
+		ch = mini(ch, h - y)
+		if h - y - ch == 1:
+			ch += 1
+		courses.append(Vector2i(y, ch))
+		y += ch
+	# each course's stones: for every voxel along the wall, its stone's number and whether a joint opens there
+	var laid: Array = []
+	for c in courses.size() + 1:                         # the last one is the caps
+		for face in 2:
+			var of := PackedInt32Array()
+			var open := PackedByteArray()
+			of.resize(ceili(n) + 9)
+			open.resize(of.size())
+			var i := -int(VoxelVolume.hash3(sd + face, c, 11) * 5.0)
+			var k := 0
+			while i < of.size():
+				var len := 4 + int(VoxelVolume.hash3(sd + face * 7, c, k + 40) * (4.0 if c < courses.size() else 5.0))
+				for q in range(maxi(i, 0), mini(i + len, of.size())):
+					of[q] = k
+				if i >= 0 and i < of.size():
+					open[i] = 1
+				i += len
+				k += 1
+			laid.append([of, open])
+	var lo := Vector2i(mini(x0, x1) - 5, mini(z0, z1) - 5)
+	var hi := Vector2i(maxi(x0, x1) + 5, maxi(z0, z1) + 5)
+	for z in range(lo.y, hi.y + 1):
+		for x in range(lo.x, hi.x + 1):
+			var rel := Vector2(x, z) - a
+			var t := rel.dot(dir)
+			var off := rel.dot(side)
+			if t < -3.4 or t > n + 3.4 or absf(off) > 4.6:
+				continue
+			var i := clampi(roundi(t) + 4, 0, ceili(n) + 8)
+			var face := 0 if off < 0.0 else 1
+			var over := maxf(-t, t - n)                    # past the run's end: its rounded head
+			var d := absf(off) if over <= 0.0 else Vector2(off, over).length()
+			for c in courses.size():
+				var row: Array = laid[c * 2 + face]
+				var k: int = row[0][i]
+				var tone := VoxelVolume.hash3(sd + face, c * 5, k + 200)
+				var proud := 3.5 if VoxelVolume.hash3(sd + face, c * 5 + 1, k + 300) < 0.62 else 2.6
+				if c == 0:
+					proud += 0.6
+				var gap: bool = row[1][i] == 1
+				for h2 in courses[c].y:
+					var yy := courses[c].x + h2
+					var bed := h2 == courses[c].y - 1 and VoxelVolume.hash3(sd + face, c * 5 + 2, k + 500) < 0.45
+					if d > (2.6 if gap or bed else proud):
+						continue
+					var id: int = joint if gap or bed else int(tones[int(tone * tones.size())])
+					var m := VoxelVolume.hash3(floori((x + 200) / 5.0), sd, floori((z + 200) / 5.0))
+					if d > 1.8 and float(yy) < m * 7.0 - 1.6:
+						id = moss[int(VoxelVolume.hash3(x, yy, z) * moss.size())]
+					_wall_set(p, x, yy, z, id)
+			var cap: Array = laid[courses.size() * 2]
+			var ck: int = cap[0][i]
+			if d <= 3.9 and VoxelVolume.hash3(sd, 77, ck) > 0.09:
+				var thick := 2 if VoxelVolume.hash3(sd, 78, ck) < 0.7 else 1
+				if cap[1][i] == 0 or d <= 2.6:
+					for h2 in thick:
+						_wall_set(p, x, h + h2, z, joint if cap[1][i] == 1 else int(tones[int(VoxelVolume.hash3(sd, 79, ck) * tones.size())]))
+	# the caps that are gone lie by the foot of the wall
+	var cap_of: PackedInt32Array = laid[courses.size() * 2][0]
+	var last := -1
+	for i in range(8, cap_of.size() - 8):
+		if cap_of[i] == last:
+			continue
+		last = cap_of[i]
+		if VoxelVolume.hash3(sd, 77, last) <= 0.09:
+			var at := a + dir * float(i) + side * (7.0 if VoxelVolume.hash3(sd, 80, last) < 0.5 else -7.0)
+			var g := tones[int(VoxelVolume.hash3(sd, 79, last) * tones.size())] as int
+			p.fill(g, int(at.x) - 2, 0, int(at.y) - 2, int(at.x) + 2, 1, int(at.y) + 1)
+			p.fill(moss[0], int(at.x) - 1, 1, int(at.y) + 1, int(at.x) + 1, 1, int(at.y) + 1)
+
+
+func _wall_set(p: Pen, x: int, y: int, z: int, id: int) -> void:
+	var v := Vector3i(p.cx + x, p.gy + y, p.cz + z)
+	if v.x >= 0 and v.z >= 0 and v.y < p.size.y and v.x < p.size.x and v.z < p.size.z:
+		p.vol.set_voxel(v.x, v.y, v.z, id)
 
 
 func _scarecrow(sd: int) -> Dictionary:

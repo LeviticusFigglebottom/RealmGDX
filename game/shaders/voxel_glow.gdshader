@@ -1,10 +1,44 @@
 shader_type spatial;
 // Lit windows and lanterns: unshaded, brighter at night so they bloom.
+// A window (UV.y = VoxelPalette.Surface.PANE) is leaded here, not in voxels: thin cames in lozenges, each quarry of
+// glass a shade of its own. A voxel is 6 cm; a came drawn in voxels made a chequerboard of every light.
 render_mode unshaded;
 
 uniform vec3 tint = vec3(1.0);
 uniform float energy = 1.0;
 
+const float PANE = 13.0;
+const vec2 QUARRY = vec2(0.125, 0.17);   // a lozenge, metres across and high
+const float CAME = 0.0065;               // half a came's width, metres
+const vec3 LEAD = vec3(0.030, 0.027, 0.024);
+
+varying vec3 at;
+varying flat float glazed;
+varying flat vec3 face;
+
+void vertex() {
+	at = VERTEX;
+	face = abs(NORMAL);
+	glazed = abs(UV.y - PANE) < 0.5 ? 1.0 : 0.0;
+}
+
 void fragment() {
-	ALBEDO = COLOR.rgb * tint * energy;
+	vec3 lit = COLOR.rgb * tint * energy;
+	if (glazed > 0.5 && face.y < 0.5) {
+		vec2 p = vec2(face.x > face.z ? at.z : at.x, at.y) / QUARRY;
+		vec2 q = vec2(p.x + p.y, p.x - p.y);                      // whole numbers lie on the cames
+		vec2 d = abs(fract(q + 0.5) - 0.5);
+		float across = QUARRY.x * QUARRY.y / length(QUARRY);     // one unit of q, metres square to a came
+		vec2 w = max(fwidth(q), vec2(1e-5));
+		float half_w = CAME / across;
+		// The came covers its true share of the pixel, so far off the leading becomes a slight dimming and never shimmers.
+		vec2 cover = clamp((half_w - d) / w + 0.5, 0.0, 1.0) * min(vec2(1.0), 2.0 * half_w / w + step(w, vec2(2.0 * half_w)));
+		float far = smoothstep(0.35, 0.9, max(w.x, w.y));
+		float came = mix(max(cover.x, cover.y), 4.0 * half_w, far);
+		vec2 id = floor(q);
+		float n = fract(sin(dot(id, vec2(12.9898, 78.233)) + dot(floor(at.xz * 0.5), vec2(3.1, 7.7))) * 43758.5453);
+		lit *= mix(0.90 + 0.16 * n, 0.98, far) * mix(vec3(1.0), vec3(0.97, 1.0, 0.93), step(0.8, n) * (1.0 - far));
+		lit = mix(lit, LEAD * tint, came);
+	}
+	ALBEDO = lit;
 }

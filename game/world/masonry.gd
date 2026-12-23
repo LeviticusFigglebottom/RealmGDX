@@ -49,6 +49,9 @@ static func rubble(pal: VoxelPalette, x: int, y: int, z: int, group := &"dcobble
 	var jitter := int(VoxelVolume.hash3(x / 3, course, z / 3) * 3.0)
 	var along := x + z + course * 3 + jitter
 	if (posmod(y + jitter, 4) == 0 and VoxelVolume.hash3(x, y, z) < 0.55) or posmod(along, 5) == 0:
+		# a joint is the stone's own shade gone darker; only stonework under ground has black ones
+		if group in [&"cobble", &"stone", &"dstone", &"granite", &"ashlar"] and pal.groups.has(&"dstone"):
+			return pal.groups[&"dstone"][pal.groups[&"dstone"].size() - 1]
 		return pal.groups[&"dark"][0] if pal.groups.has(&"dark") else pal.groups[&"mortar"][0]
 	var n := VoxelVolume.hash3(floori(along / 5.0), course, 29)
 	if n < 0.25 and pal.groups.has(&"drock"):
