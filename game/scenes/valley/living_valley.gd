@@ -1995,14 +1995,14 @@ func _process(dt: float) -> void:
 		var rain_lvl := 0.0
 		if (not _in_dungeon) and session.weather_sim != null and (session.weather_sim.weather_state in ["rain", "storm"]):
 			rain_lvl = clampf(float(session.weather_sim.precipitation_bps) / 10000.0, 0.0, 1.0)
-		session.needs.tick_slot(local_slot, dt, {
+		session.needs.tick_slot(local_slot, dt, ValleyNeeds.body_env(self, local_slot, {      # lane N cold: at the body's pace
 			in_water = bool(sst.get("in_water", false)),
 			submersion = float(sst.get("submersion", 0.0)),
 			rain = rain_lvl,
 			ambient_temp_c = amb_temp,
 			near_hearth = near_h,
 			hearth_strength = 1.5 if near_h else 0.0,
-		})
+		}))
 		# lane N needs: player.needs = full drains on the game clock in ValleyNeeds (scenes/valley/n/valley_needs.gd)
 		if near_h != _last_near_hearth:
 			_last_near_hearth = near_h
