@@ -292,6 +292,9 @@ func open_board() -> Dictionary:
 		notice = {"title": "Proclamation, %s" % String(p.date), "text": String(p.text)}
 	for p2: Dictionary in bd.proclamations.slice(1, 3):
 		facts.append({"k": String(p2.date), "v": String(p2.title) + (" (settled by others)" if String(p2.kind) == "moot" else "")})
+	var feast := TownFeast.notice(s)                                                              # cloud PR: a feast today or near
+	if not feast.is_empty():
+		facts.push_front(feast)
 	for k: Dictionary in OldDeeds.customs(s.chronicle, s.active_settlement_id, player_slot):      # cloud PR: the days this town keeps
 		facts.append({"k": String(k.name), "v": "%s. Kept since %s, %s ago.%s" % [String(k.when), String(k.why), String(k.years),
 			" It is today." if int(k.days_to) == 0 else ""]})

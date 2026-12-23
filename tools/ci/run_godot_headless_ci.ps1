@@ -132,6 +132,7 @@ $godotSuites = @(
     @{ Name = "test_settings_dead_no_more"; Script = "res://tests/pr/test_settings_dead_no_more.gd" },
     @{ Name = "test_three_difficulties"; Script = "res://tests/pr/test_three_difficulties.gd" },
     @{ Name = "test_merchant_shop"; Script = "res://tests/pr/test_merchant_shop.gd" },
+    @{ Name = "test_town_feast"; Script = "res://tests/pr/test_town_feast.gd" },
     @{ Name = "test_world_opening"; Script = "res://tests/pr/test_world_opening.gd" },
     @{ Name = "test_first_evening"; Script = "res://tests/pr/test_first_evening.gd" },
     @{ Name = "test_barrow_by_world"; Script = "res://tests/pr/test_barrow_by_world.gd" },

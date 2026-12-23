@@ -505,6 +505,42 @@
    "There's fighting between {world.far_a} and {world.far_b}. We count our grain and keep quiet.",
    "{world.far_a} is at war with {world.far_b}. Their deserters will be ours to feed.",
    "Every rider asks which side we're on, {world.far_a} or {world.far_b}. We say good day."
+  ],
+  "feast.soon": [
+   "{feast.name} is {feast.said}. Bring your appetite and leave your knife at home.",
+   "You've come at a good time. {feast.name}'s {feast.said}.",
+   "{feast.said|cap}'s {feast.name}. I've been told to bring a pie, and I can't bake.",
+   "Stay for {feast.name}. It's {feast.said}, and the Flagon keeps a seat for anyone who sings."
+  ],
+  "feast.plain": [
+   "It's {feast.name}! Sit down with us at the Flagon. A few coppers, and you'll not be hungry till morning.",
+   "{feast.name} today. No work gets done, and nobody's sorry.",
+   "My feet hurt already, and the dancing's hardly begun. Good {feast.name} to you.",
+   "Eat something, it's {feast.name}. We'll be careful again tomorrow."
+  ],
+  "feast.rich": [
+   "The barns are full and it's {feast.name}. Nobody pays full price for a seat today.",
+   "Best {feast.name} in years. There's meat on every table, even mine.",
+   "Eat! It's {feast.name}, and we've more than we can store.",
+   "We've plenty this year. Go to the Flagon and say you're hungry. They'll fight over you."
+  ],
+  "feast.none.hunger": [
+   "It should be a feast. {feast.name}, we call it, when there's nothing to put on the table.",
+   "No feast this year. What's in the bins has to last.",
+   "My mother set a table for {feast.name} every year of her life. I've set out one bowl.",
+   "You'll hear no fiddles. We save our breath, and our bread."
+  ],
+  "feast.none.siege": [
+   "It's {feast.name} by the calendar. Go and tell them outside the walls.",
+   "We'll keep {feast.name} when they've gone. If they go.",
+   "They can smell our cooking out there. So there's no feast.",
+   "No fiddles this year. We're listening for ladders."
+  ],
+  "feast.none.fire": [
+   "{feast.name}, and half the town's carrying buckets.",
+   "There'll be no bonfire this year. We've had ours.",
+   "We'd have been dancing tonight. Mind the ash.",
+   "No feast. Ask again when the smoke's gone."
   ]
  }
 }

@@ -183,7 +183,9 @@ void economy_day_settlement(World& w, u32 si, Tick tick, u32 pass, Sink& out_sin
         if (wk == 0) continue; // eff4 == 0 => out == 0; counter-based RNG skips draws identically
         const u32 land = s.land[g];
         const u32 eff4 = (wk < land ? wk : land) * 4 + (wk > land ? wk - land : 0);
-        const fx yld = s.yield[g];
+        // economy.model=living: the few left in a starving place work only the best of its empty fields, not the mean one.
+        const bool best_fields = g == GOOD_STAPLE && w.P.economy_living && (s.flags & SF_FAMINE) && wk < land / 4;
+        const fx yld = best_fields ? fx_mul(s.yield[g], F(14, 10)) : s.yield[g];
         const fx bfac = fx_add(FX_ONE, bell_scaled_pre4(pre_prod, (u32)g * 4, sp_prod));
         fxl out;
         if (prod_fast && wk < (1u << 16) && land < (1u << 16) && yld >= 0 && yld < (1 << 18)) {
@@ -220,9 +222,12 @@ void economy_day_settlement(World& w, u32 si, Tick tick, u32 pass, Sink& out_sin
     }
     // 2. Consumption.
     const fxl need = pop;
-    fxl eat_fare = fxl_min(st[GOOD_FARE], need / 4);
-    const fxl eat_staple = fxl_min(st[GOOD_STAPLE], need - eat_fare);
-    eat_fare += fxl_min(st[GOOD_FARE] - eat_fare, need - eat_fare - eat_staple);
+    // economy.model=living: short commons in a famine, four fifths of a full meal, until the store is back. On poor land
+    // without tools a farmer grows food for about one mouth, so the store never filled however few were left to eat it.
+    const fxl eat = (w.P.economy_living && (s.flags & SF_FAMINE)) ? need * 4 / 5 : need;
+    fxl eat_fare = fxl_min(st[GOOD_FARE], eat / 4);
+    const fxl eat_staple = fxl_min(st[GOOD_STAPLE], eat - eat_fare);
+    eat_fare += fxl_min(st[GOOD_FARE] - eat_fare, eat - eat_fare - eat_staple);
     st[GOOD_STAPLE] -= eat_staple; st[GOOD_FARE] -= eat_fare;
     if (pop_fast) {
         const fxl ip = (fxl)s.population;

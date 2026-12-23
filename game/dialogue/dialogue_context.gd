@@ -152,6 +152,7 @@ static func world(store: Object, overrides: Dictionary = {}) -> Dictionary:
 	var tn: Variant = store.get(&"town_names")
 	var enemy := String((tn as Dictionary).get("enemy", "")) if tn is Dictionary else ""
 	return {"place": place, "settlement": settlement, "knob": knob, "world": si.get("world", {}),   # cloud PR: TownWorld.facts
+		"feast": overrides.get("feast", {}),   # cloud PR: TownFeast.at
 		"politics": {"law_harshness": float(store.knob("politics.law_harshness", 1.0)), "enemy": enemy if enemy != "" else "the hill clans", "plotter": ""}}
 
 

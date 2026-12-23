@@ -271,6 +271,16 @@
       "magic": "culture | free | licensed | feared | banned",
       "climate": "frozen | cold | temperate | warm | hot"
     },
+    "feast": {
+      "doc": "The feast the town keeps today or in the next three days (game/world/townlife/town_feast.gd); empty at any other time.",
+      "id": "the culture's holiday id",
+      "name": "what the town calls it",
+      "near": "today | soon",
+      "days": "how many days off it is",
+      "said": "the same, as a person says it",
+      "kept": "rich | plain | none",
+      "why": "hunger | siege | fire, when none is held"
+    },
     "quirk": {
       "arg": "argument of the quirk being voiced, rendered via lexicon.quirk_args"
     },
