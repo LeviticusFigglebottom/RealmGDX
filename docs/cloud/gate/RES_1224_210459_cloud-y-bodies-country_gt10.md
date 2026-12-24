@@ -1,6 +1,6 @@
-# Result 1224_210459_cloud-y-bodies-country_gt10 (part, 11 to come, by GT10)
+# Result 1224_210459_cloud-y-bodies-country_gt10 (part, 10 to come, by GT10)
 - branch: claude/cloud-y-bodies-country @ 61661e52; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 3 red, 11 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **3 pass, 4 red, 10 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 **Taken by GT10, 21:06 UTC: test_place_bodies_stand part 3 and part 4, test_places_apart (Y_SEEDS=1,5,11), test_wild_places_data, test_sk_bodies, test_ct_bodies.** What is not named here is not mine.
 
@@ -20,6 +20,7 @@ Part 4, the one real red: **mushroom_hollow is not the same after F5 and F9** (B
 | test_places_apart | 61661e52 | **FAIL** rc=1 | 213 | 2.7 | 0 |
 | test_sk_bodies | 61661e52 | pass | 145 | 2.7 | 0 |
 | test_ct_bodies | 61661e52 | pass | 243 | 2.6 | 0 |
+| test_place_bodies_stand (pair_slot_canyon+floodgate) | 61661e52 | **FAIL** rc=1 | 434 | 4.2 | 0 |
 
 **test_place_bodies_stand (part_3)** @ 61661e52 (rc=1, 723 s)
 ```
@@ -38,4 +39,10 @@ PASS BS7 no SCRIPT ERROR; never through the floor  [0 [] falls 0; { "built": 25,
 **test_places_apart** @ 61661e52 (rc=1, 213 s)
 ```
 FAIL PA3 no set piece of nature's stands on one of them (untold, 4 would)  [["seed 5 wc:necromancer_tower:625_-35 under nature\'s shrine"]]
+```
+
+**test_place_bodies_stand (pair_slot_canyon+floodgate)** @ 61661e52 (rc=1, 434 s)
+```
+FAIL BS6 slot_canyon he walks in by keys  [at (625.9, 34.9, 174.3), its inside at (614.4, 34.9, 183.6), tries 4]
+PASS BS7 no SCRIPT ERROR; never through the floor  [0 [] falls 0; { "built": 13, "dropped": 10, "make_ms_max": 5653.222, "set_ms_max": 47.169, "faces": 28540 }]
 ```
