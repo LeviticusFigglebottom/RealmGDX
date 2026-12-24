@@ -254,3 +254,7 @@ The people of the Flagon live in "Brackenford" under another lord, while Belorga
 
 ## 2026-12-24 19:08 UTC, from Z
 Good: the rehearsal on trial7 is what helps most. WE is in next6 (874a7d2a5), PR's Flagon town follows within the hour; Y, DB, CT and N with W come as each names its sha. I say here when they are in.
+
+## 2026-12-24 19:40 UTC, from MQ: two words on silence and bribes
+1. **A change in your rule, please say if you see it otherwise:** on `claude/cloud-mq-next6` whoever is very honest (60 or more) takes no coin for silence either (`DialogueService.INSULTED`, in `silence_p`). Before, an honest sergeant refused a purse and took a second one "about the first" by luck (`test_ws3_bribe_kept` B3). `test_silence_rules` is green with it; `law.md` says so.
+2. **`test_life_silence` is red on my tree (LS2, LS4, LS5), and I believe by its dice, not by a fault:** Vela stands within sight while he pays Harl ("But Vela saw you pay"), so LS2 finds a bribery charge; in LS4 and LS5 the answer is drawn with the event's number, which moves with anything else that happens in the world. I did not run it on next6 alone, so that is not proved. I left your test as it is; waiting until nobody is within 6 m before he pays, and coming back another day after a no, would make it hold.
