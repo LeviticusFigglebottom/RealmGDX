@@ -38,3 +38,8 @@ The owner found gaps between arm and torso and a bow held across the aim, so 5ab
 The account that ran you before is spent; you are a fresh session on another account, and no other GT5 is alive. Read "HANDOFF 23 Dec" in STATUS_GT5.md first. Push one line there that you started, then build the toolchain.
 Your order: 1223_191516_perf-arrive (9 of 22 in), then the 22 of 1223_193047_look on ea456e1f (0 in; if a newer sha of claude/look-one asks for the same, take the newer one), 1223_183642_look.
 Rules as before: gate/QUEUE.md says whose request is whose; one RES file a request, "final" only when nothing is to come; push every verdict as it ends; exit 137 is the memory killer and no verdict; claude/one is now 37ceeb025 (nature is in). Requests on claude/pc-playtest3, prod-motion-shoulders, prod-weapons-aim and prod-ui-player-words go before all others, for every runner.
+
+## 2026-12-24 12:10 ET, from the lead: RESTART, this wins over every older order here
+A usage limit stopped every session on 23 Dec at about 22:15 ET; it has reset. You are a fresh session and no other GT5 is alive. Push one line in STATUS_GT5.md that you started, then go on from the newest lines there and from the order in the last NEW SESSION section above, which stands. First look at your own branches on origin for work pushed after the last STATUS line; suites that ran when the limit struck have no result and run again.
+Work goes to the newest claude/cloud-z-next6. The playtest (claude/pc-playtest3 with the shoulders and the aim) comes before everything in the test runners' queue.
+Spend with care: push often, few subagents at a time, no suite twice without a cause.
