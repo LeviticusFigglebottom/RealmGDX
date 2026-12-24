@@ -1,10 +1,12 @@
-# Result 1224_214914_chart-survey_gt10 (part, 6 to come, by GT10)
+# Result 1224_214914_chart-survey_gt10 (part, 8 to come, by GT10)
 - branch: claude/prod-ui-chart-survey @ 5469db97; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 0 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **2 pass, 0 red, 8 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 2 name(s) not on the branch, not run.
 
 **Taken by GT10, 22:18 UTC: test_every_script_loads, test_map_truth, test_map_old_save, test_map_knowledge, test_valley_rumours, test_whole_notices, test_player_screens, test_hud_layout, test_ui_skin, test_sk_lore.** What is not named here is free.
+
+**test_map_knowledge and test_valley_rumours are on no branch: these are the names of the scripts map_knowledge.gd and valley_rumours.gd, there is no suite so called** (1224_220750_country-map asks for the same two). In their place GT10 runs test_rumours_model and test_rumours_journey, which use them and are not in the list; test_map_truth, test_map_old_save and test_compass_goal, which are in it, use map_knowledge.gd too.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
