@@ -676,8 +676,6 @@ func mount(slot: int, horse_id: String = "bramble") -> Dictionary:
 	if _book() != null:
 		_book().st(slot)["active"] = horse_id
 	_keep_says(slot, horse_id)
-	if _book() != null:
-		_book().st(slot)["active"] = horse_id
 	mounted.emit(slot, horse_id)
 	return {"ok": true, "error": ""}
 

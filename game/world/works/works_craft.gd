@@ -40,7 +40,7 @@ static func plan_of(culture: String, biome: String) -> BuildingPlan:
 			break
 		p = CottageGrammar.plan_for({"type": "cottage", "plan_seed": CULTURE_SEED + k}, {"culture": culture, "biome": biome})
 	if CottageGrammar.plan_refused(p) != "":
-		p = CottageGrammar.plan_for({"type": "cottage", "plan_seed": CULTURE_SEED}, {"culture": "hearthfolk", "biome": "temperate_meadow"})  # theme-lint: ok (the grammar's own fallback culture)
+		p = CottageGrammar.plan_for({"type": "cottage", "plan_seed": CULTURE_SEED}, {"culture": "hearthfolk", "biome": "temperate_meadow"})  # theme-lint: ok (the grammar's own fallback culture)  # land: ok, only when the land's own plan is refused: a frame every people can build
 	p.bay = 16
 	p.plate = PLATE
 	p.plinth_top = 6
