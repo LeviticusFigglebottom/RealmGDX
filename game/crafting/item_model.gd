@@ -329,7 +329,7 @@ func set_custom_name(data: CraftingData, new_name: String, tick: int, year: int,
 
 
 func record_slay(data: CraftingData, victim_name: String, tick: int, year: int, killer_id: int, killer_name: String, place: String) -> void:
-	record_event("slayed", tick, year, killer_id, killer_name, place, "Slayed %s at %s" % [victim_name, place])
+	record_event("slayed", tick, year, killer_id, killer_name, place, "Slew %s at %s" % [victim_name, place])
 	refresh_display_name(data)
 
 

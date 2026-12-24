@@ -8,6 +8,7 @@ extends "res://tests/life/test_life_law.gd"
 ##   CW5  under the bars: he stands beyond them, is not serving, and what the watch held stays with it
 ##   CW6  nobody misses him before the morning round (fault: no charge yet); at the round the watch has his name again
 ##   CW7  two days later the floor is laid in stone, and a spoon cannot cut it
+##   CW8  taken again he sits the hours he still owed as well, once, and the watch still has the pack he left
 ##   LW20 zero script errors, zero orphans (the parent suite's own last check)
 ## godot --headless --path game --script res://scenes/valley/dg/tests/test_dg_ways_cell_e2e.gd
 
@@ -182,6 +183,18 @@ func _run() -> void:
 	var pr := ways().cell.progress(v)
 	var r7 := ways().cell.dig_spell(v, slot)
 	_gate("CW7", ways().cell.progress(v) == pr and String(r7.line) == EarthWays.word("cell_hint_stone"), "and a spoon only sings on it")
+
+	# ---- CW8: taken again: the rest of the old sentence is served with the new one, and the pack is still on its peg
+	var owes := law().owed_hours(slot)
+	law().start_sentence(slot, 4, "test")
+	await _frames(30)
+	var left := law().minutes_left(slot)
+	var want := mini(4 + owes, ValleyLaw.SENTENCE_MAX_H) * 60
+	_gate("CW8", owes > 0 and absi(left - want) <= 5 and law().owed_hours(slot) == 0 and left > 4 * 60 + 5,
+		"taken again he sits what he still owed as well, once", "%d h owed, %d min to sit, %d wanted" % [owes, left, want])
+	_gate("CW8", law().held_count(slot) >= held, "and the watch still has the pack he left", "%d of %d" % [law().held_count(slot), held])
+	law().release(slot, true)
+	_gate("CW8", law().owed_hours(slot) == 0 and not law().serving(slot), "let out, he owes nothing more")
 	await _end(j, base_orphans)
 
 

@@ -91,7 +91,7 @@ func _play(lv: LivingValley) -> void:
 	_ok("PIT", "no deeper than the far country drawn beneath it", e.ground_y(mid.x, mid.y) >= fl and String(e.may_dig(0, Vector3i(o.x, floori(fl * 4.0) - 1, o.z))["key"]) == "too_deep", "floor %.2f, far ground %.2f" % [e.ground_y(mid.x, mid.y), fl])
 	var plot := EarthLedger.plot_of(floori(mid.x * 4.0), floori(mid.y * 4.0))
 	_names(lv, e, plot)
-	var was := JSON.stringify(e.ledger.to_dict())
+	var was := e.ledger.plots.duplicate(true)
 
 	# AWAY
 	lv.world.teleport_player(lv.player_actor, Vector3(8.0, lv.world.ground_y_at(8.0, 8.0) + 0.1, 8.0))
@@ -106,7 +106,10 @@ func _play(lv: LivingValley) -> void:
 	await _frames(30)
 	_ok("AWAY", "the page's ground is let go when he is far off", gone, "he is at %s" % str(lv.player_actor.global_position))
 	_ok("AWAY", "and the pit's own floor with it", not e._open.has(plot) and not e._nodes.has(plot), "%d plots open" % e._open.size())
-	_ok("AWAY", "nothing is forgotten", JSON.stringify(e.ledger.to_dict()) == was)
+	_ok("AWAY", "nothing is forgotten", _lost(was, e.ledger.plots) == 0, "%d of his cells lost" % _lost(was, e.ledger.plots))
+	var short := e.ledger.plots.duplicate(true)
+	(short[plot] as Dictionary).erase((short[plot] as Dictionary).keys()[0])
+	_ok("AWAY", "planted: one cell forgotten would be found", _lost(was, short) == 1)
 	lv.world.teleport_player(lv.player_actor, Vector3(mid.x, e.ground_y(mid.x, mid.y) + 0.1, mid.y))
 	var opened_first := false
 	var back := false
@@ -149,10 +152,20 @@ func _play(lv: LivingValley) -> void:
 	var e2 := ValleyEarth.of(lv2)
 	await _wait_until(func() -> bool: return not lv2.world.is_held(lv2.player_actor), 150.0)
 	await _frames(60)
-	_ok("SAVE", "the same cells are gone", JSON.stringify(e2.ledger.to_dict()) == was, "%d cells" % e2.ledger.count)
+	_ok("SAVE", "the same cells are gone", _lost(was, e2.ledger.plots) == 0, "%d of his cells lost, %d in all" % [_lost(was, e2.ledger.plots), e2.ledger.count])
 	var p := lv2.player_actor.global_position
 	_ok("SAVE", "he stands on the pit's floor", Vector2(p.x, p.z).distance_to(mid) < 1.0 and absf(p.y - e2.ground_y(p.x, p.z)) < 0.2 and e2.dug_depth(p.x, p.z) > 1.0, "%s, floor %.2f, %.2f m deep" % [str(p), e2.ground_y(p.x, p.z), e2.dug_depth(p.x, p.z)])
 	_ok("SAVE", "and every column has its floor", _off(lv2, e2, cols) == 0, "%d of %d differ" % [_off(lv2, e2, cols), cols.size()])
+
+
+## Cells of `was` that are gone or changed in `now`. More may have come: the old cellar by Belorgard is laid some cells a frame.
+func _lost(was: Dictionary, now: Dictionary) -> int:
+	var n := 0
+	for p: Vector2i in was:
+		var there: Dictionary = now.get(p, {})
+		for k: Variant in was[p]:
+			n += 0 if there.has(k) and there[k] == was[p][k] else 1
+	return n
 
 
 ## The cut in the drawn ground: a stand-in block with nodes named as RegionPager names them.

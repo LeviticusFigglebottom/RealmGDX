@@ -71,9 +71,12 @@ func _frames(n := 2) -> void:
 		await process_frame
 
 
+## Seconds of the game's own time (its physics steps), and no less than that on the clock: on a loaded machine the game
+## runs behind the clock, and a wait by the clock alone was over before the game had moved.
 func _secs(t: float) -> void:
 	var end := Time.get_ticks_msec() + int(t * 1000.0)
-	while Time.get_ticks_msec() < end:
+	var steps := Engine.get_physics_frames() + int(t * Engine.physics_ticks_per_second)
+	while Time.get_ticks_msec() < end or Engine.get_physics_frames() < steps:
 		await process_frame
 
 
@@ -154,6 +157,8 @@ func _plan(from: Control, target: Control) -> Array:
 				n = prev[n]
 			return path
 		for b: JoyButton in _DIRS.keys():
+			if c is OptionButton and b in [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]:
+				continue                       # they step its choice (polish/pad_controls.gd)
 			var nb := c.find_valid_focus_neighbor(_DIRS[b])
 			if nb != null and not prev.has(nb):
 				prev[nb] = c
@@ -218,15 +223,17 @@ func _turn_to(to: Vector3, max_frames := 240) -> float:
 
 
 ## Walks toward `to` with the left stick, the right stick keeping the camera on it. Returns the distance left.
-func _walk_to(to: Vector3, stop := 1.6, max_s := 40.0) -> float:
-	var end := Time.get_ticks_msec() + int(max_s * 1000.0)
+## `max_s` is game time. `where` () -> Vector3: someone who walks about; he goes to where they are now.
+func _walk_to(to: Vector3, stop := 1.6, max_s := 40.0, where := Callable()) -> float:
+	var steps := int(max_s * Engine.physics_ticks_per_second)
+	var n := 0
 	var best := INF
 	var since_best := 0
-	var flat := func() -> float:
-		var p := v.player_actor.global_position
-		return Vector2(to.x - p.x, to.z - p.z).length()
-	while Time.get_ticks_msec() < end:
-		var d: float = flat.call()
+	while n < steps:
+		n += 1
+		if where.is_valid():
+			to = where.call()
+		var d: float = Vector2(to.x - v.player_actor.global_position.x, to.z - v.player_actor.global_position.z).length()
 		if d <= stop:
 			break
 		var err := wrapf(_yaw_to(to) - v.player_ctrl.cam_yaw, -PI, PI)
@@ -249,7 +256,7 @@ func _walk_to(to: Vector3, stop := 1.6, max_s := 40.0) -> float:
 	_axis(JOY_AXIS_LEFT_Y, 0.0)
 	_axis(JOY_AXIS_RIGHT_X, 0.0)
 	await _frames(4)
-	return flat.call()
+	return Vector2(to.x - v.player_actor.global_position.x, to.z - v.player_actor.global_position.z).length()
 
 
 # ------------------------------------------------------------------ the hour
@@ -348,6 +355,14 @@ func _prompt_cap() -> String:
 	return String(k.get("key")) if k != null and k.visible else ""
 
 
+## Where the townsperson `key` stands now, `last` when they are not about any more.
+func _where_is(key: String, last: Vector3) -> Vector3:
+	for c: Dictionary in ValleyTalk.of(v).call(&"_candidates"):
+		if String(c.key) == key:
+			return c.pos
+	return last
+
+
 func _talk() -> void:
 	var talk := ValleyTalk.of(v)
 	var cands: Array = talk.call(&"_candidates")
@@ -355,9 +370,10 @@ func _talk() -> void:
 		return v.player_actor.global_position.distance_to(a.pos) < v.player_actor.global_position.distance_to(b.pos))
 	_note("townsfolk to talk to: %d (nearest %s)" % [cands.size(), ("%s %.0f m" % [String(cands[0].name), v.player_actor.global_position.distance_to(cands[0].pos)]) if not cands.is_empty() else "-"])
 	var opened := false
-	for c: Dictionary in cands.slice(0, 4):
-		var left := await _walk_to(c.pos, 1.4)
-		await _turn_to(c.pos)
+	for c: Dictionary in cands.slice(0, 6):
+		# Townsfolk walk on while he comes: he steers to where they are, not to where they stood when he set out.
+		var left := await _walk_to(c.pos, 1.4, 40.0, _where_is.bind(String(c.key), c.pos))
+		await _turn_to(_where_is(String(c.key), c.pos))
 		await _frames(3)
 		var tgt := v.interact_target()
 		_note("by %s: %.1f m left, target %s, prompt '%s' cap '%s'" % [String(c.name), left, String(tgt.get("id", "")), v.interact_prompt(), _prompt_cap()])
@@ -485,8 +501,8 @@ func _stall(i: int) -> bool:
 	return _card() != null
 
 
-func _trade() -> void:
-	_note("trade: purse %d, hour %.2f" % [_coin(), v.atmosphere_rig.get_hour()])
+## One visit round the stalls, nearest first: buys at the first kept one. False when every counter is empty.
+func _buy_at_a_kept_stall() -> bool:
 	var dp := v.deeds_presenter
 	var order: Array = []
 	for i in 6:
@@ -509,6 +525,45 @@ func _trade() -> void:
 		await _close_card()
 		_ok("H06", _card() == null, "B closes the stall's card")
 		break
+	return bought
+
+
+## Opens the wait card with RB + L3 and takes the wait till first light when the card offers it (it is offered
+## within 12 hours), else one hour, by the d-pad and A; true when the clock moved.
+func _wait_by_pad(to_dawn: bool) -> bool:
+	var h0 := v.atmosphere_rig.get_hour()
+	await _chord(JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_LEFT_STICK)
+	await _frames(6)
+	var rest := ValleyRest.of(v)
+	if not _ok("H06", rest.card_open(), "RB + L3 opens the wait card", rest.wait_refusal()):
+		return false
+	var id := "wait_dawn" if to_dawn and _first_choice(["wait_dawn"]) != "" else "wait_hour"
+	if not await _card_pick(id, "H06"):
+		await _close_card()
+		return false
+	await _frames(20)
+	return _ok("H06", absf(v.atmosphere_rig.get_hour() - h0) > 0.5, "A passes the time (%.2f -> %.2f)" % [h0, v.atmosphere_rig.get_hour()])
+
+
+func _trade() -> void:
+	_note("trade: purse %d, hour %.2f" % [_coin(), v.atmosphere_rig.get_hour()])
+	# `-- --late` (a run by hand): he comes after closing time, whatever the machine's speed.
+	var late := OS.get_cmdline_user_args().has("--late")
+	var bought := false if late else await _buy_at_a_kept_stall()
+	# The journey starts at 18:00, when the keepers leave for the Flagon (belorgard_residents.json: "closing_stall"
+	# 16:00-18:00), so a late player finds the counters empty and the prompt says so. He passes the night by the pad
+	# (RB + L3, the wait card) and comes back when they trade.
+	var waits := 0
+	while not bought and waits < 10:
+		var hr := v.atmosphere_rig.get_hour()
+		if hr >= 8.0 and hr < 15.0 and waits > 0:
+			break
+		if not await _wait_by_pad(hr >= 17.0 or hr < 5.0):
+			break
+		waits += 1
+		hr = v.atmosphere_rig.get_hour()
+		if hr >= 8.0 and hr < 16.0:
+			bought = await _buy_at_a_kept_stall()
 	_ok("H06", bought, "steered by the sticks to a kept stall, X opens its card and the pad buys")
 
 
@@ -519,6 +574,13 @@ func _rail() -> void:
 	var m := _mounts()
 	_came_from = v.player_actor.global_position
 	var left := await _walk_to(m.stable_anchor(), 2.2, 60.0)
+	# The sticks here steer in a straight line: held up by a wall, he goes round by another stall, as a player would.
+	for i in 6:
+		if left <= 3.0:
+			break
+		await _walk_to(v.deeds_presenter.stall_front_at(i, 0.0), 1.6, 25.0)
+		_came_from = v.player_actor.global_position
+		left = await _walk_to(m.stable_anchor(), 2.2, 30.0)
 	await _turn_to(m.stable_anchor())
 	await _frames(3)
 	_note("at the stable: %.1f m left, Maud's yard answers %s" % [left, str(m.interact_target(v.local_slot))])

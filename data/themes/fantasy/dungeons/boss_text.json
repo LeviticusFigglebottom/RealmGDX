@@ -3,7 +3,8 @@
  "schema_version": 1,
  "theme": "fantasy",
  "doc": "The words of the boss fights (data/dungeons/db/bosses.json, by boss id): names, the lines a fight says (intro, each phase, each signature wind-up and its answer once the weakness is known, the room's actions), where the weakness is learnt (rumour, book, survivor), the other ways out and what the towns say after. `cues` names the sound and the look each phase's tell wants (the PC draws and voices them; docs/cloud/db/BOSSES.md). Tokens: {name} the boss's name, {given} its given name, {body} the body the plan fielded (lower case), {place} the dungeon, {near} the town, {cost} a price. Read by game/world/dungeons/db/db_boss_book.gd; DbBossBook.lint finds every boss without its lines.",
- "generic": {"reads": {"parry": "Meet it: a blow like that can be turned.", "dodge": "No guard will hold that. Get clear.", "turn": "Turn your face away."}, 
+ "generic": {"reads": {"parry": "Meet it: a blow like that can be turned.", "dodge": "No guard will hold that. Get clear.", "turn": "Turn your face away.",
+      "turned": "It was a feint!"}, 
   "title_unnamed": "the {body} of {place}",
   "known_intro": "You remember what you were told: {known}",
   "record_prompt": "[@interact] Read {what}",
@@ -43,7 +44,9 @@
    "ward": "A ward rises about {name}."
   },
   "gaze_hit": "You met its eyes. Your limbs turn to lead.",
-  "gaze_miss": "You kept your eyes off it, and the gaze found nothing.",
+    "unbars": "Somewhere below a bar is thrown back. {name} is coming for you.",
+    "gaze_held": "You bowed your head behind your guard. The gaze took your breath and no more.",
+    "gaze_miss": "You kept your eyes off it, and the gaze found nothing.",
   "who": "a survivor",
   "what": "a torn record"
  },
@@ -206,7 +209,7 @@
    "slain": "{name} comes apart in a slither of bone and dust, and the pages it held blow out across the floor."
   },
   "bandit_captain": {
-   "names": ["Garret", "Black Wenna", "Corvin", "Haskel", "Roderick", "Maud"],
+   "names": ["Garret", "Black Wat", "Corvin", "Haskel", "Roderick", "Osric"],
    "epithets": ["One-Ear", "the Knife", "Halfhand", "of the Crooked Road", "Redcap"],
    "intro": "{name} kicks a stool out of the way. \"Well. You've come a long way to die in my house.\"",
    "phases": ["", "{name} puts two fingers to the mouth and whistles: the side doors bang open.", "{name} kicks the lamp over into the straw. \"If I burn, you burn.\""],
@@ -413,9 +416,9 @@
    "title": "the {body} of {place}",
    "intro": "Heat rolls out of the dark ahead of it. The {body} drags itself up out of the glowing rock.",
    "phases": ["", "The {body} rakes the floor and the rock splits into fire.", "The {body} beats the walls in fury; fire and stone come down together."],
-   "tells": {"sweep": "The {body} draws its tail round in a glowing arc.", "heavy": "The {body} rears and its throat brightens."},
-   "answer": {"sweep": "Water and frost dull its scales; strike as it swings.", "heavy": "Cold into its throat as it rears."},
-   "cues": [{"sound": "rock_sizzle", "visual": "tail_arc_glow"}, {"sound": "floor_split_roar", "visual": "fire_cracks"}, {"sound": "stone_rain", "visual": "ember_rain"}],
+   "tells": {"sweep": "The {body} goes down flat, one foot shut under it: it will roll over that flank.", "heavy": "The {body} rears and its throat brightens."},
+   "answer": {"sweep": "Get out from beside it before it rolls; water and frost dull its scales.", "heavy": "Cold into its throat as it rears."},
+   "cues": [{"sound": "rock_sizzle", "visual": "roll_over_flank"}, {"sound": "floor_split_roar", "visual": "fire_cracks"}, {"sound": "stone_rain", "visual": "ember_rain"}],
    "weakness": {
     "record": "\"The fire-worm's scales go dull and soft in water. We drove it off with the cistern once.\"",
     "survivor": "",

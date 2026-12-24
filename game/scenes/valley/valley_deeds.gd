@@ -243,6 +243,8 @@ func take_town_news(from_tick: int, to_tick: int) -> int:
 		var k := int(ev.get("kind", 0))
 		if t <= from_tick or t > to_tick or bool(ev.get("secret", false)) or k <= 0 or k >= E.EVENT_KINDS.size() or E.EVENT_KINDS[k] in NEWS_SKIP:
 			continue
+		if dialogue != null and dialogue.grammar != null and not bool(dialogue.grammar.names_kind("rumour.body", "event.%s" % E.EVENT_KINDS[k])):
+			continue                                  # nobody has words for it
 		var here := int(ev.get("place", 0)) == sid or int(ev.get("home", 0)) == sid
 		var founded := ValleyHamlet.founded_row(ch, int(ev.get("place", 0))) if k >= ValleyHamlet.EK_FOUNDED_PLACE else {}   # lane DG: the player's place next door is the town's talk
 		if founded.is_empty() and not living:
