@@ -538,6 +538,51 @@ func _keys_to(to: Vector3, stop: float) -> bool:
 	return ok
 
 
+## A puzzle whose things stand in the room (country's tree, 24 December): when the clues are read he does what they say: up to the
+## thing by keys, looks at it, reads the words, E. The order is the puzzle's own way (SitePuzzleHands.way_from), what a player who has
+## understood the clue would do. Every pair of words and answer is written down.
+func _by_hand(pid: String) -> void:
+	var st := sd.puzzle_stage(slot)
+	if st == null or not st.has_puzzle(pid):
+		return
+	var pz := SiteLive.puzzle_of(bot.plan, pid)
+	var log: Array = out.get_or_add("by_hand", [])
+	if not bool(bot.call(&"_clues_known", pz)):
+		log.append("%s: its clues are not all read yet" % String(pz.get("family", "")))
+		((bot.mem[bot.level] as Dictionary).read as Dictionary).erase("puzzle:" + pid)
+		return
+	var s := st.state_of(pid)
+	for step: Array in SitePuzzleHands.way_from(pz, s):
+		var id := String(step[0])
+		var at := st.thing_at(pid, id)
+		if at == Vector3.INF:
+			log.append("%s is not there" % id)
+			return
+		var done := false
+		for a in 8:                                           # from the side he stands on first, then round it
+			var side := (_me() - at) * Vector3(1, 0, 1)
+			var ang := atan2(side.x, side.z) + a * TAU / 8.0
+			if step[1] != Vector2.ZERO:
+				ang = atan2((step[1] as Vector2).x, (step[1] as Vector2).y)
+			await _keys_to(at + Vector3(sin(ang), 0, cos(ang)) * 0.9, 0.35)
+			p.look_at(at)
+			await _step(8)
+			var words := p.hud_prompt()
+			if _me().distance_to(at) < 2.2 and words != "" and String(sd.nearest_use(slot, _me(), false, (at - _me()) * Vector3(1, 0, 1)).get("id", "")) == "h|%s/%s" % [pid, id]:
+				var n := p.toasts.size()
+				await p.key("E")
+				await _step(20)
+				log.append("%s: '%s' -> %s" % [id, words.get_slice("\n", 0).left(70), str(p.toasts.slice(n).map(func(x: Dictionary) -> String: return String(x.text).left(160)))])
+				done = true
+				break
+		if not done:
+			log.append("%s: NO WORDS for it from eight sides, he stands %.1f m off, HUD '%s'" % [id, _me().distance_to(at), p.hud_prompt()])
+			return
+		if bot.save.is_puzzle_solved(bot.site_id, pid):
+			log.append("%s solved by hand" % String(pz.get("family", "")))
+			return
+
+
 ## The ground before him toward `to`, a hand's breadth at a time: floor heights over his feet, the water, how he moves.
 func _profile(to: Vector3) -> void:
 	var a := p.v.player_actor
@@ -580,7 +625,8 @@ func _use(id: String, kind: String) -> void:
 		(m.read as Dictionary)[id] = true
 		if id.begins_with("puzzle:"):
 			out.puzzles_seen = int(out.puzzles_seen) + 1
-			for _k in 14:                          # the key alone: look, then strike it where it can be forced
+			await _by_hand(id.substr(7))
+			for _k in (0 if sd.puzzle_stage(slot) != null and sd.puzzle_stage(slot).has_puzzle(id.substr(7)) else 14):                          # the key alone: look, then strike it where it can be forced
 				if bot.save.is_puzzle_solved(bot.site_id, id.substr(7)) or p.hud_prompt() == "":
 					break
 				await p.key("E")

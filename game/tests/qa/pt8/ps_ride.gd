@@ -23,6 +23,8 @@ var ridden := 0.0
 var words := {}
 var foes_seen := {}
 var hp_low := 999.0
+var walls: Array = []           # unseen walls: a page's or a site's fence across the next 12 m of the road: [metre, where, box, how long ms]
+var wall_t := 0
 
 
 func _initialize() -> void:
@@ -192,6 +194,23 @@ func go_along(pts: PackedVector2Array, m: ValleyMounts) -> void:
 		var hp := p.hud_prompt()
 		if hp != "" and not words.has(hp):
 			words[hp] = roundi(ridden)
+		if p.v.world.region != null:
+			var ahead := Vector3(pts[i].x, a.global_position.y + 1.0, pts[i].y) - a.global_position
+			var q := PhysicsRayQueryParameters3D.create(a.global_position + Vector3(0, 1.0, 0), a.global_position + Vector3(0, 1.0, 0) + Vector3(ahead.x, 0, ahead.z).normalized() * 12.0)
+			q.exclude = [a.get_rid()]
+			var hit := a.get_world_3d().direct_space_state.intersect_ray(q)
+			var box := Vector3.ZERO
+			if not hit.is_empty() and hit.collider is StaticBody3D and (hit.collider as Node).get_parent().name == &"RegionPager":
+				for cs: Node in (hit.collider as Node).get_children():
+					if cs is CollisionShape3D and (cs as CollisionShape3D).shape is BoxShape3D and ((cs as CollisionShape3D).shape as BoxShape3D).size.y > 60.0:
+						box = ((cs as CollisionShape3D).shape as BoxShape3D).size
+			if box != Vector3.ZERO:
+				if wall_t == 0:
+					wall_t = Time.get_ticks_msec()
+					walls.append([roundi(ridden), "(%d,%d)" % [at.x, at.y], "%d x %d m" % [box.x, box.z], 0])
+				walls[-1][3] = Time.get_ticks_msec() - wall_t
+			else:
+				wall_t = 0
 		hp_low = minf(hp_low, float(a.hp))
 		for f: Dictionary in p.foes():
 			var fk := str(f.get("id", f.get("name", "?")))
@@ -231,7 +250,7 @@ func go_along(pts: PackedVector2Array, m: ValleyMounts) -> void:
 		if i > best_i or p.v.world.is_held(a):
 			best_i = i
 			best_t = Time.get_ticks_msec()
-		elif Time.get_ticks_msec() - best_t > 5000:
+		elif Time.get_ticks_msec() - best_t > (60000 if wall_t > 0 else 5000):
 			var why := p._what_blocks(Vector3(pts[i].x, 0, pts[i].y))
 			var modal := p.v._is_any_modal_open()
 			stucks.append([roundi(ridden), "(%.1f,%.1f,%.1f)" % [at.x, a.global_position.y, at.y], land_at(at.x, at.y), "a page: %s %s" % [p.panel(), p.card_text().left(160)] if modal else why])
@@ -259,6 +278,7 @@ func report(what: String) -> void:
 	print("[ride] stopped %d times: %s" % [stucks.size(), JSON.stringify(stucks)])
 	slow.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])
 	print("[ride] frames over 100 ms: %d, the worst %s; held by the world %d ms in all" % [slow.size(), JSON.stringify(slow.slice(0, 12)), held_ms])
+	print("[ride] UNSEEN WALLS within 12 m before him %d: %s" % [walls.size(), JSON.stringify(walls)])
 	print("[ride] foes seen %d: %s; his health at the lowest %.0f" % [foes_seen.size(), JSON.stringify(foes_seen.values()), hp_low])
 	print("[ride] met on the road %d: %s" % [met.size(), JSON.stringify(met.values())])
 	print("[ride] places within 150 m %d: %s" % [passed.size(), JSON.stringify(passed)])
