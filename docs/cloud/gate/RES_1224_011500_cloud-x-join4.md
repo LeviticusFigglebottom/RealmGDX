@@ -1,6 +1,6 @@
-# Result 1224_011500_cloud-x-join4 (part, 9 to come, by GT6)
+# Result 1224_011500_cloud-x-join4 (part, 8 to come, by GT6)
 - branch: claude/cloud-x-join4 @ 41145e8b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **8 pass, 6 red, 9 to come**; SCRIPT ERROR lines: 12; leak or orphan lines: 19
+- **9 pass, 6 red, 8 to come**; SCRIPT ERROR lines: 12; leak or orphan lines: 19
 
 2 name(s) not on the branch, not run.
 
@@ -31,6 +31,7 @@ Taken by GT6, 24 December 01:14 UTC, since GT7 has more than 500 rows of next5 b
 | test_we_poaching_e2e | 41145e8b | pass | 171 | 4.0 | 0 |
 | test_we_horse_e2e | 41145e8b | pass | 189 | 4.1 | 0 |
 | test_w_watch_comes | 41145e8b | **FAIL** rc=2 | 132 | 3.8 | 0 |
+| test_w_feared_roads | 41145e8b | pass | 34 | 2.5 | 0 |
 | test_people_save | 41145e8b | **NOT RUN** | 0 |  | 0 |
 | test_town_rhythm | 41145e8b | **NOT RUN** | 0 |  | 0 |
 
