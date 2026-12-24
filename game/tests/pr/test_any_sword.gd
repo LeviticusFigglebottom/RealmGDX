@@ -16,6 +16,7 @@ extends SceneTree
 
 const U := preload("res://people/tests/t_util.gd")
 const SP := preload("res://tests/stories/story_play_lib.gd")
+const MENU := preload("res://scenes/menu/schema_config.gd").CHRONICLE_MENU_DEFAULTS      # what New Journey adds to every world
 const RULES := {"politics.realm_count": [10, 14], "politics.max_realm_share": 0.12, "politics.war_frequency": "high", "politics.war_curve": "flat"}
 
 var u: Object
@@ -173,7 +174,7 @@ func _moot() -> void:
 
 func _world_of(preset: String, own: Dictionary, year: int) -> ValleySession:
 	var vs := ValleySession.new()
-	vs.boot({"preset": preset, "seed": 11, "jump_in_year": year, "config_overrides": own})
+	vs.boot({"preset": preset, "seed": 11, "jump_in_year": year, "config_overrides": MENU.merged(own)})
 	return vs
 
 
@@ -202,7 +203,7 @@ func _rules() -> void:
 func _pick() -> void:
 	var towns := {1: {"id": 1, "x": 0, "z": 0, "owner": 5, "name": "Home"}, 2: {"id": 2, "x": 90, "z": 0, "owner": 6, "name": "Near"}, 3: {"id": 3, "x": 10, "z": 0, "owner": 5, "name": "Back"},
 		4: {"id": 4, "x": 5, "z": 0, "owner": 6, "ruined": 1, "name": "Ash"}}
-	var realms := {5: "A", 6: "B"}
+	var realms := {5: "Aldmark", 6: "Berrin"}
 	var y := 360 * 1440
 	var rows := [{"town": 2, "realm": 5, "was": 6, "tick": 0, "event": 1, "how": "taken"}, {"town": 2, "realm": 6, "was": 5, "tick": 3 * y, "event": 2, "how": "taken"},
 		{"town": 3, "realm": 6, "was": 5, "tick": 3 * y, "event": 3, "how": "taken"}, {"town": 4, "realm": 6, "was": 5, "tick": 3 * y, "event": 4, "how": "taken"}, {"town": 1, "realm": 5, "was": 6, "tick": 2 * y, "event": 5, "how": "signed"}]
@@ -214,7 +215,7 @@ func _pick() -> void:
 		for i in 8:
 			c["fate"] = (got[0] as Dictionary).merged({"line": line}, true)
 			var t := String(g.realise("fate." + line, c, i, {}))
-			if t == "" or t.contains("{") or not (t.contains("A") and t.contains("B")):
+			if t == "" or t.contains("{") or not (t.contains("Aldmark") and t.contains("Berrin")):
 				bad.append([line, t])
 	u.check(got.size() == 2 and String(got[0]["line"]) == "signed.here" and String(got[1]["town"]) == "Near" and int(got[1]["event"]) == 2 and String(got[1]["ago"]) == "two years ago"
 		and TownFalls.ago(360 * 35) == "in my father's day" and bad.is_empty(), "AS09 the last fall counts, ruins and towns won back are left out", [got, bad.slice(0, 3)])

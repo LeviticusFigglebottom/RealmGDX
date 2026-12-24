@@ -20,6 +20,7 @@ const POLL_S := 1.0
 const ASK := "below:ask"
 const ASK_DEEP := 2
 const LAMP_REACH_M := 2.2
+const LAMP_META := &"ways_down_lamp"
 const LAMP_ALONG := 0.4            # how far along the way from the stair to the hero's room the lamp stands
 
 var last_text := ""                # the last words a card or the dark told him (tests read it)
@@ -267,6 +268,14 @@ static func lamp_pos(world: ValleyWorld) -> Vector3:
 	var b := world.dungeon_bestiary
 	if built.is_empty() or b == null or b.paths == null:
 		return Vector3.INF
+	if world.has_meta(LAMP_META) and is_same((world.get_meta(LAMP_META) as Array)[0], b.paths):      # asked every frame for the prompt; the ways do not move
+		return (world.get_meta(LAMP_META) as Array)[1]
+	var at := _lamp_on_the_way(world, built, b)
+	world.set_meta(LAMP_META, [b.paths, at])
+	return at
+
+
+static func _lamp_on_the_way(world: ValleyWorld, built: Dictionary, b: DungeonBestiary) -> Vector3:
 	var pts := b.paths.way(Vector3(built["entrance_pos"] as Vector3i), Vector3(built["hero_room_pos"] as Vector3i))
 	if pts.size() < 2:
 		return Vector3.INF
