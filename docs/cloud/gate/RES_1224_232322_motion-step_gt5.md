@@ -18,3 +18,6 @@ FAIL SS2 running, kerb: [1.22, 1.22, 1.22, 0.01] m up
 FAIL SS2 running, bank: [9.2, 9.21, 9.21, 0.01] m up
 STEP SLOPES FAIL, 6 fails
 ```
+
+## Notes
+- test_step_slopes: all of SS1 (45 degrees he climbs, 50 and more he does not) and the plant are green. **Red is SS2, one kind: pressed at the step 1.0 rad aslant (57 degrees off straight) he does not get onto the stair, the kerb or the bank at all, 0.01 m, walking and running; straight and at 0.5 rad he goes up as he should.** The stair on a slope works at 1.0 too (1.33 m). The lines do not say whether he stands at the foot or walks past the end.
