@@ -112,6 +112,20 @@ static func _rm_tree(path: String) -> void:
 	DirAccess.remove_absolute(path)
 
 
+## The kinds of dressing and draught in the pack that no quick cell holds.
+static func _off_the_bar(pg: PlayerGear) -> Array[String]:
+	var on := {}
+	for c in range(1, ItemLedger.QUICK_CELLS + 1):
+		var it := pg.item(int(pg.quick(c).get("item_id", 0)))
+		if it != null:
+			on[it.base_id.trim_prefix("kit.")] = true
+	var out: Array[String] = []
+	for it: ItemModel in pg.ledger.list_items(pg.slot):
+		if GearCatalog.use_of(it) in ["bind", "drink"] and it.base_id.trim_prefix("kit.") in ["bandages", "healing_draught"] and not on.has(it.base_id.trim_prefix("kit.")) and not out.has(it.base_id.trim_prefix("kit.")):
+			out.append(it.base_id.trim_prefix("kit."))
+	return out
+
+
 func _run() -> void:
 	OS.set_environment("REALM_REGION", "1")
 	_temp_root = OS.get_user_data_dir().path_join("delve_e2e_%d" % Time.get_ticks_usec())
@@ -241,6 +255,17 @@ func _section(lv: LivingValley, vw: ValleyWorld) -> void:
 	var items1 := lv.session.m9_world.item_ledger.list_items(lv.local_slot).size()
 	var save := SiteDungeonSave.of(lv.session)
 	_ok("IN", "the level's supplies go into his pack (%d -> %d things)" % [items0, items1], items1 > items0 and DelveRecord.has_supply(save, lv.local_slot, String(st.site_id), 0))
+	var pg := PlayerGear.of(lv.session, lv.local_slot)
+	var band := pg.ledger.list_items(lv.local_slot).filter(func(it: ItemModel) -> bool: return it.base_id.trim_prefix("kit.") == "bandages")
+	var bare: Array[String] = _off_the_bar(pg)
+	_ok("IN", "a dressing or draught found below is on his quick bar, not only in his pack (%s)" % ", ".join(bare), bare.is_empty() and not band.is_empty())
+	for c in range(1, ItemLedger.QUICK_CELLS + 1):
+		if not band.is_empty() and pg.item(int(pg.quick(c).get("item_id", 0))) in band:
+			var was := pg.quick(c).duplicate()
+			pg.set_quick(c, {})
+			_ok("IN", "planted: a dressing off the bar is named (%s)" % str(_off_the_bar(pg)), _off_the_bar(pg).has("bandages"))
+			pg.set_quick(c, was)
+			break
 	# FALL: he stands by the nearest dweller, no guard, no blow, until he goes down
 	var me := lv.player_actor.global_position
 	var near_rec: Dictionary = {}
@@ -289,6 +314,30 @@ func _section(lv: LivingValley, vw: ValleyWorld) -> void:
 			read_told = true
 			print("     town: %s" % String(r.get("text", "")))
 	_ok("FALL", "the same settlement says how dangerous the place is (its talk's news, %d new)" % seeded, read_told or near_id == 0)
+	# whoever struck him down does not wait by the door: hours have gone by, all are at their places
+	var away := not is_instance_valid(best)
+	_ok("FALL", "the level he fell in is put away while he lies outside", away)
+	for _try in 5:                          # (the grace after a fall, or a card still up, may take the first press)
+		await _press(&"interact")
+		var t_in := Time.get_ticks_msec()     # held at the door while the level is built anew
+		while SiteDescent.is_waiting(lv) and Time.get_ticks_msec() - t_in < 180000:
+			await physics_frame
+		await _wait_unheld(lv, 120.0)
+		await _frames(30)
+		if lv._in_dungeon:
+			break
+		print("     not in yet: %s" % String(lv.interact_prompt()).substr(0, 90))
+		await _frames(120)
+	var best2: DungeonBestiary = vw.site_dungeons.state(lv.site_dungeon_slot_here()).get("bestiary", null) if lv._in_dungeon else null
+	var astray: Array = []
+	if best2 != null:
+		for r: Dictionary in best2.occupants:
+			# (one who keeps the first room may have seen him in this half second, and be a step on his way)
+			if bool(r.alive) and Vector3(r.cell).distance_to(Vector3(r.home)) * DungeonBestiary.S > 3.0:
+				astray.append(String(r.id))
+	_ok("FALL", "gone in again by the key, he finds every one of them at its own place", best2 != null and astray.is_empty(), str(astray))
+	lv.action_toggle_dungeon(true)
+	await _frames(10)
 	# SAVE
 	var sv: Dictionary = lv.action_quick_save(true)
 	await _frames(2)

@@ -15,6 +15,9 @@ Checks, each a finding code:
   ST11 words: the default theme names and describes every attribute, skill and perk; the second theme names every
        attribute and skill
   ST12 ids: perk ids are unique over all skills
+  ST13 acts (docs/cloud/sk/ACTS.md): every perk is marked `kind` act or number, and the mark is true (an act carries a key
+       whose registry entry has `act`); `act` names an input action that exists or a card ("card:<where>"); every skill has
+       an act by level 50 (tier 2); an act by tier 2 is described in the second theme's own words
 Usage: skill_trees_lint.py [--root DIR] [--json OUT]. Exit 1 on any finding.
 """
 from __future__ import annotations
@@ -32,6 +35,10 @@ SCOPES = {"self", "party", "band", "town"}
 def _load(path):
     with open(path, encoding="utf-8") as f:
         return json.load(f)
+
+
+def _perk(files: dict, pid: str) -> dict:
+    return next((p for f in files.values() for p in f.get("perks", []) if p.get("id") == pid), {})
 
 
 def lint(root: str, only: set[str] | None = None) -> list[dict]:
@@ -76,6 +83,16 @@ def lint(root: str, only: set[str] | None = None) -> list[dict]:
     if os.path.exists(lp):
         legacy_ids = {p["id"] for p in _load(lp).get("perks", [])}
 
+    actions = set()
+    ap = os.path.join(root, "data", "input", "actions.json")
+    if os.path.exists(ap):
+        actions = {x["id"] for x in _load(ap).get("actions", [])}
+    for k, reg in sorted(keys.items()):
+        how = reg.get("act")
+        if how is not None and not (str(how).startswith("card:") and len(str(how)) > 5) and how not in actions:
+            add("ST13", k, f"act by {how!r}: neither an input action nor a card")
+    early_acts: list[str] = []
+
     used_keys: set[str] = set()
     seen_ids: dict[str, str] = {}
     all_perk_ids: list[str] = []
@@ -96,6 +113,11 @@ def lint(root: str, only: set[str] | None = None) -> list[dict]:
                 add("ST02", pid, f"tier {t} side {side} twice")
             by_tier[t][side] = p
             effs = p.get("effects", [])
+            is_act = any("act" in keys.get(e.get("key", ""), {}) for e in effs)
+            if p.get("kind") != ("act" if is_act else "number"):
+                add("ST13", pid, f"marked {p.get('kind')!r} but it is {'an act' if is_act else 'a number'}")
+            if is_act and t <= 2:
+                early_acts.append(pid)
             leg = p.get("legacy", "")
             if leg and leg not in legacy_ids:
                 add("ST03", pid, f"legacy perk {leg!r} unknown")
@@ -142,6 +164,8 @@ def lint(root: str, only: set[str] | None = None) -> list[dict]:
         extra = set(by_tier) - set(range(1, tiers + 1))
         if extra:
             add("ST02", s, f"tiers {sorted(extra)} beyond 1..{tiers}")
+        if not any(seen_ids.get(p) == s for p in early_acts):
+            add("ST13", s, "no act by level 50 (tiers 1 and 2)")
         srcs = f.get("sources", {})
         if not srcs:
             add("ST10", s, "no source: the skill cannot be learned by doing")
@@ -204,6 +228,9 @@ def lint(root: str, only: set[str] | None = None) -> list[dict]:
         for s in skill_ids:
             if not tw["skills"].get(s, {}).get("name"):
                 add("ST11", f"{th} skill {s}", "name missing")
+        for pid in early_acts:
+            if any(".act_" in e.get("key", "") for e in _perk(files, pid).get("effects", [])) and not tw["perks"].get(pid, {}).get("doc"):
+                add("ST13", f"{th} perk {pid}", "an act without this theme's words")
     return out
 
 

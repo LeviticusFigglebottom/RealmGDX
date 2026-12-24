@@ -192,6 +192,10 @@ var _sim_clock: float = 0.0
 # AudioServer DSP effect handles managed strictly by this director (removed on teardown)
 var _reverb_fx: AudioEffectReverb = null
 var _lpf_fx: AudioEffectLowPassFilter = null
+var _effects_lent := false
+## The places' layer says whether what a caption of CAPTION_TEXTS tells of is heard now: (key) -> bool. No caption without its
+## sound. Not set (no such layer): the weather and the place decide alone, as before.
+var heard_fn := Callable()
 
 # Multi-layer AudioStreamPlayer fleet
 var _bed_players: Array[AudioStreamPlayer] = []       # 2 A/B crossfade biome bed players
@@ -475,6 +479,19 @@ func _remove_bus_effects() -> void:
 					break
 	_reverb_fx = null
 	_lpf_fx = null
+
+
+## Lends the Ambience bus's low pass and reverb to the places' layer (game/audio/world/places_voice.gd), which knows the
+## roof and the walls themselves. Until they are taken back, tick() leaves both alone; everything else goes on.
+func lend_effects() -> Array[AudioEffect]:
+	_ensure_bus_effects()
+	_effects_lent = true
+	return [_lpf_fx, _reverb_fx] as Array[AudioEffect]
+
+
+func take_back_effects() -> void:
+	_effects_lent = false
+	heard_fn = Callable()
 
 
 func has_active_bus_effects() -> bool:
@@ -993,6 +1010,8 @@ func tick(delta: float) -> void:
 	_cur_predelay_msec = lerpf(_cur_predelay_msec, _tgt_predelay_msec, smooth)
 	_cur_lpf_hz = lerpf(_cur_lpf_hz, _tgt_lpf_hz, smooth)
 
+	if _effects_lent:
+		return
 	if _reverb_fx != null:
 		_reverb_fx.room_size = clampf(_cur_room_size, 0.0, 1.0)
 		_reverb_fx.damping = clampf(_cur_damping, 0.0, 1.0)
@@ -1117,6 +1136,8 @@ func emit_environmental_caption(
 	var mode := _slot_caption_mode(slot)
 	if not bool(mode["allowed"]):
 		return {"emitted": false, "reason": "prefs_disabled"}
+	if not force and heard_fn.is_valid() and not bool(heard_fn.call(cap_key)):
+		return {"emitted": false, "reason": "not_heard"}
 
 	if not _slot_caption_cooldowns.has(slot):
 		_slot_caption_cooldowns[slot] = {}

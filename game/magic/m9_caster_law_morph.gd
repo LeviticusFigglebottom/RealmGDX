@@ -607,7 +607,7 @@ func register_slot(slot: int) -> Dictionary:
 	var deeds := {}
 	for d: String in VALID_DEEDS:
 		deeds[d] = 0
-	_slots[slot] = {"slot": slot, "deeds": deeds, "look_rev": 0}
+	_slots[slot] = {"slot": slot, "deeds": deeds, "look_rev": 0, "marks": {}}
 	return {"ok": true, "slot": slot}
 
 
@@ -631,20 +631,34 @@ func active_slots() -> Array[int]:
 
 
 func record_spell_deed(slot: int, raw_substance: String, is_profane: bool = false, count: int = 1) -> Dictionary:
+	var deed_kind := deed_of_spell(raw_substance, is_profane)
+	return record_deed(slot, deed_kind, count) if deed_kind != "" else {"ok": false, "error": "unknown_spell_substance"}
+
+
+## The deed a spell of this school is ("" for a school that is none).
+static func deed_of_spell(raw_substance: String, is_profane: bool = false) -> String:
 	var sub := M9SpellComposer.normalize_school(raw_substance)
 	if sub == "":
 		sub = raw_substance.strip_edges().to_lower()
-	var deed_kind := ""
 	match sub:
-		"heat": deed_kind = "fire_spells_cast"
-		"cold": deed_kind = "cold_spells_cast"
-		"charge": deed_kind = "charge_spells_cast"
-		"water": deed_kind = "water_spells_cast"
-		"earth": deed_kind = "earth_spells_cast"
-		"rot": deed_kind = "rot_corruptions"
-		"sanctity": deed_kind = "rot_corruptions" if is_profane else "sanctity_blessings"
-		_: return {"ok": false, "error": "unknown_spell_substance"}
-	return record_deed(slot, deed_kind, count)
+		"heat": return "fire_spells_cast"
+		"cold": return "cold_spells_cast"
+		"charge": return "charge_spells_cast"
+		"water": return "water_spells_cast"
+		"earth": return "earth_spells_cast"
+		"rot": return "rot_corruptions"
+		"sanctity": return "rot_corruptions" if is_profane else "sanctity_blessings"
+	return ""
+
+
+## BodyMarks' own book for this slot, saved with it: mark -> {off, t, day, n} (ints). Empty for a slot that is not here.
+func marks_of(slot: int) -> Dictionary:
+	if not _slots.has(slot):
+		return {}
+	var st: Dictionary = _slots[slot]
+	if not st.has("marks"):
+		st["marks"] = {}
+	return st["marks"]
 
 
 func record_deed(slot: int, deed_kind: String, count: Variant = 1) -> Dictionary:
@@ -935,6 +949,15 @@ func from_dict(snap: Variant) -> Dictionary:
 		sd["slot"] = slot_i
 		sd["deeds"] = deeds_clean
 		sd["look_rev"] = int(sd.get("look_rev", 0))
+		var marks := {}                       # (absent in an older save: nothing has worn off)
+		if sd.get("marks", {}) is Dictionary:
+			for mk: Variant in sd.get("marks", {}):
+				if sd["marks"][mk] is Dictionary:
+					var row := {}
+					for f: String in ["off", "t", "day", "n"]:
+						row[f] = maxi(-1 if f == "day" else 0, int(sd["marks"][mk].get(f, 0)))
+					marks[String(mk)] = row
+		sd["marks"] = marks
 		new_slots[slot_i] = sd
 
 	content_gore = g

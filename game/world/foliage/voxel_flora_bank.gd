@@ -43,7 +43,7 @@ const TREE_SCALE := 1.36
 const SOLID: Array[String] = ["oak_a", "oak_b", "birch_a", "pine_a", "pine_b", "thicket", "rocks", "deadfall"]
 ## Shrubs a bolt, an arrow or a thrown weapon flies through. Fine ones have no box at all (Fine.solids); a young oak's and the voxel
 ## ones' hang, as every crown does, on bodies of their own, which bear the meta SHOTS_PASS; whoever casts for a shot goes on past.
-const SHOTS_FLY_THROUGH: Array[String] = ["hazel", "hawthorn", "holly", "briar", "oak_young", "thicket", "juniper_low", "gorse", "maquis", "bay_shrub", "creosote_bush", "thornbush", "witch_bramble"]  # theme-lint: ok (a plant's name in biome_flora.json)
+const SHOTS_FLY_THROUGH: Array[String] = ["hazel", "hawthorn", "holly", "briar", "oak_young", "thicket", "juniper_low", "gorse", "maquis", "bay_shrub", "creosote_bush", "thornbush", "witch_bramble", "willow_bare"]  # theme-lint: ok (a plant's name in biome_flora.json)
 const SHOTS_PASS := &"shots_pass"
 
 ## Belorgard's shared variants as fine shaped meshes (world/nature/fine_flora.gd): form, palette groups, numbers.
@@ -188,8 +188,7 @@ func _chooser(design: RegionDesign) -> RegionFloraT:
 		region = _set_script().new()
 	var key := design.get_instance_id()
 	if not _choosers.has(key):
-		var land: Variant = design.get(&"home_land")
-		_choosers[key] = RegionFloraT.new(design, region.get(&"data"), 0, str(land) if land is String else "")
+		_choosers[key] = RegionFloraT.new(design, region.get(&"data"), 0, design.home_land)
 	var ch: RegionFloraT = _choosers[key]
 	_rmutex.unlock()
 	return ch

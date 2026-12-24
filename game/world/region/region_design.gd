@@ -31,6 +31,8 @@ const BLEND_MAX_M := 160.0            # the blend from Belorgard's border never 
 const BANK_M := 3.0                   # the bank eases into the channel over this distance past the nominal edge
 const FOOT_MAX_M := 300.0             # a shoulder of the mountains reaches at most this far in from the bounds
 const FOOT_CELL_M := 40.0             # the lattice of `_foot`
+const FOOT_RUN := 1.0                 # how fast the line the mountains' climb runs along may come in, a metre of ground
+const MIRE_RISE_M := 1.5              # the climb may come in over a mire's shore by this much, no more
 const GAP_STEP_M := 16.0              # a pass's or gorge's table: an entry every 16 m along it,
 const GAP_NT := 128                   # ... out past the far ring's corners
 const COVER_NEAR_M := 36.0            # Belorgard's ground cover and woods run on outside its border at least this far,
@@ -175,11 +177,13 @@ var settlement_knobs := {}
 ## What has befallen houses (settlement id, house id) -> "" or a state (TownMarks.variant_of; SettlementPlanner.apply_marks).
 ## Read once, on the thread that calls setup (the main one in the game).
 var variant_of := Callable()
+static var tool_sheer_foot := false    # for the test that plants the fault: shoulders that stop short as walls
+var home_land := ""                    # the land Belorgard's basin wears in this world's climate (HomeLand), "" its own meadow
 
 
 ## A plan for `seed_v` from default inputs (no session), or from a journey's settlements and overrides.
-static func make_plan(seed_v: int, settlements: Array = [], focus_id := 0, overrides: Dictionary = {}) -> Dictionary:
-	return RegionPlanner.plan(RegionPlanInputs.build(seed_v, settlements, focus_id, overrides))
+static func make_plan(seed_v: int, settlements: Array = [], focus_id := 0, overrides: Dictionary = {}, home_land := "?") -> Dictionary:
+	return RegionPlanner.plan(RegionPlanInputs.build(seed_v, settlements, focus_id, overrides, home_land))
 
 
 ## `p_plan`: a region plan (PLAN_FORMAT.md); empty makes one from the seed and default inputs.
@@ -192,6 +196,9 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	plan = p_plan if not p_plan.is_empty() else make_plan(p_seed)
 	assert(not plan.has("error"), "region plan: %s" % str(plan.get("error", "")))
 	assert(int(plan["version"]) == RegionPlan.VERSION)
+	home_land = String(plan["basin"]["biome"])
+	if home_land == "temperate_meadow":
+		home_land = ""
 	half = float(plan["bounds"]["half_m"])
 	skirt = float(plan["basin"]["skirt_m"])
 	page_max = int(ceil((half + EDGE_MARGIN_M - HALF_B) / RegionGrid.PAGE_M))
@@ -215,6 +222,7 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	_bel_h = bel.voxel_field.d_h
 	assert(_bel_h.size() == 513 * 513)
 	_gap_rays = []
+	_edge_ways = []
 	_gtab = PackedFloat64Array()
 	road_beds = {}
 	_lakes = PackedFloat64Array()
@@ -233,6 +241,7 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	setup_split["roads"] = (Time.get_ticks_usec() - t1) / 1000.0
 	t1 = Time.get_ticks_usec()
 	_lfk[K_LF_ON] = 1.0
+	_clear_mires()
 	_setup_lakes()
 	_setup_falls()
 	setup_split["lakes"] = (Time.get_ticks_usec() - t1) / 1000.0
@@ -533,7 +542,12 @@ func _setup_river() -> void:
 		# the river with it.
 		var gi := _add_gap(float(pts[a].x), float(pts[a].y), dx, dz, 22.0, 150.0, 0.94, 70.0, -1.0)
 		var w_end := float(hw[a])
-		for k in range(1, steps + 1):
+		_edge_ways.append([pts[a], Vector2(dx, dz), gi, s2[a], grade if end == 0 else -grade, w_end, false])
+		# One that leaves the bounds at a slant needs more of them to come past the pages' edge.
+		var more := steps
+		while more < steps + 24 and absf(float(pts[a].y) + dz * float(more) * 16.0 - dx * _gap_off(gi, float(more) * 16.0)) < ext + 32.0:
+			more += 1
+		for k in range(1, more + 1):
 			var d := float(k) * 16.0
 			var off := _gap_off(gi, d)
 			var px := float(pts[a].x) + dx * d + dz * off
@@ -565,6 +579,28 @@ func _setup_river() -> void:
 	for i in _rx.size():
 		river_spline.append(Vector2(_rx[i], _rz[i]))
 		river_widths.append(_rw[i])
+
+
+var _edge_ways: Array = []             # the river and the highroads where they leave the bounds: [point, direction out, gap, level, grade out, half width, a road]
+
+
+## Where the river and the highroads run beyond the open pages, for the far ring: [line of (x, z, the water's level), half width, is
+## it a road] each, from just inside the pages' edge to where the closing mountains stand. The design's own ground knows the river
+## only 96 m past the edge and a road 48 m.
+func ways_past_edge() -> Array:
+	var out: Array = []
+	for e: Array in _edge_ways:
+		var from: Vector2 = e[0]
+		var dir: Vector2 = e[1]
+		var line := PackedVector3Array()
+		for k in int(ceil((ext - half + RIM_FROM_M + 100.0) / 16.0)) + 1:
+			var d := float(k) * 16.0
+			var off := _gap_off(int(e[2]), d)
+			var at := Vector2(from.x + dir.x * d + dir.y * off, from.y + dir.y * d - dir.x * off)
+			if maxf(absf(at.x), absf(at.y)) > ext - 32.0:
+				line.append(Vector3(at.x, at.y, 0.0 if bool(e[6]) else _level_f(float(e[3]) + float(e[4]) * d)))
+		out.append([line, float(e[5]), e[6]])
+	return out
 
 
 ## Belorgard's own river above its falls. Its channel there is a dry bed in Belorgard's frozen cells (its own water
@@ -924,6 +960,8 @@ func _setup_foot() -> void:
 				if dd < cl:
 					cl = dd
 			_foot[j * _fn + i] = clampf(minf(want, inside - 110.0 + 1.5 * maxf(cl - 60.0, 0.0)), 0.0, FOOT_MAX_M)
+	if not tool_sheer_foot:
+		_ease_foot()
 	var src2 := _foot.duplicate()
 	var n := _fn
 	for j in n:
@@ -934,6 +972,90 @@ func _setup_foot() -> void:
 			var i1 := mini(i + 1, n - 1)
 			_foot[j * n + i] = (float(src2[j0 * n + i0]) + float(src2[j0 * n + i1]) + float(src2[j1 * n + i0]) + float(src2[j1 * n + i1])) * 0.0625 \
 				+ (float(src2[j0 * n + i]) + float(src2[j1 * n + i]) + float(src2[j * n + i0]) + float(src2[j * n + i1])) * 0.125 + float(src2[j * n + i]) * 0.25
+
+
+## A shoulder that stops short of a road or a hamlet went from nothing to its full reach within some 100 m, and the climb that
+## follows it stood there as a wall: 9 m up in 2 m. The way in from the bounds and the reach together (what the climb runs along)
+## may change by FOOT_RUN a metre at most; a shoulder is only ever held back for it, so it still keeps off all the plan put there.
+func _ease_foot() -> void:
+	var n := _fn
+	var near := FOOT_RUN * FOOT_CELL_M
+	var aslant := near * 1.41421356
+	var u := PackedFloat64Array()
+	u.resize(n * n)
+	for j in n:
+		for i in n:
+			u[j * n + i] = float(_foot[j * n + i]) + _out(_forg + float(i) * FOOT_CELL_M, _forg + float(j) * FOOT_CELL_M)
+	for back in 2:
+		for j1 in n:
+			var j := n - 1 - j1 if back == 1 else j1
+			var pj := j + 1 if back == 1 else j - 1
+			for i1 in n:
+				var i := n - 1 - i1 if back == 1 else i1
+				var pi := i + 1 if back == 1 else i - 1
+				var v := u[j * n + i]
+				if pi >= 0 and pi < n:
+					v = minf(v, u[j * n + pi] + near)
+				if pj >= 0 and pj < n:
+					v = minf(v, u[pj * n + i] + near)
+					if i > 0:
+						v = minf(v, u[pj * n + i - 1] + aslant)
+					if i < n - 1:
+						v = minf(v, u[pj * n + i + 1] + aslant)
+				u[j * n + i] = v
+	for j in n:
+		for i in n:
+			_foot[j * n + i] = maxf(u[j * n + i] - _out(_forg + float(i) * FOOT_CELL_M, _forg + float(j) * FOOT_CELL_M), 0.0)
+
+
+## A mire lies where its middle is clear of the climb, but it is up to 39 m wide on every side: where the climb came in over its
+## far shore the level water was cut into it and the climb stood behind as a wall of 17 m. The climb is held back there until
+## the whole mire is clear of it. Ground that is freed so may hold the next mire: asked again, three times over.
+func _clear_mires() -> void:
+	if _lfk[K_LF_ON] <= 0.0 or _lfk[K_MIRE_MAX] <= 0.0:
+		return
+	var mc := _lfk[K_MIRE_CELL]
+	var last := int(half / mc) + 1
+	for _again in 3:
+		var held := false
+		for mj in range(-last, last):
+			for mi in range(-last, last):
+				var mg := _hash2(mi, mj, seed_val + 511)
+				if mg >= _lfk[K_MIRE_MAX]:
+					continue
+				var mx := (float(mi) + 0.3 + 0.4 * _hash2(mi, mj, seed_val + 513)) * mc
+				var mz := (float(mj) + 0.3 + 0.4 * _hash2(mi, mj, seed_val + 515)) * mc
+				var from_edge := _out(mx, mz)
+				if absf(mx) > half - 160.0 or absf(mz) > half - 160.0 or from_edge < -(FOOT_MAX_M + 140.0):
+					continue
+				if _pool_centre(mx, mz)[3] <= mg:
+					continue
+				for _back in 12:
+					var most := 0.0
+					for q in 8:
+						var a := TAU * float(q) / 8.0
+						most = maxf(most, _rise(mx + cos(a) * mc * 0.3, mz + sin(a) * mc * 0.3))
+					if most <= MIRE_RISE_M:
+						break
+					if not _hold_foot(mx, mz, mc * 0.3 + FOOT_CELL_M, 25.0):
+						break
+					held = true
+		if not held:
+			return
+		if not tool_sheer_foot:
+			_ease_foot()
+
+
+## The climb's line held `by` metres further back at every node within `r` of a place; false when none was left to hold.
+func _hold_foot(x: float, z: float, r: float, by: float) -> bool:
+	var any := false
+	for j in range(maxi(int((z - r - _forg) / FOOT_CELL_M), 0), mini(int((z + r - _forg) / FOOT_CELL_M) + 2, _fn)):
+		for i in range(maxi(int((x - r - _forg) / FOOT_CELL_M), 0), mini(int((x + r - _forg) / FOOT_CELL_M) + 2, _fn)):
+			var was := float(_foot[j * _fn + i])
+			if was > 0.0 and Vector2(_forg + float(i) * FOOT_CELL_M - x, _forg + float(j) * FOOT_CELL_M - z).length() < r + FOOT_CELL_M:
+				_foot[j * _fn + i] = maxf(was - by, 0.0)
+				any = true
+	return any
 
 
 ## Region roads from the plan, Belorgard's own roads as Belorgard built them (their beds too), and each highroad
@@ -1034,7 +1156,15 @@ func _setup_roads() -> void:
 				dz = nz
 			# The pass winds, and the road with it.
 			var gi := _add_gap(float(pe.x), float(pe.y), dx, dz, 16.0, 96.0, 0.86, 80.0, -1.0)
-			for q in range(1, int(ceil((ext - half + 48.0) / 6.0)) + 1):
+			_edge_ways.append([pe, Vector2(dx, dz), gi, 0.0, 0.0, 3.0, true])
+			var qn := int(ceil((ext - half + 48.0) / 6.0))
+			for more in 40:                 # one that leaves at a slant needs more to come past the pages' edge
+				var last := float(qn) * 6.0
+				var lo := _gap_off(gi, last)
+				if maxf(absf(float(pe.x) + dx * last + dz * lo), absf(float(pe.y) + dz * last - dx * lo)) >= ext + 12.0:
+					break
+				qn += 1
+			for q in range(1, qn + 1):
 				var off := _gap_off(gi, float(q) * 6.0)
 				poly.append(Vector2(float(pe.x) + dx * float(q) * 6.0 + dz * off, float(pe.y) + dz * float(q) * 6.0 - dx * off))
 			if end == 1:
@@ -2487,7 +2617,8 @@ static func plan_for(session: Object, settlement_id: int, seed_v: int, opts: Dic
 			var lay := RegionLay.register(session)            # the numbers this journey's country was first laid from
 			if lay != null:
 				rows = lay.rows(RegionLay.key_of(seed_v, settlement_id), rows)
-			var p := make_plan(seed_v, rows, settlement_id, over)
+			var worn: Variant = session.get("home_land")
+			var p := make_plan(seed_v, rows, settlement_id, over, String(worn) if worn is String else "?")
 			if not p.has("error"):
 				return p
 			push_warning("region plan from the journey failed (%s); planning from the seed alone" % str(p["error"]))

@@ -281,6 +281,8 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 			plan.append([int(sch.get("wake", 6)), "inn", String(r["work"])])
 			plan.append([int(sch.get("home", 21)) + 2, "home", String(r["home"])])
 		elif not tday.is_empty() and String(r["work"]) != "" and stall_seller.has(String(r["id"])):
+			if int(sch.get("work_from", 7)) < int(tday["stall_from"]):
+				plan.append([int(sch.get("work_from", 7)), "work", String(r["work"])])      # the goods are fetched from the shop first
 			plan.append([int(tday["stall_from"]), "centre", String(stall_seller[String(r["id"])])])
 			plan.append([int(tday["stall_to"]), "work", String(r["work"])])
 			_evening(plan, r, inn_id, pc_pick, sch, seed, ent, rkey)
@@ -353,7 +355,7 @@ static func _name(culture: String, rule: String, seed: int, entity: int) -> Stri
 		if t.begins_with("<") and t.ends_with(">") and t.count("<") == 1:
 			rule = t.substr(1, t.length() - 2)
 		else:
-			return t.substr(0, 1).to_upper() + t.substr(1)
+			return HamletPeople.plain_name(t.substr(0, 1).to_upper() + t.substr(1))
 	var nm := HamletPeople.generate(culture, rule, seed, entity)
 	return nm if nm != "" else ("Ashby" if rule.begins_with("family") else "Tobin")
 

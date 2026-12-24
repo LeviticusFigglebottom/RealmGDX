@@ -261,8 +261,12 @@ func _exit_tree() -> void:
 
 func _process(dt: float) -> void:
 	if not active():
-		if not _base_regen.is_empty():
-			_restore_regen_all()
+		_accum += dt
+		if _accum >= SAMPLE_S:                  # needs off: only a shrine's blessing moves the hero's wind (cloud CT)
+			_accum = 0.0
+			var hero := _actor(_slot())
+			if hero != null:
+				_apply_effects(_slot(), hero)
 		if _readout.size() > 0:
 			_readout.clear()
 			_poke_hud()
@@ -311,7 +315,7 @@ func _sample_exertion(slot: int, a: RigActor, dt: float) -> void:
 func _env(slot: int, exertion: float) -> Dictionary:
 	var s := _session()
 	var in_dungeon := bool(host.get("_in_dungeon")) if host != null else false
-	var amb := 8.0 if in_dungeon else (float(s.weather_sim.ambient_temp_dc) / 10.0 if s.weather_sim != null else 12.0)
+	var amb := 8.0 if in_dungeon else ValleyOpenSky.thirst_c(host, WeatherActs.air_c(s))      # cloud WE: shade eases thirst
 	var rain := 0.0
 	if not in_dungeon and s.weather_sim != null and (s.weather_sim.weather_state in ["rain", "storm"]):
 		rain = clampf(float(s.weather_sim.precipitation_bps) / 10000.0, 0.0, 1.0)
@@ -324,11 +328,12 @@ func _env(slot: int, exertion: float) -> Dictionary:
 		"exertion": exertion,
 		"ambient_temp_c": amb,
 		"rain": rain,
+		"insulation": ValleyWeRoads.insulation_of(host, slot),      # cloud WE: his clothes keep off the cold
 		"in_water": bool(sst.get("in_water", false)),
 		"submersion": float(sst.get("submersion", 0.0)),
 		"near_hearth": near_h,
 		"hearth_strength": 1.5 if near_h else 0.0,
-		"biome_id": "temperate_meadow",
+		"biome_id": "underdeep" if in_dungeon else WeatherActs.land(s),      # cloud WE: the land he stands in (a fen's ague)
 		"wet_cold_dt_sec": 0.0,        # NeedsSim's wet and cold are stepped by the frame (LivingValley._process)
 		"tick": _tick_now(),
 		"settlement_id": maxi(1, s.active_settlement_id),
@@ -364,7 +369,7 @@ func drain_to_now(slot: int, resting: bool) -> Dictionary:
 	last_exertion = ex
 	_exert_sum[slot] = 0.0
 	_exert_t[slot] = 0.0
-	var env := _env(slot, ex)
+	var env := ValleySickness.chill_env(host, _env(slot, ex), resting, minutes)      # cloud WE: the winter fever
 	var left := float(minutes) / 60.0
 	while left > 0.0001:
 		var h := minf(left, MAX_STEP_H)
@@ -464,11 +469,13 @@ static func _shown_diseases(st: Dictionary) -> Array[String]:
 # ------------------------------------------------------------------ effects and readout
 
 ## The hero's stamina regenerates at the needs' pace (FullNeedsDiseaseSim.stamina_regen_mult), bounded to
-## [EFFECT_FLOOR, EFFECT_CEIL] of the hero's own rate. Untouched when the pace is normal.
+## [EFFECT_FLOOR, EFFECT_CEIL] of the hero's own rate, times a shrine's blessing while one runs (TownBlessing, cloud CT;
+## it holds in every needs mode). Untouched when the pace is normal.
 func _apply_effects(slot: int, a: RigActor) -> void:
 	if a.vitals == null:
 		return
-	var mult := clampf(pace_for(LoreSk.book(_session()), slot, float(_state(slot).get("stamina_regen_mult", 1.0))), EFFECT_FLOOR, EFFECT_CEIL)   # cloud SK
+	var mult := 1.0 if not active() else clampf(pace_for(LoreSk.book(_session()), slot, float(_state(slot).get("stamina_regen_mult", 1.0))), EFFECT_FLOOR, EFFECT_CEIL)   # cloud SK
+	mult *= TownBlessing.stamina_mult(host, slot)
 	if is_equal_approx(mult, 1.0):
 		_restore_regen(slot)
 		return
@@ -721,7 +728,7 @@ func try_interact(slot: int) -> bool:
 func _use(slot: int, kind: String) -> bool:
 	match kind:
 		"well":
-			drink(slot, true)
+			drink(slot, true, RealmLawLife.at_well(host, slot))      # cloud U laws: a water right asks its copper
 			return true
 		"river":
 			drink(slot, false)
@@ -736,13 +743,13 @@ func _use(slot: int, kind: String) -> bool:
 
 
 ## Water: the well is clean; the river is not (FullNeedsDiseaseSim may give the ague).
-func drink(slot: int, clean: bool) -> Dictionary:
+func drink(slot: int, clean: bool, law_line := "") -> Dictionary:
 	var s := _session()
 	if s == null or not active():
 		return {"ok": false}
 	drain_to_now(slot, false)
 	var r := s.submit_sim_command(slot, &"needs_consume", {"kind": "water", "amount": 60.0 if clean else 50.0, "tainted": not clean})
-	_toast(L["drank_well"] if clean else L["drank_river"])
+	_toast((L["drank_well"] if clean else L["drank_river"]) + (" " + law_line if law_line != "" else ""))
 	_after_drain(slot)
 	return r
 
@@ -770,12 +777,20 @@ func buy_meal(slot: int) -> Dictionary:
 		return {"ok": false, "error": "inactive"}
 	if not _charge(slot, MEAL_PRICE):
 		return {"ok": false, "error": "short", "line": L["short"]}
+	return {"ok": eat_meal(slot), "paid": MEAL_PRICE, "line": L["ate"]}
+
+
+## A hot meal and something to drink, whoever cooked it. True when it was eaten (needs are on).
+func eat_meal(slot: int) -> bool:
+	var s := _session()
+	if s == null or not active():
+		return false
 	drain_to_now(slot, false)
 	var r := s.submit_sim_command(slot, &"needs_consume", {"kind": "food", "nutrition": 70.0,
 		"cooked_buff": {"id": "hearty_stew", "label": "Hearty Stew", "stamina_bonus": 0.10, "warmth_bonus": 0.15, "remaining_hours": 6.0}})
 	s.submit_sim_command(slot, &"needs_consume", {"kind": "drink", "amount": 40.0})
 	_after_drain(slot)
-	return {"ok": bool(r.get("ok", false)), "paid": MEAL_PRICE, "line": L["ate"]}
+	return bool(r.get("ok", false))
 
 
 ## LivingValley.action_rest_tavern's hook: when the rest went through (the surfaces' rest count grew), the night is

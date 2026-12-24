@@ -46,7 +46,7 @@ func _run() -> void:
 		var own: Dictionary = data["variants"]
 		return String((own[v] if own.has(v) else VoxelOverworld.Bank.FINE_SPECS[v])["form"])
 	var leafy := func(v: String) -> bool:
-		return (form_of.call(v) in RegionFloraT.LEAFY or form_of.call(v) in FUNGI) and not v in HARDY and not v in ["birch_bare", "willow_bare"]
+		return (form_of.call(v) in RegionFloraT.LEAFY or form_of.call(v) in FUNGI) and not v in HARDY and not v in ["birch_bare", "birch_winter", "reed_winter", "willow_bare"]
 	# SN1
 	var stays: Array[String] = []
 	var as_of: Dictionary = fl.get(&"_snow_as")

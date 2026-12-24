@@ -33,6 +33,7 @@ extends RefCounted
 
 const SCHEMA_FORMAT := "realm-cartography-sim/1"
 const SCHEMA_VERSION := 1
+const LandOf := preload("res://world/region/land_of.gd")
 
 const GRID_W := 64
 const GRID_H := 64
@@ -428,6 +429,10 @@ func sync_from_chronicle(
 	if biome_palette_ids.is_empty():
 		biome_palette_ids = ["temperate_meadow", "mixed_forest", "pine_upland", "deepwood", "alpine", "lakeland"]
 
+	# The lands of this journey's climate (LandOf.told): the map says what the ground says.
+	var climate := String(opts.get("climate", ""))
+	var land_of: Callable = opts.get("land_of", Callable())
+
 	# 2. Load all 88 canonical POIs via PoiRegistry (strictly read-only)
 	var reg := poi_reg if poi_reg != null else PoiRegistry.new(world_seed, current_tick, true)
 	if reg.catalogue.is_empty():
@@ -517,7 +522,7 @@ func sync_from_chronicle(
 				if aidx < live_atlas.owner_grid.size():
 					faction_owner_grid[idx] = live_atlas.owner_grid[aidx] if is_land == 1 else 0
 
-				var b_pair := _assign_cell_biome_and_elevation(gx, gz, is_land, coarse_b)
+				var b_pair := _assign_cell_biome_and_elevation(gx, gz, is_land, coarse_b) if climate == "" else _land_cell(gx, gz, is_land, coarse_b, climate)
 				biome_idx_grid[idx] = int(b_pair[0])
 				elevation_grid[idx] = int(b_pair[1])
 				vantage_grid[idx] = 1 if (is_land == 1 and int(b_pair[1]) >= HILLTOP_ELEVATION_M) else 0
@@ -530,6 +535,9 @@ func sync_from_chronicle(
 			var cidx := cell_index(sx, sz)
 			# Ensure settlement sits cleanly on land
 			land_grid[cidx] = 1
+			var told := String(land_of.call(sid)) if land_of.is_valid() else ""
+			if told != "":
+				biome_idx_grid[cidx] = _palette_of(told)
 			var bid := biome_id_at(sx, sz)
 			settlements[sid] = {
 				"id": sid,
@@ -571,6 +579,26 @@ func sync_from_chronicle(
 		"road_count": road_links.size(),
 		"state_hash": state_hash(),
 	}
+
+
+## A land's number in the palette; one the registry does not list (a land of the country) gets the next.
+func _palette_of(land: String) -> int:
+	var i := biome_palette_ids.find(land)
+	if i < 0:
+		biome_palette_ids.append(land)
+		i = biome_palette_ids.size() - 1
+	return i
+
+
+## A cell as the Chronicle's own map has it, seen in the world's climate: its class says the land and how high it may lie.
+@warning_ignore("integer_division")
+func _land_cell(gx: int, gz: int, is_land: int, n: int, climate: String) -> Array:
+	var land := LandOf.of_class(n, climate)
+	if is_land == 0 or land == "":
+		return [0, 0]
+	var ridge := (_smooth_int_noise(gx, gz, 12, 11) * 65 + _smooth_int_noise(gx + 19, gz + 7, 6, 23) * 35) / 100   # 0..1000
+	var h: Array = LandOf.heights(n)
+	return [_palette_of(land), int(h[0]) + ridge * (int(h[1]) - int(h[0])) / 1000]
 
 
 ## Deterministic pure-integer terrain relief & canonical biome index mapping.
@@ -1074,6 +1102,7 @@ func explore_step(player_slot: int, gx: int, gz: int, opts: Dictionary = {}) -> 
 	var new_settlements: Array[Dictionary] = []
 	var codex_unlocked: Array[String] = []
 
+	var quiet := bool(opts.get("quiet", false))      # the survey a slot starts with is not news he walked to
 	var disc_biomes: Dictionary = sl["discovered_biomes"]
 	for bid: String in _sorted_str_keys(touched_biomes):
 		if not disc_biomes.has(bid):
@@ -1085,7 +1114,8 @@ func explore_step(player_slot: int, gx: int, gz: int, opts: Dictionary = {}) -> 
 				)
 				if bool(cres.get("ok", false)) and not bool(cres.get("already_discovered", false)):
 					codex_unlocked.append(String(cres["entry_id"]))
-			_emit_discovery_toast(player_slot, 0, "New country on your map: %s." % bid.replace("_", " "))
+			if not quiet:
+				_emit_discovery_toast(player_slot, 0, "New country on your map: %s." % bid.replace("_", " "))
 
 	var disc_lms: Dictionary = sl["discovered_landmarks"]
 	var disc_pois: Dictionary = sl["discovered_pois"]
@@ -1104,7 +1134,8 @@ func explore_step(player_slot: int, gx: int, gz: int, opts: Dictionary = {}) -> 
 				)
 				if bool(pres.get("ok", false)) and not bool(pres.get("already_discovered", false)):
 					codex_unlocked.append(String(pres["entry_id"]))
-			_emit_discovery_toast(player_slot, 0, "You have found %s. It is marked on your map." % String(lm["name"]))
+			if not quiet:
+				_emit_discovery_toast(player_slot, 0, "You have found %s. It is marked on your map." % String(lm["name"]))
 
 	var disc_setls: Dictionary = sl["discovered_settlements"]
 	for sid: int in _sorted_int_keys(settlements):
@@ -1121,9 +1152,10 @@ func explore_step(player_slot: int, gx: int, gz: int, opts: Dictionary = {}) -> 
 				)
 				if bool(hres.get("ok", false)) and not bool(hres.get("already_discovered", false)):
 					codex_unlocked.append(String(hres["entry_id"]))
-			_emit_discovery_toast(player_slot, sid, "%s is on your map now. Some %d souls live there." % [
-				String(st_d["name"]), int(st_d.get("population", 0))
-			])
+			if not quiet:
+				_emit_discovery_toast(player_slot, sid, "%s is on your map now. Some %d souls live there." % [
+					String(st_d["name"]), int(st_d.get("population", 0))
+				])
 
 	command_history.append({
 		"op": "carto_explore_step",

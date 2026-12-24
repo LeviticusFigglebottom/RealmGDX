@@ -87,6 +87,7 @@ var _rk := 1.0                                # REACH of the preset in force
 var _nature: NatureDesign = null
 var _winter_kinds := {}                      # what stands over snow (data `winter`), as a set
 var _basin := "temperate_meadow"
+var _winter := false      # the basin lies under deep snow
 var _climate := false                 # Belorgard has another climate's ground: its colours come from the look's table too
 var bloom: BloomMap = null                      # the flowers beyond the reach of the plants, in the tint of the ground
 var _build_task := -1
@@ -108,6 +109,7 @@ func setup(p_overworld: VoxelOverworld, p_region: RegionPager, p_seed: int, basi
 	if &"home_land" in p_overworld and String(p_overworld.get(&"home_land")) != "":
 		_basin = String(p_overworld.get(&"home_land"))          # another climate lies on Belorgard
 		_climate = true
+		_winter = bool(preload("res://world/region/home_land.gd").wear(_basin).get("winter", false))
 	_nature = NatureDesign.new(p_seed)
 	var raw: Variant = ThemeData.load_json(REL)
 	_data = raw if raw is Dictionary else {}
@@ -230,7 +232,6 @@ func _process(dt: float) -> void:
 	if not is_visible_in_tree():
 		return
 	if bloom != null and overworld != null:
-		# signal_fit: ok home_ground_material comes with worldgen's join; till then the ground has one material
 		bloom.tick(dt, [(overworld.call(&"home_ground_material") if overworld.has_method(&"home_ground_material") else overworld.terrain_material()), region.get(&"_page_mat") if is_instance_valid(region) else null])
 	var focus: Array[Vector3] = focus_fn.call() if focus_fn.is_valid() else ([] as Array[Vector3])
 	if focus.is_empty():
@@ -729,7 +730,6 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 	step = CELL / float(n)
 	var design: RegionDesign = region.design if is_instance_valid(region) else null
 	var look: RegionBiomeLook = region.look if is_instance_valid(region) and (not home or _climate) else null
-	# signal_fit: ok home_look comes with worldgen's join; till then home has the temperate look
 	if home and _climate and not is_instance_valid(look) and overworld.has_method(&"home_look"):
 		look = overworld.call(&"home_look")              # the country is closed: Belorgard's climate has a table of its own
 	var snowy := is_instance_valid(look) and look.snow_from < INF
@@ -844,7 +844,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 					continue
 				if tomb.y > 0.0 and hab != "shore" and NatureDesign.h2(gi, gj, sal + 11) < 0.55 * tomb.y:
 					kind = "asphodel"
-				if kind == "":
+				if kind == "" or (home and _winter and not _winter_kinds.has(kind)):
 					continue
 				if path2 < 0.9 and hab == "forest":
 					continue

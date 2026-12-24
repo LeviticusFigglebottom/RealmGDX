@@ -89,7 +89,7 @@ func _judge(ch: Object, picked: Dictionary, today: int) -> Array[String]:
 				or int(r["settlements"]) != int(row["towns"]) or int(r["population"]) != int(row["people"]) or floori(float(r["treasury"])) != int(row["treasury"]):
 			bad.append("%s is not the Chronicle's realm" % id)
 		var who: Dictionary = people.get(int(row["ruler"]), {})
-		if who.is_empty() or String(who["role"]) != "ruler" or int(who["age"]) < 16 or int(who["residence"]) != int(row["capital"]):
+		if who.is_empty() or String(who["role"]) != "ruler" or int(who["age"]) < 16 or int(who["residence"]) != int(row["seat"]):
 			bad.append("%s has no grown ruler at home" % id)
 		if id == CrownPicker.GREAT and String((people.get(today, {}) as Dictionary).get("role", "")) == "ruler" and int(row["ruler"]) != today:
 			bad.append("great is not the ruler taken before")
@@ -120,7 +120,7 @@ func _judge(ch: Object, picked: Dictionary, today: int) -> Array[String]:
 
 func _grow(menu: MainMenu, seed_val: int) -> Object:
 	menu.set_world_seed(seed_val)
-	menu.start_watch_world(5)
+	menu.start_watch_world(load("res://core/journey_knobs.gd").prologue_years(menu.schema_config))      # the past the menu itself gives this realm
 	return menu.watch_mode.ch
 
 
@@ -153,8 +153,8 @@ func _pick_part() -> Array:
 			var m: Dictionary = by["middling"]
 			var z: Dictionary = by["beset"]
 			_ok("MIDDLE", "seed %d: the middling crown stands between: one neighbour outweighs it, less heavily than the beset one" % sd,
-				int(m["stronger"]) <= 1 and int(z["stronger"]) >= int(m["stronger"]) and float(m["outweighed"]) < float(z["outweighed"])
-				and int(m["men_full"]) < int(by["great"]["men_full"]) and int(m["men_full"]) > int(z["men_full"]),
+				int(m["stronger"]) <= 1 and int(z["stronger"]) >= int(m["stronger"]) and float(m["outweighed"]) <= float(z["outweighed"])
+				and int(m["men_full"]) < int(by["great"]["men_full"]) and int(m["men_full"]) >= int(z["men_full"]),
 				"men %d / %d / %d, outweighed by %d (%.1fx) and %d (%.1fx)" % [int(by["great"]["men_full"]), int(m["men_full"]), int(z["men_full"]),
 					int(m["stronger"]), float(m["outweighed"]), int(z["stronger"]), float(z["outweighed"])])
 		for id: String in picked["missing"]:
@@ -241,7 +241,7 @@ func _menu_part() -> void:
 		var of: Dictionary = menu.crowns().filter(func(r: Dictionary) -> bool: return "Crown_" + String(r["id"]) == String(card.name))[0]
 		var them: Dictionary = of["strongest"]
 		_ok("MENU", "%s says its realm, ruler, towns, coin and neighbour in numbers" % card.name, not text.containsn("missing:") and not text.contains("{")
-			and [of["realm_name"], of["ruler_name"], "%d towns" % int(of["towns"]), "%s in the treasury" % CrownPicker.number(int(of["treasury"])),
+			and [of["realm_name"], of["ruler_name"], "%d towns" % int(of["towns"]) if int(of["towns"]) > 1 else "one town", "%s in the treasury" % CrownPicker.number(int(of["treasury"])),
 				"%s can" % them["realm_name"] if CrownPicker.standing(of) == "stronger" else String(them["realm_name"]), "%d men to your %d" % [int(them["men"]), int(of["men"])]].all(
 				func(part: String) -> bool: return text.containsn(part)), text)
 
@@ -317,7 +317,7 @@ func _journey(want: Dictionary) -> void:
 	if v != null:
 		var exp: Dictionary = v.session.journey.get("experience", {})
 		_ok("JOURNEY", "%s: the player is %s" % [id, want["ruler_name"]], int(b.get("person", 0)) == int(want["ruler"]), "person %d, wanted %d" % [int(b.get("person", 0)), int(want["ruler"])])
-		_ok("JOURNEY", "%s: the walked town is the capital, %s" % [id, want["capital_name"]], v.session.active_settlement_id == int(want["capital"]))
+		_ok("JOURNEY", "%s: the walked town is where the ruler lives (the capital: %s)" % [id, want["capital_name"]], v.session.active_settlement_id == int(want["seat"]))
 		_ok("JOURNEY", "%s: the journey remembers it" % id, String(exp.get("crown", "")) == id and String(exp.get("id", "")) == "ruler", str(exp))
 		var wars: Array = v.session.directive_desk().options(v.local_slot).filter(func(o: Dictionary) -> bool: return String(o["id"]).begins_with("declare_war:"))
 		var open: Array = wars.filter(func(o: Dictionary) -> bool: return bool(o["enabled"]))

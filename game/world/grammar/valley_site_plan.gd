@@ -8,6 +8,7 @@ extends RefCounted
 
 const Grammar := preload("res://world/grammar/world_grammar.gd")
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
+const HomeDwellers := preload("res://world/grammar/home_dwellers.gd")
 
 ## Pad radius (m) and pad ground per vignette type.
 const VIGNETTE_PAD := {
@@ -67,6 +68,14 @@ const WATERING: Array = [
 	[Vector2(-75.1, 1.7), 0.6, F.Mat.GRAVEL, 0.35, 0.7], [Vector2(-75.2, 2.6), 0.8, F.Mat.MUD, 0.35, 0.7]]
 ## Those of them that came with the natural slopes: an older ground is made without them.
 const SINCE_SLOPES: Array[Vector2] = [Vector2(-76.5, 2.1), Vector2(-87.4, 11.6), Vector2(-87.2, 12.3), Vector2(-86.9, 13.0), Vector2(-86.6, 13.7), Vector2(-86.3, 14.4), Vector2(-86.0, 15.2), Vector2(-85.9, 16.1)]
+## And what came with F.RACE_REV: from the washing stones on under the arch to the watering place (the bank stood steep below the vault
+## there, and who swam in under the bridge had no way up: test_out_of_the_water, (-69.4, 5.9)), and the foot of the miller's way, down to
+## the bed the race no longer fills up: in plate he stood under it and got no further (its place 7).
+const SINCE_RACE: Array = [
+	[Vector2(-74.9, 3.5), 0.4, F.Mat.MUD, 0.35, 0.5], [Vector2(-74.9, 4.3), 0.4, F.Mat.MUD, 0.35, 0.5], [Vector2(-74.9, 5.1), 0.4, F.Mat.MUD, 0.35, 0.5], [Vector2(-74.9, 5.9), 0.4, F.Mat.MUD, 0.35, 0.5], [Vector2(-74.9, 6.7), 0.4, F.Mat.MUD, 0.35, 0.5], [Vector2(-74.9, 7.5), 0.4, F.Mat.MUD, 0.35, 0.5], [Vector2(-74.9, 8.3), 0.4, F.Mat.MUD, 0.35, 0.5], [Vector2(-74.9, 8.9), 0.4, F.Mat.MUD, 0.35, 0.5],
+	[Vector2(-85.0, 16.8), 0.7, F.Mat.GRAVEL, -0.9, 0.8], [Vector2(-84.2, 17.5), 0.7, F.Mat.GRAVEL, -1.4, 0.9]]
+## The washing stones an older ground has as steps up the bank south of the bridge: that bank is laid as a slope now, and walked.
+const TILL_RACE: Array[Vector2] = [Vector2(-76.9, 1.9), Vector2(-76.5, 2.1), Vector2(-76.1, 2.3)]
 ## Levelled standing places on the natural slopes for things that must stand near a certain spot (ValleyGroundedProps): the bank is
 ## too steep there for a level foot. [place, radius or half extents, ground, apron, height over the water
 ## or none: the ground's own]: the ferry landing beside the jetty's landward end, the Flagon's
@@ -252,15 +261,20 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 		if moved < 2.0:
 			extra_pads.append([at, 0.5, F.Mat.LUSH, wl + 2.1, Vector2.ZERO, 1.3])
 	slopes = landscape.land_rev >= F.SLOPES_REV
+	var newest := landscape.land_rev >= F.RACE_REV
+	if newest:                                             # the river's bank south of the stone bridge falls evenly to the shore: it broke off there in blocks two metres high
+		extra_pads.append([Vector2(-78.6, 2.0), 0.3, -1, wl + 2.9, Vector2.ZERO, 5.0, false, 0.75])
 	for wp: Array in watering(landscape.land_rev):
 		extra_pads.append([wp[0], wp[1], wp[2], wl + float(wp[3]), Vector2.ZERO, wp[4], true])
+	if newest:                                             # under the arch the path runs along one straight cut in the bank: the round pads bit a saw's edge into it
+		extra_pads.append([Vector2(-75.375, 6.0), 0.0, F.Mat.MUD, wl + 0.35, Vector2(0.625, 3.25), 0.001, true])
 	for k in RACE.size() - 1:
 		# Cut as overlapping scoops, a bank sloping up on each side; the wheel's own stone channel is laid after.
 		var len := RACE[k].distance_to(RACE[k + 1])
 		for q in int(ceil(len / 1.0)):
 			var t := float(q) / ceilf(len)
 			var rp := RACE[k].lerp(RACE[k + 1], t)
-			if k > 4 and landscape.sample_height(rp.x, rp.y) < wl - 0.9:
+			if (k > 4 or (newest and not _on_road_bank(rp))) and landscape.sample_height(rp.x, rp.y) < wl - 0.9:
 				continue                                  # the pond is deeper here already
 			extra_pads.append([rp, maxf(lerpf(RACE_HALF[k], RACE_HALF[k + 1], t) - 0.45, 0.3), -1, wl - 1.0, Vector2.ZERO, 2.8 if k < 5 else 1.7])
 	# The road's own bed round the bend, level from verge to verge, or to the quay where that stands nearer: the river's bank, the pads
@@ -292,6 +306,9 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 			extra_pads.append([wa.lerp(wb, wt), 0.0, F.Mat.FLAG, wl + float(MILL_WALL[k][1]), Vector2(MILL_WALL_R, MILL_WALL_R), 0.001])      # no apron: a rim cell between wall and bed kept the bed's sand, a bite with a yellow block in it
 	# The landing on the weir, level with its crest: where a traveller stands to look at the mill (test_landmarks_dry: 14 m before it).
 	extra_pads.append([MILL_LANDING, 0.0, F.Mat.FLAG, wl + 0.5, Vector2(1.5, 1.25), 0.001])
+	# On to the weir's bend: between the two lay a notch a metre wide with sides too steep to stand on (test_out_of_the_water, (-86.8, 24.5)).
+	if landscape.land_rev >= F.RACE_REV:
+		extra_pads.append([Vector2(-91.0, 22.75), 0.0, F.Mat.FLAG, wl + 0.5, Vector2(1.0, 0.75), 0.001])
 	# Its steps down into the pond, a quarter metre each: a swimmer's feet hang 1.07 m under the water (test_dry_after_water).
 	for k in 7:
 		extra_pads.append([MILL_LANDING + Vector2(0.5, 1.5 + 0.5 * k), 0.0, F.Mat.FLAG, wl + 0.25 * float(1 - k), Vector2(0.75, 0.25), 0.001])
@@ -317,6 +334,11 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 	_boundaries()
 	_bridge_verge(landscape)
 	sites.assign(sites.filter(func(st: Dictionary) -> bool: return not CLEARED_FOR_WALKING.has(String(st["id"]))))
+	var homes := HomeDwellers.all()
+	for st: Dictionary in sites:
+		if homes.get(String(st["id"])) is Dictionary and String(st["kind"]) == "structure":
+			st["home"] = homes[String(st["id"])]          # who its inside is furnished for (the walls stay the seed's)
+	ThemeTown.apply(self)      # B5: what stands here under a theme with a town of its own (nothing for the default theme)
 
 
 ## Life at the square's edges and along the four lanes out of town (round three: the hamlet reference is denser):
@@ -406,8 +428,19 @@ func _town_fringe() -> void:
 		town_trees.append({"pos": (t[0] as Vector2).snapped(Vector2(0.25, 0.25)), "variant": String(t[1])})
 
 
+## Whether the road's bank (ROAD_BANK, and its turf halfway down) lies over `p`: the race is cut through it there, however deep the bare
+## land under it is. Without that the wheel stood dry (test_water, 2).
+func _on_road_bank(p: Vector2) -> bool:
+	for ep: Array in extra_pads:
+		if int(ep[2]) == F.Mat.LUSH and ep[4] == Vector2.ZERO and float(ep[5]) >= 1.3 and p.distance_to(ep[0]) < float(ep[1]) + float(ep[5]):
+			return true
+	return false
+
+
 ## WATERING as a ground of that number has it.
 static func watering(land_rev: int) -> Array:
+	if land_rev >= F.RACE_REV:
+		return WATERING.filter(func(w: Array) -> bool: return not TILL_RACE.has(w[0])) + SINCE_RACE
 	return WATERING if land_rev >= F.SLOPES_REV else WATERING.filter(func(w: Array) -> bool: return not SINCE_SLOPES.has(w[0]))
 
 
@@ -436,6 +469,7 @@ const MOVED_GROUND: Dictionary[int, Dictionary] = {
 		Vector2i(-16, 128): "03d50cde6: the same, and the stair under the arch (-2.25 to 0 m)",
 	},
 	2: {},                               # the natural slopes: a journey begun before them keeps its cells (ValleySession.home_land_rev)
+	3: {},                               # the mill race no longer cut into the pond's own bed, the bank and the path by the stone bridge: the same
 }
 const BARROW_STAIR_REV := 1            # the number the stair in the barrow's mouth came with
 

@@ -15,6 +15,10 @@ const PART := "rhythm"
 const SALT_MARKET := 0x7201
 const SALT_OBS := 0x7210
 const SALT_STALL := 0x7230
+const SALT_KEPT := 0x7300
+const _JourneyKnobs := preload("res://core/journey_knobs.gd")
+const HOLIDAYS := "culture.holiday_density"
+const OBSERVANCES := "culture.minor_observances"
 const N_RHYTHM := 0x31
 const FX_PAY := "coin"  # theme-lint: ok (TownLife effect key, TownCatalog.EFFECT_KEYS)
 
@@ -65,7 +69,7 @@ static func _clock() -> Dictionary:
 ## feast_name, rest_day, curfew (bool), curfew_from (hour or -1), hours {kind: {open, close[, shut]}} (only the kinds
 ## the rhythm changes; TownModel.hours_of lays them over a kind's crisis hours), bell (rung this hour or ""), bells
 ## [{id, hour, words}], watch {shift, words, posts, kinds, change}, season, day_of_year, culture}.
-static func day_of(seed: int, town: Dictionary, day: int, hour: float, crises: Array = []) -> Dictionary:
+static func day_of(seed: int, town: Dictionary, day: int, hour: float, crises: Array = [], year_shift := 0) -> Dictionary:
 	var d := doc()
 	var cid := String(town.get("culture", ""))
 	if cid == "" or _culture(cid).is_empty():
@@ -74,7 +78,7 @@ static func day_of(seed: int, town: Dictionary, day: int, hour: float, crises: A
 	var cal: Dictionary = d.get("calendar", {}) as Dictionary
 	var dpy := maxi(1, int(cal.get("days_per_year", 360)))
 	var dps := maxi(1, int(cal.get("days_per_season", 90)))
-	var doy := posmod(day, dpy) + 1
+	var doy := posmod(day + year_shift, dpy) + 1      # cloud WE: a journey begun in another season has its feasts there too
 	var si := clampi((doy - 1) / dps, 0, 3)
 	var seasons: Array = cal.get("seasons", []) as Array
 	var season := String(seasons[si]) if si < seasons.size() else ""
@@ -166,13 +170,54 @@ static func market_offset(seed: int, town: Dictionary) -> int:
 	return RealmRng.draw_int_range(seed, int(town.get("entity", 0)), RealmRng.STREAM_TWN_LIFE, SALT_MARKET, N_RHYTHM, 0, every - 1)
 
 
+## New Journey's rules on feast days, laid on the town's record (`feast_rules`) for the pure core; the record as it is
+## when the journey says nothing of them.
+static func with_feast_rules(town: Dictionary, ov: Dictionary) -> Dictionary:
+	if not ov.has(HOLIDAYS) and not ov.has(OBSERVANCES):
+		return town
+	var out := town.duplicate()
+	out["feast_rules"] = {"holidays": clampf(float(ov.get(HOLIDAYS, 1.0)), 0.0, 2.0), "observances": clampf(float(ov.get(OBSERVANCES, 1.0)), 0.0, 2.0)}
+	return out
+
+
 ## The feast at the town on `day` ({id, name, from: holiday|observance} or {}): the culture's calendar holidays whose
 ## activities include a feast's, then the observances in feast.observances the culture keeps (one day in their cycle,
 ## drawn per town).
 static func feast_of(seed: int, town: Dictionary, cid: String, day: int, doy: int) -> Dictionary:
+	var fd: Dictionary = doc().get("feast", {}) as Dictionary
+	if String(town.get("feast_kept", "")) == "none":          # hunger, siege or fire (TownFeast): no feast this year, nor a fair
+		return {}
+	var hol := holiday_on(cid, doy, seed, town)
+	var often := float((town.get("feast_rules", {}) as Dictionary).get("observances", 1.0))
+	if not hol.is_empty():
+		return {"id": hol.id, "name": hol.name, "from": "holiday"}
+	if TownCatalog.tier_index(String(town.get("tier", "village"))) < TownCatalog.tier_index(String(fd.get("observance_tier_min", "village"))):
+		return {}
+	if often <= 0.0:                                 # culture.minor_observances: how often the small feast days come round
+		return {}
+	var weights: Dictionary = (_observances().get("culture_weights", {}) as Dictionary).get(cid, {}) as Dictionary
+	var cyc: Dictionary = _observances().get("cycle_days", {}) as Dictionary
+	var i := 0
+	for o_v: Variant in (fd.get("observances", []) as Array):
+		var oid := String(o_v)
+		i += 1
+		if float(weights.get(oid, 0)) <= 0.0:
+			continue
+		var n := maxi(1, int(round(float(maxi(1, int(cyc.get(oid, 14)))) / often)))
+		var off := RealmRng.draw_int_range(seed, int(town.get("entity", 0)), RealmRng.STREAM_TWN_LIFE, SALT_OBS + i, N_RHYTHM, 0, n - 1)
+		if posmod(day, n) == off:
+			return {"id": oid, "name": _obs_name(oid, cid), "from": "observance"}
+	return {}
+
+
+## The culture's calendar holiday with a feast's activities on day-of-year `doy` (1-based): {id, name, lean (what it is
+## called in a hungry year, "" when the culture has no word), nth (0 on its first day)} or {}.
+static func holiday_on(cid: String, doy: int, seed := 0, town: Dictionary = {}) -> Dictionary:
 	var d := doc()
-	var fd: Dictionary = d.get("feast", {}) as Dictionary
-	var acts: Array = fd.get("activities", []) as Array
+	if cid == "" or _culture(cid).is_empty():
+		cid = String(d.get("default_culture", ""))
+	var acts: Array = (d.get("feast", {}) as Dictionary).get("activities", []) as Array
+	var holidays := float((town.get("feast_rules", {}) as Dictionary).get("holidays", 1.0))
 	var cal: Dictionary = d.get("calendar", {}) as Dictionary
 	var dpy := maxi(1, int(cal.get("days_per_year", 360)))
 	var cw: Dictionary = _culture_words(cid).get("holidays", {}) as Dictionary
@@ -187,25 +232,16 @@ static func feast_of(seed: int, town: Dictionary, cid: String, day: int, doy: in
 		var anchor: Dictionary = h.get("anchor", {}) as Dictionary if h.get("anchor", null) is Dictionary else {}
 		if not fun or String(anchor.get("type", "")) != "season":
 			continue
+		# culture.holiday_density: at 0 the core holidays alone, up to 1 a part of the others (each kept or not for good),
+		# above it every holiday goes on longer.
+		if holidays < 1.0 and not bool(h.get("core", false)) and RealmRng.draw_f01(seed, int(town.get("entity", 0)), RealmRng.STREAM_TWN_LIFE, SALT_KEPT + RealmRng.hash_string(String(h.get("id", ""))) % 1000, N_RHYTHM) >= holidays:
+			continue
 		var start := anchor_day(anchor, dpy, int(cal.get("days_per_season", 90)))
-		var dur := maxi(1, int(h.get("duration_days", 1)))
+		var dur := maxi(1, int(round(float(maxi(1, int(h.get("duration_days", 1)))) * maxf(1.0, holidays))))
 		if posmod(doy - start, dpy) < dur:
 			var hid := String(h.get("id", ""))
-			return {"id": hid, "name": String((cw.get(hid, {}) as Dictionary).get("name", hid)), "from": "holiday"}
-	if TownCatalog.tier_index(String(town.get("tier", "village"))) < TownCatalog.tier_index(String(fd.get("observance_tier_min", "village"))):
-		return {}
-	var weights: Dictionary = (_observances().get("culture_weights", {}) as Dictionary).get(cid, {}) as Dictionary
-	var cyc: Dictionary = _observances().get("cycle_days", {}) as Dictionary
-	var i := 0
-	for o_v: Variant in (fd.get("observances", []) as Array):
-		var oid := String(o_v)
-		i += 1
-		if float(weights.get(oid, 0)) <= 0.0:
-			continue
-		var n := maxi(1, int(cyc.get(oid, 14)))
-		var off := RealmRng.draw_int_range(seed, int(town.get("entity", 0)), RealmRng.STREAM_TWN_LIFE, SALT_OBS + i, N_RHYTHM, 0, n - 1)
-		if posmod(day, n) == off:
-			return {"id": oid, "name": _obs_name(oid, cid), "from": "observance"}
+			var words: Dictionary = cw.get(hid, {}) as Dictionary
+			return {"id": hid, "name": String(words.get("name", hid)), "lean": String(words.get("lean_name", "")), "nth": posmod(doy - start, dpy)}
 	return {}
 
 
@@ -277,6 +313,12 @@ static func curb(h: Dictionary, from: int, until: int) -> Dictionary:
 # ------------------------------------------------------------------ TownLife's part
 
 ## The town's rhythm now (TownLife.rhythm_at): today's day_of for `sid`, cached for the hour.
+## The days the calendar's season stands off the plain count of days (time.start_season).
+static func year_shift(s: Object) -> int:
+	var ws := WeatherActs.sim_of(s)
+	return ws._season_offset * WeatherClimateSim.DAYS_PER_SEASON if ws != null else 0
+
+
 func rhythm_at(tl: Object, lv: Node, sid: String) -> Dictionary:
 	if tl == null or lv == null:
 		return {}
@@ -288,13 +330,21 @@ func rhythm_at(tl: Object, lv: Node, sid: String) -> Dictionary:
 	var crises: Array = tl.call(&"crises_at", lv, sid) as Array
 	var s: Object = lv.get(&"session")
 	var seed := TownLife._seed(s)
-	var key := "%d:%s:%d:%d:%s" % [seed, sid, day, int(floor(hour)), ",".join(PackedStringArray(crises))]
+	var tf := TownFeast.at(s, day) if sid == TownLife.VALLEY_SID and s != null else {}
+	var kept := String(tf.get("kept", "")) if String(tf.get("near", "")) == "today" else ""
+	var ov: Dictionary = _JourneyKnobs.overrides_of(s) if s != null else {}
+	var key := "%d:%s:%d:%d:%s:%s:%s:%s" % [seed, sid, day, int(floor(hour)), ",".join(PackedStringArray(crises)), kept, ov.get(HOLIDAYS), ov.get(OBSERVANCES)]
 	if key == _cache_key:
 		return _cache
 	if String(town.get("culture", "")) == "" and s != null and s.has_method(&"settlement_culture"):
 		town = town.duplicate()
 		town["culture"] = String(s.call(&"settlement_culture"))
-	_cache = day_of(seed, town, day, hour, crises)
+	town = with_feast_rules(town, ov)
+	if kept != "":
+		town = town.duplicate()
+		town["feast_kept"] = kept
+	_cache = day_of(seed, town, day, hour, crises, year_shift(s))
+	_cache["feast_kept"] = kept if String(_cache.get("feast_from", "")) == "holiday" else ""
 	_cache_key = key
 	return _cache
 
@@ -311,7 +361,7 @@ func tick(tl: Object, lv: Node, _dt: float) -> void:
 	if floori(now / 60.0) == floori(_last_min / 60.0):
 		_last_min = now
 		return
-	var town: Dictionary = tl.call(&"town_of", lv, TownLife.VALLEY_SID) as Dictionary
+	var town: Dictionary = with_feast_rules(tl.call(&"town_of", lv, TownLife.VALLEY_SID) as Dictionary, _JourneyKnobs.overrides_of(lv.get(&"session") as Object) if lv.get(&"session") is Object else {})
 	if town.is_empty():
 		_last_min = now
 		return
@@ -335,6 +385,9 @@ func tick(tl: Object, lv: Node, _dt: float) -> void:
 	if s == null or (TownLifeLog.of(s).slot(slot)["biz"] as Dictionary).is_empty():
 		return
 	var hud: Variant = lv.get(&"hud")
+	var vis: Object = (tl.get(&"handlers") as Dictionary).get("visitors", null)
+	if String(ring["id"]) == "dusk" and vis != null and String(vis.call(&"eve_line", tl, lv)) != "":
+		ring["words"] = vis.call(&"eve_line", tl, lv)      # the evening before a market: one line, not two
 	if hud is Object and hud != null and (hud as Object).has_method(&"show_toast") and String(ring.get("words", "")) != "":
 		(hud as Object).call(&"show_toast", String(ring["words"]))
 
@@ -372,7 +425,7 @@ func extra_choices(tl: Object, lv: Node, biz: Dictionary, _st: Dictionary) -> Ar
 	var fd: Dictionary = (d.get("feast", {}) as Dictionary).get("act", {}) as Dictionary
 	if String(rh.get("feast", "")) != "" and kid in (fd.get("kinds", []) as Array):
 		var id := "%s:feast:%s" % [PART, String(biz["bid"])]
-		var cost := int(fd.get("cost", 0))
+		var cost := feast_cost(fd, String(rh.get("feast_kept", "")) == "rich")
 		var why := _why_not(rec, id, day, cost, TownLife.money_of(s, slot))
 		return [{"id": id, "text": TownModel.fill(String(fd.get("label", "")), {"feast": String(rh.get("feast_name", "")), "cost": cost, "money": money_w}),
 			"enabled": why == "", "hint": String(fd.get("hint", "")) if why == "" else why}]
@@ -383,6 +436,11 @@ func extra_choices(tl: Object, lv: Node, biz: Dictionary, _st: Dictionary) -> Ar
 		return [{"id": id2, "text": TownModel.fill(String(md.get("label", "")), {"market": String(rh.get("market_name", ""))}),
 			"enabled": why2 == "", "hint": String(md.get("hint", "")) if why2 == "" else why2}]
 	return []
+
+
+## A seat at the feast: `cost_rich` in a year of plenty, when the town pays for the most of it.
+static func feast_cost(fd: Dictionary, rich: bool) -> int:
+	return int(fd.get("cost_rich", fd.get("cost", 0))) if rich else int(fd.get("cost", 0))
 
 
 static func _why_not(rec: Dictionary, id: String, day: int, cost: int, money: int) -> String:
@@ -396,18 +454,19 @@ static func _why_not(rec: Dictionary, id: String, day: int, cost: int, money: in
 
 ## The effects of joining the feast or working the stall (pure): {effects, text}. `day` picks the line; the stall's
 ## takings are drawn for the slot, the business and the day.
-static func act_effects(seed: int, slot: int, biz: Dictionary, what: String, day: int) -> Dictionary:
+static func act_effects(seed: int, slot: int, biz: Dictionary, what: String, day: int, rich := false) -> Dictionary:
 	var d := doc()
 	var eff: Array = []
 	var text := ""
 	if what == "feast":
 		var fd: Dictionary = (d.get("feast", {}) as Dictionary).get("act", {}) as Dictionary
-		if int(fd.get("cost", 0)) > 0:
-			eff.append({FX_PAY: -int(fd["cost"])})
+		var cost := feast_cost(fd, rich)
+		if cost > 0:
+			eff.append({FX_PAY: -cost})
 		for k: String in ["eat", "drink", "buff", "friend", "fame"]:
 			if fd.has(k):
 				eff.append({k: fd[k]})
-		var ts: Array = fd.get("texts", []) as Array
+		var ts: Array = fd.get("texts_rich" if rich and fd.has("texts_rich") else "texts", []) as Array
 		text = String(ts[posmod(day + int(biz.get("index", 0)), ts.size())]) if not ts.is_empty() else ""
 	elif what == "market":
 		var md: Dictionary = (d.get("market", {}) as Dictionary).get("act", {}) as Dictionary
@@ -440,8 +499,10 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 	var s: Object = lv.get(&"session")
 	var slot := TownLife._slot(lv)
 	var day := TownLife.today(lv)
-	var res := act_effects(TownLife._seed(s), slot, biz, what, day)
+	var res := act_effects(TownLife._seed(s), slot, biz, what, day,
+		String(rhythm_at(tl, lv, String(biz.get("sid", ""))).get("feast_kept", "")) == "rich")
 	var st: Dictionary = tl.call(&"state_of", lv, biz) as Dictionary
+	tl.call(&"_pass_time", lv, 60)            # an hour at the stall, or at the feast's tables
 	var applied: Array = tl.call(&"apply_effects", lv, biz, st, res["effects"]) as Array
 	TownLifeLog.of(s).set_biz(slot, String(biz["bid"]), st)
 	var rec := TownLifeLog.of(s).part(slot, PART)

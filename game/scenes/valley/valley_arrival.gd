@@ -207,7 +207,11 @@ func _process(dt: float) -> void:
 		return
 	_ask_t += dt
 	if _ask_t >= ASK_AFTER_S:
+		# A card may stand open this very second (envoys, a fight): the question waits for it, and is never lost (cloud PR).
+		var o := ValleyOrientation.of(host)
+		if not o.ask_road_choice() and o.has_question():
+			_ask_t = 0.0
+			return
 		_asked = true
-		ValleyOrientation.of(host).ask_road_choice()
 		set_process(false)
 		set_process_input(false)

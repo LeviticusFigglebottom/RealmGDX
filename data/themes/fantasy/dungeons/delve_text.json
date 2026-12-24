@@ -62,7 +62,7 @@
   "charge": "Old hands say a storm's touch undoes what is below.",
   "sanctity": "Old hands ask a blessing before they go there: what is below cannot bear one."
  },
- "rumour_site": "{name}, the {poi} by {near},",
+ "rumour_site": "{name}, by {near},",
  "danger_plain": [
   "nothing a careful soul need fear",
   "a fair fight for one who knows a blade",
@@ -76,24 +76,24 @@
  "captors": ["grave_robbers", "cult", "bandits", "smugglers", "goblins"],
  "defeat": {
   "dragged_out": {
-   "wake": "{who} came down after you and dragged you out by the collar. You wake at the mouth of the {site}, hurting but whole.",
-   "journal": "I fell in the {site}. {who} came down after me and dragged me out.",
-   "rumour": "They say {who} hauled a fallen delver out of the {site} by the collar."
+   "wake": "{who} came down after you and dragged you out by the collar. You wake at the mouth of {site}, hurting but whole.",
+   "journal": "I fell in {site}. {who} came down after me and dragged me out.",
+   "rumour": "They say {who} hauled a fallen delver out of {site} by the collar."
   },
   "found_by_passerby": {
-   "wake": "A charcoal-burner from {near} found you at the mouth of the {site} and bound your hurts. You owe them for it.",
-   "journal": "I fell in the {site}. A stranger from {near} found me at the mouth and patched me up, for a price.",
-   "rumour": "They say one of ours found a delver half dead at the mouth of the {site}."
+   "wake": "A charcoal-burner from {near} found you at the mouth of {site} and bound your hurts. You owe them for it.",
+   "journal": "I fell in {site}. A stranger from {near} found me at the mouth and patched me up, for a price.",
+   "rumour": "They say one of ours found a delver half dead at the mouth of {site}."
   },
   "robbed_at_mouth": {
-   "wake": "You come to at the mouth of the {site}. Something dragged you up and threw you out, and your purse is lighter.",
-   "journal": "I fell in the {site} and woke at its mouth, robbed.",
-   "rumour": "They say the {site} spat out a delver, robbed to the skin."
+   "wake": "You come to at the mouth of {site}. Something dragged you up and threw you out, and your purse is lighter.",
+   "journal": "I fell in {site} and woke at its mouth, robbed.",
+   "rumour": "They say {site} spat out a delver, robbed to the skin."
   },
   "taken_prisoner": {
-   "wake": "The {captors} kept you in the dark for most of a day. In the small hours you worked loose and crawled out of the {site}.",
-   "journal": "I fell in the {site} and was held there by the {captors}. I got out in the night.",
-   "rumour": "They say the {captors} of the {site} took a delver alive, and the delver got away."
+   "wake": "The {captors} kept you in the dark for most of a day. In the small hours you worked loose and crawled out of {site}.",
+   "journal": "I fell in {site} and was held there by the {captors}. I got out in the night.",
+   "rumour": "They say the {captors} of {site} took a delver alive, and the delver got away."
   }
  },
  "captor_words": {
@@ -105,5 +105,5 @@
  },
  "captor_default": "dwellers",
  "passer_default": "a passer-by",
- "deed_title": "Fallen in the {site}"
+ "deed_title": "Fallen in {site}"
 }

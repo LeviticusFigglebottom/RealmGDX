@@ -160,6 +160,8 @@ static func body_mods(b: SkillBook, player_slot: int) -> Dictionary:
 		var v := b.fx(player_slot, "athletics." + k)
 		if not is_equal_approx(v, 1.0):
 			out[k] = v
+	if b.fx(player_slot, "athletics.act_climb") >= 1.0:
+		out["climb"] = true                 # cloud SK act: RigActor._step_up
 	return out
 
 

@@ -293,7 +293,7 @@ static func live_crises(ch: Object, id: int) -> Variant:
 		if owner != 0 and ch.has_method(&"get_realm_policy"):
 			at_war = int((ch.call(&"get_realm_policy", owner) as Dictionary).get("wars", 0)) > 0
 		var out := crises_of_reasons(TownPressure.from_settlement(row, at_war)["reasons"] as Array)
-		if bool(row.get("plague", false)) and not ("plague" in out):   # the province's sickness (no term of the mood)
+		if bool(row.get("plague", false)) and not ("plague" in out):   # (a theme whose sizes.json does not name it)
 			out.append("plague")
 		return out
 	return null

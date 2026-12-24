@@ -80,6 +80,18 @@
       ],
       "consumer": "game/world/wild/places/valley_places.gd",
       "doc": "metres added to how close you must come to find a wild place (16 m + this)"
+    },
+    "scouting.act_ambush": {
+      "op": "add",
+      "min": 0.0,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "act": "card:road",
+      "consumer": "game/world/wild/wild_encounters.gd",
+      "token": "scouting.act_ambush",
+      "doc": "a choice on the road's card, before outlaws: lie in wait for an hour and fall on them; now and then they hear him (WildEncounters.sk_choices)"
     }
   },
   "perks": [
@@ -87,6 +99,7 @@
       "id": "scouting_1a",
       "tier": 1,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "scouting.walk_reveal_mult",
@@ -99,6 +112,7 @@
       "id": "scouting_1b",
       "tier": 1,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "scouting.find_m_add",
@@ -111,6 +125,7 @@
       "id": "scouting_2a",
       "tier": 2,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "scouting.lookout_mult",
@@ -123,10 +138,16 @@
       "id": "scouting_2b",
       "tier": 2,
       "side": "b",
+      "kind": "act",
       "effects": [
         {
           "key": "scouting.encounter_rate_mult",
           "value": 0.75,
+          "scope": "self"
+        },
+        {
+          "key": "scouting.act_ambush",
+          "value": 1.0,
           "scope": "self"
         }
       ]
@@ -135,6 +156,7 @@
       "id": "scouting_3a",
       "tier": 3,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "scouting.odds_add",
@@ -147,6 +169,7 @@
       "id": "scouting_3b",
       "tier": 3,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "scouting.walk_reveal_mult",
@@ -159,6 +182,7 @@
       "id": "scouting_4a",
       "tier": 4,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "scouting.encounter_rate_mult",
@@ -171,6 +195,7 @@
       "id": "scouting_4b",
       "tier": 4,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "scouting.lookout_mult",
@@ -183,6 +208,7 @@
       "id": "scouting_5a",
       "tier": 5,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "scouting.find_m_add",
@@ -200,6 +226,7 @@
       "id": "scouting_5b",
       "tier": 5,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "scouting.odds_add",
@@ -212,6 +239,7 @@
       "id": "scouting_6a",
       "tier": 6,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "scouting.lookout_mult",
@@ -229,6 +257,7 @@
       "id": "scouting_6b",
       "tier": 6,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "scouting.encounter_rate_mult",
@@ -241,6 +270,7 @@
       "id": "scouting_7a",
       "tier": 7,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "scouting.odds_add",
@@ -253,6 +283,7 @@
       "id": "scouting_7b",
       "tier": 7,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "scouting.find_m_add",
@@ -265,6 +296,7 @@
       "id": "scouting_8a",
       "tier": 8,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "scouting.walk_reveal_mult",
@@ -277,6 +309,7 @@
       "id": "scouting_8b",
       "tier": 8,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "scouting.encounter_rate_mult",
@@ -289,6 +322,7 @@
       "id": "scouting_9a",
       "tier": 9,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "scouting.lookout_mult",
@@ -301,6 +335,7 @@
       "id": "scouting_9b",
       "tier": 9,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "scouting.odds_add",
@@ -313,6 +348,7 @@
       "id": "scouting_10a",
       "tier": 10,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "scouting.walk_reveal_mult",
@@ -330,6 +366,7 @@
       "id": "scouting_10b",
       "tier": 10,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "scouting.encounter_rate_mult",

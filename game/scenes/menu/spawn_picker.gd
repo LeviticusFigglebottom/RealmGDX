@@ -35,6 +35,9 @@ const CULTURE_NAMES_BY_STYLE := {
 
 var _cultures_ordered: Array[Dictionary] = []
 var _biomes_by_id: Dictionary = {}
+const LandOf := preload("res://world/region/land_of.gd")
+## (settlement id, the Chronicle's word) -> the land it stands in, "" while that is not known (JourneyPlaces.land_of).
+var land_of := Callable()
 
 # Strictly per-slot state maps (MULTIPLAYER_READY.md: never a single global player!)
 var _slot_settlement: Dictionary = {}
@@ -169,6 +172,9 @@ func inspect_settlements(ch: Object) -> Array[Dictionary]:
 		var biome_raw := String(prov.get("biome", "temperate_meadow"))
 		var biome_id := _normalize_biome_id(biome_raw)
 		var biome_label := _biome_display_name(biome_id, biome_raw)
+		if land_of.is_valid():
+			biome_id = String(land_of.call(sid, biome_raw))
+			biome_label = LandOf.name_of(biome_id)
 
 		var site_desc: Dictionary = ch.get_site_descriptor(sid)
 		var culture_idx := int(site_desc.get("culture", 0))
@@ -323,7 +329,8 @@ func generate_backgrounds(ch: Object, settlement_id: int, player_slot: int) -> D
 	if notables.size() >= 2:
 		second_notable_name = String((notables[1] as Dictionary).get("name", ruler_name))
 
-	var hook_event := "Founded as a %s in %s under %s." % [founding_lbl, biome_lbl, realm_name]
+	var in_land := " in %s" % biome_lbl if biome_lbl != "" else ""      # not known yet: nothing is said of it
+	var hook_event := "Founded as a %s%s under %s." % [founding_lbl, in_land, realm_name]
 	if not recent_evs.is_empty():
 		hook_event = String((recent_evs[0] as Dictionary).get("display", hook_event))
 
@@ -374,8 +381,8 @@ func generate_backgrounds(ch: Object, settlement_id: int, player_slot: int) -> D
 		var sk := String(top_sit["kind"]).replace("_", " ")
 		bg1_title = "Witness to %s's %s" % [sname, sk.capitalize()]
 		bg1_hook = "Active %s in %s (%s stage, %dd clock)" % [sk, sname, String(top_sit["stage"]), int(top_sit["days_remaining"])]
-		bg1_summary = "You arrived in %s just as a %s gripped the %s streets under %s. Locals turn to anyone sharp enough to act before the town's clock runs out." % [
-			sname, sk, biome_lbl.to_lower(), realm_name
+		bg1_summary = "You arrived in %s just as a %s gripped the %sstreets under %s. Locals turn to anyone sharp enough to act before the town's clock runs out." % [
+			sname, sk, biome_lbl.to_lower() + " " if biome_lbl != "" else "", realm_name
 		]
 		bg1_gear = ["Traveller's Cloak", "Short Blade", "Waxed Satchel", "Road Chalk"]
 		bg1_coin = 30
@@ -423,12 +430,12 @@ func generate_backgrounds(ch: Object, settlement_id: int, player_slot: int) -> D
 	))
 
 	# ---- Background 3: Culture & Biome Kin Origin
-	var bg3_title := "%s Scout of %s" % [culture_name, biome_lbl]
-	var bg3_hook := "%s traditions in %s (%s, pop %s)" % [
-		culture_name, biome_lbl, String(dossier["tier_label"]), MenuFormat.format_int_commas(int(dossier["population"]))
+	var bg3_title := "%s Scout%s" % [culture_name, " of %s" % biome_lbl if biome_lbl != "" else ""]
+	var bg3_hook := "%s traditions%s (%s, pop %s)" % [
+		culture_name, in_land, String(dossier["tier_label"]), MenuFormat.format_int_commas(int(dossier["population"]))
 	]
-	var bg3_summary := "Born to %s kin on the edge of %s, you know every trail, water-hole, and ruin surrounding %s. Your distant tie to %s still opens doors inside the settlement." % [
-		culture_name, biome_lbl, sname, primary_notable_name
+	var bg3_summary := "Born to %s kin%s, you know every trail, water-hole, and ruin surrounding %s. Your distant tie to %s still opens doors inside the settlement." % [
+		culture_name, " on the edge of %s" % biome_lbl if biome_lbl != "" else "", sname, primary_notable_name
 	]
 	var bg3_coin := 26 + MenuFormat.pick_index(seed_base + ":bg3coin", 18)
 	var bg3_gear: Array[String] = ["Hunting Bow", "Flint & Tinder", "Weathered Boots", "%s Cloak" % culture_name]
@@ -462,7 +469,7 @@ func generate_backgrounds(ch: Object, settlement_id: int, player_slot: int) -> D
 	elif prosp >= 0.60:
 		bg4_title = "Hedge-Acolyte of %s" % sname
 		bg4_summary = "Prosperous %s drew wandering scholars and hearth-mages across %s, and you traded chores for half a primer of elemental craft. You carry dry tinder, chalk, and stubborn curiosity." % [
-			sname, biome_lbl
+			sname, biome_lbl if biome_lbl != "" else "the country"
 		]
 		bg4_gear = ["Runed Ash Staff", "Reagent Pouch", "Copper Chime", "Linen Robe"]
 		bg4_skills = {"Pyre": 18, "Rime": 14, "Lore": 20}
@@ -947,7 +954,8 @@ func _build_settlement_roster_card(d: Dictionary, assigned_slots: Array, interac
 	sw.custom_minimum_size = Vector2(10, 14)
 	top.add_child(sw)
 	top.add_child(_make_label("%s (%s)" % [String(d["name"]), String(d["tier_label"])], 13, Color("#ece4d4")))
-	top.add_child(_make_pill(String(d["biome_label"]), Color("#2e3c2d"), Color("#e8f2e4")))
+	if String(d["biome_label"]) != "":
+		top.add_child(_make_pill(String(d["biome_label"]), Color("#2e3c2d"), Color("#e8f2e4")))
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(sp)
@@ -1092,7 +1100,7 @@ func _build_background_card(bg: Dictionary, selected: bool, accent: Color, playe
 		)
 		top.add_child(sel_btn)
 
-	vb.add_child(_make_label("%s  (%s, %s)" % [String(bg["character_name"]), String(bg["culture"]), String(bg["biome"])], 12, Color("#d4b47a")))
+	vb.add_child(_make_label("%s  (%s)" % [String(bg["character_name"]), ", ".join([String(bg["culture"]), String(bg["biome"])].filter(func(w: String) -> bool: return w != ""))], 12, Color("#d4b47a")))
 	vb.add_child(_make_label(String(bg["summary"]), 11, Color("#ece4d4"), true))
 	vb.add_child(_make_label("History: %s" % String(bg["history_hook"]), 11, Color("#c7bca7"), true))
 

@@ -51,7 +51,8 @@ const QUIVER_AT := Vector3(-4.1, 1.4, -0.6)     # vox from the hips joint: the q
 const QUIVER_LEAN := 24.0                       # degrees
 const FIST_DROP := RigPhysique.FIST
 ## Shield mount on the left forearm, from the elbow joint (voxels): the middle of the forearm's outer face.
-const SHIELD_MOUNT := Vector3(0.75, -1.9, 0.0)
+## 23 December: the pad in its hollow lies on the sleeve and the loops go round the arm (it stood 7 cm off, its straps in the air).
+const SHIELD_MOUNT := Vector3(-0.40, -1.9, 0.0)
 ## The shield sling (lead's ruling 12-18): while the bow is drawn or the staff is held for casting, a strapped shield
 ## (kite, heater) hangs on the back, face out, its top edge below the helmet's rim, on a strap across the chest; a
 ## buckler stays on the left fist for the staff and hangs at the left of the belt for the bow. It goes back to the arm
@@ -96,6 +97,7 @@ var _tick_posed := -1
 var _skin_last: Array[Transform3D] = []   # P1 perf: what the skeleton holds now (sync_skin sets only what moved)
 var fade := 0.0          # 0 solid .. 1 gone (rig_voxel.gdshader `fade`): the largest any asker wants
 var _fade_asks := {}     # asker key (a player slot) -> amount
+var marks := Vector4.ZERO   # soot, frost, rot, light on the bare skin (BodyMarks; shaders/include/body_marks.gdshaderinc)
 var figure: FigureModel  # the sculpted body (null: the coarse meshes are drawn)
 var _job: FigureModel.Job
 var _full := false       # the 1/64 m meshes are the ones on the skins
@@ -207,6 +209,9 @@ func _notification(what: int) -> void:
 		if _job != null:
 			FigureModel.abandon(_job)
 			_job = null
+		if _strap_job != null:
+			FigureModel.abandon(_strap_job)
+			_strap_job = null
 		if _skeleton.is_valid():
 			RenderingServer.free_rid(_skeleton)
 			_skeleton = RID()
@@ -228,6 +233,7 @@ func _rebake() -> void:
 	if figure != null and _figure_skins():
 		_show_all()
 		sync_skin()
+		_seat_gear()
 		return
 	var groups := {}                 # layers -> [parts]
 	for i in RigParts.BONES.size():
@@ -259,6 +265,10 @@ func _add_skin(sk: MeshInstance3D, layers: int) -> void:
 		_attach_skeleton(sk)
 	if fade > 0.0:
 		sk.set_instance_shader_parameter(&"fade", fade)
+	if marks != Vector4.ZERO:
+		sk.set_instance_shader_parameter(&"body_marks", marks)
+	if pallor > 0.0:
+		sk.set_instance_shader_parameter(&"pallor", pallor)
 
 
 # ---------- the sculpted figure ----------
@@ -281,6 +291,7 @@ func _layer_groups() -> Dictionary:
 func _figure_skins() -> bool:
 	var c := figure.sculpt.cloth()
 	_cloth = null
+	long_skirt = not c.is_empty() and float(c.measures[2]) < (c.legs as PackedVector3Array)[1].y - 0.12
 	if not c.is_empty():
 		_cloth = ClassDB.instantiate(&"FigureCloth")
 		_cloth.call(&"set_shape", c.measures, c.legs)
@@ -585,6 +596,10 @@ func _hands_step() -> void:
 	var off := held(&"weapon_l")
 	if off != null and off.get_parent() != null and off.get_parent().name in ["shield_back", "buckler_belt"]:
 		off = null                       # slung: the hand is free
+	if main != null and main.has_meta(&"in_hand"):
+		main = null                      # put away (_stow_step)
+	if off != null and off.has_meta(&"in_hand"):
+		off = null
 	if main != null and main.get_meta(&"gear_mount", &"") == &"weapon_l":
 		off = main                       # a bow: carried in the main slot, held in the left fist
 		main = null
@@ -808,6 +823,15 @@ func _sync_script(dt: float) -> void:
 	_skin_dirty = false
 
 
+func hilt_at_left() -> bool:
+	for n: StringName in [&"arms_hip", &"stow_hip"]:
+		var at := sockets.get(n) as Node3D
+		if at != null and at.get_child_count() > 0:
+			return true
+	return false
+
+
+var long_skirt := false           # its hem is well below the knee: his legs are not seen
 var _cloth: RefCounted            # FigureCloth: the skirts' panels, when this person wears any
 var _cloth_on := true
 var _was_at := Vector3.INF
@@ -837,6 +861,11 @@ func _skirt_step(g: Array[Transform3D], moved: int, dt: float) -> void:
 
 ## Hair, beards and cloaks: each is a weight on a string that wants to hang where it was cut, is slower than the body and
 ## feels the ground pull. A turn of the head, a step, a run and a breath of wind are all in it.
+const PINNED := 0.02                 # rad
+static var CLOAK_LOW := FigureOps.bone_index(&"cloak_low")
+var _pinned := false                 # something hangs across his back
+
+
 func _sway_step(g: Array[Transform3D], moved: int, dt: float) -> void:
 	if _sway.is_empty():
 		return
@@ -869,6 +898,8 @@ func _sway_step(g: Array[Transform3D], moved: int, dt: float) -> void:
 		var dir := (rest + off).normalized()
 		var r0 := rest.normalized()
 		var ang := acos(clampf(r0.dot(dir), -1.0, 1.0))
+		if _pinned and b == CLOAK_LOW:       # what is strapped over it holds the cloak to his back
+			ang = minf(ang, PINNED)
 		var now := Transform3D.IDENTITY
 		if ang > 0.002:
 			var ax := r0.cross(dir).normalized()
@@ -947,6 +978,9 @@ func set_pose(pose: Dictionary, far := false) -> void:
 		_gear_ik(pose[&"gear_ik"])
 		_in_gear_ik = false
 	_sling_step()
+	_swing_hung()
+	_arm_off_hilt()
+	_arm_off_back()
 
 
 ## The same sums in script (the library's are FigureBones.pose).
@@ -1003,6 +1037,7 @@ func _make_sling_sockets(boxes: Dictionary) -> void:
 		sb.name = "shield_back"
 		sb.position = Vector3(tb.get_center().x, tb.end.y - SLING_DROP * S, tb.position.z - SLING_GAP * S)
 		sb.basis = Basis(Vector3.UP, PI)
+		sb.set_meta(&"seat", sb.position)
 		(bones[&"torso"] as Node3D).add_child(sb)
 		sockets[&"shield_back"] = sb
 	if boxes.has(&"hips") and not sockets.has(&"buckler_belt"):
@@ -1017,74 +1052,504 @@ func _make_sling_sockets(boxes: Dictionary) -> void:
 
 ## The strap of a slung shield: a flat band laid on the drawn body from the back of the left shoulder over it, down across
 ## the chest and round the right of the waist to the back again. (One straight box before: its end stood up off the shoulder.)
-func _make_strap(m: Mesh) -> MeshInstance3D:
-	var tb := m.get_aabb()
-	var pts := PackedVector3Array()
-	for k in m.get_surface_count():
-		pts.append_array(m.surface_get_arrays(k)[Mesh.ARRAY_VERTEX])
-	# How far out the body stands at a height and place across it, on its front (+1) or its back (-1).
-	var skin := func(x: float, y: float, face: float) -> float:
-		var best := -INF
-		for p: Vector3 in pts:
-			if absf(p.x - x) < 1.3 * S and absf(p.y - y) < 1.3 * S:
-				best = maxf(best, p.z * face)
-		return (best if best > -INF else (tb.end.z if face > 0.0 else -tb.position.z)) * face
-	var top := Vector2(tb.get_center().x + tb.size.x * 0.27, tb.end.y - 0.9 * S)
-	var low := Vector2(tb.position.x + 0.7 * S, tb.position.y + 1.4 * S)
-	var line: Array[Vector3] = []
-	for f: float in [0.45, 0.0]:
-		var q := top.lerp(low, f)
-		line.append(Vector3(q.x, q.y, float(skin.call(q.x, q.y, -1.0))))
-	var over := -INF
-	for p: Vector3 in pts:
-		if absf(p.x - top.x) < 0.9 * S:
-			over = maxf(over, p.y)
-	line.append(Vector3(top.x, over, tb.get_center().z))
-	for i in 6:
-		var q := top.lerp(low, float(i) / 5.0)
-		line.append(Vector3(q.x, q.y, float(skin.call(q.x, q.y, 1.0))))
-	line.append(Vector3(tb.position.x, low.y - 0.3 * S, tb.get_center().z))
-	line.append(Vector3(low.x + 0.6 * S, low.y, float(skin.call(low.x, low.y, -1.0))))
-	var mid := tb.get_center()
+func _make_strap() -> MeshInstance3D:
+	var strap := MeshInstance3D.new()
+	strap.name = "SlingStrap"
+	strap.visible = false
+	strap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	strap.set_meta(&"on", figure.get_instance_id() if figure != null else 0)
+	if _strap_job != null:
+		FigureModel.abandon(_strap_job)
+		_strap_job = null
+	if figure != null:
+		_strap_job = StrapJob.new()
+		_strap_job.rd = desc.duplicate()
+		_strap_job.joint = rest[&"upper_arm_l"]
+	elif meshes.has(&"torso"):
+		var tris := (meshes[&"torso"] as MeshInstance3D).mesh.get_faces()
+		_band_on(strap, _strap_band(tris, rest[&"upper_arm_l"]))
+	return strap
+
+
+static func _band_on(strap: MeshInstance3D, band: PackedVector3Array) -> void:
+	if band.is_empty():
+		return
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var wide := 0.5 * S
-	var rows: Array = []
-	for i in line.size():
-		var along := (line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]).normalized()
-		var out := line[i] - mid
-		out -= along * out.dot(along)
-		out = out.normalized()
-		var side := along.cross(out)
-		var c := line[i] + out * 0.14 * S
-		rows.append([c - side * wide, c + side * wide, c - side * wide + out * 0.2 * S, c + side * wide + out * 0.2 * S])
-	for i in rows.size() - 1:
-		var a: Array = rows[i]
-		var b: Array = rows[i + 1]
-		for quad: Array in [[a[2], a[3], b[3], b[2]], [a[0], a[2], b[2], b[0]], [a[3], a[1], b[1], b[3]]]:
-			for v: int in [0, 1, 2, 0, 2, 3]:
-				st.add_vertex(quad[v])
+	for v in band:
+		st.add_vertex(v)
 	st.generate_normals()
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = SLING_STRAP
 	mat.roughness = 0.9
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	st.set_material(mat)
-	var strap := MeshInstance3D.new()
-	strap.name = "SlingStrap"
 	strap.mesh = st.commit()
-	strap.visible = false
-	strap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return strap
+
+
+## The band for the trunk as it is drawn. To bake the trunk and go through its triangles is a tenth of a second: on a worker,
+## while his hand is still on its way to his shoulder.
+class StrapJob extends FigureModel.Job:
+	var joint: Vector3                   # the left shoulder's
+	var band := PackedVector3Array()
+
+	func run() -> void:
+		model = FigureModel.new()
+		if not model.sculpt.plan(rd):
+			return
+		var a: Array = model.bone_arrays(&"torso")
+		if a.is_empty():
+			return
+		var verts: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var tris := verts
+		if a[Mesh.ARRAY_INDEX] is PackedInt32Array and not (a[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
+			tris = PackedVector3Array()
+			for i: int in a[Mesh.ARRAY_INDEX] as PackedInt32Array:
+				tris.append(verts[i])
+		band = VoxelRig._strap_band(tris, joint)
+		model = null
+
+
+var _strap_job: StrapJob
+
+
+static func _strap_band(tris: PackedVector3Array, joint: Vector3) -> PackedVector3Array:
+	var band := PackedVector3Array()
+	var foot := INF
+	for p: Vector3 in tris:
+		foot = minf(foot, p.y)
+	var top := Vector2(joint.x * 0.74, joint.y + 0.5 * S)      # between the collar and the shoulder's joint
+	# (a cloak hangs from the same bone, wider and to the knees: the strap goes round the ribs)
+	var low := Vector2(0.0, maxf(foot + 1.4 * S, 1.2 * S))
+	for p: Vector3 in tris:
+		if absf(p.y - low.y) < 1.3 * S and p.z > -0.5 * S:
+			low.x = minf(low.x, p.x)
+	# A taut strap lies where a plane from that shoulder to the ribs of the other side cuts him, and goes straight over his
+	# hollows: the hull of the cut, over the strap's whole breadth.
+	var way := (low - top).normalized()
+	var across := Vector3(-way.y, way.x, 0.0)
+	var from := Vector3(top.x, top.y, 0.0)
+	var along := Vector3(way.x, way.y, 0.0)
+	var most := (low - top).length() + 0.15 * S
+	var wide := 0.5 * S
+	var cut := PackedVector2Array()
+	for i in range(0, tris.size(), 3):
+		var da := (tris[i] - from).dot(across)
+		var db := (tris[i + 1] - from).dot(across)
+		var dc := (tris[i + 2] - from).dot(across)
+		if minf(da, minf(db, dc)) > wide or maxf(da, maxf(db, dc)) < -wide:
+			continue
+		var d: Array[float] = [da, db, dc]
+		for k in 3:
+			var a := tris[i + k]
+			var b := tris[i + (k + 1) % 3]
+			var x := d[k]
+			var y := d[(k + 1) % 3]
+			if absf(x) <= wide:
+				cut.append(Vector2((a - from).dot(along), a.z))
+			for edge: float in [-wide, 0.0, wide]:
+				if (x < edge) != (y < edge):
+					var q := a.lerp(b, (edge - x) / (y - x))
+					cut.append(Vector2((q - from).dot(along), q.z))
+	for i in cut.size():
+		cut[i].x = minf(cut[i].x, most)
+	var ring := PackedVector2Array()
+	for q in Geometry2D.convex_hull(cut):
+		if ring.is_empty() or q.distance_to(ring[-1]) > 0.012:
+			ring.append(q)
+	if ring.size() > 2 and ring[0].distance_to(ring[-1]) <= 0.012:
+		ring.remove_at(ring.size() - 1)
+	if ring.size() < 3:
+		return band
+	var rows: Array[PackedVector3Array] = []
+	var middle := Vector2.ZERO
+	for q in ring:
+		middle += q / ring.size()
+	for i in ring.size() + 1:
+		var q := ring[i % ring.size()]
+		var t := ((q - ring[(i - 1 + ring.size()) % ring.size()]).normalized() + (ring[(i + 1) % ring.size()] - q).normalized()).normalized()
+		var n := Vector2(t.y, -t.x)
+		if n.dot(q - middle) < 0.0:
+			n = -n
+		var out := along * n.x + Vector3(0.0, 0.0, n.y)
+		var c := from + along * q.x + Vector3(0.0, 0.0, q.y) + out * 0.06 * S
+		rows.append(PackedVector3Array([c - across * wide, c + across * wide, c - across * wide + out * 0.18 * S, c + across * wide + out * 0.18 * S]))
+	for i in rows.size() - 1:
+		var a := rows[i]
+		var b := rows[i + 1]
+		band.append_array([a[2], a[3], b[3], a[2], b[3], b[2]])
+		band.append_array([a[0], a[2], b[2], a[0], b[2], b[0]])
+		band.append_array([a[3], a[1], b[1], a[3], b[1], b[3]])
+	return band
 
 
 ## Puts the held shield on the back (or the buckler on the belt) while the body's stance is one of SLING_STANCES,
 ## and back where it is carried otherwise. Reads the stance from the RigActor this is the body of.
 func _sling_step() -> void:
+	_stow_step()
 	var a := get_parent()
 	var anim: Variant = a.get(&"anim") if a != null and &"anim" in a else null
 	var st: StringName = (anim as RigAnimator).get_effective_weapon_stance() if anim is RigAnimator else &""
 	sling(st if st in SLING_STANCES else &"")
+
+
+## Put away (lane prod-motion: a rider has his hands for the reins): what is in the hands hangs where ArmsWorn hangs what is
+## put away, a sword in the empty scabbard it left at the hip, the shield on the back. `stowed` is set by whoever's body this
+## is (RigActor._put_away); the next pose puts the things there. What is held stays held (`held`): only where it hangs
+## changes. The sockets are this rig's own, beside arms_hip and arms_back, which ArmsWorn.hang empties.
+var stowed := false
+
+
+func _stow_step() -> void:
+	for slot: StringName in [&"weapon_r", &"weapon_l"]:
+		var it := held(slot)
+		if it == null or it.get_meta(&"family", &"") == &"shield" or not it.has_meta(&"gear_voxel"):
+			continue
+		var away := it.has_meta(&"in_hand")
+		if stowed == away:
+			continue
+		TickSmooth.carries_anew(get_parent())
+		if stowed:
+			var rest := ArmsWorn.rest(self, it)
+			if rest.is_empty():
+				continue
+			var at := _stow_socket(rest[0], &"stow_back" if ArmsWorn.on_back(it) else &"stow_hip")
+			it.set_meta(&"in_hand", it.transform)
+			it.set_meta(&"in_hand_at", it.get_parent().name)
+			it.get_parent().remove_child(it)
+			at.add_child(it)
+			it.transform = rest[1]
+			# Into the empty scabbard that hangs there; where nobody hung one, it brings its own: no bare blade at a leg.
+			var empty := (rest[0] as Node3D).find_child("Scabbard*", false, false) as Node3D
+			if empty != null:
+				it.transform = empty.transform
+			elif ArmsWorn.sheathed(it) and not it.has_node(^"Scabbard"):
+				var shell := ArmsWorn._scabbard(it)
+				shell.name = "Scabbard"
+				shell.set_meta(&"for_stow", true)
+				it.add_child(shell)
+				it.transform = ArmsWorn.seated(self, it, &"arms_back" if ArmsWorn.on_back(it) else &"arms_hip")
+		else:
+			it.get_parent().remove_child(it)
+			(sockets[StringName(it.get_meta(&"in_hand_at"))] as Node3D).add_child(it)
+			it.transform = it.get_meta(&"in_hand")
+			it.remove_meta(&"in_hand")
+			it.remove_meta(&"in_hand_at")
+			var shell := it.get_node_or_null(^"Scabbard")
+			if shell != null and shell.has_meta(&"for_stow"):
+				it.remove_child(shell)
+				shell.queue_free()
+
+
+## The sculpture has come, or he is dressed anew: what hangs on him is laid against the body he has now (GearSeat).
+func _seat_gear() -> void:
+	ArmsWorn.reseat(self)
+	var sh := held(&"weapon_l")
+	if sh != null and sh.get_parent() != null and sh.get_parent().name in ["shield_back", "buckler_belt"]:
+		sh.transform = _sling_place(sh, StringName(sh.get_parent().name))
+	var q := (bones[&"hips"] as Node3D).get_node_or_null(^"Quiver") as Node3D
+	if q != null:
+		_seat_quiver(q)
+
+
+func _seat_quiver(q: Node3D) -> void:
+	var at := QUIVER_AT * S
+	q.transform = GearSeat.against(self, &"hips", q, Transform3D(Basis(Vector3.RIGHT, deg_to_rad(QUIVER_LEAN)), at), Vector3.LEFT, at, 0.0, 0.35, 0.0)
+
+
+## What hangs at the belt hangs from it: as he bends, sits down or rides it stays plumb instead of standing off with the hips,
+## and its end does not go into the ground he sits on, but lies back along it.
+const HUNG: Array[StringName] = [&"arms_hip", &"stow_hip", &"arms_hip_r"]
+const HUNG_OFF_GROUND := 0.07
+const HILT_UP := 0.22                 # m a hilt stands over the place where its sword hangs
+const OVER_CLOAK: Array[StringName] = [&"arms_back", &"stow_back", &"arms_back_l", &"shield_back"]      # (in the order they lie)
+
+
+## The arm that hangs, swings or rides beside a sword at his hip goes round it: hilt, guard and scabbard are kept a hand's
+## thickness from the forearm and the hand, by lifting the arm from the shoulder.
+const HILT_ROOM := 0.09
+const HILT_LIFT := 0.6
+var hilt_tick := Vector2(0.05, 0.10)  # radians a tick at most: back to his side when he draws, and out of its way when it comes
+var _hilt_lift := Vector2.ZERO        # radians, right and left
+
+
+func _arm_off_hilt() -> void:
+	for side: float in [-1.0, 1.0]:
+		var want := 0.0
+		var sfx := "_r" if side < 0.0 else "_l"
+		var arm := bones[StringName("upper_arm" + sfx)] as Node3D
+		for name: StringName in ([&"arms_hip_r"] if side < 0.0 else [&"stow_hip", &"arms_hip"]):
+			var at := sockets.get(name) as Node3D
+			if at == null or at.get_child_count() == 0:
+				continue
+			var sh := _body_space(arm).origin
+			var el := _body_space(bones[StringName("lower_arm" + sfx)] as Node3D).origin
+			var hand := _body_space(bones[StringName("hand" + sfx)] as Node3D)
+			var limb: Array[Vector3] = [el, hand.origin, hand * Vector3(0.0, -0.15, 0.0)]
+			var g := _body_space(at)
+			for it: Node3D in at.get_children():
+				var row := _hilt_of(it)
+				var x := g * it.transform
+				for k in range(0, row.size(), 2):
+					var a := x * row[k]
+					var b := x * row[k + 1]
+					for i in 2:
+						var near := Geometry3D.get_closest_points_between_segments(a, b, limb[i], limb[i + 1])
+						var off := near[1] - near[0]
+						var gap := off.length()
+						if gap < HILT_ROOM:
+							var short := HILT_ROOM - gap if off.x * side >= 0.0 else HILT_ROOM + gap
+							want = maxf(want, short / maxf(sh.y - near[1].y, 0.2))
+		var k := 0 if side < 0.0 else 1
+		want = minf(want, HILT_LIFT)
+		_hilt_lift[k] = move_toward(_hilt_lift[k], want, hilt_tick.x if want < _hilt_lift[k] else hilt_tick.y)
+		if _hilt_lift[k] > 0.002:
+			var front := _body.global_basis.z.normalized() if arm.is_inside_tree() else Vector3.BACK
+			_set_gbasis(arm, Basis(front, side * _hilt_lift[k]) * _gbasis_of(arm))
+
+
+## An arm that swings back stops short of what is slung there: elbow, forearm and hand keep before the board and the bow.
+const ARM_ROUND := 0.07
+
+
+func _arm_off_back() -> void:
+	if not _pinned:
+		return
+	var on: Array[Node3D] = []
+	for name in OVER_CLOAK:
+		var at := sockets.get(name) as Node3D
+		if at != null and at.get_child_count() > 0:
+			on.append(at)
+	var trunk := _body_space(bones[&"torso"] as Node3D)
+	for sfx: String in ["_r", "_l"]:
+		var arm := bones[StringName("upper_arm" + sfx)] as Node3D
+		for pass_ in 2:
+			var sh := _body_space(arm).origin
+			var el := _body_space(bones[StringName("lower_arm" + sfx)] as Node3D).origin
+			var hand := _body_space(bones[StringName("hand" + sfx)] as Node3D)
+			var want := 0.0
+			for p: Vector3 in [el, el.lerp(hand.origin, 0.5), hand.origin, hand * Vector3(0.0, -0.10, 0.0)]:
+				var deep := 0.0
+				for at in on:
+					deep = maxf(deep, GearSeat.into(at, trunk.affine_inverse() * p, ARM_ROUND))
+				if deep > 0.0:
+					want = maxf(want, deep / maxf(sh.distance_to(p), 0.2))
+			if want < 0.004:
+				break
+			var right := _body.global_basis.x.normalized() if arm.is_inside_tree() else Vector3.RIGHT
+			_set_gbasis(arm, Basis(right, -minf(want, 0.8)) * _gbasis_of(arm))
+
+
+## The lines a hand must not go through, in the thing's own axes: from its pommel to its point, and across its outer side at
+## a few heights of the hilt or of a haft's head.
+func _hilt_of(it: Node3D) -> PackedVector3Array:
+	if not it.has_meta(&"hilt_lines"):
+		var box := ArmsWorn._box(it)
+		var out := PackedVector3Array([Vector3(0.0, box.position.y, 0.0), Vector3(0.0, box.end.y, 0.0)])
+		var base := it.get_node_or_null(^"Base") as Node3D
+		var mi := it.get_node_or_null(^"Mesh") as MeshInstance3D
+		if base != null and mi != null and it.name != &"Scabbard":
+			var from := box.position.y if ArmsWorn.sheathed(it) else box.end.y - 0.24
+			var to := base.position.y + 0.02 if ArmsWorn.sheathed(it) else box.end.y
+			for i in 8:
+				var y := lerpf(from, to, (i + 0.5) / 8.0)
+				var cut := ArmsWorn.section(mi, y)
+				if cut.size.y > 0.0:
+					out.append_array([Vector3(cut.end.x - 0.01, y, cut.position.y), Vector3(cut.end.x - 0.01, y, cut.end.y)])
+		it.set_meta(&"hilt_lines", out)
+	return it.get_meta(&"hilt_lines")
+
+
+## The lowest point of what hangs at `at`, in its axes.
+func _foot_of(at: Node3D) -> Vector3:
+	var foot := Vector3.ZERO
+	for it: Node3D in at.get_children():
+		if not it.has_meta(&"foot") or it.get_meta(&"foot_as") != it.transform:
+			var low := Vector3.ZERO
+			for m: MeshInstance3D in it.find_children("*", "MeshInstance3D", true, false):
+				if m.mesh == null:
+					continue
+				var x := it.transform * GearSeat._within(it, m)
+				for v: Vector3 in m.mesh.get_faces():
+					var p := x * v
+					if p.y < low.y:
+						low = p
+			it.set_meta(&"foot", low)
+			it.set_meta(&"foot_as", it.transform)
+		var f: Vector3 = it.get_meta(&"foot")
+		if f.y < foot.y:
+			foot = f
+	return foot
+
+
+## The arm is loose in the straps when nobody is near: the board hangs from it, its point nearly down, as far as they give.
+const STRAPS_GIVE := deg_to_rad(29.0)
+
+
+func slack(w: float) -> void:
+	var on := sockets.get(&"shield_l") as Node3D
+	if on != null and on.get_child_count() > 0:
+		on.basis = VoxelGear.FOREARM_FRAME * Basis(Vector3.BACK, -STRAPS_GIVE * w)
+
+
+func _swing_hung() -> void:
+	_pinned = false
+	for name in OVER_CLOAK:
+		var on := sockets.get(name) as Node3D
+		_pinned = _pinned or on != null and on.get_child_count() > 0
+	var hips := bones[&"hips"] as Node3D
+	var g := Transform3D()
+	var known := false
+	for name in HUNG:
+		var at := sockets.get(name) as Node3D
+		if at == null or at.get_child_count() == 0:
+			continue
+		if not known:
+			g = _body.transform * _body_space(hips)
+			known = true
+		var foot := _foot_of(at)
+		var long := Vector2(foot.y, foot.z).length()
+		if long < 0.05:
+			continue
+		var pitch := atan2(-g.basis.z.y, g.basis.y.y)                 # how far the hips lean forward
+		var back := atan2(-foot.z, -foot.y)
+		var high := (g * (at.get_meta(&"seat", at.position) as Vector3)).y - HUNG_OFF_GROUND
+		var want := maxf(back, acos(clampf(high / long, 0.0, 1.0)))
+		var side := -1.0 if name == &"arms_hip_r" else 1.0
+		var out := Vector3(side, 0.0, 0.0)
+		var seat: Vector3 = at.get_meta(&"seat", at.position)
+		var base := Transform3D(Basis(Vector3.RIGHT, clampf(want - back - pitch, -0.6, 1.4)), seat)
+		if name == &"stow_hip" and _shares(&"arms_hip"):      # the sword is where its scabbard is
+			at.transform = (sockets[&"arms_hip"] as Node3D).transform
+			continue
+		# Below the belt the thigh pushes it out, above it the ribs do (or leave it): it lies along both.
+		var thigh := _thigh_out(&"upper_leg_r" if side < 0.0 else &"upper_leg_l", out)
+		# (as high as a hilt is, before and behind: a trunk that turns comes out on one side of it; in the saddle it does not turn)
+		var up := lerpf(HILT_UP, 0.15, smoothstep(0.08, 0.14, thigh))
+		var ribs := _moved(&"torso", &"hips", seat + Vector3(0.0, up, 0.13)).dot(out)
+		ribs = clampf(lerpf(maxf(ribs, _moved(&"torso", &"hips", seat + Vector3(0.0, up, -0.13)).dot(out)), ribs, smoothstep(0.08, 0.14, thigh)), -0.05, 0.10)
+		var roll := (thigh - ribs) / (up + 0.33)
+		var off := maxf(ribs + roll * up, 0.0) * clampf(1.0 - absf(want - back - pitch) / 0.8, 0.0, 1.0)
+		at.transform = Transform3D(base.basis * Basis(Vector3.BACK, side * clampf(roll, -0.3, 0.6)), seat + out * off)
+		if want > back:
+			_off_ground(at, g)
+	# What is long and on the back of a man who sits on the ground is pushed up by it.
+	if not _pinned:
+		return
+	var t := _body.transform * _body_space(bones[&"torso"] as Node3D)
+	var beneath := Vector2(-9.0, 0.0)
+	for name in OVER_CLOAK:                  # (the board last: it lies over the others)
+		var at := sockets.get(name) as Node3D
+		if at == null or at.get_child_count() == 0:
+			continue
+		if name == &"stow_back" and _shares(&"arms_back"):
+			at.transform = (sockets[&"arms_back"] as Node3D).transform
+			continue
+		var turned := Basis(Vector3.UP, PI) if name == &"shield_back" else Basis.IDENTITY
+		at.set_meta(&"turned", turned)
+		var base := Transform3D(turned, at.get_meta(&"seat", at.position))
+		var low := (t * (base * _foot_of(at))).y
+		var up := clampf((HUNG_OFF_GROUND - low) / maxf(t.basis.y.y, 0.5), 0.0, 0.6)
+		var laid := Transform3D(turned, base.origin)
+		if name == &"shield_back" and up > SHORT:           # he sits: a long board lies aslant behind him rather than over his head
+			var most := SLANT * smoothstep(SHORT, 0.3, up)
+			base = _aslant(at, base, most)
+			laid = _aslant(at, laid, snappedf(most, 0.25))
+			low = INF
+			for p in _corners_of(at):
+				low = minf(low, (t * (base * p)).y)
+			up = clampf((HUNG_OFF_GROUND - low) / maxf(t.basis.y.y, 0.5), 0.0, 0.6)
+		laid.origin.y += snappedf(up, 0.05)
+		base.origin.y += up
+		var line := GearSeat.follow(self, at, &"torso", Vector3.FORWARD, base, laid, -0.05, beneath)
+		at.transform = Transform3D(Basis(Vector3.RIGHT, -atan(line.y)) * base.basis, base.origin + Vector3.FORWARD * line.x)
+		if up > 0.0:
+			_off_ground(at, t)
+		if line.x + 0.3 * absf(line.y) > beneath.x + 0.3 * absf(beneath.y):
+			beneath = line
+
+
+const SHORT := 0.08                   # m the ground may push a board up before it turns
+const SLANT := 1.15                   # radians
+
+
+## `base` with what hangs at `at` turned about its own middle, flat to his back.
+func _aslant(at: Node3D, base: Transform3D, by: float) -> Transform3D:
+	var box := AABB()
+	for p in _corners_of(at):
+		box = AABB(p, Vector3.ZERO) if box == AABB() else box.expand(p)
+	var mid := Transform3D(Basis.IDENTITY, box.get_center())
+	return base * mid * Transform3D(Basis(Vector3.BACK, by), Vector3.ZERO) * mid.affine_inverse()
+
+
+## Whether an empty scabbard hangs at `place` and the sword that is out of it is put back.
+func _shares(place: StringName) -> bool:
+	var at := sockets.get(place) as Node3D
+	return at != null and at.get_children().any(func(n: Node) -> bool: return n.has_meta(&"seat_with") and not n.is_queued_for_deletion())
+
+
+## Near the ground no part of what hangs at `at` is in it, guard and edge as well.
+func _off_ground(at: Node3D, g: Transform3D) -> void:
+	var under := INF
+	for p in _corners_of(at):
+		under = minf(under, (g * (at.transform * p)).y)
+	at.position += (g.basis.inverse() * Vector3.UP).normalized() * clampf(0.012 - under, 0.0, 0.2)
+
+
+## How far (m) a thigh's middle stands out `way` in the hips' space, more than at rest.
+func _thigh_out(bone: StringName, way: Vector3) -> float:
+	var mid := Vector3(0.0, -0.24, 0.0)
+	return maxf((((bones[bone] as Node3D).transform * mid) - ((rest[bone] as Vector3) + mid)).dot(way), 0.0)
+
+
+## What a point of `bone`, given in `of`'s space at rest, has moved there (the one is the other's parent).
+var _between_rest := {}
+
+
+func _moved(bone: StringName, of: StringName, p: Vector3) -> Vector3:
+	var key := [bone, of]
+	if not _between_rest.has(key):
+		_between_rest[key] = _rest_in_body(bone).affine_inverse() * _rest_in_body(of)
+	var now := _body_space(bones[of] as Node3D).affine_inverse() * _body_space(bones[bone] as Node3D)
+	return now * ((_between_rest[key] as Transform3D) * p) - p
+
+
+## The outermost points of what hangs at `at`, in its axes: enough to say how deep it is in the ground.
+func _corners_of(at: Node3D) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for it: Node3D in at.get_children():
+		if not it.has_meta(&"corners") or it.get_meta(&"corners_as") != it.transform:
+			var all := PackedVector3Array()
+			for m: MeshInstance3D in it.find_children("*", "MeshInstance3D", true, false):
+				if m.mesh != null:
+					all.append_array(it.transform * GearSeat._within(it, m) * m.mesh.get_faces())
+			var far := PackedVector3Array()
+			for x in [-1, 0, 1]:
+				for y in [-1, 0, 1]:
+					for z in [-1, 0, 1]:
+						if not all.is_empty() and (x != 0 or y != 0 or z != 0):
+							var best := all[0]
+							for v in all:
+								if v.dot(Vector3(x, y, z)) > best.dot(Vector3(x, y, z)):
+									best = v
+							if not far.has(best):
+								far.append(best)
+			it.set_meta(&"corners", far)
+			it.set_meta(&"corners_as", it.transform)
+		out.append_array(it.get_meta(&"corners"))
+	return out
+
+
+func _stow_socket(beside: Node3D, name: StringName) -> Node3D:
+	var n := sockets.get(name) as Node3D
+	if n == null or not is_instance_valid(n):
+		n = Node3D.new()
+		n.name = String(name)
+		beside.get_parent().add_child(n)
+		sockets[name] = n
+	n.position = beside.get_meta(&"seat", beside.position)
+	n.set_meta(&"seat", n.position)
+	return n
 
 
 ## The held shield's place for a stance: &"" carries it as built (forearm or fist), &"bow_draw" slings any shield,
@@ -1092,20 +1557,23 @@ func _sling_step() -> void:
 func sling(stance: StringName) -> void:
 	var sh := held(&"weapon_l")
 	if sh == null or sh.get_meta(&"family", &"") != &"shield":
-		_show_strap(false)
+		_show_strap(stowed and _pinned)      # a long sword hangs by the same strap
 		return
 	var home: StringName = sh.get_meta(&"gear_mount", &"weapon_l")
 	var to := home
-	if stance == &"bow_draw" or (stance == &"staff_channel" and home == &"shield_l"):
+	if stowed:
+		to = &"shield_back"
+	elif stance == &"bow_draw" or (stance == &"staff_channel" and home == &"shield_l"):
 		to = &"shield_back" if home == &"shield_l" else &"buckler_belt"
 	if not sockets.has(to):
 		to = home
-	_show_strap(to == &"shield_back")
+	_show_strap(to == &"shield_back" or stowed and _pinned)
 	var at := sockets[to] as Node3D
 	if sh.get_parent() == at:
 		return
 	sh.get_parent().remove_child(sh)
 	at.add_child(sh)
+	TickSmooth.carries_anew(get_parent())
 	sh.transform = Transform3D.IDENTITY if to == home else _sling_place(sh, to)
 
 
@@ -1121,13 +1589,29 @@ func _sling_place(sh: Node3D, to: StringName) -> Transform3D:
 	# the real corners, not the turned box (that hung a canted kite a hand lower than it need be)
 	var lo := Vector3.INF
 	var hi := -Vector3.INF
+	var pts := PackedVector3Array()
 	for v: Vector3 in (mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array):
 		var p := b * (mi.transform * v)
+		pts.append(p)
 		lo = lo.min(p)
 		hi = hi.max(p)
+	# On the back the board's rim lies against him: the grip and straps in its hollow give way (they stood it a hand off).
+	if back:
+		var mid := (lo + hi) * 0.5
+		var half := (hi - lo) * 0.5
+		var rim := INF
+		for p: Vector3 in pts:
+			if absf(p.x - mid.x) > half.x * 0.8 or absf(p.y - mid.y) > half.y * 0.8:
+				rim = minf(rim, p.z)
+		lo.z = rim if rim < INF else lo.z
 	var rise := float(SLING_RISE.get(String(sh.get_meta(&"shield_kind", "")), 0.0)) * S if back else 0.0
 	var y := rise - hi.y if back else -(lo.y + hi.y) * 0.5
-	return Transform3D(b, Vector3(-(lo.x + hi.x) * 0.5, y, -lo.z))
+	var lie := Transform3D(b, Vector3(-(lo.x + hi.x) * 0.5, y, -lo.z))
+	# ... and that is against him as he is drawn and dressed (GearSeat), over whatever hangs there already.
+	var here := Transform3D((sockets[to] as Node3D).basis, (sockets[to] as Node3D).get_meta(&"seat", (sockets[to] as Node3D).position))
+	if back:
+		return here.inverse() * GearSeat.against(self, &"torso", sh, here * lie, Vector3.FORWARD, here.origin, 0.0, 0.5, 0.5, -0.05, ArmsWorn.on_his_back(self))
+	return here.inverse() * GearSeat.against(self, &"hips", sh, here * lie, Vector3.RIGHT, here.origin, 0.0, 0.35, 0.0)
 
 
 func _show_strap(on: bool) -> void:
@@ -1135,19 +1619,24 @@ func _show_strap(on: bool) -> void:
 	if t == null:
 		return
 	var s := t.get_node_or_null("SlingStrap") as Node3D
-	# Laid on the body as it is drawn: made the first time it shows, and again when the sculpted figure has come in.
-	if on and (s == null or bool(s.get_meta(&"coarse", false)) == (figure != null)):
+	# Laid on the body as it is drawn: made the first time it shows, and again when the sculpted figure has come in or is
+	# dressed anew.
+	if on and (s == null or int(s.get_meta(&"on", 0)) != (figure.get_instance_id() if figure != null else 0)):
 		if s != null:
 			t.remove_child(s)
 			s.queue_free()
-		var m: Mesh = figure.bone_mesh(&"torso") if figure != null else (meshes[&"torso"] as MeshInstance3D).mesh if meshes.has(&"torso") else null
-		if m == null:
-			return
-		s = _make_strap(m)
-		s.set_meta(&"coarse", figure == null)
+		s = _make_strap()
 		t.add_child(s)
+	if _strap_job != null and s != null:
+		if _strap_job.task < 0:
+			FigureModel.start(_strap_job)          # (no room: asked again next frame)
+		elif FigureModel.finished(_strap_job):
+			_band_on(s as MeshInstance3D, _strap_job.band)
+			_strap_job = null
 	if s != null:
 		s.visible = on
+		if on and meshes.has(&"torso"):                 # what does not see the trunk does not see its strap (his own eyes)
+			(s as MeshInstance3D).layers = (meshes[&"torso"] as MeshInstance3D).layers
 
 
 ## A bone's transform in the body's frame with every joint at rest (the bind pose).
@@ -1384,6 +1873,8 @@ func _gear_ik(g: Vector3) -> void:
 		carried.position = Vector3(0.0, slide + haft_out, 0.0)
 	if g.x > 0.001:
 		var main := held(&"weapon_r")
+		if main != null and main.has_meta(&"in_hand"):
+			main = null
 		var grip := main.get_node_or_null("GripL") as Node3D if main != null else null
 		if grip != null:
 			# The forward hand slides along the haft toward the rear hand until it can reach (never closer
@@ -1490,6 +1981,30 @@ func set_fade(amount: float, asker: int = 0) -> void:
 		_fade_tree(sockets[sname] as Node, fade)
 
 
+## What this person's deeds have left on his skin (BodyMarks): on this body alone, and only when it changes.
+func set_marks(to: Vector4) -> void:
+	if to == marks:
+		return
+	marks = to
+	for sk in skins:
+		if is_instance_valid(sk):
+			sk.set_instance_shader_parameter(&"body_marks", marks)
+
+
+## How far the blood has gone out of the skin (0 hale .. 1; cloud WE: the sick). No extra draw.
+var pallor := 0.0
+
+
+func set_pallor(amount: float) -> void:
+	amount = clampf(amount, 0.0, 1.0)
+	if is_equal_approx(amount, pallor):
+		return
+	pallor = amount
+	for sk in skins:
+		if is_instance_valid(sk):
+			sk.set_instance_shader_parameter(&"pallor", pallor)
+
+
 static func _fade_tree(n: Node, amount: float) -> void:
 	if n is GeometryInstance3D:
 		(n as GeometryInstance3D).set_instance_shader_parameter(&"fade", amount)
@@ -1540,10 +2055,8 @@ func _hang_quiver() -> void:
 		return
 	var q := VoxelGear.build_quiver(tier)
 	q.set_meta(&"material_tier", tier)
-	q.position = QUIVER_AT * S
-	# Mouth up and forward, foot trailing behind the leg.
-	q.basis = Basis(Vector3.RIGHT, deg_to_rad(QUIVER_LEAN))
 	hips.add_child(q)
+	_seat_quiver(q)                    # mouth up and forward, foot trailing behind the leg
 	if fade > 0.0:
 		_fade_tree(q, fade)
 

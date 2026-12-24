@@ -52,6 +52,7 @@ var chimneys: Array[Vector3] = []   # where smoke rises
 var visuals := true
 ## Region paging (RegionPager): the far ring's design and the open pages it leaves out. Empty: Belorgard alone.
 var ring_design: ValleyLandscapeBuilder = null
+var home_land := ""                  # what Belorgard's ground wears (HomeLand): "" the temperate meadow, else a land's id; set before build
 var ring_look: Object = null         # RegionBiomeLook (region on): tints the ring's tops to the biomes' hue; null keeps the bands
 var ring_holes: Array = []
 var far_trees_256 := false          # Belorgard's far trees also per species per 256 m (REALM_FAR_TREES_256=1); off:
@@ -91,6 +92,27 @@ func tree_material() -> ShaderMaterial:
 	return _tree_mat
 
 
+## The look of Belorgard's own ground in another climate (`home_land`), null in the temperate one. Made once, before anything is built.
+var climate_c := 9.0                 # the world's mean temperature; set with home_land
+var _home_look: RegionBiomeLook = null
+var _home_ground: ShaderMaterial = null
+
+
+func home_look() -> RegionBiomeLook:
+	if home_land != "" and not is_instance_valid(_home_look):
+		_home_look = RegionBiomeLook.of_home(home_land, climate_c, world_seed)
+	return _home_look
+
+
+## What Belorgard's own ground is drawn with: terrain_material(), in another climate with that land's colours.
+func home_ground_material() -> ShaderMaterial:
+	if home_look() == null:
+		return terrain_material()
+	if not is_instance_valid(_home_ground):
+		_home_ground = home_look().page_material(terrain_material())
+	return _home_ground
+
+
 ## The ground's own material: voxel_terrain.gdshader draws the 1/16 m setts, joints, pebbles and turf mottling.
 func terrain_material() -> ShaderMaterial:
 	if not is_instance_valid(_terrain_mat):
@@ -104,6 +126,7 @@ func glow_material() -> ShaderMaterial:
 	if not is_instance_valid(_glow):
 		_glow = ShaderMaterial.new()
 		_glow.shader = load("res://shaders/voxel_glow.gdshader")
+		_glow.set_shader_parameter(&"day", 1.0 - night_t)
 	return _glow
 
 
@@ -124,6 +147,7 @@ func build(p_landscape: ValleyLandscapeBuilder, p_field: F, opts: Dictionary = {
 		bank.start()
 		_build_dressing()
 		_build_flora()
+		_build_ice()                  # one stands on it whether it is drawn or not
 		stats["dressing_ms"] = Time.get_ticks_msec() - t0
 		_finish_pf_writes()
 		return stats
@@ -198,7 +222,7 @@ func _build_terrain() -> void:
 		if relief[t] > 10.0:
 			var mesh := ArrayMesh.new()
 			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-			mesh.surface_set_material(0, terrain_material())
+			mesh.surface_set_material(0, home_ground_material())
 			var mi := MeshInstance3D.new()
 			mi.name = "Tile_%d_%d" % [t % F.TILES, t / F.TILES]
 			mi.mesh = mesh
@@ -212,11 +236,12 @@ func _build_terrain() -> void:
 			if not blocks.has(bk):
 				blocks[bk] = []
 			(blocks[bk] as Array).append(t)
+	_join_small(blocks, out)
 	# P1 perf: each block is merged and committed on a worker (was 0.4 s on the main thread).
 	var bkeys: Array = blocks.keys()
 	var bmesh: Array = []
 	bmesh.resize(bkeys.size())
-	var tmat := terrain_material()
+	var tmat := home_ground_material()
 	var bgrp := WorkerThreadPool.add_group_task(func(b: int) -> void:
 		var bt := Kit.Batch.new()
 		for t2: int in blocks[bkeys[b]]:
@@ -236,6 +261,46 @@ func _build_terrain() -> void:
 	stats["terrain_meshes"] = block_n
 	stats["terrain_verts"] = verts
 	stats["terrain_tiles"] = n
+
+
+## A block of flat ground with few triangles goes into its smallest neighbour's mesh: the same ground, no shadow either way, one
+## draw call less. Near the relief tiles a block often holds a single tile.
+const SMALL_BLOCK_TRIS := 24000
+
+
+static func _join_small(blocks: Dictionary, out: Array) -> void:
+	var tris := {}
+	var cells := {}                     # block -> the 128 m cells it covers
+	for bk: Vector2i in blocks:
+		var n := 0
+		for t: int in blocks[bk]:
+			n += (out[t][Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+		tris[bk] = n
+		cells[bk] = [bk]
+	while true:
+		var least := Vector2i(-1, -1)
+		var to := Vector2i(-1, -1)
+		var keys: Array = blocks.keys()
+		keys.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return tris[a] < tris[b] if tris[a] != tris[b] else a < b)
+		for bk2: Vector2i in keys:
+			if int(tris[bk2]) >= SMALL_BLOCK_TRIS:
+				break
+			for other: Vector2i in keys:
+				if other != bk2 and (cells[bk2] as Array).any(func(p: Vector2i) -> bool: return (cells[other] as Array).any(func(q: Vector2i) -> bool: return absi(p.x - q.x) + absi(p.y - q.y) == 1)):
+					least = bk2
+					to = other
+					break
+			if to.x >= 0:
+				break
+		if to.x < 0:
+			return
+		(blocks[to] as Array).append_array(blocks[least])
+		(blocks[to] as Array).sort()
+		(cells[to] as Array).append_array(cells[least])
+		tris[to] = int(tris[to]) + int(tris[least])
+		blocks.erase(least)
+		tris.erase(least)
+		cells.erase(least)
 
 
 ## Meshes every tile on the workers (out[t]: mesh arrays, relief[t]: its height span).
@@ -426,6 +491,8 @@ const RING_CELL := 8.0
 const RING_N := 256
 const RING_STEP := 4.0        # the bands of colour go by it
 const RING_SKIRT_M := 24.0
+const RING_FOLD := 0.2                # a ring corner's hollow, per metre it lies under its neighbours' mean
+const RING_TREE_Y := 165.0           # the mountains round the country are wooded up to about here, and bare rock above
 const RING_COLS: Array[String] = ["#4c6a28", "#456226", "#3c5624", "#344c28", "#3a4a30", "#56584c", "#6e6a62", "#86827a", "#a8a49c", "#d0d0cc"]
 
 
@@ -433,6 +500,7 @@ const RING_COLS: Array[String] = ["#4c6a28", "#456226", "#3c5624", "#344c28", "#
 var _far := {}
 var _far_q := {}
 var _pf_job: CraftJob = null
+var insides := {}                    # named houses: site id -> {xf, front_door, looks} (prefab space; ValleyWorld.home_inside)
 var flora_k := 1.0                   # content.flora_density: trees, undergrowth and grass (LookKnobs; 1 on a default journey)
 
 
@@ -443,7 +511,7 @@ func _start_far_rows() -> void:
 	tops.resize(RING_N)
 	var L := ring_design if ring_design != null else landscape
 	var holes := ring_holes
-	var lk := ring_look
+	var lk: Object = ring_look if ring_look != null else home_look()
 	# Belorgard alone: out to 1024 m, hazed by distance from its own edge. With the region (a RegionDesign):
 	# from the open pages' edge to 768 m past it, hazed by distance from that edge: the pages' own ground
 	# (live blocks and RegionPager's far ground) carries no baked haze, since a player can stand on it and the engine's
@@ -463,8 +531,14 @@ func _start_far_rows() -> void:
 	var gone: Array = []                # where the ring is open, a flag a cell
 	gone.resize(n)
 	tops.resize(n)
+	var streams: Array = L.call(&"ways_past_edge") if is_instance_valid(lk) and L.has_method(&"ways_past_edge") else []
+	var wet: Array = []                 # a row's cells that a river or a road crosses: {cell: _ring_stream}
+	wet.resize(n)
 	var cols := PackedColorArray()
 	var haze := Color("#b9cbd8").srgb_to_linear()
+	var hazy := float(((lk as RegionBiomeLook).wear as Dictionary).get("haze", 1.0)) if lk is RegionBiomeLook else 1.0
+	if lk is RegionBiomeLook and (lk as RegionBiomeLook).wear.has("haze_of"):
+		haze = Color(String((lk as RegionBiomeLook).wear["haze_of"])).srgb_to_linear()
 	for hx in RING_COLS:
 		cols.append(Color(hx).srgb_to_linear())
 	var grp := WorkerThreadPool.add_group_task(func(j: int) -> void:
@@ -480,6 +554,7 @@ func _start_far_rows() -> void:
 		var tc := PackedColorArray()
 		tc.resize(n)
 		var z := (float(j) + 0.5) * cell - half0
+		var wj := {}
 		for i in n:
 			var x := (float(i) + 0.5) * cell - half0
 			var open := absf(x) < 256.0 and absf(z) < 256.0
@@ -489,16 +564,26 @@ func _start_far_rows() -> void:
 				no[i] = 1
 				continue
 			var step := int(round(L.sample_vista_height(x, z) / RING_STEP))
-			var pale := clampf((maxf(absf(x), absf(z)) - haze_from) / 1100.0, 0.0, 0.62)
+			var pale := clampf((maxf(absf(x), absf(z)) - haze_from) / 1100.0, 0.0, 0.62) * hazy
 			var c0 := _ring_colour(step, (x + 1024.0) / RING_CELL - 0.5, (z + 1024.0) / RING_CELL - 0.5, cols, haze, 0.0 if is_instance_valid(lk) else pale)
 			if is_instance_valid(lk):
-				var yy := float(step) * RING_STEP
-				c0 = (lk.call(&"far_tint", c0, x, z, yy, yy > 140.0) as Color).lerp(haze, pale)
+				c0 = _ring_told(L, x, z, float(step) * RING_STEP)
+				var out_m := maxf(absf(x), absf(z)) - haze_from
+				if out_m < 250.0 and L is RegionDesign:
+					# At the pages' edge the cover is the design's own, as the pages have it: a wood runs on into the mountains.
+					var nv := PackedFloat64Array()
+					nv.resize(RegionDesign.O_N)
+					(L as RegionDesign).node(x, z, nv)
+					c0 = Color(clampf(nv[RegionDesign.O_FOREST], 0.0, 1.0), clampf(nv[RegionDesign.O_DRY], 0.0, 1.0), clampf(nv[RegionDesign.O_ROCK], 0.0, 1.0),
+						clampf(nv[RegionDesign.O_MOSS], 0.0, 1.0)).lerp(c0, smoothstep(30.0, 250.0, out_m))
 			tc[i] = c0
+			if not streams.is_empty() and minf(_ring_way(streams, x, z, false).x, _ring_way(streams, x, z, true).x) < cell * 1.5:
+				wj[i] = _ring_stream(L, streams, x - cell * 0.5, z - cell * 0.5, cell)
+		wet[j] = wj
 		gone[j] = no
 		tops[j] = tc,
 		n + 1, -1, true, "voxel far ring")
-	_far = {"grp": grp, "rows": rows, "tops": tops, "gone": gone, "n": n, "cell": cell, "half0": half0}
+	_far = {"grp": grp, "rows": rows, "tops": tops, "gone": gone, "n": n, "cell": cell, "half0": half0, "told": is_instance_valid(lk), "wet": wet}
 
 
 func _build_far_ring() -> void:
@@ -517,12 +602,14 @@ func _start_far_quads() -> void:
 	var n: int = _far["n"]
 	var cell: float = _far["cell"]
 	var half0: float = _far["half0"]
+	var told: bool = _far["told"]
+	var wet: Array = _far["wet"]
 	_far = {}
 	var lt := Time.get_ticks_usec()
 	LoadTrace.wait_group(grp)
 	LoadTrace.add("far_ring.rows_wait", lt)
 	var out: Array = [null]
-	var task := WorkerThreadPool.add_task(func() -> void: out[0] = _far_quads(rows, tops, gone, n, cell, half0), true, "voxel far ring quads")
+	var task := WorkerThreadPool.add_task(func() -> void: out[0] = _far_quads(rows, tops, gone, n, cell, half0, told, wet), true, "voxel far ring quads")
 	_far_q = {"task": task, "out": out}
 
 
@@ -535,9 +622,9 @@ func _finish_far_ring() -> void:
 	lt = Time.get_ticks_usec()
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	mesh.surface_set_material(0, material())
+	mesh.surface_set_material(0, ring_material())
 	var mi := MeshInstance3D.new()
-	mi.name = "MountainHorizonVista2km"     # the 2 km horizon tier; the Phase 4 valley test finds it by this name
+	mi.name = "MountainHorizonVista2km"     # RegionPager.start gives it the lands' ground material; the 2 km horizon tier; the Phase 4 valley test finds it by this name
 	mi.mesh = mesh
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
@@ -545,13 +632,20 @@ func _finish_far_ring() -> void:
 	LoadTrace.add("far_ring.quads_mesh", lt)
 
 
+## What the far mountains wear. Without the region no pager dresses them: in another climate they are told as that land's ground is
+## (forest, dry, rock in the colour), and only that ground's material reads it.
+func ring_material() -> ShaderMaterial:
+	return material() if ring_look != null or home_look() == null else home_ground_material()
+
+
 ## The ring's facets as mesh arrays, from its corners, with a skirt down behind the edge of the ground that lies open. Pure (a
-## worker runs it).
-static func _far_quads(rows: Array, tops: Array, gone: Array, n: int, cell: float, half0: float) -> Array:
+## worker runs it). `told`: the ground shader lays the cover (RegionPager.FAR_KIND), light and cover run on from cell to cell.
+static func _far_quads(rows: Array, tops: Array, gone: Array, n: int, cell: float, half0: float, told := false, wet: Array = []) -> Array:
 	var v := PackedVector3Array()
 	var nr := PackedVector3Array()
 	var cl := PackedColorArray()
 	var uv := PackedVector2Array()
+	var uv2 := PackedVector2Array()
 	var ix := PackedInt32Array()
 	var kind := Vector2(0, 2)
 	for j in n:
@@ -573,6 +667,9 @@ static func _far_quads(rows: Array, tops: Array, gone: Array, n: int, cell: floa
 			var up := Vector3((a.y + d.y - b.y - c.y) * 0.5, cell, (a.y + b.y - c.y - d.y) * 0.5).normalized()
 			var parts: Array[PackedVector3Array] = [PackedVector3Array([a, b, c, d])]
 			var drop := Vector3(0.0, RING_SKIRT_M, 0.0)
+			if told and not wet.is_empty() and (wet[j] as Dictionary).has(i):
+				_ring_wet_cell(wet, gone, tops, rows, n, i, j, cell, half0, v, nr, cl, uv, uv2, ix)
+				continue
 			if i > 0 and no[i - 1] == 1:
 				parts.append(PackedVector3Array([a, d, d - drop, a - drop]))
 			if i < n - 1 and no[i + 1] == 1:
@@ -588,14 +685,188 @@ static func _far_quads(rows: Array, tops: Array, gone: Array, n: int, cell: floa
 				cl.append_array(PackedColorArray([top[i], top[i], top[i], top[i]]))
 				uv.append_array(PackedVector2Array([kind, kind, kind, kind]))
 				ix.append_array(PackedInt32Array([o, o + 1, o + 2, o, o + 2, o + 3]))
+				if told:
+					for k in 4:
+						var ci := int(round((q[k].x + half0) / cell))
+						var cj := int(round((q[k].z + half0) / cell))
+						nr[o + k] = _ring_normal(rows, n, ci, cj, cell)
+						cl[o + k] = _ring_cover(tops, gone, n, ci, cj, top[i])
+						uv[o + k] = Vector2(_ring_hollow(rows, n, ci, cj), RegionPager.FAR_KIND)
+						uv2.append(Vector2(-4.0, 0.0))      # dry, and no road
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = v
 	arrays[Mesh.ARRAY_NORMAL] = nr
+	if told:
+		arrays[Mesh.ARRAY_TEX_UV2] = uv2
 	arrays[Mesh.ARRAY_COLOR] = cl
 	arrays[Mesh.ARRAY_TEX_UV] = uv
 	arrays[Mesh.ARRAY_INDEX] = ix
 	return arrays
+
+
+const RING_FINE := 4                  # a cell that a river crosses is laid in so many a side
+
+
+## (metres from its edge, under 0 on it; the water's level) at the nearest of the ring's rivers, or of its roads (RegionDesign.ways_past_edge).
+static func _ring_way(streams: Array, x: float, z: float, road: bool) -> Vector2:
+	var out := Vector2(INF, 0.0)
+	var p := Vector2(x, z)
+	for st: Array in streams:
+		if bool(st[2]) != road:
+			continue
+		var line: PackedVector3Array = st[0]
+		for k in line.size() - 1:
+			var a := Vector2(line[k].x, line[k].y)
+			var ab := Vector2(line[k + 1].x, line[k + 1].y) - a
+			var t := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
+			var e := p.distance_to(a + ab * t) - float(st[1])
+			if e < out.x:
+				out = Vector2(e, lerpf(line[k].z, line[k + 1].z, t))
+	return out
+
+
+## The corners of a ring cell's finer lattice, row by row: x its height, y the water over the ground there (under 0: dry), z how
+## much of a road. The bed is the river's own, and the banks come down to it from the ground beside.
+static func _ring_stream(L: ValleyLandscapeBuilder, streams: Array, x0: float, z0: float, cell: float) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for b in RING_FINE + 1:
+		for a in RING_FINE + 1:
+			var x := x0 + cell * float(a) / RING_FINE
+			var z := z0 + cell * float(b) / RING_FINE
+			var g := L.sample_vista_height(x, z)
+			var r := _ring_way(streams, x, z, false)
+			var way := clampf(0.6 - _ring_way(streams, x, z, true).x * 0.25, 0.0, 0.9)
+			if r.x < 0.0:
+				out.append(Vector3(r.y, clampf(-r.x * 0.4, 0.05, 2.5), 0.0))
+			else:
+				var bank := clampf(g, r.y + 0.3, r.y + 0.6 + r.x * 1.1)
+				out.append(Vector3(lerpf(bank, g, smoothstep(6.0, 30.0, r.x)), -clampf(r.x * 0.4, 0.05, 4.0), way))
+	return out
+
+
+## The quads of a ring cell that a river or a road crosses. Along a neighbour that is one plain facet its edge runs as that facet's does.
+static func _ring_wet_cell(wet: Array, gone: Array, tops: Array, rows: Array, n: int, i: int, j: int, cell: float, half0: float, v: PackedVector3Array,
+		nr: PackedVector3Array, cl: PackedColorArray, uv: PackedVector2Array, uv2: PackedVector2Array, ix: PackedInt32Array) -> void:
+	const F := RING_FINE
+	var fine: PackedVector3Array = ((wet[j] as Dictionary)[i] as PackedVector3Array).duplicate()
+	var y00: float = (rows[j] as PackedFloat32Array)[i]
+	var y10: float = (rows[j] as PackedFloat32Array)[i + 1]
+	var y01: float = (rows[j + 1] as PackedFloat32Array)[i]
+	var y11: float = (rows[j + 1] as PackedFloat32Array)[i + 1]
+	var side: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
+	var open: Array[bool] = [false, false, false, false]
+	for s in 4:
+		var ni := i + side[s].x
+		var nj := j + side[s].y
+		if ni < 0 or nj < 0 or ni >= n or nj >= n:
+			continue
+		open[s] = (gone[nj] as PackedByteArray)[ni] == 1
+		if open[s] or (wet[nj] as Dictionary).has(ni):
+			continue
+		for k in F + 1:
+			var t := float(k) / F
+			match s:
+				0: fine[k] = Vector3(lerpf(y00, y10, t), -4.0, 0.0)
+				1: fine[k * (F + 1) + F] = Vector3(lerpf(y10, y11, t), -4.0, 0.0)
+				2: fine[F * (F + 1) + k] = Vector3(lerpf(y01, y11, t), -4.0, 0.0)
+				3: fine[k * (F + 1)] = Vector3(lerpf(y00, y01, t), -4.0, 0.0)
+	# A corner that a plain facet touches only slantwise is that facet's as well: told by the sides alone, two crossed cells took
+	# it at two heights, and a white sliver of sky stood open between them.
+	var tall: Array[float] = [y00, y10, y01, y11]
+	for q4 in 4:
+		for r4 in 4:
+			var ci := i + (q4 & 1) - (r4 & 1)
+			var cj := j + (q4 >> 1) - (r4 >> 1)
+			if ci >= 0 and cj >= 0 and ci < n and cj < n and (gone[cj] as PackedByteArray)[ci] == 0 and not (wet[cj] as Dictionary).has(ci):
+				fine[(q4 >> 1) * F * (F + 1) + (q4 & 1) * F] = Vector3(tall[q4], -4.0, 0.0)
+	var own: Color = (tops[j] as PackedColorArray)[i]
+	var c00 := _ring_cover(tops, gone, n, i, j, own)
+	var c10 := _ring_cover(tops, gone, n, i + 1, j, own)
+	var c01 := _ring_cover(tops, gone, n, i, j + 1, own)
+	var c11 := _ring_cover(tops, gone, n, i + 1, j + 1, own)
+	var step := cell / F
+	var o := v.size()
+	for b in F + 1:
+		for a in F + 1:
+			var q := b * (F + 1) + a
+			var a0 := maxi(a - 1, 0)
+			var a1 := mini(a + 1, F)
+			var b0 := maxi(b - 1, 0)
+			var b1 := mini(b + 1, F)
+			v.append(Vector3(float(i) * cell - half0 + float(a) * step, fine[q].x, float(j) * cell - half0 + float(b) * step))
+			nr.append(Vector3(-(fine[b * (F + 1) + a1].x - fine[b * (F + 1) + a0].x) / (float(a1 - a0) * step), 1.0,
+				-(fine[b1 * (F + 1) + a].x - fine[b0 * (F + 1) + a].x) / (float(b1 - b0) * step)).normalized())
+			cl.append(c00.lerp(c10, float(a) / F).lerp(c01.lerp(c11, float(a) / F), float(b) / F))
+			uv.append(Vector2(0.0, RegionPager.FAR_KIND))
+			uv2.append(Vector2(fine[q].y, fine[q].z))
+	for b2 in F:
+		for a2 in F:
+			var p := o + b2 * (F + 1) + a2
+			ix.append_array(PackedInt32Array([p, p + 1, p + F + 2, p, p + F + 2, p + F + 1]))
+	for s2 in 4:
+		if not open[s2]:
+			continue
+		for k2 in F:                    # the skirt behind the edge of the open pages, seen from there
+			var m := k2 + 1
+			var at: Array = [[m, k2], [m * (F + 1) + F, k2 * (F + 1) + F], [F * (F + 1) + k2, F * (F + 1) + m], [k2 * (F + 1), m * (F + 1)]][s2]
+			var w := v.size()
+			for d: Array in [[at[0], 0.0], [at[1], 0.0], [at[1], RING_SKIRT_M], [at[0], RING_SKIRT_M]]:
+				var from: int = o + int(d[0])
+				v.append(v[from] - Vector3(0.0, float(d[1]), 0.0))
+				nr.append(nr[from])
+				cl.append(cl[from])
+				uv.append(uv[from])
+				uv2.append(Vector2(-4.0, 0.0))
+			ix.append_array(PackedInt32Array([w, w + 1, w + 2, w, w + 2, w + 3]))
+
+
+## What a cell of the ring is told to the ground shader (voxel_terrain's far_cover: forest, dry, rock, moss): the land's own woods
+## in great stands up to the tree line, bare rock above it. The snow on top is the look's, by each land's own line.
+static func _ring_told(L: ValleyLandscapeBuilder, x: float, z: float, y: float) -> Color:
+	var wood := clampf(float(L.sample_biome(x, z)["forest_weight"]), 0.0, 1.0)
+	var stand := ValleyLandscapeBuilder._vnoise(x * 0.006 + 5.0, z * 0.006 - 3.0, 907)
+	var line := RING_TREE_Y + (ValleyLandscapeBuilder._vnoise(x * 0.011 - 8.0, z * 0.011 + 2.0, 911) - 0.5) * 70.0
+	var over := smoothstep(line - 25.0, line + 35.0, y)
+	if over > 0.0:
+		# Grass goes on over the rock's shoulders and along its broken ledges; only the steep faces are bare.
+		var here := L.sample_vista_height(x, z)
+		var slope := Vector2(L.sample_vista_height(x + 10.0, z) - here, L.sample_vista_height(x, z + 10.0) - here).length() / 10.0
+		var ledge := smoothstep(0.62, 0.78, ValleyLandscapeBuilder._vnoise(y * 0.055, x * 0.006 + z * 0.006, 913))
+		var green := maxf(1.0 - smoothstep(0.35, 0.75, slope), ledge * (1.0 - smoothstep(0.9, 1.5, slope)))
+		over *= 1.0 - 0.8 * green * (1.0 - smoothstep(line + 70.0, line + 130.0, y))
+	return Color(clampf(wood * 0.6 + (stand - 0.45) * 1.4 * smoothstep(0.05, 0.3, wood), 0.0, 0.9) * (1.0 - over), 0.25, 0.1 + 0.9 * over, 0.0)
+
+
+## The light at a corner of the ring, from the corners round it.
+static func _ring_normal(rows: Array, n: int, i: int, j: int, cell: float) -> Vector3:
+	var own: PackedFloat32Array = rows[j]
+	var i0 := maxi(i - 1, 0)
+	var i1 := mini(i + 1, n)
+	var j0 := maxi(j - 1, 0)
+	var j1 := mini(j + 1, n)
+	var dx := (own[i1] - own[i0]) / (float(i1 - i0) * cell)
+	var dz := ((rows[j1] as PackedFloat32Array)[i] - (rows[j0] as PackedFloat32Array)[i]) / (float(j1 - j0) * cell)
+	return Vector3(-dx, 1.0, -dz).normalized()
+
+
+## How deep a corner of the ring lies in a fold (over 0) or stands on a crest (under it), -1..1.
+static func _ring_hollow(rows: Array, n: int, i: int, j: int) -> float:
+	var own: PackedFloat32Array = rows[j]
+	var round4 := own[maxi(i - 1, 0)] + own[mini(i + 1, n)] + (rows[maxi(j - 1, 0)] as PackedFloat32Array)[i] + (rows[mini(j + 1, n)] as PackedFloat32Array)[i]
+	return clampf((round4 * 0.25 - own[i]) * RING_FOLD, -1.0, 1.0)
+
+
+## The cover at a corner of the ring: the mean of the cells that meet there.
+static func _ring_cover(tops: Array, gone: Array, n: int, i: int, j: int, own: Color) -> Color:
+	var sum := Color(0, 0, 0, 0)
+	var k := 0.0
+	for b in range(maxi(j - 1, 0), mini(j + 1, n)):
+		for a in range(maxi(i - 1, 0), mini(i + 1, n)):
+			if (gone[b] as PackedByteArray)[a] == 0:
+				sum += (tops[b] as PackedColorArray)[a]
+				k += 1.0
+	return sum / k if k > 0.0 else own
 
 
 ## A far-ring cell's top colour . Pure; the ring's worker rows call it.
@@ -924,7 +1195,10 @@ func _build_flora() -> void:
 		bank.start_region(ring_design as RegionDesign, tree_material() if visuals else null, glow_material() if visuals else null)
 		home_flora = bank.home_flora(ring_design as RegionDesign)
 	elif Bank.Fine.on() and not _page and OS.get_environment("REALM_BIOME_FLORA") != "0":
-		home_flora = bank.lone_home_flora(world_seed, flora_k, tree_material() if visuals else null, glow_material() if visuals else null)
+		home_flora = bank.lone_home_flora(world_seed, flora_k, tree_material() if visuals else null, glow_material() if visuals else null, home_land)
+	if visuals and home_look() != null:     # snow on boughs and roofs as on the ground below (the pager does it again with its own table)
+		home_look().dress_plants(tree_material())
+		home_look().dress_plants(material())
 	var counts := _scatter_flora(buckets, Rect2i(0, 0, int(512.0 / SCATTER_M), int(512.0 / SCATTER_M)), Rect2(-253.0, -253.0, 506.0, 506.0))
 	tree_n += counts.x
 	under_n += counts.y
@@ -943,7 +1217,10 @@ func _build_flora() -> void:
 			var txf := _xf(tp.x, tp.y, int(_h2(int(tp.x), int(tp.y), s + 7) * 4.0))
 			txf.origin.y += 0.2          # the bed's earth
 			txf.basis = txf.basis.scaled(Vector3.ONE * Bank.TREE_SCALE)
-			var tkey := "%d|%d|%s" % [int((tp.x + 256.0) / REGION_M), int((tp.y + 256.0) / REGION_M), String(tt["variant"])]
+			var kind := String(tt["variant"])
+			if is_instance_valid(home_flora):
+				kind = home_flora.call(&"town_tree", kind)
+			var tkey := "%d|%d|%s" % [int((tp.x + 256.0) / REGION_M), int((tp.y + 256.0) / REGION_M), kind]
 			if not buckets.has(tkey):
 				buckets[tkey] = []
 			(buckets[tkey] as Array).append(txf)
@@ -1181,6 +1458,7 @@ func _group_far_trees(root: Node3D, groups: Dictionary) -> void:
 ## Removing them from the last one first is linear. Only the server's shapes go; the nodes are being freed anyway.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
+		CraftCellPatch.cancel_all(self)
 		release_flora_collision()
 
 
@@ -1262,6 +1540,8 @@ func _cover_task(t: int, out: Array) -> void:
 	for g in Bank.GRASS:
 		fam[g] = []
 		tints[g] = []
+	var winter := is_instance_valid(_home_look) and bool(_home_look.wear.get("winter", false))
+	var no_ferns := is_instance_valid(_home_look) and bool(_home_look.wear.get("no_ferns", false))
 	var tall_set: Array = [["grass_c", "grass_b", "grass_c"], ["grass_c", "grass_e", "grass_b"], ["grass_b", "grass_e", "grass_b"]][posmod(ti + tj * 2, 3)]
 	var low_set: Array = [["grass_a", "grass_d", "grass_a"], ["grass_a", "grass_b", "grass_d"], ["grass_d", "grass_e", "grass_a"]][posmod(ti + tj, 3)]
 	for pj in 32:
@@ -1303,6 +1583,10 @@ func _cover_task(t: int, out: Array) -> void:
 			elif mat == F.Mat.SAND or mat == F.Mat.GRAVEL:
 				p = 0.55 if field.river_edge_at(x, z) < 2.5 else 0.0
 				vname = "reeds"
+			if no_ferns and vname == "ferns":
+				p = 0.0
+			if winter and vname != "":          # the crops are in and the ferns are dead: stubble pokes through the snow
+				p = 0.3 if vname == "wheat" else 0.0
 			if p <= 0.0:
 				continue
 			var road := field.road_edge_at(x, z)
@@ -1340,7 +1624,7 @@ func _cover_task(t: int, out: Array) -> void:
 				# A tile draws three forms and one flower (each form is a draw call per tile in range); which three
 				# changes from tile to tile, so all five show across any view.
 				var pk := int(pick * 97.0)
-				if pick < flower_p:
+				if pick < flower_p and not winter:
 					vname = "flowers_a" if posmod(t, 2) == 0 else "flowers_b"
 				elif edge > 0.0 or mat == F.Mat.LUSH:
 					vname = String(tall_set[posmod(pk, 3)])
@@ -1348,7 +1632,8 @@ func _cover_task(t: int, out: Array) -> void:
 					vname = String(low_set[posmod(pk, 3)])
 				else:
 					vname = String([low_set[0], tall_set[0], low_set[1], low_set[0], tall_set[1], low_set[1]][posmod(pk, 6)])
-				var gc := M.top_color(field.cell_m(int(floor((x - field.x0) * F.INV_CELL)), int(floor((z - field.z0) * F.INV_CELL))))
+				var gms := field.cell_m(int(floor((x - field.x0) * F.INV_CELL)), int(floor((z - field.z0) * F.INV_CELL)))
+				var gc := M.top_color(gms) if not is_instance_valid(_home_look) else _home_look.ground_colour(x, field.surface_at(x, z), z, gms, false)
 				# Nine tenths of the way to the ground's own colour, a touch brighter so blades still catch light.
 				var k := 1.10 + 0.10 * _h2(gi, gj, s + 36)
 				(tints[vname] as Array).append(Color(lerpf(1.0, gc.r * _tuft_inv.r, 0.9) * k, lerpf(1.0, gc.g * _tuft_inv.g, 0.9) * k, lerpf(1.0, gc.b * _tuft_inv.b, 0.9) * k, 1.0))
@@ -1385,7 +1670,8 @@ func _kerb_grass(ti: int, tj: int, low_set: Array, fam: Dictionary, tints: Dicti
 			var big := 0.55 + 0.35 * _h2(gi, gj, s + 145)
 			(fam[vname] as Array).append(Transform3D(Basis(Vector3.UP, float(int(_h2(gi, gj, s + 146) * 4.0)) * PI * 0.5).scaled(Vector3.ONE * big),
 					Vector3(x, field.surface_at(x, z), z)))
-			var gc := M.top_color(field.cell_m(int(floor((x + F.HALF) * F.INV_CELL)), int(floor((z + F.HALF) * F.INV_CELL))))
+			var gms := field.cell_m(int(floor((x + F.HALF) * F.INV_CELL)), int(floor((z + F.HALF) * F.INV_CELL)))
+			var gc := M.top_color(gms) if not is_instance_valid(_home_look) else _home_look.ground_colour(x, field.surface_at(x, z), z, gms, false)
 			var k := 1.04 + 0.12 * _h2(gi, gj, s + 147)
 			(tints[vname] as Array).append(Color(lerpf(1.0, gc.r * _tuft_inv.r, 0.9) * k, lerpf(1.0, gc.g * _tuft_inv.g, 0.9) * k, lerpf(1.0, gc.b * _tuft_inv.b, 0.9) * k, 1.0))
 
@@ -1471,7 +1757,8 @@ func _process(dt: float) -> void:
 ## across the valley, and each building's own window light reaches NIGHT_LIGHT_REACH times as far, so its pool lies
 ## out on the road. Only the range: CraftCellPatch owns the lights' energy (a burnt house goes dark). The perf lane's
 ## culling rules stand: no shadows, the same distance_fade_begin (LIGHT_FADE_M) and fade length, and no new lights.
-## By day nothing changes.
+## By day the lamp glass and the panes are out (QA LOOK_1: at three in the afternoon every window burned): the glow shader's
+## `day`; the coals of a forge are not touched, and neither is the light inside a house.
 const NIGHT_GLOW_ENERGY := 1.8
 const NIGHT_LIGHT_REACH := 1.6
 var night_t := 0.0                  # what the window lights were last set to (0 by day, 1 in full night)
@@ -1567,6 +1854,7 @@ func set_night(t: float, force := false) -> void:
 		return
 	night_t = t
 	glow_material().set_shader_parameter(&"energy", lerpf(1.0, NIGHT_GLOW_ENERGY, t))
+	glow_material().set_shader_parameter(&"day", 1.0 - smoothstep(0.0, 0.35, t))     # lit early in the dusk, out with the dawn
 	var reach := lerpf(1.0, NIGHT_LIGHT_REACH, t)
 	if not is_inside_tree():
 		return
@@ -1866,6 +2154,9 @@ func _build_dressing(between := Callable()) -> void:
 		var y := float(st["y"]) if st.has("y") else field.height_at(pos.x, pos.y)
 		var xf := Transform3D(Basis(Vector3.UP, float(int(st["rot"])) * PI * 0.5), Vector3(pos.x, y, pos.y))
 		xf_of.append(xf)
+		if st.has("home"):
+			var hp: Dictionary = prefab_of[CraftJob.key_of(st)]
+			insides[String(st["id"])] = {"xf": xf, "front_door": hp.get("front_door", {}), "looks": hp.get("looks", [])}
 		var key := _cell_key(pos.x, pos.y)
 		if not by_cell.has(key):
 			by_cell[key] = []
@@ -1886,7 +2177,7 @@ func _build_dressing(between := Callable()) -> void:
 		var faces := PackedVector3Array()
 		for si: int in by_cell[cell_keys[ci]]:
 			var st2: Dictionary = sites[si]
-			var pf2: Dictionary = prefab_of["%s|%s|%d" % [st2["kind"], st2["type"], int(st2["seed"])]]
+			var pf2: Dictionary = prefab_of[CraftJob.key_of(st2)]
 			if pf2.is_empty():
 				continue
 			for sf: Array in pf2["surfaces"]:
@@ -1931,7 +2222,7 @@ func _build_dressing(between := Callable()) -> void:
 	for i in sites.size():
 		var st: Dictionary = sites[i]
 		var pos: Vector2 = st["pos"]
-		var pf: Dictionary = prefab_of["%s|%s|%d" % [st["kind"], st["type"], int(st["seed"])]]
+		var pf: Dictionary = prefab_of[CraftJob.key_of(st)]
 		if pf.is_empty():
 			continue
 		var xf: Transform3D = xf_of[i]
@@ -2115,8 +2406,11 @@ func _boundary_pieces(plan: RefCounted) -> Dictionary:
 	var counts := PackedVector2Array()
 	var seen := {}
 	var piece_n := 0
+	var hedge := String(home_look().wear.get("hedge", "hedge")) if home_look() != null else "hedge"
+	var dry := home_look() != null and bool(home_look().wear.get("no_ferns", false))      # no moss where nothing keeps damp, nor under snow
 	for run: Dictionary in plan.get("runs"):
 		var type := String(run["type"])
+		type = hedge if type == "hedge" else ("dry_wall" if type == "wall" and dry else type)
 		var pts: PackedVector2Array = run["pts"]
 		var prev := Vector2i(1 << 20, 0)
 		var chain: Array[Vector2i] = []
@@ -2172,12 +2466,12 @@ func _boundary_pieces(plan: RefCounted) -> Dictionary:
 ## on a worker with a craft of its own) both choose their pieces here. `hsh`: the cell's hash, 0..999.
 static func boundary_pick(p_craft: Craft, type: String, chain: Array[Vector2i], k: int, hsh: int) -> Array:
 	match type:
-		"wall":
-			return [p_craft.boundary_piece("wall_cap" if hsh % 5 == 0 else "wall", hsh % 6), 0, 0.9]
-		"hedge":
+		"wall", "dry_wall":
+			return [p_craft.boundary_piece(type + "_cap" if hsh % 5 == 0 else type, hsh % 6), 0, 0.9]
+		"hedge", "thorn_hedge":
 			if hsh % 23 == 0:
 				return []
-			return [p_craft.boundary_piece("hedge", hsh % 4), 0, 0.8]
+			return [p_craft.boundary_piece(type, hsh % 4), 0, 0.8]
 	var c2 := chain[k]
 	var along_x := true
 	if k + 1 < chain.size():
@@ -2278,6 +2572,7 @@ const LEDGE_WATER := 0.3            # depth of the sheet running over each ledge
 
 ## River, millpond and the northern falls as one stepped mesh on the 0.5 m lattice (1 draw call, no shadows).
 ## Still water is flat at the water level. The falls themselves are their own curved sheet (`_falls_task`).
+var _ice_rects: Array = []              # one tile's ice that bears, each: Array of Rect2i in cells of half a metre
 var _water_flow: WaterFlow = null       # the river's and the millrace's current
 
 
@@ -2288,6 +2583,7 @@ func _build_water() -> void:
 	var tiles := F.TILES * F.TILES
 	var out: Array = []
 	out.resize(tiles)
+	home_look()                            # made here, the workers only read it
 	var grp := WorkerThreadPool.add_group_task(_water_task.bind(out), tiles, -1, true, "voxel water")
 	LoadTrace.wait_group(grp)
 	WorkerThreadPool.wait_for_task_completion(ft)
@@ -2300,12 +2596,98 @@ func _build_water() -> void:
 	if batch.is_empty():
 		return
 	var wm := water_material(field.water_level)
+	if home_look() != null:
+		wm = home_look().water_material(wm)
 	var mi := MeshInstance3D.new()
 	mi.name = "VoxelWater"
 	mi.mesh = batch.commit(wm, wm)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	stats["water_verts"] = batch.v.size()
+	_build_ice()
+
+
+## In a land of deep winter: 1 where the water is frozen hard enough to walk on, that is where no current reaches (the mill's bay, the
+## slack of the bends); 0.5 the thin shelf along both banks of the stream, which looks it and bears nobody; 0 the open channel down
+## the middle, with floes. (Any thread.)
+func _ice_at(x: float, z: float) -> float:
+	if z < FALLS_FOOT_Z + 16.0:
+		return 0.0
+	var u := _water_flow.aside(x, z) + 0.22 * (ValleyLandscapeBuilder._vnoise(x * 0.16 + 3.0, z * 0.16 - 5.0, 947) - 0.5)
+	return 0.5 * smoothstep(0.50, 0.56, u) + 0.5 * smoothstep(1.02, 1.08, u)
+
+
+## Does the ice under a foot at `at` bear it? (Its slab's top, a hand over or under.)
+func on_ice(at: Vector3) -> bool:
+	return int(stats.get("ice_boxes", 0)) > 0 and absf(at.y - field.water_level) < 0.25 and _ice_at(at.x, at.z) > 0.7 \
+			and field.height_at(at.x, at.z) < field.water_level
+
+
+## What one stands on out there: a slab in the surface, whole cells of half a metre laid together into long boxes.
+func _build_ice() -> void:
+	const THICK := 0.25
+	if home_look() == null or not bool(home_look().wear.get("winter", false)):
+		return
+	if not is_instance_valid(_water_flow):
+		_water_flow = WaterFlow.belorgard(landscape)
+	_ice_rects.resize(F.TILES * F.TILES)
+	LoadTrace.wait_group(WorkerThreadPool.add_group_task(_ice_task, F.TILES * F.TILES, -1, true, "ice"))
+	var body := StaticBody3D.new()
+	body.name = "Ice"
+	body.collision_layer = 1
+	body.collision_mask = 0
+	var n := 0
+	for rects: Variant in _ice_rects:
+		if not (rects is Array):
+			continue
+		for r: Rect2i in rects as Array:
+			var box := BoxShape3D.new()
+			box.size = Vector3(float(r.size.x) * 0.5, THICK, float(r.size.y) * 0.5)
+			var cs := CollisionShape3D.new()
+			cs.shape = box
+			cs.position = Vector3((float(r.position.x) + float(r.size.x) * 0.5) * 0.5 + field.x0, field.water_level + 0.02 - THICK * 0.5,
+					(float(r.position.y) + float(r.size.y) * 0.5) * 0.5 + field.z0)
+			body.add_child(cs)
+			n += 1
+	_ice_rects = []
+	stats["ice_boxes"] = n
+	add_child(body)
+
+
+## One tile's frozen cells as rectangles (any thread).
+func _ice_task(t: int) -> void:
+	const L := 128
+	var li0 := posmod(t, F.TILES) * L
+	var lj0 := int(t / float(F.TILES)) * L
+	_ice_rects[t] = []
+	var th: PackedInt32Array = field.tiles_h[t]
+	var mn := 1 << 30
+	for k in range(0, th.size(), 5):
+		mn = mini(mn, th[k])
+	if float(mn) * 0.25 > field.water_level + 0.75:
+		return
+	var out: Array = []
+	var open := {}                         # Vector2i(first, last) of the row above -> the row its rectangle began in
+	for j in L + 1:
+		var runs := {}
+		var i := 0
+		while i < L and j < L:
+			var a := i
+			while i < L and _ice_at((float(li0 + i) + 0.5) * 0.5 + field.x0, (float(lj0 + j) + 0.5) * 0.5 + field.z0) > 0.75 and absf(_water_top(li0 + i, lj0 + j) - field.water_level) < 0.01:
+				i += 1
+			if i > a:
+				runs[Vector2i(a, i)] = true
+			else:
+				i += 1
+		for r: Vector2i in open.keys():
+			if not runs.has(r):
+				var from: int = open[r]
+				out.append(Rect2i(li0 + r.x, lj0 + from, r.y - r.x, j - from))
+				open.erase(r)
+		for r2: Vector2i in runs:
+			if not open.has(r2):
+				open[r2] = j
+	_ice_rects[t] = out
 
 
 ## The river's whole width at the lip (world x): the sheet pours between these, its edges inside the rock on both sides.
@@ -2544,6 +2926,10 @@ func _mill_plants() -> void:
 	for wd: Array in SitePlan.WATERING_DRESS:
 		var wat: Vector2 = wd[1]
 		(kinds[wd[0]] as Array).append(Vector4(wat.x, wat.y, wd[2], TAU * _h2(roundi(wat.x * 10.0), roundi(wat.y * 10.0), 919)))
+	if home_look() != null and bool(home_look().wear.get("no_ferns", false)):
+		kinds.erase("ferns")
+		if bool(home_look().wear.get("winter", false)):
+			kinds.erase("reeds")                         # frozen into the ice
 	for kd: String in kinds:
 		var list: Array = kinds[kd]
 		var mm := MultiMesh.new()
@@ -2804,4 +3190,5 @@ func _water_task(t: int, out: Array) -> void:
 		return 0.25 if z < FALLS_TOP_Z and near_falls else 0.0
 	var skip := func(zc: float, w: float) -> bool:      # the falls' ledges: the curved sheet is drawn over them (_falls_task)
 		return (w > wl + 0.01 and w < UPPER_WATER_Y - 0.01) or (zc < FALLS_FOOT_Z and zc >= FALLS_TOP_Z and w > wl + 0.01)
-	out[t] = WaterSurface.mesh(field, tops, ti * L, tj * L, L, L, _water_flow, churn_at, skip, _mill_channel, _mill_bank, _trodden)
+	var winter := is_instance_valid(_home_look) and bool(_home_look.wear.get("winter", false))
+	out[t] = WaterSurface.mesh(field, tops, ti * L, tj * L, L, L, _water_flow, churn_at, skip, _mill_channel, _mill_bank, _trodden, _ice_at if winter else Callable())

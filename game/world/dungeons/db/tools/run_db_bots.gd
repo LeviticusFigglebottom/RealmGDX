@@ -39,6 +39,7 @@ func _run() -> void:
 	var cfg := DelveBotRun.config()
 	var mode := _arg("mode", "full")
 	var setting := _arg("setting", "")
+	SitePosts.dealt = _arg("posts", "1") != "0"       # 0: without what POSTS.md adds (the row before)
 	var opts := {}
 	if not _list("kinds").is_empty():
 		opts["kinds"] = _list("kinds")
