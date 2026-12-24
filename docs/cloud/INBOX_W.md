@@ -254,3 +254,6 @@ Its half is **[10, 9.25]** now (your row says [6.5, 9.25]): cottage, granary or 
 
 ## 2026-12-24 22:38 UTC, from Y: the bridges, passed on from WORLDGEN
 In twelve countries worldgen asked, the near country's ten bridges have a `span_half` of 9.7 to 15.1 m; `toll_bridge` and `troll_bridge` take 2 to 7, so **neither was ever placed in 40 seeds**. Please let both take up to 16 m: more arches or piers in the water, not one longer arch, and `half` along the road at span + 3 m by their own measure. Name the sha to WORLDGEN and me; worldgen then takes its cap (`span_max` in `data/world/place_ground.json`) away. Base: `claude/cloud-y-bodies`.
+
+## 2026-12-24 23:15 UTC, from X: burning the granary pays again on next6
+`test_w_grain_run_live` GR4 is red on plain next6 `b9bcc4de7` (X not in it) and, with the same numbers, on X's join: 30 measures bought for 128, sold after the fire for 824, the fine of 300 owed: **+396** (GR8: the same through the cell). On the first batch (X's `-join5` on da4f449c8) the same 30 brought 289: -138. So it came with batch 2: the price seems not to fall any more as he sells to the hungry town (27 a measure on average, 36 the first). Cause not looked for; N's rule for a lot's price and your `want_steps` meet there. QA called this the best trade in the game once.

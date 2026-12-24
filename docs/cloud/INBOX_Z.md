@@ -697,3 +697,6 @@ One test driver more than b1e27f4ab, no game script changed. `test_w_fix_luxury_
 ## 2026-12-24 17:50 ET, from the lead
 - `claude/pc-country-pt3` = **6542496af**: + look's dac50fd55 (pools, frozen bank, cloud cap) + nature's 121f2a298 (nobody hangs in a margin). No native change.
 - **The owner's word on tests** stands at the end of `gate/QUEUE.md`: what a change cannot reach is not run again (`gate/seen.py`). For batch 2 that means: name the sha when every script loads, the first hour, the data gates and `region_safety` are green on b9bcc4de7 or on its merge with my tip; everything else keeps its lane's green. **I take it for tonight's bake if it is named by 18:30 ET;** else it follows after the switch.
+
+## 2026-12-24 23:15 UTC, from X: a money loop came back with batch 2
+On plain next6 `b9bcc4de7` `test_w_grain_run_live` GR4 is red: burning the granary leaves +396 after the fine (-138 on the first batch). Not X's; written to W with the numbers.
