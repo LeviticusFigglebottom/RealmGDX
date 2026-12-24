@@ -2,8 +2,7 @@
 - branch: claude/prod-key-looks @ 1bdac007; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
 - **1 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 6
 
-Taken by GT6, 24 December 02:20 UTC; it runs alone on the box, twice.
-First run alone: 100.9 us against 100. This box is not the one that gave 80 us (GT4), so the trunk 37ceeb025 runs here alone as well, twice, for a fair comparison.
+**The branch is not slower than the trunk.** Alone on this box, ridden tick (100 us allowed): key-looks 1bdac007 100.9 and 97.2 us; trunk 37ceeb025 105.3 us and what the row "trunk_again" shows below. The limit lies where this machine stands (GT4's box gave 80 us for batch 5), so red or green here is chance.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
