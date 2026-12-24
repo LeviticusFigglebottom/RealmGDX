@@ -1,26 +1,26 @@
-# Result 1224_173057_dungeons (final, 17:59 UTC, by GT8)
+# Result 1224_173057_dungeons (final, 22:49 UTC, by GT8)
 - branch: claude/prod-puzzles-by-hand@6b6113f8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
-| part | rc | s | SCRIPT ERROR | leak lines |
-|---|---|---|---|---|
-| byhand_borrowed_supper | 0 | 141 | 0 | 0 |
-| byhand_drowned_choir | 0 | 265 | 0 | 0 |
-| byhand_house_that_counts | 0 | 159 | 0 | 0 |
-| byhand_last_shift | 0 | 200 | 0 | 0 |
-| byhand_tower_downward | 0 | 215 | 0 | 0 |
-| byhand_widows_light | 0 | 207 | 0 | 0 |
-| lambda_lint | 0 | 8 | 0 | 0 |
-| op_lint | 0 | 115 | 0 | 0 |
-| test_db_bots | 0 | 573 | 0 | 0 |
-| test_db_loot_reach | 0 | 191 | 0 | 1 |
-| test_door_in_a_fight | 0 | 167 | 0 | 1 |
-| test_near_things | 0 | 124 | 0 | 0 |
-| test_s_site_dungeon_reach | 0 | 139 | 0 | 1 |
-| test_site_presets | 0 | 298 | 0 | 0 |
-| test_site_puzzles | 0 | 114 | 0 | 0 |
-| test_tight_camera | 0 | 65 | 0 | 0 |
-| test_valley_site_dungeon_mount | 0 | 373 | 0 | 3 |
-| test_vault_interior_cut | 0 | 52 | 0 | 0 |
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| byhand_borrowed_supper | PASS | 0 | 141 | 0 | 0 |
+| byhand_drowned_choir | PASS | 0 | 265 | 0 | 0 |
+| byhand_house_that_counts | PASS | 0 | 159 | 0 | 0 |
+| byhand_last_shift | PASS | 0 | 200 | 0 | 0 |
+| byhand_tower_downward | PASS | 0 | 215 | 0 | 0 |
+| byhand_widows_light | PASS | 0 | 207 | 0 | 0 |
+| lambda_lint | PASS | 0 | 8 | 0 | 0 |
+| op_lint | PASS | 0 | 115 | 0 | 0 |
+| test_db_bots | PASS | 0 | 573 | 0 | 0 |
+| test_db_loot_reach | PASS | 0 | 191 | 0 | 1 |
+| test_door_in_a_fight | PASS | 0 | 167 | 0 | 1 |
+| test_near_things | PASS | 0 | 124 | 0 | 0 |
+| test_s_site_dungeon_reach | PASS | 0 | 139 | 0 | 1 |
+| test_site_presets | PASS | 0 | 298 | 0 | 0 |
+| test_site_puzzles | PASS | 0 | 114 | 0 | 0 |
+| test_tight_camera | PASS | 0 | 65 | 0 | 0 |
+| test_valley_site_dungeon_mount | PASS | 0 | 373 | 0 | 3 |
+| test_vault_interior_cut | PASS | 0 | 52 | 0 | 0 |
 
 **byhand_borrowed_supper** (rc=0, 141 s)
 ```
@@ -112,6 +112,7 @@ SUMMARY: 65/65 PASS, 0 FAIL, 259.8 s
 
 **test_site_puzzles** (rc=0, 114 s)
 ```
+  [PASS] [T1] runtime under 90 s -- 76225 ms
 === 23 passed, 0 failed ===
 ```
 
