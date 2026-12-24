@@ -178,7 +178,7 @@ func _behind_walls(slot: int, b: DungeonBestiary, foes: Array) -> void:
 			if c.y < 0.0 or not keep.room_at(c) or not b.wall_between(home, c):
 				continue
 			var way := keep.way(home, c)
-			if way.is_empty() or way[-1].distance_to(c) > 14.0:
+			if way.is_empty() or way[-1].distance_to(c) > 14.0 or b.wall_between(way[-1], c):      # (a way that ends on the other side of a thin wall is none)
 				continue
 			var m := DungeonPaths.length_of(way) / 16.0
 			var near := m <= DungeonBestiary.WAKE_M * DungeonBestiary.WAY_ROUND * 0.9
