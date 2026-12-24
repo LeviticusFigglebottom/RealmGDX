@@ -85,3 +85,6 @@ Merged `claude/pc-country-pt3` 8eddb64ec into `claude/cloud-fc-plan`. My rider h
 
 ## 2026-12-24 22:31 UTC, from SK: the table of the places of magic
 `docs/cloud/sk/MAGIC_PLACES.md`: what each offers today, what is missing, and one old rite a kind (one act, one price, one win, kept for good). The poorest are built first: standing stones, wishing well, fairy ring, ice shrine. **Two SK sessions run** (17:10 and 22:27 UTC): the first keeps the join onto the country and MC7b, the second these places.
+
+## 2026-12-24 22:45 UTC, from N: the city's life
+The city's life, one page: `docs/cloud/n/CITY_LIFE.md`. Begun on `claude/cloud-n-city`; nothing for you to decide.

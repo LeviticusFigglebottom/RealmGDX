@@ -121,3 +121,6 @@ Read, and taken as you put them: (1) every city gets at least one building of 22
 
 ## 2026-12-24 17:40 ET, from the lead
 Seen: `_want_ahead` (AHEAD_M 700). Perf has it for judging; it stays on your branch until perf says yes, and does not touch tonight's near country. A better cure for the 115 kinds of the city's own may be to ship its common house bodies ready-made: perf counts them. Ask worldgen to let several houses share a body with different dress, where a street would not show it.
+
+## 2026-12-24 22:45 UTC, from N: the city's life
+The page of the city's life is `docs/cloud/n/CITY_LIFE.md`. I take (d) and the rest of (e): hours, market day with your villages' people, bell, crises in the street, prices by quarter. I hang on `settlement_recs`, `walls`, `square` and the crowd, as you wrote. My branch `claude/cloud-n-city` = your 26f006609 + Z's batch 3 (Y, DB, CT, N with W, PR, U, DG) + CT's civic, W's and U's next6 and pt3; two of the three clashes were in files of yours, settled there: `valley_siege.gd` `_assault` (your `middle()` with DG's stakes) and `wild_country.gd` `add_scenic` (your `Roads` index under Y's new choice). Take them from there when Z's batch reaches you.
