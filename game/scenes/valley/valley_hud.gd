@@ -956,8 +956,8 @@ func update_state(state: Dictionary) -> void:
 ## Cloud Z: toasts shown, and toasts that replaced another before it had been up TOAST_READ_S (a line nobody could
 ## read: two systems speaking at once, as a night's rest and the morning's notices did; test_z_long_play LP5). A
 ## toast that arrives while the last one is still unread is stacked above it (newest first, at most TOAST_STACK of them
-## and TOAST_LINES written lines: the oldest goes, whole, and no notice is ever cut in its middle
-## lines) and the panel stays up for the longer of the two; nothing is erased unread.
+## and TOAST_LINES written lines: the oldest goes, whole; no notice is cut in its middle), and the panel stays up for
+## the longer of the two.
 const TOAST_READ_S := 1.0
 const TOAST_STACK := 3
 const TOAST_LINES := 5
