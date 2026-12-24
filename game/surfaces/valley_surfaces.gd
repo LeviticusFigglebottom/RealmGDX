@@ -274,6 +274,8 @@ func can_pay(player_slot: int, total_cp: int) -> bool:
 
 ## The slot's purse in copper (-1 for an unknown slot). The valley's one purse (ValleyPurse mirrors it).
 func coin_of(player_slot: int) -> int:
+	if exchange != null and _players.has(player_slot):
+		return 0                     # B5: where goods are bartered there is no coin to hold, find or be paid
 	return int(_players[player_slot].coin) if _players.has(player_slot) else -1
 
 
@@ -282,6 +284,8 @@ func coin_of(player_slot: int) -> int:
 func credit_coin(player_slot: int, delta_cp: int) -> int:
 	if not _players.has(player_slot):
 		return -1
+	if exchange != null:
+		return 0
 	var p: Dictionary = _players[player_slot]
 	p.coin = clampi(int(p.coin) + delta_cp, 0, MAX_COIN)
 	return int(p.coin)
@@ -1099,7 +1103,7 @@ func slot_to_dict(player_slot: int) -> Dictionary:
 			"last_client_seq": int(row.get("last_client_seq", 0)),
 			"flags": int(row.get("flags", PlayerSlots.ACTIVE)),
 		},
-		"needs": {
+		"needs": _with_heat({
 			"wetness": float(nst.get("wetness", 0.0)),
 			"cold": float(nst.get("cold", 0.0)),
 			"body_temp_c": float(nst.get("body_temp_c", 37.0)),
@@ -1109,8 +1113,15 @@ func slot_to_dict(player_slot: int) -> Dictionary:
 			"shiver_cooldown": float(nst.get("shiver_cooldown", 0.0)),
 			"shiver_count": int(nst.get("shiver_count", 0)),
 			"last_bark": String(nst.get("last_bark", "")),
-		},
+		}, nst),
 	}
+
+
+## Cloud WE: the needs row carries `heat` only while there is some (an older save, and most, have none).
+static func _with_heat(row: Dictionary, nst: Dictionary) -> Dictionary:
+	if float(nst.get("heat", 0.0)) > 0.0:
+		row["heat"] = float(nst["heat"])
+	return row
 
 
 func to_dict() -> Dictionary:
@@ -1364,6 +1375,7 @@ func restore_slot_from_dict(slot_i: int, pd: Dictionary) -> void:
 		var nd: Dictionary = pd["needs"]
 		nst["wetness"] = float(nd.get("wetness", 0.0))
 		nst["cold"] = float(nd.get("cold", 0.0))
+		nst["heat"] = clampf(float(nd.get("heat", 0.0)), 0.0, 100.0)
 		nst["body_temp_c"] = float(nd.get("body_temp_c", 37.0))
 		nst["stamina_regen_mult"] = float(nd.get("stamina_regen_mult", 1.0))
 		nst["shivering"] = bool(nd.get("shivering", false))

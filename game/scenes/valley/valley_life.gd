@@ -44,6 +44,7 @@ func register_all(_lv: Node) -> void:
 	add_provider("magic", ValleyMagicLife.new())  # cloud SK: where magic is learned and spells are written (game/scenes/valley/sk/valley_magic_life.gd)
 	add_provider("onward", ValleyOnward.new())  # cloud Y: short threads for days two to four (game/world/onward)
 	add_provider("matters", ValleyMatters.new())  # cloud MQ: the town's quarrel, heard, joined, decided (game/world/matters)
+	add_provider("open_sky", ValleyOpenSky.new())  # cloud WE: heat, lightning on a height, gales and the signs of them in the open country (scenes/valley/we)
 	add_provider("places", ValleyPlaces.new())  # cloud Y parts 3/4: wild places, nests and hunting grounds (game/world/wild/places)
 	add_provider("property", ValleyHomesLife.new())  # B2 property: houses for sale, home, chest, furnishings, lodger (valley_homes_life.gd)
 	add_provider("realm_laws", RealmLawLife.new())  # cloud U laws: the laws' page, the watch at curfew (game/world/realm/realm_law_life.gd)
@@ -62,7 +63,7 @@ func register_all(_lv: Node) -> void:
 func add_provider(name: String, p: Object) -> void:
 	if p == null or name == "":
 		return
-	if not _providers.has(name):
+	if not _providers.has(name) and ThemeTown.runs("life:" + name):   # B5: a theme's own town runs the systems it names
 		_order.append(name)
 	_providers[name] = p
 

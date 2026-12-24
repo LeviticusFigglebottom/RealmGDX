@@ -79,7 +79,8 @@ static func bind_rig(valley: Node, clock: Node) -> void:
 	if rc != null:
 		if valley.has_method(&"_poll_active_notice_bar"):
 			rc.notice_poll = Callable(valley, &"_poll_active_notice_bar")
-		RealmArrivalsView.of(valley)   # their bodies on the road and the green; their cards
+		if ThemeTown.runs("arrivals"):      # B5: a theme's own town names the systems that run in it
+			RealmArrivalsView.of(valley)   # their bodies on the road and the green; their cards
 	clock.set(&"soundscape_director_getter", func() -> Object:
 		var v: Object = wv.get_ref()
 		var orch: Variant = v.get("hud_orchestrator") if v != null else null

@@ -315,7 +315,7 @@ func _sample_exertion(slot: int, a: RigActor, dt: float) -> void:
 func _env(slot: int, exertion: float) -> Dictionary:
 	var s := _session()
 	var in_dungeon := bool(host.get("_in_dungeon")) if host != null else false
-	var amb := 8.0 if in_dungeon else (float(s.weather_sim.ambient_temp_dc) / 10.0 if s.weather_sim != null else 12.0)
+	var amb := 8.0 if in_dungeon else ValleyOpenSky.thirst_c(host, WeatherActs.air_c(s))      # cloud WE: shade eases thirst
 	var rain := 0.0
 	if not in_dungeon and s.weather_sim != null and (s.weather_sim.weather_state in ["rain", "storm"]):
 		rain = clampf(float(s.weather_sim.precipitation_bps) / 10000.0, 0.0, 1.0)
@@ -333,7 +333,7 @@ func _env(slot: int, exertion: float) -> Dictionary:
 		"submersion": float(sst.get("submersion", 0.0)),
 		"near_hearth": near_h,
 		"hearth_strength": 1.5 if near_h else 0.0,
-		"biome_id": s.active_hamlet_biome(),
+		"biome_id": "underdeep" if in_dungeon else WeatherActs.land(s),      # cloud WE: the land he stands in (a fen's ague)
 		"wet_cold_dt_sec": 0.0,        # NeedsSim's wet and cold are stepped by the frame (LivingValley._process)
 		"tick": _tick_now(),
 		"settlement_id": maxi(1, s.active_settlement_id),
@@ -369,7 +369,7 @@ func drain_to_now(slot: int, resting: bool) -> Dictionary:
 	last_exertion = ex
 	_exert_sum[slot] = 0.0
 	_exert_t[slot] = 0.0
-	var env := _env(slot, ex)
+	var env := ValleySickness.chill_env(host, _env(slot, ex), resting, minutes)      # cloud WE: the winter fever
 	var left := float(minutes) / 60.0
 	while left > 0.0001:
 		var h := minf(left, MAX_STEP_H)
@@ -777,12 +777,20 @@ func buy_meal(slot: int) -> Dictionary:
 		return {"ok": false, "error": "inactive"}
 	if not _charge(slot, MEAL_PRICE):
 		return {"ok": false, "error": "short", "line": L["short"]}
+	return {"ok": eat_meal(slot), "paid": MEAL_PRICE, "line": L["ate"]}
+
+
+## A hot meal and something to drink, whoever cooked it. True when it was eaten (needs are on).
+func eat_meal(slot: int) -> bool:
+	var s := _session()
+	if s == null or not active():
+		return false
 	drain_to_now(slot, false)
 	var r := s.submit_sim_command(slot, &"needs_consume", {"kind": "food", "nutrition": 70.0,
 		"cooked_buff": {"id": "hearty_stew", "label": "Hearty Stew", "stamina_bonus": 0.10, "warmth_bonus": 0.15, "remaining_hours": 6.0}})
 	s.submit_sim_command(slot, &"needs_consume", {"kind": "drink", "amount": 40.0})
 	_after_drain(slot)
-	return {"ok": bool(r.get("ok", false)), "paid": MEAL_PRICE, "line": L["ate"]}
+	return bool(r.get("ok", false))
 
 
 ## LivingValley.action_rest_tavern's hook: when the rest went through (the surfaces' rest count grew), the night is

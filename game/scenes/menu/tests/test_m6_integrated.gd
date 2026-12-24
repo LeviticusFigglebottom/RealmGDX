@@ -150,16 +150,16 @@ func _test_input_binder() -> void:
 
 
 # ------------------------------------------------------------------------------
-# T2: ClientPrefsStore (45 prefs: the quest mark on the compass, camera.fp_weapon_distance, gameplay.directional_assist, gameplay.always_on_guard and gameplay.guard_linger_s joined the 40, clamping, host guard, legacy migration, PLYR)
+# T2: ClientPrefsStore (46 prefs: records.play_log in its own group (ledger A88), the quest mark on the compass, camera.fp_weapon_distance, gameplay.directional_assist, gameplay.always_on_guard and gameplay.guard_linger_s joined the 40, clamping, host guard, legacy migration, PLYR)
 # ------------------------------------------------------------------------------
 
 func _test_client_prefs_store() -> void:
 	var tmp := _make_temp_dir("prefs")
 	var ps := ClientPrefsStore.new(true, "", tmp)
-	_check(ps.pref_count() == 45, "prefs_45_total", "got %d" % ps.pref_count())
-	_check(ps.per_player_count() == 39, "prefs_39_per_player", "got %d" % ps.per_player_count())
+	_check(ps.pref_count() == 46, "prefs_46_total", "got %d" % ps.pref_count())
+	_check(ps.per_player_count() == 40, "prefs_40_per_player", "got %d" % ps.per_player_count())
 	_check(ps.host_count() == 6, "prefs_6_host", "got %d" % ps.host_count())
-	_check(ps.groups_ordered.size() == 7, "prefs_7_groups", "got %d" % ps.groups_ordered.size())
+	_check(ps.groups_ordered.size() == 8, "prefs_8_groups", "got %d" % ps.groups_ordered.size())
 
 	# Range clamping + strict rejection + NaN/Inf + bad enum + host-only guard
 	var c_res := ps.set_pref(0, "audio.master_volume", 5.0, true)
@@ -485,7 +485,7 @@ func _test_main_menu_scene() -> void:
 
 	# Verify Settings panel (all 45 prefs generated, live update & persistence outside world saves)
 	menu.show_screen(MainMenu.SCREEN_SETTINGS)
-	_check(menu.settings_widget_registry.size() == 45, "menu_settings_all_45_widgets", "got %d" % menu.settings_widget_registry.size())
+	_check(menu.settings_widget_registry.size() == 46, "menu_settings_all_46_widgets", "got %d" % menu.settings_widget_registry.size())
 	menu.select_settings_tab("accessibility")
 	menu.prefs_store.set_pref(0, "accessibility.text_size", 1.15)
 	var sv_res := menu.apply_and_save_settings()

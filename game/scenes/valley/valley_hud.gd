@@ -152,6 +152,7 @@ var _goal_text := ""
 ## Cloud MQ play: where the goal line's next meeting is (world metres), drawn on the compass ribbon as a larger gilt
 ## mark; Vector3.INF for none. ValleyStories writes it (docs/cloud/mq/PLAY.md).
 var goal_point := Vector3.INF
+var awareness_eye: AwarenessEye
 ## Called with each new line the feedback line shows (ValleyFirstHour counts what reaches the screen).
 var shown_hook: Callable = Callable()
 
@@ -215,6 +216,7 @@ func _viewport_size() -> Vector2:
 
 func _on_viewport_resized() -> void:
 	_layout()
+	_size_windows()
 
 
 func _hud_scale() -> float:
@@ -230,6 +232,7 @@ func set_text_scale(v: float) -> void:
 	if _root != null:
 		_apply_skins()
 		_layout()
+	_size_windows()
 
 
 func set_hud_frame_mode(mode: String) -> void:
@@ -322,6 +325,12 @@ func goal_text() -> String:
 	return _goal_text
 
 
+## What the awareness eye shows (ValleyAwareness.read's row); {} puts it away.
+func set_awareness(row: Dictionary) -> void:
+	if awareness_eye != null and awareness_eye.show_row(row):
+		_sync_ambient_visibility()
+
+
 func is_goal_visible() -> bool:
 	return _goal_panel != null and _goal_panel.is_visible_in_tree() and _goal_text != ""
 
@@ -383,6 +392,9 @@ func _sync_ambient_visibility() -> void:
 		_location_banner.visible = (not hide_talk) and (not _almanac_open) and (_location_timer > 0.0) and not target_on and not _vitals_in_combat
 	if _status_toast_panel != null:
 		_status_toast_panel.visible = (not hide_talk) and (_status_toast_timer > 0.0)
+	if awareness_eye != null:
+		# it also stands beside a card that offers a wrong (a stall, the granary): that is when it is wanted most
+		awareness_eye.visible = awareness_eye.on and not _dialogue_open and not is_any_overlay_open() and (not _external_suppressed or awareness_eye.over_card)
 	if _goal_panel != null:
 		_goal_panel.visible = (not hide_talk) and _goal_text != "" and not _goal_on_card
 	if _crosshair != null:
@@ -1629,6 +1641,11 @@ func _build_hud() -> void:
 	_goal_lbl.max_lines_visible = 2
 	_goal_panel.add_child(_goal_lbl)
 
+	# 8c. The awareness eye (ValleyAwareness feeds it): who sees the player while he sneaks or does wrong
+	awareness_eye = AwarenessEye.new()
+	_holder(_Layout.AWARENESS).add_child(awareness_eye)
+	_pin(awareness_eye, 0.5, 0.5, Vector2.ZERO)
+
 	# 9. Crosshair (screen centre) and lock-on marker (projected); both hidden until the camera track asks
 	_crosshair = _Crosshair.new()
 	_crosshair.name = "Crosshair"
@@ -1664,6 +1681,7 @@ func _build_hud() -> void:
 	_Layout.tag(_prompt_panel, _Layout.PROMPT)
 	_Layout.tag(_status_toast_panel, _Layout.FEEDBACK)
 	_Layout.tag(_goal_panel, _Layout.STORY_CARD)
+	_Layout.tag(awareness_eye, _Layout.AWARENESS)
 
 
 func _apply_skins() -> void:
@@ -1706,6 +1724,7 @@ func _apply_skins() -> void:
 		ws.apply(s, ink)
 	_weapon_lbl.custom_minimum_size = Vector2(320.0 * s, 0.0)
 	_prompt_key.apply(full, ink)
+	awareness_eye.apply(s, ink, gilt, wash_mod)
 	_crosshair.apply(s)
 	_side_mark.apply(s)
 	_wind_mark.apply(s)
@@ -1795,6 +1814,9 @@ func refresh(session: ValleySession, _world: ValleyWorld, _cam_label: String, in
 		cond_parts.append("Chilled")
 	elif float(nst.get("wetness", 0.0)) >= 45.0:
 		cond_parts.append("Soaked")
+	var heat_word := ValleyOpenSky.hud_word(nst)      # cloud WE
+	if heat_word != "":
+		cond_parts.append(heat_word)
 	cond_parts.append_array(ValleyNeeds.hud_parts(get_parent(), active_slot))  # lane N needs: hungry, thirsty, weary, fever
 	var blessing := TownBlessing.line_now(get_parent()) if get_parent() is LivingValley else ""   # cloud CT: what a prayer gave, and until when
 	if blessing != "":
@@ -1864,7 +1886,7 @@ func _ensure_windows() -> void:
 		preferred = _book_ctrl.focus_target,
 		on_close = _close_windows_from_ui,
 		on_tab = func(d: int) -> void: _book_ctrl.step_chapter(d, active_slot),
-		on_scroll = func(d: int) -> void: _book_ctrl.step_page(d, active_slot),
+		on_scroll = func(d: int) -> void: _book_ctrl.read_on(d, active_slot),
 	})
 
 	# The player's Worldline: a parchment page in the book's material, scrolling inside the frame
@@ -1941,6 +1963,20 @@ func _ensure_windows() -> void:
 	_map_journal_lbl = _map_section(rv, "Traveller's journal")
 	_map_modal = mp
 	_PadNav.attach(mp, {focus_root = scroll, scroll = scroll, on_close = _close_windows_from_ui})
+	_size_windows()
+
+
+## The HUD's own windows (the Chronicle Book, the Worldline, the valley map) follow the player's text size too.
+func _size_windows() -> void:
+	if _book_modal == null:
+		return
+	# The sketch gives way on a small canvas; the words beside it scroll.
+	var canvas := _Metrics.canvas_size(get_viewport())
+	_map_canvas.custom_minimum_size = Vector2(minf(500.0, canvas.x * 0.42), clampf(canvas.y - 300.0, 160.0, 520.0) if canvas.y < 820.0 else 520.0)
+	for w: Control in [_book_modal, _ledger_modal, _wl_modal, _map_modal]:
+		w.call(&"configure", {text_scale = text_scale})
+	_book_ctrl.set_text_scale(text_scale)
+	_ledger_ctrl.set_text_scale(text_scale)
 
 
 func _map_section(parent: Control, title: String) -> Label:
@@ -1969,7 +2005,7 @@ func toggle_chronicle_book(session: ValleySession) -> bool:
 	var next_vis := not _book_modal.visible
 	close_all_overlays()
 	if next_vis and session != null:
-		_book_ctrl.open_for_settlement(session.chronicle, session.active_settlement_id, active_slot, session.quest_log)
+		_book_ctrl.open_for_settlement(session.chronicle, session.active_settlement_id, active_slot, session.quest_log, JourneyRules.of_session(session))
 		_book_modal.visible = true
 		_sync_ambient_visibility()
 	return _book_modal.visible

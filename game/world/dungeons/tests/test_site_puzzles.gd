@@ -59,6 +59,7 @@ func _run() -> void:
 	var vias := {}
 	var n_pz := 0
 	var n_plans := 0
+	var ms_plans := 0
 	var n_main := 0
 	var bad: Array[String] = []
 	var nondet := ""
@@ -75,7 +76,12 @@ func _run() -> void:
 		for tier in range(1, 7):
 			for s in SEEDS:
 				var seed := 5000 + s * 7919 + tier * 131
+				var t_plan := Time.get_ticks_msec()
 				var p := SiteDungeonPlanner.plan(_rec(kind, seed, tier), knobs, RU, TH)
+				ms_plans += Time.get_ticks_msec() - t_plan
+				if s % 2 == 0:                 # half as a plan of today (its mark, SitePuzzles.REV), half as one of before
+					p["rev"] = SitePuzzles.REV
+					p.digest = SiteDungeonPlanner.digest(p)
 				n_plans += 1
 				var before := _canon(p)
 				var doc := SitePuzzles.generate(p)
@@ -134,6 +140,8 @@ func _run() -> void:
 		"ways through: logic, knowledge, force, skill and magic all occur", str(vias))
 	_ok("S10", n_main > 0, "some puzzles sit on the main way (each checked for another way)", "%d main of %d" % [n_main, n_pz])
 	print("    longest logic solution per model: %s" % str(lens))
+
+	_then()
 
 	# ---- the player API
 	var P := keep_plan
@@ -223,7 +231,7 @@ func _run() -> void:
 	var c4 := SitePuzzleSolver.check(P, {puzzles = [f4]})
 	_ok("F4", _has(c4.violations, "NO_SKIP:"), "planted: a puzzle whose only skips need an item is rejected", str(c4.violations))
 
-	var ms_total := Time.get_ticks_msec() - t0            # (T1: what it always counted; the 3320 throws below are not in it)
+	var ms_total := Time.get_ticks_msec() - t0 - ms_plans            # (T1: the riddles alone; neither the plans nor the 3320 throws below are in it)
 	# S12: whatever a model's dice throw, its start has a way by thought. One spire in seeds 1 to 12 had dials no turning could
 	# bring home: the throw had come out solved, and one ring was then moved without the ring it is linked to.
 	var no_way: Array = []
@@ -253,9 +261,41 @@ func _run() -> void:
 		"planted: two linked rings, one of them moved alone, are rejected (%d of the throws would be so)" % tight, str(c12.violations))
 
 	print("  sample: %s" % _sample(P))
-	_ok("T1", ms_total < 90000, "runtime under 90 s", "%d ms" % ms_total)
+	# The riddles' own time. The plans they are dealt into are another suite's (test_site_dungeon_plan): since the floor of
+	# content (23 December) a site is drawn up to 36 times over, and that was two thirds of what this row then counted.
+	_ok("T1", ms_total < 90000, "the riddles' own runtime under 90 s", "%d ms, beside %d ms for the plans" % [ms_total, ms_plans])
 	print("=== %d passed, %d failed ===" % [_pass, _fail])
 	quit(0 if _fail == 0 else 1)
+
+
+const THEN := "res://world/dungeons/tests/fixtures/old_form_plans.json"
+
+
+## Five plans made before 2026-12-23 (frozen: what the riddles read of a plan) and the riddles they had then, by the
+## planner and the riddles of 3b64c044e. Somebody may stand in such a place: its riddles never move.
+func _then() -> void:
+	var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(THEN))
+	var D: Dictionary = v if v is Dictionary else {}
+	var moved: Array = []
+	var new_ones := 0
+	for k: String in D.keys():
+		var p: Dictionary = D[k].plan
+		if JSON.stringify(_said(p)) != JSON.stringify(D[k].riddles):
+			moved.append(k)
+		var q := p.duplicate(true)
+		q["rev"] = SitePuzzles.REV
+		var r := p.duplicate(true)
+		r.mission["own"] = {id = "x", room = "L0R01", level = 0}
+		new_ones += int(JSON.stringify(_said(q)) != JSON.stringify(D[k].riddles) and _said(q) == _said(r))
+	_ok("S11", D.size() == 5 and moved.is_empty(), "a plan of before, without a mark, has the riddles it had", str(moved))
+	_ok("F11", new_ones == D.size(), "planted: marked, or dealt a thing of its own, the same plan has today's", "%d of %d" % [new_ones, D.size()])
+
+
+static func _said(p: Dictionary) -> Array:
+	var out: Array = []
+	for z: Dictionary in SitePuzzles.generate(p).puzzles:
+		out.append([z.id, z.family, z.room, (z.clues as Array).map(func(c: Dictionary) -> String: return String(c.room)), str(z.start), float(z.grade)])
+	return JSON.parse_string(JSON.stringify(out))
 
 
 func _has(vs: Array, prefix: String) -> bool:

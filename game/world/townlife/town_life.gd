@@ -190,7 +190,7 @@ func crises_at(lv: Node, sid: String) -> Array:
 		var nd: Variant = lv.get_node_or_null("ValleyNeeds") if lv.has_method(&"get_node_or_null") else null
 		if nd is Object and nd != null and (nd as Object).get(&"outbreak") is Object:
 			var ob: Object = (nd as Object).get(&"outbreak")
-			if ob.has_method(&"is_active") and bool(ob.call(&"is_active")):
+			if ob.has_method(&"is_active") and bool(ob.call(&"is_active")) and not ("plague" in out):
 				out.append("plague")
 	else:
 		for c: Variant in _region_crises(lv, sid):
@@ -336,6 +336,15 @@ func card_open() -> bool:
 	return _card != null and is_instance_valid(_card) and _card.is_open()
 
 
+## Whether an act's own effects put a harmful deed on the law's record.
+static func _breaks_law(a: Dictionary) -> bool:
+	for part: String in ["effects", "win", "lose"]:
+		for ef: Variant in (a.get(part, []) as Array if a.get(part) is Array else []):
+			if ef is Dictionary and DeedJudge.is_harmful(StringName(str((ef as Dictionary).get("law", "")))):
+				return true
+	return false
+
+
 ## The business's main page again, with `extra` words above the greeting (parts redraw with this after a choice).
 func present_main(lv: Node, extra: String) -> Dictionary:
 	return _present_main(lv, extra)
@@ -379,7 +388,8 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 			if bool(a.get("local", false)):
 				label = TownIdentity.only_label(label)
 			label = TownModel.priced(label, cost)
-			choices.append({"id": "act:" + String(a["id"]), "text": label, "enabled": bool(e["enabled"]), "hint": _act_hint(a, String(e["why"]), String(ctx["no_bed"]))})
+			choices.append({"id": "act:" + String(a["id"]), "text": label, "enabled": bool(e["enabled"]), "hint": _act_hint(a, String(e["why"]), String(ctx["no_bed"])),
+				"harm": String(e["role"]) == "thief" or _breaks_law(a)})
 	if int(st.get("debt", 0)) > 0 and not banned(st):
 		var dv := v.duplicate()
 		dv["debt"] = int(st["debt"])

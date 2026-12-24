@@ -248,6 +248,8 @@ func take_town_news(from_tick: int, to_tick: int) -> int:
 		var k := int(ev.get("kind", 0))
 		if t <= from_tick or t > to_tick or bool(ev.get("secret", false)) or k <= 0 or k >= E.EVENT_KINDS.size() or E.EVENT_KINDS[k] in NEWS_SKIP:
 			continue
+		if dialogue != null and dialogue.grammar != null and not bool(dialogue.grammar.names_kind("rumour.body", "event.%s" % E.EVENT_KINDS[k])):
+			continue                                  # nobody has words for it
 		var here := int(ev.get("place", 0)) == sid or int(ev.get("home", 0)) == sid
 		if not here and (owner == 0 or not (owner in (ev.get("realms", []) as Array)) or float(ev.get("importance", 0.0)) < NEWS_REALM_FLOOR):
 			continue
@@ -340,6 +342,8 @@ func update_town_pressure() -> Dictionary:
 		row["fire"] = true
 	var tp := TownPressure.from_settlement(row, at_war)
 	store.town_pressure = int(tp.value)
+	store.season_shift = session.weather_sim.season_shift_days() if session.weather_sim != null else 0
+	store.season_fixed = session.weather_sim.season_fixed() if session.weather_sim != null else ""
 	store.town_reasons = ValleySiegeLook.reasons_for(session, (tp.reasons as Array).duplicate())   # + siege_shut: keepers in
 	_update_town_story(int(row.get("id", sid)), row, at_war, tp)
 	return tp

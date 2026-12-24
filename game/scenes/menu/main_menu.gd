@@ -180,6 +180,7 @@ var _window_root: Control = null
 var _title_view: Control = null
 var _title_column: VBoxContainer = null
 var _nav_wrap: VBoxContainer = null
+var _nav_scroll: ScrollContainer = null
 var _nav_panel: PanelContainer = null
 var _nav_vb: VBoxContainer = null
 var _title_eyebrow_lbl: Label = null
@@ -439,6 +440,22 @@ func _fs(base: float, floor_du: int = Metrics.FLOOR_LABEL) -> int:
 	return Metrics.font(base, _effective_text_scale(), floor_du)
 
 
+var _realm_cards: GridContainer = null
+
+
+## Three realms a row, two where a name would not fit beside its picture (docs/cloud/t/UI_SCALE.md).
+func _fit_realm_cards() -> void:
+	if _realm_cards == null or not is_instance_valid(_realm_cards) or not is_inside_tree():
+		return
+	var w := Metrics.canvas_size(get_viewport()).x
+	_realm_cards.columns = 2 if w < 1000.0 or w / _effective_text_scale() < 712.0 else 3
+
+
+func _fit_nav_scroll() -> void:
+	if _title_column != null and _nav_scroll != null and _title_column.size.y > 1.0:
+		_nav_scroll.custom_minimum_size.y = minf(_nav_wrap.get_combined_minimum_size().y, _title_column.get_parent_area_size().y)
+
+
 func _apply_responsive_title_sizing() -> void:
 	if _title_column == null or _nav_wrap == null:
 		return
@@ -450,7 +467,8 @@ func _apply_responsive_title_sizing() -> void:
 	_nav_wrap.custom_minimum_size = Vector2(nav_w, 0)
 	# Larger text: the wordmark (a logo, not words to read) and the air between plaques give way, so the five plaques
 	# still stand on a 720-high canvas at text 1.75 (CONTROLS_WORDS.md).
-	var big_text := _effective_text_scale() >= 1.5
+	var host_h := _screen_host.size.y if (_screen_host != null and _screen_host.size.y > 1.0) else Metrics.CANVAS_H
+	var big_text := _effective_text_scale() >= 1.5 or host_h < 640.0
 	if _nav_vb != null:
 		_nav_vb.add_theme_constant_override(&"separation", 6 if big_text else 10)
 	if _wordmark_lbl != null:
@@ -583,6 +601,11 @@ func registered_theme_ids() -> Array[String]:
 		return [ThemeData.DEFAULT_ID]
 	return theme_registry.ordered_ids()
 
+
+## The settings New Journey offers: those with a world of their own (ThemeRegistry.has_world).
+func offered_theme_ids() -> Array[String]:
+	return theme_registry.offered_ids() if theme_registry != null else ([ThemeData.DEFAULT_ID] as Array[String])
+
 func _effective_text_scale() -> float:
 	var tscale := 1.0
 	if prefs_store != null:
@@ -646,6 +669,9 @@ func select_theme(theme_id: String) -> Dictionary:
 		return sw
 	active_theme_id = norm
 	schema_config.theme_id = norm
+	if not PackPresets.fits(schema_config.active_preset_id, norm):
+		select_preset(schema_config.preset_order[0])
+	_setting_pages_changed()
 	var pack := theme_registry.get_pack(norm)
 	_active_theme_ui = _build_theme_ui_for_pack(pack)
 	for tid_k in _theme_cards_buttons.keys():
@@ -665,6 +691,23 @@ func select_theme(theme_id: String) -> Dictionary:
 		"ui_skin_id": String(ui_skin_d.get("id", "")),
 		"registry_hash": String(pack.get("registry_hash", "")),
 	}
+
+
+## Whether New Journey has the page part `id` ("experience", "origin") under the chosen setting: a setting with a town of
+## its own lists what it has ("new_journey:<id>" in its structures/town.json `offers`).
+func _setting_has(id: String) -> bool:
+	return ThemeTown.offers_in(active_theme_id, "new_journey:" + id)
+
+
+## Another setting was chosen: what was picked on a page it does not have is set aside, and the page is drawn anew.
+func _setting_pages_changed() -> void:
+	if experience_id != "" and not _setting_has("experience"):
+		select_experience("")
+	if _taking_over() and not _setting_has("origin"):
+		choose_takeover(0)
+	if current_screen == SCREEN_NEW_GAME:
+		_sync_wizard_chrome()
+		_rebuild_wizard_step_body.call_deferred()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -874,12 +917,15 @@ func _sync_wizard_chrome() -> void:
 	if _wizard_next_btn != null:
 		_wizard_next_btn.text = ("Next: Who You Are" if creator_enabled and not _taking_over() else "Begin Journey") if origin else "Choose Where You Begin"
 		_wizard_next_btn.theme_type_variation = &"PrimaryButton" if origin else &""
+		_wizard_next_btn.visible = origin or _setting_has("origin")
 
 
 func select_preset(preset_id: String) -> Dictionary:
 	ensure_initialized()
+	var chosen := _first_rules_chosen()
 	var res := schema_config.apply_preset(preset_id)
 	if bool(res.get("ok", false)):
+		_keep_first_rules(chosen)
 		_experience_rules = {}          # a preset puts every rule back to its own
 		_sync_experience_rules()
 		_sync_preset_cards()
@@ -1554,6 +1600,7 @@ func _build_settings_view() -> void:
 					"text_scale": _effective_text_scale(),
 					"is_host": is_host_caller,
 					"close_text": "Back",
+					"saves_root": _effective_saves_root(),
 				})
 				if w.has_signal(&"closed"):
 					w.connect(&"closed", _on_settings_window_closed)
@@ -1911,7 +1958,16 @@ func _build_title_view() -> void:
 	_nav_wrap.name = "NavWrap"
 	_nav_wrap.custom_minimum_size = Vector2(NAV_WIDTH, 0)
 	_nav_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_title_column.add_child(_nav_wrap)
+	# On a canvas too low for the five plaques they scroll (focus moves them); else this holds them and does nothing.
+	_nav_scroll = ScrollContainer.new()
+	_nav_scroll.name = "NavScroll"
+	_nav_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_nav_scroll.follow_focus = true
+	_nav_scroll.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_title_column.add_child(_nav_scroll)
+	_nav_scroll.add_child(_nav_wrap)
+	_nav_wrap.minimum_size_changed.connect(_fit_nav_scroll)
+	_title_column.resized.connect(_fit_nav_scroll)
 
 	_nav_panel = PanelContainer.new()
 	_nav_panel.name = "NavPanel"
@@ -2026,6 +2082,7 @@ func _build_title_view() -> void:
 		_play_menu_foley(&"parchment_turn")
 		show_screen(SCREEN_CREDITS))
 	links.add_child(_credits_link_btn)
+	_build_mods_notice()
 
 	# The developer entry stays out of sight on the player path (set_realm_tools_open / toggle_realm_tools),
 	# and a release build does not make it at all.
@@ -2043,6 +2100,21 @@ func _build_title_view() -> void:
 		tools_corner.add_child(_realm_tools_btn)
 
 	_apply_title_cinematic_styles()
+
+
+## One line over the corner links when a mod that is turned on could not be used at this start (DataPacks.refused).
+func _build_mods_notice() -> void:
+	var names := DataPacks.refused()
+	if names.is_empty():
+		return
+	var l := _label(UiPanelModel.shared_strings().tr_plural("title.mods_refused", names.size(), {"name": names[0], "count": names.size()}), &"SubtitleLabel", true)
+	l.name = "ModsRefusedLabel"
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	l.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	l.offset_left = -640.0
+	l.offset_bottom = -52.0
+	_title_view.add_child(l)
 
 
 func _tools_button(parent: Container, node_name: String, text: String, on_press: Callable) -> Button:
@@ -2438,12 +2510,19 @@ func _build_realm_page() -> void:
 	var grid := GridContainer.new()
 	grid.name = "RealmCards"
 	grid.columns = 3
+	_realm_cards = grid
+	_fit_realm_cards()
+	var cards_vp := get_viewport()      # null when the page is built before the menu is in the tree
+	if cards_vp != null and not cards_vp.size_changed.is_connected(_fit_realm_cards):
+		cards_vp.size_changed.connect(_fit_realm_cards)
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override(&"h_separation", 12)
 	grid.add_theme_constant_override(&"v_separation", 12)
 	_wizard_body.add_child(grid)
 
 	for pid: String in schema_config.preset_order:
+		if not PackPresets.fits(pid, active_theme_id):      # a pack for another setting
+			continue
 		var card := PanelContainer.new()
 		card.name = "RealmCard_%s" % pid
 		card.theme_type_variation = &"CardPanel"
@@ -2488,9 +2567,16 @@ func _build_realm_page() -> void:
 		card.add_child(btn)
 		_preset_cards_buttons[pid] = btn
 
-	var seed_row := HBoxContainer.new()
+	for bad: Dictionary in schema_config.refused_presets:      # V173: a pack's broken preset is named, not hidden
+		var no := _label("The world \"%s\" of the mod \"%s\" cannot be begun: %s." % [String(bad["id"]), String(bad["pack"]), String(bad["why"])], &"SubtitleLabel", true)
+		no.name = "RefusedPreset_%s" % String(bad["id"])
+		_wizard_body.add_child(no)
+
+	_build_first_rules()
+
+	var seed_row := (load("res://ui/kit/word_row.gd") as GDScript).new() as Container   # its words wrap onto a second line
 	seed_row.name = "SeedRow"
-	seed_row.add_theme_constant_override(&"separation", 10)
+	seed_row.set(&"separation", 10)
 	_wizard_body.add_child(seed_row)
 
 	var slbl := _label("World seed", &"SectionLabel")
@@ -2527,18 +2613,82 @@ func _build_realm_page() -> void:
 	_preset_forecast_lbl.name = "RealmForecastLabel"
 	_preset_forecast_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_preset_forecast_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_preset_forecast_lbl.clip_text = true
-	_preset_forecast_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_preset_forecast_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	seed_row.add_child(_preset_forecast_lbl)
+	_wizard_body.add_child(_custom_line())
+	_wizard_body.add_child(_forecast_line())
 
 	_build_setting_row()
 	_sync_preset_cards()
 	_update_preset_forecast_label(true)
 
 
-## The setting (Fantasy, Prehistoric, Steampunk), only when more than one is installed.
+var _first_rules: FirstRules = null
+
+
+## P88: the eight settings that change a player's life most stand on this page (FirstRules), above Advanced's whole list.
+func _build_first_rules() -> void:
+	_first_rules = FirstRules.make(schema_config, _effective_text_scale())
+	_first_rules.changed.connect(func(_key: String) -> void:
+		_play_menu_foley(&"button_click")
+		_update_preset_forecast_label())
+	_wizard_body.add_child(_first_rules)
+
+
+## The settings the player chose on the first page stay his when he then picks another world: {rule: value}.
+func _first_rules_chosen() -> Dictionary:
+	var out := {}
+	var mine := schema_config.get_user_overrides()
+	for key: String in JourneyWords.first_keys():
+		if mine.has(key):
+			out[key] = mine[key]
+	return out
+
+
+func _keep_first_rules(chosen: Dictionary) -> void:
+	for key: String in chosen:
+		schema_config.set_knob(key, chosen[key], true)
+	if _first_rules != null and is_instance_valid(_first_rules):
+		_first_rules.sync()
+
+
+## Cloud T (GAME_PLAN 5.4): twenty years of the realm under the rules as they stand, told on both pages that set them.
+func _forecast_line() -> Control:
+	var f := JourneyForecast.make(schema_config, func() -> int: return JourneyKnobsT.prologue_years(schema_config))
+	f.advice_taken.connect(func() -> void: _update_preset_forecast_label(true))
+	return f
+
+
+## Cloud T (P103): the realm's name on this page: custom once the player changed one of its rules, by the same reading as
+## the Chronicle's book (JourneyRules). What the way to begin sets by itself is no change of the player's.
+func realm_name() -> String:
+	return JourneyRules.realm_name(_preset_label(schema_config.active_preset_id), schema_config.get_user_overrides(), _way_rules())
+
+
+func _way_rules() -> Dictionary:
+	return JourneyExperiences.find(experience_id).get("rules", {})
+
+
+func _custom_line() -> Control:
+	var l := _label("", &"", true)
+	l.name = "CustomRealmLine"
+	l.visible = false
+	return l
+
+
+func _sync_custom_line() -> void:
+	var l := _wizard_body.get_node_or_null(^"CustomRealmLine") as Label if _wizard_body != null else null
+	if l == null:
+		return
+	var n := JourneyRules.changed_count(schema_config.get_user_overrides(), _way_rules())
+	l.visible = n > 0
+	if n > 0:
+		l.text = UiPanelModel.shared_strings().tr_plural("menu.realm.custom_line", n, {"realm": _preset_label(schema_config.active_preset_id), "count": n})
+
+
+## The setting, only when more than one has a world to begin in.
 func _build_setting_row() -> void:
-	var theme_ids := registered_theme_ids()
+	var theme_ids := offered_theme_ids()
 	if theme_ids.size() < 2:
 		return
 	var trow := HBoxContainer.new()
@@ -2587,7 +2737,8 @@ static func _theme_tagline_for_pack(pack: Dictionary) -> String:
 
 func _update_preset_forecast_label(run_live := false) -> void:
 	_crowns_may_have_changed()
-	var preset_lbl := _preset_label(schema_config.active_preset_id)
+	var preset_lbl := realm_name()
+	_sync_custom_line()
 	if _wizard_status_lbl != null and is_instance_valid(_wizard_status_lbl) and not _on_origin_page():
 		_wizard_status_lbl.text = "%s · Seed %d" % [preset_lbl, schema_config.active_seed]
 	if _preset_forecast_lbl == null or not is_instance_valid(_preset_forecast_lbl):
@@ -2771,9 +2922,9 @@ func _build_origin_page() -> void:
 	var place_col := detail
 	var who_col := detail
 	if places.size() == 1 and creator_enabled:
-		var split := HBoxContainer.new()
+		var split := (load("res://ui/kit/word_row.gd") as GDScript).new() as Container    # one under the other where both do not fit
 		split.name = "PlaceAndPeople"
-		split.add_theme_constant_override(&"separation", 24)
+		split.set(&"separation", 24)
 		detail.add_child(split)
 		place_col = VBoxContainer.new()
 		who_col = VBoxContainer.new()
@@ -2852,7 +3003,7 @@ func _build_origin_page() -> void:
 ## row. Choosing one may set the world preset (A Land at War) and whose life you take over where you begin.
 func _build_experience_row() -> void:
 	var exps := JourneyExperiences.offered(JourneyPlaces.region_on())
-	if exps.is_empty():
+	if exps.is_empty() or not _setting_has("experience"):
 		return
 	_wizard_body.add_child(_label("How you want to begin", &"SectionLabel"))
 	var row := GridContainer.new()
@@ -3132,6 +3283,12 @@ func _rebuild_advanced_body(tab_id: String) -> void:
 			"on_jump_in": func() -> void: set_wizard_step(STEP_ORIGIN),
 		})
 	else:
+		_advanced_body.add_child(_forecast_line())
+		var ahead := _advanced_body.get_child(0) as JourneyForecast
+		ahead.advice = false                    # this page's own panel tells the clashes, each time the rules are weighed anew
+		ahead.reckoned.connect(func(ok: bool, report: String) -> void:
+			if schema_ui_handle.has("forecast_hits_vb"):
+				schema_config.display_forecast_in_ui(schema_ui_handle, schema_config.weighed(ok, report)))
 		schema_ui_handle = schema_config.build_ui(_advanced_body, {
 			"default_tier": "basic",
 			"compact": false,

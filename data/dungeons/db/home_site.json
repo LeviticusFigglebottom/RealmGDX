@@ -1,0 +1,41 @@
+{
+ "format": "realm-dungeon-home-site",
+ "schema_version": 1,
+ "doc": "Cloud DB: the one dungeon every journey has, dungeon slot 0 (docs/cloud/db/HOME_SITE.md). It is built by its own grammar and has no roster plan; this file says what the site dungeons' fight, loot and save need to know of it. `site_id`: its key in the site dungeons' save. `boss_species`: the body its boss wears until his own figure (bosses.json `body`) is there; `household`: the dwellers of his hall who are his (they stand back until he calls them; those whose bones still lie whole rise once more). `learnt_from`: which sources of his weakness are really laid out here. Read by game/world/dungeons/db/db_barrow.gd; words and tints: themes/<theme>/dungeons/home_site.json.",
+ "site_id": "hollowbone_barrow",
+ "kind": "barrow",
+ "faction": "restless_dead",
+ "tier": 1,
+ "boss_species": "draugr",
+ "household": "skeleton",
+ "learnt_from": ["record"],
+ "seat": {
+  "doc": "Metres. open_m: clear floor round the place he waits at; from_ways_m: past this far from the ways in, farther is no better.",
+  "open_m": 1.0,
+  "from_ways_m": 9.0,
+  "from_others_m": 1.6
+ },
+ "rise_s": 1.2,
+ "traps": {
+  "doc": "The web across the way into the web hollow and the spiders that let go over whoever walks in under them (DbBarrowTraps). species: the lodger whose hall it is. look_m, look_deg: from how far, and how nearly ahead, a sign is told of. under_m: how near under it one must be to be felt (flat). held_s: how long the web holds. dazed_s: how long one brought down lies there. burn_s: a web burns no longer; burn_cells_s: how fast its fire goes outward. edges: what in hand cuts silk (the beginning of a weapon's base, after `wpn.`). stone, stones_max: what is taken from the loose stones, and how many one carries.",
+  "species": "giant_spider",
+  "look_m": 12.0,
+  "look_deg": 32.0,
+  "under_m": 3.0,
+  "web_high_vox": 38,
+  "held_s": 1.1,
+  "dazed_s": 3.0,
+  "burn_s": 8.0,
+  "burn_cells_s": 12.0,
+  "edges": ["blade.", "short.", "heavy.", "polearm.", "thrown.knife", "thrown.axe"],
+  "stone": "wpn.thrown.rock",
+  "stones_max": 3
+ },
+ "secret": {
+  "doc": "The one secret (DbBarrowSecret): a false wall before the alcove. id: its key in the save (secrets_found, clues_read, rewards_looted). turn_s: how long the leaves take. finds, cp: what lies behind, a slice of the loot's manifest (loot.json rows).",
+  "id": "the_ninth",
+  "turn_s": 1.4,
+  "finds": [{"cls": "unique", "id": "u_ninth_mace"}],
+  "cp": 60
+ }
+}

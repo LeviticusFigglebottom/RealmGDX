@@ -255,6 +255,7 @@ func nest_state(lv: Node, id: String) -> Dictionary:
 	var st := store(lv)
 	if st == null:
 		return {}
+	wn.rules = JourneyWilds.den_scales(JourneyWilds.rules_of(_session(lv)))
 	if not st.nests.has(id):
 		var f := wn.fresh_state(id)
 		f["day"] = today(lv)
@@ -268,6 +269,10 @@ func live_to_today(lv: Node) -> void:
 	if st == null:
 		return
 	var d := today(lv)
+	var ses := _session(lv)
+	wn.season_fixed = ses.weather_sim.season_fixed() if ses != null and ses.weather_sim != null else ""
+	wn.season_shift = ses.weather_sim.season_shift_days() if ses != null and ses.weather_sim != null else 0
+	wn.season_len = ses.weather_sim.season_days if ses != null and ses.weather_sim != null else WeatherClimateSim.DAYS_PER_SEASON
 	if st.last_day == d and st.nests.has_all(wn.ids):       # an old save has none of the country's: they begin today
 		return
 	var facts := world_facts(lv)
@@ -1227,7 +1232,7 @@ func _nest_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 	var w: Dictionary = nw["w"]
 	var vars: Dictionary = nw["vars"]
 	var day := today(lv)
-	var season := WildNests.season_of_day(day)
+	var season := wn.season_at(day)
 	var facts: Array = []
 	var choices: Array = []
 	if String(wn.rec(id)["kind"]) == "ground":
@@ -1271,10 +1276,23 @@ func _raids_word(id: String, ns: Dictionary, day: int) -> String:
 
 
 func _yield_words(goods: Array) -> String:
+	if goods.is_empty():
+		return "nothing worth carrying home"
 	var parts: Array[String] = []
 	for g: Dictionary in goods:
 		parts.append(wp.item_name(String(g["id"])) if int(g.get("count", 1)) <= 1 else "%d x %s" % [int(g["count"]), wp.item_name(String(g["id"]))])
 	return ", ".join(parts)
+
+
+## What the hero brings home of `goods` under New Journey's rule on gathering; what comes to nothing is left out.
+func _brought_home(lv: Node, goods: Array, key: int, day: int, n: int) -> Array:
+	var out: Array = []
+	for i in goods.size():
+		var g: Dictionary = goods[i]
+		g["count"] = JourneyWilds.gathered(_session(lv), int(g.get("count", 1)), RealmRng.draw_f01(_seed(lv), key + i, STREAM_HUNT, day, 16384 + n))
+		if int(g["count"]) > 0:
+			out.append(g)
+	return out
 
 
 func _ground_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
@@ -1304,7 +1322,7 @@ func _ground_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 				p = minf(0.95, p + LUCK_STALK)
 			out["chance"] = p
 			if RealmRng.draw_f01(_seed(lv), key, STREAM_HUNT, day, slot * 64 + n_today) < p and wn.take(id, ns, 1) == 1:
-				var goods: Array = (wn.rec(id).get("yield", []) as Array).duplicate(true)
+				var goods := _brought_home(lv, (wn.rec(id).get("yield", []) as Array).duplicate(true), key, day, slot * 64 + n_today)
 				give(lv, goods)
 				out["taken"] = 1
 				out["goods"] = goods
@@ -1322,7 +1340,7 @@ func _ground_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 			(slot_st["tracked"] as Dictionary)[id] = day
 			var tv := vars.duplicate()
 			tv["band"] = WildPlaces.cap(wn.band_word(id, ns))
-			tv["season"] = String((w.get("season", {}) as Dictionary).get(WildNests.season_of_day(day), ""))
+			tv["season"] = String((w.get("season", {}) as Dictionary).get(wn.season_at(day), ""))
 			out["text"] = WildPlaces.fill(String(w.get("track_line", "")), tv)
 		"snares":
 			var sn: Dictionary = slot_st["snares"]
@@ -1339,6 +1357,7 @@ func _ground_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 					var goods: Array = []
 					for g: Dictionary in (wn.rec(id).get("yield", []) as Array):
 						goods.append({"id": String(g["id"]), "count": int(g.get("count", 1)) * caught})
+					goods = _brought_home(lv, goods, key, day, 8192 + slot)
 					give(lv, goods)
 					out["taken"] = caught
 					out["goods"] = goods
@@ -1366,7 +1385,7 @@ func _nest_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 			var tv := vars.duplicate()
 			var stages: Array = w.get("stage", [])
 			tv["stage"] = WildPlaces.cap(String(stages[clampi(wn.stage_of(id, ns), 0, stages.size() - 1)])) if not wn.is_cleared(ns) else WildPlaces.cap(String(w.get("raids_none", "")))
-			tv["season"] = String((w.get("season", {}) as Dictionary).get(WildNests.season_of_day(day), ""))
+			tv["season"] = String((w.get("season", {}) as Dictionary).get(wn.season_at(day), ""))
 			tv["raids"] = _raids_word(id, ns, day)
 			out["text"] = WildPlaces.fill(String(w.get("scout_line", "")), tv)
 			var find: Dictionary = r.get("find", {})       # what they dragged in or shed: once in find.days
@@ -1405,7 +1424,7 @@ func _nest_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 					out["cleared"] = true
 		"drive":
 			var frac := float(ns.get("n", 0.0)) / maxf(1.0, float(r.get("capacity", 1)))
-			var season := WildNests.season_of_day(day)
+			var season := wn.season_at(day)
 			if wn.is_cleared(ns):
 				out["text"] = String(w.get("fight_empty", ""))
 			elif int(ns.get("paused_until", -1)) > day:
@@ -1446,7 +1465,7 @@ func _calm_pack(lv: Node) -> void:
 		return
 	for id: String in wn.ids:
 		if String(wn.rec(id).get("fight", "")) == "live_pack":
-			ce.call(&"set_wolves_lie_low", int(nest_state(lv, id).get("paused_until", -1)) > today(lv))
+			ce.call(&"set_wolves_lie_low", int(nest_state(lv, id).get("paused_until", -1)) > today(lv) or is_zero_approx(wn.rule("keep")))
 
 
 ## Clears a nest: its beasts gone, its raids stopped, and LairSim's lair of the same den cleared too. The nest that is the

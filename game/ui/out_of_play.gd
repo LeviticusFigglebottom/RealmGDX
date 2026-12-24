@@ -15,7 +15,7 @@ static func data() -> Dictionary:
 	if _data.is_empty():
 		var raw: Variant = DataRoot.load_json(DATA_REL)
 		_data = raw if raw is Dictionary else {}
-		for k: String in ["pages", "house_sims", "pillar_sims", "knobs"]:
+		for k: String in ["pages", "house_sims", "pillar_sims", "knobs", "knob_options", "country_knobs", "knob_needs"]:
 			if not (_data.get(k) is Dictionary):
 				_data[k] = {}
 	return _data
@@ -40,6 +40,25 @@ static func pillar_hidden(pillar_id: String) -> bool:
 
 static func knob_hidden(key: String) -> bool:
 	return (data()["knobs"] as Dictionary).has(key)
+
+
+## A single choice of a rule that nothing reads (the rule's other choices are met): New Journey leaves it out. A world
+## or a save that holds it keeps it.
+static func option_hidden(key: String, option: String) -> bool:
+	var e: Variant = (data()["knob_options"] as Dictionary).get(key, {})
+	return e is Dictionary and (e as Dictionary).has(option)
+
+
+## Rules met only in the wide country round the first town: offered when the journey's world has it.
+static func country_knob(key: String) -> bool:
+	return (data()["country_knobs"] as Dictionary).has(key)
+
+
+## What another rule must be set to before `key` (or its choice `option`) does anything: {rule: [values]}, {} when it
+## needs nothing.
+static func needs(key: String, option := "") -> Dictionary:
+	var e: Variant = (data()["knob_needs"] as Dictionary).get(key if option == "" else key + "=" + option, {})
+	return ((e as Dictionary).get("when", {}) as Dictionary) if e is Dictionary else {}
 
 
 ## The business a hidden house's rules went into ("" when none did).

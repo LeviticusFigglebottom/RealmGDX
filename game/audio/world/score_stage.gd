@@ -18,7 +18,7 @@ static func mount(p_host: Node3D, p_seed: int) -> ScoreStage:
 	if not WorldSound.on():
 		return null
 	var bank: Variant = p_host.get(&"sound_bank")
-	var made := WorldSound.mount(p_host, bank as SoundBank if bank is SoundBank else null, null, p_seed, 0, [&"score", &"mix"])
+	var made := WorldSound.mount(p_host, bank as SoundBank if bank is SoundBank else null, null, p_seed, 0, [&"voices", &"score", &"mix"])
 	if made == null:
 		return null
 	made.host = null                                      # nobody reads a valley here: this node sets the facts
@@ -105,12 +105,13 @@ func read() -> void:
 		for id: Variant in npcs:
 			var key := "inn:%s" % id
 			if not score.players.musicians.has(key):
-				score.players.add(key, _hands.bind(weakref(npcs[id] as Object)))
+				score.players.add(key, _hands.bind(weakref(npcs[id] as Object), weakref(bubble as Object)))
 	var vf: Variant = host.get(&"vault_fight")
 	if vf is VaultFight and is_instance_valid(vf):
 		var foes := (vf as VaultFight).bestiary
 		f.in_fight = foes != null and is_instance_valid(foes) and foes.is_player_in_combat(f.slot)
 		var hero := (vf as VaultFight).player_actor
+		f._weigh_fight(SoundFacts._on_him(foes, f.slot) if f.in_fight else 0.0, hero)
 		f.down = hero != null and is_instance_valid(hero) and hero.is_down()
 
 
@@ -132,9 +133,12 @@ func _count_guests(npcs: Dictionary) -> void:
 
 ## Where he sits and whether he plays now: he must be at his place, with the lute, on his feet or his bench, and not
 ## talking with somebody.
-static func _hands(ref: WeakRef) -> Dictionary:
+static func _hands(ref: WeakRef, room: WeakRef) -> Dictionary:
 	var n := ref.get_ref() as RigActor                      # an InnNpc (scenes/inn/inn_npc.gd)
 	if n == null or not n.is_inside_tree():
 		return {"pos": Vector3.ZERO, "plays": false}
-	return {"pos": n.global_position, "plays": n.call(&"is_present") == true and StringName(n.get(&"seat_action")) == &"strum"
+	var b: Object = room.get_ref()
+	var store := b.get(&"store") as PersonStore if b != null else null
+	var sex := int((store.persons.get(n.actor_id, {}) as Dictionary).get("sex", 1)) if store != null else 1
+	return {"pos": n.global_position, "sings": "woman" if sex == 0 else "man", "name": store.first_name(n.actor_id) if store != null else "", "plays": n.call(&"is_present") == true and StringName(n.get(&"seat_action")) == &"strum"
 		and StringName(n.get(&"mode")) in [&"seat", &"stand"] and not n.is_down()}

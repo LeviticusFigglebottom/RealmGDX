@@ -47,6 +47,8 @@ FAULTS = {
     "L05 a faction with no dwellers": ("L05", lambda d: d["cat"]["dwellers"]["by_faction"].pop("vermin")),
     "L06 a value outside its band": ("L06", lambda d: d["cat"]["uniques"]["u_gutterking"].__setitem__("value", 90.0)),
     "L06 a unique with no maker": ("L06", lambda d: d["cat"]["uniques"]["u_coalbiter"].__setitem__("maker", "")),
+    "L06 a true line that does not say who did it": ("L06", lambda d: d["cat"]["history"]["h_slain"].__setitem__("line", "It killed {victim}.")),
+    "L06 no line for a world without a killing": ("L06", lambda d: d["cat"]["history"].pop("h_plain")),
     "L06 an unknown tool": ("L06", lambda d: d["cat"]["tools"]["t_lantern"].__setitem__("tool", "x_ray")),
     "L07 an unknown base": ("L07", lambda d: d["cat"]["uniques"]["u_sorrowmere"].__setitem__("base", "wpn.blade.laser")),
     "L07 a set of one base twice": ("L07", lambda d: d["cat"]["sets"]["delver"]["pieces"][2].__setitem__("base", "arm.coif")),

@@ -63,7 +63,9 @@ var _post_m14_epoch_captured: bool = false
 var theme_id: String = ThemeData.DEFAULT_ID
 var player_needs_mode: StringName = NeedsSim.MODE_WET_COLD
 var preset_name: String = "old_empire"
+var pack_preset: Dictionary = {}        # V173: a mod's world preset, whole, so that the journey lasts without the mod (saved)
 var own_rules: Dictionary = {}          # the rows the player changed in New Journey (saved; the world's own come from preset_name)
+var site_plans_rev := 2                 # which published build's planner made the dungeons of a save that has no plans (SiteKept)
 var rules_kept := true                  # false: loaded from a save older than the rules field; it plays on by the rules it had
 var world_seed: int = 1
 ## The seed of the home valley's ground, plots and growth (Belorgard, hamlet 0). It is one hand-made place, HOME_LAND, in every
@@ -550,6 +552,17 @@ func active_hamlet_biome() -> String:
 	return "temperate_meadow"
 
 
+## The land home's fields lie in, wherever he is now.
+func home_biome() -> String:
+	if lands_told or home_land != "":
+		return LandOf.home(self)
+	var climate := _JourneyKnobs.weather_biome(_JourneyKnobs.overrides_of(self))
+	if climate != "":
+		return climate
+	var b := String(valley_map.hub_hamlet().get("biome", "")).strip_edges().to_lower() if valley_map != null else ""
+	return b if b != "" else "temperate_meadow"
+
+
 ## Synchronizes authoritative WeatherClimateSim to the active hamlet biome & Chronicle tick.
 ## `exact`: the biome named is the land stood on, looked up by the ground itself (a meadow of the country is one).
 ## Preserves active manual weather override when `preserve_override == true` on surface biomes.
@@ -574,6 +587,8 @@ func sync_weather_to_world(biome_override: String = "", tick_override: int = -1,
 		return weather_sim.get_snapshot()
 
 	if weather_sim.biome_id != target_biome:
+		if not weather_sim.surface_precipitation_blocked and weather_override_state == "" and target_tick > weather_sim.current_tick:
+			weather_sim.advance_to_tick(target_tick)     # the days of the way are over when he comes into the other land
 		weather_sim.set_biome(target_biome, true)
 	if preserve_override and weather_override_state != "":
 		weather_sim.hold_to_tick(target_tick)
@@ -743,6 +758,7 @@ func _register_session_subsystems() -> void:
 	ServiceLog.register(self)  # cloud U enlist: the slot's service in a realm's host (PLYR, war_service)
 	RumourBook.register(self); MapKnowledge.register(self)  # cloud U parts 4/5: rumours heard, the map's knowledge (PLYR, rumours / map_knowledge)
 	ValleyNeedsSave.register(self)  # lane N needs: Belorgard's fever (TRVL, valley_needs)
+	ValleySickness.register(self)  # cloud WE: which towns' plague he was told of (TRVL, valley_sickness)
 	ValleyHomesteadSave.register(self)  # lane N home: the slot's plot, plan, site and shop (TRVL, valley_homestead)
 	LineMemory.register(self)  # cloud X voice: the lines each slot's player heard today (PLYR, line_memory)
 
@@ -802,6 +818,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	# Lane M live cadence (SIM_CONTRACT §20.9): the one switch is LiveCadence.ENABLED_BY_DEFAULT (or opts.live_cadence).
 	# Off: overrides unchanged. On: the staged live-politics knobs join the world overrides (they act only after a join).
 	own_rules = _JourneyKnobs.own_rows(preset_name, overrides).duplicate(true)
+	pack_preset = PackPresets.to_save(preset_name)
 	rules_kept = true
 	var sim_overrides := LiveCadence.with_live_knobs(overrides, opts)   # what the Chronicle is told: it knows its preset itself
 	overrides = LiveCadence.with_live_knobs(_JourneyKnobs.world_rules(preset_name, overrides), opts)
@@ -828,7 +845,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		world_seed = int(wizard_ch.call(&"get_seed"))
 	# Decided once, here, and then only read: the switch may have moved when the save is opened. A journey begun with the country
 	# on stands on its own seed for now, because the country's plan meets the valley's rim by it.
-	home_land_seed = int(opts.get("home_land_seed", world_seed if _DataRoot.country_on() else HOME_LAND))
+	home_land_seed = int(opts.get("home_land_seed", world_seed if _DataRoot.country_on() and ThemeTown.country() else HOME_LAND))
 	home_land_rev = int(opts.get("home_land_rev", GROUND_REV))
 	var land_word := String(opts.get("home_land", HomeLandT.begin(preset_name, own_rules, overrides, world_seed)))
 	lands_told = land_word != "?"          # "?": on the road in a journey from before the word
@@ -1192,6 +1209,8 @@ var _start_who := {}                  # player_slot -> {creator, background}, se
 
 
 func _grant_starting_gear(player_slot: int, person_id: int) -> Dictionary:
+	if not ThemeTown.runs("start_gear"):
+		return {"ok": true, "kind": "none", "items": []}    # B5: this theme's newcomer carries its goods, not the default kit
 	var who: Dictionary = (_start_who.get(player_slot, {}) as Dictionary).duplicate()
 	who["person"] = person_id
 	who["seed"] = world_seed
@@ -2180,6 +2199,10 @@ func ensure_court_spectacle_hub(player_slot: int = 0) -> Object:
 func advance_world_days(days: int = 1) -> Dictionary:
 	var n_days := clampi(days, 1, 365)
 	var summary := {"days": n_days, "slots_ticked": 0, "bank_defaults": 0}
+	# The sky lives these days first: the clock tells of a midnight before its own weather job has run, and the fields
+	# got the days before a trip a second time and never the trip's.
+	if weather_sim != null and _current_chronicle_tick() > weather_sim.current_tick:
+		sync_weather_to_world(weather_sim.biome_id, -1, true, true)
 	var w_state := weather_sim.weather_state if weather_sim != null else "clear"
 	var w_dict := {
 		"weather": w_state,
@@ -2193,10 +2216,16 @@ func advance_world_days(days: int = 1) -> Dictionary:
 			slot_list.append(int(sk))
 		slot_list.sort()
 	if livelihoods != null:
+		# Cloud WE: the fields get what fell on them, day by day (a bare true for rain was no water to them: a strip never
+		# drank a drop, and the sky of the one midnight stood for all the days).
+		var sky: Array[Dictionary] = []
+		if weather_sim != null and weather_sim.systems_weather_enabled:
+			sky = weather_sim.field_days(home_biome(), n_days)      # (under world.climate that is the climate's own land)
+		summary["field_sky"] = sky
 		for sl: int in slot_list:
 			if livelihoods.has_slot(sl):
-				for _d in n_days:
-					livelihoods.advance_slot_day(sl, w_dict)
+				for d_i in n_days:
+					livelihoods.advance_slot_day(sl, sky[d_i] if d_i < sky.size() else w_dict)
 				summary["slots_ticked"] = int(summary["slots_ticked"]) + 1
 	if m13_session != null and not m13_session.active_slots().is_empty():
 		# Every caller has already moved the Chronicle by these days: M13 only catches up with it. Handing it the
@@ -3175,6 +3204,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	ValleyCourt.begin_load(self)  # W lord play: the court
 	ValleyExtendedSave.begin_load(self)
 	ValleyNeedsSave.begin_load(self)  # lane N needs
+	ValleySickness.begin_load(self)  # cloud WE
 	ValleyHomesteadSave.begin_load(self)  # lane N home
 	WildEncounterLog.begin_load(self)  # cloud Y: a save from before encounters keeps nobody on the road
 	OnwardLog.begin_load(self)  # cloud Y: a save from before the threads begins them afresh
@@ -3548,11 +3578,13 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 ## `get_sites()` rows or an explicit `region_plan`. Pure headless; zero 3D or rendering state.
 func ensure_site_dungeon_roster(region_plan: Dictionary = {}, force_rebuild: bool = false) -> Dictionary:
 	if not force_rebuild and not site_dungeon_roster.is_empty() and region_plan.is_empty():
+		SiteKept.lay(self, site_dungeon_roster)                          # a site entered since keeps the plan it has
 		return SiteAfterLive.overlay_roster(self, site_dungeon_roster)   # cloud DB life after: plans as they stand now
 	var ov := _JourneyKnobs.overrides_of(self)
 	var knobs := DungeonRoster.resolve_knobs(ov)
 	if not region_plan.is_empty():
-		site_dungeon_roster = SiteDungeonRoster.from_region_plan(region_plan, knobs, {}, ov)
+		site_dungeon_roster = SitePlansAhead.take(region_plan, knobs, ov)
+		SiteKept.lay(self, site_dungeon_roster)
 		return SiteAfterLive.overlay_roster(self, site_dungeon_roster)
 	if chronicle != null and chronicle.has_method(&"get_sites"):
 		var world := {}
@@ -3563,6 +3595,7 @@ func ensure_site_dungeon_roster(region_plan: Dictionary = {}, force_rebuild: boo
 		if chronicle.has_method(&"get_year"):
 			world["year"] = int(chronicle.call(&"get_year"))
 		site_dungeon_roster = SiteDungeonRoster.from_chronicle(chronicle, knobs, world, ov)
+	SiteKept.lay(self, site_dungeon_roster)
 	return SiteAfterLive.overlay_roster(self, site_dungeon_roster)
 
 
@@ -3667,6 +3700,9 @@ func record_site_dungeon_progress(
 	var plans: Dictionary = roster.get("plans_by_site_id", {})
 	var plan: Dictionary = plans.get(site_id, {})
 	var near: Dictionary = (roster.get("near_by_site_id", {}) as Dictionary).get(site_id, {})
+	if plan.is_empty():             # cloud DB: the barrow every journey has stands on no roster
+		plan = DbBarrow.plan_in(self, site_id)
+		near = DbBarrow.near_in(self) if not plan.is_empty() else near
 	var res: Dictionary
 	match action:
 		"take_errand":
@@ -3701,6 +3737,12 @@ func record_site_dungeon_progress(
 			res = save.learn_boss(player_slot, site_id, String(arg))
 		"boss_end":     # cloud DB: the boss settled another way (DbBossEnd: coin, deed, journal)
 			res = DbBossEnd.apply(self, save, player_slot, site_id, String(arg), plan, near)
+		"boss_phase":   # cloud DB: the phase a fight now on has come to, for a save made in it (0: he left it)
+			res = save.set_boss_phase(site_id, String(arg).to_int())
+		"trophy_lay", "trophy_take":   # cloud DB: the one thing on the slain boss, left there and taken by hand (SiteTrophy)
+			res = SiteTrophy.apply(self, save, player_slot, site_id, action, String(arg), plan, near)
+		"post":         # cloud DB: a price paid or pried past, a rest taken, what a den asked settled (SitePostsSave)
+			res = SitePostsSave.apply(self, save, player_slot, site_id, String(arg), plan, near)
 		_:
 			return {"ok": false, "first": false, "events": [], "hooks_fired": 0, "error": "unknown action: %s" % action}
 
@@ -3743,6 +3785,8 @@ func record_site_dungeon_progress(
 	}
 	if res.has("why"):
 		out_sd["why"] = String(res.why)   # cloud DB: why a boss ending was refused
+	if res.has("post"):
+		out_sd["post"] = (res.post as Dictionary).duplicate()   # cloud DB: what was left as a price
 	var sd_loot := SiteLoot.after_progress(self, player_slot, site_id, action, arg, plan, res)   # cloud DB loot (docs/cloud/db/LOOT.md)
 	if not sd_loot.is_empty():
 		out_sd["loot"] = sd_loot
@@ -3893,8 +3937,12 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			out["home_land"] = _session.home_land
 		if not _session.kept_places.is_empty():
 			out["kept_places"] = KeptPlaces.to_save(_session.kept_places)
+		if _session.site_plans_rev < 2:
+			out["site_plans_rev"] = _session.site_plans_rev
 		if _session.rules_kept:
 			out["own_rules"] = _session.own_rules.duplicate(true)
+		if not _session.pack_preset.is_empty():
+			out["pack_preset"] = _session.pack_preset.duplicate(true)
 		if _session.weather_sim != null:
 			out["weather_state"] = _session.weather_sim.export_state_dict(true)
 		if _session.m9_world != null and not _session.m9_world.active_slots().is_empty():
@@ -3960,7 +4008,10 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		# A save from before the rules were kept (every published one) plays on by the rules it had: none of its preset's.
 		_session.rules_kept = vs.has("own_rules")
 		_session.own_rules = (vs.get("own_rules", {}) as Dictionary).duplicate(true)
+		_session.pack_preset = (vs.get("pack_preset", {}) as Dictionary).duplicate(true)
+		PackPresets.keep(_session.preset_name, _session.pack_preset)
 		_session.world_seed = int(vs.get("world_seed", _session.world_seed))
+		_session.site_plans_rev = SiteKept.rev_of(vs)
 		_session.home_land_seed = int(vs.get("home_land_seed", _session.world_seed))
 		_session.home_land = HomeLandT.known(String(vs.get("home_land", "")))
 		_session.lands_told = vs.has("home_land")
@@ -4139,6 +4190,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			return "TRVL.home_land must be a String"
 		if vs.has("own_rules") and not (vs["own_rules"] is Dictionary):
 			return "TRVL.own_rules must be a Dictionary"
+		if vs.has("pack_preset") and not (vs["pack_preset"] is Dictionary):
+			return "TRVL.pack_preset must be a Dictionary"
 		if vs.has("kept_places") and not (vs["kept_places"] is Array):
 			return "TRVL.kept_places must be an Array"
 		if vs.has("journey") and not (vs["journey"] is Dictionary):
