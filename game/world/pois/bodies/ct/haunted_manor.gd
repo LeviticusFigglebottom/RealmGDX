@@ -78,6 +78,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	B.at(c, "act:lay", c.cx + s * 4, c.gy + 1, c.cz - 45)
 	B.at(c, "look:gallery", c.cx - s * 20, c.gy + F2 + 2, c.cz + z0 + 14)
 	B.at(c, "ghost:night", c.cx + s * 20, c.gy + F2 + 2, c.cz + z0 + 14)
+	if tw == 3:                            # no tower: it burns under the roof that stands
+		_one_light(c, -s * 30, F2 + 9, z1 - 2)
 	_grounds(c, spec, s)
 	B.weather(c)
 	c.add_struct(c.cx + x0 - 2, c.cz + z0 - 2, c.cx + x1 + 2, c.cz + z1 + 2, c.gy, c.gy + hv + 20, 0.35)
@@ -197,7 +199,15 @@ static func _tower(c: PoiCanvas, x: int, z: int, _s: int) -> void:
 		for q2 in 4:
 			for e: int in [-r, r - 4]:
 				B.stones(c, "stone", x - r + q2 * 9, th + 2, z + e, x - r + q2 * 9 + 4, th + 6 - c.rint(0, 3), z + e + 4)
-	B.lit(c, c.at_m(c.cx + x, c.gy + th - 16, c.cz + z + r + 2), "candle2", 0.8, 5.0)       # the window that is lit
+	_one_light(c, x, th - 20, z + r - 3)
+
+
+## The one window that is lit, and nobody lit it.
+static func _one_light(c: PoiCanvas, x: int, y: int, z: int) -> void:
+	B.box(c, "lamp", x - 2, y, z, x + 2, y + 8, z)
+	B.box(c, "stone2", x, y, z + 1, x, y + 8, z + 1)
+	B.box(c, "stone2", x - 2, y + 4, z + 1, x + 2, y + 4, z + 1)
+	B.lit(c, c.at_m(c.cx + x, c.gy + y + 4, c.cz + z + 6), "candle2", 1.1, 9.0)
 
 
 static func _grounds(c: PoiCanvas, spec: Dictionary, s: int) -> void:
