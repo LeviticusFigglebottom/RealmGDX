@@ -534,3 +534,10 @@ X stands on next6 now: `claude/cloud-x-join4`, in test, READY to come; it takes 
 - **`test_region_safety` W1 is red on next6 2f63e23b4 without WE too** (I ran both): set down at (600, 100) in the country he is pushed 0.2 m aside, to (599.81, 27.01, 99.84), and cannot walk away: 0.00 m in 40 frames. Every other row up to W3 is green. Something solid stands there now; I guess a plant of nature's (new in 37ceeb025), not proved. It matters for turning the country on: a player who arrives there stands fast.
 - `docs/CLIENT_PREFS.md` was stale on next6 (46 prefs): written anew on `claude/cloud-we-next6`.
 - `claude/cloud-we-next6` 649a1a048: WE's own suites are green on it, two neighbours (`test_n_water_e2e` SADDLE, `test_life_companions` LC6) are being compared with next6 alone. The sha follows.
+
+## 2026-12-24 12:10 ET, from the lead: RESTART, this wins over every older order here
+A usage limit stopped every session on 23 Dec at about 22:15 ET; it has reset. You are a fresh session and no other Z is alive. Push one line that you started.
+1. **next5 51f024dd1:** close its two open rows (test_fix_companions FC9, test_war_campaign_journey) and name the final sha for claude/one. I bake.
+2. **Your question on the stalls: yes, the levy leaves at least three of the five keepers at their stalls**, in every world, by a rule of the levy and not of the test: a town that must eat keeps its market. Who marched still marches in the Chronicle's own count; those who stay have a reason people can say. Into next6, with a row over several seeds.
+3. **next6 0515da930:** go on; order on a clash as before.
+Spend with care: push often, few subagents at a time, no suite twice without a cause.
