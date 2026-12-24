@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 19:09 UTC, renewed by a script every quarter of an hour)
+(state of 19:24 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -41,13 +41,13 @@ Each RES file continued today has today's rows on top and the earlier sessions' 
 | 1223_180636_creatures | claude/prod-roost-beast 2e38a2e42 | 0 green, 0 not | - | test_creature_voices.on_63390e37 |
 | 1224_025705_chart-survey | claude/prod-ui-chart-survey 16d80cc18 | 0 green, 0 not | - | test_compass_goal, test_every_script_loads, test_hud_layout, test_map_truth, test_pad_reach_all_screens, test_playable_wave4_wiring, test_player_screens, test_player_words, test_text_fit_largest, test_told_spell_keys, test_ui_safe_zone, test_whole_notices |
 | 1224_025722_chart-survey-b | claude/prod-ui-chart-survey 16d80cc18 | 0 green, 0 not | - | test_map_old_save, test_mouse_capture_modals, test_pages_ahead, test_playable_wave5_integrated, test_sk_lore, test_ui_skin, test_z_long_play |
+| 1224_171055_perf-one-sha_gt3 | claude/prod-perf-arrive 118f6fbcc | 0 green, 0 not | - | test_barrow_pieces, test_journey_card, test_leaving_asks |
 | 1224_173052_creatures | claude/prod-roost-beast 63390e37b | 0 green, 3 not | - | test_barrow_halls, test_beast_hunt, test_beast_warns, test_biome_fauna, test_creatures, test_db_kinds, test_dungeon_roost, test_every_script_loads, test_fauna_life, test_lord_bodies, test_roost_beast, test_site_dungeon_build, test_site_dungeon_plan, test_wild_monsters |
-| 1224_174114_nature_gt3 | claude/prod-nature-dry 20ab51842 | 0 green, 0 not | - | test_camp_ground, test_home_land, test_home_plants, test_out_of_the_water, test_tree_stock |
-| 1224_180226_worldgen | claude/prod-worldgen-home 8436e2571 | 8 green, 2 not | test_every_script_loads | - |
+| 1224_174114_nature_gt3 | claude/prod-nature-dry 20ab51842 | 1 green, 0 not | test_home_land, test_out_of_the_water | test_camp_ground, test_tree_stock |
 | 1224_182119_worldgen | claude/prod-worldgen-places c63762ad2 | 0 green, 0 not | - | test_place_ground, test_poi_setpieces, test_region_sites, test_settlement_placement, test_settlement_planner, test_wild_country_data, test_wild_country_encounters |
 | 1224_182130_worldgen | claude/prod-worldgen-home 8436e2571 | 0 green, 0 not | - | test_poi_setpieces, test_wild_country_encounters |
 | 1224_184226_worldgen | claude/prod-worldgen-country 86450d4bc | 0 green, 0 not | - | test_biome_flora, test_biome_looks, test_far_water, test_hamlets_whole, test_home_land_climate, test_region_pages, test_region_plan, test_region_sites, test_ways_ridden_set_0, test_ways_ridden_set_1, test_ways_ridden_set_2, test_ways_ridden_set_3, test_ways_ridden_set_4, test_ways_ridden_set_5, test_ways_ridden_set_6 |
-| 1224_184440_weapons | claude/prod-weapons-aim 36c1defc0 | 24 green, 1 not | test_bout_and_guard, test_life_companions | - |
+| 1224_184440_weapons | claude/prod-weapons-aim 36c1defc0 | 25 green, 2 not | test_life_companions.run2 | - |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
