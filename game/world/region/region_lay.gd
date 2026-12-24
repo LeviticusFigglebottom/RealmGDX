@@ -14,7 +14,9 @@ const SCHEMA_VERSION := 1
 ## what a lower number means is never changed again (RegionPlanInputs.build).
 const COUNTRY_REV := 1
 
-var records: Dictionary = {}          # "seed:focus" -> {"rows": String, "facts": String}
+const Shelf := preload("res://world/region/region_plan_shelf.gd")
+
+var records: Dictionary = {}          # "seed:focus" -> {"rows": String, "facts": String, "plan": String (a wide country's)}
 
 
 static func register(session: Object) -> RegionLay:
@@ -55,6 +57,21 @@ func facts(key: String, make: Callable) -> Dictionary:
 	return out
 
 
+## The plan itself, for a country that is kept whole (country_rev 1 and up): the record's, or `make`'s written down. So a planner
+## that has changed since never moves a journey already begun. About 200 KB. A record that cannot be read is made anew.
+func plan(key: String, make: Callable) -> Dictionary:
+	var rec: Dictionary = records.get_or_add(key, {})
+	if String(rec.get("plan", "")) != "":
+		var got := Shelf.unpack(Marshalls.base64_to_raw(String(rec["plan"])))
+		if not got.is_empty():
+			return got
+		push_warning("RegionLay: the country kept with this journey cannot be read; it is planned again")
+	var made: Dictionary = make.call()
+	if not made.has("error"):
+		rec["plan"] = Marshalls.raw_to_base64(Shelf.pack(made))
+	return made
+
+
 func _kept(key: String, part: String, make: Callable) -> Variant:
 	var rec: Dictionary = records.get_or_add(key, {})
 	if String(rec.get(part, "")) == "":
@@ -77,7 +94,7 @@ func save_shared_dict() -> Dictionary:
 	var keys: Array = records.keys()
 	keys.sort()
 	for k: Variant in keys:
-		out[String(k)] = {"rows": String(records[k].get("rows", "")), "facts": String(records[k].get("facts", ""))}
+		out[String(k)] = _row(records[k])
 	return {"schema_version": SCHEMA_VERSION, "records": out}
 
 
@@ -93,8 +110,15 @@ func load_shared_dict(d: Variant) -> Dictionary:
 	for k: Variant in dd["records"]:
 		var r: Variant = dd["records"][k]
 		if r is Dictionary:
-			records[String(k)] = {"rows": String((r as Dictionary).get("rows", "")), "facts": String((r as Dictionary).get("facts", ""))}
+			records[String(k)] = _row(r)
 	return {"ok": true, "error": ""}
+
+
+static func _row(r: Dictionary) -> Dictionary:
+	var out := {"rows": String(r.get("rows", "")), "facts": String(r.get("facts", ""))}
+	if String(r.get("plan", "")) != "":
+		out["plan"] = String(r["plan"])
+	return out
 
 
 func to_dict(_player_slot: int) -> Dictionary:
