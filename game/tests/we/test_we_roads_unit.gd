@@ -124,6 +124,9 @@ func _run() -> void:
 	var words: Array[String] = []
 	for h: int in [ValleyEconomyNews.HAZARD_MUD, ValleyEconomyNews.HAZARD_SNOW, ValleyEconomyNews.HAZARD_STORM, ValleyEconomyNews.HAZARD_PASS_SHUT]:
 		words.append(news.hazard_words(h, 0))
+	_ok("D", ValleyWeRoads.drought_word(true, false, false) == "drought_here" and ValleyWeRoads.drought_word(false, false, false) == "drought_over"
+		and ValleyWeRoads.drought_word(true, true, false) == "drought_here" and ValleyWeRoads.drought_word(false, true, false) == "", "a drought that comes or breaks where he is, is told")
+	_ok("D", ValleyWeRoads.drought_word(false, false, true) == "" and ValleyWeRoads.drought_word(true, false, true) == "", "he who walks into another town's country breaks none and begins none")
 	_ok("N", words == (["mud on the road", "snow on the road", "a storm", "snow on the pass"] as Array[String]), str(words))
 	s.valley_map = null
 	s.chronicle = null

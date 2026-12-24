@@ -193,7 +193,7 @@ func crises_at(lv: Node, sid: String) -> Array:
 		var nd: Variant = lv.get_node_or_null("ValleyNeeds") if lv.has_method(&"get_node_or_null") else null
 		if nd is Object and nd != null and (nd as Object).get(&"outbreak") is Object:
 			var ob: Object = (nd as Object).get(&"outbreak")
-			if ob.has_method(&"is_active") and bool(ob.call(&"is_active")):
+			if ob.has_method(&"is_active") and bool(ob.call(&"is_active")) and not ("plague" in out):
 				out.append("plague")
 	else:
 		for c: Variant in _region_crises(lv, sid):

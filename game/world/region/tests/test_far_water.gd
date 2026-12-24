@@ -21,6 +21,115 @@ func _ok(c: bool, what: String) -> void:
 		fails += 1
 
 
+## Past the open pages' edge the far ring carries on what the pages end with (RegionDesign.ways_past_edge): seen from the unseen
+## wall no river, highroad or wood ends in a straight line. A river leaves the design's own water without a step; the ring's cells
+## hold river and road from side to side; and the ring's woods, a cell outside the edge, are the design's a cell inside it.
+func _past_edge(d: RegionDesign, s: String) -> void:
+	var edge := d.extent().end.x
+	var ways := d.ways_past_edge()
+	var rivers := 0
+	var roads := 0
+	var step := 0.0
+	var held := 0
+	var lost := 0
+	for way: Array in ways:
+		var road: bool = way[2]
+		rivers += 0 if road else 1
+		roads += 1 if road else 0
+		var line: PackedVector3Array = way[0]
+		for k in line.size():
+			var far := maxf(absf(line[k].x), absf(line[k].y)) - edge
+			if far < 0.0:
+				if not road:
+					var off := absf(line[k].z - d.water_at(line[k].x, line[k].y))
+					if off > 0.3:
+						print("     world %s: at (%.1f, %.1f) the course has %.2f, the design %.2f, its river's edge %.1f m off" % [s, line[k].x, line[k].y, line[k].z, d.water_at(line[k].x, line[k].y), d._query_river_info(line[k].x, line[k].y).x])
+					step = maxf(step, off)
+			elif far < RegionDesign.RIM_FROM_M:
+				var cell := VoxelOverworld._ring_stream(d, ways, line[k].x - 8.0, line[k].y - 8.0, 16.0)
+				var mid := cell[2 * (VoxelOverworld.RING_FINE + 1) + 2]
+				held += 1
+				lost += 0 if (mid.z > 0.5 or mid.y > 0.0 if road else mid.y > 0.0 and absf(mid.x - line[k].z) < 0.3) else 1
+		if OS.get_cmdline_user_args().has("edge"):
+			print("     world %s: a %s leaves at (%.0f, %.0f)" % [s, "road" if road else "river", line[0].x, line[0].y])
+	# Every river and road the pages end with, asked of the design along the edge itself, goes on in one of these.
+	var found := 0
+	var stops := 0
+	for side in 4:
+		for q in range(int(-edge), int(edge), 4):
+			var at := [Vector2(q, -edge + 2.0), Vector2(edge - 2.0, q), Vector2(q, edge - 2.0), Vector2(-edge + 2.0, q)][side] as Vector2
+			var wet := d.water_at(at.x, at.y) > d.design_height(at.x, at.y) + 0.05 and d._query_river_info(at.x, at.y).x < 0.0
+			var on_road := d._query_road_info(at.x, at.y).x < 0.0
+			if wet:
+				found += 1
+				stops += 1 if VoxelOverworld._ring_way(ways, at.x, at.y, false).x > 4.0 else 0
+			if on_road:
+				found += 1
+				stops += 1 if VoxelOverworld._ring_way(ways, at.x, at.y, true).x > 6.0 else 0
+	_ok(rivers == 2 and step < 0.3, "world %s: the river leaves the pages at both ends at its own level (worst step %.2f m); %d highroads leave them" % [s, step, roads])
+	_ok(held > 20 and lost == 0, "world %s: the far ring holds rivers and roads on past the edge: lost at %d of %d points" % [s, lost, held])
+	_ok(found > 0 and stops == 0, "world %s: what crosses the pages' edge: %d samples of river and road, %d with nothing beyond" % [s, found, stops])
+
+
+## The far ring is one skin: wherever its cells meet, plain ones and the finer ones a river or a road crosses, they stand at one
+## height (a crossed cell that took a corner lower than its neighbour left a white sliver of sky in the gorge's wall).
+## [points where cells meet, of them torn by over 5 cm, the worst, where].
+static func _torn(arrays: Array, inner: float) -> Array:
+	var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var at := {}
+	for q in v:
+		if maxf(absf(q.x), absf(q.z)) < inner + 0.1:      # the edge of the open pages has a skirt, whose foot lies lower
+			continue
+		var k := Vector2i(int(round(q.x * 4.0)), int(round(q.z * 4.0)))
+		var e: Vector2 = at.get(k, Vector2(q.y, q.y))
+		at[k] = Vector2(minf(e.x, q.y), maxf(e.y, q.y))
+	var torn := 0
+	var worst := 0.0
+	var where := Vector2i.ZERO
+	for k2: Vector2i in at:
+		var gap: float = (at[k2] as Vector2).y - (at[k2] as Vector2).x
+		torn += 1 if gap > 0.05 else 0
+		if gap > worst:
+			worst = gap
+			where = k2
+	return [at.size(), torn, worst, Vector2(where) * 0.25]
+
+
+func _ring_whole(d: RegionDesign, look: RegionBiomeLook, s: String) -> void:
+	var ow := VoxelOverworld.new()
+	ow.ring_design = d
+	ow.ring_look = look
+	ow.ring_holes.append(d.extent())
+	ow._start_far_rows()
+	var f: Dictionary = ow._far
+	WorkerThreadPool.wait_for_group_task_completion(int(f["grp"]))
+	ow._far = {}
+	var crossed := 0
+	for w: Dictionary in f["wet"]:
+		crossed += w.size()
+	var arrays := VoxelOverworld._far_quads(f["rows"], f["tops"], f["gone"], f["n"], f["cell"], f["half0"], true, f["wet"])
+	var inner := d.extent().end.x
+	var got := _torn(arrays, inner)
+	_ok(crossed > 0 and int(got[1]) == 0, "world %s: the far ring is one skin over %d points, %d of its cells crossed by river or road: torn at %d (worst %.2f m at %s)" % [s, got[0], crossed, got[1], got[2], got[3]])
+	var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	# One cell's own copy of a corner that a neighbour holds too: lifted, the skin opens there.
+	var met := {}
+	var lift := -1
+	for i in v.size():
+		if maxf(absf(v[i].x), absf(v[i].z)) < inner + 0.1:
+			continue
+		var k := Vector2i(int(round(v[i].x * 4.0)), int(round(v[i].z * 4.0)))
+		if met.has(k):
+			lift = i
+			break
+		met[k] = true
+	if lift >= 0:
+		v[lift].y += 2.0
+	arrays[Mesh.ARRAY_VERTEX] = v
+	_ok(lift >= 0 and int(_torn(arrays, inner)[1]) == int(got[1]) + 1, "planted, one cell's corner of the ring lifted by 2 m: found")
+	ow.free()
+
+
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -67,7 +176,8 @@ static func _cell_is(d: RegionDesign, r: Rect2, x: float, z: float) -> Array:
 
 ## [samples of water, of them with no far water near them, far water with none near it, samples of open water, of them with the
 ## surface out of place by over 0.3 m, the worst of those, the same in a cell at
-## one of the design's falls, in a cell at the shore, far water past the near in such a cell]
+## one of the design's falls, in a cell at the shore, far water past the near in such a cell, the worst
+## of the shore cells and where it is]
 static func _page(d: RegionDesign, p: Vector2i, arrays: Array) -> Array:
 	var r := RegionGrid.page_rect(p)
 	var n := int(RegionGrid.PAGE_M / STEP)
@@ -121,13 +231,15 @@ static func _page(d: RegionDesign, p: Vector2i, arrays: Array) -> Array:
 	for q2 in n * n:
 		dry[q2] = 1 - near[q2]
 	var dry_g := _grown(dry, n, g)
-	var out: Array = [0, 0, 0, 0, 0, 0.0, 0, 0, 0]
+	var out: Array = [0, 0, 0, 0, 0, 0.0, 0, 0, 0, 0.0, ""]
 	for j in range(g, n - g):                                   # its neighbour's water is not looked at from here
 		for i in range(g, n - g):
 			var k3 := j * n + i
 			if near[k3] == 1:
 				out[0] += 1
 				out[1] += 1 - far_g[k3]
+				if far_g[k3] == 0:
+					print("       no far water near (%.0f, %.0f): level %.2f, ground %.2f, %s" % [xs[k3], zs[k3], level[k3], hs[k3], str(_cell_is(d, r, xs[k3], zs[k3]))])
 				if dry_g[k3] == 0 and not is_nan(up[k3]):
 					out[3] += 1
 					var off := absf(up[k3] - level[k3])
@@ -138,6 +250,9 @@ static func _page(d: RegionDesign, p: Vector2i, arrays: Array) -> Array:
 						out[6] += 1
 					elif what[0] == "shore":
 						out[7] += 1
+						if off > out[9]:
+							out[9] = off
+							out[10] = "at (%.0f, %.0f): water %.2f, far %.2f, ground %.2f, corners %s" % [xs[k3], zs[k3], level[k3], up[k3], hs[k3], what[1]]
 					else:
 						out[4] += 1
 						out[5] = maxf(out[5], off)
@@ -158,6 +273,10 @@ func _run() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("seeds="):
 			seeds = a.trim_prefix("seeds=").split(",")
+	var edge_seeds: PackedStringArray = ["3", "4", "6", "7", "8", "9", "10"]      # with the three, ten worlds for the pages' edge
+	if OS.get_cmdline_user_args().has("edge"):
+		edge_seeds = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
+		seeds = []
 	var cols := PackedColorArray()                            # the height bands: not looked at here
 	cols.resize(64)
 	var bel := ValleyLandscapeBuilder.new()
@@ -167,7 +286,7 @@ func _run() -> void:
 		var d := RegionDesign.new()
 		d.setup(bel, int(s), RegionDesign.make_plan(int(s)), true)
 		var look := RegionBiomeLook.new()                       # only its presence counts: the ground is told, not coloured
-		var sum: Array = [0, 0, 0, 0, 0, 0.0, 0, 0, 0]
+		var sum: Array = [0, 0, 0, 0, 0, 0.0, 0, 0, 0, 0.0, ""]
 		var pages := 0
 		var planted := [0, 0]
 		var t0 := Time.get_ticks_msec()
@@ -185,6 +304,9 @@ func _run() -> void:
 			sum[6] = int(sum[6]) + int(got[6])
 			sum[7] = int(sum[7]) + int(got[7])
 			sum[8] = int(sum[8]) + int(got[8])
+			if float(got[9]) > float(sum[9]):
+				sum[9] = got[9]
+				sum[10] = got[10]
 			if int(got[1]) + int(got[2]) + int(got[4]) > 20:
 				print("     world %s page %s: %s" % [s, p, str(got)])
 			if planted[0] == 0 and int(got[0]) > 500:
@@ -199,7 +321,13 @@ func _run() -> void:
 		_ok(pages > 0 and float(sum[1]) / n < 0.005, "world %s: water of the near ground with no far water within %.0f m of it: %d of %d samples" % [s, NEAR_M, sum[1], sum[0]])
 		_ok(float(sum[2]) / n < 0.005, "world %s: far water with no near water within %.0f m of it: %d samples" % [s, NEAR_M, sum[2]])
 		_ok(int(sum[3]) > 0 and float(sum[4]) / maxf(float(sum[3]), 1.0) < 0.01, "world %s: open water lies at its level where no block stands: %d of %d samples are over 0.3 m off (worst %.2f m)" % [s, sum[4], sum[3], sum[5]])
-		print("     world %s: besides these, off their level in a cell at a named falls %d, in a cell at the shore %d; far water past the near in a shore's or falls' cell %d" % [s, sum[6], sum[7], sum[8]])
+		print("     world %s: besides these, off their level in a cell at a named falls %d, in a cell at the shore %d; far water past the near in a shore's or falls' cell %d; the worst of the shore cells %.2f m, %s" % [s, sum[6], sum[7], sum[8], sum[9], sum[10]])
+		_past_edge(d, String(s))
+		_ring_whole(d, look, String(s))
 		_ok(planted[0] > 0 and planted[1] == planted[0], "planted, a far page without its water: %d of %d samples are missed" % [planted[1], planted[0]])
+	for es: String in edge_seeds:
+		var de := RegionDesign.new()
+		de.setup(bel, int(es), RegionDesign.make_plan(int(es)), true)
+		_past_edge(de, es)
 	print("FAR WATER: %s (%d checks)" % ["PASS" if fails == 0 else "%d FAILED" % fails, passes + fails])
 	quit(0 if fails == 0 else 1)
