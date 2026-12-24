@@ -2,10 +2,12 @@ extends SceneTree
 ## A new journey does not wait for its wide country: the menu plans it on a worker while the player chooses where to begin and makes his
 ## character, and the journey reads that very plan. CA1 the origin page has it made; CA2 the journey reads it and plans nothing, and it is
 ## the plan the journey would have made; CA3 begun at once, while the menu's is still in work, the journey waits for the rest of it and
-## does not make it twice. Planted: another seed than the menu planned is planned anew.
+## does not make it twice. CA4 while he waits behind a loading card, the card goes on moving, through the plan and the design. Planted: another seed than the menu planned is planned anew.
 ##   REALM_REGION=1 godot --headless --path game --script res://world/region/tests/test_country_ahead.gd
 
 const Shelf := preload("res://world/region/region_plan_shelf.gd")
+const RegionPlanInputs := preload("res://world/region/region_plan_inputs.gd")
+const RegionPlanner := preload("res://world/region/region_planner.gd")
 const RegionPlan := preload("res://world/region/region_plan.gd")
 
 var passed := 0
@@ -60,6 +62,36 @@ func _begin(menu: MainMenu) -> Array:
 	return [plan, Time.get_ticks_msec() - t0, ""]
 
 
+## The longest the loading card would stand still while a country is planned from nothing and designed. Planted: the plan made on the
+## main thread, as it was.
+func _card(plan: Dictionary) -> void:
+	var saw := [0, 0]                      # when the card was last asked to draw, the longest between two
+	var asked := func() -> void:
+		var now := Time.get_ticks_msec()
+		saw[1] = maxi(saw[1], now - int(saw[0]))
+		saw[0] = now
+	var inputs := RegionPlanInputs.build(5, RegionPlanInputs.demo_settlements(), 0, {}, "", 1)
+	_clear()
+	saw[0] = Time.get_ticks_msec()
+	LoadTrace.pump = asked
+	var made := Shelf.plan(inputs)
+	asked.call()
+	var still_plan: int = saw[1]
+	var t0 := Time.get_ticks_msec()
+	RegionPlanner.plan(inputs)
+	var alone := Time.get_ticks_msec() - t0
+	var bel := ValleyLandscapeBuilder.new()
+	bel.prepare(4)
+	saw[0] = Time.get_ticks_msec()
+	saw[1] = 0
+	var d := RegionDesign.new()
+	d.setup(bel, 4, plan)
+	asked.call()
+	LoadTrace.pump = Callable()
+	_ok(not made.has("error") and still_plan < 500 and alone > 1000, "CA4 the card moves while the country is planned", "never still for more than %d ms; planted, on the main thread: %d ms" % [still_plan, alone])
+	print("    the design: %d ms, the card still for %d ms at most; %s" % [d.setup_ms, saw[1], str(d.setup_split)])
+
+
 func _run() -> void:
 	OS.set_environment("REALM_REGION", "1")
 	_clear()
@@ -82,5 +114,6 @@ func _run() -> void:
 	_ok(String(got2[0]["digest"]) != String(plan["digest"]) and Shelf.hits - hits <= 1, "planted: another world's plan is not taken for this one's")
 	quick.queue_free()
 	await process_frame
+	await _card(got2[0])
 	print("SUMMARY %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)

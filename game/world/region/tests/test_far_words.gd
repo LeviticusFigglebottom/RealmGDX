@@ -5,6 +5,7 @@ extends SceneTree
 ##   godot --headless --path game --script res://world/region/tests/test_far_words.gd
 
 const TW := preload("res://people/town_world.gd")
+const Cost := preload("res://world/region/tools/wide_cost.gd")
 const RULES := ["none", "colony", "free_city", "council", "theocracy", "chiefdom", "vast", "feuding", "crown"]
 
 var passed := 0
@@ -51,6 +52,41 @@ func _fault(line: String, facts: Dictionary) -> String:
 	return ""
 
 
+## The fingerposts of a whole wide country: an arm whose road leaves it names the place of the Chronicle it leads to.
+func _posts() -> void:
+	var named := 0
+	var arms := 0
+	var wrong := PackedStringArray()
+	for s: int in [1, 2]:
+		var got: Dictionary = Cost.lay("old_empire", s, 1)
+		var d: RegionDesign = got["design"]
+		var beyond := {}
+		for b: Dictionary in d.plan["wide"]["beyond"]:
+			beyond[String(b["name"])] = Vector2(b["x"], b["z"]).normalized()
+		for h: Dictionary in d.plan["hamlets"]:
+			if beyond.has(String(h["name"])):
+				wrong.append("%s has ground here and is said to lie beyond" % h["name"])
+		for told: bool in [true, false]:
+			if not told:
+				(d.plan["wide"] as Dictionary).erase("beyond")
+			var rs := RegionRoadside.new()
+			rs.setup(d, s)
+			for it: Dictionary in rs.items:
+				for a: Dictionary in it.get("arms", []):
+					if not String(a["ref"]).begins_with("edge_"):
+						continue
+					var is_place := beyond.has(String(a["text"]))
+					arms += 1 if told else 0
+					named += 1 if told and is_place else 0
+					if told and is_place and (beyond[String(a["text"])] as Vector2).dot((rs.node_pos[a["ref"]] as Vector2).normalized()) < 0.766:
+						wrong.append("%s is not that way" % a["text"])
+					if not told and is_place:
+						wrong.append("planted: a plan that names nothing beyond has %s on a post" % a["text"])
+		if got["chronicle"] is Object and not got["chronicle"] is RefCounted:
+			(got["chronicle"] as Object).free()
+	_ok(named > 0 and wrong.is_empty(), "the posts name the places beyond the country, where their roads go", "%d of %d arms that leave it name one; %s" % [named, arms, "; ".join(wrong)])
+
+
 func _run() -> void:
 	for d: Array in [[Vector2(0, -5), "north"], [Vector2(5, -5), "north-east"], [Vector2(5, 0), "east"], [Vector2(5, 5), "south-east"], [Vector2(0, 5), "south"], [Vector2(-5, 5), "south-west"], [Vector2(-5, 0), "west"], [Vector2(-5, -5), "north-west"]]:
 		_ok(TW.way_word(d[0]) == d[1], "%s is %s" % [str(d[0]), d[1]], TW.way_word(d[0]))
@@ -85,5 +121,6 @@ func _run() -> void:
 	_ok(miss.is_empty() and String(words["great_city"]).contains("a city"), "the road post has its line for each", str(miss))
 	_ok(_fault("{world.far_city}, a city, {world.far_way}", none) != "", "planted: a town called a city is caught")
 	_ok(_fault("{world.far_town} and {world.nowhere}", real) != "", "planted: a name nobody fills is caught")
+	_posts()
 	print("SUMMARY %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)

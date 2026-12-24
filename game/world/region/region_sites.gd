@@ -121,6 +121,7 @@ static func plan(design: RegionDesign) -> void:
 	# plan on the design's own heights (the pad index is still empty), and are indexed with the farmstead below.
 	design.settlement_recs = SettlementPlanner.plan_all(design, design.settlement_facts, design.settlement_knobs)
 	design._setup_clearings()                 # the woods stand back from a town, before anything is set among them
+	LoadTrace.tick()
 	SettlementDress.plan_all(design)          # what stands round them (settlement/dress): yards, props, worn ground
 	for rec: Dictionary in design.settlement_recs:
 		SettlementPlanner.assign_variants(design, rec)
@@ -139,9 +140,11 @@ static func plan(design: RegionDesign) -> void:
 	for gt: Dictionary in gates:
 		if not own.is_empty() and bool(gt["road"]):         # the road is the town's to a little way outside its gate
 			own.append_array(gt["grounds"])
+	LoadTrace.tick()
 	if not own.is_empty():
 		design.give_ground(own, towns)
 	# The places of interest (cloud L pois, docs/cloud/l/POIS.md): set pieces with a story, clear of all the above.
+	LoadTrace.tick()
 	PoiPlan.plan_into(design)
 	design.index_site_pads()
 	if not gates.is_empty():

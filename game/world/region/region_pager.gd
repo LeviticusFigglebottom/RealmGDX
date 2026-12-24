@@ -266,11 +266,15 @@ var _pack_task := -1
 ## seen by its silhouette.
 const HOLD_MORE_M := 150.0
 ## Beyond that, once everything nearer has grown, the houses of what lies ahead grow a few at a time and are let go once on disk. A city has
-## over a hundred kinds, a minute's work for one grower on an empty disk (world/region/tools/town_kinds.gd), and a horse at the gallop
-## (8.5 m/s) is through the 566 m in a minute: he stood before the unseen fence of a quarter that was not there yet. So as much way again, and some.
+## over a hundred kinds, a minute's work for one grower on an empty disk (world/region/tools/town_kinds.gd), and the
+## fastest horse on a road (18.1 m/s) is through the 566 m in half that. With this way more she has 70 s.
 const AHEAD_M := 700.0
 var ahead := true                      # tests only, the planted fault: nothing grows before its site is near
-var _ahead_done := {}                  # prefab key -> true: grown ahead, and on disk
+var _ground_whole := false              # every block round about is there and none is being made: only then does anything grow ahead
+var _ahead_done := {}                  # prefab key -> when: grown ahead, and on disk
+const AHEAD_KEEP_MS := 600000          # after so long it is asked for again: the cache on disk is held to a size, oldest first (read back in ms if it is there)
+var _ahead_whole := Vector3.INF        # nothing of what lies ahead was missing when he stood here ...
+const AHEAD_AGAIN_M := 50.0            # ... and it is not gone through again before he has gone so far
 var keep_ms := 60000                  # (tests shorten it)
 const STORE_MOST := 6                 # grown houses waiting for the disk before another is grown for a silhouette
 const WANT_EVERY_MS := 100
@@ -1032,6 +1036,7 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 		return
 	var busy := 0
 	var held_working := false
+	var owed := false
 	var best: Block = null
 	var best_d := load_m
 	var first := _first
@@ -1055,6 +1060,7 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 			_near_to(d, unload_m)
 		if b.state == IDLE and not first.is_empty() and _distance(b.rect, first) <= HELD_REACH_M:
 			d = -1.0                         # someone is held over this block: before every other
+		owed = owed or (b.state == IDLE and d < load_m)
 		if b.state == IDLE and b.page.ready and d < load_m:
 			var soon := d if d < 0.0 else _soon(b.rect)
 			if soon < best_d:
@@ -1064,6 +1070,7 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 			_plan_free(b)
 			_changed("block let go")
 			_commit.append(b)
+	_ground_whole = not owed and busy == 0
 	# A held arrival does not queue behind scenery, and while its block grows no scenery starts beside it: with two
 	# jobs a neighbour could finish (and go live) first, and the held block shares the CPU (test_region_safety W1).
 	if held_working and best_d >= 0.0:
@@ -1950,7 +1957,7 @@ func _wanted_keys(focus: Array[Vector3], first: Array[Vector3]) -> Dictionary:
 			continue
 		for key: String in run.keys:
 			need[key] = minf(float(need.get(key, INF)), d)
-	if ahead and first.is_empty() and not hold_all and not _short:
+	if ahead and _ground_whole and first.is_empty() and not hold_all:
 		_want_ahead(need, ds)
 	_by_need = site_runs.duplicate()
 	var seen := _pages_in_view()
@@ -1978,25 +1985,34 @@ func _want_ahead(need: Dictionary, ds: Dictionary) -> void:
 	for key: String in need:
 		if int(_key_state.get(key, 0)) < 2:
 			return
-	if _to_store.size() >= STORE_MOST:
+	if _to_store.size() >= STORE_MOST or (_focus.size() == 1 and _focus[0].distance_to(_ahead_whole) < AHEAD_AGAIN_M):
 		return
+	var t0 := Time.get_ticks_usec()
+	_ahead_whole = Vector3.INF
+	var whole := true
 	var far_m := load_m + HOLD_MORE_M + AHEAD_M
 	var runs: Array = ds.keys().filter(func(r: SiteRun) -> bool: return r.state == IDLE and float(ds[r]) <= far_m)
 	runs.sort_custom(func(a: SiteRun, b: SiteRun) -> bool: return float(ds[a]) < float(ds[b]) if ds[a] != ds[b] else a.st["pos"] < b.st["pos"])
 	var more := growers + 1
+	var now := Time.get_ticks_msec()
 	for run: SiteRun in runs:
 		for key2: String in run.keys:
-			if need.has(key2) or _ahead_done.has(key2):
+			if need.has(key2) or (_ahead_done.has(key2) and now - int(_ahead_done[key2]) < AHEAD_KEEP_MS):
 				continue
 			var ready := int(_key_state.get(key2, 0)) == 3
 			if ready and visuals and sites_kit.stored(key2) and not key2 in _to_store:
-				_ahead_done[key2] = true
+				_ahead_done[key2] = now
 				continue
+			whole = false
 			if not ready:
 				if more <= 0:
+					_note_step("_want_ahead", Time.get_ticks_usec() - t0)
 					return
 				more -= 1
 			need[key2] = float(ds[run])
+	if whole and _focus.size() == 1:
+		_ahead_whole = _focus[0]
+	_note_step("_want_ahead", Time.get_ticks_usec() - t0)
 
 
 ## Prefabs nobody has wanted for a while go, once they are on disk (RegionSites.forget): at once those grown only for a
