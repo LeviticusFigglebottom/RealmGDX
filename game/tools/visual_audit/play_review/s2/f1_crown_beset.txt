@@ -18,7 +18,7 @@ shot table
 pick realm_decrees|decree
 note the decrees, and what a war costs in numbers
 shot decrees
-pick war|declare
+pick decree_declare_war
 wait 1
 note the declaration's card
 shot declared

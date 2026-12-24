@@ -14,7 +14,7 @@ key ui_cancel
 use war_council_table map table|council|study
 pick realm_decrees|decree
 shot decrees
-pick muster
+pick decree_muster
 wait 1
 esc
 at 4 0 6 8
@@ -22,7 +22,7 @@ note the levy on the green
 shot levy
 use war_council_table map table|council|study
 pick realm_decrees|decree
-pick war|declare
+pick decree_declare_war
 wait 1
 shot declared
 esc

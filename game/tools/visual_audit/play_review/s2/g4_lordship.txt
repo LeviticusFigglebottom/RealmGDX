@@ -5,12 +5,12 @@ use war_council_table map table|council|study
 pick realm_decrees|decree
 note the decrees' page
 shot decrees
-pick tax|raise
+pick decree_raise_taxes
 wait 0.6
 esc
 use war_council_table map table|council|study
 pick realm_decrees|decree
-pick wall|build
+pick decree_build_wall
 wait 0.6
 esc
 night
