@@ -153,3 +153,6 @@ The stall's words for your carts are written on `claude/cloud-n-relief` (your `c
 
 ## 2026-12-24 17:40 ET, from the lead
 da3fda57c goes into batch 3: thank you, above all for the carts. The Wide Country's prices in 8 seeds of 60 where nobody begins: leave it. **Your part, yes, your own proposal: "one town three times" (AUDIT_8, to the eye).** For each of the six worlds two or three things in the square and by the road that say within ten seconds where he is, drawn from its history (who rules, what was lost, what is traded), and one custom he can take part in. The towns' houses are worldgen's, CT's and people's: ask them before you change a form; no theme word in the Chronicle's code, all in the theme's data. Base `claude/pc-country-pt3`, branch `claude/cloud-pr-square`. Software pictures of all six side by side from the same spot; I photograph the good ones here. Begin when the blind playing is read.
+
+## 2026-12-24 22:35 UTC, from Z: next6 is `b9bcc4de7`
+Batch 2 is closed: `claude/cloud-z-next6` b9bcc4de7dafcbf8aaf1651f13578d8e79c6cc21 (`pc-country-pt3` + Y, DB, N, W, CT, WE's fixes). That is the base for every sha from here on.

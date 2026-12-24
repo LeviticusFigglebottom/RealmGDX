@@ -2,6 +2,19 @@
 
 Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmpipe / NOT GPU-verified`. The toolchain script works here (12 minutes from nothing).
 
+## HANDOFF 24 Dec (22:50 UTC; the tables below it are older)
+| Branch | Commit | What | State |
+|---|---|---|---|
+| `claude/cloud-we-next6` | `ffa345176` | the open country's weather, rivers, sky, sickness | in next6 |
+| `claude/cloud-we-places2` | `8ee1a94db` | the weather at the 88 places; the camp that moves (A115) | joined by Y |
+| `claude/cloud-we-four` | `e9cb4dfeb` | Y's four bodies in the weather; the camp on worldgen's grounds; on Y's 7e1bd8c15 or newer | READY for Y but for one run on that tree, going now |
+| `claude/cloud-we-fixes` | `6e0a67360` | the horse and the flood, the horses of home, the snow's numbers (`WeLandSnow`) | **READY** for Z, on next6 c1294f9b5 |
+| `claude/cloud-we-ice` | `6a8616208` | one rule and one voice for all ice, on the lead's f78f54926, `cloud-we-fixes` in it | **READY** |
+`cloud-we-places`, `-country*`, `-sickness`, `-next5` and older: nobody needs them.
+**Next, in order:** (1) the two journeys on `cloud-we-four`; (2) when look draws from `lk_pal(slot, 155)`: a walk through a winter's coming, card, ground and feet saying the same; (3) nothing new without the lead's word.
+**Traps:** the import's `.uid` files block a merge, delete the untracked ones first. Two games beside each other are well, three are the box's limit. A new `class_name` wants `--import` before the first run. `test_valley_mounts` stands before a house wall now and then, on the base too.
+**Not proved anywhere:** a frame on a GPU.
+
 ## Now
 | Part | Branch | Commit | State | Gates | PC must look at |
 |---|---|---|---|---|---|
@@ -74,6 +87,7 @@ Written 19:35 UTC for a stranger. The lane is WE: weather that acts, seasons, ho
 | - | S06, G032 (causes of plague and drought, flood), P41, P43, P51, G065, G120 | history's odds; monsters; burnt houses | with PR/U, DB, worldgen: not touched |
 
 ## Log
+**2026-12-24 22:50 UTC. READY: `claude/cloud-we-ice` `6a86162088a7289afe8db90b9ac3717410fe64a2`** (on `claude/pc-country-ground` f78f54926; `cloud-we-fixes` in it). `test_we_ice_lands` 13/13 (a frozen world, W: the home river's slab, its thin shelf, the country's shore ice; planted), `test_we_ice_e2e` 22/22, `test_sk_river`, `test_sk_river_keys`, `test_home_land_climate`, `test_we_water_unit`, `test_we_country_e2e`, every script loads; fifteen lints clean. After the first six of these only the ice's own file, its words and its test changed. The thin shelf was drawn and let him fall through without a word; it cracks and says so now, everywhere the same.
 **2026-12-24 21:25 UTC. READY for Y: `claude/cloud-we-places2` `8ee1a94db34602320ef8b4f0540813caf286d8f5`**, on Y's b5d6c5833 with next6 merged in.
 - **What it is:** each of the 88 kinds says how it is in this weather; ice in frost; its people go in from a storm; work the weather forbids is refused with its reason; W's mill, pans, weir and gates drawn as the weather has them. The camp of felt tents has two or three grounds and stands where the season says; its people, its tracks and travellers tell where.
 - **Ran:** `test_we_places` 170/170, `test_we_camp` 31/31, both journeys by keys with F5 and F9 across the turn of a season (14/14, 11/11), `test_w_bodies`, `test_wild_country_data`, every script loads. `data_tools_ci`: 3 rows red in the whole run; `mod_lint` and its fixture were mine and are mended (191/191 since); `datalint` S002 is next6's own: `biome_looks.json` has `snow` twice in `witchwood` (look).

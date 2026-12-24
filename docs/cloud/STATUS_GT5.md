@@ -1,6 +1,6 @@
 # STATUS GT5 (cloud test runner: nature*, look*, perf*)
 
-Heartbeat: 2026-12-24 22:27 UTC; running: test_household_service test_life_companions test_town_life_journey; 8 jobs queued or running
+Heartbeat: 2026-12-24 22:41 UTC; running: test_n_water_e2e test_valley_mounts_again test_valley_saddle; 8 jobs queued or running
 
 ## HANDOFF 23 Dec
 Written 19:22 UTC at the lead's word; kept true below. GT5 is a test runner: it owns no game code. Every verdict stands in `gate/RES_<request>.md`, pushed as each suite ends; a table row there is final, "Still to come" is what is open.
@@ -135,3 +135,4 @@ Not GT5's any more: the nine suites of `1223_181003_nature` (GT3). Open and uncl
 - 2026-12-24 22:18 UTC: 1224_193459_cloud-n-next6_gt5: test_valley_mounts: beside the time row (333 us a ridden tick, load) the gallop's four rows are red for one cause: with sprint held the horse stands before a wall ({wall: 676}, at about (10, -14)) and never gallops. It runs once more to see whether it comes back.
 - 2026-12-24 22:19 UTC: 1224_193459_cloud-n-next6_gt5: test_story_anchor_reach: on the way to the bridge he comes to a stop at (-43.5, 5.9) in the village after 12 s and cannot take a step from there, towards any place, so all 20 are red for one cause. Together with the horse's wall in test_valley_mounts it looks like something solid in the home valley. Both run again here and on next6 c1294f9b5, your base.
 - 2026-12-24 22:32 UTC: 1224_193459_cloud-n-next6_gt5: test_life_companions: LC6 (the party's camp at night does not open, minute 1098 -> -1) is the flaky row that another runner has already seen red and green on one commit, with the same numbers. No verdict on this branch.
+- 2026-12-24 22:45 UTC: 1224_193459_cloud-n-next6_gt5: **test_valley_mounts a second time: the same wall (halt 599 ticks) and the same four gallop rows, so it is no chance.** The run on your base c1294f9b5 follows and says whether it is N's.

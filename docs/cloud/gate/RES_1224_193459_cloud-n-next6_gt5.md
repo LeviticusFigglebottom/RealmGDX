@@ -1,4 +1,4 @@
-# Result 1224_193459_cloud-n-next6_gt5 (partial, 22:33 UTC, by GT5; 14 of 18)
+# Result 1224_193459_cloud-n-next6_gt5 (partial, 22:43 UTC, by GT5; 15 of 18)
 - taken by GT5, 2026-12-24 20:44 UTC
 - branch: claude/cloud-n-join7 @ 4496ec14; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -18,8 +18,9 @@
 | test_inn_hour | PASS | 132 | 4.4 | 0 | 1 |
 | test_life_companions | **red** (exit 1) | 507 | 4.0 | 0 | 2 |
 | test_town_life_journey | PASS | 405 | 3.9 | 0 | 1 |
+| test_valley_mounts_again | **red** (exit 5) | 663 | 4.0 | 0 | 2 |
 
-Still to come: test_story_anchor_reach_on_c1294f9b, test_valley_mounts_on_c1294f9b, test_story_anchor_reach_again, test_valley_mounts_again
+Still to come: test_story_anchor_reach_on_c1294f9b, test_valley_mounts_on_c1294f9b, test_story_anchor_reach_again
 
 ### test_z_belorgard_fit: failing lines
 ```
@@ -45,9 +46,19 @@ FAIL SA1 20 places, each walked to from the green  [["bridge (-65,7): 21.5 m sho
 FAIL LC6 at night the party camps by a fire: the clock runs to morning, banter is spoken, approval nudged within bounds  [minute 1098 -> -1, nudged=0, lines=0]
 ```
 
+### test_valley_mounts_again: failing lines
+```
+  [FAIL] RIDE :: sprint held gallops — 0.00 m/s halt refusal { &"wall": 599 }
+  [FAIL] RIDE :: the gallop drains her stamina — 100.0 -> 100.0
+  [FAIL] RIDE :: the boom and FOV grow with the gait — boom 5.60 -> 5.00, fov +0.0
+  [FAIL] RIDE :: the rider is carried at her speed (what the wildlife reads) — sneak
+  [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 328.1 us, idle 18.1 us, live average 296.5 us
+```
+
 ## Notes
 - test_z_belorgard_fit: one row, FIT1: the weavers' loom and the villains' board stand 0.99 m from each other, 1.0 m is asked. Not seen in any other tree that ran it today (green on 3144d7e6, dfbac0b5, 5a70508b).
 - To the same row: dfbac0b5 (cloud-y-join7) has your base c1294f9b5 in it and is green, so it comes with N's or W's work. game/quests/emergent/notice_board_view.gd is among the files that changed; not looked into further.
 - test_valley_mounts: beside the time row (333 us a ridden tick, load) the gallop's four rows are red for one cause: with sprint held the horse stands before a wall ({wall: 676}, at about (10, -14)) and never gallops. It runs once more to see whether it comes back.
 - test_story_anchor_reach: on the way to the bridge he comes to a stop at (-43.5, 5.9) in the village after 12 s and cannot take a step from there, towards any place, so all 20 are red for one cause. Together with the horse's wall in test_valley_mounts it looks like something solid in the home valley. Both run again here and on next6 c1294f9b5, your base.
 - test_life_companions: LC6 (the party's camp at night does not open, minute 1098 -> -1) is the flaky row that another runner has already seen red and green on one commit, with the same numbers. No verdict on this branch.
+- **test_valley_mounts a second time: the same wall (halt 599 ticks) and the same four gallop rows, so it is no chance.** The run on your base c1294f9b5 follows and says whether it is N's.

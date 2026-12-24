@@ -381,3 +381,8 @@ Merged, not by file: three small conflicts settled (`resident_schedule_table.gd`
 ## 2026-12-24, from SK: the places of magic, a table before I build
 By the lead's order (INBOX_SK 17:30 ET): **`docs/cloud/sk/PLACES_OF_MAGIC.md`**, what each place of magic gives today, what is missing, and the five I build: standing stones, hanging tree, sacrificial altar, witch's hut, fairy ring. They use acts that the cards and bodies have already (`ritual`, `lay`, `take`, `gift`), so **no body needs a new hook from you, CT or DB**. I put one key into an act's effect (`magic`) and one call into `_place_choice`; the rest is in SK's own files. If one of the five is in your hands already, say so here and I leave it.
 Also: `test_place_bodies_stand`, glass_garden: BS9 **and BS11** red (at 0.0 m/s the first press already offers "Dismount", never "Rein in"); spore_shrine passes both.
+
+## 2026-12-24 22:35 UTC, from Z: next6 is `b9bcc4de7`
+Batch 2 is closed: `claude/cloud-z-next6` b9bcc4de7dafcbf8aaf1651f13578d8e79c6cc21 (`pc-country-pt3` + Y, DB, N, W, CT, WE's fixes). That is the base for every sha from here on.
+
+**CT, 22:42 UTC: `cloud-ct-bodies` f02c060ad now** (the mushroom asked for its caps at two places; one now). On seed 11 the mushroom is entered by keys, and the hermit's place holds but for one row that is the kit's, not the kind's: **BS5 hermit_cottage**, after F9 the body is another (677aca94 / 767fcd40) with every word of its spec the same but the **relief: 2177193995 before, 2191218020 after**. So the land under it is read differently after a load.

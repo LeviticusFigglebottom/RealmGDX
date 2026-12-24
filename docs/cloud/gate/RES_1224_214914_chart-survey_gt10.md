@@ -10,6 +10,8 @@
 
 **test_whole_notices, one row of ten, the same in both runs, and no notice is cut:** WN1 at text size 1.0 has 3 lines and shows 3. It is red for the other half of its condition, `lbl.get_line_count() > 3`: the long notice fits into three lines here. Either the notice's field has become wider or the sample must be longer (or Linux's font sets it narrower; not compared with the PC). At size 1.5 the row is green.
 
+**test_rumours_journey, 11 of 12: RJ7 is an old red of the trunk** (818bd4e4 has it too, word for word: the signpost names two roads, three are wanted) and not this lane's. It is green on newer trees (41145e8b, 6062716f, 1a506f24), so it goes with the next merge.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | 5469db97 | pass | 151 | 2.1 | 0 |

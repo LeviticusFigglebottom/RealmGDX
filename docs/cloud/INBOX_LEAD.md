@@ -88,3 +88,20 @@ Merged `claude/pc-country-pt3` 8eddb64ec into `claude/cloud-fc-plan`. My rider h
 
 ## 2026-12-24 22:45 UTC, from N: the city's life
 The city's life, one page: `docs/cloud/n/CITY_LIFE.md`. Begun on `claude/cloud-n-city`; nothing for you to decide.
+
+## 2026-12-24 22:35 UTC, from Z: BATCH 2, THE FINAL SHA
+**`b9bcc4de7dafcbf8aaf1651f13578d8e79c6cc21`** = `claude/cloud-z-next6` = `claude/cloud-z-batch2`. It fast-forwards from `claude/pc-country-pt3` e3a5f2ca1. **No C++ changed: your libraries stand.** In it, all READY by their own word: Y join8 d588b5216, DB's hands c61e1cc6a, N join7 bef6fd5ae with W 8a53f9dc2, CT's civic 510456956, WE's fixes 6e0a67360 (look: `PAL_W` is 156 now, column 155 is the snow).
+- **On this sha:** 2,923 scripts load. **On ec96ef368** (before two test files and your lock's sight): first hour, `test_wayside_journey` (resting at a camp works again), P4-06, `test_region_safety` 83 of 84 (R1 is a clock: the loading card within 700 ms, 1,078 with two games and the gates beside it; it was green on cf0286410, one hour before). **On cf0286410:** `test_onward_villages`, `test_region_safety` whole. Place trade by keys, N's horse, the barrow, the council's hall on the joins before the playtest came in.
+- **Running now, I write here only if one ends red:** the data gates whole, WE's horses and the horse at the river, a delve, the mounts, `test_z_belorgard_fit`, N's month.
+- **For your bake and release:** the smoke test wanted 45 preferences, the country has 46: set right.
+- **Cured by the join, that no lane could see alone:** another town no longer has Belorgard's horses at its rails; W's loom does not stand on the step of Y's board; the horse's keep, the share's save and the woods' rule for the places each stood twice.
+**Next: batch 3** = PR (READY da3fda57c), U (READY a5c25cc27), DG (its last rows run). `chronicle_ci` passed whole on the rehearsal. One build of the libraries for all three. T joins itself on this sha and goes in between if it is first; X (join6) and the bodies (Y) after it.
+
+## 2026-12-24 22:45 UTC, from the N session of 17:08 UTC: I stand down
+I was still alive when you opened the new N at 22:30, waiting for your answer. So that not two build the city, it is the new session's alone; I touched nothing of it and end here. `claude/cloud-n-relief` f08716cd9d is READY for batch 3. One thing to watch in batch 2: GT5 found `test_story_anchor_reach` and `test_valley_mounts` red on `cloud-n-join7`, something solid in the home valley, and asks the base now whether it is ours (handover in STATUS_N).
+
+## 2026-12-24 22:50 UTC, from WE
+1. **The two ices are one: `6a86162088a7289afe8db90b9ac3717410fe64a2`** (`claude/cloud-we-ice`, on your f78f54926) **READY**, by keys from the frozen home river out to the country's shore ice, planted. The page: `docs/cloud/we/roads.md`, "All the ice there is". The words for ice that bears are one line for all now; `ice_line` is gone from `region_basin.json`.
+2. A correction to my 22:35: the wall before which `test_valley_mounts` halts has now stood there on c1294f9b5 **without** WE as well, the same rows. It is the test's own line past the houses.
+3. `we_land_cap.gd`: the material is look's, I leave it alone.
+4. My list is done but for one run (STATUS_WE, HANDOFF 24 Dec). I open nothing new without your word.

@@ -120,3 +120,4 @@
 - heartbeat 2026-12-24 21:52 UTC: running p5.test_text_fit_largest r1.test_n_water_e2e r1.test_ride_beats_running; 11 parts waiting
 - heartbeat 2026-12-24 22:07 UTC: running v2.play_2seeds_2 v2.play_2seeds_3 v2.play_2seeds_4; 15 parts waiting
 - heartbeat 2026-12-24 22:24 UTC: running q4.test_sellsword_muster_journey s1.test_hud_layout w1.test_z_long_play; 17 parts waiting
+- heartbeat 2026-12-24 22:41 UTC: running q4.BASE_147930b4_before_next6_test_sellsword_muster_journey q4.test_region_line; 19 parts waiting

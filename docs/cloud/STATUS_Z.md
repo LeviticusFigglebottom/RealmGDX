@@ -8,16 +8,16 @@
 
 **2026-12-24 17:10 UTC: new session started** (after the usage limit). First next5's two open rows and its final sha, then the levy's stalls and next6 0515da930.
 
-## 24 December, 21:06 UTC: where the batches stand (newest; kept true)
+## 24 December, 22:35 UTC: where the batches stand (newest; kept true)
 | Batch | branch | State |
 | --- | --- | --- |
-| next5 | `claude/cloud-z-next5` c51d725a4 | closed, no open row; in the country's tree |
-| **1** | `claude/cloud-z-next6` c1294f9b5 | **taken by the lead** into `claude/pc-country-ground` da4f449c8, libraries built |
-| **2** | `claude/cloud-z-batch2` a1767c56c | **joined and loading, NOT to be taken yet:** `pc-country-ground` 2e1d036a7 + Y join8 + DB's hands c61e1cc6a + CT's civic 7ee2f67ea + N and W (`cloud-n-join7` bef6fd5ae, `cloud-w-next6` 69cb4f147). No `chronicle/` change: your libraries stand. It becomes `claude/cloud-z-next6` when its rows are through and Y, CT, N, W have said READY |
-| **3** | `claude/cloud-z-batch3` | **a rehearsal:** batch 2 + PR (`-true`) + U + DG. Compiles after two mends; `chronicle_ci` runs |
-| 4 | | SK, X, MQ, T as each is READY |
+| next5 | `claude/cloud-z-next5` c51d725a4 | closed; in the country's tree |
+| 1 | c1294f9b5 | taken by the lead, libraries built |
+| **2** | **`claude/cloud-z-next6` b9bcc4de7** | **FINAL, named to the lead (INBOX_LEAD, 22:35 UTC).** On `pc-country-pt3`; Y join8, DB's hands, N with W, CT's civic, WE's fixes, all READY. No C++ |
+| **3** | `claude/cloud-z-batch3` | PR-true (READY da3fda57c), U (READY a5c25cc27), DG (`-batch3` f9614ccd3): joined on batch 2, `chronicle_ci` whole on the rehearsal; needs one build of the libraries |
+| 4 | | T joins itself onto batch 2; X (`join6` e34bfe3bd on batch 2), Y's bodies, SK, MQ as each is READY |
 
-**Batch 2, proved so far** (this tree or the commit before): 2,900 scripts load, first hour, P4-06 whole again (the barrow's 45 single boxes are one mesh a thing: 104 surfaces of 120), the barrow's traps 56 of 56 and its journey, the council's hall, N's share, W's barter without a loop, land_lint, save_audit. **Red, being looked at:** `test_wayside_journey` WJ7 (resting at a camp passes no time; green on the trunk, red since next5), `test_onward_villages` (the bridge's warden, Y runs it too).
+**Batch 2, what was proved on the way**: 2,900 scripts load, first hour, P4-06 whole again (the barrow's 45 single boxes are one mesh a thing: 104 surfaces of 120), the barrow's traps 56 of 56 and its journey, the council's hall, N's share, W's barter without a loop, land_lint, save_audit. **Was red, cured:** `test_wayside_journey` WJ7 (the road's camps break up every two hours, and in the rain: the test goes on to the next), `test_onward_villages` (it answers the bridge's warden; then it found Belorgard's horses in another town).
 **What the joins showed, and only they:** N's price rule with PR's terms; the horse's keep and the share's save registered twice; W's loom on the step of Y's board; two cures for the sky's day (N's stays, U's names call it); `EK_RELIEF` (PR) without a name in the game's list, one number before DG's six; a merge marker committed in PR's `SAVES.md`. I run a check of doubled names, keys and registrations after each merge now.
 **Known red, with their lanes:** SADDLE, the sword on the rider's right (weapons, PC); U's `test_war_preset_bound`, `_frontier`, `_wide`; SK's `test_sk_magic_wilds` MW3 (rot does not eat its hide; new since next5); `test_n_roles_e2e` RO0 (N: every town of seed 5 has a hospital).
 

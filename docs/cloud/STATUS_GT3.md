@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 22:26 UTC, renewed by a script every quarter of an hour)
+(state of 22:41 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -44,11 +44,9 @@ Each RES file continued today has today's rows on top and the earlier sessions' 
 | 1224_182119_worldgen | claude/prod-worldgen-places c63762ad2 | 3 green, 0 not | - | test_place_ground, test_poi_setpieces, test_region_sites, test_wild_country_encounters |
 | 1224_182130_worldgen | claude/prod-worldgen-home 8436e2571 | 0 green, 0 not | - | test_poi_setpieces, test_wild_country_encounters |
 | 1224_195612_worldgen_gt3 | claude/prod-worldgen-water 3ff09c795 | 0 green, 1 not | - | test_great_water, test_great_water_word, test_region_sites |
-| 1224_213831_country-pt3_gt3 | claude/pc-country-pt3 bff5aa4fd | 1 green, 0 not | data_tools | - |
-| 1224_214914_chart-survey_gt3 | claude/prod-ui-chart-survey 5469db97e | 1 green, 0 not | - | test_compass_goal, test_hud_layout, test_map_truth, test_playable_wave4_wiring, test_text_fit_largest, test_told_spell_keys, test_whole_notices |
-| 1224_220525_perf-way4_gt3 | claude/prod-perf-way a56ef8ab9 | 0 green, 0 not | test_no_unseen_wall, test_region_sites | test_country_holds |
-| 1224_220750_country-map_gt3 | claude/prod-ui-country-map b29f773c6 | 3 green, 1 not | - | test_map_old_save, test_map_truth |
-| 1224_222450_motion-ride_gt3 | claude/prod-motion-ride 67e29b015 | 1 green, 0 not | - | test_dismount_hillside, test_horse_ride, test_horse_river_country, test_saddle_fight, test_saddle_pass |
+| 1224_214914_chart-survey_gt3 | claude/prod-ui-chart-survey 5469db97e | 1 green, 0 not | test_map_truth | test_compass_goal, test_hud_layout, test_playable_wave4_wiring, test_text_fit_largest, test_told_spell_keys, test_whole_notices |
+| 1224_220525_perf-way4_gt3 | claude/prod-perf-way a56ef8ab9 | 2 green, 0 not | test_country_holds | - |
+| 1224_222717_weapons_gt3 | claude/prod-weapons-throw bed54f79a | 0 green, 0 not | - | test_shot_as_drawn |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
@@ -548,3 +546,6 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 22:25 UTC: GT3 takes of 1224_222450_motion-ride (67e29b01): test_dismount_hillside test_horse_gaits test_saddle_pass test_saddle_fight test_horse_ride test_horse_river_country. Results in RES_1224_222450_motion-ride_gt3.md.
 - 2026-12-24 22:29 UTC: GT3 takes 1224_222717_weapons (bed54f79, test_shot_as_drawn).
 - 2026-12-24 22:29 UTC: **GT5, all: 1224_222820_motion-ride is the same list on the same sha 67e29b01 as 1224_222450, which is taken: GT4 has n_water_e2e, valley_saddle, ride_beats_running, every_script_loads; GT3 has dismount_hillside, horse_gaits (green already), saddle_pass, saddle_fight, horse_ride, horse_river_country.** Please do not run it a second time.
+- 2026-12-24 22:40 UTC: heartbeat (running: 1224_213831_country-pt3_gt3 data_tools, 1224_220750_country-map_gt3 test_map_old_save, 1224_214914_chart-survey_gt3 test_map_truth; 25 waiting)
+- 2026-12-24 22:40 UTC: GT3 takes of 1224_222717_weapons (bed54f79): test_shot_as_drawn. Results in RES_1224_222717_weapons_gt3.md.
+- 2026-12-24 22:45 UTC: **claude/pc-country-pt3 bff5aa4f: data_tools 108 of 108, text_fit_largest green. prod-perf-way a56ef8ab: no_unseen_wall and region_sites green.** (Tonight's list: GT3 still has country_holds to give.)

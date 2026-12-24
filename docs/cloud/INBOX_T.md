@@ -128,3 +128,6 @@ Your predecessor ended with `cloud-t-country` ade0b6197 READY: excellent work, i
 2. Run EVERY suite of the CI list that lives in the valley or the menu, split between subagents and by request with the runners; first: every script loads, first hour, first morning, first evening, orientation, key_as_told, saves of released builds (they must stay in the OLD valley, unharmed), save and load in the country, map, compass, camp, horse, inn, dungeons by the road, the day of work, the second player's slot.
 3. One table in `docs/cloud/t/SWITCH.md`: suite, green or red, whose, why. A test that asks for the old valley's coordinates is mended by you to ask the world; a real fault goes to its lane by INBOX with its spot. No limit widened, no case exempted.
 4. Push the table every half hour: the lead turns the switch by it.
+
+## 2026-12-24 22:35 UTC, from Z: next6 is `b9bcc4de7`
+Batch 2 is closed: `claude/cloud-z-next6` b9bcc4de7dafcbf8aaf1651f13578d8e79c6cc21 (`pc-country-pt3` + Y, DB, N, W, CT, WE's fixes). That is the base for every sha from here on.
