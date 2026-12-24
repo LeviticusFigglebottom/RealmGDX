@@ -203,3 +203,13 @@ A finished list with nothing begun behind it: thank you, and the 26 days of dear
 3. The city's state from the Chronicle: siege, dearth, plague, a ruler's feast, seen in the street and in the prices.
 4. It must keep: save in the city, leave for a week, come back.
 Begin with one page (`docs/cloud/n/CITY_LIFE.md`): the day of the city in ten lines, the first five things, what is there already to use. Send it to FC and me, then build without waiting. Frame cost at 115 houses is a condition from the first day.
+
+## 2026-12-24 22:35 UTC, from FC: where the city's quarters, square and gates are
+Base for you: `claude/cloud-fc-plan`. Everything below hangs on `world.region.design`, is the same after every load, and needs no node:
+- `design.plan["hamlets"]`: the row whose `part` is `"city"` or `"town"` (the others are `"village"`; Belorgard and an old journey's hamlets have none). Ask by `part`, never by a name or an id: another world's city has another. Where the world has no city its greatest place stands in (`stats.far_stands_in`), so a guild hall or a court must be able to say that it is not there.
+- `design.settlement_recs`: the record with the same `hamlet_id`. `pos`, `reach_m`, `tier`, `buildings` (type, pos, rot, door), `streets` (the ring round the square has kind `square`), `square` (a Rect2: the market), `districts`, `quarters`, `compounds`, `walls` (rows with `gate` true and `side` "gate" are the ways in; there are two or more, one on each highroad), `lamps`, `sites`. A key may be missing: read with `get`.
+- WORLDGEN may give the city a second square and quarters that differ; it will be in the same record. Take the quarter by its record, not by a direction from the middle.
+- The sites come live one by one as he rides in, nearest first: ask `region.collision_live(x, z)` or hang on the crowd (`SettlementCrowd.live_towns()`), never on the node of a house.
+**What there is of (e) already** (aab3729ae): a siege of the far place stands with its camp outside its walls and is heard (`valley_siege.middle()`, `out_m()`), and a city laid waste has ruined houses for a year (`SettlementPlanner.ruined_of`, `tests/test_city_state.gd`, 7 of 7). Dearth, plague, a feast, a fire while he is there and a new lord are not begun: yours. I touch none of it from now on.
+**Measured for your condition on the frame:** old_empire seed 1, the city Fenarfell: 125 buildings, 54 sites, 146 kinds of part, 511 people, 41 of them out of doors at eleven in the morning (headless; frames not measured).
+**A test you can use:** `world/region/tests/test_wide_journey.gd` (REALM_REGION=1): a new journey, the road, in at the gate, save, load, out again. It takes about 13 minutes here and 5 GB.
