@@ -235,6 +235,7 @@
   "keepsake_returned_title": "Returned: {item}",
   "keepsake_kept_title": "Kept: {item}",
   "keepsake_sold_title": "Sold: {item}",
-  "goods_names": {"luxury": "fine goods", "cloth": "bolts of cloth", "tools_weapons": "tools and blades", "iron": "iron ingots", "stone": "dressed stone", "grave_dust": "grave dust", "smuggled_goods": "smuggled casks", "beast_hide": "hides", "beast_bone": "bones", "drowned_pearl": "pearls", "resonant_shard": "singing shards", "fey_dust": "pinches of glimmer", "drake_scale": "drake scales"}
+  "goods_names": {"luxury": "parcels of fine goods", "cloth": "bolts of cloth", "tools_weapons": "crates of tools and blades", "iron": "iron ingots", "stone": "blocks of dressed stone", "grave_dust": "pots of grave dust", "smuggled_goods": "smuggled casks", "beast_hide": "hides", "beast_bone": "bones", "drowned_pearl": "pearls", "resonant_shard": "singing shards", "fey_dust": "pinches of glimmer", "drake_scale": "drake scales"},
+  "goods_one": {"luxury": "a parcel of fine goods", "cloth": "a bolt of cloth", "tools_weapons": "a crate of tools and blades", "iron": "an iron ingot", "stone": "a block of dressed stone", "grave_dust": "a pot of grave dust", "smuggled_goods": "a smuggled cask", "beast_hide": "a hide", "beast_bone": "a bone", "drowned_pearl": "a pearl", "resonant_shard": "a singing shard", "fey_dust": "a pinch of glimmer", "drake_scale": "a drake scale"}
  }
 }
