@@ -107,9 +107,9 @@ func hold_still(on: bool) -> void:
 func raid_tick(dt: float) -> void:
 	var had := hm.raid.live.is_empty()
 	var due := hm.raid._due.size() + hm.raid.stand._due.size()
-	var t := AiDirector.thread_busy_usec()
+	var t := Clock.usec()
 	hm.raid.tick(dt)
-	t = AiDirector.thread_busy_usec() - t
+	t = Clock.usec() - t
 	var what := "come" if had else ("body" if due > 0 else "run")
 	costs[what] = maxi(int(costs[what]), t)
 

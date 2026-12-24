@@ -15,6 +15,7 @@ const ROAD := 80.0             # metres: nobody settles more than a hundred pace
 const SLOPE := 0.8            # metres: the country lies as nature made it, hardly anywhere level to 0.3 over a whole hamlet
 
 var hm: ValleyHamlet = null
+var houses: Array[Vector2] = []    # the three houses' north-west corners from the hearth (_houses_round)
 
 
 func _init() -> void:
@@ -67,20 +68,76 @@ func to_hour(h: int) -> void:
 
 # ------------------------------------------------------------------ the ground
 
-## A hearth's spot on a page of the country with room for three houses round it, or INF.
+## Where to look: country within ROAD of a road and off it, the most level first (the land's design knows its heights
+## and roads before a page stands there).
+func _by_the_road() -> Array[Vector2]:
+	var gap := ValleyHamlet.rule("town_gap_m") + 50.0        # a hearth so near a town is the town's (ValleyHamlet.survey)
+	var found: Array = []
+	for ring in range(300, 520, 20):
+		for k in 60:
+			var p := (Vector2.from_angle(TAU * float(k) / 60.0) * float(ring)).round()
+			var e := lv.world.road_edge_at(p.x, p.y)
+			if e < 22.0 or e > ROAD - 15.0 or ValleyLandscapeBuilder.WORLD_BOUNDS.grow(60.0).has_point(p) or not lv.world.ground_can_be_at(p.x, p.y) or w.land_why(slot, p) != "" \
+					or p.distance_to(hm._town_near(Vector3(p.x, 0.0, p.y))["pos"]) < gap:
+				continue
+			var h := lv.world.height_range_at(p.x, p.y, 16.0, 16.0)
+			found.append([h.y - h.x, p])
+	found.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	var out: Array[Vector2] = []
+	for f: Array in found:
+		if out.size() < 12 and out.all(func(q: Vector2) -> bool: return q.distance_to(f[1]) > 60.0):
+			out.append(f[1])
+	return out
+
+
+## A hearth's spot on a page of the country with room for three houses round it (`houses`), or INF. Woods stand there: each
+## house goes where there is room for it, as a player would set it.
 func _spot() -> Vector2:
-	for at0: Vector2 in [Vector2(-40, 400), Vector2(380, 60), Vector2(-380, 40), Vector2(60, -400), Vector2(420, -160), Vector2(-420, 200), Vector2(330, 330)]:
-		if not lv.world.ground_can_be_at(at0.x, at0.y) or not await arrive(at0):
+	for at0: Vector2 in _by_the_road():
+		if not await arrive(at0):
 			continue
-		for r in range(0, 72, 4):
-			for k in (1 if r == 0 else 16):
-				var c := (at0 + Vector2.from_angle(TAU * float(k) / 16.0) * float(r)).round()
-				if ValleyLandscapeBuilder.WORLD_BOUNDS.grow(30.0).has_point(c) or not lv.world.ground_live_at(c.x, c.y) or lv.world.road_edge_at(c.x, c.y) > ROAD:
-					continue
-				var good := HOUSES.all(func(o: Vector2) -> bool: return lv.world.ground_live_at(c.x + o.x, c.y + o.y)) and room_for_three(c, SLOPE)
-				if good:
+		for r in range(0, 48, 6):
+			for k in (1 if r == 0 else 8):
+				var c := (at0 + Vector2.from_angle(TAU * float(k) / 8.0) * float(r)).round()
+				if _houses_round(c):
 					return c
+			await process_frame
 	return Vector2.INF
+
+
+## Whether a hearth can stand at `c` with three houses round it; `houses` are their corners from it.
+func _houses_round(c: Vector2) -> bool:
+	houses.clear()
+	if ValleyLandscapeBuilder.WORLD_BOUNDS.grow(30.0).has_point(c) or not lv.world.ground_live_at(c.x, c.y) or lv.world.road_edge_at(c.x, c.y) > ROAD:
+		return false
+	w._keep_at = Vector2(INF, INF)
+	w._gather_keep(c)
+	if not _free(c - Vector2(1, 1), 2.0):
+		return false
+	for x in range(-16, 13, 4):
+		for z in range(-16, 13, 4):
+			var o := Vector2(x, z)
+			var box := Rect2(o, Vector2(4, 4))
+			if box.grow(3.0).has_point(Vector2.ZERO) or houses.any(func(h: Vector2) -> bool: return Rect2(h, Vector2(4, 4)).grow(1.5).intersects(box)):
+				continue
+			if lv.world.ground_live_at(c.x + o.x, c.y + o.y) and _free(c + o, 4.0) and stands_level(c + o):
+				houses.append(o)
+				if houses.size() == 3:
+					return true
+	return false
+
+
+## level_at, with what stands there asked first: it is by far the cheaper question.
+func _free(p: Vector2, size: float) -> bool:
+	return nothing_on(Vector3(p.x, lv.world.terrain_y_at(p.x + size * 0.5, p.y + size * 0.5), p.y), size, size, 1.25) and level_at(p, size, lv.world.terrain_y_at(p.x + size * 0.5, p.y + size * 0.5), SLOPE)
+
+
+## The fault of the ground's row: the same asked on the road. What was found is kept.
+func _road_takes_it(road: Vector2) -> bool:
+	var had := houses.duplicate()
+	var r := _houses_round(road)
+	houses = had
+	return r
 
 
 func _v3(p: Vector2) -> Vector3:
@@ -151,7 +208,7 @@ func _missing(kind: String, ask: Callable) -> Variant:
 ## Every house's three whole walls stop one, and its floor is where the land says; the number that do not.
 func _wrong(c: Vector2) -> int:
 	var n := 0
-	for o in HOUSES:
+	for o in houses:
 		var m := c + o + Vector2(2, 2)
 		var y := lv.world.ground_y_at(m.x, m.y)
 		var mid := Vector3(m.x, y + 1.2, m.y)
@@ -174,7 +231,7 @@ func play() -> void:
 		ok("GROUND", "there is room for three houses out in the country", false, false)
 		return
 	var road := _nearest(c, func(p: Vector2) -> bool: return lv.world.road_edge_at(p.x, p.y) < -0.8)
-	ok("GROUND", "there is room for three houses out in the country", not ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(c) and room_for_three(c, SLOPE), room_for_three(road, SLOPE), "%s; not on the road at %s" % [str(c), str(road)])
+	ok("GROUND", "there is room for three houses out in the country", not ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(c) and houses.size() == 3, _road_takes_it(road), "%s; not on the road at %s" % [str(c), str(road)])
 	await _house(c)
 	await _refused(c)
 	if not await arrive(c + Vector2(0, 3)):
@@ -186,7 +243,7 @@ func play() -> void:
 
 
 func _house(c: Vector2) -> void:
-	var o := _v3(c + HOUSES[0])
+	var o := _v3(c + houses[0])
 	var whole := raise(o, 2, "wall", true)
 	var walls := 0
 	for r: Dictionary in w.here(slot):
@@ -337,8 +394,8 @@ func _open_hearth(c: Vector2, off := 1.6) -> bool:
 
 func _place(c: Vector2) -> void:
 	var up := put("hearth", _v3(c), 0) != 0
-	for i in HOUSES.size():
-		var o := _v3(c + HOUSES[i])
+	for i in houses.size():
+		var o := _v3(c + houses[i])
 		up = up and raise(o) and put("bed", o + Vector3(1.0, 0, 1.0), 0) != 0
 		if i == 1:
 			hm._kept_slot = -1
@@ -460,7 +517,7 @@ func _away(c: Vector2) -> void:
 	ok("AWAY", "the pieces and the place are kept meanwhile", _records() == was and w.buildings(slot).size() == 3 and hm.place(slot)["name"] == NAME and int(hm.place(slot)["homes"]) == 2, (await _missing("wall", _records)) == was,
 		"%d homes, %d people (were %d)" % [int(hm.place(slot)["homes"]), int(hm.place(slot)["population"]), folk])
 	ok("AWAY", "nobody falls out of a page that is not there", _astray(c) == 0 and not hm.people.folk.is_empty(), _astray_lifted(c) == 0, "%d astray" % _astray(c))
-	var m := c + HOUSES[0] + Vector2(2, 2.6)
+	var m := c + houses[0] + Vector2(2, 2.6)
 	var back := await arrive(m)
 	await frames(40)
 	var here := lv.player_actor.global_position
@@ -477,7 +534,7 @@ func _save(c: Vector2) -> void:
 	var was := _records()
 	var pid := int(hm.place(slot)["id"])
 	var st0 := JSON.stringify(hm.capture_slot(slot))
-	var m := c + HOUSES[1] + Vector2(2, 2.6)
+	var m := c + houses[1] + Vector2(2, 2.6)
 	await arrive(m)
 	await frames(10)
 	if not await round_trip():
@@ -488,7 +545,7 @@ func _save(c: Vector2) -> void:
 	var at := lv.player_actor.global_position
 	ok("SAVE", "Continue sets him down in the house he saved in", not lv.world.is_held(lv.player_actor) and _on_floor(at, m, 1.0), _on_floor(at + Vector3(0, 0.5, 0), m, 1.0), str(at))
 	ok("SAVE", "the same pieces stand", _records() == was and w.buildings(slot).size() == 3 and _wrong(c) == 0, (await _without_bodies(_wrong.bind(c))) == 0, "%d wrong" % _wrong(c))
-	ok("SAVE", "walkers know the walls again", HandBars.at(c + HOUSES[0] + Vector2(3, 0)) == HandBars.WALL, HandBars.at(c + Vector2(0, 30)) == HandBars.WALL)
+	ok("SAVE", "walkers know the walls again", HandBars.at(c + houses[0] + Vector2(3, 0)) == HandBars.WALL, HandBars.at(c + Vector2(0, 30)) == HandBars.WALL)
 	ok("SAVE", "the same place at the same hearth", int(hm.place(slot).get("id", 0)) == pid and String(hm.place(slot)["name"]) == NAME and JSON.stringify(hm.capture_slot(slot)) == st0 and _spot_kept(c), _spot_kept(c + Vector2(5, 0)), st0)
 	var afar := await _open_hearth(c, 9.0)
 	ok("SAVE", "its card opens by key", await _open_hearth(c), afar, String(hm.card_spec(slot, "hearth")["title"]))
