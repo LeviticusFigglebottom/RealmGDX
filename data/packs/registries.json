@@ -3714,6 +3714,16 @@
    "collections": []
   },
   {
+   "id": "themes.towns.homes",
+   "match": "themes/*/towns/homes.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.home_words",
+   "match": "themes/*/towns/home_words.json",
+   "collections": []
+  },
+  {
    "id": "themes.interiors.blueprints",
    "match": "themes/*/interiors/blueprints.json",
    "collections": [
@@ -3980,8 +3990,18 @@
    ]
   },
   {
+   "id": "themes.realm.captive_words",
+   "match": "themes/*/realm/captive_words.json",
+   "collections": []
+  },
+  {
    "id": "themes.realm.decree_words",
    "match": "themes/*/realm/decree_words.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.journeys_end",
+   "match": "themes/*/realm/journeys_end.json",
    "collections": []
   },
   {

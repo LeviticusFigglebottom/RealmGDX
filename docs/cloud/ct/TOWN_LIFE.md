@@ -38,6 +38,7 @@ acts, the thief's act, the lord's act (rank 3+ in the home realm), the friend's 
  "types": [structure type ids from data/structures that can host it],
  "frontage": true,                        default true: may take a free frontage building (top.frontage_types) when no building of its own type is free; false for kinds that need their own structure (a tower, a wharf)
  "over_cap": false,                       true for a trade kept only in its own house: it does not count against the tier's kinds_max, so it takes no place from a shop
+ "look_role": "merchant",                 how the keeper is dressed where he is drawn (NpcAssembler role; HomeVisits, the trade houses)
  "tier_min": "hamlet|village|town|city|metropolis|capital",
  "rarity": 0.0,                           optional: a seeded share of towns that could have it and do not
  "needs": {"wealth_min": 0, "trades_any": [..], "facts": [..]},   the Chronicle's reasons
@@ -143,3 +144,19 @@ whatever the trade or the rarity draw says (`TownModel.built_for`).
    potter, glassblower, cooper, goldsmith, churchyard, lighthouse.
 
 Towns come from Belorgard and the region's settlement records (`REALM_REGION=1`), nothing else.
+
+## 8. The ordinary homes (P50, `game/world/townlife/home_visits.gd`)
+
+Belorgard's four lived-in cottages and every ordinary house of the country's towns answer the interact key.
+- **Who is in** comes from the residents' day (Belorgard) or the settlement's cast and hours (`SettlementDoors.open_for`).
+  By night, on people asleep, going in is a Trespass, once a night; by day a sleeper lets one in.
+- **What stands inside** in Belorgard follows `towns/homes.json` (wealth, trades, natures; checked against the residents'
+  file) and is grown by CottageInterior; `ValleyWorld.home_inside(site)` gives the door and the pieces. The outside of a
+  house never follows it. The country's houses are shared shapes: of them only their wealth and household are told.
+- **Words** are `towns/home_words.json`. A line about a piece that does not stand in that house fails the journey test.
+Another house: a row in both files, and its people's `home` in `data/ai/belorgard_residents.json`.
+
+**The trade houses (V45)** are rows of `trades` in the same words file and rows with `"trade"` in `homes.json`: shop
+(cottage_flagon), bakery (cottage_sw), chapel (cottage_back_nw), watch house (cottage_back_ne), smithy, stable
+(farmstead_barn). The door goes by the business's hours; while it is open its keeper stands at the room's `keeper` look
+and opens the same card as at the spot outside. The Flagon keeps its own scene.

@@ -87,6 +87,8 @@ const GROUND_REV := 2
 var home_land_rev: int = GROUND_REV
 var ground_rev: int = GROUND_REV               # what a save writes
 var saved_ground_rev: int = GROUND_REV         # what the save this journey was loaded from said
+var plants_rev: int = KeptPlaces.REV           # whose plants he has walked among (a save without the number: older ones)
+var kept_places: Array[Vector3] = []           # [x, z, radius]: no plant takes root here in this journey (KeptPlaces)
 var jump_in_year: int = 2
 var active_settlement_id: int = 0
 var slot_locations: Dictionary = {}       # player_slot: int -> settlement_id: int
@@ -3314,6 +3316,8 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 
 	if not _valley_adapter.restored_shared:
 		saved_ground_rev = 0
+		plants_rev = 0
+		kept_places = []
 		home_land_rev = 0
 		home_land_seed = world_seed      # a save from before the valley kept its own state
 		home_land = ""
@@ -3823,6 +3827,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			"home_land_seed": _session.home_land_seed,
 			"home_land_rev": _session.home_land_rev,
 			"ground_rev": _session.ground_rev,
+			"plants_rev": _session.plants_rev,
 			"jump_in_year": _session.jump_in_year,
 			"active_settlement_id": _session.active_settlement_id,
 			"structure_states": st_ser,
@@ -3833,6 +3838,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		}
 		if _session.lands_told:                # a journey from before the word goes on without it
 			out["home_land"] = _session.home_land
+		if not _session.kept_places.is_empty():
+			out["kept_places"] = KeptPlaces.to_save(_session.kept_places)
 		if _session.rules_kept:
 			out["own_rules"] = _session.own_rules.duplicate(true)
 		if _session.weather_sim != null:
@@ -3905,6 +3912,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		_session.home_land = HomeLandT.known(String(vs.get("home_land", "")))
 		_session.lands_told = vs.has("home_land")
 		_session.saved_ground_rev = int(vs.get("ground_rev", 0))
+		_session.plants_rev = int(vs.get("plants_rev", 0))
+		_session.kept_places = KeptPlaces.from_save(vs.get("kept_places"))
 		_session.home_land_rev = int(vs.get("home_land_rev", _session.saved_ground_rev))
 		restored_shared = true
 		_session.jump_in_year = int(vs.get("jump_in_year", _session.jump_in_year))
@@ -4077,9 +4086,11 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			return "TRVL.home_land must be a String"
 		if vs.has("own_rules") and not (vs["own_rules"] is Dictionary):
 			return "TRVL.own_rules must be a Dictionary"
+		if vs.has("kept_places") and not (vs["kept_places"] is Array):
+			return "TRVL.kept_places must be an Array"
 		if vs.has("journey") and not (vs["journey"] is Dictionary):
 			return "TRVL.journey must be a Dictionary"
-		for nk: String in ["world_seed", "home_land_seed", "home_land_rev", "ground_rev", "jump_in_year", "active_settlement_id"]:
+		for nk: String in ["world_seed", "home_land_seed", "home_land_rev", "ground_rev", "plants_rev", "jump_in_year", "active_settlement_id"]:
 			if vs.has(nk) and not ValleySession._is_num(vs[nk]):
 				return "TRVL.%s must be numeric" % nk
 		var st: Variant = vs.get("structure_states", {})

@@ -98,10 +98,9 @@ static func _text(n: Node) -> String:
 	return out
 
 
-## Opens the house's door card by the interact key; what it says.
+## Reads the deed beside the house's door by the interact key; what its card says.
 func _door_text(v: LivingValley, hs: Dictionary) -> String:
-	await _go_door(v, hs)
-	await _use()
+	await LJ.at_home(self, v, hs, "deed")
 	return _text(v.hud_orchestrator.interaction_card) if not LJ.card_ids(v).is_empty() else ""
 
 
@@ -299,6 +298,29 @@ func _run() -> void:
 	said = await _door_text(v, east)
 	_gate("FH4", said.contains(spouse + " meets you at the door"), "the door's card greets the player by the spouse's name", said.replace("\n", " | ").left(160))
 	await _card(v, "home_leave")
+
+	# A39: the room behind the door. The spouse stands in it while the player is there, and is spoken to like anybody.
+	await LJ.at_home(self, v, east, "in")
+	await _frames(40)
+	var room := (ValleyLife.of(v).provider("property") as ValleyHomesLife).room
+	var fr := room.frame(v, SITE)
+	var here := _agent(v, key)
+	var stands: bool = room.within.has(key) and here.phase == ValleyResidents.PH_AT and ValleyHouseRoom.in_house(fr, here.pos)
+	var spoke := false
+	if stands:
+		for k in 8:                    # beside them, on the floor they stand on
+			v.world.teleport_player(v.player_actor, here.pos + Vector3(0.8, 0.1, 0.0).rotated(Vector3.UP, TAU * float(k) / 8.0))
+			LJ.face(v, here.pos)
+			await _frames(6)
+			if LJ.prompt(v).contains("Talk to"):
+				break
+		await _use()
+		spoke = ValleyTalk.of(v).is_open() and ValleyTalk.of(v).talking_key == key
+		await _bye(v)
+	await LJ.out_of_house(self, v, east)
+	await _frames(40)
+	_gate("FH4", stands and spoke and _agent(v, key).phase == ValleyResidents.PH_INDOORS and room.within.is_empty(),
+		"inside, the spouse stands in the room and is spoken to; when he goes the door is shut behind them", "stands %s spoke %s, then %s" % [stands, spoke, _where(v, key, door)])
 
 	var moved_day := int((vf.state(slot)["spouse"] as Dictionary).get("home_moved_day", -1))
 	var told := w.moved_in
