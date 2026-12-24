@@ -1,5 +1,7 @@
-# Result 1223_182700_motion-swim (part, 5 to come, 01:55 UTC, by GT3)
+# Result 1223_182700_motion-swim (part, 5 to come, 01:56 UTC, by GT3)
 - branch: claude/prod-motion-swim-one @ 78f6c796c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**test_valley_mounts: everything green but PERF, a timing:** ridden 122 us (100 allowed) with two jobs beside. It has been between 101 and 188 us under load on other branches, the playtest's among them, and passed on some; a number, no verdict.
 
 0 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_valley_mounts
 
