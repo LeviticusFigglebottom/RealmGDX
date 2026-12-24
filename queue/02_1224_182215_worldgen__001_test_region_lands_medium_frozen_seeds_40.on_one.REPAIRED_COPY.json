@@ -1,1 +1,0 @@
-{"req": "1224_182215_worldgen", "name": "test_region_lands_medium_frozen_seeds_40.on_one.REPAIRED_COPY", "wt": "/home/user/w/one", "cmd": "exec $G --headless --path game --script res://world/region/tests/test_region_lands.gd -- seeds=40 sizes=medium climates=frozen", "guard": 2400, "mem": 2.4}

@@ -1,0 +1,1 @@
+{"req": "1224_182037_worldgen", "name": "test_far_water.on_one_b7919ac0", "wt": "/home/user/w/one", "cmd": "exec $G --headless --path game --script res://world/region/tests/test_far_water.gd", "guard": 1500, "mem": 2.6}

@@ -1,0 +1,1 @@
+{"req": "1224_180834_country", "name": "test_site_puzzles_by_hand_only_borrowed_supper", "wt": "/home/user/w/country2", "cmd": "exec $G --headless --path game --script res://world/dungeons/tests/test_site_puzzles_by_hand.gd", "env": {"REALM_PZ_QUICK": "1", "REALM_PZ_ONLY": "borrowed_supper"}, "guard": 2400, "mem": 3.4}

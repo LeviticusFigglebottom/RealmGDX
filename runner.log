@@ -58,3 +58,10 @@
 18:19:10 1224_180226_worldgen {'name': 'test_settlement_planner', 'verdict': 'PASS', 'rc': 0, 'sec': 337, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 3, 'end': '18:19'}
 18:19:49 1224_181619_worldgen {'name': 'test_region_lands_8_seeds_as_it_is', 'verdict': 'killed (memory?)', 'rc': -9, 'sec': 76, 'peak': 2.0, 'se': 1, 'leak': False, 'beside': 3, 'end': '18:19'}
 18:19:49 1224_181619_worldgen {'name': 'test_region_lands_seeds_40_sizes_medium', 'verdict': 'killed (memory?)', 'rc': -9, 'sec': 55, 'peak': 2.0, 'se': 1, 'leak': False, 'beside': 3, 'end': '18:19'}
+18:27:58 1224_173557_country {'name': 'test_home_land', 'verdict': 'PASS', 'rc': 0, 'sec': 1387, 'peak': 3.7, 'se': 0, 'leak': True, 'beside': 3, 'end': '18:27'}
+18:34:14 1224_180834_country {'name': 'test_continue_there', 'verdict': 'PASS', 'rc': 0, 'sec': 696, 'peak': 4.2, 'se': 0, 'leak': True, 'beside': 2, 'end': '18:34'}
+18:35:36 1224_180834_country {'name': 'test_journey_card', 'verdict': 'PASS', 'rc': 0, 'sec': 309, 'peak': 3.8, 'se': 0, 'leak': True, 'beside': 2, 'end': '18:35'}
+18:36:26 1224_182215_worldgen {'name': 'test_region_lands_medium_frozen_seeds_8.on_one.REPAIRED_COPY', 'verdict': 'red', 'rc': 1, 'sec': 49, 'peak': 2.0, 'se': 0, 'leak': False, 'beside': 3, 'end': '18:36'}
+18:37:03 1224_182037_worldgen {'name': 'test_far_water', 'verdict': 'red', 'rc': 1, 'sec': 167, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '18:37'}
+18:37:14 1224_182037_worldgen {'name': 'test_far_water.on_99cdb482', 'verdict': 'PASS', 'rc': 0, 'sec': 157, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 3, 'end': '18:37'}
+18:37:28 1224_182215_worldgen {'name': 'test_region_lands_medium_frozen_seeds_40.on_one.REPAIRED_COPY', 'verdict': 'red', 'rc': 1, 'sec': 61, 'peak': 2.0, 'se': 0, 'leak': False, 'beside': 3, 'end': '18:37'}
