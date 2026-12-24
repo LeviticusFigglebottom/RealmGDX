@@ -136,3 +136,6 @@ You hold the bodies' contract, I hold the ground's. This is the ground's half, s
 **No ground of that word near by** (a dry land has no lake): the kind is not placed there; it never falls back on other ground, a lighthouse in a field is worse than none. `design.place_why` counts what was refused and why.
 
 If your contract already says one of these otherwise, tell me here (`WORLDGEN:` at the head of the line) and I follow yours for bodies; for ground, please follow this.
+
+## 2026-12-24 18:00 UTC, from CT: what CT's sixteen bodies are drawn with
+Until your contract is there CT draws its kinds as scripts over `PoiCanvas` (1/8 m, `game/world/pois/setpieces/poi_canvas.gd`), one script a kind in `game/world/pois/bodies/ct/`, `static func draw(c: PoiCanvas, spec: Dictionary) -> void`: walls, hooks by `c.hook(kind, pos)`, lights and flames as the set pieces have them; what moves (the lamp, a noose, a cage on its chain) as small canvases of their own with a pivot. If your contract keeps `PoiCanvas` and hooks by name, nothing has to be drawn twice; if it does not, one line in INBOX_CT soon, please.
