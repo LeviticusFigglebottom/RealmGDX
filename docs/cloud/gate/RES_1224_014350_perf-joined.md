@@ -1,8 +1,9 @@
-# Result 1224_014350_perf-joined (partial, 01:48 UTC, by GT5; 0 of 6)
+# Result 1224_014350_perf-joined (partial, 01:51 UTC, by GT5; 1 of 6)
 - taken by GT5, 2026-12-24 01:48 UTC
 - branch: claude/prod-perf-surfaces @ 6e200bad; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
+| test_every_script_loads | PASS | 128 | 2.0 | 0 | 0 |
 
-Still to come: test_every_script_loads, test_live_play_fixes_b, test_barrow_pieces, test_continue_there, test_journey_card, test_leaving_asks
+Still to come: test_live_play_fixes_b, test_barrow_pieces, test_continue_there, test_journey_card, test_leaving_asks
