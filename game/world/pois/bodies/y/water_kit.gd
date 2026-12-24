@@ -197,7 +197,9 @@ static func ribbons(c: PoiCanvas, ends: Array[Vector3], roles: Array, n: int) ->
 			continue
 		while y > c.gy and c.vol.get_voxel(i, y - 1, k) != 0:
 			y -= 1
-		c.fill(String(roles[q % roles.size()]), i, y - 3 - int(c.h(q, 25) * 4.0), k, i, y - 1, k)
+		var low := maxi(y - 3 - int(c.h(q, 25) * 4.0), c.gy + 18)                                # over a man's head
+		if low < y:
+			c.fill(String(roles[q % roles.size()]), i, low, k, i, y - 1, k)
 
 
 ## Snow of a cold land where `where(x, z)` says so (a body that keeps its warmth or its lamp clear takes "land" out of its passes).

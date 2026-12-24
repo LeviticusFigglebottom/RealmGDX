@@ -39,6 +39,12 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var side: float = p["side"]
 	var lit := kept(spec)
 	_floor(c, spec, p)
+	for q in (6 if lit else 22):                                          # weeds round its foot, more when nobody comes
+		var a := TAU * Kit.u(spec, 60 + q)
+		var r := 1.7 + 1.7 * Kit.u(spec, 90 + q)
+		var at := Vector2(cos(a), sin(a)) * r
+		if at.y < 0.9 or absf(at.x) > 1.7:
+			Kit.tuft(c, spec, at.x, at.y, "tuft", 3 if lit else 6)
 	var altar := 0                                                       # its top layer
 	match String(p["form"]):
 		"house": altar = _house(c, spec, p, lit)
@@ -60,12 +66,6 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	c.hook("act:pray", Vector3(-side * 0.5, 0.0, 1.75), PI)
 	if lit:
 		c.hook("person:pilgrim", Vector3(side * 1.2, 0.0, 1.95), PI - side * 0.35)
-	for q in (6 if lit else 22):                                          # weeds round its foot, more when nobody comes
-		var a := TAU * Kit.u(spec, 60 + q)
-		var r := 1.7 + 1.7 * Kit.u(spec, 90 + q)
-		var at := Vector2(cos(a), sin(a)) * r
-		if at.y < 0.9 or absf(at.x) > 1.7:
-			Kit.tuft(c, spec, at.x, at.y, "tuft", 3 if lit else 6)
 
 
 ## The trodden place before it, edged with set stones.

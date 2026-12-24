@@ -18,7 +18,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	Kit.role(c, "copper", "terracotta")
 	Kit.role(c, "pale", "glacierice", "glacier", false, VoxelPalette.Surface.GLASS)
 	var p := plan(spec)
-	var side: float = p["side"]
+	var side: float = p["side"]                                    # what lies on the ground is laid before a tree stands over it
 	var form := String(p["form"])
 	var sides := {"roofed": 0, "arch": 8, "thorn": 4}[form] as int
 	var r: float = p["r"]
@@ -39,6 +39,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		if at.y < 0.5 or absf(at.x) > 1.0:
 			if (at - Vector2(side * 2.9, 1.5)).length() > 1.4:
 				Kit.tuft(c, spec, at.x, at.y, "tuft" if q % 4 > 0 else "accent", 4)
+	Kit.seat(c, spec, Vector2(side * 2.9, 1.5), Vector2(0.0, 0.4), PoiBody.did(spec, "rest"))
+	c.hook("act:ritual", Vector3(0.0, Kit.foot(c, spec, 0.0, (r + 4.0) * S), (r + 4.0) * S), PI)
 	match form:
 		"roofed": _roofed(c, spec, p, r, top)
 		"arch": _arch(c, spec, p, r, top)
@@ -51,8 +53,6 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		var k := c.cz + int(sin(a) * (r - 1.0))
 		if c.vol.get_voxel(i, top, k) != 0:
 			c.fill("copper", i, top + 1, k, i, top + 1, k)
-	Kit.seat(c, spec, Vector2(side * 2.9, 1.5), Vector2(0.0, 0.4), PoiBody.did(spec, "rest"))
-	c.hook("act:ritual", Vector3(0.0, Kit.foot(c, spec, 0.0, (r + 4.0) * S), (r + 4.0) * S), PI)
 
 
 static func _ground(c: PoiCanvas, spec: Dictionary, r: float) -> void:
@@ -162,7 +162,7 @@ static func _arch(c: PoiCanvas, spec: Dictionary, p: Dictionary, r: float, top: 
 static func _thorn(c: PoiCanvas, spec: Dictionary, p: Dictionary, r: float, top: int) -> void:
 	var s: float = p["side"]
 	var at := Vector2(-s * 1.0, -2.1)
-	var ends := Kit.thorn(c, spec, at, 6.0 + 0.6 * Kit.u(spec, 12), Vector2(s * 0.55, 0.75))
+	var ends := Kit.thorn(c, spec, at, 6.0 + 0.6 * Kit.u(spec, 12), Vector2(s * 0.45, 0.35))
 	Kit.role(c, "may", "blossom", "blossom_vale", false, VoxelPalette.Surface.LEAF)
 	if Kit.u(spec, 13) < 0.6:
 		Kit.fleck(c, "may", Vector2(-4.2, -4.2), Vector2(4.2, 4.2), 2.6, 0.22)
