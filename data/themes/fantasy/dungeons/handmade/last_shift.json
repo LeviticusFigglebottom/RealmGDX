@@ -298,8 +298,7 @@
  ],
  "puzzles": [
   {
-   "id": "bellows",
-   "room": "bellows",
+   "id": "bellows", "hands": {"prompts": {"gutter": "Turn the valve"}}, "room": "bellows",
    "family": "water_channels",
    "params": {"w": 3, "h": 2, "src_row": 0, "sink_row": 1, "base": [10, 12, 5, 3, 3, 10], "rot_cells": [1, 4, 5]},
    "start": [1, 2, 1],

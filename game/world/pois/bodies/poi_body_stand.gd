@@ -24,6 +24,8 @@ var visuals := true
 var key := 0
 var rows: Dictionary = {}                # place id -> {id, kind, pos, biome, culture, lie: PoiBody.site, spec_at: hash}
 var stats := {"built": 0, "dropped": 0, "make_ms_max": 0.0, "set_ms_max": 0.0, "faces": 0}
+var sky_of := Callable()                 # (place id) -> PoiSky.of: the weather that lies there
+var _skies := {}                         # place id -> its sky at the last look
 var state_of := Callable()               # (place id) -> {state, marks, facts}: ValleyPlaces.body_state
 var _up: Dictionary = {}                 # id -> {node, body, made, parts: [{node, p, ang}], lights: [{light, energy}], people}
 var _busy: Dictionary = {}               # id -> {task, out: Array, sig}
@@ -80,13 +82,14 @@ static func ground_held(t: WildPlaces.Terrain, list: Array) -> Array:
 	for r: Dictionary in list:
 		var kind := String(r["poi"])
 		if not PoiBody.has_body(kind):
+			if not kind.contains(":"):                        # its body is still to come: what marks it keeps its few steps
+				circles.append(Vector3((r["pos"] as Vector3).x, (r["pos"] as Vector3).z, 5.0))
 			continue
 		var lie := lie_of(t, r)
 		var half := PoiBody.half_of(kind)
 		var mid: Vector2 = lie["mid"]
 		circles.append_array(PoiBody.keep_of(kind, lie, Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z))["keep_clear"])
-		if String(PoiBody.row(kind).get("lay", "level")) == "level":
-			floors.append([mid, float(lie["yaw"]), half])
+		floors.append([mid, float(lie["yaw"]), half * (1.0 if String(PoiBody.row(kind).get("lay", "level")) == "level" else 0.85)])      # no blade stands in it, high grass begins at its edge
 	return [circles, floors]
 
 
@@ -155,7 +158,7 @@ func tend(eyes: Array[Vector3], hour: float, night: float) -> void:
 			if rows.has(id) and _would_shut_in(id, (b["out"] as Array)[0], eyes):
 				continue                                 # when he has stepped out of it
 			_busy.erase(id)
-			if rows.has(id):
+			if rows.has(id) and is_same(rows[id], b["row"]):      # it may have moved while it grew (CampRounds)
 				_set_down(id, (b["out"] as Array)[0], int(b["sig"]))
 			break                                     # one a call
 
@@ -186,11 +189,18 @@ static func wind_now() -> float:
 	return float(Engine.get_meta(&"wind_strength", WIND_CALM))
 
 
+## The weather over a place at the last look.
+func sky_at(id: String) -> Dictionary:
+	return _skies.get(id, PoiSky.MILD)
+
+
 ## What the body of a place is grown from as things stand (without its ground, which `_start` reads).
 func spec_for(id: String) -> Dictionary:
 	var r: Dictionary = rows[id]
 	var more: Dictionary = state_of.call(id) if state_of.is_valid() else {}
 	more["band"] = PoiBody.band_at(String(r["kind"]), _hour)
+	more["sky"] = sky_of.call(id) if sky_of.is_valid() else PoiSky.MILD
+	_skies[id] = more["sky"]
 	more.merge(PoiBody.told(PoiBody.planned(r["row"])), true)
 	return PoiBody.spec_of(String(r["kind"]), int(r["seed"]), String(r["biome"]), String(r["culture"]), more)
 
@@ -198,7 +208,7 @@ func spec_for(id: String) -> Dictionary:
 static func _sig(spec: Dictionary) -> int:
 	var m: Dictionary = (spec["marks"] as Dictionary).duplicate()
 	m["did"] = (m["did"] as Dictionary).keys()                    # that it was done, not how long ago
-	return hash([spec["state"], m, spec["facts"], spec["cause"], spec["band"]])
+	return hash([spec["state"], m, spec["facts"], spec["cause"], spec["band"], PoiSky.sig(String(spec["kind"]), spec["sky"])])
 
 
 func _y(x: float, z: float) -> float:
@@ -234,7 +244,7 @@ func _start(id: String, spec: Dictionary) -> void:
 	var sig := _sig(spec)
 	spec["relief"] = PoiBody.relief(String(r["kind"]), lie["mid"], float(lie["yaw"]), float(r["floor"]), _y)
 	var out: Array = [{}]
-	_busy[id] = {"task": WorkerThreadPool.add_task(_grow.bind(spec, visuals, out), false, "place body"), "out": out, "sig": sig}
+	_busy[id] = {"task": WorkerThreadPool.add_task(_grow.bind(spec, visuals, out), false, "place body"), "out": out, "sig": sig, "row": r}
 
 
 static func _grow(spec: Dictionary, p_visuals: bool, out: Array) -> void:
@@ -310,6 +320,13 @@ static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Materi
 	_wall(body, made, Transform3D.IDENTITY)
 	if p_visuals:
 		_meshes(node, made, fine if bool(made.get("fine", false)) and fine != null else mat, glow, seen)
+		for what: String in AIR:
+			var at := PackedVector3Array()
+			for h: Dictionary in made["hooks"]:
+				if String(h["kind"]) == what or String(h["kind"]).begins_with(what + ":"):
+					at.append(h["pos"])
+			if not at.is_empty():
+				node.add_child(air(what, at, seen))
 		for l: Dictionary in made["lights"]:
 			var om := OmniLight3D.new()
 			om.light_color = l["color"]
@@ -317,11 +334,11 @@ static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Materi
 			om.light_energy = 0.0
 			om.visible = false
 			om.distance_fade_enabled = true
-			om.distance_fade_begin = LIGHT_M
+			om.distance_fade_begin = light_seen(float(l["range"]))
 			om.distance_fade_length = 15.0
 			node.add_child(om)
 			om.position = l["pos"]
-			(out["lights"] as Array).append({"light": om, "energy": float(l["energy"])})
+			(out["lights"] as Array).append({"light": om, "energy": float(l["energy"]), "seen": light_seen(float(l["range"]))})
 	for p: Dictionary in made["parts"]:
 		var hub := Node3D.new()
 		hub.name = "Part_" + String(p["id"])
@@ -338,6 +355,42 @@ static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Materi
 		_wall(body, p, part_rest(p))
 		(out["parts"] as Array).append({"node": spin, "id": String(p["id"]), "p": p, "ang": 0.0})
 	return out
+
+
+## What rises there, at the hooks of these names: how high (metres), its shade (less or more than the sky's own light).
+const AIR := {"smoke": [7.0, 0.66], "steam": [4.5, 0.93]}
+const PUFFS := 22
+
+## The game's own chimney smoke (voxel_smoke.gdshader: it leans with the wind, opens and thins) for all of one body's fires or vents.
+static func air(what: String, at: PackedVector3Array, seen: float) -> MultiMeshInstance3D:
+	var quad := QuadMesh.new()
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://world/grammar/voxel_smoke.gdshader")
+	var g := float(AIR[what][1])
+	sm.set_shader_parameter(&"rise", float(AIR[what][0]))
+	sm.set_shader_parameter(&"tint", Color(g, g, g))
+	quad.material = sm
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = quad
+	mm.instance_count = at.size() * PUFFS
+	for i in mm.instance_count:
+		var k := i % PUFFS
+		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, at[i / PUFFS]))
+		mm.set_instance_custom_data(i, Color(float(k) / float(PUFFS) + VoxelVolume.hash3(i, 5, 1) * 0.1, 0.8 + 0.4 * VoxelVolume.hash3(i, 9, 1), VoxelVolume.hash3(i, 13, 1), VoxelVolume.hash3(k, i, 17)))
+	var mi := MultiMeshInstance3D.new()
+	mi.name = what.capitalize()
+	mi.multimesh = mm
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.custom_aabb = AABB(Vector3(-30, -2, -30), Vector3(60, 30, 60))
+	mi.visibility_range_end = seen
+	return mi
+
+
+## How far off a lamp still lights what is round it: a candle LIGHT_M, a lighthouse's fire as far as its body is drawn near.
+static func light_seen(reach: float) -> float:
+	return clampf(reach * 9.0, LIGHT_M, 420.0)
 
 
 static func part_rest(p: Dictionary) -> Transform3D:
@@ -388,7 +441,7 @@ func _tend_one(id: String, d: float) -> void:
 		body.collision_layer = 1 if on else 0
 	for l: Dictionary in u["lights"]:
 		var om: OmniLight3D = l["light"]
-		om.visible = _night > 0.02 and d < LIGHT_M + 20.0
+		om.visible = _night > 0.02 and d < float(l["seen"]) + 20.0
 		om.light_energy = float(l["energy"]) * _night
 	_tend_people(id, u, d)
 
@@ -404,7 +457,7 @@ func _tend_people(id: String, u: Dictionary, d: float) -> void:
 	for w: Dictionary in PoiBody.row(String(r["kind"])).get("people", []):
 		var pid := "%s/%s" % [id, String(w["hook"])]
 		var hs: Array = w.get("hours", [6.0, 19.5])
-		var here := d < PEOPLE_M and hour_in(_hour, float(hs[0]), float(hs[1])) and String(made.get("state", "intact")) in (w.get("states", ["intact", "occupied"]) as Array) \
+		var here := d < PEOPLE_M and not PoiSky.gone_in(String(r["kind"]), sky_at(id)) and hour_in(_hour, float(hs[0]), float(hs[1])) and String(made.get("state", "intact")) in (w.get("states", ["intact", "occupied"]) as Array) \
 				and (not w.has("mark") or bool((made.get("marks", {}) as Dictionary).get(String(w["mark"]), false)))
 		if here and not (u["people"] as Array).has(pid):
 			var at := hooks_of(id, String(w["hook"]))
@@ -435,7 +488,7 @@ func _process(dt: float) -> void:
 	for id: String in _up:
 		var parts: Array = _up[id]["parts"]
 		if not parts.is_empty():
-			move_parts(parts, dt, _t, _wind, _hour, working(id))
+			move_parts(parts, dt, _t, _wind, _hour, working(id), PoiSky.still(String(rows[id]["kind"]), sky_at(id)))
 
 
 ## An act was just done at `id`: what is to answer it does (a bell tolls and dies away; a gate goes to its new place when the body is
@@ -446,12 +499,14 @@ func answer(id: String, choice: String) -> void:
 			q["toll"] = 1.0
 
 
-static func move_parts(parts: Array, dt: float, t: float, wind: float, hour: float, at_work: bool) -> void:
+static func move_parts(parts: Array, dt: float, t: float, wind: float, hour: float, at_work: bool, held := false) -> void:
 	for q: Dictionary in parts:
 		var p: Dictionary = q["p"]
 		var day := hour_in(hour, 6.0, 19.5)
 		var when := String(p.get("when", "always"))
 		var on := when == "always" or (when == "day" and day) or (when == "night" and not day) or (when == "work" and at_work)
+		if held and String(p.get("motion", "still")) in ["wind", "turn"]:       # tied down, or frozen in
+			on = false
 		var rate := float(p.get("rate", 1.0))
 		var n: Node3D = q["node"]
 		var axis: Vector3 = (p.get("axis", Vector3.UP) as Vector3).normalized()

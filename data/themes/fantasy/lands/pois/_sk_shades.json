@@ -3,7 +3,7 @@
  "schema_version": 1,
  "doc": "Shades of the strange places' bodies (game/world/pois/bodies/sk/shapes.gd): `groups`, where neither the land nor its kit has one by the name a body asks for; `lights`, their lamps.",
  "groups": {
-  "blue": ["#6a98ec", "#8ab4f4", "#4a78cc"],
+  "blue": ["#8fa9cf", "#a9bfdd", "#7690ba"],
   "brass": ["#c49e4a", "#d8b45c"],
   "cap": ["#6a4a86", "#7e5a9c", "#583c72"],
   "cap2": ["#3f8a86", "#4e9e98", "#347470"],
@@ -15,7 +15,7 @@
   "glass": ["#17181e", "#22242c", "#0e0f13"],
   "lit": ["#8ce8c8"],
   "pale": ["#e8ecf4", "#d4dae6", "#f4f6fa"],
-  "rose": ["#ec8ab4", "#f4a8c8", "#cc6a94"],
+  "rose": ["#c9a0b4", "#d8b7c7", "#b38a9f"],
   "salt": ["#f0ebe0", "#e2dccd"],
   "sky": ["#a9c8dc", "#bcd6e6", "#94b8d0"],
   "spot": ["#e8e0cc", "#d8d0ba"],
@@ -30,5 +30,6 @@
   "wet": ["#4e9cb4", "#66b4c8", "#3c88a0"],
   "white": ["#e6dac0", "#d8caac", "#f0e6d0"]
  },
+ "live": {"sulfur": "#d9d3a0", "cloud": "#eef4f8", "drop": "#c8e4ee", "palm": "#3f5a46"},
  "lights": {"spores": "#7ce8d8", "lamp": "#ffc878", "blue": "#8ab4f4", "rose": "#f4a8c8", "fire": "#ff9a48"}
 }

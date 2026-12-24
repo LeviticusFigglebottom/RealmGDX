@@ -61,7 +61,7 @@ static func points(plan: Dictionary, level: int) -> Dictionary:
 	var out := {}
 	var sec: Dictionary = S.secrets
 	for c: Dictionary in sec.get("clues", []):
-		if int(c.level) != level or typeof(c.get("pos")) == TYPE_NIL:
+		if int(c.level) != level or not (c.get("pos") is Vector3):
 			continue
 		out["clue:" + String(c.id)] = {kind = "clue", pos = Vector3i((c.pos as Vector3).round()), room = String(c.room), text = String(c.text), ref = String(c.id)}
 	for l: Dictionary in sec.get("lore", []):
@@ -80,17 +80,7 @@ static func points(plan: Dictionary, level: int) -> Dictionary:
 		var hi := SiteFurnish._v3(r.hi)
 		out["puzzle:" + String(pz.id)] = {kind = "puzzle", pos = Vector3i(roundi((lo.x + hi.x) * 0.5), int(r.get("floor_y", lo.y)), roundi((lo.z + hi.z) * 0.5)),
 			room = String(pz.room), text = SitePuzzles.line(String((pz.text as Dictionary).intro), (pz.text as Dictionary).get("args", {})), ref = String(pz.id)}
-	# what a riddle needs to be told, where it lies in another room of this level
-	for pz: Dictionary in (S.puzzles as Dictionary).get("puzzles", []):
-		for rid: String in SitePuzzles.far_rooms(pz):
-			if not rooms.has(rid):
-				continue
-			var lines: Array[String] = []
-			for c: Dictionary in pz.clues:
-				if String(c.room) == rid:
-					lines.append(SitePuzzles.clue_line(plan, c))
-			var id := far_ref(pz, rid)
-			out["clue:" + id] = {kind = "clue", pos = _free_spot(S, plan, level, rid, out), room = rid, text = " ".join(lines), ref = id}
+	# (what a riddle needs to be told, cut in another room, and a key that hangs there: SitePuzzlePieces stands them)
 	out.merge(SiteOwnThings.point(plan, level, func(rid: String) -> Vector3i: return _free_spot(S, plan, level, rid, out)))
 	_mutex.lock()
 	(S.points as Dictionary)[level] = out
@@ -134,11 +124,23 @@ static func _free_spot(S: Dictionary, plan: Dictionary, level: int, rid: String,
 	return best
 
 
-## Has the reader of `read` (clue refs) been told all riddle `pz` needs? True for one that needs nothing
-## from another room.
+## Has the reader of `read` (clue refs) been told all riddle `pz` needs? True for one that needs nothing from another room.
+## A stone read is "<riddle>/clue<n>" (SitePuzzleStage); a key that hangs elsewhere is nothing to read.
 static func told(pz: Dictionary, read: Array) -> bool:
 	for rid: String in SitePuzzles.far_rooms(pz):
-		if not read.has(far_ref(pz, rid)):
+		if not told_in(pz, rid, read):
+			return false
+	return true
+
+
+## The same of what is cut in room `rid` alone.
+static func told_in(pz: Dictionary, rid: String, read: Array) -> bool:
+	if read.has(far_ref(pz, rid)):
+		return true
+	var clues: Array = pz.get("clues", [])
+	for i in clues.size():
+		var c: Dictionary = clues[i]
+		if String(c.room) == rid and not String(c.key).ends_with(".key") and not read.has("%s/clue%d" % [String(pz.id), i]):
 			return false
 	return true
 
@@ -148,17 +150,6 @@ static func guard_of(plan: Dictionary, kind: String, id: String) -> String:
 	if String(plan.get("preset", "")) != "":
 		return SitePreset.guard_of(plan, id) if kind == "key" else ""
 	return SitePuzzles.guard_of(plan, site(plan).puzzles, kind, id) if SitePuzzles.rev(plan) >= 2 else ""
-
-
-## The interact key alone: what one more press does to a riddle already looked at. Who has been told how
-## (or needs no telling) works it, a move a press; who has not strikes it when it can be forced; else "" (look again: it
-## says where to read).
-static func next_press(plan: Dictionary, pz: Dictionary, read: Array) -> String:
-	if told(pz, read):
-		var way := SitePuzzleSolver.solve(pz)
-		if bool(way.ok) and not (way.path as Array).is_empty():
-			return String(way.path[0])
-	return "force" if (pz.get("alts", {}) as Dictionary).has("force") else ""
 
 
 static func prompt(p: Dictionary, solved := false) -> String:
@@ -178,6 +169,8 @@ static func puzzle_of(plan: Dictionary, pid: String) -> Dictionary:
 
 ## Using point `p` with `action` ("" = look; for a puzzle a verb of its `actions`, "force", "skill:<total>",
 ## "cast:<tag>", "reset", or "skip[:<method>]"). `puzzle_state` is the caller's live copy of the puzzle ({} = fresh).
+## No key of the player's sends a riddle's verbs: he works it at its own things (SitePuzzleStage). They are here for the
+## tests that prove a riddle's rules and its other ways, and are not a second way to play it.
 ## `read`: the clue refs this player has read (null: not asked): a riddle whose answer lies in another room says so.
 ## Returns {ok, text, steps: [[action, arg]], puzzle (the updated copy, puzzles only), solved, events, verbs}.
 static func use(plan: Dictionary, p: Dictionary, action: String, puzzle_state: Dictionary = {}, items: Array = [], read: Variant = null) -> Dictionary:
@@ -196,10 +189,10 @@ static func use(plan: Dictionary, p: Dictionary, action: String, puzzle_state: D
 				lines.append(SitePuzzles.clue_line(plan, c))
 		if read is Array:
 			for rid: String in SitePuzzles.far_rooms(pz):
-				lines.append(SitePuzzles.line("puzzle.far.read") + " " + _told_line(plan, pz, rid) if (read as Array).has(far_ref(pz, rid)) else _elsewhere(plan, pz, rid))
+				lines.append(SitePuzzles.line("puzzle.far.read") + " " + _told_line(plan, pz, rid) if told_in(pz, rid, read) else elsewhere(plan, pz, rid))
 		return {ok = true, text = " ".join(lines), steps = [], puzzle = pz, solved = bool((pz.state as Dictionary).solved), events = [], verbs = verbs + (pz.actions as Array)}
 	if read is Array and action == "take_key" and not told(pz, read):     # the key hangs where it hangs
-		return {ok = false, text = _elsewhere(plan, pz, String(pz.params.key_room)), steps = [], puzzle = pz, solved = false, events = [{kind = "no_effect"}], verbs = verbs}
+		return {ok = false, text = elsewhere(plan, pz, String(pz.params.key_room)), steps = [], puzzle = pz, solved = false, events = [{kind = "no_effect"}], verbs = verbs}
 	var r: Dictionary
 	var skipped := false
 	if action == "skip" or action.begins_with("skip:"):
@@ -210,20 +203,12 @@ static func use(plan: Dictionary, p: Dictionary, action: String, puzzle_state: D
 	var out := {ok = bool(r.ok), text = "", steps = [], puzzle = r.puzzle, solved = bool(r.solved), events = r.events, verbs = verbs}
 	if bool(r.solved) and not bool((pz.state as Dictionary).solved):
 		out.text = SitePuzzles.line(String((pz.text as Dictionary).solved), (pz.text as Dictionary).get("args", {}))
-		var steps: Array = [["skip_puzzle" if skipped else "solve_puzzle", String(pz.id)]]
-		# what the puzzle guarded is given: the key of its lock, the lever pulled, the reward opened
-		var op: Dictionary = pz.get("opens", {})
-		match String(op.get("kind", "")):
-			"key": steps.append(["take_key", String(op.lock)])
-			"lever": steps.append(["open_lock", String(op.lock)])
-			"reward":
-				if SitePuzzles.rev(plan) < 2:     # from revision 2 on the riddle lets go of the chest; he opens it himself
-					steps.append(["loot_reward", String(pz.room)])
-		out.steps = steps
+		out.steps = solved_steps(plan, pz, skipped)
 	return out
 
 
-static func _elsewhere(plan: Dictionary, pz: Dictionary, rid: String) -> String:
+## Where what riddle `pz` needs is to be looked for: the room by its name.
+static func elsewhere(plan: Dictionary, pz: Dictionary, rid: String) -> String:
 	var name := SiteDungeonStory.room_label(plan, rid)
 	return SitePuzzles.line("puzzle.far.key" if String(pz.model) == "lock" else "puzzle.far.elsewhere", {room = name})
 
@@ -234,3 +219,17 @@ static func _told_line(plan: Dictionary, pz: Dictionary, rid: String) -> String:
 		if String(c.room) == rid:
 			lines.append(SitePuzzles.clue_line(plan, c))
 	return " ".join(lines)
+
+
+## What the bus is told when puzzle `pz` is solved (or got round at its price): the puzzle, and what it guarded is given: the
+## key of its lock, the lever pulled, the reward opened.
+static func solved_steps(plan: Dictionary, pz: Dictionary, skipped: bool) -> Array:
+	var steps: Array = [["skip_puzzle" if skipped else "solve_puzzle", String(pz.id)]]
+	var op: Dictionary = pz.get("opens", {})
+	match String(op.get("kind", "")):
+		"key": steps.append(["take_key", String(op.lock)])
+		"lever": steps.append(["open_lock", String(op.lock)])
+		"reward":
+			if SitePuzzles.rev(plan) < 2:     # from revision 2 on the riddle lets go of the chest; he opens it himself
+				steps.append(["loot_reward", String(pz.room)])
+	return steps

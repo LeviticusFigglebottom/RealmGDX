@@ -1,0 +1,807 @@
+{
+ "format": "realm-place-weather/1",
+ "schema_version": 1,
+ "doc": "What the weather, the season and the water do to each kind of place of data/biomes/_pois.json (docs/cloud/we/places.md; read by PoiSky). A row: `say` {condition: the one sentence its card says while it lasts}, the first of storm, flood, snow, frost, dry, thaw, wet that holds; `shut` {condition: {choice of its card: why it cannot be done now}}; `still` [conditions] in which its sails, wheels and booms stand; `stays`: its people do not go in from hard weather (a roof, or a duty in it); `draws` [storm, wet, flood, dry, snow, season]: the body is grown again when that turns, because its script draws it (frost always).",
+ "camp": {
+  "tracks": "Many hooves and four cart wheels, all going one way: {dir}, a walk of some {dist} paces. The dung is dry on this side and green on that.",
+  "next": "\"When {season} comes we strike the tents and go {dir}, {dist} paces or so. The horses know the way better than we do.\"",
+  "heard": "\"The felt tents? They have moved with the season, and stand {dir} of here now, {dist} paces.\"",
+  "moved": "Before light they struck the tents and went. The ashes are still warm."
+ },
+ "words": {
+  "gone_in": "nobody; all have gone in from the weather"
+ },
+ "kinds": {
+  "windmill": {
+   "say": {
+    "storm": "The sails are bare and chained. Nobody lets a mill run in this wind.",
+    "snow": "Snow lies along the sails, and the first turn throws it off in slabs.",
+    "frost": "The grease has gone stiff on the shaft. The sails turn late and groan."
+   },
+   "shut": {
+    "storm": {
+     "help": "The mill is tied down until the storm has blown over."
+    }
+   },
+   "still": [
+    "storm"
+   ],
+   "draws": [
+    "storm"
+   ]
+  },
+  "standing_stones": {
+   "say": {
+    "storm": "Rain drives between the stones, and each has a dry side as if it had turned its back.",
+    "snow": "Every stone wears a white cap. No bird has walked in the ring.",
+    "frost": "Hoarfrost stands on the north side of each stone.",
+    "wet": "The hollow in the middle holds water, and the stones stand in it a second time."
+   }
+  },
+  "fairy_ring": {
+   "say": {
+    "snow": "Snow lies all about, and the ring is bare and green.",
+    "frost": "The caps are glass this morning. They will be slime by noon.",
+    "dry": "The ring has shrunk to a few leathery caps. It waits for rain.",
+    "wet": "After the rain there are twice as many caps as before."
+   }
+  },
+  "wayshrine": {
+   "say": {
+    "storm": "The lamp gutters behind its shutter, but it has not gone out.",
+    "snow": "Somebody has swept the step, and only the step.",
+    "frost": "The holy water is a lens of ice, with a copper in it.",
+    "dry": "The flowers are dust. A cup of water would be offering enough this year."
+   }
+  },
+  "hermit_cottage": {
+   "say": {
+    "storm": "The shutters are barred, and a line of light shows under the door.",
+    "snow": "A path a spade wide leads from the door to the goat, and no farther.",
+    "frost": "The rain barrel has split its hoops.",
+    "dry": "The garden has been given up, all but one row of beans."
+   },
+   "stays": true
+  },
+  "giant_tree": {
+   "say": {
+    "storm": "High up it roars like a sea. Down here not a leaf stirs, but do not trust the dead limbs.",
+    "snow": "The boughs carry more snow than a roof would, and let it go without warning.",
+    "frost": "The bark cracks in the cold with a sound like a whip.",
+    "dry": "It is dropping its leaves early to live."
+   }
+  },
+  "wishing_well": {
+   "say": {
+    "flood": "The water has come up within an arm's length. The coins look close enough to take.",
+    "frost": "There is a skin of ice down there. A thrown coin rings on it and lies.",
+    "dry": "The water has sunk, and a wide ring of wet stone shows coins nobody had counted."
+   }
+  },
+  "waterfall_grotto": {
+   "say": {
+    "flood": "The fall comes down brown and loud, and the ledge behind it is wet from end to end.",
+    "frost": "The curtain has frozen at both edges. The river falls through the gap.",
+    "dry": "A thread of water is left, and the ledge behind it lies open to anyone's eyes."
+   }
+  },
+  "beehive_garden": {
+   "say": {
+    "storm": "The skeps are roped down under sacking.",
+    "snow": "The skeps hum, very low, under their snow. They have not come out for weeks.",
+    "frost": "Too cold for bees. Put an ear to a skep and you hear them keep each other warm.",
+    "wet": "No bee flies in this wet, and all of them are at home and cross."
+   },
+   "shut": {
+    "storm": {
+     "help": "The skeps stay roped until the storm is over."
+    },
+    "snow": {
+     "help": "Open a skep now and the swarm dies. Come back in the thaw."
+    },
+    "frost": {
+     "help": "It is too cold to open a skep. Come back when they fly."
+    }
+   }
+  },
+  "toll_bridge": {
+   "say": {
+    "storm": "The bar is down, and the keeper shouts the toll through the shutter.",
+    "flood": "The water runs a hand under the planks. The keeper has moved his strongbox.",
+    "snow": "The planks have been strewn with ash, and the toll has not gone up for it.",
+    "frost": "The planks are glazed. The keeper has strewn ash down the middle."
+   },
+   "stays": true
+  },
+  "troll_bridge": {
+   "say": {
+    "flood": "The river is in the arch. What lives there has come up on the bank, and is wet.",
+    "snow": "One line of prints comes out from under the arch. None goes back.",
+    "frost": "Something has broken the ice under the arch from below.",
+    "dry": "With the river so low you can see the bones it keeps."
+   },
+   "stays": true
+  },
+  "ruined_tower": {
+   "say": {
+    "storm": "The wind plays the broken stair like a pipe.",
+    "snow": "Snow has come in where the roof was, and lies on the first floor.",
+    "frost": "The stair is glazed on its open side. Keep to the wall.",
+    "wet": "Water drips from floor to floor, each a little later than the last."
+   }
+  },
+  "hillfort": {
+   "say": {
+    "storm": "There is no lee anywhere inside the banks. The wind owns the hill.",
+    "snow": "The snow draws every bank and ditch as clear as a plan.",
+    "frost": "The banks are iron hard and easy walking.",
+    "wet": "The ditches hold water again, as they were dug to."
+   }
+  },
+  "abandoned_mine": {
+   "say": {
+    "flood": "Water runs out of the adit over the sill. The low galleries will be full.",
+    "snow": "The mouth breathes warm, and the snow has drawn back from it.",
+    "frost": "Icicles bar the adit like teeth.",
+    "wet": "The props drip, and somewhere inside a stone lets go."
+   }
+  },
+  "cave_mouth": {
+   "say": {
+    "storm": "Leaves blow in and do not blow out again.",
+    "snow": "The snow by the mouth is trodden flat, and yellow at one side.",
+    "frost": "The breath of the cave has furred the roots with ice.",
+    "wet": "A brown trickle goes in under the roots."
+   }
+  },
+  "bandit_camp": {
+   "say": {
+    "storm": "Nobody keeps the lookout in this. They sit close under one lean-to.",
+    "snow": "Their tracks go down to the road and back, plain as writing.",
+    "frost": "They keep the fire high in this cold. You can see it from the road.",
+    "wet": "The firepit smokes with green wood, and tempers are short."
+   }
+  },
+  "woodcutters_camp": {
+   "say": {
+    "storm": "The axes are in. Nobody fells when the wind picks where a tree goes down.",
+    "snow": "They are hauling. A log that takes six men in summer slides behind one horse now.",
+    "frost": "Frozen wood splits at a tap, and they make the most of it.",
+    "wet": "The skid way is a brown stream."
+   },
+   "shut": {
+    "storm": {
+     "help": "Nobody fells in this wind. The work waits until it drops."
+    }
+   }
+  },
+  "charcoal_burners_clearing": {
+   "say": {
+    "storm": "They sit up with the clamps. One gust through the turf and a month's wood is ash.",
+    "snow": "The clamps have melted black rings in the snow.",
+    "frost": "They sleep against the clamps in this cold, and have singed blankets to show for it.",
+    "wet": "The wet turf steams, and the smoke lies on the ground."
+   },
+   "stays": true
+  },
+  "monster_lair": {
+   "say": {
+    "snow": "The prints in the snow are as long as your forearm.",
+    "frost": "Its breath has frozen on the brush by the entrance.",
+    "wet": "The mud has kept its last three journeys, all of them homeward."
+   }
+  },
+  "shepherd_hut": {
+   "say": {
+    "storm": "The flock stands in the lee of the hut with its tails to the wind.",
+    "snow": "The flock is folded close by, and the dog digs for the ones that are missing.",
+    "frost": "The trough has been broken open with a heel this morning.",
+    "dry": "The downs are brown. He talks of driving the flock to the river."
+   }
+  },
+  "hot_spring": {
+   "say": {
+    "storm": "The rain cannot cool it. It hisses, and the steam blows flat.",
+    "snow": "Snow stands to the very rim, and the pool steams in the middle of it.",
+    "frost": "Every blade about the pool is furred with frozen steam. The water is as warm as ever.",
+    "dry": "It has not sunk by a finger, whatever the wells do."
+   },
+   "stays": true
+  },
+  "oracle_cave": {
+   "say": {
+    "storm": "The seer has stopped speaking to listen to the thunder.",
+    "snow": "The lamp has been set by the entrance, for whoever cannot find it in the snow.",
+    "frost": "Water has frozen on the wall in lines, and the seer is reading them."
+   },
+   "stays": true
+  },
+  "lighthouse": {
+   "say": {
+    "storm": "The lamp is lit whatever the hour, and the keeper has not slept.",
+    "snow": "The keeper scrapes the panes every hour so that the light gets out.",
+    "frost": "The gallery rail is cased in ice."
+   },
+   "stays": true
+  },
+  "smugglers_cove": {
+   "say": {
+    "storm": "No boat lands in this. The crates have been hauled up to the back wall.",
+    "flood": "The river has pushed the landing under. The crates are up on trestles.",
+    "frost": "The mooring ropes are stiff as rods.",
+    "wet": "Fresh prints in the wet sand: a dozen men, heavily laden."
+   }
+  },
+  "shipwreck": {
+   "say": {
+    "storm": "The seas lift the hull and set it down again. Keep out of the hold.",
+    "snow": "Snow has rounded her until she might be a hill.",
+    "frost": "The rigging that is left hangs white and rattles."
+   }
+  },
+  "fishing_weir": {
+   "say": {
+    "storm": "The traps have been let down to lie on the bed. What the storm tears then is only stakes.",
+    "flood": "The river runs over the stakes. The traps are under it somewhere.",
+    "snow": "The path along the weir has been trodden and swept. The fish do not wait for spring.",
+    "frost": "The still water behind the weir is closed over. Holes have been cut for the lines.",
+    "dry": "The weir stands with its feet dry on one side, and the fish crowd the other.",
+    "thaw": "Broken ice rides down on the stakes, and somebody pushes it off with a pole."
+   },
+   "shut": {
+    "storm": {
+     "help": "The traps stay down until the storm has gone by."
+    },
+    "flood": {
+     "help": "The water is over the stakes. Nobody goes in until it drops."
+    },
+    "frost": {
+     "help": "The traps are frozen in. The work waits for the thaw."
+    }
+   },
+   "still": [
+    "frost"
+   ]
+  },
+  "salt_pans": {
+   "say": {
+    "storm": "The pans are lost for this week. Rain takes back what the sun has made.",
+    "snow": "Snow and salt lie side by side, and only the tongue can tell them.",
+    "dry": "The best year for salt in memory, and the worst for all else. The crust is a finger thick.",
+    "wet": "The pans are full of rain. The rakes lean against the hut."
+   },
+   "shut": {
+    "storm": {
+     "help": "There is nothing to rake in a storm. The pans must dry first."
+    },
+    "wet": {
+     "help": "The pans are full of rain. There is nothing to rake until they have dried."
+    }
+   },
+   "still": [
+    "storm"
+   ],
+   "draws": [
+    "wet",
+    "dry"
+   ]
+  },
+  "peat_cuttings": {
+   "say": {
+    "storm": "The drying stacks have been weighted with stones.",
+    "flood": "The trenches are canals. Nobody cuts until they have drained.",
+    "snow": "Black walls and white floors: the cuttings look like a street.",
+    "frost": "The peat is as hard as brick. The spades are put away.",
+    "dry": "It dries as fast as it is cut, and everybody watches for sparks.",
+    "wet": "The trenches stand half full, and the stacks will not dry."
+   },
+   "shut": {
+    "flood": {
+     "help": "The trenches are under water. There is no cutting until they drain."
+    },
+    "snow": {
+     "help": "The ground is shut under the snow. The cutting begins again in spring."
+    },
+    "frost": {
+     "help": "No spade goes into this. The cutting waits for the thaw."
+    }
+   }
+  },
+  "chalk_figure": {
+   "say": {
+    "snow": "The horse is gone under the snow. Only those who know it can see it.",
+    "dry": "The turf has burned brown, and the horse stands out for ten miles.",
+    "wet": "Rain has washed the chalk, and the white runs down from the hooves."
+   }
+  },
+  "tor": {
+   "say": {
+    "storm": "The blocks hum. This is the last place to stand in thunder.",
+    "snow": "The wind has swept the top bare and piled the snow in the clefts.",
+    "frost": "The granite is glazed. Every hold must be cleared with a glove."
+   },
+   "shut": {
+    "storm": {
+     "rest": "Not up here, not in thunder. Wait until it has gone over."
+    }
+   }
+  },
+  "mammoth_graveyard": {
+   "say": {
+    "snow": "Only the longest tusks show above the snow.",
+    "frost": "The ground holds fast to what it has.",
+    "thaw": "The ground is letting go. A new rib has come up since the last men were here."
+   }
+  },
+  "ice_shrine": {
+   "say": {
+    "storm": "The ice sings when the gusts strike it.",
+    "snow": "Fresh snow has been brushed from the saint's face.",
+    "frost": "The ice is clear as well water, and you can count the lashes.",
+    "thaw": "The shrine drips. The pilgrims have set bowls, and will not say what the water is good for.",
+    "dry": "The ice has drawn back a hand's breadth from last year's mark."
+   }
+  },
+  "frozen_ship": {
+   "say": {
+    "storm": "The ice groans along the keel as if she were under way.",
+    "snow": "Snow sits in the benches between the oarsmen.",
+    "thaw": "Black water shows along one side. She has moved."
+   }
+  },
+  "ice_cave": {
+   "say": {
+    "snow": "The mouth has half drifted shut.",
+    "frost": "Not a drop falls. It is so still in there that you hear your own blood.",
+    "thaw": "The roof drips, and now and then a piece of it comes down."
+   }
+  },
+  "cliff_dwellings": {
+   "say": {
+    "storm": "The overhang keeps it dry in there, as whoever chose it knew.",
+    "snow": "The lowest ladder ends in a drift.",
+    "frost": "The rungs are iced. Test each one.",
+    "wet": "A veil of water falls from the lip of the overhang, clear of every door."
+   }
+  },
+  "natural_arch": {
+   "say": {
+    "storm": "The arch hoots like an owl in the gusts.",
+    "snow": "Snow rides on the back of the arch, thin as a blade.",
+    "frost": "Long icicles hang from the crown. Do not kiss anyone under them.",
+    "wet": "The dry ground under the arch has the shape of the arch."
+   }
+  },
+  "slot_canyon": {
+   "say": {
+    "storm": "A storm like this, miles off, is what fills it. Be quick or stay out.",
+    "flood": "The floor is wet to the knee and there is foam on the walls above your head.",
+    "frost": "The pool at the narrows has frozen, and you can walk on it with a hand on each wall.",
+    "dry": "The sand on the floor is dry and has kept old footprints."
+   },
+   "shut": {
+    "storm": {
+     "rest": "This is no place to sit down while it storms."
+    },
+    "flood": {
+     "rest": "There is no dry foot of floor to sit on."
+    }
+   }
+  },
+  "fossil_bed": {
+   "say": {
+    "snow": "The bed is under snow. One long jaw sticks out, and has been brushed clean.",
+    "frost": "The clay has frozen, and lets go of nothing.",
+    "wet": "The rain has washed out a row of teeth."
+   }
+  },
+  "dragon_skeleton": {
+   "say": {
+    "storm": "The wind in the ribs is very nearly a voice.",
+    "snow": "Under the snow it might be asleep.",
+    "frost": "Ice has given it back a skin.",
+    "wet": "Rain drips from rib to rib, all the way down."
+   }
+  },
+  "kurgan": {
+   "say": {
+    "storm": "The horses will not go near it in thunder.",
+    "snow": "The guardian has snow on its shoulders and none on its face.",
+    "frost": "The grass on the mound is white, but for one patch at the top.",
+    "dry": "The mound has cracked, and the crack is deep."
+   }
+  },
+  "nomad_camp": {
+   "say": {
+    "storm": "The felts are laced and the ropes doubled. They have sat out worse.",
+    "snow": "The horses paw for grass in a ring about the tents.",
+    "frost": "Smoke stands straight up from every tent.",
+    "dry": "The grass is eaten down. They will not stay long."
+   }
+  },
+  "termite_cathedral": {
+   "say": {
+    "storm": "The rain runs off it as off a slate. Inside, nobody has noticed.",
+    "dry": "The spire has grown by a hand. They build at night, with spittle.",
+    "wet": "Winged ones pour out of the top, and every bird of the plain is here."
+   }
+  },
+  "waterhole": {
+   "say": {
+    "storm": "The rain has emptied the plain, and the water has it all to itself.",
+    "flood": "It has spread into the grass, and the beasts drink where they please.",
+    "frost": "The rim is frozen and trampled through.",
+    "dry": "It has shrunk to a dish of mud. They stand round it together, those that eat and those that are eaten.",
+    "wet": "There is water everywhere, and the beasts have no need to come here."
+   }
+  },
+  "buried_city": {
+   "say": {
+    "storm": "The sand is moving. A street that was there this morning is going, and another is on its way.",
+    "wet": "The rain has set the sand hard, and for a day the walls stand clear."
+   }
+  },
+  "mirage_pool": {
+   "say": {
+    "storm": "There is nothing there today but rain, and rain is real.",
+    "dry": "In this drought it looks nearer than it ever did. It is not.",
+    "wet": "The ground is wet, and the lake has gone. It has no use for the truth."
+   }
+  },
+  "mirage_shrine": {
+   "say": {
+    "storm": "The bell is heard through the storm. Nobody can say from where.",
+    "wet": "The tiles are dry, though it has rained on everything else."
+   }
+  },
+  "caravanserai": {
+   "say": {
+    "storm": "The gate is shut, and the yard is full. There is always room for one more.",
+    "snow": "No caravan has come in for days, and the cooks are bored.",
+    "frost": "Fires burn in the yard, and the beasts lie close.",
+    "dry": "Water is sold by the cup now. The well is guarded.",
+    "wet": "Carts stand in the yard up to their hubs."
+   },
+   "stays": true
+  },
+  "sulfur_vent": {
+   "say": {
+    "storm": "Rain goes down the crack and comes up as steam.",
+    "snow": "The snow keeps ten paces off, and is yellow at the edge.",
+    "frost": "In the cold it smokes like a chimney.",
+    "wet": "The crust has gone to paste, and it stinks twice as far."
+   }
+  },
+  "lava_tube": {
+   "say": {
+    "storm": "The storm cannot be heard ten steps in.",
+    "snow": "The rock above it is bare of snow, in a long line.",
+    "wet": "What drips in does not come far. You hear it hiss."
+   }
+  },
+  "obsidian_quarry": {
+   "say": {
+    "storm": "The knappers work under the lean-to. Wet glass takes a finger as soon as a flake.",
+    "snow": "Black edges stand out of the snow, sharp as ever. Mind your boots.",
+    "frost": "In frost the glass splits by itself, and never where you want it.",
+    "wet": "Wet glass shines like eyes."
+   },
+   "stays": true
+  },
+  "glass_garden": {
+   "say": {
+    "storm": "The whole garden is ringing, and here and there a frond goes with a crack.",
+    "snow": "Every frond has a white edge. It has never been so quiet.",
+    "frost": "The cold has tuned it higher.",
+    "wet": "Each frond has a drop at its tip."
+   }
+  },
+  "mushroom_hollow": {
+   "say": {
+    "storm": "The door is shut, and a sock has been stuffed in the keyhole.",
+    "snow": "The cap keeps the snow off a neat round garden.",
+    "frost": "The tenant has wrapped the stem in a blanket.",
+    "dry": "The cap has begun to crack, and the tenant is watering it with a thimble.",
+    "wet": "New ones are coming up all round. The tenant is trying to interest them in rent."
+   },
+   "stays": true
+  },
+  "spore_shrine": {
+   "say": {
+    "frost": "The dust lies still in the cold. You must bend close.",
+    "dry": "The altar has closed its cups to wait for rain.",
+    "wet": "It has never glowed so well. The dust hangs in the wet air."
+   }
+  },
+  "geode_grotto": {
+   "say": {
+    "storm": "Each flash of lightning goes round the inside a hundred times.",
+    "snow": "The light comes in blue through the drift at the crack.",
+    "frost": "You cannot tell which of the crystals are ice.",
+    "wet": "A thread of rain runs in, and every facet has one of its own."
+   }
+  },
+  "resonance_spire": {
+   "say": {
+    "storm": "It is not a hum now but a note, and you feel it in your teeth.",
+    "snow": "It has shaken its snow off in a perfect ring.",
+    "frost": "The cold has made it sing a tone higher."
+   }
+  },
+  "skyshard_isle": {
+   "say": {
+    "storm": "The chains swing, and the isle leans on them like a ship on her anchor.",
+    "snow": "It is winter up there too. Snow sifts from the edge.",
+    "frost": "Icicles as long as spears hang from its belly. Do not stand under it.",
+    "wet": "Its own small stream has grown, and comes down on you as mist."
+   }
+  },
+  "inverted_waterfall": {
+   "say": {
+    "storm": "Rain falls down and water falls up, and in the middle they quarrel.",
+    "frost": "It has frozen on its way up: a rope of ice that nothing holds.",
+    "dry": "The rope is thin, but it still climbs."
+   }
+  },
+  "sinkhole": {
+   "say": {
+    "flood": "The river below has risen. You can hear that it is no longer far.",
+    "snow": "Snow has made the edge look wider than it is.",
+    "frost": "The rim is hard with frost, and safer than it has been all year.",
+    "wet": "The rim is soft. Pieces of it go down, and you count before you hear them."
+   }
+  },
+  "sunken_temple": {
+   "say": {
+    "flood": "The upper altar is an island.",
+    "frost": "You could walk to the altar on the ice, if you trust it.",
+    "dry": "Three more steps have come out of the water, and nobody alive has seen them."
+   }
+  },
+  "overgrown_ziggurat": {
+   "say": {
+    "storm": "Water comes down the great stair in falls.",
+    "dry": "The roots have shrunk, and a doorway stands open that did not.",
+    "wet": "The whole of it drips, and something in there drinks."
+   }
+  },
+  "drowned_village": {
+   "say": {
+    "flood": "Only the ridge of the highest roof is out.",
+    "snow": "A row of white roofs, and no street between them.",
+    "frost": "Under the ice you can see a lane, and a gate that is open.",
+    "dry": "The water has sunk to the sills, and the church has its door again."
+   }
+  },
+  "stilt_village_ruin": {
+   "say": {
+    "flood": "The marsh has come up to the boards.",
+    "snow": "The snow hides which boards are gone.",
+    "frost": "The marsh is hard. For once you may walk under the village.",
+    "dry": "The posts stand naked in cracked mud, twice as high as you thought."
+   }
+  },
+  "floodgate": {
+   "say": {
+    "flood": "The river leans on the gates, and the timber talks.",
+    "snow": "The wheel has been dug free. That gate must open when the thaw comes.",
+    "frost": "The gates are frozen into their frame. Nobody drowns anybody this week.",
+    "dry": "The channel is a road of mud. Upstream and downstream are not on speaking terms.",
+    "thaw": "All the winter is on its way down here, and the keeper knows it."
+   },
+   "shut": {
+    "frost": {
+     "toll": "The gates are frozen into their frame. No bar will move them until the thaw."
+    }
+   },
+   "still": [
+    "frost"
+   ],
+   "stays": true,
+   "draws": [
+    "flood",
+    "dry"
+   ]
+  },
+  "haunted_manor": {
+   "say": {
+    "storm": "The shutters bang, one after another, along the whole house, as if somebody were closing them.",
+    "snow": "There are no prints to the door, and there is a fire upstairs.",
+    "frost": "Fern of frost is on every pane, but one has been breathed clear.",
+    "wet": "The rain comes in by the roof and goes down the stairs like a guest."
+   }
+  },
+  "leper_colony": {
+   "say": {
+    "storm": "The bell has been tied so that the wind does not cry wolf.",
+    "snow": "They have dug the path from both sides, the town and they, and met in the middle.",
+    "frost": "They have only so many blankets. You see people walk in turns to keep warm.",
+    "dry": "The town has let them have the lower well this year."
+   },
+   "stays": true
+  },
+  "gallows_hill": {
+   "say": {
+    "storm": "The rope is out like a flag.",
+    "snow": "Even the crows have gone down to the town.",
+    "frost": "The rope is stiff with rime and knocks on the post.",
+    "wet": "The hill is slick, and the last climb was a bad one for somebody."
+   }
+  },
+  "gibbet_cage": {
+   "say": {
+    "storm": "The cage turns, and turns back, and shrieks each time.",
+    "snow": "The snow has covered what sits in it with great care.",
+    "frost": "The bars are furred white, and so is he.",
+    "wet": "Rust runs down the post in a long red stain."
+   }
+  },
+  "hanging_tree": {
+   "say": {
+    "storm": "The ropes all lean one way.",
+    "snow": "The limb is white above and black below, and the ropes hang still.",
+    "frost": "Frost has stiffened the ropes into straight lines.",
+    "wet": "Water runs down the ropes and drips from the ends."
+   }
+  },
+  "plague_pit": {
+   "say": {
+    "snow": "The pit is a white square, a little lower than the field.",
+    "wet": "The lime has washed grey, and the ground has settled again.",
+    "dry": "The ground over it has cracked, and people walk round by the far hedge."
+   }
+  },
+  "crypt": {
+   "say": {
+    "storm": "The door knocks in its frame.",
+    "snow": "The snow before the door lies clean. That is a comfort.",
+    "frost": "The scratched name shows plainest in the frost.",
+    "wet": "Water has gone in under the door."
+   }
+  },
+  "barrow": {
+   "say": {
+    "snow": "Snow slides off the mound sooner than off the field.",
+    "frost": "The grass on it is green in the frost.",
+    "wet": "Water stands before the portal, black and still."
+   }
+  },
+  "battlefield": {
+   "say": {
+    "snow": "Snow has made one side of them all.",
+    "frost": "The ground has heaved, and thrown up iron.",
+    "wet": "The rain brings things up. A buckle, a jaw, a cup.",
+    "dry": "The mounds show brown in the green, and you can count them."
+   }
+  },
+  "execution_block": {
+   "say": {
+    "storm": "Nobody dies today. The headsman will not work wet boards.",
+    "snow": "The snow on the block is quite clean.",
+    "frost": "The boards have been strewn with sand, for the sake of whoever must climb them.",
+    "wet": "The rain washes the boards and never gets done."
+   }
+  },
+  "ossuary": {
+   "say": {
+    "storm": "The candles lean, all together.",
+    "snow": "The monks have swept the path and taken in two travellers.",
+    "frost": "It is so cold that the monks count with gloves on.",
+    "wet": "A damp year is bad for the count. They dry the skulls by the kitchen fire."
+   },
+   "stays": true
+  },
+  "mausoleum_row": {
+   "say": {
+    "storm": "One of the gates is swinging, and you cannot see which.",
+    "snow": "There are prints before one door only.",
+    "frost": "The locks are frozen, all but the broken ones.",
+    "wet": "The gutter down the middle runs like a brook."
+   }
+  },
+  "necromancer_tower": {
+   "say": {
+    "storm": "The lightning goes to it like a dog to its master.",
+    "snow": "The snow turns grey as it comes near.",
+    "frost": "The lantern gives no warmth, and the frost is thickest beneath it.",
+    "wet": "Rain runs up one side of it."
+   }
+  },
+  "witch_hut": {
+   "say": {
+    "storm": "She has hung a knife over the door to cut the wind.",
+    "snow": "The path to her door is clear, and nobody has shovelled it.",
+    "frost": "The herbs on the line are stiff, and will be the better for it.",
+    "dry": "She has set out a bowl for rain. The town is not sure whether to thank her."
+   },
+   "stays": true
+  },
+  "sacrificial_altar": {
+   "say": {
+    "snow": "No snow lies in the bowl.",
+    "frost": "The bowl has frozen dark.",
+    "wet": "The rain has filled the bowl, and the stain has come up into the water."
+   }
+  },
+  "bog_body_site": {
+   "say": {
+    "flood": "The cutting has filled. He is under again.",
+    "frost": "The peat has frozen round him, and he will keep until spring.",
+    "dry": "The bog has sunk, and he has come out to the waist.",
+    "wet": "His face shines as if he had just washed."
+   }
+  },
+  "wreckers_light": {
+   "say": {
+    "storm": "The lantern is burning. This is the weather they pray for.",
+    "snow": "The path to the pole is trodden, and trodden often.",
+    "frost": "The oil has thickened, and the light is low. Some crew owes its life to that."
+   },
+   "stays": true
+  },
+  "pirate_gibbets": {
+   "say": {
+    "storm": "The sea reaches up for their feet.",
+    "snow": "Three white men in chains.",
+    "frost": "The chains have stopped their noise.",
+    "wet": "They drip long after the rain has stopped."
+   }
+  },
+  "bone_pit": {
+   "say": {
+    "snow": "The snow in the gully is pink in places.",
+    "frost": "Nothing smells in this cold. You are on it before you know.",
+    "wet": "The rain has washed a few of them down to the path."
+   }
+  },
+  "plague_village": {
+   "say": {
+    "storm": "A barred door has blown open, and nobody has gone to shut it.",
+    "snow": "No smoke, and no prints in the street.",
+    "frost": "The bucket has frozen in the well.",
+    "wet": "The crosses have run, and new ones have been painted over them.",
+    "dry": "The well is dry. It no longer matters."
+   }
+  },
+  "blight_heart": {
+   "say": {
+    "snow": "Snow does not lie on it.",
+    "frost": "The crust has frozen, and moves a little, as if it breathed.",
+    "dry": "In the drought it has spread by a pace all round.",
+    "wet": "What runs out of it after rain should not reach the stream."
+   }
+  },
+  "giant_grave": {
+   "say": {
+    "storm": "The stones shift and settle, as if he had turned over.",
+    "snow": "Under snow you see how he lies: on his side, knees drawn up.",
+    "frost": "The knucklebone has split in the frost, with a noise they heard in the town.",
+    "wet": "Moss has come up bright between the stones."
+   }
+  },
+  "wolf_den": {
+   "say": {
+    "storm": "They are all in there. You can smell wet fur.",
+    "snow": "The tracks go out in one line and come home in many.",
+    "frost": "Rime about the mouth of the den: there is breath in it.",
+    "wet": "The bank has slipped, and they have dug it out again."
+   }
+  },
+  "hunting_lodge": {
+   "say": {
+    "storm": "The hounds are quiet, and lie against the door.",
+    "snow": "Every beast writes its name in the snow. The foresters are in high spirits.",
+    "frost": "The deer are down from the heights to look for browse.",
+    "wet": "The boots by the hearth have been steaming since morning."
+   },
+   "stays": true
+  },
+  "sand_swallowed_caravan": {
+   "say": {
+    "storm": "The sand is on the move, and the last wagon is going under.",
+    "wet": "The rain has laid the sand, and a crate shows that was not there before.",
+    "dry": "The dune has drawn back from them. A season like this gives things up."
+   }
+  }
+ }
+}

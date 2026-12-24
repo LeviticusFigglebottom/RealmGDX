@@ -34,7 +34,7 @@ Lanes: `y sk w ct dg db u`, `cr` (creatures). Nobody edits another lane's file, 
 `kind seed biome culture state wear marks facts band extras ground water back_m way relief cause era`
 - `state`: intact, occupied, abandoned, ruined. `wear`: 0 new to 1 old, by the seed.
 - `marks`: `tended laid looted cleared` (true while they last) and `did`. `PoiBody.did(spec, "help")`: that choice of its card was taken here in the last eight days. **Draw it:** more sacks, an open chest, a filled grave. When a mark changes, the body is grown again and exchanged.
-- `facts`: `war famine prosperity`. `PoiBody.land_at(spec, x, z)`: the land over or under the floor there. `PoiBody.steps(c, spec, from, to, wide)`: steps where the ground falls away.
+- `facts`: `war famine prosperity`. `PoiBody.land_at(spec, x, z)`: the land over or under the floor there. `PoiBody.steps(c, spec, from, to, wide)`: steps where the ground falls away. **Round every `level` body an earth bank goes down to the land by itself**, on all sides, six metres out at the most, over whatever you left empty; draw steps only where you want stone.
 - `water` (its height over the floor), `back_m`, `way`: worldgen's, once its branch is joined; until then NAN, 0, empty.
 
 ## Hooks: `c.hook(name, pos, yaw)`
@@ -42,10 +42,19 @@ Lanes: `y sk w ct dg db u`, `cr` (creatures). Nobody edits another lane's file, 
 |---|---|
 | `act:<choice>` | the choice of its card can be done here: within 1.7 m the key says the choice's own words, and E does it |
 | `person:<x>`, `beast:<x>` | where a row's person or beast stands |
+| `smoke`, `steam` (and `smoke:2` ...) | the game's own chimney smoke rises there, white and lower for `steam`; it leans with the wind. Never build either of blocks |
 | `inside`, `way` | the middle of a room, and the points that lead into it (foot of the stair, door): the journey test walks them by keys |
 | any other (`mouth`, `chest`, `fire`) | nothing by itself: ask `ValleyPlaces.bodies.hooks_of(place_id, "mouth")`, world position and yaw. DB: hang the dungeon's entrance on `mouth` |
 
-Lamps: `c.lamp_light(role, pos, energy, range)`, role `lamp`, `ember`, `glow` or `crystal`: they burn by night. No colour literal in a script (`theme_lint` counts them).
+Lamps: `c.lamp_light(role, pos, energy, range)`, role `lamp`, `ember`, `glow` or `crystal`: they burn by night. **Where somebody lives, a window glows:** after you cut the opening, `c.pane(i0, y0, k0, i1, y1, k1)` (a layer one voxel thick) sets the towns' own leaded glass in it, dim by day, lit from dusk; in an abandoned or ruined house it does nothing, so call it always. No colour literal in a script (`theme_lint` counts them).
+
+## What the first look on a real card asked for (lead, 24 December)
+- **Two builds are two places.** Seed, land, people, wealth and wear make the plan: wings, floors, which side the yard lies, what stands about and where, one thing of its own. `test_place_bodies` PB13 builds 20 seeds and compares outlines and heights metre by metre; `-- kinds=<kind> layouts=1` asks only that.
+- **No rug.** Earth, sand, ash or turf no more than two voxels high frays out at its rim by itself (`"fray": false` in the row leaves it). Lay it thin, let the land show through.
+- **No snow in voxels.** The overworld's material lays it, by land and weather; the pass no longer does.
+- **Round walls show their courses** (`c.ring`), by themselves. Sails and cloth: plain or in broad stripes.
+- **Light:** `lamp_light` burns from half past six; its reach says how far off it still lights (a range of 26 m: over 230 m). Voxels of the roles `lamp`, `ember`, `glow` shine in the far body too.
+- **What moves, moves:** steam, drops and smoke as a `node` part (particles, a shader), never as hanging blocks.
 
 ## Steps
 A riser is **one voxel (0.125 m)**, at least one voxel deep, better 1.5. Two voxels (0.25 m) are his limit on paper and hold him in the living physics. A gap to walk through is 0.75 m wide and 1.75 m high.
@@ -58,7 +67,7 @@ godot --headless --path game --script res://tests/wild/test_place_bodies.gd -- k
 godot --headless --fixed-fps 60 --path game --script res://tests/wild/test_place_bodies_walk.gd -- kinds=windmill   (the hero's own body: to the spot, each thing, inside, round it; 15 s a kind)
 godot --headless --path game --script res://tests/wild/test_place_bodies_stand.gd    (env Y_BODIES=windmill: by keys in the living country; minutes, 4 GB)
 ```
-The studio draws three quarters, a man's eyes at the spot, and 80 m off (can one tell what it is?). The test holds each body to: its row; bounds of size; same seed the same, three seeds three bodies; a man can walk up and stand at each thing; every choice of its card has its thing or stands in `by_card`; what is done is seen; people and beasts have their place; on a slope nothing hangs; it lies off the road. Its own planted faults are caught (PB10).
+The studio draws three quarters, a man's eyes at the spot, and 80 m off (can one tell what it is?). `lands=own sheet=1 hours=day,dusk`: one contact sheet a kind, on two lands that name it, sun, sky and lamps as the game's own rig has them at that hour (dusk is 19:30). `lands=own seeds=8`: eight seeds on one land from the same side, the sheet the lead judges by: eight plans, not one plan in eight colours. The test holds each body to: its row; bounds of size; same seed the same, three seeds three bodies; a man can walk up and stand at each thing; every choice of its card has its thing or stands in `by_card`; what is done is seen; people and beasts have their place; on a slope nothing hangs; it lies off the road. Its own planted faults are caught (PB10).
 
 ## How it stands in the world
 `PoiBody.site` lays it on the ground (sixteen ways tried, the evenest, its back to the wild), `PoiBodyStand` grows it on a worker as a player comes near: its own mesh to 110 m, half-metre cells beyond, solid within 160 m, the same with no display. It tells the ground it holds as the design's sites do (`PoiBody.keep_of`: `keep_rects`, `keep_clear`), and the woods and nature's set pieces keep off it. A place within 20 m of a dungeon's mouth (`design.entrances`) gets none: DB's mouth is its body. Kept by a save through what it is grown from: the seed, the store's marks, the days.
