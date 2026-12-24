@@ -88,9 +88,6 @@ enum EventKind : u16 {
     // A siege in the history (cloud U; politics.model living): laid by actors[0] before a town of actors[1] (its war the cause), and
     // lifted: subkind SiegeEnd, the laying its cause. A town taken needs no lifting (EK_SETTLEMENT_CAPTURED).
     EK_SIEGE_LAID, EK_SIEGE_LIFTED,
-    // Grain sent by a ruler to a town of the realm whose bread stands at the ceiling (relief_day, §20.21; economy.model living): place =
-    // the hungry town, actors = {it, the town the grain leaves, the ruler, the cart}, subkind = ReliefStep, payload = {measures, days on the road}.
-    EK_RELIEF,
     // A player's place (places.cpp, SIM_CONTRACT §20.19; only where a player founded one): actors = {household or
     // founder, the settlement it came from / goes to / that helped, the place}, subkind = PlaceReason (came, left) or
     // CaravanHazard (raided), causes[0] = what drove them.
@@ -98,9 +95,12 @@ enum EventKind : u16 {
     // The founder met the robbers of his place while they were there (PLA_ANSWER): causes[0] = the raid, payload = {food
     // kept, permille of what they had taken}.
     EK_PLACE_HELD,
+    // Grain sent by a ruler to a town of the realm whose bread stands at the ceiling (relief_day, §20.21; economy.model living): place =
+    // the hungry town, actors = {it, the town the grain leaves, the ruler, the cart}, subkind = ReliefStep, payload = {measures, days on the road}.
+    EK_RELIEF,
     EK_COUNT
 };
-static_assert(EK_COLONY_JOINED == 46 && EK_DEED == 47 && EK_PLAYER_LEFT == 103 && EK_CARAVAN_DELAYED == 104 && EK_SIEGE_LIFTED == 106 && EK_PLACE_FOUNDED == 107 && EK_PLACE_HELD == 112, "EventKind numbering (§6.12)");
+static_assert(EK_COLONY_JOINED == 46 && EK_DEED == 47 && EK_PLAYER_LEFT == 103 && EK_CARAVAN_DELAYED == 104 && EK_SIEGE_LIFTED == 106 && EK_PLACE_FOUNDED == 107 && EK_PLACE_HELD == 112 && EK_RELIEF == 113, "EventKind numbering (§6.12)");
 // §10.1 DeedKind (u16, append-only). Kinds 35-40 have no judgement rows yet (DIALOGUE, M4).
 enum DeedKind : u16 {
     DK_NONE = 0, DK_KILL, DK_WOUND, DK_ASSAULT, DK_THEFT, DK_ARSON, DK_VANDALISM, DK_TRESPASS, DK_RESCUE, DK_HEAL,
