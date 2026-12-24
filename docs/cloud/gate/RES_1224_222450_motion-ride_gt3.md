@@ -1,11 +1,11 @@
-# Result 1224_222450_motion-ride_gt3 (part, 2 to come, 22:33 UTC, by GT3)
+# Result 1224_222450_motion-ride_gt3 (part, 2 to come, 22:34 UTC, by GT3)
 - branch: claude/prod-motion-ride @ 67e29b015; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 test_horse_river_country is GT10's, which had begun it (RES_1224_222450_motion-ride_gt10.md). 1224_222820_motion-ride is this same list on the same sha.
 
 **test_dismount_hillside: 9 of 9, the plant too. The lift in `_room_at` is what it took.**
 
-**test_saddle_pass, 63 of 72 (run with --fixed-fps 60, as its head says).** Every cut lands. Red are 8 rows of one kind: **he stands 0.25 m lower and she passes with him on her left:** at 0.8 m all four, at 1.0 and 1.2 m those pressed 0.9 and 2.3 m before; as it is told the steel is 0.12 to 0.19 m off him, 0.10 allowed. On her right on low ground, and on either side level or 0.2 m higher, all are green, most with the blade in him. The ninth is the plant: by the old rule the blade is over his head at 0 of 24.
+**test_saddle_pass, 63 of 72 (run with --fixed-fps 60, as its head says).** Every cut lands. Red are 8 rows of one kind: **he stands 0.25 m lower and she passes with him on her left:** at 0.8 m all four, at 1.0 and 1.2 m those pressed 0.9 and 2.3 m before; as it is told the steel is 0.12 to 0.19 m off him, 0.10 allowed. On her right on low ground, and on either side level or 0.2 m higher, all are green, most with the blade in him. The ninth is the plant: by the old rule the blade is over his head at 0 of 24. **It asks only the right side (-0.8, -1.0, -1.2), where the new rule has no fault either;** with the left side in it, it would show whether the old rule was worse there, or whether the 8 rows are an older miss that `looks_on` does not reach. From the source, not tried.
 
 2 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
