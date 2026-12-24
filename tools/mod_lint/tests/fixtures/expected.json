@@ -3818,6 +3818,8 @@
      "prompts": {
       "mount": "Mount Bramble",
       "dismount": "Dismount",
+      "dismount_at": "Dismount at {place}",
+      "rein_in": "Rein in at {place}",
       "fight": "You cannot fight from a riding saddle. Dismount, or buy a war saddle at Harrow's Stable.",
       "on_foot": "Not from the saddle. Dismount first.",
       "no_room": "There is no room to dismount here.",
@@ -7387,6 +7389,8 @@
      "prompts": {
       "mount": "Mount Bramble",
       "dismount": "Dismount",
+      "dismount_at": "Dismount at {place}",
+      "rein_in": "Rein in at {place}",
       "fight": "You cannot fight from a riding saddle. Dismount, or buy a war saddle at Harrow's Stable.",
       "on_foot": "Not from the saddle. Dismount first.",
       "no_room": "There is no room to dismount here.",
@@ -12930,6 +12934,8 @@
      "prompts": {
       "mount": "Mount Bramble",
       "dismount": "Dismount",
+      "dismount_at": "Dismount at {place}",
+      "rein_in": "Rein in at {place}",
       "fight": "You cannot fight from a riding saddle. Dismount, or buy a war saddle at Harrow's Stable.",
       "on_foot": "Not from the saddle. Dismount first.",
       "no_room": "There is no room to dismount here.",
@@ -14301,6 +14307,8 @@
      "prompts": {
       "mount": "Mount Bramble",
       "dismount": "Dismount",
+      "dismount_at": "Dismount at {place}",
+      "rein_in": "Rein in at {place}",
       "fight": "You cannot fight from a riding saddle. Dismount, or buy a war saddle at Harrow's Stable.",
       "on_foot": "Not from the saddle. Dismount first.",
       "no_room": "There is no room to dismount here.",
@@ -16759,6 +16767,8 @@
      "prompts": {
       "mount": "Mount Bramble",
       "dismount": "Dismount",
+      "dismount_at": "Dismount at {place}",
+      "rein_in": "Rein in at {place}",
       "fight": "You cannot fight from a riding saddle. Dismount, or buy a war saddle at Harrow's Stable.",
       "on_foot": "Not from the saddle. Dismount first.",
       "no_room": "There is no room to dismount here.",

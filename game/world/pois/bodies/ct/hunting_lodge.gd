@@ -4,22 +4,24 @@ extends RefCounted
 ## poacher's cage on its chain (it swings; what is in it follows content.gore). Differs by side, length, porch, trophies.
 
 const B := preload("res://world/pois/bodies/ct/ct_bodies.gd")
+const Y := preload("res://world/pois/bodies/ct/ct_yard.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var s := -1 if c.r01() < 0.5 else 1
-	var w := c.rint(66, 78)
-	var x0 := -s * 18 - w / 2
-	var z0 := -66
-	var z1 := -22
-	var hv := 25
+	var w := c.rint(56, 82)
+	var x0 := clampi(-s * c.rint(2, 26) - w / 2, -86, 86 - w)
+	var z1 := c.rint(-30, -14)
+	var z0 := z1 - c.rint(38, 52)
+	var hv := c.rint(23, 30)
+	var porch := c.r01() < 0.6
 	var h := B.house(c, x0, z0, x0 + w, z1, hv, {"walls": "log", "roof": "gable", "gable": "logwall", "leaf": "open" if B.lived_in(c) else "shut",
-		"windows": [["s", x0 + 14, 3], ["s", x0 + w - 14, 3], ["n", x0 + 12, 2], ["n", x0 + w - 12, 2], ["w", -44, 3], ["e", -44, 3]]})
+		"windows": [["s", x0 + 14, 3], ["s", x0 + w - 14, 3], ["n", x0 + 12, 2], ["n", x0 + w - 12, 2], ["w", (z0 + z1) / 2, 3], ["e", (z0 + z1) / 2, 3]]})
 	var mx := x0 + w / 2
 	# a porch on four trunks
-	for px: int in [-16, -8, 8, 16]:
+	for px: int in ([-16, -8, 8, 16] if porch else []):
 		B.box(c, "bark", mx + px, 0, z1 + 14, mx + px + 1, 20, z1 + 15)
-	for t in 15:
+	for t in (15 if porch else 0):
 		B.box(c, "roof", mx - 20, 24 - t / 4, z1 + 1 + t, mx + 21, 25 - t / 4, z1 + 1 + t)
 	B.bands(c, "plank", mx - 18, 0, z1 + 1, mx + 18, 0, z1 + 16, 1)
 	antlers(c, Vector3(mx, 21, z1 + 2), Vector3(1, 0, 0), 7)
@@ -37,25 +39,66 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	B.shelf(c, mx - 24, mx - 12, 14, z0 + 2, [PoiCanvas.METAL, "bone", "hide", "feather"])
 	for q2 in c.rint(2, 3):
 		antlers(c, Vector3(mx - 20 + q2 * 20, 18, z0 + 3 if q2 != 1 else z0 + 6), Vector3(1, 0, 0), 5)
-	B.box(c, "hide", mx - 9, 1, z0 + 20, mx + 8, 1, z0 + 34)      # a bearskin
-	B.box(c, "hide", mx - 2, 1, z0 + 35, mx + 1, 2, z0 + 37)
+	B.box(c, "hide", mx - 9, 1, z0 + 17, mx + 8, 1, z0 + 28)      # a bearskin
+	B.box(c, "hide", mx - 2, 1, z0 + 29, mx + 1, 1, z0 + 31)
 	if PoiBody.did(spec, "gift"):
 		B.box(c, "straw", mx + 7, 1, z1 + 2, mx + 10, 3, z1 + 4)
 	B.at(c, "act:gift", c.cx + mx + 3, c.gy, c.cz + z1 + 21)
 	B.way_in(c, [Vector3i(mx, 0, z1 + 24), Vector3i(mx, 1, z1 + 8), Vector3i(mx, 1, z1 - 1), Vector3i(mx, 1, z0 + 30)])
 	B.at(c, "enter", c.cx + mx, c.gy + 1, c.cz + z1)
 	B.at(c, "stand:talk", c.cx + mx, c.gy + 1, c.cz + z1 + 8)
-	B.at(c, "person:night", c.cx + mx - 4, c.gy + 1, c.cz + z0 + 16)
+	B.at(c, "person:night", c.cx + mx, c.gy + 1, c.cz + z0 + 14)
 	c.add_struct(c.cx + x0 - 3, c.cz + z0 - 3, c.cx + x0 + w + 3, c.cz + z1 + 16, c.gy, c.gy + int(h["top"]))
-	_kennel(c, s * 56, 6, s)
-	_rack(c, -s * 50, 22)
-	_poacher(c, s * 22, 68, spec)
+	match c.rint(0, 3):                    # what the lords before added: a watch tower, a wing for guests, a store
+		0: _watch(c, x0 - 9 if x0 > -64 else x0 + w + 9, z0 + 10, c.rint(44, 60))
+		1:
+			if x0 + w < 58:
+				B.house(c, x0 + w + 1, z0 + 6, x0 + w + 27, mini(z1 + 22, 6), 20, {"walls": "log", "gable": "logwall", "shut_up": true, "leaf": "shut"})
+			else:
+				B.house(c, x0 - 27, z0 + 6, x0 - 1, mini(z1 + 22, 6), 20, {"walls": "log", "gable": "logwall", "shut_up": true, "leaf": "shut"})
+		2: B.annex(c, x0 - 15 if x0 > -70 else x0 + w + 1, z0 + 6, x0 - 1 if x0 > -70 else x0 + w + 15, z1 - 8, 14, -1 if x0 > -70 else 1, "logwall")
+	var ks := s if c.r01() < 0.6 else -s
+	var k := Y.spot_for(c, spec, 20, 28)
+	if k.x > 900 or absi(k.x) < 24:
+		k = Vector2i(ks * 60, c.rint(10, 34))
+	ks = 1 if k.x > 0 else -1
+	_kennel(c, k.x + ks * 7, k.y, ks, B.done(spec, "hounds"))
+	var rk := Y.spot_for(c, spec, 17, 8, -10)
+	if rk.x < 900:
+		_rack(c, rk.x, rk.y)
+	var po := Y.spot_for(c, spec, 16, 6, 20)
+	if po.x > 900:
+		po = Vector2i(s * 22, 68)
+	_poacher(c, po.x, po.y, spec)
 	# the gate: two posts and a lintel of antler
+	if c.r01() < 0.55:
+		_gate(c)
+	var pd := Y.spot_for(c, spec, 4, 4, 0)
+	B.at(c, "person:day", c.cx + (pd.x if pd.x < 900 else -s * 24), c.gy, c.cz + (pd.y if pd.x < 900 else 36))
+	Y.about(c, spec, c.rint(2, 5), ["woodpile", "well", "boulder", "stump", "thorn", "wreck", "hayrick", "trough", "bench", "grindstone", "stones", "fence"])
+
+
+static func _gate(c: PoiCanvas) -> void:
 	for gp: int in [-14, 14]:
 		B.box(c, "timber", gp, 0, 76, gp + 1, 26, 77)
 	B.box(c, "timber", -16, 24, 76, 17, 26, 77)
 	antlers(c, Vector3(0, 27, 77), Vector3(1, 0, 0), 9)
-	B.at(c, "person:day", c.cx - s * 24, c.gy, c.cz + 36)
+
+
+## A tower of trunks to see the drive from: closed below, open under its roof.
+static func _watch(c: PoiCanvas, x: int, z: int, hv: int) -> void:
+	for q: Array in [[-7, -7], [6, -7], [-7, 6], [6, 6]]:
+		B.box(c, "bark", x + q[0], 0, z + q[1], x + q[0] + 1, hv, z + q[1] + 1)
+	B.bands(c, "logwall", x - 6, 0, z - 6, x + 6, 16, z + 6, 2)
+	for y: int in [hv - 18, hv - 10]:
+		B.box(c, "timber", x - 8, y, z - 8, x + 8, y, z + 8)
+	B.cut(c, x - 6, hv - 10, z - 6, x + 6, hv - 10, z + 6)
+	for t in 10:
+		B.box(c, "roof", x - 10 + t, hv + t, z - 10 + t, x + 10 - t, hv + t, z + 10 - t)
+	for r2 in range(2, hv - 18, 3):
+		B.box(c, "timber", x - 2, r2, z + 8, x + 2, r2, z + 8)
+	for e: int in [-3, 3]:
+		B.box(c, "timber", x + e, 0, z + 8, x + e, hv - 17, z + 8)
 
 
 ## Antlers spread along `dir` from a skull at `p`.
@@ -70,7 +113,12 @@ static func antlers(c: PoiCanvas, p: Vector3, dir: Vector3, n: int) -> void:
 			B.rod(c, "bone", b, b + Vector3(0, n * 0.55, 0), 1)
 
 
-static func _kennel(c: PoiCanvas, x: int, z: int, s: int) -> void:
+static func _kennel(c: PoiCanvas, x: int, z: int, s: int, fed: bool) -> void:
+	B.at(c, "act:hounds", c.cx + x - s * 32, c.gy, c.cz + z)
+	if fed:
+		for q4 in 3:
+			c.disc("timber", c.cx + x - s * 21, c.cz + z - 16 + q4 * 11, 2.4, c.gy, c.gy + 1, 1)
+			B.box(c, "bone", x - s * 21 - 1, 2, z - 16 + q4 * 11, x - s * 21 + 1, 2, z - 15 + q4 * 11)
 	for q in 3:
 		var z0 := z - 24 + q * 13
 		B.bands(c, "plank", x - 8, 0, z0, x + 8, 8, z0 + 12, 2)

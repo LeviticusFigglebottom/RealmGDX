@@ -3748,6 +3748,19 @@
    "collections": []
   },
   {
+   "id": "surfacing.place_weather",
+   "match": "surfacing/place_weather.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "map",
+     "required": [
+      "say"
+     ]
+    }
+   ]
+  },
+  {
    "id": "surfacing.bodies",
    "match": "surfacing/bodies/*.json",
    "collections": [

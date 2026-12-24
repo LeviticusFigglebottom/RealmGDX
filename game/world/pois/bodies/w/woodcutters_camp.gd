@@ -12,19 +12,24 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var side := 1.0 if c.r01() < 0.5 else -1.0
 	D.patch(c, "straw", side * 4.6, -2.2, 3.4, 2.2)          # sawdust
 	_sawpit(c, side * 4.6, -2.2)
-	_sheers(c, side * 9.6, 3.2, side)
+	if D.of_seed(spec, 11) < 0.6:
+		_sheers(c, side * 9.6, c.rrange(1.6, 4.4), side)
 	if c.r01() < 0.5:
-		D.put(c, "hut", -side * 6.4, -6.6, 0, {"w": 5.4, "d": 4.0, "h": 2.3, "walls": "log", "chimney": true, "windows": 2})
+		D.put(c, "hut", -side * 6.4, -6.6, 0, {"w": c.rrange(4.4, 7.0), "d": c.rrange(3.4, 4.6), "h": c.rrange(2.1, 3.9), "walls": "log", "chimney": true, "windows": 2, "roof": "gable" if c.r01() < 0.6 else "hip"})
 	else:
-		for q in 2:
-			D.put(c, "lean_to", -side * (4.2 + float(q) * 4.4), -7.0, 0, {"w": 3.6, "d": 2.6, "h": 2.2})
+		for q in c.rint(1, 3):
+			D.put(c, "lean_to", -side * (2.4 + float(q) * 4.0), -7.0 - 1.4 * float(q % 2), 0, {"w": 3.6, "d": 2.6, "h": 2.2})
 	D.put(c, "fire", -side * 4.4, -1.6)
 	for a: float in [0.5, 2.6, 4.4]:
 		var p := Vector2(-side * 4.4 + cos(a) * 1.8, -1.6 + sin(a) * 1.6)
 		c.taper("bark", Vector3(c.vi(p.x - 0.6), c.gy + 1, c.vk(p.y)), Vector3(c.vi(p.x + 0.6), c.gy + 1, c.vk(p.y)), 1.7, 1.6)
 	_boards(c, side * 5.0, -7.6, spec)
-	_cordwood(c, -side * 9.8, 2.0, 5.0, spec)
+	if D.of_seed(spec, 12) < 0.7:
+		_cordwood(c, -side * 9.8, 2.0, c.rrange(3.0, 6.0), spec)
+	else:
+		D.put(c, "logpile", -side * 9.4, 1.6, 1, {"len": 4.4, "rows": 4})
 	_cordwood(c, -side * 6.6, 6.4, 3.5, spec)
+	D.own_thing(c, spec, [Vector2(-side * 10.4, 6.6), Vector2(side * 9.6, 7.8), Vector2(side * 10.4, -5.6), Vector2(-side * 11.2, -3.6)])
 	_block(c, -side * 6.8, 3.2)
 	c.take(-side * 3.0, 7.2, 2.4, 0.9)                         # the lines he walks: to the stacks, to the pit
 	c.take(side * 2.6, 4.0, 1.9, 3.0)
@@ -67,15 +72,16 @@ static func _sawpit(c: PoiCanvas, x: float, z: float) -> void:
 		D.box(c, D.METAL, x + 0.1, 0.5, z, x + 0.35, 3.0, z + 0.125)
 		for y: float in [0.375, 3.0]:
 			D.box(c, "timber", x + 0.1, y, z - 0.375, x + 0.35, y + 0.125, z + 0.5)
+	var hv := 3.0 + 0.375 * float(c.rint(0, 4))
 	for sx2: float in [-3.1, 3.0]:
 		for sz2: float in [-1.6, 1.5]:
-			D.rod(c, "timber", Vector3(x + sx2, 0.0, z + sz2), Vector3(x + sx2, 3.6, z + sz2), 2)
+			D.rod(c, "timber", Vector3(x + sx2, 0.0, z + sz2), Vector3(x + sx2, hv, z + sz2), 2)
 	if c.state != "ruined":
 		for t in 11:
 			var hw := 2.1 - float(t) * 0.2
-			D.box(c, "roof", x - 3.5, 3.6 + float(t) * 0.15, z - hw, x + 3.5, 3.85 + float(t) * 0.15, z + hw)
-		D.cut(c, x - 3.0, 3.6, z - 1.5, x + 3.0, 3.9, z + 1.5)
-	c.add_struct(c.vi(x - 3.5), c.vk(z - 2.1), c.vi(x + 3.5), c.vk(z + 2.1), c.gy, c.vy(5.4), 0.6)
+			D.box(c, "roof", x - 3.5, hv + float(t) * 0.15, z - hw, x + 3.5, hv + 0.25 + float(t) * 0.15, z + hw)
+		D.cut(c, x - 3.0, hv, z - 1.5, x + 3.0, hv + 0.3, z + 1.5)
+	c.add_struct(c.vi(x - 3.5), c.vk(z - 2.1), c.vi(x + 3.5), c.vk(z + 2.1), c.gy, c.vy(hv + 1.8), 0.6)
 	c.take(x, z, 3.6, 2.2)
 
 
@@ -84,12 +90,13 @@ static func _sheers(c: PoiCanvas, x: float, z: float, side: float) -> void:
 	if c.state == "ruined":
 		D.rod(c, "deadwood", Vector3(x, 0.0, z - 3.0), Vector3(x, 0.125, z + 3.0), 1)
 		return
-	var head := Vector3(x, 6.0, z)
+	var hh := 4.75 + 0.5 * float(c.rint(0, 4))
+	var head := Vector3(x, hh, z)
 	for s: float in [-1.0, 1.0]:
 		D.rod(c, "timber", Vector3(x, 0.0, z + s * 2.2), head, 2)
 	D.rod(c, "rope", head, Vector3(x + side * 3.4, 0.0, z), 1)
-	D.box(c, D.METAL, x - 0.125, 5.4, z - 0.125, x + 0.25, 5.875, z + 0.25)
-	D.rod(c, "rope", Vector3(x, 2.4, z), Vector3(x, 5.5, z), 1)
+	D.box(c, D.METAL, x - 0.125, hh - 0.6, z - 0.125, x + 0.25, hh - 0.125, z + 0.25)
+	D.rod(c, "rope", Vector3(x, 2.4, z), Vector3(x, hh - 0.5, z), 1)
 	c.taper("bark", Vector3(c.vi(x), c.vy(2.1), c.vk(z - 1.9)), Vector3(c.vi(x), c.vy(2.1), c.vk(z + 1.9)), 2.4, 2.0)
 	for q in 2:
 		c.taper("bark", Vector3(c.vi(x - side * 1.5) + q * 5, c.gy + 2, c.vk(z - 2.4)), Vector3(c.vi(x - side * 1.5) + q * 5, c.gy + 2, c.vk(z + 2.4)), 2.4, 2.1)

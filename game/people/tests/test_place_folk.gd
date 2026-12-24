@@ -7,7 +7,7 @@ extends SceneTree
 ##   PF4  words of the data only: poses, props, roles; the hours of a day do not overlap; nobody is at two spots
 ##   PF5  quiet places stay quiet: never more than the kind's own number, guests come on some days and not on all
 ##   PF6  who died or moved stays gone, tomorrow as well; the check bites: without the place's memory he is there
-##   PF7  a storm drives him in, a drizzle does not; in a ruin nobody lives
+##   PF7  a storm drives him in, rain does not (PoiSky.gone_in); in a ruin nobody lives
 ##   PF8  over the grown body there is a way on foot between all the spots its people go to, in and out as well, on a slope too;
 ##        the check bites: a wall round one of them, and there is none
 ##   godot --headless --path game --script res://people/tests/test_place_folk.gd
@@ -119,9 +119,9 @@ func _initialize() -> void:
 	_ok("PF6", base.any(func(p: Dictionary) -> bool: return p["slot"] == "miller"), "the check bites: without that memory he is there")
 
 	var out := Folk.at_hour(mill, 9.0)
-	var storm := Folk.at_hour(mill, 9.0, {"storm": true})
-	var wet := Folk.at_hour(mill, 9.0, {"rain": 0.2})
-	_ok("PF7", out["spot"] != "" and storm["spot"] == "" and storm["where"] != "" and wet["spot"] == out["spot"], "a storm drives him in, a drizzle does not", str(storm["where"]))
+	var storm := Folk.at_hour(mill, 9.0, {"acts": true, "storm": true, "state": "storm"})
+	var wet := Folk.at_hour(mill, 9.0, {"acts": true, "wet": 1, "falls": "rain", "state": "rain"})
+	_ok("PF7", out["spot"] != "" and storm["spot"] == "" and storm["where"] != "" and wet["spot"] == out["spot"], "a storm drives him in, rain does not", str(storm["where"]))
 	_ok("PF7", Folk.at_hour(mill, 2.0)["spot"] == "" and Folk.at_hour(mill, 2.0)["where"] != "", "at night he is asleep somewhere", str(Folk.at_hour(mill, 2.0)["where"]))
 	_ok("PF7", Folk.of(place("windmill", "country:7", 5, 3, {"state": "ruined"})).is_empty(), "nobody lives in a ruin")
 	_ok("PF7", Folk.at_hour(mill, 6.0, {}, ["person:miller"])["spot"] == "person:miller", "a body without a work spot has him where he is known")

@@ -8,6 +8,7 @@ extends "res://tests/wild/test_place_bodies_stand.gd"
 ##   FW5  F5, F9: the same person
 ##   FW6  one who died there is gone, today, tomorrow and after a load; the others are as they were
 ##   FW7  no SCRIPT ERROR
+##   FW8  a storm sends him in; when it clears he is out again
 ## Env: Y_COUNTRY_SEED (5), Y_BODIES=<kind,kind> (default windmill,spore_shrine,sulfur_vent)
 ## Run: godot --headless --path game --script res://tests/wild/test_place_folk_walk.gd   (some minutes)
 
@@ -35,7 +36,9 @@ func _clock_to(p: Variant, hour: float) -> void:
 func _met(pl: ValleyPlaces, id: String) -> Dictionary:
 	var out := {}
 	for pid: String in pl.bodies.people_of(id):
-		out[pid] = pl.bodies._people._people[pid]["person"]
+		var who: Dictionary = pl.bodies._people._people[pid]["person"].duplicate()
+		who.erase(&"climate")                              # what he puts on is the day's
+		out[pid] = who
 	return out
 
 
@@ -45,6 +48,7 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	await _clock_to(p, 9.1)
 	var at: Vector3 = pl.plan_row(id)["pos"]
 	await _stand_near(p, at, float(pl.bodies.rows[id]["lie"]["yaw"]), 30.0)
+	v.set_live_weather("clear")
 	if not await _up(p, pl, id):
 		_gate("FW1 " + kind, false, "its body stands")
 		return
@@ -52,7 +56,7 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	var live := "%s/%s" % [id, Folk.doc()["kinds"][kind]["live"][0]]
 	var one := _met(pl, id)
 	var who: Dictionary = one.get(live, {})
-	_gate("FW1 " + kind, not who.is_empty() and String(who[&"culture"]) == String(pl.bodies.rows[id]["culture"]), "somebody lives there, of the land's people", str(one.keys()))
+	_gate("FW1 " + kind, not who.is_empty() and String(who[&"culture"]) == String(pl.bodies.rows[id]["culture"]), "somebody lives there, of the land's people", "%s, sky %s" % [one.keys(), pl.bodies.sky_at(id).get("state")])
 	if who.is_empty():
 		return
 	await _come(p, at)
@@ -69,6 +73,19 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	await p.close_all()
 	_gate("FW2 " + kind, pr.ends_with("Speak with " + title) and card.contains(String(pl.wp.places[kind]["line"]).left(30)), "he is come up to and spoken to",
 		"%.1f m off, '%s'" % [v.player_actor.global_position.distance_to(to), pr])
+	# A storm sends him in, on foot; it clears, and he is out again.
+	v.set_live_weather("storm")
+	var left := false
+	for q in 400:
+		await p.frames(3)
+		if not pl.bodies._up[id]["folk"].has(live) or bool(pl.bodies._up[id]["folk"][live]["leaves"]):
+			left = true
+			break
+	var storm: Dictionary = pl.bodies.sky_at(id)
+	v.set_live_weather("clear")
+	await p.frames(120)
+	_gate("FW8 " + kind, left == PoiSky.gone_in(kind, storm) and left and pl.bodies._up[id]["folk"].has(live) and not bool(pl.bodies._up[id]["folk"][live]["leaves"]),
+		"a storm sends him in, and he comes back out", "storm: %s, %s" % [storm.get("state"), "went" if left else "stayed"])
 	# To shortly before his next spot; then the hour goes on in small steps, as a clock does, till he has turned to it, and stands
 	# still while he walks. His place is read at every look.
 	var hooks: Array = (pl.bodies.made_of(id)["hooks"] as Array).map(func(h: Dictionary) -> String: return String(h["kind"]))

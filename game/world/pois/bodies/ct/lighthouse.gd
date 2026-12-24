@@ -4,6 +4,7 @@ extends RefCounted
 ## limewash, and the side the house stands on. The shutter round the lamp turns (mover "shutter") while it is kept.
 
 const B := preload("res://world/pois/bodies/ct/ct_bodies.gd")
+const Y := preload("res://world/pois/bodies/ct/ct_yard.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
@@ -11,14 +12,14 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var hv := c.rint(96, 112)
 	var side := -1 if c.r01() < 0.5 else 1
 	var white := c.r01() < 0.6
-	var tx := -side * 14
-	var tz := -8
+	var tx := -side * c.rint(12, 34)
+	var tz := c.rint(-30, 0)
 	var ci := c.cx + tx
 	var ck := c.cz + tz
 	# the rock it stands on: low ledges a man walks up
 	for q in 7:
 		var a := c.rrange(PI * 1.12, PI * 1.88)
-		var rr := c.rrange(38.0, 54.0)
+		var rr := c.rrange(40.0, 60.0)
 		B.lump(c, "rubble", Vector3(cos(a) * rr, -2, sin(a) * rr - 6.0), Vector3(c.rrange(6, 12), c.rrange(4, 8), c.rrange(6, 11)), 0.35)
 	# the shaft, narrowing as it rises
 	var r0 := 23.0
@@ -45,21 +46,32 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		var a2 := float(s) * 2.1 + 0.6
 		for d in range(12, 25):
 			c.clear(ci + int(cos(a2) * d) - 1, c.gy + s * 26 + 6, ck + int(sin(a2) * d) - 1, ci + int(cos(a2) * d) + 1, c.gy + s * 26 + 12, ck + int(sin(a2) * d) + 1)
-	_house(c, side, spec)
+	var toward := c.rint(0, maxi(absi(tx) - 12, 0))
+	B.shifted(c, -side * toward, c.rint(-24, 14), func() -> void: _house(c, side, spec))
 	# the yard: a path of flat stones, oil, a boat hook and coils, the fog bell on its post
 	B.path(c, spec, tx, 4, tz + 28, 70, "path", 5, 1)
-	for q2 in c.rint(2, 3):
-		B.barrel(c, side * (55 + q2 * 7), 15 + c.rint(0, 2))
-	var bx := -side * 40
-	B.box(c, "timber", bx, 0, 34, bx + 1, 20, 35)
-	B.box(c, "timber", bx - 6, 20, 34, bx + 7, 21, 35)
-	B.rod(c, "timber", Vector3(bx + 1, 13, 34), Vector3(bx + 6, 20, 34))
-	var bell := B.mover(c, "bell", c.at_m(c.cx + bx - 4, c.gy + 20, c.cz + 34), Vector2(0.7, 0.7), 1.4, B.swing(c, 3.0))
-	var t := B.hang_top(bell)
-	bell.fill("rope", bell.cx, t - 1, bell.cz, bell.cx, t, bell.cz)
-	bell.cone(PoiCanvas.BRIGHT, bell.cx, bell.cz, t - 5, 5, 3.0, 1.2)
-	bell.fill(PoiCanvas.METAL, bell.cx, t - 7, bell.cz, bell.cx, t - 5, bell.cz)
-	B.at(c, "stand:bell", c.cx + bx - 4, c.gy, c.cz + 41)
+	var carried := B.done(spec, "oil")
+	var o := Y.spot_for(c, spec, 13, 5, 0)
+	if o.x > 900:
+		o = Vector2i(side * 50, 50)
+	for q2 in 3:
+		if carried:                      # emptied: on its side
+			B.limb(c, "plank", Vector3(o.x - 8 + q2 * 8, 2, o.y - 3), Vector3(o.x - 8 + q2 * 8, 2, o.y + 3), 2.4, 2.4)
+		else:
+			B.barrel(c, o.x - 8 + q2 * 8, o.y + c.rint(-1, 1))
+	var to := Y.beside(spec, o, 12, 4)
+	B.at(c, "act:oil", c.cx + to.x, c.gy, c.cz + to.y)
+	var bp := Y.spot_for(c, spec, 9, 5, -10)
+	if bp.x < 900:
+		B.box(c, "timber", bp.x, 0, bp.y, bp.x + 1, 20, bp.y + 1)
+		B.box(c, "timber", bp.x - 6, 20, bp.y, bp.x + 7, 21, bp.y + 1)
+		B.rod(c, "timber", Vector3(bp.x + 1, 13, bp.y), Vector3(bp.x + 6, 20, bp.y))
+		var bell := B.mover(c, "bell", c.at_m(c.cx + bp.x - 4, c.gy + 20, c.cz + bp.y), Vector2(0.7, 0.7), 1.4, B.swing(c, 3.0))
+		var t := B.hang_top(bell)
+		bell.fill("rope", bell.cx, t - 1, bell.cz, bell.cx, t, bell.cz)
+		bell.cone(PoiCanvas.BRIGHT, bell.cx, bell.cz, t - 5, 5, 3.0, 1.2)
+		bell.fill(PoiCanvas.METAL, bell.cx, t - 7, bell.cz, bell.cx, t - 5, bell.cz)
+	Y.about(c, spec, c.rint(1, 4), ["boat", "line", "rack", "woodpile", "boulder", "shed", "butt", "pole", "coop", "bench", "stones", "bed"])
 	c.add_struct(ci - 24, ck - 24, ci + 24, ck + 24, c.gy, c.gy + hv, 0.7)
 
 
@@ -113,7 +125,7 @@ static func _lamp(c: PoiCanvas, ci: int, ck: int, hv: int, sides: int, spec: Dic
 	c.disc(PoiCanvas.METAL, ci, ck, 4.4, y + 6, y + 6, 1)
 	if B.lived_in(c):
 		c.disc("ember", ci, ck, 3.0, y + 7, y + 7, 1)
-		c.disc("lamp", ci, ck, 2.2, y + 8, y + 10, 1)
+		c.disc("lamp", ci, ck, 3.6, y + 8, y + 13, 1)
 		c.flame(c.at_m(ci, y + 9, ck), 1.5)
 		B.lit(c, c.at_m(ci, y + 11, ck), "candle5", 3.2, 26.0)
 		var sh := B.mover(c, "shutter", c.at_m(ci, y + 20, ck), Vector2(1.2, 1.2), 2.2, {"motion": "turn", "rate": TAU / 14.0, "axis": Vector3.UP, "when": "night"})
@@ -129,22 +141,23 @@ static func _lamp(c: PoiCanvas, ci: int, ck: int, hv: int, sides: int, spec: Dic
 
 
 static func _house(c: PoiCanvas, side: int, spec: Dictionary) -> void:
-	var x0 := 14 if side > 0 else -62
-	var h := B.house(c, x0, -26, x0 + 48, 10, 21, {"walls": "stone", "windows": [["n", x0 + 14, 2], ["s", x0 + 40, 2]], "roof": "gable", "gable": "stone",
+	var w := c.rint(36, 52)
+	var x0 := 14 if side > 0 else -14 - w
+	var h := B.house(c, x0, -26, x0 + w, 10, c.rint(20, 26), {"walls": "stone", "windows": [["n", x0 + 14, 2], ["s", x0 + w - 7, 2]], "roof": "gable" if c.r01() < 0.6 else "hip", "gable": "stone", "leaf_side": 1,
 		"leaf": "open" if B.lived_in(c) else "shut"})
-	B.hearth(c, x0 + 30, -23, int(h["top"]))
+	B.hearth(c, x0 + w - 14, -23, int(h["top"]))
 	B.bed(c, x0 + 4, -22)
-	B.table(c, x0 + 34, -8)
-	B.stool(c, x0 + 30, -6)
-	B.shelf(c, x0 + 4, x0 + 14, 14, -23, ["lamp", "bone", "cloth", PoiCanvas.METAL])
-	B.box(c, "canvas", x0 + 35, 7, -7, x0 + 38, 7, -4)      # the log he keeps of ships
-	B.at(c, "stand:talk", c.cx + x0 + 24, c.gy + 1, c.cz - 4)
-	B.at(c, "person:day", c.cx + x0 + 32, c.gy + 1, c.cz - 12)
-	B.at(c, "act:gift", c.cx + x0 + 30, c.gy, c.cz + 17)
-	B.at(c, "enter", c.cx + x0 + 24, c.gy + 1, c.cz + 9)
-	c.add_struct(c.cx + x0, c.cz - 26, c.cx + x0 + 48, c.cz + 10, c.gy, c.gy + int(h["top"]))
+	B.table(c, x0 + w - 13, -8)
+	if w > 44:
+		B.stool(c, x0 + w - 17, -6)
+	B.box(c, "canvas", x0 + w - 12, 7, -7, x0 + w - 9, 7, -4)      # the log he keeps of ships
+	B.at(c, "stand:talk", c.cx + x0 + w / 2, c.gy + 1, c.cz - 4)
+	B.at(c, "person:day", c.cx + x0 + w / 2 - 4, c.gy + 1, c.cz - 9)
+	B.at(c, "act:gift", c.cx + x0 + w / 2 + 6, c.gy, c.cz + 17)
+	B.at(c, "enter", c.cx + x0 + w / 2, c.gy + 1, c.cz + 9)
+	c.add_struct(c.cx + x0, c.cz - 26, c.cx + x0 + w, c.cz + 10, c.gy, c.gy + int(h["top"]))
 	if B.done(spec, "gift"):
-		B.box(c, "straw", x0 + 31, 0, 12, x0 + 34, 1, 14)
+		B.box(c, "straw", x0 + w / 2 + 7, 0, 12, x0 + w / 2 + 10, 1, 14)
 
 
 static func _way_up(c: PoiCanvas, tx: int, tz: int, hv: int) -> void:

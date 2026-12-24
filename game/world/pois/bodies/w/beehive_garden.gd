@@ -34,6 +34,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 				_bench(c, s2 * (hx * 0.5 + 0.35), z + 1.7, c.rint(3, 4), spec, q * 2 + int(s2 > 0.0))
 	_shed(c, spec, side * (hx - 2.5), hz - 2.4, -side)
 	_dish(c, -side * 1.7, 0.4)
+	D.own_thing(c, spec, [Vector2(-side * (hx - 1.4), hz - 1.3), Vector2(side * 1.6, -hz + 2.8), Vector2(-side * 2.6, hz + 1.4), Vector2(side * 3.4, hz + 1.4)])
 	D.person(c, "beekeeper", side * (hx - 5.2), hz - 2.4, -side * 0.5)
 	D.act(c, "buy", side * (hx - 5.0), hz - 1.3, side * PI * 0.5)
 	D.act(c, "help", -side * 1.2, -hz + 6.4, PI)
@@ -112,17 +113,18 @@ static func _bole_wall(c: PoiCanvas, hx: float, z: float, spec: Dictionary) -> v
 static func _shed(c: PoiCanvas, spec: Dictionary, x: float, z: float, open_to: float) -> void:
 	var hw := 1.9
 	var hd := 1.75
-	D.box(c, "plank", x - hw, 0.0, z + hd - 0.125, x + hw, 2.4, z + hd, "bands")
-	D.box(c, "plank", x - open_to * hw - (0.0 if open_to > 0.0 else 0.125), 0.0, z - hd, x - open_to * hw + (0.125 if open_to > 0.0 else 0.0), 2.4, z + hd, "bands")
+	var hv := 2.25 + 0.375 * float(c.rint(0, 4))
+	D.box(c, "plank", x - hw, 0.0, z + hd - 0.125, x + hw, hv, z + hd, "bands")
+	D.box(c, "plank", x - open_to * hw - (0.0 if open_to > 0.0 else 0.125), 0.0, z - hd, x - open_to * hw + (0.125 if open_to > 0.0 else 0.0), hv, z + hd, "bands")
 	D.box(c, "plank", x - hw, 0.0, z - hd, x + hw, 1.0, z - hd + 0.125, "bands")
 	for sx: float in [-hw, hw - 0.25]:
 		for sz: float in [-hd, hd - 0.25]:
-			D.box(c, "timber", x + sx, 0.0, z + sz, x + sx + 0.25, 2.4, z + sz + 0.25)
+			D.box(c, "timber", x + sx, 0.0, z + sz, x + sx + 0.25, hv, z + sz + 0.25)
 	if c.state != "ruined":
 		for t in 11:
 			var w := hd + 0.4 - float(t) * 0.2
-			D.box(c, "roof", x - hw - 0.35, 2.4 + float(t) * 0.17, z - w, x + hw + 0.35, 2.65 + float(t) * 0.17, z + w)
-		D.cut(c, x - hw + 0.25, 2.4, z - hd + 0.3, x + hw - 0.25, 2.8, z + hd - 0.3)
+			D.box(c, "roof", x - hw - 0.35, hv + float(t) * 0.17, z - w, x + hw + 0.35, hv + 0.25 + float(t) * 0.17, z + w)
+		D.cut(c, x - hw + 0.25, hv, z - hd + 0.3, x + hw - 0.25, hv + 0.4, z + hd - 0.3)
 	# The press.
 	var px := x - open_to * 0.7
 	D.box(c, "timber", px - 0.625, 0.0, z + 0.4, px + 0.625, 0.5, z + 1.4)
@@ -135,7 +137,7 @@ static func _shed(c: PoiCanvas, spec: Dictionary, x: float, z: float, open_to: f
 		c.disc(D.BRIGHT, c.vi(px), c.vk(z + 0.9), 2.0, c.vy(0.9) + 1, c.vy(0.9) + 1, 1)
 		for q in 5 + 2 * int(D.did(spec, "help")) - int(D.did(spec, "buy")):
 			D.box(c, "bone" if q % 2 == 0 else D.BRIGHT, x + open_to * 0.4 + float(q) * 0.25 - 0.4, 1.0, z - hd - 0.05, x + open_to * 0.4 + float(q) * 0.25 - 0.2, 1.25, z - hd + 0.2)
-	c.add_struct(c.vi(x - hw), c.vk(z - hd), c.vi(x + hw), c.vk(z + hd), c.gy, c.vy(4.2), 0.9)
+	c.add_struct(c.vi(x - hw), c.vk(z - hd), c.vi(x + hw), c.vk(z + hd), c.gy, c.vy(hv + 1.8), 0.9)
 	c.take(x, z, hw + 0.3, hd + 0.3)
 
 

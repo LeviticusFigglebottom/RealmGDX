@@ -37,6 +37,7 @@ var stand := PackedInt32Array()         # per column (i + k * sx): the first fre
 var counts := {}                        # what was drawn: symbol -> n
 var removed_floaters := 0
 var coursed := false                    # a round wall shows its courses, each its own shade (the bodies; the old set pieces keep their look)
+var lived := false                      # somebody sleeps here: a window glows when the evening comes (the bodies; the old set pieces keep their look)
 var _salt := 0
 
 
@@ -146,6 +147,14 @@ func clear(i0: int, y0: int, k0: int, i1: int, y1: int, k1: int) -> void:
 ## A box in one shade.
 func fill(role: String, i0: int, y0: int, k0: int, i1: int, y1: int, k1: int) -> void:
 	fill_id(shade(role, i0, y0, k0), i0, y0, k0, i1, y1, k1)
+
+
+## The glass of a window in its opening: leaded, dim by day, lit from dusk as the towns' own (voxel_glow.gdshader). Where nobody lives
+## the opening stays dark.
+func pane(i0: int, y0: int, k0: int, i1: int, y1: int, k1: int) -> void:
+	if lived and pal.groups.has(&"pane"):
+		counts["pane"] = int(counts.get("pane", 0)) + 1
+		fill_id(int((pal.groups[&"pane"] as Array)[0]), i0, y0, k0, i1, y1, k1)
 
 
 ## A box in bands of `band` layers, each its own shade (planks, logs, turf).

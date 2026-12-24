@@ -11,7 +11,7 @@ extends RefCounted
 ## place's ground. PoiBodyStand sets it down in the world.
 
 const DIR := "surfacing/bodies/"
-const LANES: Array[String] = ["y", "sk", "w", "ct", "dg", "db", "cr", "u"]
+const LANES: Array[String] = ["y", "sk", "w", "ct", "dg", "db", "cr", "u", "we"]
 const S := PoiCanvas.S
 const FAR := 4                           # a far cell is this many voxels (0.5 m)
 const RELIEF := 17                       # the ground under a body is read at so many points a side
@@ -291,10 +291,11 @@ static func land_at(spec: Dictionary, x: float, z: float) -> float:
 ##   band     which of the row's `bands` of hours it is, -1 none; extras: what the ground says of a bridge (span_half, lane_half, drop_m)
 ##   ground, water (the water's height over the floor, NAN none), back_m, way (local points to the road)
 ##   relief   the ground (land_at)
-static func spec_of(kind: String, seed_v: int, biome := "temperate_meadow", culture := "hearthfolk", more := {}) -> Dictionary:
+##   sky      the weather that lies on it (PoiSky, docs/cloud/we/places.md)
+static func spec_of(kind: String, seed_v: int, biome := "temperate_meadow", culture := "hearthfolk", more := {}) -> Dictionary:      # land: ok, a hand-made spec (tests, the studio); the game names the land
 	var out := {"kind": kind, "seed": seed_v, "biome": biome, "culture": culture, "state": "intact", "gore": "low", "era": "", "cause": "",
 		"wear": VoxelVolume.hash3(seed_v, 71, 5), "marks": {"did": {}}, "facts": {"war": false, "famine": false, "prosperity": 1.0, "years": -1},
-		"ground": String(row(kind).get("ground", "level")), "water": NAN, "back_m": 0.0, "way": PackedVector2Array(), "band": -1, "extras": {}, "relief": PackedFloat32Array()}
+		"ground": String(row(kind).get("ground", "level")), "water": NAN, "back_m": 0.0, "way": PackedVector2Array(), "band": -1, "extras": {}, "relief": PackedFloat32Array(), "sky": PoiSky.MILD}
 	out.merge(more, true)
 	if not (out["marks"] as Dictionary).has("did"):
 		out["marks"]["did"] = {}
@@ -357,6 +358,8 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 	var r := row(kind)
 	var scr: GDScript = load(String(r["script"]))
 	var style := PoiStyle.make(String(spec["culture"]), String(spec["biome"]))
+	(style["pal"] as VoxelPalette).register_group(&"pane", PoiStyle.group_hexes("pane", {}), 0.0, true)      # last, so no other shade moves
+	(style["roles"] as Dictionary)["pane"] = &"pane"
 	style["road_lane_m"] = float(r.get("road_lane_m", 3.2))
 	var open := String(r.get("lay", "level")) == "open"
 	var g: PackedFloat32Array = spec["relief"]
@@ -369,6 +372,7 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 	var bank := clampf(-lo * 1.7, 0.0, BANK_M) if not open and lo < -0.2 and String(r.get("ground", "level")) not in CROSSINGS else 0.0
 	var c := PoiCanvas.new(style, half_of(kind) + Vector2.ONE * bank, float(r.get("height", 6.0)) + (hi if open else 0.0), deep, int(spec["seed"]), String(spec["state"]), String(spec["gore"]))
 	c.coursed = true
+	c.lived = String(spec["state"]) in ["intact", "occupied"]
 	c.traits = c.traits.duplicate()
 	c.traits["snow_cap"] = 0.0                                   # the overworld's own material lays the snow, by land and weather
 	c.half = half_of(kind)                                       # what the kind may use; the rest is for the bank
@@ -388,6 +392,7 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 		PoiSetpieceGrammar._biome_pass(c, spec)
 	if bool(r.get("fray", true)):
 		_fray(c, land, open)
+	PoiSky.lay(c, spec)
 	_found(c, land, open)
 	if bank > 0.0:
 		_bank(c, land)
@@ -397,7 +402,7 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 		return {"kind": kind, "canvas": c, "hooks": c.hooks}
 	var out := _shape(c, visuals, Vector3(-c.cx, -c.gy, -c.cz))
 	out.merge({"kind": kind, "state": String(spec["state"]), "band": int(spec["band"]), "marks": spec["marks"], "lights": c.lights, "flames": c.flames, "hooks": c.hooks, "floaters": c.removed_floaters, "counts": c.counts,
-		"sdigest": c.structure_digest(), "vdigest": c.voxel_digest(), "tall": float(c.sy - c.gy) * S, "size": Vector3(c.sx, c.sy, c.sz) * S, "parts": []})
+		"spec": spec, "sdigest": c.structure_digest(), "vdigest": c.voxel_digest(), "tall": float(c.sy - c.gy) * S, "size": Vector3(c.sx, c.sy, c.sz) * S, "parts": []})
 	if scr.has_method(&"parts"):
 		for p0: Dictionary in scr.call(&"parts", spec):
 			var p := part_of(p0)
@@ -499,26 +504,58 @@ static func _bank(c: PoiCanvas, land: PackedInt32Array) -> void:
 				if c.gy - down > 0 and c.vol.get_voxel(i, c.gy - down, k) != 0:
 					seen[i + k * c.sx] = 1
 					break
+	# How high it stands, column by column: no staircase of even treads, but ground that rolls, steeper here and gentler there.
+	var taken := seen.duplicate()                                    # where something of the body stands
+	var high := PackedInt32Array()
+	high.resize(c.sx * c.sz)
+	var laid := PackedInt32Array()
+	var steps := [[Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)], [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]]
 	var d := 0
 	while not from.is_empty() and d < int((BANK_M + 1.0) * PoiCanvas.INV):
 		d += 1
-		var top := c.gy - 1 - d * 2 / 3
 		var next := PackedInt32Array()
 		for at in from:
 			var i0 := at % c.sx
 			var k0 := at / c.sx
-			for q: Vector2i in ([Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)] if d % 2 == 0 else [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]):
+			for q: Vector2i in steps[0 if d % 2 == 0 else 1]:
 				var i := i0 + q.x
 				var k := k0 + q.y
 				if i < PoiCanvas.BORDER or k < PoiCanvas.BORDER or i >= c.sx - PoiCanvas.BORDER or k >= c.sz - PoiCanvas.BORDER or seen[i + k * c.sx] != 0:
 					continue
 				seen[i + k * c.sx] = 1
+				var lean := 0.54 + 0.3 * VoxelVolume.value_noise(float(i) / 19.0, float(k) / 19.0, c.seed_v + 401)
+				var top := c.gy - 1 - int(float(d - 1) * lean + 1.6 * VoxelVolume.value_noise(float(i) / 6.0, float(k) / 6.0, c.seed_v + 402) * minf(float(d) / 8.0, 1.0))
 				if top < land[i + k * c.sx]:
 					continue
-				c.fill("soil", i, maxi(land[i + k * c.sx] - 4, 1), k, i, top - 1, k)
-				c.fill_id(c.shade("ground", i / 3, k / 3), i, top, k, i, top, k)
+				high[i + k * c.sx] = top
+				laid.append(i + k * c.sx)
 				next.append(i + k * c.sx)
 		from = next
+	# No tread higher than a man's step: a column is at most a voxel under its neighbour, and the bank goes on until it meets the land.
+	var todo := laid.duplicate()
+	while not todo.is_empty():
+		var more := PackedInt32Array()
+		for at in todo:
+			for q: int in [at + 1, at - 1, at + c.sx, at - c.sx]:
+				var i := q % c.sx
+				var k := q / c.sx
+				if taken[q] != 0 or i < PoiCanvas.BORDER or k < PoiCanvas.BORDER or i >= c.sx - PoiCanvas.BORDER or k >= c.sz - PoiCanvas.BORDER:
+					continue
+				if high[q] == 0 and high[at] - 1 > land[q]:
+					laid.append(q)
+				elif high[q] == 0 or high[q] >= high[at] - 1:
+					continue
+				high[q] = high[at] - 1
+				more.append(q)
+		todo = more
+	for at in laid:
+		var i := at % c.sx
+		var k := at / c.sx
+		var l := land[at]
+		if high[at] - l <= 1 and VoxelVolume.value_noise(float(i) / 4.0, float(k) / 4.0, c.seed_v + 403) * 0.7 + c.h(i, k, 58) * 0.3 > 0.45:      # (two would hold his foot)
+			continue                                                 # it runs out into the slope, no cut edge
+		c.fill("soil", i, maxi(l - 4, 1), k, i, high[at] - 1, k)
+		c.fill_id(c.shade("ground", int(VoxelVolume.value_noise(float(i) / 5.0, float(k) / 5.0, c.seed_v + 404) * 9.0), i / 7), i, high[at], k, i, high[at], k)
 
 
 static func _shape(c: PoiCanvas, visuals: bool, off: Vector3, solid := true) -> Dictionary:

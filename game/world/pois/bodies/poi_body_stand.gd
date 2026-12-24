@@ -31,8 +31,10 @@ var visuals := true
 var key := 0
 var rows: Dictionary = {}                # place id -> {id, kind, pos, biome, culture, lie: PoiBody.site, spec_at: hash}
 var stats := {"built": 0, "dropped": 0, "make_ms_max": 0.0, "set_ms_max": 0.0, "faces": 0}
+var sky_of := Callable()                 # (place id) -> PoiSky.of: the weather that lies there
+var _skies := {}                         # place id -> its sky at the last look
 var state_of := Callable()               # (place id) -> {state, marks, facts}: ValleyPlaces.body_state
-var folk_of := Callable()                # (place id) -> {day, folk: what happened to its people, sky}: ValleyPlaces.body_folk
+var folk_of := Callable()                # (place id) -> {day, folk: what happened to its people}: ValleyPlaces.body_folk
 var _up: Dictionary = {}                 # id -> {node, body, made, parts: [{node, p, ang}], lights: [{light, energy}], people}
 var _busy: Dictionary = {}               # id -> {task, out: Array, sig}
 var _people: StandIns = null
@@ -67,7 +69,7 @@ func set_rows(list: Array, culture_at := Callable(), biome_at := Callable()) -> 
 		var lie := lie_of(terrain, r)
 		var at: Vector3 = r["pos"]
 		now[id] = {"id": id, "kind": kind, "pos": at, "lie": lie, "seed": seed_of(key, id), "row": r,
-			"biome": String(biome_at.call(at.x, at.z)) if biome_at.is_valid() else "temperate_meadow",
+			"biome": String(biome_at.call(at.x, at.z)) if biome_at.is_valid() else "temperate_meadow",      # land: ok, only where nobody can be asked (a stand set up alone)
 			"culture": String(culture_at.call(at.x, at.z)) if culture_at.is_valid() else "hearthfolk"}
 	for id: String in _up.keys():
 		if not now.has(id) or now[id] != rows.get(id):
@@ -90,6 +92,8 @@ static func ground_held(t: WildPlaces.Terrain, list: Array) -> Array:
 	for r: Dictionary in list:
 		var kind := String(r["poi"])
 		if not PoiBody.has_body(kind):
+			if not kind.contains(":"):                        # its body is still to come: what marks it keeps its few steps
+				circles.append(Vector3((r["pos"] as Vector3).x, (r["pos"] as Vector3).z, 5.0))
 			continue
 		var lie := lie_of(t, r)
 		var half := PoiBody.half_of(kind)
@@ -168,7 +172,7 @@ func tend(eyes: Array[Vector3], hour: float, night: float) -> void:
 			if rows.has(id) and _would_shut_in(id, (b["out"] as Array)[0], eyes):
 				continue                                 # when he has stepped out of it
 			_busy.erase(id)
-			if rows.has(id):
+			if rows.has(id) and is_same(rows[id], b["row"]):      # it may have moved while it grew (CampRounds)
 				_set_down(id, (b["out"] as Array)[0], int(b["sig"]))
 			break                                     # one a call
 
@@ -199,11 +203,18 @@ static func wind_now() -> float:
 	return float(Engine.get_meta(&"wind_strength", WIND_CALM))
 
 
+## The weather over a place at the last look.
+func sky_at(id: String) -> Dictionary:
+	return _skies.get(id, PoiSky.MILD)
+
+
 ## What the body of a place is grown from as things stand (without its ground, which `_start` reads).
 func spec_for(id: String) -> Dictionary:
 	var r: Dictionary = rows[id]
 	var more: Dictionary = state_of.call(id) if state_of.is_valid() else {}
 	more["band"] = PoiBody.band_at(String(r["kind"]), _hour)
+	more["sky"] = sky_of.call(id) if sky_of.is_valid() else PoiSky.MILD
+	_skies[id] = more["sky"]
 	more.merge(PoiBody.told(PoiBody.planned(r["row"])), true)
 	return PoiBody.spec_of(String(r["kind"]), int(r["seed"]), String(r["biome"]), String(r["culture"]), more)
 
@@ -211,7 +222,7 @@ func spec_for(id: String) -> Dictionary:
 static func _sig(spec: Dictionary) -> int:
 	var m: Dictionary = (spec["marks"] as Dictionary).duplicate()
 	m["did"] = (m["did"] as Dictionary).keys()                    # that it was done, not how long ago
-	return hash([spec["state"], m, spec["facts"], spec["cause"], spec["band"]])
+	return hash([spec["state"], m, spec["facts"], spec["cause"], spec["band"], PoiSky.sig(String(spec["kind"]), spec["sky"])])
 
 
 func _y(x: float, z: float) -> float:
@@ -247,7 +258,7 @@ func _start(id: String, spec: Dictionary) -> void:
 	var sig := _sig(spec)
 	spec["relief"] = PoiBody.relief(String(r["kind"]), lie["mid"], float(lie["yaw"]), float(r["floor"]), _y)
 	var out: Array = [{}]
-	_busy[id] = {"task": WorkerThreadPool.add_task(_grow.bind(spec, visuals, out), false, "place body"), "out": out, "sig": sig}
+	_busy[id] = {"task": WorkerThreadPool.add_task(_grow.bind(spec, visuals, out), false, "place body"), "out": out, "sig": sig, "row": r}
 
 
 static func _grow(spec: Dictionary, p_visuals: bool, out: Array) -> void:
@@ -473,7 +484,7 @@ func _tend_people(id: String, u: Dictionary, d: float) -> void:
 	for w: Dictionary in PoiBody.row(String(r["kind"])).get("people", []):
 		var pid := "%s/%s" % [id, String(w["hook"])]
 		var hs: Array = w.get("hours", [6.0, 19.5])
-		var here := d < PEOPLE_M and hour_in(_hour, float(hs[0]), float(hs[1])) and String(made.get("state", "intact")) in (w.get("states", ["intact", "occupied"]) as Array) \
+		var here := d < PEOPLE_M and not PoiSky.gone_in(String(r["kind"]), sky_at(id)) and hour_in(_hour, float(hs[0]), float(hs[1])) and String(made.get("state", "intact")) in (w.get("states", ["intact", "occupied"]) as Array) \
 				and (not w.has("mark") or bool((made.get("marks", {}) as Dictionary).get(String(w["mark"]), false)))
 		if here and not (u["people"] as Array).has(pid):
 			var at := hooks_of(id, String(w["hook"]))
@@ -507,9 +518,9 @@ func _tend_folk(id: String, u: Dictionary, d: float) -> void:
 	var straight: bool = _leapt or not bool(u.get("met", false))
 	u["met"] = true
 	var due := {}
-	for p: Dictionary in PlaceFolk.of({"id": id, "kind": r["kind"], "key": key, "day": int(told.get("day", 0)), "culture": r["culture"], "biome": r["biome"], "sky": told.get("sky", {}),
+	for p: Dictionary in PlaceFolk.of({"id": id, "kind": r["kind"], "key": key, "day": int(told.get("day", 0)), "culture": r["culture"], "biome": r["biome"], "sky": sky_at(id),
 			"state": made["state"], "folk": told.get("folk", {})}):
-		var now := PlaceFolk.at_hour(p, _hour, told.get("sky", {}), spots)
+		var now := PlaceFolk.at_hour(p, _hour, sky_at(id), spots)
 		if String(now["spot"]) != "" and String(now["spot"]) in spots:
 			due[p["id"]] = [p, now]
 	if _people == null and not due.is_empty():
@@ -611,7 +622,7 @@ func _process(dt: float) -> void:
 	for id: String in _up:
 		var parts: Array = _up[id]["parts"]
 		if not parts.is_empty():
-			move_parts(parts, dt, _t, _wind, _hour, working(id))
+			move_parts(parts, dt, _t, _wind, _hour, working(id), PoiSky.still(String(rows[id]["kind"]), sky_at(id)))
 
 
 ## An act was just done at `id`: what is to answer it does (a bell tolls and dies away; a gate goes to its new place when the body is
@@ -622,12 +633,14 @@ func answer(id: String, choice: String) -> void:
 			q["toll"] = 1.0
 
 
-static func move_parts(parts: Array, dt: float, t: float, wind: float, hour: float, at_work: bool) -> void:
+static func move_parts(parts: Array, dt: float, t: float, wind: float, hour: float, at_work: bool, held := false) -> void:
 	for q: Dictionary in parts:
 		var p: Dictionary = q["p"]
 		var day := hour_in(hour, 6.0, 19.5)
 		var when := String(p.get("when", "always"))
 		var on := when == "always" or (when == "day" and day) or (when == "night" and not day) or (when == "work" and at_work)
+		if held and String(p.get("motion", "still")) in ["wind", "turn"]:       # tied down, or frozen in
+			on = false
 		var rate := float(p.get("rate", 1.0))
 		var n: Node3D = q["node"]
 		var axis: Vector3 = (p.get("axis", Vector3.UP) as Vector3).normalized()

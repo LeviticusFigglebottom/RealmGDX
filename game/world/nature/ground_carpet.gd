@@ -358,6 +358,7 @@ func _want(focus: Array[Vector3]) -> void:
 		if list.is_empty():
 			continue
 		var out: Array = []
+		_grass_to = overworld.get_meta(&"grass_to", {})          # here: a node's meta is not to be had on a worker (its grass came up nowhere)
 		_jobs.append([WorkerThreadPool.add_task(_cells_job.bind(list, out, _q), arriving, "ground plants"), list, out])
 
 
@@ -556,6 +557,8 @@ func _push(focus: Array[Vector3], dt: float) -> void:
 
 # ------------------------------------------------------------------ a cell's plants (pool threads; pure)
 
+var _grass_to := {}          # as it was when the job went out; ValleySight puts a new one there, it never changes this one
+
 func _cells_job(list: Array, out: Array, k: float) -> void:
 	var t0 := Time.get_ticks_usec()
 	for e: Array in list:
@@ -721,7 +724,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 		if near.intersects(rc):
 			rects.append(rc)
 	var let_near: Array = []
-	var let: Dictionary = overworld.get_meta(&"grass_to", {}) if home else {}      # a wild place keeps the trees off; the grass comes up to it (ValleySight)
+	var let: Dictionary = _grass_to if home else {}      # a wild place keeps the trees off; the grass comes up to it (ValleySight)
 	for kc: Vector3 in src[1]:
 		var kg := Vector3(kc.x, kc.y, float(let.get(kc, kc.z)))
 		if near.grow(kg.z).has_point(Vector2(kg.x, kg.y)):

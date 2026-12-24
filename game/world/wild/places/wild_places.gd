@@ -748,6 +748,7 @@ func resolve(poi: String, choice_id: String, ctx: Dictionary) -> Dictionary:
 	out["ok"] = true
 	out["cost_cp"] = cost
 	out["pay_cp"] = int(eff.get("pay_cp", 0))
+	out["minutes"] = int(eff.get("minutes", 0))          # what the act takes of the day (ValleyPlaces passes it)
 	out["heal"] = float(eff.get("heal", 0.0))
 	out["hurt"] = float(eff.get("hurt", 0.0))
 	out["item"] = String(eff.get("item", ""))

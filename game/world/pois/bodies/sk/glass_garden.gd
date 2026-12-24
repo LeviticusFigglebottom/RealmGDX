@@ -38,6 +38,7 @@ static func _way(z: float, amp: float, ph: float) -> float:
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
+	K.begin(c, spec)
 	K.role(c, "glass", ["obsidian"])
 	K.role(c, "thin", [])
 	K.role(c, "lit", [], true)
@@ -46,6 +47,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var wind := c.rrange(-0.45, 0.45) + (0.0 if c.r01() < 0.5 else PI)
 	var amp := c.rrange(0.7, 1.7)
 	var ph := c.rrange(0.0, TAU)
+	var tall := c.rrange(0.62, 1.38)                          # a low garden, or a wood of glass
 	K.ground(c, "cinder", "ash", 0, 0, 9.6, 8.8, 0.35)
 	for r in 5:                                              # the flow's own ropes, frozen
 		var z0 := lerpf(-6.5, 5.5, float(r) / 4.0)
@@ -63,6 +65,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	K.front(c, spec, 0.0, 7.2)
 	var big := 0
 	var seat := Vector2(-2.3 if c.r01() < 0.5 else 2.3, 6.2)
+	var sat := seat - Vector2(signf(seat.x) * 0.72, 0)
 	K.seat(c, "cinder", seat.x, seat.y, -signf(seat.x) * PI * 0.5)
 	if PoiBody.did(spec, "rest"):                              # three splinters set on end beside it
 		for s in 3:
@@ -75,7 +78,9 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		if plan == 0:
 			z = roundf(z / 1.9) * 1.9 + c.rrange(-0.15, 0.15)
 		var off := absf(x - _way(z, amp, ph))
-		var straight := Geometry2D.get_closest_point_to_segment(Vector2(x, z), spot, Vector2(sing.x, sing.z)).distance_to(Vector2(x, z)) < 1.3
+		var straight := false
+		for w3: Array in [[spot, Vector2(sing.x, sing.z)], [spot, sat], [sat, Vector2(sing.x, sing.z)]]:      # he goes straight from thing to thing
+			straight = straight or Geometry2D.get_closest_point_to_segment(Vector2(x, z), w3[0], w3[1]).distance_to(Vector2(x, z)) < 1.35
 		if straight or off < 1.35 + 0.35 * float(z > 6.0) or Vector2(x - seat.x, z - seat.y).length() < 1.5:
 			continue
 		var w := wind
@@ -85,7 +90,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			w = atan2(z, x) + PI * 0.55
 		var high := c.rrange(0.5, 1.8) * lerpf(1.35, 0.8, clampf((z + 8.0) / 16.0, 0.0, 1.0))
 		if off > 2.0 and posmod(i, 5) == 0 and big < 16:
-			high = c.rrange(2.8, 5.2)
+			high = c.rrange(2.8, 5.2) * tall
 			big += 1
 		if c.state in ["ruined", "abandoned"] and high > 1.0 and c.r01() < 0.35:      # broken: a stump, its pieces lying
 			frond(c, x, z, high * 0.25, w, 0.1, 0.8)
@@ -94,16 +99,25 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			continue
 		frond(c, x, z, high, w + c.rrange(-0.2, 0.2), 0.35 + high * 0.17, c.rrange(0.75, 1.15) + high * 0.09)
 	# the great two, laid over the way: he passes under them
-	frond(c, _way(gz, amp, ph) - 2.6 * gs, gz, c.rrange(7.4, 8.8), 0.0 if gs > 0.0 else PI, 1.75, 1.7)
-	frond(c, _way(gz - 1.4, amp, ph) - 3.3 * gs, gz - 1.5, c.rrange(5.6, 6.6), 0.15 if gs > 0.0 else PI - 0.15, 1.5, 1.3)
+	frond(c, _way(gz, amp, ph) - 2.6 * gs, gz, maxf(c.rrange(7.4, 8.8) * tall, 6.6), 0.0 if gs > 0.0 else PI, 1.75, 1.7)
+	frond(c, _way(gz - 1.4, amp, ph) - 3.3 * gs, gz - 1.5, c.rrange(5.6, 6.6) * maxf(tall, 0.9), 0.15 if gs > 0.0 else PI - 0.15, 1.5, 1.3)
 	for i in 22:                                              # splinters on the ground
 		var x2 := c.vi(c.rrange(-8.0, 8.0))
 		var z2 := c.vk(c.rrange(-7.4, 7.4))
 		if c.vol.get_voxel(x2, c.gy + 1, z2) == 0:
 			c.fill("thin" if posmod(i, 3) == 0 else "glass", x2, c.gy, z2, x2 + posmod(i, 2), c.gy, z2)
+	for w4: Array in [[spot, Vector2(sing.x, sing.z)], [spot, sat], [sat, Vector2(sing.x, sing.z)]]:      # no tip hangs into the way at a man's height
+		var p0: Vector2 = w4[0]
+		var p1: Vector2 = w4[1]
+		var n4 := ceili(p0.distance_to(p1) * 8.0)
+		for q in n4 + 1:
+			var w5 := p0.lerp(p1, float(q) / float(maxi(n4, 1)))
+			c.clear(c.vi(w5.x) - 4, c.gy + 1, c.vk(w5.y) - 1, c.vi(w5.x) + 4, c.gy + 15, c.vk(w5.y) + 1)
 	for k in range(-6, 7):                                       # room to stand, whatever leans there
 		for i in range(-6, 7):
 			if i * i + k * k <= 38:
 				c.clear(c.vi(sing.x) + i, c.gy, c.vk(sing.z) + k, c.vi(sing.x) + i, c.gy + 15, c.vk(sing.z) + k)
 	c.ring("lit" if PoiBody.did(spec, "ritual") else "thin", c.vi(sing.x), c.vk(sing.z), 6.0, 5.0, c.gy, c.gy)      # where it is heard; it still rings when he has stood there
 	c.hook("act:ritual", sing, PI)
+	K.oddity(c, ["head", "table", "door", "wheel", "dog"], Vector2(10.0, 9.5))
+	K.finish(c, spec)

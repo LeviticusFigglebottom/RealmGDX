@@ -24,6 +24,12 @@ static func of(biome: String, other := "", sky := {}) -> StringName:
 	return &"dry" if a == &"dry" and b == &"dry" else &""
 
 
+## The sky over a place (PoiSky.of) in the words of `of`.
+static func seen(sky: Dictionary) -> Dictionary:
+	var falls := String(sky.get("falls", ""))
+	return {"snow": 1.0 if falls == "snow" or int(sky.get("snow", 0)) >= 2 else 0.0, "rain": 1.0 if falls == "rain" else 0.0}
+
+
 static func _land(biome: String) -> StringName:
 	var p: Dictionary = PoiStyle._json("biomes/%s.json" % biome).get("placement", {})
 	var t: Array = p.get("temperature_c", [])

@@ -9,9 +9,9 @@ const WALL_T := 0.75
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
-	var hx := c.rrange(10.5, 12.0)
-	var hz := c.rrange(10.0, 11.75)
-	var wall_h := c.rrange(3.75, 4.5)
+	var hx := c.rrange(9.5, 12.0)
+	var hz := c.rrange(9.5, 11.75)
+	var wall_h := c.rrange(3.5, 5.4)
 	var round_towers := c.r01() < 0.5
 	var stable_side := 1.0 if c.r01() < 0.5 else -1.0
 	var gx := 0.0                      # the way in runs straight through it
@@ -263,6 +263,7 @@ static func _guests(c: PoiCanvas, spec: Dictionary, hx: float, hz: float, gx: fl
 					break
 	else:
 		D.put(c, D.CART, -stable_side * 4.0, 3.2, 0, {"broken": true})
+	D.own_thing(c, spec, [Vector2(-7.4, hz + 1.7), Vector2(9.6, hz + 1.8), Vector2(-stable_side * 4.4, -1.6), Vector2(-9.4, hz + 1.6)])
 	# Without the wall: a hitching rail and a trough for who does not come in.
 	D.hitch(c, gx + 6.0, hz + 1.6, 3.0)
 	D.trough(c, gx + 6.0, hz + 2.4, 2.5)

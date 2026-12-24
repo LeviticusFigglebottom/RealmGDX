@@ -10,17 +10,20 @@ const D := preload("res://world/pois/bodies/w/w_draw.gd")
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var steps := c.rint(3, 4)
 	var dry := c.r01()
-	_face(c, steps)
+	_face(c, steps, D.of_seed(spec, 61), D.of_seed(spec, 62))
 	D.patch(c, "soil", 0.0, 2.0, 11.0, 7.0)
 	var side := 1.0 if c.r01() < 0.5 else -1.0
 	c.take(0.0, 9.0, 0.9, 2.4)
 	c.take(-side * 2.0, -1.4, 0.7, 0.7)
+	c.take(side * 6.4, 3.6, 0.6, 0.6)
 	_road(c, side)
-	_shelter(c, -side * 9.0, 7.4, side)
+	_shelter(c, -side * 9.0, c.rrange(3.0, 8.2), side)
 	if not D.looted(spec):
-		_stack(c, side * 8.6, 5.6, 5.0, 1.7 - 0.375 * float(D.did(spec, "buy")))
+		_stack(c, side * 8.6, 5.6, c.rrange(3.6, 6.4), c.rrange(1.4, 2.0) - 0.375 * float(D.did(spec, "buy")))
 		if dry > 0.4:
-			_stack(c, side * 5.4, 7.6, 3.2, 1.3)
+			_stack(c, side * 5.6, 7.9, c.rrange(2.4, 3.8), 1.3)
+		if D.of_seed(spec, 63) < 0.5:                    # a third, across the ground
+			_stack(c, -side * 5.4, 4.2, 3.0, 1.2)
 	for q in 26 + int(dry * 10.0) + 10 * int(D.did(spec, "help")):
 		for _t in 6:
 			var x := c.rrange(-10.5, 10.5)
@@ -33,20 +36,28 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 					_footing(c, x, z)
 				break
 	D.barrow(c, side * 1.6 + 1.0, -1.7, "dark" if D.alive(c) else "")
+	D.own_thing(c, spec, [Vector2(-side * 5.6, 9.2), Vector2(side * 10.8, 1.0), Vector2(-side * 11.4, 1.6), Vector2(side * 3.4, 9.4)])
 	D.act(c, "help", -side * 2.0, -1.4, PI)
-	D.act(c, "buy", side * 7.0, 4.4, side * PI * 0.5)
+	D.act(c, "buy", side * 6.4, 3.6, side * PI * 0.5)
 	D.way(c, spec, 0.75)
 	D.person(c, "cutter", -side * 6.2, 7.2, side * PI * 0.5)
 
 
 ## The bank: what was never cut stands `steps` turfs high, its lip wanders, its steps go back as they rise.
-static func _face(c: PoiCanvas, steps: int) -> void:
+static func _face(c: PoiCanvas, steps: int, bend: float, bay: float) -> void:
 	var phase := c.rrange(0.0, TAU)
-	for i in range(c.vi(-12.6), c.vi(12.6)):
+	var ends := Vector2(-12.6, 12.6)                        # one end of it stops short: the ground there was never worth a spade
+	if c.r01() < 0.5:
+		ends.x = c.rrange(-12.0, -5.0)
+	else:
+		ends.y = c.rrange(5.0, 12.0)
+	var deep := c.rrange(-2.6, 0.3)
+	for i in range(c.vi(ends.x), c.vi(ends.y)):
 		var x := (float(i - c.cx) + 0.5) * PoiCanvas.S
-		var lip := -4.2 + sin(x * 0.35 + phase) * 1.1 + (1.0 if fposmod(x + phase, 7.0) > 3.5 else 0.0)
-		var end := clampf((12.6 - absf(x)) / 2.2, 0.0, 1.0)
-		for k in range(c.vk(-10.6), c.vk(-1.5)):
+		var lip := -4.6 + deep + sin(x * lerpf(0.2, 0.55, bend) + phase) * lerpf(0.5, 1.4, bend) + (1.0 if fposmod(x + phase, lerpf(4.5, 11.0, bay)) > 3.5 else 0.0)
+		lip += pow(maxf((x if bend > 0.5 else -x) - 5.0, 0.0) / 7.6, 1.5) * lerpf(0.0, 5.5, bay)          # one arm of it comes forward: a corner, or none
+		var end := clampf(minf(ends.y - x, x - ends.x) / 2.2, 0.0, 1.0)
+		for k in range(c.vk(-10.6), c.vk(2.5)):
 			var z := (float(k - c.cz) + 0.5) * PoiCanvas.S
 			var back := lip - z
 			if back < 0.0:

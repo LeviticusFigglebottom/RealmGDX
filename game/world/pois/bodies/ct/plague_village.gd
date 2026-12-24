@@ -5,6 +5,7 @@ extends RefCounted
 ## crosses have candles under them and the cart is empty. Differs by the houses, which door is open, how much has fallen in.
 
 const B := preload("res://world/pois/bodies/ct/ct_bodies.gd")
+const Y := preload("res://world/pois/bodies/ct/ct_yard.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
@@ -17,6 +18,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	# houses face the lane: their gables to it, doors on their long front
 	var side := -1 if c.r01() < 0.5 else 1
 	var spots: Array = [[-76, -46], [30, -58], [-82, 24], [34, 16], [-22, -136]]
+	var tall := (opened + c.rint(1, 4)) % 5       # the reeve's house, a floor higher; or no better than the rest
 	for q in 5:
 		var w := c.rint(42, 50)
 		var d := c.rint(34, 40)
@@ -25,7 +27,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		if q == 4:
 			x0 = [-22, -80, 34][c.rint(0, 2)]
 		var leaf := "none" if q == opened else "barred"
-		var h := B.house(c, x0, z0, x0 + w, z0 + d, 20, {"walls": ["wall", "log", "stone", "wall", "wall"][(q + c.rint(0, 2)) % 5], "roof": "gable",
+		var h := B.house(c, x0, z0, x0 + w, z0 + d, 20 if q != tall else c.rint(26, 40), {"walls": ["wall", "log", "stone", "wall", "wall"][(q + c.rint(0, 2)) % 5], "roof": "gable",
 			"windows": [["s", x0 + 8, 2], ["s", x0 + w - 8, 2]], "leaf": leaf, "shut_up": leaf == "barred"})
 		var dx := x0 + w / 2
 		var z1 := z0 + d
@@ -97,10 +99,10 @@ static func _barricade(c: PoiCanvas, z: int) -> void:
 		B.rod(c, "timber", Vector3(x + 5, 0, z + 4), Vector3(x, 13, z - 4), 2)
 	B.rod(c, "timber", Vector3(-46, 7, z), Vector3(18, 7, z), 2)
 	B.wheel(c, "timber", -10, 7, z + 6, 7, "z")
-	B.box(c, "timber", 40, 0, z, 41, 22, z + 1)
-	B.box(c, "plank", 32, 14, z + 2, 49, 22, z + 2)
-	cross(c, 41, z + 3)
-	B.at(c, "look:sign", c.cx + 34, c.gy, c.cz + z + 10)
+	B.box(c, "timber", 74, 0, z, 75, 22, z + 1)
+	B.box(c, "plank", 66, 14, z + 2, 83, 22, z + 2)
+	cross(c, 75, z + 3)
+	B.at(c, "look:sign", c.cx + 74, c.gy, c.cz + z + 12)
 
 
 static func _cart(c: PoiCanvas, x: int, z: int, empty: bool, took: bool) -> void:

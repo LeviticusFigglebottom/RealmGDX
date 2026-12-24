@@ -99,6 +99,5 @@
 		"plague_pit": {"empty": {"why": "nobody comes here", "trace": "a post with a ribbon gone grey"}},
 		"giant_grave": {"empty": {"why": "nobody will say how long he was", "trace": "one white stone, always set upright again"}},
 		"bog_body_site": {"empty": {"why": "the ground keeps what stands on it", "trace": "planks laid by somebody who came back"}}
-	},
-	"weather": {"in_from": {"storm": true, "rain": 0.5, "snow": 0.7}}
+	}
 }

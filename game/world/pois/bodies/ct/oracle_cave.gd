@@ -4,22 +4,46 @@ extends RefCounted
 ## asked, one light from above. Differs by the side the passage turns to, the chamber, the pillars, what was left there.
 
 const B := preload("res://world/pois/bodies/ct/ct_bodies.gd")
+const Y := preload("res://world/pois/bodies/ct/ct_yard.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
+	B.shifted(c, c.rint(-14, 14), 0, func() -> void: _hill(c, spec))
+	match c.rint(0, 2):                    # who came before them set stones up: an avenue, cairns, one tall one
+		0:
+			for q in c.rint(2, 3):
+				for e: int in [-1, 1]:
+					B.stones(c, "stone", e * 34 - 3, 0, 26 + q * 20, e * 34 + 2, c.rint(8, 26), 30 + q * 20)
+		1:
+			for q2 in c.rint(2, 4):
+				var k := Y.spot_for(c, spec, 6, 6, 20)
+				if k.x < 900:
+					c.cone("rubble", c.cx + k.x, c.cz + k.y, c.gy, c.rint(8, 18), 5.0, 1.0)
+		2:
+			var m := Y.spot_for(c, spec, 6, 5, 20)
+			if m.x < 900:
+				B.stones(c, "stone", m.x - 4, 0, m.y - 2, m.x + 4, c.rint(28, 44), m.y + 2)
+	Y.about(c, spec, c.rint(1, 4), ["thorn", "boulder", "bench", "crowpole", "stones", "trough", "stump", "pole", "corner"])
+
+
+static func _hill(c: PoiCanvas, spec: Dictionary) -> void:
 	var s := -1 if c.r01() < 0.5 else 1
-	var top := c.rint(46, 58)
+	var top := c.rint(34, 74)
+	var wide := c.rrange(46.0, 66.0)
+	var deep := c.rrange(37.0, 43.0)
+	var peak := Vector2(c.rrange(-34.0, 34.0), c.rrange(-66.0, -36.0))
+	var form := c.rint(0, 2)
 	# the rock: a hill of stone behind a broken face
 	var ph := c.rrange(0.0, TAU)
-	for x in range(-74, 75, 2):
+	for x in range(-70, 71, 2):
 		for z in range(-84, 3, 2):
-			var ex := pow(absf(x) / (66.0 + 5.0 * sin(z * 0.09 + ph)), 2.6)
-			var ez := pow(absf(z + 40.0) / (41.0 + 3.0 * sin(x * 0.11 + ph)), 5.0 if z > -40 else 2.4)
+			var ex := pow(absf(x) / (wide + 5.0 * sin(z * 0.09 + ph)), 2.6)
+			var ez := pow(absf(z + 40.0) / (deep + 3.0 * sin(x * 0.11 + ph)), 5.0 if z > -40 else 2.4)
 			var f := 1.0 - ex - ez
 			if f <= 0.0:
 				continue
 			var ledge := (c.h(int(x) / 9 + 40, int(z) / 9 + 40, 2) - 0.5) * 9.0 + 4.0 * sin(x * 0.13 + ph) * cos(z * 0.12)
-			var y := int((pow(f, 0.42) * (26.0 + (top - 26.0) * exp(-pow((x - s * 14.0) / 34.0, 2.0) - pow((z + 50.0) / 24.0, 2.0))) + ledge) / 3.0) * 3
+			var y := int((pow(f, 0.42) * (26.0 + (top - 26.0) * exp(-pow((x - peak.x) / 30.0, 2.0) - pow((z - peak.y) / 22.0, 2.0))) + ledge) / 3.0) * 3
 			if y < 2:
 				continue
 			for t in range(0, y, 6):         # bedded, as rock lies
@@ -39,16 +63,24 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			var w := int(sqrt(maxf(0.0, r * r - k * k)))
 			c.clear(c.cx + cx - w, c.gy + 1 + y, c.cz + cz + k, c.cx + cx + w, c.gy + 1 + y, c.cz + cz + k)
 	c.disc("stone2", c.cx + cx, c.cz + cz, 25.0, c.gy, c.gy, 1)
-	for y2 in range(22, top + 20):        # light from above
+	for y2 in range(22, 84):        # light from above
 		c.clear(c.cx + cx - 3, c.gy + y2, c.cz + cz - 6, c.cx + cx + 2, c.gy + y2, c.cz + cz - 1)
 	B.lit(c, c.at_m(c.cx + cx, c.gy + 22, c.cz + cz - 3), "moon2", 1.0, 7.0)
 	# the mouth's pillars and its lintel, cut from the rock by somebody long gone
-	for px: int in [-13, 13]:
+	for px: int in ([-13, 13] if form < 2 else []):
 		c.disc("stone", c.cx + px, c.cz + 9, 3.6, c.gy, c.gy + 25, 3)
 		B.stones(c, "stone", px - 5, 0, 4, px + 5, 2, 14)
 		B.stones(c, "stone", px - 5, 24, 4, px + 5, 27, 14)
-	B.stones(c, "stone", -19, 28, 4, 19, 33, 14)
-	for q3 in 5:
+	match form:
+		0: B.stones(c, "stone", -19, 28, 4, 19, 33, 14)
+		1:                                 # a gable over it, stepped
+			for t3 in 6:
+				B.stones(c, "stone", -19 + t3 * 3, 28 + t3 * 2, 5, 19 - t3 * 3, 29 + t3 * 2, 13)
+		2:                                 # no work of hands but three great stones
+			for e3: int in [-14, 11]:
+				B.stones(c, "rubble", e3, 0, 5, e3 + 4, 24, 13)
+			B.stones(c, "rubble", -18, 25, 4, 18, 31, 14)
+	for q3 in (5 if form == 0 else 0):
 		B.box(c, "dark", -13 + q3 * 6, 30, 14, -11 + q3 * 6, 31, 14)
 	# the seat over the cleft
 	for k2 in range(-9, 10):
@@ -72,16 +104,21 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	if B.lived_in(c):
 		B.lit(c, c.at_m(c.cx + cx, c.gy + 8, c.cz + cz - 14), "candle6", 0.9, 6.0)
 	B.way_in(c, [Vector3i(0, 1, 20), Vector3i(0, 1, 0), Vector3i(0, 1, -21), Vector3i(cx, 1, -34), Vector3i(cx, 1, cz + 13)])
+	for q5 in 7:                          # names on the pillar's foot, the last of them his
+		B.box(c, "dark", 9 + q5 % 3 * 3, 1 + q5 % 2, 14, 10 + q5 % 3 * 3, 1 + q5 % 2, 14)
+	if B.done(spec, "name"):
+		B.box(c, "bone", 9, 2, 14, 17, 2, 14)
+	B.at(c, "act:name", c.cx + 13, c.gy, c.cz + 21)
 	B.at(c, "enter", c.cx, c.gy, c.cz + 10)
 	B.at(c, "stand:talk", c.cx + cx, c.gy + 1, c.cz + cz + 13)
-	B.at(c, "act:gift", c.cx + cx - 8, c.gy + 1, c.cz + cz - 10)
+	B.at(c, "act:gift", c.cx - 13, c.gy, c.cz + 23)
+	if B.done(spec, "gift"):               # a bowl at the mouth: she comes for it by night
+		c.disc("door", c.cx - 13, c.cz + 17, 2.4, c.gy, c.gy, 1)
+		B.box(c, "straw", -14, 1, 17, -12, 1, 18)
 	B.at(c, "person:day", c.cx + cx - 7, c.gy + 1, c.cz + cz + 2)
 	B.at(c, "person:night", c.cx + cx - 7, c.gy + 1, c.cz + cz + 2)
-	# the way up to it: worn steps, two small cairns
+	# the way up to it: worn steps
 	B.path(c, spec, 0, 7, 15, 86, "stone2", 6, 1)
-	for px2: int in [-18, 18]:
-		for t in 5:
-			c.disc("rubble", c.cx + px2, c.cz + 42, 4.5 - t * 0.8, c.gy + t * 2, c.gy + t * 2 + 1, 2)
 
 
 ## A passage from (x0, z0) to (x1, z1): half width w, arched to `hv`.

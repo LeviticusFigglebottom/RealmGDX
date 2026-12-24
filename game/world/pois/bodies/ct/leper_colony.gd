@@ -4,13 +4,14 @@ extends RefCounted
 ## row of tended graves. Differs by the number of huts, their walls, the side the chapel stands on.
 
 const B := preload("res://world/pois/bodies/ct/ct_bodies.gd")
+const Y := preload("res://world/pois/bodies/ct/ct_yard.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var s := -1 if c.r01() < 0.5 else 1
 	# the wall, chest high, coped; the gate in its front
-	var wl := c.rint(102, 114)
-	var wr := c.rint(102, 114)
+	var wl := c.rint(98, 116)
+	var wr := c.rint(98, 116)
 	for r: Array in [[-wl, -104, wr, -101], [-wl, -104, -wl + 3, 58], [wr - 3, -104, wr, 58], [-wl, 55, -10, 58], [10, 55, wr, 58]]:
 		B.stones(c, "stone", r[0], 0, r[1], r[2], 10, r[3])
 		B.box(c, "stone2", r[0] - 1, 11, r[1] - 1, r[2] + 1, 11, r[3] + 1)
@@ -33,6 +34,11 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	B.at(c, "act:gift", c.cx + s * 26, c.gy, c.cz + 90)
 	B.at(c, "stand:talk", c.cx - s * 6, c.gy, c.cz + 70)
 	B.at(c, "enter", c.cx, c.gy, c.cz + 56)
+	B.at(c, "act:water", c.cx, c.gy, c.cz - 5)
+	if B.done(spec, "water"):
+		for q5 in 5:                     # full buckets in a row, for whoever comes out first
+			c.disc("timber", c.cx - 26 + q5 * 6, c.cz - 52, 2.2, c.gy, c.gy + 2, 1)
+			c.disc("water", c.cx - 26 + q5 * 6, c.cz - 52, 1.3, c.gy + 3, c.gy + 3, 1)
 	# huts round the yard
 	var spots: Array = [[-66, -92], [-12, -94], [40, -92], [-82, -40], [-84, 6]]      # by their middles, the chapel's side last
 	var n := c.rint(3, 5)
@@ -75,13 +81,18 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		B.box(c, "timber", gx - 2, 6, gz - 8, gx + 2, 6, gz - 8)
 		if g % 2 == 0:
 			B.box(c, "accent", gx - 1, 2, gz + 3, gx + 1, 2, gz + 3)
+	Y.about(c, spec, c.rint(2, 6), ["woodpile", "rack", "hives", "line", "coop", "bench", "thorn", "bed", "shed", "oven", "hayrick", "privy", "boulder", "butt"])
 	B.weather(c)
 
 
 static func _chapel(c: PoiCanvas, x: int, z: int) -> void:
-	var h := B.house(c, x, z, x + 28, z + 38, 23, {"walls": "stone", "roof": "gable", "gable": "stone", "windows": [["e", z + 14, 2], ["w", z + 14, 2]]})
+	var h := B.house(c, x, z, x + 28, z + 38, c.rint(21, 29), {"walls": "stone", "roof": "gable", "gable": "stone", "windows": [["e", z + 14, 2], ["w", z + 14, 2]]})
 	B.box(c, "timber", x + 14, int(h["top"]), z + 36, x + 14, int(h["top"]) + 8, z + 36)
 	B.box(c, "timber", x + 11, int(h["top"]) + 5, z + 36, x + 17, int(h["top"]) + 5, z + 36)
+	if c.r01() < 0.5:                    # a bell-cote over its back gable, as high as they could pay for
+		var ch := c.rint(4, 18)
+		B.stones(c, "stone", x + 9, 0, z - 4, x + 19, int(h["top"]) + ch, z)
+		B.cut(c, x + 12, int(h["top"]) + ch - 7, z - 4, x + 16, int(h["top"]) + ch - 2, z)
 	B.stones(c, "stone", x + 9, 1, z + 5, x + 19, 6, z + 9)
 	B.box(c, "canvas", x + 8, 7, z + 5, x + 20, 7, z + 9)
 	for q: int in [10, 14, 18]:

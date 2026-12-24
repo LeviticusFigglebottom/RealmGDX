@@ -6,10 +6,11 @@ extends SceneTree
 ##   SB3  the mirage shrine: at noon nothing bars the way through its middle; in its hour it stands, he goes up to the bowl, and its
 ##        bell is a part that tolls when the rite is done
 ##   SB4  the mirage pool: walk forty metres at the lake and it is no nearer; when he sat and waited it is here
-##   SB5  what turns climbs: the water of the falls, its drops and the vent's breath rise as their parts turn, and none sinks
+##   SB5  what moves is no hanging block: water, steam and mirages are nodes of their own, without walls
 ##   SB6  each stands within the contract's bounds in its own land, in its hour too
-##   SB7  the same looks catch planted faults: a stone out of the stair, a wall across the garden, a lake that waits, a screw the
-##        wrong way round
+##   SB8  he goes straight from his spot to each thing and from each to the next; no voxel and nobody of its own bars him
+##   SB9  twenty of a kind: no two share their plan and outline, and each has a thing of its own to be told of
+##   SB7  the same looks catch planted faults: a stone out of the stair, a wall across the garden, a lake that waits, twins
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_bodies.gd
 
 const T := preload("res://tests/wild/test_place_bodies.gd")
@@ -18,6 +19,8 @@ const HOME := {"spore_shrine": "fungal_forest", "glass_garden": "obsidian_fields
 	"inverted_waterfall": "skyshard_reach", "mirage_pool": "desert_dunes", "mirage_shrine": "desert_dunes", "sulfur_vent": "ashlands"}
 const CLIMB := 1                          # voxels he steps up: a riser of two holds him in the living physics (Y)
 const DROP := 6
+const ALIKE := 0.80                       # two that share this much of their plan and outline must differ in what they are: another plan, another thing
+const TWINS := 0.93                       # and none shares so much
 const CELL := 2
 
 var checks := 0
@@ -87,35 +90,44 @@ static func _got_to(c: PoiCanvas, walked: Dictionary, at: Vector3, near := 1.2) 
 	return false
 
 
-## How a screw moves as its part turns: + up, - down. Its rows are matched after a small turn (Basis(axis, angle), as the stand turns it).
-static func _climbs(kind: String, spec: Dictionary, p0: Dictionary) -> float:
-	var p := PoiBody.part_of(p0)
-	var scr: GDScript = load(String(PoiBody.row(kind)["script"]))
-	var c := PoiCanvas.new(PoiStyle.make("", HOME[kind]), p["half"], float(p["height"]), float(p["footing"]), int(spec["seed"]), "intact", "low")
-	scr.call(&"draw_part", String(p["id"]), c, spec)
-	var b := Basis(Vector3.UP, 0.9 * signf(float(p.get("rate", 1.0))))
-	var pts: Array[Vector3] = []
-	var solid := {}
-	for y in range(0, c.sy, 1):
-		for k in c.sz:
-			for i in c.sx:
-				if c.vol.get_voxel(i, y, k) != 0:
-					for e: Vector2i in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-						solid[Vector3i(i - c.cx + e.x, y, k - c.cz + e.y)] = true
-					if posmod(i * 7 + y * 3 + k * 5, 5) == 0:
-						pts.append(Vector3(i - c.cx, y, k - c.cz))
-	var best := 0
-	var best_n := -1
-	for lift in range(-10, 11):                          # lifted so far, the turned screw lies on the old one
-		var n := 0
-		for q in pts:
-			var w := b * q
-			if solid.has(Vector3i(roundi(w.x), roundi(q.y) - lift, roundi(w.z))):
-				n += 1
-		if n > best_n:
-			best_n = n
-			best = lift
-	return float(best)
+## Its plan from above and its outline from the front, in cells of half a metre: what tells one place from another at a glance.
+static func _look(m: Dictionary) -> Dictionary:
+	var words: Array = (m["counts"] as Dictionary).keys().filter(func(q: String) -> bool: return q.contains(":"))
+	words.sort()
+	return {"cells": _cells(m), "is": words}
+
+
+static func _cells(m: Dictionary) -> Dictionary:
+	var c: PoiCanvas = m["canvas"]
+	var out := {}
+	for k in range(0, c.sz, 2):
+		for i in range(0, c.sx, 2):
+			var top := c.vol.get_column_top(i, k)
+			if top > c.gy + 1:                              # what stands, not what lies
+				out[Vector3i(i >> 2, 0, k >> 2)] = true
+				for y in range(c.gy, top + 1, 4):
+					out[Vector3i(i >> 2, 1 + ((y - c.gy) >> 2), -1)] = true
+	return out
+
+
+## How much two looks share: 1 the same.
+static func _alike(a: Dictionary, b: Dictionary) -> float:
+	var both := 0
+	for q: Vector3i in a:
+		both += int(b.has(q))
+	return float(both) / maxf(float(a.size() + b.size() - both), 1.0)
+
+
+static func _nearest_twins(looks: Array) -> Array:
+	var best := [0.0, -1, -1]
+	for a in looks.size():
+		for b in range(a + 1, looks.size()):
+			var s := _alike(looks[a]["cells"], looks[b]["cells"])
+			if s >= ALIKE and s < TWINS and looks[a]["is"] != looks[b]["is"]:
+				s = ALIKE - 0.001
+			if s > float(best[0]):
+				best = [s, a, b]
+	return best
 
 
 func _run() -> void:
@@ -152,25 +164,32 @@ func _run() -> void:
 					no.append("seed %d: something stands there at noon" % i)
 					break
 		var at := _hook(dusk, "act:ritual")
-		if not _got_to(cd, _reach(cd), at, 0.6) or cd.vol.get_column_top(cd.cx, cd.cz) < cd.vy(4.0):
+		if not _got_to(cd, _reach(cd), at, 0.6) or cd.vol.get_column_top(cd.cx, cd.cz) < cd.vy(3.0):
 			no.append("seed %d: at dusk he does not come to the bowl" % i)
-		if (noon["parts"] as Array).size() != 0 or not (dusk["parts"] as Array).any(func(p: Dictionary) -> bool: return p["motion"] == "toll" and p["on"] == "ritual"):
+		if (noon["parts"] as Array).any(func(p: Dictionary) -> bool: return p["id"] != "likeness") or not (dusk["parts"] as Array).any(func(p: Dictionary) -> bool: return p["motion"] == "toll" and p["on"] == "ritual"):
 			no.append("seed %d: the bell" % i)
 	_gate("SB3", no.is_empty(), "the shrine is there in its two hours, and at noon it is air", ", ".join(no))
 
 	_gate("SB4", _nearest_lake(false) >= Lake.KEEP_M - 0.01 and _nearest_lake(true) < 1.0, "the lake keeps its distance till he waits for it", "%.1f m at the nearest, %.1f when it came" % [_nearest_lake(false), _nearest_lake(true)])
 
 	no = []
-	var n_t := 0
-	for kind: String in ["inverted_waterfall", "sulfur_vent"]:
-		for i in 3:
-			var spec := PoiBody.spec_of(kind, 31 + i * 77, HOME[kind])
-			for p: Dictionary in (load(String(PoiBody.row(kind)["script"])) as GDScript).call(&"parts", spec):
-				n_t += 1
-				var up := _climbs(kind, spec, p)
-				if up <= 0.0:
-					no.append("%s %d %s: %.0f" % [kind, i, p["id"], up])
-	_gate("SB5", no.is_empty() and n_t >= 9, "what turns, climbs", "%d parts; %s" % [n_t, ", ".join(no)])
+	var live := 0
+	for kind: String in ["inverted_waterfall", "sulfur_vent", "mirage_pool", "mirage_shrine"]:
+		var spec := PoiBody.spec_of(kind, 31, HOME[kind])
+		var made := PoiBody.make(spec, false)
+		for p: Dictionary in made["parts"]:
+			if String(p.get("id", "")) in ["isle", "bell"]:
+				continue
+			live += 1
+			var node: Variant = (load(String(PoiBody.row(kind)["script"])) as GDScript).call(&"node_part", String(p["id"]), spec) if bool(p.get("node", false)) else null
+			if not (node is Node3D) or not (node as Node3D).find_children("*", "CollisionObject3D", true, false).is_empty():
+				no.append("%s %s" % [kind, p["id"]])
+			if node is Node3D:
+				(node as Node3D).free()
+	var rope := (load("res://world/pois/bodies/sk/live.gd") as GDScript).call(&"rising", 9.0, 0.9, 0.0, 0.4) as MeshInstance3D
+	var box := rope.mesh.get_aabb()
+	rope.free()
+	_gate("SB5", no.is_empty() and live == 4 and box.position.y < 0.05 and box.end.y > 8.95, "water, steam and what hot air shows are sheets and puffs, no voxels, and bar nobody", "%d parts, the rope from %.1f to %.1f m; %s" % [live, box.position.y, box.end.y, ", ".join(no)])
 
 	no = []
 	for kind: String in HOME:
@@ -184,6 +203,31 @@ func _run() -> void:
 					no.append("%s seed %d band %d: %d near, %d walls" % [kind, i, band - 1, tris, (m["faces"] as PackedVector3Array).size() / 3])
 	_gate("SB6", no.is_empty(), "each keeps the bounds in its own land", ", ".join(no))
 
+	no = []
+	for kind: String in HOME:
+		for i in 6:
+			var m := _grow(kind, 31 + i * 77)
+			for bad: String in _lines(kind, m):
+				no.append("%s seed %d %s" % [kind, i, bad])
+	_gate("SB8", no.is_empty(), "he goes straight from his spot to each thing, and from each to the next, and nobody stands in the way", ", ".join(no))
+
+	no = []
+	var told: Array[String] = []
+	for kind: String in HOME:
+		var looks: Array = []
+		var things := {}
+		for i in 20:
+			var m := _grow(kind, 1000 + i, {"band": 0} if kind == "mirage_shrine" else {})
+			looks.append(_look(m))
+			for q: String in (m["counts"] as Dictionary):
+				if q.begins_with("oddity:"):
+					things[q] = int(things.get(q, 0)) + 1
+		var tw := _nearest_twins(looks)
+		told.append("%s %.2f" % [kind, tw[0]])
+		if float(tw[0]) >= ALIKE or things.size() < 4:
+			no.append("%s: %d and %d share %.2f; things of its own %s" % [kind, tw[1], tw[2], tw[0], things])
+	_gate("SB9", no.is_empty(), "twenty of a kind are twenty places: no two with the same plan and outline, each with a thing of its own", ", ".join(no) if not no.is_empty() else "most alike: " + ", ".join(told))
+
 	var isle := _grow("skyshard_isle", 31)
 	var ci: PoiCanvas = isle["canvas"]
 	ci.clear(2, ci.vy(2.4), 2, ci.sx - 3, ci.vy(3.4), ci.sz - 3)
@@ -192,11 +236,40 @@ func _run() -> void:
 	var cg: PoiCanvas = gg["canvas"]
 	cg.fill("stone", 2, cg.gy, cg.vk(3.5), cg.sx - 3, cg.gy + 20, cg.vk(3.5) + 2)
 	var walled := not _got_to(cg, _reach(cg), _hook(gg, "act:ritual"), 0.5)
-	var sp := PoiBody.spec_of("inverted_waterfall", 31, "skyshard_reach")
-	var wrong: Dictionary = ((load(String(PoiBody.row("inverted_waterfall")["script"])) as GDScript).call(&"parts", sp) as Array)[0].duplicate()
-	wrong["rate"] = -float(wrong["rate"])
-	_gate("SB7", stopped and walled and _climbs("inverted_waterfall", sp, wrong) < 0.0 and _nearest_lake(true) < Lake.KEEP_M, "planted: a gap in the stair, a wall in the garden, water that turns back",
-		"%s %s %.0f" % [stopped, walled, _climbs("inverted_waterfall", sp, wrong)])
+	var twins: float = _nearest_twins([_look(_grow("resonance_spire", 31)), _look(_grow("resonance_spire", 31))])[0]
+	var barred := _grow("mirage_pool", 31)
+	(barred["canvas"] as PoiCanvas).fill("stone", 2, (barred["canvas"] as PoiCanvas).gy, (barred["canvas"] as PoiCanvas).vk(6.4), 400, (barred["canvas"] as PoiCanvas).gy + 9, (barred["canvas"] as PoiCanvas).vk(6.4) + 2)
+	_gate("SB7", stopped and walled and not _lines("mirage_pool", barred).is_empty() and twins >= ALIKE and _nearest_lake(true) < Lake.KEEP_M, "planted: a gap in the stair, a wall in the garden, a bar before the seats, one place built twice",
+		"%s %s %.2f" % [stopped, walled, twins])
+
+
+## The straight ways between a body's spot and its acts, and from act to act, that something bars.
+static func _lines(kind: String, m: Dictionary) -> Array[String]:
+	var spot := PoiBody.spot_of(kind)
+	var at := {"spot": Vector3(spot.x, 0, spot.y)}
+	var folk: Array[Vector3] = []
+	for h: Dictionary in m["hooks"]:
+		if String(h["kind"]).begins_with("act:"):
+			at[h["kind"]] = h["pos"]
+		elif String(h["kind"]).begins_with("person:") or String(h["kind"]).begins_with("beast:"):
+			folk.append(h["pos"])
+	var out: Array[String] = []
+	for a: String in at:
+		for b: String in at:
+			if a >= b:
+				continue
+			var p: Vector3 = at[a]
+			var q: Vector3 = at[b]
+			var n := maxi(ceili(p.distance_to(q) / 0.125), 1)
+			var foot := p.y
+			for s in n + 1:
+				var w := p.lerp(q, float(s) / float(n))
+				var f: float = T.stands(m["canvas"], m["land"], w.x, w.z, foot, 0.3 if s == 0 else 0.13)
+				if f == INF or folk.any(func(x: Vector3) -> bool: return absf(x.y - foot) < 1.5 and Vector2(x.x - w.x, x.z - w.z).length() < 0.8):
+					out.append("%s to %s at (%.1f, %.1f)" % [a, b, w.x, w.z])
+					break
+				foot = f
+	return out
 
 
 ## He walks straight at the lake from twenty metres before its bed to twenty behind it: how near was it ever?

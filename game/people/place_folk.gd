@@ -67,15 +67,15 @@ static func _one(place: Dictionary, slot: String, calling: String, face: String,
 	var who := {&"person_seed": sd, &"lineage_seed": sd % 9973 + 1, &"culture": StringName(String(place.get("culture", "hearthfolk"))),
 		&"role": StringName(String(look.get("role", "commoner"))), &"wealth": StringName(String(look.get("wealth", "common"))),
 		&"age_band": StringName(String(look.get("age_band", "adult"))), &"sex": StringName(String(look.get("sex", "f" if (sd & 1) == 1 else "m")))}
-	var climate := LandDress.of(String(place.get("biome", "")), "", place.get("sky", {}))
+	var climate := LandDress.of(String(place.get("biome", "")), "", LandDress.seen(place.get("sky", {})))
 	if climate != &"":
 		who[&"climate"] = climate
 	if c.has("calling"):
 		who[&"calling"] = StringName(String(c["calling"]))
-	return {"slot": slot, "id": "%s/%s" % [place["id"], slot], "who": who, "calling": calling, "from": float(hours[0]), "to": float(hours[1])}
+	return {"slot": slot, "id": "%s/%s" % [place["id"], slot], "kind": String(place["kind"]), "who": who, "calling": calling, "from": float(hours[0]), "to": float(hours[1])}
 
 
-## What he is at now. `sky`: {rain, snow (0..1), storm}. `spots`: the hooks the body has; a row whose spot it lacks is done at
+## What he is at now. `sky`: PoiSky.of there (who goes in from what is its rule). `spots`: the hooks the body has; a row whose spot it lacks is done at
 ## the place he is known by (person:...). `where` says in words where somebody is who is not to be seen.
 static func at_hour(p: Dictionary, hour: float, sky := {}, spots: Array = []) -> Dictionary:
 	var c: Dictionary = (doc()["callings"] as Dictionary)[p["calling"]]
@@ -90,7 +90,7 @@ static func at_hour(p: Dictionary, hour: float, sky := {}, spots: Array = []) ->
 	for r: Array in c["day"]:
 		if hour < float(r[0]) or hour >= float(r[1]):
 			continue
-		if _drives_in(sky) and not bool(c.get("stays_out", false)):
+		if _drives_in(p, sky) and not bool(c.get("stays_out", false)):
 			return {"spot": "", "does": "", "holds": "", "where": String(c.get("under", "under a roof somewhere, till it is over"))}
 		var spot := String(r[2])
 		var round: Array = (c.get("rounds", {}) as Dictionary).get(spot, [])
@@ -105,9 +105,8 @@ static func at_hour(p: Dictionary, hour: float, sky := {}, spots: Array = []) ->
 	return {"spot": "", "does": "", "holds": "", "where": home}
 
 
-static func _drives_in(sky: Dictionary) -> bool:
-	var w: Dictionary = (doc()["weather"] as Dictionary).get("in_from", {})
-	return bool(sky.get("storm", false)) or float(sky.get("rain", 0.0)) >= float(w.get("rain", 2.0)) or float(sky.get("snow", 0.0)) >= float(w.get("snow", 2.0))
+static func _drives_in(p: Dictionary, sky: Dictionary) -> bool:
+	return not sky.is_empty() and PoiSky.gone_in(String(p.get("kind", "")), PoiSky.MILD.merged(sky, true))
 
 
 ## Why nobody is at a place, and what shows that somebody was: {} where people live.

@@ -26,7 +26,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			_:
 				_burning(c, at, r, false)
 	_hut(c, -9.6 if c.r01() < 0.5 else 9.6, c.rrange(-8.8, -8.0))
-	for q2 in c.rint(3, 5):
+	for q2 in c.rint(3, 4):
 		for _t in 14:
 			var b := c.rrange(0.0, TAU)
 			var p := Vector2(cos(b) * 11.0, sin(b) * 9.8)
@@ -36,11 +36,12 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 				else:
 					D.put(c, "logpile", p.x, p.y, 0, {"len": 2.2, "rows": c.rint(2, 4)})
 				break
-	for q3 in 9:
+	for q3 in 6:
 		var b2 := c.rrange(0.0, TAU)
 		var p2 := Vector2(cos(b2) * 12.0, sin(b2) * 11.0)
 		if c.is_free(p2.x, p2.y, 0.5, 0.5):
 			D.put(c, "stumps", p2.x, p2.y)
+	D.own_thing(c, spec, [Vector2(-9.6, 6.4), Vector2(9.8, 6.0), Vector2(-4.0, 9.6), Vector2(4.2, 9.8)])
 	D.put(c, "fire", 0.3, 0.6)
 	D.tool(c, 1.6, 1.4, "plank", 1.9)
 	D.barrow(c, -2.4, 0.5, "char" if D.alive(c) else "")
@@ -67,7 +68,7 @@ static func _built(c: PoiCanvas, at: Vector2, r: float) -> void:
 				continue
 			var hv := (8.0 if tier == 0 else 15.0) + floorf((1.0 - d) * 2.0) * 2.0
 			var billet := int((a + PI) * maxf(d * r * 8.0, 2.0) / 2.2)
-			hv = floorf(hv * 0.5) * 2.0 + floorf(c.h(billet, 3, 6) * 2.0)
+			hv = floorf(hv * 0.25) * 4.0 + floorf(c.h(billet / 4, 3, 6) * 2.0)
 			var role: String = ["bark", "deadwood", "bark", "timber"][posmod(billet, 4)]
 			c.fill(role, i + di, c.gy, k + dk, i + di, c.gy + int(hv) - 1, k + dk)
 			c.fill("plank", i + di, c.gy + int(hv), k + dk, i + di, c.gy + int(hv), k + dk)
@@ -126,11 +127,11 @@ static func _burning(c: PoiCanvas, at: Vector2, r: float, flared: bool) -> void:
 static func _open(c: PoiCanvas, at: Vector2, r: float, spec: Dictionary) -> void:
 	var i := c.vi(at.x)
 	var k := c.vk(at.y)
-	c.blob("char", Vector3(i, c.gy - 1, k), Vector3(r * 7.5, r * 3.2, r * 7.5), 0.4)
+	c.blob("char", Vector3(i, c.gy - 1, k), Vector3(r * 7.5, r * 3.2, r * 7.5), 0.25)
 	for q in 5:
 		var a := c.rrange(0.0, TAU)
 		c.blob("soil", Vector3(i + cos(a) * r * 8.5, c.gy - 1, k + sin(a) * r * 8.5), Vector3(6, 3, 5), 0.4, true)
-	for q2 in 14:
+	for q2 in 6:
 		var a2 := c.rrange(0.0, TAU)
 		var d := c.rrange(0.2, 0.9) * r
 		var p := Vector3(at.x + cos(a2) * d, 0.0, at.y + sin(a2) * d)
