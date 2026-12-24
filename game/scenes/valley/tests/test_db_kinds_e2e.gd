@@ -7,6 +7,9 @@ extends SceneTree
 ##   DK3 the mouth's key takes the player down into that site's level 0
 ##   DK4 the entry room's banner names the kind and the band (kind_label), and the size band is the plan's
 ##   DK5 the entry toast the player reads carries it
+##   DK8 one place, one name: the toasts, the fall below, the town's talk and the banner
+##   DK7 a stair or door that holds the player stops his foes too
+##   DK6 below ground the HUD shows what the key does (it showed nothing there from 17 to 23 December)
 ## Planted faults: a plan of a kind the theme has no words for gives no mouth line (the check fails), and a banner
 ## whose label names another kind fails the banner check.
 ## [NEEDS PC GPU REVIEW] nothing here is a look.
@@ -152,6 +155,48 @@ func _run() -> void:
 		line = line.trim_suffix(".") + ". " + String(b.kind_label) + "."
 	print("     toast: %s" % (toast if toast != "" else line))
 	_ok(names_kind_and_size(toast if toast != "" else line, plan), "DK5 the way-in toast names the kind and the size")
+	# DK8: one place, one name: going in, coming out, the fall below, the town's talk and the mouth all say the banner's
+	var near_d: Dictionary = reader.site_for_slot(slot).get("near", {})
+	var said := {toast_in = SettlementEntrances.enter_line(lv, "FALLBACK"), place = SettlementEntrances.place_name(lv, pick),
+		town = DelveLive._town_name(plan, near_d), fall = String(DelveLive.fall_story(lv, {}).get("text", "")), banner = String(b.get("title", ""))}
+	var own := SiteDungeonStory.name(plan, near_d)
+	print("     names: %s" % str(said))
+	_ok(_not_named(said, own).is_empty(), "DK8 one place, one name (\"%s\"): not said by %s" % [own, _not_named(said, own)])
+	SettlementEntrances.by_plan = false
+	_ok(_not_named({toast_in = SettlementEntrances.enter_line(lv, "FALLBACK")}, own).size() == 1, "planted: a toast that names the POI instead is caught (%s)" % SettlementEntrances.enter_line(lv, "FALLBACK"))
+	SettlementEntrances.by_plan = true
+	# DK6: below ground too the HUD says what the key does: at the mouth the way out, at a thing that can be used its words
+	var way := hud_words(lv)
+	var used := {}
+	for id: Variant in ((st.built as Dictionary).get("mission_points", {}) as Dictionary).keys():
+		if not ValleySiteDungeons.USABLE.has(String(id).get_slice(":", 0)):
+			continue
+		vw.teleport_player(lv.player_actor, sd._stand_world(slot, (st.built.mission_points[id] as Dictionary).pos as Vector3i))
+		await _frames(4)
+		for _i in 60:                    # (the HUD asks again a few times a second, not every frame)
+			if hud_words(lv) == lv.interact_prompt():
+				break
+			await _frames(1)
+		used[lv.interact_prompt()] = hud_words(lv)
+	used.erase("")
+	print("     below ground: \"%s\"; %s" % [way, str(used)])
+	_ok(way == LivingValley.WAY_OUT_WORDS and not used.is_empty() and used.keys().all(func(w: Variant) -> bool: return String(used[w]) == String(w)),
+		"DK6 below ground the HUD shows the key's words, at the mouth and at %d things to use" % used.size())
+	# DK7: while a stair or door holds him behind its card, the foes' clock stands still
+	var bst: DungeonBestiary = st.get("bestiary", null)
+	if bst != null:
+		var hold := Node.new()
+		hold.name = SiteDescent.NODE_NAME
+		lv.add_child(hold)
+		var c0 := bst.sim_time
+		lv._tick_foes(bst, 0.1, false)
+		var c1 := bst.sim_time
+		lv.remove_child(hold)
+		hold.free()
+		lv._tick_foes(bst, 0.1, false)
+		_ok(is_equal_approx(c0, c1) and bst.sim_time > c1, "DK7 behind the card of a stair nobody strikes him (their clock %.2f, %.2f; without the card %.2f)" % [c0, c1, bst.sim_time])
+	lv.hud._prompt_panel.visible = false
+	_ok(hud_words(lv) == "", "planted: a HUD that keeps its words to itself is not read as showing them")
 	# planted faults
 	var bad_plan := plan.duplicate()
 	bad_plan["kind"] = "no_such_kind"
@@ -161,6 +206,16 @@ func _run() -> void:
 	bad_b["kind"] = other
 	_ok(not names_kind_and_size(SiteSize.label(bad_b), plan), "planted: a banner naming another kind fails the banner check")
 	_end(lv)
+
+
+## Which of `said` do not say the name `own`.
+static func _not_named(said: Dictionary, own: String) -> Array:
+	return said.keys().filter(func(k: Variant) -> bool: return not String(said[k]).to_lower().contains(own.to_lower()))
+
+
+## The words on the player's screen for the interact key ("" when none are shown).
+static func hud_words(lv: LivingValley) -> String:
+	return lv.hud.prompt_text() if lv.hud != null and lv.hud.is_prompt_visible() else ""
 
 
 func _end(lv: LivingValley = null) -> void:

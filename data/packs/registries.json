@@ -554,6 +554,11 @@
    ]
   },
   {
+   "id": "audio.deeds",
+   "match": "audio/deeds.json",
+   "collections": []
+  },
+  {
    "id": "audio.fires",
    "match": "audio/fires.json",
    "collections": []
@@ -581,6 +586,11 @@
   {
    "id": "audio.sound_requests",
    "match": "audio/sound_requests.json",
+   "collections": []
+  },
+  {
+   "id": "audio.voices",
+   "match": "audio/voices.json",
    "collections": []
   },
   {
@@ -1958,6 +1968,11 @@
    "collections": []
   },
   {
+   "id": "music.lands",
+   "match": "music/lands.json",
+   "collections": []
+  },
+  {
    "id": "music.motifs",
    "match": "music/motifs.json",
    "collections": []
@@ -3200,6 +3215,16 @@
    "collections": []
   },
   {
+   "id": "dungeons.db.home_site",
+   "match": "dungeons/db/home_site.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.home_site",
+   "match": "themes/*/dungeons/home_site.json",
+   "collections": []
+  },
+  {
    "id": "themes.dungeons.boss_text",
    "match": "themes/*/dungeons/boss_text.json",
    "collections": []
@@ -3220,8 +3245,18 @@
    "collections": []
   },
   {
+   "id": "themes.dungeons.vault_lodgers",
+   "match": "themes/*/dungeons/vault_lodgers.json",
+   "collections": []
+  },
+  {
    "id": "themes.dungeons.hollowbone",
    "match": "themes/*/dungeons/hollowbone.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.own",
+   "match": "themes/*/dungeons/own.json",
    "collections": []
   },
   {
@@ -3245,6 +3280,21 @@
    "collections": []
   },
   {
+   "id": "dungeons.content_floor",
+   "match": "dungeons/content_floor.json",
+   "collections": []
+  },
+  {
+   "id": "dungeons.archive",
+   "match": "dungeons/archive/*.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.archive",
+   "match": "themes/*/dungeons/archive/*.json",
+   "collections": []
+  },
+  {
    "id": "dungeons.puzzle_rules",
    "match": "dungeons/puzzle_rules.json",
    "collections": []
@@ -3265,6 +3315,16 @@
      ]
     }
    ]
+  },
+  {
+   "id": "dungeons.db.posts",
+   "match": "dungeons/db/posts.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.posts_text",
+   "match": "themes/*/dungeons/posts_text.json",
+   "collections": []
   },
   {
    "id": "dungeons.db.after_rules",

@@ -1152,6 +1152,7 @@ func _spawn_body(slot: int, m: Dictionary, at: Vector3, yaw: float) -> void:
 		"culture": &"hearthfolk", "wealth": &"common", "age_band": &"adult"}.merged(ValleyCompanionLife.look_of(String(m["id"])), true)), {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "low"})
 	var actor := EncounterActor.new()
 	actor.name = "WarBand_%d_%s" % [slot, String(m["id"])]
+	actor.set_meta(&"sex", String(ValleyCompanionLife.look_of(String(m["id"])).get("sex", "f" if (seed_i & 3) == 1 else "m")))   # his voice (cloud AU)
 	actor.encounter_id = String(m["id"])
 	add_child(actor)
 	actor.setup_fighter(NpcAssembler.build_rig_desc(look), _style, String(m["archetype"]), String(m["tier"]), String(m["shield"]),
@@ -1296,6 +1297,7 @@ func _bark(slot: int, member_id: String, line: String) -> void:
 	if a == null or not is_instance_valid(a) or not is_inside_tree() or slot != local_slot():
 		return
 	BarkLabel.spawn(self, a.global_position + Vector3(0.0, a.figure_height, 0.0), line, 2.6, 30, a.actor_id)
+	WorldSound.utter(self, {"key": member_id, "sex": String(a.get_meta(&"sex", "")), "node": weakref(a)}, line, a.global_position + Vector3.UP * 1.55, true)   # cloud AU
 
 
 func _toast(line: String) -> void:
