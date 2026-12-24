@@ -50,9 +50,9 @@ func play() -> void:
 		var n := lost.size()
 		var had := c.sites.size()
 		var was := "%d sites, %d torches, %d waking" % [c.sites.size(), w.fire._torches.size(), c._pending.size()]
-		var t := AiDirector.thread_busy_usec()
+		var t := Clock.usec()
 		w.fire._after_step(c)
-		t = AiDirector.thread_busy_usec() - t
+		t = Clock.usec() - t
 		if t > 1000:
 			slow.append("step %d: %d us, %s -> %d sites, %d torches, %d waking, %d pieces went" % [c.steps, t, was, c.sites.size(), w.fire._torches.size(), c._pending.size(), lost.size() - n])
 		if c.sites.size() < had:

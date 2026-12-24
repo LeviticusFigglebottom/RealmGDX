@@ -3,6 +3,7 @@ extends SceneTree
 ## goods (given by code), and a house set piece by piece through ValleyWorks' own rules (record_for, set_piece: what the
 ## click does; the click itself is test_dg_works_e2e's). Every check is asked twice: as it is, and with a planted fault.
 
+const Clock := preload("res://scenes/valley/dg/tests/dg_clock.gd")
 const SCENE_LAUNCHER := "res://scenes/launcher.tscn"
 const HOUSES: Array[Vector2] = [Vector2(-12, -2), Vector2(8, -2), Vector2(-2, -14)]      # a place's three houses: north-west corners from its hearth
 
