@@ -6,7 +6,7 @@ extends "res://tools/visual_audit/dungeon_kind_frames.gd"
 const LORDS := {"barrow": "boss_barrow_king", "cave": "boss_pillar_troll", "lair": "boss_roost_dragon", "catacomb": "boss_bone_lich", "warren": "boss_goblin_warchief",
 	"delve_hold": "boss_forge_thrall", "lava_depth": "boss_obsidian_warden", "sunken_temple": "boss_deep_serpent",
 	"beast_nest": "boss_den_mother", "fey_hollow": "boss_bog_hag", "flooded_depth": "boss_naga_oracle"}
-## strip=rear,strike films those clips from in front and through his own eyes. body=<id> puts another lord into the hall (a hall has more than one that may hold it).
+## strip=rear,strike films those clips from in front and through his own eyes. body=<id> puts another lord into the hall (a hall has more than one that may hold it); body_<kind>=<id> for each of several kinds).
 
 
 func _kind(kind: String) -> void:
@@ -21,7 +21,7 @@ func _level(kind: String, lv: int, nl: int, _want: Array, _seen: Dictionary) -> 
 	var st := _lv.world.site_dungeons.state(SLOT)
 	var b: Dictionary = st.built
 	var best: DungeonBestiary = st.bestiary
-	var id := String(_args.get("body", LORDS.get(kind, "")))
+	var id := String(_args.get("body_" + kind, _args.get("body", LORDS.get(kind, ""))))
 	var room := ""
 	for r: Dictionary in (st.plan.levels[lv] as Dictionary).rooms.values():
 		if String(r.role) == "boss":

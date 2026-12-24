@@ -43,7 +43,7 @@ def tufts():
         tuft("breast0", "neck1", [0, 11.6, 8.9], [0, 9.5, 7.2], 1.25, .8),
         tuft("breast1", "chest", [0, 10.4, 7.6], [0, 8.8, 5.2], 1.1, .8),
         # the hair that stands along the withers, and lies down behind them
-        tuft("withers0", "chest", [0, 15.0, 4.4], [0, 15.7, .6], 1.0, .7),
+        tuft("withers0", "chest", [0, 15.0, 4.4], [0, 15.0, .2], 1.0, .55),
         tuft("withers1", "body", [0, 14.4, 1.0], [0, 14.6, -2.6], .9, .5),
         # belly, breeches, elbow and hock
         tuft("belly0", "chest", [0, 9.5, 4.2], [0, 9.1, -.4], 1.5, .55),
@@ -92,17 +92,17 @@ def paint():
     t("deep", .6, ["tail"], n=[0, .4, -1], nmin=.45)
     t("deep", .95, ["tail", "tuft_brush*"], y=[-99, 7.4], soft=.8)
     # the face: a dark brow and bridge, pale cheeks, lips and spots over the eyes
-    t("deep", .65, ["head"], space="part", n=[0, 1, 0], nmin=.4, z=[-2, 5.6])
+    t("deep", .65, ["head"], space="part", n=[0, 1, 0], nmin=.4, z=[-2, 4.85])
     t("light", .7, ["head"], space="part", y=[-.6, .5], z=[-1, 1.6], soft=.4)
-    t("cream", .95, ["head"], space="part", y=[-3, -.35], z=[-.6, 5.9], soft=.35)
+    t("cream", .95, ["head"], space="part", y=[-3, -.35], z=[-.6, 5.05], soft=.35)
     t("cream", .95, ["chin"])
     t("maw", .95, ["chin"], n=[0, 1, 0], nmin=.6)
-    t("maw", .95, ["head"], space="part", n=[0, -1, 0], nmin=.75, z=[2.2, 5.6])
+    t("maw", .95, ["head"], space="part", n=[0, -1, 0], nmin=.75, z=[2.0, 4.8])
     t("cream", .85, ["tuft_cheek*"])
     t("deep", .55, ["tuft_cheek*"], space="part", y=[.1, 9], soft=.3)
-    t("deep", .95, ["head"], space="part", ax=[1.0, 3], y=[-.02, .85], z=[1.9, 3.1])
-    t("light", .75, ["head"], space="part", ax=[.8, 1.4], y=[1.0, 1.6], z=[1.7, 2.4], soft=.15)
-    t("skin", .9, ["head", "chin"], space="part", z=[5.96, 99], soft=.18)
+    t("deep", .95, ["head"], space="part", ax=[1.0, 3], y=[-.02, .85], z=[1.7, 2.9])
+    t("light", .75, ["head"], space="part", ax=[.8, 1.4], y=[1.0, 1.6], z=[1.5, 2.2], soft=.15)
+    t("skin", .9, ["head", "chin"], space="part", z=[5.1, 99], soft=.18)
     t("inner", 1, ["ear_*"], space="part", n=[0, -1, 0], nmin=.5, ax=[0, .37], z=[.2, 1.76])
     t("deep", .85, ["ear_*"], space="part", n=[0, 1, 0], nmin=.3, z=[.9, 9], soft=.4)
     p.append({"color": "eye_lit", "a": 1, "mats": ["eye"], "space": "part", "y": [-.05, 9], "z": [-.02, .2]})
@@ -111,10 +111,12 @@ def paint():
 
 # The dog and the fox have their markings already; they are given the long hair that breaks the outline. Their bodies are the wolf's
 # plan at another measure: (across, up, along, the head's own, how long the hair is).
-KIN = {"dog": ((.62, .60, .66, .72, 1.0), ("ruff", "breast", "breech", "withers0", "elbow"), {"breast": ("white", 1.0), "ruff2": ("white", .95), "ruff5": ("white", .95), "breech": ("light", .3), "ruff1": ("white", .5)}, "coat"),
+KIN = {"dog": ((.62, .60, .66, .72, .74), ("ruff", "breast", "breech", "withers0", "elbow"), {"breast": ("white", 1.0), "ruff2": ("white", .95), "ruff5": ("white", .95), "ruff1": ("white", .5)}, "coat"),
        "fox": ((.52, .455, .50, .60, .95), ("ruff", "breast", "breech", "cheek"), {"breast": ("light", .95), "ruff2": ("light", .9), "ruff5": ("light", .9), "cheek1": ("light", .95), "cheek0": ("light", .6), "breech": ("deep", .4)}, "coat")}
 
 
+EYE = {"dog": 1.0, "fox": .74}          # how far out the eyes sit: in the skull, not on it
+FLAT = {"dog": .84, "fox": 1.0}         # how near to the neck the tips of the ruff lie
 LIFT = {("dog", "neck2"): (0, 1.45, -.75), ("dog", "neck1"): (0, .55, -.35)}      # the dog carries its neck steeper
 
 
@@ -130,9 +132,15 @@ def kin(sid):
         on = "on" in q
         k = (kh, kh, kh) if on else (kx, ky, kz)
         a = q["tube"][0]
-        q["tube"] = [[round((a[i] + (g[i] - a[i]) * long) * k[i] + LIFT.get((sid, q["bone"]), (0, 0, 0))[i], 2) for i in range(3)] + [round(g[3] * k[0], 2), round(g[4] * (kh if on else (ky + kz) / 2), 2)] for g in q["tube"]]
+        q["tube"] = [[round((a[i] + (g[i] - a[i]) * long) * k[i] + LIFT.get((sid, q["bone"]), (0, 0, 0))[i], 2) for i in range(3)] + [round(g[3] * k[0], 2), round(g[4] * (kh if on else (ky + kz) / 2) * .72, 2)] for g in q["tube"]]
+        if q["name"].startswith("tuft_ruff"):
+            q["tube"][2][0] = round(q["tube"][2][0] * FLAT[sid], 2)
+            q["tube"][1][0] = round(q["tube"][1][0] * (1 + FLAT[sid]) / 2, 2)
         q["mat"] = mat
         d["parts"].append(q)
+    for q in d["parts"]:
+        if q["name"] == "eye_l":
+            q["at"][0] = EYE[sid]
     d["paint"] = [q for q in d["paint"] if not str((q.get("parts") or [""])[0]).startswith("tuft_")]
     d["paint"] += [{"color": c, "a": a, "parts": ["tuft_" + n + "*"]} for n, (c, a) in tints.items()]
     s = dump(d) + "\n"
@@ -151,12 +159,18 @@ def main():
             for g, (w, h) in zip(q["rings"], ((.62, .62), (1.15, 1.2), (1.45, 1.5), (.35, .35))):
                 g["w"], g["h"] = w, h
         if q["name"] == "head":              # a wolf's muzzle is as deep as a hand is broad: a fox's is not
-            for g, (w, h, v) in zip(q["rings"][3:], ((1.12, 1.12, -.35), (.95, .92, -.5), (.72, .72, -.55))):
-                g["w"], g["h"], g["v"] = w, h, v
+            for g, (at, w, h, v) in zip(q["rings"][1:], ((.8, 1.98, 1.78, 0), (2.3, 1.68, 1.5, -.1), (3.0, 1.2, 1.2, -.35), (4.85, 1.0, 1.0, -.5), (5.6, .76, .76, -.55))):
+                g["s"], g["w"], g["h"], g["v"] = at, w, h, v
         if q["name"] == "chin":
-            for g, (w, v) in zip(q["rings"], ((1.05, -1.5), (.8, -1.55), (.64, -1.5))):
-                g["w"], g["v"] = w, v
+            for g, (at, w, v) in zip(q["rings"], ((1.6, 1.1, -1.5), (3.3, .85, -1.58), (5.15, .68, -1.54))):
+                g["s"], g["w"], g["v"] = at, w, v
+        if q["name"] == "fangs":
+            q["rings"][0]["s"], q["rings"][1]["s"] = 4.15, 4.65
+        if q["name"] == "ear_l":             # broad at the root, short: a hare has the other kind
+            for g, (at, w) in zip(q["rings"], ((-.2, .9), (.85, .74), (1.95, .14))):
+                g["s"], g["w"] = at, w
         if q["name"] == "eye_l":
+            q["at"] = [1.4, .42, 2.3]            # in the skull, not on it
             q["rings"][0].update(s=-.32, h=.22)
             q["rings"][1].update(s=.32, h=.22)
     d["colors"].update(COLORS)
