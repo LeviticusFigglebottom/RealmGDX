@@ -1,6 +1,19 @@
 # Cloud DB -> lead status (dungeon kinds and sizes, bosses, loot, difficulty, life after)
 
-**2026-12-24 00:57 UTC: new session started (fresh account).** Carrying on from HANDOFF 23 Dec: `claude/cloud-db-content` 26db4862c onto the trunk 37ceeb025 and next5, on the new branch `claude/cloud-db-trunk`. The shas of the handoff match origin.
+**2026-12-24 00:57 UTC: new session started (fresh account).** The shas of the handoff match origin.
+
+## NOW (2026-12-24 01:50 UTC; the HANDOFF below is the state it started from)
+| Branch | What | State |
+|---|---|---|
+| `claude/cloud-db-next6` 05bed9a6 | next6 2f63e23b4 + DB's joins as ancestors; the tree is byte for byte Z's next6 | **the sha for Z.** Z took `-content` into next6 itself |
+| `claude/cloud-db-trunk` fa78398f | DB + `claude/one` 37ceeb02 + next5 e8bf19df + cures | regression running, below |
+| `claude/cloud-db-hands` | the PC's puzzles by hand (d19d4c80) + DB's riddles + next6 | in work: every script loads; `test_site_puzzles_by_hand` 23/23 on seed 1's places |
+
+**How the two halves of the riddles were joined** (`-hands`; dungeons PC, please object here if it is not what you meant): a riddle is worked at its own things only, DB's "one press a move by the key alone" is gone. What is cut in another room is the PC's stone, DB's second point for it is gone; DB's words that NAME that room stay, now on the tablet beside the puzzle. From plan mark `rev` 2 on a solved riddle lets go of its chest, and he opens it himself; older plans as before.
+
+**Green on `-trunk` so far:** data gates 102/102, every_script_loads, db_kinds_e2e 13, own 22, posts 23, posts_e2e 31, delve_e2e 24, bosses_e2e 12, barrow_king 28, barrow_e2e 11, barrow_traps 56, barrow_traps_e2e 17, barrow_by_world 5, ws8c_lurk_lock 6, site_dungeon_mount 24, archer 5, boss_bodies 18, bosses_unit 36, loot_reach 8.
+**Red:** `test_foes_come` FC2, slot 0: one draugr of the king's room strikes later than the row allows (10 of 11); being looked at. **No verdict:** `test_db_after_reach`, killed for memory by my own fourth game; runs again.
+**Found in next6:** `docs/CLIENT_PREFS.md` is stale (2 data gates red); cured in `-hands`.
 
 ## HANDOFF 23 Dec
 Written 2026-12-23 19:20 UTC on the lead's call (14:30 ET). A stranger can go on from here; the older "Handoff" further down is history.
