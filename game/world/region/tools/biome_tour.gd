@@ -2,6 +2,7 @@ extends "res://world/region/tools/nature_tour.gd"
 ## Every biome seen on a real screen: one near picture and one wide one of each, by the hour that suits it. Six starts bring
 ## all of them (GROUPS); a start's land is asked for with its own knobs, so each biome of the group has room in it.
 ##   REALM_REGION=1 godot --path game --script res://world/region/tools/biome_tour.gd -- group=<0..5> out=<dir> [ids=a,b] [dry=1]
+## road=1 takes a third picture of each: its road from a walker's eye, where the land has one. nowide=1 leaves the wide one out.
 ## dry=1 names the places and takes no picture (headless). "MISS <id>" is a biome of the group that the land did not get.
 ## Group 5 stands on the coast in the registry, and an inland valley has none: it needs a data folder in which those five
 ## ask for no coast (REALM_DATA_DIR); no player meets them as the game is, and its pictures say so in their names.
@@ -74,12 +75,22 @@ func _water_shots(d: RegionDesign, _n: int) -> Array:
 		if nm.ends_with("_eye"):
 			by["%s|open" % nm.trim_suffix("_eye")] = s
 	_bank_shots(d, by)
+	var road := OS.get_cmdline_user_args().has("road=1")
+	var nowide := OS.get_cmdline_user_args().has("nowide=1")
 	var out: Array = []
 	for id: String in _group:
 		if not only.is_empty() and not only.has(id):
 			continue
 		var p: Array = PLACES[id]
-		for wide: bool in [false, true]:
+		if road:
+			var w: Dictionary = by.get("%s|walk" % id, {})
+			if w.is_empty():
+				print("biome_tour: MISS a road in %s" % id)
+			else:
+				out.append({"name": "%s_road" % id, "at": w["at"], "look": w["look"], "hour": p[2] if _hour < 0.0 else _hour, "h": EYE_WALK, "lh": 0.4, "note": "road %s" % w["note"]})
+				if _dry:
+					print("biome_tour: PLACE %s_road at %s look %s" % [id, w["at"], w["look"]])
+		for wide: bool in ([false] if nowide else [false, true]):
 			var kind := ""
 			for k: String in [String(p[1 if wide else 0]), "open" if wide else "inside", "edge", "meadow", "open"]:
 				if by.has("%s|%s" % [id, k]):
