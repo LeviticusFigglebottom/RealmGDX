@@ -1,4 +1,4 @@
-# Result 1224_191029_dungeons (part, 6 to come, 21:21 UTC, by GT8)
+# Result 1224_191029_dungeons (part, 5 to come, 21:27 UTC, by GT8)
 - branch: claude/prod-cave-walls@0f9df624; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -13,6 +13,7 @@
 | test_barrow_ways_round | 0 | 312 | 0 | 0 |
 | test_site_content | 1 | 331 | 0 | 0 |
 | test_site_dungeon_plan | 0 | 621 | 0 | 0 |
+| test_site_kept | 0 | 2992 | 0 | 0 |
 | test_site_presets | 1 | 304 | 0 | 0 |
 | test_site_puzzles | 1 | 153 | 0 | 0 |
 
@@ -89,6 +90,11 @@ SUMMARY test_site_content: 1 passed, 2 failed
 **test_site_dungeon_plan** (rc=0, 621 s)
 ```
 SUMMARY: 134/134 PASS, 0 FAIL
+```
+
+**test_site_kept** (rc=0, 2992 s)
+```
+SUMMARY test_site_kept: 16 passed, 0 failed
 ```
 
 **test_site_presets** (rc=1, 304 s)
