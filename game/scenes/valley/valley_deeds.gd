@@ -349,17 +349,9 @@ func update_town_pressure() -> Dictionary:
 	return tp
 
 
-## The town's story (TownStory: each matter's stage) and the Chronicle names its talk uses (TownTalk): the
-## settlement, its realm and ruler, the realm it is at war with, the building a fire took. A player slot that is
-## not in this settlement while a hard matter is here is remembered as having left (a town it leaves is noted too).
-func _update_town_story(sid: int, row: Dictionary, at_war: bool, tp: Dictionary) -> void:
-	var st: Dictionary = store.town_story
-	var old := int(st.get("sid", 0))
-	if old != 0 and old != sid:
-		Story.note_left(st, old, _players_away_from(old))
-	var began: Array = Story.step(st, sid, tp.reasons, TownPressure.looming(row, at_war), int(store.tick), _players_away_from(sid))
-	var names := {"settlement": String(row.get("name", ""))}
-	var owner := int(row.get("owner", 0))
+## What the talk and the songs of a town under realm `owner` name: {realm, ruler, enemy (while at war)}.
+func realm_names(owner: int) -> Dictionary:
+	var names := {}
 	if owner != 0 and session.chronicle.has_method(&"get_realms"):
 		var by_id := {}
 		for r_v: Variant in session.chronicle.call(&"get_realms"):
@@ -374,6 +366,20 @@ func _update_town_story(sid: int, row: Dictionary, at_war: bool, tp: Dictionary)
 				if not foe.is_empty() and String(foe.get("name", "")) != "":
 					names["enemy"] = String(foe.get("name", ""))
 					break
+	return names
+
+
+## The town's story (TownStory: each matter's stage) and the Chronicle names its talk uses (TownTalk): the
+## settlement, its realm and ruler, the realm it is at war with, the building a fire took. A player slot that is
+## not in this settlement while a hard matter is here is remembered as having left (a town it leaves is noted too).
+func _update_town_story(sid: int, row: Dictionary, at_war: bool, tp: Dictionary) -> void:
+	var st: Dictionary = store.town_story
+	var old := int(st.get("sid", 0))
+	if old != 0 and old != sid:
+		Story.note_left(st, old, _players_away_from(old))
+	var began: Array = Story.step(st, sid, tp.reasons, TownPressure.looming(row, at_war), int(store.tick), _players_away_from(sid))
+	var names := {"settlement": String(row.get("name", ""))}
+	names.merge(realm_names(int(row.get("owner", 0))))
 	var ss: Dictionary = session.get_structure_state(sid) if session.has_method(&"get_structure_state") else {}
 	if bool(ss.get("granary_burned", false)):
 		var gp: Dictionary = store.places.get(int(store.place_by_key(&"granary")), {})

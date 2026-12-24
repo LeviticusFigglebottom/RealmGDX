@@ -161,7 +161,8 @@ func build() -> void:
 		_v2_openings()
 		if _up_h > 0:
 			_seal_eaves()
-		CottageInterior.new(self).build()
+		var rooms: Variant = plan.interior.get("rooms")      # lane N: a house its owner furnishes (HomesteadRooms)
+		((rooms as GDScript).new(self) if rooms is GDScript else CottageInterior.new(self)).build()
 
 
 # ---------- helpers ----------

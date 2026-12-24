@@ -12,6 +12,7 @@ extends SceneTree
 ##        menu with its settings, and the valley's own windows were opened
 ##   PB3  no engine error at any press, but for the KNOWN ones below; a KNOWN one that no longer fails is said (and fails
 ##        the test, so that the row is taken out)
+##   PB5  no line on any of these windows names money but in its one word (VoiceWords): "96 coppers", never "96 cp"
 ##   PB4  no window ran into its limit of presses or seconds with buttons left
 ##
 ## What a press is: Button.pressed as a click sends it (a toggle is switched first; a drop-down takes each of its entries
@@ -78,6 +79,7 @@ var known_pressed := {}
 var stray := {}                   # error lines of no press (opening, frames between) -> window
 var limits: Array[String] = []
 var left_world: Array[String] = []
+var money: Dictionary = {}        # a line that names money otherwise -> window
 var total := 0
 var checks := 0
 var fails := 0
@@ -254,6 +256,19 @@ func _collect(n: Node, out: Array[BaseButton]) -> void:
 		_collect(c, out)
 
 
+## Every shown line of labels and buttons that names money in another way than its one word.
+func _money_words(window: String, n: Node = root) -> void:
+	if (n is CanvasItem and not (n as CanvasItem).visible) or (n is CanvasLayer and not (n as CanvasLayer).visible) or (n is Window and n != root and not (n as Window).visible):
+		return
+	if n is Label or n is Button or n is RichTextLabel:
+		var t := String(n.get("text")).strip_edges()
+		if VoiceWords.say(t) != t and not money.has(t):
+			money[t] = window
+			print("  MONEY at %s: %s   (%s)" % [window, t.left(160).replace("\n", " / "), String(n.get_path()).right(120)])
+	for c: Node in n.get_children():
+		_money_words(window, c)
+
+
 static func _words(b: BaseButton) -> String:
 	var t := ""
 	if b is Button:
@@ -341,6 +356,7 @@ func _press_all(w: Dictionary) -> void:
 			var ok := bool((w["open"] as Callable).call())
 			await _frames(4)
 			_stray(name)
+			_money_words(name)
 			if not ok or not bool((w["up"] as Callable).call()):
 				if not opened.has(name):
 					print("  NOT OPENED: %s" % name)
@@ -372,6 +388,7 @@ func _press_all(w: Dictionary) -> void:
 			await _click(pick)
 			await _frames(FRAMES_AFTER)
 			_record(name, bname, words, trap.take())
+			_money_words(name)
 			if launcher.active_world != v or not is_instance_valid(v):
 				left_world.append("%s / %s '%s'" % [name, bname, words])
 				print("  LEFT THE VALLEY by %s" % left_world[-1])
@@ -416,6 +433,11 @@ func _run() -> void:
 	pb.pressed.connect(_planted_handler)   # signal_fit: ok the planted fault of this test
 	root.add_child(pb)
 	var seen := _buttons().has(pb)
+	pb.text = "Buy Cloth for 96 cp"
+	_money_words("planted")
+	_gate("PB5", money.size() == 1 and money.has(pb.text), "a planted button that names money otherwise is caught", str(money))
+	money.erase(pb.text)
+	pb.text = "planted"
 	await _click(pb)
 	await _frames(2)
 	var caught := trap.take()
@@ -463,6 +485,7 @@ func _run() -> void:
 			print("  KNOWN, but never met in this run: %s" % KNOWN[i]["button"])
 	_gate("PB3", faults.is_empty() and stray.is_empty() and stale.is_empty(), "%d buttons pressed in %d windows without an engine error" % [total, opened.size()],
 		"%d faults at presses, %d on opening; %s" % [faults.size(), stray.size(), str(stale)])
+	_gate("PB5", money.is_empty(), "money has one name on every window", "%d lines" % money.size())
 	_gate("PB4", limits.is_empty(), "no window ran into its limit", str(limits))
 	if not left_world.is_empty():
 		print("  buttons that led out of the valley (a new journey was begun after each): %s" % str(left_world))

@@ -265,5 +265,18 @@
    "price_bp": 12500,
    "stock_bp": 7000
   }
+ },
+ "rare": {
+  "id": "true_map",
+  "words": "the one map that is true",
+  "price": 30,
+  "qty": [
+   1,
+   1
+  ],
+  "use": {
+   "keep": "true_map",
+   "rumour": true
+  }
  }
 }

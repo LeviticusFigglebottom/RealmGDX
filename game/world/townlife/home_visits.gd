@@ -190,6 +190,8 @@ func inside_of(lv: Node, p: Vector3) -> String:
 	for site: String in hs.keys():
 		var h: Dictionary = hs[site]
 		var d := p - (h["door"] as Vector3)
+		if d.y < -FLOOR_H_M * 2.0:
+			continue               # under the house, not in it (the council's chamber)
 		var c: Vector2 = h["centre"]
 		var half: Vector2 = h["half"]
 		if absf(p.x - c.x) > half.x + ANNEX_M * 2.0 or absf(p.z - c.y) > half.y + ANNEX_M * 2.0:

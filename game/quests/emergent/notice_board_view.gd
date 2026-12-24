@@ -681,7 +681,7 @@ func _rebuild_contract_cards(all_contracts: Array[Dictionary]) -> void:
 		seal.is_escalated = bool(c.get("escalated", false))
 		seal.label_font = f_lbl
 		seal.body_font = f_semi
-		seal.tooltip_text = "Reward: %d copper" % int(c["escrow_coin_cp"])
+		seal.tooltip_text = "Reward: %s" % VoiceWords.money(int(c["escrow_coin_cp"]))
 		row.add_child(seal)
 
 		var info := VBoxContainer.new()
@@ -742,7 +742,7 @@ func _rebuild_clue_web_panel() -> void:
 	var g_cnt := int(ded.get("gathered_count", 0))
 	var tot_cnt := int(ded.get("total_clues", ic.clues.size()))
 	_case_title_lbl.text = String(c["title"])
-	_case_meta_lbl.text = "Posted by %s at %s, %s. Reward %d copper, and %d more for full proof." % [
+	_case_meta_lbl.text = "Posted by %s at %s, %s. Reward %d coppers, and %d more for full proof." % [
 		String(c["issuer_name"]),
 		String(c["settlement_name"]),
 		String(c["faction_name"]),

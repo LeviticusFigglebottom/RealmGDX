@@ -256,9 +256,21 @@ func wait(minutes: int) -> Dictionary:
 		_toast(why)
 		return {"ok": false, "error": why}
 	var m := clampi(minutes, 0, MAX_WAIT_MIN)
-	var res := ValleyOrientation.pass_then(host, m, ValleyOrientation.WAIT_TITLE, ValleyOrientation.WAIT_LINE, _waited.bind(m))
+	if _mode != "inn":
+		var broken := ValleyWaking.of(host).break_wait(_slot(), m)     # lane N waking: a night waited out in the open
+		if broken.has("ok"):
+			broken["id"] = "wait"
+			return broken
+		m -= int(broken.get("passed", 0))
+	var res := ValleyOrientation.pass_then(host, m, ValleyOrientation.WAIT_TITLE, ValleyOrientation.WAIT_LINE, _waited.bind(minutes))
 	res["id"] = "wait"
 	return res
+
+
+## Waits `minutes` under somebody's roof in any town (ValleyTownHouse): the Flagon's common room, wherever it stands.
+func wait_indoors(minutes: int) -> Dictionary:
+	_mode = "inn"
+	return wait(minutes)
 
 
 func _waited(m: int) -> void:

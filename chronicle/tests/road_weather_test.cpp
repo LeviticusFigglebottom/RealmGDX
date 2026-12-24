@@ -6,7 +6,8 @@
 //   [3] mud: caravans in the region are late by mud and never by the season's dice; a dry road delays none;
 //   [4] a host in deep snow marches slower;
 //   [5] save/load and delta with the weather known, one worker = six, forgetting it is the old world's shape again;
-//   [6] nonsense is refused, and so is a player's own command.
+//   [6] nonsense is refused, and so is a player's own command;
+//   [7] every cause a caravan can be late by has its own words, and so has every late caravan of a told world.
 #include <algorithm>
 #include <cstdio>
 #include <string>
@@ -14,6 +15,7 @@
 #include "chronicle.h"
 #include "knobs.h"
 #include "pipeline.h"
+#include "theme.h"
 #include "../cli/pool.h"
 
 using namespace chr;
@@ -280,6 +282,43 @@ int main() {
         ch.submit(e); ch.run_until(ch.world().tick + 3, nullptr);
         check(!ch.world().road_weather.known, "refused.from_a_player");
         tell(ch, 1, RP_SHUT, CH_SNOW, 10000, 0); check(ch.world().road_weather.known && ch.world().road_weather.pass == RP_SHUT, "taken.the_same_from_the_host");
+    }
+    // ---------------------------------------------------------------- [7]
+    {
+        // The words of every CaravanHazard, in its order. The table once had five of the nine: mud read past its end.
+        const std::vector<std::string> words = {"the road", "the weather", "a host at war on the road", "brigands", "beasts",
+                                                "mud", "snow", "a storm", "a shut pass"};
+        check(words.size() == CH_COUNT, "words.the_test_knows_every_cause");
+        auto ends_in = [&](const std::string& text, const Event& e) {
+            const std::string want = " by " + (e.subkind < words.size() ? words[e.subkind] : "?") + ": " + std::to_string((long long)e.payload[0]) +
+                                     (e.payload[0] == 1 ? " day late" : " days late");
+            return text.size() > want.size() && text.compare(text.size() - want.size(), want.size(), want) == 0;
+        };
+        Chronicle ch(nullptr, 64); make_world(ch, 11); ch.run_until(T0, nullptr);
+        for (u16 c = 0; c < CH_COUNT; ++c) {
+            Event e; e.kind = EK_CARAVAN_DELAYED; e.subkind = c; e.tick = ch.world().tick; e.payload[0] = 2;
+            const std::string text = theme::describe(ch.world(), e);
+            check(ends_in(text, e), "words.cause", text);
+        }
+        // As the game does it: a player in town, the sky told, half days on, every new event put into words.
+        join(ch, ch.world().settlements[0].id);
+        size_t cursor = ch.world().events.size(), late = 0, wrong = 0, told = 0;
+        for (int h = 0; h < 60; ++h) {
+            if (h % 6 == 0) {
+                const i64 sky[] = {CH_MUD, CH_SNOW, CH_STORM};
+                tell(ch, 1, h % 18 == 6 ? RP_SHUT : RP_OPEN, sky[h / 6 % 3], 4000, 3000);
+            }
+            ch.run_until(ch.world().tick + TICKS_PER_DAY / 2, nullptr);
+            for (; cursor < ch.world().events.size(); ++cursor) {
+                const Event& e = ch.world().events[cursor];
+                const std::string text = theme::describe(ch.world(), e);
+                if (e.kind != EK_CARAVAN_DELAYED) continue;
+                ++late; if (e.subkind > CH_BEASTS) ++told;
+                if (!ends_in(text, e)) ++wrong;
+            }
+        }
+        check(told > 0 && wrong == 0, "words.a_told_month", std::to_string(late) + " late, " + std::to_string(told) + " by the told sky, " +
+              std::to_string(wrong) + " in the wrong words");
     }
     std::printf("road_weather: %s (%d failure%s)\n", g_fails ? "FAIL" : "ok", g_fails, g_fails == 1 ? "" : "s");
     return g_fails ? 1 : 0;

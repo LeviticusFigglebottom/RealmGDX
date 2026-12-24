@@ -516,7 +516,9 @@ func configure_upkeep(mult: float) -> Dictionary:
 	return {"ok": true, "property_upkeep_mult": property_upkeep_mult}
 
 
-func purchase_property(player_slot: int, building_id: int, settlement_standing: int = 0, tick: int = 0) -> Dictionary:
+## Why `player_slot` may not buy `building_id` now, as purchase_property would answer it ({ok false, error, ...}); {} when
+## it may. The one rule for the sale and for the button that offers it.
+func purchase_refusal(player_slot: int, building_id: int, settlement_standing: int = 0) -> Dictionary:
 	if not has_slot(player_slot):
 		return {"ok": false, "error": "unregistered or invalid player_slot"}
 	if not _is_valid_int(building_id) or not properties.has(building_id):
@@ -539,13 +541,21 @@ func purchase_property(player_slot: int, building_id: int, settlement_standing: 
 			"current_standing": settlement_standing,
 		}
 
-	var sdata: Dictionary = _slots[player_slot]
 	var price := int(prop["deed_value"])
-	var purse := int(sdata["coin_cp"])
+	var purse := int((_slots[player_slot] as Dictionary)["coin_cp"])
 	if purse < price:
 		return {"ok": false, "error": "insufficient_coin", "required_cp": price, "available_cp": purse}
+	return {}
 
-	sdata["coin_cp"] = purse - price
+
+func purchase_property(player_slot: int, building_id: int, settlement_standing: int = 0, tick: int = 0) -> Dictionary:
+	var no := purchase_refusal(player_slot, building_id, settlement_standing)
+	if not no.is_empty():
+		return no
+	var prop: Dictionary = properties[building_id]
+	var sdata: Dictionary = _slots[player_slot]
+	var price := int(prop["deed_value"])
+	sdata["coin_cp"] = int(sdata["coin_cp"]) - price
 	prop["owner_slot"] = player_slot
 	prop["acquisition"] = "purchased"
 	prop["available_for_sale"] = false

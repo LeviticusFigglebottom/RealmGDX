@@ -44,6 +44,10 @@ static func doc() -> Dictionary:
 	if _doc_cache.is_empty():
 		var d: Variant = DataRoot.load_json(DOC_PATH)
 		_doc_cache = d if d is Dictionary else {}
+		var own := WildEvening.doc()                  # each world's own meeting: same shape, no weight (WildEvening draws it)
+		for part: String in ["kinds", "looks"]:
+			if _doc_cache.get(part) is Dictionary:
+				(_doc_cache[part] as Dictionary).merge(own.get(part, {}) as Dictionary)
 	return _doc_cache
 
 
@@ -84,6 +88,11 @@ static func hold_s(d: Dictionary, what: String, rate: float) -> float:
 	return maxf(0.0, float(pacing(d).get("hold_%s_s" % what, 0.0))) / maxf(1.0, clamp_rate(rate))
 
 
+## The holds of G137 (pacing.hold_leave_s, hold_words_s, hold_ahead_m) at `rate`: whole up to 1, none on the densest journey.
+static func calm(d: Dictionary, key: String, rate: float) -> float:
+	return maxf(0.0, float(pacing(d).get(key, 0.0))) * clampf((RATE_MAX - clamp_rate(rate)) / (RATE_MAX - 1.0), 0.0, 1.0)
+
+
 ## The chance one check (every check_m walked, once the stretch is over) brings an encounter.
 static func check_p(d: Dictionary, rate: float) -> float:
 	var p := pacing(d)
@@ -113,7 +122,7 @@ static func due(d: Dictionary, st: Dictionary, rate: float, world_seed: int, slo
 			or (st.has("play_s") and float(st["play_s"]) < float(st.get("hold_until_s", 0.0))) \
 			or (st.has("play_s") and float(st["play_s"]) - float(st.get("last_play_s", 0.0)) < float(q["play_s"])):
 		return {"due": false, "reason": "quiet", "roll": 1.0, "p": 0.0}
-	var pp := check_p(d, r)
+	var pp := clampf(check_p(d, r) * float(st.get("eager", 1.0)), 0.0, float(pacing(d).get("max_check_p", 0.5)))
 	var roll := RealmRng.draw_f01(world_seed, _ent(slot, SALT_DUE), STREAM, int(st.get("checks", 0)), 0)
 	return {"due": roll < pp, "reason": "due" if roll < pp else "no_roll", "roll": roll, "p": pp}
 

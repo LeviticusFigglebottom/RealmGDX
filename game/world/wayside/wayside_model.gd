@@ -71,8 +71,9 @@ static func _eid(text: String) -> int:
 ## `roads`: {id: {pts: PackedVector2Array, cum: PackedFloat32Array, s0, s1, biome}}.
 ## `anchors`: WorldGrammar.get_vignette_anchors() rows ({id, catalogue_type, pos: Vector3, road_id, s_along_m}).
 ## `water_fn`: Callable(x, z) -> metres to the nearest water (invalid Callable: no water anywhere).
-## `junctions`: Array of Vector2. `town`: Vector2 (the market cross). Adds open_len to each road.
-static func sites_for(d: Dictionary, roads: Dictionary, anchors: Array, water_fn: Callable, junctions: Array, town: Vector2) -> Array:
+## `junctions`: Array of Vector2. `town`: Vector2 (the market cross). `others`: the country's other settlements the roads
+## run through, Vector3(x, z, radius): a town's square and doors are its own, no scene stands there. Adds open_len to each road.
+static func sites_for(d: Dictionary, roads: Dictionary, anchors: Array, water_fn: Callable, junctions: Array, town: Vector2, others: Array = []) -> Array:
 	var dd := dens(d)
 	var vg: Dictionary = d.get("vignettes", {})
 	var zones: Dictionary = d.get("zones", {})
@@ -88,7 +89,7 @@ static func sites_for(d: Dictionary, roads: Dictionary, anchors: Array, water_fn
 		var a: Dictionary = a_v
 		var ap: Vector3 = a.get("pos", Vector3.ZERO)
 		var p := Vector2(ap.x, ap.z)
-		if p.distance_to(town) < town_clear:
+		if p.distance_to(town) < town_clear or in_other_town(p, others):
 			continue
 		var vt := String(a.get("catalogue_type", a.get("type", "")))
 		var near := nearest_road(roads, p)
@@ -112,7 +113,7 @@ static func sites_for(d: Dictionary, roads: Dictionary, anchors: Array, water_fn
 		var prev_in := true
 		while s <= s1:
 			var p := road_xz(r, s)
-			var outside := p.distance_to(town) >= town_clear
+			var outside := p.distance_to(town) >= town_clear and not in_other_town(p, others)
 			if outside and not prev_in:
 				open_len += minf(2.0, s1 - s)
 			prev_in = not outside
@@ -121,7 +122,7 @@ static func sites_for(d: Dictionary, roads: Dictionary, anchors: Array, water_fn
 		s = s0 + step * 0.5
 		while s < s1:
 			var p := road_xz(r, s)
-			if p.distance_to(town) >= town_clear:
+			if p.distance_to(town) >= town_clear and not in_other_town(p, others):
 				var taken := false
 				for st: Dictionary in out:
 					if (st["pos"] as Vector2).distance_to(p) < clear:
@@ -135,6 +136,14 @@ static func sites_for(d: Dictionary, roads: Dictionary, anchors: Array, water_fn
 					k += 1
 			s += step
 	return out
+
+
+## Whether `p` lies within one of `others` (Vector3(x, z, radius)).
+static func in_other_town(p: Vector2, others: Array) -> bool:
+	for o: Vector3 in others:
+		if p.distance_to(Vector2(o.x, o.y)) < o.z:
+			return true
+	return false
 
 
 static func _site(id: String, road: String, s: float, p: Vector2, vt: String, kinds: Array, water_fn: Callable, junctions: Array,

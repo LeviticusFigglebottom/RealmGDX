@@ -675,6 +675,9 @@ func _gate_camp() -> void:
 	await phys(2)
 	print("    walking up to the fire: HUD '%s' at (%.0f, %.0f), %.1f m from the card, %d roused, nearest %.1f m" % [hud_prompt(), v.player_actor.global_position.x,
 		v.player_actor.global_position.z, flat(at, v.player_actor.global_position), camp_roused(), nearest_camp_man()])
+	if not seen and ValleyKeyGate.fight_on(v) == &"foes":
+		await _camp_in_a_fight(want)
+		return
 	_ok("CAMP", "walking up the path the HUD offers the camp (\"%s\")" % want, seen, "HUD '%s'" % hud_prompt())
 	if not seen:
 		return
@@ -717,6 +720,32 @@ func _gate_camp() -> void:
 	for f: Dictionary in camp_men():
 		st.append("%s %s %.1f m held %s tgt %d cd %.1f" % [f["id"], f["state"], flat(f["pos"], v.player_actor.global_position), str(f.get("held", false)), int(f.get("target_slot", -1)), float(f.get("cooldown_t", 0.0))])
 	_ok("CAMP", "the card closed, they strike at him (they were there all along)", struck, "hp %.0f -> %.0f, card '%s' hold %s, men %s" % [hp1, hp(), card_title(), str(v.call(&"card_hold") if v.has_method(&"card_hold") else "n/a"), str(st)])
+
+
+## They saw him come: a fight, and in a fight the world offers nothing to use (ValleyKeyGate.fight_on, the lead's rule of 23
+## December). The camp's words are silent though he stands at its fire, E opens nothing, and the men strike at him.
+## Planted: with that rule off the words stand there, so it is the rule that keeps them, not the distance.
+func _camp_in_a_fight(want: String) -> void:
+	var silent := not hud_prompt().contains(want)
+	ValleyKeyGate.planted_fight_talks = true
+	await frames(4)
+	var talks := hud_prompt().contains(want)
+	ValleyKeyGate.planted_fight_talks = false
+	await frames(4)
+	_ok("CAMP", "they saw him come: at their fire, in the fight, the HUD does not offer the camp", silent, "HUD '%s', %d roused, nearest %.1f m" % [hud_prompt(), camp_roused(), nearest_camp_man()])
+	_ok("CAMP", "planted: without the fight's rule its words (\"%s\") stand there" % want, talks)
+	var hp0 := hp()
+	await key(KEY_E)
+	await frames(4)
+	_ok("CAMP", "and E opens no card", card_title() == "", "card '%s'" % card_title())
+	var struck := false
+	winding_at_me()
+	for _f in Engine.physics_ticks_per_second * 15:
+		await physics_frame
+		if hp() < hp0 - 0.01 or v.player_actor.is_down() or winding_at_me():
+			struck = true
+			break
+	_ok("CAMP", "they strike at him", struck, "hp %.0f -> %.0f, %d roused, nearest %.1f m" % [hp0, hp(), camp_roused(), nearest_camp_man()])
 
 
 # ------------------------------------------------------------------ FALL, STORY, AFTER

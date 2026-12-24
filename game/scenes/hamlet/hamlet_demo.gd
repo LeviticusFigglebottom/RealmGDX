@@ -418,7 +418,38 @@ func prepare_for_teardown() -> void:
 		world.stream.finish()
 
 
+## Lane N (spec P121): a traveller by the signpost's road comes at `road_minute` of the day (RealmLauncher): Halungard's
+## sky and its people stand at that hour, its card shows the sky's, and the time he spends here goes home with him.
+var road_minute := -1
+## Lane N (docs/cloud/n/reach/second_plot.md): what a traveller from the valley brings for his land here, and the place of it.
+var upland_ctx: Dictionary = {}
+var upland_place: ValleyUplandPlace = null
+var _road_run0 := -1.0                # the sky's run minutes when the place stood ready: its building is no time of his
+
+
+## Minutes gone by here, by the sky (RealmLauncher asks every place this as he leaves it).
+func interior_elapsed_minutes() -> int:
+	return maxi(0, floori(atmosphere_rig.get_run_minutes() - _road_run0)) if _road_run0 >= 0.0 and atmosphere_rig != null and is_instance_valid(atmosphere_rig) else 0
+
+
+## His land here as he leaves it (RealmLauncher asks on the road out).
+func upland_out() -> Dictionary:
+	return upland_place.out() if upland_place != null and is_instance_valid(upland_place) else upland_ctx
+
+
+## The tick the calendar shows: a traveller's by the sky he stands under, else the residents' own round.
+func _shown_tick() -> int:
+	var t := _compute_hamlet_tick()
+	if road_minute < 0 or atmosphere_rig == null or not is_instance_valid(atmosphere_rig):
+		return t
+	return (t / 1440) * 1440 + posmod(road_minute + interior_elapsed_minutes(), 1440)
+
+
 func apply_session_config(cfg: Dictionary) -> void:
+	road_minute = int(cfg.get("road_minute", -1))
+	upland_ctx = (cfg["upland"] as Dictionary).duplicate(true) if cfg.get("upland") is Dictionary else {}
+	if road_minute >= 0:
+		start_day_t = float(road_minute) / 1440.0
 	if cfg.get("overrides") is Dictionary:
 		hamlet_overrides = (cfg["overrides"] as Dictionary).duplicate(true)
 	if cfg.has("saves_root") and String(cfg["saves_root"]).strip_edges() != "":
@@ -673,6 +704,10 @@ func load_history(p_ignite_year: int) -> bool:
 	_bind_world_hud_to_hamlet(site)
 	_mount_hamlet_stations(site)
 	_mount_hamlet_events(site)
+	if upland_place != null and is_instance_valid(upland_place):      # the place built again (another year): with what he did so far
+		upland_ctx = upland_place.out()
+		upland_place.free()
+	upland_place = ValleyUplandPlace.mount(self, upland_ctx)
 	stands_moved_clear = HamletSchedule.keep_clear(schedule_info, keep_out_zones(), nav_info.nav)
 	_adopt_station_prompts()
 	if player_hud != null and is_instance_valid(player_hud):
@@ -706,6 +741,9 @@ func keep_out_zones() -> Array:
 			continue
 		var v: Vector3i = rec["voxel"]
 		zones.append({"id": id, "centre": Vector2(float(v.x) + 0.5, float(v.z) + 0.5), "r": float(KEEP_OUT_VOX[id])})
+	if upland_place != null and is_instance_valid(upland_place) and upland_place.at.is_finite():
+		var uv := world.vox(upland_place.at)
+		zones.append({"id": "upland", "centre": Vector2(uv.x, uv.z), "r": 34.0})
 	return zones
 
 
@@ -799,6 +837,8 @@ func _mount_atmosphere() -> void:
 		"target_center": centre,
 		"apply_shader_globals": DisplayServer.get_name() != "headless",
 	})
+	if road_minute >= 0:
+		atmosphere_rig.set_hour(float(road_minute) / 60.0, false)
 
 
 func _compute_hamlet_tick() -> int:
@@ -811,7 +851,7 @@ func _bind_world_hud_to_hamlet(site: Dictionary) -> void:
 	if world_hud == null:
 		return
 	var setl_id := int(site.get("id", (3 << 56) | hamlet_settlement))
-	var cur_tick := _compute_hamlet_tick()
+	var cur_tick := _shown_tick()
 	var wid := AutosaveManager.sanitize_world_id("hamlet_%s_%d" % [settlement_name.to_lower(), hamlet_seed])
 	game_session = GameSession.new(hamlet_seed, wid, true)
 	game_session.preset_name = hamlet_preset
@@ -1023,6 +1063,10 @@ func apply_client_prefs() -> void:
 func _process(dt: float) -> void:
 	if not _ready_done or _rebuilding:
 		return
+	if _road_run0 < 0.0 and atmosphere_rig != null and is_instance_valid(atmosphere_rig):
+		_road_run0 = atmosphere_rig.get_run_minutes()
+		if road_minute >= 0:
+			atmosphere_rig.set_hour(float(road_minute) / 60.0, false)
 	if live_clock and not npc_actors.is_empty() and is_instance_valid(npc_actors[0]):
 		_day_t = npc_actors[0].day_t
 	if hamlet_events != null and is_instance_valid(hamlet_events):
@@ -1044,7 +1088,7 @@ func _process(dt: float) -> void:
 		_hud_refresh_accum = 0.0
 		_update_hud()
 		if world_hud != null:
-			var cur_tick := _compute_hamlet_tick()
+			var cur_tick := _shown_tick()
 			if cur_tick != _last_calendar_tick:
 				_last_calendar_tick = cur_tick
 				var mode_tag := "Year-20 Fire" if ignite_year >= 0 else "Clear"
@@ -1280,6 +1324,8 @@ func hamlet_prompt_pairs() -> Array:
 	if String(t.get("kind", "")) == "talk":
 		var nm := _resident_name(t)
 		return [[&"interact", ("Talk to %s" % nm) if nm != "" else "Talk"]]
+	if String(t.get("kind", "")) == ValleyUplandPlace.SPEC_KIND:
+		return [[&"interact", String(t["words"])]]
 	var id := String(t.get("site_id", ""))
 	return [[&"interact", String(PROMPT_WORDS.get(id, String(t.get("short_label", "Use"))))]]
 
@@ -1298,6 +1344,9 @@ func interact_forward() -> Vector3:
 ## Everything the interact key can reach here: residents (HamletTalk), the stations and the fair's sites.
 func interact_candidates() -> Array:
 	var out: Array = HamletTalk.of(self).pick_candidates()
+	if upland_place != null and is_instance_valid(upland_place):
+		out = out.filter(func(c: Dictionary) -> bool: return not upland_place.is_hand(String(c.get("key", ""))))
+		out.append_array(upland_place.candidates())
 	if hamlet_stations != null and is_instance_valid(hamlet_stations):
 		out.append_array(hamlet_stations.pick_sites())
 	if hamlet_events != null and is_instance_valid(hamlet_events):
@@ -1315,6 +1364,8 @@ func interact_target() -> Dictionary:
 ## Uses `t` (from interact_target); true when something opened.
 func use_interact_target(t: Dictionary) -> bool:
 	match String(t.get("kind", "")):
+		ValleyUplandPlace.SPEC_KIND:
+			return upland_place.open(String(t.get("ref", "")))
 		"talk":
 			return HamletTalk.of(self).talk_to_key(String(t.get("key", "")))
 		"station":

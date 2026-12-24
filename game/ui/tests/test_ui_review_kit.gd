@@ -61,7 +61,7 @@ func _run() -> void:
 
 	# K3: plain words
 	_ok(PlainWords.fact("0 Parries · 0 Ripostes") == "" and PlainWords.fact("Dur 64% · Edge 0.90") == "64% sound, Edge 0.90"
-			and PlainWords.line("UNLIT & cold [ring]") == "unlit and cold" and PlainWords.line("12 cp") == "12 coin",
+			and PlainWords.line("UNLIT & cold [ring]") == "unlit and cold" and PlainWords.line("12 cp") == "12 coppers",
 		"K3 shorthand becomes words and noughts are left out")
 	_ok(LedgerPage.spoken(["0 pets · 2 boats", "Bounty owed: 0", "You carry 0 loads of goods", "Costs 40, leaving 80", "Carrying 10 of 40 kg"])
 			== ["2 boats", "Costs 40, leaving 80", "Carrying 10 of 40 kg"], "K4 a ledger card does not list what there is none of")

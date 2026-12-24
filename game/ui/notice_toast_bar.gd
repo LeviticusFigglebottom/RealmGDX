@@ -656,7 +656,7 @@ func show_arrival_digest(items: Array, settlement_name: String = "", settlement_
 		var line_str := "%s%s" % [prefix, txt]
 		_digest_lines.append(line_str)
 		var lbl := Label.new()
-		lbl.text = line_str
+		lbl.text = VoiceWords.say(line_str)
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		lbl.max_lines_visible = 2
 		lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS

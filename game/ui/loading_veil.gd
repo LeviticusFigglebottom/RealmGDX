@@ -247,6 +247,8 @@ func raise(title: String, line: String = "", place: String = "", progress: float
 	set_progress(progress)
 	raised += 1
 	longest_still_ms = 0
+	if not _up:
+		_held_before = InputMap.get_actions().filter(func(a: StringName) -> bool: return Input.is_action_pressed(a))
 	_up = true
 	_shown_at_ms = Time.get_ticks_msec()
 	visible = true
@@ -497,10 +499,14 @@ func _finish_lower() -> void:
 		visible = false
 
 
-## Actions held only because their press arrived during the load are let go (no walking off, no menu toggle).
+## Actions held only because their press arrived during the load are let go (no walking off, no menu toggle). What he
+## held before the card and holds still stays pressed: a rider who keeps his key down rides on when it goes.
+var _held_before: Array = []
+
+
 func _release_held_actions() -> void:
 	for a: StringName in InputMap.get_actions():
-		if String(a).begins_with("ui_"):
+		if String(a).begins_with("ui_") or a in _held_before:
 			continue
 		if Input.is_action_pressed(a):
 			Input.action_release(a)

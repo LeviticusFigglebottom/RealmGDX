@@ -352,7 +352,8 @@ std::string describe(const World& w, const Event& e) {
                       town(w, e.place).c_str(), (long long)e.payload[0]);
         break;
     case EK_CARAVAN_DELAYED: {
-        static const char* why[] = {"the road", "the weather", "a host at war on the road", "brigands", "beasts"};
+        static const char* why[] = {"the road", "the weather", "a host at war on the road", "brigands", "beasts", "mud", "snow", "a storm", "a shut pass"};
+        static_assert(sizeof why / sizeof *why == CH_COUNT, "a word for every CaravanHazard: one short reads past the table");
         std::snprintf(b, sizeof b, "DELAY     a caravan of %s bound for %s is held up near %s by %s: %lld day%s late", town(w, A(0)).c_str(),
                       town(w, A(2)).c_str(), town(w, e.place).c_str(), e.subkind < CH_COUNT ? why[e.subkind] : "the road",
                       (long long)e.payload[0], e.payload[0] == 1 ? "" : "s");

@@ -162,7 +162,12 @@ static func points_of(design: RegionDesign, kit: Object = null) -> Array:
 		for r: Dictionary in c["residents"]:
 			names[String(r["id"])] = String(r["name"])
 		var gy := float(rec["ground_y"])
-		for st: Dictionary in c["stalls"]:
+		var wares := wares_of(rec, c)
+		for si in (c["stalls"] as Array).size():
+			var st: Dictionary = ((c["stalls"] as Array)[si] as Dictionary).duplicate()
+			if (wares[si] as Array).is_empty():
+				continue
+			st["goods"] = wares[si]
 			var at := Vector3.INF
 			if st.has("piece_index"):
 				var pc: Dictionary = rec["centre_pieces"][int(st["piece_index"])]
@@ -213,6 +218,57 @@ static func nearest(points: Array, pos: Vector3, reach_m: float) -> Dictionary:
 			bd = d
 			best = p
 	return best
+
+
+## What each stall of the cast `c` lays out, in the order of c["stalls"], [] where nobody trades (settlement_people.json
+## "stall_row"). The cast
+## gives every stall the place's own goods, and a timber town's twenty stalls sold timber twenty times (QA AUDIT_6).
+static func wares_of(rec: Dictionary, c: Dictionary) -> Array:
+	var cf: Dictionary = SettlementPeople._data(SettlementPeople.PEOPLE_REL).get("stall_row", {})
+	var by_work: Dictionary = cf.get("by_work", {})
+	var by_people: Dictionary = cf.get("by_people", {})
+	var rounds: Array = cf.get("rounds", [])
+	var types := {}
+	for b: Dictionary in rec["buildings"]:
+		types[String(b["id"])] = String(b["type"])
+	var work := {}
+	for r: Dictionary in c["residents"]:
+		work[String(r["id"])] = String(types.get(String(r["work"]), ""))
+	var a_row := (c["stalls"] as Array).size() >= int(cf.get("row_from", 4)) and not rounds.is_empty()
+	var no_trade: Array = cf.get("no_trade", []) if a_row else []
+	# A square of one or two stalls has no room for a stall a ware: its keeper lays out two of the rounds side by side.
+	var each := 2 if (c["stalls"] as Array).filter(func(s: Dictionary) -> bool: return s.has("piece_index")).size() <= 2 else 1
+	var laid := {}        # what the place's stalls have already
+	var out: Array = []
+	var at := 0           # which stall of the place
+	var turn := 0         # which of the rounds comes next
+	for s: Dictionary in c["stalls"]:
+		var goods: Array = s.get("goods", [])
+		if s.has("building") and String(types.get(String(s["building"]), "")) in no_trade:
+			out.append([])
+			continue
+		var own: Variant = by_work.get(String(types.get(String(s["building"]), "")) if s.has("building") else String(work.get(String(s["seller"]), "")))
+		if own is Array and (s.has("building") or (a_row and at > 0 and not laid.has_all(own as Array))):
+			goods = own
+		elif a_row:
+			if at == 0:
+				goods = rec.get("goods", goods)
+			else:
+				turn += 1
+				var of_people: Variant = by_people.get(String(rec.get("culture", "")))
+				if of_people is Array and turn % maxi(2, int(cf.get("people_every", 4))) == 0:
+					goods = of_people
+				else:
+					goods = []
+					for k in each:
+						for g: Variant in rounds[(turn - 1 + k) % rounds.size()]:
+							if not goods.has(g):
+								goods.append(g)
+			at += 1
+		for g2: Variant in goods:
+			laid[g2] = true
+		out.append(goods.duplicate())
+	return out
 
 
 ## The goods of a stall the valley's economy trades (ValleySurfaces.BASE_PRICES); the settlement's when the stall's
@@ -267,7 +323,8 @@ static func open_market(surfaces: ValleySurfaces, rec: Dictionary, chronicle: Ob
 		stock[g] = int(cf.get("stock_own", 30)) if String(g) in own else int(cf.get("stock_other", 4))
 	var coins: Array = cf.get("merchant_coin_by_wealth", [300, 600, 1200, 2400])
 	var mid := market_id(rec)
-	surfaces.open_market(mid, place_name(rec), mult, stock, int(coins[clampi(int(rec.get("wealth", 1)), 0, coins.size() - 1)]))
+	var mk := surfaces.open_market(mid, place_name(rec), mult, stock, int(coins[clampi(int(rec.get("wealth", 1)), 0, coins.size() - 1)]))
+	mk["settlement"] = int(rec.get("settlement_id", 0))      # whose stock a trade here moves (ValleyTradeFlow), and whose glut its prices bear (ValleyLand.unit_bp)
 	if chronicle != null and chronicle.has_method(&"get_tick"):
 		surfaces.refill_market(mid, int(chronicle.call(&"get_tick")) / 1440, int(coins[clampi(int(rec.get("wealth", 1)), 0, coins.size() - 1)]), stock,
 			int(cf.get("funds_back_bp", 800)), int(cf.get("stock_back_bp", 2500)))
@@ -350,6 +407,9 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 	var mid := open_market(sf, rec, _chronicle(), s)
 	var m := sf.market_of(mid)
 	var goods := tradable((pt["stall"] as Dictionary).get("goods", []), rec)
+	var keeper := keeper_id(pt)
+	if keeper != 0:
+		sf.stand_at_counter(slot, keeper, _day(), mid)
 	var choices: Array = []
 	for g: String in goods:
 		var gn := StringName(g)
@@ -370,6 +430,8 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 			"enabled": int(m.merchant_coin) >= sp, "hint": word("sell_hint") % sf.goods_of(slot, gk)})
 	if host != null and host.get(&"valley_gear") is ValleyGear:
 		choices.push_front({"id": "wares", "text": word("wares"), "enabled": true, "hint": word("wares_hint")})
+	if keeper != 0:                 # cloud W: a talk moves his prices, as at the home market (ValleyHaggle)
+		choices.append(ValleyHaggle.row(sf, slot, keeper, _day(), String(pt["seller"]).get_slice(" ", 0)))
 	choices.append({"id": "leave", "text": word("leave_stall"), "enabled": true, "hint": ""})
 	var seller := String(pt.get("seller", ""))
 	_card_ctx = {"kind": "stall", "pt": pt}
@@ -380,6 +442,60 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 		"notice": notice, "choices": choices, "show_hints": true}))
 	_sync_modal()
 	return res
+
+
+## The seller at a stall as a number of his own, the same every day (0: nobody by name stands there).
+static func keeper_id(pt: Dictionary) -> int:
+	var nm := String(pt.get("seller", ""))
+	return 0 if nm == "" else hash("%d:%s" % [int((pt["rec"] as Dictionary).get("settlement_id", 0)), nm])
+
+
+func _day() -> int:
+	var ch := _chronicle()
+	@warning_ignore("integer_division")
+	return int(ch.call(&"get_tick")) / 1440 if ch != null and ch.has_method(&"get_tick") else 0
+
+
+## The talk over his prices, once a day with each seller.
+func open_haggle_card(pt: Dictionary, talk: Dictionary = {}, said := "haggle.open") -> Dictionary:
+	var sf: ValleySurfaces = _session().get(&"surfaces")
+	var slot := _slot()
+	var keeper := keeper_id(pt)
+	var t := talk
+	if t.is_empty():
+		var lv: int = sf.skill_book.level(slot, "trade") if sf.skill_book != null and sf.skill_book.has_slot(slot) else 0
+		t = ValleyHaggle.opening(ValleyHaggle.temper_of(keeper), 0, lv, keeper ^ (_day() * 7919))
+		t["side"] = "buy"
+	_card_ctx = {"kind": "haggle", "pt": pt, "talk": t}
+	_ensure_card()
+	var nm := String(pt["seller"]).get_slice(" ", 0)
+	var mid := market_id(pt["rec"])
+	var c := ValleyHaggle.talk_card(sf, slot, t, nm, tradable((pt["stall"] as Dictionary).get("goods", []), pt["rec"]), ValleyHaggle.plain(said), mid)
+	var res := _card.present(_with_material({"title": String(ValleyHaggle.cfg().get("title", "%s")) % nm, "subtitle": place_name(pt["rec"]), "body": c["body"],
+		"facts": [{"k": word("fact_purse"), "v": word("money") % sf.coin_of(slot)}], "choices": c["choices"], "show_hints": true}))      # theme-lint: ok (a word's key)
+	_sync_modal()
+	return res
+
+
+func _on_haggle(id: String) -> void:
+	var pt: Dictionary = _card_ctx["pt"]
+	var t: Dictionary = _card_ctx["talk"]
+	if id == "leave" and int(t.ask) >= ValleyHaggle.BP:
+		open_stall_card(pt)
+		return
+	if id == "turn":
+		t["side"] = "sell" if String(t.side) == "buy" else "buy"
+		open_haggle_card(pt, t)
+		return
+	var end := "haggle.accept"            # he had come down already and is left at that: it stands
+	if id != "leave":
+		var r := ValleyHaggle.offer(t, int(t.ask) if id == "take" else int(id.trim_prefix("offer:")))
+		if String(r.end) == "":
+			open_haggle_card(pt, t, String(r.symbol))
+			return
+		end = String(r.symbol)
+	var deal := ValleyHaggle.strike(_session().get(&"surfaces"), _slot(), keeper_id(pt), _day(), t)
+	open_stall_card(pt, {"title": word("trade_title"), "text": (ValleyHaggle.plain(end) + " " + deal).strip_edges()})
 
 
 func open_inn_card(pt: Dictionary) -> Dictionary:
@@ -410,8 +526,14 @@ func _on_choice(id: String) -> void:
 	var sf: ValleySurfaces = s.get(&"surfaces")
 	var slot := _slot()
 	var pt: Dictionary = _card_ctx["pt"]
+	if String(_card_ctx["kind"]) == "haggle":
+		_on_haggle(id)
+		return
 	if id == "leave":
 		close_card()
+		return
+	if id == "haggle":
+		open_haggle_card(pt)
 		return
 	if id == "wares" or id == "chest":
 		close_card()
@@ -495,4 +617,7 @@ func _sync_modal() -> void:
 
 func _on_dismissed() -> void:
 	_card_ctx = {}
+	var s := _session()
+	if s != null and s.get(&"surfaces") is ValleySurfaces:
+		(s.get(&"surfaces") as ValleySurfaces).counters.erase(_slot())      # a struck deal is good at that counter only
 	_sync_modal()
