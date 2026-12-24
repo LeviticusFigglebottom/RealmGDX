@@ -80,7 +80,7 @@ func _people(a: RigActor, dp: ValleyDeedsPresenter, victim: int) -> Dictionary:
 
 
 func _foes(a: RigActor) -> Array:
-	var row := {"slot": host.local_slot, "gait": WildlifeHerds.gait_of(a)}
+	var row := {"slot": host.local_slot, "gait": WildlifeHerds.gait_of(a), "actor": a}      # the body too: a posted guard asks where he stands (PostHold)
 	if host._in_dungeon:
 		var df := host._dungeon_foes()
 		return df.awareness_rows(row, a.global_position) if df != null else []
