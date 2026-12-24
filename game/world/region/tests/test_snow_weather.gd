@@ -1,6 +1,6 @@
 extends SceneTree
 ## The snow that is drawn knows the weather (RegionBiomeLook.set_weather -> palette column C_WEATHER, lk_snow_much and _snow_much).
-##   SW1  a hard winter whitens a meadow that has no snow of its own; a bare one stays green
+##   SW1  a hard winter whitens a moor whose own snow lies high above, and a fen that has none; thawed, both are green
 ##   SW2  a warm summer takes the snow off a cold land down to its true line, and leaves the heights white
 ##   SW3  it comes by degrees, and on the heights first
 ##   SW4  trodden ways are the last to whiten
@@ -41,17 +41,17 @@ func _tell(lk: RegionBiomeLook, snow: float) -> void:
 
 
 func _run() -> void:
-	var meadow := RegionBiomeLook.of_home("temperate_meadow", 9.0, 5)
+	var meadow := RegionBiomeLook.of_home("highland_moor", 9.0, 5)
 	var fen := RegionBiomeLook.of_home("fen", 9.0, 5)
-	var taiga := RegionBiomeLook.of_home("taiga", 2.0, 5)
+	var cold := RegionBiomeLook.of_home("tundra", 2.0, 5)      # a cold land that is no home in deep winter
 	var glacier := RegionBiomeLook.of_home("glacier", 2.0, 5)
 	var frozen := RegionBiomeLook.of_home("taiga", -14.0, 5)
 	var own := {}
-	for k: String in ["taiga", "glacier", "frozen"]:
-		own[k] = _white({"taiga": taiga, "glacier": glacier, "frozen": frozen}[k], 2.0)
-	_ok("SW5", own["taiga"] > 0.2 and own["glacier"] > 0.2 and own["frozen"] > 0.99, "untold, each look stands as it was", own)
+	for k: String in ["cold", "glacier", "frozen"]:
+		own[k] = _white({"cold": cold, "glacier": glacier, "frozen": frozen}[k], 2.0)
+	_ok("SW5", own["cold"] > 0.2 and own["glacier"] > 0.2 and own["frozen"] > 0.99, "untold, each look stands as it was", own)
 	_ok("SW8", _white(meadow, 2.0) < 0.5, "planted: a look that hears nothing is green in a hard winter", _white(meadow, 2.0))
-	_ok("SW8", own["taiga"] > 0.05, "planted: ... and white in a warm summer", own["taiga"])
+	_ok("SW8", own["cold"] > 0.05, "planted: ... and white in a warm summer", own["cold"])
 	var mats: Array[ShaderMaterial] = [ShaderMaterial.new()]
 	mats[0].shader = load("res://shaders/nature_tree.gdshader")
 	fen.dress_plants(mats[0])
@@ -64,8 +64,8 @@ func _run() -> void:
 		_tell(lk2, 0.0)
 		_ok("SW1", _white(lk2, 2.0) == 0.0, "thawed, it is green", _white(lk2, 2.0))
 	_ok("SW7", mats[0].get_shader_parameter(&"snowy") == false, "and when the last has gone")
-	_tell(taiga, 0.0)
-	_ok("SW2", _white(taiga, 2.0) == 0.0 and _white(taiga, 140.0) > 0.9, "summer: bare below the line, white above", [_white(taiga, 2.0), _white(taiga, 140.0)])
+	_tell(cold, 0.0)
+	_ok("SW2", _white(cold, 2.0) == 0.0 and _white(cold, 140.0) > 0.9, "summer: bare below the line, white above", [_white(cold, 2.0), _white(cold, 140.0)])
 	var was := 0.0
 	var jump := 0.0
 	var falls := 0.0
