@@ -7,11 +7,13 @@ extends SceneTree
 ##   HN04 the first evening: nothing comes before he has been told; then a sign is heard and said while they are still far
 ##        off, out of his sight and outside the lamps
 ##   HN05 what comes is real: it reaches him and hurts him
-##   HN06 E lights the torch: it is used up, they stand off its light, and nobody hurts him in it
+##   HN06 E lights the torch: they stand off its light, and nobody hurts him in it
 ##   HN07 F5 and F9 with them on the road: the same ones, as hurt, the dead dead, nobody twice, and his torch still burning
 ##   HN08 the town's lamps end it: they turn back, and nothing is set down in the streets
 ##   HN09 the road's wound is dealt to his body, not only told
 ##   HN10 dear food: two measures to a stranger, then no more that day; sold freely where nights are quiet
+##   HN12 a torch burns down: it goes out, says so, and the stump is gone from his pack
+##   HN13 in rain the key offers no torch, and the warning speaks of a lantern
 ##   HN11 planted fault: with the rules untold (the old hand-over) the same walk meets nothing
 ##
 ##   godot --headless --path game --script res://tests/pr/test_hungry_night.gd   (exit = failures)
@@ -178,6 +180,7 @@ func _night(u: Object) -> void:
 	u.check(HungryNight.is_dark(WildEncounters.hour_of(v)) and _pack() == null and _hn().met.size() == n0 and not (WildEncounterLog.of(v.session).slot(v.local_slot) as Dictionary).has("night"), "HN11 planted fault: rules untold, an empty road", WildEncounters.hour_of(v))
 	v.session.game_session.config_overrides = ov
 	said.clear()
+	v.set_live_weather("clear")                        # a dry night: HN13 is the wet one
 	await _till(20 * 60 + 35)
 	await _frames(20)
 	# HN04
@@ -208,6 +211,13 @@ func _night(u: Object) -> void:
 		await physics_frame
 	var hurt := a.vitals.max_hp - a.vitals.hp
 	u.check(hurt > 4.0, "HN05 what comes bites", [hurt, frames, b.nearest_m(a.global_position) if is_instance_valid(b) else -1.0])
+	# HN13: in rain no torch is offered, for none would catch.
+	a.vitals.hp = a.vitals.max_hp
+	v.set_live_weather("rain")
+	var wet := v.interact_prompt()
+	var wet_words := HungryNight._w("told_wet").contains("rain") and HungryNight._w("told_outside_wet").contains("torch won't hold")
+	v.set_live_weather("clear")
+	u.check(not wet.contains("torch") and wet_words and v.interact_prompt().contains("torch"), "HN13 no torch in the rain", [wet, v.interact_prompt()])
 	# HN06
 	a.vitals.hp = a.vitals.max_hp
 	var had := _torches()
@@ -222,7 +232,7 @@ func _night(u: Object) -> void:
 		await physics_frame
 		if _pack() == b:
 			near = minf(near, b.nearest_m(a.global_position))
-	u.check(prompt.contains("Light the pitch torch") and used == 1 and _rec().get("lit") is Dictionary and _pack() == b and b.held and near > 3.0 and a.vitals.hp >= a.vitals.max_hp - 0.01 and _said(HungryNight._kw(kind, "held")),
+	u.check(prompt.contains("Light the pitch torch") and used == 0 and WeHandLight.burning(v) and _rec().get("lit") is Dictionary and _pack() == b and b.held and near > 3.0 and a.vitals.hp >= a.vitals.max_hp - 0.01 and _said(HungryNight._kw(kind, "held")),
 		"HN06 a light keeps them off", [prompt, used, _rec().get("lit"), near, a.vitals.hp, said.slice(-4)])
 	# HN07: one of them is dead, one is hurt; then F5 and F9.
 	var r0: Dictionary = b.occupants[0]
@@ -247,7 +257,7 @@ func _night(u: Object) -> void:
 			moved = maxf(moved, HungryNight._at(before[i]["at"]).distance_to(HungryNight._at(after[i]["at"])))
 	var wm: WildMonsters = v.world.wild_monsters
 	u.check(c != null and c != b and after.size() == count and bool(after[0].get("dead", false)) and int(after[1].get("hp_m", 0)) == int(before[1].get("hp_m", 0)) and wm.visitors.size() == 1 and moved < 9.0
-		and _rec().get("lit") is Dictionary and wm.find_children("Wild_night_*", "", false, false).size() == 1, "HN07 a load brings the same ones once", [before, after, wm.visitors.size(), moved, _rec()])
+		and _rec().get("lit") is Dictionary and WeHandLight.burning(v) and wm.find_children("Wild_night_*", "", false, false).size() == 1, "HN07 a load brings the same ones once", [before, after, wm.visitors.size(), moved, _rec()])
 	# HN08
 	LJ.stand(v, Vector3(6.5, 0.0, -20.0))
 	await _frames(40)
@@ -258,6 +268,14 @@ func _night(u: Object) -> void:
 		await physics_frame
 	await _frames(1200)
 	u.check(ended == "home" and _pack() == null and not _rec().has("live") and wm.visitors.is_empty(), "HN08 the lamps end it", [ended, _hn().met, _rec()])
+	# HN12
+	said.clear()
+	var torches := _torches()
+	var burnt := _rec().get("lit") is Dictionary
+	if burnt:
+		_rec()["lit"]["until"] = roundi(WildEncounters.now_min(v))
+	await _frames(60)
+	u.check(burnt and _torches() == torches - 1 and not WeHandLight.burning(v) and not _rec().has("lit") and _said("The torch gutters"), "HN12 a torch is used up", [burnt, torches, _torches(), _rec(), said])
 
 
 ## HN09: the beast on its kill, waited beside in the dark, by its card.

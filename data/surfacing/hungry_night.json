@@ -9,10 +9,9 @@
     "wake_m": 24.0, "leash_m": 46.0, "stand_off_m": 7.5, "bored_min": 40, "lose_m": 62.0, "gone_m": 42.0, "tick_s": 0.25
   },
   "lights": {
-    "doc": "Things a hand lights (game/items/data/items.json `use`: light): how long they burn in game minutes, 0 is until dawn. colour: of either flame.",
-    "colour": "#ffb861",
-    "torch": {"burns_min": 75, "lit": "You light a torch. The road comes back out of the dark, forty paces of it.", "out": "The torch gutters and goes out."},
-    "lantern": {"burns_min": 0, "lit": "You light the horn lantern and hang it at your belt.", "out": "You shutter the lantern."}
+    "doc": "Things a hand lights (game/items/data/items.json `use`: light; WeHandLight holds them): how many game minutes one lasts where the nights are hungry before it is used up, 0 is as long as he likes. out: when it is used up.",
+    "torch": {"burns_min": 75, "out": "The torch gutters and goes out. You drop the stump."},
+    "lantern": {"burns_min": 0}
   },
   "kinds": {
     "dead": {
@@ -57,6 +56,8 @@
     "spoken_for": "Not for sale. \"What is left is spoken for. I have to look these people in the face all winter.\"",
     "told": "A watchman calls after the last cart: \"Lamps are lit. Whoever stays out now is out with them. Carry a torch if you must go. They will not come into firelight.\"",
     "told_outside": "Behind you the town's lamps are lit, one after another. Nobody else is on the road. A bar drops across a farm door, and a voice behind it says: \"Get a torch lit, whoever you are.\"",
+    "told_wet": "A watchman calls after the last cart: \"Lamps are lit. Whoever stays out now is out with them. No torch holds in this rain. A lantern will, and so will four walls.\"",
+    "told_outside_wet": "Behind you the town's lamps are lit, one after another, and the rain blurs them. A bar drops across a farm door, and a voice behind it says: \"A torch won't hold in this. Get a lantern, or get in.\"",
     "out": "The last lamp is behind you.",
     "prompt": "[@interact] Light the {light}",
     "journal": "The road by night"

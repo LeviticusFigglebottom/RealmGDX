@@ -315,6 +315,9 @@ func _vault() -> void:
 	var btn: Button = sign_.call(&"get_depart_button", "dungeon") as Button
 	var shown := btn != null and btn.is_visible_in_tree()
 	p.step("E at the signpost", "road to the Vault on it: %s" % str(shown))
+	node_added.connect(func(n: Node) -> void:        # without a window the Vault opens as a tool's: here a player walks in
+		if "player_session_override" in n:
+			n.set(&"player_session_override", 1))
 	if shown:
 		btn.pressed.emit()
 	var t0 := Time.get_ticks_msec()

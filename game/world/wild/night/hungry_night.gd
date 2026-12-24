@@ -17,13 +17,14 @@ extends RefCounted
 ## kept here that a load has to undo: a slot whose record is another object than last tick was loaded, and what stood on the
 ## road is set down again from the record (never drawn anew).
 ##   {told (minute or -1), night (index of the evening), walked_mm, next_mm, n (met tonight), out (said tonight),
-##    lit {base, until}, live {kind, seed, centre, rows, born, near, held, id}}
+##    lit {base, item, until}, left {item, min}, live {kind, seed, centre, rows, born, near, held, id}}
 
 const Pack := preload("res://world/wild/night/night_pack.gd")
 const JK := preload("res://core/journey_knobs.gd")
 const DOC := "surfacing/hungry_night.json"
 const STREAM := RealmRng.STREAM_TRV_ENCOUNTER
 const SALT := 0x4E495445        # "NITE"
+const BURNS_ON := 0x7fffffff         # a lantern: until he puts it out
 const LIGHT_ID := "hungry_night:light"
 const VISITOR := "hungry_night_%d"
 
@@ -35,7 +36,6 @@ var _seen: Dictionary = {}       # slot -> the record he had last tick (a load b
 var _last: Dictionary = {}       # slot -> Vector3
 var _wait := 0.0
 var _host: WildMonsters = null   # the valley without its country has no WildMonsters: an empty one of our own
-var _lamp: OmniLight3D = null
 
 
 static func doc() -> Dictionary:
@@ -92,7 +92,7 @@ static func record(session: Object, slot: int) -> Dictionary:
 
 func interact_candidates(lv: Node, pos: Vector3, fwd: Vector3) -> Array:
 	var slot := WildEncounters._slot(lv)
-	if not _packs.has(slot) or _is_lit(lv, slot) or _light_item(lv) == null:
+	if not _packs.has(slot) or WeHandLight.burning(lv) or _light_item(lv) == null:
 		return []
 	return [{"id": LIGHT_ID, "pos": pos + Vector3(fwd.x, 0.0, fwd.z).normalized() * 0.8, "reach": 2.0, "fixed": true, "bias_deg": 40.0, "in_fight": true}]
 
@@ -129,13 +129,14 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	var n := record(s, slot)
 	var pos := pa.global_position
 	var now := roundi(WildEncounters.now_min(lv))
-	if not is_same(_seen.get(slot), n):                 # a journey begun or loaded: what stands here is of another one
+	var loaded := not is_same(_seen.get(slot), n)
+	if loaded:                 # a journey begun or loaded: what stands here is of another one
 		_drop(lv, slot)
 		_seen[slot] = n
 		_last.erase(slot)
 		if n.get("live") is Dictionary:
 			_set_down_again(lv, slot, n)
-	_tick_light(lv, pa, n, now)
+	_tick_light(lv, slot, n, now, loaded)
 	var dark := is_dark(WildEncounters.hour_of(lv))
 	var safe := in_the_lamps(lv, pos)
 	var prev: Vector3 = _last.get(slot, pos)
@@ -194,7 +195,7 @@ func _tell(lv: Node, n: Dictionary, now: int, dark: bool, safe: bool) -> void:
 	if not dark and h < pacing("tell_from_h", 19.5) or bool(lv.get(&"_in_dungeon")):
 		return
 	n["told"] = now
-	WildEncounters._toast_to(lv, _w("told" if safe else "told_outside"), 9.0)
+	WildEncounters._toast_to(lv, _w(("told" if safe else "told_outside") + ("_wet" if WeatherActs.damp01(lv) >= WeHandLight.DROWN else "")), 9.0)
 
 
 ## Metres of dark road until the next of them (drawn from the seed, the night and how many it has been).
@@ -411,8 +412,8 @@ static func _is_lit(lv: Node, slot: int) -> bool:
 	return lit is Dictionary
 
 
-## The first thing he carries that gives light: a torch before the lantern when both are there is no choice of ours, so the one
-## that is not used up.
+## What he would light: of all he carries the one that is not used up, the lantern before a torch,
+## and nothing that the rain would put out at once.
 static func _light_item(lv: Node) -> ItemModel:
 	var vg: Variant = lv.get(&"valley_gear")
 	if not (vg is ValleyGear) or not is_instance_valid(vg) or (vg as ValleyGear).gear == null or not (vg as ValleyGear).gear.active():
@@ -420,48 +421,51 @@ static func _light_item(lv: Node) -> ItemModel:
 	var g := (vg as ValleyGear).gear
 	var best: ItemModel = null
 	for it: ItemModel in g.ledger.list_items(g.slot):
-		if GearCatalog.use_of(it) == "light" and not g.ledger.is_away(g.slot, it.item_id):
-			if best == null or bool(GearCatalog.thing_row(it.base_id).get("keeps", false)):
+		if GearCatalog.use_of(it) == "light" and not WeHandLight.drowns(lv, it) and not g.ledger.is_away(g.slot, it.item_id):
+			if best == null or int(_light_row(it.base_id.trim_prefix("kit.")).get("burns_min", 0)) == 0:
 				best = it
 	return best
 
 
-## He lit it (ValleyGear, for whatever has `use`: light), or put the lantern out. The words to say.
-static func lit(lv: Node, base_id: String) -> String:
-	var base := base_id.trim_prefix("kit.")
-	var row: Dictionary = (doc().get("lights", {}) as Dictionary).get(base, {})
-	var s: Object = lv.get(&"session")
-	if row.is_empty() or s == null:
-		return ""
-	var n := record(s, WildEncounters._slot(lv))
-	if float(row["burns_min"]) <= 0.0 and n.get("lit") is Dictionary and String(n["lit"]["base"]) == base:
+## The light in his hand is WeHandLight's, one for the whole game: its key, its look, the rain that drowns it. Kept here, with
+## the night's record and so in the save: which thing burns and until when. A torch is used up; what is left of one that was
+## put out is left when it is lit again; a light that burned when he saved burns when he comes back.
+func _tick_light(lv: Node, slot: int, n: Dictionary, now: int, loaded: bool) -> void:
+	var vg := lv.get(&"valley_gear") as ValleyGear
+	if vg == null or not is_instance_valid(vg) or vg.gear == null or not vg.gear.active():
+		return
+	var g := vg.gear
+	if loaded and n.get("lit") is Dictionary:
+		var it := g.item(int(n["lit"]["item"]))
+		if it != null and WeHandLight.of(lv).lit != it.item_id:
+			WeHandLight.of(lv).toggle(it)
+	var on := WeHandLight.of(lv).lit if WeHandLight.burning(lv) else 0
+	var was: Dictionary = n["lit"] if n.get("lit") is Dictionary else {}
+	if not was.is_empty() and int(was["item"]) != on:
 		n.erase("lit")
-		return String(row["out"])
-	var now := roundi(WildEncounters.now_min(lv))
-	var burns := int(row["burns_min"])
-	n["lit"] = {"base": base, "until": now + burns if burns > 0 else now + posmod(300 - now % 1440, 1440)}
-	return String(row["lit"])
-
-
-func _tick_light(lv: Node, pa: RigActor, n: Dictionary, now: int) -> void:
+		if int(was["until"]) > now and g.item(int(was["item"])) != null:
+			n["left"] = {"item": int(was["item"]), "min": int(was["until"]) - now}
+	if on != 0 and not (n.get("lit") is Dictionary):
+		var base := g.item(on).base_id.trim_prefix("kit.") if g.item(on) != null else ""
+		var burns := int(_light_row(base).get("burns_min", 0))
+		if n.get("left") is Dictionary and int(n["left"]["item"]) == on:
+			burns = int(n["left"]["min"])
+		n["lit"] = {"base": base, "item": on, "until": now + burns if burns > 0 else BURNS_ON}
+		n.erase("left")
 	if n.get("lit") is Dictionary and now >= int(n["lit"]["until"]):
-		var row: Dictionary = (doc().get("lights", {}) as Dictionary).get(String(n["lit"]["base"]), {})
+		var out := String(_light_row(String(n["lit"]["base"])).get("out", ""))
+		WeHandLight.of(lv).put_out()
+		if g.submit.is_valid():
+			g.submit.call(&"consume_item", {"item_id": on})
+		else:
+			g.ledger.remove_item(g.slot, on)
+		g.changed.emit(g.slot)
 		n.erase("lit")
-		WildEncounters._toast_to(lv, String(row.get("out", "")))
-	var on := n.get("lit") is Dictionary
-	if _lamp != null and (not is_instance_valid(_lamp) or not on or _lamp.get_parent() != pa):
-		if is_instance_valid(_lamp):
-			_lamp.queue_free()
-		_lamp = null
-	if on and _lamp == null:
-		_lamp = OmniLight3D.new()
-		_lamp.name = "HandLight"
-		_lamp.light_color = Color(String((doc()["lights"] as Dictionary)["colour"]))
-		_lamp.light_energy = 1.7
-		_lamp.omni_range = 11.0
-		_lamp.shadow_enabled = false
-		_lamp.position = Vector3(0.35, 1.5, 0.3)
-		pa.add_child(_lamp)
+		WildEncounters._toast_to(lv, out)
+
+
+static func _light_row(base: String) -> Dictionary:
+	return (doc().get("lights", {}) as Dictionary).get(base, {})
 
 
 # ------------------------------------------------------------------ small things

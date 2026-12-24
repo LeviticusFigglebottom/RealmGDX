@@ -41,7 +41,7 @@
     "bandages": {"name": "Roll of bandages", "kind": "tool", "weight_kg": 0.1, "price_cp": 5, "use": "bind", "heal": 20, "stack": true},
     "arrow_quiver": {"name": "Quiver of arrows", "kind": "tool", "weight_kg": 0.9, "price_cp": 24, "holds": "arrow"},
     "bolt_case": {"name": "Case of bolts", "kind": "tool", "weight_kg": 1.1, "price_cp": 28, "holds": "bolt"},
-    "torch": {"name": "Pitch torch", "kind": "tool", "weight_kg": 0.6, "price_cp": 2, "use": "light", "stack": true},
+    "torch": {"name": "Pitch torch", "kind": "tool", "weight_kg": 0.6, "price_cp": 2, "use": "light", "keeps": true, "stack": true},
     "lantern": {"name": "Horn lantern", "kind": "tool", "weight_kg": 0.9, "price_cp": 25, "use": "light", "keeps": true},
     "flint": {"name": "Flint and tinder", "kind": "tool", "weight_kg": 0.1, "price_cp": 3},
     "rope": {"name": "Coil of hemp rope", "kind": "tool", "weight_kg": 2.0, "price_cp": 8},
