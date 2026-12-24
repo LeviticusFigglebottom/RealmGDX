@@ -3434,6 +3434,17 @@
    "collections": []
   },
   {
+   "id": "themes.dungeons.mouth_pieces",
+   "match": "themes/*/dungeons/mouth_pieces.json",
+   "collections": [
+    {
+     "path": "pieces",
+     "kind": "map",
+     "required": ["half", "mouth", "door", "dug", "depth"]
+    }
+   ]
+  },
+  {
    "id": "themes.dungeons.entrances",
    "match": "themes/*/dungeons/entrances.json",
    "collections": [
