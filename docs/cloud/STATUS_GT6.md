@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-24 23:20 UTC (running: 1224_224222_cloud-y-bodies-final_gt6 test_place_bodies_stand, 1224_230801_worldgen_gt6 test_home_plants; 2 suites waiting)
+Heartbeat: 2026-12-24 23:29 UTC (running: 1224_232534_nature test_nature, 1224_232534_nature test_shots_fly_through, 1224_232534_nature test_every_script_loads; 2 suites waiting)
 
 ## HANDOFF 23 Dec
 Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of it. Kept true until the session stops; the log at the end of this file is newer where the two differ.
