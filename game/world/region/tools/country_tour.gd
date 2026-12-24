@@ -81,6 +81,8 @@ func _water_shots(d: RegionDesign, _n: int) -> Array:
 			continue
 		var p3: Vector3 = r["pos"]
 		var p := Vector2(p3.x, p3.z)
+		if r.has("radius") and maxf(absf(p.x), absf(p.y)) <= RegionDesign.HALF_B:
+			continue                               # Belorgard itself is no hamlet of the country
 		number[kind] = int(number.get(kind, 0)) + 1
 		var way: Vector2 = r["way"]
 		var gap := float(r["gap"])

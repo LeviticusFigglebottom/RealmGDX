@@ -622,7 +622,7 @@ func _finish_far_ring() -> void:
 	lt = Time.get_ticks_usec()
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	mesh.surface_set_material(0, material())
+	mesh.surface_set_material(0, ring_material())
 	var mi := MeshInstance3D.new()
 	mi.name = "MountainHorizonVista2km"     # RegionPager.start gives it the lands' ground material; the 2 km horizon tier; the Phase 4 valley test finds it by this name
 	mi.mesh = mesh
@@ -630,6 +630,12 @@ func _finish_far_ring() -> void:
 	add_child(mi)
 	stats["ring_verts"] = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
 	LoadTrace.add("far_ring.quads_mesh", lt)
+
+
+## What the far mountains wear. Without the region no pager dresses them: in another climate they are told as that land's ground is
+## (forest, dry, rock in the colour), and only that ground's material reads it.
+func ring_material() -> ShaderMaterial:
+	return material() if ring_look != null or home_look() == null else home_ground_material()
 
 
 ## The ring's facets as mesh arrays, from its corners, with a skirt down behind the edge of the ground that lies open. Pure (a

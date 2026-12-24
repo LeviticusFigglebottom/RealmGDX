@@ -12,7 +12,7 @@ const RegionFloraT := preload("res://world/region/region_flora.gd")
 const WHITE := 0.65
 const HARDY := ["heather", "marram", "steppe_grass"]     # heath and dry straw stand in snow
 const FUNGI := ["cap"]
-const BLOCKS := 5
+const BLOCKS := 6
 
 var _fails := 0
 

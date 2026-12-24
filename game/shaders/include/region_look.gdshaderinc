@@ -123,7 +123,7 @@ vec3 lk_bed(int s, vec3 p, float band, int cnt, bool layers) {
 // The share of its snow that feet and wheels wear off a cover: a little on the verge, more on the way, most in the ruts
 // (RegionBiomeLook.TRODDEN).
 float lk_trodden(int mat) {
-	return mat == 6 ? 0.3 : (mat == 4 ? 0.5 : (mat == 5 ? 0.75 : 0.0));
+	return mat == 6 ? 0.3 : (mat == 17 ? 0.35 : (mat == 4 ? 0.5 : (mat == 5 ? 0.75 : 0.0)));
 }
 
 // Whether snow ever lies at xz: any of the ground's looks there has some.
@@ -146,7 +146,14 @@ vec3 lk_slot(int s, int ms, int face, vec3 wp, float steep, float px, float trod
 	if (face == 1) {
 		vec4 pa = lk_pal(s, 146);
 		int cnt = max(int(pb.z + 0.5), 1);
-		return lk_bed(s, wp, pa.z, cnt, pa.w > 0.5);
+		vec3 bed = lk_bed(s, wp, pa.z, cnt, pa.w > 0.5);
+		if (pb.w > 0.5) {
+			// A steep face holds no cover, but its ledges do: broken rows of snow a block high, the more the deeper the winter.
+			float deep = smoothstep(0.3, 1.0, lk_snow_much(s, wp.y, 0.0));
+			float n = lk_n(vec2(floor((wp.x + wp.z) * 4.0 + 0.002) * 0.11, floor(wp.y * 4.0 + 0.002) * 0.83 + 17.0));
+			bed = mix(bed, lk_pal(s, 145).rgb * 0.94, deep * mix(step(0.62, n), 0.27, smoothstep(0.12, 0.5, px)));
+		}
+		return bed;
 	}
 	if (face == 2) {
 		return lk_pal(s, 140 + int(mod(floor(wp.y * 2.0), 3.0))).rgb;
@@ -190,7 +197,7 @@ vec3 lk_slot(int s, int ms, int face, vec3 wp, float steep, float px, float trod
 		c.rgb = mix(c.rgb, pd.rgb, smoothstep(0.38, 0.14, m2) * 0.45);
 	}
 	vec3 col = c.rgb * (1.0 + (m2 - 0.5) * pb.y);
-	bool road = mat == 4 || mat == 5 || mat == 14 || mat == 15;      // a way, and earth laid open on a bank, take snow where the verge does
+	bool road = mat == 4 || mat == 5 || mat == 14 || mat == 15 || mat == 17;      // a way, a yard, and earth laid open on a bank take snow where the verge does
 	if ((road ? lk_pal(s, 24).a : c.a) > 1.5 && pb.w > 0.5) {
 		// Feet and wheels wear it, and the one drift runs over turf, verge, way and rut alike, else the snow stood on their cells in
 		// hard white planks.

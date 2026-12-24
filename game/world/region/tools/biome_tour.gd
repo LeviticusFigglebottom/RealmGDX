@@ -122,7 +122,7 @@ func _water_shots(d: RegionDesign, _n: int) -> Array:
 			if not b.is_empty() and (only.is_empty() or only.has(id2)):
 				out.append({"name": "%s_bank" % id2, "at": b["at"], "look": b["look"], "hour": PLACES[id2][2] if _hour < 0.0 else _hour, "h": EYE_WALK + 1.0, "lh": 0.2, "note": b["note"]})
 	if OS.get_cmdline_user_args().has("snowroad=1"):
-		out.append_array(_snow_roads(d))
+		out = _snow_roads(d) + out
 	return [] if _dry else out
 
 
