@@ -9,6 +9,7 @@ const RR := preload("res://tests/roadlife/test_region_ride.gd")
 var p: PT
 var way := "city"
 var max_m := 1.0e9
+var hour := -1.0
 var ends: Array = []
 var slow: Array = []           # [ms, metre, where]
 var held_ms := 0
@@ -20,6 +21,8 @@ var empty_from := 0.0
 var bare: Array = []           # [metres, from, to]: nothing to stop for within 60 m
 var ridden := 0.0
 var words := {}
+var foes_seen := {}
+var hp_low := 999.0
 
 
 func _initialize() -> void:
@@ -33,6 +36,8 @@ func _run() -> void:
 			way = s.trim_prefix("way=")
 		elif s.begins_with("max_m="):
 			max_m = float(s.trim_prefix("max_m="))
+		elif s.begins_with("hour="):                              # hour=21: he waits at the stable until then (N's own way of passing time)
+			hour = float(s.trim_prefix("hour="))
 	p = PT.new(self, "ride_" + way)
 	if not await p.boot_clicks("sandbox", 1):
 		quit(1)
@@ -137,6 +142,12 @@ func _run() -> void:
 		print("[ride] by the harness: %s" % str(m.mount(0)))
 		await p.idle(1.0)
 	ridden = 0.0
+	if hour >= 0.0:
+		var now := float(p.v.atmosphere_rig.get_hour())
+		var r := ValleyOrientation.pass_minutes(p.v, int(fposmod(hour - now, 24.0) * 60.0))         # HARNESS: the hours pass
+		await p.idle(2.0)
+		await p.close_all()
+		print("[ride] it is %s now, mounted %s" % [p.clock_str(), str(m.is_mounted(0))])
 	await go_along(pts, m)
 	report("there")
 	quit(0)
@@ -181,6 +192,12 @@ func go_along(pts: PackedVector2Array, m: ValleyMounts) -> void:
 		var hp := p.hud_prompt()
 		if hp != "" and not words.has(hp):
 			words[hp] = roundi(ridden)
+		hp_low = minf(hp_low, float(a.hp))
+		for f: Dictionary in p.foes():
+			var fk := str(f.get("id", f.get("name", "?")))
+			if not foes_seen.has(fk):
+				foes_seen[fk] = [roundi(ridden), p.clock_str(), str(f.get("name", f.get("kind", "?"))), snappedf(float(f.get("d", f.get("dist", -1.0))), 1.0)]
+				print("[ride] A FOE %s" % str(foes_seen[fk]))
 		# what lies by the way
 		var near := false
 		if vp != null:
@@ -242,6 +259,7 @@ func report(what: String) -> void:
 	print("[ride] stopped %d times: %s" % [stucks.size(), JSON.stringify(stucks)])
 	slow.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])
 	print("[ride] frames over 100 ms: %d, the worst %s; held by the world %d ms in all" % [slow.size(), JSON.stringify(slow.slice(0, 12)), held_ms])
+	print("[ride] foes seen %d: %s; his health at the lowest %.0f" % [foes_seen.size(), JSON.stringify(foes_seen.values()), hp_low])
 	print("[ride] met on the road %d: %s" % [met.size(), JSON.stringify(met.values())])
 	print("[ride] places within 150 m %d: %s" % [passed.size(), JSON.stringify(passed)])
 	print("[ride] bare stretches over 250 m: %s" % JSON.stringify(bare))
