@@ -99,7 +99,7 @@ func _legs() -> void:
 	var bare := not has(&"boot")
 	var bare_shin: bool = kind in ["kilt", "wrap_skirt"] or s.get("bare_legs", false) or (kind == "dress" and not has(&"trous"))
 	var r := minf(limb, 0.96) if bare_shin else limb        # (a bare knee must stay inside its own skirt)
-	var seat := 1.0 if o.cloth.is_empty() else 0.86         # under a skirt: in a wide stance it came through the cloth behind
+	var seat := 1.0 if o.cloth.is_empty() else 0.8          # under a skirt: in a wide stance it came through the cloth behind
 	for side: int in [-1, 1]:
 		var b := "_r" if side < 0 else "_l"
 		var up := StringName("upper_leg" + b)
@@ -108,7 +108,7 @@ func _legs() -> void:
 		var x := (s.joints[up] as Vector3).x
 		var tm := m(&"trous")
 		var leg := {shade = 0.1}
-		o.loft(up, m(&"skin") if bare_shin else tm, 0, 2, [[knee - 0.55, x, 0.0, 0.95 * r, 1.05 * r], [knee - 0.2, x, 0.0, 1.17 * r, 1.29 * r], [knee + 0.5, x, 0.02, 1.22 * r, 1.34 * r], [ty - 1.2, x * 0.94, 0.0, 1.55 * r, 1.74 * r], [ty + 0.9, x * 0.8, -0.1, 1.6 * r * seat, 1.8 * r * seat]], leg)
+		o.loft(up, m(&"skin") if bare_shin else tm, 0, 2, [[knee - 0.55, x, 0.0, 0.95 * r, 1.05 * r], [knee - 0.2, x, 0.0, 1.17 * r, 1.29 * r], [knee + 0.5, x, 0.02, 1.22 * r, 1.34 * r], [ty - 1.2, x * 0.94, 0.0, 1.55 * r * (seat + 1.0) * 0.5, 1.74 * r * (seat + 1.0) * 0.5], [ty + 0.9, x * 0.8, -0.1, 1.6 * r * seat, 1.8 * r * seat]], leg)
 		var sm := m(&"skin") if bare_shin else tm
 		var shin := {shade = 0.1} if bare_shin else leg
 		o.loft(lo, sm, 0, 2, [[1.7, x, 0.0, 0.88 * r, 0.98 * r], [2.6, x, -0.02, 0.92 * r, 1.04 * r], [knee - 1.0, x, -0.16, 1.2 * r, 1.36 * r], [knee + 0.2, x, 0.0, 1.16 * r, 1.28 * r], [knee + 0.5, x, 0.02, 0.8 * r, 0.9 * r]], shin)
@@ -445,7 +445,7 @@ func _arms() -> void:
 			op = {pat = FigureOps.MAIL, pf = 4.0, ps = 0.55}
 			sleeve = m(&"mail")
 		# shoulder to elbow in one taper; joined plainly, for two skins that nearly agree must not be blended
-		o.cone(up, sleeve, sh + Vector3(0, 0.15, 0), 1.0 * r, el + Vector3(0, -0.1, 0), 0.78 * r, op)
+		o.cone(up, sleeve, sh + Vector3(0, 0.15, 0), 1.0 * r, el + Vector3(0, 0.2, 0), 0.77 * r, op)
 		if bare:
 			o.ell(up, sleeve, (sh + el) * 0.5 + Vector3(0, 0.1, 0.35), Vector3(0.75, 0.95, 0.68) * r, {k = 0.4})
 		var fore := sleeve
@@ -454,6 +454,11 @@ func _arms() -> void:
 			fore = m(&"skin")
 			fop = {}
 		o.cone(lo, fore, el, (0.72 if fore == m(&"skin") else 0.8) * r, wr + Vector3(0, 0.1 if fore == m(&"skin") else (1.1 if s.mats.has(&"glove") else 0.55), 0), (0.56 if fore == m(&"skin") else 0.62) * r, fop)
+		# The elbow is a ball of the forearm's round the joint, and the upper arm ends inside it: its own end stuck out behind a
+		# sharp bend as a point, the more so since a closed shoulder draws that sleeve longer (QA, 24 December).
+		# (a short cone, not an ellipsoid: the board stretches heights along an arm, and that made an egg of it)
+		var ball := (0.8 if fore == m(&"skin") else 0.88) * r
+		o.cone(lo, fore, el, ball, el + Vector3(0, -0.12, 0), ball, fop)
 		if fore != m(&"skin") and not bool(s.wounds.get("lost_hand", false)):
 			# the wrist inside the cuff: no gap opens between sleeve and hand
 			o.cone(lo, int(s.mats.get(&"glove", m(&"skin"))), wr + Vector3(0, 0.95, 0), 0.44 * limb, wr + Vector3(0, 0.35 if s.mats.has(&"glove") else 0.0, 0), 0.40 * limb)

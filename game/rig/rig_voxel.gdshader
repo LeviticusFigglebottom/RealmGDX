@@ -23,6 +23,7 @@ uniform float metal_spec = 0.32;
 // How much of METAL is the sky and ground it mirrors instead of its own paint: without it a pale blade in the
 // sun is a white cut-out. The first-person shader does the same (shaders/viewmodel_depth.gdshader).
 uniform float metal_mirror = 0.58;
+uniform float bounce = 0.16;              // cloth that faces the ground: how much of the sun comes back up to it
 uniform float metal_polish = 0.36;        // roughness of that reflection
 
 const float KIND_WOOD = 3.0;         // wood and leather: boots, belts, gloves, hafts
@@ -37,6 +38,7 @@ varying float glow;
 varying float v_spec;
 varying float v_rough;
 varying float v_warm;      // hair: how much of the sun wraps round into its shade (fragment -> light)
+varying float v_under;     // cloth: how far it faces the ground (fragment -> light)
 
 void vertex() {
 	kind = UV.y;
@@ -53,6 +55,7 @@ void fragment() {
 		}
 	}
 	v_warm = 0.0;
+	v_under = 0.0;
 	float rough = 0.92;
 	float spec = 0.25;
 	float mirror = 0.0;
@@ -98,6 +101,7 @@ void fragment() {
 			float pale = clamp(1.0 - (hi - min(COLOR.r, min(COLOR.g, COLOR.b))) / max(hi, 0.001) / 0.6, 0.0, 1.0) * smoothstep(0.25, 0.6, hi);
 			ALBEDO *= mix(vec3(1.0), vec3(1.0, 0.94, 0.86), pale);
 			EMISSION = ALBEDO * vec3(0.115, 0.072, 0.036) * pale;
+			v_under = clamp(-(INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y, 0.0, 1.0);
 		}
 	}
 	METALLIC = mirror;
@@ -121,6 +125,12 @@ void light() {
 	if (v_warm > 0.0) {
 		float wrap = clamp(dot(NORMAL, LIGHT) * 0.5 + 0.5, 0.0, 1.0) - ndl;      // where the plain sun no longer reaches
 		DIFFUSE_LIGHT += v_warm * max(wrap, 0.0) * ATTENUATION * LIGHT_COLOR * vec3(1.0, 0.82, 0.6) / PI * shade;
+	}
+	// The underside of a raised sleeve sees only brown earth, and blue or green cloth in brown light is black: a hole in the
+	// armpit of whoever draws a bow. The sun on the ground, and on his own clothes beside it, gives some of its light back.
+	if (LIGHT_IS_DIRECTIONAL && v_under > 0.0) {
+		float high = clamp((INV_VIEW_MATRIX * vec4(LIGHT, 0.0)).y, 0.0, 1.0);
+		DIFFUSE_LIGHT += v_under * high * bounce * LIGHT_COLOR / PI * shade;
 	}
 	vec3 h = normalize(VIEW + LIGHT);
 	float s = pow(clamp(dot(NORMAL, h), 0.0, 1.0), mix(8.0, 64.0, 1.0 - v_rough)) * v_spec * 0.35;
