@@ -9,7 +9,7 @@ extends RefCounted
 const DATA := "surfacing/place_weather.json"
 const STEPS: Array[String] = ["storm", "flood", "snow", "frost", "dry", "thaw", "wet"]      # of several the first is spoken of
 ## A mild dry day: what a spec made by hand has.
-const MILD := {"live": false, "acts": false, "snow": 0, "frost": false, "wet": 0, "flood": 0, "dry": false, "thaw": false, "storm": false, "state": "clear", "season": "summer"}
+const MILD := {"live": false, "acts": false, "snow": 0, "frost": false, "wet": 0, "flood": 0, "dry": false, "thaw": false, "storm": false, "state": "clear", "falls": "", "air_c": 15, "season": "summer"}
 const SNOW_AMOUNT: Array[float] = [0.0, 0.45, 0.85, 1.0]
 
 static var _data: Dictionary = {}
@@ -65,6 +65,8 @@ static func _read(ws: WeatherClimateSim, land: String) -> Dictionary:
 		out["flood"] = 0
 	out["storm"] = st in ["storm", "blizzard", "sandstorm"]
 	out["state"] = st
+	out["falls"] = "rain" if st in ["rain", "storm"] else ("snow" if st in ["snow", "blizzard"] else "")
+	out["air_c"] = roundi(warm)                          # the middle of the day's: for clothes, not for his own warmth (WeatherActs.air_c)
 	out["season"] = ws.season_on_day(ws.day).to_lower()
 	return out
 
