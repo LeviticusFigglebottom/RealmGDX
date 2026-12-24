@@ -200,6 +200,25 @@ func _run() -> void:
 				twice.append(btn)
 	_gate("TM34", twice.is_empty() and TownModel.priced("Throw", 3) == "Throw (3 copper)" and TownModel.priced("Throw (3 copper a go)", 3) == "Throw (3 copper a go)"
 		and TownModel.priced("Throw (13 at a time)", 3) == "Throw (13 at a time) (3 copper)", "every button says its price, once", str(twice))
+	# ---- a barred door leaves a thief the shutter, by night, once; never the theft of its open hours (QA AUDIT_6)
+	var hands: Array = []
+	var shutters := 0
+	for kid_t: String in TownCatalog.kind_ids():
+		var bz := {"kind": kid_t, "bid": "x", "sid": "x"}
+		var at := func(ctx: Dictionary) -> Array:
+			return TownModel.acts_for(bz, {"day": 1, "done": {}, "money": 99, "minute": 1380}.merged(ctx, true)).filter(func(e: Dictionary) -> bool: return String(e["role"]) == "thief")
+		var shut_k: Array = at.call({"open": false})
+		for e_t: Dictionary in shut_k:
+			if bool((e_t["act"] as Dictionary).get("open_only", true)):
+				hands.append(kid_t)
+		var breaks := shut_k.any(func(e: Dictionary) -> bool: return String(e["act"]["id"]) == "break_in" and bool(e["enabled"]))
+		shutters += int(breaks)
+		var never: bool = (at.call({"open": true}) as Array).any(func(e: Dictionary) -> bool: return String(e["act"]["id"]) == "break_in")
+		for how: Dictionary in [{"minute": 720}, {"watched": true}, {"own": true}]:
+			never = never or (at.call({"open": false}.merged(how)) as Array).any(func(e: Dictionary) -> bool: return String(e["act"]["id"]) == "break_in" and bool(e["enabled"]))
+		if never:
+			hands.append(kid_t + " (break-in)")
+	_gate("TM35", hands.is_empty() and shutters >= 30, "a barred shop offers no hand in the till; %d kinds have a shutter to force by night, not at noon, not twice, not one's own" % shutters, str(hands))
 	# ---- no workplace of a generated town stands dark, past the tier's cap too; a second house of a trade is a second business
 	var dk := {"sid": "dk", "entity": 3, "name": "Darkwell", "tier": "village", "wealth": 1, "culture": "", "family": "", "trades": ["grain"], "facts": {},
 		"own_people": true, "buildings": []}

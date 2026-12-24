@@ -52,7 +52,7 @@ acts, the thief's act, the lord's act (rank 3+ in the home realm), the friend's 
  "till": [poor, common, well_off, rich],   the keeper's coin
  "from": "...",                           optional: which old realm-house simulation's rules an act or row came from (words, not read by code)
  "acts": [act, act, ...],                 at least two, each fun by itself
- "thief": act, "lord": act (rank_min), "friend": act (min_friend),
+ "thief": act (gone while the door is barred, unless open_only is false; then `break_in` of town_life.json stands instead), "lord": act (rank_min), "friend": act (min_friend),
  "wealth": [4 rows: {"price_bp", "stock_bp", "add": [stock rows], "drop": [row ids]}],
  "culture": {culture id or style family (anglo, norse, latin, fey, mixed): {"add", "drop", "price_bp", "stock_bp", "words": {"greet": [..]}}},
  "crisis": {siege|fire|plague|famine|war|unrest: {"price_bp", "stock_bp", "drop", "hours"}}

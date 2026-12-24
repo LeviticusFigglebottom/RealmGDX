@@ -66,6 +66,14 @@ static func _act_hint(a: Dictionary, why: String, no_bed_now: String) -> String:
 		return TownBlessing.word("refused")
 	if why == "night":
 		return TownModel.fill(TownCatalog.word("from_dusk"), {"from": "%02d:00" % int(a["from_hour"])})
+	if why == "watched":
+		return String(TownModel.break_in().get("watched_hint", ""))
+	if why == "shut":
+		return TownCatalog.word("hint_shut")
+	if why == "done_today":
+		return TownCatalog.word("hint_done")
+	if why == "short":
+		return TownModel.fill(TownCatalog.word("short"), {"price": int(a.get("cost", 0)), "money": String(TownCatalog.top().get("money_word", ""))})
 	return (String(a.get("hint", "")) + " " + TownModel.takes_words(a)).strip_edges()
 
 
@@ -393,7 +401,7 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 		if not (TownCatalog.kind(String(b["kind"])).get("buys", []) as Array).is_empty():
 			choices.append({"id": "sell", "text": TownCatalog.word("sell"), "enabled": true, "hint": TownCatalog.word("sell_hint")})
 	if not banned(st):
-		var ctx := {"open": open, "friend": int(st.get("friend", 0)), "rank": rank_of(lv), "day": today(lv), "done": st.get("done", {}), "money": money, "crises": crises, "no_bed": no_bed(lv), "minute": _minute(lv), "blessed": TownBlessing.had_now(lv)}
+		var ctx := {"open": open, "friend": int(st.get("friend", 0)), "rank": rank_of(lv), "day": today(lv), "done": st.get("done", {}), "money": money, "crises": crises, "no_bed": no_bed(lv), "minute": _minute(lv), "blessed": TownBlessing.had_now(lv), "watched": _watched(lv, slot), "own": _owns(lv, slot, b)}
 		for e: Dictionary in TownModel.acts_for(b, ctx):
 			var a: Dictionary = e["act"]
 			var cost := int(a.get("cost", 0))
@@ -647,7 +655,7 @@ func do_act(lv: Node, b: Dictionary, aid: String) -> Dictionary:
 	if e.is_empty() or banned(st):
 		return {"ok": false, "text": ""}
 	var open := is_open_now(lv, b)
-	var ctx := {"open": open, "friend": int(st.get("friend", 0)), "rank": rank_of(lv), "day": today(lv), "done": st.get("done", {}), "money": money_of(s, slot), "crises": crises_at(lv, String(b["sid"])), "no_bed": no_bed(lv), "minute": _minute(lv), "blessed": TownBlessing.had_now(lv)}
+	var ctx := {"open": open, "friend": int(st.get("friend", 0)), "rank": rank_of(lv), "day": today(lv), "done": st.get("done", {}), "money": money_of(s, slot), "crises": crises_at(lv, String(b["sid"])), "no_bed": no_bed(lv), "minute": _minute(lv), "blessed": TownBlessing.had_now(lv), "watched": _watched(lv, slot), "own": _owns(lv, slot, b)}
 	var listed := TownModel.acts_for(b, ctx)
 	var ok := false
 	for x: Dictionary in listed:
@@ -683,6 +691,17 @@ func do_act(lv: Node, b: Dictionary, aid: String) -> Dictionary:
 	if role == "thief" and res.get("won", null) == false:
 		text = TownModel.fill(TownCatalog.word("caught"), vars_of(lv, b)) + " " + text
 	return {"ok": bool(res.get("ok", true)), "text": text, "won": res.get("won", null), "role": role, "applied": applied}
+
+
+## Whether a shutter was forced in town since last evening (the running buff the break-in leaves).
+static func _watched(lv: Node, slot: int) -> bool:
+	return String(TownModel.break_in().get("watched", "")) in TownLifeLog.of(lv.get(&"session")).buffs_at(slot, now_min(lv))
+
+
+## Whether the house is the player's own (TownOwn): nobody breaks into his own shop.
+static func _owns(lv: Node, slot: int, b: Dictionary) -> bool:
+	var parts: Dictionary = TownLifeLog.of(lv.get(&"session")).slot(slot)["parts"]
+	return parts.has(TownOwn.PART) and TownOwn.owns(TownOwn.normalize(parts[TownOwn.PART]), String(b.get("bid", "")))
 
 
 static func _minute(lv: Node) -> int:
