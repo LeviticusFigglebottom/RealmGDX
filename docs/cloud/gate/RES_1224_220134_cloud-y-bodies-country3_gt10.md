@@ -1,6 +1,6 @@
-# Result 1224_220134_cloud-y-bodies-country3_gt10 (part, 1 to come, by GT10)
+# Result 1224_220134_cloud-y-bodies-country3_gt10 (complete, by GT10)
 - branch: claude/cloud-y-bodies-country @ a205dee8; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 5
+- **3 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 5
 
 **Taken by GT10, 22:03 UTC: test_nature, test_wild_country_places, test_wild_places_change, test_opening_g32_scene_gate** (test_nature was green on ecd31571).
 
@@ -15,6 +15,7 @@ WC6 (the cairn) is green.
 | test_wild_country_places | a205dee8 | **FAIL** rc=1 | 638 | 4.1 | 0 |
 | test_wild_places_change | a205dee8 | pass | 494 | 3.9 | 0 |
 | test_opening_g32_scene_gate | a205dee8 | pass | 153 | 5.2 | 0 |
+| test_nature | a205dee8 | pass | 197 | 5.8 | 0 |
 
 **test_wild_country_places** @ a205dee8 (rc=1, 638 s)
 ```
