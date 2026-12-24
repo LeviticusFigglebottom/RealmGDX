@@ -4,13 +4,28 @@
 
 **2026-12-24 17:10 UTC: new session started (after the usage limit).** Going on with `claude/cloud-pr-six` b4aa142c7: newest next6 in, the lane's gate, one sha READY; then the second blind playing, DG's word about old_empire.
 
+## 24 December, 20:30 UTC: the lead's order of 14:25 ET, `claude/cloud-pr-true` (on six; not READY, its suites and last soak run)
+**1. The cause.** `politics.max_realm_share` was a rule of the opening map only. Now it holds by what happens (SIM_CONTRACT 20.20): fear, leagues and resentment wake at the world's own rule; a realm at its limit makes no war of its own and cannot keep a town it storms; a rising takes its corner of the land along; at a ruler's death a realm at its limit is likely to be parted. No cut anywhere. Greatest realm over the rule on the first morning, **40 seeds a world**:
+
+| World | Rule | Before | Now | Realms, median |
+| --- | --- | --- | --- | --- |
+| Free Cities | 0.30 | 40 of 40 | **0** | 4, now 5 |
+| Dark Age | 0.40 | 28 | **0** | 4 |
+| Shattered Provinces | 0.12 | 40 | **2, by one town** | 10, now 14 |
+| Frontier Colonies | 0.18 | 40 | **11, by one town** | 5, now 7 |
+| The Wide Country | 0.45 | (0.73 on seed 1) | **0** | 8, now 10 |
+| The Old Empire | not bounded | | byte for byte what it was | |
+
+   My first version kept the rule by standing still (Free Cities: 14 towns changed hands in 300 years, 41 before). The parting at a death cured that: 28, and 115 wars. Bands hold in all worlds soaked so far; `chronicle_ci`: all portable gates pass; new gate `chronicle/tests/own_rule.py`.
+**2. The first seed.** Each world is offered on a seed where it is what its card says, until the player types or rolls one: `data/config/first_seeds.json`, promises and seeds as data; `pr_first_seeds.gd` finds them, `test_first_seeds` asks again. Since the cause is cured nearly every seed would do. **Whoever changes `chronicle/` runs the search again.**
+**3. Dark Age holds no Harvest Home in the open** (`feast.none.dark`): the day is kept behind barred doors, by the rules of the world, not by its name.
+**For QA:** the tables of AUDIT_8 section 3 are worth a second look on this branch once it is READY; the second blind playing begins then.
+
 ## 24 December, 19:40 UTC: READY for next6
 **`claude/cloud-pr-six` `82170874247325f1cafbafaf6c9764f7a53cf990`** = next6 be6bb3632 + past (kin, take over anyone, Free Cities) + the hungry night + the ways down + any sword + the Flagon's town (`cloud-pr-flagon`) + the mends below.
 - **Ran green on it or on a commit of it since b4aa142c7** (what a later commit touched ran again): every script loads (2,751); `data_tools_ci` 106 of 106; `config_fuzz` 16 of 16; the soak, 6 of 6 presets; the lane's 28 suites (kin ×8, take over ×3, hungry night, wide country, any sword, Free Cities, news, first evening, world opening, feast, household, merchant, difficulties, settings, watch and century, barrow, den, fallen ruler, inn town ×4); of others' rumours_journey, vault_journey, we_sight_journey, z_first_hour, z_one_on_the_way, z_belorgard_fit, esc_takes_the_top, town_talk, voice_lines, inn_purse, inn_hour, opening_g32, life_regard, life_regard_station, m_realm_watch, config_menu_offer.
 - **Did not run on it:** the core list as a whole; anything with a window or a GPU; the country switched on. `chronicle_ci` whole ran before the last merges (their only change in `chronicle/` is two `#include`s in tests and the Windows libraries).
 - **The DLLs:** its `chronicle/` differs from next5's by the bindings of take-over-anyone and Free Cities' mix; the Windows libraries must be built anew from it. **Better wait a day:** the next batch moves `chronicle/` once more, see below.
-
-**In work, the lead's order of 14:25 ET: `claude/cloud-pr-true`.** The history itself keeps to `politics.max_realm_share`, by events: leagues, resentment and peace wake at the world's own rule instead of at 40 % everywhere; a realm that holds all it may storms a town, strips it and goes home; a rising in a realm past the rule takes its corner of the land along, and a ruler's death is the moment for it. **First numbers, 40 seeds a world, share of the greatest realm on the first morning over the rule:** Free Cities 0 of 40 (before: 40), Dark Age 1 (28), Shattered Provinces 3 (40; and 13 realms in the median), Frontier 18 (40), The Old Empire is not touched. Soak running. Then the first seeds and Dark Age's Harvest Home. The second blind playing waits for these worlds.
 
 ## 24 December, 18:50 UTC (this session)
 **`claude/cloud-pr-six` b8bc4a8b7 = b4aa142c7 + next6 0515da930 + the mends below. Not READY yet:** its last suites run. Next: next6 ef1aaf9ca and the Flagon's mend in, then the sha.
