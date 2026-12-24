@@ -1,4 +1,4 @@
-# Result 1224_023000_dungeons-db-hands (part, 16 to come, 02:58 UTC, by GT8)
+# Result 1224_023000_dungeons-db-hands (part, 16 to come, 02:59 UTC, by GT8)
 - branch: claude/cloud-db-hands@065849e5; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -70,4 +70,6 @@ byhand_pure with REALM_PZ_PURE=1, every other part by hand with REALM_PZ_QUICK=1
 **byhand_pure PH1 is red (21 of 22):** "2617 tangles, every one has a way on -- s12_site_2 pz2 star_dials: a way of 0 steps ends unsolved". On d19d4c80, the PC's own commit, the same part is green on this box (21 of 21, RES_1223_194935), so it comes with DB's half or with next6: most likely the star_dials riddle of s12_site_2 counts as having nothing left to do while it is not solved. That last is a guess from the line, not traced. (byhand_s12_, which plays that place by keys, is still to come.)
 
 **byhand_s12_ shows it in play: s12_site_2, a spire, cannot be finished.** The player with keys only never solves star_dials on level 5 (L5R02), so lock0 stays shut and L5R01 is never seen. PH1 names the same riddle with "a way of 0 steps". On d19d4c80 seed 12 is 23 of 23.
+
+**test_db_bots BT3 is red (23 of 24): the steady bot gives up on a tier-1 catacomb** (bot_catacomb_hold_t1_s11_steady: 4 deaths, the boss reached and not slain; the novice gives up too, the expert clears it). On d19d4c80 the same place is cleared by all three (0, 1 and 0 deaths). BT5 is green, so it is no chance. Not traced: the place itself is another one here (two puzzles instead of one), so it may be the layout, the boss, or next6.
 
