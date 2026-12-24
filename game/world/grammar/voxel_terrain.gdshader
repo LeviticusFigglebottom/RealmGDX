@@ -798,8 +798,9 @@ void fragment() {
 			spec = mix(spec, 0.32, water);
 		}
 	}
-	// Between two pieces of near ground a pixel falls through now and then. What lies below is dark, not a white row of dots.
-	alb *= 1.0 - 0.75 * smoothstep(0.98, 1.0, sunk);
+	// Between two pieces of near ground a pixel falls through now and then. Under a wood's dark floor what lies below is dark, not
+	// a white row of dots; under snow or chalk it has the ground's own tone, where a dark one drew dotted lines.
+	alb *= 1.0 - 0.75 * smoothstep(0.98, 1.0, sunk) * (1.0 - smoothstep(0.20, 0.42, dot(alb, vec3(0.2126, 0.7152, 0.0722))));
 	ALBEDO = alb * albedo_gain;
 	ROUGHNESS = rough;
 	SPECULAR = spec;
