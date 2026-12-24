@@ -1,6 +1,6 @@
-# Result 1224_011500_cloud-x-join4 (part, 3 to come, by GT6)
+# Result 1224_011500_cloud-x-join4 (part, 2 to come, by GT6)
 - branch: claude/cloud-x-join4 @ 41145e8b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **14 pass, 8 red, 3 to come**; SCRIPT ERROR lines: 24; leak or orphan lines: 25
+- **14 pass, 9 red, 2 to come**; SCRIPT ERROR lines: 24; leak or orphan lines: 26
 
 2 name(s) not on the branch, not run.
 
@@ -40,6 +40,7 @@ Taken by GT6, 24 December 01:14 UTC, since GT7 has more than 500 rows of next5 b
 | test_town_rhythm | 41145e8b | **NOT RUN** | 0 |  | 0 |
 | test_z_stations_kept | 41145e8b | pass | 32 | 2.5 | 0 |
 | test_inn_awareness_eye | 41145e8b | pass | 62 | 4.4 | 0 |
+| test_n_fights_e2e | 41145e8b | **FAIL** rc=1 | 1633 | 4.2 | 0 |
 | test_first_ten_minutes (base_next6) | 2f63e23b | pass | 474 | 5.4 | 0 |
 | test_n_family_e2e (base_next6) | 2f63e23b | **FAIL** rc=19 | 479 | 5.3 | 12 |
 | test_w_watch_comes (base_next6) | 2f63e23b | **FAIL** rc=3 | 134 | 3.7 | 0 |
@@ -120,6 +121,12 @@ no such suite on this commit
 **test_town_rhythm** @ 41145e8b (rc=-2, 0 s)
 ```
 no such suite on this commit
+```
+
+**test_n_fights_e2e** @ 41145e8b (rc=1, 1633 s)
+```
+  [FAIL] CAMP :: walking up the path the HUD offers the camp ("Creep up on the outlaws' camp") -- HUD ''
+  [PASS] ERRORS :: 0 SCRIPT ERROR in the run -- []
 ```
 
 **test_n_family_e2e (base_next6)** @ 2f63e23b (rc=19, 479 s)
