@@ -88,6 +88,24 @@ static func refresh(store: Object, session: Object, row: Dictionary) -> Dictiona
 	return w
 
 
+## The people of a house in the town (the Flagon's regulars have a store of their own) live where the town's people live: its
+## name, ruler, realm, laws and world are `town`'s (a store refresh() keeps), the house keeps its own air. Told anew at
+## every coming in, so a ruler who fell since is fallen here too.
+static func lodge(house: Object, town: Object) -> bool:
+	if house == null or town == null or (town.settlement_info as Dictionary).is_empty():
+		return false
+	var si: Dictionary = (town.settlement_info as Dictionary).duplicate(true)
+	if (house.settlement_info as Dictionary).has("ambience"):
+		si["ambience"] = house.settlement_info["ambience"]
+	house.settlement_info = si
+	if town.get(&"town_names") is Dictionary and house.get(&"town_names") is Dictionary:
+		house.set(&"town_names", (town.get(&"town_names") as Dictionary).duplicate(true))      # the realm's enemy, by its name
+	var said := String(si.get("name", ""))
+	if said != "":
+		(house.names as Dictionary)[house.settlement_id] = {"name": said, "first": said}
+	return true
+
+
 static func facts(realms: int, realm: Dictionary, held: int, ov: Dictionary, all: Array = []) -> Dictionary:
 	var share := float(realm.get("settlements", 0)) / maxf(1.0, float(held))
 	var gov := String(realm.get("government", "monarchy"))

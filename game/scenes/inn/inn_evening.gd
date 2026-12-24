@@ -1722,6 +1722,7 @@ func _blp_join_body() -> void:
 	LoadTrace.add("inn.people_join_player", lt)
 	var kv: Node = FlagonDoor.launcher_of(self) if is_interior() else null      # cloud X rank: the Flagon's people know who he is
 	var pv: Variant = kv.get(&"_parked_valley") if kv != null else null
+	_lodge_in_the_town()
 	if pv is LivingValley and is_instance_valid(pv):
 		ValleyRegard.mark((pv as LivingValley).session, local_slot, bubble.store, int(p.person))
 	var a: RigActor = p.actor
@@ -3141,6 +3142,21 @@ func is_interior() -> bool:
 	return not interior_entry.is_empty()
 
 
+## The Flagon's people live in the town outside its door: under its name, its ruler and this journey's world (QA AUDIT_8; until
+## now they had a town and a lord of their own). A room built ahead, before he is at the door, is told when he comes in.
+func _lodge_in_the_town() -> void:
+	var la: Node = FlagonDoor.launcher_of(self) if is_interior() else null
+	if la == null or bubble == null:
+		return
+	for k: StringName in [&"_parked_valley", &"active_world"]:
+		var v: Variant = la.get(k)
+		if v is LivingValley and is_instance_valid(v) and (v as LivingValley).session != null:
+			var d: Variant = (v as LivingValley).session.get(&"deeds")
+			if d != null and is_instance_valid(d):
+				TownWorld.lodge(bubble.store, (d as Object).get(&"store"))
+			return
+
+
 ## The valley's minute of the day becomes the inn's: the evening store starts at 18:00 and runs on to it (a day
 ## visit opens the next morning's room). Runs before the first player joins, so arrival stamps count from here.
 func _sync_interior_clock() -> void:
@@ -3161,6 +3177,7 @@ func _sync_interior_clock() -> void:
 func reenter_interior(cfg: Dictionary) -> Dictionary:
 	apply_sky_globals()   # P1 perf: a kept inn's water mirrors its own dark, not the valley's last sky
 	apply_session_config(cfg)
+	_lodge_in_the_town()
 	_sync_interior_clock()
 	# inn-purse: this visit's purse and satchel (the valley's, as they are at the door), as a fresh build takes them.
 	var jp := InnJourneyPurse.find(self)
