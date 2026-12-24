@@ -27,29 +27,30 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var sink := lerpf(0.15, 0.85, deep)
 	c.take(0.0, 7.0, 1.6, 7.0)
 	# The wagons.
-	var lead := D.Frame.new(c, Vector3(-side * 2.9, -sink, -0.4), Basis(Vector3.BACK, side * c.rrange(0.05, 0.13)) * Basis(Vector3.RIGHT, 0.0))
-	_wagon(lead, e, 4.4, 1.9, true, gone)
+	var lead := D.Frame.new(c, Vector3(-side * 3.1, -sink, -0.6), Basis(Vector3.BACK, side * c.rrange(0.05, 0.13)) * Basis(Vector3.RIGHT, 0.0))
+	_wagon(lead, e, 5.2, 2.2, true, gone)
 	c.take(-side * 2.9, -0.4, 1.6, 3.0)
 	var over := D.Frame.new(c, Vector3(side * 4.6, 0.75 - sink, 2.6), Basis(Vector3.BACK, side * 1.35))
-	_wagon(over, e, 3.6, 1.7, false, gone)
+	_wagon(over, e, 4.2, 2.0, false, gone)
 	c.take(side * 4.6, 2.6, 1.8, 2.4)
-	var nose := D.Frame.new(c, Vector3(side * c.rrange(2.4, 3.6), 1.35 - sink, -6.4), Basis(Vector3.RIGHT, -c.rrange(1.05, 1.25)))
-	_wagon(nose, e, 3.8, 1.8, true, clampf(gone + 0.2, 0.0, 1.0))
+	var nose := D.Frame.new(c, Vector3(side * c.rrange(2.4, 3.6), 1.7 - sink, -6.2), Basis(Vector3.RIGHT, -c.rrange(1.05, 1.25)))
+	_wagon(nose, e, 4.8, 2.1, true, clampf(gone + 0.1, 0.0, 1.0))
 	c.take(nose.at.x, -6.4, 1.8, 2.0)
 	_chests(c, e, spec, lead, side, deep)
 	_beasts(c, e, side, sink)
 	_folk(c, e, spec, side, deep)
 	_board(c, spec, side)
 	_dunes(c, e, spec, side, deep)
-	D.weather(c, gone)
+	D.settle(c, e, gone, {}, false)
 
 
 ## The two dunes: long backs, steep lee sides to the trough, horns that close on it at the far end.
 static func _dunes(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, side: float, deep: float) -> void:
-	var a := lerpf(1.7, 2.8, deep) + c.rrange(-0.2, 0.3)
+	var a := lerpf(1.4, 2.2, deep) + c.rrange(-0.2, 0.3)
 	var b := a * c.rrange(0.65, 0.9)
 	var salt := c.seed_v
 	var drift := lerpf(0.0, 0.5, deep)
+	var reach := Vector2(c.half.x - c.rrange(0.3, 2.4), c.half.y - c.rrange(0.3, 2.6))
 	var top := func(x: float, z: float) -> float:
 		var u := x * side
 		# The crest runs from the mouth back and bends in behind the wagons.
@@ -61,7 +62,7 @@ static func _dunes(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, side: float, de
 		var h2 := b * (clampf(1.0 + d2 / 2.4, 0.0, 1.0) if d2 < 0.0 else clampf(1.0 - d2 / 5.0, 0.0, 1.0))
 		var hv := maxf(h1, h2)
 		hv = hv * hv * (3.0 - 2.0 * hv / maxf(a, 0.1)) / maxf(a, 0.1) if hv < a else hv
-		hv *= clampf((c.half.y - absf(z) - 0.3) / 3.0, 0.0, 1.0) * clampf((c.half.x - absf(x) - 0.3) / 2.0, 0.0, 1.0)
+		hv *= smoothstep(0.0, 1.0, clampf((reach.y - absf(z)) / 6.5, 0.0, 1.0)) * clampf((reach.x - absf(x)) / 2.5, 0.0, 1.0)
 		# What has drifted against the wagons.
 		var w := drift * (1.0 - Vector2((u + 2.9) / 2.8, (z + 0.4) / 3.4).length())
 		return maxf(hv, w)
@@ -114,7 +115,7 @@ static func _wagon(f: D.Frame, e: PoiCanvas, ln: float, w: float, tilt: bool, go
 		var z3 := lerpf(-hl + 0.15, hl - 0.15, float(i) / 8.0)
 		for t2 in 7:
 			var a2 := PI * (float(t2) + 0.5) / 7.0
-			if VoxelVolume.value_noise(z3 * 1.3 + f.at.x, a2 * 1.8, c.seed_v + 29) < gone * 0.95:
+			if VoxelVolume.value_noise(z3 * 1.3 + f.at.x, a2 * 1.8, c.seed_v + 29) < gone * 0.8:
 				continue
 			var a3 := PI * float(t2) / 7.0
 			var a4 := PI * float(t2 + 1) / 7.0

@@ -26,7 +26,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		var n := VoxelVolume.fbm(x * 0.32 + 9.0, z * 0.32, salt, 3)
 		var ridge := high * (0.62 + 0.75 * n)
 		# Highest behind the lookout, falling away to both ends.
-		ridge *= clampf(1.25 - absf(x - lx * 0.6) / 13.5, 0.0, 1.0)
+		ridge *= clampf(1.25 - absf(x - lx * 0.6) / 12.0, 0.0, 1.0)
 		var foot := -6.0 + 1.4 * sin(x * 0.45 + float(salt % 7)) + 2.2 * (n - 0.5)
 		var hv := ridge * clampf((foot - z) / 1.1, 0.0, 1.0) * clampf((z + c.half.y - 0.6 + n * 2.0) / 2.2, 0.0, 1.0)
 		hv = floorf(hv / 0.5 + n) * 0.5
@@ -54,8 +54,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	if D.used(spec, "burnt") or c.state == "ruined":
 		D.scorch(c, 0.5 if c.state != "ruined" else 0.42)
 		D.scorch(e, 0.5 if c.state != "ruined" else 0.42)
-	D.weather(c, gone)
-	D.weather(e, gone)
+	D.settle(c, e, gone)
 
 
 ## Where the rock hangs over: posts, a hide across the mouth, the chest and the sacks behind it.
@@ -98,8 +97,8 @@ static func _hollow(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, way: Array[Vec
 static func _lookout(c: PoiCanvas, e: PoiCanvas, _spec: Dictionary, x: float, high: float, side: float, lived: bool, gone: float) -> void:
 	var f := D.Frame.new(e, Vector3(x, high, -10.3))
 	D.Frame.new(c, f.at).boards("plank", Vector3(-1.6, -0.125, -1.5), Vector3(1.6, 0.0, 1.2), 0, 0.4)
-	for q in 9:
-		var z := -1.5 + float(q) * 0.34
+	for q in 7:
+		var z := -1.5 + float(q) * 0.45
 		for s: float in [-1.6, 1.6]:
 			if s * side < 0.0 and z > -0.4:
 				continue                          # the side the path comes from
@@ -191,7 +190,7 @@ static func _fire(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, side: float, liv
 ## Two to five shelters about the fire, no two alike.
 static func _shelters(c: PoiCanvas, side: float, lived: bool, raided: bool, gone: float) -> void:
 	var spots: Array[Vector3] = [Vector3(-side * 7.2, 0.6, side * 1.5), Vector3(side * 7.4, -0.8, -side * 1.5), Vector3(-side * 6.6, 5.4, side * 1.7), Vector3(side * 8.4, 5.4, -side * 1.8), Vector3(-side * 10.4, 4.2, side * 1.6)]
-	var n := c.rint(3, 5)
+	var n := c.rint(3, 4)
 	var first := c.rint(0, 1)
 	for q in n:
 		var s := spots[(q + first) % 5] if n < 5 else spots[q]
@@ -251,7 +250,7 @@ static func _front(c: PoiCanvas, e: PoiCanvas, how: int, side: float, gone: floa
 					D.box(c, "plank", s * 4.6 - 1.7, 0.0, 8.4, s * 4.6 + 1.7, 0.875, 9.8)
 				x += 0.45
 				continue
-			x += 0.42 if how != 2 else 0.29
+			x += 0.5 if how != 2 else 0.29
 			if c.r01() < broken:
 				continue
 			var f := D.Frame.new(c if how == 2 else e, Vector3(s * x, 0.0, z))

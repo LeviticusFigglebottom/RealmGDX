@@ -157,7 +157,11 @@ class Frame:
 				a[along] = maxf(s, p0[along])
 				z[along] = e
 				if e > a[along]:
+					# Most stones are of one cut; every third or so is not.
+					one_shade = c.h(int(s * 8.0), row, 11) < 0.62
+					shade_salt = -1 if one_shade else shade_salt
 					box(role, a, z)
+					one_shade = false
 				s = e
 			y = ye
 			row += 1
@@ -398,8 +402,8 @@ static func wall(f: Frame, a: Vector3, b: Vector3, hv: float, openings: Array = 
 
 
 ## A gabled roof over w x d (m) from the eaves line y, its ridge along local x: rafters, ridge and a skin laid in
-## patches of which `gone` 0..1 are missing. `keep(x, side, down) -> bool` may hold or tear patches of its own (null).
-static func gable_roof(f: Frame, w: float, d: float, y: float, gone: float, eave := 0.45, keep := Callable()) -> float:
+## patches of which `gone` 0..1 are missing. `shut`: nobody comes in; its attic is one darkness, seen through the holes. `keep(x, side, down) -> bool` may hold or tear patches of its own (null).
+static func gable_roof(f: Frame, w: float, d: float, y: float, gone: float, eave := 0.45, keep := Callable(), shut := false) -> float:
 	var c := f.c
 	var pt := pitch(c)
 	var rise := d * 0.5 * pt
@@ -409,12 +413,45 @@ static func gable_roof(f: Frame, w: float, d: float, y: float, gone: float, eave
 	var ang := atan(pt)
 	var ln := run / cos(ang)
 	var lift := func(x: float) -> float:
-		return sweep * pow(absf(x) / hw, 2.4)
-	var nx := int(ceil(hw * 2.0 / 0.4))
+		return snappedf(sweep * pow(maxf(absf(x) / hw - 0.4, 0.0) / 0.6, 1.6), 0.25)
+	var nx := int(ceil(hw * 2.0 / (0.4 if sweep <= 0.0 else 0.625)))
 	var salt := int(f.at.x * 7.0) + int(f.at.z * 3.0)
+	if shut:
+		var ny := int(ceil(rise / 0.25))
+		for q0 in ny:
+			var hh := rise * float(q0) / float(ny)
+			var dz := (rise - hh) / pt - 0.06
+			if dz > 0.1:
+				f.box("dark", Vector3(-w * 0.5 + 0.06, y + hh - 0.06, -dz), Vector3(w * 0.5 - 0.06, y + hh + rise / float(ny), dz))
+	# Thatch and shingle lie in courses of a hand and a half: broad steps, one shade a few courses deep. (A roof stepped at
+	# every voxel shades every voxel's corner, and costs three times as much to draw.)
+	var half := d * 0.5 + eave
+	var high := 0.375 if pt < 1.15 and sweep <= 0.0 else 0.5         # steep thatch lies thicker
+	var courses := maxi(int(roundf(half * pt / high)), 2)
+	for side0: float in [-1.0, 1.0]:
+		for i0 in nx:
+			var xa := -hw + hw * 2.0 * float(i0) / float(nx)
+			var xb := -hw + hw * 2.0 * float(i0 + 1) / float(nx)
+			var up: float = lift.call((xa + xb) * 0.5)
+			for q1 in courses:
+				var down := (float(q1) + 0.5) / float(courses)
+				var n0 := VoxelVolume.value_noise(xa * 0.75 + side0 * 20.0, floorf(down * ln / 0.5) * 0.4 + float(salt), c.seed_v + 47)
+				if keep.is_valid():
+					var k0: int = keep.call((xa + xb) * 0.5, side0, down)
+					if k0 < 0 or (k0 == 0 and n0 < gone):
+						continue
+				elif n0 < gone:
+					continue
+				var za := half * float(q1) / float(courses)
+				var zb := half * float(q1 + 1) / float(courses)
+				var yt := y + rise + 0.2 + up - half * pt * float(q1) / float(courses)
+				f.one_shade = true
+				f.shade_salt = q1 / 4 + int(side0) * 7 + salt - 1
+				f.box("roof", Vector3(xa, yt - high - 0.05, side0 * (za - 0.02)), Vector3(xb, yt, side0 * (zb + 0.04)))
+				f.one_shade = false
 	for side: float in [-1.0, 1.0]:
-		var rows := int(ceil(ln / 0.5))
-		for i in nx:
+		var rows := 0
+		for i in 0:
 			var x0 := -hw + hw * 2.0 * float(i) / float(nx)
 			var x1 := -hw + hw * 2.0 * float(i + 1) / float(nx)
 			var top := f.sub(Vector3(0.0, y + rise + float(lift.call((x0 + x1) * 0.5)) + 0.1, 0.0), Basis(Vector3.RIGHT, side * ang))
@@ -432,7 +469,7 @@ static func gable_roof(f: Frame, w: float, d: float, y: float, gone: float, eave
 				top.shade_salt = r / 3 + int(side) * 7 + salt - 1          # a shade a course: thatch and shingle lie in rows
 				top.box("roof", Vector3(x0, -0.02, side * s0), Vector3(x1, 0.2, side * (s1 + 0.05)))
 		var m := maxi(int(roundf(w / 1.7)), 2)
-		for q in m + 1:
+		for q in m + 1 if not shut else 0:
 			var x := lerpf(-w * 0.5 + 0.1, w * 0.5 - 0.1, float(q) / float(m))
 			if gone > 0.6 and c.r01() < (gone - 0.6):
 				continue
@@ -619,7 +656,7 @@ static func crag(c: PoiCanvas, x0: float, z0: float, x1: float, z1: float, top: 
 				var bed := (y + int(VoxelVolume.value_noise(float(i) / 14.0, float(k) / 14.0, c.seed_v + 7) * 6.0)) / 4
 				var ye := mini(n, (bed + 1) * 4 - int(VoxelVolume.value_noise(float(i) / 14.0, float(k) / 14.0, c.seed_v + 7) * 6.0))
 				ye = maxi(ye, y + 1)
-				v.fill_column(i, k, y0 + y, y0 + ye - 1, ids_r[int(c.h(bed, (i + bed * 5) / 28, (k + bed * 3) / 28) * float(ids_r.size())) % ids_r.size()])
+				v.fill_column(i, k, y0 + y, y0 + ye - 1, ids_r[int(c.h(bed, (i + bed * 5) / 40, (k + bed * 3) / 40) * float(ids_r.size())) % ids_r.size()])
 				y = ye
 			if n - lo <= 3:
 				var p := c.at_m(i, 0, k)
@@ -657,8 +694,8 @@ static func lean_to(f: Frame, w: float, d: float, hv: float, skin_role: String, 
 	f.bar("timber", Vector3(-w * 0.5, 0.05, -d * 0.5 - 0.1), Vector3(w * 0.5, 0.05, -d * 0.5 - 0.1), 0.2)
 	var s := f.sub(Vector3(0.0, 0.3, -d * 0.5 - 0.1), Basis(Vector3.RIGHT, -ang))
 	var ln := d / cos(ang) + 0.45
-	var nx := maxi(int(w / 0.4), 2)
-	var nz := maxi(int(ln / 0.4), 2)
+	var nx := maxi(int(w / 0.5), 2)
+	var nz := maxi(int(ln / 0.5), 2)
 	for i in nx:
 		for j in nz:
 			if VoxelVolume.value_noise(float(i) * 0.6 + f.at.x, float(j) * 0.6 + f.at.z, c.seed_v + 83) < gone:
@@ -682,7 +719,7 @@ static func tread(c: PoiCanvas, spec: Dictionary, x: float, z0: float, z1: float
 		for i in range(c.vi(x - hw), c.vi(x + hw)):
 			var u := absf((float(i - c.cx) + 0.5) * S - x) / hw
 			if u + (VoxelVolume.value_noise(float(i) / 6.0, float(k) / 6.0, c.seed_v + 13) - 0.5) * 0.5 < 0.85 and c.vol.get_voxel(i, c.gy, k) == 0:
-				c.vol.set_voxel(i, c.gy - 1, k, c.shade("path", i / 5, k / 5))
+				c.vol.fill_column(i, k, 1, c.gy - 1, c.shade("path", i / 5, k / 5))
 	PoiBody.steps(c, spec, Vector2(x, maxf(z0, z1 - 3.0)), Vector2(x, z1), hw, "path")
 
 
@@ -857,6 +894,48 @@ static func dress(c: PoiCanvas, spec: Dictionary) -> PoiCanvas:
 	return e
 
 
+## The last thing a body does: what of it holds by nothing falls, first of the body, then of its dress - a shroud whose mast
+## is gone, a plank that hung on a rib. Dress is carried by the body, by the ground, and where the place has water (its
+## script's WATER) by that. `gone`: how far the land's weather has it.
+static func settle(c: PoiCanvas, e: PoiCanvas, gone: float, water := {}, weathered := true) -> void:
+	if weathered:
+		weather(c, gone)
+		weather(e, gone)
+	c.sweep_floaters()
+	var a := c.vol.get_data()
+	var b := e.vol.get_data()
+	var lay := c.sx * c.sz
+	var n := b.size()
+	var kept := PackedByteArray()
+	kept.resize(n)
+	var q := PackedInt32Array()
+	var dry := -1.0e9 if water.is_empty() else float(water["edge"]) - 0.5
+	var face := 0 if water.is_empty() else c.vy(float(water["level"]))
+	for y in range(1, c.sy - 1):
+		var at := y * lay
+		if b.slice(at, at + lay).count(0) == lay:
+			continue
+		for k in range(PoiCanvas.BORDER, c.sz - PoiCanvas.BORDER):
+			var row := at + k * c.sx
+			if b.slice(row, row + c.sx).count(0) == c.sx:
+				continue
+			var low := y <= (c.gy if (float(k - c.cz) + 0.5) * S > dry else face)
+			for i in range(row + PoiCanvas.BORDER, row + c.sx - PoiCanvas.BORDER):
+				if b[i] != 0 and (low or a[i] != 0 or a[i - 1] != 0 or a[i + 1] != 0 or a[i - c.sx] != 0 or a[i + c.sx] != 0 or a[i - lay] != 0 or a[i + lay] != 0):
+					kept[i] = b[i]
+					q.append(i)
+	var head := 0
+	while head < q.size():
+		var p := q[head]
+		head += 1
+		for d: int in [1, -1, c.sx, -c.sx, lay, -lay]:
+			var o := p + d
+			if o >= 0 and o < n and b[o] != 0 and kept[o] == 0:
+				kept[o] = b[o]
+				q.append(o)
+	e.vol.set_data(kept)
+
+
 ## The row of `parts` for it: none where `draw` has not run on this spec.
 static func dress_part(spec: Dictionary) -> Array:
 	var e: PoiCanvas = spec.get("_dress")
@@ -888,7 +967,19 @@ static func weather(c: PoiCanvas, gone: float) -> void:
 				if t < c.gy or t >= c.sy - 3:
 					continue
 				c.vol.set_voxel(i, t, k, ids_m[(i / 7 + k / 9) % ids_m.size()])
-	c.snow_pass(float(c.traits.get("snow_cap", 0.0)))
+	# Snow turns every top white and adds no step of its own: a stair stays a stair.
+	if float(c.traits.get("snow_cap", 0.0)) <= 0.0:
+		return
+	var sid := c.ids("snow")
+	var hot := {}
+	for role_s: String in ["ember", "lamp", "glow", "water"]:
+		for v: int in c.ids(role_s):
+			hot[v] = true
+	for k2 in range(PoiCanvas.BORDER, c.sz - PoiCanvas.BORDER):
+		for i2 in range(PoiCanvas.BORDER, c.sx - PoiCanvas.BORDER):
+			var t2 := c.vol.get_column_top(i2, k2)
+			if t2 >= c.gy and not hot.has(c.vol.get_voxel(i2, t2, k2)):
+				c.vol.set_voxel(i2, t2, k2, sid[int(VoxelVolume.value_noise(float(i2) / 8.0, float(k2) / 8.0, c.seed_v) * float(sid.size())) % sid.size()])
 
 
 ## Fire has gone over it: what was wood, reed and cloth is char, more towards the top and by patches.

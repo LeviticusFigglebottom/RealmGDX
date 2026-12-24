@@ -245,7 +245,8 @@ func _out_of_reach(c: PoiCanvas, wants: Array, seen: Dictionary) -> Array:
 
 
 ## Solid voxels no chain of faces carries down to the ground, or to the bed where water stands: [how many, where one is].
-func _hanging(c: PoiCanvas, land: PackedInt32Array) -> Array:
+## With `water` (a script's WATER) what dips into it is afloat.
+func _hanging(c: PoiCanvas, land: PackedInt32Array, water := {}) -> Array:
 	var data := c.vol.get_data()
 	var lay := c.sx * c.sz
 	var met := PackedByteArray()
@@ -254,7 +255,10 @@ func _hanging(c: PoiCanvas, land: PackedInt32Array) -> Array:
 	for k in range(PoiCanvas.BORDER, c.sz - PoiCanvas.BORDER):
 		for i in range(PoiCanvas.BORDER, c.sx - PoiCanvas.BORDER):
 			var col := k * c.sx + i
-			for y in range(1, (c.gy if land.is_empty() else land[col]) + 1):
+			var low := c.gy if land.is_empty() else land[col]
+			if not water.is_empty() and low < c.gy:
+				low = maxi(low, c.vy(float(water["level"])))
+			for y in range(1, low + 1):
 				var at := y * lay + col
 				if data[at] != 0:
 					met[at] = 1
@@ -340,7 +344,7 @@ func _run() -> void:
 				var b := _in_bounds(m["all"], f["tall"])
 				if not b.is_empty():
 					bad["BB2"].append([who, b])
-				var hang := _hanging(m["all"], m["land"])
+				var hang := _hanging(m["all"], m["land"], water_of(kind))
 				var solid := c.vol.get_data().size() - c.vol.get_data().count(0)
 				if int(hang[0]) > 0 or float(m["floaters"]) > float(solid) * 0.02:
 					bad["BB3"].append([who, hang, "swept", m["floaters"]])
@@ -379,7 +383,7 @@ func _unseen(kind: String, f: Dictionary, more: Array = []) -> Array:
 	var digs := {}
 	var st0: String = f["states"][0]
 	for st: String in f["states"]:
-		digs[_grow(kind, SEEDS[0], 0, st)["sdigest"]] = true
+		digs[(_grow(kind, SEEDS[0], 0, st)["all"] as PoiCanvas).voxel_digest()] = true
 	if digs.size() < (f["states"] as Array).size():
 		out.append("states")
 	var data: PackedByteArray = (_grow(kind, SEEDS[0], 0, st0)["all"] as PoiCanvas).vol.get_data()
@@ -395,7 +399,7 @@ func _unseen(kind: String, f: Dictionary, more: Array = []) -> Array:
 	if bool(f.get("blood", true)):
 		var by := {}
 		for gore: String in ["off", "low", "full"]:
-			by[_grow(kind, SEEDS[0], 0, "abandoned", "", gore)["vdigest"]] = true
+			by[(_grow(kind, SEEDS[0], 0, "abandoned", "", gore)["all"] as PoiCanvas).voxel_digest()] = true
 		if by.size() < 3:
 			out.append(["gore", by.size()])
 	return out
@@ -412,9 +416,9 @@ func _planted() -> void:
 	var c: PoiCanvas = m["all"]
 	c.hooks = (m["canvas"] as PoiCanvas).hooks
 	var flat := PackedInt32Array()
-	_ok("BBx", int(_hanging(c, m["land"])[0]) == 0, "planted: before the fault nothing hangs", _hanging(c, m["land"]))
+	_ok("BBx", int(_hanging(c, m["land"], water_of(kind))[0]) == 0, "planted: before the fault nothing hangs", _hanging(c, m["land"], water_of(kind)))
 	c.fill("stone", c.cx, c.sy - 8, c.cz + 60, c.cx + 1, c.sy - 7, c.cz + 61)
-	_ok("BBx", int(_hanging(c, m["land"])[0]) == 8, "planted: a stone in the air is caught", _hanging(c, m["land"]))
+	_ok("BBx", int(_hanging(c, m["land"], water_of(kind))[0]) == 8, "planted: a stone in the air is caught", _hanging(c, m["land"], water_of(kind)))
 	_ok("BBx", _in_bounds(c, f["tall"]).is_empty() and not _in_bounds(c, [1.0, 2.0]).is_empty(), "planted: too tall is caught", _in_bounds(c, f["tall"]))
 	c.fill("stone", 0, c.gy + 12, c.cz, 20, c.gy + 14, c.cz + 3)
 	_ok("BBx", not _in_bounds(c, f["tall"]).is_empty(), "planted: what runs over the edge is caught", _in_bounds(c, f["tall"]))

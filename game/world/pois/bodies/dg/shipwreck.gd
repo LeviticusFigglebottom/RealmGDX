@@ -23,9 +23,9 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	D.role(c, "weed", ["kelp", "seagrass", "moss"])
 	D.role(c, "tarred", ["tar", "dplank"])
 	var l := D.Lines.new()
-	l.ln = c.rrange(17.5, 20.5)
+	l.ln = c.rrange(17.0, 19.5)
 	l.beam = c.rrange(5.3, 6.1)
-	l.depth = c.rrange(3.6, 3.85)
+	l.depth = c.rrange(3.55, 3.75)
 	l.sheer = c.rrange(0.9, 1.5)
 	l.full = c.rrange(2.8, 3.8)
 	var way := 1.0 if c.r01() < 0.5 else -1.0          # which way her bow points along the beach
@@ -36,7 +36,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var aft := D.Frame.new(c, Vector3(-way * 1.1, -0.66, -0.6), Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, heel) * Basis(Vector3.RIGHT, deg_to_rad(-7.0 if lie == 2 else 0.0)))
 	# The fore half swung off and thrown up on the ledge: bow high.
 	var pivot := aft.w(Vector3(0.0, 0.0, broke * l.ln * 0.5)) + Vector3(way * 2.4, 0.0, c.rrange(-1.2, 1.2))
-	var fb := Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, -heel * c.rrange(0.3, 0.9)) * Basis(Vector3.RIGHT, -deg_to_rad(c.rrange(2.0, 3.4)))
+	var fb := Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, -heel * c.rrange(0.3, 0.9)) * Basis(Vector3.RIGHT, -deg_to_rad(c.rrange(1.6, 2.8)))
 	if lie == 1:
 		# On her side: the deck looks at the land, the keel at the sea.
 		var roll := deg_to_rad(c.rrange(48.0, 62.0))
@@ -69,8 +69,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	D.swell(c, "sand", "sand", sp.x - 2.4, sp.z - 2.4, sp.x + 2.4, sp.z + 2.4, func(x: float, z: float) -> float:
 		return 1.0 * (1.0 - Vector2(x - sp.x, z - sp.z).length() / 2.2), 0.5)
 	_beach(c, e, spec, way)
-	D.weather(c, gone)
-	D.weather(e, gone)
+	D.settle(c, e, gone, WATER)
 
 
 ## One half of her: skin, floor, deck, keel; torn along the break.
@@ -88,13 +87,14 @@ static func _half(c: PoiCanvas, e: PoiCanvas, f: D.Frame, l: D.Lines, u0: float,
 			return true
 		var n := VoxelVolume.value_noise(floorf(u * l.ln * 0.5 / 0.6 + float(int(h * 11.0) % 3) * 0.33) * 0.6, float(int(h * 11.0)) * 1.7 + side * 40.0, salt)
 		return n < gone * gone * (0.2 + 0.8 * h) + (0.12 if gone > 0.7 and not is_aft else 0.0)
-	D.skin(f, l, "plank", u0, u1, skin_holes, 1.45, "weed", 1.25, 1.36 if is_aft else 1.0, e)
+	D.skin(f, l, "plank", u0, u1, skin_holes, 2.6, "weed", 1.25, 1.36 if is_aft else 1.0, e)
 	var loose := D.Frame.new(e, f.at, f.b)
 	# The castle's walls go up only aft of its bulkhead: what stands before it is cut down to the rail.
 	f.bar("timber", Vector3(0.0, 0.0, l.at(u0, 0.0, 1.0).z), Vector3(0.0, 0.0, l.at(u1, 0.0, 1.0).z + (0.6 if is_aft else -0.6)), 0.34)
 	var floor_holes := func(u: float, _x: float) -> bool:
 		return absf(u - tear) < 0.03 + 0.05 * VoxelVolume.hash3(int(_x * 4.0), 7, salt)
-	D.deck(f, l, "plank", FLOOR, u0 + (0.0 if is_aft else 0.02), u1 - (0.0 if is_aft else 0.1), floor_holes)
+	if is_aft:
+		D.deck(f, l, "plank", FLOOR, -0.72, u1, floor_holes)
 	var deck_gone := gone * 0.62
 	var deck_holes := func(u: float, x: float) -> bool:
 		if absf(u - tear) < 0.05 + 0.09 * VoxelVolume.hash3(int(x * 4.0) + 40, 9, salt):
@@ -103,7 +103,7 @@ static func _half(c: PoiCanvas, e: PoiCanvas, f: D.Frame, l: D.Lines, u0: float,
 			return false                     # where one comes aboard it holds, and the cabin's floor
 		if on_side and absf(x) < 1.0 and absf(u - lerpf(u0, u1, 0.62)) < 0.09:
 			return true                      # the fore hatch, a black mouth when she lies on her side
-		return VoxelVolume.value_noise(u * l.ln * 0.6, float(int(x * 4.0)) * 2.1 + 9.0, salt + 5) < deck_gone - 0.12
+		return VoxelVolume.value_noise(floorf(u * l.ln * 0.5 / 0.75) * 0.7, floorf(x * 2.0) * 1.7 + 9.0, salt + 5) < deck_gone - 0.12
 	D.deck(f, l, "plank", DECK, u0, u1 - (0.0 if is_aft else 0.08), deck_holes)
 	# Deck beams under it: what one sees from the hold.
 	var n := int((u1 - u0) * l.ln * 0.5 / 1.2)
@@ -159,7 +159,7 @@ static func _stern(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, f: D.Frame, l: 
 	f.bar("timber", Vector3(-hb, poop - 0.1, zb), Vector3(hb, poop - 0.1, zb), 0.24)
 	var poop_holes := func(uu: float, x: float) -> bool:
 		return absf(x) > 1.2 and VoxelVolume.value_noise(uu * 14.0, x * 1.3, c.seed_v + 77) < gone * 0.45
-	D.deck(f, l, "plank", poop, u + 0.01, ub, poop_holes)
+	D.deck(o, l, "plank", poop, u + 0.01, ub, poop_holes)
 	for q3 in 3:
 		var u4 := lerpf(u + 0.05, ub - 0.05, float(q3) / 2.0)
 		o.bar("timber", Vector3(-l.half(u4, 1.0), poop - 0.16, l.at(u4, 1.0, 1.0).z), Vector3(l.half(u4, 1.0), poop - 0.16, l.at(u4, 1.0, 1.0).z), 0.2)
@@ -197,7 +197,7 @@ static func _bow(c: PoiCanvas, e: PoiCanvas, f: D.Frame, l: D.Lines, gone: float
 	var y := l.rail(0.8) - 0.35
 	var holes := func(u: float, x: float) -> bool:
 		return VoxelVolume.value_noise(u * 12.0, x * 2.0, c.seed_v + 91) < gone * 0.55
-	D.deck(f, l, "plank", y, 0.62, 0.97, holes)
+	D.deck(o, l, "plank", y, 0.62, 0.97, holes)
 
 
 ## The mouth: sand blown in, the cargo burst, the strongbox before it; the hold aft of it is a room.
@@ -309,15 +309,15 @@ static func _mast(e: PoiCanvas, on: D.Frame, foot: Vector3, hv: float, t: float,
 		D.rope(c, f.w(a), f.w(e0), 0.0)
 		if gone < 0.75:
 			D.rope(c, f.w(a), f.w(e1), 0.0)
-			for r in range(1, 9):
-				var tt := 0.25 + float(r) * 0.085
+			for r in range(1, 7):
+				var tt := 0.3 + float(r) * 0.105
 				D.rope(c, f.w(a.lerp(e0, tt)), f.w(a.lerp(e1, tt)), 0.0)
 
 
 ## The ledge she struck, on the sea's side and under her bow.
 static func _rocks(c: PoiCanvas, fore: D.Frame, l: D.Lines) -> void:
 	var b := fore.w(Vector3(0.0, 0.0, l.ln * 0.40))
-	for q in 5:
+	for q in 4:
 		var x := clampf(b.x + c.rrange(-4.0, 3.0), -c.half.x + 1.8, c.half.x - 1.8)
 		var z := clampf(b.z - 1.5 + c.rrange(-6.0, 1.8), -c.half.y + 1.8, c.half.y)
 		var r := c.rrange(0.7, 1.5)

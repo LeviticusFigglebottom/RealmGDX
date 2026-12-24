@@ -19,12 +19,12 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var gone := D.wear(c, spec)
 	var e := D.dress(c, spec)
 	var side := 1.0 if c.r01() < 0.5 else -1.0
-	var high := c.rrange(5.6, 7.2)
+	var high := c.rrange(5.2, 6.4)
 	var hall := 3.4                     # the roof of the room over its floor
 	var salt := c.seed_v
 	var top := func(x: float, z: float) -> float:
 		var n := VoxelVolume.fbm(x * 0.28 + 5.0, z * 0.28, salt, 3)
-		var hv := high * (0.72 + 0.6 * n) * clampf(1.2 - absf(x - side * 1.6) / 11.5, 0.0, 1.0)
+		var hv := high * (0.72 + 0.6 * n) * clampf(1.2 - absf(x - side * 1.6) / 9.8, 0.0, 1.0)
 		var front := 4.6 + 1.5 * sin(x * 0.5 + float(salt % 5)) + 2.0 * (n - 0.5)
 		hv *= clampf((front - z) / 1.3, 0.0, 1.0) * clampf((z + 10.4 + 2.0 * n) / 1.6, 0.0, 1.0)
 		hv = floorf(hv / 0.625 + n) * 0.625
@@ -42,8 +42,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	if D.used(spec, "burnt"):
 		D.scorch(c, 0.55)
 		D.scorch(e, 0.55)
-	D.weather(c, gone)
-	D.weather(e, gone)
+	D.settle(c, e, gone, WATER)
 
 
 ## The room: a vault from the sea to the back of the cleft, its walls uneven, open to the water at -Z.
@@ -65,7 +64,7 @@ static func _cleft(c: PoiCanvas, e: PoiCanvas, side: float, gone: float) -> void
 		var z := (float(k - c.cz) + 0.5) * D.S
 		var tall := int(26.0 + 5.0 * sin(z * 1.4))
 		for y in tall:
-			var half := 1.12 * (1.0 - pow(float(y) / float(tall), 3.0)) + 0.1 * sin(z * 2.0 + float(y) * 0.2)
+			var half := (1.15 + 0.35 * clampf((3.4 - z) / 2.4, 0.0, 1.0)) * (1.0 - pow(float(y) / float(tall), 3.0)) + 0.1 * sin(z * 2.0 + float(y) * 0.2)
 			var lean := side * float(y) * 0.012
 			c.clear(c.vi(lean - half), c.gy + y, k, c.vi(lean + half) - 1, c.gy + y, k)
 	var z1 := 4.6
@@ -109,7 +108,7 @@ static func _landing(c: PoiCanvas, e: PoiCanvas, side: float, lived: bool, raide
 
 ## The goods, the table, the door to the inn.
 static func _goods(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, side: float, lived: bool, raided: bool) -> void:
-	var gx := side * 2.7
+	var gx := side * 2.5
 	var gz := -2.4
 	var f := D.Frame.new(c, Vector3(gx, 0.0, gz))
 	var o := D.Frame.new(e, f.at)
@@ -125,9 +124,9 @@ static func _goods(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, side: float, li
 		o.bar("rope", Vector3(-0.95, 0.55, -0.44), Vector3(0.95, 0.6, -0.44), 0.11)
 		for q2 in 3:
 			D.barrel(o, Vector3(side * (0.75 - 0.0), 0.0, 0.7 + 0.7 * float(q2)), false)
-	c.hook("act:raid", Vector3(side * 1.4, 0.0, gz + 0.6), side * PI * 0.5)
+	c.hook("act:raid", Vector3(side * 0.95, 0.0, gz + 0.7), side * PI * 0.5)
 	# The table where the shares are told.
-	var tx := -side * 2.5
+	var tx := -side * 2.2
 	var t := D.Frame.new(c, Vector3(tx, 0.0, -1.8))
 	t.box("plank", Vector3(-0.55, 0.75, -0.8), Vector3(0.55, 0.88, 0.8))
 	t.box("timber", Vector3(-0.35, 0.0, -0.6), Vector3(0.35, 0.75, -0.4))
@@ -140,7 +139,7 @@ static func _goods(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, side: float, li
 		bt.box("lamp", Vector3(-0.06, 0.88, 0.4), Vector3(0.06, 1.12, 0.52))
 		bt.box("canvas", Vector3(-0.25, 0.88, -0.4), Vector3(0.25, 0.94, 0.1))
 		c.light(t.w(Vector3(0.0, 1.3, 0.4)), Color(1.0, 0.76, 0.45), 0.7, 4.0)
-	c.hook("act:pay", Vector3(tx + side * 1.15, 0.0, -1.4), -side * PI * 0.5)
+	c.hook("act:pay", Vector3(tx + side * 1.4, 0.0, -1.2), -side * PI * 0.5)
 	c.hook("person:leader", Vector3(tx + side * 0.2, 0.0, -3.1), 0.0)
 	c.hook("person:hand", Vector3(side * 1.0, 0.0, -4.0), PI)
 	# The low door at the side: barred from within, a wedge of dark behind it.

@@ -33,7 +33,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	_watch(c, e, spec, side, gone)
 	# The huts, each at the end of a walk from the hall's own floor or from the walk before it.
 	var spots: Array[Vector3] = [Vector3(-side * 7.6, 0.0, 4.4), Vector3(-side * 9.6, 0.0, -2.0), Vector3(side * 9.2, 0.0, -3.4), Vector3(side * 5.4, 0.0, -10.4), Vector3(-side * 6.0, 0.0, -10.6)]
-	var n := c.rint(3, 5)
+	var n := c.rint(3, 4)
 	var kneels := c.rint(1, n - 1)
 	var bare := (kneels + 1 + c.rint(0, n - 2)) % n
 	for q2 in n:
@@ -64,8 +64,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	if D.used(spec, "burnt"):
 		D.scorch(c, 0.5)
 		D.scorch(e, 0.55)
-	D.weather(c, gone)
-	D.weather(e, gone)
+	D.settle(c, e, gone, WATER)
 
 
 ## A floor on legs: its middle at `p` (its top at p.y), w x d metres.
@@ -234,7 +233,7 @@ static func _hut(c: PoiCanvas, e: PoiCanvas, p: Vector3, q: int, how: String, go
 	for s3: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
 		f.box("timber", Vector3(s3.x * w * 0.5 - 0.1, 0.0, s3.y * d * 0.5 - 0.1), Vector3(s3.x * w * 0.5 + 0.1, hv, s3.y * d * 0.5 + 0.1))
 	f.box("dark", Vector3(-0.42, 0.0, d * 0.5 - 0.3), Vector3(0.42, 1.5, d * 0.5))
-	D.gable_roof(f, w, d, hv, gone * 0.45, 0.55)
+	D.gable_roof(f, w, d, hv, gone * 0.45, 0.55, Callable(), gone < 0.7)
 	for s4: float in [-1.0, 1.0]:
 		D.gable_end(f, s4 * (w * 0.5 - 0.1), d, hv, gone * 0.3)
 	var o := D.Frame.new(e, f.at, f.b)

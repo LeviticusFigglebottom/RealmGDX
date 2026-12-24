@@ -30,9 +30,9 @@ static func _dark(spec: Dictionary) -> bool:
 	return D.used(spec, "cleared") or D.used(spec, "robbed")
 
 
-## Where the lantern hangs: under the end of the arm, out over the sea.
+## Where the lantern hangs: under the end of the arm, clear of the mast on both sides, for the land shall see it too.
 static func _hang(p: Dictionary) -> Vector3:
-	return Vector3(float(p["x"]), float(p["rock"]) + float(p["high"]) * 0.86, float(p["z"]) - float(p["high"]) * float(p["rake"]) - 1.9)
+	return Vector3(float(p["x"]) + float(p["side"]) * 1.9, float(p["rock"]) + float(p["high"]) * 0.86, float(p["z"]) - float(p["high"]) * float(p["rake"]) - 0.95)
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
@@ -53,8 +53,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	if D.used(spec, "burnt"):
 		D.scorch(c, 0.55)
 		D.scorch(e, 0.55)
-	D.weather(c, gone)
-	D.weather(e, gone)
+	D.settle(c, e, gone, WATER)
 
 
 ## The rock: a low table that breaks off to the sea, and a trodden way up its landward side.
@@ -105,7 +104,7 @@ static func _mast(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, p: Dictionary, r
 	else:
 		f.bar("timber", Vector3.ZERO, head, 0.36)
 		var arm := head * 0.9
-		o.bar("timber", arm + Vector3(0.0, -0.9, 1.5), arm + Vector3(0.0, 0.5, -2.3), 0.22)
+		o.bar("timber", arm + Vector3(-float(p["side"]) * 1.4, -0.9, 0.7), arm + Vector3(float(p["side"]) * 2.3, 0.3, -1.15), 0.22)
 		o.bar("iron", arm + Vector3(0.0, -0.1, -0.3), arm + Vector3(0.0, 0.1, 0.3), 0.42)
 		# The little top, where he sat who first showed the light. One sees it is a ship's, and that there is no ship.
 		var t := D.Frame.new(e, at + head * 0.66)
@@ -129,7 +128,7 @@ static func _mast(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, p: Dictionary, r
 				if gone < 0.7:
 					D.rope(e, a, b, 0.0)
 		# The fall of the halyard to the windlass.
-		D.rope(e, o.w(arm + Vector3(0.0, -0.7, 1.2)), at + Vector3(0.0, 0.8, 1.2), 0.1)
+		D.rope(e, o.w(arm + Vector3(-float(p["side"]) * 1.2, -0.75, 0.6)), at + Vector3(0.0, 0.8, 1.2), 0.1)
 	var w := D.Frame.new(e, at + Vector3(0.0, 0.0, 1.25))
 	for s4: float in [-0.6, 0.6]:
 		w.bar("timber", Vector3(s4, 0.0, 0.0), Vector3(s4, 0.95, 0.0), 0.17)
