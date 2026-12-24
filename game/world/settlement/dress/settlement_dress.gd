@@ -1537,7 +1537,7 @@ static func _smoke(chimneys: PackedVector3Array) -> MultiMeshInstance3D:
 		for k in PUFFS:
 			var i := ci * PUFFS + k
 			mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, chimneys[ci] - centre))
-			mm.set_instance_custom_data(i, Color(float(k) / float(PUFFS) + VoxelOverworld._h2(ci, k, 5) * 0.1, 0.8 + 0.4 * VoxelOverworld._h2(ci, k, 9), VoxelOverworld._h2(ci, k, 13), VoxelOverworld._h2(k, ci, 17)))
+			mm.set_instance_custom_data(i, Color(float(k) / float(PUFFS) + VoxelOverworld._h2(ci, k, 5) * 0.03, 0.8 + 0.4 * VoxelOverworld._h2(ci, k, 9), VoxelOverworld._h2(ci, k, 13), VoxelOverworld._h2(k, ci, 17)))
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = "DressSmoke"
 	mmi.visibility_range_end = RANGE_M

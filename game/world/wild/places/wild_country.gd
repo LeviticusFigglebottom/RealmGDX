@@ -151,6 +151,9 @@ static func design_rows(design: RegionDesign, stats_out := {}) -> Array:
 	return out
 
 
+## Tests only: these kinds are the deck of every land.
+static var only: Array = []
+
 var wp: WildPlaces
 var rules: Dictionary = {}
 var _grounded := false
@@ -169,6 +172,8 @@ func _r(k: String, def: Variant) -> Variant:
 
 ## The biome's deck: [{poi, w}] of kinds this file knows, not skipped, sorted by id.
 func deck_of(biome: String) -> Array:
+	if not only.is_empty():
+		return only.filter(func(k0: String) -> bool: return wp.places.has(k0)).map(func(k1: String) -> Dictionary: return {"poi": k1, "w": 1.0})
 	var skip: Array = _r("skip_grounded", ["nest"]) if _grounded else _r("skip_templates", ["nest"])
 	var by := {}
 	for row_v: Variant in WildPlaces.load_json("biomes/%s.json" % biome).get("pois", []):

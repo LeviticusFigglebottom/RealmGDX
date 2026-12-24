@@ -170,15 +170,20 @@ var place_why := {}
 
 ## Everything in the country that has ground of its own: the sites and the places. (What only keeps off, or counts, reads this.)
 func grounds() -> Array:
-	if _grounds.size() != sites.size() + places.size():
+	if _grounds_n != sites.size() + places.size():
+		_grounds_n = sites.size() + places.size()
 		_grounds = sites.duplicate()
 		for row: Dictionary in places:
 			var g: Dictionary = row.get("ground", {})
 			_grounds.append(g if not g.is_empty() and (g["parts"] as Array).is_empty() else NO_GROUND)      # (one of craft is a site already)
+			for other: Dictionary in row.get("grounds", []):       # where a camp stands in the other seasons
+				if String(other["id"]) != String(g.get("id", "")):
+					_grounds.append(other)
 	return _grounds
 
 const NO_GROUND := {"id": "", "kind": "", "pos": Vector2.INF, "keep_rects": [], "keep_clear": [], "parts": []}
 var _grounds: Array = []
+var _grounds_n := -1
 ## The outlying settlements (SettlementPlanner records, SETTLEMENTS.md), planned with the sites.
 var settlement_recs: Array = []
 ## The dungeon sites' entrances (RegionSites.plan_mouths, docs/slice/b1/ENTRANCES.md): one per dungeon site,

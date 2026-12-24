@@ -15,6 +15,13 @@ const SNAP := Vector2(0.5, 0.5)
 const STEP := 8.0                      # the search lattice
 const TRIED := 26                      # how many of the best spots are looked at closely
 const RING := 16
+const BODIES := "surfacing/bodies/%s.json"      # the rows of the bodies, a file a lane (docs/cloud/y/BODIES.md): how much ground each needs
+const LANES: Array[String] = ["y", "sk", "w", "ct", "dg", "db", "cr", "u"]
+const AS_IT_IS: Array[String] = ["bridge", "channel", "shallow"]      # a floor of its own over the water: the land is not levelled for it
+const KEEP_M := 2.5                    # no trunk so near to what stands there: its crown would reach through a wall
+const WAY_HALF := 2.0                  # the way to its front is open so far to each side
+const FRONT_FALL := 1.4                # the ground may lie so far under or over the floor three metres before its front
+const FRONT_STEP := 0.5                # ... and rises no more than this over half a metre on the way there
 const PORCH_FROM := -0.2               # of what is dug into a hill, the part before this (its half depth = 1) is level porch
 
 var design: RegionDesign
@@ -38,7 +45,22 @@ static func row_of(kind: String) -> Dictionary:
 		return {}
 	var out: Dictionary = ((d["grounds"] as Dictionary)[String(k["ground"])] as Dictionary).duplicate()
 	out.merge(k, true)
+	var b := body_of(kind)
+	if not b.is_empty():                                 # whoever builds it says how much ground it takes, and whether its floor is level
+		out["half"] = b.get("half", out["half"])
+		if String(b.get("lay", "level")) == "level" and not String(out["ground"]) in AS_IT_IS:
+			out["level"] = true
+			out["floor"] = true
 	return out
+
+
+## The row of the kind's body ({} while nobody has built one).
+static func body_of(kind: String) -> Dictionary:
+	for lane in LANES:
+		var ks: Dictionary = PoiStyle._json(BODIES % lane).get("kinds", {})
+		if ks.has(kind):
+			return ks[kind]
+	return {}
 
 
 func _init(p_design: RegionDesign) -> void:
@@ -613,6 +635,8 @@ func _look(kind: String, row: Dictionary, at: Vector2, yaw_in: float, extra: Dic
 			return _no(g + ":low")
 		if hi - lo > float(row["relief"]):
 			return _no(g + ":relief")
+		if row.has("floor") and back > float(row.get("back_max", 8.0)):      # its whole floor is cut into the hill: no wall of bare earth
+			return _no(g + ":high")
 		x["back_m"] = back
 	elif hi - lo > float(row["relief"]):
 		return _no(g + ":relief")
@@ -639,7 +663,7 @@ func _look(kind: String, row: Dictionary, at: Vector2, yaw_in: float, extra: Dic
 		var ap := float(cl["apron_m"])
 		var pc := c
 		var ph := lh
-		if dug:                                          # only the porch: the hill behind is not cut away
+		if dug and not row.has("floor"):                  # only the porch: what stands there goes over the hill behind
 			ph.y = lh.y * (1.0 - PORCH_FROM) * 0.5
 			pc += Poi.turn_yaw(yaw, Vector2(0.0, lh.y - ph.y))
 		if absf(fmod(yaw, PI * 0.5)) > 0.001:
@@ -662,6 +686,20 @@ func _look(kind: String, row: Dictionary, at: Vector2, yaw_in: float, extra: Dic
 		if String(row.get("faces", "")) == "land":           # its front is the way in, the water behind it
 			yaw = wrapf(yaw + PI, -PI, PI)
 			x["edge_z"] = -float(x["edge_z"])
+	if not front_is_water(row):                            # a man walks up to it
+		var fq := c + Poi.turn_yaw(yaw, Vector2(0.0, lh.y + float(cl["apron_m"])))
+		if Poi.wet(design, fq.x, fq.y) or absf(design.design_height(fq.x, fq.y) - y) > FRONT_FALL:
+			return _no(g + ":front")
+		var fx := PackedFloat64Array()
+		var fz := PackedFloat64Array()
+		for q0 in 8:
+			var fp := fq + Poi.turn_yaw(yaw, Vector2(0.0, 0.5 * q0))
+			fx.append(fp.x)
+			fz.append(fp.y)
+		var fh := design.design_heights(fx, fz)
+		for q1 in range(1, 8):
+			if absf(fh[q1] - fh[q1 - 1]) > FRONT_STEP:
+				return _no(g + ":front")
 	x["road"] = String(road[1])
 	if (road[0] as Vector2).is_finite() and float(road[2]) < 70.0 and not g in ["bridge"]:
 		x["way"] = PackedVector2Array([c + Poi.turn_yaw(yaw, Vector2(0.0, lh.y)), road[0]])
@@ -707,19 +745,35 @@ func _banks(kind: String, row: Dictionary, c: Vector2, yaw: float, lh: Vector2, 
 	return _record(kind, row, c, y, yaw, lh, pads, x)
 
 
+## Is it the water its front looks to, and the land behind it from where one comes?
+static func front_is_water(row: Dictionary) -> bool:
+	return String(row["ground"]) in ["shore", "shallow", "mire"] and String(row.get("faces", "")) != "land"
+
+
 func _record(kind: String, row: Dictionary, c: Vector2, y: float, yaw: float, lh: Vector2, pads: PackedFloat64Array, x: Dictionary) -> Dictionary:
 	var ca := absf(cos(yaw))
 	var sa := absf(sin(yaw))
 	var half := Vector2(ca * lh.x + sa * lh.y, sa * lh.x + ca * lh.y)
 	var out := {"kind": kind, "id": "place_%s_%d_%d" % [kind, int(c.x), int(c.y)], "ground": String(row["ground"]), "pos": c, "y": y, "yaw": yaw, "half": lh,
 		"level": bool(row.get("level", false)), "biome": design.biome_at(c.x, c.y), "road": "", "way": PackedVector2Array(), "pads": pads,
-		"keep_rects": [Rect2(c - half, half * 2.0)], "keep_clear": [], "parts": []}
+		"keep_rects": [Rect2(c - half, half * 2.0).grow(KEEP_M)], "keep_clear": [], "parts": []}
 	out.merge(x, true)
 	# Where one who comes to it stands: before its front, or on the land behind it where its front is water.
-	var fr := Poi.turn_yaw(yaw, Vector2(0.0, 1.0)) * (-1.0 if String(row["ground"]) in ["shore", "shallow", "mire"] and String(row.get("faces", "")) != "land" else 1.0)
+	var fr := Poi.turn_yaw(yaw, Vector2(0.0, 1.0)) * (-1.0 if front_is_water(row) else 1.0)
 	var at := (c + fr * (lh.y + 1.5)).snapped(SNAP)
 	if String(row["ground"]) == "channel":
 		at = (c + Poi.turn_yaw(yaw, Vector2(lh.x, 0.0))).snapped(SNAP)
 	out["call"] = at
+	# Nothing grows where one stands before it, nor in the way to it.
+	var clear: Array[Vector3] = [Vector3(at.x, at.y, KEEP_M)]
+	for m in range(0, 9, 3):
+		var w0 := c + fr * (lh.y + float(m))
+		clear.append(Vector3(w0.x, w0.y, WAY_HALF))
+	var way: PackedVector2Array = out["way"]
+	if way.size() == 2:
+		for m2 in range(3, int(way[0].distance_to(way[1])) + 1, 3):
+			var w1 := way[0].move_toward(way[1], float(m2))
+			clear.append(Vector3(w1.x, w1.y, WAY_HALF))
+	out["keep_clear"] = clear
 	out["call_y"] = y if bool(out["level"]) or String(row["ground"]) == "bridge" else design.design_height(at.x, at.y)
 	return out

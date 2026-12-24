@@ -3,7 +3,7 @@
 How a kind of place gets its ground in the wide country: `game/world/region/place_ground.gd`, `data/world/place_ground.json`, tested by `game/world/region/tests/test_place_ground.gd`.
 **When.** Ground can only be levelled while the country is designed (`RegionSites.plan`, before a page is built); a pad laid later tears at page borders. `WildCountry.plan` runs after that today, so its places get no level ground. So the rows of the 88 move into the design: `RegionSites.plan` asks for them after the towns and set pieces, and they are in `design.places` from then on. `ValleyPlaces._plan_country` reads `design.places` where there are any, and plans only dens and scenic places itself. A kind that also stands in Belorgard may then stand once more in the wide country; that is allowed.
 
-**What a kind asks for:** one row in `data/world/place_ground.json`: `{"ground": ..., "half": [x, z], "level": true|false, "faces": ...}`. Whoever builds a body corrects `half` and `faces` in its own row.
+**What a kind asks for:** one row in `data/world/place_ground.json`: `{"ground": ..., "half": [x, z], "level": true|false, "faces": ...}`. `half` follows the body (below); whoever builds one corrects `faces` in its own row.
 | ground | what you get | for example |
 |---|---|---|
 | `level` | a level plot | hermit_cottage, caravanserai, mausoleum_row |
@@ -30,6 +30,14 @@ How a kind of place gets its ground in the wide country: `game/world/region/plac
 **Where one stands who comes to it:** `call` and `call_y`: before its front, or on the land behind it where its front is water. The row's own `pos` is that point; `ground.pos` is the middle of the place.
 **A body of craft** (structures, props, `poi` parts) fills `ground.parts` before `RegionSites.plan` hands the row on: it is then a site like any other, built by its block, with its stand-in from afar. Any other body reads `RegionDesign.places`.
 **What keeps off** (plants, herds, roadside scenes) reads `RegionDesign.grounds()`: the sites and the places.
+
+**The room is the body's own.** `half` and `lay` come from the body's row (`data/surfacing/bodies/<lane>.json`) as soon as it has one, over the
+row in `place_ground.json`: whoever makes a body wider or smaller changes one file. A body that says `level` gets its whole floor level, also
+where its word is `bank` or `cliff` (then it is cut into the hill, `back_max` 8 m at the most); an `open` one keeps the land, and on a bank only
+its porch is level. `bridge`, `channel` and `shallow` are never levelled for a body. `half` is the widest a seed may build.
+**What is kept free:** `keep_rects` is the ground and 2.5 m round it (no trunk, so no crown through a wall); `keep_clear` is where one stands
+before it and the way from its front to its road, 4 m wide. Three metres before its front the land lies at most 1.4 m over or under its floor.
+Checks: `test_place_room` (all kinds, 40 countries, the pager's own scatter of trees).
 
 ## A camp that moves with the season
 

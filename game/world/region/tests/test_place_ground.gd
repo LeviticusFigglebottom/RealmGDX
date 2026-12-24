@@ -178,7 +178,7 @@ static func faults_of(d: RegionDesign, g: Dictionary) -> Array[String]:
 			if d.design_height(b.x, b.y) - float(g["y"]) < float(row["back"]) - 0.5:
 				out.append("%s has no hill behind it" % id)
 		"shore":
-			var t := c + f * (lh.y + 6.0)
+			var t := c + f * (lh.y + 6.0) * (-1.0 if String(row.get("faces", "")) == "land" else 1.0)
 			if not Poi.wet(d, t.x, t.y):
 				out.append("%s does not reach the water" % id)
 		"headland":

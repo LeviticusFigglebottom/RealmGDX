@@ -1600,7 +1600,7 @@ static func site_smoke_node(tops: Array[Vector3], mat: ShaderMaterial, node_name
 			buf[i + 7] = o.y
 			buf[i + 10] = 1.0
 			buf[i + 11] = o.z
-			buf[i + 12] = float(k) / float(PUFFS) + VoxelOverworld._h2(ci, k, 5) * 0.1
+			buf[i + 12] = float(k) / float(PUFFS) + VoxelOverworld._h2(ci, k, 5) * 0.03
 			buf[i + 13] = 0.8 + 0.4 * VoxelOverworld._h2(ci, k, 9)
 			buf[i + 14] = VoxelOverworld._h2(ci, k, 13)
 			buf[i + 15] = VoxelOverworld._h2(k, ci, 17)
