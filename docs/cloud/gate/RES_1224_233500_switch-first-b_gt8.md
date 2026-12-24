@@ -1,3 +1,47 @@
-# Result 1224_233500_switch-first-b_gt8 (taken by GT8, 23:28 UTC)
+# Result 1224_233500_switch-first-b_gt8 (part, 13 to come, 23:48 UTC, by GT8)
+- branch: claude/cloud-t-switch@d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
+
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| test_camp_days_e2e | **FAIL** | 1 | 624 | 0 | 1 |
+| test_camp_pay_e2e | **FAIL** | 1 | 347 | 0 | 1 |
+| test_config_live_defeat | PASS | 0 | 167 | 0 | 1 |
+| test_controls_remap_page | PASS | 0 | 89 | 0 | 0 |
+
+**test_camp_days_e2e** (rc=1, 624 s)
+```
+CHECK FAIL planted: the same said by another on that day is found 
+TEST camp_days_e2e FAIL (88 checks, 1 failed)
+(tail)
+CHECK ok   W8: the store holds at most 14 
+CHECK ok   W8: a full store asks for no more fish, so nobody is paid for it bare_racks
+CHECK ok   W8: and Ukko takes no more 
+CHECK ok   planted: without the store's rule he would be paid for ever 
+511 key presses
+TEST camp_days_e2e FAIL (88 checks, 1 failed)
+WARNING: 2828 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_camp_pay_e2e** (rc=1, 347 s)
+```
+CHECK FAIL P6: and every one shuts 
+CHECK FAIL P6: a page opens with F1 
+CHECK FAIL P6: and every one shuts 
+TEST camp_pay_e2e FAIL (57 checks, 3 failed)
+```
+
+**test_config_live_defeat** (rc=0, 167 s)
+```
+  rescued: { "handed": { "politics.plot_rate": "high", "combat.defeat_outcomes": ["rescued"], "combat.wounds": "off" }, "coin_before": 150, "minute_before": 2875140, "sky_before": 900, "planned": { "outcome": &"rescued", "victor": &"bandit", "hours": 4, "hp": 0.5, "coin_taken": 0, "wound": &"", "wound_chance": 0.0, "text": "Someone found you, carried you to safety and tended your hurts. Hours have passed.", "wound_text": "" }, "woke": { "outcome": &"rescued", "victor": &"bandit", "hours": 4, "hp": 0.5, "coin_taken": 0, "wound": &"", "wound_chance": 0.0, "text": "Someone found you, carried you to safety and tended your hurts. Hours have passed.", "wound_text": "", "woke": "town", "woke_at": (0.0, 3.35, 0.0) }, "up": true, "hp_frac": 0.5, "coin_after": 150, "minute_after": 2875380, "sky_after": 1140, "log": [{ "slot": 0, "outcome": "rescued", "victor": "bandit", "coin_taken": 0, "hours": 4, "wound": "" }] }
+  [PASS] [DF04] "Hours have passed": the clock the player sees moves the same four hours -- 240 minutes
+CONFIG_LIVE_DEFEAT_SUMMARY: passed=8 failed=0
+```
+
+**test_controls_remap_page** (rc=0, 89 s)
+```
+CONTROLS_REMAP_PAGE_SUMMARY: passed=75 failed=0
+```
 
 **Taken by GT8, 23:28 UTC: test_camp_days_e2e, test_camp_pay_e2e, test_world_opening, test_config_live_defeat, test_valley_extended_wiring_save, test_controls_remap_page, test_world_key_receivers_saddle, test_every_place_page_inn, test_ws8_dungeon_occupants, test_ws8c_barrow_fire_save, test_ruler_save, test_ws5b_people_save, test_valley_saddle, test_flagon_door, test_sk_magic_saves.** What is not named here is not mine.
+
