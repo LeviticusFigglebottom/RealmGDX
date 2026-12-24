@@ -5,7 +5,7 @@ extends SceneTree
 ##   QL1  the staff lent and in his hand (the set-up holds)
 ##   QL2  the lesson over, the loan taken back: his own blade is in his hand again (or at his side: it is what he would draw)
 ##   QL3  the control: a pupil who has gone back to his sword before the end keeps it
-## RED on pc-playtest3 85539dd18: QL2.   godot --headless --path game --script res://tests/qa/pt6/test_q6_lent_arms.gd
+## Was red on pc-playtest3 85539dd18: QL2. Mended in ValleyGear.return_loans.   godot --headless --path game --script res://tests/qa/pt6/test_q6_lent_arms.gd
 const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
 var fails := 0
 var v: LivingValley
