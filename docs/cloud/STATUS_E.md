@@ -2,9 +2,23 @@
 
 Cloud E is a cloud thread working from the user's main channel. It never pushes integration, main or a lane branch.
 
-## Handoff (2026-12-22 ~16:00 UTC)
+## Handoff (2026-12-24 ~01:30 UTC)
 
-Read this first. Everything below "## Now" is history. Cloud E never pushes integration, main, cloud-z-all, the hub's CI or a lane branch.
+Read this first. Everything below "## Now" is history. Cloud E never pushes a trunk, cloud-z-all, the hub's CI or a lane branch.
+
+### Branches (all pushed; full shas)
+| Branch | Sha | Base | State |
+| --- | --- | --- | --- |
+| `claude/project-thread-j29d3b` (checks fix) | `4de45050c81e341e735eca2d9aa8bfb7613a064a` | `claude/one` `37ceeb02` | **READY, not merged.** = claude/one + merge of 505e1634 (eb3bfda4 `#include <algorithm>` in chronicle tests plots_test.cpp and rise_test.cpp; 505e1634 DIALOGUE.md totals) + 4de45050 doc counts (BIOMES.md 37 with the country off, as 745024fc made it; DIALOGUE.md fragments 4,044 and three file rows). Local: datalint 0 errors, doccounts 93 tagged 0 stale. GitHub runs not started yet (2,345 runs queued repo-wide at 01:30 UTC); 505e1634 alone passed all four. Merges cleanly into `claude/cloud-z-next5` e8bf19df too |
+
+### Open steps for the next lead
+1. Merge `claude/project-thread-j29d3b` (4de45050) into `claude/one` (fast-forward), then into `claude/cloud-z-next5`. New cloud branches tonight start from one/next5 and fail datalint (doc counts) and chronicle (plots, rise build on Linux) until they have it.
+2. Hub CI: every `claude/cloud-hub` push fails data_tools (ui_art: numpy missing), because the hub's tree is integration of Dec 15. On cloud-hub, run
+   `git checkout origin/claude/overhaul-integration -- .github/workflows/data_tools.yml tools/ui_art/requirements.txt`, then commit.
+   Better still, give the hub's four workflows `paths-ignore: ['docs/cloud/**']`: each mailbox push starts three runs, and the queue stood at 2,345 runs tonight.
+3. R104 `forge_iron` / `joined_into` lines are warnings, not errors; leave them to the lines' owners.
+
+## Now" is history. Cloud E never pushes integration, main, cloud-z-all, the hub's CI or a lane branch.
 
 ### Branches (all pushed; full shas)
 | Branch | Sha | Base | State |
