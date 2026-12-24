@@ -1,11 +1,16 @@
-# Result 1224_214914_chart-survey_gt8 (part, 10 to come, 22:24 UTC, by GT8)
+# Result 1224_214914_chart-survey_gt8 (part, 9 to come, 22:27 UTC, by GT8)
 - branch: claude/prod-ui-chart-survey@5469db97; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | test_compass_goal | 0 | 105 | 0 | 1 |
+| test_hud_layout | 0 | 39 | 0 | 0 |
 
 **test_compass_goal** (rc=0, 105 s)
+```
+```
+
+**test_hud_layout** (rc=0, 39 s)
 ```
 ```
 
