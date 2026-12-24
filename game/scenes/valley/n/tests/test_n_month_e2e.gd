@@ -73,6 +73,8 @@ var orders_kept := 0
 ## The strip bears what is wanted: grain while a neighbour waits for grain, else what the season offers first.
 func day_farm(d: int) -> void:
 	var o: Dictionary = land.slot_state(v.local_slot).get("order", {})
+	if not land.rented(v.local_slot):      # leased before it is asked what it shall bear
+		await trade("field", "rent")
 	if String(o.get("good", "")) == "grain" and await open("field"):
 		if offered("till"):
 			await work("field", "till", 25.0)
@@ -364,6 +366,13 @@ func _run() -> void:
 		if what == "farm" and land.hands._count(v.local_slot, "land") > 0:
 			what = "quarry" if d % 2 == 0 else "hunt"      # the strip and the pen are the hand's now: the day is his own
 		await call(&"day_" + what, d)
+		# The strip and the pen are done by ten: the rest of the day is at the face, or in the wood when the face is worked out.
+		if what == "farm" and hour() < 14.0:
+			var keep := _keep_grain
+			await day_quarry(d)
+			if hour() < 13.0:
+				await day_hunt(d)
+			_keep_grain = keep
 		_keep_grain = false
 		var h1 := hour()
 		if h1 - h0 < 0.5:

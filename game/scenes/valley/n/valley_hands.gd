@@ -376,6 +376,8 @@ static func put(out: Dictionary, rec: Dictionary) -> void:
 		vouched[String(k)] = String(r["vouched"][k])
 	out["hands"] = {"n": int(r["n"]), "threat": int(r["threat"]), "crop": String(r["crop"]), "shed": ValleyLandSave._int_map(r["shed"]),
 		"gone": ValleyLandSave._int_map(r["gone"]), "vouched": vouched, "list": list}
+	if String(r.get("usual", "")) != "":
+		out["hands"]["usual"] = String(r["usual"])
 
 
 static func take(rec: Dictionary, d: Dictionary) -> void:
@@ -386,6 +388,8 @@ static func take(rec: Dictionary, d: Dictionary) -> void:
 	out["n"] = int(r.get("n", 0))
 	out["threat"] = int(r.get("threat", 0))
 	out["crop"] = String(r.get("crop", ""))
+	if String(r.get("usual", "")) != "":
+		out["usual"] = String(r["usual"])      # what grew there before a promise to a neighbour stood in for it
 	out["shed"] = ValleyLandSave._int_map(r.get("shed", {}))
 	out["gone"] = ValleyLandSave._int_map(r.get("gone", {}))
 	out["vouched"] = (r.get("vouched", {}) as Dictionary).duplicate()
@@ -782,15 +786,50 @@ func _next_task(slot: int, rec: Dictionary, did: Array[String]) -> String:
 	return "sow" if _crop(slot, rec) != "" else ""
 
 
-## What he sows: what grew there last while its season lasts, else plain food, else the first that will grow.
-func _crop(_slot_id: int, rec: Dictionary) -> String:
-	var can := land.crops_in_season()
-	if String(rec["crop"]) in can:
-		return String(rec["crop"])
+## What he sows: what his master has promised a neighbour, if it grows here now; else what grew there before (`usual` once a
+## promise stood in between) while its season lasts, else plain food, else the first that will grow.
+static func crop_for(can: Array, before: String, usual: String, wished: String) -> String:
+	var best := ""
 	for c: String in can:
-		if String(ValleyLand.measures_of(FarmingFishingSim.CROPS[c])[0]) == "grain":
-			return c
+		if wished != "" and String(ValleyLand.measures_of(FarmingFishingSim.CROPS[c])[0]) == wished \
+				and (best == "" or int(FarmingFishingSim.CROPS[c]["growth_days"]) < int(FarmingFishingSim.CROPS[best]["growth_days"])):
+			best = c
+	if best != "":
+		return best
+	for old: String in [usual, before]:
+		if old in can:
+			return old
+	for c2: String in can:
+		if String(ValleyLand.measures_of(FarmingFishingSim.CROPS[c2])[0]) == "grain":
+			return c2
 	return String(can[0]) if not can.is_empty() else ""
+
+
+## The good his master has promised a neighbour and still owes ("" none).
+func _wished(slot: int) -> String:
+	var o: Dictionary = land.slot_state(slot).get("order", {})
+	return String(o.get("good", "")) if int(o.get("taken", 0)) == 1 else ""
+
+
+func _crop(slot: int, rec: Dictionary) -> String:
+	return crop_for(land.crops_in_season(), String(rec["crop"]), String(rec.get("usual", "")), _wished(slot))
+
+
+## `c` lies in the ground: it is what grew there last, and what it stood in for (a promise) is kept in mind.
+static func sown(rec: Dictionary, c: String, wished: String) -> void:
+	var for_wish := wished != "" and String(ValleyLand.measures_of(FarmingFishingSim.CROPS[c])[0]) == wished
+	if not for_wish:
+		rec.erase("usual")
+	elif String(rec["crop"]) != "" and String(rec["crop"]) != c and not rec.has("usual"):
+		rec["usual"] = String(rec["crop"])
+	rec["crop"] = c
+
+
+## What stands on the strip, seen by the hand: another crop than he sowed is his master's own choice from now on.
+static func _found(rec: Dictionary, cid: String) -> void:
+	if cid != "" and cid != String(rec["crop"]):
+		rec.erase("usual")
+		rec["crop"] = cid
 
 
 func _do_task(slot: int, rec: Dictionary, h: Dictionary, t: String) -> bool:
@@ -812,7 +851,7 @@ func _do_task(slot: int, rec: Dictionary, h: Dictionary, t: String) -> bool:
 			_shed_add(rec, String(ValleyLand.cfg("pen").get("good", "meat_fish")), int(got[0]))
 			return int(got[0]) > 0
 		"harvest":
-			rec["crop"] = String(land._plot(slot).get("crop_id", rec["crop"]))
+			_found(rec, String(land._plot(slot).get("crop_id", "")))
 			var r := farm.harvest_plot(slot, ValleyLand.PLOT_ID, d)
 			if not bool(r.get("ok", false)):
 				return false
@@ -822,8 +861,7 @@ func _do_task(slot: int, rec: Dictionary, h: Dictionary, t: String) -> bool:
 			return true
 		"till":
 			var cid := String(land._plot(slot).get("crop_id", ""))
-			if cid != "":
-				rec["crop"] = cid
+			_found(rec, cid)
 			if land._plot(slot).is_empty():
 				farm.create_plot(slot, ValleyLand.PLOT_ID, String(ValleyLand.cfg("field").get("biome", "temperate_meadow")))
 			return bool(farm.till_plot(slot, ValleyLand.PLOT_ID, d).get("ok", false))
@@ -832,7 +870,7 @@ func _do_task(slot: int, rec: Dictionary, h: Dictionary, t: String) -> bool:
 			if not bool(farm.plant_crop(slot, ValleyLand.PLOT_ID, c, d, land.season()).get("ok", false)):
 				return false
 			h["account"] = int(h["account"]) + int((ValleyLand.cfg("field").get("seed_cp", {}) as Dictionary).get(c, 4))
-			rec["crop"] = c
+			sown(rec, c, _wished(slot))
 			return true
 		"water":
 			return bool(farm.water_plot(slot, ValleyLand.PLOT_ID).get("ok", false))
