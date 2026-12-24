@@ -179,7 +179,7 @@ func _build_palette() -> void:
 		pal.set_pixel(C_REF + 1, r, Color(emean.r, emean.g, emean.b, 1.0))
 		var lip: Color = M._top[F.Mat.MEADOW * 4] * 0.74
 		pal.set_pixel(C_REF + 2, r, Color(lip.r, lip.g, lip.b, 1.0))
-		pal.set_pixel(C_SKIN, r, Color(1.0, 0.0, 0.0, 0.0))
+		pal.set_pixel(C_SKIN, r, Color(1.0, 0.0, 0.0, 0.0))      # theme-lint: ok (numbers for the shader, no colour)
 	for k in 8:
 		pal.set_pixel(C_STRATA + k, def_row, M._strata[k % M._strata.size()])
 	for k in 3:
@@ -234,7 +234,7 @@ func _build_palette() -> void:
 		var layered := String(st.get("mode", "hash")) == "layers"
 		pal.set_pixel(C_BEDS, s, Color(float(st.get("tilt", 0.07 if layered else 0.03)), float(st.get("warp_m", 2.2 if layered else 0.8)),
 			clampf(float(st.get("uneven", 0.65)), 0.0, 0.75), float(st.get("dirt", 0.0))))
-		var dl := _lin(String(st.get("dirt_hex", "#5a5048")), 0.8)
+		var dl := _lin(String(st.get("dirt_hex", "#5a5048")), 0.8)      # theme-lint: ok (the land's data names it; this is for a land that does not)
 		dl.a = float(sk.get("beds_show", 0.0))
 		pal.set_pixel(C_DIRT_LINE, s, dl)
 		var mo: Dictionary = e.get("mottle", {})
