@@ -176,6 +176,8 @@ static func clearings(landscape: Object, session: ValleySession) -> Dictionary:
 	for p: Dictionary in all:
 		var at: Vector3 = p["pos"]
 		(out["circles"] as Array).append(Vector3(at.x, at.z, KEEP_M))
+		if p.has("mid"):                              # a place with a form of its own: the ground it takes, behind where one stands
+			(out["circles"] as Array).append(Vector3((p["mid"] as Vector3).x, (p["mid"] as Vector3).z, float(p["radius"]) + 1.0))
 		var rf := road_for(landscape, at)
 		var road: Vector2 = rf[0]
 		var spot := {"id": String(p["id"]), "pos": at, "road": Vector2.INF, "seen": bool(rf[2])}

@@ -48,7 +48,7 @@ static func _of(rows: Array, poi: String) -> Array:
 func _run() -> void:
 	var net := RT._net()
 	var roads := _roads()
-	var yes := func(_p: Vector2) -> bool: return true
+	var yes := func(_r: Dictionary) -> bool: return true
 	var plan := func(w: Dictionary) -> Array: return WarPlaces.plan(w, net, roads, yes)
 
 	var posts := _of(plan.call(_w()), "border_post")
@@ -68,6 +68,8 @@ func _run() -> void:
 	var lines := _of(rows, "siege_lines")
 	var off := Vector2((lines[0]["pos"] as Vector3).x, (lines[0]["pos"] as Vector3).z).distance_to(Vector2(600, 800)) if not lines.is_empty() else 0.0
 	_gate("WP2", lines.size() == 1 and off > 80.0 and off < 160.0 and _of(rows, "war_camp").is_empty() and String(lines[0]["site"]["story"]).contains("600 men of Vararford lie before Beton"), "the lines before the gate, and no second camp", "%.0f m off; %s" % [off, str(lines)])
+	var out := (Vector2((lines[0]["pos"] as Vector3).x, (lines[0]["pos"] as Vector3).z) - Vector2(600, 800)).normalized()
+	_gate("WP2", (lines[0]["face"] as Vector2).dot(out) > 0.99 and (posts[0]["face"] as Vector2).length() > 0.9, "one comes to the lines from the country's side, their bank toward the town; a post looks to its road")
 	var lifted := sg.duplicate(true)
 	lifted["sieges"] = []
 	_gate("WP2p", _of(plan.call(lifted), "siege_lines").is_empty() and _of(plan.call(lifted), "war_camp").size() == 1, "planted: the siege lifted, the lines are gone and the host has its camp")
@@ -92,7 +94,7 @@ func _run() -> void:
 		many["battles"].append({"id": 100 + i, "pos": Vector2(300 + 20 * i, -500), "day": 99, "year": 3, "a": 10, "b": 20, "dead": 9})
 	many["battles"].append({"id": 99, "pos": Vector2(50, 50), "day": 99, "year": 3, "a": 10, "b": 20, "dead": 9})
 	var m: Array = plan.call(many)
-	_gate("WP5", _clash(m) == "" and m.size() == WarPlaces.MAX and WarPlaces.plan(many, net, roads, func(_p: Vector2) -> bool: return false).is_empty(), "spaced, bounded, off Belorgard's page, never on unfit ground", _clash(m))
+	_gate("WP5", _clash(m) == "" and m.size() == WarPlaces.MAX and WarPlaces.plan(many, net, roads, func(_r: Dictionary) -> bool: return false).is_empty(), "spaced, bounded, off Belorgard's page, never on unfit ground", _clash(m))
 	var bad := m.duplicate(true)
 	bad[0]["pos"] = bad[1]["pos"]
 	_gate("WP5p", _clash(bad) != "", "planted: two in one place are found")

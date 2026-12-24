@@ -16,19 +16,19 @@ const SOURCE := "war"
 const FRESH_DAYS := 60
 const MAX := 8
 const SPACE_M := 60.0
-const OFF_ROAD_M := 16.0            # a camp lies this far beside its road
+const OFF_ROAD_M := 8.0             # a camp's front lies this far from the middle of its road, the camp behind it
 const POST_OFF_M := 5.0
 const LINES_OUT_M := 45.0           # the besiegers' lines, past the town's edge
 const TOWN_CLEAR_M := 60.0
 
 
-## `fit`: Callable(Vector2) -> bool, may a place stand there (dry, off the road, not steep).
+## `fit`: Callable(row) -> bool, may this row stand at its `pos` (a Vector2 here) with its front to `face` (dry, off the road, not steep).
 static func plan(w: Dictionary, net: Dictionary, roads: Dictionary, fit: Callable) -> Array:
 	var out: Array = []
 	for r: Dictionary in _sieges(w, net, roads) + _camps(w, roads) + _battles(w) + _borders(w, net, roads):
 		if out.size() >= MAX:
 			break
-		var at := _settle(r, w, out, fit)
+		var at := _settle(r, w, roads, out, fit)
 		if at == Vector2.INF:
 			continue
 		r["pos"] = Vector3(at.x, 0.0, at.y)
@@ -42,7 +42,7 @@ static func _row(poi: String, key: String, at: Vector2, beside: Array, site: Dic
 
 
 ## The first of a few spots by the place it belongs to that takes it; INF when none does.
-static func _settle(r: Dictionary, w: Dictionary, have: Array, fit: Callable) -> Vector2:
+static func _settle(r: Dictionary, w: Dictionary, roads: Dictionary, have: Array, fit: Callable) -> Vector2:
 	for at: Vector2 in [r["pos"]] + (r["beside"] as Array):
 		if (w.get("basin", Rect2()) as Rect2).has_point(at):
 			continue
@@ -53,9 +53,30 @@ static func _settle(r: Dictionary, w: Dictionary, have: Array, fit: Callable) ->
 			for sid: int in w["towns"]:
 				var t: Dictionary = w["towns"][sid]
 				ok = ok and (t["pos"] as Vector2).distance_to(at) >= float(t["radius"]) + (TOWN_CLEAR_M if r["poi"] != "war_camp" else 20.0)
-		if ok and bool(fit.call(at)):
+		if not ok:
+			continue
+		var q := r.duplicate()
+		q["pos"] = at
+		q["face"] = _face(r, w, roads, at)
+		if bool(fit.call(q)):
+			r["face"] = q["face"]
 			return at
 	return Vector2.INF
+
+
+## Which way its front looks: the lines away from their town, the rest to their road; ZERO when it does not matter.
+static func _face(r: Dictionary, w: Dictionary, roads: Dictionary, at: Vector2) -> Vector2:
+	if r["poi"] == "siege_lines":
+		return (at - (w["towns"][int(r["site"]["town"])]["pos"] as Vector2)).normalized()
+	if String(r["road"]) == "":
+		return Vector2.ZERO
+	var best := Vector2.ZERO
+	var pts: PackedVector2Array = roads[r["road"]]["pts"]
+	for i in range(1, pts.size()):
+		var q := Geometry2D.get_closest_point_to_segment(at, pts[i - 1], pts[i])
+		if best == Vector2.ZERO or q.distance_to(at) < best.length():
+			best = q - at
+	return best.normalized()
 
 
 ## Spots at either side of road `r` round metre `s`: `off` from its middle, then a little further along and out.
@@ -200,8 +221,9 @@ const ACTS_REL := "surfacing/war_places.json"
 const AT_TOWN_VOX := 40.0 * 16.0      # a host this near a town's own place in the Chronicle lies at that town
 
 
-## The war's places of the walked country today; [] while the country is shut. `t`: WildCountry.RegionTerrain of its design.
-static func of_world(lv: Node, t: Object, basin: Rect2) -> Array:
+## The war's places of the walked country today; [] while the country is shut. `t`: WildCountry.RegionTerrain of its design; `own`: the
+## country's own places, which were there first.
+static func of_world(lv: Node, t: Object, basin: Rect2, own: Array) -> Array:
 	var vl := ValleyLife.of(lv)
 	var rl := vl.provider("roadlife") as RoadLife if vl != null else null
 	var s: Object = lv.get(&"session")
@@ -212,19 +234,53 @@ static func of_world(lv: Node, t: Object, basin: Rect2) -> Array:
 	var net := rl.net()
 	if net.is_empty():
 		return []
-	var w := read(ch, net, rl.plan_of(lv), basin)
-	return plan(w, net, roads, func(p: Vector2) -> bool:
-		return bool(t.call(&"playable").has_point(p)) and float(t.call(&"road_edge", p.x, p.y)) > 1.5 and float(t.call(&"river_edge", p.x, p.y)) > 6.0 and bool(t.call(&"building_clear", p.x, p.y)) and _even(t, p))
+	var rows := plan(read(ch, net, RoadLife.plan_of(lv), basin), net, roads, fits.bind(t, own))
+	for r: Dictionary in rows:
+		var lie := lie_of(r, Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z), t)
+		r["pos"] = Vector3((r["pos"] as Vector3).x, float(t.call(&"height", (r["pos"] as Vector3).x, (r["pos"] as Vector3).z)), (r["pos"] as Vector3).z)
+		if not lie.is_empty():
+			r["ground"] = {"pos": lie["mid"], "y": lie["y"], "yaw": lie["yaw"], "ground": "roadside"}
+	return rows
 
 
-static func _even(t: Object, p: Vector2) -> bool:
+const FALL_MAX_M := 2.6              # the ground under a camp may fall by so much, it lies on it as it is
+const FLAT_MAX_M := 1.2              # ... under a hut
+
+
+## How its body lies with its spot at `at` and its front to `face`: {mid, yaw, y, fall, clear}; {} for one laid by its own rule.
+static func lie_of(r: Dictionary, at: Vector2, t: Object) -> Dictionary:
+	var kind := String(r["poi"])
+	var face: Vector2 = r.get("face", Vector2.ZERO)
+	if face == Vector2.ZERO or not PoiBody.has_body(kind):
+		return {}
+	var yaw := atan2(face.x, face.y)
+	var half := PoiBody.half_of(kind)
+	var mid := at - PoiBody.turn(PoiBody.spot_of(kind), yaw)
 	var lo := INF
 	var hi := -INF
-	for q: Vector2 in [Vector2.ZERO, Vector2(6, 0), Vector2(-6, 0), Vector2(0, 6), Vector2(0, -6)]:
-		var y := float(t.call(&"height", p.x + q.x, p.y + q.y))
-		lo = minf(lo, y)
-		hi = maxf(hi, y)
-	return hi - lo < 2.5
+	var clear := true
+	var hs := PackedFloat32Array()
+	for j in 5:
+		for i in 5:
+			var q := mid + PoiBody.turn(Vector2((float(i) * 0.5 - 1.0) * half.x, (float(j) * 0.5 - 1.0) * half.y), yaw)
+			var h := float(t.call(&"height", q.x, q.y))
+			lo = minf(lo, h)
+			hi = maxf(hi, h)
+			hs.append(h)
+			clear = clear and float(t.call(&"road_edge", q.x, q.y)) > 0.5 and float(t.call(&"river_edge", q.x, q.y)) > 2.0 and bool(t.call(&"building_clear", q.x, q.y))
+	var open := String(PoiBody.row(kind).get("lay", "level")) == "open"
+	return {"mid": mid, "yaw": yaw, "y": float(t.call(&"height", mid.x, mid.y)) if open else PoiBody.floor_of(hs), "fall": hi - lo, "clear": clear and hi - lo <= (FALL_MAX_M if open else FLAT_MAX_M)}
+
+
+static func fits(r: Dictionary, t: Object, own: Array) -> bool:
+	var at: Vector2 = r["pos"]
+	if not (t.call(&"playable") as Rect2).has_point(at) or float(t.call(&"road_edge", at.x, at.y)) < 0.5 or float(t.call(&"river_edge", at.x, at.y)) < 6.0:
+		return false
+	for c: Dictionary in own:
+		if Vector2((c["pos"] as Vector3).x, (c["pos"] as Vector3).z).distance_to(at) < SPACE_M * 0.6:
+			return false
+	var lie := lie_of(r, at, t)
+	return lie.is_empty() or bool(lie["clear"])
 
 
 ## `w` of plan() out of the Chronicle.
