@@ -4,6 +4,8 @@
 
 **Taken by GT9, 23:24 UTC, all three.**
 
+**test_step_slopes, six rows red, one pattern, SS2 at the steepest slant only:** pressed 1.0 rad (57 degrees) aslant, he comes 0.01 m up the stair, the kerb and the low bank, walking and running alike. Straight on and at 0.5 rad to either side he climbs all three. So a step taken at a sharp slant is refused now: seen from there the ground asked for lies beside the edge, not on top of it. SS1 is whole (50 degrees and more: nobody gets up, walking, running or jumping), SS3's plant is caught, and "stair on a slope" is green at every slant.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_step_slopes [--fixed-fps 60] | 23995eeb | **FAIL** rc=1 | 205 | 2.5 | 0 |
