@@ -1,1 +1,10 @@
-taken by GT6, 2026-12-24 18:55 UTC
+# Result 1224_185242_creatures (part, 7 to come, by GT6)
+- branch: claude/prod-creatures-bodies @ 865b5600; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
+- **0 pass, 0 red, 7 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+
+Taken by GT6, 24 December 18:56 UTC.
+
+| suite | commit | verdict | s | peak GB | SCRIPT ERROR |
+|---|---|---|---|---|---|
+
+
