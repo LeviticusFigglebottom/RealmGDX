@@ -56,6 +56,8 @@ const FINE_SPECS := {
 	"thicket": {"form": "thicket", "seed": 31, "groups": {"leaf": "bush", "twig": "bark", "flower": "flower"}, "p": {"mounds": 4, "r": 9, "flat": 0.85, "bloom": 0.05}},
 	"rocks": {"form": "rocks", "seed": 37, "groups": {"stone": "stone", "cap": "moss", "fern": "fern"}, "p": {"stones": 4, "r": 10, "cap": 0.6, "ferns": 2}},
 	"deadfall": {"form": "deadfall", "seed": 41, "groups": {"bark": "bark", "wood": "plank", "fern": "fern", "cap": "capbrown"}, "p": {"length": 2.7, "girth": 0.24}},
+	"reeds": {"form": "clump", "seed": 55, "groups": {"blade": "reed", "head": "bark"}, "p": {"tufts": 6, "tall": 20, "heads": 2, "spike": 1}},
+	"ferns": {"form": "ferns", "seed": 54, "groups": {"blade": "fern"}, "p": {"tufts": 3, "reach": 9}},
 }
 
 

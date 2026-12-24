@@ -11,7 +11,7 @@ extends "res://world/nature/fine_mesh.gd"
 const Small := preload("res://world/nature/plant_meshes.gd")
 const FINE := ["round", "birch", "spire", "windbent", "snag", "twisted", "weeping", "bearded", "knees", "stilts", "flat_crown", "palm", "tree_fern", "buttress", "cap",  # theme-lint: ok (a tree's crown)
 	"mound", "clump", "tangle", "bigleaf", "rounded", "tor", "shards", "oak", "pine", "thicket", "rocks", "deadfall",
-	"column", "paddles", "rosette", "whips"]
+	"column", "paddles", "rosette", "whips", "ferns"]
 ## How each kind of broadleaf holds itself. `wide` the crown's half width against the tree's height, `stem` how much of the height the
 ## bole keeps to itself, `up` how steeply its limbs rise, `lean` and `kink` of the bole; `rings`: storeys of leaf from the
 ## lowest up, each [height, how far out (of the half width), masses, their size (of the half width), how tall for their width].
@@ -135,7 +135,7 @@ static func solids(arr: Array, form: String) -> Array:
 	return out
 
 
-const SOFT := ["mound", "thicket", "tangle", "clump", "bigleaf", "whips"]      # leaves and canes
+const SOFT := ["mound", "thicket", "tangle", "clump", "bigleaf", "whips", "ferns"]      # leaves and canes
 const THIN_M := 0.03                  # volume over skin of the thinnest piece that stops a man: a bough 12 cm through
 const LOW_M := 0.12                   # what stands no higher than this is trodden on
 
@@ -477,6 +477,7 @@ func grow(form: String) -> void:
 		"paddles": _paddles()
 		"rosette": _rosette()
 		"whips": _whips()
+		"ferns": _ferns()
 
 
 ## Broadleaf trees of every build: height, crown width, how high the crown sits, how many limbs, how open it is.
@@ -1343,8 +1344,46 @@ func _clump() -> void:
 			tri(foot - s, foot + s, mid - s, nm, c0, c0, c1, Vector3(0, 0, 0.55), LEAF, m2, true)
 			tri(foot + s, mid + s, mid - s, nm, c0, c1, c1, Vector3(0, 0.55, 0.55), LEAF, m2, true)
 			tri(mid - s, mid + s, tip, nm, c1, c1, col("blade", hh, 1.28), Vector3(0.55, 0.55, 1.2), LEAF, m2, true)
-			if has("head") and i < int(num("heads", 0.0)) and lod == NEAR:
+			if has("head") and num("spike", 0.0) > 0.0 and i < int(num("heads", 0.0)) and lod == NEAR:      # a cattail's: round, a thin tip over it
+				var way := (tip - mid).normalized()
+				var from := tip - way * 0.16
+				limb(PackedVector3Array([from, from + way * 0.015, from + way * 0.17, from + way * 0.185]), PackedFloat32Array([0.006, 0.021, 0.021, 0.004]), "head", 6)
+				leaf(from + way * 0.18, way, 0.10, 0.012, nm, col("blade", hh, 1.1), col("blade", hh, 1.3), 1.2)
+			elif has("head") and i < int(num("heads", 0.0)) and lod == NEAR:
 				leaf(tip - Vector3(0, 0.10, 0), Vector3(u.x * 0.3, 1, u.z * 0.3), 0.24, 0.05, nm, col("head", hh, 0.9), col("head", hh, 1.2), 1.2)
+
+
+## Ferns: crowns of arched fronds, each a rib with its leaflets in pairs, shorter toward the tip.
+func _ferns() -> void:
+	var tufts := int(num("tufts", 3.0))
+	var reach := num("reach", 9.0) / 16.0
+	stream(200)
+	for t in tufts:
+		var a := TAU * 0.382 * float(t) + 0.4
+		var o := Vector3(cos(a), 0, sin(a)) * 0.46 * sqrt(float(t) / float(tufts))
+		var big := reach * rr(0.75, 1.1)
+		for i in (9 if lod == NEAR else 6):
+			var b := TAU * (float(i) + rr(-0.3, 0.3)) / (9.0 if lod == NEAR else 6.0)
+			var u := Vector3(cos(b), 0, sin(b))
+			var side := Vector3(-u.z, 0, u.x)
+			var l := big * rr(0.8, 1.15)
+			var rise := l * rr(0.55, 0.85)
+			var hh := r()
+			var c1 := col("blade", hh, 1.0)
+			var steps := 7 if lod == NEAR else 3
+			var prev := o
+			for k in range(1, steps + 1):
+				var f := float(k) / float(steps)
+				var at := o + u * l * f + Vector3(0, rise * sin(f * 2.35), 0)
+				var wide := l * 0.30 * sin(minf(1.0, f * 1.7 + 0.12) * PI * 0.5) * (1.12 - f)
+				var way := (at - prev).normalized()
+				tri(prev - side * 0.006, prev + side * 0.006, at, Vector3.UP, col("blade", hh, 0.6), col("blade", hh, 0.6), c1, Vector3(f, f, f) * 0.5, LEAF, Vector2(o.x, o.z), true)
+				if k < steps:
+					for sg: float in [-1.0, 1.0]:
+						leaf(at, (side * sg + way * 0.45).normalized(), wide, wide * (0.42 if lod == NEAR else 0.9), (Vector3.UP + u * 0.25).normalized(), col("blade", hh, 0.8), col("blade", hh, 1.2), 0.5 * f)
+				else:
+					leaf(prev, way, l * 0.2, l * 0.06, Vector3.UP, c1, col("blade", hh, 1.25), 0.5)
+				prev = at
 
 
 ## Thorn, bramble, dry scrub: arching bare canes, few leaves, berries.
