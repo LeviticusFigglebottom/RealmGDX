@@ -4,6 +4,10 @@
 
 **test_at_ease, three rows. The crossbow row (14.9 cm in a tick, limit 14) is the known one: the same on claude/pc-playtest3 a95f9e4d (1219 of 1220 there). The two plate rows are the branch's own: with a weapon on the hip, running and sprinting, the farthest pair hangs 5.8 cm off him (arming sword and heater shield; 4.4 on the playtest tree) and the deepest goes 5.1 cm into the trunk (flanged mace and round shield; 4.4 and 4.6 there). By the history it came with the shoulders (prod-motion-shoulders), whose trunk and harness changed; that is a guess, not bisected.**
 
+**test_yard_lessons_near, YN2 in third person: the branch's own, and it repeats (2 of 2 red here, 36 of 36 green on claude/pc-playtest3 a95f9e4d). A drawn arrow no longer strikes the straw man at 0.8 m; from 1.0 m on, and in first person at every distance, it does.** A guess by the code, not tried: he now stands side on with the bow arm out, so the arrow is let go from beyond a man who stands at 0.8 m.
+
+**test_life_companions** was once killed for memory (an import ran beside); the row in the table is the repeat with room.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_overhaul_p6a_weapons | --fixed-fps 60 | PASS | 3 | 0 | 0 | - | 12bc8e49 |
