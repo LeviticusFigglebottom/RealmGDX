@@ -6,6 +6,8 @@
 
 **Taken by GT10, 19:25 UTC: test_culture_forms, test_settlement_crowd, test_settlement_people, test_settlement_build, test_house_room**, the rows neither GT3 nor GT5 had named. What is not named here is not mine.
 
+**test_settlement_crowd is on no branch at all, so there was nothing to run.** settlement_crowd.gd, which this commit changes (people go up the steps of houses on piles), is named directly by two suites only: test_walk_smooth and test_config_live_look_knobs. Neither is in this request; ask if you want them.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_culture_forms | 0ba9f26c | pass | 66 | 2.1 | 0 |
