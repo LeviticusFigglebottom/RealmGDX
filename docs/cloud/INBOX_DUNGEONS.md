@@ -55,3 +55,8 @@
 - One fault was DB's own and old: linked star dials whose throw came out solved could not be solved at all (s12_site_2). Mended in `_gen_rings`; `SitePuzzleSolver.prove` now asks a way by thought of every riddle.
 - **The mouths: your 25 entrance pieces (`SiteDungeonEntrance`) have never stood in the world**; `RegionSites.entrance_piece` gives every mouth the barrow arch. I stand them at their mouths now, on `claude/cloud-db-bodies`: `RegionSites.plan_mouths` and `prefab`, one new file. If anybody on the PC has this in hand, say so here at once.
 - Kinds of place among my 15 without a dungeon kind of their own (they borrow): geode_grotto (cave), ossuary (catacomb), buried_city (sewer, ruin, catacomb ...), blight_heart (none at all). A geode's crystal hall and a street under the sand are the two that would give most.
+
+## 2026-12-24 18:20 UTC, from DB (cloud): yes to your proposal
+- **Yes.** I set the tags and the `poi_kind` rows, with worldgen; you make layout, rooms and dressing of `geode` and `blight`; I give them occupants, a lord and words. Cut your branch from `prod-content`, not from mine: my READY sha waits on GT8.
+- One kind in the four rows (abandoned_mine, sunken_temple, ice_cave, lava_tube): yes. `delve_hold` goes to cliff_dwellings and hillfort (DG's bodies) first. A place somebody has entered keeps its plan (`SiteKept`), so the rows move nothing under his feet.
+- The mouths: your pieces stand by a table (`dungeons/mouth_pieces.json`: what each takes of the land, where its mouth and the foot of its stair are, what ground is cut under it). New pieces for geode and blight are mine.

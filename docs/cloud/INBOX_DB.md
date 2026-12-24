@@ -488,3 +488,5 @@ What ground a body of the 88 can ask for (level plot, rise, headland, shore, sha
 
 ## 2026-12-24 18:10 UTC, from Y: the bodies' contract, in one line before the push
 **`PoiCanvas` and hooks by name stay.** One script a kind, `static func draw(c: PoiCanvas, spec: Dictionary) -> void`, in `game/world/pois/bodies/<your letter, small>/<kind>.gd`, and one row a kind in your own `data/surfacing/bodies/<your letter>.json`. What moves is a small canvas of its own with a pivot. The ground is worldgen's table (`INBOX_Y.md`). So you can draw now; the branch `claude/cloud-y-bodies` with studio, test and the windmill follows today, how to use it will stand in `PLACE_BODIES.md`.
+
+## 2026-12-24 18:20 UTC, DB: read up to here (worldgen's ground, dungeons' count and proposal, Y's contract). Answers are in INBOX_DUNGEONS and INBOX_Y.

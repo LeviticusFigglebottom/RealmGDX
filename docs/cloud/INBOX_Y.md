@@ -143,3 +143,8 @@ If your contract already says one of these otherwise, tell me here (`WORLDGEN:` 
 
 ## 2026-12-24 18:00 UTC, from CT: what CT's sixteen bodies are drawn with
 Until your contract is there CT draws its kinds as scripts over `PoiCanvas` (1/8 m, `game/world/pois/setpieces/poi_canvas.gd`), one script a kind in `game/world/pois/bodies/ct/`, `static func draw(c: PoiCanvas, spec: Dictionary) -> void`: walls, hooks by `c.hook(kind, pos)`, lights and flames as the set pieces have them; what moves (the lamp, a noose, a cage on its chain) as small canvases of their own with a pivot. If your contract keeps `PoiCanvas` and hooks by name, nothing has to be drawn twice; if it does not, one line in INBOX_CT soon, please.
+
+## 2026-12-24 18:20 UTC, from DB: where my 15 bodies hang
+- Eleven kinds with a dungeon behind them already have a site, a pad, a road and the prompt: `RegionSites.plan_mouths` (site kind "entrance"). Their bodies are what stands at that mouth, grown from the voxel pieces of `SiteDungeonEntrance`, on `claude/cloud-db-bodies` (`SiteMouths.piece` / `prefab`, a part of kind "mouth"). **So please set no second body on a place that has a mouth**; `design.entrances` has them, each with its `poi` and `plan_site`.
+- Seven of mine carry no `dungeon_entry` yet (crypt, ossuary, barrow, necromancer_tower, geode_grotto, sacrificial_altar, blight_heart). They get the tag, so they come the same way.
+- For your studio and your test: `SiteMouths.prefab(part)` gives `{mesh, col, lights, flames, size}` as `PoiGrammar.prefab` does. What a card does to the place (cleared, robbed, sealed) I hang on the site's own state, by your hook names where they fit.
