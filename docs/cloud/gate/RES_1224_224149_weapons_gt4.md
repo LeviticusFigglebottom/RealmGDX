@@ -1,6 +1,6 @@
-# Result 1224_224149_weapons_gt4 (part, 22:53 UTC, 2 to come)
+# Result 1224_224149_weapons_gt4 (part, 22:54 UTC, 2 to come)
 - branch: claude/prod-weapons-throw; run on ae00c249; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 2 pass, 2 not green; SCRIPT ERROR 1
+- 3 pass, 2 not green; SCRIPT ERROR 1
 
 **test_throwing on ae00c249: 26 of 29, and one SCRIPT ERROR. New on this branch (bed54f79):**
 1. **`valley_wind_aim.gd` line 84 calls `UiStrings.new().t(...)`; UiStrings has no `t`, its function is `tr_key`.** In play too: the first throw at something too far ends the frame's fight tick with an error, and "notice.throw_too_far" is never shown.
@@ -14,6 +14,7 @@
 | test_throw_clear | --fixed-fps 60 | PASS | 87 | 2.4 | 0 | - | ae00c249 |
 | test_throwing | --fixed-fps 60 | RED (exit 1) | 146 | 3.7 | 1 | 371 | ae00c249 |
 | test_yard_lessons_near | --fixed-fps 60 | RED (exit 1) | 378 | 3.9 | 0 | 371 | ae00c249 |
+| test_every_script_loads | - | PASS | 130 | 2.4 | 0 | - | ae00c249 |
 
 test_throwing, the failing lines:
 ```
@@ -36,4 +37,4 @@ test_yard_lessons_near, the failing lines:
 SUMMARY: 28/36 PASS, 8 FAIL
 ```
 
-To come: test_overhaul_p6b_live_combat, test_every_script_loads
+To come: test_overhaul_p6b_live_combat, yard_lessons_near_on_pc-country-ground
