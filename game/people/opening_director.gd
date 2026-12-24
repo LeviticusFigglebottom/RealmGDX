@@ -597,12 +597,17 @@ func _refresh_horizon(slot: int) -> void:
 		horizon_changed.emit(slot, next_p.duplicate(true))
 
 
+## The town these people live in, as they say it.
+func _town() -> String:
+	return String((store.settlement_info as Dictionary).get("name", "the town")) if store != null else "the town"
+
+
 func _build_horizon_prompt(st: Dictionary) -> Dictionary:
 	if not bool(st.get("arrival_active", false)):
 		return {
 			"visible": false,
 			"pillar_id": "complete",
-			"eyebrow": "BRACKENFORD · OPEN ROAD",
+			"eyebrow": "%s · OPEN ROAD" % _town().to_upper(),
 			"title": "The Evening Belongs to You",
 			"text": "",
 			"completed_count": 5,
@@ -663,14 +668,14 @@ func _build_horizon_prompt(st: Dictionary) -> Dictionary:
 			"pillar_id": "next_day",
 			"eyebrow": "DUSK AT THE SUNKEN FLAGON · V",
 			"title": "Word Travels by Morning",
-			"text": "Rest until tomorrow evening and speak with Mags or Watchman Rusk to hear what Brackenford says of your deed.",
+			"text": "Rest until tomorrow evening and speak with Mags or Watchman Rusk to hear what %s says of your deed." % _town(),
 			"completed_count": done_n,
 			"total_count": 5,
 		}
 	return {
 		"visible": true,
 		"pillar_id": "consequence",
-		"eyebrow": "BRACKENFORD · RECKONING",
+		"eyebrow": "%s · RECKONING" % _town().to_upper(),
 		"title": "Answer the Watch or Settle the Road",
 		"text": "The tavern remembers what passed between dusk and dusk. Resolve a Situation to leave Arrival behind.",
 		"completed_count": done_n,

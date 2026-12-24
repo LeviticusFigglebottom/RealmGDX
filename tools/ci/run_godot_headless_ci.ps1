@@ -887,6 +887,7 @@ $godotSuites = @(
     # inside, back out on all six readings; F7 keeps the standalone purse), the background's starting coin and kit,
     # and the inn's deeds reaching Belorgard's people.
     @{ Name = "test_inn_purse"; Script = "res://tests/inn_purse/test_inn_purse.gd" },
+    @{ Name = "test_inn_town"; Script = "res://tests/pr/test_inn_town.gd" },
     # WS9b: shadow soups, sway twins, per-light caster sets, one-draw rats, the flame field, held-material bakes.
     @{ Name = "test_ws9b_casters"; Script = "res://tests/ws9/test_ws9b_casters.gd" },
     # Lane scenes: the hamlet's resident tiers (only the nearest run the full physics tick; counts and ratios, ~1 min).
