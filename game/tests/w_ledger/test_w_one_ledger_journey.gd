@@ -273,8 +273,7 @@ func _run() -> void:
 	var cid := String(homes.deeds_book().properties[bid]["storage_chest_id"])
 
 	# J6 AWAY
-	await _door(hs)
-	LJ.press_card(p.v, "home_chest")
+	await LJ.at_home(self, p.v, hs, "chest")
 	await p.frames(2)
 	var whole := _goods()
 	var items0 := _items()
@@ -312,9 +311,8 @@ func _run() -> void:
 		await p.frames(2)
 		await p.click_choice(["wait_dusk", "wait_hour"])
 		await p.close_all()
-	await _door(hs)
 	var t0 := p.tick()
-	LJ.press_card(p.v, "home_rest")
+	await LJ.at_home(self, p.v, hs, "bed")
 	await p.frames(6)
 	var slept := p.tick() - t0
 	await p.close_all()
@@ -328,8 +326,7 @@ func _run() -> void:
 		"a night, F5 and F9 keep the pack and the chest, stack for stack", "slept %d; %s; %s" % [slept, saved, _purse_fault()])
 
 	# J8 BACK
-	await _door(homes.house("cottage_e"))
-	LJ.press_card(p.v, "home_chest")
+	await LJ.at_home(self, p.v, homes.house("cottage_e"), "chest")
 	await p.frames(2)
 	var before8 := _sum(_goods(), _goods(cid))
 	pressed = []
@@ -341,6 +338,7 @@ func _run() -> void:
 		and _led().goods_count(slot, ValleyLaw.GOODS_ID, "", 1) == 1 and ValleyLand.of(p.v).has_tool(slot, "rod"),
 		"taken out again: the chest is empty, the pack whole, the ware still marked", "pressed %s; pack %s" % [pressed, _goods()])
 
+	await LJ.out_of_house(self, p.v, homes.house("cottage_e"))
 	# J9 SELL
 	await _to_market_hours()
 	var srow := await _stall_row("sell")

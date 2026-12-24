@@ -3,7 +3,7 @@ extends Node
 ## WS2: the OPENING (docs/OPENING.md §2) for the player in the valley session. `Opening.apply` used to run only in the
 ## inn's people store (scenes/inn/inn_bubble.gd join_player); now it also runs in Belorgard's people (WS5's
 ## ValleyPeople store, `session.deeds.store`) with the wizard's background, so the tie lives in the valley too:
-## a pilgrim is Sister Odile's old pupil, a sellsword owes Marta Quillfeather twelve crowns, and so on.
+## a pilgrim is Sister Odile's old pupil, a sellsword owes Marta Quillfeather a hundred and twenty coppers, and so on.
 ##
 ## The preset is the journey's OPENING preset (`ValleySession.opening_preset_id()`, from the wizard's background,
 ## WS1). A quick launch with no background uses `player.background_mode` (generated: GEN_Background key 0, a pure

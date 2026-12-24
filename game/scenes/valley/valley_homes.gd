@@ -38,10 +38,13 @@ var session: Object = null
 ## site id -> {site, bid, label, door: Vector3, out: Vector3, side: Vector3, lot: Array}, filled by ensure_houses.
 var houses: Dictionary = {}
 var _order: Array[String] = []
-## slot -> {day0: int, weeks_done: int, homes: {bid(int): {sets, lodger, weeks_late, seized}}}
+## slot -> {day0: int, weeks_done: int, homes: {bid(int): {sets, lodger, weeks_late, seized, pieces, store}}}
+## pieces: [{k (room.pieces id), x, y, z (cm from the doorway's sill: along the wall, up, inward), t (quarter turns)}];
+## store: {k: n}, bought and not standing.
 var _slots: Dictionary = {}
 ## The reckoning's lines per slot since the last read (the walked side toasts them): slot -> Array[String].
 var _news: Dictionary = {}
+var _later: Dictionary = {}
 
 
 static func cfg() -> Dictionary:
@@ -234,11 +237,11 @@ func on_companion_fallen(slot: int, cid: String, tick: int) -> Dictionary:
 			var pid := int((book.properties[bid] as Dictionary)["npc_owner_id"])
 			book.set_will(pid, slot, "companion")
 			book.record_notable_death(pid, maxi(0, tick))
-			_say(slot, word("told_will", args))
+			_say_later(slot, bid, "will", word("told_will", args))
 			_write(slot, String(args["label"]), word("told_will", args))
 			return {"settled": "will", "bid": bid}
 		book.escheat_to_town(bid, tick)
-		_say(slot, word("told_sale", args))
+		_say_later(slot, bid, "sale", word("told_sale", args))
 		_write(slot, String(args["label"]), word("told_sale", args))
 		return {"settled": "sale", "bid": bid}
 	return {"settled": ""}
@@ -277,6 +280,21 @@ func standing_at_door(slot: int, bid: int) -> String:
 	if bool(p["available_for_sale"]):
 		return "sale"
 	return "held" if bool(p["npc_alive"]) and int(p["npc_owner_id"]) > 0 else "shut"
+
+
+## The house `cid` holds and lives in ({}: none).
+func home_of_holder(cid: String) -> Dictionary:
+	for site: String in _order:
+		var h: Dictionary = houses[site]
+		if cid != "" and String((h["row"] as Dictionary).get("holder", "")) == cid and standing_at_door(-1, int(h["bid"])) == "held":
+			return h
+	return {}
+
+
+## The night hours of the town's homes, for one who has a house here and waits to be asked.
+static func sleeps_at_home(lv: Node, cid: String) -> bool:
+	var s: Variant = lv.get(&"session")
+	return s is Object and HomeVisits.is_night(TownLife.hour_of(lv)) and not of(s as Object).home_of_holder(cid).is_empty()
 
 
 func holder_name(bid: int) -> String:
@@ -404,7 +422,7 @@ func _st(slot: int) -> Dictionary:
 func home_state(slot: int, bid: int) -> Dictionary:
 	var homes: Dictionary = _st(slot)["homes"]
 	if not homes.has(bid):
-		homes[bid] = {"sets": 0, "lodger": "", "weeks_late": 0, "seized": false}
+		homes[bid] = {"sets": 0, "lodger": "", "weeks_late": 0, "seized": false, "pieces": [], "store": {}}
 	return homes[bid]
 
 
@@ -428,6 +446,20 @@ func rent_of(slot: int, bid: int) -> int:
 func lodger_name(bid: int) -> String:
 	var names: Array = (cfg().get("lodger", {}) as Dictionary).get("names", ["A lodger"])
 	return String(names[posmod(bid, names.size())]) if not names.is_empty() else "A lodger"
+
+
+## What a death leaves, told when the death itself has been read: the walked side waits before it says these. Not saved:
+## the journal has the line at once. [{bid, door (what its door is to the slot, while the line holds), text}]
+func take_later(slot: int) -> Array:
+	var out: Array = _later.get(slot, [])
+	_later.erase(slot)
+	return out
+
+
+func _say_later(slot: int, bid: int, door: String, text: String) -> void:
+	if not _later.has(slot):
+		_later[slot] = []
+	(_later[slot] as Array).append({"bid": bid, "door": door, "text": text})
 
 
 func take_news(slot: int) -> Array:
@@ -487,6 +519,8 @@ func _move_in(slot: int, bid: int) -> void:
 	hs["lodger"] = ""
 	hs["weeks_late"] = 0
 	hs["seized"] = false
+	hs["pieces"] = []
+	hs["store"] = {}
 
 
 func _start_weeks(slot: int) -> void:
@@ -532,7 +566,7 @@ func refusal(slot: int, bid: int, act: String) -> String:
 		return "" if purse_of(slot) >= price else word("why_insufficient_coin", {"price": price, "have": maxi(0, purse_of(slot))})
 	if String(hs["lodger"]) != "":
 		return word("lodger_in", {"lodger": String(hs["lodger"]), "rent": rent_of(slot, bid)})
-	return word("let_needs_furnish") if int(hs["sets"]) < num("lodger.min_sets", 1) else ""
+	return "" if fit_to_let(slot, bid) else word("let_needs_furnish")
 
 
 func claim(slot: int, bid: int) -> Dictionary:
@@ -573,6 +607,81 @@ func let_room(slot: int, bid: int) -> Dictionary:
 	var hs := home_state(slot, bid)
 	hs["lodger"] = lodger_name(bid)
 	return {"ok": true, "text": word("lodger_in", {"lodger": String(hs["lodger"]), "rent": rent_of(slot, bid)})}
+
+
+## A lodger looks for a furnished house: its front dressed, or enough pieces standing in it.
+func fit_to_let(slot: int, bid: int) -> bool:
+	return sets_of(slot, bid) >= num("lodger.min_sets", 1) or pieces_of(slot, bid).size() >= num("lodger.min_pieces", 3)
+
+
+# ------------------------------------------------------------------ the pieces inside
+
+## One kind of furniture ({} for an unknown one): {price, model, word, the}.
+static func piece_def(kind: String) -> Dictionary:
+	return ((cfg().get("room", {}) as Dictionary).get("pieces", {}) as Dictionary).get(kind, {})
+
+
+static func piece_kinds() -> Array:
+	return ((cfg().get("room", {}) as Dictionary).get("pieces", {}) as Dictionary).keys()
+
+
+static func room_num(key: String, fallback: float) -> float:
+	return float((cfg().get("room", {}) as Dictionary).get(key, fallback))
+
+
+func pieces_of(slot: int, bid: int) -> Array:
+	return home_state(slot, bid)["pieces"] if owner_of(bid) == slot else []
+
+
+func store_of(slot: int, bid: int) -> Dictionary:
+	return home_state(slot, bid)["store"] if owner_of(bid) == slot else {}
+
+
+## Everything of his in the house, standing or put by (what room.max_pieces bounds).
+func pieces_owned(slot: int, bid: int) -> int:
+	var n := pieces_of(slot, bid).size()
+	for k: Variant in store_of(slot, bid).values():
+		n += int(k)
+	return n
+
+
+## Buys one piece: it lies in the store until it is set down. {ok, text}.
+func buy_piece(slot: int, bid: int, kind: String) -> Dictionary:
+	var d := piece_def(kind)
+	if d.is_empty() or not door_open_for(slot, bid):
+		return {"ok": false, "text": word("locked")}
+	if pieces_owned(slot, bid) >= int(room_num("max_pieces", 12)):
+		return {"ok": false, "text": word("room_full")}
+	var have := purse_of(slot)
+	if not purse_move(slot, -int(d["price"])):
+		return {"ok": false, "text": word("room_poor", {"price": int(d["price"]), "have": maxi(0, have)})}
+	var st := store_of(slot, bid)
+	st[kind] = int(st.get(kind, 0)) + 1
+	return {"ok": true, "text": word("room_bought", {"a": String(d["word"])})}
+
+
+## Sets a stored piece down at `at` (cm from the sill) with `turn` quarter turns. The caller has seen that it fits.
+func put_piece(slot: int, bid: int, kind: String, at: Vector3i, turn: int) -> Dictionary:
+	var st := store_of(slot, bid)
+	if int(st.get(kind, 0)) <= 0 or not door_open_for(slot, bid):
+		return {"ok": false, "text": word("locked")}
+	st[kind] = int(st[kind]) - 1
+	if int(st[kind]) <= 0:
+		st.erase(kind)
+	pieces_of(slot, bid).append({"k": kind, "x": at.x, "y": at.y, "z": at.z, "t": posmod(turn, 4)})
+	return {"ok": true, "text": word("piece_set", {"the": String(piece_def(kind)["the"])})}
+
+
+## Takes piece `i` up into the store. {ok, kind, text}.
+func take_piece(slot: int, bid: int, i: int) -> Dictionary:
+	var ps := pieces_of(slot, bid)
+	if i < 0 or i >= ps.size():
+		return {"ok": false, "kind": "", "text": ""}
+	var kind := String((ps[i] as Dictionary)["k"])
+	ps.remove_at(i)
+	var st := store_of(slot, bid)
+	st[kind] = int(st.get(kind, 0)) + 1
+	return {"ok": true, "kind": kind, "text": word("piece_stored", {"the": String(piece_def(kind).get("the", kind))})}
 
 
 ## cloud SK act (stewardship.act_ahead): AHEAD_WEEKS of the lodger's rent now, for a quarter off; nothing comes in until
@@ -785,6 +894,7 @@ func on_join_slot(_slot: int, _person_id: int = 0, _tick: int = 0) -> void:
 func on_leave_slot(slot: int) -> void:
 	_slots.erase(slot)
 	_news.erase(slot)
+	_later.erase(slot)
 
 
 func to_dict(slot: int = -1) -> Dictionary:
@@ -796,7 +906,8 @@ func to_dict(slot: int = -1) -> Dictionary:
 	ks.sort()
 	for k: Variant in ks:
 		var hs: Dictionary = (st["homes"] as Dictionary)[k]
-		homes[str(int(k))] = {"sets": int(hs["sets"]), "lodger": String(hs["lodger"]), "weeks_late": int(hs["weeks_late"]), "seized": bool(hs["seized"])}
+		homes[str(int(k))] = {"sets": int(hs["sets"]), "lodger": String(hs["lodger"]), "weeks_late": int(hs["weeks_late"]), "seized": bool(hs["seized"]),
+			"pieces": (hs["pieces"] as Array).duplicate(true), "store": (hs["store"] as Dictionary).duplicate()}
 		if int(hs.get("ahead", 0)) > 0:
 			homes[str(int(k))]["ahead"] = int(hs["ahead"])       # cloud SK act: only when there is any (old saves unchanged)
 	return {"schema_version": SCHEMA_VERSION, "day0": int(st["day0"]), "weeks_done": int(st["weeks_done"]), "homes": homes}
@@ -822,9 +933,30 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 			return {"ok": false, "error": "PLYR[%d].valley_homes: bad home" % s}
 		var hd: Dictionary = hv
 		homes[String(k).to_int()] = {"sets": clampi(int(hd.get("sets", 0)), 0, max_sets), "lodger": String(hd.get("lodger", "")),
-			"weeks_late": maxi(0, int(hd.get("weeks_late", 0))), "seized": bool(hd.get("seized", false)), "ahead": clampi(int(hd.get("ahead", 0)), 0, AHEAD_WEEKS)}
+			"weeks_late": maxi(0, int(hd.get("weeks_late", 0))), "seized": bool(hd.get("seized", false)), "ahead": clampi(int(hd.get("ahead", 0)), 0, AHEAD_WEEKS),
+			"pieces": [], "store": {}}
+		_read_pieces(homes[String(k).to_int()], hd)
 	_slots[s] = {"day0": int(dd.get("day0", -1)), "weeks_done": maxi(0, int(dd.get("weeks_done", 0))), "homes": homes}
 	return {"ok": true, "error": ""}
+
+
+## The furniture of a saved home (absent in older saves: a bare room). A kind no longer in the data is let go; never more
+## than the house may hold.
+static func _read_pieces(into: Dictionary, hd: Dictionary) -> void:
+	var left := int(room_num("max_pieces", 12))
+	var ps: Variant = hd.get("pieces")
+	for p_v: Variant in (ps as Array) if ps is Array else []:
+		var p: Dictionary = p_v if p_v is Dictionary else {}
+		if left > 0 and not piece_def(String(p.get("k", ""))).is_empty():
+			(into["pieces"] as Array).append({"k": String(p["k"]), "x": clampi(int(p.get("x", 0)), -2000, 2000), "y": clampi(int(p.get("y", 0)), -200, 1000),
+				"z": clampi(int(p.get("z", 0)), -200, 2000), "t": posmod(int(p.get("t", 0)), 4)})
+			left -= 1
+	var st: Variant = hd.get("store")
+	for k: Variant in (st as Dictionary) if st is Dictionary else {}:
+		var n := mini(left, int((st as Dictionary)[k]))
+		if n > 0 and not piece_def(String(k)).is_empty():
+			(into["store"] as Dictionary)[String(k)] = n
+			left -= n
 
 
 func state_hash() -> String:

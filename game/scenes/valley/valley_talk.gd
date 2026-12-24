@@ -3,7 +3,7 @@ extends ResidentTalk
 ## WS3: talk in the valley. The interact key in front of a Belorgard resident opens the S09 DialoguePanel on WS5's
 ## people (`session.deeds.dialogue`, a DialogueService on Belorgard's PersonStore), so what the town says carries the
 ## deeds (first- and second-hand lines with their source), rumours, prices and the watch's arrest flow:
-##   - WS2's OPENING tie first: every response goes through `ValleyOpening.enrich` (Marta's twelve crowns);
+##   - WS2's OPENING tie first: every response goes through `ValleyOpening.enrich` (Marta's hundred and twenty coppers);
 ##   - a quest giver (someone with a Situation of their own, or one of the people who post the town's work) adds a
 ##     request hook naming the work, and "I'll take it on" accepts it through
 ##     `session.quest_board.accept_from_hook(slot, giver, giver_name)`, into the journal;
@@ -62,10 +62,22 @@ func _service() -> Object:
 	if d == null:
 		return null
 	d.ensure()
-	var we := WeWeatherLife.on(host)
-	if we != null and d.dialogue != null:
-		(d.dialogue.get(&"overrides") as Dictionary)["weather"] = we.talk_weather()      # small talk is about this sky
+	var we := WeWeatherLife.on(host)                 # one mapping of this sky (WE); without it, the weather sim's word
+	var sky := we.talk_weather() if we != null else String(WEATHER_WORDS.get(_weather_state(), _weather_state()))
+	d.dialogue.overrides["weather"] = sky          # what they say of the weather is about this sky
+	d.barks.overrides["weather"] = sky
+	d.dialogue.overrides["building_role"] = "street"      # out of doors: only those who trade are asked how trade is
 	return d.dialogue
+
+
+## The weather sim's states in the dialogue grammar's words (the rest are the same).
+const WEATHER_WORDS := {"overcast": "cloudy", "blizzard": "snow", "heatwave": "heat", "sandstorm": "wind"}
+
+
+func _weather_state() -> String:
+	var s := _session()
+	var w: Variant = s.get(&"weather_sim") if s != null else null
+	return String((w as Object).get(&"weather_state")) if w is Object and is_instance_valid(w) else "clear"
 
 
 ## The player's Person in Belorgard's people: the one WS2's OPENING tied to the town (joined with the background's
@@ -97,6 +109,8 @@ func _candidates() -> Array:
 	for a: ValleyResidents.Agent in r.agents:
 		if a.phase != ValleyResidents.PH_AT and a.phase != ValleyResidents.PH_WALK:
 			continue
+		if a.summoned:
+			continue                   # led by the watch, or out on business nobody is to see: not now
 		# A keeper at their stall deals through the stall's card (WS5: buy, and the grain the granary needs).
 		if a.activity == "stall_front" and a.phase == ValleyResidents.PH_AT:
 			continue
@@ -249,6 +263,7 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	out = ValleyStories.talk_decorate(self, out, npc)  # cloud MQ: "Anyone need a hand?" at the innkeeper (the first hour's way in)
 	out = ValleyMatters.talk_decorate(self, out, npc, opening)  # cloud MQ: the town's quarrel, the paper for names, a week later
 	out = ValleyFamily.of(host).decorate_talk(self, out, npc, opening)  # lane N family: the Court row, the household, remembrance
+	out = ValleyLivesLife.talk_decorate(self, out, npc, opening)  # cloud X lives: the dead, the new born, the heir's first word
 	var tl := _town_life()
 	if tl != null:
 		for h: Object in (tl.get(&"handlers") as Dictionary).values():      # cloud PR: who gives one that serves his day's work; cloud CT: a word owed
@@ -478,7 +493,7 @@ func _hook_lines(resp: Dictionary, npc: int, n: Dictionary) -> void:
 	if not has_hook:
 		var c: Dictionary = Ctx.build(_store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
 		c.listener.address = svc.call(&"_address", c, npc)
-		var t: String = svc.get(&"grammar").call(&"realise", "request.hook", c, svc.call(&"_seed", npc, "hook", 0), {"quirk_tics": false})
+		var t: String = svc.get(&"grammar").call(&"realise", "request.hook", c, svc.call(&"_seed", npc, "hook", 0), {"quirk_tics": false, "memory": svc.call(&"memory", pid)})
 		if t.strip_edges() != "":
 			lines.append({"who": npc, "text": t, "kind": "hook"})
 	if n.has("ask"):              # their own work, in their own words, not a notice's
@@ -486,10 +501,11 @@ func _hook_lines(resp: Dictionary, npc: int, n: Dictionary) -> void:
 		resp["lines"] = lines
 		return
 	var where := String(n.get("settlement_name", ""))
-	var clock := String(n.get("clock", ""))
-	var work := "It's on the board as \"%s\"%s." % [String(n.title), (" in " + where) if where != "" and not bool(n.get("local", false)) else ""]
-	if clock != "":
-		work += " " + clock.substr(0, 1).to_upper() + clock.substr(1) + ("" if clock.ends_with(".") else ".")
+	var days := int(n.get("days_remaining", 0))
+	var cb: Dictionary = Ctx.build(_store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
+	cb["board"] = {"title": String(n.title), "where": (" in " + where) if where != "" and not bool(n.get("local", false)) else "",
+		"left": "" if String(n.get("clock", "")) == "" else ("less than a day left" if days <= 0 else ("a day left" if days == 1 else VoiceWords.count(days, "day") + " left"))}
+	var work := String(svc.get(&"grammar").call(&"realise", "request.board", cb, svc.call(&"_seed", npc, "board", 0), {"transforms": false, "memory": svc.call(&"memory", pid)}))
 	lines.append({"who": npc, "text": work, "kind": "request"})
 	resp["lines"] = lines
 

@@ -8,6 +8,7 @@ extends SceneTree
 ##   GR4  the granary burnt, everything sold, the fine paid: less than an honest day (HONEST_DAY_CP)
 ##   GR6  the fire is in the stalls' price at once, though the clock was last moved to a minute between two hours
 ##   GR7  cloth and luxury, whose board stands high in any year, are not pressed by the hungry town's rule
+##   GR8  the cell instead of the fine leaves him no more than the fine does (+203 against -97 before cloud X)
 ##   GR5  a town in want is not kept from buying: the relief of a famine has no day's bound
 ## Planted by W_GRAIN_PLANT=1 (the market as it was: no day's stock, grain's old steps): GR1, GR2 and GR4 must fail.
 ##   godot --headless --path game --script res://tests/w_travel/test_w_grain_run_live.gd
@@ -199,7 +200,7 @@ func _run() -> void:
 	var got := p.purse() - before_fire                                  # (less any fine he has paid by now)
 	_ok("GR4", n3 > 5 and got - spent - owed < HONEST_DAY_CP, "burning the granary is no trade: less than an honest day",
 		"bought %d for %d; sold %d, the purse %+d since the fire, %d owed yet: %+d. %s" % [n1 + n2, spent, n3, got, owed, got - spent - owed, _served])
-	# What the cell leaves him, when he will not pay (reported, not gated: the price of a crime is the law's, cloud X).
+	# What the cell leaves him, when he will not pay: no more than the fine (GR8).
 	await p.close_all()
 	for _i in 90:
 		if bool(_row("arrest:jail").get("on", false)):
@@ -209,6 +210,8 @@ func _run() -> void:
 		await _serve()
 		print("  the cell instead of the fine: %s, %+d copper on the whole affair, %d still asked" % [_served, p.purse() - purse0,
 			law.bounty(p.v.local_slot)])
+		_ok("GR8", p.purse() - purse0 <= got - spent - owed + 5, "going quietly into the cell leaves him no more than the fine does (cloud X, ValleyLaw.hold_back_bread)",
+			"cell %+d, fine %+d" % [p.purse() - purse0, got - spent - owed])
 	else:
 		print("  the watch did not come in 90 s")
 	print("W_GRAIN_RUN: %d passed, %d failed" % [_passed, _failed])

@@ -115,7 +115,7 @@ func _clock_leapt() -> bool:
 func read(first := false) -> void:
 	var v := _valley()
 	var m := _minute()
-	_lit = WeHandLight.burning(v)
+	_lit = WeHandLight.burning(v) or ValleyStealth.stands_lit(v)      # cloud X: a fire or a lantern beside him shows him as well
 	_eyes = WeatherActs.sight(v, m, WeatherActs.PERSON, _lit)
 	_eyes_lit = WeatherActs.sight(v)
 	_scent = WeatherActs.beast_finds(v, m, _lit)
@@ -274,7 +274,11 @@ func answer(npc: int, old := false) -> String:
 		else (doc().get("answers", {}) as Dictionary).get(String(c["state"]), [])) as Array
 	if pool.is_empty():
 		return ""
-	var t := String(pool[posmod(pick, pool.size())])
+	# What he has heard from somebody else today is not said again while there is another way to say it.
+	var lm := LineMemory.of(v.get(&"session")) if v != null else null
+	var t := String(lm.pick(int(v.get(&"local_slot")), "weather", pool, {"speaker": npc}).get("text", "")) if lm != null else ""
+	if t == "":
+		t = String(pool[posmod(pick, pool.size())])
 	if not c.is_empty():
 		t = t.replace("{when}", when_word(_minute(), float(c["in_hours"]))).replace("{hours}", hours_word(float(c["in_hours"])))
 	var knee: Array = doc().get("knee", [])

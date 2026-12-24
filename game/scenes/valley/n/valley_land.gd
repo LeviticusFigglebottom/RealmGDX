@@ -582,6 +582,12 @@ func order_word(key: String, o: Dictionary, more: Dictionary = {}) -> String:
 	return String(w.get(key, key)).format(args)
 
 
+## The resident key of whoever waits for `slot`'s order now, "" when nobody does (TownLives spares them).
+func order_giver(slot: int) -> String:
+	var o: Dictionary = _ensure_slot(slot).get("order", {})
+	return "" if o.is_empty() else String(ValleyOrders.kind(String(o["id"])).get("who", ""))
+
+
 ## The order's lines on the buyer's card: {body, fact, choices}; {} when nobody wants anything.
 func order_rows(slot: int) -> Dictionary:
 	var o: Dictionary = _ensure_slot(slot).get("order", {})

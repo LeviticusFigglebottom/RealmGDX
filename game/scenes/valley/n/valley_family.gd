@@ -219,8 +219,6 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 	var a := _actor(_slot())
 	if a != null and not a.died.is_connected(_on_player_died):
 		a.died.connect(_on_player_died)
-	if a != null and not a.downed.is_connected(_on_player_downed):
-		a.downed.connect(_on_player_downed)
 
 
 static func _off(door: Vector3, out: Vector3, side: Vector3, o: Variant) -> Vector3:
@@ -321,7 +319,7 @@ func _physics_process(dt: float) -> void:
 		_death_pending += dt
 		if _death_pending >= 2.7:   # after LivingValley's own 2.5 s get-up, so the heir stands whole at home
 			_death_pending = -1.0
-			_succeed_on_death(slot)
+			succeed_on_death(slot)
 	_accum += dt
 	if _accum < TICK_S:
 		return
@@ -486,7 +484,31 @@ func is_spouse(slot: int, npc: int) -> bool:
 	return npc != 0 and int((state(slot).get("spouse", {}) as Dictionary).get("npc_id", 0)) == npc
 
 
-## Whether `npc` may be courted by `slot`: {"ok", "why"}. Grown, not wed to another, not set against the player,
+## Whether `npc` is of `slot`'s own blood or house by the family record: the wife or husband of any who had this road
+## before (the heir's parent, or further back), a child, a sister or brother, the townsfolk's own kin. An heir plays on in the
+## slot's one Person, so the record of the living spouse alone does not say it.
+func is_kin(slot: int, npc: int) -> bool:
+	var store: Object = _store()
+	var pid := _player_person(slot)
+	if store == null or pid == 0 or npc == 0:
+		return false
+	if _npc_key(npc).begins_with("family_%d_" % slot) or int(store.call(&"bonds", npc, pid)) & E.B_KIN:
+		return true
+	var st := state(slot)
+	for h_v: Variant in (st.get("lineage_history", []) as Array):
+		if int((h_v as Dictionary).get("spouse_id", 0)) == npc:
+			return true
+	var people: Dictionary = store.get(&"persons")
+	var them: Dictionary = people.get(npc, {})
+	var me: Dictionary = people.get(pid, {})
+	var mine := int(me.get("parent", 0))
+	if int(them.get("parent", 0)) == pid or mine == npc or (mine != 0 and int(them.get("parent", 0)) == mine):
+		return true
+	# A journey saved after a succession, before the record kept the spouse: still written as this Person's, who has none.
+	return int(st.get("generation", 1)) > 1 and (st.get("spouse", {}) as Dictionary).is_empty() and int(them.get("spouse", 0)) == pid
+
+
+## Whether `npc` may be courted by `slot`: {"ok", "why"}. No kin (is_kin), grown, not wed to another, not set against the player,
 ## and the player not already wed.
 func court_status(slot: int, npc: int) -> Dictionary:
 	var store: Object = _store()
@@ -495,6 +517,8 @@ func court_status(slot: int, npc: int) -> Dictionary:
 		return {"ok": false, "why": "none"}
 	if not (state(slot).get("spouse", {}) as Dictionary).is_empty():
 		return {"ok": false, "why": "wed"}
+	if is_kin(slot, npc):
+		return {"ok": false, "why": "kin"}
 	var c: Dictionary = sec("court")
 	var key := _npc_key(npc)
 	if key in (c.get("skip_keys", []) as Array) or key.begins_with("family_"):
@@ -886,6 +910,15 @@ func hand_on(slot: int, cause: String) -> Dictionary:
 		names[pid] = {"name": heir_full, "first": String(st.get("given_name", ""))}
 		(store.get(&"persons") as Dictionary)[pid]["spouse"] = 0
 		(store.get(&"persons") as Dictionary)[pid]["parent"] = parent_id
+		# The one they were married to is the heir's other parent: kin to this Person now, wed to the one who has gone before.
+		var other := int((before.get("spouse", {}) as Dictionary).get("npc_id", 0))
+		if (store.get(&"persons") as Dictionary).has(other):
+			(store.get(&"persons") as Dictionary)[other]["spouse"] = parent_id
+			prow["spouse"] = other
+			for pair: Array in [[other, pid], [pid, other]]:
+				var rl: Dictionary = store.call(&"rel", pair[0], pair[1])
+				store.call(&"set_rel", pair[0], pair[1], int(rl.get("opinion", 0)), int(rl.get("familiarity", 0)), (int(rl.get("bonds", 0)) & ~E.B_SPOUSE) | E.B_KIN)
+			store.call(&"_touch", "persons", other)
 		store.call(&"_touch", "persons", pid)
 	_tell_chronicle(slot, heir_full if heir_full.to_utf8_buffer().size() <= 24 else String(st.get("given_name", "")), cause == "permadeath")
 	_notice(slot, "event.Remembrance", word("notice_remember") % [parent, heir_full])
@@ -919,19 +952,9 @@ func _on_player_died() -> void:
 		_death_pending = 0.0
 
 
-## combat.permadeath (an ironman journey): "death ends the character". The valley's hero is downed rather than killed
-## (RigActor reads the combat defaults), so under permadeath a fall with an heir to follow is that death; without an
-## heir, or without permadeath, the hero gets up as before.
-func _on_player_downed(_info: Variant = null) -> void:
-	var s := _session()
-	if s == null or s.game_session == null or not AutosaveManager.is_ironman_session(s.game_session):
-		return
-	if not (state(_slot()).get("children", []) as Array).is_empty():
-		_death_pending = 0.0
-
-
-## Death with an heir: the heir takes up the road at home (the Flagon's door), on their feet.
-func _succeed_on_death(slot: int) -> void:
+## Death with an heir: the heir takes up the road at home (the Flagon's door), on their feet. Under combat.permadeath every
+## fall comes here from the valley's one defeat path (ValleyJourneysEnd); without it the hero gets up as before.
+func succeed_on_death(slot: int) -> void:
 	var r := hand_on(slot, "permadeath")
 	if not bool(r.get("ok", false)):
 		return

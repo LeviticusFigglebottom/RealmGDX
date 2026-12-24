@@ -4140,10 +4140,10 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			return "TRVL.preset_name must be a String"
 		if vs.has("own_rules") and not (vs["own_rules"] is Dictionary):
 			return "TRVL.own_rules must be a Dictionary"
-		if vs.has("pack_preset") and not (vs["pack_preset"] is Dictionary):
-			return "TRVL.pack_preset must be a Dictionary"
 		if vs.has("kept_places") and not (vs["kept_places"] is Array):
 			return "TRVL.kept_places must be an Array"
+		if vs.has("pack_preset") and not (vs["pack_preset"] is Dictionary):
+			return "TRVL.pack_preset must be a Dictionary"
 		if vs.has("journey") and not (vs["journey"] is Dictionary):
 			return "TRVL.journey must be a Dictionary"
 		for nk: String in ["world_seed", "home_land_seed", "home_land_rev", "ground_rev", "plants_rev", "jump_in_year", "active_settlement_id"]:

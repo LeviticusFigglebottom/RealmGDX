@@ -156,6 +156,8 @@ func _earn(lv: LivingValley, want: int) -> void:
 	while _coin(lv) < want and n < 80:
 		var c0 := _coin(lv)
 		await _press(&"interact")
+		load("res://tests/life/life_journey.gd").call(&"take_shift", lv)      # the smith asks first
+		await _frames(4)
 		if _coin(lv) <= c0:
 			break
 		n += 1

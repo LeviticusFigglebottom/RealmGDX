@@ -48,6 +48,13 @@ static func victor_kinds() -> Array:
 	return (CombatData.defeat().get("resolution", {}) as Dictionary).get("victor_kinds", [])
 
 
+## Who a monster counts as when it strikes somebody down: its species' family (defeat.json `victor_of_family`). They had no
+## name of their own and counted as a fall from a height: goblins robbed nobody, and wolves did.
+static func victor_of(species: Dictionary) -> StringName:
+	var res: Dictionary = CombatData.defeat().get("resolution", {})
+	return StringName(String((res.get("victor_of_family", {}) as Dictionary).get(String(species.get("family", "")), "environment")))
+
+
 ## Outcome weights for a victor kind, filtered by combat.defeat_outcomes (`enabled`), shifted by the
 ## victor's traits ({greedy: -1..1, kind: .., hot: ..}; trait names lower-case, personality_mods keys).
 ## "none" (brawls) is a fixed brawl result and always allowed for brawl victors.

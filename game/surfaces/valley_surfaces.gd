@@ -335,6 +335,14 @@ func _no_loop(unit: int, own_price: int) -> int:
 ## Cloud SK: what `player_slot` pays a unit: the board's price (with the council's relief) x the slot's trade perk,
 ## never under the board's floor (MIN_PRICE_MULT_BP of the base) nor over the board's price.
 func buy_price_for(player_slot: int, good: StringName, market_id: StringName = &"") -> int:
+	return (_perk_price(player_slot, good, market_id) * int(risk_bp.get(player_slot, BP)) + BP - 1) / BP
+
+
+## Cloud X (SP S26): what a keeper adds for selling to a wanted man ({slot: basis points}), while his card is open. Not saved.
+var risk_bp: Dictionary = {}
+
+
+func _perk_price(player_slot: int, good: StringName, market_id: StringName) -> int:
 	var unit := buy_price(good, market_id)
 	if skill_book == null or not skill_book.has_slot(player_slot):
 		return unit
@@ -354,7 +362,7 @@ func sell_price_for(player_slot: int, good: StringName, market_id: StringName = 
 	var m := skill_book.fx(player_slot, "trade.sell_mult")
 	if m <= 1.0:
 		return unit
-	return maxi(unit, mini(roundi(float(unit) * m), (buy_price_for(player_slot, good, market_id) * 9) / 10))
+	return maxi(unit, mini(roundi(float(unit) * m), (_perk_price(player_slot, good, market_id) * 9) / 10))
 
 
 ## What `player_slot` gets for `qty` of `good` sold together. At Belorgard's market each unit of a lot already lies in the

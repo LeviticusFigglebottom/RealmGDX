@@ -2563,6 +2563,11 @@
    "collections": []
   },
   {
+   "id": "themes.dialogue.people",
+   "match": "themes/*/dialogue/people.json",
+   "collections": []
+  },
+  {
    "id": "themes.dialogue.quirks",
    "match": "themes/*/dialogue/quirks.json",
    "collections": []
@@ -3599,8 +3604,28 @@
    "collections": []
   },
   {
+   "id": "progression.night_live",
+   "match": "progression/night_live.json",
+   "collections": []
+  },
+  {
    "id": "progression.lord_works_live",
    "match": "progression/lord_works_live.json",
+   "collections": []
+  },
+  {
+   "id": "world.stealth",
+   "match": "world/stealth.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.stealth_words",
+   "match": "themes/*/realm/stealth_words.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.weather_words",
+   "match": "themes/*/realm/weather_words.json",
    "collections": []
   },
   {
@@ -3823,6 +3848,23 @@
      "required": [
       "pet_id",
       "sim_kind"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ai.town_lives",
+   "match": "ai/town_lives.json",
+   "collections": [
+    {
+     "path": "relations",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "sex",
+      "age",
+      "word"
      ]
     }
    ]
@@ -4063,6 +4105,16 @@
   {
    "id": "themes.words.town",
    "match": "themes/*/words/town.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.homes",
+   "match": "themes/*/towns/homes.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.home_words",
+   "match": "themes/*/towns/home_words.json",
    "collections": []
   },
   {
@@ -4332,8 +4384,18 @@
    ]
   },
   {
+   "id": "themes.realm.captive_words",
+   "match": "themes/*/realm/captive_words.json",
+   "collections": []
+  },
+  {
    "id": "themes.realm.decree_words",
    "match": "themes/*/realm/decree_words.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.journeys_end",
+   "match": "themes/*/realm/journeys_end.json",
    "collections": []
   },
   {
@@ -4441,18 +4503,8 @@
   {
    "id": "themes.towns.duty",
    "match": "themes/*/towns/duty.json",
-   "collections": []
-  },
-  {
-   "id": "themes.towns.homes",
-   "match": "themes/*/towns/homes.json",
-   "collections": []
-  },
-  {
-   "id": "themes.towns.home_words",
-   "match": "themes/*/towns/home_words.json",
-   "collections": []
-  },
+    "collections": []
+   },
   {
    "id": "themes.towns.election",
    "match": "themes/*/towns/election.json",
@@ -4584,11 +4636,6 @@
   {
    "id": "themes.realm.hunting",
    "match": "themes/*/realm/hunting.json",
-   "collections": []
-  },
-  {
-   "id": "themes.realm.weather_words",
-   "match": "themes/*/realm/weather_words.json",
    "collections": []
   }
  ]

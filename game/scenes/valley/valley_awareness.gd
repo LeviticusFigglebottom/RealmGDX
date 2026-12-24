@@ -49,6 +49,8 @@ func read() -> Dictionary:
 		return {}
 	var dp := host.deeds_presenter
 	var card := dp.wrong_card() if dp != null and is_instance_valid(dp) and not host._in_dungeon else {}
+	if card.is_empty() and not host._in_dungeon:
+		card = ValleyThiefLife.wrong_card(host)      # cloud X stealth: somebody's pockets, the strongbox
 	if card.is_empty() and _deed_left > 0.0:
 		return _deed
 	if not a.crouched and card.is_empty():
@@ -85,6 +87,13 @@ func _foes(a: RigActor) -> Array:
 	var out: Array = []
 	if host.combat_encounters != null and is_instance_valid(host.combat_encounters):
 		out = host.combat_encounters.awareness_rows(a.global_position)
+		var we := WeWeatherLife.on(host)
+		var eyes := (we.eyes() if we != null else 1.0) * ValleyStealth.share(host)      # as the fighters' own tick has it
+		for r: Dictionary in out:
+			if not bool(r.get("wolf", false)):
+				r["notice_m"] = float(r["notice_m"]) * eyes
+			elif we != null:
+				r["notice_m"] = float(r["notice_m"]) * we.scent()
 	var wf := host._wild_foes()
 	return out + wf.awareness_rows(row, a.global_position) if wf != null else out
 

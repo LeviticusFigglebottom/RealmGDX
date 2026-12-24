@@ -98,6 +98,8 @@ class Agent extends RefCounted:
 	var bark_t := 0.0
 	var draws := 0
 	var hidden_as_duelist := false
+	## Called away from their day (a court, the watch, an errand by night), held in external_hold: no plan, no passing word.
+	var summoned := false
 
 
 var clock: ValleyClock = null
@@ -204,6 +206,24 @@ func setup(p_world: Object, p_clock: ValleyClock, p_places: BelorgardPlaces, p_n
 			_rigs.request(_rig_id(a), _look_person(a), _look_ctx(a))
 
 
+## Somebody else holds a post now, or its keeper has grown old (TownLives.dress has changed the table's row): the name
+## they are called by, their age and a body of their own.
+func recast(a: Agent) -> void:
+	a.speaker = String(a.person["speaker"])
+	a.age = String((a.person.get("look", {}) as Dictionary).get("age_band", "adult"))
+	if a.rig != null:
+		_rig_root.remove_child(a.rig)
+		a.rig.queue_free()
+	a.rig = null
+	a.anim = null
+	a.look = null
+	a.lantern_light = null
+	a.held_r = &""
+	a.held_l = &""
+	a.mood_now = -1000
+	a.drawn = false
+
+
 func teardown() -> void:
 	if _torn_down:
 		return
@@ -298,6 +318,8 @@ func _goods_list() -> Array:
 func settle() -> void:
 	_slots.clear()
 	for a: Agent in agents:
+		if a.summoned:
+			continue
 		places.release_seat(a.key)
 		a.seat_id = ""
 		a.zone = ""
@@ -305,6 +327,8 @@ func settle() -> void:
 	var minute := clock.minute_of_day()
 	var market := clock.is_market_day()
 	for a: Agent in agents:
+		if a.summoned:
+			continue
 		var plan := table.at_person(a.person, minute, market)
 		_begin(a, plan, true)
 	_last_minute = minute
@@ -417,6 +441,14 @@ func _begin(a: Agent, plan: Dictionary, snap: bool) -> void:
 		var ri := _slot_claim(a, "ruin", "ruin", 12)
 		target = rdoor + (ruin["out"] as Vector2) * (2.2 + 1.2 * float(ri >> 2)) + (ruin["side"] as Vector2) * (-2.7 + 1.8 * float(ri & 3))
 		a.target_yaw = atan2(rdoor.x - target.x, rdoor.y - target.y)
+		a.face_yaw_set = true
+	elif String(a.act.get("anchor", "")) == "graveside":
+		# TownLives: the bereaved in a half ring round the foot of the grave (plan "grave"), facing the stone.
+		var stone := places.anchor(zone, "grave", int(plan.get("grave", 0)))
+		var gi := _slot_claim(a, zone, "graveside", 8)
+		var turn := deg_to_rad(-78.0 + 22.0 * float(gi))
+		target = stone + Vector2(sin(turn) * 1.9, 0.7 + cos(turn) * 2.0)
+		a.target_yaw = atan2(stone.x - target.x, stone.y - target.y)
 		a.face_yaw_set = true
 	elif String(a.act.get("anchor", "")) == "home_door":
 		var side := home["side"] as Vector2
@@ -582,6 +614,8 @@ func tick(dt: float, players: Array = []) -> void:
 		var market := clock.is_market_day()
 		hurry = SIEGE_HURRY if "siege" in table.current_town_reasons() else (FOUL_HURRY if table.sky_hard() else 1.0)
 		for a: Agent in agents:
+			if a.summoned:
+				continue
 			var plan := table.at_person(a.person, minute, market)
 			if String(plan.get("zone", "")) != a.zone or String(plan.get("activity", "")) != a.activity:
 				_fs["begin"] = int(_fs.get("begin", 0)) + 1
@@ -970,14 +1004,16 @@ func _assign_tiers(pts: Array) -> void:
 # ------------------------------------------------------------------ bodies
 
 func _rig_id(a: Agent) -> String:
-	return "resident:" + a.key
+	var gen := int(a.person.get("gen", 0))
+	return "resident:" + a.key + ("#%d" % gen if gen != 0 else "")
 
 
 func _look_person(a: Agent) -> Dictionary:
 	var lk: Dictionary = a.person.get("look", {}) as Dictionary
+	var gen := int(a.person.get("gen", 0))
 	return {
-		named = a.key,
-		person_seed = world_seed * 7919 + (a.eid & 0xFFFFFF),
+		named = a.key if gen < 2 else "",            # an heir has a face of their own (TownLives.dress)
+		person_seed = world_seed * 7919 + (a.eid & 0xFFFFFF) + (gen >> 1) * 104729,
 		lineage_seed = (AiData.key_id(String(a.person.get("home", ""))) & 0xFFFF) + 1,
 		culture = culture,
 		role = StringName(String(lk.get("role", "commoner"))),
@@ -1163,7 +1199,7 @@ func tick_barks(dt: float, listener_pos: Vector3, listener_forward: Vector3) -> 
 	var idle_r: Dictionary = rules.get("idle_role", {}) as Dictionary
 	var minute := clock.minute_of_day()
 	for a: Agent in agents:
-		if a.phase != PH_AT and a.phase != PH_WALK:
+		if a.summoned or a.phase != PH_AT and a.phase != PH_WALK:
 			a.near_last = false
 			continue
 		var d := Vector2(a.pos.x - listener_pos.x, a.pos.z - listener_pos.z).length()

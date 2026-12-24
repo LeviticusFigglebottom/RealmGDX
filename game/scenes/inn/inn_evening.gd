@@ -3146,6 +3146,10 @@ func _sync_interior_clock() -> void:
 	if bubble == null or bubble.store == null:
 		return
 	if is_interior():
+		var town := String(interior_entry.get("place", ""))
+		if town != "":                                   # the room stands in the journey's town: nobody in it is of Brackenford
+			bubble.dialogue.overrides["settlement"] = town
+			bubble.barks.overrides["settlement"] = town
 		var want := int(interior_entry.get("minute", -1))
 		if want >= 0:
 			var delta := posmod(want - posmod(int(bubble.store.tick), 1440), 1440)
