@@ -42,6 +42,7 @@ const EK_FAMINE := 17
 const EK_FIRE_STARTED := 33
 const EK_CAPTURED := 7
 const EK_FOUNDED_PLACE := 107
+const EK_FIRE_CONTAINED := 36
 const EK_CAME := 108
 const EK_LEFT := 109
 const EK_RAIDED := 110
@@ -57,6 +58,8 @@ var world: ValleyWorld = null
 var state: Dictionary = {}
 var people: ValleyHamletPeople = null
 var raid := ValleyHamletRaid.new(self)      # the raid the Chronicle tells of, met while it lasts
+var blaze := ValleyHamletFire.new(self)     # the fire the Chronicle tells of, burning
+var fallen := ValleyHamletFallen.new(self)  # who died in a raid, until they are buried and after
 var last_toast := ""
 var last_result: Dictionary = {}
 var told: Array[Dictionary] = []          # what the player was told of the place, newest last ({kind, text, tick})
@@ -163,6 +166,7 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 		people.name = "People"
 		add_child(people)
 	people.setup(self, p_visuals)
+	blaze.clear()                          # another valley's houses: what burns there is found again by its state
 	_wire()
 	_dirty = true
 
@@ -203,6 +207,8 @@ func _on_advanced(_from: int, _to: int, _days: int) -> void:
 
 func _process(dt: float) -> void:
 	raid.tick(dt)
+	blaze.tick(dt)
+	fallen.tick(dt)
 	_accum += dt
 	if _accum < TICK_S or world == null:
 		return
@@ -565,32 +571,50 @@ func tell_news(slot: int) -> int:
 	var total := int(ch.call(&"event_count"))
 	var from := int(rec["seen_event"])
 	if from >= total:
+		fallen.keep(slot)
 		return 0
 	rec["seen_event"] = total
 	var pid := int(p["id"])
 	var n := 0
-	for ev_v: Variant in ch.call(&"events_since", from, 0.0, false):
+	var news: Array = ch.call(&"events_since", from, 0.0, false)
+	for ev_v: Variant in news:
 		var ev: Dictionary = ev_v
 		if int(ev.get("place", 0)) != pid:
 			continue
 		var line := news_line(slot, p, ev)
+		if int(ev["kind"]) == EK_FIRE_STARTED and blaze.told(slot, ev, news):
+			line = word("fire_now", {"place": p["name"]})
+		elif int(ev["kind"]) == EK_FIRE_CONTAINED:
+			blaze.over(slot, ev)
 		if int(ev["kind"]) == EK_RAIDED and raid.told(slot, ev):
 			line = word("raid_now_dead" if int(ev.get("payload1", 0)) > 0 else "raid_now", {"place": p["name"], "who": word("who_" + HAZARDS[clampi(int(ev.get("subkind", 0)), 0, HAZARDS.size() - 1)])})
 		if line == "":
 			continue
 		n += 1
-		told.append({"kind": int(ev["kind"]), "text": line, "tick": int(ev["tick"]), "event": int(ev["id"])})
-		if told.size() > 40:
-			told.pop_front()
-		_journal(slot, line, String(p["name"]))
-		if slot == _slot():
-			_toast(line)
+		say(slot, line, int(ev["kind"]), int(ev["tick"]), int(ev["id"]))
+		if int(ev["kind"]) == EK_RAIDED and int(ev.get("payload1", 0)) > 0:
+			fallen.told(slot, ev)
 		var hid := _actor_id(ev, 0)
 		if int(ev["kind"]) == EK_CAME:
 			household_came.emit(slot, hid)
 		elif int(ev["kind"]) == EK_LEFT:
 			household_left.emit(slot, hid)
+	fallen.keep(slot)
 	return n
+
+
+## One line about the place: kept, in his journal, and on the screen of whoever sits here.
+func say(slot: int, line: String, kind: int, tick := -1, event := 0) -> void:
+	told.append({"kind": kind, "text": line, "tick": tick if tick >= 0 else _now(), "event": event})
+	if told.size() > 40:
+		told.pop_front()
+	_journal(slot, line, place_name(slot))
+	if slot == _slot():
+		_toast(line)
+
+
+func place_name(slot: int) -> String:
+	return String(place(slot).get("name", ""))
 
 
 static func _actor_id(ev: Dictionary, i: int) -> int:
@@ -610,6 +634,8 @@ func news_line(_for_slot: int, p: Dictionary, ev: Dictionary) -> String:
 		EK_RAIDED:
 			return word("raided_dead" if int(ev.get("payload1", 0)) > 0 else "raided", {"place": nm, "who": word("who_" + HAZARDS[clampi(sub, 0, HAZARDS.size() - 1)])})
 		EK_HELD:
+			if raid.last_who == ValleyHamletRaid.BEASTS:
+				return word("held_beasts", {"place": nm, "n": maxi(1, roundi(float(ev.get("payload0", 0)) / rule("units_per_measure")))})
 			return word("held_all" if int(ev.get("payload1", 0)) >= 1000 else "held_part", {"place": nm, "n": maxi(1, roundi(float(ev.get("payload0", 0)) / rule("units_per_measure")))})
 		EK_HELPED:
 			return word("helped", {"place": nm, "town": town_name(_actor_id(ev, 0))})
@@ -1021,6 +1047,8 @@ func capture_slot(slot: int) -> Dictionary:
 
 func apply_restored(slot: int, d: Dictionary) -> void:
 	raid.clear()
+	blaze.clear()
+	fallen.clear()
 	state.erase(slot)
 	if not d.is_empty():
 		state[slot] = ValleyHamletSave.make_slot(d)

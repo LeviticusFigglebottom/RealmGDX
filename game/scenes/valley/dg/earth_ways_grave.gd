@@ -9,6 +9,7 @@ extends RefCounted
 const KIN := 21
 const LOOT := 22
 const TELL := 23
+const DEEP := 0.95                 # so much of the hole is out: a body can be laid in it
 
 var _at: Dictionary = {}            # {spade, dead, mounds: [Vector3]} on this world
 var _world := 0
@@ -190,11 +191,12 @@ func choose(lv: Node, slot: int, ref: Dictionary, id: String) -> Dictionary:
 
 # ------------------------------------------------------------------ the work
 
-func dig_spell(lv: Node, slot: int) -> String:
+## `at`: another grave than the wayside's (ValleyHamletFallen).
+func dig_spell(lv: Node, slot: int, at := Vector3.INF) -> String:
 	var t := EarthWays.best_tool(lv, slot)
 	if t == "":
 		return EarthWays.word("dead_need")
-	var cells := hole(lv, new_grave(lv))
+	var cells := hole(lv, at if at.is_finite() else new_grave(lv))
 	ValleyLawLife.pass_minutes(lv, int(num("spell_min")))
 	var left: Array[Vector3i] = []
 	for c: Vector3i in cells:
@@ -207,17 +209,22 @@ func dig_spell(lv: Node, slot: int) -> String:
 func lay(lv: Node, slot: int) -> String:
 	var d := _dead(lv)
 	var at := new_grave(lv)
-	if String(d.state) != "lying" or EarthWaysEarth.gone(lv, hole(lv, at)) < 0.95:
+	if String(d.state) != "lying" or EarthWaysEarth.gone(lv, hole(lv, at)) < DEEP:
 		return EarthWays.word("dead_lay_shallow")
-	_step_back(lv, at)
-	EarthWays.of(lv).close_ground(lv, hole(lv, at), EarthWaysEarth.MAT_EARTH)
+	close_grave(lv, slot, at)
 	d["state"] = "buried"
 	d["by"] = slot
 	d["tick"] = EarthWays.tick_of(lv)
-	var dd := EarthWays.deeds(lv)
-	dd.record(slot, &"Consecrate", {"pos": at, "observers": EarthWays.observers(lv), "los": EarthWays.sight(lv), "magnitude": 0.7, "subkind": "burial"})
 	var k := kin(lv)
-	return EarthWays.word("dead_laid") % (String(dd.store.first_name(k)) if k != 0 else "Somebody")
+	return EarthWays.word("dead_laid") % (String(EarthWays.deeds(lv).store.first_name(k)) if k != 0 else "Somebody")
+
+
+## The earth goes back over whoever lies in it; `slot` is who did it, -1 others than a player.
+func close_grave(lv: Node, slot: int, at: Vector3) -> void:
+	_step_back(lv, at)
+	EarthWays.of(lv).close_ground(lv, hole(lv, at), EarthWaysEarth.MAT_EARTH)
+	if slot >= 0:
+		EarthWays.deeds(lv).record(slot, &"Consecrate", {"pos": at, "observers": EarthWays.observers(lv), "los": EarthWays.sight(lv), "magnitude": 0.7, "subkind": "burial"})
 
 
 ## A crime, and what lay with the dead. `id`: a mound, or "new" (the man the player buried: his kin's to forgive).

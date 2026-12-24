@@ -51,7 +51,7 @@ func play() -> void:
 
 ## The house of 4 x 4 m again and again on one spot of ground: three round a hearth in the open.
 func _found() -> bool:
-	var o := find_ground(20.0, 16.0, 0.5, 66, 70.0)
+	var o := await clear_ground(20.0, 16.0, 0.5, 66, 70.0)
 	if not o.is_finite():
 		ok("PLACE", "there is ground for a place", false, false)
 		return false

@@ -8,7 +8,8 @@ extends RefCounted
 
 const SCHEMA_VERSION := 1
 const FIELDS: Array[String] = ["hearth_x_cm", "hearth_z_cm", "town_serial", "seen_event", "rent_tick", "name_rolls",
-	"raid_event", "raid_tick", "raid_who"]      # a raid still to be met (ValleyHamletRaid); 0 none, and absent in older saves
+	"raid_event", "raid_tick", "raid_who",      # a raid still to be met (ValleyHamletRaid); 0 none, and absent in older saves
+	"fire_event", "fire_tick", "fire_state", "fire_over", "fire_lost", "fire_homes", "fire_house"]      # a fire (ValleyHamletFire), as the raid
 const META := &"lane_dg_hamlet_save"
 const SUB_NAME := "valley_hamlet"
 
@@ -70,6 +71,8 @@ static func make_slot(d: Dictionary) -> Dictionary:
 	var out := {"schema_version": SCHEMA_VERSION}
 	for k: String in FIELDS:
 		out[k] = int(d.get(k, 0))
+	if not (d.get("fallen", []) as Array).is_empty():
+		out["fallen"] = ValleyHamletFallen.to_save(d["fallen"])      # the dead of its raids; absent while there are none
 	return out
 
 
@@ -82,6 +85,9 @@ static func validate(d: Dictionary) -> String:
 			return "%s must be a whole number" % k
 	if int(d.get("seen_event", 0)) < 0 or int(d.get("town_serial", 0)) < 0 or int(d.get("name_rolls", 0)) < 0:
 		return "counts must be >= 0"
+	var bad := ValleyHamletFallen.bad(d.get("fallen", []))
+	if bad != "":
+		return bad
 	return ""
 
 
