@@ -25,7 +25,7 @@ static func _roles(c: PoiCanvas) -> void:
 	Kit.role(c, "rime", "iceblock", "", false, VoxelPalette.Surface.GLASS)
 	Kit.role(c, "deep", "deepice", "glacier", true, VoxelPalette.Surface.GLASS)
 	Kit.role(c, "face", "gill", "fungal_forest", false, VoxelPalette.Surface.SKIN)
-	Kit.role(c, "copper", "terracotta")
+	Kit.metals(c)
 	Kit.role(c, "melt", "capteal", "fungal_forest", false, VoxelPalette.Surface.GLASS)
 
 
@@ -214,7 +214,7 @@ static func _she(c: PoiCanvas, spec: Dictionary, front: int) -> void:
 		for dx in range(-5, 6):
 			var d := dx * dx + dy * dy
 			if d <= 27 and d >= 15:
-				c.fill("gold", c.cx + dx, y + 15 + dy, front - 4, c.cx + dx, y + 15 + dy, front - 4)
+				c.fill("gleam", c.cx + dx, y + 15 + dy, front - 4, c.cx + dx, y + 15 + dy, front - 4)
 	Kit.saint(c, c.cx, front - 2, y, hv, "canvas", "face", "cloth")
 	for i in range(-6, 7):                                                            # frost to her knees, and hanging before her
 		var up := int(1.0 + 4.0 * pow(absf(float(i)) / 6.0, 1.5) + 2.0 * c.h(i, 51))
@@ -223,7 +223,7 @@ static func _she(c: PoiCanvas, spec: Dictionary, front: int) -> void:
 			var hang := int(2.0 + 5.0 * c.h(i, 53))
 			var top := y + hv + 2 - maxi(absi(i) - 3, 0)
 			c.fill("rime", c.cx + i, top - hang, front, c.cx + i, top, front)
-	c.light(Vector3(0.0, 2.2, float(front - c.cz) * S + 0.7), Color("#7ec8ff"), 0.9, 5.5)
+	c.lamp_light("glow", Vector3(0.0, 2.2, float(front - c.cz) * S + 0.7), 0.9, 5.5)
 
 
 ## Stubs and candles on the ledge at her feet and on the floor before it.
@@ -243,8 +243,8 @@ static func _candles(c: PoiCanvas, spec: Dictionary, k: int, kept: bool) -> void
 			Kit.candle(c, c.cx - 1 + q, k, c.gy + 3, 4 + (1 if q == 1 else 0), true)
 		c.fill("melt", c.cx - 3, c.gy + 2, k + 1, c.cx + 3, c.gy + 2, k + 1)
 	if kept:
-		c.light(Vector3(0.0, 1.1, float(k - c.cz) * S + 0.4), Color("#ffb868"), 1.5 if gave or tended else 0.8, 5.0)
-	c.fill("copper", c.cx + 6, c.gy + 3, k + 1, c.cx + 7, c.gy + 3, k + 1)
+		c.lamp_light("lamp", Vector3(0.0, 1.1, float(k - c.cz) * S + 0.4), 1.5 if gave or tended else 0.8, 5.0)
+	c.fill("small", c.cx + 6, c.gy + 3, k + 1, c.cx + 7, c.gy + 3, k + 1)
 
 
 ## Two pairs of hollows knees have melted, one pair older and deeper.

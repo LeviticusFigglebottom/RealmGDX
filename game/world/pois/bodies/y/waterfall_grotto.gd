@@ -153,7 +153,7 @@ static func _hollow(c: PoiCanvas, spec: Dictionary, p: Dictionary) -> void:
 					continue
 			c.clear(i, floor_y, k, i, maxi(c.vy(roof), floor_y), k)
 			c.fill("moss" if Kit.noise(c.seed_v + 35, x, z, 0.5) < 0.62 and z < FACE else "stone2", i, floor_y - 1, k, i, floor_y - 1, k)
-	c.light(Vector3(x0, 1.6, FACE - 0.9), Color("#8fd0e0"), 0.6, 4.0)
+	c.lamp_light("glow", Vector3(x0, 1.6, FACE - 0.9), 0.6, 4.0)
 
 
 ## The stream at the top of each fall: water between stones up to the edge.
@@ -277,7 +277,7 @@ static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
 		for q in 46:
 			var i := c.cx + int((c.h(q, 1) * 2.0 - 1.0) * float(w + 1))
 			var k := c.cz + int((c.h(q, 3) - 0.5) * 9.0)
-			var up := int(pow(c.h(q, 5), 3.0) * 8.0)
+			var up := int(pow(c.h(q, 5), 3.0) * 4.0)
 			c.fill("snow" if q % 4 > 0 else "blue", i, c.gy - 1 + up, k, i + q % 2, c.gy + (1 if q % 3 == 0 else 0) + up, k)
 		return
 	var foam := id.begins_with("foam")

@@ -15,7 +15,7 @@ static func plan(spec: Dictionary) -> Dictionary:
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	Kit.role(c, "tuft", "tuft")
-	Kit.role(c, "copper", "terracotta")
+	Kit.metals(c)
 	Kit.role(c, "pale", "glacierice", "glacier", false, VoxelPalette.Surface.GLASS)
 	var p := plan(spec)
 	var side: float = p["side"]                                    # what lies on the ground is laid before a tree stands over it
@@ -52,7 +52,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		var i := c.cx + int(cos(a) * (r - 1.0))
 		var k := c.cz + int(sin(a) * (r - 1.0))
 		if c.vol.get_voxel(i, top, k) != 0:
-			c.fill("copper", i, top + 1, k, i, top + 1, k)
+			c.fill("small", i, top + 1, k, i, top + 1, k)
 
 
 static func _ground(c: PoiCanvas, spec: Dictionary, r: float) -> void:
@@ -86,13 +86,13 @@ static func _shaft(c: PoiCanvas, spec: Dictionary, r: float, top: int, sides: in
 				continue
 			c.fill("water", i, c.gy - 4, k, i, w, k)
 			if c.h(i, k, 9) < 0.13:
-				c.fill("gold" if c.h(i, k, 11) < 0.35 else "copper", i, w, k, i, w, k)
+				c.fill("gleam" if c.h(i, k, 11) < 0.35 else "small", i, w, k, i, w, k)
 			if gave and absf(d - 3.0) < 0.55:                                              # the ring of the coin just dropped
 				c.fill("pale", i, w, k, i, w, k)
 	if gave:
-		c.fill("gold", c.cx, w, c.cz, c.cx + 1, w, c.cz)
+		c.fill("gleam", c.cx, w, c.cz, c.cx + 1, w, c.cz)
 		c.fill("lamp", c.cx, w, c.cz + 1, c.cx, w, c.cz + 1)
-	c.light(Vector3(0.0, 0.5, 0.0), Color("#8fd8d0"), 0.5, 2.2)
+	c.lamp_light("glow", Vector3(0.0, 0.5, 0.0), 0.5, 2.2)
 
 
 static func _roofed(c: PoiCanvas, spec: Dictionary, p: Dictionary, r: float, top: int) -> void:
@@ -106,11 +106,11 @@ static func _roofed(c: PoiCanvas, spec: Dictionary, p: Dictionary, r: float, top
 	# The windlass, its handle, the rope and the bucket, let down a little way.
 	c.fill("timber", c.cx - w - 1, top + 7, c.cz - 1, c.cx + w + 3, top + 8, c.cz)
 	c.fill("rope", c.cx - 2, top + 6, c.cz - 2, c.cx + 2, top + 9, c.cz + 1)
-	c.fill("iron", c.cx + w + 3, top + 4, c.cz, c.cx + w + 3, top + 8, c.cz)
+	c.fill("metal", c.cx + w + 3, top + 4, c.cz, c.cx + w + 3, top + 8, c.cz)
 	c.fill("timber", c.cx + w + 3, top + 4, c.cz, c.cx + w + 5, top + 4, c.cz)
 	c.fill("rope", c.cx, top + 1, c.cz, c.cx, top + 6, c.cz)
 	Kit.disc(c, c.shade("plank", 5), c.cx, c.cz, 2.0, top - 3, top)
-	Kit.disc(c, c.shade("iron", 5), c.cx, c.cz, 2.3, top - 2, top - 2)
+	Kit.disc(c, c.shade("metal", 5), c.cx, c.cz, 2.3, top - 2, top - 2)
 	c.clear(c.cx - 1, top, c.cz - 1, c.cx + 1, top, c.cz + 1)
 	c.fill("rope", c.cx, top - 1, c.cz, c.cx, top + 1, c.cz)
 	var roof: Object = PoiSetpieceGrammar._symbols()
@@ -139,9 +139,9 @@ static func _arch(c: PoiCanvas, spec: Dictionary, p: Dictionary, r: float, top: 
 	c.fill("dark", c.cx - 1, crown + 2, c.cz + 2, c.cx - 1, crown + 2, c.cz + 2)
 	c.fill("dark", c.cx + 1, crown + 2, c.cz + 2, c.cx + 1, crown + 2, c.cz + 2)
 	c.fill("dark", c.cx, crown, c.cz + 2, c.cx, crown, c.cz + 2)
-	c.fill("iron", c.cx, crown - 7, c.cz, c.cx, crown - 3, c.cz)
-	c.fill("iron", c.cx, crown - 7, c.cz, c.cx + 1, crown - 7, c.cz)
-	c.fill("iron", c.cx + 2, crown - 7, c.cz, c.cx + 2, crown - 6, c.cz)
+	c.fill("metal", c.cx, crown - 7, c.cz, c.cx, crown - 3, c.cz)
+	c.fill("metal", c.cx, crown - 7, c.cz, c.cx + 1, crown - 7, c.cz)
+	c.fill("metal", c.cx + 2, crown - 7, c.cz, c.cx + 2, crown - 6, c.cz)
 	c.add_struct(c.cx - 12, c.cz - 4, c.cx + 12, c.cz + 4, top + 1, crown + 4, 0.8)
 	# The corner of a house, all that is left of whoever drank here; its hearth is green.
 	var s2 := -int(p["side"])
@@ -203,5 +203,5 @@ static func _frog(c: PoiCanvas, spec: Dictionary, r: float, top: int, sides: int
 	var y := top + 1
 	c.fill("tuft", i - 1, y, k - 1, i + 1, y, k + 1)
 	c.fill("tuft", i, y + 1, k - 1, i, y + 1, k)
-	c.fill("gold", i - 1, y + 1, k + 1, i - 1, y + 1, k + 1)
-	c.fill("gold", i + 1, y + 1, k + 1, i + 1, y + 1, k + 1)
+	c.fill("gleam", i - 1, y + 1, k + 1, i - 1, y + 1, k + 1)
+	c.fill("gleam", i + 1, y + 1, k + 1, i + 1, y + 1, k + 1)

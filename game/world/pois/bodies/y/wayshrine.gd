@@ -27,7 +27,7 @@ static func kept(spec: Dictionary) -> bool:
 static func _roles(c: PoiCanvas) -> void:
 	Kit.role(c, "tuft", "tuft")
 	Kit.role(c, "face", "gill", "fungal_forest")
-	Kit.role(c, "copper", "terracotta")
+	Kit.metals(c)
 	Kit.role(c, "chalk", "chalkrock", "chalk_downs")
 	Kit.role(c, "bloom", "bloom", "jungle")
 	Kit.role(c, "litter", "leafdrift", "witchwood")
@@ -89,24 +89,24 @@ static func _floor(c: PoiCanvas, spec: Dictionary, p: Dictionary) -> void:
 
 static func _lamp(c: PoiCanvas, i: int, y: int, k: int, lit: bool, hang := 0) -> void:
 	if hang > 0:
-		c.fill("iron", i, y + 5, k, i, y + 5 + hang, k)
-	c.fill("iron", i - 1, y, k - 1, i + 1, y, k + 1)
+		c.fill("metal", i, y + 5, k, i, y + 5 + hang, k)
+	c.fill("metal", i - 1, y, k - 1, i + 1, y, k + 1)
 	for s: Vector2i in [Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)]:
-		c.fill("iron", i + s.x, y + 1, k + s.y, i + s.x, y + 3, k + s.y)
+		c.fill("metal", i + s.x, y + 1, k + s.y, i + s.x, y + 3, k + s.y)
 	c.fill("lamp" if lit else "char", i, y + 1, k, i, y + 2, k)
 	if lit:
 		for e: Vector2i in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			c.fill("lamp", i + e.x, y + 1, k + e.y, i + e.x, y + 3, k + e.y)
-		c.light(c.at_m(i, y + 2, k + 2), Color("#ffb868"), 1.7, 8.0)
-	c.fill("iron", i - 1, y + 4, k - 1, i + 1, y + 4, k + 1)
-	c.fill("iron", i, y + 5, k, i, y + 5, k)
+		c.lamp_light("lamp", c.at_m(i, y + 2, k + 2), 1.7, 8.0)
+	c.fill("metal", i - 1, y + 4, k - 1, i + 1, y + 4, k + 1)
+	c.fill("metal", i, y + 5, k, i, y + 5, k)
 
 
 ## The saint of the road, with his staff and his own small lantern.
 static func _saint(c: PoiCanvas, i: int, k: int, y: int, hv: int, lit: bool, old: bool) -> void:
 	Kit.saint(c, i, k, y, hv, "bone" if not old else "deadwood", "face" if not old else "stone", "cloth" if not old else "deadwood")
 	c.fill("timber", i + hv / 5 + 1, y, k + 1, i + hv / 5 + 1, y + hv, k + 1)
-	c.fill("gold" if lit else "rust", i + hv / 5 + 1, y + hv * 2 / 3, k + 2, i + hv / 5 + 1, y + hv * 2 / 3 + 1, k + 2)
+	c.fill("gleam" if lit else "rust", i + hv / 5 + 1, y + hv * 2 / 3, k + 2, i + hv / 5 + 1, y + hv * 2 / 3 + 1, k + 2)
 
 
 static func _house(c: PoiCanvas, spec: Dictionary, p: Dictionary, lit: bool) -> int:
@@ -132,11 +132,11 @@ static func _house(c: PoiCanvas, spec: Dictionary, p: Dictionary, lit: bool) -> 
 	for t in hv - 3:
 		var x := c.cx + int(roundf(sin(float(t) * 0.55) * (4.0 - float(t) * 0.2)))
 		c.fill("path", x - 1, y + t, z0 + 1, x + 1, y + t, z0 + 1)
-	Kit.disc(c, c.shade("gold", 1), c.cx, 0, 0.0, 0, 0)
+	Kit.disc(c, c.shade("gleam", 1), c.cx, 0, 0.0, 0, 0)
 	for dy in range(-4, 5):
 		for dx in range(-4, 5):
 			if dx * dx + dy * dy <= 17:
-				c.fill("gold", c.cx + dx, y + hv - 6 + dy, z0 + 1, c.cx + dx, y + hv - 6 + dy, z0 + 1)
+				c.fill("gleam", c.cx + dx, y + hv - 6 + dy, z0 + 1, c.cx + dx, y + hv - 6 + dy, z0 + 1)
 	c.courses("stone", c.cx - 5, y, z0 + 3, c.cx + 5, y + 2, z0 + 8)
 	_saint(c, c.cx, z0 + 5, y + 3, 13, lit, not lit)
 	var roof: Object = PoiSetpieceGrammar._symbols()
@@ -180,8 +180,8 @@ static func _niche(c: PoiCanvas, spec: Dictionary, p: Dictionary, lit: bool) -> 
 	var top := c.gy + 2 + hv
 	for t in 7:
 		c.fill("roof" if Kit.u(spec, 13) < 0.5 else "stone", c.cx - 11 + t * 3 / 2, top + t, z0 - 1 + t / 3, c.cx + 11 - t * 3 / 2, top + t, c.cz + 4 - t / 3)
-	c.fill("iron", c.cx, top + 7, c.cz - 4, c.cx, top + 14, c.cz - 4)
-	c.fill("gold", c.cx - 1, top + 10, c.cz - 4, c.cx + 1, top + 12, c.cz - 4)
+	c.fill("metal", c.cx, top + 7, c.cz - 4, c.cx, top + 14, c.cz - 4)
+	c.fill("gleam", c.cx - 1, top + 10, c.cz - 4, c.cx + 1, top + 12, c.cz - 4)
 	c.add_struct(c.cx - 11, z0 - 2, c.cx + 11, c.cz + 4, c.gy, top + 9, 0.6)
 	# Two low walls curving forward, their caps worn to seats; the ribbons' line runs over one.
 	for s: int in [-1, 1]:
@@ -193,7 +193,7 @@ static func _niche(c: PoiCanvas, spec: Dictionary, p: Dictionary, lit: bool) -> 
 			c.fill_id(c.shade("stone", q / 2, s, 1), i - 1, c.gy, k - 1, i + 2, c.gy + hh / 2, k + 2)
 			c.fill_id(c.shade("stone", q / 2, s, 2), i - 1, c.gy + hh / 2 + 1, k - 1, i + 2, c.gy + hh, k + 2)
 	var sd := int(p["side"])
-	c.fill("iron", c.cx + sd * 9, c.gy + 24, c.cz, c.cx + sd * 13, c.gy + 24, c.cz)
+	c.fill("metal", c.cx + sd * 9, c.gy + 24, c.cz, c.cx + sd * 13, c.gy + 24, c.cz)
 	_lamp(c, c.cx + sd * 13, c.gy + 16, c.cz, lit, 2)
 	Kit.knots(c, Vector3(c.cx - sd * 8, c.gy + 20, c.cz + 2), Vector3(c.cx - sd * 19, c.gy + 13, c.cz + 1), ["canvas", "accent", "web", "cloth"], 5 + (3 if PoiBody.did(spec, "pray") else 0))
 	c.fill("timber", c.cx - sd * 19, c.gy - 2, c.cz + 1, c.cx - sd * 19, c.gy + 14, c.cz + 1)
@@ -263,10 +263,10 @@ static func _gifts(c: PoiCanvas, spec: Dictionary, p: Dictionary, lit: bool, y: 
 	var gave := PoiBody.did(spec, "offer")
 	var fresh := lit and PoiBody.marked(spec, "tended")
 	c.fill("stone2", c.cx - 1, y, k - 1, c.cx + 1, y, k + 1)                      # the bowl
-	c.fill("copper", c.cx, y + (1 if gave else 0), k, c.cx, y + (1 if gave else 0), k)
+	c.fill("small", c.cx, y + (1 if gave else 0), k, c.cx, y + (1 if gave else 0), k)
 	if gave:
-		c.fill("copper", c.cx - 1, y + 1, k, c.cx + 1, y + 1, k + 1)
-		c.fill("gold", c.cx, y + 2, k, c.cx, y + 2, k)
+		c.fill("small", c.cx - 1, y + 1, k, c.cx + 1, y + 1, k + 1)
+		c.fill("gleam", c.cx, y + 2, k, c.cx, y + 2, k)
 	var at: Array[Vector2i] = [Vector2i(-4, 0), Vector2i(4, 1), Vector2i(-3, 1), Vector2i(3, -1), Vector2i(-5, 1)]
 	for q in (5 if fresh or gave else (3 if lit else 2)):
 		Kit.candle(c, c.cx + at[q].x, k + at[q].y, y, 1 + int(c.h(q, 7) * 3.0) + (1 if q == 4 else 0), lit and (fresh or gave or q == 0))
@@ -294,5 +294,5 @@ static func _star_stone(c: PoiCanvas, spec: Dictionary, side: float) -> void:
 				var o := Vector2(a).lerp(Vector2(b), float(t) / 8.0).round()
 				c.fill("chalk", i + int(o.x), c.gy + int(o.y), k - (int(o.y) + 1) / 4 + 1, i + int(o.x), c.gy + int(o.y), k - (int(o.y) + 1) / 4 + 1)
 	for o: Vector2i in st:
-		c.fill("gold" if kept(spec) else "dark", i + o.x, c.gy + o.y, k - (o.y + 1) / 4 + 1, i + o.x, c.gy + o.y, k - (o.y + 1) / 4 + 1)
+		c.fill("gleam" if kept(spec) else "dark", i + o.x, c.gy + o.y, k - (o.y + 1) / 4 + 1, i + o.x, c.gy + o.y, k - (o.y + 1) / 4 + 1)
 	c.hook("act:stars", Vector3(side * 2.4, 0.0, 1.35), PI)

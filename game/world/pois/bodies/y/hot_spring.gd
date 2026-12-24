@@ -92,7 +92,7 @@ static func ground(spec: Dictionary, p: Dictionary, x: float, z: float) -> Array
 				t -= LIP
 				r = "pool"
 			elif Kit.noise(sd + 31, atan2(x - (q["at"] as Vector2).x, z - (q["at"] as Vector2).y) * 4.0, e * 0.25, 0.8) > 0.7:
-				r = "iron"                                              # where it runs over
+				r = "ochre"                                              # where it runs over
 		if t > best and t > 0.02:
 			best = t
 			role = r
@@ -120,7 +120,7 @@ static func _roles(c: PoiCanvas) -> void:
 	Kit.role(c, "bed", "turquoise_shallows", "archipelago")
 	Kit.role(c, "pool", "turquoise_shallows", "archipelago", false, VoxelPalette.Surface.GLASS)
 	Kit.role(c, "green", "capteal", "fungal_forest", false, VoxelPalette.Surface.GLASS)
-	Kit.role(c, "iron", "band_ochre", "badlands")
+	Kit.role(c, "ochre", "band_ochre", "badlands")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
@@ -183,7 +183,7 @@ static func _cone(c: PoiCanvas, spec: Dictionary, p: Dictionary) -> void:
 	var hv := c.vn(1.5 + 0.7 * Kit.u(spec, 9))
 	var base := c.vy(float(q["h"]) - 0.5)
 	c.cone("sinter", c.vi(at.x), c.vk(at.y), base, hv, 8.5, 3.6)
-	c.cone("iron", c.vi(at.x), c.vk(at.y), base + hv - 4, 2, 4.8, 4.4)
+	c.cone("ochre", c.vi(at.x), c.vk(at.y), base + hv - 4, 2, 4.8, 4.4)
 	c.clear(c.vi(at.x) - 1, base + hv - 4, c.vk(at.y) - 1, c.vi(at.x) + 1, base + hv, c.vk(at.y) + 1)
 	c.fill("dark", c.vi(at.x) - 1, base + hv - 5, c.vk(at.y) - 1, c.vi(at.x) + 1, base + hv - 5, c.vk(at.y) + 1)
 	for t in range(0, hv - 2):                                         # the runnel
@@ -225,7 +225,7 @@ static func _cleft(c: PoiCanvas, spec: Dictionary, p: Dictionary) -> void:
 					c.clear(i, c.vy(mouth) - 1, k, i, c.vy(mouth) + 5 - ww, k)
 					c.fill("dark", c.vi(o.x + dir.x * 0.3), c.vy(mouth), c.vk(o.y + dir.y * 0.3), c.vi(o.x + dir.x * 0.3), c.vy(mouth) + 5 - ww, c.vk(o.y + dir.y * 0.3))
 				for y in range(c.vy(0.6), c.vy(mouth) - 1):
-					var r := "pool" if ww < 3 else ("iron" if c.h(w, y / 5) < 0.75 else "sinter")
+					var r := "pool" if ww < 3 else ("ochre" if c.h(w, y / 5) < 0.75 else "sinter")
 					if ww < 6 or c.h(w, 9) < 0.5:
 						c.fill(r, i, y, k, i, y, k)
 			e += 0.0625
@@ -273,7 +273,7 @@ static func _bath(c: PoiCanvas, spec: Dictionary, p: Dictionary) -> void:
 	c.fill("hide", ia + 11, y, w0 + 5, ia + 12, y + 2, w0 + 6)          # a pair of boots under it
 	c.fill("hide", ia + 14, y, w0 + 5, ia + 15, y + 2, w0 + 6)
 	c.fill("lamp", ia + 2, hi - 8, w1, ia + 3, hi - 7, w1)
-	c.light(c.at_m(ia + 3, hi - 8, w1 + 2), Color("#ffb868"), 1.2, 6.0)
+	c.lamp_light("lamp", c.at_m(ia + 3, hi - 8, w1 + 2), 1.2, 6.0)
 	# The rail at its front, steps up to it and to the kerb.
 	var cloths: Array = ["canvas"] if not PoiBody.did(spec, "bathe") else ["canvas", "web"]
 	Kit.rail(c, spec, Vector2(at.x + side * (r.x + 1.0), at.y + r.y - 0.1), Vector2(at.x + side * (r.x + 2.6), at.y + r.y - 0.1), cloths, 1.0)
@@ -300,7 +300,7 @@ static func _pail(c: PoiCanvas, spec: Dictionary, x: float, z: float) -> void:
 	var y := c.vy(Kit.foot(c, spec, x, z))
 	c.disc("plank", c.vi(x), c.vk(z), 2.2, y, y + 3, 4)
 	c.disc("pool", c.vi(x), c.vk(z), 1.2, y + 3, y + 3, 1)
-	c.disc("iron", c.vi(x), c.vk(z), 2.2, y + 1, y + 1, 1)
+	c.disc("ochre", c.vi(x), c.vk(z), 2.2, y + 1, y + 1, 1)
 
 
 # ------------------------------------------------------------------ what moves

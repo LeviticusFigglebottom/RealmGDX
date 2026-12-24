@@ -24,7 +24,7 @@ static func _roles(c: PoiCanvas) -> void:
 	Kit.role(c, "mote", "firefly", "mangrove", true)
 	Kit.role(c, "rank", "karstgreen", "karst", false, VoxelPalette.Surface.GRASS)
 	Kit.role(c, "thread", "mycelium", "fungal_forest")
-	Kit.role(c, "bread", "sandstone")
+	Kit.role(c, "crust", "sandstone")
 	Kit.role(c, "tuft", "tuft")
 	Kit.role(c, "may", "blossom", "blossom_vale", false, VoxelPalette.Surface.LEAF)
 	Kit.role(c, "litter", "leafdrift", "witchwood")
@@ -81,7 +81,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	_log(c, spec, p)
 	for q in 3:                                                                              # by night the ring is lit from within itself
 		var a := TAU * (float(q) + 0.5) / 3.0
-		c.light(_on(c, at + Vector2(sin(a), cos(a)) * (r - 0.3)) + Vector3(0, 0.55, 0), Color("#7ff0c8"), 0.7, 4.5)
+		c.lamp_light("shine", _on(c, at + Vector2(sin(a), cos(a)) * (r - 0.3)) + Vector3(0, 0.55, 0), 0.7, 4.5)
 	Kit.snow(c, func(x: float, z: float) -> bool: return (Vector2(x, z) - at).length() > r + 0.35)
 
 
@@ -184,10 +184,10 @@ static func _crust(c: PoiCanvas, q: Vector2) -> void:
 	var k := c.vk(q.y)
 	var y := c.ground_at(i, k)
 	c.fill("leaf", i - 2, y, k - 1, i + 2, y, k + 2)                                          # on a dock leaf
-	c.fill("bread", i - 1, y + 1, k, i + 1, y + 2, k + 1)
+	c.fill("crust", i - 1, y + 1, k, i + 1, y + 2, k + 1)
 	c.fill("bone", i + 2, y + 1, k, i + 2, y + 1, k + 1)
 	for e: Vector2i in [Vector2i(4, 1), Vector2i(-3, 3), Vector2i(3, 4)]:
-		c.fill("bread", i + e.x, c.ground_at(i + e.x, k + e.y), k + e.y, i + e.x, c.ground_at(i + e.x, k + e.y), k + e.y)
+		c.fill("crust", i + e.x, c.ground_at(i + e.x, k + e.y), k + e.y, i + e.x, c.ground_at(i + e.x, k + e.y), k + e.y)
 
 
 ## A door in the mound's foot: two stones and a lintel, knee high, and a light far in.
@@ -208,7 +208,7 @@ static func _door(c: PoiCanvas, spec: Dictionary, p: Dictionary) -> void:
 	c.fill("stone", i - 5, y + 6, k - 4, i + 5, y + 7, k + 2)
 	c.fill("moss", i - 4, y + 8, k - 4, i + 3, y + 8, k + 1)
 	c.fill("door", i - 3, y, k + 2, i - 3, y + 4, k + 5)                                      # its door, ajar
-	c.light(c.at_m(i, y + 3, k + 3), Color("#ffb868"), 0.8, 3.5)
+	c.lamp_light("lamp", c.at_m(i, y + 3, k + 3), 0.8, 3.5)
 
 
 ## A fallen trunk to sit on, outside, where the birds are: leaves lie on it until somebody sits there.

@@ -31,6 +31,13 @@ static func role(c: PoiCanvas, name: String, group: String, from := "", glow := 
 	c.pal.apply_to(c.vol)
 
 
+## The metals by what they do here: `metal` holds and hangs, `gleam` shines, `small` is small change.
+static func metals(c: PoiCanvas) -> void:
+	c.roles["metal"] = c.g("iron")  # theme-lint: ok (the name of a shade role of _style.json)
+	c.roles["gleam"] = c.g("gold")  # theme-lint: ok (the name of a shade role of _style.json)
+	role(c, "small", "terracotta")
+
+
 ## The first free layer of the land at a column.
 static func land(c: PoiCanvas, spec: Dictionary, i: int, k: int) -> int:
 	return c.gy + int(roundf(PoiBody.land_at(spec, float(i - c.cx) * S, float(k - c.cz) * S) * PoiCanvas.INV))
