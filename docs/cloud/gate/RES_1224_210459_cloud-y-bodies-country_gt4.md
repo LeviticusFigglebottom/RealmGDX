@@ -1,6 +1,6 @@
-# Result 1224_210459_cloud-y-bodies-country_gt4 (part, 21:53 UTC, 1 to come)
+# Result 1224_210459_cloud-y-bodies-country_gt4 (final)
 - branch: claude/cloud-y-bodies-country; run on 61661e52; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 1 pass, 4 not green; SCRIPT ERROR 0
+- 1 pass, 5 not green; SCRIPT ERROR 0
 
 **test_place_bodies, 607 of 644: 35 of the 37 reds are PB13 (as announced), two are PB2, "grows within its bounds", and are sizes, not timings:**
 - `charcoal_burners_clearing`, seed 2: 24650 triangles of wall, the limit is 24000;
@@ -31,6 +31,7 @@ From the tree below, as GT3 found on da4f449c: 4. mod_lint, expected.json stale.
 | data_tools | - | RED (exit 1) | 1729 | 2.2 | 0 | - | 61661e52 |
 | test_place_bodies_stand_part_2 | - | RED (exit 1) | 938 | 4.4 | 0 | 372 | 61661e52 |
 | test_place_bodies_walk | --fixed-fps 60 | PASS | 336 | 2.5 | 0 | - | 61661e52 |
+| test_wild_country_places | - | RED (exit 1) | 615 | 4.0 | 0 | 372 | 61661e52 |
 
 test_place_bodies, the failing lines:
 ```
@@ -104,4 +105,9 @@ FAIL BS0 every kind asked for has a place in this country  [6 of 15]
 test_place_bodies_stand: 54/55 passed
 ```
 
-To come: test_wild_country_places
+test_wild_country_places, the failing lines:
+```
+FAIL WC0 New Journey boots with the country on, and the places plan covers the country  [37 country places { "site": 1, "road": 2, "hamlet": 2, "page": 14, "scenic": 18 } over 0 m of country road (one per 0 m of road; all places: one per 0.10 km2), planned in 3609.9 ms; valley places 13]
+FAIL WC3 a country place behind a rise is not found from there; walked up to, it is (planted fault: ground ignored finds it)  [wp:waterfall_grotto from (8,-155) 81 m faced: { "seen": false, "why": "hidden" }, not found there; walked up: found false; ground ignored: { "seen": true, "why": "clear" }]
+test_wild_country_places: 6/8 passed, 0 skipped
+```
