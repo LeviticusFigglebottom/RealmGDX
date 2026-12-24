@@ -32,7 +32,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	# The captain's: larger, a floor of boards before it, the standard beside.
 	y.draw("tent", c, 0.0, -8.6, 0, {"w": 3.6, "d": 3.6, "h": 2.5})
 	c.bands("plank", c.vi(-1.4), c.gy - 1, c.vk(-6.4), c.vi(1.4), c.gy - 1, c.vk(-5.4), 2)
-	y.draw("banner", c, 2.9, -6.2, 0, {"h": 5.2})
+	y.draw("banner", c, 2.9, -6.2, 0, {"h": 6.4})
 	y.draw("banner", c, -2.9, -6.2, 0, {"h": 3.6})
 	# The cooks: the fire, a pot on three legs, the butts, the wood.
 	y.draw("fire", c, 0.0, 0.5, 0, {"r": 0.8})

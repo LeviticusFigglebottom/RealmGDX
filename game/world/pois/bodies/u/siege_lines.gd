@@ -64,11 +64,14 @@ static func _wicker(c: PoiCanvas, gap: float, side: float, helped: bool) -> void
 		var x := float(i - c.cx) * PoiCanvas.S
 		if absf(x - gap) > 1.0 and (helped or x * side < HALF - 4.2):
 			var y0 := _top(c, i, k)
-			c.fill("bark", i, y0, k, i, y0 + 8, k)
-			for e in range(1, 8):
-				for t in range(0, 8, 1):
-					if (t + e / 2) % 2 == 0:
-						c.fill("timber" if (e + t) % 4 < 2 else "straw", i + e, y0 + t, k, i + e, y0 + t, k)
+			var up := 7 + c.rint(0, 2)
+			for e in range(0, 8):                          # rods round stakes: over one, under the next, row by row
+				var foot := mini(_top(c, i + e, k), y0)
+				for t in range(foot, y0 + up):
+					var stake := e % 4 == 0
+					c.fill("bark" if stake else ("straw" if ((t / 2) + e / 4) % 2 == 0 else "plank"), i + e, t, k, i + e, t, k)
+				if e % 4 == 0:
+					c.fill("bark", i + e, y0 + up, k, i + e, y0 + up + 1, k)
 		i += 8
 
 

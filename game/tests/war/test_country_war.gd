@@ -1,0 +1,151 @@
+extends "res://tests/roadlife/test_region_ride.gd"
+## Cloud U: the places war makes, met in the open country (docs/cloud/u/WAR_PLACES.md). New Journey with the country open; a town of it that is
+## not his home is besieged by the Chronicle's own hosts (SETUP, labelled: war is declared and the hosts made strong, no seed promises it).
+##   CW1  the lines lie before that town, their front away from its walls, and nothing of the kind lay there before
+##   CW2  he comes up to them: their words, the card with the Chronicle's own men and realm; he digs, is paid, and the ditch is longer
+##   CW3  the body stands on the ground, his spot is free, and its watchman is there
+##   CW4  somebody may be told of it: it is among what people in town talk about
+##   CW5  the host sent home (SETUP), the next day the lines are gone, body and all
+## Run: godot --headless --path game --script res://tests/war/test_country_war.gd
+
+const WW := preload("res://tests/war/war_worlds.gd")
+const MEN := 4000
+
+var pl: ValleyPlaces = null
+var town := 0
+
+
+func _run() -> void:
+	OS.set_environment("REALM_REGION", "1")
+	var j := await LJ.begin(self, "country_war")
+	v = j.get("v")
+	var up := bool(j.get("ok", false)) and v.world.region != null and v.world.region.design != null
+	_gate("CW0", up, "New Journey boots the valley with the country open", String(j.get("error", "")))
+	if not up:
+		await _end(j)
+		return
+	v.enable_autosave = false
+	v.world.arrival_timeout_s = 300.0
+	v.session.game_session.config_overrides["travel.encounter_rate"] = 0.0
+	for _i in 10:
+		await physics_frame
+	rl = ValleyLife.of(v).provider("roadlife") as RoadLife
+	pl = ValleyLife.of(v).provider("places") as ValleyPlaces
+	pl.ensure_plan(v)
+	print("  before: %s" % str(_war_rows().map(func(r: Dictionary) -> String: return "%s %s" % [r["id"], r["site"]["story"]])))
+	var before := _of("siege_lines").size()
+	var ch: Object = v.session.chronicle
+	var days := -1
+	for sid: int in rl.net()["sids"]:
+		if sid == int(v.session.active_settlement_id):
+			continue
+		town = sid
+		days = WW.besiege(ch, sid, MEN)
+		if days >= 0:
+			break
+	v.session.sync_all()
+	await _day()
+	var lines := _of("siege_lines")
+	_gate("CW1", days >= 0 and before == 0 and lines.size() >= 1, "SETUP: a town of the country is besieged, and the lines lie before it", "%s after %d days: %s" % [v.session.settlement_name(town), days, str(lines)])
+	if lines.is_empty():
+		await _end(j)
+		return
+	var r: Dictionary = lines.filter(func(q: Dictionary) -> bool: return int(q["site"]["town"]) == town)[0]
+	var at := Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z)
+	var tp: Vector2 = Vector2.ZERO
+	for h: Dictionary in RoadLife.plan_of(v)["hamlets"]:
+		if int(h["settlement_id"]) == town:
+			tp = h["pos"]
+	_gate("CW1", (r["face"] as Vector2).dot((at - tp).normalized()) > 0.95 and at.distance_to(tp) < 220.0, "their front away from its walls", "%.0f m from its middle" % at.distance_to(tp))
+	var heard := (ValleyLife.of(v).provider("rumours") as ValleyRumours).subjects(v).filter(func(s: Dictionary) -> bool: return String(s["id"]) == "place:" + String(r["id"]))
+	_gate("CW4", heard.size() == 1 and String(heard[0]["topic"]) == "host" and int(heard[0]["level"]) == 3, "people in town can speak of it", str(heard))
+
+	await _go(r, at)
+	var id := String(r["id"])
+	var row := WW.row_of(ch, town)
+	var men := 0
+	for p: Dictionary in ch.call(&"get_parties"):
+		if int(p["id"]) == int(row["besieger"]):
+			men = int(p["troops"])
+	var words := LJ.prompt(v)
+	await LJ.press(self, v, &"interact")
+	var ids := Array(LJ.card_ids(v))
+	LJ.press_card(v, "ask")
+	for _i in 4:
+		await process_frame
+	var told := str(_all_words(v.hud_orchestrator.interaction_card)) + " " + str(pl.last_outcome)
+	_gate("CW2", words.contains("siege lines") and ids.has("help") and ids.has("ask") and told.contains("before " + v.session.settlement_name(town)) and told.contains("%d men" % men),
+		"the words and the card say whose men, how many and before which town", "%s | %s | %s" % [words, str(ids), told.left(500)])
+	var up_b := pl.bodies != null and pl.bodies.is_up(id)
+	_gate("CW3", up_b and absf(v.player_actor.global_position.y - v.world.ground_y_at(at.x, at.y)) < 1.0, "the lines stand, and he stands on the ground before them", "up %s, he at %s" % [str(up_b), str(v.player_actor.global_position)])
+	var sig0 := String(pl.bodies.made_of(id).get("sdigest", "")) if up_b else ""
+	var acts := pl.bodies.hooks_of(id, "act:help") if up_b else []
+	if not acts.is_empty():
+		var hp: Vector3 = acts[0]["pos"]
+		await _stand(Vector2(hp.x, hp.z), Vector2(hp.x, hp.z) + (tp - at).normalized())
+	while pl.hour(v) < 9.0 or pl.hour(v) > 16.0:
+		ValleyOrientation.pass_minutes(v, 60)
+		await process_frame
+	var c0 := int(v.session.surfaces.coin_of(v.local_slot))
+	await LJ.press(self, v, &"interact")
+	if LJ.card_ids(v).has("help"):
+		LJ.press_card(v, "help")
+	for _i in 240:
+		await physics_frame
+	var c1 := int(v.session.surfaces.coin_of(v.local_slot))
+	var sig1 := String(pl.bodies.made_of(id).get("sdigest", "")) if pl.bodies.is_up(id) else ""
+	_gate("CW2", c1 == c0 + 8 and sig1 != "" and sig1 != sig0, "a day's digging is paid, and seen in the bank", "purse %d -> %d, outcome %s" % [c0, c1, str(pl.last_outcome).left(300)])
+
+	for p: Dictionary in ch.call(&"get_parties"):          # SETUP: the hosts melt away
+		if String(p.get("kind", "")) == "army":
+			ch.call(&"debug_set_host_troops", int(p["id"]), 40)
+	for _d in 12:
+		await _day()
+		if not bool(WW.row_of(ch, town).get("besieged", false)):
+			break
+	await _day()
+	_gate("CW5", _of("siege_lines").filter(func(q: Dictionary) -> bool: return int(q["site"]["town"]) == town).is_empty() and not pl.bodies.is_up(id), "the siege lifted, the lines are gone, body and all",
+		"besieged %s; %s" % [str(WW.row_of(ch, town).get("besieged")), str(_war_rows().map(func(q: Dictionary) -> String: return String(q["id"])))])
+	await _end(j)
+
+
+func _war_rows() -> Array:
+	return pl.plan_list.filter(func(r: Dictionary) -> bool: return String(r.get("source", "")) == WarPlaces.SOURCE)
+
+
+func _of(poi: String) -> Array:
+	return _war_rows().filter(func(r: Dictionary) -> bool: return r["poi"] == poi)
+
+
+func _day() -> void:
+	ValleyOrientation.pass_minutes(v, 1440)
+	for _i in 4:
+		await physics_frame
+	pl.ensure_plan(v)
+
+
+## Set down in front of it, then the last steps to its spot.
+func _go(r: Dictionary, at: Vector2) -> void:
+	var f: Vector2 = r["face"]
+	await _stand(at + f * 6.0, at)
+	for _i in 400:                                 # its body grows on a worker
+		await physics_frame
+		if pl.bodies != null and pl.bodies.is_up(String(r["id"])):
+			break
+	for s: float in [4.0, 2.0, 0.0]:
+		await _stand(at + f * s, at - f)
+		for _k in 6:
+			await physics_frame
+
+
+static func _all_words(n: Node) -> String:
+	if n is CanvasItem and not (n as CanvasItem).visible:
+		return ""
+	var out := ""
+	if n is Label or n is Button:
+		out = String(n.get(&"text")) + " / "
+	elif n is RichTextLabel:
+		out = (n as RichTextLabel).get_parsed_text() + " / "
+	for c: Node in n.get_children():
+		out += _all_words(c)
+	return out
