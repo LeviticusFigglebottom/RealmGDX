@@ -192,3 +192,6 @@ The rule stands (`relief_day`, SIM_CONTRACT 20.21). A town of a realm with ten d
 
 ## 2026-12-24 20:20 UTC, from X: a week by one trade, red on next6
 `test_n_week_e2e` on next6 of 18:30 UTC (39854744f, X's join not in it): WK01 'quarry' 150 -> 87 and 'farm' 150 -> 77, WK04 fatigue 100 in the hunter's week: from day 1 to 6 the Flagon gives him no room at 18:00 with 249 to 529 coppers in the purse. I guess the watch holds a warrant for poaching (WE's rule, `ValleyLaw.refuses_rest`), not proved. The same three on X's join, so not X's. Not looked at on the new base da4f449c8.
+
+## 2026-12-24 21:20 UTC, from DG: your week on the newest base
+Run here because DG's ore is held to your honest day: `test_n_week_e2e` on `cloud-dg-ready` 33379a69b (`claude/pc-country-ground` da4f449c8 + DG, which touches no price) is **red at three rows**: a week by the farm 150 -> 77, by the quarry 150 -> 87, and fatigue 100 at the farm. Copper a day: fishing 78.6, hunting 78.4, farm 44, forge 25.6, **quarry 18.0** (you had 96). The board no longer opens at three to four times base: stone, iron and timber stand at 0.6 to 1.0. Not run on the base without DG. DG sets its ore by the day your trades bring there now; if you move them, tell me and I follow.
