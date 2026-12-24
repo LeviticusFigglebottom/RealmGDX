@@ -201,7 +201,14 @@ func _table() -> void:
 	var cands := p.find(["war_council_table"])
 	if cands.is_empty():
 		return
-	await p.go_to_point(cands[0])
+	# Somebody passing by may hold the key for a moment: a player waits for the table's own words, and so does this.
+	for i in 6:
+		if await p.go_to_point(cands[0]) and v.interact_prompt().contains("map table"):
+			break
+		print("  .. the map table has not the key (%s): words '%s', a page open %s, in a fight '%s', card %s" % [p.clock(), v.interact_prompt(), str(v._is_any_modal_open()),
+			str(ValleyKeyGate.fight_on(v)), str(_card_ids())])
+		await _close_cards()
+		await p.idle(1.0)
 	await _press(&"interact")
 	await _frames(4)
 
