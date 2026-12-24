@@ -32,6 +32,8 @@ no such suite on this commit
 
 Suites that had no result when the usage limit struck run again here. The branch's newest commit 9e825366 changes one page of docs only, so 6062716f stands for it. test_fight_prompts is not on this branch.
 
+**test_settlement_actors:** not X's. The game's own row holds (seed 4: 0 legs astray); red is the test's planted fault, which finds nothing on that seed. The same row was red on 23 December on batches 2, 4 and 5 (GT5). The test wants another seed.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_settlement_actors | 6062716f | **FAIL** rc=1 | 84 | 2.8 | 0 |
