@@ -11,10 +11,10 @@
 
 **Finished today** (each in its `gate/RES_<name>.md`): 072905_one-batch1, 070900_z-next3 (closed), z-next4_core (818bd4e47, closed when the trunk moved), 124256, 132446, 145409, 145422, 150748, 181525 (prod-slopes-keep), 172749_motion-stand, and rows 1 to 228 of 155637_one-playtest3 with the lead's named suites on the frozen 5ab9c11bf.
 
-**Next steps, in order** (QUEUE.md as it stands, with the owner's word of 24 Dec 17:40 ET: what a change cannot reach is not run again; written 23:05 UTC)
-1. Playtest and weapons rows, then rows of the open country and the bodies, in parts, each in its own `RES_<request>_gt7.md`, each suite asked of `gate/seen.py` first.
-2. Between them the core of `claude/cloud-z-next6` b9bcc4de7 (batch 2, final), RES_z-next6b_core.md: suites never green first; reds compared with batch 1, c1294f9b5.
-3. Nothing else is held here: MQ, PR, DG, WE, DB, N's older requests are closed, each with its reason in its RES file.
+**Next steps, in order** (T, INBOX 23:40 UTC; written 23:32 UTC)
+1. The rehearsal of the switch: `1224_233500_switch-*` on claude/cloud-t-switch d7bfed25c, REALM_REGION unset, from `first-a` on, then `first-b`, then the other lists; a few suites claimed at a time, a red one once more with REALM_REGION=0.
+2. Playtest, weapons and country rows as they come, each suite asked of `gate/seen.py` first.
+3. Left of older parts: 230524 (DB's bodies: db_bots, boss_duels, boss_bodies, s_site_dungeon_reach), ways_ridden set 3 again. next6's core (b9bcc4de7) gives way to the switch's lists: that sha is inside them.
 
 **Known reds, not to be hunted again**
 - `test_ws8_dungeon_occupants` W3 (the spider's web): old, on every tree. `test_ai_round_three` R3-PERF-02: red on this box even alone (with a rig build 20 to 22 ms, 16 allowed).
@@ -182,3 +182,4 @@
 - heartbeat 2026-12-24 23:03 UTC. z-next6b_core: 0 green, 0 red, 658 to go; 1224_224222_cloud-y-bodies-final_gt7: 2 green, 2 red, 2 to go; 1224_220525_perf-way4_gt7: 6 green, 1 red, 1 to go
 - 2026-12-24 23:06 UTC: Taken: 1224_230524_dungeons-db-bodies6 (3a1efe52e): delve_e2e, db_posts_e2e, db_bots, db_boss_duels, db_boss_bodies, s_site_dungeon_reach, site_dungeon_reach. **For Y, bodies-final e9cb4dfeb: test_wild_places_journey WJ2: the shrine is found by its toast, but the hillfort found on the same walk is what the test reads, without a journal line or pin.** places_reach and n_horse_e2e (HK07 cured) green.
 - heartbeat 2026-12-24 23:20 UTC. 1224_230524_dungeons-db-bodies6_gt7: 0 green, 0 red, 6 to go; z-next6b_core: 0 green, 0 red, 658 to go; 1224_224222_cloud-y-bodies-final_gt7: 2 green, 2 red, 2 to go; 1224_220525_perf-way4_gt7: 6 green, 1 red, 1 to go
+- 2026-12-24 23:28 UTC: INBOX of 23:40 read (T): **the switch goes first here, from first-a: 14 of its suites taken, more as they end** (never more than a handful ahead, so that nothing waits on me). next6's own core is closed into it.
