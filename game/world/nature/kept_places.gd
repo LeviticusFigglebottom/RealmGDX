@@ -19,6 +19,7 @@ static func take_up(session: ValleySession, ground: Object) -> void:
 	for p: Vector3 in of_save(session):
 		var moved: bool = bool(ground.call(&"ground_moved_since", p.x, p.z))
 		session.kept_places.append(Vector3(p.x, p.z, BODY_M + (MOVED_M if moved else 0.0)))
+	session.kept_places.append_array(_grounds(session, int(ground.get(&"settlement_id"))))
 
 
 ## Every place in the save where a hero, a horse or a laid-down thing is, in the valley.
@@ -42,6 +43,32 @@ static func of_save(session: ValleySession) -> Array[Vector3]:
 				var mm: Variant = ((things[id] as Dictionary).get("place", {}) as Dictionary).get("mm", [])
 				if mm is Array and (mm as Array).size() == 3:
 					out.append(Vector3(float(mm[0]), float(mm[1]), float(mm[2])) / 1000.0)
+	return out
+
+
+## The ground of what he owns in the valley, [x, z, radius]: the stable his horse is kept in, the plot he bought.
+static func _grounds(session: ValleySession, town: int) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	var home := str(town)
+	var mounts := ValleyMountSave.adapter_of(session)
+	for m: Dictionary in (mounts.restored.values() if mounts != null else []):
+		var at := {}
+		var known: Dictionary = m.get("stables", {})
+		if known.has(home):
+			at = {"pos": Vector3(float(known[home][0]), 0.0, float(known[home][2])) / 1000.0, "yaw": float(known[home][3]) / 1000.0}
+		elif known.is_empty():
+			for h: Dictionary in m.get("horses", []):  # theme-lint: ok (the save's own key)
+				if String(h.get("state", "")) == "stabled":
+					at = ValleyMounts.stable_of_horse(h)
+		if not at.is_empty():
+			var fp := ValleyGroundedProps.footprint_of(String(MountData.stable().get("prop", "belorgard_stable")))
+			var c: Vector3 = Transform3D(Basis(Vector3.UP, float(at["yaw"])), at["pos"]) * Vector3(fp.get_center().x, 0.0, fp.get_center().y)
+			out.append(Vector3(c.x, c.z, fp.size.length() * 0.5))
+	var plots := ValleyHomesteadSave.adapter_of(session)
+	for d: Dictionary in (plots.restored.values() if plots != null else []):
+		if d.has("at") and int(d.get("settlement", 0)) == town:
+			var sz: Array = (ValleyHomestead.cfg().get("plot", {}) as Dictionary).get("size", [13.0, 11.0])
+			out.append(Vector3(float(d["at"][0]) / 1000.0, float(d["at"][2]) / 1000.0, Vector2(float(sz[0]), float(sz[1])).length() * 0.5))
 	return out
 
 

@@ -31,7 +31,8 @@ const _BOARD_FONT := preload("res://fonts/IMFellEnglishSC-Regular.ttf")
 static var _doc := {}
 static var _doc_key := ""
 static var _mutex := Mutex.new()
-static var _prefabs := {}
+static var _prefabs := {}                # "type|seed" -> its piece, the one used longest ago first
+const KEEP_BYTES := 4 * 1048576          # more is let go: a piece is merged into its town, and made again on the worker if one more town asks
 
 
 static func data() -> Dictionary:
@@ -221,7 +222,7 @@ class _Cx:
 	## 2026-12-21: "random stuff everywhere, not even oriented correctly"; it was a drawn spot and a drawn turn near the
 	## house). `sides`: which walls, in the order tried, of "back", "left", "right", "front"; beside a door it keeps its
 	## swing clear. `inside`: the yard it must stay in. True when it stands.
-	func lean(type: String, b: Dictionary, sides: Array, street_m: float, inside: Rect2 = Rect2(), more := 0.0) -> bool:
+	func lean(type: String, b: Dictionary, sides: Array, street_m: float, inside: Rect2 = Rect2(), more := 0.0, past := 0.0) -> bool:
 		var bp: Vector2 = b["pos"]
 		var hl := SettlementPlanner.own_half(b)
 		var fd := SettlementDress._facing(b)
@@ -237,14 +238,15 @@ class _Cx:
 			var h := Vector2(absf(n.y) * pl.x + absf(n.x) * pl.y, absf(n.x) * pl.x + absf(n.y) * pl.y)      # as `put` keeps it
 			var a := Vector2(-n.y, n.x)
 			var gable := side == "left" or side == "right"
-			var room := (hl.y if gable else hl.x) - pl.x
+			var room := (hl.y if gable else hl.x) - pl.x + past      # past: round the corner of the wall
 			if room < 0.0:
 				continue
 			var off := (hl.x if gable else hl.y) + pl.y + gap + more
-			var steps := int(floor(room * 2.0 / 0.75)) + 1
+			var every := 0.75 if past <= 0.0 else 0.375
+			var steps := int(floor(room * 2.0 / every)) + 1
 			var from := int(f() * float(steps))
 			for q in steps:
-				var t := -room + float((from + q) % steps) * 0.75
+				var t := -room + float((from + q) % steps) * every
 				var pos := bp + n * off + a * t
 				pos = Vector2(snappedf(pos.x, 0.125), snappedf(pos.y, 0.125))
 				if side == "front" and absf((pos - (b["door"] as Vector2)).dot(a)) < pl.x + 1.3:
@@ -987,13 +989,13 @@ static func _plot(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 			_never_bare(cx, b, before)
 
 
-## A plot where nothing found its place by the wall still has one small thing, a little further out in its yard: at an angle a
-## house's footprint is kept as upright boxes, which reach past its walls, and a great work's (a mine head's) reach far past them.
+## A plot where nothing found its place by the wall still has one small thing: a little further out, or just round a corner, but
+## never so far off that it stands loose (SettlementAudit: two metres).
 static func _never_bare(cx: _Cx, b: Dictionary, before: int) -> void:
-	for more: float in [0.4, 0.8, 1.3, 1.6, 2.0, 2.4, 3.0, 3.5, 4.0]:
+	for more: float in [0.0, 0.4, 0.8, 1.2, 1.6, 1.8]:
 		for small: String in ["barrels", "crates", "woodpile", "flower_tubs"]:
 			if cx.n_props == before:
-				cx.lean(small, b, ["back", "right", "left", "front"], 0.2, Rect2(), more)
+				cx.lean(small, b, ["back", "right", "left", "front"], 0.2, Rect2(), more, 1.5)
 
 
 ## The worn ground: irregular dirt round each building (in place of the planner's yard rectangle) and along the
@@ -1425,16 +1427,52 @@ static func _prefab(sites: Object, craft: Craft, type: String, sd: int, drawn :=
 	var key := "%s|%d" % [type, sd]
 	_mutex.lock()
 	var pf: Dictionary = _prefabs.get(key, {})
+	if not pf.is_empty():
+		_prefabs.erase(key)                      # used now: to the end of the line
+		_prefabs[key] = pf
 	_mutex.unlock()
 	if pf.is_empty():
 		craft.surfaces_only = true               # merged into its town, never drawn by itself: arrays, no mesh to be read back
 		pf = DressProps.build(craft, type, sd)
 		pf["arrays"] = pf["surfaces"]
 		pf.erase("surfaces")
+		pf["weighs"] = _bytes(pf)
 		_mutex.lock()
 		_prefabs[key] = pf
+		var all := 0
+		for one: Dictionary in _prefabs.values():
+			all += int(one["weighs"])
+		for old: String in _prefabs.keys():
+			if all <= KEEP_BYTES or old == key:
+				break
+			all -= int(_prefabs[old]["weighs"])
+			_prefabs.erase(old)
 		_mutex.unlock()
 	return pf
+
+
+## The bytes of the arrays in `v`.
+static func _bytes(v: Variant) -> int:
+	var n := 0
+	match typeof(v):
+		TYPE_ARRAY:
+			for x: Variant in v:
+				n += _bytes(x)
+			n += (v as Array).size() * 24
+		TYPE_DICTIONARY:
+			for k: Variant in v:
+				n += 48 + _bytes(v[k])
+		TYPE_PACKED_BYTE_ARRAY:
+			n = v.size()
+		TYPE_PACKED_INT32_ARRAY, TYPE_PACKED_FLOAT32_ARRAY:
+			n = v.size() * 4
+		TYPE_PACKED_VECTOR2_ARRAY, TYPE_PACKED_FLOAT64_ARRAY, TYPE_PACKED_INT64_ARRAY:
+			n = v.size() * 8
+		TYPE_PACKED_VECTOR3_ARRAY:
+			n = v.size() * 12
+		TYPE_PACKED_VECTOR4_ARRAY, TYPE_PACKED_COLOR_ARRAY:
+			n = v.size() * 16
+	return n
 
 
 ## A site's share, into `batch` (which RegionSites.build has already given the site's own small props): the dress

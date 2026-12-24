@@ -160,14 +160,21 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 		ad.capture_slot = Callable(self, &"capture_slot")
 	if not p_world.ground_is_another.is_connected(_on_ground):
 		p_world.ground_is_another.connect(_on_ground)
-	if p_world != world or stable.is_empty() or _stale:
+	if ad != null and ad.load_seq != _seen_places:
+		_seen_places = ad.load_seq
+		if _keep_places(ad.restored):
+			_stale = true
+	if p_world != world or (stable.is_empty() and not _no_ground) or _stale:
 		var lt := Time.get_ticks_usec()       # P1 perf round nine: load-trace spans for the parts of the build
 		_clear()
 		_stale = false
 		world = p_world
 		visuals = p_visuals
 		terrain = HorseTerrain.new(world)
+		_no_ground = false
 		_place_stable()
+		if _no_ground:
+			return
 		LoadTrace.add("mounts.stable", lt)
 		lt = Time.get_ticks_usec()
 		_build_master()
@@ -221,6 +228,65 @@ func _exit_tree() -> void:
 	_clear_prompt()
 
 
+var _no_ground := false                # nowhere in this valley was there clear ground for the stable: it has none, and no horses
+
+
+## Who keeps a horse keeps her stable: it stands where his save says, whatever the finder would say today. A save from before the
+## place was written into it (`first_laid`) has it from the horse that stood in her stall, else by the rule it was laid out with.
+var kept_stables := {}                 # settlement id (text) -> [x, y, z in mm, yaw in mrad]
+var _stood := {}                       # the same of every valley built in this journey: a horse got since keeps her stable too
+var first_laid := false
+var _stalled_at := {}                  # the record of a horse that stood in her stall in such a save
+var _seen_places := -1
+
+
+## Takes up the places the last load read. True when the stable may have to stand elsewhere than it does.
+func _keep_places(recs: Dictionary) -> bool:
+	var had := first_laid or not kept_stables.is_empty()
+	kept_stables = {}
+	_stood = {}
+	first_laid = false
+	_stalled_at = {}
+	for slot: Variant in recs:
+		var d: Dictionary = recs[slot]
+		if d.get("stables") is Dictionary:
+			for town: String in d["stables"]:
+				kept_stables[town] = (d["stables"][town] as Array).map(func(v: Variant) -> int: return int(v))
+		elif not (d.get("horses", []) as Array).is_empty() or not (d.get("goods", {}) as Dictionary).is_empty():
+			first_laid = true
+			for h: Dictionary in d.get("horses", []):
+				if String(h["state"]) == "stabled":
+					_stalled_at = h
+	if not kept_stables.is_empty():
+		first_laid = false
+	return had or first_laid or not kept_stables.is_empty()
+
+
+## Where the stable stood in whose right stall horse `h` was saved.
+static func stable_of_horse(h: Dictionary) -> Dictionary:
+	var yaw := ValleyMountSave.horse_yaw(h)
+	var m: Array = (AiVoxelModels.model("stable").get("markers", {}) as Dictionary).get("stall_r", [0, 0, 0])
+	var at := ValleyMountSave.horse_pos(h) - Basis(Vector3.UP, yaw) * (Vector3(float(m[0]), 0.0, float(m[2])) * S)
+	return {"pos": at, "yaw": yaw}
+
+
+## The stable's place in a save from before places were written ({} when nothing of it is known).
+func _as_first_laid(gp: ValleyGroundedProps, spec: Dictionary) -> Dictionary:
+	var want: Vector2 = spec["want"]
+	var rec := gp._place(spec)
+	if rec.is_empty():                       # as it was then: down on the wanted spot, clear or not
+		rec = {"pos": Vector3(want.x, terrain.ground_y(want.x, want.y), want.y), "yaw": 0.0, "footprint": ValleyGroundedProps.footprint_of(spec["id"]), "moved_m": 0.0}
+	if not _stalled_at.is_empty():
+		var was := stable_of_horse(_stalled_at)
+		var at: Vector3 = was["pos"]
+		if Vector2(at.x - rec["pos"].x, at.z - rec["pos"].z).length() > 0.05 or absf(angle_difference(float(was["yaw"]), float(rec["yaw"]))) > 0.01:
+			var y := INF                     # it stands on the lowest ground under it, as every thing the finder places
+			for p: Vector2 in ValleyGroundedProps._samples(rec["footprint"], Vector2(at.x, at.z), float(was["yaw"])):
+				y = minf(y, terrain.ground_y(p.x, p.y))
+			rec = {"pos": Vector3(at.x, y, at.z), "yaw": was["yaw"], "footprint": rec["footprint"], "moved_m": Vector2(at.x, at.z).distance_to(want)}
+	return rec
+
+
 func _place_stable() -> void:
 	var sd := MountData.stable()
 	var want_a: Array = sd.get("want", [13.0, 38.0])
@@ -234,14 +300,25 @@ func _place_stable() -> void:
 	var rec: Dictionary = {}
 	var lt := Time.get_ticks_usec()
 	gp.build(world, visuals)               # they come first, on this ground
-	if gp.world == world:
+	var town := str(world.settlement_id)
+	if _stood.has(town) and owned.values().any(func(d: Dictionary) -> bool: return not d.is_empty()):
+		kept_stables[town] = _stood[town]
+	if kept_stables.has(town):
+		var k: Array = kept_stables[town]
+		rec = {"pos": Vector3(float(k[0]), float(k[1]), float(k[2])) / 1000.0, "yaw": float(k[3]) / 1000.0, "footprint": ValleyGroundedProps.footprint_of(spec["id"])}
+		rec["moved_m"] = Vector2(rec["pos"].x, rec["pos"].z).distance_to(spec["want"])
+	elif gp.world == world and first_laid:
+		rec = _as_first_laid(gp, spec)
+	elif gp.world == world:
+		spec["further"] = [26.0, 60.0, 110.0]      # to the end of the valley: a stable is never stood where it is not clear
 		rec = gp._place(spec)
 	LoadTrace.add("mounts.stable_place", lt)
 	if rec.is_empty():
-		push_warning("ValleyMounts: no clear ground for the stable near %s; standing it there anyway" % spec["want"])
-		var w: Vector2 = spec["want"]
-		rec = {"pos": Vector3(w.x, terrain.ground_y(w.x, w.y), w.y), "yaw": 0.0, "footprint": ValleyGroundedProps.footprint_of(spec["id"]), "moved_m": 0.0}
+		push_warning("ValleyMounts: no clear ground for the stable near %s nor in the whole valley; none stands" % spec["want"])
+		_no_ground = true
+		return
 	var fp: Rect2 = rec["footprint"]
+	_stood[town] = [roundi(rec["pos"].x * 1000.0), roundi(rec["pos"].y * 1000.0), roundi(rec["pos"].z * 1000.0), roundi(wrapf(float(rec["yaw"]), -PI, PI) * 1000.0)]
 	var xf := Transform3D(Basis(Vector3.UP, float(rec["yaw"])), rec["pos"])
 	var mk: Dictionary = AiVoxelModels.model("stable").get("markers", {})
 	stable = {"pos": rec["pos"], "yaw": float(rec["yaw"]), "footprint": fp, "moved_m": float(rec.get("moved_m", 0.0)), "xf": xf}
@@ -1541,6 +1618,8 @@ func capture_slot(slot: int) -> Dictionary:
 	var goods := _book().to_dict(slot) if _book() != null else {}
 	if not goods.is_empty():
 		out["goods"] = goods                 # cloud WE: whose horse he has, saddlebags, his own when she is gone (HorseBook)
+	if not horses.is_empty() or not goods.is_empty():
+		out["stables"] = kept_stables.merged(_stood, true)      # where her stable stands: it is there again after every load
 	return out
 
 
