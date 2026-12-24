@@ -3302,7 +3302,7 @@ func interact_candidates() -> Array:
 	if door.on_step(pos):
 		var e := door.entry()
 		out.append({"id": "door:flagon", "kind": "flagon_door", "pos": _flat_at(e.get("door", pos), pos), "reach": INF, "fixed": true,
-			"bias_deg": FlagonDoor.STEP_BIAS_DEG if _looks_at(e.get("door", pos), pos, fwd) else 0.0})
+			"bias_deg": FlagonDoor.STEP_BIAS_DEG})     # unless he looks at another thing (below)
 	var mouth := SettlementEntrances.nearest(SettlementEntrances.entrances_of(self), pos)     # region on: a dungeon's mouth
 	if not mouth.is_empty():
 		world.prefetch_site_dungeon(int(mouth.get("slot", 0)))   # WIRING.md item 6: its level builds while they walk up
@@ -3355,6 +3355,10 @@ func interact_candidates() -> Array:
 					"pos": dp.stall_front_at(shut, pos.y), "reach": ValleyDeedsPresenter.STALL_REACH_M, "fixed": true,
 					# It only says "closed": anything that answers goes first, but not somebody behind his back when he looks at the stall.
 					"bias_deg": -SHUT_STALL_BIAS_DEG if _looks_at(dp.stall_front_at(shut, pos.y), pos, fwd) else -InteractPick.PRIORITY_DEG})
+	# On the step the key is the door's, whichever way his eyes wander, until another thing in reach is what he looks at.
+	for d: Dictionary in out:
+		if String(d["id"]) == "door:flagon" and not _looks_at(d["pos"], pos, fwd) and out.any(func(c: Dictionary) -> bool: return c != d and _looks_at(c["pos"], pos, fwd) and _flat_at(c["pos"], pos).distance_to(pos) <= float(c.get("reach", 0.0))):
+			d["bias_deg"] = 0.0
 	return out
 
 
