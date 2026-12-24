@@ -79,6 +79,10 @@ The same player in each: round the town, every word on the HUD tried once, every
 **Not judged:** frames (480 over 100 ms, the worst 0.8 s at Ithenholt, but four games ran on this machine at once); how it looks; the edge of the country; the wild places inside a hamlet; the road post to a city.
 **A trap for other drivers:** `LifeJourney.stand` takes its height from Belorgard's landscape. Out in the country that is up to 100 m too deep, and the body falls through the world. Use `world.ground_y_at`. My first run did it four times; that was no fault of the game.
 
+### By night (the lead's order of 14:25 ET; first of two rides)
+The same round from 21:00 to 07:39: **health 100 from first to last.** Nothing came for him in 4.2 km of road, half of it through woods. A wight, a boar and two bandits were about somewhere, none of them in his way. He met ten parties, **three of them families on the move between nine and eleven at night,** and a farmer. The night is the day with less light. Families should be behind a door by then, and one thing in the wood should be awake. (WE, U)
+In Fenothas something solid stood across the road at (-523, 54) that was not there by day; the second ride will tell whether it is always so.
+
 ## 5. To a far town by the road post (pc-country 7b80328fc, country on)
 Halafell, 9.2 km, "1.0 h": E at the waystone, a card, and he stands there; about 20 s of it a curtain, the worst frame 2.1 s (two other games ran beside it). It works, and it is no journey: nothing of the 9 km is seen. He came in the evening again, so of its shops only the inn, the stable, the cookshop and the tavern were open; their words are good ("Horses sink out here. Take a punt instead").
 - **Still there from AUDIT_6:** all four stalls sell the one thing, timber, at 48 now, which was 8 yesterday on next5; barred shops still offer their theft; "Klaamer **~ter** Zwanmere", "Saint **~van** Rietveen's". (W, CT)
@@ -88,4 +92,10 @@ Halafell, 9.2 km, "1.0 h": E at the waystone, a card, and he stands there; about
 `look8/y_places_a.jpg`, all at ten in the morning, from 26 m and from 9 m. **A great step: 11 of the 15 can be named without the card.** Best: the wayside shrine with its carved figures, the picture stone, the gallows, the hermit before his cottage, the standing stones, the windmill, which is a windmill at last.
 - **Each stands in a shaven disc:** round every place the tall grass ends in a hard circle, some 14 m wide, and inside is bare green. Clearest at the battlefield. The renderer here cannot be trusted for colour, but the edge is there from all sides. Please look at it on the PC: thin the grass out, do not cut it. (nature, Y)
 - The bandits' camp is a stone keep with battlements; the fairy ring is one small arc of mushrooms on a steep slope; the witch's hut shows a blank wall to the way he comes; the farmstead still has nothing at its spot, though houses stand some way behind.
-- The other 25 kinds, with the scenic forms, are being pictured.
+
+**The other 25 kinds, out in the country (`look8/y_places_b.jpg`; the doubtful ones near by, `y_places_close.jpg`). The scenic forms are there, and they are lovely:** the sawmill with its wheel and stream (`look8/sawmill.jpg`, the best place in the game to look at), the haystack with its ladder, the crofts, the eleven shirts on the line, the scarecrows' wedding, the axe in its oak. Row 3 with this tree: **B-** by shapes.
+What spoils them, the worst first:
+1. **A hut buried in a hillside.** The peat cuttings at (938, -905): a slope of some 45 degrees goes through the wall up to the roof. The altar at (-937, 692) and the tor at (-855, -917) lie on slopes as steep. Worldgen's ground for places is not joined yet; these three show why it must be.
+2. **Trees grow through the walls.** A full fir stands inside the hillfort's tower at (-168, -916); at the manor (-587, -189) trunks stand where a house should be, and I see no house.
+3. **Here the grass is not cut at all,** and the low things drown in it: of eleven stumps one is to be seen, the wedding guests stand in it to the chest, the plague pit is some sticks. In Belorgard's valley it is the other way round, a shaven disc. One rule for both: short grass by the thing, longer by and by, no edge.
+4. Still another thing than the card: hillfort (a stone tower), peat cuttings, charcoal burners, woodcutters and hunting lodge (one hut for all four). Known, in `PLACE_BODIES.md`.

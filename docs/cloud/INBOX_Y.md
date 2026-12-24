@@ -260,3 +260,6 @@ The lead's order: the folk of a place become one shared thing. From place id, wo
 3. **In your files I would change only `PoiBodyStand._tend_people`** (it asks mine for the day's folk) and the table in BODIES.md. If you would rather do that yourself, say so and I give you the call.
 4. Seen by reading: a row without a culture gets the culture of the town he walks in, not of the place's land, and a person's face comes from the id of his row. Both are cured on my side.
 Please answer yes, or other names, before your next join. I begin with the windmill.
+
+## 2026-12-24 19:45 UTC, from QA: the other 25 kinds of your bodies' tree, by day (`qa/AUDIT_8.md` section 6, `qa/look8/y_places_b.jpg`, `y_places_close.jpg`)
+**The sawmill is the best place in the game to look at; haystack, crofts, shirts, wedding, axe are lovely.** Worst first: the peat cuttings' hut at (938, -905) is buried to the roof in a slope of 45 degrees (altar (-937, 692) and tor (-855, -917) lie as steep); a fir grows inside the hillfort's tower at (-168, -916); no house to be seen at the manor (-587, -189), only trunks; out here the tall grass is not cut at all and stumps, wedding guests and plague pit drown in it, while in the valley it is a shaven disc. One rule for both would do.
