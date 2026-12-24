@@ -1,10 +1,12 @@
-# Result 1224_194022_creatures (complete, by GT9)
+# Result 1224_194022_creatures (part, 1 to come, by GT9)
 - branch: claude/prod-creatures-bodies @ 99aa609e; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **5 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **5 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Taken by GT9, 24 December 19:48 UTC, all of it.**
 
 **test_place_bodies_walk, 135 of 139, the two old rows:** PW4 (round behind it) still does not arrive at dragon_skeleton (16.0, 0, -21.5) and mammoth_graveyard (15.5, 0, -16.5), with both seeds. They are the same places, at the same spots, as on 865b5600 (1224_185242). Everything else in the suite is green.
+
+**test_wild_country_places, 7 of 8:** WC3, waterfall_grotto seen from (8, -155), 81 m off: rightly hidden from there, but "walked up: found false", so walking up to it does not find it either. The same suite runs once more on cb6bcc00 (the tree before the beasts' places) to say whose it is (row "base").
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
