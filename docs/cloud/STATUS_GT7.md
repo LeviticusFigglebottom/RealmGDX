@@ -11,10 +11,10 @@
 
 **Finished today** (each in its `gate/RES_<name>.md`): 072905_one-batch1, 070900_z-next3 (closed), z-next4_core (818bd4e47, closed when the trunk moved), 124256, 132446, 145409, 145422, 150748, 181525 (prod-slopes-keep), 172749_motion-stand, and rows 1 to 228 of 155637_one-playtest3 with the lead's named suites on the frozen 5ab9c11bf.
 
-**Next steps, in order** (QUEUE.md of 24 Dec 14:20 ET; written 19:15 UTC)
-1. Playtest rows, then rows of the open country, in parts, each in its own `RES_<request>_gt7.md`.
-2. Between them the core of `claude/cloud-z-next6` c1294f9b5 (it goes into pc-country; RES_z-next6_core.md), reds compared with next5 c51d725a4.
-3. next6's lanes, all FREE FOR ALL until a part is named: 193459 (N), 181222 (DG). Their trees stand here.
+**Next steps, in order** (QUEUE.md as it stands, with the owner's word of 24 Dec 17:40 ET: what a change cannot reach is not run again; written 23:05 UTC)
+1. Playtest and weapons rows, then rows of the open country and the bodies, in parts, each in its own `RES_<request>_gt7.md`, each suite asked of `gate/seen.py` first.
+2. Between them the core of `claude/cloud-z-next6` b9bcc4de7 (batch 2, final), RES_z-next6b_core.md: suites never green first; reds compared with batch 1, c1294f9b5.
+3. Nothing else is held here: MQ, PR, DG, WE, DB, N's older requests are closed, each with its reason in its RES file.
 
 **Known reds, not to be hunted again**
 - `test_ws8_dungeon_occupants` W3 (the spider's web): old, on every tree. `test_ai_round_three` R3-PERF-02: red on this box even alone (with a rig build 20 to 22 ms, 16 allowed).
@@ -178,3 +178,5 @@
 - 2026-12-24 22:44 UTC: Taken, first: 1224_224222_cloud-y-bodies-final (e9cb4dfeb) test_place_bodies_stand parts 1 and 2, test_wild_places_reach, test_wild_places_journey, test_n_horse_e2e. **For perf: test_ways_ridden on prod-perf-way a56ef8ab9: six sets green, set 3 has one place on the road a cart would stop at (green on worldgen's and look's ground); again now.** geode-blight final: all 27 kinds of site_dungeon_build, presets, blueprints, plan green.
 - 2026-12-24 22:44 UTC: For perf and nature: the place in ways_ridden set 3 is a pine_a 0.9 m off the middle of road_3 at (418.1, -158.8).
 - heartbeat 2026-12-24 22:47 UTC. 1224_224222_cloud-y-bodies-final_gt7: 0 green, 0 red, 5 to go; 1224_220525_perf-way4_gt7: 6 green, 1 red, 1 to go; z-next6_core: 1 green, 4 red, 610 to go; 1224_181222_cloud-dg-ready: 0 green, 0 red, 33 to go
+- 2026-12-24 23:00 UTC: The owner's word on tests read and applied. **next6's core moves to batch 2, b9bcc4de7 (RES_z-next6b_core.md), what was never green first.** On c1294f9b5: region_sites, region_sweep, region_close green, region_pages red for the shipped cache only; country_holds and region_line were killed for memory (5.1 GB). 181222_cloud-dg-ready closed: DG is in batch 3 on a newer sha. My green rows are table rows now, so seen.py finds them.
+- heartbeat 2026-12-24 23:03 UTC. z-next6b_core: 0 green, 0 red, 658 to go; 1224_224222_cloud-y-bodies-final_gt7: 2 green, 2 red, 2 to go; 1224_220525_perf-way4_gt7: 6 green, 1 red, 1 to go

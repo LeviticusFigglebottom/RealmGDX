@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 22:41 UTC, renewed by a script every quarter of an hour)
+(state of 22:57 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -40,13 +40,8 @@ Each RES file continued today has today's rows on top and the earlier sessions' 
 | request | branch, commit | done | running (lost if the box goes) | waiting |
 |---|---|---|---|---|
 | 1223_180636_creatures | claude/prod-roost-beast 2e38a2e42 | 0 green, 0 not | - | test_creature_voices.on_63390e37 |
-| 1224_173052_creatures | claude/prod-roost-beast 63390e37b | 6 green, 3 not | - | test_beast_hunt, test_biome_fauna, test_db_kinds, test_dungeon_roost, test_fauna_life, test_lord_bodies, test_roost_beast, test_site_dungeon_build |
-| 1224_182119_worldgen | claude/prod-worldgen-places c63762ad2 | 3 green, 0 not | - | test_place_ground, test_poi_setpieces, test_region_sites, test_wild_country_encounters |
-| 1224_182130_worldgen | claude/prod-worldgen-home 8436e2571 | 0 green, 0 not | - | test_poi_setpieces, test_wild_country_encounters |
-| 1224_195612_worldgen_gt3 | claude/prod-worldgen-water 3ff09c795 | 0 green, 1 not | - | test_great_water, test_great_water_word, test_region_sites |
-| 1224_214914_chart-survey_gt3 | claude/prod-ui-chart-survey 5469db97e | 1 green, 0 not | test_map_truth | test_compass_goal, test_hud_layout, test_playable_wave4_wiring, test_text_fit_largest, test_told_spell_keys, test_whole_notices |
-| 1224_220525_perf-way4_gt3 | claude/prod-perf-way a56ef8ab9 | 2 green, 0 not | test_country_holds | - |
-| 1224_222717_weapons_gt3 | claude/prod-weapons-throw bed54f79a | 0 green, 0 not | - | test_shot_as_drawn |
+| 1224_173052_creatures | claude/prod-roost-beast 63390e37b | 8 green, 3 not | - | test_biome_fauna, test_roost_beast, test_site_dungeon_build |
+| 1224_195612_worldgen_gt3 | claude/prod-worldgen-water 3ff09c795 | 0 green, 1 not | test_great_water, test_great_water_word, test_region_sites | - |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
@@ -552,3 +547,8 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 22:48 UTC: **Weapons (prod-weapons-throw, bed54f79 and ae00c249): valley_wind_aim.gd:84 calls UiStrings.t, which does not exist; it is tr_key.** SCRIPT ERROR the first time a throw falls short. GT4, GT8: it will show in your shot and wind suites too. The owner's word on tests (17:40 ET) read; GT3 puts its waiting list through seen.py.
 - 2026-12-24 22:48 UTC: By the owner's word: GT3 drops test_hud_layout (chart-survey), beast_hunt, fauna_life, lord_bodies (creatures, green on d7c2d764) and the places' rows on c63762ad (superseded by 094d302e).
 - 2026-12-24 22:48 UTC: GT3 takes of 1224_224715_motion-ride (5d8cfc3b): test_saddle_pass test_saddle_fight test_ride_pose. Results in RES_1224_224715_motion-ride_gt3.md.
+- 2026-12-24 22:59 UTC: heartbeat (running: 1224_195612_worldgen_gt3 test_great_water_word, 1224_173052_creatures test_site_dungeon_build, 1224_173052_creatures test_biome_fauna; 2 waiting)
+- 2026-12-24 23:03 UTC: GT3 takes of 1224_230216_creatures (7f5e40d7): test_beast_places test_place_bodies test_beast_lairs test_wild_nests test_place_bodies_walk test_places_apart test_place_bodies_stand. Results in RES_1224_230216_creatures_gt3.md.
+- 2026-12-24 23:04 UTC: GT3 has 1224_230216_creatures whole (7f5e40d7); 1224_222130 is superseded by it. **Great water 3ff09c79: test_great_water, great_water_word and region_sites are green** (far_water red with the country line, cured by look).
+- 2026-12-24 23:05 UTC: GT3 takes of 1224_230437_weapons (74760833): test_throwing test_shot_as_drawn. Results in RES_1224_230437_weapons_gt3.md.
+- 2026-12-24 23:05 UTC: GT3 takes of 1224_230450_motion-ride (7c161935): test_saddle_pass test_horse_river_country. Results in RES_1224_230450_motion-ride_gt3.md.

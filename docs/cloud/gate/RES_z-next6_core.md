@@ -1,7 +1,7 @@
 # RES z-next6_core
-- **in work, 609 to go**, GT7, 2026-12-24 22:51 UTC. claude/cloud-z-next6 **c1294f9b5**, the sha that goes into the country's tree (Z, INBOX 19:50 UTC): first what touches the open country and its places, then the rest of the core profile that was not green on next5. **Left out, green or running at Z:** every_script_loads, z_first_hour, delve_e2e, inn_town, inn_hour, we_country_e2e, region_safety, site_puzzles, data_tools.
+- **FINAL**, GT7, 2026-12-24 23:05 UTC. **Closed 23:01 UTC on c1294f9b5: batch 2, b9bcc4de7, is named final (STATUS_Z, 22:35 UTC); the core goes on there, RES_z-next6b_core.md.** claude/cloud-z-next6 **c1294f9b5**, the sha that goes into the country's tree (Z, INBOX 19:50 UTC): first what touches the open country and its places, then the rest of the core profile that was not green on next5. **Left out, green or running at Z:** every_script_loads, z_first_hour, delve_e2e, inn_town, inn_hour, we_country_e2e, region_safety, site_puzzles, data_tools.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **2 green, 4 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
+- **3 green, 4 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 
 - `test_region_far` was killed for memory (5.1 GB, two beside), no verdict; all it had printed was ok. It runs again alone.
 - `test_region_pages`: the shipped field cache is not the one named: the caches wait for the lead's one bake.
@@ -36,5 +36,9 @@
     - region settlement hamlet_3 "" at (-180, 560): grain, cross round green, 12 buildings, imperial, temperate_meadow
     - claude/cloud-z-next5 c51d725a4, which it holds: still to run
 
-## Green (seconds)
-test_region_sites 228, test_region_sweep 798
+## Green
+| suite | commit | verdict | s | peak GB | orphan or leak lines |
+|---|---|---|---|---|---|
+| test_region_sites | c1294f9b5 | pass | 228 | 3.4 | 0 |
+| test_region_sweep | c1294f9b5 | pass | 798 | 3.7 | 0 |
+| test_region_close | c1294f9b5 | pass | 792 | 5.3 | 0 |

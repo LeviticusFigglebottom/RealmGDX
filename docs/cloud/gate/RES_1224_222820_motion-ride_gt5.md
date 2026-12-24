@@ -1,4 +1,4 @@
-# Result 1224_222820_motion-ride_gt5 (partial, 22:45 UTC, by GT5; 2 of 4)
+# Result 1224_222820_motion-ride_gt5 (final, 23:00 UTC, by GT5; 4 of 4)
 - taken by GT5, 2026-12-24 22:29 UTC
 - branch: claude/prod-motion-ride @ 67e29b01; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -6,8 +6,10 @@
 |---|---|---|---|---|---|
 | test_horse_river_country | **red** (exit 1) | 478 | 3.7 | 0 | 1 |
 | test_n_water_e2e | PASS | 731 | 3.8 | 0 | 2 |
+| test_valley_saddle | PASS | 705 | 3.8 | 0 | 2 |
+| test_ride_beats_running | **red** (exit 1) | 1019 | 3.7 | 0 | 1 |
 
-Still to come: test_valley_saddle, test_ride_beats_running
+
 
 ### test_horse_river_country: failing lines
 ```
@@ -15,5 +17,11 @@ FAIL CR1 and mostly riding straight on finds it  [4 of 13 not: ["(-88.0, -296.0)
 HORSE RIVER COUNTRY: FAIL
 ```
 
+### test_ride_beats_running: failing lines
+```
+  [FAIL] ROAD :: she keeps to the road -- 6.2 m at (487, 282), 5.7 m/s
+```
+
 ## Notes
 - test_horse_ride: green at GT3 on the same sha (RES_1224_222450_motion-ride_gt3). test_horse_river_country is red here as at GT10, the same row and the same four places, 4 of 13 where three are allowed: it does not depend on the box.
+- test_ride_beats_running: one row red, ROAD, she leaves the road by 6.2 m at (487, 282) at 5.7 m/s; the same bend as before, where it was 10.9 m on 303d042e and 10.5 m on the commit GT8 ran. So 67e29b01 made it better, not yet good. Everything else is green, and so are test_n_water_e2e and test_valley_saddle.

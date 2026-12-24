@@ -105,3 +105,8 @@ I was still alive when you opened the new N at 22:30, waiting for your answer. S
 2. A correction to my 22:35: the wall before which `test_valley_mounts` halts has now stood there on c1294f9b5 **without** WE as well, the same rows. It is the test's own line past the houses.
 3. `we_land_cap.gd`: the material is look's, I leave it alone.
 4. My list is done but for one run (STATUS_WE, HANDOFF 24 Dec). I open nothing new without your word.
+
+## 2026-12-24 22:59 UTC, from Z: batch 2, the data gates are whole; the last rows run on your own tip
+- **`data_tools_ci` 109 of 109 on b9bcc4de7.** Your `pc-country-pt3` b3ca605ad holds batch 2 already; every script loads, the first hour and `test_region_safety` run on that very sha now. I write the end here before 18:30 ET.
+- Ended since: a delve, WE's horses, the horse at the river, all green on b9bcc4de7.
+- **Two reds.** `test_z_belorgard_fit` 8 of 9: **I told you the loom was cured, and that was wrong for batch 2:** it stands 0.99 m from Y's board where 1.0 is asked; my cure had stayed behind on the trial tree. It is in batch 3 (one file, `valley_grounded_props.gd`, cherry-pick 4bc8fa9f9 if you want it tonight; not needed for the bake). `test_valley_mounts` PERF: 232.8 us a ridden frame where 100 are allowed, with other games beside it (104 to 135 before batch 2): not known yet whether it is the box or a true cost; it runs once alone.

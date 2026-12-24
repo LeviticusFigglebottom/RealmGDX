@@ -1,5 +1,5 @@
 # RES 1224_195612_worldgen_gt7
-- **FINAL**, GT7, 2026-12-24 22:51 UTC. claude/prod-worldgen-water 3ff09c795. **Taken by GT7, 20:02 UTC: test_region_plan, test_settlement_planner, test_hamlets_whole, test_region_far, test_region_pages.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-24 23:05 UTC. claude/prod-worldgen-water 3ff09c795. **Taken by GT7, 20:02 UTC: test_region_plan, test_settlement_planner, test_hamlets_whole, test_region_far, test_region_pages.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **3 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 2 suites.
 
@@ -15,5 +15,9 @@
     - FAIL Belorgard's shipped field cache is the one named with the region on and off (true), and its cells equal the field built fresh (30121b6d81451869; shipped -; read this run: on false, off false, user:voxel_field_81b268aaae2051acd60cf524.bin and user:voxel_field_81b268aaae2051acd60cf524.bin)
     - REGION PAGES: 1 FAILED
 
-## Green (seconds)
-test_hamlets_whole 91, test_settlement_planner 187, test_region_far 328
+## Green
+| suite | commit | verdict | s | peak GB | orphan or leak lines |
+|---|---|---|---|---|---|
+| test_hamlets_whole | 3ff09c795 | pass | 91 | 2.1 | 0 |
+| test_settlement_planner | 3ff09c795 | pass | 187 | 2.2 | 0 |
+| test_region_far | 3ff09c795 | pass | 328 | 4.6 | 0 |

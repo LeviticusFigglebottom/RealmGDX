@@ -1,5 +1,5 @@
 # RES 1224_205607_cloud-y-join8_gt7
-- **FINAL**, GT7, 2026-12-24 22:51 UTC. claude/cloud-y-join8 2d5f2a343. **Taken by GT7, 20:57 UTC: test_wild_country_places, test_wild_country_nests, test_wild_scenic_reach, test_wild_places_reach; 21:28 UTC: test_wild_places_change, test_onward_villages.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-24 23:05 UTC. claude/cloud-y-join8 2d5f2a343. **Taken by GT7, 20:57 UTC: test_wild_country_places, test_wild_country_nests, test_wild_scenic_reach, test_wild_places_reach; 21:28 UTC: test_wild_places_change, test_onward_villages.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **3 green, 3 red.** SCRIPT ERROR lines: 1. Orphan or leak lines: 5 suites.
 
@@ -23,5 +23,9 @@
     - FAIL VW8 some days on the same person tells what came of it, once  [Bridge-warden Edwin
     - SCRIPT ERROR: Invalid access to property or key of type 'String' on a base object of type 'Dictionary'.
 
-## Green (seconds)
-test_wild_country_nests 321 (orphans/leak lines), test_wild_scenic_reach 304 (orphans/leak lines), test_wild_places_change 483 (orphans/leak lines)
+## Green
+| suite | commit | verdict | s | peak GB | orphan or leak lines |
+|---|---|---|---|---|---|
+| test_wild_country_nests | 2d5f2a343 | pass | 321 | 4.3 | yes |
+| test_wild_scenic_reach | 2d5f2a343 | pass | 304 | 4.1 | yes |
+| test_wild_places_change | 2d5f2a343 | pass | 483 | 3.7 | yes |

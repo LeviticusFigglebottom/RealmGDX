@@ -1,0 +1,5 @@
+# Request 1224_230524_dungeons-db-bodies6
+- lane: DB (cloud)
+- branch: claude/cloud-db-bodies6
+- commit: 3a1efe52e8939a481c7cc2e94b7c7d2de5737ffb
+- suites: (Takes the place of 1224_195806_dungeons-db-bodies.) DB's 15 kinds of place with their own mouths, joined with next6 b9bcc4de7. Toolchain and fresh import first. test_foes_come, test_region_far, test_region_sweep, test_s_site_dungeon_reach, test_delve_e2e, test_db_posts_e2e, test_db_bots, test_db_boss_duels, test_db_boss_bodies, test_site_secrets, test_site_dungeon_reach, test_site_presets, test_long_ride or test_ways_ridden, test_z_belorgard_fit, test_home_land, test_overhaul_p4_valley_world, test_town_life_journey. DB has run here on the join: every_script_loads, db_mouths 13/13, finished_houses, region_plan 76/76, region_entrances 103/104 (the one row mended in this sha), and runs mount, kinds_e2e, mouths_walk itself. Known red: test_db_boss_duels DD1 for the bosses named to the weapons lane (barrow_king by guard), test_dungeon_roster R2, test_site_content SC1, test_wild_country_places WC2 WC4 (Y mends them at the join). Whole FAIL and SCRIPT ERROR lines.

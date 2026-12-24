@@ -1,5 +1,5 @@
 # RES 1224_201330_dungeons_gt7
-- **FINAL**, GT7, 2026-12-24 22:51 UTC. claude/prod-geode-blight a30b3cc97. **Taken by GT7, 20:15 UTC: test_site_dungeon_plan, test_site_dungeon_build, test_room_blueprints, test_site_kept, test_site_presets.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-24 23:05 UTC. claude/prod-geode-blight a30b3cc97. **Taken by GT7, 20:15 UTC: test_site_dungeon_plan, test_site_dungeon_build, test_room_blueprints, test_site_kept, test_site_presets.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **5 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
@@ -16,5 +16,11 @@
     -   [PASS] [D:lava_depth] same plan same voxel_hash, next seed differs -- 538620b9385c / 2b3632f99a0c
     -   [PASS] [X:lava_depth] fast flood agrees with DungeonWalkability._WalkGrid on reached rooms (level 0) -- whole-volume 15415 ms (195480 cells) vs fast 2333 ms (165210 stands)
 
-## Green (seconds)
-test_site_dungeon_plan 246, test_room_blueprints 183, test_site_dungeon_build:part2 385, test_site_dungeon_build:part3 539, test_site_presets 355
+## Green
+| suite | commit | verdict | s | peak GB | orphan or leak lines |
+|---|---|---|---|---|---|
+| test_site_dungeon_plan | a30b3cc97 | pass | 246 | 2.3 | 0 |
+| test_room_blueprints | a30b3cc97 | pass | 183 | 2.3 | 0 |
+| test_site_dungeon_build -- part2 | a30b3cc97 | pass | 385 | 3.8 | 0 |
+| test_site_dungeon_build -- part3 | a30b3cc97 | pass | 539 | 3.7 | 0 |
+| test_site_presets | a30b3cc97 | pass | 355 | 3.3 | 0 |
