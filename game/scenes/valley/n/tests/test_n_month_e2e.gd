@@ -42,6 +42,7 @@ func sell_all() -> int:
 		if _hs("collect"):
 			shop_cp += purse() - c0
 	var held := {}
+	await _buy_the_rest()
 	if await open("buyer"):
 		if offered("order:take"):
 			var wish: Dictionary = land.slot_state(sl).get("order", {})
@@ -70,6 +71,27 @@ func sell_all() -> int:
 
 
 var orders_kept := 0
+var bought_for := 0
+
+
+## A promise of grain that falls due tonight and has not grown in time (another crop stood on the strip): he buys what is
+## missing at a stall, as anybody with coin in his purse would. It costs him more than the neighbour pays for as much.
+func _buy_the_rest() -> void:
+	var sl := v.local_slot
+	var o: Dictionary = land.slot_state(sl).get("order", {})
+	if int(o.get("taken", 0)) != 1 or String(o["good"]) != "grain" or int(o["until"]) > land._day():
+		return
+	var c0 := purse()
+	v.deeds_presenter.open_stall(int(v.session.deeds.store.person_by_key(&"wendel_marsh")))
+	await _frames(3)
+	for _i in 12:
+		if land._order_have(sl, o) >= int(o["qty"]) or purse() < 60 or not LJ.press_card(v, "buy_grain"):
+			break
+		await _frames(3)
+	LJ.press_card(v, "leave")
+	await _frames(3)
+	bought_for += 1
+	print("      day %d: grain bought for the promise, %d copper; %d of %d" % [day_no, c0 - purse(), land._order_have(sl, o), int(o["qty"])])
 
 
 ## The strip bears what is wanted: grain while a neighbour waits for grain, else what the season offers first.
@@ -408,7 +430,7 @@ func _run() -> void:
 	_ok("MO03", "a wish comes true at least once in %d days while the ladder lasts" % STEP_MAX_DAYS, steps.size() >= 6 and gap <= STEP_MAX_DAYS, "longest wait %d days, %d steps, the last on day %d" % [gap, steps.size(), prev])
 	_ok("MO04", "the work neither dries up nor runs away", last <= first * (1.25 if late_wages == 0 else HANDS_TOP) and last >= first * MONTH_KEEP, "first ten days %d, last ten %d (wages of %d taken off)" % [first, last, late_wages])
 	_ok("MO05", "his own shop pays", shop_cp > 0, "%d copper" % shop_cp)
-	_ok("MO06", "neighbours ask, and most promises are kept", orders_kept >= 3, "%d kept" % orders_kept)
+	_ok("MO06", "neighbours ask, and most promises are kept", orders_kept >= 3, "%d kept, %d of them with grain he had to buy" % [orders_kept, bought_for])
 	print("  hands: %s %s; wages %d, %d measures from the shed; told: %s" % [str(hired), str(brought), wages, shed_goods, " | ".join(land.hands.log_lines)])
 	if OS.get_environment("N_HANDS") != "0":
 		_ok("MO07", "a hand for the land and one for the stall, paid on the day, still with him at the end; each brings in something every week", hired.size() >= 2 and wages > 0 and brought.size() >= 2 and brought.values().all(func(x: int) -> bool: return x >= 3) and (land.hands.rec_of(v.local_slot)["list"] as Array).size() >= 2, "%s, wages %d" % [str(brought), wages])
