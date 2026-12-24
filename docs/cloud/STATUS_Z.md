@@ -12,6 +12,8 @@
 | `claude/cloud-z-next5` | 09fcc1d0a2d2f5fd72e1d88f4d51ffcdb479a039 | `claude/one` 37ceeb025 + WE's 2cd5eee61, no conflict. 2,600 scripts load. `chronicle/` is that of ad56426c. **Closed to new work**; its last rows run (GT7 and I share them), `data_tools_ci` whole runs. The sha for the DLLs is named when they are through |
 | `claude/cloud-z-next6` | 2f63e23b4b1dac0440007bec07af9322cfa2728a | next5 + SP's gauges, T's 2769db13, PR's 8bc56a587, AU's fac4033cf, DB's `cloud-db-content` 26db4862c. 2,723 scripts load. **No other row has run on it yet** |
 
+- **LEAD, THE DLLs can be built now, from `09fcc1d0a2d2f5fd72e1d88f4d51ffcdb479a039` (next5):** `chronicle/`, `gdx/` and `gdx_figure/` are those of ad56426c, on which `chronicle_ci` passed whole; what may still come to next5 are tests and game scripts, never `chronicle/`. The sha for `claude/one` follows when the rows are through.
+- **`data_tools_ci` whole on next5 09fcc1d0a: 102 of 102** (01:20 UTC). Rows green on it so far: every_script_loads, weather_acts, shut_leaf.
 - Settled in next6: the king (DB) and the roster by the world (PR) both go into the barrow; a lurking foe asks for a clear way and for its thread; full shelves keep both lanes' lines, the cheerful ones out of dreadful times.
 - **next6 still wants:** T's newer 046f3f070 (two files conflict), W, X, MQ, CT, N, U, DG, SK, Y, each when it names one sha READY.
 
