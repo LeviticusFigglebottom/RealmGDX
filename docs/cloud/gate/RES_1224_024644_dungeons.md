@@ -1,11 +1,17 @@
-# Result 1224_024644_dungeons (part, 4 to come, 02:59 UTC, by GT8)
+# Result 1224_024644_dungeons (part, 3 to come, 03:05 UTC, by GT8)
 - branch: claude/prod-lord-probe2@f92df76b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
+| REPAIRED_COPY_test_dungeon_roost | 0 | 112 | 0 | 0 |
 | test_dungeon_roost | 0 | 117 | 0 | 0 |
 | test_lord_roofs | 1 | 320 | 40 | 0 |
 | test_roost_beast | 0 | 129 | 0 | 0 |
+
+**REPAIRED_COPY_test_dungeon_roost** (rc=0, 112 s)
+```
+SUMMARY: 20/20 PASS, 0 FAIL
+```
 
 **test_dungeon_roost** (rc=0, 117 s)
 ```
