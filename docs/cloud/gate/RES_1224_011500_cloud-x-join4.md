@@ -1,8 +1,11 @@
-# Result 1224_011500_cloud-x-join4 (part, 16 to come, by GT6)
+# Result 1224_011500_cloud-x-join4 (part, 17 to come, by GT6)
 - branch: claude/cloud-x-join4 @ 41145e8b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 2 red, 16 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
+- **2 pass, 2 red, 17 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
 
 Taken by GT6, 24 December 01:14 UTC, since GT7 has more than 500 rows of next5 before it; it comes after key-looks and chart-survey-b.
+
+- **test_first_ten_minutes TM06:** Marta, the tie partner, says no tie line; Harl and the purse are fine. GT7 had it green on next5 09fcc1d0. It runs on the base next6 2f63e23b now, as the row "base_next6".
+- **test_ws8_dungeon_occupants W3** (the spider's web) is an old red, on every tree (GT7's handoff), if no other row is named below.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
