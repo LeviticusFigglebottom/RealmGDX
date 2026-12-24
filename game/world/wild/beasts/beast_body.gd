@@ -29,6 +29,10 @@ static func grown(kind: String, spec: Dictionary, level := 0) -> Dictionary:
 	var st := {"looted": PoiBody.marked(spec, "looted") or PoiBody.did(spec, "rob"), "cleared": PoiBody.marked(spec, "cleared"),
 		"tended": PoiBody.marked(spec, "tended") or PoiBody.did(spec, "respects"), "read": PoiBody.did(spec, "read"), "wear": float(spec["wear"]),
 		"n": int((spec["marks"] as Dictionary).get("n", -1))}
+	var bj := PoiStyle.biome_json(String(spec["biome"]))
+	var top := PoiStyle.group_hexes(String(((bj.get("palette", {}) as Dictionary).get("roles", {}) as Dictionary).get("top", "grass")), bj)
+	if not top.is_empty():
+		st["land"] = top
 	return BeastPlaces.grow(kind, int(spec["seed"]), func(x: float, z: float) -> float: return PoiBody.land_at(spec, x + o.x, z + o.y) - y0, st, land_of(String(spec["biome"])), level)
 
 

@@ -13,9 +13,9 @@ def mammoth(young=False):
     k.doc = "A mammoth calf: a ball of red wool with a short trunk." if young else \
         "An old mammoth cow: a high domed crown, a hump and a falling back, brown wool to the knee, tusks that go down, out and round again."
     hs, ln, f = (1.16, .86, .93) if young else (1, 1, 1)
-    k.colors.update({"coat": "#54402f", "deep": "#33261d", "light": "#725840", "dust": "#7c5c3c", "mud": "#3c3026", "inner": "#6a5040", "hair": "#4a3626", "rust": "#83582f", "ivory": "#cdbb92", "ivory_deep": "#8f7a54"})
+    k.colors.update({"coat": "#46362a", "deep": "#33261d", "light": "#5e4936", "dust": "#624a34", "mud": "#3c3026", "inner": "#6a5040", "hair": "#4a3626", "rust": "#664629", "ivory": "#cdbb92", "ivory_deep": "#8f7a54"})
     if young:
-        k.colors.update({"coat": "#6e4c30", "deep": "#46301f", "light": "#8c6440", "hair": "#6a4628", "rust": "#a06a38"})
+        k.colors.update({"coat": "#5c422e", "deep": "#46301f", "light": "#73533a", "hair": "#6a4628", "rust": "#7e552f"})
     k.mats["coat"] = {"kind": "hair", "color": "coat"}
     k.mats["skirt"] = {"kind": "hair", "color": "hair"}
     k.finish = dict(getattr(k, "finish", {}) or {}, coat={"grain": .22, "streak": 6, "top": .10, "under": .18, "edge": .05}, skirt={"grain": .30, "streak": 9, "top": .06, "under": .10, "edge": .06})

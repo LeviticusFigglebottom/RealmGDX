@@ -20,6 +20,7 @@ const ASKS := {
 static var _groups: Dictionary = {}
 static var _lock := Mutex.new()
 
+var _ribs := {}                        # the dragon's whole ribs on the left hand: pair -> [points, radii]
 var rests := PackedVector3Array()       # where more of them lie, when there are more
 var land := "temperate"                 # what grows and lies on it: temperate, dry, cold, ash
 
@@ -47,6 +48,8 @@ static func grow(id: String, key: int, p_ground := Callable(), p_state := {}, p_
 	m.state = p_state
 	m.land = p_land
 	m.set_groups(groups())
+	if p_state.has("land"):
+		m.set_groups({"land": p_state["land"]})
 	m.stream(500)
 	m.call("_" + id)
 	m._count(int(p_state.get("n", -1)))
@@ -68,6 +71,11 @@ func _count(left: int) -> void:
 	for i in mini(left - grown.size(), rests.size()):
 		var like: Dictionary = grown[0]
 		beast(String(like["species"]), rests[i], r() * TAU, "crouch" if String(like["species"]) == "wolf" else "rest", "old", rr(0.88, 1.0))
+
+
+## What lies on top of raised ground: the land's own.
+func _top() -> String:
+	return "land" if has("land") else ("turf" if land == "temperate" else _green())
 
 
 func _green() -> String:
@@ -114,7 +122,16 @@ func _dragon_skeleton() -> void:
 				var q := on(p0.x + e * (w + 1.0), z + 0.3, 0.12)
 				curve(q, q + Vector3(e * 2.2, 0.0, rr(-1.4, 1.4)), Vector3(0, 0.75, 0), 0.19, 0.10, "oldbone", 6, 6, 0.12)
 				continue
-			limb(pts, rs, "oldbone", 7, 0.12, 0.7)
+			var rib := PackedVector3Array()
+			var rib_r := PackedFloat32Array()
+			for k in 13:
+				rib.append(_round(pts, float(k) / 12.0))
+				rib_r.append(lerpf(rs[mini(int(float(k) / 12.0 * 5.0), 5)], rs[mini(int(float(k) / 12.0 * 5.0) + 1, 5)], fposmod(float(k) / 12.0 * 5.0, 1.0)) * rr(0.93, 1.07))
+			if e < 0.0:
+				_ribs[i] = [rib, rib_r]
+			limb(rib.slice(0, 9), rib_r.slice(0, 9), "oldbone", 7, 0.14, 0.5)
+			limb(rib.slice(8), rib_r.slice(8), "bonedeep", 7, 0.14, 1.3)
+			mass(on(foot.x, foot.z, 0.02), Vector3(rr(0.42, 0.62), rr(0.12, 0.22), rr(0.36, 0.52)), _top(), 0.35, 0.92, 0.0, 0.9, STONE)
 			_solid(Vector3(p0.x + e * w * 0.90, gy(0, z) + 1.1, z + 0.24), Vector3(0.62, 2.2, 0.36))
 	# haunches and tail
 	var hip: Vector3 = spine.call(z1 - 1.1)
@@ -186,14 +203,29 @@ func _dragon_skeleton() -> void:
 	hooks["use"] = Vector3.ZERO
 	hooks["dig"] = on(1.6, -2.2)
 	hooks["pray"] = on(0.0, z1 + 2.5)
-	var sx := (spine.call(z0 - 1.24) as Vector3).x - wide * 0.86
-	hooks["read"] = on(sx + 1.0, z0 - 1.0)
-	_done(on(1.6, -2.2), on(0.0, z1 + 1.9), Vector3(sx + 0.225, gy(sx, z0 - 1.0) + 1.45, z0 - 1.0), PI * 0.5)
+	var by := 1 if _ribs.has(1) else int(_ribs.keys()[0])
+	var sheet := _rib_face(by, 1.45)
+	var slant := _rib_face(by, 1.85) - _rib_face(by, 1.05)
+	hooks["read"] = on(sheet.x + 0.9, sheet.z)
+	_done(on(1.6, -2.2), on(0.0, z1 + 1.9), sheet, PI * 0.5, atan2(slant.x, slant.y))
+
+
+## The inner face of the `i`th whole rib on his left hand, `h` over the ground.
+func _rib_face(i: int, h: float) -> Vector3:
+	var pts: PackedVector3Array = _ribs[i][0]
+	var rad: PackedFloat32Array = _ribs[i][1]
+	for k in range(4, pts.size() - 1):
+		var lo := pts[k + 1].y - gy(pts[k + 1].x, pts[k + 1].z)
+		var hi := pts[k].y - gy(pts[k].x, pts[k].z)
+		if lo <= h and hi > h:
+			var t := (h - lo) / (hi - lo)
+			return pts[k + 1].lerp(pts[k], t) + Vector3(lerpf(rad[k + 1], rad[k], t) * 0.96, 0, 0)
+	return pts[8]
 
 
 ## What visitors did here in the last days, each at its own thing: `dig` a hole with its heap and the spade left in it, `pray`
 ## a ring of candles with flowers laid in it, `read` a sheet with the rubbing of the marks and the chalk that made it.
-func _done(dig: Vector3, pray: Vector3, sheet: Vector3, face: float) -> void:
+func _done(dig: Vector3, pray: Vector3, sheet: Vector3, face: float, lean := 0.0) -> void:
 	if bool(state.get("looted", false)):
 		patch(dig.x, dig.z, 0.75, 0.6, "hollow", 0.045, 2, 14, 0.25)
 		for i in 9:
@@ -222,10 +254,18 @@ func _done(dig: Vector3, pray: Vector3, sheet: Vector3, face: float) -> void:
 			for k in 4:
 				box(sheet + Vector3(0.0, 0.012, -0.11 + 0.07 * float(k)), Vector3(0.32 - 0.05 * float(posmod(k, 2)), 0.006, 0.018), "char", 0.25)
 		else:                                                  # against the bone: it hangs
-			box(sheet + out * 0.03, Vector3(0.34, 0.5, 0.012), "linen", face, 0.0, 0.0, 1.15)
+			var hang := Basis(Vector3.UP, face) * Basis(Vector3.RIGHT, lean)
+			box(sheet + hang.z * 0.02, Vector3(0.66, 0.86, 0.012), "linen", face, 0.0, lean, 1.15)
 			for k in 5:
-				box(sheet + out * 0.045 + Vector3(0, 0.17 - 0.085 * float(k), 0), Vector3(0.24 - 0.05 * float(posmod(k, 2)), 0.02, 0.008), "char", face)
+				box(sheet + hang.z * 0.032 + hang.y * (0.28 - 0.14 * float(k)), Vector3(0.30 - 0.07 * float(posmod(k, 2)), 0.07, 0.008), "char", face, 0.0, lean)
 		mass(on(sheet.x + out.x * 0.5, sheet.z + 0.35, 0.03 if face != 0.0 else sheet.y - gy(sheet.x, sheet.z)), Vector3(0.05, 0.03, 0.03), "candle", 0.1, 1.2, 0.0, 1.0, STONE)
+
+
+## A point of the curve that runs through all of `pts`, t 0..1.
+func _round(pts: PackedVector3Array, t: float) -> Vector3:
+	var u := clampf(t, 0.0, 1.0) * float(pts.size() - 1)
+	var i := mini(int(u), pts.size() - 2)
+	return pts[i].cubic_interpolate(pts[i + 1], pts[maxi(i - 1, 0)], pts[mini(i + 2, pts.size() - 1)], u - float(i))
 
 
 func _dragon_skull() -> void:
@@ -259,12 +299,10 @@ func _dragon_skull() -> void:
 func _dragon_folk(spine: Callable, z0: float, z1: float, wide: float) -> void:
 	var robbed := bool(state.get("looted", false))
 	for i in 3:                                         # marks cut in rows, on the faces of the lowest ribs by the way in
-		var z := z0 - 1.24 * float(i)
-		var b: Vector3 = spine.call(z)
 		for k in 5:
-			var y := gy(0, z) + 1.1 + 0.16 * float(k)
-			var x := b.x - wide * 0.86
-			box(Vector3(x + 0.19, y, z + 0.22), Vector3(0.02, 0.10, 0.03), "scratch", 0.0, 0.0, rr(-0.5, 0.5))
+			var turn := rr(-0.5, 0.5)
+			if _ribs.has(i):
+				box(_rib_face(i, 1.1 + 0.16 * float(k)), Vector3(0.03, 0.10, 0.03), "scratch", 0.0, 0.0, turn)
 	var al := on(0.0, z1 + 1.0, 0.0)
 	_put(al, 0.0, func() -> void:
 		_block(Vector3(0, 0.38, 0), Vector3(1.7, 0.76, 0.8), 0.05, "stone", 0.4)
@@ -396,7 +434,7 @@ func _wolf_den() -> void:
 			var k := smoothstep(gap, gap + 0.55, absf(x))
 			y *= k
 		return y
-	bank(-hw - 0.4, cz - 3.7, hw + 0.4, cz + 3.4, 0.42 if lod == NEAR else 0.9, h, "turf" if land == "temperate" else _green(), "soil", 0.80)
+	bank(-hw - 0.4, cz - 3.7, hw + 0.4, cz + 3.4, 0.42 if lod == NEAR else 0.9, h, _top(), "soil", 0.80)
 	mouth(on(0, end_z - 0.02, 0.0), 0.0, 1.35, 0.98, "soil", 0.16, 0.8)
 	_solid(on(0, end_z - 0.35, 0.55), Vector3(1.5, 1.1, 0.5))
 	# the root plate, over and behind the mouth, and the trunk going away from it
@@ -514,7 +552,7 @@ func _mammoth_graveyard() -> void:
 			var u := (x - q.x) * cos(along_a) + (z - q.z) * sin(along_a)
 			var w := -(x - q.x) * sin(along_a) + (z - q.z) * cos(along_a)
 			return maxf(0.0, 0.85 * (1.0 - pow(u / 3.0, 2.0) - pow(w / 1.05, 2.0)))
-		bank(q.x - 3.2, q.z - 3.2, q.x + 3.2, q.z + 3.2, 0.5, h, "heath" if land == "cold" else _green(), "peat", 0.86)
+		bank(q.x - 3.2, q.z - 3.2, q.x + 3.2, q.z + 3.2, 0.5, h, _top(), "peat", 0.86)
 	_ivory_camp(on(9.2 * (1.0 if posmod(sd, 2) == 0 else -1.0), 7.0))
 	tufts(0.0, -3.0, 14.5, 12.5, 170, "drygrass", 0.45, "white", 4.0)
 	# they still come: a cow, her daughter and the calf, who touch the bones and go on; the way they take is as old as the place
@@ -630,8 +668,8 @@ func _fossil_bed() -> void:
 		return y if y > 0.05 else 0.0
 	var beds := func(x: float, y: float, z: float) -> String:
 		var yy := y + 0.10 * x * 0.35 + 0.08 * sin(x * 0.7)       # the stripes dip, as all of them do
-		return ["clayrose", "cream", "claygreen", "clayrose", "claybrown", "cream", "claygreen"][posmod(int(floorf(yy / 0.42)), 7)]
-	bank(-9.6, -10.8, 9.6, face + 0.6, 0.45 if lod == NEAR else 0.9, h, "drygrass" if land != "cold" else "heath", "clayrose", 0.93, true, beds)
+		return ["bedrose", "beddust", "bedgreen", "beddust", "bedbrown", "beddust", "bedrose"][posmod(int(floorf(yy / 0.56)), 7)]
+	bank(-9.6, -10.8, 9.6, face + 0.6, 0.55 if lod == NEAR else 1.0, h, _top(), "bedrose", 0.93, true, beds, 0.19 if lod == NEAR else 0.45)
 	# the beast, lying in the slope: each piece set on the face where it is
 	var on_face := func(x: float, up: float) -> Vector3:
 		var z := face - 0.15
@@ -690,7 +728,7 @@ func _fossil_bed() -> void:
 		for q: Vector3 in [Vector3(-1.2, 0, -0.9), Vector3(1.2, 0, -0.9), Vector3(-1.2, 0, 0.9), Vector3(1.2, 0, 0.9)]:
 			limb(PackedVector3Array([q - Vector3(0, 0.2, 0), q + Vector3(0, 2.05 if q.z > 0 else 2.35, 0)]), PackedFloat32Array([0.045, 0.04]), "wood", 5)
 			_solid(q + Vector3(0, 1.0, 0), Vector3(0.16, 2.0, 0.16))
-		cloth(Vector3(-1.45, 2.38, -1.1), Vector3(1.45, 2.38, -1.1), Vector3(1.5, 2.02, 1.2), Vector3(-1.5, 2.02, 1.2), "linen", -0.12, 8, 0.12)
+		cloth(Vector3(1.45, 2.38, -1.1), Vector3(-1.45, 2.38, -1.1), Vector3(-1.5, 2.02, 1.2), Vector3(1.5, 2.02, 1.2), "linen", -0.12, 8, 0.12)
 		box(Vector3(0, 0.76, 0.1), Vector3(1.7, 0.06, 0.8), "plank")
 		for e: float in [-0.75, 0.75]:
 			box(Vector3(e, 0.37, 0.1), Vector3(0.08, 0.74, 0.6), "wood")
@@ -752,7 +790,7 @@ func _monster_lair() -> void:
 		if z > end_z:
 			y *= smoothstep(1.35, 2.15, absf(x))
 		return y
-	bank(-hw - 0.4, cz - 3.7, hw + 0.4, cz + 4.0, 0.5 if lod == NEAR else 1.0, h, "heath" if land == "cold" else ("turf" if land == "temperate" else _green()), "soil", 0.80)
+	bank(-hw - 0.4, cz - 3.7, hw + 0.4, cz + 4.0, 0.5 if lod == NEAR else 1.0, h, _top(), "soil", 0.80)
 	mouth(on(0, end_z - 0.02), 0.0, 2.9, 2.05, "stone", 0.22, 1.5)
 	_solid(on(0, end_z - 0.6, 1.1), Vector3(3.0, 2.2, 0.6))
 	# the slab that makes the roof, on two that hold it
@@ -760,7 +798,8 @@ func _monster_lair() -> void:
 		mass(on(e * rr(1.95, 2.2), end_z + 0.35, 1.05), Vector3(0.62, 1.5, 0.85), "stone", 0.34, 0.95, 0.0, 0.9, STONE, -0.9, "moss", 0.62)
 		_solid(on(e * 2.05, end_z + 0.35, 1.0), Vector3(1.0, 2.2, 1.4))
 	_put(on(0.1 * s, end_z + 0.25, 2.65), 0.06 * s, func() -> void:
-		_block(Vector3(0, 0, 0), Vector3(5.4, 0.85, 3.0), 0.0, "stone", 0.75, 0.10 * s))
+		mass(Vector3(0, 0.05, 0), Vector3(3.0, 0.66, 1.75), "stone", 0.30, 0.95, 0.0, 0.95, STONE, -0.5, "moss", 0.80)
+		mass(Vector3(-1.5 * s, -0.12, 0.5), Vector3(1.3, 0.46, 1.1), "stone", 0.34, 0.88, 0.0, 0.9, STONE, -0.6, "moss", 0.85))
 	for i in 9:
 		var a := rr(0.0, TAU)
 		var q := Vector3(cos(a) * rr(3.6, 5.6), 0, cz + 1.0 + sin(a) * 3.4)
@@ -776,19 +815,37 @@ func _monster_lair() -> void:
 	for i in 3:
 		var a: float = [0.35, 2.55, -0.25][i]
 		var o := on(cos(a) * 5.7 * s, 0.4 + sin(a) * 3.8, -0.15)
-		var top := rr(3.6, 5.4)
-		var lean := Vector3(rr(-0.3, 0.3), 0, rr(-0.3, 0.3))
-		limb(PackedVector3Array([o, o + Vector3(0, 0.55, 0)]), PackedFloat32Array([0.34, 0.27]), "bark", 8, 0.15)
-		limb(PackedVector3Array([o + Vector3(0, 0.55, 0), o + Vector3(0, 1.3, 0) + lean * 0.3, o + Vector3(0, 2.0, 0) + lean * 0.45]), PackedFloat32Array([0.23, 0.19, 0.22]), "wood", 8, 0.08)
-		limb(PackedVector3Array([o + Vector3(0, 2.0, 0) + lean * 0.45, o + Vector3(0, top * 0.8, 0) + lean * 0.8, o + Vector3(0, top, 0) + lean]), PackedFloat32Array([0.25, 0.19, 0.05]), "bark", 8, 0.18)
-		for k in 6:
+		var snapped := i == 1
+		var top := rr(3.0, 3.8) if snapped else rr(6.2, 7.8)
+		var lean := Vector3(rr(-0.4, 0.4), 0, rr(-0.4, 0.4))
+		var up := func(y: float) -> Vector3: return o + Vector3(0, y, 0) + lean * pow(y / top, 1.4) + Vector3(0.07 * sin(y * 2.1 + float(i)), 0, 0.07 * cos(y * 1.7))
+		limb(PackedVector3Array([o, up.call(0.25), up.call(0.6)]), PackedFloat32Array([0.44, 0.30, 0.26]), "bark", 9, 0.22, 0.8)
+		limb(PackedVector3Array([up.call(0.55), up.call(0.95), up.call(1.4), up.call(1.8), up.call(2.05)]), PackedFloat32Array([0.225, 0.19, 0.175, 0.195, 0.215]), "wood", 9, 0.10)
+		if snapped:                                            # leaned on once too often
+			limb(PackedVector3Array([up.call(2.0), up.call(2.6), up.call(top)]), PackedFloat32Array([0.25, 0.23, 0.19]), "bark", 9, 0.2, 0.4)
+			for k in 7:
+				var b := TAU * float(k) / 7.0
+				var q: Vector3 = up.call(top) + Vector3(cos(b), 0, sin(b)) * 0.12
+				curve(q - Vector3(0, 0.1, 0), q + Vector3(cos(b) * 0.05, rr(0.2, 0.6), sin(b) * 0.05), Vector3.ZERO, 0.06, 0.008, "wood", 4, 2)
+			var fell: Vector3 = up.call(top - 0.1)
+			var tip := on(o.x + 1.6 * signf(o.x), o.z - 2.4, 0.22)
+			limb(PackedVector3Array([fell, fell.lerp(tip, 0.5) + Vector3(0, 0.1, 0), tip]), PackedFloat32Array([0.18, 0.13, 0.05]), "bark", 7, 0.2)
+			for k in 5:
+				var q := fell.lerp(tip, 0.45 + 0.11 * float(k))
+				curve(q, q + Vector3(rr(-0.8, 0.8), rr(0.1, 0.8), rr(-0.6, 0.3)), Vector3.ZERO, 0.05, 0.01, "dead", 4, 2)
+		else:
+			limb(PackedVector3Array([up.call(2.0), up.call(3.2), up.call(4.6), up.call(top)]), PackedFloat32Array([0.25, 0.20, 0.13, 0.05]), "bark", 9, 0.16, 0.4)
+			for k in 5:
+				var y := lerpf(0.52, 0.86, float(k) / 4.0) * top
+				var b := TAU * float(k) * 0.38 + r()
+				var e: Vector3 = up.call(y) + Vector3(cos(b), 0.55, sin(b)) * rr(0.9, 1.5)
+				bough(up.call(y), e, 0.08, 0.025, "bark", 5, -0.1, 3)
+				crown(e, Vector3(1.0, 0.72, 1.0) * rr(0.9, 1.2), "leaf" if land != "cold" else "needlegreen" if has("needlegreen") else "leaf", 5.0, 0.30)
+			crown(up.call(top - 0.3), Vector3(1.35, 1.0, 1.35), "leaf", 5.0, 0.30)
+		for k in 9:                                            # what their tusks did to it
 			var b := r() * TAU
-			var y := rr(0.7, 1.8)
-			box(o + Vector3(cos(b) * 0.215, y, sin(b) * 0.215) + lean * (y / top), Vector3(0.03, rr(0.2, 0.45), 0.03), "gnawed", -b, rr(-0.3, 0.3))
-		for k in 3:
-			var y := rr(0.6, 0.95) * top
-			var b := r() * TAU
-			curve(o + Vector3(0, y, 0) + lean * 0.8, o + Vector3(cos(b) * 0.9, y + rr(0.2, 0.7), sin(b) * 0.9) + lean * 0.8, Vector3.ZERO, 0.07, 0.015, "dead", 5, 2)
+			var y := rr(0.75, 1.85)
+			box((up.call(y) as Vector3) + Vector3(cos(b), 0, sin(b)) * 0.185, Vector3(0.03, rr(0.2, 0.45), 0.03), "gnawed", -b, rr(-0.3, 0.3))
 		_solid(o + Vector3(0, 1.4, 0), Vector3(0.5, 2.8, 0.5))
 	# the cart that did not get past
 	_put(on(4.3 * s, 2.6), 0.9 * s, func() -> void:
@@ -838,7 +895,7 @@ func _bone_pit() -> void:
 		var open := smoothstep(0.42, 0.95, absf(a) + 0.10 * sin(x * 2.0))
 		var y := high * open * pow(maxf(0.0, 1.0 - pow((d - 5.0) / 2.15, 2.0)), 0.75) * (0.86 + 0.18 * sin(a * 3.0 + float(posmod(sd, 7))))
 		return y if y > 0.04 else 0.0
-	bank(-9.0, -12.4, 9.0, 3.4, 0.5 if lod == NEAR else 1.0, h, "ash" if land == "ash" else _green(), "soil", 0.84)
+	bank(-9.0, -12.4, 9.0, 3.4, 0.5 if lod == NEAR else 1.0, h, _top(), "soil", 0.84)
 	patch(0.0, -3.6, 3.7, 3.9, "trodden", 0.03, 5, 30, 0.2)
 	patch(0.0, -5.2, 2.5, 2.0, "soil", 0.045, 4, 24, 0.35, 0.7)
 	# the heap: three ages of it

@@ -90,16 +90,16 @@ func joint(at_p: Vector3, dir: Vector3, size: float, blade: float, role := "oldb
 
 ## Ground raised over the ground: a grid of `cell` metres where `h.call(x, z)` answers more than nothing. Its steep faces are
 ## earth, what lies level wears `top`; a man walks on it. `beds`: (x, y over the ground, z) -> role, for earth laid down in stripes.
-func bank(x0: float, z0: float, x1: float, z1: float, cell: float, h: Callable, top: String, side: String, steep := 0.72, walk := true, beds := Callable()) -> void:
+func bank(x0: float, z0: float, x1: float, z1: float, cell: float, h: Callable, top: String, side: String, steep := 0.72, walk := true, beds := Callable(), cell_z := 0.0) -> void:
 	var nx := maxi(1, int(ceilf((x1 - x0) / cell)))
-	var nz := maxi(1, int(ceilf((z1 - z0) / cell)))
+	var nz := maxi(1, int(ceilf((z1 - z0) / (cell_z if cell_z > 0.0 else cell))))
 	var pts := PackedVector3Array()
 	var hs := PackedFloat32Array()
 	for j in nz + 1:
 		for i in nx + 1:
 			var edge := i == 0 or j == 0 or i == nx or j == nz
 			var x := x0 + (x1 - x0) * float(i) / float(nx) + (0.0 if edge else (VoxelVolume.hash3(i, j, sd + 3) - 0.5) * cell * 0.42)
-			var z := z0 + (z1 - z0) * float(j) / float(nz) + (0.0 if edge else (VoxelVolume.hash3(i, j, sd + 4) - 0.5) * cell * 0.42)
+			var z := z0 + (z1 - z0) * float(j) / float(nz) + (0.0 if edge else (VoxelVolume.hash3(i, j, sd + 4) - 0.5) * (cell_z if cell_z > 0.0 else cell) * 0.42)
 			var y := 0.0 if edge else float(h.call(x, z))
 			hs.append(y)
 			pts.append(on(x, z, y if y > 0.0 else -0.12))
@@ -122,13 +122,26 @@ func bank(x0: float, z0: float, x1: float, z1: float, cell: float, h: Callable, 
 					nm = -nm
 				var hh := VoxelVolume.hash3(i * 2 + int(t[0]), j * 3 + int(t[2]), sd + 13)
 				var level := nm.y > steep + (hh - 0.5) * 0.12
-				var pm := (p0 + p1 + p2) / 3.0
-				var cc := col(top if level or not beds.is_valid() else String(beds.call(pm.x, pm.y - gy(pm.x, pm.z), pm.z)), hh, 0.86 + 0.24 * hh) if level or beds.is_valid() else col(side, hh, 0.86 + 0.24 * hh)
-				cc.a = clampf(0.55 + 0.45 * nm.y, 0.4, 1.0)
-				tri(p0, p1, p2, nm, cc, cc, cc, Vector3.ZERO, STONE, Vector2(p0.x, p0.z))
+				var cc := col(top if level else side, hh, 0.93 + 0.13 * hh)
+				var ca := cc
+				var cb := cc
+				var cd := cc
+				if beds.is_valid() and not level:                  # each corner wears the bed it lies in: stripes, not tiles
+					ca = _bed(beds, p0)
+					cb = _bed(beds, p1)
+					cd = _bed(beds, p2)
+				var open := clampf(0.55 + 0.45 * nm.y, 0.4, 1.0)
+				ca.a = open
+				cb.a = open
+				cd.a = open
+				tri(p0, p1, p2, nm, ca, cb, cd, Vector3.ZERO, STONE, Vector2(p0.x, p0.z))
 				if walk:
 					for w: Vector3 in [p0, p2, p1] if (p1 - p0).cross(p2 - p0).y > 0.0 else [p0, p1, p2]:
 						faces.append(w.rotated(Vector3.UP, turn_y) + org)
+
+
+func _bed(beds: Callable, p: Vector3) -> Color:
+	return col(String(beds.call(p.x, p.y - gy(p.x, p.z), p.z)), 0.4, 0.97 + 0.06 * VoxelVolume.hash3(int(p.x * 9.0), int(p.z * 9.0), sd))
 
 
 ## A way in: a hole with nothing to be seen in it, `w` wide and `h` high, standing at `at_p` and looking along `yaw` (0: +z),
@@ -200,10 +213,51 @@ func clay(o: Vector3, prof: PackedVector2Array, flutes: int, cut: float, lean: V
 				tri(f[0], f[1], f[2], nm, cc, cc, cc, Vector3.ZERO, STONE, Vector2(o.x, o.z))
 
 
-## The way they come and go: earth trodden through the grass from `a` to `b`, wandering, and prints in it.
+## The land's own shade where the place lies (role `land`, told by whoever grows it), else its grass.
+func _land_c(h: float, k := 1.0) -> Color:
+	return col("land" if has("land") else "grass", h, k)
+
+
+## Ground worn or laid bare: its rim wanders in and out in bays, the bare shade gives way to the land's own over the last third, and
+## the edge itself goes under the grass. No hard line anywhere. (ScenicKit's own ends in a star.)
+func patch(x: float, z: float, rx: float, rz: float, role: String, lift := 0.03, rings := 4, sides := 30, rough := 0.16, tone := 1.0) -> void:
+	rings = maxi(rings, 3) + 2
+	sides = maxi(sides, 16) if maxf(rx, rz) < 1.2 else maxi(sides, 36)
+	if lod != NEAR:
+		sides = sides / 2
+	var p1 := VoxelVolume.hash3(int(x * 9.0), int(z * 9.0), sd + 51) * TAU
+	var p2 := VoxelVolume.hash3(int(x * 7.0), int(z * 5.0), sd + 52) * TAU
+	var p3 := VoxelVolume.hash3(int(x * 5.0), int(z * 7.0), sd + 53) * TAU
+	var pts := PackedVector3Array()
+	var cs := PackedColorArray()
+	for k in rings + 1:
+		var d := float(k) / float(rings) * 1.18
+		for i in sides:
+			var a := TAU * float(i) / float(sides)
+			var bay := 1.0 + rough * (0.95 * sin(a * 2.0 + p1) + 0.65 * sin(a * 3.0 + p2) + 0.45 * sin(a * 7.0 + p3))
+			var q := on(x + cos(a) * rx * d * bay, z + sin(a) * rz * d * bay, lift)
+			var h := VoxelVolume.hash3(i if k > 0 else 0, k, sd + 29)
+			var bare := clampf((1.0 - d) / 0.36 + 0.30 + (h - 0.5) * 0.7, 0.0, 1.0)
+			if k == rings:
+				q.y = gy(q.x, q.z) - 0.03
+				bare = 0.0
+			var cc := _land_c(h, 0.96 + 0.08 * h).lerp(col(role, h, tone * (0.92 + 0.14 * VoxelVolume.hash3(i, k + 3, sd))).lerp(col(role, 0.5, tone), 0.4), bare)
+			cc.a = 1.0
+			pts.append(q)
+			cs.append(cc)
+	for k in rings:
+		for i in sides:
+			var i2 := posmod(i + 1, sides)
+			var q: Array[int] = [k * sides + i, k * sides + i2, (k + 1) * sides + i2, (k + 1) * sides + i]
+			tri(pts[q[0]], pts[q[1]], pts[q[2]], Vector3.UP, cs[q[0]], cs[q[1]], cs[q[2]], Vector3.ZERO, STONE, Vector2.ZERO)
+			tri(pts[q[0]], pts[q[2]], pts[q[3]], Vector3.UP, cs[q[0]], cs[q[2]], cs[q[3]], Vector3.ZERO, STONE, Vector2.ZERO)
+
+
+## The way they come and go: earth trodden through the grass from `a` to `b`, wandering, worn bare in the middle and lost in the
+## grass at its rims and its far end, with prints in it.
 func path(a: Vector3, b: Vector3, w: float, role := "trodden", bend := 1.2, prints := 0.0) -> void:
 	var pts := PackedVector3Array()
-	var n_s := maxi(4, int(a.distance_to(b) / 0.8))
+	var n_s := maxi(6, int(a.distance_to(b) / 0.55))
 	var out := (b - a).cross(Vector3.UP).normalized()
 	var ph := r() * TAU
 	for i in n_s + 1:
@@ -211,24 +265,27 @@ func path(a: Vector3, b: Vector3, w: float, role := "trodden", bend := 1.2, prin
 		var q := a.lerp(b, t) + out * sin(t * PI) * sin(t * 4.0 + ph) * bend
 		pts.append(on(q.x, q.z, 0.0))
 	paths.append(pts)
-	var last_l := Vector3.ZERO
-	var last_r := Vector3.ZERO
+	var rows: Array = []
 	for i in pts.size():
+		var t := float(i) / float(pts.size() - 1)
 		var d := (pts[mini(i + 1, pts.size() - 1)] - pts[maxi(i - 1, 0)])
 		var o := Vector3(d.z, 0, -d.x).normalized()
-		var fade := 1.0 - 0.55 * float(i) / float(pts.size() - 1)
-		var l := pts[i] + o * w * 0.5 * fade * rr(0.75, 1.2)
-		var q := pts[i] - o * w * 0.5 * fade * rr(0.75, 1.2)
-		l.y = gy(l.x, l.z) + 0.025
-		q.y = gy(q.x, q.z) + 0.025
-		if i > 0:
-			var c0 := col(role, r(), rr(0.92, 1.06))
-			quad(last_l, last_r, q, l, Vector3.UP, c0)
-		last_l = l
-		last_r = q
-		if prints > 0.0 and i > 0:
+		var worn := smoothstep(0.0, 0.06, t) * (1.0 - smoothstep(0.55, 1.0, t)) * (0.78 + 0.3 * VoxelVolume.hash3(i, 5, sd + 71))
+		var row: Array = []
+		for k: Array in [[-1.05, 0.0, -0.03], [-0.5, 0.75, 0.018], [0.0, 1.0, 0.024], [0.5, 0.75, 0.018], [1.05, 0.0, -0.03]]:
+			var q := pts[i] + o * w * (float(k[0]) * rr(0.8, 1.15) + 0.12 * sin(t * 23.0 + ph))
+			q.y = gy(q.x, q.z) + float(k[2])
+			var h := r()
+			row.append([q, _land_c(h, 0.96 + 0.08 * h).lerp(col(role, h, rr(0.94, 1.05)), clampf(float(k[1]) * worn, 0.0, 1.0))])
+		rows.append(row)
+		if prints > 0.0 and i > 0 and t < 0.8:
 			for s: float in [-1.0, 1.0]:
 				_print(pts[i] + o * w * 0.16 * s, atan2(d.x, d.z), prints)
+	for i in rows.size() - 1:
+		for k in 4:
+			var p: Array = [rows[i][k], rows[i][k + 1], rows[i + 1][k + 1], rows[i + 1][k]]
+			tri(p[0][0], p[1][0], p[2][0], Vector3.UP, p[0][1], p[1][1], p[2][1], Vector3.ZERO, STONE, Vector2.ZERO)
+			tri(p[0][0], p[2][0], p[3][0], Vector3.UP, p[0][1], p[2][1], p[3][1], Vector3.ZERO, STONE, Vector2.ZERO)
 
 
 ## One pad and its toes, darker than the path.

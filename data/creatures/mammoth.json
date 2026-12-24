@@ -88,7 +88,7 @@
     "coat": {"grain": 0.22, "streak": 6, "top": 0.1, "under": 0.18, "edge": 0.05},
     "skirt": {"grain": 0.3, "streak": 9, "top": 0.06, "under": 0.1, "edge": 0.06}
   },
-  "colors": {"eye": "#1a0f0a", "eye_lit": "#e9e2d2", "coat": "#54402f", "deep": "#33261d", "light": "#725840", "dust": "#7c5c3c", "mud": "#3c3026", "inner": "#6a5040", "nail": "#a3967f", "ivory": "#cdbb92", "ivory_deep": "#8f7a54", "hair": "#4a3626", "maw": "#5e302c", "tongue": "#94625a", "tear": "#37302c", "rust": "#83582f"},
+  "colors": {"eye": "#1a0f0a", "eye_lit": "#e9e2d2", "coat": "#46362a", "deep": "#33261d", "light": "#5e4936", "dust": "#624a34", "mud": "#3c3026", "inner": "#6a5040", "nail": "#a3967f", "ivory": "#cdbb92", "ivory_deep": "#8f7a54", "hair": "#4a3626", "maw": "#5e302c", "tongue": "#94625a", "tear": "#37302c", "rust": "#664629"},
   "paint": [
     {"color": "deep", "a": 0.45, "parts": ["torso", "neck", "head", "brow_*", "socket_*", "chin", "trunk", "fore_*", "hind_*", "ear*", "tail"], "spots": {"scale": 3.2, "min": 0.56, "seed": 21}},
     {"color": "light", "a": 0.4, "parts": ["torso", "neck", "head", "brow_*", "socket_*", "chin", "trunk", "fore_*", "hind_*", "ear*", "tail"], "spots": {"scale": 2.4, "min": 0.6, "seed": 5}},

@@ -1,8 +1,8 @@
 {
  "doc": "Shades of the beasts' own places (world/wild/beasts): bones by age, the clay of a termites' hill, a den's earth. Over nature_palette.json and scenic_palette.json `pieces`.",
  "pieces": {
-  "oldbone": ["#cfc4a4", "#bfb392", "#d9cfb2", "#b3a684"],
-  "bonedeep": ["#9c8f70", "#8a7e62", "#a89b7c"],
+  "oldbone": ["#b9ae90", "#aba07f", "#c3b99c", "#9f9373"],
+  "bonedeep": ["#8d8062", "#7b7054", "#988b6c"],
   "freshbone": ["#ece4d0", "#e2d8c0", "#f2ecdc"],
   "horn": ["#5a4c3c", "#6a5a46", "#4a3e32"],
   "tooth": ["#e6dcc0", "#d8ccaa"],
@@ -21,6 +21,10 @@
   "ivory": ["#dccca0", "#cfbd90", "#e6d8b2"],
   "fossil": ["#7a5a40", "#8a684a", "#6a4c36"],
   "claybrown": ["#96704e", "#a47c58"],
+  "bedrose": ["#a87c68", "#b0846f"],
+  "beddust": ["#c2ae8c", "#c9b696"],
+  "bedgreen": ["#8b8a6c", "#929274"],
+  "bedbrown": ["#86654a", "#8f6d50"],
   "gnawed": ["#6c2c24", "#7c3a30"]
  }
 }
