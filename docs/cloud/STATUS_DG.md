@@ -4,13 +4,13 @@ Linux headless only; any render is `llvmpipe / NOT GPU-verified`. How the parts 
 
 **2026-12-24 17:15 UTC: new session started** (fifth, after the usage limit). Found on origin after the last line: `claude/cloud-dg-join6` 4a3b065f9 = `cloud-dg-next6` + centuries + `cloud-z-next6` 0515da930. I go on from that: toolchain, keep and perils proved and joined, then one sha.
 
-## Now, 24 December 22:12 UTC (fifth session)
+## Now, 24 December 22:25 UTC (fifth session)
 | Branch | State |
 |---|---|
-| `claude/cloud-dg-ready` | **the next READY, not yet**, on `claude/pc-country-ground` da4f449c8 (next6's newest base); chronicle/ changed. Green here on this base: every script loads, bot 10/10, works 38/38, hamlet 32/32, country 25/25, country_build 33/33 (join7), ore 40/41 and the last by arithmetic (below), hamlet_unit. Green on the same game code before the base: two_slots 23/23, perils_beasts 12/12, perils_dead 15/15, alive_fire 18/18, hold 20/20, data gates 106/106, `places.sh`, goldens 6/6. **Red:** `test_dg_earth_e2e` 35/36 on the new ground: an opened plot's floor lies up to 10 cm off nature's somewhere on a slope; being sought. Running: cellar, the ways, raid, units. perils_fire and alive_walls: one time row each, to be run on a quiet box |
-| `claude/cloud-dg-join7` | where the suites are mended |
-| `claude/cloud-dg-bodies-a` 07d128c7d | **nine bodies done**: kurgan, hillfort, ruined_tower, battlefield, plague_pit, mausoleum_row, giant_grave, bog_body_site, cliff_dwellings; contract's test 94/94, pictures in BODIES_A.md (NOT GPU-verified) |
-| `claude/cloud-dg-bodies-dig` | begun: the player's own spade finds what lies at these places |
+| `claude/cloud-dg-batch3` f9614ccd3 | **the next READY, not yet**: Z's `cloud-z-batch3` 6c03a8398 (it holds our whole tree already) + five files of DG. Imported; its rows run now. **Cured, being proved:** since natural slopes came into the ground, an opened plot stood in quarter-metre steps where nature's floor is smooth (up to 10 cm off, a slit at a hole's rim); each plot's copy now carries the slope, for the floor, the rim and the hole's walls |
+| `claude/cloud-dg-ready` f92509054 | the tree before batch 3, on `pc-country-ground` da4f449c8. Green there: every script loads, bot 10/10, works 38/38, hamlet 32/32, country 25/25, cellar 27/27, country_build 33/33, hamlet_unit. On the same game code before that base: two_slots 23/23, perils_beasts 12/12, perils_dead 15/15, alive_fire 18/18, hold 20/20, data gates 106/106, `places.sh`, goldens 6/6. perils_fire and alive_walls: one time row each, to be run on a quiet box |
+| `claude/cloud-dg-bodies-a` 83e3ca010 | **nine bodies, to the lead's rules of 15:15 ET**: contract 105/105, walk 63/63, PB13 passes; sheets in BODIES_A.md (NOT GPU-verified). Handed to Y |
+| `claude/cloud-dg-bodies-dig` e53f0e83c | **the spade finds what lies at these places**: unit 26/26, end to end 17/17; WAYS.md (h). Goes in after batch 3 with the bodies |
 | `claude/cloud-dg-bodies-b` | in work: shipwreck, drowned_village, bandit_camp, frozen_ship, stilt_village_ruin, sand_swallowed_caravan, smugglers_cove, wreckers_light: all eight drawn, contract's shape test 84/84, own test not yet green |
 
 ## Now, 24 December 03:00 UTC (fourth session; older)
