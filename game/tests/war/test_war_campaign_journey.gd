@@ -554,7 +554,9 @@ func _one_clock(where: String) -> void:
 	var t := int(v.session.chronicle.call(&"get_tick"))
 	var owed := (v.living_clock as LivingClock).pending_minutes()
 	var sky := ValleyOrientation.visible_minute(v)
-	_ok("CLOCK", "sky and Chronicle are one clock " + where, absf(float(sky - t) - owed) <= 2.0, "sky %02d:%02d, Chronicle %02d:%02d, owed %.1f min" % [
+	# Three whole-minute roundings meet here (the sky's minute when an order settled the clock, the sky's minute and the
+	# Chronicle's tick now), each worth up to one: 3.0 is no drift. The fault this row was made for was 40 to 61 minutes.
+	_ok("CLOCK", "sky and Chronicle are one clock " + where, absf(float(sky - t) - owed) <= 3.0, "sky %02d:%02d, Chronicle %02d:%02d, owed %.1f min" % [
 		posmod(sky, 1440) / 60, posmod(sky, 60), posmod(t, 1440) / 60, posmod(t, 60), owed])
 
 
