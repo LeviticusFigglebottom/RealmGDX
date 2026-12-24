@@ -3,7 +3,7 @@ extends SceneTree
 ## no test. Software-rendered: llvmpipe / NOT GPU-verified; shapes, places and words only, never colour or light.
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 --resolution 1280x720 --path game
 ##     --script res://tests/pr/pr_square_look.gd -- --preset=dark_age --out=/dir [--seed=2] [--hour=12] [--spots=arrival,square]
-## Without --seed the world's own first seed (FirstSeeds). --at=x,z,yaw_deg,height adds a spot of one's own.
+## Without --seed the world's own first seed (FirstSeeds). --at=x,z,yaw_deg,height adds a spot of one's own. --bare=1 leaves the world's own things out.
 
 const Drive := preload("res://tests/townlife/town_drive.gd")
 const SPOTS := {"arrival": [], "square": [Vector2(-6, 14), Vector2(1, -8), 2.4], "north": [Vector2(3, -13), Vector2(-3, 6), 2.4], "road": [Vector2(2, 34), Vector2(0, 8), 2.2], "above": [Vector2(4, 34), Vector2(0, -6), 17.0]}
@@ -15,12 +15,14 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var opt := {"preset": "old_empire", "seed": "", "out": "user://square", "hour": "12", "spots": "arrival,square,north,above", "at": ""}
+	var opt := {"preset": "old_empire", "seed": "", "out": "user://square", "hour": "12", "spots": "arrival,square,north,above", "at": "", "bare": ""}
 	for a: String in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		if kv.size() == 2:
 			opt[kv[0]] = kv[1]
 	DirAccess.make_dir_recursive_absolute(String(opt.out))
+	if String(opt.bare) != "":              # the square as it was before it had anything of its world's
+		TownSights.doc()["kits"] = []
 	ValleyArrival.ask_without_window = false
 	var d := Drive.new(self, "square_look")
 	var sd := int(opt.seed) if String(opt.seed) != "" else maxi(1, FirstSeeds.seed_for(String(opt.preset)))

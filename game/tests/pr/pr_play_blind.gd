@@ -255,6 +255,7 @@ func read_board(take: bool) -> void:
 				if id.begins_with("accept:story:"):
 					took_line = id.trim_prefix("accept:story:")
 				note("act", "", "I took on: " + took)
+				await p.idle(2.5)                      # the map is written once a second
 				for k: String in _marks():
 					if not before.has(k):
 						_followed[k] = false
