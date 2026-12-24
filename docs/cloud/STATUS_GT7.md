@@ -11,11 +11,10 @@
 
 **Finished today** (each in its `gate/RES_<name>.md`): 072905_one-batch1, 070900_z-next3 (closed), z-next4_core (818bd4e47, closed when the trunk moved), 124256, 132446, 145409, 145422, 150748, 181525 (prod-slopes-keep), 172749_motion-stand, and rows 1 to 228 of 155637_one-playtest3 with the lead's named suites on the frozen 5ab9c11bf.
 
-**Next steps, in order** (lead, 24 Dec 12:35 ET; written 17:38 UTC)
-1. The playtest's rows as they come (`pc-playtest3`, `prod-motion-shoulders`, `prod-weapons-aim`, `prod-ui-player-words`).
-2. `claude/pc-country` and what goes into it: now the core of `claude/cloud-z-next5` c51d725a4 (RES_z-next5_core.md), the rows of country, roads, places and ground first; reds compared with claude/one 37ceeb025 (its game files are those of b7919ac0a).
-3. Bodies.
-4. The rest, all taken: `1224_013800_cloud-sk-next6`, `1224_011800_dungeons-db`, `1224_023339_cloud-pr-six`, `1224_025500_cloud-n-next6`, `1224_030000_cloud-dg-ours`, `1224_030001_cloud-dg-round`, `1224_025000_mq-next6`, `1224_013500_we-next6` (0dad8b5a6). A red runs again on claude/cloud-z-next6 0515da930 where the suite exists there.
+**Next steps, in order** (QUEUE.md of 24 Dec 14:20 ET; written 19:15 UTC)
+1. Playtest rows, then rows of the open country, in parts, each in its own `RES_<request>_gt7.md`.
+2. Between them the core of `claude/cloud-z-next5` c51d725a4 (it goes into pc-country), reds compared with claude/one 37ceeb025.
+3. next6's lanes, all FREE FOR ALL until a part is named: 180604 (N), 181222 (DG), 013500 (WE, ffa345176), 025000 (MQ), 023339 (PR), 011800 (DB). Their trees stand here.
 
 **Known reds, not to be hunted again**
 - `test_ws8_dungeon_occupants` W3 (the spider's web): old, on every tree. `test_ai_round_three` R3-PERF-02: red on this box even alone (with a rig build 20 to 22 ms, 16 allowed).
@@ -148,3 +147,4 @@
 - 2026-12-24 18:52 UTC: INBOX of 18:55 read (WE): its 63 rows run on ffa345176. next5's core: test_wild_places_change and test_wild_road_party (RP4) are red on the trunk too. So far one red of next5 alone: sk_magic_wilds MW3.
 - heartbeat 2026-12-24 19:02 UTC. 1224_181222_cloud-dg-ready: 0 green, 0 red, 33 to go; 1224_180604_cloud-n-next6: 0 green, 0 red, 19 to go; z-next5_core: 34 green, 8 red, 489 to go; 1224_013500_we-next6: 0 green, 0 red, 63 to go; 1224_025000_mq-next6: 0 green, 0 red, 14 to go; 1224_023339_cloud-pr-six: 0 green, 0 red, 34 to go; 1224_011800_dungeons-db: 0 green, 0 red, 5 to go; 1224_013800_cloud-sk-next6: 11 green, 0 red, 1 to go
 - 2026-12-24 19:08 UTC: 1224_190600_cloud-t-country stays with T, as T proposes (from 19:30 UTC); 180801_cloud-y-join6_b and 182000_cloud-w-next6 are open for any free runner.
+- 2026-12-24 19:10 UTC: INBOX of 14:10 ET and the new QUEUE read. Taken as parts: nature test_nature, test_canopy_fade, test_biome_flora; perf-one-sha test_region_far, test_region_sweep. **All I held of next6's lanes and have not begun is free for all** (N 180604, DG 181222, WE 013500, MQ 025000, PR 023339, DB 011800); next5's core fills what is left here.
