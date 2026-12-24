@@ -33,3 +33,4 @@ REGION SWEEP: 1 FAILED
 
 ## Notes
 - test_poi_setpieces: the one red row (badlands 1, poi_border_post_-418_60, 5 floating, gap 0.42 m) is not this branch's: word for word the same on batch 1, 5bd352fb (RES_1223_132605_weapons-slopes-base2).
+- test_region_sweep: one row red, by 1 MB: 1329 MB before / 1919 at the peak / 1388 after, +49 without what is made once (48 allowed). No ground missed, slowest block job 1.2 s, and three rides on end leave 1387.7 / 1388.0 / 1388.3 MB, so it does not grow. It runs once more, and on this branch's trunk base 5db69a54, before GT5 names whose it is.
