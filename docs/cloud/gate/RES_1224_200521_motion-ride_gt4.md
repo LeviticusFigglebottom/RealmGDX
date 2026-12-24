@@ -1,6 +1,6 @@
 # Result 1224_200521_motion-ride_gt4 (final)
-- branch: claude/prod-motion-ride; run on 59508262, da4f449c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 2 pass, 3 not green; SCRIPT ERROR 0
+- branch: claude/prod-motion-ride; run on 59508262, 8945d9a0, da4f449c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
+- 2 pass, 4 not green; SCRIPT ERROR 0
 
 **test_creatures: not this branch. `shard_wraith` is stale on claude/pc-country-ground da4f449c too, the same row alone (894 of 895): it wants `tools/creatures/bake_creatures.gd` once, by whoever changed its data.**
 
@@ -11,6 +11,7 @@
 | creatures_on_pc-country-ground | - | RED (exit 1) | 97 | 2.4 | 0 | - | da4f449c |
 | test_we_horse_e2e | - | PASS | 231 | 3.7 | 0 | 300 | 59508262 |
 | test_n_water_e2e | - | RED (exit 1) | 352 | 4.0 | 0 | 900 | 59508262 |
+| n_water_e2e_on_8945d9a0 | - | RED (exit 1) | 354 | 3.8 | 0 | 900 | 8945d9a0 |
 
 test_creatures, the failing lines:
 ```
@@ -34,4 +35,10 @@ test_n_water_e2e, the failing lines:
   [FAIL] SADDLE :: and the steel is in him -- 0.42 m from his body
   [FAIL] SADDLE :: riding by, the attack key strikes him with the arming_sword, the rider's left -- { "handled": true, "ok": true, "kind": "swing", "damage_mult": 1.251, "speed_mps": 1.95, "weapon_id": "wpn.blade.arming", "hit": true, "target_id": "field_man", "damage": 38.5, "horse_stamina": 96.2 } lance=0.0
 N_WATER_E2E_SUMMARY: passed=53 failed=7
+```
+
+n_water_e2e_on_8945d9a0, the failing lines:
+```
+  [FAIL] SADDLE :: and the steel is in him -- 0.36 m from his body
+N_WATER_E2E_SUMMARY: passed=59 failed=1
 ```
