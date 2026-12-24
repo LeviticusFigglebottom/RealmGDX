@@ -23,6 +23,7 @@ func _night(ruler: int) -> Dictionary:
 		return now
 	for k in TRIES:
 		print("     the blow failed: F9, back to the stone, and %d h later" % k)
+		await _close_cards()
 		await _press(&"quick_load")
 		await _frames(30)
 		for _h in k:

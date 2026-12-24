@@ -49,9 +49,12 @@ func _cell(seed_val: int) -> void:
 		for k in 6:                                     # the blow has a chance; this journey is of the one that fails: another hour, another throw
 			if k > 0:
 				print("     the seat was his: F9, and %d h later" % k)
+				await _frames(20)
+				await _close_cards()                    # the news of it stands open: F9 waits until it is closed
 				await _press(&"quick_load")
 				await _frames(30)
 				await _close_cards()
+				print("     back: in the plot %s, strike %.2f, day %d hour %d" % [str(_plot().get("in_plot")), float(_plot().get("strike", 0.0)), _tick() / 1440, _hour()])
 				desk = v.session.plot_desk()
 				for _h in k:
 					await _flagon("wait_hour")
