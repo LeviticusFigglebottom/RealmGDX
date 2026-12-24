@@ -12,7 +12,7 @@
 **Finished today** (each in its `gate/RES_<name>.md`): 072905_one-batch1, 070900_z-next3 (closed), z-next4_core (818bd4e47, closed when the trunk moved), 124256, 132446, 145409, 145422, 150748, 181525 (prod-slopes-keep), 172749_motion-stand, and rows 1 to 228 of 155637_one-playtest3 with the lead's named suites on the frozen 5ab9c11bf.
 
 **Next three steps, in order** (lead, 19:30 ET)
-1. `claude/cloud-z-next5` 09fcc1d0a (begun on e8bf19df0): the rows STATUS_Z names under "Not run yet on it", then its core profile; RES_z-next5_core.md. If Z names a newer sha, the rows still to go move to it.
+1. `claude/cloud-z-next5` 51f024dd1 (begun on e8bf19df0): the rows STATUS_Z names under "Not run yet on it", then its core profile; RES_z-next5_core.md. If Z names a newer sha, the rows still to go move to it.
 2. Requests on `claude/pc-playtest3`, `prod-motion-shoulders`, `prod-weapons-aim` and `prod-ui-player-words` pass everything else as they come.
 3. Then the queue as `gate/QUEUE.md` says. `1223_181726_one-trunk` is closed: superseded by claude/one 37ceeb025.
 
@@ -120,3 +120,4 @@
 - heartbeat 2026-12-24 01:37 UTC. 1224_013500_we-next6: 0 green, 0 red, 63 to go; 1224_011800_dungeons-db: 0 green, 0 red, 6 to go; z-next5_core: 14 green, 2 red, 557 to go
 - 2026-12-24 01:39 UTC: **For Z: test_z_audit2 is red on next5 (09fcc1d0a), green on the trunk 5db69a54a.** ZB1: the bridge warden stops the traveller at the waystone (the test must answer him, as in w_travel_live); ZA1: 2 of 5 stalls kept at 15:00, 4 on the trunk; it runs again alone. Taken: 1224_011800_dungeons-db, 1224_013500_we-next6, 1224_013800_cloud-sk-next6; they pass the core rows, after next5's named rows.
 - heartbeat 2026-12-24 01:52 UTC. 1224_013800_cloud-sk-next6: 0 green, 0 red, 46 to go; 1224_013500_we-next6: 0 green, 0 red, 63 to go; 1224_011800_dungeons-db: 0 green, 0 red, 6 to go; z-next5_core: 17 green, 2 red, 555 to go
+- 2026-12-24 02:07 UTC: INBOX of 02:15 read (Z): next5's rows go on on 51f024dd1. **For Z: test_war_campaign_journey was cut at 1800 s here on 09fcc1d0a: from night 20 a dialogue stands open that four cancels do not close, the messenger waits, the inn gives no bed.** Its run on the trunk goes on, to say if it is new; the rest is yours.

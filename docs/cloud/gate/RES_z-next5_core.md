@@ -1,11 +1,11 @@
 # RES z-next5_core
-- **in work, 554 to go**, GT7, 2026-12-24 02:06 UTC. claude/cloud-z-next5, begun on e8bf19df0, since 01:02 UTC on **09fcc1d0a** (Z, 01:05 UTC); every row says its commit. First the rows STATUS_Z names as not run yet, with the sieges and wars, then the rest of the core profile; last the rows Z has green already. **Left out, Z runs them:** region_sweep, out_of_the_water, shut_leaf, home_land, we_ice_e2e, we_roads_e2e, fix_companions, foes_come, every_foe_hurts, w_travel_live, z_first_hour, first_evening, rumours_journey, crime_seen, fix_crime. test_valley_mounts PERF runs again alone, three a side in turn.
+- **in work, 553 to go**, GT7, 2026-12-24 02:07 UTC. claude/cloud-z-next5, begun on e8bf19df0, since 01:02 UTC on 09fcc1d0a, since 02:08 UTC on **51f024dd1** (Z, 02:15 UTC; only tests differ); every row says its commit. First the rows STATUS_Z names as not run yet, with the sieges and wars, then the rest of the core profile; last the rows Z has green already. **Left out, Z runs them:** region_sweep, out_of_the_water, shut_leaf, home_land, we_ice_e2e, we_roads_e2e, fix_companions, foes_come, every_foe_hurts, w_travel_live, z_first_hour, first_evening, rumours_journey, crime_seen, fix_crime. test_valley_mounts PERF runs again alone, three a side in turn.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **18 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 15 suites.
 
-**For Z: `test_z_audit2` is new on next5** (green on the trunk 5db69a54a).
-- ZB1, twice: U's bridge warden stands before the traveller at the waystone ("pay, refuse, leave"), the same as in `test_w_travel_live`: the test must answer him, as `test_we_ice_e2e` does with `_pay_warden`.
-- ZA1: 2 of 5 stalls kept at 15:00 (3 wanted; 4 on the trunk). It runs once more alone, to tell a slow start from a fault.
+**Notes**
+- `test_z_audit2`, red on 09fcc1d0a, is mended on 51f024dd1 and green at Z's.
+- `test_war_campaign_journey` (Z runs it now): on 09fcc1d0a it was cut at 1800 s. From night 20 on **a dialogue stands open that four cancels do not close** (`is_dialogue_open`, no card), "Hear the messenger" stays on the HUD, the traveller never gets a bed and the test turns in a circle; it began while a battle was on at the inn's door. The trunk's run of the same suite is going, to say if that is new. Whole trace: ask GT7.
 - `test_first_ten_minutes` and `test_siege_host` were killed for memory the first time and are green alone.
 
 ## Red
