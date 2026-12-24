@@ -225,6 +225,11 @@ func _lay_out() -> Array[Dictionary]:
 	for w: Dictionary in want:
 		var h := float(w["h"])
 		var at: Vector2 = w["at"]
+		if w["what"] == "mark":                       # set where he stands: above his arrow, and above another mark there
+			for o: Dictionary in out:
+				if o["what"] in ["hero", "goal", "mark"] and (o["mark"] as Rect2).intersects(Rect2(at - Vector2.ONE * h * 0.55, Vector2.ONE * h * 1.1)):
+					at.y = (o["mark"] as Rect2).position.y - h * 0.6
+			w["at"] = at
 		var tall: bool = w["what"] in ["goal", "pin"]
 		w["mark"] = Rect2(at - Vector2(h * 0.55, h * (1.12 if tall else 0.55)), Vector2(h * 1.1, h * (1.25 if tall else 1.1)))
 		if int(w["id"]) == selected_id and selected_id != 0 or bool(w.get("crisis", false)):
@@ -260,6 +265,16 @@ func _lay_out() -> Array[Dictionary]:
 				taken.append(r)
 				break
 	return out
+
+
+## From a sign to its name when that stands farther off than beside it: [from, to], else [].
+static func lead_of(w: Dictionary) -> PackedVector2Array:
+	var l: Rect2 = w["label"]
+	var m: Rect2 = w["mark"]
+	if not l.has_area() or l.grow(11.0).intersects(m):
+		return PackedVector2Array()
+	var to := m.get_center().clamp(l.position + Vector2(4.0, 2.0), l.end - Vector2(4.0, 2.0))
+	return PackedVector2Array([m.get_center() + m.get_center().direction_to(to) * m.size.y * 0.5, to])
 
 
 static func _first(w: Dictionary) -> int:
@@ -414,6 +429,10 @@ func _draw_pen() -> void:
 		var l: Rect2 = w["label"]
 		if l.has_area():
 			var fpx := int(w["px"])
+			var lead := lead_of(w)
+			if not lead.is_empty():                   # the name found no room beside its sign: a fine line says whose it is
+				_pen.draw_line(lead[0], lead[1], Color(HALO, 0.9), 3.4, true)
+				_pen.draw_line(lead[0], lead[1], Color(INK, 0.85), 1.2, true)
 			_write(_pen, name_font, Vector2(l.position.x + 2.0, l.position.y + name_font.get_ascent(fpx)), String(w["text"]), fpx,
 				RUBRIC if w["what"] in ["town", "goal", "dungeon"] else INK)
 	_draw_rose()

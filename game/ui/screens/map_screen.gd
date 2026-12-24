@@ -1215,7 +1215,12 @@ func _offer_survey() -> void:
 		for k: String in MARK_KINDS:
 			var b := Button.new()
 			b.name = "Mark_" + k
-			b.text = _words("mark." + k)
+			b.custom_minimum_size = Vector2(43, 42) * lerpf(1.0, text_scale, 0.6)      # five in a row, by the column's own growth
+			b.draw.connect(func() -> void: _map_canvas.draw_sign(b, "mark", b.size * 0.5, 20.0 * lerpf(1.0, text_scale, 0.6), {"sign": k}))
+			for on: Signal in [b.focus_entered, b.mouse_entered]:      # its name, where the row's own words stand
+				on.connect(func() -> void: head.text = "%s: %s" % [_words("marks"), _words("mark." + k).to_upper()])
+			for off: Signal in [b.focus_exited, b.mouse_exited]:
+				off.connect(func() -> void: head.text = _words("marks"))
 			b.pressed.connect(func() -> void:
 				land_marked.emit(player_slot, k)
 				_read_chart())

@@ -302,6 +302,12 @@ func _go() -> void:
 		"MT11: two kinds of mark where he stands, the same one laid once", laid)
 	var on_chart: Array = (mp.get(&"_map_canvas") as Control).call(&"layout").filter(func(w: Dictionary) -> bool: return w["what"] == "mark")
 	u.check(on_chart.size() == 2 and mp.find_child("LegendBox", true, false).get_child_count() > 0, "MT11: both on the chart", on_chart)
+	var hero_row: Dictionary = (mp.get(&"_map_canvas") as Control).call(&"layout").filter(func(w: Dictionary) -> bool: return w["what"] == "hero")[0]
+	u.check(on_chart.all(func(w: Dictionary) -> bool: return not (w["mark"] as Rect2).grow(-0.5).intersects(hero_row["mark"])) and not (on_chart[0]["mark"] as Rect2).grow(-0.5).intersects(on_chart[1]["mark"]),
+		"MT11: neither covers his arrow, nor the other", [hero_row["mark"], on_chart.map(func(w: Dictionary) -> Rect2: return w["mark"])])
+	(button.call("Mark_cache") as Button).grab_focus()
+	await _frames(2)
+	u.check((mp.find_child("MarksHead", true, false) as Label).text.ends_with("CACHE"), "MT11: the sign in focus is named", (mp.find_child("MarksHead", true, false) as Label).text)
 	for n: Dictionary in laid.duplicate():
 		if n["kind"] == "danger":
 			(button.call("Unmark_%d" % int(n["id"])) as Button).pressed.emit()
