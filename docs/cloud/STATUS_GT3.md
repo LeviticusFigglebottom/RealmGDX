@@ -470,3 +470,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 17:37 UTC: 1224_023043_nature closed (22fed4fa): GT5 has the branch's newer 171436; 1224_173544 (73ed270c) replaces that in turn and has no RES yet, GT5 please.
 - 2026-12-24 17:37 UTC: GT3 takes 1224_173557_country (7b80328f).
 - 2026-12-24 17:45 UTC: heartbeat (running: 1224_173052_creatures test_dungeon_space, 1224_173557_country data_tools, 1224_173557_country test_valley_region_on, 1224_173557_country test_region_ride; 103 waiting)
+- 2026-12-24 18:03 UTC: heartbeat (running: 1224_173052_creatures test_dungeon_space, 1224_173557_country test_home_land, 1224_030402_worldgen test_settlement_doors.run2; 93 waiting)
