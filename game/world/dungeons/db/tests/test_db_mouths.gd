@@ -93,9 +93,11 @@ func _table() -> void:
 	_ok(not _same(last, off), "F1 planted: a row one voxel out is caught")
 
 
-## The fifteen kinds of place whose bodies and dungeons are DB's (docs/cloud/PLACE_BODIES.md).
-const FIFTEEN := ["abandoned_mine", "cave_mouth", "ice_cave", "lava_tube", "sinkhole", "buried_city", "sunken_temple", "overgrown_ziggurat",
-	"geode_grotto", "crypt", "ossuary", "barrow", "necromancer_tower", "sacrificial_altar", "blight_heart"]
+## The fifteen kinds of place whose bodies and dungeons are DB's (docs/cloud/PLACE_BODIES.md), and what lies below each most
+## often: said here a second time, so that a wrong row in kinds.json cannot vouch for itself.
+const FIFTEEN := {"abandoned_mine": "mine", "cave_mouth": "cave", "ice_cave": "ice_cavern", "lava_tube": "lava_depth", "sinkhole": "flooded_depth",
+	"buried_city": "sewer", "sunken_temple": "sunken_temple", "overgrown_ziggurat": "sunken_temple", "geode_grotto": "geode", "crypt": "crypt",
+	"ossuary": "catacomb", "barrow": "barrow", "necromancer_tower": "spire", "sacrificial_altar": "cult_shrine", "blight_heart": "blight"}
 
 
 static func _json(rel: String) -> Dictionary:
@@ -119,13 +121,18 @@ static func _broken(pois: Dictionary, places: Dictionary, TH: Dictionary) -> Dic
 		var row: Dictionary = (TH.poi_kind as Dictionary).get(id, {})
 		if row.is_empty():
 			bad.append("%s leads nowhere of its own" % id)
+		var most := ""
 		for kind: String in row:
+			if most == "" or float(row[kind]) > float(row[most]):
+				most = kind
 			if not (TH.kinds as Dictionary).has(kind):
 				bad.append("%s leads into an unknown kind %s" % [id, kind])
 			elif not pieces.has(SiteDungeonPlanner.entrance_of(TH, kind, id)):
 				bad.append("%s into %s has no piece" % [id, kind])
+		if FIFTEEN.has(id) and most != String(FIFTEEN[id]):
+			bad.append("%s leads most often into a %s, not a %s" % [id, most, FIFTEEN[id]])
 		for s in 6:
-			var h := SiteDungeonPlanner.head({poi = id, biome = "greenwood", family = "", seed = 7001 + 977 * s, tier = 1 + s, danger = 0.4})
+			var h := SiteDungeonPlanner.head(SiteDungeonRecord.from_dict({site_id = "mo7", poi = id, seed = 7001 + 977 * s, tier = 1 + s, biome = "mixed_forest"}))
 			if not row.is_empty() and not row.has(String(h.kind)):
 				bad.append("%s, seed %d, leads into a %s" % [id, s, h.kind])
 	return {of = of, bad = bad}
