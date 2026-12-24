@@ -26,7 +26,9 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	_cordwood(c, -side * 9.8, 2.0, 5.0, spec)
 	_cordwood(c, -side * 6.6, 6.4, 3.5, spec)
 	_block(c, -side * 6.8, 3.2)
-	D.put(c, "sawhorse", side * 1.4, 4.0)
+	c.take(-side * 3.0, 7.2, 2.4, 0.9)                         # the lines he walks: to the stacks, to the pit
+	c.take(side * 2.6, 4.0, 1.9, 3.0)
+	D.put(c, "sawhorse", -side * 2.6, 3.6)
 	for _t in 14:
 		var x := c.rrange(-9.0, 9.0)
 		var z := c.rrange(3.0, 8.5)
@@ -44,7 +46,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 				break
 	D.act(c, "help", side * 4.6, 0.3, PI)
 	D.person(c, "woodcutter", -side * 2.6, 0.2, PI)
-	D.act(c, "buy", side * 5.0, -5.9, PI)
+	D.act(c, "buy", -side * 5.4, 6.4, -side * PI * 0.5)
 	D.way(c, spec)
 
 
@@ -112,7 +114,7 @@ static func _boards(c: PoiCanvas, x: float, z: float, spec: Dictionary) -> void:
 
 ## A rick of split billets, their pale ends out, between stakes, under a strip of bark.
 static func _cordwood(c: PoiCanvas, x: float, z: float, ln: float, spec: Dictionary) -> void:
-	var hv := 1.5 if not D.looted(spec) else 0.5
+	var hv := (1.0 if D.did(spec, "buy") and ln < 4.0 else 1.5) if not D.looted(spec) else 0.5
 	for i in range(c.vi(x - 0.5), c.vi(x + 0.5)):
 		for k in range(c.vk(z - ln * 0.5), c.vk(z + ln * 0.5)):
 			var top := c.vy(hv) + int(c.h(k / 5, 12) * 3.0) - 1

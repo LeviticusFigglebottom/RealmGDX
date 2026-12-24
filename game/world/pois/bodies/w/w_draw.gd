@@ -78,6 +78,12 @@ static func beast(c: PoiCanvas, what: String, x: float, z: float, yaw := 0.0) ->
 	c.hook("beast:" + what, Vector3(x, 0.0, z), yaw)
 
 
+## What the country's own bridge or channel measures here, `k` of worldgen's record, held between `lo` and `hi`; `usual` where
+## the body brings its own.
+static func measure(spec: Dictionary, k: String, usual: float, lo: float, hi: float) -> float:
+	return clampf(float((spec.get("extras", {}) as Dictionary).get(k, usual)), lo, hi)
+
+
 ## Standing water over a rectangle with a wandering shore on its `+z` side, for a place whose ground has none.
 static func pond(c: PoiCanvas, x0: float, z0: float, x1: float, z1: float, shore := 0.8) -> void:
 	for i in range(c.vi(x0), c.vi(x1)):

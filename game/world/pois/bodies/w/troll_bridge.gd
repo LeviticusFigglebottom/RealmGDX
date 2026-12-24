@@ -9,8 +9,8 @@ const D := preload("res://world/pois/bodies/w/w_draw.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
-	var span := 4.0
-	var lane := 1.75
+	var span := D.measure(spec, "span_half", 4.0, 2.0, 7.0)
+	var lane := D.measure(spec, "lane_half", 1.75, 1.25, 2.75)
 	var drop := 0.0 if is_nan(D.water(spec)) else clampf(-D.water(spec), 0.0, 3.25)
 	if is_nan(D.water(spec)):
 		D.hump(c, lane, span, 1.1, 11.0)

@@ -110,9 +110,9 @@ static func keep_of(kind: String, lie: Dictionary, at: Vector2, way := PackedVec
 	var az := absf(sin(yaw)) * half.x + absf(cos(yaw)) * half.y
 	var clear: Array[Vector3] = []
 	var r := minf(half.x, half.y)
-	var n := maxi(int(ceil(maxf(half.x, half.y) / maxf(r, 0.5))), 1)
+	var n := int(ceil((maxf(half.x, half.y) - r) * 2.0 / maxf(r, 0.5))) + 1       # no further apart than they are wide
 	for i in n:
-		var u := (float(i) + 0.5) / float(n) * 2.0 - 1.0
+		var u := float(i) / float(n - 1) * 2.0 - 1.0 if n > 1 else 0.0           # the first and the last reach its ends
 		var q := mid + turn(Vector2(u * (half.x - r), 0.0) if half.x > half.y else Vector2(0.0, u * (half.y - r)), yaw)
 		clear.append(Vector3(q.x, q.y, r + 1.0))
 	clear.append(Vector3(at.x, at.y, 2.5))

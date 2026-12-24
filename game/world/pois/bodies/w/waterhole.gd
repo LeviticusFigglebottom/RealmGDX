@@ -30,7 +30,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		var x := c.rrange(-12.0, 12.0)
 		_reeds(c, x, EDGE + c.rrange(-1.6, 0.2) - absf(x) * 0.03)
 	c.hook("lurk", Vector3(side * 10.4, 0.0, 2.2))
-	D.act(c, "help", -side * 3.4, 7.4, PI)
+	D.act(c, "help", -side * 3.4, 5.0)
 	D.act(c, "buy", -side * 1.0, EDGE + 0.9, PI)
 	if D.did(spec, "buy"):                                             # where he knelt to fill his skin
 		D.box(c, "water", -side * 1.0 - 0.25, 0.0, EDGE + 0.1, -side * 1.0 + 0.25, 0.125, EDGE + 0.35)

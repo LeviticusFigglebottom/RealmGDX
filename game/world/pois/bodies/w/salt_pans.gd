@@ -34,14 +34,22 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		D.box(c, "timber", bx + 0.25, 0.75, z1 - 0.25, bx + 0.375, 1.125, z1 - 0.125)
 	_pump(c, _pump_at(spec))
 	_store(c, spec, 11.2, 5.5)
-	_house(c, spec, 11.2 if hut_back else 10.8, -4.6)
+	_house(c, spec, 12.0 if hut_back else 11.7, -4.6)
 	if D.alive(c):
 		D.barrow(c, x0 + w * 1.5, z1 - d - 0.1, "snow")
-		D.barrow(c, 9.0, 1.2, "" if D.looted(spec) else "snow")
+		D.barrow(c, 13.0, 1.7, "" if D.looted(spec) else "snow")
 	D.tool(c, x0 + w - 0.25, z1 - d * 0.5, "plank", 1.9, 0.375)
 	D.tool(c, x0 + w * 2.0 - 0.25, z1 - d * 1.5, "plank", 1.9, 0.375)
 	D.act(c, "help", x0 + w * 1.5, z1 - float(nz) * d - 1.2)        # from the bank he rakes the last row
-	D.act(c, "buy", 11.2, 2.9)
+	# What is for sale, on a board at the landward side: nobody has to thread his way between pans and house.
+	D.box(c, "plank", 5.2, 0.625, -5.2, 7.2, 0.75, -4.6)
+	for lx: float in [5.3, 7.0]:
+		D.box(c, "timber", lx, 0.0, -5.0, lx + 0.125, 0.625, -4.8)
+	if D.alive(c) and not D.looted(spec):
+		for sx in 4 - int(D.did(spec, "buy")):
+			D.box(c, "canvas", 5.35 + float(sx) * 0.45, 0.75, -5.05, 5.65 + float(sx) * 0.45, 1.125, -4.75)
+	c.take(6.2, -4.9, 1.2, 0.5)
+	D.act(c, "buy", 6.0, -5.9)
 	if D.did(spec, "help"):                                              # what he raked together lies on the bank
 		D.heap(c, "snow", 2.0, -3.6, 0.7, 0.9)
 		D.heap(c, "snow", 3.6, -3.4, 0.55, 0.7)
@@ -97,7 +105,7 @@ static func _store(c: PoiCanvas, spec: Dictionary, x: float, z: float) -> void:
 	D.box(c, "plank", x - 1.9, 0.625, z - 1.5, x - 1.775, 1.5, z + 1.5, "bands")
 	if not D.looted(spec) and D.alive(c):
 		D.heap(c, "snow", x + 0.8, z + 0.5, 0.75, 1.0, 0.625)
-		for q in 3 - int(D.did(spec, "buy")):
+		for q in 3:
 			D.box(c, "canvas", x - 1.5 + float(q) * 0.55, 0.625, z + 0.5, x - 1.1 + float(q) * 0.55, 1.25, z + 0.95)
 			D.box(c, "rope", x - 1.4 + float(q) * 0.55, 1.25, z + 0.6, x - 1.2 + float(q) * 0.55, 1.375, z + 0.8)
 	for t in 10:

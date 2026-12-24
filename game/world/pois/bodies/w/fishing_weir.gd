@@ -14,12 +14,15 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var two := c.r01() < 0.4
 	var side := 1.0 if c.r01() < 0.5 else -1.0
 	var spread := c.rrange(0.8, 1.0)
-	var hearts: Array = [Vector2(-5.5, -7.5), Vector2(6.0, -6.5)] if two else [Vector2(-side * 1.0, -8.0)]
+	# The walk runs straight out from where one comes; the pound lies beside its end, a second one across from it.
+	var hearts: Array = [Vector2(-side * 3.1, -8.0)]
+	if two:
+		hearts = [Vector2(-side * 3.1, -7.5), Vector2(side * 7.2, -6.5)]
 	if is_nan(D.water(spec)):
 		D.pond(c, -HALF_X + 0.4, -13.4, HALF_X - 0.4, EDGE)
 	for h: Vector2 in hearts:
 		_weir(c, h, spread * (0.55 if two else 1.0), spec)
-	var goal: Vector2 = hearts[0 if side < 0.0 or not two else 1]
+	var goal: Vector2 = hearts[0]
 	_walk(c, Vector2(goal.x + side * 3.1, EDGE + 1.0), Vector2(goal.x + side * 3.1, goal.y + 0.2))
 	# The bank.
 	var hx := -side * 8.6

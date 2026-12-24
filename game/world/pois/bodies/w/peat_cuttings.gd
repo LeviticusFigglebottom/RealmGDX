@@ -25,7 +25,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		for _t in 6:
 			var x := c.rrange(-10.5, 10.5)
 			var z := c.rrange(-1.6, 7.5)
-			if c.is_free(x, z, 0.5, 0.45):
+			var on := Geometry2D.get_closest_point_to_segment(Vector2(x, z), Vector2(0.0, 7.5), Vector2(-side * 2.0, -1.4))
+			if on.distance_to(Vector2(x, z)) > 1.0 and c.is_free(x, z, 0.5, 0.45):          # nobody lays turf on the way to the face
 				if q % 5 == 0:
 					_clamp(c, x, z)
 				else:

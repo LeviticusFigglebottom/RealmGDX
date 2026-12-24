@@ -10,13 +10,14 @@ const DECK := 1.0
 const FRAME := 4.0
 
 
-const SPAN := 4.5
 
 
 static func _plan(spec: Dictionary) -> Dictionary:
 	var wy := D.water(spec)
-	return {"span": SPAN, "n": 4 if (int(spec["seed"]) / 3) % 2 == 0 else 3, "w": SPAN * 2.0 / (4.0 if (int(spec["seed"]) / 3) % 2 == 0 else 3.0),
-		"drop": 0.25 if is_nan(wy) else clampf(1.0 - wy, 0.5, 4.0), "own": is_nan(wy)}
+	var span := D.measure(spec, "span_half", 4.5, 2.5, 7.5)
+	var n := maxi(int(roundf(span * 2.0 / (2.25 if (int(spec["seed"]) / 3) % 2 == 0 else 3.0))), 2)
+	return {"span": span, "n": n, "w": span * 2.0 / float(n), "own": is_nan(wy),
+		"drop": 0.25 if is_nan(wy) else D.measure(spec, "drop_m", 1.0 - wy, 0.5, 4.0)}
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
@@ -68,10 +69,14 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		D.box(c, "cloth" if t2 % 2 == 0 else "bone", span - 0.25, -drop + 0.5 * float(t2), 2.5, span - 0.125, -drop + 0.5 * float(t2) + 0.25, 2.75)
 	_house(c, spec, span)
 	c.add_struct(c.vi(-span), c.vk(-0.5), c.vi(span), c.vk(0.5), c.vy(DECK), c.vy(FRAME + 1.5), 0.6)
-	D.act(c, "toll", span + 0.75, -0.9, PI, DECK + 0.125)
-	if D.did(spec, "toll"):                                             # the coppers lie on the wall till he comes for them
+	# The box for the coppers, on its post by the foot of the steps.
+	var tx := span + 2.5
+	D.box(c, "timber", tx - 0.125, 0.0, 3.0, tx + 0.125, 1.0, 3.25)
+	D.box(c, "plank", tx - 0.25, 1.0, 2.875, tx + 0.25, 1.25, 3.375)
+	if D.did(spec, "toll"):
 		for q6 in 2:
-			D.box(c, D.BRIGHT, span + 1.0 + float(q6) * 0.25, DECK + 0.125, 0.5, span + 1.125 + float(q6) * 0.25, DECK + 0.25, 0.625)
+			D.box(c, D.BRIGHT, tx - 0.125 + float(q6) * 0.25, 1.25, 3.0, tx + float(q6) * 0.25, 1.375, 3.125)
+	D.act(c, "toll", tx, 4.1, PI)
 	D.way(c, spec, 0.75)
 
 
@@ -100,7 +105,7 @@ static func _windlass(c: PoiCanvas, x: float, w: float) -> void:
 ## The keeper's house on the bank, a step from his wheel; the iron key hangs over the door.
 static func _house(c: PoiCanvas, spec: Dictionary, span: float) -> void:
 	var side := 1.0 if (int(spec.get("seed", 0)) & 1) == 0 else -1.0
-	var x := side * (span + 5.0)
+	var x := side * minf(span + 5.0, 10.4)
 	var z := c.rrange(-1.0, 1.0)
 	D.put(c, "hut", x, z, 0, {"w": c.rrange(3.8, 4.5), "d": c.rrange(3.4, 4.0), "h": 2.4, "walls": "stone" if c.r01() < 0.5 else "culture", "chimney": true, "windows": 2})
 	var kz := c.vk(z + 2.1)
@@ -125,7 +130,7 @@ static func parts(spec: Dictionary) -> Array:
 	var h := DECK + float(pl["drop"]) + 1.0
 	for q in int(pl["n"]):
 		var up := 0.75 if D.did(spec, "toll") and q == 0 else 0.0
-		out.append({"id": "gate%d" % q, "at": Vector3(-SPAN + (float(q) + 0.5) * w, up - float(pl["drop"]), 0.0), "axis": Vector3.UP,
+		out.append({"id": "gate%d" % q, "at": Vector3(-float(pl["span"]) + (float(q) + 0.5) * w, up - float(pl["drop"]), 0.0), "axis": Vector3.UP,
 			"half": Vector3(w * 0.5, h, 0.5), "motion": "still", "solid": true})
 	return out
 

@@ -8,8 +8,14 @@ extends RefCounted
 const D := preload("res://world/pois/bodies/w/w_draw.gd")
 
 
-const LANE := 1.75
-const SPAN := 4.0
+
+
+static func _lane(spec: Dictionary) -> float:
+	return D.measure(spec, "lane_half", 1.75, 1.25, 2.75)
+
+
+static func _span(spec: Dictionary) -> float:
+	return D.measure(spec, "span_half", 4.0, 2.0, 7.0)
 
 
 static func _side(spec: Dictionary) -> float:
@@ -17,8 +23,8 @@ static func _side(spec: Dictionary) -> float:
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
-	var lane := LANE
-	var span := SPAN
+	var lane := _lane(spec)
+	var span := _span(spec)
 	var side := _side(spec)
 	var tz := span + 3.0
 	if is_nan(D.water(spec)):
@@ -135,14 +141,14 @@ static func parts(spec: Dictionary) -> Array:
 	if String(spec["state"]) in ["ruined", "abandoned"]:
 		return []
 	var side := _side(spec)
-	var ln := LANE * 2.0 + 1.6
-	return [{"id": "pole", "at": Vector3(side * (LANE + 0.45), 1.375, SPAN + 5.5), "axis": Vector3(0, 0, 1), "half": Vector3(ln, ln, 0.5), "motion": "still"}]
+	var ln := _lane(spec) * 2.0 + 1.6
+	return [{"id": "pole", "at": Vector3(side * (_lane(spec) + 0.45), 1.375, _span(spec) + 5.5), "axis": Vector3(0, 0, 1), "half": Vector3(ln, ln, 0.5), "motion": "still"}]
 
 
 static func draw_part(_id: String, c: PoiCanvas, spec: Dictionary) -> void:
 	var side := int(_side(spec))
 	var up := D.did(spec, "toll")
-	for t in int((LANE * 2.0 + 1.0) * PoiCanvas.INV):
+	for t in int((_lane(spec) * 2.0 + 1.0) * PoiCanvas.INV):
 		var i := c.cx - (0 if up else side * t)
 		var y := c.gy + (t if up else 0)
 		c.fill("bone" if (t / 5) % 2 == 0 else "cloth", i, y, c.cz, i, y, c.cz)
