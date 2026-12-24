@@ -35,7 +35,7 @@ data/themes/fantasy/dialogue/       theme: all fantasy words
   refusal.json  threat.json  attitudes.json  barks.json  quirks.json  documents.json
 ```
 
-**Size of the fantasy pack (v1):** <!-- count: dialogue.symbols -->693<!-- /count --> symbols, about <!-- count: dialogue.fragments -->3,522<!-- /count --> fragments.
+**Size of the fantasy pack (v1):** <!-- count: dialogue.symbols -->810<!-- /count --> symbols, about <!-- count: dialogue.fragments -->3,856<!-- /count --> fragments.
 
 | File | Symbols | Fragments | Covers |
 |---|---|---|---|
@@ -52,6 +52,7 @@ data/themes/fantasy/dialogue/       theme: all fantasy words
 | attitudes.json | <!-- count: dialogue.file.attitudes.symbols -->25<!-- /count --> | <!-- count: dialogue.file.attitudes.fragments -->87<!-- /count --> | responses to charm, threaten, bribe, lie, plead and gift; the player's lie claims |
 | refusal.json | <!-- count: dialogue.file.refusal.symbols -->29<!-- /count --> | <!-- count: dialogue.file.refusal.fragments -->193<!-- /count --> | refusal by reason (<!-- count: dialogue.refusal_reasons -->12<!-- /count --> reasons) |
 | threat.json | <!-- count: dialogue.file.threat.symbols -->30<!-- /count --> | <!-- count: dialogue.file.threat.fragments -->179<!-- /count --> | vows, guard warnings and arrests, hold-ups, mobs, rival notables, defeat |
+| town.json | <!-- count: dialogue.file.town.symbols -->117<!-- /count --> | <!-- count: dialogue.file.town.fragments -->334<!-- /count --> | the walked town naming its troubles (TownStory stages, TownTalk) and the Chronicle's town news |
 
 ## 3. The text grammar (`realm-grammar/1`)
 
