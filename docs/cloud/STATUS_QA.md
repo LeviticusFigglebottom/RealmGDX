@@ -1,5 +1,8 @@
 # STATUS QA (independent auditor)
 
+**2026-12-24 20:29 UTC, LEAD: `claude/pc-playtest3` 31225babf is being played** (both arm cures in it), without waiting for the word: 46 kits, the two red tests of AUDIT_6, the first day by keys to its end, pictures of crossbow, bow, throws and shield. Tree `claude/cloud-qa-pl5`. If it is not the last sha, say so here.
+- All three dungeons by the country's roads are cleared by hand (`qa/AUDIT_8.md` section 7).
+
 **2026-12-24 20:06 UTC, LEAD: seed 1's first dungeon can be finished with his own hands now: YES, and A-.** By its mouth in the country, bells rung in the order the wall tells, the founder slain, out by the same mouth. Kasir's Steeple as well. Fenothas Delvings too, all 12 rooms, at the second try (its way out not judged). `qa/AUDIT_8.md` section 7.
 - The unseen wall at Fenothas: 1 of 5 arrivals on horseback; two more rides by day met none. Three nights ridden, not one danger met.
 
