@@ -13,6 +13,13 @@ The worst of PB13: cliff_dwellings (190 of 190 pairs one plan), gibbet_cage 135,
 - oracle_cave: he does not get in by keys (BS6: he ends at (-565.7, 66.3, -944.1), the inside lies at (-548.3, 72.0, -948.8), 6 m higher, 4 tries). So its two acts at the thing fail too: "name" 10.5 m short, "gift" 20.8 m short; the prompt stays the cave's own.
 - battlefield: at `names` the key says "Walk the old battlefield" and not the choice's words, and nothing changes; `drive` has its words, but the answer is "There is nobody here to drive off."
 
+**data_tools, 101 of 109; eight red gates, four causes. The bodies' own:**
+1. theme_lint (tests, check): `game/world/pois/bodies/ct/nomad_camp.gd` 39 and 104 (`horses`), `bodies/w/troll_bridge.gd` 40 (`cart`).
+2. copy_write_lint (tests, check): `game/world/pois/bodies/dg/tests/test_dg_bodies_a.gd` 270 resizes a copy that is thrown away.
+3. land_lint (tests, check), the bodies' part: `bodies/poi_body.gd` 294, `bodies/poi_body_stand.gd` 60 (`meadow`), and `game/scenes/valley/n/valley_hands.gd` 695 and `game/world/wild/places/valley_places.gd` 342, which are not in GT3's list for da4f449c either. The rest of its list (sound, town_world, living_valley, valley_session) is the join's.
+
+From the tree below, as GT3 found on da4f449c: 4. mod_lint, expected.json stale.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_place_bodies | - | RED (exit 1) | 575 | 2.8 | 0 | - | 61661e52 |
