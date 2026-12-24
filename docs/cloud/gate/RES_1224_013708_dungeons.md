@@ -1,4 +1,4 @@
-# Result 1224_013708_dungeons (final, 02:38 UTC, by GT8)
+# Result 1224_013708_dungeons (final, 02:40 UTC, by GT8)
 - branch: claude/prod-content@98de7669; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -167,4 +167,6 @@ test_site_closed is not on this branch (it lives on the line of claude/prod-puzz
 **test_lord_halls LH3, read from the HALL lines:** every floor column is clear (0 low in all 50 halls). What hangs loose is mostly not rock: beast_nest 2 and 5 have one piece of `rope` each, 18 voxels, at y 8; lair 5 has 3 pieces, among them the same 18 voxels of rope and one single voxel of `drock` at (864, 54, 722). Only lair 2 is rock alone: 81 voxels of `drock` at (447, 54, 462).
 
 **test_site_content SC1 and SC2 are the known reds of this branch,** as on 23 December: DB's half (own.json, riddles, families) is not here yet. Its CONTENT lines are in the rows file.
+
+**test_site_presets P2b, tower_downward:** a way of 40 voxels where 48 are wanted, "L0 WAY_NARROW:L0E01:40<48@(256, 120, 214)". The same suite is 65 of 65 on claude/prod-puzzles-by-hand dabb18cb, run on the same box, so by that it is this branch's. claude/one was not run for it.
 
