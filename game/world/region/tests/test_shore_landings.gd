@@ -12,7 +12,7 @@ const GW := preload("res://world/region/great_water.gd")
 const FAR := 80.0                      # m from one landing to the next, at most
 const LEAP := 1.0                      # RigActor.LEAP_OVER
 const STEEP := 1.0355                  # tan of 46 degrees, RigActor's floor
-const DROP := 2.0                      # m he goes down in a stride
+const WADE := -0.8                     # m of water he still walks in
 const IN_M := 20.0                     # so far from the water he is ashore
 const WALK_M := 100                    # strides from the landing to there
 const HALF := 1280.0
@@ -77,6 +77,8 @@ func _self_check() -> void:
 	var fewest := 99
 	for g: Array in good["gaps"]:
 		far = maxf(far, float(g[0]))
+		if float(g[0]) > FAR:
+			print("     %.0f m at %s, %s" % g)
 	for i: Array in good["isles"]:
 		fewest = mini(fewest, int(i[0]))
 	_ok(far <= FAR and fewest >= 2 and fewest < 99, "SL0 planted: with a way up every 60 m the longest stretch is %.0f m, the fewest on an island %d" % [far, fewest])
@@ -251,47 +253,50 @@ func _lines(g: PackedFloat32Array, tab: PackedFloat32Array) -> Array:
 	return out
 
 
-## The lattice's nodes at the water's side from which one comes ashore: the way is sought from the land down to the water.
+## The lattice's squares at the water's side from which one comes ashore (a square by its first node): the way is sought from the land
+## down to the water, over squares no steeper than he can stand on, whichever way he crosses them.
 func _landings() -> PackedByteArray:
-	var steps := PackedInt32Array()
+	var steps := PackedInt32Array()            # -2 no way over it, -1 not reached, else strides from the land
 	steps.resize(_h.size())
-	steps.fill(-1)
+	steps.fill(-2)
 	var open := PackedInt32Array()
-	for o in _h.size():
-		if is_nan(_h[o]) or _e[o] <= 0.0 or _h[o] < 0.0:
-			continue
-		var goal := _e[o] >= IN_M
-		if not goal and _e[o] > 5.0:                  # the middle of narrow land
-			goal = true
-			for d: int in [1, -1, _w, -_w, 2, -2, 2 * _w, -2 * _w]:
-				if o + d >= 0 and o + d < _e.size() and _e[o + d] > _e[o]:
-					goal = false
-		if goal:
-			steps[o] = 0
-			open.append(o)
+	for z in _w - 1:
+		for x in _w - 1:
+			var o := z * _w + x
+			var a := _h[o]
+			var b := _h[o + 1]
+			var c := _h[o + _w]
+			var d := _h[o + _w + 1]
+			if is_nan(a) or is_nan(b) or is_nan(c) or is_nan(d) or minf(minf(a, b), minf(c, d)) < WADE:
+				continue
+			if Vector2(b - a + d - c, c - a + d - b).length() * 0.5 > STEEP:
+				continue
+			steps[o] = -1
+			var goal := _e[o] >= IN_M
+			if not goal and _e[o] > 5.0:                  # the middle of narrow land: the water comes nearer to both sides
+				for n: int in [4, 4 * _w, 4 * _w + 4, 4 * _w - 4]:
+					if o - n >= 0 and o + n < _e.size() and _e[o] - _e[o + n] > 1.5 and _e[o] - _e[o - n] > 1.5:
+						goal = true
+			if goal:
+				steps[o] = 0
+				open.append(o)
 	var head := 0
 	while head < open.size():
 		var o := open[head]
 		head += 1
 		if steps[o] >= WALK_M:
 			continue
-		for dz in range(-1, 2):
-			for dx in range(-1, 2):
-				var b := o + dz * _w + dx
-				if b == o or b < 0 or b >= _h.size() or steps[b] >= 0 or is_nan(_h[b]) or _h[b] < 0.02:
-					continue
-				var up := _h[o] - _h[b]
-				if up > STEEP * Vector2(dx, dz).length() or up < -DROP:
-					continue
-				steps[b] = steps[o] + 1
-				open.append(b)
+		for n: int in [1, -1, _w, -_w]:
+			if o + n >= 0 and o + n < steps.size() and steps[o + n] == -1:
+				steps[o + n] = steps[o] + 1
+				open.append(o + n)
 	var out := PackedByteArray()
 	out.resize(_h.size())
 	for o: int in open:
 		if _h[o] > LEAP or _e[o] > 8.0:
 			continue
-		for d: int in [1, -1, _w, -_w, _w + 1, _w - 1, -_w + 1, -_w - 1]:
-			if o + d >= 0 and o + d < _h.size() and _h[o + d] < 0.02:
+		for n: int in [0, 1, _w, _w + 1, -1, -_w, -_w - 1, 2, _w + 2, 2 * _w, 2 * _w + 1]:
+			if o + n >= 0 and o + n < _h.size() and _h[o + n] < 0.02:
 				out[o] = 1
 	return out
 
