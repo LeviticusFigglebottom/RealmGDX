@@ -513,3 +513,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 20:28 UTC: GT3 takes of 1224_202756_perf-way1 (d21035ec): test_no_unseen_wall test_region_sites test_country_holds. Results in RES_1224_202756_perf-way1_gt3.md.
 - 2026-12-24 20:31 UTC: GT3 takes of 1224_180801_cloud-y-join6_b (dfbac0b5): test_n_week_e2e test_grounded_props test_ws7_economy test_town_crisis_matters test_town_crisis_unrest. Results in RES_1224_180801_cloud-y-join6_b_gt3.md.
 - 2026-12-24 20:31 UTC: heartbeat (running: 1224_194741_country_gt3 test_region_safety, 1224_192352_worldgen_gt3 test_house_entries, 1224_202756_perf-way1_gt3 test_no_unseen_wall; 49 waiting)
+- 2026-12-24 20:39 UTC: GT3 takes of 1224_203826_playtest-bake (80000c22): test_shipped_cache test_data_packs test_z_first_hour. Results in RES_1224_203826_playtest-bake_gt3.md.
