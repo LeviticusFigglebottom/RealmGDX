@@ -286,6 +286,35 @@ static func land_at(spec: Dictionary, x: float, z: float) -> float:
 	return lerpf(a, b, v - j)
 
 
+## The ground's own colour under and round a body, as it is drawn there (linear), row `tint` points a side over the same reach as the
+## relief; `colour(x, z)`. For what fades out into the land it lies in.
+static func tints(kind: String, mid: Vector2, yaw: float, colour: Callable) -> PackedColorArray:
+	var n := maxi(int(row(kind).get("tint", 0)), 0)
+	var out := PackedColorArray()
+	var h := half_of(kind) + Vector2.ONE * RELIEF_PAST_M
+	if n < 2:
+		return out
+	for j in n:
+		for i in n:
+			var q := mid + turn(Vector2((float(i) / float(n - 1) * 2.0 - 1.0) * h.x, (float(j) / float(n - 1) * 2.0 - 1.0) * h.y), yaw)
+			out.append(colour.call(q.x, q.y))
+	return out
+
+
+## The ground's colour at (x, z) of the body, from its `tint` (alpha 0 without one).
+static func tint_at(spec: Dictionary, x: float, z: float) -> Color:
+	var g: PackedColorArray = spec.get("tint", PackedColorArray())
+	if g.size() < 4:
+		return Color(0, 0, 0, 0)
+	var n := int(roundf(sqrt(float(g.size()))))
+	var h := half_of(String(spec["kind"])) + Vector2.ONE * RELIEF_PAST_M
+	var u := clampf((x / h.x + 1.0) * 0.5 * float(n - 1), 0.0, float(n - 1) - 0.001)
+	var v := clampf((z / h.y + 1.0) * 0.5 * float(n - 1), 0.0, float(n - 1) - 0.001)
+	var i := int(u)
+	var j := int(v)
+	return g[j * n + i].lerp(g[j * n + i + 1], u - i).lerp(g[(j + 1) * n + i].lerp(g[(j + 1) * n + i + 1], u - i), v - j)
+
+
 # ------------------------------------------------------------------ growing one
 
 ## What a draw may read. Whoever makes a spec by hand (studio, tests) starts here:
@@ -294,12 +323,12 @@ static func land_at(spec: Dictionary, x: float, z: float) -> float:
 ##   facts    {war, famine: bool; prosperity: 0..; years: since what happened here, -1 none}
 ##   band     which of the row's `bands` of hours it is, -1 none; extras: what the ground says of a bridge (span_half, lane_half, drop_m)
 ##   ground, water (the water's height over the floor, NAN none), back_m, way (local points to the road)
-##   relief   the ground (land_at)
+##   relief   the ground (land_at); tint: its colours (tint_at)
 ##   sky      the weather that lies on it (PoiSky, docs/cloud/we/places.md)
 static func spec_of(kind: String, seed_v: int, biome := "temperate_meadow", culture := "hearthfolk", more := {}) -> Dictionary:
 	var out := {"kind": kind, "seed": seed_v, "biome": biome, "culture": culture, "state": "intact", "gore": "low", "era": "", "cause": "",
 		"wear": VoxelVolume.hash3(seed_v, 71, 5), "marks": {"did": {}}, "facts": {"war": false, "famine": false, "prosperity": 1.0, "years": -1},
-		"ground": String(row(kind).get("ground", "level")), "water": NAN, "back_m": 0.0, "way": PackedVector2Array(), "band": -1, "extras": {}, "relief": PackedFloat32Array(), "sky": PoiSky.MILD}
+		"ground": String(row(kind).get("ground", "level")), "water": NAN, "back_m": 0.0, "way": PackedVector2Array(), "band": -1, "extras": {}, "relief": PackedFloat32Array(), "tint": PackedColorArray(), "sky": PoiSky.MILD}
 	out.merge(more, true)
 	if not (out["marks"] as Dictionary).has("did"):
 		out["marks"]["did"] = {}

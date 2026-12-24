@@ -1,6 +1,7 @@
 {
  "format": "realm-beast-places-life", "schema_version": 1,
- "doc": "Who is at a beasts' own place at what hour, by place and role (world/wild/beasts/beast_life.gd). A row: [from hour, what it does, by which way]. leave: goes off along the way at its own pace and is gone; back: comes home by it, there at the hour the row names; round: to and fro along the way all the time; what else is written there is a clip it does on its own spot, a list of clips one after another. `young` lists the seasons in which there are any.",
+ "doc": "Who is at a beasts' own place at what hour, by place and role (world/wild/beasts/beast_life.gd). A row: [from hour, what it does, by which way]. leave: goes off along the way at its own pace and is gone; back: comes home by it, there at the hour the row names; round: to and fro along the way all the time; what else is written there is a clip it does on its own spot, a list of clips one after another. `young` lists the seasons in which there are any. `forest_floor`: the lands whose woods have a floor of leaves and needles; a place in the wood wears that at its rims, not the meadow's green.",
+ "forest_floor": ["mixed_forest", "birch_hills", "taiga", "pine_upland", "jungle", "fungal_forest", "witchwood", "deepwood", "laurel_forest"],
  "pace": {"wolf": 1.3, "giant_termite": 0.7, "carrion_hound": 1.2, "dire_boar": 1.1, "mammoth": 1.1, "crow": 0.0},
  "places": {
   "wolf_den": {"young": ["spring", "summer", "autumn"], "roles": {

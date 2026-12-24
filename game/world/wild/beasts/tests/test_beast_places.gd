@@ -5,6 +5,8 @@ extends SceneTree
 ##   BP3  a grown man gets from the way in to where he uses it, and on to each of its hooks, on his own feet
 ##   BP4  what lives there stands on the ground or on what was raised over it, on a slope as well
 ##   BP5  what has become of it is seen: driven out, nobody is there; robbed, it is not what it was
+##   BP10 where the country gives its ground's colours, the rims wear them, each side its own
+##   BP9  the rims of bare ground wear the shade the land's ground is drawn in
 ##   BP8  the body made as the game makes it says by its digest that an act changed it, and is the same when nothing did
 ##   BP6  through a day and night they come and go: nobody leaps, all but the stay-at-homes are gone at some hour and all are back at
 ##        another, each clip it asks for is one the beast has; no young where the season has none
@@ -22,6 +24,7 @@ func _initialize() -> void:
 	BeastPlaces.groups()
 	for id: String in BeastPlaces.IDS:
 		_place(id)
+	_shades()
 	print("BEAST PLACES: %s (%d passed, %d failed)" % ["PASS" if _bad == 0 else "FAIL", _ok, _bad])
 	quit(0 if _bad == 0 else 1)
 
@@ -109,6 +112,42 @@ static func _floor_at(faces: PackedVector3Array, x: float, z: float) -> float:
 		if hit != null:
 			y = maxf(y, (hit as Vector3).y)
 	return y
+
+
+## The rim of bare ground wears what the land's ground is drawn in, open or in the wood.
+func _shades() -> void:
+	var looks: Dictionary = RegionBiomeLook.load_looks()["biomes"]
+	var wrong: Array[String] = []
+	var planted := 0
+	for biome: String in looks:
+		for wood: bool in [false, true]:
+			var got := BeastBody.land_shades(biome, wood)
+			var ground: Dictionary = looks[biome]["ground"]
+			var floor_of := "forest" if wood and biome in (BeastLife.data()["forest_floor"] as Array) else "meadow"
+			var want := Color.html(String(ground[floor_of][0])).srgb_to_linear() * RegionBiomeLook.M.TONE
+			if got.size() != 4 or absf((got[0] as Color).r - want.r) + absf((got[0] as Color).g - want.g) + absf((got[0] as Color).b - want.b) > 0.002:
+				wrong.append("%s %s" % [biome, floor_of])
+		var bj := PoiStyle.biome_json(biome)                     # planted: the shade of the voxels' palette, heather and leaves
+		var top := PoiStyle.group_hexes(String(((bj.get("palette", {}) as Dictionary).get("roles", {}) as Dictionary).get("top", "grass")), bj)
+		var c := Color.html(String(top[0])).srgb_to_linear() if not top.is_empty() else Color.BLACK
+		var own: Color = BeastBody.land_shades(biome)[0]
+		planted += 1 if absf(c.r - own.r) + absf(c.g - own.g) + absf(c.b - own.b) > 0.1 else 0
+	# Where the country hands it the ground's own colours, the rims wear just those: here one half green, one half brown.
+	var spec := PoiBody.spec_of("wolf_den", 7, "temperate_meadow", "belorgard")
+	var bare := BeastBody.grown("wolf_den", spec)
+	var two := func(x: float, _z: float) -> Color: return Color(0.0, 0.9, 0.0) if x < 0.0 else Color(0.9, 0.0, 0.9)
+	spec["tint"] = PoiBody.tints("wolf_den", Vector2.ZERO, 0.0, two)
+	var dyed := BeastBody.grown("wolf_den", spec)
+	var o := BeastBody.origin("wolf_den")
+	var seen := [0, 0, 0, 0]                                  # green to the left, violet to the right; either on the wrong side
+	for i in (dyed["arrays"][Mesh.ARRAY_VERTEX] as PackedVector3Array).size():
+		var at := (dyed["arrays"][Mesh.ARRAY_VERTEX][i] as Vector3).x + o.x
+		var k: Color = dyed["arrays"][Mesh.ARRAY_COLOR][i]
+		if absf(at) > 3.0:
+			seen[0 if at < 0.0 else 3] += 1 if k.g > 0.6 and k.r < 0.1 else 0
+			seen[1 if at > 0.0 else 2] += 1 if k.r > 0.6 and k.g < 0.1 and k.b > 0.6 else 0
+	_gate("BP10", seen[0] > 20 and seen[1] > 20 and seen[2] == 0 and seen[3] == 0 and _print_of(bare) != _print_of(dyed), "the ground's own colour where it is known, each side its own (planted: without it the form is another)", str(seen))
+	_gate("BP9", wrong.is_empty() and planted > 5, "the rims wear the land's own ground (planted: the voxels' palette is seen to be another in many lands)", "%s; %d of %d differ" % [str(wrong), planted, looks.size()])
 
 
 func _place(id: String) -> void:

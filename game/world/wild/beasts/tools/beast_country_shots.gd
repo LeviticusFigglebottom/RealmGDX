@@ -5,6 +5,9 @@ extends "res://tests/wild/test_place_bodies_stand.gd"
 ##   godot --path game --script res://world/wild/beasts/tools/beast_country_shots.gd    env Y_BODIES=<kinds> SHOTS=<dir>
 
 
+const LENDS: Array[String] = ["fossil_bed", "dragon_skeleton", "mammoth_graveyard"]   # their open ground stands in for a den the seed has nowhere
+
+
 func _run() -> void:
 	var out := OS.get_environment("SHOTS")
 	DirAccess.make_dir_recursive_absolute(out)
@@ -15,7 +18,7 @@ func _run() -> void:
 	for f: String in DirAccess.get_files_at(DataRoot.path("biomes")):
 		var rel := "biomes/" + f
 		var d := WildPlaces.load_json(rel).duplicate()
-		d["pois"] = Array(kinds).map(func(k: String) -> Dictionary: return {"poi": k, "weight": 1.0})
+		d["pois"] = (Array(kinds) + LENDS).map(func(k: String) -> Dictionary: return {"poi": k, "weight": 1.0})
 		WildPlaces._cache[rel] = d
 	var p := QP.new(self, "cr_shots")
 	if not await p.boot(true, "old_empire", 5):
@@ -25,7 +28,8 @@ func _run() -> void:
 	var v: LivingValley = p.v
 	var pl := ValleyLife.of(v).provider("places") as ValleyPlaces
 	pl.ensure_plan(v)
-	var free: Array = pl.country_list.filter(func(r: Dictionary) -> bool: return not String(r["poi"]).contains(":") and not PoiBody.has_body(String(r["poi"])))
+	var free: Array = pl.country_list.filter(func(r: Dictionary) -> bool: return String(r["poi"]) in LENDS)
+	free = free.filter(func(r: Dictionary) -> bool: return not String(r["poi"]) in kinds)
 	var wear := {}
 	var todo: Array = []
 	for k: String in kinds:
@@ -57,6 +61,9 @@ func _run() -> void:
 		var at: Vector3 = pl.bodies.rows[id]["pos"]
 		var lie: Dictionary = pl.bodies.rows[id]["lie"]
 		var turn := Basis(Vector3.UP, float(lie["yaw"]))
+		if ValleyPlaces.hour(v) < 9.0 or ValleyPlaces.hour(v) > 16.0:
+			await _clock(p, 15)
+		v.set_live_weather(OS.get_environment("SHOT_SKY") if OS.has_environment("SHOT_SKY") else "clear")
 		var on_floor := await _stand_near(p, at, float(lie["yaw"]), 24.0)
 		var up := await _up(p, pl, id)
 		await p.frames(40)
@@ -73,7 +80,13 @@ func _run() -> void:
 		var mid := o + Vector3(0, tall * 0.4, 0)
 		for s: Array in [["three", 50.0, mid + turn * (Vector3(0.75, 0.35, 1.0).normalized() * rad * 1.7), mid],
 				["eye", 70.0, o + turn * Vector3(spot.x, 1.65, spot.y + 1.5), o + Vector3(0, clampf(tall * 0.4, 1.0, 4.0), 0)],
-				["far", 60.0, o + turn * Vector3(-18.0, 0.0, 57.0), mid]]:
+				["far", 60.0, o + turn * Vector3(-18.0, 0.0, 57.0), mid], ["night", 70.0, o + turn * Vector3(spot.x + 2.0, 1.65, spot.y + 5.0), o + Vector3(0, clampf(tall * 0.4, 1.0, 4.0), 0)]]:
+			if String(s[0]) == "night":
+				if not OS.has_environment("SHOT_NIGHT"):
+					continue
+				await _clock(p, 22)
+				v.set_live_weather("clear")
+				await p.frames(60)
 			var from: Vector3 = s[2]
 			from.y = maxf(from.y, v.world.ground_y_at(from.x, from.z) + 1.65)
 			cam.fov = float(s[1])

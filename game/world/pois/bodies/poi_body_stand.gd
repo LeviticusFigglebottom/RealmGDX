@@ -243,8 +243,22 @@ func _start(id: String, spec: Dictionary) -> void:
 	r["floor"] = _floor(r)
 	var sig := _sig(spec)
 	spec["relief"] = PoiBody.relief(String(r["kind"]), lie["mid"], float(lie["yaw"]), float(r["floor"]), _y)
+	if visuals:
+		spec["tint"] = _tints(r)
 	var out: Array = [{}]
 	_busy[id] = {"task": WorkerThreadPool.add_task(_grow.bind(spec, visuals, out), false, "place body"), "out": out, "sig": sig, "row": r}
+
+
+## The colours the country draws its ground in there (none where the world has no such look: Belorgard, a stage).
+func _tints(r: Dictionary) -> PackedColorArray:
+	if not is_instance_valid(world) or not world.has_method(&"ground_mat_at"):
+		return PackedColorArray()
+	var region: Variant = world.get(&"region")
+	var look: RegionBiomeLook = (region as Object).get(&"look") if is_instance_valid(region) else null
+	if not is_instance_valid(look):
+		return PackedColorArray()
+	return PoiBody.tints(String(r["kind"]), r["lie"]["mid"], float(r["lie"]["yaw"]), func(x: float, z: float) -> Color:
+		return look.ground_colour(x, _y(x, z), z, int(world.call(&"ground_mat_at", x, z)) * 4 + 1, false))
 
 
 static func _grow(spec: Dictionary, p_visuals: bool, out: Array) -> void:

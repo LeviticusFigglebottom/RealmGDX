@@ -141,7 +141,12 @@ func bank(x0: float, z0: float, x1: float, z1: float, cell: float, h: Callable, 
 
 
 func _bed(beds: Callable, p: Vector3) -> Color:
-	return col(String(beds.call(p.x, p.y - gy(p.x, p.z), p.z)), 0.4, 0.97 + 0.06 * VoxelVolume.hash3(int(p.x * 9.0), int(p.z * 9.0), sd))
+	var up := p.y - gy(p.x, p.z)
+	var h := VoxelVolume.hash3(int(p.x * 9.0), int(p.z * 9.0), sd)
+	var c := col(String(beds.call(p.x, up, p.z)), 0.4, 0.97 + 0.06 * h)
+	# Its foot runs out into the land: grass creeps up it in tongues, the beds are washed down between them.
+	var creep := 0.30 + 0.22 * sin(p.x * 1.9 + p.z * 0.7 + float(posmod(sd, 7))) + 0.16 * sin(p.z * 2.3 - p.x * 0.9) + 0.14 * (h - 0.5)
+	return _land_c(p.x, p.z, h, 0.96 + 0.08 * h).lerp(c, smoothstep(creep - 0.12, creep + 0.30, up))
 
 
 ## A way in: a hole with nothing to be seen in it, `w` wide and `h` high, standing at `at_p` and looking along `yaw` (0: +z),
@@ -214,7 +219,9 @@ func clay(o: Vector3, prof: PackedVector2Array, flutes: int, cut: float, lean: V
 
 
 ## The land's own shade where the place lies (role `land`, told by whoever grows it), else its grass.
-func _land_c(h: float, k := 1.0) -> Color:
+func _land_c(x: float, z: float, h: float, k := 1.0) -> Color:
+	if state.has("tint"):
+		return ((state["tint"] as Callable).call(x, z) as Color) * k
 	return col("land" if has("land") else "grass", h, k)
 
 
@@ -241,7 +248,7 @@ func patch(x: float, z: float, rx: float, rz: float, role: String, lift := 0.03,
 			if k == rings:
 				q.y = gy(q.x, q.z) - 0.03
 				bare = 0.0
-			var under := _land_c(h, 0.96 + 0.08 * h) if bed == "" else col(bed, 0.5)
+			var under := _land_c(q.x, q.z, h, 0.96 + 0.08 * h) if bed == "" else col(bed, 0.5)
 			var cc := under.lerp(col(role, h, tone * (0.95 + 0.10 * h)).lerp(col(role, 0.5, tone), 0.5), bare)
 			cc.a = 1.0
 			pts.append(q)
@@ -277,7 +284,7 @@ func path(a: Vector3, b: Vector3, w: float, role := "trodden", bend := 1.2, prin
 			var q := pts[i] + o * w * (float(k[0]) * rr(0.8, 1.15) + 0.12 * sin(t * 23.0 + ph))
 			q.y = gy(q.x, q.z) + float(k[2])
 			var h := r()
-			row.append([q, _land_c(h, 0.96 + 0.08 * h).lerp(col(role, h, rr(0.94, 1.05)), clampf(float(k[1]) * worn, 0.0, 1.0))])
+			row.append([q, _land_c(q.x, q.z, h, 0.96 + 0.08 * h).lerp(col(role, h, rr(0.94, 1.05)), clampf(float(k[1]) * worn, 0.0, 1.0))])
 		rows.append(row)
 		if prints > 0.0 and i > 0 and t < 0.8:
 			for s: float in [-1.0, 1.0]:
