@@ -332,7 +332,8 @@ func _section(lv: LivingValley, vw: ValleyWorld) -> void:
 	var astray: Array = []
 	if best2 != null:
 		for r: Dictionary in best2.occupants:
-			if bool(r.alive) and (bool(r.awake) or Vector3(r.cell).distance_to(Vector3(r.home)) * DungeonBestiary.S > 1.0):
+			# (one who keeps the first room may have seen him in this half second, and be a step on his way)
+			if bool(r.alive) and Vector3(r.cell).distance_to(Vector3(r.home)) * DungeonBestiary.S > 3.0:
 				astray.append(String(r.id))
 	_ok("FALL", "gone in again by the key, he finds every one of them at its own place", best2 != null and astray.is_empty(), str(astray))
 	lv.action_toggle_dungeon(true)
