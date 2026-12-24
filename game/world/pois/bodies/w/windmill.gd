@@ -8,6 +8,7 @@ extends RefCounted
 ##   state   abandoned: bare sails, a hole in the roof, weeds; ruined: the house down to its frame, one stock broken, no sails turning
 ##   inside  a floor of one room over the post: the stones, the bin, the chute; the door stands open by day
 
+const D := preload("res://world/pois/bodies/w/w_draw.gd")
 const R_SAIL := 6.0
 const FLOOR := 3.0                       # the house's floor over the ground
 
@@ -128,7 +129,7 @@ static func _house(c: PoiCanvas, spec: Dictionary, p: Dictionary, w: int, l: int
 	c.fill("crop", c.cx - w + 2, fy + 2, c.cz - 1, c.cx - w + 6, fy + full, c.cz + 4)
 	if String(spec["state"]) != "abandoned":
 		c.fill("lamp", c.cx + w - 2, fy + 14, c.cz + l - 5, c.cx + w - 1, fy + 15, c.cz + l - 4)
-		c.light(Vector3(float(w - 3) * 0.125, FLOOR + 1.8, float(l - 5) * 0.125), Color("#ffb868"), 1.5, 6.0)
+		D.glow(c, Vector3(float(w - 3) * 0.125, FLOOR + 1.8, float(l - 5) * 0.125), "lamp", 1.5, 6.0)
 	c.hook("inside", Vector3(0.0, FLOOR + 0.125, 0.4), PI)
 
 

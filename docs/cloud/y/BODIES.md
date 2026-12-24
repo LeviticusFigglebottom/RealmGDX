@@ -3,13 +3,13 @@
 Branch `claude/cloud-y-bodies`. Worked example: the windmill (`game/world/pois/bodies/w/windmill.gd`, W's from now on).
 
 ## One kind is one script and one row, both in your lane's own files
-Lanes: `y sk w ct dg db cr` (creatures). Nobody edits another lane's file, so nothing collides.
+Lanes: `y sk w ct dg db u`, `cr` (creatures). Nobody edits another lane's file, so nothing collides.
 
 1. `game/world/pois/bodies/<lane>/<kind>.gd` (`extends RefCounted`, no class_name):
    - `static func draw(c: PoiCanvas, spec: Dictionary) -> void`: the thing itself, in 1/8 m voxels. +Z is its front, `c.gy` the first layer over its floor. `c.vi(x) c.vk(z) c.vy(y)` turn metres into voxels; the primitives are PoiCanvas's (`fill, bands, courses, disc, ring, cone, blob, beam, post`), the ready things PoiSymbols' (`PoiSetpieceGrammar._symbols().draw("tent", c, x, z, rot, {...})`: 70 of them).
    - Shades by role, never by colour: `stone timber plank wall roof door cloth ground path sand snow bone lamp ...` (`data/themes/fantasy/lands/pois/_style.json`). The land and the people choose what a role is: that is how it belongs where it stands.
    - `static func parts(spec) -> Array` and `static func draw_part(id, c, spec) -> void`: what moves, each on its own canvas round its pivot. A part: `{id, at: Vector3 (pivot, metres), axis, half: Vector3, motion: "wind" | "turn" | "sway" | "bob" | "still", rate, amp, when: "always" | "day" | "night" | "work", yaw, solid}`. Sails gather and run down with the wind of the weather.
-     Also `toll` (`on: "<choice>"`, `swing_deg`: swings when that act is done and dies away) and `gate` (`travel` metres along its axis while `open`: set `open` from `spec`). A canvas that is not even about its pivot: `half: Vector2` (x, z), `height` over it, `footing` under it. `name` and `drive` are read as `id` and `motion`.
+     Also `flow` (runs along its axis and begins again after `travel` metres: falling water, steam; let its pattern repeat at that length), `toll` (`on: "<choice>"`, `swing_deg`: swings when that act is done and dies away) and `gate` (`travel` metres along its axis while `open`: set `open` from `spec`). A canvas that is not even about its pivot: `half: Vector2` (x, z), `height` over it, `footing` under it. `shown: "night"` or `"day"`: drawn only then. `name` and `drive` are read as `id` and `motion`.
    - What is no voxel (rising water, a mirage's lake): a part `{id, at, node: true, ...}` and `static func node_part(id, spec) -> Node3D`, called on the main thread when it is set down with a display. It must be cheap and bar nobody.
    - A shade no role has: `c.pal.register_group(&"tilework", ["#..."])` in `draw`, then `c.roles["tilework"] = &"tilework"`; 96 shades in all.
    - It runs on a worker: read `spec` and data only, no nodes, no RNG but `c.h c.r01 c.rrange c.rint` or `VoxelVolume.hash3(seed, ...)`.
@@ -23,18 +23,18 @@ Lanes: `y sk w ct dg db cr` (creatures). Nobody edits another lane's file, so no
 | `ground` | worldgen's word (`rise bank shore cliff roadside ...`); keep it the same as in `data/world/place_ground.json` |
 | `spot` | [x, z] where one stands to use it: the place's own point. Keep the way to it from the front open |
 | `seen`, `found` | how far off it is drawn, and how far off it counts as found (default: half of `seen`, 160 at most) |
-| `people` | `[{hook: "person:miller", look: {role, sex, age_band}, holds, does, hours: [from, to], states}]` |
+| `people` | `[{hook: "person:miller", look: {role, sex, age_band}, holds, does, hours: [from, to], states, mark}]`; `mark: "tended"`: only while that holds |
 | `beasts` | `[{hook: "beast:hen", species, clip}]` |
 | `by_card` | choices of its card that are only talk or thought, with no thing to do them at |
 | `passes` | default `["state", "land"]`: the ruin cut, moss, snow, drifts laid over what you drew; `[]` if you do it yourself |
-| `bands` | hours in which it is another: `[[6, 7], [18, 19]]`; `spec.band` is which one it is, -1 none, and it is grown again when that changes |
+| `bands` | hours in which it is another: `[[6, 7], [18, 19]]`; `spec.band` is which one it is, -1 none, and it is grown again when that changes, but never round somebody who stands in it |
 | `deep` | foundations deeper than 1 m, for a pit or a cellar |
 
 ## What you are told (`spec`)
 `kind seed biome culture state wear marks facts band extras ground water back_m way relief cause era`
 - `state`: intact, occupied, abandoned, ruined. `wear`: 0 new to 1 old, by the seed.
 - `marks`: `tended laid looted cleared` (true while they last) and `did`. `PoiBody.did(spec, "help")`: that choice of its card was taken here in the last eight days. **Draw it:** more sacks, an open chest, a filled grave. When a mark changes, the body is grown again and exchanged.
-- `facts`: `war famine prosperity`. `PoiBody.land_at(spec, x, z)`: the land over or under the floor there. `PoiBody.steps(c, spec, from, to, wide)`: steps where the ground falls away.
+- `facts`: `war famine prosperity`. `PoiBody.land_at(spec, x, z)`: the land over or under the floor there. `PoiBody.steps(c, spec, from, to, wide)`: steps where the ground falls away. **Round every `level` body an earth bank goes down to the land by itself**, on all sides, six metres out at the most, over whatever you left empty; draw steps only where you want stone.
 - `water` (its height over the floor), `back_m`, `way`: worldgen's, once its branch is joined; until then NAN, 0, empty.
 
 ## Hooks: `c.hook(name, pos, yaw)`
@@ -42,10 +42,19 @@ Lanes: `y sk w ct dg db cr` (creatures). Nobody edits another lane's file, so no
 |---|---|
 | `act:<choice>` | the choice of its card can be done here: within 1.7 m the key says the choice's own words, and E does it |
 | `person:<x>`, `beast:<x>` | where a row's person or beast stands |
+| `smoke`, `steam` (and `smoke:2` ...) | the game's own chimney smoke rises there, white and lower for `steam`; it leans with the wind. Never build either of blocks |
 | `inside`, `way` | the middle of a room, and the points that lead into it (foot of the stair, door): the journey test walks them by keys |
 | any other (`mouth`, `chest`, `fire`) | nothing by itself: ask `ValleyPlaces.bodies.hooks_of(place_id, "mouth")`, world position and yaw. DB: hang the dungeon's entrance on `mouth` |
 
-Lamps: `c.light(pos, colour, energy, range)`: they burn by night.
+Lamps: `c.lamp_light(role, pos, energy, range)`, role `lamp`, `ember`, `glow` or `crystal`: they burn by night. No colour literal in a script (`theme_lint` counts them).
+
+## What the first look on a real card asked for (lead, 24 December)
+- **Two builds are two places.** Seed, land, people, wealth and wear make the plan: wings, floors, which side the yard lies, what stands about and where, one thing of its own. `test_place_bodies` PB13 builds 20 seeds and compares outlines and heights metre by metre; `-- kinds=<kind> layouts=1` asks only that.
+- **No rug.** Earth, sand, ash or turf no more than two voxels high frays out at its rim by itself (`"fray": false` in the row leaves it). Lay it thin, let the land show through.
+- **No snow in voxels.** The overworld's material lays it, by land and weather; the pass no longer does.
+- **Round walls show their courses** (`c.ring`), by themselves. Sails and cloth: plain or in broad stripes.
+- **Light:** `lamp_light` burns from half past six; its reach says how far off it still lights (a range of 26 m: over 230 m). Voxels of the roles `lamp`, `ember`, `glow` shine in the far body too.
+- **What moves, moves:** steam, drops and smoke as a `node` part (particles, a shader), never as hanging blocks.
 
 ## Steps
 A riser is **one voxel (0.125 m)**, at least one voxel deep, better 1.5. Two voxels (0.25 m) are his limit on paper and hold him in the living physics. A gap to walk through is 0.75 m wide and 1.75 m high.

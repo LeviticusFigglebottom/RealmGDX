@@ -750,9 +750,11 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 	for rc: Rect2 in src[0]:
 		if near.intersects(rc):
 			rects.append(rc)
+	var let: Dictionary = overworld.get_meta(&"grass_to", {}) if home else {}      # a wild place keeps the trees off; the grass comes up to it (ValleySight)
 	for kc: Vector3 in src[1]:
-		if near.grow(kc.z).has_point(Vector2(kc.x, kc.y)):
-			circles.append(kc)
+		var kg := Vector3(kc.x, kc.y, float(let.get(kc, kc.z)))
+		if near.grow(kg.z).has_point(Vector2(kg.x, kg.y)):
+			circles.append(kg)
 	var bare: Array = region.places.bare(rect) if not home and is_instance_valid(region) and is_instance_valid(region.places) else []
 	var s := seed_val
 	var step := {"near": 0.36, "mid": 0.72, "far": 0.80}[ring] as float / sqrt(clampf(k, 0.12, 2.4))
