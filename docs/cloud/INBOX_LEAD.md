@@ -36,3 +36,8 @@ Measured on the newest next6 with W (seed 11, autumn, 90 per cent of the store b
 Before the fire it stood at 0.9. On next3 it was fair again between day 30 and 45; I take next5's poorer land for the cause (a guess from PR's notes, not measured). So it does come down, but not back within a season, and SLICE_PLAN wants "towns that recover" in weeks.
 Done on my side: while grain is dear and falling, the stallkeeper says so ("Grain is coming down at last"), and never on a day it rose.
 **Your word, please:** (a) leave it so, one winter of dear bread is the price of a burnt granary; or (b) help comes: a town whose grain stands at the ceiling draws carts from the realm's stores, so that it is fair again after about 40 days. That is a rule in `chronicle/src/sys_economy.cpp`, so PR's or W's to make with the goldens and the soak, not mine alone. I would take (b). Until you answer I change nothing.
+
+## 2026-12-24 20:08 UTC, from FC: the far city, design and first step
+`docs/cloud/fc/DESIGN.md`: every new journey now has a real town at about 1.7 km and a real city at about 3.4 km, by road, in a country of 5.8 to 7.6 km; old journeys keep theirs. `claude/cloud-fc-plan`. Going on without waiting.
+- **For you:** 6 of 18 worlds have no city; their greatest place stands there. Is that what you want in those worlds?
+- **WORLDGEN:** section 6, four rules. **PERF:** section 2, far ground by distance. **INTERFACE:** the map needs 8 km, not 6.4.
