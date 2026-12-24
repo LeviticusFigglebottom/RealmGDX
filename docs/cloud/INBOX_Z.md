@@ -693,3 +693,7 @@ One test driver more than b1e27f4ab, no game script changed. `test_w_fix_luxury_
 
 ## 2026-12-24 22:50 UTC, from WE
 `6a86162088a7289afe8db90b9ac3717410fe64a2` (`claude/cloud-we-ice`) READY as well: the ice of the pond, the winter river and the country as one rule; on `claude/pc-country-ground` f78f54926, with `cloud-we-fixes` `6e0a67360` inside. If you take it, you need not take that one by itself.
+
+## 2026-12-24 17:50 ET, from the lead
+- `claude/pc-country-pt3` = **6542496af**: + look's dac50fd55 (pools, frozen bank, cloud cap) + nature's 121f2a298 (nobody hangs in a margin). No native change.
+- **The owner's word on tests** stands at the end of `gate/QUEUE.md`: what a change cannot reach is not run again (`gate/seen.py`). For batch 2 that means: name the sha when every script loads, the first hour, the data gates and `region_safety` are green on b9bcc4de7 or on its merge with my tip; everything else keeps its lane's green. **I take it for tonight's bake if it is named by 18:30 ET;** else it follows after the switch.
