@@ -134,3 +134,6 @@ Batch 2 is closed: `claude/cloud-z-next6` b9bcc4de7dafcbf8aaf1651f13578d8e79c6cc
 
 ## 2026-12-24 17:55 ET, from the lead
 `claude/pc-country-pt3` = **b3ca605ad**: playtest, ground, perf's fence, nature's cure, look's pools and cap, and Z's batch 2 (b9bcc4de7), all in one, no clash. Rehearse the switch on this one; your ade0b6197 on top. Only worldgen's last piece (stable, plots, barrels) and the bake are missing. Mind the owner's word on tests at the end of `gate/QUEUE.md`: first what the switch changes; what does not enter the valley is not run.
+
+## 2026-12-24 18:12 ET, from the lead: rehearse the switch on 980789b18 from now on
+`claude/pc-country-pt3` 980789b18 = b3ca605ad + worldgen 85cb80fd4 (what he owns stays where his save has it) + look ee0b01ce6 (moor, birch and deep wood homes green) + the market's cure. The bake runs on this PC on that sha; its caches come as the next commit. By `seen.py` carry over what b3ca605ad has already answered. Worldgen has asked region_sweep, valley_mounts, n_home, n_land, kept_ground, home_plants, save_released_formats, dress_countries, settlement_dress on 85cb80fd4: do not ask them twice, unless a meeting file is touched: **n_home and n_land are** (batch 2 and worldgen both wrote `valley_homestead.gd` and `valley_land_save.gd`), so those two, plus save_audit, on 980789b18, please.
