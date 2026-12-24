@@ -336,9 +336,6 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 				land[i + k * c.sx] = clampi(c.gy + int(roundf(land_at(spec, float(i - c.cx) * S, float(k - c.cz) * S) * PoiCanvas.INV)), 2, c.sy - 4)
 		if open:
 			c.stand = land.duplicate()
-	if bool((spec["sky"] as Dictionary)["live"]):                  # today's snow lies on it (PoiSky.lay), not a cold land's snow for ever
-		c.traits = c.traits.duplicate()
-		c.traits["snow_cap"] = 0.0
 	scr.call(&"draw", c, spec)
 	var passes: Array = r.get("passes", ["state", "land"])
 	if "state" in passes:
@@ -347,7 +344,6 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 		PoiSetpieceGrammar._biome_pass(c, spec)
 	if bool(r.get("fray", true)):
 		_fray(c, land, open)
-	PoiSky.lay(c, spec)
 	PoiSky.lay(c, spec)
 	_found(c, land, open)
 	if bank > 0.0:

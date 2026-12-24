@@ -130,6 +130,8 @@ static func parts(spec: Dictionary) -> Array:
 	var h := DECK + float(pl["drop"]) + 1.0
 	for q in int(pl["n"]):
 		var up := 0.75 if D.did(spec, "toll") and q == 0 else 0.0
+		var sky := PoiSky.sky(spec)                             # high water: all drawn up; low, or frozen in: all down (cloud WE)
+		up = 0.0 if bool(sky["frost"]) or bool(sky["dry"]) else (0.75 if int(sky["flood"]) >= 1 else up)
 		out.append({"id": "gate%d" % q, "at": Vector3(-float(pl["span"]) + (float(q) + 0.5) * w, up - float(pl["drop"]), 0.0), "axis": Vector3.UP,
 			"half": Vector3(w * 0.5, h, 0.5), "motion": "still", "solid": true})
 	return out

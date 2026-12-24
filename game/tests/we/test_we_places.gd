@@ -3,11 +3,12 @@ extends SceneTree
 ##   PW1  every kind has its row; every condition is one of PoiSky.STEPS; every act that is shut is on its card, and says why
 ##   PW2  a winter lays snow and ice on a place, a summer none; another land's ground is read without touching the one he stands in;
 ##        after a save and a load the same
-##   PW3  a body made by hand is what it was before; today's snow lies on it, ice hangs under eaves, a man's height kept clear
-##   PW4  a cold land's place is bare in its own summer
+##   PW3  a mild day changes no body; in frost ice hangs under eaves, a man's height kept clear
+##   PW4  a cold land's ground is bare in its own summer
+##   PW8  pans, gates, sails and weir are drawn as the weather has them
 ##   PW5  only what is drawn grows a body anew; sails stand in a storm and turn after it; its people go in, those with a duty stay
-##   PW7  white, a body keeps to the faces it may have (test_place_bodies NEAR_TRIS)
-##   PW6  planted: a row lost, a wrong word, snow for ever, sails that never stop: each is caught
+##   PW7  iced, a body keeps to the faces it may have (test_place_bodies NEAR_TRIS)
+##   PW6  planted: a row lost, a wrong word, sails that never stop: each is caught
 ## godot --headless --path game --script res://tests/we/test_we_places.gd
 
 const PB := preload("res://tests/wild/test_place_bodies.gd")
@@ -123,27 +124,16 @@ func _bodies() -> void:
 	var with_body := PoiBody.rows().keys()
 	with_body.sort()
 	var iced := 0
-	var snowed := 0
 	for kind: String in with_body:
 		var old := _make(kind, "taiga", {})
-		var none := _make(kind, "taiga", {"sky": _sky({})})
-		var white := _make(kind, "taiga", {"sky": _sky({"snow": 3, "frost": true})})
+		var mild := _make(kind, "taiga", {"sky": _sky({})})
 		var rime := _make(kind, "taiga", {"sky": _sky({"frost": true})})
-		iced += int(_count(rime["canvas"], "snow") >= _count(none["canvas"], "snow") + 3)
-		var a := _count(old["canvas"], "snow")
-		var b := _count(none["canvas"], "snow")
-		var w := _count(white["canvas"], "snow")
-		_ok("PW3", w > b + 100, "%s: under snow it is white" % kind, [a, b, w])
-		_ok("PW4", a >= b, "%s: today without snow, it has no more than its own white" % kind, [a, b])
-		var tris: Array = []
-		for sky: Dictionary in [_sky({}), _sky({"snow": 1, "frost": true}), _sky({"snow": 3, "frost": true})]:
-			tris.append(PB.tris(PoiBody.make(PoiBody.spec_of(kind, 77, "taiga", "fjordfolk", {"sky": sky}))["mesh"]))
-		_ok("PW7", int(tris[1]) < maxi(PB.NEAR_TRIS, int(tris[0])) and int(tris[2]) < maxi(PB.NEAR_TRIS, int(tris[0])), "%s: the snow keeps to the faces a body may have" % kind, tris)
-		snowed += int(a > b + 100)
+		_ok("PW3", String(old["vdigest"]) == String(mild["vdigest"]), "%s: a mild day changes nothing of it" % kind)
+		iced += int(String(rime["vdigest"]) != String(mild["vdigest"]))
 		var low := 0
-		var c: PoiCanvas = white["canvas"]
-		var bare: PoiCanvas = none["canvas"]
-		for h: Dictionary in white["hooks"]:
+		var c: PoiCanvas = rime["canvas"]
+		var bare: PoiCanvas = mild["canvas"]
+		for h: Dictionary in rime["hooks"]:
 			if not String(h["kind"]).begins_with("act:"):
 				continue
 			var i := c.vi((h["pos"] as Vector3).x)
@@ -153,17 +143,37 @@ func _bodies() -> void:
 				if c.vol.get_voxel(i, y + dy, k) != 0 and bare.vol.get_voxel(i, y + dy, k) == 0:
 					low += 1
 		_ok("PW3", low == 0, "%s: no ice hangs where a man stands to do a thing" % kind, low)
-
-
+		var a := PB.tris(PoiBody.make(PoiBody.spec_of(kind, 77, "taiga", "fjordfolk"))["mesh"])
+		var b := PB.tris(PoiBody.make(PoiBody.spec_of(kind, 77, "taiga", "fjordfolk", {"sky": _sky({"frost": true})}))["mesh"])
+		_ok("PW7", b < maxi(PB.NEAR_TRIS, a), "%s: the ice keeps to the faces a body may have" % kind, [a, b])
 	_ok("PW3", iced * 2 > with_body.size(), "ice hangs from most of them in frost", "%d of %d" % [iced, with_body.size()])
-	_ok("PW6", snowed * 2 > with_body.size(), "planted: a cold land's snow for ever, as a spec made by hand has it, would be seen", "%d of %d" % [snowed, with_body.size()])
+	_drawn()
+
+
+## The kinds whose own scripts draw the weather (W's, by W's word): each is another in it.
+func _drawn() -> void:
+	var white := func(sky: Dictionary) -> int: return _count(_make("salt_pans", "coastal_cliffs", {"sky": _sky(sky)})["canvas"], "water")
+	var pans: Array = [white.call({"dry": true}), white.call({}), white.call({"wet": 2})]
+	_ok("PW8", int(pans[0]) < int(pans[1]) and int(pans[1]) < int(pans[2]), "the pans: more water after rain, less in a drought", pans)
+	var gates := func(sky: Dictionary) -> float:
+		var up := 0.0
+		for p: Dictionary in _make("floodgate", "temperate_meadow", {"sky": _sky(sky)})["parts"]:
+			up += float((p["at"] as Vector3).y)
+		return up
+	var g: Array = [gates.call({"frost": true, "flood": 1}), gates.call({}), gates.call({"flood": 1})]
+	_ok("PW8", float(g[2]) > float(g[1]) + 0.5 and is_equal_approx(float(g[0]), float(g[1])), "the gates: up in high water, down when frozen in", g)
+	var sails := func(sky: Dictionary) -> String: return String((_make("windmill", "temperate_meadow", {"sky": _sky(sky)})["parts"] as Array)[0]["vdigest"]) if ((_make("windmill", "temperate_meadow", {"sky": _sky(sky)})["parts"] as Array)[0] as Dictionary).has("vdigest") else str((((_make("windmill", "temperate_meadow", {"sky": _sky(sky)})["parts"] as Array)[0] as Dictionary)["faces"] as PackedVector3Array).size())
+	_ok("PW8", sails.call({"storm": true}) != sails.call({}), "the mill: its cloths are furled in a storm", [sails.call({}), sails.call({"storm": true})])
+	var hung := func(sky: Dictionary) -> int: return _count(_make("fishing_weir", "temperate_meadow", {"sky": _sky(sky)})["canvas"], "straw")
+	_ok("PW8", int(hung.call({"frost": true})) < int(hung.call({})), "the weir: no trap hangs under the ice", [hung.call({}), hung.call({"frost": true})])
+	_ok("PW6", white.call({"storm": true}) == white.call({}), "planted: weather the pans do not ask for changes nothing in them")
 
 
 func _stands() -> void:
 	var kind := "windmill"
 	var mild := _sky({})
-	_ok("PW5", PoiSky.sig(kind, mild) == PoiSky.sig(kind, _sky({"storm": true, "state": "storm", "season": "winter"})) and PoiSky.sig(kind, mild) != PoiSky.sig(kind, _sky({"snow": 1})),
-		"a storm grows no body anew, snow does")
+	_ok("PW5", PoiSky.sig("crypt", mild) == PoiSky.sig("crypt", _sky({"storm": true, "snow": 3, "wet": 2, "season": "winter"})) and PoiSky.sig("crypt", mild) != PoiSky.sig("crypt", _sky({"frost": true}))
+		and PoiSky.sig(kind, mild) != PoiSky.sig(kind, _sky({"storm": true})), "frost grows a body anew, a storm only the mill, whose cloths are furled")
 	var node := Node3D.new()
 	var parts: Array = [{"p": {"motion": "wind", "rate": 1.0, "when": "always", "axis": Vector3.RIGHT}, "node": node, "ang": 0.0, "speed": 1.0}]
 	var storm := _sky({"storm": true, "state": "storm"})

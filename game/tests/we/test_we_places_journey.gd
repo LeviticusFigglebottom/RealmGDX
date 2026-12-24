@@ -5,9 +5,9 @@ extends "res://tests/wild/test_place_bodies_stand.gd"
 ##   WJ1  in a storm: the sails run down and stand, the miller has gone in, the card tells it, and the work is refused with its reason,
 ##        at the thing itself and by E; nothing is written down as done
 ##   WJ2  the storm goes by: the miller is back, the sails turn, the same act by the same key is done
-##   WJ3  F5 in autumn, on into winter: snow lies on the mill, another body than before, and the card says so
-##   WJ4  F9: autumn again and the mill as it stood, voxel for voxel; F5 and F9 in the winter keep the snow
-##   WJ5  he can walk up through the snow and stand at the thing
+##   WJ3  F5 in autumn, on into winter: ice hangs from the mill, another body than before, and the card says so
+##   WJ4  F9: autumn again and the mill as it stood, voxel for voxel; F5 and F9 in the winter keep the ice
+##   WJ5  he can walk up in the frost and stand at the thing
 ##   WJ6  (fault) with weather.consequences 0 the storm shuts nothing: WJ1 would fail
 ##   WJ7  no SCRIPT ERROR, never through the floor
 ## Run: godot --headless --path game --script res://tests/we/test_we_places_journey.gd    (some minutes)
@@ -177,7 +177,7 @@ func _seasons(p: Variant, at: Vector3) -> void:
 	print("  F5 under %s, %s" % [v.session.weather_sim.surface_land(), pl.sky_of_place(v, pl.plan_row(_id))])
 	var sky := sky0
 	var days := 0
-	while days < 60 and not (int(sky["snow"]) >= 2 and String(sky["season"]) == "winter" and not bool(sky["storm"]) and String(sky["state"]) != "snow"):
+	while days < 60 and not (bool(sky["frost"]) and String(sky["season"]) == "winter" and not bool(sky["storm"])):
 		ValleyOrientation.pass_minutes(v, 1440)
 		days += 1
 		await p.frames(3)
@@ -186,13 +186,13 @@ func _seasons(p: Variant, at: Vector3) -> void:
 	await _settled(p)
 	var white := _dig(pl)
 	_white = _grown(pl.bodies.spec_for(_id))
-	_gate("WJ3", String(sky0["season"]) != "winter" and int(sky0["snow"]) < 2 and int(sky["snow"]) >= 2 and white != autumn, "from autumn into winter: snow lies on the mill", "%d days on: %s; it was %s" % [days, sky, sky0])
+	_gate("WJ3", String(sky0["season"]) != "winter" and not bool(sky0["frost"]) and bool(sky["frost"]) and white != autumn, "from autumn into winter: ice hangs from the mill", "%d days on: %s; it was %s" % [days, sky, sky0])
 	var card := await _card(p, at)
 	var led := PoiSky.leads(KIND, pl.sky_of_place(v, pl.plan_row(_id)))
 	_gate("WJ3", led != "" and card.contains(String(PoiSky.row(KIND)["say"][led]).left(40)), "and the card says so", "%s: %s" % [led, card.left(400)])
 	var hs := pl.bodies.hooks_of(_id, "act:buy")
 	var short := await _beside(p, hs[0]["pos"], 0.8) if not hs.is_empty() else 99.0
-	_gate("WJ5", short <= 1.4, "he walks up through the snow and stands at the thing", "%.1f m short" % short)
+	_gate("WJ5", short <= 1.4, "he walks up in the frost and stands at the thing", "%.1f m short" % short)
 	white = _dig(pl)
 	var sig := PoiSky.sig(KIND, pl.sky_of_place(v, pl.plan_row(_id)))
 	await _load(p)
@@ -208,7 +208,7 @@ func _seasons(p: Variant, at: Vector3) -> void:
 	await p.frames(20)
 	await _load(p)
 	pl = _pl(v)
-	_gate("WJ4", _dig(pl) == there and PoiSky.sig(KIND, pl.sky_of_place(v, pl.plan_row(_id))) == again, "F5 and F9 in the winter: the snow lies as it lay", "%s, before %s" % [again, sig])
+	_gate("WJ4", _dig(pl) == there and PoiSky.sig(KIND, pl.sky_of_place(v, pl.plan_row(_id))) == again, "F5 and F9 in the winter: the ice hangs as it hung", "%s, before %s" % [again, sig])
 
 
 func _end(p: Variant) -> void:

@@ -10,7 +10,6 @@ const DATA := "surfacing/place_weather.json"
 const STEPS: Array[String] = ["storm", "flood", "snow", "frost", "dry", "thaw", "wet"]      # of several the first is spoken of
 ## A mild dry day: what a spec made by hand has.
 const MILD := {"live": false, "acts": false, "snow": 0, "frost": false, "wet": 0, "flood": 0, "dry": false, "thaw": false, "storm": false, "state": "clear", "falls": "", "air_c": 15, "season": "summer"}
-const SNOW_AMOUNT: Array[float] = [0.0, 0.45, 0.85, 1.0]
 
 static var _data: Dictionary = {}
 static var _kept: Dictionary = {}        # land -> its sky, for one hour of one sim (main thread)
@@ -74,9 +73,10 @@ static func _read(ws: WeatherClimateSim, land: String) -> Dictionary:
 const FROST_BPS := 2500                   # from here still water is closed over
 
 
-## What a body is grown from: only what is drawn of it. A storm or the season grows no body anew, but where its row asks for it.
+## What a body is grown from: only what is drawn of it. Frost hangs ice on all; anything else grows a body anew only where its row says that
+## its script draws it (`draws`).
 static func sig(kind: String, sky: Dictionary) -> int:
-	var parts: Array = [sky["live"], sky["snow"], sky["frost"], sky["wet"], sky["flood"], sky["dry"]]
+	var parts: Array = [sky["frost"]]
 	for k: String in row(kind).get("draws", []):
 		parts.append(sky[k])
 	return hash(parts)
@@ -157,56 +157,30 @@ static func level(spec: Dictionary, usual: float) -> float:
 	return usual + [0.0, 0.125, 0.25][int(s["flood"])] - (0.125 if bool(s["dry"]) and int(s["flood"]) == 0 else 0.0)
 
 
-## After a kind's own draw and the land's pass: today's snow on every top, ice under the eaves, a yard dark with wet.
-static func lay(c: PoiCanvas, spec: Dictionary) -> void:
+## How ripe a salt pan lies (0 water .. 1 white), from what its own place gives it: rain fills it, a drought ripens all.
+static func ripe(spec: Dictionary, usual: float) -> float:
 	var s := sky(spec)
-	if not bool(s["live"]):
-		return
-	if int(s["wet"]) >= 2 and int(s["snow"]) == 0:
-		_wet_ground(c)
-	if bool(s["frost"]):
-		_icicles(c, 0.10 + 0.06 * float(int(s["snow"])))
-	if int(s["snow"]) > 0:
-		_snow(c, SNOW_AMOUNT[int(s["snow"])])
+	return clampf(usual - 0.25 * float(int(s["wet"])) + (0.3 if bool(s["dry"]) else 0.0), 0.0, 1.0)
 
 
-## Snow on every top, one voxel, by the clod: whole patches of one shade, so that a wide roof is a few faces and not thousands.
-static func _snow(c: PoiCanvas, share: float) -> void:
+## A pond a kind has drawn itself, closed over: its top layer (y, a voxel) between the two corners, blown snow on dark ice.
+static func freeze(c: PoiCanvas, y: int, i0: int, k0: int, i1: int, k1: int) -> void:
+	var wet := {}
+	for v: int in c.ids("water"):
+		wet[v] = true
 	var shades := c.ids("snow")
 	if shades.is_empty():
 		return
-	var hot := {}
-	for r: String in ["ember", "lamp", "glow", "crystal", "water"]:
-		for v: int in c.ids(r):
-			hot[v] = true
-	var b := PoiCanvas.BORDER
-	for k in range(b, c.sz - b):
-		for i in range(b, c.sx - b):
-			var t := c.vol.get_column_top(i, k)
-			if t < c.gy or t >= c.sy - 3 or hot.has(c.vol.get_voxel(i, t, k)):
-				continue
-			@warning_ignore("integer_division")
-			if share < 1.0 and c.h((i + (k / 7) % 3) / 5, (k + (i / 9) % 2) / 5, 19) > share:
-				continue
-			@warning_ignore("integer_division")
-			c.vol.set_voxel(i, t + 1, k, shades[int(c.h(i / 14, k / 14, 23) * shades.size()) % shades.size()])
+	for k in range(maxi(k0, 1), mini(k1, c.sz - 2) + 1):
+		for i in range(maxi(i0, 1), mini(i1, c.sx - 2) + 1):
+			if wet.has(c.vol.get_voxel(i, y, k)) and VoxelVolume.value_noise(float(i) / 9.0, float(k) / 6.0, c.seed_v + 71) > 0.42:
+				c.vol.set_voxel(i, y, k, shades[0])
 
 
-## Trodden earth and paths in patches the shade of wet soil.
-static func _wet_ground(c: PoiCanvas) -> void:
-	var dry := {}
-	for r: String in ["path", "soil"]:
-		for v: int in c.ids(r):
-			dry[v] = true
-	var wet := c.ids("dark")
-	if wet.is_empty():
-		return
-	for k in range(PoiCanvas.BORDER, c.sz - PoiCanvas.BORDER):
-		for i in range(PoiCanvas.BORDER, c.sx - PoiCanvas.BORDER):
-			var t := c.vol.get_column_top(i, k)
-			@warning_ignore("integer_division")
-			if t >= c.gy - 1 and t <= c.gy + 1 and dry.has(c.vol.get_voxel(i, t, k)) and c.h(i / 5, k / 5, 41) < 0.45:
-				c.vol.set_voxel(i, t, k, wet[0])
+## After a kind's own draw and the land's pass: in frost, ice under its eaves. The snow is the overworld's own material's (Y: none in voxels).
+static func lay(c: PoiCanvas, spec: Dictionary) -> void:
+	if bool(sky(spec)["frost"]):
+		_icicles(c, 0.14)
 
 
 ## Ice along the edges of roofs and ledges: under the outermost voxel of what hangs free two metres and more over the ground.

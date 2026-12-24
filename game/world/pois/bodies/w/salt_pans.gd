@@ -23,7 +23,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			var b := z1 - float(r + 1) * d
 			# Nearest the sea it is still water; the last row is salt.
 			var ripe := (float(r) + c.h(q, r, 3) * 0.9 + dry * 0.6) / float(nz)
-			_pan(c, a, b, a + w - 0.5, b + d - 0.5, ripe, spec)
+			_pan(c, a, b, a + w - 0.5, b + d - 0.5, PoiSky.ripe(spec, ripe), spec)      # rain fills them, a drought ripens them (cloud WE)
 	# The feed ditch along the sea side, boarded, and the sluice that takes the tide.
 	D.box(c, "soil", x0 - 0.5, 0.0, z1 - 0.25, x0 + 22.75, 0.375, z1 + 1.25)
 	D.cut(c, x0, 0.125, z1 + 0.125, x0 + 22.25, 0.375, z1 + 0.875)

@@ -1,7 +1,7 @@
 {
  "format": "realm-place-weather/1",
  "schema_version": 1,
- "doc": "What the weather, the season and the water do to each kind of place of data/biomes/_pois.json (docs/cloud/we/places.md; read by PoiSky). A row: `say` {condition: the one sentence its card says while it lasts}, the first of storm, flood, snow, frost, dry, thaw, wet that holds; `shut` {condition: {choice of its card: why it cannot be done now}}; `still` [conditions] in which its sails, wheels and booms stand; `stays`: its people do not go in from hard weather (a roof, or a duty in it); `draws` [storm, season]: the body is grown again when that turns, because its script draws it.",
+ "doc": "What the weather, the season and the water do to each kind of place of data/biomes/_pois.json (docs/cloud/we/places.md; read by PoiSky). A row: `say` {condition: the one sentence its card says while it lasts}, the first of storm, flood, snow, frost, dry, thaw, wet that holds; `shut` {condition: {choice of its card: why it cannot be done now}}; `still` [conditions] in which its sails, wheels and booms stand; `stays`: its people do not go in from hard weather (a roof, or a duty in it); `draws` [storm, wet, flood, dry, snow, season]: the body is grown again when that turns, because its script draws it (frost always).",
  "camp": {
   "tracks": "Many hooves and four cart wheels, all going one way: {dir}, a walk of some {dist} paces. The dung is dry on this side and green on that.",
   "next": "\"When {season} comes we strike the tents and go {dir}, {dist} paces or so. The horses know the way better than we do.\"",
@@ -24,6 +24,9 @@
     }
    },
    "still": [
+    "storm"
+   ],
+   "draws": [
     "storm"
    ]
   },
@@ -274,7 +277,14 @@
     "wet": {
      "help": "The pans are full of rain. There is nothing to rake until they have dried."
     }
-   }
+   },
+   "still": [
+    "storm"
+   ],
+   "draws": [
+    "wet",
+    "dry"
+   ]
   },
   "peat_cuttings": {
    "say": {
@@ -579,10 +589,19 @@
     "dry": "The channel is a road of mud. Upstream and downstream are not on speaking terms.",
     "thaw": "All the winter is on its way down here, and the keeper knows it."
    },
+   "shut": {
+    "frost": {
+     "toll": "The gates are frozen into their frame. No bar will move them until the thaw."
+    }
+   },
    "still": [
     "frost"
    ],
-   "stays": true
+   "stays": true,
+   "draws": [
+    "flood",
+    "dry"
+   ]
   },
   "haunted_manor": {
    "say": {
