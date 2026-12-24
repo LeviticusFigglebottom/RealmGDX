@@ -49,6 +49,9 @@ func _run() -> void:
 	v.session.sync_all()
 	await _anew()
 	var lines := _of("siege_lines")
+	for st: Dictionary in ch.call(&"get_settlements"):
+		if (rl.net()["sids"] as Dictionary).has(int(st["id"])):
+			print("  %s: besieged %s" % [String(st["name"]), str(st["besieged"])])
 	_gate("CW1", days >= 0 and before == 0 and lines.size() >= 1, "SETUP: a town of the country is besieged, and the lines lie before it", "%s after %d days: %s" % [v.session.settlement_name(town), days, str(lines)])
 	if lines.is_empty():
 		await _end(j)

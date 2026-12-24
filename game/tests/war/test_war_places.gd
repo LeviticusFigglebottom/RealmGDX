@@ -6,6 +6,7 @@ extends SceneTree
 ##   WP3  a host that lies still has its camp beside the road; one on the march has none
 ##   WP4  a battlefield is fresh for FRESH_DAYS and gone after; its card has the dead and both realms
 ##   WP5  never on unfit ground, on Belorgard's page, on top of one another, or more than MAX
+##   WP8  where the road has no room the lines lie elsewhere round their town
 ##   WP7  each has room for its body beside its road; none is laid across one
 ##   WP6  every kind has a card, a way out of it, and words that fill
 ## Run: godot --headless --path game --script res://tests/war/test_war_places.gd
@@ -120,7 +121,10 @@ func _run() -> void:
 	_gate("WP7", _of(room.call(sg), "siege_lines").size() == 1 and _of(room.call(lifted), "war_camp").size() == 1 and _of(room.call(_w()), "border_post").size() == 2 and _of(room.call(b), "battlefield").size() == 1,
 		"each has room for its body beside the road")
 	flat.wide = 40.0
-	_gate("WP7p", _of(room.call(sg), "siege_lines").is_empty(), "planted: a road too wide for them, no lines are laid on it")
+	var aside := _of(room.call(sg), "siege_lines")
+	_gate("WP8", aside.size() == 1 and flat.road_edge((aside[0]["pos"] as Vector3).x, (aside[0]["pos"] as Vector3).z) > 0.5, "no room beside the road: the lines lie elsewhere round the town, not on it", str(aside.map(func(q: Dictionary) -> Vector3: return q["pos"])))
+	flat.wide = 400.0
+	_gate("WP7p", _of(room.call(sg), "siege_lines").is_empty(), "planted: roads everywhere, no lines are laid on them")
 
 	var many := _w()
 	for i in 30:

@@ -83,11 +83,21 @@ static func _face(r: Dictionary, w: Dictionary, roads: Dictionary, at: Vector2) 
 ## Spots at either side of road `r` round metre `s`: `off` from its middle, then a little further along and out.
 static func _by_road(r: Dictionary, s: float, off: float) -> Array:
 	var out: Array = []
-	for ds: float in [0.0, 14.0, -14.0, 30.0, -30.0, 55.0, -55.0]:
+	for ds: float in [0.0, 14.0, -14.0, 30.0, -30.0, 55.0, -55.0, 90.0, -90.0, 140.0, -140.0]:
 		var q := _point(r, clampf(s + ds, 0.0, float(r["len"])))
 		var right := Vector2(-(q[1] as Vector2).y, (q[1] as Vector2).x)
 		for k: float in [1.0, -1.0, 1.7, -1.7]:
 			out.append((q[0] as Vector2) + right * off * k)
+	return out
+
+
+## Where no road has room: spots all round the town, those nearest `road_side` first, each ring a little further out.
+static func _ring(t: Dictionary, road_side: Vector2) -> Array:
+	var out: Array = []
+	for more: float in [0.0, 18.0, 36.0, 60.0]:
+		for k in 24:
+			out.append((t["pos"] as Vector2) + Vector2.from_angle(TAU * k / 24.0) * (float(t["radius"]) + LINES_OUT_M + more))
+	out.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_squared_to(road_side) < b.distance_squared_to(road_side))
 	return out
 
 
@@ -127,6 +137,7 @@ static func _sieges(w: Dictionary, net: Dictionary, roads: Dictionary) -> Array:
 					spots.append_array(_by_road(r, out_m if bool(e["fwd"]) else float(r["len"]) - out_m, LINES_OFF_M))
 		if spots.is_empty():
 			continue
+		spots.append_array(_ring(t, spots[0]))
 		out.append(_row("siege_lines", str(s["sid"]), spots[0], spots.slice(1), {"kind": "war", "realm": int(s["realm"]), "town": int(s["sid"]), "men": int(s["men"]), "war": true,
 			"story": "%d men of %s lie before %s, and nothing goes in or out but by night. %s" % [int(s["men"]), _name(w, int(s["realm"])), String(t["name"]), _how_far(float(s.get("progress", 0.0)))]}))
 	return out
@@ -249,7 +260,7 @@ static func of_world(lv: Node, t: Object, basin: Rect2, own: Array) -> Array:
 	return rows
 
 
-const FALL_MAX_M := 2.6              # the ground under a camp may fall by so much, it lies on it as it is
+const FALL_MAX_M := 3.2              # the ground under a camp may fall by so much, it lies on it as it is
 const FLAT_MAX_M := 1.2              # ... under a hut
 
 
