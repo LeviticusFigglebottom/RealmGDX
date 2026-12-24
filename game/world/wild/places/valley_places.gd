@@ -978,7 +978,9 @@ func lore_facts(lv: Node, p: Dictionary) -> Dictionary:
 		var pick: Dictionary = evs[posmod(RealmRng.hash_string(String(p.get("id", ""))), evs.size())]
 		out["history"] = {"event": event_words(pick)}
 		out["death"] = {"event": event_words(pick)}
-		out["rumour"] = {"event": event_words(evs[evs.size() - 1] as Dictionary)}
+	var news := news_for(lv, p)
+	if not news.is_empty():
+		out["rumour"] = {"event": event_words(news)}
 	if not site.is_empty() and String(site.get("story", "")) != "":
 		out["story"] = {"line": String(site.get("story", ""))}
 	return out
@@ -1026,14 +1028,52 @@ func _nearest_site(ch: Object, kind: String, hx: Vector2) -> Dictionary:
 	return best
 
 
-func _town_events(lv: Node) -> Array:
+## What is told as news at this place (QA AUDIT_8: one line at all six places): of the town it lies nearest to, and another thing than at the
+## places round about; the newest at the first of them. {} when that town has none to tell.
+func news_for(lv: Node, p: Dictionary) -> Dictionary:
+	var towns: Array = RoadLife.plan_of(lv).get("hamlets", [])
+	var sid := _town_of(towns, p, int(_session(lv).active_settlement_id))
+	var evs := _town_events(lv, sid)
+	if evs.is_empty():
+		return {}
+	var ids: Array = []
+	for q: Dictionary in plan_list:
+		if String((wp.places.get(String(q["poi"]), {}) as Dictionary).get("template", "")) in NEWS_AT and _town_of(towns, q, sid) == sid:
+			ids.append(String(q["id"]))
+	return evs[evs.size() - 1 - rank_of(ids, String(p.get("id", ""))) % evs.size()]
+
+
+const NEWS_AT: Array[String] = ["work", "spring", "dweller", "war_camp", "siege_lines", "border_post"]      # templates whose card has news
+
+
+static func rank_of(ids: Array, id: String) -> int:
+	var sorted := ids.duplicate()
+	sorted.sort()
+	return maxi(0, sorted.find(id))
+
+
+## The town (settlement id) `p` lies nearest to; `home` when there is no country round it.
+static func _town_of(towns: Array, p: Dictionary, home: int) -> int:
+	var best := home
+	var bd := INF
+	var at: Vector3 = p["pos"]
+	for h: Dictionary in towns:
+		var d := (h["pos"] as Vector2).distance_to(Vector2(at.x, at.z))
+		if int(h.get("settlement_id", 0)) != 0 and d < bd:
+			bd = d
+			best = int(h["settlement_id"])
+	return best
+
+
+func _town_events(lv: Node, sid := 0) -> Array:
 	var s := _session(lv)
+	var of := sid if sid != 0 else int(s.active_settlement_id)
 	var ch: Object = s.chronicle
 	var n := int(ch.call(&"event_count")) if ch.has_method(&"event_count") else 0
 	var out: Array = []
 	for e_v: Variant in ch.call(&"events_since", maxi(0, n - 600), 0.2, false):
 		var e: Dictionary = e_v
-		if int(e.get("place", 0)) == int(s.active_settlement_id) and not bool(e.get("secret", false)) and String(e.get("text", "")) != "":
+		if int(e.get("place", 0)) == of and not bool(e.get("secret", false)) and String(e.get("text", "")) != "":
 			e["text"] = told(String(e["text"]))
 			out.append(e)
 	return out.slice(maxi(0, out.size() - 24))

@@ -184,6 +184,7 @@
     "radius_per_m": 6.0,
     "radius_max_m": 260.0,
     "toast": "From up here you can see far across the valley.",
+    "height_m": 320.0,
     "cell_m": 32.0
   },
   "danger": {

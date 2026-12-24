@@ -281,6 +281,24 @@ func _run() -> void:
 	_gate("MK5", refused == corrupt.size() and back.state_hash(0) == good and not bool(bb.from_dict(0, {"schema_version": 1, "rumours": {"r1": {"state": "rumoured?"}}, "told": {}, "heard": []}).ok),
 		"a corrupt save is refused whole; the slot keeps what it had", "refused %d/%d" % [refused, corrupt.size()])
 
+	# ---------------------------------------------------------------- QA AUDIT_8: one view eight times, one piece of news at six places
+	var told := {}
+	var ride := 0
+	var each := 0
+	for m in range(0, 1200, 32):                    # along the back of one long hill, then over to another
+		ride += 1 if ValleyRumours.new_height(told, 0, Vector3(m, 0, 0), 320.0) else 0
+		each += 1 if ValleyRumours.new_height({}, 0, Vector3(m, 0, 0), 320.0) else 0
+	var other := ValleyRumours.new_height(told, 0, Vector3(1200, 0, 900), 320.0)
+	var back := ValleyRumours.new_height(told, 0, Vector3(40, 0, 10), 320.0)
+	_gate("RV1", ride == 1 and other and not back, "the view is told once for each height", "one hill %d, another %s, the first again %s" % [ride, other, back])
+	_gate("RV1p", each > 8, "planted fault: nothing remembered, it is told at every step", str(each))
+	var ids := ["wp:c", "wp:a", "wp:f", "wp:b", "wp:e", "wp:d"]
+	var ranks := {}
+	for id: String in ids:
+		ranks[ValleyPlaces.rank_of(ids, id) % 24] = true
+	_gate("RV2", ranks.size() == 6 and ValleyPlaces.rank_of(ids, "wp:a") == 0, "six places round a town have six pieces of its news, the newest at one of them", str(ranks.keys()))
+	_gate("RV2p", ValleyPlaces.rank_of(["wp:a"], "wp:zz") == 0, "a place outside the count has the newest")
+
 	# ---------------------------------------------------------------- the open country
 	_gate("RC1", _country_ok(mill), "in the open country a carter tells of a place a mile off by its road and the town it lies by; a child does not", _country_line(mill))
 	var sr := RumourMill.new()

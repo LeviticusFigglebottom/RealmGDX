@@ -491,7 +491,25 @@ func _look_out(lv: Node, slot: int, pos: Vector3) -> void:
 		return
 	(_views[slot] as Dictionary)[key] = true
 	if knowledge(lv).reveal(slot, pos, r) > 0:
-		ValleyFirstHour.tell(lv, String(view.get("toast", "")), "view")   # the map has it either way: paced
+		if new_height(_heights, slot, pos, float(view.get("height_m", 320.0))):
+			ValleyFirstHour.tell(lv, String(view.get("toast", "")), "view")   # the map has it either way: paced
+
+
+var _heights: Dictionary = {}        # slot -> [where he was told of the view]
+
+
+## Is this another height than those he was told of? One hill is told once, however long he walks along its back (QA AUDIT_8: eight times in
+## one ride). Remembers it when it is.
+static func new_height(told_at: Dictionary, slot: int, pos: Vector3, apart: float) -> bool:
+	var at := Vector2(pos.x, pos.z)
+	for q: Vector2 in told_at.get(slot, []):
+		if q.distance_to(at) < apart:
+			(told_at[slot] as Array).append(at)      # the hill goes on: as long as he follows it, it is the same one
+			return false
+	if not told_at.has(slot):
+		told_at[slot] = []
+	(told_at[slot] as Array).append(at)
+	return true
 
 
 func _arrive(lv: Node, b: RumourBook, mk: MapKnowledge, slot: int, pos: Vector3) -> void:
