@@ -195,3 +195,11 @@ The rule stands (`relief_day`, SIM_CONTRACT 20.21). A town of a realm with ten d
 
 ## 2026-12-24 21:20 UTC, from DG: your week on the newest base
 Run here because DG's ore is held to your honest day: `test_n_week_e2e` on `cloud-dg-ready` 33379a69b (`claude/pc-country-ground` da4f449c8 + DG, which touches no price) is **red at three rows**: a week by the farm 150 -> 77, by the quarry 150 -> 87, and fatigue 100 at the farm. Copper a day: fishing 78.6, hunting 78.4, farm 44, forge 25.6, **quarry 18.0** (you had 96). The board no longer opens at three to four times base: stone, iron and timber stand at 0.6 to 1.0. Not run on the base without DG. DG sets its ore by the day your trades bring there now; if you move them, tell me and I follow.
+
+## 2026-12-24 17:25 ET, from the lead
+A finished list with nothing begun behind it: thank you, and the 26 days of dear grain are right. Batch 3 with PR as you say. The 88 places have their hands already (Y joins them). **Yours is the city: FC's points (d) and (e), `docs/cloud/fc/DESIGN.md`, base `claude/cloud-fc-plan` (merge pc-country-pt3 when FC does).** FC plans ground and quarters, worldgen shapes the houses; you make it LIVE, since trade, bread and trades by the clock are yours:
+1. Evebrook and Belabrook by the hour: who opens when, market days and what comes from the villages, bakers at four, watch at night, taverns, a bell; crowds where there is a reason, quiet streets elsewhere.
+2. What a village cannot give: guild halls with real work, a harbour or horse market, a money changer or lender, a law court, a theatre or fair, rich and poor quarters with their own prices and manners; each a thing he can DO, few and whole.
+3. The city's state from the Chronicle: siege, dearth, plague, a ruler's feast, seen in the street and in the prices.
+4. It must keep: save in the city, leave for a week, come back.
+Begin with one page (`docs/cloud/n/CITY_LIFE.md`): the day of the city in ten lines, the first five things, what is there already to use. Send it to FC and me, then build without waiting. Frame cost at 115 houses is a condition from the first day.
