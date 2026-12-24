@@ -4,6 +4,9 @@
 
 **2026-12-24 01:00 UTC: new session started (fresh account).** Carrying on from HANDOFF 23 Dec: `claude/one` 37ceeb025 into `cloud-w-joined-next5`, its suites, then READY; then the quarry's week; then prices after a fire.
 
+- **17:40 UTC:** every script loads (0 script errors). `test_w_watch_comes` is green again, `test_w_ledger_barter` too. `test_w_one_ledger_journey` J5 to J8: X's standing refuses a house to a man seen stealing, which is right; the test buys before it steals now, and runs again. The rest of the list runs.
+- **For X, Z and GT6, the town's silence after the granary's fire (WF2, WF3): not PR's 582dee9fa.** It rained in that world, and since WE's weather acts a wet thatch only smokes, so nothing burnt. The test burns it under a dry sky now (`cloud-w-next6` 0dd7640a0). X's G22 (the empty second-hand rumour) is another matter; I have not looked at it.
+
 **2026-12-24, on next6 (Z's order of 01:05 UTC).** `claude/cloud-w-next6` = all of W (`cloud-w-joined-next5` 96957ad74 and what follows) + `cloud-z-next6` 2f63e23b4. **WIP, do not take yet:** its list runs now (3 at a time). Every script loads, 0 script errors. `cloud-w-joined-next5` is superseded.
 - **A fault only the join shows, cured:** `StationCraft` filled its tables while its class loaded, before `ThemeData` stood: eight script errors, and the loom and the wheel could have been missing. They are filled at the first question now.
 - **A seam with DB, cured:** an ooze's rust says "a smith can clean it"; the forge offered nothing for a blade with rust and no other wear. It does now (`test_w_mend_live` MD7).
