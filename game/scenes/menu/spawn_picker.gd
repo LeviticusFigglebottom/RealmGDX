@@ -35,6 +35,9 @@ const CULTURE_NAMES_BY_STYLE := {  # l10n: ok (names of people, the same in ever
 
 var _cultures_ordered: Array[Dictionary] = []
 var _biomes_by_id: Dictionary = {}
+const LandOf := preload("res://world/region/land_of.gd")
+## (settlement id, the Chronicle's word) -> the land it stands in, "" while that is not known (JourneyPlaces.land_of).
+var land_of := Callable()
 
 # Strictly per-slot state maps (MULTIPLAYER_READY.md: never a single global player!)
 var _slot_settlement: Dictionary = {}
@@ -169,6 +172,9 @@ func inspect_settlements(ch: Object) -> Array[Dictionary]:
 		var biome_raw := String(prov.get("biome", "temperate_meadow"))
 		var biome_id := _normalize_biome_id(biome_raw)
 		var biome_label := _biome_display_name(biome_id, biome_raw)
+		if land_of.is_valid():
+			biome_id = String(land_of.call(sid, biome_raw))
+			biome_label = LandOf.name_of(biome_id)
 
 		var site_desc: Dictionary = ch.get_site_descriptor(sid)
 		var culture_idx := int(site_desc.get("culture", 0))
@@ -323,7 +329,8 @@ func generate_backgrounds(ch: Object, settlement_id: int, player_slot: int) -> D
 	if notables.size() >= 2:
 		second_notable_name = String((notables[1] as Dictionary).get("name", ruler_name))
 
-	var hook_event := ScreenWords.w("new_game.founded_as_a_in_under", {"founding_lbl": founding_lbl, "biome_lbl": biome_lbl, "realm_name": realm_name})
+	var told_land := biome_lbl != ""      # not known yet: nothing is said of it, and each line has a twin without
+	var hook_event := ScreenWords.w("new_game.founded_as_a_in_under" if told_land else "new_game.founded_as_a_in_under.no_land", {"founding_lbl": founding_lbl, "biome_lbl": biome_lbl, "realm_name": realm_name})
 	if not recent_evs.is_empty():
 		hook_event = String((recent_evs[0] as Dictionary).get("display", hook_event))
 
@@ -368,7 +375,7 @@ func generate_backgrounds(ch: Object, settlement_id: int, player_slot: int) -> D
 		var sk := String(top_sit["kind"]).replace("_", " ")
 		bg1_title = ScreenWords.w("new_game.witness_to_s", {"sname": sname, "sk": sk.capitalize()})
 		bg1_hook = ScreenWords.w("new_game.active_in_stage_d_clock", {"sk": sk, "sname": sname, "stage": String(top_sit["stage"]), "days_remaining": int(top_sit["days_remaining"])})
-		bg1_summary = ScreenWords.w("new_game.you_arrived_in_just_as_a", {"sname": sname, "sk": sk, "biome_lbl": biome_lbl.to_lower(), "realm_name": realm_name})
+		bg1_summary = ScreenWords.w("new_game.you_arrived_in_just_as_a" if told_land else "new_game.you_arrived_in_just_as_a.no_land", {"sname": sname, "sk": sk, "biome_lbl": biome_lbl.to_lower(), "realm_name": realm_name})
 		bg1_gear = [ScreenWords.w("new_game.travellers_cloak"), ScreenWords.w("new_game.short_blade"), ScreenWords.w("new_game.waxed_satchel"), ScreenWords.w("new_game.road_chalk")]
 		bg1_coin = 30
 		bg1_skills = {"Speech": 18, "Stealth": 15, "Blades": 12}
@@ -407,9 +414,9 @@ func generate_backgrounds(ch: Object, settlement_id: int, player_slot: int) -> D
 	))
 
 	# ---- Background 3: Culture & Biome Kin Origin
-	var bg3_title := ScreenWords.w("new_game.scout_of", {"culture_name": culture_name, "biome_lbl": biome_lbl})
-	var bg3_hook := ScreenWords.w("new_game.traditions_in_pop", {"culture_name": culture_name, "biome_lbl": biome_lbl, "tier_label": String(dossier["tier_label"]), "population": MenuFormat.format_int_commas(int(dossier["population"]))})
-	var bg3_summary := ScreenWords.w("new_game.born_to_kin_on_the_edge_of_you", {"culture_name": culture_name, "biome_lbl": biome_lbl, "sname": sname, "primary_notable_name": primary_notable_name})
+	var bg3_title := ScreenWords.w("new_game.scout_of" if told_land else "new_game.scout_of.no_land", {"culture_name": culture_name, "biome_lbl": biome_lbl})
+	var bg3_hook := ScreenWords.w("new_game.traditions_in_pop" if told_land else "new_game.traditions_in_pop.no_land", {"culture_name": culture_name, "biome_lbl": biome_lbl, "tier_label": String(dossier["tier_label"]), "population": MenuFormat.format_int_commas(int(dossier["population"]))})
+	var bg3_summary := ScreenWords.w("new_game.born_to_kin_on_the_edge_of_you" if told_land else "new_game.born_to_kin_on_the_edge_of_you.no_land", {"culture_name": culture_name, "biome_lbl": biome_lbl, "sname": sname, "primary_notable_name": primary_notable_name})
 	var bg3_coin := 26 + MenuFormat.pick_index(seed_base + ":bg3coin", 18)
 	var bg3_gear: Array[String] = [ScreenWords.w("new_game.hunting_bow"), ScreenWords.w("new_game.flint_tinder"), ScreenWords.w("new_game.weathered_boots"), ScreenWords.w("new_game.cloak", {"culture_name": culture_name})]
 	var bg3_skills := {"Ranged": 20, "Athletics": 18, "Stealth": 15}
@@ -437,7 +444,7 @@ func generate_backgrounds(ch: Object, settlement_id: int, player_slot: int) -> D
 		bg4_coin = 38
 	elif prosp >= 0.60:
 		bg4_title = ScreenWords.w("new_game.hedge_acolyte_of", {"sname": sname})
-		bg4_summary = ScreenWords.w("new_game.prosperous_drew_wandering", {"sname": sname, "biome_lbl": biome_lbl})
+		bg4_summary = ScreenWords.w("new_game.prosperous_drew_wandering" if told_land else "new_game.prosperous_drew_wandering.no_land", {"sname": sname, "biome_lbl": biome_lbl})
 		bg4_gear = [ScreenWords.w("new_game.runed_ash_staff"), ScreenWords.w("new_game.reagent_pouch"), ScreenWords.w("new_game.copper_chime"), ScreenWords.w("new_game.linen_robe")]
 		bg4_skills = {"Pyre": 18, "Rime": 14, "Lore": 20}
 		bg4_coin = 34
@@ -916,7 +923,8 @@ func _build_settlement_roster_card(d: Dictionary, assigned_slots: Array, interac
 	sw.custom_minimum_size = Vector2(10, 14)
 	top.add_child(sw)
 	top.add_child(_make_label("%s (%s)" % [String(d["name"]), String(d["tier_label"])], 13, Color("#ece4d4")))
-	top.add_child(_make_pill(String(d["biome_label"]), Color("#2e3c2d"), Color("#e8f2e4")))
+	if String(d["biome_label"]) != "":
+		top.add_child(_make_pill(String(d["biome_label"]), Color("#2e3c2d"), Color("#e8f2e4")))
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(sp)
@@ -1051,7 +1059,7 @@ func _build_background_card(bg: Dictionary, selected: bool, accent: Color, playe
 		)
 		top.add_child(sel_btn)
 
-	vb.add_child(_make_label("%s  (%s, %s)" % [String(bg["character_name"]), String(bg["culture"]), String(bg["biome"])], 12, Color("#d4b47a")))
+	vb.add_child(_make_label("%s  (%s)" % [String(bg["character_name"]), ", ".join([String(bg["culture"]), String(bg["biome"])].filter(func(w: String) -> bool: return w != ""))], 12, Color("#d4b47a")))
 	vb.add_child(_make_label(String(bg["summary"]), 11, Color("#ece4d4"), true))
 	vb.add_child(_make_label(ScreenWords.w("new_game.history", {"history_hook": String(bg["history_hook"])}), 11, Color("#c7bca7"), true))
 

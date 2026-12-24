@@ -213,6 +213,10 @@ func render_map_snapshot(override_mode := -1) -> Dictionary:
 
 
 ## Pulls live major Chronicle events with formatted dates, `why()` causal trees, and stylized biome/settlement postcards.
+## (settlement id or 0, the Chronicle's word) -> the land there, "" while that is not known (JourneyPlaces.land_of).
+var land_of := Callable()
+
+
 func collect_event_cards(min_importance := 0.45, major_only := true, max_cards := 24) -> Array[Dictionary]:
 	if not _is_live_chronicle(ch) or max_cards <= 0:
 		return []
@@ -275,6 +279,8 @@ func collect_event_cards(min_importance := 0.45, major_only := true, max_cards :
 			place_name = realm_name
 			realm_color = Color(rd.get("color", realm_color))
 
+		if land_of.is_valid():
+			biome = String(land_of.call(place_id if settlements_by_id.has(place_id) else 0, biome))
 		var why_raw: Array = ch.why(eid)
 		var why_lines: Array[String] = []
 		var why_prose: Array[String] = []    # the same lines as a chronicler tells them (no "[Capture]", no "(pop 399)")
@@ -1042,7 +1048,7 @@ func _build_event_card_widget(card: Dictionary) -> PanelContainer:
 	var place_s := String(card.get("place_name", ""))
 	var biome_s := String(card.get("biome", "")).replace("_", " ").capitalize()
 	if not place_s.is_empty():
-		top.add_child(_make_label("at %s, %s" % [place_s, biome_s.to_lower()], 11, Color("#d4b47a")))
+		top.add_child(_make_label("at %s%s" % [place_s, ", " + biome_s.to_lower() if biome_s != "" else ""], 11, Color("#d4b47a")))
 
 	vb.add_child(_make_label(String(card.get("headline", "")), 12, Color("#ece4d4"), true))
 

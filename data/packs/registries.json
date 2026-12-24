@@ -3074,6 +3074,11 @@
    ]
   },
   {
+   "id": "world.land_words",
+   "match": "world/land_words.json",
+   "collections": []
+  },
+  {
    "id": "world.region_basin",
    "match": "world/region_basin.json",
    "collections": [

@@ -36,6 +36,7 @@ extends Node3D
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const NODE_NAME := "ValleyLand"
+const LandOf := preload("res://world/region/land_of.gd")
 const TICK_S := 0.5
 const BP := 10000
 const PLOT_ID := "strip"
@@ -107,6 +108,13 @@ static func tool_row(tool_id: String) -> Dictionary:
 
 func _slot() -> int:
 	return int(host.get("local_slot")) if host != null else 0
+
+
+## The land the strip or the bank lies in: the walked town's own, unless a pack's data names one.
+func _land_of(place: Dictionary) -> String:
+	var named := String(place.get("biome", ""))
+	var sess := _session()
+	return named if named != "" or sess == null else LandOf.here(sess)
 
 
 func _session() -> ValleySession:
@@ -1633,7 +1641,7 @@ func _choose(slot: int, place_id: String, choice_id: String) -> Dictionary:
 			if not _pay(slot, int(fc.get("rent_cp", 20))):
 				return {"ok": false, "line": line("short") % [_purse(slot), int(fc.get("rent_cp", 20))]}
 			if _plot(slot).is_empty():
-				_sim(slot, &"farm_create_plot", {"plot_id": PLOT_ID, "biome_id": String(fc.get("biome", "temperate_meadow"))})
+				_sim(slot, &"farm_create_plot", {"plot_id": PLOT_ID, "biome_id": _land_of(fc)})
 			rec["rent_until"] = _day() + int(fc.get("rent_days", 90)) - 1
 			return {"ok": true, "line": ScreenWords.w("valley.land.the_farmer_spits_on_his_palm")}
 		"till":
@@ -1812,7 +1820,7 @@ func _cast(slot: int) -> Dictionary:
 	if not _draw(slot, 1, p):
 		return {"ok": true, "caught": 0, "line": line("fish_thin") if left < int(fs.get("thin_below", 3)) else line("fish_none")}
 	var gear := String(tool_row("rod").get("gear", "rod_worm"))
-	var r := _sim(slot, &"fish_cast", {"biome_id": String(fs.get("biome", "temperate_meadow")), "water_body": String(fs.get("water_body", "river")),
+	var r := _sim(slot, &"fish_cast", {"biome_id": _land_of(fs), "water_body": String(fs.get("water_body", "river")),
 		"gear_id": gear, "season": season(), "weather": {"ice_hole": true}})
 	if not bool(r.get("ok", false)) or not bool(r.get("caught", false)):
 		return {"ok": true, "caught": 0, "line": line("fish_none")}

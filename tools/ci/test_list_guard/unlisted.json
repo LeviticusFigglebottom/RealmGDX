@@ -78,8 +78,6 @@
     "world/dungeons/tests/test_site_dungeon_play.gd": "Not run yet since it was found in no list (23 December 2026, cloud T): goes into the full list when it has been green once.",
     "world/dungeons/tests/test_site_dungeon_story.gd": "Not run yet since it was found in no list (23 December 2026, cloud T): goes into the full list when it has been green once.",
     "world/foliage/tests/test_overhaul_p3_pbr_foliage.gd": "Not run yet since it was found in no list (23 December 2026, cloud T): goes into the full list when it has been green once.",
-    "world/foliage/tests/test_shots_fly_through.gd": "Not run yet since it was found in no list (23 December 2026, cloud T): goes into the full list when it has been green once.",
-    "world/nature/tests/test_boles.gd": "Not run yet since it came with next6 2f63e23b in no list (24 December 2026, cloud T): goes into the full list when it has been green once.",
     "world/nature/tests/test_cave_plants.gd": "Not run yet since it came with next6 2f63e23b in no list (24 December 2026, cloud T): goes into the full list when it has been green once.",
     "world/nature/tests/test_nature.gd": "Not run yet since it was found in no list (23 December 2026, cloud T): goes into the full list when it has been green once.",
     "world/nature/tests/test_tree_stock.gd": "Not run yet since it came with next6 2f63e23b in no list (24 December 2026, cloud T): goes into the full list when it has been green once.",
@@ -127,6 +125,12 @@
     "world/region/tests/test_border_walk.gd": "Came with claude/pc-country 147930b4 in no list (24 December 2026): its lane on the PC runs it; goes into the full list when a runner has had it green.",
     "world/region/tests/test_land_haze.gd": "Came with claude/pc-country 147930b4 in no list (24 December 2026): its lane on the PC runs it; goes into the full list when a runner has had it green.",
     "world/region/tests/test_no_read_back.gd": "Came with claude/pc-country 147930b4 in no list (24 December 2026): its lane on the PC runs it; goes into the full list when a runner has had it green.",
-    "world/region/tests/test_region_line.gd": "Came with claude/pc-country 147930b4 in no list (24 December 2026): its lane on the PC runs it; goes into the full list when a runner has had it green."
+    "world/region/tests/test_region_line.gd": "Came with claude/pc-country 147930b4 in no list (24 December 2026): its lane on the PC runs it; goes into the full list when a runner has had it green.",
+    "scenes/valley/tests/test_camp_ground.gd": "Came with claude/pc-country-ground da4f449c in no list (24 December 2026): its lane on the PC runs it; goes into the full list when a runner has had it green.",
+    "tests/saves/test_home_land_climate.gd": "Came with claude/pc-country-ground da4f449c in no list (24 December 2026): its lane on the PC runs it; goes into the full list when a runner has had it green.",
+    "world/region/tests/test_land_of.gd": "Came with claude/pc-country-ground da4f449c in no list (24 December 2026): its lane on the PC runs it; goes into the full list when a runner has had it green.",
+    "world/region/tests/test_region_lands.gd": "Came with claude/pc-country-ground da4f449c in no list (24 December 2026): its lane on the PC runs it; goes into the full list when a runner has had it green.",
+    "world/settlement/tests/test_hamlets_whole.gd": "Came with claude/pc-country-ground da4f449c in no list (24 December 2026): its lane on the PC runs it; goes into the full list when a runner has had it green.",
+    "world/settlement/tests/test_house_entries.gd": "Came with claude/pc-country-ground da4f449c in no list (24 December 2026): its lane on the PC runs it; goes into the full list when a runner has had it green."
   }
 }

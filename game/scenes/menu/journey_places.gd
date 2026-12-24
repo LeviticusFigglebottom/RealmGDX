@@ -8,9 +8,17 @@ extends RefCounted
 ## The first is always the hub (Belorgard), from data/world/journey_starts.json. The region's other hamlets join by
 ## themselves when the world can start there: the data says so (`country.open`), the knob `start.place` is in the schema, the region is on, and the
 ## region plan (world/region/region_design.gd) lists them. `place` is the value that knob takes.
-## Pure: no state but the last plan's answer per menu instance.
+##
+## It also knows the land each place of the chosen world stands in (`land_of`), before the world is made: the home basin's by the
+## same rule the journey is begun with, the country's by its plan. The plan takes seconds, so the page asks with `wait` false: it is made
+## in the background, `arrived` says when, and until then nothing is said of those places.
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
+signal arrived                         # the plan asked for with `wait` false is made
+
+const LandOf := preload("res://world/region/land_of.gd")
+const HomeLandT := preload("res://world/region/home_land.gd")
+const Knobs := preload("res://core/journey_knobs.gd")
 const DATA_REL := "world/journey_starts.json"
 const REGION_SCRIPT := "res://world/region/region_design.gd"
 const VALLEY_WORLD := "res://scenes/valley/valley_world.gd"
@@ -24,14 +32,40 @@ var _key := ""
 var _open: Array[Dictionary] = []
 ## Tests hand in the plan's hamlets here; empty asks the region itself.
 var plan_hamlets: Callable = Callable()
+var _world := ""                       # the world `_hams` is the plan of
+var _hams: Variant = null              # its hamlets; null: not made yet
+var _asked := ""                       # the world being planned in the background
+var _home_land := ""
+var _climate := "temperate"
+
+
+## The world the page is about: its preset, the rules the player changed, its seed.
+func about(preset: String, own: Dictionary, world_seed: int) -> void:
+	var rules := Knobs.world_rules(preset, own)
+	_climate = String(rules.get(HomeLandT.KNOB, "temperate"))
+	_home_land = HomeLandT.begin(preset, Knobs.own_rows(preset, own), rules, world_seed)
+
+
+## The land of a settlement of that world; `word` is the Chronicle's own for it. "" while it is not known.
+func land_of(settlement_id: int, home_id: int, word: String) -> String:
+	if settlement_id == home_id:
+		return _home_land if _home_land != "" else LandOf.MEADOW
+	if settlement_id != 0 and (plan_hamlets.is_valid() or region_on()):
+		if _hams == null:
+			return ""
+		for h: Variant in _hams as Array:
+			if int((h as Dictionary).get("settlement_id", 0)) == settlement_id:
+				return String((h as Dictionary).get("biome", ""))
+	return LandOf.of_word(word, _climate)
 
 
 ## `roster`: M6SpawnPicker.inspect_settlements, the journey's home first. `settlements`: the Chronicle's own records. `knobs`: SchemaConfig.knobs_by_key.
-func open(roster: Array, settlements: Array, world_seed: int, overrides: Dictionary, knobs: Dictionary) -> Array[Dictionary]:
+func open(roster: Array, settlements: Array, world_seed: int, overrides: Dictionary, knobs: Dictionary, wait := true) -> Array[Dictionary]:
 	if roster.is_empty():
 		return []
 	var home: Dictionary = roster[0]
-	var key := "%d|%d|%s|%s" % [world_seed, int(home.get("id", 0)), JSON.stringify(overrides, "", true), knobs.size()]
+	var world := "%d|%d|%s|%s" % [world_seed, int(home.get("id", 0)), JSON.stringify(overrides, "", true), _home_land]
+	var key := "%s|%d" % [world, knobs.size()]
 	if key == _key:
 		return _open.duplicate(true)
 	var raw: Variant = DataRoot.load_json(DATA_REL)
@@ -41,15 +75,24 @@ func open(roster: Array, settlements: Array, world_seed: int, overrides: Diction
 		var e: Dictionary = (d as Dictionary).duplicate(true)
 		e["settlement_id"] = int(home.get("id", 0))
 		e["name"] = ValleyMap.HOME_NAME
-		e["biome"] = String(home.get("biome", ""))
+		var worn: Variant = (e.get("lands", {}) as Dictionary).get(_home_land)
+		if worn is String:                                 # the basin wears another land than the one of the picture
+			e["line"] = worn
+			var own := String(e.get("picture", "")).get_basename() + "_%s.jpg" % _home_land
+			e["picture"] = own if ResourceLoader.exists(own) else ""
+		e.erase("lands")
+		e["biome"] = _home_land if _home_land != "" else LandOf.MEADOW
 		out.append(e)
 	var c: Dictionary = data.get("country", {})
 	var is_open: bool = bool(c.get("open", false)) if country_open == null else bool(country_open)
+	var known := true
 	if is_open and knobs.has(KNOB):
+		known = _plan(world, settlements, world_seed, int(home.get("id", 0)), overrides, wait)
+	if known and is_open and knobs.has(KNOB):
 		var by_id := {}
 		for r: Dictionary in roster:
 			by_id[int(r.get("id", 0))] = r
-		for h: Variant in _hamlets(settlements, world_seed, int(home.get("id", 0)), overrides):
+		for h: Variant in _hams as Array:
 			var hd: Dictionary = h
 			var sid := int(hd.get("settlement_id", 0))
 			if bool(hd.get("hub", false)) or not by_id.has(sid) or sid == int(home.get("id", 0)):
@@ -64,17 +107,54 @@ func open(roster: Array, settlements: Array, world_seed: int, overrides: Diction
 			out.append({"place": String(hd.get("id", "")), "settlement_id": sid, "name": String((by_id[sid] as Dictionary).get("name", "")),
 				"kind": kind, "line": line,
 				"arrive": String(c.get("arrive", "")), "picture": "", "sights": [], "biome": biome})
-	_key = key
+	_key = key if known else ""
 	_open = out
 	return out.duplicate(true)
 
 
-func _hamlets(settlements: Array, world_seed: int, home_id: int, overrides: Dictionary) -> Array:
+## Has the hamlets of `world`'s plan ready in `_hams`; false: they are being made and `arrived` will say so.
+func _plan(world: String, settlements: Array, world_seed: int, home_id: int, overrides: Dictionary, wait: bool) -> bool:
+	if world == _world and _hams != null:
+		return true
 	if plan_hamlets.is_valid():
-		return plan_hamlets.call()
+		_take(world, plan_hamlets.call())
+		return true
 	if not region_on() or not ResourceLoader.exists(REGION_SCRIPT):
-		return []
-	var plan: Variant = (load(REGION_SCRIPT) as GDScript).call(&"make_plan", world_seed, settlements, home_id, overrides)
+		_take(world, [])
+		return true
+	var script := load(REGION_SCRIPT) as GDScript
+	if wait:
+		_take(world, _of(script.call(&"make_plan", world_seed, settlements, home_id, overrides, _home_land)))
+		return true
+	_hams = null
+	if _asked == world:
+		return false
+	_asked = world
+	var rows := settlements.duplicate(true)
+	var rules := overrides.duplicate(true)
+	var land := _home_land
+	var task := [0]
+	task[0] = WorkerThreadPool.add_task(func() -> void:
+		var hams := _of(script.call(&"make_plan", world_seed, rows, home_id, rules, land))
+		_made.call_deferred(world, hams, task), false, "start places")      # l10n: ok (the name of a worker's task)
+	return false
+
+
+func _made(world: String, hams: Array, task: Array) -> void:
+	WorkerThreadPool.wait_for_task_completion(int(task[0]))
+	if world != _asked:                    # the player has chosen another world since
+		return
+	_asked = ""
+	_take(world, hams)
+	arrived.emit()
+
+
+func _take(world: String, hams: Array) -> void:
+	_world = world
+	_hams = hams
+
+
+static func _of(plan: Variant) -> Array:
 	return (plan as Dictionary).get("hamlets", []) if plan is Dictionary and not (plan as Dictionary).has("error") else []
 
 

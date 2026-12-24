@@ -364,7 +364,7 @@ func raid(slot: int, traffic_id: int, opts: Dictionary = {}) -> Dictionary:
 		loot = led.submit_command(slot, "add_loot_hoard", {
 			"hoard_id": RAID_HOARD,
 			"lair_id": (cid if cid != 0 else traffic_id) & 0x7FFFFFFF,
-			"biome": session.active_hamlet_biome() if session != null else "temperate_meadow",
+			"biome": session.active_hamlet_biome() if session != null else "",
 			"found_place": ScreenWords.w("valley.caravan_parties.a_caravan_on_the_road", {"road": String(p["road"]).replace("_", " ")}),
 		})
 		if session.purse != null:

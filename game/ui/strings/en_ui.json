@@ -10,6 +10,12 @@
   ],
   "doc": "Canonical English (en) table-ready UI chrome string catalog for RealmGDX (G-35). Uses explicit {named} placeholders and {one, other} plural objects so M14 translators never fight hardcoded English concatenation.",
   "strings": {
+    "new_game.founded_as_a_in_under.no_land": "Founded as a {founding_lbl} under {realm_name}.",
+    "new_game.you_arrived_in_just_as_a.no_land": "You arrived in {sname} just as a {sk} gripped the streets under {realm_name}. Locals turn to anyone sharp enough to act before the town's clock runs out.",
+    "new_game.scout_of.no_land": "{culture_name} Scout",
+    "new_game.traditions_in_pop.no_land": "{culture_name} traditions ({tier_label}, pop {population})",
+    "new_game.born_to_kin_on_the_edge_of_you.no_land": "Born to {culture_name} kin, you know every trail, water-hole, and ruin surrounding {sname}. Your distant tie to {primary_notable_name} still opens doors inside the settlement.",
+    "new_game.prosperous_drew_wandering.no_land": "Prosperous {sname} drew wandering scholars and hearth-mages across the country, and you traded chores for half a primer of elemental craft. You carry dry tinder, chalk, and stubborn curiosity.",
     "codex.page.placed.open_high_ground": "On open high ground",
     "codex.page.placed.glade": "In a glade",
     "codex.page.placed.forest_core": "Deep in the forest",

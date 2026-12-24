@@ -414,7 +414,7 @@ func _requisition_gear(slot: int, g: Dictionary) -> Dictionary:
 	var led: ItemLedger = (m9 as M9WorldState).item_ledger if m9 is M9WorldState else null
 	if led == null or not led.is_slot_active(slot):
 		return {"ok": false, "error": "no_ledger", "reason_text": ScreenWords.w("valley.rank_verbs.you_have_no_pack_to_carry_it_in")}
-	var biome := String(session.call(&"active_hamlet_biome")) if session.has_method(&"active_hamlet_biome") else "temperate_meadow"
+	var biome := String(session.call(&"active_hamlet_biome")) if session.has_method(&"active_hamlet_biome") else ""
 	if not led.data.biome_profiles.has(biome):
 		var keys := led.data.biome_profiles.keys()
 		keys.sort()

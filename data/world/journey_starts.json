@@ -7,6 +7,17 @@
       "line": "A village of timber and thatch, with a forest at its back and mountains all round.",
       "arrive": "You come in at dusk, with the market still out and the inn's lamps lit.",
       "picture": "res://scenes/menu/places/belorgard.jpg",
+      "lands": {
+        "deepwood": "A village of timber and thatch in a clearing, held on every side by very old oaks.",
+        "highland_moor": "A village of timber and thatch among heather and grey stone, with mountains all round.",
+        "steppe": "A village of timber and thatch in open grass, where riders are seen long before they are heard.",
+        "taiga": "A village of timber and thatch in the snow, with dark spruce at its back and mountains all round.",
+        "birch_hills": "A village of timber and thatch among white birches, with mountains all round.",
+        "olive_terraces": "A village of timber and thatch on warm dry ground, among olive trees.",
+        "laurel_forest": "A village of timber and thatch in a wet green forest of laurels.",
+        "savanna": "A village of timber and thatch in dry gold grass, with a few wide trees for shade.",
+        "cactus_scrub": "A village of timber and thatch on hard dry ground, among cactus and thorn."
+      },
       "sights": [
         {"title": "The Sunken Flagon", "text": "The inn on the square. Marta keeps the fire, the beds and the news."},
         {"title": "The market", "text": "Stalls round the well, a notice board, and a smith who mends what the road has broken."},
