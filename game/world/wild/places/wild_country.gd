@@ -199,9 +199,12 @@ func ground_ok(t: CountryTerrain, x: float, z: float) -> String:
 	return ""
 
 
+var _like_k := 1.0
+
+
 func _spaced(p: Vector2, poi: String, out: Array) -> bool:
 	var sp := float(_r("spacing_m", 150.0))
-	var rep := float(_r("repeat_m", 650.0))
+	var rep := float(_r("repeat_m", 650.0)) * _like_k
 	for o: Dictionary in out:
 		var q := Vector2((o["pos"] as Vector3).x, (o["pos"] as Vector3).z)
 		var d := p.distance_to(q)
@@ -211,12 +214,12 @@ func _spaced(p: Vector2, poi: String, out: Array) -> bool:
 
 
 ## The kind for a spot: drawn by weight from the biome's deck, the first that is not too near its own kind.
-func _pick(world_seed: int, t: CountryTerrain, at: Vector2, out: Array, key: int) -> String:
+func _pick(world_seed: int, t: CountryTerrain, at: Vector2, out: Array, key: int, tries := 6) -> String:
 	var b := t.biome(at.x, at.y)
 	var deck := deck_of(b if b != "" else String(_r("default_biome", "temperate_meadow")))
 	if deck.is_empty():
 		deck = deck_of(String(_r("default_biome", "temperate_meadow")))
-	for n in 6:
+	for n in tries:
 		if deck.is_empty():
 			return ""
 		var ws: Array = []
@@ -366,11 +369,70 @@ func plan(world_seed: int, t: CountryTerrain, known: Array = []) -> Array:
 		var poi := _pick(world_seed, t, Vector2(q.x, q.z), out, key)
 		if poi != "" and _spaced(Vector2(q.x, q.z), poi, out):
 			out.append(_row(poi, q, "page"))
+	if rules.has("empty_m"):
+		_fill_empty(world_seed, t, out, key, max_n)
 	for o: Dictionary in out:
 		var hw := String(o["how"])
 		(stats["by_source"] as Dictionary)[hw] = int((stats["by_source"] as Dictionary).get(hw, 0)) + 1
 	stats["ms"] = float(Time.get_ticks_usec() - t0) / 1000.0
 	return out
+
+
+## The wide country: nowhere is farther than empty_m from something to find. The emptiest spot gets a place as near to it as the ground
+## allows, and again, until none is left; a spot whose surroundings take none (a lake's middle, a cliff) is passed over.
+const EMPTY_STEP_M := 90.0
+func _fill_empty(world_seed: int, t: CountryTerrain, out: Array, key: int, max_n: int) -> void:
+	var limit := float(_r("empty_m", 640.0))
+	var r := t.playable().grow(-float(_r("edge_m", 40.0)))
+	var nx := int(r.size.x / EMPTY_STEP_M) + 1
+	var nz := int(r.size.y / EMPTY_STEP_M) + 1
+	var gap := PackedFloat32Array()
+	gap.resize(nx * nz)
+	gap.fill(1.0e9)
+	var at := func(i: int) -> Vector2: return r.position + Vector2(i % nx, i / nx) * EMPTY_STEP_M
+	var near := func(p: Vector2, own_r: float) -> void:
+		for i in nx * nz:
+			gap[i] = minf(gap[i], r.position.distance_to(p - Vector2(i % nx, i / nx) * EMPTY_STEP_M) - own_r)
+	near.call(t.basin().get_center(), t.basin().size.x * 0.5)
+	for tw: Dictionary in t.towns():
+		near.call(tw["pos"], float(tw["radius"]))
+	for ko: Dictionary in t.keep_outs():
+		near.call(ko["pos"], 0.0)
+	for o: Dictionary in out:
+		near.call(Vector2((o["pos"] as Vector3).x, (o["pos"] as Vector3).z), 0.0)
+	var filled := 0
+	while out.size() < max_n:
+		var worst := -1
+		for i in nx * nz:
+			if gap[i] > limit and (worst < 0 or gap[i] > gap[worst]):
+				worst = i
+		if worst < 0:
+			break
+		var p: Vector2 = at.call(worst)
+		var set_down := false
+		var no_kind := false
+		for turn: Array in [[90.0, 1.0], [180.0, 1.0], [300.0, 1.0], [180.0, 0.7], [300.0, 0.7]]:      # [reach, how near its like it may stand, of repeat_m]
+			key += 1
+			var q := _near(t, p, 0.0, turn[0], key, world_seed)
+			if not q.is_finite():
+				continue
+			_like_k = turn[1]                 # a wide land has few kinds of its own: rather a like one a good way off than nothing
+			var poi := _pick(world_seed, t, Vector2(q.x, q.z), out, key, 40)
+			var ok := poi != "" and _spaced(Vector2(q.x, q.z), poi, out)
+			_like_k = 1.0
+			no_kind = no_kind or not ok
+			if ok:
+				out.append(_row(poi, q, "empty"))
+				near.call(Vector2(q.x, q.z), 0.0)
+				gap[worst] = minf(gap[worst], limit)          # as near as this ground allows
+				filled += 1
+				set_down = true
+				break
+		if not set_down:
+			gap[worst] = 0.0
+			var why := "empty_no_kind" if no_kind else "empty_no_ground"
+			stats[why] = int(stats.get(why, 0)) + 1
+	stats["filled"] = filled
 
 
 ## Each biome's own scenic places (WildPlaces.SCENIC), once in the country, on the open pages that lie in it. Called last, with the dens and grounds (`nests`: rows with a pos) in place, so that

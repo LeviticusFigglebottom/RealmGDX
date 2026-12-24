@@ -99,7 +99,7 @@ func _one(pn: String, s: int) -> void:
 		for j in i:
 			if String(wild1[i]["poi"]) == String(wild1[j]["poi"]) and close == "":
 				var m := (wild1[i]["pos"] as Vector3).distance_to(wild1[j]["pos"])
-				if m < 1400.0:
+				if m < 1000.0:
 					close = "%s twice, %.0f m apart" % [wild1[i]["poi"], m]
 	_ok(close == "", "%s: like places stand far apart" % where, close)
 	var roads: Array = WildCountry.RegionTerrain.new(d, d.hamlets).roads()
@@ -114,5 +114,5 @@ func _one(pn: String, s: int) -> void:
 	var kinds := {}
 	for w: Dictionary in wild1:
 		kinds[String(w["poi"])] = true
-	print("    %d wild places of %d kinds %s in %d ms, %d dens, %d dungeons, %d set pieces; plan %d ms, design %d ms" % [wild1.size(), kinds.size(), str(res[0][3]["by_source"]), res[0][2], (res[0][1] as Array).size(),
-		(d.plan["sites"] as Array).size(), d.sites.filter(func(st: Dictionary) -> bool: return String(st["kind"]).begins_with("poi_")).size(), got["plan_ms"], d.setup_ms])
+	print("    %d wild places of %d kinds %s in %d ms, %d dens, %d dungeons, %d set pieces; no ground for %d, no kind for %d; plan %d ms, design %d ms" % [wild1.size(), kinds.size(), str(res[0][3]["by_source"]), res[0][2], (res[0][1] as Array).size(),
+		(d.plan["sites"] as Array).size(), d.sites.filter(func(st: Dictionary) -> bool: return String(st["kind"]).begins_with("poi_")).size(), int(res[0][3].get("empty_no_ground", 0)), int(res[0][3].get("empty_no_kind", 0)), got["plan_ms"], d.setup_ms])

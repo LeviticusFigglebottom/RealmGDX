@@ -13,7 +13,7 @@
       "outline_by_tier": [60, 90, 130, 180, 180], "relief_by_tier": [10, 12, 14, 18, 18],
       "way_round": 1.45, "link_reach_m": 1500, "byway_reach": 0.3, "byway_off_m": 120, "byway_shy": 4.0,
       "wild_m": 800, "wild_edge_m": 260, "wild_max": 16,
-      "places": {"max_places": 420, "repeat_m": 1500}, "pois": {"max_count": 60, "same_kind_spacing_m": 1200},
+      "places": {"max_places": 420, "repeat_m": 1500, "empty_m": 620}, "pois": {"max_count": 60, "same_kind_spacing_m": 1200},
       "dens": {"count": [10, 14], "per_biome_max": 3, "kind_max": 8}
     },
     "roads": {"max_links": 6},
