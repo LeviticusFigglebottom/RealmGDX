@@ -132,7 +132,11 @@ func age(x: float, z: float) -> float:
 
 
 ## The mood of a place: x how fey (glowing glades, blossom, wisps), y how stark (dead wood, thorn, silence), 0..1 each,
-## never both. Rare patches some 90 to 160 m across that come on over 30 m; the biomes where each may lie are data's.
+## never both. Patches that come on over 30 m; the biomes where each may lie are data's. The stark ones are some 90 to 160 m across;
+## a fey one is some 50 m across and whole, and there are two or so to a square kilometre: one in a great while, not a land's dress.
 func mood(x: float, z: float) -> Vector2:
 	var n := _vn(x * 0.0082 + 71.0, z * 0.0082 - 27.0, 8901) * 0.86 + _vn(x * 0.05, z * 0.05, 8903) * 0.14
-	return Vector2(smoothstep(0.735, 0.80, n), smoothstep(0.265, 0.20, n))
+	var fey := smoothstep(0.77, 0.83, n)
+	if fey > 0.0:
+		fey *= smoothstep(0.70, 0.76, _vn(x * 0.0034 - 19.0, z * 0.0034 + 58.0, 8905))
+	return Vector2(fey, smoothstep(0.265, 0.20, n))
