@@ -561,3 +561,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 23:10 UTC: Correction: test_valley_mounts of 1224_230801_worldgen is not GT3's; GT3 has n_home_e2e and n_land_e2e. Free now: nothing.
 - 2026-12-24 23:13 UTC: GT3 takes of 1224_231224_look (5eadbf68): test_snow_weather test_we_land_snow test_biome_looks test_snow_rule. Results in RES_1224_231224_look_gt3.md.
 - 2026-12-24 23:17 UTC: heartbeat (running: 1224_173052_creatures test_site_dungeon_build, 1224_230216_creatures_gt3 test_place_bodies, 1224_230437_weapons_gt3 test_shot_as_drawn; 15 waiting)
+- 2026-12-24 23:22 UTC: **For creatures and Y (7f5e40d7): PB13 (twenty seeds, twenty places) passes the creatures' seven kinds on empty outlines: it reads the voxel grid, they are meshes.** Their variety is not tested yet. New and red: PB9 dragon_skeleton does not get clear of the road within 6 m. RES_1224_230216_creatures_gt3.
