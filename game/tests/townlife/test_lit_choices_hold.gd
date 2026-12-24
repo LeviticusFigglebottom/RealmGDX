@@ -16,7 +16,9 @@ extends SceneTree
 ## that every choice is tried in the same afternoon with the same purse.
 ## Not covered: talk (its answers are talk's own), the hub's pages (test_press_every_button), what leads out of the valley
 ## (AWAY), and choices that show only in a state this afternoon does not have.
-## Run: godot --headless --path game --script res://tests/townlife/test_lit_choices_hold.gd [-- only=<part of a point's id>]
+## Run: godot --headless --path game --script res://tests/townlife/test_lit_choices_hold.gd [-- only=<part of a point's id>] [from=<id>] [upto=<id>]
+## The whole afternoon is some 45 to 60 minutes on a shared box: two halves, `upto=rehost:prop:t` and `from=rehost:prop:t`, may run
+## side by side. A half asks LC4 for half as much.
 
 const QP := preload("res://tests/qa/qa_play_common.gd")
 const MAX_SECONDS := 2700.0
@@ -33,7 +35,7 @@ const PEOPLE: Array[String] = ["comp:", "deeds:stall:", "caravan:", "roadlife:"]
 const SPOKEN: Array[Dictionary] = [
 	{"id": "lesson_", "why": "the drill-master's own words (\"Your arms are lead\", the price) are the better play: QA kept them as the measure"},
 ]
-const NO_WORDS := "(?i)\\b(refuse[sd]?|cannot|can't|will not|won't|not now|not yet|too (low|poor|little|dear)|never heard|shakes? (his|her|their) head|not cover|not enough|nothing to|no (coin|money|business|use)|only (a|an|the) [\\w ]+ (may|can)|needs? (a |an |more|rank|standing)|come back|again after|not again|purse holds|you carry \\d|have no|has no|is shut|elsewhere)\\b"
+const NO_WORDS := "(?i)\\b(refuse[sd]?|cannot|can't|will not(?! smell)|won't|not now|not yet|too (low|poor|little|dear)|never heard|shakes? (his|her|their) head|not cover|not enough|nothing to|no (coin|money|business|use)|only (a|an|the) [\\w ]+ (may|can)|needs? (a |an |more|rank|standing)|come back|again after|not again|purse holds|you carry \\d|have no|has no|is shut|elsewhere)\\b"
 
 var p: QP
 var v: LivingValley
@@ -50,6 +52,8 @@ var others: Array[String] = []
 var loads := 0
 var t_begin := 0
 var only := ""
+var from := ""
+var upto := ""
 var purse0 := 0
 var minute0 := 0
 
@@ -60,6 +64,10 @@ func _initialize() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("only="):
 			only = a.get_slice("=", 1)
+		elif a.begins_with("from="):
+			from = a.get_slice("=", 1)
+		elif a.begins_with("upto="):
+			upto = a.get_slice("=", 1)
 	_run.call_deferred()
 
 
@@ -232,7 +240,7 @@ func _point(pt: Dictionary) -> void:
 			if bool(r["refusal"]):
 				var meant := false
 				for i in SPOKEN.size():
-					if id.contains(String(SPOKEN[i]["id"])) and where.contains(String(SPOKEN[i].get("at", ""))):
+					if id.contains(String(SPOKEN[i]["id"])) and (not (SPOKEN[i] as Dictionary).has("at") or where.contains(String(SPOKEN[i]["at"]))):
 						spoken_met[i] = true
 						meant = true
 				if not meant:
@@ -277,7 +285,7 @@ func _run() -> void:
 	var ids: Array = p.points.keys()
 	ids.sort()
 	for id: String in ids:
-		if (only != "" and not id.contains(only)) or _late() or NO_CARD.any(func(n: String) -> bool: return id.begins_with(n)):
+		if (only != "" and not id.contains(only)) or id < from or (upto != "" and id >= upto) or _late() or NO_CARD.any(func(n: String) -> bool: return id.begins_with(n)):
 			continue
 		var c0 := pressed.size()
 		var t0 := Time.get_ticks_msec()
@@ -288,9 +296,11 @@ func _run() -> void:
 		print("  said, changed nothing: %s" % q)
 	print("  not a card: %s" % ", ".join(others))
 	_gate("LC2", refused.is_empty(), "no lit choice refuses", "%d of %d: %s" % [refused.size(), pressed.size(), "; ".join(PackedStringArray(refused.map(func(r: Dictionary) -> String: return String(r["where"]))))])
-	if only == "":
+	var half := from != "" or upto != ""
+	if only == "" and from <= "skills:" and (upto == "" or upto > "skills:"):
 		_gate("LC3", spoken_met.size() == SPOKEN.size(), "every spoken refusal that is meant was met", str(range(SPOKEN.size()).filter(func(i: int) -> bool: return not spoken_met.has(i)).map(func(i: int) -> String: return String(SPOKEN[i]["id"]))))
-		_gate("LC4", cards >= 40 and pressed.size() >= 120 and not _late(), "the town's cards were reached", "%d pages, %d choices, %d loads, %.0f s" % [cards, pressed.size(), loads, float(Time.get_ticks_msec() - t_begin) / 1000.0])
+	if only == "":
+		_gate("LC4", cards >= (20 if half else 40) and pressed.size() >= (60 if half else 120) and not _late(), "the town's cards were reached", "%d pages, %d choices, %d loads, %.0f s" % [cards, pressed.size(), loads, float(Time.get_ticks_msec() - t_begin) / 1000.0])
 	print("LIT CHOICES HOLD: %d/%d passed" % [checks - fails, checks])
 	p.launcher.queue_free()
 	await p.frames(4)
