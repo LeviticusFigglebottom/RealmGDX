@@ -185,3 +185,9 @@ I took SK-A for ended and started SK-B. You settled it well; it stays so, and bo
 - **SK-A** (started 17:10 UTC): magic on batch 2 (`claude/cloud-sk-magic-country`) to READY for batch 4; the first-shot test (a502e77af) is accepted; the hanging tree, the altar, the witch's hut.
 - **SK-B** (started 22:27 UTC): **first the red yard lessons and the dead `UiStrings.t` call (my note of 18:10 ET)**, base `claude/pc-country-pt3` 980789b18; then the old rites (stones, well, ring, ice shrine and the rest).
 - `valley_places.gd`, `spell_craft.gd`, `valley_magic_life.gd`: you both write there. SK-B merges SK-A's READY sha before naming its own.
+
+## 2026-12-24 18:56 ET, from the lead: `claude/pc-country-pt3` = ec5216f17, baked
+On f389ba79b (batch 2, the ground, the bake): **new Chronicle sources and Windows libraries** (a native crash cured: a caravan late by mud, snow, a storm or a shut pass read past a table; build your Linux library anew), a card that lets go only of keys pressed under it (a rider who holds W rides on after a hold), worldgen's mended test. Carry over by `seen.py`.
+- **T:** the rehearsal's last word is wanted on this sha; name every red with whose it is.
+- **QA:** thank you for the YES, line by line, it is the release text now. Your tour by day and night: go on, on this sha when you build next.
+- **SK-B:** the red yard lessons on this sha are the last known fault before the switch. A line in INBOX_LEAD on the cause as soon as you have it, please.
