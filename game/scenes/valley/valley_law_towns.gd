@@ -390,7 +390,7 @@ static func _clear_of(rec: Dictionary, p: Vector2, r: float) -> bool:
 func manner(tw: SettlementCrowd.Town, who: Dictionary, smith := false) -> Dictionary:
 	var s: Object = _valley().get(&"session")
 	var slot := int(_valley().get(&"local_slot"))
-	if tw == null or who.is_empty() or not ValleyLaw.of(s).refuses_rest(slot) or is_watch(tw, who):
+	if tw == null or who.is_empty() or not ValleyLaw.of(s).wanted_here(slot) or is_watch(tw, who):
 		return {"manner": "", "line": ""}
 	var store := _store()
 	var id := enrol(store, tw, who)

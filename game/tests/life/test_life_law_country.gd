@@ -182,7 +182,7 @@ func _village(rec: Dictionary) -> void:
 	if here.is_empty():
 		return
 	for _i in 120:
-		if c.law().refuses_rest(_slot()):
+		if c.law().wanted_here(_slot()):
 			break
 		await c.D.frames(2)
 	var met := _keepers(rec)
@@ -193,7 +193,7 @@ func _village(rec: Dictionary) -> void:
 		return (k.manner == "refuse") != bool(k.buys) and (k.manner == "") == (String(k.line) == "") and (k.manner != "dear" or int(k.price) > int(k.plain) and absf(float(k.price) - float(k.plain) * 1.5) <= float(k.rounding))
 	c.gate("LC4b", met.size() >= 4 and met.all(func(k: Dictionary) -> bool: return k.manner != "" and fit.call(k)) and met.any(func(k: Dictionary) -> bool: return k.manner == "refuse")
 		and blind.all(func(k: Dictionary) -> bool: return k.manner == "" and bool(k.buys)), "wanted, each keeper answers by his nature; planted: nobody looks, all serve",
-		str(met.map(func(k: Dictionary) -> String: return "%s %s %s/%s" % [k.name, k.manner, k.price, k.plain])))
+		"wanted here %s, refused a bed %s: %s" % [c.law().wanted_here(_slot()), c.law().refuses_rest(_slot()), str(met.map(func(k: Dictionary) -> String: return "%s %s %s/%s" % [k.name, k.manner, k.price, k.plain]))])
 	var came := await _arrested()
 	var g: Dictionary = v.session.deeds.arrest_goal(_slot())
 	var text: String = c.card_text()
@@ -327,7 +327,7 @@ func _town(rec: Dictionary) -> void:
 	var plead: bool = row and await c.D.click("plead_guilty")
 	await c.seconds(0.5)
 	c.gate("LC9", not more.is_empty() and plead and ctext.contains(SettlementServices.place_name(rec)) and c.law().charges_here(_slot()).is_empty(),
-		"the court of %s hears him at %s" % [rec["name"], court.get("name", "-")], "%s | %s | %s" % [str(c.D.card_ids()), ctext.left(260), c.life().last_line])
+		"the court of %s hears him at %s" % [rec["name"], court.get("name", "-")], "%s; charged %s; row %s, plead %s | %s | %s" % [last_theft, str(more), row, plead, ctext.left(260), c.life().last_line])
 	c.life().close_card()
 	if c.law().serving(_slot()):
 		c.law().release(_slot(), true)
