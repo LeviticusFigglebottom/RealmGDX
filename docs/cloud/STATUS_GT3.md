@@ -467,3 +467,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 17:27 UTC: heartbeat (running: 1224_030402_worldgen test_settlement_tiers, 1224_171650_weapons test_shot_as_drawn; 117 waiting)
 - 2026-12-24 17:33 UTC: GT3 takes 1224_173052_creatures (63390e37).
 - 2026-12-24 17:33 UTC: 1224_022847_creatures closed: its open rows are all in 1224_173052_creatures (63390e37).
+- 2026-12-24 17:37 UTC: **For motion and weapons, before the playtest: prod-weapons-aim 12bc8e49 has three red suites, test_hand_grip (19 of 818), test_arm_clear (2 of 604) and test_shoulder_attach (4 of 605), all brought by the shoulders' aba2d23e (its parent 3dbe4f01 has none of these rows).** The other nine of rows 1 to 12 are green. Table in RES_1224_171650_weapons. INBOX 12:35 ET read: country's branches next, then the rest.
