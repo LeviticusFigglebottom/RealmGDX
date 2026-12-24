@@ -93,7 +93,7 @@ func _old(lv: LivingValley, name: String) -> void:
 	_ok(lv.world.region == null and lv.session.country_rev == RegionSwitch.NONE and not DataRoot.country_on(), "%s: the old valley, no country round it" % name)
 	var a := lv.player_actor.global_position
 	var b := lv.world.world_bounds
-	var over := a.y - lv.world.ground_height(a.x, a.z)
+	var over := a.y - lv.world.ground_y_at(a.x, a.z)
 	_ok(b.has_point(Vector2(a.x, a.z)) and over > -0.3 and over < 3.5, "%s: the hero stands in it, %.2f m over the ground" % [name, over])
 	var names := (lv.session.valley_map.hamlets as Array).map(func(h: Dictionary) -> String: return String(h["name"]))
 	_ok(not (lv.session.valley_map.hamlets as Array).any(func(h: Dictionary) -> bool: return h.has("plan_id")), "%s: its other hamlets are the old ones: %s" % [name, ", ".join(names)])
