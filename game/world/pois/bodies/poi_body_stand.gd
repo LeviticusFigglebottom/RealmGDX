@@ -173,9 +173,7 @@ func spec_for(id: String) -> Dictionary:
 	var r: Dictionary = rows[id]
 	var more: Dictionary = state_of.call(id) if state_of.is_valid() else {}
 	more["band"] = PoiBody.band_at(String(r["kind"]), _hour)
-	for k: String in ["water", "back_m", "way", "ground", "extras"]:
-		if (r["row"] as Dictionary).has(k):
-			more[k] = r["row"][k]
+	more.merge(PoiBody.told(PoiBody.planned(r["row"])), true)
 	return PoiBody.spec_of(String(r["kind"]), int(r["seed"]), String(r["biome"]), String(r["culture"]), more)
 
 
@@ -193,8 +191,8 @@ func _y(x: float, z: float) -> float:
 func _floor(r: Dictionary) -> float:
 	var lie: Dictionary = r["lie"]
 	var row: Dictionary = r["row"]
-	if row.has("ground") and row.has("y"):
-		return float(row["y"])
+	if not PoiBody.planned(row).is_empty():
+		return float(PoiBody.planned(row)["y"])
 	var mid: Vector2 = lie["mid"]
 	if String(PoiBody.row(String(r["kind"])).get("lay", "level")) != "level":
 		return _y(mid.x, mid.y)

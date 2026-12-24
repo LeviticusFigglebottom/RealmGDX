@@ -35,7 +35,7 @@ Lanes: `y sk w ct dg db cr` (creatures). Nobody edits another lane's file, so no
 - `state`: intact, occupied, abandoned, ruined. `wear`: 0 new to 1 old, by the seed.
 - `marks`: `tended laid looted cleared` (true while they last) and `did`. `PoiBody.did(spec, "help")`: that choice of its card was taken here in the last eight days. **Draw it:** more sacks, an open chest, a filled grave. When a mark changes, the body is grown again and exchanged.
 - `facts`: `war famine prosperity`. `PoiBody.land_at(spec, x, z)`: the land over or under the floor there. `PoiBody.steps(c, spec, from, to, wide)`: steps where the ground falls away.
-- `water` (its height over the floor), `back_m`, `way`: worldgen's, once its branch is in; until then NAN, 0, empty.
+- `water` (its height over the floor), `back_m`, `way`: worldgen's, once its branch is joined; until then NAN, 0, empty.
 
 ## Hooks: `c.hook(name, pos, yaw)`
 | name | what it does |
@@ -62,8 +62,8 @@ The studio draws three quarters, a man's eyes at the spot, and 80 m off (can one
 
 ## How it stands in the world
 `PoiBody.site` lays it on the ground (sixteen ways tried, the evenest, its back to the wild), `PoiBodyStand` grows it on a worker as a player comes near: its own mesh to 110 m, half-metre cells beyond, solid within 160 m, the same with no display. It tells the ground it holds as the design's sites do (`PoiBody.keep_of`: `keep_rects`, `keep_clear`), and the woods and nature's set pieces keep off it. A place within 20 m of a dungeon's mouth (`design.entrances`) gets none: DB's mouth is its body. Kept by a save through what it is grown from: the seed, the store's marks, the days.
-**When worldgen's `design.places` is there** a row that carries `ground` and `y` is taken as it lies: middle, floor and yaw are worldgen's.
+**On worldgen's ground** (`claude/prod-worldgen-places`, PLACES_GROUND.md) a row of `RegionDesign.places` is taken as it lies: middle, floor and yaw are worldgen's, and `spec` tells `ground`, `water`, `back_m`, `way` and in `extras` `span_half lane_half drop_m deck_y edge_z` (heights over your floor). Read, tested on a made-up row, not run on a real country yet.
 The four landmarks of Belorgard's own valley (shrine, stones, falls, crag camp) stay what they are.
 
 ## Not done yet
-`design.places` is not read (worldgen's branch is not out). `c.flame` is kept but nobody draws a flame yet: use lamps. No body has been seen on a GPU.
+`c.flame` is kept but nobody draws a flame yet: use lamps. No body has been seen on a GPU.
