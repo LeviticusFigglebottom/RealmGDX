@@ -224,6 +224,8 @@
       {"t": "Gravedigging. Somebody's got to, and the dead are good company - they never haggle.", "when": ["speaker.role == role.gravedigger"], "tags": ["merry", "dark"]},
       {"t": "I hang folk for the Crown. I say a prayer for each. It doesn't help, but I say it.", "when": ["speaker.role == role.executioner"], "tags": ["dark", "humble"]},
       {"t": "I'm a {speaker.role|noun}, and I'm {speaker.wealth_tier|adj}, and that's all there is to say.", "tags": ["curt"]},
+      {"t": "I weave. My loom stands out of doors, where the light is good. Sit down to it if you like: I buy straight cloth, and I sell the yarn.", "w": 50, "when": ["speaker.job == weaver"]},
+      {"t": "Weaving, and the dyeing after. Keep the threads neither slack nor tight and anyone can make a cloak worth wearing.", "w": 50, "when": ["speaker.job == weaver"], "tags": ["folksy"]},
       "I'm {speaker.role|noun.a}."
     ],
     "self.ambition": [

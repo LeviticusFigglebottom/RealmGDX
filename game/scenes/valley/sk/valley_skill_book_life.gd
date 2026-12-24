@@ -573,6 +573,8 @@ static func trainer_choices(lv: Node) -> Array:
 	var s := _session(lv)
 	var coin := int(s.surfaces.coin_of(me.slot())) if s != null and s.surfaces != null else 0
 	var out: Array = []
+	var bl := ValleySkillLessons.of(s) if s != null else null
+	var day_free := bl == null or bool(bl.bound_check(me.slot(), "lesson")["ok"])
 	for fam: String in WeaponSkills.CANONICAL_FAMILIES:
 		if not b.skills.has(fam):
 			continue
@@ -583,10 +585,16 @@ static func trainer_choices(lv: Node) -> Array:
 			var price := b.unpick_price(t)
 			out.append({"id": "sk:unpick:%s:%d" % [fam, t],
 				"text": "Unlearn %s: %d copper" % [b.word("perks", pid), price],
-				"hint": "He drills the habit out of you. It costs a day of practice; you choose again by the fire.",
-				"enabled": coin >= price})
+				"hint": bl.refusal_line(me.slot(), "lesson") if not day_free
+					else _no_pay_line(price) if coin < price
+					else "He drills the habit out of you. It takes the day (%d hours) and some of what you had practised; you choose again by the fire." % (ValleySkillLessons.UNPICK_MINUTES / 60),
+				"enabled": day_free and coin >= price})
 			break
 	return out
+
+
+static func _no_pay_line(price: int) -> String:
+	return "Unlearning is %d copper and your purse will not cover it." % price
 
 
 ## The drill-master's answer to an "sk:" choice: {title, text} for the card's notice.
@@ -599,7 +607,10 @@ func trainer_choice(lv: Node, choice_id: String) -> Dictionary:
 	var s := _session(lv)
 	var price := _book.unpick_price(tier)
 	if s == null or s.surfaces == null or int(s.surfaces.coin_of(_slot)) < price:
-		return {"title": "No Pay, No Lesson", "text": "Unlearning is %d copper and your purse will not cover it." % price}
+		return {"title": "No Pay, No Lesson", "text": _no_pay_line(price)}
+	var bl := ValleySkillLessons.of(s)
+	if not bool(bl.bound_check(_slot, "lesson")["ok"]):
+		return {"title": "Enough for Today", "text": bl.refusal_line(_slot, "lesson")}
 	var was := _book.chosen(_slot, skill, tier)
 	var res := _book.retrain(_slot, skill, tier)
 	if not bool(res.get("ok", false)):
@@ -607,5 +618,6 @@ func trainer_choice(lv: Node, choice_id: String) -> Dictionary:
 	s.surfaces.credit_coin(_slot, -price)
 	if s.purse != null:
 		s.purse.reconcile(_slot)
+	bl.bound_take(_slot, "lesson", ValleySkillLessons.UNPICK_MINUTES)
 	last_card["unpicked"] = was
 	return {"title": "Old Habits", "text": "A long day of drills. %s is gone from your hands; by the fire you can choose again." % _book.word("perks", was)}
