@@ -30,12 +30,20 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var lead := D.Frame.new(c, Vector3(-side * 3.1, -sink, -0.6), Basis(Vector3.BACK, side * c.rrange(0.05, 0.13)) * Basis(Vector3.RIGHT, 0.0))
 	_wagon(lead, e, 5.2, 2.2, true, gone)
 	c.take(-side * 2.9, -0.4, 1.6, 3.0)
-	var over := D.Frame.new(c, Vector3(side * 4.6, 0.75 - sink, 2.6), Basis(Vector3.BACK, side * 1.35))
-	_wagon(over, e, 4.2, 2.0, false, gone)
-	c.take(side * 4.6, 2.6, 1.8, 2.4)
-	var nose := D.Frame.new(c, Vector3(side * c.rrange(2.4, 3.6), 1.7 - sink, -6.2), Basis(Vector3.RIGHT, -c.rrange(1.05, 1.25)))
+	# One on its side, wherever it was let go; some caravans had one more, some one less.
+	var strewn := c.rint(0, 2)
+	for q in strewn:
+		var oz := c.rrange(-1.0, 3.6) if q == 0 else c.rrange(-8.4, -7.0)
+		var ox := side * (c.rrange(4.0, 5.4) if q == 0 else -c.rrange(3.4, 4.8))
+		_wagon(D.Frame.new(c, Vector3(ox, 0.75 - sink, oz), Basis(Vector3.BACK, side * (1.35 if q == 0 else -1.35))), e, 4.2 - 0.6 * float(q), 2.0, false, gone)
+		c.take(ox, oz, 1.8, 2.4)
+	var nose := D.Frame.new(c, Vector3(side * c.rrange(-1.6, 4.0), 1.7 - sink, c.rrange(-7.4, -4.8)), Basis(Vector3.RIGHT, -c.rrange(1.05, 1.25)))
 	_wagon(nose, e, 4.8, 2.1, true, clampf(gone + 0.1, 0.0, 1.0))
-	c.take(nose.at.x, -6.4, 1.8, 2.0)
+	c.take(nose.at.x, nose.at.z, 1.8, 2.0)
+	# The rag somebody tied to its pole, to be found by. It worked, a year too late.
+	var tip := nose.w(Vector3(0.0, 0.6, 4.5))
+	D.sway(spec, "rag", tip, Vector3.UP, Vector2(1.9, 1.0), 0.4, 1.4, 0.45, 0.5, func(pc: PoiCanvas) -> void:
+		D.rag(pc, "cloth", Vector3.ZERO, Vector3(1.6, -0.1, 0.1), 0.95, 0.5))
 	_chests(c, e, spec, lead, side, deep)
 	_beasts(c, e, side, sink)
 	_folk(c, e, spec, side, deep)
@@ -47,18 +55,23 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 ## The two dunes: long backs, steep lee sides to the trough, horns that close on it at the far end.
 static func _dunes(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, side: float, deep: float) -> void:
 	var a := lerpf(1.4, 2.2, deep) + c.rrange(-0.2, 0.3)
-	var b := a * c.rrange(0.65, 0.9)
+	var b := a * c.rrange(0.35, 1.0)
 	var salt := c.seed_v
 	var drift := lerpf(0.0, 0.5, deep)
+	var horn := c.rrange(1.5, 8.0)
+	var horn2 := c.rrange(1.0, 6.5)
+	var off := c.rrange(7.0, 9.6)
+	var off2 := c.rrange(7.8, 10.2)
+	var steep := c.rrange(3.6, 6.2)
 	var reach := Vector2(c.half.x - c.rrange(0.3, 2.4), c.half.y - c.rrange(0.3, 2.6))
 	var top := func(x: float, z: float) -> float:
 		var u := x * side
 		# The crest runs from the mouth back and bends in behind the wagons.
-		var r1 := 8.0 - pow(maxf(-z - 2.0, 0.0) / 9.0, 2.0) * 6.0 + 0.8 * sin(z * 0.35 + float(salt % 5))
-		var r2 := -8.6 + pow(maxf(-z - 4.0, 0.0) / 8.0, 2.0) * 4.5 + 0.7 * sin(z * 0.3)
+		var r1 := off - pow(maxf(-z - 2.0, 0.0) / 9.0, 2.0) * horn + 0.8 * sin(z * 0.35 + float(salt % 5))
+		var r2 := -off2 + pow(maxf(-z - 4.0, 0.0) / 8.0, 2.0) * horn2 + 0.7 * sin(z * 0.3)
 		var d1 := u - r1
 		var d2 := r2 - u
-		var h1 := a * (clampf(1.0 + d1 / 2.6, 0.0, 1.0) if d1 < 0.0 else clampf(1.0 - d1 / 5.5, 0.0, 1.0))
+		var h1 := a * (clampf(1.0 + d1 / 2.6, 0.0, 1.0) if d1 < 0.0 else clampf(1.0 - d1 / steep, 0.0, 1.0))
 		var h2 := b * (clampf(1.0 + d2 / 2.4, 0.0, 1.0) if d2 < 0.0 else clampf(1.0 - d2 / 5.0, 0.0, 1.0))
 		var hv := maxf(h1, h2)
 		hv = hv * hv * (3.0 - 2.0 * hv / maxf(a, 0.1)) / maxf(a, 0.1) if hv < a else hv

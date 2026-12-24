@@ -48,11 +48,12 @@ static func used(spec: Dictionary, what: String) -> bool:
 	return PoiBody.did(spec, what)
 
 
-## A role of this body's own, from the first named group the land or the shared palette knows.
-static func role(c: PoiCanvas, name: String, groups: Array, glow := false) -> void:
+## A role of this body's own, from the first named group the land or the shared palette knows. `land`: another land's colours,
+## for a thing that is the same everywhere (ice).
+static func role(c: PoiCanvas, name: String, groups: Array, glow := false, land := "") -> void:
 	if c.roles.has(name):
 		return
-	var bj := PoiStyle.biome_json(String(c.style.get("biome", "")))
+	var bj := PoiStyle.biome_json(String(c.style.get("biome", "")) if land == "" else land)
 	for g: String in groups:
 		var gn := StringName(g)
 		if not c.pal.groups.has(gn):
@@ -551,7 +552,7 @@ static func boardwalk(c: PoiCanvas, a: Vector3, b: Vector3, wide: float, bed: fl
 		f.shade_salt = q / 5 - 1
 		f.box("plank", Vector3(x0, a.y - 0.125, ln * float(q) / float(n)), Vector3(x1, a.y, ln * float(q + 1) / float(n)))
 	f.one_shade = false
-	var m := maxi(int(roundf(ln / 2.4)), 1)
+	var m := maxi(int(roundf(ln / 3.0)), 1)
 	for s: float in [-1.0, 1.0]:
 		f.box("timber", Vector3(s * wide * 0.36 - 0.07, a.y - 0.3, 0.0), Vector3(s * wide * 0.36 + 0.07, a.y - 0.125, ln))
 		for q2 in m + 1:
@@ -721,7 +722,8 @@ static func tread(c: PoiCanvas, spec: Dictionary, x: float, z0: float, z1: float
 			break                                   # here the steps begin
 		for i in range(c.vi(x - hw), c.vi(x + hw)):
 			var u := absf((float(i - c.cx) + 0.5) * S - x) / hw
-			if u + (VoxelVolume.value_noise(float(i) / 6.0, float(k) / 6.0, c.seed_v + 13) - 0.5) * 0.5 < 0.85 and c.vol.get_voxel(i, c.gy, k) == 0:
+			var ends := maxf(1.0 - (zz - z0) / 1.2, 0.0) + maxf(1.0 - (z1 - zz) / 1.6, 0.0)
+			if u * u * 0.9 + ends * 0.7 + (VoxelVolume.value_noise(float(i) / 5.0, float(k) / 7.0, c.seed_v + 13) - 0.5) * 1.1 < 0.62 and c.vol.get_voxel(i, c.gy, k) == 0:
 				c.vol.fill_column(i, k, 1, c.gy - 1, c.shade("path", i / 5, k / 5))
 	PoiBody.steps(c, spec, Vector2(x, maxf(z0, z1 - 3.0)), Vector2(x, z1), hw, "path")
 
@@ -860,7 +862,7 @@ static func book(f: Frame, p: Vector3, read: bool) -> void:
 	f.box("canvas", p + Vector3(-0.3, 0.0, -0.2), p + Vector3(0.3, 0.1, 0.2))
 	f.box("dark", p + Vector3(-0.02, 0.1, -0.2), p + Vector3(0.02, 0.12, 0.2))
 	f.box("lamp", p + Vector3(0.38, 0.0, -0.18), p + Vector3(0.48, 0.3, -0.08))
-	f.c.light(f.w(p + Vector3(0.43, 0.45, -0.13)), Color(1.0, 0.76, 0.45), 0.6, 3.5)
+	glow(f.c, "lamp", f.w(p + Vector3(0.43, 0.45, -0.13)), 0.6, 3.5)
 
 
 ## A strip of his own cloth, tied where somebody stood to look out.
@@ -879,7 +881,7 @@ static func lantern(c: PoiCanvas, p: Vector3, lit: bool, rng := 8.0, energy := 1
 	c.fill("lamp" if lit else "dark", i - 1, y - 4, k - 1, i + 1, y - 3, k + 1)
 	c.fill("iron", i - 1, y - 5, k - 1, i + 1, y - 5, k + 1)
 	if lit:
-		c.light(c.at_m(i, y - 4, k), Color(1.0, 0.74, 0.42), energy, rng)
+		c.light(c.at_m(i, y - 4, k), c.pal.color_of(c.ids("lamp")[0]).lerp(c.pal.color_of(c.ids("ember")[0]), 0.3), energy, rng)
 
 
 ## A second canvas over the same ground for what is seen and bars nobody: rigging, rags, reeds, stakes, small litter. It
@@ -895,6 +897,73 @@ static func dress(c: PoiCanvas, spec: Dictionary) -> PoiCanvas:
 	e.hooks = c.hooks
 	spec["_dress"] = e
 	return e
+
+
+## Light of a role's own colour (lamp, ember, cold): the palette is the theme's, no colour stands here.
+static func glow(c: PoiCanvas, r: String, p: Vector3, energy := 1.0, rng := 6.0) -> void:
+	c.light(p, c.pal.color_of(c.ids(r)[0]).lerp(c.pal.color_of(c.ids("ember")[0]), 0.3 if r == "lamp" else 0.0), energy, rng)
+
+
+## What the wind moves: a part with its pivot at `at` (metres), drawn by `strokes(canvas)` round that pivot, turning about
+## `axis`. half, over and under: its canvas. It bars nobody.
+static func sway(spec: Dictionary, id: String, at: Vector3, axis: Vector3, half: Vector2, over: float, under: float, amp: float, rate: float, strokes: Callable) -> void:
+	if not spec.has("_moves"):
+		spec["_moves"] = []
+	(spec["_moves"] as Array).append({"id": id, "at": at, "axis": axis, "motion": "sway", "rate": rate, "amp": amp, "half": half, "height": over, "footing": under, "solid": false, "strokes": strokes})
+
+
+## Smoke over a hearth where somebody is: particles, a part that is no voxel.
+static func smoke(spec: Dictionary, at: Vector3, thick := false) -> void:
+	if not spec.has("_moves"):
+		spec["_moves"] = []
+	(spec["_moves"] as Array).append({"id": "smoke" if not thick else "smoke_thick", "at": at, "node": true})
+
+
+## Everything of a body that is a part: its dress, what sways, its smoke. (`draw` has told the spec what there is.)
+static func parts_of(spec: Dictionary) -> Array:
+	var out := dress_part(spec)
+	for m: Dictionary in spec.get("_moves", []):
+		var p := m.duplicate()
+		p.erase("strokes")
+		out.append(p)
+	return out
+
+
+static func part_draw(id: String, c: PoiCanvas, spec: Dictionary) -> void:
+	if id == "dress":
+		dress_draw(c, spec)
+		return
+	for m: Dictionary in spec.get("_moves", []):
+		if String(m["id"]) == id and m.has("strokes"):
+			(m["strokes"] as Callable).call(c)
+
+
+static func node_of(id: String, _spec: Dictionary) -> Node3D:
+	if not id.begins_with("smoke"):
+		return null
+	var sm: Dictionary = (WaysideModel.doc().get("looks", {}) as Dictionary).get("smoke", {})
+	var p := CPUParticles3D.new()
+	p.amount = int(sm.get("amount_thick", 24)) if id == "smoke_thick" else int(sm.get("amount", 10))
+	p.lifetime = float(sm.get("lifetime_s", 6.0))
+	p.preprocess = p.lifetime
+	p.direction = Vector3.UP
+	p.spread = 9.0
+	p.gravity = Vector3(0.2, 0.3, 0.05)
+	p.initial_velocity_min = 0.35
+	p.initial_velocity_max = 0.65
+	p.scale_amount_min = 0.4
+	p.scale_amount_max = 1.3
+	var qm := QuadMesh.new()
+	qm.size = Vector2(0.7, 0.7)
+	var mat := StandardMaterial3D.new()
+	var cv: Array = sm.get("colour", [0.5, 0.5, 0.5, 0.35])
+	mat.albedo_color = Color(float(cv[0]), float(cv[1]), float(cv[2]), float(cv[3]))
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	qm.material = mat
+	p.mesh = qm
+	return p
 
 
 ## The last thing a body does: what of it holds by nothing falls, first of the body, then of its dress - a shroud whose mast
@@ -957,7 +1026,7 @@ static func dress_draw(c: PoiCanvas, spec: Dictionary) -> void:
 
 
 ## The land's weather on what stands here, in whole patches rather than specks: moss on stone and old wood by the land's
-## damp and the place's wear, snow on every top in cold lands. The bodies call it last (their rows' passes are empty).
+## damp and the place's wear. (Snow is not of the voxels: the overworld's material lays it on every body.)
 static func weather(c: PoiCanvas, gone: float) -> void:
 	var moss := float(c.traits.get("moss", 0.3)) * clampf(gone * 1.25, 0.1, 1.0)
 	if moss > 0.05:
@@ -970,19 +1039,6 @@ static func weather(c: PoiCanvas, gone: float) -> void:
 				if t < c.gy or t >= c.sy - 3:
 					continue
 				c.vol.set_voxel(i, t, k, ids_m[(i / 7 + k / 9) % ids_m.size()])
-	# Snow turns every top white and adds no step of its own: a stair stays a stair.
-	if float(c.traits.get("snow_cap", 0.0)) <= 0.0:
-		return
-	var sid := c.ids("snow")
-	var hot := {}
-	for role_s: String in ["ember", "lamp", "glow", "water"]:
-		for v: int in c.ids(role_s):
-			hot[v] = true
-	for k2 in range(PoiCanvas.BORDER, c.sz - PoiCanvas.BORDER):
-		for i2 in range(PoiCanvas.BORDER, c.sx - PoiCanvas.BORDER):
-			var t2 := c.vol.get_column_top(i2, k2)
-			if t2 >= c.gy and not hot.has(c.vol.get_voxel(i2, t2, k2)):
-				c.vol.set_voxel(i2, t2, k2, sid[int(VoxelVolume.value_noise(float(i2) / 8.0, float(k2) / 8.0, c.seed_v) * float(sid.size())) % sid.size()])
 
 
 ## Fire has gone over it: what was wood, reed and cloth is char, more towards the top and by patches.

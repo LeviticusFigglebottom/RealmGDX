@@ -10,6 +10,7 @@ extends RefCounted
 ## keel. Hook `dig`: the shaft somebody sank beside her and left.
 
 const D := preload("res://world/pois/bodies/dg/dg_draw_b.gd")
+const ICE_OF := "glacier"       # the land whose ice it is: it is as blue wherever she lies
 const ICE := 0.95            # the ice inside her stands so high over the keel: what one walks on
 const ABOARD := -0.48        # where along her the drift reaches the rail (-1 stern .. 1 bow): it is laid at x = 0
 
@@ -17,8 +18,8 @@ const ABOARD := -0.48        # where along her the drift reaches the rail (-1 st
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var gone := D.wear(c, spec)
 	var e := D.dress(c, spec)
-	D.role(c, "ice", ["glacierice", "deepice", "snow"])
-	D.role(c, "deep", ["deepice", "glacierice", "snow"])
+	D.role(c, "ice", ["glacierice"], false, ICE_OF)
+	D.role(c, "deep", ["deepice"], false, ICE_OF)
 	D.role(c, "shield", ["paint", "madder"])
 	D.role(c, "cold", ["bluecrystal", "arcane"], true)
 	var way := 1.0 if c.r01() < 0.5 else -1.0
@@ -89,11 +90,11 @@ static func _floe(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, mid: float, way:
 	for q3 in 5:
 		var gx := mid + c.rrange(-5.0, 5.0)
 		D.box(e, "cold", gx - 0.3, 0.0, 0.95, gx + 0.35, 0.3, 1.3)
-	c.light(Vector3(mid, 0.5, 1.7), Color(0.45, 0.75, 1.0), 0.9, 7.0)
+	D.glow(c, "cold", Vector3(mid, 0.5, 1.7), 0.9, 7.0)
 	# The slab on end, and the steps in its back.
-	var sx := -way * 5.0
+	var sx := -way * c.rrange(4.2, 6.6)
 	var sz := 3.4
-	var up := 2.0 + 0.25 * float(c.rint(0, 3))
+	var up := 1.5 + 0.25 * float(c.rint(0, 6))
 	var sl := D.Frame.new(c, Vector3(sx, 0.0, sz - 0.6), Basis(Vector3.RIGHT, -0.16))
 	sl.box("deep", Vector3(-1.5, -0.4, -0.5), Vector3(1.5, up + 0.9, -0.15))
 	D.box(c, "ice", sx - 0.75, 0.0, sz - 0.8, sx + 0.75, up, sz + 0.5)
@@ -152,7 +153,7 @@ static func _ends(o: D.Frame, l: D.Lines, gone: float) -> void:
 			o.bar("timber", prev + Vector3(0.0, -0.05, -e * 0.55), prev + Vector3(0.0, -0.45, -e * 0.45), 0.2)
 		for q2 in 4:
 			var at := foot + Vector3(0.0, tall * (0.35 + 0.17 * float(q2)), e * 0.7)
-			o.bar("snow", at, at - Vector3(0.0, 0.35 + 0.12 * float(q2 % 2), 0.0), 0.1)
+			o.bar("ice", at, at - Vector3(0.0, 0.35 + 0.12 * float(q2 % 2), 0.0), 0.1)
 
 
 ## Benches, the men on them, their oars out over the ice, their shields along the rail.
@@ -195,13 +196,13 @@ static func _rower(o: D.Frame, spec: Dictionary, p: Vector3, side: float, q: int
 	var cloak := "hide" if q % 2 == 0 else "cloth"
 	var b := o.sub(p, Basis(Vector3.RIGHT, -0.18 - 0.3 * c.r01()))
 	b.box(cloak, Vector3(-0.24, 0.0, -0.16), Vector3(0.24, 0.62, 0.18))
-	b.box("snow", Vector3(-0.27, 0.56, -0.2), Vector3(0.27, 0.68, 0.2))
+	b.box("ice", Vector3(-0.27, 0.56, -0.2), Vector3(0.27, 0.68, 0.2))
 	b.box("iron", Vector3(-0.15, 0.92, -0.17), Vector3(0.15, 1.05, 0.15))
 	if c.gore == "off":
 		b.box(cloak, Vector3(-0.15, 0.66, -0.15), Vector3(0.15, 0.92, 0.13))
 		return
 	b.box("flesh" if c.gore == "full" else "ice", Vector3(-0.12, 0.68, -0.14), Vector3(0.12, 0.93, 0.12))
-	b.box("snow", Vector3(-0.12, 0.62, -0.2), Vector3(0.12, 0.76, -0.1))
+	b.box("ice", Vector3(-0.12, 0.62, -0.2), Vector3(0.12, 0.76, -0.1))
 	if D.used(spec, "tended"):
 		b.box("canvas", Vector3(-0.17, 0.62, -0.22), Vector3(0.17, 1.1, -0.1))
 	for s: float in [-1.0, 1.0]:
@@ -225,7 +226,7 @@ static func _mast(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, f: D.Frame, l: D
 		D.rag(e, "canvas", o.w(a + Vector3(0.15, 0.0, 0.0)), o.w(b - Vector3(0.15, 0.0, 0.0)), 2.6, 0.45 + gone * 0.35, o.b * Vector3(0.0, 0.0, 0.22))
 		for q in 9:
 			var p := a.lerp(b, (float(q) + 0.5) / 9.0)
-			o.bar("snow", p, p - Vector3(0.0, 0.3 + 0.4 * c.r01(), 0.0), 0.1)
+			o.bar("ice", p, p - Vector3(0.0, 0.3 + 0.4 * c.r01(), 0.0), 0.1)
 		for s: float in [-0.93, 0.93]:
 			D.rope(e, o.w(foot + Vector3(0.0, hv - 0.2, 0.0)), o.w(Vector3(0.0, l.rail(s), l.at(s, 1.0, 1.0).z)), 0.25)
 	else:
@@ -234,7 +235,7 @@ static func _mast(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, f: D.Frame, l: D
 		D.Frame.new(e, Vector3.ZERO).bar("timber", br, Vector3(br.x + 2.0, 0.2, br.z - 4.6), 0.28)
 	if D.used(spec, "tended"):
 		o.box("lamp", Vector3(0.24, ICE, 0.7), Vector3(0.4, ICE + 0.3, 0.86))
-		c.light(f.w(Vector3(0.32, ICE + 0.7, 0.6)), Color(1.0, 0.75, 0.45), 1.0, 6.0)
+		D.glow(c, "lamp", f.w(Vector3(0.32, ICE + 0.7, 0.6)), 1.0, 6.0)
 		o.box("accent", Vector3(-0.35, ICE, 0.6), Vector3(-0.1, ICE + 0.3, 0.8))
 
 
@@ -245,7 +246,7 @@ static func _stern(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, f: D.Frame, l: 
 	# He never sat down.
 	var s := Vector3(0.62, ICE, z)
 	o.box("hide", s + Vector3(-0.24, 0.0, -0.18), s + Vector3(0.24, 1.35, 0.18))
-	o.box("snow", s + Vector3(-0.28, 1.28, -0.22), s + Vector3(0.28, 1.4, 0.22))
+	o.box("ice", s + Vector3(-0.28, 1.28, -0.22), s + Vector3(0.28, 1.4, 0.22))
 	if c.gore != "off":
 		o.box("flesh" if c.gore == "full" else "ice", s + Vector3(-0.12, 1.4, -0.12), s + Vector3(0.12, 1.66, 0.12))
 	o.box("iron", s + Vector3(-0.15, 1.64, -0.16), s + Vector3(0.15, 1.8, 0.16))
@@ -274,24 +275,28 @@ static func _boarding(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, f: D.Frame, 
 		g.box("", Vector3(minf(land * (hw - 0.3), land * 3.4), ICE + 0.05, z - 0.7), Vector3(maxf(land * (hw - 0.3), land * 3.4), 4.0, z + 0.7))
 	var sill := f.w(Vector3(land * (hw - 0.35), ICE + 0.06, z))
 	var foot := Vector3(sill.x, 0.0, sill.z + maxf(sill.y, 0.2) * 1.7 + 0.2)
-	D.swell(c, "snow", "snow", sill.x - 3.6, sill.z - 0.3, sill.x + 3.6, foot.z + 1.0, func(x: float, zz: float) -> float:
+	D.swell(c, "ice", "ice", sill.x - 3.6, sill.z - 0.3, sill.x + 3.6, foot.z + 1.0, func(x: float, zz: float) -> float:
 		var t := clampf((zz - sill.z) / (foot.z - sill.z), 0.0, 1.0)
 		var off := maxf(absf(x - sill.x) - 0.75, 0.0)
 		return sill.y * (1.0 - t) + minf(off, 0.6) * 0.5 * (1.0 - t) - maxf(off - 0.6, 0.0) * 0.55)
-	D.ramp(c, "snow", foot, sill, 1.5, 2, true)
+	D.ramp(c, "ice", foot, sill, 1.5, 2, true)
 	# The oar, on the ice before the drift.
 	var ox := sill.x + (1.7 if f.at.x > 0.0 else -1.7)
 	var p := D.Frame.new(c, Vector3(ox, 0.0, 6.6))
 	p.bar("timber", Vector3(0.0, -0.5, 0.0), Vector3(0.0, 2.2, 0.0), 0.16)
 	p.box("plank", Vector3(-0.2, 1.3, -0.07), Vector3(0.2, 2.6, 0.07))
 	for q in 4:
-		p.box("cold" if D.used(spec, "read") else "snow", Vector3(-0.1, 1.45 + 0.28 * float(q), 0.06), Vector3(0.1 if q % 2 == 0 else 0.02, 1.58 + 0.28 * float(q), 0.18))
+		p.box("cold" if D.used(spec, "read") else "ice", Vector3(-0.1, 1.45 + 0.28 * float(q), 0.06), Vector3(0.1 if q % 2 == 0 else 0.02, 1.58 + 0.28 * float(q), 0.18))
 	c.hook("act:read", Vector3(ox, 0.0, 7.4), PI)
 
 
 static func parts(spec: Dictionary) -> Array:
-	return D.dress_part(spec)
+	return D.parts_of(spec)
 
 
-static func draw_part(_id: String, c: PoiCanvas, spec: Dictionary) -> void:
-	D.dress_draw(c, spec)
+static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
+	D.part_draw(id, c, spec)
+
+
+static func node_part(id: String, spec: Dictionary) -> Node3D:
+	return D.node_of(id, spec)

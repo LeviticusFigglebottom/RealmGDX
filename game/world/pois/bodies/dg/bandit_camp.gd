@@ -15,9 +15,12 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var lived := c.state in ["occupied", "intact"] and not raided
 	var gone := D.wear(c, spec) if not raided else maxf(D.wear(c, spec), 0.5)
 	var side := 1.0 if c.r01() < 0.5 else -1.0
-	var high := c.rrange(4.6, 6.2)
+	var high := c.rrange(4.2, 6.6)
+	var broad := c.rrange(8.0, 13.5)
+	var crest := c.rrange(-0.2, 1.3)
+	var bay := c.rrange(0.6, 2.6)
 	var e := D.dress(c, spec)
-	var lx := side * c.rrange(4.6, 6.4)
+	var lx := side * c.rrange(3.6, 6.8)
 	var front := c.rint(0, 2)
 	# The way up: from the camp's floor along the face to the lookout.
 	var way: Array[Vector3] = [Vector3(-side * 9.4, 0.0, -3.4), Vector3(-side * 8.4, 0.6, -5.4), Vector3(-side * 1.0, high * 0.52, -7.4), Vector3(lx - side * 2.2, high * 0.9, -8.6), Vector3(lx, high, -9.6)]
@@ -26,8 +29,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		var n := VoxelVolume.fbm(x * 0.32 + 9.0, z * 0.32, salt, 3)
 		var ridge := high * (0.62 + 0.75 * n)
 		# Highest behind the lookout, falling away to both ends.
-		ridge *= clampf(1.25 - absf(x - lx * 0.6) / 12.0, 0.0, 1.0)
-		var foot := -6.0 + 1.4 * sin(x * 0.45 + float(salt % 7)) + 2.2 * (n - 0.5)
+		ridge *= clampf(1.25 - absf(x - lx * crest) / broad, 0.0, 1.0)
+		var foot := -6.0 + bay * sin(x * 0.45 + float(salt % 7)) + 2.2 * (n - 0.5)
 		var hv := ridge * clampf((foot - z) / 1.1, 0.0, 1.0) * clampf((z + c.half.y - 0.6 + n * 2.0) / 2.2, 0.0, 1.0)
 		hv = floorf(hv / 0.5 + n) * 0.5
 		var w := D.along(way, x, z)
@@ -49,7 +52,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	_ground(c, spec)
 	_fire(c, e, spec, side, lived, raided, gone)
 	_shelters(e, side, lived, raided, gone)
-	_front(c, e, front, side, gone, raided)
+	_front(c, e, spec, front, side, gone, raided)
 	_yard(c, e, spec, side, lived, raided, gone)
 	if D.used(spec, "burnt") or c.state == "ruined":
 		D.scorch(c, 0.5 if c.state != "ruined" else 0.42)
@@ -94,7 +97,7 @@ static func _hollow(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, way: Array[Vec
 
 
 ## A deck of poles on the crag's crown, stakes round it, a roof of brush, the black rag on its pole and the horn.
-static func _lookout(c: PoiCanvas, e: PoiCanvas, _spec: Dictionary, x: float, high: float, side: float, lived: bool, gone: float) -> void:
+static func _lookout(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, x: float, high: float, side: float, lived: bool, gone: float) -> void:
 	var f := D.Frame.new(e, Vector3(x, high, -10.3))
 	D.Frame.new(c, f.at).boards("plank", Vector3(-1.6, -0.125, -1.5), Vector3(1.6, 0.0, 1.2), 0, 0.4)
 	for q in 7:
@@ -120,7 +123,10 @@ static func _lookout(c: PoiCanvas, e: PoiCanvas, _spec: Dictionary, x: float, hi
 	# The rag: one sees it against the sky before one sees them.
 	f.bar("timber", Vector3(side * 1.45, 0.0, -1.35), Vector3(side * 1.55, 5.0, -1.4), 0.16)
 	D.role(c, "black", ["tar", "char"])
-	D.rag(e, "black", f.w(Vector3(side * 1.55, 4.9, -1.4)), f.w(Vector3(side * 1.55 + 1.9, 4.75, -1.2)), 1.3, 0.55 + gone * 0.3)
+	var pole := f.w(Vector3(side * 1.55, 4.9, -1.4))
+	D.sway(spec, "flag", pole, Vector3.UP, Vector2(2.2, 1.2), 0.5, 1.8, 0.4, 0.45, func(pc: PoiCanvas) -> void:
+		D.role(pc, "black", ["tar", "char"])
+		D.rag(pc, "black", Vector3.ZERO, Vector3(1.9, -0.1, 0.15), 1.3, 0.4 + gone * 0.3))
 	f.bar("bone", Vector3(side * 1.0, 1.55, -1.3), Vector3(side * 0.5, 1.75, -1.3), 0.14)
 	if lived:
 		D.lantern(c, f.w(Vector3(-side * 1.2, 2.1, 0.8)), true, 7.0, 1.0)
@@ -155,7 +161,8 @@ static func _fire(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, side: float, liv
 			var a2 := float(q2) * TAU / 5.0 + 0.3
 			f.bar("bark", Vector3(cos(a2) * 0.6, 0.1, sin(a2) * 0.6), Vector3(-cos(a2) * 0.08, 0.42, -sin(a2) * 0.08), 0.15)
 		e.fill("ember", c.vi(fx) - 2, c.gy + 1, c.vk(0.6) - 2, c.vi(fx) + 2, c.gy + 2, c.vk(0.6) + 2)
-		c.light(Vector3(fx, 0.9, 0.6), Color(1.0, 0.6, 0.28), 2.2, 12.0)
+		D.glow(c, "ember", Vector3(fx, 0.9, 0.6), 2.2, 12.0)
+		D.smoke(spec, Vector3(fx, 0.7, 0.6))
 		c.flame(Vector3(fx, 0.4, 0.6), 1.2)
 	else:
 		f.bar("char", Vector3(-0.6, 0.12, 0.1), Vector3(0.5, 0.16, -0.2), 0.16)
@@ -194,8 +201,8 @@ static func _shelters(c: PoiCanvas, side: float, lived: bool, raided: bool, gone
 	var first := c.rint(0, 1)
 	for q in n:
 		var s := spots[(q + first) % 5] if n < 5 else spots[q]
-		var x := s.x + c.rrange(-0.4, 0.4)
-		var z := s.y + c.rrange(-0.4, 0.4)
+		var x := s.x + c.rrange(-0.9, 0.9)
+		var z := s.y + c.rrange(-0.9, 0.9)
 		var f := D.Frame.new(c, Vector3(x, 0.0, z), Basis(Vector3.UP, s.z + c.rrange(-0.25, 0.25)))
 		var down := raided and q % 2 == 0 or not lived and c.r01() < gone * 0.7
 		c.take(x, z, 2.1, 2.1)
@@ -237,7 +244,7 @@ static func _tent(f: D.Frame, gone: float) -> void:
 
 
 ## What shuts the front: stakes that point at the road, stolen carts, or logs on end. The gap is at x = 0.
-static func _front(c: PoiCanvas, e: PoiCanvas, how: int, side: float, gone: float, raided: bool) -> void:
+static func _front(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, how: int, side: float, gone: float, raided: bool) -> void:
 	var broken := gone * (0.45 if not raided else 0.6)
 	var gate := 1.9
 	for s: float in [-1.0, 1.0]:
@@ -277,7 +284,8 @@ static func _front(c: PoiCanvas, e: PoiCanvas, how: int, side: float, gone: floa
 			g.box("dark", Vector3(s2 * 1.65 + 0.03, 3.42, 0.16), Vector3(s2 * 1.65 + 0.1, 3.52, 0.22))
 	if not raided:
 		g.bar("bark", Vector3(-2.0, 2.9, 0.0), Vector3(2.0, 3.05, 0.0), 0.2)
-		D.rag(e, "cloth", g.w(Vector3(-0.7, 2.85, 0.1)), g.w(Vector3(0.6, 2.9, 0.1)), 0.75, 0.6)
+		D.sway(spec, "token", g.w(Vector3(0.0, 2.88, 0.1)), Vector3(1.0, 0.0, 0.0), Vector2(1.1, 0.7), 0.3, 1.1, 0.14, 0.6, func(pc: PoiCanvas) -> void:
+			D.rag(pc, "cloth", Vector3(-0.7, 0.0, 0.0), Vector3(0.6, 0.0, 0.0), 0.75, 0.6))
 		g.bar("iron", Vector3(0.95, 2.95, 0.12), Vector3(0.95, 2.35, 0.12), 0.1)
 		if c.gore == "full":
 			g.box("flesh", Vector3(0.85, 2.15, 0.02), Vector3(1.05, 2.4, 0.22))
@@ -387,8 +395,12 @@ static func _yard(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, side: float, liv
 
 
 static func parts(spec: Dictionary) -> Array:
-	return D.dress_part(spec)
+	return D.parts_of(spec)
 
 
-static func draw_part(_id: String, c: PoiCanvas, spec: Dictionary) -> void:
-	D.dress_draw(c, spec)
+static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
+	D.part_draw(id, c, spec)
+
+
+static func node_part(id: String, spec: Dictionary) -> Node3D:
+	return D.node_of(id, spec)

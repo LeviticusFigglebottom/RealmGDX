@@ -21,7 +21,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var e := D.dress(c, spec)
 	var side := 1.0 if c.r01() < 0.5 else -1.0
 	var lit := D.alive(c) or D.used(spec, "tended")
-	var hz := c.rrange(-2.4, -1.2)                             # the hall's middle
+	var hz := c.rrange(-3.6, -0.9)                             # the hall's middle
 	c.take(0.0, 7.0, 1.6, 7.0)
 	D.tread(c, spec, 0.0, 9.6, 14.4, 1.4)
 	D.ramp(c, "plank", Vector3(0.0, 0.0, 9.4), Vector3(0.0, DECK, 6.4), 1.5)
@@ -33,22 +33,32 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	_watch(c, e, spec, side, gone)
 	# The huts, each at the end of a walk from the hall's own floor or from the walk before it.
 	var spots: Array[Vector3] = [Vector3(-side * 7.6, 0.0, 4.4), Vector3(-side * 9.6, 0.0, -2.0), Vector3(side * 9.2, 0.0, -3.4), Vector3(side * 5.4, 0.0, -10.4), Vector3(-side * 6.0, 0.0, -10.6)]
+	# Which of the plots were ever built on is the seed's: the list is dealt like cards.
+	spots.append(Vector3(side * 10.6, 0.0, -8.6))
+	for q3 in range(spots.size() - 1, 1, -1):
+		var o := c.rint(1, q3)
+		var was := spots[q3]
+		spots[q3] = spots[o]
+		spots[o] = was
+	if c.r01() < 0.35:
+		spots.remove_at(0)
 	var n := c.rint(3, 4)
 	var kneels := c.rint(1, n - 1)
 	var bare := (kneels + 1 + c.rint(0, n - 2)) % n
 	for q2 in n:
-		var p := spots[q2] + Vector3(c.rrange(-0.4, 0.4), 0.0, c.rrange(-0.4, 0.4))
+		var p := spots[q2] + Vector3(c.rrange(-0.8, 0.8), 0.0, c.rrange(-0.8, 0.8))
 		var how := "stands"
 		if q2 == kneels:
 			how = "kneels"
 		elif q2 == bare and gone > 0.4:
 			how = "bare"
 		_hut(c, e, p, q2, how, gone)
-		var from := Vector3(0.0, DECK, p.z) if q2 == 0 else Vector3(signf(p.x) * 3.4, DECK, clampf(p.z, hz - 3.4, hz + 3.4))
-		if q2 == 0:
+		var near := p.z > 2.0
+		var from := Vector3(0.0, DECK, p.z) if near else Vector3(signf(p.x) * 3.4, DECK, clampf(p.z, hz - 3.4, hz + 3.4))
+		if near:
 			from.x = -side * 0.5
 		var to := Vector3(p.x - signf(p.x) * 2.1, DECK, p.z)
-		if how == "stands" and q2 < 3:
+		if how == "stands" and p.z > -5.0:
 			_way(c, e, from, Vector3(to.x, DECK, from.z), gone * 0.8)
 			_way(c, e, Vector3(to.x, DECK, from.z), Vector3(to.x, DECK, to.z), gone * 0.8)
 		else:
@@ -111,8 +121,8 @@ static func _ghost_way(e: PoiCanvas, a: Vector3, b: Vector3) -> void:
 
 ## The hall, its gable to the bank. The floor holds as far as the hearth; behind it are beams and the water.
 static func _hall(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, z: float, gone: float, lit: bool) -> void:
-	var w := 7.6                 # along z: the ridge runs from the bank to the marsh
-	var d := 5.6
+	var w := c.rrange(6.6, 8.4)  # along z: the ridge runs from the bank to the marsh
+	var d := c.rrange(5.2, 6.2)
 	var f := D.Frame.new(c, Vector3(0.0, DECK, z), Basis(Vector3.UP, -PI * 0.5))        # local x looks at the bank
 	var o := D.Frame.new(e, f.at, f.b)
 	var g := D.Frame.new(c, f.at)
@@ -145,13 +155,15 @@ static func _hall(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, z: float, gone: 
 	h.bar("iron", Vector3(hx, hv - 0.2, hy), Vector3(hx, 1.25, hy), 0.11)
 	h.bar("iron", Vector3(hx, 1.25, hy), Vector3(hx + 0.2, 1.15, hy), 0.11)
 	if not robbed:
-		var pot := D.vox(e, h.w(Vector3(hx, 0.6, hy)))
-		e.disc("iron", int(pot.x), int(pot.z), 2.8, int(pot.y), int(pot.y) + 3, 1)
-		e.disc("rust", int(pot.x), int(pot.z), 2.2, int(pot.y) + 4, int(pot.y) + 4, 1)
+		D.sway(spec, "pot", h.w(Vector3(hx, 1.15, hy)), Vector3(0.0, 0.0, 1.0), Vector2(0.6, 0.6), 0.3, 1.0, 0.09, 0.5, func(pc: PoiCanvas) -> void:
+			pc.fill("iron", pc.cx, pc.vy(-0.5), pc.cz, pc.cx, pc.vy(0.0), pc.cz)
+			pc.disc("iron", pc.cx, pc.cz, 2.8, pc.vy(-0.75), pc.vy(-0.4), 1)
+			pc.disc("rust", pc.cx, pc.cz, 2.2, pc.vy(-0.38), pc.vy(-0.38), 1))
 	else:
 		g.boards("plank", Vector3(1.0, 0.0, 1.2), Vector3(2.2, 0.25, 1.9), 0, 0.3, 0.3)
 	if D.alive(c):
-		c.light(h.w(Vector3(hx, 0.8, hy)), Color(1.0, 0.62, 0.3), 1.5, 7.0)
+		D.glow(c, "ember", h.w(Vector3(hx, 0.8, hy)), 1.5, 7.0)
+		D.smoke(spec, g.w(Vector3(hx, hv + d * 0.5 * D.pitch(c) + 0.4, hy)))
 		h.box("hide", Vector3(-2.3, 0.0, 1.2), Vector3(-1.5, 0.25, 3.0))
 		h.box("cloth", Vector3(-2.2, 0.25, 1.3), Vector3(-1.6, 0.35, 2.3))
 	for q2 in 4:
@@ -176,9 +188,9 @@ static func _hall(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, z: float, gone: 
 
 ## The watch: a stair up from the bank to a small floor over the roofs, on crossed poles, a scrap of thatch above it.
 static func _watch(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, side: float, gone: float) -> void:
-	var up := 3.75
-	var x := side * 6.4
-	var z := 1.6
+	var up := 2.75 + 0.25 * float(c.rint(0, 6))
+	var x := side * c.rrange(5.8, 7.8)
+	var z := 5.6 - up * 1.05 + c.rrange(-0.8, 0.3)
 	var f := D.Frame.new(c, Vector3(x, 0.0, z))
 	var o := D.Frame.new(e, f.at)
 	var foot := z + 1.4 + up * 1.55
@@ -208,8 +220,8 @@ static func _watch(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, side: float, go
 
 ## A hut on its platform: standing, or down on its knees in the water, or only the legs of one.
 static func _hut(c: PoiCanvas, e: PoiCanvas, p: Vector3, q: int, how: String, gone: float) -> void:
-	var w := c.rrange(2.9, 3.5)
-	var d := c.rrange(2.6, 3.1)
+	var w := c.rrange(2.6, 3.9)
+	var d := c.rrange(2.4, 3.3)
 	c.take(p.x, p.z, w * 0.5 + 0.9, d * 0.5 + 0.9)
 	if how == "bare":
 		var b := D.Frame.new(e, Vector3.ZERO)
@@ -254,7 +266,7 @@ static func _post(c: PoiCanvas, spec: Dictionary, side: float) -> void:
 		D.box(c, "bone" if read else "moss", x - 0.18, 0.5 + 0.45 * float(q), 10.7, x + (0.18 if q % 2 == 0 else 0.0), 0.75 + 0.45 * float(q), 10.83)
 	if read:
 		D.box(c, "lamp", x + 0.4, 0.0, 10.9, x + 0.53, 0.3, 11.03)
-		c.light(Vector3(x + 0.45, 0.5, 11.0), Color(1.0, 0.76, 0.45), 0.6, 3.5)
+		D.glow(c, "lamp", Vector3(x + 0.45, 0.5, 11.0), 0.6, 3.5)
 	c.hook("act:read", Vector3(x, 0.0, 11.5), PI)
 	c.take(x, 10.8, 0.9, 1.1)
 
@@ -288,8 +300,12 @@ static func _marsh(c: PoiCanvas, e: PoiCanvas, side: float, gone: float) -> void
 
 
 static func parts(spec: Dictionary) -> Array:
-	return D.dress_part(spec)
+	return D.parts_of(spec)
 
 
-static func draw_part(_id: String, c: PoiCanvas, spec: Dictionary) -> void:
-	D.dress_draw(c, spec)
+static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
+	D.part_draw(id, c, spec)
+
+
+static func node_part(id: String, spec: Dictionary) -> Node3D:
+	return D.node_of(id, spec)

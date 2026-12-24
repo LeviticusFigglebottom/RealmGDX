@@ -52,7 +52,7 @@
    ]
   },
   "drowned_village": {
-   "half": [15.0, 15.5], "height": 16.0, "lay": "level", "ground": "shallow", "deep": 2.5, "passes": [],
+   "half": [15.0, 15.5], "height": 14.75, "lay": "level", "ground": "shallow", "deep": 2.5, "passes": [],
    "spot": [0.0, 12.5], "seen": 600.0,
    "people": [
     {"hook": "person:fisher", "look": {"role": "fisher", "sex": "f"}, "does": "idle_look", "hours": [5.0, 21.0], "states": ["occupied"]}

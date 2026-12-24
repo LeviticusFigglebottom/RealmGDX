@@ -18,8 +18,10 @@ const WATER := {"edge": -6.6, "bed": 1.6, "shelf": 2.5, "level": -0.6}
 static func plan(spec: Dictionary) -> Dictionary:
 	var u := func(n: int) -> float: return VoxelVolume.hash3(int(spec["seed"]), n, 19)
 	var side := 1.0 if float(u.call(1)) < 0.5 else -1.0
-	var rock := 1.0 + 0.25 * floorf(float(u.call(2)) * 3.0)
-	return {"side": side, "rock": rock, "high": lerpf(8.6, 10.4, float(u.call(3))), "rake": lerpf(0.02, 0.07, float(u.call(4))), "x": side * lerpf(0.6, 1.6, float(u.call(5))), "z": -3.6}
+	var rock := 0.75 + 0.25 * floorf(float(u.call(2)) * 5.0)
+	return {"side": side, "rock": rock, "high": lerpf(7.6, 10.6, float(u.call(3))), "rake": lerpf(0.02, 0.07, float(u.call(4))), "x": side * lerpf(-1.4, 2.6, float(u.call(5))), "z": -3.6,
+		"hut": int(float(u.call(6)) * 2.999), "hut_z": lerpf(0.9, 4.2, float(u.call(7))), "hut_w": lerpf(3.4, 5.0, float(u.call(8))), "hut_d": lerpf(3.2, 4.4, float(u.call(9))),
+		"broad": lerpf(6.4, 10.4, float(u.call(10))), "edge": lerpf(-1.9, 0.5, float(u.call(11))), "tilt": lerpf(-0.9, 0.9, float(u.call(12)))}
 
 
 static func _down(spec: Dictionary) -> bool:
@@ -48,7 +50,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	_reef(c, e, p, gone)
 	_folk(c, e, spec, p, raided)
 	if lived and not _down(spec):
-		c.light(_hang(p) - Vector3(0.0, 1.2, 0.0), Color(1.0, 0.78, 0.42), 2.6, 16.0)
+		D.glow(c, "lamp", _hang(p) - Vector3(0.0, 1.2, 0.0), 2.6, 16.0)
 	_path(c, e, spec, p)
 	if D.used(spec, "burnt"):
 		D.scorch(c, 0.55)
@@ -63,11 +65,11 @@ static func _rock(c: PoiCanvas, p: Dictionary) -> void:
 	var x0: float = p["x"]
 	D.crag(c, -c.half.x + 0.4, -c.half.y + 0.4, c.half.x - 0.4, 1.0, func(x: float, z: float) -> float:
 		var n := VoxelVolume.fbm(x * 0.3 + 3.0, z * 0.3, salt, 3)
-		var edge := -0.9 + 1.0 * sin(x * 0.6 + float(salt % 7)) + 1.6 * (n - 0.5)
+		var edge := float(p["edge"]) + 1.0 * sin(x * 0.6 + float(salt % 7)) + 1.6 * (n - 0.5)
 		if absf(x - x0) < 0.9 and z > -2.4:
 			# The way up: one voxel a step.
 			return clampf((0.3 - z) / 1.7, 0.0, 1.0) * rock
-		var hv := rock * clampf((edge - z) / 0.6, 0.0, 1.0) * clampf(1.5 - absf(x) / 8.6, 0.0, 1.0)
+		var hv := rock * clampf((edge - z) / 0.6, 0.0, 1.0) * clampf(1.5 - absf(x - 2.4 * float(p["tilt"])) / float(p["broad"]), 0.0, 1.0) * (1.0 + 0.09 * float(p["tilt"]) * x)
 		var sea := clampf((z + 8.6 + 1.6 * n) / 1.4, 0.0, 1.0)
 		if absf(x - x0) < 2.0 and z < -2.0 and z > -5.4:
 			return rock
@@ -113,7 +115,8 @@ static func _mast(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, p: Dictionary, r
 			var ac := Vector3(s2.z, 0.0, s2.x)
 			t.box("plank", s2 - ac - Vector3(0.05, 0.0, 0.05), s2 + ac + Vector3(0.05, 0.55, 0.05))
 		o.bar("timber", head, head + Vector3(0.0, 0.7, 0.0), 0.16)
-		D.rag(e, "cloth", o.w(head + Vector3(0.0, 0.65, 0.0)), o.w(head + Vector3(1.2, 0.6, 0.1)), 0.35, 0.6)
+		D.sway(spec, "vane", o.w(head + Vector3(0.0, 0.62, 0.0)), Vector3.UP, Vector2(1.5, 0.8), 0.3, 0.7, 0.45, 0.55, func(pc: PoiCanvas) -> void:
+			D.rag(pc, "cloth", Vector3.ZERO, Vector3(1.2, -0.05, 0.1), 0.35, 0.6))
 		# Stays and shrouds.
 		for q: Vector3 in [Vector3(-3.6, 0.0, 1.4), Vector3(3.6, 0.0, 1.4), Vector3(-2.7, 0.0, 2.4), Vector3(2.7, 0.0, 2.4)]:
 			var foot := Vector3(at.x + q.x, 0.0, at.z + q.z)
@@ -147,11 +150,11 @@ static func _mast(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, p: Dictionary, r
 static func _hut(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, p: Dictionary, lived: bool, raided: bool, gone: float) -> void:
 	var side: float = p["side"]
 	var x := -side * 5.6
-	var z := 3.2
+	var z: float = p["hut_z"]
 	var f := D.Frame.new(c, Vector3(x, 0.0, z))
 	var o := D.Frame.new(e, f.at)
-	var w := 4.0
-	var d := 3.8
+	var w: float = p["hut_w"]
+	var d: float = p["hut_d"]
 	var hv := 2.4
 	c.take(x, z, 2.6, 2.6)
 	# Walls flare as a ship's quarters do; the roof is her deck, cambered, her rail round it.
@@ -164,7 +167,8 @@ static func _hut(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, p: Dictionary, li
 	D.role(c, "trim", ["gold", "saffron"])
 	f.box("timber", Vector3(-w * 0.5 - 0.5, hv, -d * 0.5 - 0.2), Vector3(w * 0.5 + 0.5, hv + 0.2, d * 0.5 + 0.2))
 	f.box("plank", Vector3(-w * 0.5 - 0.1, hv + 0.2, -d * 0.5), Vector3(w * 0.5 + 0.1, hv + 0.33, d * 0.5))
-	for s2: float in [-1.0, 1.0]:
+	_hut_top(c, e, f, int(p["hut"]), w, d, hv, gone)
+	for s2: float in [-1.0, 1.0] if int(p["hut"]) == 0 else []:
 		o.bar("timber", Vector3(s2 * (w * 0.5 + 0.35), hv + 0.85, -d * 0.5), Vector3(s2 * (w * 0.5 + 0.35), hv + 0.95, d * 0.5 + 0.1), 0.14)
 		for q2 in 4:
 			o.bar("timber", Vector3(s2 * (w * 0.5 + 0.35), hv + 0.2, -d * 0.5 + 1.2 * float(q2)), Vector3(s2 * (w * 0.5 + 0.35), hv + 0.9, -d * 0.5 + 1.2 * float(q2)), 0.13)
@@ -176,7 +180,7 @@ static func _hut(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, p: Dictionary, li
 		f.box("timber", Vector3(wx - 0.05, 1.12, d * 0.5 + 0.05), Vector3(wx + 0.05, 1.88, d * 0.5 + 0.24))
 	o.box("timber", Vector3(-1.3, 2.1, d * 0.5 + 0.15), Vector3(1.3, 2.36, d * 0.5 + 0.28))
 	if lived:
-		c.light(f.w(Vector3(0.0, 1.5, d * 0.5 + 0.9)), Color(1.0, 0.72, 0.4), 1.1, 7.0)
+		D.glow(c, "lamp", f.w(Vector3(0.0, 1.5, d * 0.5 + 0.9)), 1.1, 7.0)
 	# The door, on the side of the path.
 	var dx := side * (w * 0.5 + 0.1)
 	f.box("", Vector3(dx - 0.55, 0.0, -0.55), Vector3(dx + 0.55, 2.0, 0.55))
@@ -195,8 +199,32 @@ static func _hut(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, p: Dictionary, li
 	c.hook("act:pay", t.w(Vector3(side * 0.85, 0.0, 0.3)), -side * PI * 0.5)
 	c.take(t.at.x, t.at.z, 0.6, 1.0)
 	_chests(c, e, p, raided)
-	c.hook("smoke", f.w(Vector3(-0.8, hv + 1.4, -0.8)))
+	if lived:
+		D.smoke(spec, f.w(Vector3(-0.8, hv + 1.4, -0.8)))
 	o.box("iron", Vector3(-0.95, hv + 0.3, -0.95), Vector3(-0.65, hv + 1.3, -0.65))
+
+
+## What is over the hut: her own deck with its rail; a boat's hull, keel up; or the upper cabin with the lantern room.
+static func _hut_top(c: PoiCanvas, _e: PoiCanvas, f: D.Frame, how: int, w: float, d: float, hv: float, gone: float) -> void:
+	match how:
+		1:
+			var l := D.Lines.new()
+			l.ln = d + 2.6
+			l.beam = w + 0.7
+			l.depth = 1.7
+			l.sheer = 0.35
+			l.full = 2.8
+			l.rake = 0.5
+			var hull := f.sub(Vector3(0.0, hv + 1.95, 0.0), Basis(Vector3.BACK, PI))
+			var salt := c.seed_v
+			D.skin(hull, l, "plank", -0.96, 0.96, func(u: float, h: float, side: float) -> bool:
+				return VoxelVolume.value_noise(floorf(u * 6.0) + side * 9.0, floorf(h * 5.0), salt) < gone * 0.3, 9.0)
+			hull.bar("timber", Vector3(0.0, -0.05, -l.ln * 0.5 + 0.4), Vector3(0.0, -0.05, l.ln * 0.5 - 0.4), 0.24)
+		2:
+			f.box("plank", Vector3(-w * 0.32, hv + 0.3, -d * 0.5), Vector3(w * 0.32, hv + 1.9, d * 0.14))
+			f.box("trim", Vector3(-w * 0.2, hv + 0.8, d * 0.12), Vector3(w * 0.2, hv + 1.55, d * 0.17))
+			f.box("lamp" if c.state in ["occupied", "intact"] else "dark", Vector3(-w * 0.14, hv + 0.9, d * 0.12), Vector3(w * 0.14, hv + 1.45, d * 0.19))
+			f.box("timber", Vector3(-w * 0.38, hv + 1.9, -d * 0.55), Vector3(w * 0.38, hv + 2.05, d * 0.2))
 
 
 ## Sea chests in a row, of nine sorts of paint: every one had a sailor's name in it.
@@ -226,7 +254,7 @@ static func _figures(c: PoiCanvas, e: PoiCanvas, p: Dictionary, gone: float) -> 
 	var n := c.rint(3, 6)
 	for q in n:
 		var x := side * (2.6 + 1.35 * float(q))
-		var z := 6.6 - 0.12 * float(q * q)
+		var z := 6.6 - 0.12 * float(q * q) + 1.4 * c.h(3, 5) * (1.0 if q > 0 else 0.0)
 		if absf(x) > c.half.x - 1.0:
 			break
 		var f := D.Frame.new(c, Vector3(x, 0.0, z), Basis(Vector3.RIGHT, 0.12 + 0.05 * float(q % 3)))
@@ -311,14 +339,14 @@ static func _path(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, p: Dictionary) -
 
 static func parts(spec: Dictionary) -> Array:
 	if _dark(spec) or _down(spec):
-		return D.dress_part(spec)
-	return D.dress_part(spec) + [{"id": "lantern", "at": _hang(plan(spec)), "half": Vector2(0.7, 0.7), "height": 0.5, "footing": 2.0, "axis": Vector3(1.0, 0.0, 0.0), "motion": "sway", "rate": 0.4, "amp": 0.16}]
+		return D.parts_of(spec)
+	return D.parts_of(spec) + [{"id": "lantern", "at": _hang(plan(spec)), "half": Vector2(0.7, 0.7), "height": 0.5, "footing": 2.0, "axis": Vector3(1.0, 0.0, 0.0), "motion": "sway", "rate": 0.4, "amp": 0.16}]
 
 
 ## The lantern: as tall as a child, iron and horn, hung by its rope from the origin.
 static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
-	if id == "dress":
-		D.dress_draw(c, spec)
+	if id != "lantern":
+		D.part_draw(id, c, spec)
 		return
 	var f := D.Frame.new(c, Vector3.ZERO)
 	var lit := c.state in ["occupied", "intact"]
@@ -329,3 +357,7 @@ static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
 	for s: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
 		f.box("iron", Vector3(s.x * 0.32 - 0.06, -1.6, s.y * 0.32 - 0.06), Vector3(s.x * 0.32 + 0.06, -0.85, s.y * 0.32 + 0.06))
 	f.box("iron", Vector3(-0.38, -1.75, -0.38), Vector3(0.38, -1.6, 0.38))
+
+
+static func node_part(id: String, spec: Dictionary) -> Node3D:
+	return D.node_of(id, spec)

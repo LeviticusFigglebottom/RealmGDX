@@ -21,9 +21,9 @@ const WATER := {"edge": 9.7, "bed": 1.25, "shelf": 4.0, "level": -0.35}
 static func plan(spec: Dictionary) -> Dictionary:
 	var u := func(n: int) -> float: return VoxelVolume.hash3(int(spec["seed"]), n, 13)
 	var side := 1.0 if float(u.call(1)) < 0.5 else -1.0
-	var flights := 4 if float(u.call(3)) < 0.55 else 3
+	var flights := 3
 	var a := floorf(float(u.call(4)) * 4.0) * PI * 0.5       # it leans one way, not two
-	return {"side": side, "x": side * lerpf(6.6, 7.8, float(u.call(5))), "z": lerpf(-1.6, 0.8, float(u.call(6))), "flights": flights,
+	return {"side": side, "x": side * lerpf(6.6, 7.8, float(u.call(5))), "z": lerpf(-1.6, 0.8, float(u.call(6))), "flights": flights, "chamber": lerpf(3.2, 4.6, float(u.call(3))),
 		"turn": Basis(Vector3(cos(a), 0.0, sin(a)), deg_to_rad(lerpf(2.0, 4.0, float(u.call(7))))), "top": 2.0 + BOARDS + RISE * float(flights)}
 
 
@@ -61,6 +61,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		var w := from + run * (0.2 + 0.2 * float(q))
 		c.take(w.x, w.z, 1.0, 1.0)
 	_tower(c, e, spec, pl, gone)
+	# The sill: the door was cut through the wall, its foot is laid with boards.
+	D.box(c, "plank", tx - 0.6, BOARDS - 0.25, tz + 1.8, tx + 0.6, BOARDS, tz + 3.2)
 	_nave(c, e, tx, tz, gone)
 	_loft(c, e, spec, 0.0, lz, gone)
 	_roofs(c, e, gone)
@@ -89,7 +91,7 @@ static func _tower(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, pl: Dictionary,
 	var t := 0.5
 	var fl := 2.0 + BOARDS          # the floor inside: silt and laid boards, level with the walk
 	var top: float = pl["top"]
-	var plate := top + 3.4
+	var plate: float = top + float(pl["chamber"])
 	for s: float in [-1.0, 1.0]:
 		f.masonry("stone", Vector3(-hw, -0.2, s * (hw - t * 0.5) - t * 0.5), Vector3(hw, plate, s * (hw - t * 0.5) + t * 0.5))
 		f.masonry("stone", Vector3(s * (hw - t * 0.5) - t * 0.5, -0.2, -hw + t), Vector3(s * (hw - t * 0.5) + t * 0.5, plate, hw - t))
@@ -175,7 +177,7 @@ static func _tower(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, pl: Dictionary,
 		D.rope(c, f.w(Vector3(0.35, top + 0.6, hw + 0.1)), Vector3(x + 0.4, BOARDS, z + 4.1), 0.5)
 		D.rope(c, f.w(Vector3(-0.35, top + 0.6, hw + 0.1)), Vector3(x - 0.4, BOARDS, z + 4.1), 0.7)
 	else:
-		f.bar("timber", Vector3(-hw + 0.2, top + 3.2, 0.0), Vector3(hw - 0.2, top + 3.2, 0.0), 0.3)
+		f.bar("timber", Vector3(-hw + 0.2, plate - 0.2, 0.0), Vector3(hw - 0.2, plate - 0.2, 0.0), 0.3)
 	_cap(f, hw, plate, gone)
 	# What the water did to it: weed as high as it has stood.
 	for k in range(c.vk(z - 3.2), c.vk(z + 3.2)):
@@ -246,7 +248,7 @@ static func _cap(f: D.Frame, hw: float, y: float, gone: float) -> void:
 static func _nave(c: PoiCanvas, e: PoiCanvas, x: float, z: float, gone: float) -> void:
 	var f := D.Frame.new(c, Vector3(x, FOOT, z - 2.4))
 	var ln := minf(7.2, c.half.y + z - 3.4)
-	var hv := 4.6
+	var hv := 4.2
 	for s: float in [-1.0, 1.0]:
 		var y := -0.1
 		var row := 0
@@ -341,7 +343,7 @@ static func _loft(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, x: float, z: flo
 	var tie := f.w(Vector3(front * 1.0, eave + d * 0.5 * D.pitch(c) - 0.35, 0.0))
 	if D.alive(c):
 		D.lantern(c, tie, true, 9.0)
-		c.hook("smoke", f.w(Vector3(-front * (w * 0.5 + 0.4), eave + d * 0.5 * D.pitch(c) + 1.4, 0.0)))
+		D.smoke(spec, f.w(Vector3(-front * (w * 0.5 + 0.4), eave + d * 0.5 * D.pitch(c) + 1.4, 0.0)))
 		# Eel traps on a line under the gable, the catch over a pole.
 		for q in 4:
 			var p := f.w(Vector3(front * (w * 0.5 + 0.35), eave + 1.0, -2.6 + float(q) * 0.5 + (2.9 if q > 1 else 0.0)))
@@ -368,7 +370,7 @@ static func _chimney(f: D.Frame, p: Vector3, top: float) -> void:
 
 ## The other roofs, each sunk and tilted its own way; one carries a boat.
 static func _roofs(c: PoiCanvas, e: PoiCanvas, gone: float) -> void:
-	var n := 3
+	var n := 3 if D.pitch(c) < 1.15 and not D.swept(c) else 2      # where they build steep, a roof is twice a roof
 	var made := 0
 	var boat := false
 	for _q in 60:
@@ -425,7 +427,7 @@ static func _drowned_things(c: PoiCanvas, tx: float, side: float, gone: float) -
 		if c.is_free(x, fz, 0.3, 0.3) and c.r01() > gone * 0.5:
 			f.bar("timber", Vector3(x, FOOT, fz), Vector3(x + c.rrange(-0.15, 0.15), c.rrange(0.0, 0.55), fz + c.rrange(-0.1, 0.1)), 0.16)
 		x += c.rrange(2.6, 3.6)
-	for q in 4:
+	for q in 3:
 		var gx := tx + (3.7 + c.rrange(0.0, 2.0)) * (1.0 if q % 2 == 0 else -1.0)
 		var gz := c.rrange(-c.half.y + 1.5, -4.0)
 		if not c.is_free(gx, gz, 0.4, 0.3):
@@ -440,7 +442,7 @@ static func _drowned_things(c: PoiCanvas, tx: float, side: float, gone: float) -
 			D.snag(c, sx, FOOT, sz, c.rrange(5.0, 7.5), Vector3(c.rrange(-0.8, 0.8), 0.0, c.rrange(-0.8, 0.8)))
 			c.take(sx, sz, 1.0, 1.0)
 			break
-	for q3 in 9:
+	for q3 in 5:
 		var rx := c.rrange(-c.half.x + 1.0, c.half.x - 1.0)
 		var rz := c.rrange(6.5, 9.0)
 		if not c.is_free(rx, rz, 0.25, 0.25):
@@ -469,13 +471,13 @@ static func _bank(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, quay: Vector3, s
 		# Whoever read the names rubbed the moss from them, and left a light.
 		D.box(c, "lamp", sx - 0.6, 0.0, 11.9, sx - 0.47, 0.3, 12.03)
 		D.box(c, "canvas", sx - 0.3, 0.0, 11.9, sx + 0.3, 0.12, 12.2)
-		c.light(Vector3(sx - 0.5, 0.75, 12.00), Color(1.0, 0.76, 0.45), 0.6, 3.5)
+		D.glow(c, "lamp", Vector3(sx - 0.5, 0.75, 12.00), 0.6, 3.5)
 	c.hook("act:read", Vector3(sx, 0.0, 12.40))
 	c.take(sx, 11.40, 1.0, 1.0)
 	if D.used(spec, "tended"):
 		D.put(e, "flowers", sx - 0.9, 12.00, 0, {})
 		f.box("lamp", Vector3(0.62, 0.0, 0.5), Vector3(0.76, 0.3, 0.62))
-		c.light(f.w(Vector3(0.7, 0.5, 0.6)), Color(1.0, 0.75, 0.45), 0.8, 4.0)
+		D.glow(c, "lamp", f.w(Vector3(0.7, 0.5, 0.6)), 0.8, 4.0)
 	var bx := side * 5.4
 	var b := D.Frame.new(e, Vector3(bx, 0.02, 9.70), Basis(Vector3.UP, c.rrange(-0.35, 0.35)) * Basis(Vector3.BACK, 0.16))
 	D.skiff(b, 4.0, 0.0 if D.alive(c) else 0.3)
@@ -488,16 +490,16 @@ static func _bank(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, quay: Vector3, s
 
 static func parts(spec: Dictionary) -> Array:
 	if D.used(spec, "robbed"):
-		return D.dress_part(spec)
+		return D.parts_of(spec)
 	var pl := plan(spec)
-	var at := Vector3(pl["x"], FOOT, pl["z"]) + (pl["turn"] as Basis) * Vector3(0.0, float(pl["top"]) + 3.05, 0.0)
-	return D.dress_part(spec) + [{"id": "bell", "at": at, "half": Vector2(0.9, 0.9), "height": 0.4, "footing": 1.5, "axis": Vector3(0.0, 0.0, 1.0), "motion": "sway", "rate": 0.35, "amp": 0.12}]
+	var at := Vector3(pl["x"], FOOT, pl["z"]) + (pl["turn"] as Basis) * Vector3(0.0, float(pl["top"]) + float(pl["chamber"]) - 0.35, 0.0)
+	return D.parts_of(spec) + [{"id": "bell", "at": at, "half": Vector2(0.9, 0.9), "height": 0.4, "footing": 1.5, "axis": Vector3(0.0, 0.0, 1.0), "motion": "sway", "rate": 0.35, "amp": 0.12}]
 
 
 ## The bell, its pivot at the origin.
 static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
-	if id == "dress":
-		D.dress_draw(c, spec)
+	if id != "bell":
+		D.part_draw(id, c, spec)
 		return
 	D.role(c, "bronze", ["gold", "rust"])
 	var f := D.Frame.new(c, Vector3.ZERO)
@@ -509,3 +511,7 @@ static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
 		if q > 1:
 			c.disc("dark", c.cx, c.cz, maxf(r * 8.0 - 1.6, 0.6), c.vy(y), c.vy(y), 1)
 	f.bar("iron", Vector3(0.0, -1.0, 0.0), Vector3(0.0, -1.35, 0.0), 0.16)
+
+
+static func node_part(id: String, spec: Dictionary) -> Node3D:
+	return D.node_of(id, spec)

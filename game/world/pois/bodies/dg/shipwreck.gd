@@ -60,7 +60,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	_bow(c, e, fore, l, gone)
 	_hold(c, e, spec, aft, fore, l, broke, gone, way)
 	_gangplank(c, aft, l)
-	_masts(c, e, aft, fore, l, gone, lie == 1)
+	_masts(c, e, spec, aft, fore, l, gone, lie == 1)
 	if D.used(spec, "burnt"):
 		D.scorch(c, 0.52)
 		D.scorch(e, 0.52)
@@ -87,7 +87,7 @@ static func _half(c: PoiCanvas, e: PoiCanvas, f: D.Frame, l: D.Lines, u0: float,
 			return true
 		var n := VoxelVolume.value_noise(floorf(u * l.ln * 0.5 / 0.6 + float(int(h * 11.0) % 3) * 0.33) * 0.6, float(int(h * 11.0)) * 1.7 + side * 40.0, salt)
 		return n < gone * gone * (0.2 + 0.8 * h) + (0.12 if gone > 0.7 and not is_aft else 0.0)
-	D.skin(f, l, "plank", u0, u1, skin_holes, 2.6, "weed", 1.25, 1.36 if is_aft else 1.0, e)
+	D.skin(f, l, "plank", u0, u1, skin_holes, 2.9, "weed", 1.25, 1.36 if is_aft else 1.0, e)
 	var loose := D.Frame.new(e, f.at, f.b)
 	# The castle's walls go up only aft of its bulkhead: what stands before it is cut down to the rail.
 	f.bar("timber", Vector3(0.0, 0.0, l.at(u0, 0.0, 1.0).z), Vector3(0.0, 0.0, l.at(u1, 0.0, 1.0).z + (0.6 if is_aft else -0.6)), 0.34)
@@ -247,13 +247,13 @@ static func _gangplank(c: PoiCanvas, aft: D.Frame, l: D.Lines) -> void:
 
 
 ## What stands and what came down: always one mast to know her by from afar.
-static func _masts(c: PoiCanvas, e: PoiCanvas, aft: D.Frame, fore: D.Frame, l: D.Lines, gone: float, on_side: bool) -> void:
+static func _masts(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, aft: D.Frame, fore: D.Frame, l: D.Lines, gone: float, on_side: bool) -> void:
 	var main_z := l.at(-0.02, 0.5, 1.0).z - 0.3
 	var mizzen_z := l.at(-0.62, 0.5, 1.0).z
 	var stands := gone < 0.6 or c.r01() < 0.35
 	var hv := c.rrange(7.8, 9.2) if stands else c.rrange(4.4, 5.4)
-	_mast(e, aft, Vector3(0.0, 0.3, main_z), hv, 0.4, stands, gone, l)
-	_mast(e, aft, Vector3(0.0, DECK, mizzen_z), c.rrange(5.0, 6.2) if not stands else c.rrange(3.6, 4.4), 0.28, not stands, gone, l)
+	_mast(e, spec, aft, Vector3(0.0, 0.3, main_z), hv, 0.4, stands, gone, l)
+	_mast(e, spec, aft, Vector3(0.0, DECK, mizzen_z), c.rrange(5.0, 6.2) if not stands else c.rrange(3.6, 4.4), 0.28, not stands, gone, l)
 	if on_side:
 		# Still stepped, it lies out over the beach with her.
 		var fz := l.at(0.45, 0.6, 1.0).z
@@ -276,7 +276,7 @@ static func _masts(c: PoiCanvas, e: PoiCanvas, aft: D.Frame, fore: D.Frame, l: D
 	c.take(yc.x, yc.z, 2.6, 2.6)
 
 
-static func _mast(e: PoiCanvas, on: D.Frame, foot: Vector3, hv: float, t: float, yard: bool, gone: float, l: D.Lines) -> void:
+static func _mast(e: PoiCanvas, spec: Dictionary, on: D.Frame, foot: Vector3, hv: float, t: float, yard: bool, gone: float, l: D.Lines) -> void:
 	var c := e
 	var top := foot + Vector3(0.0, hv, 0.0)
 	# Under the deck it bars nobody's way: there it is of the dress.
@@ -299,7 +299,12 @@ static func _mast(e: PoiCanvas, on: D.Frame, foot: Vector3, hv: float, t: float,
 	var yy := foot + Vector3(0.0, hv * 0.68, 0.25)
 	var tip := Vector3(2.9, c.rrange(0.5, 1.2) * (1.0 if c.r01() < 0.5 else -1.0), 0.0)
 	f.bar("timber", yy - tip, yy + tip, 0.2)
-	D.rag(c, "canvas", f.w(yy - tip * 0.92), f.w(yy + tip * 0.92), 2.7, clampf(gone + 0.25, 0.4, 0.9), Vector3(0.25, 0.0, 0.1))
+	# What is left of the sail hangs from it and moves in the wind.
+	var at := f.w(yy)
+	var a0 := f.w(yy - tip * 0.92) - at
+	var b0 := f.w(yy + tip * 0.92) - at
+	D.sway(spec, "sail", at, (b0 - a0).normalized(), Vector2(2.9, 2.9), 1.3, 4.2, 0.07, 0.5, func(pc: PoiCanvas) -> void:
+		D.rag(pc, "canvas", a0, b0, 2.7, clampf(gone + 0.25, 0.4, 0.9), Vector3(0.12, 0.0, 0.05)))
 	# Shrouds with their ratlines.
 	for side: float in [-1.0, 1.0]:
 		var hw := l.half_at(foot.z / (l.ln * 0.5), l.depth)
@@ -309,7 +314,7 @@ static func _mast(e: PoiCanvas, on: D.Frame, foot: Vector3, hv: float, t: float,
 		D.rope(c, f.w(a), f.w(e0), 0.0)
 		if gone < 0.75:
 			D.rope(c, f.w(a), f.w(e1), 0.0)
-			for r in range(1, 7):
+			for r in range(1, 6):
 				var tt := 0.3 + float(r) * 0.105
 				D.rope(c, f.w(a.lerp(e0, tt)), f.w(a.lerp(e1, tt)), 0.0)
 
@@ -339,7 +344,7 @@ static func _beach(solid: PoiCanvas, c: PoiCanvas, spec: Dictionary, way: float)
 		nb.box("trim" if D.used(spec, "read") else "weed", Vector3(-1.0 + 0.29 * float(q0), 0.2, 0.06), Vector3(-0.84 + 0.29 * float(q0), 0.3 + 0.28 * c.h(q0, 9), 0.18))
 	if D.used(spec, "read"):
 		D.box(solid, "lamp", nx + way * 1.35, 0.0, 9.2, nx + way * 1.35 + 0.13, 0.3, 9.33)
-		c.light(Vector3(nx + way * 1.4, 0.5, 9.3), Color(1.0, 0.76, 0.45), 0.6, 3.5)
+		D.glow(c, "lamp", Vector3(nx + way * 1.4, 0.5, 9.3), 0.6, 3.5)
 	c.hook("act:read", Vector3(nx, 0.0, 10.0), PI)
 	c.take(nx, 9.6, 1.6, 1.3)
 	c.take(0.0, 5.5, 1.3, 7.0)
@@ -410,6 +415,7 @@ static func _beach(solid: PoiCanvas, c: PoiCanvas, spec: Dictionary, way: float)
 		D.put(c, "bedroll", sx - 0.7, 9.7, 0, {})
 		c.take(sx, 9.8, 2.2, 1.9)
 		D.put(c, "fire", sx - way * 3.0, 11.0, 0, {})
+		D.smoke(spec, Vector3(sx - way * 3.0, 0.5, 11.0))
 		var sl := D.Frame.new(c, Vector3(sx + way * 1.4, 0.0, 6.9))
 		sl.boards("plank", Vector3(-1.1, 0.2, -0.5), Vector3(1.1, 0.7, 0.5), 1, 0.25)
 		sl.bar("timber", Vector3(-1.4, 0.1, -0.5), Vector3(1.4, 0.1, -0.5), 0.2)
@@ -423,8 +429,12 @@ static func _beach(solid: PoiCanvas, c: PoiCanvas, spec: Dictionary, way: float)
 
 
 static func parts(spec: Dictionary) -> Array:
-	return D.dress_part(spec)
+	return D.parts_of(spec)
 
 
-static func draw_part(_id: String, c: PoiCanvas, spec: Dictionary) -> void:
-	D.dress_draw(c, spec)
+static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
+	D.part_draw(id, c, spec)
+
+
+static func node_part(id: String, spec: Dictionary) -> Node3D:
+	return D.node_of(id, spec)
