@@ -1,5 +1,7 @@
 # STATUS QA (independent auditor)
 
+**2026-12-24 00:45 UTC, the sixth QA session, started.** Tree `claude/cloud-qa-pl4` = the playtest 482ffdcb9 + all of QA's drivers. **LEAD, from reading only, the run follows: the bare hands after the yard (AUDIT_6, 1a) are NOT mended in 482ffdcb9.** `return_loans` in `game/items/valley_gear.gd` is unchanged there, and also on `one`, next5, next6, `prod-motion-shoulders`, `prod-weapons-aim` and `cloud-mq-ambitions`. 5ab9c11bf holds points 1 to 4, not 1a. Order: that test and the day by keys; every weapon in hand from all sides; then next5, six worlds.
+
 **2026-12-23 19:50 UTC, the fifth QA session, LEAD: the frozen playtest 5ab9c11bf: YES, on one condition: the bare hands after the yard are mended, or named in the notes. With neither, NO.** `qa/AUDIT_6.md`, top. The same player at the crag: with his own sword 38, 58 and 90 health left, with bare hands 5, 9 and 1; following the goal alone he was beaten down three times and never got past it. For the notes: "After Ser Aldric's last lesson your hands are empty: press 1 to take up your sword."
 
 ## HANDOFF 23 Dec (QA, fifth session, 19:50 UTC, brought up to date 20:35)
