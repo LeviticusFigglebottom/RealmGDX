@@ -1,4 +1,17 @@
-# Result 1223_155637_one-playtest3_b (part, 17 to come, 20:20 UTC, by GT3)
+# Result 1223_155637_one-playtest3_b (part, 15 to come, 00:34 UTC, by GT3)
+- branch: claude/pc-playtest3 @ 5ab9c11bf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+2 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: test_town_credit.on_5ab9c11b
+
+| suite | verdict | seconds | peak GB | jobs beside at start |
+|---|---|---|---|---|
+| test_town_credit.on_5ab9c11b | PASS | 33 | 2.2 | 1 |
+| test_town_own_card.on_5ab9c11b | PASS | 33 | 2.2 | 0 |
+
+
+## The rows of the session before (23 December)
+
+_As the session before left it: part, 17 to come, 20:20 UTC, by GT3_
 - branch: claude/pc-playtest3 @ 5ab9c11bf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **My part since 13:24 ET (lead): rows 229 to 305, test_sk_might to test_wild_scenic, on c6f5dee3, since 18:50 UTC on the frozen 5ab9c11b (13:47 ET).** (test_town_at_peace is a new row 110, so in the list of c6f5dee3 these are 230 to 306. GT4's part then begins with test_wild_scenic_reach if you count by the old list.) Rows without a suffix ran on b39e1a4d; the others name their commit.
