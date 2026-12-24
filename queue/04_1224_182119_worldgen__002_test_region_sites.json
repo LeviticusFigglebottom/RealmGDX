@@ -1,1 +1,1 @@
-{"req": "1224_182119_worldgen", "name": "test_region_sites", "wt": "/home/user/w/places", "cmd": "exec $G --headless --path game --script res://world/region/tests/test_region_sites.gd", "guard": 2700, "mem": 3.5}
+{"req": "1224_182119_worldgen", "name": "test_region_sites", "wt": "/home/user/w/places", "cmd": "exec $G --headless --path game --script res://world/region/tests/test_region_sites.gd", "guard": 2700, "mem": 3.8}

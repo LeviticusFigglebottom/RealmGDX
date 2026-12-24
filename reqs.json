@@ -167,5 +167,9 @@
  "1224_222450_motion-ride_gt3": {
   "branch": "claude/prod-motion-ride",
   "commit": "67e29b015"
+ },
+ "1224_222717_weapons_gt3": {
+  "branch": "claude/prod-weapons-throw",
+  "commit": "bed54f79a"
  }
 }

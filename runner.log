@@ -222,3 +222,12 @@
 22:23:46 1224_220750_country-map_gt3 {'name': 'test_map_country', 'verdict': 'red', 'rc': 1, 'sec': 388, 'peak': 4.0, 'se': 0, 'leak': True, 'beside': 3, 'end': '22:23'}
 22:25:53 1224_222450_motion-ride_gt3 {'name': 'test_horse_gaits', 'verdict': 'PASS', 'rc': 0, 'sec': 8, 'peak': 0.3, 'se': 0, 'leak': False, 'beside': 3, 'end': '22:25'}
 22:25:56 1224_220750_country-map_gt3 {'name': 'test_place_book', 'verdict': 'PASS', 'rc': 0, 'sec': 446, 'peak': 4.0, 'se': 0, 'leak': True, 'beside': 3, 'end': '22:25'}
+22:29:37 1224_220525_perf-way4_gt3 {'name': 'test_region_sites', 'verdict': 'PASS', 'rc': 0, 'sec': 222, 'peak': 3.4, 'se': 0, 'leak': False, 'beside': 2, 'end': '22:29'}
+22:30:15 1224_222450_motion-ride_gt3 {'name': 'test_dismount_hillside', 'verdict': 'PASS', 'rc': 0, 'sec': 36, 'peak': 2.3, 'se': 0, 'leak': False, 'beside': 2, 'end': '22:30'}
+22:33:03 1224_222450_motion-ride_gt3 {'name': 'test_saddle_pass', 'verdict': 'red', 'rc': 9, 'sec': 167, 'peak': 2.2, 'se': 0, 'leak': False, 'beside': 2, 'end': '22:33'}
+22:34:39 1224_222450_motion-ride_gt3 {'name': 'test_saddle_fight', 'verdict': 'red', 'rc': 1, 'sec': 95, 'peak': 2.2, 'se': 0, 'leak': False, 'beside': 2, 'end': '22:34'}
+22:35:35 1224_222450_motion-ride_gt3 {'name': 'test_horse_ride', 'verdict': 'PASS', 'rc': 0, 'sec': 55, 'peak': 2.3, 'se': 0, 'leak': False, 'beside': 2, 'end': '22:35'}
+22:37:43 1224_220525_perf-way4_gt3 {'name': 'test_no_unseen_wall', 'verdict': 'PASS', 'rc': 0, 'sec': 835, 'peak': 3.8, 'se': 0, 'leak': False, 'beside': 2, 'end': '22:37'}
+22:38:57 1224_220750_country-map_gt3 {'name': 'test_map_truth', 'verdict': 'red', 'rc': 1, 'sec': 201, 'peak': 3.9, 'se': 0, 'leak': True, 'beside': 2, 'end': '22:38'}
+22:40:55 1224_213831_country-pt3_gt3 {'name': 'data_tools', 'verdict': 'PASS', 'rc': 0, 'sec': 2334, 'peak': 2.4, 'se': 0, 'leak': False, 'beside': 3, 'end': '22:40'}
+22:41:27 1224_220750_country-map_gt3 {'name': 'test_map_old_save', 'verdict': 'PASS', 'rc': 0, 'sec': 224, 'peak': 4.2, 'se': 0, 'leak': True, 'beside': 2, 'end': '22:41'}
