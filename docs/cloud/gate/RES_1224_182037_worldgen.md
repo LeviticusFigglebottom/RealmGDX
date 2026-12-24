@@ -1,4 +1,4 @@
-# Result 1224_182037_worldgen (part, 1 to come, 18:37 UTC, by GT3)
+# Result 1224_182037_worldgen (final, 18:43 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 8436e2571; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **The counts, whole, for the look lane** (each world: ground water without far water near it, and the other way round):
@@ -63,12 +63,13 @@ ok   world 8: the river leaves the pages at both ends at its own level (worst st
 ok   world 9: the river leaves the pages at both ends at its own level (worst step 0.00 m); 2 highroads leave them
 ```
 
-1 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+2 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_far_water | **red** | 167 | 2.1 | 2 |
 | test_far_water.on_99cdb482 | PASS | 157 | 2.1 | 3 |
+| test_far_water.on_one_b7919ac0 | PASS | 101 | 2.1 | 3 |
 
 test_far_water:
 ```
