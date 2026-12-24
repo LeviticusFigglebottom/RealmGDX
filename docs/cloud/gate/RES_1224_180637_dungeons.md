@@ -1,4 +1,4 @@
-# Result 1224_180637_dungeons (part, 7 to come, 18:29 UTC, by GT8)
+# Result 1224_180637_dungeons (part, 3 to come, 18:35 UTC, by GT8)
 - branch: claude/prod-puzzles-by-hand@162dd335; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -11,8 +11,12 @@
 | byhand_widows_light | 0 | 195 | 0 | 0 |
 | lambda_lint | 0 | 8 | 0 | 0 |
 | op_lint | 0 | 103 | 0 | 0 |
+| test_db_bots | 0 | 678 | 0 | 0 |
 | test_db_loot_reach | 0 | 201 | 0 | 1 |
 | test_door_in_a_fight | 0 | 173 | 0 | 1 |
+| test_near_things | 0 | 155 | 0 | 0 |
+| test_s_site_dungeon_reach | 0 | 140 | 0 | 1 |
+| test_tight_camera | 0 | 68 | 0 | 0 |
 
 **byhand_borrowed_supper** (rc=0, 141 s)
 ```
@@ -72,6 +76,11 @@ SUMMARY: 21/21 PASS, 0 FAIL
 78 passed in 17.52s
 ```
 
+**test_db_bots** (rc=0, 678 s)
+```
+SUMMARY: 21/21 PASS, 0 FAIL (643698 ms)
+```
+
 **test_db_loot_reach** (rc=0, 201 s)
 ```
 SUMMARY: 8/8 PASS, 0 FAIL
@@ -80,6 +89,20 @@ SUMMARY: 8/8 PASS, 0 FAIL
 **test_door_in_a_fight** (rc=0, 173 s)
 ```
 SUMMARY: 5/5 PASS, 0 FAIL
+```
+
+**test_near_things** (rc=0, 155 s)
+```
+SUMMARY: 7/7 PASS, 0 FAIL
+```
+
+**test_s_site_dungeon_reach** (rc=0, 140 s)
+```
+SUMMARY: 6/6 PASS, 0 FAIL
+```
+
+**test_tight_camera** (rc=0, 68 s)
+```
 ```
 
 The parts by hand have REALM_PZ_QUICK=1 beside REALM_PZ_ONLY: the named place is played whole, only the building of the twelve valleys is left out.
