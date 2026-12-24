@@ -224,6 +224,17 @@ func act_at(p: Variant, pl: ValleyPlaces, pid: String) -> Dictionary:
 	return out
 
 
+## Where he stands and what he touches there: a walk that ends short has a reason, and a red row should name it.
+func _stopped(v: LivingValley) -> String:
+	var a := v.player_actor
+	var on: Array = []
+	for i in a.get_slide_collision_count():
+		var k := a.get_slide_collision(i)
+		var c := k.get_collider() as Node
+		on.append("%s %s at %s" % [c.name if c != null else &"?", k.get_normal().snappedf(0.01), (k.get_position() - a.global_position).snappedf(0.01)])
+	return "stands at %s, floor %s, wall %s, water %s, down %s, sitting '%s', modal %s, touches %s" % [a.global_position.snappedf(0.1), a.is_on_floor(), a.is_on_wall(), a.in_water, a.is_down(), a.sitting, v._is_any_modal_open(), on]
+
+
 ## Walks up to a place as a player does: W held toward a point inside its reach on this side (its post may be inside
 ## a hut or a farmhouse), the camera on it; LifeJourney's stepping only for the last few metres when stuck.
 func approach(p: Variant, at: Vector3, reach: float) -> float:
@@ -497,7 +508,9 @@ func _run() -> void:
 				pl.nature_near(v, Vector3(q.x, 0.0, q.y))
 				var ndist := await approach(p, Vector3(q.x, w.ground_y_at(q.x, q.y), q.y), pl.reach_of(nid0) + 1.5)
 				var nid := "nat:%s:%s" % [String(it["kind"]), str(it.get("key", ""))]
+				var way := "" if ndist < 6.0 else "from %s to %s: %s" % [at.round(), Vector3(q.x, w.ground_y_at(q.x, q.y), q.y).round(), _stopped(v)]
 				nature_res = await act_at(p, pl, nid)
+				nature_res["way"] = way
 				nature_res["kind"] = String(it["kind"])
 				nature_res["dist"] = snappedf(ndist, 0.1)
 				nature_res["reach"] = pl.reach_of(nid0)
