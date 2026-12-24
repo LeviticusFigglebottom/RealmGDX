@@ -12,6 +12,7 @@ extends "res://scenes/valley/dg/tests/dg_perils_base.gd"
 
 const DT := 0.05
 const DAYS := 400
+const SEED := 5                # beasts raid from a den on the home town's ground alone: this world has a strong one, 390 m from the town (seed 1 has none)
 
 
 func suite_name() -> String:
@@ -19,6 +20,7 @@ func suite_name() -> String:
 
 
 func set_up(menu: Node) -> void:
+	menu.call(&"set_world_seed", SEED)
 	var sc: Object = menu.get(&"schema_config")
 	for kv: Array in [["economy.caravan_raid_rate", 10.0], ["monsters.pressure", "very_high"]]:
 		print("  %s: %s" % [kv[0], str(sc.call(&"set_knob", kv[0], kv[1]))])

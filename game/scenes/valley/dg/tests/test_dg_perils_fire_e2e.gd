@@ -284,7 +284,7 @@ func _away() -> void:
 	var lost := n0 - w.here(slot).size()
 	var walls := w.here(slot).filter(func(r: Dictionary) -> bool: return String(r["kind"]) != "roof").size()
 	ok("AWAY", "nobody near: one house loses its roof and no more, never his own, and he is told", lost == 4 and walls == walls0 and pieces_of(own) > 0 and w.buildings(slot).size() == 2 and was_told("fire_away_roof")
-		and int(hm.place(slot)["homes"]) == 1, his, "%d pieces, '%s'" % [lost, String((hm.told[-1] as Dictionary)["text"])])
+		and int(hm.place(slot)["homes"]) == 1, not his, "%d pieces, '%s'" % [lost, String((hm.told[-1] as Dictionary)["text"])])
 	await mend()
 	ignite(1, 1)
 	await pass_time(2 * 1440)

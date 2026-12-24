@@ -143,11 +143,11 @@ func _walls() -> void:
 	var z := floori(float(int(wall["z"])))
 	var cell := Vector3i(x, e.ledger.base_top(x, z) - 1, z)
 	var may := e.may_dig(TWO, cell)
-	var guard: Callable = e.guards[&"works"]
-	e.guards.erase(&"works")
-	var may2 := e.may_dig(TWO, cell)
-	e.guards[&"works"] = guard
-	ok("WALLS", "nor dig the ground from under it", not bool(may["ok"]) and String(may["key"]) == "works", String(may2["key"]) == "works", String(may["reason"]))
+	var says := w.guard(TWO, cell)                   # the works' own word; the wall's body refuses the stroke before it is asked
+	w.state[0]["pieces"] = [] as Array[Dictionary]
+	var says2 := w.guard(TWO, cell)
+	w.state[0]["pieces"] = held
+	ok("WALLS", "nor dig the ground from under it", not bool(may["ok"]) and not bool(says.get("ok", true)), not bool(says2.get("ok", true)), "%s / %s" % [String(may["reason"]), String(says.get("reason", ""))])
 	# its bed, by night
 	var m := posmod(23 * 60 - ValleyOrientation.visible_minute(lv), 1440)
 	ValleyOrientation.pass_minutes(lv, m)
@@ -204,6 +204,7 @@ func _hole() -> void:
 	var deed_of := func(sl: int) -> Dictionary:
 		var n := deeds.log.size()
 		h.slot = sl
+		h._bad_cells = 0                             # every stroke here is a first one: the hand tells only one in many
 		h._deed(res, Vector3(p.x, lv.world.ground_y_at(p.x, p.y), p.y))
 		h.slot = TWO
 		return deeds.log[-1] if deeds.log.size() > n else {}
@@ -279,6 +280,15 @@ func _place() -> void:
 	var told0 := String(ch.call(&"place_check", hm._person(0), int(p1["id"]), ValleyHamlet.ACT_RENAME, PackedInt64Array(), "Stolenham"))
 	var told1 := String(ch.call(&"place_check", hm._person(TWO), int(p1["id"]), ValleyHamlet.ACT_RENAME, PackedInt64Array(), "Thirdham"))
 	ok("PLACE", "the Chronicle lets nobody else rename it", told0 != "ok" and told1 == "ok", told0 == told1, "slot 0: %s, slot 1: %s" % [told0, told1])
+	var days := 0                                    # there is rent when somebody lives there
+	while int(hm.place(TWO)["population"]) == 0 and days < 160:
+		if float(hm.place(TWO)["food"]) < 400.0:
+			hm.act(TWO, ValleyHamlet.ACT_GIVE, PackedInt64Array([0, 600]))
+		ValleyOrientation.pass_minutes(lv, 1440)
+		await frames(3)
+		hm._places_tick = -1
+		days += 1
+	print("  %d people live there after %d days" % [int(hm.place(TWO)["population"]), days])
 	(hm.state[TWO] as Dictionary)["rent_tick"] = hm._now() - ValleyHamlet.TICKS_PER_MONTH
 	ok("PLACE", "nor take its rent", hm.rent_due(0) == 0 and not bool(hm.take_rent(0)["ok"]) and hm.rent_due(TWO) > 0, hm.rent_due(TWO) == 0, "%d are due to slot 1" % hm.rent_due(TWO))
 

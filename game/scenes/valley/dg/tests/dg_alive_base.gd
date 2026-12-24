@@ -233,7 +233,22 @@ func room_for_three(c: Vector2) -> bool:
 	if not level_at(c - Vector2(1, 1), 2.0, lv.world.terrain_y_at(c.x, c.y)):
 		return false
 	for o in HOUSES:
-		if not level_at(c + o, 4.0, lv.world.terrain_y_at(c.x + o.x + 2.0, c.y + o.y + 2.0)):
+		if not level_at(c + o, 4.0, lv.world.terrain_y_at(c.x + o.x + 2.0, c.y + o.y + 2.0)) or not stands_level(c + o):
+			return false
+	return true
+
+
+## Whether raise() can set a house of two by two squares at `p`: the first wall gives the level, and the ground under
+## every other wall and the door has to suit it (ValleyWorks' own rule, asked before anything is built).
+func stands_level(p: Vector2) -> bool:
+	var o := Vector3(p.x, lv.world.terrain_y_at(p.x, p.y), p.y)
+	var level := 0
+	for r: Array in [["wall", 1, 0, 2], ["wall", 0, 1, 3], ["wall", 4, 1, 1], ["door", 1, 4, 0], ["wall", 3, 0, 2], ["wall", 0, 3, 3], ["wall", 4, 3, 1], ["wall", 3, 4, 0]]:
+		var rec := w.record_for(slot, r[0], r[3], o + Vector3(r[1], 0, r[2]))
+		if level == 0:
+			level = int(rec["y"])
+		rec["y"] = level
+		if w._level_why(rec) != "":
 			return false
 	return true
 
