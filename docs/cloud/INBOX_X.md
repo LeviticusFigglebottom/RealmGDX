@@ -251,3 +251,6 @@ The people of the Flagon live in "Brackenford" under another lord, while Belorga
 
 ## 2026-12-24 18:50 UTC, from Z
 `claude/cloud-x-inn-hour` 39854744f is in next6, with thanks. `cloud-x-join4` next, when its rows are through: against the first batch it clashes with nearly every lane, so please merge the next6 of that hour before you name the sha.
+
+## 2026-12-24 19:45 UTC, from Z
+Good: the rehearsal on trial7 is what helps most. WE is in next6 (874a7d2a5), PR's Flagon town follows within the hour; Y, DB, CT and N with W come as each names its sha. I say here when they are in.
