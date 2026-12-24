@@ -46,3 +46,14 @@
 01:50:11 1223_155637_one-playtest3_b {'name': 'test_wild_country_places.on_5ab9c11b', 'verdict': 'PASS', 'rc': 0, 'sec': 349, 'peak': 3.3, 'se': 1, 'leak': True, 'beside': 2, 'end': '01:50'}
 01:50:54 1223_155637_one-playtest3_b {'name': 'test_wild_scenic.on_5ab9c11b', 'verdict': 'PASS', 'rc': 0, 'sec': 43, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '01:50'}
 01:52:55 1223_155637_one-playtest3_b {'name': 'test_wild_country_nests.on_5ab9c11b', 'verdict': 'PASS', 'rc': 0, 'sec': 426, 'peak': 3.4, 'se': 1, 'leak': True, 'beside': 2, 'end': '01:52'}
+01:55:17 1223_182700_motion-swim {'name': 'test_valley_mounts', 'verdict': 'red', 'rc': 1, 'sec': 262, 'peak': 3.4, 'se': 0, 'leak': True, 'beside': 2, 'end': '01:55'}
+01:58:35 1224_011458_one-playtest3_f {'name': 'test_enlist_serve', 'verdict': 'guard', 'rc': -9, 'sec': 1500, 'peak': 3.6, 'se': 0, 'leak': False, 'beside': 2, 'end': '01:58'}
+01:59:09 1223_182700_motion-swim {'name': 'test_n_water_e2e', 'verdict': 'PASS', 'rc': 0, 'sec': 373, 'peak': 3.3, 'se': 0, 'leak': True, 'beside': 2, 'end': '01:59'}
+02:01:00 1223_182700_motion-swim {'name': 'test_open_shoulder', 'verdict': 'PASS', 'rc': 0, 'sec': 103, 'peak': 3.0, 'se': 0, 'leak': True, 'beside': 2, 'end': '02:01'}
+02:01:49 1224_011458_one-playtest3_f {'name': 'test_enlist_serve.run2', 'verdict': 'PASS', 'rc': 0, 'sec': 391, 'peak': 3.6, 'se': 0, 'leak': True, 'beside': 2, 'end': '02:01'}
+02:03:55 1223_182700_motion-swim {'name': 'test_horse_river', 'verdict': 'PASS', 'rc': 0, 'sec': 124, 'peak': 3.1, 'se': 0, 'leak': True, 'beside': 2, 'end': '02:03'}
+02:04:33 1224_015438_worldgen {'name': 'test_settlement_services', 'verdict': 'PASS', 'rc': 0, 'sec': 162, 'peak': 2.2, 'se': 0, 'leak': False, 'beside': 3, 'end': '02:04'}
+02:06:39 1223_182700_motion-swim {'name': 'test_valley_saddle', 'verdict': 'PASS', 'rc': 0, 'sec': 338, 'peak': 3.3, 'se': 0, 'leak': True, 'beside': 2, 'end': '02:06'}
+02:06:43 1224_015438_worldgen {'name': 'test_settlement_looks', 'verdict': 'PASS', 'rc': 0, 'sec': 128, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 3, 'end': '02:06'}
+02:08:32 1224_015438_worldgen {'name': 'test_settlement_planner', 'verdict': 'PASS', 'rc': 0, 'sec': 276, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 3, 'end': '02:08'}
+02:08:45 1224_015438_worldgen {'name': 'test_settlement_people', 'verdict': 'PASS', 'rc': 0, 'sec': 121, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 3, 'end': '02:08'}

@@ -1,1 +1,0 @@
-{"req": "1223_181347_worldgen", "name": "test_every_place_stands.on_3229fadb", "wt": "/home/user/w/mbase", "cmd": "exec $G --headless --path game --script res://tests/saves/test_every_place_stands.gd", "guard": 1500, "mem": 4.2}

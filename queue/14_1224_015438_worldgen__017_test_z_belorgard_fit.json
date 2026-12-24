@@ -1,0 +1,1 @@
+{"req": "1224_015438_worldgen", "name": "test_z_belorgard_fit", "wt": "/home/user/w/mbase", "cmd": "exec $G --headless --path game --script res://tests/z/test_z_belorgard_fit.gd", "guard": 1500, "mem": 3.7}

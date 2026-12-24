@@ -1,1 +1,0 @@
-{"req": "1223_182700_motion-swim", "name": "test_out_of_the_water", "wt": "/home/user/w/swim", "cmd": "exec $G --headless --path game --script res://tests/world/test_out_of_the_water.gd", "guard": 2700, "mem": 3.7}

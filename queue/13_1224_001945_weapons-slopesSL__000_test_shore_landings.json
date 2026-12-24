@@ -1,1 +1,0 @@
-{"req": "1224_001945_weapons-slopesSL", "name": "test_shore_landings", "wt": "/home/user/w/shores", "cmd": "exec $G --headless --path game --script res://world/region/tests/test_shore_landings.gd", "guard": 1500, "mem": 3.3}

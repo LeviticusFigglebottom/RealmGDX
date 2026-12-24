@@ -73,5 +73,9 @@
  "1224_011458_one-playtest3_f": {
   "branch": "claude/pc-playtest3",
   "commit": "647215013"
+ },
+ "1224_015438_worldgen": {
+  "branch": "claude/prod-worldgen-home",
+  "commit": "43c67ffa8"
  }
 }
