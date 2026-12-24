@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 20:10 UTC, renewed by a script every quarter of an hour)
+(state of 20:25 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -45,10 +45,8 @@ Each RES file continued today has today's rows on top and the earlier sessions' 
 | 1224_182119_worldgen | claude/prod-worldgen-places c63762ad2 | 1 green, 0 not | - | test_place_ground, test_poi_setpieces, test_region_sites, test_settlement_placement, test_settlement_planner, test_wild_country_encounters |
 | 1224_182130_worldgen | claude/prod-worldgen-home 8436e2571 | 0 green, 0 not | - | test_poi_setpieces, test_wild_country_encounters |
 | 1224_192352_worldgen_gt3 | claude/prod-worldgen-country 0ba9f26c3 | 1 green, 0 not | - | test_house_entries |
-| 1224_194741_country_gt3 | claude/pc-country-ground da4f449c8 | 4 green, 1 not | data_tools | test_region_safety, test_we_water_unit.on_next6_c1294f9b, test_we_water_unit.run2 |
-| 1224_195612_worldgen_gt3 | claude/prod-worldgen-water 3ff09c795 | 0 green, 0 not | - | test_far_water, test_great_water, test_great_water_word, test_region_sites |
-| 1224_200001_weapons_gt3 | claude/prod-weapons-aim 31225babf | 17 green, 0 not | test_shoulder_closed, test_every_script_loads, test_shot_as_drawn | test_throwing, test_z_first_hour |
-| 1224_200521_motion-ride_gt3 | claude/prod-motion-ride 595082623 | 0 green, 0 not | - | test_horse_gaits, test_horse_ride, test_horse_river, test_ride_pose, test_saddle_fight |
+| 1224_194741_country_gt3 | claude/pc-country-ground da4f449c8 | 4 green, 3 not | data_tools, data_tools_audio_synth_tests.with_scipy, test_region_safety, data_tools_level_audit.with_scipy | data_tools_music_synth_tests.with_scipy |
+| 1224_195612_worldgen_gt3 | claude/prod-worldgen-water 3ff09c795 | 0 green, 1 not | - | test_great_water, test_great_water_word, test_region_sites |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
