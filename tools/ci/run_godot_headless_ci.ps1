@@ -793,6 +793,7 @@ $godotSuites = @(
     @{ Name = "test_we_places"; Script = "res://tests/we/test_we_places.gd" },
     @{ Name = "test_we_camp"; Script = "res://tests/we/test_we_camp.gd" },
     @{ Name = "test_we_places_journey"; Script = "res://tests/we/test_we_places_journey.gd" },
+    @{ Name = "test_we_camp_journey"; Script = "res://tests/we/test_we_camp_journey.gd" },
     @{ Name = "test_place_bodies"; Script = "res://tests/wild/test_place_bodies.gd" },
     # Cloud SK's eight strange places: the isle climbed, the garden walked through, the shrine's two hours, the lake that keeps off, water that climbs (~1 min).
     @{ Name = "test_sk_bodies"; Script = "res://tests/sk/test_sk_bodies.gd" },
