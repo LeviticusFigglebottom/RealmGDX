@@ -5,7 +5,7 @@ What a player does, how it works, what is proved and what is not. Code: `game/wo
 ## What he does
 - The foreman at the old quarry sells a pick (30) and a spade (14). `[` (pad LB + L3) takes one in hand, again the other, again none.
 - Attack is a stroke at the cell he looks at, within 2.6 m. Turf and earth go fast with a spade; stone wants the pick and three blows a cell. A heavy blow takes up to three cells of loose ground.
-- Earth is carried as clods (at most 60) and Block puts one back. Twenty-eight cells of stone are a measure of stone, twelve of iron ore one of iron, twenty of silver ore one of luxury goods, straight into the one pack; the line on the HUD counts them ("Pick: iron ore (7 of 12)"). A cell takes a minute of the world's time in earth, eight in rock, fourteen in iron ore, twenty-two in silver.
+- Earth is carried as clods (at most 60) and Block puts one back. Twenty-eight cells of stone are a measure of stone, five of iron ore one of iron, thirteen of silver ore one of luxury goods, straight into the one pack; the line on the HUD counts them ("Pick: iron ore (3 of 5)"). A cell takes a minute of the world's time in earth, eight in rock, fourteen in iron ore, twenty-two in silver.
 - Ore lies in veins through the stone. The stone beside a vein is stained red, so it can be found and followed.
 - Roads, water, a building's ground, anything a wall or trunk stands on, and the story's places are refused in words. The town's ground and the farmer's fields can be dug and are a deed (`Dig`) with whoever saw it, once for every dozen cells.
 - In a hole he cannot climb out of, [E] helps him out.
@@ -16,15 +16,15 @@ What a player does, how it works, what is proved and what is not. Code: `game/wo
 - Thin wild veins of iron, seldom silver, still run through ordinary stone.
 - An outcrop's columns are drawn by their cells (`EarthSnap.o`); the floor under them stays nature's, so nobody's feet notice. Its plots are opened when somebody comes within 150 m, behind other work: opened at once with the world, they held the country's loading back (`test_region_safety` R1 went red).
 
-**What it pays** (`test_dg_ore_e2e` PAY, default journey, whose board holds these goods at about four times base; ten hours a day for five days, sold each evening, by a digger who never misses and needs no room for his body, so nobody does better). Honest mixed work: 166 copper a day (lane N).
+**What it pays** (`test_dg_ore_e2e` PAY, default journey of 24 December, whose board opens near fair prices; ten hours a day for five days, sold each evening, by a digger who never misses and needs no room for his body, so nobody does better). Honest mixed work: 98 copper a day (`test_n_mixed_week_e2e` on the same tree).
 
 | Where | Copper a day | An hour at the first measure |
 |---|---|---|
-| Iron seam | 280 | 29 |
-| Silver seam | 286 | 33 |
-| Plain ground | 112 | 13 |
+| Iron seam | 80 | 12 |
+| Silver seam | 105 | 13 |
+| Plain ground | 25 | 3 |
 
-Before the yields were set, plain ground alone paid 756 on the first day. Cells to a measure and minutes a cell are the two knobs, both in the data.
+Until 23 December the board opened at about four times base (honest work 166, iron 280 at twelve cells a measure, silver 286 at twenty); when prices are so dear again, ore pays with them. Before the yields were set, plain ground alone paid 756 on the first day. Cells to a measure and minutes a cell are the two knobs, both in the data.
 
 ## The open country
 With the country on (`REALM_REGION=1`) every page can be dug. A pit's plots close when their block is let go and open again before anybody is set down there. One may not dig as deep there: the far ground drawn under every page (`RegionPager.far_ground_arrays`) lies 1.5 m and more below the lowest ground of each 8 m square, and must not show in a pit.

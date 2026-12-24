@@ -10,7 +10,7 @@
   },
   "strokes": {"turf": 1.4, "earth": 1.0, "clay": 1.8, "sand": 0.8, "gravel": 1.4, "stone": 3.0, "stained": 2.8, "paled": 2.8, "red_ore": 3.6, "pale_ore": 4.0, "coal": 2.2, "set_earth": 0.8, "set_wood": 2.0, "set_stone": 3.0},
   "minutes": {"loose": 1, "rock": 8, "red_ore": 14, "pale_ore": 22, "pay_in": 15},
-  "yields": {"stone": ["stone", 28], "stained": ["stone", 28], "paled": ["stone", 28], "red_ore": ["iron", 12], "pale_ore": ["luxury", 20]},
+  "yields": {"stone": ["stone", 28], "stained": ["stone", 28], "paled": ["stone", 28], "red_ore": ["iron", 5], "pale_ore": ["luxury", 13]},
   "lodes": [
     {"id": "iron", "ore": "red_ore", "near": "old_quarry", "offset": [16.0, -4.0], "search_m": 12.0, "half_long": 22, "half_deep": 14, "half_thick": 1.5, "sheets": 2, "gap": 7.0},
     {"id": "silver", "ore": "pale_ore", "near": "watchtower_crag", "offset": [40.0, 10.0], "search_m": 24.0, "half_long": 18, "half_deep": 12, "half_thick": 1.2, "sheets": 2, "gap": 6.0}
