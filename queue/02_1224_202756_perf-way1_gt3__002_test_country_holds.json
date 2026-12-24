@@ -1,0 +1,1 @@
+{"req": "1224_202756_perf-way1_gt3", "name": "test_country_holds", "wt": "/home/user/w/way", "cmd": "exec $G --headless --path game --script res://world/region/tests/test_country_holds.gd", "guard": 2700, "mem": 7.2}

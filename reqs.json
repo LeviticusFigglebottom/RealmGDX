@@ -103,5 +103,17 @@
  "1224_200521_motion-ride_gt3": {
   "branch": "claude/prod-motion-ride",
   "commit": "595082623"
+ },
+ "1224_202756_perf-way1_gt3": {
+  "branch": "claude/prod-perf-way",
+  "commit": "d21035ecb"
+ },
+ "1224_180801_cloud-y-join6_b_gt3": {
+  "branch": "claude/cloud-y-join7",
+  "commit": "dfbac0b5d"
+ },
+ "1224_203826_playtest-bake_gt3": {
+  "branch": "claude/pc-playtest3",
+  "commit": "80000c222"
  }
 }

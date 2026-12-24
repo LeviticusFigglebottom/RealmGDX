@@ -169,3 +169,11 @@
 20:23:51 1224_195612_worldgen_gt3 {'name': 'test_far_water', 'verdict': 'red', 'rc': 1, 'sec': 205, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 3, 'end': '20:23'}
 20:24:12 1224_194741_country_gt3 {'name': 'test_we_water_unit.run2', 'verdict': 'red', 'rc': 1, 'sec': 242, 'peak': 3.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '20:24'}
 20:25:09 1224_200521_motion-ride_gt3 {'name': 'test_horse_river', 'verdict': 'PASS', 'rc': 0, 'sec': 275, 'peak': 3.7, 'se': 0, 'leak': True, 'beside': 3, 'end': '20:25'}
+20:26:23 1224_194741_country_gt3 {'name': 'data_tools_audio_synth_tests.with_scipy', 'verdict': 'PASS', 'rc': 0, 'sec': 151, 'peak': 2.3, 'se': 0, 'leak': False, 'beside': 3, 'end': '20:26'}
+20:26:33 1224_194741_country_gt3 {'name': 'data_tools', 'verdict': 'red', 'rc': 1, 'sec': 1792, 'peak': 2.4, 'se': 0, 'leak': False, 'beside': 3, 'end': '20:26'}
+20:30:04 1224_194741_country_gt3 {'name': 'data_tools_music_synth_tests.with_scipy', 'verdict': 'PASS', 'rc': 0, 'sec': 221, 'peak': 0.8, 'se': 0, 'leak': False, 'beside': 3, 'end': '20:30'}
+20:30:15 1224_194741_country_gt3 {'name': 'data_tools_level_audit.with_scipy', 'verdict': 'PASS', 'rc': 0, 'sec': 306, 'peak': 2.2, 'se': 0, 'leak': False, 'beside': 3, 'end': '20:30'}
+20:34:03 1224_194741_country_gt3 {'name': 'test_region_safety', 'verdict': 'PASS', 'rc': 0, 'sec': 591, 'peak': 4.2, 'se': 0, 'leak': True, 'beside': 3, 'end': '20:34'}
+20:35:01 1224_192352_worldgen_gt3 {'name': 'test_house_entries', 'verdict': 'PASS', 'rc': 0, 'sec': 508, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 3, 'end': '20:35'}
+20:38:08 1224_180801_cloud-y-join6_b_gt3 {'name': 'test_grounded_props', 'verdict': 'PASS', 'rc': 0, 'sec': 165, 'peak': 3.7, 'se': 0, 'leak': True, 'beside': 2, 'end': '20:38'}
+20:40:26 1224_202756_perf-way1_gt3 {'name': 'test_no_unseen_wall', 'verdict': 'red', 'rc': 1, 'sec': 594, 'peak': 3.9, 'se': 0, 'leak': False, 'beside': 2, 'end': '20:40'}

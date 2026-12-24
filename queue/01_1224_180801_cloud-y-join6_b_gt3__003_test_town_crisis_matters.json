@@ -1,0 +1,1 @@
+{"req": "1224_180801_cloud-y-join6_b_gt3", "name": "test_town_crisis_matters", "wt": "/home/user/w/yjoin", "cmd": "exec $G --headless --path game --script res://tests/townlife/test_town_crisis_matters.gd", "guard": 2700, "mem": 3.3}
