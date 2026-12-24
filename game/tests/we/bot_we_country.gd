@@ -26,6 +26,8 @@ var v: LivingValley = null
 var launcher: RealmLauncher = null
 var diary: Array[String] = []
 var mute := false
+var _day := 1
+var _frame := 0
 var _read := {}                        # every text he has had on the screen -> day
 var _fresh: Array[String] = []         # new since the last line of the diary
 var _lands := {}
@@ -75,9 +77,10 @@ func _look_at_screen(day: int) -> void:
 	_texts(v.hud_orchestrator, out)
 	for t: String in out:
 		var k := t.left(200).replace("\n", " / ")
-		if k.length() > 14 and not k.is_valid_float() and not _read.has(k) and not mute:
-			_read[k] = day
-			_fresh.append(k)
+		if k.length() > 14 and not k.is_valid_float() and not mute:
+			if not _read.has(k):
+				_fresh.append(k)
+			_read[k] = day                      # read again is read anew
 
 
 ## `s` seconds of the game's own time, the screen read four times a second.
@@ -102,6 +105,15 @@ func _weigh(day: int) -> void:
 			over.append(String(k))
 	if whole > 1:
 		_heaped.append("day %d: %s" % [day, over])
+
+
+## He reads all the time, not only while he stands and looks: from the first frame of the journey on.
+func _reads() -> void:
+	_frame += 1
+	if v == null and launcher != null and is_instance_valid(launcher):
+		v = launcher.active_world as LivingValley
+	if _frame % 15 == 0 and v != null and is_instance_valid(v) and v.hud != null and v.hud_orchestrator != null:
+		_look_at_screen(_day)
 
 
 func _calm() -> void:
@@ -211,6 +223,7 @@ func _story() -> void:
 	_tell("Lands within his reach: %s" % str(places.map(func(d: Dictionary) -> String: return String(d["land"]))))
 	for d in DAYS:
 		var day := d + 1
+		_day = day
 		var pl: Dictionary = places[d % places.size()]
 		await _to(9 * 60)
 		var ws := v.session.weather_sim
@@ -283,6 +296,7 @@ func _run() -> void:
 	OS.set_environment("REALM_REGION", "1")
 	mute = OS.get_environment("WE_BOT_PLANT") == "mute"
 	var season := OS.get_environment("WE_BOT_SEASON") if OS.get_environment("WE_BOT_SEASON") != "" else "autumn"
+	process_frame.connect(_reads)
 	var j := await _begin(season)
 	if not bool(j.get("ok", false)) or v.world.region == null:
 		_gate("KB0", false, "New Journey boots with the country on", String(j.get("error", "")))
@@ -299,6 +313,7 @@ func _run() -> void:
 		if f != null:
 			f.store_string("\n\n".join(diary) + "\n")
 			f.close()
+	process_frame.disconnect(_reads)
 	launcher.queue_free()
 	for _i in 6:
 		await process_frame

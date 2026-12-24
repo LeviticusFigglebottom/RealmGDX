@@ -9,6 +9,8 @@ Branch `claude/cloud-we-country` (on `claude/cloud-we-next4` + `claude/pc-one-ba
 - **Each land has its own weather.** Over a border the front above him holds (no sky flips), and forty game minutes on the land's own weather is there. The signs foretell that
   turn like any other (`peek_turns`, so birds, knees and answers are right). A land's own weather is a pure function of seed, land and calendar (`WeatherClimateSim.land_states`):
   what is seen from afar, said by travellers and met on arrival is one thing. Its odds are the biome's own `weather` block, as before; there is no second table.
+- **Set down far off** (a waystone, a teleport) he meets that land's own weather at once; only who walks or rides over a border brings the front with him.
+- **No plant holds him:** where a tree or bush has grown on the place he is set down on, he stands beside it (`ValleyWorld.beside_plants`, up to 6 m).
 - **Rivers rise** with rain and thaw and fall again in about two dry days (`WeatherActs.river01`; one level for the country, since the rivers run through its lands).
 - **A drought of the history is the sky he sees.** The Chronicle has cut harvests by drought all along while it rained on the player. Now rain passes by until the history's drought ends, the
   ground is dry, thatch burns, rivers fall, he is told when it comes and goes, and people say so when asked.
