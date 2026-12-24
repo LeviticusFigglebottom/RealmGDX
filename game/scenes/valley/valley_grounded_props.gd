@@ -54,6 +54,11 @@ const SPECS: Array[Dictionary] = [
 		"want": Vector2(-16.5, -22.0), "search": 7.0, "face": "point", "face_at": Vector2(-14.5, -14.5), "road_min": 1.0},
 	{"id": "wise_bench", "kind": "craft", "mech": "bench", "prop": "the wise-woman's bench",
 		"want": Vector2(-22.0, 15.0), "search": 9.0, "face": "point", "face_at": Vector2(-8.5, 6.5), "road_min": 1.5},
+	# W crafts two: the weaver's loom by her door, the potter's wheel and kiln by the south cottage.
+	{"id": "weavers_loom", "kind": "craft", "mech": "loom", "prop": "the weaver's loom",
+		"want": Vector2(4.0, -30.0), "search": 11.0, "further": 20.0, "face": "point", "face_at": Vector2(-6.0, -22.0), "road_min": 1.0},
+	{"id": "potters_yard", "kind": "craft", "mech": "wheel", "prop": "the potter's wheel",
+		"want": Vector2(-10.0, 26.0), "search": 12.0, "face": "point", "face_at": Vector2(-8.5, 6.5), "road_min": 1.0},
 ]
 
 var host: Node = null
@@ -307,6 +312,9 @@ func _gather_keepouts() -> void:
 	for k2: String in ls.landmarks:
 		var l3: Vector3 = ls.landmarks[k2]
 		_keep.append(Vector3(l3.x, l3.z, 2.5))
+	# The notice board and the wanted post beside it: who reads there does not stand at a craftsman's prop (test_z_belorgard_fit FIT1).
+	for post: Vector3 in [ValleyDeeds.NOTICE_BOARD_POS, ValleyVillains.WANTED_POS]:
+		_keep.append(Vector3(post.x, post.z, 2.5))
 	# The residents' places (seats, tables, work spots) and the watch's patrol legs (data/ai/belorgard_places.json).
 	var places := AiData.load_doc("belorgard_places")
 	var zones: Dictionary = places.get("zones", {})

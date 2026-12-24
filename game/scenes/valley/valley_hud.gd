@@ -1023,7 +1023,7 @@ var _toast_dur := 0.0
 func show_toast(msg: String, duration := 3.5) -> void:
 	if _status_toast_panel == null:
 		return
-	var text := InputPrompt.fill(msg.strip_edges())   # "[@interact]" in a toast reads as the key or pad button now
+	var text := VoiceWords.say(InputPrompt.fill(msg.strip_edges()))   # "[@interact]" in a toast reads as the key or pad button now
 	toasts_shown += 1
 	var unread := _status_toast_timer > 0.0 and _toast_dur - _status_toast_timer < TOAST_READ_S
 	if unread and text != "" and not _status_toast_lbl.text.split("\n").has(text):
@@ -1828,6 +1828,9 @@ func refresh(session: ValleySession, _world: ValleyWorld, _cam_label: String, in
 		cond_parts.append("Chilled")
 	elif float(nst.get("wetness", 0.0)) >= 45.0:
 		cond_parts.append("Soaked")
+	var heat_word := ValleyOpenSky.hud_word(nst)      # cloud WE
+	if heat_word != "":
+		cond_parts.append(heat_word)
 	cond_parts.append_array(ValleyNeeds.hud_parts(get_parent(), active_slot))  # lane N needs: hungry, thirsty, weary, fever
 	var blessing := TownBlessing.line_now(get_parent()) if get_parent() is LivingValley else ""   # cloud CT: what a prayer gave, and until when
 	if blessing != "":
@@ -2140,7 +2143,7 @@ func _refresh_map_modal(session: ValleySession) -> void:
 			jlines.append("• %s" % String(ne.get("text", "")))
 	if jlines.is_empty():
 		jlines.append("No journal entries yet. Rest at an inn, work a shift, trade, or wander the roads.")
-	_map_journal_lbl.text = "\n".join(jlines)
+	_map_journal_lbl.text = VoiceWords.say("\n".join(jlines))
 	if _map_canvas != null:
 		_map_canvas.queue_redraw()
 

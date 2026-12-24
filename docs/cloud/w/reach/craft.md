@@ -71,6 +71,9 @@ Every command it sends is a SIM command with the player's slot over the CommandB
   quality, and for deep work the hammer precision / doneness / still temperature). Saved in `LDGR`.
 - **Practice**: each piece adds 2 to the station's hand (30 .. 80, bounded), which feeds the process skill.
 
+- *Since the forge game (section 6)*: at the forge, **standard** is worked by hand at the anvil itself; the button that
+  made the piece with a fixed `timing` of 0.75 is gone from the forge's card (kitchen and bench keep it).
+
 ### What goes in matters (measured in `test_w_craft_live`)
 
 - Silver vs plain bloom iron (standard): value multiplier 0.85 -> 0.91, fair worth 47 -> 151 copper.
@@ -149,3 +152,202 @@ All in Belorgard on a fresh New Journey (old_empire, seed 11 works; the journey 
 - **Materials in the world**: iron and timber come from the smith's lots or the Market page; the old quarry / mining
   output is not connected to the forge's iron.
 - The old `sell_crafted_item` op (panel) is bounded for the three crafts' kinds (round 2); kinds no craft buyer takes and fence sales keep the old flat rule.
+
+## 6. The forge game at the anvil, and pieces ordered from the smith (A112, P146, A111, P81)
+
+Branch `claude/cloud-w-forge-game`. Checked headless only; nothing here was seen.
+
+### What E at the forge did before (at fda238712)
+
+| Mode | What it did | Of the forge game |
+|---|---|---|
+| simple | one press makes a knife (`valley_craft_stations.gd:164-169`, `station_craft.gd:468`) | none |
+| standard | recipe, material and quench picked, then one press; the hammer's `timing` was a constant 0.75 (`valley_craft_stations.gd:179, 305-307`, `station_craft.gd:502`) | hidden: the timing that CRAFTING.md 5.2 gives to the player's hammer was never his |
+| deep | four card buttons, one step each: bellows (6 s), strike, let it sit (1 s), quench (`valley_craft_stations.gd:147-150`, `station_craft.gd:624, 695`) | all of the model (SimpleCraftSim: billet heat, working window, swing gauge, graded blows), but as a list on a page: time stood still between presses |
+
+The same model also sits behind the Realm Ledger's workshop page (`ledger_specs.gd:646-648`).
+
+### Now
+
+- **Simple** is as it was: one press.
+- **Standard** at the forge: pick recipe, material and quench on the card, "Work it at the anvil". The card closes and
+  `ValleyAnvil` (`game/scenes/valley/valley_anvil.gd`) takes him to the anvil:
+  - hold **block** (right mouse, LT): he steps to the hearth and works the bellows; the billet heats in the fire bed;
+  - let go: he steps back to the anvil with the billet in the tongs; it cools as he stands;
+  - **attack** (left mouse, RT): a blow. The swing runs to and fro (0.8 s a pass); the blow is best as it crosses the
+    middle, on iron between its marks. Five blows and the shape is there; a sixth is not taken, so a miss stays a miss;
+  - **interact** (E, X): he takes it to the trough and quenches it; the card comes back with the piece, its worth and
+    how many blows rang true. Two hours pass, as for any piece;
+  - **pause** (Esc, Start) or menu back (B): he steps back; the work waits, cold, with its blows, and is saved.
+  The panel at the foot of the view (`game/ui/hud/anvil_gauge.gd`) reads the keys from the InputMap for keys or pad and
+  puts a word beside every bar. A block key set to toggle toggles the bellows.
+- **Deep** is as it was. An open work can be taken up in either way.
+- **No new craft rule.** The hammer's precision (SimpleCraftSim) is standard's `timing` (half the hand, half the hammer,
+  CRAFTING.md 5.2) and the mean heat at the blows is the forge's measured `peak_c`. Heat can only cost: a piece worked
+  in its window is worked as before.
+- Measured (knife, plain iron, practice 30, materials 157 copper): five clean blows 0.698 "fine work", worth 192; five
+  misses on cold iron 0.373 "rough work", worth 128, and still a knife. The one press of simple gives about 0.63. The old
+  fixed 0.75 lay between. Costs, lots, the smith's three a day, his purse, the glut and the two hours are untouched.
+- **Ordering from the smith**: "Order a piece from the smith" on the same card (both simple and standard): the piece, the
+  work (plain and sound, 1 day; good work, 2 days; his best, 4 days), half paid now. It is a commission of the M13 book
+  (`EnchantingReservedCrafts.open_commission`), so the ledger page lists it and the save holds it; it is fetched at the
+  forge only, the rest paid then, and waits for as long as it takes. At most two at a time; none while he is away with
+  the levy (what is done can be fetched). Measured at Belorgard: a knife 245 / 288 / 349 copper, against 175 for the lot
+  he makes his own from. The price is never under the piece's fair worth x 1.35, his lot, or what a shop asks, so buying
+  to sell loses. Tunables: `data/ai/valley_smith_orders.json`, `data/ai/valley_anvil.json`.
+
+Tests: `test_w_forge_game_live` (keys from New Journey, planted deaf hammer, save and load mid-work, 22 checks),
+`test_w_smith_order_live` (planted early hand-over, save and load, 14 checks). `test_w_craft_live` now hammers its standard
+pieces at the anvil, because the forge's card has no button that makes them any more; its bounds are unchanged.
+
+### Photograph (PC, GPU)
+
+New Journey, "A Merchant's Life", seed 11; sleep a night at the Flagon; 07:00 to 09:00, and once after dusk (20:00). Forge
+yard, stand at about (23.2, 13.6), E, buy a lot, "Choose the recipe and materials", "Work it at the anvil".
+
+1. **At the anvil**, before heating: he stands east of it at (21.74, 15.8) facing west. The hammer in the right hand, the
+   tongs from the left hand to the billet's end, the billet flat on the anvil's face (about 1 m up). Do hand, tongs and
+   billet join? Does the hammer pass through the anvil, the sleeve or the head as he raises it?
+2. **At the hearth** (hold right mouse) at (23.4, 14.3): the poker, the stoking arms, the billet inside the fire bed and
+   not inside its stone. Its colour from dull to orange to near white: does it read as heat?
+3. **The blow** (left mouse): the head should land on the billet (measured 2 cm off), sparks from it, the ring with it. Is
+   the stroke too quick or stiff? The arm goes from half raised down in 0.09 s.
+4. **The quench** at the trough (20.4, 18.4): the billet in the right hand's tongs at the water, a puff of steam. The puff is
+   plain fading squares; it may want a better one.
+5. **The view**: it swings to look north from the yard's open side. Does the roof's edge, a post or the smith's own shop get
+   between? In first person it goes to third for the work and back after.
+6. **The panel** at 1920x1080 and 2560x1080, keys and pad: readable over the glow, not over his hands.
+7. **The smith himself** hammers at the same anvil by day (he is at the inn by 18:00), from its west side. Two at one anvil may
+   look like smith and striker, or like a muddle. Not solved here; say which.
+8. The order page of the card, and the row with a piece that is ready.
+
+Owner (P146): does he like the forge game: the speed of the swing, five blows, the heat in words only?
+
+### One more craft
+
+Built since: section 7.
+
+## 7. The weaver's loom and the potter's wheel (A112)
+
+Branch `claude/cloud-w-crafts-two`. Checked headless only; the props were looked at in the tool's own flat render, not in
+the game.
+
+**Why pottery and not tanning.** The tannery sim works by twelve-month pits, and nothing in the walked valley gives a hide.
+Pottery has a full catalogue (clays, glazes, kilns, products) in `EnchantingReservedCrafts`, and its fuel and stone are goods
+of the one purse.
+
+| Station | Where (Belorgard, seed 11) | Prompt | Buys and sells |
+|---|---|---|---|
+| The weaver's loom (`weavers_loom`: loom, bench, yarn basket, dye tub) | east of the market, use point (8.6, -23.6) | `[E] Weave at the loom` | the weaver, Mistress Vela Ashcombe by name on the card: a hank of yarn and a bunch of dye plants, 6 a day |
+| The potter's wheel (`potters_yard`: wheel, kiln, drying shelf) | by the south cottage, use point (-5.7, 31.1) | `[E] Work at the potter's wheel` | the potter (a role, no townsperson): three lumps of clay and a sack of charcoal, 5 a day |
+
+- **Simple**: one press, "Weave a cloak (3 hours)", "Throw a pitcher (2 hours)".
+- **Standard**: recipe (cloak, tunic, wall hanging; pitcher, storage jar, table bowl), stuff (flax or heavy wool; red clay or clay
+  with ground stone) and process (undyed, yellow, blue, red; unglazed, yellow slip, white glaze). A dye or a glaze takes its own
+  dye plants, clay or charcoal and half an hour more.
+- **By hand**: hold the threads between slack and too tight, or the wheel between slow and too fast, and take five passes; each
+  pass slips it. The card says in words where it stands. A crooked pass spoils the work.
+- **Goods**: yarn is the purse's `cloth` (the flax strip gives it too), dye plants are gathered or bought `herbs`, clay is ledger
+  goods, sold by the potter only.
+- **The piece** is minted by `craft_reserved_item` with its fibre, dye, clay or glaze. A cloak or tunic is the wearable `clo.cloak` or
+  `clo.tunic` in its own colour (`items.json` cuts `woven_*`), put on off the card; a pitcher is a thing to drink from.
+- **Worth**: the stuff at what it cost here, 0.7 to 1.0 of it by the care of the work, and 14 coppers for each hour, by the same care.
+  A full shelf takes only from the hours. Measured in three worlds over every recipe, stuff and process (126): careful and
+  practised 14.0 an hour for the first piece of a day, 10.8 to 10.9 over three; a careful beginner 10.2 to 10.9; one press on
+  the first day 1.5 to 10.9; rough work -29.0 to -0.9.
+- **Bounds**: three a day a buyer, a day purse (140 copper at the realm's prices, like the smith's, more in a dear town), the glut. The market's
+  keeper pays for them out of the same purse and count.
+- **People**: the weaver in the cast (Vela Ashcombe) speaks of her loom when asked about herself; when she is away with the levy a
+  neighbour minds it and buys from half a purse.
+- Things of these two crafts made on the ledger page (`m13_craft_reserved`) now sell to these buyers, not at the old flat rule.
+
+Tests: `test_w_crafts_two_live` (New Journey, E, card rows, F5/F9; planted: care nobody hears, a buyer who forgets his count and purse),
+`test_w_crafts_two_pays` (the hours' pay; planted: hours nobody pays for), and NL5 of `test_w_no_money_loop` covers both buyers.
+
+### Photograph (PC, GPU)
+
+New Journey, "A Merchant's Life", seed 11; sleep a night at the Flagon; 07:00 to 10:00, and once at 21:00.
+
+1. **The loom** from about (6, -20) facing south-east to (8.6, -23.6): do the frame, the hung heddles and the blue cloth read as a loom at
+   5 m and at 15 m? Do the bench, basket and tub stand on the ground, clear of the market's stalls?
+2. **The wheel, the kiln and the shelf** from about (-6, 27) facing south to (-5.7, 31.1): the kiln's embers at 21:00, and whether the thin
+   shaft and flywheel read.
+3. **The card** at each, simple, standard and by hand (press "Work it by hand", "Start the work by hand", then "Tighten the threads" twice):
+   are the bar and its word clear at 1920x1080 and 2560x1080?
+4. **The clothes**: weave a cloak, "Put on the undyed flax cloak", close the card, third person. Then red and blue ones, and a tunic of each: is
+   the colour the dye's?
+5. Nobody works at the loom or the wheel yet: the player stands beside the card. A weaving and a throwing pose are owed (`game/rig`).
+
+### Not built
+
+Glass, carpentry and tanning have no station. Clay cannot be dug by the player. Vela does not walk to her loom to work
+(her day is `data/ai/belorgard_residents.json`'s).
+
+## 8. What a cooked dish does, and mending worn gear (A13, P79, P26)
+
+Branch `claude/cloud-w-table`. Checked headless only; nothing here was seen.
+
+### Before
+
+- "Eat" on the pack's page did nothing at all: the page was never given the body (`gear_host` reached no hub), so the thing was
+  gone, with no notice, no health and no hunger met; bread and draughts too, and "Lay down" was missing there. The quick bar
+  worked. `ValleyEconomyBinding.hub_ctx` gives it now.
+- A dish could be eaten from the quick bar, but its profile's buffs were never read (`_consume_ledger_item` looked for a key `buff`
+  that no dish has), it fed half a point of hunger, and it never went off (`condition.freshness` stayed 255). The hatch's hot
+  meal wrote a `cooked_buff`, which acted only in a `player.needs = full` journey and was shown nowhere.
+- Gear did wear: every blow that lands or is taken costs a hit (`ValleyGear`), and worn, damaged and broken pieces do less.
+  But a whetstone (4 copper, never used up) or the Realm Ledger's "Mend" made any wreck whole, anywhere, for nothing, and
+  the smith who "must remake" a broken piece had no way to be asked.
+
+### Now: the table
+
+- **What it does** comes from the dish's own profile (`TableRules.effect`, `data/ai/valley_table.json`): how well it was cooked
+  and of what gives the stamina's pace and the warmth. A hot, quick fire makes it stronger and shorter, spice changes it,
+  an underdone or burnt pot (deep way) weakens or spoils it. A burnt pot is now burnt: it used to come out "done".
+- **Where he reads it:** the kitchen's card when it is cooked; the dish's tag in the pack ("Fresh. It will be off in 35 hours.
+  Eaten now: stamina comes back 12% faster and the cold bites less for 6 hours."); the notice when he eats it; the HUD's
+  condition line under the bars while it lasts ("Well fed and warm (5 hours)"); a notice when it has worn off.
+- **What it moves:** the hero's own `vitals.regen_per_s` (at most x1.25) and the insulation of the cold rule. At every needs
+  setting; with the needs full, hunger too. One meal at a time: a new one takes the old one's place, the hatch's and the
+  towns' inns' too.
+- **It goes off** by the days since it was cooked (`CraftProfile.compute_freshness`, a cool pack): a stew in a day and a half,
+  a pie or a loaf in more than a week. Stale and turning it does less. Spoilt it feeds nobody and he is queasy for two hours
+  (stamina comes back a quarter slower: CRAFTING's "queasy", always and milder instead of by a draw); with the needs full it can give the ague, as before. No keeper buys it.
+- **Eat it** in the pack (`Eat`), from the quick bar, or off the kitchen's card ("Eat your stew").
+
+A dish that has stood is worth less, by the same share by which it feeds less (`TableRules.food_share`), and its tag counts
+what it still fills (`test_w_table_live` TB10).
+
+### Now: mending
+
+On the forge's card, "Mend worn gear" (`MendRules`, `data/ai/valley_mend.json`, command `station_mend`):
+
+- **By his own hand:** one slip of iron, two for a badly worn piece (a bar makes eight; what is left is kept), and an hour. It
+  comes back to 70% of its make with a beginner's hand, near all of it with the best; never above. His mend shows: the piece
+  sells as a worn one. Each mend is a little practice.
+- **By the smith:** whole, for coin, always dearer than the iron and dearer than a shop would then pay more for the piece.
+  He also remakes a broken one. Not while he is away with the levy.
+- **A whetstone** (and the ledger page's "Mend", which now asks for one, and the stone at a camp fire) keeps the edge of a blade
+  in good order. A worn one wants the forge.
+
+### Not done
+
+- The other buffs of CRAFTING section 9 (hearty, fortified, clear head, soothing) and palate fatigue: no rule in the walked
+  world reads them yet.
+- Dishes do not show their state on the pack's picture, only in words.
+
+### Photograph (PC, GPU)
+
+New Journey, "A Merchant's Life", seed 11; sleep a night at the Flagon; 07:00.
+
+1. The Flagon's yard kitchen, about (-13.8, -24.2): E, buy, cook. The card's line after cooking is long: does it fit at 1920x1080
+   and 2560x1080?
+2. The pack (inventory key), the stew clicked: the two lines on its tag, readable, the Eat button still in view.
+3. Eat, close the page: the notice, and the condition line under the bars with the time. Does it crowd "Chilled" or "Soaked"?
+4. Two mornings later, 07:00, the second stew's tag ("Spoilt. Do not eat it."); eat it: the notice and "Queasy".
+5. The forge, about (23.2, 13.6), 09:00, with worn gear: the card with its new row, then the mending page. With two pieces on
+   order the first page has eleven rows: does it scroll well?
+6. A piece mended by hand in the pack: "Mended by your own hand; it sells for less".
+
+Tests: `test_w_table_live`, `test_w_mend_live` (planted faults: a meal that does nothing; a smith who forgets to charge).
+`test_item_loop` IL2 was changed with the whetstone's rule; the reason stands beside it.

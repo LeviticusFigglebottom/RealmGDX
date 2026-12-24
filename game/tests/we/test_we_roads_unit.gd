@@ -124,6 +124,9 @@ func _run() -> void:
 	var words: Array[String] = []
 	for h: int in [ValleyEconomyNews.HAZARD_MUD, ValleyEconomyNews.HAZARD_SNOW, ValleyEconomyNews.HAZARD_STORM, ValleyEconomyNews.HAZARD_PASS_SHUT]:
 		words.append(news.hazard_words(h, 0))
+	_ok("D", ValleyWeRoads.drought_word(true, false, false) == "drought_here" and ValleyWeRoads.drought_word(false, false, false) == "drought_over"
+		and ValleyWeRoads.drought_word(true, true, false) == "drought_here" and ValleyWeRoads.drought_word(false, true, false) == "", "a drought that comes or breaks where he is, is told")
+	_ok("D", ValleyWeRoads.drought_word(false, false, true) == "" and ValleyWeRoads.drought_word(true, false, true) == "", "he who walks into another town's country breaks none and begins none")
 	_ok("N", words == (["mud on the road", "snow on the road", "a storm", "snow on the pass"] as Array[String]), str(words))
 	s.valley_map = null
 	s.chronicle = null
@@ -135,24 +138,23 @@ const SEASONS: Array[String] = ["spring", "summer", "autumn", "winter"]
 
 ## The best a hoard of `good` brings a day over the half year it takes: ninety days of buying `n` in the season worth `lo`,
 ## ninety of selling in the one worth `hi`, by the market's own rules: a unit bought or sold moves its price, half of that
-## is gone by morning, and the market's purse holds 2000 and gets 160 a day (`purse` false: it never runs dry).
+## is gone by morning, and the market's purse holds 2000 and gets 160 a day (`purse` false: it never runs dry, and no sale presses the price).
 ## `sell_bp` is what the stall pays of its price. {day, n}
 static func hoard(good: StringName, lo: float, hi: float, sell_bp: int, purse := true) -> Dictionary:
 	var m := ValleyLand.cfg("market")
 	var g := String(good)
 	var base := int(ValleySurfaces.BASE_PRICES[good])
 	var best := {"day": 0.0, "n": 0}
-	var up := ValleyLand.step_of(m, "dearth_step_bp", g, 300)
-	var up_most := ValleyLand.step_of(m, "dearth_max_bp", g, 3000)
 	var down := ValleyLand.step_of(m, "glut_step_bp", g, 300)
-	var down_most := ValleyLand.step_of(m, "glut_max_bp", g, 3000)
+	if not purse:      # the planted fault: stalls that never tire of one good, either (cloud W's steeper timber caught it alone)
+		down = 0
 	for n: int in [1, 2, 3, 4, 6, 8, 12, 16, 24, 40]:
 		var coin := 0
 		var glut := 0
 		for _d in 90:
 			for _i in n:
 				coin -= maxi(1, base * ValleyLand.glutted_bp(roundi(10000.0 * lo), glut, 4.0) / 10000)
-				glut = ValleyLand.glut_after_buy(glut, 1, up, up_most)
+				glut = ValleyLand.glut_step(m, g, glut, true)
 			glut = ValleyLand.glut_after_day(glut, float(m.get("decay_per_day", 0.5)))
 		glut = 0
 		var till := int(m.get("purse_mean_cp", 2000))
@@ -163,7 +165,8 @@ static func hoard(good: StringName, lo: float, hi: float, sell_bp: int, purse :=
 					break
 				till -= got
 				coin += got
-				glut = ValleyLand.glut_after_sale(glut, 1, down, down_most)
+				if down > 0:
+					glut = ValleyLand.glut_step(m, g, glut, false)
 			glut = ValleyLand.glut_after_day(glut, float(m.get("decay_per_day", 0.5)))
 			till = ValleyLand.purse_after_day(till, int(m.get("purse_mean_cp", 2000)), int(m.get("purse_step_cp", 160)))
 		if float(coin) / 180.0 > float(best["day"]):
@@ -189,7 +192,7 @@ func _hoards(ws: WeatherClimateSim) -> void:
 				what = "%s, %d a day" % [g, int(h["n"])]
 		_ok("H", top < HONEST_DAY * 0.5, "the best hoard at %d%%: %.1f coppers a day (%s)" % [sell_bp / 100, top, what])
 	var bad := hoard(&"timber", 0.8, 3.0, 9000, false)
-	_ok("H", float(bad["day"]) > HONEST_DAY * 0.5, "(fault) firewood at three times its price and a purse without a bottom is caught: %.0f a day" % float(bad["day"]))
+	_ok("H", float(bad["day"]) > HONEST_DAY * 0.5, "(fault) firewood at three times its price a purse without a bottom and stalls that never tire are caught: %.0f a day" % float(bad["day"]))
 	# Things (ItemTrade): the keeper's own rates; no glut and no purse there, so laying by must not pay at all.
 	var worst := 0.0
 	var raw := 0.0

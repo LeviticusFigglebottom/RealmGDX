@@ -5,7 +5,7 @@ extends RefCounted
 ## settlement push every resident's mood far out of that band; plenty pulls it up a little. PeopleSim eases each
 ## person toward it: fast into a crisis (about a day), slowly out of it (about a week), so a town remembers hard times.
 ##
-## from_settlement(row, at_war) reads one get_settlements() row (fire, ruined, famine, besieged, food_security,
+## from_settlement(row, at_war) reads one get_settlements() row (fire, ruined, famine, plague, besieged, food_security,
 ## prosperity, unrest) and whether its realm is at war, and returns {value, reasons}: value is a mood offset in
 ## [MIN, MAX], reasons the tokens behind it, worst first (presenters word them; the people never see numbers).
 
@@ -15,6 +15,7 @@ const MAX := 20
 ## Mood offset per cause. Hard-coded on purpose (fun first): a siege must feel like a siege in every preset.
 const W_SIEGE := -35
 const W_FAMINE := -20
+const W_PLAGUE := -18        # cloud WE: the Chronicle's plague on the town's province (row.plague)
 const W_FIRE := -25
 const W_RUINS := -30          # at most; -6 - 4 per burned dwelling not yet rebuilt
 const W_WAR := -12
@@ -33,6 +34,8 @@ static func from_settlement(row: Dictionary, at_war: bool) -> Dictionary:
 		parts.append([W_SIEGE, "siege"])
 	if bool(row.get("famine", false)):
 		parts.append([W_FAMINE, "famine"])
+	if bool(row.get("plague", false)):
+		parts.append([W_PLAGUE, "plague"])
 	if bool(row.get("fire", false)):
 		parts.append([W_FIRE, "fire"])
 	var ruined := int(row.get("ruined", 0))          # dwellings burned and not yet rebuilt
@@ -63,8 +66,8 @@ static func from_settlement(row: Dictionary, at_war: bool) -> Dictionary:
 		v += int(p[0])
 		if int(p[0]) < 0 or String(p[1]) == "plenty":
 			reasons.append(String(p[1]))
-	# Wealth lifts the mood all the same, but nobody praises the harvest over an empty larder, a fire or a siege.
-	for hard: String in ["hunger", "famine", "fire", "siege"]:
+	# Wealth lifts the mood all the same, but nobody praises the harvest over an empty larder, a sickness, a fire or a siege.
+	for hard: String in ["hunger", "famine", "plague", "fire", "siege"]:
 		if hard in reasons:
 			reasons.erase("plenty")
 	return {"value": clampi(v, MIN, MAX), "reasons": reasons}

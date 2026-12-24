@@ -17,12 +17,6 @@ static var _culture_pages: Dictionary = {}   # Theme (culture) -> Theme (page)
 static var _compact: Dictionary = {}         # StyleBox -> {"h|v": StyleBox}
 
 
-## " coin": the money's name after a number, from the string table. Screens keep the ledger's " cp" in their formats and
-## swap it for this, so a reskin renames the money in one place.
-static func money() -> String:
-	return " " + UiPanelModel.shared_strings().tr_key("screen.words.money")
-
-
 static func clear_cache() -> void:
 	_culture_pages.clear()
 	_compact.clear()

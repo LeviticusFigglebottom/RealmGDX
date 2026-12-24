@@ -7,6 +7,12 @@ extends RefCounted
 ## thigh forward, lower leg +x bends the knee.
 
 const D := PI / 180.0
+## The stroke at the player's anvil (body voxels): how far he bends over it (degrees), the hammer hand raised (the trunk's
+## frame), the middle of the hammer's struck face from that fist along the haft and below it, and the tongs' hand from the iron.
+const ANVIL_BEND := 24.0
+const ANVIL_RAISED := Vector3(-5.2, 8.2, 3.4)
+const ANVIL_HEAD := Vector2(4.25, 0.5)
+const ANVIL_TONGS := Vector3(4.6, 0.4, -5.2)
 const HOE_HANDS := 5.0             # voxels between the fists on a hoe (AiProps.FIT has the mark for the left one there)
 ## The most a shoulder may roll toward what a hand reaches for (metres). A fighter in a quilted coat has more room
 ## (RigPoseKit.MAX_PROTRACT); on a farm hand in a thin sleeve 9 cm showed daylight between the sleeve and the yoke.
@@ -57,8 +63,9 @@ static func _ease_out(x: float) -> float:
 	return 1.0 - (1.0 - c) * (1.0 - c)
 
 
+## `iron`: for the work at the anvil, where it lies from the trunk's joint (body voxels, upright: left, up, forward).
 ## True for loops that replace the arms entirely (so the walk swing must not be added under them).
-static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float = 0.5) -> Dictionary:
+static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float = 0.5, iron := Vector3(-1.0, 0.0, 11.5)) -> Dictionary:
 	if kind in [&"kneel", &"crouch_fire"]:
 		# (people lane) The legs are this loop's: VoxelRig must not plant the feet flat under the stance it inherited
 		# from the animator's idle, or the kneeling feet are turned up into the trouser hems (test_cover, canopy_kin).
@@ -83,6 +90,20 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 			_arms(p, {l = {wrist = _bd(lean * RigPoseKit.to_body(Vector3(2.0, 2.2, 5.4))), out = lean * Vector3(0.0, 1.0, 0.1), pole = Vector3(1.0, -0.4, -0.6)}})
 			_plus(p, &"torso", Vector3(bend, -6.0 * raise, 0.0))
 			_plus(p, &"head", Vector3(14.0, 0.0, 0.0))
+		&"anvil":
+			# The player at the yard's own anvil (ValleyAnvil): the same stroke in the same time, but both hands are set from
+			# where the iron lies (`iron`), so the head meets it and the tongs hold its end, whatever his height.
+			var u := fposmod(t, 1.1) / 1.1
+			var raise := _ease_out(u / 0.45) if u < 0.45 else (1.0 - _ease_out((u - 0.45) / 0.08) if u < 0.53 else 0.0)
+			var bend := ANVIL_BEND - 10.0 * raise
+			var trunk := Basis(Vector3.RIGHT, deg_to_rad(-bend))           # from the upright frame into the bent trunk's
+			var haft := trunk * Vector3(0.2, -0.22, 0.95)
+			var up := trunk * Vector3.UP
+			var fist := trunk * iron - haft * ANVIL_HEAD.x + up * ANVIL_HEAD.y
+			_arms(p, {r = {fist = _bd(fist.lerp(ANVIL_RAISED, raise)), fwd = haft.slerp(Vector3(0.1, 0.98, 0.2), raise), up = up.lerp(Vector3(0.0, 0.2, -1.0), raise), pole = Vector3(-1.0, -0.5, -0.5)},
+				l = {fist = _bd(trunk * (iron + ANVIL_TONGS)), fwd = trunk * Vector3(-0.6, 0.0, 0.8), up = trunk * Vector3(0.4, 0.5, -0.7), pole = Vector3(1.0, -0.6, -0.4)}})
+			_plus(p, &"torso", Vector3(bend, 0.0, 0.0))
+			_plus(p, &"head", Vector3(12.0, 0.0, 0.0))
 		&"quench":
 			_put(p, &"upper_arm_r", Vector3(-52.0, 0.0, -6.0))
 			_put(p, &"lower_arm_r", Vector3(-18.0 + 6.0 * sin(t * 2.4), 0.0, 0.0))
@@ -331,6 +352,33 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 
 
 static func is_known(kind: StringName) -> bool:
-	return kind in [&"hammer", &"quench", &"stoke", &"sweep", &"sit_drink", &"sit_talk", &"stand_drink", &"sit_give", &"carry",
+	return kind in [&"hammer", &"anvil", &"quench", &"stoke", &"sweep", &"sit_drink", &"sit_talk", &"stand_drink", &"sit_give", &"carry",
 		&"idle_look", &"hawk", &"pack", &"kneel", &"tend", &"hoe", &"drill", &"guard", &"guard_talk", &"patrol", &"lantern", &"talk",
 		&"tally", &"shoulder", &"sack", &"staff", &"run_play", &"sit", &"warm_hands", &"crouch_fire", &"lean_rest", &"mourn", &""]
+
+
+# ------------------------------------------------------------------ the sick (cloud WE, docs/cloud/we/sickness.md)
+
+const ILL_PACE := 0.72             # how fast the sick walk, against their own pace
+const ILL_PALLOR := 0.55
+const COUGH_EVERY_S := 7.5
+const COUGH_S := 1.9
+
+
+## Somebody sick, over whatever pose they have: stooped, the head down, the arms drawn in, and every few seconds a cough
+## into the fist (`free_hand`: nothing in the right one). `k` 0..1: how much of it.
+static func ill(p: Dictionary, t: float, free_hand := true, k := 1.0) -> Dictionary:
+	var c := cough_at(t) * k
+	var jerk := c * absf(sin(t * 9.5))
+	_plus(p, &"torso", Vector3((13.0 + 1.5 * sin(t * 1.9)) * k + 8.0 * c + 6.0 * jerk, 0.0, 1.5 * sin(t * 0.7) * k))
+	_plus(p, &"head", Vector3(9.0 * k + 5.0 * c + 7.0 * jerk, 0.0, 0.0))
+	_plus(p, &"upper_arm_l", Vector3(-6.0 * k, 0.0, -3.0 * k))
+	if free_hand and c > 0.0:
+		IdleManners._arm(p, -1, Vector3(-0.6, 6.3, 4.2), Vector3(-1.0, -0.6, 0.2), c)
+	return p
+
+
+## How far into a cough somebody is at `t` of their own clock (0: not coughing).
+static func cough_at(t: float) -> float:
+	var u := fposmod(t, COUGH_EVERY_S)
+	return smoothstep(0.0, 0.3, u) * (1.0 - smoothstep(COUGH_S - 0.4, COUGH_S, u))

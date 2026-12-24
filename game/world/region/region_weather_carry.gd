@@ -28,6 +28,13 @@ func _init(p_rules: Dictionary = {}) -> void:
 	rules = p_rules
 
 
+## A journey was opened: the weather goes on where its save left it, in the land it had come to.
+func adopt(biome: String) -> void:
+	weather_biome = biome
+	pending = ""
+	pending_s = 0.0
+
+
 func fade_s() -> float:
 	return float(rules.get("fade_s", 6.0))
 

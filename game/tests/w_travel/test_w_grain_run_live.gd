@@ -193,6 +193,14 @@ func _run() -> void:
 		ValleyOrientation.pass_minutes(p.v, ValleyDeeds.GRANARY_FIRE_MIN + 10)
 		await p.frames(90)
 		kept = await _at_stall()
+	for _d in 3:          # a feast, or the levy: nobody stands at the stalls this evening; a patient man comes again by day
+		if kept:
+			break
+		await p.close_all()
+		ValleyOrientation.pass_minutes(p.v, posmod(10 * 60 - posmod(ValleyOrientation.visible_minute(p.v), 1440), 1440))
+		await p.frames(90)
+		kept = await _at_stall()
+		_served += "; he came again at %s, a stall kept: %s" % [p.clock(), kept]
 	var n3 := await _press_row("sell:grain", _grain() - had)
 	if n3 == 0:       # why not: the stall, the card before him, the watch
 		_served += "; no sale: stall %s, clock %s, card %s, closed '%s', goal %s" % [kept, p.clock(), str(p.read_card()).left(700), _sf().market_closed_reason, str(p.v.session.deeds.arrest_goal(p.v.local_slot)).left(160)]

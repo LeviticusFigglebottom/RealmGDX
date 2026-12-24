@@ -579,7 +579,7 @@ func advance_bank_days(days: int) -> Dictionary:
 					defaults_triggered += 1
 					if notice_feed != null and NoticeFeed.is_valid_slot(slot_id) and notice_feed.has_slot(slot_id):
 						var branch_id := int(loan["branch_id"])
-						var msg := "Loan default at %s: %dg bounty posted on your writ." % [_settlement_name(branch_id), uncovered]
+						var msg := "Your loan at %s is past its day: %d owed. The counting house sends somebody." % [_settlement_name(branch_id), uncovered]
 						notice_feed.push_situation(slot_id, "debt", "crisis", _make_notice_ctx(slot_id, branch_id, 0.80, msg, true))
 						notice_feed.push_event(slot_id, "BountyPosted", _make_notice_ctx(slot_id, branch_id, 0.82, msg, true))
 	return {

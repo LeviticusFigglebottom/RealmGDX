@@ -220,7 +220,11 @@ static func after_fall(lv: Node, done: Dictionary) -> void:
 	if f.is_empty():
 		return
 	if bool(lv.get(&"_in_dungeon")):
+		var slot := int(lv.call(&"site_dungeon_slot_here"))
 		lv.call(&"action_toggle_dungeon", true)    # out by the mouth gone in by (restoring: no toast, no autosave)
+		var sd: Variant = (lv.get(&"world") as Object).get(&"site_dungeons")
+		if slot >= 0 and sd is ValleySiteDungeons:
+			(sd as ValleySiteDungeons).left(slot, true)    # hours have gone by: all of them are back at their places
 	var session: Object = lv.get(&"session")
 	session.call(&"submit_sim_command", int(lv.get(&"local_slot")), &"site_dungeon_progress", {site_id = String(f.site_id),
 		action = "delve_fall", arg = {outcome = String(f.outcome), text = String(f.text), journal = String(f.journal),
