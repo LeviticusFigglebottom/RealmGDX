@@ -13,6 +13,12 @@ taken by GT6: test_place_bodies_stand **parts 3 and 4**, test_place_bodies, test
   - bog_body_site: twenty seeds are twenty places  [9 of 190 pairs are one plan; most alike 0.90, on average 0.76; house alike 0.00, y
   - cliff_dwellings: twenty seeds are twenty places  [190 of 190 pairs are one plan; most alike 0.96, on average 0.92; house alike 0.9
 
+**test_place_bodies_stand part 3, 114 of 119;** no SCRIPT ERROR, never through the floor:
+- `mausoleum_row` has no place in this country, not even a borrowed one (BS0, 13 of 14), so it is **not tried**;
+- `shepherd_hut` (BS2, BS3 twice): on foot by day he stops 29.1 m short, and 33 and 37 m short of its two acts. It wears the place of the mushroom_hollow at (819.6, 541.1), 67 m up. All that starts beside it is green (inside, the saddle, the load), so it is the way up to this borrowed spot and may say nothing of the hut itself;
+- `hillfort` BS4: 0 of 2 of its people by day and 0 of 1 at 23:00; everything else there is green. Its body is the ruined one here (`spec ruined`), so ask whether a ruin should have people at all.
+The other eleven kinds are green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_place_bodies | a205dee8 | **FAIL** rc=1 | 685 | 3.0 | 0 |
