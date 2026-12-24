@@ -1,6 +1,6 @@
-# Result 1224_010036_key-looks (part, 16 to come, by GT6)
+# Result 1224_010036_key-looks (part, 15 to come, by GT6)
 - branch: claude/prod-key-looks @ 565484fc; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **16 pass, 2 red, 16 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 17
+- **17 pass, 2 red, 15 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 17
 
 1 name(s) not on the branch, not run.
 
@@ -32,6 +32,7 @@ test_z_audit2 runs again on 1bdac007, which changes that test alone; everything 
 | test_site_puzzles_by_hand (only_s1_) | 565484fc | pass | 185 | 3.0 | 0 |
 | test_site_puzzles_by_hand (only_s2_) | 565484fc | pass | 299 | 3.0 | 0 |
 | test_site_puzzles_by_hand (only_s3_) | 565484fc | pass | 217 | 2.9 | 0 |
+| test_site_puzzles_by_hand (only_s4_) | 565484fc | pass | 275 | 2.9 | 0 |
 
 **test_z_audit2** @ 565484fc (rc=1, 257 s)
 ```
