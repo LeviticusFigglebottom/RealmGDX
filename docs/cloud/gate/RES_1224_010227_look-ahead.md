@@ -1,4 +1,4 @@
-# Result 1224_010227_look-ahead (partial, 02:01 UTC, by GT5; 4 of 11)
+# Result 1224_010227_look-ahead (partial, 02:01 UTC, by GT5; 5 of 11)
 - taken by GT5, 2026-12-24 01:03 UTC
 - branch: claude/prod-ui-build-ahead @ 3228a2e1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -8,5 +8,6 @@
 | test_pages_ahead | PASS | 97 | 3.0 | 0 | 1 |
 | test_map_truth | PASS | 185 | 3.4 | 0 | 1 |
 | test_ten_screens_host | PASS | 48 | 2.1 | 0 | 0 |
+| test_map_old_save | PASS | 96 | 3.1 | 0 | 1 |
 
-Still to come: test_map_old_save, test_player_screens, test_atlas_sheet, test_compass_goal, test_z_first_hour, test_playable_wave4_wiring, test_playable_wave5_integrated
+Still to come: test_player_screens, test_atlas_sheet, test_compass_goal, test_z_first_hour, test_playable_wave4_wiring, test_playable_wave5_integrated
