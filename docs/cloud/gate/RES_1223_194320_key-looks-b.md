@@ -58,3 +58,16 @@ TEST valley_deeds_live FAIL (18 checks, 1 failed)
 ```
 no such suite on this commit
 ```
+
+---
+
+## Carried on by the new GT6 session, 2026-12-24 00:54 UTC
+- branch: claude/prod-key-looks @ b86fa50b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
+- **1 pass, 0 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+
+test_site_puzzles_by_hand was not begun on b86fa50b; it runs on 565484fc, in 1224_010036_key-looks.
+
+| suite | commit | verdict | s | peak GB | SCRIPT ERROR |
+|---|---|---|---|---|---|
+| test_flagon_night_counts | b86fa50b | pass | 259 | 3.4 | 0 |
+
