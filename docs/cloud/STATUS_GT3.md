@@ -2,17 +2,17 @@
 
 ## HANDOFF 23 Dec
 
-(state of 03:09 UTC, renewed by a script every quarter of an hour)
+(state of 17:08 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
 **Branches of mine:** only `claude/cloud-gt3-runner`: the scripts I run with and the queue as it stood (README there; works as it is, no game code, nothing to merge). `claude/cloud-gt3-peoples` is an older session's.
 
-**Session of 24 December (since 00:20 UTC; runs in a fresh box, the only runner alive at its start). Next steps, in the lead's order (INBOX 23 Dec 19:20 ET):**
-1. New requests on claude/prod-motion-shoulders, claude/prod-weapons-aim, claude/prod-ui-player-words, claude/pc-playtest3 go first, whenever they come.
-2. test_region_pages on the trunk 5db69a54 (closes 1223_194009_worldgen); the 17 open rows of 1223_155637_one-playtest3_b on 5ab9c11bf; the open rows of 1223_182700_motion-swim (78f6c796) and 1223_191548_creatures (999af14f).
-3. 1224_001704_nature with 1223_195237_nature (2f2e7c5a), then the older leftovers in the table.
-Each RES file continued today has today's rows on top and the rows of the session before under a heading of their own.
+**Session of 24 December, second one (since 17:06 UTC, after the usage limit; a fresh box). Next steps, in the lead's order (INBOX 24 Dec 12:10 ET, 23 Dec 19:20 ET):**
+1. New requests on claude/pc-playtest3, claude/prod-motion-shoulders, claude/prod-weapons-aim, claude/prod-ui-player-words go first, whenever they come.
+2. 1224_030402_worldgen (prod-worldgen-shapes 9715e9a1), then the rest of 1224_015438_worldgen on 50d05687, 022847_creatures, 023043_nature, 023229_worldgen.
+3. 1224_025705_chart-survey and 025722_chart-survey-b (they replace 005753), then the leftovers of 23 December in the table.
+Each RES file continued today has today's rows on top and the earlier sessions' part below under a heading of its own.
 
 **Which tests prove what**
 - Ground and plants: home_land, kept_ground, z_belorgard_fit, every_place_stands(_b), out_of_the_water, region_sweep; biome_flora holds the digests of Belorgard's plants (646e12a8.../11263 and f01f36db.../6244 since the slopes join; the proof that only one birch and one hazel moved is RES_1223_plants_worldgen.md).
@@ -33,7 +33,7 @@ Each RES file continued today has today's rows on top and the rows of the sessio
 - "0 SCRIPT ERROR" in a suite's own green row is no error: count only lines that begin with `SCRIPT ERROR:`.
 - Many suites name --fixed-fps 60 in their header; the CI script does not use it and neither do I, unless the request says so (weapons' lanes do). A suite that steps by itself does not care.
 
-**What I wait for:** motion (the robe's crossbow row), worldgen (a new request for prod-worldgen-shapes). Requests that fit no runner's group (ui, key-looks, chart-survey ...) are taken by whoever has room: look whether a RES file is there. `1223_193617_chart-survey` had none at 19:38 UTC.
+**What I wait for:** motion (the robe's crossbow row). Requests that fit no runner's group (ui, key-looks, chart-survey ...) are taken by whoever has room: look whether a RES file is there.
 
 **Open requests**
 
@@ -43,13 +43,15 @@ Each RES file continued today has today's rows on top and the rows of the sessio
 | 1223_162523_worldgen | claude/prod-worldgen-water 4a4ee9105 | 0 green, 0 not | - | test_great_water_plant_dry.on_a289a286, test_great_water_plant_mountain.on_a289a286, test_great_water_plant_puddle.on_a289a286, test_great_water_seeds_4.on_a289a286 |
 | 1223_163937_motion | claude/prod-motion-swim-one 08002f070 | 0 green, 0 not | - | test_n_water_rules.on_78f6c796 |
 | 1223_174337_worldgen | claude/prod-worldgen-water 43174f3a8 | 0 green, 0 not | - | test_great_water_word.on_a289a286, test_great_water_word_plant_forget.on_a289a286.MUST_FAIL, test_great_water_word_plant_old.on_a289a286.MUST_FAIL |
-| 1223_180636_creatures | claude/prod-roost-beast 2e38a2e42 | 2 green, 0 not | - | test_creature_voices.on_d7c2d764 |
+| 1223_180636_creatures | claude/prod-roost-beast 2e38a2e42 | 0 green, 0 not | - | test_creature_voices.on_d7c2d764 |
 | 1223_181215_worldgen | claude/prod-worldgen-home 200a955b7 | 0 green, 0 not | - | test_region_far.on_50d05687, test_region_sweep.on_50d05687 |
-| 1224_005753_chart-survey | claude/prod-ui-chart-survey 305f912a4 | 6 green, 0 not | - | test_compass_goal, test_map_old_save, test_map_truth, test_mouse_capture_modals, test_pages_ahead, test_playable_wave4_wiring, test_playable_wave5_integrated, test_player_words, test_sk_lore, test_text_fit_largest, test_told_spell_keys, test_ui_skin, test_whole_notices, test_z_long_play |
-| 1224_015438_worldgen | claude/prod-worldgen-home 43c67ffa8 | 11 green, 5 not | test_out_of_the_water.on_50d05687, test_z_belorgard_fit.on_50d05687, test_every_place_stands.on_50d05687 | test_biome_flora.on_50d05687, test_every_place_stands_b.on_50d05687, test_home_land.on_50d05687, test_home_land_climate.on_50d05687, test_kept_ground.on_50d05687, test_settlement_build.on_trunk_5db69a54 |
-| 1224_022847_creatures | claude/prod-roost-beast d7c2d764b | 4 green, 0 not | - | test_barrow_halls, test_beast_warns, test_biome_fauna, test_db_kinds, test_dungeon_roost, test_dungeon_space, test_every_script_loads, test_roost_beast, test_site_dungeon_build, test_site_dungeon_plan, test_wild_monsters |
-| 1224_023043_nature | claude/prod-nature-bodies 22fed4fa1 | 1 green, 0 not | - | test_biome_flora, test_boles, test_home_land, test_home_plants, test_nature, test_out_of_the_water, test_plant_bodies, test_shots_and_shrubs, test_shots_fly_through |
+| 1224_015438_worldgen | claude/prod-worldgen-home 43c67ffa8 | 0 green, 0 not | - | test_biome_flora.on_50d05687, test_every_place_stands.on_50d05687, test_every_place_stands_b.on_50d05687, test_home_land.on_50d05687, test_kept_ground.on_50d05687 |
+| 1224_022847_creatures | claude/prod-roost-beast d7c2d764b | 0 green, 0 not | - | test_barrow_halls, test_beast_warns, test_biome_fauna, test_db_kinds, test_dungeon_roost, test_dungeon_space, test_every_script_loads, test_roost_beast, test_site_dungeon_build, test_site_dungeon_plan, test_wild_monsters |
+| 1224_023043_nature | claude/prod-nature-bodies 22fed4fa1 | 0 green, 0 not | - | test_biome_flora, test_boles, test_home_land, test_home_plants, test_nature, test_out_of_the_water, test_plant_bodies, test_shots_and_shrubs, test_shots_fly_through |
 | 1224_023229_worldgen | claude/prod-worldgen-water a289a2864 | 0 green, 0 not | - | test_every_script_loads, test_great_water, test_out_of_the_water, test_region_pages, test_region_plan, test_region_sweep |
+| 1224_025705_chart-survey | claude/prod-ui-chart-survey 16d80cc18 | 0 green, 0 not | - | test_compass_goal, test_every_script_loads, test_hud_layout, test_map_truth, test_pad_reach_all_screens, test_playable_wave4_wiring, test_player_screens, test_player_words, test_text_fit_largest, test_told_spell_keys, test_ui_safe_zone, test_whole_notices |
+| 1224_025722_chart-survey-b | claude/prod-ui-chart-survey 16d80cc18 | 0 green, 0 not | - | test_map_old_save, test_mouse_capture_modals, test_pages_ahead, test_playable_wave5_integrated, test_sk_lore, test_ui_skin, test_z_long_play |
+| 1224_030402_worldgen | claude/prod-worldgen-shapes 9715e9a1b | 0 green, 0 not | - | test_every_script_loads, test_region_landforms, test_region_plan, test_region_sweep, test_settlement_actors, test_settlement_build, test_settlement_doors, test_settlement_looks, test_settlement_people, test_settlement_placement, test_settlement_planner, test_settlement_reasons, test_settlement_services, test_settlement_tiers, test_street_net, test_town_duties, test_town_model |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
