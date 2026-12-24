@@ -40,18 +40,18 @@ be words only. A row in `entering.json` and a matter in CT's `matters.json` is a
 
 ## For the PC to photograph
 
-Shattered Provinces, seed 5, country on: the first street of the restless town at noon, somebody calling out; the talk that follows.
+Shattered Provinces, seed 6, country on: the first street of the town at war (Bramilwick) at noon, somebody calling out; the talk that follows.
 
 ## Proof
 
 | Test | What | Result |
 | --- | --- | --- |
 | `test_place_troubles` (core) | the rules, the director's caps, the save, five planted faults | 12/12 |
-| `test_place_troubles_journey` (full) | New Journey by clicks, into a calm town and a restless one by run, told by the key, F5/F9, set down again as by a trip | 9/9 |
+| `test_place_troubles_journey` (full) | New Journey by clicks, into a calm town and one at war by run (seed 6; until next6 seed 5, unrest), told by the key, F5/F9, set down again as by a trip | 9/9 |
 | `test_place_troubles_journey_2` (full) | the matter lived over three days; the Situation closed at the director and spoken of | 10/10 |
 | `test_quests_integrated`, `test_config_live_quests`, `test_settlement_reasons` | neighbours | 64/64, 11/11, 53/53 |
 
 Found on the way: a caption holds the caller's name too (48 characters together), so the first calls were never heard; they are 28 at
 the most now, and the nearest person whose name fits calls. **Not proved:** coming in on horseback (the rule asks only where the hero is);
-siege, plague, fire, famine and war in a walked town (unrest was; the others by rule); any frame. Where two towns are restless at
+siege, plague, fire and famine in a walked town (unrest and war were; the others by rule); any frame. Where two towns are restless at
 once, only one tells of it (lane CT's rule that neighbours do not tell the same tale), and only that one opens a Situation.
