@@ -222,6 +222,9 @@ func stall_front_at(i: int, y: float) -> Vector3:
 func closed_stall_line() -> String:
 	if ValleySiegeLook.stalls_shut(_session()):
 		return ValleySiegeLook.word("stall_shut")       # lane N item 26: packed away for the siege
+	var by := shut_stall_near(_player_pos())
+	if by >= 0 and ValleySiegeLook.bare_at(valley, stall_front_at(by, 0.0)):
+		return HungryNight._w("stall_bare")             # cloud PR: a small town in a dark age has more stalls than trade
 	var r := _residents()
 	var clock: Variant = r.get(&"clock") if r != null else null
 	return stall_line_now(int((clock as Object).call(&"minute_of_day")) if clock != null else 12 * 60)
@@ -378,6 +381,9 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 		choices[0]["enabled"] = grain_left > 0
 		choices[0]["hint"] = String(stall_cfg().get("grain_hint", "%d copper a measure; %d left today.")) % [sf.buy_price_for(player_slot, &"grain"), grain_left] \
 			if grain_left > 0 else String(stall_cfg().get("grain_out", "Sold out. More comes at dawn."))
+	if spoken_for(&"grain"):
+		choices[0]["enabled"] = false
+		choices[0]["hint"] = HungryNight._w("spoken_for")
 	for g: String in line:
 		if g == "grain":
 			continue
@@ -387,6 +393,9 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 		choices.append({"id": "buy:" + g, "text": SettlementServices.word("buy") % [ValleySurfaces.display_name(gn), price],
 			"enabled": left > 0 and (barter or sf.coin_of(player_slot) >= price),
 			"hint": SettlementServices.word("buy_hint") % [left, sf.coin_of(player_slot)]})
+		if spoken_for(gn):
+			choices[-1]["enabled"] = false
+			choices[-1]["hint"] = HungryNight._w("spoken_for")
 	var keys := ValleySurfaces.BASE_PRICES.keys()
 	keys.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 	var sells := 0
@@ -590,10 +599,40 @@ func buy_grain() -> String:
 	return buy_good(&"grain")
 
 
+## Cloud PR: where the roads are walked by night and food is dear, a stranger gets so much of it a day and no more; the
+## rest is the town's (HungryNight's data, `food`). What he had today is kept with the journey.
+func spoken_for(good: StringName) -> bool:
+	var s := _session()
+	var f: Dictionary = HungryNight.doc().get("food", {})
+	if s == null or not String(good) in (f.get("goods", []) as Array) or HungryNight.kinds_for(HungryNight.JK.overrides_of(s)).is_empty():
+		return false
+	if int((s.surfaces.market.price_mult_bp as Dictionary).get(good, 0)) < int(f.get("dear_at_bp", 15000)):
+		return false
+	var had: Dictionary = s.journey.get("food_had", {}) if s.journey.get("food_had") is Dictionary else {}
+	return int(had.get("day", -1)) == _today() and int(had.get(String(good), 0)) >= int(f.get("a_day", 2))
+
+
+func _count_food(good: StringName) -> void:
+	var s := _session()
+	if HungryNight.kinds_for(HungryNight.JK.overrides_of(s)).is_empty() or not String(good) in ((HungryNight.doc().get("food", {}) as Dictionary).get("goods", []) as Array):
+		return
+	var had: Dictionary = s.journey.get("food_had", {}) if s.journey.get("food_had") is Dictionary else {}
+	if int(had.get("day", -1)) != _today():
+		had = {"day": _today()}
+	had[String(good)] = int(had.get(String(good), 0)) + 1
+	s.journey["food_had"] = had
+
+
+func _today() -> int:
+	return int(_session().chronicle.call(&"get_tick")) / 1440
+
+
 ## One unit of `good` from the stall (the bus's canonical buy at Belorgard's market), the purse's mirrors brought in
 ## step. Returns what the player is told.
 func buy_good(good: StringName) -> String:
 	var s := _session()
+	if spoken_for(good):
+		return HungryNight._w("spoken_for")
 	var price: int = s.surfaces.buy_price_for(player_slot, good)
 	var c0: int = s.surfaces.coin_of(player_slot)
 	var g0: int = s.surfaces.goods_of(player_slot, good)
@@ -619,6 +658,7 @@ func buy_good(good: StringName) -> String:
 		if s.surfaces.market_closed_reason != "":
 			return SettlementServices.word("no_trade_why") % s.surfaces.market_closed_reason
 		return "The stall has no %s to spare today." % gname
+	_count_food(good)
 	if good == &"grain":
 		return "You buy a measure of grain for %s." % VoiceWords.money(c0 - s.surfaces.coin_of(player_slot))
 	return SettlementServices.word("bought") % [gname, c0 - s.surfaces.coin_of(player_slot)]
