@@ -365,3 +365,4 @@
 - heartbeat 2026-12-24 19:33 UTC (running: 1224_192508_country_gt4 test_border_walk_1,1224_192508_country_gt4 test_wild_country_places,1223_182208_next1 test_tree_stock; 23 waiting)
 - 2026-12-24 19:42 UTC: **for the lead, country: test_wild_country_places is 5 of 8 on pc-country-ground cd8bfaac (7 of 7 on 7b80328f): 2 places by a country road, 3 wanted; at the gallows hill the prompt is the camp's; the cairn is not reached. GT6 has it on 8945d9a0. test_border_walk_1 green on both, perf: six of seven green so far.**
 - 2026-12-24 19:48 UTC: **for look, nature and worldgen: look-ground 3144d7e6, test_ways_ridden set=3: a pine stands 0.9 m from the middle of road_3 at (418.1, -158.8); gates, bridges, towns are clear.** 1224_171055_perf-one-sha_gt4 is final, seven of seven green.
+- heartbeat 2026-12-24 19:51 UTC (running: 1224_193057_country_gt4 data_tools,1224_192911_look_gt4 test_region_sweep,1224_192911_look_gt4 test_region_valley_build; 28 waiting)
