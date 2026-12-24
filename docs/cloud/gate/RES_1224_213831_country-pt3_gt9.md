@@ -1,6 +1,6 @@
-# Result 1224_213831_country-pt3_gt9 (part, 4 to come, by GT9)
+# Result 1224_213831_country-pt3_gt9 (part, 3 to come, by GT9)
 - branch: claude/pc-country-pt3 @ bff5aa4f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 3 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
+- **2 pass, 3 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 5
 
 **Taken by GT9, 21:40 UTC: test_shot_as_drawn, test_compass_goal, test_enlist_journey, test_war_is_named.** (test_projectile_aim, test_cloak_falls, test_throwing, test_hand_grip are GT10's.) What is not named here is free.
 
@@ -14,6 +14,7 @@
 | test_compass_goal | bff5aa4f | **FAIL** rc=1 | 179 | 4.1 | 0 |
 | test_war_is_named | bff5aa4f | pass | 259 | 3.9 | 0 |
 | test_shot_as_drawn (base) | 8e62a8a1 | **FAIL** rc=1 | 309 | 3.6 | 0 |
+| test_shot_as_drawn (again) | bff5aa4f | pass | 307 | 4.2 | 0 |
 
 **test_shot_as_drawn** @ bff5aa4f (rc=1, 382 s)
 ```
