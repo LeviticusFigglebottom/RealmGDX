@@ -489,6 +489,10 @@ func _the_roads() -> void:
 		var tl := ValleyLife.of(v).provider("townlife") as TownLife
 		var boat := TownDuties.at(tl, v, lake_sid, "ferry")
 		if bool(boat.get("ok", false)):
+			var late := posmod(ValleyOrientation.visible_minute(v), 1440)      # the boat runs from six to eight: he who came late waits for morning
+			if late < 7 * 60 or late > 18 * 60:
+				ValleyOrientation.pass_minutes(v, posmod(9 * 60 - late, 1440))
+				await _frames(30)
 			var ba: Vector3 = boat["pos"]
 			await _stand(v, ba + Vector3(0.0, 0.0, 1.0), ba)
 			await _press_action(&"interact")
