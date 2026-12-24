@@ -306,6 +306,44 @@ static func easing(goods: Array, tid: String, by_bp: int) -> bool:
 	return false
 
 
+## Grain a ruler sent to the hungry town `sid` (Chronicle, SIM_CONTRACT 20.21), as the town knows it on `tick`: what the
+## people at its stalls would tell first. `carts`: view.get_active_caravans(); `events`: the last days' events_since rows.
+## {what, from (settlement id), days (until it comes)}; what: "coming", "lost" (robbed or taken, and none after it yet),
+## "came" (within RELIEF_NEWS_DAYS), "" (nobody sends any).
+const RELIEF_NEWS_DAYS := 4
+
+static func relief(carts: Array, events: Array, sid: int, tick: int) -> Dictionary:
+	var best := {"what": "", "from": 0, "days": 0}
+	for c: Variant in carts:
+		if c is Dictionary and bool((c as Dictionary).get("relief", false)) and int((c as Dictionary).get("goal", 0)) == sid:
+			var days := maxi(0, ceili(float(int((c as Dictionary).get("arrive", tick)) - tick) / float(TICKS_PER_DAY)))
+			if String(best["what"]) == "" or days < int(best["days"]):
+				best = {"what": "coming", "from": int((c as Dictionary).get("home", 0)), "days": days}
+	if String(best["what"]) != "":
+		return best
+	var sent := {}                       # cart id -> the town it left, of those sent here
+	for e_v: Variant in events:
+		var e: Dictionary = e_v
+		var kind := String(DirectiveDesk._event_kind_name(int(e.get("kind", 0))))
+		if kind != "Relief" and kind != "CaravanLost":
+			continue
+		var ids: Array = (e.get("actors", []) as Array).map(func(x: Dictionary) -> int: return int(x["id"]))
+		if ids.is_empty():
+			continue
+		var cart: int = ids[-1]
+		var fresh := tick - int(e.get("tick", 0)) <= RELIEF_NEWS_DAYS * TICKS_PER_DAY
+		if kind == "Relief" and int(e.get("place", 0)) == sid and ids.size() > 1:
+			if int(e.get("subkind", 0)) == 1:
+				sent[cart] = int(ids[1])
+			else:
+				sent.erase(cart)
+				best = {"what": "came", "from": int(ids[1]), "days": 0} if fresh else {"what": "", "from": 0, "days": 0}
+		elif kind == "CaravanLost" and sent.has(cart):
+			best = {"what": "lost", "from": int(sent[cart]), "days": 0} if fresh else {"what": "", "from": 0, "days": 0}
+			sent.erase(cart)
+	return best
+
+
 static func trend_arrow(pct: float) -> String:
 	if pct >= STEADY_PCT:
 		return "▲"
