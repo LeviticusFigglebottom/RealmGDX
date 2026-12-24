@@ -1,6 +1,6 @@
-# Result 1224_210459_cloud-y-bodies-country_gt10 (part, 11 to come, by GT10)
+# Result 1224_210459_cloud-y-bodies-country_gt10 (part, 12 to come, by GT10)
 - branch: claude/cloud-y-bodies-country @ 61661e52; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 3 red, 11 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **2 pass, 3 red, 12 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 **Taken by GT10, 21:06 UTC: test_place_bodies_stand part 3 and part 4, test_places_apart (Y_SEEDS=1,5,11), test_wild_places_data, test_sk_bodies, test_ct_bodies.** What is not named here is not mine.
 
@@ -9,6 +9,8 @@
 **test_place_bodies_stand: a part as asked walks 4 of its 14 kinds and no more.** Country 11 has two free places that can wear a missing kind; the test takes those and leaves the rest out (BS0 "4 of 14"). So "37 of 39" speaks for wayshrine, standing_stones, nomad_camp and hanging_tree in part 3, and for ice_shrine, giant_tree, hermit_cottage and mushroom_hollow in part 4; the other twenty kinds were not tried. Parts 1 and 2 on country 5 may well be the same (GT4). GT10 runs the twenty two at a time (rows "pair_..."), so each has a place.
 
 Part 3, the one real red: **standing_stones, the ritual cannot be done** (BS3): "Touch the tallest stone as the sun goes down" says "The place keeps its secret until dusk", and the same words after dark, nothing changes. Its rest, the rider's prompt, F5 and F9 are green. It stood on a borrowed place (the sacrificial altar's); not shown whether that matters.
+
+Part 4, the one real red: **mushroom_hollow is not the same after F5 and F9** (BS5): the store holds the same acts (did_caps, did_gift), but the voxels differ (fb65955a before, 4f7a5e00 after). Both reds, this and the standing stones' ritual, run once more in the row "both_reds".
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
