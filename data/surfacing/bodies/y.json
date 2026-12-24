@@ -19,6 +19,13 @@
     {"hook": "beast:finch", "species": "songbird", "clip": "perch"},
     {"hook": "beast:finch2", "species": "songbird", "clip": "perch"}
    ]
+  },
+  "wayshrine": {
+   "half": [3.75, 3.75], "height": 7.0, "lay": "level", "ground": "roadside",
+   "spot": [0.0, 2.75], "seen": 240.0,
+   "people": [
+    {"hook": "person:pilgrim", "look": {"role": "commoner", "age_band": "elder"}, "does": "kneel", "hours": [7.0, 10.5]}
+   ]
   }
  }
 }

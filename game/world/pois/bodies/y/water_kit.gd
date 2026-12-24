@@ -239,3 +239,34 @@ static func boulder(c: PoiCanvas, spec: Dictionary, x: float, z: float, r: float
 			var i := c.vi(x) + di
 			var k := c.vk(z) + dk
 			c.fill_id(c.shade(role_n, int(b.x * 20.0), int(b.y * 20.0)), i, maxi(mini(land(c, spec, i, k), c.gy) - 4, 1), k, i, c.vy(t) - 1, k)
+
+
+## A carved or a real saint, `hv` voxels tall, its face to +Z: a robe to the ground, sleeves, hands folded at the breast, a hood.
+static func saint(c: PoiCanvas, i: int, k: int, y: int, hv: int, robe: String, skin: String, hood: String) -> void:
+	var f := float(hv)
+	for t in hv:
+		var u01 := (float(t) + 0.5) / f
+		var rx := 0.17 - 0.05 * u01 if u01 < 0.55 else 0.15                                  # skirt, then shoulders
+		if u01 > 0.76:
+			rx = 0.075 if u01 < 0.8 else 0.1
+		var rz := rx * 0.72
+		var w := maxi(int(roundf(rx * f)), 1)
+		var d := maxi(int(roundf(rz * f)), 1)
+		for dk in range(-d, d + 1):
+			var ww := int(roundf(float(w) * sqrt(maxf(1.0 - pow(float(dk) / (float(d) + 0.5), 2.0), 0.0))))
+			c.fill_id(c.shade(hood if u01 > 0.76 else robe, 1, 0), i - ww, y + t, k + dk, i + ww, y + t, k + dk)
+		if u01 > 0.8 and u01 < 0.96:                                                        # the face in its hood
+			c.fill(skin, i - maxi(w - 1, 0), y + t, k + d, i + maxi(w - 1, 0), y + t, k + d)
+	var hy := y + int(f * 0.56)
+	var wd := maxi(int(roundf(0.15 * f)), 1)
+	var dd := maxi(int(roundf(0.11 * f)), 1)
+	c.fill(hood, i - wd, hy, k + dd, i + wd, hy + maxi(hv / 16, 0), k + dd + 1)                 # sleeves
+	c.fill(skin, i - maxi(hv / 16, 0), hy + 1, k + dd + 1, i + maxi(hv / 16, 0), hy + 1 + maxi(hv / 8, 1), k + dd + 1)   # hands folded, fingers up
+
+
+## The prayers of others: ribbons knotted along a line between two points (voxels).
+static func knots(c: PoiCanvas, a: Vector3, b: Vector3, roles: Array, n: int) -> void:
+	c.beam("rope", a, b, 1)
+	for q in n:
+		var p := a.lerp(b, (float(q) + 0.5) / float(n))
+		c.fill(String(roles[q % roles.size()]), int(p.x), int(p.y) - 2 - int(c.h(q, 91) * 3.0), int(p.z), int(p.x), int(p.y) - 1, int(p.z))
