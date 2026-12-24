@@ -115,5 +115,9 @@
  "1224_203826_playtest-bake_gt3": {
   "branch": "claude/pc-playtest3",
   "commit": "80000c222"
+ },
+ "1224_204652_motion-ride_gt3": {
+  "branch": "claude/prod-motion-ride",
+  "commit": "dd6ae4374"
  }
 }

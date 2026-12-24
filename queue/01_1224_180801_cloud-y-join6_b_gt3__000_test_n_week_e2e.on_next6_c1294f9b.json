@@ -1,0 +1,1 @@
+{"req": "1224_180801_cloud-y-join6_b_gt3", "name": "test_n_week_e2e.on_next6_c1294f9b", "wt": "/home/user/w/nx6", "cmd": "exec $G --headless --path game --script res://scenes/valley/n/tests/test_n_week_e2e.gd", "guard": 2700, "mem": 4.6}

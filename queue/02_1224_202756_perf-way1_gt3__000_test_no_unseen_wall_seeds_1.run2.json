@@ -1,1 +1,0 @@
-{"req": "1224_202756_perf-way1_gt3", "name": "test_no_unseen_wall_seeds_1.run2", "wt": "/home/user/w/way", "cmd": "exec $G --headless --path game --script res://world/region/tests/test_no_unseen_wall.gd -- seeds=1", "guard": 2700, "mem": 3.3}

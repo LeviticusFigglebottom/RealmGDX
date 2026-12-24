@@ -1,1 +1,0 @@
-{"req": "1224_203826_playtest-bake_gt3", "name": "test_data_packs", "wt": "/home/user/w/aim", "cmd": "exec $G --headless --path game --script res://core/tests/test_data_packs.gd", "guard": 2700, "mem": 2.7}

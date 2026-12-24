@@ -177,3 +177,9 @@
 20:35:01 1224_192352_worldgen_gt3 {'name': 'test_house_entries', 'verdict': 'PASS', 'rc': 0, 'sec': 508, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 3, 'end': '20:35'}
 20:38:08 1224_180801_cloud-y-join6_b_gt3 {'name': 'test_grounded_props', 'verdict': 'PASS', 'rc': 0, 'sec': 165, 'peak': 3.7, 'se': 0, 'leak': True, 'beside': 2, 'end': '20:38'}
 20:40:26 1224_202756_perf-way1_gt3 {'name': 'test_no_unseen_wall', 'verdict': 'red', 'rc': 1, 'sec': 594, 'peak': 3.9, 'se': 0, 'leak': False, 'beside': 2, 'end': '20:40'}
+20:41:05 1224_203826_playtest-bake_gt3 {'name': 'test_shipped_cache', 'verdict': 'PASS', 'rc': 0, 'sec': 39, 'peak': 2.3, 'se': 0, 'leak': False, 'beside': 2, 'end': '20:41'}
+20:41:43 1224_180801_cloud-y-join6_b_gt3 {'name': 'test_ws7_economy', 'verdict': 'PASS', 'rc': 0, 'sec': 214, 'peak': 3.9, 'se': 0, 'leak': True, 'beside': 2, 'end': '20:41'}
+20:43:30 1224_203826_playtest-bake_gt3 {'name': 'test_data_packs', 'verdict': 'PASS', 'rc': 0, 'sec': 145, 'peak': 2.3, 'se': 0, 'leak': False, 'beside': 2, 'end': '20:43'}
+20:44:43 1224_203826_playtest-bake_gt3 {'name': 'test_z_first_hour', 'verdict': 'PASS', 'rc': 0, 'sec': 179, 'peak': 3.1, 'se': 0, 'leak': True, 'beside': 2, 'end': '20:44'}
+20:45:50 1224_180801_cloud-y-join6_b_gt3 {'name': 'test_n_week_e2e', 'verdict': 'red', 'rc': 3, 'sec': 629, 'peak': 4.2, 'se': 0, 'leak': True, 'beside': 1, 'end': '20:45'}
+20:51:02 1224_202756_perf-way1_gt3 {'name': 'test_no_unseen_wall_seeds_1.run2', 'verdict': 'red', 'rc': 1, 'sec': 310, 'peak': 3.7, 'se': 0, 'leak': False, 'beside': 2, 'end': '20:51'}
