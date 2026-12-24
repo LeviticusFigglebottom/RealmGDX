@@ -4,7 +4,15 @@
 
 taken by GT6: suites test_home_land, test_region_sweep, test_z_belorgard_fit, test_out_of_the_water, test_z_one_on_the_way, test_z_first_hour, test_save_released_formats, 20:32 UTC. **What is not named here is free.**
 
-**test_region_sweep, one row red, no verdict yet:** three rides past the same country leave 1735.0, 1735.5 and 1742.0 MB: the third adds 6.42 MB, 2.0 allowed. The same row gave +0.28 MB twice here today (look-ground 02115305, slopes-water2 34bdca2a). The step comes in the third ride alone, not in the second, so it may be something made once and late; it runs again on this commit and on next6 c1294f9b (rows "again", "base_next6"). Also to be seen: the whole stands 265 MB higher than on those two trees (1735 against 1470).
+**test_region_sweep: not Y's, and no leak.** After each of three rides past the same country, MB:
+
+| run | 1st | 2nd | 3rd | row (3rd over 2nd, 2.0 allowed) |
+|---|---|---|---|---|
+| join7 dfbac0b5 | 1735.0 | 1735.5 | 1742.0 | +6.42, red |
+| join7 again | 1735.1 | 1741.7 | 1742.0 | +0.32, green |
+| next6 c1294f9b | 1674.8 | 1675.2 | 1681.7 | +6.44, red |
+
+One step of about 6.4 MB comes once, now in the second ride, now in the third: something made once and late, by the clock and not by the ride. The row is red when the step falls into the third. It came with next6: look-ground 02115305 and slopes-water2 34bdca2a have no such step (+0.28 twice). For Z: name it among the things made once, or make it before the first ride.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
