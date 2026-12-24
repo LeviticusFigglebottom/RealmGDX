@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-valley_gt5 (partial, 23:50 UTC, by GT5; 9 of 17)
+# Result 1224_233500_switch-valley_gt5 (partial, 23:53 UTC, by GT5; 10 of 17)
 - taken by GT5, 2026-12-24 23:28 UTC
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -13,12 +13,21 @@
 | test_pad_pages | PASS | 309 | 3.7 | 0 | 2 |
 | test_valley_quest_board | PASS | 83 | 2.5 | 0 | 0 |
 | test_overhaul_p4_valley_world_REGION_0 | PASS | 178 | 5.8 | 0 | 1 |
+| test_we_sickness_journey | **red** (exit 1) | 675 | 4.0 | 0 | 1 |
 
-Still to come: test_we_sickness_journey, test_valley_deeds_live, test_bandit_captain_notice, test_m4_proof_live_clock, test_valley_spell_deed, test_we_fire_journey, test_valley_spell_granary, test_war_band_journey
+Still to come: test_valley_deeds_live, test_bandit_captain_notice, test_m4_proof_live_clock, test_valley_spell_deed, test_we_fire_journey, test_valley_spell_granary, test_war_band_journey
 
 ### test_overhaul_p4_valley_world: failing lines
 ```
   [FAIL] [P4-01] Playable 512 m x 512 m valley basin has sweeping elevation relief (>= 18.0 m) -- bounds=[P: (-1072.0, -1072.0), S: (2144.0, 2144.0)] min=-5.50m max=35.00m relief=40.50m build=118785ms
+```
+
+### test_we_sickness_journey: failing lines
+```
+FAIL SJ9 the falling snow goes through thin clothes, not through warm ones, and nobody is chilled in bed  [[0.1, 29.1295, 13.708]]
+FAIL SJ9 dry under a roof the snow does not chill him; a step out into it does  [[29.1295, 29.1295, 0.0]]
+FAIL SJ9 hours in it: told that he is chilled, and hours later the fever  [told in hour -1, sick in hour -1; wears ["legs:mid", "feet:mid", "torso:under", "arms:over", "hands:mid"]; [], [{ "kind": "disease", "text": "Red fever-spots bloom across the wrists (Camp Pox — contagious!).", "tick": 2878980 }, { "kind": "cured", "text": "Silverleaf Draught cleared Camp Pox.", "tick": 2000 }, { "kind": "fatigue", "text": "Heavy sleep debt blurs your sight — find a bed or camp.", "tick": 2882880 }]]
+FAIL SJ9 and it does come to a man who stays out in it  []
 ```
 
 ## Notes
