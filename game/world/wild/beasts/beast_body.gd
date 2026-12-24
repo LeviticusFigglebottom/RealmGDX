@@ -29,11 +29,22 @@ static func grown(kind: String, spec: Dictionary, level := 0) -> Dictionary:
 	var st := {"looted": PoiBody.marked(spec, "looted") or PoiBody.did(spec, "rob"), "cleared": PoiBody.marked(spec, "cleared"),
 		"tended": PoiBody.marked(spec, "tended") or PoiBody.did(spec, "respects"), "read": PoiBody.did(spec, "read"), "wear": float(spec["wear"]),
 		"n": int((spec["marks"] as Dictionary).get("n", -1))}
-	var bj := PoiStyle.biome_json(String(spec["biome"]))
-	var top := PoiStyle.group_hexes(String(((bj.get("palette", {}) as Dictionary).get("roles", {}) as Dictionary).get("top", "grass")), bj)
-	if not top.is_empty():
-		st["land"] = top
+	var land := land_shades(String(spec["biome"]))
+	if not land.is_empty():
+		st["land"] = land
 	return BeastPlaces.grow(kind, int(spec["seed"]), func(x: float, z: float) -> float: return PoiBody.land_at(spec, x + o.x, z + o.y) - y0, st, land_of(String(spec["biome"])), level)
+
+
+## The shades the open ground of this land is drawn in (RegionBiomeLook's own table and the mesher's tone): what is laid bare at a
+## place gives way to these at its rim. The land's voxel palette (`roles.top`) is another thing: heather in flower, leaves.
+static func land_shades(biome: String) -> Array:
+	var look: Dictionary = (RegionBiomeLook.load_looks().get("biomes", {}) as Dictionary).get(biome, {})
+	var out: Array = []
+	for hx: Variant in ((look.get("ground", {}) as Dictionary).get("meadow", []) as Array).slice(0, 4):
+		var c := Color.html(String(hx)).srgb_to_linear() * RegionBiomeLook.M.TONE
+		c.a = 1.0
+		out.append(c)
+	return out
 
 
 static func shift(kind: String, spec: Dictionary) -> Vector3:
