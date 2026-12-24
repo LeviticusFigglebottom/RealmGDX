@@ -3,7 +3,7 @@ extends "res://tests/wild/test_place_bodies_stand.gd"
 ## off and comes on foot; where the country has no such place one of its own wears it, and that is written.
 ##   FW1  whoever the day has there is there, of the land's people, dressed for the land
 ##   FW2  he walks up to one: the key speaks of him, E opens the place's card
-##   FW3  the hour goes on while he looks: he goes on foot to his next work and is never set down there
+##   FW3  the hour of his next work comes while the player looks: he goes there on foot, gets there, and is never set down there
 ##   FW4  at night nobody is out; next morning the same person is there again
 ##   FW5  F5, F9: the same person
 ##   FW6  one who died there is gone, today, tomorrow and after a load; the others are as they were
@@ -69,15 +69,28 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	await p.close_all()
 	_gate("FW2 " + kind, pr.ends_with("Speak with " + title) and card.contains(String(pl.wp.places[kind]["line"]).left(30)), "he is come up to and spoken to",
 		"%.1f m off, '%s'" % [v.player_actor.global_position.distance_to(to), pr])
-	# The hour goes on in small steps, as a clock does; his place is read at every look.
-	var spots := {}
+	# To shortly before his next spot; then the hour goes on in small steps, as a clock does, till he has turned to it, and stands
+	# still while he walks. His place is read at every look.
+	var hooks: Array = (pl.bodies.made_of(id)["hooks"] as Array).map(func(h: Dictionary) -> String: return String(h["kind"]))
+	var me: Dictionary = {}
+	for q: Dictionary in Folk.of({"id": id, "kind": kind, "key": pl.bodies.key, "day": ValleyPlaces.today(v), "culture": pl.bodies.rows[id]["culture"], "biome": pl.bodies.rows[id]["biome"]}):
+		if q["id"] == live:
+			me = q
+	var first := String(Folk.at_hour(me, 9.1, {}, hooks)["spot"])
+	var turns := 9.1
+	while turns < 22.0 and String(Folk.at_hour(me, turns, {}, hooks)["spot"]) in [first, ""]:
+		turns += 0.05
+	await _clock_to(p, turns - 0.2)
+	var goes_to := String(Folk.at_hour(me, turns + 0.02, {}, hooks)["spot"])
+	var aim: Vector3 = pl.bodies.hooks_of(id, goes_to)[0]["pos"] if goes_to != "" else Vector3.INF
 	var leap := 0.0
 	var walked := 0.0
 	var was := pl.bodies._people.pos_of(live)
-	for q in 400:
-		if q % 40 == 0:
+	var began := was
+	for q in 900:
+		if q % 40 == 0 and ValleyPlaces.hour(v) < turns + 0.02:
 			var ch: Object = v.session.chronicle
-			ch.call(&"run_to_tick", int(ch.call(&"now_tick")) + 14 if ch.has_method(&"now_tick") else p.chron() + 14)
+			ch.call(&"run_to_tick", int(ch.call(&"now_tick")) + 5 if ch.has_method(&"now_tick") else p.chron() + 5)
 		await p.frames(3)
 		if not pl.bodies._people.has_person(live):
 			break
@@ -85,8 +98,10 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 		leap = maxf(leap, now.distance_to(was))
 		walked += now.distance_to(was)
 		was = now
-		spots[pl.bodies._up[id]["folk"][live]["spot"]] = true
-	_gate("FW3 " + kind, leap < 0.6 and walked > 1.0 and spots.size() > 1, "he goes about his work on foot", "%.1f m walked, longest step %.2f m, spots %s" % [walked, leap, spots.keys()])
+		if walked > 0.5 and not pl.bodies._people.on_way(live):
+			break
+	_gate("FW3 " + kind, leap < 0.6 and walked > 1.0 and was.distance_to(aim) < 0.3, "he goes to his next work on foot and gets there",
+		"at %.2f from %s %s to %s %s: %.1f m walked, longest step %.2f m, ends %.2f m off" % [turns, first, began, goes_to, aim, walked, leap, was.distance_to(aim)])
 	await _clock_to(p, 2.0)
 	var night := pl.bodies.people_of(id).size()
 	await _clock_to(p, 9.1)

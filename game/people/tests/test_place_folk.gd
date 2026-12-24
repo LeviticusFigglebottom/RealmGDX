@@ -80,6 +80,7 @@ func _initialize() -> void:
 				odd.append("%s: no prop %s" % [c, r[4]])
 		if String(d["callings"][c].get("home", "")) == "":
 			odd.append(c + ": nobody knows where he sleeps")
+	_ok("PF4", PoiBodyStand.TALK_M == ResidentTalk.TALK_REACH_M, "one speaks to them from as far as in town")
 	for k: String in d["kinds"]:
 		for w: String in d["kinds"][k].get("live", []):
 			if not d["callings"].has(w):
