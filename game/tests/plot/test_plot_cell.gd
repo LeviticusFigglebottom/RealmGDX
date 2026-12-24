@@ -49,9 +49,12 @@ func _cell(seed_val: int) -> void:
 		for k in 6:                                     # the blow has a chance; this journey is of the one that fails: another hour, another throw
 			if k > 0:
 				print("     the seat was his: F9, and %d h later" % k)
+				await _frames(20)
+				await _close_cards()                    # the news of it stands open: F9 waits until it is closed
 				await _press(&"quick_load")
 				await _frames(30)
 				await _close_cards()
+				print("     back: in the plot %s, strike %.2f, day %d hour %d" % [str(_plot().get("in_plot")), float(_plot().get("strike", 0.0)), _tick() / 1440, _hour()])
 				desk = v.session.plot_desk()
 				for _h in k:
 					await _flagon("wait_hour")
@@ -151,7 +154,10 @@ func _ways_out(_was: int) -> void:
 				out = true
 				var far := Vector2(v.player_actor.global_position.x, v.player_actor.global_position.z).length()
 				_ok("ESCAPE", "out: he is past the last house, banished, and hunted", far > 70.0 and not lw.serving(0) and bool(_plot().outlaw) and lw.bounty(0) > 0, "%.0f m, %s" % [far, str(lw.record(0)).left(120)])
+				var cell_save := v.quick_save_base          # the border keeps a save of its own: the one in the cell is wanted again
+				v.quick_save_base = OS.get_user_data_dir().path_join("cell_border.rlmsav")
 				await _border(lw)
+				v.quick_save_base = cell_save
 		elif not caught:
 			caught = true
 			_ok("ESCAPE", "caught: half the purse, and more hours; it is not to be tried again", lw.serving(0) and _at_cell() and p.purse() == had - had / 2 and int(lw.sentence(0).hours) > 48 and String(_plot().sentence) == "prison" and _card_text().contains("looked at every bar"), "%d -> %d, %s" % [had, p.purse(), _card_text().left(300)])

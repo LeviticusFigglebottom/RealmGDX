@@ -534,6 +534,7 @@ folders) to a chunk.
 | `game/tools/audio/dump_loops.gd` | `none:tooling` | - | lane AU: decoded loops for the joint gauge, under the out folder; never player state |
 | `game/tools/audio/heard_gauge.gd` | `none:tooling` | - | lane AU: one JSON line a sound that a session plays, to the path given; never player state |
 | `game/tools/audio/heard_session.gd` | `none:tooling` | - | lane AU: the scenes' marks and recordings under the out folder; temp saves and prefs, never the player's |
+| `game/world/region/tools/plant_list.gd` | `none:tooling` | - | the list of Belorgard's plants at a commit, to the out= path given, to compare two commits; never player state |
 | `game/world/dungeons/db/tools/run_db_bots.gd` | `none:tooling` | - | proof bots, measured run: one JSON line a run to the --out file; never player state |
 | `game/world/dungeons/tools/write_blueprint_sums.gd` | `none:tooling` | - | writes the shipped room blueprints' proofs (theme data), run by a developer; never player state |
 | `game/people/creator/tools/capture_creator_game.gd` | `none:tooling` | - | P5 creator evidence: the capture log beside its frames; saves and prefs go to the folders given |
@@ -560,6 +561,7 @@ folders) to a chunk.
 | `game/tools/perf/visual_digest_probe.gd` | `none:tooling` | - | cloud D: digest of what the overworld draws; node lines as text to the path in `VISUAL_DIGEST_DUMP`, to compare two runs |
 | `game/tools/perf/settlement_draw_calls.gd` | `none:tooling` | - | cloud D: settlement views' draw calls by source, before and after, JSON report (docs/slice/b1/DRAW_CALLS.md section 10) |
 | `game/tools/perf/slow_frames.gd` | `none:tooling` | - | perf: who makes the slowest frames, CSV files (frames_<place>.csv) under its out= folder |
+| `game/tools/perf/long_ride.gd` | `none:tooling` | - | perf: the long ride's own numbers, to the file it is told |
 | `game/world/settlement/tools/tier_frames.gd` | `none:tooling` | - | worldgen: `dump=` writes the parts of a run's towns, for town_lab.gd to grow into the craft cache before pictures |
 | `game/world/settlement/tools/town_lab.gd` | `none:tooling` | - | worldgen: plans of real Chronicle places as JSON, for tools/worldgen/town_plan_draw.py |
 | `game/world/worldgen/tools/site_plans_dump.gd` | `none:tooling` | - | worldgen: a Chronicle's site plans as JSON (settlement/tests/site_plans.json) |

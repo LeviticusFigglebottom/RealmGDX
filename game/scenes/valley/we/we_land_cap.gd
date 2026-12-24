@@ -2,7 +2,8 @@ class_name WeLandCap
 extends Node3D
 ## Cloud WE: the weather of another land seen from outside it (ValleyOpenSky.ahead): a cap of voxel cloud over a wet or
 ## foggy land, low and white for fog, dark and tall for a storm, a yellow wall for blowing sand, a pale shimmer for heat.
-## One MultiMesh of soft boxes that fades in and out over a few seconds; it stands where that land lies.
+## One MultiMesh of soft boxes (we_land_cap.gdshader: the colour of the air at that hour, as thick as the eye looks through)
+## that fades in and out over a few seconds; it stands where that land lies.
 
 const BOXES := 90
 const SIZE_M := Vector2(230.0, 130.0)      # how wide it lies along x and z
@@ -17,7 +18,8 @@ var state := ""
 var shown := 0.0
 
 var _mm: MultiMeshInstance3D = null
-var _mat: StandardMaterial3D = null
+var _mat: ShaderMaterial = null
+var _tint := Color(1, 1, 1, 0)
 
 
 func put(at: Vector3, p_state: String) -> void:
@@ -30,7 +32,8 @@ func put(at: Vector3, p_state: String) -> void:
 	_build()
 	shown = 0.0
 	var l: Array = LOOK.get(state, LOOK["rain"])
-	_mat.albedo_color = Color(l[0] as Color, 0.0)
+	_tint = Color(l[0] as Color, 0.0)
+	_mat.set_shader_parameter(&"tint", _tint)
 	_mm.position.y = float(l[1])
 	_mm.scale = Vector3(1.0, float(l[2]) / 30.0, 1.0)
 
@@ -38,10 +41,8 @@ func put(at: Vector3, p_state: String) -> void:
 func _build() -> void:
 	if _mm != null:
 		return
-	_mat = StandardMaterial3D.new()
-	_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_mat.disable_receive_shadows = true
+	_mat = ShaderMaterial.new()
+	_mat.shader = load("res://scenes/valley/we/we_land_cap.gdshader")
 	var box := BoxMesh.new()
 	box.size = Vector3.ONE
 	box.material = _mat
@@ -67,4 +68,7 @@ func _process(dt: float) -> void:
 		return
 	shown = move_toward(shown, 0.0 if state == "" else 1.0, dt / FADE_S)
 	_mm.visible = shown > 0.0
-	_mat.albedo_color.a = shown * float((LOOK.get(state, LOOK["rain"]) as Array)[3]) if state != "" else minf(_mat.albedo_color.a, shown)
+	var a := shown * float((LOOK.get(state, LOOK["rain"]) as Array)[3]) if state != "" else minf(_tint.a, shown)
+	if a != _tint.a:
+		_tint.a = a
+		_mat.set_shader_parameter(&"tint", _tint)

@@ -172,39 +172,40 @@ func _talk_and_rest(v: LivingValley, ws: WaysideLife, rum: FakeRumours) -> void:
 	_gate("WJ6", rum.told.size() == told0 + 1 and String(ws.last_outcome.get("line", "")).contains("mill") and String((rum.told[-1] as Dictionary).get("kind", "")) != "",
 		"asking them: the rumours provider is asked to tell (as a %s)" % String((rum.told[-1] as Dictionary).get("kind", "")) if rum.told.size() > told0 else "asking them", String(ws.last_outcome.get("line", "")))
 	# Rest at a camp (the nearest one), hurt first. Camps are lit at night: if none is out now, look at a later hour.
-	# Who sits there sits for a while only: a camp that broke up while he was on the way is no camp to rest at, and the nearest that
-	# burns then is walked to instead, as with the first scene above.
 	var pinned: Dictionary = (v.get_meta(&"wayside_facts", {}) as Dictionary).duplicate()
 	pinned["sky_asks"] = ""                             # a dry evening: in the rain they pack up and go (WE, WeatherActs.shelter)
 	v.set_meta(&"wayside_facts", pinned)
-	var camp := {}
-	for _try in 4:
+	var camp := _scene_of_kind(v, ws, ["camp"])
+	for h: float in [21.5, 23.5, 1.5, 3.5]:
+		if not camp.is_empty():
+			break
+		v.set_meta(&"wayside_facts", {"season": "summer", "war": 0.0, "fair": false, "condemned": [], "hour": h, "sky_asks": ""})
 		camp = _scene_of_kind(v, ws, ["camp"])
-		for h: float in [21.5, 23.5, 1.5, 3.5]:
-			if not camp.is_empty():
-				break
-			v.set_meta(&"wayside_facts", {"season": "summer", "war": 0.0, "fair": false, "condemned": [], "hour": h, "sky_asks": ""})
-			camp = _scene_of_kind(v, ws, ["camp"])
-		if camp.is_empty():
-			break
-		await LJ.walk_to(self, v, LJ.ground(v, Vector3((camp["pos"] as Vector2).x, 0, (camp["pos"] as Vector2).y)), 1.8)
-		if not ws.scene_by_id(v, String(camp["id"])).is_empty():
-			break
-		print("INFO the camp had broken up before he came")
 	if camp.is_empty():
 		_gate("WJ7", false, "a camp to rest at")
 		return
-	for _f in 6:                                      # he stops by the fire: who only walks past it is not asked (RoadQuiet, as at WJ4)
+	for _try in 3:                                      # the scenes of the road change every two hours: one whose spell ended on his way is gone
+		await LJ.walk_to(self, v, LJ.ground(v, Vector3((camp["pos"] as Vector2).x, 0, (camp["pos"] as Vector2).y)), 1.8)
+		await physics_frame
+		if not ws.scene_by_id(v, String(camp["id"])).is_empty():
+			break
+		print("INFO the camp's spell ended on the way (hour %.2f); walking to the nearest one now" % float(ws.world_facts(v)["hour"]))
+		var next := _scene_of_kind(v, ws, ["camp"])
+		if next.is_empty():                             # none is out in this spell: the evening's, as above
+			v.set_meta(&"wayside_facts", {"season": "summer", "war": 0.0, "fair": false, "condemned": [], "hour": 21.5, "sky_asks": ""})
+			next = _scene_of_kind(v, ws, ["camp"])
+		if not next.is_empty():
+			camp = next
+	for _f in 6:                                      # as at WJ4: who stands is asked, who walks past is not
 		await process_frame
+	var me := v.player_actor.global_position
+	print("INFO at the camp: '%s', %.1f m from it, it is there %s, hour %.2f, sky asks '%s', mounted %s" % [LJ.prompt(v), Vector2(me.x, me.z).distance_to(camp["pos"]), not ws.scene_by_id(v, String(camp["id"])).is_empty(),
+		float(ws.world_facts(v)["hour"]), str(ws.world_facts(v).get("sky_asks", "")), ValleyMounts.of(v) != null and ValleyMounts.of(v).is_mounted(v.local_slot)])
 	var vt := v.player_actor.vitals
 	vt.hp = vt.max_hp * 0.4
 	var hour0 := v.atmosphere_rig.get_hour() if v.atmosphere_rig != null else -1.0
 	var tick0 := int(v.session.chronicle.get_tick())
-	var offered := LJ.prompt(v)
-	var fight := ValleyKeyGate.fight_on(v)
-	var gone := ws.scene_by_id(v, String(camp["id"])).is_empty()
 	await LJ.press(self, v, &"interact")
-	var there := LJ.card_ids(v)
 	var ok := LJ.press_card(v, "rest")
 	for _i in 3:
 		await process_frame
@@ -212,8 +213,7 @@ func _talk_and_rest(v: LivingValley, ws: WaysideLife, rum: FakeRumours) -> void:
 	var hour1 := v.atmosphere_rig.get_hour() if v.atmosphere_rig != null else -1.0
 	_gate("WJ7", ok and int(out.get("minutes", 0)) == 60 and vt.hp > vt.max_hp * 0.55 and int(v.session.chronicle.get_tick()) >= tick0 + 60
 		and absf(fposmod(hour1 - hour0, 24.0) - 1.0) < 0.1, "resting at the camp: an hour passes (the sky with it) and hurts mend",
-		"%d min, hp %.0f/%.0f, sky %.2f -> %.2f; the HUD '%s', the card %s, he %.1f m off, a fight %s" % [int(out.get("minutes", 0)), vt.hp, vt.max_hp, hour0, hour1, offered, str(there),
-			Vector2(v.player_actor.global_position.x, v.player_actor.global_position.z).distance_to(camp["pos"]), "no" if fight == &"" else "with " + String(fight)] + (", the scene is gone" if gone else ""))
+		"%d min, hp %.0f/%.0f, sky %.2f -> %.2f" % [int(out.get("minutes", 0)), vt.hp, vt.max_hp, hour0, hour1])
 	await LJ.press(self, v, &"interact")
 	var camp2 := ws.scene_by_id(v, String(camp["id"]))
 	if not camp2.is_empty() and "rest" in Array(LJ.card_ids(v)):

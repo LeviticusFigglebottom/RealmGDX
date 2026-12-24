@@ -282,7 +282,7 @@ func _build_row(a: Dictionary) -> void:
 	cgap.custom_minimum_size = Vector2(CLEAR_W, 0)
 	cgap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(cgap)
-	var pb := _button("Pad_" + aid, "", 210.0)   # the widest binding, so that the columns stand in line
+	var pb := _button("Pad_" + aid, "", 130.0)
 	pb.pressed.connect(_begin_capture.bind(aid, "pad", pb))
 	row.add_child(pb)
 	rec["key"] = kb

@@ -261,6 +261,10 @@ func _one(p: Variant, pl: ValleyPlaces, vm: ValleyMounts, r: Dictionary) -> void
 	# The horse, set down beside him 45 m off; E up, W there, E down.
 	await _stand_near(p, at, yaw, off_m)
 	var hb := vm.body(v.local_slot)
+	var keep := vm.keep_of(v.local_slot)                  # fed and shod: unfed for a week she walks home to her stall (lane N), and this walk goes from night to night
+	if not keep.is_empty():
+		keep["belly"] = 100
+		keep["fed"] = int(keep["day"])
 	var me: Vector3 = v.player_actor.global_position
 	var side := Vector3(cos(yaw), 0, -sin(yaw)) * 1.5
 	hb.place(Vector3(me.x + side.x, v.world.ground_y_at(me.x + side.x, me.z + side.z), me.z + side.z), yaw + PI)

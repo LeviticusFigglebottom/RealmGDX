@@ -35,6 +35,9 @@ const CRISIS_SEED := 6
 var part := "fire"        # "fire", "unrest" or "over": the two files that extend this one set it
 
 
+var burning: Dictionary = {}            # the town whose fire is kept burning while its matter is lived
+
+
 func _entry_of(sid: String) -> Dictionary:
 	for e: Dictionary in tl.towns(v):
 		if String((e["town"] as Dictionary)["sid"]) == sid:
@@ -48,13 +51,27 @@ func _to_morning(inn: Dictionary) -> bool:
 	for _i in 4:
 		var n := 0
 		while tl.no_bed(v) != "" and n < 400:   # beds are let from dusk: until then the player waits about, no keys
-			await D.frames(120)
+			ValleyOrientation.pass_minutes(v, 30)
+			await D.frames(20)
 			n += 1
 		await _wait_open(inn)
 		await _sleep(inn)
 		if TownLife.now_min(v) > t0 + 60.0 and TownLife.hour_of(v) >= 5.5 and TownLife.hour_of(v) < 12.0:
 			return true
 	return false
+
+
+## Until the door is open, by the hour as "Pass the time" does it: a house may keep its rest day, and to stand a day out frame
+## by frame took this suite three quarters of an hour. The fire burns on meanwhile (_burns_on).
+func _wait_open(b: Dictionary) -> bool:
+	for _h in 40:
+		if tl.is_open_now(v, b):
+			break
+		ValleyOrientation.pass_minutes(v, 60)
+		await D.frames(20)
+	if not burning.is_empty():
+		_burns_on(String(burning["sid"]), burning["e"], burning["need"])
+	return tl.is_open_now(v, b)
 
 
 func _walk_to(e: Dictionary) -> void:
@@ -250,8 +267,8 @@ func _live(e: Dictionary, inn: Dictionary, other: Dictionary) -> void:
 		await _save_and_load(sid)
 		await _crisis_over(_entry_of(sid), who, on_id)
 		return
+	burning = {"sid": sid, "e": e, "need": need}
 	var ok2 := await _to_morning(inn)
-	_burns_on(sid, e, need)
 	# ---- day 2: the choice that costs coin
 	var want := ""
 	for c: Dictionary in ((TownMatter.matter(on_id)["step"] as Dictionary)["choices"] as Array):
@@ -262,7 +279,6 @@ func _live(e: Dictionary, inn: Dictionary, other: Dictionary) -> void:
 	_gate("CM5", ok2 and bool(c1["ok"]) and int(c1["cost"]) > 0, "day %d: %s asks something, and it costs the %d it says" % [TownLife.today(v), who["stepper"]["name"], c1["cost"]],
 		"paid %d; %s" % [c1["paid"], String(c1["asked"]).left(120)])
 	var ok3 := await _to_morning(inn)
-	_burns_on(sid, e, need)
 	# ---- day 3
 	await _walk_to(e)
 	var f1 := await _finish(e, who, want)

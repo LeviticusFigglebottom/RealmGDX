@@ -121,6 +121,10 @@ func _waystone_card() -> Dictionary:
 func _open_waystone(ws: Dictionary) -> Dictionary:
 	var c := {}
 	for _i in 3:
+		# Where the stone stands now: on ground built anew it is set a few metres off, after the survey has looked.
+		for r: Dictionary in ValleyWaystoneStones.find(p.v).placed.values():
+			if String(r["mech"]) == ValleyRoadTravel.TRAVEL_WAYSTONE:
+				ws = ws.merged({"at": r["pos"], "stand": r["use"]}, true)
 		await p.go_to_point(ws)
 		await p.press(&"interact")
 		await p.frames(4)
