@@ -113,3 +113,4 @@
 - 2026-12-24 20:22 UTC: **claude/cloud-db-hands 1ea49abc: all puzzles by hand are green on ONE sha** (1224_191304: pure, s1_ to s12_, the six places by name; 19 parts, 0 SCRIPT ERROR), test_db_bosses_e2e too. Still to come: test_db_bots, test_foes_come, test_db_posts_e2e, test_delve_e2e (the last two were killed for memory once, no verdict). claude/look-ground 3144d7e6: GT8's five suites green. Then claude/prod-words-whole and claude/prod-cave-walls. 1224_201330_dungeons is free.
 - heartbeat 2026-12-24 20:28 UTC: running h3.test_db_bots h3.test_db_posts_e2e; 27 parts waiting
 - heartbeat 2026-12-24 20:43 UTC: running v2.build_3 v2.build_4 v2.test_site_kept w1.test_room_blueprints; 19 parts waiting
+- heartbeat 2026-12-24 21:00 UTC: running e1.test_site_puzzles q2.test_country_holds v2.test_site_kept; 15 parts waiting
