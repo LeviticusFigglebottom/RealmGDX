@@ -320,5 +320,20 @@
    "price_bp": 12500,
    "stock_bp": 7000
   }
+ },
+ "rare": {
+  "id": "red_pomegranate",
+  "words": "a pomegranate, whole",
+  "price": 32,
+  "qty": [
+   1,
+   1
+  ],
+  "use": {
+   "eat": {
+    "nutrition": 30.0
+   },
+   "heal": 1.0
+  }
  }
 }

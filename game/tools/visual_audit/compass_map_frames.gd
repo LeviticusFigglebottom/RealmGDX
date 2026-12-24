@@ -154,6 +154,10 @@ func _country(v: LivingValley) -> void:
 	host.close()
 	var near := _flat(Book.provider(v).country_list[1]["pos"])
 	await _go(v, near + Vector2(70, 40), near, 1.5)
+	var firm := Time.get_ticks_msec() + 90000
+	while bool(v.world.call(&"is_held", v.player_actor)) and Time.get_ticks_msec() < firm:      # the travel card is up until the ground is
+		await process_frame
+	await _seconds(4.0)
 	await _shoot("n8_compass_out_there", 4)
 	var pl := Book.provider(v)
 	for r: Dictionary in pl.country_list:              # how long the page takes with every place known

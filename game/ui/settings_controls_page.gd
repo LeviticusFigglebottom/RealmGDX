@@ -49,7 +49,7 @@ const COL_KEYS_W := 124.0
 const CLEAR_W := 62.0
 const MODE_W := 80.0
 const RESET_W := 84.0
-const COL_PAD_W := 210.0
+const COL_PAD_W := 130.0
 const MODIFIER_TOKENS := ["KEY_SHIFT", "KEY_CTRL", "KEY_ALT", "KEY_META"]
 
 var binder: InputBinder = null
@@ -287,7 +287,11 @@ func _build_row(a: Dictionary) -> void:
 	cb.pressed.connect(_clear_second.bind(aid))
 	_tells(cb, func() -> String: return "Take the second key off.")
 	row.add_child(cb)
-	var pb := _button("Pad_" + aid, "", COL_PAD_W)   # the widest binding, so that the columns stand in line
+	var cgap := Control.new()
+	cgap.custom_minimum_size = Vector2(CLEAR_W, 0)
+	cgap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(cgap)
+	var pb := _button("Pad_" + aid, "", 130.0)
 	pb.pressed.connect(_begin_capture.bind(aid, "pad", pb))
 	row.add_child(pb)
 	_tells(pb, about)

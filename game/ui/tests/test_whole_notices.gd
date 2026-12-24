@@ -6,7 +6,7 @@ extends SceneTree
 ##   godot --headless --path game --script res://ui/tests/test_whole_notices.gd
 
 const U := preload("res://people/tests/t_util.gd")
-const LONG := "The reeve has written your name beside the sluice: whoever opens it before the barley is in pays for the field that drowns, and he means to stand by the wheel himself until the last cart has gone up to the granary under its cloth."
+const LONG := "The reeve has written your name beside the sluice: whoever opens it before the barley is in pays for the field that drowns, and he means to stand by the wheel himself until the last cart has gone up to the granary under its cloth, whatever the miller has to say about his wheel and whoever is sent to ask for it."
 const OTHER := "Marta Quillfeather says the hayloft over the stable is dry, the ladder is sound, and nobody has asked for it since the drovers went home."
 
 var u: Object

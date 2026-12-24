@@ -322,12 +322,19 @@ func _lay_out() -> Array[Dictionary]:
 	elif not hero.is_empty():                         # he has looked away from himself: which way he is, at the edge
 		var to_him := to_canvas(hero["at"]) - size * 0.5
 		var room := (size * 0.5 - Vector2.ONE * 26.0 * k)
-		want.append({"what": "hero_off", "at": size * 0.5 + to_him * minf(room.x / maxf(absf(to_him.x), 0.001), room.y / maxf(absf(to_him.y), 0.001)), "h": 17.0 * k,
+		var edge_at := size * 0.5 + to_him * minf(room.x / maxf(absf(to_him.x), 0.001), room.y / maxf(absf(to_him.y), 0.001))
+		want.append({"what": "hero_off", "at": _beside(edge_at, 17.0 * k, taken), "h": 17.0 * k,
 			"text": String(words.get("you", "")), "id": 0, "rank": -3, "dir": to_him.normalized()})
 	if not goal.is_empty():
 		var g := to_canvas(goal["at"])
 		var inside := sheet.grow(-6.0)
-		want.append({"what": "goal", "at": g.clamp(inside.position + Vector2(14, 34) * k, inside.end - Vector2(14, 8) * k), "h": 27.0 * k,
+		var pin_at := g.clamp(inside.position + Vector2(14, 34) * k, inside.end - Vector2(14, 8) * k)
+		if not inside.has_point(g):                   # held at the edge: beside the scale and the arrow to him, not on them
+			var by: Array[Rect2] = taken.duplicate()
+			if not want.is_empty():
+				by.append(Rect2((want[0]["at"] as Vector2) - Vector2.ONE * 19.0 * k, Vector2.ONE * 38.0 * k))
+			pin_at = _beside(pin_at - Vector2(0, 14) * k, 16.0 * k, by) + Vector2(0, 14) * k
+		want.append({"what": "goal", "at": pin_at, "h": 27.0 * k,
 			"text": String(goal.get("title", "")), "id": 0, "rank": -2, "off": not inside.has_point(g), "dir": (g - inside.get_center()).normalized()})
 	for p: Dictionary in pins:
 		var pp := to_canvas(p["at"])
@@ -621,6 +628,14 @@ func _piece(tex: Texture2D, r: Rect2, uv: Array[Vector2], col: Array[Color]) -> 
 	for q: Vector2 in uv:
 		pts.append(to_canvas(r.position + q * r.size))
 	_sheet.draw_polygon(pts, PackedColorArray(col), PackedVector2Array(uv), tex)
+
+
+## An arrow at the edge stands off the rose, the scale and whatever else is `taken`: over it, where the edge runs on.
+static func _beside(at: Vector2, h: float, taken: Array[Rect2]) -> Vector2:
+	for r: Rect2 in taken:
+		if r.intersects(Rect2(at - Vector2.ONE * h, Vector2.ONE * h * 2.0)):
+			at.y = r.position.y - h - 1.0
+	return at
 
 
 func _rose_rect() -> Rect2:

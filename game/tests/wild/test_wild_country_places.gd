@@ -233,11 +233,11 @@ func approach(p: Variant, at: Vector3, reach: float) -> float:
 	var stand := clampf(reach - 3.0, 2.0, 8.0)
 	var to := at + Vector3(away.normalized().x, 0.0, away.normalized().y) * stand if away.length() > stand else me
 	await ground_ready(p, me, to)
-	var left: float = await p.walk_keys(to, 1.5, 60.0, true)
+	var left: float = await p.walk_keys(to, 1.5, maxf(60.0, away.length() / 3.0), true)      # (the last place may lie 380 m off: a minute is too short for that)
 	if left > 1.5 and left < 25.0:
 		await p.go(to, 1.5)
 	p.look_at(at)
-	await p.frames(12)
+	await p.frames(24)                  # he slows, stands, and the everyday has its words (RoadQuiet.still_s)
 	var now: Vector3 = v.player_actor.global_position
 	return Vector2(at.x - now.x, at.z - now.z).length()
 

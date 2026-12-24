@@ -41,6 +41,8 @@ func _rebind() -> void:
 	var s: Object = host.get("session")
 	var m9: Object = s.get("m9_world") if s != null else null
 	var led: ItemLedger = m9.get("item_ledger") as ItemLedger if m9 != null else null
+	if led != null and not led.now_fn.is_valid():
+		led.now_fn = Callable(s, &"_current_chronicle_tick")     # cloud W: the pages ask how a dish keeps
 	if led != null and (gear == null or gear.ledger != led):
 		gear = PlayerGear.of(s, slot)
 		_rev = -1
@@ -253,7 +255,11 @@ func _body_uses(r: Dictionary) -> void:
 	var words := {"eat": "You eat: %s.", "drink": "You drink: %s.", "bind": "You bind your wounds with a %s.", "whet": "You whet the edge."}
 	var w := String(words.get(String(r.get("use", "")), ""))
 	if w != "":
-		_say(w % String(r.get("title", "")).to_lower() if w.contains("%s") else w)
+		var line := w % String(r.get("title", "")).to_lower() if w.contains("%s") else w
+		if String(r.get("meal_line", "")) != "":       # cloud W: a cooked dish says what it does for him, and does it now
+			line += " " + String(r["meal_line"])
+			ValleyNeeds.of(host).after_meal(slot)
+		_say(line)
 
 
 func _say(line: String) -> void:

@@ -162,6 +162,8 @@ static func places(lv: Node, slot: int, sites: Array) -> Array[Dictionary]:
 		if marks.has(l[0]):
 			var p: Vector3 = marks[l[0]]
 			var same := wild.find_custom(func(r: Dictionary) -> bool: return float(r["area"]) == 0.0 and (r["at"] as Vector2).distance_to(Vector2(p.x, p.z)) < SAME_SPOT_M)
+			if String(l[1]) != "":
+				same = -1                                   # the inn and the smithy are themselves
 			if same >= 0 and bool(wild[same]["known"]):
 				continue                                    # the place says more than the landmark
 			if same >= 0:
@@ -169,6 +171,7 @@ static func places(lv: Node, slot: int, sites: Array) -> Array[Dictionary]:
 			out.append({"id": LANDMARK_ID0 + i, "name": words("place." + String(l[0])), "at": Vector2(p.x, p.z), "kind": "landmark", "sign": String(l[1]), "rank": int(l[2]),
 				"known": mk.is_revealed(slot, p.x, p.z), "crisis": false})
 	out.append_array(wild)
+	out.append_array(PlaceBook.calls(lv, slot))
 	return out
 
 

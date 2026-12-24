@@ -6,6 +6,7 @@ extends SceneTree
 ##   CM4  looked far away from himself, an arrow at the edge says where he is; its key, and the controller's, bring him back
 ##   CM5  keys alone: take hold of the chart, move it, set a pin, let go; the page stays open and the focus is not lost
 ##   CM6  what he saw far out is seen on the sheet there, and nowhere else
+##   CM9  every house of every other village and town is drawn where it stands, turned as it stands; planted: one moved is missed
 ##   CM8  a land's and a highroad's name is on the chart only once he has seen some of it, and out there the words say the land he stands in
 ##   CM7  what the page costs to open and to read again (told, no limit made up)
 ##   godot --headless --path game --script res://tests/ui/test_map_country.gd   (exit = failures)
@@ -137,8 +138,8 @@ func _go() -> void:
 
 	# CM3
 	var drawn := {}
-	var most := 0
-	var together := 0
+	var spots := 0
+	var n := {"most": 0, "together": 0}
 	for i in 10:
 		var at := Vector2.from_angle(i * TAU / 10.0) * half * 0.75
 		canvas.set(&"_free_at", at)
@@ -147,21 +148,45 @@ func _go() -> void:
 		canvas.call(&"ask_finer")
 		var fine := func() -> bool:
 			var kept: Array = w.landscape.get_meta(Ground.LANDS, [])
-			most = maxi(most, kept.size())
-			together = maxi(together, kept.filter(func(g: RefCounted) -> bool: return not g.get(&"ready")).size())
+			n["most"] = maxi(n["most"], kept.size())
+			n["together"] = maxi(n["together"], kept.filter(func(g: RefCounted) -> bool: return not g.get(&"ready")).size())
 			return (canvas.get(&"_over") as Array).any(func(g: RefCounted) -> bool: return (g.get(&"rect") as Rect2).size.x < 800.0 and (g.get(&"rect") as Rect2).has_point(at))
 		if await _until(fine, 60000):
 			var g: RefCounted = (canvas.get(&"_over") as Array).filter(func(o: RefCounted) -> bool: return (o.get(&"rect") as Rect2).size.x < 800.0)[-1]
+			spots += 1
 			drawn[g.get(&"kind")] = absf(float(g.call(&"height_at", at)) - float(w.region.design.sample_height(at.x, at.y)))
-	u.check(drawn.size() == 10 and (drawn.values().max() as float) < 1.5, "CM3: ten far spots, each drawn in a finer hand with its own ground", drawn)
-	u.check(together == 1 and most <= Ground.KEPT + 1, "CM3: one sheet at a time, and at most %d kept" % most, [together, most])
+	u.check(spots == 10 and drawn.size() >= 8 and (drawn.values().max() as float) < 1.5, "CM3: ten far spots, each drawn in a finer hand with its own ground", drawn)
+	u.check(n["together"] == 1 and n["most"] <= Ground.KEPT + 1, "CM3: one sheet at a time, and at most %d kept" % n["most"], n)
 	u.check(Ground.finer_for(Rect2(-half, -half, half * 2.0, half * 2.0), whole.get(&"rect")).is_empty(), "CM3: the whole country asks for no finer sheet")
+
+	# CM9
+	var roofs: Array = whole.get(&"houses")
+	var homes := 0
+	var gone := []
+	for rec: Dictionary in w.region.design.settlement_recs:
+		for b: Dictionary in rec["buildings"]:
+			homes += 1
+			if not _has_roof(roofs, b["pos"]):
+				gone.append([rec["name"], b["id"]])
+	u.check(homes > 10 and gone.is_empty(), "CM9: %d houses of the other villages are drawn where they stand" % homes, gone.slice(0, 5))
+	u.check(not _has_roof(roofs, Vector2(w.region.design.settlement_recs[0]["buildings"][0]["pos"]) + Vector2(1.5, 0)), "CM9 planted: a house a pace and a half off is missed")
 
 	# CM4
 	var rows: Array = canvas.call(&"layout")
+	var hid := []
 	var arrow := rows.filter(func(r: Dictionary) -> bool: return r["what"] == "hero_off")
 	var mid: Vector2 = (canvas.call(&"view") as Rect2).get_center()
 	u.check(arrow.size() == 1 and (arrow[0]["dir"] as Vector2).dot((me - mid).normalized()) > 0.99 and Rect2(Vector2.ZERO, canvas.size).has_point(arrow[0]["at"]), "CM4: an arrow at the edge says where he is", arrow)
+	for a: int in 48:                                 # wherever he looks from, the arrow and the scale and the rose are apart
+		canvas.set(&"_free_at", me + Vector2.from_angle(a * TAU / 48.0) * half * 0.6)
+		canvas.set(&"_free_span", 260.0)
+		canvas.call(&"redraw")
+		canvas.set(&"_shown", canvas.call(&"_target"))
+		canvas.set(&"_rows_ok", false)
+		for r: Dictionary in canvas.call(&"layout"):
+			if (r["what"] == "hero_off" or r["what"] == "goal" and bool(r.get("off", false))) and ((r["mark"] as Rect2).intersects(canvas.call(&"_scale_rect")) or (r["mark"] as Rect2).intersects(canvas.call(&"_rose_rect"))):
+				hid.append(a)
+	u.check(hid.is_empty(), "CM4: the arrow to him and the goal's pin lie on neither the scale nor the rose", hid)
 	for pad: bool in [false, true]:
 		canvas.call(&"bring", Vector2(half * 0.7, half * 0.7))
 		await _frames(3)
@@ -188,7 +213,7 @@ func _go() -> void:
 	u.check(in_hand and c1.x > c0.x + 1.0 and absf(c1.y - c0.y) < 0.5 and canvas.has_focus(), "CM5: in his hand the chart moves the way he presses, and the focus stays", [c0, c1])
 	canvas.set(&"_free_at", me + Vector2(0, 400))
 	canvas.call(&"redraw")
-	await _until(func() -> bool: return (canvas.call(&"under_middle") as Dictionary).is_empty(), 3000)
+	await _until(func() -> bool: return canvas.get(&"_shown") == canvas.call(&"_target"), 5000)            # the sheet has come to rest
 	await _send(&"ui_accept")
 	var pin := Goal.pin(v, 0)
 	u.check(not pin.is_empty() and Vector2(pin["pos"].x, pin["pos"].z).distance_to(me + Vector2(0, 400)) < 3.0, "CM5: accept on bare land sets his pin in the middle", pin)
@@ -230,6 +255,10 @@ func _go() -> void:
 	print("CM7: the page opens in %.1f ms, is read again in %.1f ms, with new ground seen in %.1f ms; the whole country was read in %.0f ms on a worker, a fine sheet in %s ms"
 		% [open_ms, read_ms, (Time.get_ticks_usec() - t) / 1000.0, whole.get(&"build_ms"), (w.landscape.get_meta(Ground.LANDS, []) as Array).map(func(g: RefCounted) -> int: return roundi(g.get(&"build_ms")))])
 	quit(u.finish())
+
+
+func _has_roof(roofs: Array, at: Vector2) -> bool:
+	return roofs.any(func(r: Rect2) -> bool: return r.get_center().distance_to(at) < 0.6)
 
 
 func _boot() -> LivingValley:

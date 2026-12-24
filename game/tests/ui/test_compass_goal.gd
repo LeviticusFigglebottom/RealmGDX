@@ -348,17 +348,19 @@ func _go() -> void:
 		and Goal.pin(v, 1).is_empty() and _off_deg(_look(), resident.pos) <= NEAR_DEG, "CG10: each slot its own quest, mark and pin")
 
 	# CG11
+	ql.pin_quest(0, "t_nowhere")      # a quest without a place: a banner within 14 m of the forge would stand for its sign
 	var fog: Dictionary = mk.slot(0)
 	var blank := PackedByteArray()
 	blank.resize(MapKnowledge.FOG_BYTES)
 	fog["fog"] = blank
 	_look()
-	var none: int = (ribbon.get(&"landmarks") as Array).size()
+	var own := func(d: Dictionary) -> bool: return d["kind"] != "wild"       # a wild place he was told of may be there; test_place_book has those
+	var none: int = (ribbon.get(&"landmarks") as Array).filter(own).size()
 	mk.reveal(0, v.world.smithy_pos, 20.0)
 	_look()
-	var some: Array = ribbon.get(&"landmarks")
+	var some: Array = (ribbon.get(&"landmarks") as Array).filter(own)
 	u.check(none == 0 and some.size() >= 1 and some.any(func(d: Dictionary) -> bool: return d["kind"] == "craft"),
-		"CG11: no sign of a place he has not found; the forge once he has", some)
+		"CG11: no sign of a place he has not found; the forge once he has", [none, some, v.world.smithy_pos, v.world.anchors.get("smithy_yard"), v.hud.get(&"goal")])
 
 	# CG12: one goal, told once
 	OrientationLine.of(v.session).set_card_hidden(0, false)

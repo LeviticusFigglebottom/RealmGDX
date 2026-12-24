@@ -424,6 +424,28 @@ func _make_blank_family_state(fam: String) -> Dictionary:
 	}
 
 
+## What a post teaches a family whose last state is `fstate`: {xp, reason}; reason "" when nothing held it back.
+func _dummy_gain(fstate: Dictionary, base_xp_f: float) -> Dictionary:
+	var dummy_xp_so_far := int(fstate["dummy_xp_gained"])
+	if int(fstate["level"]) >= DUMMY_MAX_LEVEL:
+		return {"xp": 0, "reason": "dummy_level_cap_reached"}
+	if dummy_xp_so_far >= DUMMY_XP_CAP:
+		return {"xp": 0, "reason": "dummy_xp_cap_reached"}
+	var dim := 1.0 / (1.0 + 0.55 * float(int(fstate["dummy_uses"])))
+	var raw_dummy := maxi(0, int(floor(base_xp_f * 0.65 * skill_rate * dim)))
+	var max_xp_for_cap_lvl := maxi(0, total_xp_for_level(DUMMY_MAX_LEVEL) - int(fstate["xp"]))
+	var gain := mini(raw_dummy, mini(DUMMY_XP_CAP - dummy_xp_so_far, max_xp_for_cap_lvl))
+	return {"xp": gain, "reason": "dummy_diminished_or_capped" if gain <= 0 or gain < raw_dummy else ""}
+
+
+## Whether a post would still teach `player_slot` something of `family` by `action`: asked before the work, so that a
+## button can say so (ValleyActivityStations, the pell).
+func post_teaches(player_slot: int, family: String, action: String) -> bool:
+	if not _slots.has(player_slot) or not CANONICAL_FAMILIES.has(family) or not ACTION_BASE_XP.has(action):
+		return false
+	return int(_dummy_gain((_slots[player_slot]["skills"] as Dictionary)[family], float(ACTION_BASE_XP[action]))["xp"]) > 0
+
+
 ## Record live combat use and accrue XP monotonically with anti-cheese dummy diminishing returns.
 func record_combat_use(player_slot: int, weapon_or_family: String, action: String, opts: Dictionary = {}) -> Dictionary:
 	if not _data_loaded:
@@ -483,29 +505,12 @@ func record_combat_use(player_slot: int, weapon_or_family: String, action: Strin
 	var cap_reason := ""
 
 	if is_dummy:
-		var hits_so_far := int(fstate["dummy_uses"])
-		var dummy_xp_so_far := int(fstate["dummy_xp_gained"])
-		if prev_level >= DUMMY_MAX_LEVEL:
-			anti_cheese_capped = true
-			cap_reason = "dummy_level_cap_reached"
-			xp_gain = 0
-		elif dummy_xp_so_far >= DUMMY_XP_CAP:
-			anti_cheese_capped = true
-			cap_reason = "dummy_xp_cap_reached"
-			xp_gain = 0
-		else:
-			var dim := 1.0 / (1.0 + 0.55 * float(hits_so_far))
-			var raw_dummy := int(floor(base_xp_f * 0.65 * skill_rate * dim))
-			if raw_dummy < 0:
-				raw_dummy = 0
-			var room_xp := DUMMY_XP_CAP - dummy_xp_so_far
-			var max_xp_for_cap_lvl := maxi(0, total_xp_for_level(DUMMY_MAX_LEVEL) - prev_xp)
-			xp_gain = mini(raw_dummy, mini(room_xp, max_xp_for_cap_lvl))
-			if xp_gain <= 0 or xp_gain < raw_dummy:
-				anti_cheese_capped = true
-				cap_reason = "dummy_diminished_or_capped"
-		fstate["dummy_uses"] = hits_so_far + 1
-		fstate["dummy_xp_gained"] = dummy_xp_so_far + xp_gain
+		var dg := _dummy_gain(fstate, base_xp_f)
+		xp_gain = int(dg["xp"])
+		cap_reason = String(dg["reason"])
+		anti_cheese_capped = cap_reason != ""
+		fstate["dummy_uses"] = int(fstate["dummy_uses"]) + 1
+		fstate["dummy_xp_gained"] = int(fstate["dummy_xp_gained"]) + xp_gain
 	else:
 		var risk_m := float(TARGET_RISK_MULT[target_kind])
 		xp_gain = maxi(1, int(round(base_xp_f * risk_m * threat_mult * skill_rate)))

@@ -122,22 +122,44 @@ func _stand(lv: LivingValley, p: Vector3, face_to: Vector3 = Vector3.INF) -> voi
 		lv.player_actor.rotation.y = lv.player_actor.face_yaw
 
 
-func _rest_point(lv: LivingValley) -> Vector3:
-	var e := FlagonDoor.of(lv).entry()
-	return (e["door"] as Vector3) + (e["out_dir"] as Vector3) * 2.4       # under the rest's words: no words, no act
-
-
 ## A night's rest at the Flagon: stand by its door (not in the doorway), press the interact key and answer the inn's card
 ## as a player does (by day wait for dusk in the common room, then the room: lane N time, one sleep a night).
 func _rest(lv: LivingValley) -> int:
 	var vf := ValleyFamily.of(lv)
 	var d0 := vf.day()
-	_stand(lv, _rest_point(lv), FlagonDoor.of(lv).entry()["door"] as Vector3)
-	await _frames(2)
+	# Only under the rest's own words: with the door's ("Enter the Sunken Flagon") the key walks him in, and from then on he
+	# is in the common room while this test sets his body down outside, where no key of his does anything.
+	if not await LJ.stand_for_rest(self, lv):
+		print("  rest: the room was never offered, '%s'" % lv.interact_prompt())
+		return 0
 	await _press(&"interact")
 	await LJ.answer_inn(self, lv)      # the Flagon asks: by day "until dusk" first, then the room
 	await _frames(6)
+	await _answer_morning(lv)
 	return vf.day() - d0
+
+
+## What stands open when he wakes (a caller at the door, a card of the town's), read and answered plainly; what stays open
+## in spite of that is named, for then no key of his does anything any more.
+func _answer_morning(lv: LivingValley) -> void:
+	for _i in 4:
+		if not lv._is_any_modal_open():
+			return
+		var ids := LJ.card_ids(lv)
+		var card: Control = lv.hud_orchestrator.interaction_card
+		print("  morning: '%s' %s" % [String(card.call(&"title_text")) if card != null and card.has_method(&"title_text") else "", str(ids)])
+		var hit := false
+		for want: String in ["leave", "later", "ok", "decline", "refuse", "listen", "no"]:
+			if ids.has(want) and LJ.press_card(lv, want):
+				hit = true
+				break
+		if not hit:
+			await _press(&"ui_cancel")
+		await _frames(3)
+	if lv._is_any_modal_open():
+		print("  STUCK: pause %s, hud %s, station %s, road %s, wild %s, cards %s, exchange %s, asking %s, on the road %s" % [lv.pause_menu != null and lv.pause_menu.visible, lv.hud != null and lv.hud.is_any_overlay_open(),
+			lv.activity_stations != null and lv.activity_stations.is_modal_open(), lv.is_road_encounter_open(), lv.is_wilderness_site_open(), lv.hud_orchestrator != null and lv.hud_orchestrator.is_any_modal_open(),
+			lv._exchange_open(), ValleyOrientation.is_asking(lv), lv.on_the_road])
 
 
 func _agent(lv: LivingValley, key: String) -> ValleyResidents.Agent:
@@ -355,6 +377,10 @@ func _gate_court(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 		days += 1
 	_ok("COURT", "a second walk the same day is refused", refused_same_day)
 	_ok("COURT", "the favourite gift is loved", love_line)
+	if int(vf._suitor(slot, _suitor_id).get("approval", 0)) < 80:
+		var sa := _agent(lv, _suitor_key)
+		print("  the suitor: %s at %s; the hero at %s down %s; prompt '%s', modal %s" % [str(sa.phase) + "/" + sa.activity if sa != null else "gone", str(sa.pos) if sa != null else "", str(lv.player_actor.global_position),
+			str(lv.player_actor.is_down()), lv.interact_prompt(), lv._is_any_modal_open()])
 	_ok("COURT", "approval reaches the proposal over days", int(vf._suitor(slot, _suitor_id).get("approval", 0)) >= 80,
 		"approval=%d days=%d" % [int(vf._suitor(slot, _suitor_id).get("approval", 0)), days])
 	if not await _talk_to(lv, _suitor_key):
@@ -532,6 +558,7 @@ func _gate_child(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 func _gate_death(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 	var st0 := vf.state(slot)
 	var parent := String(st0.get("full_name", ""))
+	(vf._live_state(slot)["children"] as Array)[0]["born_day"] = vf.day() - int(ValleyFamily.sec("children")["grown_after_days"])   # the days a child takes to grow are not waited out here
 	var heir := vf.heir_of(slot)
 	var coin0 := vf.coin(slot)
 	var camp: Vector3 = lv.combat_encounters.get(&"_bandit_home")

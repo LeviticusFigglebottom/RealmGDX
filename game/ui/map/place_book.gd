@@ -43,14 +43,14 @@ static func provider(lv: Node) -> ValleyPlaces:
 
 ## place id -> {poi, family, title, line, at} of every place, nest and hunting ground of this plan. Read once a plan.
 static func _all(pl: ValleyPlaces) -> Dictionary:
-	if not pl.has_meta(&"place_book") or int(pl.get_meta(&"place_book")[0]) != pl.plan_count:
+	if not pl.has_meta(&"places_told") or int(pl.get_meta(&"places_told")[0]) != pl.plan_count:
 		var all := {}
 		for p: Dictionary in pl.plan_list:
 			all[String(p["id"])] = _about(pl, p, {})
 		for n: Dictionary in pl.nest_list:
 			all[String(n["id"])] = _about(pl, {}, n)
-		pl.set_meta(&"place_book", [pl.plan_count, all])
-	return pl.get_meta(&"place_book")[1]
+		pl.set_meta(&"places_told", [pl.plan_count, all])
+	return pl.get_meta(&"places_told")[1]
 
 
 static func _about(pl: ValleyPlaces, p: Dictionary, n: Dictionary) -> Dictionary:
@@ -104,7 +104,7 @@ static func rows(lv: Node, slot: int) -> Array[Dictionary]:
 	for id: String in said:                         # what is spoken of and has no card: a lair, a thing that happened on a road
 		var talk: Array = said[id]
 		if talk.any(func(t: Dictionary) -> bool: return bool(t["open"])):
-			var row := {"id": id_of(id), "key": id, "kind": "wild", "poi": "", "family": "camp" if id.begins_with("villain") else ("battle" if id.begins_with("heard") else "work"), "at": talk[0]["at"], "area": 0.0,
+			var row := {"id": id_of(id), "key": id, "kind": "wild", "poi": "", "family": "camp" if id.begins_with("villain") else ("battle" if id.begins_with("heard") else ("entrance" if id.begins_with("chart:") else "work")), "at": talk[0]["at"], "area": 0.0,
 				"name": WildPlaces.cap(String(talk[0]["name"])), "known": true, "rank": 3, "crisis": false, "peril": false, "said": talk, "line": ""}
 			_heard(row, talk, _seed(lv), id)
 			out.append(row)
@@ -145,6 +145,15 @@ static func _seed(lv: Node) -> int:
 	return ValleyRumours._seed(lv)
 
 
+## Where a story waits for him, as the story itself words it (StoryEngine's marks): rows like a landmark's.
+static func calls(lv: Node, slot: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for m: Dictionary in (MapKnowledge.of(lv.get(&"session")).slot(slot)["marks"] as Dictionary).values():
+		if String(m["kind"]) == "story" and String(m["state"]) == "known":
+			out.append({"id": id_of(String(m["id"])), "name": String(m["words"]), "at": Vector2(float(m["pos"][0]), float(m["pos"][1])), "kind": "landmark", "sign": "", "rank": 1, "known": true, "crisis": false})
+	return out
+
+
 ## place id -> what was said of it: [{words, who, open, spot, at, peril, name}], the newest first.
 static func _said(lv: Node, slot: int, mk: MapKnowledge) -> Dictionary:
 	var out := {}
@@ -154,6 +163,8 @@ static func _said(lv: Node, slot: int, mk: MapKnowledge) -> Dictionary:
 		var id := String(m["id"])
 		var subject := ""
 		var r := {}
+		if String(m["kind"]) == "story":
+			continue                                # somebody waits there: calls()
 		if String(m["kind"]) == "rumour":
 			r = b.rumour(slot, id) if b != null else {}
 			subject = String(r.get("subject", ""))
