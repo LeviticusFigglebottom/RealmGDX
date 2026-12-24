@@ -109,7 +109,7 @@ func _one(seed_v: int, overrides: Dictionary, out_path: String, args: Dictionary
 		settlements = ch.call(&"get_settlements")
 		focus = int((settlements[0] as Dictionary)["id"]) if not settlements.is_empty() else 0
 	var t0 := Time.get_ticks_msec()
-	var inputs := RegionPlanInputs.build(seed_v, settlements, focus, overrides)
+	var inputs := RegionPlanInputs.build(seed_v, settlements, focus, overrides, "?", String(args.get("rev", "0")).to_int())      # rev=1: the wide country
 	var plan := RegionPlanner.plan(inputs)
 	if plan.has("error"):
 		print("dump_region_plan: %s" % String(plan["error"]))

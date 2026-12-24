@@ -85,7 +85,34 @@ static func faults(plan: Dictionary, inputs: Dictionary) -> PackedStringArray:
 	for h3: Dictionary in plan["hamlets"]:
 		if not way.has(String(h3["node"])):
 			out.append("%s '%s' is cut off" % [String(h3.get("part", "place")), h3["name"]])
+	var alone := single_way(plan)
+	if alone > 0.35:
+		out.append("%.0f%% of the way to the city has no other way round it" % (alone * 100.0))
 	return out
+
+
+## The share of the way from home to the city (the shortest) that cannot be ridden round: with that road shut, he does not get there.
+static func single_way(plan: Dictionary) -> float:
+	var city := ""
+	for h: Dictionary in plan["hamlets"]:
+		if String(h.get("part", "")) == "city":
+			city = String(h["node"])
+	var all := road_m(plan)
+	if not all.has(city):
+		return 0.0                             # cut off: said elsewhere
+	var alone := 0.0
+	for r: Dictionary in plan["roads"]:
+		if bool(r["basin"]):
+			continue
+		# on the shortest way: its two ends are its own length apart, and the city is that much nearer behind it
+		var a := float(all.get(String(r["from"]), INF))
+		var b := float(all.get(String(r["to"]), INF))
+		if absf(absf(a - b) - float(r["length_m"])) > 0.5 or maxf(a, b) > float(all[city]) + 0.5:
+			continue
+		var shut := {"roads": (plan["roads"] as Array).filter(func(q: Dictionary) -> bool: return String(q["id"]) != String(r["id"]))}
+		if not road_m(shut).has(city):
+			alone += float(r["length_m"])
+	return alone / float(all[city])
 
 
 static func _true_m(by_id: Dictionary, home: Dictionary, h: Dictionary) -> float:
@@ -155,7 +182,7 @@ func _one(pn: String, s: int, rows: Array, over: Dictionary, cl: String) -> void
 	_ok(bad.is_empty(), "%s: a town and a city, true and reached by road" % where, "; ".join(bad))
 	var v: Dictionary = Validator.validate(plan, inputs, {})
 	_ok(bool(v["ok"]), "%s: the plan is valid" % where, "; ".join(PackedStringArray((v["errors"] as Array).slice(0, 6))))
-	print("    %.1f km, %d ms %s, %s |%s | %s" % [float(plan["bounds"]["size_m"]) / 1000.0, ms, str(planner.split), String(plan["digest"]).left(8), said, str(plan["stats"])])
+	print("    %.1f km, single way %.2f, %d ms %s, %s |%s | %s" % [float(plan["bounds"]["size_m"]) / 1000.0, single_way(plan), ms, str(planner.split), String(plan["digest"]).left(8), said, str(plan["stats"])])
 
 
 func _planted() -> void:
@@ -173,6 +200,9 @@ func _planted() -> void:
 	var cut := plan.duplicate(true)
 	cut["roads"] = (plan["roads"] as Array).filter(func(r: Dictionary) -> bool: return String(r["from"]) != city and String(r["to"]) != city)
 	_ok("; ".join(faults(cut, inputs)).contains("cut off"), "planted: a city cut off is caught", "; ".join(faults(cut, inputs)))
+	var bare := plan.duplicate(true)
+	bare["roads"] = (plan["roads"] as Array).filter(func(r: Dictionary) -> bool: return bool(r["basin"]) or String(r["kind"]) != "lane")
+	_ok("; ".join(faults(bare, inputs)).contains("no other way"), "planted: a city with one way only is caught")
 	var turned := plan.duplicate(true)
 	for h2: Dictionary in turned["hamlets"]:
 		if String(h2.get("part", "")) == "town":

@@ -10,7 +10,7 @@
       "edge_m": 420, "window_m": 260,
       "first_village_m": 1050, "village_apart_m": 780, "village_edge_m": 300, "villages_max": 9,
       "radius_per_tier_m": 12, "radius_max_by_tier": [80, 80, 100, 125, 140], "feather_of_radius": 0.8,
-      "way_round": 1.45, "link_reach_m": 1500
+      "way_round": 1.45, "link_reach_m": 1500, "byway_reach": 0.3, "byway_off_m": 120, "byway_shy": 4.0
     },
     "roads": {"max_links": 6},
     "dungeons": {"max": 32},

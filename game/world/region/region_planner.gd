@@ -1864,7 +1864,7 @@ func _route(source: int, targets: PackedByteArray, water: bool, net_only: bool, 
 
 
 ## Cheapest dry-or-bridged path from `source` to the one node `goal`, as `_route` prices it, sought towards the goal: on a wide
-## country's grid a search all round it costs seconds. `along`: roads there are cheap, as in `_route`.
+## country's grid a search all round it costs seconds. `along`: lanes there are cheap, as roads are in `_route`; a highroad is not.
 func _route_to(source: int, goal: int, along := false) -> PackedInt32Array:
 	var rr: Dictionary = rules["roads"]
 	var slope_cost := float(rr["slope_cost"])
@@ -1912,7 +1912,7 @@ func _route_to(source: int, goal: int, along := false) -> PackedInt32Array:
 			var c := step * g_mul[nb] + slope_cost * absf(g_elev[nb] - ch) + g_pad[nb]
 			if g_water[nb] != 0:
 				c += river_cost
-			if along and edges.has(_edge_key(cur, nb)):
+			if along and int(edges.get(_edge_key(cur, nb), RANK_TRUNK)) != RANK_TRUNK:
 				c = step * disc
 			if cc + c < dist[nb]:
 				dist[nb] = cc + c
@@ -2176,7 +2176,72 @@ func _build_roads(hamlets: Array) -> Dictionary:
 			continue
 		_add_path(path, RANK_LINK)
 		links += 1
+	if rules.has("far"):
+		_second_way(hamlets)
 	return net
+
+
+## The way back that is not the way there: lanes from the city to the town where each has a highroad of its own, else from the farther
+## of the two to home's nearest hamlet, by the villages that lie on it. It keeps off the highroads and may cross them.
+func _second_way(hamlets: Array) -> void:
+	var fr: Dictionary = rules["far"]
+	var ends: Array = []                     # [pos, node] of town and city, the nearer first
+	var stops: Array = []                    # the villages
+	var own: Array = []                      # home's hamlets
+	for hi in range(1, hamlets.size()):
+		var row := [hamlets[hi]["pos"], hamlet_nodes[hi - 1]]
+		match String((hamlets[hi] as Dictionary).get("part", "")):
+			"town", "city":
+				ends.append(row)
+			"village":
+				stops.append(row)
+			_:
+				own.append(row)
+	if ends.size() < 2:
+		return
+	ends.sort_custom(func(a: Array, b: Array) -> bool: return (a[0] as Vector2).length_squared() < (b[0] as Vector2).length_squared())
+	var from: Array = ends[1]
+	var to: Array = ends[0]
+	for g: String in trunk_edge:
+		if (trunk_edge[g] as Array).size() == 2 and not own.is_empty():      # one highroad through both
+			to = own[0]
+			for h: Array in own:
+				if (h[0] as Vector2).distance_squared_to(from[0]) < (to[0] as Vector2).distance_squared_to(from[0]):
+					to = h
+	var a0: Vector2 = from[0]
+	var run := (to[0] as Vector2) - a0
+	var len2 := maxf(float(run.x) * float(run.x) + float(run.y) * float(run.y), 1.0)
+	var by: Array = []
+	for v: Array in stops:
+		var d := (v[0] as Vector2) - a0
+		var t := (float(d.x) * float(run.x) + float(d.y) * float(run.y)) / len2
+		var side := absf(float(d.x) * float(run.y) - float(d.y) * float(run.x)) / len2      # as a share of the way
+		if t > 0.12 and t < 0.88 and side < float(fr["byway_reach"]):
+			by.append([t, v[1]])
+	by.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) < float(y[0]) if float(x[0]) != float(y[0]) else int(x[1]) < int(y[1]))
+	var was := g_mul.duplicate()
+	var off := int(roundf(float(fr["byway_off_m"]) / cell))
+	for key: int in edges:
+		if int(edges[key]) != RANK_TRUNK:
+			continue
+		var o := key / 4194304
+		if o >= n * n:
+			continue
+		for dj in range(-off, off + 1):
+			for di in range(-off, off + 1):
+				var i := o % n + di
+				var j := o / n + dj
+				if i >= 0 and j >= 0 and i < n and j < n:
+					g_mul[j * n + i] = was[j * n + i] * float(fr["byway_shy"])
+	var at := int(from[1])
+	var halts: Array = by.map(func(x: Array) -> int: return int(x[1]))
+	halts.append(int(to[1]))
+	for next: int in halts:
+		var leg := _route_to(at, next, true)
+		if leg.size() >= 2:
+			_add_path(leg, RANK_LINK)
+			at = next
+	g_mul = was
 
 
 var _shut_now := PackedInt32Array()
