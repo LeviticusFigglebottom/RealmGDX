@@ -106,12 +106,12 @@ static func _bed(tl: TownLife, lv: Node, r: Dictionary, biz: Dictionary, here: D
 	var choices: Array = []
 	if not String(biz["kind"]) in (r.get("own", []) as Array):
 		var have := TownLife.money_of(lv.get(&"session"), int(lv.get(&"local_slot")))
-		choices.append({"id": "duty:bed:sleep", "text": word("bed", "sleep", here).replace("{rate}", str(rate)).replace("{wake}", ValleyRest.clock_text(ValleyOrientation.WAKE_HOUR * 60)),
+		choices.append({"id": TownDuties.PART + ":bed:sleep", "text": word("bed", "sleep", here).replace("{rate}", str(rate)).replace("{wake}", ValleyRest.clock_text(ValleyOrientation.WAKE_HOUR * 60)),
 			"enabled": why == "" and have >= rate, "hint": why if why != "" else ("" if have >= rate else word("bed", "short", here))})
 	for o2: Dictionary in ValleyRest.wait_options(now):
-		choices.append({"id": "duty:bed:" + String(o2["id"]), "text": word("bed", String(o2["id"]), here).replace("{until}", String(o2["until"])), "enabled": true, "hint": ""})
+		choices.append({"id": TownDuties.PART + ":bed:" + String(o2["id"]), "text": word("bed", String(o2["id"]), here).replace("{until}", String(o2["until"])), "enabled": true, "hint": ""})
 	choices.append({"id": "back", "text": TownCatalog.word("back"), "enabled": true, "hint": ""})
-	tl.show_page(lv, "duty", {"title": String(here["house"]), "subtitle": String(here["keeper"]), "body": word("bed", "body", here),
+	tl.show_page(lv, TownDuties.PART, {"title": String(here["house"]), "subtitle": String(here["keeper"]), "body": word("bed", "body", here),
 		"facts": [{"k": ValleyRest.word("fact_time"), "v": ValleyRest.clock_text(now)}], "choices": choices, "show_hints": true})
 	return {"ok": true, "text": ""}
 
@@ -139,10 +139,10 @@ static func _orders(tl: TownLife, lv: Node, biz: Dictionary, here: Dictionary, s
 		body = String(out["text"]) + ("\n\n" + body if body != "" else "")
 	var choices: Array = (rows["choices"] as Array).map(func(c: Dictionary) -> Dictionary:
 		var d := c.duplicate()
-		d["id"] = "duty:buyer:" + String(c["id"]).trim_prefix("order:")
+		d["id"] = TownDuties.PART + ":buyer:" + String(c["id"]).trim_prefix("order:")
 		return d)
 	choices.append({"id": "back", "text": TownCatalog.word("back"), "enabled": true, "hint": ""})
-	tl.show_page(lv, "duty", {"title": String(here["house"]), "subtitle": String(here["keeper"]), "body": body,
+	tl.show_page(lv, TownDuties.PART, {"title": String(here["house"]), "subtitle": String(here["keeper"]), "body": body,
 		"facts": [{"k": String((ValleyOrders.cfg()["words"] as Dictionary)["fact"]), "v": String(rows["fact"])}] if String(rows["fact"]) != "" else [], "choices": choices, "show_hints": true})
 	return out
 
