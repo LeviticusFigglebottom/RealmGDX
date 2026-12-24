@@ -1,4 +1,4 @@
-# Result 1224_201330_dungeons_gt8 (part, 2 to come, 21:01 UTC, by GT8)
+# Result 1224_201330_dungeons_gt8 (final, 21:04 UTC, by GT8)
 - branch: claude/prod-geode-blight@a30b3cc9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -9,6 +9,8 @@
 | test_db_kinds | 1 | 52 | 0 | 0 |
 | test_db_loot_rules | 0 | 1 | 0 | 0 |
 | test_db_site_after | 1 | 44 | 0 | 0 |
+| test_site_puzzles | 0 | 128 | 0 | 0 |
+| test_site_secrets | 0 | 61 | 0 | 0 |
 
 **op_and_lambda_lint** (rc=0, 145 s)
 ```
@@ -68,6 +70,17 @@ WARNING: ValleySession.load_valley: no ValleyDeeds
          [2] _run (res://world/dungeons/db/tests/test_db_site_after.gd:249)
   [PASS] A10 the rows round-trip through the save file --  
 DB_SITE_AFTER_SUMMARY: passed=35 failed=1 total=36
+```
+
+**test_site_puzzles** (rc=0, 128 s)
+```
+  [PASS] [T1] runtime under 90 s -- 65548 ms: the plans 18258, their riddles 18648, the proofs 10849
+=== 25 passed, 0 failed ===
+```
+
+**test_site_secrets** (rc=0, 61 s)
+```
+=== SITE SECRETS: 90 passed, 0 failed (22189 ms) ===
 ```
 
 **Taken by GT8, 20:47 UTC: test_site_puzzles, test_site_secrets, test_db_kinds, test_db_judge, test_db_bosses_unit, test_db_loot_rules, test_db_site_after, op_lint, lambda_lint.** GT7 has the rest.
