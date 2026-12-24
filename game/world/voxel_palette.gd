@@ -20,7 +20,7 @@ var _entries: Array = [null]  # index 0 = air; entries are [Color linear, sway, 
 enum Surface { MATTE, LEAF, STONE, WOOD, METAL, GLASS, SOIL, CLOTH, SKIN, MUD, GRASS, HANG, SEEP, PANE, WATER }
 ## Every group called after water is living water (voxel.gdshader, WATER), whatever its builder asked for: painted still, it was the one
 ## dead thing in a square. Not these: a mark in paper, a stone gutter, a log.
-const NOT_WATER: Array[StringName] = [&"watermark_gold", &"water_gutter", &"ice_breakwater_log"]
+const NOT_WATER: Array[StringName] = [&"watermark_gold", &"water_gutter", &"ice_breakwater_log"]  # theme-lint: ok (a palette group's name)
 ## And the waters that go by another name.
 const ALSO_WATER: Array[StringName] = [&"kitglint", &"baltic_surf", &"bath_foam", &"brine_clear", &"brine_jade", &"brine_rose", &"brine_turquoise", &"deep_river",
 	&"deepsea", &"foam", &"harbour_deep", &"river_dark", &"river_deep", &"river_foam", &"river_mid", &"river_night", &"sea_deep", &"sea_foam", &"sluice_foam",

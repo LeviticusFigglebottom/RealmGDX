@@ -356,7 +356,7 @@ func _wet_stone(rec: Dictionary, lands: Array[Vector4], n: int) -> void:
 					a = maxf(a, smoothstep(1.35, 0.55, q.distance_to(by)))
 				a = clampf(a + 0.25 * smoothstep(0.35, 0.0, out) + ns.get_noise_2d(x, y) * 0.7, 0.0, 1.0) * smoothstep(0.75, 0.45, out)
 				a = smoothstep(0.25, 0.6, a) * 0.52
-			im.set_pixel(x, y, Color(0.03, 0.035, 0.04, a))
+			im.set_pixel(x, y, Color(0.03, 0.035, 0.04, a))  # theme-lint: ok (the wet of any stone, a mask)
 	var d := Decal.new()
 	d.name = "WetStone"
 	d.texture_albedo = ImageTexture.create_from_image(im)
