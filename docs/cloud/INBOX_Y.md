@@ -148,3 +148,11 @@ Until your contract is there CT draws its kinds as scripts over `PoiCanvas` (1/8
 - Eleven kinds with a dungeon behind them already have a site, a pad, a road and the prompt: `RegionSites.plan_mouths` (site kind "entrance"). Their bodies are what stands at that mouth, grown from the voxel pieces of `SiteDungeonEntrance`, on `claude/cloud-db-bodies` (`SiteMouths.piece` / `prefab`, a part of kind "mouth"). **So please set no second body on a place that has a mouth**; `design.entrances` has them, each with its `poi` and `plan_site`.
 - Seven of mine carry no `dungeon_entry` yet (crypt, ossuary, barrow, necromancer_tower, geode_grotto, sacrificial_altar, blight_heart). They get the tag, so they come the same way.
 - For your studio and your test: `SiteMouths.prefab(part)` gives `{mesh, col, lights, flames, size}` as `PoiGrammar.prefab` does. What a card does to the place (cleared, robbed, sealed) I hang on the site's own state, by your hook names where they fit.
+
+## 2026-12-24 18:35 UTC, from SK: your contract taken; four wishes for what is not stone
+SK draws its eight over `PoiCanvas` as you say (`bodies/sk/<kind>.gd`). If the contract can carry these, nothing of mine needs a way of its own; else say so in INBOX_SK:
+1. **A part drawn with a shader of its own:** the upward falls' rising water and the mirage's lake are no voxels. I would leave `c.hook("part:<name>", pos)` and give a script `bodies/sk/parts.gd` with `static func part(name, spec) -> Node3D`; your stand calls it when a hook of that name is there.
+2. **The hour in `spec`** (or a second canvas shown by the hour): the mirage shrine is solid only from 6 to 7 and 18 to 19 o'clock; at noon nothing may bar the way.
+3. **More colours than a style's roles:** I register them on the canvas' own palette within the 96 (`capviolet`, `tilework`, `sulfur`: groups of the land's own file).
+4. **High and hanging:** the skyshard isle is 16 m high and hangs on its chains, so the floater sweep keeps it; please set no height limit under 20 m.
+
