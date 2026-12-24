@@ -163,7 +163,7 @@
   "willowstrand": {"hex": ["#7a9a42", "#8aaa4a", "#6a8a3a"], "sway": 0.95, "surface": "HANG"},
   "maple": {"hex": ["#3a6224", "#46722a", "#528232", "#2e521e"], "sway": 0.5, "surface": "LEAF"},
   "rowanberry": {"hex": ["#d0381e", "#e8502a"], "sway": 0.5, "surface": "LEAF"},
-  "beechbark": {"hex": ["#8a8a82", "#7a7a72", "#9a9a90"], "sway": 0.0, "surface": "WOOD"},
+  "beechbark": {"hex": ["#68675a", "#5b5a4f", "#747264"], "sway": 0.0, "surface": "WOOD"},
   "olivebark": {"hex": ["#6a6258", "#5a5248", "#7a7266", "#4a443c"], "sway": 0.0, "surface": "WOOD"},
   "oliveleaf": {"hex": ["#8a9a7a", "#9aa88a", "#7a8a6a", "#a8b49a"], "sway": 0.5, "surface": "LEAF"},
   "cypress": {"hex": ["#1a2e1a", "#20361e", "#264024", "#162816"], "sway": 0.35, "surface": "LEAF"},
