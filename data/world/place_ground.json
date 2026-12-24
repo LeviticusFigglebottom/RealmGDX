@@ -141,7 +141,7 @@
   "drop_m": 4.0
  },
  "kinds": {
-  "windmill": {"ground": "rise", "half": [6.5, 9.25], "level": true},
+  "windmill": {"ground": "rise", "half": [6.5, 9.25], "level": true, "over": 2.0},
   "standing_stones": {"ground": "open", "half": [11, 11], "level": false, "relief": 2.5},
   "fairy_ring": {"ground": "wood", "half": [6, 6], "level": false, "relief": 1.2},
   "wayshrine": {"ground": "roadside", "half": [3, 3], "level": true},
@@ -181,7 +181,7 @@
   "fossil_bed": {"ground": "open", "half": [12, 10], "level": false, "relief": 3.5},
   "dragon_skeleton": {"ground": "open", "half": [10, 17], "level": false, "relief": 3.5},
   "kurgan": {"ground": "rise", "half": [9, 9], "level": false, "relief": 3},
-  "nomad_camp": {"ground": "level", "half": [12, 12], "level": true},
+  "nomad_camp": {"ground": "level", "half": [15, 14], "level": true, "lands": ["steppe", "savanna", "tundra", "cactus_scrub"], "apart_m": 300, "season_off_road": [8, 400], "water_m": 150},
   "termite_cathedral": {"ground": "open", "half": [6, 6], "level": false, "relief": 2, "off_road": [14, 120]},
   "waterhole": {"ground": "shallow", "half": [13, 12], "level": false, "water": ["mire", "lake", "river"], "faces": "land", "edge_z": 0.5},
   "buried_city": {"ground": "level", "half": [15, 15], "level": true, "relief": 4},

@@ -53,8 +53,10 @@ func _no(what: String) -> Dictionary:
 
 ## The ground for `kind` near `near`: {} or {kind, ground, pos, y, yaw, half, level, back_m, over_m, water, water_y, water_at,
 ## road, way, call (where one who comes to it stands), call_y, pads, keep_rects, biome}. `reach`: how far to look (0: the word's own).
-func fit(kind: String, near: Vector2, reach := 0.0) -> Dictionary:
+## `over`: numbers laid over the kind's row.
+func fit(kind: String, near: Vector2, reach := 0.0, over := {}) -> Dictionary:
 	var row := row_of(kind)
+	row.merge(over, true)
 	if row.is_empty():
 		return _no("no_row")
 	var g := String(row["ground"])
@@ -95,6 +97,77 @@ func take(rec: Dictionary) -> void:
 	laid.append(rec)
 	if rec.has("bridge"):
 		_bridges_used[rec["bridge"]] = true
+
+
+# ------------------------------------------------------------------ a camp that moves with the season
+
+const CAMP_RINGS := [340.0, 480.0, 640.0, 820.0]
+const CAMP_FOUND := 6                   # so many grounds are weighed against each other
+
+## The grounds a camp moves between, its own (`first`, already taken) among them: two or three like any other ground, each
+## `apart_m` or more from the rest and in the kind's `lands`, with `season` ("summer": the open and high one, "winter": the
+## sheltered one, "between": spring and autumn), `open_m` (over the land round it, less its woods) and `water_m` (to the
+## nearest water, -1: none near). One alone where the land has no second.
+func seasons(first: Dictionary) -> Array:
+	var kind := String(first["kind"])
+	var row := row_of(kind)
+	var apart := float(row["apart_m"])
+	var lands: Array = row["lands"]
+	var found: Array = [first]
+	var pl := design.playable().grow(-60.0)
+	for ring: float in CAMP_RINGS:
+		for a in 8:
+			var near: Vector2 = (first["pos"] as Vector2) + Vector2.from_angle(TAU * (a + 0.5 * (CAMP_RINGS.find(ring) % 2)) / 8.0) * ring
+			if found.size() > CAMP_FOUND or not pl.has_point(near) or not lands.has(design.biome_at(near.x, near.y)):
+				continue
+			var g := fit(kind, near, 0.0, {"off_road": row["season_off_road"]})
+			if g.is_empty() or not lands.has(String(g["biome"])) or found.any(func(o: Dictionary) -> bool: return (o["pos"] as Vector2).distance_to(g["pos"]) < apart):
+				continue
+			found.append(g)
+	for g2: Dictionary in found:
+		var c: Vector2 = g2["pos"]
+		var sum := 0.0
+		for a2 in RING:
+			var q := c + Vector2.from_angle(TAU * a2 / RING) * 64.0
+			sum += design.design_height(q.x, q.y) / RING
+		g2["open_m"] = float(g2["y"]) - sum - design.woods(c.x, c.y) * 4.0
+		g2["water_m"] = water_m(c, float(row["water_m"]))
+	if found.size() < 2:
+		return found
+	# A camp drinks: a ground far from water is taken only where there is no other.
+	var dry := func(g: Dictionary) -> float: return 6.0 if float(g["water_m"]) < 0.0 else 0.0
+	var out: Array = [first]
+	var rest := found.slice(1)
+	var hi: Dictionary = rest[0]
+	var lo: Dictionary = rest[0]
+	for g3: Dictionary in rest:
+		if float(g3["open_m"]) - dry.call(g3) > float(hi["open_m"]) - dry.call(hi):
+			hi = g3
+		if float(g3["open_m"]) + dry.call(g3) < float(lo["open_m"]) + dry.call(lo):
+			lo = g3
+	out.append(hi)
+	if lo != hi:
+		out.append(lo)
+	out.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return float(p["open_m"]) > float(q["open_m"]))
+	for i in out.size():
+		out[i]["season"] = "summer" if i == 0 else ("winter" if i == out.size() - 1 else "between")
+		if out[i] != first:
+			take(out[i])
+	return out
+
+
+## Metres to the nearest water of any kind, within `most`; -1: none.
+func water_m(p: Vector2, most: float) -> float:
+	var best := INF
+	for w: String in ["river", "lake"]:
+		for e: Array in _edges(w):
+			best = minf(best, (e[0] as Vector2).distance_to(p))
+	for m in range(15, int(minf(best, most)), 10):       # the mires and springs, which keep no list of edges
+		for a in RING:
+			var q := p + Vector2.from_angle(TAU * a / RING) * m
+			if Poi.wet(design, q.x, q.y):
+				return float(m)
+	return best if best <= most else -1.0
 
 
 # ------------------------------------------------------------------ where to look

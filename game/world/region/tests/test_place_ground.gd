@@ -42,6 +42,7 @@ func _run() -> void:
 	var faults: Array[String] = []
 	var n := 0
 	var first: RegionDesign = null
+	var camps: Array = []
 	for sv: int in seeds:
 		for cl: String in ["", "frozen", "hot"]:
 			var d := _design(sv, {} if cl == "" else {"world.climate": cl})
@@ -58,10 +59,22 @@ func _run() -> void:
 				words[String(g["ground"])] = int(words.get(String(g["ground"]), 0)) + 1
 				for f: String in faults_of(d, g):
 					faults.append("seed %d %s: %s" % [sv, cl, f])
+				if String(row["poi"]) == "nomad_camp":
+					camps.append(row["grounds"])
+					for f3: String in camp_faults(d, row["grounds"]):
+						faults.append("seed %d %s: %s" % [sv, cl, f3])
 			print("       seed %d %s: %d places of %d kinds in %.0f ms (planner tried %d); refused %s" % [sv, cl, d.places.size(), here.size(), float(d.place_why.get("ms", 0.0)), int(d.place_why.get("tried", 0)), d.place_why.get("why", {})])
 	for f2: String in faults.slice(0, 30):
 		print("         ", f2)
 	_check(n > seeds.size() * 3 * 6 and faults.is_empty(), "%d places in %d countries stand on the ground their kind asks for: %d faults" % [n, seeds.size() * 3, faults.size()])
+	var moving := camps.filter(func(c: Array) -> bool: return c.size() > 1)
+	for c: Array in camps:
+		print("       camp: ", c.map(func(g: Dictionary) -> String: return "%s %s, open %.1f m, water %.0f m" % [g.get("season", "alone"), g["pos"], g["open_m"], g["water_m"]]))
+	_check(camps.is_empty() or moving.size() * 3 >= camps.size() * 2, "%d of %d nomad camps have a ground for summer and one for winter" % [moving.size(), camps.size()])
+	if not moving.is_empty():
+		var bad: Array = (moving[0] as Array).duplicate(true)
+		bad[1]["pos"] = (bad[0]["pos"] as Vector2) + Vector2(80, 0)
+		_check(camp_faults(first, bad).any(func(x: String) -> bool: return x.contains("too near")), "two seasons' grounds beside each other are caught")
 	print("       words ", words)
 	print("       kinds ", kinds.size(), " ", kinds)
 	var never: Array = (PlaceGround.data()["kinds"] as Dictionary).keys().filter(func(k: String) -> bool: return not kinds.has(k))
@@ -88,6 +101,22 @@ func _rows() -> void:
 		if not k in WildPlaces.registry_ids():
 			odd.append(k + ": not a kind of the registry")
 	_check(odd.is_empty(), "all %d kinds of the registry have their ground named %s" % [WildPlaces.registry_ids().size(), odd])
+
+
+## What is wrong with the grounds a camp moves between.
+static func camp_faults(d: RegionDesign, gs: Array) -> Array[String]:
+	var out: Array[String] = []
+	var row := PlaceGround.row_of("nomad_camp")
+	for i in gs.size():
+		out.append_array(faults_of(d, gs[i]))
+		if i > 0 and not (row["lands"] as Array).has(String(gs[i]["biome"])):
+			out.append("%s lies in %s" % [gs[i]["id"], gs[i]["biome"]])
+		for j in i:
+			if (gs[i]["pos"] as Vector2).distance_to(gs[j]["pos"]) < float(row["apart_m"]):
+				out.append("%s lies too near %s" % [gs[i]["id"], gs[j]["id"]])
+	if gs.size() > 1 and (String(gs[0]["season"]) != "summer" or String(gs[-1]["season"]) != "winter" or float(gs[0]["open_m"]) < float(gs[-1]["open_m"])):
+		out.append("the seasons of %s are not in their order" % gs[0]["id"])
+	return out
 
 
 ## What is wrong with the ground of a laid place, in words.

@@ -146,6 +146,9 @@ static func plan(design: RegionDesign) -> void:
 		if gr.is_empty():
 			continue
 		design.site_pads.append_array(gr["pads"])
+		for sg: Dictionary in row.get("grounds", []):  # a camp's other seasons
+			if String(sg["id"]) != String(gr["id"]):
+				design.site_pads.append_array(sg["pads"])
 		if not (gr["parts"] as Array).is_empty():      # a body made of craft is a site like any other: its block builds it
 			design.sites.append(gr)
 	design.index_site_pads()

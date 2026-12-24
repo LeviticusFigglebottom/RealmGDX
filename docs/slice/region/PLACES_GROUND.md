@@ -30,3 +30,13 @@ How a kind of place gets its ground in the wide country: `game/world/region/plac
 **Where one stands who comes to it:** `call` and `call_y`: before its front, or on the land behind it where its front is water. The row's own `pos` is that point; `ground.pos` is the middle of the place.
 **A body of craft** (structures, props, `poi` parts) fills `ground.parts` before `RegionSites.plan` hands the row on: it is then a site like any other, built by its block, with its stand-in from afar. Any other body reads `RegionDesign.places`.
 **What keeps off** (plants, herds, roadside scenes) reads `RegionDesign.grounds()`: the sites and the places.
+
+## A camp that moves with the season
+
+`nomad_camp` has, beside `ground`, a list `grounds` in its row (WildCountry.design_rows, PlaceGround.seasons): two or three
+grounds like any other, its own among them, `apart_m` (300) or more from each other, only in the kind's `lands`. Each has
+`season`: `summer` (the open, high one), `winter` (the sheltered one), `between` (spring and autumn, where there is a third);
+`open_m` (metres over the land 64 m round it, 4 taken off for full woods) and `water_m` (to the nearest water, -1: none within
+150 m). They are in that order: summer first, winter last. All are level already, for pads can only be laid while the country
+is designed. `ground` is where the country's plan put the camp and may be of any season. A list of one: the land has no second.
+A ground far from water is taken only where there is no nearer choice. Checks: test_place_ground (`camp_faults`).

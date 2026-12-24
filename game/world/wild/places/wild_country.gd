@@ -143,6 +143,9 @@ static func design_rows(design: RegionDesign, stats_out := {}) -> Array:
 	var w := WildCountry.new(WildPlaces.new(WildPlaces.whole(WildPlaces.load_json("surfacing/nature_acts.json"))))
 	var t := DesignTerrain.new(design)
 	var out := w.plan(design.seed_val, t)
+	for row: Dictionary in out:                      # a camp that moves with the season has a ground for each
+		if not (row.get("ground", {}) as Dictionary).is_empty() and PlaceGround.row_of(String(row["poi"])).has("lands"):
+			row["grounds"] = t.pg.seasons(row["ground"])
 	stats_out.merge(w.stats, true)
 	stats_out["why"] = t.pg.why
 	return out
