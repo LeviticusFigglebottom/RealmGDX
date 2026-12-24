@@ -553,3 +553,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 23:05 UTC: GT3 takes of 1224_230437_weapons (74760833): test_throwing test_shot_as_drawn. Results in RES_1224_230437_weapons_gt3.md.
 - 2026-12-24 23:05 UTC: GT3 takes of 1224_230450_motion-ride (7c161935): test_saddle_pass test_horse_river_country. Results in RES_1224_230450_motion-ride_gt3.md.
 - 2026-12-24 23:07 UTC: GT3 takes of 1224_230612_motion-ride (a206c197): test_ride_beats_running. Results in RES_1224_230612_motion-ride_gt3.md.
+- 2026-12-24 23:09 UTC: GT3 takes of 1224_230801_worldgen (85cb80fd): test_n_home_e2e test_n_land_e2e. Results in RES_1224_230801_worldgen_gt3.md.
