@@ -4,6 +4,8 @@
 
 **Taken by GT10, 21:06 UTC: test_place_bodies_stand part 3 and part 4, test_places_apart (Y_SEEDS=1,5,11), test_wild_places_data, test_sk_bodies, test_ct_bodies.** What is not named here is not mine.
 
+**test_places_apart, 3 of 4, one fault of 113 places:** seed 5, the necromancer's tower wc:necromancer_tower:625_-35 stands under a shrine, one of nature's set pieces (PA3: the woods were told and it is there all the same). Y's own STATUS has the suite 4 of 4 on seeds 1, 5 and 11 on claude/cloud-y-bodies, so by that it comes with the country's ground (not run on that branch here). Bodies against bodies, sites, roads and water (PA1, PA2) are clean on all three seeds.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_wild_places_data | 61661e52 | pass | 40 | 2.6 | 0 |
