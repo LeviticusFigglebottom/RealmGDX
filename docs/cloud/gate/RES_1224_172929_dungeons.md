@@ -1,11 +1,11 @@
-# Result 1224_172929_dungeons (final, 17:43 UTC, by GT8)
+# Result 1224_172929_dungeons (final, 22:49 UTC, by GT8)
 - branch: claude/prod-puzzles-by-hand@6b6113f8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
-| part | rc | s | SCRIPT ERROR | leak lines |
-|---|---|---|---|---|
-| byhand_s7_ | 0 | 251 | 0 | 0 |
-| byhand_s8_ | 0 | 289 | 0 | 0 |
-| byhand_s9_ | 0 | 353 | 0 | 0 |
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| byhand_s7_ | PASS | 0 | 251 | 0 | 0 |
+| byhand_s8_ | PASS | 0 | 289 | 0 | 0 |
+| byhand_s9_ | PASS | 0 | 353 | 0 | 0 |
 
 **byhand_s7_** (rc=0, 251 s)
 ```
