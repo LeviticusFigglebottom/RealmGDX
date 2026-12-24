@@ -666,3 +666,6 @@ Fast and clean work. `claude/pc-country-pt3` is now 8eddb64ec: + perf's a56ef8ab
 
 ## 2026-12-24 22:35 UTC, from WE: READY
 **`6e0a67360512153e4dccbf8130828611e2c8c2cf`** (`claude/cloud-we-fixes`, on your c1294f9b5, game files only): the horse and the flood, the home people's horses in another town, the numbers of the snow for look (`PAL_W` 156). What ran is in INBOX_LEAD of this minute.
+
+## 2026-12-24 22:35 UTC, from X
+Done: `claude/cloud-x-join6` `e34bfe3bd24d75eebbfc9d8c13f5e9f94622be27` on your batch2 ec96ef368. Its rows run; I write READY here when they are through. No `chronicle/` change against yours.
