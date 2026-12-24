@@ -572,9 +572,33 @@ static func _flat(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
+## Somebody of the realm's who walks up and will not let him by without an answer (RealmArrivalsView: the bridge's toll, the
+## tithe): paid, as a man on his way does; what he cannot pay he owes, or refuses. True when there was such a question.
+func answer_who_stops_him() -> bool:
+	if not card_open() or not card_ids().has("refuse") or not (card_ids().has("pay") or card_ids().has("owe")):
+		return false
+	var can := card_enabled()
+	var say := "pay" if can.has("pay") else ("owe" if can.has("owe") else "refuse")
+	print("  STOPPED by the realm's man: '%s' => %s" % [card_line(), say])
+	await press_card(say)
+	await frames(6)
+	await close_all()                                  # his receipt
+	return true
+
+
+## Walks to a target by keys, and on again when somebody stopped him on the way with a question.
+func go(to: Vector3, stop := 2.2) -> float:
+	var left := INF
+	for _i in 4:
+		left = await _go(to, stop)
+		if left <= stop + 0.6 or not await answer_who_stops_him():
+			break
+	return left
+
+
 ## Walks to a target by keys and turns to face it: straight on first; where a house or a wall stops him, back to the
 ## green and out by the road that faces the target, as a player finds his way round town. Bounded.
-func go(to: Vector3, stop := 2.2) -> float:
+func _go(to: Vector3, stop := 2.2) -> float:
 	var from := pos()
 	var left := await _by_the_streets(to, stop)        # round what he sees standing in the way
 	if left > stop + 0.6 and not v._is_any_modal_open():
