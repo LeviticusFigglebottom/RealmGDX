@@ -91,5 +91,17 @@
  "1224_194741_country_gt3": {
   "branch": "claude/pc-country-ground",
   "commit": "da4f449c8"
+ },
+ "1224_195612_worldgen_gt3": {
+  "branch": "claude/prod-worldgen-water",
+  "commit": "3ff09c795"
+ },
+ "1224_200001_weapons_gt3": {
+  "branch": "claude/prod-weapons-aim",
+  "commit": "31225babf"
+ },
+ "1224_200521_motion-ride_gt3": {
+  "branch": "claude/prod-motion-ride",
+  "commit": "595082623"
  }
 }

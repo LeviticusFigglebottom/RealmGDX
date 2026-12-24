@@ -1,0 +1,1 @@
+{"req": "1224_194741_country_gt3", "name": "test_we_water_unit.run2", "wt": "/home/user/w/cnext", "cmd": "exec $G --headless --path game --script res://tests/we/test_we_water_unit.gd", "guard": 2700, "mem": 3.8}
