@@ -1,4 +1,4 @@
-# Result 1224_015438_worldgen (part, 6 to come, 03:16 UTC, by GT3)
+# Result 1224_015438_worldgen (part, 5 to come, 03:22 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 43c67ffa8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **From 02:35 UTC the rest of this list runs on 50d05687**, the next commit of the branch (the mountains' climb as a slope; region_design.gd only): those rows name it.
@@ -12,11 +12,12 @@
 
 **The very same six faults, to the metre, stand on 3229fadb, 6c4a625e and cc6e5360** (23 Dec 06:29 ET, the first commit of the climate lands I tried), so none of the hamlet commits brings them; they came with cc6e5360 or before it on this line. The test and settlement_audit.gd are the same file on trunk and branch; region_planner.gd is not (460 lines). So the likeliest reading is that the towns of seeds 1 and 2 stand elsewhere now and meet cases the gate and wall code does not cover; that is a reading, not proved. It is the same age as the planner's rows that 43c67ffa has just mended.
 
-13 pass, 6 not; SCRIPT ERROR lines 0; leaks at exit: test_out_of_the_water.on_50d05687, test_settlement_reasons.on_50d05687, test_z_belorgard_fit.on_50d05687
+14 pass, 6 not; SCRIPT ERROR lines 0; leaks at exit: test_home_land_climate.on_50d05687, test_out_of_the_water.on_50d05687, test_settlement_reasons.on_50d05687, test_z_belorgard_fit.on_50d05687
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_biome_looks | PASS | 133 | 2.1 | 3 |
+| test_home_land_climate.on_50d05687 | PASS | 298 | 3.4 | 2 |
 | test_out_of_the_water.on_50d05687 | **red** | 1075 | 3.1 | 2 |
 | test_settlement_actors | PASS | 122 | 2.1 | 3 |
 | test_settlement_build.on_50d05687 | **red** | 241 | 4.7 | 1 |
@@ -74,4 +75,72 @@ test_settlement_placement.on_cc6e5360:
 FAIL nothing loose, nothing askew: 6 faults { "gate": 2, "way": 3, "wall": 1 }
 FAIL a road that meets a wall and no gate is caught
 SUMMARY 2 FAILED
+```
+
+test_home_land_climate.on_50d05687, whole output:
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+ok   temperate: the meadow it was made in
+ok   frozen: each of its lands comes: { "taiga": 200 }
+ok   frozen: taiga is a land without a coast
+ok   taiga is known
+ok   cold: each of its lands comes: { "birch_hills": 93, "highland_moor": 107 }
+ok   cold: highland_moor is a land without a coast
+ok   highland_moor is known
+ok   cold: birch_hills is a land without a coast
+ok   birch_hills is known
+ok   warm: each of its lands comes: { "laurel_forest": 93, "olive_terraces": 107 }
+ok   warm: olive_terraces is a land without a coast
+ok   olive_terraces is known
+ok   warm: laurel_forest is a land without a coast
+ok   laurel_forest is known
+ok   hot: each of its lands comes: { "cactus_scrub": 93, "savanna": 107 }
+ok   hot: savanna is a land without a coast
+ok   savanna is known
+ok   hot: cactus_scrub is a land without a coast
+ok   cactus_scrub is known
+ok   a word that is no land is the meadow
+ok   every world's word is a land the basin can wear: { "daggerfall_classic": "", "dark_age": "", "free_cities": "", "frontier_colonies": "", "old_empire": "", "shattered_provinces": "" }
+ok   deepwood is a land, without a coast
+ok   highland_moor is a land, without a coast
+ok   steppe is a land, without a coast
+ok   taiga is a land, without a coast
+ok   birch_hills is a land, without a coast
+ok   olive_terraces is a land, without a coast
+ok   laurel_forest is a land, without a coast
+ok   savanna is a land, without a coast
+ok   cactus_scrub is a land, without a coast
+ok   deepwood wears what there is
+ok   highland_moor wears what there is
+ok   taiga wears what there is
+ok   olive_terraces wears what there is
+ok   laurel_forest wears what there is
+ok   savanna wears what there is
+ok   cactus_scrub wears what there is
+ok   steppe wears what there is
+ok   a temperate journey: no other land
+ok   a hot journey of seed 7: savanna
+ok   the valley was built in it
+ok   the same ground and the same 35 houses
+ok   it is taken along to other scenes
+ok   it is saved
+ok   a frozen journey: the mill's bay is ice (584 boxes)
+ok   it bears where the water stands still (1260 places) and nowhere on the river (9154); wrong in 0
+ok   loaded: savanna again
+WARNING: DungeonBarrowSave: barrow state is for another barrow (layout 85647cfd1836); the barrow starts fresh
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] attach (res://world/dungeons/dungeon_barrow_save.gd:98)
+         [1] bind (res://world/dungeons/dungeon_barrow_save.gd:58)
+         [2] _build_embedded_dungeon (res://scenes/valley/valley_world.gd:1935)
+         [3] build_valley (res://scenes/valley/valley_world.gd:494)
+         [4] _ready (res://scenes/valley/living_valley.gd:624)
+         [5] open (res://tests/saves/home_land_lib.gd:15)
+         [6] _run (res://tests/saves/test_home_land_climate.gd:128)
+         [7] close (res://tests/saves/home_land_lib.gd:24)
+ok   a journey from before the word keeps its meadow, whatever the menu's rules say
+SUMMARY PASS
+WARNING: 610 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
 ```
