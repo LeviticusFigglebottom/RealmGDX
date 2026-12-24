@@ -1,7 +1,7 @@
-# Result 1223_155637_one-playtest3_b (part, 10 to come, 00:44 UTC, by GT3)
+# Result 1223_155637_one-playtest3_b (part, 9 to come, 00:47 UTC, by GT3)
 - branch: claude/pc-playtest3 @ 5ab9c11bf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-8 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_ledger_as_player.on_5ab9c11b, test_town_credit.on_5ab9c11b, test_town_life_journey.on_5ab9c11b, test_town_work_time.on_5ab9c11b, test_wild_places_journey.on_5ab9c11b, test_wild_places_reach.on_5ab9c11b
+9 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_ledger_as_player.on_5ab9c11b, test_town_credit.on_5ab9c11b, test_town_life_journey.on_5ab9c11b, test_town_work_time.on_5ab9c11b, test_wild_country_encounters.on_5ab9c11b, test_wild_places_journey.on_5ab9c11b, test_wild_places_reach.on_5ab9c11b
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -10,6 +10,7 @@
 | test_town_life_journey.on_5ab9c11b | PASS | 157 | 3.2 | 2 |
 | test_town_own_card.on_5ab9c11b | PASS | 33 | 2.2 | 0 |
 | test_town_work_time.on_5ab9c11b | PASS | 115 | 3.1 | 2 |
+| test_wild_country_encounters.on_5ab9c11b | PASS | 351 | 3.3 | 2 |
 | test_wild_nests.on_5ab9c11b | PASS | 6 | 0.3 | 1 |
 | test_wild_places_data.on_5ab9c11b | PASS | 38 | 2.1 | 2 |
 | test_wild_places_journey.on_5ab9c11b | PASS | 195 | 3.3 | 1 |

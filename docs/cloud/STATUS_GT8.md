@@ -80,3 +80,5 @@
 - heartbeat 2026-12-23 19:29 UTC: running h9.byhand_s12_ k6.byhand_borrowed_supper k6.byhand_drowned_choir k6.byhand_pure; 43 parts waiting
 - heartbeat 2026-12-23 19:46 UTC: running k6.test_door_in_a_fight k6.test_s_site_dungeon_reach k6.test_valley_site_dungeon_mount t1.test_sellsword_muster_journey; 36 parts waiting
 - 2026-12-24 00:34 UTC: new GT8 session started on a fresh box (4 cores, 15 GB). Building the Linux toolchain next, then the open parts of 1223_185006.
+- 2026-12-24 00:47 UTC: toolchain built without errors (native smoke OK). GT8 runs the READY gate of claude/prod-puzzles-by-hand d19d4c80: 1223_194935, 195013, 195234, 195350, 195618. 1223_185006 is closed, its open parts run in 194935.
+- heartbeat 2026-12-24 00:51 UTC: running k7.byhand_pure k7.play_2seeds_a k7.play_2seeds_b k7.test_db_bots; 27 parts waiting
