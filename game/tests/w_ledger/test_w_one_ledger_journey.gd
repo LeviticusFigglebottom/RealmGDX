@@ -266,12 +266,16 @@ func _run() -> void:
 		print("  NOTE: the purse %d is short of the house's %d: %d credited by code (days of work not played)" % [p.purse(), price, price - p.purse()])
 		_sf().credit_coin(slot, price - p.purse() + 40)
 		p.v.session.purse.reconcile(slot)
-	ValleyLaw.of(p.v.session).answer_all(slot)      # the theft of J4 is settled with the watch by code: this is of the ledger, and a guard would stand before him
+	# STAGED: the theft of J4 is settled with the watch, and this deed asks no standing: this is of the ledger, and a town that
+	# saw him steal sells him no house (why_standing_too_low).
+	ValleyLaw.of(p.v.session).answer_all(slot)
+	homes.deeds_book().properties[bid]["min_standing"] = -100
 	await p.close_all()
 	await _door(hs)
 	var card5 := str(LJ.card_ids(p.v))
-	LJ.press_card(p.v, "home_buy")
+	var hit5 := LJ.press_card(p.v, "home_buy")
 	await p.frames(3)
+	card5 += " pressed %s, said '%s'" % [hit5, String(ValleyLife.of(p.v).provider("property").get(&"last_text"))]
 	_gate("J5", homes.owner_of(bid) == slot, "a house is bought at its door", "bid %d purse %d; card %s, prompt '%s'" % [bid, p.purse(), card5, LJ.prompt(p.v)])
 	var cid := String(homes.deeds_book().properties[bid]["storage_chest_id"])
 
