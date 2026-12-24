@@ -124,7 +124,7 @@
     }
   },
   "time": {
-    "doc": "Night camps: from camp_from to camp_to the parties that camp stand still by the road (a fire, a bedroll); couriers, riders and the watch go on. Rain: the parties that shelter stand under the trees at the verge while it rains and go on when it stops.",
+    "doc": "Night camps: from camp_from to camp_to the parties that camp stand still by the road (a fire, a bedroll); couriers, riders and the watch go on. Rain: the parties that shelter stand under the trees at the verge while it rains or snows and go on when it stops; in a storm, a blizzard or blowing sand (WeatherActs.shelter hard) every kind does but those with shelters_hard false.",
     "camp_from_h": 21.0,
     "camp_to_h": 5.0,
     "headway_cap_per_km": 18.0,
@@ -341,6 +341,7 @@
       },
       "camps": false,
       "shelters": false,
+      "shelters_hard": false,
       "night_weight": 3.0,
       "places": [
         "settlement"
@@ -522,6 +523,7 @@
       },
       "camps": false,
       "shelters": false,
+      "shelters_hard": false,
       "night_weight": 1.5,
       "round_trip": true,
       "dwell_min": 30,
@@ -773,7 +775,7 @@
     "danger_cap": 24,
     "prompt": "[@interact] Talk to {name}, {kind} bound for {to}",
     "prompt_camp": "[@interact] Talk to {name}, {kind} camped on the way to {to}",
-    "prompt_shelter": "[@interact] Talk to {name}, {kind} sheltering from the rain",
+    "prompt_shelter": "[@interact] Talk to {name}, {kind} sheltering from the weather",
     "title": "{name}",
     "subtitle": "{kind_cap}, from {from} to {to}",
     "body_first": "{name} stops and looks you over. \"{greet}\"",
@@ -787,7 +789,7 @@
     "state_words": {
       "moving": "on the road",
       "camp": "camped for the night",
-      "shelter": "sheltering from the rain",
+      "shelter": "sheltering from the weather",
       "flee": "fleeing",
       "halt": "stopped to talk"
     },
@@ -803,6 +805,10 @@
       "way": {
         "label": "Ask the way",
         "hint": "Where this road leads"
+      },
+      "sky": {
+        "label": "What will the weather do?",
+        "hint": "They have walked under it all day"
       },
       "trade": {
         "label": "See the wares",
@@ -839,6 +845,10 @@
     ],
     "greet_rain": [
       "Wet enough for you? We'll go on when it eases."
+    ],
+    "greet_hard": [
+      "Get down out of it. Nobody with sense is on the road in this.",
+      "We'll sit it out. The road will be there after."
     ],
     "greet_fair": [
       "Off to the fair, are you? So is half the valley."

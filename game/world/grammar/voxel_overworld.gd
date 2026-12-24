@@ -214,6 +214,7 @@ func _build_terrain() -> void:
 			if not blocks.has(bk):
 				blocks[bk] = []
 			(blocks[bk] as Array).append(t)
+	_join_small(blocks, out)
 	# P1 perf: each block is merged and committed on a worker (was 0.4 s on the main thread).
 	var bkeys: Array = blocks.keys()
 	var bmesh: Array = []
@@ -238,6 +239,46 @@ func _build_terrain() -> void:
 	stats["terrain_meshes"] = block_n
 	stats["terrain_verts"] = verts
 	stats["terrain_tiles"] = n
+
+
+## A block of flat ground with few triangles goes into its smallest neighbour's mesh: the same ground, no shadow either way, one
+## draw call less. Near the relief tiles a block often holds a single tile.
+const SMALL_BLOCK_TRIS := 24000
+
+
+static func _join_small(blocks: Dictionary, out: Array) -> void:
+	var tris := {}
+	var cells := {}                     # block -> the 128 m cells it covers
+	for bk: Vector2i in blocks:
+		var n := 0
+		for t: int in blocks[bk]:
+			n += (out[t][Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+		tris[bk] = n
+		cells[bk] = [bk]
+	while true:
+		var least := Vector2i(-1, -1)
+		var to := Vector2i(-1, -1)
+		var keys: Array = blocks.keys()
+		keys.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return tris[a] < tris[b] if tris[a] != tris[b] else a < b)
+		for bk2: Vector2i in keys:
+			if int(tris[bk2]) >= SMALL_BLOCK_TRIS:
+				break
+			for other: Vector2i in keys:
+				if other != bk2 and (cells[bk2] as Array).any(func(p: Vector2i) -> bool: return (cells[other] as Array).any(func(q: Vector2i) -> bool: return absi(p.x - q.x) + absi(p.y - q.y) == 1)):
+					least = bk2
+					to = other
+					break
+			if to.x >= 0:
+				break
+		if to.x < 0:
+			return
+		(blocks[to] as Array).append_array(blocks[least])
+		(blocks[to] as Array).sort()
+		(cells[to] as Array).append_array(cells[least])
+		tris[to] = int(tris[to]) + int(tris[least])
+		blocks.erase(least)
+		tris.erase(least)
+		cells.erase(least)
 
 
 ## Meshes every tile on the workers (out[t]: mesh arrays, relief[t]: its height span).
@@ -428,6 +469,8 @@ const RING_CELL := 8.0
 const RING_N := 256
 const RING_STEP := 4.0        # the bands of colour go by it
 const RING_SKIRT_M := 24.0
+const RING_FOLD := 0.2                # a ring corner's hollow, per metre it lies under its neighbours' mean
+const RING_TREE_Y := 165.0           # the mountains round the country are wooded up to about here, and bare rock above
 const RING_COLS: Array[String] = ["#4c6a28", "#456226", "#3c5624", "#344c28", "#3a4a30", "#56584c", "#6e6a62", "#86827a", "#a8a49c", "#d0d0cc"]
 
 
@@ -466,6 +509,9 @@ func _start_far_rows() -> void:
 	var gone: Array = []                # where the ring is open, a flag a cell
 	gone.resize(n)
 	tops.resize(n)
+	var streams: Array = L.call(&"ways_past_edge") if is_instance_valid(lk) and L.has_method(&"ways_past_edge") else []
+	var wet: Array = []                 # a row's cells that a river or a road crosses: {cell: _ring_stream}
+	wet.resize(n)
 	var cols := PackedColorArray()
 	var haze := Color("#b9cbd8").srgb_to_linear()
 	for hx in RING_COLS:
@@ -483,6 +529,7 @@ func _start_far_rows() -> void:
 		var tc := PackedColorArray()
 		tc.resize(n)
 		var z := (float(j) + 0.5) * cell - half0
+		var wj := {}
 		for i in n:
 			var x := (float(i) + 0.5) * cell - half0
 			var open := absf(x) < 256.0 and absf(z) < 256.0
@@ -495,13 +542,23 @@ func _start_far_rows() -> void:
 			var pale := clampf((maxf(absf(x), absf(z)) - haze_from) / 1100.0, 0.0, 0.62)
 			var c0 := _ring_colour(step, (x + 1024.0) / RING_CELL - 0.5, (z + 1024.0) / RING_CELL - 0.5, cols, haze, 0.0 if is_instance_valid(lk) else pale)
 			if is_instance_valid(lk):
-				var yy := float(step) * RING_STEP
-				c0 = (lk.call(&"far_tint", c0, x, z, yy, yy > 140.0) as Color).lerp(haze, pale)
+				c0 = _ring_told(L, x, z, float(step) * RING_STEP)
+				var out_m := maxf(absf(x), absf(z)) - haze_from
+				if out_m < 250.0 and L is RegionDesign:
+					# At the pages' edge the cover is the design's own, as the pages have it: a wood runs on into the mountains.
+					var nv := PackedFloat64Array()
+					nv.resize(RegionDesign.O_N)
+					(L as RegionDesign).node(x, z, nv)
+					c0 = Color(clampf(nv[RegionDesign.O_FOREST], 0.0, 1.0), clampf(nv[RegionDesign.O_DRY], 0.0, 1.0), clampf(nv[RegionDesign.O_ROCK], 0.0, 1.0),
+						clampf(nv[RegionDesign.O_MOSS], 0.0, 1.0)).lerp(c0, smoothstep(30.0, 250.0, out_m))
 			tc[i] = c0
+			if not streams.is_empty() and minf(_ring_way(streams, x, z, false).x, _ring_way(streams, x, z, true).x) < cell * 1.5:
+				wj[i] = _ring_stream(L, streams, x - cell * 0.5, z - cell * 0.5, cell)
+		wet[j] = wj
 		gone[j] = no
 		tops[j] = tc,
 		n + 1, -1, true, "voxel far ring")
-	_far = {"grp": grp, "rows": rows, "tops": tops, "gone": gone, "n": n, "cell": cell, "half0": half0}
+	_far = {"grp": grp, "rows": rows, "tops": tops, "gone": gone, "n": n, "cell": cell, "half0": half0, "told": is_instance_valid(lk), "wet": wet}
 
 
 func _build_far_ring() -> void:
@@ -520,12 +577,14 @@ func _start_far_quads() -> void:
 	var n: int = _far["n"]
 	var cell: float = _far["cell"]
 	var half0: float = _far["half0"]
+	var told: bool = _far["told"]
+	var wet: Array = _far["wet"]
 	_far = {}
 	var lt := Time.get_ticks_usec()
 	LoadTrace.wait_group(grp)
 	LoadTrace.add("far_ring.rows_wait", lt)
 	var out: Array = [null]
-	var task := WorkerThreadPool.add_task(func() -> void: out[0] = _far_quads(rows, tops, gone, n, cell, half0), true, "voxel far ring quads")
+	var task := WorkerThreadPool.add_task(func() -> void: out[0] = _far_quads(rows, tops, gone, n, cell, half0, told, wet), true, "voxel far ring quads")
 	_far_q = {"task": task, "out": out}
 
 
@@ -540,7 +599,7 @@ func _finish_far_ring() -> void:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	mesh.surface_set_material(0, material())
 	var mi := MeshInstance3D.new()
-	mi.name = "MountainHorizonVista2km"     # the 2 km horizon tier; the Phase 4 valley test finds it by this name
+	mi.name = "MountainHorizonVista2km"     # RegionPager.start gives it the lands' ground material; the 2 km horizon tier; the Phase 4 valley test finds it by this name
 	mi.mesh = mesh
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
@@ -549,12 +608,13 @@ func _finish_far_ring() -> void:
 
 
 ## The ring's facets as mesh arrays, from its corners, with a skirt down behind the edge of the ground that lies open. Pure (a
-## worker runs it).
-static func _far_quads(rows: Array, tops: Array, gone: Array, n: int, cell: float, half0: float) -> Array:
+## worker runs it). `told`: the ground shader lays the cover (RegionPager.FAR_KIND), light and cover run on from cell to cell.
+static func _far_quads(rows: Array, tops: Array, gone: Array, n: int, cell: float, half0: float, told := false, wet: Array = []) -> Array:
 	var v := PackedVector3Array()
 	var nr := PackedVector3Array()
 	var cl := PackedColorArray()
 	var uv := PackedVector2Array()
+	var uv2 := PackedVector2Array()
 	var ix := PackedInt32Array()
 	var kind := Vector2(0, 2)
 	for j in n:
@@ -576,6 +636,9 @@ static func _far_quads(rows: Array, tops: Array, gone: Array, n: int, cell: floa
 			var up := Vector3((a.y + d.y - b.y - c.y) * 0.5, cell, (a.y + b.y - c.y - d.y) * 0.5).normalized()
 			var parts: Array[PackedVector3Array] = [PackedVector3Array([a, b, c, d])]
 			var drop := Vector3(0.0, RING_SKIRT_M, 0.0)
+			if told and not wet.is_empty() and (wet[j] as Dictionary).has(i):
+				_ring_wet_cell(wet, gone, tops, rows, n, i, j, cell, half0, v, nr, cl, uv, uv2, ix)
+				continue
 			if i > 0 and no[i - 1] == 1:
 				parts.append(PackedVector3Array([a, d, d - drop, a - drop]))
 			if i < n - 1 and no[i + 1] == 1:
@@ -591,14 +654,188 @@ static func _far_quads(rows: Array, tops: Array, gone: Array, n: int, cell: floa
 				cl.append_array(PackedColorArray([top[i], top[i], top[i], top[i]]))
 				uv.append_array(PackedVector2Array([kind, kind, kind, kind]))
 				ix.append_array(PackedInt32Array([o, o + 1, o + 2, o, o + 2, o + 3]))
+				if told:
+					for k in 4:
+						var ci := int(round((q[k].x + half0) / cell))
+						var cj := int(round((q[k].z + half0) / cell))
+						nr[o + k] = _ring_normal(rows, n, ci, cj, cell)
+						cl[o + k] = _ring_cover(tops, gone, n, ci, cj, top[i])
+						uv[o + k] = Vector2(_ring_hollow(rows, n, ci, cj), RegionPager.FAR_KIND)
+						uv2.append(Vector2(-4.0, 0.0))      # dry, and no road
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = v
 	arrays[Mesh.ARRAY_NORMAL] = nr
+	if told:
+		arrays[Mesh.ARRAY_TEX_UV2] = uv2
 	arrays[Mesh.ARRAY_COLOR] = cl
 	arrays[Mesh.ARRAY_TEX_UV] = uv
 	arrays[Mesh.ARRAY_INDEX] = ix
 	return arrays
+
+
+const RING_FINE := 4                  # a cell that a river crosses is laid in so many a side
+
+
+## (metres from its edge, under 0 on it; the water's level) at the nearest of the ring's rivers, or of its roads (RegionDesign.ways_past_edge).
+static func _ring_way(streams: Array, x: float, z: float, road: bool) -> Vector2:
+	var out := Vector2(INF, 0.0)
+	var p := Vector2(x, z)
+	for st: Array in streams:
+		if bool(st[2]) != road:
+			continue
+		var line: PackedVector3Array = st[0]
+		for k in line.size() - 1:
+			var a := Vector2(line[k].x, line[k].y)
+			var ab := Vector2(line[k + 1].x, line[k + 1].y) - a
+			var t := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
+			var e := p.distance_to(a + ab * t) - float(st[1])
+			if e < out.x:
+				out = Vector2(e, lerpf(line[k].z, line[k + 1].z, t))
+	return out
+
+
+## The corners of a ring cell's finer lattice, row by row: x its height, y the water over the ground there (under 0: dry), z how
+## much of a road. The bed is the river's own, and the banks come down to it from the ground beside.
+static func _ring_stream(L: ValleyLandscapeBuilder, streams: Array, x0: float, z0: float, cell: float) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for b in RING_FINE + 1:
+		for a in RING_FINE + 1:
+			var x := x0 + cell * float(a) / RING_FINE
+			var z := z0 + cell * float(b) / RING_FINE
+			var g := L.sample_vista_height(x, z)
+			var r := _ring_way(streams, x, z, false)
+			var way := clampf(0.6 - _ring_way(streams, x, z, true).x * 0.25, 0.0, 0.9)
+			if r.x < 0.0:
+				out.append(Vector3(r.y, clampf(-r.x * 0.4, 0.05, 2.5), 0.0))
+			else:
+				var bank := clampf(g, r.y + 0.3, r.y + 0.6 + r.x * 1.1)
+				out.append(Vector3(lerpf(bank, g, smoothstep(6.0, 30.0, r.x)), -clampf(r.x * 0.4, 0.05, 4.0), way))
+	return out
+
+
+## The quads of a ring cell that a river or a road crosses. Along a neighbour that is one plain facet its edge runs as that facet's does.
+static func _ring_wet_cell(wet: Array, gone: Array, tops: Array, rows: Array, n: int, i: int, j: int, cell: float, half0: float, v: PackedVector3Array,
+		nr: PackedVector3Array, cl: PackedColorArray, uv: PackedVector2Array, uv2: PackedVector2Array, ix: PackedInt32Array) -> void:
+	const F := RING_FINE
+	var fine: PackedVector3Array = ((wet[j] as Dictionary)[i] as PackedVector3Array).duplicate()
+	var y00: float = (rows[j] as PackedFloat32Array)[i]
+	var y10: float = (rows[j] as PackedFloat32Array)[i + 1]
+	var y01: float = (rows[j + 1] as PackedFloat32Array)[i]
+	var y11: float = (rows[j + 1] as PackedFloat32Array)[i + 1]
+	var side: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
+	var open: Array[bool] = [false, false, false, false]
+	for s in 4:
+		var ni := i + side[s].x
+		var nj := j + side[s].y
+		if ni < 0 or nj < 0 or ni >= n or nj >= n:
+			continue
+		open[s] = (gone[nj] as PackedByteArray)[ni] == 1
+		if open[s] or (wet[nj] as Dictionary).has(ni):
+			continue
+		for k in F + 1:
+			var t := float(k) / F
+			match s:
+				0: fine[k] = Vector3(lerpf(y00, y10, t), -4.0, 0.0)
+				1: fine[k * (F + 1) + F] = Vector3(lerpf(y10, y11, t), -4.0, 0.0)
+				2: fine[F * (F + 1) + k] = Vector3(lerpf(y01, y11, t), -4.0, 0.0)
+				3: fine[k * (F + 1)] = Vector3(lerpf(y00, y01, t), -4.0, 0.0)
+	# A corner that a plain facet touches only slantwise is that facet's as well: told by the sides alone, two crossed cells took
+	# it at two heights, and a white sliver of sky stood open between them.
+	var tall: Array[float] = [y00, y10, y01, y11]
+	for q4 in 4:
+		for r4 in 4:
+			var ci := i + (q4 & 1) - (r4 & 1)
+			var cj := j + (q4 >> 1) - (r4 >> 1)
+			if ci >= 0 and cj >= 0 and ci < n and cj < n and (gone[cj] as PackedByteArray)[ci] == 0 and not (wet[cj] as Dictionary).has(ci):
+				fine[(q4 >> 1) * F * (F + 1) + (q4 & 1) * F] = Vector3(tall[q4], -4.0, 0.0)
+	var own: Color = (tops[j] as PackedColorArray)[i]
+	var c00 := _ring_cover(tops, gone, n, i, j, own)
+	var c10 := _ring_cover(tops, gone, n, i + 1, j, own)
+	var c01 := _ring_cover(tops, gone, n, i, j + 1, own)
+	var c11 := _ring_cover(tops, gone, n, i + 1, j + 1, own)
+	var step := cell / F
+	var o := v.size()
+	for b in F + 1:
+		for a in F + 1:
+			var q := b * (F + 1) + a
+			var a0 := maxi(a - 1, 0)
+			var a1 := mini(a + 1, F)
+			var b0 := maxi(b - 1, 0)
+			var b1 := mini(b + 1, F)
+			v.append(Vector3(float(i) * cell - half0 + float(a) * step, fine[q].x, float(j) * cell - half0 + float(b) * step))
+			nr.append(Vector3(-(fine[b * (F + 1) + a1].x - fine[b * (F + 1) + a0].x) / (float(a1 - a0) * step), 1.0,
+				-(fine[b1 * (F + 1) + a].x - fine[b0 * (F + 1) + a].x) / (float(b1 - b0) * step)).normalized())
+			cl.append(c00.lerp(c10, float(a) / F).lerp(c01.lerp(c11, float(a) / F), float(b) / F))
+			uv.append(Vector2(0.0, RegionPager.FAR_KIND))
+			uv2.append(Vector2(fine[q].y, fine[q].z))
+	for b2 in F:
+		for a2 in F:
+			var p := o + b2 * (F + 1) + a2
+			ix.append_array(PackedInt32Array([p, p + 1, p + F + 2, p, p + F + 2, p + F + 1]))
+	for s2 in 4:
+		if not open[s2]:
+			continue
+		for k2 in F:                    # the skirt behind the edge of the open pages, seen from there
+			var m := k2 + 1
+			var at: Array = [[m, k2], [m * (F + 1) + F, k2 * (F + 1) + F], [F * (F + 1) + k2, F * (F + 1) + m], [k2 * (F + 1), m * (F + 1)]][s2]
+			var w := v.size()
+			for d: Array in [[at[0], 0.0], [at[1], 0.0], [at[1], RING_SKIRT_M], [at[0], RING_SKIRT_M]]:
+				var from: int = o + int(d[0])
+				v.append(v[from] - Vector3(0.0, float(d[1]), 0.0))
+				nr.append(nr[from])
+				cl.append(cl[from])
+				uv.append(uv[from])
+				uv2.append(Vector2(-4.0, 0.0))
+			ix.append_array(PackedInt32Array([w, w + 1, w + 2, w, w + 2, w + 3]))
+
+
+## What a cell of the ring is told to the ground shader (voxel_terrain's far_cover: forest, dry, rock, moss): the land's own woods
+## in great stands up to the tree line, bare rock above it. The snow on top is the look's, by each land's own line.
+static func _ring_told(L: ValleyLandscapeBuilder, x: float, z: float, y: float) -> Color:
+	var wood := clampf(float(L.sample_biome(x, z)["forest_weight"]), 0.0, 1.0)
+	var stand := ValleyLandscapeBuilder._vnoise(x * 0.006 + 5.0, z * 0.006 - 3.0, 907)
+	var line := RING_TREE_Y + (ValleyLandscapeBuilder._vnoise(x * 0.011 - 8.0, z * 0.011 + 2.0, 911) - 0.5) * 70.0
+	var over := smoothstep(line - 25.0, line + 35.0, y)
+	if over > 0.0:
+		# Grass goes on over the rock's shoulders and along its broken ledges; only the steep faces are bare.
+		var here := L.sample_vista_height(x, z)
+		var slope := Vector2(L.sample_vista_height(x + 10.0, z) - here, L.sample_vista_height(x, z + 10.0) - here).length() / 10.0
+		var ledge := smoothstep(0.62, 0.78, ValleyLandscapeBuilder._vnoise(y * 0.055, x * 0.006 + z * 0.006, 913))
+		var green := maxf(1.0 - smoothstep(0.35, 0.75, slope), ledge * (1.0 - smoothstep(0.9, 1.5, slope)))
+		over *= 1.0 - 0.8 * green * (1.0 - smoothstep(line + 70.0, line + 130.0, y))
+	return Color(clampf(wood * 0.6 + (stand - 0.45) * 1.4 * smoothstep(0.05, 0.3, wood), 0.0, 0.9) * (1.0 - over), 0.25, 0.1 + 0.9 * over, 0.0)
+
+
+## The light at a corner of the ring, from the corners round it.
+static func _ring_normal(rows: Array, n: int, i: int, j: int, cell: float) -> Vector3:
+	var own: PackedFloat32Array = rows[j]
+	var i0 := maxi(i - 1, 0)
+	var i1 := mini(i + 1, n)
+	var j0 := maxi(j - 1, 0)
+	var j1 := mini(j + 1, n)
+	var dx := (own[i1] - own[i0]) / (float(i1 - i0) * cell)
+	var dz := ((rows[j1] as PackedFloat32Array)[i] - (rows[j0] as PackedFloat32Array)[i]) / (float(j1 - j0) * cell)
+	return Vector3(-dx, 1.0, -dz).normalized()
+
+
+## How deep a corner of the ring lies in a fold (over 0) or stands on a crest (under it), -1..1.
+static func _ring_hollow(rows: Array, n: int, i: int, j: int) -> float:
+	var own: PackedFloat32Array = rows[j]
+	var round4 := own[maxi(i - 1, 0)] + own[mini(i + 1, n)] + (rows[maxi(j - 1, 0)] as PackedFloat32Array)[i] + (rows[mini(j + 1, n)] as PackedFloat32Array)[i]
+	return clampf((round4 * 0.25 - own[i]) * RING_FOLD, -1.0, 1.0)
+
+
+## The cover at a corner of the ring: the mean of the cells that meet there.
+static func _ring_cover(tops: Array, gone: Array, n: int, i: int, j: int, own: Color) -> Color:
+	var sum := Color(0, 0, 0, 0)
+	var k := 0.0
+	for b in range(maxi(j - 1, 0), mini(j + 1, n)):
+		for a in range(maxi(i - 1, 0), mini(i + 1, n)):
+			if (gone[b] as PackedByteArray)[a] == 0:
+				sum += (tops[b] as PackedColorArray)[a]
+				k += 1.0
+	return sum / k if k > 0.0 else own
 
 
 ## A far-ring cell's top colour . Pure; the ring's worker rows call it.

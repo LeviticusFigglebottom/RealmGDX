@@ -34,17 +34,17 @@ const ROLE_CARE := {
 	"role.soldier": {"siege": 2.5, "war": 2.5, "unrest": 2.0},
 	"role.merchant": {"hunger": 2.0, "famine": 2.0, "want": 2.0, "plenty": 2.0, "siege": 1.5},
 	"role.farmer": {"hunger": 2.0, "famine": 2.5, "plenty": 1.5},
-	"role.priest": {"famine": 1.5, "fire": 1.5, "ruins": 1.5, "unrest": 1.5},
+	"role.priest": {"plague": 2.5, "famine": 1.5, "fire": 1.5, "ruins": 1.5, "unrest": 1.5},
 	"role.laborer": {"ruins": 2.0, "fire": 1.5, "want": 1.5},
 	"role.artisan": {"ruins": 2.0, "want": 1.5, "plenty": 1.5},
 	"role.noble": {"war": 2.0, "unrest": 2.0, "siege": 1.5},
-	"role.official": {"unrest": 2.0, "famine": 1.5, "war": 1.5},
+	"role.official": {"plague": 1.5, "unrest": 2.0, "famine": 1.5, "war": 1.5},
 }
 ## A fire is what a town talks of that evening and the next day, before its other cares.
 const FRESH_FIRE_DAYS := 2
 const FRESH_FIRE_W := 16.0
 ## Matters a death in the family makes personal.
-const GRIEF := ["siege", "fire", "ruins", "war", "famine"]
+const GRIEF := ["siege", "fire", "ruins", "war", "famine", "plague"]
 const LOSS_DAYS := 60
 const DEED_DAYS := 30
 ## How long the town holds it against a player that they left while a hard matter was here.
