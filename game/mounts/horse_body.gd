@@ -35,6 +35,7 @@ const WALL_RAY_Y := 0.9
 const SCRAMBLE_M := 8.0
 
 var _wet_at := Vector2.INF           # where she last stood in water
+static var hill := true              # tests: false = her height eased onto the ground alone
 static var scramble := true          # tests: false = as it was, no way out of a river over its bank
 const BALL := 1.15                  # how far before his ankle the ball of the rider's foot is (voxels, his size 1)
 const FIST := Vector3(0.0, -RigPhysique.FIST, 0.0)    # the middle of his fist from the hand bone, where his hand has no socket
@@ -78,6 +79,8 @@ var rider_drain := 1.0               # cloud SK: the rider's riding.drain_mult o
 var breed_speed := 1.0               # cloud WE: her breed (HorseStock.breed; 1.0 for the plain riding horse)
 var breed_drain := 1.0
 var breed_turn := 1.0
+var winded := false                  # the gallop is out of her until she has her wind back: sprint is a canter
+var pace := 1.0                      # what road, gear, breed and rider make of her gaits' speeds, eased (her gait is judged without it)
 var laden := 0.0                     # cloud WE: how full her saddlebags are, 0..1 (ValleyHorseDealings)
 var gait := &"halt"
 var sprint_t := 0.0
@@ -343,7 +346,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 				sprint_t = 0.0
 			elif sprint and not blown:
 				sprint_t += dt
-				g = &"gallop" if sprint_t >= MountData.rf("gallop_after_s", 1.2) else &"canter"
+				g = &"gallop" if sprint_t >= MountData.rf("gallop_after_s", 1.2) and not winded else &"canter"
 			else:
 				sprint_t = 0.0
 			want = MountData.gait_speed(g) * gear_speed * rider_speed * breed_speed
@@ -364,6 +367,10 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 	var wy := terrain.water_y(Vector3(pos.x, gy, pos.z))
 	water_depth = maxf(0.0, wy - gy) if is_finite(wy) else 0.0
 	on_road = terrain.on_road(pos.x, pos.z)
+	if comes == null:
+		pace = move_toward(pace, gear_speed * rider_speed * breed_speed * (MountData.rf("road_bonus", 1.15) if on_road else 1.0), dt * 0.4)
+	else:
+		pace = 1.0
 	if want > 0.0 and on_road and comes == null:
 		want *= MountData.rf("road_bonus", 1.15)
 	if want > 0.0 and comes == null:
@@ -405,10 +412,13 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 		speed = 0.0
 	var ny := terrain.ground_y(np.x, np.z)
 	var y := pos.y
+	# With the slope she is on, then eased onto what is left of the way: eased alone she ran into a hill to her hocks at speed.
+	if hill:
+		y += tan(clampf(_pitch, -0.7, 0.7)) * speed * travel.dot(fwd) * dt
 	y = ny if absf(ny - y) > 1.5 else lerpf(y, ny, 1.0 - exp(-16.0 * dt))
 	global_position = Vector3(np.x, y, np.z)
 	_settled = absf(speed) < 0.001 and absf(y - ny) < 0.002 and absf(yaw_rate) < 0.001
-	gait = MountData.band_of(speed)
+	gait = MountData.band_of(speed / maxf(pace, 0.1), gait)
 	_stamina(dt)
 	idle_t = idle_t + dt if (absf(speed) < 0.05 and mode == &"idle") else 0.0
 	_apply_visual(dt)
@@ -422,6 +432,10 @@ func _stamina(dt: float) -> void:
 		if breed_drain != 1.0 or laden > 0.0:
 			drain *= breed_drain * (1.0 + HorseStock.rule("bags", "laden_drain", 0.25) * laden)
 	stamina = clampf(stamina - drain * dt, 0.0, MountData.rf("stamina_max", 100.0))
+	if gait == &"gallop" and stamina <= MountData.rf("winded_at", 30.0):
+		winded = true
+	elif winded and stamina >= MountData.rf("fresh_at", 50.0):
+		winded = false
 	if stamina <= 0.0:
 		blown = true
 	elif blown and stamina >= MountData.rf("blown_until", 35.0):
@@ -485,7 +499,12 @@ func _blocked_along(d: Vector3, reach: float, from_p := Vector3.INF) -> StringNa
 func _apply_frame(dt: float) -> void:
 	var gd := MountData.gait(gait)
 	var was := _phase
-	_phase += absf(speed) * dt / maxf(float(gd.get("stride_m", 1.5)), 0.1)
+	# Along the ground, which on a slope is more than on the map: or her hooves slide there.
+	var over := absf(speed) / maxf(cos(_pitch), 0.6)
+	var stride := MountData.stride_of(gait, over)
+	_phase += over * dt / stride
+	if rig != null:
+		rig.stretch = stride / maxf(float(gd.get("stride_m", 1.5)), 0.1)
 	var fr := String(gd.get("frame", "stand"))
 	if fr == "stand":
 		_set_frame("graze" if _idle_clip == "graze" else "stand")
@@ -546,9 +565,9 @@ func animate(dt: float) -> void:
 		_idle_left = 2.5
 	rig.speed = speed
 	rig.turn_rate = yaw_rate
-	var winded := clampf(1.0 - stamina / maxf(1.0, MountData.rf("blown_until", 35.0)), 0.0, 1.0)
-	rig.droop = winded if gait in [&"halt", &"walk"] else 0.0
-	rig.ears_back = 1.0 if _shy_t > 0.0 else 0.55 if gait == &"gallop" else (0.8 if refusal != &"" else winded * 0.4)
+	var spent := clampf(1.0 - stamina / maxf(1.0, MountData.rf("fresh_at", 50.0)), 0.0, 1.0)
+	rig.droop = spent if gait in [&"halt", &"walk"] else 0.0
+	rig.ears_back = 1.0 if _shy_t > 0.0 else 0.55 if gait == &"gallop" else (0.8 if refusal != &"" else spent * 0.4)
 	rig.rein = Vector3(-0.12 if speed < -0.05 else 0.0, yaw_rate * 0.28, 0.0)
 	var moving := CLIP_OF.has(gait) and speed > 0.0
 	_turning = not moving and (absf(yaw_rate) > 0.12 or absf(speed) > 0.1)

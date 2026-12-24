@@ -65,6 +65,7 @@ var is_npc := false           # NPC actors: third-person table and the telegraph
 var telegraph_min := 0.0      # seconds; windups shorter than this are stretched (NPCs only)
 var patient := false          # the wind-up is held as long as the button is down (a throw being aimed)
 var stay := false             # hold the wound-up pose though the button is up (SaddleFight: the foe is not alongside yet)
+var haste := 1.0              # a wind-up cut short: 1 as the table has it, less is quicker (SaddleFight: the foe is alongside too soon)
 var stance_speed := 1.0       # stance attack speed while a table is in use (weapon speed is in the table)
 var dodge_cd := 0.0           # seconds until the next dodge may start
 var _pending_tuning: Array = []      # [table, shared, telegraph] waiting for the next state entry
@@ -382,7 +383,7 @@ func _scale() -> float:
 	if is_attack():
 		var c := style.clip(clip)
 		if state == State.WINDUP and clip_t < float(c.windup):
-			k *= next_windup
+			k *= next_windup * haste
 	if not heavy or not is_attack():
 		return k
 	var c := style.clip(clip)
@@ -402,7 +403,7 @@ func _tuned_scale() -> float:
 	var a1 := float(c.active[1])
 	var k := 1.0 / maxf(stance_speed, 0.05)
 	if clip_t < w - EPS:
-		return k * next_windup * maxf(float(row.get("w", 12)) * FRAME, telegraph_min) / maxf(w, 0.001)
+		return k * next_windup * haste * maxf(float(row.get("w", 12)) * FRAME, telegraph_min) / maxf(w, 0.001)
 	if clip_t < a1 - EPS:
 		return k * float(row.get("a", 6)) * FRAME / maxf(a1 - w, 0.001)
 	return k * float(row.get("r", 12)) * FRAME / maxf(float(c.length) - a1, 0.001)
@@ -414,6 +415,13 @@ func _heavy_min_hold() -> float:
 	if not tuning.is_empty():
 		return windup_sec() / maxf(stance_speed, 0.05) - EPS
 	return float(style.clip(clip).windup) * style.t(&"heavy_windup", 1.8) / maxf(speed, 0.05)
+
+
+## Seconds until the wind-up in hand is done, at the table's own pace.
+func windup_left() -> float:
+	if state != State.WINDUP:
+		return 0.0
+	return maxf((float(style.clip(clip).windup) - clip_t) * _scale() / maxf(haste, 0.05), _heavy_min_hold() - state_t)
 
 
 func tick(dt: float) -> void:

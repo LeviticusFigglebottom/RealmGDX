@@ -1,0 +1,196 @@
+extends SceneTree
+## Her gaits carry her: at every pace she can reach, on the level and on a hill, a hoof that is down stays where it landed and
+## on the ground; the legs go at a horse's beat; and the pace is worth the horse.
+##   HOOF   slide and height of a planted hoof, strides a second, each gait, slow and fast end, level, up and down 15 degrees
+##   HILL   ridden up and down a hill at the gallop she runs on it, not in it or over it
+##   PACE   the trot outruns a man who runs his best; a gallop has wind for half a minute, a canter for minutes, and the wind
+##          comes back at the trot; a better horse is better in just that
+##   ROAD   2 km with sprint held, as a newcomer rides, against the same 2 km run: she wins clearly
+##   godot --headless --path game --script res://mounts/tests/test_horse_gaits.gd [-- plant=1]
+const DT := 1.0 / 60.0
+const SLIDE := 0.09                 # m a hoof may creep in one stance
+const OFF := 0.07                   # m a planted hoof may be over or under the ground
+const BEAT := {&"walk": [0.6, 1.5], &"trot": [1.1, 2.1], &"canter": [1.4, 2.3], &"gallop": [1.6, 2.6]}      # strides a second
+
+var _n := 0
+var _bad := 0
+var _plant := false
+
+
+class Hill extends HorseTerrain:
+	var rise := 0.0
+	var road := false
+
+	func ground_y(x: float, _z: float) -> float:
+		return x * rise
+
+	func water_y(_p: Vector3) -> float:
+		return -INF
+
+	func on_road(_x: float, _z: float) -> bool:
+		return road
+
+	func inside(_x: float, _z: float) -> bool:
+		return true
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _ok(gate: String, what: String, good: bool, seen := "") -> void:
+	_n += 1
+	if not good:
+		_bad += 1
+	print("  [%s] %s: %s%s" % ["PASS" if good else "FAIL", gate, what, " -- " + seen if seen != "" else ""])
+
+
+func _run() -> void:
+	_plant = "plant=1" in OS.get_cmdline_user_args()
+	HorseBody.hill = not _plant
+	for deg: float in [0.0, 15.0, -15.0]:
+		for g: StringName in BEAT:
+			for end: float in [0.0, 1.0]:
+				_hooves(g, end, deg)
+	for deg: float in [15.0, -15.0, 25.0]:
+		_hill(deg)
+	_pace()
+	_road()
+	print("HORSE GAITS: %d checks, %d failed%s" % [_n, _bad, " (planted)" if _plant else ""])
+	quit(1 if _bad > 0 else 0)
+
+
+func _horse(rise := 0.0, id := "bramble", road := false) -> HorseBody:
+	var g := Hill.new()
+	g.rise = rise
+	g.road = road
+	var hb := HorseBody.new()
+	root.add_child(hb)
+	hb.set_physics_process(false)
+	hb.setup(id, g, false)
+	hb.mode = &"idle"
+	hb.place(Vector3.ZERO, PI * 0.5)
+	return hb
+
+
+## The slow end of a gait is where she breaks into it, the fast end its own pace with a road under her, a fast breed and a rider who
+## knows her (15 per cent, 12, 30).
+func _hooves(g: StringName, end: float, deg: float) -> void:
+	var hb := _horse(tan(deg_to_rad(deg)))
+	var v := lerpf(float(MountData.gait(g)["from"]) + 0.1, MountData.gait_speed(g) * 1.15 * 1.12 * 1.3, end)
+	if g == &"walk":
+		v = lerpf(1.2, MountData.gait_speed(g) * 1.15 * 1.12, end)
+	hb.gait = g
+	hb.rig.play(String(HorseBody.CLIP_OF[g]), 0.0)
+	var lands := {}
+	var slide := 0.0
+	var off := 0.0
+	var p0 := 0.0
+	var clip: CreatureMotion.Clip = hb.rig.motion.clips[String(HorseBody.CLIP_OF[g])]
+	var turns := 6.0
+	var i := 0
+	while hb.stride_phase() - p0 < turns and i < 1200:
+		i += 1
+		hb.speed = v
+		hb.gait = g
+		var x := hb.global_position.x + v * DT
+		hb.global_position = Vector3(x, x * tan(deg_to_rad(deg)), 0.0)
+		hb._apply_visual(DT)
+		if _plant:
+			hb.rig.stretch = 1.0
+		hb.rig.speed = v
+		hb.rig.play(String(HorseBody.CLIP_OF[g]), 0.0, hb.stride_phase())
+		hb.rig.set_phase(hb.stride_phase())
+		hb.rig.advance(DT, true)
+		if i < 40:
+			p0 = hb.stride_phase()
+			continue
+		var duty := clip.duty * pow(hb.rig.stretch, -0.7)
+		for l in hb.rig.motion.legs.size():
+			var s := fposmod(hb.stride_phase() - clip.contact[l], 1.0)
+			if s > duty * 0.7 or s < 0.0:                       # (rolling over the toe, the sole's middle leaves the ground)
+				lands.erase(l)
+				continue
+			var at := hb.global_transform * hb.rig.motion.sole_at(l)
+			off = maxf(off, absf(at.y - at.x * tan(deg_to_rad(deg))) * cos(deg_to_rad(deg)))
+			if lands.has(l):
+				slide = maxf(slide, at.distance_to(lands[l]))
+			else:
+				lands[l] = at
+	var hz := v / cos(deg_to_rad(deg)) / MountData.stride_of(g, v / cos(deg_to_rad(deg)))
+	_ok("HOOF", "%s at %.1f m/s, %d degrees" % [g, v, int(deg)], slide <= SLIDE and off <= OFF and hz >= float(BEAT[g][0]) and hz <= float(BEAT[g][1]),
+		"a planted hoof creeps %.1f cm, is %.1f cm off the ground, %.2f strides a second" % [slide * 100.0, off * 100.0, hz])
+	hb.queue_free()
+
+
+func _hill(deg: float) -> void:
+	var hb := _horse(tan(deg_to_rad(deg)))
+	var worst := 0.0
+	for i in 600:
+		hb.stamina = 100.0
+		_go(hb, true)
+		if i > 90:
+			worst = maxf(worst, absf(hb.global_position.y - hb.global_position.x * tan(deg_to_rad(deg))))
+	_ok("HILL", "%d degrees, sprint held" % int(deg), worst <= OFF and hb.speed > 6.0, "%.1f m/s, %.1f cm off the ground at worst" % [hb.speed, worst * 100.0])
+	hb.queue_free()
+
+
+func _go(hb: HorseBody, sprint: bool) -> void:
+	hb._step(Vector3.RIGHT, sprint, false, DT, true)
+
+
+func _wind(id: String) -> Dictionary:
+	var out := {}
+	var hb := _horse(0.0, id)
+	for i in 300:
+		_go(hb, false)
+	out.trot = hb.speed
+	var t := 0.0
+	while hb.gait != &"gallop" and t < 20.0:
+		_go(hb, true)
+		t += DT
+	hb.stamina = 100.0
+	t = 0.0
+	while hb.gait == &"gallop" and t < 600.0:
+		_go(hb, true)
+		t += DT
+	out.gallop = t
+	t = 0.0
+	while not hb.blown and t < 1200.0:
+		_go(hb, true)
+		t += DT
+	out.canter = t
+	for i in 300:
+		_go(hb, false)
+	var s := hb.stamina
+	for i in 600:
+		_go(hb, false)
+	out.back = (hb.stamina - s) / 10.0
+	hb.queue_free()
+	return out
+
+
+func _pace() -> void:
+	var man := RigActor.SPRINT
+	var w := _wind("bramble")
+	_ok("PACE", "her trot outruns a man who runs his best", float(w.trot) >= man * 1.2, "%.1f m/s, he %.1f" % [w.trot, man])
+	_ok("PACE", "she gallops for half a minute and more", float(w.gallop) >= 30.0, "%.0f s" % w.gallop)
+	_ok("PACE", "winded, she canters on, for more than a minute and a half", float(w.canter) >= 90.0, "%.0f s" % w.canter)
+	_ok("PACE", "her wind comes back at the trot", float(w.back) >= 1.0, "%.1f a second" % w.back)
+	var r := _wind("sale_runner")
+	_ok("PACE", "the runner trots faster and lasts longer", float(r.trot) > float(w.trot) and float(r.gallop) > float(w.gallop) * 1.1, "%.1f m/s, %.0f s" % [r.trot, r.gallop])
+
+
+func _road() -> void:
+	var t := {}
+	for road: bool in [false, true]:
+		var hb := _horse(0.0, "bramble", road)
+		var s := 0.0
+		while hb.global_position.x < 2000.0 and s < 2000.0:
+			_go(hb, true)
+			s += DT
+		t[road] = s
+		hb.queue_free()
+	var foot := 2000.0 / RigActor.SPRINT
+	_ok("ROAD", "2 km with sprint held, on her and on foot: she needs less than two thirds of his time", float(t[false]) < foot * 0.66 and float(t[true]) < foot * 0.66,
+		"off the road %.0f s, on it %.0f s, he %.0f s" % [t[false], t[true], foot])

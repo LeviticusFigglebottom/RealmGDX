@@ -8,21 +8,21 @@
      "doc": "A bay riding mare with black points and a white blaze, sold or earned at Harrow's Stable (QUEST_HOOKS.md)."}
   ],
   "gaits": {
-    "doc": "Speed bands: halt < walk < trot < canter < gallop. drain: stamina spent per second at that gait (negative = recovered). turn: the most the horse turns per second at that gait (it falls with speed). cam: third-person boom (m), pivot height above the rider's seat origin (m) and FOV offset (deg) while riding at that gait; frame: the model frame pair the game swaps; stride_m: metres per frame pair.",
+    "doc": "Speed bands: halt < walk < trot < canter < gallop. drain: stamina spent per second at that gait (negative = recovered). turn: the most the horse turns per second at that gait (it falls with speed). cam: third-person boom (m), pivot height above the rider's seat origin (m) and FOV offset (deg) while riding at that gait; frame: the model frame pair the game swaps; stride_m: metres per stride (frame pair) at stride_at m/s, the pace the clip was drawn for; at another pace the stride is longer or shorter by its power 0.85, as a horse does it. from: where she breaks into the gait, m/s at her own pace (what road, breed and rider add does not count). The trot outruns a man at his best (RigActor.SPRINT 5.0) on any ground; the canter is held for minutes; the gallop has wind for half a minute and more.",
     "order": ["halt", "walk", "trot", "canter", "gallop"],
     "halt":   {"speed": 0.0, "drain": -12.0, "turn": 1.9, "cam": [5.0, 1.5, 0.0], "frame": "stand", "stride_m": 1.0},
-    "walk":   {"speed": 1.7, "drain": -7.0, "turn": 1.9, "cam": [5.2, 1.5, 0.0], "frame": "walk", "stride_m": 1.5},
-    "trot":   {"speed": 3.9, "drain": -1.0, "turn": 1.45, "cam": [5.6, 1.55, 2.0], "frame": "trot", "stride_m": 2.4},
-    "canter": {"speed": 6.4, "drain": 2.5, "turn": 1.05, "cam": [6.2, 1.6, 5.0], "frame": "canter", "stride_m": 3.2},
-    "gallop": {"speed": 9.6, "drain": 8.0, "turn": 0.72, "cam": [7.0, 1.65, 9.0], "frame": "run", "stride_m": 4.4}
+    "walk":   {"speed": 1.7, "from": 0.85, "stride_at": 1.7, "drain": -7.0, "turn": 1.9, "cam": [5.2, 1.5, 0.0], "frame": "walk", "stride_m": 1.5},
+    "trot":   {"speed": 6.4, "from": 2.8, "stride_at": 3.9, "drain": -2.5, "turn": 1.45, "cam": [5.6, 1.55, 2.0], "frame": "trot", "stride_m": 2.4},
+    "canter": {"speed": 8.2, "from": 7.3, "stride_at": 6.4, "drain": 0.3, "turn": 1.05, "cam": [6.2, 1.6, 5.0], "frame": "canter", "stride_m": 3.2},
+    "gallop": {"speed": 10.8, "from": 9.5, "stride_at": 9.6, "drain": 2.0, "turn": 0.72, "cam": [7.0, 1.65, 9.0], "frame": "run", "stride_m": 4.4}
   },
   "ride": {
-    "doc": "accel/brake: m/s per second; turn_accel: rad/s per second (the weight of a turn); slide: how fast the travel direction catches up the heading (1/s, lower drifts more). max_climb_deg: the steepest ground she walks up (cliffs refuse); max_drop_m: the most she steps down in one stride. wade_m: water this deep slows her to wade_speed; deep_m: water this deep she will not enter. road_bonus: speed multiplier on a road bed. gallop_after_s: sprint held this long at a canter breaks into a gallop. blown_below / blown_until: at 0 stamina she is blown and will not canter or gallop again until stamina is back to blown_until.",
-    "accel": 2.6, "brake": 5.5, "coast": 1.6, "rein_back": 0.8, "turn_accel": 4.0, "slide": 5.0,
+    "doc": "accel/brake: m/s per second; turn_accel: rad/s per second (the weight of a turn); slide: how fast the travel direction catches up the heading (1/s, lower drifts more). max_climb_deg: the steepest ground she walks up (cliffs refuse); max_drop_m: the most she steps down in one stride. wade_m: water this deep slows her to wade_speed; deep_m: water this deep she will not enter. road_bonus: speed multiplier on a road bed. gallop_after_s: sprint held this long at a canter breaks into a gallop. winded_at / fresh_at: at winded_at a gallop falls back to the canter, which goes on for minutes, and sprint gives a canter until stamina is back to fresh_at. blown_until: at 0 stamina she is blown and keeps to the trot until stamina is back to it.",
+    "accel": 3.0, "brake": 5.5, "coast": 2.0, "rein_back": 0.8, "turn_accel": 4.0, "slide": 5.0,
     "max_climb_deg": 36.0, "max_drop_m": 1.1, "probe_m": 1.1,
     "wade_m": 0.35, "wade_speed": 1.6, "deep_m": 1.1,
     "road_bonus": 1.15, "gallop_after_s": 1.2,
-    "stamina_max": 100.0, "blown_until": 35.0,
+    "stamina_max": 100.0, "blown_until": 20.0, "winded_at": 30.0, "fresh_at": 50.0,
     "mount_reach_m": 2.4, "dismount_side_m": 1.2,
     "call_radius_m": 160.0, "call_arrive_m": 3.0, "call_speed_gait": "gallop", "call_near_gait": "trot",
     "make_way_m": 2.8, "remark_m": 5.0, "remark_every_s": 9.0, "remark_chance": 0.45

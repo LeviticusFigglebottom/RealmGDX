@@ -1571,6 +1571,7 @@ func apply_restored(slot: int, d: Dictionary) -> void:
 		var hb := body(slot, hid)
 		hb.owner_slot = slot
 		hb.stamina = ValleyMountSave.horse_stamina(h)
+		hb.winded = hb.stamina <= MountData.rf("winded_at", 30.0)
 		hb.blown = hb.stamina < MountData.rf("blown_until", 35.0) and hb.stamina <= 0.0
 		match String(h["state"]):
 			"stabled":

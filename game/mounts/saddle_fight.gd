@@ -35,6 +35,7 @@ const BUTT_LEFT_M := 0.28        # of the shaft behind his fist, under the arm, 
 const LANCE_TOUCH_M := 0.05
 const SHOCK_SPEED := 0.62        # what is left of her speed after a lance has struck
 const WAIT_MAX_S := 0.9
+const HASTE := 0.5               # a wind-up is cut to no less than this share of itself, for a foe who is alongside too soon
 const WAIT_AHEAD_M := 0.45       # a cut meets a foe this far before the rider's own middle
 const JAB_REACH_M := 1.75        # from the rider to where a jab has gone home
 const SIDE_REACH_M := 2.6        # a foe further out to the side than this is not waited for
@@ -87,6 +88,7 @@ func drop() -> void:
 			rider.hit_taken.disconnect(_on_hit)
 		if rider.fsm != null:
 			rider.fsm.stay = false
+			rider.fsm.haste = 1.0
 	rider = null
 	hb = null
 
@@ -220,6 +222,7 @@ func tick(dt: float) -> void:
 	_tick_lance(dt)
 	# Let go too soon: the arm waits for him.
 	var hold := false
+	var haste := 1.0
 	if fsm.state == ActionFSM.State.WINDUP and not fsm.charging and not shoots() and not casts():
 		var row := mark()
 		if not row.is_empty() and hb.speed > 0.6:
@@ -231,9 +234,14 @@ func tick(dt: float) -> void:
 				ahead = sqrt(maxf(0.1, JAB_REACH_M * JAB_REACH_M - out * out))
 			var due := (to.z - ahead) / hb.speed      # until he is where the steel passes
 			hold = on_side and due > _mid_active_s() and due < WAIT_MAX_S
+			# Pressed late, or a slow blade at a fast pace: he winds up no longer than there is time for.
+			var needs := fsm.windup_left()
+			if on_side and wait and needs > 0.01:
+				haste = clampf((due - _mid_active_s()) / needs, HASTE, 1.0)
 		_wait_t = _wait_t + dt if hold else _wait_t
 	else:
 		_wait_t = 0.0
+	fsm.haste = haste
 	fsm.stay = wait and hold and _wait_t < WAIT_MAX_S
 	# A cut that met nobody is told when it is over.
 	if fsm.state == ActionFSM.State.ACTIVE:

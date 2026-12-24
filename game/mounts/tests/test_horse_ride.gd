@@ -2,8 +2,8 @@ extends SceneTree
 ## Lane prod-mount: the horse's ride on made-up ground, headless and deterministic (docs/slice/prod-mount/README.md).
 ##   GAIT     forward trots, sprint canters and breaks into a gallop when held, crouch collects her to a walk, back
 ##            reins her in; each settles at its data speed
-##   STAMINA  the gallop and canter drain at their rates, the walk and the halt recover; at 0 she is blown and keeps to
-##            a trot until stamina is back to blown_until
+##   STAMINA  the gallop and canter drain at their rates, the walk and the halt recover; winded she falls from the gallop to
+##            the canter by herself; at 0 she is blown and keeps to a trot until stamina is back to blown_until
 ##   TURN     the turn rate she reaches falls with speed (walk > trot > canter > gallop) and the turn is wider; she
 ##            carries momentum (a released gallop runs on; the travel direction lags the heading in a bend)
 ##   SLOPE    she climbs a 20 degree hill, refuses a 50 degree face and a 2 m drop, and never ends up above the foot
@@ -318,12 +318,15 @@ func _run() -> void:
 	var gallop_drain := (s0 - hb.stamina) / 5.0
 	_ok("STAMINA", "the gallop drains at its rate", absf(gallop_drain - float(MountData.gait(&"gallop")["drain"])) < 0.2, "%.2f/s (data %.1f)" % [gallop_drain, float(MountData.gait(&"gallop")["drain"])])
 	var blown_at := -1.0
-	for i in 1800:
+	for i in 3000:
 		hb._step(X, true, false, DT, true)
+	_ok("STAMINA", "galloped out she canters on by herself, at the wind the data keeps for it", hb.winded and not hb.blown and hb.gait == &"canter" and absf(hb.stamina - MountData.rf("winded_at", 30.0)) < 12.0, "%s, stamina %.1f" % [hb.gait, hb.stamina])
+	for i in 12000:
 		if hb.blown:
-			blown_at = float(i) * DT
 			break
-	_ok("STAMINA", "galloped out she is blown at 0", hb.blown and hb.stamina <= 0.0, "after %.1f s more, stamina %.1f" % [blown_at, hb.stamina])
+		blown_at = float(i) * DT
+		hb._step(X, true, false, DT, true)
+	_ok("STAMINA", "cantered out she is blown at 0", hb.blown and hb.stamina <= 0.0, "after %.1f s more, stamina %.1f" % [blown_at, hb.stamina])
 	_drive(hb, 4.0, X, true)
 	_ok("STAMINA", "blown, sprint gives only a trot", hb.gait == &"trot" and hb.speed <= MountData.gait_speed(&"trot") + 0.01, "%s %.2f m/s" % [hb.gait, hb.speed])
 	_drive(hb, 6.0, X, false, true)
