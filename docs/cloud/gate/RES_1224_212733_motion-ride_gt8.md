@@ -1,10 +1,11 @@
-# Result 1224_212733_motion-ride_gt8 (part, 2 to come, 21:52 UTC, by GT8)
+# Result 1224_212733_motion-ride_gt8 (part, 1 to come, 21:52 UTC, by GT8)
 - branch: claude/prod-motion-ride@fc2a37b6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | test_horse_ride | 0 | 39 | 0 | 1 |
 | test_horse_river | 0 | 123 | 0 | 1 |
+| test_ride_beats_running | 1 | 756 | 0 | 1 |
 | test_valley_saddle | 1 | 355 | 0 | 2 |
 
 **test_horse_ride** (rc=0, 39 s)
@@ -14,6 +15,20 @@ SUMMARY 76/76
 
 **test_horse_river** (rc=0, 123 s)
 ```
+```
+
+**test_ride_beats_running** (rc=1, 756 s)
+```
+  [FAIL] ROAD :: she keeps to the road -- 10.5 m at (490, 285), 7.7 m/s
+(tail)
+  [PASS] MARE :: he is in the saddle -- { "ok": true, "error": "" }
+  [PASS] MARE :: she carries him to the end of it -- 2019 m in 210 s (9.6 m/s), held 0.0 s, furthest off the road 10.5 m; gaits { "halt": 0.31666666666667, "walk": 0.75, "trot": 15.766666666667, "canter": 157.733333333351, "gallop": 35.7666666666659 }; wind 16 at the end
+  [FAIL] ROAD :: she keeps to the road -- 10.5 m at (490, 285), 7.7 m/s
+  [PASS] MARE :: she stands on the ground all the way -- 0.23 m at the worst
+  [PASS] WINS :: she needs less than 66 % of his time -- 210 s against 393 s
+RIDE BEATS RUNNING: 9 checks, 1 failed
+WARNING: 300 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
 ```
 
 **test_valley_saddle** (rc=1, 355 s)
