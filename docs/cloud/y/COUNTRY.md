@@ -549,8 +549,8 @@ On the 2 roads walked both times, gaps under two minutes: all 11 -> 4, worth 8 -
 
 ### Read honestly
 - **No gap over ten minutes: met road by road, and on seed 11's whole walk (9.8, was 15.4 with the first rules); missed by 0.1 on seed 13's whole walk (10.1, tier `worth`).** There a road post
-  read in a village ended the wait at minute 15.2: the game counts a post as something done, the tier does not. The cure, not made: name the road post among a passer-by's words
-  (`ValleyLife._passing`), so that `overdue_s` runs on through it. The gauge by roads shows neither case, since it lets a town's edge count; hence the line for the whole walk.
+  read in a village ended the wait at minute 15.2: the game counts a post as something done, the tier does not. Mended
+  24 Dec: `road_quiet.json` `passing` names the road posts; they are never held back, but reading one no longer ends `overdue_s`. The gauge by roads shows neither case, since it lets a town's edge count; hence the line for the whole walk.
 - **Seed 5 was not walked with the last rules** (from `bafcb6a91`: `overdue_s`); its row is of `44be646ae`.
 - **None under two: not met.** Fewer, not none. In the way stand (1) things with a fixed place: a villain's parley 63 m past Belorgard's west edge, a gibbet or gallows hill near a town, the first sign of
   a thread; they are never held back, on purpose; (2) the roads: 2.5 to 5 minutes from town to town at a walk, so a meeting two minutes from both ends has no room, or half a minute;
