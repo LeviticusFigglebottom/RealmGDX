@@ -26,7 +26,8 @@ static var planted: StringName = &""
 
 var hamlet: ValleyHamlet = null
 var stand: ValleyHamletStand = null    # the settlers who come out to him
-var live: Dictionary = {}              # {slot, event, tick, who, men: [{id, job, share, goal, at_goal, state}], met}
+var live: Dictionary = {}              # {slot, event, tick, who, men: [{id, job, share, goal, out, state: due | in | out | away | beaten}], kept, lit}
+var _due: Array[Callable] = []        # bodies still to be made, one a frame; each says whether it stands
 var last_who := 0                     # who came last: what is told of it when they are gone
 var _look := 0.0
 
@@ -148,21 +149,40 @@ func _come(slot: int, o: Dictionary) -> void:
 			"role": &"guard" if war else &"bandit", "gear_kit": &"sergeant" if war else &"outlaw", "hostile": true, "pos": at,
 			"patrol_points": [Vector3(goal.x, at.y, goal.y)], "person_seed": int(o["event"]) * 31 + i2, "loot_index": 0, "with_trail": false,
 			"side": SIDE, "friendly": false, "brain_id": brain}, true)
-		var f := enc.spawn_battle_fighter(spec)
-		if f.is_empty():
-			continue
-		f["state"] = "patrol"
-		f["home_pos"] = at
+		_due.append(_body.bind(spec))
 		var share := 0
 		if not torch2:
 			share = 1000 * (given + 1) / carriers - 1000 * given / carriers
 			given += 1
-		men.append({"id": id, "job": "torch" if torch2 else "carry", "share": share, "goal": goal, "out": at2, "t": 0.0, "state": "in", "wall": int(wall.get("id", 0)) if torch2 else 0})
-	if men.is_empty():
-		return
+		men.append({"id": id, "job": "torch" if torch2 else "carry", "share": share, "goal": goal, "out": at2, "t": 0.0, "state": "due", "wall": int(wall.get("id", 0)) if torch2 else 0})
 	live = {"slot": slot, "event": int(o["event"]), "tick": int(o["tick"]), "who": int(o["who"]), "men": men, "kept": 0, "lit": false}
 	hamlet._toast(ValleyHamlet.word("raid_there_war" if war else "raid_there", {"place": p["name"], "n": men.size()}))
 	began.emit(slot, men.size())
+
+
+## One man's body on the field, where his `spec` says. False when there is no field.
+func _body(spec: Dictionary) -> bool:
+	var f := _encounters().spawn_battle_fighter(spec)
+	if f.is_empty():
+		return false
+	f["state"] = "patrol"
+	f["home_pos"] = spec["pos"]
+	return true
+
+
+func _beast_body(id: String, as_id: String, pack: String, at: Vector3, fire: Vector3) -> bool:
+	return not _encounters().spawn_battle_beast(id, as_id, pack, at, fire, String((ValleyHamlet.data()["raid"] as Dictionary)["name_beast"])).is_empty()
+
+
+## The next of those still to come. A body is the dear part of a raid, so there is one a frame at most.
+func _next_body() -> void:
+	if _due.is_empty():
+		return
+	var stands := bool((_due.pop_front() as Callable).call())
+	for m: Dictionary in live["men"]:
+		if String(m["state"]) == "due":
+			m["state"] = "in" if stands else "away"
+			return
 
 
 ## The pack: to the store by night and day, a share of what the Chronicle says is gone in each mouth.
@@ -179,14 +199,9 @@ func _beasts_come(slot: int, o: Dictionary, p: Dictionary, enc: ValleyCombatEnco
 	for i in n:
 		var q := WalkRound.outside(from + side * (float(i) - float(n - 1) * 0.5) * 2.2)
 		var id := "raid_%d_%d_%d" % [slot, int(o["event"]), i]
-		var f := enc.spawn_battle_beast(id, PACK_ROLES[i if i < PACK_ROLES.size() else 1], pack, Vector3(q.x, hamlet.world.ground_y_at(q.x, q.y), q.y), fire,
-			 String((ValleyHamlet.data()["raid"] as Dictionary)["name_beast"]))
-		if f.is_empty():
-			continue
+		_due.append(_beast_body.bind(id, PACK_ROLES[i if i < PACK_ROLES.size() else 1], pack, Vector3(q.x, hamlet.world.ground_y_at(q.x, q.y), q.y), fire))
 		men.append({"id": id, "job": "carry", "share": 1000 * (i + 1) / n - 1000 * i / n, "goal": WalkRound.outside(store + Vector2.from_angle(TAU * float(i) / float(n)) * 1.3),
-			"out": q, "t": 0.0, "state": "in", "wall": 0})
-	if men.is_empty():
-		return
+			"out": q, "t": 0.0, "state": "due", "wall": 0})
 	live = {"slot": slot, "event": int(o["event"]), "tick": int(o["tick"]), "who": BEASTS, "men": men, "kept": 0, "lit": false, "off_t": 0.0}
 	hamlet._toast(ValleyHamlet.word("raid_there_beasts", {"place": p["name"], "n": men.size()}))
 	began.emit(slot, men.size())
@@ -199,12 +214,16 @@ func _run(dt: float) -> void:
 	if enc == null or hero == null or _dist(slot) > num("left_m"):
 		_end()                                   # he went away: they get away with what they have
 		return
+	_next_body()
 	var down := hero.is_down()
 	stand.tick(enc, slot, live["men"], _dist(slot), dt)
 	var fire := hamlet._hearth_of(slot)
 	var busy := false
 	var running := false
 	for m: Dictionary in live["men"]:
+		if String(m["state"]) == "due":
+			busy = true
+			continue
 		var f: Dictionary = enc._targets_by_id.get(String(m["id"]), {})
 		if String(m["state"]) == "beaten" and f.has("pack") and bool(f["alive"]) and Vector2((f["pos"] as Vector3).x, (f["pos"] as Vector3).z).distance_to(m["out"]) > 4.0:
 			running = true                        # driven off: seen to run for the wood
@@ -284,6 +303,7 @@ func _end() -> void:
 			if not f.is_empty() and (bool(f["alive"]) or _dist(slot) > num("left_m")):
 				_take_off(enc, String(m["id"]))      # the dead lie where they fell until he has gone
 	live = {}
+	_due.clear()
 	forget(slot)
 	if kept > 0:
 		var r := hamlet.act(slot, ValleyHamlet.ACT_ANSWER, PackedInt64Array([(EVENT_TYPE << 56) | event, kept]))
@@ -304,6 +324,7 @@ func clear() -> void:
 		if enc != null:
 			_take_off(enc, String(m["id"]))
 	live = {}
+	_due.clear()
 
 
 func _take_off(enc: ValleyCombatEncounters, id: String) -> void:

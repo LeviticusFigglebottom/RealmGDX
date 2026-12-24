@@ -77,8 +77,8 @@ func over(slot: int, ev: Dictionary) -> void:
 	rec["fire_over"] = 1
 	rec["fire_lost"] = int(ev["payload0"])
 	rec["fire_homes"] = int(hamlet.place(slot).get("households", 0))
-	if int(rec["fire_state"]) == OPEN and not on_now(slot):
-		_away(slot)
+	if int(rec["fire_state"]) == OPEN and not on_now(slot) and (hamlet.raid._dist(slot) >= num("hear_m") or hamlet._now() - int(rec["fire_tick"]) > int(num("lasts_min"))):
+		_away(slot)                       # else he is on his way to it: _see_to waits for him
 
 
 func on_now(slot: int) -> bool:

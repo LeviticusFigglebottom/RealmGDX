@@ -4,7 +4,9 @@ extends "res://scenes/valley/dg/tests/dg_perils_base.gd"
 ##   COME    the pack of a raid the Chronicle told of comes out of the open country, and he is told; the settlers go in
 ##   APART   the wood's own pack neither wakes nor comes with it, and it does not break off with them
 ##   STORE   left alone it is at the store and gone again; the Chronicle's word stands
+##   SAVE    a journey saved while they are there finds them still there
 ##   TURN    it turns on whoever stands before the store
+##   COST    what it costs the main thread
 ##   DRIVEN  two of them hurt and the pack breaks: what it had is in the Chronicle's store again, once, and it is told
 ## Run: godot --headless --path game --script res://scenes/valley/dg/tests/test_dg_perils_beasts_e2e.gd
 
@@ -34,7 +36,9 @@ func play() -> void:
 		ok("COME", "beasts raid the place within %d days" % DAYS, false, false)
 		return
 	await _come(ev)
+	await _saved()
 	await _driven(ev)
+	cost_row()
 
 
 ## Days pass until beasts have been there; whoever else comes is let go. The Chronicle's event.
@@ -77,7 +81,7 @@ func run(s: float, each := Callable()) -> void:
 	for k in int(s / DT):
 		enc.set_player_targets([{"slot": slot, "actor": lv.player_actor, "sprinting": false, "gait": "", "untouchable": true}])
 		enc.tick_encounters(DT, lv.player_actor.global_position, false, false, false)
-		hm.raid.tick(DT)
+		raid_tick(DT)
 		if each.is_valid():
 			each.call()
 		if hm.raid.live.is_empty() and k > 40:
@@ -91,10 +95,10 @@ func _come(ev: Dictionary) -> void:
 	var said := hm.last_toast
 	hm.raid.clear()
 	ValleyHamletRaid.planted = &"nobody_comes"
-	hm.raid.tick(2.0)
+	call_up()
 	var none := not hm.raid.live.is_empty()
 	ValleyHamletRaid.planted = &""
-	hm.raid.tick(2.0)
+	call_up()
 	var n := pack().size()
 	var kinds := pack().filter(func(m: Dictionary) -> bool: return String(beast(m).get("kind", "")) == "wolf").size()
 	ok("COME", "wolves come out of the open country, and he is told they are there", n >= 3 and kinds == n and hm.last_toast == ValleyHamlet.word("raid_there_beasts", {"place": NAME, "n": n})
@@ -128,10 +132,38 @@ func _come(ev: Dictionary) -> void:
 	rec["raid_who"] = int(ev["subkind"])
 
 
+## Saved with the pack in the place, and read again: no body of theirs is in the save, only that they are there.
+func _saved() -> void:
+	at_home()
+	call_up()
+	var n := pack().size()
+	hold_still(false)
+	if not await round_trip():
+		ok("SAVE", "save, title and Continue", false, false)
+		return
+	hm = ValleyHamlet.of(lv)
+	hold_still(true)
+	if lv.combat_encounters == null:
+		lv.rebuild_combat_encounters(false)
+	at_home()
+	var rec: Dictionary = hm.state[slot]
+	var kept := [rec["raid_event"], rec["raid_tick"], rec["raid_who"]]
+	hm.raid.clear()
+	hm.raid.forget(slot)                                   # the fault: a save that does not know of them
+	call_up()
+	var none := pack().is_empty()
+	rec["raid_event"] = kept[0]
+	rec["raid_tick"] = kept[1]
+	rec["raid_who"] = kept[2]
+	call_up()
+	var kinds := pack().filter(func(m: Dictionary) -> bool: return String(beast(m).get("kind", "")) == "wolf").size()
+	ok("SAVE", "after save, title and Continue the pack is still there, as many as before", n > 0 and pack().size() == n and kinds == n, not none, "%d, then %d" % [n, pack().size()])
+
+
 func _driven(ev: Dictionary) -> void:
 	at_home()
-	hm.raid.tick(2.0)
-	hm.raid.tick(2.0)
+	if hm.raid.live.is_empty():
+		call_up()
 	var n := pack().size()
 	lv.player_actor.global_position = fire + Vector3(3.0, 0.2, 3.0)
 	var turned := {}

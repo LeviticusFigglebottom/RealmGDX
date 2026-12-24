@@ -5,6 +5,7 @@ extends "res://scenes/valley/dg/tests/dg_perils_base.gd"
 ##   WHERE   where he fell while the raiders are there; afterwards on open ground behind the houses
 ##   STAND   he stands by the hearth: the fit come out to him, and strike the raiders; without him nobody does
 ##   LIVE    whoever of them has had enough goes in; nobody dies of it, and afterwards all are themselves again
+##   SAVED   a journey saved with the raiders at the door, a dead one there and settlers out finds all of it again
 ##   BURY    a spade, two spells and the ways' own grave: he is laid in it and it closes; no stray stroke opens it
 ##   SAVE    after save, title and Continue the grave and the names are as they were
 ##   OTHERS  whom he did not bury the others bury on the next day
@@ -40,7 +41,9 @@ func play() -> void:
 	_who(ev)
 	_where(true)
 	_stand()
+	await _saved()
 	_where(false)
+	cost_row()
 	await _bury()
 	await _others()
 
@@ -120,7 +123,7 @@ func _run(s: float, hero_there: bool, each := Callable()) -> void:
 	for k in int(s / DT):
 		enc.set_player_targets([{"slot": slot, "actor": lv.player_actor, "sprinting": false, "gait": "", "untouchable": true}])
 		enc.tick_encounters(DT, lv.player_actor.global_position, false, false, false)
-		hm.raid.tick(DT)
+		raid_tick(DT)
 		if hero_there:
 			lv.player_actor.global_position = fire + Vector3(3.0, 0.2, 3.0)
 		if each.is_valid():
@@ -135,20 +138,20 @@ func _stand() -> void:
 	var enc := lv.combat_encounters
 	var fit := hm.raid.stand.fit()
 	hm.raid.clear()
-	hm.raid.tick(2.0)
+	call_up()
 	# he keeps away: nobody comes out
 	far(45.0)
 	_run(3.5, false)
 	var alone := hm.raid.stand.own.size()
 	ValleyHamletStand.planted = &"nobody_dares"
 	hm.raid.clear()
-	hm.raid.tick(2.0)
+	call_up()
 	at_home()
 	_run(3.5, true)
 	var none := hm.raid.stand.own.size()
 	ValleyHamletStand.planted = &""
 	hm.raid.clear()
-	hm.raid.tick(2.0)
+	call_up()
 	var struck := {"n": 0, "hurt": 0}
 	var hit := func(h: Dictionary) -> void:
 		if String(h["target_id"]).begins_with("raid_"):
@@ -171,7 +174,6 @@ func _stand() -> void:
 	var dies := _beat_down(&"they_die")
 	var lives := not _beat_down(&"")
 	hm.raid.clear()
-	hm.raid.forget(slot)
 	var again := folk_names()
 	ok("LIVE", "nobody dies of it, and afterwards they are themselves again", int(most["dead"]) == 0 and lives and hm.people.folk.all(func(f: ValleyHamletPeople.Folk) -> bool: return not f.fights) and again.size() == names.size() - 1
 		and not enc.battle_rows_fn.is_valid() and enc._targets_by_id.keys().all(func(k: String) -> bool: return not k.begins_with("stand_")), not dies, "%d hurt went in" % most["in"])
@@ -182,7 +184,7 @@ func _beat_down(fault: StringName) -> bool:
 	var enc := lv.combat_encounters
 	hm.raid.clear()
 	(hm.state[slot] as Dictionary)["raid_tick"] = hm._now()
-	hm.raid.tick(2.0)
+	call_up()
 	at_home()
 	_run(3.0, true)
 	var own := hm.raid.stand.own
@@ -204,6 +206,40 @@ func _beat_down(fault: StringName) -> bool:
 		hm.raid.stand._blow(enc, m, "b")
 	ValleyHamletStand.planted = &""
 	return not bool(s["alive"])
+
+
+## Saved in the middle of it all, and read again.
+func _saved() -> void:
+	(hm.state[slot] as Dictionary)["raid_tick"] = hm._now()
+	call_up()
+	at_home()
+	_run(3.0, true)
+	var out := hm.raid.stand.own.size()
+	var men := (hm.raid.live.get("men", []) as Array).size()
+	var who := hm.fallen.name_of(_dead())
+	var had := folk_names()
+	hold_still(false)
+	if not await round_trip():
+		ok("SAVED", "save, title and Continue", false, false)
+		return
+	hm = ValleyHamlet.of(lv)
+	hold_still(true)
+	if lv.combat_encounters == null:
+		lv.rebuild_combat_encounters(false)
+	at_home()
+	call_up()
+	var r := _dead()
+	var lies := not r.is_empty() and int(r["state"]) == ValleyHamletFallen.LYING and hm.fallen.name_of(r) == who
+	var p := hm.fallen.at(slot, r) if lies else Vector3.INF
+	var door := INF
+	for b: Dictionary in hm.survey(slot)["houses"]:
+		door = minf(door, Vector2(p.x, p.z).distance_to(b.get("door_out", Vector2.INF)))
+	var now := folk_names()
+	_run(3.5, true)
+	ok("SAVED", "raiders, the dead one at the door and those who stand are all there again", lies and door < 2.5 and out > 0 and hm.raid.stand.own.size() == out and (hm.raid.live.get("men", []) as Array).size() == men and now.keys() == had.keys(),
+		men == 0 or had.is_empty(), "%d raiders, %d settlers out, %d people; '%s' %.1f m from a door" % [men, out, now.size(), who, door])
+	hm.raid.clear()
+	hm.raid.forget(slot)
 
 
 func _bury() -> void:

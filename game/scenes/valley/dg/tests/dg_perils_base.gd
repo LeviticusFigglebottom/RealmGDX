@@ -6,6 +6,7 @@ const NAME := "Thornwick"
 
 var hm: ValleyHamlet = null
 var fire := Vector3.ZERO
+var costs := {"come": 0, "body": 0, "run": 0}      # the raid's dearest frame on the main thread, microseconds: they are planned; one body made; else
 
 
 ## Three houses of 4 x 4 m round a hearth in the open, a bed in each, with a name and food in the store.
@@ -100,3 +101,25 @@ func hold_still(on: bool) -> void:
 	lv.set_process(not on)
 	lv.set_physics_process(not on)
 	hm.set_process(not on)
+
+
+## One frame of the raid's own, and what it costs.
+func raid_tick(dt: float) -> void:
+	var had := hm.raid.live.is_empty()
+	var due := hm.raid._due.size() + hm.raid.stand._due.size()
+	var t := AiDirector.thread_busy_usec()
+	hm.raid.tick(dt)
+	t = AiDirector.thread_busy_usec() - t
+	var what := "come" if had else ("body" if due > 0 else "run")
+	costs[what] = maxi(int(costs[what]), t)
+
+
+## They come: found on the next look, and a body a frame.
+func call_up() -> void:
+	for _i in 8:
+		raid_tick(2.0 if hm.raid.live.is_empty() else 0.0)
+
+
+## Main thread, whoever else is on the box: nothing of the raid's own holds a frame up.
+func cost_row() -> void:
+	ok("COST", "a raid's own frames stay under 4 ms", int(costs["come"]) < 4000 and int(costs["run"]) < 4000, int(costs["run"]) <= 0, "us at most: planned %d, a body %d, else %d" % [costs["come"], costs["body"], costs["run"]])

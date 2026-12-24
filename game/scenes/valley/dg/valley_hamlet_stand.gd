@@ -18,6 +18,7 @@ static var planted: StringName = &""
 var hamlet: ValleyHamlet = null
 var own: Array[Dictionary] = []            # {id, folk, door, state: out | hurt | in, t}
 var _called := false
+var _due: Array[ValleyHamletPeople.Folk] = []      # still to come out, one a frame: a body is dear
 var _wait := 0.0
 var _enc: ValleyCombatEncounters = null
 var _before := Callable()                  # whose rows the encounters asked for before
@@ -52,9 +53,11 @@ func tick(enc: ValleyCombatEncounters, slot: int, men: Array, hero_m: float, dt:
 	_men = men
 	if not _called:
 		_wait = _wait + dt if hero_m <= num("near_m") else 0.0
-		if _wait >= num("after_s"):
+		if _wait >= num("after_s") and not men.any(func(m: Dictionary) -> bool: return String(m["state"]) == "due"):
 			_called = true
-			_come_out(enc, slot, men)
+			_call_out(enc, men)
+	elif not _due.is_empty():
+		_come_out(enc, slot, _due.pop_front() as ValleyHamletPeople.Folk)
 	if own.is_empty():
 		return
 	for m: Dictionary in men:
@@ -63,31 +66,10 @@ func tick(enc: ValleyCombatEncounters, slot: int, men: Array, hero_m: float, dt:
 		_lead(enc, o, dt)
 
 
-func _come_out(enc: ValleyCombatEncounters, slot: int, men: Array) -> void:
-	if planted == &"nobody_dares":
-		return
-	var kits: Dictionary = WildEncounterDirector.doc().get("fighter_kits", {})
-	var d := ValleyHamlet.data()["stand"] as Dictionary
-	var arms: Array = d["arms"]
-	var i := 0
-	for f: ValleyHamletPeople.Folk in fit():
-		var door := hamlet.people._door(f)
-		var spec: Dictionary = (kits.get("bandit_skirmisher", {}) as Dictionary).duplicate()
-		var id := "stand_%d_%s" % [slot, f.key.replace(":", "_")]
-		var at := Vector3(door.x, hamlet.world.ground_y_at(door.x, door.y), door.y)
-		spec.merge({"id": id, "display_name": f.full_name, "kind": "soldier", "faction": "settlers", "role": &"commoner", "sex": StringName(f.sex), "culture": StringName(hamlet._culture()),
-			"hostile": false, "friendly": true, "side": "a", "pos": at, "patrol_points": [at], "person_seed": f.seed_v & 0xFFFFFF, "loot_index": 0, "with_trail": false,
-			"archetype": String(arms[f.seed_v % arms.size()]), "shield_kind": "", "armor_type": "cloth", "armor_dr": 0.0, "hp": num("hp"), "attack_damage": num("blow"),
-			"brain_id": "bandit_skirmisher"}, true)
-		var g := enc.spawn_battle_fighter(spec)
-		if g.is_empty():
-			continue
-		g["row_slot"] = ROWS_OWN + i
-		_who[ROWS_OWN + i] = id
-		f.fights = true
-		own.append({"id": id, "folk": f, "door": door, "state": "out", "t": 0.0})
-		i += 1
-	if own.is_empty():
+## The fit among them are called; from now on the encounters ask here whom they and the raiders fight.
+func _call_out(enc: ValleyCombatEncounters, men: Array) -> void:
+	_due = fit() if planted != &"nobody_dares" else ([] as Array[ValleyHamletPeople.Folk])
+	if _due.is_empty():
 		return
 	for k in men.size():
 		var m: Dictionary = enc._targets_by_id.get(String((men[k] as Dictionary)["id"]), {})
@@ -97,8 +79,30 @@ func _come_out(enc: ValleyCombatEncounters, slot: int, men: Array) -> void:
 	_enc = enc
 	_before = enc.battle_rows_fn
 	enc.battle_rows_fn = rows_for
-	hamlet._toast(ValleyHamlet.word("stand_out_1" if own.size() == 1 else "stand_out", {"n": own.size(), "place": hamlet.place_name(slot), "name": (own[0]["folk"] as ValleyHamletPeople.Folk).full_name}))
-	came_out.emit(slot, own.size())
+
+
+## One of them, out of his door.
+func _come_out(enc: ValleyCombatEncounters, slot: int, f: ValleyHamletPeople.Folk) -> void:
+	var d := ValleyHamlet.data()["stand"] as Dictionary
+	var arms: Array = d["arms"]
+	var door := hamlet.people._door(f)
+	var spec: Dictionary = ((WildEncounterDirector.doc().get("fighter_kits", {}) as Dictionary).get("bandit_skirmisher", {}) as Dictionary).duplicate()
+	var id := "stand_%d_%s" % [slot, f.key.replace(":", "_")]
+	var at := Vector3(door.x, hamlet.world.ground_y_at(door.x, door.y), door.y)
+	spec.merge({"id": id, "display_name": f.full_name, "kind": "soldier", "faction": "settlers", "role": &"commoner", "sex": StringName(f.sex), "culture": StringName(hamlet._culture()),
+			"hostile": false, "friendly": true, "side": "a", "pos": at, "patrol_points": [at], "person_seed": f.seed_v & 0xFFFFFF, "loot_index": 0, "with_trail": false,
+			"archetype": String(arms[f.seed_v % arms.size()]), "shield_kind": "", "armor_type": "cloth", "armor_dr": 0.0, "hp": num("hp"), "attack_damage": num("blow"),
+			"brain_id": "bandit_skirmisher"}, true)
+	var g := enc.spawn_battle_fighter(spec)
+	if not g.is_empty():
+		var row := ROWS_OWN + own.size()
+		g["row_slot"] = row
+		_who[row] = id
+		f.fights = true
+		own.append({"id": id, "folk": f, "door": door, "state": "out", "t": 0.0})
+	if _due.is_empty() and not own.is_empty():
+		hamlet._toast(ValleyHamlet.word("stand_out_1" if own.size() == 1 else "stand_out", {"n": own.size(), "place": hamlet.place_name(slot), "name": (own[0]["folk"] as ValleyHamletPeople.Folk).full_name}))
+		came_out.emit(slot, own.size())
 
 
 ## ValleyCombatEncounters.battle_rows_fn while they are out: whom `f` fights. Everybody else's fights stay theirs.
@@ -199,6 +203,7 @@ func clear(enc: ValleyCombatEncounters) -> void:
 		if String(o["state"]) != "in":
 			_in(enc, o, false)
 	own.clear()
+	_due.clear()
 	if enc != null and enc == _enc and enc.battle_rows_fn == Callable(self, &"rows_for"):
 		enc.battle_rows_fn = _before
 	_enc = null
