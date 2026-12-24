@@ -4475,10 +4475,10 @@ func _hand_turn() -> Vector2:
 
 ## Where a shot should leave from and how fast, so that it lands under the crosshair (AimSolver, spec 5.2):
 ## {muzzle, velocity, aim_point, aim_hit, soft_locked, on_body}.
-func _solve_shot(speed: float, gravity: float, muzzle_forward := 0.55) -> Dictionary:
+func _solve_shot(speed: float, gravity: float, muzzle_forward := 0.55, hasty := true) -> Dictionary:
 	var aim := _player_aim_ray()
 	var shot := _solve_shot_from(aim, speed, gravity, muzzle_forward)
-	if not bool(shot["on_body"]) and _quick_shot():
+	if hasty and not bool(shot["on_body"]) and _quick_shot():
 		var turn := _hand_turn() - _press_hand           # (the little he did turn counts)
 		var fwd := _press_fwd.rotated(Vector3.UP, turn.x)
 		aim["origin"] = player_actor.global_position + _press_lens
@@ -4518,17 +4518,33 @@ func _solve_shot_from(aim: Dictionary, speed: float, gravity: float, muzzle_forw
 	# wall stands between.
 	var faces := player_actor.face_yaw if player_actor.saddle == null else player_actor.saddle.look_yaw      # (a rider looks one way and is carried another)
 	var face := Vector3(sin(faces), 0.0, cos(faces))
+	var on_body := soft or not bare.is_empty() or _is_body(ap["collider"])
+	# Something at his very breast: the lens over his shoulder looks across him there (54 degrees at 0.8 m), and a hand held out
+	# that way stood beside the foe and shot past him. It goes straight at him, from as far out as there is room.
+	var there := Vector3(aim_pt.x - chest.x, 0.0, aim_pt.z - chest.z)
+	# (his post or his shield may be what the crosshair is on: the same, but a corner abreast of him is looked round)
+	var before := there.normalized().dot(Vector3(fwd.x, 0.0, fwd.z).normalized())
+	var close := there.length() < BODY_CLOSE_M and there.length() > 0.05 and before > (0.0 if on_body else 0.25)
+	if close:
+		face = there.normalized()
+		muzzle_forward = clampf(there.length() - 0.3, 0.0, muzzle_forward)
 	var wanted := chest + face * muzzle_forward + Vector3(0.0, 0.12, 0.0)
 	var muzzle := AimSolver.clear_muzzle(space, chest, wanted, exclude)
-	var vel := AimSolver.launch_velocity(muzzle, aim_pt, speed, gravity)
+	# What lies under the crosshair may stand abreast of his hand or behind it (the corner he looks round): the shot goes out
+	# before him through the crosshair's line, never sideways or back.
+	var ahead := (aim_pt - muzzle).dot(fwd) if not close else INF
+	var vel := AimSolver.launch_velocity(muzzle, aim_pt + fwd * maxf(0.0, (BODY_AHEAD_M if on_body else WALL_AHEAD_M) - ahead), speed, gravity)
 	return {"muzzle": muzzle, "velocity": vel, "aim_point": aim_pt, "aim_hit": bool(ap["hit"]), "soft_locked": soft,
-		"on_body": soft or not bare.is_empty() or _is_body(ap["collider"]), "on_ground": not soft and bare.is_empty() and not _is_body(ap["collider"]) and (ap.get("normal", Vector3.ZERO) as Vector3).y >= 0.7}
+		"on_body": on_body, "on_ground": not soft and bare.is_empty() and not _is_body(ap["collider"]) and (ap.get("normal", Vector3.ZERO) as Vector3).y >= 0.7}
 
 
 ## The barrow's and the wild's foes have no collider (a missile is told of them by projectile_sweep, WS8b), so the
 ## crosshair passed through them onto the wall behind: a cast at one before a wall was the harmless touch, and in third
 ## person a shot at one near by went past him. The first of them on the crosshair's way, or {}. One whose body the way
 ## begins in counts when he is before the hero, not when he is at his back.
+const WALL_AHEAD_M := 1.2
+const BODY_AHEAD_M := 0.5
+const BODY_CLOSE_M := 0.85
 const BARE_NEAR_M := 1.2
 const BARE_IN_M := 0.4
 func _bare_body_on(from: Vector3, to: Vector3) -> Dictionary:
@@ -4687,6 +4703,27 @@ func _shot_in_hand(drawing: bool, arch: String) -> Dictionary:
 	return {}
 
 
+## How fast what he shoots with sends its shot at this draw (m/s).
+func _bow_speed(draw: float) -> float:
+	return float(_bow_shot(clampf(draw, 0.25, 1.0))["speed"])
+
+
+const LET_DOWN := 4.0             # draws a second
+
+## The way his shot, his cast or his throw would leave now: his body draws, casts and throws along it (RigActor.shot_way, RigAim).
+func _hero_shot_way() -> Vector3:
+	var speed := 34.0
+	var grav := 1.2
+	if player_actor.throwing == player_actor.fsm.swing_id and player_actor.fsm.is_attack():
+		speed = float(Throwing.force(player_actor.fsm.heavy).get("speed_mps", 20.0))
+		grav = RangedArrowProjectile.GRAVITY
+	elif _active_archetype() == "recurve_bow":
+		speed = _bow_speed(maxf(0.45, _bow_draw_t))
+		grav = RangedArrowProjectile.GRAVITY
+	# (while the button is down he follows the lens; let go at once, the shot goes where he looked at the press)
+	return _solve_shot(speed, grav, 0.55, not player_actor.fsm.charging)["velocity"]
+
+
 ## Looses an arrow that lands under the crosshair in still air (ballistic solve from the bow hand); the wind carries it
 ## from there.
 func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "arrow") -> Dictionary:
@@ -4761,6 +4798,7 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 		"ok": true,
 		"variant": arrow_variant,
 		"speed_mps": speed,
+		"velocity": shot["velocity"],
 		"damage": dmg,
 		"armor_pierce": ap,
 		"draw": clamped_draw,
@@ -5171,6 +5209,7 @@ func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcan
 		"speed_mps": speed,
 		"damage": dmg,
 		"projectile": proj,
+		"velocity": shot["velocity"],
 		"aim_point": shot["aim_point"],
 		"muzzle": shot["muzzle"],
 	}
@@ -5227,15 +5266,17 @@ func action_throw(hard: bool) -> Dictionary:
 			w.visible = false                         # the hand is empty through the follow-through
 	if audio_bridge != null and is_instance_valid(audio_bridge):
 		audio_bridge.on_weapon_swing(&"ranged", player_actor.global_position, hard, local_slot, player_actor.actor_id)
-	last_projectile_fired = {"ok": true, "variant": name, "speed_mps": vel.length(), "damage": proj.base_damage, "projectile": proj,
+	last_projectile_fired = {"ok": true, "variant": name, "speed_mps": vel.length(), "damage": proj.base_damage, "projectile": proj, "velocity": vel,
 		"aim_point": shot["aim_point"], "muzzle": shot["muzzle"], "hard": hard}
 	return last_projectile_fired
 
 
+## The bow in his own view. The one others see is drawn by the hand that draws it (VoxelRig._gear_ik): told the draw from
+## here as well, it showed an arrow lying across him while the hand was still at the quiver.
 func _set_bow_rig_draw(amount: float) -> void:
-	for w: Node3D in [_equipped_world_weapon, _equipped_vm_weapon]:
-		if w != null and is_instance_valid(w) and w.has_method(&"set_draw_amount"):
-			w.call(&"set_draw_amount", amount)
+	var w := _equipped_vm_weapon
+	if w != null and is_instance_valid(w) and w.has_method(&"set_draw_amount"):
+		w.call(&"set_draw_amount", amount)
 
 
 const SPELL_GESTURES := {"fire": &"flame", "water": &"tide", "charge": &"storm"}
@@ -5292,6 +5333,9 @@ func _tick_live_combat(dt: float) -> void:
 	player_actor.parry_judge = _player_parry_open if combat_sys != null else Callable()
 	player_actor.strike_host = _on_hero_strike
 	player_actor.throw_judge = _throw_wanted
+	player_actor.shot_way = _hero_shot_way
+	if player_actor.anim != null and fsm != null:
+		player_actor.anim.casting = active_arch == "spell_staff" and fsm.is_attack() and not _staff_strikes(fsm)
 	if not player_actor.anim_event.is_connected(_on_hero_beat):
 		player_actor.anim_event.connect(_on_hero_beat)
 	_was_blocking = is_blocking
@@ -5314,7 +5358,12 @@ func _tick_live_combat(dt: float) -> void:
 		_note_press(fsm, dt)             # (a thrown thing is aimed the same way)
 		if active_arch == "recurve_bow" and fsm.state == ActionFSM.State.WINDUP:
 			drawing = true
-			_bow_draw_t = fsm.draw_amount() if not fsm.tuning.is_empty() else clampf(_bow_draw_t + dt * 1.4, 0.0, 1.0)
+			var drawn := fsm.draw_amount() if not fsm.tuning.is_empty() else clampf(_bow_draw_t + dt * 1.4, 0.0, 1.0)
+			if player_actor.saddle != null and not player_actor.saddle.bears():
+				drawn = move_toward(_bow_draw_t, 0.0, dt * LET_DOWN)      # where no rider can bring it round he lets it down
+			elif drawn > _bow_draw_t and player_actor.saddle != null:
+				drawn = minf(drawn, _bow_draw_t + dt * LET_DOWN)
+			_bow_draw_t = drawn
 			_set_bow_rig_draw(_bow_draw_t)
 			if player_actor.anim != null:
 				player_actor.anim.bow_draw_weight = _bow_draw_t
@@ -5326,10 +5375,11 @@ func _tick_live_combat(dt: float) -> void:
 		if player_actor.throwing == fsm.swing_id and fsm.is_attack():
 			if fsm.state == ActionFSM.State.WINDUP:
 				drawing = true
-			elif fsm.swing_id != _last_swing_id_resolved:
+			elif fsm.swing_id != _last_swing_id_resolved and player_actor.anim.let_go():
 				_last_swing_id_resolved = fsm.swing_id
 				action_throw(fsm.heavy)
-		if ranged and fsm.state == ActionFSM.State.ACTIVE and fsm.swing_id != _last_swing_id_resolved:
+		# (a slow frame may step over the whole of the loose: what he let go flies all the same)
+		if ranged and fsm.state in [ActionFSM.State.ACTIVE, ActionFSM.State.RECOVER] and fsm.swing_id != _last_swing_id_resolved:
 			# (a melee strike is the body's own physics ticks': _on_hero_strike)
 			if active_arch == "recurve_bow":
 				_last_swing_id_resolved = fsm.swing_id

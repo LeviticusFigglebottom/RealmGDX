@@ -358,7 +358,7 @@
     },
     {
       "id": "spell_slot_1",
-      "label": "Quick Slot 5",
+      "label": "Quick Bar 5",
       "group": "magic",
       "context": "world",
       "default_keys": ["KEY_5"],
@@ -370,7 +370,7 @@
     },
     {
       "id": "spell_slot_2",
-      "label": "Quick Slot 6",
+      "label": "Quick Bar 6",
       "group": "magic",
       "context": "world",
       "default_keys": ["KEY_6"],
@@ -382,7 +382,7 @@
     },
     {
       "id": "spell_slot_3",
-      "label": "Quick Slot 7",
+      "label": "Quick Bar 7",
       "group": "magic",
       "context": "world",
       "default_keys": ["KEY_7"],
@@ -1087,7 +1087,7 @@
     },
     {
       "id": "weapon_slot_1",
-      "label": "Quick Slot 1",
+      "label": "Quick Bar 1",
       "group": "combat",
       "context": "world",
       "default_keys": ["KEY_1"],
@@ -1100,7 +1100,7 @@
     },
     {
       "id": "weapon_slot_2",
-      "label": "Quick Slot 2",
+      "label": "Quick Bar 2",
       "group": "combat",
       "context": "world",
       "default_keys": ["KEY_2"],
@@ -1113,7 +1113,7 @@
     },
     {
       "id": "weapon_slot_3",
-      "label": "Quick Slot 3",
+      "label": "Quick Bar 3",
       "group": "combat",
       "context": "world",
       "default_keys": ["KEY_3"],
@@ -1126,7 +1126,7 @@
     },
     {
       "id": "weapon_slot_4",
-      "label": "Quick Slot 4",
+      "label": "Quick Bar 4",
       "group": "combat",
       "context": "world",
       "default_keys": ["KEY_4"],

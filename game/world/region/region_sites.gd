@@ -922,6 +922,20 @@ static func keep_outs(sites: Array, r: Rect2) -> Array:
 	return [rects, circles]
 
 
+## Each building's own ground at a settlement's site: its footprint, half a metre in. The planner puts them first among what the site
+## keeps clear, in the order of its parts and a metre out (SettlementPlanner); what follows there is yards, squares and fields.
+static func own_ground(st: Dictionary) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if String(st["kind"]) != "settlement":
+		return out
+	var rects: Array = st["keep_rects"]
+	for p: Dictionary in st["parts"]:
+		if String(p["kind"]) == "structure" and out.size() < rects.size():
+			var foot := (rects[out.size()] as Rect2).grow(-1.0)
+			out.append(foot.grow(-minf(0.5, minf(foot.size.x, foot.size.y) * 0.25)))
+	return out
+
+
 # ------------------------------------------------------------------ craft (on a block's worker)
 
 ## The prefab of a part: grown once a world (from the craft job's disk cache when it has it) and shared. A second
