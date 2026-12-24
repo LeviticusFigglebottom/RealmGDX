@@ -6,7 +6,7 @@ return were read already.
 
 | Row | What it does now | Where it is read |
 | --- | --- | --- |
-| `magic.prevalence` | *none*: no person teaches (the shrine does), the table only writes. *rare*: lessons cost half as much again. *everywhere*: 0.7 of the price | `SpellCraft.teaches`, `price_mult` |
+| `magic.prevalence` | *none* (and `systems.magic` off): there is no magic at all. Nobody teaches, no shrine, no table, no tome, and no spell answers, written ones neither (one rule with T's `magic_silent`). *rare*: lessons cost half as much again. *everywhere*: 0.7 of the price | `SpellCraft.silent`, `lore_of`, `price_mult`; `ValleySpellCaster.magic_silent` |
 | `magic.lore_density` | 0: no teacher, no shrine, no tome on a board, in a chest or a grave. Below 1 tomes are rarer and lessons dearer (to x2), above 1 more tomes on the boards and cheaper lessons (to x0.6) | the same; `ItemSources.shop_plan`, `make_all`, `real_thing` |
 | `magic.learning_speed` | practice in Elements and Mysteries times this (the other eighteen skills as ever), lessons, vigils and tomes that much shorter | `SkillBook.skill_mult`, `SpellCraft.minutes_of` |
 | `magic.schools` | a school left out is neither taught nor read out of a tome | `SpellCraft.school_on` |

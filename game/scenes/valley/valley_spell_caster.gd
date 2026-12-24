@@ -711,6 +711,10 @@ func cast_composed(
 		"ok": false, "matter": false, "substance": sub, "form": form,
 		"display_name": String(recipe.get("display_name", "")), "site": "", "why": "",
 	}
+	if magic_silent():                                      # a written spell is no exception (cast says the same)
+		out["why"] = NO_MAGIC
+		cast_refused.emit(player_slot, String(out["display_name"]), NO_MAGIC)
+		return out
 	var p: Dictionary = players.get(player_slot, {})
 	if p.is_empty():
 		out["why"] = "slot %d has no body" % player_slot

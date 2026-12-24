@@ -37,7 +37,7 @@ static func from_dict(d: Dictionary) -> Dictionary:
 	r.history = (d.get("history", []) as Array).duplicate(true) if d.get("history") is Array else []
 	r.era_layers = (d.get("era_layers", []) as Array).duplicate(true) if d.get("era_layers") is Array else []
 	r.near = (d.get("near", {}) as Dictionary).duplicate(true) if d.get("near") is Dictionary else {}
-	r.history_source = String(d.get("history_source", "chronicle" if not r.history.is_empty() else "none"))
+	r.history_source = String(d.get("history_source", "chronicle" if not (r.history as Array).is_empty() else "none"))
 	return r
 
 

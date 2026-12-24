@@ -269,6 +269,7 @@ func _pursued() -> void:
 	field.ice.melted.connect(func(_c: Dictionary) -> void:
 		for id: String in field.ice.fell:
 			fell[id] = true)
+	field.ice.went_in.connect(func(_e: ValleyCombatEncounters, f: Dictionary) -> void: fell[String(f.id)] = true)      # (the bolt may throw one over the edge first)
 	var wet := {}
 	var look := func() -> void:
 		for f: Dictionary in two:

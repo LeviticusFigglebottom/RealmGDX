@@ -95,8 +95,16 @@ static func knob(p_session: Object, key: String, fallback: Variant) -> Variant:
 	return _Knobs.overrides_of(p_session).get(key, fallback) if p_session != null else fallback
 
 
+## A journey begun without magic (systems.magic off, or magic.prevalence none): no spell answers (ValleySpellCaster.magic_silent),
+## so nothing teaches one, no tome lies about and no place of it is offered.
+static func silent(p_session: Object) -> bool:
+	return not bool(knob(p_session, "systems.magic", true)) or String(knob(p_session, "magic.prevalence", "common")) == "none"
+
+
 ## magic.lore_density: how much teaching there is in the world (tomes, teachers, shrines). 0 = none but one's own practice.
 static func lore_of(p_session: Object) -> float:
+	if silent(p_session):
+		return 0.0
 	return clampf(float(knob(p_session, "magic.lore_density", 1.0)), 0.0, 3.0)
 
 
@@ -114,10 +122,10 @@ static func speed_of(p_session: Object) -> float:
 	return clampf(float(knob(p_session, "magic.learning_speed", 1.0)), 0.25, 4.0)
 
 
-## Whether anybody at `place` teaches in this journey: no shrine and no person without lore; no person in a world whose
-## people work no magic. The writing table's own shapes go with the persons (the wise-woman's bench).
-func teaches(place: String) -> bool:
-	return lore_of(session) > 0.0 and (place == "shrine" or String(knob(session, "magic.prevalence", "common")) != "none")
+## Whether anybody at `place` teaches in this journey: no shrine, no person and no table without lore, nor where there is
+## no magic at all (lore_of).
+func teaches(_place: String) -> bool:
+	return lore_of(session) > 0.0
 
 
 ## What a lesson costs in this journey, times its price: dear where few work magic, and where little is written of it.

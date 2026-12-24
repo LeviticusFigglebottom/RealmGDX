@@ -2,7 +2,7 @@
  "format": "realm-site-loot-rules",
  "schema_version": 1,
  "doc": "Cloud DB part 3, loot worth the trip (docs/cloud/db/LOOT.md). The bounds and the draw rules for what a site dungeon's reward rooms and its boss hoard give. The things themselves (uniques, sets, tools, lore, charts, keepsakes, relics, the goods and coin of who lived there, the boss hoards by kind) are theme data: data/themes/<theme>/dungeons/loot.json. Read by game/world/dungeons/db/site_loot_catalog.gd; checked by tools/dungeon_loot/loot_lint.py and game/world/dungeons/db/tests/test_db_loot_rules.gd. Money is in copper pennies (cp). Tier arrays are indexed by the site's tier 1..6.",
- "classes": ["unique", "set", "tool", "lore", "chart", "keepsake", "relic"],
+ "classes": ["unique", "set", "tool", "lore", "chart", "keepsake", "relic", "history"],
  "caps": {
   "_doc": "No showers of junk. room_things: meant things one reward room gives; room_goods_stacks / room_goods_count: the goods; room_cp: coin of one room [lo, hi] by tier; site_things: meant things a whole site gives from its reward rooms (the boss hoard not counted) by tier; site_cp: coin of a whole site's rooms by tier; site_uniques: uniques from the rooms of one site. boss_*: the boss hoard of an ordinary kind. ceiling_*: what nothing may pass, the biggest hoard in the game (a dragon's) included.",
   "room_things": 2,
@@ -39,6 +39,8 @@
   "_doc": "What a meant thing of each class is worth to a buyer (ItemModel craft_profile.value, 1.0 = 110 cp: GearCatalog.VALUE_CP), by tier [lo, hi]; the lint checks every catalogue row sits inside its band at the tiers it can come from.",
   "unique": [[2.0, 14.0], [2.0, 14.0], [2.5, 16.0], [3.0, 18.0], [3.0, 20.0], [3.0, 24.0]],
   "relic": [[0.6, 4.0], [0.6, 4.0], [0.8, 5.0], [1.0, 6.0], [1.0, 7.0], [1.0, 8.0]],
+  "history": [[0.6, 4.0], [0.6, 4.0], [0.8, 5.0], [1.0, 6.0], [1.0, 7.0], [1.0, 8.0]],
+  "trophy": [[0.4, 3.5], [0.4, 3.5], [0.4, 3.5], [0.4, 3.5], [0.4, 3.5], [0.4, 3.5]],
   "keepsake": [[0.2, 2.0], [0.2, 2.0], [0.2, 2.0], [0.2, 2.0], [0.2, 2.0], [0.2, 2.0]],
   "lore": [[0.3, 3.0], [0.3, 3.0], [0.3, 3.0], [0.3, 3.0], [0.3, 3.0], [0.3, 3.0]],
   "chart": [[0.3, 1.5], [0.3, 1.5], [0.3, 1.5], [0.3, 1.5], [0.3, 1.5], [0.3, 1.5]],

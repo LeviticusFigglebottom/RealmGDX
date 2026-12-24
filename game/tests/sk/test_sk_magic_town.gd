@@ -2,7 +2,7 @@ extends SceneTree
 ## Cloud SK magic, live from New Journey (sk_magic_journey.gd): a spell as defence inside the town (MagicLaw.defending),
 ## and Sanctity mending the player's war band (SpellField._mend). Keys through Input, cards by their buttons.
 ## Seeded, said here: Elements and Mysteries at 12, the purse at 400, Sanctity, the Mantle and the Wall known (learning is
-## test_sk_magic_core / _places); the toll-takers are put ahead on the road as test_sk_magic_foes does it (the draw of
+## test_sk_magic_core / _places); the hour is ten; the toll-takers are put ahead on the road as test_sk_magic_foes does it (the draw of
 ## what waits there is test_wild_encounters_journey's), 64 m from the square, where the road's own draw puts them before
 ## one who comes home by it (26 m ahead of him, from 85 m out), their number moved on to one without a
 ## caster. Everything after is played: E, "Fight them", and he runs back into the town with them behind him, inside their own leash (40 m). His health is kept up (not
@@ -78,11 +78,15 @@ func deeds() -> int:
 
 ## Who would see a bolt leave his hand here, by the game's own rule (and no farther than a bolt is seen).
 func eyes_now() -> int:
+	return _eyes(here())
+
+
+func _eyes(feet: Vector3) -> int:
 	var dl: ValleyDeeds = v.session.deeds
 	dl.ensure()
 	dl.sync()
 	var dp := v._deeds_presenter()
-	var at := here() + Vector3(0.0, 1.3, 0.0)
+	var at := feet + Vector3(0.0, 1.3, 0.0)
 	return CrimeWitness.witnesses(dl.store, dl.join_slot(slot), 0, at, MagicLaw.eyes(dp.observers(), at, 25.0), dp._los).size()
 
 
@@ -121,10 +125,9 @@ func _secs(s: float, each := Callable()) -> void:
 		await process_frame
 
 
-## Inside the town and inside their leash, the place the most people look at now (INF when nobody does anywhere there).
+## Inside the town and inside their leash, the place where the most would see him now, by the game's own rule (INF: none
+## anywhere there). It is asked over again, not waited for: within the hour the same person at the same place notices or does not.
 func _seen_place() -> Vector3:
-	var dp := v._deeds_presenter()
-	var obs: Array = dp.observers().filter(func(o: Dictionary) -> bool: return bool(o.get("awake", true)) and (o["pos"] as Vector3).distance_to(edge) < 45.0)
 	var best := Vector3.INF
 	var most := 0.0
 	for ix in range(-8, 9):
@@ -132,14 +135,9 @@ func _seen_place() -> Vector3:
 			var q := LJ.ground(v, edge + Vector3(ix * 3.0, 0.0, iz * 3.0))
 			if q.distance_to(camp) > 38.5 or not MagicLaw.in_town(v, q) or MagicLaw.in_yard(v, q):
 				continue
-			var n := 0.0
-			for o: Dictionary in obs:
-				var to := q - (o["pos"] as Vector3)
-				if to.length() < 18.0 and to.normalized().dot((o["facing"] as Vector3).normalized()) > 0.3 and dp._los(q + Vector3(0.0, 1.3, 0.0), o["pos"] as Vector3):
-					n += 1.0
-			n -= q.distance_to(here()) * 0.01
-			if n > most:
-				most = n
+			var n := _eyes(q)
+			if n > 0 and n - q.distance_to(here()) * 0.01 > most:
+				most = n - q.distance_to(here()) * 0.01
 				best = q
 	return best
 
@@ -246,6 +244,8 @@ func _run() -> void:
 	J.grant(v, 12, 400, ["sanctity"], ["aura", "ward"])
 	await J.write(self, v, [["sanctity", "aura"], ["heat", "aura"], ["sanctity", "ward"]])
 	var names: Array = ValleyMagicLife.craft(v).bridge().spellbook_of(slot).map(func(r: Dictionary) -> String: return ValleyMagicLife.spell_name(r))
+	v.ai_director.set_hour(10.0)                   # (the town at work: past five hardly anybody is left by the roads to see him)
+	await _secs(4.0)
 	var hired := await _hire()
 	var wild := ValleyLife.of(v).provider("wild") as WildEncounters
 	var road := _pick_road(wild)

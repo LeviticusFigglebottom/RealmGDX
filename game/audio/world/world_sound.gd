@@ -4,6 +4,7 @@ extends Node
 ##   places  game/audio/world/places_voice.gd   beds, wind, water, birds, weather, rooms and their echo
 ##   fires   game/audio/world/fires_voice.gd    hearths, forges and campfires where they burn
 ##   people  game/audio/world/people_voice.gd   steps, doors, tools, crowds, bells, horns, blows
+##   voices  game/audio/world/folk_voices.gd    who says something in passing, in the voice of his people
 ##   score   game/audio/world/score_voice.gd    the music
 ##   mix     game/audio/world/mix_desk.gd       who gives way to whom; it is called last
 ## A layer is a Node with `setup(ws: WorldSound)` and `tick(dt: float, f: SoundFacts)` (every frame; `f` is new
@@ -16,6 +17,7 @@ const LAYERS := {
 	&"places": "res://audio/world/places_voice.gd",
 	&"fires": "res://audio/world/fires_voice.gd",
 	&"people": "res://audio/world/people_voice.gd",
+	&"voices": "res://audio/world/folk_voices.gd",
 	&"score": "res://audio/world/score_voice.gd",
 	&"mix": "res://audio/world/mix_desk.gd",
 }
@@ -82,6 +84,20 @@ static func tell(p_host: Node, what: String, pos: Vector3) -> void:
 	var who := ws.layer(&"people") if ws != null else null
 	if who != null:
 		who.call(&"hear", what, pos)
+
+
+## Somebody of a scene says a line over his head: a mutter in his people's voice under it (FolkVoices.utter). `from`: a node
+## anywhere below the scene that has a WorldSound. The words are shown by whoever shows them.
+static func utter(from: Node, who: Dictionary, line: String, at: Vector3, urgent := false) -> void:
+	var n := from
+	while n != null:
+		var ws := of(n)
+		if ws != null:
+			var v := ws.layer(&"voices") as FolkVoices
+			if v != null:
+				v.utter(who, line, at, urgent)
+			return
+		n = n.get_parent()
 
 
 ## The scene's WorldHudOrchestrator, which owns the older music and the older beds. Each scene keeps it under its own name:

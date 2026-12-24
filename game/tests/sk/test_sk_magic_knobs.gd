@@ -2,7 +2,7 @@ extends SceneTree
 ## Cloud SK magic, spec G125: the New Journey rules of magic reach the walked valley's teachers, books and practice, by the
 ## road a journey takes (config_overrides -> ValleySession.boot -> SpellCraft / SkillBook / ItemSources). No valley is built.
 ##   KN0  with the defaults nothing moves: prices, minutes, practice, boards as the data has them
-##   KN1  magic.prevalence: none teaches nobody but at a shrine; rare is dearer, everywhere cheaper
+##   KN1  magic.prevalence none, or systems.magic off: nobody teaches, no shrine and no tome; rare is dearer, everywhere cheaper
 ##   KN2  magic.lore_density: 0 leaves no teacher, no shrine and no tome (boards, chests, graves); 0.5 dearer and fewer
 ##        tomes, 3 cheaper and more
 ##   KN3  magic.learning_speed: practice in the two skills of magic and in nothing else, and shorter lessons
@@ -88,12 +88,16 @@ func _run() -> void:
 	_gate("KN0", w.ok and at.ok and int(at.price_cp) == int(cold.price_cp) and int(at.minutes) == int(cold.minutes) and not c.by_tutor_only()
 		and int(books.boards) > 0 and int(books.chests) > 0 and int(books.graves) > 0, "the defaults move nothing", "%s %s" % [at, books])
 
-	var none: SpellCraft = _boot({"magic.prevalence": "none"}).c
+	var wn := _boot({"magic.prevalence": "none"})
+	var none: SpellCraft = wn.c
+	var off: SpellCraft = _boot({"systems.magic": false}).c
+	var bn := _books(wn)
 	var rare: SpellCraft = _boot({"magic.prevalence": "rare"}).c
 	var many: SpellCraft = _boot({"magic.prevalence": "everywhere"}).c
 	var p := [int(many.check(0, "schools", "cold", "tutor", terms).price_cp), int(at.price_cp), int(rare.check(0, "schools", "cold", "tutor", terms).price_cp)]
-	_gate("KN1", none.taught_at("tutor").is_empty() and none.taught_at("alley").is_empty() and none.taught_at("table").is_empty() and not none.taught_at("shrine").is_empty()
-		and not bool(none.check(0, "schools", "cold", "tutor", terms).ok) and p[0] < p[1] and p[1] < p[2], "prevalence: none teaches nobody but the shrine, rare is dear, everywhere cheap", p)
+	_gate("KN1", none.taught_at("tutor").is_empty() and none.taught_at("alley").is_empty() and none.taught_at("table").is_empty() and none.taught_at("shrine").is_empty() and off.taught_at("shrine").is_empty() and off.taught_at("table").is_empty()
+		and int(bn.boards) + int(bn.chests) + int(bn.graves) == 0
+		and not bool(none.check(0, "schools", "cold", "tutor", terms).ok) and p[0] < p[1] and p[1] < p[2], "prevalence: none teaches nobody and leaves no tome, rare is dear, everywhere cheap", p)
 
 	var w0 := _boot({"magic.lore_density": 0.0})
 	var w05 := _boot({"magic.lore_density": 0.5})

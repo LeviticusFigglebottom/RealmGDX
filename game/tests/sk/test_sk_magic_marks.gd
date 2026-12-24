@@ -450,9 +450,11 @@ func _meet_one(word: PackedStringArray) -> String:
 		await J.frames(self, 3)
 		if not talk.is_open():
 			print("INFO nobody answered at %s: '%s', cards %s, held %s" % [a.key, v.interact_prompt(), LJ.card_ids(v), v.hud_orchestrator.get_active_suppression_reasons()])
-			for way: String in ["close", "leave"]:
-				LJ.press_card(v, way)
-			await J.frames(self, 3)
+			for _i in 4:                                 # (a stall's or a bout's card: shut, or it holds the key at everybody after)
+				if LJ.card_ids(v).is_empty():
+					break
+				await J.press(self, &"ui_cancel")
+				await J.frames(self, 3)
 			continue
 		var said := str(talk.last_response.get("lines", []))
 		talk.close()
