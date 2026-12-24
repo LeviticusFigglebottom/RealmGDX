@@ -6,12 +6,14 @@ extends SceneTree
 ##   CM4  looked far away from himself, an arrow at the edge says where he is; its key, and the controller's, bring him back
 ##   CM5  keys alone: take hold of the chart, move it, set a pin, let go; the page stays open and the focus is not lost
 ##   CM6  what he saw far out is seen on the sheet there, and nowhere else
+##   CM8  a land's and a highroad's name is on the chart only once he has seen some of it, and out there the words say the land he stands in
 ##   CM7  what the page costs to open and to read again (told, no limit made up)
 ##   godot --headless --path game --script res://tests/ui/test_map_country.gd   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
 const Source := preload("res://ui/map/chart_source.gd")
 const Ground := preload("res://ui/map/chart_ground.gd")
+const Book := preload("res://ui/map/place_book.gd")
 const Goal := preload("res://quests/quest_goal.gd")
 const SHAPES: Array[Vector2] = [Vector2(842, 540), Vector2(1200, 560), Vector2(420, 640)]
 const SPANS: Array[float] = [0.0, 1500.0, 700.0, 330.0, 210.0]      # 0: the whole
@@ -95,10 +97,20 @@ func _go() -> void:
 
 	# CM2
 	var crowd: Array[Dictionary] = []
-	crowd.assign(places.map(func(p: Dictionary) -> Dictionary:
+	crowd.assign(places.filter(func(p: Dictionary) -> bool: return String(p["kind"]) != "wild").map(func(p: Dictionary) -> Dictionary:
 		var q := p.duplicate()
 		q["known"] = true
 		return q))
+	var all: Dictionary = Book._all(Book.provider(v))            # and every wild place found
+	for id: String in all:
+		var q: Dictionary = (all[id] as Dictionary).duplicate()
+		q.merge({"id": Book.id_of(id), "key": id, "kind": "wild", "state": "seen", "name": q["title"], "known": true, "rank": 3, "area": 0.0, "peril": false})
+		crowd.append(q)
+	var lands_all: Array[Dictionary] = []
+	var by: Dictionary = w.region.design.get_meta(&"chart_land_names")
+	for n: String in by:
+		lands_all.append({"name": n, "road": by[n]["road"], "at": by[n]["spots"][0]})
+	print("CM2: %d places and %d names of lands and roads" % [crowd.size(), lands_all.size()])
 	var bad: Array = []
 	var named := 0
 	for scale: float in [1.0, 1.5]:
@@ -109,11 +121,12 @@ func _go() -> void:
 					for k: String in ["ground", "hero", "goal", "pins", "name_font", "small_font", "words"]:
 						c.set(k, canvas.get(k))
 					c.set(&"places", crowd)
+					c.set(&"lands", lands_all)
 					c.set(&"text_scale", scale)
 					c.size = shape
 					c.set(&"_free_span", span)
 					c.set(&"_free_at", at)
-					var rows: Array = c.call(&"layout")
+					var rows: Array = (c.call(&"layout") as Array) + (c.call(&"land_rows") as Array).map(func(l: Dictionary) -> Dictionary: return {"what": "land", "text": l["name"], "label": l["label"], "mark": Rect2()})
 					named += rows.filter(func(r: Dictionary) -> bool: return (r["label"] as Rect2).has_area()).size()
 					for b: String in _overlaps(rows, shape):
 						bad.append("%s (%s, %.1f, %d m)" % [b, shape, scale, roundi(span)])
@@ -191,6 +204,16 @@ func _go() -> void:
 		var c := MapKnowledge.cell_of(at.x, at.y)
 		return fog.get_pixelv(c).r > 0.5
 	u.check(bool(seen.call(far)) and not bool(seen.call(-far)) and bool(seen.call(me)), "CM6: what he saw far out is seen there and nowhere else", [seen.call(far), seen.call(-far), seen.call(me)])
+
+	# CM8
+	var hidden: Array = Source.lands(w, mk, 0).map(func(l: Dictionary) -> String: return String(l["name"]))
+	var fresh := lands_all.filter(func(l: Dictionary) -> bool: return not hidden.has(l["name"]))
+	if not fresh.is_empty():
+		mk.reveal(0, Vector3(fresh[0]["at"].x, 0, fresh[0]["at"].y), 40.0)
+	var now: Array = Source.lands(w, mk, 0).map(func(l: Dictionary) -> String: return String(l["name"]))
+	u.check(not fresh.is_empty() and now.has(fresh[0]["name"]) and now.size() < lands_all.size(), "CM8: a land's name comes when he has seen some of it: %d of %d" % [now.size(), lands_all.size()], [hidden, now])
+	var out_there := {"hero": {"at": Vector2(900, 900), "yaw": 0.0}, "places": [], "land": "Clover Downs"}
+	u.check(MapScreen.where_of(out_there) == "Clover Downs", "CM8: with nothing near he is told the land he stands in", MapScreen.where_of(out_there))
 
 	# CM7
 	host.close()

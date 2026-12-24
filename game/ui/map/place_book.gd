@@ -41,16 +41,24 @@ static func provider(lv: Node) -> ValleyPlaces:
 	return ValleyRumours._provider(lv, ValleyPlaces.PROVIDER) as ValleyPlaces
 
 
-## {poi, family, title, at} of a place, a nest or a hunting ground, by its id; {} when there is none.
-static func about(pl: ValleyPlaces, id: String) -> Dictionary:
-	var p := pl.plan_row(id)
+## place id -> {poi, family, title, line, at} of every place, nest and hunting ground of this plan. Read once a plan.
+static func _all(pl: ValleyPlaces) -> Dictionary:
+	if not pl.has_meta(&"place_book") or int(pl.get_meta(&"place_book")[0]) != pl.plan_count:
+		var all := {}
+		for p: Dictionary in pl.plan_list:
+			all[String(p["id"])] = _about(pl, p, {})
+		for n: Dictionary in pl.nest_list:
+			all[String(n["id"])] = _about(pl, {}, n)
+		pl.set_meta(&"place_book", [pl.plan_count, all])
+	return pl.get_meta(&"place_book")[1]
+
+
+static func _about(pl: ValleyPlaces, p: Dictionary, n: Dictionary) -> Dictionary:
 	if not p.is_empty():
 		var poi := String(p["poi"])
 		var e: Dictionary = pl.wp.places.get(poi, {})
 		return {"poi": poi, "family": _family(poi, e), "title": String(e.get("title", poi)), "line": String(e.get("line", "")), "at": Vector2(p["pos"].x, p["pos"].z)}
-	var n := pl.nest_by_id(id)
-	if n.is_empty():
-		return {}
+	var id := String(n["id"])
 	var v: Dictionary = pl._nwords(id)["vars"]
 	return {"poi": "wolf_den" if id.contains("den") else "", "family": NEST_FAMILY, "title": String(v["name"]), "line": String(v["sign"]), "at": Vector2(n["pos"].x, n["pos"].z)}
 
@@ -74,16 +82,9 @@ static func rows(lv: Node, slot: int) -> Array[Dictionary]:
 	var found: Dictionary = st.slot(slot)["discovered"] if st != null else {}
 	var been: Dictionary = mk.slot(slot)["been"]
 	var said := _said(lv, slot, mk)
-	var ids: Array[String] = []
-	for p: Dictionary in pl.plan_list:
-		ids.append(String(p["id"]))
-	for n: Dictionary in pl.nest_list:
-		ids.append(String(n["id"]))
-	var names := {}                                 # of the places' own landmarks: one name on one spot
-	for id: String in ids:
-		var a := about(pl, id)
-		if a.is_empty():
-			continue
+	var all := _all(pl)
+	for id: String in all:
+		var a: Dictionary = all[id]
 		var at: Vector2 = a["at"]
 		var talk: Array = said.get(id, [])
 		said.erase(id)
@@ -178,9 +179,9 @@ static func arrive(lv: Node, slot: int, pos: Vector3, tick: int) -> void:
 	if st == null:
 		return
 	var mk := MapKnowledge.of(lv.get(&"session"))
+	var all := _all(pl)
 	for id: String in st.slot(slot)["discovered"]:
-		if mk.has_been(slot, id):
+		if mk.has_been(slot, id) or not all.has(id):
 			continue
-		var at := pl.pos_of(lv, id)
-		if Vector2(at.x - pos.x, at.z - pos.z).length() <= pl.reach_of(id) + BEEN_WITHIN_M:
+		if (all[id]["at"] as Vector2).distance_to(Vector2(pos.x, pos.z)) <= pl.reach_of(id) + BEEN_WITHIN_M:
 			mk.set_been(slot, id, tick)
