@@ -16,6 +16,7 @@ Taken by GT6, 24 December 01:14 UTC, since GT7 has more than 500 rows of next5 b
   Cause: the row wants exactly one message on the screen (`toasts.size() == 1`). The licence warning came once, as it should; "Isolde of Quenunmund is asking for you: outside the Flagon." came beside it. The law itself held.
 - **Base, test_n_family_e2e:** the same reds on next6 2f63e23b, row for row, CHILD, DEATH and SAVE among them ("the last card names parent and heir" is a row of X's own, red with the rest). **Not X's; for N and Z.**
 - **Base, test_first_ten_minutes:** 10 of 10 on next6, so TM06 looks like X's; it runs once more on 41145e8b before that is said for sure (row "again").
+- **Base, test_w_watch_comes:** red on next6 2f63e23b too, WF2 and WF3 with it. **Not X's; for Z and W: next6 lost the town's talk of the granary's fire.**
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
