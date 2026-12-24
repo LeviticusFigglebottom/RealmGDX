@@ -1,0 +1,1 @@
+{"req": "1224_194741_country_gt3", "name": "data_tools", "wt": "/home/user/w/cnext", "cmd": "bash tools/ci/data_tools_ci.sh", "guard": 2400, "mem": 2.6}

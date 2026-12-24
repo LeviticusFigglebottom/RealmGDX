@@ -120,3 +120,15 @@
 19:39:20 1224_192911_look_gt3 {'name': 'test_biome_looks', 'verdict': 'PASS', 'rc': 0, 'sec': 160, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 3, 'end': '19:39'}
 19:39:26 1224_193655_weapons_gt3 {'name': 'test_arms_worn', 'verdict': 'PASS', 'rc': 0, 'sec': 5, 'peak': 0.3, 'se': 0, 'leak': False, 'beside': 3, 'end': '19:39'}
 19:39:56 1224_193057_country_gt3 {'name': 'test_torch_at_brazier', 'verdict': 'PASS', 'rc': 0, 'sec': 288, 'peak': 3.6, 'se': 0, 'leak': True, 'beside': 3, 'end': '19:39'}
+19:41:31 1224_192911_look_gt3 {'name': 'test_snow_rule', 'verdict': 'PASS', 'rc': 0, 'sec': 199, 'peak': 2.8, 'se': 0, 'leak': False, 'beside': 2, 'end': '19:41'}
+19:43:27 1224_193655_weapons_gt3 {'name': 'test_at_ease', 'verdict': 'PASS', 'rc': 0, 'sec': 288, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 3, 'end': '19:43'}
+19:43:32 1224_192911_look_gt3 {'name': 'test_canopy_fade', 'verdict': 'PASS', 'rc': 0, 'sec': 4, 'peak': 0.3, 'se': 0, 'leak': False, 'beside': 3, 'end': '19:43'}
+19:43:37 1224_192911_look_gt3 {'name': 'test_region_lands', 'verdict': 'PASS', 'rc': 0, 'sec': 250, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 3, 'end': '19:43'}
+19:47:13 1224_192352_worldgen_gt3 {'name': 'test_settlement_placement', 'verdict': 'PASS', 'rc': 0, 'sec': 215, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 3, 'end': '19:47'}
+19:47:31 1224_193655_weapons_gt3 {'name': 'test_shot_as_drawn', 'verdict': 'PASS', 'rc': 0, 'sec': 455, 'peak': 3.3, 'se': 0, 'leak': True, 'beside': 3, 'end': '19:47'}
+19:50:45 1224_192911_look_gt3 {'name': 'test_settlement_tiers', 'verdict': 'PASS', 'rc': 0, 'sec': 432, 'peak': 2.2, 'se': 0, 'leak': False, 'beside': 3, 'end': '19:50'}
+19:51:09 1224_182119_worldgen {'name': 'test_wild_country_data', 'verdict': 'PASS', 'rc': 0, 'sec': 235, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 3, 'end': '19:51'}
+19:52:40 1224_193655_weapons_gt3 {'name': 'test_yard_lessons_near', 'verdict': 'red', 'rc': 1, 'sec': 668, 'peak': 3.2, 'se': 0, 'leak': True, 'beside': 3, 'end': '19:52'}
+19:53:34 1224_025705_chart-survey {'name': 'test_player_screens', 'verdict': 'PASS', 'rc': 0, 'sec': 52, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 3, 'end': '19:53'}
+19:54:21 1224_025705_chart-survey {'name': 'test_hud_layout', 'verdict': 'PASS', 'rc': 0, 'sec': 46, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 3, 'end': '19:54'}
+19:54:52 1224_192911_look_gt3 {'name': 'test_hamlets_whole', 'verdict': 'PASS', 'rc': 0, 'sec': 151, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '19:54'}

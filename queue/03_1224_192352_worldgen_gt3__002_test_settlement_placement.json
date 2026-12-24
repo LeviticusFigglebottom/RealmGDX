@@ -1,1 +1,0 @@
-{"req": "1224_192352_worldgen_gt3", "name": "test_settlement_placement", "wt": "/home/user/w/wcountry", "cmd": "exec $G --headless --path game --script res://world/settlement/tests/test_settlement_placement.gd", "guard": 2700, "mem": 2.6}

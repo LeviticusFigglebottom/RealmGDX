@@ -1,1 +1,0 @@
-{"req": "1224_192911_look_gt3", "name": "test_hamlets_whole", "wt": "/home/user/w/lground", "cmd": "exec $G --headless --path game --script res://world/settlement/tests/test_hamlets_whole.gd", "guard": 2700, "mem": 3.3}

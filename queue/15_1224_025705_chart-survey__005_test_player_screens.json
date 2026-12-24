@@ -1,1 +1,0 @@
-{"req": "1224_025705_chart-survey", "name": "test_player_screens", "wt": "/home/user/w/chart", "cmd": "exec $G --headless --path game --script res://ui/screens/tests/test_player_screens.gd", "guard": 2700, "mem": 2.5}

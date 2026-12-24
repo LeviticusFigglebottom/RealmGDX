@@ -87,5 +87,9 @@
  "1224_193655_weapons_gt3": {
   "branch": "claude/prod-weapons-aim",
   "commit": "295be02a1"
+ },
+ "1224_194741_country_gt3": {
+  "branch": "claude/pc-country-ground",
+  "commit": "da4f449c8"
  }
 }
