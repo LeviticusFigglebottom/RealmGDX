@@ -201,7 +201,7 @@ func _barrow() -> void:
 		_gate("MS5", false, "the barrow", "prompt '%s'" % LJ.prompt(v))
 		return
 	var o: Dictionary = {}
-	for x: Dictionary in df.occupants:
+	for x: Dictionary in df.occupants.slice(0, df.own_count()):      # (its guests the barrow's save leaves out, DB: DbBarrow.guests)
 		if bool(x.alive) and (o.is_empty() or float((x.ai as MonsterAI).max_hp) > float((o.ai as MonsterAI).max_hp)) and (x.ai as MonsterAI).damage_multiplier("fire") > 0.0:
 			o = x
 	var id := String(o.id)
@@ -216,7 +216,8 @@ func _barrow() -> void:
 	var rec := b.find(id)
 	var now := field.statuses(id)
 	_gate("MS5", b != df and was.size() == 2 and _same(was, now) and bare > 0.0 and is_equal_approx(bare, float(rec.get("sf_bare", 0.0))) and not rec.has("sf_saved"),
-		"one of the barrow's own, burning and rotted: as he was", "%s in %s: %s -> %s" % [id, "the barrow" if v._in_dungeon else "the valley", was, now])
+		"one of the barrow's own, burning and rotted: as he was", "%s in %s: %s -> %s; found %s, alive %s, %.0f blood, still to be laid on %s, bare %.2f -> %.2f" % [id, "the barrow" if v._in_dungeon else "the valley", was, now, not rec.is_empty(), rec.get("alive"),
+			(rec["ai"] as MonsterAI).hp if rec.has("ai") else -1.0, rec.has("sf_saved"), bare, float(rec.get("sf_bare", 0.0))])
 
 
 func _meet() -> bool:
