@@ -123,6 +123,15 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 	return best
 
 
+## The entrance piece of a site: the place's own where it has one (kinds.json `poi_entrance`: a sinkhole is a pit whatever lives in
+## it) and the theme can build it, else its kind's.
+static func entrance_of(TH: Dictionary, kind: String, poi: String) -> String:
+	var own := String((TH.get("poi_entrance", {}) as Dictionary).get(poi, ""))
+	if own != "" and (SiteDungeonEntrance.data().get("entrances", {}) as Dictionary).has(own):
+		return own
+	return String(((TH.get("kinds", {}) as Dictionary).get(kind, {}) as Dictionary).get("entrance", ""))
+
+
 ## What a site will be, by the draws `_draw` begins with and nothing laid out: {kind, size, tier, family, culture (its builders'
 ## or ""), entrance}. The mouth in the country is built by it (SiteMouths).
 static func head(record: Dictionary) -> Dictionary:
@@ -136,7 +145,7 @@ static func head(record: Dictionary) -> Dictionary:
 		if (TH.kinds as Dictionary).has(String(D.get("kind", ""))):
 			var pt := clampi(int(D.get("tier", 1)), 1, 6)
 			return {kind = String(D.kind), size = String(D.get("size", SiteSize.band_of_tier(RU, pt))), tier = pt, family = family,
-				culture = SiteDungeonEntrance.builder_culture(D), entrance = String(((TH.kinds as Dictionary)[String(D.kind)] as Dictionary).get("entrance", ""))}
+				culture = SiteDungeonEntrance.builder_culture(D), entrance = entrance_of(TH, String(D.kind), String(record.get("poi", "")))}
 	var R := SiteRng.new(int(record.seed), 0x51D3)
 	var kind := choose_kind(record, family, TH, R.fork(K_KIND))
 	var K: Dictionary = (TH.kinds as Dictionary)[kind]
@@ -145,7 +154,7 @@ static func head(record: Dictionary) -> Dictionary:
 	var e := {era_layers = [], kind = kind, tier = tier}
 	var size := SiteSize.band_of(record, K, tier, RU, R.fork(K_BAND))
 	_eras(e, record, K, {"era_layers": 1}, R.fork(K_ERA))      # (its builders are the first draw)
-	return {kind = kind, size = size, tier = tier, family = family, culture = SiteDungeonEntrance.builder_culture(e), entrance = String(K.get("entrance", ""))}
+	return {kind = kind, size = size, tier = tier, family = family, culture = SiteDungeonEntrance.builder_culture(e), entrance = entrance_of(TH, kind, String(record.poi))}
 
 
 ## One drawing of a site. `knobs` as DungeonRoster.resolve_knobs gives them. `theme` defaults to the fantasy kinds.
@@ -179,7 +188,7 @@ static func _draw(record: Dictionary, knobs: Dictionary, p_rules: Dictionary, th
 		format = FORMAT, version = VERSION, site_id = String(record.site_id), seed = seed, kind = kind,
 		style = String(K.style), poi = String(record.poi), origin_story = String(K.get("origin_story", record.origin_story)),
 		tier = tier, size = band, danger = danger, biome = String(record.biome), family = family, ambience = amb,
-		entrance_piece = String(K.get("entrance", "")), era_layers = [], faction = "", knobs = knobs.duplicate(true),
+		entrance_piece = entrance_of(TH, kind, String(record.poi)), era_layers = [], faction = "", knobs = knobs.duplicate(true),
 		levels = [], links = [], mission = {}, occupants = {}, story = {}, stats = {}, digest = "",
 	}
 	_eras(p, record, K, knobs, R.fork(K_ERA))

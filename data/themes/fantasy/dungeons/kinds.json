@@ -3782,6 +3782,17 @@
    "live": "skeleton"
   }
  },
+ "poi_entrance": {
+  "sinkhole": "sink_pit",
+  "buried_city": "buried_street",
+  "overgrown_ziggurat": "ziggurat_door",
+  "geode_grotto": "geode_mouth",
+  "ossuary": "bone_chapel",
+  "necromancer_tower": "black_tower",
+  "sacrificial_altar": "altar_ring",
+  "blight_heart": "blight_crater",
+  "lava_tube": "lava_tube_mouth"
+ },
  "poi_kind": {
   "barrow": {
    "barrow": 1
@@ -3797,8 +3808,7 @@
    "lair": 1
   },
   "crypt": {
-   "catacomb": 1,
-   "crypt": 3
+   "crypt": 1
   },
   "ossuary": {
    "catacomb": 1
@@ -3830,9 +3840,7 @@
    "sunken_temple": 1
   },
   "ice_cave": {
-   "ice_cavern": 5,
-   "cave": 1,
-   "lair": 1
+   "ice_cavern": 1
   },
   "geode_grotto": {
    "cave": 1
@@ -3842,11 +3850,7 @@
    "flooded_depth": 2
   },
   "sinkhole": {
-   "flooded_depth": 2,
-   "cave": 2,
-   "insect_hive": 0.7,
-   "fey_hollow": 0.5,
-   "smugglers_cove": 0.3
+   "flooded_depth": 1
   },
   "smugglers_cove": {
    "sewer": 0.5,
@@ -3855,9 +3859,7 @@
    "smugglers_cove": 5
   },
   "lava_tube": {
-   "lava_depth": 3,
-   "cave": 1,
-   "dragon_roost": 0.5
+   "lava_depth": 1
   },
   "sulfur_vent": {
    "lava_depth": 1
@@ -3867,9 +3869,7 @@
    "lava_depth": 1
   },
   "abandoned_mine": {
-   "mine": 4,
-   "delve_hold": 1,
-   "siege_tunnel": 1
+   "mine": 1
   },
   "hillfort": {
    "ruin_hideout": 2,
@@ -3885,8 +3885,7 @@
    "crypt": 0.5
   },
   "necromancer_tower": {
-   "spire": 1,
-   "vault_library": 1
+   "spire": 1
   },
   "resonance_spire": {
    "spire": 1
@@ -3911,8 +3910,7 @@
    "oubliette": 0.5
   },
   "sunken_temple": {
-   "sunken_temple": 2,
-   "cult_shrine": 1
+   "sunken_temple": 1
   },
   "overgrown_ziggurat": {
    "sunken_temple": 2,
@@ -3950,8 +3948,7 @@
    "cave": 1
   },
   "cliff_dwellings": {
-   "delve_hold": 1,
-   "ruin_hideout": 1
+   "delve_hold": 1
   },
   "termite_cathedral": {
    "insect_hive": 1
@@ -3964,6 +3961,9 @@
   },
   "witch_hut": {
    "fey_hollow": 1,
+   "cult_shrine": 1
+  },
+  "blight_heart": {
    "cult_shrine": 1
   },
   "sacrificial_altar": {

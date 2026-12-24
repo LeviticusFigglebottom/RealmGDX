@@ -125,6 +125,20 @@ func _r(k: String, def: Variant) -> Variant:
 	return rules.get(k, def)
 
 
+## Does this kind of place lead below (tag dungeon_entry)? Then its places are the region's dungeon sites, each with its body, its mouth
+## and what lies behind it (RegionSites.plan_mouths); a second one here would be a card with nothing behind it.
+static var _mouths: Dictionary = {}
+
+static func has_mouth(poi: String) -> bool:
+	if _mouths.is_empty():
+		var out := {"": true}
+		for p: Variant in WildPlaces.load_json("biomes/_pois.json").get("pois", []):
+			if p is Dictionary and ((p as Dictionary).get("tags", []) as Array).has("dungeon_entry"):
+				out[String((p as Dictionary).get("id", ""))] = true
+		_mouths = out
+	return _mouths.has(poi)
+
+
 ## The biome's deck: [{poi, w}] of kinds this file knows, not skipped, sorted by id.
 func deck_of(biome: String) -> Array:
 	var skip: Array = _r("skip_templates", ["nest"])
@@ -133,7 +147,7 @@ func deck_of(biome: String) -> Array:
 		var row: Dictionary = row_v
 		var poi := String(row.get("poi", ""))
 		var e: Dictionary = wp.places.get(poi, {})
-		if e.is_empty() or String(e.get("template", "")) in skip or _known.has(poi):
+		if e.is_empty() or String(e.get("template", "")) in skip or _known.has(poi) or has_mouth(poi):
 			continue
 		by[poi] = float(by.get(poi, 0.0)) + float(row.get("weight", 1.0))
 	var out: Array = []

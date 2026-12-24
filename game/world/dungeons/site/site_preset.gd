@@ -112,7 +112,7 @@ static func plan_of(D: Dictionary, record: Dictionary, knobs: Dictionary, RU: Di
 		seed = int(record.get("seed", 0)), kind = kind, style = String(K.style), poi = String(record.get("poi", "")),
 		origin_story = String(K.get("origin_story", record.get("origin_story", ""))), tier = tier,
 		size = String(D.get("size", SiteSize.band_of_tier(RU, tier))), danger = float(D.get("danger", (RU.tier_rules.danger_from_tier as Array)[tier - 1])),
-		biome = String(record.get("biome", "")), family = family, ambience = amb, entrance_piece = String(K.get("entrance", "")),
+		biome = String(record.get("biome", "")), family = family, ambience = amb, entrance_piece = SiteDungeonPlanner.entrance_of(TH, kind, String(record.get("poi", ""))),
 		era_layers = (D.get("era_layers", []) as Array).duplicate(true), faction = String(D.get("faction", "")),
 		knobs = knobs.duplicate(true), preset = String(D.get("id", "")), levels = [], links = [], mission = {}, occupants = {},
 		story = {}, stats = {}, digest = "", history_source = "authored",
