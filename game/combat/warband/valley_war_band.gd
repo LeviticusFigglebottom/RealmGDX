@@ -53,6 +53,9 @@ var last_prompt := ""
 var hud_visible := true
 var debug_numbers := false           # lane N review: show the numbers line (hud_text) on screen; the player sees ValleyBandView's words
 
+## Cloud X: called (session, slot, companion id, tick) when a companion has really died in the field.
+var estate_fn: Callable = ValleyHomes.fallen
+
 var _style: RigStyle = null
 var _enc_bound: Object = null
 var _damage: Dictionary = {}         # target_id -> [[t, dmg, who]] (who: "p:<slot>" or "m:<slot>:<member>")
@@ -292,6 +295,9 @@ func shout(slot: int, order: String) -> Dictionary:
 	shout_log.append({"slot": slot, "order": order, "ok": bool(r.get("ok", false)), "shout": String(r.get("shout", "")),
 		"acks": r.get("acks", []), "t": sim_time})
 	if not bool(r.get("ok", false)):
+		var vb := ValleyBattle.of(host)
+		if vb.is_active() and int(vb.battle.slot) == slot:      # nobody of his own, but he stands in a line
+			r = vb.line_shout(order)
 		if slot == local_slot():
 			_toast(String(r.get("line", "")))
 		return r
@@ -385,6 +391,7 @@ func frame(dt: float) -> void:
 		ValleySellswords.of(host).frame(dt)        # the sellsword company's camp by the yard (contracts)
 		ValleyMusterField.of(host).frame(dt)       # the realm's host gathering at the muster field
 		ValleyWarCampaign.of(host).frame(dt)       # cloud U: the war as the player meets it (march, news, terms)
+		ValleyService.of(host).frame(dt)           # cloud U enlist: serving in a realm's host for a wage
 
 
 func tick(dt: float) -> void:
@@ -1042,8 +1049,11 @@ func _member_fell(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, how: Str
 			var cpp := (pr as Object).get(&"companion_party") as CompanionParty
 			var ch: Variant = s.get(&"chronicle")
 			var tk := maxi(0, int((ch as Object).call(&"get_tick"))) if ch != null else 0
-			if not bool(cpp.resolve_companion_defeat(slot, String(m["companion_id"]), tk, true).get("ok", false)):
+			var fell := cpp.resolve_companion_defeat(slot, String(m["companion_id"]), tk, true)
+			if not bool(fell.get("ok", false)):
 				cpp.dismiss_companion(slot, String(m["companion_id"]), "fell_in_battle")
+			elif bool(fell.get("died", false)) and estate_fn.is_valid():
+				estate_fn.call(s, slot, String(m["companion_id"]), tk)      # cloud X: the house they leave behind
 	b.member_died(slot, mid)
 
 
@@ -1138,6 +1148,14 @@ func _tick_corpse(bd: Dictionary, dt: float) -> void:
 			a.encounter_tick(dt)
 	if float(bd["corpse_t"]) <= 0.0:
 		_free_body(String(bd["key"]))
+
+
+## A journey was loaded over this one: its people stand up anew from the loaded band. The bodies of the journey left behind
+## carried their wounds and deaths over (a companion killed just before F9 lay there dead, and so died again in the
+## journey that still had him).
+func forget_bodies() -> void:
+	for k: String in bodies.keys():
+		_free_body(k)
 
 
 func _free_body(key: String) -> void:

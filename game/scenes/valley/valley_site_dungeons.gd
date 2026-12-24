@@ -663,8 +663,10 @@ func _on_site_hit(hit: Dictionary, slot: int) -> void:
 		if int(p[1]) == 0:
 			var session: Object = world.get(&"session")
 			if session != null and session.has_method(&"submit_sim_command"):
-				session.call(&"submit_sim_command", int(hit.get("slot", 0)), &"site_dungeon_progress",
+				var sent: Variant = session.call(&"submit_sim_command", int(hit.get("slot", 0)), &"site_dungeon_progress",
 					{site_id = String(st.site_id), action = "slay", arg = String(p[0])})
+				if sent is Dictionary:
+					SiteLoot.on_hoard(world.get_parent(), int(hit.get("slot", 0)), sent as Dictionary)   # cloud DB: what the boss kept is told
 		return
 
 
@@ -802,7 +804,7 @@ func title(slot: int) -> String:
 
 
 ## The usable mission point or link nearest `w` within reach in slot `slot`: {kind: "point"|"link", id, pos} or {}.
-func nearest_use(slot: int, w: Vector3) -> Dictionary:
+func nearest_use(slot: int, w: Vector3, in_fight := false) -> Dictionary:
 	if not slots.has(slot):
 		return {}
 	var built: Dictionary = slots[slot].built
@@ -812,6 +814,8 @@ func nearest_use(slot: int, w: Vector3) -> Dictionary:
 	var ids := mps.keys()
 	ids.sort()
 	for id: Variant in ids:
+		if in_fight and not ValleyKeyGate.fight_keeps_point(String(id), mps[id]):
+			continue                                 # in a fight: doors, gates, the boss's own points and the ways out
 		if not USABLE.has(String(id).split(":", true, 1)[0]):
 			continue
 		var p := _stand_world(slot, (mps[id] as Dictionary).pos as Vector3i)
@@ -821,7 +825,7 @@ func nearest_use(slot: int, w: Vector3) -> Dictionary:
 			best = {kind = "point", id = String(id), pos = p}
 	# cloud S: clues, lore, the shortcut mark and puzzles (SiteLive), id "s|<point id>"
 	var sps := SiteLive.points(slots[slot].plan, int(slots[slot].level))
-	var sids := sps.keys()
+	var sids := sps.keys() if not in_fight else []
 	sids.sort()
 	for id: Variant in sids:
 		var p := _stand_world(slot, (sps[id] as Dictionary).pos as Vector3i)
@@ -1011,8 +1015,17 @@ func use_point(slot: int, point_id: String, player_slot: int, from_room := "") -
 			out.ok = false
 			out.why = String(r.get("error", inner.get("error", "refused")))
 			break
+		if String(step[0]) == "loot_reward" and bool(inner.get("first", false)):
+			_rouse_keeper(slot, ((st.built as Dictionary).get("mission_points", {}) as Dictionary).get(point_id, {}), String(step[1]), player_slot)
 	out.opened = sync_blockers(slot)
 	return out
+
+
+## Whoever opens a hoard wakes the one who keeps it (DungeonBestiary.rouse_keeper).
+func _rouse_keeper(slot: int, point: Dictionary, room: String, player_slot: int) -> void:
+	var best: Variant = (slots[slot] as Dictionary).get("bestiary", null)
+	if best is DungeonBestiary and is_instance_valid(best) and point.get("pos", null) is Vector3i:
+		(best as DungeonBestiary).rouse_keeper(player_slot, _stand_world(slot, point["pos"] as Vector3i), room)
 
 
 ## Cloud S: `player_slot` uses clue, lore, mark or puzzle point `sid` (SiteLive.points) of slot `slot` with `action`
@@ -1042,6 +1055,9 @@ func use_s_point(slot: int, sid: String, player_slot: int, action: String) -> Di
 		var c: Dictionary = session.call(&"submit_sim_command", player_slot, &"site_dungeon_progress",
 			{site_id = String(st.site_id), action = String(step[0]), arg = step[1]}) as Dictionary
 		(out.results as Array).append(c)
+		var ci: Dictionary = c.get("result", c) if c.get("result", null) is Dictionary else c
+		if String(step[0]) == "loot_reward" and bool(ci.get("first", false)):
+			_rouse_keeper(slot, sp, String(step[1]), player_slot)
 	if not (r.steps as Array).is_empty():
 		out.opened = sync_blockers(slot)
 	return out
@@ -1069,8 +1085,8 @@ func sync_blockers(slot: int) -> Array:
 			cleared[String(id)] = true
 			done.append(String(id))
 			var foes: Variant = st.get("bestiary", null)
-			if foes is DungeonBestiary and is_instance_valid(foes) and (foes as DungeonBestiary).paths != null:
-				(foes as DungeonBestiary).paths.open_door(String(id))
+			if foes is DungeonBestiary and is_instance_valid(foes):
+				(foes as DungeonBestiary).door_opened(String(id))
 			for b: Dictionary in built.blockers:
 				if String(b.id) == String(id):
 					var lo: Vector3i = (b.lo as Vector3i) - origin

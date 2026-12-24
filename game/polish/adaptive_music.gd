@@ -95,6 +95,8 @@ var suppress_procedural_stems_in_live_play: bool = false:
 		suppress_procedural_stems_in_live_play = v
 		if v:
 			_silence_procedural_channels()
+		else:
+			_give_back_muted_stems()
 
 var _sound_bank: SoundBank = null
 var _prefs: ClientPrefsStore = null
@@ -157,9 +159,11 @@ func prewarm_stems() -> void:
 		return
 	var todo: Array[StringName] = []
 	for st: StringName in ALL_STATES:
+		if suppress_procedural_stems_in_live_play and (prefer_procedural or not STUDIO_STATE_CUES.has(st)):
+			continue                    # nobody would hear it
 		if not prefer_procedural and STUDIO_STATE_CUES.has(st):
 			var r := resolve_state_stream(st)
-			if String(r.get("source", "")) == "disk":
+			if String(r.get("source", "")) == "disk" or suppress_procedural_stems_in_live_play:
 				continue
 		if not _stem_cache.has("proc:%s:%d" % [String(st), stem_seed]):
 			todo.append(st)
@@ -418,7 +422,8 @@ func resolve_state_stream(state_id: StringName, seed_override: int = -1) -> Dict
 				"cached": false,
 			}
 
-	# 2. Deterministic medieval Dorian/Aeolian procedural AudioStreamWAV stem
+	# 2. Deterministic medieval Dorian/Aeolian procedural AudioStreamWAV stem. Muted, it is not made: 100 to 170 ms of the
+	# main thread at the first journey, the first dungeon and the first fight, for a player that never starts.
 	var proc_key := "proc:%s:%d" % [String(state_id), use_seed]
 	if _prewarm_task >= 0 and not _stem_cache.has(proc_key) and _prewarm_states.has(state_id) and use_seed == _prewarm_seed:
 		_harvest_prewarm()
@@ -433,6 +438,18 @@ func resolve_state_stream(state_id: StringName, seed_override: int = -1) -> Dict
 			"mode": mode_tag,
 			"stream": cp["stream"],
 			"cached": true,
+		}
+
+	if suppress_procedural_stems_in_live_play:
+		return {
+			"ok": true,
+			"state": state_id,
+			"cue": state_id,
+			"source": "procedural",
+			"path": "",
+			"mode": mode_tag,
+			"stream": null,
+			"cached": false,
 		}
 
 	var wav := synthesize_stem(state_id, use_seed)
@@ -505,6 +522,19 @@ static func _set_stream_loop(stream: AudioStream, loop_on: bool) -> void:
 # Adaptive State Machine, Context Evaluation & Threat Hysteresis
 # ==============================================================================
 
+## The mute is lifted: the state that is on gets the stem that was not made for it.
+func _give_back_muted_stems() -> void:
+	if _active_idx >= _players.size() or _current_state == &"" or _ch_sources[_active_idx] != "procedural":
+		return
+	var p := _players[_active_idx]
+	if not is_instance_valid(p) or p.stream != null:
+		return
+	p.stream = resolve_state_stream(_current_state).get("stream", null) as AudioStream
+	_ch_targets[_active_idx] = db_to_linear(DEFAULT_TARGET_DB)
+	if p.is_inside_tree() and p.stream != null:
+		p.play()
+
+
 func _silence_procedural_channels() -> void:
 	var soft_lin := db_to_linear(LIVE_SOFT_STUDIO_DB)
 	for i in _players.size():
@@ -534,11 +564,11 @@ func set_state(
 	_ensure_players()
 
 	var resolved := resolve_state_stream(state_id)
-	if not bool(resolved.get("ok", false)) or resolved.get("stream", null) == null:
-		return {"ok": false, "error": "failed to resolve stream for '%s'" % String(state_id)}
-
 	var src := String(resolved.get("source", "procedural"))
 	var mute_proc := suppress_procedural_stems_in_live_play and src == "procedural"
+	if not bool(resolved.get("ok", false)) or (resolved.get("stream", null) == null and not mute_proc):
+		return {"ok": false, "error": "failed to resolve stream for '%s'" % String(state_id)}
+
 	var eff_vol_db := volume_db if is_finite(volume_db) else DEFAULT_TARGET_DB
 	if suppress_procedural_stems_in_live_play and src == "disk":
 		eff_vol_db = minf(eff_vol_db, LIVE_SOFT_STUDIO_DB)

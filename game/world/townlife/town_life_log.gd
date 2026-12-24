@@ -185,5 +185,7 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 		for k: Variant in (dd["parts"] as Dictionary).keys():
 			if (dd["parts"] as Dictionary)[k] is Dictionary:
 				parts[String(k)] = ((dd["parts"] as Dictionary)[k] as Dictionary).duplicate(true)
+				if String(k) == TownMatter.PART:   # whole numbers again, so a load gives back what was saved
+					parts[String(k)] = TownMatter.norm(parts[String(k)])
 	_slots[si] = {"biz": bz, "buffs": buffs, "fame": fame, "bag": bag, "parts": parts}
 	return {"ok": true, "error": ""}
