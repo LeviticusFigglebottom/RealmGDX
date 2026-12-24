@@ -6,6 +6,8 @@
 
 **First run (dragon_skeleton, termite_cathedral, mammoth_graveyard, fossil_bed), 24 of 32: one pattern, BS3.** Eight of the acts at the thing are red, and always for the same part of the check: the prompt is right, E does it and he is told what came of it, but the body's `vdigest` is the same before and after ("changed false"). So the act happens and the body does not show it (or its digest does not count it). Red: dragon_skeleton rob, respects, read; mammoth_graveyard rob, respects, read; fossil_bed respects, read. fossil_bed rob does change the body.
 
+**Second run (wolf_den, monster_lair, bone_pit): all green.**
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_place_bodies_stand (Y_BODIES=dragon_skeleton,termite_cathedral,mammoth_graveyard,fossil_bed) | 99aa609e | **FAIL** rc=1 | 808 | 4.5 | 0 |
