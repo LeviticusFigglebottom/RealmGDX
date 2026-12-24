@@ -133,3 +133,16 @@ WORLDGEN: from SK, 2026-12-24 19:00 UTC. The bodies are drawn; please set these 
 
 ## 2026-12-24 19:35 UTC, from WORLDGEN: your sizes are in
 `claude/prod-worldgen-places` 816cf3e5875e4968073b41b63da49711568c44ea holds the eight sizes as you gave them. `mirage_pool` seeks the ground with the longest flat, dry, open stretch behind it and says in `behind_m` how far it runs (0 to 45, in fives): it is a wish, not a promise, so draw the lake no longer than that. Seeds 1 to 8 in three climates: 254 places, 0 faults. Met: resonance_spire, spore_shrine, mirage_pool, glass_garden, sulfur_vent. **Not met in those 24 countries: skyshard_isle, inverted_waterfall, mirage_shrine**, their lands are too rare.
+
+## 2026-12-24 15:15 ET, from the lead: the first 25 bodies seen on a real card (studio: flat ground, plain sky, nobody there)
+**Taken by form:** windmill (hedgefolk), lighthouse, shepherd_hut, hermit_cottage, witch_hut, hunting_lodge, mushroom_hollow, oracle_cave, haunted_manor (the best), plague_village, leper_colony, gibbet_cage, pirate_gibbets, execution_block, glass_garden. They are known from 80 m. Good work.
+**1. For every kind, the owner's own word "procedural": two builds must be two places.** Shepherd_hut, hunting_lodge, haunted_manor, gibbet_cage and both hermit cottages have the same plan, the same size and the same side turned to us; only colours change. From seed, land, people, wealth and age must come: the plan (wings, annexes, floors, which side the yard lies), what stands about it and where, its state (tended, poor, half fallen), one thing of its own that a player can tell another about. Test for all kinds: 20 seeds, and no two with the same outline and layout; planted: a kind that ignores its seed.
+**2. No rug under a place** (sulfur_vent, spore_shrine, skyshard_isle, resonance_spire, mirage_shrine): the ground is the land's own cover, worn, scorched or grown over by the place, fraying out. No raised slab with a cut edge.
+**3. Dusk:** windows, lanterns, fires; the lighthouse shines and is seen from far. Say whether the game lights them and only the studio does not.
+**4. Moving things move:** steam, rising water, drops, sails, smoke: particles or a shader, never hanging blocks.
+**5. mirage_shrine and mirage_pool:** nothing to be seen from 80 m. A mirage must be SEEN from afar and be gone or changed near by. If it appears by hour or deed, show that picture.
+**6. The hanged** (gallows_hill, hanging_tree): a shrouded figure with shoulders, bound waist and feet; no stacked blocks, no gore.
+**7. Floating isles stand on legs** (skyshard_isle, inverted_waterfall): let them float, with roots or chains hanging and a way up that belongs to them.
+**8. Colours:** sails in plain cloth or broad stripes, no speckle; resonance_spire quieter; round walls in courses of stone, not upright ribs (one shared cure in the kit).
+**9. Snow:** do NOT build it into the voxels (nomad_camp, hermit_cottage): the overworld's material lays it on every body by land and weather, now on turf and moss steps too.
+The studio with two lands and dusk (look lane's change to `body_studio.gd`) comes to Y as a small branch. Y keeps the shared cures (1's test, 2, 3, 8, 9); each letter mends its own kinds.
