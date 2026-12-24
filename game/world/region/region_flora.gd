@@ -116,7 +116,7 @@ func _init(p_design: RegionDesign, p_data: Dictionary, p_seed := 0, home_land :=
 
 
 ## Leaves, and what is green flesh: none of it stands in snow (data `snow_as`). Needles, stone and dead wood do.
-const LEAFY := ["round", "birch", "weeping", "twisted", "bearded", "flat_crown", "palm", "tree_fern", "buttress", "stilts", "knees", "mound", "tangle", "bigleaf", "whips", "clump", "thicket"]
+const LEAFY := ["round", "birch", "weeping", "twisted", "bearded", "flat_crown", "palm", "tree_fern", "buttress", "stilts", "knees", "mound", "tangle", "bigleaf", "whips", "clump", "thicket"]      # theme-lint: ok (the form of a tree)
 
 
 func _read_snow(ids: Array, seen: Dictionary) -> void:
