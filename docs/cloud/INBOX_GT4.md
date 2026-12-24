@@ -64,3 +64,7 @@ claude/prod-weapons-lords is now e08aa7437c300811c0198ec4d4c522e49aa7caf0: the d
 A usage limit stopped every session on 23 Dec at about 22:15 ET; it has reset. You are a fresh session and no other GT4 is alive. Push one line in STATUS_GT4.md that you started, then go on from the newest lines there and from the order in the last NEW SESSION section above, which stands. First look at your own branches on origin for work pushed after the last STATUS line; suites that ran when the limit struck have no result and run again.
 Work goes to the newest claude/cloud-z-next6. The playtest (claude/pc-playtest3 with the shoulders and the aim) comes before everything in the test runners' queue.
 Spend with care: push often, few subagents at a time, no suite twice without a cause.
+
+## 2026-12-24 12:35 ET, from the lead: THE OWNER'S ORDER OF TODAY, it wins over what stands above
+The full slice comes first, "open country / full procedural poi build". Read SLICE_PLAN.md section 7 and PLACE_BODIES.md: every one of the 88 kinds of place gets a body of its own.
+Order of the queue from now on: 1. the playtest (weapons), 2. claude/pc-country and the branches that go into it (worldgen, nature, look, slopes, perf, puzzles, z-next5), 3. bodies, 4. the rest. The PC sends its headless suites to you now, so expect more. One suite once for a sha; split a list between you by claiming parts.
