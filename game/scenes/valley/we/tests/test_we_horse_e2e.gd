@@ -135,6 +135,9 @@ func _deeds() -> int:
 
 
 func _other_town() -> void:
+	if v.world.region != null:              # in the open country the towns are places of one world: home and its rails are where they were
+		_ok("AWAY", "in the open country nobody of home is moved when he counts as another town's guest", not AwayTown.is_away(v))
+		return
 	var home := v.session.active_settlement_id
 	var far := 0
 	for h: Dictionary in v.session.valley_map.hamlets:
