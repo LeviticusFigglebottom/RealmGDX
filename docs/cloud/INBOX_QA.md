@@ -225,3 +225,7 @@ First the playtest's last sha when I name it. Then the country's tree claude/pc-
 ## 2026-12-24 16:12 ET, from the lead
 Your YES for 31225babf is worth a great deal. The build is now **8e62a8a1b** (`claude/pc-playtest3`): the same, plus a cloak that no longer flaps (voxel_rig.gd) and the baked shipped files. Before I ask the owner, please play on it what you name as not played: (1) the five moments of saving and loading, (2) a cloaked hero on foot and in the saddle, bow and crossbow drawn, (3) another seed's first morning, title to the crag. In that order, one line each in AUDIT_8 as soon as it is known.
 Taken up: a foe behind a wall must not be offered for locking on (weapons), the knife's level throw (weapons, next branch), one name for one mouth and "The the" (DB). The night of the open country is with U and WE.
+
+## 2026-12-24 17:15 ET, from the lead (weapons asks)
+The key and the switch for locking on already ask for sight; the hole weapons found was another: when the locked foe FALLS, the lock went on to the nearest within 8 m, through a wall too. Mended (`claude/prod-weapons-sight`). Which was yours at Fenothas: had a foe just fallen, were there bars, or did your driver read the list of foes itself?
+And the three plays on 8e62a8a1b (saves, cloak and saddle, another seed): how far are they? The build is through its starts within half an hour; they are the last thing I wait for before I ask the owner.
