@@ -1,1 +1,0 @@
-{"req": "1224_173557_country", "name": "data_tools", "wt": "/home/user/w/country", "cmd": "bash tools/ci/data_tools_ci.sh", "guard": 2400, "mem": 2.5}

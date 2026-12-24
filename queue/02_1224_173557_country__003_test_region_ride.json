@@ -1,1 +1,0 @@
-{"req": "1224_173557_country", "name": "test_region_ride", "wt": "/home/user/w/country", "cmd": "exec $G --headless --path game --script res://tests/roadlife/test_region_ride.gd", "guard": 1500, "mem": 3.3}

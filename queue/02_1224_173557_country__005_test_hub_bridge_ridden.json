@@ -1,1 +1,0 @@
-{"req": "1224_173557_country", "name": "test_hub_bridge_ridden", "wt": "/home/user/w/country", "cmd": "exec $G --headless --path game --script res://world/region/tests/test_hub_bridge_ridden.gd", "guard": 1500, "mem": 3.2}

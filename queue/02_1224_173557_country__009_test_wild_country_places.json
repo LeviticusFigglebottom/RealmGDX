@@ -1,1 +1,0 @@
-{"req": "1224_173557_country", "name": "test_wild_country_places", "wt": "/home/user/w/country", "cmd": "exec $G --headless --path game --script res://tests/wild/test_wild_country_places.gd", "guard": 1500, "mem": 3.3}
