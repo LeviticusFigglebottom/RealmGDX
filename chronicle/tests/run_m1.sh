@@ -135,6 +135,11 @@ python3 tests/own_rule.py > $OUT/m1_own_rule.txt; orrc=$?
 cat $OUT/m1_own_rule.txt
 (( orrc == 0 )) || fail "own_rule"
 python3 tests/own_rule.py --seeds 1-4 --plant > /dev/null && fail "own_rule does not catch its planted fault"
+echo "== (4p) a ruler feeds a town whose granary burnt (tests/relief.sh): fair bread again in weeks, no grain made; a planted fault"
+bash tests/relief.sh > $OUT/m1_relief.txt; rlrc=$?
+cat $OUT/m1_relief.txt
+(( rlrc == 0 )) || fail "relief"
+bash tests/relief.sh --plant > /dev/null && fail "relief does not catch its planted fault"
 echo "== (4l) older saves keep every name (tests/old_names.sh); a new living world has names of its own; a planted fault"
 bash tests/old_names.sh > $OUT/m1_old_names.txt; onrc=$?
 cat $OUT/m1_old_names.txt

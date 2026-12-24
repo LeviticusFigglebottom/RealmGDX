@@ -171,7 +171,8 @@ struct Settlement {
     Tick next_worker_tick = 0;           // [derived] earliest tick any member crosses age 15 or 60 (0 = unknown)
 };
 // SF_FAMINE_YEAR, _LONG (economy.model=living): the famine has seen one turn of the year, two (Chronicle::step). APPEND-ONLY.
-enum SettlementFlag : u32 { SF_FAMINE = 1, SF_FAMINE_YEAR = 2, SF_FAMINE_LONG = 4 };
+enum SettlementFlag : u32 { SF_FAMINE = 1, SF_FAMINE_YEAR = 2, SF_FAMINE_LONG = 4,
+                           SF_RELIEF = 8 };   // its ruler has been asked for grain, and it has not four weeks' bread yet (relief_day)
 enum FireFlag : u8 { FIRE_FOUGHT = 1, FIRE_BREAK = 2 };
 
 // §6.5 Building history row. The contract field is `history: EventId list`; M3 proposes typed rows
@@ -286,7 +287,8 @@ struct Party {
 };
 // PTF_IN_BUBBLE (OP_P_BATTLE open..close): the army is fighting an instanced battle around a player; the hourly army
 // intent holds it (no move, no siege, no auto-battle) until the slice's result comes back.
-enum PartyFlag : u32 { PTF_ALIVE = 1, PTF_IN_BUBBLE = 2 };
+// PTF_RELIEF: a caravan under its ruler's orders, with grain for a hungry town (relief_day); cleared when it comes, or is lost.
+enum PartyFlag : u32 { PTF_ALIVE = 1, PTF_IN_BUBBLE = 2, PTF_RELIEF = 4 };
 
 // §6.11 Situation goal predicate (M4, SITU v3).
 struct SituationPredicate {

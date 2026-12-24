@@ -443,6 +443,7 @@ Dictionary party_to_dict(const chr::PartySnapshot& p) {
     d["order_token"] = StringName(chr::party_order_token(p.order));
     d["status"] = StringName(chr::party_order_token(p.order));
     d["progress"] = (int64_t)p.progress;
+    d["relief"] = p.relief;
     d["x"] = (int64_t)p.x;
     d["z"] = (int64_t)p.z;
     d["origin_x"] = (int64_t)p.origin_x;

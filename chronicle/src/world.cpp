@@ -946,7 +946,7 @@ static EntityId fact_subject(const World& w, const Person& p, const Event& e) {
         return leader_of(w, p.liege == e.actors[0].id ? e.actors[0].id : e.actors[1].id);
     case EK_EXECUTION: return e.actors[1].id;
     case EK_PLOT_REVEALED: return leader_of(w, e.actors[0].id);
-    case EK_FAMINE: case EK_FIRE_CONTAINED: case EK_CARAVAN_LOST: case EK_REBUILT:
+    case EK_FAMINE: case EK_FIRE_CONTAINED: case EK_CARAVAN_LOST: case EK_REBUILT: case EK_RELIEF:
         return e.place && id_type(e.place) == T_SETTLEMENT ? leader_of(w, w.settlement(e.place).owner) : 0;
     case EK_FELL_IN_BATTLE: return e.actors[0].id;
     case EK_INJECTOR_STARTED: return e.subkind == INK_PROPHET ? e.actors[0].id : 0;
@@ -994,6 +994,7 @@ i8 fact_valence(const World& w, const Person& p, const Event& e) {
     case EK_SIEGE_LIFTED:
         if (p.liege == e.actors[0].id) return (i8)(home ? 50 : 20);
         return p.liege == e.actors[1].id ? (i8)-10 : 0;
+    case EK_RELIEF: return home ? (i8)cl(25 + t[T_LOYAL] / 5) : 0;   // bread in the worst week
     case EK_EXECUTION: return (i8)cl(-t[T_KIND] / 2 - t[T_HONEST] / 5 + (t[T_LOYAL] > 0 ? t[T_LOYAL] / 5 : 0));
     case EK_PLOT_REVEALED: return p.liege == e.actors[0].id ? (i8)cl(t[T_LOYAL] / 3) : 0;
     case EK_FAMINE: return home ? (i8)-35 : 0;
