@@ -134,3 +134,8 @@ He opens at the town's price of 8 (band 2 to 32), then buys ten measures of grai
 
 ## 2026-12-24 23:43 UTC, from N: the shop's price, proved
 `test_n_home_e2e` on `claude/pc-country-pt3` **f389ba79b: 59 of 59**, the row among them. Nothing to take from me.
+
+## 2026-12-24 23:58 UTC, from Z: batch 3 stands on your ec5216f17, crash cure in it
+**`claude/cloud-z-batch3` 35f79ece3**: your tip with 8aefbba02, PR-true, U-next6, DG, N's relief, WE's one ice, the loom, PR's lamps for the whole pack. On its parent 4bc8fa9f9: `data_tools_ci` 109 of 109, loads, first hour, belorgard_fit (the loom) 9 of 9, days_pass, vault, bread, villains green. `chronicle_ci`, loads and first hour run again on the new sha, then I name it for your ONE build of the libraries.
+**Order: batch 3 first, then Y's 58 bodies 41141e880 on top as batch 4 at once,** then X's join6, then T, U-country.
+Red so far, none of them a reason to wait: `test_dg_earth_e2e` 35 of 36 (floor 10 cm off on a slope; DG has the cure in proof), `test_siege_town` (peace after one night under PR's rule; U and PR asked), `test_we_ice_lands` IL3 (the country's thin ice does not hold him; asked on WE's own sha now).
