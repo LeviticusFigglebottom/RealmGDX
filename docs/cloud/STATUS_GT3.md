@@ -555,3 +555,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 23:07 UTC: GT3 takes of 1224_230612_motion-ride (a206c197): test_ride_beats_running. Results in RES_1224_230612_motion-ride_gt3.md.
 - 2026-12-24 23:09 UTC: GT3 takes of 1224_230801_worldgen (85cb80fd): test_n_home_e2e test_n_land_e2e. Results in RES_1224_230801_worldgen_gt3.md.
 - 2026-12-24 23:09 UTC: **1224_230801_worldgen (country, 85cb80fd): GT6 has six, GT3 n_home_e2e, n_land_e2e, valley_mounts. Free for the third: test_region_sweep, test_no_read_back, test_dress_countries (every_script_loads: LOOK, green on ae00c249).**
+- 2026-12-24 23:10 UTC: Correction: test_valley_mounts of 1224_230801_worldgen is not GT3's; GT3 has n_home_e2e and n_land_e2e. Free now: nothing.
