@@ -30,3 +30,5 @@
 | 1224_192508_country | replaced within minutes by the next `country` request on the same branch |
 
 **15:00 ET: first after weapons:** the newest `country` request (`claude/pc-country-ground`), 1224_192911_look (38 suites: split it between at least three of you), 1224_192136_weapons-slopesL1 (3 suites).
+
+**17:20 ET, first now, in this order:** (1) whatever is left of 1224_213831_country-pt3, 1224_212243_nature, 1224_214954_nature, 1224_220525_perf-way4 and 1224_212745_look: tonight's open country waits for these; (2) the next `worldgen` request on `claude/prod-worldgen-country`, split between three of you the moment it comes; (3) Z's batch 2; (4) 1224_214914_chart-survey (22 suites, nobody has it yet); (5) bodies.
