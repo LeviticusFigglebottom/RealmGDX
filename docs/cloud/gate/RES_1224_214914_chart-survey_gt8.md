@@ -1,4 +1,4 @@
-# Result 1224_214914_chart-survey_gt8 (part, 1 to come, 22:59 UTC, by GT8)
+# Result 1224_214914_chart-survey_gt8 (final, 23:02 UTC, by GT8)
 - branch: claude/prod-ui-chart-survey@5469db97; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -9,6 +9,7 @@
 | test_playable_wave4_wiring | PASS | 0 | 117 | 0 | 4 |
 | test_player_words | **FAIL** | 1 | 104 | 0 | 1 |
 | test_text_fit_largest | PASS | 0 | 51 | 0 | 0 |
+| test_told_spell_keys | **FAIL** | 1 | 159 | 0 | 1 |
 | test_ui_safe_zone | PASS | 0 | 55 | 0 | 0 |
 | test_whole_notices | **FAIL** | 1 | 40 | 0 | 0 |
 
@@ -48,6 +49,17 @@ WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for de
 **test_text_fit_largest** (rc=0, 51 s)
 ```
 TEXT_FIT_LARGEST_SUMMARY: passed=33 failed=0 cut=0
+```
+
+**test_told_spell_keys** (rc=1, 159 s)
+```
+CHECK FAIL TK2 staff: that key brings all three ["Tide"]
+CHECK FAIL TK4 staff: an empty cell tells of the next spell's key Tide is ready.
+CHECK FAIL TK3 staff: Storm is cast [{ &"ok": true, &"matter": false, &"spell": "water_jet", &"element": "water", &"school": "water", &"site": "", &"why": "still waking", "will_over": 0.0, "will": 72.0 }]
+CHECK FAIL TK2 hybrid: that key brings all three ["Flame"]
+CHECK FAIL TK4 hybrid: an empty cell tells of the next spell's key Flame is ready.
+CHECK FAIL TK3 hybrid: Storm is cast []
+TEST told_spell_keys FAIL (16 checks, 6 failed)
 ```
 
 **test_ui_safe_zone** (rc=0, 55 s)
