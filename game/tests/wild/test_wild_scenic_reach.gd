@@ -6,6 +6,7 @@ extends "res://tests/wild/test_wild_country_nests.gd"
 ##   SR2  at it: its own prompt, E, its card with its line; the look tells its tale and points on; an act of its own changes
 ##        something he can see (planted: no press, no change)
 ##   SR3  F5, another act, F9: as it was left
+##   SR5  its form stands on its spot, solids and all, and he came up to it
 ##   SR4  no SCRIPT ERROR; keys, no teleport; never through the floor
 ##
 ## Run: godot --headless --path game --script res://tests/wild/test_wild_scenic_reach.gd   (about 10 min)
@@ -145,6 +146,10 @@ func _run() -> void:
 	_gate("SR2", prompt.ends_with("] " + String(rec["prompt"])) and body.contains(String(rec["line"]).left(30)) and tale.begins_with(String(rec["tale"]).left(60)) and idle and str(s1) != str(s0),
 		"its prompt, its card, its tale; an act of its own changes something", "%.1f m '%s' | %s | %s | %s -> %s" % [dist, prompt, tale.right(110), said, str(s0), str(s1)])
 	await p.close_all()
+	# Its form stands there (ScenicStand), with what a body cannot walk through, and he has walked up to the spot all the same.
+	var n := pl.scenic.node_of(id) if pl.scenic != null else null
+	var y_mid := ScenicStand.middle(at, float(target["yaw"]), String(target["poi"]).trim_prefix(WildPlaces.SCENIC))
+	_gate("SR5", n != null and n.has_node("Walls") and absf(n.global_position.y - w.ground_y_at(y_mid.x, y_mid.z)) < 0.05 and dist < pl.reach_of(id), "its form stands on its ground, and he could walk up to it", "%.1f m from it" % dist)
 	var keep := ["boons", "used", "place", "pack", "purse"]
 	await p.key("F5")
 	await p.frames(10)

@@ -96,10 +96,10 @@ func _join() -> void:
 
 
 func _place_ground() -> Vector2:
-	for ring in range(75, 150, 5):
+	for ring in range(65, 150, 5):
 		for k in 32:
 			var p := (Vector2.from_angle(TAU * float(k) / 32.0) * float(ring)).round()
-			if room_for_three(p):
+			if lv.world.road_edge_at(p.x, p.y) < 55.0 and room_for_three(p):      # nobody settles far from a road
 				return p
 	return Vector2.INF
 
@@ -288,6 +288,9 @@ func _place() -> void:
 		await frames(3)
 		hm._places_tick = -1
 		days += 1
+		if days % 20 == 0:
+			var pl := hm.place(TWO)
+			print("    day %d: food %.0f, safety %.2f, wants %s" % [days, float(pl["food"]), float(pl["safety"]), str(pl["needs"])])
 	print("  %d people live there after %d days" % [int(hm.place(TWO)["population"]), days])
 	(hm.state[TWO] as Dictionary)["rent_tick"] = hm._now() - ValleyHamlet.TICKS_PER_MONTH
 	ok("PLACE", "nor take its rent", hm.rent_due(0) == 0 and not bool(hm.take_rent(0)["ok"]) and hm.rent_due(TWO) > 0, hm.rent_due(TWO) == 0, "%d are due to slot 1" % hm.rent_due(TWO))
@@ -298,6 +301,10 @@ func _records(s: int) -> String:
 
 
 func _save() -> void:
+	for _i in 600:                                   # the days' news is told first: how far it was told is in the save
+		if not hm._dirty:
+			break
+		await process_frame
 	var was := [_records(0), _records(TWO)]
 	var holes := JSON.stringify(e.ledger.to_dict())
 	var purse1 := EarthWays.purse(lv, TWO)
