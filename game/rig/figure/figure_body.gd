@@ -48,6 +48,8 @@ func _init(ops: FigureOps, spec: Dictionary) -> void:
 	st = float(s.stout)
 	kw = (1.0 + (half - 5.5) * 0.15) * float(o.physique.get("broad", 1.0))      # (broad shoulders are the trunk's; the neck on them is the head's)
 	garb = FigureGarb.new(self)
+	for side: int in [-1, 1]:
+		o.heads[StringName("upper_arm" + ("_r" if side < 0 else "_l"))] = [Vector3(side * (half - 0.95), tt - 1.5, az * 0.4), Vector3(side * (half - 0.2), elbow, az)]
 	limb = clampf(1.0 + st * 0.09 + (half - 5.5) * 0.07, 0.8, 1.2) * (0.94 if fem else 1.0) * (0.84 if child else 1.0)
 
 
@@ -72,8 +74,13 @@ func build() -> void:
 	_hands()
 	garb.legs()
 	garb.cloth()
+	var cloaked: bool = ["cloak", "fur_cloak"].has(s.over)
+	if cloaked:
+		_armour()                    # a cloak goes over mail and plate (they were drawn across its shoulders)
 	_overs()
-	_armour()
+	if not cloaked:
+		_armour()
+	_cloak_arms()
 	garb.over()
 	if not garb.has("broad_belt"):
 		_belt()
@@ -92,6 +99,7 @@ func _legs() -> void:
 	var bare := not has(&"boot")
 	var bare_shin: bool = kind in ["kilt", "wrap_skirt"] or s.get("bare_legs", false) or (kind == "dress" and not has(&"trous"))
 	var r := minf(limb, 0.96) if bare_shin else limb        # (a bare knee must stay inside its own skirt)
+	var seat := 1.0 if o.cloth.is_empty() else 0.86         # under a skirt: in a wide stance it came through the cloth behind
 	for side: int in [-1, 1]:
 		var b := "_r" if side < 0 else "_l"
 		var up := StringName("upper_leg" + b)
@@ -100,10 +108,10 @@ func _legs() -> void:
 		var x := (s.joints[up] as Vector3).x
 		var tm := m(&"trous")
 		var leg := {shade = 0.1}
-		o.loft(up, m(&"skin") if bare_shin else tm, 0, 2, [[knee - 0.55, x, 0.0, 0.95 * r, 1.05 * r], [knee - 0.2, x, 0.0, 1.17 * r, 1.29 * r], [knee + 0.5, x, 0.02, 1.22 * r, 1.34 * r], [ty - 1.2, x * 0.94, 0.0, 1.55 * r, 1.74 * r], [ty + 0.9, x * 0.8, -0.1, 1.6 * r, 1.8 * r]], leg)
+		o.loft(up, m(&"skin") if bare_shin else tm, 0, 2, [[knee - 0.55, x, 0.0, 0.95 * r, 1.05 * r], [knee - 0.2, x, 0.0, 1.17 * r, 1.29 * r], [knee + 0.5, x, 0.02, 1.22 * r, 1.34 * r], [ty - 1.2, x * 0.94, 0.0, 1.55 * r, 1.74 * r], [ty + 0.9, x * 0.8, -0.1, 1.6 * r * seat, 1.8 * r * seat]], leg)
 		var sm := m(&"skin") if bare_shin else tm
 		var shin := {shade = 0.1} if bare_shin else leg
-		o.loft(lo, sm, 0, 2, [[1.7, x, 0.0, 0.88 * r, 0.98 * r], [2.6, x, -0.02, 0.92 * r, 1.04 * r], [knee - 1.0, x, -0.16, 1.2 * r, 1.36 * r], [knee + 0.3, x, 0.0, 1.16 * r, 1.28 * r], [knee + 0.75, x, 0.02, 0.9 * r, 1.0 * r]], shin)
+		o.loft(lo, sm, 0, 2, [[1.7, x, 0.0, 0.88 * r, 0.98 * r], [2.6, x, -0.02, 0.92 * r, 1.04 * r], [knee - 1.0, x, -0.16, 1.2 * r, 1.36 * r], [knee + 0.2, x, 0.0, 1.16 * r, 1.28 * r], [knee + 0.5, x, 0.02, 0.8 * r, 0.9 * r]], shin)
 		if bare_shin:
 			o.ell(lo, sm, Vector3(x, knee + 0.05, 0.85 * r), Vector3(0.7, 0.75, 0.6) * r, {k = 0.3, shade = -0.1})
 		_foot(ft, lo, x, side, bare)
@@ -284,11 +292,11 @@ func trunk(grow := 0.0) -> Array:
 
 
 ## The slope from the neck into the sleeve: it ends in the very ball the upper arm turns in, so the line runs on without a
-## step and no gap opens however the arm is held. Laid out on the body itself, for trunk and arm are scaled apart.
+## step and no gap opens however the arm is held (ShoulderJoint keeps the arm in it). Laid out on the body itself, for trunk and arm are scaled apart.
 func _shoulder(side: int, mat: int, r: float, op := {}) -> void:
 	var up := StringName("upper_arm" + ("_r" if side < 0 else "_l"))
 	var a := o._at(TORSO, Vector3(side * 1.2, tt - 0.95, -0.15))
-	var b := o._at(up, Vector3(side * (half - 0.95), tt - 1.5, az * 0.4))
+	var b := o._at(up, (o.heads[up] as Array)[0])
 	var rb := r * 0.98 * o._by(up, tt - 1.5, 0.1).x
 	var body := o.physique
 	o.physique = {}
@@ -505,14 +513,32 @@ func _cloak() -> void:
 	var low := maxf(knee - 1.6, 2.0)
 	var w := half - 0.9
 	var op := {pat = FigureOps.PLEATS, pf = 9.0, ps = 0.35, pd = 0.12}      # long soft folds
+	# over a harness it hangs a finger further off: back plate and fauld came through it
+	var off := 0.45 if piece("plate", false) else 0.0
 	# drawn in round the neck at the top, as a cloak is gathered there: no hand's breadth of air between it and the neck
-	o.loft(TORSO, g, 0, 3, [[low, 0, -1.9, w + 0.75, 2.5], [ty, 0, -1.5, w + 0.35, 2.45], [tt - 3.0, 0, -0.75, w + 0.2, 2.35], [tt - 1.0, 0, -0.35, w - 0.1, 2.2], [tt + 0.35, 0, -0.25, neck() + 0.55, neck() + 0.5]], op)
+	o.loft(TORSO, g, 0, 3, [[low, 0, -2.1 - off, w + 1.25, 2.8], [ty, 0, -1.55 - off, w + 0.5, 2.5], [tt - 3.0, 0, -0.75 - off, w + 0.2, 2.35], [tt - 1.0, 0, -0.35, w - 0.1, 2.2], [tt + 0.35, 0, -0.25, neck() + 0.55, neck() + 0.5]], op)
 	# (two cells of cloth and more are left: thinner, the dark of the lining came through the back in scraps)
-	o.loft(TORSO, g, 0, 3, [[low - 0.5, 0, -1.7, w + 0.15, 1.7], [ty, 0, -1.3, w - 0.25, 1.65], [tt - 3.0, 0, -0.6, w - 0.4, 1.55], [tt - 1.0, 0, -0.2, w - 0.75, 1.4]], {mode = FigureOps.CUT, shade = 1.5})
+	o.loft(TORSO, g, 0, 3, [[low - 0.5, 0, -1.9 - off, w + 0.65, 2.0], [ty, 0, -1.3 - off, w - 0.25, 1.65], [tt - 3.0, 0, -0.6 - off, w - 0.4, 1.55], [tt - 1.0, 0, -0.2, w - 0.75, 1.4]], {mode = FigureOps.CUT, shade = 1.5})
 	o.box(TORSO, g, Vector3(0, tt - 13.0, 9.0 - 0.85), Vector3(12, 10.5, 9.0), 0.0, {mode = FigureOps.CUT, shade = 0.9})
 	o.box(TORSO, -1, Vector3(0, low + 0.2, 0), Vector3(12, 0.3, 12), 0.0, {mode = FigureOps.PAINT, shade = 0.55})
 	o.hang(&"cloak_low", TORSO, Vector3(0, tt - 2.5, -1.6), Vector3(0, low, -3.2), Vector3(0, 0, -1), 34.0)
 	o.sway(TORSO, &"cloak_low", g, 1, tt - 4.5, low, 1.0, Vector3(-99, -99, -99), Vector3(99, tt - 3.0, 99))
+
+
+## A cloak lies over the shoulders and the arms come out from under it: its cloth goes on down each arm to its middle, over
+## whatever is worn there. (It ended beside the shoulders, and from behind the arms stood outside it: the owner, 23 December.)
+func _cloak_arms() -> void:
+	if not ["cloak", "fur_cloak"].has(s.over):
+		return
+	var seg := maxf(tt - 1.65 - elbow, 0.2)
+	var low := elbow + 0.68 * seg
+	# its edge falls from the front of the shoulder to the back of the arm: cut level, it was a sleeve
+	const SLANT := 0.45
+	var along := Vector3(0, cos(SLANT), -sin(SLANT))
+	var at := Vector3(0, low, az * 0.7)
+	for up: StringName in [&"upper_arm_r", &"upper_arm_l"]:
+		o.box(up, m(&"over"), at + along * 5.0, Vector3(12, 5.0, 12), 0.0, {mode = FigureOps.SHELL, thick = 0.42, rot = Vector3(-SLANT, 0, 0), pat = FigureOps.PLEATS, pf = 9.0, ps = 0.35, pd = 0.12})
+		o.box(up, m(&"over"), at + along * 0.14, Vector3(12, 0.16, 12), 0.0, {mode = FigureOps.PAINT, only = m(&"over"), shade = 0.55, rot = Vector3(-SLANT, 0, 0)})
 
 
 func _panel(mat: int, x0: float, x1: float, y0: float, y1: float, back: bool, thick := 0.24, opt := {}) -> void:
@@ -558,6 +584,13 @@ func _overs() -> void:
 			_coat(g, str(s.over) == "wrap_coat")
 		"cloak", "fur_cloak":
 			o.loft(TORSO, g, 0, 3, [[tt - 1.7, 0, -0.1, half - 0.55, 2.7], [tt - 0.4, 0, -0.2, 3.4, 2.3], [tt + 0.5, 0, -0.22, neck() + 0.4, neck() + 0.36]], {mode = FigureOps.SHELL, thick = 0.34, pat = FigureOps.PLEATS, pf = 10.0, ps = 0.25})
+			# from the clasp its edges fall apart over the chest to the sides, one cloth with the back: cut off level, it was a
+			# collar and a board (the owner, 23 December)
+			# (and they reach the side at the armpit, where the arm's cloth hides their end: lower, that end hung out in teeth)
+			for side: int in [-1, 1]:
+				o.box(TORSO, g, Vector3(side * 7.07, tt - 1.7, 5.15), Vector3(5.0, 5.0, 6.0), 0.0, {mode = FigureOps.SHELL, thick = 0.34, rot = Vector3(0, 0, PI / 4.0), pat = FigureOps.PLEATS, pf = 10.0, ps = 0.25})
+			o.box(TORSO, g, Vector3(0, tt - 7.4, 5.2), Vector3(12, 3.0, 6.0), 0.0, {mode = FigureOps.CUT, only = g})
+			_over_nape(g, {only = m(&"tunic")} if has(&"tunic") and not bool(piece("mail_collar", false)) else {})
 			if str(s.over) == "fur_cloak":
 				o.loft(TORSO, m(&"fur"), 0, 3, [[tt - 1.5, 0, -0.25, half - 0.4, 2.75], [tt - 0.5, 0, -0.25, 3.5, 2.5], [tt + 0.75, 0, -0.25, neck() + 0.6, neck() + 0.55]], {pat = FigureOps.FUR, pf = 1.3, ps = 0.8, pd = 0.22})
 				if str(s.collar) == "open":
@@ -677,6 +710,8 @@ func _over_nape(mat: int, op: Dictionary) -> void:
 
 func _armour() -> void:
 	var r := limb
+	# a cloak hangs over mail and jerkin: they are worn in front of its edges only (they were drawn on its back)
+	var front := 8.4 if ["cloak", "fur_cloak"].has(s.over) else 0.0
 	if piece("mail_collar", false):
 		o.loft(TORSO, m(&"mail"), 0, 3, [[tt - 1.6, 0, -0.1, half - 1.1, 2.5], [tt - 0.5, 0, -0.2, 2.8, 1.9], [tt + 0.05, 0, -0.2, neck() + (0.28 if s.get("extras", {}).is_empty() else 0.6), neck() + 0.26]], {mode = FigureOps.SHELL, thick = 0.26, pat = FigureOps.MAIL, pf = 4.0, ps = 0.6})
 		_over_nape(m(&"mail"), {pat = FigureOps.MAIL, pf = 4.0, ps = 0.6})
@@ -684,12 +719,12 @@ func _armour() -> void:
 	if piece("mail_shirt", false):
 		for bone: StringName in [TORSO, HIPS]:
 			for side: int in [-1, 1]:
-				o.box(bone, m(&"mail"), Vector3(side * 6.1, (tt + ty) * 0.5 - 1.55, 0), Vector3(3.2, (tt - ty) * 0.5 + 1.5, 9.0), 0.0, {mode = FigureOps.SHELL, thick = 0.26, pat = FigureOps.MAIL, pf = 4.0, ps = 0.6})
+				o.box(bone, m(&"mail"), Vector3(side * 6.1, (tt + ty) * 0.5 - 1.55, front), Vector3(3.2, (tt - ty) * 0.5 + 1.5, 9.0), 0.0, {mode = FigureOps.SHELL, thick = 0.26, pat = FigureOps.MAIL, pf = 4.0, ps = 0.6})
 	var jerkin: int = piece("jerkin", -1)
 	if jerkin >= 0:
 		var lacing: bool = piece("laced", true)
 		for bone: StringName in [TORSO, HIPS]:
-			o.box(bone, jerkin, Vector3(0, (tt + ty) * 0.5 - 0.6, 0), Vector3(half - 1.15, (tt - ty) * 0.5 - 0.1, 9.0), 0.0, {mode = FigureOps.SHELL, thick = 0.28})
+			o.box(bone, jerkin, Vector3(0, (tt + ty) * 0.5 - 0.6, front), Vector3(half - 1.15, (tt - ty) * 0.5 - 0.1, 9.0), 0.0, {mode = FigureOps.SHELL, thick = 0.28})
 		# bound edges and a seam down each side
 		o.box(TORSO, -1, Vector3(0, tt - 0.95, 0), Vector3(half - 1.15, 0.25, 9.0), 0.0, {mode = FigureOps.PAINT, only = jerkin, shade = -0.8})
 		for side: int in [-1, 1]:
@@ -800,9 +835,9 @@ func _plate() -> void:
 		var x := (s.joints[up] as Vector3).x
 		o.loft(up, iron, 0, 9, [[knee + 0.3, x, 0.05, 1.5 * r, 1.65 * r], [ty - 0.4, x, 0.0, 1.8 * r, 2.05 * r]], {shade = 0.1})
 		o.box(up, iron, Vector3(x * 1.02, ty - 1.3, 2.1 * r), Vector3(1.05, 0.95, 0.22), 0.15, {shade = -0.15})          # the tasset
-		o.loft(lo, iron, 0, 9, [[knee - 0.8, x, 0.1, 1.3 * r, 1.45 * r], [knee + 0.1, x, 0.3, 1.62 * r, 2.0 * r], [knee + 0.95, x, 0.1, 1.3 * r, 1.5 * r]], {shade = -0.5})                        # the poleyn, proud of the leg
-		for e: float in [knee - 0.95, knee + 0.8]:
-			o.loft(lo, iron, 0, 9, [[e, x, 0.1, 1.5 * r, 1.72 * r], [e + 0.28, x, 0.1, 1.5 * r, 1.72 * r]], rim)
+		# the poleyn, proud of the leg: round above, or its upper end stands out of a bent knee
+		o.cone(lo, iron, Vector3(x, knee + 0.05, 0.12), 1.5 * r, Vector3(x, knee - 0.3, 0.14), 1.46 * r, {shade = -0.5, fz = 1.06})
+		o.loft(lo, iron, 0, 9, [[knee - 0.95, x, 0.1, 1.5 * r, 1.72 * r], [knee - 0.67, x, 0.1, 1.5 * r, 1.72 * r]], rim)
 		o.ell(lo, iron, Vector3(x + side * 1.2 * r, knee + 0.1, 0.3), Vector3(0.4, 0.85, 0.95), {shade = 0.0})
 		for i in 3:
 			o.box(ft, iron, Vector3(x + side * 0.12, 1.45 - i * 0.28, 0.5 + i * 0.75), Vector3(1.12 * r, 0.3, 0.5), 0.15, {rot = Vector3(0.45, 0, 0), shade = -0.3 if i % 2 == 0 else 0.2})
@@ -810,9 +845,12 @@ func _plate() -> void:
 		var ax := side * half
 		var ua := StringName("upper_arm" + b)
 		var la := StringName("lower_arm" + b)
-		o.cone(ua, iron, Vector3(ax - side * 0.7, tt - 1.8, az * 0.5), 1.1 * r, Vector3(ax, elbow + 0.3, az), 0.95 * r)
-		o.loft(la, iron, 0, 8, [[elbow - 0.75, ax, az, 0.85 * r, 0.9 * r], [elbow, ax, az, 1.12 * r, 1.2 * r], [elbow + 0.75, ax, az, 0.85 * r, 0.9 * r]], {shade = -0.35})                              # the couter
-		o.ell(la, iron, Vector3(ax, elbow - 0.05, az - 1.0), Vector3(0.5, 0.6, 0.6))
+		o.cone(ua, iron, Vector3(ax - side * 0.7, tt - 1.8, az * 0.5), 1.1 * r, Vector3(ax, elbow, az), 0.95 * r)
+		# the couter is a ball round the joint, so the arm bends in it: a tube, as it was, stood out behind a bent elbow with
+		# its end open to the eye (the lead, 23 December). On its outer side the fan that guards the crook.
+		var el := Vector3(ax, elbow, az)
+		o.cone(la, iron, el, 1.14 * r, el + Vector3(0, -0.12, 0), 1.14 * r, {shade = 0.1})
+		o.ell(la, iron, el + Vector3(side * 1.0 * r, -0.05, 0.1), Vector3(0.36, 0.75, 0.8) * r, {shade = 0.0})
 		o.loft(la, iron, 0, 8, [[wrist + 0.8, ax, az, 0.8 * r, 0.84 * r], [elbow - 0.6, ax, az, 0.94 * r, 0.98 * r]], {})
 	_greaves()
 
