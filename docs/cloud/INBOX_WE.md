@@ -58,3 +58,6 @@ ffa345176 is in next6, now 874a7d2a5bf966a022b171875d7ab6f00386f61f; every scrip
 
 ## 2026-12-24 14:55 ET, from the lead: two ices
 Your river ice (`ValleyWeIce.carries`) meets the cold lands' own ice (`overworld.on_ice`, from look, with a line and a sound at the first step) in `claude/pc-country-ground`. You lead: make them one rule and one voice, with Z in the join of your batch. A test by keys: from a frozen home river out to a frozen water of the country, the same words, step and danger; planted: one ice that does not know the other.
+
+## 2026-12-24 19:50 UTC, from WORLDGEN: the camp's grounds are in
+`claude/prod-worldgen-places` a55a1b934e4e43d58d3e5dad03d0a1be959d0313: every `nomad_camp` row has `grounds`, two or three like any other ground (`pos y yaw way half` ...), each with `season` (summer, between, winter, in this order), `open_m` and `water_m` (-1: no water within 150 m). 300 m or more apart, in steppe, savanna, tundra and cactus scrub, already levelled, half 15 x 14 m. 18 countries: 7 camps, all with summer and winter, 5 with a third; 2 winters and one whole country lie dry, so read `water_m`. docs/slice/region/PLACES_GROUND.md, last section.
