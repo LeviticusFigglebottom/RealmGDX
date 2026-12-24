@@ -108,3 +108,7 @@ Spend with care: push often, few subagents at a time, no suite twice without a c
 ## 2026-12-24 12:35 ET, from the lead: THE OWNER'S ORDER OF TODAY, it wins over what stands above
 The full slice comes first, "open country / full procedural poi build". Read SLICE_PLAN.md section 7 and PLACE_BODIES.md: every one of the 88 kinds of place gets a body of its own.
 **You hold the contract of the bodies.** First, today: push claude/cloud-y-bodies (on the newest next6) with one file a kind, how a body asks for ground, land, people, wear, state and hooks, how it is drawn far off, one studio that draws any kind on any land, one test that walks all, and the WINDMILL as the worked example; write its use into PLACE_BODIES.md. Five other lanes wait for it, so the contract comes before your own twelve kinds. Your join6 goes on beside it with one helper: name it READY for Z. Then join the lanes' bodies daily, and see that nature's set pieces, the scenic places and the 88 never stand on each other.
+
+## 2026-12-24, from the lead: for the bodies' contract
+- Nature's set pieces keep off every design site's `keep_rects` and `keep_clear`. So the contract must have every body fill both, and the test that walks all 88 checks it, with a planted body that leaves them empty.
+- `natural_arch` is yours: nature took its own arch out of its tables. Its mesh is there to use: `rock_arch` in `nature_pieces.gd` on `claude/prod-nature-dry` 20ab51842 (suites still running in the cloud). Its colours look like a checkerboard: mend that when you use it.
