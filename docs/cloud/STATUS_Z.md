@@ -6,6 +6,8 @@
 
 **2026-12-24 00:35 UTC: new session started (fresh account).** Carrying on from HANDOFF 23 Dec: `claude/one` 37ceeb025 and WE's 2cd5eee61 into next5, its open rows, then one sha for the lead.
 
+**2026-12-24 17:10 UTC: new session started** (after the usage limit). First next5's two open rows and its final sha, then the levy's stalls and next6 0515da930.
+
 ## 24 December, 01:05 UTC: next5 stands on 37ceeb025, next6 is open
 | Branch | sha | State |
 | --- | --- | --- |
