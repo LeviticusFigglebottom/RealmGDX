@@ -188,3 +188,4 @@
 21:00:32 1224_204652_motion-ride_gt3 {'name': 'test_saddle_pass', 'verdict': 'PASS', 'rc': 0, 'sec': 63, 'peak': 2.2, 'se': 0, 'leak': False, 'beside': 2, 'end': '21:00'}
 21:01:11 1224_204652_motion-ride_gt3 {'name': 'test_horse_ride', 'verdict': 'PASS', 'rc': 0, 'sec': 38, 'peak': 2.3, 'se': 0, 'leak': False, 'beside': 2, 'end': '21:01'}
 21:03:16 1224_205625_weapons_gt3 {'name': 'test_every_script_loads', 'verdict': 'PASS', 'rc': 0, 'sec': 124, 'peak': 2.2, 'se': 0, 'leak': False, 'beside': 2, 'end': '21:03'}
+21:25:33 1224_180801_cloud-y-join6_b_gt3 {'name': 'test_town_crisis_unrest', 'verdict': 'PASS', 'rc': 0, 'sec': 2449, 'peak': 4.6, 'se': 0, 'leak': True, 'beside': 2, 'end': '21:25'}
