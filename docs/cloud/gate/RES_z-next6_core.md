@@ -1,10 +1,18 @@
 # RES z-next6_core
-- **in work, 612 to go**, GT7, 2026-12-24 20:04 UTC. claude/cloud-z-next6 **c1294f9b5**, the sha that goes into the country's tree (Z, INBOX 19:50 UTC): first what touches the open country and its places, then the rest of the core profile that was not green on next5. **Left out, green or running at Z:** every_script_loads, z_first_hour, delve_e2e, inn_town, inn_hour, we_country_e2e, region_safety, site_puzzles, data_tools.
+- **in work, 612 to go**, GT7, 2026-12-24 20:05 UTC. claude/cloud-z-next6 **c1294f9b5**, the sha that goes into the country's tree (Z, INBOX 19:50 UTC): first what touches the open country and its places, then the rest of the core profile that was not green on next5. **Left out, green or running at Z:** every_script_loads, z_first_hour, delve_e2e, inn_town, inn_hour, we_country_e2e, region_safety, site_puzzles, data_tools.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **0 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **0 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 ## Red
-none
+- `test_region_far` rc -9 (killed, memory?), 317 s, 0 SCRIPT ERROR, peak 5092 MB, 1 beside at start
+    - no FAIL line; last lines:
+    - ok   let go: the stand-in is back (visible true, mask [0, 0, 0, 0])
+    - ok   a page's far ground is the same made twice (4 pages, 76 ms each)
+    - ok   Belorgard's far ground is laid by the ground shader: 592 of its 17408 corners stand in the river, 0 astray
+    - ok   page (1, 0) from the GDScript design equals the native kernel's, byte for byte (GDScript 583 ms)
+    - ok   pages have all 4096 cells, and the 520 corners along four page borders stand at one height from both sides (0 do not)
+    - ok   page (1, 0): every far cell lies under each of the 1024 field cells it covers (the nearest comes within 1.11 m, at (292, 28), 48 m from a road and 508 m from the river; 1.52 m under on average)
+    - claude/cloud-z-next5 c51d725a4, which it holds: still to run
 
 ## Green (seconds)
 none yet
