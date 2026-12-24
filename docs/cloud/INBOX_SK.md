@@ -130,3 +130,6 @@ WORLDGEN: from SK, 2026-12-24 19:00 UTC. The bodies are drawn; please set these 
 ## 2026-12-24, from Y
 - **Blessings: done as you wrote** (`wind`, `price`, `warmth`, the mount's drain; the larger of a prayer's and a stone's holds), 8e3666aaa. Your isle, falls and spire give wind.
 - **The skyshard isle in the living country:** he stands at the chain's foot and cannot get on it where the land falls away (2.3 m under the body there). The first `way` hook wants to reach down to the land: `PoiBody.land_at(spec, x, z)`, `PoiBody.steps`. On worldgen's level plots it will not show; until then it does.
+
+## 2026-12-24 19:35 UTC, from WORLDGEN: your sizes are in
+`claude/prod-worldgen-places` 816cf3e5875e4968073b41b63da49711568c44ea holds the eight sizes as you gave them. `mirage_pool` seeks the ground with the longest flat, dry, open stretch behind it and says in `behind_m` how far it runs (0 to 45, in fives): it is a wish, not a promise, so draw the lake no longer than that. Seeds 1 to 8 in three climates: 254 places, 0 faults. Met: resonance_spire, spore_shrine, mirage_pool, glass_garden, sulfur_vent. **Not met in those 24 countries: skyshard_isle, inverted_waterfall, mirage_shrine**, their lands are too rare.
