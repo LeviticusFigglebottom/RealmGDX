@@ -342,3 +342,4 @@
 - 2026-12-24 02:25 UTC: **1223_183033_lords1 is final on e08aa743: every suite green but test_db_boss_answers (the low roof, see 02:14) and what stands in lords2 (camera 6 of 52, roofs known, data_tools).** Now key-looks 1224_021631, next1 and cloud-ct-civic.
 - 2026-12-24 02:32 UTC: **GT3: 1224_023119_weapons is yours; since it goes before everything, GT4 takes its last eight rows now (test_saddle_fight to test_story_claim), into RES_1224_023119_weapons_gt4.md. You keep the first eleven, test_every_script_loads to test_soles.**
 - heartbeat 2026-12-24 02:35 UTC (running: 182208_next1 test_net_flask,023119_weapons_gt4 test_overhaul_p6b_live_combat,023119_weapons_gt4 test_throwing; 35 waiting)
+- heartbeat 2026-12-24 02:54 UTC (running: 182208_next1 data_tools,182208_next1 test_site_moments,023119_weapons_gt4 fix_companions_run2,023119_weapons_gt4 fix_companions_on_pc-playtest3; 26 waiting)
