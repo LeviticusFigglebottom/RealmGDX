@@ -465,3 +465,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 17:18 UTC: GT3 takes 1224_171704_worldgen (f9c0508b).
 - 2026-12-24 17:18 UTC: 1224_015438_worldgen and 1223_181215_worldgen closed: their open rows are all in 1224_171704_worldgen (f9c0508b, two commits further on the same branch).
 - 2026-12-24 17:27 UTC: heartbeat (running: 1224_030402_worldgen test_settlement_tiers, 1224_171650_weapons test_shot_as_drawn; 117 waiting)
+- 2026-12-24 17:33 UTC: GT3 takes 1224_173052_creatures (63390e37).
