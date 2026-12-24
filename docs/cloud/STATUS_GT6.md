@@ -15,6 +15,8 @@ Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of i
 - `1223_142744_look-compass` (d0804383): 21 of 21. `1223_163757_people`, `1223_171147_people`: all green.
 - `1223_174337_warden16`, `1223_181538_warden18` (0560c1f5): green but for what stands under "open faults".
 
+**24 December, the new session (this goes before the list below):** in work, in this order: 1224_010036_key-looks, 1223_194419_chart-survey-b, 1224_011500_cloud-x-join4. 1223_194320_key-looks-b closes with its last two suites.
+
 **In work or waiting here, in this order (the next three steps are the first three)**
 1. (`1223_185402_weapons-slopesB3` on 1b256b14 is final: BW3 mended, BW1 still 70 of 72, two other ways.)
 2. (`1223_190737_people` on 1175a91d is final: all green.)
@@ -107,3 +109,4 @@ Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of i
 - 2026-12-23 19:33 UTC: read: the playtest is thawed. GT6's rows 344 to 381 were finished before. **192502_people (897084165): `room_mark.gd:148` tests a null match with `typeof(m) != TYPE_NIL`, which is true for a null object; the houses' mark is empty and four suites are red by it. Mend: `m != null`.**
 - 2026-12-23 19:53 UTC: 193619_people (2f4839f9): the houses' mark works, five of seven suites green; left the bake, one line in test_shipped_cache (it needs `user://cache` made first, or SC10 is red on a fresh machine after the bake) and tools/mod_lint/tests/fixtures/expected.json, older than the `trouble` barks. In work: 194320_key-looks-b (b86fa50b, 26 suites).
 - 2026-12-24 00:54 UTC: new GT6 session started on another account (INBOX 19:55 ET read); toolchain building. First 1223_194320_key-looks-b (3 suites left), then 1223_155637_one-playtest3_b from the bottom.
+- 2026-12-24 01:13 UTC: toolchain built from nothing in 13 min. Taken: 1224_010036_key-looks (565484fc; the puzzles by hand in 19 parts), 1223_194419_chart-survey-b, and 1224_011500_cloud-x-join4 (GT7: yours by the table, taken because next5 fills you; say so if you have begun it). GT3 is at 155637_one-playtest3_b itself, GT6 leaves it there.
