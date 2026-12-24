@@ -7,6 +7,11 @@
 **test_finished_houses is red at its first row (F0), and it is a real fault of the joined tree, not of the box: the kept houses are switched off.** `VoxelCraftJob._sources_hash()` is empty, so no grown house is read from disk or written there and every load grows them all again. Why: `RoomMark.of_sources(true)` follows every script a house's builder names. By now that chain runs `voxel_craft.gd` -> `themes/theme_town.gd` -> `world/theme_sites/theme_sites_ledger.gd` -> theme_life, line_memory, valley_session, valley_world ..., 1106 files, and at its far end come "paths" that are no files: `res://themes/%s/%s_%s.gd` (theme_registry.gd), `res://world/pois/bodies/%s/%s.gd` (poi_body.gd), and `res://creatures/lord_show.gd` (named by site_trophy.gd, not on this branch). One of them unread makes the whole mark "", and HOUSES is "none".
 The mend by the file's own rule: put `theme_town.gd`'s neighbour `theme_sites_ledger.gd` (with what of it reaches a house) into NOT_FOLLOWED; then the chain is short again. Same chain on 498bbdf0. The suite was green on a9b3fb17 (GT6). Found with a probe outside the repository; the mend is not tried.
 
+**test_data_packs, 7 rows, three causes:**
+- `cache.keys_exist`: craft='' is the same switched-off house cache as above, seen from another side.
+- five rows `parity.*.doc.ai/mounts.json`, 67 characters longer than expected: data/ai/mounts.json has changed and `tests/fixtures/expected.json` was not written anew.
+- `cache.no_pack_still_hits_the_shipped_files`: the known missing bake.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_said_gestures | 092281ee | pass | 44 | 2.6 | 0 |
