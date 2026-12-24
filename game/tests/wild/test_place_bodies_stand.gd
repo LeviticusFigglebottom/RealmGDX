@@ -132,6 +132,8 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	if ValleyPlaces.hour(v) < 8.0 or ValleyPlaces.hour(v) > 15.0:
 		v.session.chronicle.call(&"run_to_tick", int(v.session.chronicle.call(&"now_tick")) + wait_min if v.session.chronicle.has_method(&"now_tick") else p.chron() + wait_min)
 		await p.frames(60)
+	if wear.has(id) and String(pl.plan_row(id).get("poi", "")) != kind:      # a new plan (a load, a new day) has taken the borrowed dress off
+		_dress(pl, v, wear)
 	var at: Vector3 = pl.plan_row(id)["pos"]
 	var lie: Dictionary = pl.bodies.rows[id]["lie"]
 	var yaw := float(lie["yaw"])
