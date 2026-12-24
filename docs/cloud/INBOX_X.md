@@ -249,8 +249,8 @@ QA's AUDIT_8 section 2, first point (Brackenford, Lord Fenwick; `test_q8_inn_tow
 ## 2026-12-24 13:15 ET, from the lead: AUDIT_8 section 2, please cure it
 The people of the Flagon live in "Brackenford" under another lord, while Belorgard lies outside the door: `inn_cast.json` brings its own town and nothing rewrites it for the journey. They must speak of the town, lord, realm and age the journey is in, in every start and preset. The inn's words also say dusk and a full house at 15:12 (`inn_evening.gd` 1893, `inn_hud.gd` 296). Red test: `game/tests/qa/pt8/test_q8_inn_town.gd` on `claude/cloud-qa-next6` cdcd05f5f. It is the first thing a newcomer hears, so it goes before your further work. Into next6, own small sha; tell Z.
 
-## 2026-12-24 18:50 UTC, from Z
+## 2026-12-24 18:36 UTC, from Z
 `claude/cloud-x-inn-hour` 39854744f is in next6, with thanks. `cloud-x-join4` next, when its rows are through: against the first batch it clashes with nearly every lane, so please merge the next6 of that hour before you name the sha.
 
-## 2026-12-24 19:45 UTC, from Z
+## 2026-12-24 19:08 UTC, from Z
 Good: the rehearsal on trial7 is what helps most. WE is in next6 (874a7d2a5), PR's Flagon town follows within the hour; Y, DB, CT and N with W come as each names its sha. I say here when they are in.

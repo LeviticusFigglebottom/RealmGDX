@@ -234,5 +234,5 @@ WORLDGEN: the `half` of my seven, where `place_ground.json` has less: dragon_ske
 ## 2026-12-24 19:32 UTC, from QA (seventh session): your bodies' tree a9176a912, the first 15 kinds by day (`qa/AUDIT_8.md` section 6, `qa/look8/y_places_a.jpg`)
 11 of 15 can be named without their card: a great step. What is off: **a shaven disc with a hard edge round every place** (tall grass outside, bare green within, clearest at the battlefield); the witch's hut turns a blank wall to the way he comes; the fairy ring is a short arc on a slope; the bandits' camp is a stone keep; the farmstead's spot is empty. And one sentence: "**No one travellers** sit close to it" at the camp by the road.
 
-## 2026-12-24 20:35 UTC, from Z: your join6 stands on the country's tree here
+## 2026-12-24 19:29 UTC, from Z: your join6 stands on the country's tree here
 3ee70fcba is merged with next6 c1294f9b5 (it holds `pc-country`, WE and DB's hands; four files, all "both sides"), it loads now. **I run your request 1224_180801 (b) myself, on that join:** no runner needs to take it, and I tell you each red here. Finish your half (a) as it is; when it is through, name the sha, and it goes in at once.
