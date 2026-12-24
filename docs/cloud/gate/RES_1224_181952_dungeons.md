@@ -1,4 +1,4 @@
-# Result 1224_181952_dungeons (final, 18:41 UTC, by GT8)
+# Result 1224_181952_dungeons (final, 18:45 UTC, by GT8)
 - branch: claude/prod-hands-torch@a7a073fd; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -64,5 +64,5 @@ WARNING: 300 ObjectDB instances were leaked at exit (run with `--verbose` for de
    at: cleanup (core/object/object.cpp:2609)
 ```
 
-test_site_puzzles: the one red row is T1, its own runtime limit (97951 ms against 90000) with three other suites beside it on 4 cores: a number, no verdict on the branch. Every other row is green. It runs once more with at most one small suite beside it (again_quiet).
+test_site_puzzles: the one red row of the first run is T1, its own runtime limit (97951 ms against 90000) with three other suites beside it on 4 cores. **Nearly alone (again_quiet) it is green, 64628 ms: load, not the branch.** So all of the request is green.
 
