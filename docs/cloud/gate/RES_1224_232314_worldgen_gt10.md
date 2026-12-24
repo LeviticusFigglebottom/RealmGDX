@@ -1,10 +1,10 @@
-# Result 1224_232314_worldgen_gt10 (part, 6 to come, by GT10)
+# Result 1224_232314_worldgen_gt10 (part, 5 to come, by GT10)
 - branch: claude/prod-worldgen-places @ e836d2c9; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 0 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 0 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 23:25 UTC: test_culture_forms, test_settlement_looks, test_settlement_placement, test_wild_country_data, test_every_script_loads, test_wild_country_nests** (seen.py: RUN; nests LOOK, and this branch changes what stands at the places). What is not named here is free.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
-
+| test_culture_forms | e836d2c9 | pass | 60 | 2.9 | 0 |
 
