@@ -1,11 +1,11 @@
-# Result 1224_222820_motion-ride_gt8 (final, 22:44 UTC, by GT8)
+# Result 1224_222820_motion-ride_gt8 (final, 22:51 UTC, by GT8)
 - branch: claude/prod-motion-ride@67e29b01; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
-| part | rc | s | SCRIPT ERROR | leak lines |
-|---|---|---|---|---|
-| test_dismount_hillside | 0 | 38 | 0 | 0 |
-| test_horse_gaits | 0 | 7 | 0 | 0 |
-| test_saddle_pass | 9 | 163 | 0 | 0 |
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| test_dismount_hillside | PASS | 0 | 38 | 0 | 0 |
+| test_horse_gaits | PASS | 0 | 7 | 0 | 0 |
+| test_saddle_pass | **FAIL** | 9 | 163 | 0 | 0 |
 
 **test_dismount_hillside** (rc=0, 38 s)
 ```
