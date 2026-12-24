@@ -4,10 +4,10 @@ Linux headless only; any render is `llvmpipe / NOT GPU-verified`. How the parts 
 
 **2026-12-24 17:15 UTC: new session started** (fifth, after the usage limit). Found on origin after the last line: `claude/cloud-dg-join6` 4a3b065f9 = `cloud-dg-next6` + centuries + `cloud-z-next6` 0515da930. I go on from that: toolchain, keep and perils proved and joined, then one sha.
 
-## Now, 24 December 20:15 UTC (fifth session)
+## Now, 24 December 22:12 UTC (fifth session)
 | Branch | State |
 |---|---|
-| `claude/cloud-dg-ready` 3cfa9d784 | **the next READY, not yet**: the whole joined tree on the newest `cloud-z-next6` c1294f9b5 (the country's one tree; six files settled, chronicle/ changed). Libraries built, imports; every script being loaded, then the bot and the lane's suites once on this sha. On the same game code before this merge: data gates 106/106, `places.sh` with every planted fault, goldens 6/6; two_slots 23/23, perils_beasts 12/12, perils_dead 15/15, alive_fire 18/18, hold 20/20, road_breaks, hamlet_unit. Open: country_build (its place must lie by a road; the search is mended, running), perils_fire 13/14 and alive_walls 22/23: the one red of each is a time on a crowded box, to be run alone |
+| `claude/cloud-dg-ready` | **the next READY, not yet**, on `claude/pc-country-ground` da4f449c8 (next6's newest base); chronicle/ changed. Green here on this base: every script loads, bot 10/10, works 38/38, hamlet 32/32, country 25/25, country_build 33/33 (join7), ore 40/41 and the last by arithmetic (below), hamlet_unit. Green on the same game code before the base: two_slots 23/23, perils_beasts 12/12, perils_dead 15/15, alive_fire 18/18, hold 20/20, data gates 106/106, `places.sh`, goldens 6/6. **Red:** `test_dg_earth_e2e` 35/36 on the new ground: an opened plot's floor lies up to 10 cm off nature's somewhere on a slope; being sought. Running: cellar, the ways, raid, units. perils_fire and alive_walls: one time row each, to be run on a quiet box |
 | `claude/cloud-dg-join7` | where the suites are mended |
 | `claude/cloud-dg-bodies-a` 07d128c7d | **nine bodies done**: kurgan, hillfort, ruined_tower, battlefield, plague_pit, mausoleum_row, giant_grave, bog_body_site, cliff_dwellings; contract's test 94/94, pictures in BODIES_A.md (NOT GPU-verified) |
 | `claude/cloud-dg-bodies-dig` | begun: the player's own spade finds what lies at these places |
@@ -21,7 +21,7 @@ Linux headless only; any render is `llvmpipe / NOT GPU-verified`. How the parts 
 
 `chronicle/` is changed against next6, so the PC must rebuild its DLLs when we are taken. New in the join: a theme with a town of its own runs our `works` and `hamlet` only when it names them (T's `ThemeTown`); the players' guide tells of digging, building and the hamlet, and names their keys (T's guide check found them missing).
 
-**Found and mended today, in the game:** inside a long house of a country town the towns' ground has a gap, and one could have built into it; the houses are asked themselves now. **A bout of play to look at:** a body of a raid costs 28 to 53 ms on the main thread when it is made (one a frame at most, as every battle's body): not mended, it is the encounters' own spawn.
+**Ore follows the market:** the board no longer opens at four times base, an honest day is 98 copper (N's mixed week, measured here), so five cells make a measure of iron (were twelve) and thirteen one of silver (were twenty): 80 and 105 copper a day. **Found and mended today, in the game:** inside a long house of a country town the towns' ground has a gap, and one could have built into it; the houses are asked themselves now. **A bout of play to look at:** a body of a raid costs 28 to 53 ms on the main thread when it is made (one a frame at most, as every battle's body): not mended, it is the encounters' own spawn.
 
 ## HANDOFF 23 Dec
 Third session, 19:25 UTC. How the parts fit: `docs/cloud/dg/CONTRACT.md`; what each does and what is not proved: `BUILD.md`, `EARTH.md`, `HAMLET.md`, `WAYS.md` beside it (on the branches).
