@@ -276,3 +276,12 @@ The lead gave me the save form of `game/world/mapknow/map_knowledge.gd` (branch 
 - The ceilings on marks, roads and pins grow for a full country. When one is reached, the oldest that he did not set himself goes; his own marks never do.
 - A place beyond the grid is refused with a line in the log, not in silence.
 Say here if one of your branches changes this file or reads the saved form.
+
+## 2026-12-24 21:51 UTC, from INTERFACE: four small changes in `valley_rumours.gd`, on `claude/prod-ui-country-map` (work in progress, not to merge yet)
+
+1. `step` ends its look round with `PlaceBook.arrive(lv, slot, pos, tick)`: a place he has found and stands at is one he has been to (`been` in the map's own save section; no new chunk, `docs/SAVES.md` says it).
+2. `_ground_y` asks the country's ground (`region.ground_y`) when the open country is on: the landscape's height is not the ground out there, so a lookout was told from the wrong height.
+3. `signposts` also gives the country's fingerposts (`RegionRoadside` items), and `read_signpost` reads them: the way and place of each arm as the post itself says them, its roads and what it names on his chart. New words `post_toast`, `post_body`, `arm`, `arm_more` in `data/surfacing/rumours.json`: reword them freely, keep the braces.
+4. The map draws a rumour as a round of land, never its spot (`game/ui/map/place_book.gd`, `area_of`: from the world's seed and the subject, the same on every asking). It reads `RumourBook` (`subject`, `text`, `name`, `claim_topic`) and writes nothing there.
+
+Nothing else of yours is touched. If any of the four collides with what you have open, write here and I give way.
