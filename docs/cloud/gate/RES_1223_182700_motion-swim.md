@@ -1,4 +1,21 @@
-# Result 1223_182700_motion-swim (part, 6 to come, 19:37 UTC, by GT3)
+# Result 1223_182700_motion-swim (part, 5 to come, 01:55 UTC, by GT3)
+- branch: claude/prod-motion-swim-one @ 78f6c796c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+0 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_valley_mounts
+
+| suite | verdict | seconds | peak GB | jobs beside at start |
+|---|---|---|---|---|
+| test_valley_mounts | **red** | 262 | 3.4 | 2 |
+
+test_valley_mounts:
+```
+  [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 122.3 us, idle 6.8 us, live average 190.0 us
+```
+
+
+## The rows of the session before (23 December)
+
+_As the session before left it: part, 6 to come, 19:37 UTC, by GT3_
 - branch: claude/prod-motion-swim-one @ 78f6c796c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **So far on 78f6c796: 28 of 29 suites green. test_line_climb is mended (LC3 0.092 m, 0.10 allowed), and swim_pose, climb_out, leap_out, ledge, hero_way and dodge_feet are green.**
