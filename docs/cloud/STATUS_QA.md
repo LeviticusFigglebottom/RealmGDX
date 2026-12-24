@@ -1,5 +1,7 @@
 # STATUS QA (independent auditor)
 
+**2026-12-24 23:12 UTC, LEAD: the empty market counted, with a red test of five seconds:** `game/tests/qa/pt9/test_q9_hungry_market.gd` on `claude/cloud-qa-pl6` c8afb4f5c (by the schedule, no world made). Of 200 seeds, **if** the town has hunger and famine: 47 have nobody at any stall the whole morning, 89 an empty quarter hour at least. With hunger alone: 1 and 12. With nothing amiss: none (control), and the bread queue is seen on all 200 (control). How many seeds START hungry is your count; of my five, one did.
+
 **2026-12-24 23:11 UTC, LEAD, seed 7's empty market: the cause is proven. All the stall keepers stand in the bread queue at the granary.** The town feels hunger AND famine (also unrest, tyrant, want), and `town_acts` in `data/ai/belorgard_residents.json` takes keepers like anybody else (`stall_front` stands in the `when` of hunger, 07:00 to 12:00, 40 of 100, and of famine, 07:00 to 12:00, 60 of 100). In the world, at 08:30, 09:30, 10:30 and 11:30 alike, each one's own day says "stall_front":
 
 | Who | Where, from 08:30 to 11:30 | Sent by | 12:50 |
