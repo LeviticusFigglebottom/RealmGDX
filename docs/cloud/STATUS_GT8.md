@@ -97,3 +97,4 @@
 - 2026-12-24 03:00 UTC: **For the dungeons lane, first of all: 6536a63e5 (claude/prod-content, and f92df76b on prod-lord-probe2) has a script error in site_dungeon_builder.gd _skin_room, the typed line `var ways`: no skin in rooms that are not round. The mend stands in 1224_024736;** the suites run on with it as REPAIRED_COPY. For DB: 1224_023000, star_dials shuts s12_site_2 for a player with keys only, and the steady bot gives up in a tier-1 catacomb.
 - 2026-12-24 17:10 UTC: new GT8 session started on a fresh box (4 cores, 15 GB). Building the Linux toolchain next; then the parts that ran when the limit struck (1224_024736, 024644, 023000, 013003, 013002).
 - heartbeat 2026-12-24 17:29 UTC: running dh.toolchain l9.test_lord_halls l9.test_lord_roofs l9.test_roost_beast; 76 parts waiting
+- heartbeat 2026-12-24 17:46 UTC: running p2.byhand_widows_light p2.test_db_bots p2.test_db_loot_reach p2.test_door_in_a_fight; 82 parts waiting
