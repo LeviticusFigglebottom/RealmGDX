@@ -1,6 +1,6 @@
-# Result 1224_205607_cloud-y-join8_gt6 (part, 1 to come, by GT6)
+# Result 1224_205607_cloud-y-join8_gt6 (complete, by GT6)
 - branch: claude/cloud-y-join8 @ 2d5f2a34; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **3 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 taken by GT6: suites test_wild_scenic_stand, test_wild_scenic_lands, test_wild_places_journey, 20:59 UTC. **What is not named here is free.**
 
@@ -15,6 +15,7 @@ The four places run alone next (row "only_the_last_four"), to tell the places fr
 | test_wild_scenic_stand | 2d5f2a34 | **FAIL** rc=1 | 1916 | 4.7 | 0 |
 | test_wild_scenic_lands | 2d5f2a34 | pass | 141 | 2.6 | 0 |
 | test_wild_places_journey | 2d5f2a34 | pass | 337 | 4.1 | 0 |
+| test_wild_scenic_stand (only_the_last_four) | 2d5f2a34 | pass | 532 | 4.3 | 0 |
 
 **test_wild_scenic_stand** @ 2d5f2a34 (rc=1, 1916 s)
 ```
