@@ -123,6 +123,7 @@ var _hamlet_idx := 0
 var _in_dungeon := false
 ## Site dungeons (WIRING.md item 5): the room the banner last named in the site level the player is in, and a clock.
 var _site_room := ""
+var _site_lines := {}                  # what the rooms of this visit have said: each says a thing once (cloud DB)
 var _site_room_t := 0.0
 var _site_told := ""                   # the place under ground the last room line was of
 var _dark_dread_override := false
@@ -2782,6 +2783,7 @@ func action_toggle_dungeon(restoring := false) -> void:
 			if not restoring:
 				hud.show_toast(SettlementEntrances.enter_line(self, String(BarrowEnd.text()["going_in"])))  # B1: the site gone in by
 		_site_room = ""
+		_site_lines.clear()
 		_site_level_visited()
 		LoadTrace.add("enter.hud", lt)
 		lt = Time.get_ticks_usec()
@@ -3091,7 +3093,10 @@ func site_dungeon_room_tick(dt: float) -> String:
 			line = _full_stop(line) + " " + String(b.after_line)   # cloud DB life after: what the place has become since
 		if String(b.get("moment_line", "")) != "":
 			line = _full_stop(line) + " " + String(b.moment_line)   # cloud DB judge: the moment to tell about (JUDGE.md)
-		hud.show_toast(line)
+		var once := "%d|%s|%s" % [int(b.get("level", -1)), rid, line]
+		if not _site_lines.has(once):               # crossing a threshold again says nothing, unless there is something new
+			_site_lines[once] = true
+			hud.show_toast(line)
 	return rid
 
 

@@ -22,6 +22,10 @@
   "beyond your party, by the look of it",
   "death waits there even for your party"
  ],
+ "larder": {
+  "none": "you carry neither food nor a dressing",
+  "in_pack": "your food and dressings are in your pack, none at hand"
+ },
  "size_bands": [
   "a single den, a few minutes' work",
   "a small place, under the hour",

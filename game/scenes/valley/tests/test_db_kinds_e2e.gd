@@ -7,6 +7,9 @@ extends SceneTree
 ##   DK3 the mouth's key takes the player down into that site's level 0
 ##   DK4 the entry room's banner names the kind and the band (kind_label), and the size band is the plan's
 ##   DK5 the entry toast the player reads carries it
+##   DK9 a room says its name once a visit: over its threshold and back tells nothing twice; planted: a visit that forgets
+##   DK10 the mouth says it while he can turn back when he has nothing that feeds or mends him, or has it in the pack only;
+##       with bread on the quick bar it says nothing (planted: the bar emptied again)
 ##   DK8 one place, one name: the toasts, the fall below, the town's talk and the banner
 ##   DK7 a stair or door that holds the player stops his foes too
 ##   DK6 below ground the HUD shows what the key does (it showed nothing there from 17 to 23 December)
@@ -119,6 +122,27 @@ func _run() -> void:
 	var title := SiteDungeonStory.title_name(plan, reader.site_for_slot(slot).get("near", {}))
 	_ok(prompt.begins_with("[@interact] Go down into %s" % title) and prompt.contains("\n") and names_kind_and_size(prompt.get_slice("\n", 1), plan),
 		"DK2 the mouth's prompt names the site by its title, and the kind and the size band in the reading under it")
+	# DK10: his stores, read at the mouth
+	var gear: PlayerGear = lv.valley_gear.gear
+	var LW: Dictionary = DelveSettings.text().get("larder", {})
+	for it: ItemModel in gear.ledger.list_items(gear.slot).duplicate():
+		if QuickBar.feeds_or_mends(it):
+			gear.ledger.remove_item(gear.slot, it.item_id)
+	var bare := lv.interact_prompt()
+	var bread := GearMaker.make(gear.ledger.data, "bread", GearMaker.context(lv.session, 0, "middling", 71))
+	gear.take_new(bread, false)
+	var packed := lv.interact_prompt()
+	var cell := 7
+	var had := gear.quick(cell).duplicate()
+	gear.set_quick(cell, {"item_id": bread.item_id})
+	var ready := lv.interact_prompt()
+	gear.set_quick(cell, {})
+	var again := lv.interact_prompt()
+	gear.set_quick(cell, had)
+	print("     stores: '%s' | '%s'" % [bare.get_slice("; ", bare.get_slice_count("; ") - 1), packed.get_slice("; ", packed.get_slice_count("; ") - 1)])
+	_ok(String(LW.get("none", "")) != "" and bare.contains(String(LW["none"])) and packed.contains(String(LW["in_pack"])) and ready == prompt.replace("; " + String(LW["none"]), "").replace("; " + String(LW["in_pack"]), ""),
+		"DK10 the mouth tells him that he carries nothing to eat or to bind with, or has it out of reach, and else nothing")
+	_ok(again.contains(String(LW["in_pack"])), "DK10 planted: the bread off the bar again is told")
 	# DK3: in by the key
 	var sd: ValleySiteDungeons = vw.site_dungeons
 	_ok(sd != null, "DK2 walking up to the mouth made the world's site dungeons (prefetch)")
@@ -155,6 +179,17 @@ func _run() -> void:
 		line = line.trim_suffix(".") + ". " + String(b.kind_label) + "."
 	print("     toast: %s" % (toast if toast != "" else line))
 	_ok(names_kind_and_size(toast if toast != "" else line, plan), "DK5 the way-in toast names the kind and the size")
+	# DK9: the threshold crossed again
+	var shown := int(lv.hud.get(&"toasts_shown"))
+	for i in 3:
+		lv._site_room = ""
+		lv.site_dungeon_room_tick(1.0)
+	var twice := int(lv.hud.get(&"toasts_shown")) - shown
+	lv._site_lines.clear()
+	lv._site_room = ""
+	lv.site_dungeon_room_tick(1.0)
+	_ok(twice == 0 and lv._site_room != "", "DK9 a room he comes into again says nothing twice (%d lines)" % twice)
+	_ok(int(lv.hud.get(&"toasts_shown")) == shown + 1, "DK9 planted: a visit that forgets what was said says it again")
 	# DK8: one place, one name: going in, coming out, the fall below, the town's talk and the mouth all say the banner's
 	var near_d: Dictionary = reader.site_for_slot(slot).get("near", {})
 	var said := {toast_in = SettlementEntrances.enter_line(lv, "FALLBACK"), place = SettlementEntrances.place_name(lv, pick),
