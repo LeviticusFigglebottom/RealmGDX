@@ -28,7 +28,7 @@ no such suite on this commit
 
 ## Carried on by the new GT6 session, 2026-12-24 17:10 UTC
 - branch: claude/cloud-x-join4 @ 6062716f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 1 red, 9 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 5
+- **4 pass, 1 red, 8 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 7
 
 Suites that had no result when the usage limit struck run again here. The branch's newest commit 9e825366 changes one page of docs only, so 6062716f stands for it. test_fight_prompts is not on this branch.
 
@@ -38,6 +38,7 @@ Suites that had no result when the usage limit struck run again here. The branch
 |---|---|---|---|---|---|
 | test_sk_magic_law | 6062716f | pass | 452 | 4.4 | 0 |
 | test_orientation_live | 6062716f | pass | 380 | 5.1 | 0 |
+| test_life_companions | 6062716f | pass | 317 | 4.1 | 0 |
 | test_life_skills | 6062716f | pass | 291 | 3.9 | 0 |
 | test_settlement_actors | 6062716f | **FAIL** rc=1 | 84 | 2.8 | 0 |
 
