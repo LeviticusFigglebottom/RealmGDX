@@ -12,6 +12,8 @@ The branch moved to 0ba9f26c at 19:22 UTC (doors, culture_forms, settlement_rule
 
 **test_ways_ridden set 3 is red here as well as on look-ground 3144d7e6, so it is not look's own:** one place, a pine (`pine_a`, a convex body) stands 0.9 m off the middle of road_3 at (418.1, -158.8), beside the imperial timber hamlet at (480, -100), pine_upland. 4508 m of way felt, everything else in the set green. It is only a tree too near the road, not ground or a wall.
 
+It was green on look-ground d0acc1be earlier today (1224_174545_look, 294 s), so it came after that commit's share of this line (f9c0508bc).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_biome_flora | 86450d4b | pass | 389 | 3.1 | 0 |
