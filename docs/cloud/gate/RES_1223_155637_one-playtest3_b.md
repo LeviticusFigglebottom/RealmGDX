@@ -1,7 +1,7 @@
-# Result 1223_155637_one-playtest3_b (part, 10 to come, 01:02 UTC, by GT3)
+# Result 1223_155637_one-playtest3_b (part, 9 to come, 01:07 UTC, by GT3)
 - branch: claude/pc-playtest3 @ 5ab9c11bf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-9 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: test_ledger_as_player.on_5ab9c11b, test_town_credit.on_5ab9c11b, test_town_life_journey.on_5ab9c11b, test_town_work_time.on_5ab9c11b, test_wild_country_encounters.on_5ab9c11b, test_wild_places_journey.on_5ab9c11b, test_wild_places_reach.on_5ab9c11b, test_wild_places_reach.on_trunk_5db69a54, test_wild_road_party.on_5ab9c11b
+9 pass, 4 not; SCRIPT ERROR lines 0; leaks at exit: test_ledger_as_player.on_5ab9c11b, test_town_credit.on_5ab9c11b, test_town_life_journey.on_5ab9c11b, test_town_work_time.on_5ab9c11b, test_wild_country_encounters.on_5ab9c11b, test_wild_places_change.on_trunk_5db69a54, test_wild_places_journey.on_5ab9c11b, test_wild_places_reach.on_5ab9c11b, test_wild_places_reach.on_trunk_5db69a54, test_wild_road_party.on_5ab9c11b
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -12,11 +12,20 @@
 | test_town_work_time.on_5ab9c11b | PASS | 115 | 3.1 | 2 |
 | test_wild_country_encounters.on_5ab9c11b | PASS | 351 | 3.3 | 2 |
 | test_wild_nests.on_5ab9c11b | PASS | 6 | 0.3 | 1 |
+| test_wild_places_change.on_trunk_5db69a54 | **red** | 321 | 3.1 | 3 |
 | test_wild_places_data.on_5ab9c11b | PASS | 38 | 2.1 | 2 |
 | test_wild_places_journey.on_5ab9c11b | PASS | 195 | 3.3 | 1 |
 | test_wild_places_reach.on_5ab9c11b | **red** | 207 | 3.1 | 1 |
 | test_wild_places_reach.on_trunk_5db69a54 | **red** | 198 | 3.1 | 2 |
 | test_wild_road_party.on_5ab9c11b | **red** | 1021 | 3.3 | 3 |
+
+test_wild_places_change.on_trunk_5db69a54:
+```
+FAIL WC2 deepwood_wolf_den: its card opens
+FAIL WC3 deepwood_wolf_den: its card opens
+FAIL WC6 a place that remembers the valley's history opens its card
+FAIL WC8 no SCRIPT ERROR  [["renderer_scene_cull.cpp:1032 instance_set_transform Condition \"!v.is_finite()\" is true. ", "renderer_scene_cull.cpp:1032 instance_set_transform Condition \"!v.is_finite()\" is true. ", "renderer_scene_cull.cpp:1032 instance_set_transform Condition \"!v.is_finite()\" is true. ", "renderer_scene_cull.cpp:1032 instance_set_transform Condition \"!v.is_finite()\" is true.
+```
 
 test_wild_places_reach.on_5ab9c11b:
 ```
