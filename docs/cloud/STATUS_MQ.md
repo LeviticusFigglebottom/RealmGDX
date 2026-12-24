@@ -1,6 +1,11 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
 **2026-12-24 17:12 UTC: new session started (seventh, after the usage limit).** Pushed after the last lines here: `cloud-mq-next6` dcd59dc9d, `cloud-mq-goals` 2298781c2. I join both with the newest next6 0515da930 on `claude/cloud-mq-next6`, run its suites anew and name ONE sha.
+**22:14 UTC: `claude/cloud-mq-next6` = `8bee59095`, on next6 c1294f9b5.** Every script loads (2,807); `data_tools_ci` 107 of 108 (the red is next6's own: `snow` twice in `biome_looks.json`, Y told Z).
+- **With the country ON, seven of eight green by keys:** where each step is, the errands to their end, the walk to every meeting place, the board, the first story's journey, the 44 marks, the pleas. The eighth found a real fault:
+- **Mended: the wolves at the standing stones.** The Wild says "stand still among the stones at dusk"; the den is 20 m off, the pack fell on him every evening and the key offered nothing (country on and off). The pack now leaves him alone while that meeting waits (`test_story_den` 5/5, planted). Told Y. That play runs again.
+- **Runs:** the story plays here (below and below_2 green), 35 suites with a runner (`REQ_1224_211943`). When they are through this becomes the READY sha.
+
 **20:24 UTC: `claude/cloud-mq-next6` = `f5d038f18` stands on the newest next6 c1294f9b5 (with the country's tree)**, two files settled, both sides kept. WIP: its suites run on it now, with the country ON as well as off. On the sha before it `pleas_chronicle`, `quest_where` and `errands_walked` (both with the country ON), first hour, first evening, first ten minutes, orientation, key_as_told and town_givers were green. The stories' price check compared the morning's price with one of the minute; mended. **Trap:** some suites take 5 GB now: two Godots at once on 15 GB, not three.
 
 **19:05 UTC, the owner's order of today read: I finish what is begun, name one sha, and open nothing new without asking.** First round of the suites on the join: 34 green, six red, each looked into (three more were killed for memory and run again):
