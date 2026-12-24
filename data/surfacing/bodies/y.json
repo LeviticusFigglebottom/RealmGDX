@@ -16,6 +16,14 @@
    "half": [14.0, 6.9], "height": 14.0, "lay": "open", "ground": "cliff",
    "spot": [0.0, 4.6], "seen": 800.0,
    "by_card": ["look"]
+  },
+  "tor": {
+   "half": [8.8, 8.8], "height": 10.0, "lay": "open", "ground": "rise",
+   "spot": [0.0, 7.0], "seen": 900.0,
+   "by_card": ["look"],
+   "beasts": [
+    {"hook": "beast:crow", "species": "crow", "clip": "stand"}
+   ]
   }
  }
 }
