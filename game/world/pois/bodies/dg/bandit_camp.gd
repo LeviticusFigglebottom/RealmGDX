@@ -15,11 +15,12 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var lived := c.state in ["occupied", "intact"] and not raided
 	var gone := D.wear(c, spec) if not raided else maxf(D.wear(c, spec), 0.5)
 	var side := 1.0 if c.r01() < 0.5 else -1.0
-	var high := c.rrange(4.6, 6.4)
-	var lx := side * c.rrange(4.6, 7.0)
+	var high := c.rrange(4.6, 6.2)
+	var e := D.dress(c, spec)
+	var lx := side * c.rrange(4.6, 6.4)
 	var front := c.rint(0, 2)
 	# The way up: from the camp's floor along the face to the lookout.
-	var way: Array[Vector3] = [Vector3(-side * 10.0, 0.0, -3.6), Vector3(-side * 8.6, 0.5, -5.6), Vector3(-side * 1.0, high * 0.52, -7.4), Vector3(lx - side * 2.2, high * 0.9, -8.6), Vector3(lx, high, -9.6)]
+	var way: Array[Vector3] = [Vector3(-side * 9.4, 0.0, -3.4), Vector3(-side * 8.4, 0.6, -5.4), Vector3(-side * 1.0, high * 0.52, -7.4), Vector3(lx - side * 2.2, high * 0.9, -8.6), Vector3(lx, high, -9.6)]
 	var salt := c.seed_v
 	var top := func(x: float, z: float) -> float:
 		var n := VoxelVolume.fbm(x * 0.32 + 9.0, z * 0.32, salt, 3)
@@ -40,21 +41,25 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var trod := func(x: float, z: float) -> bool:
 		return D.along(way, x, z).x < 0.75
 	D.crag(c, -c.half.x + 0.4, -c.half.y + 0.3, c.half.x - 0.4, -2.4, top, trod)
-	_hollow(c, spec, way, side, high, lived, raided)
-	_lookout(c, spec, lx, high, side, lived, gone)
-	_ground(c, gone)
-	_fire(c, spec, lived, raided, gone)
-	_shelters(c, side, lived, raided, gone)
-	_front(c, front, side, gone, raided)
-	_yard(c, spec, side, lived, raided, gone)
+	c.take(0.0, 9.0, 1.7, 5.4)
+	for q in 5:
+		c.take(side * 1.6 * float(q) / 4.0, lerpf(6.4, -4.4, float(q) / 4.0), 1.0, 1.5)
+	_hollow(c, e, spec, way, side, lived, raided)
+	_lookout(c, e, spec, lx, high, side, lived, gone)
+	_ground(c, spec)
+	_fire(c, e, spec, side, lived, raided, gone)
+	_shelters(e, side, lived, raided, gone)
+	_front(c, e, front, side, gone, raided)
+	_yard(c, e, spec, side, lived, raided, gone)
 	if D.used(spec, "burnt") or c.state == "ruined":
 		D.scorch(c, 0.5 if c.state != "ruined" else 0.42)
-	c.take(0.0, 9.0, 1.4, 6.0)
+		D.scorch(e, 0.5 if c.state != "ruined" else 0.42)
 	D.weather(c, gone)
+	D.weather(e, gone)
 
 
 ## Where the rock hangs over: posts, a hide across the mouth, the chest and the sacks behind it.
-static func _hollow(c: PoiCanvas, spec: Dictionary, way: Array[Vector3], side: float, high: float, lived: bool, raided: bool) -> void:
+static func _hollow(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, way: Array[Vector3], side: float, lived: bool, raided: bool) -> void:
 	# Under the path's upper half, where there is rock enough over a man's head.
 	var x := side * 1.6
 	var roof := D.along(way, x, -7.6).y
@@ -72,9 +77,9 @@ static func _hollow(c: PoiCanvas, spec: Dictionary, way: Array[Vector3], side: f
 		f.bar("timber", Vector3(s2 * 1.35, 0.0, 0.0), Vector3(s2 * 1.35, hv, 0.0), 0.22)
 	f.bar("timber", Vector3(-1.5, hv - 0.05, 0.0), Vector3(1.5, hv - 0.05, 0.0), 0.24)
 	if not raided:
-		D.rag(c, "hide", f.w(Vector3(-1.3, hv - 0.1, 0.12)), f.w(Vector3(-0.45, hv - 0.1, 0.12)), hv - 0.3, 0.25)
+		D.rag(e, "hide", f.w(Vector3(-1.35, hv - 0.1, 0.12)), f.w(Vector3(-0.8, hv - 0.1, 0.12)), hv - 0.3, 0.25)
 	var b := D.Frame.new(c, Vector3(x, 0.0, -8.2))
-	D.chest(b, Vector3(0.0, 0.0, 0.0), raided, "act:raid")
+	D.chest(b, Vector3(0.0, 0.0, -0.2), raided)
 	if raided:
 		b.boards("plank", Vector3(-1.3, 0.0, 0.5), Vector3(-0.6, 0.12, 1.2), 0, 0.25, 0.3)
 	else:
@@ -83,14 +88,16 @@ static func _hollow(c: PoiCanvas, spec: Dictionary, way: Array[Vector3], side: f
 		D.barrel(b, Vector3(1.15, 0.0, 0.35))
 	if lived:
 		D.lantern(c, Vector3(x + 1.0, hv - 0.25, -6.9), true, 5.0, 0.9)
-	c.hook("inside", Vector3(x, 0.0, -7.2))
+	c.hook("act:raid", Vector3(x, 0.0, -5.2), PI)
+	c.hook("way", Vector3(x, 0.0, -5.0), PI)
+	c.hook("inside", Vector3(x, 0.0, -6.8), PI)
 	c.take(x, -5.0, 1.8, 1.6)
 
 
 ## A deck of poles on the crag's crown, stakes round it, a roof of brush, the black rag on its pole and the horn.
-static func _lookout(c: PoiCanvas, spec: Dictionary, x: float, high: float, side: float, lived: bool, gone: float) -> void:
-	var f := D.Frame.new(c, Vector3(x, high, -10.3))
-	f.boards("plank", Vector3(-1.6, 0.0, -1.5), Vector3(1.6, 0.14, 1.2), 0, 0.3, gone * 0.15)
+static func _lookout(c: PoiCanvas, e: PoiCanvas, _spec: Dictionary, x: float, high: float, side: float, lived: bool, gone: float) -> void:
+	var f := D.Frame.new(e, Vector3(x, high, -10.3))
+	D.Frame.new(c, f.at).boards("plank", Vector3(-1.6, -0.125, -1.5), Vector3(1.6, 0.0, 1.2), 0, 0.4)
 	for q in 9:
 		var z := -1.5 + float(q) * 0.34
 		for s: float in [-1.6, 1.6]:
@@ -114,34 +121,43 @@ static func _lookout(c: PoiCanvas, spec: Dictionary, x: float, high: float, side
 	# The rag: one sees it against the sky before one sees them.
 	f.bar("timber", Vector3(side * 1.45, 0.0, -1.35), Vector3(side * 1.55, 5.0, -1.4), 0.16)
 	D.role(c, "black", ["tar", "char"])
-	D.rag(c, "black", f.w(Vector3(side * 1.55, 4.9, -1.4)), f.w(Vector3(side * 1.55 + 1.9, 4.75, -1.2)), 1.3, 0.55 + gone * 0.3)
+	D.rag(e, "black", f.w(Vector3(side * 1.55, 4.9, -1.4)), f.w(Vector3(side * 1.55 + 1.9, 4.75, -1.2)), 1.3, 0.55 + gone * 0.3)
 	f.bar("bone", Vector3(side * 1.0, 1.55, -1.3), Vector3(side * 0.5, 1.75, -1.3), 0.14)
 	if lived:
 		D.lantern(c, f.w(Vector3(-side * 1.2, 2.1, 0.8)), true, 7.0, 1.0)
-	c.hook("person:lookout", f.w(Vector3(0.1, 0.14, -0.2)))
+	c.hook("person:lookout", f.w(Vector3(0.1, 0.0, 0.2)))
 
 
-static func _ground(c: PoiCanvas, _gone: float) -> void:
-	D.patch(c, "path", 0.0, 1.0, 5.6, 4.6)
-	D.patch(c, "path", 0.0, 9.0, 1.5, 6.4)
+## Trodden earth, flush with the grass; where the land falls away before the gap, steps cut in it.
+static func _ground(c: PoiCanvas, spec: Dictionary) -> void:
+	for k in range(c.vk(-3.4), c.vk(13.6)):
+		if k > c.vk(10.6) and PoiBody.land_at(spec, 0.0, float(k - c.cz) * D.S) < -0.15:
+			break                                   # here the steps begin
+		for i in range(c.vi(-6.0), c.vi(6.0)):
+			var p := c.at_m(i, c.gy, k)
+			var d := minf(Vector2(p.x / 5.6, (p.z - 1.0) / 4.4).length(), maxf(absf(p.x) / 1.5, absf(p.z - 9.0) / 4.4))
+			if d + (VoxelVolume.value_noise(float(i) / 6.0, float(k) / 6.0, c.seed_v + 13) - 0.5) * 0.4 < 0.9 and c.vol.get_voxel(i, c.gy, k) == 0:
+				c.vol.set_voxel(i, c.gy - 1, k, c.shade("path", i / 4, k / 4))
+	PoiBody.steps(c, spec, Vector2(0.0, 10.6), Vector2(0.0, 14.6), 1.6, "path")
 
 
 ## The fire with its pot on three poles, logs to sit on, the leader's board.
-static func _fire(c: PoiCanvas, spec: Dictionary, lived: bool, raided: bool, gone: float) -> void:
-	var f := D.Frame.new(c, Vector3(0.0, 0.0, 0.6))
+static func _fire(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, side: float, lived: bool, raided: bool, gone: float) -> void:
+	var fx := -side * 2.0
+	var f := D.Frame.new(e, Vector3(fx, 0.0, 0.6))
 	for q in 10:
 		var a := float(q) * TAU / 10.0
 		if raided and q % 3 == 0:
 			continue
 		f.box("stone", Vector3(cos(a) * 0.85 - 0.18, 0.0, sin(a) * 0.85 - 0.18), Vector3(cos(a) * 0.85 + 0.18, 0.28, sin(a) * 0.85 + 0.18))
-	c.disc("ash", c.vi(0.0), c.vk(0.6), 5.6, c.gy, c.gy, 1)
+	e.disc("ash", c.vi(fx), c.vk(0.6), 5.6, c.gy, c.gy, 1)
 	if lived:
 		for q2 in 5:
 			var a2 := float(q2) * TAU / 5.0 + 0.3
 			f.bar("bark", Vector3(cos(a2) * 0.6, 0.1, sin(a2) * 0.6), Vector3(-cos(a2) * 0.08, 0.42, -sin(a2) * 0.08), 0.15)
-		c.fill("ember", c.vi(0.0) - 2, c.gy + 1, c.vk(0.6) - 2, c.vi(0.0) + 2, c.gy + 2, c.vk(0.6) + 2)
-		c.light(Vector3(0.0, 0.9, 0.6), Color(1.0, 0.6, 0.28), 2.2, 12.0)
-		c.flame(Vector3(0.0, 0.4, 0.6), 1.2)
+		e.fill("ember", c.vi(fx) - 2, c.gy + 1, c.vk(0.6) - 2, c.vi(fx) + 2, c.gy + 2, c.vk(0.6) + 2)
+		c.light(Vector3(fx, 0.9, 0.6), Color(1.0, 0.6, 0.28), 2.2, 12.0)
+		c.flame(Vector3(fx, 0.4, 0.6), 1.2)
 	else:
 		f.bar("char", Vector3(-0.6, 0.12, 0.1), Vector3(0.5, 0.16, -0.2), 0.16)
 	if not raided and gone < 0.8:
@@ -149,14 +165,14 @@ static func _fire(c: PoiCanvas, spec: Dictionary, lived: bool, raided: bool, gon
 			var a3 := float(q3) * TAU / 3.0
 			f.bar("timber", Vector3(cos(a3) * 1.15, 0.0, sin(a3) * 1.15), Vector3(-cos(a3) * 0.05, 2.0, -sin(a3) * 0.05), 0.13)
 		f.bar("iron", Vector3(0.0, 1.95, 0.0), Vector3(0.0, 1.2, 0.0), 0.12)
-		c.disc("iron", c.vi(0.0), c.vk(0.6), 2.7, c.vy(0.72), c.vy(1.12), 1)
-		c.disc("crop", c.vi(0.0), c.vk(0.6), 1.7, c.vy(1.12), c.vy(1.12), 1)
-	for s: Vector2 in [Vector2(-2.3, 0.4), Vector2(2.3, 0.4), Vector2(0.4, -2.2)]:
-		var l := D.Frame.new(c, Vector3(s.x, 0.0, 0.6 + s.y), Basis(Vector3.UP, 0.0 if absf(s.x) > 1.0 else PI * 0.5))
+		e.disc("iron", c.vi(fx), c.vk(0.6), 2.7, c.vy(0.72), c.vy(1.12), 1)
+		e.disc("crop", c.vi(fx), c.vk(0.6), 1.7, c.vy(1.12), c.vy(1.12), 1)
+	for s: Vector2 in [Vector2(-side * 2.1, 0.2), Vector2(0.0, -2.0), Vector2(0.0, 2.1)]:
+		var l := D.Frame.new(c, Vector3(fx + s.x, 0.0, 0.6 + s.y), Basis(Vector3.UP, 0.0 if absf(s.x) > 1.0 else PI * 0.5))
 		l.box("bark", Vector3(-0.2, 0.0, -0.85), Vector3(0.2, 0.42, 0.85))
-	c.take(0.0, 0.6, 2.9, 2.9)
+	c.take(fx - side * 0.5, 0.6, 2.4, 2.6)
 	# The leader's board: a door on two casks. Whoever pays, pays here.
-	var t := D.Frame.new(c, Vector3(3.9, 0.0, 3.2), Basis(Vector3.UP, 0.35))
+	var t := D.Frame.new(c, Vector3(side * 4.4, 0.0, 3.4))
 	D.barrel(t, Vector3(-0.6, 0.0, 0.0))
 	D.barrel(t, Vector3(0.6, 0.0, 0.0))
 	t.boards("door", Vector3(-1.05, 0.88, -0.5), Vector3(1.05, 1.0, 0.5), 2, 0.25, 0.0 if not raided else 0.5)
@@ -166,15 +182,15 @@ static func _fire(c: PoiCanvas, spec: Dictionary, lived: bool, raided: bool, gon
 		t.box("hide", Vector3(0.45, 1.0, -0.2), Vector3(0.8, 1.25, 0.1))
 	elif lived:
 		t.bar("iron", Vector3(-0.4, 1.05, 0.0), Vector3(0.3, 1.05, 0.2), 0.12)
-	c.hook("act:pay", t.w(Vector3(0.0, 0.0, 1.05)), PI)
-	c.hook("person:leader", t.w(Vector3(0.0, 0.0, -1.0)))
-	c.hook("person:outlaw", Vector3(-1.55, 0.0, 1.9), 2.4)
-	c.take(3.9, 3.2, 1.6, 1.6)
+	c.hook("act:pay", t.w(Vector3(-side * 1.2, 0.0, 1.0)), PI)
+	c.hook("person:leader", t.w(Vector3(0.0, 0.0, -0.9)))
+	c.hook("person:outlaw", Vector3(fx - side * 1.35, 0.0, 2.2), 2.4)
+	c.take(side * 4.2, 3.4, 1.7, 1.7)
 
 
 ## Two to five shelters about the fire, no two alike.
 static func _shelters(c: PoiCanvas, side: float, lived: bool, raided: bool, gone: float) -> void:
-	var spots: Array[Vector3] = [Vector3(-6.6, 0.2, 1.5), Vector3(6.9, -1.0, -1.5), Vector3(-7.4, 5.6, 1.8), Vector3(8.3, 5.0, -1.8), Vector3(-side * 5.2, -2.4, 0.9 * side)]
+	var spots: Array[Vector3] = [Vector3(-side * 7.2, 0.6, side * 1.5), Vector3(side * 7.4, -0.8, -side * 1.5), Vector3(-side * 6.6, 5.4, side * 1.7), Vector3(side * 8.4, 5.4, -side * 1.8), Vector3(-side * 10.4, 4.2, side * 1.6)]
 	var n := c.rint(3, 5)
 	var first := c.rint(0, 1)
 	for q in n:
@@ -222,22 +238,23 @@ static func _tent(f: D.Frame, gone: float) -> void:
 
 
 ## What shuts the front: stakes that point at the road, stolen carts, or logs on end. The gap is at x = 0.
-static func _front(c: PoiCanvas, how: int, side: float, gone: float, raided: bool) -> void:
+static func _front(c: PoiCanvas, e: PoiCanvas, how: int, side: float, gone: float, raided: bool) -> void:
 	var broken := gone * (0.45 if not raided else 0.6)
 	var gate := 1.9
 	for s: float in [-1.0, 1.0]:
 		var x := gate
-		while x < 13.6:
+		while x < 12.4:
 			var z := 9.6 - pow(x / 13.0, 2.0) * 3.4
 			if how == 1 and s == side and x < 7.0:
 				if x < 2.6:
-					_cart(D.Frame.new(c, Vector3(s * 4.6, 0.0, 9.1), Basis(Vector3.UP, 0.12 * s) * Basis(Vector3.RIGHT, 0.0)), gone, raided)
+					_cart(D.Frame.new(e, Vector3(s * 4.6, 0.0, 9.1)), gone, raided)
+					D.box(c, "plank", s * 4.6 - 1.7, 0.0, 8.4, s * 4.6 + 1.7, 0.875, 9.8)
 				x += 0.45
 				continue
 			x += 0.42 if how != 2 else 0.29
 			if c.r01() < broken:
 				continue
-			var f := D.Frame.new(c, Vector3(s * x, 0.0, z), Basis(Vector3.UP, s * x * 0.045))
+			var f := D.Frame.new(c if how == 2 else e, Vector3(s * x, 0.0, z))
 			if how == 2:
 				var hv := c.rrange(2.0, 2.5)
 				f.bar("bark", Vector3(0.0, -0.5, 0.0), Vector3(0.0, hv, 0.0), 0.27)
@@ -248,20 +265,20 @@ static func _front(c: PoiCanvas, how: int, side: float, gone: float, raided: boo
 				if int(x * 3.0) % 3 == 0:
 					f.bar("timber", Vector3(0.2, -0.3, 0.5), Vector3(0.2, 1.2, -0.6), 0.16)
 		if how != 2:
-			D.Frame.new(c, Vector3.ZERO).bar("timber", Vector3(s * gate, 0.62, 9.5), Vector3(s * 7.0, 0.62, 8.6), 0.16)
-			D.Frame.new(c, Vector3.ZERO).bar("timber", Vector3(s * 7.0, 0.62, 8.6), Vector3(s * 13.2, 0.62, 6.2), 0.16)
+			D.Frame.new(c, Vector3.ZERO).bar("bark", Vector3(s * gate, 0.62, 9.5), Vector3(s * 7.0, 0.62, 8.6), 0.16)
+			D.Frame.new(c, Vector3.ZERO).bar("timber", Vector3(s * 7.0, 0.62, 8.6), Vector3(s * 12.2, 0.62, 6.5), 0.16)
 		c.take(s * 7.8, 8.4, 6.0, 1.9)
 	# The gate posts: skulls on them, and a beam with what they took from the last who came with soldiers.
-	var g := D.Frame.new(c, Vector3(0.0, 0.0, 9.6))
+	var g := D.Frame.new(e, Vector3(0.0, 0.0, 9.6))
 	for s2: float in [-1.0, 1.0]:
-		g.bar("bark", Vector3(s2 * 1.65, -0.5, 0.0), Vector3(s2 * 1.5, 3.3, 0.0), 0.28)
+		D.box(c, "bark", s2 * 1.65 - 0.14, -0.5, 9.46, s2 * 1.65 + 0.14, 3.3, 9.74)
 		if c.gore != "off":
-			g.box("bone", Vector3(s2 * 1.5 - 0.16, 3.3, -0.18), Vector3(s2 * 1.5 + 0.16, 3.65, 0.18))
-			g.box("dark", Vector3(s2 * 1.5 - 0.1, 3.42, 0.16), Vector3(s2 * 1.5 - 0.03, 3.52, 0.22))
-			g.box("dark", Vector3(s2 * 1.5 + 0.03, 3.42, 0.16), Vector3(s2 * 1.5 + 0.1, 3.52, 0.22))
+			g.box("bone", Vector3(s2 * 1.65 - 0.16, 3.3, -0.18), Vector3(s2 * 1.65 + 0.16, 3.65, 0.18))
+			g.box("dark", Vector3(s2 * 1.65 - 0.1, 3.42, 0.16), Vector3(s2 * 1.65 - 0.03, 3.52, 0.22))
+			g.box("dark", Vector3(s2 * 1.65 + 0.03, 3.42, 0.16), Vector3(s2 * 1.65 + 0.1, 3.52, 0.22))
 	if not raided:
 		g.bar("bark", Vector3(-2.0, 2.9, 0.0), Vector3(2.0, 3.05, 0.0), 0.2)
-		D.rag(c, "cloth", g.w(Vector3(-0.7, 2.85, 0.1)), g.w(Vector3(0.6, 2.9, 0.1)), 0.75, 0.6)
+		D.rag(e, "cloth", g.w(Vector3(-0.7, 2.85, 0.1)), g.w(Vector3(0.6, 2.9, 0.1)), 0.75, 0.6)
 		g.bar("iron", Vector3(0.95, 2.95, 0.12), Vector3(0.95, 2.35, 0.12), 0.1)
 		if c.gore == "full":
 			g.box("flesh", Vector3(0.85, 2.15, 0.02), Vector3(1.05, 2.4, 0.22))
@@ -299,22 +316,22 @@ static func wheel(f: D.Frame, p: Vector3, r: float, gone := 0.0) -> void:
 
 
 ## The rest of the yard: the cage, the horse line, a target, spears, and the boulder one watches them from.
-static func _yard(c: PoiCanvas, spec: Dictionary, side: float, lived: bool, raided: bool, gone: float) -> void:
-	var f := D.Frame.new(c, Vector3.ZERO)
-	# The boulder outside.
-	var bx := -side * 5.4
-	c.blob("rubble", Vector3(c.vi(bx), float(c.gy) + 1.0, c.vk(12.4)), Vector3(9.0, 11.0, 7.0), 0.35)
-	c.blob("rubble", Vector3(c.vi(bx + side * 1.3), float(c.gy), c.vk(12.7)), Vector3(6.0, 6.0, 5.0), 0.4)
-	c.blob("leaf", Vector3(c.vi(bx - side * 1.5), float(c.gy) + 2.0, c.vk(12.2)), Vector3(7.0, 7.0, 6.0), 0.6, true)
+static func _yard(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, side: float, lived: bool, raided: bool, gone: float) -> void:
+	var f := D.Frame.new(e, Vector3.ZERO)
+	# The boulder outside, just off the path.
+	var bx := -side * 4.4
+	c.blob("rubble", Vector3(c.vi(bx), float(c.gy) + 1.0, c.vk(11.9)), Vector3(9.0, 11.0, 6.0), 0.12)
+	e.blob("leaf", Vector3(c.vi(bx - side * 1.5), float(c.gy) + 2.0, c.vk(11.9)), Vector3(7.0, 7.0, 6.0), 0.4, true)
 	if D.used(spec, "scout"):
 		for q in 6:
-			f.box("bone", Vector3(bx - 0.4 + 0.15 * float(q), 0.45, 13.2), Vector3(bx - 0.32 + 0.15 * float(q), 0.9, 13.4))
-		D.patch(c, "straw", bx, 13.9, 0.7, 0.5)
-	c.hook("act:scout", Vector3(bx, 0.0, 14.1), PI)
-	c.take(bx, 12.8, 2.4, 1.8)
+			D.box(c, "bone", bx + side * 1.2 + 0.2 * float(q), 0.0, 12.9, bx + side * 1.2 + 0.1 + 0.2 * float(q), 0.3, 13.03)
+		D.patch(e, "straw", bx, 13.2, 0.7, 0.4)
+	c.hook("act:scout", Vector3(bx + side * 2.0, 0.0, 12.9), PI)
+	c.take(bx, 12.2, 2.4, 1.8)
 	# The cage: ransom, or what is left of it.
-	var g := D.Frame.new(c, Vector3(-side * 9.6, 0.0, -0.8), Basis(Vector3.UP, side * 0.3))
-	if c.is_free(-side * 9.6, -0.8, 1.0, 1.0) and gone < 0.92:
+	var g := D.Frame.new(e, Vector3(side * 4.7, 0.0, -2.6))
+	if gone < 0.92:
+		D.box(c, "plank", side * 4.7 - 0.85, 0.0, -3.45, side * 4.7 + 0.85, 0.34, -1.75)
 		g.boards("plank", Vector3(-0.85, 0.2, -0.85), Vector3(0.85, 0.34, 0.85), 0, 0.28)
 		g.boards("plank", Vector3(-0.9, 2.0, -0.9), Vector3(0.9, 2.14, 0.9), 0, 0.3)
 		for q2 in 6:
@@ -325,8 +342,8 @@ static func _yard(c: PoiCanvas, spec: Dictionary, side: float, lived: bool, raid
 					g.bar("timber", Vector3(s, 0.0, u), Vector3(s, 2.05, u), 0.12)
 		if not lived and not raided:
 			var b := g.w(Vector3(0.0, 0.34, 0.0))
-			D.fallen(c, b.x, b.z, 0.6, b.y)
-		c.take(-side * 9.6, -0.8, 1.3, 1.3)
+			D.fallen(e, b.x, b.z, 0.6, b.y)
+		c.take(side * 4.7, -2.6, 1.3, 1.3)
 	# The horse line.
 	var hx := side * 10.6
 	f.bar("timber", Vector3(hx, -0.4, 0.4), Vector3(hx, 1.35, 0.4), 0.18)
@@ -336,7 +353,7 @@ static func _yard(c: PoiCanvas, spec: Dictionary, side: float, lived: bool, raid
 	c.hook("beast:horse", Vector3(hx - side * 1.5, 0.0, 1.9), side * PI * 0.5)
 	c.take(hx - side * 1.0, 1.9, 1.9, 1.8)
 	# Spears against a rail; loot not yet carted under the rock.
-	var sx := side * 4.4
+	var sx := -side * 4.6
 	if c.is_free(sx, -3.4, 1.0, 0.5):
 		f.bar("timber", Vector3(sx - 0.9, 0.0, -3.4), Vector3(sx - 0.9, 1.1, -3.4), 0.14)
 		f.bar("timber", Vector3(sx + 0.9, 0.0, -3.4), Vector3(sx + 0.9, 1.1, -3.4), 0.14)
@@ -364,7 +381,15 @@ static func _yard(c: PoiCanvas, spec: Dictionary, side: float, lived: bool, raid
 			var dx := c.rrange(-4.5, 4.5)
 			var dz := c.rrange(3.8, 7.0)
 			if absf(dx) > 1.3 and c.is_free(dx, dz, 0.6, 0.6):
-				D.fallen(c, dx, dz, c.rrange(0.0, TAU))
+				D.fallen(e, dx, dz, c.rrange(0.0, TAU))
 				c.take(dx, dz, 1.0, 1.0)
 	elif not lived:
-		D.fallen(c, side * 2.6, 5.4, 2.0)
+		D.fallen(e, -side * 3.2, 6.6, 2.0)
+
+
+static func parts(spec: Dictionary) -> Array:
+	return D.dress_part(spec)
+
+
+static func draw_part(_id: String, c: PoiCanvas, spec: Dictionary) -> void:
+	D.dress_draw(c, spec)

@@ -1,11 +1,11 @@
 extends RefCounted
 ## The shipwreck: a round-bellied trader that broke her back on the rocks and lies in two halves along the tide's edge,
-## the stern with its cabin heeled over, the bow thrown up on a ledge. Between them the hold gapes like a mouth: one
-## walks in from the beach, on sand, under the deck beams; aft a stair goes up through the hatch to the deck and on to
-## the poop, from where one sees the coast; forward lies what the crew could not carry. The land is at +Z, the sea at
-## -Z. She lies in one of three ways: both halves nearly upright; the bow rolled on its side, open to the land; the
-## stern drawn down into the surf and the bow high. Where she broke, what masts stand and how far the planks are gone
-## differ with every seed.
+## the stern with its cabin heeled over, the bow thrown up on a ledge. Between them the hold gapes like a mouth: one walks
+## in from the beach, on sand, and aft under the deck beams; before the mouth lies the strongbox among the burst cargo. A
+## gangplank of her own hatch boards goes up to her deck, from where one sees the coast; her name board leans in the
+## sand. The land is at +Z, the sea at -Z. She lies in one of three ways: both halves nearly upright; the bow rolled on
+## its side, open to the land; the stern drawn down into the surf and the bow high. Where she broke, what masts stand and
+## how far the planks are gone differ with every seed.
 ## states: occupied (salvagers camp under her sail), abandoned, ruined (ribs). Searched: the strongbox empty, the cargo
 ## smashed, ruts up the beach; tended: her drowned are buried, with flowers; burnt (for her iron) by its cause.
 ## hook `dig`: a sailor's grave in the sand.
@@ -13,7 +13,7 @@ extends RefCounted
 const D := preload("res://world/pois/bodies/dg/dg_draw_b.gd")
 
 const FLOOR := 0.6          # the hold's floor over the keel
-const DECK := 2.72
+const DECK := 2.95
 ## Its ground, in its own axes: dry from z = edge on, `bed` m under its floor over `shelf` m, the water's face at `level`.
 const WATER := {"edge": -1.5, "bed": 1.2, "shelf": 7.0, "level": -0.35}
 
@@ -25,7 +25,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var l := D.Lines.new()
 	l.ln = c.rrange(17.5, 20.5)
 	l.beam = c.rrange(5.3, 6.1)
-	l.depth = c.rrange(3.45, 3.75)
+	l.depth = c.rrange(3.6, 3.85)
 	l.sheer = c.rrange(0.9, 1.5)
 	l.full = c.rrange(2.8, 3.8)
 	var way := 1.0 if c.r01() < 0.5 else -1.0          # which way her bow points along the beach
@@ -58,7 +58,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	_half(c, e, fore, l, broke + 0.03, 1.0, gone, false, lie == 1)
 	_stern(c, e, spec, aft, l, gone)
 	_bow(c, e, fore, l, gone)
-	_hold(c, spec, aft, fore, l, broke, gone, lie == 1)
+	_hold(c, e, spec, aft, fore, l, broke, gone, way)
+	_gangplank(c, aft, l)
 	_masts(c, e, aft, fore, l, gone, lie == 1)
 	if D.used(spec, "burnt"):
 		D.scorch(c, 0.52)
@@ -67,7 +68,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var sp := aft.w(Vector3(0.0, 0.0, l.at(-0.86, 0.3, 1.0).z))
 	D.swell(c, "sand", "sand", sp.x - 2.4, sp.z - 2.4, sp.x + 2.4, sp.z + 2.4, func(x: float, z: float) -> float:
 		return 1.0 * (1.0 - Vector2(x - sp.x, z - sp.z).length() / 2.2), 0.5)
-	_beach(e, spec, way)
+	_beach(c, e, spec, way)
 	D.weather(c, gone)
 	D.weather(e, gone)
 
@@ -98,10 +99,8 @@ static func _half(c: PoiCanvas, e: PoiCanvas, f: D.Frame, l: D.Lines, u0: float,
 	var deck_holes := func(u: float, x: float) -> bool:
 		if absf(u - tear) < 0.05 + 0.09 * VoxelVolume.hash3(int(x * 4.0) + 40, 9, salt):
 			return true
-		if is_aft and absf(x) < 0.62 and u > -0.40 and u < -0.12:
-			return true                      # the hatch the stair comes up through
-		if is_aft and (u < -0.38 or u < -0.05 and absf(x) < 1.3):
-			return false                     # the way from it to the cabin holds, and the cabin's floor
+		if is_aft and (u < -0.38 or absf(x) < 1.3 or u < -0.1):
+			return false                     # where one comes aboard it holds, and the cabin's floor
 		if on_side and absf(x) < 1.0 and absf(u - lerpf(u0, u1, 0.62)) < 0.09:
 			return true                      # the fore hatch, a black mouth when she lies on her side
 		return VoxelVolume.value_noise(u * l.ln * 0.6, float(int(x * 4.0)) * 2.1 + 9.0, salt + 5) < deck_gone - 0.12
@@ -111,10 +110,6 @@ static func _half(c: PoiCanvas, e: PoiCanvas, f: D.Frame, l: D.Lines, u0: float,
 	for q in range(1, n):
 		var u := lerpf(u0, u1, float(q) / float(n))
 		var hw := l.half_at(u, DECK) - 0.1
-		if is_aft and u > -0.42 and u < -0.1:
-			for s: float in [-1.0, 1.0]:
-				loose.bar("timber", Vector3(s * 0.7, DECK - 0.2, l.at(u, 0.7, 1.0).z), Vector3(s * hw, DECK - 0.2, l.at(u, 0.7, 1.0).z), 0.22)
-			continue
 		loose.bar("timber", Vector3(-hw, DECK - 0.2, l.at(u, 0.7, 1.0).z), Vector3(hw, DECK - 0.2, l.at(u, 0.7, 1.0).z), 0.22)
 	# The rail, where it is not torn off.
 	for side: float in [-1.0, 1.0]:
@@ -168,36 +163,15 @@ static func _stern(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, f: D.Frame, l: 
 	for q3 in 3:
 		var u4 := lerpf(u + 0.05, ub - 0.05, float(q3) / 2.0)
 		o.bar("timber", Vector3(-l.half(u4, 1.0), poop - 0.16, l.at(u4, 1.0, 1.0).z), Vector3(l.half(u4, 1.0), poop - 0.16, l.at(u4, 1.0, 1.0).z), 0.2)
-	# Up out of the hold, and from the deck to the poop.
-	var hz0 := l.at(-0.12, 0.7, 1.0).z
-	_stair(f, Vector3(0.0, FLOOR, hz0 + 0.3), Vector3(0.0, DECK, hz0 - 2.4), 1.0)
-	var side := 1.0 if c.r01() < 0.5 else -1.0
-	_stair(f, Vector3(side * (hb - 0.75), DECK, zb + poop - DECK + 0.2), Vector3(side * (hb - 0.75), poop, zb + 0.0), 0.95)
-	f.box("", Vector3(side * (hb - 0.75) - 0.45, poop + 0.05, zb - 0.4), Vector3(side * (hb - 0.75) + 0.45, poop + 1.9, zb + 0.4))
 	# The stern lantern on its iron.
 	o.bar("iron", Vector3(0.0, top - 0.3, z), Vector3(0.0, top + 1.3, z - 0.35), 0.1)
 	D.lantern(e, f.w(Vector3(0.0, top + 1.5, z - 0.4)), D.alive(c) or D.used(spec, "tended"), 10.0)
 	o.box("iron", Vector3(-0.1, top + 1.1, z - 0.45), Vector3(0.1, top + 1.4, z - 0.3))
-	c.hook("act:view", f.w(Vector3(0.0, poop, lerpf(z, zb, 0.5))))
-	# The master's table and his log.
-	o.box("plank", Vector3(-1.4, DECK + 0.7, z + 1.0), Vector3(-0.5, DECK + 0.82, z + 1.9))
-	o.box("timber", Vector3(-1.05, DECK, z + 1.35), Vector3(-0.85, DECK + 0.7, z + 1.55))
-	D.book(o, Vector3(-0.95, DECK + 0.82, z + 1.45), D.used(spec, "read"))
 	if D.used(spec, "view"):
-		D.pennant(e, f.w(Vector3(0.0, top + 1.2, z - 0.3)))
-	c.hook("act:read", f.w(Vector3(-0.3, DECK, z + 1.5)))
+		f.bar("timber", Vector3(0.6, top - 0.4, z), Vector3(0.6, top + 1.3, z), 0.13)
+		D.pennant(c, f.w(Vector3(0.6, top + 1.2, z)))
 	# The rudder, hanging by one iron.
 	o.box("timber", Vector3(-0.1, 0.1, z - 0.9), Vector3(0.1, l.rail(u) * 0.8, z - 0.1))
-
-
-## Treads from a to b, each a hand high, on two strings.
-static func _stair(f: D.Frame, a: Vector3, b: Vector3, wide: float) -> void:
-	var n := maxi(int(roundf(absf(b.y - a.y) / 0.25)), 1)
-	for q in n + 1:
-		var p := a.lerp(b, float(q) / float(n))
-		f.box("plank", p + Vector3(-wide * 0.5, -0.1, -0.2), p + Vector3(wide * 0.5, 0.0, 0.2))
-	for s: float in [-0.5, 0.5]:
-		f.bar("timber", a + Vector3(s * wide, -0.15, 0.0), b + Vector3(s * wide, -0.15, 0.0), 0.2)
 
 
 ## Stem, bowsprit, the figure under it, the hawse and the anchor's chain.
@@ -226,53 +200,50 @@ static func _bow(c: PoiCanvas, e: PoiCanvas, f: D.Frame, l: D.Lines, gone: float
 	D.deck(f, l, "plank", y, 0.62, 0.97, holes)
 
 
-## The hold: sand blown in, the cargo burst, the strongbox at the fore end.
-static func _hold(c: PoiCanvas, spec: Dictionary, aft: D.Frame, fore: D.Frame, l: D.Lines, broke: float, gone: float, on_side: bool) -> void:
+## The mouth: sand blown in, the cargo burst, the strongbox before it; the hold aft of it is a room.
+static func _hold(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, aft: D.Frame, fore: D.Frame, l: D.Lines, broke: float, gone: float, way: float) -> void:
 	var za := broke * l.ln * 0.5
 	var robbed := D.used(spec, "robbed")
-	for q in 4 if not robbed else 1:
-		var p := Vector3(c.rrange(1.0, 1.7) * (1.0 if q % 2 == 0 else -1.0), FLOOR + 0.1, za - 2.0 - float(q) * 0.9)
-		if p.z < l.at(-0.1, 0.5, 1.0).z + 0.4:
-			break
-		if q % 3 == 0:
-			D.crate(aft, p, c.rrange(0.55, 0.8))
+	var m := aft.w(Vector3(0.0, 0.0, za)) + Vector3(way * 1.2, 0.0, 0.0)
+	D.swell(c, "sand", "sand", m.x - 3.4, m.z - 3.4, m.x + 3.4, m.z + 3.4, func(x: float, z: float) -> float:
+		var d := Vector2((x - m.x) / 3.2, (z - m.z) / 3.2).length()
+		return 0.3 * (1.0 - d * d))
+	var b := D.Frame.new(c, Vector3(m.x + way * 0.2, 0.125, m.z - 1.5))
+	D.chest(b, Vector3.ZERO, robbed)
+	c.hook("act:search", Vector3(m.x, 0.25, m.z + 0.9), PI)
+	c.hook("way", Vector3(m.x, 0.25, m.z + 0.7), PI)
+	var room := aft.w(Vector3(0.0, FLOOR + 0.1, za - 3.4))
+	c.hook("inside", Vector3(room.x, maxf(room.y, 0.125), room.z), -way * PI * 0.5)
+	var o := D.Frame.new(e, aft.at, aft.b)
+	var p := D.Frame.new(e, fore.at, fore.b)
+	for q in 4:
+		var s := 1.0 if q % 2 == 0 else -1.0
+		var at := Vector3(s * c.rrange(1.15, 1.6), FLOOR + 0.1, za - 2.2 - float(q) * 0.9)
+		if robbed and q % 2 == 1:
+			o.boards("plank", at + Vector3(-0.4, 0.0, -0.3), at + Vector3(0.4, 0.1, 0.3), 0, 0.25, 0.3)
+		elif q % 3 == 0:
+			D.crate(o, at, c.rrange(0.55, 0.75))
 		else:
-			D.barrel(aft, p, c.r01() < 0.3)
-	var zf := za + 1.6
-	if on_side:
-		# Rolled over, she spilled everything on the sand before her deck.
-		var o := fore.w(Vector3(0.0, DECK, za + 4.0))
-		var spill := D.Frame.new(c, Vector3(o.x, 0.0, o.z + 1.9), Basis(Vector3.UP, c.rrange(-0.4, 0.4)))
-		D.chest(spill, Vector3.ZERO, robbed)
-		c.take(o.x, o.z + 1.9, 1.4, 1.4)
-		for q4 in 4:
-			var at2 := Vector3(-2.4 + float(q4) * 1.5 + (0.5 if q4 > 1 else 0.0), 0.0, c.rrange(-0.9, 0.2))
-			if robbed and q4 % 2 == 1:
-				spill.boards("plank", at2 + Vector3(-0.4, 0.0, -0.3), at2 + Vector3(0.4, 0.1, 0.3), 0, 0.25, 0.3)
-			elif q4 % 2 == 0:
-				D.barrel(spill, at2, true)
-			else:
-				D.crate(spill, at2, 0.6)
-	else:
-		D.chest(fore, Vector3(-0.5 if c.r01() < 0.5 else 0.5, FLOOR + 0.1, za + 5.6), robbed)
-	for q2 in 5 if not on_side else 0:
-		var s := 1.0 if q2 % 2 == 0 else -1.0
-		var at := Vector3(s * c.rrange(1.1, 1.8), FLOOR + 0.1, zf + 0.6 + float(q2) * 0.8)
-		if robbed and q2 % 2 == 1:
-			fore.boards("plank", at + Vector3(-0.4, 0.0, -0.3), at + Vector3(0.4, 0.1, 0.3), 0, 0.25, 0.3)
-		elif c.r01() < 0.5:
-			D.barrel(fore, at, c.r01() < 0.4)
-		else:
-			D.crate(fore, at, c.rrange(0.5, 0.75))
-	# Sand lies in the mouth and runs up into both halves.
-	var m := aft.w(Vector3(0.0, 0.0, za)).lerp(fore.w(Vector3(0.0, 0.0, za)), 0.5)
-	D.swell(c, "sand", "sand", m.x - 5.0, m.z - 4.0, m.x + 5.0, m.z + 5.0, func(x: float, z: float) -> float:
-		var d := Vector2((x - m.x) / 4.4, (z - m.z) / 3.6).length()
-		return 0.28 * (1.0 - d * d) + 0.05 * sin(x * 2.0 + z))
-	c.hook("inside", Vector3(m.x, 0.25, m.z))
+			D.barrel(o, at, c.r01() < 0.3)
+		at.z = za + 1.8 + float(q) * 0.8
+		if p.w(at).y > -0.3 and p.w(at).y < 0.9:
+			D.barrel(p, at, c.r01() < 0.5)
 	if gone > 0.3 and not D.used(spec, "tended"):
-		var b := aft.w(Vector3(0.9, FLOOR + 0.12, za - 1.4))
-		D.fallen(c, b.x, b.z, c.rrange(0.0, TAU), b.y)
+		var dead := aft.w(Vector3(0.9, FLOOR + 0.12, za - 2.6))
+		D.fallen(e, dead.x, dead.z, c.rrange(0.0, TAU), maxf(dead.y, 0.0))
+
+
+## Her own hatch boards, laid from the beach to a gap in the rail; the deck is the look-out.
+static func _gangplank(c: PoiCanvas, aft: D.Frame, l: D.Lines) -> void:
+	var u := -0.27
+	var land := 1.0 if aft.w(Vector3(1.0, 0.0, 0.0)).z > aft.at.z else -1.0
+	var z := l.at(u, 1.0, 1.0).z
+	aft.box("", Vector3(minf(land * 1.6, land * 4.0), DECK + 0.1, z - 0.62), Vector3(maxf(land * 1.6, land * 4.0), DECK + 3.0, z + 0.62))
+	var top := aft.w(Vector3(land * (l.half_at(u, DECK) - 0.25), DECK + 0.06, z))
+	var a := Vector3(top.x, 0.0, top.z + top.y * 1.6)
+	D.ramp(c, "plank", a, top, 1.0)
+	c.hook("act:view", Vector3(a.x, 0.0, a.z + 0.3), PI)
+	c.take(a.x, (a.z + top.z) * 0.5, 0.9, (a.z - top.z) * 0.5 + 0.9)
 
 
 ## What stands and what came down: always one mast to know her by from afar.
@@ -294,7 +265,7 @@ static func _masts(c: PoiCanvas, e: PoiCanvas, aft: D.Frame, fore: D.Frame, l: D
 	var z := l.at(0.5, 0.6, 1.0).z
 	fore.bar("timber", Vector3(0.0, FLOOR, z), Vector3(0.0, DECK + 1.0, z), 0.36)
 	var butt := fore.w(Vector3(0.0, DECK + 1.2, z))
-	var tip := butt + Vector3(c.rrange(-2.5, 2.5), 0.0, 7.4)
+	var tip := butt + Vector3((1.0 if butt.x > 0.0 else -1.0) * c.rrange(0.6, 2.2), 0.0, 5.6)
 	tip.y = 0.2
 	var f := D.Frame.new(e, Vector3.ZERO)
 	f.bar("timber", butt, tip, 0.32)
@@ -308,7 +279,9 @@ static func _masts(c: PoiCanvas, e: PoiCanvas, aft: D.Frame, fore: D.Frame, l: D
 static func _mast(e: PoiCanvas, on: D.Frame, foot: Vector3, hv: float, t: float, yard: bool, gone: float, l: D.Lines) -> void:
 	var c := e
 	var top := foot + Vector3(0.0, hv, 0.0)
-	on.bar("timber", foot, top, t)
+	# Under the deck it bars nobody's way: there it is of the dress.
+	D.Frame.new(e, on.at, on.b).bar("timber", foot, top, t)
+	on.bar("timber", Vector3(foot.x, maxf(foot.y, DECK), foot.z), top, t)
 	var f := D.Frame.new(e, on.at, on.b)
 	if not yard:
 		# Snapped: a splintered head.
@@ -355,23 +328,36 @@ static func _rocks(c: PoiCanvas, fore: D.Frame, l: D.Lines) -> void:
 
 
 ## What the tide laid out before her, and who has been here since.
-static func _beach(c: PoiCanvas, spec: Dictionary, way: float) -> void:
+static func _beach(solid: PoiCanvas, c: PoiCanvas, spec: Dictionary, way: float) -> void:
 	var robbed := D.used(spec, "robbed")
+	# Her name board, thrown up whole: whoever reads it scrapes the weed from the letters.
+	var nx := way * 3.4
+	var nb := D.Frame.new(solid, Vector3(nx, 0.0, 9.0), Basis(Vector3.UP, way * 0.15) * Basis(Vector3.RIGHT, -0.3))
+	D.role(solid, "trim", ["gold", "saffron"])
+	nb.box("timber", Vector3(-1.2, -0.2, -0.08), Vector3(1.2, 0.75, 0.08))
+	for q0 in 7:
+		nb.box("trim" if D.used(spec, "read") else "weed", Vector3(-1.0 + 0.29 * float(q0), 0.2, 0.06), Vector3(-0.84 + 0.29 * float(q0), 0.3 + 0.28 * c.h(q0, 9), 0.18))
+	if D.used(spec, "read"):
+		D.box(solid, "lamp", nx + way * 1.35, 0.0, 9.2, nx + way * 1.35 + 0.13, 0.3, 9.33)
+		c.light(Vector3(nx + way * 1.4, 0.5, 9.3), Color(1.0, 0.76, 0.45), 0.6, 3.5)
+	c.hook("act:read", Vector3(nx, 0.0, 10.0), PI)
+	c.take(nx, 9.6, 1.6, 1.3)
+	c.take(0.0, 5.5, 1.3, 7.0)
 	# Her anchor, a fluke in the sand.
-	var ax := way * c.rrange(5.0, 8.0)
-	var g := D.Frame.new(c, Vector3(ax, 0.0, 6.6), Basis(Vector3.UP, c.rrange(-0.7, 0.7)) * Basis(Vector3.RIGHT, -0.9))
+	var ax := way * c.rrange(6.4, 8.4)
+	var g := D.Frame.new(c, Vector3(ax, 0.0, 6.8), Basis(Vector3.UP, c.rrange(-0.7, 0.7)) * Basis(Vector3.RIGHT, -0.9))
 	g.bar("rust", Vector3(0.0, -0.3, 0.0), Vector3(0.0, 2.1, 0.0), 0.2)
 	g.bar("timber", Vector3(-0.8, 1.9, 0.0), Vector3(0.8, 1.9, 0.0), 0.2)
 	g.bar("rust", Vector3(0.0, -0.2, 0.0), Vector3(-0.8, 0.45, 0.0), 0.2)
 	g.bar("rust", Vector3(0.0, -0.2, 0.0), Vector3(0.8, 0.45, 0.0), 0.2)
-	c.take(ax, 6.6, 1.4, 1.6)
-	c.take(-way * 7.2, 9.4, 5.0, 2.6)
+	c.take(ax, 6.8, 1.4, 1.6)
+	c.take(-way * 9.4, 9.4, 4.4, 2.6)
 	var f := D.Frame.new(c, Vector3.ZERO)
 	var n := 0
 	for _q in 24:
 		if n >= 7:
 			break
-		var x := c.rrange(-12.5, 12.5)
+		var x := c.rrange(-12.0, 12.0)
 		var z := c.rrange(4.6, 11.0)
 		if absf(x) < 1.6 or not c.is_free(x, z, 0.8, 0.8):
 			continue
@@ -388,7 +374,7 @@ static func _beach(c: PoiCanvas, spec: Dictionary, way: float) -> void:
 		c.take(x, z, 0.8, 0.8)
 		n += 1
 	# The sailor's grave above the tide: a heap, an oar for a cross. Tended, all her drowned lie there in a row.
-	var gx := -way * c.rrange(8.0, 11.0)
+	var gx := -way * c.rrange(11.6, 12.6)
 	var gz := 9.0
 	if D.used(spec, "tended"):
 		for q4 in 3:
@@ -409,11 +395,11 @@ static func _beach(c: PoiCanvas, spec: Dictionary, way: float) -> void:
 		f.bar("iron", Vector3(gx + 0.45, 0.0, gz - 1.2), Vector3(gx + 0.45, 0.9, gz - 1.2), 0.1)
 		D.lantern(c, Vector3(gx + 0.45, 1.5, gz - 1.2), true, 6.0, 1.0)
 	c.take(gx, gz, 1.0, 1.5)
-	c.hook("person:salvager", Vector3(way * 5.9, 0.0, 10.4))
-	c.take(way * 5.9, 10.4, 0.7, 0.7)
+	c.hook("person:salvager", Vector3(-way * 2.4, 0.0, 8.4))
+	c.take(-way * 2.4, 8.4, 0.7, 0.7)
 	if D.alive(c):
 		# Salvagers: her own topsail for a roof, a fire, a sledge with what they have cut out of her.
-		var sx := way * 3.4
+		var sx := way * 8.6
 		var t := D.Frame.new(c, Vector3(sx, 0.0, 9.6))
 		for s: float in [-1.6, 1.6]:
 			t.bar("timber", Vector3(s, 0.0, -1.0), Vector3(s, 2.3, -0.4), 0.16)
@@ -423,8 +409,8 @@ static func _beach(c: PoiCanvas, spec: Dictionary, way: float) -> void:
 		roof.boards("canvas", Vector3(-1.95, 0.0, 0.0), Vector3(1.95, 0.1, 2.3), 0, 0.65)
 		D.put(c, "bedroll", sx - 0.7, 9.7, 0, {})
 		c.take(sx, 9.8, 2.2, 1.9)
-		D.put(c, "fire", sx + way * 3.4, 9.0, 0, {})
-		var sl := D.Frame.new(c, Vector3(sx - way * 0.4, 0.0, 6.6))
+		D.put(c, "fire", sx - way * 3.0, 11.0, 0, {})
+		var sl := D.Frame.new(c, Vector3(sx + way * 1.4, 0.0, 6.9))
 		sl.boards("plank", Vector3(-1.1, 0.2, -0.5), Vector3(1.1, 0.7, 0.5), 1, 0.25)
 		sl.bar("timber", Vector3(-1.4, 0.1, -0.5), Vector3(1.4, 0.1, -0.5), 0.2)
 		sl.bar("timber", Vector3(-1.4, 0.1, 0.5), Vector3(1.4, 0.1, 0.5), 0.2)

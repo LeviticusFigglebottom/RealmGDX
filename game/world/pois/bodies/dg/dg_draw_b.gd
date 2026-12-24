@@ -141,7 +141,7 @@ class Frame:
 			box(role, a, e)
 
 	## Courses of stones in the frame: a wall leans whole. `keep` (0..1) is how much of its height stands.
-	func masonry(role: String, p0: Vector3, p1: Vector3, course := 0.375, block := 0.75) -> void:
+	func masonry(role: String, p0: Vector3, p1: Vector3, course := 0.5, block := 1.1) -> void:
 		var along := 0 if absf(p1.x - p0.x) >= absf(p1.z - p0.z) else 2
 		var y := p0.y
 		var row := 0
@@ -429,9 +429,9 @@ static func gable_roof(f: Frame, w: float, d: float, y: float, gone: float, eave
 						continue
 				elif n < gone:
 					continue
-				top.shade_salt = r / 2 + int(side) * 7 + salt - 1          # a shade a course: thatch and shingle lie in rows
+				top.shade_salt = r / 3 + int(side) * 7 + salt - 1          # a shade a course: thatch and shingle lie in rows
 				top.box("roof", Vector3(x0, -0.02, side * s0), Vector3(x1, 0.2, side * (s1 + 0.05)))
-		var m := maxi(int(roundf(w / 0.9)), 2)
+		var m := maxi(int(roundf(w / 1.7)), 2)
 		for q in m + 1:
 			var x := lerpf(-w * 0.5 + 0.1, w * 0.5 - 0.1, float(q) / float(m))
 			if gone > 0.6 and c.r01() < (gone - 0.6):
@@ -452,7 +452,7 @@ static func gable_roof(f: Frame, w: float, d: float, y: float, gone: float, eave
 static func gable_end(f: Frame, x: float, d: float, y: float, gone := 0.0, door := Vector2.ZERO) -> void:
 	var c := f.c
 	var pt := pitch(c)
-	var n := maxi(int(d / 0.25), 2)
+	var n := maxi(int(d / 0.4), 2)
 	for q in n:
 		var z0 := -d * 0.5 + d * float(q) / float(n)
 		var z1 := z0 + d / float(n)
@@ -470,37 +470,52 @@ static func gable_end(f: Frame, x: float, d: float, y: float, gone := 0.0, door 
 		f.bar("timber", Vector3(x, y, door.x), Vector3(x, y, d * 0.5), 0.2)
 
 
-## Boards on posts from a to b (metres, their tops at the points' y), `wide` m; the posts go down to `bed`. `gone` of the
-## boards are missing, never two in a row, so a man still gets over.
-static func boardwalk(c: PoiCanvas, a: Vector3, b: Vector3, wide: float, bed: float, gone := 0.0, rail := 0.0) -> void:
+## A way up or down, wide enough and no riser over one voxel, for that is what the hero's feet take (docs/cloud/y/BODIES.md,
+## "Steps"): from a to b, the points being the tops one stands on. Boards `thick` voxels deep, or with `solid` a bank or a
+## stair of that role down to the ground.
+static func ramp(c: PoiCanvas, r: String, a: Vector3, b: Vector3, wide: float, thick := 2, solid := false) -> void:
+	var d := Vector2(b.x - a.x, b.z - a.z)
+	var ln := d.length()
+	if ln < 0.05:
+		return
+	d /= ln
+	var hw := wide * 0.5
+	var pad := hw + 0.1
+	for k in range(c.vk(minf(a.z, b.z) - pad), c.vk(maxf(a.z, b.z) + pad) + 1):
+		for i in range(c.vi(minf(a.x, b.x) - pad), c.vi(maxf(a.x, b.x) + pad) + 1):
+			var p := Vector2((float(i - c.cx) + 0.5) * S - a.x, (float(k - c.cz) + 0.5) * S - a.z)
+			var t := p.dot(d)
+			if t < -0.01 or t > ln + 0.01 or absf(p.x * d.y - p.y * d.x) > hw:
+				continue
+			var y := c.gy + int(roundf(lerpf(a.y, b.y, t / ln) * INV)) - 1
+			if y < c.gy - 1:
+				continue
+			c.fill_id(c.shade(r, int(t / 0.1875) / (4 if solid else 2), 3, 1), i, c.gy if solid else maxi(y - thick + 1, 1), k, i, maxi(y, c.gy - 1), k)
+
+
+## Boards on posts from a to b (metres, their tops at the points' y, the same at both ends), `wide` m; the posts go down to
+## `bed`. `gone` of the boards have lost an end, never so much that a man cannot pass.
+static func boardwalk(c: PoiCanvas, a: Vector3, b: Vector3, wide: float, bed: float, gone := 0.0) -> void:
 	var d := b - a
-	var flat := Vector3(d.x, 0.0, d.z)
-	var ln := flat.length()
+	var ln := Vector2(d.x, d.z).length()
 	if ln < 0.1:
 		return
-	var f := Frame.new(c, a, Basis(Vector3.UP, atan2(flat.x, flat.z)))
-	var n := maxi(int(roundf(ln / 0.3)), 1)
-	var last := false
+	var f := Frame.new(c, Vector3(a.x, 0.0, a.z), Basis(Vector3.UP, atan2(d.x, d.z)))
+	var n := maxi(int(roundf(ln / 0.375)), 1)
 	for q in n:
-		var y0 := d.y * (float(q) + 0.5) / float(n)
-		if not last and q > 0 and q < n - 1 and c.r01() < gone:
-			last = true
-			continue
-		last = false
-		var sk := c.rrange(-0.12, 0.12)
-		var tilt := c.rrange(-0.03, 0.03) if gone > 0.0 else 0.0
-		var g := f.sub(Vector3(sk, y0, (float(q) + 0.5) * ln / float(n)), Basis(Vector3.BACK, tilt))
-		g.box("plank", Vector3(-wide * 0.5, -0.12, -0.13), Vector3(wide * 0.5, 0.0, 0.13))
-	var m := maxi(int(roundf(ln / 1.7)), 1)
+		var x0 := -wide * 0.5 - (0.125 if q % 3 == 1 else 0.0)
+		var x1 := wide * 0.5 + (0.125 if q % 4 == 2 else 0.0)
+		if c.r01() < gone:
+			if q % 2 == 0:
+				x0 += 0.375
+			else:
+				x1 -= 0.375
+		f.box("plank", Vector3(x0, a.y - 0.125, ln * float(q) / float(n)), Vector3(x1, a.y, ln * float(q + 1) / float(n)))
+	var m := maxi(int(roundf(ln / 2.0)), 1)
 	for s: float in [-1.0, 1.0]:
-		f.bar("timber", Vector3(s * wide * 0.36, -0.2, 0.0), Vector3(s * wide * 0.36, d.y - 0.2, ln), 0.16)
+		f.box("timber", Vector3(s * wide * 0.36 - 0.07, a.y - 0.3, 0.0), Vector3(s * wide * 0.36 + 0.07, a.y - 0.125, ln))
 		for q2 in m + 1:
-			var t := float(q2) / float(m)
-			var up := 0.0
-			if rail > 0.0 and c.r01() > gone:
-				up = rail
-			f.bar("timber", Vector3(s * (wide * 0.5 + 0.06), bed - a.y, ln * t), Vector3(s * (wide * 0.5 + 0.06), d.y * t + up - 0.05, ln * t), 0.16)
-			f.bar("timber", Vector3(-wide * 0.5, d.y * t - 0.2, ln * t), Vector3(wide * 0.5, d.y * t - 0.2, ln * t), 0.14)
+			f.box("timber", Vector3(s * (wide * 0.5 - 0.1) - 0.1, bed, ln * float(q2) / float(m) - 0.1), Vector3(s * (wide * 0.5 - 0.1) + 0.1, a.y - 0.125, ln * float(q2) / float(m) + 0.1))
 
 
 ## An open boat, `ln` m long, on whatever the frame says: skin, ribs, thwarts.
@@ -601,10 +616,10 @@ static func crag(c: PoiCanvas, x0: float, z0: float, x1: float, z1: float, top: 
 				v.fill_column(i, k, y0, y0 + bare - 1, ids_r[0])
 			var y := bare
 			while y < n:
-				var bed := (y + int(VoxelVolume.value_noise(float(i) / 14.0, float(k) / 14.0, c.seed_v + 7) * 6.0)) / 3
-				var ye := mini(n, (bed + 1) * 3 - int(VoxelVolume.value_noise(float(i) / 14.0, float(k) / 14.0, c.seed_v + 7) * 6.0))
+				var bed := (y + int(VoxelVolume.value_noise(float(i) / 14.0, float(k) / 14.0, c.seed_v + 7) * 6.0)) / 4
+				var ye := mini(n, (bed + 1) * 4 - int(VoxelVolume.value_noise(float(i) / 14.0, float(k) / 14.0, c.seed_v + 7) * 6.0))
 				ye = maxi(ye, y + 1)
-				v.fill_column(i, k, y0 + y, y0 + ye - 1, ids_r[int(c.h(bed, (i + bed * 5) / 7, (k + bed * 3) / 7) * float(ids_r.size())) % ids_r.size()])
+				v.fill_column(i, k, y0 + y, y0 + ye - 1, ids_r[int(c.h(bed, (i + bed * 5) / 28, (k + bed * 3) / 28) * float(ids_r.size())) % ids_r.size()])
 				y = ye
 			if n - lo <= 3:
 				var p := c.at_m(i, 0, k)
@@ -648,13 +663,27 @@ static func lean_to(f: Frame, w: float, d: float, hv: float, skin_role: String, 
 		for j in nz:
 			if VoxelVolume.value_noise(float(i) * 0.6 + f.at.x, float(j) * 0.6 + f.at.z, c.seed_v + 83) < gone:
 				continue
-			var t := 0.02 + (0.09 * c.r01() if skin_role in ["leaf", "straw", "deadwood"] else 0.0)
+			var t := 0.02 + (0.1 * float((i / 2 + j / 2) & 1) if skin_role in ["leaf", "straw", "deadwood"] else 0.0)
 			s.box(skin_role, Vector3(-w * 0.5 + w * float(i) / float(nx), 0.02, ln * float(j) / float(nz)), Vector3(-w * 0.5 + w * float(i + 1) / float(nx), 0.12 + t, ln * float(j + 1) / float(nz)))
 	if bed:
 		f.box("straw", Vector3(-w * 0.5 + 0.3, 0.0, -d * 0.5 + 0.2), Vector3(-0.15, 0.12, d * 0.5 - 0.3))
 		if gone < 0.5:
 			f.box("hide", Vector3(-w * 0.5 + 0.35, 0.12, -d * 0.5 + 0.3), Vector3(-0.2, 0.25, 0.1))
 			f.box("cloth", Vector3(0.25, 0.0, -d * 0.5 + 0.3), Vector3(w * 0.5 - 0.3, 0.2, 0.0))
+
+
+## The way in from the front, x across and z0..z1 along: trodden earth flush with the grass, and where the land falls away
+## under a level body, steps cut down to it.
+static func tread(c: PoiCanvas, spec: Dictionary, x: float, z0: float, z1: float, hw: float) -> void:
+	for k in range(c.vk(z0), c.vk(z1)):
+		var zz := (float(k - c.cz) + 0.5) * S
+		if zz > z1 - 3.0 and PoiBody.land_at(spec, x, zz) < -0.15:
+			break                                   # here the steps begin
+		for i in range(c.vi(x - hw), c.vi(x + hw)):
+			var u := absf((float(i - c.cx) + 0.5) * S - x) / hw
+			if u + (VoxelVolume.value_noise(float(i) / 6.0, float(k) / 6.0, c.seed_v + 13) - 0.5) * 0.5 < 0.85 and c.vol.get_voxel(i, c.gy, k) == 0:
+				c.vol.set_voxel(i, c.gy - 1, k, c.shade("path", i / 5, k / 5))
+	PoiBody.steps(c, spec, Vector2(x, maxf(z0, z1 - 3.0)), Vector2(x, z1), hw, "path")
 
 
 ## A flat spread with uneven edges, a voxel thick: trodden ground, mud, ash.
@@ -744,7 +773,7 @@ static func fallen(c: PoiCanvas, x: float, z: float, dir: float, y := 0.0, cloth
 
 
 ## A strongbox; its lid thrown back and nothing in it when somebody was here before.
-static func chest(f: Frame, p: Vector3, robbed: bool, hook := "act:search") -> void:
+static func chest(f: Frame, p: Vector3, robbed: bool, hook := "") -> void:
 	f.boards("plank", p + Vector3(-0.45, 0.0, -0.3), p + Vector3(0.45, 0.5, 0.3), 1, 0.25)
 	for s: float in [-0.45, 0.33]:
 		f.box("iron", p + Vector3(s, 0.0, -0.32), p + Vector3(s + 0.12, 0.52, 0.32))
@@ -754,7 +783,8 @@ static func chest(f: Frame, p: Vector3, robbed: bool, hook := "act:search") -> v
 	else:
 		f.box("plank", p + Vector3(-0.45, 0.5, -0.3), p + Vector3(0.45, 0.64, 0.3))
 		f.box("gold", p + Vector3(-0.08, 0.36, 0.3), p + Vector3(0.08, 0.52, 0.42))
-	f.c.hook(hook, f.w(p + Vector3(0.0, 0.0, 0.95)))
+	if hook != "":
+		f.c.hook(hook, f.w(p + Vector3(0.0, 0.0, 0.95)))
 
 
 ## A barrel standing or on its side.

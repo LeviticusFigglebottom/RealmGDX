@@ -21,6 +21,16 @@ const FACTS := {
 		"befell": ["robbed", "tended", "burnt"], "blood": false, "lands": [["fenfolk", "lakeland"], ["imperial", "river_delta"], ["canopy_kin", "mangrove"], ["hearthfolk", "salt_marsh"]]},
 	"bandit_camp": {"tall": [7.0, 13.9], "hooks": ["act:raid", "act:pay", "act:scout", "inside", "person:lookout", "person:leader", "person:outlaw", "beast:horse"], "states": ["occupied", "abandoned", "ruined"],
 		"befell": ["cleared", "burnt"], "lands": [["hearthfolk", "mixed_forest"], ["clanfolk", "highland_moor"], ["wellfolk", "redrock_canyon"], ["steppe_riders", "badlands"]]},
+	"frozen_ship": {"tall": [5.0, 10.9], "hooks": ["act:search", "act:view", "act:read", "inside", "dig"], "states": ["abandoned", "ruined"],
+		"befell": ["robbed", "tended", "burnt"], "lands": [["fjordfolk", "glacier"], ["fjordfolk", "taiga"], ["steppe_riders", "tundra"]]},
+	"stilt_village_ruin": {"tall": [6.0, 9.9], "hooks": ["act:search", "act:view", "act:read", "inside", "person:fisher"], "states": ["abandoned", "occupied", "ruined"],
+		"befell": ["robbed", "tended", "burnt"], "blood": false, "lands": [["fenfolk", "fen"], ["canopy_kin", "mangrove"]]},
+	"sand_swallowed_caravan": {"tall": [3.0, 6.9], "hooks": ["act:search", "act:view", "act:read", "dig"], "states": ["abandoned", "ruined"],
+		"befell": ["robbed", "laid"], "lands": [["wellfolk", "desert_dunes"], ["steppe_riders", "desert_dunes"]]},
+	"smugglers_cove": {"tall": [6.0, 13.9], "hooks": ["act:raid", "act:pay", "act:scout", "inside", "mouth", "person:leader", "person:hand"], "states": ["occupied", "abandoned", "ruined"],
+		"befell": ["cleared", "burnt"], "blood": false, "lands": [["fjordfolk", "coastal_cliffs"], ["canopy_kin", "archipelago"], ["fenfolk", "salt_marsh"]]},
+	"wreckers_light": {"tall": [3.0, 14.4], "hooks": ["act:raid", "act:pay", "act:scout", "inside", "person:wrecker"], "states": ["occupied", "abandoned", "ruined"],
+		"befell": ["cleared", "laid", "burnt"], "lands": [["hearthfolk", "coastal_cliffs"], ["fenfolk", "salt_marsh"]]},
 }
 const SEEDS: Array[int] = [5, 8, 23]
 const CELL := 2            # voxels: a quarter of a metre

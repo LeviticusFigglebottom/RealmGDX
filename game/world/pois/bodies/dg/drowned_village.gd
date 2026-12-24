@@ -1,15 +1,16 @@
 extends RefCounted
 ## The drowned village: the river moved, and a village stands in it to the eaves. Its bell tower leans over the water, the
 ## church behind it is walls and empty windows; roofs lie about it like upturned boats, one with a real boat on its
-## ridge, left there by the flood. The bank and the way in are at +Z: one wades, or takes the boards somebody has laid
-## from the bank to the loft of the one house that is dry under its roof, and on to the tower, whose stair still goes up
-## to the bell. Tower left or right, five to eight roofs, how far they are gone: by the seed.
+## ridge, left there by the flood. The bank and the way in are at +Z: one wades, or takes the boards somebody has laid, the
+## one straight out to the gable of the only house whose loft is dry, the other to the tower's door, whose stair still
+## goes round its walls to the bell. Tower left or right, how high, three to five roofs, how far gone: by the seed.
 ## states: occupied (an eel fisher lives in the loft), abandoned, ruined. Searched: chest and bell are gone, floors up;
 ## tended: lights for the drowned along the boards; burnt by its cause. The bell is a part: it sways in the wind.
 
 const D := preload("res://world/pois/bodies/dg/dg_draw_b.gd")
 const BED := -1.25           # the silt under the water; everything stands down to a little under it
 const FOOT := -2.0
+const RISE := 1.5            # what one flight of the tower's stair climbs
 const BANK := 8.7
 const BOARDS := 0.5          # the walk's height: clear of the water, and of the layer the ground is filled under
 ## Its ground, in its own axes: dry from z = edge on, `bed` m under its floor over `shelf` m, the water's face at `level`.
@@ -20,11 +21,10 @@ const WATER := {"edge": 9.7, "bed": 1.25, "shelf": 4.0, "level": -0.35}
 static func plan(spec: Dictionary) -> Dictionary:
 	var u := func(n: int) -> float: return VoxelVolume.hash3(int(spec["seed"]), n, 13)
 	var side := 1.0 if float(u.call(1)) < 0.5 else -1.0
-	var tread := 7 if float(u.call(2)) < 0.34 else 8          # steps in a flight; three flights or four
-	var flights := 4 if tread == 7 or float(u.call(3)) < 0.4 else 3
+	var flights := 4 if float(u.call(3)) < 0.55 else 3
 	var a := floorf(float(u.call(4)) * 4.0) * PI * 0.5       # it leans one way, not two
-	return {"side": side, "x": side * lerpf(4.0, 7.5, float(u.call(5))), "z": lerpf(-5.5, -3.0, float(u.call(6))), "tread": tread, "flights": flights,
-		"turn": Basis(Vector3(cos(a), 0.0, sin(a)), deg_to_rad(lerpf(2.5, 5.0, float(u.call(7))))), "top": 2.0 + BOARDS + 0.25 * float(tread * flights)}
+	return {"side": side, "x": side * lerpf(6.6, 8.6, float(u.call(5))), "z": lerpf(-1.6, 0.8, float(u.call(6))), "flights": flights,
+		"turn": Basis(Vector3(cos(a), 0.0, sin(a)), deg_to_rad(lerpf(2.0, 4.0, float(u.call(7))))), "top": 2.0 + BOARDS + RISE * float(flights)}
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
@@ -32,45 +32,50 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var pl := plan(spec)
 	# Dressed corners need a stone: where the land's deep ground is sand they are of the common one.
 	D.role(c, "quoin", [String(c.g("stone2")) if c.pal.surface_of(c.ids("stone2")[0]) == VoxelPalette.Surface.STONE else "found"])
+	var e := D.dress(c, spec)
 	var side: float = pl["side"]
 	var tx: float = pl["x"]
 	var tz: float = pl["z"]
-	var lx := -side * c.rrange(4.5, 7.5)
-	var lz := c.rrange(-0.5, 1.6)
+	var lz := c.rrange(-0.6, 0.6)
 	c.take(tx, tz, 3.0, 3.0)
 	c.take(tx, tz - 6.5, 3.4, 5.0)
-	c.take(lx, lz, 4.2, 5.2)
-	# Boards: bank, loft, tower.
-	var quay := Vector3(lx + side * 4.6, 0.0, BANK + 1.4)
-	var e := D.dress(c, spec)
-	var turn := Vector3(lx + side * 4.6, BOARDS, lz + 5.6)
-	var loft := Vector3(lx, BOARDS, lz + 5.6)
-	var door := Vector3(tx, BOARDS, tz + 3.2)
-	var mid := Vector3(tx, BOARDS, lz + 5.6)
-	D.boardwalk(c, quay, turn, 1.1, FOOT, gone * 0.25)
-	D.boardwalk(c, turn - Vector3(side * 0.4, 0.0, 0.0), loft, 1.1, FOOT, gone * 0.25)
-	D.boardwalk(c, turn - Vector3(side * 0.5, 0.0, 0.0), mid, 1.1, FOOT, gone * 0.3)
-	D.boardwalk(c, mid + Vector3(0.0, 0.0, 0.5), door + Vector3(0.0, 0.0, -0.5), 1.1, FOOT, gone * 0.3)
-	c.take((quay.x + mid.x) * 0.5, lz + 5.6, absf(mid.x - quay.x) * 0.5 + 0.9, 1.0)
-	c.take(tx, (mid.z + door.z) * 0.5, 0.9, (mid.z - door.z) * 0.5 + 0.6)
-	c.take(quay.x, (quay.z + turn.z) * 0.5, 0.9, 2.6)
+	c.take(0.0, lz, 3.9, 5.2)
+	c.take(0.0, 8.0, 0.9, 6.0)
+	# Boards: straight out to the loft, and aslant to the tower's door.
+	var spot := PoiBody.spot_of("drowned_village")
+	var gable := lz + 4.0
+	D.ramp(c, "plank", Vector3(0.0, 0.0, BANK + 1.9), Vector3(0.0, BOARDS, BANK + 1.0), 1.25)
+	D.boardwalk(c, Vector3(0.0, BOARDS, BANK + 1.0), Vector3(0.0, BOARDS, gable - 0.2), 1.25, FOOT, gone * 0.4)
+	var door := Vector3(tx, BOARDS, tz + 3.5)
+	var from := Vector3(spot.x, 0.0, spot.y)
+	var run := Vector3(door.x - from.x, 0.0, door.z - from.z)
+	var on := run / (from.z - door.z)                        # so far it goes for every metre towards the water
+	var p0 := from + on * (from.z - BANK - 1.7)
+	var p1 := from + on * (from.z - BANK - 0.9)
+	D.ramp(c, "plank", Vector3(p0.x, 0.0, p0.z), Vector3(p1.x, BOARDS, p1.z), 1.25)
+	D.boardwalk(c, Vector3(p1.x, BOARDS, p1.z), Vector3(door.x, BOARDS, door.z), 1.25, FOOT, gone * 0.4)
+	D.box(c, "plank", tx - 1.25, BOARDS - 0.125, tz + 2.3, tx + 1.25, BOARDS, tz + 4.3)
+	for s: Vector2 in [Vector2(-1.1, 4.1), Vector2(1.1, 4.1)]:
+		D.box(c, "timber", tx + s.x - 0.12, FOOT, tz + s.y - 0.12, tx + s.x + 0.12, BOARDS - 0.125, tz + s.y + 0.12)
+	for q in 5:
+		var w := from + run * (0.2 + 0.2 * float(q))
+		c.take(w.x, w.z, 1.0, 1.0)
 	_tower(c, e, spec, pl, gone)
 	_nave(c, e, tx, tz, gone)
-	_loft(c, e, spec, lx, lz, gone)
+	_loft(c, e, spec, 0.0, lz, gone)
 	_roofs(c, e, gone)
 	_drowned_things(e, tx, side, gone)
 	if D.used(spec, "burnt"):
 		D.scorch(c, 0.55)
 		D.scorch(e, 0.55)
-	_bank(c, e, spec, quay, side)
+	_bank(c, e, spec, Vector3(0.0, 0.0, BANK + 1.4), -side)
 	if D.used(spec, "tended"):
-		for p: Vector3 in [turn, loft.lerp(mid, 0.62), mid, mid.lerp(door, 0.5)]:
-			var f := D.Frame.new(e, p + Vector3(0.62, 0.0, 0.0))
+		for p: Vector3 in [Vector3(0.75, BOARDS, 7.6), Vector3(-0.75, BOARDS, 5.4), Vector3(tx + side * 1.1, BOARDS, tz + 4.0), from + run * 0.55 + Vector3(-side * 0.6, BOARDS, -0.6)]:
+			var f := D.Frame.new(e, p)
 			f.bar("timber", Vector3(0.0, FOOT - BOARDS, 0.0), Vector3(0.0, 1.7, 0.0), 0.14)
 			f.bar("timber", Vector3(0.0, 1.7, 0.0), Vector3(0.4, 1.7, 0.0), 0.12)
 			D.lantern(e, f.w(Vector3(0.4, 1.6, 0.0)), true, 6.0, 1.0)
 			f.box("accent", Vector3(-0.16, 1.0, -0.16), Vector3(0.16, 1.3, 0.16))
-
 	D.weather(c, gone)
 	D.weather(e, gone)
 
@@ -79,13 +84,13 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 static func _tower(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, pl: Dictionary, gone: float) -> void:
 	var x: float = pl["x"]
 	var z: float = pl["z"]
-	var tread: int = pl["tread"]
+	var flights: int = pl["flights"]
 	var f := D.Frame.new(c, Vector3(x, FOOT, z), pl["turn"])
 	var hw := 2.45
 	var t := 0.5
 	var fl := 2.0 + BOARDS          # the floor inside: silt and laid boards, level with the walk
 	var top: float = pl["top"]
-	var plate := top + 3.0
+	var plate := top + 3.4
 	for s: float in [-1.0, 1.0]:
 		f.masonry("stone", Vector3(-hw, -0.2, s * (hw - t * 0.5) - t * 0.5), Vector3(hw, plate, s * (hw - t * 0.5) + t * 0.5))
 		f.masonry("stone", Vector3(s * (hw - t * 0.5) - t * 0.5, -0.2, -hw + t), Vector3(s * (hw - t * 0.5) + t * 0.5, plate, hw - t))
@@ -95,8 +100,8 @@ static func _tower(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, pl: Dictionary,
 			var y := -0.2
 			while y < plate:
 				var l := 0.75 if q % 2 == 0 else 0.45
-				f.box("quoin", Vector3(minf(s * (hw + 0.06), s * (hw - l)), y, minf(s2 * (hw + 0.06), s2 * (hw - 1.2 + l))), Vector3(maxf(s * (hw + 0.06), s * (hw - l)), y + 0.375, maxf(s2 * (hw + 0.06), s2 * (hw - 1.2 + l))))
-				y += 0.375
+				f.box("quoin", Vector3(minf(s * (hw + 0.06), s * (hw - l)), y, minf(s2 * (hw + 0.06), s2 * (hw - 1.2 + l))), Vector3(maxf(s * (hw + 0.06), s * (hw - l)), y + 0.5, maxf(s2 * (hw + 0.06), s2 * (hw - 1.2 + l))))
+				y += 0.5
 				q += 1
 	f.box("", Vector3(-hw + t, -0.2, -hw + t), Vector3(hw - t, plate, hw - t))
 	for yy: float in [top - 0.35, plate - 0.2]:
@@ -116,52 +121,60 @@ static func _tower(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, pl: Dictionary,
 			_pointed(f, ax, s4 * hw, 0.0, 0.8, top + 0.55, 2.0)
 	for q2 in 3:
 		_slit(f, [0, 2, 0][q2], [hw, -hw, -hw][q2], fl + 1.6 + float(q2) * 1.7)
-	# The stair winds up the walls: a flight a side, a landing in each corner.
+	# The stair winds up the walls, a flight a side and a landing in each corner. It was hung level, or was hung again: the
+	# tower leans, its steps do not, for nobody climbs a riser of two hands.
 	var r := hw - t - 0.5
 	var corners: Array[Vector2] = [Vector2(r, r), Vector2(r, -r), Vector2(-r, -r), Vector2(-r, r)]
-	var y2 := fl
-	var at := 0
-	while y2 < top - 0.05:
-		var p := corners[at % 4]
-		var n := corners[(at + 1) % 4]
-		f.box("plank", Vector3(p.x - 0.5, y2 - 0.14, p.y - 0.5), Vector3(p.x + 0.5, y2, p.y + 0.5))
-		f.bar("timber", Vector3(p.x, y2 - 0.6, p.y), Vector3(p.x, y2 - 0.1, p.y), 0.3)
-		var steps := tread
-		for st in steps:
-			var pp := p.lerp(n, 0.2 + 0.68 * (float(st) + 0.5) / float(tread))
-			y2 += 0.25
-			var wx := 0.5 if p.x == n.x else 0.2
-			var wz := 0.5 if p.y == n.y else 0.2
-			f.box("plank", Vector3(pp.x - wx, y2 - 0.26, pp.y - wz), Vector3(pp.x + wx, y2, pp.y + wz))
-		at += 1
-	var hole := corners[(at - 1) % 4].lerp(corners[at % 4], 0.45)
-	var along_z := corners[(at - 1) % 4].x == corners[at % 4].x
-	# The chamber's floor, open where the stair comes up.
-	var lo := -hw + t
-	var hi := hw - t
-	var bx := Vector2(0.55, 1.5) if along_z else Vector2(1.5, 0.55)
-	for q3 in 12:
-		var x0 := lerpf(lo, hi, float(q3) / 12.0)
-		var x1 := lerpf(lo, hi, float(q3 + 1) / 12.0)
-		var xm := (x0 + x1) * 0.5
-		if absf(xm - hole.x) > bx.x:
-			f.box("plank", Vector3(x0, top - 0.14, lo), Vector3(x1, top, hi))
-			continue
-		if hole.y - bx.y > lo + 0.1:
-			f.box("plank", Vector3(x0, top - 0.14, lo), Vector3(x1, top, hole.y - bx.y))
-		if hole.y + bx.y < hi - 0.1:
-			f.box("plank", Vector3(x0, top - 0.14, hole.y + bx.y), Vector3(x1, top, hi))
+	var mid := func(y: float) -> Vector3:
+		return f.w(Vector3(0.0, y, 0.0))
+	var last := corners[(flights - 1) % 4]
+	var end := corners[flights % 4]
+	var before := corners[(flights - 2) % 4]
+	var m: Vector3 = mid.call(top)
+	var lo := hw - t + 0.3
+	D.box(c, "plank", m.x - lo, m.y - 0.125, m.z - lo, m.x + lo, m.y, m.z + lo)
+	var ld := (end - last).normalized()
+	var bd := (last - before).normalized()
+	for o: Array in [[last - Vector2(0.6, 0.6) - ld * 0.0, end - ld * 0.5], [last - bd * 0.85, last]]:
+		var a2: Vector2 = o[0]
+		var b2: Vector2 = o[1]
+		var x0 := minf(minf(a2.x, b2.x), last.x) - (0.55 if absf(ld.x) < 0.5 or o[1] == last else 0.0)
+		var x1 := maxf(maxf(a2.x, b2.x), last.x) + (0.55 if absf(ld.x) < 0.5 or o[1] == last else 0.0)
+		var z0 := minf(minf(a2.y, b2.y), last.y) - (0.55 if absf(ld.y) < 0.5 or o[1] == last else 0.0)
+		var z1 := maxf(maxf(a2.y, b2.y), last.y) + (0.55 if absf(ld.y) < 0.5 or o[1] == last else 0.0)
+		D.cut(c, m.x + x0, m.y - 0.125, m.z + z0, m.x + x1, m.y, m.z + z1)
+	c.hook("way", Vector3(x, BOARDS, z + 3.6), PI)
+	c.hook("way", Vector3(x, BOARDS, z + 1.2), PI)
+	for q3 in flights + 1:
+		var y3 := fl + RISE * float(q3)
+		var at: Vector3 = mid.call(y3)
+		var k := corners[q3 % 4]
+		if q3 == 0:
+			c.hook("way", at + Vector3(k.x, 0.0, k.y))
+		elif q3 < flights:
+			var ox := signf(k.x) * 0.3                              # let into the walls: that is what carries it
+			var oz := signf(k.y) * 0.3
+			D.box(c, "plank", at.x + k.x - 0.55 + minf(ox, 0.0), at.y - 0.25, at.z + k.y - 0.55 + minf(oz, 0.0), at.x + k.x + 0.55 + maxf(ox, 0.0), at.y, at.z + k.y + 0.55 + maxf(oz, 0.0))
+			c.hook("way", at + Vector3(k.x, 0.0, k.y))
+		elif q3 == flights:
+			c.hook("way", at + Vector3(k.x, 0.0, k.y))
+			break
+		var n := corners[(q3 + 1) % 4]
+		var dd := (n - k).normalized() * 0.5
+		var up: Vector3 = mid.call(y3 + RISE)
+		D.ramp(c, "plank", at + Vector3(k.x + dd.x, 0.0, k.y + dd.y), up + Vector3(n.x - dd.x, 0.0, n.y - dd.y), 1.0)
+	c.hook("inside", m - Vector3(last.x + end.x, 0.0, last.y + end.y) * 0.2)
+	c.hook("bell", m)
 	if D.used(spec, "view"):
-		D.pennant(e, f.w(Vector3(0.5, top + 0.75, hw + 0.05)))
-	c.hook("act:view", f.w(Vector3(-hole.x * 0.6, top, -hole.y * 0.6)))
-	c.hook("bell", f.w(Vector3(0.0, top, 0.0)))
+		D.pennant(c, f.w(Vector3(0.5, top + 0.75, hw + 0.05)))
+	c.hook("act:view", Vector3(x, BOARDS, z + 3.6), PI)
 	if D.used(spec, "robbed"):
 		# They let the bell down on a rope, and the beam lies where it was sawn.
 		f.bar("timber", Vector3(-hw + 0.7, top + 0.12, 0.9), Vector3(hw - 0.9, top + 0.12, 0.3), 0.26)
-		D.rope(c, f.w(Vector3(0.35, top + 0.6, hw + 0.1)), Vector3(x + 0.4, BOARDS, z + 5.6), 0.5)
-		D.rope(c, f.w(Vector3(-0.35, top + 0.6, hw + 0.1)), Vector3(x - 0.4, BOARDS, z + 5.6), 0.7)
+		D.rope(c, f.w(Vector3(0.35, top + 0.6, hw + 0.1)), Vector3(x + 0.4, BOARDS, z + 4.1), 0.5)
+		D.rope(c, f.w(Vector3(-0.35, top + 0.6, hw + 0.1)), Vector3(x - 0.4, BOARDS, z + 4.1), 0.7)
 	else:
-		f.bar("timber", Vector3(-hw + 0.2, top + 2.85, 0.0), Vector3(hw - 0.2, top + 2.85, 0.0), 0.3)
+		f.bar("timber", Vector3(-hw + 0.2, top + 3.2, 0.0), Vector3(hw - 0.2, top + 3.2, 0.0), 0.3)
 	_cap(f, hw, plate, gone)
 	# What the water did to it: weed as high as it has stood.
 	for k in range(c.vk(z - 3.2), c.vk(z + 3.2)):
@@ -195,7 +208,7 @@ static func _slit(f: D.Frame, ax: int, face: float, y: float) -> void:
 ## The tower's roof: a spire where they build steep, two swept tiers where ridges sweep, a low cap elsewhere.
 static func _cap(f: D.Frame, hw: float, y: float, gone: float) -> void:
 	var c := f.c
-	var tiers := [[hw + 0.45, 0.0, D.pitch(c) * 1.7 * hw]]
+	var tiers := [[hw + 0.45, 0.0, D.pitch(c) * 1.25 * hw]]
 	if D.swept(c):
 		tiers = [[hw + 0.9, 0.0, 1.5], [hw * 0.62, 1.3, 2.6]]
 	var tip := 0.0
@@ -239,12 +252,12 @@ static func _nave(c: PoiCanvas, e: PoiCanvas, x: float, z: float, gone: float) -
 		while y < hv:
 			var q := -ln
 			while q < -0.01:
-				var e := minf(q + 0.75, 0.0)
+				var to := minf(q + 1.5, 0.0)
 				var n := VoxelVolume.value_noise(floorf(q) * 0.45 + s * 8.0, 2.0, c.seed_v + 15)
 				if y < hv * (1.0 - gone * n * 0.9):
-					f.box("stone", Vector3(s * 2.9 - 0.22, y, q), Vector3(s * 2.9 + 0.22, y + 0.375, e))
-				q = e
-			y += 0.375
+					f.box("stone", Vector3(s * 2.9 - 0.22, y, q), Vector3(s * 2.9 + 0.22, y + 0.5, to))
+				q = to
+			y += 0.5
 			row += 1
 		var m := int(ln / 2.2)
 		for w in m:
@@ -256,8 +269,8 @@ static func _nave(c: PoiCanvas, e: PoiCanvas, x: float, z: float, gone: float) -
 		top *= 1.0 - gone * 0.55 * VoxelVolume.value_noise(xx * 0.7, 7.0, c.seed_v + 19)
 		var y3 := -0.1
 		while y3 < top:
-			f.box("stone", Vector3(xx, y3, -ln - 0.22), Vector3(xx + 0.5, minf(y3 + 0.375, top), -ln + 0.22))
-			y3 += 0.375
+			f.box("stone", Vector3(xx, y3, -ln - 0.22), Vector3(xx + 0.5, minf(y3 + 0.5, top), -ln + 0.22))
+			y3 += 0.5
 	var gf := D.Frame.new(c, f.w(Vector3(0.0, 0.0, -ln)))
 	_pointed(gf, 2, 0.24, 0.0, 1.0, 2.1, 3.3)
 	gf.bar("stone", Vector3(0.0, 0.0, 0.0), Vector3(0.0, 5.0, 0.0), 0.2)
@@ -279,8 +292,8 @@ static func _nave(c: PoiCanvas, e: PoiCanvas, x: float, z: float, gone: float) -
 
 ## The house whose loft is dry: its gable looks at the boards, a chest under the roof tree, a bed, a hearthless room.
 static func _loft(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, x: float, z: float, gone: float) -> void:
-	var w := 9.0
-	var d := 6.6
+	var w := 8.0
+	var d := 6.4
 	var f := D.Frame.new(c, Vector3(x, FOOT, z), Basis(Vector3.UP, PI * 0.5))
 	var o := D.Frame.new(e, f.at, f.b)
 	# Local x runs towards the land: minus x is the way in after the quarter turn.
@@ -293,21 +306,22 @@ static func _loft(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, x: float, z: flo
 		if px * front < -1.6 and down > 0.12:
 			return 1
 		return 0)
-	D.gable_end(f, front * (w * 0.5 - 0.1), d, eave, gone * 0.2, Vector2(0.62, 2.1))
+	D.gable_end(f, front * (w * 0.5 - 0.1), d, eave, gone * 0.2, Vector2(0.72, 2.1))
 	D.gable_end(f, -front * (w * 0.5 - 0.1), d, eave, gone * 0.25)
 	_chimney(f, Vector3(-front * (w * 0.5 + 0.4), 0.0, 0.0), eave + d * 0.5 * D.pitch(c) + 1.1)
 	var robbed := D.used(spec, "robbed")
-	D.chest(f, Vector3(-front * 3.4, eave, 0.5), robbed)
+	D.chest(f, Vector3(-front * 2.7, eave, 0.0), robbed)
+	c.hook("act:search", f.w(Vector3(-front * 0.9, eave, 0.0)), PI)
 	f.box("plank", Vector3(-front * 2.2 - 1.0, eave, -1.6), Vector3(-front * 2.2 + 1.0, eave + 0.35, -0.7))
 	f.box("cloth" if D.alive(c) else "straw", Vector3(-front * 2.2 - 0.95, eave + 0.35, -1.55), Vector3(-front * 2.2 + 0.9, eave + 0.5, -0.75))
 	if robbed:
 		# Every board they thought hollow is up.
 		f.boards("plank", Vector3(-front * 1.6 - 0.9, eave, 1.1), Vector3(-front * 1.6 + 0.9, eave + 0.3, 1.9), 0, 0.3, 0.4)
-		f.box("straw", Vector3(front * 1.2 - 0.7, eave, -1.9), Vector3(front * 1.2 + 0.7, eave + 0.12, -1.0))
+		f.box("straw", Vector3(front * 1.2 - 0.7, eave, -1.9), Vector3(front * 1.2 + 0.7, eave + 0.12, -1.1))
 	else:
 		D.barrel(f, Vector3(-front * 1.6, eave, 1.55))
-	c.hook("person:fisher", f.w(Vector3(front * 1.4, eave, 0.4)))
-	c.hook("inside", f.w(Vector3(-front * 0.6, eave, 0.0)))
+	c.hook("person:fisher", f.w(Vector3(front * 0.4, eave, 0.6)))
+	c.hook("room", f.w(Vector3(-front * 0.6, eave, 0.0)))
 	var tie := f.w(Vector3(front * 1.0, eave + d * 0.5 * D.pitch(c) - 0.35, 0.0))
 	if D.alive(c):
 		D.lantern(c, tie, true, 9.0)
@@ -331,14 +345,14 @@ static func _core(f: D.Frame, w: float, d: float, hv: float) -> void:
 
 
 static func _chimney(f: D.Frame, p: Vector3, top: float) -> void:
-	f.masonry("stone", p + Vector3(-0.45, 0.0, -0.5), Vector3(p.x + 0.45, top, p.z + 0.5), 0.375, 0.55)
+	f.masonry("stone", p + Vector3(-0.45, 0.0, -0.5), Vector3(p.x + 0.45, top, p.z + 0.5), 0.5, 0.9)
 	f.box("dark", Vector3(p.x - 0.2, top - 0.2, p.z - 0.25), Vector3(p.x + 0.2, top + 0.01, p.z + 0.25))
 	f.box("quoin", Vector3(p.x - 0.55, top - 0.45, p.z - 0.6), Vector3(p.x + 0.55, top - 0.25, p.z + 0.6))
 
 
 ## The other roofs, each sunk and tilted its own way; one carries a boat.
 static func _roofs(c: PoiCanvas, e: PoiCanvas, gone: float) -> void:
-	var n := c.rint(3, 5)
+	var n := c.rint(3, 4)
 	var made := 0
 	var boat := false
 	for _q in 60:
@@ -426,7 +440,7 @@ static func _drowned_things(c: PoiCanvas, tx: float, side: float, gone: float) -
 
 ## The bank: a stone with the year's mark and the names, a punt drawn up, somebody's things.
 static func _bank(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, quay: Vector3, side: float) -> void:
-	var sx := quay.x + side * 3.4
+	var sx := side * 2.6
 	var f := D.Frame.new(c, Vector3(sx, 0.0, 11.40), Basis(Vector3.UP, c.rrange(-0.2, 0.2)) * Basis(Vector3.BACK, c.rrange(-0.06, 0.06)))
 	f.box("stone", Vector3(-0.6, -0.6, -0.4), Vector3(0.6, 0.3, 0.4))
 	f.box("stone", Vector3(-0.42, 0.3, -0.18), Vector3(0.42, 2.0, 0.18))
@@ -437,8 +451,8 @@ static func _bank(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, quay: Vector3, s
 	f.box("accent", Vector3(-0.42, 1.72, 0.16), Vector3(0.42, 1.8, 0.27))
 	if D.used(spec, "read"):
 		# Whoever read the names rubbed the moss from them, and left a light.
-		D.box(e, "lamp", sx - 0.55, 0.3, 11.85, sx - 0.4, 0.6, 12.00)
-		D.box(e, "canvas", sx - 0.3, 0.3, 11.82, sx + 0.3, 0.42, 12.10)
+		D.box(c, "lamp", sx - 0.55, 0.3, 11.85, sx - 0.4, 0.6, 12.00)
+		D.box(c, "canvas", sx - 0.3, 0.3, 11.82, sx + 0.3, 0.42, 12.10)
 		c.light(Vector3(sx - 0.5, 0.75, 12.00), Color(1.0, 0.76, 0.45), 0.6, 3.5)
 	c.hook("act:read", Vector3(sx, 0.0, 12.40))
 	c.take(sx, 11.40, 1.0, 1.0)
@@ -446,21 +460,21 @@ static func _bank(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, quay: Vector3, s
 		D.put(e, "flowers", sx - 0.9, 12.00, 0, {})
 		f.box("lamp", Vector3(0.62, 0.0, 0.5), Vector3(0.76, 0.3, 0.62))
 		c.light(f.w(Vector3(0.7, 0.5, 0.6)), Color(1.0, 0.75, 0.45), 0.8, 4.0)
-	var bx := quay.x - side * 3.0
+	var bx := side * 5.4
 	var b := D.Frame.new(e, Vector3(bx, 0.02, 9.70), Basis(Vector3.UP, c.rrange(-0.35, 0.35)) * Basis(Vector3.BACK, 0.16))
 	D.skiff(b, 4.0, 0.0 if D.alive(c) else 0.3)
 	c.take(bx, 9.70, 1.2, 2.3)
-	D.patch(c, "path", quay.x, 12.40, 1.4, 3.0)
+	D.tread(c, spec, 0.0, 11.2, 14.9, 1.5)
 	if D.alive(c):
-		D.put(e, "net_rack", quay.x + side * 0.4 - side * 7.0, 12.20, 0, {})
-		D.put(e, "barrels", quay.x - side * 1.6, 13.60, 0, {"n": 2})
+		D.put(e, "net_rack", side * 8.4, 12.20, 0, {})
+		D.put(e, "barrels", -side * 2.2, 13.60, 0, {"n": 2})
 
 
 static func parts(spec: Dictionary) -> Array:
 	if D.used(spec, "robbed"):
 		return D.dress_part(spec)
 	var pl := plan(spec)
-	var at := Vector3(pl["x"], FOOT, pl["z"]) + (pl["turn"] as Basis) * Vector3(0.0, float(pl["top"]) + 2.65, 0.0)
+	var at := Vector3(pl["x"], FOOT, pl["z"]) + (pl["turn"] as Basis) * Vector3(0.0, float(pl["top"]) + 3.05, 0.0)
 	return D.dress_part(spec) + [{"id": "bell", "at": at, "half": Vector2(0.9, 0.9), "height": 0.4, "footing": 1.5, "axis": Vector3(0.0, 0.0, 1.0), "motion": "sway", "rate": 0.35, "amp": 0.12}]
 
 
