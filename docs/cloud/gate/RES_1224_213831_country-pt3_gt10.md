@@ -6,6 +6,8 @@
 
 **test_throwing, one row red in three runs of three (two of the suite, one of a copy): "REST he can take it up".** The key is the horse's, not the javelin's. A copy of the test that prints the target (local, not in git) says: `horses:own_knight`, "untie", 1.14 m off at 140 degrees from where he looks; the javelin lies 0.6 m off, straight behind him by the same reckoning (180 degrees), because the test sets him down beside it and does not turn him. InteractPick goes mostly by the angle, so the tied horse wins. In play he would have to look at the javelin; the horse is simply tied where the test throws. Whether the test should turn him, or a thing at his feet should win, is the lane's to say. The row "parent_playtest3" tells whether the horse stood there before the merge.
 
+**The parent 8e62a8a1 (claude/pc-playtest3) is green, 21 of 21, so the row comes with the join:** in the country's tree the player's horse is tied, or allowed as a target, where the test throws. Not run on the other parent f78f5492.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_projectile_aim | bff5aa4f | pass | 58 | 2.5 | 0 |
