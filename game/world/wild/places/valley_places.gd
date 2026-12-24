@@ -972,6 +972,8 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 		choices.append({"id": String(c["id"]), "text": String(c["text"]), "hint": hint, "enabled": true})
 	if String(e.get("template", "")) == "shrine":          # cloud SK magic: a vigil teaches one school
 		choices = choices.slice(0, choices.size() - 1) + ValleyMagicLife.shrine_choices(lv) + choices.slice(choices.size() - 1)
+	var trade := PlaceTrade.choices(lv, _slot(lv), p)      # cloud W: a load of what is made here, for the market
+	choices = choices.slice(0, choices.size() - 1) + trade + choices.slice(choices.size() - 1)
 	return {"title": WildPlaces.cap(String(e.get("title", poi))), "subtitle": "" if String(e.get("title", poi)).to_lower().trim_prefix("the ") == String(wp.registry_row(poi).get("name", "")).to_lower() else String(wp.registry_row(poi).get("name", "")),
 		"body": String(e.get("line", "")), "facts": facts, "notice": notice, "choices": choices, "show_hints": true}
 
@@ -1059,6 +1061,8 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 	var p := place_by_id(id)
 	var poi := String(p["poi"])
 	var ctx := _ctx(lv, p)
+	if choice_id == PlaceTrade.LOAD:
+		return PlaceTrade.buy(lv, _slot(lv), p, ctx["st"], int(ctx["day"]), wp.in_hours("day", float(ctx["hour"])))
 	var r := wp.resolve(poi, choice_id, ctx)
 	if not bool(r.get("ok", false)) or bool(r.get("leave", false)):
 		return r
@@ -1074,6 +1078,8 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 	var w: Dictionary = wp.data.get("words", {})
 	_strike_risk(lv, id, choice_id, r, day)
 	_pay(lv, int(r.get("pay_cp", 0)) - int(r.get("cost_cp", 0)))
+	if choice_id == "help":                       # cloud W: what he made reaches the nearest town
+		r["text"] = (String(r["text"]) + " " + PlaceTrade.helped(lv, slot, p)).strip_edges()
 	if float(r.get("drink", 0.0)) > 0.0:
 		var vn := ValleyNeeds.of(lv)
 		if vn != null and vn.active():
