@@ -30,3 +30,5 @@
 
 **Taken by GT8, 22:31 UTC: test_dismount_hillside, test_horse_gaits, test_saddle_pass.** What is not named here is not mine.
 
+**test_saddle_pass: 63 of 72 checks green; it was all green on dd6ae437 (RES_1224_204652, GT3), so this came between dd6ae437 and 67e29b01.** Eight reds are one case: he stands to the rider's LEFT and 0.25 m lower. The blow counts as a hit while the blade is 0.12 to 0.19 m from him, and 0.10 is allowed (NEAR_M). On the right, and level or higher on the left, all is green. The ninth is the plant: by the old rule no blade goes over his head any more (0 of 24), so that check proves nothing now.
+
