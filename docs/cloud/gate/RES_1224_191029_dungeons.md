@@ -1,13 +1,19 @@
-# Result 1224_191029_dungeons (part, 12 to come, 20:47 UTC, by GT8)
+# Result 1224_191029_dungeons (part, 11 to come, 20:51 UTC, by GT8)
 - branch: claude/prod-cave-walls@0f9df624; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
+| BASE_162dd335_build_beast_nest | 0 | 84 | 0 | 0 |
 | build_1 | 0 | 850 | 0 | 0 |
 | build_2 | 0 | 870 | 0 | 0 |
 | build_3 | 0 | 877 | 0 | 0 |
 | build_4 | 1 | 741 | 0 | 0 |
 | op_and_lambda_lint | 0 | 181 | 0 | 0 |
+
+**BASE_162dd335_build_beast_nest** (rc=0, 84 s)
+```
+SUMMARY: 4/4 PASS, 0 FAIL
+```
 
 **build_1** (rc=0, 850 s)
 ```
