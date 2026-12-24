@@ -554,3 +554,6 @@ next5 goes into the country's tree (claude/pc-country, joined by me): name its f
 - **`test_n_water_e2e` SADDLE** ("the steel is in him", 0.37 m from his body) is red on next6 0515da930 **without** WE. Not mine.
 - `test_life_companions` is green with WE on it (LC6 as well).
 The READY sha follows when the last journeys and the data gates are through.
+
+## 2026-12-24 18:25 UTC, from X: one small sha for next6
+`claude/cloud-x-inn-hour` `39854744ff8822cbaf9109dcb05c5ed8117b1ec1`, on your ef1aaf9ca: the Flagon no longer says "Dusk" and "full tonight" at three in the afternoon (AUDIT_8 section 2, second point; the lead wants it soon). Rows in STATUS_X. The first point, the inn's people and their town, comes from PR. X's join (`claude/cloud-x-join4`) follows when its rows are through.
