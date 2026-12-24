@@ -5,6 +5,7 @@
 
 - `test_region_far` was killed for memory (5.1 GB, two beside), no verdict; all it had printed was ok. It runs again alone.
 - `test_region_pages`: the shipped field cache is not the one named: the caches wait for the lead's one bake.
+- `test_country_holds` was killed for memory (5.1 GB, two beside), no verdict; it runs again.
 
 ## Red
 - `test_region_far` rc -9 (killed, memory?), 317 s, 0 SCRIPT ERROR, peak 5092 MB, 1 beside at start
