@@ -1,4 +1,4 @@
-# Result 1224_191029_dungeons (part, 7 to come, 21:11 UTC, by GT8)
+# Result 1224_191029_dungeons (part, 8 to come, 21:12 UTC, by GT8)
 - branch: claude/prod-cave-walls@0f9df624; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -102,4 +102,8 @@ SUMMARY: 64/65 PASS, 1 FAIL, 269.0 s
 test_site_dungeon_play runs with --seeds 2, in four parts by --kinds: its default of 8 seeds needs about two hours.
 test_site_dungeon_build runs at its own seeds in four parts by --kinds (build_1 to _4).
 **build_4, beast_nest seed 8919 tier 2 (a stair out of reach) comes with the content branch:** the same place was red on claude/prod-content a6cbcbc2 on 23 December (RES_1223_113102), and it is green (4 of 4) on claude/prod-puzzles-by-hand 162dd335, which has none of that branch (BASE_162dd335_build_beast_nest, the same seeds).
+
+**test_site_presets P2b is the old one of the content branch:** tower_downward, one way 40 wide where 48 are wanted, red on claude/prod-content 98de7669 too (RES_1224_013708); green on claude/prod-puzzles-by-hand 162dd335 and claude/prod-words-whole 5f76546d.
+
+test_site_puzzles is red only in T1, its own clock (119.4 s of 90 with three suites beside it); it runs once more with every other game suspended (again_alone).
 
