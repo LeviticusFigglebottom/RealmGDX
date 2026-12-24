@@ -32,6 +32,7 @@ static func build(ctx: Dictionary) -> Dictionary:
 		"burrow": _burrow(L)
 		"terraced": _terraced(L)
 		"den": _den(L)
+		"roost": return _roost(L)
 		_: _organic(L)
 	return L.finish()
 
@@ -2795,6 +2796,41 @@ static func _den(L: Lay) -> void:
 		if L.degree(id) == 1 and id != L.entry:
 			L.room(id).role = "side"
 	_end_rooms(L, true)
+
+
+## The last level of a dragon's lair, laid by hand, not on a grid: a way in from above, a gallery that opens on one side of
+## the roost, a side den, and the roost itself (DungeonSpace.ROOST_*), with room behind it for the sleeping ledge.
+const ROOST_HALF := 294
+const ROOST_LEDGE := 100         # the rock behind the roost its ledge is cut from
+
+static func _roost(L: Lay) -> Dictionary:
+	var cx := ROOST_HALF + 18
+	var fy := int(L.floors[0])
+	var east := L.R.chance(0.5)
+	var row_z := ROOST_LEDGE + 2 * ROOST_HALF + 58 + 74
+	var xs: Array = [cx, cx + 216, cx - 216] if east else [cx, cx - 216, cx + 216]
+	var rooms := {}
+	var add := func(id: String, role: String, c: Vector2i, h: Vector2i, ch: int, tags: Array, cell_at: Vector2i) -> void:
+		rooms[id] = {id = id, level = int(L.ctx.level), lo = Vector3i(c.x - h.x, fy, c.y - h.y), hi = Vector3i(c.x + h.x, fy + ch, c.y + h.y), floor_y = fy,
+			shape = "blob", role = role, purpose = "", zone = 0, depth = 0, tags = tags, features = [], cell = Rect2i(cell_at, Vector2i.ONE)}
+	var ids: Array = []
+	for k in 4:
+		ids.append("%sR%02d" % [L.prefix, k])
+	add.call(ids[0], "entrance", Vector2i(xs[0], row_z), Vector2i(76, 74), 62, [], Vector2i(1, 1))
+	add.call(ids[1], "room", Vector2i(xs[1], row_z), Vector2i(76, 74), 70, [], Vector2i(2 if east else 0, 1))
+	add.call(ids[2], "side", Vector2i(xs[2], row_z), Vector2i(74, 72), 56, [], Vector2i(0 if east else 2, 1))
+	add.call(ids[3], "boss", Vector2i(cx, ROOST_LEDGE + ROOST_HALF), Vector2i(ROOST_HALF, ROOST_HALF), DungeonSpace.ROOST_H + 10, ["great", "roost"], Vector2i(1, 0))
+	var edges_out: Array = []
+	var tie := func(a: int, b: int, pts: Array, w: int, main: bool) -> void:
+		edges_out.append({id = "%sE%02d" % [L.prefix, edges_out.size()], a = ids[a], b = ids[b], kind = "open", w = w, h = L.corridor_h, path = pts,
+			lock = "", loop = false, main = main})
+	var d1 := signi(int(xs[1]) - cx)
+	var w := L.R.ir(L.w_rng)
+	tie.call(0, 1, [Vector3i(cx + d1 * 76, fy, row_z), Vector3i(int(xs[1]) - d1 * 76, fy, row_z)], w, true)
+	tie.call(0, 2, [Vector3i(cx - d1 * 76, fy, row_z), Vector3i(int(xs[2]) + d1 * 74, fy, row_z)], w, false)
+	tie.call(1, 3, [Vector3i(int(xs[1]), fy, row_z - 74), Vector3i(int(xs[1]), fy, ROOST_LEDGE + 2 * ROOST_HALF)], w, true)
+	return {size = Vector3i(2 * cx, fy + DungeonSpace.ROOST_H + 26, row_z + 74 + 14), rooms = rooms, edges = edges_out, entry = ids[0], exit_down = "", boss = ids[3],
+		cols = 3, rows = 2, pitch = 216, floors = [fy], variant = "roost"}
 
 
 static func _touches(L: Lay, id: String) -> bool:

@@ -2,7 +2,7 @@ extends SceneTree
 ## Lane creatures: monsters of one group in a line beside a man of the game's own people, all at one scale, under the
 ## valley's kind of daylight; then the same line as black shapes against the sky; then what they do. For judging looks.
 ##   godot --path game --script res://tools/creatures/monster_sheet.gd -- out=<dir> job=<name>:<species[:coat]>,<...> [job=...]
-##       [mode=line,shape,acts,face] [baked=1] [size=1920x1080] [dark=0] [people=1]
+##       [mode=line,shape,acts,face,strip,felt,deaths] [baked=1] [size=1920x1080] [dark=0] [people=1]
 ## A species may say its age (salamander_drake:slag@young). Human foes are drawn as the game draws them near: the people's
 ## figures (PersonFoe); people=0 shows the crowd bodies that stand in for them far off.
 ## Writes <dir>/<name>_<mode>.png.
@@ -80,6 +80,12 @@ func _run() -> void:
 					await _acts(j)
 				"face":
 					await _faces(j)
+				"strip":
+					await _strip(j)
+				"felt":
+					await _felt(j)
+				"deaths":
+					await _deaths(j)
 				_:
 					ground.visible = m != "shape"
 					await _line(j, m)
@@ -113,7 +119,22 @@ func _drop(f: Node3D) -> void:
 
 
 func _head(f: Node3D) -> Vector3:
-	return (f as CrowdRig).head_global() if f is CrowdRig else f.transform * (f as CreatureRig).point("head")
+	return (f as CrowdRig).head_global() if f is CrowdRig else _bone_of(f as CreatureCrowd, "head")
+
+
+## Where a bone of one of a crowd is now.
+func _bone_of(c: CreatureCrowd, bone: String) -> Vector3:
+	var mo := CreatureMotion.new(CreatureLibrary.spec_of(c.model.key.get_slice("+", 0)))
+	var i := -1
+	for b in mo.names.size():
+		if String(mo.names[b]) == bone:
+			i = b
+	if i < 0:
+		return Vector3.ZERO
+	mo.begin()
+	mo.add(mo.clips["stand"], 0.0)
+	mo.solve()
+	return c.transform * (mo.xf[i] as Transform3D).origin
 
 
 func _person(sp: String, look: String, clip: String, phase: float) -> Node3D:
@@ -145,18 +166,200 @@ func _figure(what_in: String, clip := "stand", phase := 0.1) -> Node3D:
 		var pn := _person(sp, look, clip, phase)
 		if pn != null:
 			return pn
-	var rig := CreatureRig.new()
-	_world.add_child(rig)
-	rig.setup(sp, [], what.get_slice(":", 1) if what.contains(":") else String((CreatureLibrary.spec_of(sp).get("coats", {"": 0}) as Dictionary).keys()[0]))
-	if rig.motion.clips.has(clip):
-		rig.play(clip, 0.0, phase, true)
-		for _k in 16:
-			rig.set_phase(phase)
-			rig.advance(0.02, true)
-			rig._cur_phase = phase
-		rig.advance(0.0, true)
-	rig.scale = Vector3.ONE * _size_of(what_in)
-	return rig
+	# As the game draws it: one of a crowd, by the crowd's shader (its stuffs move there, not on a skeleton).
+	var c := CreatureCrowd.make("One", sp, [], 1, true)
+	_world.add_child(c)
+	var pl := CreatureCrowd.Play.new()
+	c.set_meta(&"play", pl)
+	c.set_meta(&"coat", maxi(0, c.model.coats.find(what.get_slice(":", 1))) if what.contains(":") else 0)
+	_show(c, clip, phase)
+	c.scale = Vector3.ONE * _size_of(what_in)
+	return c
+
+
+func _show(f: Node3D, clip: String, phase: float) -> void:
+	var c := f as CreatureCrowd
+	var pl: CreatureCrowd.Play = c.get_meta(&"play")
+	pl.clip = maxi(0, c.model.clip_index(clip))
+	pl.last = pl.clip
+	pl.phase = phase
+	pl.fade = 0.0
+	c.begin()
+	c.add(Transform3D.IDENTITY, pl, int(c.get_meta(&"coat")))
+	c.finish()
+
+
+## A strip: what one does in time, ten pictures a row, a person beside it: [clip, seconds between, metres a second].
+## `moment`: four of what it does when nobody is about, then six of the way it greets you.
+const STRIPS := [["moment", 0.14, 0.0], ["walk", 0.12, 1.3], ["fight", 0.13, 0.0], ["dead", 0.12, 0.0]]
+
+
+func _strip(j: Array) -> void:
+	var cell := Vector2i(384, 330)
+	var n := 10
+	for w: String in j[1]:
+		var st := MonsterLook.stature(w.get_slice("@", 0).get_slice(":", 0))
+		var k := _size_of(w)
+		var h := maxf(1.8, float(st.get("height", 1.4)) * k)
+		var l := maxf(0.8, float(st.get("length", 1.0)) * k)
+		var span := maxf(h * 1.45, l * 0.95 + 1.6)
+		var sheet := Image.create_empty(cell.x * n, cell.y * STRIPS.size(), false, Image.FORMAT_RGB8)
+		var was := _vp.size
+		_vp.size = cell
+		var man := _man()
+		man.position = Vector3(-l * 0.36 - 0.75, 0.0, l * 0.18)
+		var dist := span * 0.5 / tan(deg_to_rad(_cam.fov * 0.5)) + 0.5
+		_cam.position = Vector3(-0.3, span * 0.36 + dist * 0.12, dist)
+		_cam.look_at(Vector3(-0.3, span * 0.36, 0.0))
+		for r in STRIPS.size():
+			var what: Array = STRIPS[r]
+			var f := _figure(w, "stand" if what[0] in ["fight", "moment"] else String(what[0]), 0.0)
+			f.rotation.y = deg_to_rad(52.0)
+			var stood := f.transform                    # (a person's own size goes on top of this: handed back, it would grow)
+			if _folk.has(f) and what[0] == "dead":     # one first seen dead lies there already: let him stand first
+				for i in 6:
+					(_folk[f] as PersonFoe).show(stood, "stand", 0.0, 0.58, 0.1, 0.0, 1, Vector3.ZERO, 5.0)
+			var t := 0.0
+			for c in n:
+				if f is CreatureCrowd:
+					var cw := f as CreatureCrowd
+					var d: Dictionary = cw.motion_clips.get(what[0], {"cycle_s": 1.0, "stride": 0.0})
+					if what[0] == "moment":
+						var own := "idle" if c < 4 else "signature"
+						if not cw.motion_clips.has(own):
+							own = "stand" if c < 4 else "notice"
+						_show(f, own, 0.25 + 0.15 * c if c < 4 else 0.15 + 0.15 * (c - 4))
+					elif what[0] == "fight":
+						_show(f, "rear" if c < 5 else "strike", c / 4.0 if c < 5 else (c - 5) / 4.0)
+					elif float(d["stride"]) > 0.0:
+						_show(f, String(what[0]), fposmod(t * maxf(1.0, k * h * 0.6) * float(what[2]) / (float(d["stride"]) * k), 1.0))
+					elif bool(d.get("loop", false)):
+						_show(f, String(what[0]), fposmod(t / float(d["cycle_s"]), 1.0))
+					else:
+						_show(f, String(what[0]), minf(1.0, float(c) / (n - 1)))
+				else:
+					(_folk[f] as PersonFoe).show(stood, "rear" if what[0] == "fight" and c < 5 else ("strike" if what[0] == "fight" else ("stand" if what[0] == "moment" else String(what[0]))),
+						(c / 4.0 if c < 5 else (c - 5) / 4.0) if what[0] == "fight" else float(c) / (n - 1), 0.58, float(what[1]), float(what[2]), 1, Vector3.ZERO, 5.0)
+				await create_timer(float(what[1])).timeout
+				var im := await _grab()
+				im.convert(Image.FORMAT_RGB8)
+				sheet.blit_rect(im, Rect2i(Vector2i.ZERO, cell), Vector2i(c * cell.x, r * cell.y))
+				t += float(what[1])
+			_drop(f)
+		_drop(man)
+		_vp.size = was
+		sheet.save_jpg(String(_a["out"]).path_join("%s_strip.jpg" % w.replace(":", "_").replace("@", "_")), 0.9)
+		print("saved %s_strip" % w)
+
+
+## What the ground and the air have of it (MonsterPresence): two steps, the blow, the signature, the fall, two moments of
+## each, from a man's height ten metres off or so. A row a species.
+func _felt(j: Array) -> void:
+	var cell := Vector2i(640, 400)
+	var whens: Array = [["walk", 0.05], ["walk", 0.3], ["strike", 0.12], ["strike", 0.4], ["signature", 0.15], ["dead", 0.2]]
+	var sheet := Image.create_empty(cell.x * whens.size() / 2, cell.y * 2 * (j[1] as Array).size(), false, Image.FORMAT_RGB8)
+	var was := _vp.size
+	_vp.size = cell
+	for r in (j[1] as Array).size():
+		var w := String(j[1][r])
+		var sp := w.get_slice("@", 0).get_slice(":", 0)
+		var h := maxf(1.8, float(MonsterLook.stature(sp).get("height", 1.4)) * _size_of(w))
+		var man := _man()
+		man.position = Vector3(-h * 0.55 - 0.8, 0.0, h * 0.2)
+		var dist := h * 0.62 / tan(deg_to_rad(_cam.fov * 0.5))
+		_cam.position = Vector3(0.0, 1.7, dist)
+		_cam.look_at(Vector3(0.0, h * 0.42, 0.0))
+		for c in whens.size():
+			var clip := String(whens[c][0])
+			var f := _figure(w, clip, 0.0)
+			f.rotation.y = deg_to_rad(40.0)
+			var air := MonsterPresence.new()
+			_world.add_child(air)
+			var cyc := float(((f as CreatureCrowd).motion_clips[clip] as Dictionary)["cycle_s"]) if clip != "walk" else 1.6
+			var lands: float = {"walk": 0.5, "strike": MonsterPresence.LANDS, "signature": 0.62, "dead": float((MonsterPresence.falls_of(sp) + [[0.7]])[0][0])}[clip]
+			if clip == "strike":
+				cyc = 0.36
+			var stop: float = lands * cyc + float(whens[c][1])
+			for i in (300 if clip == "walk" else 0):
+				air.feel(1, sp, "stand", 0.0, Vector3.ZERO, f.rotation.y, _size_of(w), 0.02, [man])      # a while of standing: leaves are down already
+				air.settle(0.02)
+			for i in int(stop / 0.02) + 1:
+				var ph := minf(1.0, i * 0.02 / cyc)
+				air.feel(1, sp, clip, ph, Vector3.ZERO, f.rotation.y, _size_of(w), 0.02, [man])
+				air.settle(0.02)
+				_show(f, clip, ph)
+			var im := await _grab()
+			im.convert(Image.FORMAT_RGB8)
+			sheet.blit_rect(im, Rect2i(Vector2i.ZERO, cell), Vector2i(c % 3 * cell.x, (r * 2 + c / 3) * cell.y))
+			_drop(f)
+			_world.remove_child(air)
+			air.free()
+		_drop(man)
+	_vp.size = was
+	sheet.save_jpg(String(_a["out"]).path_join("%s_felt.jpg" % j[0]), 0.92)
+	print("saved %s_felt" % j[0])
+
+
+## How each dies, with the dust and with what it leaves: five moments, above from the side with a man by, below from the
+## eyes of who killed it, four metres before it. A picture a species. One without a body is shown long after as well.
+func _deaths(j: Array) -> void:
+	var cell := Vector2i(640, 420)
+	var was := _vp.size
+	var fov := _cam.fov
+	for w: String in j[1]:
+		var sp := w.get_slice("@", 0).get_slice(":", 0)
+		var spec := CreatureLibrary.spec_of(sp)
+		var st := MonsterLook.stature(sp)
+		var k := _size_of(w)
+		var h := float(st.get("height", 1.4)) * k
+		var front := maxf(float(st.get("length", 0.8)) * 0.5, float(st.get("radius", 0.4))) * k
+		var takes := float((MonsterLook.clips(sp)["dead"] as Dictionary).get("cycle_s", 1.2))
+		var whens: Array = [0.1, 0.34, 0.54, 0.72, 1.6] if not bool(spec.get("sinks", false)) else [0.1, 0.5, 0.9, 2.0, 24.0 / takes]
+		var sheet := Image.create_empty(cell.x * 5, cell.y * 2, false, Image.FORMAT_RGB8)
+		_vp.size = cell
+		for r in 2:
+			for c in 5:
+				var man := _man() if r == 0 else Node3D.new()
+				if r == 1:
+					_world.add_child(man)
+				man.position = Vector3(front * 1.1 + 1.0, 0.0, -0.6) if r == 0 else Vector3(0.0, 0.0, front + 4.0)
+				var span := maxf(maxf(h * 1.25, 2.2), (front * 2.0 + 4.2) / (float(cell.x) / cell.y))
+				_cam.fov = 24.0 if r == 0 else 70.0
+				if r == 0:
+					_cam.position = Vector3(0.4, span * 0.62, span * 0.5 / tan(deg_to_rad(12.0)) + 1.0)
+					_cam.look_at(Vector3(0.4, span * 0.36, 0.0))
+				else:
+					_cam.position = Vector3(0.0, 1.68, front + 4.0)
+					_cam.look_at(Vector3(0.0, 0.9 if c > 1 else minf(h * 0.6, 3.0), 0.0))
+				var f := _figure(w, "hurt", 0.4)
+				f.rotation.y = PI * 0.5 if r == 0 else 0.0
+				var air := MonsterPresence.new()
+				_world.add_child(air)
+				var left := MonsterRemains.new()
+				_world.add_child(left)
+				if MonsterRemains.kind_of(sp) != "":
+					left.leave(1, sp, Vector3.ZERO, h, 5, func(_p: Vector3) -> float: return 0.0, takes)
+				air.feel(1, sp, "hurt", 0.9, Vector3.ZERO, f.rotation.y, k, 0.02, [man])
+				var ph := 0.0
+				for i in int(float(whens[c]) * takes / 0.02) + 1:
+					ph = minf(1.0, i * 0.02 / takes)
+					air.feel(1, sp, "dead", ph, Vector3.ZERO, f.rotation.y, k, 0.02, [man])
+					air.settle(0.02)
+					left.settle(0.02, {1: 0.0})
+				_show(f, "dead", ph)
+				var im := await _grab()
+				im.convert(Image.FORMAT_RGB8)
+				sheet.blit_rect(im, Rect2i(Vector2i.ZERO, cell), Vector2i(c * cell.x, r * cell.y))
+				_drop(f)
+				_drop(man)
+				_world.remove_child(air)
+				air.free()
+				_world.remove_child(left)
+				left.free()
+		sheet.save_jpg(String(_a["out"]).path_join("death_%s.jpg" % w.replace(":", "_").replace("@", "_")), 0.92)
+		print("saved death_%s" % w)
+	_vp.size = was
+	_cam.fov = fov
 
 
 ## All in a row, a man at the left end, one scale.

@@ -342,6 +342,7 @@ def fire_elemental():
         burn += [{"bone": "tip%d" % i, "ch": "rx", "amp": 11, "k": 3, "at": .2 * i}, {"bone": "tip%d" % i, "ch": "rz", "amp": 12, "k": 2, "at": .3 * i}, {"bone": "lick%d" % i, "ch": "ry", "amp": 12, "k": 2, "at": .15 * i}, {"bone": "tip%d" % i, "ch": "y", "amp": .8, "k": 5, "at": .1 * i}]
     burn += [{"bone": "foot0", "ch": "ry", "amp": 20, "k": 2}, {"bone": "foot1", "ch": "ry", "amp": 30, "k": 2, "at": .2}, {"bone": "foot1", "ch": "x", "amp": .8, "k": 1}]
     element_ends(k, burn, hip, flat=.22)
+    goes_out(k, 40)
     k.look = {"rim": 0}
     return k
 
@@ -403,6 +404,7 @@ def wind_elemental():
     hover(k, 1.4, .8)
     for i, n in enumerate(("whirl0", "whirl1", "whirl2")):
         spin(k, n, (2, -1, 1)[i])
+    goes_out(k, 44)
     k.look = {"rim": .6}
     return k
 
@@ -691,7 +693,8 @@ def wisp(sid, doc, colors, coats, size, shards=False):
     spin(k, "orbit0", 1)
     spin(k, "orbit1", -1)
     gone = {"head": [0, 180, 0, 0, 0, 0], "orbit0": [0, 200, 0, 0, 0, 0]}
-    k.once("dead", [(0, {}), (.25, {"body": [0, 0, 0, 0, 5, 0]}), (1, mix(gone, {"body": [0, 0, 0, 0, -U + 1.4, 0]}), None, 1)], .9)
+    k.once("dead", [(0, {}), (.25, {"body": [0, 0, 0, 0, 5, 0]}), (.7, mix(gone, {"body": [0, 0, 0, 0, -U + 1.4, 0]}), None, 1), (1, mix(gone, {"body": [0, 0, 0, 0, -U - 20, 0]}), None, 1)], 1.2)
+    k.sinks = True                                        # a dead light is out: the last of it goes into the ground
     k.loop("rest", {"body": [0, 0, 0, 0, -U + 5, 0]}, flick, 4.0)
     k.look = {"rim": 0}
     return k

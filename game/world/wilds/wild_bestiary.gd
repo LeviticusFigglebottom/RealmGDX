@@ -14,9 +14,17 @@ const SNEAK_WAKES_M := 4.5            # a sleeper hears him this near when he cr
 var wild: Object = null                # ground_y_at(x, z), is_walkable(pos)
 var centre := Vector3.ZERO
 var wake_m := 15.0
+signal warned(species: String, at: Vector3, how: String)      # it warns him ("warn") or makes its false charge ("charge")
+
 var species := ""
 var lair := ""
 var night_only := false
+var warn: Dictionary = {}              # how this kind warns (monsters/wilds.json `warns`), {} when it comes at once
+var mood := ""                         # "" at peace, "warn", "charge" (a false one), "held", "back", "angry"
+var _mood_t := 0.0                     # how long
+var _mood_d := INF                     # how near he was a step ago
+var _bluffs := 0
+var lone_s := 0.0                      # how long nobody has been near while it was at peace
 var _amble: Dictionary = {}            # uid -> {to: Vector3 cell, wait: float}
 var _heights: Dictionary = {}          # Vector2i cell -> stand y (cells), or -1: the ground does not move
 
@@ -60,6 +68,8 @@ func setup_wild(p_world: Object, name_of: String, bodies: Array, p_centre: Vecto
 			if c is GeometryInstance3D:
 				(c as GeometryInstance3D).visibility_range_end = DRAW_M
 				(c as GeometryInstance3D).layers = 1
+		if lair != "road" and not occupants.is_empty() and LairDress.wanted(String(occupants[0].figure)):      # met on the road it is far from home
+			add_child(LairDress.make(p_world, p_centre, String(occupants[0].figure), p_seed, int(occupants[0].get("coat", 0))))
 
 
 ## The nearest place to stand on the column of `c`, or (-1, -1, -1): the world's ground, unless it is water, a cliff or
@@ -80,6 +90,26 @@ func _stand_at(c: Vector3) -> Vector3i:
 	return Vector3i(col.x, y, col.y)
 
 
+const GroundLean := preload("res://creatures/ground_lean.gd")
+
+## What goes on four legs or lies leans with its hill; what stands on two does not.
+func _on_slope(rec: Dictionary, at: Vector3, clip: String, dt: float) -> Basis:
+	var lies := clip in ["dead", "rest", "sleep", "heap"]
+	var st := MonsterLook.stature(String(rec.figure))
+	if clip == "fly" or not lies and float(st.get("length", 0.0)) < float(st.get("height", 1.0)):
+		return Basis.IDENTITY
+	var w := world_base + at
+	if not rec.has("leans"):
+		rec["leans"] = {}
+	return GroundLean.follow(rec["leans"] as Dictionary, Vector2(w.x, w.z), float(rec.drawn_yaw), float(st.get("height", 1.0)) * float(rec.size_k), lies, dt,
+		func(x: float, z: float) -> float: return float(wild.call(&"ground_y_at", x, z)))
+
+
+func floor_under(p: Vector3) -> float:
+	var y := float(wild.call(&"ground_y_at", p.x, p.z))
+	return y if is_finite(y) and absf(y - p.y) < 1.2 else INF
+
+
 func wake_radius(rec: Dictionary, row: Dictionary) -> float:
 	var sees := maxf(wake_m, float(rec.front_m) * 3.0)       # a great one sees him from further off
 	var asleep := not bool(rec.awake) and String(rec.get("doing", "")) == "rest"
@@ -89,10 +119,133 @@ func wake_radius(rec: Dictionary, row: Dictionary) -> float:
 
 
 func _ai_step(rows: Array, out: Dictionary) -> void:
+	if not warn.is_empty() and mood != "angry":
+		_warn_step(rows)
 	super._ai_step(rows, out)
 	for rec: Dictionary in occupants:
-		if bool(rec.alive) and not bool(rec.awake):
+		if bool(rec.alive) and not bool(rec.awake) and mood == "":
 			_live(rec)
+
+
+## Until it is angry a beast that warns does nothing but what _warn_step tells it.
+func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -> bool:
+	if not warn.is_empty() and mood != "angry":
+		return false
+	return super._step_one(rec, rows, out, may_sense)
+
+
+## One step of the warning, for all of them together. It stands tall and huffs while he is near; who comes on, waits it out or
+## runs is charged, once, and the charge stops short of him; who still does not go is fought. Who backs away is let go at
+## every point before that.
+func _warn_step(rows: Array) -> void:
+	var first := {}
+	for rec: Dictionary in occupants:
+		if not bool(rec.alive):
+			continue
+		if first.is_empty():
+			first = rec
+		if int(rec.hurt_by_slot) >= 0:
+			_turn_on_him()
+			return
+	if first.is_empty():
+		return
+	var row := {}
+	var d := INF
+	for r: Dictionary in rows:
+		var who := r.get("actor") as RigActor
+		if who == null or not is_instance_valid(who) or who.is_down() or bool(r.get("untouchable", false)):
+			continue
+		for rec: Dictionary in occupants:
+			var dd := cell_to_world(rec.cell).distance_to(who.global_position) if bool(rec.alive) else INF
+			if dd < d:
+				d = dd
+				row = r
+	var step := 1.0 / AI_HZ
+	var near := float(warn.get("near_m", 6.0))
+	var sees := float(warn.get("warn_m", 15.0)) * (0.5 if String(row.get("gait", "")) == "sneak" else 1.0)
+	var his := (row.actor as RigActor).global_position if not row.is_empty() else Vector3.INF
+	_mood_t += step
+	match mood:
+		"":
+			if d <= sees:
+				_set_mood("warn")
+				_bluffs = int(warn.get("bluffs", 1))
+				for rec: Dictionary in occupants:
+					rec["from"] = Vector3(rec.cell)
+		"warn":
+			if d > float(warn.get("warn_m", 15.0)) * 1.25:
+				_set_mood("")
+			else:
+				if d > _mood_d + 0.02:
+					_mood_t = maxf(0.0, _mood_t - 2.0 * step)              # he is going: it waits
+				var runs := String(row.get("gait", "")) in ["run", "sprint"] and d < near * 1.8 and absf(d - _mood_d) > 0.2
+				if _mood_t > 1.2 and (d < near or runs or _mood_t > float(warn.get("patience_s", 8.0))):
+					if _bluffs > 0:
+						_bluffs -= 1
+						_set_mood("charge")
+					elif not runs:
+						_turn_on_him()
+						return
+		"charge":
+			var from := Vector3(first.cell)
+			var to := world_to_cell(his) - from if his.is_finite() else Vector3.ZERO
+			to.y = 0.0
+			var left := to.length() * S - float(warn.get("stops_m", 2.6))
+			if left <= 0.05 or _mood_t > 3.5 or not his.is_finite():
+				_set_mood("held")
+			else:
+				first.cell = _move_clamped(first, from, from + to.normalized() * minf(left, float(warn.get("charge_mps", 4.6)) * step) / S)
+				if Vector3(first.cell).distance_to(from) < 0.2:
+					_set_mood("held")                              # something is in its way
+		"held":
+			if _mood_t > 1.4:
+				_set_mood("back")
+		"back":
+			var here := Vector3(first.cell)
+			var home := (first.get("from", here) as Vector3) - here
+			home.y = 0.0
+			if _mood_t > 4.0 or home.length() * S < 0.4 or d > near * 1.3:
+				_set_mood("warn")
+			else:
+				first.cell = _move_clamped(first, here, here + home.normalized() * minf(home.length(), 0.9 * step / S))
+	_mood_d = d
+	lone_s = lone_s + step if mood == "" and d > float(warn.get("warn_m", 15.0)) * 1.25 + 4.0 else 0.0
+	for rec: Dictionary in occupants:
+		if not bool(rec.alive):
+			continue
+		rec["shows"] = _shown(rec, is_same(rec, first))
+		if mood != "" and his.is_finite():
+			_face(rec, his)
+
+
+func _set_mood(to: String) -> void:
+	mood = to
+	_mood_t = 0.0
+	if to == "warn" or to == "charge":
+		warned.emit(species, cell_to_world(occupants[0].cell) if not occupants.is_empty() else centre, to)
+
+
+## The clip a body shows in this mood; the pack stands while its leader charges.
+func _shown(rec: Dictionary, leads: bool) -> String:
+	var c: Dictionary = warn.get("shows", {}) as Dictionary
+	match mood:
+		"warn", "held":
+			return String(c.get(mood, "threat"))
+		"charge":
+			return String(c.get("charge", "charge")) if leads else String(c.get("warn", "threat"))
+		"back":
+			return String(c.get("back", "walk")) if leads else String(c.get("warn", "threat"))
+	return ""
+
+
+## No more warnings: they fight by the same rules as everybody, and go on doing so.
+func _turn_on_him() -> void:
+	mood = "angry"
+	for rec: Dictionary in occupants:
+		rec["shows"] = ""
+		rec["met"] = true
+		if bool(rec.alive):
+			rec.awake = true
 
 
 ## What it does with nobody about.
@@ -122,6 +275,28 @@ func _live(rec: Dictionary) -> void:
 	rec.cell = _move_clamped(rec, before, before + d.normalized() * minf(d.length(), AMBLE_MPS / AI_HZ / S))
 	a.stuck = int(a.get("stuck", 0)) + 1 if Vector3(rec.cell).distance_to(before) < 0.2 else 0
 	rec.yaw = lerp_angle(float(rec.yaw), atan2(d.x, d.z), 0.35)
+
+
+## The one body here stands where and as a beast of the herds stood (BeastHunt): the same place, turn and size.
+func stand_as(at: Vector3, yaw: float, k: float) -> void:
+	var rec: Dictionary = occupants[0]
+	var c := world_to_cell(at)
+	rec.cell = c
+	rec.home = c
+	rec.yaw = yaw
+	rec["drawn_yaw"] = yaw
+	rec.size_k = k
+	rec.coat = 0
+	(rec.ai as MonsterAI).cell_pos = c
+
+
+## It was hurt before it turned on him.
+func hurt_before(by: float, slot: int) -> void:
+	var rec: Dictionary = occupants[0]
+	var ai: MonsterAI = rec.ai
+	ai.hp = maxf(1.0, ai.hp - by)
+	rec.hurt_by_slot = maxi(0, slot)
+	_turn_on_him()
 
 
 ## Metres from `p` to the nearest of them alive (INF when none is).

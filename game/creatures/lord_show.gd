@@ -1,0 +1,117 @@
+class_name LordShow
+extends RefCounted
+## What a lord of a hall shows of his fight: which clip answers to the stroke he is making, and what is left on his body.
+##
+## The rules put two things in his record: `tell`, the shape of the wind-up now on him (`heavy` PARRY, `sweep` NO PARRY,
+## `gaze` LOOK AWAY, "" a plain blow; a named stroke has a clip of its own name), and `turns_s`, how long before it lands
+## a false stroke turns into its other shape (0: it is what it seems). `tell` may already have changed when it has turned.
+## A body made for this has the clips `rear`/`strike`, `rear2`/`strike2`, `blow` (wind-up to 0.5, then the stroke),
+## `feint` and `reel`; any other body is not touched.
+##
+## Its file also says what one takes from it by hand: `trophy` {parts, bone, at: metres in the body's own frame as it lies,
+## low: how high its lowest point is then}, with a coat `taken` (the body without it) and a coat `alone` (it without the body).
+
+
+static func is_lord(spec: Dictionary) -> bool:
+	return spec.has("trophy")
+
+
+## Which clip and how far in it, for `clip` "rear" or "strike" at `phase` (a strike's phase: 0.55 is the landing).
+## `left_s` until it lands, `whole_s` the whole wind-up, `strike_s` the part of it that is drawn as the stroke itself.
+static func stroke(spec: Dictionary, tell: String, turns_s: float, clip: String, phase: float, left_s: float, whole_s: float, strike_s: float) -> Array:
+	var clips := spec.get("clips", {}) as Dictionary
+	var fe := spec.get("feint", {}) as Dictionary
+	if turns_s > 0.0 and not fe.is_empty():
+		var turn := float(fe["turn"])
+		var end := float(fe["end"])
+		if clip == "strike":
+			return [String(fe["hit"]), phase] if fe.has("hit") else ["feint", lerpf(end, 1.0, phase)]
+		if left_s > turns_s:
+			return ["feint", turn * clampf((whole_s - left_s) / maxf(whole_s - turns_s, 0.05), 0.0, 1.0)]
+		return ["feint", lerpf(turn, end, clampf((turns_s - left_s) / maxf(turns_s - strike_s, 0.05), 0.0, 1.0))]
+	match tell:
+		"heavy":
+			return [clip, phase]
+		"sweep":
+			return [clip + "2", phase]
+		"gaze":
+			if clips.has("gaze"):
+				return ["gaze", phase * 0.8 if clip == "rear" else lerpf(0.8, 1.0, phase)]
+	if clips.has("blow"):
+		return ["blow", phase * 0.5 if clip == "rear" else 0.5 + phase * 0.5]
+	return [clip, phase]
+
+
+## How high the blow of that shape comes, metres, for a body `size_k` times its own size (its file's `needs.tall`, measured from
+## the clips); `lies`: a false stroke. 0 when nobody measured it.
+static func blow_height(spec: Dictionary, tell: String, lies: bool, size_k: float) -> float:
+	var tall := (spec.get("needs", {}) as Dictionary).get("tall", {}) as Dictionary
+	var key := "false" if lies else (tell if tell in ["heavy", "sweep", "gaze"] else "plain")
+	return float(tall.get(key, tall.get("plain", 0.0))) * size_k
+
+
+## The shape he strikes in under a roof that is `roof_m` over the ground he stands and strikes on: the one he meant when it goes
+## under it, else his plain blow (it may be parried, guarded and stepped away from, so a phase keeps all three answers), else
+## the lowest he has. Never through the roof. Ask as the wind-up begins and let the rules follow the answer.
+const ROOF_GAP_M := 0.1
+
+static func under_roof(spec: Dictionary, tell: String, lies: bool, size_k: float, roof_m: float) -> String:
+	if blow_height(spec, tell, lies, size_k) + ROOF_GAP_M <= roof_m:
+		return tell
+	if blow_height(spec, "", false, size_k) + ROOF_GAP_M <= roof_m or not (spec.get("needs", {}) as Dictionary).has("tall"):
+		return ""
+	return "sweep" if blow_height(spec, "sweep", false, size_k) < blow_height(spec, "", false, size_k) else ""
+
+
+## A body that loses a limb by its false stroke (`mend` {open}: the clip of that name, up to `open` maimed, from there the
+## limb grows back). While `maimed_s` is above 0 in its record it has no blow with that limb: neither PARRY nor NO PARRY.
+## It stays off as long as he is open, and grows in GROW_S after that; the opening itself is not made longer.
+const GROW_S := 1.0
+
+static func maim(spec: Dictionary, rec: Dictionary, dt: float) -> void:
+	if not spec.has("mend"):
+		return
+	if float(rec.attack_t) >= 0.0 and float(rec.get("turns_s", 0.0)) > 0.0:
+		rec["maimed_s"] = GROW_S
+		rec["maimed_for"] = 0.0
+	elif rec.has("maimed_s"):
+		if float(rec.reel_t) > 0.0:
+			rec["maimed_for"] = float(rec.maimed_for) + dt
+		else:
+			rec["maimed_s"] = float(rec.maimed_s) - dt
+			if float(rec.maimed_s) <= 0.0:
+				rec.erase("maimed_s")
+
+
+## What is shown of it: [clip, phase, whether the coat `stump` is on].
+static func maimed(spec: Dictionary, rec: Dictionary, clip: String, phase: float) -> Array:
+	if not rec.has("maimed_s") or clip in ["feint", "dead"]:
+		return [clip, phase, false]
+	if clip != "stand":
+		return [clip, phase, true]
+	var open := float((spec["mend"] as Dictionary)["open"])
+	if float(rec.reel_t) > 0.0:
+		return ["mend", open * float(rec.maimed_for) / maxf(float(rec.maimed_for) + float(rec.reel_t), 0.05), false]
+	return ["mend", lerpf(open, 1.0, 1.0 - float(rec.maimed_s) / GROW_S), false]
+
+
+## The coat for the `n`th phase of his fight (0, 1, 2), for a body that has coats `second` and `third`.
+static func face(spec: Dictionary, now: int, n: int) -> int:
+	var i := (spec.get("coats", {}) as Dictionary).keys().find(["", "second", "third"][clampi(n, 0, 2)])
+	return i if n > 0 and i >= 0 else now
+
+
+## The coat of a lord's body: whole, without what was taken from it, or only that.
+static func coat(spec: Dictionary, now: int, taken: bool, alone: bool) -> int:
+	if not taken and not alone:
+		return now
+	return maxi(0, (spec.get("coats", {}) as Dictionary).keys().find("alone" if alone else "taken"))
+
+
+## Where the thing lies that is taken by hand, for a body drawn at `at` (its transform): where a hand reaches for it.
+static func trophy_at(spec: Dictionary, at: Transform3D, alone: bool) -> Vector3:
+	var t := spec.get("trophy", {}) as Dictionary
+	if t.is_empty():
+		return at.origin
+	var p := t["at"] as Array
+	return at * Vector3(float(p[0]), float(p[1]) - (float(t["low"]) if alone else 0.0), float(p[2]))

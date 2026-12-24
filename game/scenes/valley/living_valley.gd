@@ -87,6 +87,7 @@ var wilderness_sites: ValleyWildernessSites = null
 var last_wilderness_receipt: Dictionary = {}
 var combat_encounters: ValleyCombatEncounters = null
 var weapon_loadout: WeaponLoadoutController = null
+var carried_light: CarriedLight = null   # the torch or lantern in a hero's off hand: its flame, its fuel
 var valley_gear: ValleyGear = null   # items lane: the slot's things in this scene (ledger -> hands, body, quick bar)
 var weapon_trail_vfx: WeaponTrailVfx = null
 var player_projectiles_root: Node3D = null
@@ -862,6 +863,9 @@ func prepare_for_teardown() -> void:
 	if valley_gear != null and is_instance_valid(valley_gear):
 		valley_gear.free()
 	valley_gear = null
+	if carried_light != null and is_instance_valid(carried_light):
+		carried_light.free()
+	carried_light = null
 	_equipped_world_weapon = null
 	_equipped_world_shield = null
 	_equipped_vm_weapon = null
@@ -3280,6 +3284,8 @@ func interact_candidates() -> Array:
 			"pos": Vector3(hp.x, pos.y, hp.y), "reach": INF, "fixed": true})
 	if valley_gear != null:
 		out.append_array(valley_gear.candidates(pos))
+	if ai_director != null and is_instance_valid(ai_director) and ai_director.hunt != null:
+		out.append_array(ai_director.hunt.candidates(pos))       # a beast brought down, to be dressed
 	var door := FlagonDoor.of(self)
 	if door.on_step(pos):
 		var e := door.entry()
@@ -3423,6 +3429,8 @@ func pick_words(t: Dictionary) -> String:
 			return "[@interact] Talk to %s" % String(t.get("name", "them"))
 		"gear_heap":
 			return "[@interact] Take up %s" % String(t.get("name", "your things"))
+		"beast_down":
+			return ("[@interact] Take the %s alive" if bool(t.get("alive", false)) else "[@interact] Dress the %s") % String(t.get("name", "beast"))
 		"home_chest":
 			return "[@interact] Open your chest"
 		"deeds_board":
@@ -3506,6 +3514,12 @@ func use_interact_target(t: Dictionary) -> bool:
 			return SettlementServices.of(self).use_point(t.get("pt", {}) as Dictionary)
 		"gear_heap":
 			return valley_gear.take_heap(String(t.ref)) > 0
+		"beast_down":
+			var dr: Dictionary = ai_director.hunt.dress(int(t.ref), local_slot, session, pos)
+			if bool(dr.ok) and hud != null:
+				hud.show_toast(String(dr.text))
+			_hud_last_sig = ""
+			return bool(dr.ok)
 		"home_chest":
 			return valley_gear.open_chest(session.active_settlement_id) != null
 		"talk":
@@ -4073,6 +4087,9 @@ func _ensure_gear() -> void:
 		valley_gear = ValleyGear.new()
 		add_child(valley_gear)
 		valley_gear.bind(self, local_slot)
+	if carried_light == null or not is_instance_valid(carried_light):
+		carried_light = CarriedLight.new().bind(self)
+		add_child(carried_light)
 
 
 func action_cycle_weapon_slot(delta: int = 1) -> Dictionary:
@@ -4493,6 +4510,15 @@ func _on_hero_strike(actor: RigActor, t0: float, t1: float, a1: float) -> void:
 	if _active_archetype() == "spell_staff" and not _staff_strikes(actor.fsm):
 		return                          # the staff casts; it strikes only at arm's length or with the Will gone
 	dungeon_fight().on_strike(local_slot, actor, t0, t1, a1)
+	if not _in_dungeon and actor.fsm.swing_id != _beast_swing and ai_director != null and is_instance_valid(ai_director) and ai_director.hunt != null:
+		_beast_swing = actor.fsm.swing_id
+		var sw := dungeon_fight().swing_now(local_slot)        # a beast of the herds is no foe: the blade meets it if it meets no foe
+		if not sw.is_empty():
+			var mv: Dictionary = sw["swing_mv"]
+			ai_director.hunt.melee(actor.global_position, interact_forward(), float(sw["reach"]), float(mv.get("base_damage", 20.0)) * float(mv.get("dmg_mult", 1.0)), local_slot)
+
+
+var _beast_swing := -1
 
 
 func _begin_melee_swing(heavy: bool) -> Dictionary:

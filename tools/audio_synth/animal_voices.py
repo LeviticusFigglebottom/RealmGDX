@@ -452,6 +452,179 @@ def animal_cue(name: str, buf: np.ndarray, rng: np.random.Generator) -> tuple[fl
         add(dry, 0.02, 1.6)
         return -2.0, 0.42, 0.14
 
+    # ---------------------------------------------------------------- the open country (the beasts of the lands)
+    # AU: hardly any echo of their own. A comb's tail holds the last pitch, so a chirp or a hoot rang on like glass between
+    # its notes; out of doors the place gives the echo (game/audio/world/places_voice.gd).
+    if base == "seal_bark":                          # from a rock in the surf: gruff, wet, through a thick neck
+        for i in range(2 + var):
+            hz = 215 * k * (1.0 + 0.05 * math.sin(i * 2.0))
+            add(call(0.33, [(0, hz * 0.85), (0.3, hz * 1.3), (1, hz * 0.8)],
+                     [(0, [(380, 240, 1.0), (900, 380, 0.4), (2100, 700, 0.12)]),
+                      (0.3, [(640, 300, 1.0), (1250, 460, 0.8), (2500, 800, 0.3)]),
+                      (1, [(360, 240, 1.0), (850, 360, 0.3), (2000, 700, 0.08)])],
+                     HUMP, rng, tilt=3.0, breath=0.3, rough_hz=46.0, rough=0.6, jitter=0.03), 0.01 + 0.44 * i, 1.0 - 0.1 * i)
+        return -2.0, 0.5, 0.18
+    if base == "seal_growl":
+        add(call(1.1, [(0, 88), (0.5, 118), (1, 80)], [(0, [(340, 220, 1.0), (880, 360, 0.5), (2100, 700, 0.2)])], SWELL, rng,
+                 tilt=3.0, breath=0.45, rough_hz=29.0, rough=0.7, jitter=0.04))
+        return -2.2, 0.3, 0.1
+    if base == "snake_rattle":                       # some sixty strokes a second on dry horn, up at once and held: go no nearer
+        n = int(2.3 * SR)
+        u = np.arange(n) / n
+        s = np.zeros(n)
+        at, rate = 0.0, 44.0
+        while at < 2.28:
+            i = int(at * SR)
+            m = min(n - i, int(0.014 * SR))
+            s[i:i + m] += np.exp(-np.arange(m) / (0.0031 * SR)) * rng.uniform(0.65, 1.0)
+            rate = min(62.0, rate + 1.3)
+            at += rng.uniform(0.94, 1.06) / rate
+        dry = g.sos_filter(rng.standard_normal(n) * s, 3000.0, 9800.0, order=2)
+        low = g.sos_filter(rng.standard_normal(n) * s, 900.0, 2400.0, order=2)
+        dry = dry / max(1e-9, float(np.max(np.abs(dry)))) + 0.22 * low / max(1e-9, float(np.max(np.abs(low))))
+        add(dry * _line([(0, 0), (0.07, 0.8), (0.3, 1.0), (0.88, 0.95), (1, 0)], u))
+        return -2.2, 0.16, 0.05
+    if base == "adder_hiss":                         # out, long; in, short; out again
+        add(hiss(0.95, 1100, 6200, [(0, 0), (0.12, 0.8), (0.6, 1.0), (1, 0)], rng), 0.01, 1.0)
+        add(hiss(0.3, 800, 3600, SWELL, rng, "pink"), 1.02, 0.35)
+        add(hiss(0.7, 1100, 6200, [(0, 0), (0.15, 1.0), (0.5, 0.7), (1, 0)], rng), 1.36, 0.8)
+        return -2.6, 0.12, 0.04
+    if base == "frog_croak":                         # a bubble of skin: each note a rattle of its own
+        at = 0.01
+        for i in range({1: 4, 2: 3, 3: 6}[var]):
+            hz = 640 * k * rng.uniform(0.97, 1.03)
+            add(call(0.13, [(0, hz * 0.86), (0.6, hz * 1.14), (1, hz * 1.02)], [(0, [(760 * k, 300, 1.0), (1750 * k, 420, 0.75), (3000, 700, 0.12)])],
+                     HUMP, rng, tilt=4.0, breath=0.05, rough_hz=64.0, rough=0.85, jitter=0.01), at, rng.uniform(0.75, 1.0))
+            at += 0.2 + rng.uniform(0.0, 0.05)
+        return -2.6, 0.3, 0.05
+    if base == "toad_trill":                         # AU: one clear note cut into forty a second, held as long as the breath lasts
+        hz = 1340 * k                                # (a toad's trill stands at 1.1 to 1.8 kHz; at 330 Hz it was a door)
+        add(call(1.35 * long_k, [(0, hz * 0.94), (0.15, hz), (1, hz * 1.02)], [(0, [(1400, 420, 1.0), (2800, 700, 0.12)])],
+                 [(0, 0), (0.18, 0.75), (0.85, 1.0), (1, 0)], rng, tilt=14.0, breath=0.04, rough_hz=38.0 * k, rough=0.95, jitter=0.006))
+        return -2.7, 0.3, 0.04
+    if base == "coyote_yip":                         # yaps that trip over each other, and a howl that breaks
+        at = 0.01
+        for i in range(3 + var):
+            add(_bark(rng, (610 + 45 * i) * k, 0.12, 1.35), at, 0.6 + 0.06 * i)
+            at += rng.uniform(0.15, 0.24)
+        add(call(1.45, [(0, 560 * k), (0.16, 1010 * k), (0.42, 900 * k), (0.5, 1160 * k), (0.8, 980 * k), (1, 620 * k)],
+                 [(0, [(620, 300, 1.0), (1500, 420, 0.4), (2900, 700, 0.1)]), (0.3, [(980, 340, 1.0), (1900, 500, 0.6), (3100, 800, 0.2)]),
+                  (1, [(600, 300, 1.0), (1400, 420, 0.3), (2800, 700, 0.05)])],
+                 [(0, 0), (0.12, 1.0), (0.7, 0.85), (1, 0)], rng, tilt=8.0, breath=0.08, shake_hz=7.5, shake=0.02, jitter=0.012), at + 0.04, 1.0)
+        return -2.0, 0.5, 0.09
+    if base == "camel_groan":                        # he complains, with water in his throat
+        add(call(1.75 * long_k, [(0, 104 * k), (0.3, 138 * k), (0.65, 122 * k), (1, 84 * k)],
+                 [(0, [(320, 200, 1.0), (760, 280, 0.35), (2100, 600, 0.08)]), (0.35, [(560, 260, 1.0), (1080, 360, 0.75), (2300, 700, 0.25)]),
+                  (1, [(300, 200, 1.0), (720, 280, 0.3), (2000, 600, 0.04)])],
+                 [(0, 0), (0.18, 0.9), (0.6, 1.0), (1, 0)], rng, tilt=3.0, breath=0.2, rough_hz=16.5, rough=0.62, jitter=0.03))
+        return -2.1, 0.4, 0.14
+    if base == "musk_ox_roar":                       # out of a barrel under a blanket
+        add(call(1.35 * long_k, [(0, 54 * k), (0.3, 74 * k), (0.7, 68 * k), (1, 48 * k)],
+                 [(0, [(230, 160, 1.0), (560, 240, 0.4), (1500, 600, 0.08)]), (0.3, [(330, 200, 1.0), (720, 300, 0.6), (1700, 700, 0.18)]),
+                  (1, [(210, 160, 1.0), (520, 240, 0.25), (1400, 600, 0.04)])],
+                 [(0, 0), (0.2, 1.0), (0.7, 0.8), (1, 0)], rng, tilt=2.6, breath=0.35, rough_hz=24.0, rough=0.6, jitter=0.03))
+        return -1.9, 0.45, 0.16
+    if base == "elephant_rumble":                    # more in the ribs than in the ear
+        add(call(2.7, [(0, 23 * k), (0.35, 31 * k), (0.7, 28 * k), (1, 21 * k)],
+                 [(0, [(105, 90, 1.0), (260, 160, 0.5), (620, 260, 0.16)])], [(0, 0), (0.25, 0.9), (0.7, 1.0), (1, 0)], rng, tilt=1.6, breath=0.1,
+                 jitter=0.02))
+        return -1.9, 0.5, 0.18
+    if base == "elephant_trumpet":                   # breath forced through two metres of trunk
+        add(call(1.35, [(0, 300), (0.14, 470), (0.5, 640), (0.75, 590), (1, 360)],
+                 [(0, [(820, 420, 1.0), (1700, 700, 0.6), (3000, 1100, 0.3)]), (0.4, [(1250, 560, 1.0), (2300, 900, 0.95), (3900, 1300, 0.6)]),
+                  (1, [(760, 420, 1.0), (1600, 700, 0.5), (2900, 1100, 0.15)])],
+                 [(0, 0), (0.1, 0.9), (0.6, 1.0), (1, 0)], rng, tilt=1.2, breath=0.32, rough_hz=41.0, rough=0.5, jitter=0.03))
+        add(_grunt(rng, 62, 0.4, 0.6), 1.36, 0.35)
+        return -1.5, 0.6, 0.22
+    if base == "marten_chatter":
+        at = 0.01
+        for i in range(9):
+            add(_bark(rng, 960 * rng.uniform(0.94, 1.08), 0.06, 1.8), at, rng.uniform(0.7, 1.0))
+            at += rng.uniform(0.075, 0.1)
+        add(call(0.45, [(0, 700), (0.4, 1050), (1, 640)], [(0, [(1500, 600, 1.0), (3000, 900, 0.7)])], HUMP, rng, tilt=4.0, breath=0.4,
+                 rough_hz=70.0, rough=0.6), at + 0.05, 0.8)
+        return -2.3, 0.35, 0.12
+    if base == "otter_chirp":                        # one whistles, where are you
+        for i in range(1 + var):
+            add(_chirp([(0, 2500 * k), (0.45, 3700 * k), (1, 3000 * k)], 0.17, rng), 0.01 + 0.34 * i, 1.0 - 0.12 * i)
+        return -2.7, 0.25, 0.04
+    if base == "squirrel_chatter":                   # it scolds from behind the trunk
+        at = 0.01
+        for i in range(8):
+            add(call(0.05, [(0, 1750), (0.4, 1500), (1, 1050)], [(0, [(1900, 800, 1.0), (3600, 1100, 0.6)])], SNAP, rng, tilt=4.0, breath=0.35,
+                     rough_hz=140.0, rough=0.4), at, rng.uniform(0.6, 1.0))
+            at += rng.uniform(0.085, 0.14)
+        add(call(0.55, [(0, 1450), (0.25, 1850), (1, 1150)], [(0, [(2000, 800, 1.0), (3800, 1100, 0.5)])], HUMP, rng, tilt=5.0, breath=0.3,
+                 rough_hz=95.0, rough=0.6), at + 0.05, 0.9)
+        return -2.6, 0.35, 0.13
+    if base == "swan_call":                          # a short horn through the nose, twice
+        for i, f in enumerate([1.0, 0.86]):
+            add(call(0.38, [(0, 420 * f), (0.3, 560 * f), (1, 470 * f)], [(0, [(900, 300, 1.0), (1750, 420, 0.8), (3100, 800, 0.25)])], HUMP, rng,
+                     tilt=4.0, breath=0.12, rough_hz=52.0, rough=0.25), 0.01 + 0.52 * i, 1.0 - 0.15 * i)
+        return -2.2, 0.35, 0.06
+    if base == "swan_hiss":
+        add(hiss(1.0, 700, 5200, [(0, 0), (0.15, 0.9), (0.6, 1.0), (1, 0)], rng, "pink"))
+        add(_grunt(rng, 150, 0.22, 0.5), 0.92, 0.3)
+        return -2.5, 0.2, 0.07
+    if base == "hedgehog_snuffle":
+        at = 0.01
+        for i in range(9):
+            add(hiss(rng.uniform(0.05, 0.09), 900, 5200, HUMP, rng, "pink"), at, rng.uniform(0.4, 1.0))
+            at += rng.uniform(0.11, 0.2)
+        return -2.9, 0.1, 0.03
+    if base == "monkey_howl":                        # from the top of the tree, for the whole valley
+        at = 0.01
+        for i in range(4):
+            add(call(0.2, [(0, 290 + 40 * i), (0.6, 430 + 60 * i), (1, 340 + 40 * i)], [(0, [(520, 260, 1.0), (1000, 360, 0.6)])], HUMP, rng, tilt=6.0,
+                     breath=0.15), at, 0.5 + 0.13 * i)
+            at += 0.27
+        add(call(0.95, [(0, 480), (0.25, 860), (0.7, 780), (1, 420)], [(0, [(860, 340, 1.0), (1700, 520, 0.7), (3000, 800, 0.25)])], HUMP, rng,
+                 tilt=3.0, breath=0.42, shake_hz=9.0, shake=0.03, rough_hz=38.0, rough=0.6, jitter=0.03), at, 1.0)      # AU: a howler roars, it does not sing
+        return -1.9, 0.5, 0.09
+    if base == "jaguar_saw":                         # a saw in wet wood, in and out
+        at = 0.01
+        for i in range(6):
+            add(call(0.24, [(0, 66), (0.4, 78), (1, 58)], [(0, [(300, 200, 1.0), (820, 360, 0.7), (1900, 800, 0.35)])], HUMP, rng, tilt=2.0,
+                     breath=0.6, rough_hz=30.0, rough=0.7, jitter=0.05), at, 0.6 + 0.4 * math.sin(math.pi * (i + 0.5) / 6))
+            add(hiss(0.13, 500, 2600, HUMP, rng, "pink"), at + 0.25, 0.25)
+            at += 0.42
+        return -2.0, 0.55, 0.2
+    if base == "tapir_whistle":                      # so thin, for so much animal
+        add(_chirp([(0, 1900), (0.3, 3100), (0.55, 2700), (0.75, 3000), (1, 2000)], 0.75, rng), 0.01, 1.0)
+        return -2.8, 0.3, 0.05
+    if base == "gull_cry":
+        for i in range(2 + 2 * (var - 1)):
+            f = (1.0 - 0.05 * i) * k
+            add(call(0.36 if i else 0.62, [(0, 820 * f), (0.25, 1340 * f), (0.7, 1120 * f), (1, 760 * f)],
+                     [(0, [(1500, 460, 1.0), (2700, 700, 0.8), (4200, 1000, 0.3)])], HUMP, rng, tilt=2.5, breath=0.14, rough_hz=70.0, rough=0.2),
+                0.01 + (0.7 if i else 0.0) + 0.42 * max(0, i - 1), 1.0 - 0.09 * i)
+        return -2.0, 0.35, 0.06
+    if base == "owl_hoot":                           # hoo; and after a breath, hu-hu-hoo
+        hz = 345 * k
+        for t0, d, a in ([(0.01, 0.62, 0.9), (1.35, 0.12, 0.5), (1.55, 0.12, 0.6), (1.78, 0.85, 1.0)] if var == 1 else [(0.01, 0.7, 1.0), (1.0, 0.7, 0.75)]):
+            add(call(d, [(0, hz * 0.84), (0.3, hz), (0.7, hz * 0.96), (1, hz * 0.78)],      # AU: it swells up and sinks; held level it was a flute
+                     [(0, [(400, 260, 1.0), (900, 300, 0.05)])], HUMP, rng, tilt=22.0,
+                     breath=0.05, shake_hz=11.0, shake=0.004, shake_amp=0.15 if d > 0.5 else 0.0), t0, a)
+        return -2.6, 0.5, 0.1
+    if base == "hawk_cry":
+        add(call(1.05, [(0, 2100), (0.1, 3050), (0.5, 2800), (1, 1850)], [(0, [(2900, 1100, 1.0), (5200, 1500, 0.5)])], [(0, 0), (0.08, 1.0), (0.6, 0.8), (1, 0)],
+                 rng, tilt=5.0, breath=0.3, rough_hz=88.0, rough=0.45, jitter=0.012))
+        return -2.2, 0.45, 0.08
+    if base == "parrot_squawk":
+        for i in range(3):
+            add(call(0.24, [(0, 880), (0.2, 1500), (1, 940)], [(0, [(1700, 600, 1.0), (3100, 900, 0.9), (4600, 1200, 0.4)])], SNAP, rng, tilt=2.0,
+                     breath=0.3, rough_hz=92.0, rough=0.65, jitter=0.04), 0.01 + 0.31 * i, 1.0 - 0.12 * i)
+        return -2.0, 0.3, 0.05
+    if base == "step_shell":                         # a crab goes sideways over stones
+        g.scatter_grains(buf, 0.004, 0.16, 9, 2200.0, 6800.0, 0.006, 0.8, rng, sharpness=2.2, spread=0.3)
+        return -3.0, 0.08, 0.03
+    if base == "shell_tick":                         # a beetle's joints
+        at = 0.01
+        for i in range(7):
+            g.scatter_grains(buf, at, 0.012, 2, 3000.0, 8200.0, 0.005, rng.uniform(0.5, 1.0), rng, sharpness=2.6, spread=0.1)
+            at += rng.uniform(0.045, 0.13)
+        return -3.0, 0.12, 0.04
+
     # ---------------------------------------------------------------- feet
     if base == "step_cloven":                        # one small split hoof on turf: sheep, goats, pigs, deer
         add(g.impact_thud(0.08, 190.0 * k, 88.0 * k, drive=1.2, noise_mix=0.35, rng=rng), 0.003, 0.9)

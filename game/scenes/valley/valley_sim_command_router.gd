@@ -1049,7 +1049,7 @@ func _consume_ledger_item(slot: int, led: ItemLedger, item_id: int, args: Dictio
 	if it == null:
 		return {"ok": false, "error": "item_not_found"}
 	var kind := String(it.template_kind).strip_edges().to_lower()
-	if not (kind in ["dish", "drink", "potion", "meal", "tonic", "remedy"]) and GearCatalog.use_of(it) != "bind":
+	if not (kind in ["dish", "drink", "potion", "meal", "tonic", "remedy"]) and GearCatalog.use_of(it) != "bind" and not bool(GearCatalog.thing_row(it.base_id).get("burns", false)):
 		return {"ok": false, "error": "item_not_consumable", "kind": kind}
 	var liv_v: Variant = _session.get("livelihoods")
 	var effect: Dictionary = {}

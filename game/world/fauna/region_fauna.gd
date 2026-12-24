@@ -40,6 +40,7 @@ var _hamlets: Array = []               # [Vector2 centre, radius]
 var _carrion := {}                     # cell key -> [group]
 var _kind_keys := {}                   # kind -> small int (the draws' key)
 var _time := {}
+var warmth: RegionWarmth = null         # how warm a place is: a kind with `warm_c` [from, to] lives nowhere else
 
 
 static func load_rules() -> Dictionary:
@@ -58,6 +59,7 @@ func setup(p_design: RegionDesign, p_look: RegionBiomeLook, p_seed: int, p_rules
 	_names = rules.get("names", {}) as Dictionary
 	_biomes = rules.get("biomes", {}) as Dictionary
 	_keep = rules.get("keep", {}) as Dictionary
+	warmth = RegionWarmth.new(design.plan) if design.plan.has("elevation") else null
 	_time = rules.get("time", {}) as Dictionary
 	var ks: Array = kinds.keys()
 	ks.sort()
@@ -103,6 +105,7 @@ func group_shows(g: Dictionary, phase: String, weather: String) -> bool:
 
 # ------------------------------------------------------------------ the blend
 
+## A kind's `rare` (0..1) keeps a sign animal a sign: its share against the others of its land.
 ## The kinds a point can hold: {"ground": {kind: weight}, "flock": {...}, "motes": {...}, "density": d}.
 func mix_at(p: Vector2) -> Dictionary:
 	var out := {"ground": {}, "flock": {}, "motes": {}, "density": 0.0}
@@ -119,7 +122,7 @@ func mix_at(p: Vector2) -> Dictionary:
 			var cls := String((kinds[kind] as Dictionary).get("class", ""))
 			if out.has(cls):
 				var c: Dictionary = out[cls]
-				c[kind] = float(c.get(kind, 0.0)) + float(d[nm])
+				c[kind] = float(c.get(kind, 0.0)) + float(d[nm]) * float((kinds[kind] as Dictionary).get("rare", 1.0))
 	var ws := look.weights_at(pos)
 	var dens := 0.0
 	for id: String in ws:
@@ -133,9 +136,36 @@ func mix_at(p: Vector2) -> Dictionary:
 			var cls := String((kinds[kind] as Dictionary).get("class", ""))
 			if out.has(cls):
 				var c: Dictionary = out[cls]
-				c[kind] = float(c.get(kind, 0.0)) + float(add[kind]) * wv
+				c[kind] = float(c.get(kind, 0.0)) + float(add[kind]) * wv * float((kinds[kind] as Dictionary).get("rare", 1.0))
 	out["density"] = dens
+	for cls: String in ["ground", "flock", "motes"]:
+		var c: Dictionary = out[cls]
+		for kind: String in c.keys():
+			if not in_its_land(kinds[kind] as Dictionary, ws):
+				c.erase(kind)
+	if is_instance_valid(warmth):                     # whatever lands the plan has laid side by side: no elephant on frozen ground
+		var c_here := warmth.at(p)
+		for cls: String in ["ground", "flock", "motes"]:
+			var c: Dictionary = out[cls]
+			for kind: String in c.keys():
+				if not lives_at(kinds[kind] as Dictionary, c_here):
+					c.erase(kind)
 	return out
+
+
+## A kind's `only_in` {land: share}: it is there only where one of these lands has so much of the ground. Sand flies over
+## open dunes, not through the wood at their edge.
+static func in_its_land(kd: Dictionary, ws: Dictionary) -> bool:
+	var need: Dictionary = kd.get("only_in", {}) as Dictionary
+	for id: String in need:
+		if float(ws.get(id, 0.0)) >= float(need[id]):
+			return true
+	return need.is_empty()
+
+
+static func lives_at(kd: Dictionary, c_here: float) -> bool:
+	var w: Array = kd.get("warm_c", []) as Array
+	return w.is_empty() or (c_here >= float(w[0]) and c_here <= float(w[1]))
 
 
 ## Region on, the existing WildlifeHerds asks whether one of its species belongs at a point of the country (data
@@ -242,6 +272,7 @@ func cell_plan(c: Vector2i) -> Array:
 	if _area.grow(cell_m).has_point(centre) and not _bel.encloses(rect):
 		var mix := mix_at(centre)
 		var near := _sites_near(rect.grow(12.0))
+		var wet := FaunaLife.to_water(self, centre) < cell_m * 0.9
 		for ci in CLASSES.size():
 			var cls: String = CLASSES[ci]
 			var chance := float((classes.get(cls, {}) as Dictionary).get("cell_chance", 0.0)) * float(mix["density"])
@@ -256,9 +287,9 @@ func cell_plan(c: Vector2i) -> Array:
 				var ck: Array = cand.keys()
 				ck.sort()
 				for k: String in ck:
-					if ((kinds[k] as Dictionary).get("when", ["day"]) as Array).has(ph) and float(cand[k]) > 0.0:
+					if ((kinds[k] as Dictionary).get("when", ["day"]) as Array).has(ph) and float(cand[k]) > 0.0 and (wet or not FaunaLife.life(kinds[k] as Dictionary).has("home")):
 						names.append(k)
-						ws.append(float(cand[k]))
+						ws.append(float(cand[k]) * (FaunaLife.BY_WATER_K if FaunaLife.life(kinds[k] as Dictionary).has("home") else 1.0))
 				if names.is_empty():
 					continue
 				var i := RealmRng.pick_weighted_index(ws, seed_val, ent, STREAM, ci * 64 + 1 + pi)
@@ -283,9 +314,15 @@ func _group(cls: String, ci: int, kind: String, rect: Rect2, ent: int, key: int,
 	var kk := ci * 64 + 8 + int(_kind_keys.get(kind, 0)) * 4096
 	var cur := RealmRng.Cursor.new(seed_val, ent, STREAM, kk)
 	var spread := float(kd.get("spread_m", 6.0))
+	var home := String(FaunaLife.life(kd).get("home", ""))
 	var centre := Vector2.INF
 	for t in 4:
 		var q := rect.position + Vector2(cur.next_range(0.15, 0.85), cur.next_range(0.15, 0.85)) * cell_m
+		if home != "":
+			centre = FaunaLife.place(self, home, q)
+			if centre != Vector2.INF:
+				break
+			continue
 		if (cls == "ground" and place_ok(q, near)) or (cls != "ground" and air_ok(q, near)):
 			centre = q
 			break
@@ -297,18 +334,31 @@ func _group(cls: String, ci: int, kind: String, rect: Rect2, ent: int, key: int,
 	var g := {"id": key * 256 + ci * 64 + int(_kind_keys.get(kind, 0)), "cls": cls, "kind": kind, "c": centre,
 		"y": design.sample_height(centre.x, centre.y), "u": cur.next_f01(), "dir": cur.next_range(0.0, TAU), "m": []}
 	var mem: Array = g["m"]
+	var apart := float(kd.get("apart_m", 0.0))          # what one takes up, seven tenths of its length: they stand beside, not in each other
 	match cls:
 		"ground":
 			for i in n:
 				var a := cur.next_range(0.0, TAU)
 				var d := cur.next_range(0.0, spread) if i > 0 else 0.0
-				var p := centre + Vector2(cos(a), sin(a)) * d
+				var p := _clear_of(mem, centre, Vector2(cos(a), sin(a)), d, apart)
 				var yaw := cur.next_range(0.0, TAU)
 				var s := cur.next_range(float(sc[0]), float(sc[1]))
 				var ph := cur.next_f01()
-				if i > 0 and not place_ok(p, near):
+				if i > 0 and not (place_ok(p, near) if home == "" else air_ok(p, near) and (home != "water" or FaunaLife.depth(self, p) >= FaunaLife.DEEP_M)):
 					continue
 				mem.append({"p": p, "yaw": yaw, "s": s, "ph": ph})
+			if not mem.is_empty() and not FaunaLife.life(kd).is_empty():
+				if home != "":
+					g["water"] = design.water_at(centre.x, centre.y)
+				g["drink"] = FaunaLife.drink_at(self, kd, centre)
+				var kids := FaunaLife.young_n(kd, cur.next_f01(), cur.next_f01())
+				for k in kids:                         # close by the first of the grown ones
+					var a3 := cur.next_range(0.0, TAU)
+					var d3 := cur.next_range(0.6, 1.8)
+					var yaw3 := cur.next_range(0.0, TAU)
+					var ph3 := cur.next_f01()
+					mem.append({"p": _clear_of(mem, centre, Vector2(cos(a3), sin(a3)), d3, apart * 0.7), "yaw": yaw3, "s": 1.0, "ph": ph3, "kid": true})
+				g["kids"] = kids
 		"flock":
 			var rr: Array = kd.get("radius_m", [10.0, 20.0]) as Array
 			var al: Array = kd.get("alt_m", [8.0, 16.0]) as Array
@@ -328,6 +378,23 @@ func _group(cls: String, ci: int, kind: String, rect: Rect2, ent: int, key: int,
 	if mem.is_empty():
 		return {}
 	return g
+
+
+## The first place outward from `d` along `way` that is `apart` from everybody already there.
+static func _clear_of(mem: Array, centre: Vector2, way: Vector2, d: float, apart: float) -> Vector2:
+	var p := centre + way * d
+	if apart <= 0.0:
+		return p
+	for step in 24:
+		var free := true
+		for m: Dictionary in mem:
+			if (m["p"] as Vector2).distance_to(p) < apart:
+				free = false
+				break
+		if free:
+			break
+		p += way * apart * 0.25
+	return p
 
 
 ## The ground a flock keeps above (design heights; planned with the cell): a circling flock's highest ground under
