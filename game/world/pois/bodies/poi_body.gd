@@ -15,11 +15,16 @@ const LANES: Array[String] = ["y", "sk", "w", "ct", "dg", "db", "cr", "u"]
 const S := PoiCanvas.S
 const FAR := 4                           # a far cell is this many voxels (0.5 m)
 const RELIEF := 17                       # the ground under a body is read at so many points a side
-const BANK_M := 3.0                       # an earth bank from a level floor down to the land reaches at the most this far out
-const RELIEF_PAST_M := 3.0               # ... this far past its half extents
+const BANK_M := 6.0                       # an earth bank from a level floor down to the land reaches at the most this far out
+const RELIEF_PAST_M := 6.0               # ... this far past its half extents
 const DEEP_MIN_M := 1.0                  # foundations go this far under the floor (worldgen: a plot's edge may fall by as much)
 const DEEP_MAX_M := 6.0
 const DID_DAYS := 8                      # what was done here is seen for so many days
+const EARTH: Array[String] = ["ground", "soil", "path", "sand", "ash", "char", "snow", "moss", "stain", "accent"]      # what lies on the ground
+const SHIFTS := 8
+const SHIFT_M := 6.0
+const FRAY := 7                          # a ground patch frays out over so many voxels
+const CROSSINGS: Array[String] = ["bridge", "channel"]      # these stand only where worldgen laid them, with a bank at either end
 const LAYS: Array[String] = ["level", "open"]
 const MOTIONS: Array[String] = ["still", "wind", "turn", "sway", "bob", "toll", "gate", "flow"]
 const WHENS: Array[String] = ["always", "day", "night", "work"]
@@ -116,6 +121,10 @@ static func keep_of(kind: String, lie: Dictionary, at: Vector2, way := PackedVec
 		var u := float(i) / float(maxi(n - 1, 1)) * 2.0 - 1.0 if n > 1 else 0.0
 		var q := mid + turn(Vector2(u * (half.x - r), 0.0) if half.x > half.y else Vector2(0.0, u * (half.y - r)), yaw)
 		clear.append(Vector3(q.x, q.y, r + 1.0))
+	var c := r * 0.35                                        # ... and its four corners, which no round ground within it reaches
+	for s: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+		var q := mid + turn(s * (half - Vector2(c, c)), yaw)
+		clear.append(Vector3(q.x, q.y, c * 1.42 + 0.5))
 	clear.append(Vector3(at.x, at.y, 2.5))
 	for w in way:
 		clear.append(Vector3(w.x, w.y, 2.0))
@@ -139,9 +148,13 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 	var open := String(row(kind).get("lay", "level")) == "open"
 	var best := {}
 	var best_s := INF
-	for k in 16:
-		var yaw := TAU * float(k) / 16.0
+	for k in 16 * (1 + SHIFTS):                                  # no way it can face is clear: a few steps aside, still within its call
+		if k == 16 and bool(best["clear"]):
+			break
+		var yaw := TAU * float(k % 16) / 16.0
 		var mid := at - turn(spot, yaw)
+		if k >= 16:
+			mid += Vector2.from_angle(TAU * float(k / 16 - 1) / float(SHIFTS)) * SHIFT_M
 		var lo := INF
 		var hi := -INF
 		var s := 0.0
@@ -154,10 +167,15 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 				lo = minf(lo, h)
 				hi = maxf(hi, h)
 				hs.append(h)
-				if t.road_edge(q.x, q.y) < 0.5 or t.river_edge(q.x, q.y) < 1.0 or not t.building_clear(q.x, q.y):
-					s += 40.0
-					clear = false
+		var way := crossed(t, mid, half, yaw)                    # a road, water, a house
+		if way > 0:
+			s += 40.0 * float(way)
+			clear = false
+		if t.taken(mid, half, yaw):                             # a hamlet's plots, a set piece, a mouth
+			s += 400.0
+			clear = false
 		s += (hi - lo) * (1.0 if open else 4.0)
+		s += 3.0 if k >= 16 else 0.0
 		s -= clampf(t.road_edge(mid.x, mid.y) - t.road_edge(at.x, at.y), -6.0, 6.0) * 0.15      # its back is to the wild
 		if s < best_s - 0.0001:
 			best_s = s
@@ -175,6 +193,36 @@ static func floor_of(hs: PackedFloat32Array) -> float:
 	var all := hs.duplicate()
 	all.sort()
 	return maxf(top, all[15])
+
+
+## At how many points of its ground, no further apart than a lane is wide, a road, water or a house lies.
+static func crossed(t: WildPlaces.Terrain, mid: Vector2, half: Vector2, yaw: float) -> int:
+	var far := half.length() + 1.0
+	if t.road_edge(mid.x, mid.y) > far and t.river_edge(mid.x, mid.y) > far and far < 8.0:
+		return 0
+	var nx := maxi(int(ceil(half.x * 2.0 / 2.5)), 2)
+	var nz := maxi(int(ceil(half.y * 2.0 / 2.5)), 2)
+	var roads := t.road_edge(mid.x, mid.y) <= far
+	var rivers := t.river_edge(mid.x, mid.y) <= far
+	var n := 0
+	for j in nz + 1:
+		for i in nx + 1:
+			var q := mid + turn(Vector2((float(i) / float(nx) * 2.0 - 1.0) * half.x, (float(j) / float(nz) * 2.0 - 1.0) * half.y), yaw)
+			if (roads and t.road_edge(q.x, q.y) < 0.5) or (rivers and t.river_edge(q.x, q.y) < 1.0) or ((i % 3 == 0 and j % 3 == 0) and not t.building_clear(q.x, q.y)):
+				n += 1
+	return n
+
+
+static func corners(mid: Vector2, half: Vector2, yaw: float) -> PackedVector2Array:
+	return PackedVector2Array([mid + turn(Vector2(-half.x, -half.y), yaw), mid + turn(Vector2(half.x, -half.y), yaw), mid + turn(half, yaw), mid + turn(Vector2(-half.x, half.y), yaw)])
+
+
+## How far a point lies from a box's sides.
+static func box_dist(box: PackedVector2Array, p: Vector2) -> float:
+	var d := INF
+	for i in box.size():
+		d = minf(d, Geometry2D.get_closest_point_to_segment(p, box[i], box[(i + 1) % box.size()]).distance_to(p))
+	return d
 
 
 ## The ground worldgen laid for a place while it designed the country (PLACES_GROUND.md: `ground` of a row of RegionDesign.places), or {}.
@@ -318,8 +366,11 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 		lo = minf(lo, v)
 		hi = maxf(hi, v)
 	var deep := clampf(maxf(DEEP_MIN_M, float(r.get("deep", 0.0))) - lo, DEEP_MIN_M, DEEP_MAX_M + float(r.get("deep", 0.0)))
-	var bank := clampf(-lo * 1.7, 0.0, BANK_M) if not open and lo < -0.2 else 0.0
+	var bank := clampf(-lo * 1.7, 0.0, BANK_M) if not open and lo < -0.2 and String(r.get("ground", "level")) not in CROSSINGS else 0.0
 	var c := PoiCanvas.new(style, half_of(kind) + Vector2.ONE * bank, float(r.get("height", 6.0)) + (hi if open else 0.0), deep, int(spec["seed"]), String(spec["state"]), String(spec["gore"]))
+	c.coursed = true
+	c.traits = c.traits.duplicate()
+	c.traits["snow_cap"] = 0.0                                   # the overworld's own material lays the snow, by land and weather
 	c.half = half_of(kind)                                       # what the kind may use; the rest is for the bank
 	var land := PackedInt32Array()
 	if not g.is_empty():
@@ -335,11 +386,15 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 		PoiSetpieceGrammar._state_pass(c, spec)
 	if "land" in passes:
 		PoiSetpieceGrammar._biome_pass(c, spec)
+	if bool(r.get("fray", true)):
+		_fray(c, land, open)
 	_found(c, land, open)
 	if bank > 0.0:
 		_bank(c, land)
 	c.clear_border()
 	c.sweep_floaters(land)
+	if bool(spec.get("only_canvas", false)):                      # what a test needs of twenty builds
+		return {"kind": kind, "canvas": c, "hooks": c.hooks}
 	var out := _shape(c, visuals, Vector3(-c.cx, -c.gy, -c.cz))
 	out.merge({"kind": kind, "state": String(spec["state"]), "band": int(spec["band"]), "marks": spec["marks"], "lights": c.lights, "flames": c.flames, "hooks": c.hooks, "floaters": c.removed_floaters, "counts": c.counts,
 		"sdigest": c.structure_digest(), "vdigest": c.voxel_digest(), "tall": float(c.sy - c.gy) * S, "size": Vector3(c.sx, c.sy, c.sz) * S, "parts": []})
@@ -384,6 +439,48 @@ static func _found(c: PoiCanvas, land: PackedInt32Array, open: bool) -> void:
 				c.vol.fill_column(i, k, to, y - 1, v)
 
 
+## No rug under a place: earth, sand, ash or turf a kind laid no more than two voxels high thins out toward its rim, by patches, till the
+## land's own cover is all there is. What stands on it, and the ground under it, stays.
+static func _fray(c: PoiCanvas, land: PackedInt32Array, open: bool) -> void:
+	var n := c.sx * c.sz
+	var earth := {}
+	for role: String in EARTH:
+		for id_v: int in c.ids(role):
+			earth[id_v] = true
+	var flat := PackedByteArray()                                # 0 nothing here, 1 a patch, 2 something that stands
+	flat.resize(n)
+	for k in range(PoiCanvas.BORDER, c.sz - PoiCanvas.BORDER):
+		for i in range(PoiCanvas.BORDER, c.sx - PoiCanvas.BORDER):
+			var at := i + k * c.sx
+			var t := c.vol.get_column_top(i, k)
+			if t < 0:
+				continue
+			var l := (land[at] if open and not land.is_empty() else c.gy)
+			flat[at] = 1 if t <= l + 1 and earth.has(c.vol.get_voxel(i, t, k)) else 2
+	var rim := PackedInt32Array()
+	for k in range(PoiCanvas.BORDER, c.sz - PoiCanvas.BORDER):
+		for i in range(PoiCanvas.BORDER, c.sx - PoiCanvas.BORDER):
+			var at := i + k * c.sx
+			if flat[at] == 1 and (flat[at - 1] == 0 or flat[at + 1] == 0 or flat[at - c.sx] == 0 or flat[at + c.sx] == 0):
+				rim.append(at)
+	var seen := PackedByteArray()
+	seen.resize(n)
+	for at in rim:
+		seen[at] = 1
+	for d in FRAY:
+		var next := PackedInt32Array()
+		for at in rim:
+			var i := at % c.sx
+			var k := at / c.sx
+			if VoxelVolume.value_noise(float(i) / 3.5, float(k) / 3.5, c.seed_v + 303) * 0.7 + c.h(i, k, 57) * 0.3 > (float(d) + 0.5) / float(FRAY):
+				c.vol.fill_column(i, k, 0, c.vol.get_column_top(i, k), 0)
+			for q: int in [1, -1, c.sx, -c.sx]:
+				if flat[at + q] == 1 and seen[at + q] == 0:
+					seen[at + q] = 1
+					next.append(at + q)
+		rim = next
+
+
 ## Earth heaped against a level floor all round, one voxel down for one and a half out, till it meets the land: wherever he comes from he
 ## walks up. Only over columns where the kind drew nothing (its pits and pools stay).
 static func _bank(c: PoiCanvas, land: PackedInt32Array) -> void:
@@ -392,10 +489,16 @@ static func _bank(c: PoiCanvas, land: PackedInt32Array) -> void:
 	seen.resize(c.sx * c.sz)
 	for k in range(PoiCanvas.BORDER, c.sz - PoiCanvas.BORDER):
 		for i in range(PoiCanvas.BORDER, c.sx - PoiCanvas.BORDER):
-			if c.vol.get_column_top(i, k) >= 0:
+			if c.vol.get_column_top(i, k) < 0:
+				continue
+			if c.vol.get_voxel(i, c.gy - 1, k) != 0:
 				seen[i + k * c.sx] = 1
-				if c.vol.get_voxel(i, c.gy - 1, k) != 0:
-					from.append(i + k * c.sx)
+				from.append(i + k * c.sx)
+				continue
+			for down: int in [0, 2, 3, 6, 10, 16, 24]:       # a pit, a pool; what is only overhead (an eave, a bough) lets the bank through
+				if c.gy - down > 0 and c.vol.get_voxel(i, c.gy - down, k) != 0:
+					seen[i + k * c.sx] = 1
+					break
 	var d := 0
 	while not from.is_empty() and d < int((BANK_M + 1.0) * PoiCanvas.INV):
 		d += 1
