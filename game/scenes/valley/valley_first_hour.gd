@@ -538,6 +538,20 @@ func _card_tells_goal() -> bool:
 	return String(_QuestGoal.tracked(host, slot).get("quest_kind", "")) == OrientationLine.QUEST_KIND
 
 
+## "A Land at War" (experiences.json, `war`): until he has put his hand to a roll the goal is the man who calls for hands
+## (QA V10: the board and the Flagon it named know of no war). "" in every other journey, and where no banner is at war.
+static func war_goal(p_host: Node, slot: int) -> String:
+	var s: Variant = p_host.get(&"session")
+	var j: Variant = (s as Object).get(&"journey") if s != null else null
+	var ex: Variant = (j as Dictionary).get("experience", {}) if j is Dictionary else {}
+	if not (ex is Dictionary) or String((ex as Dictionary).get("id", "")) != "war":
+		return ""
+	var sv := ValleyService.of(p_host)
+	if String(sv.state(slot).get("status", "")) != "" or not sv.banners().any(func(b: Dictionary) -> bool: return ValleyService.calls_to(b) != ""):
+		return ""
+	return UiPanelModel.shared_strings().tr_key("hud.goal.war", {"who": sv.serjeant_name()})
+
+
 ## The goal line: the quest he tracks in the journal, the guided road's step in its own words; else the road's step,
 ## else the first active quest, else what anyone can do in town. The compass follows the same choice (QuestGoal.tracked).
 func goal() -> String:
@@ -557,6 +571,8 @@ func goal() -> String:
 				obj = String(e.get("title", "")).strip_edges()
 			if obj != "" and (g == "" or String(e.get("quest_id", "")) == pin):
 				g = obj
+	if g == "":
+		g = war_goal(host, slot)
 	if g == "":
 		g = UiPanelModel.shared_strings().tr_key("hud.goal.free")
 	var cap := int((_r("goal", {}) as Dictionary).get("max_chars", 96))
