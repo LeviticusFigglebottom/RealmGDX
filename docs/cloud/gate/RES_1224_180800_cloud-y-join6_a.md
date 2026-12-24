@@ -7,5 +7,7 @@ taken by Y itself, 18:28 UTC (its own box, one suite at a time); 180801 (b) stay
 | test_wild_places_reach | green, 9/9 |
 | test_wild_places_change | green, 10/10 |
 | test_wild_places_journey | green, 13/13 |
+| test_wild_evenings_journey | green, 20/20 |
+| test_wild_evenings_journey_2 | green, 20/20 |
 
-Still to come: evenings 1 to 3, road_party, encounter_save, country_nests, country_places, scenic_reach, scenic_stand, onward_villages, stories_journey, wayside_journey.
+Still to come: evenings 3 (running), road_party, encounter_save, country_nests, country_places, scenic_reach, scenic_stand, onward_villages, stories_journey, wayside_journey.
