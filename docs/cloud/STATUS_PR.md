@@ -2,10 +2,15 @@
 
 **2026-12-24 00:58 UTC: new session started (fresh account).** Carrying on from HANDOFF 23 Dec: `dark` and `wide` to be run and proved, on `cloud-pr-join5` (past + next5); then the gate, then the second blind reading.
 
-## 24 December, 01:30 UTC
-**One branch holds everything of this lane now: `claude/cloud-pr-six`** = past (kin, take over anyone, Free Cities) + Z's next5 e8bf19df0 + `dark` + `wide` + `blind`. In work, NOT READY.
+## 24 December, 02:25 UTC
+**One branch holds everything of this lane now: `claude/cloud-pr-six`** = past (kin, take over anyone, Free Cities) + `dark` + `wide` + `blind`, on Z's next6 2f63e23b4 (Z's word: it goes into next6). In work, NOT READY.
 - **The missed probe of shattered_provinces in U's soak (run UA): noise, no cause.** Seeds 1 to 100, year 100: the fire's shift of effective realms is +2.03 standard errors on seeds 1 to 10 (as U had it) and +0.74 on all hundred (paired by seed t = 0.89); of ten blocks of ten seeds only the first misses anything. The player's shift of the top share: +1.24. Row UB in `docs/WORLD_VITALITY.md` on the branch. Nothing changed for it.
-- **`dark` and `wide` had never been run, and `wide` did not load** (a missing preload, a function name the engine keeps for itself). Mended; their three suites run now for the first time.
+- **`dark` and `wide` had never been run, and `wide` did not load.** They run now. What playing them showed, mended on the branch:
+  - the arrow to the Vault led nowhere: he is sent to the signpost, and E there only drew roads on the map; the road itself opened with F7, which nobody tells him. The post opens the travel page now for him who knows of a way down along these roads;
+  - the torch could not be lit when the hounds were on him: in a fight the key offered nothing. It offers the torch now;
+  - a notice with a number in it (the pay) broke the sentence filler of the stories.
+- **Dark Age begins in a small town at last** (seed 11: 369 people where the largest has 2,852), three of five stalls bare, two measures of grain to a stranger, and after dark two hounds come from 61 m off, after a warning.
+- `chronicle_ci` on the branch: every gate but one passes, goldens too; the one (`config_fuzz`, a scratch folder test) is red on next6 without my work and told to Z.
 
 ## HANDOFF 23 Dec
 
