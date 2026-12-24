@@ -163,6 +163,7 @@ var _torn_down := false
 ## {interior, minute (the valley's minute of the day), place (the settlement's name)}. Empty for `--scene inn` and F7.
 var interior_entry: Dictionary = {}
 var _interior_start_tick := -1
+var road_minute := -1                 # lane N: the minute of the day a traveller by the signpost's road comes in (-1: none)
 ## inn-purse: on a door entry, the journey's purse and satchel (JourneyPurse.capture: {slot, coin_cp, ledger}); the
 ## scene's ledger slot and the player's Person take them in (InnJourneyPurse). Empty for `--scene inn` and F7.
 var interior_purse: Dictionary = {}
@@ -649,6 +650,7 @@ func prepare_for_teardown() -> void:
 
 ## Optional launcher hook to apply session configuration (e.g. saves_root / world_id) before _ready().
 func apply_session_config(cfg: Dictionary) -> void:
+	road_minute = int(cfg.get("road_minute", -1))
 	if cfg.has("saves_root") and String(cfg["saves_root"]).strip_edges() != "":
 		saves_root = String(cfg["saves_root"]).strip_edges()
 	if cfg.has("world_id"):
@@ -3166,8 +3168,8 @@ func _lodge_in_the_town() -> void:
 func _sync_interior_clock() -> void:
 	if bubble == null or bubble.store == null:
 		return
-	if is_interior():
-		var want := int(interior_entry.get("minute", -1))
+	if is_interior() or road_minute >= 0:
+		var want := int(interior_entry.get("minute", -1)) if is_interior() else road_minute
 		if want >= 0:
 			var delta := posmod(want - posmod(int(bubble.store.tick), 1440), 1440)
 			if delta > 0:

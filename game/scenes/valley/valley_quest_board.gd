@@ -89,6 +89,7 @@ func on_sync(q_sync: Dictionary) -> void:
 		density.sync_valley_from_chronicle(session.chronicle, 5, AwayTown.home_of(session))   # a save from before the home was among them
 	if density != null:
 		density.kind_lean = TownWorld.board_lean(TownWorld.of_session(session))
+		density.keeper = EnteringLog.of(session).holds     # cloud Y: a town's real trouble is not this clock's to settle
 		for slot: int in session.quest_log.slot_ids():
 			_ensure_density_slot(slot)
 		var guard := 0

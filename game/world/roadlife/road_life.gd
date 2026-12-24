@@ -58,6 +58,8 @@ var _card: InteractionCardPresenter = null
 var _card_slot := -1
 var _talk: Dictionary = {}           # the party on the card
 var _talk_mode := ""
+var held_sid := ""                    # lane N waking: the party standing over a sleeper stops while he answers it
+var _no_card := false                # answer(): the words come back, this lane's own card stays shut
 var _home_vox := Vector2.ZERO
 var _home_sid := 0
 var _names_by_sid: Dictionary = {}
@@ -126,7 +128,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	var halt_m := float(_talk_doc().get("halt_m", 3.0))
 	for p: Dictionary in _near:
 		var sid := String(p["sid"])
-		var talking := not _talk.is_empty() and String(_talk.get("sid", "")) == sid and _card_open()
+		var talking := (not _talk.is_empty() and String(_talk.get("sid", "")) == sid and _card_open()) or (held_sid != "" and sid == held_sid)
 		var bp := _body_pos(p)
 		var blocked := Vector2(bp.x - pos.x, bp.z - pos.z).length() < halt_m and String(p.get("state", "")) == "moving"
 		if talking or blocked:
@@ -155,7 +157,8 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 
 ## The parties within `radius_m` of `pos`: [{id, sid, kind, pos, from, to, state, road, s, heading, people, names,
 ## ...}] (RoadParties records with their place in the world).
-func parties_near(lv: Node, pos: Vector3, radius_m: float) -> Array:
+## `at`: the valley minute asked for (now by default): the model answers for later tonight as it does for now (lane N waking).
+func parties_near(lv: Node, pos: Vector3, radius_m: float, at := -INF) -> Array:
 	_ensure_roads(lv)
 	var out: Array = []
 	var d := RoadLifeMix.doc()
@@ -167,7 +170,7 @@ func parties_near(lv: Node, pos: Vector3, radius_m: float) -> Array:
 		var bb: Rect2 = r["bbox"]
 		if not bb.grow(radius_m).has_point(p2):
 			continue
-		for p_v: Variant in RoadParties.parties_on(d, r, ctx_for(lv, r)):
+		for p_v: Variant in RoadParties.parties_on(d, r, ctx_for(lv, r, at)):
 			var p: Dictionary = p_v
 			_world_place(lv, r, p)
 			var pp: Vector3 = p["pos"]
@@ -193,11 +196,11 @@ func danger_on_road(lv: Node, pos: Vector3) -> float:
 
 
 ## The model's inputs for one road now.
-func ctx_for(lv: Node, r: Dictionary) -> Dictionary:
+func ctx_for(lv: Node, r: Dictionary, at := -INF) -> Dictionary:
 	var s: Object = lv.get(&"session")
 	var slot := _slot(lv)
 	var log := RoadLifeLog.of(s)
-	var T := now_min(lv)
+	var T := at if at > -INF else now_min(lv)
 	var fled: Dictionary = {}
 	var fl: Dictionary = log.slot(slot)["fled"]
 	for sid: String in fl.keys():
@@ -706,7 +709,37 @@ func open_card(lv: Node, p: Dictionary) -> Dictionary:
 	return _present_talk(lv, fill(body, v))
 
 
+## Lane N waking (docs/cloud/n/reach/waking.md): the party `p` answered on another system's card: "news", "help" or
+## "threaten", with all that the choice does here (purse, standing, the law, memory, flight). Returns choose()'s record.
+func answer(lv: Node, p: Dictionary, choice_id: String) -> Dictionary:
+	if not (choice_id in ["news", "help", "threaten"]) or _card_open():
+		return {"ok": false, "error": "not here"}
+	_talk = p
+	_talk_mode = "talk"
+	_no_card = true
+	var out := choose(lv, choice_id)
+	_no_card = false
+	_talk = {}
+	return out
+
+
+## Lane N waking: the party `p` is no longer on the road (it stands on the field as fighters): its saved delta lies past
+## the road's end.
+func off_the_road(lv: Node, p: Dictionary) -> void:
+	RoadLifeLog.of(lv.get(&"session")).set_fled(_slot(lv), String(p["sid"]), {"road": String(p["road"]), "t": now_min(lv), "s": -1.0e6, "heading": -1.0})
+	_near = _near.filter(func(q: Dictionary) -> bool: return String(q["sid"]) != String(p["sid"]))
+
+
+## Lane N waking: the world's facts and the Chronicle's parties are read again now (after hours that passed at once).
+func read_now(lv: Node, pos: Vector3) -> void:
+	_ensure_roads(lv)
+	_facts_t = _real_t
+	_read_world(lv, pos, now_min(lv))
+
+
 func _present_talk(lv: Node, body: String) -> Dictionary:
+	if _no_card:
+		return {}
 	var slot := _slot(lv)
 	var p := _talk
 	var td := _talk_doc()
@@ -1096,6 +1129,8 @@ static func _places_doc() -> Dictionary:
 
 
 func _toast(lv: Node, text: String) -> void:
+	if _no_card:
+		return
 	if text == "":
 		return
 	var hud: Variant = lv.get(&"hud")

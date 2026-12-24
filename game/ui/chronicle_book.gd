@@ -173,6 +173,22 @@ static func build_book_data(chronicle: Object, settlement_id: int, player_slot: 
 			break
 		annals.append(e)
 
+	# What the land itself still tells of (a stone, a field: ValleyMemory sets it on the Chronicle) stands in the book whatever its age.
+	for kv: Variant in chronicle.get_meta(&"kept_events", []):
+		var ki := int((kv as Array)[0])
+		if ki < 0 or ki >= all_events.size():
+			continue
+		var kept_ev: Dictionary = all_events[ki]
+		var row_k := {}
+		for e in annals:
+			if int(e["id"]) == int(kept_ev.get("id", -1)):
+				row_k = e
+		if row_k.is_empty():
+			row_k = _decorate_event(kept_ev, view, setl_names, bool(view.worldline(int(kept_ev.get("id", 0)))))
+			annals.append(row_k)
+		row_k["kept"] = String((kv as Array)[1])
+		row_k["index"] = ki
+
 	# Chapter 2: Local Ledger (8-good live prices, supply/famine indicators, active caravans)
 	var price_board: Dictionary = view.prices(settlement_id)
 	var goods_rows: Array[Dictionary] = []
@@ -444,6 +460,17 @@ func set_page(page_idx: int, player_slot: int = -1) -> void:
 	_save_bookmark(slot)
 	if _ui_built:
 		_render_ui()
+
+
+## Turns to the leaf of the annals on which a kept event stands (its index in the Chronicle's log). False when it is not in the book.
+func show_event(index: int) -> bool:
+	var annals: Array = (book_data.get("chapters", {}) as Dictionary).get("annals", [])
+	for i in annals.size():
+		if int((annals[i] as Dictionary).get("index", -1)) == index:
+			set_chapter(0)
+			set_page(int(float(i) / float(ITEMS_PER_PAGE["annals"])))
+			return true
+	return false
 
 
 ## Lane b-pad: the shoulder buttons (menu_tab_prev / menu_tab_next) step the chapter ribbons, wrapping.
@@ -905,7 +932,7 @@ func _entry(head: String, body: String, under: Array = [], mark := "") -> void:
 		h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		vb.add_child(h)
 	var b := Label.new()
-	b.text = _ChronicleFormat.capitalize_first(body)
+	b.text = VoiceWords.say(_ChronicleFormat.capitalize_first(body))
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vb.add_child(b)
@@ -914,7 +941,7 @@ func _entry(head: String, body: String, under: Array = [], mark := "") -> void:
 			continue
 		var l := Label.new()
 		l.theme_type_variation = &"SubtitleLabel"
-		l.text = String(u)
+		l.text = VoiceWords.say(String(u))
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		vb.add_child(l)
@@ -947,7 +974,7 @@ func _render_annals(items: Array) -> void:
 		var place_nm := String(e.get("place_name", ""))
 		if place_nm != "" and place_nm != here:
 			head += " · " + place_nm
-		var mark := _ScreenWords.w("screen.annals.your_doing") if bool(e.get("worldline", false)) else ""
+		var mark := _ScreenWords.w("screen.annals.your_doing") if bool(e.get("worldline", false)) else String(e.get("kept", ""))
 		if not h.is_empty() and not asking_why:
 			_entry(head, String(e["told"]), [_Words.dated(String(e["under"]))], mark)
 			continue

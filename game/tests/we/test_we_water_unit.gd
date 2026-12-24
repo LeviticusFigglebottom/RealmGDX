@@ -104,6 +104,7 @@ func _horse(rg: RegionPager, page: Rect2) -> void:
 		bank.flood = WeatherActs.river_word(r) == &"flood"
 		var at := 0
 		var over := 0
+		var slipped := 0
 		var caught: Array[String] = []
 		for i in range(2, d._rx.size() - 2):
 			var mid := Vector2(d._rx[i], d._rz[i])
@@ -122,12 +123,18 @@ func _horse(rg: RegionPager, page: Rect2) -> void:
 			var seen := _reach(hb, land, box, true)
 			var got := seen.keys().any(func(c: Vector2i) -> bool: return _side_of(d, Vector2(c)) < 0.0 and _deep(hb, c) < 0.05)
 			over += 1 if got else 0
+			if bank.flood:                                  # as it was: she never asked about the cell between her two looks
+				HorseBody.water_between = false
+				hb._wet_at = Vector2.INF
+				slipped += 1 if _reach(hb, land, box, true).keys().any(func(c: Vector2i) -> bool: return _side_of(d, Vector2(c)) < 0.0 and _deep(hb, c) < 0.05) else 0
+				HorseBody.water_between = true
 			hb._wet_at = mid
 			var out := _reach(hb, [Vector2i(mid)], box, false)
 			if not out.keys().any(func(c: Vector2i) -> bool: return absf((Vector2(c) - mid).dot(side)) > 10.0 and _deep(hb, c) < 0.05):
 				caught.append(str(mid.round()))
 		if bank.flood:
 			_ok("H", at > 3 and over == 0 and caught.is_empty(), "river at %.1f: no way in for her at %d of %d places; from the middle she comes out everywhere (caught at %s)" % [r, at - over, at, caught])
+			_ok("H", slipped > 0, "(fault) with a cell before her that she never asked about she slipped through at %d" % slipped)
 		else:
 			_ok("H", at > 3 and over * 10 >= at * 8 and caught.is_empty(), "river at %.1f: she comes over within 24 m of %d of %d places; from the middle she comes out everywhere (caught at %s)" % [r, over, at, caught])
 	HorseBody.scramble = false
@@ -343,7 +350,7 @@ func _no_brim(f: RegionPageField, t: int, flow: WaterFlow) -> Array:
 		for i in side:
 			tops[j * side + i] = RegionWater.top(f, (t % 8) * L + i - G, (t / 8) * L + j - G)
 	var d := f.landscape as RegionDesign
-	return WaterSurface.mesh(f, tops, (t % 8) * L, (t / 8) * L, L, L, flow, Callable(), Callable(), Callable(), Callable(), Callable(), RegionWater.share.bind(d))
+	return WaterSurface.mesh(f, tops, (t % 8) * L, (t / 8) * L, L, L, flow, Callable(), Callable(), Callable(), Callable(), Callable(), Callable(), RegionWater.share.bind(d))
 
 
 func _run_of(_p: Vector3) -> Vector3:

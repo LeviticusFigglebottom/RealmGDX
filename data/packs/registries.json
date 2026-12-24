@@ -584,6 +584,26 @@
    ]
   },
   {
+   "id": "ai.valley_anvil",
+   "match": "ai/valley_anvil.json",
+   "collections": []
+  },
+  {
+   "id": "ai.valley_smith_orders",
+   "match": "ai/valley_smith_orders.json",
+   "collections": []
+  },
+  {
+   "id": "ai.valley_mend",
+   "match": "ai/valley_mend.json",
+   "collections": []
+  },
+  {
+   "id": "ai.valley_table",
+   "match": "ai/valley_table.json",
+   "collections": []
+  },
+  {
    "id": "ai.valley_clock",
    "match": "ai/valley_clock.json",
    "collections": []
@@ -3081,6 +3101,11 @@
    ]
   },
   {
+   "id": "world.land_words",
+   "match": "world/land_words.json",
+   "collections": []
+  },
+  {
    "id": "world.region_basin",
    "match": "world/region_basin.json",
    "collections": [
@@ -3693,6 +3718,11 @@
    "collections": []
   },
   {
+   "id": "surfacing.dark_places",
+   "match": "surfacing/dark_places.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.realm_collectors",
    "match": "surfacing/realm_collectors.json",
    "collections": []
@@ -3746,8 +3776,49 @@
    ]
   },
   {
+   "id": "surfacing.road_quiet",
+   "match": "surfacing/road_quiet.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.wild_evenings",
+   "match": "surfacing/wild_evenings.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "surfacing.nature_acts",
+   "match": "surfacing/nature_acts.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.entering",
+   "match": "surfacing/entering.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.villages",
+   "match": "surfacing/villages.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.hunt",
+   "match": "surfacing/hunt.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.wild_nests",
    "match": "surfacing/wild_nests.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.place_trade",
+   "match": "surfacing/place_trade.json",
    "collections": []
   },
   {
@@ -3925,6 +3996,26 @@
   {
    "id": "ai.valley_weave",
    "match": "ai/valley_weave.json",
+   "collections": []
+  },
+  {
+   "id": "ai.valley_hands",
+   "match": "ai/valley_hands.json",
+   "collections": []
+  },
+  {
+   "id": "ai.valley_upland",
+   "match": "ai/valley_upland.json",
+   "collections": []
+  },
+  {
+   "id": "ai.cart_share",
+   "match": "ai/cart_share.json",
+   "collections": []
+  },
+  {
+   "id": "ai.night_waking",
+   "match": "ai/night_waking.json",
    "collections": []
   },
   {
@@ -4249,11 +4340,6 @@
    "collections": []
   },
   {
-   "id": "surfacing.villages",
-   "match": "surfacing/villages.json",
-   "collections": []
-  },
-  {
    "id": "stories.lines",
    "match": "stories/lines/*.json",
    "collections": [
@@ -4415,11 +4501,6 @@
    "collections": []
   },
   {
-   "id": "surfacing.nature_acts",
-   "match": "surfacing/nature_acts.json",
-   "collections": []
-  },
-  {
    "id": "surfacing.journey_wilds",
    "match": "surfacing/journey_wilds.json",
    "collections": []
@@ -4471,6 +4552,16 @@
    ]
   },
   {
+   "id": "themes.towns.duties",
+   "match": "themes/*/towns/duties.json",
+   "collections": []
+  },
+  {
+   "id": "themes.crafting.town_stations",
+   "match": "themes/*/crafting/town_stations.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.visitors",
    "match": "themes/*/towns/visitors/*.json",
    "collections": [
@@ -4502,11 +4593,16 @@
    "collections": []
   },
   {
+   "id": "themes.towns.council_hall",
+   "match": "themes/*/towns/council_hall.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.duty",
    "match": "themes/*/towns/duty.json",
-    "collections": []
-   },
-   {
+   "collections": []
+  },
+  {
    "id": "themes.towns.homes",
    "match": "themes/*/towns/homes.json",
    "collections": []
@@ -4517,8 +4613,18 @@
    "collections": []
   },
   {
+   "id": "themes.towns.election",
+   "match": "themes/*/towns/election.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.blessings",
    "match": "themes/*/towns/blessings.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.fair",
+   "match": "themes/*/towns/fair.json",
    "collections": []
   },
   {

@@ -85,6 +85,9 @@ var max_dark_share: float = 0.55
 var kinds_allowed: Array[String] = []
 ## The one settlement quests are spawned at; 0: any of the valley's. The walked valley names the town the player can walk in.
 var spawn_only_at: int = 0
+## Which open Situations are not this clock's to settle (Callable(quest_id) -> bool): a town's real trouble, opened when a player came in
+## (cloud Y, EnteringLog.holds), stands until the town's own matter is over. Not saved: whoever steps the days sets it.
+var keeper := Callable()
 var director_bypass: bool = false  # ONLY set true for Gate Q3 negative control!
 
 # Valley settlements & world stress
@@ -292,6 +295,23 @@ static func _is_valid_int(v: Variant) -> bool:
 
 static func _parse_int64(v: Variant) -> Dictionary:
 	return _BeatEngine._parse_int64(v)
+
+
+## Cloud Y (G128): a town a player has come into is known to the director from then on, so that a Situation can be opened
+## there on purpose. The director's own draws leave it alone (`by_entry`): what it opens there must be true.
+func know_settlement(row: Dictionary) -> bool:
+	var sid := int(row.get("id", 0))
+	if sid <= 0:
+		return false
+	var fam := bool(row.get("famine", false))
+	var bsg := bool(row.get("besieged", false))
+	var stress := clampf(clampf(float(row.get("unrest", 0.0)), 0.0, 1.0) + (0.45 if fam else 0.0) + (0.5 if bsg else 0.0), 0.0, 1.0)
+	if _settlements.has(sid):
+		return true
+	_settlements[sid] = {"id": sid, "name": String(row.get("name", "Town %d" % sid)), "tier": int(row.get("tier", 1)), "neighbors": [],
+		"stress": stress, "famine": fam, "besieged": bsg, "by_entry": true}
+	_notables_by_setl[sid] = []
+	return true
 
 
 func configure(cfg: Dictionary) -> Dictionary:
@@ -837,6 +857,8 @@ func step_day() -> Dictionary:
 
 		for q: Dictionary in beat_engine.get_quests_by_state("active"):
 			var qid := String(q["quest_id"])
+			if keeper.is_valid() and bool(keeper.call(qid)):
+				continue
 			var tres := beat_engine.tick_quest(qid, current_tick, stress, moot_enabled)
 			var trans := String(tres.get("transition", ""))
 			if trans == "moot":
@@ -1783,6 +1805,8 @@ func _pick_settlement_for_spawn(setl_counts: Dictionary, day: int) -> int:
 		if not director_bypass and cur >= per_settlement_cap:
 			continue
 		if spawn_only_at != 0 and sid != spawn_only_at:
+			continue
+		if bool((_settlements[sid] as Dictionary).get("by_entry", false)):
 			continue
 		var w := 1.0 / (1.0 + float(cur) * 1.4)
 		if sid in focus_union:

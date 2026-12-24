@@ -111,7 +111,15 @@ func _run() -> void:
 		var bp: Vector2 = b["pos"]
 		var y := float(b["y"])
 		var hit := _ray(w, Vector3(bp.x, y + 30.0, bp.y), Vector3(bp.x, y - 5.0, bp.y))
-		if hit.is_empty() or (hit["position"] as Vector3).y < y + 1.5:
+		if String(b["type"]) == "churchyard":
+			# It lies under the open sky, a wall round graves: what must stand is its gate and its yew.
+			var high := 0
+			for gx in range(-6, 7):
+				for gz in range(-6, 7):
+					var up := _ray(w, Vector3(bp.x + float(gx), y + 30.0, bp.y + float(gz)), Vector3(bp.x + float(gx), y - 5.0, bp.y + float(gz)))
+					high += 1 if not up.is_empty() and (up["position"] as Vector3).y > y + 2.0 else 0
+			_ok(high >= 4, "the churchyard's gate and tree stand (%d of 169 places are over a man's head)" % high)
+		elif hit.is_empty() or (hit["position"] as Vector3).y < y + 1.5:
 			roofless += 1
 			if said < 4:
 				print("       no roof over %s (%s) at (%.1f, %.1f): %s" % [b["id"], b["type"], bp.x, bp.y, "nothing" if hit.is_empty() else "hit at %.2f" % (hit["position"] as Vector3).y])

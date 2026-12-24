@@ -47,6 +47,7 @@ func _run() -> void:
 	var talk_n := true
 	var n_res := 0
 	var n_inn := 0
+	var idle: Array[String] = []
 	for d: RegionDesign in designs:
 		var recs: Array = d.settlement_recs
 		for rec: Dictionary in recs:
@@ -72,6 +73,8 @@ func _run() -> void:
 					var pid := String(e[2])
 					sched_ok = sched_ok and (pieces.has(pid) if kind == "centre" else ids.has(pid))
 				sched_ok = sched_ok and String(r["name"]) != "" and ids.has(String(r["home"]))
+			if not (rec["buildings"] as Array).any(func(wb: Dictionary) -> bool: return String(wb["role"]) == "work"):
+				idle.append("seed %d %s (%s, %s) %s" % [d.seed_val, rec["id"], rec["tier"], rec["trade"], rec["misses"]])
 			for b: Dictionary in rec["buildings"]:
 				if String(b["role"]) == "home":
 					homes_ok = homes_ok and hh_b.has(String(b["id"]))
@@ -101,6 +104,7 @@ func _run() -> void:
 	_ok(det, "cast is deterministic (same hash twice), %d residents over %d valleys" % [n_res, designs.size()])
 	_ok(homes_ok, "every home building has a household")
 	_ok(work_ok, "every work building has at least one worker")
+	_ok(idle.is_empty(), "every place has its trade's own workplace %s" % " | ".join(idle))
 	_ok(sched_ok, "every schedule place exists in the record; every resident is named and housed")
 	_ok(inn_ok, "every inn offers a bed (%d inns)" % n_inn)
 	_ok(stall_ok, "stalls sell only the settlement's goods and name their price source")

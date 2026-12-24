@@ -316,7 +316,7 @@ func buy_good(good_id: String = "", qty: int = -1) -> Dictionary:
 		return {"ok": false, "error": err4}
 
 	var unit_cp: int = maxi(1, int(g.get("price_cp", 1)))
-	var total_cp: int = unit_cp * use_qty
+	var total_cp: int = _total_cp(MODE_BUY, gid, use_qty, unit_cp)
 	var purse: int = get_player_coin()
 	if purse < total_cp:
 		var err5 := "Need %d copper (you carry %d)." % [total_cp, purse]
@@ -376,7 +376,7 @@ func sell_entry(sell_key: String = "", qty: int = 1) -> Dictionary:
 
 	var use_qty: int = clampi(qty, 1, maxi(1, int(entry.get("count", 1))))
 	var unit_cp: int = maxi(1, int(entry.get("sell_price_cp", 1)))
-	var total_cp: int = unit_cp * use_qty
+	var total_cp: int = _total_cp(MODE_SELL, String(entry.get("commodity_id", "")), use_qty, unit_cp)
 	var m_coin: int = get_merchant_coin()
 	if m_coin < total_cp:
 		var err5 := "Merchant purse too low (%d copper left)." % m_coin
@@ -561,7 +561,8 @@ func _rebuild_sell_entries() -> void:
 		var val_mult: float = float(stats.get("economy_value_mult", it.craft_profile.get("value", 1.0)))
 		var base_val: int = maxi(8, int(round(18.0 * maxf(0.4, val_mult))))
 		@warning_ignore("integer_division")
-		var sell_p: int = maxi(2, (base_val * (5000 if (it.is_stolen() and is_fence) else SELL_RATIO_BP)) / 10000)
+		var sell_p: int = (base_val * (5000 if (it.is_stolen() and is_fence) else SELL_RATIO_BP)) / 10000
+		sell_p = maxi(1, mini(sell_p, floori(float(GearCatalog.price_cp(it)) * ItemTrade.SHOP_PAYS)))      # never more than the smith's boards pay for it
 		_sell_entries.append({
 			"key": "item:%d" % it.item_id,
 			"kind": "item",
@@ -593,6 +594,13 @@ func _buy_price_for_good(gid: String) -> int:
 	if not g.is_empty():
 		return maxi(1, int(g.get("price_cp", 10)))
 	return 10
+
+
+## What `qty` of a good come to in one trade: the host's own sum when it gives one (`total_of`: each unit moves the price of
+## the next), else the price of one times the count.
+func _total_cp(op: StringName, gid: String, qty: int, unit_cp: int) -> int:
+	var sum: Variant = _market_state.get("total_of")
+	return int((sum as Callable).call(op, gid, qty)) if sum is Callable and gid in GOOD_LABELS else unit_cp * qty
 
 
 ## What the stall pays for one `gid`: the host's own sell price when the goods row carries one, else 75% of the
@@ -712,7 +720,7 @@ func page_title() -> String:
 
 
 func page_subtitle() -> String:
-	return "Your purse %d cp · the stall holds %d cp".replace(" cp", Page.money()) % [get_player_coin(), get_merchant_coin()]
+	return VoiceWords.say("Your purse %d cp · the stall holds %d cp" % [get_player_coin(), get_merchant_coin()])
 
 
 func _ensure_ui() -> void:
@@ -877,13 +885,13 @@ func _render_all() -> void:
 	_sync_error_banner()
 
 	_eyebrow_lbl.text = String(active_spec.get("display_name", active_skin_id))
-	_purse_lbl.text = "Your purse %d cp · the stall holds %d cp".replace(" cp", Page.money()) % [get_player_coin(), get_merchant_coin()]
+	_purse_lbl.text = VoiceWords.say("Your purse %d cp · the stall holds %d cp" % [get_player_coin(), get_merchant_coin()])
 
 	var m_name: String = String(_market_state.get("market_name", tr_key("ui.market.title")))
 	_title_lbl.text = m_name
 	var licence: String = String(_market_state.get("licence", "Open Market"))
 	var quote: String = String(_market_state.get("quote", ""))
-	_sub_lbl.text = "%s%s" % [licence, (" · “%s”" % quote) if quote != "" else ""]
+	_sub_lbl.text = "%s%s" % [licence, VoiceWords.say(" · “%s”" % quote) if quote != "" else ""]
 
 	Page.toolbar_button(_btn_mode_buy, page_theme(), text_scale, _mode == MODE_BUY)
 	Page.toolbar_button(_btn_mode_sell, page_theme(), text_scale, _mode == MODE_SELL)
@@ -945,14 +953,14 @@ func _render_slate() -> void:
 		var cause_tag: String = (" — " + cause_s) if cause_s != "" else ""
 		var stock_s: String = "OUT" if int(g["stock"]) <= 0 else ("%d in stock" % int(g["stock"]))
 		var trend_s: String = String(g.get("trend_text", ""))
-		row_btn.text = "%s  ·  %d cp%s  ·  %s  ·  %s%s".replace(" cp", Page.money()) % [
+		row_btn.text = VoiceWords.say("%s  ·  %d cp%s  ·  %s  ·  %s%s" % [
 			String(g["label"]),
 			int(g["price_cp"]),
 			("  " + trend_s) if trend_s != "" else "",
 			String(g["band_label"]),
 			stock_s,
 			cause_tag,
-		]
+		])
 		var rsb: StyleBox = _slate_row_style(is_sel)
 		for st: String in ["normal", "hover", "focus", "pressed"]:
 			row_btn.add_theme_stylebox_override(st, rsb if st == "normal" else _slate_row_style(true))
@@ -1017,9 +1025,9 @@ func _render_office() -> void:
 		_office_box.add_child(glbl)
 
 		var ginfo := Label.new()
-		ginfo.text = "Today %d cp (a fair price is %d cp; %s)\nIn the storehouse: %d".replace(" cp", Page.money()) % [
+		ginfo.text = VoiceWords.say("Today %d cp (a fair price is %d cp; %s)\nIn the storehouse: %d" % [
 			int(g["price_cp"]), int(g["base_cp"]), String(g["band_label"]), int(g["stock"])
-		]
+		])
 		if String(g.get("trend_text", "")) != "":
 			ginfo.text += "\n" + String(g["trend_text"])
 		ginfo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1046,7 +1054,7 @@ func _render_office() -> void:
 		step_row.add_child(b_dec)
 
 		var q_lbl := Label.new()
-		q_lbl.text = "%d for %d cp".replace(" cp", Page.money()) % [_qty, int(g["price_cp"]) * _qty]
+		q_lbl.text = VoiceWords.say("%d for %d cp" % [_qty, _total_cp(MODE_BUY, _selected_good_id, _qty, int(g["price_cp"]))])
 		q_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		q_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		step_row.add_child(q_lbl)
@@ -1062,7 +1070,7 @@ func _render_office() -> void:
 		var buy_btn := Button.new()
 		buy_btn.name = "ConfirmBuyButton"
 		buy_btn.theme_type_variation = "PrimaryButton"
-		buy_btn.text = "%s (%d cp)".replace(" cp", Page.money()) % [tr_key("ui.market.btn_buy"), int(g["price_cp"]) * _qty]
+		buy_btn.text = VoiceWords.say("%s (%d cp)" % [tr_key("ui.market.btn_buy"), _total_cp(MODE_BUY, _selected_good_id, _qty, int(g["price_cp"]))])
 		buy_btn.disabled = int(g["stock"]) <= 0
 		buy_btn.pressed.connect(func() -> void: buy_good())
 		_office_box.add_child(buy_btn)
@@ -1082,7 +1090,7 @@ func _render_office() -> void:
 			var cnt_s: String = (" ×%d" % int(e["count"])) if int(e["count"]) > 1 else ""
 			var sb := Button.new()
 			Page.list_row(sb, page_theme(), text_scale, is_sel)
-			sb.text = "%s%s · %d cp%s".replace(" cp", Page.money()) % [String(e["label"]), cnt_s, int(e["sell_price_cp"]), stolen_s]
+			sb.text = VoiceWords.say("%s%s · %d cp%s" % [String(e["label"]), cnt_s, int(e["sell_price_cp"]), stolen_s])
 			sb.pressed.connect(select_sell_entry.bind(ekey))
 			_office_box.add_child(sb)
 
