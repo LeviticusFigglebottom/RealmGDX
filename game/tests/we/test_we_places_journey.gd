@@ -40,9 +40,10 @@ func _card(p: Variant, at: Vector3) -> String:
 	await _come(p, at)
 	await p.key("E")
 	await p.frames(6)
-	var s: String = p.card_text()
+	var seen: Array = []                      # every word of the card, as it stands on the screen
+	p._collect_text((p.v as LivingValley).hud_orchestrator.interaction_card, seen)
 	await p.close_all()
-	return s
+	return " | ".join(PackedStringArray(seen.map(func(t: Variant) -> String: return str(t))))
 
 
 ## The act at its thing by his keys: [prompt, words that came of it, was it written down].
@@ -125,7 +126,7 @@ func _storm(p: Variant, at: Vector3) -> void:
 	var told := String(PoiSky.row(KIND)["say"]["storm"])
 	_gate("WJ1", card.contains(told.left(40)) and card.contains(why.left(40)), "the card says how it is, and why there is no work", card.left(700))
 	var got := await _help(p, at)
-	_gate("WJ1", String(got[0]) != "" and String(got[1]) == why and not bool(got[2]), "at the thing itself E tells him the reason, and nothing is done", got)
+	_gate("WJ1", String(got[0]) != "" and String(got[1]) == why and not bool(got[2]), "at the thing itself E tells him the reason, and nothing is done", str(got))
 	v.session.weather_sim.knob_consequences = 0.0
 	v.session.weather_sim.advance_ticks(0)
 	PoiSky._kept_for = ""
@@ -136,7 +137,7 @@ func _storm(p: Variant, at: Vector3) -> void:
 	var back := await _until(p, func() -> bool: return _sails(pl) > 0.05 and not pl.bodies.people_of(_id).is_empty())
 	_gate("WJ2", back, "the storm gone by, the sails turn and the miller is back", "%.2f, %s" % [_sails(pl), pl.bodies.people_of(_id)])
 	got = await _help(p, at)
-	_gate("WJ2", bool(got[2]) and String(got[1]) != why, "and the same key does the work", got)
+	_gate("WJ2", bool(got[2]) and String(got[1]) != why, "and the same key does the work", str(got))
 	v.set_live_weather("auto")
 
 
@@ -144,6 +145,8 @@ func _seasons(p: Variant, at: Vector3) -> void:
 	var v: LivingValley = p.v
 	var noon := posmod(12 * 60 - posmod(p.tick(), 1440), 1440)
 	ValleyOrientation.pass_minutes(v, noon + 1440 * 10)        # what he did there is no longer seen
+	await p.frames(30)
+	v.apply_live_weather_to_scene()                            # the sky's own look comes every two seconds
 	await _settled(p)
 	var pl := _pl(v)
 	var autumn := _dig(pl)
@@ -171,7 +174,8 @@ func _seasons(p: Variant, at: Vector3) -> void:
 	var sig := PoiSky.sig(KIND, pl.sky_of_place(v, pl.plan_row(_id)))
 	await _load(p)
 	pl = _pl(v)
-	_gate("WJ4", _dig(pl) == autumn and str(pl.sky_of_place(v, pl.plan_row(_id))) == str(sky0), "F9 over the change of season: the autumn's mill, voxel for voxel", pl.sky_of_place(v, pl.plan_row(_id)))
+	_gate("WJ4", _dig(pl) == autumn, "F9 over the change of season: the autumn's mill, voxel for voxel", "%s, %s" % [_dig(pl), autumn])
+	_gate("WJ4", str(pl.sky_of_place(v, pl.plan_row(_id))) == str(sky0), "under the autumn's sky", str(pl.sky_of_place(v, pl.plan_row(_id))))
 	ValleyOrientation.pass_minutes(v, 1440 * days)
 	v.apply_live_weather_to_scene()
 	await _settled(p)

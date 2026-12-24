@@ -38,6 +38,7 @@
   "glow_ring": 6.0,
   "fallen_giant": 7.0,
   "camp_ashes": 5.0,
+  "site:camp_ground": {"template": "camp_ground", "title": "the empty camp ground", "prompt": "Look over the empty camp ground", "line": "Rings of pale grass where tents have stood, a hearth gone cold, and dung in lines where the horses were tied.", "occupants": {"default": "nobody; larks in the horse lines"}},
   "site:farmstead": 10.0
  },
  "luck_risk_mult": 0.6,
@@ -202,6 +203,7 @@
   }
  },
  "templates": {
+  "camp_ground": {"doc": "A ground the felt tents have left (CampRounds, cloud WE): its tracks say where they went.", "choices": [{"id": "track", "text": "Read the tracks", "hint": "Where they have gone, on your map.", "effect": {"mark": false, "reveal": false}, "result": "The tracks are plain enough to follow."}, {"id": "rest", "text": "Sit by the cold hearth a while", "hint": "A little of your strength back. Once a day.", "effect": {"heal": 0.1, "once_per_day": true}, "result": "Somebody sat here before you and wore the turf to a seat. It fits."}, {"id": "leave", "text": "Go on your way", "effect": {}}]},
   "n_well": {
    "doc": "An old well: water (thirst) and a wish.",
    "choices": [
