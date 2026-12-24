@@ -35,10 +35,12 @@ static func shapes(text: String) -> Array:
 
 
 ## Drawn about `at`, `h` tall. `hand` one of HAND.
-static func draw(ci: CanvasItem, text: String, at: Vector2, h: float, hand: String, ink: Color, paper: Color) -> void:
+static func draw(ci: CanvasItem, text: String, at: Vector2, h: float, hand: String, ink: Color, paper: Color, alpha := 1.0) -> void:
 	var a := float(HAND.get(hand, 1.0))
 	var front := Color(paper, 1.0) if hand == "seen" else Color(ink, a)
 	var back := Color(ink, 1.0) if hand == "seen" else Color(paper, 0.9 if hand == "been" else 0.6)
+	front.a *= alpha
+	back.a *= alpha
 	var rim := maxf(1.2, h * (0.085 if hand == "seen" else 0.11))
 	for s: Array in shapes(text):
 		_lay(ci, s, at, h, back, rim)

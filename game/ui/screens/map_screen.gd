@@ -1283,7 +1283,10 @@ func _offer_survey() -> void:
 				_read_chart())
 			row.add_child(b)
 	var u := Page.Metrics.font(16, text_scale, 14) / 16.0
-	for m: Dictionary in _chart["marks"]:
+	var from: Vector2 = (_chart.get("hero", {}) as Dictionary).get("at", Vector2.ZERO)
+	var marks: Array = (_chart["marks"] as Array).duplicate()                   # the nearest first
+	marks.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return from.distance_squared_to(a["at"]) < from.distance_squared_to(b["at"]))
+	for m: Dictionary in marks:
 		var line := HBoxContainer.new()
 		line.name = "MarkRow_%d" % int(m["id"])
 		var sign := Control.new()
@@ -1312,7 +1315,7 @@ func _say_survey() -> void:
 	var seen := _inspector_box.find_child("SeenWords", true, false) as Label
 	if seen == null:
 		return
-	seen.text = _words("seen").format({"pct": int(_chart["seen_pct"])})
+	seen.text = _words("seen_little") if int(_chart["seen_pct"]) <= 1 else _words("seen").format({"pct": int(_chart["seen_pct"])})
 	if int(_chart["hearsay"]) > 0:
 		seen.text += " " + _words("hearsay").format({"places": VoiceWords.count(int(_chart["hearsay"]), "place")})
 	if _chart.has("sight"):

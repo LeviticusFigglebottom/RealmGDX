@@ -5,6 +5,7 @@ extends "res://tools/visual_audit/ui_review.gd"
 ##         [res=1920x1080,1280x720] [text=1.5] [shots=hud,steps,map,country]   (country: with REALM_REGION=1)
 ## Everything else is ui_review.gd's.
 
+const Book := preload("res://ui/map/place_book.gd")
 const STANDS := [["road", Vector2(0, 40), Vector2(0, -20)], ["square", Vector2(-4, -14), Vector2(-23, -24)], ["away", Vector2(-10, -8), Vector2(30, 60)]]
 
 var _shots := PackedStringArray(["hud", "steps", "map"])
@@ -101,6 +102,7 @@ func _country(v: LivingValley) -> void:
 	for i in 14:                          # as if he had ridden there and seen the road's country
 		var p := far * i / 13.0
 		mk.reveal(0, Vector3(p.x, 0, p.y), 70.0)
+	var heard := _knows(v, mk)
 	host.open_screen(&"map")
 	var c: Control = host.map_screen.get(&"_map_canvas")
 	for s: Array in [["n0_opens", 0.0, Vector2.ZERO], ["n1_whole", -1.0, Vector2.ZERO], ["n2_home_wide", 1500.0, Vector2.ZERO], ["n3_home_700", 700.0, Vector2.ZERO],
@@ -121,7 +123,58 @@ func _country(v: LivingValley) -> void:
 	c.call(&"hold", true)
 	await _seconds(0.5)
 	await _shoot("n6_in_his_hand")
+	c.call(&"hold", false)
+	host.map_screen.select_site(heard)
+	await _seconds(2.0)
+	await _shoot("n7_a_rumour_chosen")
 	host.close()
+	var near := _flat(Book.provider(v).country_list[1]["pos"])
+	await _go(v, near + Vector2(70, 40), near, 1.5)
+	await _shoot("n8_compass_out_there", 4)
+	var pl := Book.provider(v)
+	for r: Dictionary in pl.country_list:              # how long the page takes with every place known
+		pl.discover(v, String(r["id"]), true)
+	for i in 3:
+		var t := Time.get_ticks_usec()
+		host.open_screen(&"map")
+		var made := Time.get_ticks_usec() - t
+		await process_frame
+		await process_frame
+		_note("the map opens with %d places known: %.0f ms, %.0f ms to the second frame" % [pl.country_list.size(), made / 1000.0, (Time.get_ticks_usec() - t) / 1000.0])
+		if i == 2:
+			host.map_screen.set_zoom_mode(MapScreen.ZOOM_WORLD)
+			await _seconds(1.0)
+			await _shoot("n9_every_place_known")
+		host.close()
+		await _seconds(0.5)
+
+
+static func _flat(p: Vector3) -> Vector2:
+	return Vector2(p.x, p.z)
+
+
+## Of the country's places a third seen, some of these stood at, a third heard of and the rest nothing to him; one heard of.
+func _knows(v: LivingValley, mk: MapKnowledge) -> int:
+	var pl := Book.provider(v)
+	pl.ensure_plan(v)
+	var ru := ValleyRumours._provider(v, "rumours") as ValleyRumours
+	var out := 0
+	for i in pl.country_list.size():
+		var r: Dictionary = pl.country_list[i]
+		var id := String(r["id"])
+		var e: Dictionary = pl.wp.places.get(String(r["poi"]), {})
+		if i % 3 == 1:
+			pl.discover(v, id, true)
+			mk.reveal(0, r["pos"], 60.0)
+			if i % 2 == 1:
+				mk.set_been(0, id, 1)
+		elif i % 3 == 2 and not e.is_empty():
+			var words := "they say %s lies out that way" % String(e["title"])
+			var rid := ru.book(v).add(0, {"subject": "place:" + id, "topic": "wonder", "name": String(e["title"]), "pos": [roundi(r["pos"].x), roundi(r["pos"].z)], "road": "", "claim_topic": "wonder", "claim_level": 1,
+				"intended": "true", "teller_kind": "innkeeper", "teller_id": "marta", "teller_name": "Marta", "day": 0, "tick": 5, "text": words, "way": "", "mark": words}, 0, 64)
+			mk.mark(0, {"id": rid, "kind": "rumour", "pos": r["pos"], "words": words, "source": "Marta", "truth": "true", "state": "rumoured", "tick": 5})
+			out = Book.id_of(id)
+	return out
 
 
 func _map(v: LivingValley) -> void:

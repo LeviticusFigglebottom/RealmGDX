@@ -133,6 +133,9 @@ var _target_locked: bool = false
 
 var refresh_count: int = 0
 var _last_district_name: String = ""
+var _places_near: Array[Dictionary] = []      # the few wild places on the compass, asked for every PLACES_EVERY_MS
+var _places_next := 0
+var _places_slot := -1
 
 var _prompt_panel: PanelContainer
 var _prompt_key: _KeyCap
@@ -832,6 +835,9 @@ func set_target_poise(ratio: float) -> void:
 const LANDMARK_SIGNS := {"tavern_door": "mug", "smithy_yard": "craft", "barrow_mouth": "arch"}
 const _QuestGoal := preload("res://quests/quest_goal.gd")
 const _GoalMark := preload("res://ui/kit/goal_mark.gd")
+const _PlaceBook := preload("res://ui/map/place_book.gd")
+const _PlaceSign := preload("res://ui/map/place_sign.gd")
+const PLACES_EVERY_MS := 1000
 const QUEST_MARKS_PREF := "gameplay.quest_marks"
 const GOAL_EVERY_S := 0.1
 const LEVEL_M := 2.5                   # this much higher or lower the goal is on another floor
@@ -1234,6 +1240,17 @@ func _sync_heading() -> void:
 					if Vector2(delta.x, delta.z).length() > 4.0:
 						var bearing := compass_bearing(delta)
 						landmarks.append({"bearing": bearing, "kind": LANDMARK_SIGNS[ak]})
+	if not underground and known != null and world_v is ValleyWorld:
+		var from := Vector2(actor.global_position.x, actor.global_position.z)
+		if Time.get_ticks_msec() >= _places_next or _places_slot != active_slot:
+			_places_next = Time.get_ticks_msec() + PLACES_EVERY_MS
+			_places_slot = active_slot
+			_places_near = _PlaceBook.near(p, active_slot, from)
+		for r: Dictionary in _places_near:
+			var to: Vector2 = r["at"]
+			if [goal, goal_pin].any(func(g: Dictionary) -> bool: return not g.is_empty() and to.distance_to(Vector2(g["pos"].x, g["pos"].z)) < 14.0):
+				continue
+			landmarks.append({"bearing": compass_bearing(Vector3(to.x - from.x, 0.0, to.y - from.y)), "kind": "wild", "sign": _PlaceSign.sign_of(String(r["poi"]), String(r["family"])), "state": r["state"]})
 	if _compass_ribbon != null:
 		_compass_ribbon.set_goals(_goal_on_ribbon(goal, actor), _goal_on_ribbon(goal_pin, actor))
 		_compass_ribbon.no_distance = _target_panel != null and _target_panel.visible       # a foe's bar has that place
@@ -2421,6 +2438,10 @@ class _CompassRibbon extends Control:
 			if not goal.is_empty():             # the banner stands before it
 				var clear := absf(x - float(_spot(float(goal["bearing"]))["x"])) - (GOAL_H * 0.55 + 8.0) * _s
 				fade *= smoothstep(0.0, 8.0 * _s, clear)
+			if lm.has("sign"):
+				var wh := 17.0 * _s
+				_PlaceSign.draw(self, String(lm["sign"]), Vector2(x, blade_y - wh * 0.42), wh, "seen", dark, _ink, fade * (0.6 if String(lm["state"]) == "heard" else 1.0))
+				continue
 			_GoalMark.place(self, String(lm.get("kind", "")), Vector2(x, blade_y + 2.0 * _s), 11.0 * _s, _ink, 0.85 * fade)
 
 		var f := _font

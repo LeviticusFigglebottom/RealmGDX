@@ -16,6 +16,10 @@ const HOME_M := 256.0
 const STREAM := RealmRng.STREAM_WG_POI
 const ENTITY := 0x4D4152               # "MAR"
 const NEST_FAMILY := "nest"
+const COMPASS_MAX := 3
+const COMPASS_M := 400.0
+const COMPASS_HERE_M := 12.0           # nearer than this he is there
+const COMPASS_APART := 0.16            # radians: two signs of the ribbon side by side
 const BEEN_WITHIN_M := 2.0             # beyond a place's own reach
 
 
@@ -99,10 +103,25 @@ static func rows(lv: Node, slot: int) -> Array[Dictionary]:
 	for id: String in said:                         # what is spoken of and has no card: a lair, a thing that happened on a road
 		var talk: Array = said[id]
 		if talk.any(func(t: Dictionary) -> bool: return bool(t["open"])):
-			var row := {"id": id_of(id), "key": id, "kind": "wild", "poi": "", "family": "camp" if id.begins_with("villain") else "battle", "at": talk[0]["at"], "area": 0.0,
+			var row := {"id": id_of(id), "key": id, "kind": "wild", "poi": "", "family": "camp" if id.begins_with("villain") else ("battle" if id.begins_with("heard") else "work"), "at": talk[0]["at"], "area": 0.0,
 				"name": WildPlaces.cap(String(talk[0]["name"])), "known": true, "rank": 3, "crisis": false, "peril": false, "said": talk, "line": ""}
 			_heard(row, talk, _seed(lv), id)
 			out.append(row)
+	return out
+
+
+## The few places the compass shows: the nearest he knows, no two on one bearing. A round he stands in is not among them:
+## there he must look for himself.
+static func near(lv: Node, slot: int, from: Vector2) -> Array[Dictionary]:
+	var list: Array = rows(lv, slot).filter(func(r: Dictionary) -> bool:
+		var far := from.distance_to(r["at"])
+		return bool(r["known"]) and far < COMPASS_M and far > maxf(COMPASS_HERE_M, float(r["area"])))
+	list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return from.distance_squared_to(a["at"]) < from.distance_squared_to(b["at"]))
+	var out: Array[Dictionary] = []
+	for r: Dictionary in list:
+		var way := (r["at"] as Vector2) - from
+		if out.size() < COMPASS_MAX and out.all(func(o: Dictionary) -> bool: return absf(way.angle_to((o["at"] as Vector2) - from)) > COMPASS_APART):
+			out.append(r)
 	return out
 
 

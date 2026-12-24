@@ -7,6 +7,8 @@ extends SceneTree
 ##   PB4  the look of the four differs in grey, without the words
 ##   PB5  the quick save and load, a defeat and the waking, and a journey by card keep all of it, and his pin and marks
 ##   PB6  a pin on a rumour stands in the round's middle, not on the place
+##   PB7  the compass shows the few nearest he knows, none he has not heard of, none whose round he stands in, no two on one bearing
+##   PB8  a fingerpost of the country says the way and the place of each arm in its own words, and lays its roads and what it names on his chart
 ##   godot --headless --path game --script res://tests/ui/test_place_book.gd   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
@@ -126,6 +128,29 @@ func _go() -> void:
 	# PB4: the hands, on one sign
 	var Sign := preload("res://ui/map/place_sign.gd")
 	u.check(float(Sign.HAND["heard"]) < 0.6 and float(Sign.HAND["seen"]) == 1.0 and Sign.HAND.size() == 3, "PB4: a pale sign for hearsay, a full one for what he has seen")
+
+	# PB7
+	var from: Vector2 = at[1] + Vector2(60, 0)
+	var t0 := Time.get_ticks_usec()
+	var few := Book.near(v, 0, from)
+	print("  the rows of the compass: %.1f ms" % ((Time.get_ticks_usec() - t0) / 1000.0))
+	var keys: Array = few.map(func(r: Dictionary) -> String: return String(r["key"]))
+	u.check(keys.has(id[1]) and keys.size() <= Book.COMPASS_MAX and few.all(func(r: Dictionary) -> bool: return r["state"] != "hint"), "PB7: the compass has the place he has seen, and few", keys)
+	u.check(not Book.near(v, 0, h["at"]).any(func(r: Dictionary) -> bool: return r["key"] == id[0]), "PB7: in the round of a rumour he looks for himself")
+
+	# PB8
+	var posts := ValleyRumours._country_posts(v.world)
+	u.check(posts.size() > 0, "PB8: the country has fingerposts", posts.size())
+	if posts.size() > 0:
+		var ru := ValleyRumours._provider(v, "rumours") as ValleyRumours
+		var post: Dictionary = posts[0]
+		var near_it := ru.interact_candidates(v, post["pos"], Vector3.FORWARD)
+		var res := ru.read_signpost(v, post["pos"])
+		var arms: Array = post["post"]["arms"]
+		var line_all := "; ".join(res.get("arms", []))
+		u.check(near_it.size() >= 1 and not arms.is_empty() and arms.all(func(a: Dictionary) -> bool: return line_all.contains(String(a["text"]))), "PB8: read, it says what each arm says", [line_all, arms])
+		var rd := v.world.region.roadside.road_poly[String(arms[0]["road"])] as PackedVector2Array
+		u.check(mk.is_revealed(0, rd[rd.size() / 2].x, rd[rd.size() / 2].y), "PB8: and its road is on his chart")
 
 	# PB5
 	Source.set_mark(v, 0, "cache")

@@ -167,6 +167,10 @@
     "journal_title": "Read a signpost",
     "journal_body": "The arms point along {roads}; they are on your map now.",
     "mark": "the signpost names {name}",
+    "post_toast": "The post points {arms}.",
+    "post_body": "A post where roads meet. It points {arms}. The roads are on your map now.",
+    "arm": "{dir} to {place}",
+    "arm_more": " and {place}",
     "place_near_road_m": 40.0,
     "reach_m": 3.0,
     "near_m": 8.0
