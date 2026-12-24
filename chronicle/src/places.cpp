@@ -9,6 +9,8 @@
 //     its own, a good word about the founder);
 //   - its safety drifts to what the country around it is worth. keep_watch is the one rule that owns it (the healing of
 //     towns' roads in caravan_hazards leaves a place out);
+//   - a raid frightens, but people leave for fear only where it does not pass (two raids a year, or a bad country) and where
+//     the next town is safer for good; nobody new trusts a place robbed twice within the year;
 //   - the outlaws of the next town's roads (sys_economy.cpp outlaw_danger) or a host marching against its realm rob it.
 //     Beasts come only by their den's own month (lairs.cpp): one raid, one victim, the town or the place on its ground;
 //   - empty, it is no prize: hosts pass it by, and it is held by whoever holds the town next to it;
@@ -103,6 +105,19 @@ EventId last_event_at(const World& w, const Settlement& s, u16 kind, Tick since)
     }
     return 0;
 }
+// Robbed again and again: twice or more within the year, a raid the founder beat off (he kept half of the loot or more) not
+// counted. One raid is a misfortune people sit out; a place like that is left by those it frightens, and nobody new trusts it.
+bool often_robbed(const World& w, const Place& p) {
+    const std::vector<EventId>& h = w.site(w.settlement(p.settlement).site).history;
+    int raids = 0;
+    for (size_t i = h.size(); i-- > 0;) {
+        const Event& e = w.event(h[i]);
+        if (w.tick - e.tick >= TICKS_PER_YEAR) break;
+        if (e.kind == EK_PLACE_RAIDED) ++raids;
+        if (e.kind == EK_PLACE_HELD && e.payload[1] >= 500) --raids;
+    }
+    return raids >= 2;
+}
 
 // Why people would leave a town just now: the heaviest thing that is true of it, and what brought it about.
 struct Push { u8 why = PWHY_NONE; EventId cause = 0; i64 weight = 0; };
@@ -133,9 +148,9 @@ bool may_send(const World& w, const Settlement& s, EntityId founder) {
 bool deserted(const World& w, const Place& p) {
     return w.settlement(p.settlement).population == 0 && p.came > 0 && w.tick - std::max(p.last_came, p.last_left) >= TICKS_PER_YEAR;
 }
-// The town next to `s` where people would be safer than there, 0 when they would gain nothing by going.
-EntityId safer_town(const World& w, const Settlement& s) {
-    EntityId best = 0; fx bs = fx_add(s.safety, F(5, 100));
+// The town next to `s` where people would be safer than `here`, 0 when they would gain nothing by going.
+EntityId safer_town(const World& w, const Settlement& s, fx here) {
+    EntityId best = 0; fx bs = fx_add(here, F(5, 100));
     for (u32 j : w.routes[id_index(s.id)]) {
         const Settlement& o = w.settlements[j];
         if (!w.place_of(o.id) && !besieged(w, o) && o.safety > bs) { bs = o.safety; best = o.id; }
@@ -198,13 +213,14 @@ void bring_household(World& w, size_t pi, Tick t) {
     ++p.came; p.last_came = t;
     w.witness(ev);
 }
+EntityId refuge(const World& w, const Place& p);
 void lose_household(World& w, size_t pi, Tick t, u8 why, EventId cause) {
     const EntityId pid = w.places[pi].settlement;
     const std::vector<EntityId>& hh = w.settlement(pid).households;
     EntityId hid = 0;                                                   // the last to come is the first to go
     for (EntityId h : hh) if (free_to_go(w, w.household(h)) && (!hid || w.household(h).household_slot > w.household(hid).household_slot)) hid = h;
     if (!hid) return;
-    EntityId dest = why == PWHY_FEAR ? safer_town(w, w.settlement(pid)) : 0; fx bf = -1;
+    EntityId dest = why == PWHY_FEAR ? refuge(w, w.places[pi]) : 0; fx bf = -1;
     if (!dest) for (u32 j : w.routes[id_index(pid)]) {
         const Settlement& s = w.settlements[j];
         if (w.place_of(s.id) || besieged(w, s)) continue;
@@ -224,15 +240,26 @@ void lose_household(World& w, size_t pi, Tick t, u8 why, EventId cause) {
 }
 // What the country leaves of a place's safety. The place's own is what is being worked out, so the danger is read at the
 // town next to it: its outlaws, and the den that hunts round it.
-fx safety_there(const World& w, const Place& p) {
+fx safety_there(const World& w, const Place& p, bool fresh = true) {   // `fresh`: with the fright of a raid of this month
     const Settlement& s = w.settlement(p.settlement);
     const Settlement& town = w.settlements[nearest_old_town(w, s.x, s.z)];
     fx target = fx_sub(F(75, 100), outlaw_danger(w, town));
     if (const EntityId den = lair_of_town(w, town.id)) target = fx_sub(target, fx_mul(w.site(den).threat, F(15, 100)));
     if (p.fenced) target = fx_add(target, F(10, 100));
-    if (p.last_raid >= 0 && w.tick - p.last_raid < TICKS_PER_MONTH) target = fx_sub(target, F(15, 100));
+    if (fresh && p.last_raid >= 0 && w.tick - p.last_raid < TICKS_PER_MONTH) target = fx_sub(target, F(15, 100));
     if (hostile_host_near(w, s.owner, s.x, s.z, 64000)) target = fx_sub(target, F(35, 100));
     return fx_clamp(target, F(10, 100), FX_ONE);
+}
+// Where the frightened go: a town that is safer than the place is once the fright of its last raid has passed. People do not
+// run from the robbers of a month into a town that has them all year.
+EntityId refuge(const World& w, const Place& p) {
+    const Settlement& s = w.settlement(p.settlement);
+    return safer_town(w, s, std::max(s.safety, safety_there(w, p, false)));
+}
+// Do people run from here? They are afraid today, there is somewhere to go, and it is no fright that passes: the country is
+// like that, or the robbers come again and again.
+bool drives_out(const World& w, const Place& p) {
+    return w.settlement(p.settlement).safety < F(25, 100) && refuge(w, p) && (often_robbed(w, p) || safety_there(w, p, false) < F(25, 100));
 }
 // The one owner of a place's safety: a tenth of the way there each day.
 void keep_watch(World& w, const Place& p) {
@@ -493,7 +520,7 @@ u8 place_needs(const World& w, const Place& p) {
     if (!p.hearth) n |= PN_HEARTH;
     if (s.households.size() >= p.homes) n |= PN_HOMES;
     if (!deserted(w, p) && s.stock[GOOD_STAPLE] + s.stock[GOOD_FARE] < fxl_from_int(((i64)s.population + kLeanHousehold) * kFoodDays)) n |= PN_FOOD;
-    if ((fx_min(s.safety, safety_there(w, p)) < F(4, 10) && safer_town(w, s)) || besieged(w, s) || s.fire_active || pv.plague_until > w.tick) n |= PN_SAFETY;
+    if (((fx_min(s.safety, safety_there(w, p)) < F(4, 10) || often_robbed(w, p)) && safer_town(w, s, s.safety)) || besieged(w, s) || s.fire_active || pv.plague_until > w.tick) n |= PN_SAFETY;
     if (p.road_m > kRoadMax) n |= PN_ROAD;
     if (!n) {
         bool any = false;
@@ -534,7 +561,7 @@ void place_day(World& w, Tick t) {
         if (s.population > 0) {
             if (!p.hearth || s.households.size() > p.homes) why = PWHY_NO_ROOF;
             else if (s.food_security < F(15, 100)) why = PWHY_HUNGER;
-            else if (besieged(w, s) || (s.safety < F(25, 100) && safer_town(w, s))) { why = PWHY_FEAR; cause = last_event_at(w, s, EK_PLACE_RAIDED, t - TICKS_PER_MONTH); }
+            else if (besieged(w, s) || drives_out(w, p)) { why = PWHY_FEAR; cause = last_event_at(w, s, EK_PLACE_RAIDED, t - TICKS_PER_MONTH); }
         }
         if (why != PWHY_NONE) { if (why == PWHY_NO_ROOF || r.chance(F(6, 10))) lose_household(w, pi, t, why, cause); }
         else if (!place_needs(w, p)) bring_household(w, pi, t);

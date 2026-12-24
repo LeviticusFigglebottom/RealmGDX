@@ -32,6 +32,10 @@ untrue life life.they_leave_for_true_reasons
 twice life safety.one_raid_one_victim
 dangling life life.nothing_dangles
 two_owners safety safety.one_owner
+once fright fright.one_raid_is_sat_out
+often fright fright.robbed_again_they_go
+held fright fright.a_place_defended_is_kept
+nowhere fright fright.not_to_a_worse_town
 prize empty empty.no_prize_of_war
 other_lord empty empty.held_with_the_next_town
 court empty empty.no_court

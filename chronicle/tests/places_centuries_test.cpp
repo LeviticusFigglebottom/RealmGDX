@@ -2,6 +2,8 @@
 //   [1] lives       100 years in three presets, houses and hearth as they were set: it does not stand empty, nor become a
 //                   machine for people or food; every coming and going is true and nobody moves in unasked; nothing dangles
 //   [2] safety      one rule owns it: at rest it stays at rest; a den's raid has one victim, the town or the place
+//   [2b] fright     one raid is sat out; robbed again and again they go, and nobody new comes for a year; a raid the founder beat
+//                   off does not count; nobody runs into a town that is worse for good
 //   [3] empty       houses nobody lives in are no prize of war, and are held by whoever holds the next town; no court sits there
 //   [4] turns       the founder hands on, dies; the realm falls; the towns next to it die out: the place stands, nothing dangles
 //   [5] same        1 and 4 threads; saved at three years and played on; a delta from each to the next
@@ -201,10 +203,11 @@ int survey(const std::string& preset, u64 seed, int years, const std::string& sc
         u32 np = 0, np0 = 0; int nt = 0;
         for (u32 j : w.routes[id_index(a.pl)]) { np += w.settlements[j].population; np0 += b.w().settlements[j].population; ++nt; }
         const i64 live = n - empty;
-        std::printf("D %3d %3u %2zu | came %2d left %d,%d,%d | raid %d,%d,%d dead %d lost %d help %d taken %d fire %d lair %d | food %.2f/%.2f days %.0f | safe %.2f/%.2f | empty %.2f | realm %d hold %zu unrest %.2f tier %d | W %u/%u R %u/%u E %.2f/%.2f T %.2f/%.2f g %.2f/%.2f c %.2f/%.2f | nb %u/%u | %.3f/%.3f\n",
+        double heads = 0; { size_t hh = 0; for (auto& o : w.settlements) if (o.id != a.pl) { heads += o.population; hh += o.households.size(); } heads /= (double)std::max<size_t>(hh, 1); }
+        std::printf("D %3d %3u %2zu | came %2d left %d,%d,%d | raid %d,%d,%d dead %d lost %d help %d taken %d fire %d lair %d | food %.2f/%.2f days %.0f | safe %.2f/%.2f | empty %.2f | realm %d hold %zu unrest %.2f tier %d | W %u/%u R %u/%u E %.2f/%.2f T %.2f/%.2f g %.2f/%.2f c %.2f/%.2f | nb %u/%u | hh %.2f/%.2f | %.3f/%.3f\n",
                     d * 10, s.population, s.households.size(), (int)came, (int)roof, (int)hunger, (int)fear, (int)rob, (int)beast, (int)war, (int)dead, (int)lost, (int)help, (int)taken, (int)fires, (int)lair,
                     live ? fm : 0, live ? fs / (double)live : 0, live ? store / (double)live : 0, sm, sa / (double)n, (double)empty / (double)n, (int)id_serial(s.owner), s.owner ? w.faction(s.owner).settlements.size() : 0,
-                    fd(s.unrest), s.tier, x.pop, y.pop, x.realms, y.realms, x.eff, y.eff, x.top, y.top, x.glut, y.glut, x.ceiling, y.ceiling, np, np0, ta / (d * 10), tb / (d * 10));
+                    fd(s.unrest), s.tier, x.pop, y.pop, x.realms, y.realms, x.eff, y.eff, x.top, y.top, x.glut, y.glut, x.ceiling, y.ceiling, np, np0, s.households.empty() ? 0.0 : (double)s.population / (double)s.households.size(), heads, ta / (d * 10), tb / (d * 10));
         std::fflush(stdout);
     }
     std::printf("END %s %d %s founder alive %d active %d broken: %s\n", preset.c_str(), (int)seed, scene.c_str(), (int)!!(a.w().person(a.me).flags & PF_ALIVE), (int)!!(a.w().slot_row(0)->flags & PSF_ACTIVE), bad.empty() ? "nothing" : bad.c_str());
@@ -265,6 +268,7 @@ void lives(const std::string& preset, u64 seed, int years) {
     const World& w = g.w();
     const Tick t0 = 2 * TICKS_PER_YEAR + 8 * TICKS_PER_DAY;
     std::vector<EntityId> were;
+    std::vector<u32> ate;
     size_t seen = w.events.size(), known = w.households.size(), most_hh = 0; u32 most = 0; double days_in = 0, most_store = 0;
     int asked = 0, unasked = 0, went = 0, untrue = 0, beasts = 0, twice = 0, dens = 0;
     std::string bad;
@@ -284,7 +288,10 @@ void lives(const std::string& preset, u64 seed, int years) {
         const Settlement& s = w.settlement(g.pl);
         if (d > 3600) days_in += s.population > 0;
         most_hh = std::max(most_hh, s.households.size()); most = std::max(most, s.population);
-        if (d > 3600 && s.population) most_store = std::max(most_store, (double)fxl_floor(s.stock[GOOD_STAPLE] + s.stock[GOOD_FARE]) / (s.population * 360.0));
+        // For the most who ate there within the year: when all but one have fled, what the many laid in is no harvest of the one.
+        ate.push_back(s.population);
+        const u32 mouths = *std::max_element(ate.end() - (long)std::min<size_t>(ate.size(), 360), ate.end());
+        if (d > 3600 && mouths) most_store = std::max(most_store, (double)fxl_floor(s.stock[GOOD_STAPLE] + s.stock[GOOD_FARE]) / (mouths * 360.0));
         for (EntityId h : s.households)                                  // who is here, was not here yesterday, and is no new house
             if (id_index(h) < known && !std::count(were.begin(), were.end(), h)) {
                 bool told = false;
@@ -317,7 +324,7 @@ void lives(const std::string& preset, u64 seed, int years) {
     const Place& p = w.places[0];
     check(days_in >= 0.85 * (years - 10) * 360, "life.does_not_stand_empty", who + "lived in " + num((i64)(100 * days_in / ((years - 10) * 360))) + " days of 100, " + num(w.settlement(g.pl).population) + " people at the end; came " + num(p.came) + ", left " + num(p.left));
     check(most_hh <= 6 + 3 && most <= 6 * 9, "life.no_people_machine", who + "at most " + num(most) + " people in " + num((i64)most_hh) + " households, for 6 houses");
-    check(most_store <= 6.0, "life.no_food_machine", who + "at most " + num((i64)(most_store * 12)) + " months of food in store");
+    check(most_store <= 4.0, "life.no_food_machine", who + "at most " + num((i64)(most_store * 12)) + " months of food in store");
     check(unasked == 0 && asked >= p.came / 2, "life.nobody_moves_in_unasked", who + num(asked) + " told, " + num(unasked) + " not");
     check(untrue == 0, "life.they_leave_for_true_reasons", who + num(went) + " went, " + num(untrue) + " for nothing");
     check(twice == 0, "safety.one_raid_one_victim", who + num(beasts) + " raids of dens on the place, " + num(dens) + " on towns");
@@ -341,6 +348,53 @@ void one_owner() {
         if (d >= 120) { low = std::min(low, m.settlement(g.pl).safety); high = std::max(high, m.settlement(g.pl).safety); }
     }
     check(high - low <= 8 && high < FXR(3, 10), "safety.one_owner", "at rest between " + num(low) + " and " + num(high) + " of 65536 for a month");
+}
+
+// A fright is not a flight. The robbers are played by hand: `raids` of them two months apart, each beaten off when `held`,
+// with the next towns as safe as `next`. How many households ran in the forty days after the last, and do they still come?
+struct Fright { int ran = 0; bool shunned = false, forgiven = false, ok = false; };
+Fright frighten(int raids, bool held, fx next) {
+    Fright out;
+    Game g;
+    if (!g.start("old_empire", 3, {{"economy.caravan_raid_rate", "0"}}) || !g.found(6, 4000)) return out;
+    World& m = g.ch.world_mut();
+    auto on = [&](int days, fx mine) {
+        for (int d = 0; d < days; ++d) {
+            m.province(m.settlement(g.pl).province).danger = FXR(1, 2);
+            for (u32 j : m.routes[id_index(g.pl)]) m.settlements[j].safety = next;
+            for (Site& s : m.sites) if (s.kind == SR_LAIR) { s.population = 0; s.threat = 0; s.last_entered_tick = m.tick; }
+            m.settlement(g.pl).stock[GOOD_STAPLE] = fxl_from_int(4000);
+            if (mine) m.settlement(g.pl).safety = mine;
+            g.ch.run_until(m.tick + TICKS_PER_DAY, nullptr);
+        }
+    };
+    on(400, 0);
+    if (m.settlement(g.pl).households.size() < 3) return out;
+    const u16 left = m.places[0].left;
+    for (int k = 0; k < raids; ++k) {
+        on(60, 0);
+        m.places[0].last_raid = m.tick;
+        const EventId ev = m.emit(EK_PLACE_RAIDED, g.pl, {{g.pl, AR_VICTIM}, {0, AR_AGENT}, {g.me, AR_VICTIM}}, 0, 0, FXR(4, 10), FXR(45, 100), 10, 0);
+        m.events.back().subkind = CH_BANDITS;
+        if (held) g.act(g.pl, PLA_ANSWER, {(i64)ev, 1000});
+    }
+    on(40, FXR(18, 100));
+    for (const Event& e : m.events) if (e.kind == EK_HOUSEHOLD_LEFT && e.place == g.pl && e.subkind == PWHY_FEAR) ++out.ran;
+    out.ok = m.places[0].left >= left;
+    on(50, 0);
+    out.shunned = place_needs(m, m.places[0]) & PN_SAFETY;
+    on(300, 0);
+    out.forgiven = !(place_needs(m, m.places[0]) & PN_SAFETY);
+    return out;
+}
+void frights() {
+    const fx safe = FXR(7, 10), worse = FXR(3, 10);                       // of the next towns
+    const Fright once = frighten(plant("once") ? 2 : 1, false, safe), often = frighten(plant("often") ? 1 : 2, false, safe),
+                 held = frighten(2, !plant("held"), safe), nowhere = frighten(2, false, plant("nowhere") ? safe : worse);
+    check(once.ok && !once.ran && !once.shunned, "fright.one_raid_is_sat_out", num(once.ran) + " households ran");
+    check(often.ok && often.ran && often.shunned && often.forgiven, "fright.robbed_again_they_go", num(often.ran) + " households ran" + (often.shunned ? ", nobody new comes" : "") + (often.forgiven ? ", until a year has passed" : ""));
+    check(held.ok && !held.ran && !held.shunned, "fright.a_place_defended_is_kept", num(held.ran) + " households ran");
+    check(nowhere.ok && !nowhere.ran, "fright.not_to_a_worse_town", num(nowhere.ran) + " households ran");
 }
 
 void empty_houses() {
@@ -469,6 +523,7 @@ int main(int argc, char** argv) {
         else lives("frontier_colonies", 1, 40);
     }
     if (part.empty() || part == "safety") one_owner();
+    if (part.empty() || part == "fright") frights();
     if (part.empty() || part == "empty") empty_houses();
     if (part.empty() || part == "turn") turns();
     if (part.empty() || part == "same") same();

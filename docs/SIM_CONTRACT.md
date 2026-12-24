@@ -2212,16 +2212,30 @@ founder, slot, name, houses, hearth, fence, road, and who came from where and wh
 settlements of its province, so no realm gains a new neighbour) are a pure function of `SETL` and are laid again after a load
 (`attach_place_roads`). The old towns' street plans and site plans leave such a road out.
 
-**The day (`place_day`, serial, only while a row exists).** Safety eases by a tenth a day toward 0.75 less the country's danger
-(the same number caravans meet, §20.11), +0.1 with a fence, -0.15 for a month after a raid, -0.35 with a hostile host within 4 km. At
-most one raid a month (danger x 4 % a day, 15 % with a hostile host within 2 km, halved by a fence, scaled by
-`economy.caravan_raid_rate`) takes 30 to 60 % of the store and, one time in four, a life. At most once a month a road neighbour
-that is fed and whose notables hold the founder at 100 or more sends food when the place is hungry or was just robbed. Once a
-week one household may leave (no roof or hearth; food under 15 %; safety under 0.25 or a siege), or, when nothing is lacking
-(`place_needs`: hearth, a free house, 20 days of food, safety 0.4, a road within 250 m), one may come from a road neighbour: the
-heaviest true push of that town (war 10, fire 9, hunger 8, sickness 7, a host near 6, fear 5, levy 4 to 5, regard 3, land 1) sets who
-and why. Yearly migration (P8) never picks such a place as its goal. Draws: `DEM_Migration` and `TRV_Encounter`, entity =
-the place, key = tick ^ "PLCE" << 32.
+**The day (`place_day`, serial, only while a row exists).**
+- *Safety* has one owner, `keep_watch`: a tenth a day toward 0.75, less the outlaws of the next town's roads (`outlaw_danger`, §20.11),
+  less 0.15 x the threat of the den that hunts round that town, +0.1 with a fence, -0.15 for a month after a raid, -0.35 with a hostile
+  host within 4 km; never under 0.10. The yearly healing of the towns' roads in `caravan_hazards` leaves a place out.
+- *Raids:* at most one a month, and only of a place with people and ten of food in store. Robbers: `outlaw_danger` x 4 % a day; a hostile
+  host within 2 km: 15 %; halved by a fence, scaled by `economy.caravan_raid_rate`. A den raids by its own month (`lairs_day`): one raid
+  has one victim, the town or, with 1/2 (fenced 1/4), a place on that town's ground (`place_takes_raid`). A raid takes 30 to 60 % of the
+  store (beasts only food) and, one time in four, a life.
+- *Help:* at most once a month a road neighbour that is fed and whose notables hold the founder at 100 or more sends food when the
+  place is hungry or was just robbed.
+- *Going*, once a week, one household: no roof or hearth; food under 15 %; a siege; or fear, 60 % a week while safety is under 0.25
+  **and** a road neighbour is safer by 0.05 than the place is without the fright of its last raid (`refuge`) **and** it is no fright that
+  passes: two raids or more within the year (`often_robbed`; one that the founder answered with half the loot or more is not
+  counted), or the country itself leaves the place under 0.25.
+- *Coming*, once a week, one household, when nothing is lacking (`place_needs`): hearth, a free house, 20 days of food (not asked
+  of houses that stood empty for a year: who comes there brings 20 days along), a road within 250 m, no siege, fire or plague, and
+  safety 0.4 with fewer than two raids within the year, or no road neighbour that is safer. The heaviest true push of a road
+  neighbour (war 10, fire 9, hunger 8, sickness 7, a host near 6, fear 5, levy 4 to 5, regard 3, land 1) sets who and why.
+- *Empty* it is no prize: hosts pass it by (`empty_place` in `intent_army`), it is held by whoever holds the next town, and no realm
+  lives on in it. It revives by itself, as above.
+
+Neither yearly migration (P8) nor a crowd of the hungry (`intent_demography`) picks a place as its goal, and no den is dug for it nor a
+migrating pack sent to it. Draws: `DEM_Migration` and `TRV_Encounter`, entity = the place, key = tick ^ "PLCE" << 32 (^ 1 who goes or
+comes this week, ^ 2 whether a den's raid falls on it).
 
 **Events (appended).** `EK_PLACE_FOUNDED 107`, `EK_HOUSEHOLD_CAME` and `EK_HOUSEHOLD_LEFT` (subkind = `PlaceReason`, first cause = what
 drove them, payload = heads, people there now), `EK_PLACE_RAIDED` (subkind = `CaravanHazard`, payload = food lost, dead),
@@ -2232,4 +2246,5 @@ Bubble, and `answer` says once how it went: that share of the food in the raid's
 up to 0.25 and unrest falls by up to 0.10. `EK_PLACE_HELD 112` (first cause = the raid, payload = food kept, permille) tells it and
 is what makes the raid answered, so `PLCE` stays v1. Without `answer` everything is as the raid left it. The dead stay dead.
 
-**No player's place, no change:** goldens 6/6 and 18/18 as they were. Tests: `chronicle/tests/places.sh`.
+**No player's place, no change:** goldens 6/6 and 18/18 as they were. Tests: `chronicle/tests/places.sh`,
+`chronicle/tests/places_centuries.sh` (lives of 100 years; `docs/cloud/dg/CENTURIES.md` has the survey of 200 to 300).

@@ -140,7 +140,7 @@ bash tests/places.sh > $OUT/m1_places.txt; plcrc=$?
 tail -12 $OUT/m1_places.txt
 (( plcrc == 0 )) || fail "places"
 
-echo "== (4n) a player's place over the centuries (tests/places_centuries.sh): lived in and no machine, one owner of its safety, empty houses no prize, heirs, deaths, fallen realms, threads, save/load + delta, 18 planted faults"
+echo "== (4n) a player's place over the centuries (tests/places_centuries.sh): lived in and no machine, one owner of its safety, empty houses no prize, heirs, deaths, fallen realms, threads, save/load + delta, 22 planted faults"
 bash tests/places_centuries.sh > $OUT/m1_places_centuries.txt; pcrc=$?
 cat $OUT/m1_places_centuries.txt
 (( pcrc == 0 )) || fail "places_centuries"
