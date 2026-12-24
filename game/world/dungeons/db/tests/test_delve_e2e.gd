@@ -314,6 +314,24 @@ func _section(lv: LivingValley, vw: ValleyWorld) -> void:
 			read_told = true
 			print("     town: %s" % String(r.get("text", "")))
 	_ok("FALL", "the same settlement says how dangerous the place is (its talk's news, %d new)" % seeded, read_told or near_id == 0)
+	# whoever struck him down does not wait by the door: hours have gone by, all are at their places
+	var away := not is_instance_valid(best)
+	_ok("FALL", "the level he fell in is put away while he lies outside", away)
+	await _press(&"interact")
+	await _wait_unheld(lv, 120.0)
+	for _i in 600:
+		if lv._in_dungeon:
+			break
+		await physics_frame
+	var best2: DungeonBestiary = vw.site_dungeons.state(lv.site_dungeon_slot_here()).get("bestiary", null) if lv._in_dungeon else null
+	var astray: Array = []
+	if best2 != null:
+		for r: Dictionary in best2.occupants:
+			if bool(r.alive) and (bool(r.awake) or Vector3(r.cell).distance_to(Vector3(r.home)) * DungeonBestiary.S > 1.0):
+				astray.append(String(r.id))
+	_ok("FALL", "gone in again by the key, he finds every one of them at its own place", best2 != null and astray.is_empty(), str(astray))
+	lv.action_toggle_dungeon(true)
+	await _frames(10)
 	# SAVE
 	var sv: Dictionary = lv.action_quick_save(true)
 	await _frames(2)

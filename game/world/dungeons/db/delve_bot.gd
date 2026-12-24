@@ -2057,12 +2057,11 @@ func _go_back_up(why: String) -> void:
 	_spent["walk"] = float(_spent.get("walk", 0.0)) + float(pace.get("return_down_s_per_level", 45.0)) * float(level)
 	_blocking = false
 	_answer.clear()
-	if level != 0:
-		sd.unmount(slot)
-		world.mount(slot, 0)
-		level = 0
-		_hook_best()
-		_dirty = true
+	sd.unmount(slot)                          # hours have gone by (DelveLive.after_fall): all are back at their places
+	world.mount(slot, 0)
+	level = 0
+	_hook_best()
+	_dirty = true
 	_epoch += 1
 	hero.revive(sd.entry_world(slot), 0.0)
 	hero.vitals.hp = hero.vitals.max_hp * hp

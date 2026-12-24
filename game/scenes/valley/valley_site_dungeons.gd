@@ -686,9 +686,10 @@ func unmount(slot: int) -> void:
 
 
 ## Nobody is left in slot `slot` (its player went out, or was carried out from below): a deeper level is put away, so the
-## mouth leads to the first one again. What was done there is in the save.
-func left(slot: int) -> void:
-	if slots.has(slot) and int(slots[slot].level) > 0:
+## mouth leads to the first one again. What was done there is in the save. `fell`: he was carried out and hours have gone by:
+## the first level is put away too, or whoever struck him down would stand by the door still, where the chase had ended.
+func left(slot: int, fell := false) -> void:
+	if slots.has(slot) and (fell or int(slots[slot].level) > 0):
 		_drain(slot)
 		unmount(slot)
 
