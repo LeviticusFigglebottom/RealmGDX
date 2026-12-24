@@ -1,6 +1,6 @@
-# Result 1224_171650_weapons_gt4 (part, 17:28 UTC, 4 to come)
+# Result 1224_171650_weapons_gt4 (part, 17:28 UTC, 3 to come)
 - branch: claude/prod-weapons-aim (rows 13 to 24 of 1224_171650_weapons; GT3 has 1 to 12); run on 12bc8e49; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 7 pass, 2 not green; SCRIPT ERROR 0
+- 8 pass, 2 not green; SCRIPT ERROR 0
 
 **test_at_ease, three rows. The crossbow row (14.9 cm in a tick, limit 14) is the known one of the playtest tree, the same number as on 5ab9c11b (INBOX_GT4, 23 Dec 13:47 ET). The two plate rows (run and sprint, stow_hip: 5.8 cm off him, 5.1 cm into him) are not in that list; the suite runs on claude/pc-playtest3 a95f9e4d too, to say whether the branch brings them.**
 
@@ -15,6 +15,7 @@
 | test_at_ease | --fixed-fps 60 | RED (exit 1) | 219 | 2.1 | 0 | - | 12bc8e49 |
 | test_life_companions | - | killed for memory, no verdict | 163 | 3.1 | 0 | - | 12bc8e49 |
 | test_story_claim | - | PASS | 50 | 2.0 | 0 | - | 12bc8e49 |
+| test_bout_and_guard | - | PASS | 317 | 3.2 | 0 | 122 | 12bc8e49 |
 
 test_at_ease, the failing lines:
 ```
@@ -29,4 +30,4 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 
 ```
 
-To come: test_bout_and_guard, test_fix_companions, test_yard_lessons_near, at_ease_on_pc-playtest3
+To come: test_fix_companions, test_yard_lessons_near, at_ease_on_pc-playtest3
