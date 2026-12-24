@@ -156,7 +156,7 @@ func _ask_for(kind: String, variant: String, drawn := "") -> String:
 
 
 ## Walks to where `role` of the run stands and presses the key. "" or what went wrong.
-func _speak(qid: String, role: String, after := false) -> String:
+func _speak(qid: String, role: String, after := false, tries := 2) -> String:
 	var at := Vector3.INF
 	var who := String(_book()[qid]["people"][role]["name"])
 	for _go_there in 3:                                 # about there, and then, near it, exactly there
@@ -180,6 +180,8 @@ func _speak(qid: String, role: String, after := false) -> String:
 		return "the key says '%s', not %s" % [pr, who]
 	await LJ.press(self, v, &"interact")
 	await process_frame
+	if String(vp._ctx.get("qid", "")) != qid and tries > 0 and await LJ.answer_official(self, v):
+		return await _speak(qid, role, after, tries - 1)      # the bridge's man had his question first
 	return "" if String(vp._ctx.get("qid", "")) == qid else "no card of theirs: %s" % str(LJ.card_ids(v))
 
 

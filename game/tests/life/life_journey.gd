@@ -171,6 +171,26 @@ static func press_card(v: LivingValley, id: String) -> bool:
 	return false
 
 
+## Somebody of the realm's who walks up and will not let him by without an answer (RealmArrivalsView: the bridge's toll, the
+## tithe): paid, as a man on his way does; what he cannot pay he owes, or refuses. True when there was such a question.
+static func answer_official(tree: SceneTree, v: LivingValley) -> bool:
+	var ids := card_ids(v)
+	if not ids.has("refuse") or not (ids.has("pay") or ids.has("owe")):
+		return false
+	for say: String in ["pay", "owe", "refuse"]:
+		if press_card(v, say):
+			print("  STOPPED by the realm's man => %s" % say)
+			break
+	for _i in 6:
+		await tree.process_frame
+	var view := v.get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView
+	if view != null and view._card != null and view._card.is_open():      # his receipt
+		view._card.dismiss()
+	for _i in 4:
+		await tree.process_frame
+	return true
+
+
 static func prompt(v: LivingValley) -> String:
 	return v.interact_prompt()
 

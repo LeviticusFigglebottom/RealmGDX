@@ -572,26 +572,12 @@ static func _flat(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
-## Somebody of the realm's who walks up and will not let him by without an answer (RealmArrivalsView: the bridge's toll, the
-## tithe): paid, as a man on his way does; what he cannot pay he owes, or refuses. True when there was such a question.
-func answer_who_stops_him() -> bool:
-	if not card_open() or not card_ids().has("refuse") or not (card_ids().has("pay") or card_ids().has("owe")):
-		return false
-	var can := card_enabled()
-	var say := "pay" if can.has("pay") else ("owe" if can.has("owe") else "refuse")
-	print("  STOPPED by the realm's man: '%s' => %s" % [card_line(), say])
-	await press_card(say)
-	await frames(6)
-	await close_all()                                  # his receipt
-	return true
-
-
 ## Walks to a target by keys, and on again when somebody stopped him on the way with a question.
 func go(to: Vector3, stop := 2.2) -> float:
 	var left := INF
 	for _i in 4:
 		left = await _go(to, stop)
-		if left <= stop + 0.6 or not await answer_who_stops_him():
+		if left <= stop + 0.6 or not await LJ.answer_official(tree, v):
 			break
 	return left
 
