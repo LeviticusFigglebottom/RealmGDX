@@ -183,10 +183,14 @@ func _run() -> void:
 	lv.set_live_weather("clear")
 	lv.session.weather_sim.wind_speed_dkts = 0
 	lv.session.weather_sim._recompute_wind_vector()
-	for base_id: String in ["wpn.thrown.knife", "wpn.thrown.javelin"]:
-		for it: ItemModel in _give(base_id, 1):
+	for how: Array in [["wpn.thrown.knife", &"fp", true], ["wpn.thrown.javelin", &"fp", true], ["wpn.thrown.knife", &"tp", true], ["wpn.thrown.knife", &"tp", false]]:
+		var base_id := "%s, %s%s" % [how[0], how[1], "" if how[2] else ", planted, by where the lens is as it leaves"]
+		for it: ItemModel in _give(how[0], 1):
 			await _hold_in_hand(it)
 		await _face_dummy(5.0)
+		lv.player_ctrl.set_view(how[1])
+		await _settle(20)
+		LivingValley.throws_by_last_look = how[2]
 		a.command(&"attack_press", {"dir": &"auto"})
 		for i in 60:
 			await physics_frame
@@ -199,21 +203,27 @@ func _run() -> void:
 		u.check(m.has("short_m") and lv.hud.is_wind_mark_visible(), "FAR %s: beyond it the feather hangs where it will come down" % base_id, m)
 		lv.last_projectile_fired = {}
 		a.command(&"attack_release")
-		var down := Vector3.INF
+		var met := {}
 		var flat := Vector3.ZERO
-		for i in 200:
+		for i in 400:
 			await physics_frame
 			var p: Variant = lv.last_projectile_fired.get("projectile")
-			if is_instance_valid(p) and (p as RangedArrowProjectile).is_flying():
-				down = (p as RangedArrowProjectile).global_position
+			if flat == Vector3.ZERO and is_instance_valid(p):
 				flat = lv.last_projectile_fired["velocity"]
-			elif down != Vector3.INF:
+				(p as RangedArrowProjectile).impacted.connect(func(info: Dictionary) -> void:
+					if met.is_empty():
+						met.merge(info))
+			if not met.is_empty():
 				break
-		u.check(m.has("land") and down.distance_to(m["land"]) < 1.2, "FAR %s: and there it comes down" % base_id, "%s, the feather %s" % [down, m.get("land")])
+		var down: Vector3 = met.get("position", Vector3.INF)
+		u.check(m.has("land") and (down.distance_to(m["land"]) < 1.2) == bool(how[2]), "FAR %s: and there it comes down" % base_id, "%s on %s, sent %s from %s; the feather %s, reckoned %s from %s" % [down, met.get("collider"),
+			flat, lv.last_projectile_fired.get("muzzle"), m.get("land"), m.get("vel"), m.get("from")])
 		var climb := rad_to_deg(atan2(flat.y, Vector2(flat.x, flat.z).length()))
 		u.check(climb > 5.0 and climb < 30.0, "FAR %s: sent off %.0f degrees above his level look, not 45" % [base_id, climb], climb)
+		LivingValley.throws_by_last_look = true
 		for i in 40:
 			await physics_frame
+	lv.player_ctrl.set_view(&"fp")
 
 	# NEAR
 	var ax := _give("wpn.thrown.axe", 1)[0]

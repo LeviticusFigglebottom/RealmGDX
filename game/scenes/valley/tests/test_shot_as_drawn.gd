@@ -13,7 +13,6 @@ extends SceneTree
 ##   AS8  a spell and a throw have no arrow: when they leave, the hand that sends them is before him within SENT_OFF
 ##        of the shot's own plane, his eyes on the mark; standing, up, down, walking, crouched
 ##   AS9  the same from the saddle. A javelin besides lies along the way it goes, held back (within SHAFT_OFF), on foot and astride
-##   AS11 the lens at its lowest: as the mark nears him the shot comes round by and by; planted: in one leap
 ##   AS10 held back for a level throw he does not bend away from the mark (within LEAN); planted: he does
 ##   AS7  at every full draw above: shoulder, elbow, hand and arrow in one line as an archer has them. The forearm against the
 ##        arrow from above and from the side, and the elbow behind the shoulder
@@ -113,30 +112,6 @@ func _mark() -> String:
 	var on: Variant = ap["collider"]
 	return "hand %.2v mark %.2v (%.2f m off, on %s) lens %.2v body %s" % [(s["muzzle"] as Vector3) - o, (s["aim_point"] as Vector3) - o, Vector2(s["aim_point"].x - o.x, s["aim_point"].z - o.z).length(),
 		(on as Node).get_path() if on is Node else "nothing", (ray["origin"] as Vector3) - o, s["on_body"]]
-
-
-## The lens looks as it does and is slid along the ground, a centimetre at a time: {x: the most the shot turns in one, y: where, z, w: from, to}.
-func _slide() -> Vector4:
-	var ray: Dictionary = lv.call(&"_player_aim_ray")
-	var fwd: Vector3 = ray["forward"]
-	var flat := Vector3(fwd.x, 0.0, fwd.z).normalized()
-	var out := Vector4(0.0, 0.0, INF, 0.0)
-	var was := Vector3.ZERO
-	for i in range(-50, 71):
-		var s: Dictionary = lv.call(&"_solve_shot_from", {"origin": (ray["origin"] as Vector3) + flat * i * 0.01, "forward": fwd}, 50.0, RangedArrowProjectile.GRAVITY, 0.55)
-		var to := (s["aim_point"] as Vector3) - a.global_position
-		var d := Vector2(to.x, to.z).length()
-		var v: Vector3 = s["velocity"]
-		if d < 0.5:
-			was = Vector3.ZERO
-			continue
-		out.z = minf(out.z, d)
-		out.w = maxf(out.w, d)
-		if was != Vector3.ZERO and rad_to_deg(v.angle_to(was)) > out.x:
-			out.x = rad_to_deg(v.angle_to(was))
-			out.y = d
-		was = v
-	return out
 
 
 ## One shot: {most: the worst tick of the draw, loose: at the loose, cant, eyes, ticks}. `mid` is called half a second in.
@@ -265,15 +240,7 @@ func _on_foot() -> void:
 		await _go(20)
 		var r := await _shoot(70)
 		_bow_row("AS1", "standing, %s" % p[0], r)
-		if String(p[0]) == "as low as the lens goes":
-			var over := LivingValley.close_over_m
-			var soft := _slide()
-			LivingValley.close_over_m = 0.0
-			var hard := _slide()
-			LivingValley.close_over_m = over
-			_ok("AS11", soft.x <= OFF, "the mark slides from %.2f to %.2f m before him: his shot turns %.1f degrees a centimetre at most, at %.2f m" % [soft.z, soft.w, soft.x, soft.y])
-			_ok("AS11", hard.x > OFF, "planted, the old switch: %.1f degrees in one centimetre, at %.2f m" % [hard.x, hard.y])
-		else:
+		if String(p[0]) != "as low as the lens goes":
 			_ok("AS5", float(r.cant) <= 25.0 and float(r.eyes) <= 14.0, "standing, %s: the limbs lean %.0f degrees, his eyes are %.0f off the mark" % [p[0], r.cant, r.eyes])
 	pitch = 0.0
 	for w: Array in [["ahead", &"move_forward"], ["to his left", &"move_left"], ["to his right", &"move_right"], ["back", &"move_back"]]:

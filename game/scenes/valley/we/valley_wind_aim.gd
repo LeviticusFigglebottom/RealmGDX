@@ -52,7 +52,7 @@ static func falls_short(shot: Dictionary, vel: Vector3, accel: Vector3, space: P
 		if gone >= far - SHORT_M:
 			return {}
 		if not hit.is_empty():
-			return {"drift": Vector3.ZERO, "land": at, "aim": aim, "flight_s": t, "short_m": far - gone}
+			return {"drift": Vector3.ZERO, "land": at, "aim": aim, "flight_s": t, "short_m": far - gone, "vel": vel, "from": from}
 		was = at
 	return {}
 

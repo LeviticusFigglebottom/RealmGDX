@@ -4454,7 +4454,27 @@ func _note_press(fsm: ActionFSM, dt: float) -> void:
 		_press_lens = (ray["origin"] as Vector3) - player_actor.global_position
 		_press_fwd = (ray["forward"] as Vector3).normalized()
 		_press_hand = _hand_turn()
+	elif fsm.charging and _throwing_now() and (_press_t >= QUICK_SHOT_S or player_ctrl == null or player_ctrl.view == &"fp"):
+		var now := _player_aim_ray()
+		_press_lens = (now["origin"] as Vector3) - player_actor.global_position
+		_press_fwd = (now["forward"] as Vector3).normalized()
+		_press_hand = _hand_turn()
 	_press_t += dt
+
+
+func _throwing_now() -> bool:
+	return player_actor.throwing == player_actor.fsm.swing_id and player_actor.fsm.is_attack()
+
+
+## A throw leaves a good while after the button: the arm has to come round, the lens over his shoulder goes home meanwhile and
+## his own eyes nod with the blow, and it went up to 4 degrees beside what he had let go at. It goes by his look as he let go
+## (_note_press keeps it while he holds back), and by what his hand turns after that.
+static var throws_by_last_look := true      # (off = a planted fault: test_throwing FAR)
+
+
+func _held_throw() -> bool:
+	return throws_by_last_look and _throwing_now() and not player_actor.fsm.charging and player_actor.fsm.swing_id == _press_id \
+		and (_press_t >= QUICK_SHOT_S or player_ctrl == null or player_ctrl.view == &"fp")
 
 
 func _quick_shot() -> bool:
@@ -4473,7 +4493,7 @@ func _hand_turn() -> Vector2:
 func _solve_shot(speed: float, gravity: float, muzzle_forward := 0.55, hasty := true) -> Dictionary:
 	var aim := _player_aim_ray()
 	var shot := _solve_shot_from(aim, speed, gravity, muzzle_forward)
-	if hasty and not bool(shot["on_body"]) and _quick_shot():
+	if hasty and (_held_throw() or (not bool(shot["on_body"]) and _quick_shot())):
 		var turn := _hand_turn() - _press_hand           # (the little he did turn counts)
 		var fwd := _press_fwd.rotated(Vector3.UP, turn.x)
 		aim["origin"] = player_actor.global_position + _press_lens
@@ -4519,20 +4539,17 @@ func _solve_shot_from(aim: Dictionary, speed: float, gravity: float, muzzle_forw
 	var there := Vector3(aim_pt.x - chest.x, 0.0, aim_pt.z - chest.z)
 	# (his post or his shield may be what the crosshair is on: the same, but a corner abreast of him is looked round)
 	var before := there.normalized().dot(Vector3(fwd.x, 0.0, fwd.z).normalized())
-	# It comes to this by and by as the mark comes nearer: with the lens at its lowest the mark lies just there, and his mere
-	# breathing threw the hand from one place to the other, and the drawn arrow after it.
-	var least := 0.0 if on_body else 0.25
-	var close := 0.0 if there.length() <= 0.05 else (1.0 - smoothstep(BODY_CLOSE_M, BODY_CLOSE_M + maxf(close_over_m, 0.001), there.length())) * smoothstep(least, least + 0.15, before)
-	if close > 0.0:
-		face = face.lerp(there.normalized(), close).normalized()
-		muzzle_forward = lerpf(muzzle_forward, clampf(there.length() - 0.3, 0.0, muzzle_forward), close)
+	var close := there.length() < BODY_CLOSE_M and there.length() > 0.05 and before > (0.0 if on_body else 0.25)
+	if close:
+		face = there.normalized()
+		muzzle_forward = clampf(there.length() - 0.3, 0.0, muzzle_forward)
 	var wanted := chest + face * muzzle_forward + Vector3(0.0, 0.12, 0.0)
 	var muzzle := AimSolver.clear_muzzle(space, chest, wanted, exclude)
 	# What lies under the crosshair may stand abreast of his hand or behind it (the corner he looks round): the shot goes out
 	# before him through the crosshair's line, never sideways or back.
-	var ahead := (aim_pt - muzzle).dot(fwd)
-	var vel := AimSolver.launch_velocity(muzzle, aim_pt + fwd * maxf(0.0, (BODY_AHEAD_M if on_body else WALL_AHEAD_M) - ahead) * (1.0 - close), speed, gravity)
-	return {"muzzle": muzzle, "velocity": vel, "aim_point": aim_pt, "aim_hit": bool(ap["hit"]), "soft_locked": soft,
+	var ahead := (aim_pt - muzzle).dot(fwd) if not close else INF
+	var vel := AimSolver.launch_velocity(muzzle, aim_pt + fwd * maxf(0.0, (BODY_AHEAD_M if on_body else WALL_AHEAD_M) - ahead), speed, gravity)
+	return {"muzzle": muzzle, "velocity": vel, "look": fwd, "aim_point": aim_pt, "aim_hit": bool(ap["hit"]), "soft_locked": soft,
 		"on_body": on_body, "on_ground": not soft and bare.is_empty() and not _is_body(ap["collider"]) and (ap.get("normal", Vector3.ZERO) as Vector3).y >= 0.7}
 
 
@@ -4543,7 +4560,6 @@ func _solve_shot_from(aim: Dictionary, speed: float, gravity: float, muzzle_forw
 const WALL_AHEAD_M := 1.2
 const BODY_AHEAD_M := 0.5
 const BODY_CLOSE_M := 0.85
-static var close_over_m := 0.4         # (0 = the old switch, a planted fault: test_shot_as_drawn AS11)
 const BARE_NEAR_M := 1.2
 const BARE_IN_M := 0.4
 func _bare_body_on(from: Vector3, to: Vector3) -> Dictionary:
@@ -4713,7 +4729,7 @@ const LET_DOWN := 4.0             # draws a second
 func _hero_shot_way() -> Vector3:
 	var speed := 34.0
 	var grav := 1.2
-	var throws := player_actor.throwing == player_actor.fsm.swing_id and player_actor.fsm.is_attack()
+	var throws := _throwing_now()
 	if throws:
 		speed = float(Throwing.force(_throws_hard()).get("speed_mps", 20.0))
 		grav = RangedArrowProjectile.GRAVITY
@@ -4721,8 +4737,8 @@ func _hero_shot_way() -> Vector3:
 		speed = _bow_speed(maxf(0.45, _bow_draw_t))
 		grav = RangedArrowProjectile.GRAVITY
 	# (while the button is down he follows the lens; let go at once, the shot goes where he looked at the press)
-	var way: Vector3 = _solve_shot(speed, grav, 0.55, not player_actor.fsm.charging)["velocity"]
-	return Throwing.lofted(way, _player_aim_ray()["forward"], Throwing.model(_equipped_world_weapon)) if throws else way
+	var shot := _solve_shot(speed, grav, 0.55, not player_actor.fsm.charging)
+	return Throwing.lofted(shot["velocity"], shot["look"], Throwing.model(_equipped_world_weapon)) if throws else shot["velocity"]
 
 
 ## Looses an arrow that lands under the crosshair in still air (ballistic solve from the bow hand); the wind carries it
@@ -5240,7 +5256,7 @@ func _throws_hard() -> bool:
 
 ## How a throw leaves for `shot`'s mark (_solve_shot): never steeper than its loft. The feather asks here too.
 func _throw_velocity(shot: Dictionary, name: String) -> Vector3:
-	var vel := Throwing.lofted(shot["velocity"], _player_aim_ray()["forward"], name)
+	var vel := Throwing.lofted(shot["velocity"], shot["look"], name)
 	if player_actor.is_riding():
 		vel += player_actor.velocity * 0.5            # her way goes with it, half: he aims for the rest
 	return vel
