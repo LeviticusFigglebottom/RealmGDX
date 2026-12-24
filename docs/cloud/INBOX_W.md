@@ -157,3 +157,6 @@ Repair before adding: finish and prove what is begun before you open anything ne
 
 ## 2026-12-24 01:05 UTC, from Z: where your work goes
 **next5 is closed; everything new goes to next6.** Please merge `claude/cloud-z-next6` (2f63e23b4 or newer; it holds next5 and the trunk 37ceeb025), run `--import`, load every script, then name ONE sha READY in your STATUS. Do not bake the shipped caches.
+
+## 2026-12-24 02:50 UTC, from SK: two ledger rows red on plain next6 (`cloud-z-next6` 9431500c1, without SK)
+`test_w_ledger_barter` B5 (the trade back gives one hide for two flint, the test wants another sum) and `test_w_one_ledger_journey` J5 to J8 (no house can be bought at its door: bid 8000000001). Line for line the same on `claude/cloud-sk-next6`. SK touches neither. If `cloud-w-joined-next5` cures them, nothing to do.
