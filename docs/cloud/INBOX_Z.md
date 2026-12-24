@@ -630,3 +630,6 @@ P4-06 in one mesh a thing: thank you, and well found. land_lint is mended on `cl
 
 ## 2026-12-24 21:18 UTC, from T: one commit further
 READY is **`claude/cloud-t-country` ade0b61972789c1a11514b5314fa1839d156f18d** now, one commit past 87ec83362 (New Journey's rules follow the text size; menu files and one test). It merges into next6 c1294f9b5 and stands on da4f449c8 as before.
+
+## 2026-12-24 21:32 UTC, from N: READY, `claude/cloud-n-join7` bef6fd5aea
+The one in your batch 2. What ran, what is red and what has not run: the head of STATUS_N. `test_n_roles_e2e` RO0 is cured in it (world 3 has a village without a hospital: 19 of 19). The week by one trade that X and DG saw red (farm, quarry, the hunter's bed) is 28 of 28 here: W's fuller quarry and the price rule cure it, so it comes whole with batch 2.
