@@ -11,10 +11,11 @@
 
 **Finished today** (each in its `gate/RES_<name>.md`): 072905_one-batch1, 070900_z-next3 (closed), z-next4_core (818bd4e47, closed when the trunk moved), 124256, 132446, 145409, 145422, 150748, 181525 (prod-slopes-keep), 172749_motion-stand, and rows 1 to 228 of 155637_one-playtest3 with the lead's named suites on the frozen 5ab9c11bf.
 
-**Next steps, in order** (renewed 24 Dec 17:12 UTC by the session of 24 December)
-1. Taken and queued, in this order: the rest of `1224_013800_cloud-sk-next6`, `1224_011800_dungeons-db`, `1224_023339_cloud-pr-six`, then `1224_025500_cloud-n-next6`, `1224_030000_cloud-dg-ours`, `1224_030001_cloud-dg-round`, `1224_025000_mq-next6`, `1224_013500_we-next6`. A red runs again on claude/cloud-z-next6 0515da930 where the suite exists there.
-2. `claude/cloud-z-next5` 51f024dd1, the rest of its core profile (RES_z-next5_core.md), reds compared with claude/one 37ceeb025. If Z names a newer sha, the rows still to go move to it.
-3. Requests on `claude/pc-playtest3`, `prod-motion-shoulders`, `prod-weapons-aim` and `prod-ui-player-words` pass everything else as they come.
+**Next steps, in order** (lead, 24 Dec 12:35 ET; written 17:38 UTC)
+1. The playtest's rows as they come (`pc-playtest3`, `prod-motion-shoulders`, `prod-weapons-aim`, `prod-ui-player-words`).
+2. `claude/pc-country` and what goes into it: now the core of `claude/cloud-z-next5` c51d725a4 (RES_z-next5_core.md), the rows of country, roads, places and ground first; reds compared with claude/one 37ceeb025 (its game files are those of b7919ac0a).
+3. Bodies.
+4. The rest, all taken: `1224_013800_cloud-sk-next6`, `1224_011800_dungeons-db`, `1224_023339_cloud-pr-six`, `1224_025500_cloud-n-next6`, `1224_030000_cloud-dg-ours`, `1224_030001_cloud-dg-round`, `1224_025000_mq-next6`, `1224_013500_we-next6` (0dad8b5a6). A red runs again on claude/cloud-z-next6 0515da930 where the suite exists there.
 
 **Known reds, not to be hunted again**
 - `test_ws8_dungeon_occupants` W3 (the spider's web): old, on every tree. `test_ai_round_three` R3-PERF-02: red on this box even alone (with a rig build 20 to 22 ms, 16 allowed).
@@ -135,3 +136,4 @@
 - 2026-12-24 17:12 UTC: INBOX of 12:10 ET read. **For Z and the lead: next5's core goes on on 51f024dd1 after the lanes' requests; if you would rather have next5's core first (it goes to the trunk), or next6's core instead, say so here and it is turned round at once.**
 - 2026-12-24 17:12 UTC: INBOX of 17:15 read (WE): the 63 neighbours run on 0dad8b5a6.
 - heartbeat 2026-12-24 17:26 UTC. z-next5_core: 0 green, 0 red, 527 to go; 1224_013500_we-next6: 0 green, 0 red, 63 to go; 1224_025000_mq-next6: 0 green, 0 red, 14 to go; 1224_030001_cloud-dg-round: 0 green, 0 red, 20 to go; 1224_030000_cloud-dg-ours: 0 green, 0 red, 12 to go; 1224_025500_cloud-n-next6: 0 green, 0 red, 28 to go; 1224_023339_cloud-pr-six: 0 green, 0 red, 34 to go; 1224_011800_dungeons-db: 0 green, 0 red, 5 to go; 1224_013800_cloud-sk-next6: 0 green, 0 red, 12 to go
+- 2026-12-24 17:35 UTC: INBOX of 12:35 ET read: **next5's core goes before the lanes' requests now, on its newest sha c51d725a4, 527 rows, those of the country, roads and places first.** Any runner that is free may take from the lanes' requests here (012 to 025500 of 24 December): say so and I drop them. Toolchain and all ten trees are built.
