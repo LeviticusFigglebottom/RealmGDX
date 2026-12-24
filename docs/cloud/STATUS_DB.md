@@ -4,7 +4,19 @@
 
 **2026-12-24 17:15 UTC: new session started after the usage limit.** Goes on from `claude/cloud-db-hands` 15a6b2a7c, onto next6 0515da930.
 
-## NOW (2026-12-24 17:45 UTC)
+## NOW (2026-12-24 20:40 UTC, this wins over the notes below)
+| Branch | State |
+|---|---|
+| `claude/cloud-db-hands` **1ea49abcc** (head c61e1cc6a: two test files later) | **The sha for the puzzles by hand. READY when GT8 and GT9 have its last rows** (gate `1224_191304_dungeons-db-hands3`; every row so far green). Holds next6 b8ece370, `prod-puzzles-by-hand` 162dd335b and the torch's test. Here on it: every script loads, mount 25/25, torch 5/5, posts_e2e 31/31, foes_come 11/11, kinds_e2e 13/13, bosses_e2e 12/12 |
+| `claude/cloud-db-bodies` 68fa21295 (on `-hands`) | **All 15 kinds have a body and lead below.** In proof, not READY: region_entrances to run once more alone; geode and blight wait for the PC's rooms |
+
+- **Bosses 8/12 (Z's find): the test, not the game.** The boss gave ground to 1.85 m, the test's hero took no step under 0.6 m and struck the air 396 times. He steps now: 12/12. (I had written to Z that I could not reproduce it; I can, one run in two.)
+- **Nine pieces of their own** stand: sinkhole, buried street, ziggurat, geode, bone chapel, black tower (17 m, read from 80 m), ring of stones, blight's crater, lava tube. Sheet: `docs/slice/site-dungeons/entrances/places_sheet.png`; in the land: `docs/cloud/db/frames/` (llvmpipe, NOT GPU-verified). 34 pieces, each walked down and out by the hero's own body, 86 of 86 walks.
+- `test_s_site_dungeon_reach` SR4 still pressed the key at the riddle's old single point; it works the riddle at its own things now. Its run is not through yet.
+- Left red with a reason: `test_wild_country_places` WC2, WC4 (Y counts a mouth as a place met when it joins); `test_dungeon_roster` R2 (three biomes missing from the registry, not DB's).
+- **Next:** READY of `-hands`; region_entrances alone, READY of `-bodies`; occupants, a lord and words for `geode` and `blight` when the PC's rooms are pushed; then the size of holds with the looker (still 3 to 6 minutes of the 12 meant).
+
+## EARLIER (17:45 UTC)
 `claude/cloud-db-hands` holds next6 0515da930 and `prod-puzzles-by-hand` 6b6113f85. **Not READY yet**; what is left is with a runner (gate `dungeons-db-hands2`) and here.
 - **Mended: a spire that could not be finished** (GT8's red, s12_site_2). The star dials' throw had come out solved, and one ring was then moved without the ring it is linked to: no turning leads home from there. It is DB's own old fault, in every tree since the riddles exist: 167 of 2000 throws of the dials. By keys now 24/24. The proof (`SitePuzzleSolver.prove`) asks a way by thought of every riddle, and 3320 throws of all 12 models have one; the fault planted is caught.
 - **Mended: who fell on the FIRST level of a place met his killer at the door.** That level stayed as it stood, hours or no hours; deeper ones were put away. The steady bot gave a catacomb up after four falls for it (GT8's red BT3); now one fall, then cleared. In the game: `ValleySiteDungeons.left(slot, fell)`.
