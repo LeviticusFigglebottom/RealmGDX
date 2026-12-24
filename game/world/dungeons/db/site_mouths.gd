@@ -106,7 +106,7 @@ static func grow(spec: Dictionary) -> Dictionary:
 
 
 ## What a grown piece takes of the land, in voxels from its middle: {half [x, z], mouth, door [x, y, z], dug [x0, z0, x1, z1] or
-## [], depth, high}. y is over the land.
+## [], depth}. y is over the land. (The half may be half a metre more or less by the trees of a land; the rest is the same in all.)
 static func measure(b: Dictionary) -> Dictionary:
 	var m := _columns(b)
 	var W := int(b.size.x)
@@ -116,7 +116,6 @@ static func measure(b: Dictionary) -> Dictionary:
 	var cz := Dz / 2
 	var hx := 0
 	var hz := 0
-	var high := 0
 	for z in Dz:
 		for x in W:
 			var c := int(m.kind[z * W + x])
@@ -124,7 +123,6 @@ static func measure(b: Dictionary) -> Dictionary:
 				continue
 			hx = maxi(hx, absi(x - cx))
 			hz = maxi(hz, absi(z - cz))
-			high = maxi(high, int(m.top[z * W + x]) - G + 1)
 	var hw := int(b.way_w) / 2
 	var way := cz
 	for z in range(Dz - 1, -1, -1):          # the first row from the front, in the way's width, that is built on or cut
@@ -140,7 +138,7 @@ static func measure(b: Dictionary) -> Dictionary:
 		dug = [_down(r.position.x - cx - 2), _down(r.position.y - cz - 2), _up(r.end.x - cx + 2), _up(r.end.y - cz + 2)]
 	var dp: Vector3i = b.door_pos
 	return {half = [_up(hx + 1), _up(hz + 1)], mouth = way - cz + STEP_IN, door = [dp.x - cx, dp.y - G, dp.z - cz], dug = dug,
-		depth = G if not dug.is_empty() else 0, high = high}
+		depth = G if not dug.is_empty() else 0}
 
 
 static func _down(v: int) -> int:

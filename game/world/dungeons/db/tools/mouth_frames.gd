@@ -36,10 +36,15 @@ func _shot(eye: Vector3, at: Vector3, name: String) -> void:
 	_at = Vector3(eye.x, eye.y, eye.z)
 	var t0 := Time.get_ticks_msec()
 	var still := 0
+	RenderingServer.render_loop_enabled = false        # nothing is drawn while the land comes in: without a GPU a picture takes seconds
 	while Time.get_ticks_msec() - t0 < 240000 and still < 40:
 		await process_frame
 		var ready := int(vw.region.stats.get("blocks_live", 0)) > 0 and vw.region.collision_live(at.x, at.z)
 		still = still + 1 if ready else 0
+	print("  %d blocks live, the ground there %s" % [int(vw.region.stats.get("blocks_live", 0)), "stands" if vw.region.collision_live(at.x, at.z) else "is still far"])
+	RenderingServer.render_loop_enabled = true
+	for _i in 4:
+		await RenderingServer.frame_post_draw
 	var img := root.get_viewport().get_texture().get_image()
 	img.save_png(out.path_join(name + ".png"))
 	print("FRAME %s after %d ms" % [name, Time.get_ticks_msec() - t0])
