@@ -1568,6 +1568,7 @@ var _ride_string := 0.0           # the bow's string, for the gear (0..1)
 var _ride_loose := false          # both hands are off the reins
 var _ride_block := 0.0
 var _ride_sit := 0.0              # 0 the gait's own seat .. 1 sat down to fight
+const RIDE_DIP := 0.7              # rad a cut falls steeper for every metre the man stands lower
 var _ride_do := &""               # what he is doing up there ...
 var _ride_was := {}               # ... and the pose he left for it
 var _ride_now := {}
@@ -1646,6 +1647,16 @@ func _ride_key(act: StringName, part: StringName, sp: Dictionary) -> Dictionary:
 		return {}
 	var k := sk.duplicate()
 	k.erase("aim")
+	if saddle.low > 0.01 and act in [&"right", &"left"] and part != &"wind":
+		# He stands lower than her hooves: the rider leans out and down after him, and the blade falls steeper.
+		var r: Dictionary = (sk["r"] as Dictionary).duplicate()
+		var fwd: Vector3 = r["fwd"]
+		var dip := Basis(fwd.cross(Vector3.UP).normalized(), -RIDE_DIP * saddle.low)
+		k["torso"] = (sk["torso"] as Vector3) + Vector3(24.0, 0.0, 18.0 if act == &"right" else -18.0) * saddle.low
+		r["fwd"] = dip * fwd
+		r["up"] = dip * (r["up"] as Vector3)
+		r["fist"] = (r["fist"] as Vector3) + Vector3(0.0, -6.0 * saddle.low, 0.0)
+		k["r"] = r
 	if sk.has("aim"):
 		var aim := saddle.lance_aim if act == &"lance" else saddle.jab_aim()
 		var way := Basis(Vector3.UP, aim.x) * (Basis(Vector3.RIGHT, aim.y) * Vector3.BACK)

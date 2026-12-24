@@ -1,49 +1,38 @@
-extends SceneTree
+extends "res://mounts/tests/test_ride_pose.gd"
 ## Riding by a man at a walk and cutting at him with the sword, as test_valley_saddle does it in the valley, but at every
 ## distance to the side a rider passes at, pressed sooner or later, he on lower or higher ground: the steel is in him as it is told.
 ##   PASS   it lands, and as it is told the blade is within NEAR_M of his body
-##   PLANT  by the old rule (MeleeContact.looks_on off) the raised blade strikes over his head somewhere among them
+##   MARE   and no stroke goes through her on the way, however low he stands
+##   PLANT  by the old stroke (SaddleFight.bends off), the same for every height, some pass over a man who stands lower
 ## Exit code = failures. Run: godot --headless --fixed-fps 60 --path game --script res://mounts/tests/test_saddle_pass.gd
 
 const Stage := preload("res://mounts/tests/saddle_stage.gd")
 const NEAR_M := 0.10
+const DEPTH := 1.2               # voxels, as test_saddle_fight allows a shaft over her neck
 
-var _n := 0
-var _bad := 0
-
-
-func _initialize() -> void:
-	AudioServer.set_bus_mute(0, true)
-	_run.call_deferred()
-
-
-func _ok(what: String, good: bool, seen: String) -> void:
-	_n += 1
-	if not good:
-		_bad += 1
-	print("  [%s] PASS :: %s -- %s" % ["PASS" if good else "FAIL", what, seen])
+var _short := 0
 
 
 func _run() -> void:
-	await _ways([-0.25, 0.0, 0.2], [-0.8, -1.0, -1.2, 0.8, 1.0, 1.2], [0.9, 1.4, 1.9, 2.3], false)
-	MeleeContact.looks_on = false
-	var before := _bad
-	await _ways([-0.25, 0.0], [-0.8, -1.0, -1.2], [0.9, 1.4, 1.9, 2.3], true)
-	MeleeContact.looks_on = true
-	print("  [%s] PLANT :: by the old rule the blade strikes over his head -- %d of 24" % ["PASS" if _over > 0 else "FAIL", _over])
-	_bad = before + int(_over == 0)
-	print("SADDLE PASS: %d checks, %d failed" % [_n, _bad])
-	quit(_bad)
+	for low: float in [-0.5, -0.25, 0.0, 0.2]:
+		_deep = -1.0
+		await _ways(low, [-0.8, -1.0, -1.2, 0.8, 1.0, 1.2], [0.9, 1.4, 1.9, 2.3], false)
+		_ok("MARE", "he %+.2f m: no stroke goes through her" % low, _deep < DEPTH, "%.2f voxels in" % _deep)
+	SaddleFight.bends = false
+	await _ways(-0.25, [0.8, 1.0, 1.2], [0.9, 2.3], true)
+	SaddleFight.bends = true
+	_ok("PLANT", "by the old stroke some pass over him", _short > 0, "%d of 6" % _short)
+	print("SADDLE PASS: %d checks, %d failed" % [_passed + _failed, _failed])
+	quit(_failed)
 
 
-var _over := 0
+var _deep := -1.0
 
 
-func _ways(lower: Array, sides: Array, presses: Array, plant: bool) -> void:
-	for low: float in lower:
-		for side: float in sides:
-			for at: float in presses:
-				await _pass(low, side, at, plant)
+func _ways(low: float, sides: Array, presses: Array, plant: bool) -> void:
+	for side: float in sides:
+		for at: float in presses:
+			await _pass(low, side, at, plant)
 
 
 func _pass(low: float, side: float, at: float, plant: bool) -> void:
@@ -67,11 +56,16 @@ func _pass(low: float, side: float, at: float, plant: bool) -> void:
 	st.rider.command(&"attack_press", {"dir": &"auto"})
 	st.run(0.05)
 	st.rider.command(&"attack_release")
-	st.run(2.0, func() -> bool: return not out.is_empty())
+	for i in 120:
+		st.step()
+		if not plant and st.rider.fsm.is_attack() and i % 2 == 0:
+			_deep = maxf(_deep, _sword_depth(st.rider, st.hb))
+		if not out.is_empty() and not st.rider.fsm.is_attack():
+			break
 	var good := bool(out.get("hit", false)) and float(out.get("told", 9.0)) < NEAR_M
 	if plant:
-		_over += int(not good)
+		_short += int(not good)
 	else:
-		_ok("%.1f m to his %s, pressed %.1f m before, he %+.2f m" % [absf(side), "right" if side < 0.0 else "left", at, low], good, str(out))
+		_ok("PASS", "%.1f m to his %s, pressed %.1f m before, he %+.2f m" % [absf(side), "right" if side < 0.0 else "left", at, low], good, str(out))
 	st.free_all()
 	await process_frame

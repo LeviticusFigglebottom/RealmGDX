@@ -44,6 +44,9 @@ const TWIST_GUARD := Vector2(-0.7, 1.6)      # right, left: what a rider can tur
 const TWIST_BOW := Vector2(-0.35, 2.5)
 const TWIST_SHOT := Vector2(-2.3, 0.9)       # crossbow and sling, from the right hand
 const TWIST_CUT := Vector2(-0.5, 0.5)
+const LOW_MAX_M := 0.6           # a cut is bent down to a man who stands up to this much lower than her hooves
+
+static var bends := true         # (tests set it false to show what it was: every cut fell as if he stood on her own ground)
 
 var hb: HorseBody = null
 var rider: RigActor = null
@@ -64,6 +67,7 @@ var brace_t := 0.0               # seconds the lance is braced for yet
 var shock := 0.0                 # 1 as a lance strikes, gone in half a second
 var twist := 0.0                 # the trunk's turn in the saddle, now
 var side := &"right"             # the side of the cut in hand
+var low := 0.0                   # m: how much lower than her hooves the man stands whom it is meant for (RigAnimator bends the cut by it)
 var last := {}                   # what the last blow met
 var _seg := []                   # the shaft last tick [butt, point]
 var _announced := false
@@ -241,6 +245,12 @@ func tick(dt: float) -> void:
 		_wait_t = _wait_t + dt if hold else _wait_t
 	else:
 		_wait_t = 0.0
+	if fsm.is_attack() and bends:
+		var m := mark()
+		if not m.is_empty():
+			low = lerpf(low, clampf(hb.global_position.y - (m.get("feet", m.get("pos", hb.global_position)) as Vector3).y, 0.0, LOW_MAX_M), 1.0 - exp(-14.0 * dt))
+	else:
+		low = 0.0
 	fsm.haste = haste
 	fsm.stay = wait and hold and _wait_t < WAIT_MAX_S
 	# A cut that met nobody is told when it is over.
