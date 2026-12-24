@@ -1,6 +1,6 @@
-# Result 1224_223320_people-places_gt6 (part, 4 to come, by GT6)
+# Result 1224_223320_people-places_gt6 (part, 3 to come, by GT6)
 - branch: claude/prod-people-places @ 092281ee; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 0 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 0 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 Taken by GT6, 22:36 UTC: test_place_folk, test_place_folk_walk, test_land_dress, test_place_bodies_walk.
 
@@ -8,5 +8,5 @@ Taken by GT6, 22:36 UTC: test_place_folk, test_place_folk_walk, test_land_dress,
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
-
+| test_land_dress | 092281ee | pass | 44 | 2.6 | 0 |
 
