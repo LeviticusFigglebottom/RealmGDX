@@ -113,8 +113,8 @@ static func _shrub_row(bank: Object, kind: String, xf: Transform3D) -> Dictionar
 	var k := xf.basis.x.length()
 	var wide := 0.3
 	var high := 0.0
-	# (when a bush has no body any more: what is drawn of it, spans_for, or tents are pitched in its leaves)
-	for bx: Array in bank.call(&"boxes_for", kind):
+	# What is drawn of it, not its body: a bush has none, and no tent is pitched in its leaves.
+	for bx: Array in bank.call(&"spans_for", kind):
 		var c := bx[0] as Vector3
 		var h := (bx[1] as Vector3) * 0.5
 		wide = maxf(wide, maxf(absf(c.x) + h.x, absf(c.z) + h.z))
