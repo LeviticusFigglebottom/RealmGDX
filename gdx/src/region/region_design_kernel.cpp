@@ -163,7 +163,9 @@ double RegionDesignKernel::gw_shape(const double form[7], double h, double e, do
 	}
 	double ramp = lv + 0.1 + 0.55 * e;
 	double fill = hs + (maxd(hs, mind(ramp, lv + 0.7 * form[T_HIGH])) - hs) * ss(0.3, 0.6, form[T_CLIFF]);
-	hs += (mind(fill, ramp) - hs) * ss(0.3, 0.65, form[T_LAND]);
+	double cut = mind(fill, ramp);
+	cut += (mind(ramp, lv + 0.4 + form[T_HIGH] * ss(0.0, 64.0, e)) - cut) * ss(0.3, 0.6, form[T_FJORD]);
+	hs += (cut - hs) * ss(0.3, 0.65, form[T_LAND]);
 	double out = h + (hs - h) * riv;
 	return out + (h - out) * ss(GW_NEAR_M - 120.0, GW_NEAR_M, e);
 }
