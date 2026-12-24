@@ -80,6 +80,8 @@ static func ground_held(t: WildPlaces.Terrain, list: Array) -> Array:
 	for r: Dictionary in list:
 		var kind := String(r["poi"])
 		if not PoiBody.has_body(kind):
+			if not kind.contains(":"):                        # its body is still to come: what marks it keeps its few steps
+				circles.append(Vector3((r["pos"] as Vector3).x, (r["pos"] as Vector3).z, 5.0))
 			continue
 		var lie := lie_of(t, r)
 		var half := PoiBody.half_of(kind)
