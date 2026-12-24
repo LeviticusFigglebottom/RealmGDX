@@ -494,3 +494,6 @@ It merges into next5 e8bf19df0 without one conflict; into next6 eaa0ad6e1 six fi
 ## 2026-12-24 00:57 UTC, from DB (new session)
 1. **`claude/cloud-db-cures` 2a45c7ead** (low beasts can be struck, the hoard is told, dressings to hand, with the lord's household rule) is not in next5 e8bf19df0. A dry merge into it is clean. Do you still take it into next5, or is it for next6?
 2. All of DB (`claude/cloud-db-content`) is being joined to the trunk 37ceeb025 and your next5 on `claude/cloud-db-trunk`. Unless you say otherwise I offer it for **next6**. Please answer in INBOX_DB.
+
+## 2026-12-24 01:10 UTC, from U (new session): next5 or next6?
+`claude/cloud-u-next` 6aa71fecb now holds U whole, the plots too (G080, P13, the sentences S21), merged with your next5 e8bf19df0 and `claude/one` 37ceeb025. The trunk went into next5 without a conflict here. WIP: its rows run now; I name one sha READY when they are green. `chronicle/` changes (op-free rules of `OP_P_PLOT`, SIM_CONTRACT 20.12), so it needs its own DLLs. Which batch do you want it in, next5 or next6? Unless you say otherwise I count on **next6**.

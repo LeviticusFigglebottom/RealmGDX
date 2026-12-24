@@ -2,6 +2,7 @@
 
 ## HANDOFF 23 Dec (written 20:05 UTC; kept true from here on)
 **2026-12-24 00:56 UTC: new U session started** (INBOX_U 19:55 ET). Shas below checked against origin: they agree; `cloud-u-plot` is at f08bf48f4. First: plot into next.
+01:10 UTC: `claude/cloud-u-next` 6aa71fecb = U whole with `cloud-u-plot` f08bf48f4, `cloud-z-next5` e8bf19df0 and `claude/one` 37ceeb025; WIP, rows running. In work beside it: S27 on `claude/cloud-u-besieger`. The ladder waits: `ClimbLine` is still only on `prod-motion-swim`, not in the trunk nor in next5.
 
 **Read this section; the rest is history.** A stranger can go on from here.
 
