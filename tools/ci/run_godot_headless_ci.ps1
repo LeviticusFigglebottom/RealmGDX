@@ -92,6 +92,7 @@ $godotSuites = @(
     @{ Name = "test_shots_and_shrubs"; Script = "res://combat/tests/test_shots_and_shrubs.gd" },
     @{ Name = "test_shots_fly_through"; Script = "res://world/foliage/tests/test_shots_fly_through.gd" },
     @{ Name = "test_plant_bodies"; Script = "res://world/nature/tests/test_plant_bodies.gd" },
+    @{ Name = "test_slip_out"; Script = "res://actors/player/tests/test_slip_out.gd" },
     @{ Name = "test_snow_rule"; Script = "res://world/nature/tests/test_snow_rule.gd" },
     @{ Name = "test_boles"; Script = "res://world/nature/tests/test_boles.gd" },
     @{ Name = "test_overhaul_p4_valley_world"; Script = "res://scenes/valley/tests/test_overhaul_p4_valley_world.gd" },
@@ -336,6 +337,7 @@ $godotSuites = @(
     @{ Name = "test_we_water_e2e"; Script = "res://tests/we/test_we_water_e2e.gd" },
     @{ Name = "test_we_country_e2e"; Script = "res://tests/we/test_we_country_e2e.gd" },
     @{ Name = "test_we_ice_e2e"; Script = "res://tests/we/test_we_ice_e2e.gd" },
+    @{ Name = "test_we_ice_lands"; Script = "res://tests/we/test_we_ice_lands.gd" },
     @{ Name = "test_w_feared_roads"; Script = "res://tests/w_travel/test_w_feared_roads.gd" },
     # Cloud WE: the open country's sky by the player's keys, F5 and F9 (REALM_REGION set in the test).
     @{ Name = "test_we_open_sky_journey"; Script = "res://tests/we/test_we_open_sky_journey.gd" },

@@ -21,7 +21,8 @@ extends SceneTree
 ## stuck at a wall or a crowd), "tp" (set down). He is SET DOWN: before the notice board, a stall or the Flagon's door when he
 ## stands more than 45 m off (the walk was done once already), and back in the market at a road walk's end by night when the
 ## hour is past. Every other metre is walked. Cards are answered by their buttons (`pressed`), as a click does.
-## He never goes into the Flagon: he asks for his bed on the step, and speaks to nobody who stands within 5 m of its door.
+## He never goes into the Flagon: he asks for his bed on the step, speaks to nobody who stands within 5 m of its door, and the
+## threshold is held shut for him (FlagonDoor's walking in; twice a man he followed led him through it, and the run was over).
 ## Real time: about 20 minutes a run; 1.25 s a game minute.
 
 const QP := preload("res://tests/pr/pr_play_hands.gd")
@@ -312,6 +313,14 @@ func _panel() -> Node:
 	return null
 
 
+## Would the straight way to `to` bring him to the Flagon's threshold?
+func _by_the_door(to: Vector3) -> bool:
+	var door: Vector3 = FlagonDoor.of(v).entry()["door"]
+	var at := v.player_actor.global_position
+	var near := Geometry2D.get_closest_point_to_segment(Vector2(door.x, door.z), Vector2(at.x, at.z), Vector2(to.x, to.z))
+	return to.distance_to(door) < 6.0 or near.distance_to(Vector2(door.x, door.z)) < 3.5
+
+
 ## Speaks with up to `n` people he has not spoken with today, the nearest first.
 func talk_round(n: int, max_s: float) -> void:
 	var t0 := Time.get_ticks_msec()
@@ -324,8 +333,8 @@ func talk_round(n: int, max_s: float) -> void:
 			for c: Dictionary in ValleyTalk.of(v)._candidates():
 				if talked.has(c.key) or missed.has(c.key) or (pass_n == 0 and spoke_names.has(c.key)):
 					continue
-				if (c.pos as Vector3).distance_to(FlagonDoor.of(v).entry()["door"]) < 5.0:
-					continue                       # under the inn's door or roof: walking up to him would take us in
+				if _by_the_door(c.pos):
+					continue                       # under the inn's door or roof, or past it: walking up to him would take us in
 				var d := _far(c.pos)
 				if d < bd:
 					bd = d
@@ -755,6 +764,7 @@ func _boot() -> bool:
 	p.j = {"ok": true, "launcher": launcher, "v": v, "tmp": tmp}
 	p.t0_tick = p.tick()
 	process_frame.connect(_ears)
+	FlagonDoor.of(v).set_physics_process(false)
 	var t1 := Time.get_ticks_msec()
 	while not ValleyOrientation.is_asking(v) and Time.get_ticks_msec() - t1 < 60000:
 		await p.frames(1)
