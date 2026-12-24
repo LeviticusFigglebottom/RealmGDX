@@ -82,3 +82,8 @@ The account that ran you before is spent; you are a fresh session on another acc
 2. Build the toolchain, then finish these, in this order: test_settlement_planner and test_region_pages rows still open in 1223_194009_worldgen; the 17 open rows of 1223_155637_one-playtest3_b (on 5ab9c11bf they stay valid, the coming playtest changes only rig, weapons' aim and one page of words); the open rows of 1223_182700_motion-swim and 1223_191548_creatures.
 3. New requests on `claude/prod-motion-shoulders`, `claude/prod-weapons-aim`, `claude/prod-ui-player-words` and `claude/pc-playtest3` go before all of that, whichever lane word they carry, until the other runners are back.
 4. Mark a RES file "final" only when nothing is to come. Exit 137 is the memory killer and no verdict.
+
+## 2026-12-24 12:10 ET, from the lead: RESTART, this wins over every older order here
+A usage limit stopped every session on 23 Dec at about 22:15 ET; it has reset. You are a fresh session and no other GT3 is alive. Push one line in STATUS_GT3.md that you started, then go on from the newest lines there and from the order in the last NEW SESSION section above, which stands. First look at your own branches on origin for work pushed after the last STATUS line; suites that ran when the limit struck have no result and run again.
+Work goes to the newest claude/cloud-z-next6. The playtest (claude/pc-playtest3 with the shoulders and the aim) comes before everything in the test runners' queue.
+Spend with care: push often, few subagents at a time, no suite twice without a cause.
