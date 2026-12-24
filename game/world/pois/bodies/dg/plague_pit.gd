@@ -42,6 +42,11 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		_lime(c, pits, in_pit, torn)
 	else:
 		D.churn(c, "ground", 0.0, -2.0, 4.5, 2.4, 1.0)
+		if torn:                                            # closed, and dug into again
+			var tx := pits[0].x - 0.9
+			var tz := pits[0].y + pits[0].w - 0.6
+			c.blob("soil", Vector3(c.vi(tx - 0.9), c.ground_m(tx - 0.9, tz) + 1, c.vk(tz)), Vector3(5.0, 3.0, 5.0), 0.1, true)
+			c.fill("dark", c.vi(tx) - 3, c.ground_m(tx, tz), c.vk(tz) - 2, c.vi(tx) + 2, c.ground_m(tx, tz), c.vk(tz) + 2)
 	_fence(c, mended or D.wear(spec) < 0.3, side)
 	_post(c, side * 1.9, 5.0, spec)
 	_tools(c, side, laid)

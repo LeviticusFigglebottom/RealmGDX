@@ -150,10 +150,10 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	D.letters(c, i5 - 2, g5 + 11, k5 + 1, 5, 5, D.used(spec, "read"))
 	if D.used(spec, "view"):
 		D.been_here(c, vp.x + 0.9, vp.y)
+	D.hook(c, "person:keeper", mid.x + hs * 1.8, mid.y + 2.6, 0.0, PI * 0.5 * hs)              # there is always one who stays
 	if live:
 		var fire := Vector3(mid.x + hs * 3.0, 0.0, mid.y + 2.6)
 		D.hook(c, "smoke", fire.x, fire.z, 0.6)
-		D.hook(c, "person:keeper", mid.x + hs * 1.8, mid.y + 2.6, 0.0, PI * 0.5 * hs)
 		D.on(c, c.ground_m(g2, gz - 1.6), func() -> void: c.hook("person:watch", Vector3(g2, 3.375 + snappedf(c.h(8, 81) * 2.25, 0.25), gz - 0.7)))
 	D.crows(c, g2, gz, 2, 2.0)
 	D.weather(c, spec, 0.0 if live else 0.5)

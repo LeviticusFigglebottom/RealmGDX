@@ -10,7 +10,7 @@
    "half": [20.0, 20.0], "height": 11.0, "lay": "open", "ground": "rise", "spot": [0.0, 7.4], "seen": 600.0, "passes": [], "fray": false,
    "people": [
     {"hook": "person:keeper", "look": {"role": "guard", "wealth": "poor"}, "does": "idle_look", "hours": [0.0, 24.0], "states": ["intact", "occupied", "ruined"]},
-    {"hook": "person:watch", "look": {"role": "guard", "wealth": "poor"}, "holds": "spear", "does": "idle_look", "hours": [5.0, 21.0], "states": ["intact", "occupied", "ruined"]}
+    {"hook": "person:watch", "look": {"role": "guard", "wealth": "poor"}, "holds": "spear", "does": "idle_look", "hours": [5.0, 21.0], "states": ["intact", "occupied"]}
    ],
    "beasts": [{"hook": "beast:crow", "species": "crow", "clip": "stand"}]
   },

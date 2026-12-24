@@ -51,7 +51,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		_: _siege_tower(c, side)
 	# Kept clear: the ways from the trophy to all there is to do.
 	var gx := side * 8.6
-	var ways := PackedVector2Array([Vector2(0.0, 16.0), Vector2(0.0, 1.8), Vector2(side * 2.3, 7.4), Vector2(0.0, 1.8), Vector2(-side * 2.9, 8.2), Vector2(0.0, 1.8), Vector2(gx - side * 1.6, -1.0), Vector2(gx + side * 1.4, 1.3), Vector2(gx - side * 1.7, 0.4)])
+	var ways := PackedVector2Array([Vector2(0.0, 16.0), Vector2(0.0, 1.8), Vector2(side * 0.9, 0.5), Vector2(0.0, 1.8), Vector2(side * 2.3, 7.4), Vector2(0.0, 1.8), Vector2(-side * 2.9, 8.2), Vector2(0.0, 1.8), Vector2(gx - side * 1.6, -1.0), Vector2(gx + side * 1.4, 1.3), Vector2(gx - side * 1.7, 0.4)])
 	D.arms(c, side * 5.0 + push[0].x, 3.5 + push[0].y, c.rrange(3.8, 6.0), c.rint(24, 36), old, ways)
 	D.arms(c, -side * 5.5 + push[1].x, 1.0 + push[1].y, c.rrange(3.8, 6.0), c.rint(20, 32), old, ways)
 	D.arms(c, kx + push[2].x, 8.0 + push[2].y, c.rrange(3.0, 5.0), c.rint(6, 16), old, ways)
@@ -83,7 +83,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	D.crows(c, tree.x, tree.y, 3, 1.5)
 	D.crows(c, 0.0, tz, 1, 0.5)
 	D.weather(c, spec, 0.3)
-	D.hook(c, "act:names", 0.0, 1.5, 0.0, PI)
+	D.hook(c, "act:names", side * 0.9, 0.5, 0.0, PI)              # off the spot, or the place itself takes the key
 	D.hook(c, "act:search", side * 2.3, 7.4, 0.0, PI * 0.5 * side)
 	D.hook(c, "act:drive", -side * 2.9, 8.2, 0.0, -PI * 0.5 * side)
 	D.hook(c, "act:bury", gx - side * 1.6, -1.0, 0.0, PI * 0.5 * side)
