@@ -1,8 +1,15 @@
-# Result 1224_201330_playtest_gt5 (partial, 20:14 UTC, by GT5; 0 of 4)
+# Result 1224_201330_playtest_gt5 (partial, 20:16 UTC, by GT5; 1 of 4)
 - taken by GT5, 2026-12-24 20:14 UTC
 - branch: claude/pc-playtest3 @ 31225bab; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
+| test_shipped_cache | **red** (exit 1) | 65 | 2.3 | 0 | 0 |
 
-Still to come: test_shipped_cache, test_data_packs, test_overhaul_p4_valley_world, test_continue_there
+Still to come: test_data_packs, test_overhaul_p4_valley_world, test_continue_there
+
+### test_shipped_cache: failing lines
+```
+  [FAIL] [SC04] the default inn finds its file; anything else takes the cold path; the switch turns it off -- inn= other= field= off=
+  [FAIL] [SC05] a mod that changes terrain or prefab data misses the shipped files; the shipped data finds them again -- changed 2 files, inn before= mod= back=, data key 634c51a2 -> 2979d5b8
+```
