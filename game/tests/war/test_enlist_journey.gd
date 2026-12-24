@@ -726,7 +726,7 @@ func _journey_absent() -> void:
 	await _enlist("ABSENT", 30)
 	var s0 := _day()
 	await _wait(func() -> bool: return not _told("roll_warn").is_empty(), 24 * 6)
-	_ok("ABSENT", "past the roll day the serjeant asks after him, once, with the last day", _told("roll_warn").size() == 1 and String(_told("roll_warn")[0].text).contains("by day %d" % (int(_st().roll) + 6)) and String(_st().status) == "serving",
+	_ok("ABSENT", "past the roll day the serjeant asks after him, once, with the last day", _told("roll_warn").size() == 1 and String(_told("roll_warn")[0].text).contains("by " + PlayerWords.day_words(int(_st().roll) + 6)) and String(_st().status) == "serving",
 		"after %d days: %s" % [_day() - s0, str(_told("roll_warn"))])
 	await _wait(func() -> bool: return String(_st().status) == "deserter", 24 * 6)
 	for _i in 200:
