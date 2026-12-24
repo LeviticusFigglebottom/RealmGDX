@@ -15,6 +15,7 @@ extends SceneTree
 ##   AS7  at every full draw above: shoulder, elbow, hand and arrow in one line as an archer has them. The forearm against the
 ##        arrow from above and from the side, and the elbow behind the shoulder
 ##   ASQ  planted: the elbow thrown forward (the pose of the first repair) fails AS7
+##   ASR  planted: the crossbow turned by its grip instead of its groove is far off
 ##   ASP  planted: the pose of the published build (RigAim off) is far off with the lens up
 ##   godot --headless --path game --script res://scenes/valley/tests/test_shot_as_drawn.gd
 
@@ -255,6 +256,13 @@ func _crossbow() -> void:
 		await _go(20)
 		_row("AS6", "a crossbow, the lens %.0f degrees up" % rad_to_deg(p2), await _shoot(70))
 		await _go(330)                                 # wound again
+	pitch = 0.0
+	await _go(20)
+	RigAim.old_tiller = true
+	var old := await _shoot(70)
+	RigAim.old_tiller = false
+	_ok("ASR", float(old.most) > 45.0 and float(old.loose) > 45.0, "a crossbow aimed by its grip, as f48713ff3 did: %.0f degrees off, %.0f at the loose" % [old.most, old.loose])
+	await _go(330)
 	lv.action_equip_weapon_in_slot(1, "wpn.ranged.longbow", "steel")
 	await _go(30)
 

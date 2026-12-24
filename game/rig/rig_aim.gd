@@ -13,6 +13,7 @@ const BEND_MAX := deg_to_rad(34.0)
 const NECK := deg_to_rad(82.0)
 const SHAFT_NEAR := Vector2(0.9, 1.2)    # rad
 
+static var old_tiller := false         # a planted fault: a crossbow aimed by its grip, 90 degrees round (test_shot_as_drawn)
 static var off := false                # a planted fault: the body as it was before (test_shot_as_drawn)
 
 
@@ -76,7 +77,7 @@ static func line(rig: VoxelRig, weapon: Node3D, aim: Vector3, turned := Vector2.
 			if nock != null:
 				return weapon.global_transform * Vector3(VoxelGear.BowRig.ARROW_SIDE, nock.position.y, 0.0) - nock.global_position
 		if GearHolds.model(weapon) == "crossbow":
-			return tiller(weapon)
+			return weapon.global_basis.y if old_tiller else tiller(weapon)
 	var g := rig.global_basis.orthonormalized()
 	var front := g * way(turned.x, turned.y)
 	if weapon != null and is_instance_valid(weapon) and weapon.is_inside_tree() and Throwing.row(Throwing.model(weapon)).get("pose", &"") == &"javelin":

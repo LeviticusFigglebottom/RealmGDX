@@ -1355,6 +1355,7 @@ func _edge_roll() -> void:
 	var p := sock.global_position
 	var r := Transform3D(Basis(axis, roll), Vector3.ZERO)
 	hand.global_transform = Transform3D(Basis.IDENTITY, p) * r * Transform3D(Basis.IDENTITY, -p) * hand.global_transform
+	rig.arm_after_hand(&"_r")
 
 
 ## The look-ahead for a two-edged blade's cut (round eleven): the body is posed at PLAN_STEPS clip times through the live
