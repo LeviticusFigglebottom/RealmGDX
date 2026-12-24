@@ -1,10 +1,13 @@
 # RES 1224_171055_perf-one-sha_gt7
-- **in work, 1 to go**, GT7, 2026-12-24 19:29 UTC. claude/prod-perf-arrive 118f6fbcc. **Taken by GT7, 19:10 UTC: test_region_far, test_region_sweep.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-24 19:31 UTC. claude/prod-perf-arrive 118f6fbcc. **Taken by GT7, 19:10 UTC: test_region_far, test_region_sweep.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **1 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **1 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 ## Red
-none
+- `test_region_sweep` rc 1, 704 s, 0 SCRIPT ERROR, peak 3262 MB, 2 beside at start
+    - FAIL corner to corner (2998 m in 91 s): the ground under the focus was live at every one of 450 looks (0 misses) and so was the ground 250 m ahead (37 misses)
+    - FAIL three rides leave 1472.4, 1474.3 and 1481.1 MB: the third +6.85 MB over the second
+    - REGION SWEEP: 2 FAILED
 
 ## Green (seconds)
 test_region_far 300
