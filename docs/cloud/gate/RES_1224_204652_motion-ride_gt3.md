@@ -1,4 +1,4 @@
-# Result 1224_204652_motion-ride_gt3 (part, 1 to come, 21:00 UTC, by GT3)
+# Result 1224_204652_motion-ride_gt3 (final, 21:01 UTC, by GT3)
 - branch: claude/prod-motion-ride @ dd6ae4374; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_dismount_hillside, 8 of 9: every row of the game is green (HILL to 35 degrees at eight headings, LEDGE, WALLS); red is the plant alone: by the old rule he is kept in the saddle at 0 of 8 headings.** No matter of chance or load, it follows from the numbers, so there was no second run. dismount_spot tries both sides at 1.2 and 1.8 m, then behind and before her, and the old rule allows 0.6 m of height:
@@ -7,11 +7,12 @@
 
 So on an open slope the old rule never held him. The note in the code (over 27 degrees he was kept up) is true of the sides alone, with her across it. **If he was held in play, something else took the places before and behind her too (`_room_at`, `is_walkable`), and the plant should have that in it;** then it would also show that the new rule cures that case. Reckoned, not run: at 36 degrees, the steepest she climbs, the diagonal headings give 0.616 m at the side and more before and behind, so there the plant would find him held at four of eight headings.
 
-1 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+2 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_dismount_hillside | **red** | 36 | 2.3 | 2 |
+| test_horse_ride | PASS | 38 | 2.3 | 2 |
 | test_saddle_pass | PASS | 63 | 2.2 | 2 |
 
 test_dismount_hillside:
