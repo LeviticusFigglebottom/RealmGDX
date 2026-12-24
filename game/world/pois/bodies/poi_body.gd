@@ -252,6 +252,11 @@ static func spec_of(kind: String, seed_v: int, biome := "temperate_meadow", cult
 	return out
 
 
+## A part with "node": true is made by its own script's function of this name; this one is what a kind without any answers.
+static func node_part(_id: String, _spec: Dictionary) -> Node3D:
+	return null
+
+
 ## Was `choice` of its card taken here in the last DID_DAYS days?
 static func did(spec: Dictionary, choice: String) -> bool:
 	return ((spec["marks"] as Dictionary)["did"] as Dictionary).has(choice)

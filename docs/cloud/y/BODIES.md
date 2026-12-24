@@ -45,7 +45,7 @@ Lanes: `y sk w ct dg db cr` (creatures). Nobody edits another lane's file, so no
 | `inside`, `way` | the middle of a room, and the points that lead into it (foot of the stair, door): the journey test walks them by keys |
 | any other (`mouth`, `chest`, `fire`) | nothing by itself: ask `ValleyPlaces.bodies.hooks_of(place_id, "mouth")`, world position and yaw. DB: hang the dungeon's entrance on `mouth` |
 
-Lamps: `c.light(pos, colour, energy, range)`: they burn by night.
+Lamps: `c.lamp_light(role, pos, energy, range)`, role `lamp`, `ember`, `glow` or `crystal`: they burn by night. No colour literal in a script (`theme_lint` counts them).
 
 ## Steps
 A riser is **one voxel (0.125 m)**, at least one voxel deep, better 1.5. Two voxels (0.25 m) are his limit on paper and hold him in the living physics. A gap to walk through is 0.75 m wide and 1.75 m high.

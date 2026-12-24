@@ -323,6 +323,11 @@ func light(p: Vector3, col: Color, energy := 1.4, rng := 7.0) -> void:
 	lights.append({"pos": p, "color": col, "energy": energy, "range": rng})
 
 
+## A light in the colour of a role that glows (lamp, ember, glow, crystal): the land's own palette says which, no colour in code.
+func lamp_light(role: String, p: Vector3, energy := 1.4, rng := 7.0) -> void:
+	light(p, pal.color_of(ids(role)[0]).lightened(0.25), energy, rng)
+
+
 func flame(p: Vector3, size_v: float) -> void:
 	flames.append({"pos": p, "size": size_v})
 
