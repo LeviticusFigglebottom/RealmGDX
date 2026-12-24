@@ -4,6 +4,12 @@
 
 **Taken by GT10, 22:03 UTC: test_nature, test_wild_country_places, test_wild_places_change, test_opening_g32_scene_gate** (test_nature was green on ecd31571).
 
+**test_wild_country_places, 5 of 8. Three rows, two of them other than on the country tree:**
+- **WC4, new kind of red: gallows_hill now gets the key ("Climb gallows hill"; on the country tree the wayside camp took it), but E opens no card and changes nothing.** The farmstead beside it is fine.
+- **WC3: waterfall_grotto (from (8, -155), 81 m off, rightly hidden) is not found when he walks up to it either.** It is green on the country tree; the creatures' bodies had the same row in 1224_194022.
+- WC0 is the old one (2 places along the roads, 3 wanted; 39 places now). Two figures differ: it reckons "0 m of country road" (4631 m on the country tree) and the plan took 4468 ms (50 to 200 ms there); the second with three jobs beside, a number and no verdict.
+WC6 (the cairn) is green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_wild_country_places | a205dee8 | **FAIL** rc=1 | 638 | 4.1 | 0 |
