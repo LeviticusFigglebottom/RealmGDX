@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 21:25 UTC, renewed by a script every quarter of an hour)
+(state of 21:41 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -47,9 +47,10 @@ Each RES file continued today has today's rows on top and the earlier sessions' 
 | 1224_182130_worldgen | claude/prod-worldgen-home 8436e2571 | 0 green, 0 not | - | test_poi_setpieces, test_wild_country_encounters |
 | 1224_195612_worldgen_gt3 | claude/prod-worldgen-water 3ff09c795 | 0 green, 1 not | - | test_great_water, test_great_water_word, test_region_sites |
 | 1224_202756_perf-way1_gt3 | claude/prod-perf-way d21035ecb | 0 green, 3 not | - | test_country_holds, test_region_sites |
-| 1224_205607_cloud-y-join8_gt3 | claude/cloud-y-join8 2d5f2a343 | 0 green, 0 not | data_tools | test_opening_g32_scene_gate |
-| 1224_205625_weapons_gt3 | claude/prod-weapons-aim dde271ad4 | 1 green, 0 not | test_z_first_hour | - |
-| 1224_210319_perf-way3_gt3 | claude/prod-perf-way e1f196404 | 0 green, 0 not | - | test_arrival_view, test_no_unseen_wall |
+| 1224_205607_cloud-y-join8_gt3 | claude/cloud-y-join8 2d5f2a343 | 0 green, 1 not | - | test_opening_g32_scene_gate |
+| 1224_210319_perf-way3_gt3 | claude/prod-perf-way e1f196404 | 0 green, 0 not | test_no_unseen_wall | test_arrival_view |
+| 1224_212733_motion-ride_gt3 | claude/prod-motion-ride fc2a37b60 | 3 green, 1 not | test_horse_river_country | - |
+| 1224_213831_country-pt3_gt3 | claude/pc-country-pt3 bff5aa4fd | 0 green, 0 not | - | data_tools, test_cloak_falls, test_hand_grip, test_projectile_aim, test_saddle_fight, test_shoulder_closed |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
