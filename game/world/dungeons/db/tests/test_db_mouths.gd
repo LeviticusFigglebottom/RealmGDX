@@ -8,6 +8,8 @@ extends SceneTree
 ##   MO4 he can walk in: from the mouth to the foot of the way in there is ground or stair under every step, no step higher
 ##       than RISER, headroom over it, and the land is under the piece's own floor wherever it is cut
 ##   MO5 the prompt is at the mouth and at the foot of the stair, and not over the stair on the piece's roof
+##   MO6 what has become of a place is seen at its mouth: every state of SiteAfter has its own things, each model exists, none
+##       stands in the way in; as a place's state changes its things change with it, and far from it they are taken down
 ##   F*  planted: a row out of date, a head that names another kind, land left uncut, a floor taken out: each is caught
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_mouths.gd
 
@@ -45,6 +47,7 @@ func _run() -> void:
 	_stand(designs)
 	_walk(designs)
 	_prompt(designs[1])
+	_signs(designs[1])
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_pass, _pass + _fail, _fail])
 	quit(0 if _fail == 0 else 1)
 
@@ -231,3 +234,60 @@ func _prompt(d: RegionDesign) -> void:
 		if not SettlementEntrances.nearest([e], Vector3(far.x, float(e.y), far.y)).is_empty():
 			bad.append("%s: from the road already" % e.poi)
 	_ok(bad.is_empty() and not d.entrances.is_empty(), "MO5 the prompt is at the mouth and at the foot of the stair, not on the road", str(bad) if not bad.is_empty() else "")
+
+
+## Things of `rows` that stand in the way in, or that no model is drawn for.
+static func _in_the_way(state: String, rows: Array) -> Array:
+	var out: Array = []
+	for t: Dictionary in rows:
+		if not AiVoxelModels.has_model(String(t.model)):
+			out.append("%s: no model %s" % [state, t.model])
+			continue
+		var half := maxf(AiVoxelModels.size_m(String(t.model)).x, AiVoxelModels.size_m(String(t.model)).z) * 0.5
+		if absf(float(t.at[0])) - minf(half, 0.6) < float(SiteMouthSigns.data().way_clear_m) - 0.6:
+			out.append("%s: %s in the way" % [state, t.model])
+	return out
+
+
+class Kept extends RefCounted:            # the session's record keeper, as SiteDungeonSave.of asks it
+	var save := SiteDungeonSave.new()
+	func get_subsystem(_name: Variant) -> Object:
+		return save
+
+
+class Told extends RefCounted:
+	var game_session := Kept.new()
+
+
+func _signs(d: RegionDesign) -> void:
+	var bad: Array = []
+	var looks := {}
+	var states: Dictionary = SiteMouthSigns.data().states
+	for st: String in (SiteAfter.rules().get("states", {}) as Dictionary):
+		if not states.has(st) or (states[st] as Array).is_empty():
+			bad.append("nothing for " + st)
+			continue
+		bad.append_array(_in_the_way(st, states[st]))
+		var look := JSON.stringify(states[st])
+		if looks.has(look):
+			bad.append("%s looks as %s" % [st, looks[look]])
+		looks[look] = st
+	_ok(bad.is_empty() and looks.size() >= 9, "MO6 %d states of a place, each seen at its mouth" % looks.size(), str(bad) if not bad.is_empty() else "")
+	_ok(not _in_the_way("planted", [{model = "crate", at = [0.2, 0.0]}]).is_empty() and not _in_the_way("planted", [{model = "no_such", at = [3.0, 0.0]}]).is_empty(),
+		"F6 planted: a crate in the way in, and a thing nobody has drawn, are caught")
+	var n := SiteMouthSigns.new()
+	root.add_child(n)
+	var e: Dictionary = d.entrances[0]
+	var told := Told.new()
+	var at := Vector3((e.mouth as Vector2).x, float(e.y), (e.mouth as Vector2).y)
+	var ground := func(_x: float, _z: float) -> float: return float(e.y)
+	var seen: Array = []
+	for st2: String in ["", "cleared", "guarded", "retaken"]:
+		told.game_session.save.after = {"sites": {}} if st2 == "" else {"sites": {String(e.plan_site): SiteAfter.new_row(st2, 3)}}
+		n.refresh([e], at, told, ground)
+		var node: Node3D = (n.standing.get(String(e.id), {}) as Dictionary).get("node", null)
+		seen.append(node.get_children().filter(func(c: Node) -> bool: return c is MeshInstance3D).size() if node != null else -1)
+	var want: Array = ["new", "cleared", "guarded", "retaken"].map(func(s3: String) -> int: return (states[s3] as Array).size())
+	n.refresh([e], at + Vector3(500, 0, 0), told, ground)
+	_ok(seen == want and n.standing.is_empty(), "MO6 they change with the place, and are taken down when he is far", "%s, wanted %s, left %d" % [seen, want, n.standing.size()])
+	n.free()

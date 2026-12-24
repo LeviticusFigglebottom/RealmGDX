@@ -116,6 +116,7 @@ func _plan(sd: int) -> void:
 	_ok(n_sites > 0 and specs.size() == n_sites and slots == range(1, n_sites + 1) and bool(d.dungeon_roster.get("ok", false)),
 		"seed %d: N0 the roster has one spec per dungeon site, slots %s" % [sd, slots])
 	var good := 0
+	var heads := SiteMouths.heads(plan, d.dungeon_roster)
 	for sp: Dictionary in specs:
 		var mine: Array = d.entrances.filter(func(e: Dictionary) -> bool: return String(e["plan_site"]) == String(sp.id))
 		if mine.size() != 1:
@@ -130,7 +131,7 @@ func _plan(sd: int) -> void:
 		var allowed := not pads.is_empty()
 		for k in range(0, pads.size(), 8):
 			allowed = allowed and RegionSites.pad_allowed(d, pads, k)
-		var piece := RegionSites.entrance_piece(sp)
+		var piece := RegionSites.entrance_piece(sp, heads.get(String(sp.id), {}))
 		var part: Dictionary = (st.get("parts", [{}]) as Array)[0]
 		var ok := int(e["slot"]) == int(sp.slot) and String(st.get("kind", "")) == "entrance" and allowed \
 			and _pad_holding(pads, e["mouth"]) >= 0 and _pad_holding(pads, e["pos"]) >= 0 \

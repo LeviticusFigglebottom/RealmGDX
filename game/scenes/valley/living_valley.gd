@@ -2867,6 +2867,7 @@ func _dungeon_ahead_tick(dt: float) -> void:
 	var pos := player_actor.global_position
 	if ValleyWorld.in_dungeon(pos):
 		return                                    # below, the stairs see to it (prefetch_links in the trap tick)
+	SiteMouthSigns.tick(self, pos)                # cloud DB: what has become of a place is seen at its mouth
 	var best := -1
 	var bd := MOUTH_AHEAD_M
 	for e: Dictionary in SettlementEntrances.entrances_of(self):
