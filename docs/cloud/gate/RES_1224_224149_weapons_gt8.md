@@ -31,3 +31,5 @@ WARNING: 371 ObjectDB instances were leaked at exit (run with `--verbose` for de
 |---|---|
 | test_windup_pose_face | not run: green on ae00c249, the same commit |
 
+**SCRIPT ERROR, the branch's own:** game/scenes/valley/we/valley_wind_aim.gd:84 calls `UiStrings.new().t("notice.throw_too_far")`; UiStrings has no `t`, its method is `tr_key`. The first time a throw would fall short the notice does not come (GT3 and GT4 saw it too). `test_shot_as_drawn` AS1, as low as the lens goes (6.2 degrees), is the old one: red on the base 8e62a8a1 and once green, once red on bff5aa4f (RES_1224_213831, GT9).
+
