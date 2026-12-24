@@ -1,4 +1,4 @@
-# Result 1224_173052_creatures (final, 23:31 UTC, by GT3)
+# Result 1224_173052_creatures (final, 23:32 UTC, by GT3)
 - branch: claude/prod-roost-beast @ 63390e37b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_dungeon_space: 29 of 30 kinds green; siege_tunnel is red, and not by this branch: claude/one 37ceeb02 has the same red row** (six passages in seeds 300 to 314 are 47 high under the ceiling where 48 are asked, WAY_LOW; same places on both, in two runs here). For the dungeons' lane.
@@ -8,6 +8,8 @@ test_beast_hunt: not run: green on d7c2d764, nothing that reaches it changed (63
 test_fauna_life: not run: green on d7c2d764, nothing that reaches it changed (63390e37 makes blown sand a shade lighter, no more).
 
 test_lord_bodies: not run: green on d7c2d764, nothing that reaches it changed (63390e37 makes blown sand a shade lighter, no more).
+
+**test_site_dungeon_build: stopped by GT3 after 35 minutes to make room for the switch's rehearsal; no verdict.** Up to there 70 rows green, 0 red, 17 kinds through. It does not end within the clock in one piece; ask it in parts (--kinds a,b,...).
 
 10 pass, 4 not; SCRIPT ERROR lines 0; leaks at exit: test_biome_fauna
 
@@ -24,7 +26,7 @@ test_lord_bodies: not run: green on d7c2d764, nothing that reaches it changed (6
 | test_dungeon_space_siege_tunnel.run2 | **red** | 92 | 2.5 | 2 |
 | test_every_script_loads | PASS | 204 | 2.2 | 3 |
 | test_roost_beast | PASS | 99 | 2.9 | 2 |
-| test_site_dungeon_build | **killed (memory?)** | 2050 | 4.1 | 2 |
+| test_site_dungeon_build | **stopped, no verdict** | 2050 | 4.1 | 2 |
 | test_site_dungeon_plan | PASS | 230 | 2.2 | 3 |
 | test_wild_monsters | PASS | 121 | 2.2 | 3 |
 
