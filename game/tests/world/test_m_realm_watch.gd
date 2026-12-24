@@ -11,6 +11,9 @@ extends SceneTree
 ##   W2  day rollovers through the clock's day jobs: no repeat heralds, the snapshot refresh touches the ledger,
 ##       density and mercenary board in place, and each job stays under 8 ms of main thread;
 ##   W3  the levy comes home (peace): some whole, some hurt, some not at all, deterministic; grief rumours;
+##   W8  the market lives: over twelve worlds at war at least three of the five stall-keepers are left at home, whoever else
+##       is drawn; the town's levy is as large as the Chronicle says; who stayed is named with the reason on the board and in
+##       talk. Planted: with the rule at none (keepers_left 0) some world empties the market, and the same count says so;
 ##   W4  save / load keeps the levy roll and the absences; W5 the knobs are read live; W6 determinism.
 ##
 ##   godot --headless --path game --script res://tests/world/test_m_realm_watch.gd
@@ -97,6 +100,7 @@ func _run() -> void:
 	_test_save_load(j)
 	_end(j)
 	_test_knobs()
+	_test_market_kept()
 	_test_determinism(summary)
 	var orphans := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) - base_orphans
 	_ok("ORPHANS", orphans <= 0, "no orphan nodes left (delta=%d)" % orphans, "o")
@@ -513,6 +517,55 @@ func _test_knobs() -> void:
 	_ok("W5", marched == 1, "politics.levy_named_max=1: one named resident (%d)" % marched, "named")
 	_ok("W5", not siege, "politics.watch_reach_km=0.3: the siege 0.6 km away is out of reach", "reach")
 	_end(j)
+
+
+# ------------------------------------------------------------------ W8
+const MARKET_SEEDS := [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+const MARKET_KEEPERS := ["maelis_coin", "vela_loom", "dain_copper", "tessa_road", "harl_tenpenny"]   # by key, not by the rule's own list
+
+
+func _test_market_kept() -> void:
+	print("\n-- W8. Whoever marches, the market keeps three of its five keepers --")
+	var levied := 0
+	var worst := 5
+	var worst_planted := 5
+	var stayed_told := true
+	var stayed := 0
+	var count_ok := true
+	for sd: int in MARKET_SEEDS:
+		for planted: bool in [false, true]:
+			var s := ValleySession.new()
+			var o := BOOT.duplicate(true)
+			o["seed"] = sd
+			if not bool(s.boot(o).get("ok", false)):
+				_ok("W8", false, "seed %d boots" % sd)
+				continue
+			var rw: RealmWatch = s.realm_watch
+			if planted:
+				rw.keepers_left = 0
+			rw.update(true)
+			var home := MARKET_KEEPERS.filter(func(k: String) -> bool: return not rw.absent_keys.has(k)).size()
+			if planted:
+				worst_planted = mini(worst_planted, home)
+			else:
+				worst = mini(worst, home)
+				for rec: Dictionary in rw.log:
+					if not (String(rec.kind) in ["levy", "levy_ongoing"]):
+						continue
+					levied += 1
+					var share := float(int(rec.troops)) / float(maxi(1, int(rec.realm_pop)))
+					count_ok = count_ok and int(rec.town_levy) == maxi(1, int(roundf(float(_valley_pop(s)) * share)))
+					var said := str(s.quest_log.get_rumors(0))
+					for nm: String in rec.stayed:
+						stayed += 1
+						stayed_told = stayed_told and String(rec.text).contains(nm) and String(rec.text).contains("keeps its market") \
+							and said.contains("%s was called to the levy" % nm)
+					print("     seed %d: %d of 5 keepers at home; %s" % [sd, home, String(rec.text)])
+			s.release()
+	_ok("W8", levied >= 3 and worst >= 3, "%d levies in %d worlds, never fewer than %d of five keepers at home" % [levied, MARKET_SEEDS.size(), worst], "keepers=%d" % worst)
+	_ok("W8", count_ok, "the town's levy stays the Chronicle's own count")
+	_ok("W8", stayed >= 1 and stayed_told, "who was called and stayed is named with the reason, on the board and in talk (%d)" % stayed, "stayed=%d" % stayed)
+	_ok("W8", worst_planted < 3, "planted: without the rule a world has %d of five keepers left, and the count sees it" % worst_planted, "planted")
 
 
 # ------------------------------------------------------------------ W6

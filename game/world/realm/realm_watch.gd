@@ -36,6 +36,10 @@ const LEVY_PER_FAMILIAR := 8
 ## with it, and the guild's work, the hunting licence and the granary's count hang on that one person.
 const LEVY_JOBS := ["smith", "weaver", "broker", "caravaner", "carter", "merchant", "farmer"]
 const LEVY_AGES := ["adult", "youth"]
+## Who keeps the market's stalls, by job, and how many of them no levy may take: a town that must eat keeps its market. Whose
+## lot is drawn beyond that stays and is named (`stayed`); the town's levy as the Chronicle counts it is as large as before.
+const STALL_JOBS := ["merchant", "weaver", "broker", "caravaner", "carter"]
+const LEVY_KEEPERS_LEFT := 3
 const SALT_LEVY := 0x4C455659       # "LEVY"
 const SALT_RETURN := 0x5254524E     # "RTRN"
 const MAX_LOG := 64
@@ -70,6 +74,7 @@ var famine_seen: Dictionary = {}    # settlement id -> true while starving
 var log: Array = []                 # newest last: {id, kind, title, text, tick, realm}
 var last_day: int = -1
 var started: bool = false
+var keepers_left: int = LEVY_KEEPERS_LEFT      # not saved, not a setting: a test sets it to see the market emptied
 var knob_systems_migration: bool = true
 var _migration_knob_explicit: bool = false
 
@@ -496,7 +501,21 @@ func levied_keepers() -> Array[String]:
 	return out
 
 
-## Eligible residents of Belorgard's store, sorted by key: {id, key, name}.
+## The stall-keepers who are in town: alive, free, and neither with a levy nor fallen in one.
+func keepers_home() -> int:
+	var st := _store()
+	var n := 0
+	if st == null:
+		return n
+	for id: int in (st.get(&"extra") as Dictionary):
+		var ex: Dictionary = st.extra[id]
+		var fl := int((st.persons.get(id, {}) as Dictionary).get("flags", 0))
+		if String(ex.get("job", "")) in STALL_JOBS and not absent_keys.has(String(ex.get("key", ""))) and (fl & 1) != 0 and (fl & (8 | 64 | 128 | 256)) == 0:
+			n += 1
+	return n
+
+
+## Eligible residents of Belorgard's store, sorted by key: {id, key, name, keeper}.
 func levy_pool() -> Array:
 	var out: Array = []
 	var st := _store()
@@ -515,7 +534,8 @@ func levy_pool() -> Array:
 		var fl := int(p.get("flags", 0))
 		if (fl & 1) == 0 or (fl & (8 | 64 | 128 | 256)) != 0:   # alive; not a player, captive, outlaw or companion
 			continue
-		out.append({"id": id, "key": key, "name": String(st.call(&"display_name", id))})
+		out.append({"id": id, "key": key, "name": String(st.call(&"display_name", id)),
+			"keeper": String(ex.get("job", "")) in STALL_JOBS})
 	return out
 
 
@@ -543,8 +563,16 @@ func _watch_levy(w: _World, valley_sid: int, vrealm: int, now: int) -> Dictionar
 		var raised := int(army.get("created", now))
 		var picks: Array = []
 		var cur := _PeopleRng.Cursor.new(_seed(), army_id, _PeopleRng.PPL_DECISION, raised ^ SALT_LEVY)
+		var spare := keepers_home() - keepers_left      # the stall-keepers this levy may take
+		var stayed: Array = []
 		while picks.size() < named and not pool.is_empty():
-			picks.append(pool.pop_at(cur.below(pool.size())))
+			var drawn: Dictionary = pool.pop_at(cur.below(pool.size()))
+			if bool(drawn.keeper):
+				if spare <= 0:
+					stayed.append(String(drawn.name))
+					continue
+				spare -= 1
+			picks.append(drawn)
 		var marched: Array = []
 		var names: Array = []
 		for p: Dictionary in picks:
@@ -552,7 +580,7 @@ func _watch_levy(w: _World, valley_sid: int, vrealm: int, now: int) -> Dictionar
 			names.append(String(p.name))
 			absent_keys[String(p.key)] = "levy"
 		levies[army_id] = {"realm": vrealm, "raised": raised, "levied_tick": now, "troops0": troops, "troops_last": troops,
-			"town_levy": town, "share_pm": int(roundf(share * 1000.0)), "marched": marched, "names": names, "fates": {},
+			"town_levy": town, "share_pm": int(roundf(share * 1000.0)), "marched": marched, "names": names, "stayed": stayed, "fates": {},
 			"closed": false, "closed_tick": -1}
 		var others := town - names.size()
 		var who := _join(names + (["%d others" % others] if others > 0 else []))
@@ -564,6 +592,8 @@ func _watch_levy(w: _World, valley_sid: int, vrealm: int, now: int) -> Dictionar
 			proclaimed[hid] = now
 			var title := _fill(_title("levy"), vars)
 			var text := _fill(_line(tpl), vars)
+			if not stayed.is_empty():
+				text += " " + _fill(_line("levy_stayed" if stayed.size() > 1 else "levy_stayed_one"), {"names": _join(stayed), "valley": vars.valley})
 			_post_board(hid, "levy", title, text, now)
 			for slot: int in _slots():
 				if _slot_here(slot) == valley_sid:
@@ -571,7 +601,10 @@ func _watch_levy(w: _World, valley_sid: int, vrealm: int, now: int) -> Dictionar
 					for i in names.size():
 						_rumour(slot, "levy_%d_%s" % [army_id, marched[i]], _fill(_rumour_line("levy_marched"),
 							{"name": names[i], "realm": vars.realm}), valley_sid, now)
-			_log(hid, "levy", title, text, now, vrealm, {"marched": marched.duplicate(), "town_levy": town, "troops": troops,
+					for i2 in stayed.size():
+						_rumour(slot, "levy_%d_stayed_%d" % [army_id, i2], _fill(_rumour_line("levy_stayed"),
+							{"name": stayed[i2], "realm": vars.realm, "valley": vars.valley}), valley_sid, now)
+			_log(hid, "levy", title, text, now, vrealm, {"marched": marched.duplicate(), "stayed": stayed.duplicate(), "town_levy": town, "troops": troops,
 				"realm_pop": rpop})
 		res.levied = names.size()
 	# Hosts in the field: their losses; a host gone (disbanded, destroyed) or peace brings the levy home.
