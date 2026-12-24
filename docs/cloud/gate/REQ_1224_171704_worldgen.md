@@ -1,0 +1,5 @@
+# Request 1224_171704_worldgen
+- lane: worldgen
+- branch: claude/prod-worldgen-home
+- commit: f9c0508bc960835023f38d42238d5553dc5494ec
+- suites: test_every_script_loads test_home_land test_home_land_climate test_kept_ground test_z_belorgard_fit test_biome_looks test_biome_flora test_region_plan test_region_sweep test_region_far test_every_place_stands test_every_place_stands_b test_settlement_planner test_settlement_placement test_settlement_build test_region_pages test_settlement_tiers test_settlement_doors test_settlement_looks test_settlement_people test_out_of_the_water test_ways_ridden test_land_of test_region_lands test_region_landforms data_tools
