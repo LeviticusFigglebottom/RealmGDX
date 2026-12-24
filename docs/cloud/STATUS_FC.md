@@ -2,27 +2,25 @@
 
 | | |
 |---|---|
-| Branch | `claude/cloud-fc-plan` 7539a976e (on `claude/pc-country-ground` da4f449c8) |
-| **Now true** | A new journey's country has a real town at about 1.7 km and a real city at about 3.4 km, a ring of roads through both. **QA's driver rode from home into the city by keys:** 3840 m, no unseen wall, not once held for ground, 0 script errors, 41 parties met |
-| Done of the lead's six points | 1 (nowhere over 700 m from something to find: one world of 40 seeds asked so far), 2 (about 20 pieces of land with a middle size of 0.9 to 2 km2, before 43 with 0.17), 5 (planned while he makes his character; not yet seen by keys) |
-| In work | far ground by distance; the 40 seeds; neighbour suites; the pad that follows the town's outline (3); the words for a world without a city (4) |
-| Not begun | (d) life in the city, (e) the Chronicle's state there, (f) posts; the journey by keys with a save in the city |
+| Branch | `claude/cloud-fc-plan` 8b2e028cf (on `claude/pc-country-ground` da4f449c8; f78f54926 is merged next) |
+| **True now** | A new journey has a real town and a real, far city on a ring of roads, and a rider reaches the city by keys. On 9af87e9da it had 507 people, 35 of them out of doors at noon |
+| The lead's six points | 1 places by area: done, see below. 2 fewer, larger lands that agree: done. 3 pad by outline: WORLDGEN's; I ask for relief instead of level ground. 4 the words where there is no city: done, on the post and in the inn, by who rules (nine voices): **U, please read `world.far.*` in `dialogue/world.json` and `great_*` in `road_travel_live.json`**. 5 planned while he makes his character: built; not shown to work by a test yet. 6 map: answered |
+| The lead's look (16:20 ET) | first sight: woods stand back from wall and road, shrine, mill and gallows on the way in: done. Roads bend: done (longest straight 671 m before, 226 to 302 m now in 8 worlds). Landmarks, closeness, square: asked of WORLDGEN (INBOX_WORLDGEN) |
+| In work | the journey by keys with a save in the city: **not green yet** (below) |
+| Not begun | (e) a siege, a fire, a new lord in the city; the merge onto f78f54926 |
 
-**Green**
-- `test_wide_country`, seeds 1 to 10, temperate, frozen and hot, Old Empire, Dark Age and Frontier: 180 of 180, on 85e3ffb62, **before** points 1 and 2 changed the plan. On 7539a976e so far: 6 worlds and the planted faults. The sweep is run again.
-- `test_region_plan` and `test_region_lay` on 7539a976e: rc 0, goldens unmoved.
-- `test_ways_ridden` set 5 (New Journey, seed 1), parts 1 to 3 of 8: no place a cart would stop at. Also on the plan before points 1 and 2; to be ridden again.
+## Green and red, each with its sha
+- `test_wide_country` on 8b2e028cf's plan: 8 worlds, and the 8 planted rows. **The full sweep (6 presets, 10 seeds, 3 climates) has not run on this plan**; the older plan of 85e3ffb62 had 180 of 180.
+- `test_wide_places` on 8b2e028cf: 3 worlds green. On 428dc5ab4 the first 30 seeds of Old Empire had a few at 709 to 731 m instead of 700; mended since (a place of the next land may stand where a wide land has no kind left). **40 seeds on the new code: still to run.**
+- `test_wide_far` 5 of 5, `test_far_words` 26 of 26.
+- Neighbours on 428dc5ab4: region_far, region_safety, region_lands (400 worlds), land_of, journey_experiences: rc 0. On 7539a976e: region_plan (goldens unmoved), region_lay, region_places, region_sites, wild_country_nests, wild_country_data: rc 0.
+- **Not run to an end:** `test_country_holds`, `test_wild_country_places` (killed for memory, by my own load), `test_every_place_stands` (over 20 minutes). They run again.
+- `test_wide_journey` on 9af87e9da: the road's ground came all 4332 m; through the gate by keys; the city awake; an old journey keeps the near country. Red: he was on foot (my driver took no horse from the stable), something stopped him 35 m short of the square, and the save and load were hidden behind a page my driver had opened. The driver is mended; it runs again.
 
-**Known, not mine:** a frozen world has 3 to 5 lands and the validator asks for 6. The near country breaks that rule too (seeds 1, 2, 3, 6). WORLDGEN's to judge; my test tells it and goes on.
+## What it costs (4 cores, headless, shared)
+Plan 6 to 12 s once, then 40 ms from disk or the save (about 200 KB with the journey). Engine memory after the build: 1369 MB near, 1416 MB wide. Far ground from the city: about 0.8 million vertices instead of 3.2. The lands' look map: 44 s before, about 22 now, same bytes; on 4 threads, and the load waits for it: **PERF, please measure it on the PC.**
 
-## The ride (seed 1 as the menu gives it, branch at 55695db61, 24 December)
-Belorgard 15:17 to Evebrook 01:25 the next day, 3840 m by road at 4.4 m/s, 864 s. One stop, 20 m from the stable, with nothing before him: the driver set him 12 m on. 17 places within 150 m of the road, one bare stretch over 250 m (300 m).
-**Not proved by it:** frames (headless, four other programs on four cores: 1182 frames over 100 ms, the worst 476), how anything looks, whether the city was awake (he came at 01:25), the way back.
-
-**For the lead:** the town at 1.7 km and the city can be ridden to. You offered the quiet PC for that: `claude/cloud-fc-plan` 7539a976e, New Journey, seed 1, `REALM_REGION=1`. Worth looking at first: the first sight of the city from its road, and the frames of its waking.
-**WORLDGEN:** DESIGN.md section 6, and the lead's point 3. **PERF:** far ground is 8 m cells within 1024 m, 16 m within 2048 m, 32 m beyond, each page made anew as he comes nearer; not pushed yet.
+**Seen, not mine:** a ride of 3840 m took ten hours of the day, and the road post offers farther places in "1.0 h". Riding oneself costs much more of the day than the post. (lead, W)
 
 ## Log
-- 2026-12-24 19:37 UTC: started.
-- 20:09 UTC: toolchain (about 14 minutes); the plan holds town and city; design pushed.
-- 20:41 UTC: the lead's points 1, 2 and 5 built; the city reached by keys.
+- 19:37 UTC started. 20:09 plan holds town and city, design pushed. 20:41 the city reached by keys. 21:50 first sight, bending roads, words.
