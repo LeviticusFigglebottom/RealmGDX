@@ -187,6 +187,20 @@ static func long_road(ch: Object, r: Dictionary) -> bool:
 	return bool(f.ok) and bool(f.won) and int(f.hours) >= 2 and float(f.apart_km) > float(RealmKnobs.FALLBACK[RealmKnobs.BATTLE_MEET_KM]) + 0.2
 
 
+## The same war lost, and it does not end there: within `days` of the battle a host of theirs lies before his own town. A feared realm may
+## make its peace on any day (its own hand, not the player's), so a journey about the siege asks for a world where it does not. Spends `ch`.
+static func march_lose_and_siege(ch: Object, r: Dictionary, days := 12) -> bool:
+	if not march_and_lose(ch, r):
+		return false
+	for _h in days * 4:
+		if bool(row_of(ch, int(r.get("seat", 0))).get("besieged", false)):
+			return true
+		if (ch.call(&"war_terms", int(r.ruler)) as Array).is_empty():
+			return false
+		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 360)
+	return false
+
+
 ## The war a small crown begins and loses, whoever is leagued with it, with the coin to buy its peace.
 ## The hosts are two hours or more on the road. Spends `ch`.
 static func march_and_lose(ch: Object, r: Dictionary) -> bool:

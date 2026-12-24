@@ -6,7 +6,7 @@ extends RefCounted
 ##
 ## Where (wild_places.json `country`):
 ##   roads     along every region road (not the basin's), places at uneven gaps (road_gaps_m) of its length (the first at
-##             road_first_m plus a seeded shift), beside the road (a roadside kind) or a little off it;
+##             road_first_m plus a seeded shift; where one finds no room the next try is road_retry_m on, WC0), beside the road (a roadside kind) or a little off it;
 ##   hamlets   one place on a ring round each outlying hamlet (hamlet_ring_m past its pad);
 ##   scenic    the two scenic places of each biome (WildPlaces.SCENIC, data/surfacing/scenic.json), once each, on the pages of
 ##             that biome, last of all, round what the roads, the hamlets and the dens have (add_scenic);
@@ -384,15 +384,17 @@ func plan(world_seed: int, t: CountryTerrain, known: Array = []) -> Array:
 			while seg > 0.01 and along + seg >= next and out.size() < max_n:
 				var at := a.lerp(b, (next - along) / seg)
 				key += 1
-				next += _gap(world_seed, key)
-				if ground_ok(t, at.x, at.y) in ["edge", "basin", "town", "keep_out"]:
-					continue
-				var poi := _pick(world_seed, t, at, out, key)
-				if poi == "":
-					continue
-				var q := _beside(t, poi, at, (b - a).normalized(), key, world_seed)
+				var poi := ""
+				var q := Vector3.INF
+				if not ground_ok(t, at.x, at.y) in ["edge", "basin", "town", "keep_out"]:
+					poi = _pick(world_seed, t, at, out, key)
+					if poi != "":
+						q = _beside(t, poi, at, (b - a).normalized(), key, world_seed)
 				if q.is_finite() and _spaced(Vector2(q.x, q.z), poi, out):
 					out.append(_row(poi, q, "road", {"road": String(rd["id"])}))
+					next += _gap(world_seed, key)
+				else:                                # no room here (a town, a mouth, a slope, water): a little further on, not a whole gap lost
+					next += float(_r("road_retry_m", 60.0))
 			along += seg
 	# round the outlying hamlets
 	var ring: Array = _r("hamlet_ring_m", [70.0, 120.0])

@@ -746,6 +746,7 @@ $godotSuites = @(
     @{ Name = "test_country_rumours"; Script = "res://tests/rumours/test_country_rumours.gd" },
     @{ Name = "test_country_parties"; Script = "res://tests/roadlife/test_country_parties.gd" },
     @{ Name = "test_war_places"; Script = "res://tests/war/test_war_places.gd" },
+    @{ Name = "test_roadside_clear"; Script = "res://tests/wayside/test_roadside_clear.gd" },
     @{ Name = "test_country_war"; Script = "res://tests/war/test_country_war.gd" },
     @{ Name = "test_siege_own_town"; Script = "res://tests/war/test_siege_own_town.gd" },
     @{ Name = "test_siege_own_town_faults"; Script = "res://tests/war/test_siege_own_town_faults.gd" },

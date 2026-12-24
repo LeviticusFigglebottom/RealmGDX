@@ -40,6 +40,8 @@ var last_card: Dictionary = {}       # what the card last showed (title, body, c
 var view: RoadLifeView = null
 var visuals := true
 
+var _place_plan: Array = []       # ValleyPlaces.plan_list the grounds below were worked out from
+var _place_grounds: Array = []
 var _roads: Dictionary = {}          # id -> road record (RoadParties fields + pts, cum, bearing)
 var _roads_for := ""                 # the world and town the roads were built for
 var _near: Array = []                # the parties near the player: RoadParties records + pos, yaw, vel
@@ -761,6 +763,10 @@ func _world_place(lv: Node, r: Dictionary, p: Dictionary) -> void:
 		"camp": off = float(vd.get("camp_m", 6.0))
 		"shelter": off = float(vd.get("verge_m", 4.5))
 	var q: Vector2 = (rp["p"] as Vector2) + right * off
+	if String(p.get("state", "")) in ["camp", "shelter"]:      # not on a wild place's own ground, where the road's other side is free
+		var other := (rp["p"] as Vector2) - right * off
+		if _on_a_place(lv, q) and not _on_a_place(lv, other):
+			q = other
 	p["pos"] = Vector3(q.x, _ground(lv, q.x, q.y), q.y)
 	p["yaw"] = atan2(dir.x, dir.y)
 	var sp := 0.0
@@ -768,6 +774,18 @@ func _world_place(lv: Node, r: Dictionary, p: Dictionary) -> void:
 		"moving": sp = float(p.get("speed_mps", 1.0))     # valley metres per valley minute x valley minutes per real second
 		"flee": sp = float(_talk_doc().get("flee_speed_mps", 2.6))
 	p["vel"] = Vector3(dir.x, 0.0, dir.y) * sp
+
+
+## Whether `q` lies on a wild place's own ground (WaysideLife.ground_of), worked out once for each day's plan of the places.
+func _on_a_place(lv: Node, q: Vector2) -> bool:
+	var vl := ValleyLife.of(lv)
+	var pl := vl.provider("places") as ValleyPlaces if vl != null else null
+	if pl == null:
+		return false
+	if not is_same(pl.plan_list, _place_plan):
+		_place_plan = pl.plan_list
+		_place_grounds = WaysideLife.grounds_of(pl)
+	return WaysideModel.in_other_town(q, _place_grounds)
 
 
 # ------------------------------------------------------------------ the card

@@ -252,7 +252,7 @@ func _ringed() -> void:
 
 func _journey_town() -> void:
 	print("-- TOWN")
-	if not await _boot("siege_town", "beset"):
+	if not await _boot("siege_town", "beset", WW.crown_where("", "beset", WW.march_lose_and_siege, 4)):
 		_ok("TOWN", "New Journey boots the valley", false)
 		return
 	if not await _lose_a_battle("TOWN"):

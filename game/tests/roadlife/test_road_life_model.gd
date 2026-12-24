@@ -147,11 +147,28 @@ func _run() -> void:
 		camped += int(st.get("camp", 0))
 	night_moving /= 10.0 * LONG_M / 1000.0
 	var bad_night := _broken(["time", "camp_from_h"], 2.0)
+	for k: String in (bad_night["kinds"] as Dictionary):
+		((bad_night["kinds"] as Dictionary)[k] as Dictionary).erase("camp_h")
 	var bad_camped := 0
 	for day in range(1, 11):
 		bad_camped += int(_states(bad_night, road, float(day) * 1440.0 + 60.0, _peace()).get("camp", 0))
 	_pair("RL6", "night: %.2f per km on the move, %d parties camped by the road (10 nights)" % [night_moving, camped], night_moving < 0.8 and camped > 0,
 		bad_camped > 0, "fault (camps from 02:00) camped %d" % bad_camped)
+	# ---- RL6b families are off the road by dusk (AUDIT_8: three of them walked between nine and eleven at night)
+	var late := {"walk": 0, "stand": 0, "others": 0, "bad": 0}
+	var no_dusk := _broken(["kinds", "family", "camp_h"], [21.0, 5.0])
+	for day in range(1, 41):
+		for h: float in [19.5, 20.5, 23.0, 3.0]:
+			var T := float(day) * 1440.0 + h * 60.0
+			for q: Dictionary in RoadParties.parties_on(d, road, _ctx(T, {"war": 1.0}, {})):
+				if String(q["kind"]) == "family":
+					late["walk" if String(q["state"]) == "moving" else "stand"] += 1
+				elif String(q["state"]) == "moving" and h < 21.0:
+					late["others"] += 1
+			for q: Dictionary in RoadParties.parties_on(no_dusk, road, _ctx(T, {"war": 1.0}, {})):
+				late["bad"] += 1 if String(q["kind"]) == "family" and String(q["state"]) == "moving" else 0
+	_pair("RL6b", "after dusk no family walks, though others still do", int(late.walk) == 0 and int(late.stand) > 0 and int(late.others) > 0, int(late.bad) == 0,
+		"%s" % str(late))
 	# ---- RL7 rain: who shelters stands still, who does not goes on
 	var T0 := 5.0 * 1440.0 + 600.0
 	var rain := {"rain_now": true, "pauses": [[T0, INF]]}

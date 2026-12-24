@@ -124,7 +124,7 @@
     }
   },
   "time": {
-    "doc": "Night camps: from camp_from to camp_to the parties that camp stand still by the road (a fire, a bedroll); couriers, riders and the watch go on. Rain: the parties that shelter stand under the trees at the verge while it rains or snows and go on when it stops; in a storm, a blizzard or blowing sand (WeatherActs.shelter hard) every kind does but those with shelters_hard false.",
+    "doc": "Night camps: from camp_from to camp_to the parties that camp stand still by the road (a fire, a bedroll), a kind with camp_h of its own from its own hour (families stop at dusk); couriers, riders and the watch go on. Rain: the parties that shelter stand under the trees at the verge while it rains or snows and go on when it stops; in a storm, a blizzard or blowing sand (WeatherActs.shelter hard) every kind does but those with shelters_hard false.",
     "camp_from_h": 21.0,
     "camp_to_h": 5.0,
     "headway_cap_per_km": 18.0,
@@ -363,6 +363,7 @@
         1
       ],
       "rides": true,
+      "lantern": true,
       "roads": {
         "arterial": 0.8,
         "lane": 0.4
@@ -492,6 +493,10 @@
         "lane": 0.3
       },
       "camps": true,
+      "camp_h": [
+        19.0,
+        6.0
+      ],
       "shelters": true,
       "places": [
         "settlement",

@@ -73,7 +73,9 @@ static func _eid(text: String) -> int:
 ## `water_fn`: Callable(x, z) -> metres to the nearest water (invalid Callable: no water anywhere).
 ## `junctions`: Array of Vector2. `town`: Vector2 (the market cross). `others`: the country's other settlements the roads
 ## run through, Vector3(x, z, radius): a town's square and doors are its own, no scene stands there. Adds open_len to each road.
-static func sites_for(d: Dictionary, roads: Dictionary, anchors: Array, water_fn: Callable, junctions: Array, town: Vector2, others: Array = []) -> Array:
+## `grounds`: the wild places' own ground, Vector3(x, z, radius) with a scene's own reach in it (WaysideLife.ground_of): no scene
+## stands there, so that the place keeps its key (the gallows and the camp on one spot, lead 24 Dec).
+static func sites_for(d: Dictionary, roads: Dictionary, anchors: Array, water_fn: Callable, junctions: Array, town: Vector2, others: Array = [], grounds: Array = []) -> Array:
 	var dd := dens(d)
 	var vg: Dictionary = d.get("vignettes", {})
 	var zones: Dictionary = d.get("zones", {})
@@ -89,7 +91,7 @@ static func sites_for(d: Dictionary, roads: Dictionary, anchors: Array, water_fn
 		var a: Dictionary = a_v
 		var ap: Vector3 = a.get("pos", Vector3.ZERO)
 		var p := Vector2(ap.x, ap.z)
-		if p.distance_to(town) < town_clear or in_other_town(p, others):
+		if p.distance_to(town) < town_clear or in_other_town(p, others) or in_other_town(p, grounds):
 			continue
 		var vt := String(a.get("catalogue_type", a.get("type", "")))
 		var near := nearest_road(roads, p)
@@ -132,8 +134,11 @@ static func sites_for(d: Dictionary, roads: Dictionary, anchors: Array, water_fn
 					var dir := road_dir(r, s)
 					var side := 1.0 if (k % 2) == 0 else -1.0
 					var sp := p + Vector2(-dir.y, dir.x) * side * side_m
-					out.append(_site("o:%s:%d" % [rid, int(s)], rid, s, sp, "", zk.duplicate(), water_fn, junctions, town, ford, jm, near_town))
-					k += 1
+					if in_other_town(sp, grounds):       # the road's other side, where that is clear of the place's ground; else nothing here
+						sp = p - Vector2(-dir.y, dir.x) * side * side_m
+					if not in_other_town(sp, grounds):
+						out.append(_site("o:%s:%d" % [rid, int(s)], rid, s, sp, "", zk.duplicate(), water_fn, junctions, town, ford, jm, near_town))
+					k += 1                               # the sites after it keep their sides whatever stands here
 			s += step
 	return out
 

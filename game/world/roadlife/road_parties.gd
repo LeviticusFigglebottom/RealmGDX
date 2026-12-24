@@ -74,12 +74,12 @@ static func lookback_min(d: Dictionary, road: Dictionary) -> float:
 
 
 ## Minutes of [a, b] that fall in the camp hours (every night).
-static func night_overlap(d: Dictionary, a: float, b: float) -> float:
+static func night_overlap(d: Dictionary, a: float, b: float, spec: Dictionary = {}) -> float:
 	if b <= a:
 		return 0.0
-	var t: Dictionary = d.get("time", {}) as Dictionary
-	var from := float(t.get("camp_from_h", 21.0)) * 60.0
-	var to := float(t.get("camp_to_h", 5.0)) * 60.0
+	var ch := RoadLifeMix.camp_h(d, spec)
+	var from := ch.x * 60.0
+	var to := ch.y * 60.0
 	var span := fposmod(to - from, 1440.0)
 	var out := 0.0
 	var day0 := int(floor(a / 1440.0)) - 1
@@ -93,19 +93,19 @@ static func night_overlap(d: Dictionary, a: float, b: float) -> float:
 
 ## Minutes a party that came onto the road at `t0` has walked by `t1`: less the nights (if it camps), the rain
 ## spells (if it shelters; not counted twice inside a night) and its halts.
-static func moving_min(d: Dictionary, t0: float, t1: float, camps: bool, shelters: bool, pauses: Array, halt: float) -> float:
+static func moving_min(d: Dictionary, t0: float, t1: float, camps: bool, shelters: bool, pauses: Array, halt: float, spec: Dictionary = {}) -> float:
 	if t1 <= t0:
 		return 0.0
 	var m := t1 - t0
 	if camps:
-		m -= night_overlap(d, t0, t1)
+		m -= night_overlap(d, t0, t1, spec)
 	if shelters:
 		for p_v: Variant in pauses:
 			var p: Array = p_v
 			var a := maxf(t0, float(p[0]))
 			var b := minf(t1, float(p[1]))
 			if b > a:
-				m -= (b - a) - (night_overlap(d, a, b) if camps else 0.0)
+				m -= (b - a) - (night_overlap(d, a, b, spec) if camps else 0.0)
 	return maxf(0.0, m - maxf(halt, 0.0))
 
 
@@ -190,7 +190,7 @@ static func parties_on(d: Dictionary, road: Dictionary, ctx: Dictionary) -> Arra
 				if kind == "":
 					continue
 				var spec: Dictionary = ks[kind]
-				var p := _place(d, road, spec, kind, dir, n, tau, T, seed, ent, pauses, halts, fled, rain_now, camp_now, hard_now)
+				var p := _place(d, road, spec, kind, dir, n, tau, T, seed, ent, pauses, halts, fled, rain_now, RoadLifeMix.in_camp_hours(d, fposmod(T, 1440.0) / 60.0, spec), hard_now)
 				if p.is_empty():
 					continue
 				var s := float(p["s"])
@@ -248,7 +248,7 @@ static func _place(d: Dictionary, road: Dictionary, spec: Dictionary, kind: Stri
 		pauses = pauses.filter(func(x: Array) -> bool: return x.size() > 2 and bool(x[2]))
 		shelters = hard_now or not pauses.is_empty()
 		rain_now = hard_now
-	var a := moving_min(d, tau, T, camps, shelters, pauses, halt)
+	var a := moving_min(d, tau, T, camps, shelters, pauses, halt, spec)
 	var place := pick_place(road, spec, seed, ent, n)
 	var rt := bool(spec.get("round_trip", false))
 	var s := -1.0

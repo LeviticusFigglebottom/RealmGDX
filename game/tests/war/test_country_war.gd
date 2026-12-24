@@ -52,6 +52,8 @@ func _run() -> void:
 	for st: Dictionary in ch.call(&"get_settlements"):
 		if (rl.net()["sids"] as Dictionary).has(int(st["id"])):
 			print("  %s: besieged %s" % [String(st["name"]), str(st["besieged"])])
+	if lines.is_empty():
+		_why()
 	_gate("CW1", days >= 0 and before == 0 and lines.size() >= 1, "SETUP: a town of the country is besieged, and the lines lie before it", "%s after %d days: %s" % [v.session.settlement_name(town), days, str(lines)])
 	if lines.is_empty():
 		await _end(j)
@@ -163,3 +165,25 @@ static func _all_words(n: Node) -> String:
 	for c: Node in n.get_children():
 		out += _all_words(c)
 	return out
+
+
+## Why no lines stand: for each town besieged, what is wrong with each spot they could have (counted).
+func _why() -> void:
+	var rl := ValleyLife.of(v).provider("roadlife") as RoadLife
+	var region: Object = v.world.region
+	var t := WildCountry.RegionTerrain.new(region.get(&"design"), v.world.hamlet_places)
+	var net := rl.net()
+	var w := WarPlaces.read(v.session.chronicle, net, RoadLife.plan_of(v), ValleyPlaces.BASIN)
+	var roads := rl.roads(v)
+	print("  sieges %s; all rows now %s" % [str(w["sieges"]), str(_war_rows().map(func(q: Dictionary) -> String: return String(q["id"])))])
+	for r: Dictionary in WarPlaces._sieges(w, net, roads):
+		var tally := {}
+		for at: Vector2 in [r["pos"]] + (r["beside"] as Array):
+			var q := r.duplicate()
+			q["pos"] = at
+			q["face"] = WarPlaces._face(r, w, roads, at)
+			var lie := WarPlaces.lie_of(q, at, t)
+			var why := "fits" if WarPlaces.fits(q, t, []) else ("steep %d m" % roundi(float(lie.get("fall", 0.0))) if float(lie.get("fall", 0.0)) > WarPlaces.FALL_MAX_M else (
+				"road" if t.road_edge(at.x, at.y) < 0.5 else ("water" if t.river_edge(at.x, at.y) < 6.0 else ("built" if not t.building_clear(at.x, at.y) else "its body's road, water or walls"))))
+			tally[why] = int(tally.get(why, 0)) + 1
+		print("  %s: %s" % [str(r["id"]), str(tally)])
