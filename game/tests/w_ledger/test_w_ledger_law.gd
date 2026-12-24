@@ -239,7 +239,9 @@ func _run() -> void:
 
 	# ---- WL5: the honest stall reads the mark ----
 	var c5 := purse()
+	ValleyRegard.planted_blind = true      # this is of the mark on the ware: a keeper who knew him wanted would not trade at all (SP S26)
 	var offered := await _at_stall(st, "offer_goods")
+	ValleyRegard.planted_blind = false
 	await _clear_cards()
 	var tx: Array = v.session.hub_cc.underworld.ledger_by_slot.get(slot, [])
 	var last_tx: Dictionary = tx[-1] if not tx.is_empty() else {}

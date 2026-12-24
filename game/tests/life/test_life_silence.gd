@@ -2,7 +2,8 @@ extends "res://tests/life/test_fix_crime.gd"
 ## Silencing a witness, lived in the walked valley from New Journey (docs/cloud/x/law.md): keys, card buttons and the
 ## talk panel's own buttons; time passes by the valley's one way. The odds and the planted faults of the rules are in
 ## test_silence_rules (seconds); here the way there: the stall's quiet word, the panel, the assize card, F5 and F9.
-## PLANTED for the journey: a fuller purse, and the tempers of the three keepers asked (who says yes is nature and luck).
+## PLANTED for the journey: a fuller purse, the tempers of the three keepers asked, and their yes or no itself (the odds'
+## own knob, _answer): the throw is drawn by the event's number, which moves with whatever else happens in the world.
 ##   LS0  New Journey boots; morning, the stalls open
 ##   LS1  a theft only its keeper sees; the stall's card offers a quiet word, the talk's Bribe names what it is about
 ##        and its price, more than was taken; paid, the purse is lighter by it and the panel says who keeps quiet
@@ -37,6 +38,22 @@ func _panel_press(id: String) -> bool:
 			await _frames(2)
 			return true
 	return false
+
+
+## The word pressed with the wanted answer planted. Before a bribe that is to be nobody's business he waits till nobody is by.
+func _answer(id: String, yes: bool, keeper: int) -> void:
+	var dl: ValleyDeeds = v.session.deeds
+	for i in 60:
+		if not yes or dl.talk_witnesses(dl.person_of(slot), keeper).is_empty():
+			break
+		await _frames(20)
+	var was: Variant = dl.store.knobs.get("dialogue.persuasion_difficulty")
+	dl.store.knobs["dialogue.persuasion_difficulty"] = 0.01 if yes else 1000.0
+	await _panel_press(id)
+	if was == null:
+		dl.store.knobs.erase("dialogue.persuasion_difficulty")
+	else:
+		dl.store.knobs["dialogue.persuasion_difficulty"] = was
 
 
 func _said() -> String:
@@ -126,7 +143,7 @@ func _live() -> void:
 	var scare := _panel_label("attitude:threaten")
 	var price := int(law().silence_stake(slot, ka).get("bribe", {}).get("price", 0))
 	var c1 := purse()
-	await _panel_press("attitude:bribe")
+	await _answer("attitude:bribe", true, ka)
 	var said := _said()
 	var quiet := PeopleSim.keeps_quiet(dl.store, ka, ev)
 	_gate("LS1", talked and "stall" in label and VoiceWords.money(price) in label and "afraid to speak" in scare and price > int(a.rec.coin) + ValleyLaw.GOODS_VALUE_CP
@@ -159,7 +176,7 @@ func _live() -> void:
 	if kf != 0:
 		_temper(kf, {BOLD: -100, HONEST: 0})
 		if await _word_with(kf):
-			await _panel_press("attitude:threaten")
+			await _answer("attitude:threaten", true, kf)
 			cowed = PeopleSim.keeps_quiet(dl.store, kf, int(f.rec.event))
 			print("  threat: %s" % _said())
 	ValleyLawLife.pass_minutes(v, 60)
@@ -177,7 +194,7 @@ func _live() -> void:
 	var b3 := law().bounty(slot)
 	var c3 := purse()
 	var talked3 := await _word_with(kb)
-	await _panel_press("attitude:bribe")
+	await _answer("attitude:bribe", false, kb)
 	var said3 := _said()
 	var told := _kinds()
 	await _esc()
@@ -190,7 +207,7 @@ func _live() -> void:
 	_temper(kb, {HONEST: -100, GREEDY: 100})
 	var theft_ev := int(b.rec.event)
 	var talked4 := await _word_with(kb)
-	await _panel_press("attitude:bribe")
+	await _answer("attitude:bribe", true, kb)
 	var said4 := _said()
 	await _esc()
 	await LJ.walk_to(self, v, ValleyLawLife.of(v).places(v).court, 1.0)

@@ -130,6 +130,7 @@ var _look_key := ""                  # cloud L looks: the region biome blend las
 var _look_t := 0.0
 var _weather_carry: RegionWeatherCarry = null   # cloud L fauna: weather continuity across region biome borders
 var _carry_ms := -1
+var _carry_at := Vector3.INF           # where the carry last looked (INF: a journey just opened, nobody was set down)
 var _last_deed := "burn_granary"
 var _ready_done := false
 var _load_timings := {}   # b-load: _ready part -> ms (tools/visual_audit/load_phases.gd prints it)
@@ -707,9 +708,11 @@ func _ready() -> void:
 			wilderness_sites.import_state_dict(init_wild_st)
 	_rt_mark(&"restore_states")  # P1 perf: _ready phases
 	ValleyWeIce.of(self)  # cloud WE: the frozen millpond, there before a load sets anybody down on it
+	ValleyWeWater.of(self)  # cloud WE: the country's river at the height the weather has it, before anybody stands in it
 	ValleyEconomyBinding.of(self).after_world_ready()  # WS7: combat hooks, restored position/loadout/roadside state
 	ValleyRoadTravel.of(self)  # W travel: fast travel, the road, news on arrival, counting house, ferry
 	ValleyWeRoads.of(self)  # cloud WE: mud and snow under foot, hoof and wheel; the Chronicle hears what lies on the roads
+	ValleySickness.of(self)  # cloud WE: the Chronicle's plague in the town, a sick hero seen as one
 	ValleyLordWorks.of(self)  # W lord play: a decree's results in the town (tax notice and stall prices, levy, wall works)
 	_rt_mark(&"economy_binding")  # P1 perf: _ready phases
 	FlagonDoor.of(self).after_world_ready()  # WS2: the valley's OPENING tie; back out of the Flagon's door
@@ -948,6 +951,7 @@ func prepare_for_teardown() -> void:
 
 	if session != null and session.swim != null:
 		session.swim.water_query = Callable()
+		session.swim.current_query = Callable()
 
 
 func _disable_world_static_atmosphere() -> void:
@@ -1058,9 +1062,20 @@ func _carry_weather_biome(rlook: RegionBiomeLook, at: Vector3, dominant: String)
 	var dt := float(now - _carry_ms) / 1000.0 if _carry_ms >= 0 else 0.0
 	_carry_ms = now
 	var ws := session.weather_sim
+	if ws != null and _weather_carry.weather_biome != ws.surface_land():
+		_weather_carry.adopt(ws.surface_land())            # a journey opened (or begun): the land its weather had come to
+	var share := float(rlook.weights_at(at).get(dominant, 1.0))
+	if world != null and dominant == String(world.biome_id):       # home lives under the journey's climate, as it does without the country
+		var jk := preload("res://core/journey_knobs.gd")
+		var climate := jk.weather_biome(jk.overrides_of(session))
+		dominant = climate if climate != "" else dominant
 	var allowed := func(b: String, st: String) -> bool:
 		return ws == null or int((ws.get_biome_seasonal_profile(b, ws.season_index)["state_weights_bps"] as Dictionary).get(st, 0)) > 0
-	var dec := _weather_carry.decide(dominant, float(rlook.weights_at(at).get(dominant, 1.0)), ws.weather_state if ws != null else "", allowed, dt)
+	var was_at := _carry_at
+	_carry_at = at
+	if ws != null and session.weather_override_state == "" and _weather_carry.set_down(dominant, share, was_at, at, dt):
+		return dominant                    # no border was walked over: the caller gives him that land's own weather
+	var dec := _weather_carry.decide(dominant, share, ws.weather_state if ws != null else "", allowed, dt)
 	var wb := String(dec["biome"])
 	if ws != null and not bool(dec["resync"]) and ws.biome_id != wb and not ws.surface_precipitation_blocked:
 		ws.set_biome(wb, false)            # the front carries on into the new biome; its odds take the next turn
@@ -1729,6 +1744,9 @@ func _run_boot_check() -> void:
 	get_tree().quit(0 if ok else 1)
 
 
+var _ice_said := false                  # once a session: the first step onto ice that bears
+
+
 func _resolve_valley_surface(actor: RigActor, at: Vector3) -> int:
 	if actor != null and actor.in_water:
 		return VoxelPalette.Surface.SEEP
@@ -1739,6 +1757,12 @@ func _resolve_valley_surface(actor: RigActor, at: Vector3) -> int:
 	if ice != null and ice.carries(at):
 		return VoxelPalette.Surface.GLASS
 	var under := ValleyGround.surface_at(world, at)
+	if under == VoxelPalette.Surface.GLASS and not _ice_said and actor == player_actor and world.overworld != null and world.overworld.on_ice(at):
+		_ice_said = true
+		if hud != null:
+			hud.show_toast(String(world.overworld.home_look().wear.get("ice_line", "")))
+		if audio_bridge != null and audio_bridge.bank != null:
+			audio_bridge.bank.play_3d(&"matter_freeze", at, SoundBank.BUS_SFX, 1, 0, 0.7, -9.0)
 	if under in [int(VoxelPalette.Surface.SOIL), int(VoxelPalette.Surface.GRASS)]:      # cloud WE: what the weather left on it
 		if WeatherActs.snow01(session) >= ValleyWeRoads.SNOW_FELT:
 			return VoxelPalette.Surface.GRASS
@@ -2141,7 +2165,7 @@ func _process(dt: float) -> void:
 		var sst: Dictionary = session.swim.state_of(local_slot)
 		var hearth_w := ValleyGround.on_ground(world, ValleyWorld.SWIM_HEARTH_VOX)   # B1 readers: on the ground, not at GROUND_Y
 		var near_h := (not _in_dungeon) and player_actor.global_position.distance_to(hearth_w) < 4.5
-		var amb_temp := 8.0 if _in_dungeon else (float(session.weather_sim.ambient_temp_dc) / 10.0 if session.weather_sim != null else 10.0)
+		var amb_temp := 8.0 if _in_dungeon else WeatherActs.air_c(session)
 		var rain_lvl := 0.0
 		if (not _in_dungeon) and session.weather_sim != null and (session.weather_sim.weather_state in ["rain", "storm"]):
 			rain_lvl = clampf(float(session.weather_sim.precipitation_bps) / 10000.0, 0.0, 1.0)
@@ -2153,6 +2177,7 @@ func _process(dt: float) -> void:
 			insulation = ValleyWeRoads.insulation_of(self, local_slot),      # cloud WE
 			near_hearth = near_h,
 			hearth_strength = 1.5 if near_h else 0.0,
+			heat_load = ValleyOpenSky.load_of(self),      # cloud WE: the open country's sun
 		})
 		# lane N needs: player.needs = full drains on the game clock in ValleyNeeds (scenes/valley/n/valley_needs.gd)
 		if near_h != _last_near_hearth:
@@ -3048,7 +3073,8 @@ func site_dungeon_interact() -> bool:
 	if String(u.id).begins_with("reward:") and (bool(res.get("ok", false)) or valley_gear.has_found("find.%s" % chest)):
 		valley_gear.open_find(chest, int(((st.built.mission_points as Dictionary).get(String(u.id), {}) as Dictionary).get("tier", 1)))
 		return true
-	if hud != null:
+	var by_hand: bool = String(u.id).begins_with("h|") and bool(res.get("ok", false)) and String(res.get("text", "")) == ""
+	if hud != null and not by_hand:                    # a thing worked by hand shows it itself: nothing to say, nothing said
 		hud.show_toast(_site_use_line(res))
 	return true
 
@@ -3087,6 +3113,10 @@ func _site_level_visited() -> void:
 	site_dungeon_room_tick(1.0)
 
 
+static func _full_stop(line: String) -> String:
+	return line if line == "" or line.right(1) in [".", "!", "?", ":"] else line + "."
+
+
 ## Names the room the player has walked into (SiteDungeonModel.room_banner), at most four times a second.
 func site_dungeon_room_tick(dt: float) -> String:
 	_site_room_t += dt
@@ -3109,9 +3139,9 @@ func site_dungeon_room_tick(dt: float) -> String:
 			if String(b.get("kind_label", "")) != "" and int(b.get("level", -1)) == 0:
 				line = line.trim_suffix(".") + ". " + String(b.kind_label) + "."   # cloud DB: the kind and its size, once, at the way in
 		if String(b.get("after_line", "")) != "":
-			line += " " + String(b.after_line)   # cloud DB life after: what the place has become since
+			line = _full_stop(line) + " " + String(b.after_line)   # cloud DB life after: what the place has become since
 		if String(b.get("moment_line", "")) != "":
-			line += " " + String(b.moment_line)   # cloud DB judge: the moment to tell about (JUDGE.md)
+			line = _full_stop(line) + " " + String(b.moment_line)   # cloud DB judge: the moment to tell about (JUDGE.md)
 		hud.show_toast(line)
 	return rid
 
@@ -4177,7 +4207,7 @@ func _mount_ai_stack(force_visuals: bool = false) -> void:
 		ai_director.gate.memory = LineMemory.of(session)
 		ai_director.gate.memory_slot = local_slot
 		var ss: ValleySession = session
-		ai_director.gate.weather_fn = func() -> String: return ss.weather_sim.weather_state if ss.weather_sim != null else "clear"
+		ai_director.gate.weather_fn = func() -> String: return WeatherActs.state(ss)
 		# Cloud X rank: whom they greet (ValleyRegard): by his rank and standing, and by what they think of him themselves.
 		var rl := local_slot
 		ai_director.gate.regard_line_fn = func(key: String, who: int, role: String, age: String, max_chars: int, tags: Array, to: String) -> String:
@@ -5311,6 +5341,11 @@ func _on_player_projectile_impacted(hit_info: Dictionary) -> void:
 			if String(hit_info.get("variant", "")) == "spell_bolt" else hit_info)
 	if String(hit_info.get("variant", "")) == "spell_bolt":
 		SpellField.of(self).bolt_landed(local_slot, hit_info)   # cloud SK magic: what the known bolts lay on a body
+	var below := site_dungeon_slot_here() if _in_dungeon else -1
+	var works := world.site_dungeons.puzzle_stage(below) if below >= 0 else null
+	if works != null and hit_info.get("position", null) is Vector3:
+		var el := String(hit_info.get("element", "")) if String(hit_info.get("variant", "")) == "spell_bolt" else ""
+		works.struck_at(hit_info["position"] as Vector3, local_slot, "fire" if el == "fire" or String(hit_info.get("variant", "")) == "fire_arrow" else ("water" if el == "water" or el == "frost" else ""))   # an arrow rings a bell
 
 
 func _tick_live_combat(dt: float) -> void:

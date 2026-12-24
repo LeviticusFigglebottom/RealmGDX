@@ -2,14 +2,15 @@ extends SceneTree
 ## Belorgard's basin in the world's climates, the same views in each (HomeLand). GPU:
 ##   godot --path game --script res://world/region/tools/home_climates.gd -- out=<dir> [climates=temperate,frozen,cold,warm,hot,temperate:deepwood]
 ##       [seed=1] [views=road,fields,river] [hour=12] [quit_s=280]
-## Writes <climate>_<land>_<view>.png at 1920 x 1080, and prints how many trees, plants and houses each world has.
+## A word may name its own views: cold:birch_hills/road+river. Writes <climate>_<land>_<view>.png at 1920 x 1080, and prints how many trees, plants and houses each world has.
 
 const Lib := preload("res://tests/saves/home_land_lib.gd")
 ## name -> [eye x, eye z, metres over the ground, look at x, z, metres over the ground there]
 const VIEWS := {
-	"road": [26.0, 17.0, 2.0, -12.0, -8.0, 3.0],
+	"road": [9.0, 10.5, 1.9, -14.0, -15.0, 3.0],
 	"fields": [66.0, -4.0, 11.0, 122.0, 44.0, 1.0],
-	"river": [-52.0, 44.0, 7.0, -96.0, 10.0, 2.0],
+	"river": [-52.0, 44.0, 10.5, -96.0, 10.0, 2.0],
+	"jetty": [-68.5, 30.0, 1.7, -90.0, 20.0, 0.5],
 	"high": [96.0, 118.0, 46.0, -30.0, -20.0, 0.0],
 }
 
@@ -34,6 +35,8 @@ func _run() -> void:
 	DisplayServer.window_set_size(Vector2i(1920, 1080))
 	root.size = Vector2i(1920, 1080)
 	for word: String in String(args.get("climates", "temperate,frozen,cold,warm,hot")).split(","):
+		var only := word.get_slice("/", 1) if word.contains("/") else String(args.get("views", "road,fields,river"))
+		word = word.get_slice("/", 0)
 		var climate := word.get_slice(":", 0)
 		var t0 := Time.get_ticks_msec()
 		var lv: LivingValley = await Lib.open(self, tmp, {"seed": int(args.get("seed", "1")), "overrides": {"world.climate": climate}} if not word.contains(":")
@@ -51,7 +54,7 @@ func _run() -> void:
 		lv.player_actor.visible = false
 		var f: Dictionary = Lib.facts(lv)
 		print("H %s: land '%s', opened in %d ms, trees %s, plants %s, houses %d" % [climate, w.home_land, Time.get_ticks_msec() - t0, str(w.foliage_stats.get("trees", 0)), str(w.foliage_stats.get("undergrowth", 0)), (f["houses"] as Array).size()])
-		for v: String in String(args.get("views", "road,fields,river")).split(","):
+		for v: String in only.replace("+", ",").split(","):
 			var q: Array = VIEWS[v]
 			var ground: float = w.ground_y_at(float(q[0]), float(q[1]))
 			var eye := Vector3(q[0], ground + float(q[2]), q[1])

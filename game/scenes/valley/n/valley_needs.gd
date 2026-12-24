@@ -333,7 +333,7 @@ func _sample_exertion(slot: int, a: RigActor, dt: float) -> void:
 func _env(slot: int, exertion: float) -> Dictionary:
 	var s := _session()
 	var in_dungeon := bool(host.get("_in_dungeon")) if host != null else false
-	var amb := 8.0 if in_dungeon else (float(s.weather_sim.ambient_temp_dc) / 10.0 if s.weather_sim != null else 12.0)
+	var amb := 8.0 if in_dungeon else ValleyOpenSky.thirst_c(host, WeatherActs.air_c(s))      # cloud WE: shade eases thirst
 	var rain := 0.0
 	if not in_dungeon and s.weather_sim != null and (s.weather_sim.weather_state in ["rain", "storm"]):
 		rain = clampf(float(s.weather_sim.precipitation_bps) / 10000.0, 0.0, 1.0)
@@ -351,7 +351,7 @@ func _env(slot: int, exertion: float) -> Dictionary:
 		"submersion": float(sst.get("submersion", 0.0)),
 		"near_hearth": near_h,
 		"hearth_strength": 1.5 if near_h else 0.0,
-		"biome_id": s.active_hamlet_biome(),
+		"biome_id": "underdeep" if in_dungeon else WeatherActs.land(s),      # cloud WE: the land he stands in (a fen's ague)
 		"wet_cold_dt_sec": 0.0,        # NeedsSim's wet and cold are stepped by the frame (LivingValley._process)
 		"tick": _tick_now(),
 		"settlement_id": maxi(1, s.active_settlement_id),
@@ -387,7 +387,7 @@ func drain_to_now(slot: int, resting: bool) -> Dictionary:
 	last_exertion = ex
 	_exert_sum[slot] = 0.0
 	_exert_t[slot] = 0.0
-	var env := _env(slot, ex)
+	var env := ValleySickness.chill_env(host, _env(slot, ex), resting, minutes)      # cloud WE: the winter fever
 	var left := float(minutes) / 60.0
 	while left > 0.0001:
 		var h := minf(left, MAX_STEP_H)

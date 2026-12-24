@@ -249,8 +249,14 @@ func _trades(homes: Dictionary) -> void:
 		for k: String in g0["meta"]:
 			same = same and str(g0["meta"][k]) == str(meta[k])
 		_ok(of == "" and same, "T5 %s: outside, door and footprint as without its trade %s" % [id, of])
+		# As the cache does it (VoxelCraftJob): written down as grown, before the finishing takes the window boxes' flowers out.
+		var copy := VoxelVolume.new()
+		copy.create(vol.get_size())
+		CraftJob._bind_palette(copy, meta, {})
+		copy.set_data(vol.get_data())
+		var words := JSON.stringify(meta, "", true, true)
 		var a := Craft.new().finish_structure(g)
-		var b := Craft.new().finish_structure({"vol": vol, "meta": JSON.parse_string(JSON.stringify(meta, "", true, true))})
+		var b := Craft.new().finish_structure({"vol": copy, "meta": JSON.parse_string(words)})
 		_ok(CraftJob.prefab_digest(a) == CraftJob.prefab_digest(b), "T6 %s: the same house read back from the cache's words" % id)
 		if id == "cottage_flagon":
 			var at_door: Array = looks.duplicate(true)

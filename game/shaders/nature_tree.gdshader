@@ -6,8 +6,9 @@ shader_type spatial;
 //  - `lod_hide` (x from, y to; metres): an instance nearer than x (or, y > 0, beyond y) folds to nothing, because another
 //    level of the same plant draws there. The levels are whole-world MultiMeshes, so this is judged tree by tree;
 //  - leaves clear the view: what hangs on the line from the lens to a player, or right before the lens, or before a foe who
-//    fights him (canopy_cut.gdshaderinc), goes leaf by leaf, each at its own share of the way (`hold`), with a clean edge and
-//    no grain (`players`; the shade on the ground stays whole);
+//    fights him (canopy_cut.gdshaderinc), goes leaf by leaf, each at its own share of the way (`hold`): it narrows to a line, so
+//    nothing is cut in the picture and no pixel is dropped (`players`; the shade on the ground stays whole). Where a pixel was
+//    dropped, the depth and the colour of a leaf's cut edge did not always agree, and black flecks stood there;
 //  - boughs swing as a whole, leaves flutter on them, light comes through the leaves.
 render_mode diffuse_lambert, specular_schlick_ggx;
 
@@ -34,9 +35,7 @@ varying float openness;
 varying float kind;
 varying float leafy;
 varying flat vec3 corner;              // one corner's COLOR, for corner_shade
-varying float cleared;                       // 0 a whole leaf .. 1 none
 varying vec4 snow_on;                        // the snow a face carries: its colour, how much
-varying flat float hold;                     // how far a leaf holds out: gone where `cleared` is over it
 
 #include "res://shaders/canopy_cut.gdshaderinc"
 
@@ -122,8 +121,14 @@ void vertex() {
 			}
 		}
 	}
-	cleared = leafy > 0.5 && far_off < 24.0 ? leaf_cleared(wp, CAMERA_POSITION_WORLD) : 0.0;
-	hold = fract(sin(dot(UV2 * 7.0 + org.xz, vec2(12.9898, 78.233))) * 43758.5453) * 0.90 + 0.05;
+	// How far a leaf holds out against giving way to the view.
+	float hold = fract(sin(dot(UV2 * 7.0 + org.xz, vec2(12.9898, 78.233))) * 43758.5453) * 0.90 + 0.05;
+	if (!IN_SHADOW_PASS && leafy > 0.5) {
+		// Only leaves make way: a bole cut through is a stump with its crown in the air.
+		float cleared = far_off < 24.0 ? leaf_cleared(wp, CAMERA_POSITION_WORLD) : 0.0;
+		cleared = max(cleared, canopy_amount(wp, CAMERA_POSITION_WORLD, true));
+		wp.xz = mix(wp.xz, (MODEL_MATRIX * vec4(UV2.x, 0.0, UV2.y, 1.0)).xz, smoothstep(max(hold - 0.15, 0.0), hold, cleared));
+	}
 	world_pos = wp;
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(wp, 1.0)).xyz;
 	if (gone > 0.5) {
@@ -168,14 +173,7 @@ void vertex() {
 
 void fragment() {
 	vec3 shade_c = corner_shade(COLOR.rgb, corner, 0.35, 2.8);
-	if (!IN_SHADOW_PASS && (cleared > 0.0 || canopy_cut > 0.0)) {
-		bool leaf = leafy > 0.5;
-		// Only leaves make way for a fight: a bole cut through is a stump with its crown in the air.
-		if (leaf ? max(cleared, canopy_amount(world_pos, CAMERA_POSITION_WORLD, true)) > hold : cleared > canopy_grain(FRAGCOORD.xy) * 0.98 + 0.01) {
-			discard;
-		}
-	}
-	if (snow_on.a > 0.003) {
+	if (abs(snow_on.a) > 0.003) {
 		// From below a bough is dark: snow only on the side that looks up.
 		vec3 face = normalize(cross(dFdx(world_pos), dFdy(world_pos)));
 		face *= sign(dot(face, CAMERA_POSITION_WORLD - world_pos));

@@ -7,8 +7,8 @@ extends RefCounted
 
 const E := preload("res://people/people_enums.gd")
 const Judge := preload("res://people/deed_judge.gd")
-const LandOf := preload("res://world/region/land_of.gd")
 const D := preload("res://people/people_data.gd")
+const LandOf := preload("res://world/region/land_of.gd")
 
 ## How a player looks to the people around them (morphology, kit, how witnesses saw them): the store's per-person
 ## extras, key "player_look" = {morph: {soot, rot, glow, scars}, armed, armour, wet, bloodied, look_phrase}, written by
@@ -161,6 +161,13 @@ static func season_word(day: int, days_per := 90) -> String:
 	return ["spring", "summer", "autumn", "winter"][(posmod(day, 360) / maxi(1, days_per)) % 4]
 
 
+## The season of the journey's own calendar at `tick`.
+static func season_at(store: Object, tick: int) -> String:
+	if String(store.season_fixed) != "":
+		return String(store.season_fixed)
+	return season_word(store.day_of(tick) + int(store.season_shift), int(store.knob("time.days_per_season", 90)))
+
+
 ## place + settlement + politics + knob scopes. `overrides` (weather, building_role...) come from the Bubble.
 static func world(store: Object, overrides: Dictionary = {}) -> Dictionary:
 	var si: Dictionary = store.settlement_info
@@ -173,7 +180,7 @@ static func world(store: Object, overrides: Dictionary = {}) -> Dictionary:
 		"ruler": String(si.get("ruler", "the lord")), "ruler_role": String(si.get("government", "monarchy")),
 		"faction": String(si.get("faction", "the Crown")), "biome": land,
 		"biome_family": String(land_said["family"]), "ambience": si.get("ambience", []), "dread": 0.2, "whimsy": 0.6,
-		"weather": String(overrides.get("weather", "clear")), "season": season_word(store.day_of(store.tick), int(store.knob("time.days_per_season", 90))),
+		"weather": String(overrides.get("weather", "clear")), "season": season_at(store, int(store.tick)),
 		"time": time_word(store.hour_of(store.tick)), "festival": "none",
 		"building_role": String(overrides.get("building_role", venue.get("role", "tavern"))), "dark_site": ["execution"],
 		"biome_quirks": land_said["quirks"], "landmark": "Gallows Hill", "region": String(si.get("region", "the vale")),
@@ -288,7 +295,7 @@ static func fact(store: Object, holder: int, row: Dictionary, viewer: int, gramm
 		"age_days": age_days, "hops": int(row.get("hops", 0)), "confidence": int(row.get("confidence", 255)),
 		"distortion": int(row.get("distortion", 0)), "source": store.first_name(int(row.get("source", 0))) if int(row.get("source", 0)) != 0 else "someone",
 		"magnitude": float(ev.magnitude) / 65536.0, "flags": flags, "about_player": viewer != 0 and agent == viewer,
-		"age_ago": days_ago_key(age_days), "season": season_word(store.day_of(int(ev.tick)), int(store.knob("time.days_per_season", 90))),
+		"age_ago": days_ago_key(age_days), "season": season_at(store, int(ev.tick)),
 		"item": sub.replace("_", " ") if sub != "" else "purse", "good": sub if sub != "" else "drink",
 		"instrument_dramatic": "a cursed blade", "monstrous_trait": "smoke for breath", "far_place": "Mossby",
 		"victim_bond": "", "agent_id": agent, "victim_id": victim, "target_id": target,
