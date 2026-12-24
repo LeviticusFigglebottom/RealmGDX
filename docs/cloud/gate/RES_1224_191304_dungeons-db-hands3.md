@@ -1,4 +1,4 @@
-# Result 1224_191304_dungeons-db-hands3 (part, 3 to come, 20:25 UTC, by GT8)
+# Result 1224_191304_dungeons-db-hands3 (part, 2 to come, 20:31 UTC, by GT8)
 - branch: claude/cloud-db-hands@1ea49abc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -23,6 +23,7 @@
 | byhand_tower_downward | 0 | 350 | 0 | 0 |
 | byhand_widows_light | 0 | 279 | 0 | 0 |
 | test_db_bosses_e2e | 0 | 241 | 0 | 1 |
+| test_db_posts_e2e | 0 | 223 | 0 | 1 |
 | test_foes_come | 0 | 376 | 0 | 1 |
 
 **byhand_borrowed_supper** (rc=0, 294 s)
@@ -180,6 +181,11 @@ SUMMARY: 23/23 PASS, 0 FAIL
 **test_db_bosses_e2e** (rc=0, 241 s)
 ```
 SUMMARY: 12/12 PASS, 0 FAIL
+```
+
+**test_db_posts_e2e** (rc=0, 223 s)
+```
+SUMMARY: 31/31 PASS, 0 FAIL
 ```
 
 **test_foes_come** (rc=0, 376 s)
