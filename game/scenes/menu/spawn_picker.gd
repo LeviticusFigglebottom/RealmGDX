@@ -3,6 +3,7 @@ extends RefCounted
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
+const _JourneyStart := preload("res://scenes/valley/journey_start.gd")
 ## Integrated M6 Multiplayer-Ready Jump-In Spawn Picker with Deterministic Generated Backgrounds.
 ## Built on canonical Step 0 `DataRoot`, `MenuFormat` (`RealmRng`), and live `Chronicle` DLL.
 ## Strictly obeys `docs/MULTIPLAYER_READY.md`:
@@ -35,6 +36,9 @@ const CULTURE_NAMES_BY_STYLE := {
 
 var _cultures_ordered: Array[Dictionary] = []
 var _biomes_by_id: Dictionary = {}
+const LandOf := preload("res://world/region/land_of.gd")
+## (settlement id, the Chronicle's word) -> the land it stands in, "" while that is not known (JourneyPlaces.land_of).
+var land_of := Callable()
 
 # Strictly per-slot state maps (MULTIPLAYER_READY.md: never a single global player!)
 var _slot_settlement: Dictionary = {}
@@ -74,6 +78,7 @@ func _load_catalogs() -> void:
 
 
 func reset_slots() -> void:
+	_folk = {}
 	_slot_settlement.clear()
 	_slot_backgrounds.clear()
 	_slot_selected_bg.clear()
@@ -169,6 +174,9 @@ func inspect_settlements(ch: Object) -> Array[Dictionary]:
 		var biome_raw := String(prov.get("biome", "temperate_meadow"))
 		var biome_id := _normalize_biome_id(biome_raw)
 		var biome_label := _biome_display_name(biome_id, biome_raw)
+		if land_of.is_valid():
+			biome_id = String(land_of.call(sid, biome_raw))
+			biome_label = LandOf.name_of(biome_id)
 
 		var site_desc: Dictionary = ch.get_site_descriptor(sid)
 		var culture_idx := int(site_desc.get("culture", 0))
@@ -314,16 +322,21 @@ func generate_backgrounds(ch: Object, settlement_id: int, player_slot: int) -> D
 
 	var primary_notable_name := ruler_name
 	var primary_notable_role := "ruler"
-	if not notables.is_empty():
-		var n0: Dictionary = notables[0]
+	# A made-up life is tied to grown townsfolk, not to the ruler (who is a tie only as a lord): they are met there (TownKin).
+	var folk := _JourneyStart.townsfolk(notables)
+	if not folk.is_empty():
+		var n0 := _JourneyStart.eldest(folk)
 		primary_notable_name = String(n0.get("name", ruler_name))
 		primary_notable_role = String(n0.get("role", "elder"))
 
 	var second_notable_name := ruler_name
-	if notables.size() >= 2:
-		second_notable_name = String((notables[1] as Dictionary).get("name", ruler_name))
+	var others := folk.filter(func(n: Dictionary) -> bool: return String(n.get("name", "")) != primary_notable_name)
+	var lenders := others.filter(func(n: Dictionary) -> bool: return String(n.get("role", "")) in ["merchant", "artisan"])
+	if not others.is_empty():
+		second_notable_name = String(((lenders if not lenders.is_empty() else others)[0] as Dictionary).get("name", ruler_name))
 
-	var hook_event := "Founded as a %s in %s under %s." % [founding_lbl, biome_lbl, realm_name]
+	var in_land := " in %s" % biome_lbl if biome_lbl != "" else ""      # not known yet: nothing is said of it
+	var hook_event := "Founded as a %s%s under %s." % [founding_lbl, in_land, realm_name]
 	if not recent_evs.is_empty():
 		hook_event = String((recent_evs[0] as Dictionary).get("display", hook_event))
 
@@ -374,8 +387,8 @@ func generate_backgrounds(ch: Object, settlement_id: int, player_slot: int) -> D
 		var sk := String(top_sit["kind"]).replace("_", " ")
 		bg1_title = "Witness to %s's %s" % [sname, sk.capitalize()]
 		bg1_hook = "Active %s in %s (%s stage, %dd clock)" % [sk, sname, String(top_sit["stage"]), int(top_sit["days_remaining"])]
-		bg1_summary = "You arrived in %s just as a %s gripped the %s streets under %s. Locals turn to anyone sharp enough to act before the town's clock runs out." % [
-			sname, sk, biome_lbl.to_lower(), realm_name
+		bg1_summary = "You arrived in %s just as a %s gripped the %sstreets under %s. Locals turn to anyone sharp enough to act before the town's clock runs out." % [
+			sname, sk, biome_lbl.to_lower() + " " if biome_lbl != "" else "", realm_name
 		]
 		bg1_gear = ["Traveller's Cloak", "Short Blade", "Waxed Satchel", "Road Chalk"]
 		bg1_coin = 30
@@ -423,12 +436,12 @@ func generate_backgrounds(ch: Object, settlement_id: int, player_slot: int) -> D
 	))
 
 	# ---- Background 3: Culture & Biome Kin Origin
-	var bg3_title := "%s Scout of %s" % [culture_name, biome_lbl]
-	var bg3_hook := "%s traditions in %s (%s, pop %s)" % [
-		culture_name, biome_lbl, String(dossier["tier_label"]), MenuFormat.format_int_commas(int(dossier["population"]))
+	var bg3_title := "%s Scout%s" % [culture_name, " of %s" % biome_lbl if biome_lbl != "" else ""]
+	var bg3_hook := "%s traditions%s (%s, pop %s)" % [
+		culture_name, in_land, String(dossier["tier_label"]), MenuFormat.format_int_commas(int(dossier["population"]))
 	]
-	var bg3_summary := "Born to %s kin on the edge of %s, you know every trail, water-hole, and ruin surrounding %s. Your distant tie to %s still opens doors inside the settlement." % [
-		culture_name, biome_lbl, sname, primary_notable_name
+	var bg3_summary := "Born to %s kin%s, you know every trail, water-hole, and ruin surrounding %s. Your distant tie to %s still opens doors inside the settlement." % [
+		culture_name, " on the edge of %s" % biome_lbl if biome_lbl != "" else "", sname, primary_notable_name
 	]
 	var bg3_coin := 26 + MenuFormat.pick_index(seed_base + ":bg3coin", 18)
 	var bg3_gear: Array[String] = ["Hunting Bow", "Flint & Tinder", "Weathered Boots", "%s Cloak" % culture_name]
@@ -462,7 +475,7 @@ func generate_backgrounds(ch: Object, settlement_id: int, player_slot: int) -> D
 	elif prosp >= 0.60:
 		bg4_title = "Hedge-Acolyte of %s" % sname
 		bg4_summary = "Prosperous %s drew wandering scholars and hearth-mages across %s, and you traded chores for half a primer of elemental craft. You carry dry tinder, chalk, and stubborn curiosity." % [
-			sname, biome_lbl
+			sname, biome_lbl if biome_lbl != "" else "the country"
 		]
 		bg4_gear = ["Runed Ash Staff", "Reagent Pouch", "Copper Chime", "Linen Robe"]
 		bg4_skills = {"Pyre": 18, "Rime": 14, "Lore": 20}
@@ -613,18 +626,39 @@ func takeover_candidates(ch: Object, settlement_id: int, player_slot: int) -> Ar
 			"age": int(nd.get("age", 0)),
 			"leanings": leanings(nd.get("traits", [])),
 			"office": int(nd.get("office", 0)),
+			"spouse": int(nd.get("spouse", 0)),
+			"sex": TownFolk.sex_by_name(String(nd.get("name", "")), String(HamletResidents._guess_sex(String(nd.get("name", "")), int(nd.get("id", 0))))),
+			"station": "rule" if role in TownFolk.roles_of_rule() else ("beggar" if role == "beggar" else KnownHere.HOME),
 		})
-	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		var ra := TAKEOVER_RANK.find(String(a["role"]))
-		var rb := TAKEOVER_RANK.find(String(b["role"]))
-		ra = TAKEOVER_RANK.size() if ra < 0 else ra
-		rb = TAKEOVER_RANK.size() if rb < 0 else rb
-		if ra != rb:
-			return ra < rb
-		if int(a["age"]) != int(b["age"]):
-			return int(a["age"]) > int(b["age"])
-		return int(a["id"]) < int(b["id"]))
+	out.sort_custom(_by_standing)
 	return out
+
+
+static func _by_standing(a: Dictionary, b: Dictionary) -> bool:
+	var ra := TAKEOVER_RANK.find(String(a["role"]))
+	var rb := TAKEOVER_RANK.find(String(b["role"]))
+	ra = TAKEOVER_RANK.size() if ra < 0 else ra
+	rb = TAKEOVER_RANK.size() if rb < 0 else rb
+	if ra != rb:
+		return ra < rb
+	if int(a["age"]) != int(b["age"]):
+		return int(a["age"]) > int(b["age"])
+	return int(a["id"]) < int(b["id"])
+
+
+## Cloud PR (V15): takeover_candidates and the town's common people besides, page after page (TownFolk): the whole town,
+## with a servant and a beggar on the first page. Kept until the world moves on, for the page is built at every press.
+func takeover_everyone(ch: Object, settlement_id: int, player_slot: int) -> Array:
+	var named := takeover_candidates(ch, settlement_id, player_slot)
+	if not _is_live_chronicle(ch) or settlement_id <= 0:
+		return named
+	var key := "%d:%d:%d:%d" % [ch.get_instance_id(), int(ch.get_tick()), settlement_id, named.size()]
+	if String(_folk.get("key", "")) != key:
+		_folk = {"key": key, "all": TownFolk.in_pages(named, TownFolk.commoners(ch, settlement_id, named), _by_standing)}
+	return (_folk["all"] as Array).duplicate()
+
+
+var _folk := {}                  # takeover_everyone's last list: {key, all}; the town's, not a player's
 
 
 ## Makes `person_id` (one of takeover_candidates) this slot's chosen background: the journey then adopts them
@@ -636,7 +670,7 @@ func choose_takeover(ch: Object, settlement_id: int, player_slot: int, person_id
 		if not bool(gen.get("ok", false)):
 			return gen
 	var who: Dictionary = {}
-	for c: Dictionary in takeover_candidates(ch, settlement_id, player_slot):
+	for c: Dictionary in takeover_everyone(ch, settlement_id, player_slot):
 		if int(c["id"]) == person_id:
 			who = c
 	if who.is_empty():
@@ -653,19 +687,33 @@ func choose_takeover(ch: Object, settlement_id: int, player_slot: int, person_id
 	var ruler := String(dossier.get("ruler_name", "the local council"))
 	var answer := "You rule %s." % String(dossier.get("realm_name", sname)) if role == "ruler" else "You answer to %s." % ruler
 	var ties: Array[Dictionary] = []
-	if role != "ruler":
+	var station := String(who["station"])
+	var title := "%s of %s" % [TownFolk.role_word(role).capitalize(), sname]
+	var home := TownFolk.home_words(ch, who)
+	var said := {"name": String(who["name"]), "town": sname, "age": int(who["age"]), "kin": home, "nature": nature, "master": String(who.get("master", ""))}
+	var summary := "You live as %s, %s of %s, aged %d. Your household, your standing and your history are your own.%s%s %s" % [
+		String(who["name"]), String(who["role_word"]), sname, int(who["age"]), home, nature, answer]
+	if station == "servant":
+		title = TownFolk.word("servant_title", said)
+		summary = TownFolk.word("servant_summary", said)
+		ties.append({"person_name": String(who["master"]), "relation": "liege", "opinion": 10, "note": "You serve in their house in %s" % sname})
+	elif station == "beggar":
+		summary = TownFolk.word("beggar_summary", said)
+		ties.append({"person_name": _alms_giver(dossier), "relation": "alms", "opinion": 10, "note": "Gives when there is something to give, in %s" % sname})
+	elif role != "ruler":
 		ties.append({"person_name": ruler, "relation": "liege", "opinion": 10, "note": "Your lord in %s" % sname})
 	var bg := _make_bg_record(
 		"bg_take_%d_%d" % [player_slot, person_id], player_slot, dossier,
-		"%s of %s" % [String(who["role_word"]).capitalize(), sname], "adopt_notable", person_id, String(who["name"]),
-		"You live as %s, %s of %s, aged %d. Your household, your standing and your history are your own.%s %s" % [
-			String(who["name"]), String(who["role_word"]), sname, int(who["age"]), nature, answer],
+		title, "adopt_notable", person_id, String(who["name"]), summary,
 		"Someone who already lives here (%s, %d years)" % [String(who["role_word"]), int(who["age"])],
 		StartGear.coin_of(role), gear, learnt.duplicate(),
 		ties,
 		"%s:take:%d" % [String(ch.state_hash()), person_id])
 	bg["takeover"] = true
 	bg["role"] = role
+	bg["station"] = station
+	bg["age"] = int(who["age"])
+	bg["sex"] = String(who["sex"])
 	bg["things"] = things          # the journey gives exactly what the card says (StartGear.plan)
 	var ids := {}
 	for w: String in learnt:
@@ -678,6 +726,16 @@ func choose_takeover(ch: Object, settlement_id: int, player_slot: int, person_id
 	_slot_backgrounds[player_slot] = bgs
 	_slot_selected_bg[player_slot] = String(bg["id"])
 	return {"ok": true, "error": "", "background": bg.duplicate(true)}
+
+
+## Who feeds a beggar of the place: its priest, else its healer, else the first of its people with a name.
+static func _alms_giver(dossier: Dictionary) -> String:
+	var folk: Array = dossier.get("notables", [])
+	for role: String in ["priest", "healer"]:
+		for n: Dictionary in folk:
+			if String(n.get("role", "")) == role:
+				return String(n["name"])
+	return String((folk[0] as Dictionary)["name"]) if not folk.is_empty() else String(dossier.get("ruler_name", ""))
 
 
 ## True when the slot's chosen background is a take-over (choose_takeover), whose journey needs no new character.
@@ -772,6 +830,9 @@ func join_world(ch: Object, player_slot: int, settlement_id: int, background_id 
 	if adopt_person > 0:
 		if owned_persons.has(adopt_person):
 			return {"ok": false, "error": "adopt_person %d is already controlled by another player slot" % adopt_person}
+		var raised := TownFolk.raise(ch, settlement_id, adopt_person, String(chosen_bg.get("role", ""))) if bool(chosen_bg.get("takeover", false)) else ""
+		if raised != "":
+			return {"ok": false, "error": raised}
 		var alive_found := false
 		for nt in ch.get_notables(0):
 			if int((nt as Dictionary).get("id", 0)) == adopt_person:
@@ -947,7 +1008,8 @@ func _build_settlement_roster_card(d: Dictionary, assigned_slots: Array, interac
 	sw.custom_minimum_size = Vector2(10, 14)
 	top.add_child(sw)
 	top.add_child(_make_label("%s (%s)" % [String(d["name"]), String(d["tier_label"])], 13, Color("#ece4d4")))
-	top.add_child(_make_pill(String(d["biome_label"]), Color("#2e3c2d"), Color("#e8f2e4")))
+	if String(d["biome_label"]) != "":
+		top.add_child(_make_pill(String(d["biome_label"]), Color("#2e3c2d"), Color("#e8f2e4")))
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(sp)
@@ -1092,7 +1154,7 @@ func _build_background_card(bg: Dictionary, selected: bool, accent: Color, playe
 		)
 		top.add_child(sel_btn)
 
-	vb.add_child(_make_label("%s  (%s, %s)" % [String(bg["character_name"]), String(bg["culture"]), String(bg["biome"])], 12, Color("#d4b47a")))
+	vb.add_child(_make_label("%s  (%s)" % [String(bg["character_name"]), ", ".join([String(bg["culture"]), String(bg["biome"])].filter(func(w: String) -> bool: return w != ""))], 12, Color("#d4b47a")))
 	vb.add_child(_make_label(String(bg["summary"]), 11, Color("#ece4d4"), true))
 	vb.add_child(_make_label("History: %s" % String(bg["history_hook"]), 11, Color("#c7bca7"), true))
 

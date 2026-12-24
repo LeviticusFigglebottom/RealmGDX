@@ -40,7 +40,7 @@ const JourneyStartT := preload("res://scenes/valley/journey_start.gd")
 
 ## What realm travel carries between scenes (WS1): the journey's world and the player's choices.
 const JOURNEY_KEYS: Array[String] = [
-	"seed", "home_land_seed", "home_land_rev", "preset", "overrides", "settlement_id", "settlement_name", "background", "adopt_person", "opening_preset",
+	"seed", "home_land_seed", "home_land_rev", "home_land", "preset", "overrides", "settlement_id", "settlement_name", "background", "adopt_person", "opening_preset",
 	"creator",   # P5: the character (appearance, lifepath, discipline), so every scene dresses the same body
 	"experience",   # VISION P2: the way the journey began ({id, road}), so the opening's road holds in every scene
 ]
@@ -1902,6 +1902,8 @@ func _configure_world_before_tree(world_inst: Node, scene_id: String, cfg: Dicti
 				preset_s = JourneyStartT.opening_preset_for_background(cfg["background"] as Dictionary)
 			if preset_s != "" and _has_property(world_inst, "local_preset"):
 				world_inst.set("local_preset", preset_s)
+			if cfg.get("background") is Dictionary and _has_property(world_inst, "local_journey"):
+				world_inst.set("local_journey", {"background": cfg["background"], "adopt_person": int(cfg.get("adopt_person", 0))})
 			if cfg.has("auto_local_player") and _has_property(world_inst, "auto_local_player"):
 				world_inst.set("auto_local_player", bool(cfg["auto_local_player"]))
 		SCENE_HAMLET:

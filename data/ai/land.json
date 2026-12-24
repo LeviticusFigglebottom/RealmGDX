@@ -29,14 +29,14 @@
     "hoe": {"name": "a hoe", "price_cp": 0, "seller": "The barn's farmer", "doc": "Comes with the strip."}
   },
   "field": {
-    "rent_cp": 20, "rent_days": 90, "biome": "temperate_meadow",
+    "rent_cp": 20, "rent_days": 90,
     "till_min": 60, "till_stamina": 25, "plant_min": 30, "water_min": 15, "harvest_min": 45, "harvest_stamina": 15,
     "seed_cp": {"wheat": 4, "turnip": 3, "barley": 4, "flax": 6, "winter_rye": 4, "moonherb": 10},
     "goods": {"grain": "grain", "food": "grain", "cloth": "cloth", "reagent": "luxury"}, "per_measure": {"luxury": 12, "cloth": 5},
     "doc": "Crops, their seasons, growth and yield are FarmingFishingSim's (game/livelihoods/farming_fishing.gd); the strip is the slot's plot `strip`. A harvest goes into the purse's goods as the crop's market good (goods); a measure of luxury or a bolt of cloth is several bunches (per_measure); what is over is kept in the barn for the next harvest (the slot's `bunches`), so ten days of the strip never pay twice ten shifts at the forge (test_w_no_money_loop NL12)."
   },
   "fishing": {
-    "cast_min": 20, "cast_stamina": 6, "water_body": "river", "biome": "temperate_meadow",
+    "cast_min": 20, "cast_stamina": 6, "water_body": "river",
     "bite_by_hour": [[0, 5, 0.45], [5, 9, 1.0], [9, 11, 0.8], [11, 15, 0.5], [15, 18, 0.8], [18, 21, 1.0], [21, 24, 0.45]],
     "stock_max": 5, "regen_per_day": 2, "thin_below": 2,
     "good": "meat_fish", "spoil_days": 2.0, "salted_spoil_days": 12.0, "ambient_c": 15.0,

@@ -1627,6 +1627,7 @@ Dictionary keys are documented in `docs/API_CHRONICLE.md` (to be written with th
 | `submit_deed(deed: Dictionary) -> int` | a Deed from a Bubble's DeedResolver (§10.1), stamped with that Bubble's slot. Floats are converted here and journaled. |
 | `bubble_enter(slot, site)`, `bubble_leave(slot, site)`, `set_focus_province(slot, id)` | per-slot tier changes (journaled, §20.4) |
 | `promote(settlement, household, member_index) -> int`, `demote(person)` | §11 (journaled) |
+| `commoners(settlement_id) -> Array`, `household_people(household_id) -> Array`, `promote(household_id, member, role) -> bool` | cloud PR, bound: a town's grown household members who have no Person row, with the id, name, sex, age and traits `World::member_person` says they will keep; who lives in a house; and one of them raised by a journaled `Promote` (§11.2) at the next tick, with a role word (never ruler, heir, noble or child). The first two only read |
 | `request_compression(slot, factor)` | v0.3: a slot asks for sleep/travel compression; applied only when every active slot has an open request (§20.6) |
 | `set_knob(key, value)` | live `world` knobs, host only (§13.1); `player`-scope knobs are set on the slot's `PLYR` data without a command |
 
@@ -2193,3 +2194,19 @@ why, haul_loss, host_loss)`, `get_road_weather()`, `road_over_mountain(from, to)
   snow the besieger loses `host loss / 500` of its men an hour more.
 - **State.** `World::road_weather`, optional chunk `RWTH` v1 (as `DIRV`: absent, unhashed and unsaved while nobody told it),
   its own delta row. Goldens and every world that never sees the op are unchanged. Tests: `chronicle/tests/road_weather.sh`.
+
+### 20.20 The history keeps to the world's own rule (2026-12-24, cloud PR)
+`politics.max_realm_share` was a rule of the opening map only: by the year a journey begins the greatest realm stood past it in 28 to 40 seeds of 40. Under `politics.model = living` it now holds in play, by what happens there and never by a cut:
+- **Fear at the world's own measure.** `Params::fear_share` = the lesser of 0.40 and `max_realm_share` (at least 0.10). Leagues, resentment, the feared realm's readiness for peace, a conquest's momentum, hired swords and unions all read it; a league disbands under three quarters of it.
+- **Bounded worlds** (`Params::bounded`: `max_realm_share` under 0.75). `World::towns_allowed()` = that share of the peopled towns, at least one. A realm that holds as many declares no war of its own, takes in no neighbour and no free hold; a town its host storms is sacked (`EK_SACKED`), pays its share of the treasury and stays its lord's, and the war is three towns nearer its peace. A player's realm keeps what he takes. A colony's charter covers no more towns than that. No first realm has an imperial court there.
+- **It comes apart by risings.** `OP_UPRISING` a[0] = how many of the old realm's nearest towns go with the one that rises. For four months after a succession in a realm at its limit the chance is `kParting` (60) times as high, and a quarter of the realm goes, or half of what is too much: it is parted at its ruler's death. Without that the greatest stood at their limit for good and the map moved a third as much.
+- **The opening map:** land left over when the great realms are full goes, a province at a time, to the neighbour that holds least.
+`old_empire` (0.85) is not bounded and its histories are what they were, byte for byte; so are all worlds under `politics.model = auto`. Gate: `chronicle/tests/own_rule.py`.
+
+### 20.21 A ruler feeds a hungry town (2026-12-24, cloud PR, by the lead's word)
+A merchant's cart carries 40 to 130 measures; a town of two thousand eats 1,500 a day. So a burnt granary left bread dear for a season: trade brings wares, not a harvest. Under `economy.model = living`, once a day before the caravans (`relief_day`, serial, no draw):
+- A town of a realm that has bread for ten days or less gets `SF_RELIEF` (8) and keeps it until it has four weeks' bread. While it does, every fourth day, the nearest town of the same realm whose own caravan is at home and whose barns hold more than its fair store (30 days) loads half of what is over, five days of the hungry town's bread at most, three carts on the road at most.
+- The ruler pays half the grain's price from the treasury, never more than half of what lies there; a poor or lone realm sends little or nothing.
+- The cart is that town's caravan (`PTF_RELIEF`, 4): the caravans' road and time, half as long again from the tenth month on; none sets out, nor is any asked for, with a hostile host by. The hazards of 20.11 fall on it as on any. What is robbed does not come.
+- `EK_RELIEF` (appended; subkind `ReliefStep` sent, came; place the hungry town, actors the town, the town that gives, the ruler, the cart; payload measures, days). `get_active_caravans` rows carry `relief`. The town's notables see it come and think better of their ruler.
+Measured with nine tenths of the bread gone in autumn, 13 worlds: fair again (1.3 of its base) on day 40 in the middle, day 116 without; nothing was sent in 4. Gate: `chronicle/tests/relief.sh`.

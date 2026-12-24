@@ -14,6 +14,7 @@
   "takeover_groups": {
     "rule": ["ruler", "heir", "noble"],
     "serve": ["guard", "official", "soldier", "laborer", "farmer", "herder", "fisher", "miner"],
-    "trade": ["merchant", "artisan"]
+    "trade": ["merchant", "artisan"],
+    "beg": ["beggar"]
   }
 }

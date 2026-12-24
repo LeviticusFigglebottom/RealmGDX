@@ -1218,7 +1218,7 @@ func _render_item_card() -> void:
 	elif not GearCatalog.slots_for(it).is_empty():
 		verb = tr_key("ui.inv.btn_wield" if kind in [&"weapon", &"shield"] else "ui.inv.btn_equip")
 	else:
-		verb = String({"eat": "Eat", "drink": "Drink", "bind": "Bind a wound", "whet": "Whet the blade in hand"}.get(GearCatalog.use_of(it), ""))
+		verb = String({"eat": "Eat", "drink": "Drink", "bind": "Bind a wound", "whet": "Whet the blade in hand", "light": "Light it"}.get(GearCatalog.use_of(it), ""))
 	if verb != "":
 		var eq_btn := _card_button("EquipActionButton", verb, true)
 		eq_btn.disabled = String(it.condition.get("state", "")) == "broken" and on == ""

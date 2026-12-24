@@ -393,11 +393,25 @@ vec3 bare_skin(vec3 alb, vec3 wp, vec2 v, int mat, float px, float fade, float w
 		alb = mix(alb, alb * vec3(0.84, 0.91, 1.0), w * (0.5 - 0.5 * r.x));
 		lean += r.y * 0.10 * w;
 		alb = mix(alb, alb * vec3(0.88, 0.93, 1.0), white * smoothstep(0.35, 0.75, vnoise(wp.xz * 0.024 + 7.0)) * 0.6);
+		// The long swells of a snowfield, some fifteen metres from crest to crest: without them a white slope at noon had no shape at all.
+		float broad = white * (1.0 - smoothstep(0.8, 4.0, px));
+		if (broad > 0.01) {
+			vec2 q = wp.xz * vec2(0.15, 0.12) + 50.0;
+			float swell = snow_lie(q);
+			// Its shade falls in steps along the ground's own small squares: run into one another they were a blur, not snow.
+			float tone = smoothstep(0.62, 0.34, snow_lie((floor(wp.xz * 8.0) + 0.5) * 0.125 * vec2(0.15, 0.12) + 50.0));
+			float at = tone * 4.0;
+			tone = mix(tone, (floor(at) + smoothstep(0.42, 0.58, fract(at))) * 0.25, 1.0 - smoothstep(0.06, 0.25, px));
+			alb = mix(alb, alb * vec3(0.58, 0.72, 0.93), broad * tone * 0.7);
+			lean += (snow_lie(q + WIND * 0.2) - swell) * 1.8 * broad;
+		}
 		// It lies in humps and hollows: the hollows hold the sky's blue, the side toward the light is lit, and the crust has a grain.
 		float close = white * (1.0 - smoothstep(0.08, 0.4, px));
 		if (close > 0.01) {
 			float lie = snow_lie(wp.xz);
-			alb = mix(alb, alb * vec3(0.60, 0.74, 0.95), close * smoothstep(0.60, 0.34, lie) * 0.85);
+			float deep = smoothstep(0.60, 0.34, snow_lie((floor(wp.xz * 16.0) + 0.5) * 0.0625));
+			deep = mix(deep, floor(deep * 4.0 + 0.5) * 0.25, 1.0 - smoothstep(0.02, 0.08, px));
+			alb = mix(alb, alb * vec3(0.60, 0.74, 0.95), close * deep * 0.85);
 			lean += (snow_lie(wp.xz + WIND * 0.22) - lie) * 2.4 * close;
 			alb *= 1.0 + (vnoise(floor(v) * 0.5 + 3.0) - 0.5) * 0.16 * close * fade;
 		}
@@ -553,7 +567,7 @@ void fragment() {
 	}
 	if (world_nrm.y > 0.04) {
 		vec4 far_bloom = bloom_far(world_pos.xz, length(VERTEX), mat, px);     // the flowers past the reach of their plants
-		alb = mix(alb, far_bloom.rgb, far_bloom.a);
+		alb = mix(alb, far_bloom.rgb, far_bloom.a * (1.0 - white));        // none show over snow
 	}
 	if (region_look && abs(world_nrm.y) <= 0.04 && (face_kind - floor(face_kind + 0.05) > 0.1 || (face_kind > 9.5 && face_kind < 10.5))) {
 		// Turf and soil round over their steps: the face takes most of the sky and sun its top does. A small step is a fold in
@@ -720,6 +734,7 @@ void fragment() {
 				alb *= 1.0 + needles(world_pos.xz) * bare * (1.0 - smoothstep(0.006, 0.02, px)) * smoothstep(0.25, 0.6, duff);
 			}
 			alb = bare_skin(alb, world_pos, v, mat, px, fade, white, skin, clay, plate, lean);
+			damp *= 1.0 - white * (1.0 - frost);         // under snow an unfrozen hollow is covered: no black pool stands open in a white field
 			if (damp > 0.02) {          // a pool's edge is the hollow's own, never the square of a cover's cell
 				// Standing water between the hummocks: black, its rim soaked, the sky in it.
 				float low = vnoise(world_pos.xz * 0.21 + 80.0) * 0.55 + vnoise(world_pos.xz * 0.83 + 14.0) * 0.45 + 0.05 - 1.6 * max(steep - 0.10, 0.0);

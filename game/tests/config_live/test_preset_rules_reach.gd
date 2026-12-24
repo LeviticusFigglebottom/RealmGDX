@@ -57,13 +57,15 @@ func _go() -> void:
 	u.check(missing.is_empty() and JK.preset_rules("dark_age").size() > 20 and JK.preset_rules("shattered_provinces")["politics.realm_count"] == [10, 14],
 		"PRR02 every preset's rows are held by its session", missing)
 	var oe: Dictionary = read["old_empire"]
+	const HL := preload("res://world/region/home_land.gd")
+	var cold_land := HL.for_climate("cold", 11)
 	var da: Dictionary = read["dark_age"]
-	u.check(float(da.pressure) > float(oe.pressure) and da.cults == "many" and da.biome == "taiga" and oe.biome != "taiga"
+	u.check(float(da.pressure) > float(oe.pressure) and da.cults == "many" and da.biome == cold_land and oe.biome == "temperate_meadow"
 		and read["shattered_provinces"].bandits == "many" and read["free_cities"].guilds == "many"
 		and is_equal_approx(read["frontier_colonies"].roads, 1.3), "PRR03 the readers obey the preset", read)
 	var mine := _boot("dark_age", {"factions.cults": "off", "player.gather_yield": 2.0, "world.climate": "cold"})
 	var mr := _read(mine)
-	u.check(mr.cults == "off" and mr.biome == "taiga" and mine.own_rules.size() == 2, "PRR04 the player's row wins and is the one kept", [mr, mine.own_rules])
+	u.check(mr.cults == "off" and mr.biome == cold_land and mine.own_rules.size() == 2, "PRR04 the player's row wins and is the one kept", [mr, mine.own_rules])
 	var path := OS.get_user_data_dir().path_join("preset_rules_reach.rlmsav")
 	var sv := mine.save_valley(path)
 	var back := _boot("old_empire")

@@ -1058,8 +1058,8 @@
    }
   ],
   "town.plenty.here": [
-   {"t": "Good times! The barns are full and the ale is flowing.", "when": ["!world.dread"]},
-   {"t": "Two of everything on the table, and somebody still says grace over it.", "when": ["!world.dread"]},
+   {"t": "Good times! The barns are full and the ale is flowing.", "when": ["!world.dread", "!world.hungry"]},
+   {"t": "Two of everything on the table, and somebody still says grace over it.", "when": ["!world.dread", "!world.hungry"]},
    {"t": "Bread, at least, we have. Ask me about the rest and I'll talk about bread.", "when": ["world.dread"], "w": 2},
    {"t": "The barns are full. That's why we bar the doors.", "when": ["world.dread"], "w": 2},
    "There's food on the shelves this year. I've learned not to say it loudly.",
@@ -1069,10 +1069,14 @@
     {"t": "Sacks up to the rafters. My cat has given up on the mice, there are too many of them.", "when": ["!world.dread"]},
     {"t": "Bread is cheap and nobody is counting the slices. I could get used to it.", "when": ["!world.dread"]},
    {
-    "t": "Best harvest I can remember. We'll feast tonight!", "when": ["!world.dread"],
+    "t": "Best harvest I can remember. We'll feast tonight!",
     "tags": [
      "warm",
      "chatty"
+    ],
+    "when": [
+     "!world.dread",
+     "!world.hungry"
     ]
    },
    {
@@ -1081,7 +1085,8 @@
      "greedy"
     ],
     "when": [
-     "speaker.role == role.merchant"
+     "speaker.role == role.merchant",
+     "!world.hungry"
     ],
     "w": 3
    },
@@ -1101,13 +1106,64 @@
      "pious"
     ],
     "when": [
-     "!world.dread"
+     "!world.hungry"
     ]
    },
    {
-    "t": "Plenty for all this season.", "when": ["!world.dread"],
+    "t": "Plenty for all this season.",
     "tags": [
      "warm"
+    ],
+    "when": [
+     "!world.dread",
+     "!world.hungry"
+    ]
+   },
+   {
+    "t": "There's food in the barn this year. We count it every morning, all the same.",
+    "tags": [
+     "honest"
+    ],
+    "when": [
+     "world.hungry"
+    ]
+   },
+   {
+    "t": "A good harvest, they say. Half of it is out past the last fence, and who will go and fetch it?",
+    "tags": [
+     "folksy"
+    ],
+    "when": [
+     "world.hungry"
+    ]
+   },
+   {
+    "t": "We eat. That's more than they can say in the villages that stopped writing.",
+    "tags": [
+     "weary"
+    ],
+    "when": [
+     "world.hungry"
+    ]
+   },
+   {
+    "t": "I sell what I must and hide the rest. So does everyone. Ask them.",
+    "tags": [
+     "greedy"
+    ],
+    "when": [
+     "world.hungry",
+     "speaker.role == role.merchant"
+    ]
+   },
+   {
+    "t": "Full barns bring them in from the dark. I'd sooner guard an empty one.",
+    "tags": [
+     "curt"
+    ],
+    "when": [
+     "world.hungry",
+     "speaker.role == role.guard"
     ]
    }
   ],
@@ -1133,11 +1189,19 @@
    }
   ],
   "town.quiet": [
-   "Quiet day. Just how I like it.",
+   {
+    "t": "Quiet day. Just how I like it.",
+    "when": [
+     "!world.hungry"
+    ]
+   },
    {
     "t": "Nothing much happens in {town.settlement}. Thank goodness.",
     "tags": [
      "content"
+    ],
+    "when": [
+     "!world.hungry"
     ]
    },
    {
@@ -1145,12 +1209,18 @@
     "tags": [
      "folksy",
      "whimsy"
+    ],
+    "when": [
+     "!world.hungry"
     ]
    },
    {
     "t": "Same as always. Work, eat, sleep.",
     "tags": [
      "weary"
+    ],
+    "when": [
+     "!world.hungry"
     ]
    },
    {
@@ -1173,7 +1243,8 @@
    {
     "t": "Steady trade, no complaints.",
     "when": [
-     "speaker.role == role.merchant"
+     "speaker.role == role.merchant",
+     "!world.hungry"
     ],
     "w": 3
    },
@@ -1183,6 +1254,52 @@
      "speaker.role == role.farmer"
     ],
     "w": 3
+   },
+   {
+    "t": "Quiet. It's the evening I don't care for.",
+    "tags": [
+     "honest"
+    ],
+    "when": [
+     "world.hungry"
+    ]
+   },
+   {
+    "t": "Nobody came in by the road today. Nobody went out by it either.",
+    "tags": [
+     "weary"
+    ],
+    "when": [
+     "world.hungry"
+    ]
+   },
+   {
+    "t": "Every shutter in {town.settlement} has a bar on it now. My father's had flowers.",
+    "tags": [
+     "folksy"
+    ],
+    "when": [
+     "world.hungry"
+    ]
+   },
+   {
+    "t": "Work, eat, count the children, bar the door.",
+    "tags": [
+     "weary"
+    ],
+    "when": [
+     "world.hungry"
+    ]
+   },
+   {
+    "t": "Three carts this month. There were three a day once.",
+    "tags": [
+     "honest"
+    ],
+    "when": [
+     "world.hungry",
+     "speaker.role == role.merchant"
+    ]
    }
   ],
   "town.price.siege": [
@@ -1387,24 +1504,74 @@
    }
   ],
   "town.price.plenty": [
-   "Plenty of everything, and cheap too. Good time to buy.",
+   {
+    "t": "Plenty of everything, and cheap too. Good time to buy.",
+    "when": [
+     "!world.hungry"
+    ]
+   },
    {
     "t": "Everyone's spending. Business is good!",
     "tags": [
      "warm",
      "chatty"
+    ],
+    "when": [
+     "!world.hungry"
     ]
    },
    {
     "t": "Good time to buy. Prices won't stay this low.",
     "tags": [
      "honest"
+    ],
+    "when": [
+     "!world.hungry"
     ]
    },
    {
     "t": "Cheap and plenty. Fill your pack.",
     "tags": [
      "merry"
+    ],
+    "when": [
+     "!world.hungry"
+    ]
+   },
+   {
+    "t": "It's cheap because nobody will cart it anywhere. Take some.",
+    "tags": [
+     "honest"
+    ],
+    "when": [
+     "world.hungry"
+    ]
+   },
+   {
+    "t": "Cheap today. The next cart may not come, so buy for two weeks.",
+    "tags": [
+     "folksy"
+    ],
+    "when": [
+     "world.hungry"
+    ]
+   },
+   {
+    "t": "There's enough of it, for once. Don't ask me about the rest.",
+    "tags": [
+     "curt"
+    ],
+    "when": [
+     "world.hungry"
+    ]
+   },
+   {
+    "t": "Buy while I'm still standing here. I go in before dusk.",
+    "tags": [
+     "honest"
+    ],
+    "when": [
+     "world.hungry"
     ]
    }
   ],
@@ -1526,7 +1693,19 @@
    "Market fees resume next week."
   ],
   "town.notice.plenty.here": [
-   "Harvest Feast on the green tonight. All are welcome."
+   {
+    "t": "Harvest Feast on the green tonight. All are welcome.",
+    "when": [
+     "!world.hungry"
+    ]
+   },
+   {
+    "t": "The harvest is in. We eat together on the green, and all go home before dark.",
+    "tags": [],
+    "when": [
+     "world.hungry"
+    ]
+   }
   ],
   "town.notice.plenty.easing": [
    "Thanks to all who came to the feast."
@@ -2491,11 +2670,19 @@
    }
   ],
   "town.bark.plenty.here": [
-   "Feast tonight!",
+   {
+    "t": "Feast tonight!",
+    "when": [
+     "!world.hungry"
+    ]
+   },
    {
     "t": "Barns are full!",
     "tags": [
      "warm"
+    ],
+    "when": [
+     "!world.hungry"
     ]
    },
    {
@@ -2504,7 +2691,8 @@
      "greedy"
     ],
     "when": [
-     "speaker.role == role.merchant"
+     "speaker.role == role.merchant",
+     "!world.hungry"
     ],
     "w": 3
    },
@@ -2522,12 +2710,54 @@
     "t": "Plenty for everyone.",
     "tags": [
      "warm"
+    ],
+    "when": [
+     "!world.hungry"
     ]
    },
    {
     "t": "Good harvest, this.",
     "tags": [
      "folksy"
+    ],
+    "when": [
+     "!world.hungry"
+    ]
+   },
+   {
+    "t": "Get it under a roof before dark!",
+    "tags": [
+     "curt"
+    ],
+    "when": [
+     "world.hungry"
+    ]
+   },
+   {
+    "t": "Count the sacks again.",
+    "tags": [
+     "honest"
+    ],
+    "when": [
+     "world.hungry"
+    ]
+   },
+   {
+    "t": "Bar the barn, would you?",
+    "tags": [
+     "folksy"
+    ],
+    "when": [
+     "world.hungry"
+    ]
+   },
+   {
+    "t": "Enough for the winter. Just.",
+    "tags": [
+     "calm"
+    ],
+    "when": [
+     "world.hungry"
     ]
    }
   ],
@@ -2553,11 +2783,19 @@
    }
   ],
   "town.bark.quiet": [
-   "Quiet day.",
+   {
+    "t": "Quiet day.",
+    "when": [
+     "!world.hungry"
+    ]
+   },
    {
     "t": "Lovely weather.",
     "tags": [
      "folksy"
+    ],
+    "when": [
+     "!world.hungry"
     ]
    },
    {
@@ -2579,7 +2817,8 @@
    {
     "t": "Fair prices here!",
     "when": [
-     "speaker.role == role.merchant"
+     "speaker.role == role.merchant",
+     "!world.hungry"
     ],
     "w": 3
    },
@@ -2587,6 +2826,42 @@
     "t": "Nothing much doing.",
     "tags": [
      "calm"
+    ]
+   },
+   {
+    "t": "Is the back door barred?",
+    "tags": [
+     "nervous"
+    ],
+    "when": [
+     "world.hungry"
+    ]
+   },
+   {
+    "t": "Home before the lamps, mind.",
+    "tags": [
+     "honest"
+    ],
+    "when": [
+     "world.hungry"
+    ]
+   },
+   {
+    "t": "Nobody on the road again.",
+    "tags": [
+     "weary"
+    ],
+    "when": [
+     "world.hungry"
+    ]
+   },
+   {
+    "t": "Did you hear it last night?",
+    "tags": [
+     "nervous"
+    ],
+    "when": [
+     "world.hungry"
     ]
    }
   ],
@@ -2670,6 +2945,34 @@
     "t": "the carts are late again. Mud, or worse.",
     "when": [
      "fact.kind == event.CaravanDelayed"
+    ],
+    "w": 3
+   },
+   {
+    "t": "wagons of grain on the road, by the ruler's own order. There's hunger {fact.at}.",
+    "when": [
+     "fact.kind == event.Relief"
+    ],
+    "w": 3
+   },
+   {
+    "t": "somebody opened a barn for the hungry {fact.at}. Somebody else will count what's left in it.",
+    "when": [
+     "fact.kind == event.Relief"
+    ],
+    "w": 3
+   },
+   {
+    "t": "they've sent bread {fact.at}. Real bread, on real wheels. I'd stopped expecting it.",
+    "when": [
+     "fact.kind == event.Relief"
+    ],
+    "w": 3
+   },
+   {
+    "t": "the hungry {fact.at} are to have grain, if the wagons get through.",
+    "when": [
+     "fact.kind == event.Relief"
     ],
     "w": 3
    },

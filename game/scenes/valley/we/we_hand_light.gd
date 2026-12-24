@@ -48,6 +48,11 @@ func toggle(it: ItemModel) -> String:
 	return WeWeatherLife.word("light_lit")
 
 
+## Whether `it` would not catch now: an open flame in rain.
+static func drowns(valley: Node, it: ItemModel) -> bool:
+	return it != null and _open_flame(it) and WeatherActs.damp01(valley) >= DROWN
+
+
 func put_out() -> void:
 	lit = 0
 	if _node != null and is_instance_valid(_node):
