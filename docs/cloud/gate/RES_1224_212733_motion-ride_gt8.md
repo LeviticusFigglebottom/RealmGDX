@@ -51,3 +51,5 @@ WARNING: 900 ObjectDB instances were leaked at exit (run with `--verbose` for de
 
 **test_valley_saddle, one row of 55, "and the steel is in him", is not this branch's:** the same row is red on cloud-z-next6 b8ece370 (RES_1224_183201) and was red on 59508262 (RES_1224_200521, GT4 and GT9). New here is what the row says: 0.46 m from his body as it was told, but 0.28 m as it was judged, which is inside the 0.30 m allowed.
 
+**test_ride_beats_running, "she keeps to the road", was red on 303d042e too** (10.9 m, RES_1224_203734); now 10.5 m at (490, 285) at 7.7 m/s. So the new commit moved it little. All its other rows are green.
+
