@@ -136,6 +136,8 @@ func one(id: String) -> void:
 	pc.cam_pitch = -0.1
 	await p.click_left()                             # the first blow brings it out
 	await sim(1.6)
+	if id.contains("thrown"):                          # the first blow threw the only one: another
+		await hold_it(id)
 	print("[arms] %s: in hand '%s' (%s), stowed %s" % [id, p.v._active_archetype(), GearHolds.model(p.v._equipped_world_weapon), str(a.rig.stowed)])
 	await row("ready")
 	p.mouse(MOUSE_BUTTON_RIGHT, true)
@@ -155,6 +157,8 @@ func one(id: String) -> void:
 			await row(k[0])
 			p.mouse(MOUSE_BUTTON_LEFT, false)
 			await sim(3.2 if id.contains("crossbow") else 1.6)
+			if id.contains("thrown"):
+				await hold_it(id)
 		pc.cam_yaw = y0
 		pc.cam_pitch = -0.1
 	else:
