@@ -1,0 +1,1 @@
+{"req": "1224_002159_look", "name": "test_barrow_halls", "wt": "/home/user/w/looktree", "cmd": "exec $G --headless --path game --script res://world/dungeons/tests/test_barrow_halls.gd", "guard": 1500, "mem": 2.2}

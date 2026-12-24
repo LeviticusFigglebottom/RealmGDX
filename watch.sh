@@ -9,7 +9,7 @@ while true; do
   git ls-tree --name-only $H docs/cloud/gate/ | sed 's#.*/##' > /tmp/gate.l
   for r in $(grep ^REQ_ /tmp/gate.l); do x=${r#REQ_}; grep -qx "RES_$x" /tmp/gate.l || { grep -qx "$x" $S || { echo "OPEN $x"; echo $x >> $S; }; }; done
   if [ -f /home/user/w/runner.log ]; then
-    started=1; tail -n +$((n+1)) /home/user/w/runner.log | grep -vE "'verdict': 'PASS'" | cut -c1-260; n=$(wc -l < /home/user/w/runner.log); echo $n > /home/user/w/watch.n
+tail -n +$((n+1)) /home/user/w/runner.log | grep -vE "'verdict': 'PASS'" | cut -c1-260; n=$(wc -l < /home/user/w/runner.log); echo $n > /home/user/w/watch.n
     pgrep -f w/runner.py >/dev/null || pgrep -f 'python3 runner.py' >/dev/null || echo "RUNNER DEAD"
   fi
   pf=$(grep -c PUSH-FAILED /home/user/w/push.log 2>/dev/null); [ "${pf:-0}" -gt "${pp:-0}" ] && echo "PUSH-FAILED ($pf)"; pp=$pf
