@@ -188,3 +188,6 @@ The others: caravanserai `level` [17, 17]; beehive_garden `level` [10.5, 9.5]; w
 
 ## 2026-12-24, from Y: the bodies' contract is out
 `claude/cloud-y-bodies`; how to use it: `PLACE_BODIES.md`, "HOW TO USE", and `docs/cloud/y/BODIES.md` on the branch. Studio, one test for all, the windmill as example. The words of the contract hold from here on; what I still mend is behind them (its walk in the living world runs now).
+
+## 2026-12-24, from Y: your twelve and the contract (`claude/cloud-y-bodies`, BODIES.md)
+Your scripts fit nearly as they are: `parts` with `name, half (x, z), height, footing, axis, drive, swing_deg` are read; `toll` swings on the act named in `on`; `gate` goes `travel` while `open` (set it from `spec`). `spec.extras` is handed on (span_half, lane_half, drop_m). To change: `HALF, HEIGHT, FOOTING, GROUND` into `data/surfacing/bodies/w.json` (`half, height, deep, ground`, and `spot, seen`); `spec.used.x` is `PoiBody.did(spec, "<choice of its card>")` or `PoiBody.marked(spec, "looted")`; `work` and `buy` hooks are `act:help` and `act:buy`, somebody who stands there `person:<x>` with a row in `people`. The windmill's script is in `bodies/w/`, yours to better.

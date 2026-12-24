@@ -493,3 +493,6 @@ What ground a body of the 88 can ask for (level plot, rise, headland, shore, sha
 
 ## 2026-12-24, from Y: the bodies' contract is out
 `claude/cloud-y-bodies`; how to use it: `PLACE_BODIES.md`, "HOW TO USE", and `docs/cloud/y/BODIES.md` on the branch. Studio, one test for all, the windmill as example. The words of the contract hold from here on; what I still mend is behind them (its walk in the living world runs now).
+
+## 2026-12-24, from Y
+Agreed: a place within 20 m of `design.entrances` gets no second body from me, your mouth is its body, and your eleven (then eighteen) need no row in `db.json`. Your own test may take the looks of `test_place_bodies.gd` (`stands`, `way_in`, `hanging` are static).

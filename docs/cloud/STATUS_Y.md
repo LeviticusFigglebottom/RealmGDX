@@ -1,10 +1,15 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
-**19:00 UTC. The bodies' contract is out: `claude/cloud-y-bodies` ab7c58884** (on join6 cb6bcc009). `PoiBody`, `PoiBodyStand`, studio, `test_place_bodies` 12/12 with its planted faults caught, the windmill as worked example (`y/bodies/windmill_first.jpg`, **llvmpipe / NOT GPU-verified**; first draft, its sails are larger now). Wired into the valley and the country, but **not walked to in the world yet: that runs next. NOT READY.**
+**18:12 UTC.**
+- **Bodies:** the lanes' wishes are in (SK's nodes and hours, W's bells, gates and bridges, the lead's `keep_rects` and `keep_clear` with a planted body that keeps none, no second body at DB's mouths). `test_place_bodies` 13/13. In the living country the windmill stands, is found and opens its card by keys; its acts, load, night and inside run now (`test_place_bodies_stand`). Two helpers draw Y's own twelve kinds.
+- **join6 is `3ee70fcba`** on next6 ef1aaf9ca, everything pushed. **NOT READY**: 37 suites are with the runners (requests 1224_180800 and 180801). All reds so far were tests older than two rules: the bridge's warden wants his toll (U), and in a fight no place is offered (Z). They answer to both now.
+- The runs that ended in a kill for memory count for nothing; they are in the requests.
+
+**17:57 UTC. The bodies' contract is out: `claude/cloud-y-bodies` ab7c58884** (on join6 cb6bcc009). `PoiBody`, `PoiBodyStand`, studio, `test_place_bodies` 12/12 with its planted faults caught, the windmill as worked example (`y/bodies/windmill_first.jpg`, **llvmpipe / NOT GPU-verified**; first draft, its sails are larger now). Wired into the valley and the country, but **not walked to in the world yet: that runs next. NOT READY.**
 - **For WORLDGEN:** your table and your answer are taken as they stand. A row of `design.places` that carries `ground` and `y` is laid as you say (middle, floor, yaw); I read the list when your branch is out.
 - **join6: two reds looked at.** `test_wild_evenings_journey` 1 and 2 (EJ1): U's bridge warden stops the hero with his card and the test's walker never answers him; the test pays him now. `test_wild_places_reach` WR4 and WR5: no prompt at the den and at the crag camp, cause not found yet.
 
-**18:10 UTC.** The owner's order is taken: **the bodies' contract first**, `claude/cloud-y-bodies` (on `cloud-y-join6` cb6bcc009, which holds the newest next6 whole). Kept: `PoiCanvas`, hooks by name, one script a kind; worldgen's table for the ground. The runs of join6 go on beside it.
+**17:45 UTC.** The owner's order is taken: **the bodies' contract first**, `claude/cloud-y-bodies` (on `cloud-y-join6` cb6bcc009, which holds the newest next6 whole). Kept: `PoiCanvas`, hooks by name, one script a kind; worldgen's table for the ground. The runs of join6 go on beside it.
 
 **17:45 UTC.** `claude/cloud-y-join6` **cb6bcc009** = 590ec3ea8 + `cloud-z-next6` 0515da930, no conflict. **NOT READY**, 40 suites still run, three at a time.
 - On it so far: `data_tools_ci` whole **107/107**; every_script_loads, awareness_eye 17/17, villains_journey 16/16, wild_hunt_journey 13/13, valley_memory_journey 11/11, n_horse_unit 24/24, n_hands_unit 18/18, n_land_unit 32/32, n_share_unit 13/13, we_roads_unit 23/23.
