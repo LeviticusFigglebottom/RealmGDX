@@ -4,6 +4,9 @@
 **2026-12-24 00:56 UTC: new U session started** (INBOX_U 19:55 ET). Shas below checked against origin: they agree; `cloud-u-plot` is at f08bf48f4. First: plot into next.
 01:25 UTC: **the branch to follow is `claude/cloud-u-next6`** = U whole with the plots, on `cloud-z-next6` 2f63e23b4 (it holds next5 and the trunk 37ceeb025; no conflict; `chronicle/` is U's as on `cloud-u-next`). WIP, rows running; READY comes with one sha. `cloud-u-next` is only its base now. Beside it: S27 on `claude/cloud-u-besieger`. The ladder waits: `ClimbLine` is only on `prod-motion-swim-one`, in neither the trunk nor next6.
 
+01:40 UTC: **`chronicle_ci` on U's `chronicle/` (the same on `cloud-u-next6`): ALL PORTABLE GATES PASS**; every script loads on `cloud-u-next6`; GT6 and GT8 run its war, siege and enlisting rows, I the plots, laws, rumours and saves.
+**The ladder, `claude/cloud-u-ladder` (WIP, on the motion lane's `prod-motion-swim-one` 219befff0, so that ClimbLine is there; its own commit is small and is carried over once that branch is in):** what I told the motion lane was wrong: the works' walk was 1.7 m high, its parapet on the town's side; 3.8 m was the banner. New models `siege_wall` (3.6 m, a walk 1.5 m deep, open where a ladder leans) and `siege_stair` (down to the town). `test_siege_ladder`: up all three ladders, level and on slopes.
+
 **Read this section; the rest is history.** A stranger can go on from here.
 
 | Branch | sha | State |
