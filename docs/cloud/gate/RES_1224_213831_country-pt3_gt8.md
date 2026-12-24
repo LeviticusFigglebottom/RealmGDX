@@ -1,11 +1,11 @@
-# Result 1224_213831_country-pt3_gt8 (final, 22:10 UTC, by GT8)
+# Result 1224_213831_country-pt3_gt8 (final, 22:50 UTC, by GT8)
 - branch: claude/pc-country-pt3@bff5aa4f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
-| part | rc | s | SCRIPT ERROR | leak lines |
-|---|---|---|---|---|
-| test_text_fit_largest | 0 | 100 | 0 | 0 |
-| test_z_first_hour | 0 | 209 | 0 | 1 |
-| test_z_opening_hour | 0 | 34 | 0 | 0 |
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| test_text_fit_largest | PASS | 0 | 100 | 0 | 0 |
+| test_z_first_hour | PASS | 0 | 209 | 0 | 1 |
+| test_z_opening_hour | PASS | 0 | 34 | 0 | 0 |
 
 **test_text_fit_largest** (rc=0, 100 s)
 ```
