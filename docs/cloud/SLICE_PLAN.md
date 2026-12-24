@@ -118,3 +118,12 @@ If a lane finds something intended that stands neither in section 1 nor here, it
 | Row 1 and 3, 07:50 ET | **The home village gets a plan of its own.** Seen on the five-climate sheet: the land differs, the square is the same in every world. The guided journey keeps Belorgard; every other new world gets a home village by its own plan (form, 20 to 45 houses, its people's house forms), with the needed places found by role, never by a fixed coordinate. First step, worldgen: the list of everything that knows Belorgard by coordinate. Must stand before S4 is called whole |
 | Row 1 and 3, 08:05 ET | **Home village, decided:** no second plan in Belorgard's basin; the home of every world but the guided one is a village of the country, made by the town maker. A: a duty list (inn and bed, smith, market, healer, watch with court, temple, stable, homes, ferry, waystone) met by role in EVERY town, used by keys in 40 towns; B: green, quay, hill with keep as true layouts, eight homes on a sheet; C: journeys begin there, quests, compass and map find people by role; D: the basin as ordinary country, after S3. Worldgen, A now |
 | Row on dungeons, 07:50 ET | **Great puzzles by hand** (QA ROWS_4: 7 of 36 places could not be finished by any key). The dungeons lane builds a handle on each thing itself, no panel; the country does not open before `test_site_puzzles_by_hand` is green |
+
+## 7. The order from 24 December (it wins over section 3 where they differ)
+**The owner, 24 Dec 12:22 ET:** full but optimal capacity, "with a priority on the full production slice open country/full procedural poi build".
+
+1. **The country opens.** One tree, `claude/pc-country`, joined by the lead: worldgen's home, nature's bodies, look's lands, slopes' border, perf's nearest ground first, the puzzles by hand, next5. Then the quiet ride, the hour's ride with numbers, and the switch goes on. None of the conditions is dropped.
+2. **All 88 kinds of place get a body:** `PLACE_BODIES.md`.
+3. **Towns of their own form** (worldgen, CT, people) and **a real dungeon behind every mouth** (DB, dungeons).
+4. Work begun is finished and named READY; nothing else new is opened before these.
+5. **Capacity:** headless suites run in the cloud, by request, not in the PC's queue; the PC's memory is for windows and pictures. A suite once for a sha, never twice without a cause.
