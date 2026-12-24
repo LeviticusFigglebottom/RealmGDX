@@ -1,6 +1,6 @@
-# Result 1224_220134_cloud-y-bodies-country3_gt6 (part, 1 to come, by GT6)
+# Result 1224_220134_cloud-y-bodies-country3_gt6 (complete, by GT6)
 - branch: claude/cloud-y-bodies-country @ a205dee8; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **2 pass, 3 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 taken by GT6: test_place_bodies_stand **parts 3 and 4**, test_place_bodies, test_places_apart (Y_SEEDS=1,5,11), test_place_bodies_walk, 22:02 UTC. **Free: test_nature, test_wild_country_places, test_wild_places_change, test_opening_g32_scene_gate.**
 
@@ -25,6 +25,7 @@ The other eleven kinds are green.
 | test_place_bodies_walk [--fixed-fps 60] | a205dee8 | pass | 359 | 2.7 | 0 |
 | test_places_apart (seeds_1_5_11) | a205dee8 | pass | 161 | 2.7 | 0 |
 | test_place_bodies_stand (part_3) | a205dee8 | **FAIL** rc=1 | 1627 | 4.6 | 0 |
+| test_place_bodies_stand (part_4) | a205dee8 | **FAIL** rc=1 | 1657 | 4.5 | 0 |
 
 **test_place_bodies** @ a205dee8 (rc=1, 685 s)
 ```
@@ -45,4 +46,14 @@ FAIL BS3 shepherd_hut gift done at the thing, and seen  [33.0 m short, '' (his w
 FAIL BS3 shepherd_hut fold done at the thing, and seen  [37.0 m short, '' (his words: 'Help fold the flock (3 copper)') | You pay and stow the skin of clean water. | changed false]
 FAIL BS4 hillfort its people keep their hours  [0 of 2 by day, 0 of 1 at 23:00]
 PASS BS7 no SCRIPT ERROR; never through the floor  [0 [] falls 0; { "built": 78, "dropped": 77, "make_ms_max": 3620.325, "set_ms_max": 214.354, "faces": 34428 }]
+```
+
+**test_place_bodies_stand (part_4)** @ a205dee8 (rc=1, 1657 s)
+```
+FAIL BS0 every kind asked for has a place in this country  [13 of 14]
+FAIL BS3 mushroom_hollow caps done at the thing, and seen  [0.7 m short, '[@interact] Gather caps for the baskets' (his words: 'Gather caps for the baskets') | You have done that here today. Come back tomorrow. | changed false]
+FAIL BS3 ruined_tower view done at the thing, and seen  [0.7 m short, '[@interact] Search the ruin' (his words: 'Climb up for the view') | Behind the third stair, where a guard would hide it from his sergeant, you find a rusted blade. / after dark: Picked clean. Someone was here before you, or you were. | changed true]
+FAIL BS3 ruined_tower search done at the thing, and seen  [0.5 m short, '[@interact] Search the ruin' (his words: 'Search the ruin') | Picked clean. Someone was here before you, or you were. | changed false]
+FAIL BS3 ruined_tower read done at the thing, and seen  [4.9 m short, '[@interact] Climb the ruined tower' (his words: 'Read what is left') | Picked clean. Someone was here before you, or you were. | changed false]
+PASS BS7 no SCRIPT ERROR; never through the floor  [0 [] falls 0; { "built": 82, "dropped": 79, "make_ms_max": 3714.781, "set_ms_max": 208.782, "faces": 35388 }]
 ```
