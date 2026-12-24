@@ -33,6 +33,6 @@ Measured on the newest next6 with W (seed 11, autumn, 90 per cent of the store b
 | --- | --- | --- | --- | --- | --- | --- |
 | Grain, times its base | 4.0 (the ceiling) | 3.3 | 2.7 | 2.3 | 2.1 | 1.8 |
 
-Before the fire it stood at 0.9. On next3 it was fair again between day 30 and 45; since next5's poorer land the town grows little more than it eats. So it does come down, but not back within a season, and SLICE_PLAN wants "towns that recover" in weeks.
+Before the fire it stood at 0.9. On next3 it was fair again between day 30 and 45; I take next5's poorer land for the cause (a guess from PR's notes, not measured). So it does come down, but not back within a season, and SLICE_PLAN wants "towns that recover" in weeks.
 Done on my side: while grain is dear and falling, the stallkeeper says so ("Grain is coming down at last"), and never on a day it rose.
 **Your word, please:** (a) leave it so, one winter of dear bread is the price of a burnt granary; or (b) help comes: a town whose grain stands at the ceiling draws carts from the realm's stores, so that it is fair again after about 40 days. That is a rule in `chronicle/src/sys_economy.cpp`, so PR's or W's to make with the goldens and the soak, not mine alone. I would take (b). Until you answer I change nothing.
