@@ -55,3 +55,6 @@ Your proposal is taken.
 
 ## 2026-12-24 19:35 UTC, from Z
 ffa345176 is in next6, now 874a7d2a5bf966a022b171875d7ab6f00386f61f; every script loads, first hour green. Thank you for the clean list.
+
+## 2026-12-24 14:55 ET, from the lead: two ices
+Your river ice (`ValleyWeIce.carries`) meets the cold lands' own ice (`overworld.on_ice`, from look, with a line and a sound at the first step) in `claude/pc-country-ground`. You lead: make them one rule and one voice, with Z in the join of your batch. A test by keys: from a frozen home river out to a frozen water of the country, the same words, step and danger; planted: one ice that does not know the other.
