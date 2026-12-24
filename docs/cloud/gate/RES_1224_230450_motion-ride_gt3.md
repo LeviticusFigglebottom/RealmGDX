@@ -1,4 +1,4 @@
-# Result 1224_230450_motion-ride_gt3 (part, 1 to come, 23:25 UTC, by GT3)
+# Result 1224_230450_motion-ride_gt3 (final, 23:26 UTC, by GT3)
 - branch: claude/prod-motion-ride @ 7c1619355; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 Both suites run on a206c197, the branch's next commit (one line of horse_body.gd: she checks harder for a sharp turn); the rows name it.
@@ -14,11 +14,27 @@ Both suites run on a206c197, the branch's next commit (one line of horse_body.gd
 
 **On her left it helps a little, on her right it is worse at every pressing.** So the lean may go the wrong way, or too far, on the right. A reading of the figures, not tried. Everything else is green, the plant finds the old stroke out (6 of 6). One run: the eight rows agree.
 
-0 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+**test_horse_river_country on a206c197, 6 of 7: the same row and the same four spots as on fc2a37b6 and 67e29b01 (GT3, GT10); riding straight on does not get her out there (4 of 13, 3 allowed).** What the test tells now (the bearing is its own, off the way she rides):
+
+- (-88.0, -296.0): dry ground 2 m off at -90 degrees; stopped by 7 x water, 4 x wall, 1 x slope
+- (56.0, -880.0): dry ground 1 m off at 90 degrees; stopped by 6 x wall, 5 x water, 1 x slope
+- (-816.0, -264.0): dry ground 2 m off at -153 degrees; stopped by 11 x wall, 1 x slope
+- (104.0, -808.0): dry ground 1 m off at -90 degrees; stopped by 7 x water, 4 x slope, 1 x wall
+
+She is caught nowhere, and he can get down on every bank. So the way out is a metre or two away, but beside her and not ahead: either she should be drawn to near dry ground at the side, or a quarter is too strict for these waters; one spot decides it.
+
+0 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_horse_river_country.on_a206c197
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| test_horse_river_country.on_a206c197 | **red** | 286 | 3.7 | 2 |
 | test_saddle_pass.on_a206c197 | **red** | 234 | 2.2 | 2 |
+
+test_horse_river_country.on_a206c197:
+```
+FAIL CR1 and mostly riding straight on finds it  [4 of 13 not: ["(-88.0, -296.0) dry ground 2 m off at -90 degrees: 0m+0.0water~ 0m+0.0water~ 0m+0.0water~ 0m+0.0water~ 0m+0.0water~ 0m+0.0water~ 5m+0.0water~ 1m+0.5wall:RegionPager/Ground_0_-1_1_3~ 1m+0.3wall:RegionPager/Ground_0_-1_1_3~ 0m+0.0slope~ 0m+0.0wall:RegionPager/Ground_0_-1_1_3~ 5m+1.1wall:RegionPager/Ground_0_-1_1_3", "(56.0, -880.0) dry
+HORSE RIVER COUNTRY: FAIL
+```
 
 test_saddle_pass.on_a206c197:
 ```
