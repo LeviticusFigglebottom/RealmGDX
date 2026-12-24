@@ -1,6 +1,8 @@
 {
  "kinds": {
   "barrow": {
+   "boss_clear": 66,
+   "boss_ceil": 80,
    "origin_story": "crypt",
    "style": "axial",
    "entrance": "barrow_mound",
@@ -128,6 +130,8 @@
    "links": "stair"
   },
   "catacomb": {
+   "boss_clear": 72,
+   "boss_ceil": 88,
    "origin_story": "crypt",
    "style": "lattice",
    "entrance": "crypt_stair",
@@ -253,6 +257,8 @@
    }
   },
   "cave": {
+   "boss_clear": 72,
+   "boss_ceil": 124,
    "origin_story": "cave",
    "style": "organic",
    "entrance": "cave_mouth",
@@ -376,6 +382,8 @@
    }
   },
   "mine": {
+   "boss_clear": 70,
+   "boss_ceil": 84,
    "origin_story": "mine",
    "style": "drift",
    "entrance": "mine_adit",
@@ -506,6 +514,8 @@
    }
   },
   "ruin_hideout": {
+   "boss_clear": 72,
+   "boss_ceil": 88,
    "origin_story": "ruin_keep",
    "style": "compound",
    "entrance": "ruined_stair",
@@ -629,6 +639,8 @@
    "links": "stair"
   },
   "sunken_temple": {
+   "boss_clear": 86,
+   "boss_ceil": 102,
    "origin_story": "crypt",
    "style": "concentric",
    "entrance": "temple_steps",
@@ -642,7 +654,6 @@
     24,
     40
    ],
-   "boss_ceil": 78,
    "ceil": [
     48,
     72
@@ -759,6 +770,8 @@
    }
   },
   "delve_hold": {
+   "boss_clear": 72,
+   "boss_ceil": 100,
    "origin_story": "mine",
    "style": "great_halls",
    "entrance": "hold_gate",
@@ -892,6 +905,8 @@
    }
   },
   "spire": {
+   "boss_clear": 72,
+   "boss_ceil": 84,
    "origin_story": "ruin_keep",
    "style": "stack",
    "entrance": "tower_door",
@@ -1014,6 +1029,8 @@
    "links": "spiral"
   },
   "sewer": {
+   "boss_clear": 70,
+   "boss_ceil": 84,
    "origin_story": "sewer",
    "style": "channel_grid",
    "entrance": "sewer_grate",
@@ -1132,6 +1149,8 @@
    "links": "ladder"
   },
   "warren": {
+   "boss_clear": 56,
+   "boss_ceil": 76,
    "origin_story": "cave",
    "style": "burrow",
    "entrance": "warren_hole",
@@ -1245,6 +1264,8 @@
    "links": "drop"
   },
   "flooded_depth": {
+   "boss_clear": 72,
+   "boss_ceil": 128,
    "origin_story": "cave",
    "style": "terraced",
    "entrance": "drowned_shaft",
@@ -1370,6 +1391,8 @@
    }
   },
   "lava_depth": {
+   "boss_clear": 72,
+   "boss_ceil": 124,
    "origin_story": "cave",
    "style": "terraced",
    "entrance": "smoking_vent",
@@ -1495,6 +1518,8 @@
    }
   },
   "lair": {
+   "boss_clear": 72,
+   "boss_ceil": 124,
    "origin_story": "cave",
    "style": "den",
    "entrance": "lair_mouth",
@@ -1613,6 +1638,8 @@
    }
   },
   "crypt": {
+   "boss_clear": 72,
+   "boss_ceil": 88,
    "origin_story": "crypt",
    "style": "compound",
    "entrance": "mausoleum_door",
@@ -1872,6 +1899,8 @@
    "merge": 0.35
   },
   "beast_nest": {
+   "boss_clear": 72,
+   "boss_ceil": 108,
    "origin_story": "cave",
    "style": "den",
    "entrance": "nest_hole",
@@ -1997,6 +2026,8 @@
    "merge": 0.4
   },
   "insect_hive": {
+   "boss_clear": 70,
+   "boss_ceil": 96,
    "origin_story": "cave",
    "style": "burrow",
    "entrance": "hive_mound",
@@ -2118,6 +2149,8 @@
    }
   },
   "oubliette": {
+   "boss_clear": 64,
+   "boss_ceil": 76,
    "origin_story": "ruin_keep",
    "style": "lattice",
    "entrance": "gaol_hatch",
@@ -2251,6 +2284,8 @@
    }
   },
   "smugglers_cove": {
+   "boss_clear": 64,
+   "boss_ceil": 116,
    "origin_story": "cave",
    "style": "terraced",
    "entrance": "sea_cave_mouth",
@@ -2385,6 +2420,8 @@
    }
   },
   "haunted_manor": {
+   "boss_clear": 86,
+   "boss_ceil": 98,
    "origin_story": "ruin_keep",
    "style": "great_halls",
    "entrance": "manor_steps",
@@ -2404,7 +2441,6 @@
     24,
     40
    ],
-   "boss_ceil": 78,
    "ceil": [
     56,
     68
@@ -2518,6 +2554,8 @@
    }
   },
   "ice_cavern": {
+   "boss_clear": 72,
+   "boss_ceil": 128,
    "origin_story": "cave",
    "style": "terraced",
    "entrance": "ice_mouth",
@@ -2655,6 +2693,8 @@
    }
   },
   "fey_hollow": {
+   "boss_clear": 86,
+   "boss_ceil": 116,
    "origin_story": "cave",
    "style": "organic",
    "entrance": "root_door",
@@ -2674,7 +2714,6 @@
     24,
     40
    ],
-   "boss_ceil": 78,
    "ceil": [
     52,
     68
@@ -2779,6 +2818,8 @@
    "merge": 0.55
   },
   "cult_shrine": {
+   "boss_clear": 86,
+   "boss_ceil": 102,
    "origin_story": "cult_den",
    "style": "concentric",
    "entrance": "shrine_porch",
@@ -2798,7 +2839,6 @@
     24,
     40
    ],
-   "boss_ceil": 78,
    "ceil": [
     52,
     68
@@ -2918,6 +2958,8 @@
    }
   },
   "siege_tunnel": {
+   "boss_clear": 64,
+   "boss_ceil": 76,
    "origin_story": "mine",
    "style": "drift",
    "entrance": "sap_head",
@@ -3050,6 +3092,8 @@
    }
   },
   "vault_library": {
+   "boss_clear": 68,
+   "boss_ceil": 86,
    "origin_story": "ruin_keep",
    "style": "lattice",
    "entrance": "library_door",

@@ -300,7 +300,7 @@ func _steam(at: Vector3) -> void:
 func _air_of(kind: String, col: Color, amount: int) -> GPUParticles3D:
 	var glow := kind in ["spore", "ember", "mote"]
 	var size: float = {"dust": 0.012, "spore": 0.022, "ember": 0.026, "mist": 0.016, "mote": 0.02}.get(kind, 0.014)
-	var gain: float = {"spore": 1.5, "ember": 2.6, "mote": 1.8}.get(kind, 1.0)
+	var gain: float = {"dust": 0.45, "spore": 1.5, "ember": 2.6, "mote": 1.8}.get(kind, 1.0)
 	var p := _cubes(amount, 9.0, size, Color(col.r * gain, col.g * gain, col.b * gain), glow)
 	p.name = "Air"
 	p.local_coords = false

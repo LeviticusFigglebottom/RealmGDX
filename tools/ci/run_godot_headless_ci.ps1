@@ -265,6 +265,7 @@ $godotSuites = @(
     # skippable at a price, never on the main way without another way, clues before the puzzle; planted faults caught.
     @{ Name = "test_site_puzzles"; Script = "res://world/dungeons/tests/test_site_puzzles.gd" },
     @{ Name = "test_site_content"; Script = "res://world/dungeons/tests/test_site_content.gd" },
+    @{ Name = "test_lord_halls"; Script = "res://world/dungeons/tests/test_lord_halls.gd" },
     @{ Name = "test_site_kept"; Script = "res://world/dungeons/tests/test_site_kept.gd" },
     # Cloud DB kinds and sizes: the twelve new kinds (text, species, programmes, region reach), dens and size bands,
     # the mouth line; planted faults caught (docs/cloud/db/KINDS.md).

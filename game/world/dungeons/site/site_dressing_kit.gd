@@ -232,7 +232,7 @@ static func wall_ribs(b: RefCounted, rm: Dictionary, pitch: int, g: StringName, 
 			for c in range(c0, c1 + 1):
 				var p := Vector2i(a + t, c) if along_x else Vector2i(c, a + t)
 				var top := ceiling(b, p.x, p.y, fy)
-				if top > fy + HANG + 3:
+				if top > fy + hang(rm) + 3:
 					b.put(p.x, top - 1, p.y, g)
 					b.put(p.x, top - 2, p.y, g)
 		a += pitch
@@ -378,9 +378,9 @@ static func chandelier(b: RefCounted, rm: Dictionary, g: StringName) -> void:
 	var c: Vector2i = rm.c
 	var fy := int(rm.fy)
 	var top := ceiling(b, c.x, c.y, fy)
-	if top < fy + HANG + 9:
+	if top < fy + hang(rm) + 9:
 		return
-	var y := maxi(fy + HANG + 1, top - 14)
+	var y := maxi(fy + hang(rm) + 1, top - 14)
 	for k in 40:
 		var ang := TAU * k / 40.0
 		var x := c.x + int(round(cos(ang) * 6.0))
@@ -403,9 +403,9 @@ static func hung_lamp(b: RefCounted, rm: Dictionary, g: StringName) -> void:
 	var c: Vector2i = rm.c
 	var fy := int(rm.fy)
 	var top := ceiling(b, c.x + 3, c.y + 3, fy)
-	if top < fy + HANG + 5:
+	if top < fy + hang(rm) + 5:
 		return
-	var y := maxi(fy + HANG, top - 9)
+	var y := maxi(fy + hang(rm), top - 9)
 	soft(b, "chains", {a = Vector3(c.x + 3.5, y + 4, c.y + 3.5), b = Vector3(c.x + 3.5, top, c.y + 3.5)})
 	for dy in 5:
 		var r: int = [0, 1, 2, 1, 0][dy]
@@ -439,7 +439,7 @@ static func sky_shaft(b: RefCounted, rm: Dictionary, r: int) -> void:
 					b.put_id(x + dx, y, z + dz, 0)
 				if d > r - 1.5 and VoxelVolume.hash3(x + dx, z + dz, 4) < 0.35:
 					for k in int(b.R.i(3, 9)):
-						if top - 3 - k > fy + HANG:
+						if top - 3 - k > fy + hang(rm):
 							b.put(x + dx, top - 3 - k, z + dz, &"hmoss")
 		for k in r * r:
 			var gx: int = x + int(b.R.i(-r, r))
@@ -457,12 +457,12 @@ static func glow_strands(b: RefCounted, rm: Dictionary, n: int) -> void:
 	for i in n:
 		var x: int = b.R.i(int(rm.lo.x) + 4, int(rm.hi.x) - 4)
 		var z: int = b.R.i(int(rm.lo.z) + 4, int(rm.hi.z) - 4)
-		if not bool(b.air(x, fy + HANG, z)):
+		if not bool(b.air(x, fy + hang(rm), z)):
 			continue
 		var top := ceiling(b, x, z, fy)
-		if top < fy + HANG + 4:
+		if top < fy + hang(rm) + 4:
 			continue
-		var ln := mini(top - fy - HANG, 5 + int(b.R.i(0, 12)))
+		var ln := mini(top - fy - hang(rm), 5 + int(b.R.i(0, 12)))
 		for k in range(1, ln):
 			b.put(x, top - k, z, &"hmoss")
 		b.put(x, top - ln, z, &"fungus", 2)
@@ -1062,3 +1062,8 @@ static func great_skull(b: RefCounted, rm: Dictionary) -> void:
 					wput(b, W, u, fy + y, v, &"bone", 2 if VoxelVolume.hash3(u, y, v) > 0.6 else 1)
 	for u: int in [4, 6, 10, 12]:
 		wbox(b, W, u, fy, 18, u + 1, fy + 4, 19, &"bone", 2)
+
+
+## HANG in this room: higher in a lord's hall, whose raised blow passes under what hangs there.
+static func hang(rm: Dictionary) -> int:
+	return maxi(HANG, int(rm.get("clear_h", 0)) + 1)

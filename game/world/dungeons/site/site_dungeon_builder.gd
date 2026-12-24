@@ -531,7 +531,7 @@ class _B extends RefCounted:
 			c = Vector2i((lo.x + hi.x) / 2, (lo.z + hi.z) / 2), hx = (hi.x - lo.x) / 2, hz = (hi.z - lo.z) / 2,
 			shape = String(r.shape), role = String(r.role), feats = feats, lanes = [], props = [], doors = [],
 			tags = r.get("tags", []), purpose = String(r.get("purpose", "")), vault = 0,
-			blobby = String(r.shape) == "blob" or (String(r.shape) == "chasm" and natural),
+			clear_h = int(r.get("clear_h", 0)), blobby = String(r.shape) == "blob" or (String(r.shape) == "chasm" and natural),
 			wall_g = wall_g, wall_pat = wall_pat}
 
 	# ------------------------------------------------------------------------------------------ room shapes
@@ -589,6 +589,8 @@ class _B extends RefCounted:
 			var vh := 0
 			if not natural and (arch in ["round", "pointed", "horseshoe", "corbelled"] or style in ["channel_grid", "axial", "lattice"]) and ch >= 50:
 				vh = clampi(ch - DungeonSpace.FIGHT_H - 3, 0, 14)
+				if int(rm.clear_h) > 0:              # and room under the springing for a beam
+					vh = clampi(ch - int(rm.clear_h) - 5, 0, 14)
 			rm.vault = vh
 			carve(Vector3i(lo.x, fy, lo.z), Vector3i(hi.x, hi.y - vh, hi.z))
 			if vh > 0:
@@ -632,7 +634,10 @@ class _B extends RefCounted:
 			var rad: Vector2 = lb[1]
 			var ry := float(ch) * float(lb[2])
 			vol.fill_blob(Vector3(c.x + o.x, float(hi.y) - ry, c.y + o.y), Vector3(rad.x, ry, rad.y), PackedInt32Array([0]), 0.3, seed, false)
-		_fight_dome(rm, ch)
+		if int(rm.clear_h) > 0:
+			_lord_dome(rm)
+		else:
+			_fight_dome(rm, ch)
 		# a flat floor (everything below it inside the box is rock again) and no floor under a low overhang:
 		# a column with less than 32 clear over the floor becomes wall
 		fill(Vector3i(lo.x - 4, 0, lo.z - 4), Vector3i(hi.x + 4, fy, hi.z + 4), rock_id)
@@ -664,6 +669,43 @@ class _B extends RefCounted:
 					continue
 				var up := DungeonSpace.FIGHT_H + 1 + int(float(rise) * maxf(0.0, 1.0 - d * d / float(cr * cr)) * 0.8 + 4.0 * VoxelVolume.value_noise((c.x + dx) / 6.0, (c.y + dz) / 6.0, 29))
 				carve(Vector3i(c.x + dx, fy, c.y + dz), Vector3i(c.x + dx + 2, fy + up, c.y + dz + 2))
+
+	## The cavern a lord has made his: clear_h clear at the rim of his fight, the room's own height over its middle, and
+	## swells between, wide ones and small. From floor to roof every column of the room is open in one piece, so no
+	## crumb of rock is left hanging in the air.
+	func _lord_dome(rm: Dictionary) -> void:
+		var lo: Vector3i = rm.lo
+		var hi: Vector3i = rm.hi
+		var c: Vector2i = rm.c
+		var fy := int(rm.fy)
+		var low := int(rm.clear_h)
+		var rise := maxf(0.0, float(hi.y - fy - low - 10))
+		var cr := float(int(rm.clear))
+		var d := vol.get_data()
+		var sx := size.x
+		var lay := size.x * size.z
+		var y1 := mini(hi.y + 2, size.y - 3)
+		for z in range(maxi(lo.z - 3, 2), mini(hi.z + 3, size.z - 2)):
+			for x in range(maxi(lo.x - 3, 2), mini(hi.x + 3, sx - 2)):
+				var i := x + sx * z
+				var up := 0
+				var far := Vector2(float(x - c.x), float(z - c.y)).length()
+				if far <= cr + 5.0 * VoxelVolume.value_noise(x / 9.0, z / 9.0, 23):
+					var bow := maxf(0.0, 1.0 - far * far / (cr * cr))
+					var swell := 9.0 * VoxelVolume.value_noise(x / 21.0, z / 21.0, 31) + 3.0 * VoxelVolume.value_noise(x / 6.0, z / 6.0, 29)
+					up = fy + low + 1 + int(rise * pow(bow, 0.75) + swell * (0.4 + 0.6 * bow))
+				elif d[lay * (fy + 1) + i] != 0:
+					continue                          # rock at the floor: the wall stays as it swells
+				var y := y1
+				while y > maxi(up, fy) and d[lay * y + i] != 0:
+					y -= 1
+				up = mini(maxi(up, y + 1), y1)
+				if up > fy:
+					vol.fill_column(x, z, fy, up, 0)
+
+	## What hangs in a room ends above this over its floor: the lens at rest, or a lord's raised blow.
+	func _hung(rm: Dictionary) -> int:
+		return maxi(DungeonSpace.FIGHT_H, int(rm.clear_h))
 
 	## On the floor a room is fought on (rm.clear about its middle).
 	func _on_fight(rm: Dictionary, x: int, z: int) -> bool:
@@ -2038,7 +2080,7 @@ class _B extends RefCounted:
 				y += 1
 			if y >= size.y - 2:
 				continue
-			var ln := mini(4 + R.i(0, 10), y - fy - (DungeonSpace.FIGHT_H + 3 if _on_fight(rm, x, z) else HEAD + 5))
+			var ln := mini(4 + R.i(0, 10), y - fy - (_hung(rm) + 3 if _on_fight(rm, x, z) else HEAD + 5))
 			if ln < 3:
 				continue
 			vol.fill_taper(Vector3(x + 0.5, y + 1, z + 0.5), Vector3(x + 0.5, y - ln, z + 0.5), 2.5, 0.4, ids(wall_g if wall_g != &"ddirt" else rock_g), x + z, true)
@@ -3581,7 +3623,7 @@ class _B extends RefCounted:
 					continue
 				while y < size.y - 1 and air(x, y, z):
 					y += 1
-				var ln := mini(int(maxlen * clampf((clump - 0.6) * 4.0, 0.3, 1.0)) - int(VoxelVolume.hash3(x, z, 52) * 3.0), y - fy - (DungeonSpace.FIGHT_H + 1 if _on_fight(rm, x, z) else HEAD + 2))
+				var ln := mini(int(maxlen * clampf((clump - 0.6) * 4.0, 0.3, 1.0)) - int(VoxelVolume.hash3(x, z, 52) * 3.0), y - fy - (_hung(rm) + 1 if _on_fight(rm, x, z) else HEAD + 2))
 				for k in range(1, ln):
 					put(x, y - k, z, g)
 

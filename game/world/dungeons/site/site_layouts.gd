@@ -818,6 +818,12 @@ class Lay extends RefCounted:
 		_crop()
 		if entry != "" and by_id.has(entry):
 			_grade_ways()
+		if boss != "" and by_id.has(boss):       # a level with a lord's hall in it is as tall as the hall, on any of its floors
+			var tallest := 0
+			for f: int in floors:
+				tallest = maxi(tallest, f)
+			var tall := tallest + int(K.get("boss_ceil", BOSS_CEIL)) + 12
+			size_y = maxi(size_y, tall + posmod(-tall, 16))
 		var size := Vector3i(cols * pitch + 2 * margin, size_y, rows * pitch + 2 * margin)
 		# 1. boxes
 		var wmax := int(w_rng[1])
@@ -866,8 +872,9 @@ class Lay extends RefCounted:
 			if b.size.x * b.size.y > 1:
 				ch += 8
 			var fy := int(r.floor_y)
-			if String(r.role) == "boss":             # a lord stands up in it (creatures: the tallest of them needs 4.8 m)
+			if String(r.role) == "boss":             # a lord stands up in it, and so does the blow he raises
 				ch = maxi(ch, int(K.get("boss_ceil", BOSS_CEIL)))
+				r.clear_h = int(K.get("boss_clear", 0))
 			ch = mini(ch, size_y - 8 - fy)
 			r.c = Vector2i(cx, cz)
 			r.h = Vector2i(hx, hz)
@@ -945,6 +952,8 @@ class Lay extends RefCounted:
 				role = String(r.role), purpose = "", zone = 0, depth = 0, tags = (r.tags as Array).duplicate(),
 				features = (r.features as Array).duplicate(true), cell = r.block,
 			}
+			if int(r.get("clear_h", 0)) > 0:         # what stands clear over the floor of the lord's fight (SiteDungeonBuilder)
+				rooms_out[r.id]["clear_h"] = int(r.clear_h)
 		return {size = size, rooms = rooms_out, edges = out_edges, entry = entry, exit_down = exit_down, boss = boss,
 			cols = cols, rows = rows, pitch = pitch, floors = floors.duplicate(), variant = variant}
 
