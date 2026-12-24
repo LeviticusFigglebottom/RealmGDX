@@ -13,6 +13,7 @@ extends SceneTree
 ##   PB11 it tells the ground it holds as the design's sites do (keep_rects, keep_clear): nature's set pieces and the woods keep off it
 ##   PB13 twenty seeds are twenty places: no two with nearly the same outline and heights (lead, 24 December); planted: a kind that
 ##        ignores its seed
+##   PB14 the grass round it: short by its edge, longer by and by
 ##   PB12 a ground laid by worldgen (RegionDesign.places) is read as it is
 ##   PB10 the same looks catch planted faults: a stone on the spot, a floor with no foundation, an act of no card, an act nobody sees
 ## Run: godot --headless --path game --script res://tests/wild/test_place_bodies.gd [-- kinds=windmill,crypt lane=w layouts=1 from=9001]
@@ -166,6 +167,11 @@ func _run() -> void:
 			continue
 		_one(kind, wp)
 	_laid()
+	var by_edge := GroundCarpet._shorter([[Vector2(10, 5), 0.5, Vector2(6, 4)]], [], 10.0, 5.0)
+	var half_way := GroundCarpet._shorter([[Vector2(10, 5), 0.0, Vector2(6, 4)]], [], 18.0, 5.0)
+	var by_ring := GroundCarpet._shorter([], [Vector3(0, 0, 2.2)], 2.3, 0.0)
+	_gate("PB14", by_edge < 0.33 and half_way > by_edge and half_way < 1.0 and by_ring < 0.4 and GroundCarpet._shorter([[Vector2(10, 5), 0.0, Vector2(6, 4)]], [], 30.0, 5.0) == 1.0
+		and GroundCarpet._shorter([[Vector2(0, 0), 0.0, Vector2(0.8, 0.8)]], [], 1.0, 0.0) == 1.0, "the grass is short by a place and longer by and by; a hill of ants shortens none", "%.2f %.2f %.2f" % [by_edge, half_way, by_ring])
 	_gate("PB0", n > 0, "bodies looked at", str(n))
 	_planted(wp)
 
