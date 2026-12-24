@@ -152,6 +152,8 @@ static func _stair(c: PoiCanvas, p: Dictionary, l: int, fy: int) -> void:
 	c.beam("timber", Vector3(c.cx + 6 * int(p["side"]), fy + 8, z0 + 9), Vector3(c.cx + 6 * int(p["side"]), c.gy + 9, z0 + 10 + (n - 1) * 3), 1)
 	c.post("timber", c.cx + 6 * int(p["side"]), z0 + 9, fy + 8, 1)
 	c.take(0.0, float(l + 12) * 0.125 + 1.6, 0.9, 2.6)
+	c.hook("way", Vector3(0.0, 0.0, float(l + 11 + n * 3) * 0.125 + 0.6), PI)              # its foot, and the door
+	c.hook("way", Vector3(0.0, FLOOR + 0.125, float(l + 5) * 0.125), PI)
 
 
 ## The yard before the stair: trodden earth, the sacks (more when he helped, one less when he bought), a worn stone leaning, a cart.
@@ -165,17 +167,24 @@ static func _yard(c: PoiCanvas, spec: Dictionary, p: Dictionary) -> void:
 	PoiBody.steps(c, spec, Vector2(spot.x, 6.4), Vector2(spot.x, 8.3), 1.4)               # where the ground falls away before it
 	if String(spec["state"]) in ["ruined", "abandoned"]:
 		return
-	var n := 5 + (4 if PoiBody.did(spec, "help") else 0) - (1 if PoiBody.did(spec, "buy") else 0)
+	var n := 5 - (1 if PoiBody.did(spec, "buy") else 0)
 	var at := Vector2(side * 2.9, 4.6)
 	for q in n:
 		var row := q % 3
 		var lvl := q / 3
 		var o := Vector3(c.vi(at.x), c.gy + 2 + lvl * 4, c.vk(at.y) + (row - 1) * 6)
 		c.blob("canvas", o, Vector3(3.2, 2.3, 3.0), 0.1)
-	c.hook("act:help", Vector3(at.x - side * 0.9, 0.0, at.y - 0.9), side * PI * 0.5)
-	c.hook("act:buy", Vector3(at.x - side * 0.9, 0.0, at.y + 1.1), side * PI * 0.5)
-	c.hook("person:miller", Vector3(at.x - side * 1.3, 0.0, at.y + 0.2), 0.0)
-	c.hook("beast:hen", Vector3(-side * 2.6, 0.0, 4.0), side)
+	c.hook("act:buy", Vector3(at.x - side * 1.0, 0.0, at.y + 0.6), side * PI * 0.5)
+	c.hook("person:miller", Vector3(at.x - side * 0.6, 0.0, at.y - 1.5), 0.0)
+	c.hook("beast:hen", Vector3(-side * 2.3, 0.0, 5.7), side)
+	# Across the yard, where a hand is wanted: grain in open sacks to be carried up; what he filled stands beside them.
+	var gx := -side * 3.0
+	for q2 in 2 + (4 if PoiBody.did(spec, "help") else 0):
+		var o2 := Vector3(c.vi(gx - side * float(q2 / 3) * 0.75), c.gy + 2, c.vk(4.0) + (q2 % 3) * 6)
+		c.blob("canvas", o2, Vector3(2.6, 3.4, 2.6), 0.1)
+		if q2 < 2:
+			c.fill("crop", int(o2.x) - 1, int(o2.y) + 2, int(o2.z) - 1, int(o2.x) + 1, int(o2.y) + 3, int(o2.z) + 1)
+	c.hook("act:help", Vector3(gx + side * 1.0, 0.0, 4.3), -side * PI * 0.5)
 	# A millstone past its use, against its post.
 	var mx := c.vi(-side * 3.4)
 	c.post("timber", mx, c.vk(2.6), c.gy + 7, 2)

@@ -5,6 +5,7 @@ extends RefCounted
 ##   game/world/pois/bodies/<lane>/<kind>.gd      static func draw(c: PoiCanvas, spec: Dictionary) -> void
 ##                                                static func parts(spec) -> Array            (optional: what moves)
 ##                                                static func draw_part(id, c, spec) -> void  (with parts)
+##                                                static func node_part(id, spec) -> Node3D   (a part with "node": true: no voxels)
 ##   data/surfacing/bodies/<lane>.json            {"kinds": {"<kind>": {row}}}
 ## `make` grows one on any thread, from its spec alone: the same spec gives the same body. `site` finds how it lies on a
 ## place's ground. PoiBodyStand sets it down in the world.
@@ -19,7 +20,7 @@ const DEEP_MIN_M := 1.0                  # foundations go this far under the flo
 const DEEP_MAX_M := 6.0
 const DID_DAYS := 8                      # what was done here is seen for so many days
 const LAYS: Array[String] = ["level", "open"]
-const MOTIONS: Array[String] = ["still", "wind", "turn", "sway", "bob"]
+const MOTIONS: Array[String] = ["still", "wind", "turn", "sway", "bob", "toll", "gate"]
 const WHENS: Array[String] = ["always", "day", "night", "work"]
 
 static var _rows: Dictionary = {}
@@ -86,6 +87,38 @@ static func _v2(a: Variant) -> Vector2:
 static func warm() -> void:
 	for k: String in rows():
 		load(String(row(k)["script"]))
+
+
+## Which of the row's `bands` (hours of a day, [[6, 7], [18, 19]]) it is, -1 none: what is there only then asks spec.band.
+static func band_at(kind: String, hour: float) -> int:
+	var bs: Array = row(kind).get("bands", [])
+	for i in bs.size():
+		var a := float(bs[i][0])
+		var b := float(bs[i][1])
+		if (hour >= a and hour < b) if a <= b else (hour >= a or hour < b):
+			return i
+	return -1
+
+
+## The ground a body holds in the world, as the design's sites tell theirs: {keep_rects: [Rect2] (along the axes, all of it), keep_clear:
+## [Vector3 (x, z, radius)]: along a turned body, its spot, and the points of its way}. Nothing grows and nothing else is set down there.
+static func keep_of(kind: String, lie: Dictionary, at: Vector2, way := PackedVector2Array()) -> Dictionary:
+	var half := half_of(kind)
+	var mid: Vector2 = lie["mid"]
+	var yaw := float(lie["yaw"])
+	var ax := absf(cos(yaw)) * half.x + absf(sin(yaw)) * half.y
+	var az := absf(sin(yaw)) * half.x + absf(cos(yaw)) * half.y
+	var clear: Array[Vector3] = []
+	var r := minf(half.x, half.y)
+	var n := maxi(int(ceil(maxf(half.x, half.y) / maxf(r, 0.5))), 1)
+	for i in n:
+		var u := (float(i) + 0.5) / float(n) * 2.0 - 1.0
+		var q := mid + turn(Vector2(u * (half.x - r), 0.0) if half.x > half.y else Vector2(0.0, u * (half.y - r)), yaw)
+		clear.append(Vector3(q.x, q.y, r + 1.0))
+	clear.append(Vector3(at.x, at.y, 2.5))
+	for w in way:
+		clear.append(Vector3(w.x, w.y, 2.0))
+	return {"keep_rects": [Rect2(mid - Vector2(ax, az), Vector2(ax, az) * 2.0)], "keep_clear": clear}
 
 
 # ------------------------------------------------------------------ how it lies on the ground
@@ -167,12 +200,13 @@ static func land_at(spec: Dictionary, x: float, z: float) -> float:
 ##   kind, seed, biome, culture, state (intact | occupied | abandoned | ruined), wear (0 new .. 1 old)
 ##   marks    {tended, laid, looted, cleared: bool; did: {choice of the card: days ago}}
 ##   facts    {war, famine: bool; prosperity: 0..; years: since what happened here, -1 none}
+##   band     which of the row's `bands` of hours it is, -1 none; extras: what the ground says of a bridge (span_half, lane_half, drop_m)
 ##   ground, water (the water's height over the floor, NAN none), back_m, way (local points to the road)
 ##   relief   the ground (land_at)
 static func spec_of(kind: String, seed_v: int, biome := "temperate_meadow", culture := "hearthfolk", more := {}) -> Dictionary:
 	var out := {"kind": kind, "seed": seed_v, "biome": biome, "culture": culture, "state": "intact", "gore": "low", "era": "", "cause": "",
 		"wear": VoxelVolume.hash3(seed_v, 71, 5), "marks": {"did": {}}, "facts": {"war": false, "famine": false, "prosperity": 1.0, "years": -1},
-		"ground": String(row(kind).get("ground", "level")), "water": NAN, "back_m": 0.0, "way": PackedVector2Array(), "relief": PackedFloat32Array()}
+		"ground": String(row(kind).get("ground", "level")), "water": NAN, "back_m": 0.0, "way": PackedVector2Array(), "band": -1, "extras": {}, "relief": PackedFloat32Array()}
 	out.merge(more, true)
 	if not (out["marks"] as Dictionary).has("did"):
 		out["marks"]["did"] = {}
@@ -182,6 +216,24 @@ static func spec_of(kind: String, seed_v: int, biome := "temperate_meadow", cult
 ## Was `choice` of its card taken here in the last DID_DAYS days?
 static func did(spec: Dictionary, choice: String) -> bool:
 	return ((spec["marks"] as Dictionary)["did"] as Dictionary).has(choice)
+
+
+## A part as the stand reads it, whatever words a script gave: `name` for id, `drive` for motion, `half` (x, z) with `height` over and
+## `footing` under its pivot, `swing_deg` for amp.
+static func part_of(p0: Dictionary) -> Dictionary:
+	var p := p0.duplicate()
+	if not p.has("id"):
+		p["id"] = String(p.get("name", "part"))
+	if not p.has("motion") and p.has("drive"):
+		p["motion"] = String(p["drive"])
+	if p.has("swing_deg"):
+		p["amp"] = deg_to_rad(float(p["swing_deg"]))
+	if p.get("half") is Vector3:
+		var h: Vector3 = p["half"]
+		p["half"] = Vector2(h.x, h.z)
+		p["height"] = h.y
+		p["footing"] = h.y
+	return p
 
 
 static func marked(spec: Dictionary, mark: String) -> bool:
@@ -243,9 +295,13 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 	out.merge({"kind": kind, "state": String(spec["state"]), "lights": c.lights, "flames": c.flames, "hooks": c.hooks, "floaters": c.removed_floaters, "counts": c.counts,
 		"sdigest": c.structure_digest(), "vdigest": c.voxel_digest(), "tall": float(c.sy - c.gy) * S, "size": Vector3(c.sx, c.sy, c.sz) * S, "parts": []})
 	if scr.has_method(&"parts"):
-		for p: Dictionary in scr.call(&"parts", spec):
-			var ph: Vector3 = p["half"]
-			var pc := PoiCanvas.new(style, Vector2(ph.x, ph.z), ph.y, ph.y, int(spec["seed"]) ^ (hash(String(p["id"])) & 0xFFFF), String(spec["state"]), String(spec["gore"]))
+		for p0: Dictionary in scr.call(&"parts", spec):
+			var p := part_of(p0)
+			if bool(p.get("node", false)):                         # water, light, air: its script makes a node of it when it is set down
+				p.merge({"mesh": null, "far": null, "faces": PackedVector3Array(), "spec": spec, "script": scr})
+				(out["parts"] as Array).append(p)
+				continue
+			var pc := PoiCanvas.new(style, p["half"], float(p.get("height", 1.0)), float(p.get("footing", 1.0)), int(spec["seed"]) ^ (hash(String(p["id"])) & 0xFFFF), String(spec["state"]), String(spec["gore"]))
 			scr.call(&"draw_part", String(p["id"]), pc, spec)
 			pc.clear_border()
 			var made := _shape(pc, visuals, Vector3(-pc.cx, -pc.gy, -pc.cz), bool(p.get("solid", false)))
