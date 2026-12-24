@@ -12,6 +12,7 @@ const LOOP_S := 7
 var flows: Array[WaterFlow] = []       # Belorgard's and the country's
 var focus_fn := Callable()
 var spots: Array = []                  # [Vector3, dB, pitch, metres heard]
+var river: RegionPager = null          # the country, whose river is louder and deeper when it is up (set_river)
 var places: NaturePlaces = null        # the country's set pieces: its brooks run too
 var _near: AudioStreamPlayer3D = null
 var _at := Vector3.INF
@@ -109,10 +110,14 @@ func _seek() -> void:
 	var ear: Vector3 = focus[0]
 	var best: Array = []
 	var bd := HEAR_M
+	var up := 0.0
 	for f in flows:
 		var hit := f.nearest(ear.x, ear.z, bd)
 		if not hit.is_empty():
 			best = hit
+			up = 0.0
+			if river != null and f == river.water_flow and maxf(absf(ear.x), absf(ear.z)) > RegionDesign.HALF_B:
+				up = river.river_quick - 1.0
 			bd = (hit[0] as Vector2).distance_to(Vector2(ear.x, ear.z))
 	if places != null:
 		for it: Dictionary in places.items_in(Rect2(ear.x - 30.0, ear.z - 30.0, 60.0, 60.0)):
@@ -120,6 +125,7 @@ func _seek() -> void:
 			var db := maxf(bp.distance_to(Vector2(ear.x, ear.z)) - 5.0, 0.0)
 			if it["kind"] == "brook" and db < bd:
 				bd = db
+				up = 0.0
 				best = [bp, 0.95]
 	if best.is_empty():
 		if _near.playing:
@@ -128,8 +134,8 @@ func _seek() -> void:
 	var c: Vector2 = best[0]
 	_at = Vector3(c.x, minf(ear.y - 0.8, ear.y), c.y)
 	var quick := clampf(inverse_lerp(0.4, 2.2, float(best[1])), 0.0, 1.0)
-	_near.volume_db = lerpf(-23.0, -9.0, quick)
-	_near.pitch_scale = lerpf(0.82, 1.22, quick)
+	_near.volume_db = lerpf(-23.0, -9.0, quick) + up * 9.0               # a flood is a roar, not a babble
+	_near.pitch_scale = lerpf(0.82, 1.22, quick) * (1.0 - up * 0.3)
 	if not _near.playing:
 		_near.position = _at
 		_near.play()

@@ -1,0 +1,21 @@
+{
+ "residents": [
+  {
+   "key": "suri_shore",
+   "name": "suri_shore",
+   "speaker": "Suri",
+   "role": "merchant",
+   "pious": 0,
+   "pious_source": "pack",
+   "source": "pack",
+   "shift_parity": 0,
+   "spec_samples": {},
+   "overrides": [
+    {"from": "05:30", "to": "21:30", "zone": "shells", "activity": "tending_place"},
+    {"from": "21:30", "to": "05:30", "zone": "homes", "activity": "asleep"}
+   ],
+   "home": "cottage_s",
+   "look": {"role": "merchant", "sex": "f", "age_band": "adult", "wealth": "common"}
+  }
+ ]
+}

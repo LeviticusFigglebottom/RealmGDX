@@ -58,7 +58,7 @@ var _case_conf_bar: ProgressBar = null
 var _case_conf_lbl: Label = null
 var _clue_web: _ClueWebCanvas = null
 var _evidence_notes_box: VBoxContainer = null
-var _action_row: HBoxContainer = null
+var _action_row: Container = null
 
 var _outcome_panel: PanelContainer = null
 var _outcome_title: Label = null
@@ -557,9 +557,9 @@ func _ensure_ui() -> void:
 	_outcome_text.custom_minimum_size = Vector2(400.0, 0.0)
 	o_col.add_child(_outcome_text)
 
-	_action_row = HBoxContainer.new()
+	_action_row = (load("res://ui/kit/word_row.gd") as GDScript).new() as Container     # wraps on a narrow board
 	_action_row.name = "Actions"
-	_action_row.add_theme_constant_override("separation", 10)
+	_action_row.set(&"separation", 10)
 	right.add_child(_action_row)
 	# Lane b-pad: focus lands on the writ being read when the board opens; the right stick / Page keys scroll.
 	# The back keys stay with the window's owner (WorldHudOrchestrator).

@@ -6,17 +6,20 @@ shader_type spatial;
 //  - `lod_hide` (x from, y to; metres): an instance nearer than x (or, y > 0, beyond y) folds to nothing, because another
 //    level of the same plant draws there. The levels are whole-world MultiMeshes, so this is judged tree by tree;
 //  - leaves clear the view: what hangs on the line from the lens to a player, or right before the lens, or before a foe who
-//    fights him (canopy_cut.gdshaderinc), goes leaf by leaf, each at its own share of the way (`hold`), with a clean edge and
-//    no grain (`players`; the shade on the ground stays whole);
+//    fights him (canopy_cut.gdshaderinc), goes leaf by leaf, each at its own share of the way (`hold`): it narrows to a line, so
+//    nothing is cut in the picture and no pixel is dropped (`players`; the shade on the ground stays whole). Where a pixel was
+//    dropped, the depth and the colour of a leaf's cut edge did not always agree, and black flecks stood there;
 //  - boughs swing as a whole, leaves flutter on them, light comes through the leaves.
 render_mode diffuse_lambert, specular_schlick_ggx;
 
 #include "res://shaders/include/clouds.gdshaderinc"
 #include "res://shaders/include/corner_shade.gdshaderinc"
+#include "res://shaders/include/region_look.gdshaderinc"
 
 global uniform float sky_night;
 
 uniform float albedo_gain = 0.5;
+uniform bool snowy = false;                  // a land with snow is laid (RegionPager)
 uniform vec2 year = vec2(0.0, 0.0);          // x: how far autumn has come (0 before it, 1 its end, 1.6 in winter), y: how fresh the spring is
 uniform vec4 pushers[16];                    // bodies that part the undergrowth (GroundCarpet)
 uniform int pusher_count = 0;
@@ -32,8 +35,7 @@ varying float openness;
 varying float kind;
 varying float leafy;
 varying flat vec3 corner;              // one corner's COLOR, for corner_shade
-varying float cleared;                       // 0 a whole leaf .. 1 none
-varying flat float hold;                     // how far a leaf holds out: gone where `cleared` is over it
+varying vec4 snow_on;                        // the snow a face carries: its colour, how much
 
 #include "res://shaders/canopy_cut.gdshaderinc"
 
@@ -56,6 +58,19 @@ float leaf_cleared(vec3 p, vec3 lens) {
 
 float hash_at(vec2 q) {
 	return fract(sin(dot(floor(q * 4.0 + 0.5), vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+// The snow that lies at a plant's foot, as the ground there draws it (RegionBiomeLook.snow_at for meadow), and its colour.
+vec4 snow_here(vec3 o) {
+	vec4 tx = lk_texel(ivec2(floor((o.xz - look_rect.xy) / look_rect.z)));
+	vec4 out_c = vec4(1.0, 1.0, 1.0, look_snow(o));
+	for (int i = 0; i < 2; i++) {
+		int slot = int((i == 0 ? tx.r : tx.g) * 255.0 + 0.5);
+		if (lk_pal(slot, 0).a > 1.5 && lk_pal(slot, 147).w > 0.5) {
+			out_c.rgb = lk_pal(slot, 145).rgb;
+		}
+	}
+	return out_c;
 }
 
 void vertex() {
@@ -106,8 +121,14 @@ void vertex() {
 			}
 		}
 	}
-	cleared = leafy > 0.5 && far_off < 24.0 ? leaf_cleared(wp, CAMERA_POSITION_WORLD) : 0.0;
-	hold = fract(sin(dot(UV2 * 7.0 + org.xz, vec2(12.9898, 78.233))) * 43758.5453) * 0.90 + 0.05;
+	// How far a leaf holds out against giving way to the view.
+	float hold = fract(sin(dot(UV2 * 7.0 + org.xz, vec2(12.9898, 78.233))) * 43758.5453) * 0.90 + 0.05;
+	if (!IN_SHADOW_PASS && leafy > 0.5) {
+		// Only leaves make way: a bole cut through is a stump with its crown in the air.
+		float cleared = far_off < 24.0 ? leaf_cleared(wp, CAMERA_POSITION_WORLD) : 0.0;
+		cleared = max(cleared, canopy_amount(wp, CAMERA_POSITION_WORLD, true));
+		wp.xz = mix(wp.xz, (MODEL_MATRIX * vec4(UV2.x, 0.0, UV2.y, 1.0)).xz, smoothstep(max(hold - 0.15, 0.0), hold, cleared));
+	}
 	world_pos = wp;
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(wp, 1.0)).xyz;
 	if (gone > 0.5) {
@@ -124,12 +145,27 @@ void vertex() {
 			// a few days before the next.
 			cc *= mix(vec3(1.0), vec3(1.16, 1.20, 0.80), year.y);
 			vec4 au = autumn.a < -1.5 ? INSTANCE_CUSTOM : autumn;
-			float turning = au.a < 0.0 ? 0.0 : smoothstep(au.a, au.a + 0.30, year.x + (h1 - 0.5) * 0.22);
+			// Leaf by leaf: those in the sun first, the deep and northern ones last, so a turning tree still has its green.
+			float shaded = clamp(0.5 - 0.6 * (MODEL_MATRIX * vec4(NORMAL, 0.0)).z, 0.0, 1.0) * 0.7 + (1.0 - openness) * 0.3;
+			float late = 0.45 * (dot(UV2, UV2) > 1e-6 ? hold : 0.5) + 0.55 * shaded;
+			float from = max(au.a + 0.7 * (late - 0.30), 0.02);
+			float turning = au.a < 0.0 ? 0.0 : smoothstep(from, from + 0.25, year.x + (h1 - 0.5) * 0.22 * step(0.001, year.x));
 			float l = dot(cc, vec3(0.3, 0.6, 0.1));
 			cc = mix(cc, au.rgb * (0.45 + 3.3 * l) * (0.90 + 0.20 * h0) * mix(1.0, 0.72, smoothstep(1.2, 1.6, year.x)), turning);
 		}
 	} else if (kind > 2.5) {
 		cc *= 0.86 + 0.28 * h1;
+	}
+	snow_on = vec4(0.0);
+	if (snowy && region_look) {
+		// Snow lies on what looks up: most boughs where the ground is white, a leaf here and there where it is patchy, less in under the crown.
+		vec4 sn = snow_here(org);
+		if (sn.a > 0.01) {
+			float up_k = smoothstep(0.05, 0.55, normalize(mat3(MODEL_MATRIX) * NORMAL).y);
+			bool own = dot(UV2, UV2) > 1e-6;               // a far crown's mass is no single leaf
+			float held = leafy > 0.5 && own ? smoothstep(hold - 0.15, hold + 0.05, sn.a * 0.92) * smoothstep(0.15, 0.65, openness) : sn.a * (own ? 0.8 : 0.58);
+			snow_on = vec4(sn.rgb * 0.96, up_k * held);
+		}
 	}
 	COLOR.rgb = cc;
 	corner = cc;
@@ -137,11 +173,13 @@ void vertex() {
 
 void fragment() {
 	vec3 shade_c = corner_shade(COLOR.rgb, corner, 0.35, 2.8);
-	if (!IN_SHADOW_PASS && (cleared > 0.0 || canopy_cut > 0.0)) {
-		bool leaf = leafy > 0.5;
-		if (max(cleared, canopy_amount(world_pos, CAMERA_POSITION_WORLD, leaf)) > (leaf ? hold : canopy_grain(FRAGCOORD.xy) * 0.98 + 0.01)) {
-			discard;
-		}
+	if (abs(snow_on.a) > 0.003) {
+		// From below a bough is dark: snow only on the side that looks up.
+		vec3 face = normalize(cross(dFdx(world_pos), dFdy(world_pos)));
+		face *= sign(dot(face, CAMERA_POSITION_WORLD - world_pos));
+		// A far fir's side is many boughs: white at their rim, dark in under them, with an edge between.
+		float lies = leafy > 0.5 && kind < 0.9 ? smoothstep(0.50, 0.64, snow_on.a) : snow_on.a;
+		shade_c = mix(shade_c, snow_on.rgb, lies * smoothstep(-0.02, 0.22, face.y));
 	}
 	ALBEDO = shade_c * albedo_gain;
 	ROUGHNESS = kind > 1.5 && kind < 2.5 ? 0.82 : 0.92;

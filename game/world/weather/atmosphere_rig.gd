@@ -326,6 +326,12 @@ static var NIGHT_FILL := 0.16
 ## Round ten: the environment's glow strength at full night, so lit windows halo and read from across the valley.
 static var NIGHT_WINDOW_GLOW := 0.9
 
+const HAZE_UNDER_SKY := 0.9            # the lightest a land's haze gets by fair day, as a share of the sky over its mountains
+
+static func _luma(c: Color) -> float:
+	return c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722
+
+
 static func night_factor_for_hour(hour_f: float) -> float:
 	if hour_f < 12.0:
 		return 1.0 - smoothstep(4.3, 5.9, hour_f)
@@ -408,8 +414,9 @@ func ensure_built() -> void:
 	sun_light = DirectionalLight3D.new()
 	sun_light.name = "AtmosphereSunLight"
 	sun_light.shadow_enabled = true
-	sun_light.shadow_bias = 0.04
-	sun_light.shadow_normal_bias = 1.2
+	# (0.04 / 1.2 drew fine slanting lines on every flat stone the low sun strikes: the ground's own shadow.)
+	sun_light.shadow_bias = 0.06
+	sun_light.shadow_normal_bias = 2.0
 	sun_light.directional_shadow_max_distance = 120.0
 	add_child(sun_light)
 
@@ -904,8 +911,27 @@ func _apply_lighting(hour_f: float) -> void:
 		# Region biome air (only when a snapshot carries it): a floor under the fog's density, tinted to the biome by day.
 		if _biome_fog_dens > 0.0 and not is_sub:
 			fog_on = true
-			fog_dens = maxf(fog_dens, _biome_fog_dens)
-			fog_col = fog_col.lerp(_biome_fog_col, 0.55 * (1.0 - night_t))
+			var day_t := 1.0 - night_t
+			if w_state == "clear" or w_state == "heatwave":
+				# Fair weather is the land's own: how far it lets one see and the colour its distance takes. The sky's blue mixed
+				# into every haze made one cold wall of all countries.
+				fog_dens = lerpf(maxf(fog_dens, _biome_fog_dens), _biome_fog_dens, day_t)
+				fog_col = fog_col.lerp(_biome_fog_col, 0.8 * day_t * (1.0 - 0.65 * maxf(golden_t, rose_factor_for_hour(hour_f))))      # the evening colours every land's haze
+				fog_aerial = lerpf(fog_aerial, 0.16, day_t)
+				# One rule for every land (test_land_haze): a mountain stands darker than the sky over it, never a pale wall. By day
+				# the haze is held under the sky's own lightness ten degrees up; at dawn and dusk it takes the colour of the sky behind
+				# it, on that side, and the sun's glow is not laid over it a second time.
+				var sky_up := _luma(sky_top.srgb_to_linear().lerp(sky_hor.srgb_to_linear(), 0.62))
+				var fog_lin := fog_col.srgb_to_linear()
+				var over := _luma(fog_lin) / maxf(sky_up * HAZE_UNDER_SKY, 0.0001)
+				if over > 1.0:
+					fog_col = fog_col.lerp((fog_lin / over).linear_to_srgb(), day_t)
+				var low_sun := maxf(golden_t, rose_factor_for_hour(hour_f))
+				fog_aerial = lerpf(fog_aerial, 0.75, low_sun * day_t)
+				fog_scatter *= 1.0 - 0.9 * low_sun * day_t
+			else:
+				fog_dens = maxf(fog_dens, _biome_fog_dens)
+				fog_col = fog_col.lerp(_biome_fog_col, 0.55 * day_t)
 		# Scale fog subtly with visibility_m
 		var vis_scale := clampf(160.0 / float(maxi(18, vis_m)), 0.55, 1.45)
 		if fog_on and w_state != "clear":
@@ -923,6 +949,11 @@ func _apply_lighting(hour_f: float) -> void:
 			sky_mat.sky_horizon_color = sky_hor
 		if sky_mat.sky_curve != sky_curve:
 			sky_mat.sky_curve = sky_curve
+		# Just under the horizon the sky is still haze: whoever stands high sees it past the last ground, and a green edge
+		# stood there like a painted board. Deeper down the ground's own colour stays: it lights what faces downward.
+		gnd_hor = sky_hor.lerp(fog_col, 0.5) if fog_on else sky_hor
+		if sky_mat.ground_curve != 0.06:
+			sky_mat.ground_curve = 0.06
 		if sky_mat.ground_bottom_color != gnd_bot:
 			sky_mat.ground_bottom_color = gnd_bot
 		if sky_mat.ground_horizon_color != gnd_hor:

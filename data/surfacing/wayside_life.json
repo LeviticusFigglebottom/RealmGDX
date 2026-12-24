@@ -2,6 +2,8 @@
   "doc": "Cloud U parts 2 and 3: life beside the road and wild animals that cross it. Read by game/world/wayside/wayside_model.gd (WaysideModel, pure), wayside_animals.gd (WaysideAnimals, pure) and the ValleyLife provider wayside_life.gd (\"wayside\"). Every word and number is here. Sites are the roadside vignettes the world grammar placed (data/world/roadside_vignettes.json, through WorldGrammar.get_vignette_anchors) plus open sites every density.open_step_m along each road where no vignette stands; a scene is who is at a site now (by hour, season, war, a fair and the Chronicle). Docs: docs/cloud/u/WAYSIDE.md.",
   "version": 1,
   "density": {
+    "goes_in_doc": "Cloud WE: which scenes the weather sends in (WeatherActs.shelter), rain and snow as wet, storm, blizzard and blowing sand as hard. A camp, a resting traveller, a charcoal burner and a shepherd stay by their fire or flock.",
+    "goes_in": {"wet": ["washing", "beekeeper", "children"], "hard": ["washing", "beekeeper", "children", "field_work", "bridge_mending", "woodcutters", "well_draw", "shrine_prayer", "fair", "funeral", "hanging"]},
     "doc": "The mean (VISION 2.1): a living scene (people at work or rest, or a trace of what happened) every mean_gap_m of road outside the town, by day, at the knob's 1. The regulator keeps the count at road_length / (mean_gap_m / knob), fills any gap longer than max_gap_m with the best site in it (knob > 0), never puts two scenes closer than min_gap_m and never more than cap_per_100m in any 100 m. Night thins the people (night_mult), war takes them off the road (war_people_mult; their places become traces), a fair brings more (fair_mult). The knob is the journey override travel.wayside_life (0..3, 0 = no scenes), clamped.",
     "mean_gap_m": 90.0,
     "max_gap_m": 160.0,
@@ -232,7 +234,7 @@
     "rest": {"label": "Rest a while (one hour)", "hint": "The hour passes; a share of your hurts mend. Once a day at each camp.", "minutes": 60, "heal": 0.25, "once_a_day": true},
     "talk": {"label": "Pass the time of day", "hint": "Hear what they have to say."},
     "ask": {"label": "Ask about the road", "hint": "Hear what they have to say."},
-    "pray": {"label": "Kneel and pray with them", "hint": "A quiet minute. Calms the heart.", "minutes": 10, "heal": 0.05, "once_a_day": true},
+    "pray": {"label": "Kneel and pray with them", "hint": "A quiet minute. Calms the heart, and a blessing once a day.", "minutes": 10, "heal": 0.05, "bless": "road", "once_a_day": true},
     "drink": {"label": "Drink from the bucket", "hint": "A cold drink.", "minutes": 5, "heal": 0.03, "once_a_day": true},
     "help": {"label": "Lend a hand (two hours)", "hint": "Two hours of work for a few coins. Once a day here.", "minutes": 120, "pay": 6, "once_a_day": true},
     "browse": {"label": "Walk round the stalls", "hint": "An hour among the stalls; news from every road.", "minutes": 60},

@@ -20,17 +20,27 @@ var clump_m := 10.0                    # the share of trees drawn one by one, no
 var entries: Array = []              # per design.biome_ids index: Dictionary or null
 var flora_k := 1.0                    # content.flora_density (LookKnobs)
 var nature: NatureDesign = null       # deer paths, glades, gloom and age of the woods (null: the voxel plants' even scatter)
+var _climb_on := OS.get_environment("REALM_CLIMB") != "0"      # 0: the slopes as they were, for pictures beside each other
 var moods := {}                       # ground_plants.json `moods`: the biomes where fey and stark patches may lie
 var home := {}                       # tree species of Belorgard's design -> entry ("" for any other); empty without fine flora
+var _open: Array = []                 # [x, z, metres]: the farm and its pens, which that forest leaves open
+var _woods := 0.0                     # how close the forest comes to Belorgard's fields (HomeLand.wear)
+var _dead_as := {}                    # a dead tree of the pages -> the shapes it takes there (data `dead_as`), as _draw wants them
+var _home_as := {}                    # what stands in Belorgard where another climate lies on it: temperate kind -> kinds (data `home_as`)
+var _snow: Array[PackedFloat64Array] = []      # per biome: its snow (RegionBiomeLook.snow_of)
+var _snow_from := INF                 # no snow lies lower than this
+var _snow_as := {}                    # what stands in a kind's place where the ground is snow (data `snow_as`); a kind that stays is not in it
 var names: Array = []                # every variant the region's biomes name (built by BiomeFloraSet)
 
 
 ## `p_design` null: Belorgard alone, no country round it (choose_home only), its woods planned from `p_seed`.
-func _init(p_design: RegionDesign, p_data: Dictionary, p_seed := 0) -> void:
+func _init(p_design: RegionDesign, p_data: Dictionary, p_seed := 0, home_land := "") -> void:
 	design = p_design
 	data = p_data
 	flora_k = LookKnobs.num(LookKnobs.of_design(p_design), "flora")
 	salt = int(data.get("salt", 17))
+	if _climb_on:
+		_climbs = data.get("climbs", {})
 	if preload("res://world/nature/fine_flora.gd").on():
 		nature = NatureDesign.new(p_design.seed_val if is_instance_valid(p_design) else p_seed)
 		var gp: Variant = ThemeData.load_json("lands/ground_plants.json")
@@ -61,6 +71,13 @@ func _init(p_design: RegionDesign, p_data: Dictionary, p_seed := 0) -> void:
 			for key2 in ["trees", "under", "rocks", "waterside", "shore"]:
 				for v0: String in (he[key2] as Array)[0]:
 					seen[v0] = true
+		_woods = float(preload("res://world/region/home_land.gd").wear(home_land).get("woods", 0.0))
+		_open = preload("res://world/region/home_land.gd").wear(home_land).get("woods_open", [])
+		_home_as = (data.get("home_as", {}) as Dictionary).get(home_land, {})
+		for from: String in _home_as:
+			for to: String in _home_as[from]:
+				if to != "":
+					seen[to.trim_prefix(".")] = true
 	# A far look-alike (far_as) is built with the species that draws with it.
 	var far_as: Dictionary = data.get("far_as", {})
 	for v: String in seen.keys():
@@ -68,6 +85,10 @@ func _init(p_design: RegionDesign, p_data: Dictionary, p_seed := 0) -> void:
 			seen[String((far_as[v] as Array)[0]) if far_as[v] is Array else String(far_as[v])] = true
 	if is_instance_valid(nature):
 		var ages: Dictionary = data.get("ages", {})
+		var rims: Dictionary = data.get("rim", {})
+		for v5: String in seen.keys():
+			if rims.has(v5):
+				seen[String(rims[v5])] = true
 		for v2: String in seen.keys():
 			for w: Variant in ages.get(v2, []):
 				if String(w) != "":
@@ -79,15 +100,100 @@ func _init(p_design: RegionDesign, p_data: Dictionary, p_seed := 0) -> void:
 		for pt: String in (NaturePlaces.TREES if is_instance_valid(design) else []):
 			if (data.get("variants", {}) as Dictionary).has(pt):
 				seen[pt] = true
+		var dress: Dictionary = (ThemeData.load_json(NaturePlaces.REL) as Dictionary).get("dress", {}) if is_instance_valid(design) else {}
+		for id4: Variant in ids:
+			for dt: String in NaturePlaces.DRESS_TREES.get(String(dress.get(String(id4), "")), []):
+				seen[dt] = true
+		var spoil: Dictionary = data.get("spoils", {})
+		for id3: String in spoil:
+			var at := Array(ids).find(id3)
+			if at >= 0 and is_instance_valid(design):
+				_spoils.append([at, spoil[id3]])
+				_harsh[at] = true
+				for d3: String in spoil[id3]:
+					seen[d3] = true
 		for id2: Variant in ids:
 			if (moods.get("fey_in", []) as Array).has(String(id2)):
-				seen["blossom"] = true
+				seen[String(((data["biomes"] as Dictionary).get(String(id2), {}) as Dictionary).get("fey_tree", "blossom"))] = true
 				seen["giant_cap_teal"] = true
 			if (moods.get("stark_in", []) as Array).has(String(id2)):
 				seen["oak_dead"] = true
 				seen["charred_snag"] = true
+	if is_instance_valid(nature):
+		for dead: String in data.get("dead_as", {}):
+			if seen.has(dead):
+				_dead_as[dead] = _tally(data["dead_as"][dead])
+				for kind2: String in data["dead_as"][dead]:
+					seen[kind2] = true
+		_read_snow(ids, seen)
 	names = seen.keys()
 	names.sort()
+
+
+## Leaves, and what is green flesh: none of it stands in snow (data `snow_as`). Needles, stone and dead wood do.
+const LEAFY := ["round", "birch", "weeping", "twisted", "bearded", "flat_crown", "palm", "tree_fern", "buttress", "stilts", "knees", "mound", "tangle", "bigleaf", "whips", "clump", "thicket"]      # theme-lint: ok (the form of a tree)
+
+
+func _read_snow(ids: Array, seen: Dictionary) -> void:
+	var raw: Variant = ThemeData.load_json("lands/biome_looks.json")
+	var looks: Dictionary = (raw as Dictionary).get("biomes", {}) if raw is Dictionary else {}
+	var mean_c := float((design.plan.get("knobs", {}) as Dictionary).get("climate_c", 9.0)) if is_instance_valid(design) else 9.0
+	for id: Variant in ids:
+		var sn: Dictionary = (looks.get(String(id), {}) as Dictionary).get("snow", {})
+		var worn := design.home_land != "" and String(id) == design.home_land
+		var fall := RegionBiomeLook.snow_of(sn, worn, mean_c, worn and bool(preload("res://world/region/home_land.gd").wear(design.home_land).get("winter", false)))
+		_snow.append(fall)
+		_snow_from = minf(_snow_from, RegionBiomeLook.lowest_snow(fall))
+	if _snow_from == INF:
+		return
+	var table: Dictionary = data.get("snow_as", {})
+	var specs: Dictionary = data.get("variants", {})
+	for v: String in seen.keys():
+		var sp: Dictionary = specs.get(v, {})
+		var to: Array = table.get(v, table.get("*tree" if bool(sp.get("tree", false)) else "*under", []) if String(sp.get("form", "")) in LEAFY else [])
+		if not to.is_empty():
+			_snow_as[v] = to
+	for wt: String in NaturePlaces.DRESS_TREES["white"]:
+		seen[wt] = true
+	for to2: Array in _snow_as.values():
+		for v2: String in to2:
+			if v2 != "":
+				seen[v2] = true
+
+
+## How much of the ground at (x, z), y high, is snow, 0..1: the edge the ground's look draws (RegionBiomeLook.snow_at), from the design
+## itself, not from the look's map: workers make that, and what grows must not hang on who is first.
+func snow_share(x: float, z: float, y: float) -> float:
+	if y < _snow_from:
+		return 0.0
+	var w := design.biome_weights(x, z)
+	var tot := 0.0
+	var out := 0.0
+	for i in w.size():
+		tot += w[i]
+		out += w[i] * RegionBiomeLook.snow_much(_snow[i], y)
+	return RegionBiomeLook.snow_edge(out / maxf(tot, 0.0001), x, z)
+
+
+const SNOW_FROM := Vector2(0.25, 0.5)      # share of snow in which the first leafy kind gives way, and the last
+
+
+## What choose() gave, as it stands in the snow of its place: bare birch for leafy trees, bare dwarf willow for bushes, no fungi, no flesh.
+func in_snow(got: Array, x: float, z: float, y: float, gi: int, gj: int, s: int) -> Array:
+	if y < _snow_from or got.size() < 2 or not _snow_as.has(got[0]):
+		return got
+	if snow_share(x, z, y) < lerpf(SNOW_FROM.x, SNOW_FROM.y, _h2(gi, gj, s + 523)):
+		return got
+	var to: Array = _snow_as[got[0]]
+	var v := String(to[mini(int(_h2(gi, gj, s + 527) * float(to.size())), to.size() - 1)])
+	return [v, bool(got[1])] if v != "" else [""]
+
+
+## How far the ground may rise over the 1.4 m of a plant's foot (m). Birch, pine and rowan hold on to a steep slope, a beech does not
+## (data `climbs`, degrees). `STEP_M`: the ground goes up in steps, so a slope's rise is read a step too high now and then.
+func climb(v: String) -> float:
+	var deg := float(_climbs.get(v, 0.0))
+	return tan(deg_to_rad(deg)) * 1.4 + STEP_M if deg > 0.0 else 0.0
 
 
 ## VoxelOverworld._h2, the scatter's own hash.
@@ -105,16 +211,20 @@ static func _prepare(e: Dictionary) -> Dictionary:
 		e = e.duplicate()
 		e["shore"] = SHORE
 	for key in ["trees", "under", "rocks", "waterside", "shore", "far_trees"]:
-		var src: Dictionary = e.get(key, {})
-		var ks: Array = src.keys()
-		ks.sort()
-		var cum := PackedFloat32Array()
-		var acc := 0.0
-		for k: String in ks:
-			acc += float(src[k])
-			cum.append(acc)
-		out[key] = [ks, cum]
+		out[key] = _tally(e.get(key, {}))
 	return out
+
+
+## {kind: weight} as _draw wants it: [the kinds in order, their weights summed up].
+static func _tally(src: Dictionary) -> Array:
+	var ks: Array = src.keys()
+	ks.sort()
+	var cum := PackedFloat32Array()
+	var acc := 0.0
+	for k: String in ks:
+		acc += float(src[k])
+		cum.append(acc)
+	return [ks, cum]
 
 
 static func _draw(list: Array, u: float) -> String:
@@ -130,6 +240,13 @@ static func _draw(list: Array, u: float) -> String:
 
 
 const FAR_SLOPE_M := Vector2(110.0, 170.0)      # from the green (the origin): the near mix up to x, `far_trees` alone past y
+const STEP_M := 0.25
+const RIM_FW := 0.55                  # woods thinner than this are an edge (data `rim`)
+var _climbs := {}
+const SPOIL_M := 45.0
+var _spoils: Array = []               # [biome index, its dead trees] of the laid biomes that sicken their neighbours' woods (data `spoils`)
+var _harsh := {}                       # ... as a set: they do not spoil each other
+const Burial := preload("res://world/nature/burial_ground.gd")
 const APART_M := 2.2                  # no two stems stand nearer
 const CLOSE: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1)]
 const CROSS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
@@ -185,13 +302,31 @@ func biome_at(x: float, z: float) -> int:
 	return w.size() - 1
 
 
+func _barrows(bi: int) -> bool:
+	return String(design.biome_ids[bi]) == Burial.LAND
+
+
 ## [] for a biome the data does not list (the caller keeps Belorgard's rule); [""] for nothing here; else
 ## [variant, is_tree]. `b` is the design's sample_biome at the point, `copse` and `clump` the scatter's own noises.
 func choose(x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, road: float, clump: float, copse: float) -> Array:
 	var bi := biome_at(x, z)
 	if bi < 0 or bi >= entries.size() or entries[bi] == null:
 		return []
-	return _choose_of(entries[bi], bi, String(design.biome_ids[bi]), x, z, gi, gj, s, b, road, clump, copse)
+	if _barrows(bi) and Burial.bars_tree(Burial.fields(design, Rect2(x, z, 0.1, 0.1).grow(4.0)), Vector2(x, z)):
+		return [""]
+	var got := _choose_of(entries[bi], bi, String(design.biome_ids[bi]), x, z, gi, gj, s, b, road, clump, copse)
+	if got.size() > 1 and bool(got[1]) and not _harsh.has(bi):
+		for sick: Array in _spoils:
+			# A wood that looks on a blight sickens, one beside a desert thins to what bears drought: the nearer, the more of its trees.
+			var near := design.biome_weights(x, z)[int(sick[0])]
+			for o: Vector2i in CROSS:
+				near = maxf(near, 0.75 * design.biome_weights(x + float(o.x) * SPOIL_M, z + float(o.y) * SPOIL_M)[int(sick[0])])
+				near = maxf(near, 0.35 * design.biome_weights(x + float(o.x) * SPOIL_M * 2.0, z + float(o.y) * SPOIL_M * 2.0)[int(sick[0])])
+			var u := _h2(gi, gj, s + 511)
+			if u < near:
+				var dead: Array = sick[1]
+				got[0] = String(dead[posmod(gi + gj, dead.size())])
+	return got
 
 
 ## Belorgard's own ground (the basin the country lies round): its design says where wood stands and of what sort, the lists are
@@ -200,7 +335,42 @@ func choose_home(x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, ro
 	var e: Variant = home.get(String(b["tree_species"]), home.get("", null))
 	if not (e is Dictionary):
 		return []
-	return _choose_of(e, 61, "home", x, z, gi, gj, s, b, road, clump, copse)
+	if _woods > 0.0 and road > 3.5 and float(b.get("reed_weight", 0.0)) <= 0.5:
+		# An old forest: it stands to the edge of the fields, open only about the village and in a few glades.
+		var glade := ValleyLandscapeBuilder._vnoise(x * 0.021 + 31.0, z * 0.021 - 17.0, s + 233)
+		var near := smoothstep(52.0, 84.0, Vector2(x, z).length()) * smoothstep(0.30, 0.42, glade) * smoothstep(3.5, 9.0, road)
+		for o: Array in _open:
+			near *= smoothstep(float(o[2]), float(o[2]) + 8.0, Vector2(x - float(o[0]), z - float(o[1])).length())
+		b = b.duplicate()
+		b["forest_weight"] = maxf(float(b["forest_weight"]), _woods * near)
+	var got := _choose_of(e, 61, "home", x, z, gi, gj, s, b, road, clump, copse)
+	if not _home_as.is_empty() and got.size() > 1:
+		got.append(got[0])                               # the scatter asks the temperate kind how steep it may stand,
+		got.append(bool(got[1]))                         # and gives a low plant no room where its tree had none
+		var now := _of_climate(String(got[0]), bool(got[1]), gi, gj, s, road)
+		if now == "":
+			return [""]
+		got[0] = now.trim_prefix(".")
+		got[1] = bool(got[1]) and not now.begins_with(".")
+	return got
+
+
+## The kind another climate has where the temperate one has `v`: the same place, no draw changed. "" leaves the place open, a
+## name with a dot before it is a low plant where a tree stood. The first of a list is what stands beside a road: never the thickest.
+func _of_climate(v: String, tree: bool, gi: int, gj: int, s: int, road: float) -> String:
+	if v == "" or (v == "reed_clump" and not _home_as.has(v)) or v == "deadfall":
+		return v
+	var to: Array = _home_as.get(v, _home_as["*tree" if tree else ("*rock" if v.contains("rocks") or v.contains("stones") else "*under")])
+	var got := String(to[mini(int(_h2(gi, gj, s + 521) * float(to.size())), to.size() - 1)])
+	return String(to[0]) if (not tree and climb(v) > 0.0 and climb(got) == 0.0) or (tree and road < 4.0 and got.ends_with("_old")) else got          # no thorns where feet climb
+
+
+## The tree a townsman plants in this climate where the temperate town has `v`: always one that stands, never thicket or gap.
+func town_tree(v: String) -> String:
+	if _home_as.is_empty():
+		return v
+	var to: Array = _home_as.get(v, _home_as["*tree"])
+	return v if String(to[0]) == "" or String(to[0]).begins_with(".") else String(to[0])
 
 
 func _choose_of(e: Dictionary, bi: int, bid: String, x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, road: float, clump: float, copse: float) -> Array:
@@ -238,7 +408,9 @@ func _choose_of(e: Dictionary, bi: int, bid: String, x: float, z: float, gi: int
 		var open := nature.wood_open(x, z)
 		if open <= 0.0 and not waterside:
 			return [""]
-		var woody := String(e.get("cluster", "")) == "forest" or fw > 0.45
+		# A land whose trees stand scattered or in groves has no closed woods, however wooded the plan has the place: cacti and
+		# acacias stood there in thickets.
+		var woody := String(e.get("cluster", "copse")) == "forest" or (fw > 0.45 and String(e.get("cluster", "copse")) == "copse")
 		var shut := (nature.stand(x, z) if not bool(e.get("close", false)) else maxf(nature.stand(x, z), 0.8)) if woody else 0.0
 		thick = maxf(nature.gloom(x, z), 0.55 * shut) * fw
 		old = nature.age(x, z)
@@ -293,12 +465,20 @@ func _choose_of(e: Dictionary, bi: int, bid: String, x: float, z: float, gi: int
 		var v := _draw(e["waterside"] if waterside else kinds, clampf(u, 0.0, 0.9999))
 		if is_instance_valid(nature) and v != "":
 			v = _aged(v, old, _h2(gi, gj, s + 505))
+			# Where light comes in from the side a tree keeps its low boughs: at the wood's edge, round a glade, alone in a field.
+			if fw < RIM_FW or nature.glade_edge(x, z) < 4.0:
+				v = String((data.get("rim", {}) as Dictionary).get(v, v))
 			var md := nature.mood(x, z)
 			var mu := _h2(gi, gj, s + 507)
-			if mu < md.x * 0.42 and (moods.get("fey_in", []) as Array).has(bid):
-				v = "blossom" if mu < md.x * 0.27 else "giant_cap_teal"
+			if mu < md.x * 0.55 and (moods.get("fey_in", []) as Array).has(bid):
+				v = String(e.get("fey_tree", "blossom")) if mu < md.x * 0.47 else "giant_cap_teal"
 			elif mu < md.y * 0.48 and (moods.get("stark_in", []) as Array).has(bid):
-				v = "oak_dead" if mu < md.y * 0.42 else "charred_snag"
+				# A wood that has lost heart: one tree in fifteen is dead, not every third one, and some of those lie.
+				v = "oak_dead" if mu < md.y * 0.07 else ("charred_snag" if mu < md.y * 0.08 else v)
+				if mu >= md.y * 0.08 and mu < md.y * 0.12:
+					return ["deadfall", false]
+			if bid != "home" and _dead_as.has(v):
+				v = _draw(_dead_as[v], _h2(gi, gj, s + 511))       # no two dead trunks beside each other are one shape
 		return [v, true] if v != "" else [""]
 	var p_under := (fw * 0.30 + (0.10 if copse > 0.7 else 0.012) + rw * 0.05) * float(e.get("under_mul", 1.0)) + float(e.get("under_add", 0.0))
 	if float(b.get("reed_weight", 0.0)) > 0.25:

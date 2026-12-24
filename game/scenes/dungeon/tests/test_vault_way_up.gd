@@ -5,6 +5,7 @@ extends SceneTree
 ##   VW2  from there he walks up over the fallen floor, without one jump, and stands in B2 again; so he does with the great axe
 ##        in hand and in third person
 ##   VW3  past that heap he walks along the drain, from its east end to the chapel's channel and back
+##   VW6  the two stairs of the level below, the servants' and the cellar's: no tread higher than RISER, room for a head all the way
 ## Told, not judged, until the drains are a real way (the arches in them are as low as he is tall):
 ##   VW4  up the servants' stair, the secret door opened from behind, through the wardrobe into the Gilded Room
 ##   VW5  through the smugglers' door from its far side, the cellar and the hatch, behind the bar
@@ -12,8 +13,9 @@ extends SceneTree
 ## Run: godot --headless --path game --script res://scenes/dungeon/tests/test_vault_way_up.gd
 
 const S := 1.0 / 16.0
-const LO := Vector2i(196, 330)         # the part of the level both ways lie in (x, z)
-const HI := Vector2i(545, 690)
+const RISER := 4                         # cells: a quarter of a metre, as on every stair below
+var LO := Vector2i(196, 330)         # the part of the level both ways lie in (x, z)
+var HI := Vector2i(545, 690)
 const DIRS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 
 var d: Node
@@ -311,6 +313,26 @@ func _run() -> void:
 			var way := _way(_on_floor_cell(east), w[2], w[3], 8)
 			var why := await _walk(way, true, 60) if not way.is_empty() else "no way in the voxels"
 			print("  [told] %s %s: %s, cell %s, doors %s" % [w[0], w[1], "he comes through" if why == "" else why, _cell(hero.global_position), _doors_used])
+	for st: Array in [["the servants' stair", 372, 666, 524, 104], ["the cellar's stair", 327, 505, 448, 44]]:
+		var at := int(st[4])
+		var most := 0
+		var head := 999
+		var levels: Array[int] = []
+		for z in range(int(st[2]), int(st[3]) - 1, -1):
+			var f_at := []
+			for f: Array in _floors_at(Vector2i(int(st[1]), z)):
+				if f_at.is_empty() or absi(int(f[0]) - at) < absi(int(f_at[0]) - at):
+					f_at = f
+			if f_at.is_empty():
+				head = 0
+				continue
+			if int(f_at[0]) != at:
+				levels.append(int(f_at[0]))
+			most = maxi(most, absi(int(f_at[0]) - at))
+			head = mini(head, int(f_at[1]) - int(f_at[0]))
+			at = int(f_at[0])
+		_ok("VW6", most <= RISER and head >= 28 and at == 8 and levels.size() >= 9, "%s: %d treads down to %d, the highest %d cells, least headroom %d, levels %s" % [st[0], levels.size(), at, most, head, levels])
+	print("  [told] how the cellar's stair is stepped into behind the bar, floors from z 530: %s" % [range(530, 500, -2).map(func(z2: int) -> Array: return [z2, _floors_at(Vector2i(327, z2)).map(func(f2: Array) -> int: return f2[0])])])
 	print("SUMMARY test_vault_way_up: %d passed, %d failed" % [pass_n, fail_n])
 	HeroLook.clear_slots()
 	quit(0 if fail_n == 0 else 1)

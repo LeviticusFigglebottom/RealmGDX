@@ -54,6 +54,7 @@ var max_height: float = 0.0
 
 ## The voxel ground: every ground query answers from it once prepare() has run.
 var voxel_field: _VoxelFieldT
+var land_rev := _VoxelFieldT.NEWEST_REV      # the ground number its cells are made by (ValleySession.home_land_rev)
 var site_plan: _SitePlanT = null
 var burnt: Array = []                          # site ids to stand burnt out; set before prepare()
 var craft_job: _CraftJobT = null       # prefabs growing on worker threads since prepare() (VoxelOverworld takes them)
@@ -111,7 +112,8 @@ func _notification(what: int) -> void:
 ## Prepares deterministic splines, spatial buckets, height/normal grids, landmarks, and combat anchors.
 ## `grow_craft`: start growing the site plan's voxel prefabs on worker threads now, alongside the terrain (the
 ## overworld collects them); pass it when a VoxelOverworld will be built from this landscape.
-func prepare(p_seed: int = 1, p_biome: StringName = &"temperate_meadow", grow_craft := false) -> void:
+func prepare(p_seed: int = 1, p_biome: StringName = &"temperate_meadow", grow_craft := false, p_land_rev := _VoxelFieldT.NEWEST_REV) -> void:
+	land_rev = p_land_rev
 	seed_val = p_seed
 	biome_id = p_biome
 	landmarks.clear()
@@ -656,7 +658,7 @@ func sample_vista_height(x: float, z: float) -> float:
 ## Fast terrain grid lookup (matches HeightMapShape3D and visual mesh vertices cleanly).
 func sample_grid_height(x: float, z: float) -> float:
 	if is_instance_valid(voxel_field):
-		return voxel_field.height_at(x, z)
+		return voxel_field.surface_at(x, z)
 	if height_grid.is_empty():
 		return sample_height(x, z)
 	var fx := clampf((x + PLAYABLE_HALF_EXTENT) / CELL_SIZE, 0.0, float(GRID_CELLS) - 0.0001)
@@ -1158,17 +1160,20 @@ func _register_site_records() -> void:
 			_register_clearance_rect(pos.x, pos.y, half.x + 1.0, half.y + 1.0)
 		elif float(st["radius"]) > 0.0:
 			_register_clearance_circle(pos.x, pos.y, float(st["radius"]) + 0.5)
-		if SITE_DOORS.has(type):
-			var dw := pos + _SitePlanT.turn(rot, SITE_DOORS[type] as Vector2)
-			doors.append({"name": String(SITE_NAMES.get(id, id)), "district": String((SITE_RECORDS[type] as Array)[3]),
+		# B5: a building of the active theme's own carries its door, size and obstacles itself (ThemeTown).
+		var door_v: Variant = st.get("door", SITE_DOORS.get(type))
+		var rec_v: Variant = st.get("rec", SITE_RECORDS.get(type))
+		if door_v is Vector2:
+			var dw := pos + _SitePlanT.turn(rot, door_v as Vector2)
+			doors.append({"name": String(SITE_NAMES.get(id, id)), "district": String((rec_v as Array)[3]),
 				"pos": Vector3(dw.x, ground_y_at(dw.x, dw.y), dw.y)})
-		if not SITE_RECORDS.has(type):
+		if not (rec_v is Array):
 			continue
-		var rec: Array = SITE_RECORDS[type]
+		var rec: Array = rec_v
 		var bh := Vector2(float(rec[0]), float(rec[1]))
 		if (rot & 1) == 1:
 			bh = Vector2(bh.y, bh.x)
-		var gy := float(st["y"]) if st.has("y") else sample_grid_height(pos.x, pos.y)
+		var gy := float(st["y"]) if st.has("y") else voxel_field.height_at(pos.x, pos.y)      # as VoxelOverworld stands it: the cell it was planned on
 		var lo := _min_corner_y(pos.x, pos.y, bh.x, bh.y)
 		if st.has("y"):
 			lo = gy      # placed by height on pads made for it (the mill on its quay; the race under its wheel is not footing)
@@ -1190,6 +1195,11 @@ func _register_site_records() -> void:
 				if (rot & 1) == 1:
 					wh = Vector2(wh.y, wh.x)
 				nav_boxes.append({"pos": Vector3(wc.x, gy + 1.5, wc.y), "size": Vector3(wh.x * 2.0, 3.0, wh.y * 2.0)})
+		elif st.has("nav"):
+			for nb: Array in st["nav"]:
+				var nc := pos + _SitePlanT.turn(rot, Vector2(float(nb[0]), float(nb[1])))
+				var nh := Vector2(float(nb[2]), float(nb[3])) if (rot & 1) == 0 else Vector2(float(nb[3]), float(nb[2]))
+				nav_boxes.append({"pos": Vector3(nc.x, gy + 1.0, nc.y), "size": Vector3(nh.x * 2.0, 2.0, nh.y * 2.0)})
 		elif type != "standing_stones_or_fairy_ring":
 			nav_boxes.append({"pos": Vector3(pos.x, gy + float(rec[2]) * 0.5, pos.y), "size": Vector3(bh.x * 2.0, float(rec[2]), bh.y * 2.0)})
 		match type:

@@ -372,7 +372,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	var slot := local_slot()
 	for act: StringName in ACTIONS:
 		if InputMap.has_action(act) and event.is_action_pressed(act, false, true):
-			shout(slot, String(ACTIONS[act]))
+			# cloud SK act (tactics.act_line): in a battle the line hears him too; with no band of his own, the line alone.
+			var line := ValleyBattle.of(host).line_order(slot, String(ACTIONS[act]))
+			if not line or (band() != null and not band().members(slot).is_empty()):
+				shout(slot, String(ACTIONS[act]))
 			get_viewport().set_input_as_handled()
 			return
 	if InputMap.has_action(&"interact") and event.is_action_pressed(&"interact", false, true) and near_muster(slot):
@@ -388,8 +391,10 @@ func frame(dt: float) -> void:
 		tick(dt)
 	if host != null:
 		ValleyBattle.of(host).frame(dt)            # lane M: the instanced battle (its trigger and its field)
+	if host != null and ThemeTown.runs("musters"):
 		ValleySellswords.of(host).frame(dt)        # the sellsword company's camp by the yard (contracts)
 		ValleyMusterField.of(host).frame(dt)       # the realm's host gathering at the muster field
+	if host != null and ThemeTown.runs("war"):
 		ValleyWarCampaign.of(host).frame(dt)       # cloud U: the war as the player meets it (march, news, terms)
 		ValleyService.of(host).frame(dt)           # cloud U enlist: serving in a realm's host for a wage
 
@@ -1044,6 +1049,26 @@ static func getup_for(bk: SkillBook, slot: int) -> Dictionary:
 		"hp_frac": minf(0.9, WarBandData.fight_f("get_up_hp_frac", 0.35) + LoreSk.fx(bk, slot, "medicine.getup_hp_add", 0.0, "band"))}
 
 
+## cloud SK act (medicine.act_dress): the fallen member of `slot`'s band nearest `at` within `reach_m`, {} when none.
+func downed_near(slot: int, at: Vector3, reach_m: float) -> Dictionary:
+	var b := band()
+	var best := {}
+	var best_d := reach_m
+	for m: Dictionary in (b.members(slot) if b != null else []):
+		var bd: Dictionary = bodies.get("%d:%s" % [slot, String(m["id"])], {})
+		if bool(m.get("down", false)) and bd.get("pos") is Vector3 and _flat(bd["pos"], at) <= best_d:
+			best_d = _flat(bd["pos"], at)
+			best = m
+	return best
+
+
+## cloud SK act: he has lain long enough: _tick_member stands him up on its next tick, by its own rule.
+func stand_member(slot: int, member_id: String) -> void:
+	var bd: Dictionary = bodies.get("%d:%s" % [slot, member_id], {})
+	if not bd.is_empty():
+		bd["down_t"] = 1.0e6
+
+
 func _member_fell(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, how: String) -> void:
 	var mid := String(m["id"])
 	fall_log.append({"slot": slot, "member": mid, "how": how, "name": String(m["name"])})
@@ -1127,6 +1152,7 @@ func _spawn_body(slot: int, m: Dictionary, at: Vector3, yaw: float) -> void:
 		"culture": &"hearthfolk", "wealth": &"common", "age_band": &"adult"}.merged(ValleyCompanionLife.look_of(String(m["id"])), true)), {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "low"})
 	var actor := EncounterActor.new()
 	actor.name = "WarBand_%d_%s" % [slot, String(m["id"])]
+	actor.set_meta(&"sex", String(ValleyCompanionLife.look_of(String(m["id"])).get("sex", "f" if (seed_i & 3) == 1 else "m")))   # his voice (cloud AU)
 	actor.encounter_id = String(m["id"])
 	add_child(actor)
 	actor.setup_fighter(NpcAssembler.build_rig_desc(look), _style, String(m["archetype"]), String(m["tier"]), String(m["shield"]),
@@ -1243,7 +1269,7 @@ func encounter_rows() -> Array:
 func _ground(x: float, z: float, fallback: float) -> float:
 	var w: Variant = host.get(&"world") if host != null else null
 	if w != null and is_instance_valid(w) and (w as Object).has_method(&"ground_y_at"):
-		return float((w as Object).call(&"ground_y_at", x, z))
+		return float((w as Object).call(&"stand_y_at" if (w as Object).has_method(&"stand_y_at") else &"ground_y_at", x, z))   # (ice bears them too: cloud SK magic)
 	return fallback
 
 
@@ -1271,6 +1297,7 @@ func _bark(slot: int, member_id: String, line: String) -> void:
 	if a == null or not is_instance_valid(a) or not is_inside_tree() or slot != local_slot():
 		return
 	BarkLabel.spawn(self, a.global_position + Vector3(0.0, a.figure_height, 0.0), line, 2.6, 30, a.actor_id)
+	WorldSound.utter(self, {"key": member_id, "sex": String(a.get_meta(&"sex", "")), "node": weakref(a)}, line, a.global_position + Vector3.UP * 1.55, true)   # cloud AU
 
 
 func _toast(line: String) -> void:

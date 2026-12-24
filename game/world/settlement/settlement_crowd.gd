@@ -39,12 +39,18 @@ const WAKE_US := 800
 const ROUTES_PER_FRAME := 4
 ## A resident leaves for the hour's place up to this many clock minutes after the hour (their own draw).
 const STAGGER_MIN := 25
+## A turn of the weather sends a resident in or out within this many minutes (each at their own), and the walk it starts
+## is over after this many; from then on the schedule's hours hold again.
+const SKY_STAGGER_MIN := 7
+const SKY_WALK_MIN := 120.0
+## Who keeps their post in any weather.
+const ON_DUTY: Array[String] = ["guard", "watch", "soldier"]
 const WALK_SPEED := ValleyResidents.WALK_SPEED
 const HEAD_YAW_MAX := ValleyResidents.HEAD_YAW_MAX
 const DENSIFY_M := 6.0
 const JOIN_M := 4.5
 const CENTRE_JOIN_M := 14.0
-const WEALTH_LOOK: Array[StringName] = [&"poor", &"common", &"common", &"wealthy"]
+const WEALTH_LOOK: Array[StringName] = [&"poor", &"common", &"common", &"wealthy"]      # a household's standing (SettlementPeople)
 const LOOK_ROLE := {"innkeep": "innkeeper", "child": "commoner"}
 
 const PH_INDOORS := &"indoors"
@@ -72,6 +78,8 @@ class Town extends RefCounted:
 	var doors: Dictionary = {}     # building id -> SettlementDoors door (home and inn go in by it)
 	var trees: Dictionary = {}     # anchor key -> {dist: PackedFloat32Array, prev: PackedInt32Array}
 	var root: Node3D = null
+	var plague := false            # cloud WE: the Chronicle has a plague on it (ValleySickness, `ail`)
+	var sick := {}                 # and who is sick of it today: key -> the day they are well
 
 
 class Agent extends RefCounted:
@@ -83,7 +91,15 @@ class Agent extends RefCounted:
 	var age := "adult"
 	var by_hour := PackedInt32Array()   # hour -> schedule entry index (SettlementPlaces.where's rule)
 	var stag := PackedInt32Array()      # hour -> departure minutes after the hour
+	var hour_at := -1                   # the hour hour_from was asked for
+	var hour_from := 0                  # the hour in which what they do at hour_at began; -1: they do the same all day
 	var spots: Array = []               # entry -> {anchor, pt: Vector2, yaw, indoors, kind}
+	var hours := PackedInt32Array()     # by_hour as the weather has it now (sky): out of doors becomes under a roof
+	var hours_was := PackedInt32Array() # and as it had it before it turned
+	var under_roof := -1                # the schedule entry they shelter at: home, else the inn; -1: they have none
+	var on_duty := false                # stays out in any weather
+	var idle := false                   # goes in already for plain rain or snow
+	var ill := false                    # cloud WE: sick today (Town.sick)
 	var routes: Dictionary = {}         # "from>to" entry pair -> {pts: PackedVector2Array, cum: PackedFloat32Array}
 	var phase: StringName = &"indoors"
 	var place_kind := "home"
@@ -136,6 +152,12 @@ var _drawn: Array = []        # tier A and B agents
 var _route_budget := 0
 var _torn_down := false
 var _design: Object = null
+## Cloud WE: what the weather asks of whoever is out of doors (WeatherActs.shelter), what it asked before, and the clock
+## minute it turned (-1: as it is now since long ago). WeWeatherLife tells it (sky); nothing of it is saved.
+var sky_asks: StringName = &""
+var sky_asked: StringName = &""
+var sky_since := -1.0
+var _sky_left := 0.0               # clock minutes the turn is still walked for
 var _going: Array = []             # just gone from the drawn ones, fading (CrowdRig.come_or_go)
 var _was_minute := 0.0
 var _jumped := false
@@ -235,6 +257,10 @@ func tick(dt: float, viewers: Array) -> void:
 	var moved := fposmod(minute - _was_minute + 720.0, 1440.0) - 720.0
 	_jumped = absf(moved) > 3.0 + clock.time_scale / 60.0 * dt * 3.0      # the time was set, not lived through
 	_was_minute = minute
+	if sky_since >= 0.0:
+		_sky_left -= maxf(0.0, moved)
+		if _jumped or _sky_left <= 0.0:
+			sky_since = -1.0                   # whoever went in or out for the weather is there
 	_viewer_moves.clear()
 	for i in viewers.size():
 		if viewers[i] is Vector3:
@@ -404,7 +430,9 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 	var pose := a.anim.evaluate(pdt)
 	pose = NpcAssembler.apply_posture(pose, a.look, false, 7.0, a.rig.bearing_of(a.look))
 	ResidentPoses.apply(pose, &"", a.t, a.rig.leg_drop_m)
-	if a.speed_now < 0.05:
+	if a.ill:
+		ResidentPoses.ill(pose, a.t, a.rig.held(&"weapon_r") == null)
+	elif a.speed_now < 0.05:
 		IdleManners.apply(pose, a.look, a.t, a.rig.held(&"weapon_r") == null, a.rig.held(&"weapon_l") == null, a.rig)
 	var want_head := 0.0
 	if not is_nan(a.talk_look):
@@ -414,6 +442,7 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 		var h: Vector3 = pose.get(&"head", Vector3.ZERO)
 		pose[&"head"] = Vector3(h.x, clampf(h.y + a.head_yaw, -HEAD_YAW_MAX, HEAD_YAW_MAX), h.z)
 	a.rig.glide(wait + dt if wait > 0.0 and not a.rig.overlooked else 0.0)
+	a.rig.set_pallor(ResidentPoses.ILL_PALLOR if a.ill else 0.0)
 	a.rig.set_pose(pose)
 	a.draws += 1
 	last_frame["posed"] = int(last_frame["posed"]) + 1
@@ -431,7 +460,7 @@ func _follow(a: Agent, dt: float, minute: float) -> void:
 		var p0 := _plan(a, minute, false)
 		if p0.has("route"):
 			_set_out(a, p0, a.pos2)
-			a.walk.seek(float(p0["walked"]), float(WALK_SPEED.get(a.age, 1.44)))
+			a.walk.seek(float(p0["walked"]), _pace(a))
 			a.base = a.walk.pos
 			a.pos2 = a.base
 		a.aside.at = Vector2.ZERO
@@ -439,7 +468,7 @@ func _follow(a: Agent, dt: float, minute: float) -> void:
 		return
 	last_frame["evaluated"] = int(last_frame["evaluated"]) + 1
 	var plan := _plan(a, minute, false)
-	var spd := float(WALK_SPEED.get(a.age, 1.44))
+	var spd := _pace(a)
 	var to := int(plan["entry"])
 	if a.walk == null and a.entry != to or (a.walk != null and a.walk_to != to):
 		_set_out(a, plan, a.base)
@@ -487,34 +516,107 @@ func _set_out(a: Agent, plan: Dictionary, from: Vector2) -> void:
 	a.walk_to = to
 
 
+## Cloud WE: what the weather asks of people now (WeatherActs.shelter: &"", &"wet" or &"hard"), from clock minute
+## `minute` on. `first`: it has been so for long (a journey just opened): nobody walks for it.
+func sky(asks: StringName, minute: float, first := false) -> void:
+	if asks == sky_asks:
+		return
+	sky_asked = asks if first else sky_asks
+	sky_asks = asks
+	sky_since = -1.0 if first else fposmod(minute, 1440.0)
+	_sky_left = SKY_WALK_MIN
+	for tw: Town in towns:
+		for a: Agent in tw.agents:
+			a.hours = _hours_under(a, sky_asks)
+			a.hours_was = _hours_under(a, sky_asked)
+			a.hour_at = -1
+			a.synced = a.synced and not first       # put where that weather has them, not walked there
+
+
+## The day's schedule entries under weather that asks `asks`: whoever would be out of doors, and has no need to, is
+## under their own roof (or the inn's) instead.
+func _hours_under(a: Agent, asks: StringName) -> PackedInt32Array:
+	var out := a.by_hour.duplicate()
+	if a.under_roof >= 0 and not a.on_duty and (a.ill or (a.town.plague and a.idle)):
+		for h in 24:            # the sick show themselves for an hour or two at noon, the children are kept in
+			if not bool((a.spots[out[h]] as Dictionary)["indoors"]) and not (a.ill and asks == &"" and h >= ILL_OUT_H[0] and h < ILL_OUT_H[1]):
+				out[h] = a.under_roof
+	if asks == &"" or a.under_roof < 0 or a.on_duty or (asks == &"wet" and not a.idle):
+		return out
+	for h in 24:
+		if not bool((a.spots[out[h]] as Dictionary)["indoors"]):
+			out[h] = a.under_roof
+	return out
+
+
+const ILL_OUT_H := [11, 14]
+
+
+## Cloud WE: who is sick in the settlement `idx` today ({}: nobody) and whether a plague is on it. They go in, or come
+## out again, from where they are.
+func ail(idx: int, plague: bool, sick: Dictionary) -> void:
+	var tw: Town = towns[idx]
+	if tw.plague == plague and tw.sick == sick:
+		return
+	tw.plague = plague
+	tw.sick = sick
+	for a: Agent in tw.agents:
+		a.ill = sick.has(a.key)
+		a.hours = _hours_under(a, sky_asks)
+		a.hours_was = _hours_under(a, sky_asked)
+		a.hour_at = -1
+
+
+func _pace(a: Agent) -> float:
+	return float(WALK_SPEED.get(a.age, 1.44)) * (ResidentPoses.ILL_PACE if a.ill else 1.0)
+
+
 ## What the clock says of a resident: {entry} standing there, or {entry, key, route, walked, length} on the way to it.
 func _plan(a: Agent, minute: float, budgeted: bool) -> Dictionary:
 	var m := fposmod(minute, 1440.0)
 	var h := int(m / 60.0)
-	var cur := a.by_hour[h]
-	var h0 := h
-	var back := 0
-	while back < 23 and a.by_hour[posmod(h0 - 1, 24)] == cur:
-		h0 = posmod(h0 - 1, 24)
-		back += 1
-	if back >= 23:
+	var cur := a.hours[h]
+	if sky_since >= 0.0:                          # the weather turned a while ago: in or out from where they were then
+		var since := fposmod(m - sky_since, 1440.0)
+		var was := a.hours_was[int(sky_since / 60.0)]
+		if since < SKY_WALK_MIN and was != cur:
+			return _walk_plan(a, was, cur, since - float(a.eid % (SKY_STAGGER_MIN + 1)), budgeted)
+	if a.hour_at != h:                  # asked by everyone in every frame, and another only once an hour (sky: anew)
+		a.hour_at = h
+		a.hour_from = _since(a.hours, h)
+	var h0 := a.hour_from
+	if h0 < 0:
 		return {"entry": cur}
-	var prev := a.by_hour[posmod(h0 - 1, 24)]
 	var dep := float(h0 * 60 + a.stag[h0])
 	if h0 > h:
 		dep -= 1440.0
-	if m < dep:
+	return _walk_plan(a, a.hours[posmod(h0 - 1, 24)], cur, m - dep, budgeted)
+
+
+## The way from schedule entry `prev` to `cur`, `gone_min` clock minutes after setting out (below 0: not yet).
+func _walk_plan(a: Agent, prev: int, cur: int, gone_min: float, budgeted: bool) -> Dictionary:
+	if gone_min < 0.0:
 		return {"entry": prev}
 	var rt := _route(a, prev, cur, budgeted)
 	if rt.is_empty():
 		return {}
 	var ts := clock.time_scale if clock != null else 20.0
-	var walked := (m - dep) * 60.0 / maxf(ts, 0.001) * float(WALK_SPEED.get(a.age, 1.44))
+	var walked := gone_min * 60.0 / maxf(ts, 0.001) * _pace(a)
 	var cum: PackedFloat32Array = rt["cum"]
 	var length := cum[cum.size() - 1]
 	if walked >= length:
 		return {"entry": cur}
 	return {"entry": cur, "key": "%d>%d" % [prev, cur], "route": rt, "walked": walked, "length": length}
+
+
+## The hour in which the entry of hour `h` began, going back round the clock; -1 when it is the same all day.
+static func _since(by_hour: PackedInt32Array, h: int) -> int:
+	var h0 := h
+	var back := 0
+	while back < 23 and by_hour[posmod(h0 - 1, 24)] == by_hour[h]:
+		h0 = posmod(h0 - 1, 24)
+		back += 1
+	return -1 if back >= 23 else h0
 
 
 ## Who is near enough to be given room: the other drawn residents and every viewer.
@@ -531,6 +633,10 @@ func _ground(a: Agent) -> void:
 	if a.pos2.distance_squared_to(a.y_at) > 0.0025:
 		a.y_at = a.pos2
 		a.y = ground_y(a.pos2.x, a.pos2.y, float(a.town.rec.get("ground_y", 0.0)))
+		for s: Dictionary in a.spots:                  # up the steps of a house on piles, and down them
+			var an := String(s.get("anchor", ""))
+			if an.begins_with("b:") and a.town.doors.has(an.substr(2)):
+				a.y = maxf(a.y, SettlementDoors.step_y(a.town.doors[an.substr(2)], a.pos2))
 	a.pos = Vector3(a.pos2.x, a.y, a.pos2.y)
 
 
@@ -606,7 +712,15 @@ func _wake_some(tw: Town, budget_us: int) -> bool:
 			a.stag[h] = RealmRng.draw_int_range(seed_val, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, h, 0, 0, STAGGER_MIN)
 		for i in sched.size():
 			a.spots.append(_spot(tw, a, ri, String(sched[i][1]), String(sched[i][2]), bmap, pieces, i))
-		_at(a, a.by_hour[int(fposmod(clock.minute_f(), 1440.0) / 60.0)])
+			if a.under_roof < 0 and bool((a.spots[i] as Dictionary)["indoors"]):
+				a.under_roof = i
+		a.on_duty = String(r.get("role", "")) in ON_DUTY
+		a.idle = String(r.get("work", "")) == "" or a.age == "child"
+		a.ill = tw.sick.has(a.key)
+		a.hours = _hours_under(a, sky_asks)
+		a.hours_was = _hours_under(a, sky_asked)
+		a.hour_at = -1
+		_at(a, a.hours[int(fposmod(clock.minute_f(), 1440.0) / 60.0)])
 		tw.agents.append(a)
 		tw.by_key[a.key] = a
 		if visuals:
@@ -770,7 +884,7 @@ func _eval(a: Agent, minute: float, budgeted: bool) -> void:
 	if dir.length() > 0.001:
 		a.yaw = atan2(dir.x, dir.y)
 	a.phase = PH_WALK
-	a.speed_now = float(WALK_SPEED.get(a.age, 1.44))
+	a.speed_now = _pace(a)
 	a.entry = cur
 	a.place_kind = String(a.spots[cur]["kind"])
 
@@ -1089,6 +1203,10 @@ func _rig_id(a: Agent) -> String:
 	return "settlement:" + a.key
 
 
+func _wealth_of(a: Agent) -> StringName:
+	return WEALTH_LOOK[clampi(int(a.r.get("standing", a.town.rec.get("wealth", 1))), 0, 3)]
+
+
 func _look_person(a: Agent) -> Dictionary:
 	var rec := a.town.rec
 	var role := String(a.r.get("role", "commoner"))
@@ -1102,8 +1220,8 @@ func _look_person(a: Agent) -> Dictionary:
 		person_seed = pseed,
 		lineage_seed = (AiData.key_id(String(a.r.get("household", a.r.get("home", "")))) & 0xFFFF) + 1,
 		culture = StringName(String(rec.get("culture", "hearthfolk"))),
-		role = StringName(String(LOOK_ROLE.get(role, role))),
-		wealth = WEALTH_LOOK[clampi(int(rec.get("wealth", 1)), 0, 3)],
+		role = StringName(String(a.r.get("calling", LOOK_ROLE.get(role, role)))),
+		wealth = _wealth_of(a),
 		sex = StringName(String(a.r.get("sex", "m"))),
 		age_band = StringName(a.age),
 	}
@@ -1111,7 +1229,7 @@ func _look_person(a: Agent) -> Dictionary:
 
 func _look_ctx(a: Agent) -> Dictionary:
 	var rec := a.town.rec
-	return {culture = StringName(String(rec.get("culture", "hearthfolk"))), wealth = WEALTH_LOOK[clampi(int(rec.get("wealth", 1)), 0, 3)],
+	return {culture = StringName(String(rec.get("culture", "hearthfolk"))), wealth = _wealth_of(a),
 		variety = LookKnobs.num(_look_k(), "variety"), gore = "off"}
 
 

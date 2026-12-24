@@ -26,6 +26,7 @@ var _max := 999
 var _file := ""
 var _live := ""
 var _live_s := 230.0
+var _circle_s := 20.0                # circle=<s>: how long to wait for the whole country in reach; 0 = the picture right after the jump
 var _weather_now := ""
 var _cam: Camera3D = null
 
@@ -44,6 +45,7 @@ func _run() -> void:
 			"tag": _tag = v
 			"live": _live = v
 			"live_s": _live_s = float(v)
+			"circle": _circle_s = float(v)
 			"max": _max = int(v)
 			"shots": _file = v
 			"hours":
@@ -146,6 +148,25 @@ func _run() -> void:
 	quit()
 
 
+func _pager_state(points: Array) -> String:
+	var out := "fps %d; " % Engine.get_frames_per_second()
+	for p: Vector2 in points:
+		var b := _rg.block_at(p.x, p.y)
+		out += "block %s; " % ("none" if b == null else "%s %s state %d page ready %s steps %d%s" % [b.page.id, b.at, b.state, b.page.ready,
+			b.steps.size(), (" next " + str((b.steps[0] as Callable).get_method())) if not b.steps.is_empty() else ""])
+		for run in _rg.site_runs:
+			if run.state != 3 and run.rect.has_point(p):
+				out += "site over it: state %d block %d fence %s keys %s; " % [run.state, run.block.state, run.fence != null,
+					run.keys.map(func(k: String) -> int: return int(_rg._key_state.get(k, 0)))]
+	out += "commit %d%s; misc %d%s; uploading %s batch %d; growing %s; working %s; pages %s" % [_rg._commit.size(),
+		"" if _rg._commit.is_empty() else " front %s %s next %s" % [_rg._commit[0].page.id, _rg._commit[0].at, "-" if _rg._commit[0].steps.is_empty() else str((_rg._commit[0].steps[0] as Callable).get_method())],
+		_rg._misc_steps.size(), "" if _rg._misc_steps.is_empty() else " front " + str((_rg._misc_steps[0] as Callable).get_method()),
+		_rg._up_task >= 0, _rg._up_batch.size(), _rg._grow.map(func(g: Array) -> String: return String(g[1])),
+		_rg._near_blocks.filter(func(q: RegionPager.Block) -> bool: return q.state == RegionPager.WORKING).map(func(q: RegionPager.Block) -> String: return "%s %s %d ms" % [q.page.id, q.at, Time.get_ticks_msec() - q.t0]),
+		_rg.pages.values().filter(func(q: RegionPager.Page) -> bool: return q.task >= 0).map(func(q: RegionPager.Page) -> Vector2i: return q.id)]
+	return out
+
+
 ## One picture: the hero is set down there so the ground comes, the camera stands clear of trunks and rock, the hour and
 ## the weather are put on, and it waits for the light to settle. {} when the ground never came.
 func _shot(lv: Node, world: ValleyWorld, pc: PlayerController, s: Dictionary, hour: float, dir_out := "") -> Dictionary:
@@ -160,13 +181,27 @@ func _shot(lv: Node, world: ValleyWorld, pc: PlayerController, s: Dictionary, ho
 	_rider.set("face_yaw", atan2(dir.x, dir.y))
 	pc.set("cam_yaw", atan2(-dir.x, -dir.y))
 	if _rg != null and maxf(absf(at.x), absf(at.y)) > RegionDesign.HALF_B:
-		var ahead := at + dir * minf(at.distance_to(look), 60.0)
+		var ahead := at + dir * minf(at.distance_to(look), 24.0)
 		var there := func() -> bool: return _rg.collision_live(at.x, at.y) and _rg.collision_live(ahead.x, ahead.y)
-		await _until(there, 90.0)
+		for k in 13:                       # what the pager does while nobody can be set down, every three seconds
+			await _until(there, 3.0)
+			if bool(there.call()):
+				break
+			print("region_tour: waits %d s at %s: %s" % [k * 3 + 3, at, _pager_state([at, ahead])])
 		if not bool(there.call()):
 			print("region_tour: NO GROUND at %s for %s" % [at, s["name"]])
 			return {}
-		await _until(func() -> bool: return int(_rg.stats.get("jobs_running", 0)) == 0, 8.0)
+		# The whole circle round the hero, not only the spot: a rider comes to a country that stands (pictures taken before
+		# that showed far ground sixty metres off).
+		var missing := func() -> int:
+			var n := 0
+			for b in _rg._near_blocks:
+				if b.state != RegionPager.LIVE and RegionGrid.rect_distance(b.rect, at.x, at.y) < _rg.load_m:
+					n += 1
+			return n
+		var t0 := Time.get_ticks_msec()
+		await _until(func() -> bool: return int(missing.call()) == 0, _circle_s)
+		print("region_tour: waits %.1f s for the circle at %s, %d blocks still missing" % [(Time.get_ticks_msec() - t0) / 1000.0, at, int(missing.call())])
 	await _seconds(float(s.get("settle", 1.6)))
 	if wt != _weather_now:
 		lv.call("set_live_weather", wt)
@@ -196,6 +231,11 @@ func _shot(lv: Node, world: ValleyWorld, pc: PlayerController, s: Dictionary, ho
 	lv.get("atmosphere_rig").call("apply_snapshot", snap, {"target_center": Vector3(at.x, y0 - 1.2, at.y), "volume_radius": 18.0,
 		"volume_height": 13.0, "apply_shader_globals": true, "precip_density_scale": 1.0})
 	_rider.visible = float(s.get("h", 2.2)) > 6.0
+	var card := lv.find_child("ArrivalCard", true, false)          # the card over a held arrival is no picture of the land
+	if card != null and card.has_method(&"is_showing"):
+		await _until(func() -> bool: return not bool(card.call(&"is_showing")), 100.0)
+		if bool(card.call(&"is_showing")):
+			print("region_tour: MISS %s: the arrival card still covers the land" % s["name"])
 	await _seconds(float(s.get("wait", 2.5 if wt == "clear" else 4.0)))
 	var calls := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 	var full := "%s%s_%02d%s" % [s["name"], _tag, int(hh), "" if wt == "clear" else "_" + wt]
@@ -285,8 +325,24 @@ func _live_loop(lv: Node, world: ValleyWorld, pc: PlayerController) -> void:
 			for f: Dictionary in biome_shots(_rg.design) + _poi_shots(_rg.design) + _water_shots(_rg.design, 5):
 				if (cmd["find"] as Array).any(func(o: String) -> bool: return String(f["name"]).contains(o)):
 					list.append(f)
+					for hk: int in (cmd.get("find_hide", []) as Array).size():
+						var f2 := f.duplicate()
+						f2["name"] = "%s_without_%d" % [f["name"], hk]
+						f2["hide"] = cmd["find_hide"][hk]
+						list.append(f2)
 		for s: Dictionary in list:
+			var hid: Array = []                 # "hide": names (their beginning) of what is left out of this picture, to see what a shape belongs to
+			if s.has("hide"):
+				await _shot(lv, world, pc, s, float(s.get("hour", 12.0)), _live)
+				for n: Node in root.find_children("*", "GeometryInstance3D", true, false):
+					if (n as GeometryInstance3D).visible and (s["hide"] as Array).any(func(h: String) -> bool: return String(n.name).begins_with(h) or String(n.get_parent().name).begins_with(h)):
+						(n as GeometryInstance3D).visible = false
+						hid.append(n)
+				print("region_tour: hidden %d of %s" % [hid.size(), str(s["hide"])])
 			await _shot(lv, world, pc, s, float(s.get("hour", 12.0)), _live)
+			for n2: Variant in hid:
+				if is_instance_valid(n2):
+					(n2 as GeometryInstance3D).visible = true
 		FileAccess.open(_live.path_join("done_" + last), FileAccess.WRITE).store_string("done")
 
 

@@ -281,6 +281,8 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 			plan.append([int(sch.get("wake", 6)), "inn", String(r["work"])])
 			plan.append([int(sch.get("home", 21)) + 2, "home", String(r["home"])])
 		elif not tday.is_empty() and String(r["work"]) != "" and stall_seller.has(String(r["id"])):
+			if int(sch.get("work_from", 7)) < int(tday["stall_from"]):
+				plan.append([int(sch.get("work_from", 7)), "work", String(r["work"])])      # the goods are fetched from the shop first
 			plan.append([int(tday["stall_from"]), "centre", String(stall_seller[String(r["id"])])])
 			plan.append([int(tday["stall_to"]), "work", String(r["work"])])
 			_evening(plan, r, inn_id, pc_pick, sch, seed, ent, rkey)
@@ -316,6 +318,26 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 		plan.append([int(sch.get("home", 21)), "home", String(r["home"])])
 		r["schedule"] = plan
 
+	# Who they are to look at (SettlementCrowd, the people lane's garb): a household's standing, and a calling's dress.
+	var st_cfg: Dictionary = cfg.get("standing", {})
+	var steps: Dictionary = ((SettlementPlanner.rules().get("tiers", {}) as Dictionary).get("common", {}) as Dictionary).get("district_wealth", {})
+	var home_of := {}
+	var type_of := {}
+	for bb: Dictionary in rec["buildings"]:
+		home_of[String(bb["id"])] = String(bb.get("district", ""))
+		type_of[String(bb["id"])] = String(bb["type"])
+	var callings: Dictionary = st_cfg.get("callings", {})
+	for r2: Dictionary in residents:
+		var hk := RealmRng.hash_string(String(r2.get("home", ""))) % 100000
+		var dice := RealmRng.draw_f01(seed, ent, S_CAST, 200000 + hk, 0)
+		var step := 1 if dice < float(st_cfg.get("up_p", 0.0)) else -1 if dice > 1.0 - float(st_cfg.get("down_p", 0.0)) else 0
+		r2["standing"] = clampi(wealth + int(steps.get(home_of.get(String(r2.get("home", "")), ""), 0)) + step, 0, 3)
+		var call := String(callings.get(type_of.get(String(r2["work"]), ""), ""))
+		if call == "" and stall_seller.has(String(r2["id"])):
+			call = String(st_cfg.get("stall", ""))
+		if call != "" and String(r2["age_band"]) != "child":
+			r2["calling"] = call
+
 	var out := {"residents": residents, "households": households, "stalls": stalls, "services": services}
 	out["hash"] = _hash(out)
 	return out
@@ -333,7 +355,7 @@ static func _name(culture: String, rule: String, seed: int, entity: int) -> Stri
 		if t.begins_with("<") and t.ends_with(">") and t.count("<") == 1:
 			rule = t.substr(1, t.length() - 2)
 		else:
-			return t.substr(0, 1).to_upper() + t.substr(1)
+			return HamletPeople.plain_name(t.substr(0, 1).to_upper() + t.substr(1))
 	var nm := HamletPeople.generate(culture, rule, seed, entity)
 	return nm if nm != "" else ("Ashby" if rule.begins_with("family") else "Tobin")
 

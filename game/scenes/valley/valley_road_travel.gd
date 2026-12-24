@@ -264,7 +264,7 @@ func tick() -> void:
 
 func ensure_places() -> ValleyTravelPlaces:
 	var w := _world()
-	if w == null or w.landscape == null:
+	if w == null or w.landscape == null or not ThemeTown.runs("road_travel"):      # B5: the default town's counting house and ferry
 		return null
 	var tp := ValleyTravelPlaces.ensure(host)
 	if not tp.is_built_for(w):
@@ -464,6 +464,8 @@ func destinations(slot: int) -> Array[Dictionary]:
 		if w != null and w.region != null and not w.hamlet_in_country(i):
 			continue
 		var plan := s.plan_settlement_travel(slot, sid, "trot")
+		if String(plan.get("pass", "")) == "shut":
+			plan["guide"] = s.plan_settlement_travel(slot, sid, "trot", "guide")
 		out.append({"idx": i, "settlement_id": sid, "name": String(h.get("name", s.settlement_name(sid))), "plan": plan})
 	return out
 
@@ -481,17 +483,79 @@ func waystone_card(slot: int) -> Dictionary:
 	var busy := _busy(slot)
 	for d: Dictionary in dests:
 		var plan: Dictionary = d["plan"]
+		if String(plan.get("pass", "")) == "shut":
+			choices.append_array(_shut_choices(slot, d, busy))
+			continue
 		if not bool(plan.get("ok", false)):
 			continue
 		var hrs := float(plan.get("travel_hours", 1.0))
 		choices.append({"id": TRIP_PREFIX + str(int(d["idx"])),
 			"text": word("trip_offer", {"to": String(d["name"]), "km": snappedf(float(plan.get("distance_km", 0.0)), 0.1), "hours": snappedf(hrs, 0.5)}),
 			"hint": word("trip_busy") if busy else word("trip_offer_hint", {"hours": snappedf(hrs, 0.5), "risk": int(round(float(plan.get("encounter_chance", 0.0)) * 100.0))})
+				+ String(plan.get("slow_why", ""))
 				+ (word("trip_cargo_risk", {"cargo": int(plan.get("cargo_cp", 0))}) if float(plan.get("cargo_danger", 0.0)) >= 0.01 else "")
 				+ (arrive_word(hrs, _pace_of(slot, plan)) if not busy else "")
 				+ price_word(slot, int(d["settlement_id"])),
 			"enabled": not busy})
 	return {"facts": facts, "choices": choices}
+
+
+# ------------------------------------------------------------------ cloud WE: the weather on the way
+
+const GUIDE_SUFFIX := "_guide"
+
+
+## Why the way is longer than it was: " The road is deep in mud: 7 hours, where 5.5 would do in dry weather."
+static func slow_words(s: Object, way: Dictionary, hours: float, dry: float, rider: StringName) -> String:
+	var out := ""
+	if int(way["round"]) != 0:
+		out += word("way_round", {"by": String(s.call(&"settlement_name", int(way["round"])))})
+	elif way["state"] == &"hard":
+		out += word("pass_hard")
+	elif way["state"] == &"shut":
+		out += word("pass_guided")
+	if hours > dry:
+		var why := WeatherActs.pace_why(s, rider)
+		out += word("way_slow_%s" % (String(why) if why != &"" else "any"), {"hours": snappedf(hours, 0.5), "dry": snappedf(dry, 0.5)})
+	return out
+
+
+## What the map says of the way to `sid` now: {shut: why nobody goes ("" when they do), slow: why it is long}.
+func way_said(slot: int, sid: int) -> Dictionary:
+	var s := _session()
+	if s == null:
+		return {}
+	var plan := s.plan_settlement_travel(slot, sid, "trot")
+	return {"shut": String(plan.get("why", "")), "slow": String(plan.get("slow_why", "")).strip_edges()}
+
+
+## The two lines of a town behind a shut pass: the way that is shut, with the reason, and the guide's offer.
+func _shut_choices(slot: int, d: Dictionary, busy: bool) -> Array[Dictionary]:
+	var g: Dictionary = (d["plan"] as Dictionary).get("guide", {})
+	var out: Array[Dictionary] = [{"id": TRIP_PREFIX + str(int(d["idx"])), "text": word("trip_shut_offer", {"to": String(d["name"])}),
+		"hint": String((d["plan"] as Dictionary).get("why", "")), "enabled": false}]
+	if bool(g.get("ok", false)):
+		var price := guide_price(g)
+		var poor := purse_of(slot) < price
+		out.append({"id": TRIP_PREFIX + str(int(d["idx"])) + GUIDE_SUFFIX,
+			"text": word("guide_offer", {"to": String(d["name"]), "price": price, "hours": snappedf(float(g["travel_hours"]), 0.5)}),
+			"hint": word("trip_busy") if busy else word("guide_poor", {"price": price}) if poor
+				else word("guide_hint", {"n": roundi(1.0 / maxf(0.01, _pass_num("guide_lost", 0.15))), "risk": roundi(float(g.get("encounter_chance", 0.0)) * 100.0)}),
+			"enabled": not busy and not poor})
+	return out
+
+
+static func _pass_num(key: String, d: float) -> float:
+	return float((WeatherActs.rules().get("pass", {}) as Dictionary).get(key, d))
+
+
+static func guide_price(plan: Dictionary) -> int:
+	return roundi(_pass_num("guide_cp", 40.0) + _pass_num("guide_cp_per_km", 2.0) * float(plan.get("distance_km", 0.0)))
+
+
+## Whether the guide loses the way in the drifts on the trip begun at `tick` (hours more and a chilled traveller).
+static func guide_loses(world_seed: int, slot: int, tick: int) -> bool:
+	return RealmRng.draw_f01(world_seed, STREAM_KEY_ROAD ^ slot, RealmRng.STREAM_TRV_WEATHER, tick, 7) < _pass_num("guide_lost", 0.15)
 
 
 ## Cloud W (AUDIT_2, trader): the hour a trip of `hours` begun now ends, and whether the stalls are shut then.
@@ -606,11 +670,12 @@ func _busy(slot: int) -> bool:
 
 ## Runs a waystone card choice "trip_<hamlet index>".
 func perform_trip(choice_id: String, slot: int) -> Dictionary:
-	var idx_s := choice_id.substr(TRIP_PREFIX.length())
+	var mode := "guide" if choice_id.ends_with(GUIDE_SUFFIX) else "road"
+	var idx_s := choice_id.trim_suffix(GUIDE_SUFFIX).substr(TRIP_PREFIX.length())
 	if not idx_s.is_valid_int():
 		return _done({"ok": false, "error": "bad trip choice"})
 	# Deferred: the card's button is still emitting, and the trip rebuilds the ground the card stands on.
-	call_deferred(&"travel", slot, int(idx_s), "road")
+	call_deferred(&"travel", slot, int(idx_s), mode)
 	return {"ok": true, "deferred": true}
 
 
@@ -631,7 +696,9 @@ func travel(slot: int, idx: int, mode: String = "road") -> Dictionary:
 		return _done({"ok": false, "error": word("trip_refused", {"why": "outside the open country"})})
 	var h: Dictionary = hams[idx]
 	var sid := int(h["settlement_id"])
-	var plan := s.plan_settlement_travel(slot, sid, "trot")
+	var plan := s.plan_settlement_travel(slot, sid, "trot", mode)
+	if String(plan.get("pass", "")) == "shut":
+		return _done({"ok": false, "error": String(plan["why"]), "pass": "shut"})
 	if not bool(plan.get("ok", false)):
 		return _done({"ok": false, "error": word("trip_refused", {"why": String(plan.get("error", ""))})})
 	var fare := 0
@@ -644,6 +711,14 @@ func travel(slot: int, idx: int, mode: String = "road") -> Dictionary:
 		hours = float(fs["hours"])
 		if not _pay(slot, &"ferry", fare):
 			return _done({"ok": false, "error": word("ferry_cant_pay", {"fare": fare})})
+	var lost := false
+	if mode == "guide" and String(plan["pass"]) == "guide":
+		fare = guide_price(plan)
+		if not _pay(slot, &"guide", fare):
+			return _done({"ok": false, "error": word("guide_poor", {"price": fare})})
+		lost = guide_loses(s.world_seed, slot, int(s.chronicle.call(&"get_tick")))
+		if lost:
+			hours += _pass_num("guide_lost_hours", 6.0)
 	var from_id := int(plan["from_id"])
 	var home_board := s.price_board(from_id)
 	# cloud SK: athletics on the walked roads (alone on foot, or the pace of a war band you lead).
@@ -668,6 +743,10 @@ func travel(slot: int, idx: int, mode: String = "road") -> Dictionary:
 		"tick_from": int(clk["from"]), "tick_to": int(clk["to"]), "encounter": enc, "fare_cp": fare,
 		"date": date_said(int(clk["to"])), "arrival_notices": (res.get("arrival_notices", []) as Array).duplicate(true)}
 	out["news"] = _news(slot, out, home_board)
+	if lost:
+		out["lost"] = true
+		s.needs.chill(slot, 60.0)
+		(out["news"] as Dictionary)["lead"] = word("guide_lost") + " " + String((out["news"] as Dictionary)["lead"])
 	_note_trip(slot, {"mode": mode, "fare_cp": fare, "encounter_outcome": "none" if enc == "none" else "met"})
 	host.call(&"save_the_arrival")      # where he stands now: Continue wakes him on this road
 	# Cloud Z: the wild director (cloud Y) chose who is met; its kinds map onto the road scenes staged here.
@@ -973,7 +1052,7 @@ func open_road(slot: int) -> Dictionary:
 				body += word("bandits_cargo", {"goods": take_w})
 			choices = [
 				{"id": "pay", "text": word("bandits_pay", {"toll": int(p["toll"])}), "hint": "", "enabled": purse_of(slot) >= int(p["toll"])},
-				{"id": "fight", "text": word("bandits_fight"), "hint": "", "enabled": true},
+				{"id": "fight", "text": word("bandits_fight"), "hint": "", "enabled": true, "harm": true},
 				{"id": "flee", "text": word("bandits_flee"), "hint": "", "enabled": true},
 			]
 		"caravan_merchant":
@@ -985,7 +1064,7 @@ func open_road(slot: int) -> Dictionary:
 				"cargo": word("caravan_cargo", {"good": cargo.replace("_", " ")}) if cargo != "" else word("caravan_cargo_none")})
 			choices = [
 				{"id": "escort", "text": word("caravan_escort", {"to": to, "fee": int(cfg("caravan").get("escort_fee_cp", 30))}), "hint": "", "enabled": true},
-				{"id": "raid", "text": word("caravan_raid"), "hint": "", "enabled": true},
+				{"id": "raid", "text": word("caravan_raid"), "hint": "", "enabled": true, "harm": true},
 				{"id": "news", "text": word("caravan_news"), "hint": "", "enabled": true},
 				{"id": "leave", "text": word("leave"), "hint": "", "enabled": true},
 			]
@@ -996,7 +1075,7 @@ func open_road(slot: int) -> Dictionary:
 				body = word("patrol_body_wanted", {"bounty": bounty})
 				choices = [
 					{"id": "pay", "text": word("patrol_pay", {"bounty": bounty}), "hint": "", "enabled": purse_of(slot) >= bounty},
-					{"id": "refuse", "text": word("patrol_refuse"), "hint": "", "enabled": true},
+					{"id": "refuse", "text": word("patrol_refuse"), "hint": "", "enabled": true, "harm": true},
 				]
 			else:
 				body = word("patrol_body_clean")
@@ -1562,7 +1641,7 @@ func ferry_status(slot: int) -> Dictionary:
 	var cur := int(host.get(&"_hamlet_idx")) if host != null else 0
 	var dest_idx := ends[1] if cur != ends[1] else ends[0]
 	var dsid := int((s.valley_map.hamlets[dest_idx] as Dictionary)["settlement_id"])
-	var plan := s.plan_settlement_travel(slot, dsid, "trot")
+	var plan := s.plan_settlement_travel(slot, dsid, "trot", "ferry")
 	var hours := maxf(0.5, snappedf(float(plan.get("travel_hours", 2.0)) * float(int(fc.get("hours_bp", 5000))) / 10000.0, 0.5))
 	var out := {"open": true, "why": "", "fare": int(fc.get("fare_cp", 12)), "hours": hours, "dest_idx": dest_idx, "dest": s.settlement_name(dsid)}
 	var hour := posmod(int(s.chronicle.call(&"get_tick")), 1440) / 60

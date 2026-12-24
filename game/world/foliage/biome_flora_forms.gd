@@ -45,7 +45,7 @@ func build(form: String) -> void:
 		"spire": _spire()
 		"windbent": _windbent()
 		"round": _round()
-		"knees": _knees()
+		"knees", "stilts": _knees()
 		"flat_crown": _flat_crown()
 		"palm": _palm()
 		"column": _column()
@@ -69,6 +69,7 @@ func build(form: String) -> void:
 		"shards": _shards()
 		"cap": _toadstool()
 		"graves": _graves()
+		"deadfall": _log()
 		_: push_warning("biome flora: unknown form %s" % form)
 
 
@@ -132,6 +133,10 @@ func _birch() -> void:
 		var reach := 11.0 * (1.15 - t) + 5.0
 		var end := at + Vector3(cos(a) * reach, 7.0 + r(20 + i) * 4.0, sin(a) * reach)
 		vol.fill_taper(at, end, 1.2, 0.7, g["bark"], sd + i)
+		if num("bare", 0.0) > 0.5:
+			for w in 3:
+				vol.fill_taper(at.lerp(end, 0.6 + 0.2 * w), end + Vector3(cos(a + w - 1.0) * 6.0, 5.0 + w * 2.0, sin(a + w - 1.0) * 6.0), 0.8, 0.5, g["bark"], sd + i * 9 + w)
+			continue
 		# An airy crown: a few small rough clusters per branch, never one ball.
 		for k in 3:
 			var cc := at.lerp(end, 0.55 + 0.25 * k) + Vector3((r(30 + i * 5 + k) - 0.5) * 6.0, 2.0 + k * 2.0, (r(40 + i * 5 + k) - 0.5) * 6.0)
@@ -783,6 +788,17 @@ func _cap(cap: PackedInt32Array, frac: float) -> void:
 
 
 ## Rounded stones, banded by height when `bands` (sandstone), with a cap and ferns between them.
+## A trunk on the ground, a bough or two still on it.
+func _log() -> void:
+	var half := num("length", 2.7) * 8.0
+	var rad := num("girth", 0.24) * 16.0
+	var y := gy + rad * 0.8
+	vol.fill_taper(Vector3(c - half, y, c), Vector3(c + half, y, c), rad, rad * 0.65, g["bark"], sd)
+	for i in 2:
+		var from := Vector3(c + half * (0.1 + 0.5 * float(i)), y, c)
+		vol.fill_taper(from, from + Vector3(3.0, 6.0 + r(10 + i) * 4.0, (r(20 + i) - 0.5) * 12.0), 1.6, 1.0, g["bark"], sd + 3 + i)
+
+
 func _rounded() -> void:
 	var n := int(num("stones", 3))
 	var rad := num("r", 9)

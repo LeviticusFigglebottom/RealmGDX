@@ -627,7 +627,11 @@ func _signposts() -> void:
 			if spot != Vector2.INF:
 				break
 		if spot == Vector2.INF:
-			push_warning("roadside: no verge for the fingerpost at %s" % n)
+			spot = _spot_up_an_arm(p0, arms, radius)      # no corner is free: beside the first arm that has room, still in sight of the crossing
+		if spot == Vector2.INF:
+			var clear := float(_v("verge.hamlet_clear_m", 8.0))
+			if not places.values().any(func(pl: Dictionary) -> bool: return (pl["pos"] as Vector2).distance_to(p0) < float(pl["radius"]) + clear):
+				push_warning("roadside: no verge for the fingerpost at %s" % n)      # (a crossing in a village's own ground wants none)
 			continue
 		# Its kingdom: the place nearest the node by road.
 		var kb := ""
@@ -651,6 +655,19 @@ func _signposts() -> void:
 			"realm": places[kb]["realm"] if kb != "" else "", "radius": radius, "arms": arm_recs,
 			"prefab": "post|%s|%s" % [cs.get("post", "oak"), cs.get("cap", "none")], "arm_prefab": "arm|%s" % cs.get("arm", "plank"),
 			"text": "", "source": "rule"})
+
+
+## A place for a fingerpost beside one of the roads that meet at `p0`, as near the crossing as there is room, INF when none has.
+func _spot_up_an_arm(p0: Vector2, arms: Array, radius: float) -> Vector2:
+	for m in range(5, 19):
+		for a: Dictionary in arms:
+			var dir: Vector2 = (a["dir"] as Vector2).normalized()
+			var off := float(road_rec[String(a["road"])]["half_width"]) + float(_v("signposts.verge_m", 1.4)) + radius
+			for side: float in [1.0, -1.0]:
+				var p := (p0 + dir * float(m) + Vector2(-dir.y, dir.x) * side * off).snapped(Vector2(1.0 / 16.0, 1.0 / 16.0))
+				if spot_refusal(p, radius) == "":
+					return p
+	return Vector2.INF
 
 
 # ------------------------------------------------------------------ graves, cairns, carts
@@ -830,11 +847,12 @@ func build_block(r: Rect2, ground: Callable, visuals: bool, mat: Material, glow_
 		var y := stand_y(ground, p, float(it["radius"]))
 		var fc: Vector2 = it["face"]
 		var xf := Transform3D(Basis(Vector3.UP, atan2(fc.x, fc.y)), Vector3(p.x, y, p.y))
-		var pf: Dictionary = kit.prefab(String(it["prefab"]))
+		var pf: Dictionary = kit.prefab(String(it["prefab"]), visuals)
 		if pf.is_empty():
 			continue
 		if visuals:
-			batch.add_mesh(pf["mesh"], xf)
+			for sf: Array in pf["surfaces"]:
+				batch.add_arrays(sf[0] as Array, xf, bool(sf[1]))
 		faces.append_array(xf * (pf["col"] as PackedVector3Array))
 		match String(it["kind"]):
 			"milestone":
@@ -842,14 +860,15 @@ func build_block(r: Rect2, ground: Callable, visuals: bool, mat: Material, glow_
 					var fp: Vector3 = pf.get("face", Vector3(0, 0.6, 0.15))
 					labels.append(_label(String(it["text"]), xf * fp, xf.basis, float(_v("milestones.label_range_m", 22.0)), 0.0022, Color("#2a2018"), Color("#d8ccb0", 0.0)))
 			"signpost":
-				var arm: Dictionary = kit.prefab(String(it["arm_prefab"]))
+				var arm: Dictionary = kit.prefab(String(it["arm_prefab"]), visuals)
 				var k := 0
 				for a: Dictionary in it["arms"]:
 					var d: Vector2 = a["dir"]
 					var hy := y + float(Props.ARM_TOP - k * Props.ARM_STEP) / 16.0 - float(arm.get("mid_y", 0.12))
 					var axf := Transform3D(Basis(Vector3.UP, atan2(-d.y, d.x)), Vector3(p.x, hy, p.y))
 					if visuals:
-						batch.add_mesh(arm["mesh"], axf)
+						for af: Array in arm["surfaces"]:
+							batch.add_arrays(af[0] as Array, axf, bool(af[1]))
 						var mid := axf * Vector3(float(Props.ARM_FROM + Props.ARM_LEN / 2) / 16.0, float(arm.get("mid_y", 0.12)), 0.0)
 						var range_m := float(_v("signposts.label_range_m", 30.0))
 						for side: float in [1.0, -1.0]:

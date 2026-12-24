@@ -56,6 +56,8 @@ func _frames(n: int) -> void:
 	for _i in n:
 		if _peace:
 			_hold_foes()
+		elif lv != null and lv.player_actor != null and lv.player_actor.vitals != null:
+			lv.player_actor.vitals.hp = lv.player_actor.vitals.max_hp      # (these tests prove what the key does, not that he lives)
 		await physics_frame
 
 
@@ -215,7 +217,7 @@ func _enter(e: Dictionary) -> bool:
 	vw.teleport_player(lv.player_actor, Vector3(m.x - to_arch.x * 0.5, vw.ground_y_at(m.x, m.y) + 0.4, m.y - to_arch.y * 0.5))
 	var t0 := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < WAIT_MS and vw.is_held(lv.player_actor):
-		await physics_frame
+		await _frames(1)
 	await _frames(20)
 	lv.player_actor.face_yaw = atan2(to_arch.x, to_arch.y)
 	lv.player_actor.rotation.y = lv.player_actor.face_yaw
@@ -257,7 +259,13 @@ func _go_to_level(slot: int, want: int) -> bool:
 func _descended() -> void:
 	var t0 := Time.get_ticks_msec()
 	while SiteDescent.is_waiting(lv) and Time.get_ticks_msec() - t0 < 180000:
-		await physics_frame
+		await _frames(1)
+
+
+## True when one of the lines shown says what the hoard was (SiteLoot's own words for a find).
+static func hoard_told(lines: Array) -> bool:
+	var took := SiteLootCatalog.get_default().text("took").get_slice("{list}", 0).strip_edges()
+	return took != "" and lines.any(func(l: String) -> bool: return l.contains(took) and not l.contains(" falls. "))
 
 
 func _live(slot: int) -> DbBossLive:
@@ -272,7 +280,7 @@ func _learn(slot: int, live: DbBossLive) -> String:
 			continue
 		vw.teleport_player(lv.player_actor, at[pid] as Vector3)
 		await _frames(3)
-		var prompt := lv.site_dungeon_prompt()
+		var prompt := lv.hud.prompt_text() if lv.hud.is_prompt_visible() else ""      # what the player reads, not what the scene knows
 		lv.action_context_interact()
 		await _frames(2)
 		print("     %s: \"%s\"" % [prompt, live.lines.back() if not live.lines.is_empty() else ""])
@@ -393,6 +401,16 @@ func _fight_site(e: Dictionary) -> void:
 	var named_ok := not bool(c.named) or lv.session.deed_history.any(func(h: Dictionary) -> bool: return String(h.get("deed_kind", "")) == "site_dungeon_boss_named_slain" and String(h.get("boss_name", "")) == String(c.name))
 	_ok(not bool(rec.alive) and int(st.boss_slain) == 1 and named_ok and live.finished and live.lines.has(DbBossBook.line(live.card, "slain")),
 		"BE5 %s falls: slain in the save, %s, \"%s\"" % [String(c.name), "named in the deed history" if bool(c.named) else "unnamed", DbBossBook.line(live.card, "slain")])
+	# BE5b: what he kept goes into the pack with his fall, and the player is told
+	var told: Array[String] = []
+	var hook: Callable = lv.hud.shown_hook
+	lv.hud.shown_hook = func(t: String) -> void: told.append(t)
+	var t_tell := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t_tell < 30000 and not hoard_told(told):
+		await process_frame
+	lv.hud.shown_hook = hook
+	_ok(hoard_told(told), "BE5 what he kept is told on the screen: \"%s\"" % (told.back() if not told.is_empty() else ""))
+	_ok(not hoard_told(["The bandit falls. You take: Old Weapon."]), "planted: a dweller's pockets are not taken for the hoard")
 	# the one boss engine (BossEncounterSim) has it: defeated under its own name, its deed, its relic in the ledger
 	var sim: BossEncounterSim = lv.session.boss_sim
 	var simb := {}
@@ -452,7 +470,7 @@ func _leave_dungeon() -> void:
 	lv.action_context_interact()
 	var t0 := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < WAIT_MS and (vw.is_held(lv.player_actor) or lv._in_dungeon):
-		await physics_frame
+		await _frames(1)
 	await _frames(10)
 
 
@@ -479,7 +497,11 @@ func _end_site(e: Dictionary) -> void:
 	var coin0 := DbBossEnd.purse(lv.session, lv.local_slot)
 	vw.teleport_player(lv.player_actor, pts[pid] as Vector3)
 	await _frames(3)
-	var prompt := lv.site_dungeon_prompt()
+	var prompt := lv.hud.prompt_text() if lv.hud.is_prompt_visible() else ""      # what the player reads, not what the scene knows
+	if prompt == "":
+		var h := lv.player_actor.global_position
+		print("     no prompt: he is at %s, %.2f m from the point (slot %d, hp %.0f, held %s, finished %s, points %s), boss at %s, last beaten: %s" % [h, h.distance_to(pts[pid] as Vector3), lv.site_dungeon_slot_here(),
+			lv.player_actor.vitals.hp, vw.is_held(lv.player_actor), live.finished, str(live.use_points()), str(live.best.cell_to_world(live.boss_rec().cell)) if not live.boss_rec().is_empty() else "none", str(lv.last_defeat).left(300)])
 	lv.action_context_interact()
 	await _frames(3)
 	var save := SiteDungeonSave.of(lv.session)

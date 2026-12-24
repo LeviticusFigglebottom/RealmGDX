@@ -108,6 +108,23 @@
           "lunge_m": 1.1, "lunge_cool_s": 1.3, "behind_mult": 1.8,
           "pack_doc": "A pack that fights fair until the hero is greedy. pack_tokens of them may wind up at once (pack_stagger_s apart; none starts for pack_gap_s after a blow), the rest circle at flank_m to the edge of his guard, and each can lunge in from lunge_m beyond its reach. None begins a blow from outside the arc a guard covers. But a hero who strikes greed_swings times in a row without a guard, a dodge or a pause draws the others in: greed_tokens at once, from anywhere, and a blow from behind his shoulders does x behind_mult."}
       }
+    },
+    "vault": {
+      "doc": "The Sunken Vault's lodgers (game/scenes/dungeon/vault_bestiary.gd). A hearth drake is a cat-sized beast: the `drake` kind's 620 health is a dragon's. Its breath's warning is the archetype's own (1.4 s); `damage` is its bite, the breath x1.5.",
+      "species": {
+        "hearth_drake": {
+          "hp": 78.0,
+          "damage": 10.0,
+          "windup_s": 0.6,
+          "recover_s": 1.0,
+          "reel_s": 1.2,
+          "poise": 32.0,
+          "pace_mps": 1.3,
+          "breathes": true
+        },
+        "ice_wight": {"hp": 96.0, "damage": 11.0, "windup_s": 0.8, "recover_s": 1.1, "reel_s": 1.4, "poise": 44.0, "pace_mps": 1.6},
+        "storm_eel": {"hp": 52.0, "damage": 9.0, "windup_s": 0.65, "recover_s": 1.0, "reel_s": 1.2, "poise": 24.0, "pace_mps": 2.4}
+      }
     }
   }
 }

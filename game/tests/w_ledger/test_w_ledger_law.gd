@@ -135,6 +135,8 @@ func _rest() -> int:
 	await LJ.press(self, v, &"interact")
 	await LJ.answer_inn(self, v)
 	await _frames(3)
+	if tick() == t0:
+		print("  rest: he did not sleep: %s; card %s" % [v.hud._status_toast_lbl.text, str(LJ.card_ids(v))])
 	return tick() - t0
 
 
@@ -329,7 +331,10 @@ func _run() -> void:
 	# What he owes the law is not this test's: it is answered here by code.
 	if law().refuses_rest(slot):
 		law().answer_charges(slot, law().open_charges(slot))
-	await _rest()
+	if await _rest() == 0 and LJ.card_ids(v).has("arrest:pay"):      # the watch has just found him at the Flagon's door
+		law().answer_charges(slot, law().open_charges(slot))
+		await _clear_cards()
+		await _rest()
 	var w11 := wares()
 	var c11 := purse()
 	var st11 := await _manned_stall(func(r: Dictionary) -> float: return 100.0 - float(_near(r, 10.0)))

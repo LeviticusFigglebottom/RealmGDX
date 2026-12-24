@@ -560,6 +560,7 @@ static func near_reasons(settlement: Dictionary, history: Array) -> Array:
 static func _add(out: Dictionary, rec: Dictionary, slot: int, knobs: Dictionary, near: Dictionary) -> void:
 	var sid := String(rec.site_id)
 	var plan := SiteDungeonPlanner.plan(rec, knobs)
+	SiteOwn.deal(plan, out.get_or_add("own_dealt", {}) as Dictionary)
 	(out.plans_by_site_id as Dictionary)[sid] = plan
 	(out.slots_by_site_id as Dictionary)[sid] = slot
 	(out.near_by_site_id as Dictionary)[sid] = near

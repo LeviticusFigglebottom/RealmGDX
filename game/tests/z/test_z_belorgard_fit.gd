@@ -5,7 +5,8 @@ extends SceneTree
 ## HUD prompt both use, so every lane's station, table, post, door and notice is in it). Then:
 ##   FIT1  no two use points of different systems share a spot (closer than SAME_SPOT_M): one press, one meaning;
 ##   FIT2  nothing of another system stands on a waystone's step (WAYSTONE_CLEAR_M) or a door's step (DOOR_CLEAR_M),
-##         except the door's own use (the Flagon's door, a house for sale at its own door: ALLOWED_AT_DOOR);
+##         except the door's own use (the Flagon's door, a house for sale at its own door: ALLOWED_AT_DOOR;
+##         a home's knock at that home's own door: own_door);
 ##   FIT3  the market square is not crowded: use points of different systems within SQUARE_R_M of the market cross
 ##         keep PRESS_APART_M from each other, so standing at one never offers the other;
 ##   FIT4  where the player stands, at most two systems compete for the key (counted over the grid), and the
@@ -17,7 +18,7 @@ extends SceneTree
 ##         spot where E acts with no words on the HUD (silent 0; the old Flagon / smithy / barrow uses reached 6-8 m
 ##         with words at 3 m: 208 / 36 / 108 spots). Planted: the old reach back (planted_old_reach) is caught as
 ##         silent spots, and an act other than the words' is caught as a contradiction;
-##   FIT5  planted faults: a probe station dropped on a waystone, on the Flagon's door and on an existing stall is
+##   FIT5  planted faults: a probe station dropped on a waystone, on the Flagon's door (and another house's knock there) and on an existing stall is
 ##         caught by FIT1 and FIT2 (the checks run on the gathered list plus the planted points).
 ## Prints every use point by system (the photo list's source) and every near pair it tolerated.
 ##
@@ -163,7 +164,7 @@ func _run() -> void:
 					silent[use_name(u)] = int(silent.get(use_name(u), 0)) + 1
 					if not silent_eg.has(use_name(u)):
 						silent_eg[use_name(u)] = "(%.1f,%.1f) h%.1f" % [x, z, h]
-				elif said != "" and planted_words.is_empty() and not said.contains("Descend into"):
+				elif said != "" and planted_words.is_empty() and not said.contains("Go down into"):
 					planted_words = said
 				if said == "":
 					v.planted_old_reach = true
@@ -225,7 +226,7 @@ func _run() -> void:
 	_gate("FIT6", double.is_empty(), "one press, one owner: no spot where two key readers both answer", "%d pairs" % double.size())
 	print("   E acts with no words on the HUD (grid spots): %s e.g. %s" % [str(silent), str(silent_eg)])
 	print("   planted (the old reach back): E would act with no words at %s" % str(planted_silent))
-	var caught8 := words_contradict(planted_words, "[@interact] Descend into Hollowbone Barrow")   # planted: E takes the stair where the HUD named another act
+	var caught8 := words_contradict(planted_words, "[@interact] Go down into Hollowbone Barrow")   # planted: E takes the stair where the HUD named another act
 	var caught8s := not planted_silent.is_empty()
 	_gate("FIT8", words_wrong_n == 0 and silent.is_empty() and caught8 and caught8s,
 		"E does what the HUD's words say: %d contradictions, %d silent spots (planted: '%s' vs the barrow caught=%s, the old reach caught=%s)"
@@ -257,11 +258,13 @@ func _run() -> void:
 		planted["probe:stone"] = {"sys": "probe", "pos": (stones[0] as Vector2) + Vector2(0.5, 0.0), "hours": [8.0]}
 	if flagon != Vector2.INF:
 		planted["probe:door"] = {"sys": "probe", "pos": flagon + Vector2(0.4, 0.0), "hours": [8.0]}
+	if flagon != Vector2.INF:
+		planted["home_knock:elsewhere"] = {"sys": "life:home_visits", "pos": flagon + Vector2(0.4, 0.0), "hours": [8.0]}
 	if any_id != "":
 		planted["probe:stall"] = {"sys": "probe", "pos": (points[any_id]["pos"] as Vector2) + Vector2(0.3, 0.0), "hours": points[any_id]["hours"]}
 	var pr2 := audit(planted, stones, doors)
 	var caught_stone := (pr2["blocked"] as Array).any(func(s: String) -> bool: return s.contains("probe:stone"))
-	var caught_door := flagon == Vector2.INF or (pr2["blocked"] as Array).any(func(s: String) -> bool: return s.contains("probe:door"))
+	var caught_door := flagon == Vector2.INF or (pr2["blocked"] as Array).any(func(s: String) -> bool: return s.contains("probe:door")) and (pr2["blocked"] as Array).any(func(s: String) -> bool: return s.contains("home_knock:elsewhere"))
 	var caught_stall := any_id == "" or (pr2["same_spot"] as Array).any(func(s: String) -> bool: return s.contains("probe:stall"))
 	_gate("FIT5", not stones.is_empty() and caught_stone and caught_door and caught_stall,
 		"planted faults: a probe on a waystone, on the Flagon's door and on a stall are caught",
@@ -305,6 +308,14 @@ static func side_answers(v: LivingValley) -> Array:
 	return out
 
 
+## A home's knock and its way out (HomeVisits) belong on the step of that home's own door, and on no other.
+static func own_door(id: String, door: String) -> bool:
+	for pre: String in ["home_knock:", "home_out:"]:
+		if id.begins_with(pre):
+			return door == id.trim_prefix(pre) or door == "village_" + id.trim_prefix(pre)
+	return false
+
+
 ## The checks on a gathered list: {same_spot, blocked, square, tolerated} of human-readable lines.
 static func audit(points: Dictionary, stones: Array, doors: Array) -> Dictionary:
 	var same: Array = []
@@ -346,7 +357,7 @@ static func audit(points: Dictionary, stones: Array, doors: Array) -> Dictionary
 			continue
 		for dr: Dictionary in doors:
 			var d := (p["pos"] as Vector2).distance_to(dr["pos"])
-			if d < DOOR_CLEAR_M:
+			if d < DOOR_CLEAR_M and not own_door(id, String(dr["name"])):
 				blocked.append("%s on %s's door step (%.2f m)" % [id, String(dr["name"]), d])
 	return {"same_spot": same, "blocked": blocked, "square": square, "tolerated": tolerated}
 

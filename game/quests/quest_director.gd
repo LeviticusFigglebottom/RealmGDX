@@ -1209,6 +1209,12 @@ func deed_kill_bandit_captain(chronicle: Object, player_slot: int, settlement_id
 	return submit_deed_for_slot(chronicle, player_slot, "DEED_KILL_BANDIT_CAPTAIN", params, quest_log)
 
 
+## The den that hunts round the settlement is emptied (chronicle/src/lairs.cpp): it is empty in the history too, and the
+## need that names its beasts is answered.
+func deed_clear_lair(chronicle: Object, player_slot: int, settlement_id: int, quest_log: _PlayerQuestLog = null) -> Dictionary:
+	return submit_deed_for_slot(chronicle, player_slot, "DEED_CLEAR_LAIR", {"place": settlement_id}, quest_log)
+
+
 func deed_mediate_feud(chronicle: Object, player_slot: int, settlement_id: int, sit_id: int = 0, quest_log: _PlayerQuestLog = null) -> Dictionary:
 	var params := {"place": settlement_id}
 	if sit_id != 0:
@@ -1233,7 +1239,7 @@ func deed_rescue_missing(chronicle: Object, player_slot: int, settlement_id: int
 # ------------------------------------------------------------------ SaveGame Envelope Persistence (QDIR)
 ## Lossless `$i64` JSON-safe Dictionary for full QuestDirector state (ZERO var_to_bytes / store_var).
 func to_save_dict() -> Dictionary:
-	return _Rng.encode_json_safe(_build_raw_save_dict(true), false)
+	return _held_save_dict(true) if _Rng.holding() else _Rng.encode_json_safe(_build_raw_save_dict(true), false)
 
 
 ## Restores QuestDirector from a `to_save_dict()` payload (no-op on error; see `from_save_dict_checked`).
@@ -1247,7 +1253,7 @@ func from_save_dict_checked(data_in: Variant) -> Dictionary:
 
 ## `GameSession` `QDIR` section 255 (shared world-side QuestDirector state).
 func save_shared_dict() -> Dictionary:
-	return _Rng.encode_json_safe(_build_raw_save_dict(false), false)
+	return _held_save_dict(false) if _Rng.holding() else _Rng.encode_json_safe(_build_raw_save_dict(false), false)
 
 
 func load_shared_dict(d: Variant) -> Dictionary:
@@ -1294,36 +1300,55 @@ func _build_raw_save_dict(include_slots: bool) -> Dictionary:
 	var q_out: Dictionary = {}
 	for qid: String in _sorted_quest_ids():
 		var q: Dictionary = (_quests[qid] as Dictionary).duplicate(true)
-		q["situation_id"] = int(q.get("situation_id", 0))
-		q["settlement_id"] = int(q.get("settlement_id", 0))
-		q["giver_id"] = int(q.get("giver_id", 0))
-		q["event"] = int(q.get("event", 0))
-		q["close_event"] = int(q.get("close_event", 0))
-		var sub_ints: Array = []
-		for sid_v in q.get("subject_ids", []):
-			sub_ints.append(int(sid_v))
-		q["subject_ids"] = sub_ints
-		var we_out: Array = []
-		for wev in q.get("why_events", []):
-			if wev is Dictionary:
-				var wd: Dictionary = (wev as Dictionary).duplicate(true)
-				wd["id"] = int(wd.get("id", 0))
-				wd["place"] = int(wd.get("place", 0))
-				wd["kind_token"] = String(wd.get("kind_token", ""))
-				var c_ints: Array = []
-				for cv in wd.get("causes", []):
-					c_ints.append(int(cv))
-				wd["causes"] = c_ints
-				we_out.append(wd)
-		q["why_events"] = we_out
-		q["closed_tick"] = int(q.get("closed_tick", -1))
-		q["resolved_by_slot"] = int(q.get("resolved_by_slot", -1))
-		if q.has(BASE_REWARD_PAYOUT_KEY):
-			q[BASE_REWARD_PAYOUT_KEY] = int(q[BASE_REWARD_PAYOUT_KEY])
-		if q.has(REWARD_PAYOUT_KEY):
-			q[REWARD_PAYOUT_KEY] = int(q[REWARD_PAYOUT_KEY])
+		_saved_form(q)
 		q_out[qid] = q
+	return _around_quests(q_out, include_slots)
 
+
+## A quest's numbers and lists as they are saved. Also run by whoever writes a save behind play, on a worker: all typed.
+static func _saved_form(q: Dictionary) -> void:
+	q["situation_id"] = int(q.get("situation_id", 0))
+	q["settlement_id"] = int(q.get("settlement_id", 0))
+	q["giver_id"] = int(q.get("giver_id", 0))
+	q["event"] = int(q.get("event", 0))
+	q["close_event"] = int(q.get("close_event", 0))
+	var sub_ints: Array = []
+	for sid_v in q.get("subject_ids", []):
+		sub_ints.append(int(sid_v))
+	q["subject_ids"] = sub_ints
+	var we_out: Array = []
+	for wev in q.get("why_events", []):
+		if wev is Dictionary:
+			var wd: Dictionary = (wev as Dictionary).duplicate(true)
+			wd["id"] = int(wd.get("id", 0))
+			wd["place"] = int(wd.get("place", 0))
+			wd["kind_token"] = String(wd.get("kind_token", ""))
+			var c_ints: Array = []
+			for cv in wd.get("causes", []):
+				c_ints.append(int(cv))
+			wd["causes"] = c_ints
+			we_out.append(wd)
+	q["why_events"] = we_out
+	q["closed_tick"] = int(q.get("closed_tick", -1))
+	q["resolved_by_slot"] = int(q.get("resolved_by_slot", -1))
+	if q.has(BASE_REWARD_PAYOUT_KEY):
+		q[BASE_REWARD_PAYOUT_KEY] = int(q[BASE_REWARD_PAYOUT_KEY])
+	if q.has(REWARD_PAYOUT_KEY):
+		q[REWARD_PAYOUT_KEY] = int(q[REWARD_PAYOUT_KEY])
+
+
+## P1 perf: the same while a save is taken: the quests copied in one piece, put in their saved form where they are written.
+func _held_save_dict(include_slots: bool) -> Dictionary:
+	return _Rng.hold(_around_quests(_quests.duplicate(true), include_slots), QuestDirector._saved_forms)
+
+
+static func _saved_forms(d: Dictionary) -> void:
+	var quests: Dictionary = d["quests"]
+	for q: Dictionary in quests.values():
+		_saved_form(q)
+
+
+func _around_quests(q_out: Dictionary, include_slots: bool) -> Dictionary:
 	var out := {
 		"format": "realm-m4-quest-director",
 		"schema_version": SCHEMA_VERSION,

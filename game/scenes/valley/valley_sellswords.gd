@@ -22,6 +22,7 @@ var caption_log: Array = []
 var event_log: Array = []           # {slot, event, company, line, deed}
 var camp: Node3D = null
 var captain: EncounterActor = null
+var _pitched := false                 # the camp stands on the ground of today
 var _camp_company := ""
 var _card: InteractionCardPresenter = null
 var _card_slot := 0
@@ -119,16 +120,26 @@ func tick(dt: float) -> void:
 	_sync_prompt()              # every frame: the words never lag the key (ValleyKeyGate.put_words)
 
 
+## Another ground under the camp (ValleyWorld.ground_is_another): it is pitched again.
+func _on_ground() -> void:
+	_pitched = false
+
+
 func _sync_camp() -> void:
+	var w := host.get(&"world") as ValleyWorld if host != null else null
+	if w != null and not w.ground_is_another.is_connected(_on_ground):
+		w.ground_is_another.connect(_on_ground)
 	var co := company()
 	var cid := String(co.get("id", ""))
-	if cid == _camp_company and camp != null:
+	if cid == _camp_company and camp != null and _pitched:
 		return
 	if camp != null:
+		remove_child(camp)               # (its name is free for the next)
 		camp.queue_free()
 		camp = null
 		captain = null
 	_camp_company = cid
+	_pitched = true
 	if cid == "" or host == null:
 		return
 	camp = Node3D.new()
@@ -150,6 +161,7 @@ func _sync_camp() -> void:
 	var bp := at - fwd * 1.5 + side * 2.2
 	bp.y = _ground(bp.x, bp.z, at.y)
 	ValleySiegeProps.camp_banner(camp, bp, face, Color(float(rgb[0]), float(rgb[1]), float(rgb[2])), "CompanyBanner")
+	CampGround.under(camp, w)
 	var kit: Dictionary = co.get("kit", {})
 	captain = ValleySiegeProps.figure(camp, "SellswordCaptain", absi(hash(cid)) % 100000 + 17, String(kit.get("gear_kit", "sergeant")),
 		String(kit.get("archetype", "arming_sword")), "steel", String(kit.get("shield", "")), at, face)

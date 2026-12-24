@@ -72,6 +72,21 @@ func at(x: float, z: float) -> Vector2:
 	return out / tot if tot > 0.0 else Vector2.ZERO
 
 
+## How far from the middle of the stream a point lies, in half widths of the course nearest by that measure: 0 the middle, 1 the
+## edge; 9 where no course reaches.
+func aside(x: float, z: float) -> float:
+	var out := 9.0
+	var l: Variant = _grid.get(Vector2i(int(floor(x / CELL)), int(floor(z / CELL))))
+	if typeof(l) == TYPE_NIL:
+		return out
+	var p := Vector2(x, z)
+	for k: int in (l as PackedInt32Array):
+		var ab := _b[k] - _a[k]
+		var t := clampf((p - _a[k]).dot(ab) / ab.length_squared(), 0.0, 1.0)
+		out = minf(out, p.distance_to(_a[k] + ab * t) / lerpf(_hw[k], _hwb[k], t))
+	return out
+
+
 ## How much of a beach the shore is at a point, 0..1: all of it by still water, the inside of a bend where the stream lays its
 ## sand down, none along a straight reach or an outer bank.
 func beach_at(x: float, z: float) -> float:

@@ -46,6 +46,7 @@ const STATION_STATE_TAG := 0x6B00000000000000
 const DECREES_OPEN := "realm_decrees"
 const DECREES_BACK := "decrees_back"
 const WAR_STANDS := "war_stands"         # cloud U: "How does the war stand?" (WarStands), on a card of the campaign's
+const ENVOYS_OPEN := "envoys"           # cloud U: gifts and pacts (EnvoyDesk), on a card of the campaign's
 const DECREE_PREFIX := "decree_"
 ## Plots against the ruler (PlotDesk, SIM_CONTRACT §20.12): a third page of choices at the map-table.
 const PLOTS_OPEN := "realm_plots"
@@ -1747,12 +1748,15 @@ func _ensure_modal_built() -> void:
 func _on_card_choice(choice_id: String) -> void:
 	if not is_modal_open() or not _by_id.has(_active_station_id):
 		return
-	if choice_id == WAR_STANDS:
+	if choice_id == WAR_STANDS or choice_id == ENVOYS_OPEN:
 		var asked := _active_slot_id
 		close_station(true)
 		var wc: Node = get_parent().get_node_or_null(ValleyWarCampaign.NODE_NAME)
 		if wc is ValleyWarCampaign:
-			(wc as ValleyWarCampaign).show_stands(asked)
+			if choice_id == WAR_STANDS:
+				(wc as ValleyWarCampaign).show_stands(asked)
+			else:
+				(wc as ValleyWarCampaign).show_envoys(asked)
 		return
 	if choice_id == DECREES_OPEN or choice_id == DECREES_BACK:   # P5: the map-table's realm decrees page
 		ensure_slot_initialized(_active_slot_id)["decree_mode"] = choice_id == DECREES_OPEN
@@ -1964,6 +1968,8 @@ func _refresh_modal() -> void:
 		if desk != null:
 			choices.append({"id": DECREES_OPEN, "text": "Realm decrees", "hint": "Taxes, peace and war, the levy, the walls", "enabled": true})
 			choices.append({"id": WAR_STANDS, "text": ValleyWarCampaign.words("stands.choice"), "hint": ValleyWarCampaign.words("stands.choice_hint"), "enabled": true})
+			if desk.is_ruler(_active_slot_id):
+				choices.append({"id": ENVOYS_OPEN, "text": ValleyWarCampaign.words("envoys.choice"), "hint": ValleyWarCampaign.words("envoys.choice_hint"), "enabled": true})
 		if pdesk != null:
 			var ruler := pdesk.is_ruler(_active_slot_id)
 			choices.append({"id": PLOTS_OPEN, "text": pdesk.text("plot.page.open.ruler" if ruler else "plot.page.open"),
@@ -1984,7 +1990,7 @@ func _refresh_modal() -> void:
 	_presenter.present({
 		"title": String(spec["title"]),
 		"subtitle": ("%s, the village green" % place) if place != "" else String(spec["sim_label"]),
-		"body": (refusal if refusal != "" else "Your word goes out under the seal. Each decree holds for its season at its price; several may hold together, one of each kind.") if desk != null and bool(slot_rec.get("decree_mode", false)) else (String(spec["motto"]) if not leads_nobody else ScreenWords.w("screen.council_table.nobody")),
+		"body": (refusal if refusal != "" else "Your word goes out under the seal. Each decree holds for its season at its price; several may hold together, one of each kind.") if desk != null and bool(slot_rec.get("decree_mode", false)) else (String(spec["motto"]) if not leads_nobody else ScreenWords.w("screen.council_table.ruler" if desk != null and desk.is_ruler(_active_slot_id) else "screen.council_table.nobody")),
 		"facts": facts,
 		"notice": notice,
 		"choices": choices,
@@ -2056,6 +2062,8 @@ func export_state_dict() -> Dictionary:
 func import_state_dict(d: Dictionary) -> Dictionary:
 	if not (d is Dictionary):
 		return {"ok": false, "error": "state_not_dict"}
+	if d.get("state_tag_i64") is int:       # the loader has decoded the whole save already (SP's S25): its big numbers stand bare
+		d = RealmRng.encode_json_safe(d, true) as Dictionary
 	var outer_only: Dictionary = {}
 	for k: Variant in d.keys():
 		if String(k) != "sub_sims":

@@ -1,19 +1,22 @@
 extends SceneTree
 ## The plants, trees and set pieces by themselves under the valley's kind of sun, for judging shapes and colours before
 ## walking to them. Needs a window.
-##   godot --path game --script res://world/nature/tools/nature_studio.gd -- out=<dir> [rows=plants,trees,under,pieces]
-##     [only=a,b] [season=0..4, its fraction how far through it] [hour=low]
+##   godot --path game --script res://world/nature/tools/nature_studio.gd -- out=<dir> [rows=plants,trees,under,pieces,cave] [dress=sand|red|ash|white]
+##     [only=a,b] [season=0..4, its fraction how far through it] [hour=low] [snow=0..1, as much as lies at their feet]
 
 const Plants := preload("res://world/nature/plant_meshes.gd")
+const Cave := preload("res://world/nature/cave_plants.gd")
 const Pieces := preload("res://world/nature/nature_pieces.gd")
 const FloraSet := preload("res://world/foliage/biome_flora_set.gd")
 const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
 
 var _out := ""
+var _dress := ""                       # pieces as a land wears them: dress=sand|red|ash|white
 var _rows: PackedStringArray = ["plants", "under", "trees", "pieces"]
 var _only: PackedStringArray = []
 var _season := 0.0
 var _low := false
+var _snow := 0.0
 
 
 func _initialize() -> void:
@@ -23,8 +26,10 @@ func _initialize() -> void:
 			"out": _out = a.substr(4)
 			"rows": _rows = v.split(",", false)
 			"only": _only = v.split(",", false)
+			"dress": _dress = v
 			"season": _season = float(v)
 			"hour": _low = v == "low"
+			"snow": _snow = float(v)
 	DirAccess.make_dir_recursive_absolute(_out)
 	_run.call_deferred()
 
@@ -69,6 +74,20 @@ func _run() -> void:
 	var tmat := ShaderMaterial.new()
 	tmat.shader = load("res://shaders/nature_tree.gdshader")
 	tmat.set_shader_parameter(&"year", GroundCarpet.year_of(int(_season), fposmod(_season, 1.0)))
+	if _snow > 0.0:                                          # one snowy land under everything (RegionBiomeLook's tables, by hand)
+		var pal := Image.create(152, 1, false, Image.FORMAT_RGBAF)
+		pal.set_pixel(0, 0, Color(1, 1, 1, 2.0))
+		pal.set_pixel(145, 0, Color("#eef0f4").srgb_to_linear())
+		pal.set_pixel(146, 0, Color(1.0 - 2.0 * _snow, 1.0, 1.0, 0.0))
+		pal.set_pixel(147, 0, Color(1, 1, 1, 1))
+		var map := Image.create(1, 1, false, Image.FORMAT_RGBA8)
+		map.set_pixel(0, 0, Color(0, 0, 0, 0))
+		tmat.set_shader_parameter(&"region_look", true)
+		tmat.set_shader_parameter(&"snowy", true)
+		tmat.set_shader_parameter(&"look_map", ImageTexture.create_from_image(map))
+		tmat.set_shader_parameter(&"look_pal", ImageTexture.create_from_image(pal))
+		tmat.set_shader_parameter(&"look_rect", Vector4(-500, -500, 1000, 1))
+		fm.albedo_color = Color("#8a9284").lerp(Color("#eef0f4"), _snow)
 	var gmat := ShaderMaterial.new()
 	gmat.shader = load("res://shaders/voxel_glow.gdshader")
 	for row: String in _rows:
@@ -91,10 +110,19 @@ func _run() -> void:
 			"pieces":
 				names = Pieces.KINDS
 				step = 17.0
+			"cave":                                         # as a cave shows them: no sun, a torch in the room, their own small lights
+				names = Cave.kinds()
+				step = 3.4
+				sun.visible = false
+				env.environment.background_color = Color("#0b0d12")
+				env.environment.ambient_light_energy = 0.16
+				fm.albedo_color = Color("#4c4a48")
 		names = names.filter(_wanted)
 		var per := 8 if row != "pieces" else 3
 		if row == "trees":
 			per = 6
+		elif row == "cave":
+			per = 5
 		var page := 0
 		while page * per < names.size():
 			var holder := Node3D.new()
@@ -118,8 +146,10 @@ func _run() -> void:
 						var mi := MultiMeshInstance3D.new()
 						mi.multimesh = mm
 						holder.add_child(mi)
+				elif row == "cave":
+					_cave(holder, nm, Vector3(x, 0, 0))
 				elif row == "pieces":
-					var r := Pieces.make(nm, 77 + i)
+					var r := Pieces.make(nm, 77 + i, Pieces.NEAR, _dress)
 					_mesh(holder, r, tmat, gmat, Vector3(x, 0, 0), 1.0, 2.0)
 				else:
 					var sc := 1.36 if row == "trees" else 1.0
@@ -138,6 +168,15 @@ func _run() -> void:
 				"plants":
 					cam.position = Vector3(0, 1.5, 5.6)
 					cam.look_at(Vector3(0, 0.45, 0))
+				"cave":
+					var torch := OmniLight3D.new()
+					torch.position = Vector3(-3.0, 2.6, 5.0)
+					torch.light_color = Color("#ffb070")
+					torch.light_energy = 2.4
+					torch.omni_range = 16.0
+					holder.add_child(torch)
+					cam.position = Vector3(0, 3.0, 19.0 if page < 2 else 24.0)
+					cam.look_at(Vector3(0, 1.4 if page < 2 else 3.0, 0))
 				"under":
 					cam.position = Vector3(0, 4.0, 19.0)
 					cam.look_at(Vector3(0, 0.9, 0))
@@ -158,6 +197,32 @@ func _run() -> void:
 
 func _wanted(v: String) -> bool:
 	return _only.is_empty() or _only.has(v)
+
+
+## A plant of the caves with its light, beside a post as high as a man.
+func _cave(holder: Node3D, kind: String, at: Vector3) -> void:
+	var d := Cave.grow(kind, 0)
+	var am := ArrayMesh.new()
+	for side: Array in [[d["arrays"], false], [d["glow_arrays"], true]]:
+		if not (side[0] as Array).is_empty():
+			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, side[0])
+			am.surface_set_material(am.get_surface_count() - 1, Cave.material(side[1]))
+	var mi := MeshInstance3D.new()
+	mi.mesh = am
+	mi.position = at + (Vector3(0, 1.3, 0) if kind == Cave.WALL else Vector3.ZERO)
+	holder.add_child(mi)
+	if d["glow"] != Color.BLACK:
+		var l := OmniLight3D.new()
+		l.light_color = d["glow"]
+		l.light_energy = 0.7
+		l.omni_range = 4.0
+		l.position = at + Vector3(0, float(d["height_m"]) * 0.6, 0.7)
+		holder.add_child(l)
+	var post := MeshInstance3D.new()
+	post.mesh = BoxMesh.new()
+	(post.mesh as BoxMesh).size = Vector3(0.08, 1.8, 0.08)
+	post.position = at + Vector3(1.6, 0.9, 0)
+	holder.add_child(post)
 
 
 func _mesh(holder: Node3D, r: Dictionary, tmat: Material, gmat: Material, at: Vector3, s: float, like: float, kind := "") -> void:

@@ -24,6 +24,8 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -228,6 +230,8 @@
      "belorgard_residents.json",
      "combat_enemies.json",
      "example_pack_notes.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -595,8 +599,6 @@
        "cell x",
        "cell z"
       ],
-      "biome": "temperate_meadow",
-      "species_from": "data/biomes/temperate_meadow.json fauna",
       "bounds_m": 225,
       "keep_out": [
        {
@@ -1069,6 +1071,8 @@
      "belorgard_residents.json",
      "combat_enemies.json",
      "example_pack_notes.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -1436,8 +1440,6 @@
        "cell x",
        "cell z"
       ],
-      "biome": "temperate_meadow",
-      "species_from": "data/biomes/temperate_meadow.json fauna",
       "bounds_m": 225,
       "keep_out": [
        {
@@ -1910,6 +1912,8 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -2269,6 +2273,42 @@
        ]
       },
       {
+       "id": "outlaw_caster",
+       "name": "Hedge-caster",
+       "kind": "bandit",
+       "weapon": "spell_staff",
+       "behaviour": {
+        "keep_m": [
+         6.5,
+         13.0
+        ],
+        "casts": true,
+        "doc": "What he casts, what it costs him and when is data/magic/walked.json foes (game/magic/foe_caster.gd): the spell's own wind-up and recovery replace the row's, never shorter than 1.0 s."
+       },
+       "pattern": [
+        "cast"
+       ],
+       "attacks": [
+        {
+         "id": "cast",
+         "windup_s": 1.3,
+         "active_s": 0.1,
+         "recover_s": 1.1,
+         "token": "ranged",
+         "projectile": true,
+         "doc": "stance, growing light and sound at the hand; a stagger or one real blow breaks it"
+        },
+        {
+         "id": "strike",
+         "windup_s": 0.65,
+         "active_s": 0.15,
+         "recover_s": 0.8,
+         "token": "melee",
+         "doc": "the staff itself, when his Will is gone and the hero is on him"
+        }
+       ]
+      },
+      {
        "id": "duelist_ser_aldric",
        "name": "Ser Aldric of Belorgard",
        "kind": "duelist",
@@ -2289,8 +2329,23 @@
          "recover_s": 0.6,
          "token": "melee",
          "doc": "P3 fight design: the teacher's strike reads (0.55 -> 0.75 s wind-up) and his recovery is honest (0.52 -> 0.6 s)"
+        },
+        {
+         "id": "sweep",
+         "windup_s": 1.05,
+         "active_s": 0.22,
+         "recover_s": 0.95,
+         "token": "melee",
+         "arc": "wide",
+         "guard_break": true,
+         "doc": "the wide cut that no guard and no parry holds: every boss has one, and here it is met first, slow, from a man who says so"
         }
        ],
+       "every": {
+        "sweep": 3
+       },
+       "every_after_met": 4,
+       "every_doc": "each third blow of a bout is this one (the others go by the pattern), once the pupil has met every_after_met blows of it with guard, parry or a step: first the lesson, then the wide one",
        "feint": {
         "windup_s": 0.4,
         "real_attack": "strike",
@@ -2726,8 +2781,6 @@
        "cell x",
        "cell z"
       ],
-      "biome": "temperate_meadow",
-      "species_from": "data/biomes/temperate_meadow.json fauna",
       "bounds_m": 225,
       "keep_out": [
        {
@@ -2995,6 +3048,8 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -3135,6 +3190,8 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -3278,6 +3335,8 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -3430,7 +3489,7 @@
       }
      },
      "ride": {
-      "doc": "accel/brake: m/s per second; turn_accel: rad/s per second (the weight of a turn); slide: how fast the travel direction catches up the heading (1/s, lower drifts more). max_climb_deg: the steepest ground she walks up (cliffs refuse); max_drop_m: the most she steps down in one stride. wade_m: water this deep slows her to wade_speed; deep_m: water this deep she will not enter. road_bonus: speed multiplier on a road bed. gallop_after_s: sprint held this long at a canter breaks into a gallop. blown_below / blown_until: at 0 stamina she is blown and will not canter or gallop again until stamina is back to blown_until.",
+      "doc": "accel/brake: m/s per second; turn_accel: rad/s per second (the weight of a turn); slide: how fast the travel direction catches up the heading (1/s, lower drifts more). max_climb_deg: the steepest ground she walks up (cliffs refuse); max_drop_m: the most she steps down in one stride. wade_m: water this deep slows her to wade_speed; deep_m: water this deep she will not enter, but for a narrow river of the open country that is not in flood (weather_acts.json river), which she swims: swim_draft_m of her under water, at swim_speed, for swim_drain stamina a second, and goes in over a bank plunge_m higher than she steps down on land. road_bonus: speed multiplier on a road bed. gallop_after_s: sprint held this long at a canter breaks into a gallop. blown_below / blown_until: at 0 stamina she is blown and will not canter or gallop again until stamina is back to blown_until.",
       "accel": 2.6,
       "brake": 5.5,
       "coast": 1.6,
@@ -3443,6 +3502,10 @@
       "wade_m": 0.35,
       "wade_speed": 1.6,
       "deep_m": 1.1,
+      "swim_draft_m": 1.15,
+      "swim_speed": 1.4,
+      "swim_drain": 4.0,
+      "plunge_m": 0.7,
       "road_bonus": 1.15,
       "gallop_after_s": 1.2,
       "stamina_max": 100.0,
@@ -3948,8 +4011,6 @@
        "cell x",
        "cell z"
       ],
-      "biome": "temperate_meadow",
-      "species_from": "data/biomes/temperate_meadow.json fauna",
       "bounds_m": 225,
       "keep_out": [
        {
@@ -4239,6 +4300,8 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -4567,6 +4630,8 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -4667,6 +4732,8 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -4767,6 +4834,8 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -4954,7 +5023,9 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
      "hostile_strings_ok.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -5342,6 +5413,13 @@
         ]
        },
        "Kettle's on."
+      ],
+      "sheltering": [
+       "It'll blow over.",
+       "Stand in, there's room.",
+       "I'll wait it out here.",
+       "Listen to it come down.",
+       "Dry enough, this side."
       ],
       "home_doors": [
        "Tag! You're it!",
@@ -6506,6 +6584,12 @@
        "pose": "idle_look",
        "spread_m": 1.6
       },
+      "sheltering": {
+       "anchor": "home_door",
+       "eaves": true,
+       "pose": "idle_look",
+       "doc": "cloud WE: out of the wet, close under the house wall beside the door"
+      },
       "seated_home_door": {
        "anchor": "home_seat",
        "pose": "sit",
@@ -6833,7 +6917,7 @@
       }
      },
      "ride": {
-      "doc": "accel/brake: m/s per second; turn_accel: rad/s per second (the weight of a turn); slide: how fast the travel direction catches up the heading (1/s, lower drifts more). max_climb_deg: the steepest ground she walks up (cliffs refuse); max_drop_m: the most she steps down in one stride. wade_m: water this deep slows her to wade_speed; deep_m: water this deep she will not enter. road_bonus: speed multiplier on a road bed. gallop_after_s: sprint held this long at a canter breaks into a gallop. blown_below / blown_until: at 0 stamina she is blown and will not canter or gallop again until stamina is back to blown_until.",
+      "doc": "accel/brake: m/s per second; turn_accel: rad/s per second (the weight of a turn); slide: how fast the travel direction catches up the heading (1/s, lower drifts more). max_climb_deg: the steepest ground she walks up (cliffs refuse); max_drop_m: the most she steps down in one stride. wade_m: water this deep slows her to wade_speed; deep_m: water this deep she will not enter, but for a narrow river of the open country that is not in flood (weather_acts.json river), which she swims: swim_draft_m of her under water, at swim_speed, for swim_drain stamina a second, and goes in over a bank plunge_m higher than she steps down on land. road_bonus: speed multiplier on a road bed. gallop_after_s: sprint held this long at a canter breaks into a gallop. blown_below / blown_until: at 0 stamina she is blown and will not canter or gallop again until stamina is back to blown_until.",
       "accel": 2.6,
       "brake": 5.5,
       "coast": 1.6,
@@ -6846,6 +6930,10 @@
       "wade_m": 0.35,
       "wade_speed": 1.6,
       "deep_m": 1.1,
+      "swim_draft_m": 1.15,
+      "swim_speed": 1.4,
+      "swim_drain": 4.0,
+      "plunge_m": 0.7,
       "road_bonus": 1.15,
       "gallop_after_s": 1.2,
       "stamina_max": 100.0,
@@ -7351,8 +7439,6 @@
        "cell x",
        "cell z"
       ],
-      "biome": "temperate_meadow",
-      "species_from": "data/biomes/temperate_meadow.json fauna",
       "bounds_m": 225,
       "keep_out": [
        {
@@ -7727,6 +7813,8 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -11612,6 +11700,8 @@
      "belorgard_residents.json",
      "combat_enemies.json",
      "example_pack_notes.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -11971,6 +12061,42 @@
        ]
       },
       {
+       "id": "outlaw_caster",
+       "name": "Hedge-caster",
+       "kind": "bandit",
+       "weapon": "spell_staff",
+       "behaviour": {
+        "keep_m": [
+         6.5,
+         13.0
+        ],
+        "casts": true,
+        "doc": "What he casts, what it costs him and when is data/magic/walked.json foes (game/magic/foe_caster.gd): the spell's own wind-up and recovery replace the row's, never shorter than 1.0 s."
+       },
+       "pattern": [
+        "cast"
+       ],
+       "attacks": [
+        {
+         "id": "cast",
+         "windup_s": 1.3,
+         "active_s": 0.1,
+         "recover_s": 1.1,
+         "token": "ranged",
+         "projectile": true,
+         "doc": "stance, growing light and sound at the hand; a stagger or one real blow breaks it"
+        },
+        {
+         "id": "strike",
+         "windup_s": 0.65,
+         "active_s": 0.15,
+         "recover_s": 0.8,
+         "token": "melee",
+         "doc": "the staff itself, when his Will is gone and the hero is on him"
+        }
+       ]
+      },
+      {
        "id": "duelist_ser_aldric",
        "name": "Ser Aldric of Belorgard",
        "kind": "duelist",
@@ -11991,8 +12117,23 @@
          "recover_s": 0.6,
          "token": "melee",
          "doc": "P3 fight design: the teacher's strike reads (0.55 -> 0.75 s wind-up) and his recovery is honest (0.52 -> 0.6 s)"
+        },
+        {
+         "id": "sweep",
+         "windup_s": 1.05,
+         "active_s": 0.22,
+         "recover_s": 0.95,
+         "token": "melee",
+         "arc": "wide",
+         "guard_break": true,
+         "doc": "the wide cut that no guard and no parry holds: every boss has one, and here it is met first, slow, from a man who says so"
         }
        ],
+       "every": {
+        "sweep": 3
+       },
+       "every_after_met": 4,
+       "every_doc": "each third blow of a bout is this one (the others go by the pattern), once the pupil has met every_after_met blows of it with guard, parry or a step: first the lesson, then the wide one",
        "feint": {
         "windup_s": 0.4,
         "real_attack": "strike",
@@ -12233,7 +12374,7 @@
       }
      },
      "ride": {
-      "doc": "accel/brake: m/s per second; turn_accel: rad/s per second (the weight of a turn); slide: how fast the travel direction catches up the heading (1/s, lower drifts more). max_climb_deg: the steepest ground she walks up (cliffs refuse); max_drop_m: the most she steps down in one stride. wade_m: water this deep slows her to wade_speed; deep_m: water this deep she will not enter. road_bonus: speed multiplier on a road bed. gallop_after_s: sprint held this long at a canter breaks into a gallop. blown_below / blown_until: at 0 stamina she is blown and will not canter or gallop again until stamina is back to blown_until.",
+      "doc": "accel/brake: m/s per second; turn_accel: rad/s per second (the weight of a turn); slide: how fast the travel direction catches up the heading (1/s, lower drifts more). max_climb_deg: the steepest ground she walks up (cliffs refuse); max_drop_m: the most she steps down in one stride. wade_m: water this deep slows her to wade_speed; deep_m: water this deep she will not enter, but for a narrow river of the open country that is not in flood (weather_acts.json river), which she swims: swim_draft_m of her under water, at swim_speed, for swim_drain stamina a second, and goes in over a bank plunge_m higher than she steps down on land. road_bonus: speed multiplier on a road bed. gallop_after_s: sprint held this long at a canter breaks into a gallop. blown_below / blown_until: at 0 stamina she is blown and will not canter or gallop again until stamina is back to blown_until.",
       "accel": 2.6,
       "brake": 5.5,
       "coast": 1.6,
@@ -12246,6 +12387,10 @@
       "wade_m": 0.35,
       "wade_speed": 1.6,
       "deep_m": 1.1,
+      "swim_draft_m": 1.15,
+      "swim_speed": 1.4,
+      "swim_drain": 4.0,
+      "plunge_m": 0.7,
       "road_bonus": 1.15,
       "gallop_after_s": 1.2,
       "stamina_max": 100.0,
@@ -12759,8 +12904,6 @@
        "cell x",
        "cell z"
       ],
-      "biome": "temperate_meadow",
-      "species_from": "data/biomes/temperate_meadow.json fauna",
       "bounds_m": 225,
       "keep_out": [
        {
@@ -13370,6 +13513,8 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -13522,7 +13667,7 @@
       }
      },
      "ride": {
-      "doc": "accel/brake: m/s per second; turn_accel: rad/s per second (the weight of a turn); slide: how fast the travel direction catches up the heading (1/s, lower drifts more). max_climb_deg: the steepest ground she walks up (cliffs refuse); max_drop_m: the most she steps down in one stride. wade_m: water this deep slows her to wade_speed; deep_m: water this deep she will not enter. road_bonus: speed multiplier on a road bed. gallop_after_s: sprint held this long at a canter breaks into a gallop. blown_below / blown_until: at 0 stamina she is blown and will not canter or gallop again until stamina is back to blown_until.",
+      "doc": "accel/brake: m/s per second; turn_accel: rad/s per second (the weight of a turn); slide: how fast the travel direction catches up the heading (1/s, lower drifts more). max_climb_deg: the steepest ground she walks up (cliffs refuse); max_drop_m: the most she steps down in one stride. wade_m: water this deep slows her to wade_speed; deep_m: water this deep she will not enter, but for a narrow river of the open country that is not in flood (weather_acts.json river), which she swims: swim_draft_m of her under water, at swim_speed, for swim_drain stamina a second, and goes in over a bank plunge_m higher than she steps down on land. road_bonus: speed multiplier on a road bed. gallop_after_s: sprint held this long at a canter breaks into a gallop. blown_below / blown_until: at 0 stamina she is blown and will not canter or gallop again until stamina is back to blown_until.",
       "accel": 2.6,
       "brake": 5.5,
       "coast": 1.6,
@@ -13535,6 +13680,10 @@
       "wade_m": 0.35,
       "wade_speed": 1.6,
       "deep_m": 1.1,
+      "swim_draft_m": 1.15,
+      "swim_speed": 1.4,
+      "swim_drain": 4.0,
+      "plunge_m": 0.7,
       "road_bonus": 1.15,
       "gallop_after_s": 1.2,
       "stamina_max": 100.0,
@@ -14040,8 +14189,6 @@
        "cell x",
        "cell z"
       ],
-      "biome": "temperate_meadow",
-      "species_from": "data/biomes/temperate_meadow.json fauna",
       "bounds_m": 225,
       "keep_out": [
        {
@@ -14726,6 +14873,8 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -14803,8 +14952,6 @@
        "cell x",
        "cell z"
       ],
-      "biome": "temperate_meadow",
-      "species_from": "data/biomes/temperate_meadow.json fauna",
       "bounds_m": 225,
       "keep_out": [
        {
@@ -15127,7 +15274,9 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
      "hostile_dupkeys_ok.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -15516,6 +15665,13 @@
        },
        "Kettle's on."
       ],
+      "sheltering": [
+       "It'll blow over.",
+       "Stand in, there's room.",
+       "I'll wait it out here.",
+       "Listen to it come down.",
+       "Dry enough, this side."
+      ],
       "home_doors": [
        "Tag! You're it!",
        "Not fair, you peeked!",
@@ -15852,7 +16008,7 @@
       }
      },
      "ride": {
-      "doc": "accel/brake: m/s per second; turn_accel: rad/s per second (the weight of a turn); slide: how fast the travel direction catches up the heading (1/s, lower drifts more). max_climb_deg: the steepest ground she walks up (cliffs refuse); max_drop_m: the most she steps down in one stride. wade_m: water this deep slows her to wade_speed; deep_m: water this deep she will not enter. road_bonus: speed multiplier on a road bed. gallop_after_s: sprint held this long at a canter breaks into a gallop. blown_below / blown_until: at 0 stamina she is blown and will not canter or gallop again until stamina is back to blown_until.",
+      "doc": "accel/brake: m/s per second; turn_accel: rad/s per second (the weight of a turn); slide: how fast the travel direction catches up the heading (1/s, lower drifts more). max_climb_deg: the steepest ground she walks up (cliffs refuse); max_drop_m: the most she steps down in one stride. wade_m: water this deep slows her to wade_speed; deep_m: water this deep she will not enter, but for a narrow river of the open country that is not in flood (weather_acts.json river), which she swims: swim_draft_m of her under water, at swim_speed, for swim_drain stamina a second, and goes in over a bank plunge_m higher than she steps down on land. road_bonus: speed multiplier on a road bed. gallop_after_s: sprint held this long at a canter breaks into a gallop. blown_below / blown_until: at 0 stamina she is blown and will not canter or gallop again until stamina is back to blown_until.",
       "accel": 2.6,
       "brake": 5.5,
       "coast": 1.6,
@@ -15865,6 +16021,10 @@
       "wade_m": 0.35,
       "wade_speed": 1.6,
       "deep_m": 1.1,
+      "swim_draft_m": 1.15,
+      "swim_speed": 1.4,
+      "swim_drain": 4.0,
+      "plunge_m": 0.7,
       "road_bonus": 1.15,
       "gallop_after_s": 1.2,
       "stamina_max": 100.0,
@@ -16370,8 +16530,6 @@
        "cell x",
        "cell z"
       ],
-      "biome": "temperate_meadow",
-      "species_from": "data/biomes/temperate_meadow.json fauna",
       "bounds_m": 225,
       "keep_out": [
        {
@@ -16649,6 +16807,8 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -16799,6 +16959,8 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -16876,8 +17038,6 @@
        "cell x",
        "cell z"
       ],
-      "biome": "temperate_meadow",
-      "species_from": "data/biomes/temperate_meadow.json fauna",
       "bounds_m": 225,
       "keep_out": [
        {
@@ -17307,6 +17467,8 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -17391,8 +17553,6 @@
        "cell x",
        "cell z"
       ],
-      "biome": "temperate_meadow",
-      "species_from": "data/biomes/temperate_meadow.json fauna",
       "bounds_m": 225,
       "keep_out": [
        {

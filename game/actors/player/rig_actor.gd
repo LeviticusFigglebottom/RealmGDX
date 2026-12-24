@@ -37,8 +37,10 @@ const JUMP_V := 3.6           # m/s: about 0.65 m (10 voxels)
 const MAX_FALL := 15.0        # m/s terminal fall speed: 0.25 m a 60 Hz tick, under the capsule radius (fall-through fix)
 const MAX_STEP := 4           # voxels climbed without jumping (smoothly)
 const AIR_STEP := 8           # voxels mantled when in the air against a ledge
+const WALL_STEP := 16         # cloud SK act: voxels he pulls himself up from a jump (a yard wall, not a house)
+const WALL_STAMINA := 15.0
 const LEAP_OVER := 1.0        # m: a jump from the water takes him onto an edge so high over it,
-const LEAP_UP := 3.2          # and so high over his feet (from the bed, or afloat)
+const LEAP_UP := 3.3          # and so high over his feet (from the bed, or afloat; the millpond's bent bed lies 3.27 under its bank)
 const LEAP_FAR: Array[float] = [0.45, 0.8]      # m ahead of him where there must be room to stand
 const LEAP_TURN: Array[float] = [0.0, 0.6, -0.6]     # rad: past goods that stand on the edge right before him
 const LEAP_SPEED := 2.2       # m/s towards it
@@ -144,6 +146,7 @@ var knock := Vector3.ZERO
 var last_hit := {}            # the last hit this actor took
 var hits_log: Array = []      # every hit this actor dealt [{target, zone, dir, heavy, result, damage, ...}]
 var ground_steps := 0         # how many times _step_up climbed from the floor (MAX_STEP branch)
+var wall_steps := 0           # cloud SK act: of those, how many only the climber could make
 var air_steps := 0            # how many times it mantled from the air (AIR_STEP branch)
 var _slid := false            # the last _step_over slid along a side wall or took a short step
 var step_over := false        # a player's body (set by PlayerController.attach; slot >= 0 counts too): _step_over
@@ -181,16 +184,26 @@ var skill_mods: Dictionary = {}
 ## {} = none): "sprint_mult" (top sprint speed), "wind_mult" (stamina regen), "swim_mult" (stroke), "land_mult" (how
 ## much a hard landing checks the stride).
 var athletic_mods: Dictionary = {}
+var heat_wind := 1.0           # cloud WE: the share of his wind he gets back in the heat (ValleyOpenSky sets it)
+var ground_pace := 1.0         # cloud WE: the share of the pace the ground leaves on foot (mud, lying snow; ValleyWeRoads sets it)
 var _block_t := 99.0          # seconds since the guard went up (parry window)
+var _guard_broken_row := 0      # his guard beaten down so often without his having answered a blow or landed one
+var _guard_broken_at := -1e9    # when last
+var _guard_kept := false      # it came up by itself, the button still down
 var _riposte := 0.0           # seconds left of the riposte window after a parry
 ## The one parry authority for a player body (P3 combat-feel ruling, docs/prod/combat-feel/README.md): when the host
 ## sets it (LivingValley: CombatSys.parry_open for this slot: profiles.json frames x stance, no re-raise mashing),
 ## receive_hit asks it instead of the stance window below. Unset (NPC duels, rig tests): CombatRules.parry_window.
 var parry_judge: Callable = Callable()
+## cloud SK magic: Callable(info) -> what is left of a blow or an arrow once a ward has had it (SpellField). A hit whose
+## sender has already asked the ward says so with `warded` = true.
+var ward_judge: Callable = Callable()
 ## A host that resolves this body's melee blows itself (the valley's hero, P3 combat-feel MeleeContact): called on every
 ## physics tick of the strike's active frames with (actor, clip time before, clip time now, end of the active frames),
 ## so the blow is decided when the blade gets there and the hit-stop holds that pose. Unset: nothing.
 var strike_host: Callable = Callable()
+## cloud SK: (actor) on a shove's active frames: what the hand does by the skill trees' acts (SkActs)
+var shove_host: Callable = Callable()
 var _stance_switch := 0.0     # seconds left of a stance change (no attacks)
 var _pending_knock := Vector3.ZERO
 var _pending_react := []      # [local_dir, strength] applied when the hit-stop ends
@@ -374,7 +387,7 @@ func execute(cmd: GameCommand) -> void:
 		&"attack_retarget":
 			fsm.retarget(StringName(a.get("dir", fsm.dir)))
 		&"block":
-			_set_block(bool(a.get("on", false)), StringName(a.get("dir", &"")))
+			_set_block(bool(a.get("on", false)), StringName(a.get("dir", &"")), bool(a.get("kept", false)))
 		&"dodge":
 			dodge(a.get("dir", Vector3.ZERO))
 		&"shove":
@@ -450,7 +463,9 @@ func _chain_family() -> StringName:
 	return family
 
 
-func _set_block(on: bool, d: StringName) -> void:
+## `kept`: the button was down all along and the guard comes up again after a blow, a roll or a stagger: it guards, and is
+## no parry (that is a guard raised to meet a blow).
+func _set_block(on: bool, d: StringName, kept := false) -> void:
 	if is_down() or yielded:
 		return
 	if on and saddle != null and not saddle.has_board():
@@ -463,6 +478,7 @@ func _set_block(on: bool, d: StringName) -> void:
 	fsm.set_block(on)
 	if fsm.state == ActionFSM.State.BLOCK and not was:
 		_block_t = 0.0
+		_guard_kept = kept
 
 
 func _set_stance(s: StringName, instant := false) -> void:
@@ -515,7 +531,7 @@ func dodge(dir: Vector3) -> bool:
 ## One simulation step (public so hosts and tests can step deterministically).
 func tick(dt: float) -> void:
 	_clock += dt
-	vitals.tick(dt, float(CombatRules.stance_mods(stance).stamina_regen) * float(athletic_mods.get("wind_mult", 1.0)) * float(skill_mods.get("stamina_regen_mult", 1.0)))  # cloud SK; X: Maren's bond
+	vitals.tick(dt, float(CombatRules.stance_mods(stance).stamina_regen) * float(athletic_mods.get("wind_mult", 1.0)) * float(skill_mods.get("stamina_regen_mult", 1.0)) * heat_wind)  # cloud SK; X: Maren's bond; WE: heat
 	_stance_switch = maxf(0.0, _stance_switch - dt)
 	_riposte = maxf(0.0, _riposte - dt)
 	if fsm.state == ActionFSM.State.BLOCK:
@@ -595,6 +611,8 @@ func _move(dt: float) -> void:
 	var want := move_dir * move_speed * busy_slow
 	if is_swimming:
 		want *= float(athletic_mods.get("swim_mult", 1.0))  # cloud SK: the stroke
+	else:
+		want *= ground_pace
 	# Dodge: a quick hop along the chosen direction, decaying.
 	if fsm.state == ActionFSM.State.DODGE:
 		want = _dodge_v * (1.0 - clampf(fsm.state_t / 0.42, 0.0, 1.0)) * 1.6
@@ -669,12 +687,15 @@ func _move(dt: float) -> void:
 	var before := global_position
 	var was_floor := on_floor
 	var vy_before := velocity.y
+	# The river's pull is not his own movement: added for the step only, as a knock is (cloud WE, docs/cloud/we/water.md).
+	var drift := swim_info.get("drift", Vector3.ZERO) as Vector3 if not leaping() else Vector3.ZERO
+	velocity += drift
 	move_and_slide()
 	if not is_swimming:
 		_fall_guard(before)
 	# Undo the knock we added so it doesn't accumulate into the smoothed velocity.
-	velocity.x -= knock.x
-	velocity.z -= knock.z
+	velocity.x -= knock.x + drift.x
+	velocity.z -= knock.z + drift.z
 	if is_swimming:
 		# Water exit assist: step cleanly onto a low bank when swimming into shore.
 		if is_on_wall() and bool(swim_info.get("near_surface", false)):
@@ -799,6 +820,11 @@ func _leap(dir: Vector3, asked: bool, water_y: float, dt: float) -> bool:
 		var gone := (_leap_from - global_position).dot(_leap_dir)
 		velocity = _leap_dir * (-LEAP_SPEED if gone < _leap_back - 0.02 else 0.0) + Vector3.UP * (JUMP_V if gone > _leap_back - 0.05 else 0.0)
 		return true
+	if up < S:                               # he is over the edge: with floor under him the jump is done (it bore him on, over a dyke and off its far side)
+		var under := KinematicCollision3D.new()
+		if test_move(global_transform, Vector3.DOWN * (3.0 * S), under) and under.get_normal().y > cos(deg_to_rad(SLOPE_MAX_ANGLE_DEG)):
+			_leap_left = 0.0
+			return false
 	velocity.y = minf(JUMP_V, sqrt(2.0 * GRAVITY * up)) if up > 0.0 else maxf(velocity.y, -MAX_FALL) - GRAVITY * dt
 	velocity.x = _leap_dir.x * LEAP_SPEED
 	velocity.z = _leap_dir.z * LEAP_SPEED
@@ -873,7 +899,9 @@ func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> voi
 	# game/: actors/player/tests/test_house_back.gd).
 	if get_wall_normal().dot(flat.normalized()) > 0.3:
 		return
-	var reach := MAX_STEP if was_floor else AIR_STEP
+	# cloud SK act (athletics.act_climb): from a jump he pulls himself up a wall a runner could not (WALL_STEP), for wind.
+	var pulls := not was_floor and bool(athletic_mods.get("climb", false)) and vitals.stamina >= WALL_STAMINA
+	var reach := MAX_STEP if was_floor else (WALL_STEP if pulls else AIR_STEP)
 	var xf := Transform3D(global_transform.basis, before)
 	# The spike's step-over (slides along a side wall, short steps onto narrow treads, a step must land) is for
 	# player bodies (slot >= 0, or driven by a PlayerController). The inn's regulars keep the reference step: with the new one their straight-line
@@ -919,6 +947,9 @@ func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> voi
 			ground_steps += 1
 		else:
 			air_steps += 1
+			if h > AIR_STEP:
+				wall_steps += 1
+				vitals.spend(WALL_STAMINA)
 		return
 
 
@@ -991,7 +1022,27 @@ func emit_anim_event(kind: StringName, extra := {}) -> void:
 
 
 ## A host resolved this actor's blow itself (valley melee vs encounter fighters): the contact beat.
+## How often his guard has been beaten down running (see _pressed_home).
+func guard_broken_row() -> int:
+	return _guard_broken_row
+
+
+## His guard is beaten down once more. True when that is once too often: the player's own guard, `in_row` times with no
+## blow blocked, parried, rolled from or landed between, none longer than `forget_s` after the last.
+func _pressed_home() -> bool:
+	if not is_player():
+		return false
+	var ph: Dictionary = (CombatData.vitals().get("guard", {}) as Dictionary).get("press_home", {})
+	_guard_broken_row = _guard_broken_row + 1 if _clock - _guard_broken_at <= float(ph.get("forget_s", 12.0)) else 1
+	_guard_broken_at = _clock
+	if _guard_broken_row < int(ph.get("in_row", 3)):
+		return false
+	_guard_broken_row = 0
+	return true
+
+
 func notify_contact(result: StringName, point: Vector3, target_id: Variant = 0) -> void:
+	_guard_broken_row = 0
 	emit_anim_event(&"contact", {result = result, point = point, target_id = target_id})
 
 
@@ -1060,7 +1111,27 @@ func _animate(dt: float) -> void:
 	var pose := anim.evaluate(dt)
 	if carrier != null and is_instance_valid(carrier):
 		carrier.call(&"rider_pose", pose)      # lane prod-mount: seated astride
+	_ill_pose(pose, dt)
 	_pose(pose)
+
+
+## Cloud WE: how sick he looks to others (0 hale .. 1; ValleySickness sets it from the shown stage of what he has): stooped,
+## pale, coughing into his fist. Looks only: in a fight, in the water, in the saddle or lying down it is not laid over.
+var illness := 0.0
+var ill_upright := false      # seen through his own eyes: pale, but the head is held still
+var _ill_t := 0.0
+var _ill_k := 0.0
+
+
+func _ill_pose(pose: Dictionary, dt: float) -> void:
+	rig.set_pallor(ResidentPoses.ILL_PALLOR * illness)
+	if illness <= 0.0 and _ill_k <= 0.0:
+		return
+	var at_ease := not ill_upright and fsm.state == ActionFSM.State.IDLE and carrier == null and is_on_floor() and anim.ready_w < 0.1 and not sprint
+	_ill_t += dt
+	_ill_k = move_toward(_ill_k, illness if at_ease else 0.0, dt * 2.0)
+	if _ill_k > 0.0:
+		ResidentPoses.ill(pose, _ill_t, weapon == null or anim.ready_w < 0.1 and anim.weapon_stance == &"fists", _ill_k)
 
 
 ## The way his shot, his cast or his throw goes, told by whoever looses it (a world direction; not set or ZERO = where he looks).
@@ -1584,6 +1655,8 @@ func _combat(_dt: float) -> void:
 		var chest := global_transform * Vector3(0, 1.0, float(sh.get("reach", 0.55)))
 		for r: Dictionary in sweeper.overlap_sphere(space, chest, float(sh.get("radius", 0.28)), _hurt_rids):
 			_try_hit(r, {}, _segment(), space)
+		if shove_host.is_valid():
+			shove_host.call(self)
 	_seg_prev = _segment()
 
 
@@ -1913,7 +1986,12 @@ func receive_hit(info: Dictionary) -> StringName:
 	if is_down():
 		return &"dead"
 	if fsm.invulnerable():
+		_guard_broken_row = 0
 		return &"dodged"
+	if ward_judge.is_valid() and not bool(info.get("warded", false)) and info.kind in [&"swing", &"shove", &"arrow"]:
+		info.damage = float(ward_judge.call(info))   # cloud SK magic
+		if float(info.damage) <= 0.0:
+			return &"blocked"
 	last_hit = info
 	var push: Vector3 = info.push
 	push = push.normalized() if push.length() > 0.001 else -global_transform.basis.z
@@ -1941,8 +2019,9 @@ func receive_hit(info: Dictionary) -> StringName:
 				matched = true
 				mode = &"assist"
 		if not needs_match or matched:
-			var in_window := bool(parry_judge.call()) if parry_judge.is_valid() else _block_t <= CombatRules.parry_window(family, stance)
+			var in_window := false if _guard_kept else bool(parry_judge.call()) if parry_judge.is_valid() else _block_t <= CombatRules.parry_window(family, stance)
 			if in_window and not info.get("guard_break", false):
+				_guard_broken_row = 0
 				_riposte = float((CombatData.vitals().get("parry", {}).get("result", {}) as Dictionary).get("riposte_window", 0.6))
 				noise.emit(&"parry", global_position)
 				anim.block_impact(1.2)
@@ -1951,7 +2030,17 @@ func receive_hit(info: Dictionary) -> StringName:
 				return &"parried"
 			var bc := CombatRules.block_cost(float(info.damage), family, stance, mode, caught_on())
 			bc.cost = float(bc.cost) * float(skill_mods.get("block_stamina_mult", 1.0))   # X: Alden's bond
-			if info.get("guard_break", false) or vitals.is_winded() or float(bc.cost) > vitals.stamina:
+			var breaks: bool = info.get("guard_break", false) or vitals.is_winded() or float(bc.cost) > vitals.stamina
+			if breaks and _pressed_home():
+				# A guard beaten down again and again, and nothing done about it: this one comes through it and shoves him
+				# aside, out of the corner he stood in (vitals.json guard.press_home).
+				var ph: Dictionary = (CombatData.vitals().get("guard", {}) as Dictionary).get("press_home", {})
+				vitals.spend(float(bc.cost))
+				push = push.rotated(Vector3.UP, deg_to_rad(float(ph.get("aside_deg", 60.0))) * (1.0 if actor_id % 2 == 0 else -1.0))
+				info.knock = float(info.knock) + float(ph.get("knock_add", 1.6))
+				info.pressed = true
+				noise.emit(&"guard_break", global_position)
+			elif breaks:
 				vitals.spend(float(bc.cost))
 				fsm.stagger(float((CombatData.vitals().get("guard", {}).get("guard_break", {}) as Dictionary).get("time", 0.9)))
 				_pending_knock += push * float(info.knock) * 0.8
@@ -1959,21 +2048,23 @@ func receive_hit(info: Dictionary) -> StringName:
 				emit_anim_event(&"block_impact", {result = &"guard_break", point = info.get("point", global_position), heavy = info.heavy})
 				hit_taken.emit(info)
 				return &"guard_break"
-			vitals.spend(float(bc.cost))
-			vitals.hp -= float(info.damage) * float(bc.pass_frac)
-			info.passed = float(info.damage) * float(bc.pass_frac)
-			fsm.blocked_hit()
-			if stance == &"guard":
-				fsm.next_windup = 0.6             # Guard: after a block the next windup is x0.6 (counter)
-			_pending_knock += push * float(info.knock) * 0.35
-			_pending_react = [global_transform.basis.inverse() * push, 0.35]
-			anim.block_impact(1.4 if info.heavy else 0.8)
-			emit_anim_event(&"block_impact", {result = &"blocked", point = info.get("point", global_position), heavy = info.heavy})
-			noise.emit(&"block", global_position)
-			hit_taken.emit(info)
-			if vitals.hp <= 0.0:
-				_fall(info, push, flags)
-			return &"blocked"
+			else:
+				_guard_broken_row = 0
+				vitals.spend(float(bc.cost))
+				vitals.hp -= float(info.damage) * float(bc.pass_frac)
+				info.passed = float(info.damage) * float(bc.pass_frac)
+				fsm.blocked_hit()
+				if stance == &"guard":
+					fsm.next_windup = 0.6             # Guard: after a block the next windup is x0.6 (counter)
+				_pending_knock += push * float(info.knock) * 0.35
+				_pending_react = [global_transform.basis.inverse() * push, 0.35]
+				anim.block_impact(1.4 if info.heavy else 0.8)
+				emit_anim_event(&"block_impact", {result = &"blocked", point = info.get("point", global_position), heavy = info.heavy})
+				noise.emit(&"block", global_position)
+				hit_taken.emit(info)
+				if vitals.hp <= 0.0:
+					_fall(info, push, flags)
+				return &"blocked"
 	var dmg := float(info.damage)
 	var before := vitals.hp
 	vitals.hp -= dmg

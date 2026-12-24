@@ -23,12 +23,17 @@ const LOT_SIZES := {
 	&"yurt": Vector3i(100, 66, 104), &"yurt_great": Vector3i(132, 92, 144), &"wagon_tent": Vector3i(72, 74, 128), &"khan_tent": Vector3i(168, 128, 128),
 	&"boat_longhouse": Vector3i(176, 98, 96), &"naust": Vector3i(84, 78, 116), &"stave_hall": Vector3i(132, 176, 144),
 	&"court_house": Vector3i(136, 80, 132), &"dome_house": Vector3i(104, 92, 104), &"wind_house": Vector3i(108, 142, 108), &"dome_temple": Vector3i(152, 176, 148),
-	&"stilt_house": Vector3i(100, 124, 128), &"stilt_long": Vector3i(148, 112, 124), &"eel_house": Vector3i(128, 184, 136),
-	&"tree_house": Vector3i(136, 176, 140), &"saddle_house": Vector3i(116, 146, 160), &"spirit_house": Vector3i(116, 168, 128),
+	&"stilt_house": Vector3i(124, 128, 128), &"stilt_long": Vector3i(148, 112, 124), &"eel_house": Vector3i(128, 184, 136),
+	&"tree_house": Vector3i(136, 176, 166), &"saddle_house": Vector3i(116, 146, 160), &"spirit_house": Vector3i(116, 168, 156),
 	&"hold_house": Vector3i(124, 76, 116), &"vent_house": Vector3i(128, 118, 120), &"hold_hall": Vector3i(160, 118, 140),
-	&"villa": Vector3i(160, 72, 148), &"insula": Vector3i(124, 140, 116), &"podium_temple": Vector3i(136, 118, 160),
-	&"roundhouse": Vector3i(112, 92, 112), &"blackhouse": Vector3i(152, 70, 84), &"broch": Vector3i(116, 170, 120),
+	&"villa": Vector3i(188, 78, 148), &"insula": Vector3i(124, 140, 116), &"podium_temple": Vector3i(136, 118, 160),
+	&"roundhouse": Vector3i(136, 100, 136), &"blackhouse": Vector3i(152, 70, 84), &"broch": Vector3i(140, 170, 144),
 	&"burrow": Vector3i(124, 66, 108), &"burrow_long": Vector3i(164, 62, 108), &"hat_house": Vector3i(96, 140, 96),
+}
+
+## Pieces of a people's town wall (SettlementCity wall_part, rules town_cultures "wall_swap"): grown like the houses, not lived in.
+const WALL_SIZES := {
+	&"wall_ashlar": Vector3i(128, 100, 40), &"gate_ashlar": Vector3i(128, 176, 112), &"tower_square": Vector3i(84, 168, 84),
 }
 
 var vol: VoxelVolume
@@ -44,14 +49,14 @@ var door := []                        # [x, y, z, w, h] in the form's own frame 
 
 
 static func has_type(t: StringName) -> bool:
-	return LOT_SIZES.has(t)
+	return LOT_SIZES.has(t) or WALL_SIZES.has(t)
 
 
 static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
 	var f := CultureForms.new()
 	f.sd = seed_v
 	f.wealth = clampi(int(ctx.get("wealth", 1)), 0, 3)
-	var lot: Vector3i = LOT_SIZES[t]
+	var lot: Vector3i = LOT_SIZES[t] if LOT_SIZES.has(t) else WALL_SIZES[t]
 	f.w = lot.x
 	f.h = lot.y
 	f.d = lot.z
@@ -223,6 +228,9 @@ func round_roof(x: float, z: float, r1: float, t: int, g: StringName, f: Callabl
 
 ## A door hole in a wall facing +Z, framed; `arch` rounds its head.
 func doorway(x: int, y: int, z0: int, z1: int, ww: int, hh: int, frame: StringName, arch := false) -> void:
+	ww = maxi(ww, 20)                                  # a way in no narrower than 1.3 m
+	if arch:
+		hh = maxi(hh, ww / 2 + 30)                       # ... at the height of a head too
 	var hw := ww / 2
 	for z in range(z0, z1 + 1):
 		for iy in range(y, y + hh + 3):
@@ -259,13 +267,53 @@ func furnish(x: int, y: int, z: int, half: int, cloth: StringName) -> void:
 				put(x + a, y, z + b, &"cobble" if r2 > 12 else &"ember")
 	put(x, y + 1, z, &"ember")
 	rod(Vector3(x - 3, y + 1, z - 2), Vector3(x + 3, y + 2, z + 2), 0.6, &"char")
-	# bed against the back, left; a chest, right
-	box(x - half, y, z - half, x - half + 11, y + 4, z - half + 22, &"plank")
-	box(x - half + 1, y + 5, z - half + 1, x - half + 10, y + 6, z - half + 21, cloth)
-	box(x - half + 1, y + 7, z - half + 1, x - half + 10, y + 8, z - half + 5, &"linen")
-	box(x + half - 13, y, z - half, x + half - 1, y + 7, z - half + 7, &"oak")
-	box(x + half - 13, y + 4, z - half + 8, x + half - 1, y + 4, z - half + 8, &"iron")
-	box(x + half - 9, y, z + 2, x + half - 2, y + 5, z + 9, &"plank")
+	# bed against the back, left; a chest, right; a stool: each as far out as the walls let it, so the floor stays open
+	var b0 := shove(Vector3i(x - 18, y, z - 14), Vector3i(12, 9, 23), Vector2i(-1, -1))
+	box(b0.x, y, b0.z, b0.x + 11, y + 4, b0.z + 22, &"plank")
+	box(b0.x + 1, y + 5, b0.z + 1, b0.x + 10, y + 6, b0.z + 21, cloth)
+	box(b0.x + 1, y + 7, b0.z + 1, b0.x + 10, y + 8, b0.z + 5, &"linen")
+	var c0 := shove(Vector3i(x + 7, y, z - 8), Vector3i(13, 9, 9), Vector2i(1, -1))
+	box(c0.x, y, c0.z, c0.x + 12, y + 7, c0.z + 7, &"oak")
+	box(c0.x, y + 4, c0.z + 8, c0.x + 12, y + 4, c0.z + 8, &"iron")
+	var s0 := shove(Vector3i(x + 7, y, z + 3), Vector3i(8, 7, 8), Vector2i(1, 0))
+	box(s0.x, y, s0.z, s0.x + 7, y + 5, s0.z + 7, &"plank")
+
+
+## A piece `size` large, set down at `at` inside the room, pushed out along `way` (across, then along the back) until a wall, the
+## edge of the floor or another piece stops it. Returns its low corner.
+func shove(at: Vector3i, size: Vector3i, way: Vector2i) -> Vector3i:
+	var p := at
+	if not _stands(p, size):                    # a small room: the nearest spot that takes it
+		var best := INF
+		for dx in range(-16, 17, 2):
+			for dz in range(-16, 17, 2):
+				var t := at + Vector3i(dx, 0, dz)
+				if absf(dx) + absf(dz) < best and _stands(t, size):
+					best = absf(dx) + absf(dz)
+					p = t
+	for turn in 2:                              # both ways at once where it can, then each to its own wall
+		for step: Vector2i in ([way] if turn == 0 else [Vector2i(0, way.y), Vector2i(way.x, 0)]):
+			if step == Vector2i.ZERO:
+				continue
+			for _k in 90:
+				var q := p + Vector3i(step.x, 0, step.y)
+				if not _stands(q, size):
+					break
+				p = q
+	return p
+
+
+func _stands(q: Vector3i, size: Vector3i) -> bool:
+	for ix in range(q.x, q.x + size.x):
+		for iz in range(q.z, q.z + size.z):
+			if (ix > q.x and ix < q.x + size.x - 1 and iz > q.z and iz < q.z + size.z - 1) and (ix + iz) % 4 != 0:
+				continue                              # the rim, and one in four within
+			if not filled(ix, q.y - 1, iz):
+				return false
+			for iy in range(q.y, q.y + size.y):
+				if filled(ix, iy, iz):
+					return false
+	return true
 
 
 func rug(x: int, y: int, z: int, a: int, b: int) -> void:
@@ -276,13 +324,14 @@ func rug(x: int, y: int, z: int, a: int, b: int) -> void:
 
 
 func steps(x: int, z0: int, y: int, half_w: int, g: StringName) -> void:
-	# down from height y at z0 towards +Z, two voxels a step, four deep
+	# down from height y at z0 towards +Z, two voxels a step, four deep; three where the lot is too short to come down so
 	var yy := y - 2
 	var z := z0
-	while yy >= 0 and z + 3 < d:
-		box(x - half_w, maxi(yy - 3, 0), z, x + half_w, yy, z + 3, g)
+	var run := 4 if yy - 2 * ((d - z0) / 4) <= 2 else 3
+	while yy >= 0 and z + run - 1 < d:
+		box(x - half_w, maxi(yy - 3, 0), z, x + half_w, yy, z + run - 1, g)
 		yy -= 2
-		z += 4
+		z += run
 
 
 # ------------------------------------------------------------------ steppe riders
@@ -601,7 +650,7 @@ func _stave_hall() -> void:
 	round_roof(cx, z, 10.0, 3, &"shingle", func(q: float) -> float: return 166.0 - q * 3.4)
 	clear(cx - 41, 3, z - 47, cx + 41, 40, z + 47)
 	box(cx - 43, 2, z - 48, cx + 43, 2, z + 53, &"plank")
-	for px: int in [cx - 26, cx + 26]:
+	for px: int in [cx - 30, cx + 30]:
 		for pz: int in [z - 28, z, z + 28]:
 			post(px, 3, pz, 60, 2, &"doak")
 	doorway(cx, 3, z + 46, z + 52, 20, 36, &"rpaint", true)
@@ -910,7 +959,7 @@ func _dormer(x: int, z: int, y: int, half: int) -> void:
 			for yy in range(top - 3, top + 1):
 				if iz < d:
 					shade(ix, yy, iz, &"reedthatch", yy / 4)
-			for y2 in range(y - 16, top - 3):
+			for y2 in range(y - 24, top - 3):                       # all of the eave before the door: its reeds hung at chest height
 				if iz > z:
 					gone(ix, y2, iz)
 
@@ -967,8 +1016,8 @@ func _eel_house() -> void:
 	box(cx - 9, y + 1, 26, cx + 9, y + 12, 32, &"oak")
 	put(cx, y + 13, 29, &"lamp")
 	for z: int in [44, 58, 72]:
-		box(cx - 26, y + 1, z, cx - 10, y + 7, z + 4, &"plank")
-		box(cx + 10, y + 1, z, cx + 26, y + 7, z + 4, &"plank")
+		box(32, y + 1, z, 37, y + 7, z + 11, &"plank")
+		box(w - 38, y + 1, z, w - 33, y + 7, z + 11, &"plank")
 
 
 # ------------------------------------------------------------------ canopy kin
@@ -1007,7 +1056,7 @@ func _tree_house() -> void:
 	round_roof(tx, tz, 42.0, 4, &"straw", func(q: float) -> float: return float(y) + 72.0 - pow(q / 42.0, 0.85) * 39.0, 5)
 	vol.fill_taper(Vector3(tx, Y0 + y + 1, tz), Vector3(tx, Y0 + y + 70, tz), 9.5, 8.5, PackedInt32Array(pal.groups[&"trunk"]), sd)
 	doorway(tx, y + 1, tz + 28, tz + 33, 16, 30, &"rpaint")
-	# rail of rope, a stair along the front
+	# rail of rope, a landing before the door and a flight of steps down from it
 	for k3 in 40:
 		var a3 := float(k3) * TAU / 40.0
 		var p := Vector2(tx + cos(a3) * 46.5, tz + sin(a3) * 46.5)
@@ -1016,15 +1065,12 @@ func _tree_house() -> void:
 		post(int(p.x), y + 1, int(p.y), y + 12, 0, &"goak")
 		var a4 := float(k3 + 1) * TAU / 40.0
 		rod(Vector3(p.x, y + 12, p.y), Vector3(tx + cos(a4) * 46.5, y + 12, tz + sin(a4) * 46.5), 0.4, &"ligger")
-	box(tx - 9, y - 1, tz + 44, tx + 9, y, tz + 58, &"plank")
-	var sx := tx - 10
-	var yy2 := y - 2
-	while yy2 >= 0 and sx - 3 >= 0:                                       # down along the front to the left, then the last to the ground
-		box(sx - 2, maxi(yy2 - 2, 0), tz + 46, sx, yy2, tz + 58, &"plank")
-		yy2 -= 2
-		sx -= 3
-	for x: int in [tx - 9, tx + 9]:
-		post(x, 0, tz + 57, y + 12, 1, &"trunk")
+	box(tx - 9, y - 1, tz + 44, tx + 9, y, tz + 50, &"plank")
+	steps(tx, tz + 51, y + 1, 9, &"plank")
+	for x: int in [tx - 11, tx + 11]:
+		post(x, 0, tz + 49, y + 12, 1, &"trunk")
+		rod(Vector3(x, y + 12, tz + 49), Vector3(x, 14, tz + 106), 0.5, &"ligger")      # a rope down the steps
+		post(x, 0, tz + 106, 14, 1, &"trunk")
 	for lx: int in [tx - 26, tx + 26]:                                         # hanging lanterns
 		rod(Vector3(lx, y + 14, tz + 34), Vector3(lx, y + 24, tz + 34), 0.4, &"ligger")
 		box(lx - 1, y + 10, tz + 33, lx + 1, y + 13, tz + 35, &"lamp")
@@ -1054,7 +1100,7 @@ func _saddle_house() -> void:
 	for x: int in [cx - 26, cx, cx + 26]:
 		for z: int in [22, 50, 78, 106]:
 			post(x, -6, z, y - 1, 2, &"trunk")
-	box(cx - 34, y - 2, 14, cx + 34, y, zf, &"plank")
+	box(cx - 34, y - 2, 14, cx + 34, y, zf - 7, &"plank")                          # the roof's horns reach out over the head of the steps
 	for iz in range(20, 101):
 		for ix in range(cx - 28, cx + 29):
 			if mini(mini(ix - cx + 28, cx + 28 - ix), mini(iz - 20, 100 - iz)) < 3:
@@ -1071,7 +1117,7 @@ func _saddle_house() -> void:
 				shade(ix2, yy2, z2, &"rug", [0, 2, 1][posmod(absi(ix2 - cx) + yy2, 9) / 3])
 	clear(cx - 25, y + 1, 23, cx + 25, y + 34, 97)
 	doorway(cx, y + 1, 96, 101, 16, 30, &"rpaint")
-	steps(cx, zf + 1, y + 1, 8, &"trunk")
+	steps(cx, zf - 6, y + 1, 8, &"trunk")
 	furnish(cx, y + 1, 58, 22, &"rug")
 
 
@@ -1095,15 +1141,15 @@ func _spirit_house() -> void:
 	clear(cx - 22, y + 1, 30, cx + 22, y + 29, 74)
 	doorway(cx, y + 1, 72, 79, 16, 30, &"ochre")
 	box(cx - 9, y - 1, 96, cx + 9, y, 100, &"plank")
-	steps(cx, 99, y + 1, 9, &"trunk")
+	steps(cx, 101, y + 1, 9, &"trunk")
 	box(cx - 7, y + 1, 32, cx + 7, y + 10, 38, &"ochre")
 	put(cx, y + 11, 35, &"lamp")
 	for px: int in [cx - 40, cx + 40]:
-		post(px, 0, 98, y + 32, 1, &"trunk")
+		post(px, 0, 98, y + 46, 1, &"trunk")
 	for k in 9:
-		var p := Vector3(cx - 40 + k * 10, y + 28 + absi(k - 4), 98)
+		var p := Vector3(cx - 40 + k * 10, y + 42 + absi(k - 4), 98)      # the ribbons end over the heads of those who climb
 		if k < 8:
-			rod(p, Vector3(cx - 30 + k * 10, y + 28 + absi(k - 3), 98), 0.5, &"ligger")
+			rod(p, Vector3(cx - 30 + k * 10, y + 42 + absi(k - 3), 98), 0.5, &"ligger")
 		rod(p, p - Vector3(0, 9, 0), 0.5, [&"rpaint", &"ochre", &"tunic"][k % 3])
 
 
@@ -1265,8 +1311,8 @@ func _villa() -> void:
 	for iz in range(z0, z1 + 1):
 		for ix in range(x0, x1 + 1):
 			var e := mini(mini(ix - x0, x1 - ix), mini(iz - z0, z1 - iz))
-			var court := absi(ix - cx) <= 27 and iz >= 36 and iz <= 84
-			var rim := absi(ix - cx) <= 30 and iz >= 33 and iz <= 87 and not court
+			var court := absi(ix - cx) <= 20 and iz >= 36 and iz <= 84
+			var rim := absi(ix - cx) <= 23 and iz >= 33 and iz <= 87 and not court
 			if e < 4 or rim:
 				for y in range(4, 48):
 					put(ix, y, iz, &"rpaint" if y < 14 else wall)
@@ -1275,18 +1321,18 @@ func _villa() -> void:
 	# roofs falling to the court and to the street
 	_tiles(x0 - 5, z0 - 5, x1 + 5, z1 + 5, func(ix: int, iz: int) -> float:
 		var out := mini(mini(ix - x0 + 5, x1 + 5 - ix), mini(iz - z0 + 5, z1 + 5 - iz))
-		var into := maxf(absf(float(ix - cx)) - 27.0, maxf(36.0 - float(iz), float(iz) - 84.0))
+		var into := maxf(absf(float(ix - cx)) - 20.0, maxf(36.0 - float(iz), float(iz) - 84.0))
 		return 46.0 + minf(float(out), maxf(into, 0.0)) * 0.46)
-	clear(cx - 27, 4, 36, cx + 27, 70, 84)
+	clear(cx - 20, 4, 36, cx + 20, 70, 84)
 	for s: int in [-1, 1]:                                                      # the court's own columns, its walls opened
 		for z: int in [40, 54, 68, 80]:
-			box(cx + s * 30 - 1, 4, z - 6, cx + s * 30 + 1, 40, z + 6, wall)
-			clear(cx + (27 if s > 0 else -30), 4, z - 5, cx + (30 if s > 0 else -27), 36, z + 5)
-			_column(cx + s * 25, z + 7 if z < 80 else z, 4, 44, 2)
+			box(cx + s * 23 - 1, 4, z - 6, cx + s * 23 + 1, 40, z + 6, wall)
+			clear(cx + (20 if s > 0 else -23), 4, z - 5, cx + (23 if s > 0 else -20), 36, z + 5)
+			_column(cx + s * 18, z + 7 if z < 80 else z, 4, 44, 2)
 	clear(cx - 9, 4, 84, cx + 9, 36, 88)
 	clear(cx - 9, 4, 32, cx + 9, 36, 36)
-	box(cx - 12, 3, 50, cx + 12, 5, 70, &"bluewash")
-	box(cx - 10, 5, 52, cx + 10, 5, 68, &"tunic")
+	box(cx - 9, 3, 50, cx + 9, 5, 70, &"bluewash")
+	box(cx - 7, 5, 52, cx + 7, 5, 68, &"tunic")
 	# the portico: a colonnade the width of the house
 	for k in 8:
 		_column(x0 + 6 + k * (x1 - x0 - 12) / 7, z1 + 17, 4, 40)
@@ -1296,9 +1342,9 @@ func _villa() -> void:
 	for x: int in [cx - 48, cx - 30, cx + 30, cx + 48]:
 		window(x, 20, z1, 6, 12, &"ashlar")
 	steps(cx, d - 13, 4, 20, &"ashlar")
-	box(x0 + 8, 4, 40, x0 + 18, 8, 64, &"plank")
-	box(x0 + 8, 9, 40, x0 + 18, 10, 64, &"rpaint")
-	box(x1 - 20, 4, 44, x1 - 8, 12, 60, &"oak")
+	box(x0 + 4, 4, 40, x0 + 14, 8, 64, &"plank")
+	box(x0 + 4, 9, 40, x0 + 14, 10, 64, &"rpaint")
+	box(x1 - 14, 4, 44, x1 - 4, 12, 60, &"oak")
 
 
 func _insula() -> void:
@@ -1389,29 +1435,29 @@ func _podium_temple() -> void:
 				put(ix2, 15, iz2, &"slab")
 	doorway(cx, 16, 96, 100, 20, 38, &"ochre")
 	steps(cx, z1 + 3, 16, 30, &"ashlar")
-	box(cx - 10, 16, 38, cx + 10, 24, 50, &"ashlar")
-	box(cx - 4, 25, 41, cx + 4, 52, 47, &"ochre")
-	drum(cx, 44, 53, 60, 0.0, 4.0, &"ochre")
+	box(cx - 10, 16, 34, cx + 10, 24, 43, &"ashlar")
+	box(cx - 4, 25, 35, cx + 4, 52, 41, &"ochre")
+	drum(cx, 38, 53, 60, 0.0, 4.0, &"ochre")
 	for x2: int in [cx - 20, cx + 20]:
-		drum(x2, 50, 16, 26, 0.0, 2.0, &"iron")
-		drum(x2, 50, 27, 29, 0.0, 4.0, &"ember")
+		drum(x2, 38, 16, 26, 0.0, 2.0, &"iron")
+		drum(x2, 38, 27, 29, 0.0, 4.0, &"ember")
 
 
 # ------------------------------------------------------------------ clanfolk
 
 func _roundhouse() -> void:
-	var r := 44.0 + rnd(6) * 4.0
+	var r := 56.0 + rnd(6) * 4.0
 	var z := cz - 4
 	drum(cx, z, -6, -1, 0.0, r + 2.0, &"dirt")
 	drum(cx, z, 0, 0, 0.0, r - 6.0, &"path")
 	drum(cx, z, -4, 26, r - 8.0, r, &"drystone", true)
 	var g: StringName = &"straw" if rnd(7) < 0.6 else &"turf"
-	round_roof(cx, z, r + 6.0, 5, g, func(q: float) -> float: return 84.0 - pow(q / (r + 6.0), 0.92) * 64.0, 5)
+	round_roof(cx, z, r + 6.0, 5, g, func(q: float) -> float: return 90.0 - pow(q / (r + 6.0), 0.92) * 70.0, 5)
 	# nets of rope weighted with stones round the eave
 	for k in 16:
 		var a := float(k) * TAU / 16.0 + 0.2
 		for q2 in range(3, int(r) + 6):
-			var y := int(84.0 - pow(float(q2) / (r + 6.0), 0.92) * 64.0) + 1
+			var y := int(90.0 - pow(float(q2) / (r + 6.0), 0.92) * 70.0) + 1
 			put(cx + int(round(cos(a) * q2)), y, z + int(round(sin(a) * q2)), &"ligger")
 		var ex := cx + int(round(cos(a) * (r + 5.5)))
 		var ez := z + int(round(sin(a) * (r + 5.5)))
@@ -1420,7 +1466,7 @@ func _roundhouse() -> void:
 	for k2 in 3:
 		var yq := 40 + k2 * 14
 		for a2 in 200:
-			var q3 := pow((84.0 - float(yq)) / 64.0, 1.0 / 0.92) * (r + 6.0)
+			var q3 := pow((90.0 - float(yq)) / 70.0, 1.0 / 0.92) * (r + 6.0)
 			put(cx + int(round(cos(float(a2) / 200.0 * TAU) * q3)), yq + 1, z + int(round(sin(float(a2) / 200.0 * TAU) * q3)), &"ligger")
 	# a low stone passage for a door
 	var zf := z + int(r)
@@ -1472,7 +1518,7 @@ func _broch() -> void:
 	var z := cz - 4
 	for y in range(-6, 132):
 		var t := float(maxi(y, 0)) / 132.0
-		var r := 50.0 - 19.0 * pow(t, 0.7) + 3.0 * t * t
+		var r := 62.0 - 26.0 * pow(t, 0.7) + 4.0 * t * t
 		for iz in range(int(z - r) - 1, int(z + r) + 2):
 			for ix in range(int(cx - r) - 1, int(cx + r) + 2):
 				var v := Vector2(ix - cx, iz - z)
@@ -1486,12 +1532,12 @@ func _broch() -> void:
 					continue
 				stone(ix, y, iz, &"drystone", int((a + PI) * r), 5, 10)
 	for y2: int in [40, 78]:
-		drum(cx, z, y2, y2 + 1, 0.0, 34.0, &"plank")
+		drum(cx, z, y2, y2 + 1, 0.0, 44.0, &"plank")
 		clear(cx + 10, y2, z - 8, cx + 24, y2 + 1, z + 8)
-	round_roof(cx, z, 37.0, 5, &"turf", func(q3: float) -> float: return 150.0 - q3 * 0.72, 4)
-	box(cx - 15, -3, z + 40, cx + 15, 42, z + 52, &"drystone")
-	doorway(cx, 1, z + 34, z + 52, 16, 32, &"oak")
-	box(cx - 13, 35, z + 53, cx + 13, 39, z + 54, &"ashlar")
+	round_roof(cx, z, 42.0, 5, &"turf", func(q3: float) -> float: return 150.0 - q3 * 0.72, 4)
+	box(cx - 15, -3, z + 52, cx + 15, 42, z + 64, &"drystone")
+	doorway(cx, 1, z + 38, z + 64, 16, 32, &"oak")
+	box(cx - 13, 35, z + 65, cx + 13, 39, z + 66, &"ashlar")
 	rod(Vector3(cx, 146, z), Vector3(cx, 167, z), 0.8, &"oak")
 	for yb in range(157, 166):
 		box(cx + 1, yb, z, cx + 12 - (yb % 2), yb, z, &"tunic")
@@ -1656,3 +1702,129 @@ func _hat_house() -> void:
 	box(cx - 11, 0, z + 28, cx + 11, 0, z + 42, &"cobble")
 	put(cx + 12, 30, z + 34, &"lamp")
 	furnish(cx, 1, z, 19, &"rug")
+
+
+# ------------------------------------------------------------------ the imperial wall: dressed stone in long courses, three courses of
+# brick through it every man's height, broad merlons; square towers and a gate of one great arch under a storey of windows
+
+## Dressed stone with its brick bands, over y0..y1.
+func _ashlar_face(x0: int, z0: int, x1: int, z1: int, y0: int, y1: int, thick := 99) -> void:
+	for iz in range(z0, z1 + 1):
+		for ix in range(x0, x1 + 1):
+			var rim := mini(mini(ix - x0, x1 - ix), mini(iz - z0, z1 - iz))
+			if rim >= thick:
+				continue
+			for y in range(y0, y1 + 1):
+				if rim > 2 and y < y1 - 2:
+					put(ix, y, iz, &"found")
+				elif y > 10 and posmod(y - 11, 30) < 6:
+					stone(ix, y, iz, &"brick", ix + iz, 2, 7)
+				else:
+					stone(ix, y, iz, &"ashlar", ix + iz, 8, 22)
+
+
+func _merlons(x0: int, z0: int, x1: int, z1: int, y: int) -> void:
+	for iz in range(z0, z1 + 1):
+		for ix in range(x0, x1 + 1):
+			var on_x := iz <= z0 + 3 or iz >= z1 - 3
+			var on_z := ix <= x0 + 3 or ix >= x1 - 3
+			if not (on_x or on_z):
+				continue
+			var a := ix - x0 if on_x else iz - z0
+			var tall := posmod(a, 20) < 13
+			for yy in range(y, y + (15 if tall else 6)):
+				stone(ix, yy, iz, &"ashlar", ix + iz, 8, 13)
+			put(ix, y + (15 if tall else 6), iz, &"whitewash")
+
+
+## Eight metres of wall, end to end, so that runs meet; its outer face to +z.
+func _wall_ashlar() -> void:
+	_ashlar_face(0, 9, w - 1, 30, -8, 74)
+	for iz in range(6, 33):                                    # the plinth, battered
+		var up := 12 - 4 * maxi(maxi(9 - iz, iz - 30), 0)
+		for ix in w:
+			for y in range(-8, up):
+				if iz < 9 or iz > 30:
+					stone(ix, y, iz, &"ashlar", ix, 6, 26)
+	box(0, 72, 8, w - 1, 74, 32, &"whitewash")                  # a string course under the walk
+	for ix2 in w:                                               # merlons outward, a low wall in
+		var tall := posmod(ix2, 16) < 10
+		for y2 in range(75, 90 if tall else 81):
+			for iz2 in range(27, 32):
+				stone(ix2, y2, iz2, &"ashlar", ix2, 8, 10)
+		for iz3 in range(27, 32):
+			put(ix2, 90 if tall else 81, iz3, &"whitewash")
+		for y3 in range(75, 80):
+			for iz4 in range(8, 10):
+				stone(ix2, y3, iz4, &"ashlar", ix2, 8, 16)
+	for sx: int in [32, 96]:                                     # loops, splayed
+		clear(sx - 1, 34, 24, sx + 1, 50, 30)
+		clear(sx - 3, 40, 29, sx + 3, 43, 30)
+	door = [cx, 1, 30, 12, 30]
+
+
+func _tower_square() -> void:
+	_ashlar_face(10, 10, w - 11, d - 11, -8, 120)
+	for k in 3:
+		box(8 + k, -8, 8 + k, w - 9 - k, 9 + k * 3, d - 9 - k, &"ashlar")
+	for q: Vector2i in [Vector2i(10, 10), Vector2i(w - 17, 10), Vector2i(10, d - 17), Vector2i(w - 17, d - 17)]:
+		for y in range(10, 121):                                 # quoins, proud and pale
+			var long := posmod(y / 8, 2) == 0
+			box(q.x - (1 if q.x < cx else 0), y, q.y - (1 if q.y < cz else 0), q.x + (7 if q.x < cx or long else 7), y, q.y + 7, &"whitewash" if posmod(y, 8) != 0 else &"ashlar")
+	box(7, 118, 7, w - 8, 121, d - 8, &"whitewash")
+	_merlons(8, 8, w - 9, d - 9, 122)
+	for iz in range(14, d - 14):                                 # a low tiled roof within the merlons
+		for ix in range(14, w - 14):
+			var up := mini(mini(ix - 14, w - 15 - ix), mini(iz - 14, d - 15 - iz)) / 2
+			for y2 in range(122, 124 + up):
+				shade(ix, y2, iz, &"tile", 2 if posmod(ix + iz, 5) < 2 else 0)
+	for y4: int in [56, 92]:
+		for s: int in [-14, 14]:
+			for face: int in [d - 13, 10]:
+				clear(cx + s - 3, y4, face, cx + s + 3, y4 + 13, face + 2)
+				box(cx + s - 3, y4, face + (0 if face > cz else 2), cx + s + 3, y4 + 13, face + (0 if face > cz else 2), &"char")
+				box(cx + s - 4, y4 - 2, face, cx + s + 4, y4 - 1, face + 3, &"whitewash")
+	box(cx - 5, 62, d - 10, cx + 5, 86, d - 9, &"rpaint")        # a standard, hung straight
+	box(cx - 6, 86, d - 10, cx + 6, 87, d - 8, &"ochre")
+	door = [cx, 1, d - 11, 12, 30]
+
+
+func _gate_ashlar() -> void:
+	# two square towers, between them one arch 3.2 m wide, a storey of little arched windows over it
+	_ashlar_face(4, 26, 40, 84, -8, 112)
+	_ashlar_face(w - 41, 26, w - 5, 84, -8, 112)
+	_ashlar_face(38, 32, w - 39, 78, -8, 98)
+	for iz in range(26, 85):
+		for ix in range(cx - 26, cx + 26):
+			var q := (float(ix - cx) + 0.5) / 26.0
+			var crown := 40 + int(round(sqrt(maxf(1.0 - q * q, 0.0)) * 25.0))
+			for y in range(-8, crown):                           # its footing too: the street lies there
+				gone(ix, y, iz)
+			if iz in [32, 33, 77, 78, 79]:                         # the arch's own ring of long stones
+				for y2 in range(crown, crown + 7):
+					shade(ix, y2, iz, &"whitewash", posmod(int((atan2(float(y2 - 40), float(ix - cx)) + PI) * 9.0), 2))
+	for z0: int in [80, 30]:                                      # a cornice under the storey, and one over it
+		box(38, 70, z0, w - 39, 73, z0 + 1, &"whitewash")
+		box(38, 96, z0, w - 39, 99, z0 + 1, &"whitewash")
+	for k in 5:
+		var wx := 46 + k * 9
+		for face: int in [77, 32]:
+			clear(wx - 2, 78, face, wx + 2, 90, face + 1)
+			clear(wx - 1, 91, face, wx + 1, 91, face + 1)
+			box(wx - 2, 78, face + (0 if face > cz else 1), wx + 2, 90, face + (0 if face > cz else 1), &"char")
+	_merlons(38, 32, w - 39, 78, 100)
+	for x0: int in [4, w - 41]:
+		box(x0 - 2, 110, 24, x0 + 38, 113, 86, &"whitewash")
+		_merlons(x0 - 1, 25, x0 + 37, 85, 114)
+		for iz2 in range(31, 80):
+			for ix2 in range(x0 + 5, x0 + 32):
+				var up := mini(mini(ix2 - x0 - 5, x0 + 31 - ix2), mini(iz2 - 31, 79 - iz2)) / 2
+				for y3 in range(114, 117 + up):
+					shade(ix2, y3, iz2, &"tile", 2 if posmod(ix2 + iz2, 5) < 2 else 0)
+		var mid := x0 + 18
+		box(mid - 6, 58, 85, mid + 6, 92, 86, &"rpaint")
+		box(mid - 7, 92, 85, mid + 7, 93, 87, &"ochre")
+		box(mid - 6, 58, 86, mid + 6, 60, 86, &"ochre")
+		clear(mid - 2, 28, 80, mid + 2, 42, 84)
+	# The street itself runs through it (RegionSites._gate_ways).
+	door = [cx, 1, 84, 40, 60]
