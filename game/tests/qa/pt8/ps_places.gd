@@ -11,6 +11,8 @@ var part := Vector2i(0, 1)
 var kinds: PackedStringArray = []
 var n_max := 999
 var out := ""
+var look_only := false       # look=1: the pictures only, no card pressed
+var all_rows := false        # all=1: Belorgard's own places too
 var vp: SubViewport
 var cam: Camera3D
 const NOT := ["leave", "farewell"]
@@ -29,6 +31,8 @@ func _run() -> void:
 			"kinds": kinds = kv[1].split(",", false)
 			"n": n_max = int(kv[1])
 			"out": out = kv[1]
+			"look": look_only = kv[1] == "1"
+			"all": all_rows = kv[1] == "1"
 	p = PT.new(self, "places%d" % part.x)
 	if out != "":
 		DirAccess.make_dir_recursive_absolute(out)
@@ -60,7 +64,7 @@ func _run() -> void:
 	print("[place] %d places of %d kinds, %d nests and grounds: %s" % [pls.plan_list.size(), by_kind.size(), pls.nest_list.size(), JSON.stringify(by_kind)])
 	var todo: Array = []
 	var seen := {}
-	for r: Dictionary in pls.country_list:                       # one of each kind is enough
+	for r: Dictionary in (pls.plan_list if all_rows else pls.country_list):                       # one of each kind is enough
 		if not seen.has(String(r.poi)) and (kinds.is_empty() or kinds.has(String(r.poi))):
 			seen[String(r.poi)] = true
 			todo.append(r)
@@ -110,7 +114,12 @@ func one(pls: ValleyPlaces, r: Dictionary) -> void:
 	p.look_at(at)
 	var dr := drawn(at)
 	if out != "":
+		noon()
+		await p.idle(1.0)
 		await shots(id, at, from)
+		if look_only:
+			print("[place] %s | %s | %s | pictured" % [r.poi, id, land(at)])
+			return
 	var reach := pls.reach_of(id)
 	var left := await p.walk_keys(at, minf(maxf(1.2, reach * 0.5), 3.0), 25.0)
 	await p.idle(0.8)
@@ -184,3 +193,15 @@ func set_down(to: Vector3) -> void:
 	w.teleport_player(p.v.player_actor, Vector3(to.x, w.ground_y_at(to.x, to.z) + 0.1, to.z))
 	p.v.player_actor.velocity = Vector3.ZERO
 	await p.frames(3)
+
+
+## HARNESS: every picture in the light of ten in the morning, dry, so that two places can be laid side by side.
+func noon() -> void:
+	var ws: Variant = p.v.session.get(&"weather_sim")
+	if ws is Object:
+		(ws as Object).set(&"hour", 10)
+		(ws as Object).set(&"minute", 0)
+	if p.v.atmosphere_rig != null:
+		p.v.atmosphere_rig.set(&"hour_of_day", 10.0)
+	if p.v.ai_director != null and p.v.ai_director.clock != null:
+		p.v.ai_director.clock.set_minute(600.0)
