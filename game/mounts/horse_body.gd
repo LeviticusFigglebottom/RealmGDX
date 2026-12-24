@@ -38,7 +38,7 @@ var _wet_at := Vector2.INF           # where she last stood in water
 const BEND_FROM := 0.30              # rad between her way and the way asked: from here she gathers herself for the bend ...
 const BEND_FULL := 0.90              # ... and here she is down to BEND_PACE
 const BEND_PACE := 3.9               # m/s, a short trot: her circle is two and a half metres then, and she can turn in a yard
-const BEND_BRAKE := 4.0              # m/s per second while she does
+const BEND_BRAKE := 6.0              # m/s per second while she does: a turn of 120 degrees where two roads meet, at the full gallop
 static var hill := true              # tests: false = her height eased onto the ground alone
 static var gathers := true           # tests: false = as it was, she slows for a bend only past 74 degrees
 static var scramble := true          # tests: false = as it was, no way out of a river over its bank
