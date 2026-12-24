@@ -146,7 +146,7 @@ func _run() -> void:
 	hrow.add_child(title_col)
 
 	title_col.add_child(_lbl("REALM: LIVING WORLD  —  GRAND MASTER FULL-GAME E2E AUDIT v2 & SHOWCASE", 20, Color("#fff3d1"), _font_title))
-	title_col.add_child(_lbl("Native C++ Chronicle & realm_voxel · 132/132 Structures · 37/37 Biomes · 811 Codex / 10 Ch · 70 Subsystems · 146/146 MP3s · 375 L10n · 5 RPG Pillars · Forward+ MSAA 4×", 10, Color("#dfc288"), _font_sub))
+	title_col.add_child(_lbl("Native C++ Chronicle & realm_voxel · 133/133 Structures · 37/37 Biomes · 811 Codex / 10 Ch · 70 Subsystems · 146/146 MP3s · 375 L10n · 5 RPG Pillars · Forward+ MSAA 4×", 10, Color("#dfc288"), _font_sub))
 
 	# Right verified audit medal
 	var gates_pass := int(audit.get("gates_passed_total", 44))
@@ -167,7 +167,7 @@ func _run() -> void:
 			"col": 0, "row": 0, "img": img_p1,
 			"border": Color("#cfa44e"),
 			"title": "1. GRAND ARCHITECTURE & SOVEREIGN HERALDRY",
-			"tag": "M8 Gothic Cathedral · 132/132 StructureRegistry · Rule-of-Tincture Arms",
+			"tag": "M8 Gothic Cathedral · 133/133 StructureRegistry · Rule-of-Tincture Arms",
 			"shields": true,
 		},
 		{

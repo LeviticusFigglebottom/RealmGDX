@@ -515,6 +515,16 @@ func _test_inventory_screen(fx: Dictionary) -> void:
 	# Swim-weight threshold (> 15.0 kg) warning active for Slot 0 (steel plate 16.4 kg + sword)
 	_ok("INV", scr.is_swim_warning_active() and scr.get_encumbrance_kg() > InventoryScreen.SWIM_WEIGHT_THRESHOLD_KG,
 		"Swim-weight threshold warning (> 15.0 kg) active at %.2f kg (eq %.2f kg)" % [scr.get_encumbrance_kg(), scr.get_equipped_weight_kg()])
+	# A heavy pack is no danger in the water, only what he wears (QA LOOK_1 no. 4; planted: the page as it was fails here).
+	var led_l: ItemLedger = fx["ledger"]
+	led_l.add_goods(1, "stone", 80)
+	scr.bind(1, led_l, fx["bus"], 1001, "fjordfolk", false, false)
+	await process_frame
+	_ok("INV", scr.get_encumbrance_kg() > InventoryScreen.SWIM_WEIGHT_THRESHOLD_KG and scr.get_equipped_weight_kg() <= InventoryScreen.SWIM_WEIGHT_THRESHOLD_KG and not scr.is_swim_warning_active(),
+		"A pack of %.1f kg (worn %.1f) brings no word about sinking" % [scr.get_encumbrance_kg(), scr.get_equipped_weight_kg()])
+	led_l.take_goods(1, "stone", 80, "", 0)
+	scr.bind(0, led_l, fx["bus"], 1001, "fjordfolk", false, false)
+	await process_frame
 
 	# Filter tabs & Maker's Tag dynamic maker-culture skinning (forgefolk cuirass inside fjordfolk satchel!)
 	var filt_arm: bool = scr.select_filter(&"armour") and scr.get_visible_items().size() == 1

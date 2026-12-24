@@ -29,6 +29,7 @@ static std::string seeded_name(u64 seed) {
     u64 h = mix64(seed);
     return std::string(kGiven[h % 32]) + " of " + place_name((u32)(h >> 20));
 }
+std::string given_name(u32 name_seed) { return seeded_name(name_seed); }
 std::string person_name_at(const World& w, EntityId id, Tick t) {
     if (!id || !w.person_exists(id)) return "nobody";
     const Heir* now = nullptr;                              // the last heir who had the id by then
@@ -68,7 +69,11 @@ std::string realm_name(const World& w, EntityId id) {
     static const char* ord[] = {"", " the Second", " the Third", " the Fourth", " the Fifth"};
     return "the " + std::string(kind[k]) + " of " + place + (dup ? (dup < 5 ? ord[dup] : " the Younger") : "");
 }
-std::string town(const World& w, EntityId id) { return id && id_type(id) == T_SETTLEMENT ? place_name(w.settlement(id).name_seed) : "the field"; }
+std::string town(const World& w, EntityId id) {
+    if (!id || id_type(id) != T_SETTLEMENT) return "the field";
+    if (const Place* p = w.place_of(id)) if (!p->name.empty()) return p->name;   // its founder named it (places.cpp)
+    return place_name(w.settlement(id).name_seed);
+}
 const char* trait_name(int t) { return t >= 0 && t < 8 ? kTrait[t] : "?"; }
 const char* good_name(int g) { return g >= 0 && g < 8 ? kGood[g] : "?"; }
 const char* good_theme_id(int g) { return g >= 0 && g < 8 ? kGoodThemeId[g] : "unknown"; }
@@ -132,6 +137,8 @@ std::string describe(const World& w, const Event& e) {
                                          person_name(w, A(2)).c_str(), realm_name(w, A(0)).c_str(), person_name(w, A(1)).c_str()); break;
         case PRV_CRUSHED: std::snprintf(b, sizeof b, "PLOT      the blow struck by %s against %s fails; the conspiracy of %s is crushed",
                                         person_name(w, A(2)).c_str(), realm_name(w, A(0)).c_str(), person_name(w, A(1)).c_str()); break;
+        case PRV_RULER: std::snprintf(b, sizeof b, "PLOT      %s, warned in time, has %s and the other plotters of %s taken",
+                                      person_name(w, A(2)).c_str(), person_name(w, A(1)).c_str(), realm_name(w, A(0)).c_str()); break;
         default: std::snprintf(b, sizeof b, "PLOT      %s uncovers the conspiracy of %s", realm_name(w, A(0)).c_str(), person_name(w, A(1)).c_str()); break;
         }
         break;
@@ -351,6 +358,33 @@ std::string describe(const World& w, const Event& e) {
         std::snprintf(b, sizeof b, "PLAYER    %s arrives at %s (slot %lld)", person_name(w, A(0)).c_str(),
                       town(w, e.place).c_str(), (long long)e.payload[0]);
         break;
+    case EK_PLACE_FOUNDED: std::snprintf(b, sizeof b, "HEARTH    %s lights a hearth and calls the place %s", person_name(w, A(0)).c_str(), town(w, e.place).c_str()); break;
+    case EK_HOUSEHOLD_CAME: {
+        static const char* why[] = {"for reasons of their own", "from hunger", "from a burnt house", "from the war", "from the levy",
+                                    "from fear of the roads", "to have land of their own", "on a good word about its founder", "without a roof", "from the sickness"};
+        std::snprintf(b, sizeof b, "SETTLERS  a household of %lld leaves %s for %s, %s", (long long)e.payload[0], town(w, A(1)).c_str(),
+                      town(w, e.place).c_str(), e.subkind < PWHY_COUNT ? why[e.subkind] : why[0]);
+        break;
+    }
+    case EK_HOUSEHOLD_LEFT: {
+        static const char* why[] = {"for reasons of their own", "hungry", "burnt out", "ahead of the war", "bled by the levy", "afraid", "for better land",
+                                    "on a good word from there", "for want of a roof", "from the sickness"};
+        std::snprintf(b, sizeof b, "SETTLERS  a household of %lld gives up %s and goes to %s, %s", (long long)e.payload[0], town(w, e.place).c_str(),
+                      town(w, A(1)).c_str(), e.subkind < PWHY_COUNT ? why[e.subkind] : why[0]);
+        break;
+    }
+    case EK_PLACE_RAIDED: {
+        static const char* who[] = {"strangers", "a storm", "soldiers", "brigands", "beasts"};
+        std::snprintf(b, sizeof b, e.payload[1] ? "RAID      %s fall on %s and take its store; somebody is buried there after" : "RAID      %s fall on %s and take what they can carry",
+                      e.subkind < CH_COUNT ? who[e.subkind] : who[0], town(w, e.place).c_str());
+        break;
+    }
+    case EK_PLACE_HELD:
+        std::snprintf(b, sizeof b, e.payload[1] >= 1000 ? "RAID      the robbers of %s are met at its doors and leave everything" : e.payload[1] > 0
+                      ? "RAID      the robbers of %s are met at its doors and leave a part of it" : "RAID      the robbers of %s get away with what they took",
+                      town(w, e.place).c_str());
+        break;
+    case EK_PLACE_HELPED: std::snprintf(b, sizeof b, "HELP      %s sends carts of food to %s", town(w, A(0)).c_str(), town(w, e.place).c_str()); break;
     case EK_CARAVAN_DELAYED: {
         static const char* why[] = {"the road", "the weather", "a host at war on the road", "brigands", "beasts"};
         std::snprintf(b, sizeof b, "DELAY     a caravan of %s bound for %s is held up near %s by %s: %lld day%s late", town(w, A(0)).c_str(),
@@ -358,6 +392,11 @@ std::string describe(const World& w, const Event& e) {
                       (long long)e.payload[0], e.payload[0] == 1 ? "" : "s");
         break;
     }
+    case EK_RELIEF:
+        if (e.subkind == RELIEF_CAME) std::snprintf(b, sizeof b, "RELIEF    wagons from %s bring %lld measures of grain to %s", town(w, A(1)).c_str(), (long long)e.payload[0], town(w, e.place).c_str());
+        else std::snprintf(b, sizeof b, "RELIEF    %s sends grain from %s to hungry %s: %lld measures, %lld day%s on the road", person_name(w, A(2)).c_str(), town(w, A(1)).c_str(),
+                           town(w, e.place).c_str(), (long long)e.payload[0], (long long)e.payload[1], e.payload[1] == 1 ? "" : "s");
+        break;
     case EK_SIEGE_LAID:
         std::snprintf(b, sizeof b, "SIEGE     %s lays siege to %s of %s with %lld men", realm_name(w, A(0)).c_str(), town(w, e.place).c_str(), realm_name(w, A(1)).c_str(), (long long)e.payload[0]);
         break;

@@ -107,7 +107,7 @@ std::string site_plan_json(const World& w, const SiteDescriptor& d) {
     const u8 gov = alive_owner ? (u8)w.faction(s.owner).government : 0;
     const bool is_capital = alive_owner && w.faction(s.owner).capital == s.id;
     bool frontier = false;
-    for (u32 j : w.routes[id_index(s.id)]) if (w.settlements[j].owner != s.owner) frontier = true;
+    for (u32 j : w.routes[id_index(s.id)]) if (!w.place_of(w.settlements[j].id) && w.settlements[j].owner != s.owner) frontier = true;
     // History read from the Site: tier changes, captures, sacks, rebuilding.
     i64 founded_year = s.founded >= 0 ? year_of(s.founded) : -((-s.founded + TICKS_PER_YEAR - 1) / TICKS_PER_YEAR);
     u8 tier0 = s.tier;

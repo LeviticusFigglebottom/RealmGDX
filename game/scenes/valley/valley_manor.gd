@@ -307,6 +307,35 @@ func collect(slot: int) -> Dictionary:
 	return {"ok": true, "collected_cp": amt, "purse": purse_of(slot)}
 
 
+## Spec G063: what a caravan on the road between `from_sid` and `to_sid` owes the slot as lord of land at either end:
+## {eid, sum}, {} when he holds none there or the traders carry nothing worth asking for (they remember the last ones).
+func road_due(slot: int, from_sid: int, to_sid: int, guards: int) -> Dictionary:
+	var c: Dictionary = live_cfg().get("road_due", {})
+	for eid: int in estates_of(slot):
+		if not int((sim.estates[eid] as Dictionary).get("chronicle_settlement_id", 0)) in [from_sid, to_sid]:
+			continue
+		var sum := mini(int(c["cp"]) + int(c["cp_per_guard"]) * maxi(0, guards), int(c["most"])) >> mini(_road_dues(eid).size(), 8)
+		if sum >= int(c["least"]):
+			return {"eid": eid, "sum": sum}
+	return {}
+
+
+## The days on which a road due was taken for this land, those that still count.
+func _road_dues(eid: int) -> Array:
+	var since := today() - int((live_cfg().get("road_due", {}) as Dictionary)["days"])
+	return ((meta.get(eid, {}) as Dictionary).get("road_dues", []) as Array).map(func(d: Variant) -> int: return int(d)).filter(func(d: int) -> bool: return d > since)
+
+
+## Takes it: into the chest of the land it is owed to, as the rents are.
+func take_road_due(due: Dictionary) -> void:
+	var eid := int(due["eid"])
+	var days := _road_dues(eid)
+	days.append(today())
+	(meta[eid] as Dictionary)["road_dues"] = days
+	(sim.estates[eid] as Dictionary)["treasury_cp"] = int((sim.estates[eid] as Dictionary)["treasury_cp"]) + int(due["sum"])
+	_sync_page(eid)
+
+
 ## Rank verb call_levy (Warden): the realm's levy garrisons the slot's estate here for player.levy_days days.
 func call_levy(slot: int) -> Dictionary:
 	var g := _rank().gate(slot, "call_levy")
@@ -592,7 +621,7 @@ func _week(eid: int) -> Dictionary:
 		elif String(n) == "neglect_warning":
 			extra += "; neglect: the hall is cold or the roof failing"
 	if _levy_active(eid):
-		extra += "; the levy stands guard until day %d" % int(m["levy_until_day"])
+		extra += "; the levy stands guard until %s" % PlayerWords.day_words(int(m["levy_until_day"]))
 	var tax := int(rep.get("crown_tax_cp", 0)) + int(rep.get("church_tithe_cp", 0))
 	var sheet := word("sheet", {"who": who, "estate": String(est["name"]), "week": int(m["weeks"]), "rent": int(rep.get("collected_rent_cp", 0)),
 		"grain": int(est["grain_index_bp"]) / 100, "produce": produce_cp, "units": units, "good": good, "price": price,
@@ -604,6 +633,8 @@ func _week(eid: int) -> Dictionary:
 		"grain_index_bp": int(est["grain_index_bp"]), "wages_cp": wages, "wage_from": wage_from, "net_cp": net,
 		"treasury_cp": int(est["treasury_cp"]), "risk_bp": int(m["risk_bp"]), "sheet": sheet}
 	m["last"] = last
+	ValleyManorDues.begin(self, eid, int(rep.get("collected_rent_cp", 0)) + produce_cp)      # cloud W: it is brought to the lord
+	last["treasury_cp"] = int(est["treasury_cp"])
 	_notice(owner, "event.PolicyEnacted", sheet, 0.76)
 	return last
 
@@ -679,7 +710,7 @@ func card(slot: int) -> Dictionary:
 			staff.append("%s (%s, %s a week)" % [String(rr["name"]), String(rr["role"]), VoiceWords.money(int(rr["weekly_wage_cp"]))])
 	facts.append({"k": "Household", "v": ", ".join(staff) if not staff.is_empty() else "no one"})
 	if _levy_active(eid):
-		facts.append({"k": "Levy", "v": "garrison until day %d (defence %d)" % [int(m["levy_until_day"]), int(m["levy_defence"])]})
+		facts.append({"k": "Levy", "v": "garrison until %s (defence %d)" % [PlayerWords.day_words(int(m["levy_until_day"])), int(m["levy_defence"])]})
 	for role: String in ["steward", "watchman", "cook", "groom"]:
 		if sim.has_active_retainer(eid, role) or (est["retainer_ids"] as Array).size() >= int(est["max_retainers"]):
 			continue

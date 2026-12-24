@@ -37,6 +37,12 @@ func swims(p: Vector3) -> StringName:
 	return world.call(&"horse_swims", p) as StringName if world != null and world.has_method(&"horse_swims") else &"deep"
 
 
+## lane DG: true where hands have dug the ground away: she gets out over a ledge there, as out of water.
+func dug(x: float, z: float) -> bool:
+	var e: Variant = world.get(&"earth") if world != null else null
+	return e is ValleyEarth and is_instance_valid(e) and (e as ValleyEarth).dug_depth(x, z) > 0.2
+
+
 ## True on a road bed (VoxelTerrainField.road_edge_at <= 0: inside the road's edge).
 func on_road(x: float, z: float) -> bool:
 	if world == null:

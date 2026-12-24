@@ -418,7 +418,7 @@ func _gate_rehost(sc: LivingValley, econ: ValleyEconomyBinding) -> void:
 		sc.action_close_activity_station(false)
 		sc.action_close_wilderness_site(false)
 		sc.action_close_road_encounter(false)  # props lane: road encounters are re-hosted too
-	_ok("Q5", "standing at each prop opens its mechanic's card", opened == pts.size(), "%d/%d" % [opened, pts.size()])
+	_ok("Q5", "standing at each prop, the key works its mechanic", opened == pts.size(), "%d/%d" % [opened, pts.size()])
 	_ok("Q5", "no floating kiosk props are built", not sc.show_legacy_kiosk_props)
 
 

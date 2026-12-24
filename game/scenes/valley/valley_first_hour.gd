@@ -552,6 +552,8 @@ func goal() -> String:
 	var followed := _QuestGoal.tracked(host, int(host.get(&"local_slot")))
 	if g == "" and o != null and (followed.is_empty() or String(followed.get("quest_kind", "")) == OrientationLine.QUEST_KIND):
 		g = o.goal_line()
+	if g == "":
+		g = TownKin.goal(host)      # a word given to the one of his past who called him (cloud PR)
 	var s: Variant = host.get(&"session")
 	var ql: Variant = (s as Object).get(&"quest_log") if s != null else null
 	var slot := int(host.get(&"local_slot"))

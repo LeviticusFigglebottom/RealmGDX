@@ -143,8 +143,21 @@ func is_dear(sid: String) -> bool:
 
 ## The key the step's words are picked by: the player's own flavour, or "dear" on a step whose errand is dear today
 ## (a field without a "dear" line falls back to its default).
+## One who lives here already is not spoken to as one off the road, on the steps that have words for it (`resident`).
 func words_key(slot: int, sid: String) -> String:
-	return "dear" if is_dear(sid) else flavour(slot)
+	if is_dear(sid):
+		return "dear"
+	var body: Variant = step_def(sid).get("body")
+	return "resident" if is_resident(slot) and body is Dictionary and (body as Dictionary).has("resident") else flavour(slot)
+
+
+## The slot lives the life of somebody of the town (New Journey's take-over).
+func is_resident(slot: int) -> bool:
+	return String((_slots.get(slot, {}) as Dictionary).get("drive", "")) == "resident"
+
+
+## slot -> {title, body} of the start choice for one who lives here (ValleyOrientation.road_offer); not saved.
+var resident_offer: Dictionary = {}
 
 
 ## The dear good itself is in the player's pack: only then is it paid for, and thanked for.
@@ -153,7 +166,9 @@ func brought_dear(slot: int, sid: String) -> bool:
 
 
 func done_words(slot: int, sid: String) -> String:
-	return step_text(sid, "done", "dear" if brought_dear(slot, sid) else flavour(slot))
+	var done: Variant = step_def(sid).get("done")
+	var home := is_resident(slot) and done is Dictionary and (done as Dictionary).has("resident")
+	return step_text(sid, "done", "dear" if brought_dear(slot, sid) else ("resident" if home else flavour(slot)))
 
 
 ## Slot -> the present part of its step (ValleyOrientation.step_now), set by the valley every tick; not saved.
@@ -944,11 +959,15 @@ func beat(slot: int, resolve: Callable = Callable()) -> Dictionary:
 	var fl := flavour(slot)
 	if offer_pending(slot):
 		var o: Dictionary = data().get("offer", {})
+		if is_resident(slot):              # the card and the journal say it as the arrival's panel does
+			var tk: Dictionary = data().get("offer_takeover", {})
+			o = o.merged({"title": tk.get("title", ""), "body": tk.get("question", ""), "card": tk.get("question", ""), "begin": tk.get("begin", ""), "skip": tk.get("skip", "")}, true)
+			o.merge(resident_offer.get(slot, {}) as Dictionary, true)
 		var oh := String(o.get("choose_hint", ""))
 		return {
 			"quest_line": String(data().get("line_id", "the_road_in")), "step_id": "offer",
 			"eyebrow": step_text(sid, "eyebrow", fl), "title": String(o.get("title", "")),
-			"body": String(o.get("body", "")), "checklist": "",
+			"body": String(o.get("body", "")), "card": String(o.get("card", "")) if is_resident(slot) else String(o.get("body", "")), "checklist": "",
 			"hint_resolved": "◆ " + (String(resolve.call(oh)) if resolve.is_valid() else oh),
 			"next_label": String(o.get("begin", "")), "next_action": "begin",
 			"dismiss_label": String(o.get("skip", "")), "dismiss_action": "skip",

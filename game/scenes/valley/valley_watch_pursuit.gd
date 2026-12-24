@@ -23,6 +23,7 @@ var eid := 0
 var path := PackedVector2Array()
 var path_i := 0
 var path_goal := Vector2.INF
+var path_bars := -1              # HandBars.version the way was asked at (lane DG)
 var repath_t := 0.0
 var walked_m := 0.0              # tests: how far he has walked this pursuit
 var arrived := false
@@ -66,7 +67,8 @@ func tick(dt: float, deeds: Object, residents: Object, player_pos: Vector3, sigh
 		a.yaw = PathWalk.turn(a.yaw, atan2(goal.x - here.x, goal.y - here.y), dt)
 		return {"pursuing": true, "guard_key": key, "distance": dist}
 	arrived = false
-	if path_i >= path.size() or (repath_t <= 0.0 and path_goal.distance_to(goal) > REPATH_MOVE_M):
+	if path_i >= path.size() or (repath_t <= 0.0 and path_goal.distance_to(goal) > REPATH_MOVE_M) or path_bars != HandBars.version:
+		path_bars = HandBars.version
 		var nav: Variant = residents.get(&"nav")
 		path = (nav as Object).call(&"find_path", here, _reach(goal)) if nav != null else PackedVector2Array([goal])
 		if path.is_empty():
@@ -86,6 +88,7 @@ func tick(dt: float, deeds: Object, residents: Object, player_pos: Vector3, sigh
 			path_i += 1
 		else:
 			var dir := (wp - here) / d
+			HandBars.knock(here, dir)
 			here += dir * step
 			walked_m += step
 			a.yaw = PathWalk.turn(a.yaw, atan2(dir.x, dir.y), dt)

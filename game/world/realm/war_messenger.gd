@@ -156,10 +156,13 @@ func brings(q: Dictionary) -> bool:
 
 
 ## A word from the war is waiting or being told: nobody of the town runs up to him then (ValleyMatters). One messenger at a
-## time, and the war's goes first; a runner of the town who is on his way already finishes, and the host's man waits for him.
+## time, and the war's goes first; a runner of the town who is on his way already finishes, and the host's man waits for him. So it is
+## with one of the realm's plotters (PlotLife).
 static func afoot(p_host: Node, slot: int) -> bool:
 	if planted_two:
 		return false
+	if PlotLife.afoot(p_host):
+		return true
 	var n := p_host.get_node_or_null(ValleyWarCampaign.NODE_NAME) as ValleyWarCampaign
 	if n == null:
 		return false
@@ -313,7 +316,7 @@ func _next(slot: int, now: int) -> void:
 	var who := String(e.get("from_name", ""))
 	var p := _person(kind, String(e.key))       # the rider by the inn comes from there
 	if p == null:
-		if ValleyMatters.runner_out(_host()):       # one messenger at a time: the town's own runner is out
+		if ValleyMatters.runner_out(_host()) or PlotLife.afoot(_host()):       # one messenger at a time: the town's own runner is out, or a plotter
 			return
 		var at := _way_in()
 		if at == Vector3.INF:

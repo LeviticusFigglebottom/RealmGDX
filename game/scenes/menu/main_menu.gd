@@ -164,6 +164,7 @@ var _neutral_theme: Theme = null
 var _vellum_theme: Theme = null
 var _active_theme_ui: Theme = null
 var _seed_roll_counter: int = 0
+var _seed_is_his := false             # typed, rolled or set: no world's own first seed (FirstSeeds) comes over it any more
 var _initialized: bool = false
 var _last_viewport_h: int = 900
 
@@ -389,6 +390,7 @@ func ensure_initialized() -> void:
 	if schema_config == null:
 		schema_config = M6SchemaConfig.new()
 		schema_config.load_all()
+		_offer_first_seed()
 
 	if watch_mode == null:
 		watch_mode = M6WatchMode.new()
@@ -840,6 +842,8 @@ func start_new_game_flow(step_idx: int = 1) -> void:
 	if _slot_already_joined_in_watch():
 		spawn_picker.reset_slots()
 		watch_mode.ch = null
+	_folk_group = "all"
+	_folk_page = 0
 	current_wizard_step = clampi(step_idx, 0, WIZARD_STEPS.size() - 1)
 	show_screen(SCREEN_NEW_GAME)
 
@@ -926,6 +930,7 @@ func select_preset(preset_id: String) -> Dictionary:
 	var res := schema_config.apply_preset(preset_id)
 	if bool(res.get("ok", false)):
 		_keep_first_rules(chosen)
+		_offer_first_seed()
 		_experience_rules = {}          # a preset puts every rule back to its own
 		_sync_experience_rules()
 		_sync_preset_cards()
@@ -935,10 +940,22 @@ func select_preset(preset_id: String) -> Dictionary:
 
 func set_world_seed(seed_val: int) -> void:
 	ensure_initialized()
+	_seed_is_his = true
+	_show_seed(seed_val)
+	_update_preset_forecast_label()
+
+
+func _show_seed(seed_val: int) -> void:
 	schema_config.active_seed = maxi(1, seed_val)
 	if _seed_spin != null and is_instance_valid(_seed_spin):
 		_seed_spin.set_value_no_signal(float(schema_config.active_seed))
-	_update_preset_forecast_label()
+
+
+## While he has named no seed, each world is offered on the one where it is what its card says.
+func _offer_first_seed() -> void:
+	var first := FirstSeeds.seed_for(schema_config.active_preset_id)
+	if not _seed_is_his and first > 0:
+		_show_seed(first)
 
 
 ## Starts (or restarts) the live Chronicle Watch Mode world and advances `initial_years` so events populate.
@@ -984,7 +1001,7 @@ func _grow_world_if_needed() -> Dictionary:
 
 
 ## The history before the player, then, in a world of frequent wars, on until one has begun (JourneyKnobs.wait_for_war).
-var _war_home := 0                     # the first place on offer in a land at war, when the largest town keeps out of it
+var _war_home := 0                     # the first place on offer when it is not the largest town: in a land at war that town keeps out of; in a dark age
 var _opening_near := -1                 # days before a holiday this world's journey begins (-1: as the rule says)
 
 
@@ -1003,6 +1020,8 @@ func _grow_prologue() -> Dictionary:
 	var war := JourneyKnobsT.wait_for_war(watch_mode.ch, schema_config)
 	_opening_near = int(war["near"]) if int(war["tick"]) > 0 else -1
 	_war_home = int(war["home"]) if not bool(war["own"]) else 0
+	if _war_home == 0 and int(war["tick"]) == 0 and not bool(war["own"]):
+		_war_home = JourneyKnobsT.hard_home(watch_mode.ch, schema_config)
 	if int(war["tick"]) > 0 and int(war["tick"]) < int(watch_mode.ch.get_tick()):
 		res = start_watch_world(years)                      # his own realm never was: the same world again, up to a day others were
 		if not bool(res.get("ok", false)):
@@ -2370,7 +2389,7 @@ func _build_new_game_view() -> void:
 	_wizard_quick_begin_btn = Button.new()
 	_wizard_quick_begin_btn.name = "WizardQuickBeginButton"
 	_wizard_quick_begin_btn.text = "Begin Journey"
-	_wizard_quick_begin_btn.tooltip_text = "Begin now in the realm's largest settlement."
+	_wizard_quick_begin_btn.tooltip_text = "Begin now in the first place on offer."
 	_wizard_quick_begin_btn.theme_type_variation = &"PrimaryButton"
 	_wizard_quick_begin_btn.pressed.connect(func() -> void:
 		_play_menu_foley(&"button_click")
@@ -2430,7 +2449,7 @@ func current_journey_creator() -> Dictionary:
 	if nm != "":
 		c.name = nm
 		c.appearance = _look_for(nm, int(bg.get("adopt_person", 0)) if _taking_over() else int(schema_config.active_seed) * 977 + 5,
-			_taking_over())       # the face fits the name: a man for Wulfric, a woman for Ingrid
+			int(bg.get("age", 30)) if _taking_over() else 30, String(bg.get("sex", "")))       # the face fits the name: a man for Wulfric, a woman for Ingrid
 	# Nobody made a character: the road that brought them follows the background the wizard picked.
 	var drive := CreatorJourney.drive_for_archetype(String(bg.get("archetype", "")))
 	if drive != "":
@@ -2442,13 +2461,8 @@ func current_journey_creator() -> Dictionary:
 
 ## The body of a resident taken over: a man or a woman as their name says, grey when they are old, and always the
 ## same for the same person (a 57-year-old noblewoman arrived as a young man-at-arms).
-func _look_for(nm: String, person_id: int, resident: bool) -> Dictionary:
-	var age := 30
-	for n: Variant in (watch_mode.ch.get_notables(0) if resident else []):
-		if int((n as Dictionary).get("id", 0)) == person_id:
-			age = int((n as Dictionary).get("age", 30))
-			break
-	var want := "fem" if HamletResidents._guess_sex(nm, person_id) == &"f" else "masc"
+func _look_for(nm: String, person_id: int, age: int, sex := "") -> Dictionary:
+	var want := "fem" if (sex if sex != "" else String(HamletResidents._guess_sex(nm, person_id))) == "f" else "masc"
 	var seed_val := absi(person_id * 31 + 7) % 1000003
 	var a := HeroLook.random_appearance(seed_val)
 	for i in 40:
@@ -2593,6 +2607,7 @@ func _build_realm_page() -> void:
 	_seed_spin.value = float(schema_config.active_seed)
 	_seed_spin.custom_minimum_size = Vector2(170, 40)
 	_seed_spin.value_changed.connect(func(v: float) -> void:
+		_seed_is_his = true
 		schema_config.active_seed = maxi(1, int(round(v)))
 		_update_preset_forecast_label(true)
 	)
@@ -2931,6 +2946,8 @@ func _build_origin_page() -> void:
 		detail.add_child(split)
 		place_col = VBoxContainer.new()
 		who_col = VBoxContainer.new()
+		place_col.name = "PlaceColumn"          # named, so the focus finds its way back when the page is built anew
+		who_col.name = "WhoColumn"
 		for col: VBoxContainer in [place_col, who_col]:
 			col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			col.add_theme_constant_override(&"separation", 8)
@@ -3037,7 +3054,7 @@ func _build_experience_row() -> void:
 func _build_crown_row() -> void:
 	_crown_box = null
 	if _wizard_quick_begin_btn != null:
-		_wizard_quick_begin_btn.tooltip_text = _crown_words("new_game.reign.begin_tip") if _ruling() else "Begin now in the realm's largest settlement."
+		_wizard_quick_begin_btn.tooltip_text = _crown_words("new_game.reign.begin_tip") if _ruling() else "Begin now in the first place on offer."
 	if not _ruling():
 		return
 	_crown_box = VBoxContainer.new()
@@ -3110,7 +3127,9 @@ func _count_crowns(wait_s: float) -> void:
 ## VISION P4(d): live as someone who already lives in the place you begin, from its ruler to its beggars. Each is a
 ## card (name, standing, age, leanings); choosing one makes the journey adopt them (SpawnPicker.choose_takeover), and
 ## Next then begins the journey in their life with no new character to make. Choosing again sets it aside.
-const TAKEOVER_SHOWN := 24
+## Cloud PR (V15): the whole town, page by page (TownFolk, towns/anyone.json), or one kind of folk at a time.
+var _folk_group := "all"
+var _folk_page := 0
 
 ## Who the journey is lived as now: a newcomer still to be made, or the resident chosen below, in full.
 func _build_who_you_are(detail: Control, place_name: String) -> void:
@@ -3142,11 +3161,23 @@ func _build_who_you_are(detail: Control, place_name: String) -> void:
 
 
 func _build_takeover_list(detail: Control, sid: int, place_name: String) -> void:
-	var people := spawn_picker.takeover_candidates(watch_mode.ch, sid, player_slot)
-	if people.is_empty():
+	var town := spawn_picker.takeover_everyone(watch_mode.ch, sid, player_slot)
+	if town.is_empty():
 		return
-	detail.add_child(_label("Or live as someone who is already here", &"SectionLabel"))
-	detail.add_child(_label("Step into the life of someone in %s: their household, standing and history become yours." % place_name, &"SubtitleLabel", true))
+	var people := TownFolk.in_group(town, _folk_group)
+	if people.is_empty():                       # another town, or another day: nobody of that kind here
+		_folk_group = "all"
+		people = town
+	var per := TownFolk.page_size()
+	var pages := ceili(float(people.size()) / per)
+	_folk_page = posmod(_folk_page, pages)
+	var from := _folk_page * per
+	detail.add_child(_label(TownFolk.word("heading"), &"SectionLabel"))
+	detail.add_child(_label(TownFolk.word("lead", {"town": place_name}), &"SubtitleLabel", true))
+	detail.add_child(_folk_group_row(town))
+	var count := _label(TownFolk.word("count" if _folk_group == "all" else "count_group", {"n": people.size(), "from": from + 1, "to": mini(from + per, people.size())}), &"SubtitleLabel", true)
+	count.name = "TakeoverCount"
+	detail.add_child(count)
 	var sel := spawn_picker.get_selected_background(player_slot)
 	var sel_person := int(sel.get("adopt_person", 0)) if bool(sel.get("takeover", false)) else 0
 	var list := GridContainer.new()
@@ -3156,8 +3187,7 @@ func _build_takeover_list(detail: Control, sid: int, place_name: String) -> void
 	list.add_theme_constant_override(&"h_separation", 10)
 	list.add_theme_constant_override(&"v_separation", 8)
 	detail.add_child(list)
-	for i in mini(TAKEOVER_SHOWN, people.size()):
-		var who: Dictionary = people[i]
+	for who: Dictionary in people.slice(from, from + per):
 		var pid := int(who["id"])
 		var is_sel := pid == sel_person
 		var card := PanelContainer.new()
@@ -3170,7 +3200,8 @@ func _build_takeover_list(detail: Control, sid: int, place_name: String) -> void
 		card.add_child(cvb)
 		cvb.add_child(_label(String(who["name"]), &"HeadingLabel", true, _fs(18, Metrics.FLOOR_BODY)))
 		var lean := String(who["leanings"])
-		cvb.add_child(_label("%s, aged %d%s" % [String(who["role_word"]).capitalize(), int(who["age"]), (". " + lean.left(1).to_upper() + lean.substr(1)) if lean != "" else ""],
+		var standing := String(who["role_word"])
+		cvb.add_child(_label("%s, aged %d%s" % [standing.left(1).to_upper() + standing.substr(1), int(who["age"]), (". " + lean.left(1).to_upper() + lean.substr(1)) if lean != "" else ""],
 			&"SubtitleLabel", true))
 		var pick := _card_toggle(is_sel, "Live as %s" % String(who["name"]))
 		pick.name = "Choose"
@@ -3180,8 +3211,68 @@ func _build_takeover_list(detail: Control, sid: int, place_name: String) -> void
 			_rebuild_wizard_step_body())
 		card.add_child(pick)
 		_mark_card(card, is_sel)
-	if people.size() > TAKEOVER_SHOWN:
-		detail.add_child(_label("%d more live here." % (people.size() - TAKEOVER_SHOWN), &"SubtitleLabel", true))
+	if pages > 1:
+		detail.add_child(_folk_pager(pages))
+
+
+## Which folk the list shows: one toggle per kind that lives here, so the poor of a great town are one press away.
+func _folk_group_row(town: Array) -> Control:
+	var row := HFlowContainer.new()
+	row.name = "TakeoverGroups"
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_theme_constant_override(&"h_separation", 8)
+	row.add_theme_constant_override(&"v_separation", 6)
+	for g: Dictionary in TownFolk.doc().get("groups", []):
+		var gid := String(g["id"])
+		if TownFolk.in_group(town, gid).is_empty():
+			continue
+		var b := Button.new()
+		b.name = "Folk_%s" % gid
+		b.text = String(g["label"])
+		b.toggle_mode = true
+		b.focus_mode = Control.FOCUS_ALL
+		b.set_pressed_no_signal(gid == _folk_group)
+		b.pressed.connect(func() -> void:
+			_play_menu_foley(&"button_click")
+			_folk_group = gid
+			_folk_page = 0
+			_rebuild_wizard_step_body())
+		row.add_child(b)
+	var n := row.get_child_count()             # left and right walk the kinds in order, over the end of a line too
+	for i in n:
+		(row.get_child(i) as Control).focus_neighbor_left = NodePath("../%s" % row.get_child(posmod(i - 1, n)).name)
+		(row.get_child(i) as Control).focus_neighbor_right = NodePath("../%s" % row.get_child((i + 1) % n).name)
+	return row
+
+
+## Earlier page, which page, next page. The pages go round, so neither button is ever dead under a pad's thumb.
+func _folk_pager(pages: int) -> Control:
+	var row := HBoxContainer.new()
+	row.name = "TakeoverPager"
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override(&"separation", 16)
+	for step: int in [-1, 1]:
+		var b := Button.new()
+		b.name = "Next" if step > 0 else "Previous"
+		b.text = TownFolk.word("next" if step > 0 else "previous")
+		b.focus_mode = Control.FOCUS_ALL
+		b.pressed.connect(func() -> void:
+			_play_menu_foley(&"button_click")
+			turn_folk_page(step))
+		row.add_child(b)
+	var at := _label(TownFolk.word("page", {"page": _folk_page + 1, "pages": pages}), &"SubtitleLabel")
+	at.name = "PageNumber"
+	row.add_child(at)
+	row.move_child(at, 1)
+	for side: String in ["left", "right"]:      # one row: left and right stay on it (the search went up into the cards)
+		(row.get_node("Next") as Control).set("focus_neighbor_" + side, NodePath("../Previous"))
+		(row.get_node("Previous") as Control).set("focus_neighbor_" + side, NodePath("../Next"))
+	return row
+
+
+func turn_folk_page(step: int) -> void:
+	_folk_page += step                     # _build_takeover_list wraps it
+	_rebuild_wizard_step_body()
 
 
 func _taking_over() -> bool:

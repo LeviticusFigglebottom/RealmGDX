@@ -41,6 +41,7 @@ var _ashore_dir := Vector3.ZERO
 var _ashore_t := 0.0
 var _bank_t := 0.0                   # so long yet she looks along the bank for a way up
 var _wet_at := Vector2.INF           # where she last stood in water
+static var water_between := true     # tests: false = as it was, one cell before her never asked about
 static var scramble := true          # tests: false = as it was, no way out of a river over its bank
 const BALL := 1.15                  # how far before his ankle the ball of the rider's foot is (voxels, his size 1)
 const FIST := Vector3(0.0, -RigPhysique.FIST, 0.0)    # the middle of his fist from the hand bone, where his hand has no socket
@@ -82,6 +83,9 @@ var rider_speed := 1.0               # cloud SK: the rider's riding.speed_mult (
 var ground_pace := 1.0               # cloud WE: the share of her pace mud or lying snow leaves her (ValleyWeRoads sets it)
 var air_drain := 1.0                 # cloud WE: what a gait costs her more in the heat (ValleyOpenSky sets it)
 var rider_drain := 1.0               # cloud SK: the rider's riding.drain_mult on what a gait costs her
+var keep_speed := 1.0                # lane N: hungry or badly shod she is slower (ValleyHorseKeep.effect)
+var keep_drain := 1.0
+var uneasy := false                  # lane N: hungry: she paws more than she rests
 var breed_speed := 1.0               # cloud WE: her breed (HorseStock.breed; 1.0 for the plain riding horse)
 var breed_drain := 1.0
 var breed_turn := 1.0
@@ -363,7 +367,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 				g = &"gallop" if sprint_t >= MountData.rf("gallop_after_s", 1.2) else &"canter"
 			else:
 				sprint_t = 0.0
-			want = MountData.gait_speed(g) * gear_speed * rider_speed * breed_speed
+			want = MountData.gait_speed(g) * gear_speed * rider_speed * breed_speed * keep_speed
 			if absf(err) > 1.3:
 				want = minf(want, MountData.gait_speed(&"trot"))     # a hard turn is taken gathered, not flat out
 			want_rate = clampf(err * 2.5, -max_turn, max_turn)
@@ -488,7 +492,7 @@ func _stamina(dt: float) -> void:
 	if afloat() and mode == &"ridden":
 		drain = MountData.rf("swim_drain", 4.0)
 	if drain > 0.0:
-		drain *= gear_drain * rider_drain * air_drain
+		drain *= gear_drain * rider_drain * keep_drain * air_drain
 		if breed_drain != 1.0 or laden > 0.0:
 			drain *= breed_drain * (1.0 + HorseStock.rule("bags", "laden_drain", 0.25) * laden)
 	stamina = clampf(stamina - drain * dt, 0.0, MountData.rf("stamina_max", 100.0))
@@ -524,12 +528,22 @@ func _blocked_along(d: Vector3, reach: float, from_p := Vector3.INF) -> StringNa
 	var wy0 := terrain.water_y(Vector3(p.x, g0, p.z))
 	var swims := is_finite(wy0) and wy0 - g0 > MountData.rf("deep_m", 1.1)
 	if not swims and mode == &"ridden":
-		for q: Vector3 in [Vector3(b.x, gb, b.z), Vector3(a.x, ga, a.z)]:
+		# The ground lies in cells of half a metre, and between her chest and a stride on there is room for one: a single deep cell
+		# there took her in, and once afloat nobody asked her about the flood any more (119, -747 on seed 11). Asked where there is water.
+		var near_water := is_finite(wy0)
+		for n in 3:
+			var q := Vector3(b.x, gb, b.z) if n == 0 else Vector3(a.x, ga, a.z)
+			if n == 2:
+				if not near_water or not water_between:
+					break
+				q = (a + b) * 0.5
+				q.y = terrain.ground_y(q.x, q.z)
 			var wq := terrain.water_y(q)
+			near_water = near_water or is_finite(wq)
 			if is_finite(wq) and wq - q.y > MountData.rf("deep_m", 1.1):
 				balked = terrain.swims(q)
 				swims = balked == &""
-				if balked in [&"wide", &"flood"]:
+				if balked in [&"wide", &"flood"] or n == 2 and not swims:
 					return &"water"           # (a hole just before her too: once in it she would be swimming)
 				break
 	if swims:
@@ -542,7 +556,7 @@ func _blocked_along(d: Vector3, reach: float, from_p := Vector3.INF) -> StringNa
 	var far := BODY_HALF * 0.5 + PROBE_FAR * maxf(reach, 1.0) - near
 	_last_grade = (gb - ga) / far
 	_last_front = ga
-	var in_water := scramble and is_finite(wy0) and wy0 - g0 > 0.1
+	var in_water := scramble and (is_finite(wy0) and wy0 - g0 > 0.1 or terrain.dug(p.x, p.z))      # lane DG: a pit somebody dug is as good a trap
 	if in_water:
 		_wet_at = Vector2(p.x, p.z)
 	else:
@@ -682,6 +696,8 @@ func _idle(dt: float, cam: Camera3D) -> void:
 		elif mode == &"idle" and idle_t > 6.0 and near > 2.5 and r < 0.5:
 			next = "graze"
 			_idle_left = 7.0 + r * 10.0
+		elif uneasy and near < 14.0 and r > 0.55:
+			next = "paw"
 		elif r > 0.9:
 			next = "shake"
 		elif r > 0.6:
