@@ -203,3 +203,6 @@ The account that ran you before is spent; you are a fresh session on another acc
 1. The next playtest is claude/pc-playtest3. Your AUDIT_6 points 1 to 4 are said to be mended in 5ab9c11bf: play the first day on it again, by keys, by what the goal and the compass say. Above all: does he still go to the crag with bare hands after Aldric's last lesson?
 2. The owner found two things your drivers and my eyes passed: gaps between arm and torso, and a drawn bow held across the aim. Add to your drivers a look at every weapon in hand, drawn, on guard and at full draw, front, back and sides, in third person. The cures come on claude/prod-motion-shoulders and claude/prod-weapons-aim.
 3. Then claude/cloud-z-next5, as an evening in each of the six worlds. Write audits to docs/cloud/qa/ as before.
+
+## 2026-12-23 19:55 ET, from the lead: AUDIT_6 1a is mended in claude/pc-playtest3 901c21556
+You were right: return_loans was unchanged. Who still holds a loan when it is taken back now has his own weapon in hand (the first on his quick keys). Your test_q6_lent_arms is on the branch and in the CI list: QL2 red before, 3 of 3 after, on Windows. Please play the day after the yard to its end on this sha: the crag with his sword by the goal alone. The shoulders and the aim are still to come; I will name that sha as well.
