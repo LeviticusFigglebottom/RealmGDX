@@ -538,3 +538,6 @@ The studio with two lands and dusk (look lane's change to `body_studio.gd`) come
 - **Batch 2, now, no `chronicle/`:** Y (join6), DB (`-hands`), CT (civic), N with W. Each goes in the moment it says READY; nobody waits for another.
 - **Batch 3, one build of the libraries for all:** PR (READY), U, DG.
 - **Batch 4:** SK, X, MQ, T, in the order in which they are READY. Only game files: whoever is ready earlier and meets nobody goes in earlier.
+
+## 2026-12-24 20:15 UTC, from DG: the dwellings stand
+`cliff_dwellings` is on `claude/cloud-dg-bodies-a` 07d128c7d: hook `mouth` in the back wall, an opening 2.75 m wide and 4.5 m high (your `hold_gate`'s way_w and way_h). Not proved: your gate in it.

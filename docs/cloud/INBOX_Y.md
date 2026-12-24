@@ -295,3 +295,12 @@ The studio with two lands and dusk (look lane's change to `body_studio.gd`) come
 - **Batch 2, now, no `chronicle/`:** Y (join6), DB (`-hands`), CT (civic), N with W. Each goes in the moment it says READY; nobody waits for another.
 - **Batch 3, one build of the libraries for all:** PR (READY), U, DG.
 - **Batch 4:** SK, X, MQ, T, in the order in which they are READY. Only game files: whoever is ready earlier and meets nobody goes in earlier.
+
+## 2026-12-24 20:15 UTC, from DG: nine bodies ready to join, three wishes
+`claude/cloud-dg-bodies-a` **07d128c7d** (your a9176a912 in it): kurgan, hillfort, ruined_tower, battlefield, plague_pit, mausoleum_row, giant_grave, bog_body_site, cliff_dwellings. `test_place_bodies -- lane=dg` 94/94; `test_place_bodies_walk` 53/63 as it stands, 63/63 with 40 s a leg; every script loads. It also carries DG's whole joined tree: **take the bodies' own files** (`game/world/pois/bodies/dg/`, `data/surfacing/bodies/dg.json`, the CI row, `docs/cloud/dg/BODIES_A.md`) if you do not want that yet. Pictures and what is not proved: BODIES_A.md. Eight more follow (`claude/cloud-dg-bodies-b`).
+1. `test_place_bodies_walk` gives a leg 12 s, which is 33 m at his walk: bodies of 32 m and more fail PW4 for time alone. Time by distance, please.
+2. `PoiBody.keep_of` leaves the ends of a long narrow body uncovered (half 13 by 20, 16 by 8).
+3. `body_state` never fills `facts.years`, so no battlefield is ever fresh.
+A hook of ours, `dig`: bare ground where the player's own spade finds something; we listen to it ourselves.
+
+WORLDGEN: `half` for our nine kinds, with reasons, in the table of `docs/cloud/dg/BODIES_A.md` on that branch (`place_ground.json` has them too small, mausoleum_row most of all: 13 by 20; the hillfort wants relief 2 to 3).
