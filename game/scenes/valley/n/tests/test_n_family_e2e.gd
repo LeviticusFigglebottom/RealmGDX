@@ -293,12 +293,22 @@ func _gate_court(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 	print("  purse before courting: %d" % vf.coin(slot))
 	# Find someone who will be courted: walk up, talk, look for the row.
 	var tried := 0
+	var early := 0
+	var planted := 0
 	for a: ValleyResidents.Agent in lv.ai_director.residents.agents:
 		if a.age != "adult" or a.key in ["children", "night_watch", "baker"] or a.key == "marta_quillfeather":
 			continue
 		if not await _talk_to(lv, a.key):
 			continue
 		tried += 1
+		early += int(_has_row(talk.last_response, "family:court"))
+		var svc: Object = lv.session.deeds.dialogue
+		for sess: Dictionary in (svc.get(&"sessions") as Dictionary).values():
+			sess["first_meeting"] = false
+		planted += int(_has_row(vf.decorate_talk(talk, {"menu": [{"id": "farewell", "label": "Farewell"}]}, talk.talking, false), "family:court"))
+		await _bye(lv)
+		if not await _talk_to(lv, a.key):      # courting is offered from the second talk on (AUDIT_6 no. 6)
+			continue
 		var resp: Dictionary = talk.last_response
 		if not _has_row(resp, "family:court"):
 			await _bye(lv)
@@ -312,6 +322,8 @@ func _gate_court(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 		_suitor_key = a.key
 		_suitor_id = talk.talking
 		break
+	_ok("COURT", "nobody is to be courted in the first talk they ever have", tried > 0 and early == 0, "early=%d of %d" % [early, tried])
+	_ok("COURT", "planted: had they met before, that same talk would offer it", planted > 0, "%d of %d" % [planted, tried])
 	_ok("COURT", "a resident's talk offers to court them", _suitor_key != "", "tried=%d key=%s" % [tried, _suitor_key])
 	if _suitor_key == "":
 		return

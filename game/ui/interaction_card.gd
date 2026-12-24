@@ -9,6 +9,7 @@ extends Control
 ##   card.configure_card({title = "The Smithy", subtitle = "Belorgard", body = "The forge is hot.",
 ##       facts = [{k = "Forge", v = "Hot"}], notice = {title = "Done", text = "You drew out a bar."},
 ##       choices = [{id = "work", text = "Work the bellows", enabled = true, hint = "Costs an hour"}],
+##       # `harm = true` on a choice: a crime or an attack. It keeps its place, and never takes the first focus.
 ##       show_hints = true, footer = "Esc to step away", realm_material = "forge_iron"})
 ##   card.choice_selected.connect(_on_choice)
 ##   card.open()
@@ -18,13 +19,20 @@ extends Control
 const UiWindow := preload("res://ui/kit/ui_window.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
+const WholeWords := preload("res://ui/kit/whole_words.gd")
+const LayoutGuard := preload("res://ui/kit/layout_guard.gd")
 const PlainWords := preload("res://ui/kit/plain_words.gd")
 const FACT_KEY_W := 170.0
+const FACT_VALUE_MIN_W := 150.0            # the value takes what the key leaves, at least this
 
 signal choice_selected(id: String)
 signal dismissed
 
 const MAX_SIZE := Vector2(540.0, 780.0)
+## Larger text: the card grows sideways with it up to this much, so a title's longest word stands on one line; the
+## world stays in view beside it. A long title takes the lines it needs.
+const WIDEN_MAX := 1.3
+const TITLE_LINES := 6
 const SCRIM_ALPHA := 0.25
 const BODY_FONT_DU := 18.0
 const HINT_FONT_DU := 14.0
@@ -77,9 +85,9 @@ func _ensure_built() -> void:
 	window = UiWindow.new()
 	window.name = "CardWindow"
 	window.configure({
-		realm_material = realm_material, max_size = MAX_SIZE, dock = UiWindow.DOCK_RIGHT,
+		realm_material = realm_material, max_size = _max_size(), dock = UiWindow.DOCK_RIGHT,
 		scrim_alpha = SCRIM_ALPHA, text_scale = text_scale, show_close = true, close_text = "Leave",
-		title_lines = 2, fit_height = true,
+		title_lines = TITLE_LINES, fit_height = true,
 	})
 	add_child(window)
 	window.close_requested.connect(_on_close_requested)
@@ -98,6 +106,14 @@ func _ensure_built() -> void:
 	_scroll.add_child(_body_col)
 	_body_col.minimum_size_changed.connect(_queue_fit_body)
 
+	_low_subtitle = Label.new()
+	_low_subtitle.name = "LowSubtitle"
+	_low_subtitle.theme_type_variation = &"SubtitleLabel"
+	_low_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_low_subtitle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_low_subtitle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_low_subtitle.visible = false
+	_body_col.add_child(_low_subtitle)
 	body_label = Label.new()
 	body_label.name = "Body"
 	body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -163,6 +179,10 @@ func _ensure_built() -> void:
 		_apply_spec()
 
 
+func _max_size() -> Vector2:
+	return Vector2(MAX_SIZE.x * clampf(text_scale, 1.0, WIDEN_MAX), MAX_SIZE.y)
+
+
 ## Width the wrapped text may take: the card's width less the frame's own content margins.
 func _inner_width() -> float:
 	var pad := 72.0
@@ -173,7 +193,7 @@ func _inner_width() -> float:
 	# A material change lands a frame later than this is read; the widest frame (the vellum page with its vine
 	# border) sets the floor so the card never grows past MAX_SIZE. The label still fills the width it is given.
 	pad = maxf(pad, 104.0)
-	return maxf(240.0, MAX_SIZE.x - pad - 16.0)
+	return maxf(240.0, _max_size().x - pad - 16.0)
 
 
 func _apply_fonts() -> void:
@@ -202,8 +222,10 @@ func configure_card(spec: Dictionary) -> void:
 
 
 func _apply_spec() -> void:
+	_keep_joined = false
+	_low_subtitle.visible = false                # set_title below shows the window's own line again
 	var th: Variant = _spec.get("theme_override", null)
-	window.configure({realm_material = realm_material, text_scale = text_scale, theme_override = th as Theme})
+	window.configure({realm_material = realm_material, max_size = _max_size(), text_scale = text_scale, theme_override = th as Theme})
 	window.set_title(PlainWords.line(String(_spec.get("title", ""))), String(_spec.get("subtitle", "")))
 	body_label.text = PlainWords.line(String(_spec.get("body", "")))
 	body_label.visible = body_label.text.strip_edges() != ""
@@ -223,8 +245,13 @@ func _apply_spec() -> void:
 		_refocus_if_lost.call_deferred()
 
 
+var _keep_joined := false
+var _showing := false
+var _low_subtitle: Label = null
+
+
 func _queue_fit_body() -> void:
-	if _fit_queued or _fitting or not is_inside_tree():
+	if _fit_queued or _fitting or not is_inside_tree() or not LayoutGuard.may(self, &"fit_body"):
 		return
 	_fit_queued = true
 	_fit_body.call_deferred()
@@ -234,21 +261,94 @@ func _queue_fit_body() -> void:
 ## of MAX_SIZE once the title, the choices and the frame have theirs. Past that the body scrolls.
 func _fit_body() -> void:
 	_fit_queued = false
+	_measure_body()
+	_show_focus.call_deferred()
+
+
+## The scroll box brings the focused choice into view when it takes the focus; the card is fitted a frame later, and a
+## choice far down a long list (the first that can be taken) then stood outside it. Once fitted it is looked for again,
+## by its place in the list: the box's own way counts from where things stood before the last scroll, and overshoots.
+func _show_focus() -> void:
+	if _showing:
+		return
+	_showing = true
+	for _i in 4:
+		await get_tree().process_frame
+		if not is_inside_tree() or not visible:
+			break
+		var fo := get_viewport().gui_get_focus_owner()
+		if fo == null:
+			fo = focus_first_choice()
+		if fo == null or not choice_box.is_ancestor_of(fo):
+			break
+		var box := (_scroll if choice_box.get_parent() == _body_col else _choice_scroll) as ScrollContainer
+		var r := fo.get_global_rect()
+		var room := box.get_global_rect()
+		if r.position.y >= room.position.y - 1.0 and (r.end.y <= room.end.y + 1.0 or r.size.y > room.size.y and r.position.y <= room.position.y + 1.0):
+			break
+		var at := r.position.y - (box.get_child(0) as Control).get_global_rect().position.y
+		box.scroll_vertical = int(at if r.position.y < room.position.y or r.size.y > room.size.y else at + r.size.y - room.size.y)
+	_showing = false
+
+
+func _measure_body() -> void:
 	if _scroll == null or window == null or window.panel == null or not is_inside_tree():
 		return
 	_fitting = true
 	_scroll.custom_minimum_size.y = 0.0
-	_choice_scroll.visible = choice_box.visible
+	var joined := choice_box.get_parent() == _body_col
+	_choice_scroll.visible = choice_box.visible and not joined
 	_choice_scroll.custom_minimum_size.y = 0.0
 	var base := window.panel.get_combined_minimum_size().y
 	var need := _body_col.get_combined_minimum_size().y
 	var canvas := Metrics.canvas_size(get_viewport())
-	var cap := minf(MAX_SIZE.y, Metrics.safe_rect(canvas).size.y)
+	var cap := minf(_max_size().y, Metrics.safe_rect(canvas).size.y)
 	var left := maxf(0.0, cap - base)
 	var picks := choice_box.get_combined_minimum_size().y if choice_box.visible else 0.0
-	_choice_scroll.custom_minimum_size.y = minf(picks, maxf(0.0, left - minf(need, BODY_KEEP_H)))
-	_scroll.custom_minimum_size.y = clampf(need, 0.0, left - _choice_scroll.custom_minimum_size.y)
+	if joined:
+		var sep := float(_body_col.get_theme_constant(&"separation"))
+		if _low_subtitle.visible:
+			need -= _low_subtitle.get_combined_minimum_size().y + sep
+		need = maxf(0.0, need - picks - sep - (footer_label.get_combined_minimum_size().y + sep if footer_label.visible else 0.0))
+	# On a low canvas both keep something: the words at least two lines, the choices at least one whole.
+	var one := float(Metrics.font(HINT_FONT_DU, text_scale, Metrics.FLOOR_BODY)) * 1.4 * 2.0
+	# No room for two boxes under a long title: the words and the choices scroll as one.
+	# Once joined for these words they stay so: the joined card has a little more room, and would part again for it.
+	var together := picks > 0.0 and ((joined and _keep_joined) or (left < need + picks and left < one * 2.6))
+	_keep_joined = together
+	_join_choices(together)
+	if together:
+		# The foot scrolls with them, so measured again: its room is theirs now.
+		var room := cap - window.panel.get_combined_minimum_size().y
+		if room < one * 1.5 and window.subtitle_label.visible:
+			# Still not two lines under a title that long: the line under the title scrolls with the rest as well.
+			_low_subtitle.text = window.subtitle_label.text
+			_low_subtitle.visible = true
+			window.subtitle_label.visible = false
+			room = cap - window.panel.get_combined_minimum_size().y
+		_scroll.custom_minimum_size.y = maxf(0.0, room)
+		_fitting = false
+		return
+	_choice_scroll.custom_minimum_size.y = minf(picks, maxf(minf(left - minf(need, one), one * 1.6), left - minf(need, BODY_KEEP_H)))
+	_scroll.custom_minimum_size.y = clampf(need, 0.0, maxf(0.0, left - _choice_scroll.custom_minimum_size.y))
 	_fitting = false
+
+
+## The choices stand in their own scroll under the words, or (a very low canvas) after the words in theirs.
+func _join_choices(together: bool) -> void:
+	var home: Node = _body_col if together else _choice_scroll
+	_choice_scroll.visible = choice_box.visible and not together
+	_scroll.follow_focus = together
+	if choice_box.get_parent() == home:
+		return
+	var fo := get_viewport().gui_get_focus_owner()
+	var held := fo if fo != null and choice_box.is_ancestor_of(fo) else null
+	choice_box.get_parent().remove_child(choice_box)
+	home.add_child(choice_box)
+	footer_label.get_parent().remove_child(footer_label)
+	(_body_col if together else window.content()).add_child(footer_label)
+	if held != null:
+		held.grab_focus()
 
 
 func _rebuild_facts(facts: Array) -> void:
@@ -273,13 +373,14 @@ func _rebuild_facts(facts: Array) -> void:
 		k.add_theme_font_size_override(&"font_size", key_px)
 		k.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		k.custom_minimum_size = Vector2(FACT_KEY_W, 0.0)
+		WholeWords.keep(k)
 		k.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(k)
 		var v := Label.new()
 		v.text = said
 		v.add_theme_font_size_override(&"font_size", val_px)
 		v.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		v.custom_minimum_size = Vector2(_inner_width() - FACT_KEY_W - 14.0, 0.0)
+		v.custom_minimum_size = Vector2(FACT_VALUE_MIN_W, 0.0)
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(v)
@@ -299,15 +400,16 @@ func _rebuild_choices(choices: Array) -> void:
 	if sig == _choice_sig and rows.size() == _choice_buttons.size():
 		for i in rows.size():
 			_fill_choice(_choice_buttons[i], _choice_hints[i] if i < _choice_hints.size() else null, rows[i])
+		_mark_lead()
 		return
 	_choice_sig = sig
+	window.close_button.focus_neighbor_bottom = NodePath()      # it may name a row that goes now
 	for ch in choice_box.get_children():
 		choice_box.remove_child(ch)
 		ch.queue_free()
 	_choice_buttons.clear()
 	_choice_hints.clear()
 	var btn_px := Metrics.font(16.0, text_scale, Metrics.FLOOR_BODY)
-	var first := true
 	for c: Dictionary in rows:
 		var id := String(c.get("id", ""))
 		var b := Button.new()
@@ -318,9 +420,6 @@ func _rebuild_choices(choices: Array) -> void:
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.focus_mode = Control.FOCUS_ALL
 		b.add_theme_font_size_override(&"font_size", btn_px)
-		if first:
-			b.theme_type_variation = &"PrimaryButton"
-		first = false
 		b.set_meta(&"choice_id", id)
 		b.pressed.connect(_on_choice_pressed.bind(id))
 		var hint: Label = null
@@ -344,7 +443,20 @@ func _rebuild_choices(choices: Array) -> void:
 		_choice_buttons.append(b)
 		_choice_hints.append(hint)
 		_fill_choice(b, hint, c)
+	_mark_lead()
 	choice_box.visible = not _choice_buttons.is_empty()
+
+
+## The strong button face goes to the choice that takes the first focus (open, not marked `harm`), so the card never
+## recommends a crime by its look either. No such choice: no strong face.
+func _mark_lead() -> void:
+	var lead := false
+	for b: Button in _choice_buttons:
+		var takes := not lead and not b.disabled and not bool(b.get_meta(&"harm", false))
+		lead = lead or takes
+		var face: StringName = &"PrimaryButton" if takes else &""
+		if b.theme_type_variation != face:
+			b.theme_type_variation = face
 
 
 ## The mark a choice that cannot be taken now carries besides its greyed face (UiPanelModel's "blocked" mark).
@@ -357,6 +469,7 @@ func _fill_choice(b: Button, hint: Label, c: Dictionary) -> void:
 	b.text = PlainWords.line(String(c.get("text", String(c.get("id", "")))))
 	b.tooltip_text = String(c.get("hint", ""))
 	b.disabled = not bool(c.get("enabled", true))
+	b.set_meta(&"harm", bool(c.get("harm", false)))
 	# Colour is never the only sign (CONTROLS_WORDS.md): a choice that cannot be taken now also carries the shut mark.
 	if b.disabled and not b.text.begins_with(SHUT_MARK):
 		b.text = SHUT_MARK + b.text
@@ -395,15 +508,23 @@ func open() -> void:
 
 
 ## Keyboard / gamepad focus on the first choice that can be taken, else the close button (lane b-pad: a card whose
-## choices are all closed off still answers ui_accept with "Close"). Returns the control that took focus.
+## choices are all closed off still answers ui_accept with "Close"). A choice marked `harm` never takes it: the key that
+## opened the card, pressed once more, must not commit a crime. With nothing else to take, focus waits on the close
+## button, and one step down is the first choice. Returns the control that took focus.
 func focus_first_choice() -> Control:
 	if not visible or not is_inside_tree() or not is_visible_in_tree():
 		return null
+	var held_back: Button = null
 	for b: Button in _choice_buttons:
 		if is_instance_valid(b) and not b.disabled and b.is_visible_in_tree():
-			b.grab_focus()
-			return b
+			if not bool(b.get_meta(&"harm", false)):
+				b.grab_focus()
+				return b
+			if held_back == null:
+				held_back = b
 	if window != null and window.close_button != null and window.close_button.is_visible_in_tree():
+		if held_back != null:
+			window.close_button.focus_neighbor_bottom = window.close_button.get_path_to(held_back)
 		window.close_button.grab_focus()
 		return window.close_button
 	return null

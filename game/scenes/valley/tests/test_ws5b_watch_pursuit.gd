@@ -7,6 +7,7 @@ extends SceneTree
 ##   - RELEASE: going quietly closes the warrant; the guard goes back to his schedule. Zero errors, zero orphans.
 ##   godot --headless --path game --script res://scenes/valley/tests/test_ws5b_watch_pursuit.gd
 
+const LJ := preload("res://tests/life/life_journey.gd")
 const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
 const _Log := preload("res://ai/tests/ai_test_log.gd")
 const U := preload("res://people/tests/t_util.gd")
@@ -82,6 +83,7 @@ func _run() -> void:
 
 	# ---- WANTED: the granary by the interact key, then the watch takes the warrant ----
 	# Pressed when the HUD offers the granary, as a player would: at 15:00 somebody may stand nearer, and has the key.
+	LJ.dry_sky(lv)                       # this is of fire and the watch, not of rain
 	var offered := ""
 	for i in 40:
 		_stand(lv, Vector2(ValleyDeeds.GRANARY_POS.x - 5.0 + 0.7 * float(i % 4), ValleyDeeds.GRANARY_POS.z + 1.0))

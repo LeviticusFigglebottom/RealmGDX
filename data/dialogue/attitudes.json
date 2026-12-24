@@ -62,6 +62,16 @@
             "doc": "vanity quirk: flattery works"
           },
           {
+            "from": "listener.morph.rot ? 20 : 0",
+            "w": -1.0,
+            "doc": "a grey, black-veined hand is no recommendation (BodyMarks; a glove hides it)"
+          },
+          {
+            "from": "listener.morph.glow ? pious : 0",
+            "w": 0.2,
+            "doc": "the devout listen to one the gods have marked"
+          },
+          {
             "from": "conversation.strikes * 15",
             "w": -1.0
           }

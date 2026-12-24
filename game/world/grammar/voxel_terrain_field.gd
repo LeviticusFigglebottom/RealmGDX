@@ -91,6 +91,7 @@ var build_steps := {}              # design_ms, tiles_ms, bumps_ms of the last b
 ## half extents is a rectangle (radius is then unused). Given to build().
 var pads: Array = []
 var _tile_pads: Array = []
+var _retold: Dictionary = {}            # B5: ground materials the active theme tells anew (ThemeTown.ground_mats); {} by default
 ## P1 perf: the cache file this field's tiles are ("ship:<name>" or "user:<name>"; "" uncached), and its shipped
 ## identity: the terrain mesh cache (VoxelOverworld) is keyed on them.
 var source_key := ""
@@ -122,6 +123,7 @@ func build(p_landscape: ValleyLandscapeBuilder, p_seed: int, pad_list: Array = [
 	water_level = ValleyLandscapeBuilder.WATER_LEVEL
 	_prepare_road_beds()
 	_set_pads(pad_list)
+	_retold = ThemeTown.ground_mats(Mat)
 	# The field is a pure function of the seed, the pads and four scripts. It takes 8 to 10 s to compute and a
 	# quarter of a second to read back, so it is kept on disk under a key made of exactly those inputs.
 	var cache_path := _cache_path(pad_list)
@@ -1169,6 +1171,8 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 						mb = pad_mat * 4 + (0 if paved else (mb & 3))
 				if slopes and _pool_shore(x, z) and h > water_level + 0.1 and h < water_level + 1.5:
 					mb = _shelf_material(x, z, h, mb, s)
+				if not _retold.is_empty() and _retold.has(mb >> 2):
+					mb = int(_retold[mb >> 2]) * 4 + (mb & 3)
 				mm[(lj - MARGIN) * nw + (li - MARGIN)] = mb
 				if not slopes:
 					if road < 1.5 and river > 2.0 and not padded and square_weight(x, z) <= 0.0:

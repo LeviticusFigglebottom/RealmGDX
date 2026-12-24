@@ -306,7 +306,7 @@ static func _set_sky(valley: Node, target: int) -> int:
 		r.set_hour(float(posmod(target, 1440)) / 60.0, r.is_clock_held())
 		r.acknowledge_tick(t1)
 	if lc != null:
-		lc.set(&"_pending_minutes", float(clampi(target - t1, 0, maxi(lc.step_minutes - 1, 0))))
+		lc.settle(target - t1)
 	return t1
 
 
@@ -418,7 +418,13 @@ func horse_is_theirs() -> bool:
 ## What the player's place lets them do, in their words (orientation.json offer_takeover.skip_hint by group).
 func place_duty(place: Dictionary) -> String:
 	var hints: Dictionary = (LineT.data().get("offer_takeover", {}) as Dictionary).get("skip_hint", {}) as Dictionary
-	return _resolve_tokens(String(hints.get(String(place.get("group", "")), hints.get("default", ""))))
+	var vl := ValleyLife.of(host) if host != null else null
+	var shop := TownOwn.start_shop(vl.provider("townlife"), host) if vl != null else {}      # a merchant's own (cloud PR)
+	var mine := TownModel.fill(String((LineT.data().get("offer_takeover", {}) as Dictionary).get("shop", "")), {"name": String(shop["name"]), "keeper": String(shop.get("keeper", ""))}) + " " if not shop.is_empty() else ""
+	var serves := TownDuty.place_words(host) if host != null else ""       # who gives him his day's work (cloud PR)
+	if serves != "":
+		return _resolve_tokens(serves)
+	return mine + _resolve_tokens(String(hints.get(String(place.get("group", "")), hints.get("default", ""))))
 
 
 ## The card a journey opens with when New Journey chose its way to begin (orientation.json `offer_ways`): who you are,
@@ -431,6 +437,8 @@ func way_offer() -> Dictionary:
 ## The same words, for as long as the journey lasts: the journal shows them while it has nothing else to say.
 func way_words() -> Dictionary:
 	var s := _session()
+	if not ThemeTown.runs("road"):
+		return ThemeLife.arrival(host)      # B5: the theme's own first words
 	var j: Dictionary = s.get(&"journey") as Dictionary if s != null and s.get(&"journey") is Dictionary else {}
 	var exp: Dictionary = j.get("experience", {}) as Dictionary if j.get("experience") is Dictionary else {}
 	if String(exp.get("id", "")) == "":
@@ -445,6 +453,9 @@ func way_words() -> Dictionary:
 	var w: Dictionary = ways[id]
 	var bg: Dictionary = j.get("background", {}) as Dictionary if j.get("background") is Dictionary else {}
 	var hook := String((j.get("opening", {}) as Dictionary).get("hook", "")) if j.get("opening") is Dictionary else ""
+	var seen := world_seen()
+	if place.is_empty() and seen != "":
+		hook = (seen + " " + hook).strip_edges()
 	var fill := func(t: String) -> String:
 		return _resolve_tokens(_walked_names(t.replace("{summary}", String(place.get("summary", ""))).replace("{hook}", hook)
 			.replace("{duty}", place_duty(place) if not place.is_empty() else "").replace("{name}", String(bg.get("character_name", "a traveller"))))).strip_edges()
@@ -457,6 +468,12 @@ static func _one_lord(t: String) -> String:
 	return RegEx.create_from_string("You answer to ([^.]+)\\. \\1(?: the [a-z]+)? ").sub(t, "You answer to $1, who ")
 
 
+## One thing he saw on the way in, by the world he picked (cloud PR; "" where nothing marks it).
+func world_seen() -> String:
+	var k := TownWorld.arrival_key(TownWorld.of_session(_session())) if _session() != null else ""
+	return String((LineT.data().get("world_arrival", {}) as Dictionary).get(k, "")) if k != "" else ""
+
+
 ## The start choice's words: the stranger's road, or for a take-over, "Your Place" with who you are and what your
 ## place lets you do (VISION P4(d)).
 func road_offer() -> Dictionary:
@@ -464,6 +481,10 @@ func road_offer() -> Dictionary:
 	base["skip_hint"] = _resolve_tokens(String(base.get("skip_hint", "")))
 	var place := takeover_info()
 	if place.is_empty():
+		if world_seen() != "":
+			var b := String(base.get("body", ""))
+			var cut := b.rfind(" Would you")                      # before the question the card ends on
+			base["body"] = b.insert(cut, " " + world_seen()) if cut > 0 else b + " " + world_seen()
 		return base
 	var tk: Dictionary = LineT.data().get("offer_takeover", {}) as Dictionary
 	var body := String(place.summary).strip_edges()
@@ -538,7 +559,7 @@ func _boot() -> void:
 
 func _should_offer(cfg: Dictionary) -> bool:
 	var mode := String(cfg.get("orientation", "")).to_lower()
-	if mode == "off":
+	if mode == "off" or not ThemeTown.runs("road"):      # B5: the guided road is the default town's; a theme writes its own days
 		return false
 	if mode == "offer":
 		return true
@@ -862,6 +883,8 @@ func _lesson(lesson: String) -> void:
 ## The orientation's lines for a conversation with `speaker_key` (a resident key), as dialogue lines
 ## [{who, text, kind: "orientation"}]; the dialogue lane may append them in ValleyTalk._decorate.
 func talk_lines(speaker_key: String, npc: int = 0) -> Array:
+	if not ThemeTown.runs("road"):
+		return []
 	var l := line()
 	if l == null or not l.is_active(slot):
 		return []
@@ -907,7 +930,7 @@ func _on_talk_responded(resp: Dictionary) -> void:
 
 func _resolve_tokens(t: String) -> String:
 	var binder: Variant = host.get(&"input_binder")
-	var map := {"{move}": "WASD", "{interact}": "interact", "{open_journal}": "open_journal", "{open_map}": "open_map",
+	var map := {"{move}": InputPrompt.move_keys(slot), "{interact}": "interact", "{open_journal}": "open_journal", "{open_map}": "open_map",
 		"{block}": "block", "{attack}": "attack", "{heavy_attack}": "heavy_attack", "{cast_bolt}": "cast_bolt", "{swap_weapon}": "swap_weapon",
 		"{open_market}": "open_market", "{open_ledger}": "open_ledger"}
 	var fallback := {"interact": "E", "open_journal": "J", "open_map": "M", "block": "right mouse", "attack": "left mouse",
@@ -1051,6 +1074,12 @@ func choose(action_id: String) -> bool:
 			if host.has_method(&"action_open_realm_hub"):
 				return bool(host.call(&"action_open_realm_hub", &"journal"))
 	return false
+
+
+## Whether the arrival still has something to say: the start choice, or the card of a chosen way not read yet.
+func has_question() -> bool:
+	var l := line()
+	return l != null and not is_asking(host) and (l.offer_pending(slot) or not way_offer().is_empty())
 
 
 ## Asks the start choice on its own panel (prod-first-look: it was two small buttons on the corner card, out of reach of

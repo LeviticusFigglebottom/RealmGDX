@@ -8,6 +8,8 @@ extends RefCounted
 ## hooks: Array}. Its origin is the footprint centre at ground level; +Z is its front.
 
 const S := 1.0 / 16.0
+const HomeDwellers := preload("res://world/grammar/home_dwellers.gd")
+const BuilderLooks := preload("res://world/grammar/builder_looks.gd")
 ## Buildings drawn by a Pen here (not grown by a grammar): CraftJob builds them like props.
 const PEN_STRUCTURES: Array[String] = ["tavern_hall"]
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
@@ -273,22 +275,23 @@ static func solid_slices(vol: VoxelVolume, off: Vector3, out: PackedVector3Array
 func _finish(p: Pen, _with_collision := true) -> Dictionary:
 	p.footing()
 	var off := Vector3(-float(p.cx) - 0.5, -float(p.gy), -float(p.cz) - 0.5) * S
-	var mesh: ArrayMesh = mesh_of(p.vol, Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
+	var made := _drawn(p.vol, Vector2i(p.size.x, p.size.z), off / S)
 	var col := PackedVector3Array()
 	var faces: Variant = p.vol.build_collision(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
 	if faces is PackedVector3Array:
 		col = faces
 	solid_slices(p.vol, off, col)
 	if not p.poles.is_empty():
-		_add_poles(p, mesh, col)
+		_add_poles(p, made, col)
 	if not (p.hung.is_empty() and p.plants.is_empty()):
-		_add_fine(p, mesh)
-	return {"mesh": mesh, "col": col, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks, "vol": p.vol, "hung": _hung_points(p),
-		"gy": p.gy, "flames": p.flames.map(func(f: Dictionary) -> Dictionary: return {"pos": (f["pos"] as Vector3) + off, "size": f["size"]})}
+		_add_fine(p, made)
+	made.merge({"col": col, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks, "vol": p.vol, "hung": _hung_points(p),
+		"gy": p.gy, "flames": p.flames.map(func(f: Dictionary) -> Dictionary: return {"pos": (f["pos"] as Vector3) + off, "size": f["size"]})})
+	return made
 
 
 ## The pen's poles as one more surface of the mesh (whoever merges props merges it with the rest), and as faces of its collision.
-func _add_poles(p: Pen, mesh: ArrayMesh, col: PackedVector3Array) -> void:
+func _add_poles(p: Pen, made: Dictionary, col: PackedVector3Array) -> void:
 	var fm := FineMesh.new()
 	fm.sd = p.sd
 	for i in p.poles.size():
@@ -320,6 +323,16 @@ func _add_poles(p: Pen, mesh: ArrayMesh, col: PackedVector3Array) -> void:
 	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	for k: int in (arr[Mesh.ARRAY_INDEX] as PackedInt32Array):
 		col.append(v[k])
+	_add_surface(made, arr)
+
+
+## One more surface to what _drawn made, a mesh or bare arrays; it glows if the first one does.
+static func _add_surface(made: Dictionary, arr: Array) -> void:
+	if made.has("surfaces"):
+		var surfs: Array = made["surfaces"]
+		surfs.append([arr, not surfs.is_empty() and bool(surfs[0][1])])
+		return
+	var mesh: ArrayMesh = made["mesh"]
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	if mesh.get_surface_count() > 1:
 		mesh.surface_set_name(mesh.get_surface_count() - 1, mesh.surface_get_name(0))
@@ -335,7 +348,7 @@ static func _hung_points(p: Pen) -> PackedVector3Array:
 
 
 ## The pen's cords, cloths and plants as one more surface of the mesh, without collision.
-func _add_fine(p: Pen, mesh: ArrayMesh) -> void:
+func _add_fine(p: Pen, made: Dictionary) -> void:
 	var fm := FineMesh.new()
 	for h: Array in p.hung:
 		var ids: Array = pal.groups[h[0]]
@@ -366,7 +379,8 @@ func _add_fine(p: Pen, mesh: ArrayMesh) -> void:
 			fm.tri((pts[0] - gap) * S, (pts[k - 1] - gap) * S, (pts[k] - gap) * S, -nm, under, under, under, Vector3.ZERO, CLOTH_KIND, Vector2.ZERO)
 			for q in 3:
 				fm.n[o + q] = soft
-	_add_plants(p.plants, mesh, fm)
+	_plants_into(p.plants, fm)
+	_add_surface(made, fm.result()["arrays"])
 
 
 ## Plants ([kind, at in voxels of the mesh's own space, size, turn]) as one more surface of `mesh`, after what `fm` holds.
@@ -454,6 +468,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 	var biome := StringName(String(ctx.get("biome", "temperate_meadow")))
 	var culture := StringName(String(ctx.get("culture", "hearthfolk")))
 	var kn := StringName(kind)
+	if ThemeTown.is_theme_type(kind):
+		return ThemeTown.grow(kind, seed_v)            # B5: one of the active theme's own building types
 	if CultureForms.has_type(kn):
 		return CultureForms.grow(kn, seed_v, ctx)      # a people's own building (docs/CULTURES.md 7.4)
 	var civic := civic_builder(kn)
@@ -540,6 +556,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			if res.has("door_facing"):
 				var dn := Vector3i(res["door_facing"])
 				meta["door_n"] = [dn.x, dn.y, dn.z]       # the door's outward facing (SettlementDoors); read by nothing else
+		if ctx.has("home"):
+			_look_round_forge(vol, res, meta)
 		return {"vol": vol, "meta": meta}
 	var cctx := {culture = String(culture), biome = String(biome)}
 	if ctx.has("wealth"):
@@ -566,6 +584,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 	if CottageGrammar.plan_refused(plan2) != "":
 		desc["type"] = "cottage"
 		plan2 = CottageGrammar.plan_for(desc, cctx)
+	var home: Dictionary = ctx.get("home", {})
+	HomeDwellers.settle(plan2, home)            # a named house's own people inside; nothing outside reads them
 	var pf := CottageGrammar.prefab(plan2)
 	var sz: Vector3i = pf.size
 	var lo: Vector3i = pf.lo
@@ -578,6 +598,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			var at: Vector3i = d["at"]
 			meta2["front_door"] = [at.x, at.y, at.z, int(d.get("w", 12)), int(d.get("h", 32))]
 			break
+	if not home.is_empty():
+		meta2["looks"] = (pf.c as CottageBuilder).anchors.get(&"looks", [])
 	if cctx.has("wealth"):
 		# What a check of its rooms needs (HouseRoom): where the hearth, the stairs and the beds of the ground floor are used from.
 		var uses: Array = []
@@ -588,6 +610,33 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 				uses.append([String(u.kind), (u.at as Array).map(func(q: Vector2i) -> Array: return [q.x, q.y])])
 		meta2["uses"] = uses
 	return {"vol": pf.vol, "meta": meta2}
+
+
+## The walked town's smithy as ValleyWorld.home_inside tells it: the pieces M4StructureBuilder._build_smithy sets (the
+## quench butt stands 15 east and 1 north of the anvil), the doorway as wide as it is open.
+static func _look_round_forge(vol: VoxelVolume, res: Dictionary, meta: Dictionary) -> void:
+	var at := {}
+	for op: Dictionary in res["ops_placed"]:
+		var o3 := Vector3i(op["origin"])
+		at[String(op["op"])] = Vector2i(o3.x, o3.z)
+	if not at.has("forge_hearth"):          # theme-lint: ok (the builder's op)
+		return
+	var anvil: Vector2i = at["anvil"]          # theme-lint: ok (the builder's op)
+	var pieces: Array = [["anvil", anvil], ["forge", at["forge_hearth"]], ["quench", anvil + Vector2i(15, -1)]]      # theme-lint: ok (kinds of look)
+	for s: Dictionary in (res["room_slots"] as Dictionary).get(&"shop", []):
+		pieces.append(["counter", Vector2i(Vector3i(s["pos"]).x, Vector3i(s["pos"]).z)])
+	meta["looks"] = BuilderLooks.of(vol, res, pieces)
+	var dw := Vector3i(res["door_world_pos"])
+	var wide := 0
+	for side: int in [-1, 1]:
+		var k := 0 if side < 0 else 1
+		while k < 16 and vol.get_voxel(dw.x + side * k, dw.y + 16, dw.z) == 0:
+			k += 1
+			wide += 1
+	var high := 0
+	while high < 48 and vol.get_voxel(dw.x, dw.y + high, dw.z) == 0:
+		high += 1
+	meta["front_door"] = [dw.x, dw.y, dw.z, wide, high]
 
 
 static func _v3i(a: Variant) -> Vector3i:
@@ -679,10 +728,14 @@ func finish_structure(g: Dictionary) -> Dictionary:
 		out.merge({"col": scol,
 			"size": Vector3(lot) * S, "lights": lights, "hooks": [], "top": _chimney_top(vol, off)})
 		_plant_boxes(out, boxes, off)
+		if meta.has("flames"):
+			out["flames"] = (meta["flames"] as Array).map(func(f: Array) -> Dictionary:
+				return {"pos": Vector3(float(f[0]), float(f[1]), float(f[2])) * S + off, "size": float(f[3])})
 		if meta.has("door"):
 			out["door"] = Vector3(_v3i(meta["door"])) * S + off
 			if meta.has("door_n"):
 				out["door_n"] = Vector3(_v3i(meta["door_n"]))
+		_inside_of(meta, off, out)
 		return out
 	var sz := _v3i(meta["size"])
 	var lo2 := _v3i(meta["lo"])
@@ -696,12 +749,27 @@ func finish_structure(g: Dictionary) -> Dictionary:
 		"size": Vector3(hi2 - lo2 + Vector3i.ONE) * S, "lights": [{"pos": Vector3(0.0, 1.4, 0.0), "color": Color(1.0, 0.70, 0.38), "energy": 1.4, "range": 6.5}],
 		"hooks": [], "top": _chimney_top(vol, off2)})
 	_plant_boxes(out2, boxes, off2)
+	_inside_of(meta, off2, out2)
+	return out2
+
+
+## The front door and the looks of a house whose meta carries them, in prefab space.
+static func _inside_of(meta: Dictionary, off2: Vector3, out2: Dictionary) -> void:
 	if meta.has("front_door"):
 		var fd: Array = meta["front_door"]
 		# Prefab space: the doorway's centre line on the sill, at the outer face of the front wall plane.
 		out2["front_door"] = {"at": Vector3(float(fd[0]), float(fd[1]), float(fd[2]) + 1.0) * S + off2,
 			"w": float(fd[3]) * S, "h": float(fd[4]) * S}
-	return out2
+	if meta.has("looks"):
+		# Prefab space: where a body stands to look at each piece of a named house (ValleyWorld.home_inside).
+		var looks: Array = []
+		for l: Array in meta["looks"]:
+			var look := {"kind": String(l[0]), "floor": String(l[1]),
+				"pos": Vector3(float(l[2]) + 0.5, float(l[3]), float(l[4]) + 0.5) * S + off2}
+			if l.size() > 6:
+				look["way"] = Vector3(float(l[5]), 0.0, float(l[6]))      # the keeper's face
+			looks.append(look)
+		out2["looks"] = looks
 
 
 ## P1 perf, town scale: a building's coarse mesh for far eyes, from `half`, its volume in voxels twice the size
@@ -721,13 +789,8 @@ func coarse_arrays(g: Dictionary, half: VoxelVolume) -> Array:
 		off = Vector3(-float(lo2.x + hi2.x + 1) * 0.5, -float(int(meta["y0"])), -float(lo2.z + hi2.z + 1) * 0.5) * S
 	var hs := half.get_size()
 	var bt := Kit.Batch.new()
-	if half.has_method(&"mesh_surfaces"):
-		for hf: Array in half.call(&"mesh_surfaces", Vector2i.ZERO, Vector2i(hs.x, hs.z), S * 2.0, off / (S * 2.0), merged_on()):
-			bt.add_arrays(hf[0] as Array, Transform3D.IDENTITY, bool(hf[1]))
-	else:
-		var m := mesh_of(half, Vector2i.ZERO, Vector2i(hs.x, hs.z), S * 2.0, off / (S * 2.0))
-		if is_instance_valid(m):
-			bt.add_mesh(m, Transform3D.IDENTITY)
+	for hf: Array in half.call(&"mesh_surfaces", Vector2i.ZERO, Vector2i(hs.x, hs.z), S * 2.0, off / (S * 2.0), merged_on()):
+		bt.add_arrays(hf[0] as Array, Transform3D.IDENTITY, bool(hf[1]))
 	var out: Array = [null, null]
 	for sf: Array in RegionPager.batch_surfaces(bt, null, null):
 		out[1 if bool(sf[2]) else 0] = sf[0]
@@ -2598,10 +2661,11 @@ func _jetty(sd: int) -> Dictionary:
 	p.fill(p.one(&"oak", 0), -58, wl + 1, 49, -56, wl + 1, 52)
 	p.fill(p.one(&"rope", 0), -64, wl + 4, 44, -64, wl + 4, 48)
 	var faces: Variant = p.vol.build_collision(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
-	var mesh: ArrayMesh = mesh_of(p.vol, Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
+	var made := _drawn(p.vol, Vector2i(p.size.x, p.size.z), off / S)
 	var fcol: PackedVector3Array = faces if faces is PackedVector3Array else PackedVector3Array()
 	solid_slices(p.vol, off, fcol)
-	return {"mesh": mesh, "col": fcol, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks}
+	made.merge({"col": fcol, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks})
+	return made
 
 
 static func _bridge_deck(x: int) -> int:
@@ -2685,10 +2749,11 @@ func _bridge(sd: int) -> Dictionary:
 			if lz < 0:
 				p.light(p.cx + lx, ly + 22 + p.gy, p.cz, Color(1.0, 0.80, 0.44), 2.0, 10.0)
 	var faces: Variant = p.vol.build_collision(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
-	var mesh: ArrayMesh = mesh_of(p.vol, Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
+	var made := _drawn(p.vol, Vector2i(p.size.x, p.size.z), off / S)
 	var fcol: PackedVector3Array = faces if faces is PackedVector3Array else PackedVector3Array()
 	solid_slices(p.vol, off, fcol)
-	return {"mesh": mesh, "col": fcol, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks}
+	made.merge({"col": fcol, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks})
+	return made
 
 
 ## The watermill's wheel, turning on its own about the X axle at the origin: two felloes of oak shod with iron, eight arms a

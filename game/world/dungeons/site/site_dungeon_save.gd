@@ -18,9 +18,9 @@ const SHARED_FLAGS := ["shortcut_opened", "boss_slain", "cleared"]
 const SLOT_SETS := ["keys_taken", "secrets_found", "rewards_taken", "packs_slain"]
 const SLOT_INT_SETS := ["levels_visited"]
 ## Cloud S (puzzles, clues): sets written only when they hold something, so a save without them stays byte-equal.
-## cloud DB: delve_falls (falls the place remembers), boss_end (how its boss was settled); delve_marks (supplies found,
-## falls of this player, DelveRecord), boss_known (where its boss's weakness was learnt)
-const SHARED_OPT_SETS := ["puzzles_solved", "puzzles_skipped", "delve_falls", "boss_end"]
+## cloud DB: delve_falls (falls the place remembers), boss_end (how its boss was settled), trophy (what its slain boss left to be taken by hand: SiteTrophy), posts (prices paid, rests taken, what a den asked: SitePostsSave); delve_marks (supplies found,
+## falls of this player, DelveRecord), boss_phase (the phase a fight now on has come to: ["1"], DbBossLive._resume), boss_known (where its boss's weakness was learnt)
+const SHARED_OPT_SETS := ["puzzles_solved", "puzzles_skipped", "delve_falls", "boss_end", "trophy", "boss_phase", "posts", "puzzle_marks"]
 const SLOT_OPT_SETS := ["clues_read", "delve_marks", "boss_known"]
 const STAGES := ["", "open", "done"]
 
@@ -33,6 +33,8 @@ var after: Dictionary = {}
 ## per slot keepsake promises, charts, the key ring's spent locks. Written as "loot" only when not empty.
 var loot_world: Dictionary = {}
 var loot_slots: Dictionary = {}      # player_slot (int) -> SiteLootBook slot row
+## The plans of the sites that have a record (SiteKept): site_id -> {rev, plan}; written as "plans" only when there is one.
+var kept: Dictionary = {}
 
 
 ## Registers the adapter on `session.game_session` (idempotent); null when the session has none.
@@ -88,6 +90,7 @@ static func _blank_slot_site() -> Dictionary:
 
 func _site(site_id: String) -> Dictionary:
 	if not shared.has(site_id):
+		_first(site_id)
 		shared[site_id] = _blank_site()
 	return shared[site_id]
 
@@ -97,8 +100,15 @@ func _slot_site(player_slot: int, site_id: String) -> Dictionary:
 		slots[player_slot] = {}
 	var s: Dictionary = slots[player_slot]
 	if not s.has(site_id):
+		_first(site_id)
 		s[site_id] = _blank_slot_site()
 	return s[site_id]
+
+
+## The first record of a site: its plan is today's (SiteKept).
+func _first(site_id: String) -> void:
+	if not kept.has(site_id) and not site_ids().has(site_id):
+		kept[site_id] = {"rev": SiteKept.REV}
 
 
 ## Adds `v` to the sorted set `arr`; true when it was not there.
@@ -215,6 +225,7 @@ func slay(player_slot: int, site_id: String, key: String, plan: Dictionary = {})
 		for pk: Variant in (plan.get("occupants", {}) as Dictionary).get("packs", []):
 			if pk is Dictionary and pack_key(pk) == key and String((pk as Dictionary).get("role", "")) == "boss" and int(st.boss_slain) == 0:
 				st.boss_slain = 1
+				st.erase("boss_phase")
 				ev.append("boss_slain")
 		ev.append_array(_cleared_events(site_id, plan))
 	return _r(true, first, ev)
@@ -282,6 +293,11 @@ func save_shared_dict() -> Dictionary:
 	var lw := SiteLootBook.canon_world(loot_world)   # cloud DB loot: only when something was found
 	if not lw.is_empty():
 		out["loot"] = lw
+	if not kept.is_empty():
+		var ks := {}
+		for id2: Variant in _sorted(kept.keys()):
+			ks[String(id2)] = (kept[id2] as Dictionary).duplicate()
+		out["plans"] = ks
 	return out
 
 
@@ -290,6 +306,16 @@ func load_shared_dict(d: Variant) -> Dictionary:
 		return {"ok": false, "error": "DUNG[255].site_dungeons is not a Dictionary"}
 	var dd: Dictionary = d
 	loot_world = SiteLootBook.clean_world(dd.get("loot", {}))   # cloud DB loot
+	kept = {}
+	var ks: Variant = dd.get("plans", {})
+	if ks is Dictionary:
+		for id2: Variant in (ks as Dictionary).keys():
+			var k: Variant = ks[id2]
+			if k is Dictionary:
+				var kr := {"rev": int((k as Dictionary).get("rev", 1))}
+				if (k as Dictionary).get("plan") is String:
+					kr["plan"] = String(k.plan)
+				kept[String(id2)] = kr
 	if dd.is_empty():
 		shared = {}
 		after = {}
@@ -365,6 +391,7 @@ func from_dict(player_slot: int, d: Variant) -> Dictionary:
 ## A canonical hash of the whole state (tests: equal state, equal hash).
 func state_hash() -> String:
 	var parts := {"shared": save_shared_dict()}
+	(parts.shared as Dictionary).erase("plans")        # (what the planner made, not what happened)
 	var ids := slots.keys()
 	for ls: Variant in loot_slots.keys():   # cloud DB loot: a slot with loot rows only
 		if not ids.has(ls):
@@ -459,6 +486,36 @@ func solve_puzzle(site_id: String, puzzle_id: String, skipped := false) -> Dicti
 	return _r(true, first)
 
 
+## How a puzzle worked by hand stands ("<puzzle>=<SitePuzzleHands.write>"), the same for everyone; an empty one is dropped.
+func mark_puzzle(site_id: String, mark: String) -> Dictionary:
+	var at := mark.find("=")
+	if at <= 0 or mark.length() > 200:
+		return _r(false, false)
+	var st := _site(site_id)
+	var had: Array = st.get("puzzle_marks", [])
+	var head := mark.left(at + 1)
+	var now: Array = []
+	for m: String in had:
+		if not m.begins_with(head):
+			now.append(m)
+	if mark.length() > at + 1:
+		now.append(mark)
+	now.sort()
+	var changed := now != had
+	if now.is_empty():
+		st.erase("puzzle_marks")
+	else:
+		st["puzzle_marks"] = now
+	return _r(true, changed)
+
+
+func puzzle_mark(site_id: String, puzzle_id: String) -> String:
+	for m: String in site_state(site_id).get("puzzle_marks", []):
+		if m.begins_with(puzzle_id + "="):
+			return m.substr(puzzle_id.length() + 1)
+	return ""
+
+
 func is_puzzle_solved(site_id: String, puzzle_id: String) -> bool:
 	return (site_state(site_id).get("puzzles_solved", []) as Array).has(puzzle_id)
 
@@ -518,6 +575,7 @@ func end_boss(player_slot: int, site_id: String, tag: String, pack_key_s: String
 	if not st.has("boss_end"):
 		st["boss_end"] = []
 	_add(st["boss_end"], tag)
+	st.erase("boss_phase")
 	var ev: Array = ["boss_ended"]
 	if tag.begins_with("sealed@"):
 		return _r(true, true, ev)
@@ -530,6 +588,24 @@ func end_boss(player_slot: int, site_id: String, tag: String, pack_key_s: String
 		ev.append("boss_slain")
 	ev.append_array(_cleared_events(site_id, plan))
 	return _r(true, true, ev)
+
+
+## The phase a fight with `site_id`'s boss has come to (0: none is on), for a save made in the middle of it.
+func set_boss_phase(site_id: String, n: int) -> Dictionary:
+	if site_id == "" or n < 0 or n > 9:
+		return _r(false, false)
+	var was := boss_phase(site_id)
+	if n == 0 or int(site_state(site_id).boss_slain) != 0 or boss_settled(site_id):
+		if was > 0:
+			_site(site_id).erase("boss_phase")
+	else:
+		_site(site_id)["boss_phase"] = [str(n)]
+	return _r(true, was != n)
+
+
+func boss_phase(site_id: String) -> int:
+	var v: Array = site_state(site_id).get("boss_phase", [])
+	return clampi(String(v[0]).to_int(), 0, 9) if v.size() == 1 else 0
 
 
 ## The tags of `site_id`'s boss ending ([] when it has none).

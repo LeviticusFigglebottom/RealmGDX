@@ -266,6 +266,7 @@ func _run() -> void:
 	var missing: Array[String] = []
 	for k: Variant in b.effect_keys:
 		var sk := String(k).get_slice(".", 0)
-		if sk in ["medicine", "stewardship", "elements", "mysteries"] and not proven.has(String(k)):
+		if sk in ["medicine", "stewardship", "elements", "mysteries"] and not proven.has(String(k)) \
+				and not String(k).contains(".act_"):          # an act moves no number: proven in test_sk_acts_rules.gd and test_sk_acts.gd
 			missing.append(String(k))
 	_gate("LORE35", missing.is_empty() and proven.size() >= 20, "every lore key is proven at its consumer", "%d proven, missing %s" % [proven.size(), str(missing)])

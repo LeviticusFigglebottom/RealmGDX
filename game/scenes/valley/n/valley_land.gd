@@ -990,7 +990,7 @@ func _apply_market() -> void:
 		if not _written_bp.has(g) or cur != int(_written_bp[g]):
 			base[String(g)] = cur                  # the board (or a load) set it: that is the mean
 		var b := int(base.get(String(g), cur))
-		var eff := glutted_bp(b, int(glut.get(String(g), 0)), band)
+		var eff := glutted_bp(_in_season(b, g), int(glut.get(String(g), 0)), band)
 		mult[g] = eff
 		_written_bp[g] = eff
 		var left := day_stock_left(String(g))
@@ -1092,7 +1092,12 @@ func glut_bp_of_town(sid: int, good: StringName) -> int:
 
 ## A board multiplier (bp) for town `sid` with the player's own glut or dearth there, within the band.
 func town_mult_bp(sid: int, good: StringName, board_bp: int) -> int:
-	return glutted_bp(board_bp, glut_bp_of_town(sid, good), _band())
+	return glutted_bp(_in_season(board_bp, good), glut_bp_of_town(sid, good), _band())
+
+
+## Cloud WE: the board's price in this season (ValleyWeSeasons.worth), the same for him who buys and him who sells.
+func _in_season(board_bp: int, good: StringName) -> int:
+	return roundi(float(board_bp) * ValleyWeSeasons.worth(_session(), String(good)))
 
 
 func base_bp(good: StringName) -> int:
@@ -1513,6 +1518,9 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 		"hunt":
 			var hc := cfg("hunt")
 			facts.append({"k": "Game in the wood", "v": _stock_word(stock("hunt"), int(hc.get("stock_max", 6)))})
+			var wood_law := RealmLawLife.hunt_fact(host, slot)      # cloud U laws: whose game it is
+			if not wood_law.is_empty():
+				facts.append(wood_law)
 			if not has_tool(slot, "bow"):
 				var tb := tool_row("bow")
 				body = line("hunt_need_bow")
@@ -1595,6 +1603,11 @@ func _draw(slot: int, salt: int, p: float) -> bool:
 	var s := _session()
 	var seed_v := int(s.get(&"world_seed")) if (s != null and s.get(&"world_seed") != null) else 1
 	return RealmRng.draw_chance(seed_v, 0x1A4D0 + slot, STREAM, now_minutes(), salt, p)
+
+
+## 0..1, drawn like the rest (what part of one more New Journey's rule on gathering brings).
+func _part(slot: int, salt: int) -> float:
+	return float(_draw_int(slot, salt, 0, 999)) / 1000.0
 
 
 func _draw_int(slot: int, salt: int, lo: int, hi: int) -> int:
@@ -1847,7 +1860,7 @@ func _dig(slot: int) -> Dictionary:
 	if left <= 0:
 		return {"ok": true, "qty": 0, "line": line("quarry_out")}
 	var rng: Array = qc.get("stone", [1, 2])
-	var stone := mini(_draw_int(slot, 2, int(rng[0]), int(rng[1])), left)
+	var stone := mini(JourneyWilds.gathered(_session(), _draw_int(slot, 2, int(rng[0]), int(rng[1])), _part(slot, 6)), left)
 	var iron := 1 if (left - stone > 0 and _draw(slot, 3, float(qc.get("iron_chance", 0.25)))) else 0
 	st["quarry"] = left - stone - iron
 	_give(slot, &"stone", stone)
@@ -1872,11 +1885,12 @@ func _hunt(slot: int) -> Dictionary:
 	if not _draw(slot, 4, p):
 		return {"ok": true, "qty": 0, "line": line("hunt_none")}
 	var mr: Array = hc.get("meat", [2, 4])
-	var meat := _draw_int(slot, 5, int(mr[0]), int(mr[1]))
+	var meat := JourneyWilds.gathered(_session(), _draw_int(slot, 5, int(mr[0]), int(mr[1])), _part(slot, 7))
 	st["hunt"] = left - 1
 	_give(slot, &"meat_fish", meat)
 	_ensure_slot(slot)["hunted"] = int(_ensure_slot(slot)["hunted"]) + 1
-	return {"ok": true, "qty": meat, "line": "Your arrow takes a young deer behind the shoulder. You dress it there: %d of meat." % meat}
+	var by_law := RealmLawLife.took_game(host, slot)
+	return {"ok": true, "qty": meat, "line": "Your arrow takes a young deer behind the shoulder. You dress it there: %d of meat." % meat + (" " + by_law if by_law != "" else "")}
 
 
 func _sell(slot: int, good: StringName) -> Dictionary:

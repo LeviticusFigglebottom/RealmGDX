@@ -50,7 +50,7 @@ DataPacks. Engine: `game/progression/skill_book.gd` (`SkillBook`, GameSession su
                        "doc": "what the number changes in play"}
   },
   "perks": [
-    {"id": "<skill>_<tier><a|b>", "tier": 1, "side": "a", "legacy": "<optional WeaponSkills perk id>",
+    {"id": "<skill>_<tier><a|b>", "tier": 1, "side": "a", "kind": "act|number", "legacy": "<optional WeaponSkills perk id>",
      "effects": [{"key": "<skill>.<what>", "value": 0.85, "scope": "self"}]}
   ]
 }
@@ -71,7 +71,9 @@ Theme words, `data/themes/fantasy/progression/skill_trees/<skill>.json`:
 4. **Learned by doing**: every skill has at least one source, and the hook file names it.
 5. **Personal and leader's versions**: scope `self` (you), `party` (companions with you), `band` (your war band),
    `town` (a town you hold or a house you own). Use them where they make sense.
-6. **Tested with a planted fault**: each part's headless test proves, per key, that choosing the perk changes the
+6. **An act by level 50**: a perk that lets him do something new is `kind: "act"`; it carries a key whose registry entry
+   has `act`: the input action it is done by, or `card:<where>`. Every skill has one by tier 2 (`ACTS.md`; lint ST13).
+7. **Tested with a planted fault**: each part's headless test proves, per key, that choosing the perk changes the
    live number at the consumer and that choosing the other side (the planted fault) does not.
 
 ## 4. Where the valley teaches (sources) and where perks act (consumers)

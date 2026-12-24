@@ -486,7 +486,7 @@ func refresh() -> void:
 			row["charges"] = int(row["charges"]) + 1
 			if bool(c.get("traced", true)):
 				row["bounty_cp"] = int(row["bounty_cp"]) + int(c.get("bounty_delta", 0))
-			(row["deeds"] as Array).append(String(c.get("deed_kind", "Offense")))
+			(row["deeds"] as Array).append(MagicLaw.sheet_kind(c))   # cloud SK magic: a cast in words
 
 		for ex_v in (_cached_trial_status.get("exiled_factions", []) as Array):
 			var ex_j := String(ex_v)
@@ -712,9 +712,9 @@ func _ensure_ui() -> void:
 	_title_lbl.clip_text = true
 	root_v.add_child(_title_lbl)
 
-	var tab_row := HBoxContainer.new()
+	var tab_row := Page.WordRow.new()
 	tab_row.name = "CrimeTabRow"
-	tab_row.add_theme_constant_override("separation", 4)
+	tab_row.separation = 4
 	tab_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	root_v.add_child(tab_row)
 
@@ -824,6 +824,7 @@ func _make_small_label(txt: String, variation: String = "", font_delta: int = -1
 		lbl.add_theme_font_size_override("font_size", sz)
 	if wrap:
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		Page.WholeWords.keep(lbl)
 	return lbl
 
 

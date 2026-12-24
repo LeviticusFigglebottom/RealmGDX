@@ -19,6 +19,11 @@ static func _model(parent: Node3D, model: String, at: Vector3, yaw: float, nm: S
 	parent.add_child(mi)
 	mi.position = at
 	mi.rotation.y = yaw
+	var foot := Rect2()                    # what the piece covers of the ground, for CampGround
+	for b: AABB in PropSolids.boxes(model):
+		var r := Rect2(b.position.x, b.position.z, b.size.x, b.size.z)
+		foot = r if foot.size == Vector2.ZERO else foot.merge(r)
+	mi.set_meta(&"foot", foot)
 	if not model.begins_with("banner"):
 		PropSolids.on(mi, model)
 	return mi
@@ -210,4 +215,5 @@ static func figure(parent: Node3D, nm: String, look_seed: int, gear_kit: String,
 	actor.setup_fighter(NpcAssembler.build_rig_desc(look), style, archetype, tier, shield, AiData.key_id("figure:" + nm))
 	actor.collision_layer = 0
 	actor.place(at, yaw)
+	actor.at_peace(true, true)                           # the captain, the serjeant, a levy: they stand, they do not fight
 	return actor

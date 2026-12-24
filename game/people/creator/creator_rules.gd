@@ -657,6 +657,8 @@ static func _resolve_tie(session: Object, player_slot: int, c: Dictionary, j: Di
 ## Adds the creator kit to the slot's ItemLedger as ItemModels (base_id kit.<id>); does nothing when this slot
 ## already carries creator kit. {ok, added: [item_id...], skipped}
 static func grant_kit(session: Object, player_slot: int, kit: Array) -> Dictionary:
+	if not ThemeTown.runs("start_gear"):
+		return {"ok": true, "items": []}      # B5: this theme's newcomer carries its goods, not the default kit
 	var m9: Object = session.get("m9_world")
 	var led: ItemLedger = m9.get("item_ledger") as ItemLedger if m9 != null else null
 	if led == null or not led.is_slot_active(player_slot):

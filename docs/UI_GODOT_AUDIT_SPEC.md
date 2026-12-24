@@ -563,7 +563,7 @@ section wins.
 - **Stamina bar length:** fixed (214 du). The player's stats do not change maximum stamina in this build, so a
   growing bar would never grow.
 - **Pause dim:** 50%. (To be re-checked against the noon and night captures; 45-60% was the allowed range.)
-- **Calm HUD opacity:** vitals 0.35, weapon strip 0.45 when full and out of combat; the compass stays at full
+- **Calm HUD opacity:** vitals and weapon strip 0.75 when full and out of combat (0.35 and 0.45 were lost against bright ground, playtest of 12-23); the compass stays at full
   strength because it is a navigation tool. Earlier code and one test used 0.25, which made the bars unreadable
   on snow and noon sand.
 - **Target bar and place name share one slot** under the compass; the target bar wins while a target is shown.

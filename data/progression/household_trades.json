@@ -1,0 +1,39 @@
+{
+  "format": "realm-household-trades",
+  "schema_version": 1,
+  "doc": "Skills follow the household (spec ledger A120, GAPS G-44; cloud WE, docs/cloud/we/house.md). Read by game/people/household_skills.gd. trades: what a house of that trade teaches its children, as nudges (0..8) on the skills of progression/skill_trees, scaled by HardshipImprint.derive_household_skills with the settlement's yield of the trade's good. jobs: which trade a resident's own work is ('' = none that is taught). raised: the trade of the house each named resident of the first town grew up in (their household before this one); anybody else grew up in the trade of the people they live with. A level is raised_base + nudge * raised_step for the house, + worked for whoever lives by it now, by age.",
+  "raised_base": 6,
+  "raised_step": 4,
+  "worked": 16,
+  "age_mult": {"child": 0.25, "youth": 0.7, "adult": 1.0, "elder": 1.15},
+  "max_level": 70,
+  "lesson": {"min_lead": 3, "raw_xp_per_level": 6.0, "raw_xp_max": 260.0, "price_base_cp": 6, "price_per_level_cp": 1},
+  "trades": {
+    "smith": {"good": "tool", "skills": {"smithing": 8, "engineering": 4}},
+    "carter": {"good": "tool", "skills": {"riding": 7, "trade": 4}},
+    "weaver": {"good": "cloth", "skills": {"trade": 6, "charm": 4}},
+    "fisher": {"good": "fare", "skills": {"athletics": 7, "scouting": 4}},
+    "farmer": {"good": "staple", "skills": {"stewardship": 7, "athletics": 4}},
+    "herder": {"good": "fare", "skills": {"riding": 6, "scouting": 5}},
+    "forester": {"good": "fuel", "skills": {"scouting": 8, "athletics": 3}},
+    "mason": {"good": "build", "skills": {"engineering": 8, "athletics": 3}},
+    "trader": {"good": "luxury", "skills": {"trade": 8, "charm": 4}},
+    "innkeep": {"good": "fare", "skills": {"charm": 7, "stewardship": 4}},
+    "baker": {"good": "staple", "skills": {"stewardship": 6, "trade": 3}},
+    "healer": {"good": "luxury", "skills": {"medicine": 8, "charm": 2}},
+    "soldier": {"good": "tool", "skills": {"tactics": 6, "leadership": 4}},
+    "landed": {"good": "luxury", "skills": {"leadership": 6, "stewardship": 5}}
+  },
+  "jobs": {
+    "blacksmith": "smith", "smith": "smith", "merchant": "trader", "trader": "trader", "farmer": "farmer", "fisher": "fisher",
+    "baker": "baker", "weaver": "weaver", "tavernkeep": "innkeep", "innkeep": "innkeep", "priest": "healer", "healer": "healer",
+    "guard": "soldier", "noble": "landed", "woodcutter": "forester", "miner": "mason", "herder": "herder", "stablemaster": "carter",
+    "commoner": "", "child": ""
+  },
+  "raised": {
+    "orin_forge": "smith", "marta_quillfeather": "innkeep", "maelis_coin": "trader", "vela_loom": "weaver", "dain_copper": "smith",
+    "tessa_road": "carter", "wendel_marsh": "farmer", "harl_tenpenny": "herder", "torwald_reed": "fisher", "garren_pike": "fisher",
+    "lyra_fenwick": "forester", "rowan_ash": "forester", "edyth_barrow": "healer", "baker": "baker", "odile_vane": "mason",
+    "ser_aldric": "landed"
+  }
+}
