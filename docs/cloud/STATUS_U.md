@@ -1,6 +1,7 @@
 # STATUS U (cloud lead U: roads that live, rumours, the map)
 
 ## HANDOFF 23 Dec (written 20:05 UTC; kept true from here on)
+**2026-12-24 17:15 UTC: new U session started** (INBOX_U RESTART). `cloud-u-next6` e0b44b65e takes Z's next6 0515da930 in now (no conflict); then S27 (`cloud-u-besieger` 0a53f707b), the open rows, one sha READY. GT6 and GT8: please leave 1224_013001 to 013003 (on 1673239d) alone, I run them here on the new sha.
 **2026-12-24 00:56 UTC: new U session started** (INBOX_U 19:55 ET). Shas below checked against origin: they agree; `cloud-u-plot` is at f08bf48f4. First: plot into next.
 01:25 UTC: **the branch to follow is `claude/cloud-u-next6`** = U whole with the plots, on `cloud-z-next6` 2f63e23b4 (it holds next5 and the trunk 37ceeb025; no conflict; `chronicle/` is U's as on `cloud-u-next`). WIP, rows running; READY comes with one sha. `cloud-u-next` is only its base now. Beside it: S27 on `claude/cloud-u-besieger`. The ladder waits: `ClimbLine` is only on `prod-motion-swim-one`, in neither the trunk nor next6.
 
