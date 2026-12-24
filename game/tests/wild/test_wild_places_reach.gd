@@ -104,11 +104,17 @@ func _run() -> void:
 		var found0 := (st.slot(v.local_slot)["discovered"] as Dictionary).size()
 		var pins0: int = p.markers().size()
 		var pr := await _approach(p, spot, want, place_at)
-		if ValleyKeyGate.fight_on(v) != &"":                  # Z's rule since next5: in a fight only what belongs to it is offered
-			var held := pr == "" and not pl.interact_candidates(v, v.player_actor.global_position, Vector3.FORWARD).is_empty()
+		var fought := false
+		for i in (40 if gid == "WR4" else 0):                 # a living pack: between one wolf and the next there is a frame without a fight
+			fought = fought or ValleyKeyGate.fight_on(v) != &""
+			await p.frames(1)
+		if fought or ValleyKeyGate.fight_on(v) != &"":        # Z's rule since next5: in a fight only what belongs to it is offered
+			var held := p.hud_prompt() == "" and not pl.interact_candidates(v, v.player_actor.global_position, Vector3.FORWARD).is_empty()
 			v.combat_encounters.set_wolves_lie_low(true)
+			var calm := 0
 			for i in 900:                                     # they break off and go home; he stays where he stands
-				if ValleyKeyGate.fight_on(v) == &"":
+				calm = calm + 1 if ValleyKeyGate.fight_on(v) == &"" else 0
+				if calm >= 30:
 					break
 				if i % 60 == 0:
 					v.combat_encounters.stand_down()
