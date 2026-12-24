@@ -569,6 +569,11 @@
       "walk_pose_all": true
     }
   },
+  "load_words": {
+    "meat_fish": "salt fish",
+    "tools_weapons": "ironwork",
+    "luxury": "fine wares"
+  },
   "chronicle": {
     "doc": "The Chronicle's own parties as real parties: an in-transit caravan whose origin or goal is the valley's settlement, and an army in the field, are put on the road whose outward bearing best matches theirs, at their true distance from the market cross (Chronicle x,z, 16 voxels per metre), when that distance lies on the road. Further off, they are not on these roads (and the fast-travel map shows them).",
     "caravan": {

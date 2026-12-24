@@ -364,7 +364,8 @@ static func load_words(man: Variant) -> String:
 		return ""
 	var ks: Array = (man as Dictionary).keys().filter(func(k: Variant) -> bool: return float(man[k]) > 0.0)
 	ks.sort_custom(func(a: Variant, b: Variant) -> bool: return float(man[a]) > float(man[b]) or (float(man[a]) == float(man[b]) and String(a) < String(b)))
-	var w: Array = ks.slice(0, 3).map(func(k: Variant) -> String: return String(k).replace("_", " "))
+	var gw: Dictionary = RoadLifeMix.doc().get("load_words", {})
+	var w: Array = ks.slice(0, 3).map(func(k: Variant) -> String: return String(gw.get(String(k), String(k).replace("_", " "))))
 	return "" if w.is_empty() else (String(w[0]) if w.size() == 1 else ", ".join(w.slice(0, -1)) + " and " + String(w[-1]))
 
 
