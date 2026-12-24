@@ -1,4 +1,4 @@
-# Result 1224_191029_dungeons (part, 10 to come, 21:01 UTC, by GT8)
+# Result 1224_191029_dungeons (part, 9 to come, 21:08 UTC, by GT8)
 - branch: claude/prod-cave-walls@0f9df624; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -10,6 +10,9 @@
 | build_4 | 1 | 741 | 0 | 0 |
 | op_and_lambda_lint | 0 | 181 | 0 | 0 |
 | test_barrow_ways_round | 0 | 312 | 0 | 0 |
+| test_site_content | 1 | 331 | 0 | 0 |
+
+All 27 rows whole: `RES_1224_191029_dungeons_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
 
 **BASE_162dd335_build_beast_nest** (rc=0, 84 s)
 ```
@@ -54,6 +57,14 @@ SUMMARY: 23/24 PASS, 1 FAIL
 **test_barrow_ways_round** (rc=0, 312 s)
 ```
 BARROW_WAYS_ROUND_SUMMARY: passed=3 failed=0
+```
+
+**test_site_content** (rc=1, 331 s)
+```
+  [FAIL] SC1 2100 of 2100 plans fall short
+  [FAIL] SC2 6 hand-made; borrowed_supper (hold): own 0 of 1; widows_light (hold): own 0 of 1; house_that_counts (hold): own 0 of 1; last_shift (hold): own 0 of 1; tower_downward (hold): own 0 of 1; drowned_choir (hold): own 0 of 1
+SUMMARY test_site_content: 1 passed, 2 failed
+27 rows
 ```
 
 test_site_dungeon_play runs with --seeds 2, in four parts by --kinds: its default of 8 seeds needs about two hours.
