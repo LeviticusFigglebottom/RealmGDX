@@ -1,9 +1,9 @@
-# Result 1224_214914_chart-survey_gt3 (part, 4 to come, 22:50 UTC, by GT3)
+# Result 1224_214914_chart-survey_gt3 (final, 22:51 UTC, by GT3)
 - branch: claude/prod-ui-chart-survey @ 5469db97e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
+test_compass_goal, test_told_spell_keys, test_playable_wave4_wiring, test_text_fit_largest: GT8's (_gt8), not run here. test_hud_layout: not run: green on 5469db97 (GT8, GT10).
 
-
-test_hud_layout: not run: green on 5469db97, the same commit.
+test_whole_notices: the same row as GT10 has red twice (WN1 at 1.0: the sample fits into three lines, more than three are asked); its answer explains it.
 
 2 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_map_truth
 

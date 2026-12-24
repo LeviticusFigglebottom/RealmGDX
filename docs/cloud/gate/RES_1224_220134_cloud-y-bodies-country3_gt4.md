@@ -1,4 +1,4 @@
-# Result 1224_220134_cloud-y-bodies-country3_gt4 (part, 22:40 UTC, 1 to come)
+# Result 1224_220134_cloud-y-bodies-country3_gt4 (final)
 - branch: claude/cloud-y-bodies-country; run on a205dee8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
 - 1 pass, 1 not green; SCRIPT ERROR 0
 
@@ -8,6 +8,14 @@
 - **oracle_cave (4 rows):** as on 61661e52, nobody gets in by keys: he ends at (-570.5, 65.9, -946.0), the inside lies at (-548.2, 72.0, -948.6), 6 m higher. The two acts inside are 15 and 25 m short, and the prompt on foot is met 8 m short.
 - **fishing_weir (2 rows):** the season, not the body: "The traps are frozen in. The work waits for the thaw." Both acts answer so, and the test counts no change. The journey's date is winter; the row could take the answer, or the kind ask for a thaw.
 - **troll_bridge (4 rows):** it wears the nomad camp's place, and the prompts still say "the nomad camp" (BS2, BS9, BS11), so the rows find the wrong name. BS5 may come from the same: after the load the place has another body, with `did_gift` and `did_herd` of the camp kept beside `did: 0`. By the look of it the lent place, not the bridge; not tried on a bridge of its own.
+
+
+**Part 2: not run to its end:** killed for memory after 2100 s; GT7 runs it on the newer e9cb4dfe (1224_224222_cloud-y-bodies-final).
+
+What its log held before the kill (no verdict, but these rows were red), eight in all:
+- **waterfall_grotto and cliff_dwellings: nobody walks in by keys** (BS6; the inside is 2.1 and 4.4 m higher than where he ends), as at the oracle's cave.
+- waterfall_grotto: `ritual` and `rest` are 5 m short of their things, the prompt stays the grotto's own; tor `rest`: no prompt at 0.6 m.
+- plague_pit `search` and cliff_dwellings `search`: the act is done and answers, but the body does not change; cliff_dwellings `view`: the key says "Search the ruin" there.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -28,5 +36,3 @@ FAIL BS3 oracle_cave gift done at the thing, and seen  [25.3 m short, '[@interac
 FAIL BS6 oracle_cave he walks in by keys  [at (-570.5, 65.9, -946.0), its inside at (-548.2, 72.0, -948.6), tries 4]
 test_place_bodies_stand: 127/137 passed
 ```
-
-To come: test_place_bodies_stand_part_2
