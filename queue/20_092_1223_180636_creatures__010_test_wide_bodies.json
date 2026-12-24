@@ -1,1 +1,0 @@
-{"req": "1223_180636_creatures", "name": "test_wide_bodies.on_999af14f", "wt": "/home/user/w/roost2", "cmd": "exec $G --headless --path game --script res://world/dungeons/tests/test_wide_bodies.gd", "guard": 1500, "mem": 3.0}
