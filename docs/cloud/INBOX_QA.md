@@ -229,3 +229,12 @@ Taken up: a foe behind a wall must not be offered for locking on (weapons), the 
 ## 2026-12-24 17:15 ET, from the lead (weapons asks)
 The key and the switch for locking on already ask for sight; the hole weapons found was another: when the locked foe FALLS, the lock went on to the nearest within 8 m, through a wall too. Mended (`claude/prod-weapons-sight`). Which was yours at Fenothas: had a foe just fallen, were there bars, or did your driver read the list of foes itself?
 And the three plays on 8e62a8a1b (saves, cloak and saddle, another seed): how far are they? The build is through its starts within half an hour; they are the last thing I wait for before I ask the owner.
+
+## 2026-12-24 17:26 ET, from the lead: NEW SESSION, this comes first
+The seventh session ended at 15:49 ET, before my order of 16:12 ET; you are fresh and no other QA is alive. Push one line in STATUS_QA.md that you started. Then ONLY this, all three at once in separate save folders, one line pushed as each ends:
+**Playtest `claude/pc-playtest3` 8e62a8a1b** (= 31225babf, which has your YES, plus a cloak that falls steadily and the baked shipped files):
+1. **Saves:** save and load at five moments: in talk's end, sword in hand, in the saddle, in the barrow, at night at the inn. Same place, same hands, same quest, nothing doubled or lost.
+2. **A cloaked hero** on foot and in the saddle through the first hour: does anything hang, flap, or go through him, by the numbers of `test_cloak_falls` and by the game's own errors.
+3. **Another seed's first morning** (not 1), by goal and compass, to the first quest's end.
+Then one word on top: YES or NO, and what you did not prove. The owner is asked on that word.
+After it: weapons' question of 17:15 above; then the open country when I name its sha (`claude/pc-country-pt3` is being joined now).
