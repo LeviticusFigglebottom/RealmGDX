@@ -142,6 +142,7 @@ var _manual_prompt_active: bool = false
 var _status_toast_panel: PanelContainer
 var _status_toast_lbl: Label
 var _status_toast_timer: float = 0.0
+var _eye_up := 0.0                         # how far the awareness eye is lifted now (_eye_over_feedback)
 
 ## Cloud Z first hour: the goal line, top left (HudLayout STORY_CARD): the step the player is on, in one line
 ## (ValleyFirstHour writes it). Hidden with the rest of the HUD while a window or a talk is up.
@@ -1111,8 +1112,22 @@ func tick_hud_effects(dt: float) -> void:
 		_target_poise_bar.tick(step)
 
 
+## A feedback line taller than its row (large text, two lines at once) grows upwards: the eye stands on top of it then.
+func _eye_over_feedback() -> void:
+	if awareness_eye == null or _status_toast_panel == null or not awareness_eye.visible:
+		return
+	var free := (_status_toast_panel.get_parent() as Control).position.y - (awareness_eye.get_parent() as Control).position.y - awareness_eye.size.y * 0.5 \
+		- (awareness_eye.get_parent() as Control).size.y * 0.5
+	var over := _status_toast_panel.size.y - (_status_toast_panel.get_parent() as Control).size.y if _status_toast_panel.visible else 0.0
+	var up := -maxf(0.0, over - free)
+	awareness_eye.offset_top += up - _eye_up
+	awareness_eye.offset_bottom += up - _eye_up
+	_eye_up = up
+
+
 func _process(dt: float) -> void:
 	tick_hud_effects(dt)
+	_eye_over_feedback()
 	_update_goal_sign()
 	# A remap or a pad press while a prompt is up: its key cap and words follow at once (InputPrompt.epoch).
 	if _prompt_text != "" and InputPrompt.epoch() != _prompt_epoch:

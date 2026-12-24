@@ -155,6 +155,7 @@ func _run() -> void:
 	_ok("AE2", await _until(func() -> bool: return _eye().visible and v.player_actor.crouched), "the pad's crouch brings it too", _eye().words())
 	# the layout, at both ends of the text's size, with the longest words
 	var bad: Array = []
+	await _until(func() -> bool: return not v.hud._status_toast_panel.visible, 2400)      # its own place is that of a HUD at rest
 	for ts: float in [0.85, 1.75]:
 		v.hud.set_text_scale(ts)
 		_eye().show_row({"level": 4, "pm": 1000, "line": "Bartholomew and 12 more saw what you did, but not your face"})
@@ -166,6 +167,12 @@ func _run() -> void:
 		for s: String in Layout.audit_canvas(v.hud).pairs:
 			if s.contains("awareness"):
 				bad.append(s)
+	v.hud.set_text_scale(1.75)
+	v.hud.show_toast("Somebody by the well calls across the green for more buckets\nand nobody has any")
+	await q.frames(3)
+	for s: String in Layout.audit_canvas(v.hud).pairs:
+		if s.contains("awareness"):
+			bad.append("over two lines: " + s)
 	v.hud.set_text_scale(1.0)
 	_ok("AE8", bad.is_empty(), "in its own place at the smallest and largest text", str(bad))
 	_pad(JOY_BUTTON_DPAD_DOWN, false)
