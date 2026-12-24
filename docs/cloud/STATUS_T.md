@@ -1,8 +1,9 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
-## 24 December, 21:05 UTC (newest)
-**READY for Z: `claude/cloud-t-country` `87ec83362ebf3ea171adad1eefa5559ab4dacb46`**
+## 24 December, 21:18 UTC (newest)
+**READY for Z: `claude/cloud-t-country` `ade0b61972789c1a11514b5314fa1839d156f18d`**
 It holds `claude/pc-country-ground` da4f449c8 (next6 c1294f9b5, the country and its ground), all of T's open parts and the lead's order below. **T changed no `chronicle/`, no DLL, no golden, and baked no cache.** Nothing needs to be taken from `cloud-t-two`, `-words2`, `-honest`, `-strings`, `-packs2` by itself. The last suites ran on a clean checkout of f64d5c799; since then only three test files changed (the mod kit's fixture, `test_pad_pages`, `test_camp_days_e2e`).
+- **One commit since 87ec83362:** New Journey's rules follow the player's text size. About 1,300 words on the page stood at 14 while its headings grew; "Kinds of monster" squeezed its own words to a sliver. `test_text_fit_largest` measures every rule at four sizes now, both choices of lands open. Green on ade0b6197 from a clean checkout: every script loads, pad reach on all screens, the rules in the book, clashes, dead settings, the den, the pseudo tongue; and in T's worktree lands, the menu's offer, M6, the text fit.
 - **`data_tools_ci`: 107 of 109.** Red: `land_lint` and its test, with the same six findings on da4f449c8 without T (for worldgen and the lead).
 - **Suites on that checkout: 20 of 22 green**, two of them after a repair of the test: every script loads, the first hour, lands, map rim, M6, the menu's offer, both key gates, awareness eye, both l10n suites, released saves, mod kit, a mod's country, text at the largest and in the world, every card, pad pages 89/89, the camp's six days, the settlement start.
 - **The two red:** `test_data_packs` on its one row for the shipped cache, until the lead bakes. `test_overhaul_p4_valley_world` P4-06 (186 mesh surfaces, 120 allowed): the small barrow drawn in the valley, read by GT6 at 20:19, DB's.
@@ -13,7 +14,7 @@ It holds `claude/pc-country-ground` da4f449c8 (next6 c1294f9b5, the country and 
 - **Found in next6 itself, mended here:** beasts driven from their ground and prophets come in the history now, but New Journey still hid both (`test_living_den` LD10); `*cough*` had no row among the gestures.
 - **Seen, not touched:** the Chronicle writes "The great fire of Draidor: 1 homes in ashes" (PR or U: one home, two homes).
 - **For everybody, once this is in:** `literal_lint` refuses new player words in code, `test_list_guard` a test that stands in no list.
-- **Next:** the picker at text 175% looked at, then T's rows of the open country as the switch goes on.
+- **Next, when this is in:** T's rows of the open country as the switch goes on; the 122 or so scripts nobody has run; the lands' names on the map with the PC's map lane.
 
 **The lead's order of 12:35 ET, `claude/cloud-t-country`:**
 - **New Journey asks for lands by name.** "Which lands" and "how much of each" were a line of JSON to type; now a button and a box or a list for each land, by its name, by mouse or pad. With the country on the list holds cactus scrub, laurel cloudwood and olive terraces. The menu had taken their names already, but the Chronicle turned such a journey down ("too few biomes"): it does not know these three. Its history now goes on in all its lands and the walked land obeys the choice. `test_lands_asked`, with a planted fault.
