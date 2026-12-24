@@ -11,6 +11,7 @@ extends RefCounted
 
 const ACT := "pm:"
 const FOE := "pm_hang_"
+const LASTS: Array[String] = ["cut", "bled", "broken"]      # what stays done at a place: the day, in WildPlacesStore.place(id)
 
 static var _rules: Dictionary = {}
 static var _theme: Dictionary = {}
