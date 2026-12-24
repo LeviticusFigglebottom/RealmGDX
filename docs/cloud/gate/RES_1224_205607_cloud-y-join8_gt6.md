@@ -1,8 +1,14 @@
-# Result 1224_205607_cloud-y-join8_gt6 (complete, by GT6)
+# Result 1224_205607_cloud-y-join8_gt6 (part, 1 to come, by GT6)
 - branch: claude/cloud-y-join8 @ 2d5f2a34; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **2 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 taken by GT6: suites test_wild_scenic_stand, test_wild_scenic_lands, test_wild_places_journey, 20:59 UTC. **What is not named here is free.**
+
+**test_wild_scenic_stand, 81 of 91.** No SCRIPT ERROR, never through the floor. The first eleven places or more are fine; two things begin together at `horse_poles` (d8) and hold for the four last places, `horse_poles`, `sky_drum`, `scarecrow_wedding`, `hay_cathedral`:
+- **ST3: he does not get into the saddle any more** ("up false"), though she is ridden to 2.8 m and he gets down;
+- **ST5: after F5 and F9 the list `used` comes back empty** ("[]"; before it held e.g. `sc:horse_poles|tie` and every `reveal`); purse, boons and `place` come back right. Before `horse_poles` ST5 is green.
+Besides: ST4 `chamois_stair` by night, 2.9 m short with no prompt; ST8 seven forms no horse gets up to.
+The four places run alone next (row "only_the_last_four"), to tell the places from the 25 minutes of play before them.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
