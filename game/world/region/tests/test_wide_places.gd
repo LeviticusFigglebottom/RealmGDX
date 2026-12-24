@@ -94,6 +94,7 @@ func _one(pn: String, s: int) -> void:
 	var all := things(d, wild1, res[0][1])
 	var gap := emptiest(d, all)
 	_ok(float(gap[1]) <= EMPTY_M, "%s: nowhere farther than %.0f m from something to find" % [where, EMPTY_M], "the emptiest spot is %.0f m from anything, at %s" % [gap[1], str(gap[0])])
+	_first_sight(d, wild1, where)
 	var close := ""
 	for i in wild1.size():
 		for j in i:
@@ -116,3 +117,53 @@ func _one(pn: String, s: int) -> void:
 		kinds[String(w["poi"])] = true
 	print("    %d wild places of %d kinds %s in %d ms, %d dens, %d dungeons, %d set pieces; no ground for %d, no kind for %d; plan %d ms, design %d ms" % [wild1.size(), kinds.size(), str(res[0][3]["by_source"]), res[0][2], (res[0][1] as Array).size(),
 		(d.plan["sites"] as Array).size(), d.sites.filter(func(st: Dictionary) -> bool: return String(st["kind"]).begins_with("poi_")).size(), int(res[0][3].get("empty_no_ground", 0)), int(res[0][3].get("empty_no_kind", 0)), got["plan_ms"], d.setup_ms])
+
+
+## The first sight of the city: no wood within a bowshot of its ground, nor beside the last stretch of its highroad, and something that
+## tells of a town on the way in. Planted: the same country with no clearing.
+func _first_sight(d: RegionDesign, wild: Array, where: String) -> void:
+	var c := Vector2.ZERO
+	var rec := {}
+	for h: Dictionary in d.plan["hamlets"]:
+		if String(h.get("part", "")) == "city":
+			for r: Dictionary in d.settlement_recs:
+				if String(r["hamlet_id"]) == String(h["id"]):
+					rec = r
+					c = r["pos"]
+	var ground: PackedVector2Array = rec["own_ground"]
+	var reach := 0.0
+	for g in ground:
+		reach = maxf(reach, g.distance_to(c))
+	var woods := func() -> Array:
+		var ring := 0.0
+		var lane := 0.0
+		for i in 72:
+			var dir := Vector2.from_angle(TAU * i / 72.0)
+			for out_m: float in [10.0, 40.0, 70.0]:
+				var g2 := ground[0]
+				for g in ground:
+					if (g - c).normalized().dot(dir) > (g2 - c).normalized().dot(dir):
+						g2 = g
+				var p := c + dir * (g2.distance_to(c) + out_m)
+				ring = maxf(ring, float(d.sample_biome(p.x, p.y)["forest_weight"]) * float(d.sample_biome(p.x, p.y)["copse"]))
+		for rd: Dictionary in d.plan["roads"]:
+			if String(rd["kind"]) != "highroad" or bool(rd["basin"]):
+				continue
+			for p2: Vector2 in rd["points"]:
+				if p2.distance_to(c) > reach and p2.distance_to(c) < reach + 480.0:
+					for side: Vector2 in [Vector2(12, 0), Vector2(-12, 0), Vector2(0, 12), Vector2(0, -12)]:
+						if d._query_river_info(p2.x + side.x, p2.y + side.y).x < 24.0:
+							continue                 # willows by a bridge
+						lane = maxf(lane, float(d.sample_biome(p2.x + side.x, p2.y + side.y)["forest_weight"]) * float(d.sample_biome(p2.x + side.x, p2.y + side.y)["copse"]))
+		return [ring, lane]
+	var now: Array = woods.call()
+	_ok(float(now[0]) < 0.1 and float(now[1]) < 0.1, "%s: the woods stand back from the city and from its road" % where, "at most %.2f round it, %.2f beside the road" % now)
+	var told := wild.filter(func(r: Dictionary) -> bool: return String(r["how"]) == "approach")
+	_ok(told.size() >= 2, "%s: a rider passes something that tells of a town" % where, str(told.map(func(r: Dictionary) -> String: return String(r["poi"]))))
+	var was := d._clearings
+	var box := d._clear_box
+	d._clearings = []
+	var bare: Array = woods.call()
+	d._clearings = was
+	d._clear_box = box
+	print("    without the clearing: %.2f round it, %.2f beside the road" % bare)

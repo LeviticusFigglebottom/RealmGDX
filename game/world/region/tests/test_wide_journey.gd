@@ -213,6 +213,15 @@ func _run() -> void:
 		first += 1
 	var m := ValleyMounts.of(v)
 	m.grant_horse(0, "bramble", "earned")
+	LJ.stand(v, m.stable_anchor() + Vector3(1.2, 0, 0), m.stable_anchor())
+	await _frames(20)
+	await LJ.press(self, v, &"interact")
+	await _frames(20)
+	LJ.press_card(v, "saddle")
+	await _frames(40)
+	if v._is_any_modal_open():
+		LJ.press_card(v, "leave")
+		await _frames(10)
 	var why := await _mount(m)
 	LJ.stand(v, Vector3(road[first].x, 0, road[first].y), Vector3(road[first + 4].x, 0, road[first + 4].y))
 	await _frames(40)

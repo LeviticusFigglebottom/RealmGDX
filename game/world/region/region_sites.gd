@@ -120,6 +120,7 @@ static func plan(design: RegionDesign) -> void:
 	# The outlying settlements (cloud F, docs/slice/b1/SETTLEMENTS.md): their sites and pads join the farmstead's. They
 	# plan on the design's own heights (the pad index is still empty), and are indexed with the farmstead below.
 	design.settlement_recs = SettlementPlanner.plan_all(design, design.settlement_facts, design.settlement_knobs)
+	design._setup_clearings()                 # the woods stand back from a town, before anything is set among them
 	SettlementDress.plan_all(design)          # what stands round them (settlement/dress): yards, props, worn ground
 	for rec: Dictionary in design.settlement_recs:
 		SettlementPlanner.assign_variants(design, rec)

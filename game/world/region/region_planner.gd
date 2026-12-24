@@ -2796,6 +2796,8 @@ func _finish_roads(net: Dictionary) -> void:
 	var kinds: Dictionary = rules["kinds"]
 	var rank_kind := [String(kinds["road"]["trunk"]), String(kinds["road"]["link"]), String(kinds["road"]["trail"])]
 	var total := n * n
+	if rules.has("far"):
+		_bend_roads()
 	# Key nodes: named ones and every node where the road does not simply pass through.
 	var keys: Array = adj.keys()
 	keys.sort()
@@ -2813,7 +2815,7 @@ func _finish_roads(net: Dictionary) -> void:
 			if String(sp["kind"]) == "gate":
 				continue                      # the basin network already has the gate nodes
 			(net["nodes"] as Array).append({"id": String(sp["id"]), "kind": String(node_kinds[String(sp["kind"])]),
-					"pos": P.qv(_node_pos(id)), "ref": String(sp["ref"])})
+					"pos": P.qv(_road_pos(id)), "ref": String(sp["ref"])})
 	# Chains between key nodes.
 	var done := {}
 	var road_no := 0
@@ -2843,17 +2845,152 @@ func _finish_roads(net: Dictionary) -> void:
 			_emit_road(net, "road_%d" % road_no, chain, rank_kind[rank], rr)
 
 
+## What the field left straight on a highroad is bowed out, the longest run first, to the side a draw names if there is room, else to the
+## other: until no run is longer than `ruler_m`, or the last ones have no room (a road beside a river, or another road).
+func _bow_straights(pos: Array[Vector2], chain: PackedInt32Array) -> void:
+	var fr: Dictionary = rules["far"]
+	var limit := float(fr["ruler_m"])
+	var own := {}
+	for c: int in chain:
+		own[c] = true
+	var stuck := {}
+	for turn in 24:
+		var from := -1
+		var to := -1
+		var most := limit
+		var a := 0
+		for b in range(1, pos.size()):
+			while a < b - 1 and _strays(pos, a, b) > 5.0:
+				a += 1
+			var l := pos[a].distance_to(pos[b])
+			if l > most and not stuck.has(a * 65536 + b):
+				most = l
+				from = a
+				to = b
+		if from < 0:
+			return
+		var along := pos[to] - pos[from]
+		var nrm := _unit(float(along.y), -float(along.x))
+		var side := 1.0 if _f01(RealmRng.STREAM_WG_ROADS, chain[0] + 7, 31, turn) < 0.5 else -1.0
+		var done := false
+		for try: Array in [[side, 0.1], [-side, 0.1], [side, 0.06], [-side, 0.06]]:
+			var bow := most * float(try[1]) * float(try[0])
+			var next: Array[Vector2] = []
+			var room := true
+			for i in range(from, to + 1):
+				var t := pos[from].distance_to(pos[i]) / most
+				var up := 4.0 * t * (1.0 - t)
+				var p := pos[i] + nrm * (bow * up * up * (3.0 - 2.0 * up))
+				next.append(p)
+				room = room and (i == from or i == to or _room_for_road(p, own))
+			if room:
+				for q in next.size():
+					pos[from + q] = next[q]
+				done = true
+				break
+		if not done:
+			stuck[from * 65536 + to] = true
+
+
+static func _strays(pos: Array[Vector2], a: int, b: int) -> float:
+	var u := _unit(float(pos[b].x) - float(pos[a].x), float(pos[b].y) - float(pos[a].y))
+	var far := 0.0
+	for q in range(a + 1, b):
+		far = maxf(far, absf((float(pos[q].x) - float(pos[a].x)) * u.y - (float(pos[q].y) - float(pos[a].y)) * u.x))
+	return far
+
+
+## Whether a highroad may be moved to run by `p`: dry, off the basin, the bounds and the towns, and no other road within two cells.
+func _room_for_road(p: Vector2, own: Dictionary) -> bool:
+	var ci := int(roundf((float(p.x) + half) / cell))
+	var cj := int(roundf((float(p.y) + half) / cell))
+	if ci < 3 or cj < 3 or ci >= n - 3 or cj >= n - 3:
+		return false
+	var o := cj * n + ci
+	if g_redge[o] < 45.0 or g_block[o] != 0 or g_pad[o] > 0.0 or maxf(absf(p.x), absf(p.y)) < basin_half + 30.0:
+		return false
+	for dj in range(-2, 3):
+		for di in range(-2, 3):
+			var e := (cj + dj) * n + ci + di
+			if g_net[e] != 0 and not own.has(e):
+				return false
+	return true
+
+
+var _bent := {}                        # node -> where the wide country's roads run by it
+
+
+func _road_pos(id: int) -> Vector2:
+	return _bent[id] if _bent.has(id) else _node_pos(id)
+
+
+## A smooth wave of period 1 between -1 and 1 (no sine: PLAN_FORMAT.md section 3).
+static func _wave(t: float) -> float:
+	var f := t - floorf(t)
+	var up := 2.0 * f if f < 0.5 else 2.0 - 2.0 * f
+	return 2.0 * up * up * (3.0 - 2.0 * up) - 1.0
+
+
+## The search walks a grid, and over open ground its roads came out ruler-straight for half a kilometre. So the whole net is bent by one
+## smooth field, `bend_m` at most either way: every road, junction and trail alike, so that nothing that met parts and nothing that did not
+## meet crosses. Towns, dungeons, the river with its bridges, the basin and the bounds keep their places: the field is still there.
+func _bend_roads() -> void:
+	var fr: Dictionary = rules["far"]
+	var most := float(fr["bend_m"])
+	# A slow wave across each axis and each diagonal, of another length for each, its phase wandering by a noise and its height by another: noise alone lay
+	# flat now and then for half a kilometre. A road along x is bent by the wave that runs along x, and so for z and what lies between.
+	var phase: Array[LatticeNoise] = []
+	for q in 4:
+		phase.append(LatticeNoise.new(seed, RealmRng.STREAM_WG_ROADS, 11 + q, half, 700.0))
+	var height := LatticeNoise.new(seed, RealmRng.STREAM_WG_ROADS, 13, half, 520.0)
+	var wave: Array = fr["bend_wave_m"]
+	var still: Array = []                    # [pos, how far round it nothing moves]
+	for id: int in special:
+		if id < n * n:
+			still.append([_node_pos(id), 14.0])
+	for fk in far_places.size():
+		var node := int((far_places[fk] as Dictionary).get("node", -1))
+		if node >= 0:
+			still.append([_node_pos(node), float(fr["outline_by_tier"][mini(int((far_places[fk]["rec"] as Dictionary).get("tier", 0)), 4)]) * 0.75])
+	for id2: int in adj:
+		if id2 >= n * n:
+			continue
+		var p := _node_pos(id2)
+		var cheb := maxf(absf(p.x), absf(p.y))
+		var k := _sstep(20.0, 100.0, g_redge[id2]) * _sstep(20.0, 100.0, cheb - basin_half) * _sstep(60.0, 140.0, half - cheb)
+		for s: Array in still:
+			if k <= 0.0:
+				break
+			var dx := float(p.x) - float((s[0] as Vector2).x)
+			var dz := float(p.y) - float((s[0] as Vector2).y)
+			var d := sqrt(dx * dx + dz * dz) - float(s[1])
+			if d < 80.0:
+				k *= _sstep(0.0, 80.0, d)
+		if k > 0.0:
+			var tall := 0.7 + 0.3 * height.at(p.x, p.y)
+			var bx := tall * _wave(float(p.y) / float(wave[0]) + 1.1 * phase[0].at(p.x, p.y))
+			var bz := tall * _wave(float(p.x) / float(wave[1]) + 1.1 * phase[1].at(p.x, p.y))
+			# The grid's other straight ways are its diagonals, and along one the two above may cancel: two more waves run along those.
+			var du := tall * _wave((float(p.x) + float(p.y)) / float(wave[2]) + 1.1 * phase[2].at(p.x, p.y)) * 0.6
+			var dv := tall * _wave((float(p.x) - float(p.y)) / float(wave[3]) + 1.1 * phase[3].at(p.x, p.y)) * 0.6
+			bx = bx * 0.8 + du + dv
+			bz = bz * 0.8 - du + dv
+			_bent[id2] = Vector2(float(p.x) + bx * most * k, float(p.y) + bz * most * k)
+
+
 func _emit_road(net: Dictionary, id: String, chain: PackedInt32Array, kind: String, rr: Dictionary) -> void:
 	var total := n * n
 	var m := chain.size()
 	var pos: Array[Vector2] = []
 	for c: int in chain:
-		pos.append(_node_pos(c))
+		pos.append(_road_pos(c))
 	# Relax the staircase of grid steps (ends fixed).
 	for _pass in int(rr["relax_passes"]):
 		var src := pos.duplicate()
 		for i in range(1, m - 1):
 			pos[i] = (src[i - 1] + src[i] * 2.0 + src[i + 1]) * 0.25
+	if rules.has("far") and kind == String(rules["kinds"]["road"]["trunk"]):
+		_bow_straights(pos, chain)
 	var ctrl := PackedVector2Array()
 	var every := int(rr["ctrl_every"])
 	ctrl.append(pos[0])
@@ -3035,6 +3172,6 @@ func _assemble(inputs: Dictionary, biome_field: Dictionary, hamlets: Array, net:
 	}
 	if rules.has("far"):
 		plan["wide"] = {"rev": 1, "places": (rules["far"]["places"] as Dictionary).duplicate(true), "pois": (rules["far"]["pois"] as Dictionary).duplicate(true),
-			"dens": (rules["far"]["dens"] as Dictionary).duplicate(true)}
+			"dens": (rules["far"]["dens"] as Dictionary).duplicate(true), "clearing": (rules["far"]["clearing"] as Dictionary).duplicate(true)}
 	plan["digest"] = P.compute_digest(plan)
 	return plan

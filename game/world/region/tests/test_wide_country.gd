@@ -12,6 +12,9 @@ const Shelf := preload("res://world/region/region_plan_shelf.gd")
 const RegionPlan := preload("res://world/region/region_plan.gd")
 const Validator := preload("res://world/region/region_plan_validator.gd")
 
+const RULER_M := 320.0                 # the longest a highroad may run straight (off a line by no more than 6 m): 200 to 250 m is usual, and
+                                       # some 300 where the river and the basin, or a town's gate, leave no room to bow it
+
 var passed := 0
 var failed := 0
 
@@ -174,6 +177,30 @@ static func lands(plan: Dictionary, inputs: Dictionary) -> Array:
 	return [float(wrong) / maxf(float(border), 1.0), sizes.size(), sizes[sizes.size() / 2]]
 
 
+## The longest stretch of highroad drawn with a ruler: [metres, where], over which it strays no more than `off_m`
+## from the line between the ends.
+static func ruler_m(plan: Dictionary, off_m := 6.0) -> Array:
+	var worst := 0.0
+	var where := ""
+	for r: Dictionary in plan["roads"]:
+		if bool(r["basin"]) or String(r["kind"]) != "highroad":
+			continue
+		var pts: PackedVector2Array = r["points"]
+		var a := 0
+		for b in range(1, pts.size()):
+			while a < b - 1:
+				var far := 0.0
+				for q in range(a + 1, b):
+					far = maxf(far, Geometry2D.get_closest_point_to_segment(pts[q], pts[a], pts[b]).distance_to(pts[q]))
+				if far <= off_m:
+					break
+				a += 1
+			if pts[a].distance_to(pts[b]) > worst:
+				worst = pts[a].distance_to(pts[b])
+				where = "%s %s to %s, %s..%s" % [r["id"], str(pts[a].round()), str(pts[b].round()), r["from"], r["to"]]
+	return [worst, where]
+
+
 static func _true_m(by_id: Dictionary, home: Dictionary, h: Dictionary) -> float:
 	var r: Dictionary = by_id[int(h["settlement_id"])]
 	return Vector2(int(r["x"]) - int(home["x"]), int(r["z"]) - int(home["z"])).length()
@@ -253,6 +280,8 @@ func _one(pn: String, s: int, rows: Array, over: Dictionary, cl: String) -> void
 	var ln := lands(plan, inputs)
 	_ok(float(ln[0]) < 0.04, "%s: lands that lie side by side agree in heat and rain" % where, "%.1f%% of the borders do not" % (float(ln[0]) * 100.0))
 	print("    lands: %d of them in %d pieces, the middle one %.2f km2; %.1f%% of their borders between lands of another climate; %s" % [(plan["biomes"]["ids"] as Array).size(), ln[1], ln[2], float(ln[0]) * 100.0, str(plan["biomes"]["ids"])])
+	var ruler := ruler_m(plan)
+	_ok(float(ruler[0]) <= RULER_M, "%s: no highroad is drawn with a ruler" % where, "the longest straight stretch %.0f m, %s" % ruler)
 	print("    %.1f km, single way %.2f, %d ms %s, %s |%s | %s" % [float(plan["bounds"]["size_m"]) / 1000.0, single_way(plan), ms, str(planner.split), String(plan["digest"]).left(8), said, str(plan["stats"])])
 
 
@@ -291,6 +320,11 @@ func _planted() -> void:
 	var bare := plan.duplicate(true)
 	bare["roads"] = (plan["roads"] as Array).filter(func(r: Dictionary) -> bool: return bool(r["basin"]) or String(r["kind"]) != "lane")
 	_ok("; ".join(faults(bare, inputs)).contains("no other way"), "planted: a city with one way only is caught")
+	var ruled := inputs.duplicate(true)
+	ruled["rules"]["far"]["bend_m"] = 0.0
+	ruled["rules"]["far"]["ruler_m"] = 1.0e9
+	var ruler := ruler_m(Planner.plan(ruled))
+	_ok(float(ruler[0]) > RULER_M, "planted: roads as the search lays them, straight along its grid, are caught", "%.0f m" % ruler[0])
 	var turned := plan.duplicate(true)
 	for h2: Dictionary in turned["hamlets"]:
 		if String(h2.get("part", "")) == "town":

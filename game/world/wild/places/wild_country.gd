@@ -77,7 +77,7 @@ class RegionTerrain extends CountryTerrain:
 		for rd: Dictionary in plan.get("roads", []):
 			if bool(rd.get("basin", false)) or not spl.has(String(rd["id"])):
 				continue
-			out.append({"id": String(rd["id"]), "points": spl[String(rd["id"])] as PackedVector2Array})
+			out.append({"id": String(rd["id"]), "points": spl[String(rd["id"])] as PackedVector2Array, "kind": String(rd.get("kind", ""))})
 		return out
 	## Asked for every spot tried, hundreds of times a plan: made once, the design does not change while it is planned on.
 	var _towns: Array = []
@@ -93,7 +93,11 @@ class RegionTerrain extends CountryTerrain:
 	func _all_towns() -> Array:
 		var out: Array = []
 		for h: Dictionary in hamlet_places:
-			out.append({"pos": h["pos"] as Vector2, "radius": float(h.get("radius_m", 50.0)), "hub": int(h.get("idx", -1)) == 0})
+			var part := ""
+			for ph: Dictionary in ((d.get(&"plan") as Dictionary).get("hamlets", []) if d.get(&"plan") is Dictionary else []):
+				if (ph["pos"] as Vector2).distance_squared_to(h["pos"] as Vector2) < 1.0:
+					part = String(ph.get("part", ""))
+			out.append({"pos": h["pos"] as Vector2, "radius": float(h.get("radius_m", 50.0)), "hub": int(h.get("idx", -1)) == 0, "part": part})
 		return out
 	func _all_keep_outs() -> Array:
 		var out: Array = []
@@ -311,9 +315,11 @@ func plan(world_seed: int, t: CountryTerrain, known: Array = []) -> Array:
 			var g: Vector2 = k.get("lane", c) if k.get("lane", c) is Vector2 else c
 			var p := g if g.distance_to(c) > 0.5 else c
 			out.append(_row(FARM_POI, Vector3(p.x, t.height(p.x, p.y), p.y), "site", {"site_id": String(k["id"])}))
-	# along the roads
 	var step := mean_gap_m()
 	var key := 0
+	if rules.has("approach"):
+		key = _approaches(world_seed, t, out, key)
+	# along the roads
 	for rd: Dictionary in t.roads():
 		var pts: PackedVector2Array = rd["points"]
 		var along := 0.0
@@ -376,6 +382,39 @@ func plan(world_seed: int, t: CountryTerrain, known: Array = []) -> Array:
 		(stats["by_source"] as Dictionary)[hw] = int((stats["by_source"] as Dictionary).get(hw, 0)) + 1
 	stats["ms"] = float(Time.get_ticks_usec() - t0) / 1000.0
 	return out
+
+
+## The wide country: what a rider passes on the last stretch before a town's gate (rules approach: [[metres from its ground, [kinds]], ...]):
+## a shrine, a mill, the gallows. Set down first, along every highroad that comes in; a kind that stands before one gate already gives
+## way to the next of its row.
+func _approaches(world_seed: int, t: CountryTerrain, out: Array, key: int) -> int:
+	for tw: Dictionary in t.towns():
+		if not String(tw.get("part", "")) in ["town", "city"]:
+			continue
+		for rd: Dictionary in t.roads():
+			if String(rd.get("kind", "")) != "highroad":
+				continue
+			var pts: PackedVector2Array = rd["points"]
+			for row: Array in rules["approach"]:
+				var want := float(tw["radius"]) + float(row[0])
+				for i in range(1, pts.size()):
+					var a := pts[i - 1].distance_to(tw["pos"])
+					var b := pts[i].distance_to(tw["pos"])
+					if (a - want) * (b - want) > 0.0 or a == b:
+						continue
+					key += 1
+					for poi: Variant in row[1]:
+						if not wp.places.has(String(poi)):
+							continue
+						_like_k = 0.7                    # one may stand at the town and one at the city
+						var q := _beside(t, String(poi), pts[i], (pts[i] - pts[i - 1]).normalized(), key, world_seed)
+						var ok := q.is_finite() and _spaced(Vector2(q.x, q.z), String(poi), out)
+						_like_k = 1.0
+						if ok:
+							out.append(_row(String(poi), q, "approach", {"road": String(rd["id"])}))
+							break
+					break
+	return key
 
 
 ## The wide country: nowhere is farther than empty_m from something to find. The emptiest spot gets a place as near to it as the ground

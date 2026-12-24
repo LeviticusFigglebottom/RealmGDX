@@ -2973,7 +2973,7 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 				# What the page's own cells are told by (RegionPageField._page_material): the ground shader lays the cover from it.
 				var rn := j * 2 * S + S + i * 2 + 1
 				var hol := ((hs[rn - 1] + hs[rn + 1] + hs[rn - S] + hs[rn + S]) * 0.25 - mid) * FAR_CV
-				col[j * W + i] = Color(clampf(nv[RegionDesign.O_FOREST], 0.0, 1.0), clampf(nv[RegionDesign.O_DRY], 0.0, 1.0),
+				col[j * W + i] = Color(clampf(nv[RegionDesign.O_FOREST] * (1.0 - d.cleared(cx, cz)), 0.0, 1.0), clampf(nv[RegionDesign.O_DRY], 0.0, 1.0),
 					clampf(nv[RegionDesign.O_ROCK], 0.0, 1.0), clampf(nv[RegionDesign.O_MOSS], 0.0, 1.0))
 				var over_road := clampf((half_c - road_d) / cell, 0.0, 1.0) * (0.9 if nv[RegionDesign.O_KIND] < 1.5 else 0.6)
 				told[j * W + i] = Vector3(clampf(hol, -1.0, 1.0), nv[RegionDesign.O_WATER], over_road)
