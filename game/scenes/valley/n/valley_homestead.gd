@@ -677,7 +677,7 @@ func _goods(slot: int, good: String) -> int:
 
 ## What of `good` may go on his counter: all but what he has promised a neighbour (ValleyLand.promised).
 func _to_spare(slot: int, good: String) -> int:
-	var land := ValleyLand.of(host)
+	var land := host.get_node_or_null(ValleyLand.NODE_NAME) as ValleyLand if host != null else null
 	return maxi(0, _goods(slot, good) - (land.promised(slot, good) if land != null else 0))
 
 
