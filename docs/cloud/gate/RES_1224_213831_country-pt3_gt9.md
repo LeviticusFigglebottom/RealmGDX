@@ -4,7 +4,7 @@
 
 **Taken by GT9, 21:40 UTC: test_shot_as_drawn, test_compass_goal, test_enlist_journey, test_war_is_named.** (test_projectile_aim, test_cloak_falls, test_throwing, test_hand_grip are GT10's.) What is not named here is free.
 
-**test_shot_as_drawn, one row red, not the country's:** AS1, standing, as low as the lens goes: 6.4 degrees off at the most during the draw, 0.0 at the loose. 8e62a8a1, the playtest tree merged in, has the same row alone, at 6.5 degrees (row "base"). So it comes with claude/pc-playtest3 (weapons lane).
+**test_shot_as_drawn, AS1 "standing, as low as the lens goes", goes red by chance: 2 of 3 runs, and not only with the country.** Red here at 6.4 degrees at the most during the draw, red on 8e62a8a1, the playtest tree merged in, at 6.5 (row "base"), and green on a second run here (row "again"). It was 0.0 at the loose in both red runs. So it is no verdict against the merge; the weapons lane should see what moves in the draw at that angle.
 
 **test_compass_goal, one row red, CG11:** the forge he has found gets no sign (the list is empty). It runs on both parents of the merge too: 8e62a8a1, the playtest (row "base"), and f78f5492, the country (row "base2").
 
