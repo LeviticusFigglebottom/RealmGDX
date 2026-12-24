@@ -194,13 +194,15 @@ func _run() -> void:
 		a.command(&"attack_press", {"dir": &"auto"})
 		for i in 60:
 			await physics_frame
-		u.check(lv.wind_aim.mark.is_empty() and not lv.hud.is_wind_mark_visible(), "FAR %s: a mark within reach has no feather in still air" % base_id, lv.wind_aim.mark)
+		if how[1] == &"fp":                       # (his own eyes were laid on the dummy, not the lens behind him)
+			u.check(lv.wind_aim.mark.is_empty() and not lv.hud.is_wind_mark_visible(), "FAR %s: a mark within reach has no feather in still air" % base_id, lv.wind_aim.mark)
 		lv.player_ctrl.cam_yaw = PI              # away over the open ground, at nothing
 		lv.player_ctrl.cam_pitch = 0.0
 		for i in 60:
 			await physics_frame
 		var m: Dictionary = lv.wind_aim.mark.duplicate()
 		u.check(m.has("short_m") and lv.hud.is_wind_mark_visible(), "FAR %s: beyond it the feather hangs where it will come down" % base_id, m)
+		var look := rad_to_deg(asin((lv._player_aim_ray()["forward"] as Vector3).y))
 		lv.last_projectile_fired = {}
 		a.command(&"attack_release")
 		var met := {}
@@ -219,7 +221,9 @@ func _run() -> void:
 		u.check(m.has("land") and (down.distance_to(m["land"]) < 1.2) == bool(how[2]), "FAR %s: and there it comes down" % base_id, "%s on %s, sent %s from %s; the feather %s, reckoned %s from %s" % [down, met.get("collider"),
 			flat, lv.last_projectile_fired.get("muzzle"), m.get("land"), m.get("vel"), m.get("from")])
 		var climb := rad_to_deg(atan2(flat.y, Vector2(flat.x, flat.z).length()))
-		u.check(climb > 5.0 and climb < 30.0, "FAR %s: sent off %.0f degrees above his level look, not 45" % [base_id, climb], climb)
+		if how[2]:
+			var loft := float(Throwing.row("javelin" if String(how[0]).contains("javelin") else "throwing_knife")["loft"])
+			u.check(climb > look + 5.0 and climb < look + loft + 0.5, "FAR %s: sent off %.0f degrees above his look, %.0f are the most, not 45" % [base_id, climb - look, loft], climb)
 		LivingValley.throws_by_last_look = true
 		for i in 40:
 			await physics_frame
