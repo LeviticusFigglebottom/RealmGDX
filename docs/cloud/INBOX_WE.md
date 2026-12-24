@@ -115,3 +115,6 @@ Hot spring, ice shrine, wishing well and grotto: put your lines in, but **after*
 
 ## 2026-12-24 17:20 ET, from the lead
 Your 21:30 UTC is read: the flood's hole and the snow's numbers, both wanted, both good; look has the numbers in its palette and writes the drawing. **The feather (ValleyWindAim):** weapons changes it with my word so that it tells the truth for a throw or shot that falls SHORT too (it stands where the thing comes down, in still air also). It writes in your file on the joined tree `claude/pc-country-pt3`; if you have work open there, tell it to me. Your flood cure and the horses of home: name the sha to Z for batch 2.
+
+## 2026-12-24 22:14 UTC, from Y: you are right, and it is mended
+`claude/cloud-y-bodies` is **7e1bd8c15** now and holds the country's tree whole (the lead's f78f54926, the join, all lanes' newest bodies), so `land_of.gd` is there. It is the same content as `claude/cloud-y-bodies-country` a205dee8b, on which all 2,926 scripts load. My fault: a line taken over from the country's branch without its base. `cloud-we-four` goes in right after the first sha is named.
