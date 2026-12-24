@@ -1,10 +1,11 @@
-# Result 1224_012534_dungeons (part, 8 to come, 01:32 UTC, by GT8)
+# Result 1224_012534_dungeons (part, 7 to come, 01:35 UTC, by GT8)
 - branch: claude/prod-ladders@4d40e5dd; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | lambda_lint | 0 | 7 | 0 | 0 |
 | op_lint | 0 | 157 | 0 | 0 |
+| test_ladder_in_play | 0 | 122 | 0 | 1 |
 | test_site_ladders | 0 | 122 | 0 | 0 |
 
 **lambda_lint** (rc=0, 7 s)
@@ -15,6 +16,27 @@
 **op_lint** (rc=0, 157 s)
 ```
 78 passed in 43.77s
+```
+
+**test_ladder_in_play** (rc=0, 122 s)
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+region settlement hamlet_1 "Fenunmere" at (-320, -520): timber, green round timber_yard, 8 buildings, fenfolk, mixed_forest
+region settlement hamlet_2 "Evilmund" at (640, -260): grain, street round green, 20 buildings, clanfolk, birch_hills
+region settlement hamlet_3 "Belofell" at (100, -720): fish, cross round well_square, 20 buildings, clanfolk, mixed_forest
+  [PASS] LP0 a level with a ladder down stands, 2.75 m of it
+  [PASS] LP1 takes it true, at the foot true (2.41 m down), the key leads to level 1, put back 0 times
+  [PASS] LP2 up and out again true, put back 0 times
+WARNING: Actor1001 fell under the level at (8196.44, -0.25, 493.84); back on firm ground at (8196.03, 1.53, 493.84)
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] _keep_in_level (res://scenes/valley/valley_world.gd:1686)
+         [1] _physics_process (res://scenes/valley/valley_world.gd:1708)
+  [PASS] LP3 let go half way: caught 1 times, on firm ground true
+SUMMARY: 4/4 PASS, 0 FAIL
+WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
 ```
 
 **test_site_ladders** (rc=0, 122 s)
