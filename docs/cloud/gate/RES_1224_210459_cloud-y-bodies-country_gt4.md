@@ -24,6 +24,10 @@ From the tree below, as GT3 found on da4f449c: 4. mod_lint, expected.json stale.
 
 **What parts 1 and 2 did not look at: 18 of their 30 kinds.** Seed 5 lays only four of each fifteen, and the test lends just two places (the barrow's and the crypt's) to the others. Not seen in a country: windmill, fishing_weir, peat_cuttings, troll_bridge, skyshard_isle, sulfur_vent, witch_hut, pirate_gibbets, bog_body_site; charcoal_burners_clearing, obsidian_quarry, spore_shrine, inverted_waterfall, lighthouse, hunting_lodge, leper_colony, plague_pit, cliff_dwellings. More lent places, or more seeds, would reach them.
 
+**test_wild_country_places, 6 of 8 (5 of 8 on pc-country-ground cd8bfaac: WC4 and WC6 are green now).**
+- WC0: 2 places by a country road, 3 wanted, as before. New in its line: the plan counts **0 m of country road** (4631 m on cd8bfaac) and took **3610 ms** (142 ms there; two other suites ran beside in both). If that plan is made in one go on the main thread it is a stall a player feels.
+- WC3: the waterfall grotto behind a rise (from (8, -155), 81 m) is not found from there, which is right, but not found either when he has walked up to it.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_place_bodies | - | RED (exit 1) | 575 | 2.8 | 0 | - | 61661e52 |
