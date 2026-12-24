@@ -556,11 +556,11 @@ func active_hamlet_biome() -> String:
 func home_biome() -> String:
 	if lands_told or home_land != "":
 		return LandOf.home(self)
-	var climate := _JourneyKnobs.weather_biome(_JourneyKnobs.overrides_of(self))
+	var climate := _JourneyKnobs.weather_biome(_JourneyKnobs.overrides_of(self))    # land: ok, a journey from before the lands
 	if climate != "":
 		return climate
 	var b := String(valley_map.hub_hamlet().get("biome", "")).strip_edges().to_lower() if valley_map != null else ""
-	return b if b != "" else "temperate_meadow"
+	return b if b != "" else "temperate_meadow"    # land: ok, a journey from before the lands
 
 
 ## Synchronizes authoritative WeatherClimateSim to the active hamlet biome & Chronicle tick.

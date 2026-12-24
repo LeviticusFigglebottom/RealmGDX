@@ -91,7 +91,10 @@ func _true_places(sid: String) -> Array:
 			var pl: Object = (v.ai_director.residents as ValleyResidents).places
 			for i in int(pl.call(&"anchor_count", "market", "stall_front")):
 				var f: Vector2 = pl.call(&"anchor", "market", "stall_front", i)
-				out.append(Vector3(f.x, 0, f.y))
+				if int(v.deeds_presenter._stall_keeper_near(Vector3(f.x, 0, f.y))) != 0:
+					out.append(Vector3(f.x, 0, f.y))
+			if out.is_empty():                               # nobody behind a counter: the board
+				out = [ValleyDeeds.NOTICE_BOARD_POS]
 		"yard":
 			out = [v.combat_encounters.get_target_status("duelist_ser_aldric")["pos"]]
 		"road":
@@ -346,7 +349,6 @@ func _go() -> void:
 
 	# CG11
 	var fog: Dictionary = mk.slot(0)
-	fog["fog"].fill(0)
 	var blank := PackedByteArray()
 	blank.resize(MapKnowledge.FOG_BYTES)
 	fog["fog"] = blank

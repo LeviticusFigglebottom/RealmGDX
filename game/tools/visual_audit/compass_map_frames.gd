@@ -38,6 +38,8 @@ func _world() -> void:
 		await _steps(v)
 	elif "aldric" in _shots:
 		await _aldric(v)
+	if "morning" in _shots:
+		await _morning(v)
 	if "corners" in _shots:                       # the bars and the quick bar at rest: on grass, on timber, at night
 		await _go(v, Vector2(30, 40), Vector2(60, 70), 5.0)
 		await _shoot("h1_corners_grass", 4)
@@ -66,6 +68,28 @@ func _steps(v: LivingValley) -> void:
 	await _go(v, Vector2(-20, -6), Vector2(-23, -20), 1.5)
 	await _shoot("c3_sign_at_the_door", 4)
 	await _aldric(v)
+
+
+## What the card and the mark say at three hours of the first day: no room before dusk, the market shut, the straw men.
+func _morning(v: LivingValley) -> void:
+	var l := ValleyOrientation.of(v).line()
+	l._slots[0]["step"] = OrientationLine.step_index("rest")
+	l._start_step(0, OrientationLine.step_index("rest"))
+	await _go(v, Vector2(-14, -12), Vector2(-23, -23), 2.5)
+	await _shoot("d1_rest_before_dusk", 4)
+	ValleyOrientation.sleep_until_morning(v)
+	await _seconds(3.0)
+	l._slots[0]["step"] = OrientationLine.step_index("errand")
+	l._start_step(0, OrientationLine.step_index("errand"))
+	await _go(v, Vector2(-4, -8), Vector2(6.5, -22.5), 2.5)
+	await _shoot("d2_market_shut", 4)
+	l._slots[0]["step"] = OrientationLine.step_index("yard")
+	l._start_step(0, OrientationLine.step_index("yard"))
+	var fl := l.flavour(0)
+	for k: String in ["guard", "parry", "light"]:
+		l._slots[0]["progress"][k] = int(OrientationLine.requirements("yard", fl)[k])
+	await _go(v, Vector2(38, 18), Vector2(34, 13.3), 2.5)
+	await _shoot("d3_heavy_on_the_straw_man", 4)
 
 
 ## Ser Aldric in his yard with the banner over him, from two sides.

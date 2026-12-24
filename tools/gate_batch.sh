@@ -13,6 +13,7 @@ for t in $GATES; do
     fit) echo "== fit"; G res://rig/tests/test_weapon_fit.gd -- view=3p ;;
     fit13) echo "== fit"; G res://rig/tests/test_weapon_fit.gd ;;
     shoulder) echo "== shoulder"; G res://rig/tests/test_shoulder_attach.gd ;;
+    closed) echo "== shoulder_closed"; G res://rig/tests/test_shoulder_closed.gd ;;
     swing) echo "== swing"; G res://rig/tests/test_swing_contact.gd ;;
     rig) echo "== rig"; G res://actors/player/tests/test_rig.gd ;;
     relaxed) echo "== relaxed"; G res://rig/tests/test_relaxed_no_cost.gd ;;

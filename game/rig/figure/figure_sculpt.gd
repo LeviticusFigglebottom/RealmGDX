@@ -322,6 +322,16 @@ func hangs() -> Dictionary:
 	return out
 
 
+## The upper arms as ShoulderJoint wants them, right then left: the middle of the round head and the elbow, on their own bones
+## (metres).
+func heads() -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for up: StringName in [&"upper_arm_r", &"upper_arm_l"]:
+		for p: Vector3 in ops.heads[up]:
+			out.append((ops._at(up, p) - joints[FigureOps.bone_index(up)]) / 16.0)
+	return out
+
+
 ## Turns the shared corners on (the near mesh) or off (a body seen from afar is rigid).
 func sway(on: bool) -> void:
 	var rows := PackedFloat32Array()

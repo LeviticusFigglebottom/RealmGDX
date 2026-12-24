@@ -326,6 +326,19 @@ func _go() -> void:
 	var spot := func(r: float) -> Vector3: return foot + Vector3(cos(0.7), 0.0, sin(0.7)) * r
 	var before := atlas.revealed_cells(0)
 	u.check(button.call("AtlasButton") == null and not v.hud_orchestrator.is_atlas_open(), "MT11: no button leads to a second sheet")
+	var column := mp.find_child("SiteInspectorPanel", true, false) as Control
+	var wide_at := func() -> Array:                        # of the column, at both text sizes
+		var out: Array = []
+		for scale: float in [1.0, 1.5]:
+			mp.set(&"text_scale", scale)
+			mp.call(&"_render_all")
+			await _frames(4)
+			out.append(roundi(column.size.x))
+		mp.set(&"text_scale", 1.0)
+		mp.call(&"_render_all")
+		await _frames(4)
+		return out
+	var width: Array = await wide_at.call()
 	u.check(int(sight["fresh"]) > 0 and not (button.call("SurveyButton") as Button).disabled, "MT11: there is something new to see from here", sight)
 	(button.call("SurveyButton") as Button).pressed.emit()
 	await _frames(4)
@@ -337,6 +350,8 @@ func _go() -> void:
 	for kind: String in ["danger", "shelter", "danger"]:
 		(button.call("Mark_" + kind) as Button).pressed.emit()
 		await _frames(3)
+	var width_marked: Array = await wide_at.call()
+	u.check(width_marked == width, "MT11: the column keeps its width when he has looked about and marked, so the map does not jump", [width, width_marked])
 	var laid: Array = atlas.slot(0)["notes"]
 	u.check(laid.size() == 2 and laid.all(func(n: Dictionary) -> bool: return Vector2(float(n["pos"][0]) - foot.x, float(n["pos"][1]) - foot.z).length() < 1.5),
 		"MT11: two kinds of mark where he stands, the same one laid once", laid)

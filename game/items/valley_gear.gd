@@ -320,13 +320,32 @@ func lend_practice_arms(lender: String) -> int:
 	return n
 
 
+## The lender takes his arms back. Who held one of them has a weapon of his own in hand again, not bare hands.
 func return_loans() -> int:
 	var n := 0
+	var held_loan := gear != null and gear.in_hand() != null and gear.in_hand().craft_spec.has(LOAN_KEY)
 	for it: ItemModel in (gear.ledger.list_items(slot) if gear != null else []):
 		if it.craft_spec.has(LOAN_KEY):
 			gear.ledger.remove_item(slot, it.item_id)
 			n += 1
+	if held_loan:
+		var own := _own_weapon()
+		if own != null:
+			gear.equip(own.item_id)
 	return n
+
+
+## The weapon of his own he would reach for: the first on his quick keys, else the first in his pack that is whole.
+func _own_weapon() -> ItemModel:
+	var rows: Array[ItemModel] = []
+	for c in range(1, ItemLedger.QUICK_CELLS + 1):
+		rows.append(gear.item(int(gear.quick(c).get("item_id", 0))))
+	rows.append_array(gear.ledger.list_items(slot))
+	for it in rows:
+		if it != null and GearCatalog.kind(it) == &"weapon" and not it.craft_spec.has(LOAN_KEY) \
+				and String(it.condition.get("state", "sound")) != "broken" and not gear.ledger.is_away(slot, it.item_id):
+			return it
+	return null
 
 
 ## Struck from his hand: it lies at his feet until he takes it up again.
