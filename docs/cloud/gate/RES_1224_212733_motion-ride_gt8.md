@@ -66,3 +66,5 @@ WARNING: 900 ObjectDB instances were leaked at exit (run with `--verbose` for de
 
 **test_ride_beats_running, "she keeps to the road", was red on 303d042e too** (10.9 m, RES_1224_203734); now 10.5 m at (490, 285) at 7.7 m/s. So the new commit moved it little. All its other rows are green.
 
+**test_n_water_e2e, 53 of 60: the same seven reds as on 59508262, and six of them are the branch's** (GT4, RES_1224_200521: its base claude/pc-country-ground 8945d9a0 has 59 of 60). In the red strikes the mare hardly moves: 0.0 m/s at the lance, 1.7 to 1.95 m/s in riding by, so there is no charge to speak of. "And the steel is in him" is the old one, red on the base too.
+
