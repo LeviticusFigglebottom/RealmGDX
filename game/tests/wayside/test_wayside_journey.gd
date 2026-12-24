@@ -172,16 +172,25 @@ func _talk_and_rest(v: LivingValley, ws: WaysideLife, rum: FakeRumours) -> void:
 	_gate("WJ6", rum.told.size() == told0 + 1 and String(ws.last_outcome.get("line", "")).contains("mill") and String((rum.told[-1] as Dictionary).get("kind", "")) != "",
 		"asking them: the rumours provider is asked to tell (as a %s)" % String((rum.told[-1] as Dictionary).get("kind", "")) if rum.told.size() > told0 else "asking them", String(ws.last_outcome.get("line", "")))
 	# Rest at a camp (the nearest one), hurt first. Camps are lit at night: if none is out now, look at a later hour.
-	var camp := _scene_of_kind(v, ws, ["camp"])
-	for h: float in [21.5, 23.5, 1.5, 3.5]:
-		if not camp.is_empty():
-			break
-		v.set_meta(&"wayside_facts", {"season": "summer", "war": 0.0, "fair": false, "condemned": [], "hour": h})
+	# Who sits there sits for a while only: a camp that broke up while he was on the way is no camp to rest at, and the nearest that
+	# burns then is walked to instead, as with the first scene above.
+	var camp := {}
+	for _try in 4:
 		camp = _scene_of_kind(v, ws, ["camp"])
+		for h: float in [21.5, 23.5, 1.5, 3.5]:
+			if not camp.is_empty():
+				break
+			v.set_meta(&"wayside_facts", {"season": "summer", "war": 0.0, "fair": false, "condemned": [], "hour": h})
+			camp = _scene_of_kind(v, ws, ["camp"])
+		if camp.is_empty():
+			break
+		await LJ.walk_to(self, v, LJ.ground(v, Vector3((camp["pos"] as Vector2).x, 0, (camp["pos"] as Vector2).y)), 1.8)
+		if not ws.scene_by_id(v, String(camp["id"])).is_empty():
+			break
+		print("INFO the camp had broken up before he came")
 	if camp.is_empty():
 		_gate("WJ7", false, "a camp to rest at")
 		return
-	await LJ.walk_to(self, v, LJ.ground(v, Vector3((camp["pos"] as Vector2).x, 0, (camp["pos"] as Vector2).y)), 1.8)
 	for _f in 6:                                      # he stops by the fire: who only walks past it is not asked (RoadQuiet, as at WJ4)
 		await process_frame
 	var vt := v.player_actor.vitals
@@ -191,7 +200,6 @@ func _talk_and_rest(v: LivingValley, ws: WaysideLife, rum: FakeRumours) -> void:
 	var offered := LJ.prompt(v)
 	var fight := ValleyKeyGate.fight_on(v)
 	var gone := ws.scene_by_id(v, String(camp["id"])).is_empty()
-	print("INFO at the fire: %s | all E could take: %s | quiet %s" % [ws.scenes_now(v).map(func(x: Dictionary) -> String: return "%s %s %.1f" % [x["id"], x["kind"], (x["pos"] as Vector2).distance_to(camp["pos"])]).slice(0, 5), str(v.interact_candidates()).left(400), str(ValleyLife.of(v).quiet.standing())])
 	await LJ.press(self, v, &"interact")
 	var there := LJ.card_ids(v)
 	var ok := LJ.press_card(v, "rest")
