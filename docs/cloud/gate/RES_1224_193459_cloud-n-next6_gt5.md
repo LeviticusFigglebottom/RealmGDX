@@ -13,3 +13,6 @@ Still to come: test_out_of_the_water, test_life_law, test_ws7_economy, test_vall
 ```
 FAIL FIT1 no two systems share one spot (< 1.0 m)  [rehost:prop:weavers_loom ~ villains:board: 0.99 m]
 ```
+
+## Notes
+- test_z_belorgard_fit: one row, FIT1: the weavers' loom and the villains' board stand 0.99 m from each other, 1.0 m is asked. Not seen in any other tree that ran it today (green on 3144d7e6, dfbac0b5, 5a70508b).
