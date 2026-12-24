@@ -1,5 +1,7 @@
 # STATUS CT: cities that work (buildings with a purpose, staff and something to do)
 
+**2026-12-24 17:10 UTC: new CT session started** (lead 12:10 ET, RESTART). Order: civic on the newest next6, its list, READY; then cards2, then penance after X.
+
 ## HANDOFF, kept true (24 December, 02:55 UTC, session of 02:10 UTC)
 | Branch | State |
 | --- | --- |
