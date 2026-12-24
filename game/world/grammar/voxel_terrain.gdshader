@@ -398,14 +398,20 @@ vec3 bare_skin(vec3 alb, vec3 wp, vec2 v, int mat, float px, float fade, float w
 		if (broad > 0.01) {
 			vec2 q = wp.xz * vec2(0.15, 0.12) + 50.0;
 			float swell = snow_lie(q);
-			alb = mix(alb, alb * vec3(0.58, 0.72, 0.93), broad * smoothstep(0.62, 0.34, swell) * 0.7);
+			// Its shade falls in steps along the ground's own small squares: run into one another they were a blur, not snow.
+			float tone = smoothstep(0.62, 0.34, snow_lie((floor(wp.xz * 8.0) + 0.5) * 0.125 * vec2(0.15, 0.12) + 50.0));
+			float at = tone * 4.0;
+			tone = mix(tone, (floor(at) + smoothstep(0.42, 0.58, fract(at))) * 0.25, 1.0 - smoothstep(0.06, 0.25, px));
+			alb = mix(alb, alb * vec3(0.58, 0.72, 0.93), broad * tone * 0.7);
 			lean += (snow_lie(q + WIND * 0.2) - swell) * 1.8 * broad;
 		}
 		// It lies in humps and hollows: the hollows hold the sky's blue, the side toward the light is lit, and the crust has a grain.
 		float close = white * (1.0 - smoothstep(0.08, 0.4, px));
 		if (close > 0.01) {
 			float lie = snow_lie(wp.xz);
-			alb = mix(alb, alb * vec3(0.60, 0.74, 0.95), close * smoothstep(0.60, 0.34, lie) * 0.85);
+			float deep = smoothstep(0.60, 0.34, snow_lie((floor(wp.xz * 16.0) + 0.5) * 0.0625));
+			deep = mix(deep, floor(deep * 4.0 + 0.5) * 0.25, 1.0 - smoothstep(0.02, 0.08, px));
+			alb = mix(alb, alb * vec3(0.60, 0.74, 0.95), close * deep * 0.85);
 			lean += (snow_lie(wp.xz + WIND * 0.22) - lie) * 2.4 * close;
 			alb *= 1.0 + (vnoise(floor(v) * 0.5 + 3.0) - 0.5) * 0.16 * close * fade;
 		}

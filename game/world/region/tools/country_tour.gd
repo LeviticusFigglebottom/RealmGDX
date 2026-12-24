@@ -49,7 +49,7 @@ func _rows() -> Array:
 		out.append({"kind": String(r2.get("poi", r2["kind"])).replace(":", "_"), "pos": r2["pos"], "note": "nest %s" % r2["id"]})
 	for h: Dictionary in (lv.get("world") as ValleyWorld).hamlet_places:
 		var hp: Vector2 = h["pos"]
-		out.append({"kind": "hamlet", "pos": Vector3(hp.x, 0.0, hp.y), "note": "hamlet %d" % int(h["idx"])})
+		out.append({"kind": "hamlet", "pos": Vector3(hp.x, 0.0, hp.y), "note": "hamlet %d" % int(h["idx"]), "radius": float(h.get("radius_m", 60.0))})
 	for st: Dictionary in _rg.design.sites:
 		var parts: Array = st.get("parts", [])
 		if not parts.is_empty() and String((parts[0] as Dictionary).get("kind", "")) == "poi":
@@ -70,6 +70,8 @@ func _water_shots(d: RegionDesign, _n: int) -> Array:
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if a["kind"] != b["kind"]:
 			return String(a["kind"]) < String(b["kind"])
+		if a.has("radius"):
+			return float(a["radius"]) < float(b["radius"])      # the smallest first: a hamlet more than a town
 		return absf(float(a["gap"]) - 45.0) < absf(float(b["gap"]) - 45.0))
 	var number := {}
 	for r: Dictionary in rows:
@@ -89,11 +91,23 @@ func _water_shots(d: RegionDesign, _n: int) -> Array:
 			"near": [p + toward.rotated(0.45) * NEAR_M, 1.8],
 			"side": [p + toward.rotated(2.3) * SIDE_M, 1.8],
 			"road": [way if gap >= 24.0 and gap <= ROAD_FAR else p + toward * clampf(gap, 40.0, ROAD_FAR), 2.6]}
+		if r.has("radius"):
+			# A hamlet: over its green, and from outside its last house, high enough to look over the first roofs.
+			var out_m := float(r["radius"]) + 22.0
+			var gate := Vector2(0, 1)
+			var least := INF
+			for q8 in 24:
+				var dir := Vector2.from_angle(TAU * float(q8) / 24.0)
+				var road_m := (_road_point(d, p + dir * out_m)).distance_to(p + dir * out_m)
+				if road_m < least:
+					least = road_m
+					gate = dir
+			views = {"near": [p + gate * 24.0, 1.8, 5.0], "side": [p + gate.rotated(1.2) * out_m, 2.0, 11.0], "road": [p + gate * out_m, 2.0, 7.0]}
 		if int(number[kind]) > _each:
 			continue
 		for v: String in _views:
 			for hour: float in _hours:
-				out.append({"name": "%s_%d_%s_%s" % [kind, number[kind], biome, v], "at": views[v][0], "look": p, "h": EYE, "lh": views[v][1], "hour": hour,
+				out.append({"name": "%s_%d_%s_%s" % [kind, number[kind], biome, v], "at": views[v][0], "look": p, "h": views[v][2] if (views[v] as Array).size() > 2 else EYE, "lh": views[v][1], "hour": hour,
 					"note": "%s, %.0f m off" % [r["note"], (views[v][0] as Vector2).distance_to(p)]})
 	for k: String in _kinds:
 		if not seen.has(k):
