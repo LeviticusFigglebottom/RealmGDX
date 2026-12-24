@@ -1,0 +1,5 @@
+# Request 1224_191304_dungeons-db-hands3
+- lane: DB (cloud)
+- branch: claude/cloud-db-hands
+- commit: 1ea49abcc2827dc6d32f77cb0ea8a9b8248ae5b4
+- suites: The READY sha of the puzzles by hand, which the open country waits for (INBOX_DB, lead). It is 56ef5dd89 plus next6 b8ece370, prod-puzzles-by-hand 162dd335b and the torch's test a7a073fd8. **Please finish what is left of 1224_173611 (dungeons-db-hands2) here instead of there.** Toolchain and fresh import first. (1) test_every_script_loads, test_valley_site_dungeon_mount (it did not load on 56ef5dd89: one name twice; mended), test_torch_at_brazier, test_site_puzzles. (2) test_site_puzzles_by_hand with REALM_PZ_PURE=1, then with REALM_PZ_QUICK=1 REALM_PZ_ONLY= each of s1_ to s12_ and borrowed_supper drowned_choir house_that_counts last_shift tower_downward widows_light: the lead wants all of them on ONE sha. (3) test_db_bots, test_site_presets, test_site_kept, test_db_posts_e2e, test_foes_come, test_db_bosses_e2e, test_delve_e2e. Whole FAIL and SCRIPT ERROR lines.
