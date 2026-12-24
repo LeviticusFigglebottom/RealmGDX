@@ -45,3 +45,5 @@ test_wild_country_places: 7/8 passed, 0 skipped
 
 test_culture_forms: GT10 has it in 1224_232314, the same request over again on the same commit.
 
+**test_wild_country_places, WC0 alone is red:** the country has 28 places planned but "0 m of country road", so one place per 0 m of road. All other rows are green (WC7 too, 49 legs by keys).
+
