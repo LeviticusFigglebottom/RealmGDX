@@ -1,1 +1,0 @@
-{"req": "1224_002159_look", "name": "test_vault_interior_cut", "wt": "/home/user/w/looktree", "cmd": "exec $G --headless --path game --script res://scenes/dungeon/tests/test_vault_interior_cut.gd", "guard": 1500, "mem": 4.3}

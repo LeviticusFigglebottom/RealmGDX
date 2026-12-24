@@ -73,3 +73,22 @@
 02:21:17 1224_001704_nature {'name': 'test_nature', 'verdict': 'PASS', 'rc': 0, 'sec': 130, 'peak': 4.9, 'se': 0, 'leak': False, 'beside': 1, 'end': '02:21'}
 02:22:11 1224_015438_worldgen {'name': 'test_settlement_placement.on_3229fadb', 'verdict': 'red', 'rc': 1, 'sec': 166, 'peak': 2.2, 'se': 0, 'leak': False, 'beside': 2, 'end': '02:22'}
 02:23:37 1223_182700_motion-swim {'name': 'test_out_of_the_water', 'verdict': 'red', 'rc': 2, 'sec': 1467, 'peak': 3.2, 'se': 0, 'leak': True, 'beside': 1, 'end': '02:23'}
+02:26:35 1224_015438_worldgen {'name': 'test_settlement_placement.on_6c4a625e', 'verdict': 'red', 'rc': 1, 'sec': 137, 'peak': 2.0, 'se': 0, 'leak': False, 'beside': 2, 'end': '02:26'}
+02:27:24 1224_001704_nature {'name': 'test_biome_flora', 'verdict': 'PASS', 'rc': 0, 'sec': 367, 'peak': 2.9, 'se': 0, 'leak': False, 'beside': 2, 'end': '02:27'}
+02:29:30 1224_015438_worldgen {'name': 'test_settlement_placement.on_cc6e5360', 'verdict': 'red', 'rc': 1, 'sec': 126, 'peak': 2.0, 'se': 0, 'leak': False, 'beside': 2, 'end': '02:29'}
+02:32:08 1224_001704_nature {'name': 'test_out_of_the_water', 'verdict': 'killed (memory?)', 'rc': -9, 'sec': 597, 'peak': 2.9, 'se': 0, 'leak': False, 'beside': 2, 'end': '02:32'}
+02:32:08 1224_001704_nature {'name': 'test_home_land', 'verdict': 'killed (memory?)', 'rc': -9, 'sec': 156, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '02:32'}
+02:32:54 1224_002159_look {'name': 'test_vault_interior_cut', 'verdict': 'PASS', 'rc': 0, 'sec': 45, 'peak': 3.6, 'se': 0, 'leak': False, 'beside': 1, 'end': '02:32'}
+02:33:57 1224_022847_creatures {'name': 'test_lord_bodies', 'verdict': 'PASS', 'rc': 0, 'sec': 62, 'peak': 2.2, 'se': 0, 'leak': False, 'beside': 2, 'end': '02:33'}
+02:36:13 1224_022847_creatures {'name': 'test_fauna_life', 'verdict': 'PASS', 'rc': 0, 'sec': 197, 'peak': 2.9, 'se': 0, 'leak': False, 'beside': 3, 'end': '02:36'}
+02:36:44 1224_022847_creatures {'name': 'test_creatures', 'verdict': 'PASS', 'rc': 0, 'sec': 230, 'peak': 0.6, 'se': 0, 'leak': False, 'beside': 1, 'end': '02:36'}
+02:36:49 1224_023119_weapons {'name': 'test_bow_draw_pose', 'verdict': 'red', 'rc': 2, 'sec': 3, 'peak': 0.3, 'se': 0, 'leak': False, 'beside': 3, 'end': '02:36'}
+02:36:53 1224_023119_weapons {'name': 'test_projectile_aim', 'verdict': 'PASS', 'rc': 0, 'sec': 4, 'peak': 0.3, 'se': 0, 'leak': False, 'beside': 3, 'end': '02:36'}
+02:37:15 1224_023119_weapons {'name': 'test_windup_pose_face', 'verdict': 'red', 'rc': 2, 'sec': 21, 'peak': 0.3, 'se': 0, 'leak': False, 'beside': 3, 'end': '02:37'}
+02:37:40 1224_023119_weapons {'name': 'test_weapon_fit', 'verdict': 'PASS', 'rc': 0, 'sec': 24, 'peak': 0.3, 'se': 0, 'leak': False, 'beside': 3, 'end': '02:37'}
+02:37:58 1224_023119_weapons {'name': 'test_every_script_loads', 'verdict': 'PASS', 'rc': 0, 'sec': 114, 'peak': 2.2, 'se': 0, 'leak': False, 'beside': 3, 'end': '02:37'}
+02:38:01 1224_023119_weapons {'name': 'test_arm_clear', 'verdict': 'PASS', 'rc': 0, 'sec': 20, 'peak': 0.3, 'se': 0, 'leak': False, 'beside': 3, 'end': '02:38'}
+02:38:26 1224_023119_weapons {'name': 'test_hand_grip', 'verdict': 'PASS', 'rc': 0, 'sec': 24, 'peak': 0.3, 'se': 0, 'leak': False, 'beside': 3, 'end': '02:38'}
+02:38:32 1224_023119_weapons {'name': 'test_bow_draw_pose.on_64721501', 'verdict': 'PASS', 'rc': 0, 'sec': 5, 'peak': 0.3, 'se': 0, 'leak': False, 'beside': 3, 'end': '02:38'}
+02:38:54 1224_023119_weapons {'name': 'test_windup_pose_face.on_64721501', 'verdict': 'PASS', 'rc': 0, 'sec': 21, 'peak': 0.3, 'se': 0, 'leak': False, 'beside': 3, 'end': '02:38'}
+02:39:06 1224_023119_weapons {'name': 'test_shoulder_attach', 'verdict': 'PASS', 'rc': 0, 'sec': 10, 'peak': 0.3, 'se': 0, 'leak': False, 'beside': 3, 'end': '02:39'}

@@ -1,1 +1,1 @@
-{"req": "1224_015438_worldgen", "name": "test_settlement_reasons", "wt": "/home/user/w/mbase", "cmd": "exec $G --headless --path game --script res://world/settlement/tests/test_settlement_reasons.gd", "guard": 1500, "mem": 4.2}
+{"req": "1224_015438_worldgen", "name": "test_settlement_reasons.on_50d05687", "wt": "/home/user/w/mbase", "cmd": "exec $G --headless --path game --script res://world/settlement/tests/test_settlement_reasons.gd", "guard": 1500, "mem": 4.2}

@@ -77,5 +77,25 @@
  "1224_015438_worldgen": {
   "branch": "claude/prod-worldgen-home",
   "commit": "43c67ffa8"
+ },
+ "1224_022847_creatures": {
+  "branch": "claude/prod-roost-beast",
+  "commit": "d7c2d764b"
+ },
+ "1224_023119_weapons": {
+  "branch": "claude/prod-weapons-aim",
+  "commit": "7c73c5307"
+ },
+ "1224_023043_nature": {
+  "branch": "claude/prod-nature-bodies",
+  "commit": "22fed4fa1"
+ },
+ "1224_023213_worldgen": {
+  "branch": "claude/prod-worldgen-home",
+  "commit": "50d056878"
+ },
+ "1224_023229_worldgen": {
+  "branch": "claude/prod-worldgen-water",
+  "commit": "a289a2864"
  }
 }
