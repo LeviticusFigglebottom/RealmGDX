@@ -222,6 +222,9 @@ func meet(slot: int, traffic_id: int) -> Dictionary:
 			news.append(ScreenWords.w("valley.caravan_parties.they_were_due_in_already", {"place_name": _place_name(dest), "eta": eta}))
 		else:
 			news.append(ScreenWords.w("valley.caravan_parties.they_reckon_to_reach", {"place_name": _place_name(dest), "eta": eta.replace("due ", "")}))
+	var fear := ValleyEconomyNews.new(session).carters_fear() if session != null else ""
+	if fear != "":
+		news.append(fear)
 	news.append(ScreenWords.w("valley.caravan_parties.guards_walk_with_them", {"troops": int(p["troops"])}))
 	_journal(slot, ScreenWords.w("valley.caravan_parties.met_a_caravan_on_the_road"), " ".join(news))
 	return _done({"ok": true, "action": "meet", "outcome": "met", "traffic_id": traffic_id,

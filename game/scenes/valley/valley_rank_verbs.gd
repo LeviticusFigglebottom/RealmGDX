@@ -74,6 +74,9 @@ func _ledger() -> FactionLedger:
 	var fl: FactionLedger = (prog as ProgressionWorld).faction_ledger if prog is ProgressionWorld else null
 	if fl != null and not fl.page_lines_provider.is_valid():
 		fl.page_lines_provider = Callable(self, &"page_lines_for")
+	if fl != null and not fl.hall_fn.is_valid():      # cloud X rank: page K and the ledger send you to the hall
+		fl.hall_fn = Callable(self, &"hall_word")
+		fl.rations_fn = Callable(self, &"rations_for")
 	return fl
 
 
@@ -218,6 +221,8 @@ func perform(choice_or_verb: String, slot: int, minute: int = -1) -> Dictionary:
 			return _watch_shift(slot, g)
 		"requisition_gear":
 			return _requisition_gear(slot, g)
+		"draw_rations":
+			return _draw_rations(slot, g)
 	return {"ok": false, "error": "not_a_card_verb", "reason_text": ScreenWords.w("valley.rank_verbs.that_is_done_elsewhere")}
 
 
@@ -390,6 +395,7 @@ func _watch_shift(slot: int, g: Dictionary) -> Dictionary:
 	(st["last_day"] as Dictionary)["watch_shift"] = today()
 	st["shifts"] = int(st["shifts"]) + 1
 	st["shift_pay_cp"] = int(st["shift_pay_cp"]) + pay
+	_keep_promise(slot)
 	_owe(slot, SHIFT_MINUTES)
 	var wn := watch_notices(slot)
 	var detail := ScreenWords.w("valley.rank_verbs.for_on_the_road_the_watch", {"money": VoiceWords.money(pay), "count": VoiceWords.count(SHIFT_MINUTES / 60, "hour"), "wars": ScreenWords.w("valley.rank_verbs.at_war_pay") if wars > 0 else "", "hostile_parties": VoiceWords.count(int(wn["hostile_parties"]), ScreenWords.w("valley.rank_verbs.hostile_band")), "hostile_troops": int(wn["hostile_troops"]), "unrest": int(round(float(wn["unrest"]) * 100.0)), "standing_words": standing_words(slot, fid), "money2": VoiceWords.money(purse_after)})
@@ -443,6 +449,220 @@ func _requisition_gear(slot: int, g: Dictionary) -> Dictionary:
 		"detail": ScreenWords.w("valley.rank_verbs.from_the_stores_of_you_may_draw", {"nm": nm, "realm_name": realm_name(fid), "every": "tomorrow" if every == 1 else "in %s" % VoiceWords.count(every, "day")}),
 		"notice_line": ScreenWords.w("valley.rank_verbs.the_realms_stores_gave_you", {"nm": nm}),
 		"sim_result": {"item_id": int(added.get("item_id", 0)), "name": nm, "every_days": every}}
+
+
+# ------------------------------------------------------------------ cloud X rank (docs/cloud/x/rank.md)
+
+## The ruler of `fid`'s realm (Chronicle person id), 0 when unknown.
+func leader_of(fid: String) -> int:
+	var fl := _ledger()
+	return int((fl.factions[fid] as Dictionary).get("chronicle_leader_id", 0)) if fl != null and fl.factions.has(fid) else 0
+
+
+## What page K and the realm ledger say to one who asks there for a higher rank: rank is given at the hall, with its
+## oath and dues, so where the hall is and what it asks. {ok: false, error: "at_the_hall", text}.
+func hall_word(slot: int, faction_id: String) -> Dictionary:
+	var out := {"ok": false, "error": "at_the_hall", "text": RankPrivileges.word("hall_elsewhere", {"realm": realm_name(faction_id)})}
+	var c := ValleyCouncil.of(session)
+	if c == null or faction_id != home_faction(slot):
+		return out
+	var chk := c.rank_check(slot)
+	if String(chk.get("reason", "")) in ["max", "no_realm"]:
+		out["text"] = String(chk.get("text", ""))
+		return out
+	var nx: Dictionary = FactionLedger.RANK_LADDER[int(chk["next_index"])]
+	out["ready"] = bool(chk.get("ok", false))
+	out["text"] = RankPrivileges.word("hall_ready" if out["ready"] else "hall_not_yet", {"realm": realm_name(faction_id), "rank": String(nx["label"]),
+		"standing": int(nx["min_standing"]), "trust": int(nx["min_trust"]), "deeds": int(nx["min_deeds"]), "dues": int(chk.get("dues", 0))})
+	return out
+
+
+## The ledger's "requisition_supplies" in the walked valley: the realm's real bread (perform "draw_rations"), whoever
+## asks for it. Another realm's stores are not here.
+func rations_for(slot: int, faction_id: String) -> Dictionary:
+	if faction_id != home_faction(slot):
+		return {"ok": false, "error": "elsewhere", "outcome": RankPrivileges.word("hall_elsewhere", {"realm": realm_name(faction_id)})}
+	var r := perform("draw_rations", slot)
+	r["outcome"] = String(r.get("detail", r.get("reason_text", "")))
+	return r
+
+
+## The realm's bread for a member in good standing: rules.rations of regard.json, once a day, into the pack.
+func _draw_rations(slot: int, g: Dictionary) -> Dictionary:
+	var left := cooldown_left(slot, "draw_rations", int(RankPrivileges.verb("draw_rations").get("cooldown_days", 1)))
+	if left > 0:
+		return {"ok": false, "error": "cooldown", "reason_text": RankPrivileges.word("rations_had")}
+	var law := ValleyLaw.of(session)
+	if law != null and bool(law.record(slot).get("wanted", false)):
+		return {"ok": false, "error": "wanted", "reason_text": RankPrivileges.word("rations_wanted")}
+	var m9: Variant = session.get(&"m9_world")
+	var led: ItemLedger = (m9 as M9WorldState).item_ledger if m9 is M9WorldState else null
+	var pg := PlayerGear.of(session, slot) if led != null and led.is_slot_active(slot) else null
+	if pg == null:
+		return {"ok": false, "error": "no_ledger", "reason_text": "You have no pack to carry it in."}
+	var ration: Dictionary = ValleyRegard.rule("rations", {})
+	var n := 0
+	var nm := ""
+	for i in maxi(1, int(ration.get("per_day", 1))):
+		var it := GearMaker.make(led.data, "kit." + String(ration.get("thing", "bread")),
+			GearMaker.context(session, int(led.slot_state(slot).get("person_id", 0)), "middling", today() * 8 + i))
+		if it != null and bool(pg.take_new(it, false).get("ok", false)):
+			n += 1
+			nm = it.display_name
+	if n == 0:
+		return {"ok": false, "error": "pack_full", "reason_text": "Your pack will not take it."}
+	(_st(slot)["last_day"] as Dictionary)["draw_rations"] = today()
+	var line := RankPrivileges.word("rations_drawn", {"what": nm, "realm": realm_name(String(g["faction"]))})
+	return {"ok": true, "badge": "Rations drawn", "detail": line, "notice_line": line, "sim_result": {"count": n}}
+
+
+## The slot's row of what the town has already spoken of: {fid, rank, fallen (news), told (notice), day, told_day,
+## news, news_day, ask_day, asks, asked_by (Person ids as text), promise}. Begun with the rank he has now: the town knows that already.
+func regard_row(slot: int) -> Dictionary:
+	var st := _st(slot)
+	var fid := home_faction(slot)
+	if not (st.get("regard") is Dictionary):
+		st["regard"] = {"fid": fid, "rank": int(rep(slot).get("rank_index", 0)), "fallen": false, "told": false, "day": -1000, "told_day": -1000,
+			"news": "", "news_day": -1000, "ask_day": -1000, "asks": 0, "asked_by": [], "promise": {}}
+	var row: Dictionary = st["regard"]
+	if fid != "" and String(row["fid"]) != fid:          # another realm holds the place: its notice has said so
+		row.merge({"fid": fid, "rank": int(rep(slot).get("rank_index", 0)), "fallen": false, "told": false, "news": ""}, true)
+	return row
+
+
+## Looks at the slot's rank and standing against what the town has spoken of, and keeps the news of a rise, a fall or a
+## recovery until somebody says it (take_news).
+func _observe(slot: int) -> Dictionary:
+	var row := regard_row(slot)
+	var r := rep(slot)
+	if r.is_empty():
+		return row
+	var idx := int(r.get("rank_index", 0))
+	var now_fallen := ValleyRegard.is_fallen(r)
+	if idx > int(row["rank"]):
+		row["news"] = String(ValleyRegard.BY_RANK[clampi(idx, 0, 5)])
+		row["news_day"] = today()
+		row["fallen"] = now_fallen
+	elif now_fallen != bool(row["fallen"]) and today() - int(row["day"]) >= int(ValleyRegard.rule("flip_days", 3)):
+		row["news"] = "fall" if now_fallen else "recovery"
+		row["news_day"] = today()
+		row["day"] = today()
+		row["fallen"] = now_fallen
+	row["rank"] = idx
+	return row
+
+
+## The news the town has of the slot, once: a rank's word ("warden"), "fall", "recovery" or "". What is older than
+## rules.news_days is no news.
+func take_news(slot: int) -> String:
+	var row := _observe(slot)
+	var n := String(row["news"])
+	row["news"] = ""
+	if n == "" or today() - int(row["news_day"]) > int(ValleyRegard.rule("news_days", 10)) or (n == "fall") != ValleyRegard.is_fallen(rep(slot)):
+		return ""
+	return n
+
+
+## A fall below what the rank asks, and the way back, told once each (a notice), on the day's turn.
+func _tell_fall(slot: int) -> void:
+	var r := rep(slot)
+	var row := _observe(slot)
+	var now_fallen := ValleyRegard.is_fallen(r)
+	if r.is_empty() or now_fallen == bool(row["told"]) or today() - int(row["told_day"]) < int(ValleyRegard.rule("flip_days", 3)):
+		return
+	row["told"] = now_fallen
+	row["told_day"] = today()
+	var idx := int(r.get("rank_index", 0))
+	_tell(slot, RankPrivileges.word("fall_told" if now_fallen else "recovery_told", {"realm": realm_name(home_faction(slot)),
+		"rank": RankPrivileges.rank_label(idx), "need": RankPrivileges.rank_min_standing(idx), "have": int(r.get("standing", 0))}))
+
+
+## A notice of the slot's own standing: on the screen now and in the journal (_notice waits for his next arrival).
+func _tell(slot: int, text: String) -> void:
+	var nf: Variant = session.get(&"notice_feed")
+	if nf is NoticeFeed and (nf as NoticeFeed).has_slot(slot):
+		(nf as NoticeFeed).push_event(slot, "event.OfficeGranted", {"settlement_id": place_of(slot), "tick": now_tick(), "importance": 0.95,
+			"player_caused": true, "force_now": true, "toast_when_override": true, "text": text})
+
+
+func asks_today(slot: int) -> int:
+	var row := regard_row(slot)
+	return int(row["asks"]) if int(row["ask_day"]) == today() else 0
+
+
+func note_ask(slot: int, npc: int) -> void:
+	var row := regard_row(slot)
+	var by: Array = row["asked_by"] if asks_today(slot) > 0 else []
+	by.append(str(npc))
+	row["asked_by"] = by
+	row["asks"] = asks_today(slot) + 1
+	row["ask_day"] = today()
+
+
+## Whether `npc` has asked the slot for something today already.
+func has_asked(slot: int, npc: int) -> bool:
+	return asks_today(slot) > 0 and (regard_row(slot)["asked_by"] as Array).has(str(npc))
+
+
+## The shift the slot has promised the watch: {quest, npc (a Person id, as text), name, due} ({} when none).
+func promise(slot: int) -> Dictionary:
+	return regard_row(slot)["promise"]
+
+
+## Promises a guard a shift at the checkpoint by tomorrow night: an entry in the journal, kept by a paid shift there
+## (the "watch_shift" verb), broken when the day after tomorrow comes without one.
+func make_promise(slot: int, npc: int, npc_name: String) -> Dictionary:
+	if not promise(slot).is_empty():
+		return {"ok": false}
+	var cfg := ValleyRegard.ask_cfg("watch")
+	var qid := "watch_promise_%d_%d" % [slot, today()]
+	var ql: Variant = session.get(&"quest_log")
+	if not (ql is PlayerQuestLog) or not (ql as PlayerQuestLog).accept_quest(slot, {"quest_id": qid, "state": "active", "state_token": "open",
+			"quest_kind": "errand", "settlement_id": place_of(slot), "giver_name": npc_name, "player_linked": true,
+			"surfaces": {"title": String(cfg.get("title", "")), "objective": String(cfg.get("objective", "")), "journal_full": String(cfg.get("journal", "")).format({"name": npc_name})},
+			"clock": {"days_remaining": 1, "clock_kind": "standard"}}, now_tick()):
+		return {"ok": false}
+	regard_row(slot)["promise"] = {"quest": qid, "npc": str(npc), "name": npc_name, "due": today() + 1}
+	return {"ok": true, "quest_id": qid, "title": String(cfg.get("title", ""))}
+
+
+func _keep_promise(slot: int) -> void:
+	_close_promise(slot, true)
+
+
+func _close_promise(slot: int, kept: bool) -> void:
+	var p := promise(slot)
+	if p.is_empty():
+		return
+	regard_row(slot)["promise"] = {}
+	var cfg := ValleyRegard.ask_cfg("watch")
+	var ql: Variant = session.get(&"quest_log")
+	if ql is PlayerQuestLog:
+		if kept:
+			(ql as PlayerQuestLog).complete_quest(slot, String(p["quest"]), now_tick(), String(cfg.get("kept_note", "")))
+		else:
+			(ql as PlayerQuestLog).fail_quest(slot, String(p["quest"]), now_tick(), String(cfg.get("broken_note", "")))
+	opinion_moves(slot, int(p["npc"]), int(ValleyRegard.rule("kept_opinion_pm" if kept else "broken_opinion_pm", 0)))
+	_tell(slot, String(cfg.get("kept" if kept else "broken", "")).format({"name": String(p["name"])}))
+
+
+## A resident thinks better or worse of the slot's player (thousandths), as a talk's charm does (DialogueService).
+func opinion_moves(slot: int, npc: int, pm: int) -> void:
+	var d: Variant = session.get(&"deeds")
+	if not (d is ValleyDeeds) or npc == 0 or pm == 0:
+		return
+	(d as ValleyDeeds).ensure()
+	var pid := (d as ValleyDeeds).person_of(slot)
+	if pid != 0 and (d as ValleyDeeds).dialogue != null:
+		(d as ValleyDeeds).dialogue.call(&"_converse", pid, npc, 0, pm)
+		(d as ValleyDeeds).store.call(&"advance_ticks", 0)          # felt at once, not at the town's next hour
+
+
+func _regard_day(slot: int) -> void:
+	_tell_fall(slot)
+	var p := promise(slot)
+	if not p.is_empty() and today() > int(p["due"]):
+		_close_promise(slot, false)
 
 
 # ------------------------------------------------------------------ the daily refresh
@@ -547,6 +767,7 @@ func _day_changes(prev: Dictionary, prev_home: Dictionary) -> Dictionary:
 			(changes["conquest"] as Array).append({"slot": s, "from": prev_home[s], "to": now_home})
 			_notice(s, String(RankPrivileges.realm_change("conquest_text")).format({"place": _place_name(place_of(s)),
 				"realm": realm_name(now_home)}))
+		_regard_day(s)          # cloud X rank: a fall and a recovery are told; a broken promise to the watch
 	return changes
 
 
@@ -612,8 +833,11 @@ func to_dict(slot: int = -1) -> Dictionary:
 	ks.sort()
 	for k: Variant in ks:
 		ldo[String(k)] = int(ld[k])
-	return {"schema_version": SCHEMA_VERSION, "last_day": ldo, "shifts": int(st["shifts"]), "shift_pay_cp": int(st["shift_pay_cp"]),
+	var out := {"schema_version": SCHEMA_VERSION, "last_day": ldo, "shifts": int(st["shifts"]), "shift_pay_cp": int(st["shift_pay_cp"]),
 		"volunteer": int(st["volunteer"]), "requisitions": int(st["requisitions"])}
+	if st.get("regard") is Dictionary:
+		out["regard"] = (st["regard"] as Dictionary).duplicate(true)
+	return out
 
 
 func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
@@ -633,4 +857,19 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 		ld[String(k)] = int((dd["last_day"] as Dictionary)[k])
 	_slots[s] = {"last_day": ld, "shifts": int(dd.get("shifts", 0)), "shift_pay_cp": int(dd.get("shift_pay_cp", 0)),
 		"volunteer": int(dd.get("volunteer", 0)), "requisitions": int(dd.get("requisitions", 0))}
+	if dd.get("regard") is Dictionary:          # an older save has none: the town knows the rank he comes with
+		_slots[s]["regard"] = _regard_from(dd["regard"])
 	return {"ok": true, "error": ""}
+
+
+static func _regard_from(d: Dictionary) -> Dictionary:
+	var out := {"fid": String(d.get("fid", "")), "news": String(d.get("news", "")), "fallen": bool(d.get("fallen", false)), "told": bool(d.get("told", false)), "promise": {}}
+	for k: String in ["day", "told_day", "news_day", "ask_day"]:
+		out[k] = int(d.get(k, -1000))
+	out["rank"] = clampi(int(d.get("rank", 0)), 0, FactionLedger.RANK_LADDER.size() - 1)
+	out["asks"] = maxi(0, int(d.get("asks", 0)))
+	out["asked_by"] = ((d["asked_by"] as Array).map(func(x: Variant) -> String: return str(x)) if d.get("asked_by") is Array else [])
+	var p: Variant = d.get("promise", {})
+	if p is Dictionary and String((p as Dictionary).get("quest", "")) != "":
+		out["promise"] = {"quest": String(p["quest"]), "npc": str(p.get("npc", "0")), "name": String(p.get("name", "")), "due": int(p.get("due", 0))}
+	return out

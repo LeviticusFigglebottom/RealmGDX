@@ -31,11 +31,13 @@ const _Layout = preload("res://ui/kit/hud_layout.gd")
 const _HelpT = preload("res://ui/hud/controls_help.gd")
 const _KeyCapKit = preload("res://ui/kit/ui_keycap.gd")
 
-const CALM_VITALS_ALPHA := 0.35
+## At rest the corners stand back, but a full bar must still read on grass, on timber and at night (owner's lead, 12-23:
+## at 0.35 and 0.45 they sank into both). corner_ground() lays a thin dark under them for the same reason.
+const CALM_VITALS_ALPHA := 0.75
 const ACTIVE_VITALS_ALPHA := 1.0
 ## Stamina share under which the groove breathes (P3 combat feel: warn before an action is refused).
 const STAMINA_LOW := 0.25
-const CALM_WEAPONS_ALPHA := 0.45
+const CALM_WEAPONS_ALPHA := 0.75
 const LOCATION_BANNER_DURATION_S := 3.5
 const LOCATION_FADE_IN_S := 0.40
 const LOCATION_FADE_OUT_S := 0.85
@@ -158,6 +160,10 @@ var _crosshair: _Crosshair
 var _crosshair_style: StringName = CROSSHAIR_NONE
 var _side_mark: _SideMark
 var _lock_marker: _ArtPiece
+var _goal_sign: _GoalSign
+var _wind_mark: _WindMark                      # cloud WE: where the wind will put the shot in hand
+var _wind_on := false
+var _wind_world := Vector3.ZERO
 var _lock_active: bool = false
 var _lock_world: Vector3 = Vector3.ZERO
 var _lock_use_world: bool = false
@@ -329,6 +335,16 @@ func is_goal_visible() -> bool:
 	return _goal_panel != null and _goal_panel.is_visible_in_tree() and _goal_text != ""
 
 
+var _goal_on_card := false            # the guided road's card is open and says the same step
+
+
+## The goal is told once: while the card with the followed step is open the line steps aside.
+func set_goal_on_card(on: bool) -> void:
+	if on != _goal_on_card:
+		_goal_on_card = on
+		_sync_ambient_visibility()
+
+
 func set_goal(text: String) -> void:
 	var t := text.strip_edges()
 	if t == _goal_text or _goal_lbl == null:
@@ -380,13 +396,15 @@ func _sync_ambient_visibility() -> void:
 		# it also stands beside a card that offers a wrong (a stall, the granary): that is when it is wanted most
 		awareness_eye.visible = awareness_eye.on and not _dialogue_open and not is_any_overlay_open() and (not _external_suppressed or awareness_eye.over_card)
 	if _goal_panel != null:
-		_goal_panel.visible = (not hide_talk) and _goal_text != ""
+		_goal_panel.visible = (not hide_talk) and _goal_text != "" and not _goal_on_card
 	if _crosshair != null:
 		_crosshair.visible = (not hide_talk) and _crosshair_style != CROSSHAIR_NONE
 	if _side_mark != null:
 		_side_mark.visible = (not hide_talk) and _side_mark.on
 	if _lock_marker != null:
 		_lock_marker.visible = (not hide_talk) and _lock_active
+	if _wind_mark != null:
+		_wind_mark.visible = (not hide_talk) and _wind_on
 	if toast_bar != null:
 		toast_bar.set_suppressed(external_orchestrator_active or hide_ambient)
 	if controls_help != null:
@@ -667,6 +685,26 @@ func is_lock_on_visible() -> bool:
 	return _lock_marker != null and _lock_marker.visible
 
 
+## Cloud WE: the feather by the crosshair, on the world point where the wind will bring the drawn shot down
+## (ValleyWindAim). Projected every frame like the lock marker; off when nothing is drawn or the air is still.
+func set_wind_mark(on: bool, world_pos := Vector3.ZERO) -> void:
+	var was := _wind_on
+	_wind_on = on
+	_wind_world = world_pos
+	_update_wind_mark()
+	if was != on:
+		_sync_ambient_visibility()
+
+
+func is_wind_mark_visible() -> bool:
+	return _wind_mark != null and _wind_mark.visible and _wind_mark.modulate.a > 0.0
+
+
+## Where the feather stands against the screen's centre, in the HUD's own units (tests).
+func wind_mark_offset() -> Vector2:
+	return _wind_mark.off if _wind_mark != null else Vector2.ZERO
+
+
 ## Holds the target bar while a target is locked (no timeout). Pass locked = false to let it fade.
 func set_lock_target(locked: bool, target_name: String = "", hp_ratio: float = 1.0, poise_ratio: float = -1.0, subtitle: String = "") -> void:
 	_target_locked = locked
@@ -735,6 +773,20 @@ func _apply_vitals_alpha() -> void:
 		_condition_lbl.self_modulate.a = 0.0 if _condition_lbl.text == "" else 1.0
 
 
+## A thin dark wash behind the bars or the sockets of `box`, so that they stand on any surface. The Flagon's and the
+## barrow's plates (HeroPlates) use it too.
+static func corner_ground(box: Container) -> void:
+	var wash := _Art.slice("hud_iron/wash", {modulate = Color(1, 1, 1, 0.7)})
+	box.sort_children.connect(box.queue_redraw)
+	box.draw.connect(func() -> void:
+		var r := Rect2()
+		for c: Node in box.get_children():
+			if (c is _VitalBar or c is _WeaponSlot) and (c as Control).visible:
+				r = (c as Control).get_rect() if r.size == Vector2.ZERO else r.merge((c as Control).get_rect())
+		if r.size != Vector2.ZERO:
+			wash.draw(box.get_canvas_item(), r.grow_individual(12, 5, 14, 5)))
+
+
 func is_stamina_vignette_on() -> bool:
 	return _stamina_vignette != null and _stamina_vignette.visible and _stamina_vignette.modulate.a > 0.01
 
@@ -776,6 +828,104 @@ func set_target_poise(ratio: float) -> void:
 		_target_poise_bar.set_ratio(ratio)
 
 
+const LANDMARK_SIGNS := {"tavern_door": "mug", "smithy_yard": "craft", "barrow_mouth": "arch"}
+const _QuestGoal := preload("res://quests/quest_goal.gd")
+const _GoalMark := preload("res://ui/kit/goal_mark.gd")
+const QUEST_MARKS_PREF := "gameplay.quest_marks"
+const GOAL_EVERY_S := 0.1
+const LEVEL_M := 2.5                   # this much higher or lower the goal is on another floor
+const SIGN_NEAR_M := 3.0               # the sign over the goal itself shows between these two
+const SIGN_FAR_M := 32.0
+## Where the tracked quest leads now and the player's own pin (quests/quest_goal.gd), {} for none. Asked of the world
+## GOAL_EVERY_S apart, and at once when another quest is tracked.
+var goal: Dictionary = {}
+var goal_pin: Dictionary = {}
+var _goal_next_ms := 0
+var _goal_key := ""
+var _goal_seen := false                # nothing stands between the eye and the sign
+
+
+func _sync_goal(p: Node, actor: Node3D) -> void:
+	var s: Variant = p.get(&"session")
+	if not (s is Object) or not is_instance_valid(s):
+		goal = {}
+		goal_pin = {}
+		return
+	var ql: Variant = (s as Object).get(&"quest_log")
+	var key := (ql as PlayerQuestLog).get_pinned_quest_id(active_slot) if ql is PlayerQuestLog else ""
+	var now := Time.get_ticks_msec()
+	if key == _goal_key and now < _goal_next_ms:
+		return
+	_goal_key = key
+	_goal_next_ms = now + int(GOAL_EVERY_S * 1000.0)
+	var ps: Variant = p.get(&"prefs_store")
+	if ps is ClientPrefsStore and not bool((ps as ClientPrefsStore).get_pref(active_slot, QUEST_MARKS_PREF)):
+		goal = {}
+		goal_pin = {}
+		return
+	goal = _QuestGoal.goal(p, active_slot)
+	if goal.is_empty() and goal_point != Vector3.INF:             # nothing followed: the way to a story that asks for him
+		goal = _QuestGoal.lead(p, goal_point)
+	goal_pin = _QuestGoal.pin(p, active_slot)
+	_goal_seen = false
+	var cam := get_viewport().get_camera_3d() if get_viewport() != null else null
+	if cam != null and not goal.is_empty() and actor.global_position.distance_to(goal["pos"]) < SIGN_FAR_M:
+		var ray := PhysicsRayQueryParameters3D.create(cam.global_position, _sign_at(), 1)
+		if actor is CollisionObject3D:
+			ray.exclude = [(actor as CollisionObject3D).get_rid()]
+		var hit := actor.get_world_3d().direct_space_state.intersect_ray(ray)
+		_goal_seen = hit.is_empty() or (hit["position"] as Vector3).distance_to(_sign_at()) < 1.3      # a door's own wall does not hide it
+
+
+const SIGN_OVER_HEAD_M := 0.35
+
+
+## The sign hangs a hand's breadth or two over a head, or over a door's lintel.
+func _sign_at() -> Vector3:
+	return (goal["pos"] as Vector3) + Vector3.UP * (float(goal["tall"]) + SIGN_OVER_HEAD_M if bool(goal["person"]) else 2.7)
+
+
+## What the ribbon draws of a goal seen from `actor`: {bearing, dist_m, level (-1 below, 0, 1 above)}.
+static func _goal_on_ribbon(g: Dictionary, actor: Node3D) -> Dictionary:
+	if g.is_empty():
+		return {}
+	var d := (g["pos"] as Vector3) - actor.global_position
+	var flat := Vector2(d.x, d.z).length()
+	return {"bearing": compass_bearing(d), "dist_m": flat, "level": 0 if absf(d.y) < maxf(LEVEL_M, flat * 0.25) else int(signf(d.y))}
+
+
+## The restrained sign in the world: the compass's banner, small, over the goal while he is near and can see it.
+func _update_goal_sign() -> void:
+	if _goal_sign == null:
+		return
+	var vp := get_viewport()
+	var cam := vp.get_camera_3d() if vp != null else null
+	var actor: Variant = get_parent().get("player_actor") if get_parent() != null else null
+	var want := 0.0
+	if cam != null and not goal.is_empty() and _goal_seen and not _vitals_in_combat and is_instance_valid(actor) \
+			and _compass_ribbon.visible and not cam.is_position_behind(_sign_at()):
+		var m := (actor as Node3D).global_position.distance_to(goal["pos"])
+		want = 0.8 * smoothstep(SIGN_NEAR_M, SIGN_NEAR_M + 1.5, m) * (1.0 - smoothstep(SIGN_FAR_M - 8.0, SIGN_FAR_M, m))
+		_goal_sign.position = cam.unproject_position(_sign_at())      # already in the canvas's units (see _update_lock_marker)
+	_goal_sign.modulate.a = move_toward(_goal_sign.modulate.a, want, 0.06)
+	_goal_sign.visible = _goal_sign.modulate.a > 0.01
+
+
+func _update_wind_mark() -> void:
+	if _wind_mark == null or not _wind_on:
+		return
+	var vp := get_viewport()
+	var cam := vp.get_camera_3d() if vp != null else null
+	if cam == null or cam.is_position_behind(_wind_world):
+		_wind_mark.modulate.a = 0.0
+		return
+	_wind_mark.modulate.a = 1.0
+	var to_px := vp.get_final_transform() if vp is Window else Transform2D.IDENTITY
+	var xf := to_px.affine_inverse() if to_px.is_finite() and absf(to_px.determinant()) > 1e-9 else Transform2D.IDENTITY      # a window without a size
+	# Against what the lens looks at, projected the same way, so no window size or stretch comes between the two.
+	_wind_mark.set_off(xf * cam.unproject_position(_wind_world) - xf * cam.unproject_position(cam.global_position - cam.global_basis.z * 10.0))
+
+
 func _update_lock_marker() -> void:
 	if _lock_marker == null or not _lock_active or not _lock_use_world:
 		return
@@ -785,11 +935,9 @@ func _update_lock_marker() -> void:
 		_lock_marker.modulate.a = 0.0
 		return
 	_lock_marker.modulate.a = 1.0
-	# unproject_position is in viewport pixels; the HUD canvas is in du.
-	var px := cam.unproject_position(_lock_world)
-	var xf := vp.get_final_transform() if vp is Window else Transform2D.IDENTITY
-	var canvas_pos: Vector2 = xf.affine_inverse() * px if xf.determinant() != 0.0 else px
-	_lock_marker.position = canvas_pos - _lock_marker.size * 0.5
+	# unproject_position measures by the viewport's visible rect, which is the canvas in du, not pixels: the window's
+	# stretch is already in it. Taking it out again drew the mark at 5/6 of its place at 1920x1080.
+	_lock_marker.position = cam.unproject_position(_lock_world) - _lock_marker.size * 0.5
 
 
 func set_vitals(
@@ -966,6 +1114,7 @@ func tick_hud_effects(dt: float) -> void:
 
 func _process(dt: float) -> void:
 	tick_hud_effects(dt)
+	_update_goal_sign()
 	# A remap or a pad press while a prompt is up: its key cap and words follow at once (InputPrompt.epoch).
 	if _prompt_text != "" and InputPrompt.epoch() != _prompt_epoch:
 		_apply_prompt(_prompt_text)
@@ -976,6 +1125,7 @@ func _process(dt: float) -> void:
 		_ask_state = now
 		_sync_prompt()
 	_update_lock_marker()
+	_update_wind_mark()
 
 
 ## The heading follows the lens every frame; what is in reach is asked of the world ten times a second, and at once when he has
@@ -1044,23 +1194,30 @@ func _sync_heading() -> void:
 		if cyaw_v is float or cyaw_v is int:
 			yaw = float(cyaw_v)
 
+	_sync_goal(p, actor)
 	# Collect subtle discovered landmark bearings relative to player
 	var landmarks: Array = []
+	var known: MapKnowledge = MapKnowledge.of(p) if p.get(&"session") is Object else null
+	var underground := ValleyWorld.in_dungeon(actor.global_position)
 	var world_v: Variant = p.get("world")
 	if world_v != null and is_instance_valid(world_v):
 		var anchors_v: Variant = world_v.get("anchors")
-		if anchors_v is Dictionary and world_v.has_method(&"world_pos"):
+		if anchors_v is Dictionary and world_v.has_method(&"world_pos") and not underground:
 			var ad: Dictionary = anchors_v as Dictionary
 			for ak: String in ["tavern_door", "smithy_yard", "barrow_mouth"]:
 				if ad.has(ak):
 					var wp: Vector3 = _anchor_point(world_v, ad, ak)
 					var delta := wp - actor.global_position
+					if known != null and not known.is_revealed(active_slot, wp.x, wp.z):
+						continue                       # only what he has found
+					if not goal.is_empty() and Vector2(wp.x - goal["pos"].x, wp.z - goal["pos"].z).length() < 14.0:
+						continue                       # the banner stands for it now
 					if Vector2(delta.x, delta.z).length() > 4.0:
 						var bearing := compass_bearing(delta)
-						landmarks.append({"bearing": bearing, "kind": ak})
-	if goal_point != Vector3.INF and Vector2(goal_point.x - actor.global_position.x, goal_point.z - actor.global_position.z).length() > 4.0:
-		landmarks.append({"bearing": compass_bearing(goal_point - actor.global_position), "kind": "goal"})
+						landmarks.append({"bearing": bearing, "kind": LANDMARK_SIGNS[ak]})
 	if _compass_ribbon != null:
+		_compass_ribbon.set_goals(_goal_on_ribbon(goal, actor), _goal_on_ribbon(goal_pin, actor))
+		_compass_ribbon.no_distance = _target_panel != null and _target_panel.visible       # a foe's bar has that place
 		_compass_ribbon.set_heading(yaw, landmarks)
 
 
@@ -1286,6 +1443,12 @@ func _build_hud() -> void:
 	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_frame)
 
+	_goal_sign = _GoalSign.new()
+	_goal_sign.name = "GoalSign"
+	_goal_sign.visible = false
+	_goal_sign.modulate.a = 0.0
+	_root.add_child(_goal_sign)
+
 	# 1. Compass blade, top centre
 	_compass_ribbon = _CompassRibbon.new()
 	_compass_ribbon.name = "CompassRibbon"
@@ -1298,7 +1461,7 @@ func _build_hud() -> void:
 	_location_banner.visible = false
 	_location_banner.modulate.a = 0.0
 	_holder(_Layout.COMPASS).add_child(_location_banner)
-	_pin(_location_banner, 0.5, 0.0, Vector2(0, 50))
+	_pin(_location_banner, 0.5, 0.0, Vector2(0, 70))      # under the goal's distance
 	var lv := VBoxContainer.new()
 	lv.add_theme_constant_override(&"separation", -2)
 	lv.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1388,6 +1551,7 @@ func _build_hud() -> void:
 	bars.add_child(_stamina_bar)
 	_focus_bar = _VitalBar.new(COL_FOCUS, "hud_iron/stud_star", 214.0, 16.0)
 	bars.add_child(_focus_bar)
+	corner_ground(bars)
 	_apply_vitals_alpha()
 
 	# 5. Weapon strip, bottom right: four diamond sockets on a rail, the weapon in hand named under them
@@ -1407,6 +1571,7 @@ func _build_hud() -> void:
 		ws.configure("", _slot_key_text(i + 1), false)
 		_weapon_slots_row.add_child(ws)
 		_weapon_slots.append(ws)
+	corner_ground(_weapon_slots_row)
 	# 18 du: at 14 the weapon in hand was the smallest text on the HUD and did not read at 1080p.
 	_weapon_lbl = _hud_label(18, _Art.FONT_LABEL, _Metrics.FLOOR_BODY)
 	_weapon_lbl.name = "WeaponInHand"
@@ -1492,6 +1657,11 @@ func _build_hud() -> void:
 	_side_mark.visible = false
 	_root.add_child(_side_mark)
 	_pin(_side_mark, 0.5, 0.5, Vector2.ZERO)
+	_wind_mark = _WindMark.new()
+	_wind_mark.name = "WindMark"
+	_wind_mark.visible = false
+	_root.add_child(_wind_mark)
+	_pin(_wind_mark, 0.5, 0.5, Vector2.ZERO)
 	_lock_marker = _ArtPiece.new("hud_iron/lock_on", 1.0, false)
 	_lock_marker.name = "LockOnMarker"
 	_lock_marker.visible = false
@@ -1543,6 +1713,9 @@ func _apply_skins() -> void:
 	_status_toast_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(30, 9, 30, 9)}))
 	_goal_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(22, 7, 22, 7)}))
 	_compass_ribbon.apply(s, ink, gilt)
+	_goal_sign.gilt = gilt
+	_goal_sign.h = 19.0 * s
+	_goal_sign.queue_redraw()
 	_crest.set_art_scale(0.9 * s)
 	for b: _VitalBar in [_health_bar, _stamina_bar, _focus_bar, _target_hp_bar]:
 		b.set_bar_scale(s)
@@ -1554,6 +1727,7 @@ func _apply_skins() -> void:
 	awareness_eye.apply(s, ink, gilt, wash_mod)
 	_crosshair.apply(s)
 	_side_mark.apply(s)
+	_wind_mark.apply(s)
 
 
 ## The one place that writes a position: the HUD frame follows the canvas (safe rect, 16:9 on wide screens).
@@ -1641,6 +1815,9 @@ func refresh(session: ValleySession, _world: ValleyWorld, _cam_label: String, in
 	elif float(nst.get("wetness", 0.0)) >= 45.0:
 		cond_parts.append(ScreenWords.w("valley.hud.soaked"))
 	cond_parts.append_array(ValleyNeeds.hud_parts(get_parent(), active_slot))  # lane N needs: hungry, thirsty, weary, fever
+	var blessing := TownBlessing.line_now(get_parent()) if get_parent() is LivingValley else ""   # cloud CT: what a prayer gave, and until when
+	if blessing != "":
+		cond_parts.append(blessing)
 
 	var in_combat := false
 	var sprinting := false
@@ -2054,6 +2231,18 @@ class _ArtPiece extends Control:
 		draw_texture_rect(_Art.tex(art), r, false)
 
 
+## The banner over the goal itself (HudRoot, moved by _update_goal_sign).
+class _GoalSign extends Control:
+	var gilt := Color("#f0d48c")
+	var h := 19.0
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		_GoalMark.goal(self, Vector2.ZERO, h, gilt)
+
+
 ## The compass: an iron blade with points on a soot wash, cardinal letters above it (north in gilt), a gilt
 ## notch for the heading. The wash is what lets the letters read on a noon sky: without it the compass was a
 ## thin grey bar with letters that could not be told from cloud.
@@ -2070,6 +2259,12 @@ class _CompassRibbon extends Control:
 	]
 	var heading_rad: float = 0.0
 	var landmarks: Array = []
+	var goal: Dictionary = {}              # the tracked quest's goal {bearing, dist_m, level}, {} for none
+	var pin: Dictionary = {}               # the player's own mark, the same
+	var goal_x := NAN                      # where the last drawing put the goal (tests), and whether it stood at the edge
+	var goal_at_edge := false
+	const GOAL_H := 25.0
+	const NEAR_MIDDLE_DEG := 34.0
 	var _font: Font = null
 	var _s: float = 1.0
 	var _ink: Color = Color("#f2e8d2")
@@ -2101,15 +2296,74 @@ class _CompassRibbon extends Control:
 
 	func set_heading(yaw_rad: float, p_landmarks: Array = []) -> void:
 		var changed := absf(yaw_rad - heading_rad) > 0.002 or p_landmarks.size() != landmarks.size()
+		for i in (0 if changed else landmarks.size()):
+			changed = changed or absf(float(p_landmarks[i]["bearing"]) - float(landmarks[i]["bearing"])) > 0.004
 		heading_rad = yaw_rad
 		landmarks = p_landmarks
 		if changed:
 			queue_redraw()
 
+	## The paces are not said while the bar of a foe stands where they would.
+	var no_distance := false:
+		set(on):
+			if on != no_distance:
+				no_distance = on
+				queue_redraw()
+
+	func set_goals(p_goal: Dictionary, p_pin: Dictionary) -> void:
+		if _moved(goal, p_goal) or _moved(pin, p_pin):
+			queue_redraw()
+			goal = p_goal
+			pin = p_pin
+
+	static func _moved(a: Dictionary, b: Dictionary) -> bool:
+		if a.is_empty() or b.is_empty():
+			return a.is_empty() != b.is_empty()
+		return absf(angle_difference(float(a["bearing"]), float(b["bearing"]))) > 0.003 or a["level"] != b["level"] \
+			or distance_words(float(a["dist_m"])) != distance_words(float(b["dist_m"]))
+
+	## A pace is a metre here, as everywhere in the game; rounder the farther it is.
+	static func distance_words(m: float) -> String:
+		var step := 1 if m < 20.0 else (5 if m < 100.0 else (10 if m < 1000.0 else 100))
+		return VoiceWords.count(maxi(1, roundi(m / step) * step), "pace")
+
+	## Where a mark of this bearing stands: {x, edge (-1 left, 0 in view, 1 right), off (degrees from the middle)}.
+	func _spot(bearing: float) -> Dictionary:
+		var off := wrapf(rad_to_deg(bearing) - compass_degrees(heading_rad), -180.0, 180.0)
+		var x := size.x * 0.5 + off * size.x / 170.0
+		var lim := 34.0 * _s
+		var edge := -1 if x < lim else (1 if x > size.x - lim else 0)
+		return {"x": clampf(x, lim, size.x - lim), "edge": edge, "off": off}
+
+	func _draw_goal(g: Dictionary, blade_y: float, is_pin: bool) -> void:
+		var sp := _spot(float(g["bearing"]))
+		var foot := Vector2(float(sp["x"]), blade_y - 1.0 * _s)
+		var h := (GOAL_H if not is_pin else 17.0) * _s
+		if is_pin:
+			_GoalMark.pin(self, foot, h, _ink)
+		else:
+			_GoalMark.goal(self, foot, h, _gilt)
+			goal_x = foot.x
+			goal_at_edge = int(sp["edge"]) != 0
+		var col := _gilt if not is_pin else _ink
+		if int(sp["edge"]) != 0:
+			_GoalMark.arrow(self, foot + Vector2(19.0 * _s * int(sp["edge"]), -h * 0.5), Vector2(int(sp["edge"]), 0.0), 6.0 * _s, col)
+		elif int(g["level"]) != 0:
+			_GoalMark.arrow(self, foot + Vector2(17.0 * _s, -h * 0.5), Vector2(0.0, -float(g["level"])), 5.0 * _s, col)
+		if absf(float(sp["off"])) <= NEAR_MIDDLE_DEG and float(g["dist_m"]) > 3.0 and not no_distance:
+			var words := distance_words(float(g["dist_m"]))
+			var fsz := _Metrics.font(17.0, _s, _Metrics.FLOOR_HUD_NUMBER)
+			var tw := _font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x
+			var at := Vector2(foot.x - tw * 0.5, size.y + 23.0 * _s)      # clear of the heading notch
+			draw_string_outline(_font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, maxi(3, roundi(6.0 * _s)), Color(0.03, 0.025, 0.02, 0.92))
+			draw_string(_font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, col)
+
 	func _draw() -> void:
 		var sz := size
 		if sz.x < 40.0 or sz.y < 12.0:
 			return
+		goal_x = NAN
+		goal_at_edge = false
 		var mid_x := sz.x * 0.5
 		_wash.draw(get_canvas_item(), Rect2(-18.0 * _s, -4.0 * _s, sz.x + 36.0 * _s, sz.y + 2.0 * _s))
 		_blade.draw(get_canvas_item(), Rect2(0.0, sz.y - 28.0 * _s, sz.x, 28.0 * _s))
@@ -2137,12 +2391,10 @@ class _CompassRibbon extends Control:
 			if x < edge or x > sz.x - edge:
 				continue
 			var fade := clampf(1.0 - absf(x - mid_x) / (sz.x * 0.47), 0.0, 1.0)
-			var py := blade_y
-			var r := (5.4 if String(lm.get("kind", "")) == "goal" else 3.6) * _s
-			var pts := PackedVector2Array([Vector2(x, py - r), Vector2(x + r, py), Vector2(x, py + r), Vector2(x - r, py)])
-			var rim := PackedVector2Array([Vector2(x, py - r - 1.2), Vector2(x + r + 1.2, py), Vector2(x, py + r + 1.2), Vector2(x - r - 1.2, py)])
-			draw_colored_polygon(rim, Color(dark.r, dark.g, dark.b, 0.9 * fade))
-			draw_colored_polygon(pts, Color(_gilt.r, _gilt.g, _gilt.b, 0.95 * fade))
+			if not goal.is_empty():             # the banner stands before it
+				var clear := absf(x - float(_spot(float(goal["bearing"]))["x"])) - (GOAL_H * 0.55 + 8.0) * _s
+				fade *= smoothstep(0.0, 8.0 * _s, clear)
+			_GoalMark.place(self, String(lm.get("kind", "")), Vector2(x, blade_y + 2.0 * _s), 11.0 * _s, _ink, 0.85 * fade)
 
 		var f := _font
 		for c: Dictionary in CARDINALS:
@@ -2159,6 +2411,11 @@ class _CompassRibbon extends Control:
 				col = _gilt
 			col.a *= fade
 			var tw := f.get_string_size(lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x
+			if not goal.is_empty():             # a letter steps aside for the goal's banner
+				var gap := absf(x - float(_spot(float(goal["bearing"]))["x"])) - tw * 0.5 - GOAL_H * 0.55 * _s
+				var away := smoothstep(2.0 * _s, 12.0 * _s, gap)
+				fade *= away
+				col.a *= away
 			var pos := Vector2(x - tw * 0.5, blade_y - 10.5 * _s)
 			draw_string_outline(f, pos, lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, 4, Color(dark.r, dark.g, dark.b, 0.9 * fade))
 			draw_string(f, pos, lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, col)
@@ -2166,6 +2423,10 @@ class _CompassRibbon extends Control:
 		var notch := _Art.tex("hud_iron/compass_notch")
 		var nsz := _Art.size_du("hud_iron/compass_notch") * _s * 1.35
 		draw_texture_rect(notch, Rect2(Vector2(mid_x - nsz.x * 0.5, blade_y - 2.0 * _s), nsz), false)
+		if not pin.is_empty():
+			_draw_goal(pin, blade_y, true)
+		if not goal.is_empty():
+			_draw_goal(goal, blade_y, false)
 
 
 ## An enamel bar in an iron groove that ends in a spear point, with an optional glyph stud at the hilt.
@@ -2520,6 +2781,48 @@ class _SideMark extends Control:
 				_barb(d, R_IN, 8.0, 14.0, GILT if k == mine else IRON)
 			if k == theirs:
 				_barb(-d, -(R_IN + 40.0), 12.0, 20.0, Color("#d0483a"))
+
+
+## A feather's vane, ivory on a dark edge, its quill toward the crosshair and a thin thread between: the shot in hand
+## comes down at the vane's root.
+class _WindMark extends Control:
+	const IVORY := Color(0.93, 0.89, 0.78, 0.95)
+	const DARK := Color(0.04, 0.04, 0.05, 0.75)
+	var off := Vector2.ZERO
+	var _s := 1.0
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		apply(1.0)
+
+	func apply(s: float) -> void:
+		_s = s
+		custom_minimum_size = Vector2(40.0, 40.0) * s
+		size = custom_minimum_size
+		pivot_offset = size * 0.5
+		queue_redraw()
+
+	func set_off(o: Vector2) -> void:
+		if o.distance_squared_to(off) > 0.25:
+			off = o
+			queue_redraw()
+
+	func _draw() -> void:
+		var c := size * 0.5
+		var at := c + off
+		var d := off.normalized() if off.length() > 1.0 else Vector2.RIGHT
+		var n := Vector2(-d.y, d.x)
+		if off.length() > 16.0 * _s:
+			draw_line(c + d * 9.0 * _s, at, Color(IVORY, 0.35), 1.2 * _s, true)
+		var pts := PackedVector2Array([at, at + (d * 5.0 + n * 4.0) * _s, at + (d * 14.0 + n * 3.2) * _s, at + d * 19.0 * _s,
+			at + (d * 12.0 - n * 2.6) * _s, at + (d * 5.0 - n * 3.0) * _s])
+		var back := PackedVector2Array()
+		var mid := at + d * 9.0 * _s
+		for p: Vector2 in pts:
+			back.append(p + (p - mid).normalized() * 1.5 * _s)
+		draw_colored_polygon(back, DARK)
+		draw_colored_polygon(pts, IVORY)
+		draw_line(at, at + d * 17.0 * _s, DARK, 1.0 * _s, true)
 
 
 class _Crosshair extends Control:

@@ -753,9 +753,7 @@ func _key_label(slot: int, action_id: String, fallback: String) -> String:
 func _resolve_key_tokens(slot: int, tmpl: String) -> String:
 	var out := tmpl
 	var map := {
-		"{move}": InputPrompt.key_for(&"move_forward", slot) if InputDeviceMode.is_pad(slot) else "".join(PackedStringArray([
-			InputPrompt.key_for(&"move_forward", slot), InputPrompt.key_for(&"move_left", slot),
-			InputPrompt.key_for(&"move_back", slot), InputPrompt.key_for(&"move_right", slot)])),
+		"{move}": InputPrompt.move_keys(slot),
 		"{interact}": _key_label(slot, "interact", ""),
 		"{open_journal}": _key_label(slot, "open_journal", ""),
 		"{open_inventory}": _key_label(slot, "open_inventory", ""),

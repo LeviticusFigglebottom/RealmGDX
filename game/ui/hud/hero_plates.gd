@@ -51,6 +51,7 @@ func mount(root: Control, text_scale := 1.0) -> void:
 		(b[0] as Control).name = b[1]
 		(b[0] as VH._VitalBar).set_bar_scale(s)
 		bars.add_child(b[0])
+	VH.corner_ground(bars)
 	Layout.tag(vitals, Layout.VITALS)
 
 	weapons = VBoxContainer.new()
@@ -69,6 +70,7 @@ func mount(root: Control, text_scale := 1.0) -> void:
 		w.apply(s, Art.ink(Art.HUD))
 		row.add_child(w)
 		_slots.append(w)
+	VH.corner_ground(row)
 	weapon_name = Label.new()
 	weapon_name.name = "WeaponInHand"
 	weapon_name.mouse_filter = Control.MOUSE_FILTER_IGNORE

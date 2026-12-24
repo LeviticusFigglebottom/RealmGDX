@@ -118,6 +118,7 @@ func ensure(lv: Node) -> SkillBook:
 		_bind_hooks(lv)
 	if not _book.is_seeded(_slot):
 		seed_start(lv)
+	SkActs.of(lv)                       # the acts that answer to a key (docs/cloud/sk/ACTS.md)
 	var ws := _ws(lv)
 	if ws != null and ws != _ws_bound:
 		_ws_bound = ws

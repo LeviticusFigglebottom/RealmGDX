@@ -5,8 +5,8 @@ extends SceneTree
 ##       chronicle, not hidden) and for no other; world.size, biomes.target_count and world.dungeon_density (waiting
 ##       for the paged world) are not offered; neither is any rule the schema marks pending.
 ##   O2  history.epoch_years: the years of history the journey opens on (the menu's Watch Mode Chronicle) follow it:
-##       left alone, the established five, and the row shows 5 (it used to show the schema's 100 while the journey
-##       opened on 5); set to 12 by the player, twelve; set to 100, a hundred; a preset that sets it (Frontier
+##       left alone, a hundred (the lead, 2026-12-23), and the row shows the same;
+##       set to 12 by the player, twelve; set to 5, five; a preset that sets it (Frontier
 ##       Colonies, 40) gives forty. Left alone, the Chronicle is handed no epoch_years (default digests do not move).
 ##   O3  The journey's Chronicle is grown again when the player changes a rule after the History page grew it (it used
 ##       to keep the stale world while the session took the new rules).
@@ -42,7 +42,8 @@ func _go() -> void:
 	for kd: Dictionary in cfg.knobs_ordered:
 		var key := String(kd["key"])
 		# Out of play (data/ui/out_of_play.json): read only by systems no player meets, so never offered.
-		var want := String(kd.get("tier", "")) != "hidden" and String(kd.get("reach", "")) in ["live", "chronicle"] and not OutOfPlay.knob_hidden(key) and not OutOfPlay.country_knob(key)
+		var want := String(kd.get("tier", "")) != "hidden" and String(kd.get("reach", "")) in ["live", "chronicle"] and not OutOfPlay.knob_hidden(key) and not OutOfPlay.country_knob(key) \
+				and (kd.get("offered_when", {}) as Dictionary).is_empty()   # the founding of colonies: only in a world without realms (test_settings_dead_no_more)
 		if reg.has(key) and not want:
 			shown_pending.append(key)
 		if want and not reg.has(key):
@@ -76,25 +77,25 @@ func _go() -> void:
 	menu.start_new_game_flow(1)
 	menu.select_preset("old_empire")
 	menu.set_world_seed(9)
-	u.check(JK.prologue_years(menu.schema_config) == 5, "O2: left alone, the journey opens on five years of history", JK.prologue_years(menu.schema_config))
+	u.check(JK.prologue_years(menu.schema_config) == 100 and JK.DEFAULT_PROLOGUE_YEARS == 100, "O2: left alone, the journey opens on a hundred years of history", JK.prologue_years(menu.schema_config))
 	var p0 := menu.prepare_spawn_picker()
 	var y0 := int(menu.watch_mode.ch.get_year())
 	menu.schema_config.set_knob("history.epoch_years", 12)
 	var p1 := menu.prepare_spawn_picker()
 	var y1 := int(menu.watch_mode.ch.get_year())
-	u.check(y0 == 5 and y1 == 12, "O2+O3: set to 12, the journey's Chronicle is grown again and opens twelve years on", [y0, y1, p0.get("error", ""), p1.get("error", "")])
+	u.check(y0 == 100 and y1 == 12, "O2+O3: set to 12, the journey's Chronicle is grown again and opens twelve years on", [y0, y1, p0.get("error", ""), p1.get("error", "")])
 	var h1 := String(menu.watch_mode.ch.state_hash())
 	menu.schema_config.set_knob("settlement.density", 1.6)
 	menu.prepare_spawn_picker()
 	u.check(String(menu.watch_mode.ch.state_hash()) != h1 and JK.watch_world_stale(menu.watch_mode, menu.schema_config) == false,
 		"O3: a rule changed after the history was grown grows it again", "")
-	menu.schema_config.set_knob("history.epoch_years", 100)
+	menu.schema_config.set_knob("history.epoch_years", 5)
 	menu.prepare_spawn_picker()
-	u.check(int(menu.watch_mode.ch.get_year()) == 100 and JK.prologue_years(menu.schema_config) == 100,
-		"O2: set to 100 (the schema's own default), the journey opens a hundred years on", menu.watch_mode.ch.get_year())
+	u.check(int(menu.watch_mode.ch.get_year()) == 5 and JK.prologue_years(menu.schema_config) == 5,
+		"O2: set to 5, the journey opens five years on", menu.watch_mode.ch.get_year())
 	menu.schema_config.set_knob("history.epoch_years", JK.DEFAULT_PROLOGUE_YEARS)
-	u.check(not menu.schema_config.build_chronicle_sets().has("history.epoch_years") and JK.prologue_years(menu.schema_config) == 5,
-		"O2: set back to 5, the Chronicle is handed no epoch_years, as for an untouched journey", menu.schema_config.build_chronicle_sets())
+	u.check(not menu.schema_config.build_chronicle_sets().has("history.epoch_years") and JK.prologue_years(menu.schema_config) == 100,
+		"O2: set back to a hundred, the Chronicle is handed no epoch_years, as for an untouched journey", menu.schema_config.build_chronicle_sets())
 	menu.select_preset("frontier_colonies")
 	u.check(JK.prologue_years(menu.schema_config) == 40, "O2: a preset's history (Frontier Colonies: 40 years) is honoured", JK.prologue_years(menu.schema_config))
 	var launch := menu.launch_new_world()

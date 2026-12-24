@@ -148,9 +148,15 @@ func hub_ctx() -> Dictionary:
 		"political_actions": session.hub_political,  # P5: the Council page's verbs (rank-gated, council_seat)
 		"notables_sim": session.hub_notables,
 		"market_state": market_state(),
+		"skill_trees": skill_trees,           # cloud SK: the Character page's attribute points and perk choices
 		"realm_treasury": realm_treasury,     # the Treasury & Council page's badge: the vault a ruler commands
 		"enable_m7_tabs": true,
 	}
+
+
+## The skill trees' screen model of the local player (cloud SK), for the Character page.
+func skill_trees() -> SkillTreeModel:
+	return SkillTreeModel.new(session, _slot()) if session != null else null
 
 
 ## The realm treasury the local slot commands: {realm, treasury, tax} when its person rules the realm they are sworn
@@ -356,6 +362,9 @@ func after_world_ready() -> void:
 		ValleyGroundedProps.of(host).build(host.get("world") as ValleyWorld)  # props lane: grounded props for Q5
 	LoadTrace.add("economy.grounded_props", lt)
 	lt = Time.get_ticks_usec()
+	ValleyLife.of(host).loaded(host)       # cloud WE: what the life providers held of the journey before
+	ValleyWeIce.of(host).on_loaded()
+	ValleyWeRoads.of(host).on_loaded()
 	if ThemeTown.runs("mounts"):
 		ValleyMounts.of(host).build(host.get("world") as ValleyWorld)  # prod-mount: the stable, the horse, riding
 	LoadTrace.add("economy.mounts", lt)
@@ -842,7 +851,9 @@ func apply_restored() -> Dictionary:
 			(ws as ValleyWildernessSites).import_state_dict(sh["wilderness_sites_state"])
 		var st: Variant = host.get("activity_stations")
 		if sh.get("activity_stations_state") is Dictionary and not (sh["activity_stations_state"] as Dictionary).is_empty() and st is ValleyActivityStations:
-			(st as ValleyActivityStations).import_state_dict(sh["activity_stations_state"])
+			var took := (st as ValleyActivityStations).import_state_dict(sh["activity_stations_state"])
+			if not bool(took.get("ok", false)):
+				push_warning("the stations' state was not taken back: %s" % String(took.get("error", "")))
 		if sh.get("caravans_state") is Dictionary and caravans != null:
 			caravans.import_state_dict(sh["caravans_state"])
 		var lc: Variant = host.get("living_clock")

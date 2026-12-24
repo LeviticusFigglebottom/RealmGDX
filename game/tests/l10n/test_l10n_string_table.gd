@@ -134,7 +134,7 @@ func _run_sync_gates() -> void:
 		"screens=%d/12 missing=%s" % [expected_screens.size() - missing_screens.size(), str(missing_screens)]
 	)
 
-	# G05: All 45 client_prefs.json setting labels + 8 group headings covered under prefs.*
+	# G05: All 46 client_prefs.json setting labels + 8 group headings covered under prefs.*
 	var prefs_v: Variant = DataRoot.load_json("config/client_prefs.json")
 	var missing_prefs: Array[String] = []
 	var prefs_checked := 0
@@ -154,9 +154,9 @@ func _run_sync_gates() -> void:
 				if not _l10n.has_key(pk, "en"):
 					missing_prefs.append(pk)
 	_gate(
-		"G05_all_45_client_prefs_covered",
-		prefs_checked == 45 and groups_checked == 8 and missing_prefs.is_empty(),
-		"prefs=%d/45 groups=%d/8 missing=%s" % [prefs_checked, groups_checked, str(missing_prefs)]
+		"G05_all_46_client_prefs_covered",
+		prefs_checked == 46 and groups_checked == 8 and missing_prefs.is_empty(),
+		"prefs=%d/46 groups=%d/8 missing=%s" % [prefs_checked, groups_checked, str(missing_prefs)]
 	)
 
 	# G06: ui_pseudo.json loads cleanly with identical key count

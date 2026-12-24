@@ -46,6 +46,7 @@ func ensure_density() -> Object:
 	density = _DensityDirector.new(null, maxi(1, int(session.get(&"world_seed"))))
 	_JourneyKnobs.apply_director(density, _JourneyKnobs.overrides_of(session))   # the journey's quest knobs (c-config)
 	density.sync_valley_from_chronicle(session.chronicle, 5)
+	density.kind_lean = TownWorld.board_lean(TownWorld.of_session(session))   # cloud PR: this world's own troubles
 	if session.get(&"notice_feed") != null:
 		density.attach_notice_feed(session.notice_feed)
 	return density
@@ -75,6 +76,7 @@ func on_sync(q_sync: Dictionary) -> void:
 		_density_joined.clear()
 	ensure_density()
 	if density != null:
+		density.kind_lean = TownWorld.board_lean(TownWorld.of_session(session))
 		for slot: int in session.quest_log.slot_ids():
 			_ensure_density_slot(slot)
 		var guard := 0
@@ -159,6 +161,12 @@ static func clock_text(q: Dictionary) -> String:
 	var stage_words := {"simmer": ScreenWords.w("valley.quest_board.it_simmers"), "boil": ScreenWords.w("valley.quest_board.it_is_coming_to_the_boil"), "crisis": ScreenWords.w("valley.quest_board.it_is_at_crisis"),
 		"due": ScreenWords.w("valley.quest_board.it_falls_due"), "strike": ScreenWords.w("valley.quest_board.it_has_struck")}
 	var left := ScreenWords.w("valley.quest_board.less_than_a_day_left") if days <= 0 else (ScreenWords.w("valley.quest_board.n_1_day_left") if days == 1 else ScreenWords.w("valley.quest_board.days_left", {"days": days}))
+	# A recurring threat (raids) that has struck starts a new term: say so, or the days seem to run backwards (QA WORLDS_1).
+	var struck := int(c.get("strikes", 0))
+	if struck > 0 and stage != "strike":
+		var times := ScreenWords.w("valley.quest_board.once") if struck == 1 else (ScreenWords.w("valley.quest_board.twice") if struck == 2 else ScreenWords.w("valley.quest_board.so_many_times", {"n": struck}))
+		var term := ScreenWords.w("valley.quest_board.less_than_a_day") if days <= 0 else (ScreenWords.w("valley.quest_board.one_day") if days == 1 else ScreenWords.w("valley.quest_board.so_many_days", {"n": days}))
+		return ScreenWords.w("valley.quest_board.it_has_struck_before", {"times": times, "term": term})
 	return "%s; %s" % [left, String(stage_words.get(stage, stage))]
 
 
@@ -238,6 +246,20 @@ func accept(slot: int, quest_id: String) -> Dictionary:
 		r2["source"] = "m5"
 		return r2
 	return {"ok": false, "error": "no such notice", "quest_id": quest_id}
+
+
+## The work `giver` (a cast key) alone gives and asks `slot` for now, as a notice row with their own words (`ask`), {} when
+## none. It never stands in `notices`: only a talk with them has it (ValleyErrands, giver_work.json).
+func own_work(slot: int, giver: String) -> Dictionary:
+	if session == null:
+		return {}
+	var q := errand_book().offer_of(slot, giver)
+	if q.is_empty():
+		return {}
+	var n := _notice(q, "errand", false, int(session.active_settlement_id))
+	n["ask"] = n["offer"]
+	n["clock"] = ValleyErrands.giver_word("days").replace("{n}", str(int(n["days_remaining"])))
+	return n
 
 
 ## Hands an accepted errand in at the board (its goal in the player's pack): the reward is paid and the journal

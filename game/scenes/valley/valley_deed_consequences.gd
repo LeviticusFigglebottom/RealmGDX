@@ -18,6 +18,7 @@ extends RefCounted
 ## `LIFT_DAYS` days of the town's demand (chronicle/src/players.cpp DEED_DELIVER_GOODS: stock * 30 >= demand * 8).
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
+const OldDeeds := preload("res://people/old_deeds.gd")
 const UNITS_PER_MEASURE := 400
 const LIFT_DAYS := 8
 const DAYS_PER_MONTH := 30
@@ -158,7 +159,7 @@ static func effects_now(session: Object, d: Dictionary, slot: int = 0) -> Array[
 	var gb := int(b.get("grain_cp", 0))
 	var ga := int(a.get("grain_cp", 0))
 	var gn := int(now.get("grain_cp", 0))
-	if kind == "kill_bandit_captain" and gb == ga:
+	if kind in ["kill_bandit_captain", "clear_lair"] and gb == ga:
 		pass  # the captain's death moves no price within a session (safety feeds the caravans): no price line
 	elif gb != ga:
 		out.append({"surface": "prices", "text": ScreenWords.w("valley.deed_consequences.grain_on_s_board_went_from_to_a", {"town": town, "cp": _cp(gb), "cp2": _cp(ga), "grain_band": String(a.get("grain_band", "")), "cp3": _cp(gn)})})
@@ -186,6 +187,9 @@ static func effects_now(session: Object, d: Dictionary, slot: int = 0) -> Array[
 				out.append({"surface": "road", "text": ScreenWords.w("valley.deed_consequences.the_raid_threat_on_is_ended_the", {"town": town})})
 			else:
 				out.append({"surface": "road", "text": ScreenWords.w("valley.deed_consequences.the_watch_counts_the_crag_road")})
+		"clear_lair":
+			out.append({"surface": "road", "text": ("Nobody asks for help against the beasts round %s any more." if bool(b.get("threat", false)) and not bool(a.get("threat", false))
+				else "The herds of %s go out to grass again.") % town})
 	var heard := heard_count(session, slot, int(c.get("people_event", 0)))
 	if heard > 0:
 		out.append({"surface": "talk", "text": ScreenWords.w("valley.deed_consequences.in_heard_of_it", {"heard": int(heard), "heard2": "person" if heard == 1 else "people", "town": town, "heard3": "has" if heard == 1 else "have"})})
@@ -248,6 +252,8 @@ static func talk_line(session: Object, slot: int, knows: bool) -> String:
 		return ""
 	var c: Dictionary = d.consequences
 	var b: Dictionary = c.get("before", {})
+	if int(session.chronicle.call(&"get_tick")) - int(b.get("tick", 0)) >= OldDeeds.OLD_TICKS:
+		return ""          # cloud PR: after a year it is no news; OldDeeds.tale tells it
 	var a: Dictionary = c.get("after", {})
 	var sid := int(d.get("settlement_id", 0))
 	var now := snapshot(session, sid)

@@ -34,6 +34,7 @@ var _fence_rig: Node3D = null
 var _fence_anim: RefCounted = null
 var _fence_look: RefCounted = null
 var _t := 0.0
+var last_spec: Dictionary = {}  # tests: the last card shown
 var last_line := ""            # tests: the last thing the law said to the player
 var last_wait: Dictionary = {}  # tests: the last wait in the alley (from minute, minutes advanced)
 
@@ -132,6 +133,8 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	if lw.serving(slot):
 		# In the cell only the cell answers the key.
 		return [{"id": "law:cell", "pos": Vector3(pl.cell.x, pos.y, pl.cell.z), "reach": CELL_REACH_M, "fixed": true, "what": "cell"}]
+	if lw.owed_hours(slot) > 0 and _flat(pl.cell_door, pos) <= 6.0:       # cloud SK magic: back of his own will
+		out.append({"id": "law:back", "pos": Vector3(pl.cell_door.x, pos.y, pl.cell_door.z), "reach": COURT_REACH_M, "fixed": true, "what": "back"})
 	for k: String in ["court", "fence"]:
 		var at: Vector3 = pl[k]
 		if _flat(at, pos) <= 6.0:
@@ -148,6 +151,8 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 			return ScreenWords.raw("valley.law_life.call_the_guard_at_the_lock_up")   # lane N cards (review item 30): say what E does
 		"court":
 			return ScreenWords.raw("valley.law_life.go_before_the_assize")
+		"back":
+			return "[@interact] " + PrisonBars.word("back_prompt")
 		"fence":
 			return ScreenWords.raw("valley.law_life.speak_to_the_hooded_man") if fence_here(lv) else ScreenWords.raw("valley.law_life.look_down_the_alley")
 		"drop":
@@ -161,6 +166,8 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 			open_cell(lv)
 		"court":
 			open_court(lv)
+		"back":
+			_present(lv, "back", PrisonBars.back_card(law(lv).owed_hours(int(lv.get(&"local_slot")))))
 		"fence":
 			open_fence(lv)
 		"drop":
@@ -186,6 +193,7 @@ func _ensure_card(lv: Node) -> void:
 
 func _present(lv: Node, kind: String, spec: Dictionary) -> Dictionary:
 	_card_kind = kind
+	last_spec = spec
 	_ensure_card(lv)
 	spec["show_hints"] = true
 	if not spec.has("realm_material"):
@@ -226,13 +234,15 @@ func open_cell(lv: Node) -> Dictionary:
 	var held_n := lw.held_count(slot)
 	for g: Variant in held.keys():
 		held_n += int(held[g])
-	return _present(lv, "cell", {"title": ScreenWords.w("valley.law_life.the_lock_up"), "subtitle": ScreenWords.w("valley.law_life.the_road_watchs_checkpoint"),
+	var spec := {"title": ScreenWords.w("valley.law_life.the_lock_up"), "subtitle": ScreenWords.w("valley.law_life.the_road_watchs_checkpoint"),
 		"body": ScreenWords.w("valley.law_life.stout_posts_and_a_barred_gate_a", {"reason": String(sn.get("reason", ScreenWords.w("valley.law_life.locked_up")))}),
 		"facts": [{"k": ScreenWords.w("valley.law_life.time_left"), "v": _hours(left)}, {"k": ScreenWords.w("valley.law_life.held_by_the_watch"), "v": ScreenWords.w("valley.law_life.from_your_pack", {"count": VoiceWords.count(held_n, "thing")})}],
 		"choices": [
 			{"id": "wait_hour", "text": ScreenWords.w("valley.law_life.wait_an_hour"), "enabled": left > 0, "hint": ScreenWords.w("valley.law_life.the_day_goes_on_outside_the")},
 			{"id": "wait_out", "text": ScreenWords.w("valley.law_life.sit_out_the_rest", {"hours": _hours(left)}), "enabled": left > 0, "hint": ScreenWords.w("valley.law_life.sleep_on_the_straw_until_the")},
-		]})
+		]}
+	PrisonBars.on_cell_card(lv, slot, spec)           # cloud SK magic: a prisoner who knows rot
+	return _present(lv, "cell", spec)
 
 
 func open_court(lv: Node) -> Dictionary:
@@ -260,10 +270,15 @@ func open_court(lv: Node) -> Dictionary:
 		var kinds: Array = charges.map(func(c: Dictionary) -> String: return "%s (%d)" % [ValleyLaw._crime_word(String(c.kind), String(c.get("subtype", ""))), int(c.bounty)])
 		facts.append({"k": ScreenWords.w("valley.law_life.charges"), "v": ", ".join(kinds)})
 		facts.append({"k": ScreenWords.w("valley.law_life.witnesses"), "v": ScreenWords.w("valley.law_life.saw_it_heard_it_said", {"saw": int(saw), "wit": int(wit.size() - saw)})})
+		var quiet := lw.silent_witnesses(slot)
+		if quiet > 0:
+			facts.append({"k": "Will not speak", "v": "%s who know%s" % [VoiceWords.count(quiet, "other"), "s" if quiet == 1 else ""]})
 		choices += [
 			{"id": "plead_guilty", "text": ScreenWords.w("valley.law_life.plead_guilty"), "enabled": true, "hint": ScreenWords.w("valley.law_life.the_court_is_gentler_with_the")},
 			{"id": "plead_not_guilty", "text": ScreenWords.w("valley.law_life.plead_not_guilty"), "enabled": true, "hint": ScreenWords.w("valley.law_life.the_witnesses_are_heard_if_they")},
 		]
+		choices.append_array(ValleyHuntingLaw.of(lv).court_rows(lv, slot))   # cloud WE: the village was hungry
+	MagicLaw.on_court_card(lv, slot, facts, choices)   # cloud SK magic: the casting licence
 	return _present(lv, "court", {"title": ScreenWords.w("valley.law_life.the_assize"), "subtitle": ScreenWords.w("valley.law_life.s_court", {"session": String(lv.get(&"session").call(&"settlement_name"))}), "body": body, "facts": facts,
 		"choices": choices, "realm_material": "manuscript"})
 
@@ -311,6 +326,8 @@ func open_fence(lv: Node) -> Dictionary:
 		var can := lw.purse(slot) >= int(lq.fee)
 		choices.append({"id": "launder", "text": ScreenWords.w("valley.law_life.have_him_take_the_mark_off_one", {"money": VoiceWords.money(int(lq.fee))}), "enabled": can,
 			"hint": (ScreenWords.w("valley.law_life.he_needs_then_an_honest_stall", {"hours": _hours(int(lq.minutes))})) if can else ScreenWords.w("valley.law_life.you_have", {"money": VoiceWords.money(lw.purse(slot))})})
+	choices.append_array(ValleyHorseDealings.of(lv).fence_rows(lv, slot))   # cloud WE: a horse that is not his
+	choices.append_array(ValleyHuntingLaw.of(lv).quiet_rows(lv, slot))      # cloud WE: game nobody asks about
 	if not owned:
 		choices.append({"id": "buy_disguise", "text": ScreenWords.w("valley.law_life.buy_a_hood_and_coat", {"money": VoiceWords.money(ValleyLaw.DISGUISE_PRICE_CP)}), "enabled": true,
 			"hint": ScreenWords.w("valley.law_life.in_it_nobody_farther_than_an")})
@@ -347,22 +364,41 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 	var kind := _card_kind
 	close_card()
 	match kind:
+		"back":
+			if bool(lw.give_up(slot).get("ok", false)):
+				_place_in_cell(lv)
 		"cell":
+			if id == PrisonBars.CHOICE:
+				var pb := PrisonBars.lay(lv, slot)
+				_say(lv, String(pb.line))
+				if bool(pb.out):
+					_leave_by_bars(lv)
+				elif lw.serving(slot) and lw.minutes_left(slot) > 0:
+					open_cell(lv)
+				return
 			var lm := lw.minutes_left(slot)
 			pass_hours(lv, 60 if id == "wait_hour" else int(ceil(float(lm) / 60.0)) * 60, func() -> void:
 				if id == "wait_hour" and lw.serving(slot) and lw.minutes_left(slot) > 0:
 					_say(lv, ScreenWords.w("valley.law_life.an_hour_passes_left", {"hours": _hours(lw.minutes_left(slot))}))
 				_check_release(lv, id == "wait_out"))      # sat out: the sentence is over (no stale "hours left")
 		"court":
+			if id == "buy_licence":        # cloud SK magic
+				_say(lv, String(MagicLaw.buy_licence(lv, slot)["line"]))
+				return
 			if id == "pay_posted":
 				var pl := String(lw.pay_posted(slot).get("line", ""))
 				_say(lv, pl)
 				open_verdict(lv, ScreenWords.w("valley.law_life.the_clerks_roll"), pl, false)
 				return
+			if id == "plead_hunger":
+				var hl := ValleyHuntingLaw.of(lv).plead_hunger(lv, slot)      # cloud WE
+				_say(lv, hl)
+				open_verdict(lv, "The verdict", hl, false)
+				return
 			var r := lw.stand_trial(slot, id == "plead_guilty")
 			_say(lv, String(r.get("line", "")))
 			var held := bool(r.get("ok", false)) and lw.serving(slot)
-			var jailed := held and String(r.get("verdict", "")) != "stocks_pillory"
+			var jailed := held and (String(r.get("verdict", "")) != "stocks_pillory" or int(lw.sentence(slot).get("hours", 0)) > ValleyLaw.STOCKS_H)
 			if jailed:
 				_place_in_cell(lv)
 			elif held:
@@ -401,6 +437,11 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 					r2 = lw.take_job(slot)
 				"collect_job":
 					r2 = lw.collect_job(slot)
+				"we_game":
+					r2 = ValleyHuntingLaw.of(lv).sell_quietly(lv, slot)
+				_:
+					if id.begins_with("horse_sell:"):
+						r2 = ValleyHorseDealings.of(lv).fence_sell(lv, slot, id.trim_prefix("horse_sell:"))
 			_say(lv, String(r2.get("line", "")))
 
 
@@ -454,6 +495,15 @@ func _place_in_cell(lv: Node) -> void:
 	(a as Object).set(&"velocity", Vector3.ZERO)
 
 
+## Out through the gap: beside the gate, on the ground a freed man is set down on.
+func _leave_by_bars(lv: Node) -> void:
+	var pl := places(lv)
+	var a: Variant = lv.get(&"player_actor")
+	if a is Node3D and not pl.is_empty():
+		(lv.get(&"world") as Object).call(&"teleport_player", a, (pl.cell_door as Vector3) + Vector3(0.0, 0.1, 0.0))
+		(a as Object).set(&"velocity", Vector3.ZERO)
+
+
 func _check_release(lv: Node, force := false) -> void:
 	var lw := law(lv)
 	var slot := int(lv.get(&"local_slot"))
@@ -487,7 +537,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		var a: Variant = lv.get(&"player_actor")
 		var pl := places(lv)
 		if a is Node3D and not pl.is_empty() and _flat((a as Node3D).global_position, pl.cell) > CELL_R:
-			_place_in_cell(lv)     # the gate is locked (escaping is a follow-up)
+			_place_in_cell(lv)     # the gate is locked (the way out before the time: rot on the bars, PrisonBars)
 		if lw.minutes_left(slot) <= 0:
 			_check_release(lv)
 	_draw(lv, dt)
@@ -499,12 +549,12 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		var pr: Object = lv.call(&"_deeds_presenter") if lv.has_method(&"_deeds_presenter") else null
 		var body: Variant = lv.get(&"player_actor")
 		if pr != null and body is Node3D:
-			var saw := lw.watch_blaze(slot, TICK_S, (body as Node3D).global_position, pr.call(&"observers"), Callable(pr, &"_los"))
+			var saw := lw.watch_blaze(slot, TICK_S, (body as Node3D).global_position, pr.call(&"observers", true), Callable(pr, &"_los"))
 			if not saw.is_empty():
 				_say(lv, ScreenWords.w("valley.law_life.sees_you_by_the_light_of_the", {"lw": String(lw.store().call(&"first_name", int(saw[0])))}))
+	lw.decay(slot)                 # first: a crime that comes out after days away does not wear off for the days before it did
 	lw.charge_known_live(slot)
 	lw.sync_warrant(slot)
-	lw.decay(slot)
 
 
 # ------------------------------------------------------------------ bodies (with a display only)
@@ -523,6 +573,7 @@ func _draw(lv: Node, dt: float) -> void:
 		if StandIns.shown():                                   # the clerk of the assize waits by the stone
 			var clerk := StandIns.make(lv, "AssizeClerk")
 			clerk.person("clerk", {"role": &"official", "wealth": &"wealthy", "sex": &"m"}, pl.court as Vector3, StandIns.yaw_to(pl.court, Vector3((pl.court as Vector3).x, 0.0, 0.0)), &"idle_look", &"ledger")
+	PrisonBars.draw_marks(lv, _props, places(lv))         # cloud SK magic: the bars that rot has eaten lie before the gate
 	var here := fence_here(lv)
 	if here and (_fence_rig == null or not is_instance_valid(_fence_rig)):
 		_build_fence(lv)

@@ -356,7 +356,7 @@ func _region_on() -> void:
 		for pid: String in spots:
 			var pw := sd._stand_world(lslot, (spots[pid] as Dictionary).pos as Vector3i)
 			offered += int(String(sd.nearest_use(lslot, pw).get("kind", "")) == "point")
-			var in_fight := sd.nearest_use(lslot, pw, true)
+			var in_fight := sd.nearest_use(lslot, pw, 0, true)
 			quiet += int(String(in_fight.get("kind", "")) in ["", "b", "link"] or ValleyKeyGate.fight_keeps_point(String(in_fight.id), spots.get(String(in_fight.id), {})))
 		_ok(quiet == spots.size() and offered > 0 and String(sd.nearest_use(lslot, lv.player_actor.global_position, true).get("kind", "")) == "link",
 			"SM12 in a fight the level offers only doors, gates and ways (%d places, %d offer something in peace), and the stair" % [quiet, offered])
@@ -439,6 +439,14 @@ func _region_on() -> void:
 		var took := Time.get_ticks_msec() - t0
 		_ok(ready and bool(r.ok) and int(r.level) == next, "SM14 the level behind the stair was built ahead of him; going down took %d ms on the main thread" % took)
 		sd.take_link(lslot, by)
+		# SM15: whoever was carried out from a lower level finds the first one behind the mouth again
+		vw.site_dungeon_slot(lslot, 1)
+		var deep := int(sd.state(lslot).level)
+		vw.ensure_dungeon(lslot)
+		var stays := int(sd.state(lslot).level)          # planted: with nobody told that he left, it is the deep one still
+		sd.left(lslot)
+		vw.ensure_dungeon(lslot)
+		_ok(deep > 0 and stays == deep and int(sd.state(lslot).level) == 0, "SM15 left on level %d, the mouth leads to level %d (planted, not told: %d)" % [deep, int(sd.state(lslot).level), stays])
 
 	# SM13: a save from before a level changed its shape: where he stood there is rock now, so he stands at its entrance;
 	# where there is still floor he stays (the barrow's slot and a site's)

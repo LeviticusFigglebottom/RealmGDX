@@ -492,6 +492,12 @@ func _stall(i: int) -> bool:
 	_note("stall %d: %.1f m left, prompt '%s' cap '%s'" % [i, left, v.interact_prompt(), _prompt_cap()])
 	await _tap(JOY_BUTTON_X)
 	await _frames(6)
+	var talk := ValleyTalk.of(v)
+	for _i in 4:                                    # somebody stands at the stall and answers first: he takes his leave
+		if not talk.is_open():
+			break
+		await _tap(JOY_BUTTON_B)
+		await _frames(4)
 	return _card() != null
 
 

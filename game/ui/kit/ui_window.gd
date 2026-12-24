@@ -347,6 +347,13 @@ func cycle_tab(dir: int) -> void:
 	select_tab(ids[i], true)
 
 
+## Another largest size, without dressing the window anew.
+func resize_to(p_max: Vector2) -> void:
+	if p_max != max_size:
+		max_size = p_max
+		_layout()
+
+
 func set_scrim_alpha(a: float) -> void:
 	scrim_alpha = a
 	_apply_theme()
@@ -374,9 +381,11 @@ func _layout() -> void:
 	if dock == DOCK_RIGHT_OF:
 		area = Rect2(safe.position.x + dock_reserve, safe.position.y, safe.size.x - dock_reserve, safe.size.y)
 	var sz := Vector2(minf(max_size.x, area.size.x), minf(max_size.y, area.size.y))
+	# A page's wrapped texts ask for a great height until they have their width, and a Control set smaller than it asks
+	# keeps the larger size: laid out again when the wish changes, or the window stays taller than the screen.
+	if not panel.minimum_size_changed.is_connected(_queue_layout):
+		panel.minimum_size_changed.connect(_queue_layout)
 	if fit_height:
-		if not panel.minimum_size_changed.is_connected(_queue_layout):
-			panel.minimum_size_changed.connect(_queue_layout)
 		sz.y = minf(sz.y, ceilf(panel.get_combined_minimum_size().y))
 	var pos := area.position + (area.size - sz) * 0.5
 	# On a screen wider than 16:9 a docked window stands at the edge of the middle frame, beside the HUD, not at the far

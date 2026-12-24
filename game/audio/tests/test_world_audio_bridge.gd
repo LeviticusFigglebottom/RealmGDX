@@ -185,6 +185,14 @@ func _test_rig_actor_combat_and_movement() -> void:
 	_check(steps.size() >= 1 and _all_receipts_non_silent(steps), "actor.footsteps_grass_non_silent", "count=%d" % steps.size())
 	_check(jumps.size() == 1 and _all_receipts_non_silent(jumps), "actor.jump_non_silent", "count=%d" % jumps.size())
 	_check(lands.size() >= 1 and _all_receipts_non_silent(lands), "actor.land_grass_non_silent", "count=%d" % lands.size())
+	# Set down by a scene a few centimetres over the floor he has not landed; the same with a fall under it (planted) is heard.
+	bridge.clear_event_log()
+	a.landing_impact = 0.065
+	a.noise.emit(&"land", a.global_position)
+	_check(bridge.event_log().is_empty(), "actor.set_down_is_silent")
+	a.landing_impact = 0.3
+	a.noise.emit(&"land", a.global_position)
+	_check(bridge.event_log().size() == 1, "actor.a_fall_is_heard", "count=%d" % bridge.event_log().size())
 	_rec("actor_steps_cue", String(steps[0]["resolved_name"]) if not steps.is_empty() else "none")
 
 	# 1B. Live RigActor BLADE swing -> hit_flesh + actor_humanoid_hurt (zero double-trigger!)

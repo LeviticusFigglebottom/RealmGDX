@@ -107,9 +107,19 @@ BANDS = {
     # GLUT_RATIO of the good's base, and at most this share of towns hold tools at the floor (<= FLOOR_RATIO).
     "max_glut_share": 0.5,
     "max_tool_floor_share": 0.5,
+    # The ceiling (owner's PC lead, 2026-12-22): up to year 10, while a journey opens, at most two prices in five stand at
+    # the ceiling; from year 100 at most a quarter, and no good stands there in more than half the towns.
+    "max_opening_ceiling_share": 0.4,
+    "max_ceiling_share": 0.25,
+    "max_good_ceiling_share": 0.5,
 }
 GLUT_RATIO = 0.6
 FLOOR_RATIO = 0.3
+# The ceiling, the floor's other side: the share of (town, good) prices at or over CEILING_RATIO of the good's base
+# (economy.price_band's ceiling is 4x), and per good the share of towns there. A want the whole world shares moves no
+# caravan and makes every town alike. The opening years, in which a journey begins, are looked at too (OPENING).
+CEILING_RATIO = 3.7
+OPENING = [2, 6]              # years looked at for the ceiling only, besides the checkpoints
 # A preset whose premise is a dominant realm (an old empire's first century) starts the convergence bands later.
 CONVERGENCE_FROM = {"old_empire": 200}
 
@@ -140,6 +150,7 @@ def run_cli(cli: str, root: str, preset: str, seed: int, years: int, probe: str 
     out = cp.stdout
     rec = {"pop": 0, "events": 0, "wars": 0, "fallen": 0, "successions": 0, "realms": {}, "rulers": {}, "decades": {}}
     pairs = glut = towns_tools = floor_tools = 0
+    dear: dict = {}
     for ln in out.splitlines():
         dm = _RE_DECADE.match(ln)
         if dm:
@@ -155,6 +166,9 @@ def run_cli(cli: str, root: str, preset: str, seed: int, years: int, probe: str 
             ratio = float(pm[3]) / max(1e-9, float(pm[2]))
             pairs += 1
             glut += ratio < GLUT_RATIO
+            d = dear.setdefault(pm[1], [0, 0])
+            d[0] += ratio >= CEILING_RATIO
+            d[1] += 1
             if pm[1] == "tools_weapons":
                 towns_tools += 1
                 floor_tools += ratio <= FLOOR_RATIO
@@ -172,6 +186,8 @@ def run_cli(cli: str, root: str, preset: str, seed: int, years: int, probe: str 
             rec["realms"][r[1].strip()] = int(r[2])
             rec["rulers"][r[1].strip()] = r[4]
     rec["glut_share"] = glut / pairs if pairs else 0.0
+    rec["ceiling_share"] = sum(d[0] for d in dear.values()) / pairs if pairs else 0.0
+    rec["ceiling_by_good"] = {g: d[0] / d[1] for g, d in dear.items()}
     rec["tool_floor_share"] = floor_tools / towns_tools if towns_tools else 0.0
     return rec
 
@@ -308,6 +324,34 @@ def rise_and_fall(report: dict, presets: list, cps: list) -> list:
     return out
 
 
+def ceiling_checks(year: int, share: float, by_good: dict) -> list:
+    """[(band, held)] for one run's prices at the ceiling at `year`."""
+    if year <= 10:
+        return [("opening_ceiling", share <= BANDS["max_opening_ceiling_share"])]
+    if year < 100:
+        return []
+    return [("market_ceiling", share <= BANDS["max_ceiling_share"]),
+            ("good_at_ceiling", max(by_good.values(), default=0.0) <= BANDS["max_good_ceiling_share"])]
+
+
+def ceiling(report: dict, presets: list, cps: list) -> list:
+    """The ceiling table: prices at or over CEILING_RATIO of the base, against the bands of ceiling_checks."""
+    goods = sorted({g for p in presets for r in report[p] for g in r.get("ceiling_by_good", {})})
+    out = ["", "## The ceiling", "",
+           "Share of all (town, good) prices at %.1f times the good's base or more (the ceiling is economy.price_band), median and worst seed; then, for each good, the share of towns there (mean over seeds). Bands: at most %.2f up to year 10, %.2f from year 100, and no good in more than %.2f of the towns from year 100." % (CEILING_RATIO, BANDS["max_opening_ceiling_share"], BANDS["max_ceiling_share"], BANDS["max_good_ceiling_share"]), "",
+           "| Preset | Year | At the ceiling (median / max) | Seeds over a band | " + " | ".join(goods) + " |",
+           "| --- | ---: | ---: | ---: |" + " ---: |" * len(goods)]
+    for p in presets:
+        for y in sorted({r["year"] for r in report[p]} | set(cps)):
+            ys = [r for r in report[p] if r["year"] == y and "ceiling_share" in r]
+            if not ys:
+                continue
+            med = statistics.median(r["ceiling_share"] for r in ys)
+            out.append("| `%s` | %d | %.2f / %.2f | %d | %s |" % (p, y, med, max(r["ceiling_share"] for r in ys), sum(1 for r in ys if not all(ok for _, ok in ceiling_checks(y, r["ceiling_share"], r["ceiling_by_good"]))),
+                       " | ".join("%.2f" % statistics.mean(r["ceiling_by_good"].get(g, 0.0) for r in ys) for g in goods)))
+    return out
+
+
 def render_json(path: str, out: str | None) -> int:
     """Re-renders the Rise and fall table from an earlier --json (rows from before 2026-12-21 lack the turns)."""
     with open(path, encoding="utf-8") as fh:
@@ -347,6 +391,7 @@ def main() -> int:
     jobs = []
     for p in presets:
         for s in seeds:
+            jobs += [(p, s, y, None) for y in OPENING if y not in cps]
             for y in cps:
                 jobs.append((p, s, y, None))
                 if y >= 50 and not a.no_probes:
@@ -358,12 +403,21 @@ def main() -> int:
         for f in concurrent.futures.as_completed(futs):
             res[futs[f]] = f.result()
     report: dict = {}
+    opening: dict = {}           # preset -> rows of the OPENING years (the ceiling only)
     misses: dict = {}
     for p in presets:
         rows = []
         miss = {}
         for s in seeds:
             base = {y: res[(p, s, y, None)] for y in cps}
+            for y in OPENING:
+                if y in cps:
+                    continue
+                r = res[(p, s, y, None)]
+                opening.setdefault(p, []).append({"seed": s, "year": y, "ceiling_share": r["ceiling_share"], "ceiling_by_good": r["ceiling_by_good"]})
+                for name, ok in ceiling_checks(y, r["ceiling_share"], r["ceiling_by_good"]):
+                    if not ok:
+                        miss.setdefault(name, set()).add(s)
             first_rate = None
             prev_y = 0
             prev = {"events": 0, "wars": 0, "fallen": 0, "successions": 0}
@@ -377,6 +431,7 @@ def main() -> int:
                 per_century = conflicts * 100.0 / max(1, y - prev_y)
                 row = {"seed": s, "year": y, "pop": r["pop"], **sh, "event_rate": rate, "conflicts_per_century": per_century,
                        "glut_share": r["glut_share"], "tool_floor_share": r["tool_floor_share"],
+                       "ceiling_share": r["ceiling_share"], "ceiling_by_good": r["ceiling_by_good"],
                        "wars": r["wars"], "fallen": r["fallen"], "successions": r["successions"], "turns": r.get("turns", {}),
                        "realm_sizes": dict(r["realms"])}
                 if y == cps[-1]:
@@ -411,6 +466,7 @@ def main() -> int:
                     checks.append(("realms", sh["realms"] >= BANDS["min_realms"]))
                     checks.append(("pop", r["pop"] >= BANDS["min_pop_ratio"] * max(1, base[cps[0]]["pop"])))
                     checks.append(("conflicts", per_century >= BANDS["min_conflicts_per_century"]))
+                checks += ceiling_checks(y, r["ceiling_share"], r["ceiling_by_good"])
                 if y > 50 and first_rate:
                     checks.append(("event_rate", rate >= BANDS["min_event_rate_ratio"] * first_rate))
                 for name, ok in checks:
@@ -477,6 +533,7 @@ def main() -> int:
                 ("%.2f / %.2f" % (statistics.median(bm), max(bm))) if bm else "-", ("%.2f / %.2f / %.2f" % (statistics.median(bp), statistics.median(be), statistics.median(bt))) if bp else "-",
                 statistics.median(r["glut_share"] for r in ys), max(r["glut_share"] for r in ys), statistics.median(r["tool_floor_share"] for r in ys),
                 _reach("player"), _reach("ruler"), _reach("claimant")))
+    lines += ceiling({p: opening.get(p, []) + report[p] for p in presets}, presets, cps)
     lines += rise_and_fall(report, presets, cps)
     lines += ["", "## Verdict", ""]
     bad = 0
@@ -494,7 +551,7 @@ def main() -> int:
             fh.write(txt)
     if a.json:
         with open(a.json, "w", encoding="utf-8", newline="\n") as fh:
-            json.dump({"bands": BANDS, "report": report, "misses": misses}, fh, indent=1)
+            json.dump({"bands": BANDS, "report": report, "opening": opening, "misses": misses}, fh, indent=1)
     return 1 if (a.strict and bad) else 0
 
 

@@ -274,6 +274,8 @@ func live_to_today(lv: Node) -> void:
 	var facts := world_facts(lv)
 	for id: String in wn.ids:
 		var ns := nest_state(lv, id)
+		if bool(wn.rec(id).get("history", false)):
+			_live_with_history(lv, id, ns, facts)
 		for ev: Dictionary in wn.advance(id, ns, d, facts):
 			if String(ev.get("kind", "")) == "resettled":
 				var line := WildPlaces.fill(String(wn.words().get("resettled", "")), {"name": String((wn.rec(id).get("words", {}) as Dictionary).get("name", id))})
@@ -282,6 +284,39 @@ func live_to_today(lv: Node) -> void:
 		_mirror_lair(lv, id, ns)
 	# looters come back: a battlefield cleared long enough ago is fresh again (WildPlaces.states_of reads it)
 	st.last_day = d
+
+
+## The living den nearest to this town in the Chronicle, {} when there is none (or the world has no dens: an older save).
+func history_den(lv: Node) -> Dictionary:
+	var s := _session(lv)
+	if s == null or s.chronicle == null:
+		return {}
+	var best := {}
+	for r_v: Variant in s.chronicle.call(&"get_sites", "lair"):
+		var r: Dictionary = r_v
+		if r.has("beasts") and int(r.get("near", 0)) == int(s.active_settlement_id) and int(r["beasts"]) > int(best.get("beasts", 0)):
+			best = r
+	return best
+
+
+## The nest that is the town's den in the history lives by it: a strong den there is a fuller nest here, and when the
+## town's men have emptied it, it is empty here, until beasts come back to it there (cloud PR).
+func _live_with_history(lv: Node, id: String, ns: Dictionary, facts: Dictionary) -> void:
+	var den := history_den(lv)
+	facts.erase("den")
+	if not den.is_empty():
+		ns["history_den"] = str(den["id"])
+		facts["den"] = int(den["beasts"])
+		return
+	if not ns.has("history_den"):
+		return                                              # no den was ever known here: the nest lives by itself
+	facts["den"] = 0
+	if String(ns["history_den"]) == "" or wn.is_cleared(ns):
+		return
+	ns["history_den"] = ""
+	clear_nest(lv, id, false)
+	var line := WildPlaces.fill(String(wn.words().get("cleared_by_town", "")), {"name": String((wn.rec(id).get("words", {}) as Dictionary).get("name", id))})
+	_rumour(lv, "wild_nest:%s:town:%d" % [id, today(lv)], line)
 
 
 func _mirror_lair(lv: Node, id: String, ns: Dictionary) -> void:
@@ -364,7 +399,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	return out
 
 
-func interact_prompt(_lv: Node, t: Dictionary) -> String:
+func interact_prompt(lv: Node, t: Dictionary) -> String:
 	var id := String(t.get("id", "")).trim_prefix(CAND)
 	var vt := vantage_by_id(id)
 	if not vt.is_empty():
@@ -374,7 +409,8 @@ func interact_prompt(_lv: Node, t: Dictionary) -> String:
 		return "[@interact] " + String((wp.places.get(String(p["poi"]), {}) as Dictionary).get("prompt", ""))
 	var r := wn.rec(id)
 	if not r.is_empty():
-		return "[@interact] " + String((r.get("words", {}) as Dictionary).get("prompt", ""))
+		var hl := ValleyHuntingLaw.of(lv)          # cloud WE: whose game it is, before he shoots
+		return "[@interact] " + String((r.get("words", {}) as Dictionary).get("prompt", "")) + (hl.prompt_tail(lv, id) if hl != null else "")
 	return ""
 
 
@@ -431,6 +467,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	_discover(lv)
 	_watch_wolves(lv)
 	_calm_pack(lv)
+	_send_pack(lv)
 	var rig: Variant = lv.get(&"atmosphere_rig")
 	if _markers is StandIns and is_instance_valid(_markers) and rig is AtmosphereRig and is_instance_valid(rig):
 		var h := (rig as AtmosphereRig).get_hour()
@@ -447,11 +484,13 @@ func _discover(lv: Node) -> void:
 		return
 	var found: Dictionary = st.slot(_slot(lv))["discovered"]
 	var keen := discover_m(lv) - DISCOVER_M      # cloud SK: the scout's eye sees a place from farther off
+	var we := WeWeatherLife.on(lv)
+	var air := we.eyes() if we != null else 1.0          # cloud WE: fog, rain and the dark shorten the player's sight too
 	for p: Dictionary in plan_list:
-		if not found.has(String(p["id"])) and bool(sees(lv, p["pos"], sight_m_of(String(p["id"])) + keen)["seen"]):
+		if not found.has(String(p["id"])) and bool(sees(lv, p["pos"], (sight_m_of(String(p["id"])) + keen) * air)["seen"]):
 			discover(lv, String(p["id"]))
 	for n: Dictionary in nest_list:                     # a nest or a ground is found the same way (QA: the den's wolves
-		if not found.has(String(n["id"])) and bool(sees(lv, n["pos"], sight_m_of(String(n["id"])))["seen"]):   # bit first)
+		if not found.has(String(n["id"])) and bool(sees(lv, n["pos"], maxf(sight_m_of(String(n["id"])) * air, reach_of(String(n["id"])) + 2.0))["seen"]):   # bit first)
 			discover(lv, String(n["id"]))
 
 
@@ -841,7 +880,11 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 		var hint := String(c.get("hint", ""))
 		if can_reveal and bool((c.get("effect", {}) as Dictionary).get("reveal", false)):
 			hint = (hint + " " + String(w.get("reveal_hint", ""))).strip_edges()
+		if String((c.get("effect", {}) as Dictionary).get("bless", "")) != "" and TownBlessing.had_now(lv):
+			hint = TownBlessing.word("refused")
 		choices.append({"id": String(c["id"]), "text": String(c["text"]), "hint": hint, "enabled": true})
+	if String(e.get("template", "")) == "shrine":          # cloud SK magic: a vigil teaches one school
+		choices = choices.slice(0, choices.size() - 1) + ValleyMagicLife.shrine_choices(lv) + choices.slice(choices.size() - 1)
 	return {"title": WildPlaces.cap(String(e.get("title", poi))), "subtitle": "" if String(e.get("title", poi)).to_lower().trim_prefix("the ") == String(wp.registry_row(poi).get("name", "")).to_lower() else String(wp.registry_row(poi).get("name", "")),
 		"body": String(e.get("line", "")), "facts": facts, "notice": notice, "choices": choices, "show_hints": true}
 
@@ -851,6 +894,9 @@ func _active_boons(lv: Node) -> Array[String]:
 	var st := store(lv)
 	var b: Dictionary = st.slot(_slot(lv))["boons"]
 	var d := today(lv)
+	var prayed := TownBlessing.line_now(lv)
+	if prayed != "":
+		out.append(prayed)
 	var ks := b.keys()
 	ks.sort()
 	for k: Variant in ks:
@@ -901,7 +947,9 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 	var type := String(_open.get("type", ""))
 	var id := String(_open.get("id", ""))
 	var res: Dictionary
-	if type == "place":
+	if choice_id.begins_with(ValleyMagicLife.VIGIL):       # cloud SK magic
+		res = ValleyMagicLife.keep_vigil(lv, choice_id)
+	elif type == "place":
 		res = _place_choice(lv, id, choice_id)
 	elif type == "ground":
 		res = _ground_choice(lv, id, choice_id)
@@ -951,6 +999,9 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 		if not bool(got.get("ok", false)):
 			r["text"] = String(r["text"]) + " " + String(w.get("no_pack", ""))
 	_heal(lv, float(r.get("heal", 0.0)) - float(r.get("hurt", 0.0)))
+	if String(r.get("bless", "")) != "":                 # a prayer's own gift, one a day at whichever shrine (cloud CT, TownBlessing)
+		r["blessing"] = TownBlessing.pray(lv, String(r["bless"]))
+		r["text"] = (String(r["text"]) + " " + String((r["blessing"] as Dictionary)["text"])).strip_edges()
 	if String(r.get("boon", "")) != "":
 		var b: Dictionary = st.slot(slot)["boons"]
 		b[String(r["boon"])] = maxi(int(b.get(String(r["boon"]), -1)), day + int(r.get("boon_days", 1)) - 1)
@@ -1186,6 +1237,9 @@ func _nest_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 		facts.append({"k": String(w.get("facts_season", "")), "v": String((w.get("season", {}) as Dictionary).get(season, season))})
 		facts.append({"k": String(w.get("facts_hour", "")), "v": _hour_word(hour(lv))})
 		facts.append({"k": String(w.get("facts_tracked", "")), "v": "yes" if int((slot_st["tracked"] as Dictionary).get(id, -1)) == day else "no"})
+		var wood_law := RealmLawLife.hunt_fact(lv, _slot(lv))      # cloud U laws: whose game it is
+		if not wood_law.is_empty():
+			facts.append(wood_law)
 		choices.append({"id": "stalk", "text": WildPlaces.fill(String(w.get("stalk", "")), vars), "hint": String(w.get("stalk_hint", "")), "enabled": true})
 		choices.append({"id": "track", "text": String(w.get("track", "")), "hint": String(w.get("track_hint", "")), "enabled": true})
 		if bool(wn.rec(id).get("snares", false)):
@@ -1201,8 +1255,11 @@ func _nest_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 			choices.append({"id": String(c[0]), "text": String(w.get(String(c[1]), "")), "hint": String(w.get(String(c[2]), "")) if String(c[2]) != "" else "", "enabled": true})
 	var title_key := "ground_title" if String(wn.rec(id)["kind"]) == "ground" else "nest_title"
 	var body_key := "ground_body" if String(wn.rec(id)["kind"]) == "ground" else "nest_body"
-	return {"title": WildPlaces.fill(String(w.get(title_key, "{Name}")), vars), "subtitle": "", "body": WildPlaces.fill(String(w.get(body_key, "{sign}")), vars),
+	var spec := {"title": WildPlaces.fill(String(w.get(title_key, "{Name}")), vars), "subtitle": "", "body": WildPlaces.fill(String(w.get(body_key, "{sign}")), vars),
 		"facts": facts, "notice": notice, "choices": choices, "show_hints": true}
+	if ValleyHuntingLaw.of(lv) != null:
+		ValleyHuntingLaw.of(lv).on_spec(lv, id, spec)        # cloud WE: the law of the ground, the licence, the forester
+	return spec
 
 
 func _raids_word(id: String, ns: Dictionary, day: int) -> String:
@@ -1266,6 +1323,11 @@ func _ground_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 				out["taken"] = 1
 				out["goods"] = goods
 				out["text"] = WildPlaces.fill(String(w.get("stalk_ok", "")), {"yield": _yield_words(goods)})
+				if ValleyHuntingLaw.of(lv) != null and ValleyHuntingLaw.kept(id):
+					out["law"] = ValleyHuntingLaw.of(lv).on_kill(lv, slot, id, (lv.get(&"player_actor") as Node3D).global_position)   # cloud WE
+					out["text"] = String(out["text"]) + " " + ValleyHuntingLaw.of(lv).last_line
+				else:
+					out["text"] = (String(out["text"]) + " " + RealmLawLife.took_game(lv, slot)).strip_edges()      # the realm's forest law, where nobody keeps the ground
 				if float(ns.get("n", 0.0)) <= wn.floor_of(id) + 0.5:
 					_rumour(lv, "wild_ground:%s:thin:%d" % [id, day], WildPlaces.fill(String(w.get("hunted_rumour", "")), vars))
 			else:
@@ -1295,7 +1357,7 @@ func _ground_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 					give(lv, goods)
 					out["taken"] = caught
 					out["goods"] = goods
-					out["text"] = WildPlaces.fill(String(w.get("snare_take_ok", "")), {"yield": _yield_words(goods)})
+					out["text"] = (WildPlaces.fill(String(w.get("snare_take_ok", "")), {"yield": _yield_words(goods)}) + " " + RealmLawLife.took_game(lv, slot)).strip_edges()
 				else:
 					out["text"] = String(w.get("snare_take_none", ""))
 		_:
@@ -1338,6 +1400,9 @@ func _nest_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 			else:
 				var frac := float(ns.get("n", 0.0)) / maxf(1.0, float(r.get("capacity", 1)))
 				var killed := wn.take(id, ns, mini(2, int(ceil(float(ns.get("n", 0.0))))))
+				if killed == 0:                                # less than one whole beast on the books is still the last one
+					killed = 1
+					ns["n"] = 0.0
 				_heal(lv, -(0.15 + 0.25 * frac) * (SCOUTED_HURT if ready or has_boon_kind(lv, "luck") else 1.0))
 				out["killed"] = killed
 				var goods: Array = []
@@ -1349,7 +1414,7 @@ func _nest_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 				tv["killed"] = killed
 				tv["beasts_or_beast"] = String(vars["beast"]) if killed == 1 else String(vars["beasts"])
 				out["text"] = WildPlaces.fill(String(w.get("fight_card", "")), tv)
-				if wn.is_cleared(ns) or float(ns.get("n", 0.0)) < 0.5:
+				if wn.is_cleared(ns) or float(ns.get("n", 0.0)) < 1.0:
 					clear_nest(lv, id)
 					out["text"] = String(out["text"]) + " " + String(w.get("fight_clear", ""))
 					out["cleared"] = true
@@ -1399,8 +1464,9 @@ func _calm_pack(lv: Node) -> void:
 			ce.call(&"set_wolves_lie_low", int(nest_state(lv, id).get("paused_until", -1)) > today(lv) or is_zero_approx(wn.rule("keep")))
 
 
-## Clears a nest: its beasts gone, its raids stopped, and LairSim's lair of the same den cleared too.
-func clear_nest(lv: Node, id: String) -> void:
+## Clears a nest: its beasts gone, its raids stopped, and LairSim's lair of the same den cleared too. The nest that is the
+## town's den in the history (wild_nests.json `history`) is emptied there as well when a player did it.
+func clear_nest(lv: Node, id: String, by_player := true) -> void:
 	var ns := nest_state(lv, id)
 	var day := today(lv)
 	wn.clear(id, ns, day)
@@ -1411,7 +1477,10 @@ func clear_nest(lv: Node, id: String) -> void:
 	if s != null and ref != 0:
 		var ls := s.ensure_lair_sim(_slot(lv))
 		if ls != null and ls.lairs_by_id.has(ref) and not bool((ls.lairs_by_id[ref] as Dictionary).get("cleared", false)):
-			ls.clear_lair(ref, _slot(lv))
+			ls.clear_lair(ref, _slot(lv), 0, by_player and not bool(wn.rec(id).get("history", false)))
+	if s != null and bool(wn.rec(id).get("history", false)) and s.deeds != null and by_player:
+		ns["history_den"] = ""                          # his own work: no news to him that it is empty
+		s.deeds.den_cleared(_slot(lv))
 
 
 ## The wolf den's fight: the valley's own pack (ValleyCombatEncounters) wakes and comes for the player.
@@ -1426,6 +1495,62 @@ func _wake_pack(lv: Node) -> bool:
 	if any:
 		ce.call(&"_alert_wolf_pack", "")
 	return any
+
+
+const PROWL_FROM := 20.5         # the dark (one idea of dark: 20:30 to 05:00)
+const PROWL_TO := 5.0
+var _prowl_key := ""
+
+
+## Where the den's pack hunts tonight: Vector3.INF = at home. By night, when the town's den is strong in the history
+## (`prowl_beasts` or more), it comes down to one of the roads outside the town, another one each night (cloud PR: a road
+## in a Dark Age is a danger of its own; where no strong den lives the wolves stay in their wood).
+func prowl_spot(lv: Node) -> Vector3:
+	var h := hour(lv)
+	if h >= PROWL_TO and h < PROWL_FROM:
+		return Vector3.INF
+	var id := ""
+	for n: String in wn.ids:
+		if bool(wn.rec(n).get("history", false)):
+			id = n
+	if id == "":
+		return Vector3.INF
+	var ns := nest_state(lv, id)
+	var w := _world(lv)
+	if w == null or wn.is_cleared(ns) or int(ns.get("paused_until", -1)) > today(lv) or int(history_den(lv).get("beasts", 0)) < int(wn.model.get("prowl_beasts", 10)):
+		return Vector3.INF
+	var den := pos_of(lv, id)
+	var band: Array = wn.model.get("prowl_m", [75.0, 130.0])
+	var at: Array[Vector2] = []
+	var lines: Dictionary = w.get_road_splines()
+	var names: Array = lines.keys()
+	names.sort()
+	for r: Variant in names:
+		for p_v: Variant in lines[r]:
+			var q := Vector2(p_v.x, p_v.y) if p_v is Vector2 else Vector2((p_v as Vector3).x, (p_v as Vector3).z)
+			var d := q.length()
+			if d >= float(band[0]) and d <= float(band[1]) and q.distance_to(Vector2(den.x, den.z)) >= 50.0 and w.river_edge_at(q.x, q.y) > 4.0:
+				at.append(q)
+	if at.is_empty():
+		return Vector3.INF
+	var night := today(lv) - (1 if h < PROWL_TO else 0)          # one night is one hunt, also after midnight
+	var s := at[RealmRng.draw_int_range(_seed(lv), RealmRng.hash_string(id) & 0x7FFFFFFF, STREAM_HUNT, night, 9001, 0, at.size() - 1)]
+	return Vector3(s.x, w.ground_y_at(s.x, s.y), s.y)
+
+
+func _send_pack(lv: Node) -> void:
+	var ce: Object = lv.get(&"combat_encounters")
+	if ce == null or not ce.has_method(&"set_wolf_prowl"):
+		return
+	var key := "%d:%d:%d" % [ce.get_instance_id(), today(lv), int(hour(lv) * 2.0)]
+	if key == _prowl_key:
+		return
+	var to := prowl_spot(lv)
+	if not bool(ce.call(&"set_wolf_prowl", to)):
+		return                                          # in a fight: asked again at the next tick
+	_prowl_key = key
+	if to.is_finite():
+		_rumour(lv, "wild_nest:prowl:%d" % (today(lv) / 5), String(wn.words().get("prowl", "")))
 
 
 ## Each of the pack's wolves that dies is one fewer in the den; the den's last makes it cleared.
@@ -1516,7 +1641,9 @@ func on_encounter_outcome(lv: Node, hook: Dictionary, choice: String, outcome: D
 			if choice == "fight" and not wn.rec(ref).is_empty():
 				var ns := nest_state(lv, ref)
 				var k := maxi(1, int(outcome.get("killed", 1))) if bool(outcome.get("won", true)) else 0
-				if k > 0 and wn.take(ref, ns, k) > 0 and float(ns.get("n", 0.0)) < 0.5:
+				if k > 0:
+					wn.take(ref, ns, k)
+				if k > 0 and not wn.is_cleared(ns) and float(ns.get("n", 0.0)) < 1.0:
 					clear_nest(lv, ref)
 		"looters", "highwaymen":
 			if choice in ["fight", "rob"] and bool(outcome.get("won", true)):

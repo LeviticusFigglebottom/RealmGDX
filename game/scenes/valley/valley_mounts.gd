@@ -30,6 +30,7 @@ const HungLanternT := preload("res://rendering/hung_lantern.gd")
 const TICK_S := 0.2
 const STABLE_REACH_M := 2.8
 const STABLE_NEAR_M := 30.0
+const TAKEN := "taken"               # cloud WE: how a horse came that is somebody else's
 
 var host: Node = null
 var world: ValleyWorld = null
@@ -41,6 +42,8 @@ var stable: Dictionary = {}
 var bodies: Dictionary = {}
 ## slot -> {horse_id -> "bought" | "earned"}
 var owned: Dictionary = {}
+## cloud WE: another's horse id -> her rail {pos, yaw, stand, use} (ValleyHorseDealings.build)
+var rails: Dictionary = {}
 var riding: Dictionary = {}          # slot -> horse_id while that slot's player is in the saddle
 var quest_offer: Dictionary = {}     # slot -> text of the quest's earn choice
 var master_pos := Vector3.ZERO
@@ -178,6 +181,10 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 				(pair[0] as Signal).connect(pair[1])
 		_ensure_bodies(_slot())
 		LoadTrace.add("mounts.horses", lt)
+		lt = Time.get_ticks_usec()
+		if _dealings() != null:
+			_dealings().build(host, self)      # cloud WE: other people's horses at their rails
+		LoadTrace.add("mounts.rails", lt)
 	if ad != null and ad.load_seq != _seen_load:
 		_seen_load = ad.load_seq
 		apply_restored(_slot(), ad.take_restored(_slot()))
@@ -191,6 +198,7 @@ func _clear() -> void:
 		remove_child(c)
 		c.free()
 	bodies.clear()
+	rails.clear()
 	stable.clear()
 	_stable_node = null
 	_lantern = null
@@ -336,21 +344,88 @@ func _ensure_bodies(slot: int) -> Dictionary:
 	var d: Dictionary = bodies[slot]
 	for hid: String in MountData.horse_ids():
 		if not d.has(hid):
-			var hb := HorseBody.new()
-			hb.name = "Horse_%s_%d" % [hid, slot]
-			add_child(hb)
-			hb.setup(hid, terrain, visuals)
-			var hv := HorseVoice.new()           # mount-b: hoofbeats, breath, snort, neigh, dust
-			hb.add_child(hv)
-			hv.setup(hb, self, slot, _world_seed())
-			hb.owner_slot = slot if (owned.get(slot, {}) as Dictionary).has(hid) else -1
-			_stall(hb)
-			d[hid] = hb
+			_make_horse(slot, hid)
 	return d
 
 
+func _make_horse(slot: int, hid: String) -> HorseBody:
+	var hb := HorseBody.new()
+	hb.name = "Horse_%s_%d" % [hid, slot]
+	add_child(hb)
+	hb.setup(hid, terrain, visuals)
+	var hv := HorseVoice.new()           # mount-b: hoofbeats, breath, snort, neigh, dust
+	hb.add_child(hv)
+	hv.setup(hb, self, slot, _world_seed())
+	hb.owner_slot = slot if (owned.get(slot, {}) as Dictionary).has(hid) else -1
+	(bodies[slot] as Dictionary)[hid] = hb
+	_stall(hb)
+	return hb
+
+
+## The body of `horse_id` for `slot`. The stable's own horse stands there from the start; the others (HorseStock) are
+## made when they are first asked for.
 func body(slot: int, horse_id: String = "bramble") -> HorseBody:
-	return (_ensure_bodies(slot).get(horse_id) as HorseBody) if terrain != null else null
+	if terrain == null:
+		return null
+	var d := _ensure_bodies(slot)
+	if not d.has(horse_id) and not MountData.horse(horse_id).is_empty():
+		return _make_horse(slot, horse_id)
+	return d.get(horse_id) as HorseBody
+
+
+## Cloud WE: the slot's horses that have a body now.
+func known_horses(slot: int) -> Array[String]:
+	var out: Array[String] = []
+	out.assign(_ensure_bodies(slot).keys() if terrain != null else [])
+	return out
+
+
+func _dealings() -> ValleyHorseDealings:
+	return ValleyHorseDealings.of(host) if host is LivingValley else null
+
+
+func _book() -> HorseBook:
+	return HorseBook.of(_session())
+
+
+## Cloud WE: the horse the slot's player means when he says no name: the one he rode last, else his first.
+func active_horse(slot: int) -> String:
+	var mine: Dictionary = owned.get(slot, {})
+	if riding.has(slot):
+		return String(riding[slot])
+	var b := _book()
+	var last := String(b.st(slot)["active"]) if b != null else ""
+	if mine.has(last):
+		return last
+	return "bramble" if mine.is_empty() or mine.has("bramble") else String(mine.keys()[0])
+
+
+## Cloud WE: whether somebody has the slot's horse `horse_id` now.
+func is_gone(slot: int, horse_id: String) -> bool:
+	var b := _book()
+	return b != null and b.is_gone(slot, horse_id)
+
+
+## Cloud WE: a horse out of sight stands nowhere: not drawn, not solid, not ticked.
+func show_horse(hb: HorseBody, on: bool) -> void:
+	if hb == null:
+		return
+	hb.visible = on
+	hb.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+
+
+## Cloud WE: back in the stable, whoever brought her.
+func stall_again(slot: int, horse_id: String) -> void:
+	_stall(body(slot, horse_id))
+
+
+## A line about horse `horse_id`: the stable's own for its first horse (mounts.json), the theme's for any other.
+func _horse_line(slot: int, key: String, horse_id: String) -> String:
+	if horse_id == "bramble":
+		return MountData.prompt(key)
+	var taken := String((owned.get(slot, {}) as Dictionary).get(horse_id, "")) == TAKEN
+	var v := _dealings().vars(host, horse_id) if _dealings() != null else HorseStock.vars_of(horse_id)
+	return HorseStock.word("horse", "mount_taken" if key == "mount" and taken else key, v)
 
 
 func voice(slot: int, horse_id: String = "bramble") -> HorseVoice:
@@ -384,8 +459,10 @@ func ground_kind(p: Vector3, on_road := false) -> StringName:
 		s = int(VoxelPalette.Surface.STONE)      # the lookup above knows no setts: the valley's roads came out as earth
 	_last_surface = s
 	match s:
-		VoxelPalette.Surface.GRASS, VoxelPalette.Surface.LEAF:
-			return &"dirt" if on_road else &"turf"
+		VoxelPalette.Surface.GRASS, VoxelPalette.Surface.LEAF, VoxelPalette.Surface.SOIL:
+			if WeatherActs.snow01(_session()) >= ValleyWeRoads.SNOW_FELT:
+				return &"turf"                       # cloud WE: lying snow takes the ring out of a hoof
+			return &"dirt" if on_road or s == VoxelPalette.Surface.SOIL else &"turf"
 		VoxelPalette.Surface.STONE, VoxelPalette.Surface.METAL, VoxelPalette.Surface.GLASS, VoxelPalette.Surface.PANE:
 			return &"stone"
 		VoxelPalette.Surface.WOOD:
@@ -400,6 +477,8 @@ func ground_wet(_p: Vector3, kind: StringName) -> bool:
 	if kind == &"water" or _last_surface == VoxelPalette.Surface.MUD:
 		return true
 	var s := _session()
+	if WeatherActs.mud01(s) > 0.0 or WeatherActs.snow01(s) >= ValleyWeRoads.SNOW_FELT:
+		return true                              # cloud WE: the rain is over and the road still wet
 	var ws: Variant = s.get(&"weather_sim") if s != null else null
 	if ws is WeatherClimateSim:
 		var w := ws as WeatherClimateSim
@@ -435,15 +514,29 @@ func _on_called_voice(slot: int, horse_id: String) -> void:
 		hv.neigh(&"call")
 
 
+## Into the stall that is seen; cloud WE: with a horse of his in it already, the next goes to the back stalls (out of sight).
 func _stall(hb: HorseBody) -> void:
 	hb.mode = &"stabled"
 	hb.place(stable.get("stall_r", Vector3.ZERO), float(stable.get("yaw", 0.0)))
+	var mine: Dictionary = {}
+	for slot: Variant in bodies:
+		if (bodies[slot] as Dictionary).values().has(hb):
+			mine = bodies[slot]
+	var first := true
+	for k: Variant in mine:
+		var o := mine[k] as HorseBody
+		if o.mode == &"stabled":
+			show_horse(o, first)
+			first = false
 
 
 # ------------------------------------------------------------------ the quest's API (QUEST_HOOKS.md)
 
 func owns_horse(slot: int) -> bool:
-	return not (owned.get(slot, {}) as Dictionary).is_empty()
+	for how: Variant in (owned.get(slot, {}) as Dictionary).values():
+		if String(how) != TAKEN:              # cloud WE: a horse he rode off on is not his
+			return true
+	return false
 
 
 func is_mounted(slot: int) -> bool:
@@ -521,6 +614,8 @@ func can_mount(slot: int, horse_id: String = "bramble") -> Dictionary:
 		return {"ok": false, "error": "not_owned"}
 	if hb.mode == &"stabled":
 		return {"ok": false, "error": "stabled"}
+	if is_gone(slot, horse_id):
+		return {"ok": false, "error": "stolen"}
 	if a.is_down() or a.dead or a.is_swimming or a.fsm.is_busy():
 		return {"ok": false, "error": "busy"}
 	if _reach(a.global_position, hb) > MountData.rf("mount_reach_m", 2.4):
@@ -565,6 +660,8 @@ func mount(slot: int, horse_id: String = "bramble") -> Dictionary:
 		var pc := ctrl as PlayerController
 		_cam_saved[slot] = {"dist": pc.tp_distance, "height": pc.tp_height, "fov": pc.tp_fov_offset}
 		pc.swing_view(hb.heading)
+	if _book() != null:
+		_book().st(slot)["active"] = horse_id
 	mounted.emit(slot, horse_id)
 	return {"ok": true, "error": ""}
 
@@ -704,6 +801,8 @@ func _on_rider_executed(cmd: GameCommand, slot: int) -> void:
 	if a.fsm.state != ActionFSM.State.IDLE and a.fsm.state != ActionFSM.State.DEAD:
 		a.fsm.set_block(false)
 		a.fsm.call(&"_enter", ActionFSM.State.IDLE)
+	if op == &"shove" and SkActs.of(host).ride_down(body(slot, String(riding[slot]))):
+		return                            # cloud SK act: riding.act_ride_down
 	combat_refusals += 1
 	combat_refused.emit(slot, op)
 	if op != &"block" or bool(cmd.args.get("on", false)):
@@ -719,7 +818,9 @@ func _refusal_line(slot: int) -> String:
 
 # ------------------------------------------------------------------ calling, stabling
 
-func call_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
+func call_horse(slot: int, horse_id: String = "") -> Dictionary:
+	if horse_id == "":
+		horse_id = active_horse(slot)
 	var a := _actor(slot)
 	var hb := body(slot, horse_id)
 	if a == null or hb == null or not (owned.get(slot, {}) as Dictionary).has(horse_id):
@@ -727,15 +828,18 @@ func call_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
 	if riding.has(slot):
 		return {"ok": false, "error": "mounted"}
 	if hb.mode == &"stabled":
-		_toast(MountData.prompt("call_stabled"))
+		_toast(_horse_line(slot, "call_stabled", horse_id))
 		return {"ok": false, "error": "stabled"}
 	var d := hb.global_position.distance_to(a.global_position)
-	if d > MountData.rf("call_radius_m", 160.0) * float(rider_skill(_book(), slot)["call"]):   # cloud SK: riding
-		_toast(MountData.prompt("call_far"))
+	var reach := MountData.rf("call_radius_m", 160.0) * float(rider_skill(_skills(), slot)["call"])   # cloud SK: riding
+	if is_gone(slot, horse_id):
+		return _dealings().whistle(host, slot, horse_id, reach)
+	if d > reach:
+		_toast(_horse_line(slot, "call_far", horse_id))
 		return {"ok": false, "error": "too_far", "distance_m": d}
 	hb.call_to(a.global_position, a)
 	a.play_gesture(&"whistle")                     # combat-anim: two fingers to the lips
-	_toast(MountData.prompt("call"))
+	_toast(_horse_line(slot, "call", horse_id))
 	horse_called.emit(slot, horse_id)
 	return {"ok": true, "error": "", "distance_m": d}
 
@@ -744,6 +848,10 @@ func stable_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
 	var hb := body(slot, horse_id)
 	if hb == null or not (owned.get(slot, {}) as Dictionary).has(horse_id):
 		return {"ok": false, "error": "not_owned"}
+	if String(owned[slot][horse_id]) == TAKEN:       # cloud WE: Maud knows every horse in the town, and whose she is
+		return {"ok": false, "error": "not_yours", "line": HorseStock.word("maud", "not_mine", _dealings().vars(host, horse_id) if _dealings() != null else {})}
+	if is_gone(slot, horse_id):
+		return {"ok": false, "error": "stolen"}
 	if hb.mode == &"stabled":
 		return {"ok": false, "error": "already_stabled"}
 	if hb.global_position.distance_to(stable_anchor()) > STABLE_NEAR_M:
@@ -769,6 +877,11 @@ func saddle_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
 	# the rail's end, through the stable's side wall and the bale.)
 	var yaw := float(stable.get("yaw", 0.0))
 	hb.mode = &"idle"
+	show_horse(hb, true)
+	for k: String in known_horses(slot):             # cloud WE: the stall she leaves is the next one's
+		if body(slot, k).mode == &"stabled" and (owned.get(slot, {}) as Dictionary).has(k):
+			_stall(body(slot, k))
+			break
 	hb.befriend(_actor(slot))
 	for at: Vector3 in TIE_SPOTS:
 		hb.place(_stable_point(at), yaw + PI)
@@ -807,6 +920,9 @@ func try_interact(slot: int) -> bool:
 		"mount":
 			mount(slot, String(t["horse"]))
 			return true
+		"bags":
+			_dealings().open_bags(host, slot, String(t["horse"]))   # cloud WE
+			return true
 		"card":
 			open_stable_card(slot)
 			return true
@@ -838,7 +954,7 @@ func _own_interact_target(slot: int) -> Dictionary:
 			var d := _reach(a.global_position, body(slot, hid))
 			if d < best_d:
 				best_d = d
-				best = {"kind": "mount", "horse": hid, "distance_m": d}
+				best = {"kind": "bags" if _at_bags(slot, hid, a.global_position) else "mount", "horse": hid, "distance_m": d}
 	if not best.is_empty() and host != null and host.has_method(&"legacy_use"):      # left at the barrow's arch: the nearer of the two
 		var by: Dictionary = host.call(&"legacy_use", a.global_position)
 		if StringName(by.get("act", &"")) == &"barrow" and float(by["distance_m"]) < best_d:
@@ -854,6 +970,15 @@ func _own_interact_target(slot: int) -> Dictionary:
 			if dm <= ResidentTalk.TALK_REACH_M and absf(a.global_position.y - master_pos.y) < 2.5 and dm + 0.5 < best_d:
 				best = {"kind": "maud", "distance_m": dm}
 	return best
+
+
+## Cloud WE: whether `p` is by her flank behind the saddle, where her saddlebags hang (at the shoulder he mounts).
+func _at_bags(slot: int, horse_id: String, p: Vector3) -> bool:
+	var b := _book()
+	if b == null or not b.has_bags(slot, horse_id):
+		return false
+	var hb := body(slot, horse_id)
+	return (p - hb.global_position).dot(hb.forward()) < -HorseStock.rule("bags", "behind_m", 0.35)
 
 
 ## mount-b: opens a conversation with Maud through the valley's talk (WS3 ValleyTalk on Belorgard's people): her
@@ -882,6 +1007,8 @@ func master_topics() -> Array:
 	var out: Array = []
 	for t: Dictionary in (MountData.master().get("talk", {}) as Dictionary).get("topics", []):
 		out.append({"id": "maud:" + String(t.get("id", "")), "label": String(t.get("label", ""))})
+	if _dealings() != null:
+		out.append_array(_dealings().maud_topics(host, _slot()))   # cloud WE: breeds, whose horses stand about, his own when she is gone
 	return out
 
 
@@ -889,6 +1016,12 @@ func master_topics() -> Array:
 ## asked again; "earn" is about the orientation's step (it takes the offer, as the card's "earn" does).
 func master_answer(slot: int, topic: String) -> Dictionary:
 	var talk: Dictionary = MountData.master().get("talk", {})
+	if _dealings() != null:
+		var k := "%d:%s" % [slot, topic]
+		var we := _dealings().maud_answer(host, slot, topic, int(talk_asked.get(k, 0)))
+		if not we.is_empty():
+			talk_asked[k] = int(talk_asked.get(k, 0)) + 1
+			return we
 	if topic == "trade":
 		return {"lines": [_topic_line(slot, talk, "trade")], "trade": true}
 	if topic == "earn":
@@ -952,9 +1085,12 @@ func _toast(line: String) -> void:
 func prompt_for(slot: int) -> String:
 	if riding.has(slot):
 		return "[@interact] %s" % MountData.prompt("dismount")
-	match String(interact_target(slot).get("kind", "")):
+	var t := interact_target(slot)
+	match String(t.get("kind", "")):
 		"mount":
-			return "[@interact] %s" % MountData.prompt("mount")
+			return "[@interact] %s" % _horse_line(slot, "mount", String(t["horse"]))
+		"bags":
+			return "[@interact] %s" % HorseStock.word("horse", "bags", HorseStock.vars_of(String(t["horse"])))
 		"card":
 			return "[@interact] %s" % String(MountData.stable().get("name", ScreenWords.w("valley.mounts.the_stable")))
 		"maud":
@@ -1014,13 +1150,20 @@ func card_choices(slot: int) -> Array:
 			"enabled": awake and have >= price})
 		if quest_offer.has(slot):
 			out.append({"id": "earn", "text": String(quest_offer[slot]), "hint": ScreenWords.w("valley.mounts.maud_may_have_work_that_would") if awake else shut, "enabled": awake})
-	else:
-		var hb := body(slot, hid)
-		if hb != null and hb.mode == &"stabled":
-			out.append({"id": "saddle", "text": ScreenWords.w("valley.mounts.saddle", {"hname": hname}), "hint": ScreenWords.w("valley.mounts.she_is_led_out_to_the_rail") if awake else ScreenWords.w("valley.mounts.you_lead_her_out_yourself_maud"), "enabled": true})
+	for h: Variant in (owned.get(slot, {}) as Dictionary):      # cloud WE: a row for each of his (the first horse's ids stay as they were)
+		var id := String(h)
+		var tail := "" if id == hid else ":" + id
+		var nm := String(MountData.horse(id).get("name", id))
+		var hb := body(slot, id)
+		if hb == null or is_gone(slot, id):
+			continue
+		if hb.mode == &"stabled":
+			out.append({"id": "saddle" + tail, "text": ScreenWords.w("valley.mounts.saddle", {"hname": nm}), "hint": ScreenWords.w("valley.mounts.she_is_led_out_to_the_rail") if awake else ScreenWords.w("valley.mounts.you_lead_her_out_yourself_maud"), "enabled": true})
 		else:
-			var near := hb != null and hb.global_position.distance_to(stable_anchor()) <= STABLE_NEAR_M
-			out.append({"id": "stable", "text": ScreenWords.w("valley.mounts.stable", {"hname": hname}), "hint": (ScreenWords.w("valley.mounts.maud_rubs_her_down_and_feeds") if awake else ScreenWords.w("valley.mounts.you_bed_her_down_yourself_maud")) if near else ScreenWords.w("valley.mounts.bring_her_to_the_yard_first"), "enabled": near})
+			var near := hb.global_position.distance_to(stable_anchor()) <= STABLE_NEAR_M
+			out.append({"id": "stable" + tail, "text": ScreenWords.w("valley.mounts.stable", {"hname": nm}), "hint": (ScreenWords.w("valley.mounts.maud_rubs_her_down_and_feeds") if awake else ScreenWords.w("valley.mounts.you_bed_her_down_yourself_maud")) if near else ScreenWords.w("valley.mounts.bring_her_to_the_yard_first"), "enabled": near})
+	if _dealings() != null:
+		out.append_array(_dealings().stable_rows(host, slot, awake, shut))   # cloud WE: the others for sale, saddlebags, one bought back
 	if awake:
 		out.append({"id": "talk", "text": ScreenWords.w("valley.mounts.talk_with", {"name": String(MountData.master().get("name", ScreenWords.w("valley.mounts.maud")))}), "hint": "", "enabled": true})
 	var gear := ValleySaddle.find(host)
@@ -1056,7 +1199,10 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 	var out: Dictionary = {}
 	if choice_id in ["buy", "earn"] and not master_awake():
 		return {"ok": false, "error": "closed", "line": MountData.line("asleep")}
-	match choice_id:
+	if choice_id.begins_with("horse_") and _dealings() != null:
+		return _dealings().stable_choice(host, slot, choice_id)      # cloud WE
+	var hid := choice_id.get_slice(":", 1) if choice_id.contains(":") else "bramble"
+	match choice_id.get_slice(":", 0):
 		"buy":
 			out = buy_horse(slot)
 			out["line"] = MountData.line("bought") if bool(out.get("ok", false)) else MountData.line("short")
@@ -1064,10 +1210,10 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 			quest_offer_taken.emit(slot, "bramble")
 			out = {"ok": true, "line": ""}
 		"stable":
-			out = stable_horse(slot)
-			out["line"] = MountData.line("stable") if bool(out.get("ok", false)) else ""
+			out = stable_horse(slot, hid)
+			out["line"] = MountData.line("stable") if bool(out.get("ok", false)) else String(out.get("line", ""))
 		"saddle":
-			out = saddle_horse(slot)
+			out = saddle_horse(slot, hid)
 			out["line"] = MountData.line("saddle") if bool(out.get("ok", false)) else ""
 	return out
 
@@ -1085,7 +1231,9 @@ func _on_card_choice(choice_id: String) -> void:
 		ValleySaddle.find(host).open_card(_card_slot)   # lane N water: the gear card
 		return
 	var out := choose(_card_slot, choice_id)
-	if choice_id == "earn" or (bool(out.get("ok", false)) and choice_id in ["saddle", "stable"]):
+	if bool(out.get("card", false)):
+		return                                # cloud WE: another card stands in its place
+	if choice_id == "earn" or (bool(out.get("ok", false)) and choice_id.get_slice(":", 0) in ["saddle", "stable"]):
 		_card.dismiss()
 		_toast(String(out.get("line", "")))
 		return
@@ -1269,7 +1417,7 @@ func _hang_lantern(xf: Transform3D) -> void:
 func _burn_lantern() -> void:
 	var rig: Variant = host.get(&"atmosphere_rig") if _lantern != null and is_instance_valid(_lantern) and host != null else null
 	if rig is AtmosphereRig and is_instance_valid(rig):
-		_lantern.burn((rig as AtmosphereRig).get_hour())
+		_lantern.burn(WeatherActs.lamp_hour(host, (rig as AtmosphereRig).get_hour()))
 
 
 func _process(dt: float) -> void:
@@ -1390,7 +1538,11 @@ func capture_slot(slot: int) -> Dictionary:
 		var rec := ValleyMountSave.make_horse(String(hid), st, Vector3(float(xc) / 100.0, gy, float(zc) / 100.0), hb.heading, hb.stamina)
 		rec["how"] = String(mine[hid])
 		horses.append(rec)
-	return ValleyMountSave.make_slot(horses)
+	var out := ValleyMountSave.make_slot(horses)
+	var goods := _book().to_dict(slot) if _book() != null else {}
+	if not goods.is_empty():
+		out["goods"] = goods                 # cloud WE: whose horse he has, saddlebags, his own when she is gone (HorseBook)
+	return out
 
 
 ## Puts back what a load read for `slot` (a load that had nothing for it leaves the slot with no horse).
@@ -1406,6 +1558,8 @@ func apply_restored(slot: int, d: Dictionary) -> void:
 		hb0.stamina = MountData.rf("stamina_max", 100.0)
 		hb0.blown = false
 		_stall(hb0)
+	if _book() != null:
+		_book().from_dict(slot, d.get("goods", {}) as Dictionary if d.get("goods") is Dictionary else {})
 	var ride_id := ""
 	for h_v: Variant in (d.get("horses", []) as Array):
 		var h := h_v as Dictionary
@@ -1424,6 +1578,7 @@ func apply_restored(slot: int, d: Dictionary) -> void:
 				_stall(hb)
 			_:
 				hb.mode = &"idle"
+				show_horse(hb, true)
 				var at := ValleyMountSave.horse_pos(h)
 				if terrain != null and host != null and host.get("world") is ValleyWorld:
 					var w := host.get("world") as ValleyWorld
@@ -1434,6 +1589,8 @@ func apply_restored(slot: int, d: Dictionary) -> void:
 				hb.place(at, ValleyMountSave.horse_yaw(h))
 				if String(h["state"]) == "ridden":
 					ride_id = hid
+	if _dealings() != null:
+		_dealings().settle(host, self, slot)         # cloud WE: the others at their rails, his own where she is kept
 	restored_echo[slot] = capture_slot(slot)
 	if ride_id != "" and _actor(slot) != null:
 		var hb2 := body(slot, ride_id)
@@ -1456,7 +1613,7 @@ func draw_meshes() -> int:
 
 # ------------------------------------------------------------------ cloud SK: the riding tree
 
-func _book() -> SkillBook:
+func _skills() -> SkillBook:
 	var sess := _session()
 	return SkillBook.of(sess) if sess != null else null
 
@@ -1473,7 +1630,7 @@ static func rider_skill(b: SkillBook, slot: int) -> Dictionary:
 ## Puts the rider's tree on the horse he rides (HorseBody.rider_speed, rider_drain); every other horse of the slot
 ## goes back to 1.0 (a horse runs on her own legs when nobody rides her).
 func _apply_rider_skill(slot: int) -> void:
-	var rs := rider_skill(_book(), slot)
+	var rs := rider_skill(_skills(), slot)
 	var ridden := String(riding.get(slot, ""))
 	for hid: Variant in (bodies.get(slot, {}) as Dictionary):
 		var hv: Variant = (bodies[slot] as Dictionary)[hid]

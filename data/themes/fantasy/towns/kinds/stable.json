@@ -1,5 +1,5 @@
 {
- "id": "stable",
+ "id": "stable", "look_role": "farmer",
  "doc": "Livery stable and horse-yard: stalls, a hayloft, a farrier's corner and a paddock where the town's racing is argued over. Feeds, grooms and rests a traveller's beast (hiring a mount is the mounts' business, not this card's). Buys grain for fodder and timber for the stalls.",
  "types": ["posting_house", "barn", "caravanserai", "stabbur"],
  "frontage": true,

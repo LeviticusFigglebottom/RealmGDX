@@ -6,7 +6,7 @@ extends Control
 ##   Journey pages: journal, inventory, map, market, crafting, chronicle
 ##   Realm pages:   character, companions, council, crime
 ##
-## The window (res://ui/kit/ui_window.gd) is at most 1180 x 780 du, centred in the safe frame over a 45% scrim,
+## The window (res://ui/kit/ui_window.gd) is at most 1180 x 780 du (the map 1480 x 850), centred in the safe frame over a 45% scrim,
 ## so the world stays visible around it. It has one tab row: the pages of the open group plus one tab that
 ## switches to the other group. Title and subtitle follow the open page; the window wears the page's realm
 ## material (forge_iron or manuscript), or the page's culture skin where the page belongs to a place.
@@ -67,6 +67,9 @@ const BIND_BEFORE_TREE: Array[StringName] = [&"crafting"]
 ## Pages whose _ensure_ui needs no tree (prebuild_step makes their controls a step before adding them).
 const UI_BEFORE_TREE: Array[StringName] = [&"crafting"]
 const WINDOW_MAX_SIZE := Vector2(1180, 780)
+## The map alone may be larger: the other pages are read, and longer lines would not help them; the map is looked at, and
+## its chart shall have three quarters of the page beside its column of words.
+const MAP_MAX_SIZE := Vector2(1480, 850)
 const SCRIM_ALPHA := 0.45
 ## Tab id of the tab that switches between the Journey and the Realm group.
 const GROUP_SWITCH_TAB := "__group"
@@ -735,8 +738,10 @@ func bind_m7_m8(
 	var bus := _command_bus
 	var aid := _actor_id
 	var seqp := _seq_provider
-	_defer(&"character", func(s: Control) -> void: (s as CharacterScreen).bind(
-		ps, progression_world, oc, dk, rs, bus, aid, extra_honours, promote_cb, seqp), "bind")
+	var trees_fn: Callable = extra_ctx.get("skill_trees", Callable()) if extra_ctx.get("skill_trees") is Callable else Callable()
+	_defer(&"character", func(s: Control) -> void:
+		(s as CharacterScreen).skill_trees_fn = trees_fn      # cloud SK: attribute points and perk choices
+		(s as CharacterScreen).bind(ps, progression_world, oc, dk, rs, bus, aid, extra_honours, promote_cb, seqp), "bind")
 	_defer(&"companions", func(s: Control) -> void: (s as CompanionsPropertyScreen).bind(
 		ps, progression_world, oc, dk, rs, bus, aid, stewardship, cbs, seqp), "bind")
 	var realm_fn: Callable = extra_ctx.get("realm_treasury", Callable()) if extra_ctx.get("realm_treasury") is Callable else Callable()
@@ -795,6 +800,7 @@ func open_screen(screen_id: StringName) -> bool:
 	for sid: StringName in _screens:
 		(_screens[sid] as Control).visible = (sid == screen_id)
 
+	_win.resize_to(MAP_MAX_SIZE if screen_id == &"map" else WINDOW_MAX_SIZE)
 	_restore_page_theme(screen_id)
 	(_screens[screen_id] as Control).call("refresh")
 	_adopt_page(screen_id)

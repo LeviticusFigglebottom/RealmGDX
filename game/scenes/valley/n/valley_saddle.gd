@@ -82,7 +82,7 @@ func _horse(slot: int) -> HorseBody:
 	var vm := _mounts()
 	if vm == null or vm.terrain == null:
 		return null
-	return vm.body(slot, String(vm.riding.get(slot, "bramble")))
+	return vm.body(slot, String(vm.riding.get(slot, vm.active_horse(slot))))
 
 
 func build() -> void:
@@ -130,7 +130,7 @@ func _apply_gear(slot: int) -> void:
 	var vm := _mounts()
 	if vm == null or vm.terrain == null:
 		return
-	for hid: String in MountData.horse_ids():
+	for hid: String in vm.known_horses(slot):
 		MountGear.apply_to(vm.body(slot, hid), fitted.get(slot, {}) as Dictionary)
 
 
@@ -392,7 +392,7 @@ func _on_rider_hit(info: Dictionary, slot: int) -> void:
 		return
 	var dmg := float(info.get("passed", info.get("damage", 0.0)))
 	var fc := MountGear.fall_check(fitted.get(slot, {}) as Dictionary, dmg, bool(info.get("heavy", false)),
-		float(rider_tree(_book(), slot)["seat"]))                   # cloud SK: riding.seat_add
+		float(rider_tree(_book(), slot)["seat"]) + float(HorseStock.breed(String(vm.riding[slot])).get("seat", 0.0)))   # cloud SK: riding.seat_add; cloud WE: her breed's nerve
 	last_fall = fc
 	if not bool(fc["thrown"]):
 		return

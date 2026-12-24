@@ -921,9 +921,18 @@
    }
   ],
   "town.plenty.here": [
-   "Good times! The barns are full and the ale is flowing.",
+   {"t": "Good times! The barns are full and the ale is flowing.", "when": ["!world.dread"]},
+   {"t": "Two of everything on the table, and somebody still says grace over it.", "when": ["!world.dread"]},
+   {"t": "Bread, at least, we have. Ask me about the rest and I'll talk about bread.", "when": ["world.dread"], "w": 2},
+   {"t": "The barns are full. That's why we bar the doors.", "when": ["world.dread"], "w": 2},
+   "There's food on the shelves this year. I've learned not to say it loudly.",
+   "We've enough. I count it every night, and it's still enough.",
+   "Full shelves, and the mice know it. I've two cats on wages.",
+   "Nobody's gone to bed hungry this month. I asked round. I like asking.",
+    {"t": "Sacks up to the rafters. My cat has given up on the mice, there are too many of them.", "when": ["!world.dread"]},
+    {"t": "Bread is cheap and nobody is counting the slices. I could get used to it.", "when": ["!world.dread"]},
    {
-    "t": "Best harvest I can remember. We'll feast tonight!",
+    "t": "Best harvest I can remember. We'll feast tonight!", "when": ["!world.dread"],
     "tags": [
      "warm",
      "chatty"
@@ -953,10 +962,13 @@
     "t": "The Lord has blessed this valley.",
     "tags": [
      "pious"
+    ],
+    "when": [
+     "!world.dread"
     ]
    },
    {
-    "t": "Plenty for all this season.",
+    "t": "Plenty for all this season.", "when": ["!world.dread"],
     "tags": [
      "warm"
     ]
@@ -2350,21 +2362,21 @@
   ],
   "+rumour.body": [
    {
-    "t": "there's trouble brewing at {fact.place}, they say. Nobody's sure what yet.",
+    "t": "there's trouble brewing {fact.at}, they say. Nobody's sure what yet.",
     "when": [
      "fact.kind == event.SituationOpened"
     ],
     "w": 3
    },
    {
-    "t": "word is something's gone wrong over at {fact.place}.",
+    "t": "word is something's gone wrong {fact.at}.",
     "when": [
      "fact.kind == event.SituationOpened"
     ],
     "w": 3
    },
    {
-    "t": "that business at {fact.place} is settled, they say. One way or another.",
+    "t": "that business {fact.at} is settled, they say. One way or another.",
     "when": [
      "fact.kind == event.SituationClosed"
     ],
@@ -2373,14 +2385,14 @@
    {
     "t": "a caravan never came in. Bandits, or the road ate it.",
     "when": [
-     "fact.kind == event.CaravanLost"
+     "fact.kind in [event.CaravanLost, situation.caravan_missing]"
     ],
     "w": 3
    },
    {
     "t": "the carts from {fact.place} never arrived. Somebody's out a lot of money.",
     "when": [
-     "fact.kind == event.CaravanLost"
+     "fact.kind in [event.CaravanLost, situation.caravan_missing]"
     ],
     "w": 3
    },
@@ -2399,28 +2411,28 @@
     "w": 3
    },
    {
-    "t": "there's famine at {fact.place}. Folk eating bark.",
+    "t": "there's famine {fact.at}. Folk eating bark.",
     "when": [
      "fact.kind == event.Famine"
     ],
     "w": 3
    },
    {
-    "t": "they're starving over at {fact.place}. Could be us next.",
+    "t": "they're starving {fact.at}. Could be us next.",
     "when": [
      "fact.kind == event.Famine"
     ],
     "w": 3
    },
    {
-    "t": "the harvest is in at {fact.place}. Good year, they say.",
+    "t": "the harvest is in {fact.at}. Good year, they say.",
     "when": [
      "fact.kind == event.Harvest"
     ],
     "w": 3
    },
    {
-    "t": "barns are full over at {fact.place}. Lucky them.",
+    "t": "barns are full {fact.at}. Lucky them.",
     "when": [
      "fact.kind == event.Harvest"
     ],
@@ -2469,14 +2481,14 @@
     "w": 3
    },
    {
-    "t": "the people rose up at {fact.place}. Pitchforks and all.",
+    "t": "the people rose up {fact.at}. Pitchforks and all.",
     "when": [
      "fact.kind == event.Revolt"
     ],
     "w": 3
    },
    {
-    "t": "there was a riot at {fact.place}. Broken heads and broken windows.",
+    "t": "there was a riot {fact.at}. Broken heads and broken windows.",
     "when": [
      "fact.kind == event.Riot"
     ],
@@ -2490,37 +2502,61 @@
     "w": 3
    },
    {
-    "t": "no rain at {fact.place} for weeks. The wells are low.",
+    "t": "no rain {fact.at} for weeks. The wells are low.",
     "when": [
      "fact.kind == event.Drought"
     ],
     "w": 3
    },
    {
-    "t": "the river took the low fields at {fact.place}.",
+    "t": "the river took the low fields {fact.at}.",
     "when": [
      "fact.kind == event.Flood"
     ],
     "w": 3
    },
    {
-    "t": "sickness at {fact.place}. Keep away from travellers from there.",
+    "t": "sickness {fact.at}. Keep away from travellers from there.",
     "when": [
      "fact.kind == event.Plague"
     ],
     "w": 3
    },
    {
-    "t": "the sickness at {fact.place} has passed, thank the heavens.",
+    "t": "the sickness {fact.at} has passed, thank the heavens.",
     "when": [
      "fact.kind == event.PlagueEnded"
     ],
     "w": 3
    },
    {
-    "t": "they held a feast at {fact.place}. Roast pig and dancing, I heard.",
+    "t": "they held a feast {fact.at}. Roast pig and dancing, I heard.",
     "when": [
      "fact.kind == event.Feast"
+    ],
+    "w": 3
+   },
+   {
+    "t": "there's a preacher {fact.at}. My sister walked a day to hear him, and came home barefoot.",
+    "when": [
+     "fact.kind == event.InjectorStarted",
+     "fact.subkind == prophet"
+    ],
+    "w": 3
+   },
+   {
+    "t": "they follow a prophet {fact.at} now. The lord's men stand at the back and count heads.",
+    "when": [
+     "fact.kind == event.InjectorStarted",
+     "fact.subkind == prophet"
+    ],
+    "w": 3
+   },
+   {
+    "t": "beasts have come down on {fact.place}. Not ours. Something drove them out of their own woods.",
+    "when": [
+     "fact.kind == event.InjectorStarted",
+     "fact.subkind == monster_migration"
     ],
     "w": 3
    },
@@ -2532,7 +2568,7 @@
     "w": 3
    },
    {
-    "t": "it's getting worse out at {fact.place}. Nobody goes there after dark now.",
+    "t": "it's getting worse out {fact.at}. Nobody goes there after dark now.",
     "when": [
      "fact.kind == event.ThreatEscalated"
     ],

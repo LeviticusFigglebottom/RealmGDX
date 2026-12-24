@@ -104,6 +104,11 @@ func mark_entry(player_slot: int, quest_id: String, key: String, tick: int) -> b
 	return true
 
 
+## The live entry of an accepted quest (not a copy), {} when it is not in the journal: for whoever owns the quest to add a note.
+func accepted_entry(player_slot: int, quest_id: String) -> Dictionary:
+	return ((_slots.get(player_slot, {}) as Dictionary).get("accepted", {}) as Dictionary).get(quest_id, {})
+
+
 func accept_quest(player_slot: int, quest: Dictionary, tick: int) -> bool:
 	if int(player_slot) < 0:
 		return false

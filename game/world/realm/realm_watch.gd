@@ -32,8 +32,9 @@ const TICKS_PER_DAY := 1440
 const VOX_PER_M := 16.0
 ## One named, familiar face per this many of the town's levied (the rest are "and N others").
 const LEVY_PER_FAMILIAR := 8
-## Belorgard's residents who can be called up: their store `job` and an able age band.
-const LEVY_JOBS := ["smith", "weaver", "broker", "caravaner", "carter", "clerk", "merchant", "farmer"]
+## Belorgard's residents who can be called up: their store `job` and an able age band. Not the clerk: who keeps the roll stays
+## with it, and the guild's work, the hunting licence and the granary's count hang on that one person.
+const LEVY_JOBS := ["smith", "weaver", "broker", "caravaner", "carter", "merchant", "farmer"]
 const LEVY_AGES := ["adult", "youth"]
 const SALT_LEVY := 0x4C455659       # "LEVY"
 const SALT_RETURN := 0x5254524E     # "RTRN"
@@ -200,6 +201,8 @@ func update(journey_start: bool = false) -> Dictionary:
 	for rid: int in watched:
 		out.heralds += _watch_realm(w, rid, now, ongoing)
 	out.heralds += _watch_reach(w, valley_sid, vrealm, now, ongoing, out)
+	if journey_start and int(out.refugees) == 0:
+		out.refugees = int(out.refugees) + _first_day_refugees(w, valley_sid, now)
 	var lv := _watch_levy(w, valley_sid, vrealm, now)
 	out.levied = int(lv.levied)
 	out.returned = int(lv.returned)
@@ -416,6 +419,31 @@ func _besieger(w: _World, sid: int) -> int:
 		if int(a.get("goal", 0)) == sid:
 			return int(a.id)
 	return 0
+
+
+## A troubled world is seen before the Flagon's door (cloud PR; QA WORLDS_1): on a new journey's first day people come in
+## from the nearest town, driven by the war that is on or by what the wild has become. Once, never on a loaded journey.
+func _first_day_refugees(w: _World, valley_sid: int, now: int) -> int:
+	var st: Variant = (session.journey.get("start", {}) as Dictionary).get("tick") if session.get(&"journey") is Dictionary and session.journey.get("start") is Dictionary else null
+	if st == null or absi(now - int(st)) >= TICKS_PER_DAY:
+		return 0
+	var f := TownWorld.of_session(session)
+	var tpl := ""
+	if int(f.get("wars", 0)) > 0 or f.has("far_a"):
+		tpl = "refugees_fighting"
+	elif int(f.get("wild", 1)) >= 4:
+		tpl = "refugees_wild"
+	if tpl == "":
+		return 0
+	var home: Dictionary = w.setl.get(valley_sid, {})
+	var from := 0
+	for sid: int in w.setl.keys():
+		if sid != valley_sid and not home.is_empty() and (from == 0 or _dist_vox(home, w.setl[sid]) < _dist_vox(home, w.setl[from])):
+			from = sid
+	if from == 0:
+		return 0
+	return _refugees("ref|first|%d" % from, tpl, {"place": String((w.setl[from] as Dictionary).get("name", "")), "valley": String(home.get("name", "")),
+		"dist": _dist_text(_dist_vox(home, w.setl[from])), "owner": String(f.get("far_a", ""))}, from, now)
 
 
 func _refugees(hid: String, tpl: String, vars: Dictionary, from_sid: int, now: int) -> int:
