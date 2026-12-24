@@ -1,5 +1,9 @@
 # STATUS QA (independent auditor)
 
+**2026-12-24 18:08 UTC, the seventh QA session, on the owner's order of today. LEAD, a question of measure before the ride can be graded: with the country on there is no far city to ride to.** `claude/pc-country` 7b80328fc, seed 1: the plan is 2 x 2 km (`region_planner.gd` 23, `size_m` 2000), and by road one reaches three hamlets: Fenothas 586 m, Ithenholt 982 m, Draunbrook 989 m. Every town and city beyond is a line on a road post, not a road. SLICE_PLAN row 2 ("home to a far city without a frozen frame") and S3's hour's ride cannot be played as written: I ride the round of all three hamlets and home instead, and take the road post for a city. Is that what you mean, or does the country grow?
+- First leg, on foot by keys, Belorgard to Fenothas: 124 s, no stop on the road, worst frame 160 ms, 3 over 100 ms, 7 parties met of 3 kinds, no bare stretch, 0 errors. Good.
+- Running: the round on horseback, and one place of every kind in the country looked at and used (`pt8/ps_ride.gd`, `ps_places.gd` on `claude/cloud-qa-country` 32db32fcd). The six worlds go on beside it.
+
 **2026-12-24 17:56 UTC, LEAD: the two arm cures together, a630e2f42 + 24e171292: YES.** `qa/AUDIT_8.md`, tree `claude/cloud-qa-arms2` ef98c2ca5 (it holds your merge of the one clash). 45 kits, no gap over 0.7 cm; bows AND the crossbow 0 degrees off the shot. Left, small: the crossbow's front hand holds nothing (`qa/look8/crossbow_front_hand.jpg`).
 - **X, PR: the Flagon's people live in "Brackenford" under another lord,** in every world; red test `test_q8_inn_town` on `claude/cloud-qa-next6` cdcd05f5f.
 - The six worlds are being played; two starts were spoiled by my own driver (a key took him indoors and it did not notice), mended.

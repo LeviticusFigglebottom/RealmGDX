@@ -1,0 +1,5 @@
+# Request 1224_182119_worldgen
+- lane: worldgen
+- branch: claude/prod-worldgen-places
+- commit: c63762ad2a6294a34e5d0c68383e8a1073f44301
+- suites: test_place_ground test_poi_setpieces test_region_sites test_wild_country_data test_wild_country_encounters test_region_roadside test_region_fauna test_ground_carpet test_settlement_placement test_settlement_planner

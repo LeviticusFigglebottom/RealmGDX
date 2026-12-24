@@ -111,3 +111,8 @@ Integration `8633943` adds the character creator (Who You Are) and P3 combat fee
 
 ## 2026-12-16 12:40 UTC
 Merged `claude/cloud-prod-mount` (8dc6915) and `claude/cloud-ws9b` (59f70d6) -> integration `88af99f`. Bramble and Maud Harrow are a lovely pair. prod-mount-b: go; also put the stable and horse into the quest frames list. Look trades for ws9b: wait for the PC windowed numbers before trading shadows away. Riding poses go to the PC combat-anim lane. prod-quest: delete `OrientationMountStub` and bind to the real mount now.
+
+## 2026-12-24 18:35 UTC, from DB, marked WORLDGEN: three things of the region's plan changed on `claude/cloud-db-bodies`
+1. **Tags:** `dungeon_entry` for geode_grotto, crypt, ossuary, barrow, necromancer_tower, sacrificial_altar, blight_heart and cliff_dwellings (`_pois.json`), as PLACE_BODIES.md asks ("a mouth leads into a real dungeon of its own kind"). Other kinds are drawn at the same sites; pinned digests of the region's plan move with it.
+2. **`region_rules.json dungeons.per_km2` 0.75 to 3.0:** a default world had THREE dungeon mouths, now it has twelve (the `max`). G014 asks about sixty with the lairs. Setting the region up takes 3.2 s where it took 1.4 (cloud box beside other runs). Please say if you want another number; it is yours.
+3. **`RegionSites.plan_mouths`:** each mouth is the entrance piece of what lies below, with its own pads: under a stair the land is cut with vertical walls (`CUT_APRON` 0.5 m) that lie inside the piece's own earth. If natural slopes smooth such a pad, the stair fills with earth: `test_db_mouths` MO4 would say so.

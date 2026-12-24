@@ -1,4 +1,12 @@
-# Result 1223_155637_one-playtest3_c (part, 19:35 UTC)
+# Result 1223_155637_one-playtest3_c (final)
+- branch: claude/pc-playtest3 (asked at 5ab9c11b); run on a95f9e4d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
+- 1 pass, 0 not green; SCRIPT ERROR 0
+
+| suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
+|---|---|---|---|---|---|---|---|
+| test_story_play_wild | - | PASS | 1117 | 4.7 | 0 | 122 | a95f9e4d |
+
+## Rows of the session before (23 and 24 Dec)
 - branch: claude/pc-playtest3 @ c6f5dee3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 36 pass, 3 red; SCRIPT ERROR 0
 
@@ -68,4 +76,3 @@ FAIL RJ7 reading the signpost puts its roads and their places on the map  [[@int
 RUMOURS JOURNEY: 11/12 passed
 ```
 
-To come: test_story_play_wild

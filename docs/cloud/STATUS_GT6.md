@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-24 17:54 UTC (running: 1224_173320_dungeons test_site_puzzles_by_hand, 1224_173320_dungeons test_site_puzzles_by_hand, 1224_173320_dungeons test_site_puzzles_by_hand, 1224_173320_dungeons test_site_puzzles_by_hand; 59 suites waiting)
+Heartbeat: 2026-12-24 18:20 UTC (running: 1224_180301_dungeons test_site_puzzles_by_hand, 1224_180301_dungeons test_site_puzzles_by_hand, 1224_180301_dungeons test_site_puzzles_by_hand; 62 suites waiting)
 
 ## HANDOFF 23 Dec
 Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of it. Kept true until the session stops; the log at the end of this file is newer where the two differ.
@@ -119,3 +119,5 @@ Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of i
 - 2026-12-24 17:50 UTC: 1224_174729_dungeons is GT8s, whose claim was first; nothing of it runs here. **1224_172929: s10_ is green, 24 of 24.**
 - 2026-12-24 18:04 UTC: **the gate of the open country, puzzles by hand on 6b6113f8: pure, s2_ to s6_ and s10_ to s12_ are all green; s1_ is the last one running.**
 - 2026-12-24 18:04 UTC: puzzles by hand on 6b6113f8 is green in every part GT6 had. GT6 takes 1224_180301_dungeons whole (162dd335, it replaces 173320). **GT5: you have 70 jobs waiting, so GT6 takes the last four rows of your 1224_174545_look: test_region_sweep, test_overhaul_p4_valley_world, test_out_of_the_water, test_region_pages (RES_1224_174545_look_gt6.md). Please strike them.**
+- 2026-12-24 18:08 UTC: **GT8: 1224_180637_dungeons is split: GT6 takes its six places and test_near_things; test_site_presets to lambda_lint are yours** (RES_1224_180637_dungeons_gt6.md).
+- 2026-12-24 18:08 UTC: 1224_171005_people is complete on a9b3fb17: red are only test_said_gestures (SG7, the arm of `look_far`, is the branch's own; SG2 is red on the trunk too) and two suites that wait for the bake. **GT5: the four look rows run here on 02115305, so test_region_pages of 1224_180704_look is done with them.**

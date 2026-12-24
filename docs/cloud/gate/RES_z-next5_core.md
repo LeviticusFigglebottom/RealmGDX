@@ -1,7 +1,7 @@
 # RES z-next5_core
-- **in work, 502 to go**, GT7, 2026-12-24 18:05 UTC. claude/cloud-z-next5 **c51d725a4** (its newest; 51f024dd1 before), the core profile, carried on by the session of 24 December (counts below are of this session; the earlier 31 green and 8 red stand in the notes). **Left out, Z runs or ran them:** region_sweep, out_of_the_water, shut_leaf, home_land, we_ice_e2e, we_roads_e2e, fix_companions, foes_come, every_foe_hurts, w_travel_live, z_first_hour, first_evening, rumours_journey, crime_seen, fix_crime, z_audit2, war_campaign_journey. Known: test_data_packs is red until the lead's bake.
+- **in work, 499 to go**, GT7, 2026-12-24 18:21 UTC. claude/cloud-z-next5 **c51d725a4** (its newest; 51f024dd1 before), the core profile, carried on by the session of 24 December (counts below are of this session; the earlier 31 green and 8 red stand in the notes). **Left out, Z runs or ran them:** region_sweep, out_of_the_water, shut_leaf, home_land, we_ice_e2e, we_roads_e2e, fix_companions, foes_come, every_foe_hurts, w_travel_live, z_first_hour, first_evening, rumours_journey, crime_seen, fix_crime, z_audit2, war_campaign_journey. Known: test_data_packs is red until the lead's bake.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **23 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 7 suites.
+- **25 green, 5 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 12 suites.
 
 **Notes**
 - `test_z_audit2`, red on 09fcc1d0a, is mended on 51f024dd1 and green at Z's.
@@ -60,6 +60,11 @@ test_siege_host 332, test_siege_town 684, test_siege_journey 954, test_war_peopl
 ### Green, session of 23 December on 51f024dd (seconds)
 test_war_preset_cities 199, test_war_preset_dark 279, test_war_preset_old 247, test_rumours_model 2, test_valley_matters 187, test_valley_matters_2 148, test_laws_journey 351, test_sk_magic_law_rules 32, test_sk_magic_law 293, test_n_needs_unit 28, test_story_play_war 921, test_town_life_journey 189, test_n_needs_e2e 178
 
+### Notes, session of 24 December
+- `test_site_puzzles` T1 is a timing (90.9 s of 90 with jobs beside); it runs again alone.
+- `test_wild_places_journey` WJ11 and `test_wild_places_reach` WR4 are red on the trunk too; Y names both as faults of the tests, mended on claude/cloud-y-join6.
+- `test_sk_magic_wilds` MW3 (new, not on the trunk) runs a second time.
+
 ## Red
 - `test_site_puzzles` [c51d725a] rc 1, 135 s, 0 SCRIPT ERROR, peak 2281 MB, 2 beside at start
     - [FAIL] [T1] runtime under 90 s -- 90926 ms
@@ -67,6 +72,18 @@ test_war_preset_cities 199, test_war_preset_dark 279, test_war_preset_old 247, t
 - `test_sk_magic_wilds` [c51d725a] rc 1, 644 s, 0 SCRIPT ERROR, peak 3818 MB, 2 beside at start
     - FAIL MW3 rot eats its hide and weakens its arm  [wild_1044991_2: Flame 32.4 before, 26.9 after; rot 16.5, arm x0.55]
     - claude/one 37ceeb025: does not exist there 0 s
+- `test_wild_places_journey` [c51d725a] rc 1, 257 s, 0 SCRIPT ERROR, peak 3728 MB, 2 beside at start
+    - FAIL WJ11 at the den: scout it, drive the pack off, and the roads are quiet of it  [[] |  | ]
+    - claude/one 37ceeb025: RED too (rc 1): FAIL WJ11 at the den: scout it, drive the pack off, and the roads are quiet of it  [[] |  | ] 199 s
+- `test_wild_places_reach` [c51d725a] rc 1, 283 s, 0 SCRIPT ERROR, peak 3528 MB, 2 beside at start
+    - FAIL WR4 the wolf den: the prompt is up where the explorer stood  [HUD '' at (120,137) 13 m from the place, d1 16:05, hp 100]
+    - claude/one 37ceeb025: RED too (rc 1): FAIL WR4 the wolf den: the prompt is up where the explorer stood  [HUD '' at (120,137) 13 m from the place, d1 16:04, hp 90] // FAIL WR5 the crag camp: the prompt is up where the explorer stood  [HUD '' at (-44,169) 7 m from the place, d1 16:34, hp 90] 205 s
+- `test_wild_places_change` [c51d725a] rc 1, 392 s, 0 SCRIPT ERROR, peak 3612 MB, 2 beside at start
+    - FAIL WC2 deepwood_wolf_den: its card opens
+    - FAIL WC3 deepwood_wolf_den: its card opens
+    - FAIL WC6 a place that remembers the valley's history opens its card
+    - FAIL WC8 no SCRIPT ERROR  [["renderer_scene_cull.cpp:1032 instance_set_transform Condition \"!v.is_finite()\" is true. ", "renderer_scene_cull.cpp:1032 instance_set_transform Condition \"!v.is_finite()\" is true. ", "renderer_scene_cull.cpp:1032 instance_set_transform Condition \"!v.is_finite()\" is true. ", "renderer_scene_cull.cpp:1032 instance_set_transform Condition \"!v.is_finite()\" is true. "]]
+    - claude/one 37ceeb025: RED too (rc 1): FAIL WC2 deepwood_wolf_den: its card opens // FAIL WC3 deepwood_wolf_den: its card opens // FAIL WC6 a place that remembers the valley's history opens its card // FAIL WC8 no SCRIPT ERROR  [["renderer_scene_cull.cpp:1032 instance_set_transform Condition \"!v.is_finite()\" is true. ", "renderer_scene_cull.cpp:1032 instance_set_transform Condition \"!v.is_finite( 359 s
 
 ## Green on c51d725a (seconds)
-test_we_roads_unit 34, test_water_query_wired 36, test_config_live_road_sims 38, test_water 88, test_caption_places 4, test_hero_voice_place 36, test_places_voice 66, test_site_secrets 70, test_we_settlement_sky 99, test_config_region_reach 445, test_valley_region_on 48, test_valley_site_draw 204, test_site_presets 351, test_sk_magic_places 254, test_your_place 432, test_town_home_visits 40, test_region_defeat_wake 227, test_wild_director 34, test_town_home_journey 237, test_road_life_model 40, test_wild_places_data 34, test_wild_encounters_journey 245, test_wild_nests 34
+test_we_roads_unit 34, test_water_query_wired 36, test_config_live_road_sims 38, test_water 88, test_caption_places 4, test_hero_voice_place 36, test_places_voice 66, test_site_secrets 70, test_we_settlement_sky 99, test_config_region_reach 445, test_valley_region_on 48, test_valley_site_draw 204, test_site_presets 351, test_sk_magic_places 254, test_your_place 432, test_town_home_visits 40, test_region_defeat_wake 227, test_wild_director 34, test_town_home_journey 237, test_road_life_model 40, test_wild_places_data 34, test_wild_encounters_journey 245, test_wild_nests 34, test_road_life_journey 418, test_wild_country_encounters 402

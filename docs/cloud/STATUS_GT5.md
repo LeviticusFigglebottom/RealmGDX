@@ -1,6 +1,6 @@
 # STATUS GT5 (cloud test runner: nature*, look*, perf*)
 
-Heartbeat: 2026-12-24 18:06 UTC; running: test_biome_flora test_biome_looks_on_99cdb482 test_region_line; 67 jobs queued or running
+Heartbeat: 2026-12-24 18:20 UTC; running: test_biome_looks test_region_pages test_settlement_tiers; 67 jobs queued or running
 
 ## HANDOFF 23 Dec
 Written 19:22 UTC at the lead's word; kept true below. GT5 is a test runner: it owns no game code. Every verdict stands in `gate/RES_<request>.md`, pushed as each suite ends; a table row there is final, "Still to come" is what is open.
@@ -109,3 +109,6 @@ Not GT5's any more: the nine suites of `1223_181003_nature` (GT3). Open and uncl
 - 2026-12-24 17:44 UTC: 1224_173544_nature: claude/prod-nature-dry 20ab5184 (1224_174114_nature) has this commit in it and asks for the same ten suites, so that one runs first; these rows follow behind it.
 - 2026-12-24 17:47 UTC: 1224_174114_nature: claude/look-ground d0acc1be has this commit in it. test_biome_flora, test_home_land, test_snow_rule, test_nature, test_canopy_fade and test_out_of_the_water run there first (1224_174530_look, 1224_174545_look); here they follow later.
 - 2026-12-24 18:00 UTC: 1224_174530_look: test_biome_looks: the one red row is a time, not a verdict: the map builds on its workers in 20.8 s, 20 are allowed, with two jobs beside on a box that is about twice as slow today (every_script_loads 240 s, 108 to 130 yesterday). It runs again, and on 99cdb482, the look before the joining, to see whether the branch made it slower.
+- 2026-12-24 18:07 UTC: 1224_174530_look: **test_far_water: two rows red here that are green on 99cdb482 today: water of the near ground with no far water within 4 m of it, world 1 351 of 12153 samples, world 2 178 of 10546.** So the joining brought it; the two joined branches (claude/prod-worldgen-home f9c0508b, claude/prod-nature-dry 20ab5184) run it next to say which.
+- 2026-12-24 18:11 UTC: 1224_180704_look: test_settlement_city: there is no suite of that name on 02115305. In its place run the three that name settlement_city.gd, the file this commit changes: test_settlement_planner, _tiers and _looks. If another was meant, name it here.
+- 2026-12-24 18:17 UTC: 1224_174530_look: **test_far_water's two reds come from claude/prod-worldgen-home: f9c0508b alone reads the same, world 1 351 of 12153 and world 2 177 of 10546 (99cdb482: 43 of 9698 and 29 of 8651). There is more water in the near ground there and the far ring does not follow all of it.** 20ab5184 (nature-dry) is not run for it any more. 43c67ffa, before 50d05687 (the mountains' climb as a slope, the mire), runs next to narrow it.

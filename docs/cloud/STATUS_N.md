@@ -9,8 +9,12 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 ## Now (seventh session, 24 December, 17:20 UTC; kept true)
 | Branch | What | State |
 | --- | --- | --- |
-| `claude/cloud-n-next6` 4321a59de | all of N (`-full` + `-places`) on Z's newest `cloud-z-next6` 0515da930 | **WIP.** Merged without a conflict; every N suite runs on it as soon as the toolchain has built |
-| `claude/cloud-n-with-w` 45306bf37 | the above + W's `cloud-w-next6` a6a8a455f + `cloud-n-roles` | **WIP.** One rule for the price of a trade; the month's reds are measured here. New: the stallkeeper says when bread comes down (`test_n_bread_eases_e2e`, not run yet) |
+| `claude/cloud-n-next6` 6519a2df7 | all of N (`-full` + `-places`) on Z's `cloud-z-next6` b8ece3703, no conflict | **WIP, the next READY.** Every script loads, `data_tools_ci` 106/106 (on 4321a59de, sound gates too), all 15 unit suites green, angling 8/8, band 30/30, battle rest 8/8, healer and barrel 11/11, realm watch 48/48. The other N suites run here, the neighbours at the runners (`gate/REQ_1224_180604_cloud-n-next6`) |
+| `claude/cloud-n-with-w` 1792c854b | the above + W's `cloud-w-next6` a53aad263 + `cloud-n-roles` | **WIP.** Money search 58/58, copper ahead 7/7, `data_tools_ci` 106/106; its other suites run |
+
+**The month on W's economy: three reds are one, and the cause is found.** W's fuller quarry cured MO04 and MO07 (2187 copper at the end, 128 a day in the first ten days, 159 in the last). MO06 was a real fault of the join: Edyth asked for "one good bunch" of moonleaf, but a measure is twelve bunches now, so no strip could fill her wish, and the promise kept every other neighbour waiting for eight days. Her wish counts bunches now, taken from the barn first (`ValleyOrders.per`, `hand_over`); the row was not touched. The month runs again.
+**Prices after a fire:** new on `cloud-n-with-w`: when grain is still dear but falling, the stallkeeper says so (`ValleyEconomyNews.easing`); `test_n_bread_eases_e2e` has not run through yet.
+**Open:** `test_valley_saddle`, one row of 55 on 4321a59de: a sword cut from the saddle struck with the steel 0.47 m from the man (0.30 allowed); it runs again, and on next6 without N.
 
 What the join changed: her keep (hunger, shoes, slate) counts for each of WE's horses, and a stolen or a taken one is billed to nobody; the season moves a lot's price as it moves the board's; a beast hunted with the bow falls under U's forest law and the journey's rule on gathering; a hired hand sows what his master promised a neighbour.
 

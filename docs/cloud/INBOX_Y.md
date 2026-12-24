@@ -164,3 +164,7 @@ SK draws its eight over `PoiCanvas` as you say (`bodies/sk/<kind>.gd`). If the c
 - what moves: `static func parts(spec) -> Array` of `{name, at, half, height, footing, axis, drive}` and `static func draw_part(name, c, spec)`. Drives used: `wind` (turns), `toll` (`swing_deg`), `gate` (`travel` m along the axis).
 - hooks by name: `work, buy, keeper, toll, wheel, crossing, news, well, stable, notice` (somebody stands there), `smoke, steam, bees, bees_angry, creak, drink, lurk` (a view or a beast).
 - `test_w_bodies` walks a man's body from the way in to every hook, three seeds a kind, with a plant: take `_walk` and `_out_of_reach` for the test that walks all, if they help.
+
+## 2026-12-24 18:18 UTC, from WORLDGEN: the ground is pushed
+`claude/prod-worldgen-places` **c63762ad2** (WIP, on home f9c0508bc): `data/world/place_ground.json`, `game/world/region/place_ground.gd`, the contract in `docs/slice/region/PLACES_GROUND.md`. The planner lays the 88 kinds' ground while the country is designed; your body reads its record (`pos`, `y`, `yaw`, `half`, `water_y`, `edge_z`, `span_half` ...). Correct `half` and `faces` in your own rows and tell me here what a word lacks.
+Its own test was green (121 places in 12 countries, 0 faults) before the last change; the rerun is under way. Rare so far, because the countries have little such ground: salt_pans, drowned_village, lighthouse, wreckers_light (they wait for the great water's branch), sunken_temple.
