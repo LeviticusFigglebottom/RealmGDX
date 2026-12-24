@@ -245,6 +245,17 @@ var keep_ms := 60000                  # (tests shorten it)
 const STORE_MOST := 6                 # grown houses waiting for the disk before another is grown for a silhouette
 const WANT_EVERY_MS := 100
 const FAR_NEED := 1.0e6                # the need of a house wanted for a silhouette only: after all others
+## Where the player looks: () -> [eye, direction, half the width of what he sees, in radians]. Not set, or empty: anywhere.
+var view_fn := Callable()
+const GLANCE := 0.26                   # what lies this much (15 degrees) beside the edge of his screen counts as seen
+const VIEW_TOP_M := 30.0               # a site is taken to be this tall: a tower over a rise is seen
+const VIEW_STEP_M := 12.0
+const VIEW_CELL_M := 12.0
+var _open_from := {}                   # SiteRun -> whether the land leaves the line to it free, from _open_eye
+var _open_eye := Vector3.INF
+var shy := true                        # false: what an arrival did not wait for comes when it is ready, before his eyes or not (tests: the planted fault)
+var _late := {}                        # pages an arrival was let go without: their silhouettes were behind him or a hill
+var _late_steps: Array = []            # [step, what it brings (SiteRun or page)]: ready, and waiting until he looks elsewhere
 var hold_all := false                 # tests only, the planted fault: every site of the country is wanted, as it once was
 var _want := {}                       # prefab key -> its need (_wanted_keys), and when it was made
 var _want_at := -WANT_EVERY_MS
@@ -563,6 +574,13 @@ func _exit_tree() -> void:
 				(job[1][nk] as Node).free()
 	_far_jobs.clear()
 	_site_far_jobs.clear()
+	for late: Array in _late_steps:
+		if late[1] is Vector2i:
+			for nk2: String in ["node", "smoke"]:
+				var nd2: Variant = ((late[0] as Callable).get_bound_arguments()[0] as Dictionary).get(nk2)
+				if nd2 != null:
+					(nd2 as Node).free()
+	_late_steps.clear()
 	for q in _quads:
 		if q.task >= 0:
 			_join(q.task)
@@ -620,6 +638,7 @@ func _let_go() -> void:
 		roadside.travellers = null
 	focus_fn = Callable()
 	priority_fn = Callable()
+	view_fn = Callable()
 
 
 func _process(_dt: float) -> void:
@@ -662,6 +681,7 @@ func _process(_dt: float) -> void:
 	_caster_shadows(focus)
 	_note_step("_caster_shadows", Time.get_ticks_usec() - tw)
 	_run_steps(t0)
+	_late_ones()
 	_dispatch_uploads()
 	_free_unhung()
 	frame_us = Time.get_ticks_usec() - t0
@@ -1096,11 +1116,9 @@ func _held_steps_to_front() -> void:
 		return
 	var sites := {}                      # SiteRun -> 0 or 1, its place in the order
 	var keys := {}
-	var far := {}                        # pages
+	var far := _pages_in_view()
 	for run in site_runs:
 		var d := _distance(run.rect, _first)
-		if d <= load_m:
-			far[run.block.page.id] = true
 		if run.state == LIVE or d > HOUSES_WHOLE_M:
 			continue
 		var at := 0 if d <= HELD_REACH_M else 1
@@ -1446,6 +1464,9 @@ func _step_site_commit(run: SiteRun) -> void:
 		run.state = IDLE
 		_changed("site dropped")
 		return
+	if _shy_of(run):
+		_late_steps.append([_step_site_commit.bind(run), run])
+		return
 	var t := Time.get_ticks_usec()
 	(run.out["node"] as Node3D).visible = true
 	var t_node := Time.get_ticks_usec() - t
@@ -1703,6 +1724,11 @@ func _wanted_keys(focus: Array[Vector3], first: Array[Vector3]) -> Dictionary:
 		for key: String in run.keys:
 			need[key] = minf(float(need.get(key, INF)), d)
 	_by_need = site_runs.duplicate()
+	var seen := _pages_in_view()
+	if not seen.is_empty():                # first what he will see, then the rest by its distance
+		for run4: SiteRun in ds:
+			if not seen.has(run4.block.page.id):
+				ds[run4] = float(ds[run4]) + 1.0e5
 	_far_due = true
 	_by_need.sort_custom(func(a: SiteRun, b: SiteRun) -> bool: return ds[a] < ds[b])
 	if _to_store.size() < STORE_MOST:
@@ -1758,18 +1784,125 @@ func site_prefabs_ready() -> bool:
 	return true
 
 
+## Whether one who looks out as `v` says (view_fn) sees `run`: it lies before him, and no hill of the plan stands between.
+func _in_view(run: SiteRun, v: Array) -> bool:
+	if v.is_empty():
+		return true
+	var eye: Vector3 = v[0]
+	var at := Vector2(eye.x, eye.z)
+	if run.rect.has_point(at):
+		return true
+	var dir: Vector3 = v[1]
+	var ahead := Vector2(dir.x, dir.z)
+	var c := run.rect.get_center()
+	var ends := PackedVector2Array([c, run.rect.position, run.rect.end, Vector2(run.rect.position.x, run.rect.end.y), Vector2(run.rect.end.x, run.rect.position.y)])
+	if ahead.length_squared() > 0.25:      # looking steeply up or down his screen reaches far round
+		var least := cos(minf(PI, float(v[2]) + GLANCE))
+		ahead = ahead.normalized()
+		var before := false
+		for q in ends:
+			before = before or (q - at).normalized().dot(ahead) >= least
+		if not before:
+			return false
+	if _open_eye.distance_squared_to(eye) > 4.0:
+		_open_eye = eye
+		_open_from.clear()
+	if not _open_from.has(run):
+		_open_from[run] = _open_to(eye, run.rect)
+	return _open_from[run]
+
+
+## Whether a roof anywhere in `r` can be seen from `from` over the plan's land: a line to every VIEW_CELL_M of it, for a place
+## often shows in a gap between two hills that its middle and its corners lie behind.
+func _open_to(from: Vector3, r: Rect2) -> bool:
+	var nx := maxi(1, ceili(r.size.x / VIEW_CELL_M))
+	var nz := maxi(1, ceili(r.size.y / VIEW_CELL_M))
+	for j in nz + 1:
+		for i in nx + 1:
+			var x := r.position.x + r.size.x * float(i) / float(nx)
+			var z := r.position.y + r.size.y * float(j) / float(nz)
+			if _line_open(from, Vector3(x, design.design_height(x, z) + VIEW_TOP_M, z)):
+				return true
+	return false
+
+
+func _line_open(from: Vector3, to: Vector3) -> bool:
+	var n := int(Vector2(to.x - from.x, to.z - from.z).length() / VIEW_STEP_M)
+	for k in range(1, n):
+		var q := from.lerp(to, float(k) / float(n))
+		if design.design_height(q.x, q.z) > q.y:
+			return false
+	return true
+
+
+## The player's view, where it is that of one at `p`: his camera may not have come after him yet, and then he may look anywhere.
+func _view_at(p: Vector3) -> Array:
+	var v: Array = view_fn.call() if view_fn.is_valid() else []
+	return v if not v.is_empty() and (v[0] as Vector3).distance_squared_to(p) < 900.0 else []
+
+
+## The pages whose silhouettes a held arrival waits for: those of a site he will see and that does not stand yet.
+func _pages_in_view() -> Dictionary:
+	var out := {}
+	for p in _first:
+		var v := _view_at(p)
+		var here: Array[Vector3] = [p]
+		for run in site_runs:
+			if run.state != LIVE and not out.has(run.block.page.id) and _distance(run.rect, here) <= load_m and _in_view(run, v):
+				out[run.block.page.id] = true
+	return out
+
+
+## Whether `run` must not come to stand now: an arrival did not wait for it, and he has turned to where it will be. It comes as
+## he looks elsewhere, or when he is so near that it has to stand (HOUSES_WHOLE_M).
+func _must_not_pop(run: SiteRun, v: Array) -> bool:
+	if v.is_empty() or run.state == LIVE or not _late.has(run.block.page.id):
+		return false
+	var d := _distance(run.rect, [v[0]] as Array[Vector3])
+	return d > HOUSES_WHOLE_M and d <= load_m and _in_view(run, v)
+
+
+func _shy_of(what: Variant) -> bool:
+	if not shy or _late.is_empty() or not _first.is_empty() or not view_fn.is_valid():
+		return false
+	var v: Array = view_fn.call()
+	if what is SiteRun:
+		return not far_sites.has((what as SiteRun).block.page.id) and _must_not_pop(what as SiteRun, v)
+	for run in site_runs:
+		if run.block.page.id == what and _must_not_pop(run, v):
+			return true
+	return false
+
+
+## What waited until he looked elsewhere, and may come now.
+func _late_ones() -> void:
+	for k in _late_steps.size():
+		if not _shy_of(_late_steps[k][1]):
+			_misc_steps.append(_late_steps[k][0])
+			_late_steps.remove_at(k)
+			return
+
+
 ## True when what stands of the places round `p` is whole for one who looks about there: every site within HOUSES_WHOLE_M
-## live, every other as far as blocks reach live or a silhouette. An arrival is held, and the card stays up, until then.
+## live, every other he will see, as far as blocks reach, live or a silhouette. An arrival is held, and the card stays up, until
+## then. What lies behind him or a hill comes after, while he does not look there (_late).
 func houses_stand(p: Vector3) -> bool:
 	if not visuals:
 		return true
 	var here: Array[Vector3] = [p]
+	var v := _view_at(p)
+	var after := {}
 	for run in site_runs:
 		if run.state == LIVE:
 			continue
 		var d := _distance(run.rect, here)
-		if d <= HOUSES_WHOLE_M or (d <= load_m and not far_sites.has(run.block.page.id)):
+		if d <= HOUSES_WHOLE_M:
 			return false
+		if d <= load_m and not far_sites.has(run.block.page.id):
+			if _in_view(run, v):
+				return false
+			after[run.block.page.id] = true
+	_late.merge(after)
 	return true
 
 
@@ -1781,9 +1914,10 @@ func houses_to_come(p: Vector3) -> Dictionary:
 	var here: Array[Vector3] = [p]
 	var best: SiteRun = null
 	var best_d := INF
+	var v := _view_at(p)
 	for run in site_runs:
 		var d := _distance(run.rect, here)
-		if d < best_d and run.state != LIVE and (d <= HOUSES_WHOLE_M or not far_sites.has(run.block.page.id)):
+		if d < best_d and run.state != LIVE and (d <= HOUSES_WHOLE_M or (not far_sites.has(run.block.page.id) and _in_view(run, v))):
 			best = run
 			best_d = d
 	if best == null:
@@ -2910,6 +3044,10 @@ func _step_far_ground(slot: Dictionary, p: Vector2i) -> void:
 
 ## A page's site stand-ins and smoke into the tree, its live sites folded away in the same step.
 func _step_far_sites(sslot: Dictionary, p: Vector2i) -> void:
+	if _shy_of(p):
+		_late_steps.append([_step_far_sites.bind(sslot, p), p])
+		return
+	_late.erase(p)
 	_site_far_pending -= 1
 	if sslot.get("node") != null:
 		add_child(sslot["node"] as Node)

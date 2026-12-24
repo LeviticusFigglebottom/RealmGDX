@@ -378,6 +378,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		if region != null:
 			region.focus_fn = _region_focus_points
 			region.priority_fn = held_points
+			region.view_fn = _player_view
 			_terrain_root.add_child(region)
 			region.start(self, overworld, build_visuals_enabled)
 		if build_visuals_enabled and GroundCarpet.on():
@@ -1266,6 +1267,15 @@ func held_points() -> Array[Vector3]:
 	for h: ArrivalHold in _holds.values():
 		out.append(h.at)
 	return out
+
+
+## [eye, direction, half the width of the picture in radians] of the player's camera, [] without one (RegionPager.view_fn).
+func _player_view() -> Array:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam == null or cam.projection != Camera3D.PROJECTION_PERSPECTIVE:
+		return []
+	var size := get_viewport().get_visible_rect().size
+	return [cam.global_position, -cam.global_basis.z, atan(tan(deg_to_rad(cam.fov) * 0.5) * size.x / maxf(size.y, 1.0))]
 
 
 func _hold_of(body: Node3D) -> ArrivalHold:
