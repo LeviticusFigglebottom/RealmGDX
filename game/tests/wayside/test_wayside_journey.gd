@@ -156,6 +156,8 @@ func _talk_and_rest(v: LivingValley, ws: WaysideLife, rum: FakeRumours) -> void:
 		sc = _scene_of_kind(v, ws, kinds)
 		if sc.is_empty():
 			return
+	for _f in 6:                                      # a tenth of a second: who walks past is not asked at every step any more, who stands is (RoadQuiet, lane Y, G137)
+		await process_frame
 	var spec: Dictionary = (WaysideModel.doc()["kinds"] as Dictionary)[String(sc["kind"])]
 	_gate("WJ4", LJ.prompt(v) == String(spec["prompt"]), "the HUD prompt names them", "%s / %s" % [LJ.prompt(v), String(spec["prompt"])])
 	await LJ.press(self, v, &"interact")
