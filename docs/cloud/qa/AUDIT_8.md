@@ -123,3 +123,15 @@ He is set down 15 m from each mouth, walks up, goes in by E, plays with sword, g
 ## 8. Afterwards
 - **The unseen wall:** two more rides by day over the same 1.5 km met none. With the second night, 1 of 5 arrivals on horseback at Fenothas, and once of three on foot, set down near by. Rare, then; but whoever meets it stands before nothing for up to half a minute.
 - **Words of the places:** on Y's tree the outcomes fit their place already. The manor: "say the family's name aloud, since nobody else will. On the gallery the walking stops." Finding 6 of section 4 is cured there.
+
+## 9. The playtest `claude/pc-playtest3` 31225babf, both arm cures in it: YES
+| Asked | Answer |
+| --- | --- |
+| The first day, by goal and compass alone, title to barrow | **Yes.** The board at seven, "It opens at half past seven", a kept stall, the yard's lessons in an hour and ten minutes; he goes to the crag with his steel sword and has it clear in an hour of his clock with **92 of 100 health**; Maud, then down into the barrow by eleven, sword in hand. No step stuck, 0 script errors. One run |
+| `test_q6_lent_arms`, `test_q6_morning_errand` | green, 3 of 3 and 3 of 3 |
+| Gaps between arm and trunk, elbow, wrist | **none:** 45 kits, 0.4 cm at most (0.7 this morning, 14 before the cures) |
+| Bow and crossbow | 0 degrees off the shot in all nine poses |
+| **The crossbow's front hand** (section 1) | **cured:** it lies in the other hand, from all sides (`look8/playtest_arms.jpg`, NOT GPU-verified) |
+
+For the lead's own eye, not against the build: throwing a knife level, he bends back by a good third of a right angle with the knife at his hip; from behind it looks more like dodging than throwing.
+**Not played on this sha:** saves (all five moments held on 5ab9c11bf), a cloak, the saddle, another seed.
