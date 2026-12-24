@@ -318,7 +318,10 @@ func _vault() -> void:
 	if shown:
 		btn.pressed.emit()
 	var t0 := Time.get_ticks_msec()
-	while String(p.launcher.get(&"active_scene_id")) != "dungeon" and Time.get_ticks_msec() - t0 < 90000:
+	while Time.get_ticks_msec() - t0 < 150000:         # he stands there himself, not only his card of the road
+		var w: Variant = p.launcher.get(&"active_world")
+		if String(p.launcher.get(&"active_scene_id")) == "dungeon" and w is Object and is_instance_valid(w) and (w as Object).get(&"vault_hero") != null and (w as Object).get(&"vault_journey") != null:
+			break
 		await process_frame
 	var there := String(p.launcher.get(&"active_scene_id")) == "dungeon"
 	await p.frames(40)

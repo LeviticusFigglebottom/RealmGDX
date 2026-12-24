@@ -177,8 +177,8 @@ func _night(u: Object) -> void:
 	await _pace(func() -> bool: return _pack() != null, 2400)
 	u.check(HungryNight.is_dark(WildEncounters.hour_of(v)) and _pack() == null and _hn().met.size() == n0 and not (WildEncounterLog.of(v.session).slot(v.local_slot) as Dictionary).has("night"), "HN11 planted fault: rules untold, an empty road", WildEncounters.hour_of(v))
 	v.session.game_session.config_overrides = ov
-	await _till(20 * 60 + 35)
 	said.clear()
+	await _till(20 * 60 + 35)
 	await _frames(20)
 	# HN04
 	await _pace(func() -> bool: return int(_rec()["told"]) >= 0, 600)
