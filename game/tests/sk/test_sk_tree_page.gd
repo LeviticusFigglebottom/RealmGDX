@@ -71,7 +71,7 @@ func _to(name_of: String) -> bool:
 		way.append(String(f.name))
 		var d := goal.get_global_rect().get_center() - f.get_global_rect().get_center()
 		var dirs: Array[StringName] = [&"ui_down" if d.y > 0.0 else &"ui_up", &"ui_right" if d.x > 0.0 else &"ui_left"]
-		if absf(d.y) < 6.0 or way.count(String(f.name)) > 1:
+		if (absf(d.y) < absf(d.x)) != (way.count(String(f.name)) > 1):      # the longer way first; the other when it led nowhere
 			dirs.reverse()
 		for a: StringName in dirs:
 			await _key(a)

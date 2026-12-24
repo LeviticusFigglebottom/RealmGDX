@@ -1170,6 +1170,7 @@ func _render_tier(skill_id: String, tier: Dictionary, is_next: bool) -> void:
 	var pair := HBoxContainer.new()
 	pair.add_theme_constant_override("separation", 10)
 	_right_box.add_child(pair)
+	var other: Button = null
 	for side: String in ["a", "b"]:
 		var p: Dictionary = tier[side]
 		var cell := VBoxContainer.new()
@@ -1183,6 +1184,10 @@ func _render_tier(skill_id: String, tier: Dictionary, is_next: bool) -> void:
 			_apply_compact_btn(take, 8, 4)
 			take.pressed.connect(choose_perk.bind(skill_id, n, side, String(p["name"])))
 			cell.add_child(take)
+			if other != null:                # side by side: Godot's nearest edge may be the tier's own line above
+				other.focus_neighbor_right = other.get_path_to(take)
+				take.focus_neighbor_left = take.get_path_to(other)
+			other = take
 		else:
 			cell.add_child(_make_small_label(("✓ " if tier["chosen"] == p["id"] else "") + String(p["name"]), "SubtitleLabel"))
 		cell.add_child(_make_small_label(String(p["doc"]), "", -2))
@@ -1199,8 +1204,17 @@ func add_focus(skill_id: String) -> Dictionary:
 	_selected_skill = skill_id
 	_render_current_view()
 	var b := _frame.find_child("Focus_add", true, false) as Button
-	_keep_keys("Focus_add" if b != null and not b.disabled else "Skill_%s" % skill_id)
+	_keep_keys("Focus_add" if b != null and not b.disabled else _first_tier_button())
 	return r
+
+
+## Where the keys go when no focus is left to give: the choice that waits, else the first tier.
+func _first_tier_button() -> String:
+	for want: String in ["Take_*", "Tier_*"]:
+		var found := _right_box.find_children(want, "Button", true, false)
+		if not found.is_empty():
+			return String(found[0].name)
+	return ""
 
 
 func _render_skills_tab() -> void:

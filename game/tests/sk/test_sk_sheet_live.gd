@@ -107,7 +107,7 @@ func _run() -> void:
 	var reached := false
 	for _i in 30:
 		var f := root.get_viewport().gui_get_focus_owner()
-		if f != null and String(f.name).begins_with("SkillBtn_"):
+		if f != null and (String(f.name).begins_with("SkillBtn_") or String(f.name).begins_with("Skill_")):
 			reached = true
 			break
 		await J.press(self, &"ui_down")
