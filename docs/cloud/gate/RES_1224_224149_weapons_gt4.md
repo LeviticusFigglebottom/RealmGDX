@@ -8,6 +8,11 @@
 
 "REST he can take it up" is the known one: GT10 has shown on bff5aa4f that the tied horse wins the key there because the test does not turn him (1224_213831_country-pt3_gt10).
 
+**test_yard_lessons_near, 28 of 36: not this branch.** The same eight rows are red, with the same numbers, on claude/pc-country-ground da4f449c (next6's first batch joined, without the throw); on the playtest's side (31225bab) all 36 were green. So it is next6's casting meeting this test for the first time, and claude/pc-country-pt3, which is on the same join, was never asked for this suite. All eight are the staff's; every arrow row (YN2) is green.
+- **YN5, first person: pressed looking past him and turned onto him, the bolt misses at 1, 2 and 4 m** (in third person it strikes). That one a player feels.
+- YN8: two scorches lie on the ground where one should; the cast starts from the shot's own start (0.0 m off) and not from the staff's head.
+- YN1 and YN6 planted: the touch now strikes the straw man, and the lens does not slide any more between press and release. If the new casting means that (the bolt leaves at once, the touch is a spell of its own), these two plants want a new form.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_at_ease | --fixed-fps 60 | PASS | 212 | 2.5 | 0 | - | ae00c249 |
