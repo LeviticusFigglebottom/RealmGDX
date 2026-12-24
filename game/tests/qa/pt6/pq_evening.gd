@@ -139,8 +139,13 @@ func _run() -> void:
 					break
 			keep("on waking")
 			await p.close_all()
+			var tw := Time.get_ticks_msec()
 			while float(p.v.atmosphere_rig.get_hour()) < 8.2:
 				await p.idle(1.0)
+				if Time.get_ticks_msec() - tw > 180000:           # seven to eight takes 75 s: the clock stands
+					print("[eve] THE CLOCK STANDS at %s: panel '%s' modal %s paused %s, veiled %s, asleep %s, on the screen: %s" % [p.clock_str(), p.panel(), str(p.v._is_any_modal_open()), str(paused), str((p.j.launcher as RealmLauncher).is_veiled()), str(p.v.get(&"_sleeping")), " | ".join(on_screen()).left(700)])
+					await p.close_all()
+					break
 	for t: String in heard:
 		print("[said] %s | %s | %s" % [heard[t][0], heard[t][2], t])
 	print("[eve] prompts met: %s" % str(p.prompts_seen.keys()))
