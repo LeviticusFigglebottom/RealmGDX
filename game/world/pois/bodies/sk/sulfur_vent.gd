@@ -84,6 +84,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	K.seat(c, "rubble", -3.6, 4.6, 0.5)                                      # upwind
 	if PoiBody.did(spec, "rest"):
 		K.on_seat(c, "canvas", -3.6, 4.6)
+	c.hook("work", bare + Vector3(0.9, 0, 0.9), PI + 0.7)                    # his side of the crust: a visitor has the front
 	c.hook("person:scraper", Vector3(1.7, 0, 4.4), PI + 0.4)
 
 

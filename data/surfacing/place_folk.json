@@ -1,0 +1,36 @@
+{
+	"doc": "Who lives at the 88 kinds of place (game/people/place_folk.gd). callings: what somebody is (title: how he is spoken of), wears and does through his day; look {role, sex, age_band} as NpcAssembler reads it, calling: a row of garb.json; day: [from, to, spot, does, holds], spot = a hook of the body (work seat bed watch fire, work:2 ..., or person:<name>), rounds = a spot whose work goes to and fro between several [spot, does, holds], does = a ResidentPoses pose, holds = an AiProps prop; the last row before an hour holds; hours nobody is written for he is away or indoors (home). under: what he does when it storms. kinds: live = the same persons every day; come = guests of a day [who, share of days, from, to]; empty = why nobody is there and what shows that somebody was. Rows a body's own lane writes (people without who) stand until the kind is written here.",
+	"callings": {
+		"miller": {"title": "the miller", "look": {"role": "baker", "sex": "m"}, "calling": "miller", "rounds": {"work": [["work", "tend", "sack"], ["work:2", "tend", ""]]}, "home": "asleep in the mill, over the stones", "under": "inside, listening to the sails",
+			"day": [[5.5, 8.0, "work", "sack", "sack"], [8.0, 11.5, "person:miller", "idle_look", ""], [11.5, 13.0, "watch", "lean_rest", ""], [13.0, 17.5, "work", "sack", "sack"], [17.5, 21.0, "person:miller", "idle_look", ""]]},
+		"grist_farmer": {"title": "the farmer with his grain", "look": {"role": "farmer"}, "home": "gone home with the flour", "day": [[9.0, 16.0, "person:guest", "talk", ""]]},
+		"pilgrim": {"title": "the pilgrim", "look": {"role": "commoner"}, "calling": "pilgrim", "home": "gone on along the road", "day": [[7.0, 10.5, "person:pilgrim", "kneel", ""]]},
+		"carter": {"title": "the carter", "look": {"role": "commoner", "sex": "m"}, "home": "gone on with the cart", "day": [[9.0, 18.0, "person:carter", "talk", ""]]},
+		"carters_mate": {"title": "the carter's mate", "look": {"role": "commoner", "sex": "m", "age_band": "elder"}, "home": "gone on with the cart", "day": [[9.0, 18.0, "person:carters_mate", "idle_look", ""]]},
+		"spore_keeper": {"title": "the keeper of the shrine", "look": {"role": "healer", "age_band": "elder"}, "calling": "hermit", "home": "asleep under the great cap", "under": "under the great cap",
+			"day": [[6.5, 9.0, "work", "tend", ""], [9.0, 17.0, "person:keeper", "idle_look", "staff"], [17.0, 20.0, "work", "tend", ""], [20.0, 22.0, "person:keeper", "idle_look", "lantern"]]},
+		"scraper": {"title": "the sulfur scraper", "look": {"role": "miner"}, "calling": "scraper", "home": "gone down for the night; nobody sleeps by the vent",
+			"day": [[8.0, 12.0, "work", "tend", ""], [12.0, 13.0, "person:scraper", "idle_look", ""], [13.0, 15.5, "work", "tend", ""]]}
+	},
+	"kinds": {
+		"windmill": {"live": ["miller"], "come": [["grist_farmer", 0.45, 9.0, 16.0]]},
+		"wayshrine": {"come": [["pilgrim", 0.6, 7.0, 10.5]], "empty": {"why": "a shrine of the road: whoever comes goes on", "trace": "a lamp somebody keeps lit, a copper in the bowl"}},
+		"hot_spring": {"come": [["carter", 0.7, 9.0, 18.0], ["carters_mate", 0.7, 9.0, 18.0]], "empty": {"why": "nobody owns warm water", "trace": "wet stones and a forgotten towel"}, "together": true},
+		"spore_shrine": {"live": ["spore_keeper"]},
+		"sulfur_vent": {"live": ["scraper"]},
+		"ice_shrine": {"empty": {"why": "too cold to stay by", "trace": "offerings frozen where they were laid"}},
+		"fairy_ring": {"empty": {"why": "nobody here steps inside one", "trace": "a crust of bread at its edge"}},
+		"wishing_well": {"empty": {"why": "a wish is told to nobody", "trace": "coppers on the bottom"}},
+		"waterfall_grotto": {"empty": {"why": "the way in is wet and kept quiet about", "trace": "a print on the ledge"}},
+		"standing_stones": {"empty": {"why": "older than any people here", "trace": "the grass inside is flattened"}},
+		"giant_tree": {"empty": {"why": "it has an owl and wants nobody else", "trace": "ribbons tied to a low branch"}},
+		"natural_arch": {"empty": {"why": "a way through and not a place to stay", "trace": "a path worn under it"}},
+		"tor": {"empty": {"why": "all wind", "trace": "a cairn, a stone higher every year"}},
+		"slot_canyon": {"empty": {"why": "a rain far off fills it", "trace": "driftwood wedged over a man's head"}},
+		"chalk_figure": {"empty": {"why": "it is scoured once in seven years", "trace": "sheep, and a rake left lying"}},
+		"glass_garden": {"empty": {"why": "it sings and it cuts", "trace": "a cloth tied where the safe way begins"}},
+		"inverted_waterfall": {"empty": {"why": "nobody trusts it", "trace": "a ring of small stones laid by a doubter"}},
+		"skyshard_isle": {"empty": {"why": "only the goat got up", "trace": "a rope's end, chewed"}}
+	},
+	"weather": {"in_from": {"storm": true, "rain": 0.5, "snow": 0.7}}
+}

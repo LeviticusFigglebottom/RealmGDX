@@ -129,7 +129,8 @@ static func _house(c: PoiCanvas, spec: Dictionary, p: Dictionary, w: int, l: int
 	if String(spec["state"]) != "abandoned":
 		c.fill("lamp", c.cx + w - 2, fy + 14, c.cz + l - 5, c.cx + w - 1, fy + 15, c.cz + l - 4)
 		c.lamp_light("lamp", Vector3(float(w - 3) * 0.125, FLOOR + 1.8, float(l - 5) * 0.125), 1.5, 6.0)
-	c.hook("inside", Vector3(0.0, FLOOR + 0.125, 0.4), PI)
+	c.hook("inside", Vector3(0.25, FLOOR + 0.125, 1.2), PI)
+	c.hook("work:2", Vector3(-0.5, FLOOR + 0.125, 1.0), -PI * 0.6)                         # at the bin, where the sacks are emptied
 
 
 ## Up to the door: treads of one voxel (two hold a man: BODIES.md, "Steps") between two strings, a landing at the top, a rail on one side.
@@ -173,6 +174,9 @@ static func _yard(c: PoiCanvas, spec: Dictionary, p: Dictionary) -> void:
 		c.blob("canvas", o, Vector3(3.2, 2.3, 3.0), 0.1)
 	c.hook("act:buy", Vector3(2.3, 0.0, 2.7), PI * 0.5)
 	c.hook("person:miller", Vector3(3.3, 0.0, 4.2), 0.0)
+	c.hook("person:guest", Vector3(1.2, 0.0, 6.6), PI * 0.8)
+	c.hook("work", Vector3(2.3, 0.0, 3.6), PI * 0.5)
+	c.hook("watch", Vector3(-2.2, 0.0, 3.6), 0.4)
 	c.hook("beast:hen", Vector3(-2.4, 0.0, 5.7), 1.0)
 	# At the yard's mouth, where a hand is wanted: grain in open sacks to be carried up; what he filled stands beside them.
 	for q2 in 2 + (4 if PoiBody.did(spec, "help") else 0):

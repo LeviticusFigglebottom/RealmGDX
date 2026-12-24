@@ -1,6 +1,6 @@
 {
  "format": "realm-garb/1",
- "doc": "How each people dresses the sculpted figures (game/rig/figure/figure_garb.gd): culture -> tint (colours by role), any (all of them), then by wealth (poor, common, wealthy, noble; m, f or any) and by calling (ruler, priest, guard, merchant), which lies over the wealth; trades: the tunic of a working person of common means, by trade. Keys: garb, over, hat, hem, tint {role: palette group or ramp below}, bands [[where, role, width, pattern, size, second role]] with where = hem cuff neck yoke front clavi overhem overfront overwrap, pats {role: [pattern, size, second role]}, extras (FigureGarb's functions), legs, feet, sash, collar, wide, rolled, mail, plume. A value with | is one of these by the person's seed; an empty one leaves the thing out; =role is that role's colour. Looks only: nothing in the simulation reads this file.",
+ "doc": "How each people dresses the sculpted figures (game/rig/figure/figure_garb.gd): culture -> tint (colours by role), any (all of them), then by wealth (poor, common, wealthy, noble; m, f or any) and by calling (ruler, priest, guard, merchant), which lies over the wealth; trades: the tunic of a working person of common means, by trade. Keys: garb, over, hat, hem, tint {role: palette group or ramp below}, bands [[where, role, width, pattern, size, second role]] with where = hem cuff neck yoke front clavi overhem overfront overwrap, pats {role: [pattern, size, second role]}, extras (FigureGarb's functions), legs, feet, sash, collar, wide, rolled, mail, plume. A value with | is one of these by the person's seed; an empty one leaves the thing out; =role is that role's colour. Looks only: nothing in the simulation reads this file. callings: rows of the same keys laid over a people's own (person field `calling`): a miller, a pilgrim, a hermit is known by his dress in every land. climates (LandDress): slot -> {keep: what is good enough there, take: what is put on instead, tint}: worn by everybody in that land or weather, over all else.",
  "ramps": {
   "snow": [
    "#f4f0e5",
@@ -2343,6 +2343,228 @@
      "fur_edge"
     ],
     "hat": "felt_cone"
+   }
+  }
+ },
+ "callings": {
+  "miller": {
+   "tint": {
+    "tunic": "cream|snow",
+    "hat": "snow"
+   },
+   "hat": "cap",
+   "over": "apron"
+  },
+  "pilgrim": {
+   "tint": {
+    "tunic": "undyed|ash|bark",
+    "over": "bark|ash",
+    "hat": "bark"
+   },
+   "over": "cloak",
+   "hat": "brim",
+   "hem": 3.0
+  },
+  "hermit": {
+   "garb": "robe",
+   "tint": {
+    "tunic": "bark|ash|mossy",
+    "over": "ash|bark"
+   },
+   "over": "shawl",
+   "hat": "|hood",
+   "feet": "sandals"
+  },
+  "scraper": {
+   "tint": {
+    "tunic": "ochre|bark",
+    "over": "apron",
+    "hat": "cream"
+   },
+   "over": "leather_apron",
+   "hat": "kerchief"
+  },
+  "shepherd": {
+   "tint": {
+    "tunic": "undyed|cream",
+    "over": "undyed|bark"
+   },
+   "over": "cloak",
+   "hat": "brim|hood"
+  },
+  "collier": {
+   "tint": {
+    "tunic": "ink|ash",
+    "hat": "ink"
+   },
+   "hat": "cap|hood",
+   "over": "leather_apron",
+   "rolled": true
+  },
+  "leper": {
+   "garb": "robe",
+   "tint": {
+    "tunic": "ash|rag",
+    "over": "ash",
+    "hat": "ash"
+   },
+   "over": "cloak",
+   "hat": "cowl|hood",
+   "legs": "wraps"
+  },
+  "toll_keeper": {
+   "tint": {
+    "over": "navy|crimson",
+    "hat": "ink"
+   },
+   "over": "coat",
+   "hat": "tall_hat|cap"
+  },
+  "nomad": {},
+  "beekeeper": {
+   "tint": {
+    "tunic": "cream|undyed",
+    "hat": "straw"
+   },
+   "hat": "straw",
+   "over": ""
+  }
+ },
+ "climates": {
+  "cold": {
+   "rolled": false,
+   "wide": false,
+   "garb": {
+    "keep": [
+     "tunic",
+     "robe",
+     "dress",
+     "kilt"
+    ],
+    "take": "tunic",
+    "tint": "bark|ash|undyed|slate"
+   },
+   "over": {
+    "keep": [
+     "fur_cloak",
+     "cloak",
+     "coat",
+     "wrap_coat",
+     "plaid"
+    ],
+    "take": "fur_cloak|cloak|fur_cloak",
+    "tint": "bark|ash|russet|slate"
+   },
+   "hat": {
+    "keep": [
+     "fur_cap",
+     "fur_hat",
+     "hood",
+     "pointed_hood",
+     "cowl",
+     "bear_hood",
+     "wrap",
+     "helmet",
+     "nasal_helm",
+     "keffiyeh",
+     "high_crown",
+     "iron_crown",
+     "great_iron_crown"
+    ],
+    "take": "hood|fur_cap|fur_hat",
+    "tint": "bark|ash|russet"
+   },
+   "legs": {
+    "keep": [
+     "wraps"
+    ],
+    "take": "wraps"
+   },
+   "feet": {
+    "keep": [
+     "curl"
+    ],
+    "take": ""
+   },
+   "boots": 3,
+   "collar": {
+    "keep": [
+     "closed"
+    ],
+    "take": "closed"
+   }
+  },
+  "wet": {
+   "over": {
+    "keep": [
+     "fur_cloak",
+     "cloak",
+     "coat",
+     "wrap_coat",
+     "plaid"
+    ],
+    "take": "cloak",
+    "tint": "bark|mossy|slate"
+   },
+   "hat": {
+    "keep": [
+     "fur_cap",
+     "fur_hat",
+     "hood",
+     "pointed_hood",
+     "cowl",
+     "bear_hood",
+     "wrap",
+     "helmet",
+     "nasal_helm",
+     "keffiyeh",
+     "brim",
+     "straw",
+     "high_crown",
+     "iron_crown",
+     "great_iron_crown",
+     "turban",
+     "big_turban"
+    ],
+    "take": "hood",
+    "tint": "bark|mossy|slate"
+   }
+  },
+  "dry": {
+   "wide": true,
+   "over": {
+    "keep": [
+     "",
+     "caftan",
+     "shawl",
+     "leather_apron",
+     "apron",
+     "tabard",
+     "stole",
+     "sash"
+    ],
+    "take": ""
+   },
+   "hat": {
+    "keep": [
+     "wrap",
+     "veil",
+     "keffiyeh",
+     "turban",
+     "big_turban",
+     "kerchief",
+     "straw",
+     "brim",
+     "palla",
+     "helmet",
+     "helm_wrap",
+     "crown",
+     "high_crown",
+     "circlet",
+     "ring_crown"
+    ],
+    "take": "wrap|kerchief|wrap",
+    "tint": "cream|sand|undyed|sky"
    }
   }
  }

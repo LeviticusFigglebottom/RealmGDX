@@ -1,0 +1,119 @@
+extends "res://tests/wild/test_place_bodies_stand.gd"
+## The folk of a place in the living country, as a player meets them (REALM_REGION=1, New Journey by clicks, keys). He is set down 30 m
+## off and comes on foot; where the country has no such place one of its own wears it, and that is written.
+##   FW1  whoever the day has there is there, of the land's people, dressed for the land
+##   FW2  he walks up to one: the key speaks of him, E opens the place's card
+##   FW3  the hour goes on while he looks: he goes on foot to his next work and is never set down there
+##   FW4  at night nobody is out; next morning the same person is there again
+##   FW5  F5, F9: the same person
+##   FW6  one who died there is gone, today, tomorrow and after a load; the others are as they were
+##   FW7  no SCRIPT ERROR
+## Env: Y_COUNTRY_SEED (5), Y_BODIES=<kind,kind> (default windmill,spore_shrine,sulfur_vent)
+## Run: godot --headless --path game --script res://tests/wild/test_place_folk_walk.gd   (some minutes)
+
+const Folk := preload("res://people/place_folk.gd")
+
+
+func _run() -> void:
+	if OS.get_environment("Y_BODIES") == "":
+		OS.set_environment("Y_BODIES", "windmill,spore_shrine,sulfur_vent")
+	await super()
+
+
+func _blessings(_p: Variant, _pl: ValleyPlaces) -> void:
+	pass
+
+
+func _clock_to(p: Variant, hour: float) -> void:
+	var v: LivingValley = p.v
+	var go := posmod(int(hour * 60.0) - posmod(int(ValleyPlaces._tick(v)), 1440), 1440)
+	v.session.chronicle.call(&"run_to_tick", int(v.session.chronicle.call(&"now_tick")) + go if v.session.chronicle.has_method(&"now_tick") else p.chron() + go)
+	await p.frames(70)
+
+
+## Person id -> his face and dress as asked for.
+func _met(pl: ValleyPlaces, id: String) -> Dictionary:
+	var out := {}
+	for pid: String in pl.bodies.people_of(id):
+		out[pid] = pl.bodies._people._people[pid]["person"]
+	return out
+
+
+func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
+	var v: LivingValley = p.v
+	var pl := ValleyLife.of(v).provider("places") as ValleyPlaces
+	await _clock_to(p, 9.1)
+	var at: Vector3 = pl.plan_row(id)["pos"]
+	await _stand_near(p, at, float(pl.bodies.rows[id]["lie"]["yaw"]), 30.0)
+	if not await _up(p, pl, id):
+		_gate("FW1 " + kind, false, "its body stands")
+		return
+	await p.frames(80)
+	var live := "%s/%s" % [id, Folk.doc()["kinds"][kind]["live"][0]]
+	var one := _met(pl, id)
+	var who: Dictionary = one.get(live, {})
+	_gate("FW1 " + kind, not who.is_empty() and String(who[&"culture"]) == String(pl.bodies.rows[id]["culture"]), "somebody lives there, of the land's people", str(one.keys()))
+	if who.is_empty():
+		return
+	await _come(p, at)
+	var to: Vector3 = pl.bodies._people.pos_of(live)
+	for i in 3:
+		if v.player_actor.global_position.distance_to(to) > 1.7:
+			await _beside(p, to, 1.2)
+			to = pl.bodies._people.pos_of(live)
+	var title := String(Folk.doc()["callings"][Folk.doc()["kinds"][kind]["live"][0]]["title"])
+	var pr: String = p.hud_prompt()
+	await p.key("E")
+	await p.frames(6)
+	var card: String = p.card_text()
+	await p.close_all()
+	_gate("FW2 " + kind, pr.ends_with("Speak with " + title) and card.contains(String(pl.wp.places[kind]["line"]).left(30)), "he is come up to and spoken to",
+		"%.1f m off, '%s'" % [v.player_actor.global_position.distance_to(to), pr])
+	# The hour goes on in small steps, as a clock does; his place is read at every look.
+	var spots := {}
+	var leap := 0.0
+	var walked := 0.0
+	var was := pl.bodies._people.pos_of(live)
+	for q in 400:
+		if q % 40 == 0:
+			var ch: Object = v.session.chronicle
+			ch.call(&"run_to_tick", int(ch.call(&"now_tick")) + 14 if ch.has_method(&"now_tick") else p.chron() + 14)
+		await p.frames(3)
+		if not pl.bodies._people.has_person(live):
+			break
+		var now := pl.bodies._people.pos_of(live)
+		leap = maxf(leap, now.distance_to(was))
+		walked += now.distance_to(was)
+		was = now
+		spots[pl.bodies._up[id]["folk"][live]["spot"]] = true
+	_gate("FW3 " + kind, leap < 0.6 and walked > 1.0 and spots.size() > 1, "he goes about his work on foot", "%.1f m walked, longest step %.2f m, spots %s" % [walked, leap, spots.keys()])
+	await _clock_to(p, 2.0)
+	var night := pl.bodies.people_of(id).size()
+	await _clock_to(p, 9.1)
+	var again := _met(pl, id)
+	_gate("FW4 " + kind, night == 0 and str(again.get(live)) == str(who), "nobody out at night; next day the same person", "%d at two; %s" % [night, again.keys()])
+	await p.key("F5")
+	await p.frames(10)
+	await p.key("F9")
+	await p.frames(60)
+	pl = ValleyLife.of(v).provider("places") as ValleyPlaces
+	pl.ensure_plan(v)
+	_dress(pl, v, wear)
+	await _up(p, pl, id)
+	await p.frames(80)
+	_gate("FW5 " + kind, str(_met(pl, id).get(live)) == str(who), "after a load the same person", str(pl.bodies.people_of(id)))
+	pl.store(v).place(id)["folk"] = {live.get_slice("/", 1): {"gone": "dead"}}
+	await _clock_to(p, 2.0)
+	await _clock_to(p, 9.1)
+	var dead := pl.bodies.people_of(id).has(live)
+	await p.key("F5")
+	await p.frames(10)
+	pl.store(v).place(id).erase("folk")
+	await p.key("F9")
+	await p.frames(60)
+	pl = ValleyLife.of(v).provider("places") as ValleyPlaces
+	pl.ensure_plan(v)
+	_dress(pl, v, wear)
+	await _up(p, pl, id)
+	await p.frames(80)
+	_gate("FW6 " + kind, not dead and not pl.bodies.people_of(id).has(live), "who died there stays gone, after a load too", str(pl.bodies.people_of(id)))

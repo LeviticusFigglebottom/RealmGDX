@@ -76,5 +76,6 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		for s: int in [-3, 0, 3]:
 			c.fill("accent", c.vi(kneel.x) + s, c.gy, c.vk(kneel.z - 0.5), c.vi(kneel.x) + s, c.gy + 1, c.vk(kneel.z - 0.5))
 	c.hook("act:pray", kneel, PI)
+	c.hook("work", Vector3(-3.6, 0, 3.4), PI - 0.4)        # the young caps he tends
 	c.hook("person:keeper", Vector3(1.9, 0, 2.2), PI + 0.5)
 	c.take(0, -1.5, 2.4, 2.4)

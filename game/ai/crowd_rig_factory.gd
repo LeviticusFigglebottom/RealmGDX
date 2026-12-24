@@ -14,6 +14,7 @@ extends RefCounted
 const BUILDS_PER_FRAME := 1
 
 var threaded := true
+var climate := &""                 # the land and the sky where the player is (LandDress): whoever is asked for without his own is dressed for it
 var built := 0                     # rigs made (telemetry)
 var worker_us := 0                 # time the worker spent on descriptions (telemetry)
 
@@ -49,6 +50,8 @@ func request(id: Variant, person: Dictionary, ctx: Dictionary) -> void:
 	if _closed or _asked.has(id):
 		return
 	_asked[id] = true
+	if climate != &"" and not person.has(&"climate") and not ctx.has("climate"):
+		ctx = ctx.merged({"climate": climate})
 	if not threaded:
 		var r := _describe(person, ctx)
 		_mutex.lock()

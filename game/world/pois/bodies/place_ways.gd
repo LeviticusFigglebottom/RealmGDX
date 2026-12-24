@@ -1,0 +1,47 @@
+extends RefCounted
+## The ways on foot over a body's ground (people lane): the rooms' own path finder (VoxelNav) over the voxels a body was grown in,
+## with the land under them, so that its people go up its steps and through its door as a player does. Made on the worker that
+## grew the body; asked on the main thread, some tenths of a millisecond a way. Metres, local to the body.
+
+const MAN := {"radius": 2.0, "height": 14, "step": 2, "max_drop": 2}      # voxels of 0.125 m: 0.5 m wide, 1.75 m high
+const SNAP_M := 1.0                       # a spot against a wall is come to this near
+
+var nav: VoxelNav = null
+var _off := Vector3.ZERO
+
+
+## `c` is changed: the land is laid under what stands on it.
+func _init(c: PoiCanvas, land: PackedInt32Array) -> void:
+	_off = Vector3(c.cx, c.gy, c.cz)
+	var earth := c.ids("path")[0] as int
+	for k in c.sz:
+		for i in c.sx:
+			var y := (land[i + k * c.sx] if not land.is_empty() and c.stand.size() > 0 else c.gy) - 1
+			if c.vol.get_voxel(i, y, k) == 0 and c.vol.get_voxel(i, y - 1, k) == 0 and not _sunk(c, i, y, k):
+				c.vol.set_voxel(i, y, k, earth)
+	nav = VoxelNav.new()
+	nav.setup(Vector3i.ZERO, Vector3i(c.sx, c.sy, c.sz), MAN)
+	nav.load_volume(c.vol, Vector3i.ZERO, Vector3i(c.sx, c.sy, c.sz))
+	nav.build(1)
+
+
+## A pool or a pit was drawn there: its floor lies deeper and is its own.
+static func _sunk(c: PoiCanvas, i: int, y: int, k: int) -> bool:
+	for q in range(2, 8):
+		if y - q >= 0 and c.vol.get_voxel(i, y - q, k) != 0:
+			return true
+	return false
+
+
+## Empty when one cannot go there on foot.
+func way(from: Vector3, to: Vector3) -> PackedVector3Array:
+	var got: Dictionary = nav.find_path(from * PoiCanvas.INV + _off, to * PoiCanvas.INV + _off)
+	var out := PackedVector3Array()
+	if not bool(got["ok"]):
+		return out
+	for p: Vector3 in got["points"]:
+		out.append((p - _off) / PoiCanvas.INV)
+	if out.is_empty() or Vector2(out[-1].x - to.x, out[-1].z - to.z).length() > SNAP_M:
+		return PackedVector3Array()
+	out[-1] = to
+	return out

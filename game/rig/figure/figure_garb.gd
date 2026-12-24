@@ -55,8 +55,46 @@ static func _lay(on: Dictionary, row: Dictionary) -> void:
 			on[k] = row[k]
 
 
-## Rewrites `out` (FigureSpec.out) in place. `sp` gives colours by name.
+## Rewrites `out` (FigureSpec.out) in place. `sp` gives colours by name. First as his people and his calling dress, then for the land
+## and the weather he is in (recipe `climate`, LandDress): one rule for everybody who is given a body.
 static func dress(sp: FigureSpec, look: NpcLook, kit: StringName) -> void:
+	_dress(sp, look, kit)
+	var land: Dictionary = (doc().get("climates", {}) as Dictionary).get(String(look.recipe.get(&"climate", "")), {})
+	if not land.is_empty() and look.archetype != &"hero" and kit in CIVIL and not look.feature(&"sculpt", {}).get("own_clothes", false):
+		_for_land(sp, land, absi(look.seed))
+
+
+## A row of `climates`: slot -> {keep: what is good enough there, take: what is put on instead, tint: its colour}.
+static func _for_land(sp: FigureSpec, land: Dictionary, sd: int) -> void:
+	var out := sp.out
+	var salt := 60
+	for slot: String in ["garb", "over", "hat", "legs", "feet", "collar"]:
+		salt += 1
+		var r: Dictionary = land.get(slot, {})
+		if r.is_empty() or String(out.get(slot, "")) in (r["keep"] as Array):
+			continue
+		var it := _pick(r["take"], sd, salt)
+		out[slot] = it
+		if slot == "hat":
+			out.feather = false
+			out.veil = false
+			out.plume = false
+		var m: StringName = {"garb": &"tunic", "over": &"over", "hat": &"hat"}.get(slot, &"")
+		if r.has("tint") and it != "" and m != &"" and (slot != "garb" or not bool(out.mats.has(m))):
+			_colour(sp, m, _pick(r["tint"], sd, salt + 20))
+	if land.has("wide"):
+		out.wide_sleeve = land.wide
+	if land.has("rolled"):
+		out.rolled = land.rolled
+	if land.has("boots"):
+		out.pieces["boots"] = maxi(int(out.pieces.get("boots", 0)), int(land.boots))
+		if not bool(out.mats.has(&"boot")):
+			_colour(sp, &"boot", "boot")
+		out.bare_legs = false
+		out.clogs = false
+
+
+static func _dress(sp: FigureSpec, look: NpcLook, kit: StringName) -> void:
 	var out := sp.out
 	out.extras = {}
 	out.bands = []
@@ -98,6 +136,7 @@ static func dress(sp: FigureSpec, look: NpcLook, kit: StringName) -> void:
 		_lay(row, {"tint": all.get("tint", {})})
 		_lay(row, all.get("any", {}))
 		_lay(row, all[calling])
+	_lay(row, (doc().get("callings", {}) as Dictionary).get(String(look.recipe.get(&"calling", "")), {}))      # known by his dress whatever his people
 	var trade := role in TRADES
 	var beggar := role == "beggar"
 	# colours

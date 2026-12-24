@@ -208,7 +208,7 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 			break
 		await p.frames(1)
 	_gate("BS5 " + kind, pl.bodies.is_up(id) and String(pl.bodies.made_of(id)["vdigest"]) == keep and _same(st0, str(pl.store(v).place(id))), "after a load it stands as it was left", "%s %s | %s %s | floor %.3f" % [st0, keep, str(pl.store(v).place(id)), String(pl.bodies.made_of(id).get("vdigest", "")), float(pl.bodies.rows[id].get("floor", 0.0))])
-	if people.is_empty():
+	if people.is_empty() or PoiBodyStand.PlaceFolk.has_kind(kind):       # those are asked for in test_place_folk_walk
 		return
 	var to_go := posmod(23 * 60 - posmod(int(ValleyPlaces._tick(v)), 1440), 1440)
 	v.session.chronicle.call(&"run_to_tick", int(v.session.chronicle.call(&"now_tick")) + to_go if v.session.chronicle.has_method(&"now_tick") else p.chron() + to_go)

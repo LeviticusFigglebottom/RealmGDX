@@ -292,6 +292,7 @@ func _stand_bodies(lv: Node, w: ValleyWorld) -> void:
 		lv.add_child(bodies)
 		bodies.setup(w, _body_ground(w, d), _seed(lv), bool(w.get(&"build_visuals_enabled")) and StandIns.shown())
 		bodies.state_of = body_state.bind(lv)
+		bodies.folk_of = body_folk.bind(lv)
 	var ses := _session(lv)
 	var home := ses.settlement_culture(ses.active_settlement_id) if ses != null else ""
 	var vt := WildPlaces.ValleyTerrain.new(w.landscape)
@@ -368,6 +369,11 @@ func body_state(id: String, lv: Node) -> Dictionary:
 		"dweller", "work":
 			state = "occupied"
 	return {"state": state, "marks": marks, "facts": {"war": _facts["war"], "famine": _facts["famine"], "prosperity": snappedf(float(_facts["prosperity"]), 0.25), "years": -1}}
+
+
+## What its people are told by: the day, and what happened to somebody of them ("folk" in the place's shared state).
+func body_folk(id: String, lv: Node) -> Dictionary:
+	return {"day": today(lv), "folk": store(lv).place(id).get("folk", {})}
 
 
 const DID := "did_"                 # in a place's shared state: the day a choice of its card was last taken there
@@ -567,6 +573,8 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		for h: Dictionary in bodies.acts_near(pos):
 			if _choice_open(lv, String(h["id"]), String(h["choice"])):
 				out.append({"id": CAND + String(h["id"]) + ACT + String(h["choice"]), "pos": h["pos"], "reach": PoiBodyStand.ACT_M, "fixed": true, "bias_deg": -20.0})
+		for f: Dictionary in bodies.folk_near(pos):         # somebody of the place: he is spoken to, and has its card
+			out.append({"id": CAND + String(f["id"]) + FOLK + String(f["title"]), "pos": f["pos"], "reach": PoiBodyStand.TALK_M, "fixed": true, "bias_deg": -10.0})
 	for n: Dictionary in nest_list:
 		var at: Vector3 = n["pos"]
 		var reach := reach_of(String(n["id"]))
@@ -603,6 +611,7 @@ func place_beside(lv: Node, pos: Vector3) -> String:
 
 
 const ACT := "#act:"
+const FOLK := "#folk:"
 
 
 ## Is `choice` on the card of place `id` as things stand?
@@ -626,6 +635,8 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 	var id := String(t.get("id", "")).trim_prefix(CAND)
 	if id.contains(ACT):
 		return "[@interact] " + String(_choice_row(lv, id.get_slice(ACT, 0), id.get_slice(ACT, 1)).get("text", ""))
+	if id.contains(FOLK):
+		return "[@interact] Speak with " + id.get_slice(FOLK, 1)
 	var vt := vantage_by_id(id)
 	if not vt.is_empty():
 		return "[@interact] " + String(vt.get("prompt", ""))
@@ -644,6 +655,9 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 	if id.contains(ACT):                                 # done here and now; the card says how it went
 		open_card(lv, "place", id.get_slice(ACT, 0), {})
 		choose(lv, id.get_slice(ACT, 1))
+		return true
+	if id.contains(FOLK):
+		open_card(lv, "place", id.get_slice(FOLK, 0), {})
 		return true
 	if not vantage_by_id(id).is_empty():
 		look_out(lv, id)

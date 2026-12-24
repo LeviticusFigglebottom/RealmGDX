@@ -268,6 +268,10 @@ static func look_for(person: Dictionary, ctx: Dictionary = {}) -> NpcLook:
 		&"rel_h": body_d.rel_h,
 		&"rel_w": body_d.rel_w,
 	}
+	for k: StringName in [&"climate", &"calling"]:           # LandDress: the land and the weather he is dressed for; what he is by his dress
+		var v := String(person.get(k, person.get(String(k), ctx.get(String(k), ctx.get(k, "")))))
+		if v != "":
+			look.recipe[k] = StringName(v)
 	return look
 
 

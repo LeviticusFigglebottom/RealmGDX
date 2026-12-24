@@ -23,7 +23,7 @@ Lanes: `y sk w ct dg db u`, `cr` (creatures). Nobody edits another lane's file, 
 | `ground` | worldgen's word (`rise bank shore cliff roadside ...`); keep it the same as in `data/world/place_ground.json` |
 | `spot` | [x, z] where one stands to use it: the place's own point. Keep the way to it from the front open |
 | `seen`, `found` | how far off it is drawn, and how far off it counts as found (default: half of `seen`, 160 at most) |
-| `people` | `[{hook: "person:miller", look: {role, sex, age_band}, holds, does, hours: [from, to], states, mark}]`; `mark: "tended"`: only while that holds |
+| `people` | `[{hook: "person:miller", look: {role, sex, age_band}, holds, does, hours: [from, to], states, mark}]`; `mark: "tended"`: only while that holds. Stands until the kind is written in `place_folk.json` (below) |
 | `beasts` | `[{hook: "beast:hen", species, clip}]` |
 | `by_card` | choices of its card that are only talk or thought, with no thing to do them at |
 | `passes` | default `["state", "land"]`: the ruin cut, moss, snow, drifts laid over what you drew; `[]` if you do it yourself |
@@ -67,3 +67,16 @@ The four landmarks of Belorgard's own valley (shrine, stones, falls, crag camp) 
 
 ## Not done yet
 `c.flame` is kept but nobody draws a flame yet: use lamps. No body has been seen on a GPU.
+
+## Its people (people lane)
+
+Who lives at a place is written once for all kinds in `data/surfacing/place_folk.json` and answered by `game/people/place_folk.gd`: the same persons for the same place and seed, of the land's people, at their hour's work; guests on some days; a reason and traces where nobody is. A body only offers spots, with `c.hook`:
+
+| spot | what is done there |
+|---|---|
+| `work`, `work:2` ... | his work; between two of them he goes to and fro (`rounds`), a sack from the yard to the bin |
+| `seat`, `bed`, `watch`, `fire` | where he sits, sleeps, looks out, warms himself; several are `seat:2` ... |
+| `person:<name>` | where he is known by, when a body lacks the spot of the hour |
+| `inside` | he goes in there when his day is over |
+
+Position on the floor, yaw the way he faces, room for a man (PB4). He walks there over the grown voxels (`place_ways.gd`), so each spot must be reached on foot from the front: `test_place_folk` PF8 asks it for three seeds and on a slope. He appears and goes only where nobody looks. What happened to somebody is the place's own state, `folk: {miller: {gone: "dead"}}`, and goes before all else.

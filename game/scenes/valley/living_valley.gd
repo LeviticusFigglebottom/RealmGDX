@@ -988,6 +988,8 @@ func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
 		_look_key = rlook.viewer_key(look_at)
 		weather_biome = _carry_weather_biome(rlook, look_at, target_biome)
 	var snap := session.sync_weather_to_world(weather_biome, -1, true)
+	if ai_director != null and ai_director.rigs != null and not _in_dungeon:      # everybody he meets from here on is dressed for this land and this sky
+		ai_director.rigs.climate = preload("res://people/land_dress.gd").of(target_biome, "", {"snow": WeatherActs.snow01(session), "rain": WeatherActs.rain01(session)})
 	if rlook != null:
 		snap = rlook.tint_snapshot(snap, look_at)
 		snap["tint_fade_s"] = _weather_carry.fade_s()
