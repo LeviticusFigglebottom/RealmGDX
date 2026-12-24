@@ -118,6 +118,6 @@ func _initialize() -> void:
 	_ok("SHADER", "the include has the helper's radius and trunk height", inc.contains("vec2(%.1f, %.1f)" % [CanopyFade.RADIUS.x, CanopyFade.RADIUS.y]) and inc.contains("canopy_trunk_m = %.1f" % CanopyFade.TRUNK_M) and inc.contains("canopy_foes[%d]" % CanopyFade.MAX_FOES))
 	_ok("SHADER", "it leaves the shadow pass alone and uses the same grain and fall-off as the walls", inc.contains("return !shadow_pass && canopy_amount(p, lens, false)") and inc.contains("(!leaf && p.y - canopy_foot_y < canopy_trunk_m)") and inc.contains("52.9829189") and cutter.contains("52.9829189") and inc.contains("smoothstep(len - 0.5, len - 0.3, t)") and cutter.contains("smoothstep(len - 0.5, len - 0.3, t)"))
 	var tree := FileAccess.get_file_as_string("res://shaders/nature_tree.gdshader")
-	_ok("SHADER", "a fine tree gives only its leaves to a fight, its bole stands whole", tree.contains("leaf ? max(cleared, canopy_amount(world_pos, CAMERA_POSITION_WORLD, true)) > hold : cleared >"))
+	_ok("SHADER", "a fine tree gives only its leaves to a fight, its bole stands whole", tree.contains("if (!IN_SHADOW_PASS && leafy > 0.5)") and tree.contains("cleared = max(cleared, canopy_amount(wp, CAMERA_POSITION_WORLD, true))") and not tree.contains("discard;"))
 	print("SUMMARY %d/%d" % [_passed, _passed + _failed])
 	quit(_failed)

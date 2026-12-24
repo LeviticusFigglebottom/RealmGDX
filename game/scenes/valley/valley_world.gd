@@ -75,6 +75,7 @@ var legacy_no_collision := false     # Negative control: omit collision to prove
 
 ## Phase 4 Landscape & World Metadata
 var landscape: ValleyLandscapeBuilder
+var home_land := ""                      # what Belorgard's ground wears in this world's climate (ValleySession.home_land)
 var water_level: float = _LandscapeBuilderT.WATER_LEVEL
 var world_bounds: Rect2 = _LandscapeBuilderT.WORLD_BOUNDS
 var canopy_fade := CanopyFade.new()      # the crowns between the lens and a foe who fights him (_clear_fight)
@@ -292,6 +293,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		land_rev = session.home_land_rev        # the other hamlets' own basins as well: all are cut from one field
 		if hamlet_idx == 0:
 			ground_seed = session.home_land_seed
+	home_land = session.home_land if session != null and hamlet_idx == 0 else String(opts.get("home_land", ""))
 
 	var another := false
 	if hamlet_idx == 0:
@@ -371,6 +373,9 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		overworld = _VoxelOverworldT.new()
 		overworld.name = "VoxelOverworld"
 		overworld.focus_fn = _overworld_focus_points
+		overworld.home_land = home_land
+		if home_land != "":
+			overworld.climate_c = float(preload("res://world/region/region_plan_inputs.gd").resolve_knobs(preload("res://core/journey_knobs.gd").overrides_of(session)).get("climate_c", 9.0))
 		overworld.flora_k = LookKnobs.num(LookKnobs.from(preload("res://core/journey_knobs.gd").overrides_of(session)), "flora")
 		_terrain_root.add_child(overworld)
 		if region != null:
@@ -425,7 +430,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 			nature_voice.name = "NatureVoice"
 			nature_voice.region = region
 			nature_voice.seed_val = ground_seed
-			nature_voice.basin = String(biome_id)
+			nature_voice.basin = home_land if home_land != "" else String(biome_id)
 			nature_voice.focus_fn = _overworld_focus_points
 			nature_voice.night_fn = func() -> float: return overworld.night_t if is_instance_valid(overworld) else 0.0
 			_terrain_root.add_child(nature_voice)

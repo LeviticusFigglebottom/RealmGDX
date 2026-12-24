@@ -7,7 +7,7 @@ const FORMAT := "realm-region-plan"
 const VERSION := 1
 ## Planner revision (additive key `planner_rev`, PLAN_FORMAT.md section 1): goes up when the planner's output for the
 ## same inputs changes while the layout (VERSION) stays the same. 1 = plans without the key (commit ad0d6ad7).
-const PLANNER_REV := 3
+const PLANNER_REV := 4
 
 ## Belorgard's reach above its falls (planner_rev 3): the water covers the bed by REACH_DEPTH_M; the bed is sampled
 ## every REACH_STEP_M along the river, the highest ground within REACH_PROBE_M of its middle. Defaults in code, not in

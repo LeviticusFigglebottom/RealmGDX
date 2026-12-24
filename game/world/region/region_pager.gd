@@ -640,6 +640,7 @@ func _let_go() -> void:
 	_quad_busy = null
 	site_runs.clear()
 	_misc_steps.clear()
+	_cover_wait.clear()
 	if roadside != null:
 		roadside.travellers = null
 	focus_fn = Callable()
@@ -2287,7 +2288,7 @@ func _off_the_way(buckets: Dictionary, gen: VoxelOverworld, r: Rect2) -> void:
 	var ways: Array = _town_ways.filter(func(w: Array) -> bool: return (w[0] as Rect2).intersects(r))
 	for key: String in buckets:
 		var vname := key.get_slice("|", 2)
-		var bl: Array = overworld.bank.boxes_for(vname)
+		var bl: Array = overworld.bank.spans_for(vname)         # its fronds too stay out of a road
 		var is_tree := overworld.bank.is_tree(vname)
 		var sc: float = Bank.TREE_SCALE if is_tree else 1.0
 		var mids := PackedVector3Array()                    # the boxes that may hang low enough: middle and half size
@@ -2908,6 +2909,7 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 	var ix := PackedInt32Array()
 	var kind := Vector2(0, 2)
 	var uv2 := PackedVector2Array()
+	var wets := FarWet.new(d, x00, z00, S) if is_instance_valid(look) else null
 	for j in range(1, K + 1):
 		for i in range(1, K + 1):
 			if is_nan(top[j * W + i]):
@@ -2953,6 +2955,9 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 				rise = maxf(rise, level) - v[b0 + k].y
 				uv.append(Vector2(st.x / n, FAR_KIND + clampf(rise, 0.0, FAR_RISE_MAX)))
 				uv2.append(Vector2(clampf(level - ground, -8.0 if level > RegionDesign.NO_WATER else -4.0, 4.0), st.z / n))      # a cliff's true height, or its water climbs it
+			if wets and wets.missed(i, j, uv2[b0].x, uv2[b0 + 1].x, uv2[b0 + 2].x, uv2[b0 + 3].x):
+				wets.split(i, j, v, nr, cl, uv, uv2, ix)
+				continue
 			ix.append_array(PackedInt32Array([b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3]))
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
@@ -3512,6 +3517,7 @@ const COVER_N := 512                  # cells across a block
 const COVER_LAYERS := 90              # blocks that can be shown at once (9 x 9 within unload_m, and some)
 var _cover_map: Texture2DArray = null
 var _cover_free: Array[int] = []
+var _cover_wait: Array = []           # [block, its covers]: shown while no layer was free
 var _shown_img: Image = null
 var _shown_tex: ImageTexture = null
 var _shown_rect := Rect2()
@@ -3543,18 +3549,32 @@ func _note_shown(b: Block, on: bool) -> void:
 	if _shown_tex == null:
 		return
 	var t0 := Time.get_ticks_usec()            # on the main thread, once as a block comes or goes, never by the frame
-	if on and b.cover_layer < 0 and b.out.has("cover_img") and not _cover_free.is_empty():
-		b.cover_layer = _cover_free.pop_back()
-		_cover_map.update_layer(b.out["cover_img"], b.cover_layer)
+	if on and b.cover_layer < 0 and b.out.has("cover_img"):
+		_cover_wait.append([b, b.out["cover_img"]])
 		b.out.erase("cover_img")
-	elif not on and b.cover_layer >= 0:
-		_cover_free.append(b.cover_layer)
-		b.cover_layer = -1
+	elif not on:
+		_cover_wait = _cover_wait.filter(func(w: Array) -> bool: return w[0] != b)
+		if b.cover_layer >= 0:
+			_cover_free.append(b.cover_layer)
+			b.cover_layer = -1
+	# Set down far off, he has the blocks of both places shown for a while, more than there are layers: who had none then kept its
+	# covers' square edges for good. The first that waits takes the next layer that comes free.
+	while not _cover_wait.is_empty() and not _cover_free.is_empty():
+		var next: Array = _cover_wait.pop_front()
+		var nb: Block = next[0]
+		nb.cover_layer = _cover_free.pop_back()
+		_cover_map.update_layer(next[1], nb.cover_layer)
+		if nb != b:
+			_mark_shown(nb, true)
+	_mark_shown(b, on)
+	_shown_tex.update(_shown_img)
+	_note_step("_note_shown", Time.get_ticks_usec() - t0)
+
+
+func _mark_shown(b: Block, on: bool) -> void:
 	var px := Color.RED if on else Color.BLACK                      # red: shown; green: its layer of plant cover
 	px.g = float(b.cover_layer + 1) / 255.0
 	_shown_img.set_pixelv(_shown_at(b.rect), px)
-	_shown_tex.update(_shown_img)
-	_note_step("_note_shown", Time.get_ticks_usec() - t0)
 
 
 func _step_show(b: Block) -> void:
@@ -3741,3 +3761,123 @@ func _note(kind: String, v: Variant) -> void:
 	a.append(v)
 	if a.size() > NOTES:
 		a.pop_front()
+
+
+## Water that lies between the corners of a far cell. A cell knew its water at its four corners alone, 8 m apart: a pool of 3 to
+## 7 m, or the arm of a mire, that touched none of them was meadow from afar and a pool once its block came in. Such a cell is laid
+## in quads of 2 m instead, on the same two planes, each corner with the water that is there. What a side of the cell shows is
+## settled by that side alone, so both cells at it (and both pages) agree.
+class FarWet:
+	const N := 4                       # quads a side of such a cell
+	const MISSED := -0.15              # the cell says dry by more than this where water stands
+	const DRY := -0.5                  # told where no water is near
+	const NONE := -INF
+	var d: RegionDesign
+	var x00 := 0.0
+	var z00 := 0.0
+	var fine := 0                      # nodes a side of the lattice, 2 m apart
+	var deep := PackedFloat64Array()   # water over the ground there, NONE without any; NAN not asked yet
+	var level := PackedFloat64Array()
+	var own := PackedByteArray()       # of the cell last asked about: the nodes that tell their own water
+	var nv := PackedFloat64Array()
+
+	func _init(p_d: RegionDesign, p_x00: float, p_z00: float, S: int) -> void:
+		d = p_d
+		x00 = p_x00
+		z00 = p_z00
+		fine = (S - 1) * N / 2 + 1
+		deep.resize(fine * fine)
+		deep.fill(NAN)
+		level.resize(fine * fine)
+		own.resize((N + 1) * (N + 1))
+		nv.resize(RegionDesign.O_N)
+
+	func at(a: int, b: int) -> float:
+		var q := b * fine + a
+		if not is_nan(deep[q]):
+			return deep[q]
+		var x := x00 + float(a) * FAR_CELL / float(N)
+		var z := z00 + float(b) * FAR_CELL / float(N)
+		var w := RegionDesign.NO_WATER
+		var ground := 0.0
+		if maxf(absf(x), absf(z)) > RegionDesign.HALF_B:
+			if is_instance_valid(d.native):
+				var o: PackedFloat64Array = d.native.call(&"node_values", x, z)
+				ground = o[0]
+				w = o[RegionDesign.O_WATER + 1]
+			else:
+				ground = d.node(x, z, nv)
+				w = nv[RegionDesign.O_WATER]
+		level[q] = w
+		deep[q] = w - ground if w > RegionDesign.NO_WATER else NONE
+		return deep[q]
+
+	## What the cell's two triangles say `fx`, `fz` of the way across it.
+	static func on(a: float, b: float, c: float, e: float, fx: float, fz: float) -> float:
+		return a * (1.0 - fx) + b * (fx - fz) + c * fz if fx >= fz else a * (1.0 - fz) + c * fx + e * (fz - fx)
+
+	func missed(i: int, j: int, a: float, b: float, c: float, e: float) -> bool:
+		var a0 := i * N
+		var b0 := j * N
+		# Any water about? Its level is told past its edge, so nodes 4 m apart cannot step over it.
+		var near := false
+		for q in 9:
+			near = near or at(a0 + (q % 3) * N / 2, b0 + (q / 3) * N / 2) > NONE
+		if not near:
+			return false
+		own.fill(0)
+		var any := false
+		for side in 4:
+			var hit := false
+			for k in range(1, N):
+				var s: Vector2i = [Vector2i(k, 0), Vector2i(N, k), Vector2i(k, N), Vector2i(0, k)][side]
+				hit = hit or (at(a0 + s.x, b0 + s.y) > 0.05 and on(a, b, c, e, float(s.x) / N, float(s.y) / N) < MISSED)
+			if hit:
+				any = true
+				for k2 in range(1, N):
+					var s2: Vector2i = [Vector2i(k2, 0), Vector2i(N, k2), Vector2i(k2, N), Vector2i(0, k2)][side]
+					own[s2.y * (N + 1) + s2.x] = 1
+		for v in range(1, N):
+			for u in range(1, N):
+				any = any or (at(a0 + u, b0 + v) > 0.05 and on(a, b, c, e, float(u) / N, float(v) / N) < MISSED)
+		if any:
+			for v2 in range(1, N):
+				for u2 in range(1, N):
+					own[v2 * (N + 1) + u2] = 1
+		return any
+
+	## The last cell of these arrays, the one just asked about, taken back and laid again in N x N quads.
+	func split(i: int, j: int, v: PackedVector3Array, nr: PackedVector3Array, cl: PackedColorArray, uv: PackedVector2Array, uv2: PackedVector2Array, ix: PackedInt32Array) -> void:
+		var o := v.size() - 4
+		var p: Array[PackedFloat64Array] = []                 # at each corner of the cell: y, normal, colour, UV, UV2
+		for k in 4:
+			p.append(PackedFloat64Array([v[o + k].y, nr[o + k].x, nr[o + k].y, nr[o + k].z, cl[o + k].r, cl[o + k].g, cl[o + k].b, cl[o + k].a, uv[o + k].x, uv[o + k].y, uv2[o + k].x, uv2[o + k].y]))
+		var x0 := v[o].x
+		var z0 := v[o].z
+		v.resize(o)
+		nr.resize(o)
+		cl.resize(o)
+		uv.resize(o)
+		uv2.resize(o)
+		for b in N:
+			for a in N:
+				for k in 4:
+					var u := a + (1 if k == 1 or k == 2 else 0)
+					var w := b + (k >> 1)
+					var fx := float(u) / N
+					var fz := float(w) / N
+					var t := PackedFloat64Array()
+					for m in 12:
+						t.append(on(p[0][m], p[1][m], p[2][m], p[3][m], fx, fz))
+					if own[w * (N + 1) + u] == 1:
+						var dp := at(i * N + u, j * N + w)
+						t[10] = clampf(dp, -8.0, 4.0) if dp > NONE else DRY
+						if dp > 0.0:
+							t[9] = FAR_KIND + clampf(level[(j * N + w) * fine + i * N + u] - t[0], 0.0, FAR_RISE_MAX)
+					v.append(Vector3(x0 + fx * FAR_CELL, t[0], z0 + fz * FAR_CELL))
+					nr.append(Vector3(t[1], t[2], t[3]).normalized())
+					cl.append(Color(t[4], t[5], t[6], t[7]))
+					uv.append(Vector2(t[8], t[9]))
+					uv2.append(Vector2(t[10], t[11]))
+				var n := v.size() - 4
+				ix.append_array(PackedInt32Array([n, n + 1, n + 2, n, n + 2, n + 3]))

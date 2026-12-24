@@ -44,8 +44,10 @@ var landscape: ValleyLandscapeBuilder
 var seed_val := 1
 ## The ground number these cells are made by (ValleySession.home_land_rev). Under SLOPES_REV they come out as they did before the natural
 ## slopes, to the last cell: heights, materials and road flags, and nothing bends.
-var land_rev := SLOPES_REV
+var land_rev := NEWEST_REV
 const SLOPES_REV := 2
+const RACE_REV := 3                      # the mill race ends where the pond is deeper; the open country's dunes
+const NEWEST_REV := 3                    # what a journey begun today stands on (ValleySession.GROUND_REV)
 var water_level := -1.6
 
 ## Region paging (B1): the field's page. World x of cell 0 (and z); Belorgard's page is centred on the origin.
