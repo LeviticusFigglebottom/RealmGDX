@@ -1,8 +1,8 @@
 extends SceneTree
 ## Cloud DB play judge (docs/cloud/db/JUDGE.md): every kind of site dungeon, at every size, as a player would judge it.
-##   J0 the theme's judge data has a row for each of the 25 kinds (boss, moment, choice, way out, their words), each
+##   J0 the theme's judge data has a row for each of the 27 kinds (boss, moment, choice, way out, their words), each
 ##      boss id is in bosses.json and lists the kind, each choice is an ending of that boss
-##   J1 25 kinds x 5 sizes (den, hold at tiers 1 and 2, delve, deep delve) x 6 seeds: SiteJudge.check is clean: a way
+##   J1 27 kinds x 5 sizes (den, hold at tiers 1 and 2, delve, deep delve) x 6 seeds: SiteJudge.check is clean: a way
 ##      out from the boss room straight to the way in (at most half the way in), a moment in a room of the plan, a
 ##      choice the plan's boss really offers, the kind's own boss; the plan lint stays clean
 ##   J2 the way out is short where the whole way back is long: over the delves its mean is 1 room and the mean way
@@ -75,7 +75,7 @@ func _run() -> void:
 			bad0.append(k + ":link")
 		if String((r.get("way_out", {}) as Dictionary).get("prompt", "")) == "":
 			bad0.append(k + ":prompt")
-	_ok("J0", kinds.size() == 25 and bad0.is_empty(), "a judge row for each of the 25 kinds, its boss lists the kind and offers the choice", str(bad0))
+	_ok("J0", kinds.size() == 27 and bad0.is_empty(), "a judge row for each of the 27 kinds, its boss lists the kind and offers the choice", str(bad0))
 
 	# J1 / J2 / J4 over every kind, size and seed
 	var bad1: Array = []
@@ -104,7 +104,7 @@ func _run() -> void:
 					delve_out += float(w.out)
 					delve_back += float(w.back)
 					delve_n += 1
-	_ok("J1", bad1.is_empty(), "%d plans (25 kinds x 5 sizes x %d seeds): way out after the boss, moment, choice, own boss" % [n, SEEDS], str(bad1.slice(0, 6)))
+	_ok("J1", bad1.is_empty(), "%d plans (27 kinds x 5 sizes x %d seeds): way out after the boss, moment, choice, own boss" % [n, SEEDS], str(bad1.slice(0, 6)))
 	_ok("J1b", lint_bad.is_empty(), "every judged plan lints clean", str(lint_bad.slice(0, 4)))
 	var mo := delve_out / maxf(1.0, float(delve_n))
 	var mb := delve_back / maxf(1.0, float(delve_n))

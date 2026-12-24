@@ -102,7 +102,7 @@ func _initialize() -> void:
 		"unknown_kind": func(d: Dictionary, _t: Dictionary) -> void: (d.bosses[0].kinds as Array).append("moon_base"),
 		"unknown_ending_kind": func(d: Dictionary, _t: Dictionary) -> void: d.bosses[0].endings[0]["kind"] = "duel_at_dawn",
 		"cost_over_cap": func(d: Dictionary, _t: Dictionary) -> void: d.bosses[2].endings[0]["cost_cp"] = 99999,
-		"from_phase_never_comes": func(d: Dictionary, _t: Dictionary) -> void: d.bosses[2].endings[1]["from_phase"] = 7,
+		"from_phase_never_comes": func(d: Dictionary, _t: Dictionary) -> void: (d.bosses as Array).filter(func(b: Dictionary) -> bool: return (b.endings as Array).size() > 1)[0].endings[1]["from_phase"] = 7,
 		"phase_1_threshold": func(d: Dictionary, _t: Dictionary) -> void: d.bosses[0].phases[1]["at"] = 1.5,
 		"text_no_tell": func(_d: Dictionary, t: Dictionary) -> void: (t.bosses.barrow_king.tells as Dictionary).erase("sweep"),
 		"text_no_weakness_line": func(_d: Dictionary, t: Dictionary) -> void: t.bosses.barrow_king.weakness["record"] = "",

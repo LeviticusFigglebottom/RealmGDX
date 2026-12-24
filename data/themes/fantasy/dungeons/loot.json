@@ -111,7 +111,7 @@
    "insects": "beasts", "hive": "beasts", "fey": "fey", "fae": "fey", "haunts": "dead", "ghosts": "dead",
    "prisoners": "bandits", "gaolers": "bandits", "sappers": "forgefolk", "besiegers": "forgefolk",
    "scholars": "makers", "vault_guardians": "makers", "forgefolk": "forgefolk",
-   "house_dead": "dead", "dragon_brood": "dragon", "wild_pack": "beasts", "swarm": "beasts", "forgotten": "dead",
+   "house_dead": "dead", "dragon_brood": "dragon", "wild_pack": "beasts", "swarm": "beasts", "crystal_brood": "beasts", "blighted": "dead", "forgotten": "dead",
    "sea_raiders": "smugglers", "haunting": "dead", "frost_folk": "beasts", "fey_court": "fey", "siege_dead": "forgefolk",
    "wardens": "makers"
   },

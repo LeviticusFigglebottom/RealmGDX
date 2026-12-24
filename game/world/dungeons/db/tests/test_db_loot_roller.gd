@@ -125,7 +125,7 @@ func _initialize() -> void:
 						differ += 1
 	for b: String in bad.slice(0, 8):
 		print("     " + b)
-	_ok(bad.is_empty(), "LM1 %d sites (25 kinds x 6 tiers x 6 seeds) all inside their caps; %.1f meant things and %d cp a site on average" % [n_sites, float(things) / n_sites, cp_all / n_sites])
+	_ok(bad.is_empty(), "LM1 %d sites (27 kinds x 6 tiers x 6 seeds) all inside their caps; %.1f meant things and %d cp a site on average" % [n_sites, float(things) / n_sites, cp_all / n_sites])
 	_ok(det_ok and differ > 200, "LM2 the same plan and seed give the same manifest; %d of 300 differ on another seed" % differ)
 	SiteLootRoller.fault = "no_caps"
 	var red := 0

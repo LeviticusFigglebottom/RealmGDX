@@ -55,6 +55,8 @@
   }
  },
  "bosses": [
+  {"id": "blight_source", "sim_archetype": "barrow_wight", "kinds": ["blight"], "factions": ["blighted"], "bodies": ["plague_lord"], "named": true, "hp_k": 3.0, "poise": 50, "phases": [{"at": 1.0, "windup_k": 1.0, "damage_k": 0.9, "sig": "heavy", "room": []}, {"at": 0.6, "windup_k": 0.94, "damage_k": 1.0, "sig": "sweep", "sig2": "heavy", "room": ["ward"]}, {"at": 0.3, "windup_k": 0.88, "damage_k": 1.1, "sig": "heavy", "sig2": "sweep", "room": ["adds"]}], "weakness": {"dtype": "sanctity", "open": true, "from": ["record", "rumour"]}, "endings": [{"id": "wash_the_root", "kind": "rest", "needs_known": true, "forfeit_reward": false, "result": "gone"}]},
+  {"id": "singing_drake", "kinds": ["geode"], "factions": ["crystal_brood"], "bodies": ["prism_drake"], "named": false, "hp_k": 2.9, "poise": 60, "phases": [{"at": 1.0, "windup_k": 1.0, "damage_k": 0.9, "sig": "heavy", "room": []}, {"at": 0.6, "windup_k": 0.95, "damage_k": 1.0, "sig": "gaze", "sig2": "heavy", "room": []}, {"at": 0.3, "windup_k": 0.88, "damage_k": 1.1, "sig": "sweep", "sig2": "heavy", "room": ["collapse"]}], "weakness": {"dtype": "crush", "open": true, "from": ["record", "survivor"]}, "endings": [{"id": "sound_its_note", "kind": "trick", "needs_known": true, "forfeit_reward": false, "result": "gone"}]},
   {
    "id": "barrow_king", "sim_archetype": "barrow_wight", "kinds": ["barrow", "catacomb", "crypt"], "factions": ["restless_dead"], "bodies": ["barrow_wight", "draugr", "mummy", "kurgan_guardian"],
    "named": true, "hp_k": 3.4, "poise": 70,
@@ -333,7 +335,7 @@
    "endings": [{"id": "mirror_its_gaze", "kind": "trick", "needs_known": true, "forfeit_reward": false, "result": "slain"}]
   },
   {
-   "id": "bog_hag", "sim_archetype": "barrow_wight", "kinds": ["cult_shrine", "haunted_manor", "fey_hollow", "sunken_temple"], "factions": ["cult"], "bodies": ["hag", "bog_hag"],
+   "id": "bog_hag", "sim_archetype": "barrow_wight", "kinds": ["blight", "cult_shrine", "haunted_manor", "fey_hollow", "sunken_temple"], "factions": ["cult"], "bodies": ["hag", "bog_hag"],
    "named": true, "hp_k": 3.1, "poise": 40,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "gaze", "sig2": "sweep", "room": []},

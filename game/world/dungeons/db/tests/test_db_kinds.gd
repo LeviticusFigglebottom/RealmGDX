@@ -1,6 +1,6 @@
 extends SceneTree
 ## Cloud DB "kinds and sizes" (docs/cloud/db/KINDS.md): the twelve new kinds and the size bands, at plan level.
-##   K0 25 kinds; each new kind has its entrance recipe, mood, puzzle weights, programme, names and text; every faction
+##   K0 27 kinds; each new kind has its entrance recipe, mood, puzzle weights, programme, names and text; every faction
 ##      row names species of data/monsters/species.json; SiteSize.lint is clean on the shipped data
 ##   K1 each new kind is reachable in the region: some POI tagged dungeon_entry maps to it (poi_kind), and over 400
 ##      region-like records (those POIs x their biome families) every new kind is planned at least once
@@ -94,7 +94,7 @@ func _run() -> void:
 	var species: Dictionary = ((sp_v as Dictionary).get("species", sp_v)) as Dictionary
 	miss.append_array(missing_species(TH, species))
 	miss.append_array(SiteSize.lint(RU, TH, T))
-	_ok("K0", kinds.size() == 25 and miss.is_empty(), "25 kinds; the twelve new ones have entrance, mood, puzzles, programme, text, real species; size text clean",
+	_ok("K0", kinds.size() == 27 and miss.is_empty(), "27 kinds; the twelve new ones have entrance, mood, puzzles, programme, text, real species; size text clean",
 		"%d kinds, missing %s" % [kinds.size(), str(miss.slice(0, 6))])
 	# K1 reachable in a region
 	var rk := region_kinds(TH)

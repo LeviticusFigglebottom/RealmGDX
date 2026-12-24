@@ -48,6 +48,116 @@
   "what": "a torn record"
  },
  "bosses": {
+  "blight_source": {
+   "names": [
+    "Osric Vane",
+    "Physician Maud Harrow",
+    "Aldous Crake",
+    "Sister Ivetta"
+   ],
+   "epithets": [
+    "the First Sick",
+    "Who Carried It Down",
+    "the Black Physician"
+   ],
+   "intro": "{name} stands grown into the great root, a physician's bag still over one shoulder. \"I told them to stay in their houses,\" says a voice full of water. \"You should have stayed in yours.\"",
+   "phases": [
+    "",
+    "{name} pulls a hand free of the root. Three boils on the wall swell and begin to beat, and no blow seems to reach the heart.",
+    "{name} calls the sick of {place} by name, one after another, and they come."
+   ],
+   "tells": {
+    "heavy": "{name} lifts the iron staff in both hands, black sap running down it.",
+    "sweep": "The root at {name}'s back draws in: it will lash round the whole floor."
+   },
+   "answer": {
+    "heavy": "Catch the staff or step aside: with both arms up the heart is bare.",
+    "sweep": "Get out past the root's reach. It lies slack when it has struck."
+   },
+   "cues": [
+    {
+     "sound": "wet_breath",
+     "visual": "staff_raised"
+    },
+    {
+     "sound": "boils_beating",
+     "visual": "ward_ring"
+    },
+    {
+     "sound": "names_called",
+     "visual": "sick_from_husks"
+    }
+   ],
+   "weakness": {
+    "record": "The last page of a physician's notes: \"It came up with the root, and I carried it from house to house in my own bag. The spring behind the wall is clean. Whoever reads this: wash the root there, and say the words I had no right to say.\"",
+    "survivor": "",
+    "rumour": "The well-warden says one spring under {place} never went bad, and that nothing sick can bear a blessing.",
+    "known": "a blessing burns the sickness out, and water from the clean spring would let {given} lie down at last."
+   },
+   "what": "a physician's notes, the ink run",
+   "who": "",
+   "endings": {
+    "wash_the_root": {
+     "prompt": "[@interact] Wash the great root with clean water and say the words",
+     "done": "Where the water runs the root turns from black to grey. {name} looks at two clean hands for a long time, and lies down. All over {place} the boils go flat.",
+     "talk": "The sickness has gone out of the ground at {place}. Somebody washed the root and said the words over {name}.",
+     "deed": "washed the blight from {place} and laid {name} to rest"
+    }
+   },
+   "slain": "{name} comes away from the root and falls. The beating in the walls slows, and stops."
+  },
+  "singing_drake": {
+   "names": [],
+   "epithets": [],
+   "title": "the {body} of {place}",
+   "intro": "One of the crystals unfolds. It has wings, and a throat with light in it, and the whole hollow hums when the {body} draws breath.",
+   "phases": [
+    "",
+    "The {body} throws its head back and the light in its throat goes from crystal to crystal round the room.",
+    "The {body} screams one note, and the roof begins to come down in splinters."
+   ],
+   "tells": {
+    "heavy": "The {body} rears, and the hum climbs.",
+    "gaze": "The light gathers behind the {body}'s eyes: turn away, now!",
+    "sweep": "The {body} drags its tail back over the floor, ringing."
+   },
+   "answer": {
+    "heavy": "Meet it or step aside. While it is down on its claws a hammer cracks its shell.",
+    "gaze": "Your back to it until the light has gone round.",
+    "sweep": "Out of the tail's reach, then in: it is slow to turn."
+   },
+   "cues": [
+    {
+     "sound": "glass_hum",
+     "visual": "wings_unfold"
+    },
+    {
+     "sound": "rising_whine",
+     "visual": "light_runs_round"
+    },
+    {
+     "sound": "one_high_note",
+     "visual": "splinters_fall"
+    }
+   ],
+   "weakness": {
+    "record": "Cut into the prospectors' beam: \"It cracks. Hammers, not blades. And it cannot bear the tuning stone's own note. We heard that too late.\"",
+    "survivor": "\"Hit it with something heavy when it comes down on its claws. And when the big crystal rang by itself, the beast put its head under its wing like a child. I'd have rung it again if I'd had the arm for it.\"",
+    "rumour": "",
+    "known": "its shell cracks under a hammer, and the note of the tuning crystal drives it out."
+   },
+   "what": "a tally beam the prospectors cut",
+   "who": "a prospector with one arm bound to the chest",
+   "endings": {
+    "sound_its_note": {
+     "prompt": "[@interact] Strike the great crystal and let the note stand",
+     "done": "The note stands in the air and does not fade. The {body} folds itself small, then goes up through the split in the stone, out into the daylight, and is a glitter over the hill.",
+     "talk": "A thing of glass flew out of the hill at {place}, singing. Somebody had found its note.",
+     "deed": "sang the {body} out of {place}"
+    }
+   },
+   "slain": "The {body} breaks along every line at once, and the hum stops."
+  },
   "house_founder": {
    "names": [
     "Aldous",

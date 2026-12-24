@@ -811,6 +811,14 @@
   }
  },
  "factions": {
+  "crystal_brood": {
+   "name": "the crystal's brood",
+   "short": "Things the stone has grown: they stand like crystals until a step rings through the floor."
+  },
+  "blighted": {
+   "name": "the blighted",
+   "short": "What drank from the black root and did not die of it: hounds, the dead of a sick village, worse."
+  },
   "restless_dead": {
    "name": "the restless dead",
    "short": "The dead of this place have not finished with it."

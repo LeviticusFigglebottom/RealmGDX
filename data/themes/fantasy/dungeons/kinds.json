@@ -27,11 +27,7 @@
    "builder_cultures": {
     "": 1
    },
-   "factions": {
-    "constructs": 5,
-    "beasts": 2,
-    "grave_robbers": 1
-   },
+   "factions": {"crystal_brood": 6, "beasts": 1, "grave_robbers": 1},
    "purposes": {
     "entrance": [
      "split_rind"
@@ -163,11 +159,7 @@
    "builder_cultures": {
     "": 1
    },
-   "factions": {
-    "vermin": 4,
-    "restless_dead": 3,
-    "cult": 1
-   },
+   "factions": {"blighted": 6, "vermin": 1, "cult": 1},
    "purposes": {
     "entrance": [
      "sunken_mouth"
@@ -3439,6 +3431,37 @@
   }
  },
  "factions": {
+  "crystal_brood": {
+   "guard": [
+    "crystal_golem",
+    "shard_wraith"
+   ],
+   "lair": [
+    "echo_spirit",
+    "shard_wraith"
+   ],
+   "boss": [
+    "prism_drake",
+    "crystal_golem"
+   ],
+   "live": "skeleton"
+  },
+  "blighted": {
+   "guard": [
+    "blight_hound",
+    "ghoul"
+   ],
+   "lair": [
+    "ooze",
+    "giant_leech",
+    "ghoul"
+   ],
+   "boss": [
+    "plague_lord",
+    "hag"
+   ],
+   "live": "skeleton"
+  },
   "restless_dead": {
    "guard": [
     "skeleton",
@@ -4040,6 +4063,9 @@
   }
  },
  "poi_kind": {
+  "blight_heart": {
+   "blight": 1
+  },
   "barrow": {
    "barrow": 1
   },
@@ -4092,7 +4118,7 @@
    "lair": 1
   },
   "geode_grotto": {
-   "cave": 1
+   "geode": 1
   },
   "waterfall_grotto": {
    "cave": 2,
