@@ -3216,12 +3216,16 @@ func _note_shown(b: Block, on: bool) -> void:
 		nb.cover_layer = _cover_free.pop_back()
 		_cover_map.update_layer(next[1], nb.cover_layer)
 		if nb != b:
-			_shown_img.set_pixelv(_shown_at(nb.rect), Color(1.0, float(nb.cover_layer + 1) / 255.0, 0.0))
+			_mark_shown(nb, true)
+	_mark_shown(b, on)
+	_shown_tex.update(_shown_img)
+	_note_step("_note_shown", Time.get_ticks_usec() - t0)
+
+
+func _mark_shown(b: Block, on: bool) -> void:
 	var px := Color.RED if on else Color.BLACK                      # red: shown; green: its layer of plant cover
 	px.g = float(b.cover_layer + 1) / 255.0
 	_shown_img.set_pixelv(_shown_at(b.rect), px)
-	_shown_tex.update(_shown_img)
-	_note_step("_note_shown", Time.get_ticks_usec() - t0)
 
 
 func _step_show(b: Block) -> void:
