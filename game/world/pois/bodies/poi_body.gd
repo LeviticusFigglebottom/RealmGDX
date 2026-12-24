@@ -357,6 +357,8 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 	var r := row(kind)
 	var scr: GDScript = load(String(r["script"]))
 	var style := PoiStyle.make(String(spec["culture"]), String(spec["biome"]))
+	(style["pal"] as VoxelPalette).register_group(&"pane", PoiStyle.group_hexes("pane", {}), 0.0, true)      # last, so no other shade moves
+	(style["roles"] as Dictionary)["pane"] = &"pane"
 	style["road_lane_m"] = float(r.get("road_lane_m", 3.2))
 	var open := String(r.get("lay", "level")) == "open"
 	var g: PackedFloat32Array = spec["relief"]
@@ -369,6 +371,7 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 	var bank := clampf(-lo * 1.7, 0.0, BANK_M) if not open and lo < -0.2 and String(r.get("ground", "level")) not in CROSSINGS else 0.0
 	var c := PoiCanvas.new(style, half_of(kind) + Vector2.ONE * bank, float(r.get("height", 6.0)) + (hi if open else 0.0), deep, int(spec["seed"]), String(spec["state"]), String(spec["gore"]))
 	c.coursed = true
+	c.lived = String(spec["state"]) in ["intact", "occupied"]
 	c.traits = c.traits.duplicate()
 	c.traits["snow_cap"] = 0.0                                   # the overworld's own material lays the snow, by land and weather
 	c.half = half_of(kind)                                       # what the kind may use; the rest is for the bank

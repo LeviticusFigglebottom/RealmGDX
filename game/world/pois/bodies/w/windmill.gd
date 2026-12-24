@@ -136,6 +136,7 @@ static func _house(c: PoiCanvas, spec: Dictionary, p: Dictionary, w: int, l: int
 	c.fill("door", c.cx + 5, fy + 1, c.cz + l + 1, c.cx + 5, fy + 16, c.cz + l + 8)       # it stands open, on its hinge
 	for s2: int in [-1, 1]:
 		c.clear(c.cx + s2 * w, fy + 10, c.cz - 3, c.cx + s2 * w, fy + 15, c.cz + 2)
+		c.pane(c.cx + s2 * w, fy + 10, c.cz - 3, c.cx + s2 * w, fy + 15, c.cz + 2)
 	if down:
 		for q in 3:                                                                        # what fell lies below
 			c.beam("timber", Vector3(c.cx + c.rint(-20, 20), c.gy + 1, c.cz + c.rint(-14, 14)), Vector3(c.cx + c.rint(-24, 24), c.gy + 2, c.cz + c.rint(-20, 20)), 2)

@@ -13,6 +13,7 @@ extends SceneTree
 ##   PB11 it tells the ground it holds as the design's sites do (keep_rects, keep_clear): nature's set pieces and the woods keep off it
 ##   PB13 twenty seeds are twenty places: no two with nearly the same outline and heights (lead, 24 December); planted: a kind that
 ##        ignores its seed
+##   PB15 windows: glass that is lit from dusk where somebody lives (PoiCanvas.pane), none in an empty house
 ##   PB14 the grass round it: short by its edge, longer by and by
 ##   PB12 a ground laid by worldgen (RegionDesign.places) is read as it is
 ##   PB10 the same looks catch planted faults: a stone on the spot, a floor with no foundation, an act of no card, an act nobody sees
@@ -167,6 +168,10 @@ func _run() -> void:
 			continue
 		_one(kind, wp)
 	_laid()
+	var lit := []
+	for st: String in ["intact", "abandoned"]:
+		lit.append(int((PoiBody.make(PoiBody.spec_of("windmill", 11, "temperate_meadow", "hearthfolk", {"state": st, "keep_canvas": true}), false)["canvas"] as PoiCanvas).counts.get("pane", 0)))
+	_gate("PB15", int(lit[0]) >= 2 and int(lit[1]) == 0, "where somebody lives the windows have their lit glass; an abandoned house has none", str(lit))
 	var by_edge := GroundCarpet._shorter([[Vector2(10, 5), 0.5, Vector2(6, 4)]], [], 10.0, 5.0)
 	var half_way := GroundCarpet._shorter([[Vector2(10, 5), 0.0, Vector2(6, 4)]], [], 18.0, 5.0)
 	var by_ring := GroundCarpet._shorter([], [Vector3(0, 0, 2.2)], 2.3, 0.0)

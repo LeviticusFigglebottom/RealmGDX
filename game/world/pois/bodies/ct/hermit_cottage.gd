@@ -33,6 +33,11 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	B.box(c, PoiCanvas.METAL, bx - 1, 4, 5, bx + 1, 6, 6)
 	for q in 9:
 		B.box(c, "plank", bx - 9 + c.rint(0, 5), 0, 9 + c.rint(0, 6), bx - 8 + c.rint(0, 6), 0, 10 + c.rint(0, 6))
+	if B.done(spec, "split"):
+		for y2 in 4:
+			for q3 in 6 - y2 % 2:
+				B.box(c, "bark" if (q3 + y2) % 3 else "plank", bx - 6 + q3 * 2 + y2 % 2, y2, -7, bx - 6 + q3 * 2 + y2 % 2, y2, -1)
+	B.at(c, "act:split", c.cx + bx, c.gy, c.cz + 17)
 	B.at(c, "person:day", c.cx + bx - 9, c.gy, c.cz + 3)
 	_garden(c, s * 34, 34)
 	_goat(c, -s * 38, 32)

@@ -33,6 +33,11 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	B.at(c, "act:gift", c.cx + s * 26, c.gy, c.cz + 90)
 	B.at(c, "stand:talk", c.cx - s * 6, c.gy, c.cz + 70)
 	B.at(c, "enter", c.cx, c.gy, c.cz + 56)
+	B.at(c, "act:water", c.cx, c.gy, c.cz - 5)
+	if B.done(spec, "water"):
+		for q5 in 5:                     # full buckets in a row, for whoever comes out first
+			c.disc("timber", c.cx - 26 + q5 * 6, c.cz - 52, 2.2, c.gy, c.gy + 2, 1)
+			c.disc("water", c.cx - 26 + q5 * 6, c.cz - 52, 1.3, c.gy + 3, c.gy + 3, 1)
 	# huts round the yard
 	var spots: Array = [[-66, -92], [-12, -94], [40, -92], [-82, -40], [-84, 6]]      # by their middles, the chapel's side last
 	var n := c.rint(3, 5)

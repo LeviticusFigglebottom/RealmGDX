@@ -46,7 +46,7 @@ Lanes: `y sk w ct dg db u`, `cr` (creatures). Nobody edits another lane's file, 
 | `inside`, `way` | the middle of a room, and the points that lead into it (foot of the stair, door): the journey test walks them by keys |
 | any other (`mouth`, `chest`, `fire`) | nothing by itself: ask `ValleyPlaces.bodies.hooks_of(place_id, "mouth")`, world position and yaw. DB: hang the dungeon's entrance on `mouth` |
 
-Lamps: `c.lamp_light(role, pos, energy, range)`, role `lamp`, `ember`, `glow` or `crystal`: they burn by night. No colour literal in a script (`theme_lint` counts them).
+Lamps: `c.lamp_light(role, pos, energy, range)`, role `lamp`, `ember`, `glow` or `crystal`: they burn by night. **Where somebody lives, a window glows:** after you cut the opening, `c.pane(i0, y0, k0, i1, y1, k1)` (a layer one voxel thick) sets the towns' own leaded glass in it, dim by day, lit from dusk; in an abandoned or ruined house it does nothing, so call it always. No colour literal in a script (`theme_lint` counts them).
 
 ## What the first look on a real card asked for (lead, 24 December)
 - **Two builds are two places.** Seed, land, people, wealth and wear make the plan: wings, floors, which side the yard lies, what stands about and where, one thing of its own. `test_place_bodies` PB13 builds 20 seeds and compares outlines and heights metre by metre; `-- kinds=<kind> layouts=1` asks only that.
