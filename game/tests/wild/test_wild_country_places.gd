@@ -432,7 +432,7 @@ func _run() -> void:
 				passive[rid] = {"from": str(at.round()), "dist": snappedf(Vector2(rp.x - at.x, rp.z - at.z).length(), 0.1), "found_there": found.has(rid),
 					"ground_ignored_would_find": bool(fault2["seen"])}
 		# WC3: a place ahead not yet found, with a spot where a rise hides it
-		if hidden_res.is_empty() or not bool(hidden_res.get("done", false)):
+		if hidden_res.size() < 5 and not bool(hidden_res.get("done", false)):      # four tries: a walker of straight lines does not get everywhere
 			for r: Dictionary in pl.plan_list:
 				var rp: Vector3 = r["pos"]
 				var rid := String(r["id"])
