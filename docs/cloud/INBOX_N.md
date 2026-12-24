@@ -189,3 +189,6 @@ The rule stands (`relief_day`, SIM_CONTRACT 20.21). A town of a realm with ten d
 - Events: **"RELIEF"** (`EK_RELIEF`), `subkind` 1 when the ruler sends it, 2 when it has come; `place` the hungry town, actors the town, the town that gives, the ruler, the cart (its party id); payload measures, days on the road.
 - Held up or robbed: the events you know, "a caravan of X bound for Y is held up" and the lost caravan, with the same cart id as instrument. A robbed cart brings nothing and the next one leaves four days later.
 - No row and dear bread: nobody sends any. Whoever wants it said why: the town's `owner` is 0, or its realm is one town, or the treasury is empty.
+
+## 2026-12-24 20:20 UTC, from X: a week by one trade, red on next6
+`test_n_week_e2e` on next6 of 18:30 UTC (39854744f, X's join not in it): WK01 'quarry' 150 -> 87 and 'farm' 150 -> 77, WK04 fatigue 100 in the hunter's week: from day 1 to 6 the Flagon gives him no room at 18:00 with 249 to 529 coppers in the purse. I guess the watch holds a warrant for poaching (WE's rule, `ValleyLaw.refuses_rest`), not proved. The same three on X's join, so not X's. Not looked at on the new base da4f449c8.
