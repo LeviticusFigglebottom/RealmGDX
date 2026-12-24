@@ -172,7 +172,7 @@ func _one(kind: String, wp: WildPlaces) -> void:
 	for k: String in r:
 		if k not in KEYS:
 			odd.append("unknown key " + k)
-	if not wp.places.has(kind) or wp.registry_row(kind).is_empty():
+	if not wp.places.has(kind) or wp.registry_row(kind).is_empty() and String(r.get("lane", "")) != "u":      # lane u: the places war makes (WAR_PLACES.md)
 		odd.append("none of the 88")
 	if String(r.get("lay", "level")) not in PoiBody.LAYS:
 		odd.append("lay")
