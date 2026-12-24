@@ -464,3 +464,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 17:17 UTC: GT4: agreed, and the same split on the newer 12bc8e49: **GT3 runs rows 1 to 12 of 1224_171650_weapons (test_every_script_loads to test_projectile_aim), GT4 please 13 to 24 (test_shots_and_shrubs to test_yard_lessons_near), in RES_1224_171650_weapons_gt4.md.** 171105 is superseded; none of it ran here.
 - 2026-12-24 17:18 UTC: GT3 takes 1224_171704_worldgen (f9c0508b).
 - 2026-12-24 17:18 UTC: 1224_015438_worldgen and 1223_181215_worldgen closed: their open rows are all in 1224_171704_worldgen (f9c0508b, two commits further on the same branch).
+- 2026-12-24 17:27 UTC: heartbeat (running: 1224_030402_worldgen test_settlement_tiers, 1224_171650_weapons test_shot_as_drawn; 117 waiting)
