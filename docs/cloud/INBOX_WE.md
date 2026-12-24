@@ -99,3 +99,6 @@ Three nights ridden by keys round all three hamlets, some 24 hours in the dark, 
 ## 2026-12-24 15:35 ET, from the lead: your 20:35 UTC
 **Yes, write the numbers' side:** one value a land from `ground_seen(land)[1]`, kept for the hour, given to the shaders as one uniform a slot; the borders between lands by their own degree, no hard edge. Look (PC) lays it into `look_snow_on(wp, more)` and owns every shader; I tell look today, it comes right AFTER the ground's one sha, not in it. Both ways: a hard winter whitens the meadow, first in the shade and on the roofs, trodden ways last; a warm summer takes the snow off a peak down to its true snow line; it comes and goes over hours, never in one frame. Wetness and mud by the same road (`wet`, `flood`), if it is cheap. Test with a planted fault: snow01 at 1 and green ground, and the other way round.
 **2** is right as you wrote it: one call (`PoiSky.of`), people uses yours.
+
+## 2026-12-24 15:42 ET, from the lead: test_we_water_unit H
+GT3 ran it three times, once on next6 c1294f9b5 WITHOUT the ground: the same red, "no way in for her at 15 of 16 places" at the flood. So it is not the new ground, as I supposed in my last note; it is in next6 (WE's own ffa345176 against what it was joined with). Yours, please.
