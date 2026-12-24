@@ -55,7 +55,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		0:
 			_boat(c, Vector3(c.rrange(-3.5, -1.5), 0, c.rrange(-2.0, 0.5)))
 		1:
-			var x := c.rrange(-3.6, -2.2)
+			var x := c.rrange(-5.4, -4.5)
 			for k2 in 26:
 				if c.r01() < (0.25 if c.state in ["ruined", "abandoned"] else 0.08):
 					continue
@@ -76,8 +76,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			K.box(c, "hide", Vector3(3.4, 0, 3.9), Vector3(1.0, 0.45, 0.6))
 			K.box(c, "canvas", Vector3(3.4, 0.45, 3.9), Vector3(0.5, 0.2, 0.62))
 	for k5 in 5:                                                        # seats of those who sat and waited, and one's cup
-		var a := lerpf(0.5, PI - 0.5, float(k5) / 4.0)
-		var p := Vector3(cos(a) * 2.7, 0.1, 5.0 + sin(a) * 1.1)
+		var p := Vector3([-3.3, -2.35, 0.0, 2.0, 3.1][k5], 0.1, [4.7, 5.35, 0.0, 5.0, 4.5][k5])
 		if absf(p.x) > 0.6:
 			K.blob(c, "stone", p, Vector3(0.42, 0.34, 0.36), 0.2)
 			c.disc("path", c.vi(p.x), c.vk(p.z - 0.6), 2.6, c.gy, c.gy, 1)
