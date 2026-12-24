@@ -1,0 +1,5 @@
+# Request 1224_223320_people-places
+- lane: people-places
+- branch: claude/prod-people-places
+- commit: 092281eefbb5914efe9f0de9ae9d1ec908a28a16
+- suites: test_every_script_loads test_place_folk test_land_dress test_place_bodies test_place_folk_walk test_place_bodies_stand test_place_bodies_walk test_ct_bodies test_in_stocks test_skirts test_said_gestures test_worn_tools test_cover test_data_packs test_road_life_model test_court_day test_finished_houses
