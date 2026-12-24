@@ -113,15 +113,17 @@ func _round(side: int, from: Vector2, to: Vector2) -> PackedVector2Array:
 				c = came[c]
 			out.reverse()
 			return out
-		for d: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]:
+		for d: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP, Vector2i(1, 1), Vector2i(-1, 1), Vector2i(-1, -1), Vector2i(1, -1)]:
 			var n := c + d
 			var p := from + Vector2(n) * 0.5
 			if came.has(n) or absf((p - to).cross(ahead)) > SIDE_M or absf((p - to).dot(ahead)) > IN_M + OUT_M + 2.0:
 				continue
+			var near := Vector2(n).length() * 0.5 <= REAL_M
+			if d.x != 0 and d.y != 0 and not (near and _his_body(at, p)):      # aslant only out of a nook, where his body has tried it
+				continue
 			q.transform = Transform3D(Basis.IDENTITY, Vector3(p.x, lv.world.ground_y_at(p.x, p.y) + 1.2, p.y))
-			if not space.intersect_shape(q, 1).is_empty():
-				if Vector2(n).length() * 0.5 > REAL_M or not _his_body(at, p):
-					continue
+			if not space.intersect_shape(q, 1).is_empty() and not (near and _his_body(at, p)):
+				continue
 			came[n] = c
 			line.append(n)
 	return PackedVector2Array()
