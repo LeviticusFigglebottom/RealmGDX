@@ -1,10 +1,11 @@
-# Result 1224_212733_motion-ride_gt8 (part, 1 to come, 21:52 UTC, by GT8)
+# Result 1224_212733_motion-ride_gt8 (final, 21:56 UTC, by GT8)
 - branch: claude/prod-motion-ride@fc2a37b6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | test_horse_ride | 0 | 39 | 0 | 1 |
 | test_horse_river | 0 | 123 | 0 | 1 |
+| test_n_water_e2e | 1 | 368 | 0 | 2 |
 | test_ride_beats_running | 1 | 756 | 0 | 1 |
 | test_valley_saddle | 1 | 355 | 0 | 2 |
 
@@ -15,6 +16,18 @@ SUMMARY 76/76
 
 **test_horse_river** (rc=0, 123 s)
 ```
+```
+
+**test_n_water_e2e** (rc=1, 368 s)
+```
+  [FAIL] SADDLE :: a gallop's run-up with the spear couches a lance that strikes him -- { "handled": true, "ok": true, "kind": "swing", "damage_mult": 1.0, "speed_mps": 0.0, "weapon_id": "wpn.polearm.spear", "hit": false, "target_id": "", "damage": 0.0, "horse_stamina": 97.6 }
+  [FAIL] SADDLE :: its point is in him when it strikes -- 2.79 m from his body
+  [FAIL] SADDLE :: the charge costs her stamina; the rider stays up -- 100.0 -> 100.0
+  [FAIL] SADDLE :: riding by, the attack key strikes him with the ash_spear, the rider's right -- { "handled": true, "ok": true, "kind": "swing", "damage_mult": 1.088, "speed_mps": 1.95, "weapon_id": "wpn.polearm.spear", "hit": true, "target_id": "field_man", "damage": 33.9, "horse_stamina": 96.1 } lance=0.0
+  [FAIL] SADDLE :: riding by, the attack key strikes him with the arming_sword, the rider's right -- { "handled": true, "ok": true, "kind": "swing", "damage_mult": 1.239, "speed_mps": 1.7, "weapon_id": "wpn.blade.arming", "hit": true, "target_id": "field_man", "damage": 36.3, "horse_stamina": 96.2 } lance=0.0
+  [FAIL] SADDLE :: and the steel is in him -- 0.43 m from his body
+  [FAIL] SADDLE :: riding by, the attack key strikes him with the arming_sword, the rider's left -- { "handled": true, "ok": true, "kind": "swing", "damage_mult": 1.251, "speed_mps": 1.95, "weapon_id": "wpn.blade.arming", "hit": true, "target_id": "field_man", "damage": 38.5, "horse_stamina": 96.2 } lance=0.0
+N_WATER_E2E_SUMMARY: passed=53 failed=7
 ```
 
 **test_ride_beats_running** (rc=1, 756 s)
