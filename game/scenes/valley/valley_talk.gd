@@ -283,6 +283,13 @@ func _regard_opening(resp: Dictionary, npc: int) -> void:
 	var op := _opinion_of(npc)
 	if at < 0 or op <= -70 or _is_family(npc):
 		return
+	# Who took up a life of this town hears his own name from each of them once (KnownHere: a lord as a lord, a beggar as
+	# one); after that, and for a ruler or a man in disgrace at once, the words go by his regard.
+	if bool((lines[at] as Dictionary).get("by_name", false)):
+		var rg := ValleyRegard.of(_session(), player_slot)
+		if not (rg in ["ruler", "fallen", "wanted", ValleyRegard.NOBODY]):
+			(lines[at] as Dictionary)["regard"] = rg
+			return
 	var said := ValleyRegard.opening(_session(), player_slot, npc, _kind_of_speaker(npc), op, LineMemory.moment_of(host))
 	if said.is_empty():
 		return

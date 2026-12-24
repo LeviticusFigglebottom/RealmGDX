@@ -237,6 +237,8 @@ func _open(player_id: int, npc: int) -> Dictionary:
 	# Someone who has always lived here (KnownHere) is met by name the first time the player speaks with each of them.
 	var home := KnownHere.greeting(store, player_id) if mem.days_since_talk(npc, store.day_of(store.tick)) >= 999 and not hostile and not bool(c.settlement.get("fire.active", false)) else ""
 	_line(lines, npc, _say(c, home if home != "" else "greet.open", _seed(npc, "greet", player_id), player_id, {"address": false, "quirk_tics": not first_meeting and home == ""}), "greet")
+	if home != "" and not lines.is_empty():
+		(lines[-1] as Dictionary)["by_name"] = true          # ValleyTalk's greeting by rank leaves this one be
 	# The town's trouble, or what the player did about it, when the town has one (TownTalk; a quiet town adds nothing).
 	# A good or a lean season does not outrank what marks this world, for a stranger and half the townsfolk (cloud PR).
 	var world_first := first_meeting and not hostile and not (c.get("world", {}) as Dictionary).is_empty() \

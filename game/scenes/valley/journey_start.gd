@@ -137,6 +137,8 @@ static func resolve_opening_tie(chronicle: Object, settlement_id: int, person_id
 			kind = "alms"                    # a beggar has no lord; somebody feeds him
 		if kind == "counsel":
 			tie_spec = {"partner": TAKEOVER_COUNSEL_ROLES}
+			residents.assign(residents.filter(func(p: Dictionary) -> bool:      # an heir of nine keeps nobody's counsel
+				return String(p.get("role", "")) != "child" and int(p.get("age", 16)) >= 16))
 	# A stranger's kin or creditor is one of the townsfolk, who can come to them in the street (TownKin); a lord is a tie
 	# only to those who already live under him.
 	var old := {}
