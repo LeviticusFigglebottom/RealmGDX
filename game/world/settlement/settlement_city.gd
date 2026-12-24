@@ -1302,6 +1302,15 @@ static func _square(b: Build, cr: Dictionary, crot: int, half: Vector2, gy: floa
 	var mid := _beside_ways(b.g.c, rows, crot, lh, ways, 0.5)
 	if not is_finite(mid.x):                            # a fold or a camp as large as its green: it lies at the green's edge
 		mid = _beside_ways(b.g.c, rows, crot, lh, ways, 6.0)
+	# No room between the ways for it at all: a smaller one takes its place, so that no hamlet has an empty middle.
+	for small: String in [String(cr.get("square_centre", "village_well")), "roadside_well"]:
+		if is_finite(mid.x):
+			break
+		rows = rows.filter(func(r: Array) -> bool: return not bool(r[4]))
+		rows.push_front([small, 0.0, 0.0, 0, true])
+		for over: float in [0.5, 3.0]:
+			if not is_finite(mid.x):
+				mid = _beside_ways(b.g.c, rows, crot, lh, ways, over)
 	if is_finite(mid.x):
 		for row0: Array in rows:                        # the seats turned to it go along with it
 			if bool(row0[4]) or (String(row0[0]) != "market_stall" and Vector2(float(row0[1]), float(row0[2])).length() < 5.0):
@@ -1394,7 +1403,7 @@ static func _beside_ways(c: Vector2, rows: Array, crot: int, lh: Vector2, ways: 
 			for r: Array in tight:
 				var at := Vector2(float(r[1]), float(r[2])) + o
 				var h := _square_half(String(r[0]), int(r[3]))
-				if absf(at.x) + h.x > lh.x + over or absf(at.y) + h.y > lh.y + over:
+				if absf(at.x) + h.x > lh.x + over or absf(at.y) + h.y > lh.y + over or absf(at.x) > lh.x - 0.75 or absf(at.y) > lh.y - 0.75:
 					ok = false
 					break
 				for s: Rect2 in still:

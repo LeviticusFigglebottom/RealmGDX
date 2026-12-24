@@ -126,7 +126,7 @@ func _run() -> void:
 				_fields(size0, climate0, int(args["fields"]))
 		quit()
 		return
-	var seeds := int(args.get("seeds", "8"))
+	var seeds := int(args.get("seeds", "40"))
 	var sizes := String(args.get("sizes", "tiny,medium")).split(",")
 	var climates := String(args.get("climates", "frozen,cold,temperate,warm,hot")).split(",")
 	var rb: Dictionary = Inputs.build(1, [])["rules"]["biomes"]
