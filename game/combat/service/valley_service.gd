@@ -45,6 +45,7 @@ var _prompt_owned := false
 var _acc := 0.0
 var _last_tick := -1
 var _loads_seen := 0
+const META := &"valley_service"        # on the session: this node (war_word_of)
 var _watch: Dictionary = {}          # the battle being fought in the line: {seq, falls, far} (not saved: a battle is not)
 
 
@@ -61,6 +62,22 @@ static func of(p_host: Node) -> ValleyService:
 
 static func W(key: String) -> String:
 	return ServiceTerms.words(key)
+
+
+## The war nearest this town that calls for hands, in a sentence or two, for whoever is asked about it (the notice board, the map
+## table, people who hear the news; QA V10: with two wars 1.5 km off none of them knew of one). "" where none is within reach.
+func war_word() -> String:
+	for b: Dictionary in banners():
+		if calls_to(b) != "":
+			return W("near.word") % [RealmWatch._sentence_case(String(b.name)), _war_line(b).left(1).to_lower() + _war_line(b).substr(1), serjeant_name()]
+	return ""
+
+
+## The same by the session alone (the board's and the talk's side have no valley at hand).
+static func war_word_of(p_session: Object) -> String:
+	var ref: Variant = p_session.get_meta(META, null) if p_session != null and is_instance_valid(p_session) else null
+	var v: Object = (ref as WeakRef).get_ref() as Object if ref is WeakRef else null
+	return (v as ValleyService).war_word() if v is ValleyService and (v as ValleyService).is_inside_tree() else ""
 
 
 func _session() -> Object:
@@ -250,6 +267,8 @@ func frame(dt: float) -> void:
 func tick(dt: float) -> void:
 	if _ch() == null:
 		return
+	if not _session().has_meta(META):
+		_session().set_meta(META, weakref(self))
 	_after_load()
 	var in_dungeon := _in_dungeon()
 	if post != null:
@@ -358,6 +377,16 @@ func _late_news(slot: int, st: Dictionary) -> void:
 
 
 # ------------------------------------------------------------------ the drum
+
+## What a banner's company would be called to now: "field" (an enemy host is near its own), "lines" (its host lies before an
+## enemy town in reach), or "" (nothing).
+static func calls_to(war: Dictionary) -> String:
+	if int(war.army) == 0:
+		return ""
+	if int(war.enemy_army) != 0 and float(war.km) <= float(ServiceTerms.sub("call").get("reach_km", 8.0)):
+		return "field"
+	return "lines" if int(war.lines) != 0 and float(war.lines_km) <= float(ServiceTerms.doc().get("reach_km", 12.0)) else ""
+
 
 func _maybe_call(slot: int, st: Dictionary, war: Dictionary) -> void:
 	var c := ServiceTerms.sub("call")

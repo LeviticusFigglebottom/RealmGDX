@@ -1442,10 +1442,14 @@ func _realm_tiles(slot_id: int) -> Array[Dictionary]:
 		var d: Dictionary = d_v
 		held.append("%s (%s left)" % [_said(String(d.get("kind_token", ""))), VoiceWords.count(int(d.get("days_left", 0)), "day")])
 	var dec := ", ".join(held) if not held.is_empty() else "none"
-	return [
+	var war := ValleyService.war_word_of(_session)
+	var near: Array[Dictionary] = []
+	if war != "":
+		near.append({"k": ValleyService.W("near.fact"), "v": war})
+	return near + [
 		{"k": "The treasury", "v": "%s, taxes at %.0f in the hundred" % [VoiceWords.money(int(float(rs.get("treasury", 0.0)))), float(rs.get("tax_rate", 0.0)) * 100.0]},
 		{"k": "The realm", "v": "%d under arms · %s · decrees in force: %s" % [int(rs.get("army_troops", 0)), VoiceWords.count(int(rs.get("wars", 0)), "war"), dec]},
-	]
+	] as Array[Dictionary]
 
 
 ## §20.12: the session's PlotDesk (null without a Chronicle that takes plots).

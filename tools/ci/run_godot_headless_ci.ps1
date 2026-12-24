@@ -492,6 +492,8 @@ $godotSuites = @(
     # rules nothing from New Journey: the terms, the roll, the drum, the march, the line, pay, a rank; deserting, making good.
     @{ Name = "test_service_rules"; Script = "res://tests/war/test_service_rules.gd" },
     @{ Name = "test_enlist_serve"; Script = "res://tests/war/test_enlist_serve.gd" },
+    # The affairs a long prologue settled are history, not quests (a 52 MB quick save that could not be read back). About 1 min.
+    @{ Name = "test_quest_old_history"; Script = "res://tests/world/test_quest_old_history.gd" },
     @{ Name = "test_enlist_field"; Script = "res://tests/war/test_enlist_field.gd" },
     @{ Name = "test_enlist_miss"; Script = "res://tests/war/test_enlist_miss.gd" },
     @{ Name = "test_enlist_fell"; Script = "res://tests/war/test_enlist_fell.gd" },
