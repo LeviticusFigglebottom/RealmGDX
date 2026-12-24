@@ -555,7 +555,7 @@ func record(slot: int, kind: StringName, opts: Dictionary = {}) -> Dictionary:
 	# Cloud X B2 law (ValleyLaw): a disguised agent is seen, but only someone close knows the face under the hood; a
 	# deed nobody can put a name to is journaled with no agent (witnessed, not identified).
 	var law: ValleyLaw = ValleyLaw.of(session) if session != null else null
-	var ident: Dictionary = law.identify(slot, kind, pos, observers, wit) if law != null else {"identified": true, "by": wit}
+	var ident: Dictionary = law.identify(slot, kind, pos, observers, wit, StringName(String(opts.get("subkind", "")))) if law != null else {"identified": true, "by": wit}
 	var named := agent if bool(ident.get("identified", true)) else 0
 	var place := int(store.place_by_key(StringName(String(opts.get("place_key", "")))))
 	if place == 0:

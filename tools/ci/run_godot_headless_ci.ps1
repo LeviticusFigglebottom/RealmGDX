@@ -612,6 +612,9 @@ $godotSuites = @(
     @{ Name = "test_war_preset_old"; Script = "res://tests/war/test_war_preset_old.gd" },
     @{ Name = "test_siege_host"; Script = "res://tests/war/test_siege_host.gd" },
     @{ Name = "test_siege_town"; Script = "res://tests/war/test_siege_town.gd" },
+    # Spec S27: who storms his own town with its besiegers is told so on the card, and a week, a save and a load later has lost standing, is
+    # remembered and is wanted; the town fallen, only the law lets go. A planted fault for each part.
+    @{ Name = "test_siege_own_town"; Script = "res://tests/war/test_siege_own_town.gd" },
     # Cloud U: Rule a Realm offers three crowns of the living world: the picker (5 seeds), the menu, a journey each.
     @{ Name = "test_three_crowns"; Script = "res://tests/war/test_three_crowns.gd" },
     # Cloud U enlist: the rules of serving in a realm's host and the slot's saved service (seconds); then war for one who

@@ -17,7 +17,8 @@ extends Node3D
 ##             Kill deeds) of the town's militia and the player's band against an assault party. Held: a day of
 ##             relief; lost: a breach (at most max_breaches). Once a day.
 ##   ATTACK    "Join the besiegers' assault": the same fight on the other side, for the besiegers' pay; won: a breach
-##             and the pay; the militia the player kills are Kill deeds the town witnesses (crime and memory as ever).
+##             and the pay; the militia the player kills are Kill deeds the town witnesses (crime and memory as ever). A man
+##             with ties in the town loses standing, is remembered and is wanted for it (SiegeTurncoat; the card says so).
 ##   SNEAK     "Slip past the lines with grain": costs coin; a RealmRng counter draw (chance by standing and
 ##             breaches, bounded) decides; through, the grain reaches the town by the Chronicle's own deliver_grain deed
 ##             (bounded by the Chronicle's rules) and the stall's grain stock; caught, the coin is lost and the
@@ -103,12 +104,22 @@ class State extends RefCounted:
 		var r: Dictionary = {}
 		for k: String in (d as Dictionary).keys():
 			var v: Variant = (d as Dictionary)[k]
+			if k == "turns":                    # storms of his own town: [{ev, sid, realm, host}] (SiegeTurncoat)
+				r[k] = (v as Array).map(func(t: Variant) -> Dictionary: return _ints(t)) if v is Array else []
+				continue
 			r[k] = String(v) if v is String else int(v)
 		if r.is_empty():
 			slots.erase(slot)
 		else:
 			slots[slot] = r
 		return {"ok": true, "error": ""}
+
+	static func _ints(v: Variant) -> Dictionary:
+		var out := {}
+		if v is Dictionary:
+			for k: String in (v as Dictionary):
+				out[k] = int(v[k])
+		return out
 
 	func begin_staged_load() -> void:
 		siege = {}
@@ -315,6 +326,9 @@ func tick(dt: float) -> void:
 ## The Chronicle's word on the town: begun, going on, lifted.
 func _poll(s: Object) -> void:
 	var st := state_of(s)
+	var let_go := SiegeTurncoat.let_go(s)         # a town that changed hands hunts nobody for having stormed it
+	for sl: int in let_go:
+		_say(String(let_go[sl]), sl == local_slot())
 	var sid := int(s.get(&"active_settlement_id"))
 	var me := town_row(s, sid)
 	var besieged := bool(me.get("besieged", false))
@@ -650,7 +664,7 @@ func choices(slot: int) -> Array:
 	var bd: Dictionary = d.get("bargain", {})
 	out.append({"id": "defend", "text": words("defend"), "hint": "" if assault_free else (words("truce_on") % (int(ss.truce_until_tick) / 1440) if truce else words("once_a_day")),
 		"enabled": assault_free})
-	out.append({"id": "attack", "text": words("attack") % assault_pay(slot), "hint": "" if assault_free else words("once_a_day"), "enabled": assault_free})
+	out.append({"id": "attack", "text": words("attack") % assault_pay(slot), "hint": SiegeTurncoat.hint(s, slot, int(st.siege.sid), int(st.siege.besieger), String(s.call(&"settlement_name", int(st.siege.sid)))) if assault_free else words("once_a_day"), "enabled": assault_free})
 	var sneak_free := int(ss.get("sneak_day", -1)) != today
 	out.append({"id": "sneak", "text": words("sneak") % [int(sd.get("cost_cp", 30)), roundi(sneak_chance(slot) * 100.0)],
 		"hint": "" if sneak_free else words("once_a_day"), "enabled": sneak_free and _coin(slot) >= int(sd.get("cost_cp", 30))})
@@ -748,6 +762,10 @@ func _assault(slot: int, defend: bool) -> Dictionary:
 		"open_text": "The besiegers come at the walls of %s." % town if defend else "You go at the walls of %s with the besiegers." % town}
 	var r := ValleyBattle.of(host).open_local(slot, d)
 	r["fight"] = bool(r.get("ok", false))
+	if bool(r.fight) and not defend:
+		var turned := SiegeTurncoat.storm(s, slot, int(st.siege.sid), int(st.siege.realm), int(st.siege.besieger), center, town)
+		if not turned.is_empty():
+			_say(SiegeTurncoat.text("again" if bool(turned.again) else "told", {"town": town}), slot == local_slot())
 	return r
 
 
