@@ -164,6 +164,7 @@ var _neutral_theme: Theme = null
 var _vellum_theme: Theme = null
 var _active_theme_ui: Theme = null
 var _seed_roll_counter: int = 0
+var _seed_is_his := false             # typed, rolled or set: no world's own first seed (FirstSeeds) comes over it any more
 var _initialized: bool = false
 var _last_viewport_h: int = 900
 
@@ -383,6 +384,7 @@ func ensure_initialized() -> void:
 	if schema_config == null:
 		schema_config = M6SchemaConfig.new()
 		schema_config.load_all()
+		_offer_first_seed()
 
 	if watch_mode == null:
 		watch_mode = M6WatchMode.new()
@@ -919,6 +921,7 @@ func select_preset(preset_id: String) -> Dictionary:
 	var res := schema_config.apply_preset(preset_id)
 	if bool(res.get("ok", false)):
 		_keep_first_rules(chosen)
+		_offer_first_seed()
 		_experience_rules = {}          # a preset puts every rule back to its own
 		_sync_experience_rules()
 		_sync_preset_cards()
@@ -928,10 +931,22 @@ func select_preset(preset_id: String) -> Dictionary:
 
 func set_world_seed(seed_val: int) -> void:
 	ensure_initialized()
+	_seed_is_his = true
+	_show_seed(seed_val)
+	_update_preset_forecast_label()
+
+
+func _show_seed(seed_val: int) -> void:
 	schema_config.active_seed = maxi(1, seed_val)
 	if _seed_spin != null and is_instance_valid(_seed_spin):
 		_seed_spin.set_value_no_signal(float(schema_config.active_seed))
-	_update_preset_forecast_label()
+
+
+## While he has named no seed, each world is offered on the one where it is what its card says.
+func _offer_first_seed() -> void:
+	var first := FirstSeeds.seed_for(schema_config.active_preset_id)
+	if not _seed_is_his and first > 0:
+		_show_seed(first)
 
 
 ## Starts (or restarts) the live Chronicle Watch Mode world and advances `initial_years` so events populate.
@@ -2567,6 +2582,7 @@ func _build_realm_page() -> void:
 	_seed_spin.value = float(schema_config.active_seed)
 	_seed_spin.custom_minimum_size = Vector2(170, 40)
 	_seed_spin.value_changed.connect(func(v: float) -> void:
+		_seed_is_his = true
 		schema_config.active_seed = maxi(1, int(round(v)))
 		_update_preset_forecast_label(true)
 	)

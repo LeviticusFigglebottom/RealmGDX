@@ -1,0 +1,13 @@
+{
+  "format": "realm-first-seeds",
+  "version": 1,
+  "doc": "The seed New Journey offers first for each world, while the player has typed or rolled none (game/scenes/menu/first_seeds.gd). `holds` is what the world's card promises, as facts of the first morning; the seed was found by game/tests/pr/pr_first_seeds.gd as the lowest on which every one holds, and test_first_seeds asks again. share: the greatest realm's part of all towns that owe fealty (where politics.max_realm_share is under 0.75, never over it); realms: how many hold a town; rule: how the home town is ruled (TownWorld.facts); government: of the home town's realm; home_people: souls in it; at_war: the home realm is in a war; calm: no siege, fire or famine at home on that day. Whoever changes the history (chronicle/) runs the search again.",
+  "worlds": {
+    "old_empire": {"seed": 1, "holds": {"share": [0.6, 1.0], "rule": ["vast"], "calm": true}},
+    "shattered_provinces": {"seed": 2, "holds": {"realms": [11, 99], "rule": ["feuding"], "at_war": true, "calm": true}},
+    "free_cities": {"seed": 2, "holds": {"realms": [4, 99], "government": ["free_city"], "home_people": [2000, 99999], "calm": true}},
+    "frontier_colonies": {"seed": 4, "holds": {"realms": [5, 99], "rule": ["colony", "none"], "calm": true}},
+    "dark_age": {"seed": 3, "holds": {"realms": [3, 99], "rule": ["chiefdom", "theocracy"], "home_people": [300, 800], "calm": true}},
+    "daggerfall_classic": {"seed": 1, "holds": {"realms": [6, 99], "rule": ["wide", "crown"], "calm": true}}
+  }
+}
