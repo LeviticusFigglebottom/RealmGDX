@@ -20,9 +20,11 @@ var took_now := false
 var coin_in := 0
 var ledger_in := {}
 var ledger: ItemLedger = null
+var history := {}                             # DB (P24): the one thing here with a line from this world's own past (SiteHistory)
 var _secs := 0.0
 var _hp_seen := -1
 var _purse_seen := -1
+var _line: OverPageLine = null
 
 
 # ------------------------------------------------------------------------------------------ the road out and home
@@ -34,7 +36,10 @@ static func pack_for(session: Object, p_slot: int) -> Dictionary:
 		return {}
 	var j: Dictionary = session.get("journey") if session.get("journey") is Dictionary else {}
 	var mark: Dictionary = j.get(MARK, {}) if j.get(MARK) is Dictionary else {}
-	return {"purse": purse, "taken": bool(mark.get("taken", false))}
+	var road := {"purse": purse, "taken": bool(mark.get("taken", false))}
+	if not bool(road["taken"]):                  # DB (P24): the thing with a true line; the vault has no Chronicle of its own
+		road["history"] = SiteHistory.find_for(session, SiteHistory.VAULT)
+	return road
 
 
 ## The valley as he comes home: his purse and pack as they are now, the vault's mark, and the hours gone.
@@ -46,6 +51,9 @@ static func come_home(host: Node, road: Dictionary) -> Dictionary:
 		res = JourneyPurse.apply_return(session, p_slot, road["purse_out"] as Dictionary)
 		if bool(road.get("taken", false)) and session.get("journey") is Dictionary:
 			(session.get("journey") as Dictionary)[MARK] = {"taken": true}
+			if road.get("history") is Dictionary:
+				SiteHistory.mark_told(session, road["history"] as Dictionary, SiteHistory.VAULT)
+				_toast(host, SiteHistory.sentence(road["history"] as Dictionary))
 	var gone := int(road.get("minutes", 0))
 	var from := place_words(String(road.get("from", "dungeon")))
 	if gone > 0:
@@ -67,9 +75,13 @@ static func place_words(scene_id: String) -> String:
 
 
 static func _say_the_hour(host: Node, minute: int, gone: int, from: String) -> void:
+	_toast(host, "Home from %s. You were gone %s; it is %02d:%02d." % [from, "an hour" if roundi(gone / 60.0) <= 1 else "%d hours" % roundi(gone / 60.0), floori(minute / 60.0), posmod(minute, 60)])
+
+
+static func _toast(host: Node, line: String) -> void:
 	var hud: Variant = host.get("hud")
 	if hud is Object and is_instance_valid(hud) and (hud as Object).has_method(&"show_toast"):
-		(hud as Object).call(&"show_toast", "Home from %s. You were gone %s; it is %02d:%02d." % [from, "an hour" if roundi(gone / 60.0) <= 1 else "%d hours" % roundi(gone / 60.0), floori(minute / 60.0), posmod(minute, 60)])
+		(hud as Object).call(&"show_toast", line)
 
 
 # ------------------------------------------------------------------------------------------ in the vault
@@ -88,6 +100,7 @@ static func mount(p_scene: Node3D, road: Dictionary, p_ledger: ItemLedger, p_slo
 func _take_in(road: Dictionary) -> void:
 	var purse: Dictionary = road.get("purse", {}) if road.get("purse") is Dictionary else {}
 	taken = bool(road.get("taken", false))
+	history = road.get("history", {}) if road.get("history") is Dictionary else {}
 	if ledger == null:
 		return
 	if purse.get("ledger") is Dictionary and not (purse["ledger"] as Dictionary).is_empty():
@@ -159,6 +172,18 @@ func _on_unsealed(_record: Dictionary) -> void:
 		var r := ledger.add_item(slot, it)
 		if not bool(r.get("ok", false)):
 			push_error("VaultJourney: %s did not come into the pack: %s" % [it.display_name, String(r.get("error", ""))])
+	if not history.is_empty():
+		var h := SiteHistory.put(ledger, slot, history, SiteHistory.VAULT, "the Sunken Vault")
+		if bool(h.get("ok", false)):
+			_tell(SiteLootCatalog.get_default().text("vault_history").replace("{name}", String((h["names"] as Array)[0])))
+
+
+## A line for the player, over the altar's open panel.
+func _tell(line: String) -> void:
+	if _line == null:
+		_line = OverPageLine.new()
+		add_child(_line)
+	_line.say(line)
 
 
 ## The four things, new: chalice, signet, codex and coffer, each with its line of story.

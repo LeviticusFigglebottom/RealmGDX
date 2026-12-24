@@ -35,7 +35,17 @@ Errors (fail the check):
   R5 a pending knob that carries `proof` (claims of a test for a knob that is not live)
   R6 a `reach_region` other than "live", or a region-live knob whose `proof_region` is missing, absent, silent
      about the knob or not in the core list, or that nothing under game/world/ reads
-Warnings: W1 a pending knob that has a reader in game/ or chronicle/src (a candidate to make live).
+  R7 a choice (one value of an enum or set) New Journey lists that no reader tells from the others: see dead_options
+  R8 an entry of data/ui/out_of_play.json (knobs, knob_options, country_knobs, knob_needs) that names no rule or
+     choice, gives no reason, or waits for something the page does not offer
+  R9 a setting the page offers (the wide country's too) without its line in data/config/journey_words.json, or with one
+     that is too short, too long for the page (LINE_MAX) or speaks of keys, files or modules
+  R10 a line that claims the valley (`seen: valley`, or the word itself) for a setting only the history reads: such a
+     setting is `realm`, `chronicle` or `crown`; `country` is for settings met only in the wide country
+  R11 the first page (`first_page`): eight settings, each offered, met walking, named, with choices that hold its default
+     and values it takes
+Warnings: W1 a pending knob that has a reader in game/ or chronicle/src (a candidate to make live; not one whose
+             `reach_waits_on` begins "never:", which another page already answers).
           W2 a hidden-tier knob without `reach` (counted pending).
 """
 from __future__ import annotations
@@ -74,23 +84,145 @@ def load_schema(root: str) -> dict:
 OUT_OF_PLAY = "data/ui/out_of_play.json"
 
 
-def _out_of_play_knobs() -> set:
-    # The knobs read only by systems no player meets (OutOfPlay.knob_hidden, docs/cloud/ct/LEDGER.md).
-    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", OUT_OF_PLAY)
+def out_of_play(root: str) -> dict:
+    """data/ui/out_of_play.json: `knobs` nothing a player meets reads, `knob_options` (single choices likewise),
+    `country_knobs` (met only in the wide country), `knob_needs` (wait for another rule)."""
     try:
-        with open(p, encoding="utf-8") as f:
-            return set((json.load(f).get("knobs") or {}).keys())
+        with open(os.path.join(root, OUT_OF_PLAY), encoding="utf-8") as f:
+            d = json.load(f)
     except (OSError, ValueError):
-        return set()
+        d = {}
+    return {k: (d.get(k) or {}) for k in ("knobs", "knob_options", "country_knobs", "knob_needs")}
 
 
-_HIDDEN_KNOBS = _out_of_play_knobs()
+_OOP = out_of_play(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 
 
-def offered(kd: dict, region: bool = False) -> bool:
-    if kd.get("tier") == "hidden" or kd.get("key") in _HIDDEN_KNOBS:
+def offered(kd: dict, region: bool = False, oop: dict | None = None) -> bool:
+    o = _OOP if oop is None else oop
+    if kd.get("tier") == "hidden" or kd.get("key") in o["knobs"]:
         return False
+    if kd.get("key") in o["country_knobs"]:
+        return region
     return kd.get("reach") in ("live", "chronicle") or (region and kd.get("reach_region") == "live")
+
+
+def options_of(kd: dict, oop: dict | None = None) -> list:
+    """The choices New Journey lists for an enum or set knob (M6SchemaConfig.offered_options)."""
+    off = set(kd.get("unavailable") or []) | set((_OOP if oop is None else oop)["knob_options"].get(kd["key"], {}))
+    return [o for o in kd.get("options") or [] if o not in off]
+
+
+WORDS = "data/config/journey_words.json"
+SEEN = ("valley", "realm", "crown", "chronicle", "country")
+LINE_MIN, LINE_MAX = 20, 150
+FIRST_PAGE = 8
+_JARGON = re.compile(r"[a-z]+_[a-z_]+|[a-z]\.[a-z]|/|\bknob|\bsim\b|\bRNG\b|\bNPC|§|\bM\d")
+
+
+def words_of(root: str) -> dict:
+    try:
+        with open(os.path.join(root, WORDS), encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def _takes(kd: dict, v, oop: dict) -> bool:
+    t = kd.get("type")
+    if t == "bool":
+        return isinstance(v, bool)
+    if t == "enum":
+        return v in options_of(kd, oop)
+    if t in ("int", "float") and isinstance(v, (int, float)) and not isinstance(v, bool):
+        lo, hi = kd.get("range", [v, v])
+        return lo <= v <= hi and (t == "float" or float(v).is_integer())
+    return False
+
+
+def word_errors(doc: dict, knobs: list, readers_of: dict, oop: dict) -> list:
+    """R9 to R11: `doc` is journey_words.json, `readers_of` {key: files in game/ that read it}."""
+    out = []
+    rules = doc.get("rules") or {}
+    by_key = {k["key"]: k for k in knobs}
+    for key in rules:
+        if key not in by_key:
+            out.append(f"R9 {WORDS}: no such setting {key!r}")
+    for kd in knobs:
+        key = kd["key"]
+        if not offered(kd, True, oop):
+            continue
+        row = rules.get(key) or {}
+        line = str(row.get("line", "")).strip()
+        seen = row.get("seen")
+        if not LINE_MIN <= len(line) <= LINE_MAX:
+            out.append(f"R9 {key}: needs one line of {LINE_MIN} to {LINE_MAX} letters in {WORDS} on what a player will see of it (has {len(line)})")
+            continue
+        if _JARGON.search(line):
+            out.append(f"R9 {key}: its line speaks to the people who write the game: {line!r}")
+        if seen not in SEEN:
+            out.append(f"R9 {key}: `seen` must be one of {', '.join(SEEN)} (got {seen!r})")
+            continue
+        if not readers_of.get(key) and (seen == "valley" or "valley" in line.lower()):
+            out.append(f"R10 {key}: only the realm's history reads it, yet its line claims the valley")
+        in_country = key in oop["country_knobs"] or not offered(kd, False, oop)
+        if (seen == "country") != in_country:
+            out.append(f"R10 {key}: `seen: country` is for settings met only in the wide country (it is {'' if in_country else 'not '}one)")
+    first = doc.get("first_page") or []
+    if len(first) != FIRST_PAGE or len({r.get("key") for r in first}) != FIRST_PAGE:
+        out.append(f"R11 {WORDS}: the first page holds {FIRST_PAGE} settings (has {len(first)})")
+    for r in first:
+        kd = by_key.get(r.get("key"))
+        if kd is None or not offered(kd, False, oop) or (rules.get(kd["key"]) or {}).get("seen") != "valley":
+            out.append(f"R11 first page: {r.get('key')!r} is not a setting the page offers and a player meets walking")
+            continue
+        vals = [c.get("value") for c in r.get("choices", [])]
+        if not str(r.get("name", "")).strip() or len(vals) < 2 or any(not str(c.get("text", "")).strip() for c in r["choices"]):
+            out.append(f"R11 {kd['key']}: needs a name and two or more choices with their words")
+        if kd["default"] not in vals:
+            out.append(f"R11 {kd['key']}: none of its choices is what a journey starts with ({kd['default']!r})")
+        for v in vals:
+            if not _takes(kd, v, oop):
+                out.append(f"R11 {kd['key']}: it does not take the choice {v!r}")
+    return out
+
+
+def cpp_texts(root: str) -> str:
+    out = []
+    d = os.path.join(root, "chronicle/src")
+    for fn in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        if fn.endswith((".cpp", ".h")) and fn not in ("rules.cpp", "knobs.cpp", "knob_ids.h"):
+            out.append(open(os.path.join(d, fn), encoding="utf-8").read())
+    return "\n".join(out)
+
+
+def dead_options(root: str, kd: dict, reader_texts: list, cpp: str, in_chronicle: bool, oop: dict) -> list:
+    """The listed choices of `kd` no reader tells apart. A choice is read when
+      - the schema gives it a number (`values`) no other listed choice shares, and the knob has a reader;
+      - a file that reads the knob names it, or the Chronicle compares with it (`== "x"`, `KnobId::k, "x"`);
+      - a data file whose rows are the choices holds it (`options_in`: a repo path, where the reader looks it up);
+      - it is the one the reader falls to when it is none of the others: the default, or `option_rest`."""
+    opts = options_of(kd, oop)
+    vals = kd.get("values") or {}
+    data = ""
+    for rel in kd.get("options_in") or []:
+        p = os.path.join(root, rel)
+        data += open(p, encoding="utf-8").read() if os.path.isfile(p) else ""
+    rest = kd.get("option_rest", kd.get("default") if kd["type"] == "enum" else None)
+    has_reader = bool(reader_texts) or in_chronicle
+    out = []
+    for o in opts:
+        lit = '"%s"' % o
+        if o == rest and has_reader:
+            continue
+        if o in vals and has_reader and sum(1 for x in opts if vals.get(x) == vals[o]) == 1:
+            continue
+        if any(lit in t for t in reader_texts) or lit in data:
+            continue
+        if in_chronicle and re.search(r'(==\s*|KnobId::%s,\s*)%s' % (ident(kd["key"]), re.escape(lit)), cpp):
+            continue
+        out.append(o)
+    return out
 
 
 def _proof_errors(root: str, key: str, proof, core: set, field: str, code: str) -> list:
@@ -189,16 +321,26 @@ def check(root: str) -> dict:
     by_key = {k["key"]: k for k in knobs}
     core = core_scripts(root)
     crefs = chronicle_refs(root)
-    index = literal_index(gd_texts(root))
+    texts = gd_texts(root)
+    index = literal_index(texts)
+    cpp = cpp_texts(root)
+    oop = out_of_play(root)
     errors, warnings, rows = [], [], []
     for kd in knobs:
         key = kd["key"]
         reach = kd.get("reach")
         rd = readers(key, index)
-        row = {"key": key, "tier": kd.get("tier"), "reach": reach, "offered": offered(kd), "readers": rd,
+        row = {"key": key, "tier": kd.get("tier"), "reach": reach, "offered": offered(kd, False, oop), "readers": rd,
                "proof": kd.get("proof", []), "waits_on": kd.get("reach_waits_on", ""),
-               "reach_region": kd.get("reach_region", ""), "offered_region": offered(kd, True)}
+               "reach_region": kd.get("reach_region", ""), "offered_region": offered(kd, True, oop)}
         rows.append(row)
+        if kd.get("type") in ("enum", "set") and row["offered_region"]:
+            row["options"] = options_of(kd, oop)
+            for o in dead_options(root, kd, [texts[p] for p in rd], cpp, ident(key) in crefs, oop):
+                errors.append(f"R7 {key}: nothing tells the choice '{o}' from the others (read it, or list it with its reason "
+                              f"under knob_options in {OUT_OF_PLAY})")
+            if kd["type"] == "enum" and len(row["options"]) < 2:
+                errors.append(f"R7 {key}: fewer than two choices are left; take the whole rule off instead")
         if reach is None and kd.get("tier") == "hidden":
             warnings.append(f"W2 {key}: hidden and without `reach` (counted pending; give it one when it is shown)")
             row["reach"] = "pending"
@@ -234,10 +376,31 @@ def check(root: str) -> dict:
         else:
             if proof:
                 errors.append(f"R5 {key}: pending, yet it names proof {proof}")
-            if (rd or ident(key) in crefs) and kd.get("reach_region") != "live":
+            if (rd or ident(key) in crefs) and kd.get("reach_region") != "live" and not str(kd.get("reach_waits_on", "")).startswith("never:"):
                 warnings.append(f"W1 {key}: pending, but read by {', '.join(rd) or 'chronicle/src'} (a candidate to make live)")
+    for sect in ("knobs", "knob_options", "country_knobs", "knob_needs"):
+        for key, why in oop[sect].items():
+            base, _, opt = key.partition("=")
+            kd = by_key.get(base)
+            if kd is None or (opt and opt not in (kd.get("options") or [])):
+                errors.append(f"R8 {OUT_OF_PLAY} {sect}: no such rule or choice {key!r}")
+            elif sect == "knob_options":
+                for o, w in why.items():
+                    if o not in (kd.get("options") or []) or len(str(w)) < 12:
+                        errors.append(f"R8 {OUT_OF_PLAY} {sect}: {key}={o} is no choice of that rule, or has no reason")
+            elif sect == "knob_needs":
+                for other, vs in (why.get("when") or {}).items():
+                    if other not in by_key or not offered(by_key[other], True, oop) or not set(vs) <= set(options_of(by_key[other], oop)):
+                        errors.append(f"R8 {OUT_OF_PLAY} {sect}: {key} waits for {other}={vs}, which New Journey does not offer")
+                if not why.get("when") or len(str(why.get("why", ""))) < 12:
+                    errors.append(f"R8 {OUT_OF_PLAY} {sect}: {key} needs `when` and a `why`")
+            elif len(str(why)) < 12:
+                errors.append(f"R8 {OUT_OF_PLAY} {sect}: {key} has no reason")
+    if os.path.isfile(os.path.join(root, WORDS)) or os.path.isfile(os.path.join(root, "game/scenes/menu/journey_words.gd")):
+        errors.extend(word_errors(words_of(root), knobs, {r["key"]: r["readers"] for r in rows}, oop))
     counts = {r: sum(1 for x in rows if x["reach"] == r) for r in REACHES}
     counts["offered"] = sum(1 for x in rows if x["offered"])
+    counts["options"] = sum(len(x.get("options", [])) for x in rows if x["offered"])
     counts["region_live"] = sum(1 for x in rows if x["reach_region"] == "live")
     counts["offered_region"] = sum(1 for x in rows if x["offered_region"])
     return {"errors": errors, "warnings": warnings, "counts": counts, "rows": rows}
@@ -268,7 +431,7 @@ def main(argv=None) -> int:
     for e in res["errors"]:
         print("error:", e)
     print(f"config_reach: {c['live']} live, {c['chronicle']} chronicle, {c['pending']} pending; "
-          f"{c['offered']} offered by the menu ({c['offered_region']} with the region on, {c['region_live']} region-live); "
+          f"{c['offered']} offered by the menu with {c['options']} choices ({c['offered_region']} with the region on, {c['region_live']} region-live); "
           f"{len(res['errors'])} errors, {len(res['warnings'])} warnings")
     return 1 if res["errors"] else 0
 

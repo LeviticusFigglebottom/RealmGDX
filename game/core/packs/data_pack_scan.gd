@@ -17,6 +17,7 @@ class PackInfo extends RefCounted:
 	var root := ""
 	var dir_name := ""
 	var id := ""
+	var title := ""                  # the manifest's name
 	var ok := false
 	var manifest: Dictionary = {}
 	var priority := 0
@@ -386,6 +387,8 @@ static func _read_manifest(info: PackInfo, m_v: Variant, spec: DataPackSpec) -> 
 		var nm: Variant = m["name"]
 		if not (nm is String) or (nm as String).strip_edges() == "" or (nm as String).length() > 80:
 			info.errors.append("name must be 1 to 80 characters of text")
+		else:
+			info.title = nm as String
 	var version: Variant = m.get("version", "")
 	if m.has("version") and (not (version is String) or not spec.is_version(version as String)):
 		info.errors.append("version must look like 1.0.0")

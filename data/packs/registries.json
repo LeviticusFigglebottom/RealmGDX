@@ -223,8 +223,62 @@
   "l10n/",
   "packs/"
  ],
+ "add_only": [
+  "config/presets/"
+ ],
+ "add_only_doc": "Folders under a closed one where a pack may put new files of its own: a world preset (New Journey's cards; game/core/pack_presets.gd). The files the game ships there stay as they are.",
  "closed_doc": "Paths under these folders never take pack or theme overlays: config/ drives world generation in C++ and its knob ids are compiled in, input/ is the player's key bindings, l10n/ and packs/ are reserved for a later format.",
+ "market": {
+  "doc": "What the default theme's markets sell, by the name a row calls it, and its base price (game/surfaces/valley_surfaces.gd BASE_PRICES; test_pack_refs holds the two equal). mod_lint warns when an errand pays less than its goods cost at these.",
+  "base_price": {
+   "grain": 12,
+   "meat_fish": 16,
+   "timber": 12,
+   "stone": 16,
+   "iron": 28,
+   "tools_weapons": 48,
+   "cloth": 24,
+   "luxury": 80
+  }
+ },
+ "refs_doc": "A collection's `refs`: what its rows name that must exist, checked on the merged data for every row a pack wrote. `field` is a dotted place in the row ('[]' each entry of a list, '{}' each key of an object); `what` is the word for it in a report; the names are the keys of `market.base_price` (`market`: true) or the rows at `at` in the document `doc` ('*' is the theme of the file itself). A row that names something that is not there is refused: it goes back to what it was without the pack.",
+ "wide_country": {
+  "doc": "Kinds of rows met only in the wide country round the start town. No setting in the game turns that country on today (DataRoot.country_on), so mod_lint and the Mods page say it of a pack that has them.",
+  "words": "{kinds}: met only in the wide country round the town, which no setting in the game turns on today. The rest of the pack is there without it.",
+  "kinds": [
+   {
+    "match": "biomes/*.json",
+    "what": "land"
+   },
+   {
+    "match": "cultures/*.json",
+    "what": "people"
+   },
+   {
+    "match": "structures/types/*.json",
+    "what": "buildings"
+   },
+   {
+    "match": "themes/*/dungeons/kinds.json",
+    "what": "deep places"
+   }
+  ]
+ },
  "registries": [
+  {
+   "id": "config.presets",
+   "match": "config/presets/*.json",
+   "document": {
+    "required": [
+     "id",
+     "label",
+     "pitch",
+     "overrides"
+    ],
+    "id_field": "id"
+   },
+   "collections": []
+  },
   {
    "id": "biomes.biome",
    "match": "biomes/*.json",
@@ -500,6 +554,11 @@
    ]
   },
   {
+   "id": "audio.deeds",
+   "match": "audio/deeds.json",
+   "collections": []
+  },
+  {
    "id": "audio.fires",
    "match": "audio/fires.json",
    "collections": []
@@ -527,6 +586,11 @@
   {
    "id": "audio.sound_requests",
    "match": "audio/sound_requests.json",
+   "collections": []
+  },
+  {
+   "id": "audio.voices",
+   "match": "audio/voices.json",
    "collections": []
   },
   {
@@ -1807,7 +1871,15 @@
     {
      "path": "hoards",
      "kind": "map",
-     "required": []
+     "required": [],
+     "refs": [
+      {
+       "field": "table[].item",
+       "what": "item",
+       "doc": "monsters/loot.json",
+       "at": "items"
+      }
+     ]
     }
    ]
   },
@@ -1893,6 +1965,11 @@
   {
    "id": "music.instruments",
    "match": "music/instruments.json",
+   "collections": []
+  },
+  {
+   "id": "music.lands",
+   "match": "music/lands.json",
    "collections": []
   },
   {
@@ -1986,6 +2063,25 @@
       "objective",
       "goal",
       "reward"
+     ],
+     "refs": [
+      {
+       "field": "goal.good",
+       "what": "good",
+       "market": true
+      },
+      {
+       "field": "reward.hoard",
+       "what": "hoard",
+       "doc": "monsters/loot.json",
+       "at": "hoards"
+      },
+      {
+       "field": "reward.spell",
+       "what": "spell",
+       "doc": "magic/spells.json",
+       "at": "spells"
+      }
      ]
     }
    ]
@@ -3119,6 +3215,16 @@
    "collections": []
   },
   {
+   "id": "dungeons.db.home_site",
+   "match": "dungeons/db/home_site.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.home_site",
+   "match": "themes/*/dungeons/home_site.json",
+   "collections": []
+  },
+  {
    "id": "themes.dungeons.boss_text",
    "match": "themes/*/dungeons/boss_text.json",
    "collections": []
@@ -3139,8 +3245,18 @@
    "collections": []
   },
   {
+   "id": "themes.dungeons.vault_lodgers",
+   "match": "themes/*/dungeons/vault_lodgers.json",
+   "collections": []
+  },
+  {
    "id": "themes.dungeons.hollowbone",
    "match": "themes/*/dungeons/hollowbone.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.own",
+   "match": "themes/*/dungeons/own.json",
    "collections": []
   },
   {
@@ -3164,6 +3280,21 @@
    "collections": []
   },
   {
+   "id": "dungeons.content_floor",
+   "match": "dungeons/content_floor.json",
+   "collections": []
+  },
+  {
+   "id": "dungeons.archive",
+   "match": "dungeons/archive/*.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.archive",
+   "match": "themes/*/dungeons/archive/*.json",
+   "collections": []
+  },
+  {
    "id": "dungeons.puzzle_rules",
    "match": "dungeons/puzzle_rules.json",
    "collections": []
@@ -3184,6 +3315,16 @@
      ]
     }
    ]
+  },
+  {
+   "id": "dungeons.db.posts",
+   "match": "dungeons/db/posts.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.posts_text",
+   "match": "themes/*/dungeons/posts_text.json",
+   "collections": []
   },
   {
    "id": "dungeons.db.after_rules",
@@ -3750,7 +3891,32 @@
   {
    "id": "themes.economy.exchange",
    "match": "themes/*/economy/exchange.json",
-   "collections": []
+   "collections": [
+    {
+     "path": "offers",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "give",
+      "take"
+     ],
+     "refs": [
+      {
+       "field": "give",
+       "what": "good",
+       "doc": "themes/*/theme.json",
+       "at": "goods.items"
+      },
+      {
+       "field": "take",
+       "what": "good",
+       "doc": "themes/*/theme.json",
+       "at": "goods.items"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "themes.structures.ops",
@@ -3777,9 +3943,168 @@
       "id",
       "type",
       "use"
+     ],
+     "refs": [
+      {
+       "field": "gather.good",
+       "what": "good",
+       "doc": "themes/*/theme.json",
+       "at": "goods.items"
+      },
+      {
+       "field": "eat.give{}",
+       "what": "good",
+       "doc": "themes/*/theme.json",
+       "at": "goods.items"
+      },
+      {
+       "field": "acts[].take[]{}",
+       "what": "good",
+       "doc": "themes/*/theme.json",
+       "at": "goods.items"
+      },
+      {
+       "field": "acts[].give{}",
+       "what": "good",
+       "doc": "themes/*/theme.json",
+       "at": "goods.items"
+      },
+      {
+       "field": "sleep.pay[]{}",
+       "what": "good",
+       "doc": "themes/*/theme.json",
+       "at": "goods.items"
+      }
      ]
     }
    ]
+  },
+  {
+   "id": "themes.structures.town",
+   "match": "themes/*/structures/town.json",
+   "collections": [
+    {
+     "path": "sites",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.quests.work",
+   "match": "themes/*/quests/work.json",
+   "collections": [
+    {
+     "path": "goals",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "text"
+     ]
+    },
+    {
+     "path": "works",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "giver",
+      "title",
+      "ends"
+     ],
+     "refs": [
+      {
+       "field": "need.good",
+       "what": "good",
+       "doc": "themes/*/theme.json",
+       "at": "goods.items"
+      },
+      {
+       "field": "ends[].take{}",
+       "what": "good",
+       "doc": "themes/*/theme.json",
+       "at": "goods.items"
+      },
+      {
+       "field": "ends[].give{}",
+       "what": "good",
+       "doc": "themes/*/theme.json",
+       "at": "goods.items"
+      }
+     ]
+    },
+    {
+     "path": "mentions",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "text"
+     ]
+    },
+    {
+     "path": "talk",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "ask",
+      "says"
+     ]
+    },
+    {
+     "path": "chat",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "text"
+     ]
+    },
+    {
+     "path": "mornings",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.words.terms",
+   "match": "themes/*/words/terms.json",
+   "collections": [
+    {
+     "path": "names",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "path": "nouns",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "from",
+      "to"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.words.ui",
+   "match": "themes/*/words/ui.json",
+   "collections": []
   },
   {
    "id": "themes.people.names",
@@ -4065,6 +4390,11 @@
   {
    "id": "themes.realm.war_words",
    "match": "themes/*/realm/war_words.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.journey_wilds",
+   "match": "surfacing/journey_wilds.json",
    "collections": []
   },
   {

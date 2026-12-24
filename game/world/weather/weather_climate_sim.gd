@@ -1150,7 +1150,7 @@ func _step_ground(from_tick: int, to_tick: int) -> void:
 	if h1 - h0 > 24 * 40:                   # years at a stride: no ground remembers more than its last weeks
 		h0 = h1 - 24 * 40
 	var day_i := (h1 * TICKS_PER_HOUR) / TICKS_PER_DAY
-	var base_season := clampi(posmod(day_i, DAYS_PER_YEAR) / DAYS_PER_SEASON, 0, 3)
+	var base_season := (posmod(day_i, DAYS_PER_YEAR) / season_days) % 4
 	var s_i := posmod(base_season + _season_offset, 4) if knob_seasons else clampi(_locked_season_index, 0, 3)
 	var prof := get_biome_seasonal_profile(biome_id, s_i)
 	var day_dc := int(prof["mean_day_temp_dc"])
@@ -1254,7 +1254,7 @@ func peek_turns(turns: int = 1) -> Array[Dictionary]:
 	for b in range(start_block + 1, start_block + 1 + clampi(turns, 0, 12)):
 		if not _manual_override_active:
 			var b_day := (b * 360) / TICKS_PER_DAY
-			var base_s := clampi(posmod(b_day, DAYS_PER_YEAR) / DAYS_PER_SEASON, 0, 3)
+			var base_s := (posmod(b_day, DAYS_PER_YEAR) / season_days) % 4
 			var b_season := posmod(base_s + _season_offset, 4) if knob_seasons else clampi(_locked_season_index, 0, 3)
 			st = _pick_state_from_weights(get_markov_row(biome_id, b_season, st), b_day, posmod(b, 4), seq + 1)
 			seq += 1

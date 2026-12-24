@@ -1,7 +1,7 @@
 """The listening sheets of the places: mixed in Python by the recipes and the rule of data/audio/places.json (place_mix.py), as the
 game mixes them, with the same files. What the game's own engine adds (a call's direction, the bus reverb) is drawn simply.
 
-    python tools/audio_synth/place_sheets.py OUT_DIR [weather biomes dungeons day]
+    python tools/audio_synth/place_sheets.py OUT_DIR [weather biomes dungeons day year]
 """
 from __future__ import annotations
 
@@ -147,10 +147,10 @@ def _calls(log: list) -> str:
     return "calls: " + " ".join(sorted({n.removeprefix("pl_").rsplit("_", 1)[0] for _, n in log})) if log else "the bed alone"
 
 
-def _piece(d: dict, place: str, f: dict, seed: str, s: float, of: float) -> tuple[np.ndarray, str]:
+def _piece(d: dict, place: str, f: dict, seed: str, s: float, of: float, season: str = "summer") -> tuple[np.ndarray, str]:
     """The `s` seconds, of `of` rendered, in which most different calls begin; and how many calls a minute there are in all."""
     log: list = []
-    y = render(d, place, of, lambda t: f, "summer", "clear", seed=seed, warm=20.0, t0=40.0, log=log)
+    y = render(d, place, of, lambda t: f, season, "clear", seed=seed, warm=20.0, t0=40.0, log=log)
     at = max(np.arange(0.0, of - s, 0.5), key=lambda a: (len({n.rsplit("_", 1)[0] for t, n in log if a + 0.2 <= t < a + s - 1.2}), -a))
     here = [(t, n) for t, n in log if at <= t < at + s]
     return y[int(at * SR):int((at + s) * SR)], f"{_calls(here)}; {60.0 * len(log) / of:.0f} calls a minute"
@@ -217,11 +217,23 @@ def day(d: dict, out: Path) -> None:
         k.sheet(rows, out / f"{7 + i}_day_{'town' if town else 'meadow'}", f"A day, midnight to midnight, an hour in five seconds: {say}", NOTE)
 
 
+def year(d: dict, out: Path) -> None:
+    """The four seasons in lands where the year was not heard before `turn`: five seconds each."""
+    rows = []
+    for b, hour in (("glacier", 13.0), ("desert_dunes", 1.0), ("coastal_cliffs", 13.0), ("fungal_forest", 13.0), ("tundra", 13.0)):
+        for s in ("spring", "summer", "autumn", "winter"):
+            x = m._place_facts(d, b, {"hour": hour, "season": s})
+            f = {n: x[n] for n in ("hour", "wind", "temp", "woods")}
+            y, say = _piece(d, b, f, "y" + s, 5.0, 40.0, s)
+            rows.append({"x": _edge(y, 0.25), "say": f"{b.replace('_', ' ')} in {s}, {'night' if hour < 5 else 'noon'}; {say}", "gap": 0.1 if s != "winter" else 0.6})
+    k.sheet(rows, out / "9_year", "The year in five lands: spring, summer, autumn, winter, five seconds each", NOTE + PICKED)
+
+
 def main() -> int:
     out = Path(sys.argv[1])
     d = m.load()
-    for name in sys.argv[2:] or ["weather", "biomes", "dungeons", "day"]:
-        {"weather": weather, "biomes": biomes, "dungeons": dungeons, "day": day}[name](d, out)
+    for name in sys.argv[2:] or ["weather", "biomes", "dungeons", "day", "year"]:
+        {"weather": weather, "biomes": biomes, "dungeons": dungeons, "day": day, "year": year}[name](d, out)
         print(name, flush=True)
     return 0
 

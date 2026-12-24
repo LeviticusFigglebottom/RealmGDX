@@ -13,6 +13,10 @@ those hidden bindings, says which actions.json keys they clash with, and stops n
 Codes:
   H01 error    a hidden binding whose action is not in the baseline (add it to actions.json instead)
   H02 error    a canonical action list names an id that actions.json lacks (the scene skips it silently)
+  H05 error    a debug-only action (context "debug") read by a scene a player walks, with no developer gate. The
+               clash check compares keys within a context, so such an action can take the key of a world action
+               unseen (photo mode sat on Tab and took the next-spell key). Give it the "world" context, or gate it
+               (`_dev_shortcuts and ...` on the line, or `if not _dev_shortcuts: return` above it in the function)
   C01 warning  a hidden key is also the default key of an actions.json action active in world play
                (or in menus, for files under game/ui/screens/)
   C02 warning  a hidden chord's modifier is held for a world action, so doing that action plus the
@@ -37,6 +41,14 @@ SKIP_DIRS = {".godot", "bin", "results", ".git", "__pycache__"}
 MENU_PATHS = ("game/ui/screens/",)  # modal screens: compare against menu-context keys
 MOD_KEYS = {"shift": "KEY_SHIFT", "ctrl": "KEY_CTRL", "alt": "KEY_ALT", "meta": "KEY_META"}
 
+# Scenes that are developer demos from end to end: every key in them is a developer's.
+DEMO_FILES = {
+    "game/scenes/slice/slice.gd": "the reference slice, a render demo no menu opens",
+    "game/rendering/feature_overlay.gd": "the render feature overlay, mounted by the reference slice only",
+}
+READS_ACTION = r"(?:is_action\w*|_\w*pressed|_edge|_strength)\s*\([^()]*?"
+DEV_GATE_LINE = re.compile(r"(?<!not )\b_\w*dev_shortcuts\b")
+DEV_GATE_RETURN = re.compile(r"\bnot\s+_\w*dev_shortcuts\s*:\s*\n\s*return")
 CONST_SN = re.compile(r"^[ \t]*const\s+(\w+)\s*(?::\s*\w+)?\s*:?=\s*&\"(\w+)\"", re.M)
 CONST_STR = re.compile(r"^[ \t]*const\s+(\w+)\s*(?::\s*\w+)?\s*:?=\s*\"([^\"]*)\"", re.M)
 CONST_BLOCK = re.compile(r"^[ \t]*const\s+(\w+)\s*(?::\s*[\w\[\]]+)?\s*:?=\s*([\[{])", re.M)
@@ -226,6 +238,42 @@ def scan(root: Path = ROOT) -> Scan:
     return res
 
 
+def ungated_debug_reads(actions: list, root: Path = ROOT) -> list:
+    """[(path, line, action id, world actions on the same default key)] for H05."""
+    debug = {a["id"]: a for a in actions if contexts_of(a) == {"debug"}}
+    owners: dict[str, list[str]] = {}
+    for a in actions:
+        if "world" in contexts_of(a):
+            for k in a.get("default_keys", []):
+                owners.setdefault(k, []).append(a["id"])
+    out = []
+    base = root / "game"
+    for p in sorted(base.rglob("*.gd")) if base.exists() else []:
+        rel = p.relative_to(root).as_posix()
+        if SKIP_DIRS.intersection(p.relative_to(root).parts) or is_test(rel) or "tools" in rel.split("/") or rel in DEMO_FILES:
+            continue
+        raw = p.read_text(encoding="utf-8", errors="replace")
+        if not any(i in raw for i in debug):
+            continue
+        text = blank_comments(raw)
+        names = {f'&"{i}"': i for i in debug} | {f'"{i}"': i for i in debug}
+        names |= {const: i for const, i in CONST_SN.findall(text) if i in debug}
+        funcs = [m.start() for m in FUNC.finditer(text)]
+        lines = text.splitlines(keepends=True)
+        pos = 0
+        for ln, line in enumerate(lines, 1):
+            for name, aid in names.items():
+                if not re.search(READS_ACTION + r"(?<![\w&])" + re.escape(name) + r"(?!\w)", line):
+                    continue
+                start = max([f for f in funcs if f <= pos], default=0)
+                if DEV_GATE_LINE.search(line) or DEV_GATE_RETURN.search(text[start:pos]):
+                    continue
+                shared = sorted({o for k in debug[aid].get("default_keys", []) for o in owners.get(k, [])})
+                out.append((rel, ln, aid, shared))
+            pos += len(line)
+    return out
+
+
 def load_actions(root: Path = ROOT) -> list:
     return json.loads((root / ACTIONS).read_text())["actions"]
 
@@ -346,13 +394,17 @@ def main(argv=None) -> int:
         print(f"ERROR   H01 {p} {a}: key bound in GDScript; add the action to {ACTIONS} instead (Combat spec 1.12)")
     for p, ln, lst, a in missing:
         print(f"ERROR   H02 {p}:{ln} {lst} names {a}, which {ACTIONS} lacks; the scene skips it")
+    loose = ungated_debug_reads(actions, args.root)
+    for p, ln, a, shared in loose:
+        took = f"; its key is also {', '.join(shared)}, which it takes" if shared else ""
+        print(f"ERROR   H05 {p}:{ln} {a}: a debug-only action read in a walked scene with no developer gate{took}")
     for code, b, msg in clashes:
         print(f"WARNING {code} {b.path}:{b.line} {b.action}: {msg}")
     for p, ln, t in sc.unresolved:
         print(f"INFO    H03 {p}:{ln} could not trace keys: {t.strip()}")
     for p, a in gone:
         print(f"INFO    H04 {p} {a}: no longer bound in GDScript; run `shrink`")
-    errs = len(new) + len(missing)
+    errs = len(new) + len(missing) + len(loose)
     print(f"{errs} errors, {len(clashes)} warnings; {sum(len(v) for v in now.values())} hidden actions in {len(now)} files")
     return 1 if errs else 0
 

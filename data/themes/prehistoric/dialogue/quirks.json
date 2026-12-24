@@ -1,0 +1,250 @@
+{
+ "format": "realm-grammar/1",
+ "theme": "prehistoric",
+ "area": "quirks",
+ "doc": "The camp people's tics, over the default theme's grammar symbol by symbol: all spoken, none about ale, dice, candles or priests.",
+ "symbols": {
+  "quirk.tic": [
+   {
+    "t": "#quirk.hum#",
+    "when": [
+     "has:speaker.quirks:habit(hum)"
+    ]
+   },
+   {
+    "t": "#quirk.sing#",
+    "when": [
+     "has:speaker.quirks:habit(sing)"
+    ]
+   },
+   {
+    "t": "#quirk.whittle#",
+    "when": [
+     "has:speaker.quirks:habit(whittle)"
+    ]
+   },
+   {
+    "t": "#quirk.whistle#",
+    "when": [
+     "has:speaker.quirks:habit(whistle)"
+    ]
+   },
+   {
+    "t": "#quirk.count#",
+    "when": [
+     "has:speaker.quirks:habit(count)"
+    ]
+   },
+   {
+    "t": "#quirk.rhyme#",
+    "when": [
+     "has:speaker.quirks:habit(rhyme)"
+    ]
+   },
+   {
+    "t": "#quirk.drink#",
+    "when": [
+     "has:speaker.quirks:vice(drink)"
+    ]
+   },
+   {
+    "t": "#quirk.gamble#",
+    "when": [
+     "has:speaker.quirks:vice(gambling)"
+    ]
+   },
+   {
+    "t": "#quirk.fear_water#",
+    "when": [
+     "has:speaker.quirks:fear(water)"
+    ]
+   },
+   {
+    "t": "#quirk.fear_fire#",
+    "when": [
+     "has:speaker.quirks:fear(fire)"
+    ]
+   },
+   {
+    "t": "#quirk.fear_dark#",
+    "when": [
+     "has:speaker.quirks:fear(dark)"
+    ]
+   },
+   {
+    "t": "#quirk.fear_any#",
+    "when": [
+     "has:speaker.quirks:fear(*)"
+    ]
+   },
+   {
+    "t": "#quirk.love_any#",
+    "when": [
+     "has:speaker.quirks:love(*)"
+    ]
+   },
+   {
+    "t": "#quirk.hate_any#",
+    "when": [
+     "has:speaker.quirks:hate(*)"
+    ]
+   },
+   {
+    "t": "#quirk.secret_heretic#",
+    "when": [
+     "has:speaker.quirks:secret(heretic)"
+    ]
+   },
+   {
+    "t": "#quirk.secret_lover#",
+    "when": [
+     "has:speaker.quirks:secret(lover)"
+    ]
+   },
+   {
+    "t": "#quirk.secret_any#",
+    "when": [
+     "has:speaker.quirks:secret(*)"
+    ]
+   },
+   {
+    "t": "#quirk.collector#",
+    "when": [
+     "has:speaker.quirks:collector(*)"
+    ]
+   },
+   {
+    "t": "#quirk.vanity#",
+    "when": [
+     "has:speaker.quirks:vanity"
+    ]
+   },
+   {
+    "t": "#quirk.curious#",
+    "when": [
+     "has:speaker.quirks:curious"
+    ]
+   },
+   {
+    "t": "#quirk.phobia_place#",
+    "when": [
+     "has:speaker.quirks:phobia_place(*)"
+    ]
+   },
+   {
+    "t": "#quirk.oath#",
+    "when": [
+     "has:speaker.quirks:oath(*)"
+    ]
+   },
+   {
+    "t": "#quirk.appetite#",
+    "when": [
+     "has:speaker.quirks:appetite(*)"
+    ]
+   },
+   {
+    "t": "#quirk.habit_any#",
+    "when": [
+     "has:speaker.quirks:habit(*)"
+    ]
+   },
+   {
+    "t": "#quirk.vice_any#",
+    "when": [
+     "has:speaker.quirks:vice(*)"
+    ]
+   },
+   "Brr."
+  ],
+  "quirk.hum": [
+   "Hm-hm-hmm. Sorry. It gets in and will not get out.",
+   "Hmm-hm. My mother's tune."
+  ],
+  "quirk.sing": [
+   "Oh, the ice is long and the night is cold... I know. I will stop.",
+   "And the goose went over the hill..."
+  ],
+  "quirk.whittle": [
+   "This? It was going to be a fox. It is getting smaller.",
+   "Mind the shavings."
+  ],
+  "quirk.whistle": [
+   "That was not a bird. That was me.",
+   "I whistle when I think. Take no notice."
+  ],
+  "quirk.count": [
+   "Forty-one, forty-two...",
+   "Seven. Always seven."
+  ],
+  "quirk.rhyme": [
+   "As the crow said to the snow. Sorry. Habit.",
+   "And that is the bone of it, and I have flown off it. No?"
+  ],
+  "quirk.habit_any": [
+   "Do not mind my hands. They like to be busy."
+  ],
+  "quirk.drink": [
+   "Is there any of that berry brew left, do you know?",
+   "My head. Speak softly near my head."
+  ],
+  "quirk.gamble": [
+   "I will throw you the knucklebones for it.",
+   "My knife says I am right. Against yours."
+  ],
+  "quirk.vice_any": [
+   "I could use a little something."
+  ],
+  "quirk.fear_water": [
+   "Not near the water. Never near the water.",
+   "The river was talking again last night."
+  ],
+  "quirk.fear_fire": [
+   "You go and sit by it. I am warm enough here.",
+   "Did that spark? Did you see it spark?"
+  ],
+  "quirk.fear_dark": [
+   "Is it getting dark? It is getting dark.",
+   "Stay on this side, where the fire is."
+  ],
+  "quirk.fear_any": [
+   "Did you hear that? No? Good."
+  ],
+  "quirk.love_any": [
+   "Some days it is good to be alive and have both feet."
+  ],
+  "quirk.hate_any": [
+   "Bah."
+  ],
+  "quirk.secret_heretic": [
+   "As the old ones say. As Kael says, I mean."
+  ],
+  "quirk.secret_lover": [
+   "I was not anywhere last night, if anybody asks."
+  ],
+  "quirk.secret_any": [
+   "What was I saying? Nothing. I was not saying anything."
+  ],
+  "quirk.collector": [
+   "Is that a shiny one? May I hold it?"
+  ],
+  "quirk.vanity": [
+   "Do I look well today? I look well today.",
+   "It is a good hood, is it not?"
+  ],
+  "quirk.curious": [
+   "Where are you from? What is that on your belt?",
+   "What does that do?"
+  ],
+  "quirk.phobia_place": [
+   "As long as we are nowhere near those stones."
+  ],
+  "quirk.oath": [
+   "And I swore it, so there it is."
+  ],
+  "quirk.appetite": [
+   "Is somebody cooking? Somebody is cooking.",
+   "I could eat a whole one of whatever that is."
+  ]
+ }
+}

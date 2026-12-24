@@ -5,7 +5,7 @@ extends SceneTree
 ## prompt, press interact, ask them, rest (an hour passes on the sky, hurts mend; a second rest the same day is
 ## refused); a hanging at the crossroads (the Chronicle's condemned) is announced, watched, told to the "rumours"
 ## provider and goes into the rumour list; war empties the road (people gone, burned camps and abandoned fields there
-## to look at); animals cross the road ahead of the player, are watched ("[E] Watch the deer") and flee from him; the
+## to look at); animals cross the road ahead of the player, are watched ("[@interact] Watch the deer") and flee from him; the
 ## slot's wayside log survives a save and a load. World facts (war, a condemned outlaw, the season) are pinned through
 ## the valley's `wayside_facts` meta, as the dev overlay does; everything else is the live world.
 ## Planted faults: a forged target id and a choice the card does not hold are refused; a corrupt saved section is refused.

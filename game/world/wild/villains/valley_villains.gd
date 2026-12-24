@@ -79,7 +79,8 @@ static func snapshot(session: Object) -> Dictionary:
 	var home_name := String(session.call(&"settlement_name", sid)) if session.has_method(&"settlement_name") else ""
 	return {"seed": int(session.get(&"world_seed")), "day": int(ch.call(&"get_tick")) / VillainRoll.TICKS_PER_DAY, "home": sid,
 		"home_name": home_name, "realm": realm, "realm_name": realm_name, "settlements": setl, "realms": realms,
-		"notables": ch.call(&"get_notables", 0), "lairs": ch.call(&"get_sites", "lair")}
+		"notables": ch.call(&"get_notables", 0), "lairs": ch.call(&"get_sites", "lair"),
+		"kept_out": JourneyWilds.villains_kept_out(JourneyWilds.rules_of(session))}
 
 
 static func _roll(lv: Node) -> VillainRoll:
@@ -450,8 +451,8 @@ func _purse_move(lv: Node, delta: int) -> bool:
 	return mn.purse_move(int(lv.get(&"local_slot")), delta) if mn != null else false
 
 
-func _choice(id: String, text: String, hint := "", enabled := true) -> Dictionary:
-	return {"id": id, "text": text, "hint": hint, "enabled": enabled}
+func _choice(id: String, text: String, hint := "", enabled := true, harm := false) -> Dictionary:
+	return {"id": id, "text": text, "hint": hint, "enabled": enabled, "harm": harm}
 
 
 func _board_ids(r: VillainRoll) -> Array[String]:
@@ -527,14 +528,14 @@ func card_spec(lv: Node) -> Dictionary:
 			if r.joined(slot, vid):
 				choices.append(_choice("lair:leave_band", VillainRoll.word("hold.leave_band", a), VillainRoll.word("hold.leave_band_hint", a)))
 			else:
-				choices.append(_choice("lair:join", VillainRoll.word("hold.join", a), VillainRoll.word("hold.join_hint", a)))
+				choices.append(_choice("lair:join", VillainRoll.word("hold.join", a), VillainRoll.word("hold.join_hint", a), true, true))
 			var weak := r.power(vid) < VillainRoll.SEIZE_AT
-			choices.append(_choice("lair:seize", VillainRoll.word("hold.seize" if weak else "hold.seize_strong", a), VillainRoll.word("hold.seize_hint"), weak and r.captive(slot) == ""))
+			choices.append(_choice("lair:seize", VillainRoll.word("hold.seize" if weak else "hold.seize_strong", a), VillainRoll.word("hold.seize_hint"), weak and r.captive(slot) == "", true))
 			var foe := r.rival_of(vid)
 			if foe != "" and r.evidence(slot, foe) > 0:        # only one who knows something has something to tell
 				var fa := a.merged({"foe": String((r.villains[foe] as Dictionary)["name"])})
 				choices.append(_choice("lair:incite", VillainRoll.word("hold.incite", fa), VillainRoll.word("hold.incite_hint", fa)))
-			choices.append(_choice("lair:fight", VillainRoll.word("hold.fight", a), VillainRoll.word("hold.fight_hint")))
+			choices.append(_choice("lair:fight", VillainRoll.word("hold.fight", a), VillainRoll.word("hold.fight_hint"), true, true))
 			choices.append(_choice("close", VillainRoll.word("hold.leave")))
 		"patrol":
 			title = VillainRoll.word("patrol.title")
@@ -547,7 +548,7 @@ func card_spec(lv: Node) -> Dictionary:
 				body = VillainRoll.word("patrol.paid")
 			else:
 				choices.append(_choice("patrol:pay", VillainRoll.word("patrol.pay", ta), VillainRoll.word("patrol.pay_hint"), _purse(lv) >= VillainRoll.LEVY_CP))
-				choices.append(_choice("patrol:refuse", VillainRoll.word("patrol.refuse"), VillainRoll.word("patrol.refuse_hint", ta)))
+				choices.append(_choice("patrol:refuse", VillainRoll.word("patrol.refuse"), VillainRoll.word("patrol.refuse_hint", ta), true, true))
 			choices.append(_choice("close", VillainRoll.word("patrol.leave")))
 		"contact":
 			title = VillainRoll.word("resistance.title")
