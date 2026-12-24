@@ -1,20 +1,20 @@
-# Result 1224_190919_dungeons (part, 3 to come, 22:31 UTC, by GT8)
+# Result 1224_190919_dungeons (part, 3 to come, 22:50 UTC, by GT8)
 - branch: claude/prod-words-whole@5f76546d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
-| part | rc | s | SCRIPT ERROR | leak lines |
-|---|---|---|---|---|
-| op_and_lambda_lint | 0 | 192 | 0 | 0 |
-| test_input_prompt_words | 0 | 139 | 0 | 1 |
-| test_room_blueprints | 0 | 212 | 0 | 0 |
-| test_s_site_dungeon_reach | 0 | 187 | 0 | 1 |
-| test_site_dungeon_story | 0 | 87 | 0 | 0 |
-| test_site_presets | 0 | 313 | 0 | 0 |
-| test_site_puzzles_alone | 0 | 111 | 0 | 0 |
-| test_site_secrets | 0 | 56 | 0 | 0 |
-| test_text_fit_in_world | 1 | 159 | 0 | 1 |
-| test_toast_whole | 0 | 51 | 0 | 0 |
-| test_valley_player_words | 1 | 148 | 0 | 1 |
-| test_z_long_play | 1 | 1143 | 0 | 1 |
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| op_and_lambda_lint | PASS | 0 | 192 | 0 | 0 |
+| test_input_prompt_words | PASS | 0 | 139 | 0 | 1 |
+| test_room_blueprints | PASS | 0 | 212 | 0 | 0 |
+| test_s_site_dungeon_reach | PASS | 0 | 187 | 0 | 1 |
+| test_site_dungeon_story | PASS | 0 | 87 | 0 | 0 |
+| test_site_presets | PASS | 0 | 313 | 0 | 0 |
+| test_site_puzzles_alone | PASS | 0 | 111 | 0 | 0 |
+| test_site_secrets | PASS | 0 | 56 | 0 | 0 |
+| test_text_fit_in_world | **FAIL** | 1 | 159 | 0 | 1 |
+| test_toast_whole | PASS | 0 | 51 | 0 | 0 |
+| test_valley_player_words | **FAIL** | 1 | 148 | 0 | 1 |
+| test_z_long_play | **FAIL** | 1 | 1143 | 0 | 1 |
 
 **op_and_lambda_lint** (rc=0, 192 s)
 ```
