@@ -1,297 +1,61 @@
 {
- "1223_100128_creatures": {
-  "branch": "claude/prod-lord-probe",
-  "commit": "09573912b"
- },
- "1223_100209_creatures": {
-  "branch": "claude/prod-lord-probe",
-  "commit": "09573912b"
- },
- "1223_100935_worldgen": {
-  "branch": "claude/prod-worldgen-lands",
-  "commit": "7c1422a05"
- },
- "1223_100944_worldgen": {
-  "branch": "claude/prod-worldgen-forms",
-  "commit": "f3d5b9bd8"
- },
- "1223_103330_creatures": {
-  "branch": "claude/prod-roost-beast",
-  "commit": "1911b53f1"
- },
- "1223_103434_lordfights": {
-  "branch": "claude/prod-lord-probe",
-  "commit": "5e4a8599b"
- },
- "1223_103640_worldgen": {
-  "branch": "claude/prod-worldgen-lands",
-  "commit": "8fc3b4b54",
-  "direct": 3
- },
- "1223_104610_worldgen": {
-  "branch": "claude/prod-worldgen-lands",
-  "commit": "323921807",
-  "direct": 3
- },
- "1223_105442_worldgen": {
-  "branch": "claude/prod-worldgen-forms",
-  "commit": "21d79ba3e"
- },
- "1223_105543_worldgen": {
-  "branch": "claude/prod-worldgen-lands",
-  "commit": "c22ba2b4c"
- },
- "1223_110312_worldgen": {
-  "branch": "claude/prod-worldgen-forms",
-  "commit": "58325f1f2"
- },
- "1223_110451_worldgen": {
-  "branch": "claude/prod-worldgen-lands",
-  "commit": "6e9cf217b"
- },
- "1223_110529_worldgen": {
-  "branch": "claude/prod-worldgen-bed",
-  "commit": "20b0ce577"
- },
- "1223_110547_creatures": {
-  "branch": "claude/prod-roost-beast",
-  "commit": "1135bf31e"
- },
- "1223_110612_worldgen": {
-  "branch": "claude/prod-worldgen-lands",
-  "commit": "5b2718e6a"
- },
- "1223_111111_worldgen": {
-  "branch": "claude/prod-worldgen-lands",
-  "commit": "9d396fd33"
- },
- "1223_112238_worldgen": {
-  "branch": "claude/prod-worldgen-ways2",
-  "commit": "a7d32472b",
-  "direct": 1
- },
- "1223_112245_worldgen": {
-  "branch": "claude/prod-worldgen-ways-m-05c7bd3",
-  "commit": "c81b5789d",
-  "direct": 1
- },
- "1223_112252_worldgen": {
-  "branch": "claude/prod-worldgen-ways-m-7c3fb50",
-  "commit": "daa9bd474",
-  "direct": 1
- },
- "1223_113049_worldgen": {
-  "branch": "claude/prod-worldgen-home",
-  "commit": "cc6e53607"
- },
- "1223_113753_worldgen": {
-  "branch": "claude/prod-worldgen-home",
-  "commit": "5f10b7bcc"
- },
- "1223_115723_worldgen": {
-  "branch": "claude/prod-worldgen-home",
-  "commit": "5f10b7bcc"
- },
- "1223_123238_worldgen": {
-  "branch": "claude/prod-worldgen-land",
-  "commit": "83245ec2c"
- },
- "1223_123244_worldgen": {
-  "branch": "claude/prod-worldgen-land",
-  "commit": "83245ec2c"
- },
- "1223_125532_worldgen": {
-  "branch": "claude/prod-worldgen-land",
-  "commit": "1f092a557"
- },
- "1223_132051_worldgen": {
-  "branch": "claude/prod-worldgen-home",
-  "commit": "730700ce4"
- },
- "1223_132731_worldgen": {
-  "branch": "claude/prod-worldgen-land",
-  "commit": "4a4f80a1a"
- },
- "1223_133233_worldgen": {
-  "branch": "claude/prod-worldgen-land",
-  "commit": "ecc5410da"
- },
- "1223_133653_worldgen": {
-  "branch": "claude/prod-worldgen-duty",
-  "commit": "9c3e31a85"
- },
- "1223_062155_worldgen": {
-  "branch": "claude/prod-worldgen-near",
-  "commit": "f108f742f",
-  "keep": "/home/user/w/RES_1223_062155_worldgen.md"
- },
- "1223_140403_dungeons": {
-  "branch": "claude/prod-ladders",
-  "commit": "68ef10fa6"
- },
- "1223_140704_worldgen": {
-  "branch": "claude/prod-worldgen-home",
-  "commit": "6c4a625e7"
- },
- "1223_140739_worldgen": {
-  "branch": "claude/prod-worldgen-duty",
-  "commit": "3a37f1082"
- },
- "1223_142942_creatures": {
-  "branch": "claude/prod-roost-beast",
-  "commit": "a9c881235"
- },
- "1223_051952_dungeons": {
-  "branch": "claude/prod-bow-probe",
-  "commit": "49da8971d",
-  "rows": 1
- },
- "1223_143951_worldgen": {
-  "branch": "claude/prod-worldgen-home",
-  "commit": "e40c79f5e"
- },
- "1223_144250_worldgen": {
-  "branch": "claude/prod-worldgen-home",
-  "commit": "e98dd7428"
- },
- "1223_144359_worldgen": {
-  "branch": "claude/prod-worldgen-water",
-  "commit": "d2c1757f6"
- },
- "1223_144415_motion": {
-  "branch": "claude/prod-motion-stand",
-  "commit": "c6dbda70e"
- },
- "1223_150029_worldgen": {
-  "branch": "claude/prod-worldgen-home",
-  "commit": "ab13c99e7"
- },
- "1223_150541_creatures": {
-  "branch": "claude/prod-roost-beast",
-  "commit": "a42682e76"
- },
- "1223_153338_lead": {
-  "branch": "claude/pc-playtest3",
-  "commit": "81679b04b"
- },
- "1223_154137_worldgen": {
-  "branch": "claude/pc-one-batch5",
-  "commit": "b8ae65db5"
- },
- "1223_155033_worldgen": {
-  "branch": "claude/prod-worldgen-home",
-  "commit": "0569b1cf7"
- },
- "1223_155637_one-playtest3_b": {
-  "branch": "claude/pc-playtest3",
-  "commit": "5ab9c11bf"
- },
- "1223_160845_worldgen": {
-  "branch": "claude/prod-worldgen-home",
-  "commit": "5e8b96115"
- },
- "1223_161110_worldgen": {
-  "branch": "claude/prod-worldgen-home",
-  "commit": "5e8b96115"
- },
- "1223_161446_motion": {
-  "branch": "claude/prod-motion-swim-one",
-  "commit": "f133c89ee"
- },
- "1223_162523_worldgen": {
-  "branch": "claude/prod-worldgen-water",
-  "commit": "4a4ee9105"
- },
- "1223_163523_worldgen": {
-  "branch": "claude/prod-worldgen-home",
-  "commit": "f115f6dc5"
- },
  "1223_163937_motion": {
   "branch": "claude/prod-motion-swim-one",
-  "commit": "08002f070"
- },
- "1223_164224_worldgen": {
-  "branch": "claude/pc-one-batch5",
-  "commit": "78d49c980"
- },
- "1223_164616_motion": {
-  "branch": "claude/prod-motion-stand",
-  "commit": "73e716d99"
- },
- "1223_165221_motion": {
-  "branch": "claude/prod-motion-swim-one",
-  "commit": "d5905cf0b"
- },
- "1223_165255_creatures": {
-  "branch": "claude/prod-roost-beast",
-  "commit": "2a274c785"
- },
- "1223_171547_motion-draw": {
-  "branch": "claude/prod-motion-draw",
-  "commit": "a41a60a61"
- },
- "1223_172411_worldgen": {
-  "branch": "claude/prod-worldgen-home",
-  "commit": "03c938348"
- },
- "1223_172447_worldgen": {
-  "branch": "claude/prod-worldgen-home",
-  "commit": "03c938348"
- },
- "1223_173444_worldgen": {
-  "branch": "claude/prod-worldgen-home",
-  "commit": "2b0868438"
- },
- "1223_174337_worldgen": {
-  "branch": "claude/prod-worldgen-water",
-  "commit": "43174f3a8"
- },
- "1223_175048_motion-shoulder": {
-  "branch": "claude/prod-motion-shoulder",
-  "commit": "c804cc800"
- },
- "1223_175830_worldgen": {
-  "branch": "claude/prod-worldgen-home",
-  "commit": "cfd25f60b"
- },
- "1223_plants_worldgen": {
-  "branch": "claude/prod-worldgen-home",
-  "commit": "5e8b96115"
- },
- "1223_180636_creatures": {
-  "branch": "claude/prod-roost-beast",
-  "commit": "2e38a2e42"
- },
- "1223_181215_worldgen": {
-  "branch": "claude/prod-worldgen-home",
-  "commit": "200a955b7"
- },
- "1223_181347_worldgen": {
-  "branch": "claude/prod-worldgen-home",
-  "commit": "200a955b7"
- },
- "1223_181729_motion-shoulder": {
-  "branch": "claude/prod-motion-shoulder",
-  "commit": "f68ea6ab6"
- },
- "1223_182700_motion-swim": {
-  "branch": "claude/prod-motion-swim-one",
-  "commit": "78f6c796c"
- },
- "1223_185257_motion-shoulder": {
-  "branch": "claude/prod-motion-shoulder",
-  "commit": "6ad0a66d2"
- },
- "1223_181003_nature_b": {
-  "branch": "claude/prod-nature-join",
-  "commit": "48a763c12"
- },
- "1223_191548_creatures": {
-  "branch": "claude/prod-roost-beast",
-  "commit": "999af14f6"
+  "commit": "08002f070",
+  "keep": "/home/user/w/keep/1223_163937_motion.md"
  },
  "1223_194009_worldgen": {
   "branch": "claude/prod-worldgen-home",
-  "commit": "3229fadb9"
+  "commit": "3229fadb9",
+  "keep": "/home/user/w/keep/1223_194009_worldgen.md"
+ },
+ "1223_155637_one-playtest3_b": {
+  "branch": "claude/pc-playtest3",
+  "commit": "5ab9c11bf",
+  "keep": "/home/user/w/keep/1223_155637_one-playtest3_b.md"
+ },
+ "1223_181215_worldgen": {
+  "branch": "claude/prod-worldgen-home",
+  "commit": "200a955b7",
+  "keep": "/home/user/w/keep/1223_181215_worldgen.md"
+ },
+ "1223_162523_worldgen": {
+  "branch": "claude/prod-worldgen-water",
+  "commit": "4a4ee9105",
+  "keep": "/home/user/w/keep/1223_162523_worldgen.md"
+ },
+ "1223_182700_motion-swim": {
+  "branch": "claude/prod-motion-swim-one",
+  "commit": "78f6c796c",
+  "keep": "/home/user/w/keep/1223_182700_motion-swim.md"
+ },
+ "1223_180636_creatures": {
+  "branch": "claude/prod-roost-beast",
+  "commit": "2e38a2e42",
+  "keep": "/home/user/w/keep/1223_180636_creatures.md"
+ },
+ "1223_174337_worldgen": {
+  "branch": "claude/prod-worldgen-water",
+  "commit": "43174f3a8",
+  "keep": "/home/user/w/keep/1223_174337_worldgen.md"
+ },
+ "1223_191548_creatures": {
+  "branch": "claude/prod-roost-beast",
+  "commit": "999af14f6",
+  "keep": "/home/user/w/keep/1223_191548_creatures.md"
+ },
+ "1223_161446_motion": {
+  "branch": "claude/prod-motion-swim-one",
+  "commit": "f133c89ee",
+  "keep": "/home/user/w/keep/1223_161446_motion.md"
+ },
+ "1223_181347_worldgen": {
+  "branch": "claude/prod-worldgen-home",
+  "commit": "200a955b7",
+  "keep": "/home/user/w/keep/1223_181347_worldgen.md"
+ },
+ "1224_001704_nature": {
+  "branch": "claude/prod-nature-bodies",
+  "commit": "2f2e7c5ab"
  }
 }

@@ -1,0 +1,1 @@
+{"req": "1224_001704_nature", "name": "test_shots_fly_through", "wt": "/home/user/w/bodies", "cmd": "exec $G --headless --path game --script res://world/foliage/tests/test_shots_fly_through.gd", "guard": 1500, "mem": 3.2}

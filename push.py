@@ -24,9 +24,9 @@ while True:
         t=subprocess.run(['python3',W+'/table.py',r],capture_output=True,text=True).stdout
         st='final' if q+len(run)==0 else f'part, {q+len(run)} to come'
         f=i.get('file',f'docs/cloud/gate/RES_{r}.md'); p=f'{W}/stage/{f}'; os.makedirs(os.path.dirname(p),exist_ok=True); keep=''
-        if i.get('keep'): keep=open(i['keep']).read().rstrip()+'\n\n## Continued by the new GT3 session\n\n'
+        if i.get('keep'): keep='\n\n## The rows of the session before (23 December)\n\n'+open(i['keep']).read().rstrip()+'\n'
         note=open(f'{W}/res/{r}/NOTE.md').read()+'\n' if os.path.exists(f'{W}/res/{r}/NOTE.md') else ''
-        open(p,'w').write(keep+f"# Result {r} ({st}, {time.strftime('%H:%M',time.gmtime())} UTC, by GT3)\n- branch: {i['branch']} @ {i['commit'][:9]}; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside\n\n{note}"+t)
+        open(p,'w').write(f"# Result {r} ({st}, {time.strftime('%H:%M',time.gmtime())} UTC, by GT3)\n- branch: {i['branch']} @ {i['commit'][:9]}; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside\n\n{note}"+t+keep)
         
         if rows:
             rf=f'docs/cloud/gate/rows/{r}.jsonl'; os.makedirs(f'{W}/stage/docs/cloud/gate/rows',exist_ok=True)

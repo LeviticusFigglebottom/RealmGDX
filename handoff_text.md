@@ -2,10 +2,11 @@
 
 **Branches of mine:** only `claude/cloud-gt3-runner`: the scripts I run with and the queue as it stood (README there; works as it is, no game code, nothing to merge). `claude/cloud-gt3-peoples` is an older session's.
 
-**Next three steps, in this order**
-1. (done, 19:33 UTC: `1223_181003_nature_b`, claude/prod-nature-join 48a763c1, nine of nine green; it gated the next join of the ground.)
-2. `1223_155637_one-playtest3_b`: rows test_sk_might to test_wild_scenic of the core list on the FROZEN claude/pc-playtest3 5ab9c11b (GT7 1 to 228, GT4, GT6, GT8, GT5 the rest). Greens on b39e1a4d and c6f5dee3 are not repeated.
-3. Then, newest commit first: motion-swim 78f6c796, creatures 999af14f, worldgen-home 200a955b (181215, 181347), worldgen-water 43174f3a (174337, 162523), the leftovers of 161446 and 163937.
+**Session of 24 December (since 00:20 UTC; runs in a fresh box, the only runner alive at its start). Next steps, in the lead's order (INBOX 23 Dec 19:20 ET):**
+1. New requests on claude/prod-motion-shoulders, claude/prod-weapons-aim, claude/prod-ui-player-words, claude/pc-playtest3 go first, whenever they come.
+2. test_region_pages on the trunk 5db69a54 (closes 1223_194009_worldgen); the 17 open rows of 1223_155637_one-playtest3_b on 5ab9c11bf; the open rows of 1223_182700_motion-swim (78f6c796) and 1223_191548_creatures (999af14f).
+3. 1224_001704_nature with 1223_195237_nature (2f2e7c5a), then the older leftovers in the table.
+Each RES file continued today has today's rows on top and the rows of the session before under a heading of their own.
 
 **Which tests prove what**
 - Ground and plants: home_land, kept_ground, z_belorgard_fit, every_place_stands(_b), out_of_the_water, region_sweep; biome_flora holds the digests of Belorgard's plants (646e12a8.../11263 and f01f36db.../6244 since the slopes join; the proof that only one birch and one hazel moved is RES_1223_plants_worldgen.md).

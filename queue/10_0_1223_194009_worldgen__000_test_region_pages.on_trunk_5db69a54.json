@@ -1,0 +1,1 @@
+{"req": "1223_194009_worldgen", "name": "test_region_pages.on_trunk_5db69a54", "wt": "/home/user/w/trunk", "cmd": "exec $G --headless --path game --script res://world/region/tests/test_region_pages.gd", "guard": 1500, "mem": 3.8}
