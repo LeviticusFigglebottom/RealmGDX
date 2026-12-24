@@ -1,4 +1,4 @@
-# Result 1224_191029_dungeons (part, 10 to come, 20:54 UTC, by GT8)
+# Result 1224_191029_dungeons (part, 10 to come, 21:01 UTC, by GT8)
 - branch: claude/prod-cave-walls@0f9df624; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -58,5 +58,5 @@ BARROW_WAYS_ROUND_SUMMARY: passed=3 failed=0
 
 test_site_dungeon_play runs with --seeds 2, in four parts by --kinds: its default of 8 seeds needs about two hours.
 test_site_dungeon_build runs at its own seeds in four parts by --kinds (build_1 to _4).
-**build_4, beast_nest seed 8919 tier 2 (a stair out of reach) is not new:** the same place was red on claude/prod-content a6cbcbc2 on 23 December (RES_1223_113102). BASE_162dd335 is the same kind on claude/prod-puzzles-by-hand, which has none of the content branch.
+**build_4, beast_nest seed 8919 tier 2 (a stair out of reach) comes with the content branch:** the same place was red on claude/prod-content a6cbcbc2 on 23 December (RES_1223_113102), and it is green (4 of 4) on claude/prod-puzzles-by-hand 162dd335, which has none of that branch (BASE_162dd335_build_beast_nest, the same seeds).
 
