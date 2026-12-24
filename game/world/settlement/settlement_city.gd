@@ -26,6 +26,8 @@ const RegionPlan := preload("res://world/region/region_plan.gd")
 const _HamletTheme := preload("res://world/hamlet/hamlet_theme.gd")
 const CELL := 16.0
 
+static var tool_no_verge := false      # for the test that plants the fault: hamlets' houses close to the lane, whatever way it runs
+
 enum { C_OUT = 61, C_CUT, C_MAIN, C_PLACE, C_HOME, C_LOOK, C_WALL, C_FIELD }
 
 
@@ -919,6 +921,9 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	if made * 4 < homes_n * 3 and not b.sight_to.is_empty():
 		b.sight_to.clear()                        # a hamlet short of its homes builds in the view after all
 		made += b.fill_homes(homes_n - suburb - made, trade, spread)
+	while small and made < homes_n and not b.sight_to.is_empty():
+		b.sight_to.pop_back()                     # one home short is in the view too, not down the road: the inn's first, the landmark's last
+		made += b.fill_homes(homes_n - made, trade, spread)
 	if (small or not sh.is_empty()) and made < homes_n:
 		# No room left in its own ground: the rest stand along the road in and out of it, as such places grow.
 		b.wall_poly = outline_poly(g)
@@ -2014,9 +2019,19 @@ class Build:
 			tg = Vector2(nrm.y, -nrm.x) * side
 		var hw := float(st["half_width"])
 		var p0: Vector2 = pa[0]
+		if not g.cx.smooth and not SettlementCity.tool_no_verge:
+			setback = maxf(setback, verge(hl, nrm, bool(st["real"]) or bool(st.get("main", false))))
 		var pos := (p0 + nrm * (hw + setback + hl.y)).snapped(Vector2(0.125, 0.125))
 		var wh := Vector2(absf(tg.x) * hl.x + absf(nrm.x) * hl.y, absf(tg.y) * hl.x + absf(nrm.y) * hl.y)
 		return {"pos": pos, "side": int(side), "rot": SitePlan.quarter(-nrm), "dir": -nrm, "half": wh, "half_l": hl, "edge": p0 + nrm * hw, "nrm": nrm, "tg": tg, "across": hl.x, "e": hl.y, "setback": setback, "street": si, "k": k}
+
+	## The least a hamlet's house stands back from its lane. There every house has a floor of its own height, and the ground
+	## laid for a turned one is made of upright strips (foot_rects) whose corners reach out before its front: nearer than this
+	## they lie on the lane, and no house of a people that builds close to the street found a place on a lane that runs aslant.
+	static func verge(hl: Vector2, nrm: Vector2, on_main: bool) -> float:
+		var across := hl.x - 0.15                 # as `fits` measures it
+		var cell := across / float(maxi(2, int(ceil(across / 1.1))))
+		return 2.0 * absf(nrm.x * nrm.y) * cell + (0.7 if on_main else 0.1) - 0.15 + 0.1
 
 	## Does a house stand on the way from a to c?
 	func house_on(a: Vector2, c: Vector2, hw: float) -> bool:
@@ -2388,7 +2403,10 @@ class Build:
 					extra["fate"] = w.get("fate", [])
 				raise(sp, type, role, model, 0.1 if cx.rows else 0.6, extra)
 				if sight_from.is_finite() and role != "work":
-					sight_to.append(sp["pos"])
+					if role == "landmark":
+						sight_to.push_front(sp["pos"])
+					else:
+						sight_to.append(sp["pos"])
 				return true
 			if tries > 900:
 				break

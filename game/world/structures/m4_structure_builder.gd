@@ -826,8 +826,6 @@ class _M4CottageShell extends CottageBuilder:
 					anchors[&"windows"] = []
 				anchors[&"windows"].append([at.call(u, 16 + _win_lo - 12, 6), out])
 			if plan.flower_boxes and not window_slit_mode and kind == "window" and u >= a - 1 and u <= b + 1:
-				var soils: Array = pal.groups[_m.soil]          # some countries have one shade of earth, not two
-				var soil := int(soils[mini(1, soils.size() - 1)])
 				for d: int in [1, 2]:
 					var s: Vector3i = at.call(u, _win_lo - 1, d)
 					vol.set_voxel(s.x, s.y, s.z, _timber(s.x, s.y, s.z, false))
@@ -836,7 +834,7 @@ class _M4CottageShell extends CottageBuilder:
 						for h: int in [_win_lo, _win_lo + 1]:
 							var f: Vector3i = at.call(u, h, d)
 							var edge: bool = d == 3 or u == a or u == b or h == _win_lo
-							vol.set_voxel(f.x, f.y, f.z, pal.pick(_m.box, f.x, h, f.z) if edge else soil)
+							vol.set_voxel(f.x, f.y, f.z, pal.pick(_m.box, f.x, h, f.z) if edge else pal.second(_m.soil))
 					var top: Vector3i = at.call(u, _win_lo + 2, 2)
 					var hv := VoxelVolume.hash3(top.x, 3, top.z)
 					if hv > 0.25:
@@ -928,10 +926,7 @@ class _M4CottageShell extends CottageBuilder:
 		return _pane(lu, h)
 
 	func _pane(lu: int, h: int) -> int:
-		if posmod(lu + h, 4) == 0 or posmod(lu - h, 4) == 0:
-			return pal.groups[_m.lead][0]
-		var pg: Array = pal.groups[_m.pane]
-		return pg[mini(pg.size() - 1, posmod(lu + h, 8) / 4)]
+		return pal.groups[_m.pane][0]                    # the leading is voxel_glow.gdshader's
 
 	func _door_plank(lu: int, h: int) -> int:
 		if (h >= 12 and h <= 13 or h >= 27 and h <= 28) and lu <= 9:

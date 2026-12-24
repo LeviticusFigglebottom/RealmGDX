@@ -28,7 +28,7 @@ const VERGE_M := 0.9                 # the raided cart stands this far past the 
 const PENNANT_CART := Vector3(10.0, 14.0, 17.0)    # voxels: outside the cart's front right stave (cart_escorted)
 const PENNANT_WAGON := Vector3(12.0, 14.0, 18.0)   # voxels: by the wagon's seat
 
-## The props. want: the spot asked for (m); search: how far it may move (m); face: what local +z turns toward
+## The props. want: the spot asked for (m); search: how far it may move (m), further: how far when nothing is clear so near; face: what local +z turns toward
 ## ("point" at face_at, "road" the nearest road, "anchor" a combat anchor's centre); road_min / road_max: the
 ## distance from the road's edge every footprint sample keeps (road_max only for props that belong on the verge).
 ## mech: the mechanic it opens (kind station | site | encounter, id as the legacy systems name it).
@@ -48,7 +48,7 @@ const SPECS: Array[Dictionary] = [
 	{"id": "road_patrol", "kind": "encounter", "mech": "road_patrol", "prop": "the road watch's checkpoint",
 		"want": Vector2(56.0, -10.0), "search": 14.0, "face": "road", "road_min": 0.3, "road_max": 2.0},
 	{"id": "wandering_minstrel", "kind": "encounter", "mech": "wandering_minstrel", "prop": "the minstrel's stool",
-		"want": Vector2(-36.0, 9.5), "search": 12.0, "face": "road", "road_min": 0.6, "road_max": 3.0},
+		"want": Vector2(-36.0, 9.5), "search": 12.0, "further": 24.0, "face": "road", "road_min": 0.6, "road_max": 3.0},
 	# Cloud W craft: crafting stations that had no place in the town (ValleyCraftStations opens them).
 	{"id": "flagon_kitchen", "kind": "craft", "mech": "kitchen", "prop": "the Flagon's yard kitchen",
 		"want": Vector2(-16.5, -22.0), "search": 7.0, "face": "point", "face_at": Vector2(-14.5, -14.5), "road_min": 1.0},
@@ -376,6 +376,8 @@ func _blocked(p: Vector2, spec: Dictionary) -> String:
 			return "patrol"
 	if _tree_near(p.x, p.y):
 		return "tree"
+	if world.overworld != null and world.overworld.plant_within(p.x, p.y, 1.0):
+		return "plant"                                   # a shrub, a stone or a fallen trunk
 	return ""
 
 
@@ -445,13 +447,17 @@ func _fit(spec: Dictionary, fp: Rect2, at: Vector2, yaw: float, use_l: Vector3) 
 
 
 func _place(spec: Dictionary) -> Dictionary:
+	var rec := _place_within(spec, float(spec.get("search", 10.0)))
+	return _place_within(spec, float(spec["further"])) if rec.is_empty() and spec.has("further") else rec
+
+
+func _place_within(spec: Dictionary, reach: float) -> Dictionary:
 	var prop := String(spec["id"])
 	var fp := footprint_of(prop)
 	if fp.size == Vector2.ZERO:
 		return {}
 	var use_l := use_local(prop)
 	var want: Vector2 = spec["want"]
-	var reach := float(spec.get("search", 10.0))
 	var best: Dictionary = {}
 	# Rings of candidates outward from the wanted spot; the first fully level spot wins, else the nearest spot
 	# that is level under most of the prop (one 0.25 m step at most, under its edge; or a slope that rises twice LEVEL_M across it,
