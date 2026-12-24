@@ -4,6 +4,8 @@
 
 **Taken by GT9, 23:24 UTC: test_region_pages, test_region_far, test_biome_flora, test_wild_country_data.** (1224_232314 is the same list on the same sha.) What is not named here is free.
 
+**test_biome_flora, two pins red (A):** Belorgard's scatter is e49e11a9e773e9be/11126 (ba7fc91e1d7def84/11126 expected) and the woods planted are 958a15b216946b3b/6196 (707b5885e203055b/6198): two plants fewer and some of another kind or place. The number of the scatter is the same. If the places' ground was meant to move Belorgard, the pins want renewing; if not, something reaches the home page that should not. All of F is green. Not run on the parents.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_biome_flora | e836d2c9 | **FAIL** rc=1 | 521 | 3.6 | 0 |
