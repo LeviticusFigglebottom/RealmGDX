@@ -2,6 +2,11 @@
 
 **2026-12-24 00:58 UTC: new session started (fresh account).** Carrying on from HANDOFF 23 Dec: `dark` and `wide` to be run and proved, on `cloud-pr-join5` (past + next5); then the gate, then the second blind reading.
 
+## 24 December, 01:30 UTC
+**One branch holds everything of this lane now: `claude/cloud-pr-six`** = past (kin, take over anyone, Free Cities) + Z's next5 e8bf19df0 + `dark` + `wide` + `blind`. In work, NOT READY.
+- **The missed probe of shattered_provinces in U's soak (run UA): noise, no cause.** Seeds 1 to 100, year 100: the fire's shift of effective realms is +2.03 standard errors on seeds 1 to 10 (as U had it) and +0.74 on all hundred (paired by seed t = 0.89); of ten blocks of ten seeds only the first misses anything. The player's shift of the top share: +1.24. Row UB in `docs/WORLD_VITALITY.md` on the branch. Nothing changed for it.
+- **`dark` and `wide` had never been run, and `wide` did not load** (a missing preload, a function name the engine keeps for itself). Mended; their three suites run now for the first time.
+
 ## HANDOFF 23 Dec
 
 Written 20:00 UTC for a stranger who takes over this lane. Where the parts below differ, this holds.

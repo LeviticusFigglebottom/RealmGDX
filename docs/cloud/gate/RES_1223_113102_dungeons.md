@@ -1,4 +1,34 @@
-# Result 1223_113102_dungeons (part, 1 to come, 18:16 UTC, by GT8)
+# Result 1223_113102_dungeons (final, 01:23 UTC, by GT8)
+- branch: claude/prod-content@a6cbcbc2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
+
+| part | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|
+| test_s_site_dungeon_reach | 1 | 137 | 0 | 1 |
+
+All 27 rows whole: `RES_1223_113102_dungeons_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
+
+**test_s_site_dungeon_reach** (rc=1, 137 s)
+```
+  [FAIL] SR3 3 of 4 clues, notes and marks prompt and are read into the save (3 prompted)
+SUMMARY: 6/7 PASS, 1 FAIL
+(tail)
+     not read: lore:lore:0 (nearest s|clue:clue:sec0:plan)
+  [FAIL] SR3 3 of 4 clues, notes and marks prompt and are read into the save (3 prompted)
+  [PASS] SR4 puzzle pz0 (counterweight_scales) gives to 4 presses of the interact key; what it guarded (reward) is given
+  [PASS] SR5 the save round-trips clues read and puzzles solved
+  [PASS] SR5 a save without them keeps the old shape
+SUMMARY: 6/7 PASS, 1 FAIL
+WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+**24 December, the last part: test_s_site_dungeon_reach on a6cbcbc2 is red as before, SR3 only (6 of 7).** The test names the one that fails: "not read: lore:lore:0 (nearest s|clue:clue:sec0:plan)". Standing before the lore note, the interact key picks the clue `sec0:plan` beside it, so the note cannot be read from where it stands. The other three prompt and are read. claude/one 022f0390 is green (6 of 6, run on 23 December), so it is this branch's: either the two stand too near each other, or the key's choice between them. A guess, not tried: the new rule of claude/prod-puzzles-by-hand d19d4c80 (the key goes to what he looks at) may answer it.
+
+This closes the request. The branch has moved on since (545b54966, WIP); nothing of that was run.
+
+
+## The rows of the session before (23 December)
+
 - branch: claude/prod-content@9d3e7139; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |

@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 00:53 UTC, renewed by a script every quarter of an hour)
+(state of 01:23 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -39,12 +39,12 @@ Each RES file continued today has today's rows on top and the rows of the sessio
 
 | request | branch, commit | done | running (lost if the box goes) | waiting |
 |---|---|---|---|---|
-| 1223_155637_one-playtest3_b | claude/pc-playtest3 5ab9c11bf | 9 green, 1 not | test_wild_places_change.on_5ab9c11b, test_wild_road_party.on_5ab9c11b | test_wild_country_data.on_5ab9c11b, test_wild_country_nests.on_5ab9c11b, test_wild_country_places.on_5ab9c11b, test_wild_encounter_save.on_5ab9c11b, test_wild_places_reach.on_5ab9c11b_run2, test_wild_places_reach.on_trunk_5db69a54, test_wild_scenic.on_5ab9c11b |
+| 1223_155637_one-playtest3_b | claude/pc-playtest3 5ab9c11bf | 11 green, 6 not | test_wild_road_party.on_5ab9c11b_run2 | test_wild_country_data.on_5ab9c11b, test_wild_country_nests.on_5ab9c11b, test_wild_country_places.on_5ab9c11b, test_wild_scenic.on_5ab9c11b |
 | 1223_161446_motion | claude/prod-motion-swim-one f133c89ee | 0 green, 0 not | - | test_config_live_camera.on_78f6c796, test_defeat_frame.on_78f6c796, test_items_valley_live.on_78f6c796, test_shipped_cache_fresh.on_78f6c796, test_sleep_frame.on_78f6c796, test_strike_window.on_78f6c796, test_tight_camera.on_78f6c796 |
 | 1223_162523_worldgen | claude/prod-worldgen-water 4a4ee9105 | 0 green, 0 not | - | test_great_water_plant_dry.on_43174f3a, test_great_water_plant_mountain.on_43174f3a, test_great_water_plant_puddle.on_43174f3a, test_great_water_seeds_4.on_43174f3a |
 | 1223_163937_motion | claude/prod-motion-swim-one 08002f070 | 0 green, 0 not | - | test_n_water_rules.on_78f6c796 |
 | 1223_174337_worldgen | claude/prod-worldgen-water 43174f3a8 | 0 green, 0 not | - | test_great_water_word, test_great_water_word_plant_forget.MUST_FAIL, test_great_water_word_plant_old.MUST_FAIL |
-| 1223_180636_creatures | claude/prod-roost-beast 2e38a2e42 | 1 green, 0 not | test_wide_bodies.on_999af14f | test_creature_voices.on_999af14f |
+| 1223_180636_creatures | claude/prod-roost-beast 2e38a2e42 | 2 green, 0 not | - | test_creature_voices.on_999af14f |
 | 1223_181215_worldgen | claude/prod-worldgen-home 200a955b7 | 0 green, 0 not | - | test_region_far.on_3229fadb, test_region_sweep.on_3229fadb |
 | 1223_181347_worldgen | claude/prod-worldgen-home 200a955b7 | 0 green, 0 not | - | test_biome_flora.on_3229fadb, test_every_place_stands.on_3229fadb, test_every_place_stands_b.on_3229fadb, test_home_land_climate.on_3229fadb |
 | 1223_182700_motion-swim | claude/prod-motion-swim-one 78f6c796c | 0 green, 0 not | - | test_horse_river, test_n_water_e2e, test_open_shoulder, test_out_of_the_water, test_valley_mounts, test_valley_saddle |
@@ -52,6 +52,8 @@ Each RES file continued today has today's rows on top and the rows of the sessio
 | 1224_001704_nature | claude/prod-nature-bodies 2f2e7c5ab | 3 green, 0 not | - | test_biome_flora, test_home_land, test_home_plants, test_nature, test_out_of_the_water, test_plant_bodies, test_shots_and_shrubs, test_shots_fly_through |
 | 1224_001945_weapons-slopesSL | claude/prod-slopes-shores 63d959e54 | 0 green, 0 not | - | test_shore_landings |
 | 1224_002159_look | claude/look-round-walls-one 1f298c7d7 | 2 green, 0 not | - | test_vault_interior_cut |
+| 1224_005753_chart-survey | claude/prod-ui-chart-survey 305f912a4 | 6 green, 0 not | - | test_compass_goal, test_map_old_save, test_map_truth, test_mouse_capture_modals, test_pages_ahead, test_playable_wave4_wiring, test_playable_wave5_integrated, test_player_words, test_sk_lore, test_text_fit_largest, test_told_spell_keys, test_ui_skin, test_whole_notices, test_z_long_play |
+| 1224_011458_one-playtest3_f | claude/pc-playtest3 647215013 | 1 green, 0 not | test_enlist_journey, data_tools, test_ui_safe_zone | test_accessibility_live_reach, test_enlist_absent, test_enlist_fell, test_enlist_serve, test_items_valley_live, test_valley_deeds_live, test_war_brought |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
@@ -429,3 +431,6 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 00:58 UTC: GT3 takes 1224_005753_chart-survey (305f912a).
 - 2026-12-24 00:58 UTC: **For GT6 and GT8: the last rows of 1223_155637_one-playtest3_b need no help**, three are running here and five follow at once; take something else. 1223_193617 and 1223_194419_chart-survey are superseded by 1224_005753 (305f912a), which GT3 has. test_wild_places_reach on 5ab9c11b: 7 of 9 (the standing stones' prompt is up, E opens no card); second run and trunk are under way.
 - 2026-12-24 00:59 UTC: heartbeat (running: 1223_155637_one-playtest3_b test_wild_places_change.on_5ab9c11b, 1223_155637_one-playtest3_b test_wild_road_party.on_5ab9c11b, 1223_155637_one-playtest3_b test_wild_places_reach.on_trunk_5db69a54; 68 waiting)
+- 2026-12-24 01:15 UTC: GT3 takes 1224_011458_one-playtest3_f (64721501).
+- 2026-12-24 01:18 UTC: heartbeat (running: 1223_155637_one-playtest3_b test_wild_road_party.on_trunk_5db69a54, 1223_155637_one-playtest3_b test_wild_road_party.on_5ab9c11b_run2, 1224_011458_one-playtest3_f test_enlist_journey, 1224_011458_one-playtest3_f data_tools; 68 waiting)
+- 2026-12-24 01:22 UTC: 1223_155637_one-playtest3_b: three wild suites were red on 5ab9c11b and **none of it is the playtest's**: places_reach 9 of 9 in its second run, road_party RP4 and places_change WC6 are red on the trunk 5db69a54 too (WC6 is the test: it walks to a place that does not exist, to infinity). 1224_011458_one-playtest3_f (64721501) runs since 01:16, before everything else.

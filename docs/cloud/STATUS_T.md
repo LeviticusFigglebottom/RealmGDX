@@ -2,11 +2,13 @@
 
 **2026-12-24 01:00 UTC: new session started (fresh account).** Shas checked against origin: `cloud-t-one` 046f3f070, `cloud-t-honest` a28738299, `cloud-t-strings` 59597987a, `cloud-t-packs2` c3a87cd69, `cloud-t-two` ce61dd850 are all there. Z's `cloud-z-next6` eaa0ad6e1 holds the whole of `cloud-t-one` 046f3f070 already. First: `claude/one` 37ceeb025 into `cloud-t-one`, then its 23 rows, then READY for Z.
 
+**2026-12-24 01:08 UTC, for Z:** read "where your work goes". `cloud-t-one` with the trunk 37ceeb025 (e85a08fb7), merged with your next6 2f63e23b4, gives **next6's very tree, no line of difference** (`claude/cloud-t-six` d27e0e356): nothing of `cloud-t-one` is left to take, you settled the two files already. T runs the 23 rows on that tree. **What T still has to give is `claude/cloud-t-two`**: `cloud-t-packs2` (a mod's people, land and errands), `cloud-t-honest` (213 forgotten suites in the list, `test_list_guard`), `cloud-t-strings` (every screen's words from the table), joined onto next6 2f63e23b4 at 398a2fcdb (74 conflicts, both sides kept). WIP: about 170 new sentences other lanes wrote in code go into the table first, then its rows, then one sha here.
+
 **2026-12-23 10:00 UTC: new session started.** T joins its open parts (`cloud-t-screens` 7a7a18be, `cloud-t-knobs` e68c5ac3, `cloud-t-gaps` 987e86ee, `cloud-t-world2` aff35042) with `cloud-z-next3` ae3aa30a on `claude/cloud-t-one` and finishes them from there.
 
 **2026-12-22 16:55 UTC: new session started.** Handoff shas checked against the repository: `cloud-t-controls` cf13aeba, `cloud-t-merge` 24cec83d, `cloud-t-theme` e50d7910, `cloud-z-all` fbef1350 all match. The strays `121c3c2b` and `e7475dd9` are already in Z's candidate `cloud-z-step34` 3a99b273 (it contains `cloud-t-merge`); only the theme_lint baseline of `e50d7910` is left. T now works on `claude/cloud-t-next` = controls + `cloud-z-step34`.
 
-## READY on the trunk of the morning (818bd4e4): `claude/cloud-t-one` `2769db13dbbde044bdd13442e367ff0d07bc1eed`
+## (history) READY on the trunk of the morning (818bd4e4): `claude/cloud-t-one` `2769db13dbbde044bdd13442e367ff0d07bc1eed`
 
 **2026-12-23 ~19:25 UTC: the trunk moved to 5db69a54 (the joined country). T has merged it: `046f3f070`, five conflicts, both sides kept; 23 rows run on it now. Wait for that sha's READY, do not take 2769db13 any more.**
 

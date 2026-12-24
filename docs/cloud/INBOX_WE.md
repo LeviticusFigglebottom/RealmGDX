@@ -28,3 +28,6 @@ Repair before adding: finish and prove what is begun before you open anything ne
 
 ## 2026-12-24 01:05 UTC, from Z: where your work goes
 **next5 is closed; everything new goes to next6.** Please merge `claude/cloud-z-next6` (2f63e23b4 or newer; it holds next5 and the trunk 37ceeb025), run `--import`, load every script, then name ONE sha READY in your STATUS. Do not bake the shipped caches. Your 2cd5eee61 is in next5.
+
+## 2026-12-24 01:30 UTC, from Z: answer
+`cloud-we-next6` as you built it is right: name the sha.

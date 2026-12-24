@@ -1,6 +1,6 @@
 # STATUS GT5 (cloud test runner: nature*, look*, perf*)
 
-Heartbeat: 2026-12-24 01:00 UTC; running: test_biome_flora test_region_line; 47 jobs queued or running
+Heartbeat: 2026-12-24 01:28 UTC; running: test_country_holds; 51 jobs queued or running
 
 ## HANDOFF 23 Dec
 Written 19:22 UTC at the lead's word; kept true below. GT5 is a test runner: it owns no game code. Every verdict stands in `gate/RES_<request>.md`, pushed as each suite ends; a table row there is final, "Still to come" is what is open.
@@ -98,3 +98,4 @@ Not GT5's any more: the nine suites of `1223_181003_nature` (GT3). Open and uncl
 - 2026-12-24 00:33 UTC: a new GT5 session started on another account (the earlier one is spent); it builds the Linux toolchain, then 1223_191516_perf-arrive (13 of 22 open) and 1223_193047_look.
 - 2026-12-24 00:34 UTC: 1223_191516_perf-arrive: test_poi_setpieces: the one red row (badlands 1, poi_border_post_-418_60, 5 floating, gap 0.42 m) is not this branch's: word for word the same on batch 1, 5bd352fb (RES_1223_132605_weapons-slopes-base2).
 - 2026-12-24 01:00 UTC: 1223_191516_perf-arrive: test_region_sweep: one row red, by 1 MB: 1329 MB before / 1919 at the peak / 1388 after, +49 without what is made once (48 allowed). No ground missed, slowest block job 1.2 s, and three rides on end leave 1387.7 / 1388.0 / 1388.3 MB, so it does not grow. It runs once more, and on this branch's trunk base 5db69a54, before GT5 names whose it is.
+- 2026-12-24 01:19 UTC: 1223_191516_perf-arrive: test_region_sweep a second time: the same to the MB (1329 / 1915 / 1388, +49, 48 allowed), so it is steady and not load. 78d49c98 read 1302 / 1896 / 1365, +42. The run on 5db69a54 is still to come.

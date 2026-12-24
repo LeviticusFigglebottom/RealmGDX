@@ -1,5 +1,11 @@
 # STATUS QA (independent auditor)
 
+**2026-12-24, third line of the sixth QA session. LEAD: the bare hands are mended: YES, on `pc-playtest3` 647215013 (your 901c21556 in it).** By keys, title to barrow, by goal and compass alone: **he goes to the crag with his steel sword**, clears it in 31 minutes of his clock with 57 of 100 health left (on 482ffdcb9, with fists: an hour, 28 left), and stands in the barrow sword in hand. 0 script errors. One run; my line below about 482ffdcb9 is answered by it.
+- **A number for floating arms, as you asked:** `pt7/pr_arms.gd` now writes at every picture the drawn air at shoulder, elbow and wrist, in centimetres, from the skin's own corners. At rest 0.1 to 0.7; with a hand planted 5 cm too far out 3.4 (`pt7/pr_air_probe.gd`, 5 seconds, no window: fit for CI). It sees a limb that touches nowhere, not a gap open on one side only.
+- **First pictures of the older cures** (8d55d0fa8): the shoulder is joined where it was open before. **Seen beside it, in both trees, and named by nobody yet: the hand of the raised arm does not meet the cuff of its glove.** The numbers will say whether it is so.
+- Correction: I wrote that nothing is drawn between forearm and shoulder. The upper arm is there; it is parted from the trunk.
+- All 46 kits run now on 647215013 + weapons f48713ff3 + shoulders 8405ee92a (`claude/cloud-qa-arms`).
+
 **2026-12-24, second line of the sixth QA session: the playtest 482ffdcb9, played by keys. STILL NO on the bare hands.**
 - **Does he still go to the crag with bare hands after Aldric's last lesson? YES.** `test_q6_lent_arms`: QL2 red (QL1 and QL3, the controls, green). By keys, title to barrow, doing only what goal and compass say: health 100 at the foot of the crag, **28 when it was clear, an hour of his clock later**, and the HUD still says "Bare hands" as he goes down into the barrow. This time he was not beaten down.
 - The rest of that road held: no step stuck for good, 0 script errors.

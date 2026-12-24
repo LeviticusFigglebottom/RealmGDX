@@ -1,4 +1,18 @@
-# Result 1223_114207_dungeons (part, 6 to come, 18:36 UTC, by GT8)
+# Result 1223_114207_dungeons (part, 10 to come, 01:28 UTC, by GT8)
+- branch: claude/prod-moments-one@7ebcd06d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
+
+| part | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|
+| build_0 | 0 | 486 | 0 | 0 |
+
+**build_0** (rc=0, 486 s)
+```
+SUMMARY: 20/20 PASS, 0 FAIL
+```
+
+
+## The rows of the session before (23 December)
+
 - branch: claude/prod-moments-one@96cb3763; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |

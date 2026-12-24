@@ -325,3 +325,8 @@
 - 2026-12-24 00:37 UTC: **lords lane, the script error of c2fe7b27: test_big_foe_camera.gd:346, the merge 74d84bfb7 left both loop heads (346 and 347) standing; line 346, the old one, has to go.** The engine names the same line; a copy without it is about to run.
 - heartbeat 2026-12-24 00:52 UTC (running: nothing; 45 waiting)
 - 2026-12-24 00:53 UTC: toolchain built without errors, the first suites run since 00:52.
+- 2026-12-24 01:05 UTC: INBOX 20:05 ET read: the open rows of lords2 and lords1 run on e08aa743 (one line of a test apart from c2fe7b27); lords3 is final, 18 of 18. test_lord_roofs: only the known LR2 and LR3 red.
+- 2026-12-24 01:08 UTC: **cardout lane: claude/prod-weapons-cardout 5fd251ee carries the same broken line 346 of test_big_foe_camera.gd as the old lords head; take e08aa743 (one line) in.** All other scripts load.
+- heartbeat 2026-12-24 01:10 UTC (running: 190924_lords2 test_wide_bodies,190924_lords2 test_roost_beast,190924_lords2 test_db_bosses_unit,190924_lords2 data_tools; 38 waiting)
+- 2026-12-24 01:10 UTC: **for the lead and the lords lane, e08aa743: test_every_script_loads green; test_big_foe_camera loads and has 6 of 52 red, all in the creatures' new lords' bodies (rime wight, pillar troll, flood spirit, rat king, naga oracle) seen by the Warden's lens, which never met them before the join. The Warden is green. Numbers in RES_1223_190924_lords2.**
+- heartbeat 2026-12-24 01:26 UTC (running: 190924_lords2 data_tools,185708_cardout1 data_tools,003117_weapons-slopesB5 test_border_walk,003117_weapons-slopesB5 test_region_sweep; 30 waiting)
