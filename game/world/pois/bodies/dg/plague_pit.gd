@@ -99,7 +99,7 @@ static func _fence(c: PoiCanvas, whole: bool, side: float) -> void:
 			for y in range(1, hv, 2):
 				var i1 := c.vi(p1.x)
 				var k1 := c.vk(p1.y)
-				c.beam("timber" if whole and c.h(q, 33) < 0.5 else "deadwood", Vector3(i0, g + y, k0), Vector3(i1, c.ground_at(i1, k1) + y, k1), 1)
+				D.line(c, "timber" if whole and c.h(q, 33) < 0.5 else "deadwood", Vector3(i0, g + y, k0), Vector3(i1, c.ground_at(i1, k1) + y, k1), 1)
 
 
 static func _post(c: PoiCanvas, x: float, z: float, spec: Dictionary) -> void:
@@ -109,7 +109,7 @@ static func _post(c: PoiCanvas, x: float, z: float, spec: Dictionary) -> void:
 	var t := g + 36
 	c.fill("timber", i - 1, g - 4, k - 1, i + 1, t, k + 1)
 	c.fill("timber", i - 9, t - 5, k, i + 9, t - 4, k + 1)
-	c.beam("timber", Vector3(i, t - 12, k), Vector3(i + 7, t - 5, k), 1)
+	D.line(c, "timber", Vector3(i, t - 12, k), Vector3(i + 7, t - 5, k), 1)
 	# The board: a white saltire on black.
 	c.fill("dark", i - 6, g + 12, k + 2, i + 6, g + 22, k + 2)
 	for s in range(-4, 5):

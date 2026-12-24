@@ -16,7 +16,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var ri := ro - WALL
 	var turn := 1.0 if c.r01() < 0.5 else -1.0              # which way the stair winds
 	var by := c.rint(0, 2)                                  # motte, hall, curtain
-	var ox := c.rrange(-0.4, 0.4)
+	var ox := 0.0                                          # the door faces the way in
 	var oz := -2.4
 	var worn := D.wear(spec)
 	var live := c.state == "occupied"
@@ -37,7 +37,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var a_s := a_door + turn * 0.5                          # where the stair begins, past the door
 	var a_high := a_door - turn * c.rrange(1.0, 2.1)        # the side that stands
 	var a_low := a_high + PI                                # the side that fell
-	var tall := ST * (4.7 if worn < 0.85 else 3.9) + c.rrange(-6.0, 8.0)
+	var tall := ST * (4.7 if worn < 0.85 else 4.3) + c.rrange(-6.0, 8.0)
 	var low := ST * (1.3 - 0.2 * worn) + 4.0
 	var crown := int(ST * 4.15)
 	var sd2 := c.seed_v
@@ -60,10 +60,13 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	_string(c, ci, ck, y0, ro, top, sides)
 	for s in 2:
 		_stair(c, ci, ck, y0 + s * ST, ri, a_s + turn * PI * float(s), turn, sides, s == 0)
+	# Where one looks out from on the third floor: in line with the door, so that one comes to it straight.
+	var va := a_door - turn * 2.75
+	var see := Vector2(cos(va), sin(va)) * 13.0
 	for f in range(1, 3):
-		_floor(c, ci, ck, y0 + f * ST, ri, a_s + turn * PI * float(f - 1), turn, sides, a_high, f)
+		_floor(c, ci, ck, y0 + f * ST, ri, a_s + turn * PI * float(f - 1), turn, sides, a_high, f, see)
 	_stumps(c, ci, ck, y0, ri, a_high, sides, top)
-	_door(c, ci, ck, y0, ro, sides)
+	_door(c, ci, ck, y0, ro, sides, -turn)
 	var rm := ro * PoiCanvas.S + 0.4
 	D.sink(c, ox - rm, oz - rm, ox + rm, oz + rm, y0 - 6, "stone2")
 	D.sink(c, ox - rm, oz - rm, ox + rm, oz + rm, y0, "stone2")
@@ -75,8 +78,6 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		1: _hall(c, ox + turn * (ro * PoiCanvas.S), oz, turn)
 		2: _curtain(c, ox, oz, ro * PoiCanvas.S, turn)
 	_life(c, ci, ck, y0, ri, a_door, turn, spec, live)
-	var va := a_high + turn * 0.25
-	var vr := (ri - 9.0) * PoiCanvas.S
 	# The founder's stone beside the way.
 	var sp := Vector2(turn * 1.9, 4.4)
 	var i5 := c.vi(sp.x)
@@ -89,22 +90,26 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	dp = dp.clamp(-c.half + Vector2.ONE, c.half - Vector2.ONE)
 	D.tufts(c, ox, oz, 10.0, 50, "ground", 3)
 	D.weather(c, spec, 0.45)
+	var vp := Vector2(ox, oz) + see * PoiCanvas.S
+	if D.used(spec, "view"):
+		c.stand[c.vi(vp.x) + 4 + c.vk(vp.y) * c.sx] = y0 + ST * 2
+		D.been_here(c, float(c.vi(vp.x) + 4 - c.cx) * PoiCanvas.S, vp.y)
 	var up := func(kind: String, x: float, y: int, z: float, yaw: float) -> void: c.hook(kind, Vector3(x, float(y - c.gy) * PoiCanvas.S, z), yaw)
-	var vp := Vector2(ox + cos(va) * vr, oz + sin(va) * vr)
-	up.call("act:view", vp.x, y0 + ST * 2, vp.y, PI * 0.5 - va)
-	up.call("act:search", ox - turn * 1.1, y0 + 1, oz - 1.2, PI)
+	up.call("act:view", vp.x, y0 + ST * 2, vp.y, PI * 0.5 - a_high)
+	up.call("act:search", ox, y0 + 1, oz - 1.2, PI)
 	D.hook(c, "act:read", sp.x - turn * 0.5, sp.y + 0.9, 0.0, PI)
 	D.hook(c, "dig", dp.x, dp.y)
-	up.call("inside", ox, y0 + 1, oz, 0.0)
+	up.call("way", ox, y0 + 1, oz + 1.6, 0.0)
 	# The way up, for whoever is walked by hooks: along the middle of the stair, storey by storey.
-	for w in range(0, 9):
-		var a4 := a_s + turn * (0.12 + float(w) / 8.0 * (TAU - 0.12))
+	for w in range(0, 13):
+		var a4 := a_s + turn * (0.12 + float(w) / 12.0 * (TAU - 0.12))
 		var rw := (ri - 5.0) * PoiCanvas.S * (1.0 / maxf(absf(cos(a4)), absf(sin(a4))) if sides == 4 else 1.0)
-		var h4 := int(float(w) / 8.0 * 2.0 * float(ST))
+		var h4 := int(float(w) / 12.0 * 2.0 * float(ST))
 		up.call("way", ox + cos(a4) * rw, y0 + 1 + h4, oz + sin(a4) * rw, 0.0)
+	up.call("inside", vp.x, y0 + ST * 2, vp.y, 0.0)            # the room one comes to is the third floor
 	up.call("way", ox, y0 + 1, oz + ro * PoiCanvas.S + 0.3, 0.0)
 	if live:
-		up.call("person:squatter", ox + turn * 0.2, y0 + 1, oz - 0.6, 0.0)
+		up.call("person:squatter", ox + turn * 0.5, y0 + 1, oz - 0.6, 0.0)
 
 
 ## Slits below and arched windows above, on the side that stands and round it.
@@ -168,18 +173,18 @@ static func _stair(c: PoiCanvas, ci: int, ck: int, y0: int, ri: float, a0: float
 	for dk in range(-rr, rr + 1):
 		for di in range(-rr, rr + 1):
 			var d := c._dist(di, dk, sides)
-			if d > ri or d < ri - 10.0:
+			if d > ri or d < ri - 11.0:
 				continue
 			var u := fposmod((atan2(float(dk), float(di)) - a0) * turn, TAU) / PI
 			if u >= 1.0:
 				continue
 			var st := int(u * float(ST)) + 1
 			var lo := 0 if first and u < 0.3 else maxi(st - 5, 0)
-			c.fill_id(c.shade("stone", st / 3, int(d) / 5, 6), ci + di, y0 + lo, ck + dk, ci + di, y0 + st - 1, ck + dk)
+			c.fill_id(c.shade("stone", st / 6, 0, 6), ci + di, y0 + lo, ck + dk, ci + di, y0 + st - 1, ck + dk)
 
 
 ## A floor of boards on joists with the well of the stair left open; the third keeps only the half on the wall that stands.
-static func _floor(c: PoiCanvas, ci: int, ck: int, y: int, ri: float, a0: float, turn: float, sides: int, a_high: float, f: int) -> void:
+static func _floor(c: PoiCanvas, ci: int, ck: int, y: int, ri: float, a0: float, turn: float, sides: int, a_high: float, f: int, see: Vector2) -> void:
 	var rr := int(ri) + 1
 	for dk in range(-rr, rr + 1):
 		for di in range(-rr, rr + 1):
@@ -189,16 +194,16 @@ static func _floor(c: PoiCanvas, ci: int, ck: int, y: int, ri: float, a0: float,
 			var a := atan2(float(dk), float(di))
 			var u := fposmod((a - a0) * turn, TAU) / PI
 			# Over the last part of the flight below there is no floor: headroom.
-			if d >= ri - 10.0 and u < 1.0 and u > 0.12:
+			if d >= ri - 13.0 and u < 1.0 and u > 0.12:
 				continue
 			var gone := VoxelVolume.value_noise(float(di) / 8.0 + 40.0, float(dk) / 8.0 + 40.0, c.seed_v + f)
-			if d < ri - 10.0 and gone < (0.24 if f == 1 else 0.2):
+			if d < ri - 11.0 and Vector2(di - see.x, dk - see.y).length() > 7.0 and gone < (0.24 if f == 1 else 0.2):
 				continue
 			if f == 2:
 				var off := absf(angle_difference(a, a_high))
-				if off > 1.95 + (gone - 0.5) * 0.8 and d > 6.0:
+				if off > 1.95 + (gone - 0.5) * 0.8 and d > 6.0 and Vector2(di - see.x, dk - see.y).length() > 7.0:
 					continue
-			c.fill_id(c.shade("plank" if (di / 3 + 50) % 5 != 0 else "deadwood", di / 3, dk / 17), ci + di, y - 1, ck + dk, ci + di, y - 1, ck + dk)
+			c.fill_id(c.shade("plank" if (di / 6 + 50) % 5 != 0 else "deadwood", di / 6, 4), ci + di, y - 1, ck + dk, ci + di, y - 1, ck + dk)
 			if posmod(dk, 8) < 2:
 				c.fill("timber", ci + di, y - 3, ck + dk, ci + di, y - 2, ck + dk)
 
@@ -215,7 +220,7 @@ static func _stumps(c: PoiCanvas, ci: int, ck: int, y0: int, ri: float, a_high: 
 			var ln := 4.0 + c.h(q + 9, s, 6) * 9.0
 			var p := Vector2(ci, ck) + f * (reach + 2.0)
 			var e := Vector2(ci, ck) + f * (reach - ln)
-			c.beam("deadwood", Vector3(p.x, y0 + s * ST - 3, p.y), Vector3(e.x, y0 + s * ST - 3 - int(ln * 0.12), e.y), 2)
+			D.line(c, "deadwood", Vector3(p.x, y0 + s * ST - 3, p.y), Vector3(e.x, y0 + s * ST - 3 - int(ln * 0.12), e.y), 2)
 			if s == 3 and (q == 0 or q == 2):
 				var n := Vector2(ci, ck) + f * (reach - 3.0)
 				c.disc("straw", int(n.x), int(n.y), 3.0, y0 + s * ST - 1, y0 + s * ST - 1, 1)
@@ -225,7 +230,7 @@ static func _stumps(c: PoiCanvas, ci: int, ck: int, y0: int, ri: float, a_high: 
 
 
 ## The door: an arched way through the wall with a stone surround, a hinge and half a leaf inside.
-static func _door(c: PoiCanvas, ci: int, ck: int, y0: int, ro: float, sides: int) -> void:
+static func _door(c: PoiCanvas, ci: int, ck: int, y0: int, ro: float, sides: int, hinge: float) -> void:
 	var kf := ck + int(ro)
 	for w in range(-7, 8):
 		var t := 20 - (absi(w) * absi(w)) / 6
@@ -234,8 +239,9 @@ static func _door(c: PoiCanvas, ci: int, ck: int, y0: int, ro: float, sides: int
 		var t2 := 17 - int(pow(absf(float(w2) + 0.5), 2.0) / 5.0)
 		c.clear(ci + w2, y0 + 1, kf - int(WALL) - 2, ci + w2, y0 + t2, kf + 2)
 		c.fill("stone2", ci + w2, y0, kf - int(WALL) - 1, ci + w2, y0, kf + 2)
-	c.fill("door", ci - 6, y0 + 1, kf - int(WALL) - 6, ci - 6, y0 + 12, kf - int(WALL) - 1)
-	c.fill("rust", ci - 6, y0 + 9, kf - int(WALL) - 6, ci - 6, y0 + 9, kf - int(WALL) - 1)
+	var hi := ci - 6 if hinge > 0.0 else ci + 5           # half a leaf, on the side where the stair does not begin
+	c.fill("door", hi, y0 + 1, kf - int(WALL) - 6, hi, y0 + 12, kf - int(WALL) - 1)
+	c.fill("rust", hi, y0 + 9, kf - int(WALL) - 6, hi, y0 + 9, kf - int(WALL) - 1)
 
 
 ## The side that fell: a tongue of rubble outward, and one piece of the crown lying whole in the grass.
@@ -267,10 +273,11 @@ static func _ivy(c: PoiCanvas, ci: int, ck: int, y0: int, ro: float, sides: int,
 			if n < 0.56 or absf(angle_difference(a, PI * 0.5)) < 0.35:
 				continue
 			var t := int(top.call(a))
-			var hv := int(float(t) * clampf((n - 0.5) * 2.6, 0.1, 0.95)) + int(c.h(di, dk, 3) * 9.0)
-			for y in range(0, mini(hv, t - 2)):
-				if c.h(di, y0 + y, dk) < 0.62 - 0.3 * float(y) / float(hv):
-					c.fill("leaf", ci + di, y0 + y, ck + dk, ci + di, y0 + y, ck + dk)
+			var hv := int(float(t) * clampf((n - 0.5) * 2.6, 0.1, 0.95)) + int(c.h((di + 60) / 3, (dk + 60) / 3, 3) * 9.0)
+			# In clumps of three: a strand of single leaves costs more than the wall it hangs on.
+			for y in range(0, mini(hv, t - 3), 3):
+				if c.h((di + 60) / 3, y0 + y, (dk + 60) / 3) < 0.75 - 0.35 * float(y) / float(hv):
+					c.fill_id(c.shade("leaf", (di + 60) / 3, y, (dk + 60) / 3), ci + di, y0 + y, ck + dk, ci + di, y0 + y + 2, ck + dk)
 
 
 ## The footings of the hall that leaned on the tower: one gable end with its window, the rest knee high.
@@ -325,21 +332,17 @@ static func _life(c: PoiCanvas, ci: int, ck: int, y0: int, ri: float, a_door: fl
 			c.stand[ci + di + (ck + dk) * c.sx] = y0 + 1
 	var x := float(ci - c.cx) * PoiCanvas.S
 	var z := float(ck - c.cz) * PoiCanvas.S
-	D.put(c, "bedroll", x - turn * 1.7, z - 0.4, 0, {})
+	D.put(c, "bedroll", x - turn * 1.6, z - 0.6, 0, {})
 	D.on(c, y0 + 1, func() -> void:
 		D.box(c, "straw", x - 1.0, 0.0, z - 2.3, x + 0.4, 0.125, z - 1.5)
 		if D.used(spec, "robbed"):
-			D.box(c, "plank", x - turn * 1.2 - 0.4, 0.0, z - 2.0, x - turn * 1.2 + 0.4, 0.125, z - 1.6)
+			D.box(c, "plank", x - 0.4, 0.0, z - 2.0, x + 0.4, 0.125, z - 1.6)
 			D.stone(c, x - turn * 0.6, z - 2.4, 0.3, 0.3))
-	D.put(c, "fire", x + turn * 0.3, z + 0.5, 0, {"r": 0.45})
+	D.put(c, "fire", x + turn * 1.2, z - 1.0, 0, {"r": 0.45})
 	if not D.used(spec, "robbed"):
-		D.put(c, "chest", x - turn * 1.2, z - 2.2, 0, {})
+		D.put(c, "chest", x + turn * 0.9, z - 2.3, 0, {})
 	if live:
 		D.put(c, "banner", x + turn * 1.9, z + ri * PoiCanvas.S + 2.2, 0, {"h": 2.6})
-	if D.used(spec, "view"):
-		var v := Vector2(x, z) + Vector2(cos(a_door - turn * 1.2), sin(a_door - turn * 1.2)) * (ri - 6.0) * PoiCanvas.S
-		c.stand[c.vi(v.x) + c.vk(v.y) * c.sx] = y0 + ST * 2
-		D.been_here(c, v.x, v.y)
 	if c.h(3, 14, 15) < 0.4:
 		# The rings: three hoops of brass about a stone that still gives a little light.
 		var a := a_door - turn * 1.1

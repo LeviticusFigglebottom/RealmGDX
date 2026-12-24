@@ -131,8 +131,8 @@ static func weather(c: PoiCanvas, spec: Dictionary, moss := 0.6) -> void:
 	_grown_over(c, float(c.traits.get("moss", 0.2)) * (moss + 0.25 * wear(spec)), float(c.traits.get("snow_cap", 0.0)) > 0.0)
 
 
-## Moss in cushions on the tops of what is stone or wood (turf has none), and snow as one lying sheet: a shade to a patch, not to
-## a voxel, so that a hillside of it costs what a hillside costs.
+## Moss in cushions on the tops of what is stone or wood (turf has none), and snow as one lying sheet: in place of the top
+## voxel and not over it (a riser of one stays one), a shade to a patch, so that a hillside of it costs what a hillside costs.
 static func _grown_over(c: PoiCanvas, moss: float, snow: bool) -> void:
 	var data := c.vol.get_data()
 	var lay := c.sx * c.sz
@@ -156,11 +156,11 @@ static func _grown_over(c: PoiCanvas, moss: float, snow: bool) -> void:
 			if hot.has(top):
 				continue
 			if snow:
-				data[i + k * c.sx + (t + 1) * lay] = sid[int(VoxelVolume.hash3(i / 12, k / 12, c.seed_v) * sid.size()) % sid.size()]
+				data[i + k * c.sx + t * lay] = sid[int(VoxelVolume.hash3(i / 12, k / 12, c.seed_v) * sid.size()) % sid.size()]
 			elif not soft.has(top) and moss > 0.0:
 				var n := VoxelVolume.value_noise(float(i / 2) / 3.5, float(k / 2) / 3.5, c.seed_v + 5)
 				if n * 0.8 + c.h(i / 2, k / 2, 9) * 0.3 > 1.0 - moss * 0.75:
-					data[i + k * c.sx + (t + 1) * lay] = mid[int(c.h(i / 8, k / 8, 4) * mid.size()) % mid.size()]
+					data[i + k * c.sx + t * lay] = mid[int(c.h(i / 8, k / 8, 4) * mid.size()) % mid.size()]
 	c.vol.set_data(data)
 
 
@@ -185,9 +185,23 @@ static func cut(c: PoiCanvas, x0: float, y0: float, z0: float, x1: float, y1: fl
 	c.clear(c.vi(x0), c.vy(y0), c.vk(z0), maxi(c.vi(x1) - 1, c.vi(x0)), maxi(c.vy(y1) - 1, c.vy(y0)), maxi(c.vk(z1) - 1, c.vk(z0)))
 
 
+## A beam between two voxel points that holds together: every voxel shares a face with the next (PoiCanvas.beam steps over
+## corners, and the floater sweep takes what hangs by a corner).
+static func line(c: PoiCanvas, role: String, a: Vector3, b: Vector3, thick := 1) -> void:
+	var id_v := c.shade(role, int(a.x), int(a.y), int(a.z))
+	var n := maxi(int(ceil(a.distance_to(b))), 1)
+	var last := Vector3i(a.floor())
+	for s in n + 1:
+		var q := Vector3i(a.lerp(b, float(s) / float(n)).floor())
+		c.fill_id(id_v, mini(last.x, q.x), last.y, last.z, maxi(last.x, q.x) + thick - 1, last.y + thick - 1, last.z + thick - 1)
+		c.fill_id(id_v, q.x, mini(last.y, q.y), last.z, q.x + thick - 1, maxi(last.y, q.y) + thick - 1, last.z + thick - 1)
+		c.fill_id(id_v, q.x, q.y, mini(last.z, q.z), q.x + thick - 1, q.y + thick - 1, maxi(last.z, q.z) + thick - 1)
+		last = q
+
+
 ## A beam between two points in metres, `t` voxels thick.
 static func rod(c: PoiCanvas, role: String, a: Vector3, b: Vector3, t := 1) -> void:
-	c.beam(role, Vector3(c.vi(a.x), c.vy(a.y), c.vk(a.z)), Vector3(c.vi(b.x), c.vy(b.y), c.vk(b.z)), t)
+	line(c, role, Vector3(c.vi(a.x), c.vy(a.y), c.vk(a.z)), Vector3(c.vi(b.x), c.vy(b.y), c.vk(b.z)), t)
 
 
 ## The height (m) of whatever ground was raised under a point.
@@ -255,7 +269,7 @@ static func land(c: PoiCanvas, r: Rect2, rule: Callable, top := "ground", under 
 							t3 = maxi(g3, int(roundf(lerpf(float(pad_y[n3]), float(t3), clampf(e3 / 0.9, 0.0, 1.0)))))
 					if t3 <= g3:
 						continue
-					c.vol.fill_box(Vector3i(i3, maxi(g3 - 2, 1), k3), Vector3i(i3 + 1, t3 - 1, k3 + 1), tid[int(VoxelVolume.hash3(i3 / 20, k3 / 20, c.seed_v + 5) * tid.size()) % tid.size()])
+					c.vol.fill_box(Vector3i(i3, maxi(g3 - 2, 1), k3), Vector3i(i3 + 1, t3 - 1, k3 + 1), tid[int(VoxelVolume.hash3(i3 / 56, k3 / 56, c.seed_v + 5) * tid.size()) % tid.size()])
 					for v3 in 4:
 						c.stand[i3 + (v3 & 1) + (k3 + (v3 >> 1)) * c.sx] = t3
 				continue
@@ -270,13 +284,14 @@ static func land(c: PoiCanvas, r: Rect2, rule: Callable, top := "ground", under 
 			var kk := k0 + q2 * G
 			var steep := t2 - lo > maxi(lift, 4)
 			var bot := clampi(g2 - 2, 1, t2 - 1)
-			var idt := tid[int(VoxelVolume.hash3(ii / 20, kk / 20, c.seed_v + 5) * tid.size()) % tid.size()]
-			var idu := uid[int(VoxelVolume.hash3(ii / 20, kk / 20, c.seed_v + 6) * uid.size()) % uid.size()]
+			var idt := tid[int(VoxelVolume.hash3(ii / 56, kk / 56, c.seed_v + 5) * tid.size()) % tid.size()]
+			var idu := uid[int(VoxelVolume.hash3(ii / 56, kk / 56, c.seed_v + 6) * uid.size()) % uid.size()]
 			c.vol.fill_box(Vector3i(ii, bot, kk), Vector3i(ii + G - 1, t2 - 1, kk + G - 1), idu)
 			if steep:
-				for row in range(bot / 3, (t2 - 1) / 3 + 1):       # laid stones, by course and by place along the face
-					c.vol.fill_box(Vector3i(ii, maxi(row * 3, bot), kk), Vector3i(ii + G - 1, mini(row * 3 + 2, t2 - 1), kk + G - 1),
-						sid[int(VoxelVolume.hash3((ii + kk + (row & 1) * 4) / 8, row, (ii - kk) / 9 + c.seed_v) * sid.size()) % sid.size()])
+				# Laid stones or logs: by course and by place along the face, in lengths that the half-metre body far off can join too.
+				for row in range(bot / 4, (t2 - 1) / 4 + 1):
+					c.vol.fill_box(Vector3i(ii, maxi(row * 4, bot), kk), Vector3i(ii + G - 1, mini(row * 4 + 3, t2 - 1), kk + G - 1),
+						sid[int(VoxelVolume.hash3((ii + kk + (row & 1) * 8) / 24, row, (ii - kk) / 40 + c.seed_v) * sid.size()) % sid.size()])
 			else:
 				c.vol.fill_box(Vector3i(ii, maxi(t2 - lift, bot), kk), Vector3i(ii + G - 1, t2 - 1, kk + G - 1), idt)
 			for dk2 in G:
@@ -327,14 +342,14 @@ static func patch(c: PoiCanvas, role: String, x: float, z: float, rx: float, rz:
 
 
 ## Tufts of the land's own growth, one to three voxels high, where nothing stands.
-static func tufts(c: PoiCanvas, x: float, z: float, r: float, n: int, role := "ground", hmax := 3) -> void:
+static func tufts(c: PoiCanvas, x: float, z: float, r: float, n: int, role := "ground", hmax := 3, clear := PackedVector2Array()) -> void:
 	for _q in n:
 		var a := c.rrange(0.0, TAU)
 		var d := r * sqrt(c.r01())
 		var i := c.vi(x + cos(a) * d)
 		var k := c.vk(z + sin(a) * d)
 		var y := c.ground_at(i, k)
-		if c.vol.get_voxel(i, y - 1, k) == 0 or c.vol.get_voxel(i, y, k) != 0:
+		if c.vol.get_voxel(i, y - 1, k) == 0 or c.vol.get_voxel(i, y, k) != 0 or near_way(clear, Vector2(float(i - c.cx), float(k - c.cz)) * PoiCanvas.S) < 1.1:
 			continue
 		c.fill(role, i, y, k, i, y + c.rint(0, hmax - 1), k)
 
@@ -474,8 +489,8 @@ static func tongue(c: PoiCanvas, a: Vector2, b: Vector2, r: float, hv: float, n 
 ## that angle. Stones by angle and course, as PoiCanvas.ring lays them.
 static func broken_ring(c: PoiCanvas, ci: int, ck: int, ro: float, ri: float, y0: int, top: Callable, sides := 0, role := "stone") -> void:
 	var ms: Dictionary = c.style.get("masonry", {})
-	var ch := int(ms.get("course", 2))
-	var bl := float(int(ms.get("block", 4)) + 3)
+	var ch := maxi(int(ms.get("course", 2)), 3)
+	var bl := float(int(ms.get("block", 4)) + 7)
 	var rr := int(ceil(ro))
 	for dk in range(-rr, rr + 1):
 		for di in range(-rr, rr + 1):
@@ -522,8 +537,11 @@ static func stakes(c: PoiCanvas, pts: PackedVector2Array, hv: float, state_at: C
 			var g := c.ground_at(i, k)
 			var t := int(hv * 8.0 * minf(st, 1.0)) + (int(c.h(i, k, 3) * 3.0) if every > 3 else int(c.h(i / 6, k / 6, 3) * 2.0))
 			var r2 := role if st > 0.97 else ("deadwood" if c.h(i, k, 6) < 0.75 else role)
-			c.fill(r2, i - 1, g - 2, k - 1, i + 1, g + t - 2, k + 1)
-			c.fill(r2, i, g + t - 1, k, i, g + t, k)
+			var id_v := c.shade(r2, i / 9, k / 9) if every <= 3 else c.shade(r2, i, k)
+			if every <= 3:
+				t = int(hv * 8.0) + 1                 # a kept wall: level heads, a shade to a man's length of it
+			c.fill_id(id_v, i - 1, g - 2, k - 1, i + 1, g + t - 2, k + 1)
+			c.fill_id(id_v, i, g + t - 1, k, i, g + t, k)
 		run += ln
 
 
@@ -549,23 +567,27 @@ static func roundhouse(c: PoiCanvas, x: float, z: float, r: float, face: float, 
 		var pk := ck + int(roundf(sin(a) * (rv - 1.0)))
 		c.fill("timber" if keep == 2 else "deadwood", pi, g, pk, pi + 1, g + (wh + 1 if keep > 0 else c.rint(2, 7)), pk + 1)
 		if keep == 1:
-			c.beam("deadwood", Vector3(pi, g + wh, pk), Vector3(ci, g + wh + int(rv), ck), 1)
+			line(c, "deadwood", Vector3(pi, g + wh, pk), Vector3(ci, g + wh + int(rv), ck), 1)
 	if keep > 0:
-		# Thatch in courses half a metre deep, cut square: a cone of single voxels would cost more than the hill.
+		# Thatch in courses half a metre deep, cut square and on the grid of the
+		# half-metre body that stands far off: a cone of single voxels would cost more than the hill.
 		const T := 4
 		var hv := int(rv) + 4
 		var rr := (int(rv) + 6) / T * T
-		for dk in range(-rr - 1, rr + 1, T):
-			for di in range(-rr - 1, rr + 1, T):
+		var y0 := (g + wh - 2) / T * T
+		for dk in range(((ck - rr) & ~3) - ck, rr + 1, T):
+			for di in range(((ci - rr) & ~3) - ci, rr + 1, T):
 				var d := sqrt(pow(float(di) + 1.0, 2.0) + pow(float(dk) + 1.0, 2.0))
 				var t := int((1.0 - (d - 0.6) / (rv + 4.0)) * float(hv) / float(T)) * T
 				if d > rv + 4.6 or t < 0:
 					continue
 				if keep != 2 and VoxelVolume.value_noise(float(di) / 9.0 + 50.0, float(dk) / 9.0 + 50.0, c.seed_v + 7) > (0.5 if c.state != "ruined" else 0.42):
 					continue                     # half the thatch has gone in; the rest sags on its rafters
-				var y := g + wh - 3 + t
-				var from := mini(y - 2, g + 17) if keep == 2 and d < rv - 2.0 else y - 2     # over a lived-in room a loft, not a hollow cone
-				c.fill_id(c.shade("roof", t / 6, 3 if di > 0 else 4, 5 if dk > 0 else 6), ci + di, from, ck + dk, ci + di + T - 1, y + T - 1, ck + dk + T - 1)
+				var y := y0 + t
+				var from := y - (T if t > 0 else 0)
+				if keep == 2 and d < rv - 2.0:
+					from = mini(from, g + 17)    # over a lived-in room a loft, not a hollow cone
+				c.fill_id(c.shade("roof", t / 8, 3), ci + di, from, ck + dk, ci + di + T - 1, y + T - 1, ck + dk + T - 1)
 		if keep == 2:
 			c.disc("dark", ci, ck, 1.0, g + wh - 3 + hv, g + wh - 3 + hv, 1)
 	# The door: a clear way through wall and eave, two posts and a lintel under a little porch.
@@ -580,7 +602,7 @@ static func roundhouse(c: PoiCanvas, x: float, z: float, r: float, face: float, 
 			var p2 := Vector2(ci, ck) + f * (rv + 1.0) + side * e * 1.2
 			c.fill("timber", int(roundf(p2.x)), g, int(roundf(p2.y)), int(roundf(p2.x)), g + 16, int(roundf(p2.y)))
 			if e > 0.0:
-				c.beam("timber", Vector3(tip.x, g + 15, tip.y), Vector3(p2.x, g + 15, p2.y), 1)
+				line(c, "timber", Vector3(tip.x, g + 15, tip.y), Vector3(p2.x, g + 15, p2.y), 1)
 			tip = p2.round()
 	c.take(x, z, r + 0.6, r + 0.6)
 
@@ -624,21 +646,21 @@ static func fallen_man(c: PoiCanvas, x: float, z: float, fresh: bool) -> void:
 
 
 ## Spears, swords, shields and helms where they fell over a disc: standing thick, so that they show from far off.
-static func arms(c: PoiCanvas, x: float, z: float, r: float, n: int, old: bool) -> void:
+static func arms(c: PoiCanvas, x: float, z: float, r: float, n: int, old: bool, clear := PackedVector2Array()) -> void:
 	var role := "rust" if old else "iron"
 	for _q in n:
 		var a := c.rrange(0.0, TAU)
 		var d := r * sqrt(c.r01())
 		var i := c.vi(x + cos(a) * d)
 		var k := c.vk(z + sin(a) * d)
-		if i < 8 or k < 8 or i >= c.sx - 9 or k >= c.sz - 9 or absi(i - c.cx) < 7 and k > c.cz:
+		if i < 8 or k < 8 or i >= c.sx - 9 or k >= c.sz - 9 or near_way(clear, Vector2(float(i - c.cx), float(k - c.cz)) * PoiCanvas.S) < 1.0:
 			continue
 		var g := c.ground_at(i, k)
 		match int(c.r01() * 6.0):
 			0, 1:
 				var ln := c.rint(13, 19)
 				var to := Vector3(i + c.rint(-6, 6), g + ln, k + c.rint(-6, 6))
-				c.beam("deadwood" if old else "timber", Vector3(i, g - 1, k), to, 1)
+				line(c, "deadwood" if old else "timber", Vector3(i, g - 1, k), to, 1)
 				c.fill(role, int(to.x), int(to.y) + 1, int(to.z), int(to.x), int(to.y) + 2, int(to.z))
 				if c.r01() < 0.3:
 					c.fill("cloth", int(to.x) + 1, int(to.y) - 4, int(to.z), int(to.x) + 3, int(to.y) - 1, int(to.z))
@@ -701,7 +723,7 @@ static func wheel(c: PoiCanvas, at: Vector3, r: float, along_x: bool, role := "t
 	for s in 4:
 		var b := float(s) * PI / 4.0
 		var d := Vector3(cos(b) * (r - 0.5), sin(b) * (r - 0.5), 0.0) if along_x else Vector3(0.0, sin(b) * (r - 0.5), cos(b) * (r - 0.5))
-		c.beam(role, at - d + Vector3(0.5, 0.5, 0.5), at + d + Vector3(0.5, 0.5, 0.5), 1)
+		line(c, role, at - d + Vector3(0.5, 0.5, 0.5), at + d + Vector3(0.5, 0.5, 0.5), 1)
 
 
 ## A grave of turned earth or of turf, its marker at the head (-Z): a stake with a cross-piece, a stone, or a helm on a stick.
@@ -730,15 +752,15 @@ static func snag(c: PoiCanvas, x: float, z: float, hv: float) -> void:
 	var g := c.ground_at(i, k)
 	var n := c.vn(hv)
 	var lean := c.rrange(-3.0, 3.0)
-	c.beam("deadwood", Vector3(i - 1, g - 3, k - 1), Vector3(i - 1 + lean, g + n * 0.55, k - 1), 3)
-	c.beam("deadwood", Vector3(i + lean, g + n * 0.5, k), Vector3(i + lean * 2.0, g + n, k + c.rint(-2, 2)), 2)
+	line(c, "deadwood", Vector3(i - 1, g - 3, k - 1), Vector3(i - 1 + lean, g + n * 0.55, k - 1), 3)
+	line(c, "deadwood", Vector3(i + lean, g + n * 0.5, k), Vector3(i + lean * 2.0, g + n, k + c.rint(-2, 2)), 2)
 	for b in 4:
 		var t := 0.42 + float(b) * 0.14
 		var a := c.rrange(0.0, TAU)
 		var from := Vector3(i + lean * t * 1.8, g + float(n) * t, k)
 		var to := from + Vector3(cos(a) * float(n) * 0.3, float(n) * 0.22, sin(a) * float(n) * 0.3)
-		c.beam("deadwood", from, to, 1)
-		c.beam("deadwood", from.lerp(to, 0.6), from.lerp(to, 0.6) + Vector3(cos(a + 0.9) * 5.0, 4.0, sin(a + 0.9) * 5.0), 1)
+		line(c, "deadwood", from, to, 1)
+		line(c, "deadwood", from.lerp(to, 0.6), from.lerp(to, 0.6) + Vector3(cos(a + 0.9) * 5.0, 4.0, sin(a + 0.9) * 5.0), 1)
 	c.take(x, z, 0.7, 0.7)
 
 

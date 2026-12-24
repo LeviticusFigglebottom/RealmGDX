@@ -37,7 +37,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		for cr in craters:
 			var d := Vector2(x - cr.x, z - cr.y).length() - cr.z
 			y = maxf(y, 0.5 * (1.0 - absf(d) / 0.8))
-		return y if y > 0.1 else 0.0, "ground", "soil")
+		return y if y > 0.06 else 0.0, "ground", "soil", "", [], 4, 1, func(x2: float, z2: float) -> bool: return Vector2(x2 / 4.6, (z2 - tz) / 3.8).length() < 1.0)
 	for cr2 in craters:
 		D.churn(c, "char", cr2.x, cr2.y, cr2.z, cr2.z, 0.3)
 	D.churn(c, "soil", side * 6.0, 4.5, 5.2, 3.2)
@@ -47,17 +47,19 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		0: _stakes(c, side)
 		1: _wagons(c, side)
 		_: _siege_tower(c, side)
-	D.arms(c, side * 5.0, 3.5, 5.5, 34, old)
-	D.arms(c, -side * 5.5, 1.0, 5.5, 30, old)
-	D.arms(c, kx, 8.0, 5.0, 14, old)
+	# Kept clear: the ways from the trophy to all there is to do.
+	var gx := side * 8.6
+	var ways := PackedVector2Array([Vector2(0.0, 16.0), Vector2(0.0, 1.8), Vector2(side * 2.3, 7.4), Vector2(0.0, 1.8), Vector2(-side * 2.2, 8.2), Vector2(0.0, 1.8), Vector2(gx - side * 1.6, -1.0)])
+	D.arms(c, side * 5.0, 3.5, 5.5, 34, old, ways)
+	D.arms(c, -side * 5.5, 1.0, 5.5, 30, old, ways)
+	D.arms(c, kx, 8.0, 5.0, 14, old, ways)
 	D.snag(c, -side * 15.5, -4.0, c.rrange(4.2, 5.2))
 	for q2 in (9 if fresh else (0 if laid else 5)):
 		var p2 := Vector2(c.rrange(-11.0, 11.0), c.rrange(-4.0, 10.0))
-		if absf(p2.x) > 1.6 and c.is_free(p2.x, p2.y, 0.5, 0.9):
+		if D.near_way(ways, p2) > 1.3 and c.is_free(p2.x, p2.y, 0.5, 0.9):
 			D.fallen_man(c, p2.x, p2.y, fresh)
 			c.take(p2.x, p2.y, 0.6, 1.0)
 	# The rows of those somebody gave a grave of their own.
-	var gx := side * 8.6
 	for q3 in (12 if laid else 4):
 		var at := Vector2(gx + float(q3 % 6) * 1.35 * side, -4.2 + float(q3 / 6) * 3.0)
 		D.grave(c, at.x, at.y, laid and q3 >= 4, q3 % 3)
@@ -71,8 +73,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	D.hook(c, "act:names", 0.0, 1.5, 0.0, PI)
 	D.hook(c, "act:search", side * 2.3, 7.4, 0.0, PI * 0.5 * side)
 	D.hook(c, "act:drive", -side * 2.2, 8.2, 0.0, -PI * 0.5 * side)
-	D.hook(c, "act:bury", gx - side * 1.6, -3.0, 0.0, PI * 0.5 * side)
-	D.hook(c, "dig", gx - side * 1.7, -1.0)
+	D.hook(c, "act:bury", gx - side * 1.6, -1.0, 0.0, PI * 0.5 * side)
+	D.hook(c, "dig", gx - side * 1.7, 0.4)
 	D.hook(c, "person:seeker", gx + side * 2.0, -0.6, 0.0, PI)
 
 
@@ -99,7 +101,7 @@ static func _trophy(c: PoiCanvas, x: float, z: float, old: bool, named: bool) ->
 	for q in 6:
 		var a := PI + float(q) * PI / 5.0
 		var f := Vector3(i + cos(a) * 9.0, g - 2, k + sin(a) * 7.0)
-		c.beam("deadwood", f, Vector3(i + cos(a) * 2.0, g + 25, k + sin(a) * 2.0 - 1.0), 1)
+		D.line(c, "deadwood", f, Vector3(i + cos(a) * 2.0, g + 25, k + sin(a) * 2.0 - 1.0), 1)
 	# The standard, planted behind: the pole broken short of its head on some fields.
 	var hv := c.rint(34, 42)
 	c.fill("timber", i + 5, g - 3, k - 7, i + 6, g + hv, k - 6)
@@ -115,12 +117,12 @@ static func _trophy(c: PoiCanvas, x: float, z: float, old: bool, named: bool) ->
 static func _stakes(c: PoiCanvas, side: float) -> void:
 	for q in 26:
 		var x := (float(q) - 12.5) * 1.1
-		if absf(x) < 1.7 or c.h(q, 8, 2) < 0.22:
+		if absf(x) < 1.7 or x * side > 0.0 and x * side < 8.6 or c.h(q, 8, 2) < 0.22:
 			continue
 		var i := c.vi(x)
 		var k := c.vk(3.2 + sin(x * 0.35) * 1.4 + absf(x) * 0.12)
 		var g := c.ground_at(i, k)
-		c.beam("deadwood", Vector3(i, g - 2, k - 6), Vector3(i, g + 10 - int(c.h(q, 3) * 4.0), k + 5), 2)
+		D.line(c, "deadwood", Vector3(i, g - 2, k - 6), Vector3(i, g + 10 - int(c.h(q, 3) * 4.0), k + 5), 2)
 
 
 static func _wagons(c: PoiCanvas, side: float) -> void:
@@ -140,7 +142,7 @@ static func _siege_tower(c: PoiCanvas, side: float) -> void:
 	for sx: int in [-1, 1]:
 		for sz: int in [-1, 1]:
 			var top := 46 if sx * int(side) > 0 else 30 + int(c.h(sx + 2, sz + 2) * 14.0)
-			c.beam("char" if sx + sz == 0 else "deadwood", Vector3(i + sx * 12, g - 4, k + sz * 11), Vector3(i + sx * 9 + int(side) * 4, g + top, k + sz * 8), 3)
+			D.line(c, "char" if sx + sz == 0 else "deadwood", Vector3(i + sx * 12, g - 4, k + sz * 11), Vector3(i + sx * 9 + int(side) * 4, g + top, k + sz * 8), 3)
 	for f in 3:
 		var y := g + 9 + f * 13
 		var off := int(side) * (y - g) / 11
@@ -178,7 +180,7 @@ static func _heap(c: PoiCanvas, x: float, z: float, old: bool, looted: bool) -> 
 	for q2 in 7:
 		var a := float(q2) * TAU / 7.0
 		c.fill("cloth" if q2 % 2 == 0 else "plank", i + int(cos(a) * 6.0) - 2, g, k + int(sin(a) * 6.0), i + int(cos(a) * 6.0) + 2, g + 4, k + int(sin(a) * 6.0))
-		c.beam("deadwood", Vector3(i + cos(a) * 3.0, g + 2, k + sin(a) * 3.0), Vector3(i + cos(a) * 9.0, g + 9 + q2 % 3, k + sin(a) * 9.0), 1)
+		D.line(c, "deadwood", Vector3(i + cos(a) * 3.0, g + 2, k + sin(a) * 3.0), Vector3(i + cos(a) * 9.0, g + 9 + q2 % 3, k + sin(a) * 9.0), 1)
 	c.take(x, z, 1.1, 1.1)
 
 
@@ -202,5 +204,5 @@ static func _barrow(c: PoiCanvas, x: float, z: float, gone: bool, fresh: bool) -
 	c.fill("timber", i + 4, g + 3, k, i + 6, g + 3, k)
 	c.fill("canvas", i - 4, g + 4, k - 2, i - 1, g + 7, k + 1)
 	c.fill("canvas" if fresh else "hide", i, g + 4, k - 2, i + 3, g + 6, k + 1)
-	c.beam("iron", Vector3(i, g + 6, k), Vector3(i + 5, g + 10, k - 2), 1)
+	D.line(c, "iron", Vector3(i, g + 6, k), Vector3(i + 5, g + 10, k - 2), 1)
 	c.take(x, z, 1.4, 0.8)

@@ -93,10 +93,10 @@ static func _knuckle(c: PoiCanvas, at: Vector2, side: float, gore: String) -> vo
 	var i := c.vi(at.x)
 	var k := c.vk(at.y)
 	var g := c.ground_at(i, k)
-	var y := float(g) + 8.0
+	var y := float(g) + 9.0
 	c.vol.fill_taper(Vector3(i - side * 14.0, y - 3.0, k), Vector3(i, y, k), 3.2, 3.6, PackedInt32Array([c.shade("bone", 1)]), 1, false)
 	for e: int in [-1, 1]:
-		c.vol.fill_blob(Vector3(i + side * 1.0, y + 0.5, k + e * 3.6), Vector3(4.2, 5.2, 4.2), PackedInt32Array([c.shade("bone", 2)]), 0.0, 1, false)
+		c.vol.fill_blob(Vector3(i + side * 1.0, y + 0.5, k + e * 4.0), Vector3(5.0, 6.2, 4.6), PackedInt32Array([c.shade("bone", 2)]), 0.0, 1, false)
 	c.vol.fill_blob(Vector3(i + side * 4.6, y + 0.5, k), Vector3(1.6, 5.0, 1.0), PackedInt32Array([0]), 0.0, 1, false)
 	c.fill("rubble", i - 4, g - 2, k - 4, i + 3, g + 3, k + 4)
 	if gore == "full":
@@ -121,10 +121,10 @@ static func _headstone(c: PoiCanvas, x: float, z: float, spec: Dictionary) -> vo
 	var lean := c.rint(-4, 4)
 	for t in range(-6, n, 4):
 		var u := maxf(float(t) / float(n), 0.0)
-		var w := int(lerpf(8.0, 4.0, u * u))
+		var w := int(lerpf(9.0, 4.0, u * u))
 		var off := int(float(lean) * u)
-		c.fill_id(c.shade("stone", t / 12, 3), i - w / 2 - 1, g + t, k - w + off, i + w / 2, g + t + 3, k + w - 1 + off)
-	c.fill("stone2", i - 5, g + 13, k - 8, i + 4, g + 14, k + 7)
+		c.fill_id(c.shade("stone", t / 12, 3), i - w + off - (2 if t > n / 2 else 0), g + t, k - w / 2 - 1, i + w - 1 + off, g + t + 3, k + w / 2)
+	c.fill("stone2", i - 9, g + 13, k - 5, i + 8, g + 14, k + 4)
 
 
 ## The giant's sword, its point in his breast: the hilt a beam, the blade a door's breadth, eaten by rust.
@@ -159,7 +159,7 @@ static func _ribs(c: PoiCanvas, side: float, ln: float, z: float, broad: float) 
 				var p := Vector3(x + float(t) * 0.03 * side, 0.3 + sin(a) * 3.9, z + e * (broad * 0.8) * cos(a))
 				var v := Vector3(c.vi(p.x), c.ground_m(x, z + e * (broad + 0.6)) + int(p.y * 8.0), c.vk(p.z))
 				if t > 0:
-					c.beam(role, last, v, 2)
+					D.line(c, role, last, v, 2)
 				last = v
 
 

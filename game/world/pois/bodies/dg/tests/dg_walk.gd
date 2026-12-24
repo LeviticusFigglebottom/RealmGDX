@@ -6,6 +6,7 @@ extends RefCounted
 const CELL := 2                 # voxels
 const TALL := 14
 const STEP := 1
+const HOP := 7                 # ... and pulls himself up from a jump (RigActor.WALL_STEP: a metre), to get out of where he fell
 
 var c: PoiCanvas
 var land := PackedInt32Array()
@@ -101,6 +102,13 @@ func reach() -> Array:
 			if not home.has(f):
 				home[f] = true
 				bq.append(f)
+		# Whoever stands lower beside it gets up here from a jump.
+		for d2: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2)]:
+			for down in range(1, HOP + 1):
+				var l := Vector3i(e.x + d2.x, e.y - down, e.z + d2.y)
+				if seen.has(l) and not home.has(l):
+					home[l] = true
+					bq.append(l)
 	var held: Array = []
 	for g: Vector3i in seen:
 		if not home.has(g):

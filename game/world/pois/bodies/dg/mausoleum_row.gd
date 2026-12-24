@@ -7,6 +7,7 @@ extends RefCounted
 
 const D := preload("res://world/pois/bodies/dg/dg_draw_a.gd")
 const LANE := 2.0               # half the street
+const OPEN_Z := -9.0            # the house one can enter
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
@@ -15,37 +16,37 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var clean := D.used(spec, "read")
 	var side := 1.0 if c.r01() < 0.5 else -1.0
 	var per := c.rint(3, 4)
-	var step := 27.0 / float(per)
+	var step := 8.0 if per == 3 else 6.5
 	_street(c)
-	var open_at := c.rint(0, per - 2)
+	var open_at := per - 1                                  # the house by the end of the street stands open
 	for s: float in [-1.0, 1.0]:
 		for q in per:
-			var z := 13.2 - (float(q) + 0.5) * step + 0.6
-			var w := minf(c.rrange(4.0, 5.2), step - 2.2)
-			var dp := c.rrange(4.0, 4.9)
-			var hv := c.rrange(2.9, 3.7)
+			var z := OPEN_Z + float(per - 1 - q) * step
+			var w := snappedf(minf(c.rrange(4.0, 5.2), step - 2.2), 1.0)      # on the grid of the body that stands far off
+			var dp := snappedf(c.rrange(4.0, 4.9), 0.5) if not (s == side and q == open_at) else 5.0
+			var hv := 3.0 if c.r01() < 0.5 else 3.5
 			var is_open := s == side and q == open_at
 			var ajar := is_open or c.h(q, int(s) + 2, 41) < 0.25
 			var fallen := not is_open and c.h(q, int(s) + 2, 42) < 0.08 + D.wear(spec) * 0.28
 			var kind := int(c.h(q, int(s) + 2, 43) * 4.0)
-			_tomb(c, Vector2(s * (LANE + 1.1), z), s, w, dp, hv, kind, ajar, is_open, fallen, robbed, clean and is_open)
+			_tomb(c, Vector2(s * (LANE + 1.0), snappedf(z, 0.5)), s, w, dp, hv, kind, ajar, is_open, fallen, robbed, clean and is_open)
 			if q < per - 1:
-				_tree(c, s * (LANE + 2.4), z - step * 0.5, c.rrange(5.0, 7.2))
+				_tree(c, s * (LANE + 2.4), z - step * 0.5, c.rrange(6.2, 8.2))
 	_great(c, tended)
 	for s2: float in [-1.0, 1.0]:
-		for z2: float in [9.4, 0.4, -8.6]:
+		for z2: float in [OPEN_Z + step * 0.5, OPEN_Z + step * 1.5, OPEN_Z + step * 2.45]:
 			_lamp(c, s2 * (LANE + 0.35), z2, tended)
 	# The plot of those who had no house: small stones, and one place left bare between them.
 	var pz := 15.6
 	for q2 in 4:
 		D.grave(c, side * (5.6 + float(q2) * 1.5), pz + 0.6, false, 1)
-	var oz := 13.2 - (float(open_at) + 0.5) * step + 0.6
+	var oz := OPEN_Z
 	D.crows(c, 0.0, -15.5, 2, 1.8)
 	D.weather(c, spec, 0.5)
 	D.hook(c, "act:respects", 0.0, -11.0, 0.0, PI)
 	D.hook(c, "act:read", side * (LANE + 0.4), oz + 1.5, 0.0, PI * 0.5 * side)
-	D.hook(c, "act:rob", side * (LANE + 2.9), oz, 0.375, PI * 0.5 * side)
-	D.hook(c, "inside", side * (LANE + 2.9), oz, 0.375)
+	D.hook(c, "act:rob", side * (LANE + 2.6), oz, 0.375, PI * 0.5 * side)
+	D.hook(c, "inside", side * (LANE + 2.6), oz, 0.375)
 	D.hook(c, "way", side * (LANE - 0.4), oz)
 	D.hook(c, "way", side * (LANE + 1.4), oz, 0.375)
 	D.hook(c, "dig", side * 3.9, pz + 0.2)
@@ -57,15 +58,15 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 static func _street(c: PoiCanvas) -> void:
 	for q in 24:
 		for p in 3:
-			if c.h(q, p, 51) < 0.12:
+			if c.h(q, p, 51) < 0.07:
 				continue
 			var i := c.cx - 18 + p * 12
 			var k := c.vk(-11.4) + q * 10
 			if k + 9 > c.sz - 8:
 				continue
 			var g := c.ground_at(i + 6, k + 5)
-			c.fill_id(c.shade("stone", q, p, 5), i, g - 4, k, i + 10, g - 1, k + 8)
-			c.fill_id(c.shade("stone", q, p, 5), i, g, k, i + 10, g, k + 8)
+			c.fill_id(c.shade("stone", q / 3, p / 2, 5), i, g - 4, k, i + 10, g - 1, k + 8)
+			c.fill_id(c.shade("stone", q / 3, p / 2, 5), i, g, k, i + 10, g, k + 8)
 			for a in range(i, i + 11):
 				for b in range(k, k + 9):
 					c.raise(a, b, g + 1)
@@ -112,24 +113,24 @@ static func _roof(c: PoiCanvas, x0: float, z0: float, x1: float, z1: float, y: f
 	var hd := (x1 - x0) * 0.5
 	match kind:
 		0:      # a pediment: the ridge runs back from the street
-			var n := int(hw / 0.375)
+			var n := int(hw / 0.5)
 			for t in n:
-				var r := hw + 0.25 - float(t) * 0.375
-				D.box(c, "stone", x0 - 0.25, y + float(t) * 0.25, cz - r, x1 + 0.25, y + float(t + 1) * 0.25, cz + r)
+				var r := hw + 0.25 - float(t) * 0.5
+				D.box(c, "stone", x0 - 0.25, y + float(t) * 0.375, cz - r, x1 + 0.25, y + float(t + 1) * 0.375, cz + r)
 			var fx := x0 - 0.375 if s > 0.0 else x1 + 0.25
 			D.box(c, "stone2", fx, y + 0.375, cz - 0.375, fx + 0.125, y + 0.875, cz + 0.375)
 		1:      # a dome on a drum, in quarter-metre rings
 			var r2 := minf(hw, hd)
 			D.box(c, "stone", cx - r2, y, cz - r2, cx + r2, y + 0.25, cz + r2)
-			for t2 in 9:
-				var u := float(t2) / 9.0
-				c.vol.fill_cone(Vector3(c.vi(cx), c.vy(y + 0.25 + float(t2) * 0.25), c.vk(cz)), 2.0, r2 * 8.0 * sqrt(1.0 - u * u), r2 * 8.0 * sqrt(1.0 - u * u), PackedInt32Array([c.shade("stone2", t2 / 3)]), 0.0, 1, false)
-			D.box(c, "iron", cx, y + 2.25, cz, cx + 0.125, y + 3.25, cz + 0.125)
-			D.box(c, "iron", cx, y + 2.75, cz - 0.25, cx + 0.125, y + 2.875, cz + 0.375)
+			for t2 in 5:
+				var u := float(t2) / 5.0
+				c.vol.fill_cone(Vector3(c.vi(cx), c.vy(y + 0.25 + float(t2) * 0.5), c.vk(cz)), 4.0, r2 * 8.0 * sqrt(1.0 - u * u), r2 * 8.0 * sqrt(1.0 - u * u), PackedInt32Array([c.shade("stone2", 1)]), 0.0, 1, false)
+			D.box(c, "iron", cx, y + 2.6, cz, cx + 0.125, y + 3.75, cz + 0.125)
+			D.box(c, "iron", cx, y + 3.25, cz - 0.25, cx + 0.125, y + 3.375, cz + 0.375)
 		2:      # a steep pyramid
-			for t3 in 11:
-				var f := 1.0 - float(t3) / 11.0
-				D.box(c, "stone", cx - hd * f, y + float(t3) * 0.25, cz - hw * f, cx + hd * f, y + float(t3 + 1) * 0.25, cz + hw * f)
+			for t3 in 6:
+				var f := 1.0 - float(t3) / 6.0
+				D.box(c, "stone", cx - hd * f, y + float(t3) * 0.5, cz - hw * f, cx + hd * f, y + float(t3 + 1) * 0.5, cz + hw * f)
 		_:      # steps, and an obelisk on them
 			for t4 in 3:
 				var f2 := 1.0 - float(t4 + 1) * 0.22
@@ -199,11 +200,11 @@ static func _great(c: PoiCanvas, tended: bool) -> void:
 			D.box(c, "stone2", x - 0.125, 0.25, -13.5, x + 0.875, 0.625, -12.55)
 			D.box(c, "stone2", x - 0.125, 4.25, -13.5, x + 0.875, 4.5, -12.55)
 		D.box(c, "stone2", -3.9, 4.5, -18.9, 3.9, 5.0, -12.4)
-		for t in 10:
-			D.box(c, "stone", -3.9 + float(t) * 0.375, 5.0 + float(t) * 0.25, -18.9, 3.9 - float(t) * 0.375, 5.25 + float(t) * 0.25, -12.4)
+		for t in 7:
+			D.box(c, "stone", -3.9 + float(t) * 0.5, 5.0 + float(t) * 0.375, -18.9, 3.9 - float(t) * 0.5, 5.375 + float(t) * 0.375, -12.4)
 		D.box(c, "stone2", -0.75, 5.375, -12.375, 0.75, 6.375, -12.25)
 		# A winged stone on the gable, one wing gone.
-		D.box(c, "stone2", -0.25, 7.5, -12.9, 0.25, 8.75, -12.5)
+		D.box(c, "stone2", -0.25, 7.3, -12.9, 0.25, 8.75, -12.5)
 		D.box(c, "stone2", -0.125, 8.75, -12.9, 0.25, 9.125, -12.5)
 		for w in 6:
 			D.box(c, "stone2", 0.25 + float(w) * 0.125, 8.0 + float(w) * 0.125, -12.8, 0.375 + float(w) * 0.125, 8.75 + float(w) * 0.125, -12.625)
@@ -234,14 +235,11 @@ static func _tree(c: PoiCanvas, x: float, z: float, hv: float) -> void:
 	var k := c.vk(z)
 	var g := c.ground_at(i, k)
 	c.fill("bark", i - 1, g - 3, k - 1, i, g + 7, k)
-	var n := int(hv * 2.0)
-	for t in range(1, n):
+	var n := int(hv)
+	for t in n:                                             # clumps a metre high, widest a third of the way up
 		var u := float(t) / float(n)
-		var r := int(clampf(sin(minf(u * 2.2 + 0.35, PI - 0.05)) * 6.0, 1.0, 6.0))
-		if u > 0.5:
-			r = int(lerpf(6.0, 1.0, (u - 0.5) * 2.0))
-		c.fill_id(c.shade("leaf", t / 3, i), i - r - 1, g + t * 4, k - r + 1, i + r, g + t * 4 + 3, k + r - 2)
-		c.fill_id(c.shade("leaf", t / 3, i), i - r + 1, g + t * 4, k - r - 1, i + r - 2, g + t * 4 + 3, k + r)
+		var r := [5, 6, 6, 5, 4, 4, 3, 2, 1][mini(int(u * 9.0), 8)] as int
+		c.fill_id(c.shade("leaf", t / 3, i), i - r, g + 4 + t * 8, k - r, i + r - 1, g + 11 + t * 8, k + r - 1)
 	c.take(x, z, 0.8, 0.8)
 
 

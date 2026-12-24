@@ -16,7 +16,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var robbed := D.used(spec, "robbed")
 	var plan := c.rint(0, 2)
 	var r := c.rrange(10.2, 12.2) if plan != 1 else c.rrange(9.2, 10.4)
-	var hv := r * c.rrange(0.36, 0.42)
+	var hv := r * c.rrange(0.35, 0.40)
 	var side := 1.0 if c.r01() < 0.5 else -1.0
 	var sunk := c.rrange(0.5, 1.4) if D.wear(spec) > 0.6 else 0.0
 	var zf := FOOT
@@ -37,7 +37,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		if z > z0 and absf(x) < 0.75:
 			return 0.0
 		return y if y > 0.06 else 0.0
-	var up := PackedVector2Array([Vector2(side * 2.2, zf + 1.6), Vector2(side * 6.4, zf - 2.6), Vector2(side * 5.6, mc.y + 1.0), Vector2(side * 1.0, mc.y - 0.2)])
+	var up := PackedVector2Array([Vector2(side * 2.2, zf + 1.6), Vector2(side * 6.6, zf - 2.4), Vector2(side * 7.0, mc.y + 1.5), Vector2(side * 4.2, mc.y - 2.4), Vector2(side * 0.9, mc.y - 1.2)])
 	D.land(c, Rect2(-c.half.x, -c.half.y, c.half.x * 2.0, c.half.y * 2.0), rule, "ground", "soil", "", [], 4, 2, func(x: float, z: float) -> bool: return D.near_way(up, Vector2(x, z)) < 0.8)
 	_kerb(c, mc, r, plan, z0, D.wear(spec))
 	if plan == 1:
@@ -61,7 +61,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		c.fill("timber", c.vi(heap.x) - 1, hg + 17, c.vk(heap.y), c.vi(heap.x) + 1, hg + 17, c.vk(heap.y))
 	# The worn way up, round the flank and over the shoulder to the crown.
 	D.trail(c, up, 0.9)
-	D.tufts(c, mc.x, mc.y, r * 1.05, 90, "ground", 3)
+	D.tufts(c, mc.x, mc.y, r * 1.05, 90, "ground", 3, up)
 	_crown(c, mc, spec)
 	var gp := Vector2(side * 1.9, zf + 1.5)
 	guardian(c, gp.x, gp.y, c.rrange(2.75, 3.3), D.used(spec, "read"))
@@ -78,7 +78,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	D.hook(c, "act:read", gp.x + side * 1.2, gp.y + 2.9, 0.0, PI)
 	D.hook(c, "act:rob", 0.0, z0 + 1.6, 0.0, PI)
 	D.hook(c, "dig", 0.0, z0 + 1.6)
-	D.hook(c, "view", side * 1.0, mc.y - 0.2)
+	D.hook(c, "view", side * 0.9, mc.y - 1.2)
 	D.crows(c, mc.x, mc.y - 0.6, 2, 1.5)
 
 
@@ -167,7 +167,7 @@ static func _crown(c: PoiCanvas, mc: Vector2, spec: Dictionary) -> void:
 		for q2 in 5:
 			var a2 := float(q2) * TAU / 5.0 + 0.4
 			var tip := Vector3(i + cos(a2) * 6.0, g + 27 + c.rint(-3, 4), k + sin(a2) * 6.0)
-			c.beam("deadwood", Vector3(i, g + 5, k), tip, 1)
+			D.line(c, "deadwood", Vector3(i, g + 5, k), tip, 1)
 			if tended or c.r01() < 0.5:
 				_strip(c, tip, 5 if tended else 3, "cloth" if q2 % 2 == 0 else "canvas")
 	else:

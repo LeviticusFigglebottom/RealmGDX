@@ -117,7 +117,7 @@ static func _awning(c: PoiCanvas, at: Vector2) -> void:
 		var y := int(lerpf(tops[0].y, tops[2].y, u))
 		for h in range(int(tops[0].x), int(tops[1].x) + 1, 4):
 			var sag := int(sin(float(h - int(tops[0].x)) / (tops[1].x - tops[0].x) * PI) * 2.0)
-			c.fill_id(c.shade("canvas", (h + 400) / 12), h, y - sag, k2, mini(h + 3, int(tops[1].x)), y - sag, k2)
+			c.fill_id(c.shade("canvas", (h + 400) / 12), h, y - sag - 1, k2, mini(h + 3, int(tops[1].x)), y - sag, k2)
 	c.fill("cloth", int(tops[2].x), int(tops[2].y) - 8, int(tops[2].z) + 1, int(tops[2].x), int(tops[2].y), int(tops[2].z) + 3)
 
 
@@ -130,21 +130,21 @@ static func _idol(c: PoiCanvas, x: float, z: float, hv: float, q: int, clean: bo
 	var lean := c.rint(-3, 3)
 	var fork := int(float(n) * 0.42)
 	for s: int in [-1, 1]:
-		c.beam("deadwood", Vector3(i + s * 4, g - 3, k), Vector3(i, g + fork, k), 2)
+		D.line(c, "bark", Vector3(i + s * 4, g - 3, k), Vector3(i, g + fork, k), 2)
 	var pts := Vector3(i + lean, g + n - 7, k)
-	c.beam("deadwood", Vector3(i - 1, g + fork - 1, k), pts, 3)
+	D.line(c, "bark", Vector3(i - 1, g + fork - 1, k), pts, 3)
 	var hx := int(pts.x)
 	var hy := int(pts.y)
-	c.fill("deadwood", hx - 1, hy, k - 1, hx + 3, hy + 7, k + 3)
-	c.fill("bark", hx - 1, hy + 8, k, hx + 2, hy + 8, k + 2)
-	var eye := "bone" if clean else "dark"
-	c.fill(eye, hx, hy + 5, k + 4, hx, hy + 5, k + 4)
-	c.fill(eye, hx + 2, hy + 5, k + 4, hx + 2, hy + 5, k + 4)
-	c.fill("dark", hx, hy + 2, k + 4, hx + 2, hy + 2, k + 4)
+	c.fill("bark", hx, hy, k, hx + 2, hy + 8, k + 2)
+	c.fill("bark", hx + 1, hy + 9, k, hx + 1, hy + 11, k + 1)
+	var eye := "bone" if clean else "deadwood"
+	c.fill(eye, hx, hy + 5, k + 3, hx, hy + 5, k + 3)
+	c.fill(eye, hx + 2, hy + 5, k + 3, hx + 2, hy + 5, k + 3)
+	c.fill("dark", hx, hy + 2, k + 3, hx + 2, hy + 2, k + 3)
 	if q % 2 == 0:
-		c.beam("deadwood", Vector3(i + lean * 0.6, g + fork + 5, k + 1), Vector3(i + lean * 0.6 + 7, g + fork + 9, k + 1), 1)
+		D.line(c, "bark", Vector3(i + lean * 0.6, g + fork + 5, k + 1), Vector3(i + lean * 0.6 + 7, g + fork + 9, k + 1), 1)
 	else:
-		c.fill("deadwood", i, g + fork + 1, k + 2, i, g + fork + 1, k + 4)
+		c.fill("bark", i, g + fork + 1, k + 2, i, g + fork + 1, k + 4)
 	c.take(x, z, 0.6, 0.4)
 
 

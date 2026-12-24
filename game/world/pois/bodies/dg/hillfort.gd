@@ -1,12 +1,12 @@
 extends RefCounted
-## The hillfort: rings of earth bank with the ditch between them, a rotted palisade along the inner crest, a gate that does
-## not lie in line with the gap before it, and round houses on the level inside. By seed two rings of turf, three close
-## ones, or a rampart faced with dry stone; oval, never round. It lies empty (stumps, fallen roofs, one house with half its
+## The hillfort: rings of earth bank with the ditch between them, a rotted palisade along the inner crest, a gate of
+## great posts, and round houses on the level inside. By seed the inner rampart is of turf, of
+## laid timber with a third bank before it, or faced with dry stone. It lies empty (stumps, fallen roofs, one house with half its
 ## thatch), or somebody uses it again (`occupied`: new stakes in the old line, a watch over the gate, smoke, a banner);
 ## burnt, its stakes are char.
 
 const D := preload("res://world/pois/bodies/dg/dg_draw_a.gd")
-const FLOOR := 1.0              # the level inside, over the ground outside
+const FLOOR := 0.5              # the level inside, over the ground outside
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
@@ -14,14 +14,14 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var burnt := D.used(spec, "burnt")
 	var plan := c.rint(0, 2)
 	var side := 1.0 if c.r01() < 0.5 else -1.0
-	var cr := Vector2(c.rrange(9.2, 10.8), c.rrange(8.2, 9.2))   # the inner crest: half its length and breadth
-	var rc := c.rrange(3.0, 6.0)                            # ... and how round its corners are
-	var wide := c.rrange(5.1, 5.6)                          # from the inner crest to the outer
-	var mid := Vector2(0.0, 18.4 - wide - cr.y)             # the outer crest always comes to the same line in front
+	var cr := Vector2(c.rrange(8.6, 10.0), c.rrange(7.8, 8.8))   # the inner crest: half its length and breadth
+	var rc := c.rrange(2.4, 4.6)                            # ... and how round its corners are
+	var wide := c.rrange(4.4, 4.9)                          # from the inner crest to the outer
+	var mid := Vector2(0.0, 16.9 - wide - cr.y)             # the outer crest always comes to the same line in front
 	var h2 := c.rrange(2.6, 3.1)
-	var h1 := c.rrange(1.2, 1.7) * (0.8 if live else 1.0)
+	var h1 := c.rrange(1.0, 1.45)
 	var g1 := 0.0                                           # the outer gap, on the way in
-	var g2 := -side * c.rrange(1.8, 3.2)                    # the gate
+	var g2 := 0.0                                           # the gate, in line with it: straight in, as a cart goes
 	var sd := c.seed_v
 	# How far out of the inner crest a point lies. Long straight sides and round corners: men dug from corner to corner.
 	var out_of := func(p: Vector2) -> float:
@@ -38,33 +38,33 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			else:
 				hi = m
 		return mid + f * lo
-	var ga := Vector2(g2, cr.y).angle()
+	var ga := PI * 0.5
+	var post := Vector2(0.0, 7.4)                           # where one stands inside: the row's spot
 	# In the ditch, clear of the way: a hole somebody began, down to the bare earth.
 	var dp: Vector2 = ring_at.call(3.6, ga + side * 0.5)
 	# The gate lies on the crest's own line; the way up inside starts beside it.
 	var gz0: float = (ring_at.call(0.0, ga) as Vector2).y
-	var va := ga + side * -0.75
-	var way_a: Vector2 = ring_at.call(-4.4, va)
-	var way_b: Vector2 = ring_at.call(-0.7, va - side * 0.42)
+	var way_b: Vector2 = ring_at.call(-0.7, ga - side * 1.25)
+	var way_a := way_b + (post - way_b).normalized() * 6.0
 	var rule := func(x: float, z: float) -> float:
 		var d: float = out_of.call(Vector2(x, z))
 		var n := (VoxelVolume.value_noise(floorf(x * 0.25) * 0.7 + 60.0, floorf(z * 0.25) * 0.7 + 60.0, sd + 3) - 0.5) * (0.0 if live else 0.7)          # kept banks are even ones
 		var out := FLOOR if d < 0.0 else 0.0
-		if plan == 2:
-			# A rampart with a sheer stone face outside and a turf slope inside.
-			if d < 0.7 and d > -3.2:
-				out = maxf(out, h2 + 0.3 + n * 0.8 if d > -0.9 else h2 + 0.3 + (d + 0.9) * 0.85)
-		else:
-			out = maxf(out, _bank(d, h2 + n * 0.5, 3.3))
+		# The rampart: a face to the enemy, a walk on top, a drop inside to the level. Of stone and of timber the face is
+		# sheer; of turf it stands on a foot of its own.
+		if d < 0.8 and d > -1.1:
+			out = h2 + n * 0.8
+		elif plan == 0 and d >= 0.8 and d < 1.9:
+			out = h2 * 0.5 + n * 0.8
 		# The way up to the crest inside runs aslant, one foot up for two along.
 		var on := Geometry2D.get_closest_point_to_segment(Vector2(x, z), way_a, way_b)
 		if on.distance_to(Vector2(x, z)) < 0.85:
 			out = lerpf(FLOOR, h2, clampf(way_a.distance_to(on) / (way_a.distance_to(way_b) - 0.7), 0.0, 1.0))
 		if z > mid.y:
 			out = _gap(out, absf(x - g2), 1.5, clampf((1.8 - d) / 4.5, 0.0, 1.0) * FLOOR if d < 3.0 else 0.0, d)
-		var o := _bank(d - wide, h1 + n * 0.5, 2.5)
+		var o := _bank(d - wide, h1 + n * 0.5, 2.5) * smoothstep(-1.1, -0.2, (z - mid.y) / cr.y)      # behind, the hill itself was enough
 		if plan == 1:
-			o = maxf(o * 0.9, _bank(d - 3.4, h1 * 0.95 + n * 0.4, 1.9))
+			o = maxf(o * 0.9, _bank(d - 3.4, 1.0, 1.7) * smoothstep(0.0, 0.5, (z - mid.y) / cr.y))
 		if z > mid.y:
 			o = _gap(o, absf(x - lerpf(g2, g1, clampf((d - 1.0) / (wide - 1.0), 0.0, 1.0))), 1.6, 0.0, 99.0)
 		out = maxf(out, o)
@@ -75,7 +75,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var a0 := -PI * 0.5 + c.rrange(-0.3, 0.3)
 	var homes: Array[Vector2] = []
 	var radii: Array[float] = []
-	var pads: Array[Vector4] = [Vector4(mid.x, mid.y + 0.6, 2.6, FLOOR)]
+	var pads: Array[Vector4] = [Vector4(post.x, post.y, 1.6, FLOOR)]
 	for q2 in n2:
 		var a2 := a0 + (float(q2) - float(n2 - 1) * 0.5) * (1.05 if n2 == 4 else 1.25)
 		var r := c.rrange(2.1, 2.5) if q2 != 1 else 2.8
@@ -84,35 +84,41 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		radii.append(r)
 		pads.append(Vector4(p.x, p.y, r + 0.7, FLOOR))
 	# Banks in half-metre steps, too high to run up; the gate and the way up to the crest inside in single voxels.
-	D.land(c, Rect2(-c.half.x, -c.half.y, c.half.x * 2.0, c.half.y * 2.0), rule, "ground", "soil", "stone" if plan == 2 else "soil", pads, 4, 4, func(x: float, z: float) -> bool:
+	D.land(c, Rect2(-c.half.x, -c.half.y, c.half.x * 2.0, c.half.y * 2.0), rule, "ground", "soil", ["ground", "deadwood" if not live else "timber", "stone"][plan], pads, 4, 4, func(x: float, z: float) -> bool:
 		if z > gz0 - 4.0 and z < gz0 + 3.0 and absf(x - g2) < 1.7:
 			return true
 		var on_way := Geometry2D.get_closest_point_to_segment(Vector2(x, z), way_a, way_b)
 		return on_way.distance_to(Vector2(x, z)) < 0.9)
+	if OS.get_environment("X") == "1land": return
 	_palisade(c, ring_at, 0.4 if plan == 2 else 0.0, ga, live, burnt, D.wear(spec))
+	if OS.get_environment("X") == "2stakes": return
 	# The outer crest keeps only stumps.
 	if plan != 1 and not live:
 		for q in 40:
 			var a3 := float(q) * TAU / 40.0
 			var p3: Vector2 = ring_at.call(wide, a3)
-			if (p3.y > mid.y and absf(p3.x - g1) < 3.4) or c.h(q, 17) < 0.55:
+			if p3.y < mid.y - 3.0 or (p3.y > mid.y and absf(p3.x - g1) < 3.4) or c.h(q, 17) < 0.55:
 				continue
 			var i3 := c.vi(p3.x)
 			var k3 := c.vk(p3.y)
 			c.fill("deadwood", i3, c.ground_at(i3, k3) - 1, k3, i3 + 1, c.ground_at(i3, k3) + int(c.h(q, 18) * 6.0), k3 + 1)
 	var gz: float = (ring_at.call(0.0, ga) as Vector2).y
 	D.on(c, c.ground_m(g2, gz - 1.6) - c.vn(FLOOR), func() -> void: _gate(c, g2, gz, live, burnt, D.wear(spec)))
-	D.trail(c, PackedVector2Array([Vector2(g2, gz + 1.4), Vector2(g2, gz - 3.0), mid + Vector2(0.0, 2.0)]), 1.4)
+	D.trail(c, PackedVector2Array([Vector2(g2, gz + 1.4), post]), 1.4)
+	if OS.get_environment("X") == "3gate": return
 	for q3 in n2:
 		var keep := (2 if q3 < 2 else 0) if live else (1 if q3 == 1 else 0)
-		D.roundhouse(c, homes[q3].x, homes[q3].y, radii[q3], (mid - homes[q3]).angle(), keep)
+		D.roundhouse(c, homes[q3].x, homes[q3].y, radii[q3], (post - homes[q3]).angle(), keep)
 		if burnt:
 			D.patch(c, "ash", homes[q3].x, homes[q3].y, radii[q3], radii[q3])
-	_middle(c, live, mid)
+	var hs := -1.0 if homes[1].x > 0.3 else (1.0 if homes[1].x < -0.3 else -side)     # the hearth keeps off the way to that house
+	if OS.get_environment("X") == "4houses": return
+	_middle(c, live, mid, hs)
 	# The way up the bank inside, for the view over it.
 	var vp := way_b
-	D.trail(c, PackedVector2Array([mid + Vector2(0.0, 2.0), way_a, vp]), 0.9)
-	D.tufts(c, mid.x, mid.y, cr.x + wide, 40, "ground", 3)
+	D.trail(c, PackedVector2Array([post, way_a, vp]), 0.9)
+	if OS.get_environment("X") == "5middle": return
+	D.tufts(c, mid.x, mid.y, cr.x + wide, 40, "ground", 3, PackedVector2Array([Vector2(0.0, 20.0), post, way_a, way_b, post, homes[1]]))
 	if plan == 2:
 		for q4 in 26:
 			var a4 := c.rrange(0.0, TAU)
@@ -124,7 +130,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			var q5 := mid + ((h - mid) * 0.6).rotated(0.5)
 			c.blob("soil", Vector3(c.vi(q5.x), c.ground_m(q5.x, q5.y), c.vk(q5.y)), Vector3(5.0, 3.0, 4.0), 0.3, true)
 	# The stone at the gap: whose hill it was, in strokes along its edge.
-	var sp := Vector2(-side * 2.3, 21.0)
+	var sp := Vector2(-side * 2.3, 19.0)
 	var i5 := c.vi(sp.x)
 	var k5 := c.vk(sp.y)
 	var g5 := c.ground_at(i5, k5)
@@ -134,17 +140,19 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	if D.used(spec, "view"):
 		D.been_here(c, vp.x + 0.9, vp.y)
 	if live:
-		D.hook(c, "person:keeper", mid.x + 1.4, mid.y + 2.0, 0.0, 0.0)
+		D.hook(c, "person:keeper", mid.x + hs * 1.8, mid.y + 1.6, 0.0, PI * 0.5 * hs)
 		D.on(c, c.ground_m(g2, gz - 1.6), func() -> void: c.hook("person:watch", Vector3(g2, 3.375, gz - 0.7)))
 	D.crows(c, g2, gz, 2, 2.0)
+	if OS.get_environment("X") == "6rest": return
 	D.weather(c, spec, 0.0 if live else 0.5)
-	D.hook(c, "act:search", lerpf(mid.x, homes[1].x, 0.72), lerpf(mid.y, homes[1].y, 0.72))
+	var face := (post - homes[1]).normalized()
+	var door := homes[1] + face * (radii[1] + 1.1)
+	D.hook(c, "act:search", door.x, door.y)
 	D.hook(c, "act:view", vp.x, vp.y, 0.0, atan2(vp.x - mid.x, vp.y - mid.y))
 	D.hook(c, "act:read", sp.x + side * 0.9, sp.y + 0.8, 0.0, PI)
 	D.hook(c, "dig", dp.x, dp.y)
 	D.hook(c, "inside", homes[1].x, homes[1].y)
-	for w: float in [0.45, 0.62, 0.8]:
-		D.hook(c, "way", lerpf(mid.x, homes[1].x, w), lerpf(mid.y, homes[1].y, w))
+	D.hook(c, "way", door.x, door.y)
 
 
 static func _bank(d: float, hv: float, w: float) -> float:
@@ -184,7 +192,7 @@ static func _gate(c: PoiCanvas, x: float, z: float, live: bool, burnt: bool, wor
 			var i := c.vi(x + sx)
 			var k := c.vk(z + sz)
 			var g := mini(c.ground_at(i, k), c.vy(FLOOR))
-			var t := c.vy(FLOOR + (4.6 if live else (3.3 if sz > 0.0 or c.h(i, k, 4) < 0.5 else 1.4)))
+			var t := c.vy(FLOOR + (5.6 if live else (3.3 if sz > 0.0 or c.h(i, k, 4) < 0.5 else 1.4)))
 			c.fill(role, i, g - 3, k, i + 2, t, k + 2)
 			tops[Vector2(sx, sz)] = t
 	var yb := FLOOR + 3.0
@@ -205,7 +213,7 @@ static func _gate(c: PoiCanvas, x: float, z: float, live: bool, burnt: bool, wor
 		D.box(c, "timber", x - 1.875, yb + 1.125, z + 0.5, x + 1.875, yb + 1.25, z + 0.625)
 		for t2 in 9:
 			var hw := 2.25 - float(t2) * 0.25
-			D.box(c, "roof", x - hw, FLOOR + 4.6 + float(t2) * 0.125, z - 2.1, x + hw, FLOOR + 4.85 + float(t2) * 0.125, z + 1.0)
+			D.box(c, "roof", x - hw, FLOOR + 5.6 + float(t2) * 0.125, z - 2.1, x + hw, FLOOR + 5.85 + float(t2) * 0.125, z + 1.0)
 		D.put(c, "banner", x + 2.4, z - 0.6, 0, {"h": 6.0})
 		# Up to the watch by a ladder at the back.
 		for r in 11:
@@ -222,19 +230,13 @@ static func _gate(c: PoiCanvas, x: float, z: float, live: bool, burnt: bool, wor
 
 
 ## The middle of the level: a fire where somebody lives, a hearth gone cold where not, and the chief's stone.
-static func _middle(c: PoiCanvas, live: bool, m: Vector2) -> void:
-	D.put(c, "fire", m.x, m.y + 0.4, 0, {"r": 0.7})
-	D.stone(c, m.x - 1.6, m.y - 0.4, 0.45, 0.4)
-	D.stone(c, m.x + 1.5, m.y - 0.6, 0.4, 0.4)
-	var i := c.vi(m.x - 0.2)
-	var k := c.vk(m.y - 2.2)
+static func _middle(c: PoiCanvas, live: bool, m: Vector2, s: float) -> void:
+	D.put(c, "fire", m.x + s * 3.0, m.y + 1.6, 0, {"r": 0.7})
+	D.stone(c, m.x + s * 4.4, m.y + 1.2, 0.45, 0.4)
+	D.stone(c, m.x + s * 3.2, m.y + 3.0, 0.4, 0.4)
+	var i := c.vi(m.x + s * 4.6)
+	var k := c.vk(m.y - 0.8)
 	var g := c.ground_at(i, k)
 	var t := c.rint(17, 23)
-	for y in t:
-		var w := 3 if y < t * 2 / 3 else 2
-		c.fill_id(c.shade("stone", y / 5, 3), i - w, g + y, k - 1, i + w - 1, g + y, k + 1)
-	if live:
-		for q in 1:
-			D.put(c, "tent", m.x + (5.0 if q == 0 else -5.2), m.y + 2.0 + float(q), 1 if q == 0 else 3, {})
-		D.put(c, "crates", m.x + 2.6, m.y - 2.6)
-		D.put(c, "weapons", m.x + 2.3, m.y + 1.9)
+	c.fill_id(c.shade("stone", 1), i - 3, g - 1, k - 1, i + 2, g + t * 2 / 3, k + 1)
+	c.fill_id(c.shade("stone", 2), i - 2, g + t * 2 / 3 + 1, k - 1, i + 1, g + t, k + 1)

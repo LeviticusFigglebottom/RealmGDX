@@ -5,6 +5,29 @@ extends SceneTree
 ## Run: SPECS='[...]' godot --headless --path game --script res://world/pois/bodies/dg/tests/dump_dg_bodies.gd
 
 
+## PoiBody._far_mesh, for its count.
+static func _far(c: PoiCanvas) -> ArrayMesh:
+	var data := c.vol.get_data()
+	var lay := c.sx * c.sz
+	var n := Vector3i((c.sx + 3) / 4, (c.sy + 3) / 4, (c.sz + 3) / 4)
+	var v := VoxelVolume.new()
+	v.create(n)
+	c.pal.apply_to(v)
+	for y in n.y:
+		for k in n.z:
+			for i in n.x:
+				var id_v := 0
+				for q in 8:
+					var x := i * 4 + (q & 1) * 2
+					var yy := y * 4 + ((q >> 1) & 1) * 2
+					var z := k * 4 + ((q >> 2) & 1) * 2
+					if x < c.sx and yy < c.sy and z < c.sz and data[yy * lay + z * c.sx + x] != 0:
+						id_v = data[yy * lay + z * c.sx + x]
+				if id_v != 0:
+					v.set_voxel(i, y, k, id_v)
+	return v.build_mesh_merged(Vector2i.ZERO, Vector2i(n.x, n.z), 0.5, Vector3.ZERO)
+
+
 ## A body as PoiBody.make grows it, without the country PoiBody brings along (it takes minutes and gigabytes to load): to look at,
 ## not to prove.
 static func _grow(row: Dictionary, spec: Dictionary, slope: float) -> Dictionary:
@@ -48,7 +71,7 @@ func _run() -> void:
 		var g := _grow(rows[kind], spec, float(s.get("slope", 0.0)))
 		var c: PoiCanvas = g["canvas"]
 		var tris := func(m: ArrayMesh) -> int: return range(m.get_surface_count()).reduce(func(a: int, q: int) -> int: return a + m.surface_get_array_index_len(q) / 3, 0)
-		print("%s %d: %.0f ms, near %d walls %d, %d swept, %s" % [kind, s["seed"], g["ms"], tris.call(g["mesh"]), (g["faces"] as PackedVector3Array).size() / 3, g["floaters"],
+		print("%s %d: %.0f ms, near %d far %d walls %d, %d swept, %s" % [kind, s["seed"], g["ms"], tris.call(g["mesh"]), tris.call(_far(c)), (g["faces"] as PackedVector3Array).size() / 3, g["floaters"],
 			c.hooks.map(func(h: Dictionary) -> String: return "%s%s" % [h["kind"], (h["pos"] as Vector3).snapped(Vector3.ONE * 0.1)])])
 		if not s.has("out"):
 			continue
