@@ -22,6 +22,7 @@ extends Node3D
 ## Ticked from ValleyWarBand.frame after ValleyWarCampaign. State: ServiceLog (PLYR, per slot). MULTIPLAYER_READY: per
 ## slot. Draws: none of its own (the serjeant's name is WarBandData's RealmRng pick).
 
+const PlayerWords := preload("res://ui/kit/player_words.gd")
 const NODE_NAME := "ValleyService"
 const E := preload("res://people/people_enums.gd")
 const TICKS_PER_DAY := 1440

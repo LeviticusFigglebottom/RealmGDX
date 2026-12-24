@@ -12,6 +12,7 @@ extends Node3D
 ## Ticked from ValleyWarBand.frame (one line). Saved with the war band (valley_warband); the camp is scenery,
 ## rebuilt from the data. MULTIPLAYER_READY: per slot (the card's slot; the band's slots). Draws: none.
 
+const PlayerWords := preload("res://ui/kit/player_words.gd")
 const NODE_NAME := "ValleySellswords"
 const E := preload("res://people/people_enums.gd")
 

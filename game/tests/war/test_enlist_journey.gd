@@ -22,6 +22,7 @@ extends SceneTree
 ##   godot --headless --path game --script res://tests/war/test_enlist_journey.gd
 ## Setup that is not a player act is printed as [SETUP]. Planted faults: docs/cloud/u/ENLIST.md.
 
+const PlayerWords := preload("res://ui/kit/player_words.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
 const QP := preload("res://tests/qa/qa_play_common.gd")
 const STUCK_MAX := 12                      # tries at the inn with no hour gone by before _wait gives up
