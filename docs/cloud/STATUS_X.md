@@ -4,6 +4,8 @@
 
 **2026-12-24 00:56 UTC: new session started (fresh account, fifth X session).** Carrying on from HANDOFF 23 Dec: `cloud-x-join3` ffca538dc first (with `claude/one` 37ceeb025 taken in), then friends, then roles. No other X is alive.
 
+**2026-12-24 17:15 UTC: new session started (sixth X session, after the usage limit).** Going on from `cloud-x-join4` 9e8253664, `-friends` ddb34d421, `-roles` ab99b5727 (all pushed after the last line below). First: next6 0515da930 into `-join4`, load, its rows. No suite result from before the limit is counted unless written here or in `docs/cloud/x/`.
+
 **2026-12-24 01:06 UTC.** Z says next6, so X's join stands on it now: **`claude/cloud-x-join4` `61c4f6e01`** = `cloud-x-join3` + `claude/one` 37ceeb025 + `cloud-z-next6` 2f63e23b4 (40 files settled by hand). **Not loaded yet, not READY.** `cloud-x-join3` is not tested any further by itself: its rows run on `-join4`. `-friends` and `-roles` are being finished beside it.
 - Settled: **one eye** (T's; X's small one is out; T's reads the crouch, the dark, open pockets and the strongbox); **one rule for who sees a deed** (`CrimeWitness.notice_pm`, with X's hearing); **one way to lift a purse** (X's; SK's `roguery.act_purse` now makes the hand in a purse sure, `ValleyDeeds.pick_purse` is gone); courting by Z's rule (from the second talk on); PR's hopes where the world is of another kind, else each person's own want.
 
