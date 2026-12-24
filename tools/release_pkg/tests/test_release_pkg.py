@@ -438,6 +438,8 @@ GUIDE_KEY_ROWS = [
     (["open_ledger"], "{0}", "Realm Ledger"),
     (["menu_tab_prev", "menu_tab_next"], "{0.2} {1.2} or {0} {1}", "Previous or next page while a book is open"),
     (["menu_scroll_up", "menu_scroll_down"], "{0}, {1}", "Scroll a long page"),
+    (["map_closer", "map_farther"], "{0} {1}", "On the map: closer, farther"),
+    (["map_to_me"], "{0}", "On the map: back to where you stand"),
     (["menu_back"], "{0}", "Close the open book or window"),
     (["open_travel"], "{0}", "The waypost: travel to another place"),
     (["toggle_help"], "{0}", "The first keys; again: every key; again: away"),
@@ -496,6 +498,8 @@ GUIDE_GROUP_PADS = {
         "menu_scroll_up": "JOY_AXIS_RIGHT_Y_NEG", "menu_scroll_down": "JOY_AXIS_RIGHT_Y_POS",
         "dialogue_prev": "JOY_BUTTON_DPAD_UP", "dialogue_next": "JOY_BUTTON_DPAD_DOWN",
         "dialogue_confirm": "JOY_BUTTON_A", "dialogue_close": "JOY_BUTTON_B"},
+    "RT and LT bring it closer and farther, Left stick press goes back to you": {
+        "map_closer": "JOY_AXIS_TRIGGER_RIGHT", "map_farther": "JOY_AXIS_TRIGGER_LEFT", "map_to_me": "JOY_BUTTON_LEFT_STICK"},
 }
 # Player actions the guide leaves out, each with its reason. Anything else missing from the tables is a fault.
 GUIDE_LEFT_OUT = {

@@ -5,7 +5,9 @@ extends RefCounted
 
 const Ground := preload("res://ui/map/chart_ground.gd")
 const QuestGoal := preload("res://quests/quest_goal.gd")
+const PlaceBook := preload("res://ui/map/place_book.gd")
 const LANDMARK_ID0 := 8001
+const SAME_SPOT_M := 15.0                # a landmark and the wild place that is it
 const MARK_KINDS: Array[String] = ["danger", "harvest", "shelter", "cache", "errand"]      # his own marks
 const MARK_APART_M := 8.0                # the same mark nearer than this is the same mark
 
@@ -21,7 +23,8 @@ static func read(lv: Node, slot: int, sites: Array) -> Dictionary:
 		return {}
 	var mk := MapKnowledge.of(s)
 	var out := {"ground": Ground.of(w, "country" if w.region != null else "valley"), "places": places(lv, slot, sites), "hero": {}, "goal": {}, "pins": [], "fog": fog(mk, slot)}
-	out["ground_near"] = out["ground"]
+	if w.region != null:
+		out["finer"] = func(view: Rect2) -> Array[RefCounted]: return Ground.finer(w, view)      # one map: closer, it is drawn in a finer hand
 	var hero: Variant = lv.get(&"player_actor")
 	if is_instance_valid(hero):
 		var p := (hero as Node3D).global_position
@@ -29,8 +32,6 @@ static func read(lv: Node, slot: int, sites: Array) -> Dictionary:
 		if level >= 0:
 			p = w.dungeon_entrance_world()                # below: he stands under its mouth
 		var pc: Variant = lv.get(&"player_ctrl")
-		if w.region != null and maxf(absf(p.x), absf(p.z)) < 240.0:
-			out["ground_near"] = Ground.of(w, "valley")      # at home the finer sheet
 		out["hero"] = {"at": Vector2(p.x, p.z), "yaw": float((pc as Object).get(&"cam_yaw")) if pc is Object else 0.0, "below": level >= 0}
 	var ps: Variant = lv.get(&"prefs_store")
 	if not (ps is ClientPrefsStore) or bool((ps as ClientPrefsStore).get_pref(slot, "gameplay.quest_marks")):
@@ -81,18 +82,8 @@ static func seen_pct(mk: MapKnowledge, slot: int, rect: Rect2) -> int:
 	var want := [mk.revealed_cells(slot), rect]
 	if mk.has_meta(key) and mk.get_meta(key)[0] == want:
 		return mk.get_meta(key)[1]
-	var n := 0
-	var all := 0
-	var half := MapKnowledge.CELL_M * 0.5
-	var z := rect.position.y + half
-	while z < rect.end.y:
-		var x := rect.position.x + half
-		while x < rect.end.x:
-			all += 1
-			n += int(mk.is_revealed(slot, x, z))
-			x += MapKnowledge.CELL_M
-		z += MapKnowledge.CELL_M
-	var pct := clampi(roundi(100.0 * n / maxi(1, all)), int(n > 0), 100 if n == all else 99)
+	var c := mk.seen_in(slot, rect)
+	var pct := clampi(roundi(100.0 * c[0] / maxi(1, c[1])), int(c[0] > 0), 100 if c[0] == c[1] else 99)
 	mk.set_meta(key, [want, pct])
 	return pct
 
@@ -141,7 +132,7 @@ static func places(lv: Node, slot: int, sites: Array) -> Array[Dictionary]:
 	var here := int(s.get(&"active_settlement_id"))
 	var out: Array[Dictionary] = []
 	for row: Dictionary in sites:
-		var at := ((row["pos"] as Vector2) - Vector2(0.5, 0.5)) * 2000.0
+		var at: Vector2 = row.get("pos_m", ((row["pos"] as Vector2) - Vector2(0.5, 0.5)) * 2000.0)
 		var kind := String(row["kind"])
 		if kind == "dungeon":
 			at = Vector2(w.barrow_pos.x, w.barrow_pos.z)
@@ -155,14 +146,21 @@ static func places(lv: Node, slot: int, sites: Array) -> Array[Dictionary]:
 			continue                                        # a name with no ground in this world
 		out.append({"id": int(row["id"]), "name": String(row["name"]), "at": at, "kind": "town" if kind == "settlement" else kind,
 			"rank": 0 if kind == "settlement" else 1, "known": kind == "settlement" or mk.is_revealed(slot, at.x, at.y), "crisis": bool(row.get("has_crisis", false))})
+	var wild := PlaceBook.rows(lv, slot)
 	var marks: Dictionary = w.landscape.landmarks
 	var list: Array = ThemeData.table(Ground.TABLE)["landmarks"]          # the most looked-for first: [key, sign, rank]
 	for i in list.size():
 		var l: Array = list[i]
 		if marks.has(l[0]):
 			var p: Vector3 = marks[l[0]]
+			var same := wild.find_custom(func(r: Dictionary) -> bool: return float(r["area"]) == 0.0 and (r["at"] as Vector2).distance_to(Vector2(p.x, p.z)) < SAME_SPOT_M)
+			if same >= 0 and bool(wild[same]["known"]):
+				continue                                    # the place says more than the landmark
+			if same >= 0:
+				wild.remove_at(same)
 			out.append({"id": LANDMARK_ID0 + i, "name": words("place." + String(l[0])), "at": Vector2(p.x, p.z), "kind": "landmark", "sign": String(l[1]), "rank": int(l[2]),
 				"known": mk.is_revealed(slot, p.x, p.z), "crisis": false})
+	out.append_array(wild)
 	return out
 
 
@@ -177,6 +175,9 @@ static func fog(mk: MapKnowledge, slot: int) -> Texture2D:
 	for i in bits.size():
 		var b := bits[i]
 		if b != 0:
+			if b == 255:
+				px.encode_u64(i * 8, -1)
+				continue
 			for k in 8:
 				if (b >> k) & 1 == 1:
 					px[i * 8 + k] = 255

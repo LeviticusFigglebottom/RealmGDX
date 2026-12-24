@@ -26,6 +26,12 @@ func _initialize() -> void:
 	u.check(b != null and far.all(func(p: Vector2) -> bool: return b.is_revealed(0, p.x, p.y)) and b.revealed_cells(0) == a.revealed_cells(0) and b.state_hash(0) == a.state_hash(0),
 		"MW1: and is there again after a save", [a.revealed_cells(0), b.revealed_cells(0) if b != null else -1])
 
+	var by_hand := 0
+	for z in range(-1024, 1024, 16):
+		for x in range(2000, 4096, 16):
+			by_hand += int(a.is_revealed(0, x + 8.0, z + 8.0))
+	u.check(a.seen_in(0, Rect2(2000, -1024, 2096, 2048)) == [by_hand, 131 * 128] and by_hand > 0, "MW1: the share of a part of the land is counted right", [a.seen_in(0, Rect2(2000, -1024, 2096, 2048)), by_hand])
+
 	# MW2
 	var was := a.state_hash(0)
 	var n := a.reveal(0, Vector3(4600, 0, 0), 60.0) + a.reveal(0, Vector3(4604, 0, 3), 60.0)

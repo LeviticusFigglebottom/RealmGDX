@@ -275,6 +275,8 @@ whole game can also be played with a gamepad (section 5).
     F11 Chronicle book  F8  Your Worldline  \  Realm Ledger  (in the valley)
     [  ]  or  Q  E      Previous or next page while a book is open
     Page Up, Page Down  Scroll a long page
+    = -                 On the map: closer, farther
+    H                   On the map: back to where you stand
     Esc                 Close the open book or window
 
   TRAVEL, SAVING AND THE REST
@@ -373,7 +375,9 @@ whole game can also be played with a gamepad (section 5).
 
   IN MENUS, BOOKS AND CONVERSATION
     The d-pad moves, A chooses, B goes back. LB and RB turn the pages, and
-    the right stick scrolls a long one.
+    the right stick scrolls a long one. On the map, A takes hold of the
+    chart: the d-pad moves it, RT and LT bring it closer and farther, Left
+    stick press goes back to you, and B lets go.
 
 --------------------------------------------------------------------------------
 6. MAKING THE CONTROLS AND THE SCREEN YOUR OWN

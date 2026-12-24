@@ -1258,6 +1258,50 @@
       "doc": "Pick the site under the cursor on the map screen (MapScreen canvas). Moved here from map_screen.gd. On a controller: R3 steps to the next charted place."
     },
     {
+      "id": "map_closer",
+      "label": "Map: Closer",
+      "group": "menu",
+      "context": "menu",
+      "default_keys": [
+        "KEY_EQUAL",
+        "KEY_KP_ADD"
+      ],
+      "gamepad": "JOY_AXIS_TRIGGER_RIGHT",
+      "mode": "press",
+      "allow_toggle": false,
+      "remappable": true,
+      "doc": "The chart of the map page comes closer about its middle; the mouse wheel does it about the pointer."
+    },
+    {
+      "id": "map_farther",
+      "label": "Map: Farther",
+      "group": "menu",
+      "context": "menu",
+      "default_keys": [
+        "KEY_MINUS",
+        "KEY_KP_SUBTRACT"
+      ],
+      "gamepad": "JOY_AXIS_TRIGGER_LEFT",
+      "mode": "press",
+      "allow_toggle": false,
+      "remappable": true,
+      "doc": "The chart of the map page goes farther off, out to the whole land."
+    },
+    {
+      "id": "map_to_me",
+      "label": "Map: Back to You",
+      "group": "menu",
+      "context": "menu",
+      "default_keys": [
+        "KEY_H"
+      ],
+      "gamepad": "JOY_BUTTON_LEFT_STICK",
+      "mode": "press",
+      "allow_toggle": false,
+      "remappable": true,
+      "doc": "The chart of the map page goes back to where the player stands."
+    },
+    {
       "id": "debug_render_feature_1",
       "label": "Render Feature 1 (Debug)",
       "group": "debug",

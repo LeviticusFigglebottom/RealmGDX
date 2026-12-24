@@ -1,6 +1,8 @@
 extends RefCounted
 ## The ground of the map: the real one, read once on a worker and drawn once into a texture that is kept.
-## A sheet is a square of country. "valley": Belorgard's 512 m. "country": the whole plan, region on only.
+## A sheet is a square of country. "valley": Belorgard's 512 m. "country": the whole plan, region on only. "land:<side>:<x>:<z>":
+## a part of the country in a finer hand, made where he looks closely (finer()) and let go again: the chart is one map, its
+## sheets lie on one another like a surveyor's.
 ## The worker reads heights, the water's edge and the woods into two small images, and makes the penman's strokes
 ## (hachures, trees, walls, roads, bridges, houses) as one coloured mesh in sheet metres. The main thread only hands
 ## both over; chart_ground.gdshader lays paper, relief, water and fields under the strokes in a SubViewport.
@@ -16,11 +18,17 @@ static var INK: Color:
 	get: return ink("ink")
 static var _inks := {}
 
+## The sides of the finer sheets, metres, and how many are kept at once besides the whole and home.
+const FINER_M: Array[float] = [2304.0, 768.0]
+const KEPT := 6
+const LANDS := &"chart_lands"
+
 signal drawn
 
 var kind := "valley"
 var rect := Rect2(-256, -256, 512, 512)      # world metres (x, z)
 var texture: ViewportTexture = null          # the drawn sheet, null until it is there
+var ready := false                           # read and drawn (headless: read)
 var heights := PackedFloat32Array()          # N x N
 var waters := PackedFloat32Array()           # N x N: metres to the water's edge, negative in it
 var roads: Array[Dictionary] = []            # {pts: PackedVector2Array, half, rank (1 highroad, 2 lane or trail)}
@@ -62,6 +70,56 @@ static func of(world: ValleyWorld, p_kind := "valley") -> RefCounted:
 	return g
 
 
+## Which finer sheets belong under `view`, the broad ones first: [kind, rect]. Pure.
+static func finer_for(view: Rect2, whole: Rect2) -> Array[Array]:
+	var out: Array[Array] = []
+	for side: float in FINER_M:
+		if side > whole.size.x * 0.8 or view.size.x > side * 0.95:
+			continue
+		var step := side * 0.25
+		var c := (view.get_center() / step).round() * step
+		c = c.clamp(whole.position + Vector2.ONE * side * 0.5, whole.end - Vector2.ONE * side * 0.5)
+		out.append(["land:%d:%d:%d" % [int(side), roundi(c.x), roundi(c.y)], Rect2(c - Vector2.ONE * side * 0.5, Vector2.ONE * side)])
+	return out
+
+
+## The finer sheets to lay under `view`, broad ones first; those that are missing are begun, one at a time. [] without a country.
+static func finer(world: ValleyWorld, view: Rect2) -> Array[RefCounted]:
+	var out: Array[RefCounted] = []
+	if not is_instance_valid(world) or world.region == null or world.landscape == null:
+		return out
+	var whole := of(world, "country")
+	var kept: Array = world.landscape.get_meta(LANDS, [])
+	world.landscape.set_meta(LANDS, kept)
+	var home := of(world, "valley")
+	var busy: bool = not whole.ready or not home.ready or kept.any(func(g: RefCounted) -> bool: return not g.ready)
+	for w: Array in finer_for(view, whole.rect):
+		var at := kept.find_custom(func(g: RefCounted) -> bool: return g.kind == w[0])
+		if at >= 0:
+			kept.append(kept.pop_at(at))                 # looked at last, let go last
+		elif not busy:
+			var g: RefCounted = load("res://ui/map/chart_ground.gd").new()
+			g.call(&"_start", world, w[0])
+			kept.append(g)
+			busy = true
+	while kept.size() > KEPT and kept[0].ready:
+		kept.pop_front().let_go()
+	for g: RefCounted in kept:                        # one beside the wanted one serves until that is drawn
+		if g.rect.intersects(view) and view.size.x < g.rect.size.x * 1.4:
+			out.append(g)
+	if home.rect.intersects(view) and view.size.x < home.rect.size.x * 2.2:
+		out.append(home)
+	out.sort_custom(func(a: RefCounted, b: RefCounted) -> bool: return a.rect.size.x > b.rect.size.x)
+	return out
+
+
+func let_go() -> void:
+	texture = null
+	if is_instance_valid(_vp):
+		_vp.queue_free()
+	_vp = null
+
+
 func _start(world: ValleyWorld, p_kind: String) -> void:
 	kind = p_kind
 	_world = world
@@ -70,6 +128,9 @@ func _start(world: ValleyWorld, p_kind: String) -> void:
 	if kind == "country":
 		var h := world.region.design.half
 		rect = Rect2(-h, -h, h * 2.0, h * 2.0)
+	elif kind.begins_with("land:"):
+		var q := kind.split_floats(":")
+		rect = Rect2(q[2] - q[1] * 0.5, q[3] - q[1] * 0.5, q[1], q[1])
 	_task = WorkerThreadPool.add_task(_read, false, "the map's ground")
 	world.get_tree().process_frame.connect(_poll)
 
@@ -108,7 +169,7 @@ func _slope(p: Vector2, d: float) -> Vector2:
 func _read() -> void:
 	var t0 := Time.get_ticks_usec()
 	var ls := _world.landscape
-	var design: RegionDesign = _world.region.design if kind == "country" else null
+	var design: RegionDesign = _world.region.design if kind != "valley" else null
 	heights.resize(N * N)
 	waters.resize(N * N)
 	_wood.resize(N * N)
@@ -300,7 +361,7 @@ func _draw_houses(ls: ValleyLandscapeBuilder, design: RegionDesign) -> void:
 func _draw_trees() -> void:
 	var gap := rect.size.x / 62.0
 	var ls := _world.landscape
-	var design: RegionDesign = _world.region.design if kind == "country" else null
+	var design: RegionDesign = _world.region.design if kind != "valley" else null
 	for j in 62:
 		for i in 62:
 			var p := rect.position + Vector2(i + 0.5 + 0.8 * (_rand(i, j, 5) - 0.5) + 0.5 * (j % 2), j + 0.5 + 0.7 * (_rand(i, j, 9) - 0.5)) * gap
@@ -357,6 +418,7 @@ func _poll() -> void:
 		if DisplayServer.get_name() == "headless":
 			_world.get_tree().process_frame.disconnect(_poll)
 			_forget()
+			ready = true
 			drawn.emit()
 			return
 		var t0 := Time.get_ticks_usec()
@@ -366,6 +428,7 @@ func _poll() -> void:
 	_world.get_tree().process_frame.disconnect(_poll)
 	texture = _vp.get_texture()
 	_forget()
+	ready = true
 	drawn.emit()
 
 
@@ -379,7 +442,7 @@ func _forget() -> void:
 
 func _hand_over() -> void:
 	_vp = SubViewport.new()
-	_vp.name = "ChartSheet_" + kind
+	_vp.name = "ChartSheet_" + kind.replace(":", "_")
 	_vp.size = Vector2i(TEX, TEX)
 	_vp.disable_3d = true
 	_vp.render_target_update_mode = SubViewport.UPDATE_ONCE

@@ -18,6 +18,7 @@ extends RefCounted
 ##   talk                  ValleyTalk's "Rumours?" topic asks tell() too (talk_choice); a trader sells the valley's map
 ##                         and a traveller's book (talk_decorate / talk_choice).
 
+const PlaceBook := preload("res://ui/map/place_book.gd")      # the map's rows; he has been where he stands (the interface lane)
 const PROVIDER := "rumours"
 const CAND := "rumours:sign:"
 const TICK_S := 0.5
@@ -395,6 +396,7 @@ func step(lv: Node) -> void:
 	_look_out(lv, slot, pos)
 	_arrive(lv, b, mk, slot, pos)
 	_correct(lv, mk, slot, pos)
+	PlaceBook.arrive(lv, slot, pos, tick)
 	var d := today(lv)
 	for rid: String in b.fade(slot, d, int(_reg("fade_days", 7)), int(_reg("resolved_keep", 24))):
 		var r := b.rumour(slot, rid)

@@ -2,7 +2,7 @@ extends "res://tools/visual_audit/ui_review.gd"
 ## The compass and the map as a player meets them: a journey begun the guided way through the real launcher, then the
 ## HUD at a few places of the guided day and the map page, near and whole. Windowed on the GPU.
 ##   godot --path game --script res://tools/visual_audit/compass_map_frames.gd -- out=<dir> only=start begin=guided
-##         [res=1920x1080,1280x720] [text=1.5] [shots=hud,steps,map]
+##         [res=1920x1080,1280x720] [text=1.5] [shots=hud,steps,map,country]   (country: with REALM_REGION=1)
 ## Everything else is ui_review.gd's.
 
 const STANDS := [["road", Vector2(0, 40), Vector2(0, -20)], ["square", Vector2(-4, -14), Vector2(-23, -24)], ["away", Vector2(-10, -8), Vector2(30, 60)]]
@@ -47,6 +47,8 @@ func _world() -> void:
 		await _shoot("h3_corners_night", 4)
 	if "map" in _shots:
 		await _map(v)
+	if "country" in _shots:
+		await _country(v)
 
 
 ## Each step of the guided day from one place on the square, facing its goal, then with it at the side and behind.
@@ -88,6 +90,38 @@ func _where(v: LivingValley) -> void:
 	_note("goal %s" % v.hud.goal)
 	_note("his place %s, body %s, seen %s, %.2f m; sign %s, drawn at %s; feet on the canvas %s, crown %s; canvas %s" % [t["pos"], a.global_position, a.is_visible_in_tree(), a.figure_height,
 		v.hud.call(&"_sign_at"), (v.hud.get(&"_goal_sign") as Control).position, cam.unproject_position(a.global_position), cam.unproject_position(a.global_position + Vector3.UP * a.figure_height), v.get_viewport().get_visible_rect().size])
+
+
+## The one map from the whole country down to the green, about home, a village far out and bare land.
+func _country(v: LivingValley) -> void:
+	var host: PlayerScreensHost = v.hud_orchestrator.screens_host
+	var mk := MapKnowledge.of(v.session)
+	var towns: Array = v.world.hamlet_places
+	var far: Vector2 = towns[-1]["pos"] if not towns.is_empty() else Vector2(600, 600)
+	for i in 14:                          # as if he had ridden there and seen the road's country
+		var p := far * i / 13.0
+		mk.reveal(0, Vector3(p.x, 0, p.y), 70.0)
+	host.open_screen(&"map")
+	var c: Control = host.map_screen.get(&"_map_canvas")
+	for s: Array in [["n0_opens", 0.0, Vector2.ZERO], ["n1_whole", -1.0, Vector2.ZERO], ["n2_home_wide", 1500.0, Vector2.ZERO], ["n3_home_700", 700.0, Vector2.ZERO],
+			["n4_village_near", 260.0, far], ["n5_village_wide", 900.0, far]]:
+		host.map_screen.set_zoom_mode(MapScreen.ZOOM_WORLD if float(s[1]) < 0.0 else MapScreen.ZOOM_LOCAL)
+		if float(s[1]) > 0.0:
+			c.set(&"_free_span", s[1])
+			c.set(&"_free_at", s[2])
+			c.call(&"redraw")
+			c.call(&"ask_finer")
+		await _seconds(0.5)
+		var until := Time.get_ticks_msec() + 25000
+		while Time.get_ticks_msec() < until and v.world.landscape.get_meta(&"chart_lands", []).any(func(g: RefCounted) -> bool: return not g.get(&"ready")):
+			await process_frame
+		await _seconds(1.5)
+		await _shoot(String(s[0]))
+	c.grab_focus()
+	c.call(&"hold", true)
+	await _seconds(0.5)
+	await _shoot("n6_in_his_hand")
+	host.close()
 
 
 func _map(v: LivingValley) -> void:

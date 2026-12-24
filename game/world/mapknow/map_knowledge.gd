@@ -32,6 +32,7 @@ const MARKS_MAX := 512                 # every place, nest and mouth of a countr
 const NOTES_MAX := 128
 const PINS_MAX := 128
 const DANGERS_MAX := 96
+const BEEN_MAX := 512
 const ROADS_MAX := 256
 const TICKS_PER_DAY := 1440
 const DANGER_HALF_LIFE_TICKS := 3 * TICKS_PER_DAY
@@ -51,7 +52,7 @@ var _slots: Dictionary = {}           # slot -> state
 static func blank() -> Dictionary:
 	var fog := PackedByteArray()
 	fog.resize(FOG_BYTES)
-	return {"fog": fog, "revealed": 0, "roads": {}, "marks": {}, "notes": [], "pins": [], "dangers": {}, "seq": 1}
+	return {"fog": fog, "revealed": 0, "roads": {}, "marks": {}, "notes": [], "pins": [], "dangers": {}, "been": {}, "seq": 1}
 
 
 ## The session's store (lv or a ValleySession), created and registered with its GameSession on first use.
@@ -158,6 +159,20 @@ func revealed_cells(s: int) -> int:
 	return int(slot(s)["revealed"]) if _slots.has(s) else 0
 
 
+## [seen, all] cells of the grid whose centres lie in `r` (world metres).
+func seen_in(s: int, r: Rect2) -> Array[int]:
+	var c0 := cell_of(r.position.x + CELL_M * 0.5, r.position.y + CELL_M * 0.5)
+	var c1 := cell_of(r.end.x - CELL_M * 0.5, r.end.y - CELL_M * 0.5)
+	var fog: PackedByteArray = slot(s)["fog"]
+	var w := _window(fog).intersection(Rect2i(c0, c1 - c0 + Vector2i.ONE))
+	var n := 0
+	for z in range(w.position.y, w.end.y):
+		for x in range(w.position.x, w.end.x):
+			var i := z * GRID + x
+			n += (fog[i >> 3] >> (i & 7)) & 1
+	return [n, (c1.x - c0.x + 1) * (c1.y - c0.y + 1)]
+
+
 ## How many cells a reveal() of the same circle would add.
 func unseen(s: int, pos: Vector3, radius_m: float) -> int:
 	var fog: PackedByteArray = slot(s)["fog"]
@@ -170,6 +185,19 @@ func unseen(s: int, pos: Vector3, radius_m: float) -> int:
 			if (fog[i >> 3] >> (i & 7)) & 1 == 0 and Vector2(ORIGIN_M + (cx + 0.5) * CELL_M - pos.x, ORIGIN_M + (cz + 0.5) * CELL_M - pos.z).length() <= radius_m:
 				n += 1
 	return n
+
+
+# ------------------------------------------------------------------ where he has stood
+
+func has_been(s: int, id: String) -> bool:
+	return (slot(s)["been"] as Dictionary).has(id)
+
+
+## A wild place he has stood at (its id), and when first.
+func set_been(s: int, id: String, tick: int) -> void:
+	var been: Dictionary = slot(s)["been"]
+	if not been.has(id) and been.size() < BEEN_MAX:
+		been[id] = tick
 
 
 # ------------------------------------------------------------------ roads
@@ -450,11 +478,14 @@ func to_dict(s: int = -1) -> Dictionary:
 		d.erase("level")
 		dangers[k] = d
 	var w := _window(st["fog"])
-	return {"schema_version": SCHEMA_VERSION, "fog": Marshalls.raw_to_base64(_cut(st["fog"], w)),
+	var out := {"schema_version": SCHEMA_VERSION, "fog": Marshalls.raw_to_base64(_cut(st["fog"], w)),
 		"fog_window": {"cell_m": roundi(CELL_M), "origin_m": [roundi(ORIGIN_M + w.position.x * CELL_M), roundi(ORIGIN_M + w.position.y * CELL_M)], "size": [w.size.x, w.size.y]},
 		"revealed": int(st["revealed"]),
 		"roads": (st["roads"] as Dictionary).duplicate(true), "marks": (st["marks"] as Dictionary).duplicate(true),
 		"notes": (st["notes"] as Array).duplicate(true), "pins": (st["pins"] as Array).duplicate(true), "dangers": dangers, "seq": int(st["seq"])}
+	if not (st["been"] as Dictionary).is_empty():
+		out["been"] = (st["been"] as Dictionary).duplicate()
+	return out
 
 
 ## Loads a slot; a malformed section is refused whole (the slot keeps what it had).
@@ -529,10 +560,15 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 		var dz: Dictionary = dv
 		dangers[_square(float(dz["pos"][0]), float(dz["pos"][1]))] = {"pos": [int(dz["pos"][0]), int(dz["pos"][1])], "level": clampf(float(dz.get("level_milli", 0)) / 1000.0, 0.0, 1.0),
 			"tick": int(dz.get("tick", 0)), "words": String(dz.get("words", "")), "source": String(dz.get("source", ""))}
+	var been := {}
+	if not (dd.get("been", {}) is Dictionary) or (dd.get("been", {}) as Dictionary).size() > BEEN_MAX:
+		return bad.call("been malformed")
+	for id: Variant in dd.get("been", {}):
+		been[String(id)] = int(dd["been"][id])
 	if marks.size() > MARKS_MAX or (own["notes"] as Array).size() > NOTES_MAX or (own["pins"] as Array).size() > PINS_MAX or dangers.size() > DANGERS_MAX or roads.size() > ROADS_MAX:
 		return bad.call("over its bounds")
 	_slots[si] = {"fog": fog, "revealed": _popcount(fog), "roads": roads, "marks": marks, "notes": own["notes"],
-		"pins": own["pins"], "dangers": dangers, "seq": maxi(1, int(dd.get("seq", 1)))}
+		"pins": own["pins"], "dangers": dangers, "been": been, "seq": maxi(1, int(dd.get("seq", 1)))}
 	return {"ok": true, "error": ""}
 
 
