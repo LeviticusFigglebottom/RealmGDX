@@ -1,10 +1,10 @@
 # STATUS QA (independent auditor)
 
-**2026-12-24 19:32 UTC, the seventh QA session.** `qa/AUDIT_8.md` sections 3, 5, 6 with pictures.
+**2026-12-24 19:26 UTC, the seventh QA session.** `qa/AUDIT_8.md` sections 3, 5, 6 with pictures.
 - **Worlds to the eye** (PR's tree): Dark Age has lost its bunting and a stall, all else is one town three times; Free Cities and the Old Empire cannot be told apart.
 - **A far town by the road post** works, and is a card, not a journey. All its stalls still sell timber.
 - **Y's bodies, the first 15 kinds by day: 11 can be named without their card.** For the PC to look at: each stands in a shaven disc with a hard edge.
-- Running: the other 25 kinds; Frontier in its own home land.
+- Running: the other 25 kinds; Frontier in its own home land; and by the lead's order of 14:25 ET two rides by night and the three mouths by the road (`claude/cloud-qa-country`). The same ride again: when the sha is named.
 
 **2026-12-24 18:56 UTC, the seventh QA session: six worlds played, two days each (`qa/AUDIT_8.md` section 3), and all 26 kinds of the country's places pictured (section 4).**
 - **Worlds:** Provinces and Frontier B, Dark Age C+, **Free Cities and The Wide Country D: on seed 1, the one New Journey offers, one realm holds 57 and 73 of 100 towns there,** against their own rule (30 and 45), and people talk like the Old Empire's. On PR's newest branch as well.
