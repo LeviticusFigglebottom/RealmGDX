@@ -91,3 +91,4 @@
 - heartbeat 2026-12-24 02:09 UTC: running m1.test_site_presets m2.test_site_dungeon_plan m2.test_site_kept v1.test_enlist_serve; 67 parts waiting
 - 2026-12-24 02:19 UTC: GT8 takes 1224_023000_dungeons-db-hands. claude/prod-lord-probe2 ea15457d (1224_014500): test_lord_roofs 8 red of 561 (0 was the condition), test_dungeon_roost RO2 seed 0 red, the rest green but LH3 of prod-content. claude/cloud-u-next6: test_enlist_serve stood still once at the inn and passed the second time (1224_013003). 1223_051957 is still free for any idle runner.
 - heartbeat 2026-12-24 02:25 UTC: running m2.test_site_kept m3.byhand_widows_light m3.op_lint v1.test_enlist_serve; 84 parts waiting
+- heartbeat 2026-12-24 02:41 UTC: running h1.byhand_pure h1.test_db_bots h1.test_site_closed x3.trace_mount; 71 parts waiting
