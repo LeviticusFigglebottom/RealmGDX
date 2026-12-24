@@ -676,6 +676,8 @@ $godotSuites = @(
     @{ Name = "test_siege_town"; Script = "res://tests/war/test_siege_town.gd" },
     # Spec S27: who storms his own town with its besiegers is told so on the card, and a week, a save and a load later has lost standing, is
     # remembered and is wanted; the town fallen, only the law lets go. A planted fault for each part.
+    # Cloud U: hours that pass at once take the sky's day with them (the road, the wild and the market's week read it).
+    @{ Name = "test_days_pass"; Script = "res://tests/war/test_days_pass.gd" },
     @{ Name = "test_siege_own_town"; Script = "res://tests/war/test_siege_own_town.gd" },
     @{ Name = "test_siege_own_town_faults"; Script = "res://tests/war/test_siege_own_town_faults.gd" },
     # Cloud U: Rule a Realm offers three crowns of the living world: the picker (5 seeds), the menu, a journey each.
