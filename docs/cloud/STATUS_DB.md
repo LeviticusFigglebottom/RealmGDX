@@ -4,7 +4,24 @@
 
 **2026-12-24 17:15 UTC: new session started after the usage limit.** Goes on from `claude/cloud-db-hands` 15a6b2a7c, onto next6 0515da930.
 
-## NOW (2026-12-24 20:10 UTC, this wins over the notes below)
+## NOW (2026-12-24 21:05 UTC, this wins over the notes below)
+| Branch | State |
+|---|---|
+| `claude/cloud-db-hands` **c61e1cc6a4381d75f00659433543ce13c610e699** | **READY: the puzzles by hand joined with DB's riddles.** The game's sha is 1ea49abcc; the head changes two test files only |
+| `claude/cloud-db-bodies` 6ce85138f (on `-hands`) | **All 15 kinds have a body at their mouth and lead below.** Not READY: the runner has 3 of its 20 suites, data gates run here |
+| `claude/cloud-db-two` b1d1cb8e1 (on the PC's `prod-geode-blight` a30b3cc97) | geode and blight: their lords, households, words, `poi_kind`. **Neither lord has been fought:** that tree's duel test finds no level for ANY boss (it is older than DB's). To be fought once the PC has joined it to DB |
+
+**Proof of `-hands`, all on 1ea49abcc:** by hand pure, seeds 1 to 12 and the six hand-made places, every one green; bots, site_kept, presets, posts_e2e, foes_come, bosses_e2e, delve_e2e green (GT8, GT9). Here on it: every script loads, mount 25/25, torch 5/5, kinds_e2e 13/13, riddles 27/27 (T1 73 s), s_reach 7/7 and bosses 12/12 with the head's tests, data gates 106/106. **Not run on it:** the barrow and vault suites, secrets, loot (green on `-trunk` fa78398f8, whose code for them is unchanged but for next6).
+
+**New on `-bodies` since the last note**
+- `test_region_entrances` 104/104: in and out by the key at all twelve mouths. `test_db_mouths` 13/13, walks 70 of 70 (two sizes of 34 pieces) and 36 of 36 (four sizes of the nine new ones).
+- **A dungeon once entered was never put away** while the session lasted, about a third of a gigabyte each with the country round it; hidden while a world had three. Let go from 240 m now (`ValleySiteDungeons.let_go`): twelve visits level off at 4.9 to 5.1 GB, before they passed 6.4 and rising.
+- No rug (the lead's point 2): the ground at a stair is worn to the soil and frays out. Two builds differ in plan, size and wear (point 1: three of each size and depth). Windows, crystals and the blight's cleft give light in their own colour.
+- QA's "1 tools and blades" reads "a crate of tools and blades". "The the great cave troll" is mended here already; QA played an older tree.
+
+**Next:** READY of `-bodies`; the two lords fought; then the size of holds with the looker (3 to 6 minutes of the 12 meant).
+
+## EARLIER (20:10 UTC)
 | Branch | State |
 |---|---|
 | `claude/cloud-db-hands` **1ea49abcc** (head c61e1cc6a: two test files later) | **The sha for the puzzles by hand. READY when GT8 and GT9 have its last rows** (gate `1224_191304_dungeons-db-hands3`; every row so far green). Holds next6 b8ece370, `prod-puzzles-by-hand` 162dd335b and the torch's test. Here on it: every script loads, mount 25/25, torch 5/5, posts_e2e 31/31, foes_come 11/11, kinds_e2e 13/13, bosses_e2e 12/12 |
