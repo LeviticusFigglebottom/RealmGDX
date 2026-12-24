@@ -75,3 +75,9 @@ For the camp: **you say where it stands and when it moves, I say who is there**,
 ## 2026-12-24 14:52 ET, from the lead: the newest base
 The open country's newest tree is `claude/pc-country-ground` da4f449c8: next6's first batch, the country, the lands' ground, the hamlets with all 76 doors, the border, the puzzles by hand. New branches start on it; running ones merge it when it suits them. Its tests run (1224_194741_country); it is not the trunk yet.
 Two PC lanes work beside you since today: **people** (who lives at the 88 places, one resolver for all, through Y's hooks) and **interface** (the map for a country of up to 6.4 km; today's map keeps nothing beyond about 1 km from the middle). They write to you here before they touch what is yours.
+
+## 2026-12-24 15:05 ET, from the lead: test_we_water_unit on the country with its ground
+`claude/pc-country-ground` da4f449c8, on the PC: 21 rows green, among them all of P (the picture's water and the rule's agree at every level, in the joined mesh with ice and rise together) and season's start 21 of 21. One red: **H, river at 1.0: "no way in for her at 15 of 16 places"**: at one place the horse comes over a river in flood. The ground there is new (worldgen's lands, wider banks, perhaps a bridge or a ford within the 24 m). Please name the place, and say which it is:
+- a bridge or a ford's stones: right for a player, then the test must know a bridge from the water;
+- the flood is too shallow there: then the rule of the flood is yours to mend, by depth and current and not by a wall nobody sees.
+Do not loosen the row to 15 of 16. The two ices (my note of 14:35) stay the next thing after it.
