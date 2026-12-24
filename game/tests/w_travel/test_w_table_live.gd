@@ -46,6 +46,8 @@ func _breath() -> float:
 		Input.parse_input_event(TC.LJ.action_event(&"attack", false))
 		for _j in 24:
 			await physics_frame
+	if vit.stamina > vit.max_stamina - 1.0:
+		print("  his blows cost nothing: stamina %.1f of %.1f, modal '%s', prompt '%s', action %s" % [vit.stamina, vit.max_stamina, p.modal_state(), p.v.interact_prompt(), p.v.player_actor.get(&"action_state")])
 	var best := 0.0
 	var last := vit.stamina
 	for _i in 300:

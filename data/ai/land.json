@@ -39,7 +39,7 @@
     "doc": "A cast is FarmingFishingSim.cast_fishing (river table, seasons) gated by the hour (bite_by_hour: dawn and dusk bite best) and by the pool's own stock: every fish landed takes one; under thin_below fewer bite; at 0 nothing does until it has had a day or more. Landed fish are Meat & Fish stacks in the ItemLedger marked with the tick they were caught (the creel); their freshness is ItemLedger.compute_item_freshness over spoil_days (salted_spoil_days once salted) at ambient_c; the oldest are sold first, and a stack that has spoilt is thrown out at the day's turn."
   },
   "quarry": {
-    "dig_min": 60, "dig_stamina": 30, "stock_max": 8, "regen_per_day": 6, "stone": [1, 2], "iron_chance": 0.15,
+    "dig_min": 60, "dig_stamina": 30, "stock_max": 8, "regen_per_day": 6, "stone": [1, 2], "iron_chance": 0.1,
     "doc": "A shift at the face: stone (1-2) and sometimes a lump of iron ore, while the face's loose stock lasts; it is worked back over the days. Six blocks a day are four or five hours at the face: at a fair price they feed a man and leave a little (test_n_week_e2e); where stone is dear, market.want_goods keeps them from printing money."
   },
   "hunt": {
