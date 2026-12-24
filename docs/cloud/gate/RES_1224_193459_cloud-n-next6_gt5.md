@@ -1,4 +1,4 @@
-# Result 1224_193459_cloud-n-next6_gt5 (partial, 22:57 UTC, by GT5; 16 of 18)
+# Result 1224_193459_cloud-n-next6_gt5 (partial, 23:03 UTC, by GT5; 17 of 18)
 - taken by GT5, 2026-12-24 20:44 UTC
 - branch: claude/cloud-n-join7 @ 4496ec14; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -20,8 +20,9 @@
 | test_town_life_journey | PASS | 405 | 3.9 | 0 | 1 |
 | test_valley_mounts_again | **red** (exit 5) | 663 | 4.0 | 0 | 2 |
 | test_story_anchor_reach_on_c1294f9b | **red** (exit 1) | 554 | 3.7 | 0 | 1 |
+| test_valley_mounts_on_c1294f9b | **red** (exit 5) | 616 | 4.0 | 0 | 2 |
 
-Still to come: test_valley_mounts_on_c1294f9b, test_story_anchor_reach_again
+Still to come: test_story_anchor_reach_again
 
 ### test_z_belorgard_fit: failing lines
 ```
@@ -59,6 +60,15 @@ FAIL LC6 at night the party camps by a fire: the clock runs to morning, banter i
 ### test_story_anchor_reach_on_c1294f9b: failing lines
 ```
 FAIL SA1 20 places, each walked to from the green  [["bridge (-65,7): 21.6 m short at (-43.5,5.9), 11 s", "jetty (-61,34): 32.4 m short at (-43.5,5.9), 0 s", "mill (-100,20): 57.8 m short at (-43.5,5.9), 0 s", "cottage (-29,33): 30.7 m short at (-43.5,5.9), 0 s", "deepwood (7,64): 76.6 m short at (-43.5,5.9), 0 s", "terraces (128,48): 176.6 m short at (-43.5,5.9), 0 s", "stones (132,149): 226.4 m short at (-43.5,5.9), 0 s", "barrow (-12,133): 131.1 m short at (-43.5,5.9), 0 s", "quarry (5,-142): 155.6 m short at (-43.5,5.9), 0 s", "falls (-72,-154): 162.4 m short at (-43.5,5.9), 0 s", "south_road (-52,120): 114.4 m short at (-43.5,5.9), 0 s"]]
+```
+
+### test_valley_mounts_on_c1294f9b: failing lines
+```
+  [FAIL] RIDE :: sprint held gallops — 0.00 m/s halt refusal { &"wall": 359 }
+  [FAIL] RIDE :: the gallop drains her stamina — 100.0 -> 100.0
+  [FAIL] RIDE :: the boom and FOV grow with the gait — boom 5.60 -> 5.00, fov +0.0
+  [FAIL] RIDE :: the rider is carried at her speed (what the wildlife reads) — sneak
+  [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 299.9 us, idle 14.8 us, live average 277.0 us
 ```
 
 ## Notes
