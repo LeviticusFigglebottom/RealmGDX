@@ -6,6 +6,8 @@
 
 The branch moved to 0ba9f26c at 19:22 UTC (doors, culture_forms, settlement_rules.json) before any way was ridden, so test_ways_ridden runs there. test_biome_flora stays on 86450d4b: 0ba9f26c changes nothing about plants.
 
+19:34 UTC: 1224_192911_look goes before these by the lead's order, so sets not yet begun here are free for whoever has room.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_biome_flora | 86450d4b | pass | 389 | 3.1 | 0 |
