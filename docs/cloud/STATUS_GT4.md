@@ -355,3 +355,4 @@
 - heartbeat 2026-12-24 18:03 UTC (running: 1223_155637_one-playtest3_c test_story_play_wild,1224_172531_weapons-slopesB6 test_border_walk,1224_171302_weapons-slopesW1 test_home_land; 31 waiting)
 - heartbeat 2026-12-24 18:21 UTC (running: 1224_171302_weapons-slopesW1 test_region_sweep,1224_171302_weapons-slopesW1 test_z_belorgard_fit,1224_171302_weapons-slopesW1 test_every_script_loads,1224_021700_cloud-ct-civic test_every_script_loads; 25 waiting)
 - 2026-12-24 18:24 UTC: **1223_155637_one-playtest3_c is final: test_story_play_wild green on a95f9e4d (8 of 8). 1224_172531_weapons-slopesB6 is final: test_border_walk green on 389dbb1b, the oak is out of the way.** GT4 takes 1224_182328_weapons-slopesB7.
+- heartbeat 2026-12-24 18:39 UTC (running: 1224_030000_cloud-ct-civic2 test_town_crisis_matters,1224_182328_weapons-slopesB7 test_border_walk_4,1224_030000_cloud-ct-civic2 test_town_crisis_over; 23 waiting)
