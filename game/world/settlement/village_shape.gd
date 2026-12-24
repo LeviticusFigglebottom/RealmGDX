@@ -74,7 +74,7 @@ static func ring_r(target: int) -> float:
 
 
 ## The streets a shape has of its own.
-static func lanes(kind: String, g: SettlementCity.Ground, style: Dictionary, tr: Dictionary, li: Dictionary) -> Array:
+static func lanes(kind: String, g: SettlementCity.Ground, style: Dictionary, tr: Dictionary, li: Dictionary, s := 0, ent := 0) -> Array:
 	var hws: Array = tr.get("street_half_m", [1.6, 1.4, 1.2])
 	var out: Array = []
 	match kind:
@@ -89,6 +89,17 @@ static func lanes(kind: String, g: SettlementCity.Ground, style: Dictionary, tr:
 			ring["ring_arc"] = true
 			ring["round"] = "round"
 			out.append(ring)
+			var k_n := int(style.get("spokes", 0))
+			var road: Vector2 = style.get("first", Vector2(0, 1))
+			for k2 in range(1, k_n + 1):
+				var way0 := road.rotated(TAU * (float(k2) + (RealmRng.draw_f01(s, ent, K_SHAPE, k2) - 0.5) * 0.35) / float(k_n + 1))
+				var spoke := PackedVector2Array()
+				var far := rr
+				while far < 140.0 and g.inside(g.c + way0 * far, 1.0):
+					spoke.append(g.c + way0 * far)
+					far += 3.0
+				if far - rr > 14.0:
+					out.append(SettlementCity._lane(spoke, float(hws[1]), 1))
 		"terraces":
 			var up: Vector2 = li["up"]
 			var step := float(style.get("terrace_m", 19.0))
@@ -127,6 +138,12 @@ static func lanes(kind: String, g: SettlementCity.Ground, style: Dictionary, tr:
 				front["main"] = true
 				out.append(front)
 				out.append(SettlementCity._lane(PackedVector2Array([g.c, SettlementCity._near_pt(g.c, p0 - back.orthogonal(), p0 + back.orthogonal())]), float(hws[0]), 1))
+			# ... and a second street behind the green, along the same water: the upper row, for those who find no place on the front.
+			if bool(style.get("upper", false)):
+				var p1 := g.c + back * float(style.get("upper_m", 17.0))
+				var way3 := trace(fw, p1, g, 70.0, 0.54)
+				if SettlementPlanner.poly_len(way3) > 24.0:
+					out.append(SettlementCity._lane(way3, float(hws[0]), 1))
 	return out
 
 

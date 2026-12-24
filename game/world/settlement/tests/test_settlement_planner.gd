@@ -85,6 +85,57 @@ func _strays(cul: String, seeds: Array, out: Array[String], n: Array) -> void:
 	SettlementPlanner.tool_facts = []
 
 
+## Villages of the shape met least so far, wherever these countries' ground offers it: how many of each, and which have homes outside.
+func _shapes(seeds: Array, kept: Dictionary, out: Array[String]) -> void:
+	var rules: Dictionary = SettlementPlanner.rules()["village_shapes"]["shapes"]
+	for sv: int in seeds:
+		var over := {"world.climate": ["temperate", "cold", "warm", "hot"][sv % 4]}
+		var d := _design(sv, over)
+		var plan := RegionDesign.make_plan(sv, [], 0, over)
+		var given := kept.duplicate()
+		var ids: Array = []
+		for h: Dictionary in plan["hamlets"]:
+			if bool(h.get("hub", false)) or String(h["id"]) == "hub":
+				continue
+			var li := VillageShape.lie(d, h["pos"])
+			var best := ""
+			for k: String in rules:
+				if not VillageShape.can(rules[k], li):
+					continue
+				var less := int(given.get(k, 0)) - int(given.get(best, 0))      # of two met as often, the one that asks more of its ground
+				if best == "" or less < 0 or less == 0 and (rules[k] as Dictionary).get("when", {}).size() > (rules[best] as Dictionary).get("when", {}).size():
+					best = k
+			given[best] = int(given.get(best, 0)) + 1
+			h["tier"] = 1
+			h["shape"] = best
+			ids.append(String(h["id"]))
+		var d2 := RegionDesign.new()
+		d2.setup(bel, sv, plan, true)
+		for rec: Dictionary in d2.settlement_recs:
+			if String(rec.get("tier", "")) != "village" or not ids.has(String(rec["hamlet_id"])):
+				continue
+			var sh := String(rec.get("shape", ""))
+			kept[sh] = int(kept.get(sh, 0)) + 1
+			var homes := (rec["buildings"] as Array).filter(func(b: Dictionary) -> bool: return String(b.get("role", "")) == "home")
+			var away := homes.filter(func(b: Dictionary) -> bool: return String(b.get("district", "")) == "outside").size()
+			if away > 0:
+				out.append("%s %s seed %d %s: %d of %d" % [sh, rec["culture"], sv, rec["hamlet_id"], away, homes.size()])
+			# the road from outside runs into its street without a break
+			for rd: Dictionary in plan["roads"]:
+				var way: PackedVector2Array = rd["points"]
+				if SettlementPlanner.poly_dist(rec["pos"], way) > 6.0:
+					continue
+				var off := 0
+				var m := 0.0
+				while m < SettlementPlanner.poly_len(way):
+					var p: Vector2 = SettlementPlanner.poly_at(way, m)[0]
+					m += 2.0
+					if p.distance_to(rec["pos"]) < 140.0 and not (rec["square"] as Rect2).grow(3.0).has_point(p) and d2._query_river_info(p.x, p.y).x > 6.0:
+						off += 0 if bool(d2.way_at(p.x, p.y)[0]) else 1
+				if off > 0:
+					out.append("%s seed %d %s: %d m of the road %s are not laid" % [sh, sv, rec["hamlet_id"], off * 2, rd["id"]])
+
+
 ## Mean distance of a settlement's buildings from its centre.
 static func _extent(rec: Dictionary) -> float:
 	var t := 0.0
@@ -266,13 +317,22 @@ func _run() -> void:
 	var strays: Array[String] = []
 	var seen_n := [0, 0]
 	for cul: String in PEOPLES:
-		_strays(cul, [1, 2, 3, 4], strays, seen_n)
+		_strays(cul, [1, 2, 3, 4] + ([5, 6, 7, 8] if cul in ["imperial", "fenfolk"] else []), strays, seen_n)      # the two with the largest houses
 	_ok(strays.is_empty() and seen_n[0] >= PEOPLES.size() * 10, "no house of %d hamlets of %d peoples (%d homes) stands outside its hamlet %s" % [seen_n[0], PEOPLES.size(), seen_n[1], str(strays)])
 	var planted: Array[String] = []
 	SettlementCity.tool_no_verge = true
 	_strays("imperial", [1, 2], planted, [0, 0])
 	SettlementCity.tool_no_verge = false
 	_ok(planted.size() >= 2, "planted: hamlets that string out along the road are found (%d)" % planted.size())
+	# A village keeps its shape: whichever of them it has, its homes stand in it and not in a row down the road.
+	var kept := {}
+	var spilled: Array[String] = []
+	const Planner := preload("res://world/region/region_planner.gd")
+	Planner.tool_villages = range(8)             # on ground chosen for villages, by the water and on slopes too
+	_shapes([1, 2, 3, 4, 5, 6], kept, spilled)
+	Planner.tool_villages = []
+	_ok(spilled.is_empty() and kept.size() == (SettlementPlanner.rules()["village_shapes"]["shapes"] as Dictionary).size(),
+		"every shape a village may have is met (villages of each: %s), and none spills down the road %s" % [str(kept), str(spilled)])
 	# ---- 4 settings
 	var dense := _design(1, {"settlement.density": 3.0})
 	_ok(dense.settlement_recs.size() == 4 and d1.settlement_recs.size() == 3, "settlement.density 3: %d settlements (default %d)" % [dense.settlement_recs.size(), d1.settlement_recs.size()])
