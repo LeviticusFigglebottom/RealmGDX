@@ -190,7 +190,7 @@ static func _chamber(c: PoiCanvas, x0: float, z0: float, x1: float, z1: float, h
 
 ## The oldest house across the end of the street: steps, two piers, a deep porch, a high roof with a broken wing on it.
 static func _great(c: PoiCanvas, tended: bool) -> void:
-	var h := 5.0 + float(c.rint(-1, 1)) * 0.5               # its height to the eaves
+	var h := snappedf(c.rrange(4.5, 5.5), 0.125)               # its height to the eaves
 	var y := D.high(c, 0.0, -15.6, 3.2)
 	D.on(c, y, func() -> void:
 		D.ashlar(c, -3.9, 0.0, -18.9, 3.9, 0.25, -12.4, "stone2")

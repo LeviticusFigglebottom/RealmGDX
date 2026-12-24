@@ -34,3 +34,12 @@ Suites: `test_place_bodies.gd -- lane=dg`, `test_place_bodies_walk.gd -- lane=dg
 
 `faces`: the front (+Z) of all nine is the way in; none looks at water.
 
+
+## Proved, and not
+**Asked of Y:** (1) `test_place_bodies_walk` gives each leg 12 s; at his walk that is 33 m, so PW4 (round behind it, and nothing else) falls for the five bodies of 32 m and more
+(`kurgan`, `hillfort`, `battlefield`, `giant_grave`, `cliff_dwellings`): 53 of 63. The same test with 40 s a leg: see the numbers below. Time by distance, please.
+(2) `PoiBody.keep_of` leaves the ends of a long narrow body uncovered (half 13 by 20, 16 by 8): `mausoleum_row`, `giant_grave` and `cliff_dwellings` were made broader for it.
+(3) A straight line from the spot to every act is what the walk goes; so the fort's gate lies in line with the gap in its bank.
+**On falling ground** (a slope of 1 in 11) every act is still come to, but the great mound and the fort cost up to half as many triangles again: they want ground as level as `ground: rise` can give.
+**Not proved:** a body on real country (only on the flat and on a made slope); the `mouth` with DB's gate in it; the people (`person:keeper`, `watch`, `seeker`, `sexton`, `lookout`) seen at their work; `facts.years`, which nothing fills yet, so no field is ever fresh in the game; light and look on a GPU.
+**Frames owed to the PC:** each kind near and from 80 m by day and dusk; the tower from its third floor; the kurgan robbed, from inside its chamber; the street with its lamps lit by night.
