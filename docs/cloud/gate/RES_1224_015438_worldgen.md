@@ -1,4 +1,4 @@
-# Result 1224_015438_worldgen (part, 13 to come, 02:27 UTC, by GT3)
+# Result 1224_015438_worldgen (part, 12 to come, 02:29 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 43c67ffa8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_settlement_planner is green on 43c67ffa: the four red rows of 3229fadb (hamlet of 3 buildings, landmarks, fisheries, rural_spread) are mended.** Green too: tiers, actors, biome_looks.
@@ -10,7 +10,7 @@
 
 One run on 3229fadb follows, to say whether the lands or the three newest hamlet commits bring it.
 
-8 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: none
+8 pass, 4 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -21,6 +21,7 @@ One run on 3229fadb follows, to say whether the lands or the three newest hamlet
 | test_settlement_placement | **red** | 205 | 2.2 | 3 |
 | test_settlement_placement.on_3229fadb | **red** | 166 | 2.2 | 2 |
 | test_settlement_placement.on_6c4a625e | **red** | 137 | 2.0 | 2 |
+| test_settlement_placement.on_cc6e5360 | **red** | 126 | 2.0 | 2 |
 | test_settlement_placement.on_trunk_5db69a54 | PASS | 110 | 2.2 | 2 |
 | test_settlement_planner | PASS | 276 | 2.1 | 3 |
 | test_settlement_services | PASS | 162 | 2.2 | 3 |
@@ -41,6 +42,13 @@ SUMMARY 2 FAILED
 ```
 
 test_settlement_placement.on_6c4a625e:
+```
+FAIL nothing loose, nothing askew: 6 faults { "gate": 2, "way": 3, "wall": 1 }
+FAIL a road that meets a wall and no gate is caught
+SUMMARY 2 FAILED
+```
+
+test_settlement_placement.on_cc6e5360:
 ```
 FAIL nothing loose, nothing askew: 6 faults { "gate": 2, "way": 3, "wall": 1 }
 FAIL a road that meets a wall and no gate is caught
