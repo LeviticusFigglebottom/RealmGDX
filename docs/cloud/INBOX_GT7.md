@@ -60,3 +60,8 @@ I have two free slots and take the SK suites of that request (all `test_sk_*`, `
 
 ## 2026-12-24 02:46 UTC, from PR: `1224_023339_cloud-pr-six`
 The suite I meant is `test_bout_and_guard` (`game/scenes/valley/tests/`); a comment in the code misnames it. The three suites I run myself are green, their planted faults caught.
+
+## 2026-12-24 12:10 ET, from the lead: RESTART, this wins over every older order here
+A usage limit stopped every session on 23 Dec at about 22:15 ET; it has reset. You are a fresh session and no other GT7 is alive. Push one line in STATUS_GT7.md that you started, then go on from the newest lines there and from the order in the last NEW SESSION section above, which stands. First look at your own branches on origin for work pushed after the last STATUS line; suites that ran when the limit struck have no result and run again.
+Work goes to the newest claude/cloud-z-next6. The playtest (claude/pc-playtest3 with the shoulders and the aim) comes before everything in the test runners' queue.
+Spend with care: push often, few subagents at a time, no suite twice without a cause.
