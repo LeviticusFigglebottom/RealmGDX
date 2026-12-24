@@ -308,13 +308,23 @@ func _manned_stall(lv: LivingValley) -> Dictionary:
 	return {}
 
 
+## At the granary, on a side where the key's words are the granary's: who stands nearer (a man of the town lives his day
+## there) is spoken to first, so one walks round him.
+func _stand_at_granary(lv: LivingValley) -> void:
+	var c := ValleyDeeds.GRANARY_POS
+	for off: Vector2 in [Vector2(-5, 1), Vector2(-5, -3), Vector2(-3, 5), Vector2(3, 5), Vector2(5, 1), Vector2(5, -3), Vector2(0, -5)]:
+		_stand(lv, c.x + off.x, c.z + off.y)
+		await _settle(2)
+		if lv.interact_prompt().to_lower().contains("granary"):
+			return
+
+
 func _cards(lv: LivingValley) -> void:
 	var orch := lv.hud_orchestrator
 	var s: ValleySession = lv.session
 	# ---- the granary with no grain in the pack: the one act left is a crime, so focus waits on the way out. X then A
 	# (the same thumb, a moment later) steps away; the fire is one d-pad step down, and stays the player's own choice.
-	_stand(lv, ValleyDeeds.GRANARY_POS.x - 5.0, ValleyDeeds.GRANARY_POS.z + 1.0)
-	await _settle(2)
+	await _stand_at_granary(lv)
 	u.check(s.deeds.pack_grain(0) == 0, "granary: no grain in the pack", s.deeds.pack_grain(0))
 	var close_btn: Button = orch.ensure_interaction_card().get(&"window").close_button
 	var log0 := s.deeds.log.size()
