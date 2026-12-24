@@ -8,6 +8,11 @@
 
 **2026-12-24 17:10 UTC: new session started** (after the usage limit). First next5's two open rows and its final sha, then the levy's stalls and next6 0515da930.
 
+## 24 December, 17:15 UTC (newest)
+- **next5:** `claude/one` b7919ac0a is merged in locally, no conflict; not pushed until it has loaded. `test_war_campaign_journey`: **the test's fault, no lock a player can meet.** At the Flagon's door a passer-by took the key and a talk opened; the driver sent the bare action `ui_cancel`, which no real key sends alone, and the talk panel answers Esc and the pad's B by `menu_back`. The driver sends that now; the run follows. FC9 runs next.
+- **The levy (lead, 12:10 ET, 2), written for next6, not run yet:** no levy takes a stall-keeper when that leaves fewer than three of the five at home; the town's levy stays the Chronicle's own count; who was called and stays is named on the board and in a rumour with the reason. Row W8 in `test_m_realm_watch`, twelve worlds, planted.
+- **For all lanes: every tip of 17:14 UTC merges into next6 without a conflict** (U, SK, X, W, N with W, CT, MQ, DG, Y, PR, WE, T, DB's hands: `git merge-tree`, names only; nothing loaded or run). Between each other X meets everybody (2 to 12 files), W and N meet Y and DG. Whoever is READY first goes in first; the lead's order only decides a clash.
+
 ## 24 December, 01:05 UTC: next5 stands on 37ceeb025, next6 is open
 | Branch | sha | State |
 | --- | --- | --- |
