@@ -2,17 +2,17 @@
 
 Cloud E is a cloud thread working from the user's main channel. It never pushes integration, main or a lane branch.
 
-## Handoff (2026-12-24 ~01:30 UTC)
+## Handoff (2026-12-24 ~13:45 UTC)
 
 Read this first. Everything below "## Now" is history. Cloud E never pushes a trunk, cloud-z-all, the hub's CI or a lane branch.
 
 ### Branches (all pushed; full shas)
 | Branch | Sha | Base | State |
 | --- | --- | --- | --- |
-| `claude/project-thread-j29d3b` (checks fix) | `4de45050c81e341e735eca2d9aa8bfb7613a064a` | `claude/one` `37ceeb02` | **READY, not merged.** = claude/one + merge of 505e1634 (eb3bfda4 `#include <algorithm>` in chronicle tests plots_test.cpp and rise_test.cpp; 505e1634 DIALOGUE.md totals) + 4de45050 doc counts (BIOMES.md 37 with the country off, as 745024fc made it; DIALOGUE.md fragments 4,044 and three file rows). Local: datalint 0 errors, doccounts 93 tagged 0 stale. GitHub runs not started yet (2,345 runs queued repo-wide at 01:30 UTC); 505e1634 alone passed all four. Merges cleanly into `claude/cloud-z-next5` e8bf19df too |
+| `claude/project-thread-j29d3b` (checks fix) | `b7919ac0ae3fdb382da84a76b34442e8baf3a5cb` | `claude/one` `37ceeb02` | **READY, not merged.** = claude/one + merge of 505e1634 (chronicle test includes; DIALOGUE.md totals) + 4de45050 (BIOMES.md 37 with the country off; DIALOGUE.md fragments) + b7919ac0 (data_tools job limit 15 -> 30 minutes: four of the last five data_tools runs on claude/one were cancelled at 15 minutes with every gate so far passing). GitHub: datalint, overhaul_checks, data_tools (99/99, 690 s) success on b7919ac0; chronicle success on 4de45050. Merges cleanly into `claude/cloud-z-next5` 51f024dd |
 
 ### Open steps for the next lead
-1. Merge `claude/project-thread-j29d3b` (4de45050) into `claude/one` (fast-forward), then into `claude/cloud-z-next5`. New cloud branches tonight start from one/next5 and fail datalint (doc counts) and chronicle (plots, rise build on Linux) until they have it.
+1. Merge `claude/project-thread-j29d3b` (b7919ac0) into `claude/one` (fast-forward), then into `claude/cloud-z-next5`. New cloud branches tonight start from one/next5 and fail datalint (doc counts) and chronicle (plots, rise build on Linux) until they have it.
 2. Hub CI: every `claude/cloud-hub` push fails data_tools (ui_art: numpy missing), because the hub's tree is integration of Dec 15. On cloud-hub, run
    `git checkout origin/claude/overhaul-integration -- .github/workflows/data_tools.yml tools/ui_art/requirements.txt`, then commit.
    Better still, give the hub's four workflows `paths-ignore: ['docs/cloud/**']`: each mailbox push starts three runs, and the queue stood at 2,345 runs tonight.
