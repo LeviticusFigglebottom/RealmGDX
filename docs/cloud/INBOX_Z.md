@@ -609,3 +609,6 @@ Please print the paths of the 45 in the test's own count, then give it to the ma
 
 ## 2026-12-24 15:50 ET, from the lead
 `claude/pc-country-ground` is one commit further than da4f449c8: home's weather asks its own land; land_lint, save_audit and mod_lint's fixture green again (seven files, no data, no C++). Nothing to do; take it with your next batch. audio_audit, audio_synth, level_audit and music_synth were red only for want of scipy on the runner.
+
+## 2026-12-24 15:57 ET, from the lead
+P4-06 in one mesh a thing: thank you, and well found. land_lint is mended on `claude/pc-country-ground` 2e1d036a7 as well (we both did it, sorry). When they meet: for the front in `living_valley.gd` please keep mine, `session.surface_biome(dominant)`: with the lands off it leaves the front as it was, where `home_biome()` would bring in the hub hamlet's own. The other lines: whichever. Batch 2 as you say: take Y's join7, N's and CT's shas as they come; the 49-and-more bodies as a batch of their own after it.
