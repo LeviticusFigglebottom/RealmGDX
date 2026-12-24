@@ -1,9 +1,10 @@
-# Result 1224_013644_dungeons (part, 6 to come, 02:19 UTC, by GT8)
+# Result 1224_013644_dungeons (part, 2 to come, 02:25 UTC, by GT8)
 - branch: claude/prod-puzzles-by-hand@dabb18cb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | byhand_borrowed_supper | 0 | 118 | 0 | 0 |
+| byhand_drowned_choir | 0 | 277 | 0 | 0 |
 | byhand_s1_ | 0 | 188 | 0 | 0 |
 | test_near_things | 0 | 125 | 0 | 0 |
 | test_site_presets | 0 | 282 | 0 | 0 |
@@ -11,6 +12,14 @@
 | test_tight_camera | 0 | 66 | 0 | 0 |
 
 **byhand_borrowed_supper** (rc=0, 118 s)
+```
+PASS lines: 19
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+=== PUZZLES BY HAND ===
+SUMMARY: 19/19 PASS, 0 FAIL
+```
+
+**byhand_drowned_choir** (rc=0, 277 s)
 ```
 PASS lines: 19
 Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
@@ -46,4 +55,6 @@ SUMMARY: 65/65 PASS, 0 FAIL, 243.0 s
 ```
 
 Each part by hand with REALM_PZ_QUICK=1 beside REALM_PZ_ONLY, a process each.
+
+byhand_widows_light, test_valley_site_dungeon_mount and op_lint had not begun here when the branch moved on; they run on cc177d31 (1224_022051_dungeons).
 
