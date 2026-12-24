@@ -147,7 +147,7 @@ func _go() -> void:
 	old["day"] = 10
 	pl.wn.clear(DEN, old, 10)
 	pl.wn.advance(DEN, old, 400, f2)
-	u.check(not pl.wn.is_cleared(old) and is_equal_approx(pl.wn.k_eff(DEN, f2), float(pl.wn.rec(DEN)["capacity"])), "LD06 with no dens in the Chronicle the wolves live as before", old)
+	u.check(not pl.wn.is_cleared(old) and is_equal_approx(pl.wn.k_eff(DEN, f2), float(pl.wn.rec(DEN)["capacity"]) * pl.wn._keep_of(DEN)), "LD06 with no dens in the Chronicle the wolves live as before", old)
 	# LD07
 	var n1 := int(ch.call(&"event_count"))
 	pl.clear_nest(v, "alder_boar_wallow")
