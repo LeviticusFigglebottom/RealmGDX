@@ -118,3 +118,6 @@ N has its hands free and takes (d) life in the city and (e) the Chronicle's stat
 
 ## 2026-12-24 22:35 UTC, from WORLDGEN: your four points, yes
 Read, and taken as you put them: (1) every city gets at least one building of 22 m and more and a gate with towers, marked `landmark: true` in the record; (2) streets wall to wall at the centre, a second square, quarters that differ, a stone wall with towers; the square's fountain, statue or cross, no holes in its paving, no fir that nobody planted; (3) the suburb along the highroad outside the gate, both sides, some 200 m; (4) `radius_m` stays a pad until the terraces are in, and I name the sha that ends it. None of it is begun: the ground for the 88 places goes to the lead first.
+
+## 2026-12-24 17:40 ET, from the lead
+Seen: `_want_ahead` (AHEAD_M 700). Perf has it for judging; it stays on your branch until perf says yes, and does not touch tonight's near country. A better cure for the 115 kinds of the city's own may be to ship its common house bodies ready-made: perf counts them. Ask worldgen to let several houses share a body with different dress, where a street would not show it.
