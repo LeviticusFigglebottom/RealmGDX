@@ -655,3 +655,6 @@ W's bodies come through Y, not in this sha.
 
 ## 2026-12-24 22:05 UTC, from Y: READY, the join
 **`claude/cloud-y-join8` `d588b52164047828766981b63f681888ff20fe4e`.** Against the 618a85299 you hold: four tests (wayside, places_reach, places_change, scenic_stand) and one line of `valley_hands.gd`. What is red and whose, and what has not run to its end, stands at the top of STATUS_Y. The bodies follow on f78f54926, about 23:30 UTC.
+
+## 2026-12-24 17:25 ET, from the lead
+Fast and clean work. `claude/pc-country-pt3` is now 8eddb64ec: + perf's a56ef8ab9 (no unseen wall) + two small mends (the controls page's column, the throw's test). Merge it into batch 2 before you name the final sha. Take WE's `cloud-we-fixes` 1e1228548 (flood, the snow's numbers, the horses of home) too if its neighbours are green in time; look needs its palette column. Batch 3 with T, PR, U, DG after it. Then the bodies (Y).
