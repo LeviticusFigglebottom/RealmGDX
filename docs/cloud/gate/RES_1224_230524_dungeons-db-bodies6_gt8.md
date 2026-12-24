@@ -1,4 +1,4 @@
-# Result 1224_230524_dungeons-db-bodies6_gt8 (final, 23:35 UTC, by GT8)
+# Result 1224_230524_dungeons-db-bodies6_gt8 (final, 23:36 UTC, by GT8)
 - branch: claude/cloud-db-bodies6@3a1efe52; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -24,4 +24,6 @@ WARNING: 1414 ObjectDB instances were leaked at exit (run with `--verbose` for d
 
 
 test_ways_ridden is **free again**: it was stopped in set 0 for the rehearsal of the switch and has no verdict.
+
+**test_z_belorgard_fit FIT1 is not DB's: it came with next6.** The weaver's loom (`rehost:prop:weavers_loom`) and the villains' board stand 0.99 m apart, 1.0 is wanted; claude/cloud-n-join7 4496ec14, another join on next6, has the very same row (RES_1224_193459, GT5), and the country's and waters' branches are green. For Z: move one of the two.
 
