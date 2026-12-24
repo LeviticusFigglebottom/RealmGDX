@@ -12,6 +12,11 @@
 
 **Part 2: not run to its end:** killed for memory after 2100 s; GT7 runs it on the newer e9cb4dfe (1224_224222_cloud-y-bodies-final).
 
+What its log held before the kill (no verdict, but these rows were red), eight in all:
+- **waterfall_grotto and cliff_dwellings: nobody walks in by keys** (BS6; the inside is 2.1 and 4.4 m higher than where he ends), as at the oracle's cave.
+- waterfall_grotto: `ritual` and `rest` are 5 m short of their things, the prompt stays the grotto's own; tor `rest`: no prompt at 0.6 m.
+- plague_pit `search` and cliff_dwellings `search`: the act is done and answers, but the body does not change; cliff_dwellings `view`: the key says "Search the ruin" there.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | data_tools | - | PASS | 1801 | 2.4 | 0 | - | a205dee8 |
