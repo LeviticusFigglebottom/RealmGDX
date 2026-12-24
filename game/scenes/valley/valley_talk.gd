@@ -268,7 +268,9 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	out = ValleyLivesLife.talk_decorate(self, out, npc, opening)  # cloud X lives: the dead, the new born, the heir's first word
 	var tl := _town_life()
 	if tl != null:
-		out = (tl.get(&"handlers") as Dictionary)["duty"].decorate_talk(tl, host, out, _resident_key(npc))  # cloud PR: who gives one that serves his day's work
+		for h: Object in (tl.get(&"handlers") as Dictionary).values():      # cloud PR: who gives one that serves his day's work; cloud CT: a word owed
+			if h.has_method(&"decorate_talk"):
+				out = h.call(&"decorate_talk", tl, host, out, _resident_key(npc)) as Dictionary
 	out = ValleyUpbringing.talk_decorate(self, out, npc)  # cloud WE: the trade they grew up in, and an hour's lesson
 	out = ValleyNeeds.of(host).decorate_talk(self, out, npc)  # lane N (QA audit 2): Matron Edyth dresses the hurt from her talk
 	return ThemeLife.decorate_talk(_session(), player_slot, _resident_key(npc), out)  # B5: only what the theme words, and its own questions
@@ -566,16 +568,16 @@ func _town_life() -> Object:
 	return vl.provider("townlife") if vl != null else null
 
 
-## A row of the day's work (TownDuty): the answer, and the talk stays open.
-func _duty_choice(choice: String) -> Dictionary:
+## A row a part of town life put into the talk ("<part>:...": TownDuty, TownPenance): the answer, and the talk stays open.
+func _part_choice(choice: String) -> Dictionary:
 	var npc := talking
 	var tl := _town_life()
 	if tl == null or npc == 0:
 		return {}
-	var a: Array = (tl.get(&"handlers") as Dictionary)["duty"].answer(tl, host, choice)
+	var a: Array = (tl.get(&"handlers") as Dictionary)[choice.get_slice(":", 0)].answer(tl, host, choice)
 	var lines: Array = []
 	for t: String in a[0]:
-		lines.append({"who": npc, "text": t, "kind": "duty"})
+		lines.append({"who": npc, "text": t, "kind": choice.get_slice(":", 0)})
 	var pid := _player_person()
 	var svc := _service()
 	var c: Dictionary = Ctx.build(_store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
@@ -584,7 +586,7 @@ func _duty_choice(choice: String) -> Dictionary:
 
 
 func _scene_choice(choice: String) -> Dictionary:
-	if choice.begins_with(TownDuty.PREFIX): return _duty_choice(choice)  # cloud PR: the day's work of one who serves
+	if choice.begins_with(TownDuty.PREFIX) or choice.begins_with(TownPenance.PREFIX): return _part_choice(choice)  # cloud PR: the day's work of one who serves; cloud CT: a word owed
 	if choice.begins_with(ThemeLife.TALK_PREFIX):       # B5: a question the active theme wrote for this person
 		return {"npc": talking, "player": _player_person(), "speaker": _giver_name(talking), "closed": false, "outcome": "",
 			"lines": ThemeLife.answer(_session(), player_slot, _resident_key(talking), choice, talking), "menu": last_response.get("menu", [])}

@@ -148,6 +148,25 @@ def check_break_in(top: dict, deeds: tuple[set[str], set[str]] = (set(), set()))
     return out
 
 
+PENANCE_WORDS = ("row", "row_hint", "open", "serving", "early", "owed", "title", "body", "fact_weight", "alms", "alms_hint", "work", "work_hint", "word",
+                 "word_hint", "alms_done", "work_done", "word_set", "word_toast", "lowered", "cleared", "unheard", "say", "warm", "cold")
+
+
+def validate_penance(d: dict, kinds_order: list) -> list[str]:
+    """P01 a house that is no kind; P02 a share outside 0..1, or the word worth less than coin; P03 a word missing; P04 the names of a bad name do not fit its cuts."""
+    out = [f"P01 at {k} is no kind" for k in d.get("at", []) if k not in kinds_order] or ([] if d.get("at") else ["P01 nowhere to confess"])
+    share = {k: d.get(k, {}).get("share", -1) for k in ("alms", "work", "word")}
+    if any(not 0 < v <= 1 for v in share.values()) or not 0 < d.get("word", {}).get("share_cold", 0) <= share["word"]:
+        out.append(f"P02 shares {share} are not in 0..1")
+    elif not share["alms"] < share["work"] < share["word"]:
+        out.append(f"P02 shares {share}: what is easiest must count for least")
+    out += [f"P03 no word '{w}'" for w in PENANCE_WORDS if not d.get("words", {}).get(w)]
+    cuts = d.get("cuts", [])
+    if cuts != sorted(cuts) or len(d.get("weight", [])) != len(cuts) + 1:
+        out.append("P04 weight wants one name more than there are cuts, in rising order")
+    return out
+
+
 def check_deeds(kinds: dict, deeds: tuple[set[str], set[str]]) -> list[str]:
     dk, al = deeds
     if not dk:
@@ -682,6 +701,9 @@ def main(argv=None) -> int:
     op = root / "own.json"
     if op.exists():
         found += validate_own(json.loads(op.read_text(encoding="utf-8")), kinds, prop_models())
+    pp = root / "penance.json"
+    if pp.exists():
+        found += validate_penance(json.loads(pp.read_text(encoding="utf-8")), top.get("kinds_order", []))
     bp = root / "blessings.json"
     if bp.exists():
         found += validate_blessings(json.loads(bp.read_text(encoding="utf-8")), blessings_named(kinds))
