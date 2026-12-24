@@ -360,6 +360,18 @@ func _run() -> void:
 		"bounty %d->%d hp %d->%d purse %d->%d warrant=%s charges=%s" % [b5, law().bounty(slot), hp5, hp(), c5, purse(), str(warrant5), _charges()])
 
 	# ---- CR6: no quiet night while wanted ----
+	# Where the realm's own laws hold the guest right, nobody is taken from under an inn's roof and he may sleep (cloud U,
+	# ValleyLaw.refuses_rest). Which laws stand is drawn by the world, so here that one is laid aside: the usual rule is asked.
+	var book6 := RealmLawBook.of(v.session)
+	if book6 != null and book6.stands("guest_right"):
+		var had_right := law().refuses_rest(slot)
+		var rest_of: Array = []
+		for l6: Dictionary in book6.here():
+			if String(l6["tag"]) != "guest_right":
+				rest_of.append(String(l6["tag"]))
+		book6.pins = {0: rest_of}
+		print("  [SETUP] this realm holds the guest right: laid aside for CR6")
+		_gate("CR6", not had_right and law().refuses_rest(slot), "the guest right shelters a wanted man under the inn's roof; without it he is refused")
 	var slept6 := await _rest()
 	_gate("CR6", slept6 == 0 and not v.session.deeds.arrest_goal(slot).is_empty(), "no quiet night at the Flagon while the watch holds a warrant", "slept %d min" % slept6)
 	book.pins = {0: ["alms", "guest_right"]}
