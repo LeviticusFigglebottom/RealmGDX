@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-first-b_gt4 (part, 23:43 UTC, 5 to come)
+# Result 1224_233500_switch-first-b_gt4 (part, 23:44 UTC, 3 to come)
 - branch: claude/cloud-t-switch; run on d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 6 pass, 2 not green; SCRIPT ERROR 318
+- 8 pass, 2 not green; SCRIPT ERROR 318
 
 **Taken by GT4: test_barrow_keeps_him, test_barrow_mouth, test_ws8_valley_dungeon_combat, test_save_long_war, test_save_behind_play, test_n_horse_e2e, test_db_barrow_king, test_valley_site_dungeons_live_backend, test_qa_first_hour_and_save_fuzz_bot, test_two_slot_valley_soak, test_inn_purse, test_ws9_census_dungeon.** What is not named here is not mine. REALM_REGION unset; a red row runs once more with REALM_REGION=0 (the rows so named).
 
@@ -18,6 +18,8 @@
 | test_save_long_war.REALM_REGION=0 | - | RED (exit 1) | 105 | 4.0 | 159 | 1414 | d7bfed25 |
 | test_db_barrow_king | - | PASS | 123 | 3.1 | 0 | - | d7bfed25 |
 | test_valley_site_dungeons_live_backend | - | PASS | 46 | 2.5 | 0 | - | d7bfed25 |
+| test_qa_first_hour_and_save_fuzz_bot | - | PASS | 40 | 2.5 | 0 | - | d7bfed25 |
+| test_two_slot_valley_soak | - | PASS | 40 | 2.5 | 0 | - | d7bfed25 |
 
 test_save_long_war, the failing lines:
 ```
@@ -107,4 +109,4 @@ SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
 SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
 ```
 
-To come: test_save_behind_play, test_qa_first_hour_and_save_fuzz_bot, test_two_slot_valley_soak, test_inn_purse, test_ws9_census_dungeon
+To come: test_save_behind_play, test_inn_purse, test_ws9_census_dungeon
