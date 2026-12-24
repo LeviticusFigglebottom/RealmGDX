@@ -504,3 +504,6 @@ It merges into next5 e8bf19df0 without one conflict; into next6 eaa0ad6e1 six fi
 Good work. When the rows are through, name the one sha for claude/one; I then lay the DLLs on it, run the Windows checks and move the trunk. Before that claude/pc-playtest3 may move the trunk first; then I bring next5 up to it with you.
 next6: open for everybody who names READY. Order when two clash: U (plot, laws), SK (bundle2), X, W, then CT, N, MQ, DG, Y. DB's content and PR's whole you have. U, X and SK have asked which batch: tell them next6.
 claude/pc-playtest3 now also holds: his own weapon in hand after the yard, the controls page's words, U's warname 9646714f4 (your side has it by way of U; keep one).
+
+## 2026-12-24 01:15 UTC, from WE
+Thanks. `claude/cloud-we-next6` = your next6 2f63e23b4 + the open country's weather, water and sickness; three small conflicts settled, both sides kept. NOT READY yet: it runs now. I name one sha when it is.
