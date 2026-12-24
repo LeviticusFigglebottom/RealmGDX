@@ -108,10 +108,12 @@ func _legs() -> void:
 		var x := (s.joints[up] as Vector3).x
 		var tm := m(&"trous")
 		var leg := {shade = 0.1}
-		o.loft(up, m(&"skin") if bare_shin else tm, 0, 2, [[knee - 0.55, x, 0.0, 0.95 * r, 1.05 * r], [knee - 0.2, x, 0.0, 1.17 * r, 1.29 * r], [knee + 0.5, x, 0.02, 1.22 * r, 1.34 * r], [ty - 1.2, x * 0.94, 0.0, 1.55 * r * (seat + 1.0) * 0.5, 1.74 * r * (seat + 1.0) * 0.5], [ty + 0.9, x * 0.8, -0.1, 1.6 * r * seat, 1.8 * r * seat]], leg)
+		o.loft(up, m(&"skin") if bare_shin else tm, 0, 2, [[knee, x, 0.0, 1.02 * r, 1.12 * r], [knee + 0.25, x, 0.0, 1.18 * r, 1.3 * r], [knee + 0.5, x, 0.02, 1.22 * r, 1.34 * r], [ty - 1.2, x * 0.94, 0.0, 1.55 * r * (seat + 1.0) * 0.5, 1.74 * r * (seat + 1.0) * 0.5], [ty + 0.9, x * 0.8, -0.1, 1.6 * r * seat, 1.8 * r * seat]], leg)
 		var sm := m(&"skin") if bare_shin else tm
 		var shin := {shade = 0.1} if bare_shin else leg
-		o.loft(lo, sm, 0, 2, [[1.7, x, 0.0, 0.88 * r, 0.98 * r], [2.6, x, -0.02, 0.92 * r, 1.04 * r], [knee - 1.0, x, -0.16, 1.2 * r, 1.36 * r], [knee + 0.2, x, 0.0, 1.16 * r, 1.28 * r], [knee + 0.5, x, 0.02, 0.8 * r, 0.9 * r]], shin)
+		o.loft(lo, sm, 0, 2, [[1.7, x, 0.0, 0.88 * r, 0.98 * r], [2.6, x, -0.02, 0.92 * r, 1.04 * r], [knee - 1.0, x, -0.16, 1.2 * r, 1.36 * r], [knee - 0.2, x, 0.0, 1.16 * r, 1.28 * r], [knee + 0.05, x, 0.0, 0.9 * r, 1.0 * r]], shin)
+		# the knee is round, as the elbow is: on some builds the thigh ended 9 cm under a bent knee
+		o.cone(lo, sm, Vector3(x, knee, 0.0), 1.19 * r, Vector3(x, knee - 0.12, 0.0), 1.19 * r, shin.merged({fz = 1.09}))
 		if bare_shin:
 			o.ell(lo, sm, Vector3(x, knee + 0.05, 0.85 * r), Vector3(0.7, 0.75, 0.6) * r, {k = 0.3, shade = -0.1})
 		_foot(ft, lo, x, side, bare)
@@ -461,7 +463,7 @@ func _arms() -> void:
 		o.cone(lo, fore, el, ball, el + Vector3(0, -0.12, 0), ball, fop)
 		if fore != m(&"skin") and not bool(s.wounds.get("lost_hand", false)):
 			# the wrist inside the cuff: no gap opens between sleeve and hand
-			o.cone(lo, int(s.mats.get(&"glove", m(&"skin"))), wr + Vector3(0, 0.95, 0), 0.44 * limb, wr + Vector3(0, 0.35 if s.mats.has(&"glove") else 0.0, 0), 0.40 * limb)
+			o.cone(lo, int(s.mats.get(&"glove", m(&"skin"))), wr + Vector3(0, 0.95, 0), 0.44 * limb, wr + Vector3(0, 0.1 if s.mats.has(&"glove") else -0.25, 0), 0.40 * limb)
 		if fore == m(&"skin"):
 			o.ell(lo, fore, el + Vector3(0, -0.7, 0.05), Vector3(0.72, 0.85, 0.72) * r, {k = 0.4})
 			if not bare:
@@ -478,9 +480,9 @@ func _arms() -> void:
 				o.box(lo, o.mat(&"tattoo", [Color("#2a3a4e"), Color("#22303e")], VoxelPalette.Surface.SKIN), wr + Vector3(0, 0.95, 0), Vector3(2, 0.5, 2), 0.0, {mode = FigureOps.PAINT, only = m(&"skin"), pat = FigureOps.QUILT, pf = 1.4, ps = 0.0, mat2 = m(&"skin")})
 		elif str(s.garb) == "robe" or s.wide_sleeve:
 			# a robe's sleeve opens toward the hand
-			o.loft(lo, sleeve, 0, 2, [[wrist + 0.3, x, az - 0.05, 1.3 * r, 1.34 * r], [elbow - 0.2, x - side * 0.1, az, 0.8 * r, 0.8 * r], [elbow + 0.5, x - side * 0.1, az, 0.5 * r, 0.5 * r]], op)
+			o.loft(lo, sleeve, 0, 2, [[wrist + 0.3, x, az - 0.05, 1.3 * r, 1.34 * r], [elbow - 0.2, x - side * 0.1, az, 0.8 * r, 0.8 * r], [elbow + 0.1, x - side * 0.1, az, 0.5 * r, 0.5 * r]], op)
 			o.loft(lo, sleeve, 0, 2, [[wrist + 0.2, x, az - 0.05, 1.0 * r, 1.04 * r], [wrist + 0.45, x, az - 0.05, 1.0 * r, 1.04 * r]], {mode = FigureOps.PAINT, shade = 1.4})      # the dark inside it
-			o.cone(lo, int(s.mats.get(&"glove", m(&"skin"))), wr + Vector3(0, 1.2, 0), 0.44 * limb, wr + Vector3(0, 0.35 if s.mats.has(&"glove") else 0.0, 0), 0.40 * limb)
+			o.cone(lo, int(s.mats.get(&"glove", m(&"skin"))), wr + Vector3(0, 1.2, 0), 0.44 * limb, wr + Vector3(0, 0.1 if s.mats.has(&"glove") else -0.25, 0), 0.40 * limb)
 		elif kind == "":
 			# the cuff
 			o.loft(lo, sleeve, 0, 2, [[wrist + 0.45, x, az, 0.76 * r, 0.8 * r], [wrist + 0.9, x, az, 0.76 * r, 0.8 * r]], {shade = -0.4})
@@ -520,10 +522,12 @@ func _cloak() -> void:
 	var op := {pat = FigureOps.PLEATS, pf = 9.0, ps = 0.35, pd = 0.12}      # long soft folds
 	# over a harness it hangs a finger further off: back plate and fauld came through it
 	var off := 0.45 if piece("plate", false) else 0.0
+	# ... and no wider at the hip than it must, for a scabbard hangs there; over a gown it needs the width
+	var hip := Vector3(0.85, 0.35, 0.25) if off > 0.0 else Vector3(1.25, 0.5, 0.65)
 	# drawn in round the neck at the top, as a cloak is gathered there: no hand's breadth of air between it and the neck
-	o.loft(TORSO, g, 0, 3, [[low, 0, -2.1 - off, w + 1.25, 2.8], [ty, 0, -1.55 - off, w + 0.5, 2.5], [tt - 3.0, 0, -0.75 - off, w + 0.2, 2.35], [tt - 1.0, 0, -0.35, w - 0.1, 2.2], [tt + 0.35, 0, -0.25, neck() + 0.55, neck() + 0.5]], op)
+	o.loft(TORSO, g, 0, 3, [[low, 0, -2.1 - off, w + hip.x, 2.8], [ty, 0, -1.55 - off, w + hip.y, 2.5], [tt - 3.0, 0, -0.75 - off, w + 0.2, 2.35], [tt - 1.0, 0, -0.35, w - 0.1, 2.2], [tt + 0.35, 0, -0.25, neck() + 0.55, neck() + 0.5]], op)
 	# (two cells of cloth and more are left: thinner, the dark of the lining came through the back in scraps)
-	o.loft(TORSO, g, 0, 3, [[low - 0.5, 0, -1.9 - off, w + 0.65, 2.0], [ty, 0, -1.3 - off, w - 0.25, 1.65], [tt - 3.0, 0, -0.6 - off, w - 0.4, 1.55], [tt - 1.0, 0, -0.2, w - 0.75, 1.4]], {mode = FigureOps.CUT, shade = 1.5})
+	o.loft(TORSO, g, 0, 3, [[low - 0.5, 0, -1.9 - off, w + hip.z, 2.0], [ty, 0, -1.3 - off, w - 0.25, 1.65], [tt - 3.0, 0, -0.6 - off, w - 0.4, 1.55], [tt - 1.0, 0, -0.2, w - 0.75, 1.4]], {mode = FigureOps.CUT, shade = 1.5})
 	o.box(TORSO, g, Vector3(0, tt - 13.0, 9.0 - 0.85), Vector3(12, 10.5, 9.0), 0.0, {mode = FigureOps.CUT, shade = 0.9})
 	o.box(TORSO, -1, Vector3(0, low + 0.2, 0), Vector3(12, 0.3, 12), 0.0, {mode = FigureOps.PAINT, shade = 0.55})
 	o.hang(&"cloak_low", TORSO, Vector3(0, tt - 2.5, -1.6), Vector3(0, low, -3.2), Vector3(0, 0, -1), 34.0)

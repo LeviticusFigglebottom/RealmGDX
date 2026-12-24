@@ -1352,10 +1352,33 @@ func _edge_roll() -> void:
 	var roll := _wrist_kept(hand, axis, ang * w)
 	if absf(roll) < 1e-5:
 		return
-	var p := sock.global_position
-	var r := Transform3D(Basis(axis, roll), Vector3.ZERO)
-	hand.global_transform = Transform3D(Basis.IDENTITY, p) * r * Transform3D(Basis.IDENTITY, -p) * hand.global_transform
-	rig.arm_after_hand(&"_r")
+	# The arm follows the hand (VoxelRig.arm_after_hand). What of the roll the wrist cannot make even so, the grip makes in the
+	# fist, as a haft does (_haft_roll): the edge leads by the whole of it either way.
+	var up := rig.bones[&"upper_arm_r"] as Node3D
+	var lo := rig.bones[&"lower_arm_r"] as Node3D
+	var was: Array[Transform3D] = [up.transform, lo.transform, hand.transform]
+	var most := cos(deg_to_rad(FIST_WRIST_DEG))
+	var share := 1.0
+	var good := 0.0
+	var bad := 1.0
+	for i in 8:
+		if i > 0:
+			up.transform = was[0]
+			lo.transform = was[1]
+			hand.transform = was[2]
+		var p := sock.global_position
+		var r := Transform3D(Basis(axis, roll * share), Vector3.ZERO)
+		hand.global_transform = Transform3D(Basis.IDENTITY, p) * r * Transform3D(Basis.IDENTITY, -p) * hand.global_transform
+		rig.arm_after_hand(&"_r")
+		if lo.global_basis.y.normalized().dot(hand.global_basis.y.normalized()) >= most:
+			if i == 0 or i == 7:
+				break
+			good = share
+		else:
+			bad = share
+		share = good if i == 6 else (good + bad) * 0.5
+	if share < 1.0:
+		weapon.basis = weapon.basis * Basis(Vector3.UP, roll * (1.0 - share))      # (set anew from its base each pose, _face_turn)
 
 
 ## The look-ahead for a two-edged blade's cut (round eleven): the body is posed at PLAN_STEPS clip times through the live
@@ -1474,6 +1497,7 @@ func _plan_haft(a0: float, a1: float) -> PackedFloat32Array:
 ## any tick): the hand turns about the weapon's axis, so its own axis sweeps round; past EDGE_WRIST_DEG from the forearm
 ## the roll stops there, and a roll that would only make a bad wrist worse is not made.
 const EDGE_WRIST_DEG := 74.0
+const FIST_WRIST_DEG := 78.0        # as the arm is drawn, after it has followed the hand
 
 
 func _wrist_kept(hand: Node3D, axis: Vector3, roll: float) -> float:
