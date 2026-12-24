@@ -289,8 +289,8 @@ func _run() -> void:
 		ride += 1 if ValleyRumours.new_height(told, 0, Vector3(m, 0, 0), 320.0) else 0
 		each += 1 if ValleyRumours.new_height({}, 0, Vector3(m, 0, 0), 320.0) else 0
 	var other := ValleyRumours.new_height(told, 0, Vector3(1200, 0, 900), 320.0)
-	var back := ValleyRumours.new_height(told, 0, Vector3(40, 0, 10), 320.0)
-	_gate("RV1", ride == 1 and other and not back, "the view is told once for each height", "one hill %d, another %s, the first again %s" % [ride, other, back])
+	var again := ValleyRumours.new_height(told, 0, Vector3(40, 0, 10), 320.0)
+	_gate("RV1", ride == 1 and other and not again, "the view is told once for each height", "one hill %d, another %s, the first again %s" % [ride, other, again])
 	_gate("RV1p", each > 8, "planted fault: nothing remembered, it is told at every step", str(each))
 	var ids := ["wp:c", "wp:a", "wp:f", "wp:b", "wp:e", "wp:d"]
 	var ranks := {}
