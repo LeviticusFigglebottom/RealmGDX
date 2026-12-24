@@ -102,7 +102,7 @@ func one(pls: ValleyPlaces, r: Dictionary) -> void:
 		if from == Vector3.INF or absf(w.ground_y_at(q.x, q.z) - at.y) < absf(w.ground_y_at(from.x, from.z) - at.y):
 			from = q
 	var t := Time.get_ticks_msec()
-	await p.teleport(from)
+	await set_down(from)
 	while w.is_held(p.v.player_actor) and Time.get_ticks_msec() - t < 90000:
 		await process_frame
 	var wait := Time.get_ticks_msec() - t
@@ -117,7 +117,7 @@ func one(pls: ValleyPlaces, r: Dictionary) -> void:
 	var hud := p.hud_prompt()
 	var blocked := p._what_blocks(at).left(150) if left > reach else ""
 	if hud == "" and left > reach:
-		await p.teleport(at + (from - at).normalized() * minf(reach * 0.6, 3.0))          # HARNESS: he could not walk there
+		await set_down(at + (from - at).normalized() * minf(reach * 0.6, 3.0))          # HARNESS: he could not walk there
 		p.look_at(at)
 		await p.idle(0.8)
 		hud = p.hud_prompt()
@@ -175,3 +175,12 @@ func shots(id: String, at: Vector3, from: Vector3) -> void:
 	s.blit_rect(ims[0], Rect2i(0, 0, 960, 600), Vector2i.ZERO)
 	s.blit_rect(ims[1], Rect2i(0, 0, 960, 600), Vector2i(960, 0))
 	s.save_jpg(out.path_join(id.replace(":", "_") + ".jpg"), 0.85)
+
+
+## On the country's own ground (LifeJourney.stand asks Belorgard's landscape, which out here lies up to 100 m too deep: the first
+## run fell through the world four times by my own hand).
+func set_down(to: Vector3) -> void:
+	var w := p.v.world
+	w.teleport_player(p.v.player_actor, Vector3(to.x, w.ground_y_at(to.x, to.z) + 0.1, to.z))
+	p.v.player_actor.velocity = Vector3.ZERO
+	await p.frames(3)

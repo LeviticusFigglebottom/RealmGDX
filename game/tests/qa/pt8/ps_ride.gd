@@ -225,7 +225,8 @@ func go_along(pts: PackedVector2Array, m: ValleyMounts) -> void:
 				await p.close_all()
 			else:
 				i = mini(i + 6, pts.size() - 1)                     # HARNESS: twelve metres on
-				await p.teleport(Vector3(pts[i].x, 0, pts[i].y))
+				p.v.world.teleport_player(a, Vector3(pts[i].x, p.v.world.ground_y_at(pts[i].x, pts[i].y) + 0.1, pts[i].y))
+				await p.frames(3)
 			Input.action_press(&"move_forward")
 			Input.action_press(&"sprint")
 			best_t = Time.get_ticks_msec()
