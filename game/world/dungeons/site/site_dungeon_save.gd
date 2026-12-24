@@ -20,7 +20,7 @@ const SLOT_INT_SETS := ["levels_visited"]
 ## Cloud S (puzzles, clues): sets written only when they hold something, so a save without them stays byte-equal.
 ## cloud DB: delve_falls (falls the place remembers), boss_end (how its boss was settled), trophy (what its slain boss left to be taken by hand: SiteTrophy), posts (prices paid, rests taken, what a den asked: SitePostsSave); delve_marks (supplies found,
 ## falls of this player, DelveRecord), boss_phase (the phase a fight now on has come to: ["1"], DbBossLive._resume), boss_known (where its boss's weakness was learnt)
-const SHARED_OPT_SETS := ["puzzles_solved", "puzzles_skipped", "delve_falls", "boss_end", "trophy", "boss_phase", "posts"]
+const SHARED_OPT_SETS := ["puzzles_solved", "puzzles_skipped", "delve_falls", "boss_end", "trophy", "boss_phase", "posts", "puzzle_marks"]
 const SLOT_OPT_SETS := ["clues_read", "delve_marks", "boss_known"]
 const STAGES := ["", "open", "done"]
 
@@ -484,6 +484,36 @@ func solve_puzzle(site_id: String, puzzle_id: String, skipped := false) -> Dicti
 			st["puzzles_skipped"] = []
 		_add(st["puzzles_skipped"], puzzle_id)
 	return _r(true, first)
+
+
+## How a puzzle worked by hand stands ("<puzzle>=<SitePuzzleHands.write>"), the same for everyone; an empty one is dropped.
+func mark_puzzle(site_id: String, mark: String) -> Dictionary:
+	var at := mark.find("=")
+	if at <= 0 or mark.length() > 200:
+		return _r(false, false)
+	var st := _site(site_id)
+	var had: Array = st.get("puzzle_marks", [])
+	var head := mark.left(at + 1)
+	var now: Array = []
+	for m: String in had:
+		if not m.begins_with(head):
+			now.append(m)
+	if mark.length() > at + 1:
+		now.append(mark)
+	now.sort()
+	var changed := now != had
+	if now.is_empty():
+		st.erase("puzzle_marks")
+	else:
+		st["puzzle_marks"] = now
+	return _r(true, changed)
+
+
+func puzzle_mark(site_id: String, puzzle_id: String) -> String:
+	for m: String in site_state(site_id).get("puzzle_marks", []):
+		if m.begins_with(puzzle_id + "="):
+			return m.substr(puzzle_id.length() + 1)
+	return ""
 
 
 func is_puzzle_solved(site_id: String, puzzle_id: String) -> bool:
