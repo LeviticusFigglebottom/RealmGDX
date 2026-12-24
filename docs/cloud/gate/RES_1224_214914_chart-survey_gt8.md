@@ -1,4 +1,4 @@
-# Result 1224_214914_chart-survey_gt8 (final, 23:02 UTC, by GT8)
+# Result 1224_214914_chart-survey_gt8 (part, 1 to come, 23:03 UTC, by GT8)
 - branch: claude/prod-ui-chart-survey@5469db97; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
