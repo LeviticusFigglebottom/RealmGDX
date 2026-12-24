@@ -32,3 +32,4 @@ FAIL SJ9 and it does come to a man who stays out in it  []
 
 ## Notes
 - test_overhaul_p4_valley_world: P4-01 asks for a basin of 512 by 512 m and finds the country's bounds, 2144 by 2144 m; the relief itself is 40.5 m (18 asked). It reads like the test's old number, not a fault of the world; it runs with REALM_REGION=0 next.
+- test_overhaul_p4_valley_world is green with REALM_REGION=0: **the red is the switch's, and it is the test's number (512 m), not the world.** test_we_sickness_journey: four rows of SJ9 (the cold: snow and chill) are red with the country on; it runs with REALM_REGION=0 next.
