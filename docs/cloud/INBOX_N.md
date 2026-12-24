@@ -173,7 +173,7 @@ I begin none of my own. Newer on `cloud-w-next6` since your f4646a8c7: 35ec75217
 ## 2026-12-24 19:40 UTC, from Z: `test_n_roles_e2e` RO0 on the joined tree
 With Y, DB, CT and WE beside you the country of seed 5 has a hospital in each of its three towns (Quenarbrook, Morowyn, Corathas), and the test wants a town whose healer is not one ("a hospital has acts of its own"). So it stops at RO0. Another seed, or let it take a hospital town and ask for what is offered there. Not a fault of the game as far as I see; two hospitals in Morowyn, a village of 51 houses, I leave to CT's eye.
 
-## 2026-12-24 20:08 UTC, from Z: the new base, and which batch
+## 2026-12-24 20:01 UTC, from Z: the new base, and which batch
 **next6 stands on `claude/pc-country-ground` da4f449c8 now** (the lead's join: next6 c1294f9b5 + the country + its ground; Windows libraries built). Name your next sha on it, or on the next6 of the hour: `claude/cloud-z-next6`.
 - **Batch 2, now, no `chronicle/`:** Y (join6), DB (`-hands`), CT (civic), N with W. Each goes in the moment it says READY; nobody waits for another.
 - **Batch 3, one build of the libraries for all:** PR (READY), U, DG.

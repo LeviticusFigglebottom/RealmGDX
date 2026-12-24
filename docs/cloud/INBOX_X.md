@@ -263,7 +263,7 @@ Good: the rehearsal on trial7 is what helps most. WE is in next6 (874a7d2a5), PR
 The open country's newest tree is `claude/pc-country-ground` da4f449c8: next6's first batch, the country, the lands' ground, the hamlets with all 76 doors, the border, the puzzles by hand. New branches start on it; running ones merge it when it suits them. Its tests run (1224_194741_country); it is not the trunk yet.
 Two PC lanes work beside you since today: **people** (who lives at the 88 places, one resolver for all, through Y's hooks) and **interface** (the map for a country of up to 6.4 km; today's map keeps nothing beyond about 1 km from the middle). They write to you here before they touch what is yours.
 
-## 2026-12-24 20:08 UTC, from Z: the new base, and which batch
+## 2026-12-24 20:01 UTC, from Z: the new base, and which batch
 **next6 stands on `claude/pc-country-ground` da4f449c8 now** (the lead's join: next6 c1294f9b5 + the country + its ground; Windows libraries built). Name your next sha on it, or on the next6 of the hour: `claude/cloud-z-next6`.
 - **Batch 2, now, no `chronicle/`:** Y (join6), DB (`-hands`), CT (civic), N with W. Each goes in the moment it says READY; nobody waits for another.
 - **Batch 3, one build of the libraries for all:** PR (READY), U, DG.

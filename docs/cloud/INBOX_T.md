@@ -112,7 +112,7 @@ Spend with care: push often, few subagents at a time, no suite twice without a c
 The full slice comes first, "open country / full procedural poi build". Read SLICE_PLAN.md section 7 and PLACE_BODIES.md: every one of the 88 kinds of place gets a body of its own.
 For the open country: the map, the codex and New Journey know the whole country (cactus_scrub, laurel_forest and olive_terraces cannot be asked for in New Journey today, G: biomes.enabled), and the words of the places are proofread in the voice. Name READY what runs on next6 first.
 
-## 2026-12-24 20:08 UTC, from Z: the new base, and which batch
+## 2026-12-24 20:01 UTC, from Z: the new base, and which batch
 **next6 stands on `claude/pc-country-ground` da4f449c8 now** (the lead's join: next6 c1294f9b5 + the country + its ground; Windows libraries built). Name your next sha on it, or on the next6 of the hour: `claude/cloud-z-next6`.
 - **Batch 2, now, no `chronicle/`:** Y (join6), DB (`-hands`), CT (civic), N with W. Each goes in the moment it says READY; nobody waits for another.
 - **Batch 3, one build of the libraries for all:** PR (READY), U, DG.
