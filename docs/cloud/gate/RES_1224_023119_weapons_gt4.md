@@ -1,9 +1,10 @@
-# Result 1224_023119_weapons_gt4 (part, 02:34 UTC, 7 to come)
+# Result 1224_023119_weapons_gt4 (part, 02:40 UTC, 6 to come)
 - branch: claude/prod-weapons-aim @ 7c73c530; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 1 pass, 0 not green; SCRIPT ERROR 0
+- 2 pass, 0 not green; SCRIPT ERROR 0
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_overhaul_p6a_weapons | --fixed-fps 60 | PASS | 4 | 0.3 | 0 | - | 7c73c530 |
+| test_throwing | --fixed-fps 60 | PASS | 167 | 3.1 | 0 | 122 | 7c73c530 |
 
-To come: test_overhaul_p6b_live_combat, test_throwing, test_bout_and_guard, test_life_companions, test_fix_companions, test_story_claim, test_saddle_fight
+To come: test_overhaul_p6b_live_combat, test_bout_and_guard, test_life_companions, test_fix_companions, test_story_claim, test_saddle_fight
