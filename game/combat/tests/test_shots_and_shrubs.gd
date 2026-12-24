@@ -1,17 +1,15 @@
 extends SceneTree
 ## A shot goes through a shrub and stops at a trunk (RangedArrowProjectile.shot_ray, meta `shots_pass`). In the valley:
-##   SP1  for every bush on SHRUBS, those of other lands too (made as their pages make them): the plant's own boxes, marked, between the shooter and a foe:
-##        an arrow and a bolt strike the foe, the crosshair rests on him, the aim assist's line is free
-##   SP2  planted: the same boxes without the mark stop the shot
+##   SP1  for every bush on SHRUBS, those of other lands too (made as their pages make them): the plant's own boxes, marked, between the shooter and a foe
+##        (a young oak's; a bush of leaves and canes has none and stops nobody): an arrow and a bolt strike the foe, the crosshair rests on him, the aim assist's line is free
+##   SP2  planted: boxes over all that is drawn of it, without the mark, stop the shot
 ##   SP3  the trunk of an old oak, a pine and a birch stops it
-##   SP5  wood that lies inside a marked box (a fallen trunk, an apple tree) stops the shot, beside it the shot goes on
-##   SP4  the plants that stand in the valley: every shrub of these kinds hangs on a marked body and no other plant does;
-##        a level shot through a hazel, holly or hawthorn that stands there goes on; walking still meets it
+##   SP5  wood that lies inside a marked box (an apple tree) stops the shot, beside it the shot goes on
+##   SP4  the plants that stand in the valley: no box of a shrub hangs on a body without the mark, nor another plant's on one with it, and no bush of leaves has a box
 ## Run: godot --headless --path game --script res://combat/tests/test_shots_and_shrubs.gd
 
 const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
 const SHRUBS: Array[String] = ["hazel", "hawthorn", "holly", "briar", "oak_young", "thicket", "juniper_low", "gorse", "maquis", "bay_shrub", "creosote_bush", "thornbush", "witch_bramble"]
-const WOOD_WITHIN: Array[String] = ["deadfall"]      # their wide boxes are marked, narrow ones round the wood are not
 const TRUNKS: Array[String] = ["oak_old", "pine_a", "birch_a"]
 const FloraSet := preload("res://world/foliage/biome_flora_set.gd")
 const UP_M := 400.0             # over the valley, where nothing else stands
@@ -73,8 +71,8 @@ func _fly(host: Node3D, muzzle: Vector3, at: Vector3, bolt: bool) -> Object:
 
 
 ## A plant's own boxes: the valley's, or for a bush that does not grow here what the page of its land would make of it.
-func _boxes(bank: Bank, kind: String) -> Array:
-	var its := bank.boxes_for(kind)
+func _boxes(bank: Bank, kind: String, room := false) -> Array:
+	var its := bank.spans_for(kind) if room else bank.boxes_for(kind)
 	if not its.is_empty():
 		return its
 	if _lands == null:
@@ -82,7 +80,9 @@ func _boxes(bank: Bank, kind: String) -> Array:
 	if not (_lands.get(&"variants") as Dictionary).has(kind):
 		return []
 	var lv: Array = _lands.call(&"fine_levels", kind)
-	return [] if lv.is_empty() else Bank.for_shots(kind, lv[1]["arrays"], Bank.Fine.boxes(lv[1]["arrays"], false), true)
+	if lv.is_empty():
+		return []
+	return Bank.boxes_of(lv[1]["arrays"], 5) if room or lv.size() > 2 else Bank.for_shots(kind, Bank.Fine.solids(lv[0]["arrays"], String((_lands.get(&"variants") as Dictionary)[kind]["form"])))
 
 
 func _run() -> void:
@@ -103,8 +103,12 @@ func _run() -> void:
 		var shrub := n < SHRUBS.size() * 2
 		var at := Vector3(n * 20.0, UP_M, 0.0)
 		n += 1
-		var boxes := _boxes(bank, kind).filter(func(bx: Array) -> bool: return shrub or not Bank.lets_through(bx))
-		if boxes.is_empty():
+		var boxes := _boxes(bank, kind, shrub and not marked).filter(func(bx: Array) -> bool: return shrub or not Bank.lets_through(bx))
+		var bare_bush := marked and kind != "oak_young"
+		if boxes.is_empty() != bare_bush:
+			_ok(false, "SP1 %s has %d boxes" % [kind, boxes.size()])
+			continue
+		if boxes.is_empty() and not bare_bush:
 			_ok(false, "SP1 the bank has boxes for " + kind)
 			continue
 		var plant := _plant(boxes, at, marked)
@@ -115,7 +119,7 @@ func _run() -> void:
 		await physics_frame
 		var space := host.get_world_3d().direct_space_state
 		# through the middle of its box nearest to breast height
-		var mid: Vector3 = (boxes[0] as Array)[0]
+		var mid: Vector3 = Vector3(0, 0.6, 0) if boxes.is_empty() else (boxes[0] as Array)[0]
 		for bx: Array in boxes:
 			if absf((bx[0] as Vector3).y - 1.0) - (bx[1] as Vector3).y * 0.5 < absf(mid.y - 1.0) - 0.2 and absf((bx[0] as Vector3).y - 1.0) < absf(mid.y - 1.0):
 				mid = bx[0]
@@ -131,7 +135,7 @@ func _run() -> void:
 		var aim: Object = AimSolver.aim_point(space, from, Vector3(0, 0, 1), none).collider
 		var line := LockOnTargeter._shot_reaches(space, from, to, none)
 		if marked:
-			_ok(not bare.is_empty() and arrow == foe and bolt == foe and aim == foe and line, "SP1 %s: its box stands in the way (%s), arrow %s and bolt %s strike the foe behind, the crosshair is on him %s, the assist's line is free %s" % [
+			_ok(bare.is_empty() == bare_bush and arrow == foe and bolt == foe and aim == foe and line, "SP1 %s: its box stands in the way (%s), arrow %s and bolt %s strike the foe behind, the crosshair is on him %s, the assist's line is free %s" % [
 				kind, not bare.is_empty(), arrow == foe, bolt == foe, aim == foe, line])
 		else:
 			_ok(arrow == plant and bolt == plant and aim == plant and not line, "%s %s: it stops arrow %s, bolt %s, crosshair %s and the assist's line %s" % [
@@ -186,7 +190,7 @@ func _standing(lv: LivingValley, bank: Bank) -> void:
 				continue
 			var z := Bank.size_of(b.shape_owner_get_shape(o, 0))
 			var v := String(of.get("%d|%d" % [roundi(z.x / z.y * 2000.0), roundi(z.z / z.y * 2000.0)], ""))
-			if v == "" or v in WOOD_WITHIN:
+			if v == "":
 				continue
 			var tally := right if marked == (v in SHRUBS) else wrong
 			tally[v] = int(tally.get(v, 0)) + 1
@@ -197,5 +201,6 @@ func _standing(lv: LivingValley, bank: Bank) -> void:
 				if not plain.is_empty() and plain.collider == b:
 					var past := RangedArrowProjectile.shot_ray(space, q)
 					through[v] = past.is_empty() or not (past.collider as Object).has_meta(RangedArrowProjectile.SHOTS_PASS)
-	_ok(wrong.is_empty() and right.has("hazel"), "SP4 of the plants that stand in the valley the shrubs alone are marked; wrongly: %s; shrubs marked: %s" % [wrong, SHRUBS.map(func(k: String) -> String: return "%s %d" % [k, right.get(k, 0)])])
-	_ok(through.size() >= 2 and not through.values().has(false), "SP4 a shot goes through those that stand there, walking meets them: %s" % [through])
+	var bodied := SHRUBS.filter(func(k: String) -> bool: return k != "oak_young" and right.has(k))
+	_ok(wrong.is_empty() and right.has("rocks") and bodied.is_empty() and lv.world.overworld.shrub_at.size() > 50, "SP4 of the plants that stand in the valley none is marked that should not be: %s; bushes with a box: %s; %d bushes stand without one" % [wrong, bodied, lv.world.overworld.shrub_at.size()])
+	_ok(not through.values().has(false), "SP4 a shot goes through the young oaks that stand there, walking meets them: %s" % [through])

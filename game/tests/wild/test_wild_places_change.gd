@@ -60,6 +60,21 @@ func _open(p: Variant, pl: ValleyPlaces, id: String) -> bool:
 		await p.go(at, near)
 		p.look_at(at)
 		await p.frames(10)
+		var fought := false
+		for i in 40:                                          # between one wolf and the next there is a frame without a fight
+			fought = fought or ValleyKeyGate.fight_on(p.v) != &""
+			await p.frames(1)
+		if fought:                                            # in a fight no place is offered (Z's rule): the pack breaks off first
+			p.v.combat_encounters.set_wolves_lie_low(true)
+			var calm := 0
+			for i in 900:
+				calm = calm + 1 if ValleyKeyGate.fight_on(p.v) == &"" else 0
+				if calm >= 30:
+					break
+				if i % 60 == 0:
+					p.v.combat_encounters.stand_down()
+				await p.frames(1)
+			await p.frames(10)
 		if String(p.v.interact_target().get("id", "")) == "places:" + id:
 			await p.key("E")
 			await p.frames(6)
