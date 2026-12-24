@@ -1,6 +1,6 @@
-# Result 1224_011500_cloud-x-join4 (part, 12 to come, by GT6)
+# Result 1224_011500_cloud-x-join4 (part, 11 to come, by GT6)
 - branch: claude/cloud-x-join4 @ 41145e8b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **7 pass, 3 red, 12 to come**; SCRIPT ERROR lines: 12; leak or orphan lines: 13
+- **7 pass, 4 red, 11 to come**; SCRIPT ERROR lines: 12; leak or orphan lines: 15
 
 Taken by GT6, 24 December 01:14 UTC, since GT7 has more than 500 rows of next5 before it; it comes after key-looks and chart-survey-b.
 
@@ -19,6 +19,7 @@ Taken by GT6, 24 December 01:14 UTC, since GT7 has more than 500 rows of next5 b
 | test_n_weave_e2e | 41145e8b | pass | 315 | 4.3 | 0 |
 | test_vault_journey | 41145e8b | pass | 311 | 5.7 | 0 |
 | test_rumours_journey | 41145e8b | pass | 213 | 4.0 | 0 |
+| test_valley_mounts | 41145e8b | **FAIL** rc=1 | 255 | 4.2 | 0 |
 | test_we_poaching_e2e | 41145e8b | pass | 171 | 4.0 | 0 |
 
 **test_first_ten_minutes** @ 41145e8b (rc=1, 526 s)
@@ -67,4 +68,10 @@ SCRIPT ERROR: Invalid call. Nonexistent function 'dismiss' in base 'Nil'.
   [FAIL] DEATH :: a resident remarks on the parent -- Dain Holloway: "Well, you tried."
   [FAIL] SAVE :: Continue offers the journey -- no valid save available
   [FAIL] SAVE :: the valley comes back
+```
+
+**test_valley_mounts** @ 41145e8b (rc=1, 255 s)
+```
+  [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 104.4 us, idle 5.7 us, live average 124.1 us
+SUMMARY 111/112
 ```
