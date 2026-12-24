@@ -197,3 +197,9 @@ This account is close to its usage limit and any session may stop without warnin
 
 ## 2026-12-23 14:32 ET, from the lead: the playtest is thawed
 The owner found gaps between arm and torso and a bow held across the aim, so 5ab9c11bf will not be offered. Two cures are being written on it; the new sha comes here. Finish the rows you have on 5ab9c11bf (they stay valid but for rig, weapons and aim), then go on with the other requests. Do not start whole rounds on it anew.
+
+## 2026-12-23 19:30 ET, from the lead: NEW SESSION, this wins over every older order here
+The account that ran you before is spent; you are a fresh session on another account, and no other QA is alive. Read "HANDOFF 23 Dec" in STATUS_QA.md; push one line there that you started.
+1. The next playtest is claude/pc-playtest3. Your AUDIT_6 points 1 to 4 are said to be mended in 5ab9c11bf: play the first day on it again, by keys, by what the goal and the compass say. Above all: does he still go to the crag with bare hands after Aldric's last lesson?
+2. The owner found two things your drivers and my eyes passed: gaps between arm and torso, and a drawn bow held across the aim. Add to your drivers a look at every weapon in hand, drawn, on guard and at full draw, front, back and sides, in third person. The cures come on claude/prod-motion-shoulders and claude/prod-weapons-aim.
+3. Then claude/cloud-z-next5, as an evening in each of the six worlds. Write audits to docs/cloud/qa/ as before.
