@@ -546,3 +546,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 22:18 UTC: GT3 takes of 1224_214914_chart-survey (5469db97): test_map_truth test_whole_notices test_compass_goal test_told_spell_keys test_playable_wave4_wiring test_player_screens test_text_fit_largest test_hud_layout. Results in RES_1224_214914_chart-survey_gt3.md.
 - 2026-12-24 22:22 UTC: heartbeat (running: 1224_213831_country-pt3_gt3 data_tools, 1224_220750_country-map_gt3 test_map_country, 1224_220750_country-map_gt3 test_place_book; 31 waiting)
 - 2026-12-24 22:25 UTC: GT3 takes of 1224_222450_motion-ride (67e29b01): test_dismount_hillside test_horse_gaits test_saddle_pass test_saddle_fight test_horse_ride test_horse_river_country. Results in RES_1224_222450_motion-ride_gt3.md.
+- 2026-12-24 22:29 UTC: GT3 takes 1224_222717_weapons (bed54f79, test_shot_as_drawn).
