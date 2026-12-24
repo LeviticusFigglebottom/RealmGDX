@@ -256,17 +256,71 @@ static func saint(c: PoiCanvas, i: int, k: int, y: int, hv: int, robe: String, s
 			var ww := int(roundf(float(w) * sqrt(maxf(1.0 - pow(float(dk) / (float(d) + 0.5), 2.0), 0.0))))
 			c.fill_id(c.shade(hood if u01 > 0.76 else robe, 1, 0), i - ww, y + t, k + dk, i + ww, y + t, k + dk)
 		if u01 > 0.8 and u01 < 0.96:                                                        # the face in its hood
-			c.fill(skin, i - maxi(w - 1, 0), y + t, k + d, i + maxi(w - 1, 0), y + t, k + d)
+			var fw := w if hv < 15 else maxi(w - 1, 0)
+			c.fill(skin, i - fw, y + t, k + d, i + fw, y + t, k + d)
 	var hy := y + int(f * 0.56)
 	var wd := maxi(int(roundf(0.15 * f)), 1)
 	var dd := maxi(int(roundf(0.11 * f)), 1)
-	c.fill(hood, i - wd, hy, k + dd, i + wd, hy + maxi(hv / 16, 0), k + dd + 1)                 # sleeves
+	c.fill(robe, i - wd, hy, k + dd, i + wd, hy + maxi(hv / 16, 0), k + dd + 1)                 # sleeves
+	if hv > 15:                                                                              # a mantle's edges down the front, eyes shut
+		for s: int in [-1, 1]:
+			c.fill(hood, i + s * wd, y + 2, k + dd, i + s * wd, y + int(f * 0.76), k + dd)
+			c.fill("stain", i + s, y + int(f * 0.88), k + maxi(int(roundf(0.072 * f)), 1), i + s, y + int(f * 0.88), k + maxi(int(roundf(0.072 * f)), 1))
 	c.fill(skin, i - maxi(hv / 16, 0), hy + 1, k + dd + 1, i + maxi(hv / 16, 0), hy + 1 + maxi(hv / 8, 1), k + dd + 1)   # hands folded, fingers up
 
 
 ## The prayers of others: ribbons knotted along a line between two points (voxels).
 static func knots(c: PoiCanvas, a: Vector3, b: Vector3, roles: Array, n: int) -> void:
-	c.beam("rope", a, b, 1)
+	line(c, "rope", a, b)
 	for q in n:
 		var p := a.lerp(b, (float(q) + 0.5) / float(n))
 		c.fill(String(roles[q % roles.size()]), int(p.x), int(p.y) - 2 - int(c.h(q, 91) * 3.0), int(p.z), int(p.x), int(p.y) - 1, int(p.z))
+
+
+## A line whose voxels all touch by a face (a beam's touch by edges, and what hangs by an edge is swept away).
+static func line(c: PoiCanvas, r: String, a: Vector3, b: Vector3) -> void:
+	var id_v := c.shade(r, int(a.x), int(b.x))
+	var n := int(a.distance_to(b) * 2.0) + 1
+	var o := Vector3i(a)
+	for s in n + 1:
+		var q := Vector3i(a.lerp(b, float(s) / float(n)))
+		c.fill_id(id_v, o.x, o.y, o.z, q.x, o.y, o.z)
+		c.fill_id(id_v, q.x, o.y, o.z, q.x, q.y, o.z)
+		c.fill_id(id_v, q.x, q.y, o.z, q.x, q.y, q.z)
+		o = q
+
+
+## A slab to sit on, on two stones, mossed at its ends, leaves on it until somebody has sat there (`rested`). `at` metres; it looks to `to`.
+static func seat(c: PoiCanvas, spec: Dictionary, at: Vector2, to: Vector2, rested: bool) -> void:
+	role(c, "litter", "leafdrift", "witchwood")
+	var d := (to - at).normalized()
+	var sd := Vector2(-d.y, d.x)
+	var y := c.vy(foot(c, spec, at.x, at.y))
+	for w in range(-14, 15):
+		for v in range(-5, 6):
+			var o := at + (sd * float(w) + d * float(v)) * S * 0.5
+			var i := c.vi(o.x)
+			var k := c.vk(o.y)
+			if absi(w) > 8:
+				c.fill_id(c.shade("stone", signi(w), 2, 3), i, maxi(mini(land(c, spec, i, k), c.gy) - 3, 1), k, i, y + 2, k)
+			c.fill_id(c.shade("stone", 7, 7, 7), i, y + 3, k, i, y + 3, k)
+			if absi(w) > 10 and c.h(i, k, 3) < 0.7:
+				c.fill("moss", i, y + 4, k, i, y + 4, k)
+			elif not rested and c.h(i, k, 5) < 0.28:
+				c.fill("litter", i, y + 4, k, i, y + 4, k)
+	var f := at + d * 0.8
+	c.hook("act:rest", Vector3(f.x, foot(c, spec, f.x, f.y), f.y), atan2(d.x, d.y))
+
+
+## Wet feet: dark marks on whatever is walked on, from `a` to `b` (metres).
+static func wet_feet(c: PoiCanvas, a: Vector2, b: Vector2) -> void:
+	var n := int(a.distance_to(b) / 0.38)
+	var d := (b - a).normalized()
+	for s in n + 1:
+		var o := a + d * float(s) * 0.38 + Vector2(-d.y, d.x) * (0.13 if s % 2 == 0 else -0.13)
+		for t in 2:
+			var i := c.vi(o.x + d.x * float(t) * S)
+			var k := c.vk(o.y + d.y * float(t) * S)
+			var top := c.vol.get_column_top(i, k)
+			if top >= c.gy - 1:
+				c.fill("stain", i, top, k, i, top, k)

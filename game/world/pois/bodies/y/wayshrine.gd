@@ -26,7 +26,8 @@ static func kept(spec: Dictionary) -> bool:
 
 static func _roles(c: PoiCanvas) -> void:
 	Kit.role(c, "tuft", "tuft")
-	Kit.role(c, "copper", "copper")
+	Kit.role(c, "face", "gill", "fungal_forest")
+	Kit.role(c, "copper", "terracotta")
 	Kit.role(c, "chalk", "chalkrock", "chalk_downs")
 	Kit.role(c, "bloom", "bloom", "jungle")
 	Kit.role(c, "litter", "leafdrift", "witchwood")
@@ -51,7 +52,10 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	c.clear(c.cx + 1, c.gy, kz, c.cx + 3, c.gy, kz + 1)
 	if not PoiBody.did(spec, "pray"):
 		for q in 5:
-			c.fill("litter" if not lit else "path", c.cx - 4 + int(c.h(q, 3) * 9.0), c.gy + 1, kz - 1 + int(c.h(q, 5) * 4.0), c.cx - 4 + int(c.h(q, 3) * 9.0), c.gy + 1, kz - 1 + int(c.h(q, 5) * 4.0))
+			var i := c.cx - 4 + int(c.h(q, 3) * 9.0)
+			var k := kz - 1 + int(c.h(q, 5) * 4.0)
+			if c.vol.get_voxel(i, c.gy, k) != 0:
+				c.fill("litter" if not lit else "path", i, c.gy, k, i, c.gy, k)
 	c.hook("act:offer", Vector3(0.0, 0.0, 1.55), PI)
 	c.hook("act:pray", Vector3(-side * 0.5, 0.0, 1.75), PI)
 	if lit:
@@ -100,7 +104,7 @@ static func _lamp(c: PoiCanvas, i: int, y: int, k: int, lit: bool, hang := 0) ->
 
 ## The saint of the road, with his staff and his own small lantern.
 static func _saint(c: PoiCanvas, i: int, k: int, y: int, hv: int, lit: bool, old: bool) -> void:
-	Kit.saint(c, i, k, y, hv, "cloth" if not old else "deadwood", "bone", "wall" if not old else "deadwood")
+	Kit.saint(c, i, k, y, hv, "bone" if not old else "deadwood", "face" if not old else "stone", "cloth" if not old else "deadwood")
 	c.fill("timber", i + hv / 5 + 1, y, k + 1, i + hv / 5 + 1, y + hv, k + 1)
 	c.fill("gold" if lit else "rust", i + hv / 5 + 1, y + hv * 2 / 3, k + 2, i + hv / 5 + 1, y + hv * 2 / 3 + 1, k + 2)
 
@@ -203,7 +207,7 @@ static func _niche(c: PoiCanvas, spec: Dictionary, p: Dictionary, lit: bool) -> 
 
 static func _tree(c: PoiCanvas, spec: Dictionary, p: Dictionary, lit: bool) -> int:
 	var s := float(p["side"])
-	var ends := Kit.thorn(c, spec, Vector2(0.0, -1.3), 5.0 + 0.9 * Kit.u(spec, 14), Vector2(s * 0.35, -0.3), "leaf", false)
+	var ends := Kit.thorn(c, spec, Vector2(-s * 0.4, -2.5), 6.6 + 0.8 * Kit.u(spec, 14), Vector2(s * 0.35, -0.4), "leaf", false)
 	Kit.ribbons(c, ends, ["canvas", "cloth", "accent", "web"], 12 + (4 if PoiBody.did(spec, "pray") else 0))
 	var y := c.gy + 9
 	var z0 := c.cz - 9
@@ -268,7 +272,7 @@ static func _gifts(c: PoiCanvas, spec: Dictionary, p: Dictionary, lit: bool, y: 
 		Kit.candle(c, c.cx + at[q].x, k + at[q].y, y, 1 + int(c.h(q, 7) * 3.0) + (1 if q == 4 else 0), lit and (fresh or gave or q == 0))
 	if fresh or lit:
 		for q in (9 if fresh else 3):                                         # flowers laid at its foot
-			var i := c.cx - 7 + int(c.h(q, 15) * 15.0)
+			var i := c.cx + (6 + int(c.h(q, 15) * 4.0)) * (1 if q % 2 == 0 else -1)
 			var kk := k + 4 + int(c.h(q, 17) * 2.0)
 			c.fill("tuft", i, c.gy, kk, i, c.gy + 1, kk)
 			c.fill("bloom" if q % 2 == 0 else "accent", i, c.gy + 2, kk, i, c.gy + 2, kk)

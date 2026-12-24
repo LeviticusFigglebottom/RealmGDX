@@ -21,10 +21,28 @@
    ]
   },
   "wayshrine": {
-   "half": [3.75, 3.75], "height": 7.0, "lay": "level", "ground": "roadside",
+   "half": [3.75, 4.5], "height": 8.5, "lay": "level", "ground": "roadside",
    "spot": [0.0, 2.75], "seen": 240.0,
    "people": [
     {"hook": "person:pilgrim", "look": {"role": "commoner", "age_band": "elder"}, "does": "kneel", "hours": [7.0, 10.5]}
+   ]
+  },
+  "ice_shrine": {
+   "half": [4.75, 4.75], "height": 8.0, "lay": "level", "ground": "level",
+   "spot": [0.0, 3.6], "seen": 420.0,
+   "passes": ["state"]
+  },
+  "wishing_well": {
+   "half": [4.25, 4.25], "height": 7.5, "lay": "level", "ground": "level",
+   "spot": [0.0, 3.0], "seen": 260.0,
+   "by_card": ["look"]
+  },
+  "waterfall_grotto": {
+   "half": [8.0, 7.5], "height": 11.0, "lay": "level", "ground": "bank",
+   "spot": [0.0, 5.8], "seen": 520.0,
+   "by_card": ["look"], "passes": ["state"],
+   "beasts": [
+    {"hook": "beast:dipper", "species": "songbird", "clip": "perch"}
    ]
   }
  }

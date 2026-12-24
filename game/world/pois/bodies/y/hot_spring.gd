@@ -1,6 +1,6 @@
 extends RefCounted
 ## The hot spring: a green pool on the pale crust its own water has laid down, stained with iron where it runs over, under a standing
-## column of steam. One wades in: the water is a part without walls, its floor falls in benches of a quarter metre.
+## column of steam. One wades in: the water is a part without walls, its floor falls a voxel at a time.
 ##   plan    terraces: two or three pools one over the other, the water stepping down between them, the vent's own cone behind
 ##           cauldron: one deep pool in a horseshoe of broken rock, the spring coming out of a cleft in it
 ##           bath: a pool somebody dressed with cut stone, a boarded deck with a rail and a lean-to beside it
@@ -30,7 +30,9 @@ static func plan(spec: Dictionary) -> Dictionary:
 			pools = [{"at": Vector2(0.0, -0.4), "r": Vector2(2.6 + float(u.call(4)) * 0.6, 2.3 + float(u.call(5)) * 0.4), "h": 0.75, "deep": 0.75}]
 		"bath":
 			pools = [{"at": Vector2(-side * 1.2, -0.5), "r": Vector2(2.4 + float(u.call(4)) * 0.5, 2.1), "h": 0.625, "deep": 0.625, "cut": 8 if float(u.call(5)) < 0.5 else 4}]
-	return {"form": form, "side": side, "pools": pools}
+	# Where one goes in, from the front: over the lip of the first pool one comes to.
+	var q0: Dictionary = pools[1 if form == "terraces" else 0]
+	return {"form": form, "side": side, "pools": pools, "door": (q0["at"] as Vector2) + Vector2(0.0, (q0["r"] as Vector2).y + 0.3)}
 
 
 ## How far (x, z) lies outside a pool's edge, in metres (inside: less than 0).
@@ -47,7 +49,7 @@ static func off(spec: Dictionary, p: Dictionary, x: float, z: float) -> float:
 
 
 static func bed_of(p: Dictionary, e: float) -> float:
-	return float(p["h"]) - minf(0.25 * (1.0 + floorf(-e / 0.42)), float(p["deep"]))
+	return float(p["h"]) - minf(0.125 * (1.0 + floorf(-e / 0.2)), float(p["deep"]))
 
 
 ## The height of the ground at (x, z), metres over the floor, and the role of its top: [height, role].
@@ -55,6 +57,9 @@ static func ground(spec: Dictionary, p: Dictionary, x: float, z: float) -> Array
 	var best := Kit.NONE
 	var role := "sinter"
 	var sd := int(spec["seed"])
+	# The way feet have worn to it: there a step is one voxel, elsewhere the crust falls by two.
+	var door: Vector2 = p["door"]
+	var way := Geometry2D.get_closest_point_to_segment(Vector2(x, z), door + Vector2(0.0, -0.8), Vector2(0.0, 6.6)).distance_to(Vector2(x, z)) < 0.75 + 0.3 * Kit.noise(sd + 13, x, z, 0.7)
 	for q: Dictionary in p["pools"]:
 		var e := off(spec, q, x, z)
 		var h := float(q["h"])
@@ -69,19 +74,21 @@ static func ground(spec: Dictionary, p: Dictionary, x: float, z: float) -> Array
 					role = r
 			continue
 		if q.has("cut"):
-			t = h + LIP if e < 0.45 else (h - 0.25 if e < 0.9 else Kit.NONE)
+			t = h + LIP if e < 0.3 else (h if e < 0.55 else (h - 0.125 if e < 0.9 else Kit.NONE))
 			r = "kerb"
 			if e >= 0.9:
 				var s0 := (e - 0.9) / 0.5 + Kit.noise(sd + 5, x, z, 0.9) * 0.9
-				t = h - 0.375 - 0.125 * floorf(s0)
+				t = h - 0.25 - 0.125 * floorf(s0)
 				r = "sinter" if s0 < 2.4 else "path"
 		else:
 			# The crust steps down in scalloped treads, each with a raised lip and a film of water behind it.
 			var s := maxf(e - 0.4, 0.0) / (0.33 + 0.16 * Kit.noise(sd + 9, x, z, 3.0)) + (Kit.noise(sd + 3, x, z, 0.8) - 0.4) * 1.1
-			var n := maxf(floorf(s), 0.0)
+			if way:
+				s = floorf(maxf(e - 0.4, 0.0) / 0.2) * 0.5
+			var n := maxf(floorf(s) if not way else s, 0.0)
 			var f := s - n
 			t = h + LIP - 0.25 * n
-			if e > 0.45 and f < 0.62 and t > 0.3 and Kit.noise(sd + 21, x, z, 1.7) > 0.45:
+			if not way and e > 0.45 and f < 0.62 and t > 0.3 and Kit.noise(sd + 21, x, z, 1.7) > 0.45:
 				t -= LIP
 				r = "pool"
 			elif Kit.noise(sd + 31, atan2(x - (q["at"] as Vector2).x, z - (q["at"] as Vector2).y) * 4.0, e * 0.25, 0.8) > 0.7:
@@ -111,7 +118,7 @@ static func _crag(spec: Dictionary, p: Dictionary, x: float, z: float) -> float:
 static func _roles(c: PoiCanvas) -> void:
 	Kit.role(c, "sinter", "flowstone", "karst")
 	Kit.role(c, "bed", "turquoise_shallows", "archipelago")
-	Kit.role(c, "pool", "bathwater", "", false, VoxelPalette.Surface.GLASS)
+	Kit.role(c, "pool", "turquoise_shallows", "archipelago", false, VoxelPalette.Surface.GLASS)
 	Kit.role(c, "green", "capteal", "fungal_forest", false, VoxelPalette.Surface.GLASS)
 	Kit.role(c, "iron", "band_ochre", "badlands")
 
@@ -144,7 +151,6 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		"bath":
 			_bath(c, spec, p)
 	# Where the bathers leave their things: a rail in front, to one side, and a wooden pail.
-	var front := a0.y + (q0["r"] as Vector2).y
 	var rx := side * (4.4 if p["form"] == "terraces" else -3.6)          # by the cauldron on the side its rock leaves open
 	var cloths: Array = ["canvas", "cloth"]
 	if PoiBody.did(spec, "bathe"):
@@ -153,15 +159,11 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		Kit.rail(c, spec, Vector2(rx - 0.9, 4.3), Vector2(rx + 0.9, 4.0 + 0.6 * Kit.u(spec, 70)), cloths)
 		_pail(c, spec, rx - signf(rx) * 1.35, 4.5)
 	# Into the water: over the lip in front of the first pool one comes to.
-	var bx := a0.x
-	var bz := front + 0.35
-	if p["form"] == "terraces":
-		var q1: Dictionary = p["pools"][1]
-		bx = (q1["at"] as Vector2).x
-		bz = (q1["at"] as Vector2).y + (q1["r"] as Vector2).y + 0.3
+	var bx := (p["door"] as Vector2).x
+	var bz := (p["door"] as Vector2).y
 	c.hook("act:bathe", Vector3(bx, Kit.foot(c, spec, bx, bz), bz), PI)
 	if PoiBody.did(spec, "bathe"):
-		_wet(c, spec, Vector2(bx, bz), Vector2(rx - signf(rx) * 0.6, 3.6) if p["form"] != "bath" else Vector2(a0.x + side * 3.0, 1.9))
+		Kit.wet_feet(c, Vector2(bx, bz), Vector2(rx - signf(rx) * 0.6, 3.6) if p["form"] != "bath" else Vector2(a0.x + side * 3.0, 1.9))
 	for n in 2:
 		var w: Vector2 = a0 + Vector2((-0.9 if n == 0 else 0.9), -0.5 + 0.5 * float(n))
 		c.hook("person:carter" if n == 0 else "person:carters_mate", Vector3(w.x, Kit.foot(c, spec, w.x, w.y), w.y), PI * (0.42 if n == 0 else -0.35))
@@ -277,8 +279,9 @@ static func _bath(c: PoiCanvas, spec: Dictionary, p: Dictionary) -> void:
 	Kit.rail(c, spec, Vector2(at.x + side * (r.x + 1.0), at.y + r.y - 0.1), Vector2(at.x + side * (r.x + 2.6), at.y + r.y - 0.1), cloths, 1.0)
 	var cx := c.vi(at.x)
 	var kk := c.vk(at.y + r.y)
-	for s in 2:
-		c.courses("stone", cx - 7 - s, c.gy, kk + 4 + s * 3, cx + 7 + s, y - 3 - s * 2, kk + 7 + s * 3)
+	for s in 6:                                                         # broad worn steps, a voxel each
+		if y - 2 - s >= c.gy:
+			c.courses("stone", cx - 8, c.gy, kk + 3 + s * 2, cx + 8, y - 2 - s, kk + 4 + s * 2)
 	_pail(c, spec, at.x + side * (r.x + 0.7), at.y + 0.4)
 	# Four short pillars at its corners, one broken: older hands than the carters'.
 	for n in 4:
@@ -298,20 +301,6 @@ static func _pail(c: PoiCanvas, spec: Dictionary, x: float, z: float) -> void:
 	c.disc("plank", c.vi(x), c.vk(z), 2.2, y, y + 3, 4)
 	c.disc("pool", c.vi(x), c.vk(z), 1.2, y + 3, y + 3, 1)
 	c.disc("iron", c.vi(x), c.vk(z), 2.2, y + 1, y + 1, 1)
-
-
-## Wet feet on the pale crust.
-static func _wet(c: PoiCanvas, spec: Dictionary, a: Vector2, b: Vector2) -> void:
-	var n := int(a.distance_to(b) / 0.38)
-	var d := (b - a).normalized()
-	for s in n + 1:
-		var o := a + d * float(s) * 0.38 + Vector2(-d.y, d.x) * (0.13 if s % 2 == 0 else -0.13)
-		for t in 2:
-			var i := c.vi(o.x + d.x * float(t) * S)
-			var k := c.vk(o.y + d.y * float(t) * S)
-			var top := c.vol.get_column_top(i, k)
-			if top >= c.gy - 1:
-				c.fill("stain", i, top, k, i, top, k)
 
 
 # ------------------------------------------------------------------ what moves

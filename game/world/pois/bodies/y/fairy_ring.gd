@@ -64,7 +64,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			"rath": hi = 0.3 + 0.5 * v * v + 0.5 * back
 			"great": hi = 0.25 + (0.55 + 1.5 * back) * (1.0 if q % 3 == 0 else 0.42) * (0.75 + 0.4 * v)
 		if back < 0.045:
-			hi = 0.2
+			hi = 0.1                                                                         # he steps over these
 		_cap(c, at + Vector2(sin(a), cos(a)) * r, hi, a, q)
 	if form == "thorn":                                                                     # a second row, thinner, just within
 		for q in n / 2:
@@ -106,9 +106,9 @@ static func _ground(c: PoiCanvas, spec: Dictionary, p: Dictionary) -> void:
 			if d < r + 0.05:
 				c.fill_id(c.shade("path" if Kit.noise(sd + 8, float(i) * S, float(k) * S, 1.2) < 0.75 else "soil", i / 5, k / 5), i, l, k, i, l, k)
 			elif d < r + 0.45 + 0.95 * Kit.noise(sd + 4, float(di) * S, float(dk) * S, 0.9):
-				var tuft := 1 if d < r + 0.45 else 0
+				var tuft := 1 if d < r + 0.45 and (absi(di) > 6 or dk < 0) else 0
 				c.fill_id(c.shade("rank" if d < r + 0.6 else "tuft", i / 4, k / 4), i, l, k, i, l + tuft, k)
-				if c.h(i, k, 6) < 0.05:
+				if c.h(i, k, 6) < 0.05 and (absi(di) > 6 or dk < 0):
 					c.fill("tuft", i, l + tuft, k, i, l + tuft + 1 + int(c.h(i, k, 8) * 2.0), k)
 	for dk in range(-n, n + 1):                                                              # the earth is the floor of what stands in it
 		for di in range(-n, n + 1):
@@ -128,7 +128,7 @@ static func _ground(c: PoiCanvas, spec: Dictionary, p: Dictionary) -> void:
 
 ## One toadstool, `hi` metres high: a stem swollen at its foot, a cap with pale gills, a ring on the tall ones, a slight lean outward.
 static func _cap(c: PoiCanvas, q: Vector2, hi: float, a: float, n: int) -> void:
-	var hv := maxi(int(roundf(hi * 8.0)), 2)
+	var hv := maxi(int(roundf(hi * 8.0)), 1)
 	var i := c.vi(q.x)
 	var k := c.vk(q.y)
 	var y := c.ground_at(i, k)
