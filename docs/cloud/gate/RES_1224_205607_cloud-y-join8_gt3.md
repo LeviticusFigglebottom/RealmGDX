@@ -1,4 +1,4 @@
-# Result 1224_205607_cloud-y-join8_gt3 (part, 1 to come, 21:36 UTC, by GT3)
+# Result 1224_205607_cloud-y-join8_gt3 (final, 22:08 UTC, by GT3)
 - branch: claude/cloud-y-join8 @ 2d5f2a343; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **data_tools: 105 of 109 gates green (scipy installed). The four red ones are two matters, both come with the country's tree da4f449c already (RES_1224_194741_country_gt3.md), one line is this join's:**
@@ -10,11 +10,12 @@ save_audit, red on da4f449c for plant_list.gd, is green here.
 
 Seconds of runs between 21:25 UTC and the end of test_town_crisis_matters are too low (their clock stood still while that suite was given time); the verdicts are not touched.
 
-0 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+1 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_opening_g32_scene_gate
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | data_tools | **red** | 1416 | 2.5 | 2 |
+| test_opening_g32_scene_gate | PASS | 151 | 5.1 | 3 |
 
 data_tools:
 ```
