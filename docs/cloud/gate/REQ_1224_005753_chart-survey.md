@@ -1,0 +1,5 @@
+# Request 1224_005753_chart-survey
+- lane: chart-survey
+- branch: claude/prod-ui-chart-survey
+- commit: 305f912a49da14d40cc7bb2b140a83e6079e8558
+- suites: test_every_script_loads test_map_truth test_whole_notices test_told_spell_keys test_map_old_save test_pages_ahead test_playable_wave4_wiring test_playable_wave5_integrated test_mouse_capture_modals test_map_knowledge test_valley_rumours test_z_long_play test_compass_goal test_hud_layout test_atlas_sheet test_player_words test_sk_lore test_item_loop test_fight_prompts test_player_screens test_ten_screens_host test_first_morning test_text_fit_largest test_ui_skin
