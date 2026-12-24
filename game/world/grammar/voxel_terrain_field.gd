@@ -1125,21 +1125,24 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 			var on_pad := false              # on a laid pad itself (floor, yard, rock), not in its apron; one of turf or bare earth bends like the land round it
 			var worn := false
 			var bank := false                # on a laid bank: it bends down to the shore's skin
+			var behind := false              # the wall a bank leans on: it does not pull the bend up
 			for pd: Array in my_pads:
 				if float(pd[9]) > 0.0:
-					# A bank: from the pad's height it falls evenly by pd[9] a metre toward the river, on this side (smaller z) of its middle, and
+					# A bank: from the pad's height it falls evenly by pd[9] a metre up the river and a third more across it, on this side (smaller z) of its middle, and
 					# comes out of the land west of it over two metres. Never under what lies low at the shore.
 					var bdx := x - float(pd[0])
 					var bdz := float(pd[1]) - z
 					var bw := _sstep(-1.0, 1.3, bdx)
 					if bdz < 0.0 or bw <= 0.0 or on_road:
+						behind = behind or (bw > 0.0 and bdz < 0.0 and bdz > -1.75)
 						continue
-					var bh := float(pd[3]) - float(pd[9]) * maxf(0.0, sqrt(maxf(bdx, 0.0) * maxf(bdx, 0.0) + bdz * bdz) - float(pd[2]))
-					if bh <= water_level + 0.1:
+					var bh := float(pd[3]) - float(pd[9]) * maxf(0.0, sqrt(1.82 * maxf(bdx, 0.0) * maxf(bdx, 0.0) + bdz * bdz) - float(pd[2]))
+					if bh <= water_level + 0.1 and h <= water_level + 0.6:      # it raises nothing there: the shore keeps its own steps (a finer one stood under water as a chip of sand)
 						continue
 					h = lerpf(h, maxf(bh, minf(h, water_level + 0.6)), bw)
 					unit = 1
-					bank = bank or (bw > 0.5 and h > water_level + 0.35)
+					bank = bank or (bw > 0.5 and bh > water_level + 0.1)
+					padded = padded or bank          # the road's shoulder in it is the bank's too
 					continue
 				# Distance on a 0.5 m lattice, so a pad's rim is square-stepped like everything else.
 				var pdx := (floorf(x * 2.0) + 0.5) * 0.5 - float(pd[0])
@@ -1173,6 +1176,7 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 						pad_mat = int(pd[4])
 				elif bool(pd[8]) and float(pd[5]) > 0.0 and dd <= 0.0:
 					worn = true                               # a trodden path laid as a rectangle, whole to its edge: under the bridge the road's own dirt lay on it
+					bank = true                               # and it bends up to a bank it leads to
 					pad_mat = int(pd[4])
 				elif bool(pd[8]) and dd < pr + 1.0 and Vector2(x - float(pd[0]), z - float(pd[1])).length() <= pr - 0.55 + 0.75 * (ValleyLandscapeBuilder._vnoise(x * 1.7, z * 1.7, s + 623) - 0.35):
 					worn = true                               # a path trodden through the road's grass verge: its ground, at the road's own height
@@ -1186,12 +1190,16 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 					var paved := pad_mat == Mat.COBBLE or pad_mat == Mat.COBBLE_Z or pad_mat == Mat.FLAG or pad_mat == Mat.KERB
 					if not ((mb >> 2) == Mat.COBBLE or (mb >> 2) == Mat.COBBLE_Z or (mb >> 2) == Mat.FLAG or (mb >> 2) == Mat.KERB):
 						mb = pad_mat * 4 + (0 if paved else (mb & 3))
+				if bank and ((mb >> 2) == Mat.SAND or (mb >> 2) == Mat.GRAVEL):
+					mb = Mat.MUD * 4 + (mb & 3)      # one ground from the path to the turf, not a patchwork
 				if slopes and _pool_shore(x, z) and h > water_level + 0.1 and h < water_level + 1.5:
 					mb = _shelf_material(x, z, h, mb, s)
 				mm[(lj - MARGIN) * nw + (li - MARGIN)] = mb
 				if not slopes:
 					if road < 1.5 and river > 2.0 and not padded and square_weight(x, z) <= 0.0:
 						rr[(lj - MARGIN) * nw + (li - MARGIN)] = 1
+					continue
+				if behind:
 					continue
 				# Road bed and shoulder, off the square and off levelled pads: drawn as a smooth grade. By the river all that stands over the
 				# shore's skin bends too: two metres of it stood there in blocks.
@@ -1200,7 +1208,7 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 						rr[(lj - MARGIN) * nw + (li - MARGIN)] = bend_flag(mb >> 2)
 					elif river > 2.0 or not _under_deck(x, z):      # (the bank under the bridge's deck is no road: a metre's step stood in its bed)
 						rr[(lj - MARGIN) * nw + (li - MARGIN)] = LIES_WAY
-				elif bank:
+				elif bank and h > water_level + 0.2:
 					rr[(lj - MARGIN) * nw + (li - MARGIN)] = bend_flag(mb >> 2)
 				elif _pool_shore(x, z) and h > water_level + 0.1:
 					rr[(lj - MARGIN) * nw + (li - MARGIN)] = LIES_BENT      # the rock shelf before the falls and the pool's banks: worn by the water, in no steps

@@ -262,7 +262,7 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 	slopes = landscape.land_rev >= F.SLOPES_REV
 	var newest := landscape.land_rev >= F.RACE_REV
 	if newest:                                             # the river's bank south of the stone bridge falls evenly to the shore: it broke off there in blocks two metres high
-		extra_pads.append([Vector2(-78.3, 2.6), 0.3, -1, wl + 2.9, Vector2.ZERO, 5.0, false, 0.75])
+		extra_pads.append([Vector2(-78.6, 2.0), 0.3, -1, wl + 2.9, Vector2.ZERO, 5.0, false, 0.75])
 	for wp: Array in watering(landscape.land_rev):
 		extra_pads.append([wp[0], wp[1], wp[2], wl + float(wp[3]), Vector2.ZERO, wp[4], true])
 	if newest:                                             # under the arch the path runs along one straight cut in the bank: the round pads bit a saw's edge into it
@@ -273,7 +273,7 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 		for q in int(ceil(len / 1.0)):
 			var t := float(q) / ceilf(len)
 			var rp := RACE[k].lerp(RACE[k + 1], t)
-			if (k > 4 or landscape.land_rev >= F.RACE_REV) and landscape.sample_height(rp.x, rp.y) < wl - 0.9:
+			if (k > 4 or (newest and not _on_road_bank(rp))) and landscape.sample_height(rp.x, rp.y) < wl - 0.9:
 				continue                                  # the pond is deeper here already
 			extra_pads.append([rp, maxf(lerpf(RACE_HALF[k], RACE_HALF[k + 1], t) - 0.45, 0.3), -1, wl - 1.0, Vector2.ZERO, 2.8 if k < 5 else 1.7])
 	# The road's own bed round the bend, level from verge to verge, or to the quay where that stands nearer: the river's bank, the pads
@@ -420,6 +420,15 @@ func _town_fringe() -> void:
 			[Vector2(-20.0, -46.5), "oak_a"], [Vector2(36.5, 39.5), "birch_a"], [Vector2(24.5, -46.0), "oak_b"],
 			[Vector2(44.5, 37.0), "oak_a"], [Vector2(-36.5, -42.5), "birch_a"]]:
 		town_trees.append({"pos": (t[0] as Vector2).snapped(Vector2(0.25, 0.25)), "variant": String(t[1])})
+
+
+## Whether the road's bank (ROAD_BANK, and its turf halfway down) lies over `p`: the race is cut through it there, however deep the bare
+## land under it is. Without that the wheel stood dry (test_water, 2).
+func _on_road_bank(p: Vector2) -> bool:
+	for ep: Array in extra_pads:
+		if int(ep[2]) == F.Mat.LUSH and ep[4] == Vector2.ZERO and float(ep[5]) >= 1.3 and p.distance_to(ep[0]) < float(ep[1]) + float(ep[5]):
+			return true
+	return false
 
 
 ## WATERING as a ground of that number has it.
