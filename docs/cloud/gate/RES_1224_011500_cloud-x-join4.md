@@ -1,6 +1,6 @@
-# Result 1224_011500_cloud-x-join4 (part, 13 to come, by GT6)
+# Result 1224_011500_cloud-x-join4 (part, 12 to come, by GT6)
 - branch: claude/cloud-x-join4 @ 41145e8b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **6 pass, 3 red, 13 to come**; SCRIPT ERROR lines: 12; leak or orphan lines: 11
+- **7 pass, 3 red, 12 to come**; SCRIPT ERROR lines: 12; leak or orphan lines: 13
 
 Taken by GT6, 24 December 01:14 UTC, since GT7 has more than 500 rows of next5 before it; it comes after key-looks and chart-survey-b.
 
@@ -19,6 +19,7 @@ Taken by GT6, 24 December 01:14 UTC, since GT7 has more than 500 rows of next5 b
 | test_n_weave_e2e | 41145e8b | pass | 315 | 4.3 | 0 |
 | test_vault_journey | 41145e8b | pass | 311 | 5.7 | 0 |
 | test_rumours_journey | 41145e8b | pass | 213 | 4.0 | 0 |
+| test_we_poaching_e2e | 41145e8b | pass | 171 | 4.0 | 0 |
 
 **test_first_ten_minutes** @ 41145e8b (rc=1, 526 s)
 ```
