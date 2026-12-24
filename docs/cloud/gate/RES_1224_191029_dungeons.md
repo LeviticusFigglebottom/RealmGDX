@@ -1,9 +1,10 @@
-# Result 1224_191029_dungeons (part, 7 to come, 21:18 UTC, by GT8)
+# Result 1224_191029_dungeons (part, 6 to come, 21:21 UTC, by GT8)
 - branch: claude/prod-cave-walls@0f9df624; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | BASE_162dd335_build_beast_nest | 0 | 84 | 0 | 0 |
+| again_alone_test_site_puzzles | 1 | 151 | 0 | 0 |
 | build_1 | 0 | 850 | 0 | 0 |
 | build_2 | 0 | 870 | 0 | 0 |
 | build_3 | 0 | 877 | 0 | 0 |
@@ -20,6 +21,21 @@ All 27 rows whole: `RES_1224_191029_dungeons_rows.md` (GT8 may push only RES_*.m
 **BASE_162dd335_build_beast_nest** (rc=0, 84 s)
 ```
 SUMMARY: 4/4 PASS, 0 FAIL
+```
+
+**again_alone_test_site_puzzles** (rc=1, 151 s)
+```
+  [FAIL] [T1] runtime under 90 s -- 113429 ms
+=== 22 passed, 1 failed ===
+(tail)
+  [PASS] [A6] reset returns the start state (no softlock)
+  [PASS] [F1] planted: an unsolvable mirror grid is rejected -- ["SOLUTION_FAILS:t_beam:logic", "UNSOLVABLE:t_beam", "LOGIC_UNSOLVABLE:t_beam"]
+  [PASS] [F2] planted: a clue behind its own puzzle is rejected (the honest one passes) -- L0R01 behind L0R02: ["CLUE_BEHIND_PUZZLE:t_seal:L0R01"]
+  [PASS] [F3] planted: a main-way puzzle without another way is rejected -- ["SPINE_NO_ALT:t_plates"]
+  [PASS] [F4] planted: a puzzle whose only skips need an item is rejected -- ["NO_SKIP:t_beam"]
+  sample: The ancestors' niches | grade 2 | room L0R06 | clue in L2R02: An inscription: 'Seorric, child of Eachann, laid beside the one who bore them.' | clue in L0R05: An inscription: 'Ciaread, child of Somhairle, laid beside the one who bore them.' | clue in L2R02: An inscription: 'Eachann, child 
+  [FAIL] [T1] runtime under 90 s -- 113429 ms
+=== 22 passed, 1 failed ===
 ```
 
 **build_1** (rc=0, 850 s)
