@@ -1,0 +1,1 @@
+{"req": "1224_171650_weapons", "name": "test_saddle_fight", "wt": "/home/user/w/aim", "cmd": "exec $G --headless --path game --script res://mounts/tests/test_saddle_fight.gd", "guard": 1500, "mem": 0.7}

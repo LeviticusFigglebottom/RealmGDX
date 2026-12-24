@@ -1,9 +1,4 @@
 {
- "1224_015438_worldgen": {
-  "branch": "claude/prod-worldgen-home",
-  "commit": "43c67ffa8",
-  "keep": "/home/user/w/keep/1224_015438_worldgen.md"
- },
  "1224_022847_creatures": {
   "branch": "claude/prod-roost-beast",
   "commit": "d7c2d764b",
@@ -42,11 +37,6 @@
   "commit": "08002f070",
   "keep": "/home/user/w/keep/1223_163937_motion.md"
  },
- "1223_181215_worldgen": {
-  "branch": "claude/prod-worldgen-home",
-  "commit": "200a955b7",
-  "keep": "/home/user/w/keep/1223_181215_worldgen.md"
- },
  "1224_030402_worldgen": {
   "branch": "claude/prod-worldgen-shapes",
   "commit": "9715e9a1b"
@@ -58,5 +48,13 @@
  "1224_025722_chart-survey-b": {
   "branch": "claude/prod-ui-chart-survey",
   "commit": "16d80cc18"
+ },
+ "1224_171650_weapons": {
+  "branch": "claude/prod-weapons-aim",
+  "commit": "12bc8e491"
+ },
+ "1224_171704_worldgen": {
+  "branch": "claude/prod-worldgen-home",
+  "commit": "f9c0508bc"
  }
 }

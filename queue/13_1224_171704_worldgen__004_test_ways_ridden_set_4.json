@@ -1,0 +1,1 @@
+{"req": "1224_171704_worldgen", "name": "test_ways_ridden_set_4", "wt": "/home/user/w/mbase", "cmd": "exec $G --headless --path game --script res://world/region/tests/test_ways_ridden.gd -- set=4", "guard": 2400, "mem": 4}

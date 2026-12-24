@@ -1,0 +1,1 @@
+{"req": "1224_171704_worldgen", "name": "test_region_far", "wt": "/home/user/w/mbase", "cmd": "exec $G --headless --path game --script res://world/region/tests/test_region_far.gd", "guard": 1500, "mem": 5.1}

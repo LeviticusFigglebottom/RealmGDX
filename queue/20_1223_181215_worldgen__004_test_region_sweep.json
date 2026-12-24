@@ -1,1 +1,0 @@
-{"req": "1223_181215_worldgen", "name": "test_region_sweep.on_50d05687", "wt": "/home/user/w/mbase", "cmd": "exec $G --headless --path game --script res://world/region/tests/test_region_sweep.gd", "guard": 1500, "mem": 4.5}
