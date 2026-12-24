@@ -1,6 +1,6 @@
-# Result 1224_195612_worldgen_gt10 (part, 4 to come, by GT10)
+# Result 1224_195612_worldgen_gt10 (part, 3 to come, by GT10)
 - branch: claude/prod-worldgen-water @ 3ff09c79; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **5 pass, 0 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **5 pass, 1 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 19:58 UTC: test_ways_ridden, all seven sets, each a run of its own.** What is not named here is not mine.
 
@@ -12,5 +12,11 @@
 | test_ways_ridden -- set=0 | 3ff09c79 | pass | 478 | 3.9 | 0 |
 | test_ways_ridden -- set=1 | 3ff09c79 | pass | 549 | 3.9 | 0 |
 | test_ways_ridden -- set=2 | 3ff09c79 | pass | 535 | 3.9 | 0 |
+| test_ways_ridden -- set=3 | 3ff09c79 | **FAIL** rc=1 | 535 | 3.9 | 0 |
 | test_ways_ridden -- set=4 | 3ff09c79 | pass | 443 | 3.6 | 0 |
 
+**test_ways_ridden -- set=3** @ 3ff09c79 (rc=1, 535 s)
+```
+FAIL road: 1 places a cart would stop at
+SUMMARY 1 FAILED (the longest wait for ground 47.0 s: road_2 at (-80.0, -580.0), 6651 frames, after 3 s it waited for: field ready, block state 1; a site in state 0, its block 1, 16 m off, prefabs owed 15 of 26; steps in line 0, prefabs growing 1; after 20 s and 2802 frames for: field ready, block state 3; a site in state 0, its block 3, 16 m off, prefabs owed 11 of 26; steps in line 0, prefabs growing 1)
+```
