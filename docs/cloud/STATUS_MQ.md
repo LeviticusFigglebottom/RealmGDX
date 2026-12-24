@@ -5,7 +5,9 @@
 - **The end of an errand by keys (EW1 to EW3) is green for the first time.**
 - **Two real faults, mended:** an honest man who refused a purse took a second one "for silence" about the first; an errand run or grain brought was told back as "you gave me coin".
 - **Three were the tests' or the example mod's:** the realm's man at the bridge stood unanswered (`story_marks`, green now); the walker never jumped and stayed in a cottage garden (a player gets out by its gate or over the rail, measured); the example mod's story lacked what every line now needs.
-- **Open:** `carters` CA1 (no town wants grain in that seed any more), `valley_matters_2` VM13 (once red, runs again).
+- **Green since (19:55):** `carters` 8/8, `valley_matters_2`, `pleas_live`, `pleas_left`, `ws3_bribe_kept`, `silence_rules`, the mod's story by keys, and the walk to every meeting place (barrow, quarry and falls too).
+- **For SP, measured (17 worlds, 420 days each):** the home town sees little of the Chronicle's own trouble; two worlds of six in the Old Empire have one kind or none, and a debt opened in one world of all. What fills his board is the density director. Not touched: it is the Chronicle's rate.
+- **Red and not mine to mend:** `life_silence` LS2, LS4, LS5 (written to X: I believe its dice, not proved).
 - **Next by itself:** these again, 24 neighbours, then the quest suites **with the open country ON**, because that is where the player will be.
 
 **17:55 UTC:** joined as `e423636fe` (next6 0515da930 + goals 2298781c2, no conflict). **Every script loads; `data_tools_ci` 108 of 108.** Suites run, three at a time; the fourteen plays of the great lines are with GT6. Red so far: `test_carters` CA1 (its seed 13 has no town that wants grain any more; being looked at). `test_pleas_chronicle` and `_left` were killed for memory by a fourth Godot of mine and run again.
