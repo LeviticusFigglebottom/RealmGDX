@@ -366,6 +366,7 @@ func select_site(site_id: int) -> bool:
 			clear_error()
 			_render_all()
 			_bring(site_id)
+			_turn_to_chosen()
 			site_selected.emit(player_slot, site_id)
 			return true
 	for p: Dictionary in _chart.get("places", []):
@@ -374,9 +375,20 @@ func select_site(site_id: int) -> bool:
 			clear_error()
 			_render_all()
 			_bring(site_id)
+			_turn_to_chosen()
 			return true
 	set_error("Site %d is not charted on this map." % site_id)
 	return false
+
+
+## The column turns to what is known of the place he has just chosen: where he stands and his marks fill most of it.
+func _turn_to_chosen() -> void:
+	if not is_visible_in_tree():
+		return
+	await get_tree().process_frame                # the words are laid out first
+	var rule := _inspector_box.get_node_or_null("ChosenRule") as Control
+	if rule != null:
+		_inspector_scroll.scroll_vertical = int(rule.position.y)
 
 
 ## The chosen place comes onto the chart when it lies beyond its edge.
@@ -1066,7 +1078,9 @@ func _write_inspector() -> void:
 	_offer_survey()
 
 	if _inspector_box.get_child_count() > 0:
-		_inspector_box.add_child(HSeparator.new())
+		var rule := HSeparator.new()
+		rule.name = "ChosenRule"
+		_inspector_box.add_child(rule)
 
 	var site: Dictionary = get_selected_site()
 	if site.is_empty():

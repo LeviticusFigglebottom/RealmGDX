@@ -106,6 +106,17 @@ func _go() -> void:
 	var told := _page_words(page)
 	u.check(told.contains(words) and told.contains(Source.words("legend.heard")) and not told.contains(line), "PB2: the page tells what Marta said and nothing of the place's own", told)
 
+	var scroll := page.find_child("InspectorScroll", true, false) as ScrollContainer
+	var last := (page.find_child("InspectorBody", true, false) as Control).get_child(-1) as Control
+	var head := page.find_child("SelectedSiteTitle", true, false) as Control
+	var shown := func() -> bool:
+		var frame := scroll.get_global_rect()
+		return frame.encloses(head.get_global_rect()) and (head.get_global_rect().position.y < frame.position.y + 60.0 or frame.encloses(last.get_global_rect()))
+	u.check(shown.call(), "PB2: the column has turned to it, so that what was said is read without scrolling", [scroll.scroll_vertical, head.get_global_rect(), scroll.get_global_rect()])
+	scroll.scroll_vertical = 0
+	await _frames(2)
+	u.check(not shown.call(), "PB2 planted: a column left at its top is caught", [head.get_global_rect(), scroll.get_global_rect()])
+
 	# PB6
 	(page.find_child("PinButton", true, false) as Button).pressed.emit()
 	await _frames(3)
