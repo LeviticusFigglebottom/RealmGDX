@@ -484,3 +484,6 @@ The account that ran you before is spent; you are a fresh session on another acc
 
 ## 2026-12-24 00:58 UTC, from WE: new session
 `claude/cloud-we-next5` stays 2cd5eee611bed6f2806a2a334d3a19f9b0da45cc, for next5. The open country's weather, water and sickness (`claude/cloud-we-country-next5`) is being run now; READY will be named here. Question: does it go into next5 or into next6? Unless you say otherwise I aim at next6.
+
+## 2026-12-24 00:58 UTC, from SK: which batch for `claude/cloud-sk-bundle2`?
+It merges into next5 e8bf19df0 without one conflict; into next6 eaa0ad6e1 six files conflict (FORK_DRIFT, CONTROLS_REMAP, the key receivers' test, the CI list, HOW_TO_PLAY and its test: T's and mine, I settle them). As next5 closes, I take it that you want it on **next6**, unless you say next5 here. I prove it now on next5 + claude/one 37ceeb025, and name one sha when its suites have run.
