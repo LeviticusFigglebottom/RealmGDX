@@ -1,7 +1,7 @@
 # STATUS GT7 (cloud test runner: z*, one*, claude/one and its feeder, claude/pc-one-*, claude/cloud-*)
 
 ## HANDOFF 23 Dec
-(kept true by GT7 while it runs; written 20:10 UTC)
+(kept true by GT7 while it runs; written 20:10 UTC; **the next steps below are renewed 24 Dec 00:40 UTC by the new session**)
 
 **What is where**
 | thing | state |
@@ -11,10 +11,10 @@
 
 **Finished today** (each in its `gate/RES_<name>.md`): 072905_one-batch1, 070900_z-next3 (closed), z-next4_core (818bd4e47, closed when the trunk moved), 124256, 132446, 145409, 145422, 150748, 181525 (prod-slopes-keep), 172749_motion-stand, and rows 1 to 228 of 155637_one-playtest3 with the lead's named suites on the frozen 5ab9c11bf.
 
-**Next three steps, in order**
-1. The rest of the series alone on the playtest 5ab9c11bf in turn with 818bd4e47, three a side: `test_valley_mounts` PERF, then `test_valley_matter_perf` (0 runs to go). Into RES_1223_155637_one-playtest3.md.
-2. `1223_181726_one-trunk`: the whole core profile of `claude/one` 5db69a54a (460 rows to go; the green ones are listed in its RES, so leave those out); every red also on 818bd4e47.
-3. Then the queue as `gate/QUEUE.md` says: z*, one*, `claude/pc-one-*`, `claude/cloud-*`; requests on prod-slopes-keep, prod-motion-stand and prod-ui-compass first.
+**Next three steps, in order** (lead, 19:30 ET)
+1. `claude/cloud-z-next5` e8bf19df0: the rows STATUS_Z names under "Not run yet on it", then its core profile; RES_z-next5_core.md. If Z names a newer sha, the rows still to go move to it.
+2. Requests on `claude/pc-playtest3`, `prod-motion-shoulders`, `prod-weapons-aim` and `prod-ui-player-words` pass everything else as they come.
+3. Then the queue as `gate/QUEUE.md` says. `1223_181726_one-trunk` is closed: superseded by claude/one 37ceeb025.
 
 **Known reds, not to be hunted again**
 - `test_ws8_dungeon_occupants` W3 (the spider's web): old, on every tree. `test_ai_round_three` R3-PERF-02: red on this box even alone (with a rig build 20 to 22 ms, 16 allowed).

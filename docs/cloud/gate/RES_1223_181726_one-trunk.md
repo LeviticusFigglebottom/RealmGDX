@@ -1,5 +1,5 @@
 # RES 1223_181726_one-trunk
-- **in work, 460 to go**, GT7, 2026-12-23 20:10 UTC. claude/one 5db69a54a, the core profile, whole (after the playtest's round, as asked).
+- **Closed 24 Dec 00:40 UTC, incomplete: superseded, 460 rows never ran.** claude/one has moved to 37ceeb025; the trunk's rows are covered next by next5's core (RES_z-next5_core.md), which stands on 5db69a54a. What follows is all that was run. **in work, 460 to go**, GT7, 2026-12-23 20:10 UTC. claude/one 5db69a54a, the core profile, whole (after the playtest's round, as asked).
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **7 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 3 suites.
 
