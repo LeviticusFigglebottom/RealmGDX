@@ -1,5 +1,8 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**20:16 UTC. Bodies `claude/cloud-y-bodies` 59c01c1bc: 58 of the 88 kinds joined** (DG's first nine: contract 98/103, the five are PB13; their walk runs). **A new test, `test_places_apart`:** no body, scenic form, site or set piece of nature's stands on another, in no road, in no water. It found a hunting lodge on a hamlet's plots in seed 1; mended, 4/4 on seed 1, seeds 5, 11 and 23 run now.
+- **join7:** loads and G32 28/28 green; `country_nests` and `country_places` were killed for memory (Y ran too much beside them; no verdict) and run again, one at a time.
+
 **20:08 UTC. After the first look on a real card** (lead, 15:15 ET): the shared cures are on `claude/cloud-y-bodies` b5d6c5833.
 - **Two builds are two places:** a test for all kinds, PB13 (20 seeds, outline and heights metre by metre; planted: a kind that ignores its seed). **19 of 49 pass; 30 are red**, each lane has its numbers. Y's six reds are being drawn anew by two helpers. So `test_place_bodies` is red on the joined tree for that reason, and stays so till the lanes have mended theirs; PB1 to PB12 are green.
 - Earth frays out into the land (no rug), no snow in voxels, round walls in courses, lamps from half past six and as far as their fire is great, smoke and steam by a hook with the game's own smoke.
