@@ -1,4 +1,4 @@
-# Result 1224_194741_country_gt3 (part, 1 to come, 20:31 UTC, by GT3)
+# Result 1224_194741_country_gt3 (final, 20:34 UTC, by GT3)
 - branch: claude/pc-country-ground @ da4f449c8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_we_water_unit, one row of 22, the same in two runs: next6's own, not the join's.** With the river at 1.0 she must find no way in at any of 16 places; at one she does. The same row is red on next6 c1294f9b alone.
@@ -10,7 +10,7 @@
 3. **mod_lint** (its tests and the parity check): tools/mod_lint's expected.json is stale, the wild fauna's entries now carry `biome` and `species_from`: `python3 tools/mod_lint/tests/gen_expected.py` once, if that change is meant.
 4. Not the tree's: audio_audit, audio_synth, level_audit and music_synth were red here only because this box had no scipy: audio_audit is green with it (25 of 25), and so are the other three, as the rows with_scipy show. **For the other runners: `pip install scipy` before data_tools of a tree with next6 in it.**
 
-7 pass, 4 not; SCRIPT ERROR lines 0; leaks at exit: test_inn_hour, test_inn_town
+8 pass, 4 not; SCRIPT ERROR lines 0; leaks at exit: test_inn_hour, test_inn_town, test_region_safety
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -21,6 +21,7 @@
 | test_hub_bridge_ridden | PASS | 189 | 3.2 | 2 |
 | test_inn_hour | PASS | 98 | 4.1 | 3 |
 | test_inn_town | PASS | 314 | 4.9 | 3 |
+| test_region_safety | PASS | 591 | 4.2 | 3 |
 | test_we_start_season | PASS | 55 | 2.4 | 2 |
 | test_we_water_unit | **red** | 182 | 3.4 | 2 |
 | test_we_water_unit.on_next6_c1294f9b | **red** | 159 | 3.4 | 2 |
