@@ -191,23 +191,36 @@ func _court_and_wed(v: LivingValley, slot: int) -> bool:
 		await _bye(v)
 	_gate("FH1a", met >= 3 and forward == 0, "nobody is to be courted in the first talk", "%d met, %d with the row" % [met, forward])
 	await _night(v)
-	for a: ValleyResidents.Agent in v.ai_director.residents.agents:
-		if a.age != "adult" or a.key in ["children", "night_watch", "baker", "marta_quillfeather"] or not await _talk_to(v, a.key):
-			continue
-		await _bye(v)                            # courting is offered from the second talk on
-		if not await _talk_to(v, a.key):
-			continue
-		if _has_row(talk.last_response, "family:court") and String(talk.choose("family:court").get("outcome", "")) != "refused":
-			key = a.key
-			npc = talk.talking
+	# At first light most are still indoors or on their way to work: looked for again as the morning goes on.
+	for _round in 8:
+		for a: ValleyResidents.Agent in v.ai_director.residents.agents:
+			if a.age != "adult" or a.key in ["children", "night_watch", "baker", "marta_quillfeather"] or not await _talk_to(v, a.key):
+				continue
+			await _bye(v)                            # courting is offered from the second talk on
+			if not await _talk_to(v, a.key):
+				continue
+			if _has_row(talk.last_response, "family:court") and String(talk.choose("family:court").get("outcome", "")) != "refused":
+				key = a.key
+				npc = talk.talking
+				break
+			await _bye(v)
+		if key != "":
 			break
-		await _bye(v)
+		await _frames(400)
 	if key == "":
+		for a2: ValleyResidents.Agent in v.ai_director.residents.agents:      # why nobody: said, for whoever reads the red row
+			var id2 := int(v.session.deeds.store.person_by_key(StringName(a2.key)))
+			print("  nobody to court: %s phase %d %s, %s" % [a2.key, a2.phase, a2.activity, str(vf.court_status(slot, id2)) if id2 != 0 else "no person"])
+		print("  at %02d:%02d" % [v.session.deeds.chronicle_tick() / 60 % 24, v.session.deeds.chronicle_tick() % 60])
 		return false
 	for _day in 10:
 		if int(vf._suitor(slot, npc).get("approval", 0)) >= 80:
 			break
-		if talk.is_open() or await _talk_to(v, key):
+		var found: bool = talk.is_open() or await _talk_to(v, key)
+		var ag := _agent(v, key)
+		print("  day %d: %s %s, approval %d, purse %d%s" % [_day, key, "met" if found else "not met", int(vf._suitor(slot, npc).get("approval", 0)), v.session.surfaces.coin_of(slot),
+			"" if found else " (phase %s, %s, talk '%s')" % [str(ag.phase) if ag != null else "gone", str(ag.act) if ag != null else "", str(talk.last_response.get("lines", [])).left(200)]])
+		if found:
 			if not _has_row(talk.last_response, "family:walk"):
 				talk.choose("family:court")
 			talk.choose("family:walk")

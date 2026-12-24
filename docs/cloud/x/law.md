@@ -253,3 +253,9 @@ and the deceitful sell half as dear again, the honest and the timid will not tra
 rest serve and warn him. The smith gives no shift; the inn gives no room, as before. All of it ends with the warrant. Words and the price:
 `data/progression/regard.json` `keepers`. Nothing is saved: it is read from the law's own record. Test: `test_life_wanted`.
 Not there: the market page by its own key, the settlements of the country, the craft stations.
+
+## Penance (A48, for cloud CT's temple)
+`ValleyLaw.atone(slot, share := 1.0)` lowers the town's book of his infamy (`PersonStore`): by `ATONE_MOST` (0.10 of 1.0) at most, once in
+`ATONE_DAYS` (7), never while a charge is open or a sentence runs. It touches no bounty, charge or sentence. `atone_state(slot)` says beforehand whether it
+may be done and why not (`clean`, `open`, `serving`, `early` with `days`). The realms' ledger (`FactionLedger`) stays as it is. Words, card and penance are
+CT's. Saved: `atoned_day` in `PLYR` `valley_law`, optional. Test: `test_silence_rules` SR12.
