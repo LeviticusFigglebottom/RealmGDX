@@ -1,10 +1,11 @@
-# Result 1224_191029_dungeons (part, 13 to come, 19:30 UTC, by GT8)
+# Result 1224_191029_dungeons (part, 12 to come, 20:46 UTC, by GT8)
 - branch: claude/prod-cave-walls@0f9df624; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | build_1 | 0 | 850 | 0 | 0 |
 | build_2 | 0 | 870 | 0 | 0 |
+| build_4 | 1 | 741 | 0 | 0 |
 | op_and_lambda_lint | 0 | 181 | 0 | 0 |
 
 **build_1** (rc=0, 850 s)
@@ -15,6 +16,21 @@ SUMMARY: 28/28 PASS, 0 FAIL
 **build_2** (rc=0, 870 s)
 ```
 SUMMARY: 24/24 PASS, 0 FAIL
+```
+
+**build_4** (rc=1, 741 s)
+```
+  [FAIL] [W:beast_nest] 4 seeds, 10 levels walk clean (styles { "den": 10 }) -- seed 8919 tier 2 L0: ["UNREACHABLE_LINK:K00@(381, 36, 416)", "STAIR_TOP_UNREACHABLE:K00:up"]
+SUMMARY: 23/24 PASS, 1 FAIL
+(tail)
+  [PASS] [X:oubliette] fast flood agrees with DungeonWalkability._WalkGrid on reached rooms (level 0) -- whole-volume 10310 ms (205070 cells) vs fast 1600 ms (205067 stands)
+  [PASS] [W:vault_library] 4 seeds, 10 levels walk clean (styles { "lattice": 9, "drift": 1 }) -- build mean 14131 ms max 19724, walk mean 7027 ms max 12026, 70.5 s wall
+  [PASS] [O:vault_library] every pack placed reachable in its room (or the nearest standable one), deterministic -- 140 bodies, 0 spilled to a neighbouring room, 0 trimmed in tight rooms, occupants mean 4192 ms
+  [PASS] [D:vault_library] same plan same voxel_hash, next seed differs -- 616b545af576 / 429bc5d817b2
+  [PASS] [X:vault_library] fast flood agrees with DungeonWalkability._WalkGrid on reached rooms (level 0) -- whole-volume 11900 ms (218068 cells) vs fast 2861 ms (218065 stands)
+levels built and walked: 60
+time 700.5 s
+SUMMARY: 23/24 PASS, 1 FAIL
 ```
 
 **op_and_lambda_lint** (rc=0, 181 s)
