@@ -88,6 +88,7 @@ constexpr fx kLeagueChance = FXR(6, 100);     // monthly chance a neighbour's ru
 // A feared realm is resented too: its towns rise more often (faction_decide). The soak held it at the league's fear: at 0.45-0.50 a frontier colony or a dark-age kingdom kept 0.8 of the world for
 // a century (the convergence band); at 0.40 it does not.
 constexpr fx kFearedPeace = FXR(10, 100);   // a feared realm's added monthly peace chance at fear_share (x share^2)
+constexpr i32 kParting = 60;                  // so many times likelier a rising is while a realm at its limit has a new ruler
 constexpr fx kCallToArms = FXR(25, 100);      // monthly chance a league member joins a partner's war on the threat
 constexpr fx kSellswordProsperity = FXR(6, 10);   // a town at least this prosperous (and trading) hires swords
 
@@ -428,9 +429,9 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
         // v2: a town held against its grain may rise and declare itself free (OP_UPRISING): towns of another
         // culture, unquiet towns and cities far from the court, more often when the crown's cohesion is low.
         // One draw per town on POL_Plot keyed by the town (plots otherwise draw per person).
-        // A realm past the world's rule comes apart when its ruler dies: for a season after a succession its far lords ask why
-        // they should kneel again (a partition; cloud PR, 2026-12-24).
-        const bool parting = too_many > 0 && f.last_succession && c.tick - w.event(f.last_succession).tick < 4 * TICKS_PER_MONTH;
+        // A realm as great as the world's rule allows comes apart when its ruler dies: for a season after a succession its far lords
+        // ask why they should kneel again (a partition; cloud PR, 2026-12-24). Without it the greatest stand at their limit for ever.
+        const bool parting = too_many >= 0 && f.last_succession && c.tick - w.event(f.last_succession).tick < 4 * TICKS_PER_MONTH;
         for (EntityId sid : f.settlements) {
             if (sid == f.capital) continue;
             const Settlement& s = w.settlement(sid);
@@ -440,14 +441,14 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
             if (strong) p = fx_mul(p, F(20, 100));
             if (over > F(8, 10)) p = fx_mul(p, fx_mul(fx_from_int(3), fx_mul(over, over)));   // near or past the cap
             if (feared != FX_ONE) p = fx_mul(p, feared);
-            if (parting) p = fx_mul(p, fx_from_int(20));
+            if (parting) p = fx_mul(p, fx_from_int(kParting));
             p = fx_mul(p, fx_add(FX_ONE, fx_mul(fx_from_int(2), s.unrest)));
             if (s.culture != f.culture) p = fx_mul(p, fx_from_int(2));
             if (s.tier >= 2) p = fx_mul(p, F(3, 2));
             if (hops >= 2) p = fx_mul(p, F(3, 2));
             RngCursor ru(w.R, sid, Stream::POL_Plot, (u64)c.tick);
-            // In a realm past the world's rule a rising is no single town's: its neighbours go with it, half of what is too much.
-            if (ru.chance(p)) { c.emit(OP_UPRISING, sid, too_many > 0 ? too_many / 2 : 0); break; }
+            // There a rising is no single town's: its neighbours go with it, a quarter of the realm or half of what is too much.
+            if (ru.chance(p)) { c.emit(OP_UPRISING, sid, too_many > 0 || parting ? std::max<i32>(too_many / 2, (i32)f.settlements.size() / 4) : 0); break; }
         }
     }
     if (f.plot) {                                                // the court may uncover the plot
