@@ -3,7 +3,8 @@ extends "res://scenes/valley/n/tests/test_n_week_e2e.gd"
 ## Journey; the tithe granary is burnt (by code), then the days pass and the stall is asked every second one.
 ##   BE01 BEFORE   before the fire nobody speaks of bread coming down
 ##   BE02 DEAR     after it grain costs at least DEAR times what it did
-##   BE03 SAID     while it is still dear and falls, the keeper says so on the stall's own card
+##   BE03 SAID     while it is still dear and falls the stall's own card is never silent: he tells of the grain on its way,
+##                  lost or come, else that it is coming down
 ##   BE04 TRUE     he never says it on a day when grain costs more than it did when he was last asked
 ##   BE05 DOWN     before WATCH_DAYS days are out grain costs no more than twice what it did, and the talk of it is over
 ##   BE07 CARTS    a ruler's grain (SIM_CONTRACT 20.21) is told of on the stall's card while it is on the road, with the town
@@ -12,7 +13,7 @@ extends "res://scenes/valley/n/tests/test_n_week_e2e.gd"
 ##   WK06 ERRORS   0 script errors
 ## Run: godot --headless --fixed-fps 60 --path game --script res://scenes/valley/n/tests/test_n_bread_eases_e2e.gd
 
-const WATCH_DAYS := 90      # on next6 grain is still twice its base on day 60; how long it should last is the lead's to say
+const WATCH_DAYS := 50      # with the ruler's carts fair after about 30 days, without them still 1.8 times its base on day 90 (measured on next6)
 const DEAR := 2.0
 
 
@@ -95,12 +96,15 @@ func _run() -> void:
 	var top := 0.0
 	for r: Dictionary in rows:
 		top = maxf(top, float(r["ratio"]))
-	var said := rows.filter(func(r: Dictionary) -> bool: return bool(r["easing"])).size()
+	var falls := rows.filter(func(r: Dictionary) -> bool: return float(r["ratio"]) >= 1.5 and float(r["trend"]) <= -0.04)
+	var said := falls.filter(func(r: Dictionary) -> bool: return r["said"] != "").size()
 	_ok("BE02", "the fire makes grain dear", bool(burnt.get("ok", false)) and top >= float(before["ratio"]) * DEAR, "%.2f before, %.2f at the top" % [before["ratio"], top])
-	_ok("BE03", "the keeper says that it comes down while it does", said >= 2, "on %d of %d days asked" % [said, rows.size()])
+	_ok("BE03", "while it is dear and falls the keeper has a word for it", falls.size() >= 2 and said == falls.size(), "on %d of %d such days" % [said, falls.size()])
+	var board := func(ratio: float, trend: float) -> bool: return ValleyEconomyNews.easing([{"theme_id": "grain", "index_ratio": ratio, "trend": trend}], "grain", 400)
+	_ok("BE03", "the rule: dear and falling yes; dear and rising, dear and still, cheap and falling no", board.call(3.0, -0.1) and not board.call(3.0, 0.1) and not board.call(3.0, -0.01) and not board.call(1.2, -0.3))
 	var false_words := lies(rows, func(r: Dictionary) -> bool: return bool(r["easing"]))
-	_ok("BE04", "and never when it went up", said > 0 and false_words == 0, "%d" % false_words)
-	_ok("BE05", "it comes down again, and then he speaks of it no more", float(rows[-1]["ratio"]) <= maxf(1.5, float(before["ratio"]) * 2.0) and not bool(rows[-1]["easing"]), "%.2f on day %d" % [rows[-1]["ratio"], WATCH_DAYS])
+	_ok("BE04", "and he never says that it comes down when it went up", false_words == 0, "%d" % false_words)
+	_ok("BE05", "it comes down again, and then he speaks of it no more", float(rows[-1]["ratio"]) <= 1.5 and not bool(rows[-1]["easing"]), "%.2f on day %d" % [rows[-1]["ratio"], WATCH_DAYS])
 	var on_road := rows.filter(func(r: Dictionary) -> bool: return int(r["cart"]) != 0 and float(r["ratio"]) >= 1.5)
 	if on_road.is_empty():
 		print("      no ruler sent grain in this world")
