@@ -19,11 +19,13 @@ TOOL = os.path.dirname(HERE)
 REPO = os.path.dirname(os.path.dirname(TOOL))
 SIBLINGS = {      # manifest beside sounds.json: its cues
     "mount_sounds.json": 20,        # prod-mount-b
-    "creature_sounds.json": 86,     # creatures
-    "moment_sounds.json": 71,       # AU, for the dungeon kinds' moments, two lords and the torch
+    "creature_sounds.json": 87,     # creatures
+    "moment_sounds.json": 86,       # AU, for the dungeon kinds' moments, two lords and the torch
+    "deed_sounds.json": 56,        # AU, trees felled, a horse bitten, shoves, falls, puzzle pieces, ladders, the lantern
     "place_sounds.json": 314,       # AU places
     "people_sounds.json": 702,      # cloud AU people
-    "score_sounds.json": 33,        # cloud AU, music: 32 pieces and the war's drums
+    "score_sounds.json": 65,        # cloud AU, music: 39 pieces (seven of them the wild of other lands), the war's drums, the fight's two layers, 11 ballads with 12 voices
+    "voice_sounds.json": 99,        # cloud AU, voices: eleven peoples, nine throats each
 }
 
 _spec = importlib.util.spec_from_file_location("audio_audit_under_test", os.path.join(TOOL, "audio_audit.py"))

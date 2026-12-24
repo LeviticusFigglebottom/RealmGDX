@@ -67,7 +67,7 @@
       "body": "{master} receives you on the hall steps, as if the steps were private property. Rings, good gloves, a voice like warm oil. \"The back lane? Dreadful. Lawless. That is why we keep dues: for order, for the widows' fund, for the lamps.\" There are no lamps in the back lane. \"Now. You look capable. Collect our dues down there for a month and I'll pay you better than the Knife would. We do want the same things, you and I.\"",
       "journal": "{master} offers you work collecting guild dues. The Knife meets people behind the Flagon at night.",
       "choices": [
-        {"id": "work", "text": "Take the coin. Collect a month.", "hint": "Paid now. The back lane will know your face as a collector.",
+        {"id": "work", "text": "Take the coin. Collect a month.", "harm": true, "hint": "Paid now. The back lane will know your face as a collector.",
           "result": "\"Splendid.\" The coins go into your palm one at a time, so you can see exactly how far you are trusted.",
           "next": "g4", "set": {"guild_paid": 1}, "effects": [{"do": "purse", "by": 40}, {"do": "mood", "by": -1}]},
         {"id": "press", "text": "Who collects the second rent, then?", "hint": "A smile. A long memory.",
@@ -100,10 +100,10 @@
       "body": "Midnight behind the granary. {pip} is a shadow with elbows. \"Back shutter's rotten. Box is under the counting desk. Two locks. Guard sleeps from the second bell, unless his wife's been at him.\" A pause. \"Funny thing. The Knife's lads never rob this house. Rob everyone else. Never this one.\" Inside, the dark smells of wax and money.",
       "journal": "Break into {box} behind the granary at night with {pip}, and take the ledger.",
       "choices": [
-        {"id": "crack", "text": "Do it quietly.", "hint": "A real risk. Knowing the ledger's hand or a willing lookout helps.",
+        {"id": "crack", "text": "Do it quietly.", "harm": true, "hint": "A real risk. Knowing the ledger's hand or a willing lookout helps.",
           "check": {"base": 0.45, "vars": {"knows_ledger": 0.2, "pip_owes": 0.15, "pip_hates": -0.2}, "win": "g7", "lose": "g6"},
           "result": "You go in through the rotten shutter."},
-        {"id": "pay_pip", "text": "Pay {pip} to keep a sharp watch.", "hint": "A lookout who is paid looks harder.", "cost": 20,
+        {"id": "pay_pip", "text": "Pay {pip} to keep a sharp watch.", "harm": true, "hint": "A lookout who is paid looks harder.", "cost": 20,
           "needs": {"not_var": {"pip_owes": 1}},
           "result": "\"Now you're talking like a grown-up.\"", "next": "g5", "set": {"pip_owes": 1, "pip_hates": 0}},
         {"id": "back", "text": "Walk away. Tell the reeve instead.", "hint": "No break-in. The reeve will want something for listening.",

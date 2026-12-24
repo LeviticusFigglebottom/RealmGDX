@@ -1,0 +1,37 @@
+{
+ "greetings": {
+  "dawn": ["You're up early.", "Cold. Good cold.", "Ice on the spring today.", "The pot's not on yet."],
+  "day": ["Warm fire to you.", "Good hunting.", "You eat yet?", "Mind the dogs.", "The herds are near."],
+  "dusk": ["Fire's calling.", "Light's going. Come in.", "Long day, that.", "Smell that? Dinner."],
+  "night": ["Late to be walking.", "Keep by the fires.", "Can't sleep either?", "Hear that owl?"]
+ },
+ "by_activity": {
+  "smith_hammering": ["Mind the chips.", "It wants to break. There.", "Too thick. Again.", "Good stone, this.", "Stand back a pace."],
+  "lighting_forge": ["Fire first, then stone.", "She draws well today.", "Bone burns slow.", "Give her a moment.", "It's catching now."],
+  "stall_front": ["Smoked this morning!", "Good hides, no holes.", "Come, have a look.", "Best flint on the river!", "Feel that. Go on."],
+  "closing_stall": ["Rolling up for the night.", "Come back tomorrow.", "That's me done.", "Last one. Take it."],
+  "browsing": ["Is that all fat?", "I'd want two for that.", "Too thin for me.", "Let me think on it.", "Did you tan this?"],
+  "innkeeper_tending": ["Sit. There's room.", "Broth's on. Mind it.", "Mind the log.", "Fire's fed. So are you.", "Who's not eaten?"],
+  "wiping_down": ["Bank that fire, someone.", "Sleep. All of you.", "Bones to the dogs.", "Quiet now."],
+  "seated_drinking": ["To the herds!", "One more bowl.", "Mara, is there more?", "Warm, at last.", "Who's got the marrow?", "Sit closer."],
+  "watch_patrol": ["All quiet.", "Saw wolves by the wood.", "Keep near the fires.", "Watch yourself.", "Wind's turned."],
+  "posting_watch": ["Day watch, up you get.", "Spears up.", "Look sharp.", "Eyes on the ridge."],
+  "handing_over": ["Quiet. It's yours.", "All yours.", "Nothing but owls.", "Keep the fire high."],
+  "taking_watch": ["I have it. Go and eat.", "Right. My turn.", "Off you go.", "Seen anything?"],
+  "kneeling_prayer": ["Mothers, keep us.", "Keep them warm.", "Walk with him.", "Hold the ice back."],
+  "tending_shrine": ["Leave them a bone.", "They hear you. Go on.", "The drum sleeps by day.", "Touch the ochre, if you like."],
+  "bench_alms": ["Eat. There's enough.", "Take what you need.", "Still warm. Here.", "Go on, take it."],
+  "bench_tending": ["Hold still, little one.", "There, all better.", "Let me see that knee.", "Nearly done."],
+  "bench_sitting": ["Sit. The day is long.", "My old bones.", "Good sun, while it's here.", "I've sat on worse."],
+  "seated_home_door": ["My knees know snow.", "Sit a while?", "Smell that? Snow.", "The pot's on."],
+  "home_doors": ["Tag! You're the bear!", "Not fair, you peeked!", "Can't catch me!", "I found a tooth!"],
+  "children_playing": ["You're the mammoth now!", "Can't catch me!", "My turn now!", "I'm a wolf! Run!", "Ready or not!"],
+  "farmer_rows": ["Birch is stubborn.", "One more trunk.", "Mind the stumps.", "Flint's gone dull."],
+  "drilling": ["Again. Feet first.", "Points up!", "Hold together!", "It's only a bear. Again."],
+  "tallying": ["Forty mouths. No, more.", "Short again.", "Count it twice.", "That's not right."],
+  "loading_cart": ["Mind the sledge.", "Heave!", "Steady, steady.", "Tie it tight."],
+  "hitching_mule": ["Easy, girl. Easy.", "Stand still, you.", "Good girl.", "Don't you bite."],
+  "checking_caravan": ["What do you carry?", "Open it up.", "All fair.", "Go in and eat."],
+  "queuing": ["Is there any left?", "Keep your place.", "Been here since dawn.", "Won't be long now."]
+ }
+}

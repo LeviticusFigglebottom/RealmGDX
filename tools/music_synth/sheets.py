@@ -159,8 +159,44 @@ def sheet_peoples(out: Path) -> None:
     k.sheet(rows, out / "6_peoples", "Music 6: ten peoples, four bars of each town", "The question: can they be told apart, and do they all belong to one world?\n\n" + "\n".join(text))
 
 
+def together(name: str, a: int, z: int, layers: list[str]) -> np.ndarray:
+    parts = [cut(name, a, z)] + [cut(name, a, z, q) for q in layers]
+    n = min(map(len, parts))
+    return sum(q[:n] for q in parts)
+
+
+def sheet_ballads(out: Path) -> None:
+    rows, text = [], []
+    for n in sc.common("cultures")["cultures"]:
+        name = "ballad@" + n
+        row = ROWS[render.file_of(name)]["score"]
+        a = bar_of(name, "A")
+        bars = 6 if row["meter"] in ("6/8", "3/4", "7/8", "5/8") else 3
+        for who in row["layers"]:
+            rows.append({"x": together(name, a, a + bars, [who])[: int(9.2 * SR)], "say": f"{n.replace('_', ' ')}, a {who} sings, {render.piece(name).doc['title']}", "gap": 0.4})
+        text.append(about(name))
+    for r in rows:
+        r["x"][-int(0.6 * SR):] *= np.linspace(1, 0, int(0.6 * SR))[:, None]
+    print(k.sheet(rows, out / "7_ballads", "Music 7: a ballad of each people, its first line", "The question: is it a person who sings in a tavern (no word is meant), or a machine? One that is not worth keeping can be left out by its row in `cultures.json`.\n\n" + "\n".join(text)))
+
+
+def sheet_peril(out: Path) -> None:
+    a, z = bar_of("fight", "A2"), bar_of("fight", "A2", 8)
+    rows = [{"x": together("fight", a, z, q), "say": say, "gap": 0.8} for q, say in (([], "one foe, the four players alone"), (["hard"], "three foes, a war drum and a sawing string with them"), (["hard", "dire"], "five or half his blood gone, the horn too"))]
+    print(k.sheet(rows, out / "8_fight_by_peril", "Music 8: the same eight bars of the fight, by how bad it is", "The question: is it the same fight grown worse, and is the third not merely louder?"))
+
+
+def sheet_lands(out: Path) -> None:
+    rows, text = [], []
+    for name in ["wild"] + ["wild@" + q for q in sc.common("lands")["lands"]]:
+        a = bar_of(name, "B")
+        rows.append({"x": cut(name, a, a + 3), "say": f"{render.piece(name).doc['title']}, {name}", "gap": 0.6})
+        text.append(about(name))
+    print(k.sheet(rows, out / "9_lands", "Music 9: the wild of eight kinds of country, three bars of each", "The question: is it one tune in eight countries, and does each belong to its land?\n\n" + "\n".join(text)))
+
+
 if __name__ == "__main__":
     target = Path(sys.argv[1])
-    for one in sys.argv[2:] or ["motifs", "home", "dread", "war", "tavern", "peoples"]:
+    for one in sys.argv[2:] or ["motifs", "home", "dread", "war", "tavern", "peoples", "ballads", "peril", "lands"]:
         globals()["sheet_" + one](target)
         print(one)

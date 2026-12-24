@@ -169,6 +169,14 @@ func is_card_open() -> bool:
 	return _card != null and is_instance_valid(_card) and _card.is_open()
 
 
+## A card that offers a wrong is open (a kept stall, the granary): {victim: the Person robbed, who is no witness of it, 0
+## for none}, else {}. For the awareness eye.
+func wrong_card() -> Dictionary:
+	if not is_card_open() or not (_card_kind in ["stall", "granary"]):
+		return {}
+	return {"victim": int(_card_ctx.get("keeper", 0)) if _card_kind == "stall" else 0}
+
+
 # ------------------------------------------------------------------ interact
 
 ## The interact key near the granary, the notice board or a working stall. True when it opened a card.
@@ -295,7 +303,7 @@ func open_granary() -> Dictionary:
 	var choices: Array = [
 		{"id": "deliver", "text": ThemeData.word("granary.deliver", "Give your grain to the granary"), "enabled": grain > 0,
 			"hint": ("You carry %s of grain." % VoiceWords.count(grain, "measure") if grain > 0 else "You carry no grain. The market sells it by the measure.") + need_txt},
-		{"id": "burn", "text": ThemeData.word("granary.burn", "Set the thatch alight"), "enabled": not burned,
+		{"id": "burn", "text": ThemeData.word("granary.burn", "Set the thatch alight"), "enabled": not burned, "harm": true,
 			"hint": burn_hint() + WeWeatherLife.cover_hint(valley, true)},
 	]
 	_card_kind = "granary"
@@ -406,7 +414,7 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 		var sp := sf.sell_price_for(player_slot, gk)
 		choices.append({"id": "sell:" + String(gk), "text": SettlementServices.word("sell") % [ValleySurfaces.display_name(gk), sp],
 			"enabled": barter or int(sf.market.merchant_coin) >= sp, "hint": SettlementServices.word("sell_hint") % sf.goods_of(player_slot, gk)})
-	choices.append({"id": "steal", "text": "Lift something while %s looks away" % dl.store.first_name(keeper), "enabled": true,
+	choices.append({"id": "steal", "text": "Lift something while %s looks away" % dl.store.first_name(keeper), "enabled": true, "harm": true,
 		"hint": "Theft is a deed. Eyes in the square may be on you." + WeWeatherLife.cover_hint(valley)})
 	# Silencing a witness (law.md): the one you robbed works behind this counter, so the word with them starts here.
 	var hush: Dictionary = ValleyLaw.of(s).silence_stake(player_slot, keeper) if ValleyLaw.of(s) != null else {}
@@ -540,7 +548,7 @@ static func _arrest_row(id: String, label: String, r: Dictionary) -> Dictionary:
 		"arrest:jail":
 			return {"id": id, "text": label, "enabled": true, "hint": "A night in the cells, and the crime is answered."}
 		_:
-			return {"id": id, "text": label, "enabled": true, "hint": "Steel against the watch. The town will not forget it."}
+			return {"id": id, "text": label, "enabled": true, "harm": true, "hint": "Steel against the watch. The town will not forget it."}
 
 
 func _on_choice(id: String) -> void:
@@ -966,7 +974,7 @@ func tick(dt: float) -> void:
 	if _card_kind == "arrest" and is_card_open() and pos != Vector3.INF \
 			and (g.is_empty() or (agent != null and (agent.get(&"pos") as Vector3).distance_to(pos) > ARREST_CARD_LEAVE_M)):
 		close_card()
-	if g.is_empty():
+	if g.is_empty() or not ThemeTown.offers("card:arrest"):      # B5: a theme's own town rights a wrong in its own way
 		_announced_arrest = 0
 		return
 	if _announced_arrest != int(g.cause):
