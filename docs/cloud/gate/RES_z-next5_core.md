@@ -1,13 +1,15 @@
 # RES z-next5_core
-- **in work, 541 to go**, GT7, 2026-12-24 02:32 UTC. claude/cloud-z-next5, begun on e8bf19df0, since 01:02 UTC on 09fcc1d0a, since 02:08 UTC on **51f024dd1** (Z, 02:15 UTC; only tests differ); every row says its commit. First the rows STATUS_Z names as not run yet, with the sieges and wars, then the rest of the core profile; last the rows Z has green already. **Left out, Z runs them:** region_sweep, out_of_the_water, shut_leaf, home_land, we_ice_e2e, we_roads_e2e, fix_companions, foes_come, every_foe_hurts, w_travel_live, z_first_hour, first_evening, rumours_journey, crime_seen, fix_crime. test_valley_mounts PERF runs again alone, three a side in turn.
+- **in work, 540 to go**, GT7, 2026-12-24 02:34 UTC. claude/cloud-z-next5, begun on e8bf19df0, since 01:02 UTC on 09fcc1d0a, since 02:08 UTC on **51f024dd1** (Z, 02:15 UTC; only tests differ); every row says its commit. First the rows STATUS_Z names as not run yet, with the sieges and wars, then the rest of the core profile; last the rows Z has green already. **Left out, Z runs them:** region_sweep, out_of_the_water, shut_leaf, home_land, we_ice_e2e, we_roads_e2e, fix_companions, foes_come, every_foe_hurts, w_travel_live, z_first_hour, first_evening, rumours_journey, crime_seen, fix_crime. test_valley_mounts PERF runs again alone, three a side in turn.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **24 green, 8 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 25 suites.
+- **25 green, 8 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 26 suites.
 
 **Notes**
 - `test_z_audit2`, red on 09fcc1d0a, is mended on 51f024dd1 and green at Z's.
-- `test_war_campaign_journey` (Z runs it now): on 09fcc1d0a it was cut at 1800 s. From night 20 on **a dialogue stands open that four cancels do not close** (`is_dialogue_open`, no card), "Hear the messenger" stays on the HUD, the traveller never gets a bed and the test turns in a circle; it began while a battle was on at the inn's door. The trunk 5db69a54a, same suite, has passed night 60 without one such line: **the open dialogue is new on next5.**
+- `test_war_campaign_journey` (Z runs it now): on 09fcc1d0a it was cut at 1800 s. From night 20 on **a dialogue stands open that four cancels do not close** (`is_dialogue_open`, no card), "Hear the messenger" stays on the HUD, the traveller never gets a bed and the test turns in a circle; it began while a battle was on at the inn's door. The trunk 5db69a54a, same suite, is **green in 825 s without one such line: new on next5** (a fault of the test or the game; Z has it).
 - `test_first_ten_minutes` and `test_siege_host` were killed for memory the first time and are green alone.
 - `test_war_preset_bound` (new, not on the trunk): the search for a seed whose card says "no war can be declared" with one neighbour gives a realm whose card offers the war all the same (The Chiefdom of Norothas; "The wars here are yours to begin"). The other BOUND checks pass, the decrees page shuts every bound neighbour with its reason: so card and decrees disagree, or no seed fits any more. `test_war_presets` whole follows, with its trunk run.
+- `test_war_preset_frontier` and `test_war_preset_wide` (new, not on the trunk either), each red twice, alone in its own run and in `test_war_presets`: FRONTIER "the battle is fought and the ruler, who stayed, hears of it" ([]: no word came), CALL "the league was called by the click". `test_war_presets` has these three (with BOUND) and no other.
+- `test_save_long_war` LW1: red on the trunk too; next5 is better (3.6 MB, the trunk 5.8 MB).
 
 ## Red
 - `test_valley_mounts` [e8bf19df] rc 1, 243 s, 0 SCRIPT ERROR, peak 3956 MB, 2 beside at start
@@ -53,4 +55,4 @@ test_every_script_loads 106, test_z_opening_hour 32, test_w_feared_roads 32, tes
 test_siege_host 332, test_siege_town 684, test_siege_journey 954, test_war_people 28, test_war_prices 4, test_war_lose 283, test_war_recall 221, test_war_stay 353, test_war_walls 472
 
 ## Green on 51f024dd (seconds)
-test_war_preset_cities 199, test_war_preset_dark 279, test_war_preset_old 247, test_rumours_model 2, test_valley_matters 187, test_valley_matters_2 148
+test_war_preset_cities 199, test_war_preset_dark 279, test_war_preset_old 247, test_rumours_model 2, test_valley_matters 187, test_valley_matters_2 148, test_laws_journey 351
