@@ -1,0 +1,5 @@
+# Request 1224_230801_worldgen
+- lane: worldgen
+- branch: claude/prod-worldgen-country
+- commit: 85cb80fd43ec3bf476d43b9a8d7a4aba601814ce
+- suites: test_region_sweep test_valley_mounts test_n_home_unit test_n_home_e2e test_n_land_e2e test_n_land_unit test_kept_ground test_home_plants test_save_released_formats test_no_read_back test_every_script_loads test_dress_countries test_settlement_dress
