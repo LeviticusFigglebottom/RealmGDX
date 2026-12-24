@@ -9,6 +9,13 @@
   "perks": {
     "scouting_10a": {
       "name": "Land-Knower"
+    },
+    "scouting_2b": {
+      "name": "Lie in Wait",
+      "doc": "You see a raiding band before it sees you: you may lie up in the thorn and fall on them. It takes a while, and now and then they hear you."
     }
+  },
+  "lines": {
+    "act.scouting.ambush.done": "They never look up. You are among them before a hand finds a weapon."
   }
 }

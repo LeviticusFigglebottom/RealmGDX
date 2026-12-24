@@ -30,36 +30,22 @@ static func _v(x: float, y: float, z: float) -> Vector3:
 # bit) leading forward; the low guard, hand before the right hip, point down-forward and out past the leg, edge
 # forward (combat-anim r2, the owner's 12-17 review: the old guard held the blade straight out in front, flat
 # and edge-down, "presented", and an axe's bit hung by the knees).
-const _R_CARRY := {fist = Vector3(-6.4, 0.8, 1.8), fwd = Vector3(-0.20, -0.60, 0.77), up = Vector3(-0.39, 0.77, 0.50), pole = Vector3(-0.70, -0.70, 0.20)}
+const _R_CARRY := {fist = Vector3(-6.3, 0.85, 1.1), fwd = Vector3(-0.05, -0.64, 0.77), up = Vector3(-0.15, 0.77, 0.60), pole = Vector3(-0.20, -0.10, -1.0), loose = 1.0}
 const _R_LOW_GUARD := {fist = Vector3(-6.6, 1.2, 2.4), fwd = Vector3(-0.22, -0.50, 0.84), up = Vector3(-0.12, 0.86, 0.49)}
 # Left arm, empty or strapped: hanging; forearm level and forward (a strapped shield then stands upright
 # beside the body, face out).
 ## A one-handed weapon carried at ease (the lead, 12-17, from the front: the hung sword stuck out level with the wrist
 ## bent back, the mace hung from a dead arm): the elbow bent, the fist before the right hip, the weapon up and forward
 ## a third of the way to upright and a little out, so its head or blade shows from the front and from behind.
-const _R_SWORD_SIDE := {fist = Vector3(-6.60, 1.00, 2.40), fwd = Vector3(-0.15, -0.45, 0.88), up = Vector3(-0.48, 0.81, 0.33), pole = Vector3(-0.70, -0.70, 0.20)}
+const _R_SWORD_SIDE := {fist = Vector3(-6.3, 0.85, 1.1), fwd = Vector3(-0.05, -0.64, 0.77), up = Vector3(-0.15, 0.77, 0.60), pole = Vector3(-0.20, -0.10, -1.0), loose = 1.0}
 const _R_CARRY_UP := {fist = Vector3(-6.80, 2.20, 3.80), fwd = Vector3(-0.25, 0.55, 0.80), up = Vector3(-0.42, 0.68, -0.60), pole = Vector3(-0.60, -0.70, -0.40)}
 ## Round eleven (the lead: at ease the free fist sat on the hip, akimbo, like a mannequin): the free arm hangs nearly
 ## straight (elbow about 145 degrees), the hand by the thigh a little forward. It was wrist (6.0, 2.2, 1.2), forearm level.
-const _L_HANG := {wrist = Vector3(6.4, 1.2, 2.0), out = Vector3(1.0, 0.0, 0.0)}
-## Round eleven: the lone one-hander's free hand on guard, up and forward before the left breast, warding (as the dagger's).
-const _L_WARD := {wrist = Vector3(4.8, 5.2, 5.6), out = Vector3(0.6, 0.2, 0.8), pole = Vector3(0.6, -0.8, -0.3)}
-## The same ward lower, before the left hip (the trunk is hardly turned: at the dagger's height the hand crossed the face
-## from the front-left in the wind-ups, test_windup_pose_face).
-## Round twelve (the lead: it lay flat on the chest like a hand on the heart): forward of the chest by about 20 cm, the
-## forearm reaching out and the hand angled open toward the foe, at the old height (higher, at 4.6, it crossed the face
-## from the front, face 86/98; was wrist 5.6, 3.6, 4.6).
-## Round thirteen (the lead: if it cannot go higher without crossing the face, bring it forward and left of the centre
-## line, palm toward the foe): the hand out before the chest just left of his centre line, the forearm rising to it and
-## the back of the hand turned to him, so the open palm faces the foe. (Was wrist (5.2, 3.6, 6.2), out (0.8, 0.3, 0.5).)
-## Round fourteen (the lead: palm out, fingers up): nearer the body so the forearm can rise steeply from an elbow low by the
-## hip, the back of the hand turned to him.
-## Round fifteen: palm out and fingers up is a hand bent back at the wrist (`cock`, RigPoseKit), the back of the hand up
-## before the bend; the forearm rises only about 15 degrees before the belly (aim offline: an upright forearm puts the
-## elbow into the hip).
-## Stage four, round five (the lead: the hand still lay against the chest): out before him by 14 cm more and a little wider, the
-## elbow opened, so that daylight shows between hand and breast from the foe's side and from the lens behind him.
-const _L_WARD_LOW := {wrist = Vector3(6.6, 2.9, 6.4), out = Vector3(0.0, 1.0, 0.0), cock = 68.0, pole = Vector3(0.50, -1.0, 0.10)}
+## 23 December (the owner: "the characters default pose looks stiff (arm on the left)"): the elbow stood out sideways like a
+## jug's handle, because the pole sent it there. It bends behind the arm now, a little (about 155 degrees), and the hand is
+## by the thigh.
+const _L_HANG := {wrist = Vector3(6.15, 1.0, 1.1), out = Vector3(1.0, 0.0, 0.15), pole = Vector3(0.20, -0.10, -1.0)}
+const _R_HANG := {wrist = Vector3(-6.15, 1.0, 1.1), out = Vector3(-1.0, 0.0, 0.15), pole = Vector3(-0.20, -0.10, -1.0)}
 ## Round eleven (the lead: the lone sword's fist sat on the hip at the ready): the fist forward of the right hip, the elbow
 ## in by the side, the point out at the foe's belly, a little down.
 ## Round thirteen (the lead: from the front the blade angled down and out to his right): the point turned in at the foe's
@@ -71,6 +57,9 @@ const _L_WARD_LOW := {wrist = Vector3(6.6, 2.9, 6.4), out = Vector3(0.0, 1.0, 0.
 ## Stage four (from the lock-on camera he stood square with straight legs, a man holding a stick): the trunk is bladed 14
 ## degrees further over staggered feet; the fist and the point stay where they were in the world (tools/combat_anim/turn_key.py).
 const _R_POINT_FWD := {fist = Vector3(-0.73, 1.77, 5.48), fwd = Vector3(0.49, 0.26, 0.84), up = Vector3(-0.40, 0.91, -0.06), pole = Vector3(-0.46, -1.00, -0.19)}
+## 23 December (the lead, from behind him in the Vault: the open palm before him in every frame says "stop"): the free hand
+## is at the ready low before the left hip, the elbow bent, palm in, as far forward as the thigh. It wards no more.
+const _L_READY := {wrist = Vector3(6.4, 2.5, 2.8), out = Vector3(1.0, 0.05, 0.10), pole = Vector3(0.35, -0.5, -1.0)}
 # The free hand on guard: low and easy by the left hip, a little forward (it used to float out at the belt).
 const _L_GUARD := {wrist = Vector3(6.0, 2.6, 2.0), out = Vector3(1.0, 0.0, 0.1), pole = Vector3(0.3, -0.3, -1.0)}
 const _L_SHIELD_UP := {wrist = Vector3(4.0, 4.4, 4.2), out = Vector3(0.1, 0.0, 1.0), pole = Vector3(1.0, -0.5, 0.3), shoulder = Vector3(0.0, -0.3, 1.4)}
@@ -85,6 +74,9 @@ const _R_SWORD_LOW := {fist = Vector3(-7.6, 2.0, 3.2), fwd = Vector3(-0.05, -0.2
 ## right shoulder; the board forward on the left, its face square to the foe (the body is bladed 32 degrees).
 const _R_SWORD_HIP := {fist = Vector3(-7.40, 2.40, 1.20), fwd = Vector3(-0.42, 0.78, 0.46), up = Vector3(-0.14, 0.45, -0.88), pole = Vector3(-0.60, -0.20, -0.80)}
 const _L_SHIELD_FORE := {wrist = Vector3(3.6, 4.6, 5.0), out = Vector3(0.5, 0.0, 0.87), pole = Vector3(1.0, -0.6, 0.2), shoulder = Vector3(0.0, -0.3, 1.3)}
+## The same in a blow: the board lies closer on the forearm since 23 December (VoxelRig.SHIELD_MOUNT), so the arm holds it as
+## much further from him; in the cut from the right it gives the blade way to the left instead, by 9 cm (test_weapon_fit "cross").
+const _L_SHIELD_CUT := {wrist = Vector3(4.17, 4.60, 6.00), out = Vector3(0.5, 0.0, 0.87), pole = Vector3(1.0, -0.6, 0.2), shoulder = Vector3(0.0, -0.3, 1.3)}
 ## Footing (VoxelRig.plant_feet; voxels: x added outward on each side, y the split, left foot forward; z the back foot
 ## turned out, degrees): about one and a half shoulders wide, the front foot to the foe; a greatsword wider still.
 const _FEET_1H := Vector3(1.6, 5.0, 40.0)
@@ -113,14 +105,14 @@ const _R_STAFF := {fist = Vector3(-9.0, 1.4, 3.9), fwd = Vector3(0.0, 1.0, 0.0),
 ## forward 60 degrees from upright, head before him, low enough to pass a door.
 const _R_POLE_LOW := {fist = Vector3(-8.6, 2.2, 4.6), fwd = Vector3(0.0, 0.5, 0.866), up = Vector3(0.0, 0.866, -0.5)}
 
-const _R_CARRY_SLING := {fist = Vector3(-6.40, 1.40, 2.00), fwd = Vector3(0.00, 1.00, 0.10), up = Vector3(-0.20, 0.10, -0.97), pole = Vector3(-0.70, -0.70, -0.40)}
+const _R_CARRY_SLING := {fist = Vector3(-6.40, 1.00, 1.30), fwd = Vector3(0.00, 1.00, 0.10), up = Vector3(-0.20, 0.10, -0.97), pole = Vector3(-0.20, -0.10, -1.0)}
 
 const STANCES := {
 	&"blade_1h": {
 		# Round eleven: carried low at the side as the sword behind a board (_R_CARRY_UP held the fist on the hip).
 		rest = {r = _R_SWORD_SIDE, l = _L_HANG},
 		ready = {hips = Vector3(0, -14, 0), torso = Vector3(0, -8, 0), head = Vector3(0, 22, 0), hips_offset = Vector3(0, -0.4, -0.3), feet = _FEET_LONE,
-			r = _R_POINT_FWD, l = _L_WARD_LOW},
+			r = _R_POINT_FWD, l = _L_READY},
 		# A hanging parry: the blade crosses in front of the face, point high to the left.
 		block = {torso = Vector3(0, 10, 0), head = Vector3(0, -10, 0), feet = _FEET_LONE,
 			r = {fist = Vector3(-3.2, 6.0, 6.3), fwd = Vector3(0.80, 0.56, 0.22), up = Vector3(-0.20, 0.59, -0.78), pole = Vector3(-1.00, -0.10, -0.20)}, l = _L_GUARD},
@@ -131,7 +123,9 @@ const STANCES := {
 		# The owner's direction (12-17, third person like Dark Souls): out of the fight the sword hangs at the side, point
 		# down and forward, the shield low; ready, side-on with the weight on the back foot and the knees bent, the
 		# shield arm forward and bent at chest height, the sword low by the hip, point out and down.
-		rest = {r = _R_SWORD_SIDE, l = {wrist = Vector3(6.0, 2.6, 3.4), out = Vector3(0.55, 0.0, 0.84), pole = Vector3(0.3, -0.5, -1.0)}},   # (stage four: the forearm nearer level, so the board hangs upright and not on its side)
+		# 23 December (the owner: "looking raised/blocking by default rather than by the side"): the arm hangs, the elbow a
+		# little bent, so the board lies along his thigh, its top edge before him no higher than the belt, the point behind.
+		rest = {r = _R_SWORD_SIDE, l = {wrist = Vector3(6.8, 1.25, 1.75), out = Vector3(1.0, 0.0, 0.06), pole = Vector3(0.20, -0.10, -1.0)}},
 		ready = {hips = Vector3(0, -22, 0), torso = Vector3(0, -10, 0), head = Vector3(0, 30, 0), hips_offset = Vector3(0, -0.45, -0.4), feet = _FEET_1H,
 			r = _R_SWORD_HIP,
 			l = _L_SHIELD_FORE},
@@ -145,7 +139,7 @@ const STANCES := {
 	# carried forward and out to the left, and the block punches it at the threat at chest height.
 	# RigAnimator uses these instead of shield_guard's when `buckler` is set.
 	&"buckler_guard": {
-		rest = {r = _R_SWORD_SIDE, l = {fist = Vector3(7.0, 1.4, 2.8), fwd = Vector3(0.0, 0.95, 0.3), up = Vector3(0.0, 0.3, -0.95), pole = Vector3(0.3, -0.3, -1.0)}},
+		rest = {r = _R_SWORD_SIDE, l = {fist = Vector3(6.9, 0.95, 1.6), fwd = Vector3(0.0, 0.95, 0.3), up = Vector3(0.0, 0.3, -0.95), pole = Vector3(0.2, -0.1, -1.0)}},
 		ready = {hips = Vector3(0, -8, 0), torso = Vector3(0, -8, 0), head = Vector3(0, 16, 0), hips_offset = Vector3(0, -0.4, -0.3), feet = _FEET_LONE, r = _R_LOW_GUARD,
 			l = {fist = Vector3(6.6, 3.2, 5.6), fwd = Vector3(0.0, 1.0, 0.0), up = Vector3(-0.2, 0.0, -0.98), pole = Vector3(0.2, -1.0, 0.1)}},
 		block = {torso = Vector3(4, -20, 0), head = Vector3(-3, 18, 0), feet = _FEET_LONE,
@@ -157,7 +151,7 @@ const STANCES := {
 		# The owner's direction (12-17): out of the fight the blade rests on the right shoulder, the hand before the chest;
 		# ready, both hands low before the right hip, the point back and down past it, left side toward the foe, knees bent
 		# (behind the hip the left arm on the grip lay through the chest, test_arm_clear).
-		rest = {r = {fist = Vector3(-4.6, 4.4, 3.4), fwd = Vector3(-0.12, 0.62, -0.78), up = Vector3(-0.25, -0.75, -0.6)}, l = _L_HANG},
+		rest = {r = {fist = Vector3(-4.6, 4.4, 3.4), fwd = Vector3(-0.12, 0.62, -0.78), up = Vector3(-0.25, -0.75, -0.6), pole = Vector3(-0.35, -1.0, 0.0)}, l = _L_HANG},
 		ready = {gear_ik = _TWO_HAND, hips = Vector3(0, -30, 0), torso = Vector3(0, -8, 0), head = Vector3(0, 38, 0), hips_offset = Vector3(0, -0.5, -0.3), feet = _FEET_GREAT,
 			r = {fist = Vector3(-2.00, 2.40, 6.40), fwd = Vector3(-0.45, -0.25, -0.86), up = Vector3(-0.12, 0.97, -0.22), pole = Vector3(-1.00, -0.10, -0.20)}},
 		# Guard: across the body, the hilt by the right hip and the point above the left shoulder (reads from behind).
@@ -175,7 +169,7 @@ const STANCES := {
 		# foot, head up with the blade's face to the side; the level two-handed hold is for guard and combat.
 		# Round ten (the lead: "two-handers on the shoulder" out of a fight): carried as the longsword rests, the haft over the
 		# right shoulder, head up behind it, the fist before the chest (rest_low under a lintel is unchanged).
-		rest = {r = {fist = Vector3(-4.6, 4.4, 3.4), fwd = Vector3(-0.12, 0.62, -0.78), up = Vector3(-0.25, -0.75, -0.6)}, l = _L_HANG},
+		rest = {r = {fist = Vector3(-4.6, 4.4, 3.4), fwd = Vector3(-0.12, 0.62, -0.78), up = Vector3(-0.25, -0.75, -0.6), pole = Vector3(-0.35, -1.0, 0.0)}, l = _L_HANG},
 		rest_low = {gear_ik = _STAFF_PLANTED, r = _R_POLE_LOW, l = _L_HANG},   # under a low lintel: tipped forward
 		ready = {gear_ik = _TWO_HAND, hips = Vector3(0, -16, 0), torso = Vector3(2, -10, 0), head = Vector3(-2, 24, 0), feet = _FEET_STAGGER,
 			# Port arms (the lead, 12-17: level across the hips it read as a stick): the rear fist before the right hip, the
@@ -217,14 +211,14 @@ const STANCES := {
 			# Round twelve (the lead: from the front the blade was foreshortened to a dot): about 30 degrees right of the foe
 			# and 20 up, so its length shows (probe_facing: weapon yaw was +5).
 			r = {fist = Vector3(-7.80, 2.40, 3.00), fwd = Vector3(0.05, 0.35, 0.94), up = Vector3(-0.20, 0.92, -0.33), pole = Vector3(-0.60, -0.60, -0.50)},
-			l = _L_WARD},
+			l = _L_READY},
 		block = {torso = Vector3(0, 10, 0), head = Vector3(0, -10, 0), feet = _FEET_LONE,
 			r = {fist = Vector3(-3.6, 6.0, 6.2), fwd = Vector3(0.82, 0.52, 0.22), up = Vector3(-0.15, 0.58, -0.80), pole = Vector3(-1.00, -0.10, -0.20)}, l = _L_GUARD},
 	},
 	# Bare hands (stage four, round five; a beggar starts with nothing else): a fighter's guard, left side to the foe, the lead
 	# fist out before the chin, the other by the cheek, elbows down. At rest the arms are left to the walk (RigAnimator._stance).
 	&"fists": {
-		rest = {r = {wrist = Vector3(-6.4, 1.2, 2.0), out = Vector3(-1.0, 0.0, 0.0)}, l = _L_HANG},
+		rest = {r = _R_HANG, l = _L_HANG},
 		ready = {hips = Vector3(0, -20, 0), torso = Vector3(6, -14, 0), head = Vector3(-4, 32, 0), hips_offset = Vector3(0, -0.6, -0.2), feet = _FEET_LONE,
 			r = {fist = Vector3(-2.90, 5.70, 5.00), fwd = Vector3(0.25, 0.45, -0.86), up = Vector3(-0.35, -0.80, -0.49), pole = Vector3(-0.70, -1.00, -0.20)},
 			l = {fist = Vector3(2.40, 6.10, 7.40), fwd = Vector3(-0.25, 0.55, -0.79), up = Vector3(0.35, -0.75, -0.56), pole = Vector3(0.70, -1.00, -0.20)}},
@@ -263,7 +257,7 @@ const STANCES := {
 		rest = {r = _R_CARRY_SLING, l = _L_HANG},
 		ready = {hips = Vector3(0, -24, 0), torso = Vector3(2, -10, 0), head = Vector3(0, 34, 0), hips_offset = Vector3(0, -0.4, -0.2), feet = _FEET_LONE,
 			r = {fist = Vector3(-6.60, 2.60, 2.60), fwd = Vector3(0.10, 0.99, 0.10), up = Vector3(-0.20, 0.12, -0.97), pole = Vector3(-0.70, -0.60, -0.60)},
-			l = _L_WARD_LOW},
+			l = _L_READY},
 		block = {torso = Vector3(6, 4, 0), feet = _FEET_LONE,
 			r = {fist = Vector3(-5.60, 4.60, 4.40), fwd = Vector3(0.10, 0.99, 0.10), up = Vector3(-0.30, 0.13, -0.95), pole = Vector3(-0.80, -0.80, -0.20)}, l = _L_GUARD},
 		drawn = {hips = Vector3(0, -30, 0), torso = Vector3(-6, -14, 0), head = Vector3(4, 44, 0), hips_offset = Vector3(0, -0.4, -0.4), feet = _FEET_LONE,
@@ -293,7 +287,7 @@ const STANCES := {
 		# its upper limb below the chin: it never stands in front of the face.
 		# The stave stands near upright in the fist, belly and string toward the archer (combat-anim r2: it lay
 		# across the forearm with the limbs curling under it).
-		rest = {l = {fist = Vector3(8.0, 1.2, 2.4), fwd = Vector3(0.10, 0.95, 0.30), up = Vector3(-0.31, 0.38, -0.87), out = Vector3(1.0, 0.0, 0.0)}, r = _R_CARRY},
+		rest = {l = {fist = Vector3(6.9, 1.0, 1.6), pole = Vector3(0.2, -0.1, -1.0), fwd = Vector3(0.10, 0.95, 0.30), up = Vector3(-0.31, 0.38, -0.87), out = Vector3(1.0, 0.0, 0.0)}, r = _R_HANG},
 		# Round nine (the owner's direction: the bow low across the body; the lead: no stiff arms out): the bow hand low before
 		# the left hip, the stave leaning in across the body (a steeper cant bent the wrist past its limit on the way up to the draw); the string hand hangs
 		# easy by the right hip (the stave used to stand out at arm's length to the left).
@@ -389,6 +383,9 @@ const RIDE := {
 	haft_r = {fist = Vector3(-7.6, 2.2, 2.6), fwd = Vector3(-0.10, 0.97, 0.20), up = Vector3(0.0, 0.2, -0.97), pole = Vector3(-0.8, -0.3, -0.6)},
 }
 
+## The right hand at the hilt on the left hip, and over the right shoulder (RigAnimator._reach_layer).
+const REACH_BELT := {fist = Vector3(2.9, -0.6, 4.0), fwd = Vector3(0.30, -0.72, -0.62), up = Vector3(-0.75, 0.25, -0.6), pole = Vector3(-1.0, -0.6, 0.2)}
+const REACH_BACK := {fist = Vector3(-4.4, 8.6, 0.6), fwd = Vector3(0.1, 0.95, -0.3), up = Vector3(0.2, -0.3, -0.93), pole = Vector3(-0.8, 0.5, 0.4)}
 ## Fighting from the saddle (stage four, round six; SaddleFight, RigAnimator._ride_fight). The seat and the legs are the
 ## ride's; here is what the trunk adds to it and where the weapon hand goes. One hand cuts, whatever the weapon: the other
 ## has the reins (`l` is given only where it leaves them). Trunk degrees: x + forward, y + to his left, z + tips to his right.
@@ -701,19 +698,19 @@ const CLASS_ATTACKS := {
 	# turns: the cut ends where it ended, low to the left before the board.
 	&"shield_right_wind": {hips = Vector3(0, -30, 0), torso = Vector3(4, -24, 0), head = Vector3(0, 46, 0), hips_offset = Vector3(0, -0.2, -0.6), feet = Vector3(0, -1.0, 0),
 		r = {fist = Vector3(-10.6, 6.8, 0.4), fwd = Vector3(-0.45, 0.80, -0.40), up = Vector3(0.39, -0.23, -0.89), pole = Vector3(-0.60, -0.20, -0.80)},
-		l = {wrist = Vector3(5.97, 4.60, 4.08), out = Vector3(0.74, 0.0, 0.67), pole = Vector3(1.0, -0.6, 0.2), shoulder = Vector3(0.0, -0.3, 1.3)}},
+		l = {wrist = Vector3(6.82, 4.60, 4.85), out = Vector3(0.74, 0.0, 0.67), pole = Vector3(1.0, -0.6, 0.2), shoulder = Vector3(0.0, -0.3, 1.3)}},
 	&"shield_right_mid": {hips = Vector3(0, -4, 0), torso = Vector3(6, 4.5, 0), head = Vector3(-6, -2, 0), hips_offset = Vector3(0, -0.15, 0.7), feet = Vector3(0.2, 2.6, 0),
 		r = {fist = Vector3(-2.0, 5.0, 5.8), fwd = Vector3(0.2, 0.0, 0.98), up = Vector3(-0.9, 0.39, 0.18)},
-		l = {wrist = Vector3(4.03, 4.79, 4.98), out = Vector3(0.49, 0.00, 0.87), pole = Vector3(1.96, -0.76, 0.11), shoulder = Vector3(0.00, -0.30, 1.30)}},
+		l = {wrist = Vector3(5.25, 4.79, 4.29), out = Vector3(0.49, 0.00, 0.87), pole = Vector3(1.96, -0.76, 0.11), shoulder = Vector3(0.00, -0.30, 1.30)}},
 	&"shield_right_end": {hips = Vector3(0, 4, 0), torso = Vector3(4, 10, 0), head = Vector3(0, -16, 0), hips_offset = Vector3(0, -0.2, 0.9), feet = Vector3(0.3, 3.4, 0),
 		r = {fist = Vector3(-1.30, 0.99, 9.65), fwd = Vector3(0.95, -0.32, 0.02), up = Vector3(0.10, 0.24, -0.97), pole = Vector3(-0.48, -1.44, -0.05)},
-		l = {wrist = Vector3(0.84, 6.13, 3.40), out = Vector3(0.31, 0.00, 0.95), pole = Vector3(0.31, 0.92, -1.08), shoulder = Vector3(0.00, -0.30, 1.30)}},
+		l = {wrist = Vector3(2.80, 4.80, 3.40), out = Vector3(0.00, 0.00, 1.00), pole = Vector3(1.00, -0.60, 0.00), shoulder = Vector3(0.00, -0.30, 1.30)}},
 	# The way home (a `_back` key, RigAnimator._sample_targets): the blade is drawn back low on the right of the board,
 	# point still forward, before it rises to the hip guard (straight from the end to the guard it swept up through
 	# the board, test_weapon_fit "cross").
 	&"shield_right_back": {hips = Vector3(0, -12, 0), torso = Vector3(2, -4, 0), head = Vector3(0, 14, 0), hips_offset = Vector3(0, -0.3, 0.3), feet = Vector3(0.2, 2.0, 0),
 		r = {fist = Vector3(-4.50, 1.82, 5.72), fwd = Vector3(0.48, -0.32, 0.82), up = Vector3(0.62, 0.78, -0.06), pole = Vector3(-1.30, 0.72, 0.17)},
-		l = _L_SHIELD_FORE},
+		l = {wrist = Vector3(4.90, 4.90, 3.80), out = Vector3(0.20, 0.00, 1.00), pole = Vector3(1.00, -0.60, 0.00), shoulder = Vector3(0.00, -0.30, 1.30)}},
 	# Sword and shield, the backhand (round nine). A backhand cannot be wound up across a board held before the chest: the
 	# forearm would pass through it. The board gives way down and to the left, by the hip, face still forward (about 40 cm
 	# from its guard place: the one blow where it leaves the 25 cm), the fist comes to the left breast with the blade back
@@ -721,13 +718,13 @@ const CLASS_ATTACKS := {
 	# back to the right, the board in its guard place again.
 	&"shield_left_wind": {hips = Vector3(0, 6, 0), torso = Vector3(4, 18, 0), head = Vector3(0, -20, 0), hips_offset = Vector3(0, -0.2, -0.5), feet = Vector3(0, -1.0, 0),
 		r = {fist = Vector3(1.20, 4.60, 5.60), fwd = Vector3(0.55, 0.62, -0.56), up = Vector3(-0.73, 0.03, -0.68), pole = Vector3(-1.00, -0.50, 0.00)},
-		l = {wrist = Vector3(5.0, 2.8, 4.0), out = Vector3(0.75, 0.0, 0.66), pole = Vector3(1.0, -0.4, -0.3)}},
+		l = {wrist = Vector3(5.86, 2.80, 4.76), out = Vector3(0.75, 0.0, 0.66), pole = Vector3(1.0, -0.4, -0.3)}},
 	&"shield_left_mid": {hips = Vector3(0, 0, 0), torso = Vector3(10, 2, 0), head = Vector3(-8, 0, 0), hips_offset = Vector3(0, -0.15, 0.7), feet = Vector3(0.2, 2.6, 0),
 		r = {fist = Vector3(-4.65, 5.27, 6.05), fwd = Vector3(-0.01, -0.03, 1.00), up = Vector3(0.99, 0.13, 0.02), pole = Vector3(-1.20, -1.18, -0.10)},
-		l = {wrist = Vector3(4.6, 3.8, 3.6), out = Vector3(0.6, 0.0, 0.8), pole = Vector3(1.0, -0.6, 0.2)}},
+		l = {wrist = Vector3(5.29, 3.80, 4.52), out = Vector3(0.6, 0.0, 0.8), pole = Vector3(1.0, -0.6, 0.2)}},
 	&"shield_left_end": {hips = Vector3(0, -10, 0), torso = Vector3(0, -24, 0), head = Vector3(0, 28, 0), hips_offset = Vector3(0, -0.2, 0.9), feet = Vector3(0.3, 3.4, 0),
 		r = {fist = Vector3(-8.33, 4.65, 2.95), fwd = Vector3(-0.77, -0.13, 0.62), up = Vector3(-0.62, -0.06, -0.78), pole = Vector3(-0.63, -0.09, -0.95)},
-		l = _L_SHIELD_FORE},
+		l = _L_SHIELD_CUT},
 	# Greatsword, the diagonal from the right: hauled up over the right shoulder from the low guard, brought down
 	# through the chest-high line to the left, and on into the ground by the left foot.
 	&"great_right_wind": {hips = Vector3(-1.72, -34.63, 0.00), torso = Vector3(-9.46, -30.77, 0.00), head = Vector3(4, 54, 0), hips_offset = Vector3(0, -0.36, -0.5), feet = Vector3(0, -1.0, 0),
@@ -800,6 +797,13 @@ static func stance_pose(stance: StringName, kind: StringName) -> Dictionary:
 
 ## A stance layer as blendable targets (RigPoseKit.canon): kind = &"rest" | &"ready" | &"block" | &"drawn"
 ## (the bow at full draw). Empty when the stance is unknown.
+## An empty right hand at rest beside a board or a scabbard: it hangs, and does not hold the air.
+static func hanging_r() -> Dictionary:
+	if not _cache.has(&"spec/hanging_r"):
+		_cache[&"spec/hanging_r"] = RigPoseKit.canon({r = _R_HANG})
+	return (_cache[&"spec/hanging_r"] as Dictionary)["r"]
+
+
 static func stance_spec(stance: StringName, kind: StringName) -> Dictionary:
 	var key := StringName("spec/%s/%s" % [stance, kind])
 	if not _cache.has(key):

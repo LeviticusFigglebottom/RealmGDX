@@ -210,4 +210,5 @@ static func figure(parent: Node3D, nm: String, look_seed: int, gear_kit: String,
 	actor.setup_fighter(NpcAssembler.build_rig_desc(look), style, archetype, tier, shield, AiData.key_id("figure:" + nm))
 	actor.collision_layer = 0
 	actor.place(at, yaw)
+	actor.at_peace(true, true)                           # the captain, the serjeant, a levy: they stand, they do not fight
 	return actor

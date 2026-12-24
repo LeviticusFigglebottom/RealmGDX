@@ -404,6 +404,7 @@ func step(lv: Node) -> void:
 		mk.know_road(slot, under, String((rds[under] as Dictionary)["klass"]), "walked", tick)
 	_look_out(lv, slot, pos)
 	_arrive(lv, b, mk, slot, pos)
+	_correct(lv, mk, slot, pos)
 	var d := today(lv)
 	for rid: String in b.fade(slot, d, int(_reg("fade_days", 7)), int(_reg("resolved_keep", 24))):
 		var r := b.rumour(slot, rid)
@@ -677,12 +678,13 @@ static func stall_choices(lv: Node) -> Array:
 ## The stall card's choice pressed: the same sale as in talk (buy). Returns what the trader says.
 static func stall_buy(lv: Node, choice: String) -> String:
 	var self_r := _provider(lv, PROVIDER) as ValleyRumours
-	return self_r.buy(lv, choice.trim_prefix("rumours:")) if self_r != null and choice == "rumours:map" else ""
+	return self_r.buy(lv, choice.trim_prefix("rumours:"), true) if self_r != null and choice == "rumours:map" else ""
 
 
 ## Buys a ware from a trader for this slot: "map" (the roads out of town and what lies along them) or "tales" (the
-## farthest places, marked). Returns the trader's answer.
-func buy(lv: Node, ware: String) -> String:
+## farthest places, marked). `copied`: a stall's quick copy, with one place set down wrong (_misplace). Returns the
+## trader's answer.
+func buy(lv: Node, ware: String, copied := false) -> String:
 	var tk: Dictionary = _words("talk")
 	var b := book(lv)
 	var slot := _slot(lv)
@@ -702,7 +704,9 @@ func buy(lv: Node, ware: String) -> String:
 	if ware == "map":
 		var ids: Array = roads(lv).keys()
 		ids.sort()
-		_reveal_roads(lv, ids, "map", float(tk.get("map_reveal_road_m", 40.0)), String(_words("sign").get("mark", "{name}")), "map")
+		_reveal_roads(lv, ids, "map", float(tk.get("map_reveal_road_m", 40.0)), String(tk.get("map_mark", "{name}")), "map")
+		if copied:
+			_misplace(lv)
 		_journal(lv, String(tk.get("map_journal_title", "")), String(tk.get("map_journal_body", "")))
 	else:
 		var mk := knowledge(lv)
@@ -721,7 +725,57 @@ func buy(lv: Node, ware: String) -> String:
 				"source": "tales", "state": "known", "tick": _tick(lv)})
 			mk.reveal(slot, sb["pos"], 24.0)
 		_journal(lv, String(tk.get("tales_journal_title", "")), RumourMill.fill(String(tk.get("tales_journal_body", "")), {"n": n}))
-	return String(tk.get(ware + "_bought", ""))
+	return String(tk.get(ware + ("_copied" if copied and ware == "map" else "_bought"), ""))
+
+
+## A quick copy errs: one place of the map just bought stands map_err_m off where it is. The mark keeps the true spot
+## in `truth` ("x:z", saved, never in the snapshot) until the player stands at either (_correct). Only a place that no
+## other mark names, so the map never shows both.
+func _misplace(lv: Node) -> void:
+	var mk := knowledge(lv)
+	var slot := _slot(lv)
+	var marks: Dictionary = mk.slot(slot)["marks"]
+	var ids: Array = marks.keys()
+	ids.sort()
+	var pool: Array = []
+	for id: String in ids:
+		var alone := String(marks[id]["kind"]) == "map"
+		for other: String in ids:
+			alone = alone and (other == id or _flat(marks[other]["pos"]).distance_to(_flat(marks[id]["pos"])) > _reg("resolve_m", 22.0))
+		if alone:
+			pool.append(id)
+	if pool.is_empty():
+		return
+	var id := String(RealmRng.pick_from(pool, _seed(lv), slot, RumourMill.STREAM, today(lv) * 64 + 61, 0))
+	var at := _flat(marks[id]["pos"])
+	var way := RealmRng.draw_int_range(_seed(lv), slot, RumourMill.STREAM, today(lv) * 64 + 62, 0, 0, 7)
+	var off := at + Vector2.from_angle(TAU * way / 8.0) * float(_words("talk").get("map_err_m", 55.0))
+	mk.mark(slot, {"id": id, "pos": Vector3(off.x, 0.0, off.y), "truth": "%d:%d" % [roundi(at.x), roundi(at.y)]})
+
+
+static func _flat(xz: Array) -> Vector2:
+	return Vector2(float(xz[0]), float(xz[1]))
+
+
+## Standing where a copied map says a place is, or where it truly is: the first shows it is not there, the second puts
+## the mark right.
+func _correct(lv: Node, mk: MapKnowledge, slot: int, pos: Vector3) -> void:
+	var here := Vector2(pos.x, pos.z)
+	var rm := _reg("resolve_m", 22.0)
+	var tk: Dictionary = _words("talk")
+	for m: Dictionary in (mk.slot(slot)["marks"] as Dictionary).values():
+		if String(m["kind"]) != "map" or not String(m["truth"]).contains(":"):
+			continue
+		var t := String(m["truth"]).split(":")
+		var at := Vector2(float(t[0]), float(t[1]))
+		var name := String(m["words"])
+		if here.distance_to(at) <= rm:
+			mk.mark(slot, {"id": String(m["id"]), "pos": Vector3(at.x, 0.0, at.y), "truth": "", "state": "known",
+				"words": RumourMill.fill(String(tk.get("map_right_mark", "{name}")), {"name": name.trim_suffix(String(tk.get("map_wrong_tail", "")))})})
+			_toast(lv, String(tk.get("map_right_toast", "")))
+		elif String(m["state"]) == "known" and here.distance_to(_flat(m["pos"])) <= rm:
+			mk.mark(slot, {"id": String(m["id"]), "state": "false", "words": name + String(tk.get("map_wrong_tail", ""))})
+			_toast(lv, RumourMill.cap(name) + String(tk.get("map_wrong_tail", "")))
 
 
 # ------------------------------------------------------------------ surfaces

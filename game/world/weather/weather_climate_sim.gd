@@ -190,6 +190,7 @@ var _biome_order: Array[String] = []
 var _manual_override_active: bool = false
 
 # Live runtime config knobs (100% backward compatible at defaults!)
+var season_days: int = DAYS_PER_SEASON   # time.days_per_season (cloud PR): the year's 360 days turn through the four seasons
 var knob_variability: float = 1.0
 var knob_severity: float = 1.0
 var knob_biome_specials: bool = true
@@ -257,9 +258,9 @@ static func normalize_season_index(s: Variant) -> int:
 		_: return 0
 
 
-static func season_name_for_day(day_idx: int) -> String:
+static func season_name_for_day(day_idx: int, days_per: int = DAYS_PER_SEASON) -> String:
 	var d_year := posmod(day_idx, DAYS_PER_YEAR)
-	var s_idx := clampi(d_year / DAYS_PER_SEASON, 0, 3)
+	var s_idx := (d_year / maxi(1, days_per)) % 4
 	return SEASONS[s_idx]
 
 
@@ -271,7 +272,7 @@ func _sync_calendar_from_tick() -> void:
 	minute = posmod(mod_day, TICKS_PER_HOUR)
 	if knob_seasons:
 		var day_of_year := posmod(day, DAYS_PER_YEAR)
-		var base_season := clampi(day_of_year / DAYS_PER_SEASON, 0, 3)
+		var base_season := (day_of_year / season_days) % 4
 		season_index = posmod(base_season + _season_offset, 4)
 		season = SEASONS[season_index]
 	else:
@@ -288,6 +289,11 @@ func apply_knobs(overrides: Dictionary) -> void:
 		var raw_v: Variant = overrides["weather.variability"]
 		if (raw_v is float or raw_v is int) and not (raw_v is bool) and is_finite(float(raw_v)):
 			knob_variability = clampf(float(raw_v), 0.0, 2.0)
+	if overrides.has("time.days_per_season"):
+		var raw_ds: Variant = overrides["time.days_per_season"]
+		if (raw_ds is float or raw_ds is int) and is_finite(float(raw_ds)) and int(raw_ds) >= 30 and DAYS_PER_YEAR % int(raw_ds) == 0 and int(raw_ds) != season_days:
+			season_days = int(raw_ds)
+			season_changed = true
 	if overrides.has("weather.severity"):
 		var raw_s: Variant = overrides["weather.severity"]
 		if (raw_s is float or raw_s is int) and not (raw_s is bool) and is_finite(float(raw_s)):
@@ -318,7 +324,7 @@ func apply_knobs(overrides: Dictionary) -> void:
 			knob_start_season = raw_ss
 			var target_idx := normalize_season_index(raw_ss)
 			@warning_ignore("integer_division")
-			var base_s := clampi(posmod(day, DAYS_PER_YEAR) / DAYS_PER_SEASON, 0, 3)
+			var base_s := (posmod(day, DAYS_PER_YEAR) / season_days) % 4
 			var next_offset := posmod(target_idx - base_s, 4)
 			if next_offset != _season_offset or season_index != target_idx:
 				_season_offset = next_offset
@@ -1104,7 +1110,7 @@ func advance_ticks(ticks: int) -> Dictionary:
 		ground_from = b * 360
 		var b_day := (b * 360) / TICKS_PER_DAY
 		var b_slot := posmod(b, 4)
-		var b_base_season := clampi(posmod(b_day, DAYS_PER_YEAR) / DAYS_PER_SEASON, 0, 3)
+		var b_base_season := (posmod(b_day, DAYS_PER_YEAR) / season_days) % 4
 		var b_season := posmod(b_base_season + _season_offset, 4) if knob_seasons else clampi(_locked_season_index, 0, 3)
 		var row := get_markov_row(biome_id, b_season, weather_state)
 		var next_st := _pick_state_from_weights(row, b_day, b_slot, transition_count + 1)
@@ -1126,6 +1132,7 @@ func advance_ticks(ticks: int) -> Dictionary:
 ## snow lies while it freezes and melts into the soak, still water freezes and thaws. The hour's warmth is the season's
 ## own curve with the state's shift (no roll), so the ground never depends on when it is asked for.
 const PASS_COLDER_DC := 95              # a pass lies some 1500 m over the valley
+const RAIN_NO_COLDER_DC := 8               # rain and storm fall no colder than this (deci-degrees)
 const _GROUND_DRY_BPS := {"clear": 330, "overcast": 190, "fog": 80, "rain": 0, "storm": 0, "snow": 20, "blizzard": 20,
 	"sandstorm": 380, "heatwave": 420}
 @warning_ignore("integer_division")
@@ -1139,7 +1146,7 @@ func _step_ground(from_tick: int, to_tick: int) -> void:
 	if h1 - h0 > 24 * 40:                   # years at a stride: no ground remembers more than its last weeks
 		h0 = h1 - 24 * 40
 	var day_i := (h1 * TICKS_PER_HOUR) / TICKS_PER_DAY
-	var base_season := clampi(posmod(day_i, DAYS_PER_YEAR) / DAYS_PER_SEASON, 0, 3)
+	var base_season := (posmod(day_i, DAYS_PER_YEAR) / season_days) % 4
 	var s_i := posmod(base_season + _season_offset, 4) if knob_seasons else clampi(_locked_season_index, 0, 3)
 	var prof := get_biome_seasonal_profile(biome_id, s_i)
 	var day_dc := int(prof["mean_day_temp_dc"])
@@ -1154,6 +1161,8 @@ func _step_ground(from_tick: int, to_tick: int) -> void:
 			t_dc = mini(t_dc, -15)
 			ground_snow_bps += falls / 9        # a snowy half day lies deep
 		else:
+			if weather_state == "rain" or weather_state == "storm":
+				t_dc = maxi(t_dc, RAIN_NO_COLDER_DC)     # as the air has it
 			ground_soak_bps += falls / 13       # half a day's rain is a road under water
 		if t_dc > 0:
 			var melt := mini(ground_snow_bps, t_dc * 6)
@@ -1241,7 +1250,7 @@ func peek_turns(turns: int = 1) -> Array[Dictionary]:
 	for b in range(start_block + 1, start_block + 1 + clampi(turns, 0, 12)):
 		if not _manual_override_active:
 			var b_day := (b * 360) / TICKS_PER_DAY
-			var base_s := clampi(posmod(b_day, DAYS_PER_YEAR) / DAYS_PER_SEASON, 0, 3)
+			var base_s := (posmod(b_day, DAYS_PER_YEAR) / season_days) % 4
 			var b_season := posmod(base_s + _season_offset, 4) if knob_seasons else clampi(_locked_season_index, 0, 3)
 			st = _pick_state_from_weights(get_markov_row(biome_id, b_season, st), b_day, posmod(b, 4), seq + 1)
 			seq += 1
@@ -1270,7 +1279,7 @@ func set_weather_override(
 
 	if p_season != null:
 		var s_idx := normalize_season_index(p_season)
-		var target_day := posmod(s_idx - _season_offset, 4) * DAYS_PER_SEASON + 45
+		var target_day := posmod(s_idx - _season_offset, 4) * season_days + season_days / 2
 		var target_hour := p_hour if (p_hour >= 0 and p_hour <= 23) else hour
 		current_tick = target_day * TICKS_PER_DAY + target_hour * TICKS_PER_HOUR
 		if not knob_seasons:
@@ -1363,6 +1372,8 @@ func _recompute_microclimate(seq: int) -> void:
 		ambient_temp_dc = -85
 	elif weather_state == "heatwave" and ambient_temp_dc < 330:
 		ambient_temp_dc = 365
+	elif (weather_state == "rain" or weather_state == "storm") and ambient_temp_dc < RAIN_NO_COLDER_DC:
+		ambient_temp_dc = RAIN_NO_COLDER_DC      # below it it would be snow
 
 	# 2. Fixed-point Wind Speed (deci-knots) & Azimuth (0..359)
 	if surface_precipitation_blocked:

@@ -155,9 +155,8 @@ func _ensure_own_card() -> void:
 
 
 func _on_orch_choice(slot: int, id: String) -> void:
-	# One press reaches every presenter in turn. When the answer to it opened another's card (a courthouse's row brings up the
-	# court), that one was open by the time the same press came to it, and took "go before the court" for a plea.
-	if _open and slot == player_slot and _orch.get(&"interaction_card_owner") == self and (_ids.has(id) or _ids.is_empty() or id == "leave"):
+	var from: Variant = _orch.get(&"interaction_card_chosen_from")          # null: the signal was sent by hand
+	if _open and slot == player_slot and (from if from != null else _orch.get(&"interaction_card_owner")) == self:
 		choice_selected.emit(id)
 
 

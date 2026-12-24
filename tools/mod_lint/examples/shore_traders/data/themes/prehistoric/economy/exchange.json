@@ -1,0 +1,14 @@
+{
+ "offers": [
+  {
+   "id": "shells_for_blades",
+   "give": "obsidian",
+   "qty": 1,
+   "take": "amber",
+   "when": {
+    "has": ["met:shell_shelter"]
+   },
+   "text": "From the shore: {give} for {take}"
+  }
+ ]
+}

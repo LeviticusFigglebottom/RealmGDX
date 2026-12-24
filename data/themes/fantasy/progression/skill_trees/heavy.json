@@ -17,7 +17,7 @@
     },
     "heavy_2a": {
       "name": "Shield-Splitter",
-      "doc": "Your blows wreck a guard: 35% more poise broken and +0.1 armour pierce."
+      "doc": "Your blows wreck a guard: 35% more poise broken and +0.1 armour pierce. A heavy blow on a raised shield splits it in two: he has no shield after that."
     },
     "heavy_2b": {
       "name": "Grim Harvest",
@@ -87,5 +87,8 @@
       "name": "Unstoppable",
       "doc": "Each foe you fell gives back 20 stamina, and swings cost a tenth less."
     }
+  },
+  "lines": {
+    "act.heavy.split": "His shield is in two pieces."
   }
 }

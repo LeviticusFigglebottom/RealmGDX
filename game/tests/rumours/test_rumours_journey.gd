@@ -9,7 +9,7 @@ extends SceneTree
 ##   RJ5  per teller per day: Marta tells at most her per_day, then retells what she told
 ##   RJ6  walk there: within resolve_m the mark resolves (true / exaggerated / false), the journal says so, the
 ##        map mark is reworded and its state matches the rumour's
-##   RJ7  walk to the town's signpost: "[E] Read the signpost"; E puts the roads leaving the square on the map
+##   RJ7  walk to the town's signpost: "[@interact] Read the signpost"; E puts the roads leaving the square on the map
 ##        (known by sign) and the places along them as marks
 ##   RJ8  Marta (the teller table's innkeeper `sells`; the market's traders deal through their stall cards while
 ##        their stalls are open) sells the valley's map for coin: the purse pays, every road and a band along it is
@@ -157,7 +157,10 @@ func _run() -> void:
 
 	# RJ7: the town's signpost.
 	var posts := ValleyRumours.signposts(v)
-	var post: Vector3 = (posts[0] as Dictionary)["pos"] if not posts.is_empty() else Vector3.INF
+	# The town's own post on the square, where all the roads begin. It was "the first post of the list", which has been the watchtower
+	# road's junction (two roads meet there) since the plan has junction posts: red on every line since, with nothing wrong in the game.
+	var town: Array = posts.filter(func(q: Dictionary) -> bool: return String(q.get("anchor", "")) == "town_waypost")
+	var post: Vector3 = (town[0] as Dictionary)["pos"] if not town.is_empty() else Vector3.INF
 	var prompt := ""
 	if post.is_finite():
 		await LJ.walk_to(self, v, post, 1.6)

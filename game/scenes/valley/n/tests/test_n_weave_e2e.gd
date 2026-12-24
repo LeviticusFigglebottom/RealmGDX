@@ -455,6 +455,9 @@ func _court_day(lv: LivingValley, vf: ValleyFamily) -> void:
 				continue
 			if not await _talk_to(lv, a.key):
 				continue
+			await _bye(lv)                       # courting is offered from the second talk on
+			if not await _talk_to(lv, a.key):
+				continue
 			if not _has_row(talk.last_response, "family:court"):
 				await _bye(lv)
 				continue
@@ -518,7 +521,6 @@ func _build_day(lv: LivingValley, hs: ValleyHomestead) -> void:
 # ------------------------------------------------------------------ run
 
 func _run() -> void:
-	ValleyFamily.court_at_first_sight = true      # the rule of a second day is test_life_family_home's
 	print("== lane N weave: the parts answering each other, from New Journey ==")
 	_root_dir = ProjectSettings.globalize_path("user://n_weave_e2e_%d" % OS.get_process_id())
 	_rm(_root_dir)

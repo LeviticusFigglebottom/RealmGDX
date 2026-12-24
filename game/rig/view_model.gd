@@ -265,6 +265,26 @@ func _arms_ready(job: FigureModel.ArmJob) -> void:
 		sleeve.set_surface_override_material(0, _vm_mat)
 		fore.add_child(sleeve)
 		apply_viewmodel_shader(arm)
+	_mark_arms()
+
+
+## The marks on his own hands and forearms (VoxelRig.set_marks: the same numbers).
+var marks := Vector4.ZERO
+
+
+func set_marks(to: Vector4) -> void:
+	if to != marks:
+		marks = to
+		_mark_arms()
+
+
+func _mark_arms() -> void:
+	for arm: Node3D in [arm_r, arm_l]:
+		if arm == null:
+			continue
+		for n: Node in arm.get_children() + arm.get_node("Fore").get_children():
+			if n is MeshInstance3D:
+				(n as MeshInstance3D).set_instance_shader_parameter(&"body_marks", marks)
 
 
 ## Shows one shape of hand (HandMesh.SHAPES); nothing to do until the sculpted arms are in.
@@ -747,6 +767,26 @@ func update(main_cam: Camera3D, dt: float) -> void:
 	_bind_events()
 	_step_springs(main_cam, dt)
 	update_pose(dt)
+	_lower_hands(dt)
+
+
+## His weapons are put away (RigActor._put_away): in his own view the hands go down out of the picture with them, and come up
+## with them again; for a blow or a guard they are there on the same frame. A rider's are on the reins.
+const LOWER_S := 0.45
+const RAISE_S := 0.22
+const LOWER_M := 0.75
+var _lowered := 0.0
+
+
+func _lower_hands(dt: float) -> void:
+	var body := player as RigActor
+	var away := body != null and body.rig != null and body.rig.stowed and not body.is_riding()
+	if body != null and body.fsm != null and (body.fsm.is_attack() or body.fsm.state != ActionFSM.State.IDLE and not away):
+		_lowered = 0.0
+	else:
+		_lowered = move_toward(_lowered, 1.0 if away else 0.0, dt / (LOWER_S if away else RAISE_S))
+	if _lowered > 0.0 and is_inside_tree():
+		global_position -= global_basis.y.normalized() * LOWER_M * _lowered * _lowered
 
 
 ## Evaluates and applies the viewmodel arm/weapon pose (can also be driven standalone with an

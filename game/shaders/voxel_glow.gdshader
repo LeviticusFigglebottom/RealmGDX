@@ -7,6 +7,12 @@ render_mode unshaded;
 uniform vec3 tint = vec3(1.0);
 uniform float energy = 1.0;              // 1 by day, VoxelOverworld.NIGHT_GLOW_ENERGY at night
 
+// 1 = broad day, 0 = night (and for whoever does not set it): by day nobody burns oil. Lamp glass that is no leaded pane
+// (the warm yellows: green over 0.6 of red, blue well under) keeps `day_pane` of its light; coals, flames, fungus and
+// crystal burn as they are. The leaded panes have their own day below.
+uniform float day = 0.0;
+uniform float day_pane = 0.22;
+
 uniform vec4 within[4];                  // the local cameras under a roof: where, and how far in (VoxelOverworld._within_step)
 
 const float PANE = 13.0;
@@ -53,11 +59,11 @@ void fragment() {
 		// set a little askew and so of another brightness; the light comes up in it as the evening does.
 		float dusk = smoothstep(1.02, 1.45, energy);
 		float sky = clamp(0.35 + 0.5 * dir.y + 0.45 * (n - 0.5) * (1.0 - far), 0.0, 1.0);
-		vec3 day = mix(vec3(0.018, 0.021, 0.024), vec3(0.17, 0.215, 0.26), sky * sky) + COLOR.rgb * 0.010;
+		vec3 daylit = mix(vec3(0.018, 0.021, 0.024), vec3(0.17, 0.215, 0.26), sky * sky) + COLOR.rgb * 0.010;
 		// The light behind it is a candle's, not a white sheet: amber, each window's its own strength, fuller toward the sill.
 		float room = fract(sin(dot(floor(at.xz * 0.4 + 0.2) + floor(at.y * 0.4) * 7.0, vec2(41.3, 17.9))) * 9341.7);
 		vec3 candle = lit * vec3(0.86, 0.60, 0.33) * (0.62 + 0.34 * room) * (1.06 - 0.16 * fract(at.y * 0.4));
-		vec3 from_out = mix(day * tint, candle, dusk);
+		vec3 from_out = mix(daylit * tint, candle, dusk);
 		// From the room: the sky itself by day, the brightest thing there, fading with the evening; at night a black pane
 		// with the lamp caught in a few of its quarries.
 		if (inside > 0.0) {
@@ -72,6 +78,10 @@ void fragment() {
 		}
 		lit = from_out;
 		lit = mix(lit, LEAD * tint, came);
+	} else {
+		float r = max(COLOR.r, 0.0001);
+		float lamp = smoothstep(0.50, 0.60, COLOR.g / r) * (1.0 - smoothstep(0.55, 0.75, COLOR.b / r));
+		lit *= mix(1.0, day_pane, lamp * day);
 	}
 	ALBEDO = lit;
 }

@@ -96,6 +96,11 @@ func consume_jump() -> bool:
 	return j
 
 
+## The same, asked without using it up.
+func jumped() -> bool:
+	return _jumped
+
+
 func minute_f() -> float:
 	return _minute
 

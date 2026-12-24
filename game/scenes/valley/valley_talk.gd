@@ -11,6 +11,7 @@ extends ResidentTalk
 ##     joins Belorgard's people on first talk, with the name the bark caption shows and a quirk of their own.
 ## Mounted per local slot: `ValleyTalk.of(valley)`; the valley's interact key calls `try_interact` (one-line hook).
 
+const OldDeeds := preload("res://people/old_deeds.gd")
 const NODE_NAME := "ValleyTalk"
 const E := preload("res://people/people_enums.gd")
 ## The people who post Belorgard's work: the clerk keeps the notice board, the captain the watch's errands, Ser
@@ -19,7 +20,6 @@ const GIVER_KEYS := ["rowan_ash", "torwald_reed", "ser_aldric"]
 ## Quirks a generated resident may carry: visible ones with a tic line of their own, so the first meeting shows it.
 const GEN_QUIRKS := ["whistles", "hums_while_working", "curious", "whittles", "counts_everything", "fears_dark"]
 const GEN_ROLES := {"guard": "role.guard", "baker": "role.artisan", "commoner": "role.laborer", "merchant": "role.merchant"}
-const WEATHER_ASK := "weather:ask"
 const ACCEPT_LABEL := "I'll take it on."
 
 var host: Node = null
@@ -218,6 +218,9 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 		if opening and _mounts() != null:
 			var lines: Array = out.get("lines", [])
 			lines.append({"who": npc, "text": _mounts().master_greeting(), "kind": "maud"})
+			var warn := ValleyHorseDealings.of(host).maud_warning(host, player_slot)   # cloud WE
+			if warn != "":
+				lines.append({"who": npc, "text": warn, "kind": "maud"})
 			out["lines"] = lines
 		out["menu"] = _maud_menu(out.get("menu", []))
 		return out
@@ -239,6 +242,7 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 		out["menu"] = FlagonRoom.with_row(out.get("menu", []))
 	if String(out.get("outcome", "")) == "room" and (out.get("menu", []) as Array).any(func(r: Dictionary) -> bool: return String(r["id"]) == FlagonRoom.TAKE):
 		return out                # she has named her price and waits for yes or no: nothing else is on the table (cloud Z)
+	_giver_rows(out, npc, opening)
 	if _offer.has(npc):
 		var menu: Array = (out.get("menu", []) as Array).duplicate()
 		var at := menu.size()
@@ -253,12 +257,19 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	out = _weather_row(out)                       # cloud WE: a plain question about the weather
 	out = SiteLoot.talk_decorate(self, out, npc)  # cloud DB loot: a keepsake's owner asks for it back
 	out = ValleyOnward.talk_decorate(self, out, npc, opening)  # cloud Y: what the town says of a thread on the road
+	out = ValleyHorseDealings.of(host).decorate_talk(host, player_slot, _resident_key(npc), npc, out, opening)  # cloud WE: a horse and whose she is
+	out = ValleyHuntingLaw.of(host).decorate_talk(host, player_slot, _resident_key(npc), out)  # cloud WE: the clerk writes a licence
 	out = ValleyRumours.talk_decorate(self, out, npc)  # cloud U part 4: a trader sells the valley's map and a book
 	out = ValleyStories.talk_decorate(self, out, npc)  # cloud MQ: "Anyone need a hand?" at the innkeeper (the first hour's way in)
 	out = ValleyMatters.talk_decorate(self, out, npc, opening)  # cloud MQ: the town's quarrel, the paper for names, a week later
 	out = ValleyFamily.of(host).decorate_talk(self, out, npc, opening)  # lane N family: the Court row, the household, remembrance
 	out = ValleyLivesLife.talk_decorate(self, out, npc, opening)  # cloud X lives: the dead, the new born, the heir's first word
-	return ValleyNeeds.of(host).decorate_talk(self, out, npc)  # lane N (QA audit 2): Matron Edyth dresses the hurt from her talk
+	var tl := _town_life()
+	if tl != null:
+		out = (tl.get(&"handlers") as Dictionary)["duty"].decorate_talk(tl, host, out, _resident_key(npc))  # cloud PR: who gives one that serves his day's work
+	out = ValleyUpbringing.talk_decorate(self, out, npc)  # cloud WE: the trade they grew up in, and an hour's lesson
+	out = ValleyNeeds.of(host).decorate_talk(self, out, npc)  # lane N (QA audit 2): Matron Edyth dresses the hurt from her talk
+	return ThemeLife.decorate_talk(_session(), player_slot, _resident_key(npc), out)  # B5: only what the theme words, and its own questions
 
 
 # ------------------------------------------------------------------ cloud X rank (ValleyRegard, docs/cloud/x/rank.md)
@@ -393,12 +404,39 @@ func _consequence_line(resp: Dictionary, npc: int) -> void:
 	var d := _deeds()
 	if d == null:
 		return
-	var knows := ValleyDeedConsequences.knows_newest(_session(), player_slot, npc)
-	var t := ValleyDeedConsequences.talk_line(_session(), player_slot, knows)
+	var s: ValleySession = _session()
+	var knows := ValleyDeedConsequences.knows_newest(s, player_slot, npc)
+	var t := ThemeLife.mention(s, player_slot, _resident_key(npc))     # B5: what you did for the theme's own people
+	if t == "":
+		t = ValleyDeedConsequences.talk_line(s, player_slot, knows)
+	if t == "":
+		t = OldDeeds.tale(s.chronicle, s.active_settlement_id, player_slot, npc)   # cloud PR: a deed of years ago is a tale now
 	if t == "":
 		return
 	var lines: Array = resp.get("lines", [])
 	lines.append({"who": npc, "text": t, "kind": "deed_consequence"})
+	resp["lines"] = lines
+
+
+## Work one person gives (giver_work.json): word the player carries to `npc` is told as the talk opens and answered; the
+## giver of a job in hand asks after it, and takes it when it is done.
+func _giver_rows(resp: Dictionary, npc: int, opening: bool) -> void:
+	var book := _book()
+	var key := _resident_key(npc)
+	if book == null or key == "":
+		return
+	var lines: Array = resp.get("lines", [])
+	if opening:
+		for t: String in book.tell(player_slot, key):
+			lines.append({"who": npc, "text": t, "kind": "request"})
+	var r := book.in_hand(player_slot, key)
+	if not r.is_empty():
+		if book.goal_met(player_slot, String(r["id"])):
+			var menu: Array = (resp.get("menu", []) as Array).duplicate()
+			menu.push_front({"id": "hook:turn_in", "label": ValleyErrands.giver_word("turn_in").replace("{title}", String(r["title"]))})
+			resp["menu"] = menu
+		elif opening:
+			lines.append({"who": npc, "text": ValleyErrands.giver_word("reminder").replace("{objective}", String(r["objective"])), "kind": "request"})
 	resp["lines"] = lines
 
 
@@ -413,7 +451,7 @@ func _speaker_rig(npc: int) -> VoxelRig:
 func _is_giver(npc: int) -> bool:
 	var st := _store()
 	var key := String((st.get(&"extra") as Dictionary).get(npc, {}).get("key", ""))
-	if AwayTown.post_of(key) in GIVER_KEYS:
+	if AwayTown.post_of(key) in GIVER_KEYS or _book() != null and _book().is_giver(key):
 		return true
 	var svc := _service()
 	return svc != null and not (svc.call(&"_wanted_situation", npc) as Dictionary).is_empty()
@@ -423,10 +461,21 @@ func _giver_name(npc: int) -> String:
 	return String(_store().call(&"display_name", npc))
 
 
+func _book() -> ValleyErrands:
+	var s := _session()
+	return (s.get(&"quest_board") as ValleyQuestBoard).errand_book() if s != null and s.get(&"quest_board") != null else null
+
+
+## What they ask for: first the work they alone give; else, unless they give nothing else, the first on the board.
 func _hook_quest(npc: int) -> Dictionary:
 	var s := _session()
 	if s == null or s.get(&"quest_board") == null:
 		return {}
+	var key := _resident_key(npc)
+	if _book().is_giver(key):
+		var own := (s.get(&"quest_board") as ValleyQuestBoard).own_work(player_slot, key)
+		if not own.is_empty() or _book().only_own(key) or not _book().in_hand(player_slot, key).is_empty():
+			return own
 	return (s.get(&"quest_board") as ValleyQuestBoard).hook_quest(player_slot, 0, _giver_name(npc))
 
 
@@ -445,6 +494,10 @@ func _hook_lines(resp: Dictionary, npc: int, n: Dictionary) -> void:
 		var t: String = svc.get(&"grammar").call(&"realise", "request.hook", c, svc.call(&"_seed", npc, "hook", 0), {"quirk_tics": false, "memory": svc.call(&"memory", pid)})
 		if t.strip_edges() != "":
 			lines.append({"who": npc, "text": t, "kind": "hook"})
+	if n.has("ask"):              # their own work, in their own words, not a notice's
+		lines.append({"who": npc, "text": "%s (%s.)" % [n["ask"], n["clock"]], "kind": "request"})
+		resp["lines"] = lines
+		return
 	var where := String(n.get("settlement_name", ""))
 	var days := int(n.get("days_remaining", 0))
 	var cb: Dictionary = Ctx.build(_store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
@@ -490,33 +543,13 @@ func _maud_choice(choice: String) -> Dictionary:
 ## Cloud WE: "What will the weather do?" stands beside small talk; whoever is asked says what truly comes, and roughly
 ## when (WeWeatherLife.answer). The old say it with a knee.
 func _weather_row(resp: Dictionary) -> Dictionary:
-	var we := WeWeatherLife.on(host)
-	var menu: Array = (resp.get("menu", []) as Array).duplicate()
-	var at := -1
-	for i in menu.size():
-		if String((menu[i] as Dictionary).get("id", "")) == "topic:smalltalk":
-			at = i + 1
-	if we == null or at < 0 or WeatherActs.sim_of(host) == null:
-		return resp
-	menu.insert(at, {"id": WEATHER_ASK, "label": String(WeWeatherLife.doc().get("ask", ""))})
-	resp["menu"] = menu
-	return resp
+	return WeWeatherLife.talk_row(host, resp)
 
 
 func _weather_choice() -> Dictionary:
-	var we := WeWeatherLife.on(host)
-	var svc := _service()
-	if we == null or svc == null:
-		return {}
-	var npc := talking
-	var pid := _player_person()
 	var r := _residents()
-	var a := r.agent(_resident_key(npc)) if r != null else null
-	var c: Dictionary = Ctx.build(_store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
-	var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, npc], {})
-	return {"npc": npc, "player": pid, "speaker": _giver_name(npc), "closed": false, "outcome": "",
-		"lines": [{"who": npc, "text": we.answer(npc, a != null and a.age == "elder"), "kind": "topic"}],
-		"menu": svc.call(&"_menu", pid, npc, c, sess)}
+	var a := r.agent(_resident_key(talking)) if r != null else null
+	return WeWeatherLife.talk_choice(self, host, a != null and a.age == WeWeatherLife.ELDER)
 
 
 func _maud_trade(slot: int) -> void:
@@ -526,19 +559,50 @@ func _maud_trade(slot: int) -> void:
 		m.open_stable_card(slot)
 
 
+func _town_life() -> Object:
+	var vl := ValleyLife.of(host)
+	return vl.provider("townlife") if vl != null else null
+
+
+## A row of the day's work (TownDuty): the answer, and the talk stays open.
+func _duty_choice(choice: String) -> Dictionary:
+	var npc := talking
+	var tl := _town_life()
+	if tl == null or npc == 0:
+		return {}
+	var a: Array = (tl.get(&"handlers") as Dictionary)["duty"].answer(tl, host, choice)
+	var lines: Array = []
+	for t: String in a[0]:
+		lines.append({"who": npc, "text": t, "kind": "duty"})
+	var pid := _player_person()
+	var svc := _service()
+	var c: Dictionary = Ctx.build(_store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
+	var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, npc], {})
+	return {"npc": npc, "player": pid, "speaker": _giver_name(npc), "lines": lines, "menu": svc.call(&"_menu", pid, npc, c, sess), "closed": false, "outcome": String(a[1])}
+
+
 func _scene_choice(choice: String) -> Dictionary:
+	if choice.begins_with(TownDuty.PREFIX): return _duty_choice(choice)  # cloud PR: the day's work of one who serves
+	if choice.begins_with(ThemeLife.TALK_PREFIX):       # B5: a question the active theme wrote for this person
+		return {"npc": talking, "player": _player_person(), "speaker": _giver_name(talking), "closed": false, "outcome": "",
+			"lines": ThemeLife.answer(_session(), player_slot, _resident_key(talking), choice, talking), "menu": last_response.get("menu", [])}
 	if choice == "topic:rumours" or choice.begins_with("rumours:"): return ValleyRumours.talk_choice(self, choice)  # cloud U part 4: tellers and a trader's map
-	if choice == WEATHER_ASK: return _weather_choice()  # cloud WE
+	if choice == WeWeatherLife.ASK_ID: return _weather_choice()  # cloud WE
 	if choice.begins_with("family:"): return ValleyFamily.of(host).talk_choice(self, choice)  # lane N family: courting rows
+	if choice.begins_with(ValleyUpbringing.PREFIX): return ValleyUpbringing.talk_choice(self, choice)  # cloud WE
 	if choice.begins_with("needs:"): return ValleyNeeds.of(host).talk_choice(self, choice)  # lane N (QA audit 2): the healer's rows
 	if choice.begins_with(ValleyMatters.PREFIX): return ValleyMatters.talk_choice(self, choice)  # cloud MQ: the town's quarrel
 	if choice == "stories:ask": return ValleyStories.talk_choice(self, choice)  # cloud MQ: asking for work ends the first hour's quiet
 	if choice.begins_with(SiteLoot.MENU_PREFIX): return SiteLoot.talk_choice(self, choice)  # cloud DB loot: a keepsake goes home
+	if choice == "hunt:licence": return _we_answer(String(ValleyHuntingLaw.of(host).buy_licence(host, player_slot).get("line", "")), "licence")  # cloud WE
+	if choice.begins_with("horse:"): return _horse_choice(choice)  # cloud WE
 	if choice.begins_with("maud:") and _is_maud(talking):
 		return _maud_choice(choice)
 	if choice.begins_with(FlagonRoom.ASK) and _resident_key(talking) == "marta_quillfeather":
 		return _room_choice(choice)
 	if choice.begins_with("regard:"): return _regard_choice(choice)  # cloud X rank: his answer to what they asked
+	if choice == "hook:turn_in":
+		return _turn_in(talking)
 	if choice != "hook:accept":
 		return {}
 	var npc := talking
@@ -549,7 +613,13 @@ func _scene_choice(choice: String) -> Dictionary:
 	var svc := _service()
 	var pid := _player_person()
 	var lines: Array = []
-	var res: Dictionary = (s.get(&"quest_board") as ValleyQuestBoard).accept_from_hook(player_slot, 0, _giver_name(npc)) if s != null else {}
+	var res: Dictionary = {}
+	if s != null and (_offer.get(npc, {}) as Dictionary).has("ask"):          # the work they alone give
+		res = (s.get(&"quest_board") as ValleyQuestBoard).accept(player_slot, String(_offer[npc]["quest_id"]))
+		res["title"] = _offer[npc]["title"]
+		res["clock"] = _offer[npc]["clock"]
+	elif s != null:
+		res = (s.get(&"quest_board") as ValleyQuestBoard).accept_from_hook(player_slot, 0, _giver_name(npc))
 	var hud: Variant = host.get(&"hud")
 	if bool(res.get("ok", false)):
 		_offer.erase(npc)
@@ -566,6 +636,39 @@ func _scene_choice(choice: String) -> Dictionary:
 	var menu: Array = svc.call(&"_menu", pid, npc, c, sess)
 	return {"npc": npc, "player": pid, "speaker": _giver_name(npc), "lines": lines, "menu": menu, "closed": false,
 		"outcome": "accepted" if bool(res.get("ok", false)) else "", "accept": res}
+
+
+## The giver takes the finished work: their words, the pay into the one purse, the journal's entry closed.
+func _turn_in(npc: int) -> Dictionary:
+	var r := _book().in_hand(player_slot, _resident_key(npc))
+	var res: Dictionary = (_session().get(&"quest_board") as ValleyQuestBoard).turn_in(player_slot, ValleyErrands.quest_id_of(String(r.get("id", "")))) if not r.is_empty() else {}
+	var lines: Array = []
+	if bool(res.get("ok", false)):
+		lines.append({"who": npc, "text": String(res["line"]), "kind": "request"})
+		var hud: Variant = host.get(&"hud")
+		if hud != null and is_instance_valid(hud) and (hud as Object).has_method(&"show_toast"):
+			hud.call(&"show_toast", "%s: %s" % [String(r["title"]), ValleyErrands.giver_word("paid").replace("{pay}", str(int(res["pay"])))])
+	var svc := _service()
+	var pid := _player_person()
+	var c: Dictionary = Ctx.build(_store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
+	var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, npc], {})
+	return {"npc": npc, "player": pid, "speaker": _giver_name(npc), "lines": lines, "menu": svc.call(&"_menu", pid, npc, c, sess), "closed": false,
+		"outcome": "turned_in" if bool(res.get("ok", false)) else "", "turn_in": res}
+
+
+## Cloud WE: a horse row (whose horse the player has, or who heard of his own): the answer, and the talk goes on.
+func _horse_choice(choice: String) -> Dictionary:
+	return _we_answer(String(ValleyHorseDealings.of(host).talk_answer(host, player_slot, _resident_key(talking), talking, choice).get("line", "")), "horse")
+
+
+func _we_answer(line: String, kind: String) -> Dictionary:
+	var npc := talking
+	var svc := _service()
+	var pid := _player_person()
+	var c: Dictionary = Ctx.build(_store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
+	var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, npc], {})
+	return {"npc": npc, "player": pid, "speaker": _giver_name(npc), "lines": [{"who": npc, "text": line, "kind": kind}],
+		"menu": svc.call(&"_menu", pid, npc, c, sess), "closed": false, "outcome": kind}
 
 
 ## Marta's room, asked for in the village: her price and hour, then the night itself.

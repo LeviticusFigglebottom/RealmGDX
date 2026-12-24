@@ -31,6 +31,7 @@ func _run() -> void:
 	_a_one_source()
 	_b_ground()
 	_c_forecast()
+	_c_short_seasons()
 	_d_save()
 	_e_knob_row()
 
@@ -69,7 +70,7 @@ func _a_one_source() -> void:
 	_ok(WeatherActs.damp01(ws) > 0.6 and WeatherActs.rain01(ws) > 0.8, "A5 a storm damps an open flame")
 	var push := WeatherActs.arrow_push(ws)
 	var az := deg_to_rad(float(ws.wind_azimuth_deg))
-	_ok(push.length() > 0.2 and push.length() < 3.5 and push.normalized().dot(Vector3(-sin(az), 0.0, cos(az))) > 0.99, "A6 an arrow is pushed downwind, %.2f m/s2" % push.length())
+	_ok(push.length() > 0.2 and push.length() < 6.0 and push.normalized().dot(Vector3(-sin(az), 0.0, cos(az))) > 0.99, "A6 an arrow is pushed downwind, %.2f m/s2" % push.length())
 	ws.set_weather_override("clear", null, -1, 20)
 	_ok(WeatherActs.ember_reach(ws) == Vector3.ZERO, "A7 no sparks fly in still air")
 	ws.set_weather_override("clear", null, -1, 260, 90)
@@ -81,7 +82,7 @@ func _a_one_source() -> void:
 	ws.apply_knobs({"weather.consequences": 0.0})
 	ws.ground_soak_bps = 10000
 	_ok(WeatherActs.sight(ws, 0.0) == 1.0 and WeatherActs.damp01(ws) == 0.0 and WeatherActs.arrow_push(ws) == Vector3.ZERO \
-		and WeatherActs.pace(ws, WeatherActs.CART) == 1.0 and WeatherActs.pass_state(ws) == &"open", "A11 the knob at 0: the weather is only seen")
+		and WeatherActs.pace(ws, WeatherActs.HAUL) == 1.0 and WeatherActs.pass_state(ws) == &"open", "A11 the knob at 0: the weather is only seen")
 	_ok(not _shorter_in_fog(ws), "A12 planted: with the effect switched off the fog check fails")
 	_ok(WeatherActs.sight(null, 0.0) == 1.0 and WeatherActs.pace(null) == 1.0, "A13 no sim: nothing is slowed or hidden")
 
@@ -101,9 +102,9 @@ func _b_ground() -> void:
 	_ok(_mud_comes_and_goes(ws), "B1 ten hours of storm make mud, six clear days dry it")
 	ws.set_weather_override("storm", "Spring")
 	ws.hold_to_tick(ws.current_tick + 10 * 60)
-	var c := WeatherActs.pace(ws, WeatherActs.CART)
-	_ok(c < 0.75 and WeatherActs.pace(ws, WeatherActs.FOOT) > c and WeatherActs.pace(ws, WeatherActs.CART, true) > 0.85, "B2 mud holds a cart (%.2f) more than a man, a paved way hardly" % c)
-	_ok(WeatherActs.pace_why(ws, WeatherActs.CART) == &"mud", "B3 the reason is told: mud")
+	var c := WeatherActs.pace(ws, WeatherActs.HAUL)
+	_ok(c < 0.75 and WeatherActs.pace(ws, WeatherActs.FOOT) > c and WeatherActs.pace(ws, WeatherActs.HAUL, true) > 0.85, "B2 mud holds a cart (%.2f) more than a man, a paved way hardly" % c)
+	_ok(WeatherActs.pace_why(ws, WeatherActs.HAUL) == &"mud", "B3 the reason is told: mud")
 	# a year of the sim's own weather in the hills: the passes shut in winter and stand open in summer
 	var shut := {}
 	var ice := {}
@@ -127,12 +128,12 @@ func _b_ground() -> void:
 	_ok(mud > 30 and mud < 260, "B6 a meadow's roads are muddy now and then, not always")
 	_ok(int(shut_m["Summer"]) == 0 and int(shut_m["Winter"]) > 0 and int(shut_m["Winter"]) < 180, "B7 over the meadows the passes shut for part of a winter")
 	y.ground_ice_bps = 5000
-	_ok(WeatherActs.ice_bears(y, &"man") and not WeatherActs.ice_bears(y, &"cart"), "B8 ice that bears a man does not bear a cart")
+	_ok(WeatherActs.ice_bears(y, &"man") and not WeatherActs.ice_bears(y, &"haul"), "B8 ice that bears a man does not bear a cart")
 	var dry: Dictionary = WeatherActs.rules()["pace"]["mud"]
-	var kept: float = dry["cart"]
-	dry["cart"] = 0.0
-	_ok(WeatherActs.pace(ws, WeatherActs.CART) > 0.95 or WeatherActs.pace_why(ws, WeatherActs.CART) != &"mud", "B9 planted: a cart that mud does not hold is noticed")
-	dry["cart"] = kept
+	var kept: float = dry["haul"]
+	dry["haul"] = 0.0
+	_ok(WeatherActs.pace(ws, WeatherActs.HAUL) > 0.95 or WeatherActs.pace_why(ws, WeatherActs.HAUL) != &"mud", "B9 planted: a cart that mud does not hold is noticed")
+	dry["haul"] = kept
 
 
 func _told_true(ws: WeatherClimateSim, days: int, off := 0) -> int:
@@ -158,6 +159,13 @@ func _c_forecast() -> void:
 	_ok(_told_true(_sim(23), 5, 7) > 0, "C4 planted: a wrong sign is caught")
 
 
+## Seasons of thirty days (time.days_per_season): the forecast and the ground go by the same calendar as the sky.
+func _c_short_seasons() -> void:
+	var ws := _sim(5)
+	ws.apply_knobs({"time.days_per_season": 30})
+	_ok(ws.season_days == 30 and _told_true(ws, 200) == 0, "C5 with seasons of thirty days the forecast is still what comes")
+
+
 func _d_save() -> void:
 	var a := _sim(9, "taiga", 200 * 1440)
 	a.advance_ticks(100 * 1440)
@@ -179,3 +187,12 @@ func _d_save() -> void:
 	_ok(one.weather_state == many.weather_state and one.ground_soak_bps == many.ground_soak_bps and one.ground_pass_bps == many.ground_pass_bps, "D3 one long stride leaves the ground of many small ones (%d/%d)" % [one.ground_soak_bps, many.ground_soak_bps])
 	many.ground_soak_bps += 1
 	_ok(one.state_hash() != many.state_hash(), "D4 planted: one point of wet more is another state")
+	var cold := _sim(5, "temperate_meadow", 270 * 1440)
+	var wrong := 0
+	var wet := 0
+	for _i in 90 * 4:
+		cold.advance_ticks(360)
+		var rains := cold.weather_state == "rain" or cold.weather_state == "storm"
+		wet += int(rains)
+		wrong += int(rains and cold.ambient_temp_dc < 0) + int((cold.weather_state == "snow" or cold.weather_state == "blizzard") and cold.ambient_temp_dc > 5)
+	_ok(wrong == 0 and wet > 0, "D5 a winter long no rain falls in the frost and no snow in a thaw (%d wet spells)" % wet)

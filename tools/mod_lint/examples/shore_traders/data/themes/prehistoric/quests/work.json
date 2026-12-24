@@ -1,0 +1,70 @@
+{
+ "works": [
+  {
+   "id": "shell_string",
+   "giver": "shell_shelter",
+   "when": {
+    "has": ["done:bare_racks"]
+   },
+   "title": "A String of Shells",
+   "days": 3,
+   "ask": "\"I want this clan to want them,\" she says. \"Bring me a basket of fish, for I am tired of my own cooking. Then take a string and put it where it will be seen.\"",
+   "accept": "I will bring you a fish supper",
+   "taken": "\"A basket,\" says {keeper}. \"With the heads on.\"",
+   "need": {"good": "river_fish", "count": 1},
+   "objective": "Bring Suri a basket of fish from the weir: {have} of {count}.",
+   "ready": "Take the fish back to Suri. Then the string is yours to place.",
+   "ends": [
+    {
+     "id": "wear",
+     "at": "shell_shelter",
+     "text": "Give the string to the outcasts' girl",
+     "hint": "It will be seen, and talked of.",
+     "short": "She wants her basket of fish first.",
+     "take": {"river_fish": 1},
+     "flags": ["shells_worn"],
+     "line": "The girl puts it on and stands very straight, and does not move for some time, so as not to spoil it.",
+     "outcome": "You gave the shells to the girl."
+    },
+    {
+     "id": "ring",
+     "at": "shell_shelter",
+     "text": "Hang the string at Ama's ring, to be traded for",
+     "hint": "You will get something for it.",
+     "short": "She wants her basket of fish first.",
+     "take": {"river_fish": 1},
+     "give": {"flint": 2},
+     "flags": ["shells_ring"],
+     "line": "Ama hangs it where the sun is. By the time you have turned round, two people are arguing about it.",
+     "outcome": "You hung the shells at the ring."
+    }
+   ]
+  }
+ ],
+ "mentions": [
+  {
+   "id": "shells_worn",
+   "when": {
+    "has": ["shells_worn"]
+   },
+   "text": "Have you heard Ketu's girl? You can. She clicks when she runs. Nobody can sneak up on us now, at any rate.",
+   "bark": "Click, click. There she goes."
+  },
+  {
+   "id": "shells_ring",
+   "when": {
+    "has": ["shells_ring"]
+   },
+   "text": "There were shells at the ring this morning. I offered a good knife. A good knife! I was laughed at.",
+   "bark": "Shells! From the actual sea!"
+  }
+ ],
+ "talk": [
+  {
+   "id": "who_suri",
+   "who": ["marta_quillfeather", "maelis_coin", "vela_loom", "dain_copper", "harl_tenpenny", "rowan_ash"],
+   "ask": "Who is the woman with the shells?",
+   "says": ["Suri. From the Shingle, nine days off. She talks as if the sea were a cousin.", "She asked me what I would give for a noise. I am still thinking about it."]
+  }
+ ]
+}

@@ -33,6 +33,9 @@ var actors: MatterActors
 var deeds: MatterDeeds
 var watch: MatterWatch
 var fire: FireResponse
+var rain := ValleySiteRain.new()    # cloud WE: what falls on it while it burns
+var lit_tick := -1000               # when the wind or a bolt last lit it (ValleyFireWind.light)
+var rain_now := 0.0                 # WeatherActs.damp01 of this step (ValleySpellCaster sets it before the step)
 var door := {}                      # {from, to} cells of the front door leaf
 var footprint := {}                 # {from, to} cells of the house
 var butt := Vector3.ZERO            # local m: the water butt (the fire crew's water source)
@@ -321,9 +324,16 @@ func contains_local(p: Vector3) -> bool:
 	return region.inside_world(p)
 
 
+## One tick of the matter and the rain on it: all of a step that a worker thread may run.
+func step_matter() -> void:
+	region.step_once()
+	if rain_now > 0.0:
+		rain.fall(region, rain_now)
+
+
 ## Steps sim + bodies + watches + fire response once (1/30 s).
 func step_once(dt := 1.0 / 30.0) -> void:
-	region.step_once()
+	step_matter()
 	actors.step(dt)
 	watch.step()
 	fire.step(dt)

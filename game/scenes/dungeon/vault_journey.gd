@@ -26,9 +26,11 @@ var falls_before := 0
 var ironman := false                          # a fall down here is his death
 var ended := false
 var ledger: ItemLedger = null
+var history := {}                             # DB (P24): the one thing here with a line from this world's own past (SiteHistory)
 var _secs := 0.0
 var _hp_seen := -1
 var _purse_seen := -1
+var _line: OverPageLine = null
 
 
 # ------------------------------------------------------------------------------------------ the road out and home
@@ -41,9 +43,12 @@ static func pack_for(session: Object, p_slot: int) -> Dictionary:
 	var j: Dictionary = session.get("journey") if session.get("journey") is Dictionary else {}
 	var mark: Dictionary = j.get(MARK, {}) if j.get(MARK) is Dictionary else {}
 	var gs: Variant = session.get("game_session")
-	return {"purse": purse, "taken": bool(mark.get("taken", false)), "rules": preload("res://core/journey_knobs.gd").overrides_of(session),
+	var road := {"purse": purse, "taken": bool(mark.get("taken", false)), "rules": preload("res://core/journey_knobs.gd").overrides_of(session),
 		"falls_before": (j["defeats"] as Array).size() if j.get("defeats") is Array else 0,
 		"ironman": gs is GameSession and AutosaveManager.is_ironman_session(gs as GameSession)}
+	if not bool(road["taken"]):                  # DB (P24): the thing with a true line; the vault has no Chronicle of its own
+		road["history"] = SiteHistory.find_for(session, SiteHistory.VAULT)
+	return road
 
 
 ## The valley as he comes home: his purse and pack as they are now, the vault's mark, and the hours gone.
@@ -55,6 +60,9 @@ static func come_home(host: Node, road: Dictionary) -> Dictionary:
 		res = JourneyPurse.apply_return(session, p_slot, road["purse_out"] as Dictionary)
 		if bool(road.get("taken", false)) and session.get("journey") is Dictionary:
 			(session.get("journey") as Dictionary)[MARK] = {"taken": true}
+			if road.get("history") is Dictionary:
+				SiteHistory.mark_told(session, road["history"] as Dictionary, SiteHistory.VAULT)
+				_toast(host, SiteHistory.sentence(road["history"] as Dictionary))
 	_bring_falls_home(host, session, p_slot, road.get("falls", []) as Array)
 	var gone := int(road.get("minutes", 0))
 	if gone > 0:
@@ -96,9 +104,13 @@ func fall() -> Dictionary:
 
 
 static func _say_the_hour(host: Node, minute: int, gone: int) -> void:
+	_toast(host, "Home from the Sunken Vault. You were gone %d hours; it is %02d:%02d." % [roundi(gone / 60.0), floori(minute / 60.0), posmod(minute, 60)])
+
+
+static func _toast(host: Node, line: String) -> void:
 	var hud: Variant = host.get("hud")
 	if hud is Object and is_instance_valid(hud) and (hud as Object).has_method(&"show_toast"):
-		(hud as Object).call(&"show_toast", "Home from the Sunken Vault. You were gone %d hours; it is %02d:%02d." % [roundi(gone / 60.0), floori(minute / 60.0), posmod(minute, 60)])
+		(hud as Object).call(&"show_toast", line)
 
 
 # ------------------------------------------------------------------------------------------ in the vault
@@ -120,6 +132,7 @@ func _take_in(road: Dictionary) -> void:
 	rules = road["rules"] if road.get("rules") is Dictionary else {}
 	falls_before = int(road.get("falls_before", 0)) + (road.get("falls", []) as Array).size()
 	ironman = bool(road.get("ironman", false))
+	history = road.get("history", {}) if road.get("history") is Dictionary else {}
 	if ledger == null:
 		return
 	if purse.get("ledger") is Dictionary and not (purse["ledger"] as Dictionary).is_empty():
@@ -191,6 +204,18 @@ func _on_unsealed(_record: Dictionary) -> void:
 		var r := ledger.add_item(slot, it)
 		if not bool(r.get("ok", false)):
 			push_error("VaultJourney: %s did not come into the pack: %s" % [it.display_name, String(r.get("error", ""))])
+	if not history.is_empty():
+		var h := SiteHistory.put(ledger, slot, history, SiteHistory.VAULT, "the Sunken Vault")
+		if bool(h.get("ok", false)):
+			_tell(SiteLootCatalog.get_default().text("vault_history").replace("{name}", String((h["names"] as Array)[0])))
+
+
+## A line for the player, over the altar's open panel.
+func _tell(line: String) -> void:
+	if _line == null:
+		_line = OverPageLine.new()
+		add_child(_line)
+	_line.say(line)
 
 
 ## The four things, new: chalice, signet, codex and coffer, each with its line of story.

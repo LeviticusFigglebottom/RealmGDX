@@ -139,7 +139,7 @@ static func resolve(victor_kind: StringName, traits: Dictionary, ov: Dictionary,
 		"coin_taken": taken,
 		"wound": wound,
 		"wound_chance": chance,
-		"text": String(WAKE_TEXT.get(outcome, "")),
+		"text": ThemeData.word("defeat.%s" % String(outcome), String(WAKE_TEXT.get(outcome, ""))),
 		"wound_text": String(WOUND_TEXT.get(wound, "")) if wound != &"" else "",
 	}
 

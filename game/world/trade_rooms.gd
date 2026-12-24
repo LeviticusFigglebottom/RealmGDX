@@ -26,7 +26,7 @@ func _init(interior: CottageInterior) -> void:
 	ci = interior
 
 
-func fill_rooms(trade: StringName, two: bool) -> void:
+func furnish_trade(trade: StringName, two: bool) -> void:
 	_rooms.assign([&"main", &"wing", &"lean"])
 	match trade:
 		&"general_shop":

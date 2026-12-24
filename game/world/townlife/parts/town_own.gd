@@ -16,6 +16,7 @@ extends RefCounted
 ##          bought}, ledger [{week, takings, wages, tax, theft, net, quit}] (newest last, at most ledger_keep),
 ##          bad_run, offer, sab_week, serial, and TownOwnTrade's town_id, pop0, dear0, rent, rent_from, late, seen, stall};
 ##          a ledger row also has goods, rent, robbed (copper; TownOwnTrade)
+##          and `hard`, the crises that thinned its custom (absent in older saves).
 ## Time is lazy: weeks are settled from TownLife.today(lv) when a card opens, or in tick at most once a day.
 ## Dice: RealmRng STREAM_TWN_ACT, keys 0x0A00.. (this part's namespace), entity from the slot and the business.
 
@@ -32,11 +33,16 @@ const K_NOISE := 0x0A10
 const K_THEFT := 0x0A20
 const K_APP := 0x0A30
 const K_SAB := 0x0A40
+const K_DAY := 0x0A50
 
 static var _doc: Dictionary = {}
 
+const NODE := "TownOwnStalls"
+
 var _last_day := -1
 var _inj_t := 0.0
+var _drawn := ""
+var look: Dictionary = {}       # the founded stalls that stand now, for tests and the PC's pictures: {bid: {pos, yaw, minded}}
 
 
 # ------------------------------------------------------------------ data
@@ -117,7 +123,8 @@ static func normalize(rec: Dictionary) -> Dictionary:
 				var l: Dictionary = l_v
 				led.append({"week": int(l.get("week", 0)), "takings": int(l.get("takings", 0)), "wages": int(l.get("wages", 0)),
 					"tax": int(l.get("tax", 0)), "theft": int(l.get("theft", 0)), "net": int(l.get("net", 0)), "quit": String(l.get("quit", "")),
-					"goods": int(l.get("goods", 0)), "rent": int(l.get("rent", 0)), "robbed": int(l.get("robbed", 0))})
+					"goods": int(l.get("goods", 0)), "rent": int(l.get("rent", 0)), "robbed": int(l.get("robbed", 0)),
+					"hard": (l.get("hard", []) as Array).map(func(c: Variant) -> String: return String(c)) if l.get("hard", []) is Array else []})
 		e["ledger"] = led
 		owned[String(bid_v)] = e
 	return rec
@@ -315,8 +322,11 @@ static func week_result(e: Dictionary, week: int, ctx: Dictionary) -> Dictionary
 	f *= float(int((mk.get("margin_bp", {}) as Dictionary).get(m, 2800))) / BP
 	f *= float(staff_bp(e.get("staff", []) as Array)) / BP
 	var cb := cfg("crisis_bp")
+	var hard: Array = []             # what kept custom away, for the week's line
 	for c: Variant in crises:
 		f *= float(int(cb.get(String(c), BP))) / BP
+		if int(cb.get(String(c), BP)) < BP and not hard.has(String(c)):
+			hard.append(String(c))
 	f *= float(TownOwnTrade.custom_bp(ctx)) / BP * float(TownOwnTrade.slack_bp(e, week, ctx)) / BP
 	var part := TownOwnTrade.part_of_week(e, week)
 	f *= part
@@ -346,7 +356,7 @@ static func week_result(e: Dictionary, week: int, ctx: Dictionary) -> Dictionary
 		tax = ((takings + goods) * int(tx.get("war_bp" if "war" in crises else "bp", 1000))) / BP
 	var rent := TownOwnTrade.rent_due(e, week)
 	return {"week": week, "takings": takings, "wages": wages, "tax": tax, "theft": theft, "net": takings + goods - theft - wages - tax - rent,
-		"rival_bp": rbp, "goods": goods, "sold": own["sold"], "rent": rent}
+		"rival_bp": rbp, "goods": goods, "sold": own["sold"], "rent": rent, "hard": hard}
 
 
 ## Moves the rival one week on: back toward its mean, knocked by your low prices, fed by your high ones; it reacts to
@@ -406,7 +416,7 @@ static func settle(e: Dictionary, now_week: int, ctx: Dictionary) -> Array:
 		e["till"] = mini(till, cap)
 		var led: Array = e.get("ledger", []) as Array
 		led.append({"week": wn, "takings": int(r["takings"]), "wages": int(r["wages"]), "tax": int(r["tax"]), "theft": int(r["theft"]),
-			"net": int(r["net"]), "quit": String(r["quit"]), "goods": int(r["goods"]), "rent": int(r["rent"]), "robbed": int(r["robbed"])})
+			"net": int(r["net"]), "quit": String(r["quit"]), "goods": int(r["goods"]), "rent": int(r["rent"]), "robbed": int(r["robbed"]), "hard": (r["hard"] as Array).duplicate()})
 		while led.size() > int(wk.get("ledger_keep", 4)):
 			led.pop_front()
 		e["ledger"] = led
@@ -685,7 +695,43 @@ func _uninject(tl: Object, lv: Node, bid: String) -> void:
 				bs.remove_at(i)
 
 
+## The shop a merchant's journey starts with (experiences.json `own_business`; cloud PR): the first business of the
+## first kind named that the walked town has. {} when this journey brings none.
+static func start_shop(tl: Object, lv: Node) -> Dictionary:
+	var s: Object = lv.get(&"session") if lv != null else null
+	var j: Variant = s.get(&"journey") if s != null else null
+	if tl == null or not (j is Dictionary) or not (j as Dictionary).has("experience_business"):
+		return {}
+	var had := String((j as Dictionary)["experience_business"])
+	var ts: Array = tl.call(&"towns", lv) as Array
+	if ts.is_empty():
+		return {}
+	var bs: Array = (ts[0] as Dictionary)["businesses"]
+	for kind: Variant in JourneyExperiences.find(String(((j as Dictionary).get("experience", {}) as Dictionary).get("id", ""))).get("own_business", []):
+		for b: Dictionary in bs:
+			if (had == "" and String(b["kind"]) == String(kind)) or (had != "" and String(b["bid"]) == had):
+				return b
+	return {}
+
+
+## Hands it over once: the entry a purchase makes, the keeper staying on, nothing taken from the purse.
+func _hand_over(tl: Object, lv: Node) -> void:
+	var j: Variant = lv.get(&"session").get(&"journey")
+	if not (j is Dictionary) or String((j as Dictionary).get("experience_business", "-")) != "":
+		return
+	var b := start_shop(tl, lv)
+	if b.is_empty():
+		return
+	(j as Dictionary)["experience_business"] = String(b["bid"])
+	var rec := record(lv)
+	if not owns(rec, String(b["bid"])):
+		(rec["owned"] as Dictionary)[String(b["bid"])] = new_entry(_seed(lv), _slot(lv), b, sale_price(b), TownLife.today(lv), false,
+			_rival_biz(tl, lv, String(b["sid"]), String(b["kind"]), String(b["bid"])))
+
+
 func tick(tl: Object, lv: Node, dt: float) -> void:
+	if lv != null and lv.get(&"session") != null:
+		_hand_over(tl, lv)
 	if lv == null or lv.get(&"session") == null or not _has_rec(lv):
 		return
 	_inj_t -= dt
@@ -698,6 +744,62 @@ func tick(tl: Object, lv: Node, dt: float) -> void:
 		_last_day = day
 		sync(tl, lv, rec)
 	inject(tl, lv, rec)
+	_stand(lv, rec)
+
+
+## A business founded where no house was free is a stall of its own: its table and goods, and whoever is hired behind it
+## from opening to closing. With nobody hired the table stands alone.
+func _stand(lv: Node, rec: Dictionary) -> void:
+	var here: Array = []
+	var hour := TownLife.hour_of(lv)
+	for e: Dictionary in (rec.get("owned", {}) as Dictionary).values():
+		if bool(e.get("founded", false)) and String(e.get("building_id", "")) == valley_front_id():
+			var minded := not (e.get("staff", []) as Array).is_empty() and TownModel.is_open(e, hour)
+			here.append([e, minded])
+	var key := "%d;" % lv.get_instance_id() + ",".join(PackedStringArray(here.map(func(r: Array) -> String: return "%s:%s:%s" % [(r[0] as Dictionary)["bid"], (r[0] as Dictionary)["pos"], r[1]])))
+	if key == _drawn:
+		return
+	_drawn = key
+	look = {}
+	var old := lv.get_node_or_null(NODE)
+	if old != null:
+		old.name = NODE + "Gone"
+		old.queue_free()
+	if here.is_empty():
+		return
+	var f := cfg("found")
+	var stand := f.get("stand", {}) as Dictionary
+	var si := StandIns.make(lv, NODE)
+	var w: Object = lv.get(&"world")
+	var yaw := deg_to_rad(float((f.get("valley_frontage", {}) as Dictionary).get("yaw_deg", 0.0)))
+	var out := Vector3(sin(yaw), 0.0, cos(yaw))      # the side the customers stand on
+	var side := Vector3(out.z, 0.0, -out.x)
+	for r: Array in here:
+		var e: Dictionary = r[0]
+		var p: Array = e["pos"] as Array
+		var at := StandIns.low_ground(w, Vector3(float(p[0]), float(p[1]), float(p[2])), 0.6)
+		look[String(e["bid"])] = {"pos": at, "yaw": yaw, "minded": bool(r[1])}
+		if bool(r[1]):
+			si.person("hand:" + String(e["bid"]), {"role": &"merchant", "wealth": &"common"}, StandIns.low_ground(w, at - out * 1.1), yaw, &"idle_look")
+		var props: Array = stand.get(String(e["kind"]), stand.get("other", [])) as Array
+		var where := [Vector3.ZERO, side * 1.5, -side * 1.4]
+		for i in mini(props.size(), where.size()):
+			si.prop(String(props[i]), StandIns.low_ground(w, at + (where[i] as Vector3)), yaw, i == 0)
+
+
+static func valley_front_id() -> String:
+	return "%s:%s:frontage" % [TownLife.VALLEY_SID, PART]
+
+
+## Where a stall founded in the walked town stands: kept free by others who set up there (TownVisitors). [] without a world.
+static func valley_front(lv: Node) -> Array:
+	var vf := cfg("found").get("valley_frontage", {}) as Dictionary
+	var w: Object = lv.get(&"world")
+	if w == null or not w.has_method(&"get_landmarks"):
+		return []
+	var at: Variant = (w.call(&"get_landmarks") as Dictionary).get(String(vf.get("landmark", "")), null)
+	var off: Array = vf.get("off", [0.0, 0.0]) as Array
+	return [(at as Vector3) + Vector3(float(off[0]), 0.0, float(off[1]))] if at is Vector3 else []
 
 
 ## The town's host for founding: the first of found.host_kinds the town has.
@@ -730,6 +832,8 @@ func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Arr
 	if _has_rec(lv):
 		sync(tl, lv, rec)
 		inject(tl, lv, rec)
+	if bool(biz.get("visiting", false)):       # gone tomorrow: nobody buys a stall that leaves
+		return out
 	if owns(rec, bid):
 		out.append(_manage_choice(rec, bid, word("manage")))
 	else:
@@ -952,9 +1056,11 @@ static func _noun(kind_id: String) -> String:
 
 
 ## The few lines of how the weeks went (newest first), the rival, a buyer's offer.
-static func summary(e: Dictionary, town_name: String) -> String:
+static func summary(e: Dictionary, town_name: String, running := "") -> String:
 	var mw := _money_word()
 	var lines: Array[String] = []
+	if running != "":
+		lines.append(running)
 	var led: Array = (e.get("ledger", []) as Array).duplicate()
 	led.reverse()
 	for l: Dictionary in led:
@@ -964,10 +1070,14 @@ static func summary(e: Dictionary, town_name: String) -> String:
 		for k: String in ["goods", "rent", "robbed"]:
 			if int(l.get(k, 0)) > 0:
 				line += " " + TownModel.fill(word("week_" + k), {"n": int(l[k]), "money": mw})
+		var hard: Array = (l.get("hard", []) as Array).map(func(c: Variant) -> String: return _trait("hard", String(c)))
+		if not hard.is_empty():
+			var last := String(hard.pop_back())
+			line += " " + TownModel.fill(word("hard_line"), {"what": last if hard.is_empty() else word("hard_and") % [", ".join(PackedStringArray(hard)), last]})
 		if String(l.get("quit", "")) != "":
 			line += " " + TownModel.fill(word("staff_quit"), {"who": String(l["quit"])})
 		lines.append(line)
-	if lines.is_empty():
+	if led.is_empty():
 		lines.append(word("page_body_new"))
 	var r: Dictionary = e.get("rival", {}) as Dictionary
 	if r.is_empty():
@@ -980,6 +1090,53 @@ static func summary(e: Dictionary, town_name: String) -> String:
 	return "\n".join(lines)
 
 
+## The week that runs, from its second day on: about how much has come in, and something of yesterday (`days`). "" on the
+## first day, when nothing has happened yet.
+static func running_line(e: Dictionary, today: int, ctx: Dictionary) -> String:
+	var week := week_of(today)
+	var from := maxi(int(e.get("since", 0)), week * int(cfg("week").get("days", 7)))
+	var of := (week + 1) * int(cfg("week").get("days", 7)) - from
+	var gone := today - from
+	if gone <= 0:
+		return ""
+	var taken := int(week_result(e, week, ctx)["takings"]) * gone / maxi(1, of)
+	return (TownModel.fill(word("running_line"), {"day": gone + 1, "of": of, "taken": taken}) + " " + day_note(e, today, ctx)).strip_edges()
+
+
+## What the book says of the day before `today`: the lines that fit the business as it stands, in this business's own
+## order, one after the other day by day, so that no two days running say the same.
+static func day_note(e: Dictionary, today: int, ctx: Dictionary) -> String:
+	var fit: Array = []
+	var rows: Array = doc().get("days", []) as Array
+	var ent := _ent(int(ctx.get("slot", 0)), String(e.get("bid", "")))
+	for i in rows.size():
+		var who := _fits((rows[i] as Dictionary).get("if", {}) as Dictionary, e, ctx.get("crises", []) as Array)
+		if who != "no":
+			fit.append([RealmRng.draw_f01(int(ctx.get("seed", 1)), ent, RealmRng.STREAM_TWN_ACT, K_DAY + i, 0), String((rows[i] as Dictionary)["text"]), who])
+	if fit.is_empty():
+		return ""
+	fit.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	var r: Array = fit[posmod(today, fit.size())]
+	return TownModel.fill(String(r[1]), {"who": String(r[2]), "rival": String((e.get("rival", {}) as Dictionary).get("name", ""))})
+
+
+## The hand a day's line is about ("" for none), or "no" when the line does not fit.
+static func _fits(cond: Dictionary, e: Dictionary, crises: Array) -> String:
+	var staff: Array = e.get("staff", []) as Array
+	var rival: Dictionary = e.get("rival", {}) as Dictionary
+	var there := not rival.is_empty() and not bool(rival.get("gone", false))
+	if cond.has("nobody") and not staff.is_empty() or cond.has("markup") and String(cond["markup"]) != String(e.get("markup", "fair")) \
+			or cond.has("rival") and not there or cond.has("rival_markup") and (not there or String(rival.get("markup", "fair")) != String(cond["rival_markup"])) \
+			or cond.has("crisis") and not crises.has(String(cond["crisis"])):
+		return "no"
+	if not cond.has("trait"):
+		return ""
+	for s: Dictionary in staff:
+		if String(s.get("trait", "")) == String(cond["trait"]):
+			return String(s.get("name", ""))
+	return "no"
+
+
 ## The business's page: how the weeks went, the till, prices, staff, the rival.
 func page(tl: Object, lv: Node, bid: String, extra: String, out: Dictionary) -> Dictionary:
 	var rec := record(lv)
@@ -990,7 +1147,7 @@ func page(tl: Object, lv: Node, bid: String, extra: String, out: Dictionary) -> 
 	TownOwnTrade.bind(lv, e)
 	var mw := _money_word()
 	var town: Dictionary = tl.call(&"town_of", lv, String(e["sid"])) as Dictionary
-	var body := summary(e, String(town.get("name", "")))
+	var body := summary(e, String(town.get("name", "")), running_line(e, TownLife.today(lv), _ctx(tl, lv, e)))
 	if extra != "":
 		body = extra + "\n\n" + body
 	var choices: Array = []
@@ -1137,7 +1294,7 @@ func rival_page(tl: Object, lv: Node, bid: String, extra: String, out: Dictionar
 		choices.append({"id": "%s:buyout:%s" % [PART, bid], "text": TownModel.fill(word("buyout"), v),
 			"enabled": TownLife.money_of(lv.get(&"session"), _slot(lv)) >= buyout_price(e), "hint": word("buyout_hint")})
 		choices.append({"id": "%s:sabotage:%s" % [PART, bid], "text": word("sabotage"),
-			"enabled": int(e.get("sab_week", -1)) != week_of(TownLife.today(lv)), "hint": word("sabotage_hint")})
+			"enabled": int(e.get("sab_week", -1)) != week_of(TownLife.today(lv)), "hint": word("sabotage_hint"), "harm": true})
 	choices.append({"id": "%s:manage:%s" % [PART, bid], "text": TownCatalog.word("back"), "enabled": true, "hint": ""})
 	tl.call(&"show_page", lv, PART, {"title": TownModel.fill(word("rival_title"), v), "subtitle": String(e.get("name", "")),
 		"body": (extra + "\n\n" if extra != "" else "") + TownModel.fill(word("rival_body"), v), "facts": [], "choices": choices, "show_hints": true})
@@ -1184,15 +1341,9 @@ func frontage(tl: Object, lv: Node, town: Dictionary) -> Dictionary:
 			if String(b.get("type", "")) == String(t_v) and not used.has(String(b.get("id", ""))):
 				return {"building_id": String(b.get("id", "")), "pos": b.get("pos", Vector3.ZERO)}
 	if String(town.get("sid", "")) == TownLife.VALLEY_SID:
-		var vf := cfg("found").get("valley_frontage", {}) as Dictionary
-		var bid := "%s:%s:frontage" % [TownLife.VALLEY_SID, PART]
-		var w: Object = lv.get(&"world")
-		if used.has(bid) or w == null or not w.has_method(&"get_landmarks"):
-			return {}
-		var at: Variant = (w.call(&"get_landmarks") as Dictionary).get(String(vf.get("landmark", "")), null)
-		if at is Vector3:
-			var off: Array = vf.get("off", [0.0, 0.0]) as Array
-			return {"building_id": bid, "pos": (at as Vector3) + Vector3(float(off[0]), 0.0, float(off[1]))}
+		var at := valley_front(lv)
+		if not used.has(valley_front_id()) and not at.is_empty():
+			return {"building_id": valley_front_id(), "pos": at[0]}
 	return {}
 
 
