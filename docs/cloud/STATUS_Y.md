@@ -1,5 +1,7 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**2026-12-24 02:16 UTC: new session started (session 8).** Shas of the handoff agree with origin; gauge2 stands at b8715db23. Now: `cloud-y-join` d3403174a + gauge2 onto `cloud-z-next6` 9431500c1.
+
 ## HANDOFF 23 Dec (session 7; written 19:55 UTC, kept true from here on)
 **Read this section; what follows is history.** Sessions 5 and 6 are gone; there is one Y session, and everything of theirs is in the tree below.
 
