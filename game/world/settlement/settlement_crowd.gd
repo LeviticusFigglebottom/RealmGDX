@@ -464,7 +464,7 @@ func tick(dt: float, viewers: Array) -> void:
 			break
 	# The drawn ones.
 	for a: Agent in _drawn:
-		if a.day_rev != a.town.day_rev and _day_budget > 0:
+		if a.day_rev != a.town.day_rev and (_day_budget > 0 or _settling > 0.0):      # after a leap all who are seen at once
 			_day_budget -= 1
 			_lay_day(a, minute, _settling <= 0.0)
 		_tick_drawn(a, dt, minute, viewers)
