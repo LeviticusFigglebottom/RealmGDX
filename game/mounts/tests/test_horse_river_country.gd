@@ -26,7 +26,7 @@ func _initialize() -> void:
 func _gate(id: String, ok: bool, what: String, detail := "") -> bool:
 	if not ok:
 		fails += 1
-	print("%s %s %s  [%s]" % ["PASS" if ok else "FAIL", id, what, detail.left(3600)])
+	print("%s %s %s  [%s]" % ["PASS" if ok else "FAIL", id, what, detail.left(400)])
 	return ok
 
 
@@ -103,9 +103,11 @@ func _stops(hb: HorseBody, p: Vector2) -> String:
 		hb.yaw_rate = 0.0
 		hb._wet_at = p
 		var t := 0.0
-		while t < 20.0 and not (hb.speed == 0.0 and hb.refusal != &"" and t > 0.3):
+		var stood := 0.0
+		while t < 20.0 and stood <= River.BALK_S:
 			hb._step(Vector3(sin(a), 0.0, cos(a)), false, false, 1.0 / 30.0, true, true)
 			t += 1.0 / 30.0
+			stood = stood + 1.0 / 30.0 if hb.speed == 0.0 and hb.refusal != &"" else 0.0
 		var at := hb.global_position
 		out.append("%.0fm%+.1f%s%s" % [Vector2(at.x, at.z).distance_to(p), at.y - y0, _what(hb, a) if hb.refusal != &"" else "time", "~" if hb.water_depth >= 0.1 else ""])
 	return " ".join(out)
@@ -176,7 +178,8 @@ func _run() -> void:
 			trap.append(str(p))
 		if not bool(asks.call(&"_rides_out", hb, p)):
 			held.append("%s %s: %s" % [str(p), _nearest(asks, hb, p), _stops(hb, p)])
-			print("  HELD " + held[-1])
+			for q in range(0, held[-1].length(), 380):       # (the cloud shows a failing line only so far)
+				print("  [FAIL] HELD " + held[-1].substr(q, 380))
 		else:
 			mo.riding[0] = "bramble"
 			if mo.dismount_spot(0) == Vector3.INF:

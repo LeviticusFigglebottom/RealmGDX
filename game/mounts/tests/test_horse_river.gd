@@ -77,6 +77,10 @@ func _asked(hb: HorseBody, p: Vector2) -> String:
 
 
 ## Whether she reaches dry ground from `p` ridden straight on in one of WAYS directions, as a rider in a hurry tries.
+## She looks for the gap in a bank herself (HorseBody._fan) and turns to it where she stands: he holds on for BALK_S.
+const BALK_S := 3.0
+
+
 func _rides_out(hb: HorseBody, p: Vector2) -> bool:
 	for k in WAYS:
 		var a := TAU * float(k) / WAYS
@@ -88,12 +92,14 @@ func _rides_out(hb: HorseBody, p: Vector2) -> bool:
 		hb._wet_at = p
 		var d := Vector3(sin(a), 0.0, cos(a))
 		var t := 0.0
+		var stood := 0.0
 		while t < TRY_S:
 			hb._step(d, false, false, DT, true, true)
 			t += DT
 			if hb.water_depth < 0.1 and Vector2(hb.global_position.x, hb.global_position.z).distance_to(p) > 10.0:
 				return true
-			if hb.speed == 0.0 and hb.refusal != &"" and t > 0.3:
+			stood = stood + DT if hb.speed == 0.0 and hb.refusal != &"" else 0.0
+			if stood > BALK_S:
 				break                  # she balks here: another way
 	return false
 

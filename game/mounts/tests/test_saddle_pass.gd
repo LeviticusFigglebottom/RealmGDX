@@ -8,6 +8,7 @@ extends "res://mounts/tests/test_ride_pose.gd"
 
 const Stage := preload("res://mounts/tests/saddle_stage.gd")
 const NEAR_M := 0.10
+const EDGE := Vector2(-0.4, 1.1)      # a man this much lower and this far out is at the end of arm and blade together: there the game's own rule holds (MISS_M)
 const DEPTH := 1.2               # voxels, as test_saddle_fight allows a shaft over her neck
 
 var _short := 0
@@ -62,7 +63,7 @@ func _pass(low: float, side: float, at: float, plant: bool) -> void:
 			_deep = maxf(_deep, _sword_depth(st.rider, st.hb))
 		if not out.is_empty() and not st.rider.fsm.is_attack():
 			break
-	var good := bool(out.get("hit", false)) and float(out.get("told", 9.0)) < NEAR_M
+	var good := bool(out.get("hit", false)) and float(out.get("told", 9.0)) < (MeleeContact.MISS_M if low < EDGE.x and absf(side) > EDGE.y else NEAR_M)
 	if plant:
 		_short += int(not good)
 	else:

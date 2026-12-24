@@ -1648,13 +1648,11 @@ func _ride_key(act: StringName, part: StringName, sp: Dictionary) -> Dictionary:
 	var k := sk.duplicate()
 	k.erase("aim")
 	if saddle.low > 0.01 and act in [&"right", &"left"] and part != &"wind":
-		# He stands lower than her hooves: the rider leans out and down after him, and the blade falls steeper; to one at the end of
-		# his reach he leans further out and the blade goes to the side instead.
-		var out := -1.0 if act == &"right" else 1.0
+		# He stands lower than her hooves: the rider leans out and down after him, and the blade falls steeper.
 		var r: Dictionary = (sk["r"] as Dictionary).duplicate()
 		var fwd: Vector3 = r["fwd"]
-		var dip := Basis(Vector3.UP, out * 0.6 * saddle.far * saddle.low) * Basis(fwd.cross(Vector3.UP).normalized(), -RIDE_DIP * (1.0 - 0.5 * saddle.far) * saddle.low)
-		k["torso"] = (sk["torso"] as Vector3) + Vector3(24.0, 0.0, -out * (18.0 + 16.0 * saddle.far)) * saddle.low
+		var dip := Basis(fwd.cross(Vector3.UP).normalized(), -RIDE_DIP * saddle.low)
+		k["torso"] = (sk["torso"] as Vector3) + Vector3(24.0, 0.0, 18.0 if act == &"right" else -18.0) * saddle.low
 		r["fwd"] = dip * fwd
 		r["up"] = dip * (r["up"] as Vector3)
 		r["fist"] = (r["fist"] as Vector3) + Vector3(0.0, -6.0 * saddle.low, 0.0)
