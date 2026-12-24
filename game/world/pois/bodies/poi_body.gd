@@ -126,13 +126,14 @@ static func keep_of(kind: String, lie: Dictionary, at: Vector2, way := PackedVec
 ## How a body lies when its visitor's spot is `at` (x, z) on ground `t` (WildPlaces.Terrain): the sixteen ways it can face are
 ## tried, and the best is the one with the evenest ground under it, off roads, water and houses, its front to the road.
 ## {mid: Vector2, yaw, y (its floor), fall (highest less lowest ground under it), clear: is nothing in its way}.
-## A row that worldgen planned (`half` and `y` in it) is taken as it is.
+## A row that worldgen laid (`planned`) is taken as it is.
 static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictionary:
 	var at3: Vector3 = r["pos"]
 	var at := Vector2(at3.x, at3.z)
 	var half := half_of(kind)
-	if r.has("ground") and r.has("y"):
-		return {"mid": at, "yaw": float(r.get("yaw", 0.0)), "y": float(r["y"]), "fall": 0.0, "clear": true}
+	var gr := planned(r)
+	if not gr.is_empty():
+		return {"mid": gr["pos"], "yaw": float(gr["yaw"]), "y": float(gr["y"]), "fall": 0.0, "clear": true}
 	var spot := spot_of(kind)
 	var open := String(row(kind).get("lay", "level")) == "open"
 	var best := {}
@@ -173,6 +174,30 @@ static func floor_of(hs: PackedFloat32Array) -> float:
 	var all := hs.duplicate()
 	all.sort()
 	return maxf(top, all[15])
+
+
+## The ground worldgen laid for a place while it designed the country (PLACES_GROUND.md: `ground` of a row of RegionDesign.places), or {}.
+static func planned(r: Dictionary) -> Dictionary:
+	var g: Variant = r.get("ground")
+	return g as Dictionary if g is Dictionary and (g as Dictionary).has_all(["pos", "y", "yaw"]) else {}
+
+
+## What a planned ground tells the body: its word, the water over its floor, the hill behind, its way (local points), and in `extras`
+## what a bridge, a channel or a shore gives (span_half, lane_half, drop_m, deck_y, edge_z).
+static func told(g: Dictionary) -> Dictionary:
+	if g.is_empty():
+		return {}
+	var out := {"ground": String(g.get("ground", "level")), "back_m": float(g.get("back_m", 0.0)), "extras": {}}
+	if g.get("water_y") is float and is_finite(float(g["water_y"])) and g.has("water_at"):
+		out["water"] = float(g.get("water_y", NAN)) - float(g["y"])
+	for k: String in ["span_half", "lane_half", "drop_m", "deck_y", "edge_z"]:
+		if g.has(k):
+			out["extras"][k] = float(g[k]) - (float(g["y"]) if k == "deck_y" else 0.0)
+	var way := PackedVector2Array()
+	for q: Vector2 in (g["way"] if g.get("way") is PackedVector2Array else PackedVector2Array()):
+		way.append(turn(q - (g["pos"] as Vector2), -float(g["yaw"])))
+	out["way"] = way
+	return out
 
 
 ## (x, z) turned as a node with this yaw turns it.
@@ -225,6 +250,11 @@ static func spec_of(kind: String, seed_v: int, biome := "temperate_meadow", cult
 	if not (out["marks"] as Dictionary).has("did"):
 		out["marks"]["did"] = {}
 	return out
+
+
+## A part with "node": true is made by its own script's function of this name; this one is what a kind without any answers.
+static func node_part(_id: String, _spec: Dictionary) -> Node3D:
+	return null
 
 
 ## Was `choice` of its card taken here in the last DID_DAYS days?
