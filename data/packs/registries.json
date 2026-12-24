@@ -3614,6 +3614,11 @@
    "collections": []
   },
   {
+   "id": "surfacing.dark_places",
+   "match": "surfacing/dark_places.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.realm_collectors",
    "match": "surfacing/realm_collectors.json",
    "collections": []
@@ -3665,6 +3670,42 @@
      "required": []
     }
    ]
+  },
+  {
+   "id": "surfacing.road_quiet",
+   "match": "surfacing/road_quiet.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.wild_evenings",
+   "match": "surfacing/wild_evenings.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "surfacing.nature_acts",
+   "match": "surfacing/nature_acts.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.entering",
+   "match": "surfacing/entering.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.villages",
+   "match": "surfacing/villages.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.hunt",
+   "match": "surfacing/hunt.json",
+   "collections": []
   },
   {
    "id": "surfacing.wild_nests",
@@ -3835,6 +3876,16 @@
   {
    "id": "ai.valley_weave",
    "match": "ai/valley_weave.json",
+   "collections": []
+  },
+  {
+   "id": "ai.valley_hands",
+   "match": "ai/valley_hands.json",
+   "collections": []
+  },
+  {
+   "id": "ai.cart_share",
+   "match": "ai/cart_share.json",
    "collections": []
   },
   {
@@ -4186,11 +4237,6 @@
    "collections": []
   },
   {
-   "id": "surfacing.villages",
-   "match": "surfacing/villages.json",
-   "collections": []
-  },
-  {
    "id": "stories.lines",
    "match": "stories/lines/*.json",
    "collections": [
@@ -4349,11 +4395,6 @@
   {
    "id": "themes.realm.war_words",
    "match": "themes/*/realm/war_words.json",
-   "collections": []
-  },
-  {
-   "id": "surfacing.nature_acts",
-   "match": "surfacing/nature_acts.json",
    "collections": []
   },
   {
