@@ -26,7 +26,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			_:
 				_burning(c, at, r, false)
 	_hut(c, -9.6 if c.r01() < 0.5 else 9.6, c.rrange(-8.8, -8.0))
-	for q2 in c.rint(3, 5):
+	for q2 in c.rint(3, 4):
 		for _t in 14:
 			var b := c.rrange(0.0, TAU)
 			var p := Vector2(cos(b) * 11.0, sin(b) * 9.8)
@@ -68,7 +68,7 @@ static func _built(c: PoiCanvas, at: Vector2, r: float) -> void:
 				continue
 			var hv := (8.0 if tier == 0 else 15.0) + floorf((1.0 - d) * 2.0) * 2.0
 			var billet := int((a + PI) * maxf(d * r * 8.0, 2.0) / 2.2)
-			hv = floorf(hv * 0.5) * 2.0 + floorf(c.h(billet, 3, 6) * 2.0)
+			hv = floorf(hv * 0.25) * 4.0 + floorf(c.h(billet / 4, 3, 6) * 2.0)
 			var role: String = ["bark", "deadwood", "bark", "timber"][posmod(billet, 4)]
 			c.fill(role, i + di, c.gy, k + dk, i + di, c.gy + int(hv) - 1, k + dk)
 			c.fill("plank", i + di, c.gy + int(hv), k + dk, i + di, c.gy + int(hv), k + dk)
@@ -131,7 +131,7 @@ static func _open(c: PoiCanvas, at: Vector2, r: float, spec: Dictionary) -> void
 	for q in 5:
 		var a := c.rrange(0.0, TAU)
 		c.blob("soil", Vector3(i + cos(a) * r * 8.5, c.gy - 1, k + sin(a) * r * 8.5), Vector3(6, 3, 5), 0.4, true)
-	for q2 in 9:
+	for q2 in 6:
 		var a2 := c.rrange(0.0, TAU)
 		var d := c.rrange(0.2, 0.9) * r
 		var p := Vector3(at.x + cos(a2) * d, 0.0, at.y + sin(a2) * d)

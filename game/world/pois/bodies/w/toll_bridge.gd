@@ -52,10 +52,18 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var home := int(D.of_seed(spec, 5) * 3.999)
 	if home < 3:
 		var hs := side if home == 1 else -side
-		var hz := tz + 0.4 if home == 0 else -span - 4.6
+		var hz := tz + c.rrange(-0.4, 0.8) if home == 0 else -span - c.rrange(4.0, 6.0)
 		D.put(c, "hut", hs * (lane + 4.4), hz, [0, 2, 1][home], {"w": c.rrange(3.0, 3.6), "d": c.rrange(3.2, 4.2), "h": c.rrange(2.1, 2.6), "walls": ["culture", "stone", "log"][int(D.of_seed(spec, 6) * 2.999)],
 			"chimney": true, "windows": 2, "roof": ["gable", "hip"][int(D.of_seed(spec, 7) * 1.999)]})
 	D.own_thing(c, spec, [Vector2(-side * 6.6, tz + 4.4), Vector2(side * 6.8, -span - 3.0), Vector2(-side * 6.4, -span - 8.0), Vector2(side * 6.8, tz - 1.2)])
+	# What the bank has gathered: a rick, a pile of beams for the next flood, a dead tree, somebody's cart.
+	for q in 1 + int(D.of_seed(spec, 11) * 2.999):
+		for _t in 10:
+			var gx := (1.0 if c.r01() < 0.5 else -1.0) * c.rrange(lane + 3.0, 7.0)
+			var gz := (span + c.rrange(2.5, 9.0)) * (1.0 if c.r01() < 0.5 else -1.0)
+			if c.is_free(gx, gz, 1.8, 1.8):
+				D.put(c, ["haystack", "logpile", "deadtree", D.CART][(q + int(D.of_seed(spec, 12) * 3.999)) % 4], gx, gz)
+				break
 	# The rest of the pole: a fork over the road from its post.
 	D.box(c, "timber", -side * (lane + 0.4) - 0.125, 0.0, tz + 2.4, -side * (lane + 0.4) + 0.125, 1.0, tz + 2.65)
 	D.box(c, "timber", side * (lane + 0.45) - 0.25, 0.0, tz + 2.3, side * (lane + 0.45) + 0.25, 1.375, tz + 2.75)
