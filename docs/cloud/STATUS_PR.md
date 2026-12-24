@@ -4,6 +4,13 @@
 
 **2026-12-24 17:10 UTC: new session started (after the usage limit).** Going on with `claude/cloud-pr-six` b4aa142c7: newest next6 in, the lane's gate, one sha READY; then the second blind playing, DG's word about old_empire.
 
+## 24 December, 23:58 UTC: `claude/cloud-pr-square`, in work (on Z's batch 3, 34cd132ba)
+**The second blind playing is read:** two readers, 12 of 12 worlds named rightly, all "sure", by what is *said*. By what he *does*: "one life with six coats of paint". `docs/cloud/pr/BLIND_2.md` on the branch. **One fault in it was mine:** in four worlds my player did not see the mark an errand puts on the map; he is mended, those four are to be played again, and until then their "done" column does not count.
+**"One town three times", b591e5ec1:** each world has its own things in the square, words from its own history and one custom (`docs/cloud/pr/SQUARE.md`). The Empire: the ruler's column, the box for petitions, a milestone. Dark Age: the fire that is not let go out, the boards with the names of those the Chronicle lost there. Provinces: three poles, stakes toward the next lord's town. Free Cities: the town's scales, the league's colours, a carter from a real cart. Frontier: the first post, where he cuts his notch. The Wide Country: nine arms to its real towns, the rail of knots.
+- Chosen by the world's facts, not by a preset's name; words, places and models all in the theme's data. No house, stall or lamp moved; CT is told of the three spots.
+- `test_town_sights` 23 of 23 (six real histories, a save, planted faults). **Still running:** the same by keys, and the six pictures. No GPU here.
+**For Z:** `claude/cloud-pr-night` 368df2b12, HN04 on batch 3: green, 13 of 13.
+
 ## 24 December, 22:30 UTC: `claude/cloud-pr-true` READY for batch 3
 **`da3fda57ce4d5f7d77900c63328df86e90602ddb`** = `pc-country-ground` da4f449c8 + `cloud-pr-six` + the lead's order of 14:25 ET + the carts to a hungry town (15:15 ET). **It holds `cloud-pr-six`: one sha for all of this lane. The DLLs are to be built from the batch it goes into, not before.**
 - **The carts (SIM_CONTRACT 20.21, `relief_day`).** Nine tenths of a town's bread gone in autumn, 13 worlds: fair again on day 40 in the middle, 116 without. Real grain from the ruler's other towns, half its price from his treasury; a robbed cart brings nothing. In 4 of 13 nobody has any to send. N has the words (`cloud-n-relief`).
