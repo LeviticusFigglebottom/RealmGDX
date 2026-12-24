@@ -6,19 +6,27 @@ extends "res://world/nature/fine_mesh.gd"
 
 const Plants := preload("res://world/nature/plant_meshes.gd")   # its palette() is the theme's: lands/nature_palette.json `pieces`
 const KINDS := ["mushroom_ring", "fallen_giant", "boulders", "root_arch", "old_tree", "stump_ring", "ant_hill", "old_well", "old_wall", "standing_stones", "pool",
-	"camp_ashes", "cairn", "orchard", "hives", "hedgerow", "bones", "burnt", "battle", "thorn_arch", "glow_ring", "blossom_ring", "shrine", "dolmen", "brook"]
+	"camp_ashes", "cairn", "orchard", "hives", "hedgerow", "bones", "burnt", "battle", "thorn_arch", "glow_ring", "blossom_ring", "shrine", "dolmen", "brook",
+	"rock_arch", "great_bones", "dead_tree"]
 
 var solids: Array = []
+var dress := ""
 var trees: Array = []                  # [variant, where, size]: the piece's own trees, drawn with the rest of the flora
 var water := PackedVector3Array()      # triangles of still or slow water, drawn with nature_pool.gdshader
 
 
 ## {arrays, glow?, solids, water?: [centre, radius]} of one piece. Any thread.
-static func make(kind: String, key: int, level := NEAR) -> Dictionary:
+## `p_dress`: what the land makes of it (lands/nature_places.json `dress`): dry and frozen lands grow no fern, moss or mushroom on it.
+static func make(kind: String, key: int, level := NEAR, p_dress := "") -> Dictionary:
 	var m: RefCounted = (load("res://world/nature/nature_pieces.gd") as GDScript).new()
 	m.set(&"sd", key)
 	m.set(&"lod", level)
-	m.call(&"set_groups", Plants.palette()["pieces"])
+	m.set(&"dress", p_dress)
+	var pal: Dictionary = Plants.palette()["pieces"]
+	if p_dress != "":
+		pal = pal.duplicate()
+		pal.merge((Plants.palette()["pieces_dress"] as Dictionary).get(p_dress, {}), true)
+	m.call(&"set_groups", pal)
 	m.call(&"_piece", kind)
 	var out: Dictionary = m.call(&"result")
 	out["solids"] = m.get(&"solids")
@@ -72,6 +80,8 @@ func _block(ce: Vector3, size: Vector3, yaw: float, role := "stone", moss := 0.3
 
 
 func _mushroom(o: Vector3, h: float, rad: float, role: String, spots := false, lit := false) -> void:
+	if dress != "" and not lit:
+		return
 	limb(PackedVector3Array([o - Vector3(0, 0.03, 0), o + Vector3(0, h, 0)]), PackedFloat32Array([rad * 0.34, rad * 0.24]), "stem", 5)
 	var sides := 8
 	var tip := o + Vector3(0, h, 0)
@@ -93,6 +103,8 @@ func _mushroom(o: Vector3, h: float, rad: float, role: String, spots := false, l
 
 
 func _fern(o: Vector3, s: float) -> void:
+	if dress != "":
+		return
 	for k in 9:
 		var a := TAU * float(k) / 9.0 + r() * 0.4
 		var u := _ring_pt(a, 1.0)
@@ -104,7 +116,10 @@ func _fern(o: Vector3, s: float) -> void:
 ## A whole tree of the piece: one of the flora's own variants, so it has its levels, its shade and its collision like any
 ## other tree (NaturePlaces.add_trees). `k` its size against the usual one.
 func _tree(o: Vector3, variant: String, k: float) -> void:
-	trees.append([variant, org + o.rotated(Vector3.UP, turn_y), k])
+	trees.append([String((DRESSED.get(dress, {}) as Dictionary).get(variant, variant)), org + o.rotated(Vector3.UP, turn_y), k])
+
+
+const DRESSED := {"sand": {"birch_young": "juniper_snag"}, "red": {"birch_young": "juniper_snag"}, "ash": {"birch_young": "charred_snag"}, "white": {"birch_young": "birch_bare", "oak_old": "oak_dead", "oak_b": "oak_dead", "apple_wild": "birch_bare", "blossom": "birch_bare"}}
 
 
 func _piece(kind: String) -> void:
@@ -127,6 +142,9 @@ func _piece(kind: String) -> void:
 		"hives": _hives()
 		"hedgerow": _hedgerow()
 		"bones": _bones()
+		"rock_arch": _rock_arch()
+		"great_bones": _great_bones()
+		"dead_tree": _dead_tree()
 		"burnt": _burnt()
 		"battle": _battle()
 		"thorn_arch": _thorn_arch()
@@ -338,7 +356,7 @@ func _old_wall() -> void:
 				_solid(Vector3(x, h * 0.5, 0) if leg == 0 else Vector3(0, h * 0.5, x + 0.4), Vector3(0.62, h, w) if leg == 0 else Vector3(w, h, 0.62))
 	for i in 9:
 		_block(Vector3(rr(0.8, 4.2), 0.07, rr(0.7, 3.0)), Vector3(0.45, 0.26, 0.35) * rr(0.7, 1.0), r() * TAU, "stone", 0.7, rr(-0.4, 0.4))
-	for i in 46:
+	for i in (46 if dress == "" else 0):
 		var on_a := r() < 0.6
 		var t := rr(0.0, 2.6)
 		var y := rr(0.0, 1.35)
@@ -512,6 +530,82 @@ func _bones() -> void:
 	for s2: float in [-1.0, 1.0]:
 		limb(PackedVector3Array([Vector3(2.25, 0.42, 0.15 + 0.18 * s2), Vector3(2.1, 0.72, 0.15 + 0.50 * s2), Vector3(2.4, 0.98, 0.15 + 0.62 * s2)]), PackedFloat32Array([0.06, 0.045, 0.01]), "bone", 5)
 	_solid(Vector3(0, 0.45, 0), Vector3(3.2, 0.9, 1.2))
+
+
+## What wind left of a wall of rock: a bow of banded stone a rider passes under, the piece that fell last beside it.
+func _rock_arch() -> void:
+	var half := rr(4.5, 5.1)
+	var high := rr(5.6, 7.2)
+	var lean_v := rr(-0.7, 0.7)
+	var pts := PackedVector3Array()
+	var rs := PackedFloat32Array()
+	const N := 12
+	for i in N + 1:
+		var t := float(i) / float(N)
+		var a := PI * (1.0 - t)
+		var up := pow(sin(a), 0.62)                     # steep legs, a flat back
+		pts.append(Vector3(cos(a) * half * lerpf(1.0, 0.86, up), -0.5 + (high + 0.5) * up, lean_v * sin(a) + rr(-0.12, 0.12)))
+		rs.append(lerpf(1.55, 0.72, pow(sin(a), 0.8)) * rr(0.90, 1.12) * (1.12 if t < 0.5 else 1.0))
+	limb(pts, rs, "stone", 9, 0.30)
+	for s2: float in [-1.0, 1.0]:                        # its feet: broad ledges, worn round
+		_stone(Vector3(half * s2, 0.35, 0), Vector3(1.75, 0.95, 1.95), 0.25, false)
+		_solid(Vector3(half * s2, high * 0.24, 0), Vector3(2.3, high * 0.5, 2.5))
+		_solid(Vector3(half * 0.80 * s2, high * 0.62, lean_v * 0.6), Vector3(1.9, high * 0.34, 1.8))
+	_solid(Vector3(0, high, lean_v), Vector3(half * 1.35, 1.5, 1.5))
+	for i in 5:
+		var q := rr(0.35, 0.95)
+		_stone(Vector3(rr(2.9, 4.8) * (1.0 if posmod(i, 2) == 0 else -1.0), q * 0.36, rr(2.2, 4.8) * (1.0 if i < 3 else -1.0)), Vector3(q * 1.3, q * 0.8, q), 0.3)
+
+
+## A beast greater than any that lives now, half in the ground: ribs a rider can look out between, a skull the height of his horse.
+func _great_bones() -> void:
+	var back := PackedVector3Array()
+	var rs := PackedFloat32Array()
+	const N := 14
+	for i in N:
+		var t := float(i) / float(N - 1)
+		back.append(Vector3(lerpf(-5.6, 3.6, t), 0.15 + 2.5 * pow(sin(PI * clampf(t * 0.92 + 0.02, 0.0, 1.0)), 0.8) * (0.55 + 0.45 * t), 0.5 * sin(t * 3.2)))
+		rs.append(lerpf(0.10, 0.24, sin(PI * t)))
+	limb(back, rs, "bone", 7, 0.5)
+	for i in N - 2:                                       # the spines on its back
+		var o := back[i + 1]
+		limb(PackedVector3Array([o, o + Vector3(-0.10, 0.42 * sin(PI * float(i + 1) / float(N)) + 0.12, 0)]), PackedFloat32Array([0.09, 0.03]), "bone", 4)
+	for i in 7:
+		var t2 := 0.36 + 0.085 * float(i)
+		var o2 := along(back, t2)
+		var wide := 1.75 * sin(PI * lerpf(0.28, 0.80, float(i) / 6.0))
+		for s: float in [-1.0, 1.0]:
+			var gone := posmod(i * 2 + (1 if s > 0.0 else 0) + sd, 9)
+			if gone == 4:
+				continue
+			var foot := o2 + Vector3(0.45, -o2.y - 0.15, wide * 0.72 * s)
+			var bow := PackedVector3Array([o2, o2 + Vector3(0.05, 0.05, wide * 0.62 * s), o2 + Vector3(0.18, -o2.y * 0.42, wide * 1.08 * s), foot])
+			var n := 4 if gone != 7 else 3               # one broke off half way
+			limb(bow.slice(0, n), PackedFloat32Array([0.11, 0.10, 0.085, 0.045]).slice(0, n), "bone", 6, 0.12)
+			if n == 4:
+				_solid(foot.lerp(bow[2], 0.5), Vector3(0.30, bow[2].y + 0.2, 0.30))
+	var hd := Vector3(5.1, 0.62, 0.35)
+	mass(hd, Vector3(1.05, 0.62, 0.62), "bone", 0.22, 1.0, 0.0, 1.0, STONE, -0.5)
+	mass(hd + Vector3(1.15, -0.18, 0.05), Vector3(0.85, 0.36, 0.40), "bone", 0.22, 0.96, 0.0, 1.0, STONE, -0.5)
+	for s3: float in [-1.0, 1.0]:
+		mass(hd + Vector3(0.42, 0.24, 0.44 * s3), Vector3(0.20, 0.17, 0.12), "dark", 0.15, 0.6, 0.0, 1.0, STONE)
+		limb(PackedVector3Array([hd + Vector3(-0.45, 0.34, 0.36 * s3), hd + Vector3(-1.05, 0.95, 0.72 * s3), hd + Vector3(-0.95, 1.75, 0.80 * s3)]), PackedFloat32Array([0.17, 0.12, 0.02]), "bone", 6, 0.1)
+		for k in 4:
+			limb(PackedVector3Array([hd + Vector3(1.0 + 0.24 * float(k), -0.30, 0.30 * s3), hd + Vector3(1.03 + 0.24 * float(k), -0.62, 0.32 * s3)]), PackedFloat32Array([0.055, 0.01]), "bone", 4)
+	_solid(hd + Vector3(0.45, -0.05, 0), Vector3(2.6, 1.15, 1.2))
+	_solid(Vector3(-3.6, 0.6, along(back, 0.2).z), Vector3(2.4, 1.1, 0.5))
+
+
+## One tree that died standing, the only upright thing for a long way: what it dropped lies round it.
+func _dead_tree() -> void:
+	_tree(Vector3.ZERO, "oak_dead", 1.75)
+	for i in 3:
+		var o := _ring_pt(2.1 * float(i) + r(), rr(1.6, 2.9)) + Vector3(0, 0.10, 0)
+		var d := _ring_pt(r() * TAU, rr(0.5, 1.1))
+		limb(PackedVector3Array([o - d, o + Vector3(0, 0.05, 0), o + d]), PackedFloat32Array([0.11, 0.10, 0.05]), "dead", 6, 0.2)
+	for i in 4:
+		var q := rr(0.20, 0.42)
+		_stone(_ring_pt(r() * TAU, rr(1.3, 3.0)) + Vector3(0, q * 0.4, 0), Vector3(q * 1.2, q * 0.8, q), 0.2)
 
 
 ## A stand that burnt: black poles, ash, the first fireweed.

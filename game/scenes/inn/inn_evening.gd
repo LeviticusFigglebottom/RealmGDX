@@ -1593,6 +1593,7 @@ func _build_bubble() -> void:
 		_resolve_world_knobs()
 	bubble.setup(self, region, registry, _validated_overrides)
 	arrival_director = bubble.arrival_director
+	arrival_director.place = String(interior_entry.get("place", ""))
 	bubble.doors = _doors
 	bubble.strongbox_at = vpos(STRONGBOX_V) + Vector3(0, 0.5, 0)
 	var marta: int = bubble.store.person_by_key(&"marta")
@@ -1721,6 +1722,7 @@ func _blp_join_body() -> void:
 	LoadTrace.add("inn.people_join_player", lt)
 	var kv: Node = FlagonDoor.launcher_of(self) if is_interior() else null      # cloud X rank: the Flagon's people know who he is
 	var pv: Variant = kv.get(&"_parked_valley") if kv != null else null
+	_lodge_in_the_town()
 	if pv is LivingValley and is_instance_valid(pv):
 		ValleyRegard.mark((pv as LivingValley).session, local_slot, bubble.store, int(p.person))
 	var a: RigActor = p.actor
@@ -1890,7 +1892,8 @@ func _blp_finish() -> void:
 	_apply_prefs()
 	# the hook was captioned at join, before this HUD existed: pin it (with the dusk line) where tells can't push it
 	_realm_day0 = bubble.store.day_of(bubble.store.tick)
-	hud.pin_opening([String(p.opening.get("hook", "")), "Dusk, %s. The Sunken Flagon is full tonight." % realm_date()])
+	hud.pin_opening([String(p.opening.get("hook", "")), OpeningArrivalDirector.arrival_line(
+		int(bubble.store.tick), realm_date(), InnPresenter.patrons(bubble.store).size())])
 	if arrival_director != null:
 		verify_arrival_landmarks(local_slot)
 		hud.set_arrival_horizon(arrival_director.horizon_prompt_for(local_slot))
@@ -3140,6 +3143,21 @@ func is_interior() -> bool:
 	return not interior_entry.is_empty()
 
 
+## The Flagon's people live in the town outside its door: under its name, its ruler and this journey's world (QA AUDIT_8; until
+## now they had a town and a lord of their own). A room built ahead, before he is at the door, is told when he comes in.
+func _lodge_in_the_town() -> void:
+	var la: Node = FlagonDoor.launcher_of(self) if is_interior() else null
+	if la == null or bubble == null:
+		return
+	for k: StringName in [&"_parked_valley", &"active_world"]:
+		var v: Variant = la.get(k)
+		if v is LivingValley and is_instance_valid(v) and (v as LivingValley).session != null:
+			var d: Variant = (v as LivingValley).session.get(&"deeds")
+			if d != null and is_instance_valid(d):
+				TownWorld.lodge(bubble.store, (d as Object).get(&"store"))
+			return
+
+
 ## The valley's minute of the day becomes the inn's: the evening store starts at 18:00 and runs on to it (a day
 ## visit opens the next morning's room). Runs before the first player joins, so arrival stamps count from here.
 func _sync_interior_clock() -> void:
@@ -3160,7 +3178,12 @@ func _sync_interior_clock() -> void:
 func reenter_interior(cfg: Dictionary) -> Dictionary:
 	apply_sky_globals()   # P1 perf: a kept inn's water mirrors its own dark, not the valley's last sky
 	apply_session_config(cfg)
+	_lodge_in_the_town()
 	_sync_interior_clock()
+	if arrival_director != null:      # the card says the hour he came back at
+		arrival_director.place = String(interior_entry.get("place", ""))
+		if hud != null:
+			hud.set_arrival_horizon(arrival_director.horizon_prompt_for(local_slot))
 	# inn-purse: this visit's purse and satchel (the valley's, as they are at the door), as a fresh build takes them.
 	var jp := InnJourneyPurse.find(self)
 	if jp != null and cfg.get("journey_purse") is Dictionary and not (cfg["journey_purse"] as Dictionary).is_empty():

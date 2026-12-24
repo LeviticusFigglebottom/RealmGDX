@@ -454,7 +454,7 @@ func _requisition_gear(slot: int, g: Dictionary) -> Dictionary:
 	var vd := RankPrivileges.verb("requisition_gear")
 	var every := _requisition_every()
 	var led := _pack()
-	var biome := String(session.call(&"active_hamlet_biome")) if session.has_method(&"active_hamlet_biome") else "temperate_meadow"
+	var biome := String(session.call(&"active_hamlet_biome")) if session.has_method(&"active_hamlet_biome") else ""
 	if not led.data.biome_profiles.has(biome):
 		var keys := led.data.biome_profiles.keys()
 		keys.sort()

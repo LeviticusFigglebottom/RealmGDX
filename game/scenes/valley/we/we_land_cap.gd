@@ -1,0 +1,70 @@
+class_name WeLandCap
+extends Node3D
+## Cloud WE: the weather of another land seen from outside it (ValleyOpenSky.ahead): a cap of voxel cloud over a wet or
+## foggy land, low and white for fog, dark and tall for a storm, a yellow wall for blowing sand, a pale shimmer for heat.
+## One MultiMesh of soft boxes that fades in and out over a few seconds; it stands where that land lies.
+
+const BOXES := 90
+const SIZE_M := Vector2(230.0, 130.0)      # how wide it lies along x and z
+const FADE_S := 6.0
+## state -> [colour, how high over the ground its middle is, how thick (m), how solid]
+const LOOK := {
+	"fog": [Color("#d9dedd"), 9.0, 12.0, 0.55], "rain": [Color("#7f8b97"), 95.0, 30.0, 0.7], "storm": [Color("#474d59"), 105.0, 55.0, 0.85],
+	"snow": [Color("#c3ccd6"), 90.0, 30.0, 0.65], "blizzard": [Color("#aeb9c6"), 60.0, 80.0, 0.8],
+	"sandstorm": [Color("#c2a064"), 28.0, 60.0, 0.75], "heatwave": [Color("#f0e2c0"), 4.0, 4.0, 0.2]}
+
+var state := ""
+var shown := 0.0
+
+var _mm: MultiMeshInstance3D = null
+var _mat: StandardMaterial3D = null
+
+
+func put(at: Vector3, p_state: String) -> void:
+	if p_state == state and (state == "" or at.distance_to(global_position) < 120.0):
+		return
+	state = p_state
+	if state == "":
+		return
+	global_position = at
+	_build()
+	shown = 0.0
+	var l: Array = LOOK.get(state, LOOK["rain"])
+	_mat.albedo_color = Color(l[0] as Color, 0.0)
+	_mm.position.y = float(l[1])
+	_mm.scale = Vector3(1.0, float(l[2]) / 30.0, 1.0)
+
+
+func _build() -> void:
+	if _mm != null:
+		return
+	_mat = StandardMaterial3D.new()
+	_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_mat.disable_receive_shadows = true
+	var box := BoxMesh.new()
+	box.size = Vector3.ONE
+	box.material = _mat
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = box
+	mm.instance_count = BOXES
+	var eid := RealmRng.hash_string("land_cap")
+	for i in BOXES:
+		var a := RealmRng.draw_f01(1, eid, RealmRng.STREAM_TRV_WEATHER, i, 0) * TAU
+		var r := sqrt(RealmRng.draw_f01(1, eid, RealmRng.STREAM_TRV_WEATHER, i, 1))
+		var big := lerpf(44.0, 16.0, r)
+		var y := (RealmRng.draw_f01(1, eid, RealmRng.STREAM_TRV_WEATHER, i, 2) - 0.5) * 30.0 * (1.0 - r * 0.7)
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(big, big * 0.4, big)), Vector3(cos(a) * r * SIZE_M.x, y, sin(a) * r * SIZE_M.y).snapped(Vector3(4.0, 4.0, 4.0))))
+	_mm = MultiMeshInstance3D.new()
+	_mm.multimesh = mm
+	_mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_mm)
+
+
+func _process(dt: float) -> void:
+	if _mm == null:
+		return
+	shown = move_toward(shown, 0.0 if state == "" else 1.0, dt / FADE_S)
+	_mm.visible = shown > 0.0
+	_mat.albedo_color.a = shown * float((LOOK.get(state, LOOK["rain"]) as Array)[3]) if state != "" else minf(_mat.albedo_color.a, shown)

@@ -261,7 +261,7 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 		for q in int(ceil(len / 1.0)):
 			var t := float(q) / ceilf(len)
 			var rp := RACE[k].lerp(RACE[k + 1], t)
-			if k > 4 and landscape.sample_height(rp.x, rp.y) < wl - 0.9:
+			if (k > 4 or landscape.land_rev >= F.RACE_REV) and landscape.sample_height(rp.x, rp.y) < wl - 0.9:
 				continue                                  # the pond is deeper here already
 			extra_pads.append([rp, maxf(lerpf(RACE_HALF[k], RACE_HALF[k + 1], t) - 0.45, 0.3), -1, wl - 1.0, Vector2.ZERO, 2.8 if k < 5 else 1.7])
 	# The road's own bed round the bend, level from verge to verge, or to the quay where that stands nearer: the river's bank, the pads
@@ -442,6 +442,7 @@ const MOVED_GROUND: Dictionary[int, Dictionary] = {
 		Vector2i(-16, 128): "03d50cde6: the same, and the stair under the arch (-2.25 to 0 m)",
 	},
 	2: {},                               # the natural slopes: a journey begun before them keeps its cells (ValleySession.home_land_rev)
+	3: {},                               # the mill race no longer cut into the pond's own bed: the same
 }
 const BARROW_STAIR_REV := 1            # the number the stair in the barrow's mouth came with
 

@@ -78,7 +78,7 @@ static func read(session: Object, slot: int, place: Dictionary, clock: Dictionar
 	if ws is Object and ws != null and (ws as Object).has_method(&"get_snapshot"):
 		var snap: Dictionary = (ws as Object).call(&"get_snapshot")
 		season = String(snap.get("season", "")).to_lower()
-		weather = String(snap.get("weather_state", "")).to_lower()
+		weather = WeatherActs.state(ws)
 	if season == "":
 		season = season_of_tick(tick)
 	ctx["season"] = season
