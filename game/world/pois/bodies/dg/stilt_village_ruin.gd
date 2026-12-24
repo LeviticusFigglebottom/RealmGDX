@@ -138,7 +138,7 @@ static func _hall(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, z: float, gone: 
 		g.box("timber", Vector3(x2 - 0.12, -0.36, -w * 0.5 - 0.4), Vector3(x2 + 0.12, -0.125, w * 0.5 + 0.6))
 		for z2: float in [-w * 0.5, -0.6, w * 0.5]:
 			g.box("timber", Vector3(x2 - 0.14, FOOT - DECK, z2 - 0.14), Vector3(x2 + 0.14, -0.125, z2 + 0.14))
-	var hv := 2.3
+	var hv := 2.25 + 0.25 * float(c.rint(0, 5))                # a hall is as high as its village was
 	D.wall(f, Vector3(-w * 0.5, 0.0, -d * 0.5), Vector3(w * 0.5, 0.0, -d * 0.5), hv, [[4.6, 5.5, 1.0, 1.8]], gone * 0.35)
 	D.wall(f, Vector3(-w * 0.5, 0.0, d * 0.5), Vector3(w * 0.5, 0.0, d * 0.5), hv, [[4.6, 5.5, 1.0, 1.8]], gone * 0.35)
 	D.wall(f, Vector3(w * 0.5, 0.0, -d * 0.5), Vector3(w * 0.5, 0.0, d * 0.5), hv, [[d * 0.5 - 0.75, d * 0.5 + 0.75, 0.0, 2.1]], gone * 0.2)
@@ -208,7 +208,7 @@ static func _watch(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, side: float, go
 		f.box("timber", Vector3(s3 - 0.06, up + 0.8, -1.35), Vector3(s3 + 0.06, up + 0.95, 1.3))
 	f.box("timber", Vector3(-1.35, up + 0.8, -1.41), Vector3(1.35, up + 0.95, -1.29))
 	if gone < 0.7:
-		D.gable_roof(o, 2.9, 2.8, up + 2.2, gone * 0.5, 0.4)
+		D.gable_roof(f, 2.9, 2.8, up + 2.2, gone * 0.5, 0.4, Callable(), true)
 	else:
 		o.bar("timber", Vector3(-1.35, up + 2.2, -1.35), Vector3(1.6, up + 2.5, -1.35), 0.14)
 	c.hook("act:view", Vector3(x, 0.0, foot + 0.4), PI)

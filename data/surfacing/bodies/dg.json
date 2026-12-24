@@ -45,14 +45,14 @@
    "people": [{"hook": "person:lookout", "look": {"role": "bandit"}, "does": "idle_look", "hours": [17.0, 23.0], "states": ["intact", "occupied", "ruined"]}]
   },
   "shipwreck": {
-   "half": [15.0, 12.5], "height": 12.0, "lay": "level", "ground": "shore", "deep": 2.0, "passes": [],
+   "half": [15.0, 12.5], "height": 12.0, "lay": "open", "ground": "shore", "deep": 2.0, "passes": [],
    "spot": [0.0, 9.0], "seen": 420.0,
    "people": [
     {"hook": "person:salvager", "look": {"role": "fisher", "sex": "m"}, "does": "idle_look", "hours": [6.0, 20.0], "states": ["occupied"]}
    ]
   },
   "drowned_village": {
-   "half": [15.0, 15.5], "height": 14.75, "lay": "level", "ground": "shallow", "deep": 2.5, "passes": [],
+   "half": [15.0, 15.5], "height": 14.75, "lay": "open", "ground": "shallow", "deep": 2.5, "passes": [],
    "spot": [0.0, 12.5], "seen": 600.0,
    "people": [
     {"hook": "person:fisher", "look": {"role": "fisher", "sex": "f"}, "does": "idle_look", "hours": [5.0, 21.0], "states": ["occupied"]}
@@ -75,18 +75,18 @@
    "spot": [0.0, 8.0], "seen": 420.0
   },
   "stilt_village_ruin": {
-   "half": [14.5, 14.5], "height": 10.0, "lay": "level", "ground": "shallow", "deep": 1.5, "passes": [],
+   "half": [14.5, 14.5], "height": 11.75, "lay": "open", "ground": "shallow", "deep": 1.5, "passes": [],
    "spot": [0.0, 11.5], "seen": 420.0,
    "people": [
     {"hook": "person:fisher", "look": {"role": "fisher", "sex": "m"}, "does": "idle_look", "hours": [5.0, 21.0], "states": ["occupied"]}
    ]
   },
   "sand_swallowed_caravan": {
-   "half": [14.0, 12.0], "height": 7.0, "lay": "level", "ground": "open", "passes": [],
+   "half": [14.0, 12.0], "height": 8.5, "lay": "level", "ground": "open", "passes": [],
    "spot": [0.0, 8.5], "seen": 300.0
   },
   "smugglers_cove": {
-   "half": [12.0, 13.0], "height": 14.0, "lay": "level", "ground": "shore", "deep": 2.0, "passes": [],
+   "half": [12.0, 13.0], "height": 14.0, "lay": "open", "ground": "shore", "deep": 2.0, "passes": [],
    "spot": [0.0, 10.0], "seen": 320.0, "found": 50.0,
    "people": [
     {"hook": "person:leader", "look": {"role": "guard", "gear_kit": "outlaw", "sex": "f"}, "does": "idle_look", "hours": [0.0, 24.0]},
@@ -94,7 +94,7 @@
    ]
   },
   "wreckers_light": {
-   "half": [11.0, 11.0], "height": 14.5, "lay": "level", "ground": "headland", "deep": 2.0, "passes": [],
+   "half": [11.0, 11.0], "height": 14.5, "lay": "open", "ground": "headland", "deep": 2.0, "passes": [],
    "spot": [0.0, 7.5], "seen": 500.0,
    "people": [
     {"hook": "person:wrecker", "look": {"role": "fisher", "sex": "m"}, "does": "idle_look", "hours": [16.0, 8.0]}

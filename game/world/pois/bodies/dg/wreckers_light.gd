@@ -21,7 +21,7 @@ static func plan(spec: Dictionary) -> Dictionary:
 	var rock := 0.75 + 0.25 * floorf(float(u.call(2)) * 5.0)
 	return {"side": side, "rock": rock, "high": lerpf(7.6, 10.6, float(u.call(3))), "rake": lerpf(0.02, 0.07, float(u.call(4))), "x": side * lerpf(-1.4, 2.6, float(u.call(5))), "z": -3.6,
 		"hut": int(float(u.call(6)) * 2.999), "hut_z": lerpf(0.9, 4.2, float(u.call(7))), "hut_w": lerpf(3.4, 5.0, float(u.call(8))), "hut_d": lerpf(3.2, 4.4, float(u.call(9))),
-		"broad": lerpf(6.4, 10.4, float(u.call(10))), "edge": lerpf(-1.9, 0.5, float(u.call(11))), "tilt": lerpf(-0.9, 0.9, float(u.call(12)))}
+		"broad": lerpf(4.6, 10.4, float(u.call(10))), "edge": lerpf(-2.6, 0.6, float(u.call(11))), "tilt": lerpf(-0.9, 0.9, float(u.call(12)))}
 
 
 static func _down(spec: Dictionary) -> bool:
@@ -233,7 +233,9 @@ static func _hut_top(c: PoiCanvas, _e: PoiCanvas, f: D.Frame, how: int, w: float
 ## Sea chests in a row, of nine sorts of paint: every one had a sailor's name in it.
 static func _chests(c: PoiCanvas, e: PoiCanvas, p: Dictionary, raided: bool) -> void:
 	var side: float = p["side"]
-	var f := D.Frame.new(c, Vector3(side * 4.4, 0.0, 1.9))
+	var cx := side * c.rrange(4.0, 6.6)
+	var cz := c.rrange(1.4, 3.6)
+	var f := D.Frame.new(c, Vector3(cx, 0.0, cz))
 	D.chest(f, Vector3(-side * 0.9, 0.0, 0.0), raided)
 	var o := D.Frame.new(e, f.at)
 	for q in 3:
@@ -246,20 +248,21 @@ static func _chests(c: PoiCanvas, e: PoiCanvas, p: Dictionary, raided: bool) -> 
 			o.box("timber", Vector3(x - 0.44, 0.5, -0.32), Vector3(x + 0.44, 0.63, 0.32))
 	# Coiled rope, blocks, a compass box: what sells inland.
 	for q2 in 3:
-		e.ring("rope", e.vi(side * (4.2 + 1.2 * float(q2))), e.vk(0.7), 3.2, 1.6, e.gy, e.gy + 2 + q2)
-	c.hook("act:raid", Vector3(side * 3.5, 0.0, 3.1), PI)
-	c.take(side * 4.9, 1.7, 1.9, 1.2)
+		e.ring("rope", e.vi(cx + side * (-0.2 + 1.2 * float(q2))), e.vk(cz - 1.2), 3.2, 1.6, e.gy, e.gy + 2 + q2)
+	c.hook("act:raid", Vector3(cx - side * 0.9, 0.0, cz + 1.2), PI)
+	c.take(cx + side * 0.5, cz - 0.2, 1.9, 1.2)
 
 
 ## The figureheads, set in the ground in a row beside the path, looking inland.
 static func _figures(c: PoiCanvas, e: PoiCanvas, p: Dictionary, gone: float) -> void:
 	var side: float = p["side"]
-	var n := c.rint(3, 6)
+	var n := c.rint(3, 7)
 	for q in n:
-		var x := side * (2.6 + 1.35 * float(q))
-		var z := 6.6 - 0.12 * float(q * q) + 1.4 * c.h(3, 5) * (1.0 if q > 0 else 0.0)
-		if absf(x) > c.half.x - 1.0:
-			break
+		# In a row, or in an arc, or straggling towards the sea, as they were brought.
+		var x := side * (2.6 + 0.9 * c.h(9, 1) + (1.15 + 0.6 * c.h(9, 2)) * float(q))
+		var z := 6.4 + 1.6 * c.h(9, 3) + float(q) * lerpf(-0.75, 0.45, c.h(9, 4))
+		if absf(x) > c.half.x - 1.0 or not c.is_free(x, z, 0.4, 0.4):
+			continue
 		var f := D.Frame.new(c, Vector3(x, 0.0, z), Basis(Vector3.RIGHT, 0.12 + 0.05 * float(q % 3)))
 		var o := D.Frame.new(e, f.at, f.b)
 		var robe: String = ["cloth", "door", "bone", "canvas", "timber", "gold"][(q + c.seed_v) % 6]
@@ -327,8 +330,8 @@ static func _path(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, p: Dictionary) -
 	var side: float = p["side"]
 	D.tread(c, spec, 0.0, 0.6, 10.9, 1.4)
 	# The first rock, which hides a man from the hut.
-	var bx := -side * 2.7
-	c.blob("rubble", Vector3(c.vi(bx), float(c.gy), c.vk(7.9)), Vector3(8.0, 12.0, 6.0), 0.12)
+	var bx := -side * c.rrange(2.7, 3.4)
+	c.blob("rubble", Vector3(c.vi(bx), float(c.gy), c.vk(7.9)), Vector3(c.rrange(6.0, 10.0), c.rrange(8.0, 17.0), 6.0), 0.12)
 	if D.used(spec, "scout"):
 		for q in 5:
 			D.box(c, "bone", bx - 0.4 + 0.18 * float(q), 0.0, 9.0, bx - 0.3 + 0.18 * float(q), 0.3, 9.13)

@@ -42,6 +42,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	c.take(nose.at.x, nose.at.z, 1.8, 2.0)
 	# The rag somebody tied to its pole, to be found by. It worked, a year too late.
 	var tip := nose.w(Vector3(0.0, 0.6, 4.5))
+	_pole(e, nose)
 	D.sway(spec, "rag", tip, Vector3.UP, Vector2(1.9, 1.0), 0.4, 1.4, 0.45, 0.5, func(pc: PoiCanvas) -> void:
 		D.rag(pc, "cloth", Vector3.ZERO, Vector3(1.6, -0.1, 0.1), 0.95, 0.5))
 	_chests(c, e, spec, lead, side, deep)
@@ -50,6 +51,12 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	_board(c, spec, side)
 	_dunes(c, e, spec, side, deep)
 	D.settle(c, e, gone, {}, false)
+
+
+## Its pole, that stands up like a gallows.
+static func _pole(e: PoiCanvas, f: D.Frame) -> void:
+	var o := D.Frame.new(e, f.at, f.b)
+	o.bar("timber", Vector3(0.0, 0.6, 1.6), Vector3(0.0, 0.6, 4.7), 0.2)
 
 
 ## The two dunes: long backs, steep lee sides to the trough, horns that close on it at the far end.
@@ -86,7 +93,7 @@ static func _dunes(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, side: float, de
 	c.hook("act:view", Vector3(side * 5.0, 0.0, vz), side * PI * 0.5)
 	for q in 6:
 		var px := vx - side * 0.8 + side * 0.32 * float(q)
-		D.box(e, "stain", px - 0.1, float(c.ground_m(px, vz) - c.gy) * D.S, vz - 0.12 + 0.24 * float(q % 2), px + 0.1, float(c.ground_m(px, vz) - c.gy) * D.S + 0.1, vz + 0.12 + 0.24 * float(q % 2))
+		D.box(e, "stain", px - 0.1, float(c.ground_m(px, vz) - c.gy) * D.S - 0.25, vz - 0.12 + 0.24 * float(q % 2), px + 0.1, float(c.ground_m(px, vz) - c.gy) * D.S + 0.1, vz + 0.12 + 0.24 * float(q % 2))
 	if D.used(spec, "view"):
 		var y := float(c.ground_m(side * 8.0, vz) - c.gy) * D.S
 		D.box(c, "timber", side * 8.0 - 0.06, y - 0.3, vz - 0.06, side * 8.0 + 0.06, y + 1.7, vz + 0.06)
@@ -110,7 +117,7 @@ static func _wagon(f: D.Frame, e: PoiCanvas, ln: float, w: float, tilt: bool, go
 			if c.r01() < gone * 0.3:
 				continue
 			_wheel(o, Vector3(s2 * (hw + 0.24), 0.56, z), 0.66)
-	o.bar("timber", Vector3(0.0, 0.55, hl), Vector3(0.0, 0.6, hl + 2.3), 0.16)
+	o.bar("timber", Vector3(0.0, 0.55, hl - 0.7), Vector3(0.0, 0.6, hl + 2.3), 0.16)
 	o.bar("timber", Vector3(-0.5, 0.6, hl + 2.2), Vector3(0.5, 0.6, hl + 2.2), 0.13)
 	if not tilt:
 		return

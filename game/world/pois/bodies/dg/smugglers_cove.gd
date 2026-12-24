@@ -19,9 +19,9 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var gone := D.wear(c, spec)
 	var e := D.dress(c, spec)
 	var side := 1.0 if c.r01() < 0.5 else -1.0
-	var high := c.rrange(4.7, 7.6)
+	var high := c.rrange(4.7, 7.2)
 	var crest := side * c.rrange(-3.4, 4.2)
-	var broad := c.rrange(7.6, 10.6)
+	var broad := c.rrange(7.2, 9.8)
 	var brow := c.rrange(3.9, 5.7)
 	var stack := Vector3(side * c.rrange(7.4, 9.8) * (1.0 if c.r01() < 0.5 else -1.0), c.rrange(1.6, 5.6), c.rrange(-7.5, 1.5))
 	var hall := 3.4                     # the roof of the room over its floor
@@ -56,6 +56,7 @@ static func _room(c: PoiCanvas, hall: float) -> void:
 	for k in range(c.vk(-c.half.y + 0.6), c.vk(1.2)):
 		var z := (float(k - c.cz) + 0.5) * D.S
 		var wide := 4.4 + 0.35 * sin(z * 1.3) - maxf(z + 0.4, 0.0) * 1.4 - (0.0 if z > -6.0 else 1.1)
+		wide = snappedf(wide, 0.25)
 		for i in range(c.vi(-wide), c.vi(wide)):
 			var u := absf((float(i - c.cx) + 0.5) * D.S) / wide
 			var hv := hall * sqrt(maxf(1.0 - pow(u, 2.6), 0.0)) * (0.92 + 0.14 * sin(z * 0.9))
@@ -70,7 +71,7 @@ static func _cleft(c: PoiCanvas, e: PoiCanvas, side: float, gone: float) -> void
 		var z := (float(k - c.cz) + 0.5) * D.S
 		var tall := int(26.0 + 5.0 * sin(z * 1.4))
 		for y in tall:
-			var half := (1.15 + 0.35 * clampf((3.4 - z) / 2.4, 0.0, 1.0)) * (1.0 - pow(float(y) / float(tall), 3.0)) + 0.1 * sin(z * 2.0)
+			var half := (1.15 + 0.35 * clampf((3.4 - z) / 2.4, 0.0, 1.0)) * (1.0 - pow(float(y) / float(tall), 3.0)) + 0.125 * floorf(sin(z * 1.1) + 0.5)
 			var lean := side * 0.125 * float(y / 10)
 			c.clear(c.vi(lean - half), c.gy + y, k, c.vi(lean + half) - 1, c.gy + y, k)
 	var z1 := 4.6

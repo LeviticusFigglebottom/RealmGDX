@@ -718,13 +718,14 @@ static func lean_to(f: Frame, w: float, d: float, hv: float, skin_role: String, 
 static func tread(c: PoiCanvas, spec: Dictionary, x: float, z0: float, z1: float, hw: float) -> void:
 	for k in range(c.vk(z0), c.vk(z1)):
 		var zz := (float(k - c.cz) + 0.5) * S
-		if zz > z1 - 3.0 and PoiBody.land_at(spec, x, zz) < -0.15:
+		var open := String(PoiBody.row(String(spec["kind"])).get("lay", "level")) == "open"
+		if not open and zz > z1 - 3.0 and PoiBody.land_at(spec, x, zz) < -0.15:
 			break                                   # here the bank begins
 		for i in range(c.vi(x - hw), c.vi(x + hw)):
 			var u := absf((float(i - c.cx) + 0.5) * S - x) / hw
 			var ends := maxf(1.0 - (zz - z0) / 1.2, 0.0) + maxf(1.0 - (z1 - zz) / 1.6, 0.0)
 			if u * u * 0.9 + ends * 0.7 + (VoxelVolume.value_noise(float(i) / 5.0, float(k) / 7.0, c.seed_v + 13) - 0.5) * 1.1 < 0.62 and c.vol.get_voxel(i, c.gy, k) == 0:
-				c.vol.fill_column(i, k, 1, c.gy - 1, c.shade("path", i / 5, k / 5))
+				c.vol.fill_column(i, k, 1, (c.ground_at(i, k) if open else c.gy) - 1, c.shade("path", i / 5, k / 5))
 
 
 ## A flat spread with uneven edges, a voxel thick: trodden ground, mud, ash.
@@ -891,6 +892,7 @@ static func dress(c: PoiCanvas, spec: Dictionary) -> PoiCanvas:
 	var wide := Vector2(float(c.sx - PoiCanvas.BORDER * 2 - 8), float(c.sz - PoiCanvas.BORDER * 2 - 8)) * S * 0.5
 	var e := PoiCanvas.new(c.style, wide, float(c.sy - 4 - c.gy) * S, float(c.gy) * S, c.seed_v, c.state, c.gore)
 	e._salt = 7000
+	c.set_meta(&"land", c.stand.duplicate())
 	e.half = c.half
 	e.stand = c.stand
 	e.taken = c.taken
@@ -936,6 +938,28 @@ static func part_draw(id: String, c: PoiCanvas, spec: Dictionary) -> void:
 			(m["strokes"] as Callable).call(c)
 
 
+## On open ground (a shore, a shallow) what stands at its floor's level goes on down to the land or the bed by itself: a hull
+## does not end at the water's face, nor a rock.
+static func _down_to_land(c: PoiCanvas) -> void:
+	var land: PackedInt32Array = c.get_meta(&"land", PackedInt32Array())
+	if land.size() != c.sx * c.sz:
+		return
+	for k in range(PoiCanvas.BORDER, c.sz - PoiCanvas.BORDER):
+		for i in range(PoiCanvas.BORDER, c.sx - PoiCanvas.BORDER):
+			var l := land[i + k * c.sx]
+			if l >= c.gy:
+				continue
+			var y := c.gy if c.vol.get_voxel(i, c.gy, k) != 0 else c.gy - 1
+			var v := c.vol.get_voxel(i, y, k)
+			if v == 0:
+				continue
+			while y > 1 and c.vol.get_voxel(i, y - 1, k) != 0:
+				y -= 1
+			var to := maxi(l - 4, 1)
+			if y > to:
+				c.vol.fill_column(i, k, to, y - 1, v)
+
+
 ## The last thing a body does: what of it holds by nothing falls, first of the body, then of its dress - a shroud whose mast
 ## is gone, a plank that hung on a rib. Dress is carried by the body, by the ground, and where the place has water (its
 ## script's WATER) by that. `gone`: how far the land's weather has it.
@@ -943,6 +967,7 @@ static func settle(c: PoiCanvas, e: PoiCanvas, gone: float, water := {}, weather
 	if weathered:
 		weather(c, gone)
 		weather(e, gone)
+	_down_to_land(c)
 	c.sweep_floaters()
 	var a := c.vol.get_data()
 	var b := e.vol.get_data()
