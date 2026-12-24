@@ -393,6 +393,14 @@ vec3 bare_skin(vec3 alb, vec3 wp, vec2 v, int mat, float px, float fade, float w
 		alb = mix(alb, alb * vec3(0.84, 0.91, 1.0), w * (0.5 - 0.5 * r.x));
 		lean += r.y * 0.10 * w;
 		alb = mix(alb, alb * vec3(0.88, 0.93, 1.0), white * smoothstep(0.35, 0.75, vnoise(wp.xz * 0.024 + 7.0)) * 0.6);
+		// The long swells of a snowfield, some fifteen metres from crest to crest: without them a white slope at noon had no shape at all.
+		float broad = white * (1.0 - smoothstep(0.8, 4.0, px));
+		if (broad > 0.01) {
+			vec2 q = wp.xz * vec2(0.15, 0.12) + 50.0;
+			float swell = snow_lie(q);
+			alb = mix(alb, alb * vec3(0.58, 0.72, 0.93), broad * smoothstep(0.62, 0.34, swell) * 0.7);
+			lean += (snow_lie(q + WIND * 0.2) - swell) * 1.8 * broad;
+		}
 		// It lies in humps and hollows: the hollows hold the sky's blue, the side toward the light is lit, and the crust has a grain.
 		float close = white * (1.0 - smoothstep(0.08, 0.4, px));
 		if (close > 0.01) {
