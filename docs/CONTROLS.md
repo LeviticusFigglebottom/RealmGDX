@@ -76,6 +76,7 @@ still load: `InputBinder.load_slot`, `[meta] pad_layout`).
 | RB + L3 | Rest and wait |
 | RB + R3 | First or third person |
 | RB + right stick ↑ / ↓ | Camera closer / farther |
+| RB + Menu | Photo mode |
 
 ### View layer: pages and saving
 

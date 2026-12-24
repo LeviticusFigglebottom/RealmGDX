@@ -15,6 +15,7 @@ extends SceneTree
 ##        rule names (war, unrest, want) change nothing
 ##   TA4  town_acts data is sound: reasons are TownPressure tokens, zones, activities and anchors exist
 ##   TA6  every activity a rule moves people into has ambient lines of its own (data/ai/ambient_barks.json)
+##   TA7  hard times never empty the market: one keeper minds a stall (a first morning's errand is bought there)
 ##   TA5  planted faults: the town weights zeroed (store), the shares zeroed (table) and a rule naming an unknown
 ##        activity are each caught by the same judges
 ## Prints the measured shifts (the note for docs/WORLD_VITALITY.md).
@@ -29,17 +30,19 @@ const STEP_MIN := 10
 const ROWS := {
 	"siege": {"besieged": true},
 	"famine": {"famine": true},
+	"plague": {"plague": true},
 	"fire": {"fire": true},
 	"ruins": {"ruined": 2},
 	"hunger": {"food_security": 0.3},
 	"plenty": {"prosperity": 0.9},
 }
-const ORDER := ["siege", "famine", "fire", "ruins", "hunger", "plenty"]
-const TOKENS := ["siege", "famine", "fire", "ruins", "war", "hunger", "unrest", "want", "plenty"]
+const ORDER := ["siege", "famine", "plague", "fire", "ruins", "hunger", "plenty"]
+const TOKENS := ["siege", "famine", "plague", "fire", "ruins", "war", "hunger", "unrest", "want", "plenty"]
 ## Reason tokens the valley adds to TownPressure's (not loosened: each is a real token with its own source).
 ## ValleySiegeLook.SHUT_TOKEN: lane N item 26, while a siege shuts the market (the keepers stay in).
 ## weather_wet, weather_hard: cloud WE, the sky's own tokens (ResidentScheduleTable.sky_turned, set by WeWeatherLife).
-const VALLEY_TOKENS := [ValleySiegeLook.SHUT_TOKEN, "weather_wet", "weather_hard"]
+## sick, sick_in: cloud WE, one person's own (ResidentScheduleTable.sick, lent by ValleySickness).
+const VALLEY_TOKENS := [ValleySiegeLook.SHUT_TOKEN, "weather_wet", "weather_hard", ResidentScheduleTable.SICK, ResidentScheduleTable.SICK_IN]
 
 var u: Object
 
@@ -57,7 +60,29 @@ func _go() -> void:
 		u.check(reasons[r] == [r], "TownPressure names %s for its row" % r, str(reasons[r]))
 	_store_part(reasons)
 	_table_part(reasons)
+	var none := _empty_markets(true)
+	u.check(none.is_empty(), "TA7: in forty worlds, through siege, famine, fire and hunger, somebody minds a stall from eight to four", str(none))
+	var planted := _empty_markets(false)
+	u.check(not planted.is_empty(), "TA7: planted fault (nobody is kept back) is caught", str(planted.slice(0, 6)))
 	quit(u.finish())
+
+
+## "seed reason hour" where nobody stands behind any counter (`kept`: with the rules' `not_keys`, or without them).
+func _empty_markets(kept: bool) -> Array:
+	var bad: Array = []
+	for sd in range(1, 41):
+		var t := ResidentScheduleTable.new(sd, true)
+		if not kept:
+			t.set(&"_town_rules", (t.get(&"_town_rules") as Array).map(func(r: Dictionary) -> Dictionary:
+				var c := r.duplicate()
+				c.erase("not_keys")
+				return c))
+		for why: String in ["siege", "famine", "fire", "hunger"]:
+			t.town_reasons = [why]
+			for m in range(8 * 60, 16 * 60, 60):
+				if not (t.get(&"people") as Array).any(func(p: Dictionary) -> bool: return String((t.at_person(p, m, false) as Dictionary).get("activity", "")) == "stall_front"):
+					bad.append("%d %s %02d:00" % [sd, why, m / 60])
+	return bad
 
 
 # ------------------------------------------------------------------ the store (inn-evening scoring)
@@ -126,6 +151,11 @@ static func _judge_store(reason: String, calm: Dictionary, run: Dictionary) -> A
 				bad.append("home +%.1f pts < 8" % d_home)
 			if d_flagon > -8.0:
 				bad.append("Flagon %.1f pts > -8" % d_flagon)
+		"plague":
+			if d_home < 5.0:
+				bad.append("home +%.1f pts < 5" % d_home)
+			if d_flagon > -5.0:
+				bad.append("Flagon %.1f pts > -5" % d_flagon)
 		"fire":
 			if d_home < 6.0:
 				bad.append("away (at the fire) +%.1f pts < 6" % d_home)
@@ -221,6 +251,11 @@ static func _judge_table(reason: String, calm: Dictionary, run: Dictionary) -> A
 		"siege":
 			if _min(run, "zone", "market") * 10 > _min(calm, "zone", "market") * 6:
 				bad.append("market %d of %d min: not thinned below 60%%" % [_min(run, "zone", "market"), _min(calm, "zone", "market")])
+			if _min(run, "act", "at_home") < _min(calm, "act", "at_home") + 600:
+				bad.append("at home +%d min < 600" % (_min(run, "act", "at_home") - _min(calm, "act", "at_home")))
+		"plague":
+			if _min(run, "act", "stall_front") > _min(calm, "act", "stall_front") - 300 or _min(run, "act", "stall_front") < 600:
+				bad.append("stall_front %d min of %d" % [_min(run, "act", "stall_front"), _min(calm, "act", "stall_front")])
 			if _min(run, "act", "at_home") < _min(calm, "act", "at_home") + 600:
 				bad.append("at home +%d min < 600" % (_min(run, "act", "at_home") - _min(calm, "act", "at_home")))
 		"fire":

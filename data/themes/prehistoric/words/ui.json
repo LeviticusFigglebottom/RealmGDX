@@ -1,0 +1,10 @@
+{
+ "format": "realm-theme-ui/1",
+ "schema_version": 1,
+ "theme": "prehistoric",
+ "doc": "Interface sentences this theme says in its own words, by the keys of game/ui/strings/en_ui.json (ThemeWording.ui).",
+ "strings": {
+  "ui.journal.empty_active": "Nothing is asked of you just now. Ask Nira at the bone lodge, or listen at the long hearth.",
+  "hud.goal.free": "The day is yours: work for Nira or Ukko, trade at the ring, hear Kael at the totems."
+ }
+}

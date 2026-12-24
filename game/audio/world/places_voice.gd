@@ -164,7 +164,7 @@ func _consider(f: SoundFacts) -> void:
 		on[l.layer] = true
 	_wants.clear()
 	for key: String in _own:
-		var g := rule.layer_level(key, x, f.season, f.weather, under)
+		var g := rule.layer_level(key, x, f.season, f.weather, under) * rule.turn_of(place, key, f.season, x)
 		var whole := g * float((_own[key] as Array)[0])
 		if whole >= (floor_ * STAY if on.has(key) else floor_):
 			_wants[key] = g

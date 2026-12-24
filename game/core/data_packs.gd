@@ -16,6 +16,7 @@ extends RefCounted
 ## The pack set is read once, on first use (or after `configure` / `reset`). Loaders cache what they read, so
 ## switching packs in a running game needs a restart.
 
+const _Refs := preload("res://core/packs/data_pack_refs.gd")
 const CORE := "core"
 const DEFAULT_MODS_DIR := "user://mods"
 const DEFAULT_THEME := "fantasy"  # theme-lint: ok (default theme id; equal to registries.json theme.default, tested)
@@ -52,6 +53,7 @@ static func configure(opts: Dictionary) -> void:
 	_cfg = opts.duplicate(true)
 	_ready = false
 	_mutex.unlock()
+	DataRoot.forget_shared()
 
 
 ## Forgets `configure` and re-reads everything on next use.
@@ -60,6 +62,7 @@ static func reset() -> void:
 	_cfg = {}
 	_ready = false
 	_mutex.unlock()
+	DataRoot.forget_shared()
 
 
 ## The theme whose documents `theme_rel` answers with and whose overrides/ tree is the theme layer. The caller
@@ -70,6 +73,7 @@ static func set_active_theme(theme_id: String) -> void:
 		_cfg["theme"] = theme_id
 		_ready = false
 	_mutex.unlock()
+	DataRoot.forget_shared()
 
 
 static func active_theme() -> String:
@@ -302,6 +306,12 @@ static func _add_packs(dirs: Array) -> void:
 			continue
 		var layer := _new_layer("pack", "pack:" + info.id, info.priority, info.version)
 		layer["files"] = info.files.duplicate()
+		layer["themes"] = info.themes.duplicate()
+		layer["title"] = info.title if info.title != "" else info.id
+		for rel_a: Variant in info.files:
+			if _spec.is_add_only(String(rel_a)) and FileAccess.file_exists(DataRoot.path(String(rel_a))):
+				(layer["files"] as Dictionary).erase(rel_a)
+				_setup.add("reject", String(layer["id"]), String(rel_a), "", "", "", DataPackMerge.ADD_ONLY_REASON)
 		# A file the game ships is never removed. Decided here, once, so that folder lists, `has_overlay` and
 		# the fingerprint all agree with what `load_json` answers.
 		for rel_v: Variant in info.remove_files:
@@ -447,7 +457,48 @@ static func _resolve(rel: String, rep: DataPackMerge.Report) -> Variant:
 		if ctx.took_file:
 			owner = lid
 			gone = ""
+	if not owners.is_empty() or owner.begins_with("pack:"):
+		_Refs.refuse_unknown(doc, rel, owners, owner, _spec, _quiet, rep)
 	return doc
+
+
+## The merged document at `rel` for a rule that only asks what it holds (called inside a merge: no lock of its own).
+static func _quiet(rel: String) -> Variant:
+	return _resolve(rel, DataPackMerge.Report.new(_setup.limit)) if has_overlay(rel) else DataRoot.load_core_json(rel)
+
+
+## The packs this start wanted and could not use, or not whole: their names ([] when all went well, or no pack is on).
+static func refused() -> Array[String]:
+	_ensure()
+	var out: Array[String] = []
+	if _setup.events.is_empty() and _layers.is_empty():
+		return out
+	for e: Dictionary in report()["events"]:
+		var lid := String(e["layer"])
+		if String(e["severity"]) != "error" or lid.begins_with("theme:"):
+			continue
+		var id := lid.trim_prefix("pack:")
+		var m: Variant = DataPackScan.read_json_file(mods_dir().path_join(id).path_join("pack.json"), 65536, 8)["value"] if lid != "mods" else null
+		var nm := String((m as Dictionary).get("name", id)).left(80) if m is Dictionary and (m as Dictionary).get("name") is String else id
+		if lid == "mods":      # a folder the list names and nobody has: its id stands in the reason
+			nm = String(e["reason"]).get_slice("'", 1) if String(e["reason"]).contains("'") else id
+		if not out.has(DataPackMerge.plain(nm)):
+			out.append(DataPackMerge.plain(nm))
+	return out
+
+
+## What of the pack at `files` ({path under data/: ...}) is met only in the wide country round the town, in words; "" when
+## nothing is, or when this game has that country on.
+static func wide_country(files: Dictionary) -> String:
+	_ensure()
+	if DataRoot.country_on() or not is_instance_valid(_spec):
+		return ""
+	var rule: Dictionary = _spec.raw.get("wide_country", {})
+	var kinds := PackedStringArray()
+	for row: Dictionary in rule.get("kinds", []):
+		if files.keys().any(func(f: Variant) -> bool: return DataPackSpec.match_path(String(row["match"]), String(f))):
+			kinds.append(String(row["what"]))
+	return String(rule.get("words", "")).replace("{kinds}", ", ".join(kinds)) if not kinds.is_empty() else ""
 
 
 ## For a file no lower layer has, in a registry of many files (biomes/<id>.json): the shape of the core files of
@@ -523,6 +574,16 @@ static func touched() -> Array[String]:
 		out.append(String(rel))
 	out.sort()
 	return out
+
+
+## The topmost layer that holds the file at `rel`: {id, title, themes: the settings its pack is for, [] for all}; {} for none.
+static func layer_with(rel: String) -> Dictionary:
+	_ensure()
+	for i: int in range(_layers.size() - 1, -1, -1):
+		var layer := _layers[i] as Dictionary
+		if (layer["files"] as Dictionary).has(rel):
+			return {"id": String(layer["id"]), "title": String(layer.get("title", "")), "themes": (layer.get("themes", []) as Array).duplicate()}
+	return {}
 
 
 ## [{order, kind, id, priority, version, files}], core first.

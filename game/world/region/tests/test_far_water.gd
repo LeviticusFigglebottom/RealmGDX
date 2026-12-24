@@ -181,7 +181,6 @@ static func _cell_is(d: RegionDesign, r: Rect2, x: float, z: float) -> Array:
 static func _page(d: RegionDesign, p: Vector2i, arrays: Array) -> Array:
 	var r := RegionGrid.page_rect(p)
 	var n := int(RegionGrid.PAGE_M / STEP)
-	var C := RegionPager.FAR_CELL
 	var near := PackedByteArray()
 	var far := PackedByteArray()
 	near.resize(n * n)
@@ -208,10 +207,10 @@ static func _page(d: RegionDesign, p: Vector2i, arrays: Array) -> Array:
 	var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var t: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
 	var t2: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
-	var per := int(C / STEP)
 	for q in range(0, v.size(), 4):
 		if maxf(maxf(t2[q].x, t2[q + 1].x), maxf(t2[q + 2].x, t2[q + 3].x)) <= 0.0:
 			continue
+		var per := int(round((v[q + 1].x - v[q].x) / STEP))      # a cell, or a 2 m quad of one with water between its corners
 		var ci := int(round((v[q].x - r.position.x) / STEP))
 		var cj := int(round((v[q].z - r.position.y) / STEP))
 		for b in per:

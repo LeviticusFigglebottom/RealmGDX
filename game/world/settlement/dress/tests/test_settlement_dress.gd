@@ -122,8 +122,18 @@ func _run() -> void:
 	_ok(_caught(f, "blocks the door"), "planted: a prop on a door cell is named")
 	f = _design(1)
 	rec0 = f.settlement_recs[0]
+	var turned: Array = (rec0["buildings"] as Array).filter(func(x: Dictionary) -> bool: return x.has("dir") and minf(absf((x["dir"] as Vector2).x), absf((x["dir"] as Vector2).y)) > 0.1)
+	b0 = turned[0] if not turned.is_empty() else rec0["buildings"][0]
+	# a metre into its back wall, by the house's true outline
+	_first_prop(f, rec0)["pos"] = (b0["pos"] as Vector2) - SettlementDress._facing(b0) * (SettlementPlanner.own_half(b0).y - 1.0)
+	_ok(_caught(f, "stands in the house"), "planted: a prop in a house%s is named" % (" at an angle" if not turned.is_empty() else ""))
+	f = _design(1)
+	rec0 = f.settlement_recs[0]
 	b0 = rec0["buildings"][0]
-	_first_prop(f, rec0)["pos"] = (b0["door"] as Vector2) + SettlementDress._facing(b0) * 2.0
+	# (a house stands half a metre to four from its street: the prop goes as near before the door as is not yet "blocks the door")
+	var pr0 := _first_prop(f, rec0)
+	pr0["pos"] = (b0["door"] as Vector2) + SettlementDress._facing(b0) * (0.8 + maxf((pr0["half"] as Vector2).x, (pr0["half"] as Vector2).y))
+	pr0["half"] = Vector2.ONE * maxf((pr0["half"] as Vector2).x, (pr0["half"] as Vector2).y)
 	_ok(_caught(f, "door path"), "planted: a prop on a door path is named")
 	f = _design(1)
 	rec0 = f.settlement_recs[0]

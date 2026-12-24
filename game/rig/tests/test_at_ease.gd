@@ -206,12 +206,12 @@ func _run() -> void:
 
 ## A foe comes, and goes: he draws and puts away as he does in play. How far a hand goes in one tick, seen from his trunk.
 func _draws(a: RigActor, who: String) -> void:
-	# (what goes over the shoulder has a longer way, and its own mend)
-	if not a._sheathes() or a.weapon == null or RigActor.carried_in_hand(a.weapon) or ArmsWorn.on_back(a.weapon):
+	if not a._sheathes() or a.weapon == null or RigActor.carried_in_hand(a.weapon):
 		return
 	a.rests_arms = true
 	if _drop:
 		a.rig.hilt_tick = Vector2.ONE
+		a.anim.reach_plain = true
 	for st: String in ["stand", "run"]:
 		for foe: bool in [true, false]:
 			_state(a, st)
@@ -241,6 +241,8 @@ func _draws(a: RigActor, who: String) -> void:
 						most[b] = p.distance_to(was[b])
 						where[b] = "tick %d, reach %.2f" % [i, a.anim.reach_t]
 					if was.has(b) and OS.has_environment("DRAW_TRACE") and p.distance_to(was[b]) > 0.09:
+						print("      %s %s %s tick %d reach %.2f ready_w %.2f full %.2f: %s -> %s" % [st, foe, b, i, a.anim.reach_t, a.anim.ready_w, a.anim._full_w, was[b], p])
+					if was.has(b) and OS.has_environment("DRAW_TRACE") and p.distance_to(was[b]) > 0.11:
 						print("      %s %s %s tick %d reach %.2f ready_w %.2f full %.2f: %s -> %s" % [st, foe, b, i, a.anim.reach_t, a.anim.ready_w, a.anim._full_w, was[b], p])
 					was[b] = p
 			_ok("%s: %s, he %s: the arm by the hilt goes no faster than an arm does" % [who, st, "draws" if foe else "puts away"], lifts < LIFT_TICK, "%.2f rad in a tick" % lifts)

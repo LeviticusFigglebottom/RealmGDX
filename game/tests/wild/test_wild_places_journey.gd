@@ -8,9 +8,9 @@ extends SceneTree
 ##   WJ4  E opens its card (offer / pray / leave)
 ##   WJ5  the offering: the purse pays, the body heals, the blessing is the slot's, the shrine is tended, a rumour
 ##   WJ6  a second offering the same day is refused (once a day)
-##   WJ7  walking to Stag Hollow, E opens the hunting card (stalk / track / leave)
-##   WJ8  reading the sign, then a stalk: meat and a hide in the pack, one fewer deer on the ground
-##   WJ9  quick save; a second stalk changes the ground; quick load brings back the saved ground, the blessing,
+##   WJ7  walking to Stag Hollow, E reads the prints (the hunt itself: test_wild_hunt_journey)
+##   WJ8  at the millpond reeds the card: reading the sign, then a stalk: fowl in the pack, one fewer on the ground
+##   WJ9  quick save; snares are set; quick load brings back the saved ground without them, the blessing,
 ##        the tended shrine and the discovery
 ##   WJ10 the nests offer the roads their beasts (encounter_hooks) and hear back (on_encounter_outcome)
 ##   WJ11 at the wolf den: watch it, drive the pack off; the den's beasts leave the roads for days
@@ -109,28 +109,35 @@ func _run() -> void:
 	LJ.press_card(v, "leave")
 	await _frames(3)
 
-	# WJ7-WJ8: Stag Hollow.
+	# WJ7: Stag Hollow is hunted with bow and body (test_wild_hunt_journey): E reads the prints and opens no card.
 	var hollow := pl.pos_of(v, "stag_hollow")
 	await LJ.walk_to(self, v, hollow, 1.4)
 	await _frames(10)
 	await LJ.press(self, v, &"interact")
+	_gate("WJ7", LJ.card_ids(v).is_empty() and String(pl.last_outcome.get("choice", "")) == "track" and String(pl.last_outcome.get("text", "")) != "",
+		"E at Stag Hollow reads the prints, no card", "%s prompt %s" % [String(pl.last_outcome.get("text", "")), LJ.prompt(v)])
+
+	# WJ8: the millpond reeds, whose fowl have no body to hunt yet, keep their card.
+	const REEDS := "millpond_reeds"
+	await LJ.walk_to(self, v, pl.pos_of(v, REEDS), 1.4)
+	await _frames(10)
+	await LJ.press(self, v, &"interact")
 	ids = LJ.card_ids(v)
-	_gate("WJ7", "stalk" in ids and "track" in ids and "leave" in ids, "E at Stag Hollow opens the hunting card", "%s prompt %s" % [str(ids), LJ.prompt(v)])
-	var ns: Dictionary = store.nests.get("stag_hollow", {})
+	var ns: Dictionary = store.nests.get(REEDS, {})
 	var n0 := float(ns.get("n", 0.0))
-	var meat0 := _meat(v, "beast_meat")
+	var meat0 := _meat(v, "fowl")
 	LJ.press_card(v, "track")
 	await _frames(3)
 	var took := 0
 	var tries := 0
-	while took == 0 and tries < 1:
+	while took == 0 and tries < 2:
 		LJ.press_card(v, "stalk")
 		await _frames(3)
 		took = int(pl.last_outcome.get("taken", 0))
 		tries += 1
-	var n1 := float(store.nests["stag_hollow"]["n"])
-	_gate("WJ8", took == 1 and _meat(v, "beast_meat") == meat0 + 2 and _meat(v, "beast_hide") >= 1 and n1 < n0,
-		"a tracked stalk: meat and a hide in the pack, one fewer deer", "%s meat %d->%d n %.2f->%.2f" % [String(pl.last_outcome.get("text", "")), meat0, _meat(v, "beast_meat"), n0, n1])
+	var n1 := float(store.nests[REEDS]["n"])
+	_gate("WJ8", "stalk" in ids and "track" in ids and "snares" in ids and "leave" in ids and took == 1 and _meat(v, "fowl") == meat0 + 1 and n1 < n0,
+		"a tracked stalk on the card: fowl in the pack, one fewer", "%s %s fowl %d->%d n %.2f->%.2f" % [str(ids), String(pl.last_outcome.get("text", "")), meat0, _meat(v, "fowl"), n0, n1])
 
 	# WJ9: save, change, load.
 	LJ.press_card(v, "leave")
@@ -138,21 +145,21 @@ func _run() -> void:
 	await LJ.press(self, v, &"quick_save")
 	await _frames(3)
 	await LJ.press(self, v, &"interact")
-	LJ.press_card(v, "stalk")
+	LJ.press_card(v, "snares")
 	await _frames(3)
-	var hunts_mid: Array = (store.slot(slot)["hunts"] as Dictionary).get("stag_hollow", [-1, 0])
+	var set_mid := (store.slot(slot)["snares"] as Dictionary).has(REEDS)
 	LJ.press_card(v, "leave")
 	await _frames(3)
 	await LJ.press(self, v, &"quick_load")
 	await _frames(30)
 	store = WildPlacesStore.of(v.session)
 	pl = _places(v)
-	var hunts_back: Array = (store.slot(slot)["hunts"] as Dictionary).get("stag_hollow", [-1, 0])
-	_gate("WJ9", int(hunts_mid[1]) == 2 and int(hunts_back[1]) == 1 and absf(float(store.nests["stag_hollow"]["n"]) - n1) < 0.01
+	var hunts_back: Array = (store.slot(slot)["hunts"] as Dictionary).get(REEDS, [-1, 0])
+	_gate("WJ9", set_mid and not (store.slot(slot)["snares"] as Dictionary).has(REEDS) and int(hunts_back[1]) == tries and absf(float(store.nests[REEDS]["n"]) - n1) < 0.01
 		and int((store.slot(slot)["boons"] as Dictionary).get("wayfarers_grace", -1)) >= day and int(store.place(shrine_id).get("tended_until", -1)) > day
 		and pl.is_discovered(v, shrine_id),
 		"quick load brings back the ground, the blessing, the tended shrine, the discovery",
-		"hunts %s -> %s n %.2f" % [str(hunts_mid), str(hunts_back), float(store.nests["stag_hollow"]["n"])])
+		"snares set %s, hunts %s n %.2f" % [str(set_mid), str(hunts_back), float(store.nests[REEDS]["n"])])
 
 	# WJ10: the roads.
 	var den := pl.pos_of(v, "deepwood_wolf_den")
@@ -168,9 +175,20 @@ func _run() -> void:
 		"a swollen den sends beasts to the roads, and a beast killed there is one fewer", "%d hooks, den %.2f -> %.2f" % [hooks.size(), nd0, float(store.nests["deepwood_wolf_den"]["n"])])
 
 	# WJ11: the den itself: E, watch it, drive the pack off; its beasts leave the roads for days.
-	await LJ.walk_to(self, v, den, 1.4)
+	#   (In a fight a place is not offered, ValleyKeyGate: he creeps up to where its prompt begins, as its words say.)
+	Input.action_press(&"crouch")
+	await LJ.walk_to(self, v, den, pl.reach_of("deepwood_wolf_den") - 1.0)
 	await _frames(10)
+	var noticed := ValleyKeyGate.fight_on(v) != &""
+	print("  at the den's edge, crouched: noticed %s" % noticed)
+	if noticed:
+		v.combat_encounters.set_wolves_lie_low(true)
+		for i in 600:
+			if ValleyKeyGate.fight_on(v) == &"":
+				break
+			await _frames(1)
 	await LJ.press(self, v, &"interact")
+	Input.action_release(&"crouch")
 	ids = LJ.card_ids(v)
 	var scout_ok := LJ.press_card(v, "scout")
 	await _frames(3)

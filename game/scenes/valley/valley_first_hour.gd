@@ -270,6 +270,8 @@ func note_shown(text: String, kind := "") -> void:
 
 ## A feedback-line notice: shown now, or queued.
 func offer(text: String, kind: String, duration := 3.5) -> void:
+	if not ThemeTown.offers("notice:" + kind):
+		return                       # B5: the active theme's town does not speak of this
 	if may_show(text, kind):
 		_show(text, kind, duration)
 		return
@@ -304,6 +306,8 @@ func feed_gate(item: Dictionary) -> int:
 			or float(item.get("importance", 0.0)) >= float(_r("urgent_importance", 0.95))
 	var kind := String((_r("feed_kinds", {}) as Dictionary).get(key.trim_prefix("event."), "news"))
 	var seq := int(item.get("seq", 0))
+	if not ThemeTown.offers("notice:" + kind):
+		return NoticeBarT.GATE_DROP
 	if urgent or may_show(text, kind):
 		waiting.erase(seq)
 		note_shown(text, "" if urgent else kind)
@@ -559,6 +563,8 @@ func goal() -> String:
 				obj = String(e.get("title", "")).strip_edges()
 			if obj != "" and (g == "" or String(e.get("quest_id", "")) == pin):
 				g = obj
+	if g == "":
+		g = ThemeLife.goal_for(host, slot)      # B5: the theme's own first days (ThemeLife), "" for the default theme
 	if g == "":
 		g = war_goal(host, slot)
 	if g == "" and tlife != null:

@@ -89,7 +89,7 @@ Proof: `game/tests/ui/test_accessibility_live_reach.gd` (LivingValley, pad only:
 | Colour-blind cues | yes / yes | yes: combat feedback palette (every frame) | yes |
 | Caption speaker names | yes / yes | yes: caption strip reads the store per line | yes |
 | Bark captions, subtitles | yes / yes | yes: same | yes |
-| UI scale | yes / yes | was NO (no reader at all); now the window's 2D canvas (`AccessibilityLive`) | yes |
+| UI scale | yes / yes | was NO (no reader at all); now the window's 2D canvas (`AccessibilityLive`), limited by the canvas (`UI_SCALE.md`) | yes |
 | Hold / toggle (sprint, crouch, attack, block, yield, radial) | yes / yes (Controls) | yes: InputBinder sync on change | yes |
 | Key / pad rebinding | Controls tab rows | not driven here (rebind capture needs raw device events) | binder file |
 
@@ -108,7 +108,7 @@ UI scale applies one factor per window: with several local players on one screen
 4. Character creator, Appearance page: d-pad down to the voice rows ("Hear it", the steppers).
 5. Settings with a pad only: d-pad right on Text size, UI scale and a volume slider steps it; d-pad right on
    Colour-blind cues steps the choice; A on it steps to the next choice (the mouse still opens the list).
-6. Settings, Display: UI scale at 0.75, 1.0, 1.5, 2.0 on the Title and in the valley (HUD, pause menu, ledger): nothing
+6. Settings, Display: UI scale at 0.75, 1.0, 1.25 (higher choices are shown at 1.25, `UI_SCALE.md`) on the Title and in the valley (HUD, pause menu, ledger): nothing
    clipped, nothing off-screen, the safe frame kept. This is new behaviour; it has only been read headless.
 7. Realm Ledger, Workshop page: right stick down, then d-pad, reaches the reserved crafts at the bottom.
 8. Hub with a pad: Inventory, select an item, d-pad right reaches Pack / Unequip; Journal, d-pad right along the tabs

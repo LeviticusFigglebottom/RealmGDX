@@ -99,8 +99,23 @@ func _days_work() -> void:
 	var forced: Dictionary = tl.do_act(v, tower, "night_watch")
 	_gate("WT2p", not bool(forced.get("ok", true)) and _now() - t0 <= 1 and _purse() == m0, "planted: asked for directly by day it is refused")
 	await D.click("leave")
+	# ---- the night watch after dusk
+	var dusk: bool = await D.to_dusk()
+	opened = await _open(tower)
+	t0 = _now()
+	m0 = _purse()
+	went = await D.click("act:night_watch")
+	_gate("WT4a", dusk and opened and went and posmod(_now(), 1440) >= 360 and posmod(_now(), 1440) <= 362 and _now() > t0 + 300 and _purse() == m0 + 8,
+		"the watch taken at %.1f h lasts until six, for eight copper" % (posmod(t0, 1440) / 60.0), "now %.2f h, purse %d -> %d" % [posmod(_now(), 1440) / 60.0, m0, _purse()])
+	_gate("WT4b", not bool(_row("night_watch").get("enabled", true)), "in the morning there is no second one")
+	await D.click("leave")
 	# ---- a game again and again
 	var smith := _biz("smith")
+	for _i in 30:                    # the smith's rest day may be the day the journey opens on, or this one
+		if tl.is_open_now(v, smith) and TownLife.hour_of(v) < 15.0:
+			break
+		ValleyOrientation.pass_minutes(v, 60)
+		await D.frames(20)
 	opened = await _open(smith)
 	var throws := 0
 	var friend: Array = [int(tl.state_of(v, smith).get("friend", 0))]
@@ -119,16 +134,6 @@ func _days_work() -> void:
 	var lag := WildEncounters.hour_of(v)
 	_gate("WT6", opened and bool(struck.get("ok", false)) and absf(h1 - h0 - 1.0) < 0.05 and h1 - lag > 0.5, "at once after an hour at the sledge the town goes by the new hour; planted: the residents' clock is still an hour behind",
 		"%.2f h -> %.2f h, theirs %.2f h" % [h0, h1, lag])
-	await D.click("leave")
-	# ---- the night watch after dusk
-	var dusk: bool = await D.to_dusk()
-	opened = await _open(tower)
-	t0 = _now()
-	m0 = _purse()
-	went = await D.click("act:night_watch")
-	_gate("WT4a", dusk and opened and went and posmod(_now(), 1440) >= 360 and posmod(_now(), 1440) <= 362 and _now() > t0 + 300 and _purse() == m0 + 8,
-		"the watch taken at %.1f h lasts until six, for eight copper" % (posmod(t0, 1440) / 60.0), "now %.2f h, purse %d -> %d" % [posmod(_now(), 1440) / 60.0, m0, _purse()])
-	_gate("WT4b", not bool(_row("night_watch").get("enabled", true)), "in the morning there is no second one")
 	await D.click("leave")
 	var tick := int(v.session.chronicle.get_tick())
 	_gate("WT5", absi(_now() - tick) <= 60, "the sky and the Chronicle agree to the step", "%d min" % (_now() - tick))

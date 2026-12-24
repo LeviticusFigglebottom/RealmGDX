@@ -325,6 +325,10 @@ def test_every_state_has_its_pieces_and_the_pauses_are_long():
             if "{people}" in pid:
                 for people in sc.common("cultures")["cultures"]:
                     assert people == "hearthfolk" or pid.replace("{people}", people) in ids
+            elif "{land}" in pid:
+                for land in sc.common("lands")["lands"]:
+                    assert pid.replace("{land}", land) in ids
+                assert pid.split("@")[0] in ids
             else:
                 assert pid in ids, f"{name}: {pid} is not there"
     for name in ("home", "town", "road", "road_night", "wild", "home_night"):
@@ -332,12 +336,25 @@ def test_every_state_has_its_pieces_and_the_pauses_are_long():
     assert "no_such_piece" not in ids                                   # planted
     for t in RULES["tavern"]["tunes"]:
         assert t in ids
+    for people in sc.common("cultures")["cultures"]:
+        assert RULES["tavern"]["ballad"].replace("{people}", people) in ids
+
+
+def test_every_kind_of_country_is_one_lands():
+    """No family of biomes belongs to two lands, and none is named that the world has not."""
+    index = json.loads((sc.ROOT / "data/biomes/_index.json").read_text(encoding="utf-8"))["biomes"]
+    families = {b["family"] for b in index}
+    named = [f for w in sc.common("lands")["lands"].values() for f in w["families"]]
+    assert len(named) == len(set(named)) and set(named) == families - {"temperate"}
+    assert len(set(named + ["cold"])) != len(named + ["cold"])          # planted: one twice
 
 
 def test_nothing_lies_about():
     names = {p.stem for p in render.OUT.glob("sc_*.ogg")}
     assert names == set(MANIFEST)
-    assert sum(p.stat().st_size for p in render.OUT.glob("sc_*.ogg")) < 13.5e6
+    assert sum(p.stat().st_size for p in render.OUT.glob("sc_*.ogg") if not any(q in p.name for q in ("ballad", "fight_", "wild_"))) < 13.5e6
+    assert sum(p.stat().st_size for p in render.OUT.glob("sc_ballad_*.ogg")) < 6.0e6       # eleven songs, their twelve voices; one plays at a time
+    assert sum(p.stat().st_size for p in render.OUT.glob("sc_wild_*.ogg")) < 4.0e6
 
 
 def test_the_tune_is_not_buried():
@@ -351,3 +368,40 @@ def test_the_tune_is_not_buried():
     rest = sum(render.mix(p).values()) - alone
     i, j = int(p.bars[4] * SR), int(p.bars[12] * SR)
     assert k.lufs(alone[i:j]) - k.lufs(rest[i:j]) < -7.0
+
+
+# ---- voices and layers ----------------------------------------------------------------------------------------------
+
+def test_the_fight_without_its_layers_is_as_thin_as_it_was():
+    """The limit of the whole went from 30 to 35 with the layers of peril: the four players alone are held to 30."""
+    p = render.piece("fight")
+    alone = [n for n in p.notes if "layer" not in p.players[n.player]]
+    p.doc["most_a_second"] = 30
+    p.notes = alone
+    assert checks.density(p) == []
+    p.notes = render.piece("fight").notes
+    assert checks.density(p) != []                     # planted: with every layer the old limit is passed
+
+
+BALLADS = [n for n in render.every() if n.startswith("ballad@")]
+
+
+@pytest.mark.parametrize("name", BALLADS)
+def test_a_ballad_is_sung_on_its_notes(name):
+    """The voice in the shipped file stands on the tune: the middle of every long note, by autocorrelation, in cents."""
+    import voices
+    row = MANIFEST[render.file_of(name)]["score"]
+    p = render.piece(name)
+    who = row["layers"][0]
+    x = np.mean(k.read(render.OUT / f"{render.file_of(name)}_{who}.ogg"), axis=1)
+    off = []
+    for n in [q for q in p.notes if q.player == who and q.s > 0.7][:14]:
+        a = int((n.t + render.LEAD + 0.3 * n.s) * SR)
+        pitch = voices.pitch_of(x[a:a + int(0.3 * SR)], 80.0, 900.0)
+        pitch = pitch[pitch > 0]
+        if pitch.size > 3:
+            c = 1200 * math.log2(float(np.median(pitch)) / ins.hz(n.midi))
+            off.append((c + 600) % 1200 - 600)
+    assert len(off) >= 6 and float(np.median(np.abs(off))) < 35, off
+    assert not float(np.median(np.abs(np.array(off) + 100))) < 35     # planted: a voice a semitone off is seen
+    assert len(row["lines_ms"]) >= 4 and all(a < b for a, b in row["lines_ms"])

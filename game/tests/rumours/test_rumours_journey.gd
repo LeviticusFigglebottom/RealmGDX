@@ -9,7 +9,7 @@ extends SceneTree
 ##   RJ5  per teller per day: Marta tells at most her per_day, then retells what she told
 ##   RJ6  walk there: within resolve_m the mark resolves (true / exaggerated / false), the journal says so, the
 ##        map mark is reworded and its state matches the rumour's
-##   RJ7  walk to the town's signpost: "[E] Read the signpost"; E puts the roads leaving the square on the map
+##   RJ7  walk to the town's signpost: "[@interact] Read the signpost"; E puts the roads leaving the square on the map
 ##        (known by sign) and the places along them as marks
 ##   RJ8  Marta (the teller table's innkeeper `sells`; the market's traders deal through their stall cards while
 ##        their stalls are open) sells the valley's map for coin: the purse pays, every road and a band along it is

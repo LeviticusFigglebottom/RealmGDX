@@ -5,6 +5,9 @@ extends SceneTree
 ##   P1  the plan lint, the judge, the ways' sizes, a loop for every pack, the puzzles by the solver, fair clues, the boss
 ##       meant, the relic in the hoard, every room furnished, words for every line, over several seeds and biomes
 ##   P2  every level builds; the walk lint, room to fight, the end seen from the beginning
+##   PS  the four whose story goes down are come down into: the way into the boss's room lies 24 to 40 voxels over the
+##       floor he is fought on, by steps 48 or wider with risers of 4, 44 clear over them; the clear disc of 96 beside
+##       them; no place in the room, on foot or by a jump, out of his reach; no room above cut into. The other two are level
 ##   P3  played from the mouth to the boss and out with every door shut until it is opened, then every secret, then saved
 ##       and loaded; the way out from the boss is short
 ##   P4  no two are alike in plan
@@ -12,12 +15,17 @@ extends SceneTree
 ##   P6  over many worlds: at most one of each in a world, only where it fits, the same every time, a site's choice never
 ##       changed by a site after it, generated dungeons fill the rest, the region plan's own digest untouched
 ##   P7  on no list before it is spoken of; spoken of near by; then known; its relic works through the existing hooks
+##   P8  another way round (one step of the main way or more without a key, two in a delve, four in the deep one), and one
+##       thing it is remembered by, that has something to do there (SiteOwnThings)
+##   P9  a journey saved before 2026-12-23 (when P8's ways and things were laid in) stands on the same rooms, locks, hidden
+##       doors and packs: every id of then is the same thing now
 ##   F*  a planted fault for each check, and each is caught
 ## `-- --ids=a,b` proves only those; `-- --quick` leaves out P2 and P3 (the voxels).
 
 const RegionPlanner := preload("res://world/region/region_planner.gd")
 const RegionPlan := preload("res://world/region/region_plan.gd")
 const RegionPlanInputs := preload("res://world/region/region_plan_inputs.gd")
+const GO_DOWN := ["tower_downward", "last_shift", "drowned_choir", "house_that_counts"]
 const WATCHDOG_S := 1500.0
 
 var _pass := 0
@@ -61,6 +69,7 @@ func _run() -> void:
 				built_first = b
 	_alike(ids, plans)
 	_same(ids, plans)
+	_ways_and_things(ids, plans)
 	_worlds()
 	_heard(ids, plans)
 	_planted(plans[ids[0]], built_first)
@@ -101,6 +110,14 @@ func _voxels(id: String, p: Dictionary) -> Array:
 	var s := SitePresetProof.space_faults(p, built)
 	_ok(s.is_empty(), "P2b:" + id, "room to fight, clear height, ways wide enough, after dressing", str(s.slice(0, 5)))
 	_ok(SitePresetProof.view_faults(p, built).is_empty(), "P2c:" + id, "the boss's room is seen from the way in", "%d places" % SitePresetProof.sight(p, built[0]))
+	var st := SitePresetProof.steps_of(p, built)
+	var said := "%d down, %d wide, risers %d, %d high, disc %d, %d stands (%d off the walked floor), %d out of his reach" % [int(st.fall), int(st.w), int(st.riser), int(st.head),
+		int(st.disc), int(st.stands), int(st.jumped), int(st.safe)]
+	if GO_DOWN.has(id):
+		_ok((st.faults as Array).is_empty(), "PSa:" + id, "one comes down into the boss's room by steps, and nobody is out of his reach", "%s %s" % [said, str(st.faults) if not (st.faults as Array).is_empty() else ""])
+		_steps_planted(id, p, built, st)
+	else:
+		_ok(int(st.fall) == 0 and int(st.safe) == 0, "PSb:" + id, "this one is gone into level, and nobody is out of his reach", "%d stands (%d off the walked floor)" % [int(st.stands), int(st.jumped)])
 	var r := SitePresetProof.play(p, built)
 	_ok(bool(r.ok), "P3a:" + id, "played from the mouth to the boss and out behind shut doors, puzzles by their own moves, then every secret, saved and loaded",
 		str((r.why as Array).slice(0, 5)) if not bool(r.ok) else "%d locks, puzzle moves %s, %d rounds, %.1f s" % [int(r.locks), str((r.puzzles as Dictionary).values()), int(r.rounds), (Time.get_ticks_msec() - t) / 1000.0])
@@ -280,6 +297,9 @@ func _heard(ids: Array, plans: Dictionary) -> void:
 				stairs[SitePreset.link_prompt(p3, String(lk.id), int(lk.from_level))] = true
 				if not SitePreset.link_prompt(p3, String(lk.id), int(lk.to_level)).begins_with("[@interact] Climb to the"):
 					talk.append("%s %s" % [id3, String(lk.id)])
+		for lk2: Dictionary in p3.links:             # the way out of the deep goes up
+			if bool(lk2.shortcut) and not SitePreset.link_prompt(p3, String(lk2.id), int(lk2.from_level)).begins_with("[@interact] Climb to the"):
+				talk.append("%s %s the way out's words" % [id3, String(lk2.id)])
 		if stairs.has("") or SiteDungeonStory.name(p3) != SitePreset.word(p3, "name") or not SiteJudge.way_out_prompt(p3).begins_with("[@interact]") \
 				or SiteJudge.moment_line({plan = p3, level = int(p3.mission.moment.level)}, String(p3.mission.moment.room)) != SitePreset.word(p3, "moment"):
 			talk.append(id3)
@@ -304,6 +324,176 @@ func _bad_doc(id: String, change: Callable) -> Dictionary:
 	return SitePreset.plan_of(D, rec, DungeonRoster.resolve_knobs({}), SiteDungeonPlanner.rules(), SiteDungeonPlanner.theme_kinds())
 
 
+## Each fault of the steps set into the voxels of a level and taken out again.
+func _steps_planted(id: String, p: Dictionary, built: Array, st: Dictionary) -> void:
+	if id != GO_DOWN[0]:
+		return                                     # once is enough: the checks are the same
+	var b0: Dictionary = built[0]
+	var o: Vector3i = b0.get("origin", Vector3i.ZERO)
+	var vol: VoxelVolume = b0.volume
+	var rm: Dictionary = (p.levels[0] as Dictionary).rooms[String(p.mission.boss.room)]
+	var lo: Vector3i = rm.lo
+	var hi: Vector3i = rm.hi
+	var fy := int(rm.floor_y)
+	var has := func(v: Array, what: String) -> bool:
+		for x: Variant in v:
+			if str(x).begins_with(what):
+				return true
+		return false
+	# a level entry: the same document without its steps
+	var D := SitePreset.doc(id).duplicate(true)
+	for nm: String in ["sanctum", "ante"]:
+		(D.levels[0].rooms[nm] as Dictionary).erase("steps")
+		(D.levels[0].rooms[nm] as Dictionary).floor = fy
+	var rec := SiteDungeonRecord.from_dict({site_id = "bad", seed = 4242, biome = "mixed_forest"})
+	var p1 := SitePreset.plan_of(D, rec, DungeonRoster.resolve_knobs({}), SiteDungeonPlanner.rules(), SiteDungeonPlanner.theme_kinds())
+	var s1 := SitePresetProof.steps_of(p1, [SiteDungeonBuilder.build_level(p1, 0)])
+	_ok(has.call(s1.faults, "ENTRY_LEVEL"), "PS-F1", "a level way in is caught", str(s1.faults))
+	# one tread two voxels too high: a riser of 6 (the one after it 2)
+	var link := {}
+	for x: Dictionary in b0.stair_links:
+		if String(x.id).ends_with(":steps"):
+			link = x
+	var foot := ((link.foot as Vector3i) - o).x + 5
+	var tread := foot + 3 * 6
+	vol.fill_box(Vector3i(tread, fy + 16, lo.z), Vector3i(tread + 5, fy + 17, hi.z - 1), 1)
+	var s2 := SitePresetProof.steps_of(p, built)
+	vol.fill_box(Vector3i(tread, fy + 16, lo.z), Vector3i(tread + 5, fy + 17, hi.z - 1), 0)
+	_ok(has.call(s2.faults, "RISER:6"), "PS-F2", "a riser of 6 is caught", str(s2.faults))
+	# a ledge a hero jumps up to and the boss does not: 9 high, 80 deep, on the fight's own floor
+	var c := Vector2i((lo.x + hi.x) / 2, (lo.z + hi.z) / 2)
+	vol.fill_box(Vector3i(c.x + 12, fy, c.y - 40), Vector3i(c.x + 90, fy + 8, c.y + 40), 1)
+	var s3 := SitePresetProof.steps_of(p, built)
+	vol.fill_box(Vector3i(c.x + 12, fy, c.y - 40), Vector3i(c.x + 90, fy + 8, c.y + 40), 0)
+	_ok(has.call(s3.faults, "OUT_OF_HIS_REACH") and has.call(s3.faults, "DISC"), "PS-F3", "a ledge nobody follows him onto is caught, and the floor it takes", str(s3.faults))
+	var s4 := SitePresetProof.steps_of(p, built)
+	_ok((s4.faults as Array).is_empty() and int(s4.fall) == int(st.fall), "PS-F4", "with the faults taken out it is sound again", str(s4.faults))
+
+
+const WAYS := {"den": 1, "hold": 1, "delve": 2, "deep_delve": 4}
+
+## Rooms (level by level, in the order that gives them their ids), the locks, hidden and one-way doors with their edge
+## ids, and the packs, as they were before P8's ways and things were laid in: what a save of then names.
+const THEN := {
+	"borrowed_supper": ["stair,pegs,ring,seats,hall,bower",
+		"lock0@L0E01",
+		"lock1@L0E04",
+		"way@L0E05",
+		"sec0@L0E06",
+		"packs:hall/huldra,ring/hedge_goblin,seats/pixie_swarm"],
+	"widows_light": ["sea_door,store,quay,basin,net_hole,rope_stair,rig_foot,wreck",
+		"sec0@L0E05",
+		"lock0@L0E06",
+		"lamp_foot,loft,keeper,take,beacon,rigging",
+		"lock1@L1E04",
+		"lock2@L1E05",
+		"packs:basin/smugglers,loft/wreckers,store/wreckers,wreck/smugglers"],
+	"house_that_counts": ["chapel,lodge,ante,heir,tomb",
+		"lock1@L0E01",
+		"sec0@L0E02",
+		"elder_stair,elders,loculi,court,embalm,child,younger,effigies,younger_stair",
+		"sec1@L1E05",
+		"lock0@L1E06",
+		"packs:elders/skeleton,loculi/restless_ghost,tomb/skeleton,younger/ghoul"],
+	"last_shift": ["gate,guard,gate_stair,mark,windlass,ante,forge",
+		"sec0@L0E03",
+		"lock3@L0E04",
+		"brew_stair,hall,tally,brew,bellows,store,chain,vault,chain_stair",
+		"sec1@L1E05",
+		"lock0@L1E06",
+		"lock1@L1E08",
+		"smelt_stair,smelter,names,casting,pay,forge_stair",
+		"lock2@L2E03",
+		"packs:brew/giant_rat,casting/wolf,forge/hill_troll,guard/goblin_tribe,hall/goblin_tribe,smelter/hedge_goblin"],
+	"tower_downward": ["vestibule,first_turn,west,study,east,ante,sanctum",
+		"sec0@L0E02",
+		"lock2@L0E03",
+		"book_stair,hub,library,pupil,lab,still,cache,gallery_stair",
+		"sec1@L1E06",
+		"lock0@L1E08",
+		"star_stair,glass,beds,lens,orrery,star_out",
+		"lock1@L2E05",
+		"deep_stair,calling,closet,circle,shut,mirrors,burnt,mirror_stair",
+		"sec2@L3E04",
+		"packs:beds/ghoul,calling/bone_cult,circle/shard_wraith,glass/arcane_wisp,hub/bone_cult,lab/bone_cult,library/restless_ghost,orrery/crystal_golem,sanctum/lich"],
+	"drowned_choir": ["portico,west_steps,vestry,loft,loft_steps,sump,sump_steps,treasury,altar",
+		"sec0@L0E01",
+		"lock4@L0E05",
+		"upper_steps,ablution,cells,priest,offering,psalm_steps,idol",
+		"lock0@L1E06",
+		"sec1@L1E07",
+		"alto_steps,sluices,scribes,refectory,alms,tenor_steps",
+		"lock1@L2E06",
+		"echo_steps,colonnade,lamps,shrine,penance,singers,crypt,echo_cell,bass_steps",
+		"lock2@L3E05",
+		"sec2@L3E07",
+		"lock3@L3E08",
+		"still_steps,drowned,stalls,bier,relic,nave_steps",
+		"packs:ablution/drowned_dead,altar/hag,bier/giant_leech,cells/giant_leech,drowned/drowned_dead,offering/bog_body,refectory/nixie,scribes/drowned_dead,shrine/bog_body,stalls/naga"],
+}
+
+
+static func _then_faults(id: String, p: Dictionary) -> Array:
+	var bad: Array = []
+	var names: Array = []
+	for L: Dictionary in p.levels:
+		var ids: Array = (L.rooms as Dictionary).keys()
+		ids.sort()
+		names.append(",".join(PackedStringArray(ids.map(func(r: String) -> String: return String(L.rooms[r].name)))))
+	var doors := {}
+	for l: Dictionary in p.mission.locks:
+		doors["%s@%s" % [l.id, l.edge]] = true
+	for s: Dictionary in p.mission.secrets:
+		doors["%s@%s" % [s.id, s.edge]] = true
+	for L: Dictionary in p.levels:
+		for e: Dictionary in L.edges:
+			if String(e.kind) == "oneway":
+				doors["way@%s" % e.id] = true
+	var lv := 0
+	for row: String in THEN[id]:
+		if row.contains("@"):
+			if not doors.has(row):
+				bad.append(row)
+		elif row.begins_with("packs:"):
+			var packs: Array = p.occupants.packs.map(func(k: Dictionary) -> String: return "%s/%s" % [String(SiteMission.room(p, String(k.room)).name), String(k.species)])
+			packs.sort()
+			if row != "packs:" + ",".join(PackedStringArray(packs)):
+				bad.append(row)
+		else:
+			if not (String(names[lv]) + ",").begins_with(row + ","):
+				bad.append(row)
+			lv += 1
+	return bad
+
+
+func _ways_and_things(ids: Array, plans: Dictionary) -> void:
+	for id: String in ids:
+		var p: Dictionary = plans[id]
+		var n := SitePresetProof.ways(p)
+		var o := SiteOwnThings.of(p)
+		var props: Dictionary = RoomBlueprints.library().get("props", {})
+		var wrong: Array = SiteOwnThings.row_faults(o, props) if not o.is_empty() else ["none"]
+		_ok(n >= int(WAYS[String(p.size)]) and wrong.is_empty() and SiteOwnThings.fits(p, String(o.get("room", "")), o), "P8:" + id,
+			"another way round, and a thing of its own that has something to do", "%d ways; %s %s" % [n, String(o.get("id", "")), str(wrong)])
+		var t := _then_faults(id, p)
+		_ok(t.is_empty(), "P9:" + id, "a journey saved before stands on the same rooms, doors and packs", str(t))
+	var kept: Dictionary = (plans.get("last_shift", SitePresetProof.plan_for("last_shift")) as Dictionary).duplicate(true)      # as a save of then keeps it
+	kept.mission.erase("own")
+	kept.digest = SiteDungeonPlanner.digest(kept)
+	var had: Array = (SiteLive.site(kept).puzzles as Dictionary).puzzles
+	_ok(had.size() == 2 and String(had[1].authored) == "tally" and SiteOwnThings.of(kept).is_empty(), "P9b", "a kept plan of before has the two riddles it had, and nothing of its own", str(had.map(func(z: Dictionary) -> String: return String(z.authored))))
+	var bare := _bad_doc("last_shift", func(D: Dictionary) -> void:
+		for L: Dictionary in D.levels:
+			L.edges = (L.edges as Array).filter(func(e: Dictionary) -> bool: return not bool(e.get("loop", false))))
+	_ok(SitePresetProof.ways(bare) == 0, "F-P8a", "a place without its loops has no way round")
+	var idle := _bad_doc("drowned_choir", func(D: Dictionary) -> void: D.mission.traps = [])
+	_ok(not SiteOwnThings.fits(idle, String(idle.mission.own.room), SiteOwnThings.of(idle)), "F-P8b", "a thing with nothing to do there is caught")
+	var moved := _bad_doc("last_shift", func(D: Dictionary) -> void:
+		var L: Dictionary = D.levels[1]
+		(L.edges as Array).push_front((L.edges as Array).pop_back()))
+	_ok(not _then_faults("last_shift", moved).is_empty(), "F-P9", "a way laid in before the old ones, so that a save's doors are others, is caught")
+
+
 func _planted(p0: Dictionary, built0: Array) -> void:
 	var L := SiteDungeonPlanner.rules()
 	var has := func(v: Array, what: String) -> bool:
@@ -318,7 +508,7 @@ func _planted(p0: Dictionary, built0: Array) -> void:
 			if e.has("lock") and String(e.lock.id) == "lock1":
 				e.lock.key = "rigging")
 	_ok(has.call(SiteDungeonLint.lint(p, L).violations, "KEY_BEHIND_OWN_LOCK"), "F2", "a key behind its own door is caught")
-	p = _bad_doc("last_shift", func(D: Dictionary) -> void: (D.levels[1] as Dictionary).edges = ((D.levels[1] as Dictionary).edges as Array).filter(func(e: Dictionary) -> bool: return not (String(e.a) == "hall" and String(e.b) == "brew" and bool(e.get("loop", false)))))
+	p = _bad_doc("last_shift", func(D: Dictionary) -> void: (D.levels[1] as Dictionary).edges = ((D.levels[1] as Dictionary).edges as Array).filter(func(e: Dictionary) -> bool: return not (String(e.a) == "hall" and String(e.b) in ["brew", "bellows"] and bool(e.get("loop", false)))))
 	_ok(has.call(SitePresetProof.way_faults(p), "PACK_WITHOUT_LOOP"), "F3", "a pack with one door is caught")
 	p = _bad_doc("last_shift", func(D: Dictionary) -> void:
 		for e: Dictionary in (D.levels[1] as Dictionary).edges:

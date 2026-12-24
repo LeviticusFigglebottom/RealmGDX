@@ -7,6 +7,7 @@ extends RefCounted
 const Page := preload("res://ui/screens/hub_page.gd")
 const PlayerWords := preload("res://ui/kit/player_words.gd")
 const STATE_WORDS := {"sound": "in good order", "worn": "worn", "damaged": "badly worn", "broken": "broken: a smith must remake it"}
+const EATEN_WORDS: Array[String] = ["Spotted", "Pitted", "Deeply pitted", "Eaten", "Eaten through"]      # by corrosion step
 const BY_HAND := {"sew": "Sewn by hand", "carve": "Carved by hand", "lace": "Laced by hand", "knap": "Knapped from the stone", "grind": "Ground on a wheel", "tan": "Tanned and shaped"}
 const BAND_WORDS := {"crude": "rough work", "common": "plain work", "fine": "fine work", "masterwork": "a master's work"}
 
@@ -32,12 +33,20 @@ static func fill(box: VBoxContainer, it: ItemModel, opts: Dictionary = {}) -> vo
 	grid.add_theme_constant_override(&"h_separation", 14)
 	grid.add_theme_constant_override(&"v_separation", 1)
 	box.add_child(grid)
+	var share := TableRules.food_share(opts.get("ledger", null), it, (opts["ledger"] as ItemLedger).now_tick()) if opts.get("ledger", null) != null else 1.0
 	for r: Dictionary in GearCatalog.stat_rows(it):
+		if String(r["key"]) == "food" and share < 1.0:      # cloud W: what a dish still gives after its days in the pack
+			if share <= 0.0:
+				continue
+			r["value"] = float(r["value"]) * share
+			r["text"] = "%.0f" % float(r["value"])
 		grid.add_child(_cell(String(r["label"]), true))
 		grid.add_child(_cell(String(r["text"]), false))
 		grid.add_child(_cell(_against(r, other.get(String(r["key"]), {})), false, true))
 	if not other.is_empty():
 		box.add_child(Page.line("Set against your %s." % rival.display_name, "SubtitleLabel"))
+	for w: String in TableRules.card_lines(opts.get("ledger", null), it):      # cloud W: how a dish keeps, what it does
+		box.add_child(Page.line(w))
 	for w: String in warnings(it):
 		box.add_child(Page.line(w, "SectionLabel"))
 	if String(opts.get("note", "")) != "":
@@ -94,6 +103,11 @@ static func warnings(it: ItemModel) -> Array[String]:
 	var st := String(it.condition.get("state", "sound"))
 	if st != "sound":
 		out.append(String(STATE_WORDS.get(st, st)).capitalize() if st != "broken" else "Broken: a smith must remake it")
+	if it.condition.has(MendRules.PATCHED):
+		out.append(MendRules.word("patched"))
+	var eaten := int(it.condition.get("corrosion_steps", 0))       # cloud DB (P42): what an ooze has done to it
+	if eaten > 0:
+		out.append("%s with %s: a smith can clean it" % [EATEN_WORDS[clampi(eaten, 1, EATEN_WORDS.size()) - 1], String(it.condition.get("corrosion_material", "rust"))])
 	if it.craft_spec.has(ValleyGear.LOAN_KEY):
 		out.append(GearCatalog.word("borrowed") % String(it.craft_spec[ValleyGear.LOAN_KEY]))
 	if it.is_stolen():

@@ -152,6 +152,43 @@ func _run() -> void:
 				out_of.append("%s=%f" % [k, v])
 	_gate("BK7", out_of.is_empty(), "every key stays inside its bounds with every side-a perk stacked", str(out_of))
 
+	# BK7b: what the book keeps of its answers is what it would work out now, after every way a choice changes
+	var stale: Array[int] = []
+	for plant: bool in [false, true]:
+		var kb := SkillBook.new()
+		kb.load_data()
+		kb.seed_slot(0, {"levels": lv})
+		var wrong := 0
+		for step_n in 5:
+			match step_n:
+				1:
+					for s: String in kb.skill_order:
+						for t in range(1, kb.tier_count() + 1):
+							kb.choose(0, s, t, "a")
+				2:
+					for s: String in kb.skill_order:
+						kb.unchoose(0, s, 1)
+						kb.choose(0, s, 1, "b")
+				3:
+					kb.from_dict(0, all.to_dict(0))
+				4:
+					kb.unchoose(0, kb.skill_order[0], 1)
+			if plant and step_n > 0:
+				kb._fx_kept[0][0] = (kb._slots[0]["chosen"] as Dictionary).hash()         # the fault: old answers held for new choices
+			for k: Variant in kb.effect_keys:
+				for sc: Variant in (kb.effect_keys[k] as Dictionary).get("scopes", ["self"]):
+					wrong += int(not is_equal_approx(kb.fx(0, String(k), String(sc)), kb.fx_now(0, String(k), String(sc))))
+		stale.append(wrong)
+	var us := [0, 0]
+	for _i in 200:
+		var t0 := Time.get_ticks_usec()
+		all.fx_now(0, "riding.saddle_fight")
+		var t1 := Time.get_ticks_usec()
+		all.fx(0, "riding.saddle_fight")
+		us[0] += t1 - t0
+		us[1] += Time.get_ticks_usec() - t1
+	_gate("BK7b", stale[0] == 0 and stale[1] > 0, "an answer kept is the answer worked out, after choosing, unpicking and loading", "%d stale (planted: %d); %.1f us worked out, %.1f us kept" % [stale[0], stale[1], us[0] / 200.0, us[1] / 200.0])
+
 	# BK8
 	var h := b.slot_hash(4)
 	var d := b.to_dict(4)

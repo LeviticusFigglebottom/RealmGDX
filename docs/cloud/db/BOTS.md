@@ -34,6 +34,14 @@ its occupants, its `DungeonBestiary`), and the bot plays it from the mouth:
   puzzle move 3 s). "Minutes" in the tables are minutes of play in the dungeon, not counting the night outside after
   a fall. Deterministic by seed: each skill plays in its own dungeon slot, the same every time (BT5).
 
+- **No loop without an end**: `DelveBot._pick_room` gives a room's id and nothing else. It gave "id|spot" once, and a driver
+  that looked for a room of that name stood where he was, found himself arrived, and asked again with no frame between: that
+  was QA's stand-still at the crypt's lift cage (it looked as if `_refresh` never returned; each call did, for ever anew).
+  Besides that, whoever asks him `STALL_MAX` (60) times while neither his clock, his feet nor the frame has moved is given no
+  task and no room more (`stalled`), so any loop round him ends. The floods themselves (his grid, `SiteDungeonWalk`,
+  `DungeonPaths`) mark each cell once and cannot run on. BT8.
+- **The first fight** (`first_fight` in a row): who it was, the seconds, the share of his health it cost.
+
 ## The three skills (bots.json `skills`)
 
 | | novice | steady | expert |
@@ -61,6 +69,10 @@ The weapon choice reads the species' `weak` / `resist` tables (MonsterData) over
 phases, tells or room); their luck is drawn by place (every steady bot had drawn the same weapon choice); one who goes
 back up by choice buys his starting kit again, as a player in town would (one who *falls* does not); and he gives up
 after two trips a level (at least three), not after three whatever the size.
+
+**Changed 2026-12-23:** a player who solves puts a riddle off when what it needs lies in a room he has not read, and comes
+back once he has read it; when nothing else is left he forces or skips it. A row has `puzzles_far` (riddles answered in
+another room that he worked) and `own_used` (the thing of its own, OWN.md).
 
 ## What is measured (per kind x size x skill)
 
@@ -118,7 +130,48 @@ column is the finding. The wayfarer den and hold rows were played just before ti
 tier 1 changed after). At tier 3 the hero is given what a journey would have given him by then (bots.json `fit`: a steel
 sword for the starting dagger, armour turning 0.12 more): with the starting gear steady clears almost no delve. Minutes
 are of play inside, not counting trips to town, and remain well under the size bands' 30-90 for a delve. Not run on
-these numbers: the novice, deep delves, delves under the three other settings, more than one seed.
+these numbers: the novice, most deep delves, delves under the three other settings, more than one seed.
+
+### Deep delves (tier 5, wayfarer), a part of the run
+
+The run was cut off when its machine restarted: 20 of 50 runs, 11 kinds. The expert cleared 7 of 9, the steady player
+1 of 11, in 11 to 41 minutes. So on the default setting a deep delve is a place for a player who reads tells.
+
+| kind | steady | expert |
+|---|---|---|
+| barrow | gave up, 4 falls, 12 min | cleared, 0 falls, 29 min |
+| beast_nest | gave up, 2 falls, 14 min | cleared, 1 falls, 26 min |
+| catacomb | gave up, 2 falls, 31 min | cleared, 0 falls, 27 min |
+| cave | gave up, 2 falls, 34 min | cleared, 0 falls, 36 min |
+| crypt | gave up, 3 falls, 40 min | cleared, 0 falls, 25 min |
+| cult_shrine | cleared, 0 falls, 41 min | cleared, 0 falls, 28 min |
+| delve_hold | gave up, 1 falls, 36 min | cleared, 0 falls, 22 min |
+| dragon_roost | gave up, 4 falls, 13 min | gave up, 3 falls, 17 min |
+| fey_hollow | gave up, 2 falls, 26 min | gave up, 1 falls, 38 min |
+| flooded_depth | gave up, 1 falls, 30 min | not run |
+| haunted_manor | gave up, 3 falls, 38 min | not run |
+
+## Riddles told elsewhere, before and after (looker, wayfarer, 2026-12-23)
+
+Barrow, mine, crypt and warren, seeds 11 and 12, tier 1. "Before" is 3b64c044e. "After" has the riddles of revision 2 on
+the same plans (rooms and foes unmoved; the planner's half of the content floor is not in it). "With the thing" also deals
+every plan one thing of its own, by a trial dealer that is not in the tree.
+
+| holds (8 runs) | before | after | with the thing |
+|---|---|---|---|
+| cleared | 8 | 8 | 8 |
+| minutes, median | 4.2 | 4.8 | 4.9 |
+| riddles worked a run | 0.25 | 0.88 | 0.75 |
+| of these, answered in another room | 0 | 0.62 | 0.50 |
+| things of its own used | - | - | 6 of 8 |
+| walking / fighting / solving / looking | 27 / 20 / 11 / 28 % | 23 / 19 / 21 / 24 % | 23 / 17 / 22 / 26 % |
+
+Dens: 8 of 8 cleared, median 1.6, 1.6 and 1.7 minutes; no riddle was added to them.
+
+Short of the 12 minutes asked of a hold (INBOX_DB 06:40): the rooms are 5 to 7 here. The run also ends the moment the
+place is cleared, so a riddle or a chest left for later is not in the numbers (chests a run fell from 0.8 to 0.5 for this:
+a chest with a riddle over it is not opened in passing any more). Never forced or skipped here: every clue was found
+first. Delves were not measured; one seed pair and four kinds are a hint, not a finding.
 
 ## Results
 

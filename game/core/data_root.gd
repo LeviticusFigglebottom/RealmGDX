@@ -24,6 +24,8 @@ static var _cached := ""
 ## Workers ask for the folder too, and at a load all of them at once, as its first callers. A String written by several threads
 ## without a lock is freed twice (crash in dir(), 3 of 5 loads of the plants), so _cached is only touched under this.
 static var _cached_lock := Mutex.new()
+static var _shared := {}                 # "<folder>|<rel>" -> document (shared_json); under _cached_lock
+static var files_read := 0               # documents read from the disk since the start: nothing that runs every frame may add to it
 
 
 static func reset(override_dir := "") -> void:
@@ -34,6 +36,7 @@ static func reset(override_dir := "") -> void:
 static func clear_cache() -> void:
 	_cached_lock.lock()
 	_cached = ""
+	_shared.clear()
 	_cached_lock.unlock()
 
 
@@ -120,7 +123,11 @@ static func presets_dir() -> String:
 
 static func preset_path(preset_name: String) -> String:
 	var stem := preset_name.trim_suffix(".json")
-	return presets_dir().path_join(stem + ".json")
+	var p := presets_dir().path_join(stem + ".json")
+	if not FileAccess.file_exists(p):      # V173: a pack's own preset, handed over whole; with the pack off, the one a save brought
+		var packs := (load("res://core/pack_presets.gd") as GDScript).call(&"path_of", stem) as String
+		return packs if packs != "" else p
+	return p
 
 
 static func surfacing_path() -> String:
@@ -142,6 +149,30 @@ static func load_json(rel: String) -> Variant:
 		if layered != "":
 			return _with_country(rel, DataPacks.load_json(layered))
 	return _with_country(rel, load_core_json(rel))
+
+
+## `load_json(rel)` read and parsed once, for tables that rules ask again and again, some of them every frame: callers read it and never
+## change it. Another data folder has its own; another theme or set of packs (DataPacks.configure, reset, set_active_theme) starts anew.
+static func shared_json(rel: String) -> Variant:
+	var key := "%s|%s" % [dir(), rel]
+	_cached_lock.lock()
+	var have := _shared.has(key)
+	var v: Variant = _shared.get(key)
+	_cached_lock.unlock()
+	if have:
+		return v
+	v = load_json(rel)
+	if v != null:
+		_cached_lock.lock()
+		_shared[key] = v
+		_cached_lock.unlock()
+	return v
+
+
+static func forget_shared() -> void:
+	_cached_lock.lock()
+	_shared.clear()
+	_cached_lock.unlock()
 
 
 # ------------------------------------------------------------------ the country's own biomes
@@ -195,6 +226,9 @@ static func load_core_json(rel: String) -> Variant:
 	var p := path(rel)
 	if not FileAccess.file_exists(p):
 		return null
+	_cached_lock.lock()
+	files_read += 1
+	_cached_lock.unlock()
 	var raw := FileAccess.get_file_as_string(p)
 	var parser := JSON.new()
 	if parser.parse(raw) != OK:

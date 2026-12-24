@@ -5,14 +5,15 @@ extends RefCounted
 ## it meets water it is not left a row of hard steps: a smooth skin of sand, mud and pebbles lies over them, from the turf's
 ## edge down into the water, its slope changing from place to place. The water reads its depth off that skin, so its edge is
 ## a line that winds and laps, not a staircase. Built walls (quays, kerbs, paving) and high cliffs keep their own hard face.
-##   COLOR  water: r depth (-DRY_M..DEPTH_M over 0..1), g churn, b how far along a falls' ledge, a 1; the shore: r how
-##          much of a beach it is (WaterFlow.beach_at), a 0
-##   UV     a flat quad: (metres to the bank up to SHORE_M, 0); a falling face: (foot, lip); the shore: (metres over the water, cover)
+##   COLOR  water: r depth (-DRY_M..DEPTH_M over 0..1), g churn, b how much of the river's rise it takes (0..1), a 1; the
+##          shore: r how much of a beach it is (WaterFlow.beach_at), b as the water's, a 0
+##   UV     a flat quad: (metres to the bank up to SHORE_M, how far it is frozen: 0 open, 0.5 a thin shelf, 1 it bears a man); a falling face: (foot, lip); the shore: (metres over the water, cover)
 ##   UV2    the current (m/s, x and z), on the shore too; on a falling face (0, 0)
 ## Pure: any thread.
 
 const DEPTH_M := 2.4
-const DRY_M := 0.3
+const DRY_M := 0.6                     # as deep under the bank as a river that rises is made (RISE_M and a little)
+const RISE_M := 0.45                   # the most a river's water ever stands over its level as drawn
 const SHORE_M := 3.5
 const RUN := 4
 const G := 12                          # the ring of neighbour cells `tops` carries: the bank's distance and the shore's slope
@@ -192,8 +193,12 @@ static func _skin(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0:
 ## bool, cells another mesh draws. `bare`: Callable(x, z) -> bool, ground that keeps its own hard edge (a mill's channel).
 ## `steep`: Callable(x, z) -> bool, a high bank the skin covers to its top. `worn`: Callable(x, z) -> float, 1 where feet have trodden
 ## the turf off the bank.
+## `rises`: Callable(x, z) -> float, the share of the river's rise the water takes there; `brim`, laid out as `tops`: the level of the
+## cells that are dry as drawn and stand in water when it is up. They are made too, inside the bank, where nobody sees them until
+## the material's `rise` lifts the whole sheet out: the river rises without a new mesh and without a gap at its banks.
 static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: int, lw: int, lh: int, flow: WaterFlow,
-		churn_at := Callable(), skip := Callable(), bare := Callable(), steep := Callable(), worn := Callable()) -> Array:
+		churn_at := Callable(), skip := Callable(), bare := Callable(), steep := Callable(), worn := Callable(), bears := Callable(),
+		rises := Callable(), brim := PackedFloat32Array()) -> Array:
 	var side := lw + G * 2
 	var rows := lh + G * 2
 	var cw := side + 1
@@ -213,6 +218,20 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 	var cover: PackedFloat32Array = skin[1]
 	var wlv: PackedFloat32Array = skin[2]
 	var flows := is_instance_valid(flow)
+	var shares := {}
+	var up_at := func(x: float, z: float) -> float:
+		if not rises.is_valid():
+			return 0.0
+		var at := Vector2i(roundi(x * 2.0), roundi(z * 2.0))
+		if not shares.has(at):                 # asked by every quad that meets there
+			shares[at] = float(rises.call(x, z))
+		return shares[at]
+	var whole_w := tops                    # the water as it stands when it is up
+	if not brim.is_empty():
+		whole_w = tops.duplicate()
+		for k in side * rows:
+			if tops[k] < -999.0:
+				whole_w[k] = brim[k]
 	var v := PackedVector3Array()
 	var n := PackedVector3Array()
 	var c := PackedColorArray()
@@ -261,9 +280,9 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 				ns.append(Vector3(l - r, 1.0, u - d).normalized())
 				uvs.append(Vector2(sy[k] - wlv[k], cover[k]))
 				fls.append(flow.at(x, z) if flows else Vector2.ZERO)
-				sand.append(Color(flow.beach_at(x, z) if flows else 1.0, float(worn.call(x, z)) if worn.is_valid() else 0.0, 0.0, 0.0))
+				sand.append(Color(flow.beach_at(x, z) if flows else 1.0, float(worn.call(x, z)) if worn.is_valid() else 0.0, up_at.call(x, z), 0.0))
 			quad.call(ps, ns, sand, uvs, fls)
-	# Corner values, made when first asked: [depth, bank, flow x, flow z, wake].
+	# Corner values, made when first asked: [depth, bank, flow x, flow z, wake, share of the rise].
 	var memo := {}
 	var corner := func(ci: int, cj: int, w: float) -> Array:
 		var key := ci + cj * 4096
@@ -271,6 +290,7 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 		if typeof(hit) != TYPE_NIL:
 			return hit
 		var dep := 0.0
+		var under := 0.0
 		var sh := 0.0
 		var m := 0
 		for q in 4:
@@ -279,14 +299,19 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 			if tops[k] > -999.0:
 				dep += maxf(tops[k] - float(f.cell_h((li0 + ci - 1 + (q & 1)) * 2, (lj0 + cj - 1 + (q >> 1)) * 2)) * 0.25, 0.0)
 				m += 1
+			else:
+				under += w - float(f.cell_h((li0 + ci - 1 + (q & 1)) * 2, (lj0 + cj - 1 + (q >> 1)) * 2)) * 0.25
 		dep /= float(maxi(m, 1))
+		if m == 0:                             # inside the bank: so far under it
+			dep = minf(under * 0.25, 0.0)
 		var kc := (cj + G) * cw + ci + G
 		if sy[kc] > -999.0:
 			dep = minf(dep, w - sy[kc] - 0.03)
 		var x := float(li0 + ci) * 0.5 + f.x0
 		var z := float(lj0 + cj) * 0.5 + f.z0
 		var fl := flow.at(x, z) if flows else Vector2.ZERO
-		var out := [clampf((dep + DRY_M) / (DEPTH_M + DRY_M), 0.0, 1.0), minf(sh * 0.125, SHORE_M), fl.x, fl.y, flow.wake_at(x, z, fl) if flows else 0.0]
+		var out := [clampf((dep + DRY_M) / (DEPTH_M + DRY_M), 0.0, 1.0), minf(sh * 0.125, SHORE_M), fl.x, fl.y, flow.wake_at(x, z, fl) if flows else 0.0, up_at.call(x, z),
+				float(bears.call(x, z)) if bears.is_valid() else 0.0]
 		memo[key] = out
 		return out
 	var ups := [Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP]
@@ -295,7 +320,8 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 		var i := 0
 		while i < lw:
 			var k := (j + G) * side + i + G
-			var w: float = tops[k]
+			var hid := tops[k] < -999.0             # wet only when the river is up
+			var w: float = whole_w[k]
 			var x0 := float(li0 + i) * 0.5 + f.x0
 			if w < -999.0:
 				i += 1
@@ -308,13 +334,13 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 			var step_churn := 0.0
 			for d in range(1, 5):
 				for o: int in [-d, d, -d * side, d * side]:
-					var w2: float = tops[k + o]
+					var w2: float = whole_w[k + o]
 					if w2 > w + 0.01:
 						step_churn = maxf(step_churn, 0.62 - 0.12 * float(d))
 					if w2 > -999.0 and absf(w2 - w) > 0.01:
 						near = true
 			var run := 1
-			if not near and shore[k] > NEAR:       # by the bank every cell keeps its corners: the waterline is drawn off them
+			if not hid and not near and shore[k] > NEAR:       # by the bank every cell keeps its corners: the waterline is drawn off them
 				while run < RUN and i + run < lw and (li0 + i + run) % RUN != 0:
 					if absf(tops[k + run] - w) > 0.001 or shore[k + run] <= NEAR:
 						break
@@ -337,14 +363,14 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 				var ch := maxf(step_churn, float(a[4]))
 				if churn_at.is_valid():
 					ch = maxf(ch, float(churn_at.call(float(li0 + q.x) * 0.5 + f.x0, float(lj0 + q.y) * 0.5 + f.z0, w)))
-				cols.append(Color(a[0], minf(ch, 0.98), 1.0, 1.0))
-				uvs.append(Vector2(a[1], 0.0))
+				cols.append(Color(a[0], minf(ch, 0.98), a[5], 1.0))
+				uvs.append(Vector2(a[1], a[6]))
 				fls.append(Vector2(a[2], a[3]))
-				drowned = drowned or float(a[0]) > (DRY_M - 0.08) / (DEPTH_M + DRY_M)          # a lap runs a little up it
+				drowned = drowned or float(a[0]) > (DRY_M - 0.08 - (RISE_M * float(a[5]) if not brim.is_empty() else 0.0)) / (DEPTH_M + DRY_M)          # a lap runs a little up it
 			if drowned:                        # else the shore's skin lies over all of it
 				quad.call([Vector3(x0, w, z0), Vector3(x1, w, z0), Vector3(x1, w, z0 + 0.5), Vector3(x0, w, z0 + 0.5)], ups, cols, uvs, fls)
 			if near:
-				_faces(f, tops, k, side, li0 + i, lj0 + j, w, (cols[0] as Color).r, quad, none)
+				_faces(f, whole_w, k, side, li0 + i, lj0 + j, w, (cols[0] as Color).r, (cols[0] as Color).b, quad, none)
 			i += run
 	var arr: Array = []
 	arr.resize(Mesh.ARRAY_MAX)
@@ -358,12 +384,12 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 
 
 ## Faces down to lower water (a riffle's face), and to lower dry ground beside a step.
-static func _faces(f: VoxelTerrainField, tops: PackedFloat32Array, k: int, side: int, li: int, lj: int, w: float, depth: float, quad: Callable, none: Array) -> void:
+static func _faces(f: VoxelTerrainField, tops: PackedFloat32Array, k: int, side: int, li: int, lj: int, w: float, depth: float, rise: float, quad: Callable, none: Array) -> void:
 	var x0 := float(li) * 0.5 + f.x0
 	var z0 := float(lj) * 0.5 + f.z0
 	var x1 := x0 + 0.5
 	var z1 := z0 + 0.5
-	var fc := Color(depth, 1.0, 0.0, 1.0)
+	var fc := Color(depth, 1.0, rise, 1.0)
 	for d: Vector2i in [Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0)]:
 		var nw: float = tops[k + d.y * side + d.x]
 		if nw < -999.0:

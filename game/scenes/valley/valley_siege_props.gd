@@ -19,6 +19,11 @@ static func _model(parent: Node3D, model: String, at: Vector3, yaw: float, nm: S
 	parent.add_child(mi)
 	mi.position = at
 	mi.rotation.y = yaw
+	var foot := Rect2()                    # what the piece covers of the ground, for CampGround
+	for b: AABB in PropSolids.boxes(model):
+		var r := Rect2(b.position.x, b.position.z, b.size.x, b.size.z)
+		foot = r if foot.size == Vector2.ZERO else foot.merge(r)
+	mi.set_meta(&"foot", foot)
 	if not model.begins_with("banner"):
 		PropSolids.on(mi, model)
 	return mi

@@ -14,6 +14,7 @@ _MISSING = object()
 SEVERITY = {"reject": "error", "noop": "warn", "warn": "warn"}
 APPEND_ONLY_REASON = ("rows of this registry cannot be removed or reordered: saves, built-in tables or the "
                       "game's own code refer to them")
+ADD_ONLY_REASON = "this file is the game's own and stays as it is; give yours a name and an id of its own"
 CORE_FILE_REASON = "a file the game ships cannot be removed; change or remove rows inside it instead"
 STRUCTURE_REASON = "only rows can be removed; this key is part of the file's structure (set it to a new value instead)"
 MAX_REPORT_FIELD = 300

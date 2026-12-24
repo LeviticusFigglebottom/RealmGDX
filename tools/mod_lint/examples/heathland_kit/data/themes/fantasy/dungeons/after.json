@@ -1,0 +1,33 @@
+{
+ "kinds": {
+  "peat_cutting": {
+   "cleared": [
+    {
+     "to": "resettled",
+     "who": "miners",
+     "w": 5,
+     "if": "near_town"
+    },
+    {
+     "to": "resettled",
+     "who": "miners",
+     "w": 1
+    },
+    {
+     "to": "retaken",
+     "w": 3
+    },
+    {
+     "to": "looted",
+     "w": 2,
+     "if": "reward_left"
+    },
+    {
+     "to": "haunted",
+     "w": 1,
+     "if": "unburied"
+    }
+   ]
+  }
+ }
+}

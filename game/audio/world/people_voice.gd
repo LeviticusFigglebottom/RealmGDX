@@ -844,6 +844,10 @@ func _someone_speaks(c: Dictionary) -> void:
 		return
 	var a := near[mini(int(_u("who") * near.size()), near.size() - 1)]
 	var laugh := int(_u("laugh") * float(c.get("laugh_in", 9))) == 0
+	var folk := ws.layer(&"voices") as FolkVoices if ws != null else null
+	if folk != null and not laugh:                     # in the voice of his people; not ready yet or too soon: silence
+		folk.chat(folk.who_of(a), (a.get(&"pos") as Vector3) + Vector3.UP * 1.5)
+		return
 	var throat := throat_for(int(a.get(&"eid")))
 	if throat < 0:
 		return

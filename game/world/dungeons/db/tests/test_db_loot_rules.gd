@@ -38,6 +38,8 @@ func _initialize() -> void:
 		"grand hoard past the ceiling": func(r: Dictionary, c: Dictionary) -> void: c.boss_hoards.dragon_roost["cp"] = [2000, 9000],
 		"boss hoard of five things": func(r: Dictionary, c: Dictionary) -> void: c.boss_hoards.cave["things"] = 5,
 		"a unique with no past": func(r: Dictionary, c: Dictionary) -> void: c.uniques.u_coalbiter["past"] = "",
+		"a true line that does not say who did it": func(r: Dictionary, c: Dictionary) -> void: c.history.h_slain["line"] = "It killed {victim}.",
+		"no line for a world without a killing": func(r: Dictionary, c: Dictionary) -> void: c.history.erase("h_plain"),
 		"a set of one base twice": func(r: Dictionary, c: Dictionary) -> void: ((c.sets.warden.pieces as Array)[1] as Dictionary)["base"] = "arm.open_helm",
 		"a kind with no boss hoard": func(r: Dictionary, c: Dictionary) -> void: c.boss_hoards.erase("mine"),
 		"a keepsake reward past the cap": func(r: Dictionary, c: Dictionary) -> void: c.keepsakes.k_marsh_ring["reward_cp"] = 5000,

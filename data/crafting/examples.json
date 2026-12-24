@@ -287,7 +287,7 @@
     "value_mult": 0.75,
     "quality": 127,
     "band": "common",
-    "light_damage": 9.3,
+    "light_damage": 11.3,
     "mass_kg": 0.25,
     "durability_hits": 156
    },
@@ -603,7 +603,7 @@
     "value_mult": 2.34,
     "quality": 186,
     "band": "fine",
-    "light_damage": 11.8,
+    "light_damage": 14.4,
     "mass_kg": 0.13,
     "durability_hits": 143
    },
@@ -702,7 +702,7 @@
     "value_mult": 1.15,
     "quality": 166,
     "band": "fine",
-    "light_damage": 22.5,
+    "light_damage": 25.9,
     "mass_kg": 1.8,
     "durability_hits": 531
    },

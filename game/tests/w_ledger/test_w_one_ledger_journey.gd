@@ -225,7 +225,27 @@ func _run() -> void:
 	_gate("J1", row != "" and g1 != g0 and p.purse() < c0 and _purse_fault() == "", "a good bought at a stall is in the one ledger",
 		"%s: %s -> %s, purse %d -> %d %s" % [row, g0, g1, c0, p.purse(), _purse_fault()])
 
+	# J5 HOUSE (before the theft: the town sells no house to a man it saw stealing)
+	var homes := ValleyHomes.of(p.v.session)
+	var hs := homes.house("cottage_e")
+	var bid := int(hs.get("bid", 0))
+	var price := int(hs.get("price", 200))
+	if p.purse() < price:
+		print("  NOTE: the purse %d is short of the house's %d: %d credited by code (days of work not played)" % [p.purse(), price, price - p.purse()])
+		_sf().credit_coin(slot, price - p.purse() + 40)
+		p.v.session.purse.reconcile(slot)
+	await _door(hs)
+	print("  at the door: prompt '%s', card %s" % [p.v.interact_prompt(), LJ.card_ids(p.v)])
+	LJ.press_card(p.v, "home_buy")
+	await p.frames(3)
+	if homes.owner_of(bid) != slot:
+		print("  not bought: standing %d of %d; asked again: %s" % [homes.standing_of(slot), homes.min_standing_of(bid), homes.buy(slot, bid)])
+	_gate("J5", homes.owner_of(bid) == slot, "a house is bought at its door", "bid %d purse %d" % [bid, p.purse()])
+	var cid := String(homes.deeds_book().properties[bid]["storage_chest_id"])
+	await p.close_all()
+
 	# J4 STEAL (while the stalls are kept)
+	await _to_market_hours()
 	var st := await _stall_row("steal")
 	await p.click_choice([st])
 	await p.close_all()
@@ -256,21 +276,6 @@ func _run() -> void:
 	var rod := land.tool_item(slot, "rod")
 	_gate("J3", rod != null and _led().goods_count(slot, "meat_fish") > meat0 and _purse_fault() == "",
 		"the rod is a ledger thing and the catch a ledger stack", "%s; %s" % [_goods(), _purse_fault()])
-
-	# J5 HOUSE
-	var homes := ValleyHomes.of(p.v.session)
-	var hs := homes.house("cottage_e")
-	var bid := int(hs.get("bid", 0))
-	var price := int(hs.get("price", 200))
-	if p.purse() < price:
-		print("  NOTE: the purse %d is short of the house's %d: %d credited by code (days of work not played)" % [p.purse(), price, price - p.purse()])
-		_sf().credit_coin(slot, price - p.purse() + 40)
-		p.v.session.purse.reconcile(slot)
-	await _door(hs)
-	LJ.press_card(p.v, "home_buy")
-	await p.frames(3)
-	_gate("J5", homes.owner_of(bid) == slot, "a house is bought at its door", "bid %d purse %d" % [bid, p.purse()])
-	var cid := String(homes.deeds_book().properties[bid]["storage_chest_id"])
 
 	# J6 AWAY
 	await _door(hs)

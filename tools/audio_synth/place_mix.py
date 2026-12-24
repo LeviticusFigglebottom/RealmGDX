@@ -83,6 +83,12 @@ def recipe(d: dict, place: str) -> tuple[dict, bool]:
     return row, bool(row.get("under", False))
 
 
+def turn(row: dict, key: str, season: str, night: float) -> float:
+    """What the year and the night do to one layer or call of this biome alone."""
+    t = row.get("turn")
+    return 1.0 if t is None else t.get(season, {}).get(key, 1.0) * (1.0 + (t.get("night", {}).get(key, 1.0) - 1.0) * night)
+
+
 def layers(d: dict, place: str) -> dict:
     row, under = recipe(d, place)
     out = {} if under else {n: [float(w), 1.0] for n, w in d["sky"].items()}
@@ -93,12 +99,12 @@ def layers(d: dict, place: str) -> dict:
 
 def gains(d: dict, place: str, x: dict, season: str = "summer", weather: str = "clear") -> dict:
     """layer -> amplitude, before the loudest `max_loops` are chosen."""
-    _, under = recipe(d, place)
+    own, under = recipe(d, place)
     r = d["rule"]
     out = {}
     for n, (w, _p) in layers(d, place).items():
         row = d["layers"][n]
-        g = w * _by(row, x, season, weather) * 10.0 ** (row.get("db", 0) / 20.0)
+        g = w * _by(row, x, season, weather) * 10.0 ** (row.get("db", 0) / 20.0) * turn(own, n, season, x["night"])
         if under:
             g *= curve(r["under_ebb"], x["ebb"])
         elif row.get("side", "out") == "out":
@@ -117,7 +123,7 @@ def calls(d: dict, place: str, x: dict, season: str = "summer", weather: str = "
     out = {}
     for n, w in row["calls"].items():
         c = d["calls"][n]
-        g = float(w) * _by(c, x, season, weather) * _by(d["rule"]["kinds"][c["kind"]], x, season, weather)
+        g = float(w) * turn(row, n, season, x["night"]) * _by(c, x, season, weather) * _by(d["rule"]["kinds"][c["kind"]], x, season, weather)
         if g > 0.0:
             out[n] = g
     return out
@@ -195,6 +201,44 @@ def likeness(d: dict, places: list[str]) -> dict:
     return out
 
 
+SEASONS = ("spring", "summer", "autumn", "winter")
+HOURS = {"dawn": 5.5, "noon": 13.0, "dusk": 19.5, "night": 1.0}
+
+
+def changed(a: list[dict], b: list[dict]) -> float:
+    """How much of what sounds is not the same: 0 nothing changed, 1 nothing shared. Beds and calls apart, the greater."""
+    out = 0.0
+    for p, q in zip(a, b):
+        whole = sum(p.values()) + sum(q.values())
+        if whole > 0:
+            out = max(out, sum(abs(p.get(n, 0.0) - q.get(n, 0.0)) for n in set(p) | set(q)) / whole)
+    return out
+
+
+def year(d: dict, place: str) -> dict:
+    """Is a land heard to have hours and seasons? `season`: the two seasons most alike, at the hour that tells them best;
+    `night`: noon against night, in the season that tells them best."""
+    at = {}
+    for s in SEASONS:
+        for h, hour in HOURS.items():
+            x = _place_facts(d, place, {"hour": hour, "season": s})
+            at[s, h] = [heard(d, gains(d, place, x, s)), calls(d, place, x, s)]
+    return {"season": min(max(changed(at[a, h], at[b, h]) for h in HOURS) for i, a in enumerate(SEASONS) for b in SEASONS[i + 1:]),
+            "night": max(changed(at[s, "noon"], at[s, "night"]) for s in SEASONS), "at": at}
+
+
+def year_table(d: dict) -> str:
+    out = ["# What each land sounds like through the day and the year", "",
+           "From `data/audio/places.json` by `python3 -B tools/audio_synth/place_mix.py year`, in calm clear weather at each land's own warmth. The share that is not the same: 0 nothing, 1 all.",
+           "`seasons`: the two seasons most alike. `night`: noon against night. A test holds every land to at least 0.08 and 0.10.", "",
+           "| Land | seasons | night | bed at a summer noon | bed in a winter night | calls of spring's dawn |", "| --- | --- | --- | --- | --- | --- |"]
+    top = lambda g, n: ", ".join(q.replace("_", " ") for q in sorted(g, key=lambda q: -g[q])[:n]) or "-"
+    for b in d["biomes"]:
+        y = year(d, b)
+        out.append(f"| {b.replace('_', ' ')} | {y['season']:.2f} | {y['night']:.2f} | {top(y['at']['summer', 'noon'][0], 3)} | {top(y['at']['winter', 'night'][0], 3)} | {top(y['at']['spring', 'dawn'][1], 4)} |")
+    return "\n".join(out) + "\n"
+
+
 def apart(row: tuple) -> float:
     """One number for a pair: 6 dB of difference in the bed count as much as calls with nothing in common."""
     return row[0] / 6.0 + row[1]
@@ -224,6 +268,9 @@ def main() -> int:
     if sys.argv[1:] == ["agree"]:
         AGREE.write_text(json.dumps({"_doc": "What place_mix.py makes of data/audio/places.json at 198 made-up moments; places_rule.gd must say the same (test_places_voice.gd). Rewritten by: python tools/audio_synth/place_mix.py agree",
                                      "rows": agree_rows(d)}, separators=(",", ":")) + "\n", encoding="utf-8")
+        return 0
+    if sys.argv[1:] == ["year"]:
+        (ROOT / "docs/cloud/au/BEDS.md").write_text(year_table(d), encoding="utf-8")
         return 0
     for places in (list(d["biomes"]), list(d["dungeons"])):
         rows = sorted((apart(v), a, b, v) for (a, b), v in likeness(d, places).items())

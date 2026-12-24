@@ -14,10 +14,15 @@ const ACTION_SELECT_SITE := &"map_select_site"
 const NEAR_SPAN_M := 210.0
 const Ground := preload("res://ui/map/chart_ground.gd")
 
-static var INK := Ground.colour("page_ink")
-static var RUBRIC := Ground.colour("rubric")
-static var HALO := Color(Ground.colour("halo"), 0.92)
-static var GILT := Ground.colour("gilt")
+# Asked when first drawn, not as this script loads: the theme's own tables may not be ready then (cloud Z).
+static var INK: Color:
+	get: return Ground.ink("page_ink")
+static var RUBRIC: Color:
+	get: return Ground.ink("rubric")
+static var HALO: Color:
+	get: return Color(Ground.ink("halo"), 0.92)
+static var GILT: Color:
+	get: return Ground.ink("gilt")
 
 var near := false:
 	set(v):

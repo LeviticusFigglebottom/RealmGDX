@@ -8,6 +8,9 @@ extends RefCounted
 ## strip's public `max_visible_captions` to 1 when bound, so captions pushed past the gate by other systems still
 ## cannot stack, and it listens to `caption_displayed` so an ambient bark waits its gap after ANY caption.
 
+## A line was let through (cloud AU): who said it, what, and what `say` was given. FolkVoices puts a voice under it.
+signal said(speaker: String, line: String, opts: Dictionary)
+
 const ValleyNames := preload("res://people/valley_names.gd")
 const PRIORITY_SFX := 0
 const PRIORITY_BARK := 1
@@ -137,6 +140,11 @@ func visible_count() -> int:
 	return 1 if now_s < _current_until_s else 0
 
 
+## Whether an ambient line would be let through now (cloud WE: nobody spends a line of the day on a taken strip).
+func has_room() -> bool:
+	return visible_count() == 0 and now_s >= _current_until_s and now_s >= _last_caption_end_s + gap_after_caption_s
+
+
 ## A role id, a placeholder or nothing is never a caption speaker.
 func is_real_name(speaker: String) -> bool:
 	var s := speaker.strip_edges()
@@ -207,6 +215,7 @@ func say(speaker: String, text: String, opts: Dictionary = {}) -> bool:
 	log.append(last_record)
 	if log.size() > 64:
 		log.pop_front()
+	said.emit(sp, line, opts)
 	if overhead:
 		# Parented to the speaker's own rig, so it walks with them and leaves with them.
 		labels_shown += 1

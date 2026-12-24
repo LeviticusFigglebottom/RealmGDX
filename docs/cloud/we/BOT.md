@@ -29,3 +29,19 @@ Run on `54d0e1d70` and later (Linux, headless): week 7/7, month 7/7, save 7/7 ch
 - No remark on the weather reached him: he looks half a second after each leap of the clock, and people speak in passing. `test_we_sight_journey` J4 hears it.
 - No pass was shut on this seed's three roads; `test_we_roads_e2e` has one.
 - Prices in winter he saw only through the caravans' news.
+
+# A stormy week in the open country
+
+`game/tests/we/bot_we_country.gd` (old_empire, seed 15, severity 2, autumn; `WE_BOT_SEASON` for another). Each morning he is set down in another land (that way is not walked), then goes by
+his own W in the morning, at noon and at dusk, and reads the screen. Not in the CI table: about ten minutes. Its checks KB1 to KB7 stand in its head; `WE_BOT_PLANT=mute` takes the words off
+the screen, and KB3 must fail.
+
+## What he noticed
+- Six lands, five kinds of weather: pine upland, mixed forest, deepwood, birch hills, meadow, heather moor.
+- "White fog lies over the heather moor ahead." "The birds have gone to ground, and the cloud piles up. Thunder by evening." And by dusk it stormed.
+- "The ground is deep in mud. It holds your boots: you go slower until you find made road."
+- The birch hills were dry while the deepwood beside them lay under water: each land had its own days.
+
+## What he found wrong (mended)
+- Set down in the birch hills he read "It is raining here", though fog had been seen over them the evening before, and forty minutes later there was fog: the last land's front had come with
+  him through the air. Who is set down far off now meets the land's own weather at once (`RegionWeatherCarry.set_down`); who walks over a border still brings his front.

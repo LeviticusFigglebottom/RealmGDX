@@ -116,6 +116,10 @@ func _physics_process(dt: float) -> void:
 	if not is_ranged():
 		return
 	var fsm := actor.fsm
+	if actor.anim != null:
+		actor.anim.casting = archetype == STAFF and fsm.is_attack()
+	if fsm.is_attack():
+		actor.shot_dir = _way(maxf(0.45, _draw), cam).velocity        # he draws along the way it will fly (RigAim)
 	if fsm.state == ActionFSM.State.WINDUP:
 		_draw = fsm.draw_amount() if fsm.is_ranged_draw() else clampf(_draw + dt * 1.8, 0.0, 1.0)
 		_set_draw(_draw)
@@ -158,23 +162,31 @@ func _bind_vm() -> void:
 			return
 
 
-## Looses an arrow (bow) or a bolt (staff) at the crosshair of `cam` (the body's facing without one).
-func shoot(amount: float, cam: Camera3D = null) -> RangedArrowProjectile:
+## Where a shot loosed now would leave, and how: {muzzle, velocity}. At the crosshair of `cam`, without one where he faces.
+func _way(amount: float, cam: Camera3D) -> Dictionary:
 	var bow := archetype == BOW
-	var speed := lerpf(28.0, BOW_SPEED, amount) if bow else BOLT_SPEED
-	var grav := RangedArrowProjectile.GRAVITY if bow else BOLT_GRAVITY
-	var mv := _loadout.get_active_moveset() if _loadout != null else {}
-	var dmg := snappedf(float(mv.get("base_damage", 26.0 if bow else 24.0)) * lerpf(0.65 if bow else 0.8, 1.25, amount), 0.1)
 	var face := Vector3(sin(actor.face_yaw), 0.0, cos(actor.face_yaw))
 	var chest := actor.global_position + Vector3(0.0, 1.2, 0.0)
-	var muzzle := chest + face * 0.55 + Vector3(0.0, 0.15, 0.0)
 	var space := actor.get_world_3d().direct_space_state if actor.is_inside_tree() else null
 	var excl: Array[RID] = _exclude()
 	var aim := chest + face * 30.0
 	if cam != null and cam.is_inside_tree():
 		aim = AimSolver.aim_point(space, cam.global_position, -cam.global_transform.basis.z, excl, chest).point
-	muzzle = AimSolver.clear_muzzle(space, chest, muzzle, excl)
-	var vel := AimSolver.launch_velocity(muzzle, aim, speed, grav)
+	var muzzle := AimSolver.clear_muzzle(space, chest, chest + face * 0.55 + Vector3(0.0, 0.15, 0.0), excl)
+	return {"muzzle": muzzle, "velocity": AimSolver.launch_velocity(muzzle, aim, lerpf(28.0, BOW_SPEED, amount) if bow else BOLT_SPEED,
+		RangedArrowProjectile.GRAVITY if bow else BOLT_GRAVITY)}
+
+
+## Looses an arrow (bow) or a bolt (staff) at the crosshair of `cam` (the body's facing without one).
+func shoot(amount: float, cam: Camera3D = null) -> RangedArrowProjectile:
+	var bow := archetype == BOW
+	var grav := RangedArrowProjectile.GRAVITY if bow else BOLT_GRAVITY
+	var mv := _loadout.get_active_moveset() if _loadout != null else {}
+	var dmg := snappedf(float(mv.get("base_damage", 26.0 if bow else 24.0)) * lerpf(0.65 if bow else 0.8, 1.25, amount), 0.1)
+	var excl: Array[RID] = _exclude()
+	var way := _way(amount, cam)
+	var muzzle: Vector3 = way.muzzle
+	var vel: Vector3 = way.velocity
 	var proj := RangedArrowProjectile.create_launched(muzzle, vel, "arrow" if bow else "spell_bolt", tier, dmg,
 		0.25 if bow else 0.30, actor.actor_id, "fire" if not bow else "arcane")
 	proj.gravity = grav

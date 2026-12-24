@@ -157,8 +157,8 @@ func _run() -> void:
 	var btn_pre := _find_button_named(menu, "ThemeSelectButton_prehistoric")
 	var btn_stm := _find_button_named(menu, "ThemeSelectButton_steampunk")
 	_ok(
-		btn_fan != null and btn_pre != null and btn_stm != null and _is_subtree_upright(menu),
-		"New Game Wizard Theme step renders all 3 selectable theme cards upright",
+		btn_fan != null and btn_pre != null and btn_stm == null and _is_subtree_upright(menu),
+		"New Game Wizard Theme step offers the settings that have a world, and not the third, which has none",
 		"fan=%s pre=%s stm=%s" % [btn_fan != null, btn_pre != null, btn_stm != null]
 	)
 

@@ -95,7 +95,7 @@ func _run() -> void:
 				continue
 			if rx_rng.search(ln) != null:
 				hygiene_hits.append("rng:%s:%d" % [fpath.get_file(), li + 1])
-			if rx_raw.search(ln) != null:
+			if rx_raw.search(ln) != null and not fpath.contains("/tests/"):      # a test's hands press keys: that is what they are for
 				hygiene_hits.append("raw_input:%s:%d" % [fpath.get_file(), li + 1])
 			if rx_ser.search(ln) != null:
 				hygiene_hits.append("forbidden_ser:%s:%d" % [fpath.get_file(), li + 1])
@@ -219,14 +219,15 @@ func _run() -> void:
 	var pre_mod := ops.register_pack_module(pre)
 	var all_ops := _str_list(ops.list_ops())
 	var pre_ops_ok := true
-	for oid: String in ["rib_arch", "hearth_stones", "flint_knap_pit", "bone_lodge", "pit_dwelling_shell", "totem_ring"]:
+	for oid: String in ["rib_arch", "hearth_stones", "flint_knap_pit", "bone_lodge", "pit_dwelling_shell", "totem_ring", "cave_paint"]:
 		if String(ops.get_op_meta(StringName(oid)).get("pack_id", "")) != "prehistoric":
 			pre_ops_ok = false
-	# B5: the theme also declares post_ring as data (data/themes/prehistoric/structures/ops.json), a 7th op of its own.
+	# B5: the theme also declares ops as data (data/themes/prehistoric/structures/ops.json), post_ring among them.
+	var data_ops := ((DataRoot.load_json("themes/prehistoric/structures/ops.json") as Dictionary)["ops"] as Dictionary).size()
 	var post_meta := ops.get_op_meta(&"post_ring")
 	pre_ops_ok = pre_ops_ok and String(post_meta.get("pack_id", "")) == "prehistoric" and bool(post_meta.get("data_defined", false))
-	gate("D1", core_ops_before == CORE_OPS and bool(fan_mod["ok"]) and bool(pre_mod["ok"]) and pre_ops_ok and all_ops.size() == 13,
-		"core=%d neutral ops; fantasy +2, prehistoric +6 script + 1 data op (rib_arch, ..., post_ring) -> total %d ops" % [
+	gate("D1", core_ops_before == CORE_OPS and bool(fan_mod["ok"]) and bool(pre_mod["ok"]) and pre_ops_ok and all_ops.size() == 6 + 7 + data_ops and data_ops > 0,
+		"core=%d neutral ops; fantasy +2, prehistoric +7 script + its data ops (rib_arch, ..., post_ring) -> total %d ops" % [
 			core_ops_before.size(), all_ops.size()])
 
 	var bogus_plan := {
@@ -331,7 +332,7 @@ func _run() -> void:
 	var removed := ops.unregister_pack_module(pre)
 	var after_unload := ThemePlannerCore.build_structure_in_volume(null, ThemePlannerCore.plan_building(pre, "shelter", PLAN_SEED), pre, ops)
 	var fan_hashes_after := _build_roles(fan, ops)
-	gate("D3", removed == 7 and not ops.has_op(&"rib_arch") and not ops.has_op(&"post_ring") and not bool(after_unload["ok"])
+	gate("D3", removed == 7 + data_ops and not ops.has_op(&"rib_arch") and not ops.has_op(&"post_ring") and not bool(after_unload["ok"])
 			and fan_hashes_after == fan_hashes_before and fan_hashes_before.size() == 3,
 		"unload prehistoric removed %d ops; mammoth_bone_lodge fails '%s'; fantasy 3/3 hashes bit-identical" % [
 			removed, after_unload.get("error", "")])

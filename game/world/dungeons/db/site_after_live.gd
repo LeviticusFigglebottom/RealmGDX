@@ -157,13 +157,14 @@ static func _act(save: SiteDungeonSave, plan: Dictionary, c: Dictionary) -> void
 	var sid := String(c.site_id)
 	var st: Dictionary = save._site(sid)
 	if String(c.to) == "looted":
-		for rw: Variant in (plan.get("mission", {}) as Dictionary).get("rewards", []):
+		for rw: Variant in SitePosts.rewards(plan):
 			if rw is Dictionary:
 				SiteDungeonSave._add(st.rewards_looted, String((rw as Dictionary).get("room", "")))
 	elif SiteAfter.is_hostile(String(c.to)):
 		st.packs_slain = []
 		st.boss_slain = 0
 		st.cleared = 0
+		SitePostsSave.forget(st)
 
 
 ## The roster's plans as the rows have them (SiteAfter.overlay_plan); a plan whose row is gone goes back to the

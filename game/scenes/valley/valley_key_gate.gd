@@ -125,6 +125,8 @@ static func pick_distance(host: Object) -> float:
 static func yields(host: Object, my_distance_m: float, system := "", of_the_fight := false) -> bool:
 	if planted_off:
 		return false
+	if not ThemeTown.offers("key:" + system):
+		return true                  # B5: the active theme's town does not offer this system
 	var fight := fight_on(host)
 	if fight != &"" and (fight == &"bout" or not of_the_fight and system not in FIGHT_KEEPS):
 		return true                               # nobody's words and nobody's key, until it is over

@@ -28,8 +28,29 @@ func _init(p_rules: Dictionary = {}) -> void:
 	rules = p_rules
 
 
+## A journey was opened: the weather goes on where its save left it, in the land it had come to.
+func adopt(biome: String) -> void:
+	weather_biome = biome
+	pending = ""
+	pending_s = 0.0
+
+
 func fade_s() -> float:
 	return float(rules.get("fade_s", 6.0))
+
+
+## True when he did not walk here but was set down (a waystone, a teleport: farther than any gallop since the last look)
+## in the middle of another land. No front came over the border with him: that land's own weather is there at once, the
+## one the travellers told of and he saw from afar, and not the last land's for forty minutes more.
+func set_down(dominant: String, weight: float, from: Vector3, to: Vector3, dt: float) -> bool:
+	if not from.is_finite() or dominant == "" or weather_biome == "" or dominant == weather_biome:
+		return false
+	if weight < float(rules.get("switch_weight", 0.6)) or Vector2(to.x - from.x, to.z - from.z).length() < 60.0 + 25.0 * maxf(dt, 0.0):
+		return false
+	weather_biome = dominant
+	pending = ""
+	pending_s = 0.0
+	return true
 
 
 ## `dominant` and `weight`: the biome with the most weight where the viewer stands and that weight; `state`: the sim's

@@ -69,7 +69,7 @@ def test_clean_repo_passes(tmp_path):
         tests={"test_live.gd": 'const K := "world.live_one"\n'})
     res = cr.check(root)
     assert res["errors"] == []
-    assert res["counts"] == {"live": 1, "chronicle": 1, "pending": 1, "offered": 2, "region_live": 0, "offered_region": 2}
+    assert res["counts"] == {"live": 1, "chronicle": 1, "pending": 1, "offered": 2, "options": 0, "region_live": 0, "offered_region": 2}
 
 
 def test_missing_or_bad_reach_is_r1(tmp_path):
@@ -199,3 +199,134 @@ def test_real_schema_region_knobs():
     rows = {r["key"]: r for r in cr.check(root)["rows"]}
     for k in ("world.size", "biomes.target_count", "world.dungeon_density", "settlement.density", "world.climate"):
         assert rows[k]["reach_region"] == "live" and rows[k]["offered_region"]
+
+
+# ---- choices (SPEC_LEDGER G058, G091: a single value nothing reads is as dead as a whole rule)
+
+def choice(key, options, default, reach="live", **kw):
+    d = {"key": key, "type": "enum", "options": options, "default": default, "tier": "advanced", "group": "world", "reach": reach}
+    if reach == "live":
+        d["proof"] = ["res://tests/test_live.gd"]
+    d.update(kw)
+    return d
+
+
+def choice_repo(tmp_path, knobs, reader, oop=None):
+    root = make_repo(tmp_path, knobs, gd={"scenes/valley/reader.gd": reader}, tests={"test_live.gd": 'const K := ["world.mode"]\n'})
+    if oop is not None:
+        os.makedirs(os.path.join(root, "data/ui"))
+        with open(os.path.join(root, "data/ui/out_of_play.json"), "w", encoding="utf-8") as f:
+            json.dump(oop, f)
+    return root
+
+
+READER = 'match k.get("world.mode"):\n\t"slow": pass\n'
+
+
+def test_planted_dead_choice_is_r7(tmp_path):
+    root = choice_repo(tmp_path, [choice("world.mode", ["plain", "slow", "arcade"], "plain")], READER)
+    res = cr.check(root)
+    assert codes(res) == ["R7"] and "'arcade'" in res["errors"][0]
+
+
+def test_a_dead_choice_left_out_with_a_reason_passes_and_without_one_does_not(tmp_path):
+    k = [choice("world.mode", ["plain", "slow", "arcade"], "plain")]
+    ok = choice_repo(tmp_path / "a", k, READER, {"knob_options": {"world.mode": {"arcade": "a third style, not written yet"}}})
+    assert cr.check(ok)["errors"] == []
+    assert cr.check(ok)["rows"][0]["options"] == ["plain", "slow"]
+    assert codes(cr.check(choice_repo(tmp_path / "b", k, READER, {"knob_options": {"world.mode": {"arcade": ""}}}))) == ["R8"]
+
+
+def test_a_rule_with_one_choice_left_must_go_as_a_whole(tmp_path):
+    root = choice_repo(tmp_path, [choice("world.mode", ["plain", "slow"], "plain")], 'k.get("world.mode")\n',
+                       {"knob_options": {"world.mode": {"slow": "nobody reads this one yet"}}})
+    assert codes(cr.check(root)) == ["R7"]
+
+
+def test_choices_read_by_number_must_have_numbers_of_their_own(tmp_path):
+    vals = {"low": 0.5, "high": 2.0, "higher": 2.0}
+    root = choice_repo(tmp_path, [choice("world.mode", ["mid", "low", "high", "higher"], "mid", values=vals)], 'k.num("world.mode")\n')
+    assert codes(cr.check(root)) == ["R7", "R7"]
+
+
+def test_out_of_play_entries_must_name_rules_and_waits_must_be_on_the_page(tmp_path):
+    k = [choice("world.mode", ["plain", "slow"], "plain"), knob("world.drawn", "chronicle")]
+    root = choice_repo(tmp_path, k, READER, {"knobs": {"world.gone": "read by nobody at all"},
+                                             "knob_needs": {"world.drawn": {"when": {"world.mode": ["fast"]}, "why": "drawn only when it is fast"}}})
+    assert codes(cr.check(root)) == ["R8", "R8"]
+    root = choice_repo(tmp_path / "ok", k, READER, {"knob_needs": {"world.drawn": {"when": {"world.mode": ["slow"]}, "why": "drawn only when slow"}}})
+    assert cr.check(root)["errors"] == []
+
+
+def test_a_country_rule_is_offered_with_the_country_only(tmp_path):
+    root = choice_repo(tmp_path, [knob("world.drawn", "chronicle")], READER, {"country_knobs": {"world.drawn": "the open country only"}})
+    row = cr.check(root)["rows"][0]
+    assert not row["offered"] and row["offered_region"]
+
+
+# ------------------------------------------------------------------ the page's words (R9 to R11)
+
+def words_repo(tmp_path, knobs, words, gd=None):
+    root = make_repo(tmp_path, knobs, gd=gd or {"scenes/valley/reader.gd": 'var v = k.get("world.live_one")\n'},
+                     tests={"test_live.gd": 'const K := "world.live_one"\n'})
+    (tmp_path / cr.WORDS).write_text(json.dumps(words), encoding="utf-8")
+    return root
+
+
+def word_codes(tmp_path, rules, first=(), knobs=None):
+    ks = knobs or [knob("world.live_one", "live", proof=["res://tests/test_live.gd"]), knob("world.drawn", "chronicle")]
+    res = cr.check(words_repo(tmp_path, ks, {"rules": rules, "first_page": list(first)}))
+    return [e for e in res["errors"] if e.startswith(("R9", "R10"))]
+
+
+GOOD = {"world.live_one": {"seen": "valley", "line": "How many wolves come out of the wood at you."},
+        "world.drawn": {"seen": "chronicle", "line": "How many towns the old days knew."}}
+
+
+def test_every_offered_setting_has_its_line(tmp_path):
+    assert word_codes(tmp_path, GOOD) == []
+
+
+def test_planted_setting_without_a_line_is_r9(tmp_path):
+    got = word_codes(tmp_path, {"world.live_one": GOOD["world.live_one"]})
+    assert len(got) == 1 and got[0].startswith("R9 world.drawn")
+
+
+def test_planted_line_with_a_key_or_a_file_in_it_is_r9(tmp_path):
+    bad = dict(GOOD, **{"world.live_one": {"seen": "valley", "line": "Scales monsters.pressure (data/monsters)."}})
+    got = word_codes(tmp_path, bad)
+    assert len(got) == 1 and got[0].startswith("R9 world.live_one")
+
+
+def test_planted_history_setting_that_claims_the_valley_is_r10(tmp_path):
+    for i, row in enumerate(({"seen": "valley", "line": "How many towns the old days knew."},
+                             {"seen": "chronicle", "line": "How many towns you see in the valley."})):
+        d = tmp_path / str(i)
+        d.mkdir()
+        got = word_codes(d, dict(GOOD, **{"world.drawn": row}))
+        assert len(got) == 1 and got[0].startswith("R10 world.drawn"), row
+
+
+def test_the_first_page_holds_eight_a_player_meets(tmp_path):
+    ks = [knob(f"a.k{i}", "live", proof=["res://tests/test_live.gd"]) for i in range(8)]
+    rules = {k["key"]: {"seen": "valley", "line": "How many wolves come out of the wood at you."} for k in ks}
+    ch = [{"value": 0.0, "text": "None"}, {"value": 1.0, "text": "Some"}]
+    first = [{"key": k["key"], "name": "Wolves", "choices": ch} for k in ks]
+    by = {k["key"]: ["x.gd"] for k in ks}
+    oop = {k: {} for k in ("knobs", "knob_options", "country_knobs", "knob_needs")}
+    ks = [dict(k, range=[0.0, 2.0]) for k in ks]
+    run = lambda f, r=rules: [e.split(" ")[0] for e in cr.word_errors({"rules": r, "first_page": f}, ks, by, oop)]
+    assert run(first) == []
+    assert run(first[:7]) == ["R11"]                                                   # planted: one short
+    assert run(first[:7] + [dict(first[7], choices=[ch[0], {"value": 0.5, "text": "x"}])]) == ["R11"]   # no default among them
+    assert run(first[:7] + [dict(first[7], choices=ch + [{"value": 9.0, "text": "x"}])]) == ["R11"]     # out of range
+    met = dict(rules, **{"a.k7": {"seen": "realm", "line": "How many wolves come out of the wood at you."}})
+    assert run(first, met) == ["R11"]                                                  # planted: not met walking
+
+
+def test_real_words_are_whole():
+    root = os.path.abspath(os.path.join(TOOL, "..", ".."))
+    res = cr.check(root)
+    assert [e for e in res["errors"] if e.startswith(("R9", "R10", "R11"))] == []
+    doc = cr.words_of(root)
+    assert len(doc["first_page"]) == 8 and sum(1 for r in res["rows"] if r["offered"]) <= len(doc["rules"])

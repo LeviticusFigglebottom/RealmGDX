@@ -1,0 +1,89 @@
+{
+ "format": "realm-site-posts-text",
+ "schema_version": 1,
+ "doc": "Words of the things to decide below (data/dungeons/db/posts.json, docs/cloud/db/POSTS.md). [@interact] and [@crouch] are the keys. {who}, {thing}, {until}, {now}, {hours}, {answer} are filled in by game/world/dungeons/db/site_posts_live.gd.",
+ "price": {
+  "sleeper": {
+   "low": "[@interact] Ease the lid out from under the sleeping {who}. It will sleep on.",
+   "tall": "[@interact] Pull the chest from under the sleeping {who}: that wakes it. (Stay low, [@crouch], and it sleeps on.)",
+   "awake": "[@interact] Open the chest",
+   "took_low": "The {who} mutters, turns over, and sleeps on.",
+   "took_tall": "The lid shrieks. The {who} opens its eyes.",
+   "woke": "The {who} by the chest wakes and sees you."
+  },
+  "plate": {
+   "prize": "[@interact] Pry the stone lid up. Everything near will hear it. (The plate across the room holds it shut: a weight would free it.)",
+   "open": "[@interact] Take what lies under the lid",
+   "pay": "[@interact] Leave your {thing} on the plate. The lid lifts, and the plate keeps it for good.",
+   "poor": "The plate wants a weight to hold it down. You carry nothing you could leave.",
+   "paid": "The plate sinks under your {thing}. Across the room the stone lid stands up.",
+   "left": "weight",
+   "done": "The plate is down. It will not give your {thing} back.",
+   "pried": "The lid breaks with a crack like a tree. Somewhere near, feet start to run."
+  },
+  "light": {
+   "prize": "[@interact] Force the box. Everything near will hear it. (The black dish across the room opens it for a light.)",
+   "open": "[@interact] Take what is in the box",
+   "pay": "[@interact] Give the dish the light. Every fire on this level goes out and stays out: you will see their blows later, and they will see you later too.",
+   "paid": "You hold the flame to the dish and it drinks it. One after another the fires of this level go out. A box clicks open in the dark.",
+   "done": "The dish is cold. It has had its light.",
+   "pried": "The hinge breaks with a crack like a tree. Somewhere near, feet start to run."
+  }
+ },
+ "held": {
+  "met_bow": "The {who} keep this room. They shoot at whoever stands in the open, and they will not come out. There is another way in, by the side they are not watching.",
+  "met": "The {who} keep this room and will not come out of it. There is another way in, by the side they are not watching.",
+  "breaks": "The {who} have had enough of your arrows. They come."
+ },
+ "rest": {
+  "prompt": "[@interact] Rest by the fire until {until} ({hours} hours; it is {now}). Your wounds will close. The light will bring the next watch.",
+  "last": "[@interact] Rest by the fire until {until} ({hours} hours; it is {now}), with the last of the wood. Your wounds will close. The light will bring the next watch.",
+  "spent": "The fire is out, and there is no more wood.",
+  "not_now": "Not with them so near.",
+  "card_title": "You rest",
+  "card_line": "You sit with your back to the stone and one hand on your weapon.",
+  "done": "It is {until}. You are mended, and stiff. Somebody has seen the light: {n} coming.",
+  "done_alone": "It is {until}. You are mended, and stiff. Nobody has come."
+ },
+ "den": {
+  "round": {
+   "in": "[@interact] Crawl into the crack in the rock. It comes out behind what rules here: a first blow it does not see, or its hoard, if you stay low.",
+   "out": "[@interact] Crawl back through the crack",
+   "through": "You come out in the dark behind it. It is watching the door.",
+   "back": "You crawl back the way you came.",
+   "lifted": "You lift it while it watches the door. It has not turned its head."
+  },
+  "trap": {
+   "far": "[@interact] Let the hung stone go. (Nobody stands under it. It falls once.)",
+   "under": "[@interact] Let the hung stone go: it has your enemy under it!",
+   "see": "A great stone hangs over the middle of the hall, on a rope tied off here by the door.",
+   "hit": "The stone comes down square and drives your enemy to the floor.",
+   "miss": "The stone breaks on the bare floor. Now it is known that you are here.",
+   "done": "Only a cut rope hangs here."
+  },
+  "riddle": {
+   "ask": "[@interact] Read what is cut in the wall",
+   "press": "[@interact] Lay your hand on the stone marked: {answer}",
+   "rule": "Under it: answer me once. Answer well and I will go from here. Answer badly and I will come to you.",
+   "right": "Something in the next hall laughs, not unkindly. When you look, the hall is empty, and what was kept there is still there.",
+   "wrong": "The stones go cold. Something in the next hall gets to its feet.",
+   "done": "The words are only scratches now.",
+   "told": "Answered the riddle of what lived there, and it kept its word."
+  }
+ },
+ "stand_ins": {"_": "6b6459", "plate": "7d7466", "light": "1c1a1d", "crawl": "0c0a09", "rest": "d8642a", "rope": "a08a5c", "ask": "8a8578", "answer": "9a927f", "prize": "5b4128"},
+ "watch_one": "one",
+ "watch_many": "{n}",
+ "riddles": [
+  {"q": "The more of me you take, the more you leave behind.", "a": ["footsteps", "bread", "years"]},
+  {"q": "I have a bed and never sleep, a mouth and never speak.", "a": ["a river", "a dead man", "a cradle"]},
+  {"q": "Feed me and I live. Give me drink and I die.", "a": ["fire", "a grave", "a hound"]},
+  {"q": "I am in the room before you open the door, and gone when you bring a lamp.", "a": ["the dark", "a thief", "the cold"]},
+  {"q": "He who makes me sells me, he who buys me does not use me, he who uses me does not know it.", "a": ["a coffin", "a crown", "a ship"]},
+  {"q": "I go round the whole house and never come in.", "a": ["the wall", "the cat", "the winter"]},
+  {"q": "Break me and I am mended by nobody. Keep me and nobody sees me.", "a": ["a promise", "a jar", "a bone"]},
+  {"q": "I was a hill before the hill and I will be sand after it.", "a": ["stone", "a king", "snow"]},
+  {"q": "I speak every tongue, answer every call, and have never said a first word.", "a": ["an echo", "a priest", "a crow"]},
+  {"q": "Whole armies cannot hold me in, and a sleeping child does it easily.", "a": ["breath", "a gate", "water"]}
+ ]
+}

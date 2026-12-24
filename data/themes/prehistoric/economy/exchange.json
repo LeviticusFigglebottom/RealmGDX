@@ -1,47 +1,50 @@
 {
-  "format": "realm-theme-exchange/1",
-  "schema_version": 1,
-  "theme": "prehistoric",
-  "doc": "How this theme's people trade (ThemeSites `exchange` sites). mode barter: goods for goods at the live Chronicle's relative prices (BarterPriceEngine over theme.json goods), no currency moves. `pack` is what a newcomer carries in goods (by theme.json goods id); `offers` are the trades the keeper proposes (give `qty` of `give`, take `take`). The valley's market follows the same rule (ValleySurfaces.exchange): a buy is paid with the first good in `pays_with` that covers it, a sale is paid in the theme's numeraire good; no coin moves.",
-  "mode": "barter",
-  "pack": {
-    "mammoth_hide": 4,
-    "flint": 6,
-    "smoked_meat": 3
+ "format": "realm-theme-exchange/1",
+ "schema_version": 1,
+ "theme": "prehistoric",
+ "doc": "How this theme's people trade (ThemeSites `exchange` sites). mode barter: goods for goods at the live Chronicle's relative prices (BarterPriceEngine over theme.json goods), no currency moves. `pack` is what a newcomer carries in goods (by theme.json goods id); `offers` are the trades the keeper proposes (give `qty` of `give`, take `take`). The valley's market follows the same rule (ValleySurfaces.exchange): a buy is paid with the first good in `pays_with` that covers it, a sale is paid in the theme's numeraire good; no coin moves. `offers` may carry `id` (so a pack can change one), `when` (a condition on what the player has done, ThemeLife) and `text` (its own words; {give} and {take} are counted goods). `whole`: only whole goods change hands. `closed` {when, text}: while it holds nobody trades with the player.",
+ "mode": "barter",
+ "pack": {"mammoth_hide": 4, "flint": 6, "smoked_meat": 3},
+ "offers": [
+  {"id": "hide_for_blade", "give": "mammoth_hide", "qty": 1, "take": "obsidian"},
+  {"id": "flint_for_hide", "give": "flint", "qty": 1, "take": "mammoth_hide"},
+  {"id": "meat_for_peat", "give": "smoked_meat", "qty": 1, "take": "peat_charcoal"},
+  {"id": "fish_for_meat", "give": "river_fish", "qty": 1, "take": "smoked_meat"},
+  {"id": "poles_for_hide", "give": "bone_poles", "qty": 1, "take": "mammoth_hide"},
+  {
+   "id": "ketu_blades",
+   "give": "flint",
+   "qty": 1,
+   "take": "obsidian",
+   "when": {
+    "has": ["outcasts_home"]
+   },
+   "text": "Ketu's work: {give} for {take}"
   },
-  "offers": [
-    {
-      "give": "mammoth_hide",
-      "qty": 1,
-      "take": "obsidian"
-    },
-    {
-      "give": "flint",
-      "qty": 1,
-      "take": "mammoth_hide"
-    },
-    {
-      "give": "smoked_meat",
-      "qty": 1,
-      "take": "peat_charcoal"
-    }
-  ],
-  "words": {
-    "card_title": "The Barter Ring",
-    "you_carry": "You carry",
-    "nothing": "nothing to trade",
-    "trade_hint": "{give_qty} {give} for {take_qty} {take}, at today's worth",
-    "stall_bought": "You trade {give_qty} {give} for a measure of food.",
-    "stall_cannot_pay": "You carry nothing the stall-keeper will take for it.",
-    "cannot_pay": "you carry nothing worth enough to trade for it"
-  },
-  "pays_with": [
-    "flint",
-    "mammoth_hide",
-    "smoked_meat",
-    "peat_charcoal",
-    "bone_poles",
-    "river_fish",
-    "obsidian"
-  ]
+  {
+   "id": "ketu_sends",
+   "give": "flint",
+   "qty": 1,
+   "take": "obsidian",
+   "when": {
+    "has": ["outcasts_apart"]
+   },
+   "text": "Sent in from the path: {give} for {take}"
+  }
+ ],
+ "words": {
+  "card_title": "The Barter Ring",
+  "you_carry": "You carry",
+  "nothing": "nothing to trade",
+  "trade_hint": "{give} for {take}, at today's worth",
+  "stall_bought": "You trade {give_qty} {give} for a measure of food.",
+  "stall_cannot_pay": "You carry nothing the stall-keeper will take for it.",
+  "cannot_pay": "you carry nothing worth enough to trade for it"
+ },
+ "pays_with": ["flint", "mammoth_hide", "smoked_meat", "peat_charcoal", "bone_poles", "river_fish", "obsidian"],
+ "whole": true,
+ "closed": {
+  "when": {"days": {"robbed_racks": 1}, "not": ["made_good"]},
+  "text": "{keeper} covers the stone with her hand. \"Not today. I heard about the baskets. Go and see Nira, and then come and see me.\""
+ }
 }

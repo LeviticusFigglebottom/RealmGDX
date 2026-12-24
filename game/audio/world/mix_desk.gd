@@ -111,6 +111,9 @@ func tick(dt: float, f: SoundFacts) -> void:
 
 
 func _speech_heard() -> bool:
+	var folk := ws.layer(&"voices") as FolkVoices if ws != null else null
+	if folk != null and folk.sounding():               # who mutters in passing does not speak to him: nothing makes room
+		return false
 	var i := AudioServer.get_bus_index(&"Voice")
 	return i >= 0 and AudioServer.get_bus_peak_volume_left_db(i, 0) > float(cfg.get("speech_floor_db", -42.0))
 

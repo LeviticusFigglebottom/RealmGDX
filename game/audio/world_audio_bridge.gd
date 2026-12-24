@@ -266,6 +266,7 @@ var people: Node = null
 var blow: Dictionary = {}
 
 var _owns_sound_bank: bool = false
+var _deeds: Dictionary = {}                     # data/audio/deeds.json: when -> [cue, dB, metres]
 var _prefs: ClientPrefsStore = null
 var _active_slot: int = 0
 var _slot_event_seq: Dictionary = {}            # slot (int) -> isolated per-slot counter
@@ -308,6 +309,10 @@ func _physics_process(delta: float) -> void:
 		tick(delta)
 
 
+## Under this he has not landed, he was set down (RigActor.landing_impact, a tenth of the fall in m/s: under 1.2 m/s his knees do
+## not give either). A scene lets him go a few centimetres over its floor, and that was the loudest sound of the whole inn.
+const SET_DOWN := 0.12
+
 ## Explicit idempotent initialization (works both inside and outside SceneTree).
 func setup(
 	bank: SoundBank = null,
@@ -316,11 +321,16 @@ func setup(
 	p_seed: int = 0
 ) -> SoundBank:
 	bridge_seed = p_seed
+	var deeds: Variant = DataRoot.load_json("audio/deeds.json")
+	_deeds = deeds if deeds is Dictionary else {}
 	_active_slot = maxi(0, listener_slot)
 	if bank != null:
 		set_sound_bank(bank)
 	else:
 		_ensure_sound_bank()
+	if sound_bank.variants_of(&"shove_hands").is_empty():      # a scene that has not taken the deeds in (the living valley has, and warms all)
+		sound_bank.add_manifest("res://audio/deed_sounds.json")
+		sound_bank.warm("deed_sounds.json")
 	if prefs_store != null:
 		sync_prefs(prefs_store, _active_slot)
 	return sound_bank
@@ -445,6 +455,8 @@ func attach_actor(
 	var cb_died := _on_actor_died.bind(iid)
 	var cb_fsm_state := _on_actor_fsm_state_changed.bind(iid)
 
+	if not actor.anim_event.is_connected(_on_actor_beat):
+		actor.anim_event.connect(_on_actor_beat)
 	actor.noise.connect(cb_noise)
 	actor.hit_dealt.connect(cb_hit_dealt)
 	actor.downed.connect(cb_downed)
@@ -498,6 +510,8 @@ func _detach_actor_by_iid(iid: int) -> void:
 		var cb_hit_dealt: Callable = rec["cb_hit_dealt"]
 		var cb_downed: Callable = rec["cb_downed"]
 		var cb_died: Callable = rec["cb_died"]
+		if a.anim_event.is_connected(_on_actor_beat):
+			a.anim_event.disconnect(_on_actor_beat)
 		if a.noise.is_connected(cb_noise):
 			a.noise.disconnect(cb_noise)
 		if a.hit_dealt.is_connected(cb_hit_dealt):
@@ -606,6 +620,14 @@ func _on_actor_fsm_state_changed(from_s: ActionFSM.State, to_s: ActionFSM.State,
 		on_weapon_swing(&"unarmed", actor.global_position, false, _slot_for_actor(actor), actor.actor_id)
 
 
+## A blow that ends in the ground and the weapon drawn out of it ({point, heavy, slot}: RigActor._earth).
+func _on_actor_beat(kind: StringName, info: Dictionary) -> void:
+	if kind == &"earth_struck":
+		deed("earth.bites", info["point"], int(info.get("slot", -1)), 0.92 if bool(info.get("heavy", false)) else 1.0)
+	elif kind == &"earth_left":
+		deed("earth.lets_go", info["point"], int(info.get("slot", -1)))
+
+
 func _on_actor_noise(kind: StringName, at: Vector3, iid: int) -> void:
 	if not _actors.has(iid):
 		return
@@ -659,11 +681,24 @@ func _on_actor_noise(kind: StringName, at: Vector3, iid: int) -> void:
 		return
 
 	if kind == &"land":
+		if actor.landing_impact > 0.0 and actor.landing_impact < SET_DOWN:
+			return
 		var surf := _resolve_actor_surface(actor, rec, pos)
 		var cue := _surface_cue(surf, &"land")
 		var p := _next_pitch("land", slot, 0.98, 0.04)
 		var r := _play_people(cue, pos, slot, p, -1.0, {"actor": actor, "action": "land"})
 		_record_bridge_event(&"land", r, {"actor_id": actor.actor_id, "surface": surf})
+		return
+
+	if String(kind).begins_with("rung_"):                      # one hold on a ladder or a rope: rung_iron, rung_wood, rung_rope
+		deed("climb." + String(kind).trim_prefix("rung_"), pos, slot)
+		return
+
+	if kind in [&"slide_on", &"slide_off"]:                      # down a ladder with his soles outside the rails
+		var was: Variant = rec.get("slides")
+		if is_instance_valid(was):
+			(was as LoopVoice).leave()
+		rec["slides"] = deed_loop("climb.slides", actor) if kind == &"slide_on" else null
 		return
 
 	if String(kind).begins_with("hit_"):
@@ -672,16 +707,19 @@ func _on_actor_noise(kind: StringName, at: Vector3, iid: int) -> void:
 		var pt_v: Variant = hit_info.get("point", null)
 		if pt_v is Vector3 and (pt_v as Vector3).is_finite():
 			hit_pos = pt_v as Vector3
-		var armour_mat := _resolve_actor_armour_material(actor, rec, hit_info)
-		var hit_cue := armour_hit_cue(armour_mat)
-		var p_hit := _next_pitch("hit:" + armour_mat, slot, 0.95 if bool(hit_info.get("heavy", false)) else 1.0, 0.05)
-		var r_hit := _play_people(hit_cue, hit_pos, slot, p_hit, 1.0 if bool(hit_info.get("heavy", false)) else 0.0,
-			{"material": armour_mat, "family": hit_info.get("family", ""), "heavy": bool(hit_info.get("heavy", false)), "on_hero": actor.is_player()})
-		_record_bridge_event(&"hit", r_hit, {
-			"actor_id": actor.actor_id,
-			"armour_material": armour_mat,
-			"zone": String(kind).substr(4),
-		})
+		if StringName(String(hit_info.get("kind", ""))) == &"shove":      # no edge met him, whatever the other has in his hand
+			_shove_sound(hit_info.get("attacker") as RigActor, hit_pos, slot)
+		else:
+			var armour_mat := _resolve_actor_armour_material(actor, rec, hit_info)
+			var hit_cue := armour_hit_cue(armour_mat)
+			var p_hit := _next_pitch("hit:" + armour_mat, slot, 0.95 if bool(hit_info.get("heavy", false)) else 1.0, 0.05)
+			var r_hit := _play_people(hit_cue, hit_pos, slot, p_hit, 1.0 if bool(hit_info.get("heavy", false)) else 0.0,
+				{"material": armour_mat, "family": hit_info.get("family", ""), "heavy": bool(hit_info.get("heavy", false)), "on_hero": actor.is_player()})
+			_record_bridge_event(&"hit", r_hit, {
+				"actor_id": actor.actor_id,
+				"armour_material": armour_mat,
+				"zone": String(kind).substr(4),
+			})
 		# Play body hurt cue if actor survived this hit (fatal blows fire downed/died right after).
 		var survived := (actor.vitals == null) or (actor.vitals.hp > 0.0)
 		if survived:
@@ -720,6 +758,8 @@ func _on_actor_hit_dealt(info: Dictionary, iid: int) -> void:
 		var pitch := 0.80 if result == &"guard_break" else 1.0
 		var r := bank.play_3d(cue, pos, SoundBank.BUS_SFX, bridge_seed, slot, _next_pitch(String(result), slot, pitch), 1.5 if result == &"guard_break" else 0.0)
 		_record_bridge_event(result, r, {"actor_id": attacker.actor_id})
+	elif StringName(String(info.get("kind", ""))) == &"shove" and result in [&"hit", &"downed", &"killed"]:
+		_shove_sound(attacker, pos, slot)
 	elif result == &"hit" or result == &"downed" or result == &"killed":
 		var armour_mat := String(info.get("armour_material", "flesh"))
 		var cue := armour_hit_cue(armour_mat)
@@ -781,6 +821,36 @@ func play_layer(cue: StringName, pos: Vector3, slot: int = -1, pitch: float = 1.
 	var p := _next_pitch("layer:" + String(cue), eff_slot, pitch, 0.03)
 	var r := bank.play_3d(cue, pos, SoundBank.BUS_SFX, bridge_seed, eff_slot, p, vol_db) if blow.is_empty() else _play_people(cue, pos, eff_slot, p, vol_db, blow)
 	return _record_bridge_event(&"layer", r, {"cue": cue, "pitch": p})
+
+
+## A deed (game/audio/deed_sounds.json: a tree that goes, a horse that throws him, a rung). `max_distance` as far as it is
+## heard; with `jitter` 0.0 at exactly this pitch, for a sound that must end when the thing ends. Category &"deed".
+func play_deed(cue: StringName, pos: Vector3, slot: int = -1, pitch: float = 1.0, vol_db: float = 0.0, max_distance: float = 30.0, jitter: float = 0.03) -> Dictionary:
+	var bank := _ensure_sound_bank()
+	var eff_slot := _active_slot if slot < 0 else slot
+	var p := pitch if jitter <= 0.0 else _next_pitch("deed:" + String(cue), eff_slot, pitch, jitter)
+	var r := bank.play_3d(cue, pos, SoundBank.BUS_SFX, bridge_seed, eff_slot, p, vol_db, max_distance)
+	return _record_bridge_event(&"deed", r, {"cue": cue, "pitch": p, "vol_db": vol_db})
+
+
+## A deed by its row in data/audio/deeds.json ("shove.board"); {} when there is none.
+func deed(when: String, pos: Vector3, slot: int = -1, pitch: float = 1.0, vol_db: float = 0.0) -> Dictionary:
+	var row: Array = _deeds.get(when, [])
+	return play_deed(StringName(String(row[0])), pos, slot, pitch, float(row[1]) + vol_db, float(row[2])) if row.size() >= 3 else {}
+
+
+## A deed that goes on (LoopVoice under `at`): the caller ends it with leave(). null when there is no row.
+func deed_loop(when: String, at: Node) -> LoopVoice:
+	var row: Array = _deeds.get(when, [])
+	return LoopVoice.at(at, _ensure_sound_bank(), StringName(String(row[0])), float(row[2]), float(row[1])) if row.size() >= 3 else null
+
+
+## What a shove meets a body with: the shield on the arm that gives it, else shoulder and palms.
+func _shove_sound(by: RigActor, pos: Vector3, slot: int) -> void:
+	var board := by != null and is_instance_valid(by) and not by.arm_shield().is_empty()
+	if board and by is EncounterActor:
+		board = StringName(String((by as EncounterActor).spec.get("seg", ""))) != EncounterActor.SEG_FOOT      # (he may kick)
+	deed("shove.board" if board else "shove.hands", pos, slot)
 
 
 ## mount-b: a horse's sound (HorseVoice: a hoof by gait and ground, the gallop's breath, a snort, a neigh). Exact cue

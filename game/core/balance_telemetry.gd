@@ -41,6 +41,8 @@ func _ensure_slot(slot: int) -> Dictionary:
 			"deaths": 0,
 			"defeat_outcomes": {},
 			"first_deed_consequence_s": -1,
+			"played_ms": {},                      # real time at the game, by where: play | indoors | paused
+			"first_consequence_played_s": -1,     # real seconds of play before anything he did was answered
 			"situations_seen": 0,
 			"situations_solved": 0,
 			"situations_moot": 0,
@@ -65,6 +67,7 @@ func _push_event(slot: int, kind: String, sim_s: int, payload: Dictionary) -> vo
 		"slot": slot,
 		"kind": kind,
 		"sim_s": sim_s,
+		"played_s": played_s(slot),
 		"data": payload.duplicate(true),
 	}
 	_events.append(rec)
@@ -77,6 +80,21 @@ func record_session_tick(slot: int, delta_s: int) -> void:
 		return
 	var s := _ensure_slot(slot)
 	s["session_seconds"] = int(s["session_seconds"]) + delta_s
+
+
+## Real time at the game (`where`: play, indoors or paused). It makes no event: the summary and every event's
+## `played_s` carry it.
+func record_play_time(slot: int, ms: int, where: String = "play") -> void:
+	if not enabled or ms <= 0:
+		return
+	var at: Dictionary = _ensure_slot(slot)["played_ms"]
+	at[where] = int(at.get(where, 0)) + ms
+
+
+## Real seconds played so far (time in the pause menu is not play).
+func played_s(slot: int) -> int:
+	var at: Dictionary = (_slots.get(slot, {}) as Dictionary).get("played_ms", {})
+	return (int(at.get("play", 0)) + int(at.get("indoors", 0))) / 1000
 
 
 func record_balance(slot: int, sim_s: int, currency_units: int) -> void:
@@ -107,6 +125,7 @@ func record_deed_consequence(slot: int, sim_s: int, deed_kind: String, consequen
 	var s := _ensure_slot(slot)
 	if int(s["first_deed_consequence_s"]) < 0:
 		s["first_deed_consequence_s"] = maxi(0, sim_s)
+		s["first_consequence_played_s"] = played_s(slot)
 	_push_event(slot, "deed_consequence", sim_s, {"deed": deed_kind, "consequence": consequence_kind})
 
 
@@ -160,6 +179,7 @@ func slot_summary(slot: int) -> Dictionary:
 	var ft := int(s["fast_travel_m"])
 	var fm := int(s["foot_travel_m"])
 	var tot_m := ft + fm
+	s["played_s"] = played_s(slot)
 	s["fast_travel_share_bp"] = (ft * 10000 / tot_m) if tot_m > 0 else 0
 	var fights := int(s["combats_won"]) + int(s["combats_lost"])
 	s["mean_combat_ttk_ms"] = (int(s["combat_ttk_ms_total"]) / fights) if fights > 0 else 0
@@ -191,6 +211,10 @@ static func sidecar_path_for(save_path: String) -> String:
 	return save_path + ".telemetry.jsonl"
 
 
+## The file's first line, in plain words.
+const ABOUT := "A play log, kept only because it was switched on in the settings. It was written by the game on this machine and is sent nowhere. played_s: real seconds at the game, the pause menu left out. played_ms: the same by where it was spent. sim_s: the journey's own clock, in seconds. balance: the money held. defeat: a fight lost. first_consequence_played_s: the real seconds before the world first answered something the player did (-1: not yet). It holds no names."
+
+
 ## Writes an opt-in local JSONL sidecar beside `save_path`. Returns `{"ok": true, "written": false}` when disabled.
 func flush_sidecar(save_path: String) -> Dictionary:
 	if not enabled:
@@ -203,7 +227,8 @@ func flush_sidecar(save_path: String) -> Dictionary:
 	var f := FileAccess.open(tmp_path, FileAccess.WRITE)
 	if f == null:
 		return {"ok": false, "written": false, "error": "cannot open telemetry temp file: %s" % tmp_path}
-	var lines := 0
+	var lines := 1
+	f.store_line(RealmRng.canonical_json({"format": FORMAT, "kind": "about", "text": ABOUT}))
 	for rec: Dictionary in _events:
 		f.store_line(RealmRng.canonical_json(rec))
 		lines += 1
@@ -211,6 +236,8 @@ func flush_sidecar(save_path: String) -> Dictionary:
 	f.store_line(RealmRng.canonical_json(summary_line))
 	lines += 1
 	f.close()
+	if FileAccess.file_exists(out_path):
+		DirAccess.remove_absolute(out_path)
 	var err := DirAccess.rename_absolute(tmp_path, out_path)
 	if err != OK:
 		return {"ok": false, "written": false, "error": "rename failed: %d" % err}

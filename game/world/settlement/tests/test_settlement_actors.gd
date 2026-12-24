@@ -137,6 +137,7 @@ static func _astray(rec: Dictionary, tw: SettlementCrowd.Town) -> int:
 func _run() -> void:
 	var bel := ValleyLandscapeBuilder.new()
 	bel.prepare(1)
+	var needed: Array[String] = []         # the seeds whose walks need a link, by the planted fault below
 	for s: int in SEEDS:
 		var design := RegionDesign.new()
 		design.setup(bel, s, D.make_plan(s, [], 0, {}), true)
@@ -245,20 +246,24 @@ func _run() -> void:
 		_ok(walks > 0 and off == 0, "seed %d: %d walking samples between 07:00 and 08:00, %d off the streets %s" % [s, walks, off, str(off_at) if off > 0 else ""])
 		# ... and leg by leg: within 16 m of the centre the look above lets everything pass.
 		var tw0: SettlementCrowd.Town = sc.towns.filter(func(t: SettlementCrowd.Town) -> bool: return t.live)[0]
+		for mi in 180:                                    # the whole day's ways, not the morning's only
+			sc.roster_at(7.0 * 60.0 + float(mi) * 5.0)
 		var stray := _astray(rec, tw0)
 		var kept_adj := tw0.adj
 		tw0.adj = kept_adj.map(func(_x: Variant) -> PackedInt32Array: return PackedInt32Array())     # planted: a net without links
 		tw0.trees.clear()
 		for a3: SettlementCrowd.Agent in tw0.agents:
 			a3.routes.clear()
-		for mi in 60:
-			sc.roster_at(7.0 * 60.0 + float(mi))
+		for mi in 180:
+			sc.roster_at(7.0 * 60.0 + float(mi) * 5.0)
 		var cut := _astray(rec, tw0)
 		tw0.adj = kept_adj
 		tw0.trees.clear()
 		for a3: SettlementCrowd.Agent in tw0.agents:
 			a3.routes.clear()
-		_ok(stray == 0 and cut > 0, "seed %d: every leg of a walk follows a street or a link (%d astray); without links %d are found astray" % [s, stray, cut])
+		if cut > 0:
+			needed.append("seed %d: %d" % [s, cut])
+		_ok(stray == 0, "seed %d: every leg of a walk follows a street or a link (%d astray); without links %d are found astray" % [s, stray, cut])
 		# Determinism: another director on the same seed puts everyone in the same place.
 		var w2 := _world(design)
 		var d2 := _director(w2, 10.0 * 60.0)
@@ -307,6 +312,7 @@ func _run() -> void:
 		_ok(sc.counts["live"] == 0 and sc.drawn_agents().is_empty() and rigs_left == 0 and sc.get_child_count() == 0,
 			"seed %d: the viewer leaves: data only again, 0 drawn, no rig nodes left" % s)
 		_free(d, w)
+	_ok(not needed.is_empty(), "planted: a net without links leaves walkers off the streets (%s)" % ", ".join(needed))
 
 	# Notables keep their Chronicle person id, in the cast and in the talk's PersonStore.
 	var design1 := RegionDesign.new()

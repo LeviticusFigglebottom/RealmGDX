@@ -5,6 +5,7 @@ extends "res://tools/visual_audit/first_look.gd"
 ##       [woods=1: only the woods from three fixed places, for old against new]
 ##       [whose=1: what draws in the lower left at the falls] [boles=1 kinds=oak_a,beech limb=old: trunks and boughs near and at 20 m, at noon and at dusk]
 ##       [slopes=x,z>x,z;.. : slopes seen from a place, each at 10 and 17 h, and the frame's time there; REALM_CLIMB=0 for the slopes as they were]
+##       [shrubs=hazel,briar,deadfall: on foot straight through the nearest of each, pictures as he stands in it and as the lens does]
 ##       [low=1] [cost=High,Low] [old=<name>,.. shaders=<dir>]   (each old shader pair: <dir>/<name>_tree.gdshader, <name>_plant.gdshader)
 ## A picture as he passes each bole. Prints "CROWN" lines: how near he and the lens came, and whether he stuck.
 
@@ -45,6 +46,9 @@ func _yard(v: LivingValley) -> void:
 		return
 	if _a.has("slopes"):
 		await _slopes(v)
+		return
+	if _a.has("shrubs"):
+		await _shrubs(v)
 		return
 	if _a.get("woods", "0") != "0":
 		await _woods(v)
@@ -115,6 +119,55 @@ func _way(v: LivingValley, t: Vector3) -> Vector3:
 		if clear:
 			return d
 	return Vector3.ZERO
+
+
+func _shrubs(v: LivingValley) -> void:
+	var cells: Dictionary = v.world.overworld.field_nodes.get(&"_cells")
+	for kind: String in String(_a["shrubs"]).split(","):
+		var feet: Array[Vector3] = []
+		for ck: Vector2i in cells.get(kind, {}):
+			for buf: PackedFloat32Array in cells[kind][ck]:
+				for o in range(0, buf.size(), FloraField.STRIDE):
+					feet.append(Vector3(buf[o + 3], buf[o + 7], buf[o + 11]))
+		var at: Vector3 = v.player_actor.global_position
+		feet.sort_custom(func(x: Vector3, y: Vector3) -> bool: return x.distance_squared_to(at) < y.distance_squared_to(at))
+		print("CROWN %s: %d stand here" % [kind, feet.size()])
+		for t: Vector3 in feet.slice(0, 40):
+			var d := Vector3.ZERO
+			for k in 8:
+				var e := Vector3.FORWARD.rotated(Vector3.UP, TAU * k / 8.0)
+				var space := v.get_world_3d().direct_space_state
+				var a := t - e * 5.0
+				var b := t + e * 5.0
+				var free := absf(v.world.ground_y_at(a.x, a.z) - t.y) < 0.8 and absf(v.world.ground_y_at(b.x, b.z) - t.y) < 0.8
+				if free and space.intersect_ray(PhysicsRayQueryParameters3D.create(a + Vector3.UP * 1.5, b + Vector3.UP * 1.5, 1)).is_empty():
+					d = e
+					break
+			if d == Vector3.ZERO:
+				continue
+			await _stand(v, t - d * 4.0, t, -0.2, 0.8)
+			var t0 := Time.get_ticks_msec()
+			var done := {}
+			var along := -4.0
+			while Time.get_ticks_msec() - t0 < 7000 and along < 4.5:
+				v.player_ctrl.cam_yaw = atan2(-d.x, -d.z)
+				v.player_ctrl.cam_pitch = -0.2
+				Input.action_press(&"move_forward")
+				if kind == "deadfall" and along > -1.2 and along < 0.0 and v.player_actor.is_on_floor():
+					Input.action_press(&"jump")
+				else:
+					Input.action_release(&"jump")
+				await process_frame
+				along = (v.player_actor.global_position - t).dot(d)
+				var lens := (v.player_ctrl.cam.global_position - t).dot(d)
+				for m: Array in [["1_before", along > -1.6], ["2_in", along > -0.1], ["3_lens_behind", lens > -1.4], ["4_lens_in", lens > -0.1]]:
+					if bool(m[1]) and not done.has(m[0]):
+						done[m[0]] = true
+						await _save("75_%s_%s" % [kind, m[0]], "he %.1f m, lens %.1f m along; lens %.2f m from its foot" % [along, lens, v.player_ctrl.cam.global_position.distance_to(t)])
+			Input.action_release(&"move_forward")
+			Input.action_release(&"jump")
+			print("CROWN %s at (%.1f, %.1f): he came %.1f m past its middle%s" % [kind, t.x, t.z, along, "" if along >= 4.5 else " STUCK"])
+			break
 
 
 func _pass(v: LivingValley, tree: Array, pitch: float, shot: String, vm: ValleyMounts) -> void:

@@ -712,9 +712,9 @@ func _relief_bp(rank_index: int) -> int:
 
 func _visit_vars(extra: Dictionary = {}) -> Dictionary:
 	var v := {"realm": String(visit.get("realm_name", "the realm")), "collector": String(visit.get("collector", "the collector")),
-		"road": _road_name(String(visit.get("road", ""))), "rate": _pct(int(visit.get("rate_bp", 0))),
+		"road": _road_name(String(visit.get("road", ""))), "rate": _share(int(visit.get("rate_bp", 0))),
 		"law": String(visit.get("law", "")) if String(visit.get("law", "")) != "" else _line("law_unnamed"),
-		"base_rate": _pct(int(visit.get("base_bp", 0)) + int(visit.get("law_bp", 0))), "war_rate": _pct(int(visit.get("war_bp", 0))),
+		"base_rate": _pct(int(visit.get("base_bp", 0)) + int(visit.get("law_bp", 0))).trim_suffix("%"), "war_rate": _pct(int(visit.get("war_bp", 0))).trim_suffix("%"),
 		"enemies": _join(visit.get("enemies", []) as Array), "war_note": ""}
 	v.merge(extra, true)
 	return v
@@ -1097,6 +1097,29 @@ func refugee_card(walker: Dictionary) -> Dictionary:
 		"choices": [{"id": "leave", "text": "Leave them be", "enabled": true}], "show_hints": false, "realm_material": "manuscript"}
 
 
+## What the bridge-warden answers when he is asked why (S12: the card sent people to him, and he could not be asked): each
+## of toll_quote's reasons in his own words, with the Chronicle's figures.
+func toll_answer(slot: int) -> String:
+	var q := toll_quote(slot)
+	if int(q.realm) == 0:
+		return ""
+	var vars := {"realm": String(q.realm_name), "base": int(q.base), "bridge": String(q.bridge), "amount": int(q.amount), "waive": String(q.waive),
+		"treasury": _num(int(round(float(q.treasury)))), "pop": _num(int(q.pop)), "pressure": _share(int(q.pressure_bp)),
+		"enemies": _join(q.enemies as Array), "war": _share(int(q.war_bp)),
+		"law": String(q.law), "law_part": _share(absi(int(q.law_bp)))}
+	var said: Array[String] = [_fill(_line("toll_told"), vars)]
+	if int(q.law_bp) != 0:
+		said.append(_fill(_line("toll_told_law_more" if int(q.law_bp) > 0 else "toll_told_law_less"), vars))
+	if int(q.pressure_bp) > 0:
+		said.append(_fill(_line("toll_told_treasury"), vars))
+	if int(q.war_bp) > 0:
+		said.append(_fill(_line("toll_told_war"), vars))
+	if said.size() == 1:
+		said.append(_fill(_line("toll_told_calm"), vars))
+	said.append(_fill(_line("toll_told_waived" if bool(q.waived) else "toll_told_sum"), vars))
+	return " ".join(said)
+
+
 ## The card of the bridge-warden (InteractionCard spec): the toll and every reason for it.
 func toll_card(slot: int) -> Dictionary:
 	var q := toll_quote(slot)
@@ -1117,8 +1140,8 @@ func toll_card(slot: int) -> Dictionary:
 	return {"title": String(q.keeper), "subtitle": "%s · %s" % [String(q.bridge).capitalize(), String(q.get("realm_name", ""))],
 		"body": _fill(_line("toll_arrival_waived" if bool(q.waived) else "toll_arrival"), {"law": String(q.law), "keeper": String(q.keeper),
 			"bridge": String(q.bridge), "amount": int(q.amount), "realm": String(q.get("realm_name", "")), "why": String(q.why), "waive": String(q.waive)}),
-		"facts": facts, "choices": [{"id": "leave", "text": "Nod and go on", "enabled": true}], "show_hints": false,
-		"realm_material": "forge_iron"}
+		"facts": facts, "choices": [{"id": "why", "text": _fill(_line("toll_ask_why"), {"keeper": String(q.keeper), "amount": int(q.amount)}), "enabled": int(q.realm) != 0},
+			{"id": "leave", "text": "Nod and go on", "enabled": true}], "show_hints": false, "realm_material": "forge_iron"}
 
 
 # ------------------------------------------------------------------ the world
@@ -1405,6 +1428,11 @@ static func _join(names: Array) -> String:
 
 static func _num(n: int) -> String:
 	return RealmWatch._num(n)
+
+
+## A share as people say it ("6 in a hundred"): no percent sign in a spoken or written sentence (VOICE.md section 2).
+static func _share(bp: int) -> String:
+	return "%s in a hundred" % _pct(bp).trim_suffix("%")
 
 
 static func _pct(bp: int) -> String:

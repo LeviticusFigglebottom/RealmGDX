@@ -54,9 +54,9 @@ func _initialize() -> void:
 	touch[0] = false
 	hud._process(0.0)
 	_ok(touch_word.contains("Touch") and hud.keys_text().contains("Cast"), "the word says Touch when something is in reach, Cast otherwise (\"%s\" / \"%s\")" % [touch_word, hud.keys_text()])
-	var reb := binder.rebind_keys(0, "attack", ["KEY_MINUS"])
+	var reb := binder.rebind_keys(0, "attack", ["KEY_HOME"])          # a free key (photo mode has "-" now)
 	hud._process(0.0)
-	_ok(bool(reb.get("ok", false)) and hud.keys_text().contains(_KeyCapT.event_text(InputBinder.key_token_to_event("KEY_MINUS"), false)) and not hud.keys_text().contains(cast_key),
+	_ok(bool(reb.get("ok", false)) and hud.keys_text().contains(_KeyCapT.event_text(InputBinder.key_token_to_event("KEY_HOME"), false)) and not hud.keys_text().contains(cast_key),
 		"a rebind of the attack shows at once (\"%s\")" % hud.keys_text())
 	var upright := true
 	for l: Label in hud.labels():

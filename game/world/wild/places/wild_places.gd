@@ -358,7 +358,8 @@ func native_deck(cells: Array) -> Array:
 
 ## Puts the valley's places. `reserved`: [[Vector2, radius]] already taken (nests and grounds). `rows`: the
 ## Chronicle's get_sites rows; `valley_sid` and `home_xz` (the settlement's voxel x, z) pick and bear them.
-func plan(world_seed: int, t: Terrain, rows: Array = [], valley_sid: int = 0, home_xz := Vector2.ZERO, reserved: Array = []) -> Array:
+## `own`: what this world's past has left here (ValleyMemory.own_places), set down after the natives.
+func plan(world_seed: int, t: Terrain, rows: Array = [], valley_sid: int = 0, home_xz := Vector2.ZERO, reserved: Array = [], own: Array = []) -> Array:
 	var out: Array = []
 	var taken: Array = reserved.duplicate()
 	var max_n := int(valley.get("max_places", 14))
@@ -391,7 +392,7 @@ func plan(world_seed: int, t: Terrain, rows: Array = [], valley_sid: int = 0, ho
 	for o: Dictionary in out:
 		placed[String(o["poi"])] = true
 	var draw := 0
-	var native_cap := max_n - int(valley.get("max_chronicle_places", 4))
+	var native_cap := max_n - int(valley.get("max_chronicle_places", 4)) - int(valley.get("max_own_places", 2))
 	while out.size() < native_cap and not deck.is_empty() and draw < 64:
 		var ws: Array = []
 		for d: Dictionary in deck:
@@ -410,6 +411,12 @@ func plan(world_seed: int, t: Terrain, rows: Array = [], valley_sid: int = 0, ho
 		out.append({"id": "wp:" + poi, "poi": poi, "pos": at, "anchor": false, "source": "native", "site": {}})
 		taken.append([Vector2(at.x, at.z), spacing_m(poi) * 0.5])
 		placed[poi] = true
+	for o: Dictionary in own:
+		var at := _own_site(world_seed, o, t, cells, taken)
+		if at.is_finite():
+			at.y = t.height(at.x, at.z)
+			out.append({"id": String(o["id"]), "poi": String(o["poi"]), "pos": at, "anchor": false, "source": "memory", "site": {}, "radius": float(o["radius"])})
+			taken.append([Vector2(at.x, at.z), float(o["apart_m"])])
 	# 3. the Chronicle's sites near the valley, on their bearing from the town
 	var mine: Array = []
 	for r_v: Variant in rows:
@@ -455,6 +462,34 @@ func chronicle_poi(r: Dictionary) -> String:
 	if places.has(by_kind) and String((places[by_kind] as Dictionary).get("template", "")) != KIND_NEST:
 		return by_kind
 	return ""
+
+
+## Ground for one of the past's own places: the most level there is within reach of a road and of the town, apart from the others.
+func _own_site(world_seed: int, o: Dictionary, t: Terrain, cells: Array, taken: Array) -> Vector3:
+	var rad := float(o["radius"])
+	var road: Array = o["road_m"]
+	var town: Array = o["town_m"]
+	var best := Vector3.INF
+	var low := INF
+	for c: _Cell in cells:
+		var from := Vector2(c.x, c.z).length()
+		if c.road < maxf(float(road[0]), rad) or c.road > float(road[1]) or c.river < rad + 3.0 or from < float(town[0]) or from > float(town[1]) \
+				or not _far_enough(c.x, c.z, taken, float(o["apart_m"])):
+			continue
+		var rise := 0.0
+		var free := true
+		for k in 8:
+			var u := Vector2.from_angle(TAU * float(k) / 8.0) * (rad + 3.0)
+			rise = maxf(rise, absf(t.height(c.x + u.x, c.z + u.y) - c.h))
+			free = free and t.building_clear(c.x + u.x, c.z + u.y) and t.road_edge(c.x + u.x, c.z + u.y) > 0.5
+		if not free:
+			continue
+		var s := rise * 1.6 + c.road * 0.03 + from * 0.008 + c.forest * 1.2 \
+			+ 1.4 * RealmRng.draw_f01(world_seed, RealmRng.hash_string("%s:%d:%d" % [String(o["poi"]), roundi(c.x), roundi(c.z)]) & 0x7FFFFFFF, STREAM_PLACE, 4, 0)
+		if s < low:
+			low = s
+			best = Vector3(c.x, 0.0, c.z)
+	return best
 
 
 ## The best cell for `poi`: fits, spaced, then nearest `want` (or a seeded draw among the fitting cells).
@@ -735,8 +770,10 @@ func resolve(poi: String, choice_id: String, ctx: Dictionary) -> Dictionary:
 	if lore_kind != "":
 		vars["lore_text"] = lore_line(lore_kind, facts, vars)
 	vars["boon_text"] = boon_text(String(out["boon"])) if String(out["boon"]) != "" else ""
+	vars["boon_note"] = ""
 	var does := String((w.get("does", {}) as Dictionary).get(String((data.get("boons", {}).get(String(out["boon"]), {}) as Dictionary).get("does", "")), ""))
 	if String(vars["boon_text"]) != "" and does != "":
+		vars["boon_note"] = "(%s: %s.)" % [boon_name(String(out["boon"])), does]     # scenic places: the act has said the rest itself
 		vars["boon_text"] = "%s (%s: %s.)" % [String(vars["boon_text"]), boon_name(String(out["boon"])), does]
 	if bool(out["sky"]):
 		vars["sky_text"] = String(ctx.get("sky_text", ""))

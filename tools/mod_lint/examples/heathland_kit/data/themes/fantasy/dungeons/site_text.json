@@ -1,0 +1,26 @@
+{
+ "kinds": {
+  "peat_cutting": {
+   "name": "peat cutting",
+   "short": "The cutters followed the good black peat down until it was over their heads, and then they roofed it.",
+   "tone": "plain",
+   "nouns": [
+    "Cutting",
+    "Peat Hags",
+    "Diggings",
+    "Black Bank",
+    "Hollow"
+   ],
+   "adjs": [
+    "Old",
+    "Drowned",
+    "Smouldering",
+    "Long",
+    "Quiet",
+    "Black",
+    "Forgotten"
+   ],
+   "a_name": "an old peat cutting"
+  }
+ }
+}

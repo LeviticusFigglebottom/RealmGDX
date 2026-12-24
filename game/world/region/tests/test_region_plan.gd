@@ -22,10 +22,12 @@ const RegionPlanValidator := preload("res://world/region/region_plan_validator.g
 ## moved. The tiny cold plan (b8d57b97...) now takes tundra instead of lakeland.
 ## Re-measured on claude/duet-l-all-wired (cloud L's registry and biomes merged onto integration b0a01e7b, whose
 ## goldens were seed1 6855936a..., seed7 eb49321d..., seed424242_tiny_cold 092a3b07...): L's data moves the digests.
+## Re-measured for the lands by climate and seed (was seed1 0b16e02d..., seed7 101ba099..., seed424242_tiny_cold 11388b11...): the
+## lands are chosen by the ground each seed and climate has, worn back where one took too much, and the home wears one of them.
 const GOLDENS := {
-	"seed1_default": "0b16e02d83d4bcc0e6c169ef22365fd51783602ffd5577e1ddd4592f2bd0adef",
-	"seed7_default": "101ba0990fd39ec33041838590467d382d80f7e243f99a96d839f99005a33b0e",
-	"seed424242_tiny_cold": "11388b112afe50820efcb299062e47679d7fcdc1e4e248ffaaeef47c967276df",
+	"seed1_default": "bca86000741a51e63ddc77abaff807273193395af7be5263760d4632efc3560a",
+	"seed7_default": "62c6e637c508618671066dbb002f7e7833dce5b6ed6cc91506b6c05ca51864e1",
+	"seed424242_tiny_cold": "be1ebb4ba91915eaeed8752243e9dd4b3d67c274b6b66e994e87a80d1f456945",
 }
 
 var _passed := 0

@@ -10,6 +10,7 @@ var limits: Dictionary = {}
 var pack: Dictionary = {}
 var theme: Dictionary = {}
 var closed: Array = []
+var add_only: Array = []       # under a closed folder: a pack may add files, never change the game's
 var registries: Array = []
 var directive_key := "$pack"
 var directives: Array = []
@@ -42,6 +43,7 @@ static func from_doc(doc: Variant) -> DataPackSpec:
 	s.pack = d["pack"]
 	s.theme = d["theme"]
 	s.closed = d["closed"]
+	s.add_only = d.get("add_only", [])
 	s.registries = d["registries"]
 	s.directive_key = String(s.pack["directive_key"])
 	s.directives = s.pack["directives"]
@@ -102,10 +104,18 @@ func limit(key: String) -> int:
 func is_closed(rel: String) -> bool:
 	for p: Variant in closed:
 		if rel.begins_with(String(p)):
-			return true
+			return not is_add_only(rel)
 	# a theme's overrides/ tree is a layer, never an address
 	var parts := rel.split("/")
 	return parts.size() >= 3 and parts[0] == String(theme["dir"]) and parts[2] == String(theme["overrides_dir"])
+
+
+## Under a closed folder, but a pack may add files of its own here (never change the game's).
+func is_add_only(rel: String) -> bool:
+	for p: Variant in add_only:
+		if rel.begins_with(String(p)):
+			return true
+	return false
 
 
 ## "" when `rel` is a usable path under data/ ("area/file.json"), else the reason it is not.

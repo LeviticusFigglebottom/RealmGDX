@@ -180,7 +180,7 @@ func _run() -> void:
 	var themes := _themes_with_stories()
 	_gate("TW0", not themes.is_empty(), "a theme ships story words", themes)
 	ThemeData.set_active(ThemeData.DEFAULT_ID)
-	StoryEngine.reload()
+	StoryEngine.forget()
 	var ids := StoryEngine.line_ids()
 	var base_words: Dictionary = DataRoot.load_json(StoryEngine.WORDS_PATH)
 	for theme: String in themes:
@@ -229,7 +229,7 @@ func _run() -> void:
 		_tw5(theme, ids)
 	_tw6(themes[0] if not themes.is_empty() else "", ids)
 	ThemeData.set_active(ThemeData.DEFAULT_ID)
-	StoryEngine.reload()
+	StoryEngine.forget()
 	print("SUMMARY %d/%d" % [checks - fails, checks])
 	quit(fails)
 

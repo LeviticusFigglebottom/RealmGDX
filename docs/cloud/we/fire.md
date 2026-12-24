@@ -26,7 +26,7 @@ Branch `claude/cloud-we-fire`. Every rule asks `WeatherActs`; nothing new is sav
 Roofs within the longest reach (14 m): cottage_e and granary 1.8 m, cottage_nw and cottage_s 4.8 m, cottage_s and cottage_sw 5.9 m, cottage_ne and granary 8.1 m, cottage_n and cottage_ne 14.0 m. In the valley's usual dry winds (up to about 6 m/s) the reach is about 5 m, so in practice it is mostly the first pair, seldom the second.
 
 ## Numbers someone may want to change
-`data/world/weather_acts.json`: `arrow_calm_ms` 3 (new), `arrow_push` 0.14 to 0.5 (now of the wind above calm), `carry.full_ms` 14 to 10, `thatch` (new). At 11 m/s across, 30 m out: 0.40 m at full draw, 0.73 m half drawn; at 10 m 0.02 and 0.04 m.
+`data/world/weather_acts.json`: `arrow_calm_ms` 3 (new), `arrow_push` 0.14 to 0.5 (now of the wind above calm), `carry.full_ms` 14 to 10, `thatch` (new). At 11 m/s across, 30 m out: 0.40 m at full draw, 0.73 m half drawn; at 10 m 0.02 and 0.04 m. Under thunder the archer bears half of it (one hard condition at a time).
 In code: `CATCH_S` 40 to 75 s, `BLAZE_S` 120 s, `DROPS` 256, `NEAR_M`, `THATCH_SHARE` 0.35, `TREE_S`.
 
 ## Changed test

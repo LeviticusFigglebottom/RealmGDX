@@ -74,7 +74,7 @@ M1 proves the Mod Manager turns the pack on and the restart loads it; M9 that tu
   opened to registry ids (C++ knob validation, like biomes): a later part.
 - **Errand goals** are one kind (bring a market good to the board). Visit, deliver-to-person and kill goals would use
   the quest predicates; not done.
-- **No in-game installer**: the player copies the folder into the mods folder by hand.
+- **No in-game installer**: the player copies the folder into the mods folder by hand (the Mods page opens it).
 - **Rendering**: llvmpipe / NOT GPU-verified. Nothing here was seen on a GPU.
 
 ## 6. What the PC must photograph
@@ -87,3 +87,50 @@ M1 proves the Mod Manager turns the pack on and the restart loads it; M9 that tu
 5. Press the spell cycle key until "Peat Spark is ready."; cast at a cottage wall (fire tracer colour, scorch).
 6. Region on: ride to an outlying heath hamlet: the heath palette (heather purple, peat brown, gorse yellow) and a
    peat shed (the barn model) among its work buildings.
+
+## 7. A mod that changes the second theme's world (row 14)
+
+`tools/mod_lint/examples/shore_traders`, data only (`"themes"` keeps it to that theme). Turned on by the player as
+players do it: Title, **Mods**, **Turn on**, **Keep these for next start**, and a new start of the game. By keys this was
+broken: Enter on a button of the Mods page moved the focus to the title behind it and the press was lost. `PadNav` now
+leaves the focus alone while a page drawn over its own holds it.
+
+What it adds: the shell shelter in the camp at about (14, 18), Suri who lives there and her words, a piece of work with
+two ends, a good told anew (strings of shells), an offer at the barter ring, two things people say about what you did
+with the shells, and a question to ask others about her. `game/themes/tests/test_camp_mod_e2e.gd` turns it on by keys and meets each of
+them in play; turned off, nothing of it is left. In that test the new start is a drop of every data cache, not a new process.
+
+## 8. A world, a story and a kind of dungeon from a mod (V173, V177, V176)
+
+All three are in the worked example, `tools/mod_lint/examples/heathland_kit`; how to write one is `docs/MODDING.md` 8.7 to 8.9.
+
+| | Where the player meets it | Before | Now | Proof |
+|---|---|---|---|---|
+| Preset (`config/presets/burnt_moors.json`) | New Journey, a seventh card after the game's six | `config/` was closed to packs | a pack may add a file there, never change one of the six; a broken one is not offered and the page says which, whose and why | `test_pack_preset_e2e`, `test_pack_preset_off_e2e` |
+| Story line (`stories/lines/last_dry_peat.json`) | asked for at the Flagon, then map pins, cards and the journal | only the game's folder was read | packs' lines are read, checked as the game's are (two stages and one ending are enough), a broken one is left out with words in the log | `test_pack_story_play` |
+| Dungeon kind (`peat_cutting`) | a mouth in the wide country, its prompt, its banner | no code change was needed | same | `test_pack_dungeon_e2e` (region on: `REALM_REGION=1`) |
+
+**When the mod is off again.** A journey begun in a mod's world keeps the whole preset in its save (`TRVL` `pack_preset`),
+opens by those rules, says "... comes from the mod ..., which is off. This journey keeps its rules and goes on.", and saves
+and opens again without it. With the mod on it follows the mod, also when the mod has changed. A mod's story sleeps: nobody
+waits, it holds none of the three places, the journal says why; with the mod on it goes on at the same meeting. A dungeon of
+a mod's kind is planned anew from what is there, so with the mod off that place should become one of the game's kinds (read from the code; no test walks it).
+
+**Not done:** the Mods page does not list a story that was left out (the log does). A preset for another setting only is not
+offered while the page is first drawn under the default setting; choosing the setting draws it anew.
+
+**To photograph:** New Journey with the seventh card (1080p and 2560x1080), and the same page with a broken preset's line;
+the peat cutting's mouth and first room with `REALM_REGION=1`, seed 1 (slot 2, the abandoned mine at about (-600, -670), "The Quiet Diggings").
+
+## 8. What a maker and a player are told (branch `claude/cloud-t-world2`)
+
+| | Where | Proof |
+|---|---|---|
+| Where the mods folder lies, and a button that opens it | the Mods page's first card: the path as this system writes it, **Open the mods folder** (mouse, keys, pad; without a screen it only names the folder). The guide gives the Windows and Linux paths | `test_pack_refs` R4 |
+| **Turn on** by Enter | the Mods page | `test_camp_mod_e2e` K1 |
+| Which rows need the wide country, and that no setting turns it on | the guide, section 8; `mod_lint` "Good to know"; the pack's card (rule: `wide_country` in `data/packs/registries.json`) | `test_pack_refs` R4, `test_refs.py` |
+| A row that names a good, item, hoard or spell that is not there is refused | the game (`game/core/packs/data_pack_refs.gd`) and `mod_lint` (`packlib/refs.py`), by one rule (`refs` in `registries.json`) | `test_pack_refs` R1, `test_refs.py`, planted in both |
+| An errand that pays less than its goods cost at the base price | a warning of `mod_lint`; the kit's errand pays 120 | `test_refs.py`; prices held equal by `test_pack_refs` R2 |
+| A pack that could not be used, or not whole | one line on the title, over the corner links | `test_pack_refs` R3 |
+
+Stories (`stories/lines`) name no goods today; the second setting's works, places and offers do, and are checked.
