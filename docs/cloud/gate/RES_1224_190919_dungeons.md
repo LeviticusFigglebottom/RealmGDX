@@ -1,4 +1,4 @@
-# Result 1224_190919_dungeons (part, 1 to come, 22:13 UTC, by GT8)
+# Result 1224_190919_dungeons (part, 3 to come, 22:14 UTC, by GT8)
 - branch: claude/prod-words-whole@5f76546d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -92,4 +92,6 @@ WARNING: 300 ObjectDB instances were leaked at exit (run with `--verbose` for de
 ```
 
 test_site_puzzles_alone ran with every other game on the box suspended: **T1 green, 56679 ms** (the plans 16029, their riddles 15824, the proofs 9061).
+
+**Red: test_text_fit_in_world TW2 (the map, text at 1.75 on 1280x720: 8 cut words where 5 are allowed, all of the legend) and test_valley_player_words W2 (the smithy gives an empty toast).** Both run once more on 147930b4, the commit this branch stands on (BASE_147930b4_*).
 
