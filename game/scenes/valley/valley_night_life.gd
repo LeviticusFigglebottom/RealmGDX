@@ -438,6 +438,9 @@ func _spots(lv: Node, af: Dictionary) -> Dictionary:
 	return {"work": _dp(lv).stall_front_at(int(af.get("stall", 0)), (pl.fence as Vector3).y), "stash": pl.fence}
 
 
+const LEAP_MIN := 30
+var _seen_t := 0                       # the minute the running affair was last looked after
+
 func _tick_affair(lv: Node, dt: float) -> void:
 	var af := affair(lv)
 	if af.is_empty() or String(af["step"]) == "end":
@@ -452,13 +455,16 @@ func _tick_affair(lv: Node, dt: float) -> void:
 		_end_affair(lv, "lost")
 		return
 	_at += dt
+	var t := now(lv)
+	var leapt := t - _seen_t > LEAP_MIN      # a sleep, a wait, a defeat, passed in one call: this very frame knows only the clock
+	_seen_t = t
 	for id: int in _held:
 		_step(res, _held[id], dt)
 	var sp := _spots(lv, af)
 	var p := _pos(lv)
 	var d := _flat(a.pos, p) if p != Vector3.INF else INF
 	var near := d <= ValleyNight.num("affair", "see_m", 45.0)
-	if bool(lv.get(&"_in_dungeon")) or ValleyPassage.is_running(lv) or _hour_over(lv):
+	if bool(lv.get(&"_in_dungeon")) or ValleyPassage.is_running(lv) or leapt or _hour_over(lv):
 		_end_affair(lv, "lost")            # the player is elsewhere, or hours went by: they are home
 		return
 	match String(af["step"]):
@@ -563,6 +569,7 @@ func begin(lv: Node, kind: String, who: int, victim: int) -> Dictionary:
 	a.pos = res.places.ground(res.places.home(String(a.person.get("home", "")))["door"] as Vector2)
 	_send(lv, who, _spots(lv, af)["work"], ValleyNight.num("affair", "walk_mps", 1.6))
 	_to(lv, af, "go")
+	_seen_t = now(lv)
 	return af
 
 
