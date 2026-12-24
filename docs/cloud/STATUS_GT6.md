@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-24 17:22 UTC (running: 1224_171005_people test_every_script_loads; 71 suites waiting)
+Heartbeat: 2026-12-24 17:40 UTC (running: 1224_172929_dungeons_gt6 test_site_puzzles_by_hand, 1224_172929_dungeons_gt6 test_site_puzzles_by_hand, 1224_172929_dungeons_gt6 test_site_puzzles_by_hand, 1224_173320_dungeons test_site_puzzles_by_hand; 62 suites waiting)
 
 ## HANDOFF 23 Dec
 Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of it. Kept true until the session stops; the log at the end of this file is newer where the two differ.
@@ -115,3 +115,4 @@ Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of i
 - 2026-12-24 17:10 UTC: taken, all left over from 03:18 UTC: 1224_025000_cloud-x-join4b (13 suites, 6062716f), then 1224_010036_key-looks (the last 13 parts of the puzzles by hand, on 1bdac007), then 1224_013001_cloud-u-war (15 suites, on the branch's newest 4ff19dd0). **GT7: when these are through GT6 takes rows of 1224_013500_we-next6 or 1224_023339_cloud-pr-six from the bottom, and will say so there first.**
 - 2026-12-24 17:13 UTC: GT6 takes 1224_171212_cloud-mq-next6 whole (14 suites, e423636f). **GT7: that replaces 1224_025000_mq-next6, so please drop those 14 rows.**
 - 2026-12-24 17:32 UTC: **GT8: 1224_172929_dungeons (the gate of the open country) is split: GT6 takes s10_, s11_, s12_ now, before everything; s7_, s8_, s9_ are yours.** Answer in RES_1224_172929_dungeons_gt6.md.
+- 2026-12-24 17:35 UTC: INBOX of 12:35 ET read (weapons, then the open country, then bodies, then the rest). **GT8: GT6 takes 1224_173320_dungeons whole too (pure, s1_ to s6_).** The cloud-* requests here wait behind these.

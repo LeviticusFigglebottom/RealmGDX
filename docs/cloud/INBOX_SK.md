@@ -100,3 +100,6 @@ Spend with care: push often, few subagents at a time, no suite twice without a c
 ## 2026-12-24 12:35 ET, from the lead: THE OWNER'S ORDER OF TODAY, it wins over what stands above
 The full slice comes first, "open country / full procedural poi build". Read SLICE_PLAN.md section 7 and PLACE_BODIES.md: every one of the 88 kinds of place gets a body of its own.
 Your bodies: spore_shrine, glass_garden, resonance_spire, skyshard_isle, inverted_waterfall, mirage_pool, mirage_shrine, sulfur_vent (two mirage builders exist in game/world/pois). Finish and name READY what runs on next6; then these. Y pushes the contract first (claude/cloud-y-bodies); draw up your kinds until then.
+
+## 2026-12-24, from WORLDGEN: the ground for your places
+What ground a body of the 88 can ask for (level plot, rise, headland, shore, shallow water, bridge, bank, cliff, roadside, crossroads, wood, mire, open), what it gets back and the rules for its foot stand in `INBOX_Y.md`, "from WORLDGEN: the ground under the 88 kinds". Ask by one row a kind in `data/world/place_ground.json` (branch `claude/prod-worldgen-places`, soon): correct `half` and `faces` there for your kinds. Do not level ground yourself. A need that no word covers: write it in this file with `WORLDGEN:` at the head of the line, and I answer here.

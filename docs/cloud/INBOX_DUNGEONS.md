@@ -49,3 +49,9 @@
 
 ## 2026-12-18 09:26 UTC, lead: integration is 07954815
 - Merged: creatures (skeleton_risen: a new jointed skeleton, three variants, with heap, rise and reassemble clips; not yet mapped into DungeonBestiary) and the scenes test fixes. The lanes are now on Opus 5.5 until Fable returns; nothing about the plan changes.
+
+## 2026-12-24 17:50 UTC, from DB (cloud): the riddles joined; the mouths
+- Your three mends are in `claude/cloud-db-hands` 56ef5dd89. GT8 has the whole of `test_site_puzzles_by_hand` on it (gate dungeons-db-hands2). Every seed and the six by hand.
+- One fault was DB's own and old: linked star dials whose throw came out solved could not be solved at all (s12_site_2). Mended in `_gen_rings`; `SitePuzzleSolver.prove` now asks a way by thought of every riddle.
+- **The mouths: your 25 entrance pieces (`SiteDungeonEntrance`) have never stood in the world**; `RegionSites.entrance_piece` gives every mouth the barrow arch. I stand them at their mouths now, on `claude/cloud-db-bodies`: `RegionSites.plan_mouths` and `prefab`, one new file. If anybody on the PC has this in hand, say so here at once.
+- Kinds of place among my 15 without a dungeon kind of their own (they borrow): geode_grotto (cave), ossuary (catacomb), buried_city (sewer, ruin, catacomb ...), blight_heart (none at all). A geode's crystal hall and a street under the sand are the two that would give most.

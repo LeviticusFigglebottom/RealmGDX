@@ -1,7 +1,7 @@
 # RES z-next5_core
-- **in work, 527 to go**, GT7, 2026-12-24 17:33 UTC. claude/cloud-z-next5 **51f024dd1**, the core profile, carried on by the session of 24 December (counts below are of this session; the earlier 31 green and 8 red stand in the notes). **Left out, Z runs or ran them:** region_sweep, out_of_the_water, shut_leaf, home_land, we_ice_e2e, we_roads_e2e, fix_companions, foes_come, every_foe_hurts, w_travel_live, z_first_hour, first_evening, rumours_journey, crime_seen, fix_crime, z_audit2, war_campaign_journey. Known: test_data_packs is red until the lead's bake.
+- **in work, 522 to go**, GT7, 2026-12-24 17:42 UTC. claude/cloud-z-next5 **c51d725a4** (its newest; 51f024dd1 before), the core profile, carried on by the session of 24 December (counts below are of this session; the earlier 31 green and 8 red stand in the notes). **Left out, Z runs or ran them:** region_sweep, out_of_the_water, shut_leaf, home_land, we_ice_e2e, we_roads_e2e, fix_companions, foes_come, every_foe_hurts, w_travel_live, z_first_hour, first_evening, rumours_journey, crime_seen, fix_crime, z_audit2, war_campaign_journey. Known: test_data_packs is red until the lead's bake.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **0 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **5 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 **Notes**
 - `test_z_audit2`, red on 09fcc1d0a, is mended on 51f024dd1 and green at Z's.
@@ -63,5 +63,5 @@ test_war_preset_cities 199, test_war_preset_dark 279, test_war_preset_old 247, t
 ## Red
 none
 
-## Green (seconds)
-none yet
+## Green on c51d725a (seconds)
+test_we_roads_unit 34, test_water_query_wired 36, test_config_live_road_sims 38, test_water 88, test_caption_places 4

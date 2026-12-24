@@ -4,7 +4,15 @@
 
 **2026-12-24 17:15 UTC: new session started after the usage limit.** Goes on from `claude/cloud-db-hands` 15a6b2a7c, onto next6 0515da930.
 
-## NOW (2026-12-24 01:50 UTC; the HANDOFF below is the state it started from)
+## NOW (2026-12-24 17:45 UTC)
+`claude/cloud-db-hands` holds next6 0515da930 and `prod-puzzles-by-hand` 6b6113f85. **Not READY yet**; what is left is with a runner (gate `dungeons-db-hands2`) and here.
+- **Mended: a spire that could not be finished** (GT8's red, s12_site_2). The star dials' throw had come out solved, and one ring was then moved without the ring it is linked to: no turning leads home from there. It is DB's own old fault, in every tree since the riddles exist: 167 of 2000 throws of the dials. By keys now 24/24. The proof (`SitePuzzleSolver.prove`) asks a way by thought of every riddle, and 3320 throws of all 12 models have one; the fault planted is caught.
+- **Mended: who fell on the FIRST level of a place met his killer at the door.** That level stayed as it stood, hours or no hours; deeper ones were put away. The steady bot gave a catacomb up after four falls for it (GT8's red BT3); now one fall, then cleared. In the game: `ValleySiteDungeons.left(slot, fell)`.
+- `prod-content` 1cb137ce6 (PC, 24 Dec) is not in it: its suites are still asked for.
+
+**Next, by the owner's order (12:35 ET): bodies for the 15 kinds.** Found: **25 entrance pieces of site dungeons exist and are tested (adit, cave, crypt house, temple steps, tower, vent, hive, ice arch ...), and none is ever built in the world**: `RegionSites.entrance_piece` gives every mouth Belorgard's barrow arch, because `settlement_rules.json entrances.by_poi` is empty. The first step is to stand them at their mouths, on branch `claude/cloud-db-bodies`; sinkhole, buried city, ziggurat, geode, ossuary, altar and blight heart need pieces of their own.
+
+## EARLIER TODAY (01:50 UTC)
 | Branch | What | State |
 |---|---|---|
 | `claude/cloud-db-next6` 05bed9a6 | next6 2f63e23b4 + DB's joins as ancestors; the tree is byte for byte Z's next6 | **the sha for Z.** Z took `-content` into next6 itself |

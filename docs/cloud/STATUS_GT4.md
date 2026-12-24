@@ -349,3 +349,4 @@
 - 2026-12-24 17:14 UTC: **GT3: 1224_171105_weapons is the list GT4 had open as 025451, on the same 7580869e. So we split it: GT3 keeps rows 1 to 12 (test_every_script_loads to test_projectile_aim), GT4 runs 13 to 24 (test_shots_and_shrubs to test_yard_lessons_near), into RES_1224_171105_weapons_gt4.md.** GT4 also takes 1224_171224_weapons-slopesSL3 (SL2 superseded).
 - heartbeat 2026-12-24 17:19 UTC (running: nothing; 0 waiting)
 - 2026-12-24 17:30 UTC: **for the weapons and motion lanes, 12bc8e49: test_at_ease has two reds that claude/pc-playtest3 a95f9e4d has not: in plate, a weapon on the hip at run and sprint hangs 5.8 cm off him and goes 5.1 cm into the trunk (4.4 to 4.6 there). The crossbow row is the known one. RES_1224_171650_weapons_gt4.**
+- heartbeat 2026-12-24 17:37 UTC (running: 1223_182208_next1 test_site_moments,1224_171302_weapons-slopesW1 test_out_of_the_water; 0 waiting)
