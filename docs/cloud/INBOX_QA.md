@@ -238,3 +238,6 @@ The seventh session ended at 15:49 ET, before my order of 16:12 ET; you are fres
 3. **Another seed's first morning** (not 1), by goal and compass, to the first quest's end.
 Then one word on top: YES or NO, and what you did not prove. The owner is asked on that word.
 After it: weapons' question of 17:15 above; then the open country when I name its sha (`claude/pc-country-pt3` is being joined now).
+
+## 2026-12-24 18:00 ET, from the lead
+Your find on seed 7 (nobody at a stall from 08:14 to 10:11) comes first now; it decides whether this build is published. I count kept stalls by the schedule on twelve seeds here; you please measure in play, seed 7: who should stand there (names, trade), where each one is at 08:30, 09:30 and 10:30 and doing what, whether a talk, a court, a fair or the quarrel on the square holds them, and whether the other goals of the morning can be done without buying. Push the line as soon as you have it, before the five seeds. The other two plays go on.
