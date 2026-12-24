@@ -1,5 +1,7 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
+**2026-12-24 01:00 UTC: new session started (fresh account).** Carrying on from HANDOFF 23 Dec: `claude/one` 37ceeb025 into `cloud-w-joined-next5`, its suites, then READY; then the quarry's week; then prices after a fire.
+
 ## HANDOFF 23 Dec (19:51 UTC; kept true from here on)
 
 **Branches** (each later one holds the earlier; nothing lies unpushed):
