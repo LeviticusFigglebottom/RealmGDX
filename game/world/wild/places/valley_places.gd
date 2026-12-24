@@ -670,7 +670,17 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	ensure_plan(lv)
 	var out: Array = []
 	var run_m := float((wp.valley.get("reach_m", {}) as Dictionary).get("running", 0.0)) if _speed > RUN_MPS else 0.0
+	var at_thing := {}                                  # places at one of whose things he stands: there the key is the thing's, the place's own a step aside
+	if is_instance_valid(bodies):                       # an act of its card, at the thing itself
+		for h: Dictionary in bodies.acts_near(pos):
+			if _choice_open(lv, String(h["id"]), String(h["choice"])):
+				var hp: Vector3 = h["pos"]
+				out.append({"id": CAND + String(h["id"]) + ACT + String(h["choice"]), "pos": hp, "reach": PoiBodyStand.ACT_M, "fixed": true, "bias_deg": -20.0})
+				if Vector2(hp.x - pos.x, hp.z - pos.z).length() <= AT_THING_M:
+					at_thing[String(h["id"])] = true
 	for p: Dictionary in plan_list:
+		if at_thing.has(String(p["id"])):
+			continue
 		var at: Vector3 = p["pos"]
 		var reach := reach_of(String(p["id"]))
 		if run_m > 0.0:                             # running past is not asking: the words come when he slows or stops
@@ -678,10 +688,6 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		if Vector2(at.x - pos.x, at.z - pos.z).length() <= reach:
 			out.append({"id": CAND + String(p["id"]), "pos": Vector3(at.x, pos.y, at.z), "reach": reach, "fixed": true,
 				"everyday": String(p["poi"]) == "site:farmstead"})
-	if is_instance_valid(bodies):                       # an act of its card, at the thing itself
-		for h: Dictionary in bodies.acts_near(pos):
-			if _choice_open(lv, String(h["id"]), String(h["choice"])):
-				out.append({"id": CAND + String(h["id"]) + ACT + String(h["choice"]), "pos": h["pos"], "reach": PoiBodyStand.ACT_M, "fixed": true, "bias_deg": -20.0})
 	for n: Dictionary in nest_list:
 		var at: Vector3 = n["pos"]
 		var reach := reach_of(String(n["id"]))
@@ -718,11 +724,18 @@ func place_beside(lv: Node, pos: Vector3) -> String:
 
 
 const ACT := "#act:"
+const AT_THING_M := 1.0
 
 
 ## Is `choice` on the card of place `id` as things stand?
 func _choice_open(lv: Node, id: String, choice: String) -> bool:
-	return not _choice_row(lv, id, choice).is_empty()
+	var row := _choice_row(lv, id, choice)
+	var need := String((row.get("effect", {}) as Dictionary).get("needs_state", ""))
+	if row.is_empty() or need == "":
+		return not row.is_empty()
+	var p := plan_row(id)                                # no key at the thing for what can only be refused (looters who are not there)
+	var ctx := _ctx(lv, p)
+	return need in wp.states_of(String(p["poi"]), ctx["st"], int(ctx["day"]), float(ctx["hour"]), ctx["facts"])
 
 
 func _choice_row(lv: Node, id: String, choice: String) -> Dictionary:

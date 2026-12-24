@@ -156,7 +156,7 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	_gate("BS8 " + kind, none and (pl.body_state(id, v)["marks"]["did"] as Dictionary).is_empty(), "planted: before any act none is told", look0)
 	for h: Dictionary in pl.bodies.hooks_of(id, "act"):
 		var choice := String(h["kind"]).get_slice(":", 1)
-		if pl._choice_row(v, id, choice).is_empty():
+		if not pl._choice_open(v, id, choice):
 			print("  act %s: not on its card just now" % choice)
 			continue
 		var words := String(pl._choice_row(v, id, choice)["text"])
