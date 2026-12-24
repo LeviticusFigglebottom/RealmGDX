@@ -49,6 +49,7 @@ const ReleaseFlowProbeT := preload("res://scenes/release_flow_probe.gd")
 const FlagonDoorT := preload("res://scenes/valley/flagon_door.gd")
 const WorldParkingT := preload("res://scenes/world_parking.gd")
 const LoadingVeilT := preload("res://ui/loading_veil.gd")
+const HistoryHeadlinesT := preload("res://scenes/menu/history_headlines.gd")
 const DungeonSceneT := preload("res://scenes/dungeon/dungeon.gd")
 
 const SCENE_MENU := "menu"
@@ -684,8 +685,10 @@ func _on_menu_start_world(session_config: Dictionary) -> void:
 	var where := String(session_config.get("settlement_name", ""))
 	if where != "" and String(session_config.get("scene", SCENE_VALLEY)) == SCENE_VALLEY:
 		where = ValleyMap.HOME_NAME
-	_veiled(where if where != "" else "The Living Valley", ThemeData.word("card.begin", "The road ends at dusk, at a village with its lamps already lit."),
+	_veiled(where if where != "" else "The Living Valley", ThemeData.word("card.begin", JourneyStartT.opening_line(JourneyStartT.start_hour_from_config(session_config))),
 		"A new journey", _start_and_prewarm.bind(start_world_from_config.bind(session_config)))
+	if _veiled_busy:                  # the card is up: what happened in this very world before him passes on it
+		loading_veil().call(&"set_headlines", HistoryHeadlinesT.lines(session_config.get("chronicle") as Object))
 
 
 func _on_menu_load_world(save_path: String, header: Dictionary) -> void:

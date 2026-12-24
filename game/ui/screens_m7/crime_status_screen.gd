@@ -486,7 +486,7 @@ func refresh() -> void:
 			row["charges"] = int(row["charges"]) + 1
 			if bool(c.get("traced", true)):
 				row["bounty_cp"] = int(row["bounty_cp"]) + int(c.get("bounty_delta", 0))
-			(row["deeds"] as Array).append(String(c.get("deed_kind", "Offense")))
+			(row["deeds"] as Array).append(MagicLaw.sheet_kind(c))   # cloud SK magic: a cast in words
 
 		for ex_v in (_cached_trial_status.get("exiled_factions", []) as Array):
 			var ex_j := String(ex_v)

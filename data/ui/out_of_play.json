@@ -4,7 +4,6 @@
  "doc": "What a player cannot meet in the walked world, in one list (CT ledger work, docs/cloud/ct/LEDGER.md). Each entry here disappears from the Realm Ledger, the hub, world prompts and New Journey's knobs. 'knob_options' leaves out a single choice of a rule, 'country_knobs' a rule met only in the wide country (offered when the journey has it), 'knob_needs' names the other rule a rule waits for. Nothing is deleted: the code and its tests stay, a save that holds the state still loads and keeps it, and an entry comes back by taking it off this list. 'joined_into' names the town business that now carries a sim's best rules (data/themes/<theme>/towns/kinds/<kind>.json). Realm houses and pillars with a copy in the walked world (the atlas, the deeds card, herb beds, the quarry, the road watch, the Flagon's peddler and skald, the hamlet butts, the Wave 6 stations) are kept and are not on this list.",
  "pages": {
   "site_dungeons": "Site dungeons have mouths only in the generated country, which is off; nothing in the valley leads to them.",
-  "spells": "Spells composed here have no key that casts them in the world.",
   "homestead": "A fourth way to keep a home; the homestead a player builds is N's, at the land agent's, with its own card.",
   "heist": "Lockpicking and heists happen nowhere in the walked world; a thief's acts are at the businesses.",
   "depth": "Mounts, ships and deep crafts drawn as cards; the stable, the boats and the stations are where they are met.",

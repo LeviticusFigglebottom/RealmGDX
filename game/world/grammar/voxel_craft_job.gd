@@ -9,6 +9,7 @@ extends RefCounted
 
 const Craft := preload("res://world/grammar/voxel_craft.gd")
 const _Shipped := preload("res://core/shipped_cache.gd")
+const _Dwellers := preload("res://world/grammar/home_dwellers.gd")
 const CACHE_DIR := "user://cache"
 const CACHE_PREFIX := "craft_"
 const CACHE_MAGIC := 0x43524631          # "CRF1"
@@ -28,7 +29,7 @@ var _ready: Array[int] = []     # P1 perf: indices of built[] finished since the
 
 
 static func key_of(site: Dictionary) -> String:
-	return "%s|%s|%d%s" % [site["kind"], site["type"], int(site["seed"]), style_tag(site)]
+	return "%s|%s|%d%s%s" % [site["kind"], site["type"], int(site["seed"]), style_tag(site), _Dwellers.tag(site)]
 
 
 ## A part may carry `style` {culture, biome, wealth} (region settlements, SETTLEMENTS.md): it goes into the grammar's
@@ -86,9 +87,13 @@ func _grow(i: int) -> void:
 		var sd := int(st["seed"])
 		var tag := style_tag(st)
 		var ctx: Dictionary = st.get("style", {}) if tag != "" else {}
-		var path := _cache_path(kind, sd, tag)
+		var htag := _Dwellers.tag(st)             # a named house's dwellers ("" for every other)
+		if htag != "":
+			ctx = ctx.duplicate()
+			ctx["home"] = st["home"]
+		var path := _cache_path(kind, sd, tag + htag)
 		var g := _cache_read(path, kind, ctx) if path != "" and not _Shipped.baking() else {}
-		var ship_id := "%s|%d" % [kind, sd]
+		var ship_id := "%s|%d%s" % [kind, sd, htag]
 		if g.is_empty() and path != "" and tag == "":
 			# P1 perf: the copy shipped in the package for the default world (keyed by content, not scripts).
 			var shipped := _Shipped.find("craft", ship_id)

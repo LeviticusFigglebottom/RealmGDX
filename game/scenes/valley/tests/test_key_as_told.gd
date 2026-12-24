@@ -11,10 +11,10 @@ extends SceneTree
 ##        the HUD is empty, E changes nothing (hour, purse, nights, windows, talk, saddle, above or below ground)
 ##   KT6  the smithy and the barrow still answer where their words stand; below, the words for the way up stand at the stair
 ##        and E takes it; four metres on there are no words and E does nothing
-##   KT10  PLANTED FAULT: the old wider reach back (LivingValley.planted_old_reach): KT5's own sweep catches it
 ##   KT7  standing still, the HUD asks the world ten times a second at most, not every frame
 ##   KT8  the key asks anew before it acts, so the words are never those of a moment ago
 ##   KT9  a fighter who walks into reach of a hero standing still has his words within a tenth of a second, and loses them so
+##   KT10 PLANTED FAULT: the old wider reach back (LivingValley.planted_old_reach): KT5's own sweep catches it
 ## test_key_as_told_country runs the same sweep with the country on.
 ##   godot --headless --path game --script res://scenes/valley/tests/test_key_as_told.gd   (exit = failures)
 
@@ -310,12 +310,12 @@ func _run() -> void:
 	_ok("KT6b", w6.contains("Hollowbone Barrow") and below and w8 == "" and stayed and w7.ends_with("Climb back up") and not lv._in_dungeon,
 		"the stair goes down where it says so; below, the words for the way up stand at its foot and E takes it, and far from it there are none and E does nothing", "'%s' | '%s' | '%s', stayed %s" % [w6, w8, w7, stayed])
 
-	lv.planted_old_reach = true
-	var sw7 := await _sweep(old, [4.5, 5.5])
-	lv.planted_old_reach = false
-	_ok("KT10", (sw7.bad as Array).size() > 0, "PLANTED FAULT: with the old wide reach back the sweep catches it", "%d of %d" % [(sw7.bad as Array).size(), int(sw7.silent)])
 	# The world is asked ten times a second, not every frame; the key asks for itself first.
 	await _clear()
+	var till := ValleyOrientation.SLEEP_FROM_HOUR * 60 - FlagonDoor.valley_minute_of_day(lv)
+	if till > 0:                       # it is morning since he slept, and a bed is let from dusk
+		ValleyOrientation.pass_minutes(lv, till)
+		await _settle(6)
 	await _stand(door + out * 2.4, door)
 	await create_timer(0.3).timeout
 	var n0 := lv.hud.asked
@@ -333,6 +333,11 @@ func _run() -> void:
 	_ok("KT8", lv.hud.prompt_text().ends_with("Rest at the tavern"), "the key asks the world itself before it acts: the words are those of the act", "'%s'" % lv.hud.prompt_text())
 	await _clear()
 	await _foe_walks_by()
+
+	lv.planted_old_reach = true
+	var sw10 := await _sweep(old, [4.5, 5.5])
+	lv.planted_old_reach = false
+	_ok("KT10", (sw10.bad as Array).size() > 0, "PLANTED FAULT: with the old wide reach back the sweep catches it", "%d of %d" % [(sw10.bad as Array).size(), int(sw10.silent)])
 	await _end()
 
 

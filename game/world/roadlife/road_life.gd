@@ -528,9 +528,15 @@ func _region_roads(lv: Node, w: Object, out: Dictionary, home: String) -> void:
 	var places: Dictionary = {}                      # node id -> the name of the settlement standing there
 	var passes: Dictionary = {}                      # node id -> the words for a pass out of the country or a wild site
 	for st: Dictionary in (dz.plan.get("sites", []) as Array):
-		var sn := SettlementEntrances.site_name(st).to_lower()
-		if sn != "" and String(st.get("node", "")) != "":
-			passes[String(st["node"])] = "the " + sn
+		if String(st.get("node", "")) == "":
+			continue
+		var slot := 0                             # a site with a dungeon goes by the dungeon's name, as its mouth and the map say it
+		for en: Dictionary in dz.entrances:
+			if String(en.get("plan_site", "")) == String(st.get("id", "-")):
+				slot = int(en.get("slot", 0))
+		var sn := SettlementEntrances.said_name(lv, slot, SettlementEntrances.site_name(st).to_lower())
+		if sn != "":
+			passes[String(st["node"])] = sn
 	var hamlet_names: Dictionary = {}
 	for rec: Dictionary in dz.settlement_recs:
 		hamlet_names[String(rec.get("hamlet_id", ""))] = String(rec.get("name", ""))
@@ -917,6 +923,8 @@ func _greet_line(p: Dictionary) -> String:
 		"shelter": key = "greet_rain"
 	if key == "greet" and float(_facts.get("war", 0.0)) > 0.0:
 		key = "greet_war"
+	elif key == "greet" and float(_facts.get("night", 0.0)) > 0.0:
+		key = "greet_dark"                       # nobody says good morning at eight in the evening (cloud PR)
 	var lines: Array = td.get(key, td.get("greet", [])) as Array
 	if lines.is_empty():
 		return ""

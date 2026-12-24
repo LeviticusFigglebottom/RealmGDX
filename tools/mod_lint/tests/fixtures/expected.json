@@ -24,6 +24,8 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -228,6 +230,8 @@
      "belorgard_residents.json",
      "combat_enemies.json",
      "example_pack_notes.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -1069,6 +1073,8 @@
      "belorgard_residents.json",
      "combat_enemies.json",
      "example_pack_notes.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -1910,6 +1916,8 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -2265,6 +2273,42 @@
          "recover_s": 0.7,
          "token": "melee",
          "trigger": "a player within kick_within_m"
+        }
+       ]
+      },
+      {
+       "id": "outlaw_caster",
+       "name": "Hedge-caster",
+       "kind": "bandit",
+       "weapon": "spell_staff",
+       "behaviour": {
+        "keep_m": [
+         6.5,
+         13.0
+        ],
+        "casts": true,
+        "doc": "What he casts, what it costs him and when is data/magic/walked.json foes (game/magic/foe_caster.gd): the spell's own wind-up and recovery replace the row's, never shorter than 1.0 s."
+       },
+       "pattern": [
+        "cast"
+       ],
+       "attacks": [
+        {
+         "id": "cast",
+         "windup_s": 1.3,
+         "active_s": 0.1,
+         "recover_s": 1.1,
+         "token": "ranged",
+         "projectile": true,
+         "doc": "stance, growing light and sound at the hand; a stagger or one real blow breaks it"
+        },
+        {
+         "id": "strike",
+         "windup_s": 0.65,
+         "active_s": 0.15,
+         "recover_s": 0.8,
+         "token": "melee",
+         "doc": "the staff itself, when his Will is gone and the hero is on him"
         }
        ]
       },
@@ -3010,6 +3054,8 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -3150,6 +3196,8 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -3293,6 +3341,8 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -4254,6 +4304,8 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -4582,6 +4634,8 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -4682,6 +4736,8 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -4782,6 +4838,8 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -4969,7 +5027,9 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
      "hostile_strings_ok.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -5357,6 +5417,13 @@
         ]
        },
        "Kettle's on."
+      ],
+      "sheltering": [
+       "It'll blow over.",
+       "Stand in, there's room.",
+       "I'll wait it out here.",
+       "Listen to it come down.",
+       "Dry enough, this side."
       ],
       "home_doors": [
        "Tag! You're it!",
@@ -6520,6 +6587,12 @@
        "anchor": "home_door",
        "pose": "idle_look",
        "spread_m": 1.6
+      },
+      "sheltering": {
+       "anchor": "home_door",
+       "eaves": true,
+       "pose": "idle_look",
+       "doc": "cloud WE: out of the wet, close under the house wall beside the door"
       },
       "seated_home_door": {
        "anchor": "home_seat",
@@ -7742,6 +7815,8 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -11627,6 +11702,8 @@
      "belorgard_residents.json",
      "combat_enemies.json",
      "example_pack_notes.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -11982,6 +12059,42 @@
          "recover_s": 0.7,
          "token": "melee",
          "trigger": "a player within kick_within_m"
+        }
+       ]
+      },
+      {
+       "id": "outlaw_caster",
+       "name": "Hedge-caster",
+       "kind": "bandit",
+       "weapon": "spell_staff",
+       "behaviour": {
+        "keep_m": [
+         6.5,
+         13.0
+        ],
+        "casts": true,
+        "doc": "What he casts, what it costs him and when is data/magic/walked.json foes (game/magic/foe_caster.gd): the spell's own wind-up and recovery replace the row's, never shorter than 1.0 s."
+       },
+       "pattern": [
+        "cast"
+       ],
+       "attacks": [
+        {
+         "id": "cast",
+         "windup_s": 1.3,
+         "active_s": 0.1,
+         "recover_s": 1.1,
+         "token": "ranged",
+         "projectile": true,
+         "doc": "stance, growing light and sound at the hand; a stagger or one real blow breaks it"
+        },
+        {
+         "id": "strike",
+         "windup_s": 0.65,
+         "active_s": 0.15,
+         "recover_s": 0.8,
+         "token": "melee",
+         "doc": "the staff itself, when his Will is gone and the hero is on him"
         }
        ]
       },
@@ -13400,6 +13513,8 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -14756,6 +14871,8 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -15157,7 +15274,9 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
      "hostile_dupkeys_ok.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -15545,6 +15664,13 @@
         ]
        },
        "Kettle's on."
+      ],
+      "sheltering": [
+       "It'll blow over.",
+       "Stand in, there's room.",
+       "I'll wait it out here.",
+       "Listen to it come down.",
+       "Dry enough, this side."
       ],
       "home_doors": [
        "Tag! You're it!",
@@ -16679,6 +16805,8 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -16829,6 +16957,8 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",
@@ -17337,6 +17467,8 @@
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
+     "horse_goods.json",
+     "hunting_law.json",
      "land.json",
      "mount_gear.json",
      "mounts.json",

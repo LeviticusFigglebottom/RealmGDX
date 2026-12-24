@@ -74,7 +74,8 @@
         "self"
       ],
       "consumer": "game/scenes/valley/n/valley_saddle.gd",
-      "doc": "1 = you fight from any saddle, not only a war saddle (ValleySaddle.can_fight)"
+      "doc": "1 = you fight from any saddle, not only a war saddle (ValleySaddle.can_fight)",
+      "act": "attack"
     },
     "riding.mounted_dmg_mult": {
       "op": "mul",
@@ -97,6 +98,18 @@
       ],
       "consumer": "game/combat/warband/valley_war_band.gd",
       "doc": "how fast your war band closes up on you while you ride (ValleyWarBand._tick_member, the follow pace)"
+    },
+    "riding.act_ride_down": {
+      "op": "add",
+      "min": 0.0,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "act": "shove",
+      "consumer": "game/scenes/valley/sk/sk_acts.gd",
+      "token": "riding.act_ride_down",
+      "doc": "the shove key in the saddle, at a trot or faster: your horse shoulders the man before her to the ground, for wind and speed; a levelled spear turns her (SkActs.ride_down)"
     }
   },
   "perks": [
@@ -104,6 +117,7 @@
       "id": "riding_1a",
       "tier": 1,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "riding.speed_mult",
@@ -116,6 +130,7 @@
       "id": "riding_1b",
       "tier": 1,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "riding.drain_mult",
@@ -128,6 +143,7 @@
       "id": "riding_2a",
       "tier": 2,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "riding.call_radius_mult",
@@ -140,10 +156,16 @@
       "id": "riding_2b",
       "tier": 2,
       "side": "b",
+      "kind": "act",
       "effects": [
         {
           "key": "riding.seat_add",
           "value": 12.0,
+          "scope": "self"
+        },
+        {
+          "key": "riding.act_ride_down",
+          "value": 1.0,
           "scope": "self"
         }
       ]
@@ -152,6 +174,7 @@
       "id": "riding_3a",
       "tier": 3,
       "side": "a",
+      "kind": "act",
       "effects": [
         {
           "key": "riding.saddle_fight",
@@ -164,6 +187,7 @@
       "id": "riding_3b",
       "tier": 3,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "riding.band_pace_mult",
@@ -176,6 +200,7 @@
       "id": "riding_4a",
       "tier": 4,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "riding.mounted_dmg_mult",
@@ -188,6 +213,7 @@
       "id": "riding_4b",
       "tier": 4,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "riding.drain_mult",
@@ -200,6 +226,7 @@
       "id": "riding_5a",
       "tier": 5,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "riding.speed_mult",
@@ -212,6 +239,7 @@
       "id": "riding_5b",
       "tier": 5,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "riding.seat_add",
@@ -224,6 +252,7 @@
       "id": "riding_6a",
       "tier": 6,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "riding.band_pace_mult",
@@ -236,6 +265,7 @@
       "id": "riding_6b",
       "tier": 6,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "riding.mounted_dmg_mult",
@@ -248,6 +278,7 @@
       "id": "riding_7a",
       "tier": 7,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "riding.drain_mult",
@@ -260,6 +291,7 @@
       "id": "riding_7b",
       "tier": 7,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "riding.speed_mult",
@@ -272,6 +304,7 @@
       "id": "riding_8a",
       "tier": 8,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "riding.seat_add",
@@ -284,6 +317,7 @@
       "id": "riding_8b",
       "tier": 8,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "riding.call_radius_mult",
@@ -296,6 +330,7 @@
       "id": "riding_9a",
       "tier": 9,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "riding.mounted_dmg_mult",
@@ -308,6 +343,7 @@
       "id": "riding_9b",
       "tier": 9,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "riding.band_pace_mult",
@@ -320,6 +356,7 @@
       "id": "riding_10a",
       "tier": 10,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "riding.speed_mult",
@@ -337,6 +374,7 @@
       "id": "riding_10b",
       "tier": 10,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "riding.mounted_dmg_mult",

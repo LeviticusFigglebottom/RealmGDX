@@ -157,7 +157,10 @@ func _run() -> void:
 
 	# RJ7: the town's signpost.
 	var posts := ValleyRumours.signposts(v)
-	var post: Vector3 = (posts[0] as Dictionary)["pos"] if not posts.is_empty() else Vector3.INF
+	# The town's own post on the square, where all the roads begin. It was "the first post of the list", which has been the watchtower
+	# road's junction (two roads meet there) since the plan has junction posts: red on every line since, with nothing wrong in the game.
+	var town: Array = posts.filter(func(q: Dictionary) -> bool: return String(q.get("anchor", "")) == "town_waypost")
+	var post: Vector3 = (town[0] as Dictionary)["pos"] if not town.is_empty() else Vector3.INF
 	var prompt := ""
 	if post.is_finite():
 		await LJ.walk_to(self, v, post, 1.6)

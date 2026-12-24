@@ -119,6 +119,14 @@ var duelist_proxy := false
 ## Walking pace factor: people out in a besieged town hurry (lane N item 26; the town's reasons, read with the plan).
 var hurry := 1.0
 const SIEGE_HURRY := 1.6
+## Cloud WE (WeWeatherLife): hard weather hurries whoever is still out, a watchman stands longer at each post (fewer
+## steps), and a gloom by day has the watch carry its lanterns.
+const FOUL_HURRY := 1.25
+const FOUL_POST_K := 3.0
+const EAVES_M := 0.75              # under the eaves: this far out from the door
+var gloomy := false
+## WeWeatherLife.sign_line: Callable(resident key, max_chars) -> String, a remark on the weather that is coming.
+var sky_line_fn: Callable = Callable()
 
 var agents: Array[Agent] = []
 var by_key: Dictionary = {}
@@ -415,6 +423,8 @@ func _begin(a: Agent, plan: Dictionary, snap: bool) -> void:
 		var out2 := home["out"] as Vector2
 		var k := int(a.person.get("index", 0))
 		target = (home["door"] as Vector2) + out2 * (1.6 + 0.9 * float(k)) + side * (-1.4 + 2.2 * float(k))
+		if bool(a.act.get("eaves", false)):          # cloud WE: close under the house wall, out of the wet
+			target = (home["door"] as Vector2) + out2 * EAVES_M + side * float([1.3, -1.3, 2.1, -2.1][_slot_claim(a, "eaves:" + String(a.person.get("home", "")), "eaves", 4, 0)])
 		a.target_yaw = atan2(out2.x, out2.y)
 		a.face_yaw_set = true
 	else:
@@ -570,7 +580,7 @@ func tick(dt: float, players: Array = []) -> void:
 		_plan_t = 0.0
 		_last_minute = minute
 		var market := clock.is_market_day()
-		hurry = SIEGE_HURRY if "siege" in table.current_town_reasons() else 1.0
+		hurry = SIEGE_HURRY if "siege" in table.current_town_reasons() else (FOUL_HURRY if table.sky_hard() else 1.0)
 		for a: Agent in agents:
 			var plan := table.at_person(a.person, minute, market)
 			if String(plan.get("zone", "")) != a.zone or String(plan.get("activity", "")) != a.activity:
@@ -580,7 +590,7 @@ func tick(dt: float, players: Array = []) -> void:
 	if _tier_t >= 0.5:
 		_tier_t = 0.0
 		_assign_tiers(pts)
-	var night := clock.is_night()
+	var night := clock.is_night() or gloomy
 	var eyes := _eye_points(pts)
 	_see_players(dt, pts)
 	for a: Agent in agents:
@@ -875,7 +885,7 @@ func _arrive(a: Agent) -> void:
 	if a.seat_id != "":
 		a.seated = true
 	if bool(a.act.get("patrol", false)):
-		a.loop_wait = float(a.act.get("post_wait_s", 8.0))
+		a.loop_wait = float(a.act.get("post_wait_s", 8.0)) * (FOUL_POST_K if table.sky_hard() else 1.0)
 		# Turn to the road (the crossroads) while standing at a post.
 		var c := places.zone_origin("crossroads")
 		a.target_yaw = atan2(c.x - a.pos.x, c.y - a.pos.z)
@@ -1162,6 +1172,7 @@ func tick_barks(dt: float, listener_pos: Vector3, listener_forward: Vector3) -> 
 		if near and not a.near_last:
 			fire = RealmRng.draw_chance(world_seed, a.eid, RealmRng.STREAM_CNT_TEXT, minute, int(a.t) & 0xFFFF, float(pass_r.get("chance", 0.3)))
 		a.near_last = near
+		var passed := fire
 		a.bark_t += dt
 		if not fire:
 			var is_hawker := a.activity == "stall_front"
@@ -1170,9 +1181,11 @@ func tick_barks(dt: float, listener_pos: Vector3, listener_forward: Vector3) -> 
 				a.bark_t = 0.0
 				fire = RealmRng.draw_chance(world_seed, a.eid, RealmRng.STREAM_CNT_TEXT, minute, (int(a.t) & 0xFFFF) + 7, float(rule.get("chance", 0.12)))
 		if fire:
-			var line := ""
+			var line := gate.regard_line(a.speaker, a.key, a.eid, String(a.person.get("role", "")), a.age, clock.hour_f()) if passed else ""
+			if line == "" and sky_line_fn.is_valid():
+				line = String(sky_line_fn.call(a.key, gate.max_chars - a.speaker.length() - 2))
 			var town := false
-			if town_line_fn.is_valid():
+			if line == "" and town_line_fn.is_valid():
 				line = String(town_line_fn.call(a.key, gate.max_chars - a.speaker.length() - 2))
 				town = line != ""
 			if line == "":
@@ -1197,6 +1210,11 @@ func frame_note() -> String:
 		if int(_fs[k]) != 0:
 			bits.append("%s %s" % [k, ("%.1fms" % (float(_fs[k]) / 1000.0)) if k.ends_with("_us") else str(_fs[k])])
 	return " ".join(bits)
+
+
+## Whether somebody holds the `i`th `anchor` of `zone` now (a keeper at their stall, or on the way to it).
+func keeps_slot(zone: String, anchor: String, i: int) -> bool:
+	return _slots.has("%s:%s:%d" % [zone, anchor, i])
 
 
 func agent(key: String) -> Agent:

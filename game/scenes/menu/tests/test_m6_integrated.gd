@@ -150,7 +150,7 @@ func _test_input_binder() -> void:
 
 
 # ------------------------------------------------------------------------------
-# T2: ClientPrefsStore (45 prefs: records.play_log in its own group joined the 44 (ledger A88); camera.fp_weapon_distance, gameplay.directional_assist, gameplay.always_on_guard and gameplay.guard_linger_s joined the 40, clamping, host guard, legacy migration, PLYR)
+# T2: ClientPrefsStore (46 prefs: records.play_log in its own group (ledger A88), the quest mark on the compass, camera.fp_weapon_distance, gameplay.directional_assist, gameplay.always_on_guard and gameplay.guard_linger_s joined the 40, clamping, host guard, legacy migration, PLYR)
 # ------------------------------------------------------------------------------
 
 func _test_client_prefs_store() -> void:
@@ -273,7 +273,7 @@ func _test_schema_config() -> void:
 	# Lane M: the count follows data/config/schema.json (275 at the M6 pin, lanes add knobs) instead of a fixed number.
 	var file_knobs := _schema_file_knob_count()
 	_check(file_knobs >= 275 and int(lr["knob_count"]) == file_knobs, "schema_275_knobs", "got %d of %d" % [int(lr["knob_count"]), file_knobs])
-	_check(int(lr["group_count"]) == 25, "schema_25_groups", "got %d" % int(lr["group_count"]))
+	_check(int(lr["group_count"]) == 26, "schema_26_groups", "got %d" % int(lr["group_count"]))
 	_check(int(lr["preset_count"]) == 6, "schema_6_presets", "got %d" % int(lr["preset_count"]))
 
 	# Dynamic UI widget coverage: 276/276 + 277th dynamic knob

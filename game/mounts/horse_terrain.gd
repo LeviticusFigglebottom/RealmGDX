@@ -12,6 +12,8 @@ func _init(p_world: Object = null) -> void:
 
 ## Walkable ground height at (x, z) in metres.
 func ground_y(x: float, z: float) -> float:
+	if world != null and world.has_method(&"stand_y_at"):
+		return float(world.call(&"stand_y_at", x, z))          # (ice bears her too: cloud SK magic)
 	if world != null and world.has_method(&"ground_y_at"):
 		return float(world.call(&"ground_y_at", x, z))
 	return 0.0
