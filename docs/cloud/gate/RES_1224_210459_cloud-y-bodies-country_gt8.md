@@ -1,12 +1,12 @@
-# Result 1224_210459_cloud-y-bodies-country_gt8 (final, 21:56 UTC, by GT8)
+# Result 1224_210459_cloud-y-bodies-country_gt8 (final, 22:50 UTC, by GT8)
 - branch: claude/cloud-y-bodies-country@61661e52; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
-| part | rc | s | SCRIPT ERROR | leak lines |
-|---|---|---|---|---|
-| test_opening_g32_scene_gate | 0 | 125 | 0 | 3 |
-| test_wild_places_change | 1 | 452 | 0 | 1 |
-| test_wild_places_reach | 0 | 287 | 0 | 1 |
-| test_wild_scenic_lands | 0 | 131 | 0 | 0 |
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| test_opening_g32_scene_gate | PASS | 0 | 125 | 0 | 3 |
+| test_wild_places_change | **FAIL** | 1 | 452 | 0 | 1 |
+| test_wild_places_reach | PASS | 0 | 287 | 0 | 1 |
+| test_wild_scenic_lands | PASS | 0 | 131 | 0 | 0 |
 
 **test_opening_g32_scene_gate** (rc=0, 125 s)
 ```
