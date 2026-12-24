@@ -22,6 +22,14 @@
   "push": {"label": "Push to the front", "hint": "A loaf at once. They will remember that, too", "friend": -8, "fame": -2, "text": ["You put a shoulder in and you are through. The loaf is yours. So is the silence behind you."]},
   "done": "You have been in the line today."
  },
+ "fire": {
+  "prompt": "Take a place among the buckets",
+  "title": "A house on fire",
+  "body": "It is a dwelling house, and it is past saving. The ones beside it are not. Buckets come up from hand to hand, and go back empty.",
+  "carry": {"label": "Stand in the line and carry water", "hint": "An hour, hard work. The town sees who comes", "minutes": 60, "tire": 6, "fame": 3, "text": "An hour goes by in buckets. When the wind turns, the roof next door has not caught, and somebody whose name you never learn holds your arm for a moment."},
+  "done": "You have done your turn today.",
+  "leave": "Stand clear"
+ },
  "crier": {
   "prompt": "Hear the crier",
   "title": "The crier of {town}",

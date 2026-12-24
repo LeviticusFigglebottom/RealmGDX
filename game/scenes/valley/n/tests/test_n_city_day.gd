@@ -2,7 +2,7 @@ extends SceneTree
 ## Lane N, the city by the hour (docs/cloud/n/CITY_LIFE.md), on the city a new journey's wide country lays, without a window:
 ## CityDay over the crowd's own people and the houses as their cards have them.
 ##   CD1 TRADES   at every hour a house of business has somebody of its own there while its card says open, and nobody when shut
-##   CD2 NIGHT    between two and four only the watch is out of doors, all of it, and it goes round the gates and the square
+##   CD2 NIGHT    between two and four only the watch is out of doors (and who goes to a house about to open), all of it, and it goes round the gates and the square
 ##   CD3 MARKET   a market day fills the square; true people of the nearest villages come in by the gate, and are missed at home
 ##   CD4 HARD     a dearth: a line before one baker's door; a siege: the gates manned by day; a curfew: the streets empty but the watch;
 ##                news: a crier on the square and people round him
@@ -69,6 +69,15 @@ func plain_day() -> int:
 		if not s["market"] and not s["rest"] and not s["feast"]:
 			return d
 	return 0
+
+
+## On the way to a house that opens within two hours, or home from one that has shut within three (the baker, the taverner).
+func to_or_from_work(key: String, h: int) -> bool:
+	var wid := CityDay.work_of(sc.agent(key).r, tw.ctx)
+	for d in [1, 2, -1, -2, -3]:
+		if wid != "" and CityDay.is_open(tw.ctx, tw.day, wid, posmod(h + d, 24)):
+			return true
+	return false
 
 
 func _find(key: String) -> int:
@@ -185,7 +194,7 @@ func _run() -> void:
 	for m in range(22 * 60, 29 * 60, 15):
 		var o := out_at(float(m % 1440))
 		if m >= 26 * 60 and m < 28 * 60:
-			strangers += o.filter(func(x: Dictionary) -> bool: return not watch.has(x["key"])).size()
+			strangers += o.filter(func(x: Dictionary) -> bool: return not watch.has(x["key"]) and not to_or_from_work(x["key"], floori(m / 60.0) % 24)).size()
 		fewest = mini(fewest, o.filter(func(x: Dictionary) -> bool: return watch.has(x["key"])).size())
 		for x: Dictionary in o:
 			if watch.has(x["key"]) and x["phase"] == "at":
@@ -196,7 +205,7 @@ func _run() -> void:
 	var none := out_at(26.5 * 60.0 - 1440.0).filter(func(x: Dictionary) -> bool: return watch.has(x["key"])).size()
 	CityDay.planted = ""
 	_ok(strangers == 0 and fewest == want and posts.size() >= CityDay.gates_of(tw.rec).size() + 1 and none == 0,
-		"CD2 from two to four the watch alone is abroad, all %d of it, from post to post" % want, "%d others, never fewer than %d, %d places stood at; planted: %d" % [strangers, fewest, posts.size(), none])
+		"CD2 from two to four the watch is abroad, all %d of it, from post to post, and nobody else but the baker on his way" % want, "%d others, never fewer than %d, %d places stood at; planted: %d" % [strangers, fewest, posts.size(), none])
 	var by_h := PackedStringArray()
 	give(st_on(pd))
 	for h in 24:
@@ -284,6 +293,16 @@ func _run() -> void:
 	_ok(not has_guards or manned.size() > 0, "CD4 a siege: %d of %d gates manned at three in the afternoon" % [manned.size(), CityDay.gates_of(tw.rec).size()], "%d out in the whole town, garrison houses: %s" % [idle_out, has_guards])
 	_ok(late_ones * 4 < free_night and curfew <= 2 and doubled == want * 2, "CD4 a curfew: the last who had far to go are home by eleven, the watch alone is about, and that twice as strong", "%d others at ten, %d at eleven, %d of the watch; without one %d are out at half past nine" % [late_ones, curfew, doubled, free_night])
 
+	var burns := CityFire.house_of(tw.rec, 77)
+	give(st_on(pd, ["fire"], {"fire_at": String(burns["id"])}))
+	var hands := at(23.5 * 60.0).filter(func(x: Dictionary) -> bool: return x["kind"] == "queue" and (x["pos"] as Vector2).distance_to(burns["door"]) < 14.0).size()
+	var other := 0
+	for e in 20:
+		other += int(String(CityFire.house_of(tw.rec, e)["id"]) != String(burns["id"]))
+	var seen_fire := CityFire.raise(w, burns, 3.0)
+	_ok(hands >= 8 and other >= 15 and CityFire.house_of(tw.rec, 77) == burns and seen_fire.bodies == 5 and absf(seen_fire.global_position.x - (burns["pos"] as Vector2).x) < 0.01,
+		"CD4 a fire: one dwelling in flames, the same for the same fire, %d with buckets before it at half past eleven at night" % hands)
+	seen_fire.free()
 	give(st_on(pd, [], {"crier": true}))
 	var bell := out_at(12.9 * 60.0)
 	var stands := bell.filter(func(x: Dictionary) -> bool: return CityDay.is_crier(sc.agent(x["key"]).r, tw.rec) and x["phase"] == "at").size()
@@ -291,6 +310,19 @@ func _run() -> void:
 	give(st_on(pd))
 	var no_bell := near_square(out_at(12.9 * 60.0))
 	_ok(stands == 1 and round_him > no_bell * 3 / 2 + 5, "CD4 news: the crier stands on the square, and people come to hear it", "%d there at one, %d on any day" % [round_him, no_bell])
+
+	give(st_on(pd))
+	sc.sky(&"hard", 600.0, true)
+	var wet := out_at(10.5 * 60.0).filter(func(x: Dictionary) -> bool: return x["phase"] == "at" and not sc.agent(x["key"]).on_duty).size()
+	var kept_in := 0
+	var trades := 0
+	for a: SettlementCrowd.Agent in tw.agents:
+		var wid := CityDay.work_of(a.r, tw.ctx)
+		if String((a.spots[a.by_hour[10]] as Dictionary)["kind"]) == "work" and String((a.spots[a.by_hour[10]] as Dictionary)["anchor"]) == "b:" + wid:
+			trades += 1
+			kept_in += int(String((a.spots[a.hours[10]] as Dictionary)["anchor"]) == "b:" + wid)
+	sc.sky(&"", 600.0, true)
+	_ok(trades > 20 and kept_in == trades and wet == 0, "CD4 a cloudburst: nobody without a duty stands in it, and each of the %d at work goes into his own shop, not home" % trades, "%d there, %d stand in the street" % [kept_in, wet])
 
 	# ---- CD5
 	give(st_on(pd, [], {"feast": true}))

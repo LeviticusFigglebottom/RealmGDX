@@ -8,6 +8,7 @@ extends SceneTree
 ##   CE3 DEEDS    in the guildhall, the court, the changer's and the theatre one thing each is done by its row, and costs what it said
 ##   CE4 DEARTH   the Chronicle's own famine in the city: a line before the baker's; he stands in it for a loaf, once a day
 ##   CE7 CRIER    a war of the city's realm or a new crown, as the Chronicle has it: at noon a crier has it on the square; heard by E, asked why
+##   CE8 FIRE     the Chronicle's own fire in the city (lit by a deed, by code): a house in flames, people with buckets, he among them by E
 ##   CE5 QUARTER  a keeper in the fine quarter asks more for the same thing than one in the poor (where the city has both)
 ##   CE6 KEPT     F5 and F9 in the city: the same day, the same people in the same places; a week on, it lives again
 ## Planted: N_CITY_PLANT=seven_to_six (the plain day): CE1 red.
@@ -62,12 +63,13 @@ func hour_to(h: float) -> void:
 
 ## Days go by (code: a night's sleep is test_n_time_e2e's), until `day` of the town and hour `h`.
 func day_to(day: int, h: float) -> void:
-	for _i in 60:
-		if TownLife.today(v) >= day:
+	for _i in 90:
+		var left := day * 1440.0 + h * 60.0 - TownLife.now_min(v)
+		if left <= 0.5:
 			break
-		ValleyOrientation.pass_minutes(v, 1440)
+		ValleyOrientation.pass_minutes(v, mini(720, ceili(left)))
 		await D.frames(4)
-	await hour_to(h)
+	await D.frames(80)
 
 
 func biz(kind: String) -> Dictionary:
@@ -103,6 +105,16 @@ func at_work(b: Dictionary) -> int:
 			var k := String(a.spots[a.hours[int(TownLife.hour_of(v))]]["kind"])
 			n += int(k in ["work", "inside", "post"])
 	return n
+
+
+## What a house's people do by the hour, for the log.
+func say(b: Dictionary) -> void:
+	var t := tw()
+	for a: SettlementCrowd.Agent in t.agents:
+		if CityDay.work_of(a.r, t.ctx) == String(b["building_id"]):
+			print("NOTE %s at %s, %s: %s" % [a.name, b["name"], str(CityDay.hours_of(t.ctx, t.day, String(b["building_id"]))), " ".join(Array(a.hours).map(func(e: int) -> String: return String(a.spots[e]["kind"]).left(3)))])
+	print("NOTE day %d, given %s, %s, laid %d of %d, crises %s, card's own %s" % [TownLife.today(v), str(t.day.get("market")), str(t.day.get("crises")), t.agents.filter(func(a: SettlementCrowd.Agent) -> bool: return a.day_rev == t.day_rev).size(), t.agents.size(),
+		str(tl.crises_at(v, sid)), str(TownModel.hours_of(b, tl.crises_at(v, sid), tl.rhythm_at(v, sid)))])
 
 
 func clear_fights() -> void:
@@ -155,13 +167,8 @@ func _run() -> void:
 	await D.frames(90)
 	print("NOTE %s, %s, wealth %d, districts %s" % [rec["name"], rec["tier"], int(rec.get("wealth", 1)), str(_districts())])
 	_ok("CE0", tw() != null and tw().live and tw().laid.size() == tw().agents.size(), "%s is awake and has its day" % rec["name"], "%d people, %d ms" % [tw().agents.size() if tw() != null else 0, Time.get_ticks_msec() - t0])
-	await _hours()
-	await _guest()
-	await _deeds()
-	_quarter()
-	await _crier()
-	await _kept()
-	await _dearth()
+	for part_name: String in String(args.get("only", "hours,guest,deeds,quarter,crier,fire,kept,dearth")).split(","):
+		await call(StringName("_" + part_name))
 	await _end()
 
 
@@ -198,21 +205,26 @@ func _hours() -> void:
 		_ok("CE1", false, "the city has a baker and a smith", str(TownCity.shops_of(tl, v, sid).values()))
 		return
 	await day_to(plain_day(TownLife.today(v) + 1), 5.0)
+	say(baker)
+	say(smith)
 	var b5 := at_work(baker)
 	var s5 := at_work(smith)
 	await to_door(baker)
+	print("NOTE card: %s" % card_text().left(200))
 	var before := purse()
 	var in_buy: bool = await D.click("buy")
 	var got: bool = await D.click("buy:maslin_loaf")
 	var paid := before - purse()
 	tl.put_down()
 	await to_door(smith)
-	var shut_smith := not (LJ.card_ids(v).has("buy") or LJ.card_ids(v).has("sell"))
+	print("NOTE at the smith's: %s" % card_text().left(120))
+	var shut_smith := not ((LJ.card_ids(v).has("buy") or LJ.card_ids(v).has("sell")) and card_text().begins_with(String(smith["name"])))
 	await hour_to(15.0)
 	var b15 := at_work(baker)
 	var s15 := at_work(smith)
 	await to_door(baker)
-	var shut_baker := not LJ.card_ids(v).has("buy")
+	var shut_baker := not (LJ.card_ids(v).has("buy") and card_text().begins_with(String(baker["name"])))
+	print("NOTE at three: %s" % card_text().left(120))
 	tl.put_down()
 	_ok("CE1", b5 > 0 and s5 == 0 and in_buy and got and paid > 0 and shut_smith and b15 == 0 and s15 > 0 and shut_baker, "the baker's morning and the smith's afternoon, card and man alike",
 		"at five: %d at the oven, %d at the forge, a loaf for %d; at three: %d and %d; shut doors %s %s" % [b5, s5, paid, b15, s15, shut_smith, shut_baker])
@@ -240,6 +252,8 @@ func _guest() -> void:
 	await day_to(d, 11.0)
 	await D.run_to(Vector3(c.x, 0, c.y))
 	await D.frames(120)
+	say(biz("bakery"))
+	print("NOTE visitors: %s" % str(tw().agents.filter(func(a: SettlementCrowd.Agent) -> bool: return a.r.has("visitor")).map(func(a: SettlementCrowd.Agent) -> String: return "%s %s" % [a.phase, " ".join(Array(a.hours).map(func(e: int) -> String: return String(a.spots[e]["kind"]).left(3)))]).slice(0, 3)))
 	var there: Array = tw().agents.filter(func(a: SettlementCrowd.Agent) -> bool: return a.r.has("visitor") and a.phase != &"indoors")
 	var who: SettlementCrowd.Agent = null
 	for a: SettlementCrowd.Agent in there:
@@ -332,6 +346,37 @@ func _crier() -> void:
 		why = card_text()
 		tl.put_down()
 	_ok("CE7", not c.is_empty() and heard.contains(String(news[0]["text"]).left(24)) and why != heard, "what the Chronicle has, a crier has on the square at noon", "after %d days: %s | asked why: %s" % [days, heard.left(260), why.left(200)])
+
+
+func _fire() -> void:
+	var id := int(rec["settlement_id"])
+	var lit := false
+	for _i in 6:
+		var r: Dictionary = v.session.perform_deed(v.local_slot, "burn_granary", {"advance_days": 0, "witnessed": false, "settlement_id": id, "pct": 20})
+		lit = lit or bool(r.get("ok", false))
+		if "fire" in tl.crises_at(v, sid):
+			break
+		ValleyOrientation.pass_minutes(v, 61)
+		await D.frames(4)
+	await D.frames(300)
+	var part := tl.handlers["city"] as TownCity
+	if not ("fire" in tl.crises_at(v, sid)):
+		_ok("CE8", false, "the Chronicle has a fire in the city", "deed %s, crises %s" % [lit, str(tl.crises_at(v, sid))])
+		return
+	var b: Dictionary = part._fires.get(tw().idx, {})
+	var d: Vector2 = b.get("door", Vector2.ZERO)
+	var out := (d - Vector2(b.get("pos", Vector2.ZERO))).normalized()
+	await D.run_to(Vector3(d.x + out.x * 3.5, 0, d.y + out.y * 3.5), Vector3(d.x, 0, d.y))
+	await D.frames(200)
+	var hands := tw().agents.filter(func(a: SettlementCrowd.Agent) -> bool: return a.place_kind == "queue").size()
+	await D.press(&"interact")
+	await D.frames(6)
+	var f0 := TownLifeLog.of(v.session).fame(v.local_slot, sid)
+	var h0 := TownLife.now_min(v)
+	var ok: bool = await D.click("city:carry")
+	await D.frames(6)
+	_ok("CE8", part.fire != null and hands >= 8 and ok and TownLifeLog.of(v.session).fame(v.local_slot, sid) > f0 and TownLife.now_min(v) - h0 >= 55.0, "a house of the city burns while the Chronicle has a fire there; he carries water with %d others" % hands, card_text().left(160))
+	tl.put_down()
 
 
 func _look() -> String:

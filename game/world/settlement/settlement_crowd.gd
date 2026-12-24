@@ -109,6 +109,7 @@ class Agent extends RefCounted:
 	var hours := PackedInt32Array()     # by_hour as the weather has it now (sky): out of doors becomes under a roof
 	var hours_was := PackedInt32Array() # and as it had it before it turned
 	var under_roof := -1                # the schedule entry they shelter at: home, else the inn; -1: they have none
+	var within := {}                    # lane N: the entry before his own shop -> the one within it
 	var on_duty := false                # stays out in any weather
 	var idle := false                   # goes in already for plain rain or snow
 	var ill := false                    # cloud WE: sick today (Town.sick)
@@ -321,6 +322,14 @@ func _lay_town(tw: Town, st: Dictionary, out: Array) -> void:
 				at[k] = spots.size()
 				spots.append(_spot(mine, null, ri, String(plan[h][0]), String(plan[h][1]), tw.pieces, pieces, spots.size()))
 			by_hour[h] = int(at[k])
+		var within := {}                       # his stand before the shop -> his place in it, for foul weather
+		for i0 in spots.size():
+			if String((spots[i0] as Dictionary)["kind"]) == "work" and String((spots[i0] as Dictionary)["anchor"]) == "b:" + CityDay.work_of(r, tw.ctx):
+				var ki := "inside|%s" % CityDay.work_of(r, tw.ctx)
+				if not at.has(ki):
+					at[ki] = spots.size()
+					spots.append(_spot(mine, null, ri, "inside", CityDay.work_of(r, tw.ctx), tw.pieces, pieces, spots.size()))
+				within[i0] = int(at[ki])
 		var roof := -1
 		for i in spots.size():
 			if roof < 0 and bool((spots[i] as Dictionary)["indoors"]):
@@ -328,7 +337,7 @@ func _lay_town(tw: Town, st: Dictionary, out: Array) -> void:
 		if roof < 0 and String(r["home"]) != "":
 			roof = spots.size()
 			spots.append(_spot(mine, null, ri, "home", String(r["home"]), tw.pieces, pieces, roof))
-		out.append({"by_hour": by_hour, "spots": spots, "roof": roof})
+		out.append({"by_hour": by_hour, "spots": spots, "roof": roof, "within": within})
 
 
 ## `a` takes up their town's day as it is laid out. `lived`: they are seen or counted already, so they walk to where they are due.
@@ -342,6 +351,9 @@ func _lay_day(a: Agent, minute: float, lived: bool) -> void:
 	a.spots = (d["spots"] as Array).duplicate()
 	a.by_hour = d["by_hour"]
 	a.under_roof = int(d["roof"])
+	a.within = d["within"]
+	if not tw.ctx.is_empty():
+		a.idle = CityDay.work_of(a.r, tw.ctx) == "" or a.age == "child"
 	a.routes = {}
 	a.hours = _hours_under(a, sky_asks)
 	a.hours_was = _hours_under(a, sky_asked)
@@ -711,7 +723,7 @@ func _hours_under(a: Agent, asks: StringName) -> PackedInt32Array:
 		return out
 	for h in 24:
 		if not bool((a.spots[out[h]] as Dictionary)["indoors"]):
-			out[h] = a.under_roof
+			out[h] = int(a.within.get(out[h], a.under_roof))
 	return out
 
 

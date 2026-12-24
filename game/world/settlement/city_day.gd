@@ -10,7 +10,8 @@ extends RefCounted
 ##   visitors(rec, town_cast, near, seed)   people of the nearest villages, to be added to a town's cast
 ##
 ## `st`, the town's day (TownCity gives it): {market, rest, feast, crier (bools), curfew_from (hour or -1), crises, rhythm (TownRhythm's
-## day), absent {resident id: true} (villagers gone to market)}. Pure: same record, seed and state, same day; no node, no clock, no save.
+## day), absent {resident id: true} (villagers gone to market),
+## fire_at (the house that burns, "" for none)}. Pure: same record, seed and state, same day; no node, no clock, no save.
 ## Place kinds beside the schedule's own (home, work, centre, inn): "inside" (within the house he works in), "post"
 ## ("gate:<i>", "b:<building>" or "square"), "queue" (in line before a door), "away" (down the road from gate <i>).
 ## Numbers: data/world/city_day.json. Draws: RealmRng STREAM_PPL_SCHEDULE, keys from SALT.
@@ -85,6 +86,19 @@ static func context(rec: Dictionary, cast: Dictionary, shops: Dictionary, seed: 
 				and not bool(r0.get("lodger", false)) and not r0.has("watch"):
 			kept[hb] = true
 			keeps[String(r0["id"])] = hb
+	# Where the whole household works elsewhere, a hand from another house minds the shop.
+	var hands: Array = []
+	for i0 in (cast.get("residents", []) as Array).size():
+		var r00: Dictionary = cast["residents"][i0]
+		if String(r00.get("work", "")) == "" and String(r00.get("age_band", "")) in ["adult", "youth"] and not r00.has("watch") and not r00.has("visitor") \
+				and int(r00.get("person", 0)) == 0 and not keeps.has(String(r00["id"])):
+			hands.append([RealmRng.draw_f01(seed, int(ctx["ent"]) * 1000 + i0, RealmRng.STREAM_PPL_SCHEDULE, SALT + 4, 0), String(r00["id"])])
+	hands.sort()
+	for b0: Dictionary in rec.get("buildings", []):
+		var id0 := String(b0["id"])
+		if shops.has(id0) and not kept.has(id0) and String(b0.get("role", "")) != "inn" and hands.size() > 20:
+			kept[id0] = true
+			keeps[String((hands.pop_back() as Array)[1])] = id0
 	ctx["keeps"] = keeps
 	var line: Array = []               # one of each household, by lot: who stands in line when bread is short
 	var stood := {}
@@ -296,6 +310,10 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 		if before != "":
 			for h6 in range(int(q.get("from", 6)), int(q.get("until", 10))):
 				out[h6] = ["queue", before]
+	# ---- a fire: the same ones, with buckets
+	if (ctx["line"] as Dictionary).has(id) and String(st.get("fire_at", "")) != "" and planted != "blind":
+		for h10 in DAY_H:
+			out[h10] = ["queue", String(st["fire_at"])]
 	# ---- siege: within doors, but for an hour or two
 	if siege and wid == "":
 		var ou: Array = _r("siege").get("out", [10, 12])

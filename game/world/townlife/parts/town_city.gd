@@ -7,7 +7,8 @@ extends RefCounted
 ## the baker's door in a dearth. In the town he stands in its bells are told in words (the sound is PeopleVoice's).
 ##
 ## The day turns at CityDay's turn_h, when nearly everybody is asleep. Nothing here is saved but that a slot has stood in a
-## line today (TownLifeLog part "city": {line: {bid: day}}, bounded by the houses that bake). No draws.
+## line, or among the buckets, today (TownLifeLog part "city": {line: {bid: day}, fire: day}, bounded by the houses that bake).
+## No draws.
 
 const PART := "city"
 const _ThemeData = preload("res://themes/theme_data.gd")
@@ -23,6 +24,9 @@ var _given: Dictionary = {}      # town index -> the key of the day it was given
 var _ctx: Dictionary = {}        # town index -> CityDay.context
 var _ctx_key := ""
 var _asked: Dictionary = {}      # town index -> the hour its news was read
+var fire: CityFire = null        # the house in flames, when he is near one
+var _fire_town := -1
+var _fires: Dictionary = {}      # town index -> the building that burns there
 var _news: Dictionary = {}       # town index -> what its crier has (news)
 var _crowd_id := 0
 var _last_min := -1.0
@@ -60,6 +64,9 @@ func look(tl: TownLife, lv: Node) -> void:
 	var at := _where(lv)
 	if not at.is_finite():
 		return
+	if fire != null and is_instance_valid(fire) and (_fire_town >= crowd.towns.size() or not (crowd.towns[_fire_town] as SettlementCrowd.Town).live):
+		fire.queue_free()                    # he has ridden away from it
+		fire = null
 	var day := day_index(TownLife.now_min(lv))
 	for tw: SettlementCrowd.Town in crowd.towns:
 		if not tw.live and at.distance_to(tw.rec["pos"]) - float(tw.rec.get("reach_m", 0.0)) > SettlementCrowd.LIVE_M + NEAR_M:
@@ -98,7 +105,9 @@ func _give(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: SettlementCrowd.T
 		_asked[tw.idx] = hour
 		_news[tw.idx] = news(lv, int(tw.rec.get("settlement_id", 0)))
 	var cries: Array = _news[tw.idx]
-	var key := "%d|%s|%s" % [day, ",".join(PackedStringArray(crises)), "cry" if not cries.is_empty() else ""]
+	var burning := burning_house(lv, tw, crises)
+	_see_fire(lv, crowd, tw, burning)
+	var key := "%d|%s|%s|%s" % [day, ",".join(PackedStringArray(crises)), "cry" if not cries.is_empty() else "", String(burning.get("id", ""))]
 	if _given.get(tw.idx, "") == key:
 		return
 	var ctx := {}
@@ -106,7 +115,7 @@ func _give(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: SettlementCrowd.T
 		_ctx[tw.idx] = CityDay.context(tw.rec, tw.cast, shops_of(tl, lv, sid), crowd.seed_val)
 		ctx = _ctx[tw.idx]
 	_given[tw.idx] = key
-	crowd.day_of_town(tw.idx, state(tl, lv, sid, day, crises).merged({"crier": not cries.is_empty()}), ctx)
+	crowd.day_of_town(tw.idx, state(tl, lv, sid, day, crises).merged({"crier": not cries.is_empty(), "fire_at": String(burning.get("id", ""))}), ctx)
 
 
 ## building id -> kind of business in it, as the town's cards have it.
@@ -171,6 +180,38 @@ static func villages_words(crowd: SettlementCrowd, sid: String) -> String:
 	return TownModel.fill(String((doc()["market"] as Dictionary)["and"]), {"list": ", ".join(PackedStringArray(names)), "last": last})
 
 
+# ------------------------------------------------------------------ a fire
+
+## The house that burns in `tw` now ({}: the Chronicle has no fire there). The event asked for once a fire.
+func burning_house(lv: Node, tw: SettlementCrowd.Town, crises: Array) -> Dictionary:
+	if not CityDay._any({"crises": crises}, CityDay._r("fire").get("crises", []) as Array):
+		_fires.erase(tw.idx)
+		return {}
+	if not _fires.has(tw.idx):
+		var ch: Object = (lv.get(&"session") as Object).get(&"chronicle")
+		var ev := 0
+		var evs: Array = ch.call(&"events_since", maxi(0, int(ch.call(&"event_count")) - 2000), 0.0, false) if ch != null and ch.has_method(&"events_since") else []
+		for e: Dictionary in evs:
+			if int(e.get("place", 0)) == int(tw.rec.get("settlement_id", 0)) and String(DirectiveDesk._event_kind_name(int(e.get("kind", 0)))) == "FireStarted":
+				ev = int(e.get("id", 0))
+		_fires[tw.idx] = CityFire.house_of(tw.rec, ev)
+	return _fires[tw.idx]
+
+
+## The sight of it, while the town lives.
+func _see_fire(lv: Node, crowd: SettlementCrowd, tw: SettlementCrowd.Town, b: Dictionary) -> void:
+	if fire != null and not is_instance_valid(fire):
+		fire = null
+	if b.is_empty() or not tw.live:
+		if fire != null and _fire_town == tw.idx:
+			fire.queue_free()
+			fire = null
+	elif fire == null:
+		_fire_town = tw.idx
+		var p: Vector2 = b["pos"]
+		fire = CityFire.raise(lv, b, crowd.ground_y(p.x, p.y, float(tw.rec.get("ground_y", 0.0))))
+
+
 # ------------------------------------------------------------------ the crier
 
 ## What the Chronicle has for the crier of settlement `sid`, the newest first: [{event, kind, text}]. A new crown, a war, a peace
@@ -215,6 +256,11 @@ func _crier(lv: Node) -> Dictionary:
 
 
 func part_candidates(_tl: Object, lv: Node, pos: Vector3) -> Array:
+	if fire != null and is_instance_valid(fire) and _fires.has(_fire_town):
+		var d: Vector2 = (_fires[_fire_town] as Dictionary)["door"]
+		var reach := float(CityDay._r("fire").get("reach_m", 7.0))
+		if d.distance_to(Vector2(pos.x, pos.z)) <= reach:
+			return [{"id": "fire", "pos": Vector3(d.x, pos.y, d.y), "reach": reach, "bias_deg": 40.0}]
 	var c := _crier(lv)
 	if c.is_empty():
 		return []
@@ -222,12 +268,42 @@ func part_candidates(_tl: Object, lv: Node, pos: Vector3) -> Array:
 	return [{"id": "crier", "pos": Vector3(at.x, pos.y, at.y), "reach": 3.0, "bias_deg": 25.0}] if at.distance_to(Vector2(pos.x, pos.z)) <= 3.0 else []
 
 
-func part_prompt(_tl: Object, _lv: Node, _id: String) -> String:
-	return String((doc()["crier"] as Dictionary)["prompt"])
+func part_prompt(_tl: Object, _lv: Node, id: String) -> String:
+	return String((doc()["fire" if id == "fire" else "crier"] as Dictionary)["prompt"])
 
 
-func part_open(tl: Object, lv: Node, _id: String) -> void:
+func part_open(tl: Object, lv: Node, id: String) -> void:
+	if id == "fire":
+		_buckets(tl as TownLife, lv, "")
+		return
 	_cry(tl as TownLife, lv, false)
+
+
+## The card at the burning house; `said`: what has come of his hour.
+func _buckets(tl: TownLife, lv: Node, said: String) -> void:
+	var crowd := SettlementTalk.crowd_of(lv)
+	if fire == null or crowd == null or _fire_town < 0:
+		tl.put_down()
+		return
+	var w: Dictionary = doc()["fire"]
+	var c: Dictionary = w["carry"]
+	var done := int(TownLifeLog.of(lv.get(&"session")).part(TownLife._slot(lv), PART).get("fire", -1)) == TownLife.today(lv)
+	tl.open_part_page(lv, {"bid": "city:fire", "sid": sid_of(crowd.towns[_fire_town]), "kind": "", "name": "", "keeper": ""}, PART,
+		{"title": String(w["title"]), "subtitle": String((crowd.towns[_fire_town] as SettlementCrowd.Town).rec.get("name", "")), "body": said if said != "" else String(w["body"]), "facts": [], "show_hints": true,
+		"choices": [{"id": PART + ":carry", "text": String(c["label"]), "enabled": not done, "hint": String(w["done"]) if done else String(c["hint"])},
+			{"id": "leave", "text": String(w["leave"]), "enabled": true, "hint": ""}]})
+
+
+func _carry(tl: TownLife, lv: Node, biz: Dictionary) -> Dictionary:
+	var c: Dictionary = (doc()["fire"] as Dictionary)["carry"]
+	var rec := TownLifeLog.of(lv.get(&"session")).part(TownLife._slot(lv), PART)
+	if fire == null or int(rec.get("fire", -1)) == TownLife.today(lv):
+		return {"ok": false, "text": ""}
+	rec["fire"] = TownLife.today(lv)
+	tl._pass_time(lv, int(c["minutes"]))
+	var applied := tl.apply_effects(lv, biz, {}, [{"tire": int(c["tire"])}, {"fame": int(c["fame"])}])
+	_buckets(tl, lv, String(c["text"]))
+	return {"ok": true, "text": String(c["text"]), "applied": applied, "what": "carry"}
 
 
 func _cry(tl: TownLife, lv: Node, why: bool) -> void:
@@ -381,6 +457,8 @@ func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Arr
 func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 	var t := tl as TownLife
 	var what := id.get_slice(":", 1)
+	if what == "carry":
+		return _carry(t, lv, biz)
 	if what == "why":
 		_cry(t, lv, true)
 		return {"ok": true, "text": "", "what": what}
