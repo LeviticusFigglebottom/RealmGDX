@@ -1,5 +1,21 @@
 # STATUS QA (independent auditor)
 
+**2026-12-24 23:18 UTC, LEAD: the playtest `claude/pc-playtest3` c73faba80: YES.**
+Seed 7's first morning on it, by goal and compass: the board at 07:10, "It opens at half past seven", he passes one hour with N as told, **the compass leads him to a kept stall at 08:16 and he has his grain at 08:18**; then the yard. Before the cure it was 12:45.
+
+| Proven | On |
+| --- | --- |
+| Five saves (talk's end, sword in hand, saddle, barrow, inn at night outside and inside), F5/F9 and title/Continue | 8e62a8a1b |
+| Another seed's whole first day, title to barrow: seed 3 (86 health left), seed 7 (60 left, waiting for the market) | 8e62a8a1b |
+| Seed 7's morning; no hungry seed of 200 without a keeper | c73faba80 |
+| The cloak steady: no flapping by the numbers, standing, in the saddle, at a gallop, longbow and crossbow out on foot; `test_cloak_falls` 26 of 26; 0 errors in every run | 8e62a8a1b |
+
+**Not proven, said plainly:**
+1. **Bow and crossbow DRAWN from the saddle:** in my pictures he sits there with the bow on his back; it never came to a draw. Whether that is my player or the game is being looked at.
+2. **Legs through the cloak while walking with sword and shield on:** measured on the skin itself, in 12 of 55 looks something of a leg stands up to 20 cm behind the cloth; the pictures I have do not show it, and it may be my measure. Being photographed now. At worst a blemish, no stop.
+3. Known and small: single jumps of the hem on foot from what hangs at his belt; after F9 the drawn sword is back at his side.
+4. No GPU, no Windows: how it looks and runs there is yours to judge. The minute-long loads here are this machine's.
+
 **2026-12-24 23:13 UTC, LEAD, c73faba80:** the red test is green there: 0 of 200 hungry seeds without a keeper (47 before), the bread queue still seen; `test_town_acts` 40 of 40. Seed 7's morning is being played on it by goal and compass now (tree `claude/cloud-qa-pl7`); YES or NO after it. Also known: on 8e62a8a1b the crag can be cleared with the errand still open (at 08:40, counted ahead).
 
 **2026-12-24 23:12 UTC, LEAD: the empty market counted, with a red test of five seconds:** `game/tests/qa/pt9/test_q9_hungry_market.gd` on `claude/cloud-qa-pl6` c8afb4f5c (by the schedule, no world made). Of 200 seeds, **if** the town has hunger and famine: 47 have nobody at any stall the whole morning, 89 an empty quarter hour at least. With hunger alone: 1 and 12. With nothing amiss: none (control), and the bread queue is seen on all 200 (control). How many seeds START hungry is your count; of my five, one did.
