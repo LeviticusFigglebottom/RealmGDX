@@ -49,6 +49,8 @@ var action := &""             # seated hand action
 var yaw_rate := 0.0           # rad/s
 var aim_pitch := 0.0          # rad, + = looking up
 var aim_off := Vector2.ZERO   # where a shot, a cast or a throw goes: rad to the left of the body's front, rad up (the actor's, each tick)
+const BLOW_S := 0.18           # his cloak makes room for hips and legs in a blow, and falls back (VoxelRig._cloak_hangs)
+var _blow_w := 0.0
 var aim_w := 0.0              # how far the body is turned and bent along it (RigAim)
 var look_yaw := 0.0           # rad, + = to the figure's left: the head (and the trunk a little) turned to someone in a talk
 var _look := 0.0
@@ -453,6 +455,9 @@ func evaluate(dt: float) -> Dictionary:
 	_last = p
 	var out := _to_radians(p)
 	_aim_on(dt, dead or yield_w > 0.5)
+	_blow_w = move_toward(_blow_w, 1.0 if fsm != null and fsm.is_attack() and not dead else 0.0, dt / BLOW_S) if dt > 0.0 else _blow_w
+	if _blow_w > 0.001:
+		out[&"blow"] = Vector3(smoothstep(0.0, 1.0, _blow_w), 0.0, 0.0)
 	if aim_w > 0.001:
 		out[&"aim"] = Vector3(aim_off.x, aim_off.y, aim_w)
 		_aim_from_the_hips(out)

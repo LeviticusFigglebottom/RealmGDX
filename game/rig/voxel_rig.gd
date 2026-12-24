@@ -954,16 +954,18 @@ const CLOAK_CLEAR := Vector2(2.4, 3.8)     # ... how far behind the trunk's midd
 const CLOAK_ROUND := 1.8                   # ... less at its edges, where it comes round him
 const KNEE_GOWN := 4.6                     # ... the gown behind a thigh
 const CALF := 2.6                          # ... a leg below it
-const CANTLE := Vector3(3.2, 0.8, -7.2)    # ... from a rider's hips: the upper edge of the saddle behind him
+const CANTLE := Vector3(3.2, -2.2, -6.0)    # ... from a rider's hips: the upper edge of the saddle behind him
 const CLOAK_HEM := 11.0                    # ... no further out than this at its hem
+const CLOAK_PINNED := 2.0
 const CLOAK_OUT := 18.0                    # ... and its lower bone no further than this
 var astride := false                       # he sits a horse (RigAnimator)
+var _blow := 0.0                           # 0..1: he strikes, and his hips and legs go every way under the cloth (RigAnimator)
 var _cloak_laid := false
 func _cloak_hangs() -> void:
 	var w := clampf(_aim.z, 0.0, 1.0)
-	if w <= 0.001 and not astride and not _cloak_laid or not bind.is_empty() or not _sway.has(CLOAK_LOW) or not _skeleton.is_valid():
+	if w <= 0.001 and _blow <= 0.001 and not astride and not _cloak_laid or not bind.is_empty() or not _sway.has(CLOAK_LOW) or not _skeleton.is_valid():
 		return
-	_cloak_laid = w > 0.001 or astride
+	_cloak_laid = w > 0.001 or _blow > 0.001 or astride
 	var s: Dictionary = _sway[CLOAK_LOW]
 	var trunk := drawn_bone(int(s.on))
 	var now: Transform3D = _fb.call(&"last_set", CLOAK_LOW) if _fb != null else trunk * (s.x as Transform3D)
@@ -980,14 +982,17 @@ func _cloak_hangs() -> void:
 		# It has to stand off by so much at each height, and goes with this bone the less the higher up: so the bone is carried out
 		# far enough for the uppermost, and turned in again until the hem hangs as far out as the furthest thing under it.
 		var hem := 0.0
-		var needs := _cloak_needs(trunk.affine_inverse(), hung, s, w)
+		var needs := _cloak_needs(trunk.affine_inverse(), hung, s, maxf(w, _blow))
 		for n in needs:
 			hem = maxf(hem, n.y)
 		hem = minf(hem, CLOAK_HEM * S)
 		var out := hem
 		for n in needs:
-			out = maxf(out, (n.y / maxf(smoothstep(0.0, 1.0, n.x), 0.2) - hem * n.x) / maxf(1.0 - n.x, 0.25))
+			out = maxf(out, (n.y / maxf(smoothstep(0.0, FigureBody.CLOAK_GOES, n.x), 0.3) - hem * n.x) / maxf(1.0 - n.x, 0.25))
 		out = minf(out, CLOAK_OUT * S)
+		if _pinned:                                       # what is strapped over it holds it
+			hem = minf(hem, CLOAK_PINNED * S)
+			out = minf(out, CLOAK_PINNED * S)
 		var hangs := hung.basis * rest_d
 		var turn_in := Basis(Quaternion(hangs.normalized(), (hangs + (s.free as Vector3) * (hem - out)).normalized()))
 		var set_out := Transform3D(turn_in, at - turn_in * at) * hung
@@ -1022,20 +1027,21 @@ func _cloak_needs(inv: Transform3D, hung: Transform3D, s: Dictionary, w: float) 
 				var on := sockets.get(place) as Node3D
 				if on != null:
 					for it: Node3D in on.get_children():
-						at.append(from * it.global_position - Vector3(0.0, 0.0, 2.0 * S))
+						for along: float in [-4.0, 0.0, 4.0]:           # (its mouth, its straps and the upper hand's breadths of it)
+							at.append(from * (it.global_position + it.global_basis.y.normalized() * along * S) - Vector3(0.0, 0.0, 2.5 * S))
 	var his := at.size()
 	if astride:
 		for x: float in [-CANTLE.x, 0.0, CANTLE.x]:
 			for down: float in [0.0, 2.0]:
 				at.append(hips * (Vector3(x, CANTLE.y - down, CANTLE.z) * S))
-	# (FigureBody._cloak: the cloth goes with the lower bone from two voxels under the hinge to the hem, smoothly)
+	# (FigureBody._cloak: the cloth goes with the lower bone from two voxels under the hinge down to CLOAK_GOES, smoothly)
 	var out := PackedVector2Array()
 	var top := (s.at as Vector3).y - 2.0 * S
 	var low := (s.tip as Vector3).y
 	for i in at.size():
 		var p := at[i]
 		var down := clampf((top - p.y) / maxf(top - low, 0.01), 0.0, 1.0)
-		var goes := smoothstep(0.0, 1.0, down)
+		var goes := smoothstep(0.0, FigureBody.CLOAK_GOES, down)
 		if goes < 0.04:
 			continue
 		var cloth := Vector3(p.x, p.y, -(lerpf(CLOAK_CLEAR.x, CLOAK_CLEAR.y, down) - CLOAK_ROUND * minf(1.0, pow(p.x / (7.0 * S), 2.0))) * S)
@@ -1103,6 +1109,7 @@ func set_pose(pose: Dictionary, far := false) -> void:
 	# A pose that carries gear_ik decides what the hands do with the gear; without it nothing changes.
 	reins = pose.has(&"reins")
 	astride = pose.has(&"astride")
+	_blow = (pose.get(&"blow", Vector3.ZERO) as Vector3).x
 	_soft = pose.has(&"soft_hands")
 	_hands_posed = pose.has(&"gear_ik")
 	_grip_l = _hands_posed and (pose[&"gear_ik"] as Vector3).x > 0.4
