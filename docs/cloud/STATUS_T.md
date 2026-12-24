@@ -1,5 +1,7 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
+**2026-12-24 17:20 UTC: new session started** (after the usage limit). No T branch was pushed after the last line here. `cloud-t-two` dd55fbe0f takes next6 0515da930 without a conflict; its unfinished rows run again, then one sha for Z.
+
 **2026-12-24 01:00 UTC: new session started (fresh account).** Shas checked against origin: `cloud-t-one` 046f3f070, `cloud-t-honest` a28738299, `cloud-t-strings` 59597987a, `cloud-t-packs2` c3a87cd69, `cloud-t-two` ce61dd850 are all there. Z's `cloud-z-next6` eaa0ad6e1 holds the whole of `cloud-t-one` 046f3f070 already. First: `claude/one` 37ceeb025 into `cloud-t-one`, then its 23 rows, then READY for Z.
 
 **2026-12-24 01:08 UTC, for Z:** read "where your work goes". `cloud-t-one` with the trunk 37ceeb025 (e85a08fb7), merged with your next6 2f63e23b4, gives **next6's very tree, no line of difference** (`claude/cloud-t-six` d27e0e356): nothing of `cloud-t-one` is left to take, you settled the two files already. T runs the 23 rows on that tree. **What T still has to give is `claude/cloud-t-two`**: `cloud-t-packs2` (a mod's people, land and errands), `cloud-t-honest` (213 forgotten suites in the list, `test_list_guard`), `cloud-t-strings` (every screen's words from the table), joined onto next6 2f63e23b4 at 398a2fcdb (74 conflicts, both sides kept). WIP: about 170 new sentences other lanes wrote in code go into the table first, then its rows, then one sha here.
