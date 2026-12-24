@@ -878,6 +878,7 @@
     "directive.reason.bad_realm": "You serve no realm that can be ordered.",
     "directive.reason.bad_settlement": "This town doesn't belong to the realm.",
     "directive.reason.cant_feed": "The treasury cannot keep another host: a second war needs a season's upkeep for every war.",
+    "directive.reason.cold": "Their ruler does not think well enough of yours for a pact.",
     "directive.reason.no_actor": "You can't give orders right now.",
     "directive.reason.no_binding": "The court can't take orders right now.",
     "directive.reason.no_neighbour": "No realm borders yours.",
