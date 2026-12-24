@@ -64,6 +64,8 @@ func sell_all() -> int:
 				await leave()
 	else:
 		await super.sell_all()
+	if not held.is_empty():
+		print("      day %d: %s of %d %s for the promise" % [day_no, land._order_have(sl, held), int(held["qty"]), String(held["good"])])
 	return purse() - c0
 
 

@@ -743,6 +743,14 @@ func town_order(slot: int, here: Dictionary, what: String) -> Dictionary:
 	return out
 
 
+## What of `good` his pack must keep for a neighbour he has promised it to (0: nothing).
+func promised(slot: int, good: String) -> int:
+	var o: Dictionary = _ensure_slot(slot).get("order", {})
+	if int(o.get("taken", 0)) != 1 or String(o["good"]) != good or ValleyOrders.kind(String(o["id"])).has("bunches"):
+		return 0
+	return int(o["qty"])
+
+
 ## What he could hand over for order `o`, in what it counts (measures, or bunches).
 func _order_have(slot: int, o: Dictionary) -> int:
 	var good := String(o["good"])

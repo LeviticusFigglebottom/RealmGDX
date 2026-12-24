@@ -895,7 +895,8 @@ func _work_stall(slot: int, h: Dictionary) -> Array[String]:
 	var per := maxi(1, int(((ValleyHomestead.cfg().get("shop", {}) as Dictionary).get("units_per_good", {}) as Dictionary).get(kind, 1)))
 	var want := maxi(0, int(rule("stall_goods")) - int(biz["stock_units"]) / per)
 	var rec := rec_of(slot)
-	var n := mini(want, int((rec["shed"] as Dictionary).get(good, 0)))
+	var owed := maxi(0, land.promised(slot, good) - s.surfaces.goods_of(slot, StringName(good)))      # grown for a neighbour: it stays in the shed
+	var n := clampi(int((rec["shed"] as Dictionary).get(good, 0)) - owed, 0, want)
 	_shed_add(rec, good, -n)
 	var sf := s.surfaces
 	if n < want and sf.exchange == null and sf.market_closed_reason == "" and sf.buy_price_for(slot, StringName(good)) * 11 < int(biz["unit_price_cp"]) * per * 10:

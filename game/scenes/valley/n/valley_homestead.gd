@@ -675,6 +675,12 @@ func _goods(slot: int, good: String) -> int:
 	return s.surfaces.goods_of(slot, StringName(good)) if (s != null and s.surfaces != null) else 0
 
 
+## What of `good` may go on his counter: all but what he has promised a neighbour (ValleyLand.promised).
+func _to_spare(slot: int, good: String) -> int:
+	var land := ValleyLand.of(host)
+	return maxi(0, _goods(slot, good) - (land.promised(slot, good) if land != null else 0))
+
+
 func _journal(slot: int, body: String) -> void:
 	var s := _session()
 	if s != null and s.surfaces != null and s.surfaces.has_player(slot):
@@ -744,7 +750,7 @@ func table_choices(slot: int) -> Array:
 				var kind := String(biz.get("kind", ""))
 				var good := shop_good(kind)
 				var units := int(((cfg().get("shop", {}) as Dictionary).get("units_per_good", {}) as Dictionary).get(kind, 1))
-				var n := mini(_goods(slot, good), int((cfg().get("shop", {}) as Dictionary).get("stock_max_per_visit", 10)))
+				var n := mini(_to_spare(slot, good), int((cfg().get("shop", {}) as Dictionary).get("stock_max_per_visit", 10)))
 				out.append({"id": "stock", "text": word("stock", {"good": word(good), "n": n}), "enabled": n > 0,
 					"hint": word("stock_hint", {"units": units})})
 				var s2 := _session()
@@ -968,7 +974,7 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 			s.surfaces.submit(slot, &"buy", {source = &"market", good = StringName(good3), qty = n4})
 			s.surfaces.flush()
 			_reconcile(slot)
-			return choose(slot, "stock")
+			return choose(slot, "stock:%d" % n4)      # bought for the counter, so all of it goes there
 		"open_shop":
 			if phase(slot) != "home" or not business(slot).is_empty():
 				return {"ok": false, "error": "nothing"}
@@ -986,7 +992,7 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 				return {"ok": false, "error": "no_shop"}
 			var kind := String(biz["kind"])
 			var good := shop_good(kind)
-			var n3 := mini(_goods(slot, good), int((cfg().get("shop", {}) as Dictionary).get("stock_max_per_visit", 10)))
+			var n3 := mini(mini(_goods(slot, good), maxi(int(arg), _to_spare(slot, good))), int((cfg().get("shop", {}) as Dictionary).get("stock_max_per_visit", 10)))
 			if n3 <= 0:
 				return {"ok": false, "error": "nothing"}
 			var units := n3 * int(((cfg().get("shop", {}) as Dictionary).get("units_per_good", {}) as Dictionary).get(kind, 1))
