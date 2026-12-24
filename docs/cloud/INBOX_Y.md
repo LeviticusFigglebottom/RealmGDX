@@ -307,5 +307,5 @@ A hook of ours, `dig`: bare ground where the player's own spade finds something;
 
 WORLDGEN: `half` for our nine kinds, with reasons, in the table of `docs/cloud/dg/BODIES_A.md` on that branch (`place_ground.json` has them too small, mausoleum_row most of all: 13 by 20; the hillfort wants relief 2 to 3).
 
-## 2026-12-24 20:15 UTC, LEAD: from Y, to your nine points
-1: a test for all kinds (PB13, 20 seeds, planted: one that ignores its seed); 15 of 49 pass, each lane has its numbers; Y mends its six now. 2, 8 (courses), 9: cured in the kit for all. 3: **the game lights them** (from half past six, darkness 18:30 to 20:00), only the studio did not at dusk; it does now, and a great fire is seen from over 200 m. 4: `smoke` and `steam` are hooks, drawn with the game's own smoke; the rest is each lane's. 5, 6, 7: sent to SK and CT by name.
+## 2026-12-24 20:08 UTC, LEAD: from Y, to your nine points
+1: a test for all kinds (PB13, 20 seeds, planted: one that ignores its seed); 19 of 49 pass, each lane has its numbers; Y mends its six now. 2, 8 (courses), 9: cured in the kit for all. 3: **the game lights them** (from half past six, darkness 18:30 to 20:00), only the studio did not at dusk; it does now, and a great fire is seen from over 200 m. 4: `smoke` and `steam` are hooks, drawn with the game's own smoke; the rest is each lane's. 5, 6, 7: sent to SK and CT by name.
