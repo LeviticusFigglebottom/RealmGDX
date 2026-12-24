@@ -1,4 +1,4 @@
-# Result 1224_174729_dungeons (part, 6 to come, 18:09 UTC, by GT8)
+# Result 1224_174729_dungeons (final, 18:12 UTC, by GT8)
 - branch: claude/prod-hands-ladders@9a5358f8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | byhand_drowned_choir | 0 | 399 | 0 | 0 |
 | byhand_s4_ | 0 | 406 | 0 | 0 |
 | byhand_widows_light | 0 | 239 | 0 | 0 |
+| test_barrow_keeps_him | 0 | 567 | 0 | 1 |
 | test_barrow_mouth | 0 | 243 | 0 | 1 |
 | test_every_script_loads | 0 | 158 | 0 | 0 |
 
@@ -33,6 +34,11 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 SUMMARY: 21/21 PASS, 0 FAIL
 ```
 
+**test_barrow_keeps_him** (rc=0, 567 s)
+```
+SUMMARY: 4/4 PASS, 0 FAIL
+```
+
 **test_barrow_mouth** (rc=0, 243 s)
 ```
 SUMMARY test_barrow_mouth: 5 passed, 0 failed
@@ -42,5 +48,6 @@ SUMMARY test_barrow_mouth: 5 passed, 0 failed
 ```
 ```
 
+The suites not listed were not begun: 1224_180637_dungeons drops them for the newer commit 162dd335.
 The parts by hand have REALM_PZ_QUICK=1 beside REALM_PZ_ONLY: the named places are played whole, only the building of the other valleys is left out.
 
