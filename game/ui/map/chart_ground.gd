@@ -246,7 +246,10 @@ func _draw_fields(ls: ValleyLandscapeBuilder) -> void:
 		return
 	for r: Dictionary in ls.site_plan.runs:
 		var hedge := String(r["type"]) == "hedge"
-		_line(r["pts"], _px(1.7), Color(INK, 0.5) if not hedge else Color(_col["hedge"], 0.75), _px(7.0) if hedge else 0.0)
+		if hedge:
+			_line(r["pts"], _px(1.7), Color(_col["hedge"], 0.75), _px(7.0))
+		else:                                             # stone by stone: a bare thin stroke among the houses reads as a line from a sign to a name
+			_line(r["pts"], _px(3.0), Color(INK, 0.7), _px(3.2))
 
 
 func _box(c: Vector2, half: Vector2, rot := 0.0) -> PackedVector2Array:

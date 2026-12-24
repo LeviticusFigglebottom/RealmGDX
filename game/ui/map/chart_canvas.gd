@@ -255,19 +255,20 @@ func _lay_out() -> Array[Dictionary]:
 		var spots: Array[Vector2] = [Vector2(c.x - ts.x * 0.5, m.end.y + 1.0), Vector2(m.end.x + 4.0, c.y - ts.y * 0.5), Vector2(m.position.x - 4.0 - ts.x, c.y - ts.y * 0.5),
 				Vector2(c.x - ts.x * 0.5, m.position.y - ts.y - 1.0), Vector2(m.end.x + 2.0, m.end.y - 2.0), Vector2(m.position.x - ts.x - 2.0, m.end.y - 2.0),
 				Vector2(m.end.x + 2.0, m.position.y - ts.y), Vector2(m.position.x - ts.x - 2.0, m.position.y - ts.y)]
-		for k2: float in [16.0, 34.0, 56.0, 80.0, 110.0]:              # no room beside it: a little farther off
-			for q: Vector2 in [Vector2(0, 1), Vector2(0, -1), Vector2(1, 0), Vector2(-1, 0), Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+		var must: bool = w["what"] in ["town", "goal", "dungeon"] or (int(w["id"]) == selected_id and selected_id != 0)      # its name stands whatever the crowd
+		for k2: float in ([16.0, 34.0, 56.0, 80.0, 110.0] if must or int(w["rank"]) <= 1 else [16.0, 34.0]):              # no room beside it: a little farther off
+			for q: Vector2 in [Vector2(0, 1), Vector2(0, -1), Vector2(1, 0), Vector2(-1, 0), Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1), Vector2(1, 0.5), Vector2(-1, 0.5), Vector2(1, -0.5), Vector2(-1, -0.5), Vector2(0.5, 1), Vector2(-0.5, 1), Vector2(0.5, -1), Vector2(-0.5, -1)]:
 				spots.append(c + q * (m.size * 0.5 + ts * 0.5 + Vector2.ONE * k2) - ts * 0.5)
 		if w["what"] == "off":
 			spots.push_front(Vector2(c.x - ts.x * 0.5, m.position.y - ts.y - 1.0))       # above: the road comes to it from below
-		var second := Rect2()                             # free, but a line would run through a name: only when nothing else is
+		var second := Rect2()                             # free, but a line would run through a name or a sign: only for one that must stand
 		for o: Vector2 in spots:
 			var r := Rect2(o, ts).grow_individual(5.0, 0.0, 5.0, 0.0)
 			if not page.encloses(r) or taken.any(func(q: Rect2) -> bool: return q.intersects(r)):
 				continue
 			var lead := lead_of({"mark": m, "label": r})
-			if leads.any(func(l: PackedVector2Array) -> bool: return struck(r, l)) or names.any(func(q: Rect2) -> bool: return struck(q, lead)):
-				second = second if second.has_area() else r
+			if leads.any(func(l: PackedVector2Array) -> bool: return struck(r, l)) or names.any(func(q: Rect2) -> bool: return struck(q, lead)) or out.any(func(o2: Dictionary) -> bool: return o2 != w and struck((o2["mark"] as Rect2).grow(-2.0), lead)):
+				second = second if second.has_area() or not must else r
 				continue
 			w["label"] = r
 			break
