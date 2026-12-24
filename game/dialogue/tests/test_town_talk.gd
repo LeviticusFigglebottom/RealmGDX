@@ -471,7 +471,7 @@ func _tt11(u: Object) -> void:
 static func _caravan_told(g: Object) -> int:
 	var s: Object = People.build(4242, 200 * DAY + 9 * 60)
 	var ctx: Dictionary = load("res://dialogue/dialogue_context.gd").bark_ctx(s, int(s.person_by_key(&"vela_loom")), 0)
-	ctx["fact"] = {"kind": "event.CaravanLost", "place": "Testford"}
+	ctx["fact"] = {"kind": "situation.caravan_missing", "place": "Testford", "at": "at Testford", "told": true, "glad": false}   # as DialogueContext.fact names it (KIND_ALIAS)
 	var n := 0
 	for k in 30:
 		var t: String = g.realise("rumour.body", ctx, 300 + k * 7919)
@@ -481,7 +481,7 @@ static func _caravan_told(g: Object) -> int:
 
 
 func _tt12(u: Object, gf: Object) -> void:
-	var added := (gf.symbols["rumour.body"] as Array).filter(func(f): return "fact.kind == event.CaravanLost" in f.when).size()
+	var added := (gf.symbols["rumour.body"] as Array).filter(func(f): return "event.CaravanLost" in str(f.when)).size()
 	var base: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DataRoot.path("themes/fantasy/dialogue/rumour.json")))
 	var own: int = (base.symbols["rumour.body"] as Array).size()
 	u.check(added >= 2 and (gf.symbols["rumour.body"] as Array).size() > own, "TT12 town.json adds news lines to rumour.body, keeping rumour.json's own %d" % own, added)

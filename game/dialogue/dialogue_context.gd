@@ -223,6 +223,11 @@ static func days_ago_key(days: int) -> String:
 const KIND_ALIAS := {"event.CaravanLost": "situation.caravan_missing", "event.SiegeBegun": "situation.siege"}
 
 
+## News nobody says "poor souls" to.
+const GLAD: Array[String] = ["event.Feast", "event.Peace", "event.Married", "event.Birth", "event.MarriagePact", "event.CaravanRecovered",
+	"event.PlagueEnded", "event.SiteCleared", "event.OreStrike", "event.Reconciled", "event.Rebuilt", "event.Harvest", "event.AmbitionFulfilled"]
+
+
 static func fact(store: Object, holder: int, row: Dictionary, viewer: int, grammar: Object = null, depth: int = 0) -> Dictionary:
 	var ev: Dictionary = store.events.get(int(row.get("event", 0)), {})
 	if ev.is_empty():
@@ -256,6 +261,9 @@ static func fact(store: Object, holder: int, row: Dictionary, viewer: int, gramm
 		"instrument_dramatic": "a cursed blade", "monstrous_trait": "smoke for breath", "far_place": "Mossby",
 		"victim_bond": "", "agent_id": agent, "victim_id": victim, "target_id": target,
 	}
+	f.at = "here" if int(ev.place) != 0 and int(ev.place) == int(store.settlement_id) else "at %s" % String(f.place)
+	f.told = grammar == null or not grammar.has_method(&"names_kind") or bool(grammar.call(&"names_kind", "rumour.body", kind))
+	f.glad = kind in GLAD
 	if agent != 0:
 		f.agent = _who(store, holder, agent, viewer)
 	if victim != 0:

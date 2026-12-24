@@ -777,12 +777,20 @@ func buy_meal(slot: int) -> Dictionary:
 		return {"ok": false, "error": "inactive"}
 	if not _charge(slot, MEAL_PRICE):
 		return {"ok": false, "error": "short", "line": L["short"]}
+	return {"ok": eat_meal(slot), "paid": MEAL_PRICE, "line": L["ate"]}
+
+
+## A hot meal and something to drink, whoever cooked it. True when it was eaten (needs are on).
+func eat_meal(slot: int) -> bool:
+	var s := _session()
+	if s == null or not active():
+		return false
 	drain_to_now(slot, false)
 	var r := s.submit_sim_command(slot, &"needs_consume", {"kind": "food", "nutrition": 70.0,
 		"cooked_buff": {"id": "hearty_stew", "label": "Hearty Stew", "stamina_bonus": 0.10, "warmth_bonus": 0.15, "remaining_hours": 6.0}})
 	s.submit_sim_command(slot, &"needs_consume", {"kind": "drink", "amount": 40.0})
 	_after_drain(slot)
-	return {"ok": bool(r.get("ok", false)), "paid": MEAL_PRICE, "line": L["ate"]}
+	return bool(r.get("ok", false))
 
 
 ## LivingValley.action_rest_tavern's hook: when the rest went through (the surfaces' rest count grew), the night is

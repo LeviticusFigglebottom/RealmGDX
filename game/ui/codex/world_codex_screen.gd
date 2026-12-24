@@ -7,7 +7,9 @@ extends Control
 
 const Words := preload("res://ui/codex/codex_words.gd")
 const Plates := preload("res://ui/codex/codex_plates.gd")
+const WholeWords := preload("res://ui/kit/whole_words.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
+const PadNav := preload("res://ui/kit/pad_nav.gd")
 const GRAIN := "res://ui/textures/detail/vellum.png"
 const SUPPORTED_QUICK_SKINS: Array[String] = ["hearthfolk", "imperial", "dark"]
 const MAX_INDEX_ROWS := 260
@@ -42,7 +44,7 @@ var _left_page: PanelContainer = null
 var _chapter_initial: Control = null
 var _title_lbl: Label = null
 var _chapter_sub_lbl: Label = null
-var _tab_row: HBoxContainer = null
+var _tab_row: Container = null
 var _tab_buttons: Dictionary = {}     # chapter_id -> Button
 var _toolbar_row: HBoxContainer = null
 var _search_edit: LineEdit = null
@@ -63,7 +65,7 @@ var _detail_sub_lbl: Label = null
 var _blazon_lbl: Label = null
 var _facts_box: VBoxContainer = null
 var _notes_lbl: Label = null
-var _act_row: HBoxContainer = null
+var _act_row: Container = null
 var _state_lbl: Label = null
 var _discover_btn: Button = null
 var _bookmark_btn: Button = null
@@ -124,12 +126,13 @@ func set_viewer_slot(p_slot: int) -> void:
 ## The woodcut plate gives way on a short canvas (UI scale 2.0, larger text), so the page's foot stays on the page
 ## (CONTROLS_WORDS.md): on a codex shorter than SHORT_CANVAS_H, never over 30% of its height.
 const SHORT_CANVAS_H := 700.0
+const VERY_SHORT_CANVAS_H := 520.0   # the page itself, not the screen: under this the plate gives a unit for each unit lost
 
 
 func _fit_emblem() -> void:
 	if _emblem_tex == null or compact_inset_mode or size.y < 1.0:
 		return
-	var h := 268.0 if size.y >= SHORT_CANVAS_H else clampf(size.y * 0.3, 118.0, 268.0)
+	var h := 268.0 if size.y >= SHORT_CANVAS_H else clampf(size.y * 0.3 - maxf(0.0, VERY_SHORT_CANVAS_H - size.y), 84.0, 268.0)
 	if not is_equal_approx(_emblem_tex.custom_minimum_size.y, h):
 		_emblem_tex.custom_minimum_size = Vector2(0, h)
 
@@ -261,6 +264,7 @@ func _label(du: float, font: String, role: String, wrap := false) -> Label:
 	if wrap:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		WholeWords.keep(l)
 	return l
 
 
@@ -280,9 +284,9 @@ func _ensure_ui() -> void:
 	_root_vbox.add_theme_constant_override("separation", 0)
 	_outer_panel.add_child(_root_vbox)
 
-	_tab_row = HBoxContainer.new()
+	_tab_row = (load("res://ui/kit/word_row.gd") as GDScript).new() as Container     # the chapters stand on two lines before a name is cut
 	_tab_row.name = "ChapterTabsRow"
-	_tab_row.add_theme_constant_override("separation", 3)
+	_tab_row.set(&"separation", 3)
 	_tab_row.visible = not small
 	_root_vbox.add_child(_tab_row)
 	_sync_chapter_tabs()
@@ -350,7 +354,14 @@ func _build_left_page() -> void:
 	var small := compact_inset_mode
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
-	_left_page.add_child(v)
+	# Larger text on a low screen: the head, the search and the filter words took the whole page and the list under
+	# them had no height at all. The list keeps some lines, and the page scrolls when it must.
+	var page_scroll := (load("res://ui/kit/outer_scroll.gd") as GDScript).new() as ScrollContainer
+	page_scroll.name = "IndexPageScroll"
+	_left_page.add_child(page_scroll)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page_scroll.add_child(v)
 
 	var head := HBoxContainer.new()
 	head.name = "ChapterHead"
@@ -399,6 +410,7 @@ func _build_left_page() -> void:
 	_index_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_index_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_index_scroll.follow_focus = true
+	_index_scroll.custom_minimum_size.y = 0.0 if small else 170.0
 	v.add_child(_index_scroll)
 	_index_vbox = VBoxContainer.new()
 	_index_vbox.name = "EntryIndexList"
@@ -416,7 +428,12 @@ func _build_right_page() -> void:
 	var v := VBoxContainer.new()
 	v.name = "DetailFolioVBox"
 	v.add_theme_constant_override("separation", 8)
-	_detail_panel.add_child(v)
+	var page_scroll := (load("res://ui/kit/outer_scroll.gd") as GDScript).new() as ScrollContainer
+	page_scroll.name = "DetailPageScroll"
+	_detail_panel.add_child(page_scroll)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page_scroll.add_child(v)
 	_detail_vbox = v
 
 	_emblem_frame = PanelContainer.new()
@@ -449,6 +466,7 @@ func _build_right_page() -> void:
 	_detail_scroll.name = "EntryScroll"
 	_detail_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_detail_scroll.custom_minimum_size.y = 0.0 if small else 130.0     # like the list on the left page
 	v.add_child(_detail_scroll)
 	var body := VBoxContainer.new()
 	body.name = "EntryBody"
@@ -466,9 +484,9 @@ func _build_right_page() -> void:
 	_notes_lbl.name = "FieldNotesBody"
 	body.add_child(_notes_lbl)
 
-	_act_row = HBoxContainer.new()
+	_act_row = (load("res://ui/kit/word_row.gd") as GDScript).new() as Container
 	_act_row.name = "PageFoot"
-	_act_row.add_theme_constant_override("separation", 10)
+	_act_row.set(&"separation", 10)
 	_act_row.visible = not small
 	v.add_child(_act_row)
 	_state_lbl = _label(17, Art.FONT_BODY_ITALIC, "muted")
@@ -723,18 +741,21 @@ func _sync_chapter_tabs() -> void:
 
 
 func _refresh_filter_pills() -> void:
+	var at := _focused_word(_filter_pills_box)
 	_clear_children_immediate(_filter_pills_box)
 	for pair: Array in [["all", "Every page"], ["discovered", "Written down"], ["bookmarked", "Marked"], ["dark", "Dark places"]]:
 		var mode_id := String(pair[0])
 		var b := Button.new()
 		b.text = String(pair[1])
 		_style_word(b, filter_mode == mode_id)
+		# Deferred: the row is written again, and a button cannot be freed inside its own `pressed`.
 		b.pressed.connect(func() -> void: set_filter_mode(mode_id), CONNECT_DEFERRED)
 		_filter_pills_box.add_child(b)
-	_chain_pills(_filter_pills_box)
+	_join_words(_filter_pills_box, at)
 
 
 func _refresh_sub_pills() -> void:
+	var at := _focused_word(_sub_pills_box)
 	_clear_children_immediate(_sub_pills_box)
 	if compact_inset_mode:
 		return
@@ -751,19 +772,21 @@ func _refresh_sub_pills() -> void:
 			rollout_filter = ""
 			set_sub_filter(key), CONNECT_DEFERRED)
 		_sub_pills_box.add_child(b)
-	_chain_pills(_sub_pills_box)
+	_join_words(_sub_pills_box, at)
 
 
-## Left and right walk the words of a wrapped row in reading order: by place alone the d-pad left a second line's last
-## words out of reach.
-func _chain_pills(box: HFlowContainer) -> void:
-	var n := box.get_child_count()
-	for i in n:
-		var b := box.get_child(i) as Button
-		if i > 0:
-			b.focus_neighbor_left = b.get_path_to(box.get_child(i - 1))
-		if i < n - 1:
-			b.focus_neighbor_right = b.get_path_to(box.get_child(i + 1))
+## Which child of `box` (a filter row's word, a line of the contents) holds the pad's focus (-1: none), read before
+## the box is written again.
+func _focused_word(box: Control) -> int:
+	var f := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
+	return f.get_index() if f != null and f.get_parent() == box else -1
+
+
+## The d-pad walks a filter row word by word, and a word just pressed keeps the focus when its row is written again.
+func _join_words(box: Control, at: int) -> void:
+	PadNav.chain_row(box)
+	if at >= 0 and at < box.get_child_count():
+		(box.get_child(at) as Control).grab_focus()
 
 
 func _refresh_entries_and_detail() -> void:
@@ -846,7 +869,7 @@ func _add_index_row(entry: Dictionary) -> void:
 	var on := eid == selected_entry_id
 	var b := Button.new()
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.clip_text = true
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.text = ("★ " if bool(entry.get("bookmarked", false)) else "") + String(Words.page(entry, disc)["title"])
 	b.tooltip_text = "Written down" if disc else "Only heard of"
@@ -890,7 +913,10 @@ func _update_index_selection_deferred() -> void:
 
 func _apply_selection_refresh() -> void:
 	if _ui_built and model != null:
+		var reading_on := _focused_word(_index_vbox) >= 0
 		_rebuild_index_list()
+		if reading_on and _index_row_buttons.has(selected_entry_id):
+			(_index_row_buttons[selected_entry_id] as Control).grab_focus()   # the pad reads on from the page it took
 		_refresh_detail_folio()
 		entry_selected.emit(selected_entry_id)
 

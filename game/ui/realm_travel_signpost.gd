@@ -31,11 +31,14 @@ signal journey_recorded(slot_id: int, entry: Dictionary)
 const SkinLib := preload("res://ui/ui_skin.gd")
 const _KeyCapKit = preload("res://ui/kit/ui_keycap.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
+const PlayerText := preload("res://ui/kit/player_text.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
+const PadNav := preload("res://ui/kit/pad_nav.gd")
 ## The waypost folio is a docked card, never a full-screen form (docs/UI_GODOT_AUDIT_SPEC.md S23): at most this
 ## wide, inside the safe frame, with the world visible beside it.
 const FOLIO_MAX_W := 700.0
 const FOLIO_COMPACT_W := 640.0
+const SCROLL_W := 14.0             # the folio's scroll bar, kept free beside its words
 
 const SCHEMA_FORMAT := "realm_travel_signpost/1"
 const SCHEMA_VERSION := 1
@@ -156,6 +159,8 @@ var _ui_root: Control = null
 var _pill_panel: PanelContainer = null
 var _pill_btn: Button = null
 var _overlay_panel: PanelContainer = null
+var _folio_scroll: ScrollContainer = null
+var _refit_queued := false
 var _overlay_vbox: VBoxContainer = null
 var _eyebrow_lbl: Label = null
 var _close_btn: Button = null
@@ -476,6 +481,9 @@ func open_overlay(slot_id: int = -1) -> Dictionary:
 	ensure_slot(active_slot, current_scene_id)
 	_ensure_ui_built()
 	_active_skin_id = resolve_skin_for_scene(current_scene_id)
+	var place: Variant = get_parent().get(&"active_world") if get_parent() != null else null      # the launcher's place
+	if place is Node and is_instance_valid(place):
+		text_scale = PlayerText.at(place as Node, text_scale)
 
 	if not _overlay_open and DisplayServer.get_name() != "headless":
 		MouseCaptureOwner.hold(self, &"travel_signpost", true)
@@ -747,7 +755,15 @@ func _ensure_ui_built() -> void:
 	_overlay_vbox.name = "RealmTravelVBox"
 	_overlay_vbox.add_theme_constant_override(&"separation", 7)
 	_overlay_vbox.rotation = 0.0
-	_overlay_panel.add_child(_overlay_vbox)
+	# Larger text or a low screen: the folio scrolls inside its frame, nothing of it is cut.
+	_folio_scroll = (load("res://ui/kit/outer_scroll.gd") as GDScript).new() as ScrollContainer
+	_folio_scroll.name = "RealmTravelScroll"
+	_overlay_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_overlay_panel.add_child(_folio_scroll)
+	_folio_scroll.add_child(_overlay_vbox)
+	_overlay_vbox.minimum_size_changed.connect(_queue_refit)
+	# By pad: the focus stands on the first road out, the d-pad walks the four of them, and the back key closes.
+	PadNav.attach(_overlay_panel, {"scroll": _folio_scroll, "preferred": _first_road})
 
 	# Header bar: Eyebrow + Close button
 	var hdr := HBoxContainer.new()
@@ -761,7 +777,7 @@ func _ensure_ui_built() -> void:
 	_eyebrow_lbl.text = "WAYPOST & CARRIAGE ROUTES"
 	_eyebrow_lbl.theme_type_variation = &"SectionLabel"
 	_eyebrow_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_eyebrow_lbl.clip_text = true
+	_eyebrow_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_eyebrow_lbl.custom_minimum_size = Vector2(220.0, 18.0)
 	if label_font != null:
 		_eyebrow_lbl.add_theme_font_override(&"font", label_font)
@@ -772,7 +788,7 @@ func _ensure_ui_built() -> void:
 	_close_btn = Button.new()
 	_close_btn.name = "CloseTravelButton"
 	InputPrompt.live(_close_btn, "Close [@menu_back]")
-	_close_btn.focus_mode = Control.FOCUS_NONE
+	_close_btn.focus_mode = Control.FOCUS_ALL
 	_close_btn.custom_minimum_size = Vector2(96.0, 26.0)
 	_close_btn.add_theme_font_size_override(&"font_size", 12)
 	_close_btn.rotation = 0.0
@@ -814,8 +830,7 @@ func _ensure_ui_built() -> void:
 	if body_semi != null:
 		_banner_loc_lbl.add_theme_font_override(&"font", body_semi)
 	_banner_loc_lbl.add_theme_font_size_override(&"font_size", 15)
-	_banner_loc_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
-	_banner_loc_lbl.clip_text = true
+	_banner_loc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_banner_loc_lbl.custom_minimum_size = Vector2(540.0, 22.0)
 	_banner_loc_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_banner_loc_lbl.rotation = 0.0
@@ -827,8 +842,7 @@ func _ensure_ui_built() -> void:
 	if label_font != null:
 		_banner_stats_lbl.add_theme_font_override(&"font", label_font)
 	_banner_stats_lbl.add_theme_font_size_override(&"font_size", 12)
-	_banner_stats_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
-	_banner_stats_lbl.clip_text = true
+	_banner_stats_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_banner_stats_lbl.custom_minimum_size = Vector2(540.0, 16.0)
 	_banner_stats_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_banner_stats_lbl.rotation = 0.0
@@ -944,9 +958,7 @@ func _ensure_ui_built() -> void:
 			atmo_lbl.add_theme_font_override(&"font", body_reg)
 		atmo_lbl.add_theme_font_size_override(&"font_size", 12)
 		atmo_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		atmo_lbl.max_lines_visible = 3
 		atmo_lbl.custom_minimum_size = Vector2(240.0, 32.0)
-		atmo_lbl.size = Vector2(240.0, 32.0)
 		atmo_lbl.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		atmo_lbl.rotation = 0.0
 		cvb.add_child(atmo_lbl)
@@ -954,7 +966,8 @@ func _ensure_ui_built() -> void:
 		var btn := Button.new()
 		btn.name = "DepartButton_%s" % rid
 		btn.text = String(spec["depart_label"])
-		btn.focus_mode = Control.FOCUS_NONE
+		btn.focus_mode = Control.FOCUS_ALL
+		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.custom_minimum_size = Vector2(0.0, 28.0)
 		btn.add_theme_font_size_override(&"font_size", 12)
@@ -1008,7 +1021,7 @@ func _ensure_ui_built() -> void:
 	_log_hdr_lbl.name = "ItineraryHeaderLabel"
 	_log_hdr_lbl.text = "WAYFARER'S JOURNEY LOG"
 	_log_hdr_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_log_hdr_lbl.clip_text = true
+	_log_hdr_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_log_hdr_lbl.custom_minimum_size = Vector2(180.0, 14.0)
 	if label_font != null:
 		_log_hdr_lbl.add_theme_font_override(&"font", label_font)
@@ -1024,8 +1037,9 @@ func _ensure_ui_built() -> void:
 		_log_visited_lbl.add_theme_font_override(&"font", label_font)
 	_log_visited_lbl.add_theme_font_size_override(&"font_size", 12)
 	_log_visited_lbl.add_theme_color_override(&"font_color", Color("#c7d8a8"))
-	_log_visited_lbl.clip_text = false
-	_log_visited_lbl.size_flags_horizontal = Control.SIZE_SHRINK_END
+	# It grows with every realm seen: it wraps in its half of the line instead of pushing the folio wider.
+	_log_visited_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_log_visited_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_log_visited_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_log_visited_lbl.rotation = 0.0
 	log_top.add_child(_log_visited_lbl)
@@ -1039,7 +1053,7 @@ func _ensure_ui_built() -> void:
 			elbl.add_theme_font_override(&"font", body_reg)
 		elbl.add_theme_font_size_override(&"font_size", 13)
 		elbl.add_theme_color_override(&"font_color", Color("#f5ecd8"))
-		elbl.clip_text = true
+		elbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		elbl.custom_minimum_size = Vector2(520.0, 18.0)
 		elbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		elbl.rotation = 0.0
@@ -1050,7 +1064,7 @@ func _ensure_ui_built() -> void:
 	_footer_lbl.name = "TravelFooterLabel"
 	InputPrompt.live(_footer_lbl, "Visit any roadside waypost or press [@open_travel] to chart a journey · [@menu_back] to close")
 	_footer_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_footer_lbl.clip_text = true
+	_footer_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_footer_lbl.custom_minimum_size = Vector2(520.0, 16.0)
 	_footer_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_footer_lbl.add_theme_font_size_override(&"font_size", 12)
@@ -1162,6 +1176,30 @@ func _refresh_ui() -> void:
 				_log_entry_labels[i].visible = false
 
 
+## The first road the traveller can take from here (the pad's first focus).
+func _first_road() -> Control:
+	for spec: Dictionary in REALM_CATALOG:
+		var b := get_depart_button(String(spec["id"]))
+		if b != null and not b.disabled and b.is_visible_in_tree():
+			return b
+	return _close_btn
+
+
+func _queue_refit() -> void:
+	if _refit_queued or not is_inside_tree() or not _overlay_open:
+		return
+	_refit_queued = true
+	(func() -> void:
+		_refit_queued = false
+		if not _torn_down and _overlay_panel != null and is_instance_valid(_overlay_panel):
+			var vs := _viewport_size()
+			_place_overlay(vs, _folio_w(vs))).call_deferred()
+
+
+func _folio_w(vs: Vector2) -> float:
+	return minf((FOLIO_MAX_W if vs.y >= 820.0 else FOLIO_COMPACT_W) * clampf(text_scale, 1.0, 1.25), Metrics.safe_rect(vs).size.x)
+
+
 func _apply_theme_and_layout(viewport_override: Vector2 = Vector2.ZERO) -> void:
 	if _ui_root == null or not is_instance_valid(_ui_root):
 		return
@@ -1171,13 +1209,14 @@ func _apply_theme_and_layout(viewport_override: Vector2 = Vector2.ZERO) -> void:
 	var compact := vh < 820
 	var is_dark := (_active_skin_id == "dark")
 
-	var th: Theme = SkinLib.build_theme(_active_skin_id, clampf(text_scale, 0.85, 1.15), vh)
+	var th: Theme = SkinLib.build_theme(_active_skin_id, Metrics.text_scale(text_scale), vh)
 	_overlay_panel.theme = th
 
 	# Frame art from the kit: a vellum page for the daylight skins, an iron plate for dark places.
 	var frame_pad := 20.0 if compact else 28.0
-	_overlay_panel.add_theme_stylebox_override(&"panel", Art.slice("forge_iron/plate" if is_dark else "manuscript/page",
-		{content = Vector4(frame_pad + (4.0 if is_dark else 38.0), frame_pad, frame_pad + 4.0, frame_pad)}))   # the page's vine border runs down its left edge
+	var frame := Art.slice("forge_iron/plate" if is_dark else "manuscript/page",
+		{content = Vector4(frame_pad + (4.0 if is_dark else 38.0), frame_pad, frame_pad + 4.0, frame_pad)})   # the page's vine border runs down its left edge
+	_overlay_panel.add_theme_stylebox_override(&"panel", frame)
 
 	var spec := SkinLib.get_skin_spec(_active_skin_id)
 	var ink_col: Color = spec.get("ink_color", Color("#efe8d8") if is_dark else Color("#221e1a"))
@@ -1199,25 +1238,27 @@ func _apply_theme_and_layout(viewport_override: Vector2 = Vector2.ZERO) -> void:
 	# Header & Banner palette (WCAG AA compliant in BOTH Hearthfolk & Dark registers)
 	_eyebrow_lbl.add_theme_color_override(&"font_color", Color("#e6c36e") if is_dark else accent_col)
 	_title_lbl.add_theme_color_override(&"font_color", ink_col)
-	_title_lbl.add_theme_font_size_override(&"font_size", 22 if compact else 28)
+	_title_lbl.add_theme_font_size_override(&"font_size", Metrics.font(28.0, text_scale))
 	_routes_hdr_lbl.add_theme_color_override(&"font_color", Color("#e6c36e") if is_dark else accent_col)
 	_footer_lbl.add_theme_color_override(&"font_color", muted_col)
 
 	var safe: Rect2 = Metrics.safe_rect(vs)
-	var target_w := minf(FOLIO_MAX_W if not compact else FOLIO_COMPACT_W, safe.size.x)
-	var inner_w := target_w - 2.0 * (frame_pad + 4.0)
-	var card_w := floorf((inner_w - (7.0 if compact else 10.0)) * 0.5) - (18.0 if compact else 24.0)
+	var target_w := _folio_w(vs)
+	var inner_w := target_w - frame.get_minimum_size().x
+	# Two cards a row while a card still holds a line of large text; else one under the other.
+	_routes_grid.columns = 2 if text_scale < 1.3 else 1
+	var gaps := (7.0 if compact else 10.0) * float(_routes_grid.columns - 1)
+	var card_w := floorf((inner_w - gaps - SCROLL_W) / float(_routes_grid.columns)) - (18.0 if compact else 24.0)
+	inner_w -= SCROLL_W
 
 	_banner_sb.bg_color = Color("#1c1f26") if is_dark else Color("#d9cca9")
 	_banner_sb.border_color = Color("#c89e48") if is_dark else accent_col
 	_banner_loc_lbl.add_theme_color_override(&"font_color", ink_col)
-	_banner_loc_lbl.add_theme_font_size_override(&"font_size", 16 if compact else 17)
+	_banner_loc_lbl.add_theme_font_size_override(&"font_size", Metrics.font(17.0, text_scale))
 	_banner_loc_lbl.custom_minimum_size = Vector2(inner_w - 22.0, 20.0 if compact else 24.0)
-	_banner_loc_lbl.size = Vector2(inner_w - 22.0, 20.0 if compact else 24.0)
 	_banner_stats_lbl.add_theme_color_override(&"font_color", Color("#d8c89e") if is_dark else Color("#5c2818"))
-	_banner_stats_lbl.add_theme_font_size_override(&"font_size", 12)
+	_banner_stats_lbl.add_theme_font_size_override(&"font_size", Metrics.font(14.0, text_scale))
 	_banner_stats_lbl.custom_minimum_size = Vector2(inner_w - 22.0, 17.0)
-	_banner_stats_lbl.size = Vector2(inner_w - 22.0, 17.0)
 
 	# 4 Route Cards palette & compact spacing
 	_overlay_vbox.add_theme_constant_override(&"separation", 5 if compact else 8)
@@ -1257,21 +1298,17 @@ func _apply_theme_and_layout(viewport_override: Vector2 = Vector2.ZERO) -> void:
 
 		here_lbl.add_theme_color_override(&"font_color", Color("#f2cf74") if is_dark else Color("#7a2a22"))
 		name_lbl.add_theme_color_override(&"font_color", ink_col)
-		name_lbl.add_theme_font_size_override(&"font_size", 16 if compact else 17)
+		name_lbl.add_theme_font_size_override(&"font_size", Metrics.font(17.0, text_scale))
 		dist_lbl.add_theme_color_override(&"font_color", card_accent if not is_here else (Color("#f2cf74") if is_dark else Color("#6e241c")))
-		dist_lbl.add_theme_font_size_override(&"font_size", 12 if compact else 13)
+		dist_lbl.add_theme_font_size_override(&"font_size", Metrics.font(14.0, text_scale))
 		atmo_lbl.add_theme_color_override(&"font_color", muted_col)
-		atmo_lbl.add_theme_font_size_override(&"font_size", 16)
+		atmo_lbl.add_theme_font_size_override(&"font_size", Metrics.font(16.0, text_scale))
 		atmo_lbl.custom_minimum_size = Vector2(card_w, 44.0)
-		atmo_lbl.size = Vector2(card_w, 44.0)
-		atmo_lbl.clip_text = true
-		atmo_lbl.max_lines_visible = 2
-		atmo_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		here_lbl.add_theme_font_size_override(&"font_size", 12)
+		here_lbl.add_theme_font_size_override(&"font_size", Metrics.font(14.0, text_scale))
 		if w.get("badge_lbl") is Label:
-			(w["badge_lbl"] as Label).add_theme_font_size_override(&"font_size", 12)
+			(w["badge_lbl"] as Label).add_theme_font_size_override(&"font_size", Metrics.font(14.0, text_scale))
 		btn.custom_minimum_size = Vector2(0.0, 28.0 if compact else 32.0)
-		btn.add_theme_font_size_override(&"font_size", 12 if compact else 13)
+		btn.add_theme_font_size_override(&"font_size", Metrics.font(14.0, text_scale))
 
 	# Journey Itinerary Log ledger panel (dark walnut / deep iron slate, high-contrast parchment ink)
 	_log_sb.bg_color = Color("#14171d") if is_dark else Color("#241b14")
@@ -1279,14 +1316,14 @@ func _apply_theme_and_layout(viewport_override: Vector2 = Vector2.ZERO) -> void:
 	_log_sb.content_margin_top = 5 if compact else 8
 	_log_sb.content_margin_bottom = 5 if compact else 8
 	for i in _log_entry_labels.size():
-		_log_entry_labels[i].add_theme_font_size_override(&"font_size", 13 if compact else 14)
+		_log_entry_labels[i].add_theme_font_size_override(&"font_size", Metrics.font(14.0, text_scale))
 		_log_entry_labels[i].custom_minimum_size = Vector2(inner_w - 22.0, 18.0 if compact else 20.0)
 		if i >= (2 if compact else 3):
 			_log_entry_labels[i].visible = false
 	_footer_lbl.custom_minimum_size = Vector2(inner_w, 17.0)
 	for small: Control in [_eyebrow_lbl, _close_btn, _routes_hdr_lbl, _log_hdr_lbl, _log_visited_lbl, _footer_lbl]:
 		if small != null:
-			small.add_theme_font_size_override(&"font_size", 12)
+			small.add_theme_font_size_override(&"font_size", Metrics.font(14.0, text_scale))
 
 	# Position top-center compact pill
 	var pill_min := _pill_panel.get_combined_minimum_size()
@@ -1308,20 +1345,22 @@ func _apply_theme_and_layout(viewport_override: Vector2 = Vector2.ZERO) -> void:
 func _fit_overlay_deferred(vs: Vector2, compact: bool) -> void:
 	if _torn_down or _overlay_panel == null or not is_instance_valid(_overlay_panel):
 		return
-	var target_w := minf(FOLIO_MAX_W if not compact else FOLIO_COMPACT_W, Metrics.safe_rect(vs).size.x)
+	var target_w := _folio_w(vs)
 	_overlay_panel.custom_minimum_size = Vector2(target_w, 0.0)
 	_overlay_panel.size = Vector2(target_w, 1.0)
 	_place_overlay(vs, target_w)
 
 
-## Docked right (or centred) inside the safe frame: 32 du clear of every canvas edge.
+## Docked right (or centred) inside the middle 16:9 frame: 32 du clear of every canvas edge, beside the HUD on a wider one.
 func _place_overlay(vs: Vector2, target_w: float) -> void:
 	var safe: Rect2 = Metrics.safe_rect(vs)
+	_folio_scroll.custom_minimum_size.y = 0.0
+	_folio_scroll.custom_minimum_size.y = minf(_overlay_vbox.get_combined_minimum_size().y, safe.size.y - _overlay_panel.get_combined_minimum_size().y)
 	var ov_min := _overlay_panel.get_combined_minimum_size()
 	var ov_w := maxf(target_w, minf(ov_min.x, safe.size.x))
 	var ov_h := minf(ov_min.y, safe.size.y)
 	_overlay_panel.size = Vector2(ov_w, ov_h)
-	var ox: float = (safe.end.x - ov_w) if dock_right else roundf(safe.position.x + (safe.size.x - ov_w) * 0.5)
+	var ox: float = (Metrics.hud_frame(vs).end.x - ov_w) if dock_right else roundf(safe.position.x + (safe.size.x - ov_w) * 0.5)
 	ox = clampf(ox, safe.position.x, maxf(safe.position.x, safe.end.x - ov_w))
 	var oy: float = clampf(roundf((vs.y - ov_h) * 0.5), safe.position.y, maxf(safe.position.y, safe.end.y - ov_h))
 	_overlay_panel.position = Vector2(roundf(ox), oy)

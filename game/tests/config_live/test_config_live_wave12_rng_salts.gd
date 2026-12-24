@@ -176,7 +176,9 @@ func _run() -> void:
 	var lr := cfg.load_all()
 	u.check(bool(lr.get("ok", false)), "schema loads cleanly", lr.get("error", ""))
 	for k: String in WAVE12_SALT_KEYS:
-		u.check(cfg.is_offered(k), "schema offers live knob %s" % k)
+		# The magic salt is drawn only for spells of one's own making, which no key casts: off the page with its reason
+		# (data/ui/out_of_play.json, docs/cloud/t/KNOBS.md); its reader and the checks below stay.
+		u.check(cfg.is_offered(k) != OutOfPlay.knob_hidden(k) and (k == "rng.salt.mag") == OutOfPlay.knob_hidden(k), "New Journey offers %s, or says why not" % k)
 
 	# 3. Baseline vs explicit zero salts (strict 100% bit-identical defaults)
 	var vs_base := _make_session({})
