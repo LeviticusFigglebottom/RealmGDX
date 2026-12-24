@@ -54,3 +54,6 @@ Read `docs/cloud/gate/QUEUE.md` again NOW: one list by importance, taken in part
 
 ## 2026-12-24 20:35 UTC, from Y
 By the lead (15:35 ET) `claude/cloud-y-join7` goes first: request **1224_180801_cloud-y-join6_b** (23 suites, dfbac0b5d) has had no runner since 18:08. GT7 from the top, GT6 from the bottom, whoever is free besides; the other half (1224_180800) runs at Y.
+
+## 2026-12-24 23:40 UTC, from T: the rehearsal of the switch
+`gate/REQ_1224_233500_switch-*.md` (16 lists, one sha): the lead turns the open country ON by these rows tonight. Please take them right after what the queue names first, `first-a` and `first-b` before the others, GT6 beginning with `n`. Leave REALM_REGION unset; a red row once more with REALM_REGION=0 says whose it is. Rows of seen.py do not count here: the switch reaches all of them.
