@@ -437,6 +437,8 @@ func way_offer() -> Dictionary:
 ## The same words, for as long as the journey lasts: the journal shows them while it has nothing else to say.
 func way_words() -> Dictionary:
 	var s := _session()
+	if not ThemeTown.runs("road"):
+		return ThemeLife.arrival(host)      # B5: the theme's own first words
 	var j: Dictionary = s.get(&"journey") as Dictionary if s != null and s.get(&"journey") is Dictionary else {}
 	var exp: Dictionary = j.get("experience", {}) as Dictionary if j.get("experience") is Dictionary else {}
 	if String(exp.get("id", "")) == "":
@@ -557,7 +559,7 @@ func _boot() -> void:
 
 func _should_offer(cfg: Dictionary) -> bool:
 	var mode := String(cfg.get("orientation", "")).to_lower()
-	if mode == "off":
+	if mode == "off" or not ThemeTown.runs("road"):      # B5: the guided road is the default town's; a theme writes its own days
 		return false
 	if mode == "offer":
 		return true
@@ -881,6 +883,8 @@ func _lesson(lesson: String) -> void:
 ## The orientation's lines for a conversation with `speaker_key` (a resident key), as dialogue lines
 ## [{who, text, kind: "orientation"}]; the dialogue lane may append them in ValleyTalk._decorate.
 func talk_lines(speaker_key: String, npc: int = 0) -> Array:
+	if not ThemeTown.runs("road"):
+		return []
 	var l := line()
 	if l == null or not l.is_active(slot):
 		return []

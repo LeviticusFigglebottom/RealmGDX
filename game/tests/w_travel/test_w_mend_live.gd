@@ -258,6 +258,13 @@ func _rules(own: ItemModel, slip_cp: float) -> void:
 	own.condition["state"] = "sound"
 	r = g.submit.call(&"repair_item", {"item_id": own.item_id})
 	_ok("MD6", bool(r.get("ok", false)) and MendRules.has_stone(led, p.v.local_slot), "it keeps the edge of one in good order", str(r))
+	# MD7 rust alone (an ooze's work, cloud DB): his card says a smith can clean it, so the forge offers it.
+	own.condition["durability_hits"] = int(own.condition["max_durability_hits"])
+	var clean := MendRules.wants_mending(own)
+	own.condition["corrosion_steps"] = 2
+	var wants := MendRules.wants_mending(own)
+	r = own.repair(1, "his own hand", "x", 1, 1, 0.9, false)
+	_ok("MD7", not clean and wants and bool(r.get("ok", false)) and int(own.condition["corrosion_steps"]) == 0 and MendRules.share_left(own) >= 1.0 and not own.condition.has(MendRules.PATCHED), "a blade with rust and no other wear is cleaned at the forge, and loses nothing by it", str(r))
 	own.condition["durability_hits"] = 0
 	own.condition["state"] = "broken"
 	var by_hand := p.v.session.submit_sim_command(p.v.local_slot, &"station_mend", {"station": "forge", "item_id": own.item_id, "by": "self"}).get("result", {}) as Dictionary

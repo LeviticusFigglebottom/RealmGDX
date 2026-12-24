@@ -22,6 +22,7 @@ const NAV_ACTIONS: Array[StringName] = [&"ui_up", &"ui_down", &"ui_left", &"ui_r
 const SCROLL_STEP := 96.0
 ## A held stick repeats a page turn no faster than this.
 const STEP_REPEAT_MS := 220
+const GROUP := &"pad_nav"
 
 ## The control that shows and hides (the window); focus and input only count while it is visible in the tree.
 var page: Control = null
@@ -53,6 +54,7 @@ static func attach(p_page: Control, opts: Dictionary = {}) -> Node:
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	if page == null:
 		page = get_parent() as Control
 	if focus_root == null:
@@ -89,6 +91,30 @@ func has_focus_inside() -> bool:
 	return fo != null and (fo == focus_root or focus_root.is_ancestor_of(fo))
 
 
+## True when a shown page drawn over this one holds the focus. A button's press comes through _unhandled_input too
+## (Godot takes only its release): the page behind must not pull the focus away then, or the press never lands (the
+## Mods page over the title: Enter on "Turn on" went to New Journey).
+func _a_page_above_has_focus() -> bool:
+	for n: Node in get_tree().get_nodes_in_group(GROUP) if is_inside_tree() else []:
+		if n == self or not bool(n.call(&"has_focus_inside")):
+			continue
+		var other: Control = n.get(&"page")
+		if page.is_ancestor_of(other):
+			return true
+		if other.is_ancestor_of(page):
+			continue
+		var la := _layer_of(other)
+		var lb := _layer_of(page)
+		if la > lb or (la == lb and other.is_greater_than(page)):
+			return true
+	return false
+
+
+static func _layer_of(c: Control) -> int:
+	var l := c.get_canvas_layer_node()
+	return l.layer if l != null else 0
+
+
 ## Puts focus on the page. Returns the control that took it (null when the page is hidden).
 func focus_page() -> Control:
 	if not is_shown():
@@ -120,7 +146,8 @@ static func follow_focus_in(root: Control) -> void:
 	if root == null or not is_instance_valid(root):
 		return
 	for sc: Node in root.find_children("*", "ScrollContainer", true, false):
-		(sc as ScrollContainer).follow_focus = true
+		if not sc.has_meta(&"outer_scroll"):       # OuterScroll follows the focus in its own way
+			(sc as ScrollContainer).follow_focus = true
 	if root is ScrollContainer:
 		(root as ScrollContainer).follow_focus = true
 
@@ -201,6 +228,21 @@ static func nearest_toward(from: Control, cands: Array[Control], side: int) -> C
 			best_score = score
 			best = c
 	return best
+
+
+## Left and right step along `row` in reading order, over the line breaks of a flow row. Godot picks the neighbour by
+## the shortest gap between edges, so in a wrapped row of short words on tight lines the line above or below wins over
+## the next word, and some words are never reached. Call it after the row is filled. The two ends stay Godot's.
+static func chain_row(row: Control) -> void:
+	var prev: Control = null
+	for n: Node in row.get_children():
+		var c := n as Control
+		if c == null or c.is_queued_for_deletion() or not c.visible or c.focus_mode == Control.FOCUS_NONE:
+			continue
+		if prev != null:
+			prev.focus_neighbor_right = prev.get_path_to(c)
+			c.focus_neighbor_left = c.get_path_to(prev)
+		prev = c
 
 
 static func first_focusable(root: Control) -> Control:
@@ -284,6 +326,8 @@ func handle_event(event: InputEvent) -> bool:
 	if pressed(event, NAV_ACTIONS):
 		follow_focus_in(focus_root)       # rows rebuilt since the page opened
 	if not has_focus_inside() and pressed(event, NAV_ACTIONS):
+		if _a_page_above_has_focus():
+			return false
 		return focus_page() != null
 	# B9: a direction Godot's focus search found nothing for (it reached _unhandled_input): the nearest control of
 	# the page that way, so a column or panel beside the focused one is never a dead end for the pad.

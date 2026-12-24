@@ -49,7 +49,15 @@ const SCHEMA_VERSION := 1
 const NODE_META := &"w_station_craft"
 const MODES: Array[String] = ["simple", "standard", "deep"]
 const TOWN_STATIONS := "crafting/town_stations.json"
-static var STATIONS: Array[String] = _stations()
+## The tables a theme's town stations add to are filled at the first question, never at the class's load: a class of the
+## circle ThemeData stands in may load this one before ThemeData's own statics are there.
+static var _tables := {}
+static var _all_stations: Array[String] = []
+static var STATIONS: Array[String]:
+	get:
+		if _all_stations.is_empty():
+			_all_stations = _stations()
+		return _all_stations
 const OPS: Array[StringName] = [&"station_mode", &"station_craft", &"station_sell", &"station_buy", &"station_order", &"station_collect", &"station_mend"]
 const ORDERS_DATA := "ai/valley_smith_orders.json"
 
@@ -59,15 +67,19 @@ const GLUT_FLOOR := 0.4
 const TOWN_BAND := Vector2(0.6, 1.6)
 ## A buyer's day purse at the town's ordinary prices; it follows the town's price index for its trade half the way
 ## (buyer_purse), so that stuff brought from a cheap town does not make a dear one's buyer a mint (test_w_no_money_loop NL5).
-static var BUYER_PURSE_CP: Dictionary = _with("purse_cp", {"forge": 140, "kitchen": 90, "bench": 120})
+const _BUYER_PURSE_CP_HOME := {"forge": 140, "kitchen": 90, "bench": 120}
+static var BUYER_PURSE_CP: Dictionary:
+	get: return _table("purse_cp", _BUYER_PURSE_CP_HOME)
 ## What each station's keeper sells you from their own store (bounded a day): the smith a bar of iron and a sack of
 ## charcoal, the innkeeper a cut of meat and a measure of grain, the wise-woman a bunch of herbs. At the town's price
 ## plus SUPPLY_MARKUP, so buying a lot to sell its work back is never a free loop.
-static var SUPPLY: Dictionary = _with("supply", {
+const _SUPPLY_HOME := {
 	"forge": {"label": "a bar of iron and a sack of charcoal", "goods": {"iron": 1, "timber": 1}, "per_day": 4},
 	"kitchen": {"label": "a cut of meat and a measure of grain", "goods": {"meat_fish": 1, "grain": 1}, "per_day": 4},
 	"bench": {"label": "a bunch of herbs", "flora": {"herbs": 2}, "per_day": 3},
-})
+}
+static var SUPPLY: Dictionary:
+	get: return _table("supply", _SUPPLY_HOME)
 const SUPPLY_MARKUP := 1.1
 const SKILL_START := 30
 const SKILL_MAX := 80
@@ -75,24 +87,28 @@ const SKILL_PER_CRAFT := 2
 ## In-game minutes a piece takes at each station (audit 1 round 2: making took no time). The walked clock runs them
 ## on (ValleyLand.pass_time) when the piece is made.
 ## At the loom and the wheel a recipe has its own hours (minutes_of); this is its first recipe's.
-static var WORK_MINUTES: Dictionary = _with("minutes", {"forge": 120, "kitchen": 60, "bench": 90})
+const _WORK_MINUTES_HOME := {"forge": 120, "kitchen": 60, "bench": 90}
+static var WORK_MINUTES: Dictionary:
+	get: return _table("minutes", _WORK_MINUTES_HOME)
 const TICKS_PER_DAY := 1440
 ## The most seconds one anvil step may carry: the billet and the swing are read between steps, not run by the sender.
 const ANVIL_DT_MAX_S := 30.0
 
 ## Each station: its CraftingData station and heat, the buyer, and the market good whose town price its trade
 ## follows. `domain` is the ItemLedger craft (forge_item / cook_dish / brew_potion).
-static var STATION_SPECS: Dictionary = _with("spec", {
+const _STATION_SPECS_HOME := {
 	"forge": {"title": "The Smithy's Forge", "station": "st.forge", "hs": "hs.charcoal", "domain": "forge",
 		"buyer": "the smith", "trade_good": "tools_weapons", "kinds": ["weapon", "tool", "armour"]},
 	"kitchen": {"title": "The Flagon's Yard Kitchen", "station": "st.kitchen", "hs": "hs.wood_fire", "domain": "cook",
 		"buyer": "the innkeeper", "trade_good": "meat_fish", "kinds": ["dish", "drink", "meal"]},
 	"bench": {"title": "The Wise-Woman's Bench", "station": "st.alembic", "hs": "hs.charcoal", "domain": "alchemy",
 		"buyer": "the wise-woman", "trade_good": "luxury", "kinds": ["potion", "tonic", "remedy"]},
-})
+}
+static var STATION_SPECS: Dictionary:
+	get: return _table("spec", _STATION_SPECS_HOME)
 
 ## Recipes: what is made and the goods it always takes (`goods` from ValleySurfaces, `flora` from ItemLedger goods).
-static var RECIPES: Dictionary = _with("recipes", {
+const _RECIPES_HOME := {
 	"forge": [
 		{"id": "knife", "label": "a knife", "base": "wpn.short.knife", "goods": {"iron": 1, "timber": 1}},
 		{"id": "hatchet", "label": "a hatchet", "base": "wpn.heavy.hatchet", "goods": {"iron": 1, "timber": 2}},
@@ -107,11 +123,13 @@ static var RECIPES: Dictionary = _with("recipes", {
 		{"id": "draught", "label": "a healing draught", "process": "alch.steep", "base": "base.water", "flora": {"herbs": 2}},
 		{"id": "decoction", "label": "a strong decoction", "process": "alch.decoct", "base": "base.water", "flora": {"herbs": 3}},
 	],
-})
+}
+static var RECIPES: Dictionary:
+	get: return _table("recipes", _RECIPES_HOME)
 
 ## Materials: the choice that changes what the thing is made of, and what it costs on top of the recipe.
 ## forge: `inputs` are CraftingData material shares; kitchen/bench: ingredient shares.
-static var MATERIALS: Dictionary = _with("materials", {
+const _MATERIALS_HOME := {
 	"forge": [
 		{"id": "bloom", "label": "plain bloom iron", "inputs": [["ferrous.bloom", 1.0]], "goods": {}},
 		{"id": "carbon", "label": "iron worked with charcoal (steeled)", "inputs": [["ferrous.bloom", 0.875], ["add.carbon", 0.125]], "goods": {"timber": 1}},
@@ -125,10 +143,12 @@ static var MATERIALS: Dictionary = _with("materials", {
 		{"id": "herbs", "label": "garden herbs", "inputs": [["herb.mild", 0.5], ["herb.bitter", 0.5]], "flora": {}},
 		{"id": "mushroom", "label": "herbs and wood mushroom", "inputs": [["herb.bitter", 0.5], ["herb.mild", 0.25], ["mushroom.common", 0.25]], "flora": {"mushrooms": 1}},
 	],
-})
+}
+static var MATERIALS: Dictionary:
+	get: return _table("materials", _MATERIALS_HOME)
 
 ## Standard mode's process choice: forge quench, kitchen fire, bench fire.
-static var PROCESS_CHOICES: Dictionary = _with("processes", {
+const _PROCESS_CHOICES_HOME := {
 	"forge": [
 		{"id": "oil", "label": "quench in oil", "quench": "q.oil", "temper": "t.straw"},
 		{"id": "water", "label": "quench in water", "quench": "q.water", "temper": "t.none"},
@@ -142,7 +162,9 @@ static var PROCESS_CHOICES: Dictionary = _with("processes", {
 		{"id": "gentle", "label": "a gentle flame", "temp_frac": 0.5},
 		{"id": "fierce", "label": "a fierce flame", "temp_frac": 1.35},
 	],
-})
+}
+static var PROCESS_CHOICES: Dictionary:
+	get: return _table("processes", _PROCESS_CHOICES_HOME)
 
 ## Ingredient ids for the kitchen's goods.
 const GOOD_INGREDIENT := {"meat_fish": "meat.domestic", "grain": "grain.hardy"}
@@ -221,6 +243,12 @@ static func _stations() -> Array[String]:
 	for st: Variant in town_doc().get("order", []):
 		out.append(String(st))
 	return out
+
+
+static func _table(what: String, base: Dictionary) -> Dictionary:
+	if not _tables.has(what):
+		_tables[what] = _with(what, base.duplicate(true))
+	return _tables[what]
 
 
 ## `base` with the data stations' own rows of `what` added.
@@ -1418,7 +1446,7 @@ func mend_quote(session: Object, slot: int, it: ItemModel) -> Dictionary:
 	var have := int(slips_by_slot.get(slot, 0))
 	var reach := MendRules.reach_of(hand_of(session, slot, "forge"))
 	return {"slips": n, "have": have, "bars": ceili(float(maxi(0, n - have)) / float(per_bar)), "reach": reach, "broken": MendRules.broken(it),
-		"can_self": not MendRules.broken(it) and MendRules.share_left(it) + 0.005 < reach,
+		"can_self": not MendRules.broken(it) and (MendRules.share_left(it) + 0.005 < reach or MendRules.eaten(it)),
 		"smith_cp": MendRules.smith_price(it, float(town_cost(session, {"goods": {"iron": 1}, "flora": {}})) / float(per_bar))}
 
 

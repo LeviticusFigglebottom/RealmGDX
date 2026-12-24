@@ -26,7 +26,12 @@ static func broken(it: ItemModel) -> bool:
 
 
 static func wants_mending(it: ItemModel) -> bool:
-	return it != null and GearCatalog.kind(it) in [&"weapon", &"shield", &"armour"] and not it.craft_spec.has(ValleyGear.LOAN_KEY) and share_left(it) < 0.995
+	return it != null and GearCatalog.kind(it) in [&"weapon", &"shield", &"armour"] and not it.craft_spec.has(ValleyGear.LOAN_KEY) and (share_left(it) < 0.995 or eaten(it))
+
+
+## Rust or worse on it (cloud DB: an ooze's work): the forge takes it off with the mending, as its card says.
+static func eaten(it: ItemModel) -> bool:
+	return int(it.condition.get("corrosion_steps", 0)) > 0
 
 
 ## A whetstone keeps the edge of a blade in good order; once it is worn, it wants the forge.

@@ -329,7 +329,7 @@ func set_custom_name(data: CraftingData, new_name: String, tick: int, year: int,
 
 
 func record_slay(data: CraftingData, victim_name: String, tick: int, year: int, killer_id: int, killer_name: String, place: String) -> void:
-	record_event("slayed", tick, year, killer_id, killer_name, place, "Slayed %s at %s" % [victim_name, place])
+	record_event("slayed", tick, year, killer_id, killer_name, place, "Slew %s at %s" % [victim_name, place])
 	refresh_display_name(data)
 
 
@@ -380,11 +380,13 @@ func repair(smith_id: int, smith_name: String, settlement: String, tick: int, ye
 	var make := maxi(1, int(condition.get("max_durability_hits", 1)))
 	var prev := int(condition.get("durability_hits", make))
 	var mx := mini(make, roundi(float(make) * clampf(reach, 0.0, 1.0)))
-	if mx <= prev and reach < 1.0:
+	if mx <= prev and reach < 1.0 and int(condition.get("corrosion_steps", 0)) > 0:
+		mx = prev          # nothing to beat out, only rust to take off
+	elif mx <= prev and reach < 1.0:
 		return {"ok": false, "error": "nothing to gain"}
 	condition["durability_hits"] = mx
 	condition["state"] = "sound" if float(mx) / float(make) > 0.60 else "worn"
-	if reach >= 1.0:
+	if reach >= 1.0 or mx >= make:
 		condition.erase(MendRules.PATCHED)
 	else:
 		condition[MendRules.PATCHED] = true

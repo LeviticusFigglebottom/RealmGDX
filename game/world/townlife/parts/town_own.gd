@@ -1293,7 +1293,7 @@ func rival_page(tl: Object, lv: Node, bid: String, extra: String, out: Dictionar
 		choices.append({"id": "%s:buyout:%s" % [PART, bid], "text": TownModel.fill(word("buyout"), v),
 			"enabled": TownLife.money_of(lv.get(&"session"), _slot(lv)) >= buyout_price(e), "hint": word("buyout_hint")})
 		choices.append({"id": "%s:sabotage:%s" % [PART, bid], "text": word("sabotage"),
-			"enabled": int(e.get("sab_week", -1)) != week_of(TownLife.today(lv)), "hint": word("sabotage_hint")})
+			"enabled": int(e.get("sab_week", -1)) != week_of(TownLife.today(lv)), "hint": word("sabotage_hint"), "harm": true})
 	choices.append({"id": "%s:manage:%s" % [PART, bid], "text": TownCatalog.word("back"), "enabled": true, "hint": ""})
 	tl.call(&"show_page", lv, PART, {"title": TownModel.fill(word("rival_title"), v), "subtitle": String(e.get("name", "")),
 		"body": (extra + "\n\n" if extra != "" else "") + TownModel.fill(word("rival_body"), v), "facts": [], "choices": choices, "show_hints": true})
