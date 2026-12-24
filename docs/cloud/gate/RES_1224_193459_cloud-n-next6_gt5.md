@@ -1,4 +1,4 @@
-# Result 1224_193459_cloud-n-next6_gt5 (partial, 22:15 UTC, by GT5; 6 of 14)
+# Result 1224_193459_cloud-n-next6_gt5 (partial, 22:15 UTC, by GT5; 6 of 15)
 - taken by GT5, 2026-12-24 20:44 UTC
 - branch: claude/cloud-n-join7 @ 4496ec14; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -11,7 +11,7 @@
 | test_life_law | PASS | 791 | 3.9 | 0 | 2 |
 | test_valley_mounts | **red** (exit 5) | 655 | 4.1 | 0 | 2 |
 
-Still to come: test_story_anchor_reach, test_we_roads_e2e, test_we_ice_e2e, test_household_service, test_life_companions, test_save_released_formats, test_town_life_journey, test_inn_hour
+Still to come: test_valley_mounts_again, test_story_anchor_reach, test_we_roads_e2e, test_we_ice_e2e, test_household_service, test_life_companions, test_save_released_formats, test_town_life_journey, test_inn_hour
 
 ### test_z_belorgard_fit: failing lines
 ```
