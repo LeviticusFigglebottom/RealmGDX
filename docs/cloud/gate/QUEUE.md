@@ -27,3 +27,6 @@
 | 1224_174530_look, 1224_174545_look, 1224_180704_look | the ground has moved on; look asks anew on its named sha |
 
 **First now:** the rest of 1224_184440_weapons is NOT needed either (a new sha comes); 1224_174114_nature (14 suites, waiting since 17:41 UTC) and 1224_171055_perf-one-sha go first, split between all who are free.
+| 1224_192508_country | replaced within minutes by the next `country` request on the same branch |
+
+**15:00 ET: first after weapons:** the newest `country` request (`claude/pc-country-ground`), 1224_192911_look (38 suites: split it between at least three of you), 1224_192136_weapons-slopesL1 (3 suites).
