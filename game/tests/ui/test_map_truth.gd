@@ -65,6 +65,23 @@ func _row(canvas: Control, what: String) -> Dictionary:
 	return {}
 
 
+## Lines from a sign to its name that run through another name or sign, or that are long for a small place.
+func _crossings(c: Control, rows: Array, shape: Vector2) -> Array:
+	var out: Array = []
+	for a in rows.size():
+		var lead: PackedVector2Array = c.call(&"lead_of", rows[a])
+		if lead.is_empty():
+			continue
+		for b in rows.size():
+			if a != b and (rows[b]["label"] as Rect2).has_area() and bool(c.call(&"struck", rows[b]["label"], lead)):
+				out.append("%s through %s %s" % [rows[a]["text"], rows[b]["text"], shape])
+			if a != b and bool(c.call(&"struck", (rows[b]["mark"] as Rect2).grow(-2.0), lead)):
+				out.append("%s over the sign of %s %s" % [rows[a]["text"], rows[b]["text"], shape])
+		if int(rows[a]["rank"]) > 1 and lead[0].distance_to(lead[1]) > 60.0:
+			out.append("%s %d off its sign %s" % [rows[a]["text"], lead[0].distance_to(lead[1]), shape])
+	return out
+
+
 ## The sheet has done gliding.
 func _at_rest(canvas: Control) -> void:
 	var until := Time.get_ticks_msec() + 20000
@@ -200,16 +217,13 @@ func _go() -> void:
 				c.size = shape
 				var rows: Array = c.call(&"layout")
 				var paper := Rect2(Vector2.ZERO, shape)
+				struck.append_array(_crossings(c, rows, shape))
+				leads += rows.filter(func(r: Dictionary) -> bool: return not (c.call(&"lead_of", r) as PackedVector2Array).is_empty()).size()
 				for a in rows.size():
 					var la: Rect2 = rows[a]["label"]
 					if not la.has_area():
 						continue
 					named += 1
-					var lead: PackedVector2Array = c.call(&"lead_of", rows[a])
-					leads += int(not lead.is_empty())
-					for b in rows.size():
-						if a != b and (rows[b]["label"] as Rect2).has_area() and bool(c.call(&"struck", rows[b]["label"], lead)):
-							struck.append("%s through %s %s" % [rows[a]["text"], rows[b]["text"], shape])
 					if not paper.encloses(la):
 						bad.append("cut: %s %s" % [rows[a]["text"], shape])
 					for b in rows.size():
@@ -219,7 +233,7 @@ func _go() -> void:
 					bad.append("no town named: near %s, text %.1f, %s" % [near, scale, shape])
 				c.free()
 	u.check(bad.is_empty() and named > 40, "MT4: %d names in 16 sheets, none over another, none cut, the town always named" % named, bad.slice(0, 6))
-	u.check(struck.is_empty() and leads > 0, "MT4: none of the %d lines from a sign to its name runs through another name" % leads, struck.slice(0, 6))
+	u.check(struck.is_empty() and leads > 0, "MT4: none of the %d lines from a sign to its name runs through another name or sign, and none of a small place is long" % leads, struck.slice(0, 6))
 	u.check(bool(canvas.call(&"struck", Rect2(10, 10, 40, 10), PackedVector2Array([Vector2(30, 0), Vector2(32, 40)]))) and not bool(canvas.call(&"struck", Rect2(10, 10, 40, 10), PackedVector2Array([Vector2(60, 0), Vector2(62, 40)]))),
 		"MT4 planted: a line through a name is seen, one beside it is not")
 
@@ -343,6 +357,20 @@ func _go() -> void:
 	mp.call(&"_read_chart")
 	await _frames(3)
 	u.check(not (button.call("Mark_danger") as Button).disabled and mp.find_child("MarksFull", true, false) == null, "MT11 planted: with room again nothing is said")
+	# The crowd as he sees it when all about him is found and his mark is laid.
+	var chart: Control = mp.get(&"_map_canvas")
+	var crowd: Array = []
+	for scale: float in [1.0, 1.5]:
+		for shape: Vector2 in SHAPES:
+			var c: Control = (chart.get_script() as GDScript).new()
+			for k: String in ["ground", "places", "hero", "goal", "pins", "name_font", "small_font", "words"]:
+				c.set(k, chart.get(k))
+			c.set(&"near", true)
+			c.set(&"text_scale", scale)
+			c.size = shape
+			crowd.append_array(_crossings(c, c.call(&"layout"), shape))
+			c.free()
+	u.check(crowd.is_empty(), "MT11: with all about him found, no line crosses a name or a sign, and none of a small place is long", crowd.slice(0, 6))
 	for scale: float in [1.0, 1.5]:
 		mp.set(&"text_scale", scale)
 		mp.call(&"_render_all")
