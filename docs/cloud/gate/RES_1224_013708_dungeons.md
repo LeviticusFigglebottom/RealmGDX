@@ -1,4 +1,4 @@
-# Result 1224_013708_dungeons (part, 1 to come, 02:35 UTC, by GT8)
+# Result 1224_013708_dungeons (final, 02:38 UTC, by GT8)
 - branch: claude/prod-content@98de7669; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -11,6 +11,7 @@
 | test_site_content | 1 | 320 | 0 | 0 |
 | test_site_dungeon_plan | 0 | 585 | 0 | 0 |
 | test_site_kept | 0 | 2476 | 0 | 0 |
+| test_site_presets | 1 | 384 | 0 | 0 |
 
 All 178 rows whole: `RES_1224_013708_dungeons_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
 
@@ -144,6 +145,21 @@ SUMMARY: 134/134 PASS, 0 FAIL
 **test_site_kept** (rc=0, 2476 s)
 ```
 SUMMARY test_site_kept: 16 passed, 0 failed
+```
+
+**test_site_presets** (rc=1, 384 s)
+```
+  [FAIL] [P2b:tower_downward] room to fight, clear height, ways wide enough, after dressing -- ["L0 WAY_NARROW:L0E01:40<48@(256, 120, 214)"]
+SUMMARY: 64/65 PASS, 1 FAIL, 341.9 s
+(tail)
+  [PASS] [F7] a puzzle that cannot be solved is caught
+  [PASS] [F8] a hidden door with no clue is caught
+  [PASS] [F9] one plan twice reads as alike
+  [PASS] [F10] a mouth of the wrong kind or depth never takes it
+  [PASS] [F13] two notes on one spot are caught
+  [PASS] [F11] a secret nobody can find is caught by the play
+  [PASS] [F12] a view walled up is caught
+SUMMARY: 64/65 PASS, 1 FAIL, 341.9 s
 ```
 
 test_site_closed is not on this branch (it lives on the line of claude/prod-puzzles-by-hand), so it was not run here.
