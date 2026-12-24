@@ -11,9 +11,8 @@ extends SceneTree
 ##   W2  day rollovers through the clock's day jobs: no repeat heralds, the snapshot refresh touches the ledger,
 ##       density and mercenary board in place, and each job stays under 8 ms of main thread;
 ##   W3  the levy comes home (peace): some whole, some hurt, some not at all, deterministic; grief rumours;
-##   W8  the market lives: over twelve worlds at war at least three of the five stall-keepers are left at home, whoever else
-##       is drawn; the town's levy is as large as the Chronicle says; who stayed is named with the reason on the board and in
-##       talk. Planted: with the rule at none (keepers_left 0) some world empties the market, and the same count says so;
+##   W8  the market lives: six worlds, six hosts each and a second one on top: three of the five stall-keepers at least are left at home; the town's levy is as large as the Chronicle says; who stayed is named with the reason on the board and in
+##       talk. Planted: with the rule at none (keepers_left 0) some levy leaves fewer, and the same count says so;
 ##   W4  save / load keeps the levy roll and the absences; W5 the knobs are read live; W6 determinism.
 ##
 ##   godot --headless --path game --script res://tests/world/test_m_realm_watch.gd
@@ -520,52 +519,85 @@ func _test_knobs() -> void:
 
 
 # ------------------------------------------------------------------ W8
-const MARKET_SEEDS := [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+const MARKET_SEEDS := [3, 7, 11, 12, 21, 42]
+const MARKET_HOSTS := 6
 const MARKET_KEEPERS := ["maelis_coin", "vela_loom", "dain_copper", "tessa_road", "harl_tenpenny"]   # by key, not by the rule's own list
+
+
+## The valley's realm calls up host number `n` (of a fortieth of its people); the levy answers it by the watch's own rule.
+## Keepers at home after it, and its herald's record.
+func _call_host(s: ValleySession, n: int) -> Dictionary:
+	var rw: RealmWatch = s.realm_watch
+	var w: RealmWatch._World = rw._read_world(s.chronicle)
+	var vr := int((w.setl[s.active_settlement_id] as Dictionary).owner)
+	var r: Dictionary = (w.realms[vr] as Dictionary).duplicate()
+	r["wars"] = 1
+	r["army"] = 990000 + n
+	w.realms[vr] = r
+	var now := int(s.chronicle.call(&"get_tick"))
+	for old: int in rw.levies:                                      # the hosts called before it are still in the field
+		w.armies.append({"id": old, "troops": int(rw.levies[old].troops_last)})
+	w.armies.append({"id": 990000 + n, "troops": maxi(40, int(r.get("population", 4000)) / 40), "created": now})
+	var logged := rw.log.size()
+	rw._watch_levy(w, s.active_settlement_id, vr, now)
+	return {"home": MARKET_KEEPERS.filter(func(k: String) -> bool: return not rw.absent_keys.has(k)).size(),
+		"rec": rw.log[-1] if rw.log.size() > logged else {}, "troops": int((w.armies[-1] as Dictionary).troops), "pop": int(r.get("population", 1))}
+
+
+func _nobody_away(rw: RealmWatch) -> void:
+	rw.absent_keys.clear()
+	rw.levies.clear()
+	rw.proclaimed.clear()
 
 
 func _test_market_kept() -> void:
 	print("\n-- W8. Whoever marches, the market keeps three of its five keepers --")
 	var levied := 0
 	var worst := 5
+	var worst_two := 5
 	var worst_planted := 5
 	var stayed_told := true
 	var stayed := 0
 	var count_ok := true
 	for sd: int in MARKET_SEEDS:
-		for planted: bool in [false, true]:
-			var s := ValleySession.new()
-			var o := BOOT.duplicate(true)
-			o["seed"] = sd
-			if not bool(s.boot(o).get("ok", false)):
-				_ok("W8", false, "seed %d boots" % sd)
+		var s := ValleySession.new()
+		var o := BOOT.duplicate(true)
+		o["seed"] = sd
+		if not bool(s.boot(o).get("ok", false)):
+			_ok("W8", false, "seed %d boots" % sd)
+			continue
+		s.deeds.ensure()
+		var rw: RealmWatch = s.realm_watch
+		for n in MARKET_HOSTS:
+			_nobody_away(rw)
+			rw.keepers_left = 0
+			worst_planted = mini(worst_planted, int(_call_host(s, n).home))
+			_nobody_away(rw)
+			rw.keepers_left = RealmWatch.LEVY_KEEPERS_LEFT
+			var a := _call_host(s, n)
+			var rec: Dictionary = a.rec
+			if rec.is_empty():
 				continue
-			var rw: RealmWatch = s.realm_watch
-			if planted:
-				rw.keepers_left = 0
-			rw.update(true)
-			var home := MARKET_KEEPERS.filter(func(k: String) -> bool: return not rw.absent_keys.has(k)).size()
-			if planted:
-				worst_planted = mini(worst_planted, home)
-			else:
-				worst = mini(worst, home)
-				for rec: Dictionary in rw.log:
-					if not (String(rec.kind) in ["levy", "levy_ongoing"]):
-						continue
-					levied += 1
-					var share := float(int(rec.troops)) / float(maxi(1, int(rec.realm_pop)))
-					count_ok = count_ok and int(rec.town_levy) == maxi(1, int(roundf(float(_valley_pop(s)) * share)))
-					var said := str(s.quest_log.get_rumors(0))
-					for nm: String in rec.stayed:
-						stayed += 1
-						stayed_told = stayed_told and String(rec.text).contains(nm) and String(rec.text).contains("keeps its market") \
-							and said.contains("%s was called to the levy" % nm)
-					print("     seed %d: %d of 5 keepers at home; %s" % [sd, home, String(rec.text)])
-			s.release()
-	_ok("W8", levied >= 3 and worst >= 3, "%d levies in %d worlds, never fewer than %d of five keepers at home" % [levied, MARKET_SEEDS.size(), worst], "keepers=%d" % worst)
-	_ok("W8", count_ok, "the town's levy stays the Chronicle's own count")
+			levied += 1
+			worst = mini(worst, int(a.home))
+			count_ok = count_ok and int(rec.town_levy) == maxi(1, int(roundf(float(_valley_pop(s)) * float(int(a.troops)) / float(int(a.pop))))) \
+				and (rec.marched as Array).size() >= 1
+			var said := str(s.quest_log.get_rumors(0))
+			for nm: String in rec.stayed:
+				stayed += 1
+				stayed_told = stayed_told and String(rec.text).contains(nm) and String(rec.text).contains("keeps its market") and said.contains("%s was called to the levy" % nm)
+			var b := _call_host(s, n + 100)                                 # a second host while the first is out
+			worst_two = mini(worst_two, int(b.home))
+			if not (b.rec as Dictionary).is_empty() and (b.rec.marched as Array).is_empty():
+				count_ok = count_ok and not String(b.rec.text).contains("others")      # "31 marched: 31 others" says nothing
+		if sd == 12:
+			print("     seed 12, the last host: %s" % String((rw.log[-1] as Dictionary).text))
+		s.release()
+	_ok("W8", levied == MARKET_SEEDS.size() * MARKET_HOSTS and worst == 3 and worst_two == 3, "%d levies in %d worlds: %d of five keepers at home at the least, %d with a second host out" % [
+		levied, MARKET_SEEDS.size(), worst, worst_two], "keepers=%d,%d" % [worst, worst_two])
+	_ok("W8", count_ok, "the town's levy stays the Chronicle's own count, and somebody marches every time")
 	_ok("W8", stayed >= 1 and stayed_told, "who was called and stayed is named with the reason, on the board and in talk (%d)" % stayed, "stayed=%d" % stayed)
-	_ok("W8", worst_planted < 3, "planted: without the rule a world has %d of five keepers left, and the count sees it" % worst_planted, "planted")
+	_ok("W8", worst_planted < 3, "planted: without the rule a levy leaves %d of five keepers, and the count sees it" % worst_planted, "planted=%d" % worst_planted)
 
 
 # ------------------------------------------------------------------ W6

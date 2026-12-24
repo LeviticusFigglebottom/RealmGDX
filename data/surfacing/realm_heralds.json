@@ -35,6 +35,7 @@
     "army_near": "A host of {troops} men of {owner} under {leader} marches on {goal}, {dist} from {valley}.",
     "levy": "{count} of {valley}'s men and women marched with the levy of {realm} ({troops} under arms of {realm_pop} souls, {share}): {names}.",
     "levy_ongoing": "{count} of {valley}'s men and women are away with the levy of {realm} ({troops} under arms of {realm_pop} souls, {share}): {names}.",
+    "levy_nobody_known": "none of them from the stalls and workshops",
     "levy_stayed": "{names} were called too and stay at their stalls: a town that must eat keeps its market.",
     "levy_stayed_one": "{names} was called too and stays at the stall: a town that must eat keeps its market.",
     "levy_return": "The levy of {realm} is home after {days} days. {returned}",

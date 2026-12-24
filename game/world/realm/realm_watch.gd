@@ -583,7 +583,7 @@ func _watch_levy(w: _World, valley_sid: int, vrealm: int, now: int) -> Dictionar
 			"town_levy": town, "share_pm": int(roundf(share * 1000.0)), "marched": marched, "names": names, "stayed": stayed, "fates": {},
 			"closed": false, "closed_tick": -1}
 		var others := town - names.size()
-		var who := _join(names + (["%d others" % others] if others > 0 else []))
+		var who := _join(names + (["%d others" % others] if others > 0 else [])) if not names.is_empty() else _line("levy_nobody_known")
 		var vars := {"count": town, "valley": _valley_name(valley_sid), "realm": String(r.get("name", "the realm")),
 			"troops": _num(troops), "realm_pop": _num(rpop), "share": "%.1f%%" % (share * 100.0), "names": who}
 		var tpl := "levy" if (now - raised) <= TICKS_PER_DAY else "levy_ongoing"
