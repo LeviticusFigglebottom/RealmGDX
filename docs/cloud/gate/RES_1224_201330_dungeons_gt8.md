@@ -1,16 +1,16 @@
-# Result 1224_201330_dungeons_gt8 (final, 21:04 UTC, by GT8)
+# Result 1224_201330_dungeons_gt8 (final, 22:50 UTC, by GT8)
 - branch: claude/prod-geode-blight@a30b3cc9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
-| part | rc | s | SCRIPT ERROR | leak lines |
-|---|---|---|---|---|
-| op_and_lambda_lint | 0 | 145 | 0 | 0 |
-| test_db_bosses_unit | 0 | 43 | 0 | 0 |
-| test_db_judge | 1 | 55 | 0 | 0 |
-| test_db_kinds | 1 | 52 | 0 | 0 |
-| test_db_loot_rules | 0 | 1 | 0 | 0 |
-| test_db_site_after | 1 | 44 | 0 | 0 |
-| test_site_puzzles | 0 | 128 | 0 | 0 |
-| test_site_secrets | 0 | 61 | 0 | 0 |
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| op_and_lambda_lint | PASS | 0 | 145 | 0 | 0 |
+| test_db_bosses_unit | PASS | 0 | 43 | 0 | 0 |
+| test_db_judge | **FAIL** | 1 | 55 | 0 | 0 |
+| test_db_kinds | **FAIL** | 1 | 52 | 0 | 0 |
+| test_db_loot_rules | PASS | 0 | 1 | 0 | 0 |
+| test_db_site_after | **FAIL** | 1 | 44 | 0 | 0 |
+| test_site_puzzles | PASS | 0 | 128 | 0 | 0 |
+| test_site_secrets | PASS | 0 | 61 | 0 | 0 |
 
 **op_and_lambda_lint** (rc=0, 145 s)
 ```
