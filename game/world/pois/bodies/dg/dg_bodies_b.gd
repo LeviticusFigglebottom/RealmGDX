@@ -42,11 +42,19 @@ static func grow(spec: Dictionary) -> Dictionary:
 	var lost := c.sweep_floaters()
 	var parts: Array = []
 	if (scr as Object).has_method(&"parts"):
-		for p: Dictionary in scr.call(&"parts", c, spec):
+		for p: Dictionary in scr.call(&"parts", spec):
+			# Where it hangs is a hook the standing body left: `part:<name>`. None, and it is gone (stolen, fallen).
+			var at: Variant = null
+			for hk: Dictionary in c.hooks:
+				if String(hk["kind"]) == "part:" + String(p["name"]):
+					at = hk["pos"]
+			if at == null:
+				continue
 			var pc := canvas_of(spec, p["half"], float(p["height"]), float(p.get("footing", 0.5)))
 			scr.call(&"draw_part", String(p["name"]), pc, spec)
 			var r := p.duplicate()
 			r["canvas"] = pc
+			r["at"] = at
 			parts.append(r)
 	return {"canvas": c, "parts": parts, "floaters": lost, "solid": solid, "row": row}
 

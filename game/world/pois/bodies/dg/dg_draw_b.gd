@@ -309,6 +309,217 @@ static func deck(f: Frame, l: Lines, r: String, y: float, u0: float, u1: float, 
 				c.vol.set_voxel(int(floorf(g.x)), int(floorf(g.y)), int(floorf(g.z)), id_v)
 
 
+# ------------------------------------------------------------------ houses
+
+## How the land's people close a wall: "framed" (plaster between timbers), "stone", or "boards".
+static func wall_way(c: PoiCanvas) -> String:
+	var g := String(c.g("wall"))
+	if g in ["plast", "whitewash", "daub", "limewash_ochre", "limewash_pink", "felt"]:
+		return "framed"
+	if g in ["plank", "logwall", "bamboo", "oak", "canvas"]:
+		return "boards"
+	return "stone"
+
+
+## How steeply they roof (rise per run), and whether the ridge sweeps up to its ends.
+static func pitch(c: PoiCanvas) -> float:
+	return clampf(float(c.style.get("pitch", 1.0)), 0.55, 1.35)
+
+
+static func swept(c: PoiCanvas) -> bool:
+	return String((c.style.get("motif", {}) as Dictionary).get("gable", "")).contains("swept")
+
+
+## One wall between two local corners on the frame's floor line, `hv` high, with openings [[from, to, y0, y1] (m along
+## it)]. It is drawn in their way of building; `gone` tears boards out of it or eats its top.
+static func wall(f: Frame, a: Vector3, b: Vector3, hv: float, openings: Array = [], gone := 0.0, thick := 0.25) -> void:
+	var c := f.c
+	var d := b - a
+	var ln := d.length()
+	var s := f.sub(a, Basis(Vector3.UP, atan2(-d.z, d.x)))
+	var t := thick * 0.5
+	match wall_way(c):
+		"stone":
+			var y := 0.0
+			var row := 0
+			while y < hv - 0.05:
+				var x := -0.35 if (row & 1) == 1 else 0.0
+				while x < ln - 0.05:
+					var e := minf(x + 0.6 + 0.3 * c.h(int(x * 8.0), row, 5), ln)
+					var top_gone := gone * hv * VoxelVolume.value_noise((x + a.x) * 0.9, a.z, c.seed_v + 31)
+					if y < hv - top_gone:
+						s.box("wall", Vector3(maxf(x, 0.0), y, -t * 1.3), Vector3(e, minf(y + 0.375, hv), t * 1.3))
+					x = e
+				y += 0.375
+				row += 1
+		"framed":
+			s.box("wall", Vector3(0.0, 0.0, -t), Vector3(ln, hv, t))
+			var n := maxi(int(roundf(ln / 1.2)), 1)
+			for q in n + 1:
+				var x2 := clampf(ln * float(q) / float(n), 0.1, ln - 0.1)
+				if gone > 0.0 and q < n and c.r01() < gone * 0.6:
+					# The daub has fallen out of the bay.
+					s.box("", Vector3(x2 + 0.1, hv * c.rrange(0.1, 0.4), -0.4), Vector3(ln * float(q + 1) / float(n) - 0.1, hv - 0.2, 0.4))
+				s.box("timber", Vector3(x2 - 0.1, 0.0, -t - 0.06), Vector3(x2 + 0.1, hv, t + 0.06))
+			for yy: float in [0.1, hv * 0.5, hv - 0.1]:
+				s.bar("timber", Vector3(0.0, yy, 0.0), Vector3(ln, yy, 0.0), thick + 0.12)
+			s.bar("timber", Vector3(0.1, hv * 0.5, t), Vector3(minf(1.2, ln * 0.5), hv - 0.1, t), 0.14)
+			s.bar("timber", Vector3(ln - 0.1, hv * 0.5, t), Vector3(ln - minf(1.2, ln * 0.5), hv - 0.1, t), 0.14)
+		_:
+			s.boards("wall", Vector3(0.0, 0.0, -t * 0.5), Vector3(ln, hv, t * 0.5), 0, 0.25, gone * 0.45, gone * 0.4, 1)
+			for yy2: float in [0.12, hv - 0.1]:
+				s.bar("timber", Vector3(0.0, yy2, 0.0), Vector3(ln, yy2, 0.0), thick)
+			for x3: float in [0.1, ln - 0.1]:
+				s.bar("timber", Vector3(x3, 0.0, 0.0), Vector3(x3, hv, 0.0), thick)
+	for o: Array in openings:
+		s.box("", Vector3(o[0], o[2], -0.5), Vector3(o[1], o[3], 0.5))
+		if wall_way(c) != "stone":
+			for x4: float in [float(o[0]) - 0.06, float(o[1]) + 0.06]:
+				s.bar("timber", Vector3(x4, o[2], 0.0), Vector3(x4, o[3], 0.0), thick)
+		s.bar("timber", Vector3(float(o[0]) - 0.1, float(o[3]) + 0.06, 0.0), Vector3(float(o[1]) + 0.1, float(o[3]) + 0.06, 0.0), thick)
+
+
+## A gabled roof over w x d (m) from the eaves line y, its ridge along local x: rafters, ridge and a skin laid in
+## patches of which `gone` 0..1 are missing. `keep(x, side, down) -> bool` may hold or tear patches of its own (null).
+static func gable_roof(f: Frame, w: float, d: float, y: float, gone: float, eave := 0.45, keep := Callable()) -> float:
+	var c := f.c
+	var pt := pitch(c)
+	var rise := d * 0.5 * pt
+	var run := d * 0.5 + eave
+	var hw := w * 0.5 + eave * 0.8
+	var sweep := 0.9 if swept(c) else 0.0
+	var ang := atan(pt)
+	var ln := run / cos(ang)
+	var lift := func(x: float) -> float:
+		return sweep * pow(absf(x) / hw, 2.4)
+	var nx := int(ceil(hw * 2.0 / 0.4))
+	var salt := int(f.at.x * 7.0) + int(f.at.z * 3.0)
+	for side: float in [-1.0, 1.0]:
+		var rows := int(ceil(ln / 0.5))
+		for i in nx:
+			var x0 := -hw + hw * 2.0 * float(i) / float(nx)
+			var x1 := -hw + hw * 2.0 * float(i + 1) / float(nx)
+			var top := f.sub(Vector3(0.0, y + rise + float(lift.call((x0 + x1) * 0.5)) + 0.1, 0.0), Basis(Vector3.RIGHT, side * ang))
+			for r in rows:
+				var s0 := ln * float(r) / float(rows)
+				var s1 := ln * float(r + 1) / float(rows)
+				var n := VoxelVolume.value_noise(x0 * 0.75 + side * 20.0, s0 * 0.8 + float(salt), c.seed_v + 47)
+				if keep.is_valid():
+					var k: int = keep.call((x0 + x1) * 0.5, side, s0 / ln)
+					if k < 0 or (k == 0 and n < gone):
+						continue
+				elif n < gone:
+					continue
+				# Courses lap: each lies a finger over the one below.
+				top.box("roof", Vector3(x0, -0.02, side * s0), Vector3(x1, 0.2 + 0.05 * float((r + i) & 1), side * (s1 + 0.05)))
+		var m := maxi(int(roundf(w / 0.9)), 2)
+		for q in m + 1:
+			var x := lerpf(-w * 0.5 + 0.1, w * 0.5 - 0.1, float(q) / float(m))
+			if gone > 0.6 and c.r01() < (gone - 0.6):
+				continue
+			f.bar("timber", Vector3(x, y + rise + float(lift.call(x)), 0.0), Vector3(x, y - eave * pt * 0.6, side * (d * 0.5 + eave * 0.6)), 0.16)
+	var prev := Vector3(-hw, y + rise + float(lift.call(-hw)) + 0.08, 0.0)
+	for q2 in range(1, 9):
+		var x2 := lerpf(-hw, hw, float(q2) / 8.0)
+		var p := Vector3(x2, y + rise + float(lift.call(x2)) + 0.08, 0.0)
+		f.bar("timber", prev, p, 0.24)
+		prev = p
+	for s2: float in [-1.0, 1.0]:
+		f.bar("timber", Vector3(-w * 0.5, y, s2 * d * 0.5), Vector3(w * 0.5, y, s2 * d * 0.5), 0.22)
+	return y + rise
+
+
+## The gable's triangle over a wall's top at local x, boards upright; `door`: half width and height of a gap in it.
+static func gable_end(f: Frame, x: float, d: float, y: float, gone := 0.0, door := Vector2.ZERO) -> void:
+	var c := f.c
+	var pt := pitch(c)
+	var n := maxi(int(d / 0.25), 2)
+	for q in n:
+		var z0 := -d * 0.5 + d * float(q) / float(n)
+		var z1 := z0 + d / float(n)
+		var hv := (d * 0.5 - absf((z0 + z1) * 0.5)) * pt
+		if hv < 0.1 or c.r01() < gone:
+			continue
+		var y0 := y
+		if door.x > 0.0 and absf((z0 + z1) * 0.5) < door.x:
+			y0 = y + door.y
+			if y0 >= y + hv:
+				continue
+		f.box("plank", Vector3(x - 0.08, y0, z0), Vector3(x + 0.08, y + hv, z1))
+	f.bar("timber", Vector3(x, y, -d * 0.5), Vector3(x, y, d * 0.5) if door.x <= 0.0 else Vector3(x, y, -door.x), 0.2)
+	if door.x > 0.0:
+		f.bar("timber", Vector3(x, y, door.x), Vector3(x, y, d * 0.5), 0.2)
+
+
+## Boards on posts from a to b (metres, their tops at the points' y), `wide` m; the posts go down to `bed`. `gone` of the
+## boards are missing, never two in a row, so a man still gets over.
+static func boardwalk(c: PoiCanvas, a: Vector3, b: Vector3, wide: float, bed: float, gone := 0.0, rail := 0.0) -> void:
+	var d := b - a
+	var flat := Vector3(d.x, 0.0, d.z)
+	var ln := flat.length()
+	if ln < 0.1:
+		return
+	var f := Frame.new(c, a, Basis(Vector3.UP, atan2(flat.x, flat.z)))
+	var n := maxi(int(roundf(ln / 0.3)), 1)
+	var last := false
+	for q in n:
+		var y0 := d.y * (float(q) + 0.5) / float(n)
+		if not last and q > 0 and q < n - 1 and c.r01() < gone:
+			last = true
+			continue
+		last = false
+		var sk := c.rrange(-0.12, 0.12)
+		var tilt := c.rrange(-0.03, 0.03) if gone > 0.0 else 0.0
+		var g := f.sub(Vector3(sk, y0, (float(q) + 0.5) * ln / float(n)), Basis(Vector3.BACK, tilt))
+		g.box("plank", Vector3(-wide * 0.5, -0.12, -0.13), Vector3(wide * 0.5, 0.0, 0.13))
+	var m := maxi(int(roundf(ln / 1.7)), 1)
+	for s: float in [-1.0, 1.0]:
+		f.bar("timber", Vector3(s * wide * 0.36, -0.2, 0.0), Vector3(s * wide * 0.36, d.y - 0.2, ln), 0.16)
+		for q2 in m + 1:
+			var t := float(q2) / float(m)
+			var up := 0.0
+			if rail > 0.0 and c.r01() > gone:
+				up = rail
+			f.bar("timber", Vector3(s * (wide * 0.5 + 0.06), bed - a.y, ln * t), Vector3(s * (wide * 0.5 + 0.06), d.y * t + up - 0.05, ln * t), 0.16)
+			f.bar("timber", Vector3(-wide * 0.5, d.y * t - 0.2, ln * t), Vector3(wide * 0.5, d.y * t - 0.2, ln * t), 0.14)
+
+
+## An open boat, `ln` m long, on whatever the frame says: skin, ribs, thwarts.
+static func skiff(f: Frame, ln: float, gone := 0.0) -> void:
+	var l := Lines.new()
+	l.ln = ln
+	l.beam = ln * 0.32
+	l.depth = 0.55
+	l.sheer = 0.3
+	l.full = 2.4
+	l.rake = 0.3
+	l.flat = 0.5
+	var c := f.c
+	var salt := c.seed_v + int(f.at.x * 5.0)
+	skin(f, l, "plank", -1.0, 1.0, func(u: float, h: float, side: float) -> bool:
+		return VoxelVolume.value_noise(u * 6.0 + side * 9.0, h * 3.0, salt) < gone, 0.6)
+	for u: float in [-0.45, 0.1, 0.55]:
+		var hw := l.half(u, 0.7)
+		f.box("plank", Vector3(-hw, 0.34, l.at(u, 0.7, 1.0).z - 0.12), Vector3(hw, 0.44, l.at(u, 0.7, 1.0).z + 0.12))
+
+
+## A bare tree with its root at `y`, leaning by `lean`.
+static func snag(c: PoiCanvas, x: float, y: float, z: float, hv: float, lean := Vector3.ZERO, r := "deadwood") -> void:
+	var a := vox(c, Vector3(x, y, z))
+	var b := vox(c, Vector3(x, y + hv, z) + lean)
+	c.taper(r, a, b, 2.6, 0.9)
+	for q in c.rint(4, 6):
+		var t := c.rrange(0.4, 0.92)
+		var from := a.lerp(b, t)
+		var ang := c.rrange(0.0, TAU)
+		var ln := hv * INV * c.rrange(0.18, 0.36) * (1.2 - t * 0.5)
+		var to := from + Vector3(cos(ang) * ln, ln * 0.65, sin(ang) * ln)
+		c.taper(r, from, to, 1.4, 0.7)
+		for w in 2:
+			var a2 := ang + c.rrange(-1.0, 1.0)
+			c.taper(r, from.lerp(to, 0.6), from.lerp(to, 0.6) + Vector3(cos(a2) * ln * 0.5, ln * 0.3, sin(a2) * ln * 0.5), 0.9, 0.6)
+
+
 # ------------------------------------------------------------------ ground and small things
 
 ## Ground raised by a shape in metres (`top(x, z) -> float`, the height in m; 0 or less: nothing): sand, silt, snow, a
