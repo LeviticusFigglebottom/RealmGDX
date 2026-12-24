@@ -350,3 +350,4 @@
 - heartbeat 2026-12-24 17:19 UTC (running: nothing; 0 waiting)
 - 2026-12-24 17:30 UTC: **for the weapons and motion lanes, 12bc8e49: test_at_ease has two reds that claude/pc-playtest3 a95f9e4d has not: in plate, a weapon on the hip at run and sprint hangs 5.8 cm off him and goes 5.1 cm into the trunk (4.4 to 4.6 there). The crossbow row is the known one. RES_1224_171650_weapons_gt4.**
 - heartbeat 2026-12-24 17:37 UTC (running: 1223_182208_next1 test_site_moments,1224_171302_weapons-slopesW1 test_out_of_the_water; 0 waiting)
+- heartbeat 2026-12-24 17:55 UTC (running: 1223_182208_next1 test_site_moments,1224_171302_weapons-slopesW1 test_out_of_the_water; 0 waiting)
