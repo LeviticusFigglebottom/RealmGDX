@@ -18,3 +18,4 @@ FAIL: 324 passed, 1 failed
 ## Notes
 - Taken from the six rows of GT3 that had not begun 20 minutes after the claim (QUEUE.md rule 2). test_biome_flora and the seven sets of test_ways_ridden are still free.
 - test_region_plan ran on 86450d4b; test_region_pages and test_biome_looks run on 0ba9f26c, the newer commit of the branch. test_region_sites is asked again there and is in RES_1224_192352_worldgen_gt5.
+- test_biome_looks: only the time row is red (the map on its workers in 22.6 s, 20 allowed, two games beside): a number, no verdict. On this box today it read 20.5 s on 99cdb482 and 20.8 s on d0acc1be, and was green on 02115305. The other 324 rows are green.
