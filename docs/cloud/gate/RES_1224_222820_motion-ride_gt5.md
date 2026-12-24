@@ -24,3 +24,4 @@ HORSE RIVER COUNTRY: FAIL
 
 ## Notes
 - test_horse_ride: green at GT3 on the same sha (RES_1224_222450_motion-ride_gt3). test_horse_river_country is red here as at GT10, the same row and the same four places, 4 of 13 where three are allowed: it does not depend on the box.
+- test_ride_beats_running: one row red, ROAD, she leaves the road by 6.2 m at (487, 282) at 5.7 m/s; the same bend as before, where it was 10.9 m on 303d042e and 10.5 m on the commit GT8 ran. So 67e29b01 made it better, not yet good. Everything else is green, and so are test_n_water_e2e and test_valley_saddle.
