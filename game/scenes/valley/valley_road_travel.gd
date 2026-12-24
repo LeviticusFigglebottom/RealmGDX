@@ -480,6 +480,9 @@ func waystone_card(slot: int) -> Dictionary:
 		return {"facts": facts, "choices": choices}
 	var dests := destinations(slot)
 	facts.append({"k": word("trip_fact_k"), "v": word("trip_fact_v", {"count": dests.size()})})
+	var great := great_place(slot)
+	if great != "":
+		facts.append({"k": word("great_k"), "v": great})
 	var busy := _busy(slot)
 	for d: Dictionary in dests:
 		var plan: Dictionary = d["plan"]
@@ -556,6 +559,25 @@ static func guide_price(plan: Dictionary) -> int:
 ## Whether the guide loses the way in the drifts on the trip begun at `tick` (hours more and a chilled traveller).
 static func guide_loses(world_seed: int, slot: int, tick: int) -> bool:
 	return RealmRng.draw_f01(world_seed, STREAM_KEY_ROAD ^ slot, RealmRng.STREAM_TRV_WEATHER, tick, 7) < _pass_num("guide_lost", 0.15)
+
+
+## What the post says of the greatest place of these parts (the wide country; "" elsewhere): the city and its quarter, or that there is
+## none and which place comes nearest to one, carved by whoever rules here (TownWorld.facts' `rule`).
+func great_place(slot: int) -> String:
+	var s := _session()
+	if s == null:
+		return ""
+	var road := TownWorld.road_facts(s, _here(slot))
+	if road.is_empty():
+		return ""
+	if bool(road["far_here"]):
+		return word("great_here" if bool(road["far_real"]) else "great_none_here", {"city": String(road["far_city"])})
+	var key := "great_city"
+	if not bool(road["far_real"]):
+		key = "great_none_%s" % String(TownWorld.of_session(s).get("rule", "crown"))
+		if not (cfg("words") as Dictionary).has(key):
+			key = "great_none_crown"
+	return word(key, {"city": String(road["far_city"]), "way": String(road["far_way"])})
 
 
 ## Cloud W (AUDIT_2, trader): the hour a trip of `hours` begun now ends, and whether the stalls are shut then.

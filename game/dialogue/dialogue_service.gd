@@ -485,6 +485,8 @@ func _menu(player_id: int, npc: int, c: Dictionary, sess: Dictionary) -> Array:
 		m.append({"id": "topic:smalltalk", "label": _label(c, "menu.smalltalk", "Small talk")})
 		if not (c.get("world", {}) as Dictionary).is_empty():
 			m.append({"id": "topic:ruler", "label": _label(c, "menu.ruler", "What do you make of the rulers here?")})
+			if (c["world"] as Dictionary).has("far_city") and String(c.place.building_role) in ["tavern", "inn"]:
+				m.append({"id": "topic:road", "label": _label(c, "menu.road", "What lies down the road?")})
 		var role := String(c.speaker.role)
 		if role in ["role.merchant", "role.artisan", "role.farmer", "role.fisher", "role.laborer", "role.herder", "role.miner"] or String(c.place.building_role) in ["market", "tavern"]:
 			m.append({"id": "topic:prices", "label": _label(c, "menu.prices", "Prices")})
@@ -562,6 +564,8 @@ func _choose(player_id: int, npc: int, choice: String) -> Dictionary:
 					_topic_town(player_id, npc, lines)
 				"ruler":
 					_topic_ruler(player_id, npc, c, lines)
+				"road":
+					_topic_road(player_id, npc, c, lines)
 		"people":
 			_topic_person(player_id, npc, int(arg), c, lines)
 		"attitude":
@@ -824,6 +828,22 @@ func _topic_ruler(player_id: int, npc: int, c: Dictionary, lines: Array) -> void
 	if second != "":
 		_line(lines, npc, _say(c, second, _seed(npc, "ruler_second"), player_id, {"quirk_tics": false}), "topic")
 	_line(lines, npc, _say(c, "world.fear" if (_seed(npc, "ruler_third") & 1) == 0 else "world.ways", _seed(npc, "ruler_world"), player_id, {"quirk_tics": false}), "topic")
+
+
+## "What lies down the road?", asked in an inn of the wide country: the city by name and quarter; where these parts have none, that,
+## and which place is the nearest thing to one, in the voice of who rules here (world.far.none.<rule>); then the other great place.
+func _topic_road(player_id: int, npc: int, c: Dictionary, lines: Array) -> void:
+	var w: Dictionary = c.get("world", {})
+	var sym := "world.far.here" if bool(w.get("far_here", false)) else "world.far.city"
+	if not bool(w.get("far_real", false)):
+		sym = "world.far.none.%s" % String(w.get("rule", "crown"))
+		if bool(w.get("far_here", false)):
+			sym = "world.far.none_here"
+		elif not grammar.has_symbol(sym):
+			sym = "world.far.none.crown"
+	_line(lines, npc, _say(c, sym, _seed(npc, "road"), player_id, {"quirk_tics": false}), "topic")
+	if String(w.get("far_town", "")) != "":
+		_line(lines, npc, _say(c, "world.far.town", _seed(npc, "road_town"), player_id, {"quirk_tics": false}), "topic")
 
 
 func _topic_prices(player_id: int, npc: int, c: Dictionary, lines: Array) -> void:

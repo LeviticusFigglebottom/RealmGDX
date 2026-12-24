@@ -6,7 +6,7 @@
   "symbols": {
     "menu.rumours": ["Heard any rumours?"], "menu.people": ["Tell me about someone."], "menu.places": ["Where can I find...?"],
     "menu.work": ["Any work going?"], "menu.deeds": ["What do folk say of me?"], "menu.prices": ["How's trade?"],
-    "menu.news": ["What's happened while I was gone?"], "menu.self": ["Tell me about yourself."], "menu.ruler": ["What do you make of the rulers here?"],
+    "menu.news": ["What's happened while I was gone?"], "menu.self": ["Tell me about yourself."], "menu.ruler": ["What do you make of the rulers here?"], "menu.road": ["What lies down the road?"],
     "menu.faith": ["Are you a believer?"], "menu.smalltalk": ["Small talk."], "menu.why": ["Why?"], "menu.trade": ["Let's trade."],
     "menu.farewell": ["Farewell."], "menu.charm": ["(Charm)"], "menu.threaten": ["(Threaten)"], "menu.bribe": ["(Bribe)"], "menu.lie": ["(Lie)"],
     "menu.plead": ["(Plead)"], "menu.gift": ["(Give a gift)"],

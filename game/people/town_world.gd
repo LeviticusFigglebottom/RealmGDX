@@ -49,6 +49,7 @@ static func refresh(store: Object, session: Object, row: Dictionary) -> Dictiona
 			realm = r
 	var policy: Dictionary = ch.call(&"get_realm_policy", owner) if owner != 0 and ch != null and ch.has_method(&"get_realm_policy") else {}
 	var w := facts(realms.size(), realm, held, JK.overrides_of(session), realms)
+	w.merge(road_facts(session, int(row.get("id", 0))))
 	var si: Dictionary = (store.settlement_info as Dictionary).duplicate(true)
 	for k: String in ["safety", "prosperity", "food_security", "unrest", "garrison", "walls"]:
 		if row.has(k):
@@ -84,6 +85,39 @@ static func lodge(house: Object, town: Object) -> bool:
 	if said != "":
 		(house.names as Dictionary)[house.settlement_id] = {"name": said, "first": said}
 	return true
+
+
+## What lies down the road from settlement `from_id` in the wide country (the session's roster, laid from its plan): `far_city` the
+## greatest place of these parts by name, `far_way` the quarter it lies in, `far_real` whether it is a city, `far_town` and
+## `far_town_way` the other great place. {} in the near country, and in the greatest place itself but for `far_here`.
+const CITY_TIER := 3
+static func road_facts(session: Object, from_id: int) -> Dictionary:
+	var vm: Object = session.get(&"valley_map") as Object if session != null else null
+	if vm == null or not (vm.get(&"hamlets") is Array):
+		return {}
+	var here := Vector2.ZERO
+	var part := {}
+	for h: Variant in vm.get(&"hamlets"):
+		if not (h is Dictionary):
+			continue
+		if int((h as Dictionary).get("settlement_id", 0)) == from_id:
+			here = (h as Dictionary).get("pos_m", Vector2.ZERO)
+		if String((h as Dictionary).get("part", "")) in ["town", "city"]:
+			part[String(h["part"])] = h
+	if not part.has("city"):
+		return {}
+	var c: Dictionary = part["city"]
+	var out := {"far_city": String(c["name"]), "far_real": int(c.get("plan_tier", 0)) >= CITY_TIER, "far_here": int(c["settlement_id"]) == from_id,
+		"far_way": way_word((c["pos_m"] as Vector2) - here)}
+	if part.has("town") and int(part["town"]["settlement_id"]) != from_id:
+		out["far_town"] = String(part["town"]["name"])
+		out["far_town_way"] = way_word((part["town"]["pos_m"] as Vector2) - here)
+	return out
+
+
+## The quarter a way over the map leads to (x east, y south).
+static func way_word(d: Vector2) -> String:
+	return ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"][posmod(roundi(rad_to_deg(d.angle_to(Vector2.UP)) / -45.0), 8)]
 
 
 static func facts(realms: int, realm: Dictionary, held: int, ov: Dictionary, all: Array = []) -> Dictionary:
