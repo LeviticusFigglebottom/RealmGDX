@@ -1,4 +1,4 @@
-# Result 1224_194741_country_gt3 (part, 1 to come, 20:30 UTC, by GT3)
+# Result 1224_194741_country_gt3 (part, 1 to come, 20:31 UTC, by GT3)
 - branch: claude/pc-country-ground @ da4f449c8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_we_water_unit, one row of 22, the same in two runs: next6's own, not the join's.** With the river at 1.0 she must find no way in at any of 16 places; at one she does. The same row is red on next6 c1294f9b alone.
@@ -8,7 +8,7 @@
 1. **land_lint** (the check stands on the country's side only, c1294f9b has none): next6's code names a land without asking LandOf: audio/world/places_rule.gd:136, audio/world/sound_facts.gd:21, people/town_world.gd:103, scenes/valley/living_valley.gd:1067, scenes/valley/valley_session.gd (climate 3, was 2; meadow 6, was 5; lines 532, 543, 559; 223, 549, 552, 563, 1611, 4123).
 2. **save_audit:** game/world/region/tools/plant_list.gd::_run (line 16) writes a file and has no row in docs/SAVES.md (worldgen's 4539f920).
 3. **mod_lint** (its tests and the parity check): tools/mod_lint's expected.json is stale, the wild fauna's entries now carry `biome` and `species_from`: `python3 tools/mod_lint/tests/gen_expected.py` once, if that change is meant.
-4. Not the tree's: audio_audit, audio_synth, level_audit and music_synth were red here only because this box had no scipy: audio_audit is green with it (25 of 25), the other three run again as rows of their own. **For the other runners: `pip install scipy` before data_tools of a tree with next6 in it.**
+4. Not the tree's: audio_audit, audio_synth, level_audit and music_synth were red here only because this box had no scipy: audio_audit is green with it (25 of 25), and so are the other three, as the rows with_scipy show. **For the other runners: `pip install scipy` before data_tools of a tree with next6 in it.**
 
 7 pass, 4 not; SCRIPT ERROR lines 0; leaks at exit: test_inn_hour, test_inn_town
 
