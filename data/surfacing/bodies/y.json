@@ -12,9 +12,9 @@
    ]
   },
   "fairy_ring": {
-   "half": [6.5, 6.5], "height": 6.5, "lay": "open", "ground": "wood",
-   "spot": [0.0, 5.4], "seen": 260.0,
-   "by_card": ["look"], "passes": ["state"],
+   "half": [8.0, 8.0], "height": 6.5, "lay": "open", "ground": "wood",
+   "spot": [0.0, 7.0], "seen": 260.0,
+   "by_card": ["look"], "fray": false, "passes": ["state"],
    "beasts": [
     {"hook": "beast:finch", "species": "songbird", "clip": "perch"},
     {"hook": "beast:finch2", "species": "songbird", "clip": "perch"}

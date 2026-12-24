@@ -412,7 +412,7 @@ static func off_lanes(o: Vector2, ways: Array) -> float:
 ## Nothing soft grows where feet go: grass, flowers, fallen leaves and roots are gone from the ways to the acts. Last of all.
 static func tread(c: PoiCanvas, kind: String) -> void:
 	var soft := {}
-	for r: String in ["tuft", "bloom", "accent", "litter", "leaf", "fern", "bark", "may"]:
+	for r: String in ["tuft", "bloom", "accent", "litter", "leaf", "fern", "bark", "may", "rank"]:
 		if c.roles.has(r):
 			for v: int in c.ids(r):
 				soft[v] = true
