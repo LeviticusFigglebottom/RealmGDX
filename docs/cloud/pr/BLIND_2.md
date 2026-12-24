@@ -17,8 +17,9 @@ six coats of paint. Free Cities alone plays differently, and Dark Age differs fo
 | The Wide Country | kept | not: the way down has no mark on the map, he never went | D+ |
 | The Old Empire | kept | not: the calmest days, no hand of the Empire anywhere | D- |
 
-The player is a routine. He follows an errand only by its mark on the map; what the suites show can be done by keys (the barrow, the serjeant) he missed
-for want of one. That is a finding, not an excuse: a newcomer uses the map too.
+**Corrected at 23:40 UTC: in four worlds the "done" column is my player's fault, not the game's.** "My errand has no mark on the map" is his line, and untrue: he
+looked in an old list of pins, by the notice's title. The lamp and the serjeant are marked (`test_wide_country_down` WD03, `test_any_sword` AS02). He is
+mended, and those four worlds are played again; until then judge Provinces, Frontier, Wide Country and Dark Age by the first column only.
 
 ## What would do most, in the readers' words
 1. Every world a first errand like Free Cities' own: in acts, marked on the map, possible only there.
@@ -28,7 +29,7 @@ for want of one. That is a finding, not an excuse: a newcomer uses the map too.
 ## Faults
 | # | Fault | Where | For |
 | --- | --- | --- | --- |
-| 1 | An errand taken off the board has no mark on the map: the lamp in the barrow, the serjeant ("east of the training yard") | Dark Age, Frontier, Wide Country, Provinces | PR |
+| 1 | (struck out: "no mark on the map" was the player's error, see above) | | |
 | 2 | "They held a feast here. Roast pig and dancing", where the feast is kept behind barred doors | Dark Age d3 | PR, mended on `cloud-pr-square` |
 | 3 | Bread is cheapest where the world is hungriest | Dark Age | PR, W |
 | 4 | Outlaws' notice is closed with "The pack's moved on" | Dark Age, board | MQ |
