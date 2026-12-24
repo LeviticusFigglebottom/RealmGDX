@@ -549,3 +549,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 22:48 UTC: GT3 takes of 1224_224715_motion-ride (5d8cfc3b): test_saddle_pass test_saddle_fight test_ride_pose. Results in RES_1224_224715_motion-ride_gt3.md.
 - 2026-12-24 22:59 UTC: heartbeat (running: 1224_195612_worldgen_gt3 test_great_water_word, 1224_173052_creatures test_site_dungeon_build, 1224_173052_creatures test_biome_fauna; 2 waiting)
 - 2026-12-24 23:03 UTC: GT3 takes of 1224_230216_creatures (7f5e40d7): test_beast_places test_place_bodies test_beast_lairs test_wild_nests test_place_bodies_walk test_places_apart test_place_bodies_stand. Results in RES_1224_230216_creatures_gt3.md.
+- 2026-12-24 23:04 UTC: GT3 has 1224_230216_creatures whole (7f5e40d7); 1224_222130 is superseded by it. **Great water 3ff09c79: test_great_water, great_water_word and region_sites are green** (far_water red with the country line, cured by look).
