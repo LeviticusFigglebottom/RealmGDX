@@ -246,7 +246,10 @@ static func look_for(person: Dictionary, ctx: Dictionary = {}) -> NpcLook:
 	if not named.is_empty():
 		look.face[&"sculpt"] = named
 	if person.get("bare_head", false):
-		look.face[&"sculpt"] = (look.face.get(&"sculpt", {}) as Dictionary).merged({"hat": ""}, true)
+		var own := (look.face.get(&"sculpt", {}) as Dictionary).merged({"hat": ""}, true)
+		if String(own.get("hair_style", look.face.get(&"hair_style", ""))) in ["tied", "braid", "bun", "long", "braids", "wild"]:
+			own["hair_style"] = "topknot"              # pinned up: no tail through the board of the stocks
+		look.face[&"sculpt"] = own
 
 	# 7. Store clean introspection/posture metadata in recipe.
 	look.recipe = {

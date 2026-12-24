@@ -214,7 +214,7 @@ func _with_a_seat(v: LivingValley) -> void:
 	var leans := _lean(guard)
 	if guard.rig != null:
 		guard.rig.set_pose(guard.anim.evaluate(DT))
-	_gate("D2", drawn and leans < 30.0, "the watch holds the spear upright before the bench", "%s, %s, %.0f degrees off" % [guard.key, guard.held_r, leans])
+	_gate("D2", drawn and leans < 12.0, "the watch holds the spear upright before the bench", "%s, %s, %.0f degrees off" % [guard.key, guard.held_r, leans])
 	_gate("D2", _lean(guard) > 50.0, "planted, a spear hanging in the hand lies level", "%.0f degrees off" % _lean(guard))
 	_gate("D2", not day._as.seats.has(one.key), "planted, looked up by the name of the person instead of the place's, nobody is there")
 	_gate("D2", _stride > 0.05 and _stride < 0.35, "they came on their own feet", "longest way in a tenth of a second %.2f m (%s)" % [_stride, _who])
