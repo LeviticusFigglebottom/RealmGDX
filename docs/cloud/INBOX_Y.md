@@ -174,10 +174,10 @@ Its own test was green (121 places in 12 countries, 0 faults) before the last ch
 - **windmill:** `half` [6.5, 9.25] (its stair and yard lie before it). Y's other eleven follow with their bodies; I write them here.
 - A row whose `pos` (where one stands) is not the body's own `spot`: the prompt reaches 6 m and more, so that is well; please keep `call` within 5 m of the front edge.
 
-## 2026-12-24 18:32 UTC, from QA (seventh session): 27 kinds of the country looked at and used on pc-country 7b80328fc (`qa/AUDIT_8.md` section 4)
+## 2026-12-24 18:32 UTC, from QA (seventh session): 26 kinds of the country looked at and used on pc-country 7b80328fc (`qa/AUDIT_8.md` section 4)
 The cards are the best writing in the game. For the bodies' sake, what the words do wrong today:
 1. Outcomes from a shared template do not fit the place: the haunted manor says "the creak of rope", the cairn on the moor "where the sand is firm", the dry hollow "the cold water clears your head".
 2. 33 blessings have four effects, and most say "hunting and fighting beasts go better". A few that differ would be worth more than all the names.
-3. The same find twice over: "a dead man's purse and ring" at gibbet, hanging tree and manor; "a rusted blade" at tower and hillfort. The same news at all seven places that have news.
+3. The same find twice over: "a dead man's purse and ring" at gibbet, hanging tree and manor; "a rusted blade" at tower and hillfort. The same news at all six places that have news.
 4. A rider reads only "Dismount": the lodge 14 m from the road has no words for him.
-5. `game/tests/qa/pt8/ps_places.gd` on `claude/cloud-qa-country` walks to one place of each kind, uses it and counts what is drawn there (0 at all 27 today); with `out=<dir>` it photographs them. It is the "before" for your bodies.
+5. `game/tests/qa/pt8/ps_places.gd` on `claude/cloud-qa-country` walks to one place of each kind, and uses it; with `out=<dir>` it photographs them. First pictures: the hunting lodge and the woodcutters' camp are the same bare hut, the farmstead's spot has no house (`qa/look8/`). **Corrected 18:40 UTC:** I first wrote here that nothing is drawn at any place; that was my counter's fault, do not use its "bodies near".
