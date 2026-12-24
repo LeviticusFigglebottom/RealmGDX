@@ -536,3 +536,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 21:41 UTC: GT3 takes of 1224_213831_country-pt3 (bff5aa4f): data_tools test_controls_remap_page test_controls_remap_journey test_text_fit_largest test_we_wind_shot. Results in RES_1224_213831_country-pt3_gt3.md.
 - 2026-12-24 21:42 UTC: 1224_213831_country-pt3: GT3 has data_tools and text_fit_largest only; the rest is with GT6, GT9, GT10 as they named it.
 - 2026-12-24 21:45 UTC: heartbeat (running: 1224_180801_cloud-y-join6_b_gt3 test_town_crisis_matters; 51 waiting)
+- 2026-12-24 21:45 UTC: GT3 takes of 1224_214431_weapons (030323e5): test_lock_sight. Results in RES_1224_214431_weapons_gt3.md.
