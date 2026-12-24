@@ -1,6 +1,7 @@
 extends SceneTree
-## A journey asked for on the map with the country off builds the next village behind the launcher's card. Here the launcher is a
-## stand-in that keeps the job, so the time under the card can be looked at: what a player can still do then, and what can reach him.
+## The valley built anew behind the launcher's card. With the country off a player meets it when he loads (F9): no road leads to another
+## town, and the map says so. Here the launcher is a stand-in that keeps the job, so the time under the card can be looked at: what a
+## player can still do then, and what can reach him. Planted: a launcher that builds before its card is drawn.
 ##   godot --headless --path game --script res://tests/prod_perf/test_journey_card.gd
 
 var _failed := 0
@@ -12,6 +13,7 @@ class StandIn extends Node:
 	var done := Callable()
 	var cards: Array = []
 	var doors := 0
+	var at_once := false
 
 	func enter_interior(_id: String, _o: Dictionary = {}) -> void:
 		doors += 1
@@ -24,6 +26,10 @@ class StandIn extends Node:
 
 	func build_veiled(title: String, line: String, place: String, j: Callable, d: Callable) -> void:
 		cards.append([title, line, place])
+		if at_once:
+			j.call()
+			d.call()
+			return
 		job = j
 		done = d
 
@@ -62,6 +68,12 @@ func _press(sc: LivingValley, sid: int) -> Button:
 	if b != null and not b.disabled:
 		b.pressed.emit()
 	return b
+
+
+## What the picked place's page says of the way there.
+func _why(sc: LivingValley) -> String:
+	var l := (sc.hud_orchestrator.screens_host.map_screen as MapScreen).find_child("NoRoadWords", true, false) as Label
+	return l.text if l != null else ""
 
 
 func _zone(sc: LivingValley, kind: String) -> int:
@@ -106,17 +118,33 @@ func _run() -> void:
 	_ok("a place without a road: the button says so and does nothing", b != null and b.disabled and b.text == "No road leads there" and st.cards.is_empty() and not sc._in_dungeon, b.text if b != null else "no button")
 	b = await _press(sc, _zone(sc, "dungeon"))
 	await _frames(3)
-	_ok("the barrow's button takes him there", sc._in_dungeon and not sc.hud_orchestrator.is_screens_open())
-	b = await _ask(sc, home)
-	await _frames(3)
-	_ok("and the village's button up again", not sc._in_dungeon and sc._hamlet_idx == home and st.cards.is_empty())
+	var near := _why(sc)
+	_ok("the barrow is near by: the button cannot be pressed, and the page says to walk", b != null and b.disabled and near == ValleyRoadTravel.word("map_near") and near.length() > 10 and not sc._in_dungeon, near)
+	sc.hud_orchestrator.close_screens()
 
 	b = await _ask(sc, to)
-	_ok("the map's button asks for the journey", st.cards.size() == 1 and not sc.hud_orchestrator.is_screens_open(), "cards %s" % [st.cards])
-	_ok("nothing is built before the card is drawn", sc._hamlet_idx == home)
+	await _frames(3)
+	var why := _why(sc)
+	_ok("another town: the button cannot be pressed, the page says why, and nobody sets out", b != null and b.disabled and why == ValleyRoadTravel.word("roads_shut")
+		and st.cards.is_empty() and sc._hamlet_idx == home, why)
+	sc.hud_orchestrator.close_screens()
+	sc.sync_modal_input_state()
+	await _frames(3)
+
+	var mark := Vector3(sc.player_actor.global_position)
+	_ok("the journey is saved", bool(sc.action_quick_save().get("ok", false)))
+	var body := sc.player_actor
+	var key := InputEventAction.new()
+	key.action = &"quick_load"
+	key.pressed = true
+	root.push_input(key)
+	await _frames(2)
+	_ok("the load key asks for the card", st.cards.size() == 1, str(st.cards))
+	_ok("nothing is built before the card is drawn", sc.player_actor == body)
 	_ok("he is held under the card", not sc.player_ctrl.input_enabled and sc._is_any_modal_open())
-	sc._on_map_travel_requested(int(sc.session.valley_map.hamlets[(to + 1) % 4]["settlement_id"]))
-	_ok("asked twice, he sets out once", st.cards.size() == 1)
+	root.push_input(key)
+	await _frames(2)
+	_ok("pressed twice, it loads once", st.cards.size() == 1)
 	sc._revive_grace_t = 0.0
 	await create_timer(1.5).timeout
 	_ok("no blow lands on him under the card", sc._revive_grace_t > 0.0, "grace %.2f" % sc._revive_grace_t)
@@ -136,29 +164,17 @@ func _run() -> void:
 	_ok("the inn's door does not take him", st.doors == 0 and not door._entering)
 	var saved := sc.action_quick_save()
 	_ok("a save asked for under the card is made", bool(saved.get("ok", false)), str(saved.get("error", "")))
-	sc.atmosphere_rig.set_hour(23.5)
 	await _ride(sc, st)
-	_ok("he is there, at night, and free again", sc._hamlet_idx == to and sc.player_ctrl.input_enabled and not sc.on_the_road)
-	_ok("he stands on that village's ground", absf(sc.player_actor.global_position.y - sc.world.ground_y_at(sc.player_actor.global_position.x, sc.player_actor.global_position.z)) < 1.0)
+	_ok("he is back where he saved, and free", sc._hamlet_idx == home and sc.player_actor != body and sc.player_ctrl.input_enabled and not sc.on_the_road
+		and sc.player_actor.global_position.distance_to(mark) < 2.0, "%.2f m off" % sc.player_actor.global_position.distance_to(mark))
+	_ok("he stands on the ground", absf(sc.player_actor.global_position.y - sc.world.ground_y_at(sc.player_actor.global_position.x, sc.player_actor.global_position.z)) < 1.0)
 
-	b = await _ask(sc, home)
-	_ok("the way back home is asked for", st.cards.size() == 2)
-	await _ride(sc, st)
-	_ok("he is home, and free", sc._hamlet_idx == home and sc.player_ctrl.input_enabled)
-
-	var mark := Vector3(sc.player_actor.global_position)
-	_ok("the journey is saved at home", bool(sc.action_quick_save().get("ok", false)))
-	var key := InputEventAction.new()
-	key.action = &"quick_load"
-	key.pressed = true
+	# Planted: a launcher that does not wait for its card. The valley is another in the same breath, and the questions say so.
+	st.at_once = true
+	body = sc.player_actor
 	root.push_input(key)
 	await _frames(2)
-	_ok("the quick load key goes behind the card too", st.cards.size() == 3 and not sc.player_ctrl.input_enabled, str(st.cards))
-	root.push_input(key)
-	await _frames(2)
-	_ok("pressed twice, it loads once", st.cards.size() == 3)
-	await _ride(sc, st)
-	_ok("he is back where he saved, and free", sc._hamlet_idx == home and sc.player_ctrl.input_enabled and sc.player_actor.global_position.distance_to(mark) < 2.0, "%.2f m off" % sc.player_actor.global_position.distance_to(mark))
+	_ok("planted, built before the card is drawn: the questions of above say no", st.cards.size() == 2 and sc.player_actor != body and sc.player_ctrl.input_enabled)
 	sc.prepare_for_teardown()
 	st.queue_free()
 	await _frames(4)
