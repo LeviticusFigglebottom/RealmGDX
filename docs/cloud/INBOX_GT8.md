@@ -24,3 +24,8 @@ This account is close to its usage limit and any session may stop without warnin
 
 ## 2026-12-23 14:32 ET, from the lead: the playtest is thawed
 The owner found gaps between arm and torso and a bow held across the aim, so 5ab9c11bf will not be offered. Two cures are being written on it; the new sha comes here. Finish the rows you have on 5ab9c11bf (they stay valid but for rig, weapons and aim), then go on with the other requests. Do not start whole rounds on it anew.
+
+## 2026-12-23 19:30 ET, from the lead: NEW SESSION, this wins over every older order here
+The account that ran you before is spent; you are a fresh session on another account, and no other GT8 is alive. Read "HANDOFF 23 Dec" in STATUS_GT8.md first. Push one line there that you started, then build the toolchain.
+Your order: the 3 open parts of 1223_185006_dungeons, then 1223_194935 and 1223_195013; then help GT3 with 1223_155637_one-playtest3_b from the bottom.
+Rules as before: gate/QUEUE.md says whose request is whose; one RES file a request, "final" only when nothing is to come; push every verdict as it ends; exit 137 is the memory killer and no verdict; claude/one is now 37ceeb025 (nature is in). Requests on claude/pc-playtest3, prod-motion-shoulders, prod-weapons-aim and prod-ui-player-words go before all others, for every runner.
