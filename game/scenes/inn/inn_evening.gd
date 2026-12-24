@@ -1593,6 +1593,7 @@ func _build_bubble() -> void:
 		_resolve_world_knobs()
 	bubble.setup(self, region, registry, _validated_overrides)
 	arrival_director = bubble.arrival_director
+	arrival_director.place = String(interior_entry.get("place", ""))
 	bubble.doors = _doors
 	bubble.strongbox_at = vpos(STRONGBOX_V) + Vector3(0, 0.5, 0)
 	var marta: int = bubble.store.person_by_key(&"marta")
@@ -1890,7 +1891,8 @@ func _blp_finish() -> void:
 	_apply_prefs()
 	# the hook was captioned at join, before this HUD existed: pin it (with the dusk line) where tells can't push it
 	_realm_day0 = bubble.store.day_of(bubble.store.tick)
-	hud.pin_opening([String(p.opening.get("hook", "")), "Dusk, %s. The Sunken Flagon is full tonight." % realm_date()])
+	hud.pin_opening([String(p.opening.get("hook", "")), OpeningArrivalDirector.arrival_line(
+		int(bubble.store.tick), realm_date(), InnPresenter.patrons(bubble.store).size())])
 	if arrival_director != null:
 		verify_arrival_landmarks(local_slot)
 		hud.set_arrival_horizon(arrival_director.horizon_prompt_for(local_slot))
@@ -3161,6 +3163,10 @@ func reenter_interior(cfg: Dictionary) -> Dictionary:
 	apply_sky_globals()   # P1 perf: a kept inn's water mirrors its own dark, not the valley's last sky
 	apply_session_config(cfg)
 	_sync_interior_clock()
+	if arrival_director != null:      # the card says the hour he came back at
+		arrival_director.place = String(interior_entry.get("place", ""))
+		if hud != null:
+			hud.set_arrival_horizon(arrival_director.horizon_prompt_for(local_slot))
 	# inn-purse: this visit's purse and satchel (the valley's, as they are at the door), as a fresh build takes them.
 	var jp := InnJourneyPurse.find(self)
 	if jp != null and cfg.get("journey_purse") is Dictionary and not (cfg["journey_purse"] as Dictionary).is_empty():
