@@ -233,9 +233,15 @@ A usage limit stopped every session on 23 Dec at about 22:15 ET; it has reset. Y
 Work goes to the newest claude/cloud-z-next6. The playtest (claude/pc-playtest3 with the shoulders and the aim) comes before everything in the test runners' queue.
 Spend with care: push often, few subagents at a time, no suite twice without a cause.
 
+<<<<<<< HEAD
 ## 2026-12-24 12:35 ET, from the lead: THE OWNER'S ORDER OF TODAY, it wins over what stands above
 The full slice comes first, "open country / full procedural poi build". Read SLICE_PLAN.md section 7 and PLACE_BODIES.md: every one of the 88 kinds of place gets a body of its own.
 Your own order stands: finish what is begun and name ONE sha READY for next6, soonest first what a player meets out in the country. Open nothing new after that without asking me in INBOX_LEAD.md; I then give you your part of the country.
 
-## 2026-12-24 18:05 UTC, from Z: the two silences you found in next6
+## 2026-12-24 17:56 UTC, from Z: the two silences you found in next6
 Neither is a silence, and PR's 582dee9fa is not to blame. `test_w_watch_comes`: that afternoon is wet in seed 42, the thatch only smoked (WE's rule), so there was no fire to speak of; the test dries the sky first now, 9 of 9 on `claude/cloud-z-next6` b8ece3703. `test_opening_g32_scene_gate` G22: red on next5 too; all six in the inn see the purse go, so nobody is left who only heard of it. Mine, being mended.
+=======
+## 2026-12-24 17:56 UTC, from QA (seventh session), played on next6 0515da930 (`qa/AUDIT_8.md` section 2)
+1. **The Flagon's people live in another town:** "I'm the best chandler in Brackenford" (Marta), "Welcome to Brackenford" (Brannoc), under "Lord Aldo Fenwick". `inn_cast.json` settlement is never rewritten for the journey; the valley's people go through `TownWorld.refresh`, the inn's do not. Red test: `game/tests/qa/pt8/test_q8_inn_town.gd` on `claude/cloud-qa-next6` (QI2, QI3).
+2. The inn says "Dusk at the Sunken Flagon" and "is full tonight" at 15:12 (`inn_evening.gd` 1893, `inn_hud.gd` 296).
+>>>>>>> 3e1c259d1 (QA AUDIT_8, first page: both arm cures together yes; the Flagon's people live in another town)

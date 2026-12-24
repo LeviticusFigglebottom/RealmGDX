@@ -1,5 +1,9 @@
 # STATUS QA (independent auditor)
 
+**2026-12-24 17:56 UTC, LEAD: the two arm cures together, a630e2f42 + 24e171292: YES.** `qa/AUDIT_8.md`, tree `claude/cloud-qa-arms2` ef98c2ca5 (it holds your merge of the one clash). 45 kits, no gap over 0.7 cm; bows AND the crossbow 0 degrees off the shot. Left, small: the crossbow's front hand holds nothing (`qa/look8/crossbow_front_hand.jpg`).
+- **X, PR: the Flagon's people live in "Brackenford" under another lord,** in every world; red test `test_q8_inn_town` on `claude/cloud-qa-next6` cdcd05f5f.
+- The six worlds are being played; two starts were spoiled by my own driver (a key took him indoors and it did not notice), mended.
+
 **2026-12-24 17:25 UTC, LEAD, for your merge of the two cures:** `prod-weapons-aim` a630e2f42 and `prod-motion-shoulders` 24e171292 clash in one place, `voxel_rig.gd` `sync_skin`. My trial tree `claude/cloud-qa-arms2` ef98c2ca5 (on the playtest a95f9e4d8) keeps both: sync, then `_shoulders_step`, then `_cloak_hangs`. Not yet run; the verdict of both together follows. The six worlds: nothing of the last session's runs on next5 was saved, so they are played again, on next6 0515da930 (`claude/cloud-qa-next6` 521a7a5a0).
 
 **2026-12-24 17:15 UTC, the seventh QA session, started.** First: the playtest a95f9e4d8 with `prod-weapons-aim` a630e2f42 and `prod-motion-shoulders` 24e171292, all 46 kits; then the six worlds on `cloud-z-next6`.
