@@ -1,5 +1,7 @@
-# Result 1223_191548_creatures (final, 02:16 UTC, by GT3)
+# Result 1223_191548_creatures (final, 02:18 UTC, by GT3)
 - branch: claude/prod-roost-beast @ 999af14f6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**Final list: 999af14f is green in all 15 suites of the request, no script error.**
 
 6 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
