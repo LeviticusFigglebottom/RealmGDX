@@ -114,3 +114,4 @@
 - heartbeat 2026-12-24 20:28 UTC: running h3.test_db_bots h3.test_db_posts_e2e; 27 parts waiting
 - heartbeat 2026-12-24 20:43 UTC: running v2.build_3 v2.build_4 v2.test_site_kept w1.test_room_blueprints; 19 parts waiting
 - heartbeat 2026-12-24 21:00 UTC: running e1.test_site_puzzles q2.test_country_holds v2.test_site_kept; 15 parts waiting
+- heartbeat 2026-12-24 21:18 UTC: running h3.test_valley_site_dungeon_mount v2.again_alone_test_site_puzzles v2.test_site_kept yb.toolchain; 14 parts waiting
