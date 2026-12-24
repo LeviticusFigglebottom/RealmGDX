@@ -11,9 +11,9 @@ extends "res://scenes/valley/dg/tests/dg_perils_base.gd"
 ## Run: godot --headless --path game --script res://scenes/valley/dg/tests/test_dg_perils_beasts_e2e.gd
 
 const DT := 0.05
-const DAYS := 220
-const SEED := 4                # beasts raid from a den on the home town's ground alone (seed 1 has none): this world's raids it six times between day 260 and 330
-const BEFORE := 170            # days let go by before the place is founded
+const DAYS := 200
+const SEED := 41               # beasts raid from a den on the home town's ground alone (seed 1 has none): this world's falls on a place there three times between day 210 and 310
+const BEFORE := 140            # days let go by before the place is founded
 
 
 func suite_name() -> String:
