@@ -1,10 +1,11 @@
-# Result 1224_233500_switch-first-b_gt8 (part, 11 to come, 23:59 UTC, by GT8)
+# Result 1224_233500_switch-first-b_gt8 (part, 10 to come, 23:59 UTC, by GT8)
 - branch: claude/cloud-t-switch@d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | BASE_REGION_0_test_camp_days_e2e | **FAIL** | 1 | 657 | 0 | 1 |
 | BASE_REGION_0_test_camp_pay_e2e | **FAIL** | 1 | 363 | 0 | 1 |
+| BASE_REGION_0_test_ruler_save | **FAIL** | 1 | 178 | 0 | 1 |
 | test_camp_days_e2e | **FAIL** | 1 | 624 | 0 | 1 |
 | test_camp_pay_e2e | **FAIL** | 1 | 347 | 0 | 1 |
 | test_config_live_defeat | PASS | 0 | 167 | 0 | 1 |
@@ -34,6 +35,14 @@ CHECK FAIL P6: and every one shuts
 CHECK FAIL P6: a page opens with F1 
 CHECK FAIL P6: and every one shuts 
 TEST camp_pay_e2e FAIL (57 checks, 3 failed)
+```
+
+**BASE_REGION_0_test_ruler_save** (rc=1, 178 s)
+```
+CHECK FAIL RS9: the realm's ruler is the heir by name ["heir_too_small", "Edda of Loriwick", "Rowan Hearthbrook", "Edda of Loriwick"]
+CHECK FAIL RS10: a succession by right, in the annals with both names []
+CHECK FAIL RS11: saved, loaded, and the heir rules ["", ""]
+TEST ruler_save FAIL (12 checks, 3 failed)
 ```
 
 **test_camp_days_e2e** (rc=1, 624 s)
@@ -92,10 +101,11 @@ TEST ruler_save FAIL (12 checks, 3 failed)
 **Taken by GT8, 23:28 UTC: test_camp_days_e2e, test_camp_pay_e2e, test_world_opening, test_config_live_defeat, test_valley_extended_wiring_save, test_controls_remap_page, test_world_key_receivers_saddle, test_every_place_page_inn, test_ws8_dungeon_occupants, test_ws8c_barrow_fire_save, test_ruler_save, test_ws5b_people_save, test_valley_saddle, test_flagon_door, test_sk_magic_saves.** What is not named here is not mine.
 
 Parts named BASE_REGION_0_* are the same suite on the same sha with REALM_REGION=0, run only where the row with the country on is red.
+<!-- whose -->
 
 | red suite | whose | rows |
 |---|---|---|
-| test_camp_pay_e2e | **the tree's own**, the same with REALM_REGION=0 | P6: a page opens with F1; every one shuts |
-
-**And taken by GT8: test_first_morning, test_compass_goal.**
+| test_camp_days_e2e | the tree's own: the same rows red with REALM_REGION=0 | CHECK FAIL planted: the same said by another on that day is found |
+| test_camp_pay_e2e | the tree's own: the same rows red with REALM_REGION=0 | CHECK FAIL P6: and every one shuts<br>CHECK FAIL P6: a page opens with F1 |
+| test_ruler_save | the tree's own: the same rows red with REALM_REGION=0 | CHECK FAIL RS9: the realm's ruler is the heir by name ["heir_too_small", "Edda of Loriwick", "Rowan Hearthbrook", "Edda of Loriwick"]<br>CHECK FAIL RS10: a succession by right, in the annals with both names []<br>CHECK FAIL RS11: saved, loaded, and the heir rules ["", ""] |
 
