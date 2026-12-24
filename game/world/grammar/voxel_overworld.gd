@@ -20,6 +20,7 @@ var field: F
 var landscape: ValleyLandscapeBuilder
 var world_seed := 1
 var stats := {}
+var shrub_at := PackedVector2Array() # where shrubs of leaves and canes stand (x, z): they have no body, and a beast with a choice goes round them
 var focus_fn := Callable()          # () -> Array[Vector3]: camera positions of the local players
 
 var _mat: ShaderMaterial
@@ -34,6 +35,7 @@ var vignette_root: Node3D
 var ground_layer: Array = []        # [variant name, Transform3D] of every undergrowth and cover instance (gate dumps)
 var _relief_tiles: Array = []       # [{mi, centre, half}] terrain tiles with real relief; shadows by distance
 var _craft_cells: Array = []        # [{mi, centre}] craft meshes per 64 m tile; shadows by distance
+var home_shrubs := {}               # FloraField.spot -> [kind, Transform3D] of Belorgard's shrubs, stones and dead wood (tree_stock.gd)
 var _tree_hash := {}                # species -> {Vector2i (32 m cell): [Transform3D]} of every tree, world space
 var _tree_shadow := {}              # species -> MultiMeshInstance3D (shadows only): the trees near the cameras
 var _shadow_focus: Array[Vector3] = []
@@ -916,6 +918,8 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 			var for_tree := false           # it stands in a tree's place, a low plant of a dry land too
 			# Region pages: each point's biome picks its own trees, shrubs and rocks (RegionFlora). Belorgard: none.
 			var pf: Array = page_flora.call(&"choose", x, z, gi, gj, s, b, road, clump, copse) if is_instance_valid(page_flora) else (home_flora.call(&"choose_home", x, z, gi, gj, s, b, road, clump, copse) if is_instance_valid(home_flora) else [])
+			if is_instance_valid(page_flora):
+				pf = page_flora.call(&"in_snow", pf, x, z, y, gi, gj, s)
 			if not pf.is_empty():
 				if String(pf[0]) == "":
 					continue
@@ -1148,6 +1152,9 @@ func _build_flora() -> void:
 			var bl: Array = buckets[bk]
 			for i in bl.size():
 				bl[i] = FloraField.pose(bl[i], bt)
+				if not bt:
+					var bo := (bl[i] as Transform3D).origin
+					home_shrubs[FloraField.spot(bo.x, bo.z)] = [bk.get_slice("|", 2), bl[i]]
 	LoadTrace.add("flora.scan", lt)
 	if home_flora != null:
 		lt = Time.get_ticks_usec()
@@ -1406,6 +1413,9 @@ func _build_flora_collision(buckets: Dictionary) -> void:
 		var vname := parts[2]
 		var bl: Array = bank.boxes_for(vname)
 		if bl.is_empty():
+			if not bank.spans_for(vname).is_empty():
+				for at: Transform3D in buckets[key]:
+					shrub_at.append(Vector2(at.origin.x, at.origin.z))
 			continue
 		var sc := Bank.TREE_SCALE if vname in Bank.TREES else 1.0
 		var fine := Bank.Fine.on()

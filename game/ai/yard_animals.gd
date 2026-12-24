@@ -263,6 +263,9 @@ static func flora_solids(p_world: Object) -> PackedVector2Array:
 			var gy: Variant = p_world.call(&"ground_y_at", at.x, at.z) if p_world.has_method(&"ground_y_at") else 0.0
 			if at.y - size.y * 0.5 < float(gy) + 1.2:
 				out.append(Vector2(at.x, at.z))
+	var shrubs: Variant = (ow as Node).get(&"shrub_at")      # they stop nobody, but a beast does not choose to lie down in one
+	if shrubs is PackedVector2Array:
+		out.append_array(shrubs)
 	return out
 
 

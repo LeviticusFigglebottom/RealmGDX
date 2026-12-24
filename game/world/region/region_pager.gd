@@ -1948,7 +1948,7 @@ func _off_the_way(buckets: Dictionary, gen: VoxelOverworld, r: Rect2) -> void:
 	var ways: Array = _town_ways.filter(func(w: Array) -> bool: return (w[0] as Rect2).intersects(r))
 	for key: String in buckets:
 		var vname := key.get_slice("|", 2)
-		var bl: Array = overworld.bank.boxes_for(vname)
+		var bl: Array = overworld.bank.spans_for(vname)         # its fronds too stay out of a road
 		var is_tree := overworld.bank.is_tree(vname)
 		var sc: float = Bank.TREE_SCALE if is_tree else 1.0
 		var mids := PackedVector3Array()                    # the boxes that may hang low enough: middle and half size

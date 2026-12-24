@@ -1,7 +1,7 @@
 {
  "format": "realm-nature-places",
  "schema_version": 1,
- "doc": "What the glades of the woods and the open spots of the country hold (game/world/nature/nature_places.gd). `tables`: kind of set piece -> weight; `biomes`: biome -> table -> weight; `default` for a biome not listed. `radius`: metres of flat, clear ground each kind needs.",
+ "doc": "What the glades of the woods and the open spots of the country hold (game/world/nature/nature_places.gd). `tables`: kind of set piece -> weight; `biomes`: biome -> table -> weight; `default` for a biome not listed. `radius`: metres of flat, clear ground each kind needs. `dress`: biome -> what its pieces are made of (nature_palette.json `pieces_dress`): no fern, moss or mushroom on them, no birch beside them; where the ground is snow the pieces of any land wear `white`.",
  "default": {
   "wood": 1
  },
@@ -30,7 +30,10 @@
   "blossom_ring": 7.4,
   "shrine": 1.8,
   "dolmen": 3.2,
-  "brook": 8.2
+  "brook": 8.2,
+  "rock_arch": 6.6,
+  "great_bones": 6.4,
+  "dead_tree": 3.4
  },
  "tables": {
   "wood": {
@@ -148,14 +151,17 @@
    "old_tree": 2
   },
   "dry": {
-   "boulders": 6,
+   "boulders": 5,
    "cairn": 4,
-   "bones": 4,
+   "bones": 3,
    "camp_ashes": 3,
    "standing_stones": 2,
    "old_wall": 2,
    "burnt": 1,
-   "dolmen": 1
+   "dolmen": 1,
+   "rock_arch": 2.5,
+   "great_bones": 2,
+   "dead_tree": 3
   },
   "cold": {
    "boulders": 6,
@@ -165,6 +171,18 @@
    "camp_ashes": 2,
    "fallen_giant": 2,
    "dolmen": 2
+  },
+  "arid": {
+   "rock_arch": 4,
+   "dead_tree": 4,
+   "great_bones": 3,
+   "boulders": 3,
+   "cairn": 3,
+   "bones": 3,
+   "camp_ashes": 2,
+   "old_wall": 2,
+   "standing_stones": 1,
+   "dolmen": 1
   }
  },
  "biomes": {
@@ -219,13 +237,13 @@
    "dry": 1
   },
   "desert_dunes": {
-   "dry": 1
+   "arid": 1
   },
   "badlands": {
-   "dry": 1
+   "arid": 1
   },
   "redrock_canyon": {
-   "dry": 1
+   "arid": 1
   },
   "ashlands": {
    "stark": 1
@@ -241,7 +259,7 @@
    "deep": 1
   },
   "cactus_scrub": {
-   "dry": 1
+   "arid": 1
   },
   "oasis": {
    "wet": 1
@@ -303,5 +321,17 @@
    "fey": 2,
    "deep": 1
   }
+ },
+ "dress": {
+  "desert_dunes": "sand",
+  "savanna": "sand",
+  "steppe": "sand",
+  "oasis": "sand",
+  "badlands": "red",
+  "redrock_canyon": "red",
+  "cactus_scrub": "red",
+  "ashlands": "ash",
+  "obsidian_fields": "ash",
+  "glacier": "white"
  }
 }

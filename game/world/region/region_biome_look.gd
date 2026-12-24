@@ -61,6 +61,7 @@ var _t0 := 0
 var _pal_tex: ImageTexture = null
 var _map_tex: ImageTexture = null
 var blend := {}
+var snow_from := INF                     # no snow lies on the ground lower than this (m), whichever the biome
 var _pal_f := PackedColorArray()       # the palette as colours, read by the CPU mirror
 
 
@@ -216,6 +217,11 @@ func _build_palette() -> void:
 			float(st.get("band_m", 0.5)), 1.0 if String(st.get("mode", "hash")) == "layers" else 0.0))
 		pal.set_pixel(C_PARAM_B, s, Color(float(mo.get("scale_m", 9.0)), float(mo.get("contrast", 0.0)),
 			float(maxi(sh_hex.size(), 1) if not sh_hex.is_empty() else M._strata.size()), 1.0 if not snow.is_empty() else 0.0))
+	snow_from = INF
+	for s2 in slot_ids.size():
+		if pal.get_pixel(C_PARAM_B, s2).a > 0.5:
+			var pa := pal.get_pixel(C_PARAM_A, s2)
+			snow_from = minf(snow_from, pa.r - pa.g * 1.5)
 	_pal_f = PackedColorArray()
 	_pal_f.resize(PAL_W * rows)
 	for r in rows:
