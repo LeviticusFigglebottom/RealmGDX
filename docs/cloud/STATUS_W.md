@@ -1,5 +1,7 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
+**2026-12-24 17:15 UTC: new session started.** `claude/cloud-w-next6` a6a8a455f + `cloud-z-next6` 0515da930 merge without a conflict; the toolchain builds, then its list runs. No sha is READY until this page says so.
+
 **2026-12-24 01:00 UTC: new session started (fresh account).** Carrying on from HANDOFF 23 Dec: `claude/one` 37ceeb025 into `cloud-w-joined-next5`, its suites, then READY; then the quarry's week; then prices after a fire.
 
 **2026-12-24, on next6 (Z's order of 01:05 UTC).** `claude/cloud-w-next6` = all of W (`cloud-w-joined-next5` 96957ad74 and what follows) + `cloud-z-next6` 2f63e23b4. **WIP, do not take yet:** its list runs now (3 at a time). Every script loads, 0 script errors. `cloud-w-joined-next5` is superseded.
