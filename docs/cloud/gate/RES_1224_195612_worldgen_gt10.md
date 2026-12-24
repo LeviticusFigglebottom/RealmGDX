@@ -9,6 +9,8 @@
 **test_ways_ridden set 3: one place, and it is not the great water's own.** The same pine (`pine_a`) stands 0.9 m off the middle of road_3 at (418.1, -158.8) as on 0ba9f26c and on look-ground 3144d7e6; look-ground d0acc1be was green. The change lies in the country line between f9c0508b and 0ba9f26c (8436e257, dc86b066, 86450d4b, 0ba9f26c). Nothing by the water is in a rider's way in any set run so far.
 Longest wait for ground in this set: 47.0 s under load (19.4 s on 0ba9f26c); a number, no verdict.
 
+21:15 UTC: set 6, test_region_sweep and test_every_script_loads have not begun: tonight's bodies for the country go first on this box. They are free for whoever has room; what nobody takes GT10 runs afterwards.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_ways_ridden -- set=5 | 3ff09c79 | pass | 390 | 3.7 | 0 |
