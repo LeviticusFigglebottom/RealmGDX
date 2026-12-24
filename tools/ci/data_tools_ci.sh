@@ -47,6 +47,9 @@
 #  (22) mod_lint tests + example packs  pack resolver twin, hostile fixtures; example_pack and heathland_kit lint clean (--strict)
 #                                       and the Python/GDScript parity fixture is current
 #  (23) world_vitality tests            the Rise and fall table's per-realm rise measure (planted histories)
+#  (23) spec_ledger tests + check       the owner's demands with their state (cloud SP): row shape, sources, evidence of "met"
+#  (23) gauges: fun, the counting      a journal written by hand with known counts, and three faults planted in it (cloud SP)
+#  (23) gauge depth, planted faults     tools/gauges/depth.py --self-test --no-godot: counting, faults, halves, role anchors
 #  (24) town_life tests + check         the business catalogue (docs/cloud/ct/TOWN_LIFE.md): rules C01-C12,
 #                                       planted faults, and the lane's coverage floor (--min-kinds)
 #  (24) dungeon_blueprints tests + lint room blueprints B01-B10 (planted faults; docs/cloud/s/BLUEPRINTS.md) and the
@@ -295,6 +298,10 @@ gate "combat_profiles check"                                      $PY -I -B tool
 gate "world_vitality rise measure tests (Rise and fall, per realm)" pytest_suite tools/world_vitality/tests
 gate "quest_sides self-test (planted sides of the sky)"             $PY -I -B tools/quest_sides/quest_sides.py --self-test
 gate "quest_sides check (no quest text names a side of the sky)"    $PY -I -B tools/quest_sides/quest_sides.py
+gate "gauge depth, planted faults that need no Godot"               $PY -I -B tools/gauges/depth.py --self-test --no-godot
+gate "spec_ledger planted faults"                                  $PY -I -B tools/spec_ledger/ledger.py --self-test
+gate "spec_ledger rows (states, sources, a play behind every met)"  $PY -I -B tools/spec_ledger/ledger.py --check
+gate "gauge fun: known counts, three planted faults (cloud SP)"     $PY -I -B tools/gauges/fun.py --self-test-count
 gate "signal_fit tests"                                           pytest_suite tools/signal_fit/tests
 gate "signal_fit check (handlers fit their signals)"              $PY -I -B tools/signal_fit/signal_fit.py
 gate "town_life tests (planted faults C01-C13, M01-M10)"                    pytest_suite tools/town_life/tests

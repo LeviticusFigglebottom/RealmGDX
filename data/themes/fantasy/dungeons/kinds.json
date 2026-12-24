@@ -642,6 +642,7 @@
     24,
     40
    ],
+   "boss_ceil": 78,
    "ceil": [
     48,
     72
@@ -923,7 +924,9 @@
      "vestibule"
     ],
     "hall": [
-     "stair_well"
+     "stair_well",
+     "library",
+     "observatory"
     ],
     "room": [
      "library",
@@ -1745,7 +1748,7 @@
     "den": 0.3
    }
   },
-  "dragon_roost": {
+  "dragon_roost": {"tier_min": 3,
    "origin_story": "cave",
    "style": "den",
    "entrance": "roost_ledge",
@@ -2403,6 +2406,7 @@
     24,
     40
    ],
+   "boss_ceil": 78,
    "ceil": [
     56,
     68
@@ -2672,6 +2676,7 @@
     24,
     40
    ],
+   "boss_ceil": 78,
    "ceil": [
     52,
     68
@@ -2795,6 +2800,7 @@
     24,
     40
    ],
+   "boss_ceil": 78,
    "ceil": [
     52,
     68

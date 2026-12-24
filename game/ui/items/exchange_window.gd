@@ -26,7 +26,7 @@ var _theirs: GridContainer
 var _mine: GridContainer
 var _card: VBoxContainer
 var _line: Label
-var _acts: HBoxContainer
+var _acts: Page.WordRow
 var _their_hdr: Label
 var _pick: ItemModel
 var _pick_mine := false
@@ -90,17 +90,19 @@ func _build() -> void:
 	_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_card.add_theme_constant_override(&"separation", 4)
 	sc.add_child(_card)
-	var foot := HBoxContainer.new()
-	foot.add_theme_constant_override(&"separation", 12)
+	# What was said and what can be done: beside each other while they fit, else the buttons under the words.
+	var foot := Page.WordRow.new()
+	foot.name = "Foot"
+	foot.separation = 12
 	win.content().add_child(foot)
 	_line = Label.new()
 	_line.name = "Says"
 	_line.theme_type_variation = &"SubtitleLabel"
 	_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_line.clip_text = true
+	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	foot.add_child(_line)
-	_acts = HBoxContainer.new()
-	_acts.add_theme_constant_override(&"separation", 10)
+	_acts = Page.WordRow.new()
+	_acts.separation = 10
 	foot.add_child(_acts)
 	PadNav.attach(win, {on_close = close, preferred = _first})
 
@@ -124,6 +126,27 @@ func _side(row: Control, p_name: String, cols: int) -> GridContainer:
 	(well["list"] as VBoxContainer).add_child(g)
 	g.set_meta(&"hdr", h)
 	return g
+
+
+var _cols := COLS_THEIRS
+
+
+## Both heaps stand in as many columns as leave the maker's tag its words: five, fewer on a small canvas.
+func _fit_cols() -> void:
+	if win == null or win.panel == null or not is_inside_tree():
+		return
+	var wells: Array = [_theirs, _mine].map(func(g: GridContainer) -> Control: return g.find_parent("*Well") as Control)
+	# (Five columns ask a little more than the window's width and always did; it may grow by that where the screen has it.)
+	var room := Metrics.window_size(Metrics.canvas_size(get_viewport()), Vector2(1170, 660)).x
+	for c in range(_cols, 1, -1):           # only ever fewer: the heaps do not jump as things are looked at
+		_cols = c
+		for w: Control in wells:
+			w.custom_minimum_size.x = c * 64.0 + 34.0
+		for g: GridContainer in [_theirs, _mine]:
+			if g.columns != 1 or g == _mine:
+				g.columns = c
+		if win.panel.get_combined_minimum_size().x <= room + 0.5:
+			break
 
 
 func close() -> void:
@@ -203,11 +226,12 @@ func refresh() -> void:
 		_theirs.columns = 1
 		_theirs.add_child(Page.empty_state(Page.line("Nothing more.", "SubtitleLabel")))
 	else:
-		_theirs.columns = COLS_THEIRS
+		_theirs.columns = _cols
 	if _pick != null and not (_pick in their_things()) and gear.item(_pick.item_id) == null:
 		_pick = null
 	_draw_card()
 	_draw_acts()
+	_fit_cols()
 	if keep != "" and _socks.has(keep):
 		(_socks[keep] as Control).grab_focus.call_deferred()
 	elif keep != "":
@@ -252,6 +276,7 @@ func _choose(it: ItemModel, mine: bool) -> void:
 			s.queue_redraw()
 	_draw_card()
 	_draw_acts()
+	_fit_cols()
 
 
 ## A press on a thing already looked at does what the button says; from a body, one press takes.

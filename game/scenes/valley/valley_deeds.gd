@@ -241,6 +241,9 @@ func take_town_news(from_tick: int, to_tick: int) -> int:
 		if t <= from_tick or t > to_tick or bool(ev.get("secret", false)) or k <= 0 or k >= E.EVENT_KINDS.size() or E.EVENT_KINDS[k] in NEWS_SKIP \
 				or (E.EVENT_KINDS[k] == &"InjectorStarted" and not SHOCKS.has(int(ev.get("subkind", 0)))):   # a shock nobody has words for is not told
 			continue
+		if dialogue != null and dialogue.grammar != null and not bool(dialogue.grammar.names_kind("rumour.body", "event.%s" % E.EVENT_KINDS[k])) \
+				and (PeopleTies.news_words(String(ev.get("text", ""))) == "" or E.EVENT_KINDS[k] == &"InjectorStarted"):
+			continue                                  # nobody has words for it
 		var here := int(ev.get("place", 0)) == sid or int(ev.get("home", 0)) == sid
 		if not here and (owner == 0 or not (owner in (ev.get("realms", []) as Array)) or float(ev.get("importance", 0.0)) < NEWS_REALM_FLOOR):
 			continue

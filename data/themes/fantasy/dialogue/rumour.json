@@ -31,7 +31,7 @@
     ],
     "rumour.tail": [
       {"t": "Can you believe it?", "tags": ["chatty"]}, {"t": "Mark my words, there's more to it.", "tags": ["scheming"]},
-      {"t": "Gods help us.", "tags": ["pious"]}, {"t": "Serves them right.", "tags": ["cruel", "sneer"]}, {"t": "Poor souls.", "tags": ["warm"]},
+      {"t": "Gods help us.", "when": ["!fact.glad"], "tags": ["pious"]}, {"t": "Serves them right.", "when": ["!fact.glad"], "tags": ["cruel", "sneer"]}, {"t": "Poor souls.", "when": ["!fact.glad"], "tags": ["warm"]},
       {"t": "Not that I believe it.", "when": ["fact.confidence < 100"], "tags": ["honest"]},
       {"t": "And that's the truth.", "tags": ["sly"]}, "Strange times."
     ],
@@ -69,8 +69,8 @@
       {"t": "the wagons never came through at {fact.place}. The men on the crag had them, everybody says so.", "when": ["fact.kind == situation.caravan_missing"], "w": 60},
       {"t": "Gorm Ironhand's lot took the wagons at {fact.place}. That's what I heard, and I believe it.", "when": ["fact.kind == situation.caravan_missing"], "w": 60},
       {"t": "three nights they waited for the wagons from {fact.place}. The crag had them by then.", "when": ["fact.kind == situation.caravan_missing"], "w": 60},
-      {"t": "something bad happened at {fact.place}. What, I couldn't tell you. Something.", "when": ["fact.confidence < 60"], "tags": ["nervous"]},
-      {"t": "something happened at {fact.place} with {fact.agent}.", "when": ["fact.kind != event.News", "fact.kind != situation.caravan_missing"]}
+      {"t": "something bad happened {fact.at}. What, I couldn't tell you. Something.", "when": ["!fact.told"], "tags": ["nervous"]},
+      {"t": "something happened {fact.at} with {fact.agent}.", "when": ["!fact.told"]}
     ],
     "rumour.situation": [
       {"t": "The granaries are near empty. {situation.subject} is hoarding, they say.", "when": ["situation.kind == shortage"], "tags": ["gossip"]},

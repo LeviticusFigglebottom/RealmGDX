@@ -1597,6 +1597,11 @@ func _draw(slot: int, salt: int, p: float) -> bool:
 	return RealmRng.draw_chance(seed_v, 0x1A4D0 + slot, STREAM, now_minutes(), salt, p)
 
 
+## 0..1, drawn like the rest (what part of one more New Journey's rule on gathering brings).
+func _part(slot: int, salt: int) -> float:
+	return float(_draw_int(slot, salt, 0, 999)) / 1000.0
+
+
 func _draw_int(slot: int, salt: int, lo: int, hi: int) -> int:
 	var s := _session()
 	var seed_v := int(s.get(&"world_seed")) if (s != null and s.get(&"world_seed") != null) else 1
@@ -1847,7 +1852,7 @@ func _dig(slot: int) -> Dictionary:
 	if left <= 0:
 		return {"ok": true, "qty": 0, "line": line("quarry_out")}
 	var rng: Array = qc.get("stone", [1, 2])
-	var stone := mini(_draw_int(slot, 2, int(rng[0]), int(rng[1])), left)
+	var stone := mini(JourneyWilds.gathered(_session(), _draw_int(slot, 2, int(rng[0]), int(rng[1])), _part(slot, 6)), left)
 	var iron := 1 if (left - stone > 0 and _draw(slot, 3, float(qc.get("iron_chance", 0.25)))) else 0
 	st["quarry"] = left - stone - iron
 	_give(slot, &"stone", stone)
@@ -1872,7 +1877,7 @@ func _hunt(slot: int) -> Dictionary:
 	if not _draw(slot, 4, p):
 		return {"ok": true, "qty": 0, "line": line("hunt_none")}
 	var mr: Array = hc.get("meat", [2, 4])
-	var meat := _draw_int(slot, 5, int(mr[0]), int(mr[1]))
+	var meat := JourneyWilds.gathered(_session(), _draw_int(slot, 5, int(mr[0]), int(mr[1])), _part(slot, 7))
 	st["hunt"] = left - 1
 	_give(slot, &"meat_fish", meat)
 	_ensure_slot(slot)["hunted"] = int(_ensure_slot(slot)["hunted"]) + 1

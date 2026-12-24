@@ -289,6 +289,7 @@
     },
     {
       "key": "world.landmass",
+      "option_rest": "inland",
       "type": "enum",
       "default": "coastline",
       "tier": "basic",
@@ -354,7 +355,6 @@
     },
     {
       "key": "world.river_density",
-      "offered_when": {"world.generator": "v2"},
       "type": "float",
       "default": 1.0,
       "tier": "advanced",
@@ -375,7 +375,6 @@
     },
     {
       "key": "world.lake_density",
-      "offered_when": {"world.generator": "v2"},
       "type": "float",
       "default": 1.0,
       "tier": "advanced",
@@ -1941,7 +1940,8 @@
       },
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -1969,7 +1969,8 @@
       },
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -2575,11 +2576,13 @@
       },
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
       "key": "monsters.species_set",
+      "options_in": ["data/monsters/species.json"],
       "type": "set",
       "default": [
         "beast",
@@ -2615,7 +2618,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave8b_world_rules.gd"
+        "res://tests/config_live/test_config_live_wave8b_world_rules.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -2634,7 +2638,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -2653,7 +2658,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -2680,7 +2686,8 @@
       },
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave8b_world_rules.gd"
+        "res://tests/config_live/test_config_live_wave8b_world_rules.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -2699,7 +2706,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -2728,7 +2736,8 @@
       },
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave8a_magic_history.gd"
+        "res://tests/config_live/test_config_live_wave8a_magic_history.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -2774,6 +2783,7 @@
     },
     {
       "key": "magic.schools",
+      "options_in": ["data/magic/spells.json"],
       "type": "set",
       "default": [
         "heat",
@@ -3781,7 +3791,7 @@
         "custom"
       ],
       "reach": "pending",
-      "reach_waits_on": "nothing on the New Journey path: the origin page's background decides it"
+      "reach_waits_on": "never: the origin page itself offers all three (a life of the place, a ready-made hero, one of your own), so a rule for it would do nothing"
     },
     {
       "key": "travel.encounter_rate",
@@ -3850,7 +3860,8 @@
       "doc": "Whole-system toggle. Must run correctly with any neighbours off (toggle-matrix CI).",
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -3895,7 +3906,8 @@
       "doc": "Whole-system toggle. Must run correctly with any neighbours off (toggle-matrix CI).",
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -4706,7 +4718,8 @@
       "reach": "live",
       "proof": [
         "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd",
-        "res://tests/config_live/test_config_live_road_sims.gd"
+        "res://tests/config_live/test_config_live_road_sims.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -4748,7 +4761,8 @@
       "reach": "live",
       "proof": [
         "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd",
-        "res://tests/config_live/test_config_live_road_sims.gd"
+        "res://tests/config_live/test_config_live_road_sims.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -5215,7 +5229,8 @@
       "reach": "live",
       "proof": [
         "res://tests/config_live/test_config_live_wave7a_world_systems.gd",
-        "res://tests/config_live/test_config_live_road_sims.gd"
+        "res://tests/config_live/test_config_live_road_sims.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -5234,7 +5249,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -5254,7 +5270,8 @@
       "unit": "years",
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -5288,7 +5305,8 @@
       "doc": "Spring brood pulse for nest_brood species (P7 monthly lair slice).",
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -5729,7 +5747,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave6_reach.gd"
+        "res://tests/config_live/test_config_live_wave6_reach.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -5746,7 +5765,10 @@
         0.0,
         3.0
       ],
-      "reach": "chronicle"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wilds.gd"
+      ]
     },
     {
       "key": "player.farm_variance",
@@ -7002,6 +7024,7 @@
     },
     {
       "key": "dungeon.delve_setting",
+      "options_in": ["data/dungeons/db/delve_settings.json"],
       "type": "enum",
       "default": "wayfarer",
       "tier": "basic",

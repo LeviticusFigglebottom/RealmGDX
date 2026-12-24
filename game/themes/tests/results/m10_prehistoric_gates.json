@@ -7,12 +7,12 @@
     {
       "id": "A1",
       "ok": true,
-      "msg": "zero-core-fork: 4 core files, 110 theme nouns -> 0 hits, 0 pack-import hits "
+      "msg": "zero-core-fork: 4 core files, 137 theme nouns -> 0 hits, 0 pack-import hits "
     },
     {
       "id": "A2",
       "ok": true,
-      "msg": "hygiene across 20 scripts in game/themes/**: 0 raw RNG, 0 raw keys/mouse, 0 forbidden serialization (hits=[])"
+      "msg": "hygiene across 29 scripts in game/themes/**: 0 raw RNG, 0 raw keys/mouse, 0 forbidden serialization (hits=[])"
     },
     {
       "id": "B1",
@@ -52,7 +52,7 @@
     {
       "id": "D1",
       "ok": true,
-      "msg": "core=4 neutral ops; fantasy +2, prehistoric +6 script + 1 data op (rib_arch, ..., post_ring) -> total 13 ops"
+      "msg": "core=4 neutral ops; fantasy +2, prehistoric +7 script + its data ops (rib_arch, ..., post_ring) -> total 40 ops"
     },
     {
       "id": "D2",
@@ -92,7 +92,7 @@
     {
       "id": "D3",
       "ok": true,
-      "msg": "unload prehistoric removed 7 ops; mammoth_bone_lodge fails 'unknown_op:bone_lodge'; fantasy 3/3 hashes bit-identical"
+      "msg": "unload prehistoric removed 34 ops; mammoth_bone_lodge fails 'unknown_op:bone_lodge'; fantasy 3/3 hashes bit-identical"
     },
     {
       "id": "F1",

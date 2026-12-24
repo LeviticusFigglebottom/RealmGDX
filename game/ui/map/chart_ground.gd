@@ -12,7 +12,9 @@ const N := 257                        # samples a side
 const SHADER := preload("res://ui/map/chart_ground.gdshader")
 const TABLE := "lands/chart.json"
 
-static var INK := colour("ink")
+static var INK: Color:
+	get: return ink("ink")
+static var _inks := {}
 
 signal drawn
 
@@ -34,6 +36,13 @@ var _field := PackedFloat32Array()
 var _v := PackedVector2Array()
 var _c := PackedColorArray()
 var _i := PackedInt32Array()
+
+
+## `colour(id)`, looked up once.
+static func ink(id: String) -> Color:
+	if not _inks.has(id):
+		_inks[id] = colour(id)
+	return _inks[id]
 
 
 static func colour(id: String) -> Color:
