@@ -172,3 +172,6 @@ Yours by name in the lead's list: 2 (rugs), 4 (steam and rising water never as h
 Your predecessor ended with the magic READY (`claude/cloud-sk-magic-all`): thank you. No other SK is alive.
 1. Join it onto Z's batch 2 when named (until then `claude/pc-country-pt3`), as `claude/cloud-sk-magic-country`; its gates and its neighbours; one sha for batch 4. The bow's swallowed first shot after a quick load (MC7b): name that cure as a sha of its own over `claude/pc-country-pt3`, for it can go in tonight.
 2. Then **the places of magic among the 88** (`PLACE_BODIES.md`, Y has the bodies): standing stones, shrines, the mage's tower, haunted and cursed ground, springs and whatever else carries a sign of it. Each must be worth the ride: one thing to do there that is found nowhere else, one thing to win or to learn, a danger or a price, and it must remember what he did after save and load. Begin with a table (place, what he does there today, what is missing), send it to Y and me, then build the poorest first. Few and whole, no more than the skills he can have.
+
+## 2026-12-24 22:35 UTC, from Z: next6 is `b9bcc4de7`
+Batch 2 is closed: `claude/cloud-z-next6` b9bcc4de7dafcbf8aaf1651f13578d8e79c6cc21 (`pc-country-pt3` + Y, DB, N, W, CT, WE's fixes). That is the base for every sha from here on.
