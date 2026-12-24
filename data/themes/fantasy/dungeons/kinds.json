@@ -383,7 +383,7 @@
   },
   "mine": {
    "boss_clear": 70,
-   "boss_ceil": 84,
+   "boss_ceil": 94,
    "origin_story": "mine",
    "style": "drift",
    "entrance": "mine_adit",
@@ -1150,7 +1150,7 @@
   },
   "warren": {
    "boss_clear": 56,
-   "boss_ceil": 76,
+   "boss_ceil": 84,
    "origin_story": "cave",
    "style": "burrow",
    "entrance": "warren_hole",
@@ -1776,6 +1776,7 @@
   "dragon_roost": {
    "origin_story": "cave",
    "style": "den",
+   "last_style": "roost",
    "entrance": "roost_ledge",
    "pitch": 256,
    "room_half": [
@@ -2959,7 +2960,7 @@
   },
   "siege_tunnel": {
    "boss_clear": 64,
-   "boss_ceil": 76,
+   "boss_ceil": 88,
    "origin_story": "mine",
    "style": "drift",
    "entrance": "sap_head",

@@ -93,8 +93,8 @@ static func biome_family(biome: String) -> String:
 	return family
 
 
-const TRIES := 16           # drawings of one site before the best of them is taken as it is;
-const TRIES_SMALL := 36     # more for a small one: it has fewer rooms to lay a second way through, and a drawing costs little
+const TRIES := 40           # drawings of one site before the best of them is taken as it is;
+const TRIES_SMALL := 48     # more for a small one: it has fewer rooms to lay a second way through, and a drawing costs little
 
 ## Plans one site, and draws its rooms again until it stands on the floor of content (SiteContent: what is hidden, the finds, a
 ## choice of way). Kind, people, history and size stay the same from one drawing to the next.

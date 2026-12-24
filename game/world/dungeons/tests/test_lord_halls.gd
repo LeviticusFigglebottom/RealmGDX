@@ -13,6 +13,7 @@ const CRUMB := 400
 var _pass := 0
 var _fail := 0
 var _mutex := Mutex.new()
+static var _last := 0                 # voxels in the last loose piece (a hint for the eye, not a check)
 
 
 func _ok(id: String, ok: bool, what: String) -> void:
@@ -45,7 +46,8 @@ static func measure(plan: Dictionary, need: int, plant: bool) -> Dictionary:
 	var mz := floori((lo.z + hi.z) * 0.5)
 	if plant:
 		d[mx + 9 + sx * (mz + 9) + lay * (fy + need - 6)] = 1
-	var out := {low = 0, floor = 0, least = 999, crumbs = 0, cavern = String(room.shape) == "blob", rim = 0.0, mid = 0.0, at = Vector3i.ZERO}
+	var out := {low = 0, floor = 0, least = 999, crumbs = 0, cavern = String(room.shape) == "blob", rim = 0.0, mid = 0.0, at = Vector3i.ZERO, over = "", hung = {}}
+	var pal: VoxelPalette = built.pal
 	var sums := [0.0, 0.0, 0.0, 0.0]
 	var seen := {}
 	for z in range(maxi(lo.z, 1), mini(hi.z, size.z - 1)):
@@ -64,15 +66,24 @@ static func measure(plan: Dictionary, need: int, plant: bool) -> Dictionary:
 				if y - fy < int(out.least):
 					out.least = y - fy
 					out.at = Vector3i(x, y, z)
+					out.over = _group(pal, d[lay * y + i])
 				var part := 0 if far > 80.0 else (2 if far < 32.0 else -1)
 				if part >= 0:
 					sums[part] = float(sums[part]) + float(y - fy)
 					sums[part + 1] = float(sums[part + 1]) + 1.0
 			if bool(out.cavern) and y < hi.y + 2 and _loose(d, sx, lay, size, Vector3i(x, y, z), seen):
 				out.crumbs += 1
+				out.hung[_group(pal, d[lay * y + i])] = [Vector3i(x, y - fy, z), _last]
 	out.rim = float(sums[0]) / maxf(1.0, float(sums[1]))
 	out.mid = float(sums[2]) / maxf(1.0, float(sums[3]))
 	return out
+
+
+static func _group(pal: VoxelPalette, id: int) -> String:
+	for g: StringName in pal.groups:
+		if (pal.groups[g] as Array).has(id):
+			return String(g)
+	return "?"
 
 
 ## The piece this voxel is part of hangs free (and was not counted yet).
@@ -101,6 +112,7 @@ static func _loose(d: PackedByteArray, sx: int, lay: int, size: Vector3i, at: Ve
 					mine[e] = true
 					q.append(e)
 	seen.merge(mine)
+	_last = q.size()
 	return true
 
 
@@ -138,7 +150,7 @@ func _run() -> void:
 	for j in jobs.size():
 		var m: Dictionary = got[j][0]
 		var who := "%s %d" % [jobs[j][0], jobs[j][1]]
-		print("HALL %s: %d of %d floor low, least %d of %d at %s, rim %.0f middle %.0f, crumbs %d" % [who, m.low, m.floor, m.least, jobs[j][2], m.at, m.rim, m.mid, m.crumbs])
+		print("HALL %s: %d of %d floor low, least %d of %d at %s (%s), rim %.0f middle %.0f, crumbs %d %s" % [who, m.low, m.floor, m.least, jobs[j][2], m.at, m.over, m.rim, m.mid, m.crumbs, m.hung])
 		if int(m.low) > 0 or int(m.floor) == 0:
 			low.append(who)
 		if bool(m.cavern):
