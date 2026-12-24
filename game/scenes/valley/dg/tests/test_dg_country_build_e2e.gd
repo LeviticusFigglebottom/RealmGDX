@@ -66,7 +66,7 @@ func to_hour(h: int) -> void:
 
 ## A hearth's spot on a page of the country with room for three houses round it, or INF.
 func _spot() -> Vector2:
-	for at0: Vector2 in [Vector2(380, 60), Vector2(-380, 40), Vector2(60, -400), Vector2(-40, 400), Vector2(420, -160), Vector2(-420, 200), Vector2(330, 330)]:
+	for at0: Vector2 in [Vector2(-40, 400), Vector2(380, 60), Vector2(-380, 40), Vector2(60, -400), Vector2(420, -160), Vector2(-420, 200), Vector2(330, 330)]:
 		if not lv.world.ground_can_be_at(at0.x, at0.y) or not await arrive(at0):
 			continue
 		for r in range(0, 72, 4):
