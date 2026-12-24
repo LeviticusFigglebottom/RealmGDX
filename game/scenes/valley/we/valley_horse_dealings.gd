@@ -31,6 +31,7 @@ var _den: StandIns = null
 var _den_key := ""
 var _fight := ""                     # the fighter who has her rope in his hand
 var last_line := ""
+var _away := false                    # he is in another town (AwayTown), and they are not there
 var last_take: Dictionary = {}       # tests: the last deed
 var steal_chance := -1.0             # tests: >= 0 takes the place of the rule's chance
 
@@ -167,16 +168,19 @@ func settle(lv: Node, vm: ValleyMounts, slot: int) -> void:
 	var b := book(lv)
 	if b == null or vm.terrain == null:
 		return
+	_away = AwayTown.is_away(lv)
 	for hid: String in vm.rails:
 		if (vm.owned.get(slot, {}) as Dictionary).has(hid):
 			continue
 		var hb := vm.body(slot, hid)
-		var home := String(b.other(slot, hid)["st"]) != "sold"
+		# In another town her owner is at home, and so is she; one he took and rode there is with him.
+		var st := String(b.other(slot, hid)["st"])
+		var home := st != "sold" and not (st == "home" and AwayTown.is_away(lv))
 		vm.show_horse(hb, home)
 		if home:
 			_at_rail(vm, hid, hb)
 		else:
-			hb.mode = &"idle"                # sold away: she must not count as one that stands in the stable
+			hb.mode = &"idle"                # sold away, or in the other town: she must not count as one that stands in the stable
 	var t := b.theft(slot)
 	if not t.is_empty() and not bool(t["found"]):
 		_at_den(vm, slot, t)
@@ -212,8 +216,8 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var out: Array = []
 	for hid: String in vm.rails:
 		var o := b.other(slot, hid)
-		if owner_name(lv, hid) == "" or _his_own(vm, slot, hid):
-			continue
+		if owner_name(lv, hid) == "" or _his_own(vm, slot, hid) or AwayTown.is_away(lv):
+			continue                                 # (in another town: her rail and her owner are at home)
 		if String(o["st"]) == "home":
 			var hb := vm.body(slot, hid)
 			if _flat(hb.global_position, pos) <= NEAR_M:
@@ -725,9 +729,26 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	if vm == null or vm.terrain == null or a == null or not is_instance_valid(a) or book(lv) == null or bool(lv.get(&"_in_dungeon")):
 		return
 	var slot := _slot(lv)
+	_with_their_owners(lv, vm, slot)
 	_tick_others(lv, vm, slot, a)
 	_tick_own(lv, vm, slot, a)
 	_tick_den(lv, vm, slot, a)
+
+
+## The home people's horses stand where their people do: with the wide country off every town is walked on this same ground, and their
+## owners stay at home when he is in another (AwayTown).
+func _with_their_owners(lv: Node, vm: ValleyMounts, slot: int) -> void:
+	var away := AwayTown.is_away(lv)
+	if away == _away:
+		return
+	_away = away
+	var b := book(lv)
+	for hid: String in vm.rails:
+		if (vm.owned.get(slot, {}) as Dictionary).has(hid) or String(b.other(slot, hid)["st"]) != "home":
+			continue
+		vm.show_horse(vm.body(slot, hid), not away)
+		if not away:
+			_at_rail(vm, hid, vm.body(slot, hid))
 
 
 func _tick_others(lv: Node, vm: ValleyMounts, slot: int, a: RigActor) -> void:
@@ -738,7 +759,7 @@ func _tick_others(lv: Node, vm: ValleyMounts, slot: int, a: RigActor) -> void:
 		if String(o["st"]) == "sold" and now - int(o["tick"]) >= int(HorseStock.rule("taking", "back_days", 14)) * 1440 and vm.rails.has(hid):
 			o["st"] = "home"
 			o["known"] = false
-			vm.show_horse(vm.body(slot, String(hid)), true)
+			vm.show_horse(vm.body(slot, String(hid)), not _away)
 			_at_rail(vm, String(hid), vm.body(slot, String(hid)))
 			_journal(lv, HorseStock.word("take", "journal"), HorseStock.word("owner", "sold_word", vars(lv, String(hid))))
 		if String(o["st"]) == "taken":
