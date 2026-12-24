@@ -19,6 +19,7 @@ const BESIDE: Array[float] = [-20.0, 0.0, 20.0]
 const MOST_S := 20.0                  # ten metres are 3.5 s; the rest is for the way round a clump
 const SIDE_M := 12.0
 const DETOUR_M := 10.0
+const REAL_M := 1.5
 const LIVE_S := 60.0
 
 var fails := 0
@@ -86,7 +87,8 @@ func _name_of(o: Object, k: int) -> String:
 
 
 ## The way round, as one who sees what stands there takes it: over open ground on a lattice of half metres, no further to the side than
-## SIDE_M. [] when there is none.
+## SIDE_M. [] when there is none. Within REAL_M of him the way is tried with his own body (he stands touching a trunk, in a nook between
+## two: by the wider measure he would be shut in there), further off with the wider one.
 func _round(side: int, from: Vector2, to: Vector2) -> PackedVector2Array:
 	var space := root.get_world_3d().direct_space_state
 	var q := PhysicsShapeQueryParameters3D.new()
@@ -117,12 +119,18 @@ func _round(side: int, from: Vector2, to: Vector2) -> PackedVector2Array:
 			if came.has(n) or absf((p - to).cross(ahead)) > SIDE_M or absf((p - to).dot(ahead)) > IN_M + OUT_M + 2.0:
 				continue
 			q.transform = Transform3D(Basis.IDENTITY, Vector3(p.x, lv.world.ground_y_at(p.x, p.y) + 1.2, p.y))
-			if not space.intersect_shape(q, 1).is_empty():      # (touching a trunk he is in it by this measure: then what his body can do counts)
-				if n.length_squared() > 2 or a.test_move(a.global_transform.translated(Vector3.UP * 0.3), Vector3(n.x, 0.0, n.y) * 0.5):
+			if not space.intersect_shape(q, 1).is_empty():
+				if Vector2(n).length() * 0.5 > REAL_M or not _his_body(at, p):
 					continue
 			came[n] = c
 			line.append(n)
 	return PackedVector2Array()
+
+
+## Whether his own body, a step over the ground, goes from `p` to `q`.
+func _his_body(p: Vector2, q: Vector2) -> bool:
+	var y := maxf(a.global_position.y, maxf(lv.world.ground_y_at(p.x, p.y), lv.world.ground_y_at(q.x, q.y))) + 0.3      # (he may stand on a root)
+	return not a.test_move(Transform3D(a.global_transform.basis, Vector3(p.x, y, p.y)), Vector3(q.x - p.x, 0.0, q.y - p.y))
 
 
 ## {there, s, m: how far he went, held: what stopped the straight walk ("" nothing did, "? ..." nobody can say)}
