@@ -2,7 +2,7 @@
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
 - **1 pass, 0 red, 11 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
-**Taken by GT10, 23:27 UTC, begun at once: the first twelve, test_wild_director to test_valley_memory_journey.** Free: test_wild_scenic_reach to test_place_troubles_journey_2 (ten). REALM_REGION is unset; a red row runs once more with REALM_REGION=0 (tag in its name).
+**Taken by GT10, 23:27 UTC: test_wild_director, test_wild_encounters_journey, test_wild_evenings_journey, test_wild_evenings_journey_2, test_wild_evenings_journey_3, test_toll_takers_strike, test_wild_hunt_journey, test_wild_places_journey, test_wild_places_reach, test_wild_places_change, test_valley_memory_data, test_valley_memory_journey.** What is not named here is free (ten suites). REALM_REGION is unset; a red row runs once more with REALM_REGION=0 (tag in its name).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
