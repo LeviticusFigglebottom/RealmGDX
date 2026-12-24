@@ -163,9 +163,10 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 				lo = minf(lo, h)
 				hi = maxf(hi, h)
 				hs.append(h)
-				if t.road_edge(q.x, q.y) < 0.5 or t.river_edge(q.x, q.y) < 1.0 or not t.building_clear(q.x, q.y):
-					s += 40.0
-					clear = false
+		var way := crossed(t, mid, half, yaw)                    # a road, water, a house
+		if way > 0:
+			s += 40.0 * float(way)
+			clear = false
 		if t.taken(mid, half, yaw):                             # a hamlet's plots, a set piece, a mouth
 			s += 400.0
 			clear = false
@@ -188,6 +189,24 @@ static func floor_of(hs: PackedFloat32Array) -> float:
 	var all := hs.duplicate()
 	all.sort()
 	return maxf(top, all[15])
+
+
+## At how many points of its ground, no further apart than a lane is wide, a road, water or a house lies.
+static func crossed(t: WildPlaces.Terrain, mid: Vector2, half: Vector2, yaw: float) -> int:
+	var far := half.length() + 1.0
+	if t.road_edge(mid.x, mid.y) > far and t.river_edge(mid.x, mid.y) > far and far < 8.0:
+		return 0
+	var nx := maxi(int(ceil(half.x * 2.0 / 2.5)), 2)
+	var nz := maxi(int(ceil(half.y * 2.0 / 2.5)), 2)
+	var roads := t.road_edge(mid.x, mid.y) <= far
+	var rivers := t.river_edge(mid.x, mid.y) <= far
+	var n := 0
+	for j in nz + 1:
+		for i in nx + 1:
+			var q := mid + turn(Vector2((float(i) / float(nx) * 2.0 - 1.0) * half.x, (float(j) / float(nz) * 2.0 - 1.0) * half.y), yaw)
+			if (roads and t.road_edge(q.x, q.y) < 0.5) or (rivers and t.river_edge(q.x, q.y) < 1.0) or ((i % 3 == 0 and j % 3 == 0) and not t.building_clear(q.x, q.y)):
+				n += 1
+	return n
 
 
 static func corners(mid: Vector2, half: Vector2, yaw: float) -> PackedVector2Array:
