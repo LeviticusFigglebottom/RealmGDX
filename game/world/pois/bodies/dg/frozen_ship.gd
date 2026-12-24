@@ -66,6 +66,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 ## The ice about her: slabs thrown up on edge along both sides, plates lying flat, the look-out slab, a cold light.
 static func _floe(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, mid: float, way: float, gone: float) -> void:
 	var high := 1.0 + gone * 0.5
+	c.take(way * 5.0, 5.9, 1.6, 2.3)
 	for q in 13:
 		var s := -1.0 if q % 3 != 0 else 1.0
 		var x := clampf(mid + c.rrange(-9.6, 9.6), -c.half.x + 2.2, c.half.x - 2.2)
@@ -118,8 +119,7 @@ static func _floe(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, mid: float, way:
 	var t2 := D.Frame.new(e, Vector3(dx + way * 1.2, 0.0, 4.8))
 	t2.bar("timber", Vector3.ZERO, Vector3(0.35, 1.3, 0.0), 0.12)
 	t2.bar(D.METAL, Vector3(0.05, 1.3, 0.0), Vector3(0.65, 1.15, 0.0), 0.13)
-	c.hook("dig", Vector3(dx, 0.0, 6.5), PI)
-	c.take(dx, 5.2, 1.6, 1.5)
+	c.hook("dig", Vector3(dx, 0.0, 7.0), PI)
 
 
 ## Stem and stern posts sweeping up; a beast's head where their people carve them, a curl where they do not.

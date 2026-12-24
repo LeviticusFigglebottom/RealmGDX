@@ -8,7 +8,7 @@ extends RefCounted
 ## how far the planks are gone differ with every seed.
 ## states: occupied (salvagers camp under her sail), abandoned, ruined (ribs). Searched: the strongbox empty, the cargo
 ## smashed, ruts up the beach; tended: her drowned are buried, with flowers; burnt (for her iron) by its cause.
-## hook `dig`: a sailor's grave in the sand.
+## hook `dig`: bare sand by a set-up spar.
 
 const D := preload("res://world/pois/bodies/dg/dg_draw_b.gd")
 
@@ -349,6 +349,7 @@ static func _beach(solid: PoiCanvas, c: PoiCanvas, spec: Dictionary, way: float)
 	c.hook("act:read", Vector3(nx, 0.0, 10.0), PI)
 	c.take(nx, 9.6, 1.6, 1.3)
 	c.take(0.0, 5.5, 1.3, 7.0)
+	c.take(-way * 4.2, 11.1, 1.2, 1.0)
 	# Her anchor, a fluke in the sand.
 	var ax := way * c.rrange(6.4, 8.4)
 	var g := D.Frame.new(c, Vector3(ax, 0.0, 6.8), Basis(Vector3.UP, c.rrange(-0.7, 0.7)) * Basis(Vector3.RIGHT, -0.9))
@@ -395,7 +396,9 @@ static func _beach(solid: PoiCanvas, c: PoiCanvas, spec: Dictionary, way: float)
 	f.bar("timber", Vector3(gx, -0.6, gz - 1.25), Vector3(gx + 0.1, 1.75, gz - 1.3), 0.14)
 	f.bar("timber", Vector3(gx - 0.45, 1.2, gz - 1.3), Vector3(gx + 0.5, 1.28, gz - 1.3), 0.12)
 	f.box("plank", Vector3(gx - 0.14, 1.6, gz - 1.36), Vector3(gx + 0.26, 2.15, gz - 1.24))
-	c.hook("dig", Vector3(gx, 0.0, gz))
+	# Bare sand by a spar somebody set up to find it again: what lies there is for a spade.
+	c.hook("dig", Vector3(-way * 4.4, 0.0, 11.1))
+	D.box(solid, "timber", -way * 3.2 - 0.07, 0.0, 11.0, -way * 3.2 + 0.07, 1.6, 11.14)
 	if D.used(spec, "tended"):
 		D.put(c, "flowers", gx + 0.1, gz + 0.9, 0, {})
 		f.bar(D.METAL, Vector3(gx + 0.45, 0.0, gz - 1.2), Vector3(gx + 0.45, 0.9, gz - 1.2), 0.1)

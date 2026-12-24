@@ -236,6 +236,11 @@ static func _outside(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, side: float, 
 	if D.used(spec, "scout"):
 		for q in 5:
 			D.box(c, "bone", bx - 0.6 + 0.2 * float(q), 0.0, bz + 1.0, bx - 0.5 + 0.2 * float(q), 0.25, bz + 1.12)
+	# What they could not carry in time went into the ground, two paces from an oar.
+	c.hook("dig", Vector3(-side * 3.4, 0.0, 11.4))
+	c.take(-side * 3.4, 11.4, 1.0, 1.0)
+	D.box(c, "timber", -side * 4.7 - 0.06, -0.4, 11.3, -side * 4.7 + 0.06, 1.7, 11.42)
+	D.box(c, "plank", -side * 4.7 - 0.13, 1.1, 11.3, -side * 4.7 + 0.13, 1.9, 11.42)
 	c.hook("act:scout", Vector3(side * 2.4, 0.0, 10.9), PI)
 	for q2 in 2:
 		var x := -side * (3.0 + 0.9 * float(q2))

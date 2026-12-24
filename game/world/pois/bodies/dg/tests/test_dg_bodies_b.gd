@@ -5,6 +5,7 @@ extends SceneTree
 ##   BB2  it keeps to its half extents and its height, and is tall and broad enough to be known from 80 m
 ##   BB3  every voxel is carried: joined by faces to the ground, and where water stands to its bed
 ##   BB4  a man of the player's size walks from the way in to every hook of its FACTS, up stairs and through holds; nowhere he can come holds him
+##   BB7  round every `dig` the ground is bare and level for 0.9 m, in every state: the earth there is the player's spade's
 ##   BB5  each state is seen, and each thing that befell it (searched, tended, burnt ...); the measure of blood too
 ##   BB6  on its own lands triangles, palette and time stay in the contract's bounds
 ##   BBx  planted: each of these checks catches the fault it is there for
@@ -27,7 +28,7 @@ const FACTS := {
 		"befell": ["robbed", "tended", "burnt"], "blood": false, "lands": [["fenfolk", "fen"], ["canopy_kin", "mangrove"]]},
 	"sand_swallowed_caravan": {"tall": [3.0, 8.4], "hooks": ["act:search", "act:view", "act:read", "dig"], "states": ["abandoned", "ruined"],
 		"befell": ["robbed", "laid"], "lands": [["wellfolk", "desert_dunes"], ["steppe_riders", "desert_dunes"]]},
-	"smugglers_cove": {"tall": [6.0, 13.9], "hooks": ["act:raid", "act:pay", "act:scout", "inside", "mouth", "person:leader", "person:hand"], "states": ["occupied", "abandoned", "ruined"],
+	"smugglers_cove": {"tall": [6.0, 13.9], "hooks": ["act:raid", "act:pay", "act:scout", "inside", "mouth", "dig", "person:leader", "person:hand"], "states": ["occupied", "abandoned", "ruined"],
 		"befell": ["cleared", "burnt"], "blood": false, "lands": [["fjordfolk", "coastal_cliffs"], ["canopy_kin", "archipelago"], ["fenfolk", "salt_marsh"]]},
 	"wreckers_light": {"tall": [3.0, 14.4], "hooks": ["act:raid", "act:pay", "act:scout", "inside", "person:wrecker"], "states": ["occupied", "abandoned", "ruined"],
 		"befell": ["cleared", "laid", "burnt"], "lands": [["hearthfolk", "coastal_cliffs"], ["fenfolk", "salt_marsh"]]},
@@ -85,6 +86,7 @@ func _grow(kind: String, sd: int, land := 0, state := "abandoned", befell := "",
 	var spec := _spec(kind, sd, land, state, befell, gore)
 	var m := PoiBody.make(spec, visuals)
 	m["all"] = _all_of(m["canvas"], spec.get("dress_canvas"))
+	(m["all"] as PoiCanvas).hooks = (m["canvas"] as PoiCanvas).hooks
 	return m
 
 
@@ -331,7 +333,7 @@ func _run() -> void:
 		var level := float(water_of(kind).get("level", INF))
 		var plans := {}
 		var sizes: Array = []
-		var bad := {"BB2": [], "BB3": [], "BB4": [], "BB6": []}
+		var bad := {"BB2": [], "BB3": [], "BB4": [], "BB6": [], "BB7": []}
 		var most := [0, 0, 0, 0.0]
 		for q in SEEDS.size():
 			for land in lands.size():
@@ -348,6 +350,9 @@ func _run() -> void:
 				var solid := c.vol.get_data().size() - c.vol.get_data().count(0)
 				if int(hang[0]) > 0 or float(m["floaters"]) > float(solid) * 0.02:
 					bad["BB3"].append([who, hang, "swept", m["floaters"]])
+				var dug := _not_bare(m["all"], m["land"])
+				if dug != "":
+					bad["BB7"].append([who, dug])
 				var w := _walk(c, m["land"], level)
 				var far := _out_of_reach(c, f["hooks"], w["seen"])
 				var hh: Array = w["held"]
@@ -374,6 +379,7 @@ func _run() -> void:
 		_ok("BB2", bad["BB2"].is_empty(), "%s: in its bounds, and to be seen from afar" % kind, bad["BB2"])
 		_ok("BB3", bad["BB3"].is_empty(), "%s: nothing hangs in the air" % kind, bad["BB3"])
 		_ok("BB4", bad["BB4"].is_empty(), "%s: he walks to all it offers and out again" % kind, bad["BB4"])
+		_ok("BB7", bad["BB7"].is_empty(), "%s: bare ground where one may dig" % kind, bad["BB7"])
 		var un := _unseen(kind, f)
 		_ok("BB5", un.is_empty(), "%s: what befell it is seen" % kind, un)
 		_ok("BB6", bad["BB6"].is_empty(), "%s: in its budget (near, far, walls, ms)" % kind, "%s %s" % [most, bad["BB6"]])
@@ -410,6 +416,25 @@ func _unseen(kind: String, f: Dictionary, more: Array = []) -> Array:
 	return out
 
 
+## "" or what stands within 0.9 m of a `dig`, or that the land is not level there.
+func _not_bare(c: PoiCanvas, land: PackedInt32Array) -> String:
+	for h: Dictionary in c.hooks:
+		if String(h["kind"]) != "dig":
+			continue
+		var p: Vector3 = h["pos"]
+		for dz in range(-7, 8):
+			for dx in range(-7, 8):
+				if dx * dx + dz * dz > 52:
+					continue
+				var i := c.vi(p.x) + dx
+				var k := c.vk(p.z) + dz
+				if c.vol.get_column_top(i, k) >= 0:
+					return "something at %.2f, %.2f of the dig" % [dx * PoiCanvas.S, dz * PoiCanvas.S]
+				if not land.is_empty() and absi(land[i + k * c.sx] - c.gy) > 1:
+					return "a slope at %.2f, %.2f of the dig" % [dx * PoiCanvas.S, dz * PoiCanvas.S]
+	return ""
+
+
 func _empty(c: PoiCanvas) -> void:
 	c.vol.fill_box(Vector3i.ZERO, Vector3i(c.sx - 1, c.sy - 1, c.sz - 1), 0)
 
@@ -439,6 +464,11 @@ func _planted() -> void:
 	c.hooks.clear()
 	c.hook("planted", Vector3.ZERO)
 	_ok("BBx", _out_of_reach(c, ["planted"], _walk(c, flat)["seen"]).is_empty(), "planted: an open hook is reached")
+	c.hook("dig", Vector3(2.0, 0.0, 2.0))
+	var bare := _not_bare(c, flat)
+	c.fill("stone", c.vi(2.6), c.gy, c.vk(2.0), c.vi(2.6), c.gy, c.vk(2.0))
+	_ok("BBx", bare == "" and _not_bare(c, flat) != "", "planted: a stone on ground to be dug is caught", _not_bare(c, flat))
+	_empty(c)
 	_ok("BBx", _out_of_reach(c, ["never"], _walk(c, flat)["seen"]).size() == 1, "planted: a hook that is not there is caught")
 	c.ring("stone", c.cx, c.cz, 18.0, 14.0, c.gy, c.gy + 20, 4)
 	_ok("BBx", _out_of_reach(c, ["planted"], _walk(c, flat)["seen"]).size() == 1, "planted: a hook walled in is caught")

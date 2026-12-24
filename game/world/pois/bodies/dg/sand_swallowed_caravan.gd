@@ -7,7 +7,7 @@ extends RefCounted
 ## chests can be come at. The way in is the trough's mouth, +Z.
 ## Searched: a pit dug along the lead wagon, the chest up and open; read: the drover's board cleared of sand; view: a cloth
 ## on the crest; laid or tended: the dead are under a cairn. The measure of blood: off, beasts' bones only; low, drovers'
-## bones in rag and harness; full, the dried folk themselves. Hooks `dig`: where each chest still lies.
+## bones in rag and harness; full, the dried folk themselves. Hook `dig`: smooth sand by a lance's stump.
 
 const D := preload("res://world/pois/bodies/dg/dg_draw_b.gd")
 
@@ -27,6 +27,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var side := 1.0 if c.r01() < 0.5 else -1.0
 	var sink := lerpf(0.15, 0.85, deep)
 	c.take(0.0, 7.0, 1.6, 7.0)
+	c.take(side * 1.7, 4.2, 1.0, 1.0)
 	# The wagons.
 	var lead := D.Frame.new(c, Vector3(-side * 3.1, -sink, -0.6), Basis(Vector3.BACK, side * c.rrange(0.05, 0.13)) * Basis(Vector3.RIGHT, 0.0))
 	_wagon(lead, e, 5.2, 2.2, true, gone)
@@ -214,8 +215,9 @@ static func _chests(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, lead: D.Frame,
 		var f := D.Frame.new(c, spots[q] + Vector3(0.0, 0.0 if clear else -0.38, 0.0), Basis(Vector3.BACK, 0.0 if q == 0 else 0.2 * side))
 		D.chest(f, Vector3.ZERO, robbed)
 		c.take(spots[q].x, spots[q].z, 0.7, 0.8)
-		if not clear:
-			c.hook("dig", Vector3(spots[q].x, 0.0, spots[q].z + 0.9))
+	# Where the sand lies too smooth: a lance's stump beside it, and nothing else. The spade does the rest.
+	c.hook("dig", Vector3(side * 1.7, 0.0, 4.2))
+	D.box(c, "timber", side * 1.7 - 0.06, 0.0, 2.95, side * 1.7 + 0.06, 1.1, 3.07)
 	c.hook("act:search", Vector3(-side * 0.7, 0.0, 1.3), PI)
 	if robbed:
 		# The pit along her side, and what came out of it.

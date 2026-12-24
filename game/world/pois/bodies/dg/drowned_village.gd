@@ -24,7 +24,7 @@ static func plan(spec: Dictionary) -> Dictionary:
 	var flights := 3
 	var a := floorf(float(u.call(4)) * 4.0) * PI * 0.5       # it leans one way, not two
 	return {"side": side, "x": side * lerpf(6.4, 9.0, float(u.call(5))), "z": lerpf(-5.0, 0.8, float(u.call(6))),
-		"loft": Vector2(-side * lerpf(0.0, 5.0, float(u.call(8))), lerpf(-2.6, 1.8, float(u.call(9)))), "crown": int(float(u.call(10)) * 2.999), "church": int(float(u.call(11)) * 2.999), "flights": flights, "chamber": lerpf(3.2, 4.6, float(u.call(3))),
+		"loft": Vector2(-side * lerpf(0.0, 5.0, float(u.call(8))), lerpf(-2.6, 1.8, float(u.call(9)))), "head": int(float(u.call(10)) * 2.999), "nave": int(float(u.call(11)) * 2.999), "flights": flights, "chamber": lerpf(3.2, 4.6, float(u.call(3))),
 		"turn": Basis(Vector3(cos(a), 0.0, sin(a)), deg_to_rad(lerpf(2.0, 4.0, float(u.call(7))))), "top": 2.0 + BOARDS + RISE * float(flights)}
 
 
@@ -40,9 +40,9 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var tz: float = pl["z"]
 	var lx: float = (pl["loft"] as Vector2).x
 	var lz: float = (pl["loft"] as Vector2).y
-	var church: int = pl["church"]
+	var nave: int = pl["nave"]
 	c.take(tx, tz, 3.0, 3.0)
-	if church > 0:
+	if nave > 0:
 		c.take(tx, tz - 6.5, 3.4, 5.0)
 	c.take(lx, lz, 3.9, 4.8)
 	c.take(0.0, 11.0, 0.9, 3.0)
@@ -67,8 +67,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	_tower(c, e, spec, pl, gone)
 	# The sill: the door was cut through the wall, its foot is laid with boards.
 	D.box(c, "plank", tx - 0.6, BOARDS - 0.25, tz + 1.8, tx + 0.6, BOARDS, tz + 3.2)
-	if church > 0:
-		_nave(c, e, tx, tz, gone, church == 2)
+	if nave > 0:
+		_nave(c, e, tx, tz, gone, nave == 2)
 	_loft(c, e, spec, lx, lz, gone)
 	_roofs(c, e, gone)
 	_drowned_things(e, tx, side, gone)
@@ -183,7 +183,7 @@ static func _tower(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, pl: Dictionary,
 		D.rope(c, f.w(Vector3(-0.35, top + 0.6, hw + 0.1)), Vector3(x - 0.4, BOARDS, z + 4.1), 0.7)
 	else:
 		f.bar("timber", Vector3(-hw + 0.2, plate - 0.2, 0.0), Vector3(hw - 0.2, plate - 0.2, 0.0), 0.3)
-	match int(pl["crown"]):
+	match int(pl["head"]):
 		1:
 			_parapet(f, hw, plate, gone)
 		2:
