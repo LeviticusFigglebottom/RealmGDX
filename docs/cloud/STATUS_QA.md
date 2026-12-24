@@ -1,5 +1,7 @@
 # STATUS QA (independent auditor)
 
+**2026-12-24 23:26 UTC, LEAD: old saves: YES. A journey made in the published 23 December playtest itself (34a68b2fa, built here for it) loads whole on c73faba80:** grain bought, the Flagon entered, F5; then Continue here: same place, minute, purse (102), health, quest and all 13 things; saves here, opens again; 0 errors. One journey, on Linux. **Seed 7 on c73faba80 is played to the barrow as well,** 0 errors. Compass and map tests (claims 1, 2) green there; the rest of the tests and the saddle are running.
+
 **2026-12-24 23:20 UTC, LEAD: your notes of 18:22 ET, first half (the tests behind the claims and the old save are running; second half follows).** The YES stands: seed 7 on c73faba80 is through the crag as well (75 health).
 | Known problem | Still so on c73faba80? |
 | --- | --- |
