@@ -29,6 +29,7 @@ static var _theme_cache: Dictionary = {}
 static var _theme_cache_id := ""
 static var _theme_lock := Mutex.new()     # a level is built on a worker while another is planned
 static var _family_cache: Dictionary = {}
+static var _family_lock := Mutex.new()
 
 
 static func rules() -> Dictionary:
@@ -79,14 +80,85 @@ static func mood_table(key: String) -> Dictionary:
 static func biome_family(biome: String) -> String:
 	if biome == "":
 		return ""
-	if not _family_cache.has(biome):
-		var v: Variant = DataRoot.load_json("biomes/%s.json" % biome)
-		_family_cache[biome] = String((v as Dictionary).get("family", "")) if v is Dictionary else ""
-	return String(_family_cache[biome])
+	_family_lock.lock()
+	var have: Variant = _family_cache.get(biome)
+	_family_lock.unlock()
+	if have is String:
+		return have
+	var v: Variant = DataRoot.load_json("biomes/%s.json" % biome)
+	var family := String((v as Dictionary).get("family", "")) if v is Dictionary else ""
+	_family_lock.lock()
+	_family_cache[biome] = family
+	_family_lock.unlock()
+	return family
 
 
-## Plans one site. `knobs` as DungeonRoster.resolve_knobs gives them. `theme` defaults to the fantasy kinds.
+const TRIES := 16           # drawings of one site before the best of them is taken as it is;
+const TRIES_SMALL := 36     # more for a small one: it has fewer rooms to lay a second way through, and a drawing costs little
+
+## Plans one site, and draws its rooms again until it stands on the floor of content (SiteContent: what is hidden, the finds, a
+## choice of way). Kind, people, history and size stay the same from one drawing to the next.
 static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}, theme: Dictionary = {}) -> Dictionary:
+	var best := {}
+	var least := 1 << 20
+	var far := INF
+	for t in (TRIES_SMALL if int(record.get("tier", 1)) <= 2 else TRIES):
+		var p := _draw(record, knobs, p_rules, theme, t)
+		if String(p.get("preset", "")) != "" or (p.get("levels", []) as Array).is_empty():
+			return p
+		var have := SiteContent.built_in(p)
+		if float(knobs.get("loop_ratio", 0.3)) <= 0.0:      # who asked for no ways round gets none
+			have.erase("ways")
+			have.erase("bare")
+		var lacks := SiteContent.lacks(p, have).size()
+		if lacks > least:
+			continue
+		var round := SiteContent.longest_round(p)      # of two that lack as little, the one whose ways round are nearer
+		if lacks < least or round < far:
+			least = lacks
+			far = round
+			best = p
+		if lacks == 0 and round <= SiteContent.round_m():
+			break
+	return best
+
+
+## The entrance piece of a site: the place's own where it has one (kinds.json `poi_entrance`: a sinkhole is a pit whatever lives in
+## it) and the theme can build it, else its kind's.
+static func entrance_of(TH: Dictionary, kind: String, poi: String) -> String:
+	var own := String((TH.get("poi_entrance", {}) as Dictionary).get(poi, ""))
+	if own != "" and (SiteDungeonEntrance.data().get("entrances", {}) as Dictionary).has(own):
+		return own
+	return String(((TH.get("kinds", {}) as Dictionary).get(kind, {}) as Dictionary).get("entrance", ""))
+
+
+## What a site will be, by the draws `_draw` begins with and nothing laid out: {kind, size, tier, family, culture (its builders'
+## or ""), entrance}. The mouth in the country is built by it (SiteMouths).
+static func head(record: Dictionary) -> Dictionary:
+	var RU := rules()
+	var TH := theme_kinds()
+	var family := String(record.get("family", ""))
+	if family == "":
+		family = biome_family(String(record.biome))
+	if String(record.get("preset", "")) != "":
+		var D := SitePreset.doc(String(record.preset))
+		if (TH.kinds as Dictionary).has(String(D.get("kind", ""))):
+			var pt := clampi(int(D.get("tier", 1)), 1, 6)
+			return {kind = String(D.kind), size = String(D.get("size", SiteSize.band_of_tier(RU, pt))), tier = pt, family = family,
+				culture = SiteDungeonEntrance.builder_culture(D), entrance = entrance_of(TH, String(D.kind), String(record.get("poi", "")))}
+	var R := SiteRng.new(int(record.seed), 0x51D3)
+	var kind := choose_kind(record, family, TH, R.fork(K_KIND))
+	var K: Dictionary = (TH.kinds as Dictionary)[kind]
+	R = R.fork(RealmRng.hash_string(kind) & 0x7fffffff)
+	var tier := clampi(int(record.tier), 1, 6)
+	var e := {era_layers = [], kind = kind, tier = tier}
+	var size := SiteSize.band_of(record, K, tier, RU, R.fork(K_BAND))
+	_eras(e, record, K, {"era_layers": 1}, R.fork(K_ERA))      # (its builders are the first draw)
+	return {kind = kind, size = size, tier = tier, family = family, culture = SiteDungeonEntrance.builder_culture(e), entrance = entrance_of(TH, kind, String(record.poi))}
+
+
+## One drawing of a site. `knobs` as DungeonRoster.resolve_knobs gives them. `theme` defaults to the fantasy kinds.
+static func _draw(record: Dictionary, knobs: Dictionary, p_rules: Dictionary, theme: Dictionary, again: int) -> Dictionary:
 	var RU: Dictionary = p_rules if not p_rules.is_empty() else rules()
 	var TH: Dictionary = theme if not theme.is_empty() else theme_kinds()
 	if String(record.get("preset", "")) != "":          # a dungeon laid out by hand (SitePreset): the same plan, authored
@@ -116,7 +188,7 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 		format = FORMAT, version = VERSION, site_id = String(record.site_id), seed = seed, kind = kind,
 		style = String(K.style), poi = String(record.poi), origin_story = String(K.get("origin_story", record.origin_story)),
 		tier = tier, size = band, danger = danger, biome = String(record.biome), family = family, ambience = amb,
-		entrance_piece = String(K.get("entrance", "")), era_layers = [], faction = "", knobs = knobs.duplicate(true),
+		entrance_piece = entrance_of(TH, kind, String(record.poi)), era_layers = [], faction = "", knobs = knobs.duplicate(true),
 		levels = [], links = [], mission = {}, occupants = {}, story = {}, stats = {}, digest = "",
 	}
 	_eras(p, record, K, knobs, R.fork(K_ERA))
@@ -124,6 +196,8 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 		else R.fork(K_FACTION).pick_w(K.get("factions", {}))
 
 	# size: rooms from the tier, levels from the tier clamped into dungeon.depth, storeys for the stacked kinds
+	if again > 0:                    # another drawing: other rooms, the same place
+		R = R.fork(9000 + again)
 	var RS := R.fork(K_SIZE)
 	var total := maxi(5, int(round(RS.ir(TR.rooms) * float(K.get("room_scale", 1.0)))))
 	var depth: Array = knobs.get("depth", [1, 3])
@@ -158,7 +232,7 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 			layer = "breach"
 		var LK: Dictionary = (TH.kinds as Dictionary)[lk]
 		var ctx := {style = String(LK.style), level = i, n = int(per[i]), kind = LK, geo = RU.geometry, first = i == 0,
-			last = i == nlev - 1, rng = R.fork(K_LEVEL + i), loop_ratio = loop_ratio,
+			last = i == nlev - 1, rng = R.fork(K_LEVEL + i), loop_ratio = loop_ratio, second_way = not den and loop_ratio > 0.0,
 			variants = variant_weights(RU, LK)}
 		var over := SiteSize.layout(RU, band)
 		if not over.is_empty():
@@ -190,8 +264,11 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 	_purposes(p, K, R.fork(K_PURPOSE), TH)
 	_occupants(p, K, TH, R.fork(K_OCCUPANTS), RU)
 	SiteJudge.apply(p, {}, TH)   # cloud DB play judge: the kind's own boss, its moment, choice and way out (JUDGE.md)
+	p["rev"] = SitePuzzles.REV   # cloud DB: which riddles it has is said by this mark; a kept plan without one keeps those it had
+	SiteOwn.give(p, seed)
 	_story(p, record, K, R.fork(K_STORY))
 	p.stats = stats(p)
+	SitePosts.apply(p)   # cloud DB posts: a price, a held room, a fire, what a den asks (POSTS.md)
 	p.digest = digest(p)
 	return p
 
@@ -251,6 +328,11 @@ static func choose_kind(record: Dictionary, family: String, TH: Dictionary, R: S
 		if not kinds.has(k):
 			w.erase(k)
 	var pick := R.pick_w(w)
+	# a kind may ask for a least tier (kinds.json `tier_min`: no dragon where the mouth says "well within your strength").
+	# Drawn again without it, so no other site's draw is touched.
+	while pick != "" and w.size() > 1 and int((kinds[pick] as Dictionary).get("tier_min", 1)) > int(record.get("tier", 1)):
+		w.erase(pick)
+		pick = R.pick_w(w)
 	if pick == "":
 		var ks := kinds.keys()
 		ks.sort()
@@ -355,7 +437,7 @@ static func _occupants(p: Dictionary, K: Dictionary, TH: Dictionary, R: SiteRng,
 				line = {role = "wander", count = [1, 2]}
 			if line.is_empty():
 				continue
-			var src: Array = lists.get("guard" if line.role == "wander" else line.role, [])
+			var src: Array = lists.get("guard" if String(line.role) == "wander" else line.role, [])
 			if src.is_empty():
 				continue
 			line.species = String(R.pick(src))
@@ -454,27 +536,29 @@ static func stats(p: Dictionary) -> Dictionary:
 
 ## JSON-safe copy (vectors and rects become arrays, keys sorted by JSON.stringify).
 static func to_json_safe(v: Variant) -> Variant:
-	match typeof(v):
-		TYPE_DICTIONARY:
-			var o := {}
-			for k: Variant in (v as Dictionary).keys():
-				o[String(k)] = to_json_safe(v[k])
-			return o
-		TYPE_ARRAY:
-			var a: Array = []
-			for x: Variant in v:
-				a.append(to_json_safe(x))
-			return a
-		TYPE_VECTOR3I:
-			return [v.x, v.y, v.z]
-		TYPE_VECTOR2I:
-			return [v.x, v.y]
-		TYPE_RECT2I:
-			return [v.position.x, v.position.y, v.size.x, v.size.y]
-		TYPE_FLOAT:
-			return snappedf(float(v), 0.0001)
-		TYPE_STRING_NAME:
-			return String(v)
+	if v is Dictionary:
+		var o := {}
+		for k: Variant in (v as Dictionary).keys():
+			o[String(k)] = to_json_safe((v as Dictionary)[k])
+		return o
+	if v is Array:
+		var a: Array = []
+		for x: Variant in (v as Array):
+			a.append(to_json_safe(x))
+		return a
+	if v is Vector3i:
+		var v3: Vector3i = v
+		return [v3.x, v3.y, v3.z]
+	if v is Vector2i:
+		var v2: Vector2i = v
+		return [v2.x, v2.y]
+	if v is Rect2i:
+		var r: Rect2i = v
+		return [r.position.x, r.position.y, r.size.x, r.size.y]
+	if v is float:
+		return snappedf(float(v), 0.0001)
+	if v is StringName:
+		return String(v)
 	return v
 
 

@@ -26,6 +26,8 @@ const RegionPlan := preload("res://world/region/region_plan.gd")
 const _HamletTheme := preload("res://world/hamlet/hamlet_theme.gd")
 const CELL := 16.0
 
+static var tool_no_verge := false      # for the test that plants the fault: hamlets' houses close to the lane, whatever way it runs
+
 enum { C_OUT = 61, C_CUT, C_MAIN, C_PLACE, C_HOME, C_LOOK, C_WALL, C_FIELD }
 
 
@@ -342,6 +344,22 @@ static func round24() -> Array[Vector2]:
 
 static func _wet(design: RegionDesign, p: Vector2, m: float) -> bool:
 	return design._query_river_info(p.x, p.y).x < m or design.water_at(p.x, p.y) > RegionDesign.NO_WATER
+
+
+static func _by_river(design: RegionDesign, p: Vector2) -> bool:
+	return design._query_river_info(p.x, p.y).x < 20.0
+
+
+## Water a wall ends at: the river's, a lake's or a great water's. A pool or a mire is no end of a wall, it is built through it.
+static func _open_water(design: RegionDesign, p: Vector2, m: float) -> bool:
+	if design._query_river_info(p.x, p.y).x < m:
+		return true
+	if design.water_at(p.x, p.y) <= RegionDesign.NO_WATER:
+		return false
+	for l in range(0, design._lakes.size(), RegionDesign.LAKE_N):
+		if p.distance_to(Vector2(design._lakes[l], design._lakes[l + 1])) < design._lakes[l + 2] * 1.3:
+			return true
+	return false
 
 
 static func outline(g: Ground, style: Dictionary, area: float, first: Vector2, s: int, ent: int) -> void:
@@ -819,12 +837,22 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	var in_order: Array = work.filter(func(x: Dictionary) -> bool: return first_on.has(String(x["type"])))
 	in_order.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return first_on.find(String(x["type"])) < first_on.find(String(y["type"])))
 	in_order.append_array(work.filter(func(x: Dictionary) -> bool: return not first_on.has(String(x["type"]))))
+	var wet_works: Array = (pf["trade_rec"] as Dictionary).get("work_by_water", [])      # boats and nets choose before all others: by the water
+	if (small or tier == "village") and not wet_works.is_empty():
+		in_order = in_order.filter(func(x: Dictionary) -> bool: return wet_works.has(String(x["type"]))) \
+			+ in_order.filter(func(x: Dictionary) -> bool: return not wet_works.has(String(x["type"])))
 	var ringed := -1
 	for w: Dictionary in in_order:
 		if is_town and ringed < 0 and not first_on.has(String(w["type"])):
 			ringed = b.fill_homes(mini(homes_n / 4, 16), trade, spread, "square")      # the market's own ring of fronts, before the workshops
 		if not b.place_work(w, pf):
 			cx.miss("dropped_" + String(w["type"]))
+	if not b.buildings.any(func(x: Dictionary) -> bool: return String(x["role"]) == "work"):
+		# a place lives by its trade: its one workplace stands on the square, in the view or at the road outside rather than nowhere
+		b.sight_to.clear()
+		for w2: Dictionary in in_order:
+			if String(w2["role"]) == "work" and b.place_work(w2, pf, true):
+				break
 	# ---- homes, from the heart outward; a share is kept for the road outside the walls
 	var wspec: Dictionary = cplan.get("walls", {}) if not cplan.is_empty() else ((r["tiers"] as Dictionary).get("classic_walls", {}) as Dictionary).get(tier, {})
 	if String(cr.get("walls", "")) != "" and String(wspec.get("type", "none")) != "none":
@@ -837,6 +865,16 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	if made * 4 < homes_n * 3 and not b.sight_to.is_empty():
 		b.sight_to.clear()                        # a hamlet short of its homes builds in the view after all
 		made += b.fill_homes(homes_n - suburb - made, trade, spread)
+	while small and made < homes_n and not b.sight_to.is_empty():
+		b.sight_to.pop_back()                     # one home short is in the view too, not down the road: the inn's first, the landmark's last
+		made += b.fill_homes(homes_n - made, trade, spread)
+	for _wider in 3:
+		if not small or made >= homes_n:
+			break
+		# still one short: the hamlet's ground reaches as much further out as that home needs, and it stands at a lane's end
+		for i9 in g.out_r.size():
+			g.out_r[i9] = float(g.out_r[i9]) * 1.12
+		made += b.fill_homes(homes_n - made, trade, minf(spread, 1.0))
 	if small and made < homes_n:
 		# No room left in its own ground: the rest stand along the road in and out of it, as such places grow.
 		b.wall_poly = outline_poly(g)
@@ -1149,6 +1187,15 @@ static func _square(b: Build, cr: Dictionary, crot: int, half: Vector2, gy: floa
 	var mid := _beside_ways(b.g.c, rows, crot, lh, ways, 0.5)
 	if not is_finite(mid.x):                            # a fold or a camp as large as its green: it lies at the green's edge
 		mid = _beside_ways(b.g.c, rows, crot, lh, ways, 6.0)
+	# No room between the ways for it at all: a smaller one takes its place, so that no hamlet has an empty middle.
+	for small: String in [String(cr.get("square_centre", "village_well")), "roadside_well"]:
+		if is_finite(mid.x):
+			break
+		rows = rows.filter(func(r: Array) -> bool: return not bool(r[4]))
+		rows.push_front([small, 0.0, 0.0, 0, true])
+		for over: float in [0.5, 3.0]:
+			if not is_finite(mid.x):
+				mid = _beside_ways(b.g.c, rows, crot, lh, ways, over)
 	if is_finite(mid.x):
 		for row0: Array in rows:                        # the seats turned to it go along with it
 			if bool(row0[4]) or (String(row0[0]) != "market_stall" and Vector2(float(row0[1]), float(row0[2])).length() < 5.0):
@@ -1240,7 +1287,7 @@ static func _beside_ways(c: Vector2, rows: Array, crot: int, lh: Vector2, ways: 
 			for r: Array in tight:
 				var at := Vector2(float(r[1]), float(r[2])) + o
 				var h := _square_half(String(r[0]), int(r[3]))
-				if absf(at.x) + h.x > lh.x + over or absf(at.y) + h.y > lh.y + over:
+				if absf(at.x) + h.x > lh.x + over or absf(at.y) + h.y > lh.y + over or absf(at.x) > lh.x - 0.75 or absf(at.y) > lh.y - 0.75:
 					ok = false
 					break
 				for s: Rect2 in still:
@@ -1275,6 +1322,15 @@ static func build_wall(b: Build, walls: Dictionary, tr: Dictionary, ms: Array, s
 	for rc: Rect2 in b.grounds:
 		for v2: Vector2 in [rc.position, rc.end, Vector2(rc.position.x, rc.end.y), Vector2(rc.end.x, rc.position.y)]:
 			pts.append(v2)
+	# A street of its own that ends before a house has no way out: a gate there stood in the wall with nothing behind it.
+	var first_ring := hull(g, pts, float(wr.get("margin_m", 7.0)))
+	ms = ms.filter(func(m: Dictionary) -> bool:
+		if bool(m["real"]):
+			return true
+		var way: PackedVector2Array = m["points"]
+		var end := way[way.size() - 1]
+		var out_at := _crossing(first_ring, PackedVector2Array([end, end + (m["dir"] as Vector2) * 60.0]))
+		return out_at.is_empty() or not b.house_on(end, out_at[0], float(m["half_width"])))
 	# The wall stands off every house: where a gate's straight wings would cut one, the whole ring steps out.
 	var poly := PackedVector2Array()
 	# First on the town's side of the roads that pass (keep_side); if no such ring clears the houses, the plain one.
@@ -1642,13 +1698,17 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 					var over := _crossing(PackedVector2Array(corners.map(func(co: Array) -> Vector2: return co[0])), sp)
 					if not over.is_empty():
 						sp = SettlementPlanner._cut(sp, maxf(Build._along(sp, over[0]) - 5.0, 8.0))
+					var straight := sp0[sp0.size() - 1]
 					var inner := (gt3["pos"] as Vector2) - (gt3["dir"] as Vector2) * 8.0
 					sp = SettlementPlanner._cut(sp, maxf(minf(SettlementPlanner.poly_len(sp), Build._along(sp, inner) - 5.0), 8.0))      # and turns there, not back
-					if b.house_on(sp[sp.size() - 1], inner, float(st["half_width"])) or b.house_on(inner, gt3["pos"], float(st["half_width"])):
+					if not b.house_on(sp[sp.size() - 1], inner, float(st["half_width"])) and not b.house_on(inner, gt3["pos"], float(st["half_width"])):
+						sp.append(inner)
+					elif straight.distance_to(gt3["pos"]) > 0.5 and straight.distance_to(g.c) < (gt3["pos"] as Vector2).distance_to(g.c) and not b.house_on(straight, gt3["pos"], float(st["half_width"])):
+						sp = sp0.duplicate()                 # not squarely, but it gets there: as it was going, by the houses that stand along it
+					else:
 						st["points"] = sp
 						st["whole"] = true
 						continue
-					sp.append(inner)
 				sp.append((gt3["pos"] as Vector2) + (gt3["dir"] as Vector2) * 4.0)
 				st["points"] = sp
 			st["whole"] = true
@@ -1680,15 +1740,15 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 			# At the water the wall runs on to the bank and ends in a tower: a run half in the water is cut to its dry part.
 			var e0 := mid - t * sl * 0.5
 			var e1 := mid + t * sl * 0.5
-			var w0 := _wet(cx.design, e0, 2.5)
-			var w1 := _wet(cx.design, e1, 2.5)
+			var w0 := _open_water(cx.design, e0, 2.5)
+			var w1 := _open_water(cx.design, e1, 2.5)
 			if w0 and w1:
 				continue
 			if w0 or w1:
 				var dry := e1 if w0 else e0
 				var far := e0 if w0 else e1
 				var at := 0.0
-				while at < sl and not _wet(cx.design, dry.lerp(far, at / sl), 2.5):
+				while at < sl and not _open_water(cx.design, dry.lerp(far, at / sl), 2.5):
 					at += 0.5
 				at = maxf(at - 0.5, 0.0)
 				bank.append(dry.lerp(far, at / sl))
@@ -1700,7 +1760,7 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 	var ys: Array = []
 	var beds := {}
 	for pp: Dictionary in plan_p:
-		var yv: Variant = cx.level(Rect2((pp["pos"] as Vector2) - Vector2(2, 2), Vector2(4, 4)), 30.0)
+		var yv: Variant = maxf(float(cx.level(Rect2((pp["pos"] as Vector2) - Vector2(2, 2), Vector2(4, 4)), 30.0)), cx.design.water_at((pp["pos"] as Vector2).x, (pp["pos"] as Vector2).y) + 0.25)      # through a pool, on a bank over it
 		if bool(pp["gate"]):
 			# A gate's floor lies on its road's bed: lower, and the road's verge would grow through it.
 			var bed := PackedFloat64Array()
@@ -1708,7 +1768,15 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 			cx.design._road((pp["pos"] as Vector2).x, (pp["pos"] as Vector2).y, bed)
 			if bed[RegionDesign.O_ROAD] < 1.0:
 				yv = bed[RegionDesign.O_BED]
-				beds[ys.size()] = snappedf(cx.design.graded_bed(pp["pos"]), 0.25)      # what lies on the road there; RegionSites._gate_ways lays the way through to it
+				# (within ten metres of the river the road keeps its own bed: where that begins just outside, the floor is level with it)
+				var on_bed: Vector2 = pp["pos"]
+				for q10 in range(0, 10):
+					var out10: Vector2 = (pp["pos"] as Vector2) + (pp["dir"] as Vector2) * float(q10)
+					if cx.design._query_river_info(out10.x, out10.y).x <= 10.0:
+						on_bed = out10
+						break
+				var laid := cx.design.graded_bed(on_bed)
+				beds[ys.size()] = snappedf(laid if is_finite(laid) else cx.design.graded_bed(pp["pos"]), 0.25)      # what lies on the road there; RegionSites._gate_ways lays the way through to it
 			else:
 				beds[ys.size()] = snappedf(SettlementPlanner._street_y(cx, {"real": false}, pp["pos"]), 0.25)
 		ys.append(float(yv))
@@ -1729,8 +1797,11 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 			var over := absf(float(beds[ga]) - float(beds[gb])) - span
 			if over > 0.0:
 				var half := ceilf(over * 2.0) * 0.25 * signf(float(beds[gb]) - float(beds[ga]))
-				beds[ga] = float(beds[ga]) + half
-				beds[gb] = float(beds[gb]) - half
+				# (a road on the river's bank keeps its bed, RegionDesign.give_ground: a gate on one cannot give, the other gives for both)
+				var fa := _by_river(cx.design, plan_p[ga]["pos"])
+				var fb := _by_river(cx.design, plan_p[gb]["pos"])
+				beds[ga] = float(beds[ga]) + (half if fa == fb else 0.0 if fa else half * 2.0)
+				beds[gb] = float(beds[gb]) - (half if fa == fb else 0.0 if fb else half * 2.0)
 	for q8: int in beds:
 		ys[q8] = beds[q8]
 	for _ease in ys.size():
@@ -1918,9 +1989,19 @@ class Build:
 			tg = Vector2(nrm.y, -nrm.x) * side
 		var hw := float(st["half_width"])
 		var p0: Vector2 = pa[0]
+		if not g.cx.smooth and not SettlementCity.tool_no_verge:
+			setback = maxf(setback, verge(hl, nrm, bool(st["real"]) or bool(st.get("main", false))))
 		var pos := (p0 + nrm * (hw + setback + hl.y)).snapped(Vector2(0.125, 0.125))
 		var wh := Vector2(absf(tg.x) * hl.x + absf(nrm.x) * hl.y, absf(tg.y) * hl.x + absf(nrm.y) * hl.y)
 		return {"pos": pos, "side": int(side), "rot": SitePlan.quarter(-nrm), "dir": -nrm, "half": wh, "half_l": hl, "edge": p0 + nrm * hw, "nrm": nrm, "tg": tg, "across": hl.x, "e": hl.y, "setback": setback, "street": si, "k": k}
+
+	## The least a hamlet's house stands back from its lane. There every house has a floor of its own height, and the ground
+	## laid for a turned one is made of upright strips (foot_rects) whose corners reach out before its front: nearer than this
+	## they lie on the lane, and no house of a people that builds close to the street found a place on a lane that runs aslant.
+	static func verge(hl: Vector2, nrm: Vector2, on_main: bool) -> float:
+		var across := hl.x - 0.15                 # as `fits` measures it
+		var cell := across / float(maxi(2, int(ceil(across / 1.1))))
+		return 2.0 * absf(nrm.x * nrm.y) * cell + (0.7 if on_main else 0.1) - 0.15 + 0.1
 
 	## Does a house stand on the way from a to c?
 	func house_on(a: Vector2, c: Vector2, hw: float) -> bool:
@@ -2185,7 +2266,7 @@ class Build:
 		var rc := Rect2(p - aabb, aabb * 2.0)
 		if at_y == null:
 			for q: Vector2 in ([p] if gate or side == "corner" else [p - t * h.x * 0.9, p, p + t * h.x * 0.9]):
-				if SettlementCity._wet(cx.design, q, 2.5):
+				if SettlementCity._open_water(cx.design, q, 2.5):
 					cx.miss("wall_wet")
 					return false
 			if not gate:
@@ -2230,7 +2311,8 @@ class Build:
 
 	## Puts one work on the best frontage: near its district's anchor (or the water it needs), a landmark and an inn on the
 	## widest street or the square itself.
-	func place_work(w: Dictionary, pf: Dictionary) -> bool:
+	## `anyhow`: the square's own frontage and the road outside will do too.
+	func place_work(w: Dictionary, pf: Dictionary, anyhow := false) -> bool:
 		var cx := g.cx
 		var type := String(w["type"])
 		var role := String(w["role"])
@@ -2255,7 +2337,7 @@ class Build:
 			if st.has("court"):
 				continue
 			var sq_st := String(st.get("round", "")) == "square"
-			if not on_sq and sq_st and role == "work" and want != "market":
+			if not anyhow and not on_sq and sq_st and role == "work" and want != "market":
 				continue                                # the square's own frontage is for its halls, inns and shops
 			var lv := int(st.get("level", 1))
 			var pts: PackedVector2Array = st["points"]
@@ -2263,7 +2345,7 @@ class Build:
 			var k := 4.0
 			while k < L - 2.0:
 				var p: Vector2 = SettlementPlanner.poly_at(pts, k)[0]
-				if g.inside(p, 4.0):
+				if anyhow or g.inside(p, 4.0):
 					var cost := p.distance_to(aim) + float(lv) * 5.0
 					if want != "" and district_at(p) != want:
 						cost += 60.0
@@ -2283,7 +2365,7 @@ class Build:
 			for side: float in [1.0, -1.0]:
 				tries += 1
 				var sp := spot(int(cd[1]), float(cd[2]), side, model, 0.3 if cx.rows else 0.8)
-				if not fits(sp, 0.1 if cx.rows else 0.6):
+				if not fits(sp, 0.1 if cx.rows else 0.6, anyhow):
 					continue
 				var extra := {}
 				if w.has("since"):
@@ -2291,7 +2373,10 @@ class Build:
 					extra["fate"] = w.get("fate", [])
 				raise(sp, type, role, model, 0.1 if cx.rows else 0.6, extra)
 				if sight_from.is_finite() and role != "work":
-					sight_to.append(sp["pos"])
+					if role == "landmark":
+						sight_to.push_front(sp["pos"])
+					else:
+						sight_to.append(sp["pos"])
 				return true
 			if tries > 900:
 				break

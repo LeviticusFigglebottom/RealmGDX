@@ -114,7 +114,8 @@ var _right_box: VBoxContainer
 
 
 static func tr_key(key: String) -> String:
-	return String(STRINGS.get(key, key))
+	var own := ThemeWording.ui(key)      # B5: a theme with a town of its own says this in its own words
+	return own if own != "" else String(STRINGS.get(key, key))
 
 
 func _ready() -> void:
@@ -245,7 +246,7 @@ func apply_skin(
 
 
 func select_tab(tab_id: StringName) -> bool:
-	if not (tab_id in TAB_ORDER):
+	if not (tab_id in TAB_ORDER) or not ThemeTown.offers("page:journal.%s" % String(tab_id)):
 		set_error("Unknown journal section '%s'." % String(tab_id))
 		return false
 	_active_tab = tab_id
@@ -542,9 +543,9 @@ func _ensure_ui() -> void:
 	root_v.add_child(_title_lbl)
 
 	# One toolbar: the four sections, then how much the journal spells out.
-	var tab_row := HBoxContainer.new()
+	var tab_row := Page.WordRow.new()
 	tab_row.name = "JournalTabRow"
-	tab_row.add_theme_constant_override("separation", 6)
+	tab_row.separation = 6
 	root_v.add_child(tab_row)
 
 	for tid: StringName in TAB_ORDER:
@@ -563,9 +564,9 @@ func _ensure_ui() -> void:
 	hint_cap.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	tab_row.add_child(hint_cap)
 
-	var hint_row := HBoxContainer.new()
+	var hint_row := Page.WordRow.new()
 	hint_row.name = "HintLevelRow"
-	hint_row.add_theme_constant_override("separation", 4)
+	hint_row.separation = 4
 	hint_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hint_row.size_flags_stretch_ratio = 2.0
 	tab_row.add_child(hint_row)
@@ -611,7 +612,7 @@ func _ensure_ui() -> void:
 	_left_sec_lbl = Label.new()
 	_left_sec_lbl.name = "LeftSectionHeader"
 	_left_sec_lbl.theme_type_variation = "SectionLabel"
-	_left_sec_lbl.clip_text = true
+	_left_sec_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	left_col.add_child(_left_sec_lbl)
 
 	var left_well: Dictionary = Page.well("LeftWell", "InnerRecessPanel", 2)
@@ -695,6 +696,7 @@ func _render_current_view() -> void:
 		var base_lbl: String = tr_key("ui.journal.tab_" + String(tid))
 		var cnt: int = int(counts.get(tid, 0))
 		tb.text = "%s (%d)" % [base_lbl, cnt] if tid != &"chronicle" else base_lbl
+		tb.visible = ThemeTown.offers("page:journal.%s" % String(tid))      # B5: a section the theme's town has not
 		Page.toolbar_button(tb, page_theme(), text_scale, tid == _active_tab)
 
 	_clear_container(_left_list)
@@ -859,7 +861,7 @@ func _render_quest_detail(q: Dictionary) -> void:
 	_right_box.add_child(know_hdr)
 
 	var notes: Array = q.get("notes", [])
-	var plea_text: String = String(notes[0]) if not notes.is_empty() else String(q.get("objective", ""))
+	var plea_text: String = VoiceWords.say(String(notes[0]) if not notes.is_empty() else String(q.get("objective", "")))
 	if _hint_level == "none":
 		var minimal := Label.new()
 		minimal.text = plea_text if plea_text != "" else ("Heard in %s." % place)
@@ -868,7 +870,7 @@ func _render_quest_detail(q: Dictionary) -> void:
 		_right_box.add_child(minimal)
 	else:
 		if _hint_level == "full":
-			var obj_s: String = String(q.get("objective", "")).strip_edges()
+			var obj_s: String = VoiceWords.say(String(q.get("objective", "")).strip_edges())
 			if obj_s != "":
 				var obj_lbl := Label.new()
 				obj_lbl.text = "Objective: " + obj_s
@@ -876,7 +878,7 @@ func _render_quest_detail(q: Dictionary) -> void:
 				obj_lbl.custom_minimum_size = Vector2(80, 0)
 				_right_box.add_child(obj_lbl)
 		for n_v in notes:
-			var nt: String = String(n_v).strip_edges()
+			var nt: String = VoiceWords.say(String(n_v).strip_edges())
 			if nt == "":
 				continue
 			var nl := Label.new()
@@ -928,8 +930,8 @@ func _render_quest_detail(q: Dictionary) -> void:
 			_right_box.add_child(wl)
 
 	# Action buttons row
-	var act_row := HBoxContainer.new()
-	act_row.add_theme_constant_override("separation", 8)
+	var act_row := Page.WordRow.new()
+	act_row.separation = 8
 	_right_box.add_child(act_row)
 
 	if st == "active":
@@ -958,6 +960,9 @@ func _render_quest_detail(q: Dictionary) -> void:
 				var a_btn := Button.new()
 				a_btn.name = "QuestAction_" + a_id.replace(":", "_")
 				a_btn.text = String((a_v as Dictionary).get("label", a_id))
+				a_btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART      # a long deed takes two lines, it does not widen the book
+				a_btn.set_meta(&"wraps_in_row", true)
+				Page.WholeWords.keep(a_btn)
 				a_btn.pressed.connect(func() -> void:
 					quest_action_requested.emit(player_slot, q_id, a_id)
 					refresh())
@@ -984,7 +989,7 @@ func _render_rumour_notice_detail(item: Dictionary) -> void:
 	_right_box.add_child(HSeparator.new())
 
 	var body := Label.new()
-	body.text = String(item.get("text", ""))
+	body.text = PlayerWords.our_names(String(item.get("text", "")))
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.custom_minimum_size = Vector2(80, 0)
 	_right_box.add_child(body)

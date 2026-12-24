@@ -2,7 +2,7 @@
   "format": "realm-dungeon-puzzles",
   "schema_version": 1,
   "theme": "fantasy",
-  "doc": "The fantasy theme's dungeon puzzle families (docs/cloud/s/PUZZLES.md). Each family names a core model (data/dungeons/puzzle_rules.json models), how hard its moves read (grade_mul, info_bonus), where its clues go (local: in the puzzle's own room; before: in rooms reached before it), its honest alternatives, its skip methods and their prices, and its text. kind_weights says how often each dungeon kind uses each family (0 or missing = never). magic_tags maps the core magic tags to this theme's spells (data/themes/fantasy/magic/spells.json). Text tokens: {a} {b} {n} {name} {parent} {child} {culture} {years} {cause} {faction} {order} {mark}.",
+  "doc": "The fantasy theme's dungeon puzzle families (docs/cloud/s/PUZZLES.md). Each family names a core model (data/dungeons/puzzle_rules.json models), how hard its moves read (grade_mul, info_bonus), where its clues go (local: in the puzzle's own room; before: in rooms reached before it; far: true = it cannot be solved by looking at it alone, so its clue may be put in another room and the riddle waits for it, puzzle_rules.json `far`), its honest alternatives, its skip methods and their prices, and its text. kind_weights says how often each dungeon kind uses each family (0 or missing = never). magic_tags maps the core magic tags to this theme's spells (data/themes/fantasy/magic/spells.json). Text tokens: {a} {b} {n} {name} {parent} {child} {culture} {years} {cause} {faction} {order} {mark}.",
   "grade_by_tier": {
     "1": [
       1,
@@ -83,6 +83,7 @@
   "families": {
     "sluice_pools": {
       "model": "pools",
+      "far": true,
       "grade_mul": 1.0,
       "info_bonus": 1.0,
       "clue": "local",
@@ -154,6 +155,7 @@
     },
     "counterweight_scales": {
       "model": "balance",
+      "far": true,
       "grade_mul": 1.1,
       "info_bonus": 1.0,
       "clue": "local",
@@ -185,6 +187,7 @@
     },
     "mirror_beam": {
       "model": "beam",
+      "far": true,
       "grade_mul": 1.0,
       "info_bonus": 1.5,
       "clue": "local",
@@ -219,6 +222,7 @@
     },
     "bell_chime": {
       "model": "tones",
+      "far": true,
       "via": "knowledge",
       "grade_mul": 1.0,
       "info_bonus": 2.0,
@@ -249,6 +253,7 @@
     },
     "ancestor_bones": {
       "model": "lineage",
+      "far": true,
       "via": "knowledge",
       "grade_mul": 1.0,
       "info_bonus": 2.5,
@@ -280,6 +285,7 @@
     },
     "history_seal": {
       "model": "seal",
+      "far": true,
       "via": "knowledge",
       "grade_mul": 1.0,
       "info_bonus": 3.0,
@@ -313,6 +319,7 @@
     },
     "many_way_lock": {
       "model": "lock",
+      "far": true,
       "grade_mul": 1.0,
       "info_bonus": 1.0,
       "clue": "before",
@@ -705,6 +712,13 @@
       "bell_chime": 1
     }
   },
+  "kind_more": {
+    "doc": "More families for kinds that had too few to give a delve four different riddles (SitePuzzles revision 2; the kind_weights stay as places in older saves were drawn from them).",
+    "beast_nest": {"counterweight_scales": 1, "sluice_pools": 1, "water_channels": 0.5},
+    "insect_hive": {"many_way_lock": 1, "counterweight_scales": 0.5},
+    "dragon_roost": {"mirror_beam": 1, "history_seal": 0.5},
+    "crypt": {"many_way_lock": 1, "statue_push": 1}
+  },
   "names": {
     "doc": "Fallback given names for the lineage family when a culture has no name rules.",
     "given": [
@@ -800,6 +814,9 @@
     "puzzle.statue_push.intro": "A statue on rollers and an empty plinth plate. It only goes where it is pushed.",
     "puzzle.statue_push.clue.goal": "The plate is worn in the shape of the statue's base.",
     "puzzle.statue_push.solved": "The statue settles on the plate with a deep click.",
+    "puzzle.far.elsewhere": "Nothing here says how it is done. The answer was written down in another room: look in the {room}.",
+    "puzzle.far.key": "There is no key here. It hangs in another room: look in the {room}.",
+    "puzzle.far.read": "You remember what you read.",
     "puzzle.skip.opens": "You force a way through.",
     "puzzle.skip.opens_reward_lost": "You force a way through, and something of worth breaks in the doing.",
     "puzzle.skip.opens_alarm": "You force a way through. The whole place heard it.",

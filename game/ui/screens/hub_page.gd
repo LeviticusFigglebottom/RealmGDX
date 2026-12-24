@@ -5,18 +5,16 @@ extends RefCounted
 
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
+## A page's toolbar and tab rows: one line while the words fit, more lines when they do not (larger text).
+const WordRow := preload("res://ui/kit/word_row.gd")
+const LayoutGuard := preload("res://ui/kit/layout_guard.gd")
+const WholeWords := preload("res://ui/kit/whole_words.gd")
 
 const BUTTON_STATES: PackedStringArray = ["normal", "hover", "focus", "pressed", "disabled"]
 const _CACHE_MAX := 96
 
 static var _culture_pages: Dictionary = {}   # Theme (culture) -> Theme (page)
 static var _compact: Dictionary = {}         # StyleBox -> {"h|v": StyleBox}
-
-
-## " coin": the money's name after a number, from the string table. Screens keep the ledger's " cp" in their formats and
-## swap it for this, so a reskin renames the money in one place.
-static func money() -> String:
-	return " " + UiPanelModel.shared_strings().tr_key("screen.words.money")
 
 
 static func clear_cache() -> void:
@@ -343,6 +341,7 @@ static func list_row(btn: Button, th: Theme, text_scale: float, selected: bool) 
 	btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	btn.custom_minimum_size = Vector2(120, 0)
+	WholeWords.keep(btn)
 	if th != null and th.has_font("font", "Label"):
 		btn.add_theme_font_override(&"font", th.get_font("font", "Label"))
 	btn.add_theme_font_size_override(&"font_size", body_px(text_scale))
@@ -513,6 +512,30 @@ static func page_ground(material: String, use_culture: bool, page_theme: Theme) 
 	bare.content_margin_top = 6
 	bare.content_margin_bottom = 2
 	return bare
+
+
+## The page is wider than the window gives it (larger text, a long name): its one-line labels and buttons wrap, each
+## at least as wide as its longest word. Rows that wrap by themselves (WordRow) and lines that clip on purpose are
+## left alone. Returns how many were changed; a page that fits is never touched.
+static func wrap_lines(root: Node) -> int:
+	var n_changed := 0
+	var stack: Array[Node] = [root]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n is WordRow or (n is CanvasItem and not (n as CanvasItem).visible):
+			continue
+		for ch in n.get_children():
+			stack.append(ch)
+		if not (n is Label or (n is Button and not n is OptionButton)) or bool(n.get(&"clip_text")):
+			continue
+		var c := n as Control
+		if int(c.get(&"autowrap_mode")) != TextServer.AUTOWRAP_OFF or not String(c.get(&"text")).strip_edges().contains(" "):
+			continue
+		c.set(&"autowrap_mode", TextServer.AUTOWRAP_WORD_SMART)
+		c.size_flags_horizontal |= Control.SIZE_EXPAND_FILL
+		WholeWords.keep(c)
+		n_changed += 1
+	return n_changed
 
 
 ## A wrapped text line for a detail pane. `variation` "" is body text.

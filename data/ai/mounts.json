@@ -17,10 +17,11 @@
     "gallop": {"speed": 9.6, "drain": 8.0, "turn": 0.72, "cam": [7.0, 1.65, 9.0], "frame": "run", "stride_m": 4.4}
   },
   "ride": {
-    "doc": "accel/brake: m/s per second; turn_accel: rad/s per second (the weight of a turn); slide: how fast the travel direction catches up the heading (1/s, lower drifts more). max_climb_deg: the steepest ground she walks up (cliffs refuse); max_drop_m: the most she steps down in one stride. wade_m: water this deep slows her to wade_speed; deep_m: water this deep she will not enter. road_bonus: speed multiplier on a road bed. gallop_after_s: sprint held this long at a canter breaks into a gallop. blown_below / blown_until: at 0 stamina she is blown and will not canter or gallop again until stamina is back to blown_until.",
+    "doc": "accel/brake: m/s per second; turn_accel: rad/s per second (the weight of a turn); slide: how fast the travel direction catches up the heading (1/s, lower drifts more). max_climb_deg: the steepest ground she walks up (cliffs refuse); max_drop_m: the most she steps down in one stride. wade_m: water this deep slows her to wade_speed; deep_m: water this deep she will not enter, but for a narrow river of the open country that is not in flood (weather_acts.json river), which she swims: swim_draft_m of her under water, at swim_speed, for swim_drain stamina a second, and goes in over a bank plunge_m higher than she steps down on land. road_bonus: speed multiplier on a road bed. gallop_after_s: sprint held this long at a canter breaks into a gallop. blown_below / blown_until: at 0 stamina she is blown and will not canter or gallop again until stamina is back to blown_until.",
     "accel": 2.6, "brake": 5.5, "coast": 1.6, "rein_back": 0.8, "turn_accel": 4.0, "slide": 5.0,
     "max_climb_deg": 36.0, "max_drop_m": 1.1, "probe_m": 1.1,
     "wade_m": 0.35, "wade_speed": 1.6, "deep_m": 1.1,
+    "swim_draft_m": 1.15, "swim_speed": 1.4, "swim_drain": 4.0, "plunge_m": 0.7,
     "road_bonus": 1.15, "gallop_after_s": 1.2,
     "stamina_max": 100.0, "blown_until": 35.0,
     "mount_reach_m": 2.4, "dismount_side_m": 1.2,
@@ -97,6 +98,33 @@
     "doc": "What Belorgard's people say when a rider comes close (the ambient bark gate, priority bark).",
     "walk": ["A fine animal.", "Keep her to the road, rider.", "Mind the washing, if you please.", "Good day to you, horseman."],
     "fast": ["Steady! There are children about!", "Rein her in, you fool!", "Watch the hooves!", "Slow down, for pity's sake!"]
+  },
+  "keep": {
+    "doc": "Lane N (docs/cloud/n/reach/horse_keep.md; ValleyHorseKeep): what a horse costs to keep. belly 0..100; each day's turn she grazes (open grass, free), eats at Harrow's Stable (stable_day_cp a day on a slate, at most slate_max_cp), eats his own grain (one measure lasts grain_days) or is fed by a stall boy in town (boy_day_cp, only while leave_cp stay in the purse). Fed she gains gain_a_day; unfed she loses loss_a_day (on winter grass winter_loss_a_day, in the stall with a full slate slate_loss_a_day). Under lean_below and hungry_below she is slower (effects, never under slowest). At home_at she says she will go; a day later she walks home to the stable. shoes_m: metres a set lasts on hard road; soft ground wears soft_wear of it. town_m: the town, round the market cross, where she may not graze.",
+    "stable_day_cp": 2, "slate_max_cp": 28, "boy_day_cp": 2, "leave_cp": 20, "grain_days": 3,
+    "gain_a_day": 25, "loss_a_day": 12, "winter_loss_a_day": 5, "slate_loss_a_day": 5, "lean_below": 55, "hungry_below": 30, "home_at": 8,
+    "shoes_m": 20000, "worn_below_m": 3000, "soft_wear": 0.5, "shoes_cp": 12, "offer_below_m": 12000,
+    "town_m": 45.0, "slowest": 0.75,
+    "effects": {"lean": {"speed": 0.95}, "hungry": {"speed": 0.85, "drain": 1.15}, "worn": {"speed": 0.96}, "gone": {"speed": 0.88, "drain": 1.15}},
+    "words": {
+      "lean": "Bramble looks lean. She has had little to eat where you left her.",
+      "hungry": "Bramble is hungry. She paws the ground and will not hurry.",
+      "will_go": "Bramble keeps looking down the road to Harrow's Stable. If nobody feeds her, she will go home.",
+      "went_home": "Bramble has walked home to Harrow's Stable. Maud has put her in her stall and fed her.",
+      "worn": "One of Bramble's shoes is loose. The farrier's lad at Harrow's Stable fits new ones.",
+      "gone": "Bramble has cast a shoe. She goes short on the road until she is shod.",
+      "tag_lean": "lean", "tag_hungry": "hungry", "tag_worn": "loose shoe", "tag_gone": "cast shoe",
+      "fact_belly": "{name}", "fact_shoes": "Shoes", "fact_slate": "Maud's slate",
+      "v_": "well fed", "v_lean": "lean", "v_hungry": "hungry", "s_": "sound", "s_worn": "worn", "s_gone": "one is cast",
+      "shoe": "Have {name} shod ({price})", "shoe_hint": "The farrier's lad comes out with his irons", "shoe_short": "A set costs {price}; your purse holds {have}.",
+      "shod": "The lad pulls the old nails, rasps her hooves and sets four new shoes. She tries them on the cobbles, pleased with the noise.",
+      "settle": "Settle Maud's slate ({price})", "settle_hint": "Hay and oats, {n} days of it",
+      "settled": "Maud wipes the slate with her sleeve. \"{price}. Square.\"",
+      "settled_part": "Maud takes {price} and leaves {left} on the slate. \"It'll keep. So will she.\"",
+      "slate_full": "\"The slate's full, friend. She gets hay till it's wiped, and hay alone won't keep her up.\"",
+      "boy": "A stall boy fed Bramble while she stood in town: {price}.",
+      "keep": "In town she eats from a stall or your own grain; out on the grass she costs you nothing."
+    }
   },
   "prompts": {
     "mount": "Mount Bramble",

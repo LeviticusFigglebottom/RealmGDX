@@ -1,5 +1,5 @@
 extends RefCounted
-## The walked town's story of its own troubles (cloud P): for every TownPressure matter (siege, famine, fire, ruins,
+## The walked town's story of its own troubles (cloud P): for every TownPressure matter (siege, famine, plague, fire, ruins,
 ## war, hunger, unrest, want, plenty) the stage it is at, so the people can say it the way a person would:
 ##   coming  TownPressure.looming sees it ahead (a realm at war fears a siege; a thin larder fears hunger)
 ##   here    TownPressure.from_settlement lists it
@@ -23,7 +23,7 @@ const DAY := 1440
 const EASING_DAYS := 5
 const OVER_DAYS := 21
 ## Worst first: the order the town reaches for when it has more than one trouble.
-const SEVERITY := ["siege", "fire", "famine", "ruins", "war", "hunger", "unrest", "want", "plenty"]
+const SEVERITY := ["siege", "fire", "famine", "plague", "ruins", "war", "hunger", "unrest", "want", "plenty"]
 ## Matters a player is remarked on for being away while they were here.
 const HARD := ["siege", "fire", "famine", "war"]
 ## Matters that are not talked of once eased (a good harvest is not a story; want lifts quietly).

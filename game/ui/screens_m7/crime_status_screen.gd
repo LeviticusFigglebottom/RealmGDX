@@ -320,9 +320,9 @@ func pay_fine(amount_cp: int = -1, jurisdiction: String = "") -> Dictionary:
 		return res
 
 	clear_error()
-	_status_message = "Paid %d cp fine (remaining bounty: %d cp).".replace(" cp", Page.money()) % [
+	_status_message = VoiceWords.say("Paid %d cp fine (remaining bounty: %d cp)." % [
 		int(res.get("paid_cp", pay_amt)), int(res.get("remaining_bounty_cp", 0))
-	]
+	])
 	command_emitted.emit(player_slot, cmd)
 	fine_paid.emit(player_slot, use_juris, pay_amt, res)
 	refresh()
@@ -712,9 +712,9 @@ func _ensure_ui() -> void:
 	_title_lbl.clip_text = true
 	root_v.add_child(_title_lbl)
 
-	var tab_row := HBoxContainer.new()
+	var tab_row := Page.WordRow.new()
 	tab_row.name = "CrimeTabRow"
-	tab_row.add_theme_constant_override("separation", 4)
+	tab_row.separation = 4
 	tab_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	root_v.add_child(tab_row)
 
@@ -824,6 +824,7 @@ func _make_small_label(txt: String, variation: String = "", font_delta: int = -1
 		lbl.add_theme_font_size_override("font_size", sz)
 	if wrap:
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		Page.WholeWords.keep(lbl)
 	return lbl
 
 
@@ -882,7 +883,7 @@ func _render_overview_tab() -> void:
 		for b: Dictionary in _cached_bounties.slice(0, mini(3, _cached_bounties.size())):
 			var ex_s := " [EXILED]" if bool(b["exiled"]) else ""
 			_left_list.add_child(_make_small_label(
-				"▲ %s · %d cp (%d chg)%s".replace(" cp", Page.money()) % [String(b["label"]), int(b["bounty_cp"]), int(b["charges"]), ex_s],
+				VoiceWords.say("▲ %s · %d cp (%d chg)%s" % [String(b["label"]), int(b["bounty_cp"]), int(b["charges"]), ex_s]),
 				"", -2
 			))
 		var brow := HBoxContainer.new()
@@ -1011,7 +1012,7 @@ func _render_bounties_tab() -> void:
 	else:
 		for b: Dictionary in _cached_bounties:
 			_left_list.add_child(_make_small_label(
-				"▲ %s — %d cp (%d active charges)".replace(" cp", Page.money()) % [String(b["label"]), int(b["bounty_cp"]), int(b["charges"])], "", -1
+				VoiceWords.say("▲ %s — %d cp (%d active charges)" % [String(b["label"]), int(b["bounty_cp"]), int(b["charges"])]), "", -1
 			))
 			var deeds_s := ", ".join(b["deeds"] as Array)
 			if deeds_s != "":
@@ -1022,10 +1023,10 @@ func _render_bounties_tab() -> void:
 	hdr.text = "SETTLEMENT & STATUS"
 	_right_box.add_child(hdr)
 	_right_box.add_child(_make_small_label(
-		"Total Bounty: %d cp · Coin: %d cp · Gaol Days: %d · Rep: %+d".replace(" cp", Page.money()) % [
+		VoiceWords.say("Total Bounty: %d cp · Coin: %d cp · Gaol Days: %d · Rep: %+d" % [
 			get_total_bounty_cp(), int(_cached_trial_status.get("coin_cp", 0)),
 			int(_cached_trial_status.get("gaol_days_served", 0)), int(_cached_trial_status.get("reputation", 0))
-		], "", -1
+		]), "", -1
 	))
 	var pbtn := Button.new()
 	pbtn.text = tr_key("ui.crime.btn_pay_fine")

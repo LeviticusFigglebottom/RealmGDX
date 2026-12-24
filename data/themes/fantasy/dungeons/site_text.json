@@ -808,6 +808,42 @@
   "library_door": {
    "name": "the library door",
    "line": "A carved door in a sunken court, its stone books open on the lintel and a reader's bell beside it."
+  },
+  "sink_pit": {
+   "name": "the sinkhole",
+   "line": "The ground has simply gone, all at once and in a circle; ledges wind down past ferns to a river that comes out of the dark and goes back into it."
+  },
+  "buried_street": {
+   "name": "the buried street",
+   "line": "A blue dome and a leaning tower stand up out of the sand, and between two housefronts the old street still goes down to somebody's door."
+  },
+  "ziggurat_door": {
+   "name": "the pyramid door",
+   "line": "The forest has climbed the terraces and stopped at the door, under a stone face that was carved to be looked at from below."
+  },
+  "geode_mouth": {
+   "name": "the split geode",
+   "line": "A dull boulder the size of a house has cracked open, and inside it is all violet and teeth."
+  },
+  "bone_chapel": {
+   "name": "the bone chapel",
+   "line": "Rows of skulls look out of a whitewashed wall. Someone dusts them, and trims the hedge."
+  },
+  "black_tower": {
+   "name": "the black tower",
+   "line": "A black tower, thin as a finger, with one blue light near the top and nobody ever seen carrying it."
+  },
+  "altar_ring": {
+   "name": "the altar ring",
+   "line": "Dark stones lean in round a slab as if to hear better. The candles are new; behind them a stair goes down under a lintel."
+  },
+  "blight_crater": {
+   "name": "the blighted hollow",
+   "line": "Nothing grows here but the thing in the middle, and every dead tree is bent as far away from it as it could get."
+  },
+  "lava_tube_mouth": {
+   "name": "the lava tube",
+   "line": "The old lava left a tunnel behind it, as round as a barrel. Its roof has come down at this end, and further in the cracks are still lit."
   }
  },
  "factions": {

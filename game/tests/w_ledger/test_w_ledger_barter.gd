@@ -109,7 +109,8 @@ func _go() -> void:
 	menu.set_wizard_step(MainMenu.STEP_REALM)
 	await _frames(2)
 	var btn := menu.find_child("ThemeSelectButton_%s" % theme_id, true, false) as Button
-	if btn != null:
+	var offered := btn != null      # the page is made anew when the setting changes, its button with it
+	if offered:
 		btn.pressed.emit()
 	menu.select_preset("old_empire")
 	menu.set_world_seed(9)
@@ -119,8 +120,8 @@ func _go() -> void:
 	for _i in 20:
 		await physics_frame
 	var v := launcher.active_world as LivingValley
-	u.check(btn != null and bool(launch.get("ok", false)) and v != null and v.session != null and ThemeData.active_id() == theme_id,
-		"New Journey in '%s' opens the walked valley" % theme_id, launch.get("error", ""))
+	u.check(offered and bool(launch.get("ok", false)) and v != null and v.session != null and ThemeData.active_id() == theme_id,
+		"New Journey in '%s' opens the walked valley" % theme_id, [offered, launch.get("ok"), launch.get("error", ""), v != null, ThemeData.active_id()])
 	if v == null or v.session == null:
 		quit(u.finish())
 		return
@@ -130,8 +131,7 @@ func _go() -> void:
 
 	# B1: the newcomer pack is in the ledger
 	var start: Dictionary = ThemeSitesLedger.exchange_rule().get("pack", {})
-	var kg_before := float(led.slot_state(slot).get("encumbrance_kg", 0.0)) if led != null else 0.0
-	var _seed := tsl.carried_list(slot)   # the first ask gives the pack
+	var _seed := tsl.carried_list(slot)   # the first ask gives the pack (the valley's own first look may have asked before)
 	var pack_ok := led != null and not start.is_empty()
 	for gid: Variant in start:
 		pack_ok = pack_ok and led.goods_count(slot, String(gid)) == int(start[gid])
@@ -142,7 +142,14 @@ func _go() -> void:
 	var kg_after := float(led.slot_state(slot).get("encumbrance_kg", 0.0)) if led != null else 0.0
 	u.check(pack_ok and rows.size() == start.size(), "B1: the newcomer pack is ledger goods by the theme's ids (src %s): %s" % [ThemeSitesLedger.GOODS_SRC, str(rows.map(func(r: Dictionary) -> String: return "%s x%d" % [r.id, r.count]))], start)
 	u.check(_one_place(tsl, led, slot).is_empty(), "B1: one place: carried == ledger + fraction, no count kept in theme_sites", _one_place(tsl, led, slot))
-	u.check(kg_rows > 0.0 and absf((kg_after - kg_before) - kg_rows) < 0.001, "B1: the pack weighs on the body (+%.2f kg)" % (kg_after - kg_before), [kg_before, kg_after, kg_rows])
+	# Laid down and taken up again: the body is lighter by just what the pack weighs.
+	for r: Dictionary in rows:
+		tsl.take_good(slot, String(r.id), float(r.count))
+	var kg_before := float(led.slot_state(slot).get("encumbrance_kg", 0.0)) if led != null else 0.0
+	for r: Dictionary in rows:
+		tsl.give_good(slot, String(r.id), float(r.count))
+	var kg_again := float(led.slot_state(slot).get("encumbrance_kg", 0.0)) if led != null else 0.0
+	u.check(kg_rows > 0.0 and absf((kg_after - kg_before) - kg_rows) < 0.001 and absf(kg_again - kg_after) < 0.001, "B1: the pack weighs on the body (+%.2f kg)" % (kg_after - kg_before), [kg_before, kg_after, kg_rows])
 
 	# B2: E at the ring, the card's first button
 	var ts := v.get_node_or_null(ThemeSites.NODE_NAME) as ThemeSites
@@ -162,7 +169,9 @@ func _go() -> void:
 	await _frames(2)
 	var t1 := tsl.carried(slot, take)
 	var fr1 := float((tsl.slot_state(slot).get("fraction", {}) as Dictionary).get(str(tsl.good_index(take)), 0.0))
-	u.check(bool(ts.last_result.get("ok", false)) and led.goods_count(slot, give) == g0 - 1 and t1 > t0
+	# Whole goods change hands: as many as the trade says were given (`offers` say the least of it).
+	var gave := float((ts.last_result.get("given", {}) as Dictionary).get("qty", 0.0))
+	u.check(bool(ts.last_result.get("ok", false)) and gave >= 1.0 and gave == floorf(gave) and led.goods_count(slot, give) == g0 - int(gave) and t1 > t0
 		and absf(t1 - (float(led.goods_count(slot, take)) + fr1)) < 0.0001 and (tsl.slot_state(slot)["trade_history"] as Array).size() == hist0 + 1,
 		"B2: the trade moved ledger goods: %s %d -> %d, %s %.2f -> %.2f (%d whole in the ledger + %.2f)" % [give, g0, led.goods_count(slot, give), take, t0, t1, led.goods_count(slot, take), fr1], ts.last_result)
 	u.check(_one_place(tsl, led, slot).is_empty(), "B2: still one place after the trade", _one_place(tsl, led, slot))
@@ -226,7 +235,10 @@ func _go() -> void:
 	if b1 != null:
 		b1.pressed.emit()
 	await _frames(2)
-	u.check(take2 == give and b1 != null and bool(ts.last_result.get("ok", false)) and tsl.carried(slot, take2) > h0 and led.goods_count(slot, give2) == f0 - 1,
+	# Whole goods change hands (cloud T): as many flints go as one whole hide costs, and the ledger moves by what the deal says.
+	var gave2 := int((ts.last_result.get("given", {}) as Dictionary).get("qty", 0))
+	var got := float((ts.last_result.get("received", {}) as Dictionary).get("qty", 0.0))
+	u.check(take2 == give and b1 != null and bool(ts.last_result.get("ok", false)) and absf(tsl.carried(slot, take2) - h0 - got) < 0.0001 and got >= 1.0 and gave2 >= 1 and led.goods_count(slot, give2) == f0 - gave2,
 		"B5: trading back: %s %.2f -> %.2f, %s %d -> %d in the ledger" % [take2, h0, tsl.carried(slot, take2), give2, f0, led.goods_count(slot, give2)], ts.last_result)
 	if card != null:
 		card.dismiss()

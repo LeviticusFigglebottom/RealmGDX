@@ -940,6 +940,9 @@ func _read_locale_file(loc: String, dir_path: String) -> Dictionary:
 func _resolve_raw_entry(key: String) -> Dictionary:
 	if key == "":
 		return {"found": false, "value": null, "locale": ""}
+	var own := ThemeWording.ui(key)         # the active theme's own sentence (words/ui.json); none for the default theme
+	if own != "":
+		return {"found": true, "value": own, "locale": DEFAULT_LOCALE}
 	for layer: Dictionary in _layers:
 		var tbl: Dictionary = layer["strings"]
 		if tbl.has(key):
@@ -981,7 +984,7 @@ func _render_resolved_template(key: String, template: String, params: Dictionary
 			"missing": missing,
 		})
 	# An action marker ("[@interact]") reads as the present key or pad button (InputPrompt).
-	return InputPrompt.fill(String(formatted["text"]))
+	return VoiceWords.say(InputPrompt.fill(String(formatted["text"])))
 
 
 func _resolve_missing_output(key: String, params: Dictionary, fallback: String) -> String:
@@ -1332,3 +1335,10 @@ class _JsonDupScanner extends RefCounted:
 				return false
 		return true
 
+
+## A path has no spaces to break a line at: an unseen break is put after each of its marks.
+static func may_break(path: String) -> String:
+	var out := path
+	for mark: String in ["/", "\\", "_", "-", "."]:
+		out = out.replace(mark, mark + "\u200b")
+	return out

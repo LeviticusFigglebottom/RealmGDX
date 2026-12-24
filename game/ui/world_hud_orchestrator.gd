@@ -41,6 +41,7 @@ signal interaction_card_choice(player_slot: int, choice_id: String)
 signal interaction_card_owner_changed(player_slot: int, previous_owner: Object, new_owner: Object)
 
 const CalendarHudT := preload("res://ui/calendar_hud.gd")
+const LandOf := preload("res://world/region/land_of.gd")
 const CalendarSeasonHudT := preload("res://ui/hud/calendar_season_hud.gd")
 const ConfigOverrideValidatorT := preload("res://core/config_override_validator.gd")
 const NoticeToastBarT := preload("res://ui/notice_toast_bar.gd")
@@ -63,6 +64,7 @@ const PerfTelemetryHudT := preload("res://polish/perf_telemetry_hud.gd")
 const L10nRuntimeBridgeT := preload("res://ui/l10n_runtime_bridge.gd")
 const UiWindowT := preload("res://ui/kit/ui_window.gd")
 const UiArtT := preload("res://ui/kit/ui_art.gd")
+const PadNavT := preload("res://ui/kit/pad_nav.gd")
 const UiMetricsT := preload("res://ui/kit/ui_metrics.gd")
 const HudLayoutT := preload("res://ui/kit/hud_layout.gd")
 const InteractionCardT := preload("res://ui/interaction_card.gd")
@@ -1153,7 +1155,7 @@ func sync_soundscape_from_weather(
 	if weather_sim != null and _soundscape_biome_override == "" and (req_biome == "" or req_biome == weather_sim.biome_id):
 		res = acoustics_director.sync_from_weather(weather_sim, eff_preset, eff_hearth, player_slot, emit_captions)
 	else:
-		var wstate := weather_sim.weather_state if weather_sim != null else "clear"
+		var wstate := WeatherActs.state(weather_sim)
 		var snap := weather_sim.get_snapshot() if weather_sim != null else {}
 		var hr := int(snap.get("hour", 12))
 		var wind_kt := float(snap.get("wind_speed_dkts", 80)) / 10.0
@@ -1955,6 +1957,11 @@ func open_interaction_card(spec: Dictionary) -> Dictionary:
 		card_spec.erase("owner")
 	var prev_owner := interaction_card_owner if (interaction_card_owner != null and is_instance_valid(interaction_card_owner)) else null
 	interaction_card_owner = new_owner
+	# This slot's text size, whatever scale the system that asks was built with (most never hear of a change).
+	if card_spec.has("text_scale"):
+		card_spec = card_spec.duplicate()
+		card_spec.erase("text_scale")
+	card.set(&"text_scale", text_scale)
 	card.call(&"configure_card", card_spec)
 	card.call(&"open")
 	_card_open = true
@@ -2055,6 +2062,9 @@ func _ensure_codex_overlay() -> WorldCodexScreen:
 	codex_screen.refresh_all()
 	for sig: StringName in [&"entry_selected", &"chapter_changed", &"skin_changed"]:
 		codex_screen.connect(sig, _on_surface_content_changed.unbind(1))
+	# The focus stands on the book when it opens: without it a pad could turn no page here, only close it. The back keys
+	# stay with this orchestrator, as for every window of its slot.
+	PadNavT.attach(codex_win, {"preferred": func() -> Control: return PadNavT.first_focusable(codex_screen)})
 	_refresh_codex_window_title()
 	return codex_screen
 
@@ -5118,7 +5128,7 @@ func ensure_cartography_sim() -> CartographySim:
 		cartography_sim.attach_notice_feed(_notice_feed)
 		if codex_model != null:
 			cartography_sim.attach_codex(codex_model)
-		cartography_sim.sync_from_chronicle(_chronicle_ref)
+		cartography_sim.sync_from_chronicle(_chronicle_ref, LandOf.told(_valley_session_ref))
 	if weather_sim != null:
 		cartography_sim.sync_from_weather(weather_sim)
 	if not cartography_sim.is_slot_active(player_slot):
@@ -5230,6 +5240,11 @@ func _ensure_atlas_overlay() -> AtlasCompassOverlay:
 	atlas_overlay.survey_requested.connect(func(_sl: int, _gx: int, _gz: int) -> void: survey_area_for_slot())
 	atlas_overlay.pin_requested.connect(func(_sl: int, gx: int, gz: int, pt: String, lbl: String) -> void: place_atlas_pin(pt, lbl, gx, gz))
 	atlas_wrap.add_child(atlas_overlay)
+	# Pins and sky lines are written after the page is laid out: the leaf grows with them, or its foot is cut off.
+	var leaf := atlas_overlay.get_node(^"AtlasMargin") as Control
+	leaf.minimum_size_changed.connect(func() -> void: _fit_atlas_leaf.call_deferred())
+	leaf.resized.connect(func() -> void: _fit_atlas_leaf.call_deferred())
+	PadNavT.attach(atlas_win, {"preferred": func() -> Control: return PadNavT.first_focusable(atlas_overlay)})
 	# Keep canonical InputMap action catcher last in hud_root so `open_map`/`menu_back` stay authoritative.
 	if _atlas_action_catcher != null and is_instance_valid(_atlas_action_catcher):
 		hud_root.move_child(_atlas_action_catcher, hud_root.get_child_count() - 1)
@@ -5238,6 +5253,19 @@ func _ensure_atlas_overlay() -> AtlasCompassOverlay:
 	atlas_overlay.place_name = _last_place_name
 	atlas_overlay.apply_skin(_codex_skin_id, _surface_text_scale(), int(_effective_viewport_size().y))
 	return atlas_overlay
+
+
+## The atlas's leaf and the page it stands on, as tall as each other. Rows written again are tall for one moment (a
+## wrapping line without a width), and a leaf that grew for them does not shrink back by itself.
+func _fit_atlas_leaf() -> void:
+	if atlas_overlay == null or not is_instance_valid(atlas_overlay) or not atlas_overlay.is_visible_in_tree():
+		return
+	_fit_surface_wraps()
+	var leaf := atlas_overlay.get_node_or_null(^"AtlasMargin") as Control
+	if leaf != null:
+		var want := leaf.get_combined_minimum_size().max(atlas_overlay.size)
+		if leaf.size.y > want.y + 0.5:
+			leaf.size = want
 
 
 func _set_atlas_visible_internal(open_now: bool) -> void:
@@ -5560,6 +5588,7 @@ func _ensure_roads_for_console() -> RoadEncounterDirector:
 	if road_director == null:
 		road_director = RoadEncounterDirector.new(_world_seed_for_sims(), asim.current_tick, 310, true)
 		road_director.attach_subsystems(weather_sim, asim, mercenary_sim, caravan_sim, fauna_sim, null, csim)
+		road_director.land_of = LandOf.told(_valley_session_ref).get("land_of", Callable())
 		road_director.sync_from_chronicle(_chronicle_ref)
 	if not road_director.is_slot_active(player_slot):
 		road_director.join_slot(player_slot, (0x4C << 56) | (player_slot + 1), "Wayfarer_%d" % player_slot, 600)

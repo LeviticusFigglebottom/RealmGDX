@@ -2,8 +2,8 @@
  "tiers": {
   "1": {
    "rooms": [
-    5,
-    7
+    8,
+    11
    ],
    "levels": 1,
    "secrets": [
@@ -152,7 +152,7 @@
   }
  },
  "size_bands": {
-  "doc": "Size bands of a site dungeon, read from outside (the mouth's prompt names the band, the entrance piece is scaled by it: entrances.json `sizes`). A band is a span of depth tiers; `den` is the smallest, below tier 1: one or two chambers past the mouth, one level, no stair, no lock, no secret; a kind's `sizes.den` (themes/<theme>/dungeons/kinds.json) is the share of its tier-1 sites that are dens. `minutes` is the time a careful first visit takes (docs/cloud/db/KINDS.md). Names and lines: the theme's site_text.json `sizes`. Read by game/world/dungeons/db/site_size.gd.",
+  "doc": "Size bands of a site dungeon, read from outside (the mouth's prompt names the band, the entrance piece is scaled by it: entrances.json `sizes`). A band is a span of depth tiers; `den` is the smallest, below tier 1: two or three chambers past the mouth (three rooms at least, so that it holds a choice and a find), one level, no stair, no lock, no secret; a kind's `sizes.den` (themes/<theme>/dungeons/kinds.json) is the share of its tier-1 sites that are dens. `minutes` is the time a careful first visit takes (docs/cloud/db/KINDS.md). Names and lines: the theme's site_text.json `sizes`. Read by game/world/dungeons/db/site_size.gd.",
   "order": [
    "den",
    "hold",
@@ -174,8 +174,8 @@
    },
    "rules": {
     "rooms": [
-     2,
-     3
+     3,
+     4
     ],
     "levels": 1,
     "secrets": [
@@ -447,7 +447,7 @@
    "health": [80, 125, 160, 210, 280, 370],
    "damage": [11, 15, 18, 21, 25, 29]
   },
-  "weapon_floor": 0.35,
+  "weapon_floor": 0.5,
   "weapon_floor_doc": "Below ground no dweller is past all steel: what a cut, a thrust or a crushing blow does to a body that would shrug it off (a haunting) is never less than this share, so a hero without a blessing can still win slowly (ValleySiteDungeons._as_occupants, DelveNumbers.weapon_floor).",
   "sense_floor_m": 14.0,
   "sense_floor_doc": "Every dweller below notices a hero this near, sight or none (a burrower has sight 0 and stood idle while it was cut down): DelveNumbers.sense_floor.",

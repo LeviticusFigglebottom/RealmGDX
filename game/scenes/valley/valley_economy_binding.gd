@@ -53,6 +53,9 @@ const REHOSTS: Array[Dictionary] = [
 	{"kind": "craft", "id": "forge", "anchor": "craft:forge", "prop": "the smithy's forge", "prompt": "Work at the forge"},
 	{"kind": "craft", "id": "kitchen", "anchor": "prop:flagon_kitchen", "prop": "the Flagon's yard kitchen", "prompt": "Cook at the yard kitchen"},
 	{"kind": "craft", "id": "bench", "anchor": "prop:wise_bench", "prop": "the wise-woman's bench", "prompt": "Brew at the wise-woman's bench"},
+	# W crafts two: the loom and the potter's wheel.
+	{"kind": "craft", "id": "loom", "anchor": "prop:weavers_loom", "prop": "the weaver's loom", "prompt": "Weave at the loom"},
+	{"kind": "craft", "id": "wheel", "anchor": "prop:potters_yard", "prop": "the potter's wheel", "prompt": "Work at the potter's wheel"},
 ]
 
 var host: Node = null
@@ -136,8 +139,11 @@ func hub_ctx() -> Dictionary:
 	session.ensure_hub_models(slot)
 	if session.purse != null:
 		session.purse.reconcile(slot)
+	if host != null and host.has_method(&"_ensure_gear"):
+		host.call(&"_ensure_gear")
 	return {
 		"ledger": ledger(),
+		"gear_host": host.get(&"valley_gear") if host != null else null,     # cloud W: without it a thing eaten off the page was gone and did nothing
 		"crafting_data": crafting_data(),
 		"craft_station": "st.guild_forge",
 		"require_materials": true,
@@ -218,6 +224,7 @@ func market_state() -> Dictionary:
 		"closed": session.surfaces != null and session.surfaces.market_closed_reason != "",
 		"merchant_coin": int(sm.get("merchant_coin", 0)),
 		"goods": goods,
+		"total_of": func(op: StringName, gid: String, qty: int) -> int: return session.surfaces.trade_total(_slot(), op, StringName(gid), qty),
 	}, true)
 	var rcol := RealmCollectors.of(session)   # lane M: the bridge toll and the refugees' food prices, with reasons
 	if rcol != null:
@@ -357,21 +364,33 @@ func after_world_ready() -> void:
 	apply_restored()
 	LoadTrace.add("economy.apply_restored", lt)
 	lt = Time.get_ticks_usec()
-	ValleyGroundedProps.of(host).build(host.get("world") as ValleyWorld)  # props lane: grounded props for Q5
+	if ThemeTown.runs("props"):      # B5: a theme with a town of its own names the systems that run in it (ThemeTown)
+		ValleyGroundedProps.of(host).build(host.get("world") as ValleyWorld)  # props lane: grounded props for Q5
 	LoadTrace.add("economy.grounded_props", lt)
 	lt = Time.get_ticks_usec()
 	ValleyLife.of(host).loaded(host)       # cloud WE: what the life providers held of the journey before
 	ValleyWeIce.of(host).on_loaded()
 	ValleyWeRoads.of(host).on_loaded()
-	ValleyMounts.of(host).build(host.get("world") as ValleyWorld)  # prod-mount: the stable, the horse, riding
+	host.set(&"_carry_at", Vector3.INF)      # where he stands now is where he saved, not a place he was set down in
+	ValleyWeWater.of(host).on_loaded()
+	if ThemeTown.runs("mounts"):
+		ValleyMounts.of(host).build(host.get("world") as ValleyWorld)  # prod-mount: the stable, the horse, riding
 	LoadTrace.add("economy.mounts", lt)
-	ValleyLand.of(host).build(host.get("world") as ValleyWorld)  # lane N land: the strip, the race, the quarry, the wood, the pen, the buyer
+	if ThemeTown.runs("land"):
+		ValleyLand.of(host).build(host.get("world") as ValleyWorld)  # lane N land: the strip, the race, the quarry, the wood, the pen, the buyer
+		ValleyShare.of(host).build()  # lane N share: the player's goods on the carts
 	ValleyNeeds.of(host).build(host.get("world") as ValleyWorld)  # lane N needs: well, river, hatch, healer, the fever
-	ValleyHomestead.of(host).build(host.get("world") as ValleyWorld)  # lane N home: the plot, the build, the home and shop
-	ValleyWater.of(host).build(host.get("world") as ValleyWorld)  # lane N water: the jetty's boats, swimming, horse gear
-	ValleyFamily.of(host).build(host.get("world") as ValleyWorld)  # lane N family: courtship, the heir, pets, dice, the barrel
-	ValleyWeave.of(host).build(host.get("world") as ValleyWorld)  # lane N weave: the family at home, remarks, work as exertion
+	if ThemeTown.runs("homestead"):
+		ValleyHomestead.of(host).build(host.get("world") as ValleyWorld)  # lane N home: the plot, the build, the home and shop
+		ValleyHouseInside.of(host).build(host.get("world") as ValleyWorld)  # lane N V118: the finished house, walked into
+	if ThemeTown.runs("water"):
+		ValleyWater.of(host).build(host.get("world") as ValleyWorld)  # lane N water: the jetty's boats, swimming, horse gear
+	if ThemeTown.runs("family"):
+		ValleyFamily.of(host).build(host.get("world") as ValleyWorld)  # lane N family: courtship, the heir, pets, dice, the barrel
+	if ThemeTown.runs("weave"):
+		ValleyWeave.of(host).build(host.get("world") as ValleyWorld)  # lane N weave: the family at home, remarks, work as exertion
 	ValleyRest.of(host)  # lane N time: the wait key (rest_wait) and the Flagon asks before a room
+	ValleyWaking.of(host).build()  # lane N waking: a night in the open that a party near it breaks
 	ValleyBandView.of(host)  # lane N review: the band in words, aside from the one met, no follower's E in a fight
 	ArrivalCardT.of(host).call(&"watch", host.get("world"))  # b1 safety: the loading card over a long arrival hold
 	if session != null and session.purse != null:
@@ -398,7 +417,7 @@ func _process(dt: float) -> void:
 	if session.purse != null:
 		session.purse.reconcile(slot)
 	var actor: Variant = host.get("player_actor")
-	if caravans != null and actor is Node3D and is_instance_valid(actor):
+	if caravans != null and ThemeTown.runs("caravans") and actor is Node3D and is_instance_valid(actor):
 		for out: Dictionary in caravans.tick({slot: (actor as Node3D).global_position}):
 			_toast(_outcome_line(out))
 	if actor is Node3D and is_instance_valid(actor):
@@ -635,6 +654,8 @@ func nearest_rehost(pos: Vector3, radius_m: float = REHOST_RADIUS_M) -> Dictiona
 
 func open_rehost(rh: Dictionary) -> bool:
 	var id := String(rh["id"])
+	if WildHunt.led(host, id):       # cloud Y: the spoor post and the blind say where the game stands, as the warden does
+		return true
 	match String(rh["kind"]):
 		"station":
 			var r1: Variant = host.call(&"action_open_activity_station", id)
@@ -693,7 +714,7 @@ func _present_card(notice: Dictionary) -> void:
 			{"id": "meet", "text": "Hail the carters", "hint": "Hear their news, their cargo and the price of things where they are going", "enabled": not raided},
 			{"id": "trade", "text": "Trade for salt and news", "hint": "The salt factor's barter and road rumours", "enabled": not raided},
 			{"id": "escort", "text": "Walk with them", "hint": "Keep beside the cart for a stretch of road; the carters pay for the company", "enabled": not raided and not escorting},
-			{"id": "raid", "text": "Fall on the cart", "hint": "Take what it carries. The guards will fight, and the road will remember", "enabled": not raided},
+			{"id": "raid", "text": "Fall on the cart", "hint": "Take what it carries. The guards will fight, and the road will remember", "enabled": not raided, "harm": true},
 			{"id": "leave", "text": "Let them pass", "hint": "", "enabled": true},
 		],
 		"show_hints": true,

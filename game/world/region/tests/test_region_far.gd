@@ -112,19 +112,23 @@ func _feet(rg: RegionPager, design: RegionDesign, where: String) -> void:
 			pages[p] = RegionPager.far_ground_arrays(design, p, rg._ring_cols, lk)
 		var v: PackedVector3Array = pages[p][Mesh.ARRAY_VERTEX]
 		var uv: PackedVector2Array = pages[p][Mesh.ARRAY_TEX_UV]
-		var at := {}                                         # cell -> its first vertex
+		var at := {}                                         # square of 2 m -> the first vertex of the quad it lies in
 		for i in range(0, v.size(), 4):
-			at[Vector2i(int(floor(v[i].x / RegionPager.FAR_CELL)), int(floor(v[i].z / RegionPager.FAR_CELL)))] = i
+			var o2 := Vector2i(int(round(v[i].x / 2.0)), int(round(v[i].z / 2.0)))
+			var per := int(round((v[i + 1].x - v[i].x) / 2.0))
+			for n2 in per * per:
+				at[o2 + Vector2i(n2 % per, n2 / per)] = i
 		for sp: String in q.far:
 			var f: PackedFloat32Array = q.far[sp]
 			for o in range(0, f.size(), FloraField.STRIDE * 7):          # one tree in seven
 				var t := Vector3(f[o + 3], f[o + 7], f[o + 11])
-				var c := Vector2i(int(floor(t.x / RegionPager.FAR_CELL)), int(floor(t.z / RegionPager.FAR_CELL)))
+				var c := Vector2i(int(floor(t.x / 2.0)), int(floor(t.z / 2.0)))
 				if not at.has(c):
 					continue
 				var b: int = at[c]
-				var fx := (t.x - v[b].x) / RegionPager.FAR_CELL
-				var fz := (t.z - v[b].z) / RegionPager.FAR_CELL
+				var side := v[b + 1].x - v[b].x
+				var fx := (t.x - v[b].x) / side
+				var fz := (t.z - v[b].z) / side
 				var sunk := lerpf(lerpf(v[b].y, v[b + 1].y, fx), lerpf(v[b + 3].y, v[b + 2].y, fx), fz)
 				var rise := lerpf(lerpf(uv[b].y, uv[b + 1].y, fx), lerpf(uv[b + 3].y, uv[b + 2].y, fx), fz) - RegionPager.FAR_KIND
 				low.append(t.y - sunk)

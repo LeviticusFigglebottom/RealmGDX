@@ -13,6 +13,7 @@ extends RefCounted
 ## Determinism: SiteRng on the plan's own seed, keyed by level and pack index. Core code: species ids come from the plan.
 
 const ROOM_MARGIN := 5
+const SEAT_CLEAR := 28.0          # cells between a lord's seat and whoever stands there already
 const SPACING := [28.0, 20.0, 14.0, 10.0, 7.0, 5.0]   # tried in order until the pack fits
 const ENTRANCE_CLEAR := [48.0, 32.0, 20.0]
 const POINT_CLEAR := 10.0                 # nor on a key, lever, reward or stair landing
@@ -41,6 +42,10 @@ static func plan(p: Dictionary, level: int, b: Dictionary, reach: Dictionary) ->
 	var rids: Array = rooms.keys()
 	rids.sort()
 	var cells := _cells_by_room(rooms, rids, reach, origin)
+
+	var doors: Array = []                    # [low, high] of every shut door, gate and seal, in the level's own cells
+	for bl: Dictionary in b.get("blockers", []):
+		doors.append([Vector3((bl.lo as Vector3i) - origin), Vector3((bl.hi as Vector3i) - origin)])
 
 	var packs: Array = []
 	for pk: Dictionary in (p.get("occupants", {}) as Dictionary).get("packs", []):
@@ -87,6 +92,13 @@ static func plan(p: Dictionary, level: int, b: Dictionary, reach: Dictionary) ->
 				# No stand left anywhere near: a tight place fields fewer bodies (the pack keeps at least one).
 				(out.trimmed as Array).append("%s#%d" % [key, bi])
 				continue
+			if _by_a_door(cell, doors):              # nobody stands with his nose to a shut door: he waits a few steps back
+				var clear: Array = (cells[at] as Array).filter(func(c2: Vector3i) -> bool: return not _by_a_door(c2, doors))
+				var back := _place(clear, pr.fork(77 + bi), placed, avoid, ent)
+				if back.x >= 0:
+					cell = back
+			if bi == 0 and at == rid and String(pk.get("role", "")) == "boss" and String(p.get("preset", "")) != "":
+				cell = _seat(pool, rooms[rid], origin, placed, cell)
 			got += 1
 			placed.append(Vector3(cell))
 			occ.append({id = "%s#%d" % [key, bi], pack_key = key, species = String(bodies[bi]), role = String(pk.get("role", "")),
@@ -132,6 +144,39 @@ static func _cells_by_room(rooms: Dictionary, rids: Array, reach: Dictionary, or
 				(cells[String(bx[0])] as Array).append(q)
 			break
 	return cells
+
+
+## Does who stands at `c` stand nearer than DOOR_CLEAR to a shut door on his floor?
+const DOOR_CLEAR := 34.0                 # cells: a little over two metres
+
+static func _by_a_door(c: Vector3i, doors: Array) -> bool:
+	for d: Array in doors:
+		var lo: Vector3 = d[0]
+		var hi: Vector3 = d[1]
+		if absf(float(c.y) - lo.y) > 24.0:
+			continue
+		if Vector2(c.x - clampf(c.x, lo.x, hi.x), c.z - clampf(c.z, lo.z, hi.z)).length() < DOOR_CLEAR:
+			return true
+	return false
+
+
+## Where the lord of a hand-laid place waits: nearest the middle of his hall, for that is what its first view looks at.
+static func _seat(pool: Array, r: Dictionary, origin: Vector3i, placed: Array[Vector3], drawn: Vector3i) -> Vector3i:
+	var mid := (Vector3(r.lo as Vector3i) + Vector3(r.hi as Vector3i)) * 0.5 - Vector3(origin)
+	var best := drawn
+	var bd := INF
+	for c: Vector3i in pool:
+		var d := Vector2(c.x - mid.x, c.z - mid.z).length()
+		if d >= bd:
+			continue
+		var free := true
+		for q: Vector3 in placed:
+			var apart: float = q.distance_to(Vector3(c))
+			free = free and apart >= SEAT_CLEAR
+		if free:
+			bd = d
+			best = c
+	return best
 
 
 ## The first cell of `pool`, scanned from a drawn start with a drawn stride coprime to its size (so every cell is

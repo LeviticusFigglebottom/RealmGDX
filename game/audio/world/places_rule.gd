@@ -7,6 +7,7 @@ const DATA := "audio/places.json"
 const NAMES: Array[String] = ["hour", "night", "wind", "gust", "rain", "lightning", "temp", "woods", "shut", "town", "people", "market", "siege",
 	"hearth", "room", "hush", "level", "swell", "ebb", "mouth"]
 const X_HOUR := 0
+const X_NIGHT := 1
 const X_GUST := 3
 const X_SHUT := 8
 const X_HUSH := 15
@@ -132,7 +133,7 @@ func recipe(place: String) -> Dictionary:
 		var ds: Dictionary = doc.get("dungeons", {})
 		return ds.get(place, ds.get("under:cave", {}))
 	var bs: Dictionary = doc.get("biomes", {})
-	return bs.get(place, bs.get("temperate_meadow", {}))
+	return bs.get(place, bs.get("temperate_meadow", {}))    # land: ok, the sounds of a land that has none of its own
 
 
 func is_under(place: String) -> bool:
@@ -177,7 +178,7 @@ func heard(place: String, x: PackedFloat64Array, season: String, weather: String
 	var rows: Array = []
 	var own := layers_of(place)
 	for key: String in own:
-		var g := float((own[key] as Array)[0]) * layer_level(key, x, season, weather, under)
+		var g := float((own[key] as Array)[0]) * layer_level(key, x, season, weather, under) * turn_of(place, key, season, x)
 		if g >= float(rule.get("floor", 0.03)):
 			rows.append([g, key])
 	rows.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] if a[0] != b[0] else a[1] < b[1])
@@ -187,11 +188,21 @@ func heard(place: String, x: PackedFloat64Array, season: String, weather: String
 	return out
 
 
+## What the year and the night do to one layer or call of this biome alone (`turn` in its recipe).
+func turn_of(place: String, key: String, season: String, x: PackedFloat64Array) -> float:
+	var t: Variant = recipe(place).get("turn")
+	if t == null:
+		return 1.0
+	var by_season: Dictionary = (t as Dictionary).get(season, {})
+	var by_night: Dictionary = (t as Dictionary).get("night", {})
+	return float(by_season.get(key, 1.0)) * lerpf(1.0, float(by_night.get(key, 1.0)), x[X_NIGHT])
+
+
 func calls_now(place: String, x: PackedFloat64Array, season: String, weather: String) -> Dictionary:
 	var out: Dictionary = {}
 	var own: Dictionary = recipe(place).get("calls", {})
 	for key: String in own:
-		var g := float(own[key]) * call_level(key, x, season, weather)
+		var g := float(own[key]) * turn_of(place, key, season, x) * call_level(key, x, season, weather)
 		if g > 0.0:
 			out[key] = g
 	return out

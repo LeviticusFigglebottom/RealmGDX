@@ -6,6 +6,13 @@
   "symbols": {
     "bark.hawker": ["Fresh {offer.item}! Smoked this morning!", {"t": "Best flint this side of the ridge!", "tags": ["boastful"]}, {"t": "Trade! Hides for meat, meat for flint!", "tags": ["merry"]}, "Come, look, trade!", {"t": "Amber from the far shore! Fair trade!", "tags": ["sly"]}],
     "bark.crier": ["Hear the drum! #news.item#", {"t": "The elders say: #procl.decree_short#", "tags": ["formal"]}, {"t": "News from the trail! #rumour.body.cap#", "tags": ["chatty"]}, {"t": "Listen, all! #news.item#", "tags": ["folksy"]}, {"t": "The runner is back. #rumour.body.cap#", "tags": ["calm"]}],
-    "bark.guard.patrol": ["Move along.", {"t": "Keep the fire's peace.", "tags": ["formal"]}, {"t": "Quiet night. Too quiet. Wolves, maybe.", "tags": ["nervous"]}, {"t": "My feet are cold as river stones.", "tags": ["weary", "whimsy"]}, {"t": "Watch your bundles at the trading ground.", "tags": ["warm"]}]
+    "bark.guard.patrol": ["Move along.", {"t": "Keep the fire's peace.", "tags": ["formal"]}, {"t": "Quiet night. Too quiet. Wolves, maybe.", "tags": ["nervous"]}, {"t": "My feet are cold as river stones.", "tags": ["weary", "whimsy"]}, {"t": "Watch your bundles at the trading ground.", "tags": ["warm"]}],
+    "bark.crime.call_guard": ["Torak! TORAK!", "Spears! Over here!", {"t": "Somebody run for the chief!", "tags": ["folksy"]}, {"t": "Wake the hunters! Quick!", "tags": ["nervous"]}, {"t": "Bring a spear. Bring two!", "tags": ["brave"]}],
+    "bark.witness.gift": ["Did you see that? Gave it, just like that!", {"t": "Something for nothing? Give me some!", "tags": ["whimsy"]}, {"t": "That was kindly done.", "tags": ["warm"]}, {"t": "Now what will they want for it, I wonder.", "tags": ["sly"]}],
+    "bark.dark.gallows": ["He took from the winter store. We all ate less for it.", {"t": "Don't let the little ones look.", "tags": ["warm"]}],
+    "bark.idle.priest": ["The drum is quiet today.", {"t": "The posts are listening. They always are.", "tags": ["pious"]}, {"t": "Put a bowl out tonight. The wind is from the ridge.", "tags": ["pious", "folksy"]}, {"t": "Wipe your feet. The dead walk here.", "tags": ["whimsy"]}],
+    "bark.idle.entertainer": ["A song for a bowl of broth?", {"t": "The one about the herd? Again?", "tags": ["weary"]}, {"t": "Clap, or I start over.", "tags": ["merry"]}],
+    "bark.idle.criminal": [{"t": "What are you looking at?", "tags": ["menacing"]}, {"t": "Good boots. Good, warm boots.", "tags": ["sly"]}, {"t": "I didn't see nothing. I never see nothing.", "tags": ["nervous"]}, "Keep walking, friend."],
+    "bark.idle.beggar": ["Is there anything left in the pot?", {"t": "I've a story for a fish. Mostly true.", "tags": ["whimsy"]}, {"t": "I used to run with the hunters, you know.", "tags": ["gloomy"]}]
   }
 }

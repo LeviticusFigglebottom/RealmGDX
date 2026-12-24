@@ -156,6 +156,12 @@ func _region_on() -> void:
 			if e_pick.is_empty():
 				e_pick = e
 				slot = s
+	# the place the rows below are tried in: one with a plain key lock on its first level (SM4), not whichever is slot 1
+	for e: Dictionary in ents:
+		if _key_lock(vw.site_dungeons.state(int(e["slot"]))) != "":
+			e_pick = e
+			slot = int(e["slot"])
+			break
 	_ok(ents.size() > 0 and with_plan == ents.size(), "SM1 every mouth's slot stands as its site's own level (%d of %d)" % [with_plan, ents.size()])
 	if slot < 0:
 		await _drop(lv)
@@ -246,12 +252,7 @@ func _region_on() -> void:
 	# SM4: a key lock over the bus
 	var built: Dictionary = st0.built
 	var plan: Dictionary = st0.plan
-	var lock_id := ""
-	for l: Dictionary in (plan.get("mission", {}) as Dictionary).get("locks", []):
-		var lid := String(l.get("id", ""))
-		if String(l.get("kind", "key")) == "key" and (built.mission_points as Dictionary).has("lock:" + lid) and (built.mission_points as Dictionary).has("key:" + lid):
-			lock_id = lid
-			break
+	var lock_id := _key_lock(st0)
 	if lock_id == "":
 		print("     no key lock with both ends on level %d of %s" % [int(st0.level), String(st0.site_id)])
 		_ok(true, "SM4 (no key lock on this level to try)")
@@ -311,6 +312,8 @@ func _region_on() -> void:
 	var link_id := ""
 	for e: Dictionary in ents:
 		var s6 := int(e["slot"])
+		if s6 != slot:
+			vw.ensure_dungeon(s6)              # (those far from him have been put away: let_go)
 		var st6 := sd.state(s6)
 		if st6.is_empty() or ((st6.plan as Dictionary).get("levels", []) as Array).size() < 2:
 			continue
@@ -357,9 +360,9 @@ func _region_on() -> void:
 		for pid: String in spots:
 			var pw := sd._stand_world(lslot, (spots[pid] as Dictionary).pos as Vector3i)
 			offered += int(String(sd.nearest_use(lslot, pw).get("kind", "")) == "point")
-			var in_fight := sd.nearest_use(lslot, pw, true)
+			var in_fight := sd.nearest_use(lslot, pw, 0, true)
 			quiet += int(String(in_fight.get("kind", "")) in ["", "b", "link"] or ValleyKeyGate.fight_keeps_point(String(in_fight.id), spots.get(String(in_fight.id), {})))
-		_ok(quiet == spots.size() and offered > 0 and String(sd.nearest_use(lslot, lv.player_actor.global_position, true).get("kind", "")) == "link",
+		_ok(quiet == spots.size() and offered > 0 and String(sd.nearest_use(lslot, lv.player_actor.global_position, 0, true).get("kind", "")) == "link",
 			"SM12 in a fight the level offers only doors, gates and ways (%d places, %d offer something in peace), and the stair" % [quiet, offered])
 		var tc := Time.get_ticks_usec()
 		var took := lv.site_dungeon_interact()
@@ -414,7 +417,7 @@ func _region_on() -> void:
 		var at_c := sd.cell_world(wet_slot, Vector3(int(pool.cx) - bo.x, 0, int(pool.cz) - bo.z) + Vector3(0.5, 0.0, 0.5))
 		var want_y := ValleyWorld.dungeon_origin(wet_slot).y + (float(int(pool.surface_y) - bo.y) + 0.8 + (sd.state(wet_slot).local_off as Vector3).y) * ValleySiteDungeons.S
 		var got_y := vw.query_water_y(at_c)
-		var dry_y := vw.query_water_y(sd.cell_world(wet_slot, Vector3(int(pool.cx) - bo.x + 12, 0, int(pool.cz) - bo.z) + Vector3(0.5, 0.0, 0.5)))
+		var dry_y := vw.query_water_y(sd.cell_world(wet_slot, Vector3((int((pool.hi as Vector3i).x) if pool.get("hi") is Vector3i else int(pool.cx)) - bo.x + 6, 0, int(pool.cz) - bo.z) + Vector3(0.5, 0.0, 0.5)))
 		_ok(sd.state(wet_slot).get("water_field", null) != null and is_finite(got_y) and absf(got_y - want_y) < 0.01 and not is_finite(dry_y),
 			"SM11 slot %d's pool in %s holds water at its centre (y %.3f, want %.3f); a stride past its rim reads dry" % [wet_slot, String(pool.get("room", "")), got_y, want_y])
 
@@ -440,6 +443,14 @@ func _region_on() -> void:
 		var took := Time.get_ticks_msec() - t0
 		_ok(ready and bool(r.ok) and int(r.level) == next, "SM14 the level behind the stair was built ahead of him; going down took %d ms on the main thread" % took)
 		sd.take_link(lslot, by)
+		# SM15: whoever was carried out from a lower level finds the first one behind the mouth again
+		vw.site_dungeon_slot(lslot, 1)
+		var deep := int(sd.state(lslot).level)
+		vw.ensure_dungeon(lslot)
+		var stays := int(sd.state(lslot).level)          # planted: with nobody told that he left, it is the deep one still
+		sd.left(lslot)
+		vw.ensure_dungeon(lslot)
+		_ok(deep > 0 and stays == deep and int(sd.state(lslot).level) == 0, "SM15 left on level %d, the mouth leads to level %d (planted, not told: %d)" % [deep, int(sd.state(lslot).level), stays])
 
 		# SM15: a place that is given another plan meanwhile (SiteAfterLive, a load) is not entered as it was before; one
 		# whose plan is the same keeps the level that waits
@@ -451,12 +462,12 @@ func _region_on() -> void:
 		sd.prefetch(lslot, lv15)
 		var one: Dictionary = (sd._pending[lslot] as Dictionary)[lv15]
 		sd.prefetch(lslot, lv15)
-		var stays := is_same((sd._pending[lslot] as Dictionary)[lv15], one)
+		var same_kept := is_same((sd._pending[lslot] as Dictionary)[lv15], one)
 		var other15 := was15.duplicate(true)
 		plans15[sid15] = other15
 		sd.prefetch(lslot, lv15)
 		var now15: Dictionary = (sd._pending[lslot] as Dictionary)[lv15]
-		_ok(stays and not is_same(now15, one) and is_same(now15.plan, other15), "SM15 a level that waits is the one of the plan the place has now (same plan: kept %s)" % stays)
+		_ok(same_kept and not is_same(now15, one) and is_same(now15.plan, other15), "SM15 a level that waits is the one of the plan the place has now (same plan: kept %s)" % same_kept)
 		plans15[sid15] = was15
 		sd._drain(lslot)
 
@@ -589,3 +600,15 @@ func _through_door(lv: Node) -> void:
 	var t0 := Time.get_ticks_msec()
 	while SiteDescent.is_waiting(lv) and Time.get_ticks_msec() - t0 < 60000:
 		await process_frame
+
+
+## A lock of the level `st` with its key on it too, and no riddle over the key; "" when it has none.
+static func _key_lock(st: Dictionary) -> String:
+	if st.is_empty():
+		return ""
+	var pts: Dictionary = (st.built as Dictionary).get("mission_points", {})
+	for l: Dictionary in ((st.plan as Dictionary).get("mission", {}) as Dictionary).get("locks", []):
+		var lid := String(l.get("id", ""))
+		if String(l.get("kind", "key")) == "key" and pts.has("lock:" + lid) and pts.has("key:" + lid) and SiteLive.guard_of(st.plan, "key", lid) == "":
+			return lid
+	return ""

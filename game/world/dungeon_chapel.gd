@@ -179,6 +179,40 @@ func _split() -> void:
 		b.box(p, p + Vector3i(4, 3, 3), &"cstone")
 
 
+const CRACK_HALF := 9                   # voxels: the crack is this wide to each side of its middle at a man's height, 1.1 m in all
+const CRACK_TALL := 38
+const CRACK_LEAN := 12                  # it closes to a seam over this many of them
+
+## The places on the way to the crypt where a body was held up, made passable in the volume as it stands: the crack in the
+## hall's wall was half a metre wide at the floor (he needs 0.6), so was the gap between the pews and the stair's rail, and
+## each step of that stair was a voxel higher than he climbs without a jump. Done after the volume is built or read (dungeon.gd), so the shipped copy of
+## it is the same file; it changes nothing when done twice.
+static func ease_ways(b: DungeonBuilder) -> void:
+	for z in range(88, 101):
+		var mid := SPLIT_X + roundi(1.5 * sin(z * 0.45))
+		for y in range(FY, FY + CRACK_TALL):
+			var half := CRACK_HALF - maxi(0, y - (FY + CRACK_TALL - CRACK_LEAN)) * CRACK_HALF / CRACK_LEAN
+			if y > FY + 26:
+				half += roundi(VoxelVolume.value_noise(z / 3.0, y / 4.0, 71) * 2.0) - 1       # ragged where no shoulder comes
+			for x in range(mid - half, mid + half):
+				b.volume.set_voxel(x, y, z, 0)
+		for x in range(mid - CRACK_HALF, mid + CRACK_HALF):
+			for y in range(FY - 4, FY):
+				if not b.solid(x, y, z):
+					b.put(x, y, z, &"ddirt", int(VoxelVolume.hash3(x, y, z) * 2.99))
+	b.finish(Vector3i(SPLIT_X - 14, FY - 2, 88), Vector3i(SPLIT_X + 14, FY + CRACK_TALL + 2, 101))
+	for x in range(STAIRWELL.lo.x, STAIRWELL.lo.x + 9):       # the rail begins past the first tread: between it and the pews he had 0.4 m
+		for y in range(FY, FY + 15):
+			b.volume.set_voxel(x, y, STAIRWELL.hi.z, 0)
+	for s in range(1, 9):                                    # a riser cut in two: 3 up, 2 up
+		var top := FY - 5 * s
+		var x0: int = STAIRWELL.lo.x + (s - 1) * 6
+		for z in range(STAIRWELL.lo.z, STAIRWELL.hi.z):
+			for x in range(x0, x0 + 3):
+				for y in range(top, top + 3):
+					b.put(x, y, z, &"cstone", 3 if y == top + 2 else 4)
+
+
 ## The blocked lancet in the gallery's back wall, its infill knocked through.
 func _window() -> void:
 	var y0 := LEDGE_Y

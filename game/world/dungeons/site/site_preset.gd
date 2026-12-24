@@ -18,7 +18,8 @@ extends RefCounted
 ## Pure and worker-safe (files through SiteDungeonBuilder.data's locked cache); ids only, every noun is the theme's.
 ##
 ## Plan keys only a preset has: `preset` (its id), rooms' `name`, `L.entries` (rooms a link sets a body down in beside
-## the level's own entry), `L.views` (openings one room is seen through from another: SiteDungeonBuilder._views).
+## the level's own entry), `L.views` (openings one room is seen through from another: SiteDungeonBuilder._views), a
+## room's `steps` {side, rise} (it is come down into: SiteDungeonBuilder._lay_steps).
 
 const INDEX_SUB := "dungeons/handmade/index.json"
 const DOC_SUB := "dungeons/handmade/%s.json"
@@ -63,13 +64,18 @@ static func of(p: Dictionary) -> Dictionary:
 	return doc(id) if id != "" else {}
 
 
+## A plan may carry its author's words itself (`words`: DbBarrow, which has no document).
+static func _words_of(p: Dictionary) -> Dictionary:
+	return p.get("words", of(p).get("words", {}))
+
+
 static func word(p: Dictionary, key: String) -> String:
-	var w: Variant = (of(p).get("words", {}) as Dictionary).get(key, "")
+	var w: Variant = _words_of(p).get(key, "")
 	return String(w) if w is String else ""
 
 
 static func words(p: Dictionary, key: String) -> Array:
-	var w: Variant = (of(p).get("words", {}) as Dictionary).get(key, [])
+	var w: Variant = _words_of(p).get(key, [])
 	return w as Array if w is Array else []
 
 
@@ -106,7 +112,7 @@ static func plan_of(D: Dictionary, record: Dictionary, knobs: Dictionary, RU: Di
 		seed = int(record.get("seed", 0)), kind = kind, style = String(K.style), poi = String(record.get("poi", "")),
 		origin_story = String(K.get("origin_story", record.get("origin_story", ""))), tier = tier,
 		size = String(D.get("size", SiteSize.band_of_tier(RU, tier))), danger = float(D.get("danger", (RU.tier_rules.danger_from_tier as Array)[tier - 1])),
-		biome = String(record.get("biome", "")), family = family, ambience = amb, entrance_piece = String(K.get("entrance", "")),
+		biome = String(record.get("biome", "")), family = family, ambience = amb, entrance_piece = SiteDungeonPlanner.entrance_of(TH, kind, String(record.get("poi", ""))),
 		era_layers = (D.get("era_layers", []) as Array).duplicate(true), faction = String(D.get("faction", "")),
 		knobs = knobs.duplicate(true), preset = String(D.get("id", "")), levels = [], links = [], mission = {}, occupants = {},
 		story = {}, stats = {}, digest = "", history_source = "authored",
@@ -155,6 +161,8 @@ static func _level(D: Dictionary, li: int, kind: String, style: String, K: Dicti
 			hi = Vector3i(int(at[0]) + int(half[0]), fy + int(r.get("ceil", 56)), int(at[1]) + int(half[1])), floor_y = fy,
 			shape = String(r.get("shape", "rect")), role = String(r.get("role", "room")), purpose = String(r.get("purpose", "")),
 			zone = 0, depth = 0, tags = (r.get("tags", []) as Array).duplicate(), features = ft, cell = Rect2i(n - 1, 0, 1, 1)}
+		if r.has("steps"):               # come down into by steps along one wall: a way in that wall ends at their head
+			rooms[id]["steps"] = {side = String((r.steps as Dictionary).side), rise = int((r.steps as Dictionary).rise)}
 		floors[fy] = true
 	var edges: Array = []
 	for e: Dictionary in A.get("edges", []):
@@ -220,7 +228,13 @@ static func route(a: Dictionary, b: Dictionary, e: Dictionary, w: int) -> Array:
 		pts.append(Vector2i(pa.x, mz))
 		pts.append(Vector2i(pb.x, mz))
 	pts.append(pb)
-	return _climb(pts, int(a.floor_y), int(b.floor_y), w)
+	return _climb(pts, way_y(a, sa), way_y(b, sb), w)
+
+
+## The height a way in wall `side` of room `r` has: its floor, or the head of its steps when they stand along that wall.
+static func way_y(r: Dictionary, side: String) -> int:
+	var st: Dictionary = r.get("steps", {})
+	return int(r.floor_y) + (int(st.rise) if String(st.get("side", "")) == side else 0)
 
 
 static func _door(r: Dictionary, c: Vector2i, side: String, at: int) -> Vector2i:
@@ -354,6 +368,9 @@ static func _mission(p: Dictionary, D: Dictionary, id_of: Dictionary) -> void:
 		if not (rm.tags as Array).has("set_piece"):
 			(rm.tags as Array).append("set_piece")
 		(mission.set_pieces as Array).append({room = sr, level = SiteMission._lvl(sr)})
+	if M.get("own") is Dictionary:           # the thing it is remembered by (SiteOwnThings reads its row from the document)
+		var or_id := String(id_of.get(String((M.own as Dictionary).room), ""))
+		mission["own"] = {id = String((M.own as Dictionary).id), room = or_id, level = SiteMission._lvl(or_id)}
 	# the way through: the shortest road from the way in to the boss over ways that are not loops
 	var G := SiteMission.graph(p)
 	var tree := SiteMission._tree(G, entrance)
@@ -414,6 +431,8 @@ static func puzzles(p: Dictionary, RU: Dictionary, TH: Dictionary) -> Array:
 	for i in (D.get("puzzles", []) as Array).size():
 		var z: Dictionary = (D.puzzles as Array)[i]
 		var rid := String(id_of.get(String(z.room), ""))
+		if int(z.get("since", 1)) > 1 and not SitePuzzles.is_new(p):
+			continue                             # laid in after this plan was made: whoever is in there never saw it
 		if rid == "" or not (TH.get("families", {}) as Dictionary).has(String(z.family)):
 			continue
 		var clues: Array = []
@@ -481,8 +500,9 @@ static func link_prompt(p: Dictionary, link_id: String, here: int) -> String:
 		return ""
 	for lk: Dictionary in p.get("links", []):
 		if String(lk.id) == link_id:
-			var down := int(lk.from_level) == here
-			var to := int(lk.to_level) if down else int(lk.from_level)
+			var on := int(lk.from_level) == here
+			var to := int(lk.to_level) if on else int(lk.from_level)
+			var down := on and not bool(lk.shortcut)          # (the way out goes up; the last stair goes down to level 0's own depth)
 			var levels: Array = D.levels
 			if to < 0 or to >= levels.size():
 				return ""

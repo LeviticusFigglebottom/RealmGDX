@@ -38,6 +38,7 @@ const GROUP_TABS := {
 	"accessibility": "accessibility",
 	"gameplay": "gameplay",
 	"save": "gameplay",
+	"records": "gameplay",
 }
 const TAB_ALIASES := {"graphics": "display", "video": "display", "input": "controls", "save": "gameplay"}
 const GROUP_HEADERS := {
@@ -48,6 +49,7 @@ const GROUP_HEADERS := {
 	"gameplay": "Combat and Presentation",
 	"accessibility": "Readability",
 	"save": "Autosave",
+	"records": "Play Log",
 }
 const PREF_LABELS := {
 	"audio.master_volume": "Master Volume",
@@ -95,6 +97,7 @@ const PREF_LABELS := {
 	"save.autosave_on_travel": "Autosave After Travel",
 	"save.autosave_on_sleep": "Autosave After Resting",
 	"save.autosave_on_dungeon_entry": "Autosave Before Dungeons",
+	"records.play_log": "Keep a Play Log",
 }
 const PREF_DOCS := {
 	"audio.master_volume": "Everything you hear, all at once.",
@@ -124,7 +127,7 @@ const PREF_DOCS := {
 	"display.render_distance": "How far terrain and landmarks are drawn.",
 	"display.window_mode": "Windowed, borderless fullscreen or exclusive fullscreen.",
 	"display.vsync": "Matches frames to the monitor so the picture does not tear.",
-	"display.ui_scale": "Overall size of menus and banners.",
+	"display.ui_scale": "Size of menus, banners and their words.",
 	"accessibility.text_size": "Text in books, dialogue and menus. 85% to 175%.",
 	"accessibility.motion_reduction": "Softens camera shake, sprint zoom and walking sway.",
 	"accessibility.subtitles": "Shows what is said in dialogue and narration.",
@@ -142,6 +145,7 @@ const PREF_DOCS := {
 	"save.autosave_on_travel": "Save on arriving in a new settlement.",
 	"save.autosave_on_sleep": "Save after resting at an inn or hearth.",
 	"save.autosave_on_dungeon_entry": "Save before going down into a crypt or barrow.",
+	"records.play_log": "Writes down how long you played, the fights you lost, what money you had over time, and how soon the world answered something you did. No names. It stays on this machine: the game never sends it anywhere.",
 }
 const ENUM_LABELS := {
 	"first_person": "First Person",
@@ -200,6 +204,8 @@ var _dragging_text: bool = false
 var _defaults_armed_ms: int = -1
 var _is_setup: bool = false
 var _controls_page: ControlsPage = null
+var _scale_notice: Label = null
+var _log_place: Label = null         # where the play log's file stands
 
 
 func _init() -> void:
@@ -209,7 +215,16 @@ func _init() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
+func _enter_tree() -> void:
+	var w := get_window()
+	if w != null and not w.size_changed.is_connected(_refresh_scale_notice):
+		w.size_changed.connect(_refresh_scale_notice)
+
+
 func _exit_tree() -> void:
+	var w := get_window()
+	if w != null and w.size_changed.is_connected(_refresh_scale_notice):
+		w.size_changed.disconnect(_refresh_scale_notice)
 	_flush_save()
 
 
@@ -349,6 +364,7 @@ func _build() -> void:
 	_page_boxes.clear()
 	_rows.clear()
 	_controls_page = null
+	_scale_notice = null
 	_opt_quality = null
 	_opt_fps = null
 	_preview = null
@@ -573,7 +589,7 @@ func _build_pref_row(box: VBoxContainer, tab: String, pd: Dictionary) -> void:
 		return
 	var ptype := String(pd.get("type", ""))
 	var editable := String(pd.get("scope", "per_player")) != "host" or is_host
-	var doc := String(PREF_DOCS.get(key, _clean_doc(String(pd.get("doc", "")))))
+	var doc := String(PREF_DOCS.get(key, ""))
 	if not editable:
 		doc = "Set by the host of this journey."
 	var right := _row(box, "PrefRow_" + key.replace(".", "_"), _label_for(key), doc)
@@ -628,7 +644,8 @@ func _build_pref_row(box: VBoxContainer, tab: String, pd: Dictionary) -> void:
 					_dragging_text = false
 					var cur: Variant = _read(key)
 					if cur is float or cur is int:
-						set_text_scale(float(cur)))
+						set_text_scale(float(cur))
+						_show_scale())
 			right.add_child(sl)
 			right.add_child(val)
 			rec["slider"] = sl
@@ -654,7 +671,59 @@ func _build_pref_row(box: VBoxContainer, tab: String, pd: Dictionary) -> void:
 			var unknown := Label.new()
 			unknown.text = str(_read(key))
 			right.add_child(unknown)
+	if key == AccessibilityLive.SCALE_KEY:
+		_scale_notice = Label.new()
+		_scale_notice.name = "ScaleNotice"
+		_scale_notice.custom_minimum_size = Vector2(200, 0)
+		_scale_notice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_scale_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_scale_notice.visible = false
+		right.get_parent().get_child(0).add_child(_scale_notice)
+	if key == PLAY_LOG_KEY:
+		_log_place = Label.new()
+		_log_place.name = "PlayLogPlace"
+		_log_place.custom_minimum_size = Vector2(200, 0)
+		_log_place.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_log_place.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART      # breaks where UiStrings.may_break says
+		right.get_parent().get_child(0).add_child(_log_place)
 	_rows[key] = rec
+
+
+const PLAY_LOG_KEY := "records.play_log"
+
+## Names the play log's file: this sitting's in a journey, the saves' folder at the title.
+func _refresh_log_place() -> void:
+	if _log_place == null or not is_instance_valid(_log_place):
+		return
+	var on := bool(_read(PLAY_LOG_KEY))
+	if scene is LivingValley:
+		var p := ValleyPlayLog.of(scene as LivingValley).place()
+		_log_place.text = ("Written to: %s" if on else "It would be written to: %s") % UiStrings.may_break(p)
+	else:
+		var root_dir := String(_opts.get("saves_root", "user://saves"))
+		_log_place.text = "One file for each sitting, in the journey's own folder under %s" % UiStrings.may_break(ProjectSettings.globalize_path(root_dir))
+
+
+func log_place_text() -> String:
+	return _log_place.text.replace("\u200b", "") if _log_place != null else ""
+
+
+func _show_scale() -> void:
+	if prefs != null:
+		AccessibilityLive.apply_ui_scale(self, prefs, player_slot)
+	_refresh_scale_notice()
+
+
+## Says beside the Interface Scale slider why the scale shown is smaller than the one chosen; hidden when it is not.
+func _refresh_scale_notice() -> void:
+	if _scale_notice == null or not is_instance_valid(_scale_notice):
+		return
+	_scale_notice.text = AccessibilityLive.scale_notice(self, prefs, player_slot)
+	_scale_notice.visible = _scale_notice.text != ""
+
+
+func scale_notice_text() -> String:
+	return _scale_notice.text if _scale_notice != null and _scale_notice.visible else ""
 
 
 ## Settings > Controls: the remapping page (res://ui/settings_controls_page.gd), per player slot.
@@ -708,14 +777,6 @@ static func _label_for(key: String) -> String:
 		return String(PREF_LABELS[key])
 	var leaf := key.get_slice(".", 1) if key.find(".") >= 0 else key
 	return leaf.replace("_", " ").capitalize()
-
-
-static func _clean_doc(raw: String) -> String:
-	var clean := raw.strip_edges()
-	var cut := clean.find("(")
-	if cut > 0:
-		clean = clean.substr(0, cut).strip_edges()
-	return clean
 
 
 static func _format_value(pd: Dictionary, v: Variant) -> String:
@@ -776,6 +837,8 @@ func _refresh_all() -> void:
 	if _opt_fps != null:
 		_opt_fps.select(FPS_CAP_VALUES.find(Engine.max_fps))
 	_refresh_binding_modes()
+	_refresh_scale_notice()
+	_refresh_log_place()
 	_syncing = false
 
 
@@ -810,6 +873,8 @@ func _after_change(key: String, value: Variant) -> void:
 	else:
 		_dirty_slot = true
 	_apply_live(key, value)
+	if key == PLAY_LOG_KEY:
+		_refresh_log_place()
 	pref_changed.emit(key, value)
 	if key == "accessibility.text_size" and not _dragging_text:
 		set_text_scale(float(value))
@@ -831,8 +896,8 @@ func _apply_live(key: String, value: Variant) -> void:
 				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 			"fullscreen":
 				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
-	if key == "display.ui_scale" and prefs != null:
-		AccessibilityLive.apply_ui_scale(self, prefs, player_slot)    # B9: the option had no live consumer
+	if key == AccessibilityLive.SCALE_KEY or (key == AccessibilityLive.TEXT_KEY and not _dragging_text):
+		_show_scale()                          # the text size moves the limit on the scale
 	if key.begins_with("input.") and input_binder != null and prefs != null:
 		input_binder.sync_from_client_prefs(player_slot, prefs)
 		_refresh_binding_modes()

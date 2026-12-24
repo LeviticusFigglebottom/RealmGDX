@@ -163,6 +163,7 @@ var _torn_down := false
 ## {interior, minute (the valley's minute of the day), place (the settlement's name)}. Empty for `--scene inn` and F7.
 var interior_entry: Dictionary = {}
 var _interior_start_tick := -1
+var road_minute := -1                 # lane N: the minute of the day a traveller by the signpost's road comes in (-1: none)
 ## inn-purse: on a door entry, the journey's purse and satchel (JourneyPurse.capture: {slot, coin_cp, ledger}); the
 ## scene's ledger slot and the player's Person take them in (InnJourneyPurse). Empty for `--scene inn` and F7.
 var interior_purse: Dictionary = {}
@@ -649,6 +650,7 @@ func prepare_for_teardown() -> void:
 
 ## Optional launcher hook to apply session configuration (e.g. saves_root / world_id) before _ready().
 func apply_session_config(cfg: Dictionary) -> void:
+	road_minute = int(cfg.get("road_minute", -1))
 	if cfg.has("saves_root") and String(cfg["saves_root"]).strip_edges() != "":
 		saves_root = String(cfg["saves_root"]).strip_edges()
 	if cfg.has("world_id"):
@@ -1593,6 +1595,7 @@ func _build_bubble() -> void:
 		_resolve_world_knobs()
 	bubble.setup(self, region, registry, _validated_overrides)
 	arrival_director = bubble.arrival_director
+	arrival_director.place = String(interior_entry.get("place", ""))
 	bubble.doors = _doors
 	bubble.strongbox_at = vpos(STRONGBOX_V) + Vector3(0, 0.5, 0)
 	var marta: int = bubble.store.person_by_key(&"marta")
@@ -1721,6 +1724,7 @@ func _blp_join_body() -> void:
 	LoadTrace.add("inn.people_join_player", lt)
 	var kv: Node = FlagonDoor.launcher_of(self) if is_interior() else null      # cloud X rank: the Flagon's people know who he is
 	var pv: Variant = kv.get(&"_parked_valley") if kv != null else null
+	_lodge_in_the_town()
 	if pv is LivingValley and is_instance_valid(pv):
 		ValleyRegard.mark((pv as LivingValley).session, local_slot, bubble.store, int(p.person))
 	var a: RigActor = p.actor
@@ -1816,8 +1820,10 @@ func _blp_talk_hud() -> void:
 	bubble.dialogue_response.connect(func(pid: int, resp: Dictionary) -> void:
 		if pid == int(p.person):
 			talk_npc = int(resp.get("npc", talk_npc))
+			panel.text_scale = float(world_hud.text_scale) if world_hud != null else 1.0
 			panel.show_response(_with_room(ValleyStories.inn_decorate(self, resp))))
 	hud = HudT.new()
+	hud.text_scale = float(prefs.get_pref("accessibility.text_size")) if prefs != null else 1.0      # the player's, as in the valley
 	hud.scene = self
 	add_child(hud)
 	panel.bottom_px = get_viewport().get_visible_rect().size.y - hud.bars_top    # never over the bars
@@ -1888,7 +1894,8 @@ func _blp_finish() -> void:
 	_apply_prefs()
 	# the hook was captioned at join, before this HUD existed: pin it (with the dusk line) where tells can't push it
 	_realm_day0 = bubble.store.day_of(bubble.store.tick)
-	hud.pin_opening([String(p.opening.get("hook", "")), "Dusk, %s. The Sunken Flagon is full tonight." % realm_date()])
+	hud.pin_opening([String(p.opening.get("hook", "")), OpeningArrivalDirector.arrival_line(
+		int(bubble.store.tick), realm_date(), InnPresenter.patrons(bubble.store).size())])
 	if arrival_director != null:
 		verify_arrival_landmarks(local_slot)
 		hud.set_arrival_horizon(arrival_director.horizon_prompt_for(local_slot))
@@ -3138,13 +3145,28 @@ func is_interior() -> bool:
 	return not interior_entry.is_empty()
 
 
+## The Flagon's people live in the town outside its door: under its name, its ruler and this journey's world (QA AUDIT_8; until
+## now they had a town and a lord of their own). A room built ahead, before he is at the door, is told when he comes in.
+func _lodge_in_the_town() -> void:
+	var la: Node = FlagonDoor.launcher_of(self) if is_interior() else null
+	if la == null or bubble == null:
+		return
+	for k: StringName in [&"_parked_valley", &"active_world"]:
+		var v: Variant = la.get(k)
+		if v is LivingValley and is_instance_valid(v) and (v as LivingValley).session != null:
+			var d: Variant = (v as LivingValley).session.get(&"deeds")
+			if d != null and is_instance_valid(d):
+				TownWorld.lodge(bubble.store, (d as Object).get(&"store"))
+			return
+
+
 ## The valley's minute of the day becomes the inn's: the evening store starts at 18:00 and runs on to it (a day
 ## visit opens the next morning's room). Runs before the first player joins, so arrival stamps count from here.
 func _sync_interior_clock() -> void:
 	if bubble == null or bubble.store == null:
 		return
-	if is_interior():
-		var want := int(interior_entry.get("minute", -1))
+	if is_interior() or road_minute >= 0:
+		var want := int(interior_entry.get("minute", -1)) if is_interior() else road_minute
 		if want >= 0:
 			var delta := posmod(want - posmod(int(bubble.store.tick), 1440), 1440)
 			if delta > 0:
@@ -3158,7 +3180,12 @@ func _sync_interior_clock() -> void:
 func reenter_interior(cfg: Dictionary) -> Dictionary:
 	apply_sky_globals()   # P1 perf: a kept inn's water mirrors its own dark, not the valley's last sky
 	apply_session_config(cfg)
+	_lodge_in_the_town()
 	_sync_interior_clock()
+	if arrival_director != null:      # the card says the hour he came back at
+		arrival_director.place = String(interior_entry.get("place", ""))
+		if hud != null:
+			hud.set_arrival_horizon(arrival_director.horizon_prompt_for(local_slot))
 	# inn-purse: this visit's purse and satchel (the valley's, as they are at the door), as a fresh build takes them.
 	var jp := InnJourneyPurse.find(self)
 	if jp != null and cfg.get("journey_purse") is Dictionary and not (cfg["journey_purse"] as Dictionary).is_empty():
@@ -3344,8 +3371,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed(&"pause"):
-		if (panel != null and panel.visible) or (world_hud != null and (world_hud.is_screens_open() or world_hud.is_dev_console_open())):
+		if (panel != null and panel.visible) or (world_hud != null and world_hud.is_any_modal_open()):
 			return
+		for n: Node in get_tree().get_nodes_in_group(&"back_key_takers"):   # windows outside the scene: the waypost's journal
+			if bool(n.call(&"back_is_taken")):
+				return
 		if menu != null:
 			menu.open()
 			get_viewport().set_input_as_handled()
@@ -3383,6 +3413,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(&"interact"):
 		var it := interaction()
+		if hud != null and bool(hud.offers_nothing(it)):
+			it = {}                       # the HUD has no words for it yet, so the key does nothing
 		match String(it.get("kind", "")):
 			"npc":
 				send(&"dialogue_choice", {"npc": int(it.id), "choice": "open"})
@@ -3396,17 +3428,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				action_open_inn_tales_gear(String(it.get("station_id", "")), local_slot)
 			"flagon_exit":
 				action_leave_interior()
-			_:
-				var opened_near := false
-				if hearth_activities != null and is_instance_valid(hearth_activities):
-					var near_st := hearth_activities.find_nearest_station(pc.actor.global_position, 2.2)
-					if not near_st.is_empty():
-						action_open_inn_activity(String(near_st.get("id", "")), local_slot)
-						opened_near = true
-				if not opened_near and patron_tales_gear != null and is_instance_valid(patron_tales_gear):
-					var near_tg := patron_tales_gear.find_nearest_station(pc.actor.global_position, 2.2)
-					if not near_tg.is_empty():
-						action_open_inn_tales_gear(String(near_tg.get("id", "")), local_slot)
+			# Nothing in view, or only what the take key does: the HUD offers this key nothing, and it does nothing (it
+			# used to open the nearest table behind his back).
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"steal"):
 		var it := interaction()

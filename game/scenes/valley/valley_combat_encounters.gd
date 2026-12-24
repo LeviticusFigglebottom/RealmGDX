@@ -191,8 +191,10 @@ func build_encounters(world: ValleyWorld, p_seed: int = 1, build_visuals: bool =
 	_tokens = _pool_for(0)
 
 	var anchors := _resolve_anchors(world)
-	_build_training_yard(anchors["village_training_yard"] as Dictionary)
-	_build_bandit_outpost(anchors["watchtower_bandit_camp"] as Dictionary)
+	if ThemeTown.runs("yard"):
+		_build_training_yard(anchors["village_training_yard"] as Dictionary)
+	if ThemeTown.runs("outlaws"):
+		_build_bandit_outpost(anchors["watchtower_bandit_camp"] as Dictionary)
 	_build_wolf_pack(anchors["deepwood_wolf_pack"] as Dictionary)
 	_build_woodland_stags(anchors["woodland_stags"] as Dictionary)
 
@@ -799,6 +801,7 @@ func _at_the_mouth(f: Dictionary, was: Vector3, door: Vector2, speed: float, dt:
 			var line := String(lines[RealmRng.draw_int_range(world_seed, int(f["eid"]), RealmRng.STREAM_MON_HUNT, 9, int(sim_time) & 0xFFFF, 0, lines.size() - 1)])
 			called_out += 1
 			BarkLabel.spawn(_encounters_root, was + Vector3(0.0, 1.9, 0.0), line, 3.0, 30, int(f["eid"]))
+			WorldSound.utter(self, {"id": int(f["eid"]), "sex": "m"}, line, was + Vector3.UP * 1.55, true)   # cloud AU
 	return to3
 
 
@@ -1909,6 +1912,24 @@ func get_lock_on_candidates(_slot: int = 0, lockable_only := true) -> Array:
 	return out
 
 
+## For the awareness eye: who here could notice, or has noticed, a player at `pos`: [{id, name, dist, notice_m, knows}].
+## The same distances and the same exceptions as the outlaws' and the wolves' own ticks (a truce, a held card, a pack that
+## lies low, one on its way home); a body that is no foe or has left the fight is not in it.
+func awareness_rows(pos: Vector3) -> Array:
+	var out: Array = []
+	for f: Dictionary in _fighters + _wolves:
+		var wolf := String(f["kind"]) == "wolf"
+		if not bool(f["alive"]) or not bool(f.get("present", true)) or String(f["state"]) in ["yielded", "defeated", "parted", "return", "flee"] \
+				or not (wolf or String(f["kind"]) == "bandit"):
+			continue
+		var knows := bool(f.get("aggro", false))
+		if not knows and (bool(f.get("held", false)) or (wolf and wolves_lie_low) or (not wolf and not f.has("side") and in_truce(pos))):
+			continue
+		out.append({"id": String(f["id"]), "name": String(f.get("display_name", "")), "dist": _flat_dist(f["pos"] as Vector3, pos),
+			"notice_m": WOLF_AGGRO_RADIUS_M if wolf else BANDIT_AGGRO_RADIUS_M, "knows": knows})
+	return out
+
+
 ## P3 combat-feel: a knockback slide (CombatFeelHooks), on the record only: the next tick grounds it and places
 ## the body there. Nothing moves a target that is down or away.
 func nudge_target(id: String, delta: Vector3) -> void:
@@ -2542,6 +2563,8 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 			# wind-up ends is the FSM's business (_sync_fighter).
 			f["blocking"] = false
 			f["yaw"] = _lerp_angle_step(float(f["yaw"]), yaw_to_p, _brain.turn_rate("windup", actor.windup_clock, float(f["windup_sec"])) * dt)
+			if String(f.get("attack_token", "melee")) == "ranged":
+				actor.shot_dir = _marksman_way(f, player_pos)
 			if String(f.get("attack_token", "melee")) == "ranged" and actor.windup_clock >= float(f["windup_sec"]) - dt * 0.5:
 				actor.loose()
 		elif state == "active" or state == "recover":
@@ -3231,20 +3254,18 @@ func _live_arrow(rec: Dictionary) -> RangedArrowProjectile:
 	return node_v as RangedArrowProjectile
 
 
+## The velocity a marksman's arrow leaves with to come down on `at`'s breast: he draws along it (RigActor.shot_dir), and it flies so.
+func _marksman_way(f: Dictionary, at: Vector3) -> Vector3:
+	var delta := at + Vector3(0.0, 1.12, 0.0) - (f["pos"] as Vector3) - Vector3(0.0, 1.38, 0.0)
+	var flight_t := clampf(Vector2(delta.x, delta.z).length() / 34.0, 0.05, 2.0)
+	return Vector3(delta.x / flight_t, (delta.y + 0.5 * RangedArrowProjectile.GRAVITY * flight_t * flight_t) / flight_t, delta.z / flight_t)
+
+
 func _fire_marksman_arrow(f: Dictionary, player_pos: Vector3) -> void:
 	if _projectiles_root == null or not is_instance_valid(_projectiles_root):
 		return
 	var origin: Vector3 = (f["pos"] as Vector3) + Vector3(0.0, 1.38, 0.0)
-	var target_p := player_pos + Vector3(0.0, 1.12, 0.0)
-	var delta := target_p - origin
-	var horiz := Vector2(delta.x, delta.z).length()
-	var speed := 34.0
-	var flight_t := clampf(horiz / speed, 0.05, 2.0)
-	var aim_vel := Vector3(
-		delta.x / flight_t,
-		(delta.y + 0.5 * RangedArrowProjectile.GRAVITY * flight_t * flight_t) / flight_t,
-		delta.z / flight_t
-	)
+	var aim_vel := _marksman_way(f, player_pos)
 	var proj := RangedArrowProjectile.create_launched(
 		origin + aim_vel.normalized() * 0.45,
 		aim_vel,

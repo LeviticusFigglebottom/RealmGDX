@@ -247,6 +247,24 @@ func begin_escort(slot: int, traffic_id: int) -> Dictionary:
 		"caravan_id": int(p["caravan_id"]), "distance_m": ESCORT_DISTANCE_M})
 
 
+## Lane N (ValleyShare): this cart is caravan `caravan_id`'s now (0: a carter of the valley, no Chronicle party), as when
+## the player's own load goes out on it. Another cart that stood for that caravan becomes a local one.
+func bind_cart(traffic_id: int, caravan_id: int) -> void:
+	for k: Variant in _state:
+		if caravan_id != 0 and int((_state[k] as Dictionary).get("caravan_id", -1)) == caravan_id:
+			(_state[k] as Dictionary)["caravan_id"] = 0
+	var st := _st(traffic_id)
+	st["caravan_id"] = caravan_id
+	st["status"] = "on_road"
+
+
+## Lane N: the escort is over without a delivery (the cart was stopped and he did not hold it).
+func end_escort(slot: int) -> void:
+	if _escorts.has(slot):
+		_st(int((_escorts[slot] as Dictionary)["traffic_id"]))["status"] = "on_road"
+		_escorts.erase(slot)
+
+
 func escort_of(slot: int) -> Dictionary:
 	return (_escorts.get(slot, {}) as Dictionary).duplicate(true)
 
@@ -363,7 +381,7 @@ func raid(slot: int, traffic_id: int, opts: Dictionary = {}) -> Dictionary:
 		loot = led.submit_command(slot, "add_loot_hoard", {
 			"hoard_id": RAID_HOARD,
 			"lair_id": (cid if cid != 0 else traffic_id) & 0x7FFFFFFF,
-			"biome": session.active_hamlet_biome() if session != null else "temperate_meadow",
+			"biome": session.active_hamlet_biome() if session != null else "",
 			"found_place": "a caravan on the %s road" % String(p["road"]).replace("_", " "),
 		})
 		if session.purse != null:

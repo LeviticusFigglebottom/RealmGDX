@@ -174,6 +174,14 @@ static func from_region_plan(region_plan: Dictionary, knobs: Dictionary, kinds: 
 	var eff_sites: Array = raw_sites if is_equal_approx(freq, 1.0) else apply_ruin_frequency(raw_sites, eff_ov, int(region_plan.get("seed", 0)))
 	var roster := DungeonRoster.plan(eff_sites, int(region_plan.get("seed", 0)), plan_knobs, K)
 	(out.errors as Array).append_array(roster.get("errors", []))
+	_add_all(out, rows_of(region_plan, roster), plan_knobs, int(region_plan.get("seed", 0)))
+	out.digest = digest(out)
+	return out
+
+
+## The rows a region plan's dungeons are planned from: [record, slot, near] for every spec of `roster`. Also asked by
+## SiteMouths.heads, which has to know what lies behind a mouth before it is planned.
+static func rows_of(region_plan: Dictionary, roster: Dictionary) -> Array:
 	var hamlets: Array = region_plan.get("hamlets", [])
 	var hub_culture := ""
 	for h: Variant in hamlets:
@@ -194,9 +202,7 @@ static func from_region_plan(region_plan: Dictionary, knobs: Dictionary, kinds: 
 				reasons = near_reasons({kind_id = String(near_h.get("kind", ""))}, [])}
 		rec.near = near
 		rows.append([rec, int(spec.slot), near])
-	_add_all(out, rows, plan_knobs, int(region_plan.get("seed", 0)))
-	out.digest = digest(out)
-	return out
+	return rows
 
 
 ## Plans every row [record, slot, near], the fitting ones as the dungeons laid out by hand (SitePreset.choose: each at
@@ -560,6 +566,7 @@ static func near_reasons(settlement: Dictionary, history: Array) -> Array:
 static func _add(out: Dictionary, rec: Dictionary, slot: int, knobs: Dictionary, near: Dictionary) -> void:
 	var sid := String(rec.site_id)
 	var plan := SiteDungeonPlanner.plan(rec, knobs)
+	SiteOwn.deal(plan, out.get_or_add("own_dealt", {}) as Dictionary)
 	(out.plans_by_site_id as Dictionary)[sid] = plan
 	(out.slots_by_site_id as Dictionary)[sid] = slot
 	(out.near_by_site_id as Dictionary)[sid] = near

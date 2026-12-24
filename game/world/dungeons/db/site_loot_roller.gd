@@ -12,6 +12,7 @@ extends RefCounted
 const STREAM := RealmRng.STREAM_CNT_LOOT
 const K_ROOM := 0x0D1
 const K_BOSS := 0x0D2
+const PRICED_TRIES := 8          # draws a room with a price may take until one of them is a thing
 
 static var fault := ""
 
@@ -39,7 +40,8 @@ static func manifest(plan: Dictionary, world_seed: int, cat: SiteLootCatalog) ->
 	var cp_left := 1 << 40 if nocap else int(cat.cap_at("site_cp", tier))
 	var room_things := 99 if nocap else cat.cap("room_things", 2)
 	var used := {}
-	var rewards: Array = (plan.get("mission", {}) as Dictionary).get("rewards", [])
+	var rewards: Array = SitePosts.rewards(plan)         # cloud DB: with those that ask a price (POSTS.md)
+	var owed: int = rewards.filter(func(x: Variant) -> bool: return x is Dictionary and bool((x as Dictionary).get("priced", false))).size()
 	var ri := 0
 	for rw_v: Variant in rewards:
 		if not (rw_v is Dictionary):
@@ -60,11 +62,18 @@ static func manifest(plan: Dictionary, world_seed: int, cat: SiteLootCatalog) ->
 		var draws := int(rk.get("draws", 1)) + (int(cat.rules.get("secret_draws", 0)) if bool(rw.get("secret", false)) else 0)
 		if nocap:
 			draws += 6
+		if bool(rw.get("priced", false)):
+			owed -= 1                              # (the others leave it its one)
 		var got := 0
+		var things: Dictionary = rk.get("things", {})
+		if bool(rw.get("priced", false)):          # what asks a price is worth it: one meant thing for certain
+			things = things.duplicate()
+			things.erase("none")
+			draws = maxi(draws, PRICED_TRIES)
 		for d in draws:
-			if got >= room_things or things_left <= 0:
+			if got >= room_things or things_left <= owed or (got > 0 and bool(rw.get("priced", false)) and d >= int(rk.get("draws", 1))):
 				break
-			var cls := _pick_w(rk.get("things", {}), world_seed, eid, K_ROOM + ri * 16 + d, 0)
+			var cls := _pick_w(things, world_seed, eid, K_ROOM + ri * 16 + d, 0)
 			if cls == "" or cls == "none":
 				continue
 			if cls == "unique" and uniq_left <= 0:
@@ -80,14 +89,54 @@ static func manifest(plan: Dictionary, world_seed: int, cat: SiteLootCatalog) ->
 			things_left -= 1
 			if cls == "unique":
 				uniq_left -= 1
+		if got == 0 and bool(rw.get("priced", false)) and things_left > 0:      # every draw came to a thing already dealt
+			for cls: String in ["set", "relic", "lore", "tool", "unique", "chart"]:
+				var f := _choose(cat.candidates(cls, kind, tier, occ, bld), used, world_seed, eid, K_ROOM + ri * 16 + 8)
+				if not f.is_empty():
+					f["cls"] = cls
+					(sl.finds as Array).append(f)
+					used[String(f.id)] = true
+					things_left -= 1
+					break
 		(out.rooms as Dictionary)[room] = sl
 		(out.room_order as Array).append(room)
 	_keepsake_floor(out, cat, kind, tier, occ, bld, eid, world_seed, used, things_left, room_things)
 	if String(out.boss_room) != "" or bool(plan.get("has_boss", false)):
 		out.boss = _boss_slice(cat, kind, tier, occ, eid, world_seed, used, nocap, cat.relic_of(String(plan.get("preset", ""))))
 		(out.boss as Dictionary)["room"] = String(out.boss_room)
+	_history_find(out, 999 if nocap else int(cat.cap_at("site_things", tier)), room_things, 99 if nocap else cat.cap("ceiling_hoard_things" if bool((out.boss as Dictionary).get("grand", false)) else "boss_things"))
 	_totals(out)
 	return out
+
+
+## The thing with a true line (SiteHistory), one a dungeon and within its caps: it takes the place of a relic of nobody
+## in particular, else the free place farthest in, else the boss's, else that of the last thing drawn. Whose killing it
+## tells of is read when it is found: the plan knows only that it lies there.
+static func _history_find(out: Dictionary, site_things: int, room_things: int, boss_things: int) -> void:
+	var slices: Array = []
+	var things_left := site_things
+	for i in range((out.room_order as Array).size() - 1, -1, -1):
+		slices.append(out.rooms[out.room_order[i]])
+		things_left -= ((slices.back() as Dictionary).finds as Array).size()
+	if not (out.boss as Dictionary).is_empty():
+		slices.append(out.boss)
+	if slices.is_empty():
+		return
+	var f := {cls = "history", id = SiteHistory.PLAIN, alts = []}
+	for sl: Dictionary in slices:
+		for i in (sl.finds as Array).size():
+			if String((sl.finds[i] as Dictionary).cls) == "relic":
+				sl.finds[i] = f
+				return
+	for sl: Dictionary in slices:
+		if (sl.finds as Array).size() < (boss_things if bool(sl.boss) else room_things) and (bool(sl.boss) or things_left > 0):
+			(sl.finds as Array).append(f)
+			return
+	for sl: Dictionary in slices:
+		for i in range((sl.finds as Array).size() - 1, -1, -1):
+			if String((sl.finds[i] as Dictionary).cls) in ["set", "lore", "chart"]:
+				sl.finds[i] = f
+				return
 
 
 ## A keepsake somebody in town wants back is the one find that sends him home to a person: a site whose rooms drew none
