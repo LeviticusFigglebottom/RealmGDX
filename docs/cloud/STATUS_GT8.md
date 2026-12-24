@@ -109,3 +109,4 @@
 - heartbeat 2026-12-24 19:24 UTC: running h3.byhand_pure v2.build_1 v2.build_2; 55 parts waiting
 - heartbeat 2026-12-24 19:40 UTC: running g1.test_biome_flora g1.test_home_land h3.byhand_s2_ h3.byhand_s3_; 44 parts waiting
 - heartbeat 2026-12-24 19:56 UTC: running g1.test_home_land h3.byhand_s6_ h3.byhand_tower_downward h3.byhand_widows_light; 37 parts waiting
+- heartbeat 2026-12-24 20:12 UTC: running h3.byhand_s8_ h3.byhand_s9_ h3.test_db_bosses_e2e h3.test_db_bots; 29 parts waiting
