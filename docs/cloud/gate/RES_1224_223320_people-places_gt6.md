@@ -6,6 +6,11 @@ Taken by GT6, 22:36 UTC: test_place_folk, test_place_folk_walk, test_land_dress,
 
 **Not run: test_place_bodies and test_place_bodies_stand** (QUEUE of 17:40 ET). The bodies on this branch are older than those of a205dee8, where both ran today, and of e9cb4dfe, where they run now (1224_224222): 69 files of bodies differ. They would test what is replaced already. After the join with Y the people of the places want one stand part; name the kinds then. This is no pass.
 
+**test_place_folk, 109 of 111,** green on 498bbdf0, so new. Both PF8, seed 2, the keeper cannot walk between his two spots:
+- `floodgate`: neither `person:keeper` nor `front` has a place to stand nearby (both ways fail at the start or goal itself);
+- `toll_bridge`: both spots stand well, but there is no way from one to the other.
+Seed 1 is green for both.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_place_folk | 092281ee | **FAIL** rc=1 | 108 | 2.6 | 0 |
