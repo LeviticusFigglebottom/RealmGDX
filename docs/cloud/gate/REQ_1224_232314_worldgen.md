@@ -1,0 +1,5 @@
+# Request 1224_232314_worldgen
+- lane: worldgen
+- branch: claude/prod-worldgen-places
+- commit: e836d2c976240916817e0c3a7ef9c82886520ff4
+- suites: test_place_room test_place_ground test_culture_forms test_region_sites test_region_plan test_region_pages test_biome_flora test_region_far test_every_script_loads test_settlement_looks test_settlement_placement test_wild_country_data test_wild_scenic_lands test_wild_scenic_reach test_wild_country_places test_wild_country_nests
