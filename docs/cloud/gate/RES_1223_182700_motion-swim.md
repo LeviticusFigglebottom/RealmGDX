@@ -1,7 +1,14 @@
-# Result 1223_182700_motion-swim (final, 02:23 UTC, by GT3)
+# Result 1223_182700_motion-swim (part, 1 to come, 02:24 UTC, by GT3)
 - branch: claude/prod-motion-swim-one @ 78f6c796c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_valley_mounts: everything green but PERF, a timing:** ridden 122 us (100 allowed) with two jobs beside. It has been between 101 and 188 us under load on other branches, the playtest's among them, and passed on some; a number, no verdict.
+
+**test_out_of_the_water on 78f6c796: two rows red, both in plate (45 kg)**, the rest green:
+
+- **OW6, as on d5905cf0:** 1 place, none allowed: from (-65.4, 16.4) toward (-73.6, 11.6) he stands dry on a low ledge 0.35 m over the water at (-75.25, -1.25, 10.38) and gets no further that way
+- **OW4, not in the answer for d5905cf0:** of the 3 upright banks that hold him without hands or jump, one still holds him with them: way (0, 1) at (-66.9, 27.7) or way (0.38, 0.92) at (-65.1, 27.6), both 0.60 m over the water, held after 3.0 and 4.8 s with one leap each; the first is the spot the test itself knows by the goods on the landing's edge
+
+The suite is green on nature's join 48a763c1 and on the slopes 486f8fb4, neither of which has this branch. A second run on 78f6c796 follows, for OW4. **test_n_water_e2e is green now; its SADDLE row was red on d5905cf0.** open_shoulder, horse_river and valley_saddle are green too.
 
 4 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_horse_river, test_n_water_e2e, test_open_shoulder, test_out_of_the_water, test_valley_mounts, test_valley_saddle
 
