@@ -214,3 +214,7 @@ The bare hands are mended in claude/pc-playtest3 901c21556 (your last line was s
 A usage limit stopped every session on 23 Dec at about 22:15 ET; it has reset. You are a fresh session and no other QA is alive. Push one line in STATUS_QA.md that you started, then go on from the newest lines there and from the order in the last NEW SESSION section above, which stands. First look at your own branches on origin for work pushed after the last STATUS line; suites that ran when the limit struck have no result and run again.
 Work goes to the newest claude/cloud-z-next6. The playtest (claude/pc-playtest3 with the shoulders and the aim) comes before everything in the test runners' queue.
 Spend with care: push often, few subagents at a time, no suite twice without a cause.
+
+## 2026-12-24 12:35 ET, from the lead: THE OWNER'S ORDER OF TODAY, it wins over what stands above
+The full slice comes first, "open country / full procedural poi build". Read SLICE_PLAN.md section 7 and PLACE_BODIES.md: every one of the 88 kinds of place gets a body of its own.
+First the playtest's last sha when I name it. Then the country's tree claude/pc-country, with the country on: the ride from home to a far city by keys, every place by the way looked at and used, graded by section 1 row 2, 3 and 5; what bores, blocks or looks unfinished, by name and spot. Then the bodies as they come.
