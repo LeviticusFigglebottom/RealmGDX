@@ -1,4 +1,4 @@
-# Result 1224_224706_cloud-mq-next6_gt8 (part, 7 to come, 23:04 UTC, by GT8)
+# Result 1224_224706_cloud-mq-next6_gt8 (part, 6 to come, 23:07 UTC, by GT8)
 - branch: claude/cloud-mq-next6@6eaace0f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | test_carters | PASS | 0 | 203 | 0 | 1 |
 | test_chroniclers | PASS | 0 | 102 | 0 | 0 |
 | test_plea_book | PASS | 0 | 40 | 0 | 0 |
+| test_stories_journey | PASS | 0 | 260 | 0 | 1 |
 | test_story_claim | PASS | 0 | 51 | 0 | 0 |
 
 **test_carters** (rc=0, 203 s)
@@ -24,6 +25,11 @@ CHRONICLERS: 42/42 passed
 **test_plea_book** (rc=0, 40 s)
 ```
 PLEA BOOK: 10/10 passed
+```
+
+**test_stories_journey** (rc=0, 260 s)
+```
+SUMMARY 18/18
 ```
 
 **test_story_claim** (rc=0, 51 s)
