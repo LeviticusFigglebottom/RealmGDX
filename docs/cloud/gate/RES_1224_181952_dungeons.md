@@ -1,12 +1,21 @@
-# Result 1224_181952_dungeons (part, 2 to come, 18:35 UTC, by GT8)
+# Result 1224_181952_dungeons (part, 1 to come, 18:38 UTC, by GT8)
 - branch: claude/prod-hands-torch@a7a073fd; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
+| byhand_pure | 0 | 681 | 0 | 0 |
 | signal_fit | 0 | 85 | 0 | 0 |
 | test_every_script_loads | 0 | 219 | 0 | 0 |
 | test_site_puzzles | 1 | 194 | 0 | 0 |
 | test_torch_at_brazier | 0 | 218 | 0 | 1 |
+
+**byhand_pure** (rc=0, 681 s)
+```
+PASS lines: 23
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+=== PUZZLES BY HAND ===
+SUMMARY: 23/23 PASS, 0 FAIL
+```
 
 **signal_fit** (rc=0, 85 s)
 ```
