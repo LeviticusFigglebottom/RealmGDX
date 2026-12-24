@@ -1014,6 +1014,8 @@ $godotSuites = @(
     # digests (Linux-measured), every honoured knob, real Chronicle settlements (docs/slice/region/README.md).
     @{ Name = "test_region_plan"; Script = "res://world/region/tests/test_region_plan.gd" },
     @{ Name = "test_arrival_view"; Script = "res://world/region/tests/test_arrival_view.gd" },
+    # Nobody stops before a house that is not there: three countries' roads and streets, with no builder and with a slow one.
+    @{ Name = "test_no_unseen_wall"; Script = "res://world/region/tests/test_no_unseen_wall.gd" },
     # Out of the home land on foot, 18 ways a side on two grounds, in four parts (about 5 minutes each).
     @{ Name = "test_border_walk_1"; Script = "res://world/region/tests/test_border_walk_1.gd" },
     @{ Name = "test_border_walk_2"; Script = "res://world/region/tests/test_border_walk_2.gd" },
