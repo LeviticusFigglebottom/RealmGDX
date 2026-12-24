@@ -50,7 +50,7 @@
     "bridge_abutment_m": 5.0, "bridge_approach_m": 16.0, "bridge_clearance_m": 2.25
   },
   "dungeons": {
-    "per_km2": 3.0, "max": 12,
+    "per_km2": 3.0, "max": 24,
     "min_spacing_m": 280.0, "hamlet_clear_m": 170.0, "basin_clear_m": 60.0,
     "river_clear_m": 40.0, "edge_margin_m": 100.0, "road_clear_m": 50.0, "road_far_m": 320.0,
     "poi_tags": ["dungeon_entry"], "trail_max_m": 420.0, "trail_attempts": 6

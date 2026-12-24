@@ -10,6 +10,9 @@ mouth, though entrance pieces for 25 kinds had been drawn and tested (`SiteDunge
 - **He walks in on his feet**: down the stair into the dark, and the key is offered at the top and at the foot.
 - **Twelve mouths in a default world**, where there were three, each on a trail or road, and all 15 kinds of place that DB has are among them.
 
+- **What has become of the place is seen at its mouth**: the lantern of those who hold it, the crates of those who looted it, the stakes and tent
+  of a band that took it back (nine states, `mouth_signs.json`, `SiteMouthSigns`).
+
 ## How it is made
 | Step | Where |
 |---|---|
@@ -27,6 +30,8 @@ mouth, though entrance pieces for 25 kinds had been drawn and tested (`SiteDunge
 `world/dungeons/db/tests/test_db_mouths`: the table is of today's pieces; outside and inside agree (kind, size, tier, builders); each mouth has its own
 piece; every way in is walked from the mouth to the foot of its stair, on the piece's voxels and the land's pads together; planted faults
 (a row one voxel out, another kind, land left uncut, a stair without its floor) are caught.
+
+`test_db_mouths_walk`: the hero, by his keys and in the real physics, walks down each of the pieces to its door and out again, two sizes each.
 
 ## To be photographed on the PC
 `xvfb-run ... --script res://world/dungeons/db/tools/mouth_frames.gd -- seed=1 out=<folder> [pois=crypt,lava_tube,...]` takes each mouth from its road and from

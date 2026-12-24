@@ -24,6 +24,7 @@ const COVER := 22                      # the piece's own ground kept round a cut
 const FOOT := 8                        # how deep what stands on open ground is let into it
 const LIFT := 1                        # the piece stands a voxel proud, so that its ground and the land's never share a plane
 const STEP_IN := 14                    # the mouth lies so far before the way's first step
+const CUT_OUT := 20                    # and so far outside a cut
 const CUT_CELL := 8                    # pads are measured on a lattice of half a metre
 
 static var _table: Dictionary = {}
@@ -137,7 +138,10 @@ static func measure(b: Dictionary) -> Dictionary:
 	if r.size.x > 0:
 		dug = [_down(r.position.x - cx - 2), _down(r.position.y - cz - 2), _up(r.end.x - cx + 2), _up(r.end.y - cz + 2)]
 	var dp: Vector3i = b.door_pos
-	return {half = [_up(hx + 1), _up(hz + 1)], mouth = way - cz + STEP_IN, door = [dp.x - cx, dp.y - G, dp.z - cz], dug = dug,
+	var mouth := way - cz + STEP_IN
+	if not dug.is_empty():                   # clear of the cut's edge, so that the land under who comes out is the land
+		mouth = maxi(mouth, int(dug[3]) + CUT_OUT)
+	return {half = [_up(hx + 1), _up(hz + 1)], mouth = mouth, door = [dp.x - cx, dp.y - G, dp.z - cz], dug = dug,
 		depth = G if not dug.is_empty() else 0}
 
 
