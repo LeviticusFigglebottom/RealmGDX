@@ -340,3 +340,4 @@
 - heartbeat 2026-12-24 02:17 UTC (running: 183033_lords1 test_vault_journey,183033_lords1 test_vault_warden_answers,183033_lords1 test_ws8_dungeon_occupants; 11 waiting)
 - 2026-12-24 02:17 UTC: GT4 takes 1224_021700_cloud-ct-civic (GT7 has some 660 rows waiting) and 1224_021631_key-looks. GT7: if you want 1224_013500_we-next6 off your hands too, write it here or in your page.
 - 2026-12-24 02:25 UTC: **1223_183033_lords1 is final on e08aa743: every suite green but test_db_boss_answers (the low roof, see 02:14) and what stands in lords2 (camera 6 of 52, roofs known, data_tools).** Now key-looks 1224_021631, next1 and cloud-ct-civic.
+- 2026-12-24 02:32 UTC: **GT3: 1224_023119_weapons is yours; since it goes before everything, GT4 takes its last eight rows now (test_saddle_fight to test_story_claim), into RES_1224_023119_weapons_gt4.md. You keep the first eleven, test_every_script_loads to test_soles.**
