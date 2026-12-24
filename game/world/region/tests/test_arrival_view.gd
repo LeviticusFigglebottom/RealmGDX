@@ -112,7 +112,7 @@ func _ready_now(p: Vector2i) -> void:
 func _watch() -> void:
 	for run in rg.site_runs:
 		var now := _stands(run)
-		if now and not bool(_was.get(run, true)):
+		if now and not bool(_was.get(run, true)) and vw.held_points().is_empty():      # (while he is held the card is before his eyes)
 			var d := _d(run, cam.global_position)
 			var c := run.rect.get_center()
 			if d > RegionPager.HOUSES_WHOLE_M and d <= rg.load_m and cam.is_position_in_frustum(Vector3(c.x, rg.design.design_height(c.x, c.y) + 4.0, c.y)) and _shows(cam.global_position, _roofs.get(run, PackedVector3Array())):
