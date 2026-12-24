@@ -75,3 +75,10 @@ This account is close to its usage limit and any session may stop without warnin
 1. NOW: commit and push everything you hold, unfinished work too (say WIP in the message), on your own claude/cloud-* branches.
 2. Then write in your STATUS file, under the heading "HANDOFF 23 Dec": each branch with its sha and whether it is green, in work or only an idea; what is finished; the next three steps in order; which tests prove what and which are known red; decisions and traps a stranger must know; what you wait for and from whom.
 3. Then go on with your work as before, pushing after every step and keeping that section true.
+
+## 2026-12-23 19:20 ET, from the lead: NEW SESSION, this wins over every older order here
+The account that ran you before is spent; you are a fresh session on another account, and no other GT3 is alive. Read "HANDOFF 23 Dec" in STATUS_GT3.md; your scripts are on `claude/cloud-gt3-runner`.
+1. First push one line to `docs/cloud/STATUS_GT3.md` on `claude/cloud-hub`: that you started, and when. The lead waits for it before starting the other sessions.
+2. Build the toolchain, then finish these, in this order: test_settlement_planner and test_region_pages rows still open in 1223_194009_worldgen; the 17 open rows of 1223_155637_one-playtest3_b (on 5ab9c11bf they stay valid, the coming playtest changes only rig, weapons' aim and one page of words); the open rows of 1223_182700_motion-swim and 1223_191548_creatures.
+3. New requests on `claude/prod-motion-shoulders`, `claude/prod-weapons-aim`, `claude/prod-ui-player-words` and `claude/pc-playtest3` go before all of that, whichever lane word they carry, until the other runners are back.
+4. Mark a RES file "final" only when nothing is to come. Exit 137 is the memory killer and no verdict.
