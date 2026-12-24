@@ -395,7 +395,9 @@ static func violations(plan: Dictionary, posts: Dictionary) -> Array[String]:
 		if not (String((posts.get("den", {}) as Dictionary).get("kind", "")) in DEN_KINDS):
 			v.append("DEN_ASKS_NOTHING")
 		return v
-	if (posts.price as Array).size() < mini(1, int((rules("price").get("count", {}) as Dictionary).get(size, 0))):
+	# (a place so small that its one side room is a riddle's has no other for a price: 2 of 475. Its prize is asked for already.)
+	var by_riddle: bool = (plan.get("mission", {}) as Dictionary).get("rewards", []).any(func(rw: Dictionary) -> bool: return SiteLive.guard_of(plan, "reward", String(rw.get("room", ""))) != "") and (_deal(plan).price as Array).is_empty()
+	if not by_riddle and (posts.price as Array).size() < mini(1, int((rules("price").get("count", {}) as Dictionary).get(size, 0))):
 		v.append("NO_PRICE")
 	for h_v: Variant in posts.held as Array:
 		var h: Dictionary = h_v
