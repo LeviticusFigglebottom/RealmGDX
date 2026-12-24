@@ -249,7 +249,7 @@ func _bury() -> void:
 	hold_still(false)
 	await stand(p + Vector3(-1.2, 0.0, 0.0))
 	var ew := EarthWays.of(lv)
-	var mine := lv.interact_candidates(lv.player_actor.global_position, Vector3.FORWARD).filter(func(t: Dictionary) -> bool: return String(t.get("part", "")) == "fallen") if lv.has_method(&"interact_candidates") else []
+	var mine := lv.interact_candidates().filter(func(t: Dictionary) -> bool: return String(t.get("part", "")) == "fallen")
 	if mine.is_empty():
 		mine = ew.interact_candidates(lv, lv.player_actor.global_position, Vector3.FORWARD).filter(func(t: Dictionary) -> bool: return String(t["part"]) == "fallen")
 	ok("BURY", "the key offers to see to him", mine.size() == 1 and String(mine[0]["words"]).contains(who), mine.is_empty(), str(mine.map(func(t: Dictionary) -> String: return String(t["words"]))))

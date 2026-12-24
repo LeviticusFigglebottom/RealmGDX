@@ -69,7 +69,7 @@ func _words() -> void:
 	var src := ""
 	for f: String in ["valley_hamlet", "valley_hamlet_people", "valley_hamlet_raid", "valley_hamlet_fire", "valley_hamlet_fallen", "valley_hamlet_stand"]:
 		src += FileAccess.get_file_as_string("res://scenes/valley/dg/%s.gd" % f)
-	var re := RegEx.create_from_string("word\\(\"([a-z0-9_]+)\"")
+	var re := RegEx.create_from_string("(EarthWays\\.)?\\bword\\(\"([a-z0-9_]+)\"")
 	var words: Dictionary = (ValleyHamlet.data()["words"] as Dictionary).duplicate()
 	if _plant == "WORDS":
 		words.erase("name_title")
@@ -77,7 +77,11 @@ func _words() -> void:
 	var n := 0
 	for m in re.search_all(src):
 		n += 1
-		var k := m.get_string(1)
+		var k := m.get_string(2)
+		if m.get_string(1) != "":                        # a line of the ways (data/ai/earth_ways.json), "" when it has none
+			if EarthWays.word(k) == "":
+				missing.append("ways:" + k)
+			continue
 		if not words.has(k) and not ["count_", "souls_", "safe_", "need_", "who_", "give_", "good_", "why_"].has(k):
 			missing.append(k)
 	for k2: String in ["count_0", "count_1", "count_2", "souls_0", "souls_1", "safe_0", "safe_1", "safe_2", "safe_3", "safe_4", "need_hearth", "need_homes", "need_food",
