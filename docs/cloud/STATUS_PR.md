@@ -2,6 +2,8 @@
 
 **2026-12-24 00:58 UTC: new session started (fresh account).** Carrying on from HANDOFF 23 Dec: `dark` and `wide` to be run and proved, on `cloud-pr-join5` (past + next5); then the gate, then the second blind reading.
 
+**2026-12-24 17:10 UTC: new session started (after the usage limit).** Going on with `claude/cloud-pr-six` b4aa142c7: newest next6 in, the lane's gate, one sha READY; then the second blind playing, DG's word about old_empire.
+
 ## 24 December, 02:45 UTC
 **One branch holds everything of this lane: `claude/cloud-pr-six` b4aa142c7** = past (kin, take over anyone, Free Cities) + `dark` + `wide` + `blind`, on Z's next6 2f63e23b4 (Z's word: it goes into next6). **Its new suites are green; NOT READY until the lane's gate has run** (asked of GT7, `gate/REQ_*_cloud-pr-six.md`).
 - **Green on it:** every script loads; `test_hungry_night` 13 of 13, `test_wide_country_down` 12 of 12, `test_any_sword` 10 of 10, `test_we_sight_journey` (WE's); `chronicle_ci` with goldens but for one gate (below); `data_tools_ci` first half (one generated document written anew), second half running.
