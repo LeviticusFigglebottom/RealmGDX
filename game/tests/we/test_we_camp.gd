@@ -1,0 +1,107 @@
+extends SceneTree
+## Cloud WE, ledger A115: the camp that moves with the season (CampRounds, docs/cloud/we/camp.md). Pure: a made-up steppe of hills and a
+## river, no world.
+##   CR1  a camp has two or three grounds: apart, clear of all other places, dry, off the road, even; the winter's lower than the summer's
+##   CR2  the same seed and land give the same; every season has exactly one ground
+##   CR3  in each season the camp stands on that one, under its own id, and the others are what it left, which name it
+##   CR4  the tracks, its people and a traveller name the way and the distance, and it is true
+##   CR5  worldgen's own grounds are taken as they are
+##   CR6  planted: a camp that stays the year round, a way told wrong: caught
+## godot --headless --path game --script res://tests/we/test_we_camp.gd
+
+var checks := 0
+var fails := 0
+
+
+class Steppe extends WildCountry.CountryTerrain:
+	func height(x: float, z: float) -> float:
+		return 30.0 + 9.0 * sin(x / 170.0) * cos(z / 210.0) + 4.0 * sin(z / 90.0 + 1.0)
+	func road_edge(x: float, z: float) -> float:
+		return absf(z - 40.0) - 2.0
+	func river_edge(x: float, _z: float) -> float:
+		return absf(x + 500.0) - 6.0
+	func building_clear(_x: float, _z: float) -> bool:
+		return true
+	func biome(_x: float, _z: float) -> String:
+		return "steppe"
+
+
+func _ok(id: String, ok: bool, what: String, detail: Variant = "") -> void:
+	checks += 1
+	fails += 0 if ok else 1
+	print("%s %s %s  [%s]" % ["PASS" if ok else "FAIL", id, what, str(detail).left(420)])
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _rows() -> Array:
+	return [WildCountry._row("nomad_camp", Vector3(300, 0, 420), "page"), WildCountry._row("kurgan", Vector3(620, 0, 400), "page"), WildCountry._row("tor", Vector3(40, 0, 700), "page")]
+
+
+func _moves(rows: Array) -> bool:
+	var at := {}
+	for se in CampRounds.SEASONS:
+		for r: Dictionary in CampRounds.as_of(rows, se):
+			if String(r["poi"]) == CampRounds.KIND:
+				at[r["pos"]] = true
+	return at.size() >= 2
+
+
+func _run() -> void:
+	var t := Steppe.new()
+	var wc := WildCountry.new(WildPlaces.new(WildPlaces.with_acts(WildPlaces.load_json(WildPlaces.DATA_REL), WildPlaces.load_json("surfacing/nature_acts.json"))))
+	var n_moving := 0
+	for s in 6:
+		var list := _rows()
+		CampRounds.plan(s + 1, t, wc, list)
+		var again := _rows()
+		CampRounds.plan(s + 1, t, wc, again)
+		var rs: Array = list[0]["rounds"]
+		n_moving += int(rs.size() >= 2)
+		var fine := rs.size() in [2, 3]
+		var named := {}
+		for i in rs.size():
+			var p: Vector3 = rs[i]["pos"]
+			for se: String in rs[i]["seasons"]:
+				named[se] = int(named.get(se, 0)) + 1
+			if i > 0:
+				fine = fine and wc.ground_ok(t, p.x, p.z) == "" and t.road_edge(p.x, p.z) >= 14.0 and WildCountry._apart(Vector2(p.x, p.z), CampRounds.ROOM_M, list)
+			for j in i:
+				fine = fine and Vector2(p.x, p.z).distance_to(Vector2((rs[j]["pos"] as Vector3).x, (rs[j]["pos"] as Vector3).z)) >= CampRounds.APART_M
+		_ok("CR1", fine, "seed %d: its grounds are apart, clear and dry" % (s + 1), rs)
+		if rs.size() == 3:
+			_ok("CR1", (rs[1]["pos"] as Vector3).y < (rs[2]["pos"] as Vector3).y, "seed %d: the winter's lies lower than the summer's" % (s + 1), [rs[1]["pos"], rs[2]["pos"]])
+		_ok("CR2", str(list) == str(again) and named.size() == 4 and named.values().all(func(k: int) -> bool: return k == 1), "seed %d: the same again, and one ground a season" % (s + 1), named)
+	_ok("CR1", n_moving == 6, "it moves in every one of them", n_moving)
+	var rows := _rows()
+	CampRounds.plan(1, t, wc, rows)
+	var id := String(rows[0]["id"])
+	for se in CampRounds.SEASONS:
+		var now := CampRounds.as_of(rows, se)
+		var here: Array = now.filter(func(r: Dictionary) -> bool: return String(r["poi"]) == CampRounds.KIND)
+		var left: Array = now.filter(func(r: Dictionary) -> bool: return String(r["poi"]) == CampRounds.OLD)
+		_ok("CR3", here.size() == 1 and String(here[0]["id"]) == id and left.size() == (rows[0]["rounds"] as Array).size() - 1 and left.all(func(r: Dictionary) -> bool: return String(r["camp"]) == id)
+			and now.size() == rows.size() + left.size(), "in %s it stands on one ground, and has left the others" % se, here[0]["pos"])
+	_ok("CR3", _moves(rows), "and not on the same all year")
+	var dirs: Array = WildPlaces.load_json(WildPlaces.DATA_REL)["words"]["dirs"]
+	var w := CampRounds.way(Vector3.ZERO, Vector3(300, 0, -300), dirs)
+	_ok("CR4", String(w["dir"]) == "north-east" and int(w["dist"]) == 400 and String(CampRounds.way(Vector3.ZERO, Vector3(0, 0, 200), dirs)["dir"]) == "south", "north is up the map", w)
+	var winter := CampRounds.as_of(rows, "winter")
+	var camp: Dictionary = winter.filter(func(r: Dictionary) -> bool: return String(r["poi"]) == CampRounds.KIND)[0]
+	var old: Dictionary = winter.filter(func(r: Dictionary) -> bool: return String(r["poi"]) == CampRounds.OLD)[0]
+	var said := CampRounds.tracks(old, camp, dirs)
+	var true_way := CampRounds.way(old["pos"], camp["pos"], dirs)
+	_ok("CR4", said.contains(String(true_way["dir"])) and said.contains(str(true_way["dist"])) and not said.contains("{"), "the tracks", said)
+	var nx := CampRounds.next(rows[0], "autumn", dirs)
+	_ok("CR4", nx.contains("winter") and not nx.contains("{") and not CampRounds.heard(Vector3.ZERO, camp, dirs).contains("{"), "its people, and a traveller", [nx, CampRounds.heard(Vector3.ZERO, camp, dirs)])
+	var given := [WildCountry._row("nomad_camp", Vector3(300, 0, 420), "page", {"ground": {"grounds": [{"pos": Vector2(1, 2), "y": 3.0, "season": ["spring", "summer"]}, {"pos": Vector2(500, 2), "y": 5.0, "season": ["autumn", "winter"]}]}})]
+	CampRounds.plan(1, t, wc, given)
+	_ok("CR5", (given[0]["rounds"][1]["pos"] as Vector3) == Vector3(500, 5, 2) and CampRounds.at_in(given[0], "winter") == 1 and CampRounds.at_in(given[0], "summer") == 0, "worldgen's own grounds", given[0]["rounds"])
+	var stays := _rows()
+	stays[0]["rounds"] = [{"pos": stays[0]["pos"], "seasons": CampRounds.SEASONS}]
+	var lie := CampRounds.tracks(camp, old, dirs)
+	_ok("CR6", not _moves(stays) and not lie.contains(" " + String(true_way["dir"]) + ","), "planted: one that never moves, and a way told backwards", lie)
+	print("WE CAMP: %d/%d passed" % [checks - fails, checks])
+	quit(1 if fails > 0 else 0)

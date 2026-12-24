@@ -11,7 +11,7 @@ extends RefCounted
 ## place's ground. PoiBodyStand sets it down in the world.
 
 const DIR := "surfacing/bodies/"
-const LANES: Array[String] = ["y", "sk", "w", "ct", "dg", "db", "cr"]
+const LANES: Array[String] = ["y", "sk", "w", "ct", "dg", "db", "cr", "we"]
 const S := PoiCanvas.S
 const FAR := 4                           # a far cell is this many voxels (0.5 m)
 const RELIEF := 17                       # the ground under a body is read at so many points a side
