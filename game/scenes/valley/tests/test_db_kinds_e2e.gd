@@ -134,7 +134,7 @@ func _run() -> void:
 	var packed := lv.interact_prompt()
 	var cell := 7
 	var had := gear.quick(cell).duplicate()
-	gear.set_quick(cell, {"item_id": bread.item_id})
+	gear.set_quick(cell, {"kind": "item", "item_id": bread.item_id})
 	var ready := lv.interact_prompt()
 	gear.set_quick(cell, {})
 	var again := lv.interact_prompt()
