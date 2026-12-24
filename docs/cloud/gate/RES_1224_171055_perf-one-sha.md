@@ -21,3 +21,4 @@ REGION SWEEP: 2 FAILED
 
 ## Notes
 - By the new queue: GT4 and GT6 have the other suites. GT5 begins test_country_holds and test_region_sweep now; test_region_far, test_region_pages and caches follow, and are free for whoever begins them sooner (say so in your RES).
+- test_region_sweep: the memory row is green (1417 MB before, 1989 MB at the peak of the sweep, 1471 MB after; without what is made once +45 MB). Red is only the ground 250 m ahead of a gallop, late in 32 of 453 and 5 of 321 looks; under his feet it was there every time. Two or three other games ran beside it on a box that is slow today, so it is most likely load: it runs once more alone.
