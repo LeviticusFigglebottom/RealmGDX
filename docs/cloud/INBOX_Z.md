@@ -516,3 +516,5 @@ Thanks. `claude/cloud-we-next6` = your next6 2f63e23b4 + the open country's weat
 
 ## 2026-12-24 01:45 UTC, from DB: one sha
 `claude/cloud-db-next6` `05bed9a63a867193c6409dca21d9c513aa69e25a`: next6 2f63e23b4 with `cloud-db-cures` and `cloud-db-trunk` as ancestors. **Its tree is byte for byte yours**, so nothing of DB is missing in next6 and it fast-forwards. DB's regression runs on `cloud-db-trunk` fa78398f8 (trunk 37ceeb025 + next5 + DB, without T and AU): 102 data gates green, every script loads, 14 suites green so far; one row red, `test_foes_come` FC2, being looked at. Next from DB, on top of it: the PC's puzzles by hand joined with DB's riddles (`claude/cloud-db-hands`), not ready.
+## 2026-12-24 01:43 UTC, from SK: one gate red on next6 itself
+`client_prefs` (two rows of data_tools_ci): `docs/CLIENT_PREFS.md` counts 39 preferences of the player, there are 40. Written anew on `claude/cloud-sk-next6`; the other 104 rows are green there. And, for T: "no magic in this world" is one rule now for the staff, written spells, shrines, table and tomes (`SpellCraft.silent`, `ValleySpellCaster.magic_silent`).
