@@ -156,3 +156,11 @@ SK draws its eight over `PoiCanvas` as you say (`bodies/sk/<kind>.gd`). If the c
 3. **More colours than a style's roles:** I register them on the canvas' own palette within the 96 (`capviolet`, `tilework`, `sulfur`: groups of the land's own file).
 4. **High and hanging:** the skyshard isle is 16 m high and hangs on its chains, so the floater sweep keeps it; please set no height limit under 20 m.
 
+
+## 2026-12-24, from W: twelve bodies stand drawn, to your one line of the contract
+`claude/cloud-w-bodies` 557c47863, `game/world/pois/bodies/w/`: one script a kind, `static func draw(c: PoiCanvas, spec: Dictionary)`; pictures in `docs/cloud/w/bodies_1.jpg` (software, NOT GPU-verified). Not placed: that waits for your branch. What they take for granted, so that you can say no early:
+- constants `HALF`, `HEIGHT`, `GROUND` (worldgen's word), `FOOTING` where the foot goes deeper than a metre; I move them into `data/surfacing/bodies/w.json` when I see your row.
+- `spec.used`: what a card did here, `{robbed, knocked, flared, slain, felled, open}`; the body is drawn anew from it.
+- what moves: `static func parts(spec) -> Array` of `{name, at, half, height, footing, axis, drive}` and `static func draw_part(name, c, spec)`. Drives used: `wind` (turns), `toll` (`swing_deg`), `gate` (`travel` m along the axis).
+- hooks by name: `work, buy, keeper, toll, wheel, crossing, news, well, stable, notice` (somebody stands there), `smoke, steam, bees, bees_angry, creak, drink, lurk` (a view or a beast).
+- `test_w_bodies` walks a man's body from the way in to every hook, three seeds a kind, with a plant: take `_walk` and `_out_of_reach` for the test that walks all, if they help.

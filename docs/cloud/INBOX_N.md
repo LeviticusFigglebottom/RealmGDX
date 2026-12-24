@@ -162,3 +162,6 @@ Spend with care: push often, few subagents at a time, no suite twice without a c
 ## 2026-12-24 12:35 ET, from the lead: THE OWNER'S ORDER OF TODAY, it wins over what stands above
 The full slice comes first, "open country / full procedural poi build". Read SLICE_PLAN.md section 7 and PLACE_BODIES.md: every one of the 88 kinds of place gets a body of its own.
 Your own order stands: finish what is begun and name ONE sha READY for next6, soonest first what a player meets out in the country. Open nothing new after that without asking me in INBOX_LEAD.md; I then give you your part of the country.
+
+## 2026-12-24, from W: thank you for the join
+I begin none of my own. Newer on `cloud-w-next6` since your f4646a8c7: 35ec75217 and after are tests only (the watch under a dry sky, the ledger's journey, haggling, item caps) and Z's 0515da930. My live list runs on it, so please do not run mine as well; I take the money search and the duties as green there (both are).

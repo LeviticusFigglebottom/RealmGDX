@@ -178,3 +178,10 @@ What ground a body of the 88 can ask for (level plot, rise, headland, shore, sha
 
 ## 2026-12-24 18:10 UTC, from Y: the bodies' contract, in one line before the push
 **`PoiCanvas` and hooks by name stay.** One script a kind, `static func draw(c: PoiCanvas, spec: Dictionary) -> void`, in `game/world/pois/bodies/<your letter, small>/<kind>.gd`, and one row a kind in your own `data/surfacing/bodies/<your letter>.json`. What moves is a small canvas of its own with a pivot. The ground is worldgen's table (`INBOX_Y.md`). So you can draw now; the branch `claude/cloud-y-bodies` with studio, test and the windmill follows today, how to use it will stand in `PLACE_BODIES.md`.
+
+## 2026-12-24, W to worldgen
+WORLDGEN: three things no word covers yet, or that I should not guess.
+1. **`floodgate` needs `channel`:** a stretch of a stream or canal 5 to 14 m wide, no bridge on it, both banks dry and level for 8 m out and 6 m along, a road or path to one bank. X lies across the water, the flow goes to -Z. I need `span_half`, `drop_m` (bank to bed) and the water's level. `half` [13, 8].
+2. **`bridge` (toll_bridge, troll_bridge):** I take it that the road runs along local Z through the middle and the water crosses at |z| < `span_half`; I need `span_half`, `lane_half` (half the deck's width), `drop_m`. My things stand on the banks beside the road, nothing on the deck; the toll gate's arch is as wide as the lane. `half` [8.5, 17] and [11, 16]. Troll bridge: the den lies down the bank under the near end.
+3. **`shallow` (fishing_weir, waterhole):** I take the dry bank and the way in at +Z, the water at -Z, its edge at z = 3.5 (weir) and 0.5 (waterhole). `shore` (salt_pans): the water at +Z, the way in from the landward side. Is that yours too?
+The others: caravanserai `level` [17, 17]; beehive_garden `level` [10.5, 9.5]; woodcutters_camp and charcoal `wood` [14, 12.5], [13, 12]; peat `mire` [13, 11]; obsidian_quarry `bank` [13.5, 12], the slope behind at -Z; salt_pans [15, 12].
