@@ -145,7 +145,7 @@ func _go(to: Vector2, level: float, over := OVER_M, most := MOST_S) -> Dictionar
 
 
 ## A player at the stick: he makes for `to`; when two seconds bring him no nearer he goes along what stops him, first to the side that
-## leads him on, then to the other, each time a little longer; and where he stands dry he lets go of the stick (a dyke is a metre or two
+## leads him on, then to the other, each time a little longer and until it no longer stands before him; and where he stands dry he lets go of the stick (a dyke is a metre or two
 ## wide: who walks on is in the water behind it). Seconds until he stands dry for good, MOST_S if never.
 func _steered(to: Vector2, level: float) -> float:
 	var best := INF
@@ -153,6 +153,7 @@ func _steered(to: Vector2, level: float) -> float:
 	var along := Vector2.ZERO
 	var left := 0
 	var turns := 0
+	var gone := 0
 	var dry := 0
 	var aloft := 0
 	var got := MOST_S
@@ -162,6 +163,9 @@ func _steered(to: Vector2, level: float) -> float:
 		var d := to + beyond - Vector2(_a.global_position.x, _a.global_position.z)
 		if left > 0:
 			left -= 1
+			gone += 1
+			if left == 0 and gone < 300 and _a.test_move(_a.global_transform.translated(Vector3.UP * 0.3), Vector3(d.x, 0.0, d.y).normalized() * 0.6):
+				left = 6                               # (it still stands before him: on along it, five seconds at most)
 			if left == 0:
 				best = INF
 				since = 0
@@ -177,6 +181,7 @@ func _steered(to: Vector2, level: float) -> float:
 					along = -along
 				turns += 1
 				left = 60 * turns
+				gone = 0
 		var way := d if left == 0 else along
 		_lv.player_ctrl.cam_yaw = atan2(-way.x, -way.y)
 		_lv.player_ctrl.cam_pitch = -0.09
