@@ -1316,7 +1316,8 @@ func _say_survey() -> void:
 	var seen := _inspector_box.find_child("SeenWords", true, false) as Label
 	if seen == null:
 		return
-	seen.text = _words("seen_little") if int(_chart["seen_pct"]) <= 1 else _words("seen").format({"pct": int(_chart["seen_pct"])})
+	var wide := _chart.has("finer")                     # the open country, or Belorgard's valley alone
+	seen.text = _words("seen_little" if wide else "seen_little_valley") if int(_chart["seen_pct"]) <= 1 else _words("seen" if wide else "seen_valley").format({"pct": int(_chart["seen_pct"])})
 	if int(_chart["hearsay"]) > 0:
 		seen.text += " " + _words("hearsay").format({"places": VoiceWords.count(int(_chart["hearsay"]), "place")})
 	if _chart.has("sight"):

@@ -644,6 +644,7 @@ func _scale_rect() -> Rect2:
 
 
 func _write(ci: CanvasItem, font: Font, at: Vector2, text: String, px: int, col: Color) -> void:
+	ci.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, maxi(10, roundi(px * 0.8)), Color(HALO, 0.5))      # paper about the letters: they lie on roofs and roads
 	ci.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, maxi(5, px / 3), HALO)
 	ci.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, col)
 
