@@ -4,6 +4,13 @@
 
 taken by GT6: suites test_place_bodies, test_place_bodies_walk, test_places_apart, test_place_bodies_stand parts 3 and 4, 22:44 UTC. **What is not named here is free.**
 
+**test_place_bodies, 637 of 644: as allowed,** red only in PB13 of DG's seven kinds (hillfort, battlefield, plague_pit, mausoleum_row, giant_grave, bog_body_site, cliff_dwellings). test_place_bodies_walk and test_places_apart are green.
+
+**test_place_bodies_stand part 3, 115 of 119;** no SCRIPT ERROR, never through the floor. `hillfort` BS4 is mended. Left:
+- `mausoleum_row` finds no place in this country (BS0): **not tried**;
+- `shepherd_hut` BS2 and BS3 twice, as on a205dee8: set down at (854, 554), he walks to (842, 556), (843, 546) and (841, 568) and gets no nearer than 25 m to the hut at (820, 541). All that starts beside the hut is green. So something in the land at x about 842 stops him on that side (the hut has a borrowed place in the Mushroom Halls; its own hollow there was reached in part 4). It says little against the hut; the way there wants one look.
+("You pay and stow the skin of clean water" in these rows is the last word of the place before, not the hut's.)
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_place_bodies | e9cb4dfe | **FAIL** rc=1 | 652 | 3.1 | 0 |
