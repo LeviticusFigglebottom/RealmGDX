@@ -97,10 +97,10 @@ static func _barricade(c: PoiCanvas, z: int) -> void:
 		B.rod(c, "timber", Vector3(x + 5, 0, z + 4), Vector3(x, 13, z - 4), 2)
 	B.rod(c, "timber", Vector3(-46, 7, z), Vector3(18, 7, z), 2)
 	B.wheel(c, "timber", -10, 7, z + 6, 7, "z")
-	B.box(c, "timber", 40, 0, z, 41, 22, z + 1)
-	B.box(c, "plank", 32, 14, z + 2, 49, 22, z + 2)
-	cross(c, 41, z + 3)
-	B.at(c, "look:sign", c.cx + 34, c.gy, c.cz + z + 10)
+	B.box(c, "timber", 74, 0, z, 75, 22, z + 1)
+	B.box(c, "plank", 66, 14, z + 2, 83, 22, z + 2)
+	cross(c, 75, z + 3)
+	B.at(c, "look:sign", c.cx + 74, c.gy, c.cz + z + 12)
 
 
 static func _cart(c: PoiCanvas, x: int, z: int, empty: bool, took: bool) -> void:
