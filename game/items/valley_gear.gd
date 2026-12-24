@@ -206,7 +206,10 @@ func press(cell: int) -> Dictionary:
 			if i >= 0:
 				host.call(&"action_select_spell", i)
 		"":
-			_say("Nothing on %d. Put something there from your pack." % cell)
+			if gear.spells().is_empty():
+				_say("Nothing on %d. Put something there from your pack." % cell)
+			else:
+				_say("Nothing on %d. Put a thing or a spell there from your pack; [@spell_radial] readies your next spell." % cell)
 	if not bool(last_press.get("ok", false)) and String(last_press.get("error", "")) != "":
 		_say(String(last_press["error"]))
 	sync(true, true)

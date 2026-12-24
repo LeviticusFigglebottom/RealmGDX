@@ -10,7 +10,7 @@ extends RefCounted
 ##   marks    id -> {id, kind (rumour | sign | book | place), pos [x, z], words (in the teller's words), source,
 ##            truth (what was meant: true | exaggerated | false | ""), state (rumoured | true | exaggerated | false |
 ##            faded | known), tick, resolved_tick}
-##   notes    the player's own notes [{id, pos, text, tick}]; pins: the player's own pins [{id, pos, label, tick}]
+##   notes    the player's own notes [{id, pos, text, tick, kind?}] (kind: the map page's marks); pins: the player's own pins [{id, pos, label, tick}]
 ##   dangers  key -> {pos, level 0..1, tick (when it was heard), words, source}; fading with DANGER_HALF_LIFE_TICKS
 ##
 ## Bounds (named): MARKS_MAX (resolved and faded marks go first), NOTES_MAX, PINS_MAX, DANGERS_MAX, ROADS_MAX.
@@ -141,6 +141,20 @@ func revealed_cells(s: int) -> int:
 	return int(slot(s)["revealed"]) if _slots.has(s) else 0
 
 
+## How many cells a reveal() of the same circle would add.
+func unseen(s: int, pos: Vector3, radius_m: float) -> int:
+	var fog: PackedByteArray = slot(s)["fog"]
+	var c0 := cell_of(pos.x - radius_m, pos.z - radius_m)
+	var c1 := cell_of(pos.x + radius_m, pos.z + radius_m)
+	var n := 0
+	for cz in range(maxi(0, c0.y), mini(GRID - 1, c1.y) + 1):
+		for cx in range(maxi(0, c0.x), mini(GRID - 1, c1.x) + 1):
+			var i := cz * GRID + cx
+			if (fog[i >> 3] >> (i & 7)) & 1 == 0 and Vector2(ORIGIN_M + (cx + 0.5) * CELL_M - pos.x, ORIGIN_M + (cz + 0.5) * CELL_M - pos.z).length() <= radius_m:
+				n += 1
+	return n
+
+
 # ------------------------------------------------------------------ roads
 
 ## A road becomes known (walked beats told, the class is kept). False when it was known already the same way.
@@ -237,8 +251,11 @@ func _cap_marks(marks: Dictionary) -> void:
 
 # ------------------------------------------------------------------ notes, pins, danger
 
-func note(s: int, pos: Vector3, text: String, tick := 0) -> int:
-	return _add_own(s, "notes", NOTES_MAX, {"pos": [roundi(pos.x), roundi(pos.z)], "text": text, "tick": tick})
+func note(s: int, pos: Vector3, text: String, tick := 0, kind := "") -> int:
+	var row := {"pos": [roundi(pos.x), roundi(pos.z)], "text": text, "tick": tick}
+	if kind != "":
+		row["kind"] = kind
+	return _add_own(s, "notes", NOTES_MAX, row)
 
 
 func pin(s: int, pos: Vector3, label: String, tick := 0) -> int:
@@ -458,6 +475,8 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 			var ed: Dictionary = e
 			var row := {"id": int(ed.get("id", 0)), "pos": [int(ed["pos"][0]), int(ed["pos"][1])], "tick": int(ed.get("tick", 0))}
 			row["text" if k == "notes" else "label"] = String(ed.get("text" if k == "notes" else "label", ""))
+			if k == "notes" and String(ed.get("kind", "")) != "":
+				row["kind"] = String(ed["kind"])
 			list.append(row)
 		own[k] = list
 	var dangers: Dictionary = {}

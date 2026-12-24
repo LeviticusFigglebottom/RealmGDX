@@ -404,8 +404,18 @@ func _scr(sid: StringName) -> Control:
 	return scr
 
 
-## P1 perf: the pages not opened yet are built behind play, a half page a step (the node, then the page in the
-## tree, bound and skinned) every PREBUILD_EVERY frames once PREBUILD_AFTER frames have passed, so that no first
+## The pages a player opens first, built while the loading card is still up (living_valley.gd, the end of its HUD).
+func build_first() -> void:
+	if planted_asleep:
+		return
+	for sid: StringName in PREBUILD_FIRST:
+		var t := Time.get_ticks_usec()
+		_scr(sid)
+		LoadTrace.add("hud.page_" + String(sid), t)
+
+
+## P1 perf: the other pages are built behind play, a half page a step (the node, then the page in the tree, bound and
+## skinned), one step every PREBUILD_EVERY_S once he has stood in the world for PREBUILD_AFTER_S, so that no first
 ## opening builds one. True when every page is built.
 func prebuild_step() -> bool:
 	for sid: StringName in PREBUILD_ORDER:
@@ -421,17 +431,26 @@ func prebuild_step() -> bool:
 		else:
 			_scr(sid)
 		return false
+	if not _book_ahead and _screens.has(&"journal"):
+		_book_ahead = true
+		journal_screen.get_chronicle_summary()          # the last piece: the book behind the journal's chronicle tab
+		return false
 	return true
 
 
-const PREBUILD_AFTER := 180
-const PREBUILD_EVERY := 4
+const PREBUILD_AFTER_S := 30.0
+const PREBUILD_EVERY_S := 2.0
+const PREBUILD_FIRST: Array[StringName] = [&"journal", &"inventory", &"map"]
+## Tests only (test_pages_ahead --planted): the builder sleeps, as it did while the window was closed.
+static var planted_asleep := false
 const PREBUILD_ORDER: Array[StringName] = [&"journal", &"inventory", &"map", &"character", &"market", &"chronicle",
 	&"companions", &"council", &"crime", &"crafting"]
 var prebuild_idle := true          # false: pages are built only when first used
 var page_build_ms := {}            # page -> ms its build took (and "<page>.node" for the prebuilt node)
 var _pre_made := {}                # page -> its node, made by prebuild_step and not in the tree yet
-var _pb_frames := 0
+var _pb_left := PREBUILD_AFTER_S   # seconds to the next step
+var _pb_done := false
+var _book_ahead := false
 
 
 ## Runs `call` on the page now if it is built, else when it is.
@@ -1370,15 +1389,18 @@ func _sync_visibility() -> void:
 	visible = _open
 	if _win != null:
 		_win.visible = _open
-	set_process(_open)
+	set_process(_open or (prebuild_idle and not _pb_done and not planted_asleep))      # closed, it still builds ahead
 
 
-func _process(_dt: float) -> void:
-	if prebuild_idle and _pb_frames >= 0:
-		_pb_frames += 1
-		if _pb_frames >= PREBUILD_AFTER and _pb_frames % PREBUILD_EVERY == 0 and prebuild_step():
-			_pb_frames = -1
+func _process(dt: float) -> void:
+	if prebuild_idle and not _pb_done and not planted_asleep:
+		_pb_left -= minf(dt, 0.1)          # the long frame of a load is not time in the world
+		if _pb_left <= 0.0:
+			_pb_left = PREBUILD_EVERY_S
+			_pb_done = prebuild_step()
 	if not _open:
+		if _pb_done or not prebuild_idle:
+			set_process(false)
 		return
 	if _tab_glyphs != UiKeyCapGlyphs.glyph_stamp():
 		_sync_tab_bar()   # pad <-> keys: the tab hint names the device in use

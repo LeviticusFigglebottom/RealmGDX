@@ -416,11 +416,9 @@ func _look_out(lv: Node, slot: int, pos: Vector3) -> void:
 	if is_nan(_town_y):
 		_town_y = _ground_y(lv, 0.0, 0.0)
 	var h := _ground_y(lv, pos.x, pos.z) - _town_y
-	var above := float(view.get("high_above_m", 10.0))
-	if h < above:
+	if h < float(view.get("high_above_m", 10.0)):
 		return
-	var r := minf(float(view.get("radius_max_m", 260.0)), float(view.get("radius_base_m", 90.0)) + (h - above) * float(view.get("radius_per_m", 6.0)))
-	r = lookout_m(lv, r)   # cloud SK: scouting.lookout_mult
+	var r := lookout_m(lv, view_m(h))   # cloud SK: scouting.lookout_mult
 	last_lookout_m = r
 	var cm := float(view.get("cell_m", 32.0))
 	var key := "%d:%d" % [floori(pos.x / cm), floori(pos.z / cm)]
@@ -431,6 +429,16 @@ func _look_out(lv: Node, slot: int, pos: Vector3) -> void:
 	(_views[slot] as Dictionary)[key] = true
 	if knowledge(lv).reveal(slot, pos, r) > 0:
 		ValleyFirstHour.tell(lv, String(view.get("toast", "")), "view")   # the map has it either way: paced
+
+
+## How far one sees who stops to look, `h` metres above the town's square (the map page's survey; a high place from high_above_m up).
+func view_m(h: float) -> float:
+	var view: Dictionary = _words("view")
+	var above := float(view.get("high_above_m", 10.0))
+	var base := float(view.get("radius_base_m", 90.0))
+	if h < above:
+		return lerpf(float(view.get("survey_m", 60.0)), base, clampf(h / above, 0.0, 1.0))
+	return minf(float(view.get("radius_max_m", 260.0)), base + (h - above) * float(view.get("radius_per_m", 6.0)))
 
 
 func _arrive(lv: Node, b: RumourBook, mk: MapKnowledge, slot: int, pos: Vector3) -> void:

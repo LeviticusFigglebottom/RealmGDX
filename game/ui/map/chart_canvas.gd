@@ -209,6 +209,8 @@ func _lay_out() -> Array[Dictionary]:
 		var pp := to_canvas(p["at"])
 		if sheet.has_point(pp):
 			want.append({"what": "pin", "at": pp, "h": 20.0 * k, "text": String(p.get("label", "")), "id": 0, "rank": -1 if String(p.get("kind", "")) == "waypoint" else 4})
+			if String(p.get("kind", "")) == "mark":
+				(want[-1] as Dictionary).merge({"what": "mark", "h": 16.0 * k, "sign": String(p.get("sign", ""))}, true)
 	for p: Dictionary in places:
 		var at := to_canvas(p["at"])
 		var off := not sheet_rect().has_point(p["at"])
@@ -228,6 +230,11 @@ func _lay_out() -> Array[Dictionary]:
 	for w: Dictionary in want:
 		var h := float(w["h"])
 		var at: Vector2 = w["at"]
+		if w["what"] == "mark":                       # set where he stands: above his arrow, and above another mark there
+			for o: Dictionary in out:
+				if o["what"] in ["hero", "goal", "mark"] and (o["mark"] as Rect2).intersects(Rect2(at - Vector2.ONE * h * 0.55, Vector2.ONE * h * 1.1)):
+					at.y = (o["mark"] as Rect2).position.y - h * 0.6
+			w["at"] = at
 		var tall: bool = w["what"] in ["goal", "pin"]
 		w["mark"] = Rect2(at - Vector2(h * 0.55, h * (1.12 if tall else 0.55)), Vector2(h * 1.1, h * (1.25 if tall else 1.1)))
 		if int(w["id"]) == selected_id and selected_id != 0 or bool(w.get("crisis", false)):
@@ -239,6 +246,8 @@ func _lay_out() -> Array[Dictionary]:
 	for w: Dictionary in out:
 		w["label"] = Rect2()
 	var named: Array[Dictionary] = out.duplicate()
+	var names: Array[Rect2] = []
+	var leads: Array[PackedVector2Array] = []
 	named.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _first(a) < _first(b))
 	for w: Dictionary in named:
 		if String(w["text"]) == "" or name_font == null:
@@ -251,18 +260,46 @@ func _lay_out() -> Array[Dictionary]:
 		var spots: Array[Vector2] = [Vector2(c.x - ts.x * 0.5, m.end.y + 1.0), Vector2(m.end.x + 4.0, c.y - ts.y * 0.5), Vector2(m.position.x - 4.0 - ts.x, c.y - ts.y * 0.5),
 				Vector2(c.x - ts.x * 0.5, m.position.y - ts.y - 1.0), Vector2(m.end.x + 2.0, m.end.y - 2.0), Vector2(m.position.x - ts.x - 2.0, m.end.y - 2.0),
 				Vector2(m.end.x + 2.0, m.position.y - ts.y), Vector2(m.position.x - ts.x - 2.0, m.position.y - ts.y)]
-		for k2: float in [16.0, 34.0, 56.0]:              # no room beside it: a little farther off
+		for k2: float in [16.0, 34.0, 56.0, 80.0, 110.0]:              # no room beside it: a little farther off
 			for q: Vector2 in [Vector2(0, 1), Vector2(0, -1), Vector2(1, 0), Vector2(-1, 0), Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
 				spots.append(c + q * (m.size * 0.5 + ts * 0.5 + Vector2.ONE * k2) - ts * 0.5)
 		if w["what"] == "off":
 			spots.push_front(Vector2(c.x - ts.x * 0.5, m.position.y - ts.y - 1.0))       # above: the road comes to it from below
+		var second := Rect2()                             # free, but a line would run through a name: only when nothing else is
 		for o: Vector2 in spots:
-			var r := Rect2(o, ts).grow_individual(2.0, 0.0, 2.0, 0.0)
-			if page.encloses(r) and not taken.any(func(q: Rect2) -> bool: return q.intersects(r)):
-				w["label"] = r
-				taken.append(r)
-				break
+			var r := Rect2(o, ts).grow_individual(5.0, 0.0, 5.0, 0.0)
+			if not page.encloses(r) or taken.any(func(q: Rect2) -> bool: return q.intersects(r)):
+				continue
+			var lead := lead_of({"mark": m, "label": r})
+			if leads.any(func(l: PackedVector2Array) -> bool: return struck(r, l)) or names.any(func(q: Rect2) -> bool: return struck(q, lead)):
+				second = second if second.has_area() else r
+				continue
+			w["label"] = r
+			break
+		if not (w["label"] as Rect2).has_area():
+			w["label"] = second
+		if (w["label"] as Rect2).has_area():
+			taken.append(w["label"])
+			names.append(w["label"])
+			leads.append(lead_of(w))
 	return out
+
+
+## Whether the line runs through the name in `r`.
+static func struck(r: Rect2, line: PackedVector2Array) -> bool:
+	if line.is_empty():
+		return false
+	return not Geometry2D.intersect_polyline_with_polygon(line, PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])).is_empty()
+
+
+## From a sign to its name when that stands farther off than beside it: [from, to], else [].
+static func lead_of(w: Dictionary) -> PackedVector2Array:
+	var l: Rect2 = w["label"]
+	var m: Rect2 = w["mark"]
+	if not l.has_area() or l.grow(11.0).intersects(m):
+		return PackedVector2Array()
+	var to := m.get_center().clamp(l.position + Vector2(4.0, 2.0), l.end - Vector2(4.0, 2.0))
+	return PackedVector2Array([m.get_center() + m.get_center().direction_to(to) * m.size.y * 0.5, to])
 
 
 static func _first(w: Dictionary) -> int:
@@ -378,6 +415,9 @@ func draw_sign(ci: CanvasItem, what: String, at: Vector2, h: float, w := {}) -> 
 			if q != null:
 				var fpx := _px(15.0, 13.0)
 				_write(ci, q, at + Vector2(-q.get_string_size("?", HORIZONTAL_ALIGNMENT_LEFT, -1, fpx).x * 0.5, fpx * 0.35), "?", fpx, Color(INK, 0.75))
+		"mark":
+			var kind := String(w.get("sign", ""))
+			GoalMark.place(ci, kind if GoalMark.SIGNS.has(kind) else "errand", at + Vector2(0, h * 0.42), h, Ground.colour("sign"))
 		"pin":
 			GoalMark.pin(ci, at, h, Ground.colour("sign"))
 		"goal":
@@ -414,6 +454,10 @@ func _draw_pen() -> void:
 		var l: Rect2 = w["label"]
 		if l.has_area():
 			var fpx := int(w["px"])
+			var lead := lead_of(w)
+			if not lead.is_empty():                   # the name found no room beside its sign: a fine line says whose it is
+				_pen.draw_line(lead[0], lead[1], Color(HALO, 0.9), 3.4, true)
+				_pen.draw_line(lead[0], lead[1], Color(INK, 0.85), 1.2, true)
 			_write(_pen, name_font, Vector2(l.position.x + 2.0, l.position.y + name_font.get_ascent(fpx)), String(w["text"]), fpx,
 				RUBRIC if w["what"] in ["town", "goal", "dungeon"] else INK)
 	_draw_rose()

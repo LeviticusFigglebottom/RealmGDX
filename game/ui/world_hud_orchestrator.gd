@@ -89,6 +89,7 @@ var manage_mouse_mode: bool = true
 var hide_calendar_in_modals: bool = false
 var show_ambient_calendar_hud: bool = false
 var route_open_map_to_atlas: bool = false
+var chart_says := Callable()              # what the drawn chart says of the ground underfoot (AtlasCompassOverlay.chart_says)
 var show_atlas_pill: bool = false
 var show_season_calendar_hud: bool = false
 var text_scale: float = 1.0
@@ -5310,6 +5311,7 @@ func open_atlas() -> Dictionary:
 		_syncing_modals = false
 
 	var ov := _ensure_atlas_overlay()
+	ov.chart_says = chart_says
 	ov.set_place_name(_last_place_name)
 	ov.refresh()
 	if _atlas_window != null and is_instance_valid(_atlas_window):

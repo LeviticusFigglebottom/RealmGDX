@@ -338,7 +338,8 @@ func is_goal_visible() -> bool:
 var _goal_on_card := false            # the guided road's card is open and says the same step
 
 
-## The goal is told once: while the card with the followed step is open the line steps aside.
+## The goal is told once: while the card with the followed step is open the line steps aside. And it rests while he fights
+## a dungeon's master, and below ground when the goal is not down there.
 func set_goal_on_card(on: bool) -> void:
 	if on != _goal_on_card:
 		_goal_on_card = on
@@ -1007,10 +1008,14 @@ func update_state(state: Dictionary) -> void:
 ## Action feedback line (save, rest, deed), bottom centre above the caption.
 ## Cloud Z: toasts shown, and toasts that replaced another before it had been up TOAST_READ_S (a line nobody could
 ## read: two systems speaking at once, as a night's rest and the morning's notices did; test_z_long_play LP5). A
-## toast that arrives while the last one is still unread is stacked above it (newest first, at most TOAST_STACK
-## lines) and the panel stays up for the longer of the two; nothing is erased unread.
+## toast that arrives while the last one is still unread is stacked above it (newest first, at most TOAST_STACK of them
+## and TOAST_LINES written lines: the oldest goes, whole; no notice is cut in its middle), and the panel stays up for
+## the longer of the two.
 const TOAST_READ_S := 1.0
 const TOAST_STACK := 3
+const TOAST_LINES := 5
+const TOAST_WIDE_DU := 520.0
+const TOAST_LETTERS_PER_S := 20.0      # a long notice stands as long as it takes to read
 ## Tests only (test_z_long_play LP7, the planted fault): true replaces an unread toast, as before cloud Z.
 static var planted_no_stack := false
 var toasts_shown := 0
@@ -1035,10 +1040,14 @@ func show_toast(msg: String, duration := 3.5) -> void:
 			toasts_stacked += 1
 			var lines := Array(_status_toast_lbl.text.split("\n"))
 			lines.push_front(text)
-			text = "\n".join(PackedStringArray(lines.slice(0, TOAST_STACK)))
+			lines = lines.slice(0, TOAST_STACK)
+			while lines.size() > 1 and _toast_rows("\n".join(PackedStringArray(lines))) > TOAST_LINES:
+				lines.pop_back()
+			text = "\n".join(PackedStringArray(lines))
 			duration = maxf(duration, _status_toast_timer)
 	elif unread and text != "" and _status_toast_lbl.text.split("\n").has(text):
 		return                                   # the same line again while it is still up
+	duration = maxf(duration, 1.0 + text.length() / TOAST_LETTERS_PER_S)
 	_toast_dur = duration
 	_status_toast_lbl.text = text
 	if shown_hook.is_valid() and msg.strip_edges() != "":
@@ -1047,9 +1056,19 @@ func show_toast(msg: String, duration := 3.5) -> void:
 	var font := _status_toast_lbl.get_theme_font(&"font")
 	var fs := _status_toast_lbl.get_theme_font_size(&"font_size")
 	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x if font != null else 320.0
-	_status_toast_lbl.custom_minimum_size = Vector2(clampf(ceilf(w) + 2.0, 80.0, 520.0), 0.0)
+	_status_toast_lbl.custom_minimum_size = Vector2(clampf(ceilf(w) + 2.0, 80.0, TOAST_WIDE_DU), 0.0)
 	_status_toast_timer = duration
 	_sync_ambient_visibility()
+
+
+## How many written lines `text` takes in the toast's widest panel.
+func _toast_rows(text: String) -> int:
+	var font := _status_toast_lbl.get_theme_font(&"font")
+	var fs := _status_toast_lbl.get_theme_font_size(&"font_size")
+	var n := 0
+	for one: String in text.split("\n"):
+		n += maxi(1, roundi(font.get_multiline_string_size(one, HORIZONTAL_ALIGNMENT_LEFT, TOAST_WIDE_DU, fs).y / font.get_height(fs)))
+	return n
 
 
 func tick_hud_effects(dt: float) -> void:
@@ -1517,8 +1536,9 @@ func _build_hud() -> void:
 	_target_poise_bar = _PoiseLine.new(300.0)
 	_target_poise_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	tv.add_child(_target_poise_bar)
-	_target_sub_lbl = _hud_label(14, _Art.FONT_BODY_ITALIC)
+	_target_sub_lbl = _hud_label(18, _Art.FONT_BODY, _Metrics.FLOOR_BODY)      # "Blocked": his only word on whether the arrow counted
 	_target_sub_lbl.name = "TargetNote"
+	_target_sub_lbl.set_meta(&"hud_font_full_scale", true)
 	_target_sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_target_sub_lbl.visible = false
 	tv.add_child(_target_sub_lbl)
@@ -1625,7 +1645,6 @@ func _build_hud() -> void:
 	_status_toast_lbl.set_meta(&"hud_font_full_scale", true)
 	_status_toast_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status_toast_lbl.custom_minimum_size = Vector2(320, 0)
-	_status_toast_lbl.max_lines_visible = 3
 	srow.add_child(_status_toast_lbl)
 
 	# 8b. The goal line, top left under the captions: the step the player is on (ValleyFirstHour)
@@ -1711,7 +1730,7 @@ func _apply_skins() -> void:
 	_target_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(30, 10, 30, 12)}))
 	_prompt_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(30, 9, 30, 9)}))
 	_status_toast_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(30, 9, 30, 9)}))
-	_goal_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(22, 7, 22, 7)}))
+	_goal_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/caption_pill", {modulate = wash_mod, content = Vector4(22, 7, 22, 8)}))      # its own quiet frame: over a house front the wash was part of the timbers
 	_compass_ribbon.apply(s, ink, gilt)
 	_goal_sign.gilt = gilt
 	_goal_sign.h = 19.0 * s

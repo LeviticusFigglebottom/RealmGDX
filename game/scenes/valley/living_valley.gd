@@ -1200,6 +1200,7 @@ func _mount_hud_and_pause() -> void:
 
 	hud.refresh(session, world, current_camera_label(), _in_dungeon)
 	LoadTrace.add("hud.spell_refresh", lt)
+	hud_orchestrator.screens_host.build_first()          # journal, pack and map stand ready before the card lifts
 
 
 func _bind_activity_stations() -> void:
@@ -1611,11 +1612,24 @@ func _fill_map_page() -> void:
 	if world == null or hud_orchestrator == null or hud_orchestrator.screens_host == null:
 		return
 	var host := hud_orchestrator.screens_host
+	hud_orchestrator.chart_says = _chart_says
 	var wpins := _map_world_pins()      # PLACES.md: the journey's pins and the waypoint (cloud U part 5: and the map's knowledge, region on or off)
 	host.with_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_world_pins(wpins), "pins")
 	ChartSource.Ground.of(world, "valley")
 	ChartSource.Ground.of(world, "country")      # null with the region off; its drawing begins now, long before he opens the page
 	host.with_screen(&"map", func(s: Control) -> void: _bind_chart(s as MapScreen), "chart")
+
+
+## What the atlas of the builders' console may say of the ground: the chart's words, the towns on its roads, a sea if there is one.
+func _chart_says() -> Dictionary:
+	if world == null or session == null:
+		return {}
+	var sites := _build_orchestrator_sites()
+	var towns: Array[String] = []
+	for s: Dictionary in sites:
+		if String(s["kind"]) == "settlement":
+			towns.append(String(s["name"]))
+	return {"where": MapScreen.where_of(ChartSource.read(self, local_slot, sites)), "towns": towns, "sea": ChartSource.has_sea(world)}
 
 
 ## The map page draws the ground he walks, himself on it, the goal and his pin (ui/map/chart_source.gd).
@@ -1626,7 +1640,9 @@ func _bind_chart(page: MapScreen) -> void:
 		page.set_zoom_mode(MapScreen.ZOOM_LOCAL)          # it opens on the ground about him; the whole valley is one press away
 		page.land_pinned.connect(func(slot: int, at: Vector2, label: String) -> void: ChartSource.set_pin(self, slot, at, label))
 		page.land_unpinned.connect(func(slot: int) -> void: ChartSource.clear_pin(self, slot))
-		page.atlas_asked.connect(action_open_atlas, CONNECT_DEFERRED)
+		page.land_surveyed.connect(func(slot: int) -> void: ChartSource.survey(self, slot))
+		page.land_marked.connect(func(slot: int, kind: String) -> void: ChartSource.set_mark(self, slot, kind))
+		page.land_unmarked.connect(func(slot: int, id: int) -> void: ChartSource.clear_mark(self, slot, id))
 
 
 ## Region on (PLACES.md): the local slot's map pins (world x, z in metres, as SettlementReasons lays them) and where

@@ -100,4 +100,10 @@ func _map(v: LivingValley) -> void:
 	host.map_screen.set_zoom_mode(MapScreen.ZOOM_WORLD)
 	await _seconds(0.5)
 	await _shoot("m2_map_whole_valley")
+	for b: String in ["SurveyButton", "Mark_shelter"]:
+		(host.map_screen.find_child(b, true, false) as Button).pressed.emit()
+		await _seconds(0.3)
+	host.map_screen.set_zoom_mode(MapScreen.ZOOM_LOCAL)
+	await _seconds(0.5)
+	await _shoot("m3_looked_about_and_marked")
 	host.close()
