@@ -16,9 +16,8 @@ var _mods := ""
 
 func _init() -> void:
 	line_id = "last_dry_peat"
-	want = ["take_it", "sit", "chairs", "share"]
-	avoid = ["no", "later", "story:leave", "close", "to_brewer", "to_old", "go_on", "hear"]
-	endings = ["shared"]
+	paths = {"share": {"want": ["take_it", "sit", "chairs", "share"], "avoid": ["no", "later", "story:leave", "close", "to_brewer", "to_old", "go_on", "hear"],
+		"endings": ["shared"]}}
 
 
 func world_check(p: Object, _run_v: Dictionary) -> Array:

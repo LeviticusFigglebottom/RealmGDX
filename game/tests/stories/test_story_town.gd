@@ -86,7 +86,7 @@ func _words(snap: Dictionary) -> void:
 	var n := 0
 	for theme: String in [ThemeData.DEFAULT_ID, "prehistoric"]:
 		ThemeData.set_active(theme)
-		StoryEngine.reload()
+		StoryEngine.forget()
 		for lid: String in StoryEngine.line_ids():
 			bad.append_array(StoryEngine.validate_line(StoryEngine.line(lid)))
 			for en: String in (StoryEngine.line(lid)["endings"] as Dictionary).keys():
@@ -105,7 +105,7 @@ func _words(snap: Dictionary) -> void:
 					if t.contains("{") or t.strip_edges() == "" or t.contains("  "):
 						bad.append("%s %s.%s: %s" % [theme, lid, en, t])
 	ThemeData.set_active(ThemeData.DEFAULT_ID)
-	StoryEngine.reload()
+	StoryEngine.forget()
 	_gate("ST1", bad.is_empty() and n >= 82, "%d endings (both themes): what the town says and what is left to see" % n, bad)
 	var no_town: Dictionary = StoryEngine.line("past").duplicate(true)
 	(no_town["endings"]["named"] as Dictionary).erase("town")
