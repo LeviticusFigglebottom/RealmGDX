@@ -354,6 +354,20 @@ func _country(vw: ValleyWorld, rg: RegionPager) -> void:
 		counts.append(m)
 	_ok(int(counts[0]) * 2 < int(counts[1]) and int(counts[1]) * 1.4 < int(counts[2]), "N5 density 0.35, 1, 1.75: %s plants on the same 32 m" % [counts])
 	_ok(cp.cell_plants("near", c0, f, false, 1.0) == cp.cell_plants("near", c0, f, false, 1.0), "N5 a cell twice is the same")
+	# N5b: home's own cells grow on a worker, as the game grows them: a node may not be asked there (24 Dec: a meta read on the worker
+	# failed for every cell and no grass came up at home; nothing without a display ever grows them).
+	var home_list: Array = []
+	for hx in 6:
+		for hz in 6:
+			home_list.append(["near", Vector2i(int(130.0 / GroundCarpet.CELL) + hx * 3, int(-150.0 / GroundCarpet.CELL) + hz * 3), vw.overworld.field, true])
+	vw.overworld.set_meta(&"grass_to", {Vector3(130.0, -150.0, 12.0): 2.2})
+	cp._grass_to = vw.overworld.get_meta(&"grass_to")
+	var by_worker: Array = []
+	WorkerThreadPool.wait_for_task_completion(WorkerThreadPool.add_task(cp._cells_job.bind(home_list, by_worker, 1.0)))
+	var by_main: Array = []
+	cp._cells_job(home_list, by_main, 1.0)
+	var grown := by_worker.filter(func(o: Variant) -> bool: return o is Dictionary and not (o as Dictionary).is_empty()).size()
+	_ok(grown > 4 and by_worker == by_main, "N5b home's grass comes up on a worker as on the main thread (%d of %d cells grown)" % [grown, home_list.size()])
 	_far_flowers(cp, f)
 	cp.free()
 
