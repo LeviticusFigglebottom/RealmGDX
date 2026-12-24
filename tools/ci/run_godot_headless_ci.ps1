@@ -1107,6 +1107,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_throwing"; Script = "res://combat/tests/test_throwing.gd" },
         @{ Name = "test_grand_tournament_integrated"; Script = "res://combat/tournaments/tests/test_grand_tournament_integrated.gd" },
         @{ Name = "test_country_biomes"; Script = "res://core/tests/test_country_biomes.gd" },
+        @{ Name = "test_lands_asked"; Script = "res://tests/country/test_lands_asked.gd" },
         @{ Name = "test_interact_pick"; Script = "res://core/tests/test_interact_pick.gd" },
         @{ Name = "test_royal_armoury_integrated"; Script = "res://crafting/armoury/tests/test_royal_armoury_integrated.gd" },
         @{ Name = "test_ceramics_majolica_integrated"; Script = "res://crafting/ceramics/tests/test_ceramics_majolica_integrated.gd" },

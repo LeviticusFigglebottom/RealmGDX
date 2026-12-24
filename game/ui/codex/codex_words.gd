@@ -47,6 +47,21 @@ const PLACED := {
 	"geothermal": "codex.page.where_the_ground_is_hot", "anomaly": "codex.page.where_nothing_is_as_it_should", "biome_native": "codex.page.in_one_kind_of_country_only", "settlement_edge": "codex.page.at_the_edge_of_a_town",
 	"outside_settlement": "codex.page.outside_the_walls", "high_or_hidden": "codex.page.high_up_or_well_hidden", "road_side": "codex.page.by_the_roadside", "low_flat": "codex.page.on_low_ground",
 	"river_road_crossing": "codex.page.where_a_road_crosses_a_river", "rise_near_fields": "codex.page.on_a_rise_by_the_fields", "glade_or_village_edge": "codex.page.in_a_glade_or_where_a_village",
+	"open_high_ground": "codex.page.placed.open_high_ground", "glade": "codex.page.placed.glade", "forest_core": "codex.page.placed.forest_core",
+	"cliff_with_river": "codex.page.placed.cliff_with_river", "meadow": "codex.page.placed.meadow", "high_ground": "codex.page.placed.high_ground",
+	"hilltop": "codex.page.placed.hilltop", "cliff_or_slope": "codex.page.placed.cliff_or_slope", "pasture": "codex.page.placed.pasture",
+	"cliff": "codex.page.placed.cliff", "headland": "codex.page.placed.headland", "cliff_base": "codex.page.placed.cliff_base",
+	"shore": "codex.page.placed.shore", "tidal_flat": "codex.page.placed.tidal_flat", "bog": "codex.page.placed.bog",
+	"steep_chalk_slope": "codex.page.placed.steep_chalk_slope", "moor_summit": "codex.page.placed.moor_summit", "permafrost": "codex.page.placed.permafrost",
+	"glacier": "codex.page.placed.glacier", "glacier_or_sea_ice": "codex.page.placed.glacier_or_sea_ice", "glacier_snout": "codex.page.placed.glacier_snout",
+	"canyon_wall": "codex.page.placed.canyon_wall", "canyon_or_coast": "codex.page.placed.canyon_or_coast", "canyon_floor": "codex.page.placed.canyon_floor",
+	"eroded_slope": "codex.page.placed.eroded_slope", "open_grassland": "codex.page.placed.open_grassland", "savanna_flat": "codex.page.placed.savanna_flat",
+	"dune_flat": "codex.page.placed.dune_flat", "volcanic": "codex.page.placed.volcanic", "volcanic_slope": "codex.page.placed.volcanic_slope",
+	"obsidian": "codex.page.placed.obsidian", "fungal_core": "codex.page.placed.fungal_core", "crystal": "codex.page.placed.crystal",
+	"karst": "codex.page.placed.karst", "wet_lowland": "codex.page.placed.wet_lowland", "jungle": "codex.page.placed.jungle",
+	"floodplain": "codex.page.placed.floodplain", "river_channel": "codex.page.placed.river_channel", "crossroads": "codex.page.placed.crossroads",
+	"churchyard_or_hill": "codex.page.placed.churchyard_or_hill", "necropolis": "codex.page.placed.necropolis", "harbour_mouth": "codex.page.placed.harbour_mouth",
+	"mountain_pass": "codex.page.placed.mountain_pass", "forest_or_taiga": "codex.page.placed.forest_or_taiga",
 	"deep_wild": "codex.page.deep_in_the_wild", "remote_high": "codex.page.high_up_and_far_from_any_road",
 }
 const CLEARED := {
@@ -314,15 +329,32 @@ static func _forge(out: Dictionary, meta: Dictionary) -> void:
 		[ScreenWords.w("codex.page.wants"), ScreenWords.w("codex.page.a_practised_smith") if skill < 50 else ScreenWords.w("codex.page.a_master_smith")]]
 
 
+## Up to four lands by the names their own pages have ("Laurel cloudwood", not "laurel forest"); of a double name the first.
+static func _lands(ids: Array) -> String:
+	var names := {}
+	var doc: Variant = DataRoot.load_json("biomes/_index.json")
+	for b: Variant in (doc as Dictionary).get("biomes", []) if doc is Dictionary else []:
+		names[String((b as Dictionary).get("id", ""))] = String((b as Dictionary).get("name", "")).get_slice(" & ", 0)
+	return listed(ids.map(func(id: Variant) -> String: return String(names.get(String(id), String(id)))))
+
+
+static func _told_places() -> Dictionary:
+	return WildPlaces.load_json(WildPlaces.DATA_REL).get("places", {})
+
+
 static func _place(out: Dictionary, meta: Dictionary) -> void:
 	var where := String(meta.get("placement", ""))
 	out["kind"] = ScreenWords.w("codex.page.dark_place") if bool(meta.get("dark", false)) else ScreenWords.w("codex.page.landmark")
 	out["under"] = ScreenWords.w(PLACED.get(where, ScreenWords.w("codex.page.in_the", {"low": low(where).replace(" or ", ScreenWords.w("codex.page.or_the"))})))
 	var why := {"threat": "danger", "lost_item": ScreenWords.w("codex.page.lost_things"), "caravan_missing": ScreenWords.w("codex.page.missing_carts"), "shortage": "want", "heresy": "heresy", "debt": "debts", "feud": "feuds", "missing_person": ScreenWords.w("codex.page.missing_people"), "succession": "heirs", "siege": "war", "plot_forming": "plots"}
+	# What a traveller is told there is what the book says (surfacing/wild_places.json); a mod's place has its own words.
+	var told := String((_told_places().get(String(meta.get("poi_id", "")), {}) as Dictionary).get("line", ""))
+	if told != "":
+		out["line"] = told
 	var talk: PackedStringArray = []
 	for s: Variant in (meta.get("situations", []) as Array):
 		talk.append(String(why.get(String(s), low(String(s)))))
-	out["facts"] = [[ScreenWords.w("codex.page.where"), String(out["under"])], [ScreenWords.w("codex.page.in_this_country"), listed(meta.get("biomes", []), 4) if not (meta.get("biomes", []) as Array).is_empty() else ScreenWords.w("codex.page.anywhere")]]
+	out["facts"] = [[ScreenWords.w("codex.page.where"), String(out["under"])], [ScreenWords.w("codex.page.in_this_country"), _lands(meta.get("biomes", [])) if not (meta.get("biomes", []) as Array).is_empty() else ScreenWords.w("codex.page.anywhere")]]
 	if not talk.is_empty():
 		out["facts"].append([ScreenWords.w("codex.page.people_speak_of"), words(", ".join(talk))])
 

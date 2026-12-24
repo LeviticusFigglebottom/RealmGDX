@@ -603,6 +603,11 @@ func _index_biomes(data_dir: String) -> Dictionary:
 				var sp_row: Dictionary = FaunaEcologySim.SPECIES_CATALOG.get(sp_id, {})
 				fauna_list.append(String(sp_row.get("display_name", _titleize_slug(sp_id))))
 
+		if fauna_list.is_empty() and raw_b.get("fauna") is Dictionary:      # the country's lands and a mod's say it themselves
+			for sort: String in ["game", "birds", "critters"]:
+				for sp: Variant in ((raw_b["fauna"] as Dictionary).get(sort, []) as Array).slice(0, 2):
+					fauna_list.append(_titleize_slug(String(sp)))
+
 		var features: Array[String] = []
 		var terr: Dictionary = raw_b.get("terrain", {}) if raw_b.get("terrain") is Dictionary else {}
 		if terr.get("features") is Array:

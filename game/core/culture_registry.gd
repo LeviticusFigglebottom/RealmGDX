@@ -326,9 +326,24 @@ static func told(preset: String, sets: Dictionary, schema := "") -> Dictionary:
 			var core_only: Variant = DataPacks.chronicle_value(kd, rules[k])
 			if RealmRng.canonical_json(core_only) != RealmRng.canonical_json(rules[k]):
 				out_sets[k] = RealmRng.canonical_json(core_only) if not (core_only is String) else String(core_only)
+			if k == "biomes.enabled" and core_only is Array and _asks_country_land(rules[k]) and not _enough_land(core_only):
+				out_sets[k] = "all"          # the walked land obeys the choice; the history goes on in lands it knows
 	if whole != "":
 		out_sets.erase("culture.enabled")          # the folder's schema says it, packs' peoples and all
 	return {"schema": whole if whole != "" else (schema if schema != "" else DataRoot.schema_path()), "sets": out_sets, "plan": p}
+
+
+## Whether a choice of lands names one that only the country has: the Chronicle's maps never hold those (region_registry.json).
+static func _asks_country_land(choice: Array) -> bool:
+	return (DataRoot.country_registry().get("add", []) as Array).any(func(e: Variant) -> bool: return e is Dictionary and choice.has(String((e as Dictionary).get("id", ""))))
+
+
+## Whether the Chronicle begins a history with these lands: its rules R06 (three to walk through) and R07 (one to live in).
+static func _enough_land(ids: Array) -> bool:
+	var hosts := _rows(DataRoot.load_core_json(LANDS), "biomes").filter(func(r: Dictionary) -> bool:
+		return ids.has(String(r["id"])) and not bool(r.get("overlay", false)) and String(r.get("layer", "surface")) == "surface")
+	return hosts.size() >= 3 and hosts.any(func(r: Dictionary) -> bool:
+		return float((DataRoot.load_core_json("biomes/%s.json" % String(r["id"])) as Dictionary).get("habitability", 0.0)) >= 0.5)
 
 
 static func _read(text: Variant) -> Variant:

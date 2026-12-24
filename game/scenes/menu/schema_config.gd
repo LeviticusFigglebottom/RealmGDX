@@ -1,6 +1,7 @@
 class_name M6SchemaConfig
 extends RefCounted
 
+const LandRows := preload("res://scenes/menu/land_rows.gd")
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const _JourneyKnobs := preload("res://core/journey_knobs.gd")
@@ -883,7 +884,7 @@ func run_forecast(seed := -1, preview_years := 0, extra_sets := {}) -> Dictionar
 	var created: bool = bool(ch.create_with(ppath, use_seed, String(tell["schema"]), tell["sets"]))
 	var err := String(ch.get_error())
 	var raw_report := String(ch.get_rule_report())
-	var parsed := parse_rule_report(raw_report)
+	var parsed := _with_country_lands(parse_rule_report(raw_report))
 
 	var preview := {}
 	if created and preview_years > 0:
@@ -938,7 +939,7 @@ func run_forecast(seed := -1, preview_years := 0, extra_sets := {}) -> Dictionar
 
 ## A rule report the forecast's own run brought (JourneyForecast), in run_forecast's form.
 func weighed(ok: bool, report: String) -> Dictionary:
-	var parsed := parse_rule_report(report)
+	var parsed := _with_country_lands(parse_rule_report(report))
 	var counts: Dictionary = parsed["counts"]
 	var exp_knobs := get_experimental_knobs()
 	var status := "rejected" if not ok else "adjusted" if int(counts["adjust"]) > 0 else "warnings" if int(counts["warn"]) > 0 or not exp_knobs.is_empty() else "healthy"
@@ -949,6 +950,14 @@ func weighed(ok: bool, report: String) -> Dictionary:
 
 func get_last_forecast() -> Dictionary:
 	return _last_forecast
+
+
+## The Chronicle counts the lands it knows; the country's own three it does not (DataRoot.country_registry), the walked land does.
+func _with_country_lands(parsed: Dictionary) -> Dictionary:
+	var der: Dictionary = parsed["derived"]
+	if DataRoot.country_on() and der.has("$biomes.enabled_surface_count"):
+		der["$biomes.enabled_surface_count"] = float(LandRows.count(get_value("biomes.enabled"), biomes_by_id))
+	return parsed
 
 
 static func parse_rule_report(raw: String) -> Dictionary:
@@ -1417,7 +1426,9 @@ func _create_knob_row(kd: Dictionary, compact: bool, ui_handle: Dictionary) -> D
 	var controls := {}
 	var state_box: Dictionary = ui_handle["state"]
 
-	match ktype:
+	if ktype == "biome_set" or (ktype == "weights" and kd.get("domain") is String and kd["domain"] == "biome_registry"):
+		controls["lands"] = LandRows.build(self, key, ktype, row_vb, ctrl_holder, func() -> void: refresh_ui(ui_handle, false))
+	match "lands" if controls.has("lands") else ktype:
 		"bool":
 			var cb := CheckBox.new()
 			cb.text = ScreenWords.w("new_game.on")
@@ -1552,7 +1563,7 @@ func _create_knob_row(kd: Dictionary, compact: bool, ui_handle: Dictionary) -> D
 			controls["min_spin"] = s_lo
 			controls["max_spin"] = s_hi
 
-		"weights", "biome_set", "seed":
+		"weights", "seed":
 			var le := LineEdit.new()
 			le.custom_minimum_size = Vector2(158, 24)
 			le.add_theme_font_size_override(&"font_size", 14)
@@ -1561,8 +1572,6 @@ func _create_knob_row(kd: Dictionary, compact: bool, ui_handle: Dictionary) -> D
 					return
 				if ktype == "seed":
 					set_knob(key, txt.strip_edges())
-				elif ktype == "biome_set" and txt.strip_edges() == "all":
-					set_knob(key, "all")
 				else:
 					var jp := JSON.new()
 					if jp.parse(txt) == OK:
@@ -1646,9 +1655,12 @@ func refresh_ui(ui_handle: Dictionary, do_forecast := false) -> void:
 			"seed":
 				(ctrls["line_edit"] as LineEdit).text = String(val)
 			"biome_set":
-				(ctrls["line_edit"] as LineEdit).text = "all" if (typeof(val) == TYPE_STRING and String(val) == "all") else JSON.stringify(val)
+				(ctrls["lands"]["sync"] as Callable).call(val)
 			"weights":
-				(ctrls["line_edit"] as LineEdit).text = JSON.stringify(val)
+				if ctrls.has("lands"):
+					(ctrls["lands"]["sync"] as Callable).call(val)
+				else:
+					(ctrls["line_edit"] as LineEdit).text = JSON.stringify(val)
 
 		var is_mod := _user_overrides.has(ks)
 		var is_exp := is_experimental(ks)
