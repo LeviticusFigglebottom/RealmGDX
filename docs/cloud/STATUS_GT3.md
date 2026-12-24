@@ -544,3 +544,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 21:59 UTC: GT3 takes of 1224_215813_weapons (04cdc90d): test_throw_clear test_throwing test_shot_as_drawn. Results in RES_1224_215813_weapons_gt3.md.
 - 2026-12-24 22:03 UTC: heartbeat (running: 1224_214316_weapons_gt3 test_lock_sight, 1224_215813_weapons_gt3 test_throw_clear, 1224_215813_weapons_gt3 test_throwing, 1224_213831_country-pt3_gt3 data_tools; 49 waiting)
 - 2026-12-24 22:06 UTC: GT3 takes of 1224_220525_perf-way4 (a56ef8ab): test_no_unseen_wall test_region_sites test_country_holds. Results in RES_1224_220525_perf-way4_gt3.md.
+- 2026-12-24 22:09 UTC: GT3 takes of 1224_220750_country-map (b29f773c): test_map_country test_map_wide test_map_truth test_map_old_save test_place_signs test_place_book test_map_knowledge test_valley_rumours. Results in RES_1224_220750_country-map_gt3.md.
