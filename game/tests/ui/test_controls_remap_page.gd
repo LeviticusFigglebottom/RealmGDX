@@ -21,9 +21,13 @@ extends SceneTree
 ##   R15 saved per slot: after B closes Settings a fresh binder reading the folder has slot 0's bindings; slot 1 has
 ##       the defaults; planted: a page that does not save is caught by the same probe
 ##   R16 the clash probe finds no clash in what the page made; planted: a capture that ignores the clash is caught
+##   R17 the footer line says what the row in focus is for, by arrows, d-pad and mouse alike, in a player's words; what
+##       the page has just done stays until he goes on; the page above never moves for it; no hover text is left
+##   R18 at every text size the buttons of a column begin at the same place; planted: the old fixed gap is found
 ## Headless: godot --headless --path game --script res://tests/ui/test_controls_remap_page.gd   (exit = failures)
 
 const MainMenuT := preload("res://scenes/menu/main_menu.gd")
+const Scan := preload("res://tests/ui/player_text_scan.gd")
 const Common := preload("res://tests/ui/controls_remap_common.gd")
 
 var u: Common
@@ -61,6 +65,8 @@ func _run() -> void:
 		_finish()
 		return
 	await _r1_rows()
+	await _r17_footer()
+	await _r18_columns()
 	await _r2_to_r6_keys()
 	await _r7_clash()
 	await _r8_mouse()
@@ -412,3 +418,102 @@ func _r16_probe() -> void:
 	u.ok(not found.is_empty() and ", ".join(found).find("jump") >= 0 and ", ".join(found).find("sit") >= 0,
 		"R16 planted: a capture that ignores the clash is caught (%s)" % ", ".join(found))
 	ib.reset_slot(0)
+
+
+func _footer() -> String:
+	return (sw.find_child("SettingsStatus", true, false) as Label).text
+
+
+func _r17_footer() -> void:
+	var bad: Array[String] = []
+	var told := 0
+	for aid: String in page.call(&"row_ids"):
+		var t := String(page.call(&"sentence_of", aid))
+		told += int(t != "")
+		if t.contains("[missing") or Scan.bad_word(t) != "":
+			bad.append(aid)
+	u.ok(told > 50 and bad.is_empty(), "R17 the sentences are in a player's words (%d; %s)" % [told, ", ".join(bad)])
+	u.ok(Scan.bad_word(String((ib.actions_by_id["crouch"] as Dictionary)["doc"])) != "", "R17 planted: the builders' note of the same action is caught")
+	var hover: Array[String] = []
+	for c: Node in page.find_children("*", "Control", true, false):
+		if (c as Control).tooltip_text != "":
+			hover.append(String(c.name))
+	u.ok(hover.is_empty(), "R17 nothing is said by hover alone (%s)" % ", ".join(hover.slice(0, 5)))
+	var plain := _footer()
+	var scroll_h := ((sw.find_child("SettingsPage_controls", true, false)) as Control).size.y
+	await u.walk_to(page.call(&"key_button", "jump"))
+	await u.frames(2)
+	u.ok(_footer() == page.call(&"sentence_of", "jump") and _footer() != plain, "R17 arrows: %s" % _footer())
+	await u.pad(JOY_BUTTON_DPAD_DOWN)
+	await u.frames(2)
+	u.ok(_footer() == page.call(&"sentence_of", "sit"), "R17 the d-pad: %s" % _footer())
+	var lbl := page.find_child("ControlsRow_dodge", true, false).get_node("ActionName") as Control
+	var box := sw.find_child("SettingsPage_controls", true, false) as ScrollContainer
+	box.ensure_control_visible(lbl)
+	await u.frames(3)
+	root.notification(Node.NOTIFICATION_VP_MOUSE_ENTER)
+	for k in 2:
+		var mm := InputEventMouseMotion.new()
+		mm.position = lbl.get_global_rect().position + Vector2(20 + k * 3, 10)
+		mm.global_position = mm.position
+		mm.relative = Vector2(3, 0)
+		root.push_input(mm, true)
+		await u.frames(2)
+	u.ok(_footer() == page.call(&"sentence_of", "dodge"), "R17 the mouse: %s (on %s; the name at %s, the page %s, the window %s)" % [_footer(), root.gui_get_hovered_control(), lbl.get_global_rect(), box.get_global_rect(), root.get_visible_rect()])
+	await u.walk_to(page.call(&"key_button", "move_back"))
+	await u.frames(2)
+	u.ok(_footer() == plain, "R17 a name that says it all leaves the footer's own line (%s)" % _footer())
+	await _capture_by_keys("sit")
+	await u.tap("KEY_HOME")
+	await u.frames(4)
+	var said := String(page.get(&"last_message"))
+	u.ok(said.contains("Home") and _footer() == said, "R17 what he has just done stays (%s)" % _footer())
+	await u.tap("KEY_UP")
+	await u.frames(2)
+	u.ok(_footer() != said, "R17 and goes when he goes on (%s)" % _footer())
+	ib.reset_slot(0)
+	page.call(&"refresh")
+	var status := sw.find_child("SettingsStatus", true, false) as Label
+	for size: float in [1.0, 1.5, 1.75]:
+		sw.call(&"set_text_scale", size)
+		await u.frames(4)
+		var h0 := box.size.y
+		status.text = String(page.call(&"longest_line"))
+		await u.frames(3)
+		u.ok(is_equal_approx(box.size.y, h0) and status.get_visible_line_count() == status.get_line_count(),
+			"R17 text %.2f: the longest line is whole and the page above does not move (%d lines, %.0f and %.0f)" % [size, status.get_line_count(), h0, box.size.y])
+	sw.call(&"set_text_scale", 1.0)
+	await u.frames(3)
+	u.ok(is_equal_approx(box.size.y, scroll_h), "R17 back at text 1.0 the page has its height again")
+
+
+## Column -> how many different places its buttons begin at, over the rows whose buttons stand on the name's line.
+func _places() -> Dictionary:
+	var out := {}
+	for col: String in ["Key_", "Pad_", "HoldToggle_", "Reset_"]:
+		var xs := {}
+		for aid: String in page.call(&"row_ids"):
+			var row := page.find_child("ControlsRow_" + aid, true, false)
+			var b := row.get_node_or_null(col + aid) as Control
+			if b != null and is_zero_approx(b.position.y):
+				if not xs.has(roundi(b.position.x)):
+					print("    %s%s at %d, %d wide, wants %d; %s; page %d" % [col, aid, b.position.x, b.size.x, b.get_minimum_size().x, (b as Button).text, page.size.x])
+				xs[roundi(b.position.x)] = true
+		out[col] = xs.size()
+	return out
+
+
+func _r18_columns() -> void:
+	for size: float in [1.0, 1.5]:
+		sw.call(&"set_text_scale", size)
+		await u.frames(5)
+		var p := _places()
+		u.ok(p.values().all(func(n: int) -> bool: return n == 1), "R18 text %.1f: each column begins at one place (%s)" % [size, p])
+	for g: Dictionary in (page.get(&"_rows") as Dictionary).values():
+		if g.has("gap"):
+			(g["gap"] as Control).custom_minimum_size.x = 60.0
+	await u.frames(3)
+	var p := _places()
+	u.ok(int(p["Key_"]) > 1, "R18 planted: a gap of another width is found (%s)" % p)
+	sw.call(&"set_text_scale", 1.0)
+	await u.frames(4)

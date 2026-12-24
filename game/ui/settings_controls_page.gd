@@ -21,6 +21,8 @@ extends VBoxContainer
 ##     View + Start for quick save); Esc cancels; other keys are ignored;
 ##   - both: CAPTURE_TIMEOUT_S with nothing pressed cancels; closing Settings cancels.
 ## A clash or confirm prompt answers ui_cancel / menu_back (Esc, B) as Cancel.
+## The window's footer line says what the thing in focus or under the mouse is for (`_tells`), so that a player with a
+## controller reads it too and it grows with the text size. What the page has just done stays there until he goes on.
 ## Every change goes into the InputMap at once (InputBinder applies the active slot) and is written to
 ## user://bindings_<slot>.cfg when `persist` is on. Hold/Toggle goes through the window's pref writer (input.toggle_*).
 
@@ -66,6 +68,9 @@ var _prompt_ctx: Dictionary = {}
 var _prompt_return: Control = null
 var _top: HBoxContainer = null
 var last_message := ""
+## (text: String) -> void: the footer line while the player looks round the page ("" = its own line).
+var say := Callable()
+var _told: Control = null             # what the footer line speaks of; a message about it is not talked over
 
 
 func _init() -> void:
@@ -75,7 +80,8 @@ func _init() -> void:
 	visibility_changed.connect(func() -> void:
 		if not is_visible_in_tree():
 			cancel_capture("")
-			_close_prompt())
+			_close_prompt()
+			_told = null)
 
 
 ## opts: persist (bool, default true), prefs (ClientPrefsStore), write_pref (Callable), set_status (Callable).
@@ -86,6 +92,7 @@ func setup(p_binder: InputBinder, p_slot: int, opts: Dictionary = {}) -> void:
 	prefs = opts.get("prefs", null) as ClientPrefsStore
 	write_pref = opts.get("write_pref", Callable())
 	set_status = opts.get("set_status", Callable())
+	say = opts.get("say", Callable())
 	_build()
 
 
@@ -137,6 +144,7 @@ func _build() -> void:
 		remove_child(ch)
 		ch.queue_free()
 	_rows.clear()
+	_told = null
 	if _timer == null:
 		_timer = Timer.new()
 		_timer.name = "CaptureTimer"
@@ -159,11 +167,12 @@ func _build() -> void:
 		if pre.is_empty():
 			continue
 		var pb := _button("ControlsPreset_" + pid, String(pre.get("label", pid.capitalize())), 0.0)
-		pb.tooltip_text = String(pre.get("doc", ""))
+		_tells(pb, func() -> String: return String(pre.get("doc", "")))
 		pb.pressed.connect(_ask_preset.bind(pid, pb))
 		_top.add_child(pb)
 	var ra := _button("ControlsResetAll", "Reset All", 0.0)
 	ra.pressed.connect(_ask_reset_all.bind(ra))
+	_tells(ra, func() -> String: return "Puts every key and button back as it was at first.")
 	_top.add_child(ra)
 	_build_prompt()
 
@@ -229,10 +238,8 @@ func _build_row(a: Dictionary) -> void:
 	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lbl.custom_minimum_size = Vector2(180, 0)
 	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	# The action's `doc` is for those who build the game; the player reads the string table's sentence, or nothing.
-	var tip := "controls.tip." + aid
-	var words := UiPanelModel.shared_strings()
-	lbl.tooltip_text = words.tr_key(tip) if words.has_key(tip) else ""
+	var about := func() -> String: return sentence_of(aid)
+	_tells(lbl, about)
 	lbl.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(lbl)
 	var rec := {"row": row}
@@ -254,14 +261,16 @@ func _build_row(a: Dictionary) -> void:
 	var kb := _button("Key_" + aid, "", 200.0)
 	kb.pressed.connect(_begin_capture.bind(aid, "keys", kb))
 	row.add_child(kb)
+	_tells(kb, about)
 	var pb := _button("Pad_" + aid, "", 210.0)   # the widest binding, so that the columns stand in line
 	pb.pressed.connect(_begin_capture.bind(aid, "pad", pb))
 	row.add_child(pb)
+	_tells(pb, about)
 	rec["key"] = kb
 	rec["pad"] = pb
 	if _can_toggle(aid):
 		var mb := _button("HoldToggle_" + aid, "", 100.0)
-		mb.tooltip_text = "Hold: active while held. Toggle: press once to start, again to stop."
+		_tells(mb, func() -> String: return "Hold: active while held. Toggle: press once to start, again to stop.")
 		mb.pressed.connect(_flip_mode.bind(aid))
 		row.add_child(mb)
 		rec["mode"] = mb
@@ -270,11 +279,76 @@ func _build_row(a: Dictionary) -> void:
 		gap.custom_minimum_size = Vector2(100, 0)
 		gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(gap)
+		rec["gap"] = gap
 	var rb := _button("Reset_" + aid, "Default", 90.0)
 	rb.pressed.connect(_reset_row.bind(aid))
 	row.add_child(rb)
+	_tells(rb, func() -> String: return "Already as at first." if binder.is_default_binding(slot, aid) else "Back to the first binding.")
 	rec["reset"] = rb
 	_rows[aid] = rec
+
+
+## The sentence of an action, for the player; "" where its name says it all. (Its `doc` is for those who build the game.)
+static func sentence_of(aid: String) -> String:
+	var words := UiPanelModel.shared_strings()
+	return words.tr_key("controls.tip." + aid) if words.has_key("controls.tip." + aid) else ""
+
+
+## The longest line the footer may be asked for: the window keeps room for it, so the page does not jump.
+func longest_line() -> String:
+	var out := ""
+	for aid: String in _rows:
+		var t := sentence_of(aid)
+		out = t if t.length() > out.length() else out
+	for pid: String in InputBinder.preset_ids():
+		var d := String(InputBinder.load_preset(pid).get("doc", ""))
+		out = d if d.length() > out.length() else out
+	return out
+
+
+## `c` in focus or under the mouse: the footer line is what `words` returns.
+func _tells(c: Control, words: Callable) -> void:
+	var tell := func() -> void:
+		if c == _told or is_capturing() or is_prompt_open():
+			return
+		_told = c
+		if say.is_valid():
+			say.call(words.call())
+	c.focus_entered.connect(tell)
+	c.mouse_entered.connect(tell)
+
+
+## One width for each column, whatever the text size, so that the buttons stand in line from row to row; if that leaves
+## the names no room the keys' column gives way first, and only a longer binding stands out of the line.
+func _even_columns() -> void:
+	if not is_inside_tree() or is_capturing() or _rows.is_empty():
+		return
+	var w := {"key": 200.0, "pad": 210.0, "mode": 100.0, "reset": 90.0}
+	for rec: Dictionary in _rows.values():
+		for k: String in w:
+			var b := rec.get(k) as Button
+			if b == null:
+				continue
+			w[k] = maxf(float(w[k]), b.get_minimum_size().x)
+			if k == "mode":                                # room for either word
+				var now := b.text
+				b.text = "Hold" if now == "Toggle" else "Toggle"
+				w[k] = maxf(float(w[k]), b.get_minimum_size().x)
+				b.text = now
+	var over := 180.0 + 40.0 + float(w["key"]) + float(w["pad"]) + float(w["mode"]) + float(w["reset"]) - size.x
+	if over > 0.0:
+		w["key"] = maxf(minf(200.0, float(w["key"])), float(w["key"]) - over)
+	for rec: Dictionary in _rows.values():
+		for k: String in w:
+			if rec.has(k):
+				(rec[k] as Control).custom_minimum_size.x = float(w[k])
+		if rec.has("gap"):
+			(rec["gap"] as Control).custom_minimum_size.x = float(w["mode"])
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_THEME_CHANGED or what == NOTIFICATION_RESIZED:
+		_even_columns.call_deferred()
 
 
 ## Up and down go to the same column of the next remappable row (locked rows and headings are passed over), and the
@@ -359,7 +433,7 @@ func refresh() -> void:
 			(rec["pad"] as Button).text = _token_label(str(eff["gamepad"])) if eff["gamepad"] != null else "Unbound"
 		if rec.has("mode"):
 			(rec["mode"] as Button).text = "Toggle" if binder.is_toggle_mode(slot, aid) else "Hold"
-		(rec["reset"] as Button).tooltip_text = "Already as at first." if binder.is_default_binding(slot, aid) else "Back to the first binding."
+	_even_columns.call_deferred()
 
 
 static func _keys_text(eff: Dictionary) -> String:
@@ -402,6 +476,7 @@ func _label_of(aid: String) -> String:
 
 func _status(text: String) -> void:
 	last_message = text
+	_told = get_viewport().gui_get_focus_owner() if is_inside_tree() else null      # it stays until he goes on
 	if set_status.is_valid():
 		set_status.call(text)
 
