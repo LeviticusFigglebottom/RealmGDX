@@ -1085,6 +1085,8 @@ func _sell_ledger_item(slot: int, led: ItemLedger, item_id: int, args: Dictionar
 	var stolen := (it.owner_of_record > 0 and it.holder_id > 0 and it.owner_of_record != it.holder_id) or bool(it.craft_spec.get("stolen", false))
 	if stolen and not allow_fence:
 		return {"ok": false, "error": "stolen_item_requires_fence", "item_id": item_id}
+	if it.craft_spec.has(ItemTrade.MARK_KEY):      # lane N: let go cheap to be used (a warden's bow), not to be sold on
+		return {"ok": false, "error": "marked_not_for_sale", "item_id": item_id}
 	# Cloud W craft: an honest sale of a kind one of the town's craft buyers takes (smith, innkeeper, wise-woman) goes to
 	# that buyer by the same bounded rules as the walked stations (town price band, glut, sales a day, the buyer's purse),
 	# so the Crafting page is no unbounded way round them.

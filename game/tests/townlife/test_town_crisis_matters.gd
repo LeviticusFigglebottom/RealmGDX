@@ -7,8 +7,9 @@ extends "res://tests/townlife/test_town_three_days.gd"
 ##   this file                      the burnt row: fire, in the quiet town. THE TEST LIGHTS IT, with the Chronicle's own
 ##                                  debug_ignite: no player command burns a town at a given hour. From there on it is the
 ##                                  Chronicle's fire and the Chronicle's rebuilding.
-##   test_town_crisis_unrest.gd     the torn notice: unrest. Nobody writes it in: the Chronicle has it there on the day the
-##                                  journey begins. That town has no inn: the stranger sleeps at Belorgard's and walks out.
+##   test_town_crisis_unrest.gd     the Chronicle's own: nobody writes it in, it is there on the day the journey begins
+##                                  (the name on the roll: war; the torn notice, unrest, on the older worlds). The stranger
+##                                  sleeps at Belorgard's and walks out.
 ##   test_town_crisis_over.gd       the fire's matter again, saved and loaded in the middle, its crisis over before its time
 ## Time passes by the inn's bed. The Chronicle is advanced directly twice and nowhere else: hour by hour after the fire is
 ## lit until the town has it (at most six), and in CM8 day by day until the town is built up again.
@@ -26,6 +27,10 @@ extends "res://tests/townlife/test_town_three_days.gd"
 ##        nothing, and the matter ends there
 ##
 ## Run: godot --headless --path game --script res://tests/townlife/test_town_crisis_matters.gd   (full profile; keep 5 GB free)
+
+## The Shattered Provinces open on a war of his own realm now (cloud PR), so on most seeds every town near him has it. Of seeds 1 to 9
+## (probe_crises.gd, days=0) this one has a town at war beside a calm one with an inn; 5, which it was, has war in all three.
+const CRISIS_SEED := 6
 
 var part := "fire"        # "fire", "unrest" or "over": the two files that extend this one set it
 
@@ -149,7 +154,7 @@ func _said_of(b: Dictionary) -> Array:
 
 func _run() -> void:
 	D = TD.new(self, "town_crisis_matters")
-	var j: Dictionary = await D.boot("", SEED, {"preset": "shattered_provinces"}.merged(TD.COUNTRY))
+	var j: Dictionary = await D.boot("", CRISIS_SEED, {"preset": "shattered_provinces"}.merged(TD.COUNTRY))
 	v = D.v
 	var quiet: Dictionary = {}
 	var hard: Dictionary = {}

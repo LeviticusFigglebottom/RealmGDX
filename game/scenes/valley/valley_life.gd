@@ -20,6 +20,8 @@ const KIND := "life"
 
 var _providers: Dictionary = {}   # name -> Object
 var _order: Array[String] = []
+var _passing_text := ""
+var quiet := RoadQuiet.new()      # cloud Y (G137): the road's everyday life does not ask at every step
 
 
 static func of(lv: Node) -> ValleyLife:
@@ -36,6 +38,7 @@ static func of(lv: Node) -> ValleyLife:
 ## One line per B2 part. Keep this list sorted by name.
 func register_all(_lv: Node) -> void:
 	add_provider("companions", ValleyCompanionLife.new())  # B2 part 3: recruit, follow, opinions, camp, gear
+	add_provider("entering", PlaceTroubles.new())  # cloud Y (G128): what is wrong in a town, found on coming into it (game/world/wild/entering)
 	add_provider("factions", ValleyFactionHall.new())  # the realm's hall: join, rank, council, members' door
 	add_provider("home_visits", HomeVisits.new())  # cloud CT, P50: the ordinary homes, knocked at and walked into (game/world/townlife/home_visits.gd)
 	add_provider("horses", ValleyHorseDealings.new())  # cloud WE: other people's horses, his own stolen, saddlebags (scenes/valley/we)
@@ -89,7 +92,7 @@ func candidates(lv: Node, pos: Vector3, fwd: Vector3) -> Array:
 				d["kind"] = KIND
 				d["provider"] = n
 				out.append(d)
-	return out
+	return quiet.filter(out, pos)
 
 
 func prompt(lv: Node, t: Dictionary) -> String:
@@ -114,7 +117,27 @@ func loaded(lv: Node) -> void:
 			p.call(&"on_loaded", lv)
 
 
+## Whether the words on the screen are a passer-by's or a beast's (they stand there a moment longer than the offer).
+func _passing(lv: Node, text: String) -> bool:
+	for c: Dictionary in quiet.offered:
+		if _passing_text != text and prompt(lv, c) == text:
+			_passing_text = text
+	return _passing_text == text
+
+
 func tick(lv: Node, dt: float) -> void:
+	var a := lv.get(&"player_actor") as Node3D
+	if a != null and is_instance_valid(a):
+		quiet.tick(a.global_position, dt)
+		var ms := WildEncounters.town_edges_m(lv, a.global_position)
+		var wild := provider("wild") as WildEncounters
+		var places := provider("places") as ValleyPlaces
+		if wild != null and places != null and WildEncounters.is_country(lv):
+			ms.append_array(wild.place_edges_m(lv, places, a.global_position))
+		quiet.ahead(ms)
+		var hud: Variant = lv.get(&"hud")
+		if hud is ValleyHUD and (hud as ValleyHUD).is_prompt_visible():
+			quiet.heard(_passing(lv, (hud as ValleyHUD).prompt_text()))
 	for n: String in _order:
 		var p: Object = _providers[n]
 		if p != null and p.has_method(&"on_valley_tick"):

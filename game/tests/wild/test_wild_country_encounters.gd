@@ -5,7 +5,7 @@ extends SceneTree
 ## the camera turned) along the region's roads, out of Belorgard to an outlying hamlet, and a turn round its streets.
 ##   CE0  New Journey by clicks boots the valley with the country on (a region design, three or more hamlet places)
 ##   CE1  the road to an outlying hamlet is walked by keys from Belorgard and the hamlet is reached (no teleport)
-##   CE2  walk-ins are drawn on the way (at least two)
+##   CE2  walk-ins are drawn on the way: at least one on the road out, two by the time he is home again by the same road
 ##   CE3  no walk-in is drawn, or set down, inside any town: Belorgard's streets or any hamlet's pad (radius_m), also
 ##        while walking round the hamlet's own streets after arriving
 ##   CE4  each drawn walk-in records the ground it stands on as the world has it: the biome
@@ -34,6 +34,7 @@ var draws: Array = []          # {id, kind, ground, facts, vars, play_s, in_pad_
 var checks_seen := 0
 var on_country_road := 0
 var road_classes := {}
+var _asked := ""                      # what the director last answered, and where: printed as it changes
 var _last_checks := -1
 var checks_in_pad := 0         # director checks made while the player stood inside a hamlet's pad (radius_m)
 var pad_where: Array = []
@@ -72,6 +73,10 @@ func _watch() -> void:
 		return
 	var slot := _v.local_slot
 	var st := WildEncounterLog.of(_v.session).slot(slot)
+	var asked := "%s %s" % [String(_wild.last_draw.get("reason", "")), str((_wild.last_draw.get("from", Vector3.ZERO) as Vector3).round())]
+	if asked != _asked:
+		_asked = asked
+		print("  asked: %s, %.0f s of play" % [asked, _played(_v)])
 	if int(st["checks"]) != _last_checks:
 		_last_checks = int(st["checks"])
 		checks_seen += 1
@@ -252,9 +257,21 @@ func _run() -> void:
 		for _round in 2:
 			await p.go(Vector3(edge.x, 0.0, edge.y), 2.5, true)
 			await p.go(Vector3(me.x, 0.0, me.z), 2.5, true)
-	var checks_in := checks_in_pad
+	# ---- home again by the same road: since the wide country's quiet rules (G137; docs/cloud/y/COUNTRY.md, fourth count: 70 s of play
+	# between two meetings even at rate 3, a find holds 25 s more) one way out, 190 s at a run, has room for one or two meetings only
+	for i3 in range(pts.size() - 1, -1, -1):
+		var q3 := pts[i3]
+		if last.is_finite() and q3.distance_to(last) < 18.0 and i3 > 0:
+			continue
+		if q3.distance_to(tpos) < trad * 0.5:
+			continue
+		if q3.length() < 60.0:
+			break
+		last = q3
+		await p.go(Vector3(q3.x, 0.0, q3.y), 3.0, true)
+	var checks_back := checks_in_pad
 	# ---- CE2..CE6
-	_gate("CE2", draws_out >= 2, "walk-ins are drawn on the road out (%d)" % draws_out, str(draws.map(func(d: Dictionary) -> String: return String(d["kind"]))))
+	_gate("CE2", draws_out >= 1 and draws.size() >= 2, "walk-ins are drawn on the road out (%d) and home (%d in all)" % [draws_out, draws.size()], str(draws.map(func(d: Dictionary) -> String: return String(d["kind"]))))
 	var bad_town: Array = []
 	for d: Dictionary in draws:
 		var g: Dictionary = d["ground"]
@@ -263,8 +280,8 @@ func _run() -> void:
 		var where_at := _in_pad(v, d["pos"] as Vector3)
 		if where_from != "" or where_at != "":
 			bad_town.append("%s from %s at %s (%s / %s)" % [String(d["kind"]), str(from), str(d["pos"]), where_from, where_at])
-	_gate("CE3", bad_town.is_empty() and checks_in == 0, "no walk-in drawn or set down inside a town; no director check at all inside a hamlet's pad",
-		"%s; checks inside a pad %d %s" % [str(bad_town), checks_in, str(pad_where.slice(0, 4))])
+	_gate("CE3", bad_town.is_empty() and checks_back == 0, "no walk-in drawn or set down inside a town; no director check at all inside a hamlet's pad",
+		"%s; checks inside a pad %d %s" % [str(bad_town), checks_back, str(pad_where.slice(0, 4))])
 	var bad_ground: Array = []
 	var near_m := float((WildEncounterDirector.doc().get("country", {}) as Dictionary).get("near_town_m", 150.0))
 	var road_near := float(WildEncounterDirector.pacing(WildEncounterDirector.doc()).get("road_near_m", 16.0))

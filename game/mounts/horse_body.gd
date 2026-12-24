@@ -70,6 +70,8 @@ var terrain: HorseTerrain = null
 var visuals := true
 var mode := &"idle"                  # idle | ridden | called | stabled
 var heading := 0.0                   # yaw: forward = (sin, 0, cos)
+var rein_in := false                 # cloud Y (QA AUDIT_8): the rider's key said "whoa": she slows to a halt; his next step undoes it
+var _rein_dir := Vector3.ZERO        # what he held when he said so (holding on is not a new wish)
 var speed := 0.0                     # m/s along the heading (negative backs her)
 var yaw_rate := 0.0
 var travel := Vector3(0.0, 0.0, 1.0)
@@ -82,6 +84,9 @@ var rider_speed := 1.0               # cloud SK: the rider's riding.speed_mult (
 var ground_pace := 1.0               # cloud WE: the share of her pace mud or lying snow leaves her (ValleyWeRoads sets it)
 var air_drain := 1.0                 # cloud WE: what a gait costs her more in the heat (ValleyOpenSky sets it)
 var rider_drain := 1.0               # cloud SK: the rider's riding.drain_mult on what a gait costs her
+var keep_speed := 1.0                # lane N: hungry or badly shod she is slower (ValleyHorseKeep.effect)
+var keep_drain := 1.0
+var uneasy := false                  # lane N: hungry: she paws more than she rests
 var breed_speed := 1.0               # cloud WE: her breed (HorseStock.breed; 1.0 for the plain riding horse)
 var breed_drain := 1.0
 var breed_turn := 1.0
@@ -217,7 +222,10 @@ func tick(dt: float) -> void:
 				mode = &"idle"
 				rider = null
 			else:
-				_step(rider.move_dir, rider.sprint, rider.want_crouch, dt, true, rider.ahead)
+				if rein_in and (absf(speed) < 0.05 or (rider.move_dir.length_squared() > 0.01 and _rein_dir.length_squared() < 0.01)):
+					rein_in = false
+				_rein_dir = rider.move_dir
+				_step(Vector3.ZERO if rein_in else rider.move_dir, rider.sprint, rider.want_crouch, dt, true, rider.ahead)
 		&"called":
 			var on := _call_intent(dt)
 			_step(on, false, false, dt, false)
@@ -363,7 +371,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 				g = &"gallop" if sprint_t >= MountData.rf("gallop_after_s", 1.2) else &"canter"
 			else:
 				sprint_t = 0.0
-			want = MountData.gait_speed(g) * gear_speed * rider_speed * breed_speed
+			want = MountData.gait_speed(g) * gear_speed * rider_speed * breed_speed * keep_speed
 			if absf(err) > 1.3:
 				want = minf(want, MountData.gait_speed(&"trot"))     # a hard turn is taken gathered, not flat out
 			want_rate = clampf(err * 2.5, -max_turn, max_turn)
@@ -373,6 +381,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 					want_rate = clampf(comes.rate, -max_turn, max_turn)
 	else:
 		sprint_t = 0.0
+		reining = rein_in and ridden
 	if _shy_t > 0.0:
 		_shy_t = maxf(0.0, _shy_t - dt)
 		want_rate = clampf(want_rate + _shy_yaw * _shy_t / FLINCH_S, -max_turn, max_turn)
@@ -488,7 +497,7 @@ func _stamina(dt: float) -> void:
 	if afloat() and mode == &"ridden":
 		drain = MountData.rf("swim_drain", 4.0)
 	if drain > 0.0:
-		drain *= gear_drain * rider_drain * air_drain
+		drain *= gear_drain * rider_drain * keep_drain * air_drain
 		if breed_drain != 1.0 or laden > 0.0:
 			drain *= breed_drain * (1.0 + HorseStock.rule("bags", "laden_drain", 0.25) * laden)
 	stamina = clampf(stamina - drain * dt, 0.0, MountData.rf("stamina_max", 100.0))
@@ -682,6 +691,8 @@ func _idle(dt: float, cam: Camera3D) -> void:
 		elif mode == &"idle" and idle_t > 6.0 and near > 2.5 and r < 0.5:
 			next = "graze"
 			_idle_left = 7.0 + r * 10.0
+		elif uneasy and near < 14.0 and r > 0.55:
+			next = "paw"
 		elif r > 0.9:
 			next = "shake"
 		elif r > 0.6:

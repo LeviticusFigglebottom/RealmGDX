@@ -1,0 +1,24 @@
+{
+ "format": "realm-poi-lights/1",
+ "doc": "The colours lane CT's bodies are lit in (game/world/pois/bodies/ct/ct_bodies.gd lit).",
+ "lights": {
+  "fire": "#ffa85c",
+  "candle": "#ffc780",
+  "moon": "#9eccff",
+  "candle2": "#ffb866",
+  "candle3": "#ffb86b",
+  "candle4": "#ffc77a",
+  "candle5": "#ffcc80",
+  "fen": "#8cf2cc",
+  "fen2": "#ccffbf",
+  "fen3": "#80f2cc",
+  "fire2": "#ff9e52",
+  "fire3": "#ff9e57",
+  "moon2": "#bfd9ff",
+  "fen4": "#99ffd9",
+  "candle6": "#ffc275",
+  "fire4": "#ffad61",
+  "candle7": "#ffbf73",
+  "fen5": "#b8ff8c"
+ }
+}
