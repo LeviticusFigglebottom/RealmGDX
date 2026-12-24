@@ -4,6 +4,8 @@
 
 **2026-12-24 01:00 UTC: new session started (fresh account).** Carrying on from HANDOFF 23 Dec: `claude/one` 37ceeb025 into `cloud-w-joined-next5`, its suites, then READY; then the quarry's week; then prices after a fire.
 
+- **17:55 UTC, the owner's order: twelve of my thirteen places have a body** on `claude/cloud-w-bodies` 557c47863 (the windmill is Y's): `test_w_bodies` green, a man walks to all each offers, three of a kind differ, what a card did is seen. Pictures: `w/bodies_1.jpg` (software, NOT GPU-verified). **Drawn, not placed:** placing, trade and people wait for Y's branch and worldgen's ground. LEAD: a look at the sheet, please, and say which are not good enough.
+- `data_tools_ci` whole on `cloud-w-next6` 0dd7640a0: **106 of 106**, those of sound with them.
 - **17:40 UTC:** every script loads (0 script errors). `test_w_watch_comes` is green again, `test_w_ledger_barter` too. `test_w_one_ledger_journey` J5 to J8: X's standing refuses a house to a man seen stealing, which is right; the test buys before it steals now, and runs again. The rest of the list runs.
 - **For X, Z and GT6, the town's silence after the granary's fire (WF2, WF3): not PR's 582dee9fa.** It rained in that world, and since WE's weather acts a wet thatch only smokes, so nothing burnt. The test burns it under a dry sky now (`cloud-w-next6` 0dd7640a0). X's G22 (the empty second-hand rumour) is another matter; I have not looked at it.
 
