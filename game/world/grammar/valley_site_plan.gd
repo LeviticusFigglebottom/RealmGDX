@@ -64,9 +64,13 @@ const WATERING: Array = [
 	# The miller's way down to the head of the race: who swam into it came up against a sheer bank.
 	[Vector2(-87.4, 11.6), 0.8, F.Mat.DIRT, 2.85, 0.4], [Vector2(-87.2, 12.3), 0.8, F.Mat.DIRT, 2.35, 0.4], [Vector2(-86.9, 13.0), 0.8, F.Mat.DIRT, 1.85, 0.4], [Vector2(-86.6, 13.7), 0.8, F.Mat.DIRT, 1.35, 0.4],
 	[Vector2(-86.3, 14.4), 0.8, F.Mat.DIRT, 0.85, 0.4], [Vector2(-86.0, 15.2), 0.9, F.Mat.MUD, 0.35, 0.5], [Vector2(-85.9, 16.1), 0.7, F.Mat.GRAVEL, -0.4, 0.6],
-	[Vector2(-75.1, 1.7), 0.6, F.Mat.GRAVEL, 0.35, 0.7], [Vector2(-75.2, 2.6), 0.8, F.Mat.MUD, 0.35, 0.7]]
+	[Vector2(-75.1, 1.7), 0.6, F.Mat.GRAVEL, 0.35, 0.7], [Vector2(-75.2, 2.6), 0.8, F.Mat.MUD, 0.35, 0.7],
+	# And from there on under the arch to the watering place: the bank stood steep below the vault there, and who swam in under the
+	# bridge had no way up (test_out_of_the_water, (-69.4, 5.9)).
+	[Vector2(-75.1, 3.5), 0.7, F.Mat.MUD, 0.35, 0.6], [Vector2(-75.1, 4.3), 0.7, F.Mat.MUD, 0.35, 0.6], [Vector2(-75.1, 5.1), 0.7, F.Mat.MUD, 0.35, 0.6], [Vector2(-75.1, 5.9), 0.7, F.Mat.MUD, 0.35, 0.6], [Vector2(-75.1, 6.7), 0.7, F.Mat.MUD, 0.35, 0.6], [Vector2(-75.1, 7.5), 0.7, F.Mat.MUD, 0.35, 0.6], [Vector2(-75.1, 8.3), 0.7, F.Mat.MUD, 0.35, 0.6], [Vector2(-75.1, 8.9), 0.7, F.Mat.MUD, 0.35, 0.6]]
 ## Those of them that came with the natural slopes: an older ground is made without them.
-const SINCE_SLOPES: Array[Vector2] = [Vector2(-76.5, 2.1), Vector2(-87.4, 11.6), Vector2(-87.2, 12.3), Vector2(-86.9, 13.0), Vector2(-86.6, 13.7), Vector2(-86.3, 14.4), Vector2(-86.0, 15.2), Vector2(-85.9, 16.1)]
+const SINCE_SLOPES: Array[Vector2] = [Vector2(-76.5, 2.1), Vector2(-87.4, 11.6), Vector2(-87.2, 12.3), Vector2(-86.9, 13.0), Vector2(-86.6, 13.7), Vector2(-86.3, 14.4), Vector2(-86.0, 15.2), Vector2(-85.9, 16.1),
+	Vector2(-75.1, 3.5), Vector2(-75.1, 4.3), Vector2(-75.1, 5.1), Vector2(-75.1, 5.9), Vector2(-75.1, 6.7), Vector2(-75.1, 7.5), Vector2(-75.1, 8.3), Vector2(-75.1, 8.9)]
 ## Levelled standing places on the natural slopes for things that must stand near a certain spot (ValleyGroundedProps): the bank is
 ## too steep there for a level foot. [place, radius or half extents, ground, apron, height over the water
 ## or none: the ground's own]: the ferry landing beside the jetty's landward end, the Flagon's
@@ -292,6 +296,9 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 			extra_pads.append([wa.lerp(wb, wt), 0.0, F.Mat.FLAG, wl + float(MILL_WALL[k][1]), Vector2(MILL_WALL_R, MILL_WALL_R), 0.001])      # no apron: a rim cell between wall and bed kept the bed's sand, a bite with a yellow block in it
 	# The landing on the weir, level with its crest: where a traveller stands to look at the mill (test_landmarks_dry: 14 m before it).
 	extra_pads.append([MILL_LANDING, 0.0, F.Mat.FLAG, wl + 0.5, Vector2(1.5, 1.25), 0.001])
+	# On to the weir's bend: between the two lay a notch a metre wide with sides too steep to stand on (test_out_of_the_water, (-86.8, 24.5)).
+	if landscape.land_rev >= F.SLOPES_REV:
+		extra_pads.append([Vector2(-91.0, 22.75), 0.0, F.Mat.FLAG, wl + 0.5, Vector2(1.0, 0.75), 0.001])
 	# Its steps down into the pond, a quarter metre each: a swimmer's feet hang 1.07 m under the water (test_dry_after_water).
 	for k in 7:
 		extra_pads.append([MILL_LANDING + Vector2(0.5, 1.5 + 0.5 * k), 0.0, F.Mat.FLAG, wl + 0.25 * float(1 - k), Vector2(0.75, 0.25), 0.001])

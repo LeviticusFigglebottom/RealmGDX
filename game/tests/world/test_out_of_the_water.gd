@@ -9,7 +9,8 @@ extends SceneTree
 ##   OW7  the millpond's north-east wall by (-66, 32) (QA's playtest 2, place 7): the stick held at one point beyond it
 ##   OW8  the same places the way a player steers: two seconds without coming nearer and he goes along what stops him, to the one side
 ##        and then the other, with the same shore in mind. Beside OW1/OW2/OW5, which hold the stick at one point and are kept as they are.
-##        Out within ten seconds everywhere; planted: walls all round him hold him
+##        Out within ten seconds everywhere, on land: the cap of the bridge's pier in the stream is none; planted: walls all round him
+##        hold him, and dry on that cap he is not out
 ##   OW6  the same for places where he comes to stand dry on a low ledge and no further
 ##   godot --headless --path game --script res://tests/world/test_out_of_the_water.gd   [-- verbose=1]
 
@@ -34,7 +35,6 @@ const VAIN_MOST: Array[int] = [5, 4]     # places whose nearest shore keeps him 
 const LOW_MOST: Array[int] = [0, 0]      # places where he stands dry on a low ledge or dyke and gets no further that way; printed too
 const DRY_M := 0.2                   # so far over the water his feet are dry for good
 const MOST_S := 60.0
-const NOTCH_TO := Vector2(-88.5, 22.25)      # the mill's landing (ValleySitePlan.MILL_LANDING)
 const PLAYER_S := 10.0                 # a player who looks for the way along the bank is out by then
 const GOODS := Vector2(-66.9, 27.7)
 const WALL_M := Vector2(0.45, 0.95)     # an upright bank: more than a step and a hop, less than his reach
@@ -196,7 +196,7 @@ func _steered(to: Vector2, level: float) -> float:
 		var way := d if left == 0 else along
 		_lv.player_ctrl.cam_yaw = atan2(-way.x, -way.y)
 		_lv.player_ctrl.cam_pitch = -0.09
-		if _a.in_water or _hangs(i):
+		if _a.in_water:
 			Input.action_press(&"jump")
 		else:
 			Input.action_release(&"jump")
@@ -215,40 +215,6 @@ func _steered(to: Vector2, level: float) -> float:
 	Input.action_release(&"move_forward")
 	await _wait(90)
 	return got if not _wet() and _ashore() and _a.global_position.y > level + DRY_M else MOST_S
-
-
-## He hangs on a bank, out of the water and on no floor: a player presses jump again and again.
-func _hangs(i: int) -> bool:
-	return not _wet() and _a.is_on_wall() and not _a.is_on_floor() and i % 20 < 10
-
-
-var at0 := Vector3(-90.0, 0.15, 22.9)
-
-
-## OW9: out of the notch beside the mill's landing, stick at the landing. `old`: with the jump as it was, from the water only.
-func _notch(kg: float, old: bool) -> float:
-	var level: float = _lv.world.water_level
-	_lv.world.teleport_player(_a, Vector3(at0.x, level + at0.y, at0.z))
-	_lv.session.swim.set_armour_mass(_lv.local_slot, kg)
-	Input.action_press(&"move_forward")
-	var got := MOST_S
-	for i in 600:
-		var d := NOTCH_TO - Vector2(_a.global_position.x, _a.global_position.z)
-		_lv.player_ctrl.cam_yaw = atan2(-d.x, -d.y)
-		if old:
-			_a._left_water = -INF
-		if _a.in_water or _hangs(i):
-			Input.action_press(&"jump")
-		else:
-			Input.action_release(&"jump")
-		await physics_frame
-		if _a.is_on_floor() and _a.global_position.y > level + 0.5:
-			got = float(i + 1) / 60.0
-			break
-	Input.action_release(&"jump")
-	Input.action_release(&"move_forward")
-	print("     NOTCH %.0f kg, %s: %s, at %s" % [kg, "the old jump" if old else "the jump", "%.1f s" % got if got < MOST_S else "held for ten seconds", _a.global_position.snappedf(0.01)])
-	return got
 
 
 ## OW8's round: [places over PLAYER_S, the longest].

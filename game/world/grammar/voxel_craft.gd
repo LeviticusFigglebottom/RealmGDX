@@ -2663,6 +2663,8 @@ func _bridge(sd: int) -> Dictionary:
 		var face := -50 if (k & 1) == 0 else 49
 		if p.vol.get_voxel(p.cx + mx, p.gy - 20, p.cz + face) != 0:
 			for i in 5 + int(p.r(k + 40) * 6.0):                # a ragged beard, not a plate
+				if p.vol.get_voxel(p.cx + mx + i, p.gy - 27, p.cz + face) == 0:      # past the pier's edge it hung in the arch's mouth and shut it to a swimmer
+					break
 				var h := int((1.0 - absf(float(i) - 4.0) / 7.0) * (3.0 + p.r(k + 70) * 5.0) + p.r(k * 13 + i) * 3.0)
 				p.fill(moss[(k + i) % moss.size()], mx + i, -27, face, mx + i, -27 + h, face)
 	var off := Vector3(-float(p.cx) - 0.5, -float(p.gy), -float(p.cz) - 0.5) * S

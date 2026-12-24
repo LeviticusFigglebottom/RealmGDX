@@ -43,7 +43,6 @@ const LEAP_FAR: Array[float] = [0.45, 0.8]      # m ahead of him where there mus
 const LEAP_TURN: Array[float] = [0.0, 0.6, -0.6]     # rad: past goods that stand on the edge right before him
 const LEAP_SPEED := 2.2       # m/s towards it
 const LEAP_S := 2.2           # s at most
-const LEAP_HANG := 0.6        # m over the water: so low on a bank too steep to stand on he still jumps as from the water
 const LEAP_BACK: Array[float] = [0.0, 0.35, 0.7, 1.1, 1.5]     # m he goes back first, from under a landing's lip
 const SCRAMBLE := 1.6         # m/s up a bank under water that is too steep to walk
 const WALK := 2.8
@@ -137,7 +136,6 @@ var _leap_dir := Vector3.ZERO
 var _leap_top := 0.0
 var _leap_back := 0.0
 var _leap_from := Vector3.ZERO
-var _left_water := -INF         # the level of the water he came out of and has not stood on a floor since; -INF: he has
 
 # ---- state ----
 var crouched := false
@@ -306,7 +304,6 @@ func set_swim_controller(sc: SwimController) -> void:
 	if sc == null:
 		is_swimming = false
 		in_water = false
-		_left_water = -INF
 		_leap_left = 0.0
 		swim_vertical = 0.0
 		floor_snap_length = FLOOR_SNAP_LEN
@@ -784,17 +781,9 @@ func _fall_guard(before: Vector3) -> void:
 ## Out of the water with the ordinary jump: with the stick at an edge he cannot walk up, and jump pressed or held, it carries until
 ## his feet are over the edge, never faster than JUMP_V. True while it lasts.
 func _leap(dir: Vector3, asked: bool, water_y: float, dt: float) -> bool:
-	if in_water:
-		_left_water = water_y
-	elif is_on_floor():
-		_left_water = -INF
-	# Out of it and on no floor, he hangs on a bank too steep to stand on (by the mill's landing he hung there for ten seconds).
-	var hangs := not in_water and is_on_wall() and global_position.y < _left_water + LEAP_HANG
-	if hangs:
-		water_y = _left_water
 	if _leap_left <= 0.0:
 		_leap_wait = maxf(0.0, _leap_wait - dt)
-		if not leap_out or not asked or not (in_water or hangs) or _leap_wait > 0.0 or dir == Vector3.ZERO or crouched or yielded or is_down() or sitting != &"":
+		if not leap_out or not asked or not in_water or _leap_wait > 0.0 or dir == Vector3.ZERO or crouched or yielded or is_down() or sitting != &"":
 			return false
 		_leap_wait = 0.1                      # (held, he looks for an edge ten times a second)
 		for turn in LEAP_TURN:
@@ -2104,7 +2093,6 @@ func revive(at: Vector3, yaw: float) -> void:
 	swim_vertical = 0.0
 	is_swimming = false
 	in_water = false
-	_left_water = -INF
 	_leap_left = 0.0
 	sprint_ramp = 0.0
 	sprint_blend = 0.0
