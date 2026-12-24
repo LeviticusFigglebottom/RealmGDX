@@ -1,4 +1,4 @@
-# Result 1223_194935_dungeons (part, 1 to come, 01:06 UTC, by GT8)
+# Result 1223_194935_dungeons (final, 01:09 UTC, by GT8)
 - branch: claude/prod-puzzles-by-hand@d19d4c80; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -18,6 +18,7 @@
 | test_db_loot_reach | 0 | 166 | 0 | 1 |
 | test_door_in_a_fight | 0 | 161 | 0 | 1 |
 | test_s_site_dungeon_reach | 0 | 139 | 0 | 1 |
+| test_site_presets | 0 | 294 | 0 | 0 |
 | test_site_puzzles | 0 | 104 | 0 | 0 |
 | test_tight_camera | 0 | 65 | 0 | 0 |
 | test_valley_site_dungeon_mount | 0 | 236 | 0 | 3 |
@@ -117,6 +118,11 @@ SUMMARY: 5/5 PASS, 0 FAIL
 **test_s_site_dungeon_reach** (rc=0, 139 s)
 ```
 SUMMARY: 6/6 PASS, 0 FAIL
+```
+
+**test_site_presets** (rc=0, 294 s)
+```
+SUMMARY: 65/65 PASS, 0 FAIL, 246.5 s
 ```
 
 **test_site_puzzles** (rc=0, 104 s)
