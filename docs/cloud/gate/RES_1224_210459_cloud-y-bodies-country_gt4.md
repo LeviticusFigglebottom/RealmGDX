@@ -1,10 +1,17 @@
-# Result 1224_210459_cloud-y-bodies-country_gt4 (part, 21:18 UTC, 5 to come)
+# Result 1224_210459_cloud-y-bodies-country_gt4 (part, 21:41 UTC, 4 to come)
 - branch: claude/cloud-y-bodies-country; run on 61661e52; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 0 pass, 1 not green; SCRIPT ERROR 0
+- 0 pass, 2 not green; SCRIPT ERROR 0
+
+**test_place_bodies, 607 of 644: 35 of the 37 reds are PB13 (as announced), two are PB2, "grows within its bounds", and are sizes, not timings:**
+- `charcoal_burners_clearing`, seed 2: 24650 triangles of wall, the limit is 24000;
+- `haunted_manor`, seeds 0 and 2: 14334 and 14128 triangles far off, the limit is 14000.
+
+The worst of PB13: cliff_dwellings (190 of 190 pairs one plan), gibbet_cage 135, oracle_cave 115, haunted_manor 97, execution_block 94, hunting_lodge 91.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_place_bodies | - | RED (exit 1) | 575 | 2.8 | 0 | - | 61661e52 |
+| test_place_bodies_stand_part_1 | - | RED (exit 1) | 910 | 4.4 | 0 | 372 | 61661e52 |
 
 test_place_bodies, the failing lines:
 ```
@@ -48,4 +55,15 @@ FAIL PB13 cliff_dwellings: twenty seeds are twenty places  [190 of 190 pairs are
 test_place_bodies: 607/644 passed
 ```
 
-To come: test_place_bodies_walk, test_wild_country_places, data_tools, test_place_bodies_stand_part_1, test_place_bodies_stand_part_2
+test_place_bodies_stand_part_1, the failing lines:
+```
+FAIL BS0 every kind asked for has a place in this country  [6 of 15]
+FAIL BS3 oracle_cave name done at the thing, and seen  [10.5 m short, '[@interact] Ask a question at the oracle's cave' (his words: 'Scratch your name beside the others') | You sit until your breath is slow. Your hurts ache less. / after dark: You sit until your breath is slow. Your hurts ache less. | changed false]
+FAIL BS3 oracle_cave gift done at the thing, and seen  [20.8 m short, '[@interact] Ask a question at the oracle's cave' (his words: 'Share food or leave a gift (3 copper)') | You sit until your breath is slow. Your hurts ache less. | changed false]
+FAIL BS6 oracle_cave he walks in by keys  [at (-565.7, 66.3, -944.1), its inside at (-548.3, 72.0, -948.8), tries 4]
+FAIL BS3 battlefield names done at the thing, and seen  [0.7 m short, '[@interact] Walk the old battlefield' (his words: 'Read the names and the signs') | You light the candle at the foot of the gallows, out of the wind. One by one the crows go. (Quiet dead: trouble on the road is less likely to find you.) / after dark: You light the candle at the foot of the gallows, out of the wind. One by one the crows go. (Quiet dead: trouble on the road is less likely to find you.) | changed false]
+FAIL BS3 battlefield drive done at the thing, and seen  [0.7 m short, '[@interact] Drive the looters off' (his words: 'Drive the looters off') | There is nobody here to drive off. | changed false]
+test_place_bodies_stand: 50/56 passed
+```
+
+To come: test_place_bodies_walk, test_wild_country_places, data_tools, test_place_bodies_stand_part_2
