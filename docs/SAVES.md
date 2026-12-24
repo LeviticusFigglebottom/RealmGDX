@@ -526,6 +526,7 @@ folders) to a chunk.
 | `game/tools/audio/heard_gauge.gd` | `none:tooling` | - | lane AU: one JSON line a sound that a session plays, to the path given; never player state |
 | `game/tools/audio/heard_session.gd` | `none:tooling` | - | lane AU: the scenes' marks and recordings under the out folder; temp saves and prefs, never the player's |
 | `game/world/dungeons/db/tools/run_db_bots.gd` | `none:tooling` | - | proof bots, measured run: one JSON line a run to the --out file; never player state |
+| `game/world/dungeons/db/tools/bake_mouths.gd` | `none:tooling` | - | writes what each entrance piece takes of the land (theme data, `mouth_pieces.json`), run by a developer; never player state |
 | `game/world/dungeons/tools/write_blueprint_sums.gd` | `none:tooling` | - | writes the shipped room blueprints' proofs (theme data), run by a developer; never player state |
 | `game/people/creator/tools/capture_creator_game.gd` | `none:tooling` | - | P5 creator evidence: the capture log beside its frames; saves and prefs go to the folders given |
 | `game/rig/figure/tools/figure_stage.gd` | `none:tooling` | - | people lane: numbers beside its pictures, under the out folder |
