@@ -324,7 +324,7 @@ func is_here(w: Vector3) -> bool:
 
 ## What is in reach of `w`: the boss's points (his book, his other way out, what he left), as a site level's are; else
 ## the traps' ("t|") and the secret's ("n|").
-func nearest_use(slot: int, w: Vector3, _player_slot := 0, _in_fight := false) -> Dictionary:
+func nearest_use(slot: int, w: Vector3, _player_slot := 0, _in_fight := false, _look := Vector3.ZERO) -> Dictionary:
 	if slot != HERE or not is_here(w) or at_mouth(HERE, w):
 		return {}
 	var best := {}

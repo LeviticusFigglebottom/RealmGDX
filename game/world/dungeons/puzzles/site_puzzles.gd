@@ -544,7 +544,7 @@ static func guard_of(plan: Dictionary, doc: Dictionary, kind: String, id: String
 
 ## Every text key a doc uses (name, intro, solved, clues, skip effects): the theme must have each.
 static func text_keys(doc: Dictionary) -> Array[String]:
-	var out: Array[String] = ["puzzle.far.elsewhere", "puzzle.far.key", "puzzle.far.read", "puzzle.worked"]
+	var out: Array[String] = ["puzzle.far.elsewhere", "puzzle.far.key", "puzzle.far.read"]
 	for pz: Dictionary in doc.get("puzzles", []):
 		out.append(String(pz.text.name))
 		out.append(String(pz.text.intro))
@@ -1011,8 +1011,8 @@ static func _gen_rings(c: int, R: SiteRng) -> Dictionary:
 		v[i] = (int(v[i]) + 1) % s
 		if int(links[i]) >= 0:
 			v[int(links[i])] = (int(v[int(links[i])]) + 1) % s
-	if SitePuzzleModels.goal("rings", P, v):
-		v[0] = 1
+	if SitePuzzleModels.goal("rings", P, v):      # come out solved: one turn more, by hand, so that its linked ring goes too
+		v = SitePuzzleModels.step("rings", P, v, "turn:0").v   # (ring 0 alone may be a place no turning leads out of)
 	return {params = P, v = v, goal = {all_zero = true}, clues = [{slot = "goal", args = {}}], text_args = {n = r}}
 
 
