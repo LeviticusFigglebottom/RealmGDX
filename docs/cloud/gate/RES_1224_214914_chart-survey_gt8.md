@@ -103,3 +103,5 @@ TEST whole_notices FAIL (10 checks, 1 failed)
 
 **test_player_words PW3** (20 pages, 81 words) is the known one of the controls page. **test_whole_notices WN1** at text size 1.0 is red at GT3 and GT10 too, on this same commit; at 1.5 the same row is green.
 
+**test_told_spell_keys is red for certain:** the same six rows in both runs, the second with almost nothing beside it. For the staff and for the hybrid kit the key told in the notice brings one spell only (Tide, Flame) where all three are wanted (TK2); the empty cell then says "Tide is ready." and names no key (TK4); and Storm is not cast (TK3). The base was not run.
+
