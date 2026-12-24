@@ -1,0 +1,15 @@
+{
+ "format": "realm-place-bodies/1",
+ "doc": "Lane Y's kinds of place (docs/cloud/y/BODIES.md has every key).",
+ "kinds": {
+  "hot_spring": {
+   "half": [7.5, 7.5], "height": 7.0, "lay": "level", "ground": "rise",
+   "spot": [0.0, 6.2], "seen": 420.0,
+   "by_card": ["gossip"], "passes": ["state"],
+   "people": [
+    {"hook": "person:carter", "look": {"role": "commoner", "sex": "m"}, "does": "talk", "hours": [9.0, 18.0]},
+    {"hook": "person:carters_mate", "look": {"role": "commoner", "sex": "m", "age_band": "elder"}, "does": "idle_look", "hours": [9.0, 18.0]}
+   ]
+  }
+ }
+}
