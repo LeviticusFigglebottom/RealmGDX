@@ -128,6 +128,26 @@ def _effect_list_of(a) -> list:
     return out
 
 
+def check_break_in(top: dict, deeds: tuple[set[str], set[str]] = (set(), set())) -> list[str]:
+    """C16: what a barred door leaves a thief: a whole act, by night only, with a cost when it fails, one try a night."""
+    b = top.get("break_in")
+    if b is None:
+        return []
+    a = b.get("act", {})
+    out = _check_act("break_in", a) + _check_time("break_in", a, False) + check_deeds({"break_in": {"acts": [a]}}, deeds)
+    if a.get("open_only", True) or "from_hour" not in a or "minutes" not in a:
+        out.append("C16 break_in: the act wants open_only false, a night's hours and its minutes")
+    if not any(isinstance(e, dict) and "law" in e for e in a.get("chance", {}).get("lose", [])):
+        out.append("C16 break_in: being caught breaks no law")
+    held = [e["buff"].get("id") for e in a.get("effects", []) if isinstance(e, dict) and isinstance(e.get("buff"), dict)]
+    if not b.get("watched") or b.get("watched") not in held:
+        out.append("C16 break_in: `watched` is not a buff the act leaves, so nothing bounds the night")
+    for k in b.get("not_at", []):
+        if k not in top.get("kinds_order", []):
+            out.append(f"C16 break_in: not_at {k} is no kind")
+    return out
+
+
 def check_deeds(kinds: dict, deeds: tuple[set[str], set[str]]) -> list[str]:
     dk, al = deeds
     if not dk:
@@ -653,7 +673,7 @@ def main(argv=None) -> int:
         if p.stem not in top.get("kinds_order", []):
             print(f"C01 {p.stem}: a kind file not named in kinds_order")
             return 1
-    found = validate(top, kinds, args.min_kinds, structure_types(), files) + check_deeds(kinds, deed_names())
+    found = validate(top, kinds, args.min_kinds, structure_types(), files) + check_deeds(kinds, deed_names()) + check_break_in(top, deed_names())
     visitors = load_visitors(root, top)
     found += validate_visitors(top, kinds, visitors) + check_deeds(visitors, deed_names())
     mp = root / "matters.json"

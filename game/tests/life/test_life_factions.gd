@@ -104,8 +104,7 @@ func _open_hall() -> bool:
 func _rise() -> void:
 	for _k in 4:
 		var before := _purse()
-		await _press("rank")
-		if not bool(hall.last_result.get("ok", false)):
+		if not await _press("rank") or not bool(hall.last_result.get("ok", false)):      # S12: shut when the hall would say no
 			break
 		paid_dues += before - _purse()
 		if bool(hall.last_result.get("joined", false)):
@@ -257,22 +256,26 @@ func _run() -> void:
 
 	# ---- F2 a stranger asks to join
 	var purse0 := _purse()
-	await _press("rank")
-	var r2 := hall.last_result
-	_gate("F2", not bool(r2.get("ok", true)) and String(r2.get("reason", "")) == "standing" and _notice_text().contains("standing")
-		and int(_rep().get("rank_index", -1)) == 0 and _purse() == purse0, "a stranger is refused, the reason spoken; nothing taken", _notice_text())
+	var said2 := LJ.hint_of(v, "rank")
+	var lit2 := await _press("rank")
+	var r2 := c.ask_rank(slot)      # and past the button: the deed asks the same rule and says the same
+	_gate("F2", not lit2 and not bool(r2.get("ok", true)) and String(r2.get("reason", "")) == "standing" and said2.contains("standing") and said2 == String(r2["text"])
+		and int(_rep().get("rank_index", -1)) == 0 and _purse() == purse0, "a stranger's button is shut, with the reeve's reason; nothing taken", said2)
 
 	# ---- F3 planted fault: an outsider cannot propose
 	var motions0 := c.open_motions(fid).size()
-	await _press("motion")
-	var r3 := hall.last_result
-	_gate("F3", not bool(r3.get("ok", true)) and String(r3.get("error", "")) == "rank_too_low" and _notice_text().contains("Elder")
-		and c.open_motions(fid).size() == motions0, "planted fault: an outsider cannot put a motion; refused naming Elder", _notice_text())
+	var said3 := LJ.hint_of(v, "motion")
+	var lit3 := await _press("motion")
+	var r3 := c.propose(slot, ValleyCouncil.wired_motions()[0])
+	_gate("F3", not lit3 and not bool(r3.get("ok", true)) and String(r3.get("error", "")) == "rank_too_low" and said3.contains("Elder") and said3 == String(r3["text"])
+		and c.open_motions(fid).size() == motions0, "planted fault: an outsider cannot put a motion; the button is shut naming Elder", said3)
 
 	# ---- F4 the members' door is shut
-	await _press("door")
-	_gate("F4", not bool(hall.last_result.get("ok", true)) and String(hall.last_result.get("reason", "")) == "rank" and hall._card_kind == "hall",
-		"the members' door is shut to a stranger, the reason spoken", _notice_text())
+	var said4 := LJ.hint_of(v, "door")
+	var lit4 := await _press("door")
+	var r4 := c.door_check(slot)
+	_gate("F4", not lit4 and not bool(r4.get("ok", true)) and String(r4.get("reason", "")) == "rank" and said4 == String(r4["text"]) and hall._card_kind == "hall",
+		"the members' door is shut to a stranger, with the door-ward's reason", said4)
 	await _press("leave")
 
 	# ---- F5..F8 earn standing at the checkpoint, join and rise at the hall, the door opens
@@ -298,8 +301,7 @@ func _run() -> void:
 		if not await _open_hall():
 			break
 		await _rise()
-		await _press("door")
-		if bool(hall.last_result.get("ok", false)):
+		if await _press("door") and bool(hall.last_result.get("ok", false)):
 			if door_open_day < 0:
 				door_open_day = day
 				await _press("sleep")

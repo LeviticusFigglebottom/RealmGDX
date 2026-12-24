@@ -242,8 +242,10 @@ func _claim_and_live() -> void:
 	await _use()
 	var spec: Dictionary = (v.hud_orchestrator.interaction_card as Control).get(&"_spec")
 	var ids := LJ.card_ids(v)
-	await _card("home_claim")
-	var poor := _door_life().last_text
+	var poor := LJ.hint_of(v, "home_claim")      # S12: too poor, the button is shut and says it
+	var lit := LJ.press_card(v, "home_claim")
+	poor = "" if lit or bool(_homes().claim(slot, bid)["ok"]) else poor
+	await _card("home_leave")
 	_gate("HE7", said.contains("left to you by Ser Alden") and ids.has("home_claim") and str(spec.get("facts", [])).contains("26 coppers")
 		and poor.contains("26 coppers") and poor.contains("will wait") and _homes().standing_at_door(slot, bid) == "will" and _homes().purse_of(slot) == 10,
 		"the will's card asks the town's tenth; too poor, the sum is said and the house waits", said + " | " + poor)

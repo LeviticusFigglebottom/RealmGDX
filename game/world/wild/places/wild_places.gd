@@ -686,6 +686,29 @@ static func _as_int(v: Variant) -> int:
 
 # ------------------------------------------------------------------ a choice and its outcome
 
+## Why a choice (a row of choices_of) would be refused now: [why, the words], ["", ""] when it holds. Asked by the card's button
+## and by the deed, so that no lit button refuses (cloud CT, S12). ctx as `resolve` has it.
+func refusal(poi: String, c: Dictionary, ctx: Dictionary, states: Array[String]) -> Array:
+	var eff: Dictionary = c.get("effect", {})
+	var w: Dictionary = data.get("words", {})
+	var vars := vars_of(poi, states)
+	if String(eff.get("hours", "")) != "" and not in_hours(String(eff["hours"]), float(ctx.get("hour", 12.0))):
+		return ["hours", fill(String(c.get("refused_hours", w.get("once_today", ""))), vars)]
+	var gone := fill(String(c.get("refused_state", "")), vars)
+	if String(eff.get("needs_state", "")) != "" and not (String(eff["needs_state"]) in states):
+		return ["state", gone]
+	if String(eff.get("needs_not_state", "")) != "" and String(eff["needs_not_state"]) in states:
+		return ["state", gone]
+	if eff.has("item") and eff.has("loot_days") and "looted" in states:
+		return ["state", gone]
+	var used: Dictionary = (ctx.get("slot_st", {}) as Dictionary).get("used", {})
+	if bool(eff.get("once_per_day", false)) and int(used.get("%s|%s" % [poi, String(c.get("id", ""))], -1)) == int(ctx.get("day", 0)):
+		return ["today", String(w.get("once_today", ""))]
+	if int(eff.get("cost_cp", 0)) > int(ctx.get("money", 0)):
+		return ["broke", String(w.get("broke", ""))]
+	return ["", ""]
+
+
 ## What happens when a player takes `choice_id` at a place. Pure: returns the outcome; the caller applies it.
 ## ctx: {day, hour, money (copper the slot holds), st (the place's shared state), slot_st (the slot's), facts (lore and state facts)}
 ## Outcome: {ok, text, refused (why) | "", cost_cp, pay_cp, heal, hurt, item, count, boon, boon_days, mark, rumour,
@@ -713,30 +736,11 @@ func resolve(poi: String, choice_id: String, ctx: Dictionary) -> Dictionary:
 		out["leave"] = true
 		return out
 	var used_key := "%s|%s" % [poi, choice_id]
-	if String(eff.get("hours", "")) != "" and not in_hours(String(eff["hours"]), hour):
-		out["refused"] = "hours"
-		out["text"] = fill(String(c.get("refused_hours", w.get("once_today", ""))), vars)
-		return out
-	if String(eff.get("needs_state", "")) != "" and not (String(eff["needs_state"]) in states):
-		out["refused"] = "state"
-		out["text"] = fill(String(c.get("refused_state", "")), vars)
-		return out
-	if String(eff.get("needs_not_state", "")) != "" and (String(eff["needs_not_state"]) in states):
-		out["refused"] = "state"
-		out["text"] = fill(String(c.get("refused_state", "")), vars)
-		return out
-	if eff.has("item") and eff.has("loot_days") and "looted" in states:
-		out["refused"] = "state"
-		out["text"] = fill(String(c.get("refused_state", "")), vars)
-		return out
-	if bool(eff.get("once_per_day", false)) and int((slot_st.get("used", {}) as Dictionary).get(used_key, -1)) == day:
-		out["refused"] = "today"
-		out["text"] = String(w.get("once_today", ""))
-		return out
 	var cost := int(eff.get("cost_cp", 0))
-	if cost > int(ctx.get("money", 0)):
-		out["refused"] = "broke"
-		out["text"] = String(w.get("broke", ""))
+	var no := refusal(poi, c, ctx, states)
+	if String(no[0]) != "":
+		out["refused"] = no[0]
+		out["text"] = no[1]
 		return out
 	out["ok"] = true
 	out["cost_cp"] = cost

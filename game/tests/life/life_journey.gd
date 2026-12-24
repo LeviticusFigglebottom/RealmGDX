@@ -182,6 +182,16 @@ static func card_ids(v: LivingValley) -> PackedStringArray:
 	return card.call(&"choice_ids") as PackedStringArray
 
 
+## The words under the open card's button `id`: its hint, or, when it is shut, why. "" when it is not there.
+static func hint_of(v: LivingValley, id: String) -> String:
+	var card: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
+	if card != null and bool(card.call(&"is_open")):
+		for c: Variant in (card.get(&"_spec") as Dictionary).get("choices", []):
+			if String((c as Dictionary).get("id", "")) == id:
+				return String((c as Dictionary).get("hint", ""))
+	return ""
+
+
 static func press_card(v: LivingValley, id: String) -> bool:
 	var card: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
 	if card == null:
