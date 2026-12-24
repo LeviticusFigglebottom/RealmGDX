@@ -61,12 +61,10 @@ static func on() -> bool:
 	return OS.get_environment("REALM_FINE_FLORA") != "0"
 
 
-## Collision boxes of a plant from its middle mesh. A tree: one post up to where a rider's head is, from its bark
+## Collision boxes of a tree from its middle mesh (what is no tree: solids(), sides()): one post up to where a rider's head is, from its bark
 ## at the hip, over the flare of its roots (they are stepped over), then its crown in slices, so a lens is kept out of the leaves.
-static func boxes(arr: Array, tree: bool) -> Array:
+static func boxes(arr: Array) -> Array:
 	var bank: GDScript = load("res://world/foliage/voxel_flora_bank.gd")
-	if not tree:
-		return bank.call(&"boxes_of", arr, 5)
 	var vv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	var kinds: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
 	var ii: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
@@ -108,22 +106,98 @@ static func boxes(arr: Array, tree: bool) -> Array:
 	return out
 
 
-## The wood of a fallen trunk that a shot meets, in narrow boxes, each inside one of its collision boxes `bl` so a walker meets nothing new.
-static func wood_boxes(v: String, bl: Array) -> Array:
-	var cut: Array[AABB] = []
-	var q: Dictionary = (load("res://world/foliage/voxel_flora_bank.gd").call(&"fine_spec", v) as Dictionary)["p"]
-	var l := float(q["length"])
-	var g := float(q["girth"])
-	for part: Array in [[-l * 0.5 - 0.28, -l * 0.5, 1.25], [-l * 0.5, 0.0, 0.90], [0.0, l * 0.5, 0.72]]:      # the roots, the thick half, the thin
-		var x0 := float(part[0])
-		var rad := g * float(part[2])
-		cut.append(AABB(Vector3(x0, 0.0, -rad), Vector3(float(part[1]) - x0, g * 0.74 + rad, rad * 2.0)))
+## What of a stone, a fallen trunk, a crystal or a cactus stops a man, a lens or a shot: each great piece of drawn stone and wood is a body
+## of its own that follows its drawn corners. Twigs, ferns, flowers and leaves are none; a shrub of leaves and canes has no body at all.
+## `arr`: the near mesh, for that is the one he stands before.
+static func solids(arr: Array, form: String) -> Array:
+	if form in SOFT:
+		return []
+	var kinds: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+	var vv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var ii: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var fleshy := form in ["paddles", "shards"]             # flat pads, slim crystals: each of them counts
+	var from := PackedInt32Array()
+	for t in range(0, ii.size(), 3):
+		if kinds[ii[t]].y > 1.5 or fleshy:
+			from.append(t)
+	if form == "rosette":
+		return _heart(vv)
 	var out: Array = []
-	for c: AABB in cut:
-		for bx: Array in bl:
-			var w := c.intersection(AABB((bx[0] as Vector3) - (bx[1] as Vector3) * 0.5, bx[1]))
-			if w.size.x > 0.05 and w.size.y > 0.05 and w.size.z > 0.05:
-				out.append([w.get_center(), w.size, false])
+	for tris: PackedVector3Array in _hanging_together(vv, ii, from):
+		if tris.size() < 24 or (_thickness(tris) < THIN_M and not fleshy):
+			continue
+		var box := AABB(tris[0], Vector3.ZERO)
+		for q: Vector3 in tris:
+			box = box.expand(q)
+		if box.end.y < LOW_M or maxf(box.size.x, maxf(box.size.y, box.size.z)) < 0.2 or box.size.x < 0.02 or box.size.y < 0.02 or box.size.z < 0.02:
+			continue
+		out.append([box.get_center(), box.size, null, Basis.IDENTITY, true, _hull(tris, box)])
+	return out
+
+
+const SOFT := ["mound", "thicket", "tangle", "clump", "bigleaf", "whips"]      # leaves and canes
+const THIN_M := 0.03                  # volume over skin of the thinnest piece that stops a man: a bough 12 cm through
+const LOW_M := 0.12                   # what stands no higher than this is trodden on
+
+
+static func _thickness(tris: PackedVector3Array) -> float:
+	var mid := Vector3.ZERO
+	for q: Vector3 in tris:
+		mid += q / float(tris.size())
+	var skin := 0.0
+	var full := 0.0
+	for t in range(0, tris.size(), 3):
+		var x := (tris[t + 1] - tris[t]).cross(tris[t + 2] - tris[t])
+		skin += x.length() * 0.5
+		full += absf(x.dot(tris[t] - mid)) / 6.0
+	return full / maxf(skin, 0.0001)
+
+
+## The heart of a rosette of swords, where they stand too close to pass: between them, further out, there is room for a leg.
+static func _heart(vv: PackedVector3Array) -> Array:
+	var box := AABB(vv[0], Vector3.ZERO)
+	for q: Vector3 in vv:
+		box = box.expand(q)
+	var half := minf(box.size.x, box.size.z) * 0.18
+	var high := box.end.y * 0.5
+	return [[Vector3(0, high * 0.5, 0), Vector3(half * 2.0, high, half * 2.0), null, Basis.IDENTITY, true, PackedVector3Array()]]
+
+
+## The same for what is built of voxels (graves, columns, hoodoos), whose pieces share no corners and are full of clefts: one body made
+## of the drawn sides themselves (Bank.shape_of).
+static func sides(arr: Array) -> Array:
+	var vv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var ii: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var box := AABB(vv[ii[0]], Vector3.ZERO)
+	for i in ii:
+		box = box.expand(vv[i])
+	var on := PackedVector3Array()
+	for i in ii:
+		on.append((vv[i] - box.get_center()) / box.size)
+	return [[box.get_center(), box.size, null, Basis.IDENTITY, true, on]]
+
+
+## The corners that make the hull of a piece, some fifty at most, as parts of its box (-0.5 .. 0.5).
+static func _hull(on: PackedVector3Array, box: AABB) -> PackedVector3Array:
+	var unit := {}
+	for q: Vector3 in on:
+		unit[((q - box.get_center()) / box.size).snappedf(0.001)] = true
+	if unit.size() <= 48:
+		return PackedVector3Array(unit.keys())
+	var got := {}
+	for k in 64:                                            # ways spread evenly over the sphere
+		var y := 1.0 - (float(k) + 0.5) / 32.0
+		var way := Vector3(cos(2.39996 * float(k)) * sqrt(1.0 - y * y), y, sin(2.39996 * float(k)) * sqrt(1.0 - y * y))
+		var best := Vector3.ZERO
+		var most := -INF
+		for q2: Vector3 in unit:
+			if q2.dot(way) > most:
+				most = q2.dot(way)
+				best = q2
+		got[best] = true
+	var out := PackedVector3Array()
+	for c: Vector3 in got:
+		out.append(c)
 	return out
 
 
@@ -155,41 +229,12 @@ static func _stems(arr: Array, low: float) -> Array:
 	var vv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	var kinds: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
 	var ii: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
-	var up := {}                                            # a corner -> the corner that speaks for it
-	var root := func(k: Vector3i) -> Vector3i:
-		var at: Vector3i = k
-		var over: Vector3i = up[at]
-		while over != at:
-			var next: Vector3i = up[over]
-			up[at] = next
-			at = next
-			over = up[at]
-		return at
-	var own: Array[Vector3i] = []
-	var from: PackedInt32Array = []
+	var from := PackedInt32Array()
 	for t in range(0, ii.size(), 3):
-		if kinds[ii[t]].y <= 1.5:
-			continue
-		var ks: Array[Vector3i] = []
-		for k in 3:
-			var key := Vector3i((vv[ii[t + k]] * 500.0).round())
-			if not up.has(key):
-				up[key] = key
-			ks.append(key)
-		up[root.call(ks[1])] = root.call(ks[0])
-		up[root.call(ks[2])] = root.call(ks[0])
-		own.append(ks[0])
-		from.append(t)
-	var by := {}
-	for i in own.size():
-		var r0: Vector3i = root.call(own[i])
-		if not by.has(r0):
-			by[r0] = PackedVector3Array()
-		for k in 3:
-			by[r0].append(vv[ii[from[i] + k]])
+		if kinds[ii[t]].y > 1.5:
+			from.append(t)
 	var out: Array = []
-	for r1: Vector3i in by:
-		var tris: PackedVector3Array = by[r1]
+	for tris: PackedVector3Array in _hanging_together(vv, ii, from):
 		var y0 := INF
 		var y1 := -INF
 		for q: Vector3 in tris:
@@ -211,6 +256,39 @@ static func _stems(arr: Array, low: float) -> Array:
 			tris = both
 		out.append(tris)
 	return out
+
+
+## The sides `from` (first corner of each) in heaps that hang together, corner on corner, as [a, b, c, a, b, c...].
+static func _hanging_together(vv: PackedVector3Array, ii: PackedInt32Array, from: PackedInt32Array) -> Array:
+	var up := {}                                            # a corner -> the corner that speaks for it
+	var root := func(k: Vector3i) -> Vector3i:
+		var at: Vector3i = k
+		var over: Vector3i = up[at]
+		while over != at:
+			var next: Vector3i = up[over]
+			up[at] = next
+			at = next
+			over = up[at]
+		return at
+	var own: Array[Vector3i] = []
+	for t: int in from:
+		var ks: Array[Vector3i] = []
+		for k in 3:
+			var key := Vector3i((vv[ii[t + k]] * 500.0).round())
+			if not up.has(key):
+				up[key] = key
+			ks.append(key)
+		up[root.call(ks[1])] = root.call(ks[0])
+		up[root.call(ks[2])] = root.call(ks[0])
+		own.append(ks[0])
+	var by := {}
+	for i in own.size():
+		var r0: Vector3i = root.call(own[i])
+		if not by.has(r0):
+			by[r0] = PackedVector3Array()
+		for k in 3:
+			by[r0].append(vv[ii[from[i] + k]])
+	return by.values()
 
 
 ## Where the plane at height y cuts a stem.
@@ -369,7 +447,8 @@ func grow(form: String) -> void:
 		if not pale.is_empty():
 			g["bark"] = pale
 	if form == "snag":
-		bark_gain = 0.62 if not has("ember") else 1.5       # bleached wood stands in the open sun
+		if not has("moss"):                                 # one that still has its bark keeps the living tree's tone
+			bark_gain = 0.62 if not has("ember") else 1.5   # bleached wood stands in the open sun
 	elif form == "birch":
 		bark_gain = 0.92
 	match form:
@@ -579,6 +658,7 @@ func _birch() -> void:
 	roots(4, girth * 2.0, girth * 1.05, girth * 1.6, "bark", 0.0)            # of its own pale wood: dark ones stood round it like a trivet
 	stream(200)
 	const NB := 9
+	var bare := num("bare", 0.0)               # in its winter: 1 = twigs that hang and a last leaf, 2 = sprays that reach up
 	for i in NB:
 		var f := float(i) / float(NB - 1)
 		var from := along(pts, lerpf(0.44, 0.97, f))
@@ -587,9 +667,62 @@ func _birch() -> void:
 		var to := from + Vector3(cos(a) * reach, reach * 0.72, sin(a) * reach)
 		bough(from, to, 0.038, 0.014, "bark", 4, 0.08, 2)
 		var q := lerpf(0.72, 0.46, f) * rr(0.85, 1.15)
+		if bare > 0.0:
+			if bare > 1.5:
+				_twigs(from, to, q)
+			else:
+				_bare_spray(from, to, a, q)
+			continue
 		to.y = maxf(to.y, CLEAR_M + q * 1.0)
 		crown(to, Vector3(q, q * 0.92, q), "leaf", 22.0, 0.17, 0.55, 0.66, 0.7, rr(0.95, 1.12))
+	if bare > 0.0:
+		if bare > 1.5:
+			_twigs(pts[pts.size() - 2], pts[pts.size() - 1], 0.6)
+			return
+		var top := pts[pts.size() - 1]
+		for i in 3:
+			_bare_spray(top - Vector3(0, 0.5, 0), top + Vector3(cos(2.1 * float(i)) * 0.22, 0.45, sin(2.1 * float(i)) * 0.22), 2.1 * float(i), 0.40)
+		return
 	crown(pts[pts.size() - 1] + Vector3(0, 0.1, 0), Vector3(0.42, 0.62, 0.42), "leaf", 22.0, 0.17, 0.5, 0.66, 0.7, 1.12)
+
+
+## A birch's bough in winter: thin dark twigs that fork off it and hang at their ends, and a last yellow leaf here and there.
+func _bare_spray(from: Vector3, to: Vector3, a: float, q: float) -> void:
+	var n := 7 if lod == NEAR else (5 if lod == MID else 3)
+	for k in n:
+		var o := from.lerp(to, rr(0.35, 1.0))
+		var b := a + rr(-1.1, 1.1)
+		var d := Vector3(cos(b) * rr(0.5, 1.0), rr(0.25, 0.95), sin(b) * rr(0.5, 1.0)) * q * 1.25
+		var e := o + d
+		if lod == FAR:                                      # a haze of twigs: slim blades, no wood thinner than a pixel
+			var c := col("twig", r(), 1.15)
+			var side := d.cross(Vector3.UP).normalized() * 0.055
+			tri(o - side, e, o + side, Vector3(d.x, 0.4, d.z).normalized(), c, c, c, Vector3.ZERO, WOOD, Vector2.ZERO, true)
+			continue
+		bough(o, e, 0.013, 0.006, "twig", 3, 0.06, 2)
+		for h in (3 if lod == NEAR else 1):
+			var g := o.lerp(e, rr(0.45, 1.0))
+			var tip := g + Vector3(cos(b) * rr(0.02, 0.16), -rr(0.18, 0.46), sin(b) * rr(0.02, 0.16))
+			var c2 := col("twig", r(), 1.0)
+			var s2 := Vector3(-sin(b), 0, cos(b)) * (0.007 if lod == NEAR else 0.014)
+			tri(g - s2, tip, g + s2, Vector3(cos(b), 0.3, sin(b)).normalized(), c2, c2, c2, Vector3.ZERO, WOOD, Vector2.ZERO, true)
+			if r() < num("last", 0.0) * 0.6:
+				leaf(tip, Vector3(rr(-0.4, 0.4), -1.0, rr(-0.4, 0.4)), 0.10 if lod == NEAR else 0.16, 0.07, Vector3(cos(b), 0.5, sin(b)).normalized(), col("leaf", r(), 0.9), col("leaf", r(), 1.15), 0.7)
+## A bough in winter: it forks into a spray of thin twigs `q` long, each with a shorter one from its middle.
+func _twigs(from: Vector3, to: Vector3, q: float) -> void:
+	var on := (to - from).normalized()
+	var n := 3 if lod == FAR else 6
+	for k in n:
+		var a := TAU * (float(k) + rr(-0.3, 0.3)) / float(n)
+		var side := on.cross(Vector3.UP)
+		side = Vector3.RIGHT if side.length() < 0.1 else side.normalized()
+		var out := side.rotated(on, a)
+		var root := from.lerp(to, rr(0.55, 1.0))
+		var tip := root + (on * rr(0.6, 1.0) + out * rr(0.45, 0.8) + Vector3(0, 0.18, 0)) * q
+		bough(root, tip, 0.030 if lod == FAR else 0.015, 0.006, "bark", 3, 0.05, 1)
+		if lod != FAR:
+			var mid := root.lerp(tip, rr(0.35, 0.6))
+			bough(mid, mid + (on * rr(0.2, 0.6) - out * rr(0.1, 0.5) + Vector3(0, 0.15, 0)) * q * 0.7, 0.010, 0.005, "bark", 3, 0.03, 1)
 
 
 ## Conifers: whorls of drooping fronds that shorten to a spire. Data: height, width, tiers, droop, snow, taper.
@@ -717,14 +850,25 @@ func _windbent() -> void:
 ## Standing dead wood: bleached or charred, bare crooked arms.
 func _snag() -> void:
 	var h := num("height", 60.0) / 16.0 * 1.15
-	var girth := 0.17 + h * 0.022
+	var girth := (0.17 + h * 0.022) * num("thick", 1.0)
+	var broken := num("snapped", 0.0) > 0.0
+	var moss := 0.9 if has("moss") else 0.0
+	if moss > 0.0:
+		bark_skin = "furrow"
 	stream(50)
-	var pts := trunk(h, girth, girth * 0.32, Vector3(r() - 0.5, 0, r() - 0.5) * h * 0.28, 0.5, "bark", 7, 8, 0.0)
-	roots(int(num("roots", 4.0)) + 1, girth * 2.8, girth, girth * 1.7, "bark", 0.0)
+	var pts := trunk(h, girth, girth * (0.74 if broken else 0.32), Vector3(r() - 0.5, 0, r() - 0.5) * h * 0.28, 0.18 if broken else 0.5, "bark", 7, 5 if broken else 8, moss)
+	roots(int(num("roots", 4.0)) + 1, girth * 2.8, girth, girth * 1.7, "bark", moss)
 	stream(200)
-	const ARMS := 7
-	for i in ARMS:
-		var t := lerpf(0.42, 0.98, float(i) / float(ARMS - 1))
+	var arms := int(num("arms", 7.0))
+	if broken:                                              # the storm broke it: long splinters on the side that held last
+		var top := pts[pts.size() - 1]
+		for i in 6:
+			var b := TAU * float(i) / 6.0
+			var foot := top + Vector3(cos(b), 0, sin(b)) * girth * 0.36
+			var up := girth * lerpf(0.5, 3.0, pow(0.5 + 0.5 * cos(b - 0.9), 2.0)) * rr(0.75, 1.2)
+			bough(foot - Vector3(0, girth * 0.5, 0), foot + Vector3(cos(b) * 0.03, up, sin(b) * 0.03), girth * 0.40, 0.012, "bark", 5, 0.0, 2)
+	for i in arms:
+		var t := lerpf(0.42, 0.98 if not broken else 0.80, float(i) / float(maxi(arms - 1, 1)))
 		var from := along(pts, t)
 		var a := 2.4 * float(i) + rr(-0.4, 0.4)
 		var l := lerpf(1.45, 0.55, t) * rr(0.7, 1.2)
@@ -1547,6 +1691,8 @@ func _shards() -> void:
 	var th := num("thick", 5.0) / 16.0
 	if has("rock"):
 		mass(Vector3(0, th * 0.4, 0), Vector3(th * 2.2, th * 1.2, th * 2.0), "rock", 0.4, 1.0, 0.0, 0.9, STONE, -0.3)
+	if num("core", 0.0) > 0.0:                           # grown together at the foot: between slim blades that lean apart a man was held fast
+		mass(Vector3(0, h * 0.24, 0), Vector3(th * num("core", 1.0), h * 0.34, th * num("core", 1.0)), "blade", 0.22, 0.86, 0.0, 0.9, STONE, -0.6)
 	for i in int(num("blades", 6.0)):
 		var a := TAU * 0.382 * float(i) + r()
 		var k := 1.0 if i == 0 else rr(0.35, 0.8)

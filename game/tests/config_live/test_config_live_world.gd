@@ -33,8 +33,13 @@ func _initialize() -> void:
 	var cold := _boot({"world.climate": "frozen"})
 	var hot := _boot({"world.climate": "hot"})
 	var temperate := _boot({"world.climate": "temperate"})
+	# Belorgard wears a land of the climate (HomeLand, drawn by the seed), and its weather is that land's.
+	const HL := preload("res://world/region/home_land.gd")
+	var c_land := HL.for_climate("frozen", 4)
+	var h_land := HL.for_climate("hot", 4)
+	u.check(c_land == "taiga" and h_land in ["savanna", "cactus_scrub"], "world.climate: a land for each", [c_land, h_land])
 	print("weather: default %s | frozen %s | hot %s" % [base.biome, cold.biome, hot.biome])
-	u.check(String(base.biome) == "temperate_meadow" and String(cold.biome) == "tundra" and String(hot.biome) == "jungle",
+	u.check(String(base.biome) == "temperate_meadow" and String(cold.biome) == c_land and String(hot.biome) == h_land,
 		"world.climate: the valley's weather climate follows it", [base.biome, cold.biome, hot.biome])
 	u.check(String(cold.weather) != String(base.weather) and String(hot.weather) != String(base.weather) and float(cold.mean_c) < float(base.mean_c) and float(hot.mean_c) > float(base.mean_c),
 		"world.climate: twenty days of frozen weather are colder, and of hot weather warmer, than the meadow's",
@@ -43,16 +48,16 @@ func _initialize() -> void:
 	# The climate is kept on the way to the hamlet: active_hamlet_biome() (starting kit, market, caravans, weather after a
 	# load) and the Living Valley's weather sync, which hands in the valley world's own biome (the meadow), keep it;
 	# underground keeps its own; a journey without the rule keeps the hamlet's.
-	u.check(String(cold.hamlet) == "tundra" and String(hot.hamlet) == "jungle" and String(base.hamlet) == "temperate_meadow",
+	u.check(String(cold.hamlet) == c_land and String(hot.hamlet) == h_land and String(base.hamlet) == "temperate_meadow",
 		"world.climate: the hamlet's biome follows it", [base.hamlet, cold.hamlet, hot.hamlet])
-	u.check(String(cold.synced) == "tundra" and String(hot.synced) == "jungle" and String(base.synced) == "temperate_meadow",
+	u.check(String(cold.synced) == c_land and String(hot.synced) == h_land and String(base.synced) == "temperate_meadow",
 		"world.climate: the valley's weather sync does not drop it", [base.synced, cold.synced, hot.synced])
-	u.check(String(cold.auto) == "tundra" and String(base.auto) == "temperate_meadow",
+	u.check(String(cold.auto) == c_land and String(base.auto) == "temperate_meadow",
 		"world.climate: weather back on auto stays under it", [base.auto, cold.auto])
 	u.check(String(cold.under) == "underdeep" and String(base.under) == "underdeep",
 		"world.climate: underground keeps its own weather", [base.under, cold.under])
 	# The HUD's bind context (LivingValley, "biome_id") names the climate's biome, as the weather it shows does.
-	u.check(String(cold.surface) == "tundra" and String(hot.surface) == "jungle" and String(base.surface) == "temperate_meadow",
+	u.check(String(cold.surface) == c_land and String(hot.surface) == h_land and String(base.surface) == "temperate_meadow",
 		"world.climate: the HUD's biome is the climate's", [base.surface, cold.surface, hot.surface])
 	# Generated output: the climate moves weather only. The ground the valley world is grown under (ValleyMap's hamlet
 	# biome: the voxel field's and shipped cache's identity, core/shipped_cache.gd) stays the meadow, so the default's
