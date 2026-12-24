@@ -273,6 +273,32 @@ func _raise(id: int, pl: Dictionary) -> bool:
 	return true
 
 
+## The beasts of a den that has a body (BeastLairs): `bodies` [{species, pos, yaw, leads}] stand as a lair of their own, let go when
+## the den says so or nobody is near. Null where the country has no monsters or its ground is not in yet.
+func raise_home(id: int, species: String, lair: String, bodies: Array, c: Vector3) -> WildBestiary:
+	if not enabled() or bodies.is_empty() or not bool(world.call(&"is_walkable", c)):
+		return null
+	drop_home(id)
+	cleared.erase(id)
+	var res := _data().resolve_species(species)
+	if not bool(res.get("ok", false)) or not MonsterLook.has(DungeonBestiary.creature_of(species)):
+		return null
+	var b := WildBestiary.new()
+	b.species = species
+	b.lair = lair
+	b.wake_m = float((_doc["wake_m"] as Dictionary).get(String(res.get("size", "medium")), 15.0))
+	add_child(b)
+	b.setup_wild(world, "%d" % id, bodies, c, absi(world_seed * 31 + id) & 0x7fffffff, visuals, _data())
+	lairs[id] = b
+	return b
+
+
+func drop_home(id: int) -> void:
+	if lairs.has(id):
+		_drop(id)
+		slain.erase(id)
+
+
 const CORPSE_GONE_S := 1.0e6
 
 

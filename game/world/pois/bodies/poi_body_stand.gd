@@ -273,8 +273,22 @@ func _start(id: String, spec: Dictionary) -> void:
 	spec["relief"] = PoiBody.relief(String(r["kind"]), lie["mid"], float(lie["yaw"]), float(r["floor"]), _y)
 	r["relief"] = spec["relief"]
 	r["settled"] = _all_live(r)
+	if visuals:
+		spec["tint"] = _tints(r)
 	var out: Array = [{}]
 	_busy[id] = {"task": WorkerThreadPool.add_task(_grow.bind(spec, visuals, out), false, "place body"), "out": out, "sig": sig, "row": r}
+
+
+## The colours the country draws its ground in there (none where the world has no such look: Belorgard, a stage).
+func _tints(r: Dictionary) -> PackedColorArray:
+	if not is_instance_valid(world) or not world.has_method(&"ground_mat_at"):
+		return PackedColorArray()
+	var region: Variant = world.get(&"region")
+	var look: RegionBiomeLook = (region as Object).get(&"look") if is_instance_valid(region) else null
+	if not is_instance_valid(look):
+		return PackedColorArray()
+	return PoiBody.tints(String(r["kind"]), r["lie"]["mid"], float(r["lie"]["yaw"]), func(x: float, z: float) -> Color:
+		return look.ground_colour(x, _y(x, z), z, int(world.call(&"ground_mat_at", x, z)) * 4 + 1, false))
 
 
 static func _grow(spec: Dictionary, p_visuals: bool, out: Array) -> void:
@@ -305,7 +319,7 @@ func _set_down(id: String, made: Dictionary, sig: int) -> void:
 	var lie: Dictionary = r["lie"]
 	var mid: Vector2 = lie["mid"]
 	var mats := _mats()
-	var u := build(made, visuals, mats[0], mats[1], PoiBody.seen_m(String(r["kind"])))
+	var u := build(made, visuals, mats[0], mats[1], PoiBody.seen_m(String(r["kind"])), mats[2])
 	var node: Node3D = u["node"]
 	node.name = "Body_%s" % String(r["kind"])
 	add_child(node)
@@ -335,12 +349,12 @@ func _set_down(id: String, made: Dictionary, sig: int) -> void:
 func _mats() -> Array:
 	var ow: Variant = world.get(&"overworld") if is_instance_valid(world) else null
 	if visuals and ow is Object and is_instance_valid(ow):
-		return [(ow as Object).call(&"material"), (ow as Object).call(&"glow_material")]
-	return [null, null]
+		return [(ow as Object).call(&"material"), (ow as Object).call(&"glow_material"), (ow as Object).call(&"tree_material")]
+	return [null, null, null]
 
 
 ## The node of a grown body: near and far mesh, walls, parts, lamps. The studio builds with it too.
-static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Material, seen: float) -> Dictionary:
+static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Material, seen: float, fine: Material = null) -> Dictionary:
 	var node := Node3D.new()
 	var out := {"node": node, "parts": [], "lights": [], "body": null}
 	var body := StaticBody3D.new()
@@ -349,7 +363,7 @@ static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Materi
 	out["body"] = body
 	_wall(body, made, Transform3D.IDENTITY)
 	if p_visuals:
-		_meshes(node, made, mat, glow, seen)
+		_meshes(node, made, fine if bool(made.get("fine", false)) and fine != null else mat, glow, seen)
 		for what: String in AIR:
 			var at := PackedVector3Array()
 			for h: Dictionary in made["hooks"]:
@@ -448,6 +462,8 @@ static func _meshes(node: Node3D, made: Dictionary, mat: Material, glow: Materia
 		mi.mesh = m
 		for si in m.get_surface_count():
 			mi.set_surface_override_material(si, glow if m.surface_get_name(si) == "glow" else mat)
+		if bool(made.get("fine", false)):
+			mi.set_instance_shader_parameter(&"tree_like", 2.0)      # nature's own pieces: the woods' material, no crown to cut
 		if w == "mesh":
 			mi.visibility_range_end = NEAR_M
 			mi.visibility_range_end_margin = FADE_M

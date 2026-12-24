@@ -70,8 +70,10 @@ func _run() -> void:
 			var half := PoiBody.half_of(kind)
 			spec["relief"] = PoiBody.relief(kind, Vector2.ZERO, 0.0, 0.0, func(x: float, _z: float) -> float: return minf(0.0, (x - half.x) * slope))
 			var made := PoiBody.make(spec)
-			var u := PoiBodyStand.build(made, true, ow.material(), ow.glow_material(), PoiBody.seen_m(kind))
+			var u := PoiBodyStand.build(made, true, ow.material(), ow.glow_material(), PoiBody.seen_m(kind), ow.tree_material())
 			var node: Node3D = u["node"]
+			for h: Node in node.find_children("*", "BeastHome", true, false):      # nobody tells it the hour here
+				h.set(&"hour", {"night": 23.0, "dusk": 18.8}.get(hour, 8.0))
 			root.add_child(node)
 			node.position.y = PoiBodyStand.LIFT_M
 			_ground(node, spec, slope, half)

@@ -6,6 +6,8 @@ extends RefCounted
 ##                                                static func parts(spec) -> Array            (optional: what moves)
 ##                                                static func draw_part(id, c, spec) -> void  (with parts)
 ##                                                static func node_part(id, spec) -> Node3D   (a part with "node": true: no voxels)
+##                                                static func skin(spec, visuals) -> Dictionary  (finer than voxels: {mesh, far, faces,
+##                                                fine: true} in place of the canvas's, which then only says where things are)
 ##   data/surfacing/bodies/<lane>.json            {"kinds": {"<kind>": {row}}}
 ## `make` grows one on any thread, from its spec alone: the same spec gives the same body. `site` finds how it lies on a
 ## place's ground. PoiBodyStand sets it down in the world.
@@ -14,7 +16,7 @@ const DIR := "surfacing/bodies/"
 const LANES: Array[String] = ["y", "sk", "w", "ct", "dg", "db", "cr", "u", "we"]
 const S := PoiCanvas.S
 const FAR := 4                           # a far cell is this many voxels (0.5 m)
-const RELIEF := 17                       # the ground under a body is read at so many points a side
+const RELIEF := 17                       # the ground under a body is read at so many points a side (row `relief`: more, for what lies flat on it)
 const BANK_M := 6.0                       # an earth bank from a level floor down to the land reaches at the most this far out
 const RELIEF_PAST_M := 6.0               # ... this far past its half extents
 const DEEP_MIN_M := 1.0                  # foundations go this far under the floor (worldgen: a plot's edge may fall by as much)
@@ -270,29 +272,60 @@ static func turn(p: Vector2, yaw: float) -> Vector2:
 
 ## The heights under a body, less its floor `y`, RELIEF x RELIEF over its half extents and RELIEF_PAST_M; `height(x, z)`.
 static func relief(kind: String, mid: Vector2, yaw: float, y: float, height: Callable) -> PackedFloat32Array:
+	var n := maxi(int(row(kind).get("relief", RELIEF)), 2)
 	var out := PackedFloat32Array()
-	out.resize(RELIEF * RELIEF)
+	out.resize(n * n)
 	var h := half_of(kind) + Vector2.ONE * RELIEF_PAST_M
-	for j in RELIEF:
-		for i in RELIEF:
-			var q := mid + turn(Vector2((float(i) / float(RELIEF - 1) * 2.0 - 1.0) * h.x, (float(j) / float(RELIEF - 1) * 2.0 - 1.0) * h.y), yaw)
-			out[j * RELIEF + i] = float(height.call(q.x, q.y)) - y
+	for j in n:
+		for i in n:
+			var q := mid + turn(Vector2((float(i) / float(n - 1) * 2.0 - 1.0) * h.x, (float(j) / float(n - 1) * 2.0 - 1.0) * h.y), yaw)
+			out[j * n + i] = float(height.call(q.x, q.y)) - y
 	return out
 
 
 ## The ground's height over the floor at (x, z) of the body, from its relief (0 without one).
 static func land_at(spec: Dictionary, x: float, z: float) -> float:
 	var g: PackedFloat32Array = spec.get("relief", PackedFloat32Array())
-	if g.size() != RELIEF * RELIEF:
+	if g.size() < 4:
 		return 0.0
+	var n := int(roundf(sqrt(float(g.size()))))
 	var h := half_of(String(spec["kind"])) + Vector2.ONE * RELIEF_PAST_M
-	var u := clampf((x / h.x + 1.0) * 0.5 * float(RELIEF - 1), 0.0, float(RELIEF - 1) - 0.001)
-	var v := clampf((z / h.y + 1.0) * 0.5 * float(RELIEF - 1), 0.0, float(RELIEF - 1) - 0.001)
+	var u := clampf((x / h.x + 1.0) * 0.5 * float(n - 1), 0.0, float(n - 1) - 0.001)
+	var v := clampf((z / h.y + 1.0) * 0.5 * float(n - 1), 0.0, float(n - 1) - 0.001)
 	var i := int(u)
 	var j := int(v)
-	var a := lerpf(g[j * RELIEF + i], g[j * RELIEF + i + 1], u - i)
-	var b := lerpf(g[(j + 1) * RELIEF + i], g[(j + 1) * RELIEF + i + 1], u - i)
+	var a := lerpf(g[j * n + i], g[j * n + i + 1], u - i)
+	var b := lerpf(g[(j + 1) * n + i], g[(j + 1) * n + i + 1], u - i)
 	return lerpf(a, b, v - j)
+
+
+## The ground's own colour under and round a body, as it is drawn there (linear), row `tint` points a side over the same reach as the
+## relief; `colour(x, z)`. For what fades out into the land it lies in.
+static func tints(kind: String, mid: Vector2, yaw: float, colour: Callable) -> PackedColorArray:
+	var n := maxi(int(row(kind).get("tint", 0)), 0)
+	var out := PackedColorArray()
+	var h := half_of(kind) + Vector2.ONE * RELIEF_PAST_M
+	if n < 2:
+		return out
+	for j in n:
+		for i in n:
+			var q := mid + turn(Vector2((float(i) / float(n - 1) * 2.0 - 1.0) * h.x, (float(j) / float(n - 1) * 2.0 - 1.0) * h.y), yaw)
+			out.append(colour.call(q.x, q.y))
+	return out
+
+
+## The ground's colour at (x, z) of the body, from its `tint` (alpha 0 without one).
+static func tint_at(spec: Dictionary, x: float, z: float) -> Color:
+	var g: PackedColorArray = spec.get("tint", PackedColorArray())
+	if g.size() < 4:
+		return Color(0, 0, 0, 0)
+	var n := int(roundf(sqrt(float(g.size()))))
+	var h := half_of(String(spec["kind"])) + Vector2.ONE * RELIEF_PAST_M
+	var u := clampf((x / h.x + 1.0) * 0.5 * float(n - 1), 0.0, float(n - 1) - 0.001)
+	var v := clampf((z / h.y + 1.0) * 0.5 * float(n - 1), 0.0, float(n - 1) - 0.001)
+	var i := int(u)
+	var j := int(v)
+	return g[j * n + i].lerp(g[j * n + i + 1], u - i).lerp(g[(j + 1) * n + i].lerp(g[(j + 1) * n + i + 1], u - i), v - j)
 
 
 # ------------------------------------------------------------------ growing one
@@ -303,12 +336,12 @@ static func land_at(spec: Dictionary, x: float, z: float) -> float:
 ##   facts    {war, famine: bool; prosperity: 0..; years: since what happened here, -1 none}
 ##   band     which of the row's `bands` of hours it is, -1 none; extras: what the ground says of a bridge (span_half, lane_half, drop_m)
 ##   ground, water (the water's height over the floor, NAN none), back_m, way (local points to the road)
-##   relief   the ground (land_at)
+##   relief   the ground (land_at); tint: its colours (tint_at)
 ##   sky      the weather that lies on it (PoiSky, docs/cloud/we/places.md)
 static func spec_of(kind: String, seed_v: int, biome := "temperate_meadow", culture := "hearthfolk", more := {}) -> Dictionary:      # land: ok, a hand-made spec (tests, the studio); the game names the land
 	var out := {"kind": kind, "seed": seed_v, "biome": biome, "culture": culture, "state": "intact", "gore": "low", "era": "", "cause": "",
 		"wear": VoxelVolume.hash3(seed_v, 71, 5), "marks": {"did": {}}, "facts": {"war": false, "famine": false, "prosperity": 1.0, "years": -1},
-		"ground": String(row(kind).get("ground", "level")), "water": NAN, "back_m": 0.0, "way": PackedVector2Array(), "band": -1, "extras": {}, "relief": PackedFloat32Array(), "sky": PoiSky.MILD}
+		"ground": String(row(kind).get("ground", "level")), "water": NAN, "back_m": 0.0, "way": PackedVector2Array(), "band": -1, "extras": {}, "relief": PackedFloat32Array(), "tint": PackedColorArray(), "sky": PoiSky.MILD}
 	out.merge(more, true)
 	if not (out["marks"] as Dictionary).has("did"):
 		out["marks"]["did"] = {}
@@ -416,6 +449,8 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 	var out := _shape(c, visuals, Vector3(-c.cx, -c.gy, -c.cz))
 	out.merge({"kind": kind, "state": String(spec["state"]), "band": int(spec["band"]), "marks": spec["marks"], "lights": c.lights, "flames": c.flames, "hooks": c.hooks, "floaters": c.removed_floaters, "counts": c.counts,
 		"spec": spec, "sdigest": c.structure_digest(), "vdigest": c.voxel_digest(), "tall": float(c.sy - c.gy) * S, "size": Vector3(c.sx, c.sy, c.sz) * S, "parts": []})
+	if scr.has_method(&"skin"):
+		out.merge(scr.call(&"skin", spec, visuals), true)
 	if scr.has_method(&"parts"):
 		for p0: Dictionary in scr.call(&"parts", spec):
 			var p := part_of(p0)

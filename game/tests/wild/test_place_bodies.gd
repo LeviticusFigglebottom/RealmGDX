@@ -25,7 +25,7 @@ const NEAR_TRIS := 140000
 const FAR_TRIS := 14000
 const WALL_TRIS := 24000
 const MAX_MS := 2500.0
-const KEYS: Array[String] = ["half", "height", "lay", "ground", "spot", "seen", "found", "people", "beasts", "by_card", "passes", "bands", "fray", "deep", "road_lane_m", "script", "lane", "doc"]
+const KEYS: Array[String] = ["half", "height", "lay", "ground", "spot", "seen", "found", "people", "beasts", "by_card", "passes", "bands", "fray", "deep", "road_lane_m", "relief", "tint", "script", "lane", "doc"]
 
 var checks := 0
 var fails := 0
