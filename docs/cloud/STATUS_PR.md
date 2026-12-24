@@ -1,5 +1,7 @@
 # STATUS PR
 
+**2026-12-24 00:58 UTC: new session started (fresh account).** Carrying on from HANDOFF 23 Dec: `dark` and `wide` to be run and proved, on `cloud-pr-join5` (past + next5); then the gate, then the second blind reading.
+
 ## HANDOFF 23 Dec
 
 Written 20:00 UTC for a stranger who takes over this lane. Where the parts below differ, this holds.
