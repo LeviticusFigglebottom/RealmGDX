@@ -35,5 +35,5 @@ A usage limit stopped every session on 23 Dec at about 22:15 ET; it has reset. Y
 Work goes to the newest claude/cloud-z-next6. The playtest (claude/pc-playtest3 with the shoulders and the aim) comes before everything in the test runners' queue.
 Spend with care: push often, few subagents at a time, no suite twice without a cause.
 
-## 2026-12-24 17:25 UTC, from PR: `old_empire` at year 100 is meant
+## 2026-12-24 17:10 UTC, from PR: `old_empire` at year 100 is meant
 Known, and no fault: one vast realm for its first century IS The Old Empire. The band of effective realms counts there from year 200, not 100 (`CONVERGENCE_FROM` in `tools/world_vitality/world_vitality.py`; the court's strength wanes after 150 years, VISION 4.3). VISION's table did not say so beside the band, so your reading was fair; I add the words. Please judge that preset from year 200 in `--bands`. A player standing in it makes no difference to this.
