@@ -139,7 +139,17 @@ static func plan(design: RegionDesign) -> void:
 		design.give_ground(own, towns)
 	# The places of interest (cloud L pois, docs/cloud/l/POIS.md): set pieces with a story, clear of all the above.
 	PoiPlan.plan_into(design)
+	# The 88 kinds of place, each on ground of its own (PlaceGround): last of all, clear of everything that stands.
+	design.places = WildCountry.design_rows(design, design.place_why)
+	for row: Dictionary in design.places:
+		var gr: Dictionary = row.get("ground", {})
+		if gr.is_empty():
+			continue
+		design.site_pads.append_array(gr["pads"])
+		if not (gr["parts"] as Array).is_empty():      # a body made of craft is a site like any other: its block builds it
+			design.sites.append(gr)
 	design.index_site_pads()
+	design.grounds()                                   # made here once: the blocks' workers only read it
 	if not gates.is_empty():
 		_ease_ways(design, _gate_ways(design, gates))
 		design.index_site_pads()
@@ -579,6 +589,7 @@ static func digest(design: RegionDesign) -> String:
 	var c := HashingContext.new()
 	c.start(HashingContext.HASH_SHA256)
 	c.update(var_to_bytes(design.sites))
+	c.update(var_to_bytes(design.places))
 	c.update(design.site_pads.to_byte_array())
 	return c.finish().hex_encode().substr(0, 16)
 

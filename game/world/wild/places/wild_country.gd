@@ -21,6 +21,9 @@ const STREAM_PLACE := RealmRng.STREAM_WG_POI
 const ENTITY := 0x57434E          # "WCN": the country's draws
 const SOURCE := "country"
 const FARM_POI := "site:farmstead"
+## In the design (`design_rows`) a kind stands on ground of its own (PlaceGround): each row has it as `ground`, and `pos` is where
+## one who comes to it stands. That is the only time ground can be made level, so the rows are the design's (RegionDesign.places).
+const DRAWS := 10                 # how many kinds of the deck are tried on a spot before it stays empty
 
 
 ## What the planner needs of the country. RegionTerrain reads the region's design (never a loaded page: the same
@@ -42,6 +45,12 @@ class CountryTerrain extends WildPlaces.Terrain:
 		return []
 	func lair_dist(_p: Vector2) -> float:        # metres to the nearest live lair of the open country (WildMonsters)
 		return INF
+	func grounded() -> bool:                     # whether kinds get ground of their own here (DesignTerrain)
+		return false
+	func ground_for(_poi: String, _at: Vector2, _reach := 0.0) -> Dictionary:
+		return {}
+	func took(_ground: Dictionary) -> void:
+		pass
 
 
 class RegionTerrain extends CountryTerrain:
@@ -110,8 +119,38 @@ class RegionTerrain extends CountryTerrain:
 		return best
 
 
+## The country while it is designed: its towns are the plan's, and it has ground to give.
+class DesignTerrain extends RegionTerrain:
+	var pg: PlaceGround
+	func _init(p_design: RegionDesign) -> void:
+		var hs: Array = []
+		for i in p_design.hamlets.size():
+			hs.append({"pos": p_design.hamlets[i]["pos"], "radius_m": float(p_design.hamlets[i]["radius_m"]), "idx": i + 1})
+		super(p_design, hs)
+		pg = PlaceGround.new(p_design)
+	func building_clear(_x: float, _z: float) -> bool:
+		return true                              # PlaceGround looks at every site and pad itself
+	func grounded() -> bool:
+		return true
+	func ground_for(poi: String, at: Vector2, reach := 0.0) -> Dictionary:
+		return pg.fit(poi, at, reach)
+	func took(ground: Dictionary) -> void:
+		pg.take(ground)
+
+
+## The country's places of the 88 kinds with their ground, asked by RegionSites.plan. `stats_out` gets what was refused.
+static func design_rows(design: RegionDesign, stats_out := {}) -> Array:
+	var w := WildCountry.new(WildPlaces.new(WildPlaces.whole(WildPlaces.load_json("surfacing/nature_acts.json"))))
+	var t := DesignTerrain.new(design)
+	var out := w.plan(design.seed_val, t)
+	stats_out.merge(w.stats, true)
+	stats_out["why"] = t.pg.why
+	return out
+
+
 var wp: WildPlaces
 var rules: Dictionary = {}
+var _grounded := false
 var _known: Dictionary = {}      # kinds Belorgard's own valley already has
 var stats: Dictionary = {}       # what the last plan did: {roads_m, by_source, tried, ms}
 
@@ -127,7 +166,7 @@ func _r(k: String, def: Variant) -> Variant:
 
 ## The biome's deck: [{poi, w}] of kinds this file knows, not skipped, sorted by id.
 func deck_of(biome: String) -> Array:
-	var skip: Array = _r("skip_templates", ["nest"])
+	var skip: Array = _r("skip_grounded", ["nest"]) if _grounded else _r("skip_templates", ["nest"])
 	var by := {}
 	for row_v: Variant in WildPlaces.load_json("biomes/%s.json" % biome).get("pois", []):
 		var row: Dictionary = row_v
@@ -211,6 +250,31 @@ func _pick(world_seed: int, t: CountryTerrain, at: Vector2, out: Array, key: int
 	return ""
 
 
+## A kind of the land's deck that finds its own ground near `at`, laid and added to `out`. The reach is the kind's own.
+func _settle(world_seed: int, t: CountryTerrain, at: Vector2, out: Array, key: int, how: String, extra := {}) -> bool:
+	var b := t.biome(at.x, at.y)
+	var deck := deck_of(b if b != "" else String(_r("default_biome", "temperate_meadow")))
+	for n in DRAWS:
+		if deck.is_empty():
+			return false
+		var ws: Array = []
+		for dd: Dictionary in deck:
+			ws.append(float(dd["w"]))
+		var i := RealmRng.pick_weighted_index(ws, world_seed, ENTITY, STREAM_PLACE, key, n)
+		var poi := String(deck[i]["poi"])
+		deck.remove_at(i)
+		if out.any(func(o: Dictionary) -> bool: return String(o["poi"]) == poi and at.distance_to(Vector2((o["pos"] as Vector3).x, (o["pos"] as Vector3).z)) < float(_r("repeat_m", 650.0))):
+			continue
+		var g := t.ground_for(poi, at)
+		if g.is_empty() or not _spaced(g["pos"], poi, out):
+			continue
+		var c: Vector2 = g["call"]
+		out.append(_row(poi, Vector3(c.x, float(g["call_y"]), c.y), how, extra.merged({"ground": g})))
+		t.took(g)
+		return true
+	return false
+
+
 ## Where beside a road point the place stands: a roadside kind within roadside_m of the road's edge, else off_road_m;
 ## both sides, a few steps along. INF when none.
 func _beside(t: CountryTerrain, poi: String, at: Vector2, dir: Vector2, key: int, world_seed: int) -> Vector3:
@@ -279,6 +343,7 @@ func plan(world_seed: int, t: CountryTerrain, known: Array = []) -> Array:
 		_known[String((k_v as Dictionary).get("poi", ""))] = true
 	var t0 := Time.get_ticks_usec()
 	stats = {"roads_m": 0.0, "by_source": {}, "tried": 0}
+	_grounded = t.grounded()
 	var out: Array = []
 	var max_n := int(_r("max_places", 40))
 	# the farmstead (and any later site of the kind): its own small act, first so nothing crowds it
@@ -306,6 +371,9 @@ func plan(world_seed: int, t: CountryTerrain, known: Array = []) -> Array:
 				next += _gap(world_seed, key)
 				if ground_ok(t, at.x, at.y) in ["edge", "basin", "town", "keep_out"]:
 					continue
+				if _grounded:
+					_settle(world_seed, t, at, out, key, "road", {"road": String(rd["id"])})
+					continue
 				var poi := _pick(world_seed, t, at, out, key)
 				if poi == "":
 					continue
@@ -323,6 +391,9 @@ func plan(world_seed: int, t: CountryTerrain, known: Array = []) -> Array:
 		var r0 := float(tw["radius"]) + float(ring[0])
 		var q := _near(t, c, r0, float(tw["radius"]) + float(ring[1]), key, world_seed)
 		if not q.is_finite():
+			continue
+		if _grounded:
+			_settle(world_seed, t, Vector2(q.x, q.z), out, key, "hamlet")
 			continue
 		var poi := _pick(world_seed, t, Vector2(q.x, q.z), out, key)
 		if poi != "" and _spaced(Vector2(q.x, q.z), poi, out):
@@ -342,6 +413,9 @@ func plan(world_seed: int, t: CountryTerrain, known: Array = []) -> Array:
 			continue
 		var q := _near(t, mid, 40.0, float(_r("page_reach_m", 200.0)), key, world_seed)
 		if not q.is_finite():
+			continue
+		if _grounded:
+			_settle(world_seed, t, Vector2(q.x, q.z), out, key, "page")
 			continue
 		var poi := _pick(world_seed, t, Vector2(q.x, q.z), out, key)
 		if poi != "" and _spaced(Vector2(q.x, q.z), poi, out):

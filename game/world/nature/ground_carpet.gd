@@ -704,7 +704,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 	if home:
 		src = [overworld.keep_rects, overworld.keep_clear]
 	elif is_instance_valid(region):
-		var ko: Array = RegionSites.keep_outs(region.design.sites, rect)
+		var ko: Array = RegionSites.keep_outs(region.design.grounds(), rect)
 		var clear: Array = (ko[1] as Array).duplicate()
 		if is_instance_valid(region.roadside):
 			clear.append_array(region.roadside.keep_clear(rect))

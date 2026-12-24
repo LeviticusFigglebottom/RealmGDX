@@ -212,7 +212,9 @@ func _plan_country(lv: Node) -> void:
 		w.get(&"wild_monsters") as Object)
 	# The kinds that stand in the valley on this seed whatever happens (not the Chronicle's new battles: those come and go
 	# with the years, and a country place must not move for them).
-	country_list = wc.plan(_seed(lv), t, plan_list.filter(func(r: Dictionary) -> bool: return String(r.get("source", "")) in ["anchor", "native"]))
+	# Where the design laid them on ground of their own (RegionDesign.places) they stand there, whatever the valley has.
+	var laid: Variant = (region.get(&"design") as Object).get(&"places")
+	country_list = (laid as Array).duplicate() if laid is Array and not (laid as Array).is_empty() else wc.plan(_seed(lv), t, plan_list.filter(func(r: Dictionary) -> bool: return String(r.get("source", "")) in ["anchor", "native"]))
 	country_nests = wcn.plan(_seed(lv), t, country_list)
 	wc.add_scenic(_seed(lv), t, country_list, country_nests, float(wcn.rules.get("place_clear_m", 260.0)))
 	wn.set_country(country_nests)

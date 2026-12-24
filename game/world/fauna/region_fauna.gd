@@ -172,7 +172,7 @@ func place_ok(p: Vector2, sites: Variant = null) -> bool:
 	if not design._pads_at(p.x, p.y).is_empty():
 		return false
 	var site_m := float(_keep.get("site_m", 6.0))
-	for st: Dictionary in (sites as Array if sites is Array else design.sites):
+	for st: Dictionary in (sites as Array if sites is Array else design.grounds()):
 		for rc: Rect2 in st["keep_rects"]:
 			if rc.grow(site_m).has_point(p):
 				return false
@@ -194,7 +194,7 @@ func air_ok(p: Vector2, sites: Variant = null) -> bool:
 	for hm: Array in _hamlets:
 		if p.distance_to(hm[0] as Vector2) < float(hm[1]):
 			return false
-	for st: Dictionary in (sites as Array if sites is Array else design.sites):
+	for st: Dictionary in (sites as Array if sites is Array else design.grounds()):
 		for rc: Rect2 in st["keep_rects"]:
 			if rc.has_point(p):
 				return false
@@ -204,7 +204,7 @@ func air_ok(p: Vector2, sites: Variant = null) -> bool:
 func _sites_near(r: Rect2) -> Array:
 	var out: Array = []
 	var g := r.grow(float(_keep.get("site_m", 6.0)) + 2.0)
-	for st: Dictionary in design.sites:
+	for st: Dictionary in design.grounds():
 		var hit := false
 		for rc: Rect2 in st["keep_rects"]:
 			if g.intersects(rc):

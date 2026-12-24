@@ -185,7 +185,7 @@
   "edge_m": 40.0,
   "repeat_m": 4000.0,
   "scenic_detour_m": 140.0, "spacing_m": 150.0,
-  "skip_templates": ["nest", "bridge", "entrance"],
+  "skip_templates": ["nest", "bridge", "entrance"], "skip_grounded": ["nest", "entrance"],
   "default_biome": "temperate_meadow",
   "sight_m": 32.0
  },

@@ -982,7 +982,7 @@ func _block_task(b: Block) -> void:
 	# Belorgard's own scatter, cover and water code over this page's field; one per task, so tasks share nothing.
 	var gen := VoxelOverworld.new()
 	gen.setup_page(design, f, overworld, seed_val + pg.id.x * 7919 + pg.id.y * 104729)
-	var ko := RegionSites.keep_outs(design.sites, b.rect)    # flora and cover keep off every site that reaches the block
+	var ko := RegionSites.keep_outs(design.grounds(), b.rect)    # flora and cover keep off every site that reaches the block
 	gen.keep_rects = ko[0]
 	gen.keep_clear = _keep_clear(ko[1], b.rect)
 	var mark := {}
@@ -2787,7 +2787,7 @@ func _quad_task(q: Quad, f: RegionPageField) -> void:
 	for bi in 4:
 		var buckets := {}
 		var br := Rect2(q.rect.position + Vector2(bi % 2, bi / 2) * RegionGrid.BLOCK_M, Vector2(RegionGrid.BLOCK_M, RegionGrid.BLOCK_M))
-		var ko := RegionSites.keep_outs(design.sites, br)    # as the block's own task: no tree on a site
+		var ko := RegionSites.keep_outs(design.grounds(), br)    # as the block's own task: no tree on a site
 		gen.keep_rects = ko[0]
 		gen.keep_clear = _keep_clear(ko[1], br)    # and off the roadside props and the set pieces
 		gen.scatter_flora(buckets, br)

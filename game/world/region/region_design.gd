@@ -163,6 +163,22 @@ var setup_split := {}                 # ms of setup's parts: foot, river (its li
 ## world data: every page field takes its pads from here, so both sides of a border level the same cells.
 var sites: Array = []
 var site_pads := PackedFloat64Array()
+## The country's places of the 88 kinds (WildCountry.design_rows): rows {id, poi, pos, ground (PlaceGround.fit) ...}, their pads in
+## `site_pads`. `place_why`: what was refused and why.
+var places: Array = []
+var place_why := {}
+
+## Everything in the country that has ground of its own: the sites and the places. (What only keeps off, or counts, reads this.)
+func grounds() -> Array:
+	if _grounds.size() != sites.size() + places.size():
+		_grounds = sites.duplicate()
+		for row: Dictionary in places:
+			var g: Dictionary = row.get("ground", {})
+			_grounds.append(g if not g.is_empty() and (g["parts"] as Array).is_empty() else NO_GROUND)      # (one of craft is a site already)
+	return _grounds
+
+const NO_GROUND := {"id": "", "kind": "", "pos": Vector2.INF, "keep_rects": [], "keep_clear": [], "parts": []}
+var _grounds: Array = []
 ## The outlying settlements (SettlementPlanner records, SETTLEMENTS.md), planned with the sites.
 var settlement_recs: Array = []
 ## The dungeon sites' entrances (RegionSites.plan_mouths, docs/slice/b1/ENTRANCES.md): one per dungeon site,

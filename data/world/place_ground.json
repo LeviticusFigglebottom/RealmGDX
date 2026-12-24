@@ -1,0 +1,233 @@
+{
+ "format": "realm-place-ground",
+ "schema_version": 1,
+ "doc": "The ground each of the 88 kinds of place stands on (game/world/region/place_ground.gd; docs/slice/region/PLACES_GROUND.md). ground: level, rise, headland, shore, shallow, bridge, bank, cliff, roadside, crossroads, wood, mire, channel, open. half: [across, front to back] in metres. level: a pad is laid under it. relief: how much the ground under it may rise and fall. off_road: how far from a road's edge. back: how much the ground behind it must rise. water: which waters, in this order. faces: \"land\" turns a place by the water round, its front the way in. edge_z: where along it the water begins. wide: the width of a channel.",
+ "grounds": {
+  "level": {
+   "reach_m": 90,
+   "relief": 2.75,
+   "off_road": [
+    8,
+    60
+   ]
+  },
+  "open": {
+   "reach_m": 90,
+   "relief": 2.5,
+   "off_road": [
+    8,
+    70
+   ]
+  },
+  "wood": {
+   "reach_m": 120,
+   "relief": 2.75,
+   "off_road": [
+    14,
+    110
+   ],
+   "woods": 0.35
+  },
+  "roadside": {
+   "reach_m": 70,
+   "relief": 2.25,
+   "off_road": [
+    3,
+    9
+   ]
+  },
+  "crossroads": {
+   "reach_m": 420,
+   "relief": 2.0,
+   "off_road": [
+    3,
+    12
+   ]
+  },
+  "rise": {
+   "reach_m": 230,
+   "relief": 2.75,
+   "off_road": [
+    8,
+    220
+   ],
+   "over": 3.0
+  },
+  "bank": {
+   "reach_m": 170,
+   "relief": 2.75,
+   "off_road": [
+    8,
+    170
+   ],
+   "back": 3.5
+  },
+  "cliff": {
+   "reach_m": 420,
+   "relief": 3.0,
+   "off_road": [
+    8,
+    420
+   ],
+   "back": 5.0
+  },
+  "shore": {
+   "reach_m": 700,
+   "relief": 2.5,
+   "off_road": [
+    4,
+    420
+   ],
+   "water": [
+    "great",
+    "lake",
+    "river"
+   ]
+  },
+  "headland": {
+   "reach_m": 700,
+   "relief": 3.0,
+   "off_road": [
+    4,
+    520
+   ],
+   "over": 3.0,
+   "water": [
+    "great",
+    "lake"
+   ]
+  },
+  "shallow": {
+   "reach_m": 700,
+   "relief": 9.0,
+   "off_road": [
+    4,
+    420
+   ],
+   "water": [
+    "lake",
+    "river"
+   ]
+  },
+  "mire": {
+   "reach_m": 260,
+   "relief": 2.0,
+   "off_road": [
+    6,
+    260
+   ]
+  },
+  "channel": {
+   "reach_m": 700, "relief": 2.0, "off_road": [0, 700], "wide": [5, 15]
+  },
+  "bridge": {
+   "reach_m": 520,
+   "relief": 99.0,
+   "off_road": [
+    -9,
+    99
+   ]
+  }
+ },
+ "clear": {
+  "town_m": 50.0,
+  "site_m": 14.0,
+  "mouth_m": 45.0,
+  "bridge_m": 20.0,
+  "place_m": 24.0,
+  "edge_m": 30.0,
+  "road_m": 3.0,
+  "apron_m": 3.0,
+  "drop_m": 4.0
+ },
+ "kinds": {
+  "windmill": {"ground": "rise", "half": [7, 7], "level": true},
+  "standing_stones": {"ground": "open", "half": [11, 11], "level": false, "relief": 2.5},
+  "fairy_ring": {"ground": "wood", "half": [6, 6], "level": false, "relief": 1.2},
+  "wayshrine": {"ground": "roadside", "half": [3, 3], "level": true},
+  "hermit_cottage": {"ground": "level", "half": [7, 7], "level": true, "off_road": [30, 140]},
+  "giant_tree": {"ground": "wood", "half": [10, 10], "level": false, "relief": 2.5},
+  "wishing_well": {"ground": "level", "half": [4, 4], "level": true, "off_road": [14, 70]},
+  "waterfall_grotto": {"ground": "cliff", "half": [7, 6], "level": true},
+  "beehive_garden": {"ground": "level", "half": [10.5, 9.5], "level": true},
+  "toll_bridge": {"ground": "bridge", "half": [8.5, 17], "level": false},
+  "troll_bridge": {"ground": "bridge", "half": [11, 16], "level": false},
+  "ruined_tower": {"ground": "rise", "half": [7, 7], "level": true},
+  "hillfort": {"ground": "rise", "half": [17, 17], "level": false, "relief": 6},
+  "abandoned_mine": {"ground": "bank", "half": [6, 5], "level": true},
+  "cave_mouth": {"ground": "bank", "half": [6, 5], "level": true},
+  "bandit_camp": {"ground": "level", "half": [9, 8], "level": true, "off_road": [14, 60]},
+  "woodcutters_camp": {"ground": "wood", "half": [14, 12.5], "level": true, "relief": 3.5},
+  "charcoal_burners_clearing": {"ground": "wood", "half": [13, 12], "level": true, "relief": 3.5},
+  "monster_lair": {"ground": "wood", "half": [9, 8], "level": false, "relief": 3.5, "off_road": [40, 200]},
+  "shepherd_hut": {"ground": "level", "half": [7, 6], "level": true, "off_road": [14, 110]},
+  "hot_spring": {"ground": "level", "half": [7, 7], "level": true},
+  "oracle_cave": {"ground": "cliff", "half": [5, 5], "level": true},
+  "lighthouse": {"ground": "headland", "half": [6, 6], "level": true},
+  "smugglers_cove": {"ground": "shore", "half": [7, 6], "level": true, "water": ["great", "lake", "river"]},
+  "shipwreck": {"ground": "shore", "half": [7, 11], "level": false, "relief": 3.5, "water": ["great", "lake", "river"]},
+  "fishing_weir": {"ground": "shallow", "half": [5, 8], "level": false, "water": ["river", "lake"], "faces": "land", "edge_z": 3.5},
+  "salt_pans": {"ground": "shore", "half": [15, 12], "level": true, "water": ["great", "lake"], "relief": 3.0},
+  "peat_cuttings": {"ground": "mire", "half": [13, 11], "level": false, "relief": 2.0},
+  "chalk_figure": {"ground": "bank", "half": [4, 4], "level": false, "back": 6, "wide": 16},
+  "tor": {"ground": "rise", "half": [7, 7], "level": false, "relief": 4},
+  "mammoth_graveyard": {"ground": "open", "half": [12, 10], "level": false, "relief": 3.5},
+  "ice_shrine": {"ground": "level", "half": [5, 5], "level": true},
+  "frozen_ship": {"ground": "shore", "half": [7, 11], "level": false, "relief": 3.5, "water": ["great", "lake", "river"]},
+  "ice_cave": {"ground": "cliff", "half": [6, 5], "level": true},
+  "cliff_dwellings": {"ground": "cliff", "half": [11, 6], "level": true},
+  "natural_arch": {"ground": "cliff", "half": [8, 8], "level": false, "relief": 3.5},
+  "slot_canyon": {"ground": "cliff", "half": [8, 8], "level": false, "relief": 3.5},
+  "fossil_bed": {"ground": "open", "half": [12, 10], "level": false, "relief": 3.5},
+  "dragon_skeleton": {"ground": "open", "half": [10, 17], "level": false, "relief": 3.5},
+  "kurgan": {"ground": "rise", "half": [9, 9], "level": false, "relief": 3},
+  "nomad_camp": {"ground": "level", "half": [12, 12], "level": true},
+  "termite_cathedral": {"ground": "open", "half": [6, 6], "level": false, "relief": 2, "off_road": [14, 120]},
+  "waterhole": {"ground": "shallow", "half": [8, 8], "level": false, "water": ["mire", "lake", "river"], "faces": "land", "edge_z": 0.5},
+  "buried_city": {"ground": "level", "half": [15, 15], "level": true, "relief": 4},
+  "mirage_pool": {"ground": "level", "half": [9, 9], "level": true, "off_road": [14, 90]},
+  "mirage_shrine": {"ground": "level", "half": [5, 5], "level": true},
+  "caravanserai": {"ground": "level", "half": [17, 17], "level": true, "relief": 4.0, "off_road": [4, 40]},
+  "sulfur_vent": {"ground": "level", "half": [9, 9], "level": true, "off_road": [14, 90]},
+  "lava_tube": {"ground": "bank", "half": [6, 5], "level": true},
+  "obsidian_quarry": {"ground": "bank", "half": [13.5, 12], "level": true, "relief": 3.5},
+  "glass_garden": {"ground": "level", "half": [9, 9], "level": true, "off_road": [14, 90]},
+  "mushroom_hollow": {"ground": "wood", "half": [6, 6], "level": true},
+  "spore_shrine": {"ground": "level", "half": [5, 5], "level": true},
+  "geode_grotto": {"ground": "bank", "half": [6, 5], "level": true},
+  "resonance_spire": {"ground": "level", "half": [9, 9], "level": true, "off_road": [14, 90]},
+  "skyshard_isle": {"ground": "level", "half": [9, 9], "level": true, "off_road": [14, 90]},
+  "inverted_waterfall": {"ground": "level", "half": [9, 9], "level": true, "off_road": [14, 90]},
+  "sinkhole": {"ground": "level", "half": [10, 10], "level": false, "relief": 2.5},
+  "sunken_temple": {"ground": "shallow", "half": [11, 11], "level": false, "water": ["lake", "mire", "great"]},
+  "overgrown_ziggurat": {"ground": "level", "half": [15, 15], "level": true, "relief": 4},
+  "drowned_village": {"ground": "shallow", "half": [14, 12], "level": false, "water": ["great", "lake"]},
+  "stilt_village_ruin": {"ground": "shallow", "half": [12, 10], "level": false, "water": ["mire", "lake", "river"]},
+  "floodgate": {"ground": "channel", "half": [13, 8], "level": false},
+  "haunted_manor": {"ground": "level", "half": [15, 14], "level": true, "relief": 4, "off_road": [20, 120]},
+  "leper_colony": {"ground": "level", "half": [15, 13], "level": true, "off_road": [30, 140]},
+  "gallows_hill": {"ground": "rise", "half": [6, 6], "level": true},
+  "gibbet_cage": {"ground": "crossroads", "half": [2, 2], "level": true},
+  "hanging_tree": {"ground": "roadside", "half": [6, 6], "level": false, "relief": 2},
+  "plague_pit": {"ground": "level", "half": [7, 6], "level": true},
+  "crypt": {"ground": "bank", "half": [6, 5], "level": true},
+  "barrow": {"ground": "bank", "half": [6, 5], "level": true, "back": 2},
+  "battlefield": {"ground": "open", "half": [18, 14], "level": false, "relief": 4},
+  "execution_block": {"ground": "roadside", "half": [5, 5], "level": true},
+  "ossuary": {"ground": "level", "half": [8, 9], "level": true},
+  "mausoleum_row": {"ground": "level", "half": [13, 8], "level": true},
+  "necromancer_tower": {"ground": "rise", "half": [8, 8], "level": true},
+  "witch_hut": {"ground": "wood", "half": [7, 7], "level": true, "off_road": [40, 160]},
+  "sacrificial_altar": {"ground": "wood", "half": [6, 6], "level": true, "off_road": [30, 160]},
+  "bog_body_site": {"ground": "mire", "half": [5, 5], "level": false, "relief": 1.5},
+  "wreckers_light": {"ground": "headland", "half": [4, 4], "level": true},
+  "pirate_gibbets": {"ground": "shore", "half": [7, 4], "level": false, "relief": 2, "water": ["great", "lake", "river"]},
+  "bone_pit": {"ground": "bank", "half": [6, 5], "level": false},
+  "plague_village": {"ground": "level", "half": [18, 16], "level": true, "relief": 4.5},
+  "blight_heart": {"ground": "level", "half": [9, 9], "level": false, "relief": 2.5, "off_road": [20, 120]},
+  "giant_grave": {"ground": "open", "half": [5, 13], "level": false, "relief": 2.5},
+  "wolf_den": {"ground": "wood", "half": [6, 5], "level": false, "relief": 3, "off_road": [40, 200]},
+  "hunting_lodge": {"ground": "wood", "half": [9, 8], "level": true},
+  "sand_swallowed_caravan": {"ground": "open", "half": [12, 8], "level": false, "relief": 3}
+ }
+}
