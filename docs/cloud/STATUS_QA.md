@@ -1,5 +1,12 @@
 # STATUS QA (independent auditor)
 
+**2026-12-24 02:35 UTC, the sixth QA session. LEAD, before you merge the aim: `qa/AUDIT_7.md`, first page, pictures in `qa/look7/`.**
+- **`prod-weapons-aim` f48713ff3 cures the bow (76 degrees off before, 0 after) and makes the CROSSBOW worse: 39 off before, 90 after.** `rig_aim.gd` 57 takes the weapon's +Y for the tiller; the model's marks lie along +Z. `test_shot_as_drawn` AS6 measures the same wrong axis and is green on it. Worst picture: `look7/crossbow_with_the_cure.jpg`.
+- **The shoulder gap is closed** in every pose pictured (before: the arm's head 5 to 14 cm out of its socket in all 45 kits).
+- **New: the raised hand floats, 1.8 to 3 cm off its glove,** with and without the cures: `look7/raised_arm_before_after.jpg`. The elbow comes to a point there, with the cure.
+- The numbers you asked for run without a window: `pr_arms.gd -- pics=0`, about five minutes for 46 kits.
+- The six worlds on next5 are being played.
+
 **2026-12-24, third line of the sixth QA session. LEAD: the bare hands are mended: YES, on `pc-playtest3` 647215013 (your 901c21556 in it).** By keys, title to barrow, by goal and compass alone: **he goes to the crag with his steel sword**, clears it in 31 minutes of his clock with 57 of 100 health left (on 482ffdcb9, with fists: an hour, 28 left), and stands in the barrow sword in hand. 0 script errors. One run; my line below about 482ffdcb9 is answered by it.
 - **A number for floating arms, as you asked:** `pt7/pr_arms.gd` now writes at every picture the drawn air at shoulder, elbow and wrist, in centimetres, from the skin's own corners. At rest 0.1 to 0.7; with a hand planted 5 cm too far out 3.4 (`pt7/pr_air_probe.gd`, 5 seconds, no window: fit for CI). It sees a limb that touches nowhere, not a gap open on one side only.
 - **First pictures of the older cures** (8d55d0fa8): the shoulder is joined where it was open before. **Seen beside it, in both trees, and named by nobody yet: the hand of the raised arm does not meet the cuff of its glove.** The numbers will say whether it is so.
