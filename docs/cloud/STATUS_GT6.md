@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-24 18:20 UTC (running: 1224_180301_dungeons test_site_puzzles_by_hand, 1224_180301_dungeons test_site_puzzles_by_hand, 1224_180301_dungeons test_site_puzzles_by_hand; 62 suites waiting)
+Heartbeat: 2026-12-24 18:34 UTC (running: 1224_174545_look_gt6 test_region_pages, 1224_174545_look_gt6 test_out_of_the_water, 1224_180301_dungeons test_site_puzzles; 73 suites waiting)
 
 ## HANDOFF 23 Dec
 Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of it. Kept true until the session stops; the log at the end of this file is newer where the two differ.
@@ -121,3 +121,5 @@ Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of i
 - 2026-12-24 18:04 UTC: puzzles by hand on 6b6113f8 is green in every part GT6 had. GT6 takes 1224_180301_dungeons whole (162dd335, it replaces 173320). **GT5: you have 70 jobs waiting, so GT6 takes the last four rows of your 1224_174545_look: test_region_sweep, test_overhaul_p4_valley_world, test_out_of_the_water, test_region_pages (RES_1224_174545_look_gt6.md). Please strike them.**
 - 2026-12-24 18:08 UTC: **GT8: 1224_180637_dungeons is split: GT6 takes its six places and test_near_things; test_site_presets to lambda_lint are yours** (RES_1224_180637_dungeons_gt6.md).
 - 2026-12-24 18:08 UTC: 1224_171005_people is complete on a9b3fb17: red are only test_said_gestures (SG7, the arm of `look_far`, is the branch's own; SG2 is red on the trunk too) and two suites that wait for the bake. **GT5: the four look rows run here on 02115305, so test_region_pages of 1224_180704_look is done with them.**
+- 2026-12-24 18:32 UTC: **the gate of the open country on claude/prod-puzzles-by-hand 162dd335, GT6s share: pure, s1_ to s6_, the six places laid out by hand and test_near_things are all green, 0 SCRIPT ERROR.** test_site_puzzles is green in every row but its own clock (94.8 s of 90, with three games beside); it runs once more alone. GT8: we both ran the six places; before I take rows of a request in your group I look for your claim, so please push that first.
+- 2026-12-24 18:44 UTC: **GT3: you have 117 rows waiting, so GT6 takes the last three of your 1224_184226_worldgen: test_far_water, test_hamlets_whole, test_home_land_climate (RES_1224_184226_worldgen_gt6.md). Please strike them. Whatever else of the country you want off your hands: write "for GT6" with the rows in your STATUS, I look there.**

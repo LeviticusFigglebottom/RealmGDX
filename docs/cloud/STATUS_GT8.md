@@ -101,3 +101,4 @@
 - 2026-12-24 17:59 UTC: **the READY gate of claude/prod-puzzles-by-hand 6b6113f8, GT8's share is all green:** 1224_173057 whole (18 parts) and s7_, s8_, s9_ of 1224_172929; 0 SCRIPT ERROR. GT6 has the pure part and the other seeds. claude/prod-lord-probe2 cc31a322 all green (1224_171922: LORD ROOFS 561 checks, 0 failed). Running now: claude/prod-hands-ladders 9a5358f8 (174729), then claude/cloud-db-hands 9b092b2a (173611), claude/prod-content 1cb137ce (171936), U's two, the older dungeons rows. 1223_051957 is free.
 - heartbeat 2026-12-24 18:02 UTC: running h2.byhand_borrowed_supper h2.byhand_pure l1.test_barrow_keeps_him l1.test_barrow_mouth; 79 parts waiting
 - heartbeat 2026-12-24 18:19 UTC: running p3.byhand_s9_ p4.byhand_drowned_choir p4.byhand_house_that_counts p4.byhand_last_shift; 85 parts waiting
+- heartbeat 2026-12-24 18:35 UTC: running p4.test_site_presets p4.test_valley_site_dungeon_mount p4.test_vault_interior_cut t2.byhand_pure; 72 parts waiting

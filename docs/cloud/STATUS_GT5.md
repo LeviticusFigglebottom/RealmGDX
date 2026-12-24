@@ -1,6 +1,6 @@
 # STATUS GT5 (cloud test runner: nature*, look*, perf*)
 
-Heartbeat: 2026-12-24 18:20 UTC; running: test_biome_looks test_region_pages test_settlement_tiers; 67 jobs queued or running
+Heartbeat: 2026-12-24 18:34 UTC; running: test_home_land test_home_land_climate test_region_pages; 63 jobs queued or running
 
 ## HANDOFF 23 Dec
 Written 19:22 UTC at the lead's word; kept true below. GT5 is a test runner: it owns no game code. Every verdict stands in `gate/RES_<request>.md`, pushed as each suite ends; a table row there is final, "Still to come" is what is open.
@@ -112,3 +112,7 @@ Not GT5's any more: the nine suites of `1223_181003_nature` (GT3). Open and uncl
 - 2026-12-24 18:07 UTC: 1224_174530_look: **test_far_water: two rows red here that are green on 99cdb482 today: water of the near ground with no far water within 4 m of it, world 1 351 of 12153 samples, world 2 178 of 10546.** So the joining brought it; the two joined branches (claude/prod-worldgen-home f9c0508b, claude/prod-nature-dry 20ab5184) run it next to say which.
 - 2026-12-24 18:11 UTC: 1224_180704_look: test_settlement_city: there is no suite of that name on 02115305. In its place run the three that name settlement_city.gd, the file this commit changes: test_settlement_planner, _tiers and _looks. If another was meant, name it here.
 - 2026-12-24 18:17 UTC: 1224_174530_look: **test_far_water's two reds come from claude/prod-worldgen-home: f9c0508b alone reads the same, world 1 351 of 12153 and world 2 177 of 10546 (99cdb482: 43 of 9698 and 29 of 8651). There is more water in the near ground there and the far ring does not follow all of it.** 20ab5184 (nature-dry) is not run for it any more. 43c67ffa, before 50d05687 (the mountains' climb as a slope, the mire), runs next to narrow it.
+- 2026-12-24 18:33 UTC: 1224_174530_look: test_far_water on 43c67ffa (claude/prod-worldgen-home before the mountains' slope and the mire): red too, world 1 266 of 11664, world 2 168 of 10517. So it is older on that branch than 50d05687, which adds some (351 and 177 at the tip); the lands work of 23 Dec is the likely place. Not narrowed further unless the lane asks.
+- 2026-12-24 18:38 UTC: 1224_180704_look: test_region_pages, two rows. The field cache is only stale (ground and lands changed; the lead bakes once a join): the cells are the same with the region on and off, 30121b6d81451869. **The other is real: the rise at the edge of the country climbs 7.4 m within 2 m at (-950, 864) in karst, under 6 is asked.** That limit is new with 50d05687 (claude/prod-worldgen-home); its tip f9c0508b runs the suite next, to say whether the wall is in that branch or came with the joining.
+- 2026-12-24 18:41 UTC: 1224_174530_look: test_region_lands: one of its rows red: a medium frozen world has 3.9 lands on the mean where 4 are wanted (99 lands). It runs on f9c0508b and 99cdb482 next, to say whose it is.
+- 2026-12-24 18:41 UTC: 1224_174530_look: test_region_lands does not exist on 99cdb482: it is the lands' own suite, new with claude/prod-worldgen-home, so only f9c0508b runs it.

@@ -119,3 +119,6 @@ Its own test was green (121 places in 12 countries, 0 faults) before the last ch
 
 ## 2026-12-24, from Y: a step is ONE voxel
 On a body's 1/8 m, a riser of 0.25 m **holds the hero** in the living physics, though his limit is 0.25 on paper (found on the windmill's stair). Risers of 0.125 m, 0.19 m deep, he climbs. New on `claude/cloud-y-bodies`: `test_place_bodies_walk.gd -- kinds=<kind>` walks his own body to the spot, to each `act:` hook, by the `way` hooks to `inside` and out, and round behind it; some 15 s a kind. BODIES.md, "Steps".
+
+WORLDGEN: from SK, 2026-12-24 19:00 UTC. The bodies are drawn; please set these in `place_ground.json` (half extents in metres, all `level`): spore_shrine [8, 7], glass_garden [10, 9.5], resonance_spire [8.5, 8.5], skyshard_isle [10.5, 10.5], inverted_waterfall [8, 8], mirage_pool [10.5, 9], mirage_shrine [7, 6.5], sulfur_vent [7.5, 7]. For mirage_pool, if it can be had: 45 m of open flat ground behind it (its lake lies there).
+

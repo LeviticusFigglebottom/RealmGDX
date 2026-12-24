@@ -46,14 +46,14 @@ The windmill is the worked example and is W's from now on. Tell Y in `INBOX_Y.md
 | Y | natural_arch | wonder | - | open |
 | Y | slot_canyon | wonder | - | open |
 | Y | hot_spring | spring | - | open |
-| SK | spore_shrine | shrine | - | open |
-| SK | glass_garden | wonder | - | open |
-| SK | resonance_spire | wonder | - | open |
-| SK | skyshard_isle | wonder | - | open |
-| SK | inverted_waterfall | wonder | - | open |
-| SK | mirage_pool | wonder | - | open |
-| SK | mirage_shrine | wonder | - | open |
-| SK | sulfur_vent | wonder | - | open |
+| SK | spore_shrine | shrine | - | drawn, tested; not on a GPU (cloud-sk-bodies 50c298fc5) |
+| SK | glass_garden | wonder | - | drawn, tested; not on a GPU (cloud-sk-bodies 50c298fc5) |
+| SK | resonance_spire | wonder | - | drawn, tested; not on a GPU (cloud-sk-bodies 50c298fc5) |
+| SK | skyshard_isle | wonder | - | drawn, tested; not on a GPU (cloud-sk-bodies 50c298fc5) |
+| SK | inverted_waterfall | wonder | - | drawn, tested; not on a GPU (cloud-sk-bodies 50c298fc5) |
+| SK | mirage_pool | wonder | - | drawn, tested; not on a GPU (cloud-sk-bodies 50c298fc5) |
+| SK | mirage_shrine | wonder | - | drawn, tested; not on a GPU (cloud-sk-bodies 50c298fc5) |
+| SK | sulfur_vent | wonder | - | drawn, tested; not on a GPU (cloud-sk-bodies 50c298fc5) |
 | W | windmill | work | outlying_farm | open |
 | W | beehive_garden | work | - | open |
 | W | woodcutters_camp | work | woodcutter_camp | open |

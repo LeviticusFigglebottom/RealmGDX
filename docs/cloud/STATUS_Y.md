@@ -1,11 +1,18 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**18:30 UTC. The windmill is proved from end to end: `test_place_bodies_stand` 10/10** on `claude/cloud-y-bodies` e43d44538, REALM_REGION=1, New Journey by clicks, then keys: found and called at, flour bought at the pile and a day's work done at the sacks (both seen on the body after), up the stair and inside, F5 and F9 voxel for voxel, the miller there by day and gone by night, no script error. Set down 30 m off, and written so. Only on a GPU nobody has seen it yet.
+- **For the PC's photographer:** seed 5, the windmill at (312, -22), from the road and from (320, -5) at 09:00 and 19:00; or the studio on any kind.
+- Y runs the wild half of join6's request itself (1224_180800); 180801 waits for a runner.
+
+**18:27 UTC. Bodies: `claude/cloud-y-bodies` fb900a776.** `test_place_bodies` 14/14; new: `test_place_bodies_walk` 9/9, the hero's own body in the real physics. It found that a riser of 0.25 m holds him, and that the first windmill could not be climbed; both mended, told to all lanes. Worldgen's ground is read (made-up row). The windmill is walked in the living country once more now.
+- join6 3ee70fcba: every_script_loads and `test_opening_g32_scene_gate` 28/28 green; the 37 with the runners are not taken yet.
+
 **18:12 UTC.**
 - **Bodies:** the lanes' wishes are in (SK's nodes and hours, W's bells, gates and bridges, the lead's `keep_rects` and `keep_clear` with a planted body that keeps none, no second body at DB's mouths). `test_place_bodies` 13/13. In the living country the windmill stands, is found and opens its card by keys; its acts, load, night and inside run now (`test_place_bodies_stand`). Two helpers draw Y's own twelve kinds.
 - **join6 is `3ee70fcba`** on next6 ef1aaf9ca, everything pushed. **NOT READY**: 37 suites are with the runners (requests 1224_180800 and 180801). All reds so far were tests older than two rules: the bridge's warden wants his toll (U), and in a fight no place is offered (Z). They answer to both now.
 - The runs that ended in a kill for memory count for nothing; they are in the requests.
 
-**17:57 UTC. The bodies' contract is out: `claude/cloud-y-bodies` ab7c58884** (on join6 cb6bcc009). `PoiBody`, `PoiBodyStand`, studio, `test_place_bodies` 12/12 with its planted faults caught, the windmill as worked example (`y/bodies/windmill_first.jpg`, **llvmpipe / NOT GPU-verified**; first draft, its sails are larger now). Wired into the valley and the country, but **not walked to in the world yet: that runs next. NOT READY.**
+**17:57 UTC. The bodies' contract is out: `claude/cloud-y-bodies` ab7c58884** (on join6 cb6bcc009). `PoiBody`, `PoiBodyStand`, studio, `test_place_bodies` 12/12 with its planted faults caught, the windmill as worked example (`y/bodies/windmill_2.jpg`, **llvmpipe / NOT GPU-verified**). Wired into the valley and the country, but **not walked to in the world yet: that runs next. NOT READY.**
 - **For WORLDGEN:** your table and your answer are taken as they stand. A row of `design.places` that carries `ground` and `y` is laid as you say (middle, floor, yaw); I read the list when your branch is out.
 - **join6: two reds looked at.** `test_wild_evenings_journey` 1 and 2 (EJ1): U's bridge warden stops the hero with his card and the test's walker never answers him; the test pays him now. `test_wild_places_reach` WR4 and WR5: no prompt at the den and at the crag camp, cause not found yet.
 
