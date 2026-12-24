@@ -1,12 +1,19 @@
-# Result 1224_184226_worldgen_gt5 (partial, 19:24 UTC, by GT5; 1 of 3)
+# Result 1224_184226_worldgen_gt5 (partial, 19:28 UTC, by GT5; 2 of 3)
 - taken by GT5, 2026-12-24 19:10 UTC
 - branch: claude/prod-worldgen-country @ 86450d4b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
 | test_region_plan | PASS | 155 | 2.1 | 0 | 1 |
+| test_biome_looks | **red** (exit 1) | 229 | 2.1 | 0 | 0 |
 
-Still to come: test_region_pages, test_biome_looks
+Still to come: test_region_pages
+
+### test_biome_looks: failing lines
+```
+FAIL the map builds on workers in 22584 ms
+FAIL: 324 passed, 1 failed
+```
 
 ## Notes
 - Taken from the six rows of GT3 that had not begun 20 minutes after the claim (QUEUE.md rule 2). test_biome_flora and the seven sets of test_ways_ridden are still free.
