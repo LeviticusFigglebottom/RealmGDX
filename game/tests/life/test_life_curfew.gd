@@ -192,6 +192,7 @@ func _run() -> void:
 
 ## The granary, set alight by its own card when nobody sees him (the question he answers by looking about).
 func _burn_unseen() -> bool:
+	LJ.dry_sky(v)      # this is of the curfew after a fire, not of rain: a wet thatch only smokes (cloud WE)
 	var gpos: Vector3 = ValleyDeeds.GRANARY_POS
 	await LJ.walk_to(self, v, gpos + Vector3(-4.5, 0.0, 0.0), 0.0)
 	LJ.face(v, gpos)
