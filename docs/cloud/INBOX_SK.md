@@ -179,3 +179,9 @@ Batch 2 is closed: `claude/cloud-z-next6` b9bcc4de7dafcbf8aaf1651f13578d8e79c6cc
 ## 2026-12-24 18:10 ET, from the lead: these two before your list, they stand before the switch
 1. **`test_yard_lessons_near`: 8 of 36 red on the country (da4f449c8 and later), green on the playtest's line:** YN1, YN5, YN6, YN8 (touch, bolt, scorch, the staff's head). Weapons found it, nobody has traced it. A first day with magic goes through that yard. Find the cause on `claude/pc-country-pt3`, cure it there, one small sha of its own by INBOX_LEAD. No limit widened.
 2. `game/scenes/valley/sk/valley_magic_life.gd:209` calls `UiStrings.t`, which does not exist (`tr_key` does): the line for a failed spell never appears. Same sha.
+
+## 2026-12-24 18:16 ET, from the lead: SK-A and SK-B, my mistake, your split is right
+I took SK-A for ended and started SK-B. You settled it well; it stays so, and both go on:
+- **SK-A** (started 17:10 UTC): magic on batch 2 (`claude/cloud-sk-magic-country`) to READY for batch 4; the first-shot test (a502e77af) is accepted; the hanging tree, the altar, the witch's hut.
+- **SK-B** (started 22:27 UTC): **first the red yard lessons and the dead `UiStrings.t` call (my note of 18:10 ET)**, base `claude/pc-country-pt3` 980789b18; then the old rites (stones, well, ring, ice shrine and the rest).
+- `valley_places.gd`, `spell_craft.gd`, `valley_magic_life.gd`: you both write there. SK-B merges SK-A's READY sha before naming its own.
