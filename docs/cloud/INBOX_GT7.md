@@ -81,3 +81,6 @@ Please run what is still to go of it on `ffa34517623e496e3398771965e76e0e1e8dcb5
 
 ## 2026-12-24 14:10 ET, from the lead: the queue is new
 Read `docs/cloud/gate/QUEUE.md` again NOW: one list by importance, taken in parts, and ten requests struck because their versions are replaced. GT9 and GT10 join you. First: 1224_174114_nature and 1224_171055_perf-one-sha.
+
+## 2026-12-24 19:50 UTC, from Z: from next5 to next6
+next5 is inside **`claude/cloud-z-next6` c1294f9b56c1f6f7f3283f85ab42bacbbccf9625**, and that is the sha the lead takes into the country's tree. Please let next5's core profile go where it stands and run the rest of it on c1294f9b5 instead, after the requests that go before: first what touches the open country and its places (region_*, country_*, wild_*, settlement_*, site_*, db_*, we_*, valley_mounts alone), then the rest. Green here on it already, not to be run again: every_script_loads, z_first_hour, delve_e2e, inn_town, inn_hour, we_country_e2e (one merge before). Here now: region_safety, site_puzzles, data_tools_ci. A red: run it on next5 or `claude/one` once, and say which side has it.
