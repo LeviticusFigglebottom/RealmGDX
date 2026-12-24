@@ -127,5 +127,5 @@ test_site_dungeon_build runs at its own seeds in four parts by --kinds (build_1 
 
 **test_site_presets P2b is the old one of the content branch:** tower_downward, one way 40 wide where 48 are wanted, red on claude/prod-content 98de7669 too (RES_1224_013708); green on claude/prod-puzzles-by-hand 162dd335 and claude/prod-words-whole 5f76546d.
 
-**test_site_puzzles is red only in T1, and that is the branch, not the load: 113.4 s of 90 with every other game suspended** (119.4 s with three beside it). On the same box, quiet: 56.7 s on claude/prod-words-whole 5f76546d (alone) and 64.6 s on claude/prod-hands-torch a7a073fd (nearly alone). So the plans or their riddles take about twice as long here; which of them is not traced. Every other row is green.
+**test_site_puzzles is red only in T1, and that is the branch, not the load: 113.4 s of 90 with every other game suspended** (119.4 s with three beside it). On the same box, quiet: 56.7 s on claude/prod-words-whole 5f76546d (alone) and 64.6 s on claude/prod-hands-torch a7a073fd (nearly alone). So the plans or their riddles take about twice as long here; which of them is not traced. (This branch does not hold 162dd335 yet, and the test file itself is older here, so a merge may already mend it.) Every other row is green.
 
