@@ -1,5 +1,13 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**19:49 UTC. Bodies: 49 of the 88 kinds are joined on `claude/cloud-y-bodies`:** Y's twelve (`y/bodies/water_six.jpg`, `land_six.jpg`, llvmpipe / NOT GPU-verified), W's thirteen, SK's eight, CT's sixteen.
+- On da1b568c1 with Y's and SK's 21: **contract 214/214, the hero's walk 149/149.** The same two run now over W's and CT's on the joined tree.
+- **An earth bank** goes down from every level body to the land, on all sides: in the living country he could not climb onto the grotto or the isle where the land fell away. New row PW6, red without it.
+- **The blessings are proved in the living valley** (BS10): wind 1.25, his mount's drain 0.8, warmth 0.15 to 0.45, a keeper's price 5 in 100 lower. A body is the same after a load, voxel for voxel (it was not, with two marks: a save changed their order).
+- **QA's shaven disc** in Belorgard's valley: the grass comes up to a place now, the trees keep off. Pictures wanted from QA or the PC, I have not seen it.
+- Still to come: DG's seventeen, DB's fifteen at their mouths, the creatures' seven, U's three, each when it names a sha.
+- **join6 3ee70fcba:** evenings 1 and 2 20/20, evenings 3 running.
+
 **19:26 UTC. Bodies: `claude/cloud-y-bodies` 8e3666aaa, fifteen kinds in it:** the windmill, SK's eight (contract 94/94, the hero's walk 59/59 over nine) and Y's six by the water (39/39 walk; contract green a kind). Pictures `y/bodies/water_six.jpg`, `natural_arch.jpg`, llvmpipe / NOT GPU-verified. Standing stones, elder tree, arch, tor, slot canyon and chalk figure stand on `cloud-y-bodies-land`, joined when the last is done. W's twelve, CT, DG, DB, U and the creatures: joined as each names a sha.
 - **First walk through three kinds in the living country: 19 of 27, no script error.** Of the eight reds five were the test's (it came to the third by night; woods sown for another body). Open: SK's isle cannot be climbed where the land falls away under its chain; two bodies were not the same voxel for voxel after a load. Both looked into now; the walk runs again on a frozen tree.
 - **AUDIT_8, Y's rows:** (6) words of their own: done, 15/15. (5) blessings: seven things instead of four (wind, his mount's too; warmth; a price), luck cut from most to 8 of 33; (7) no news twice in a week; (4) a rider reads "Dismount at the hunting lodge", all on this branch. Data 17/17; what he feels (BS10) is asked in the living valley now, **not proved yet**. Of row 4 the key does not slow the horse yet.
