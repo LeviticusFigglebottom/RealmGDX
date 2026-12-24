@@ -6,6 +6,8 @@ extends SceneTree
 ##   PB3  a shrub of leaves and canes has no body
 ##   PB4  planted: yesterday's box of a fallen trunk (one over every frond and twig) fails PB1
 ##   PB5  a fallen trunk is no higher than it is drawn, and a man who jumps over it from the front lands behind it
+##   PB6  nobody is caught: who has walked at a stone, a cactus or a log for three seconds, from eight sides, gets away from it again,
+##        whichever way, at worst with a jump; planted: a ring of posts closed round him holds him
 ## godot --headless --fixed-fps 60 --path game --script res://world/nature/tests/test_plant_bodies.gd [-- only=<kind>]
 
 const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
@@ -159,6 +161,7 @@ func _run() -> void:
 	var old: Array = await _ask(Bank.boxes_of(bank.arrays["deadfall"], 5), _drawn(log_arr, false))
 	_ok(float(old[1]) > NEAR_M * 2.0, "PB4 yesterday's box of a fallen trunk is caught: %.2f m from the wood" % old[1])
 	await _over(bank)
+	await _away(only, kinds, form_of, bank, lands)
 	print("PLANT BODIES %s, %d fails" % ["PASS" if _fails == 0 else "FAIL", _fails])
 	quit(1 if _fails > 0 else 0)
 
@@ -204,3 +207,88 @@ func _over(bank: Bank) -> void:
 		await physics_frame
 	floor_b.free()
 	trunk.free()
+
+
+const SIDES := 8
+
+
+## Every kind from eight sides, each with a man of its own, side by side: the move key moves them all.
+func _away(only: String, kinds: Array[String], form_of: Callable, bank: Bank, lands: FloraSet) -> void:
+	var of := kinds.filter(func(v: String) -> bool: return (only == "" or v == only) and not form_of.call(v) in SOFT)
+	var stood: Array[Node3D] = []
+	var ats: Array[Vector3] = []
+	for i in of.size() * SIDES:
+		var v := String(of[i / SIDES])
+		var at := Vector3(float(posmod(i, 16)) * 14.0, 0, 80.0 + float(i / 16) * 14.0)
+		ats.append(at)
+		stood.append(_body((bank if bank.boxes.has(v) else lands).boxes[v], at))
+		stood.append(_body([[Vector3(0, -0.5, 0), Vector3(14, 1, 14)]], at))
+	var got := await _in_and_out(ats, false)
+	var held: Array[String] = []
+	var leapt: Array[String] = []
+	for i in ats.size():
+		var name_ := "%s from side %d" % [of[i / SIDES], posmod(i, SIDES)]
+		if got[i] < 0:
+			held.append(name_)
+		elif got[i] > 3:
+			leapt.append(name_)
+	_ok(not of.is_empty() and held.is_empty(), "PB6 of %d walks at them none ends held fast: %s (only with a jump: %s)" % [ats.size(), held, leapt])
+	var caught := await _in_and_out(ats.slice(0, 1), true)
+	_ok(caught[0] < 0, "PB6 planted: one shut in is seen to be held (%d)" % caught[0])
+	for b in stood:
+		b.free()
+
+
+## Three seconds at each from its own side, then out: back, ahead, to either side, and the same with jumps. The first way that brought each
+## man two metres from where he had got to, -1 for none. `shut`: posts close round him first.
+func _in_and_out(ats: Array[Vector3], shut: bool) -> PackedInt32Array:
+	var mat := StandardMaterial3D.new()
+	var men: Array[PlayerController] = []
+	var yaws := PackedFloat32Array()
+	var backs := PackedVector3Array()
+	for i in ats.size():
+		yaws.append(TAU * (float(posmod(i, SIDES)) + 0.25) / float(SIDES))
+		backs.append(Vector3(sin(yaws[i]), 0, cos(yaws[i])))
+		men.append(RigWorld.spawn_player(_host, ats[i] + backs[i] * 2.6 + Vector3(0, 0.02, 0), 0.0, mat, mat))
+	for _i in 10:
+		await physics_frame
+	Input.action_press(&"move_forward")
+	for _i in 180:
+		for i in men.size():
+			men[i].cam_yaw = yaws[i] if (men[i].actor.global_position - ats[i]).dot(backs[i]) > -2.6 else yaws[i] + PI      # past it: he turns at its far side
+		await physics_frame
+	Input.action_release(&"move_forward")
+	var there := PackedVector3Array()
+	var ring: Array[StaticBody3D] = []
+	for i in men.size():
+		there.append(men[i].actor.global_position)
+		for k in (12 if shut else 0):
+			ring.append(_body([[Vector3(0, 1, 0), Vector3(0.5, 2, 0.5)]], there[i] + Vector3(sin(TAU * k / 12.0), 0, cos(TAU * k / 12.0))))
+	var out := PackedInt32Array()
+	out.resize(men.size())
+	out.fill(-1)
+	Input.action_press(&"move_forward")
+	for way in 8:
+		for f in 100:
+			if way > 3 and posmod(f, 40) == 5:
+				Input.action_press(&"jump")
+			elif posmod(f, 40) == 10:
+				Input.action_release(&"jump")
+			for i in men.size():
+				if out[i] >= 0:
+					continue
+				men[i].cam_yaw = yaws[i] + (PI if (there[i] - ats[i]).dot(backs[i]) > 0.0 else 0.0) + [0.0, PI, PI * 0.5, -PI * 0.5][posmod(way, 4)]
+				var p := men[i].actor.global_position
+				if Vector2(p.x - there[i].x, p.z - there[i].z).length() >= 2.0:
+					out[i] = way
+			await physics_frame
+	Input.action_release(&"jump")
+	Input.action_release(&"move_forward")
+	for i in men.size():
+		if out[i] < 0 and not shut:
+			print("     he is held at %s of its middle, on his feet: %s" % [(men[i].actor.global_position - ats[i]).snappedf(0.01), men[i].actor.is_on_floor()])
+		men[i].free()
+	for b in ring:
+		b.free()
+	await physics_frame
+	return out

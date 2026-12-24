@@ -1625,6 +1625,8 @@ func _shards() -> void:
 	var th := num("thick", 5.0) / 16.0
 	if has("rock"):
 		mass(Vector3(0, th * 0.4, 0), Vector3(th * 2.2, th * 1.2, th * 2.0), "rock", 0.4, 1.0, 0.0, 0.9, STONE, -0.3)
+	if num("core", 0.0) > 0.0:                           # grown together at the foot: between slim blades that lean apart a man was held fast
+		mass(Vector3(0, h * 0.24, 0), Vector3(th * num("core", 1.0), h * 0.34, th * num("core", 1.0)), "blade", 0.22, 0.86, 0.0, 0.9, STONE, -0.6)
 	for i in int(num("blades", 6.0)):
 		var a := TAU * 0.382 * float(i) + r()
 		var k := 1.0 if i == 0 else rr(0.35, 0.8)

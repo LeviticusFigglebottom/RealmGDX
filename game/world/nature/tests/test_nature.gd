@@ -109,7 +109,7 @@ func _clear_view() -> void:
 	_ok(Fine.cleared(chest + Vector3(0.0, 0.6, -1.7), chest + Vector3(0.0, 0.6, 0.0), feet) == 0.0, "N10 through his own eyes only the leaves before the lens give way")
 	var code := (load("res://shaders/nature_tree.gdshader") as Shader).code
 	_ok(code.contains("clear_line = vec2(%s, %s)" % [snappedf(Fine.CLEAR_LINE.x, 0.01), snappedf(Fine.CLEAR_LINE.y, 0.01)]) and code.contains("clear_lens = vec2(%s, %s)" % [snappedf(Fine.CLEAR_LENS.x, 0.01), snappedf(Fine.CLEAR_LENS.y, 0.01)])
-		and code.contains("if (!IN_SHADOW_PASS && (cleared > 0.0 ||"), "N10 the shader has the same numbers and leaves the shade whole")
+		and code.contains("if (!IN_SHADOW_PASS && leafy > 0.5)") and not code.contains("discard;"), "N10 the shader has the same numbers and leaves the shade whole")
 
 
 ## Enchanted ground a square kilometre, over ten worlds, by `mood`; and what the lists let grow where.
