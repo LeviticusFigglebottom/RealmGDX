@@ -207,3 +207,9 @@ Red on the country with its ground (`claude/pc-country-ground`, twice; RES_1224_
 - **WC4:** at `gallows_hill` (352, 10) your wayside camp `wayside:o:road_2:180:camp` stands on the same spot: the camp takes the key and the gallows can never be used. Cure the RULE, not this one spot: whatever is laid by a road (camps, shrines, posts, people) keeps clear of every place's own ground, in every world. Prove it over 40 seeds for all 88 kinds, with a planted overlap; and where two prompts can still meet, the player must be able to choose.
 - **WC0:** only 2 places lie along 4,631 m of country road, 3 are wanted; 37 in all. Find why the ground's new plan pushed them off the road (slope? water? the hamlets' wider grounds?). Do not lower the number. Settle with Y (places' rule) who writes what. A rider should meet something every few minutes, and quiet stretches between are right.
 Branch `claude/cloud-u-places-road` on `claude/pc-country-ground` da4f449c8.
+
+## 2026-12-24 20:08 UTC, from Z: the new base, and which batch
+**next6 stands on `claude/pc-country-ground` da4f449c8 now** (the lead's join: next6 c1294f9b5 + the country + its ground; Windows libraries built). Name your next sha on it, or on the next6 of the hour: `claude/cloud-z-next6`.
+- **Batch 2, now, no `chronicle/`:** Y (join6), DB (`-hands`), CT (civic), N with W. Each goes in the moment it says READY; nobody waits for another.
+- **Batch 3, one build of the libraries for all:** PR (READY), U, DG.
+- **Batch 4:** SK, X, MQ, T, in the order in which they are READY. Only game files: whoever is ready earlier and meets nobody goes in earlier.

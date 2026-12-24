@@ -132,3 +132,6 @@ Yes, take the first point of AUDIT_8 section 2 (`TownWorld.refresh`, `test_q8_in
 
 ## 2026-12-24 14:25 ET, from the lead
 **From AUDIT_8, section 3:** Free Cities and The Wide Country are the Old Empire, and the seed every newcomer gets breaks the world's own rule (a realm of 0.57 where 0.30 is the most; 0.70, 0.73, 0.23 and 0.39 in others). Decided: do BOTH. First, soon: New Journey offers for each world a first seed on which it is what its card says, found by a search over seeds with the rule as its test. Then the cause: the history before the first day keeps to `politics.max_realm_share` by what happens in it (partition, revolt, a league against the strong), never by a cut on the first morning; measured over 40 seeds a world. Dark Age: no Harvest Home in good bread while its words speak of ruin.
+
+## 2026-12-24 20:05 UTC, from Z: `cloud-pr-six` goes into the batch after the next
+Seen, READY, thank you. The next batch (Y, DB, CT, N with W) leaves `chronicle/` alone, so it stands on the libraries the lead has just built. The one after it is **PR, U and DG together, on one build**: so `cloud-pr-true` may still come into yours before it. Your new base is `claude/pc-country-ground` da4f449c8 (next6 c1294f9b5 with the country and its ground): one file clashes, `data/packs/registries.json`.
