@@ -43,10 +43,12 @@ func talk_to(o: Dictionary) -> void:
 	p.look_at(at2)
 	await p.idle(0.8)
 	var pr := p.hud_prompt()
-	if pr == "":
+	if pr == "" or pr.containsn("enter "):
 		return
 	await p.key("E")
 	await p.idle(1.0)
+	if await come_out(pr):
+		return
 	keep(pr)
 	if not pr.containsn("talk"):
 		await p.close_all()
@@ -69,6 +71,26 @@ func talk_to(o: Dictionary) -> void:
 	await p.close_all()
 
 
+## A key took him through a door: what is said to him in there is heard, and he comes out again.
+func come_out(pr: String) -> bool:
+	var la: RealmLauncher = p.j.launcher
+	var tv := Time.get_ticks_msec()
+	while la.is_veiled() and Time.get_ticks_msec() - tv < 60000:      # the curtain falls first, the scene changes behind it
+		await process_frame
+	if la.active_scene_id == "valley":
+		return false
+	print("[eve] %s: the words were '%s' and the key took him INTO '%s'; he comes out again" % [p.clock_str(), pr, la.active_scene_id])
+	await p.idle(5.0)
+	keep("indoors")
+	la.leave_interior_veiled({})                        # HARNESS: out at the door
+	var t := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t < 120000 and not (la.active_world is LivingValley and (la.active_world as LivingValley)._ready_done):
+		await process_frame
+	p.v = la.active_world as LivingValley
+	await p.idle(3.0)
+	return true
+
+
 ## Whatever words the HUD shows him on the way: tried once.
 func try_prompt() -> void:
 	var pr := p.hud_prompt()
@@ -77,17 +99,7 @@ func try_prompt() -> void:
 	tried[pr] = p.clock_str()
 	await p.key("E")
 	await p.idle(0.9)
-	if (p.j.launcher as RealmLauncher).active_scene_id != "valley":
-		var la: RealmLauncher = p.j.launcher
-		print("[eve] %s: the words were '%s' and the key took him INTO '%s'; he comes out again" % [tried[pr], pr, la.active_scene_id])
-		await p.idle(5.0)
-		keep("indoors")
-		la.leave_interior_veiled({})                        # HARNESS: out at the door
-		var t := Time.get_ticks_msec()
-		while Time.get_ticks_msec() - t < 120000 and not (la.active_world is LivingValley and (la.active_world as LivingValley)._ready_done):
-			await process_frame
-		p.v = la.active_world as LivingValley
-		await p.idle(3.0)
+	if await come_out(pr):
 		return
 	var n := keep(pr.replace("[@interact] ", ""))
 	print("[eve] %s %s: '%s' -> %d new sentences: %s" % [p.clock_str(), p.place(), pr, n, p.card_text().left(260)])
@@ -144,6 +156,7 @@ func _run() -> void:
 		print("[eve] %s: spoke with %d" % [p.clock_str(), met.size()])
 		topics(d + 1)
 		if d < days - 1:
+			await come_out("(before the night)")
 			for _k in 3:
 				ValleyOrientation.sleep_until_morning(p.v)          # HARNESS: the bed, eight hours each time
 				await p.idle(4.0)
