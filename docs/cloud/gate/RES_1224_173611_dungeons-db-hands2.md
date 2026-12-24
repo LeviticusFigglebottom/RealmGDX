@@ -1,4 +1,4 @@
-# Result 1224_173611_dungeons-db-hands2 (part, 5 to come, 19:04 UTC, by GT8)
+# Result 1224_173611_dungeons-db-hands2 (part, 3 to come, 19:07 UTC, by GT8)
 - branch: claude/cloud-db-hands@9b092b2a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -17,8 +17,10 @@
 | byhand_s6_ | 0 | 399 | 0 | 0 |
 | byhand_s7_ | 0 | 385 | 0 | 0 |
 | byhand_s8_ | 0 | 362 | 0 | 0 |
+| byhand_s9_ | 0 | 472 | 0 | 0 |
 | byhand_tower_downward | 0 | 258 | 0 | 0 |
 | byhand_widows_light | 0 | 198 | 0 | 0 |
+| test_valley_site_dungeon_mount | 1 | 0 | 1 | 0 |
 
 **byhand_borrowed_supper** (rc=0, 250 s)
 ```
@@ -132,6 +134,14 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 SUMMARY: 24/24 PASS, 0 FAIL
 ```
 
+**byhand_s9_** (rc=0, 472 s)
+```
+PASS lines: 24
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+=== PUZZLES BY HAND ===
+SUMMARY: 24/24 PASS, 0 FAIL
+```
+
 **byhand_tower_downward** (rc=0, 258 s)
 ```
 PASS lines: 22
@@ -146,5 +156,17 @@ PASS lines: 22
 Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 === PUZZLES BY HAND ===
 SUMMARY: 22/22 PASS, 0 FAIL
+```
+
+**test_valley_site_dungeon_mount** (rc=1, 0 s)
+```
+SCRIPT ERROR: Parse Error: There is already a variable named "stays" declared in this scope.
+(tail)
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: There is already a variable named "stays" declared in this scope.
+          at: GDScript::reload (res://scenes/valley/tests/test_valley_site_dungeon_mount.gd:462)
+ERROR: Failed to load script "res://scenes/valley/tests/test_valley_site_dungeon_mount.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:50)
 ```
 
