@@ -1218,30 +1218,6 @@
     {
      "arguments": [
       {
-       "name": "actor_id",
-       "type": "int"
-      }
-     ],
-     "name": "plot_friends",
-     "return_value": {
-      "type": "Array"
-     }
-    },
-    {
-     "arguments": [
-      {
-       "name": "actor_id",
-       "type": "int"
-      }
-     ],
-     "name": "plot_people",
-     "return_value": {
-      "type": "Array"
-     }
-    },
-    {
-     "arguments": [
-      {
        "name": "since_index",
        "type": "int"
       }
@@ -1346,6 +1322,30 @@
       }
      ],
      "name": "seat_rejections",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      }
+     ],
+     "name": "plot_people",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      }
+     ],
+     "name": "plot_friends",
      "return_value": {
       "type": "Array"
      }
