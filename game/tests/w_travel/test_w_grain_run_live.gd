@@ -194,6 +194,13 @@ func _run() -> void:
 		await p.frames(90)
 		kept = await _at_stall()
 	var n3 := await _press_row("sell:grain", _grain() - had)
+	if n3 == 0 and law.wanted_here(p.v.local_slot):      # SP S26: a keeper who knows him wanted takes nothing of his: he answers first, then sells
+		await p.close_all()
+		p.v.session.deeds.arrest_choice(p.v.local_slot, "open")
+		_served += "; the fine first: %s" % str(p.v.session.deeds.arrest_choice(p.v.local_slot, "pay")).left(160)
+		await p.close_all()
+		kept = await _at_stall()
+		n3 = await _press_row("sell:grain", _grain() - had)
 	if n3 == 0:       # why not: the stall, the card before him, the watch
 		_served += "; no sale: stall %s, clock %s, card %s, closed '%s', goal %s" % [kept, p.clock(), str(p.read_card()).left(700), _sf().market_closed_reason, str(p.v.session.deeds.arrest_goal(p.v.local_slot)).left(160)]
 	var owed := law.bounty(p.v.local_slot) if law != null else 0       # what the watch still asks
