@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-24 03:18 UTC (running: 1224_025000_cloud-x-join4b test_life_factions, 1224_025000_cloud-x-join4b test_first_ten_minutes; 44 suites waiting)
+Heartbeat: 2026-12-24 17:08 UTC (new session, toolchain building)
 
 ## HANDOFF 23 Dec
 Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of it. Kept true until the session stops; the log at the end of this file is newer where the two differ.
@@ -111,3 +111,4 @@ Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of i
 - 2026-12-24 00:54 UTC: new GT6 session started on another account (INBOX 19:55 ET read); toolchain building. First 1223_194320_key-looks-b (3 suites left), then 1223_155637_one-playtest3_b from the bottom.
 - 2026-12-24 01:13 UTC: toolchain built from nothing in 13 min. Taken: 1224_010036_key-looks (565484fc; the puzzles by hand in 19 parts), 1223_194419_chart-survey-b, and 1224_011500_cloud-x-join4 (GT7: yours by the table, taken because next5 fills you; say so if you have begun it). GT3 is at 155637_one-playtest3_b itself, GT6 leaves it there.
 - 2026-12-24 02:25 UTC: **for Z and W: claude/cloud-z-next6 2f63e23b has lost the town's talk of the granary's fire (test_w_watch_comes WF2, WF3), and test_n_family_e2e is 23 of 42 there (CHILD, DEATH and SAVE too).** For X (join4 41145e8b): Marta says no tie line (test_first_ten_minutes TM06), green on next6; a second run is under way. Details: RES_1224_011500_cloud-x-join4.
+- 2026-12-24 17:08 UTC: new GT6 session started after the usage limit (INBOX 24 Dec 12:10 ET read); toolchain building, then the rows cut off at 03:18 UTC.
