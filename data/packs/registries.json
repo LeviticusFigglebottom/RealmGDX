@@ -3619,11 +3619,6 @@
    "collections": []
   },
   {
-   "id": "world.weather_acts",
-   "match": "world/weather_acts.json",
-   "collections": []
-  },
-  {
    "id": "themes.realm.stealth_words",
    "match": "themes/*/realm/stealth_words.json",
    "collections": []
@@ -4505,16 +4500,6 @@
    "match": "themes/*/towns/duty.json",
     "collections": []
    },
-   {
-   "id": "themes.towns.homes",
-   "match": "themes/*/towns/homes.json",
-   "collections": []
-  },
-  {
-   "id": "themes.towns.home_words",
-   "match": "themes/*/towns/home_words.json",
-   "collections": []
-  },
   {
    "id": "themes.towns.blessings",
    "match": "themes/*/towns/blessings.json",
@@ -4631,11 +4616,6 @@
   {
    "id": "themes.realm.hunting",
    "match": "themes/*/realm/hunting.json",
-   "collections": []
-  },
-  {
-   "id": "themes.realm.weather_words",
-   "match": "themes/*/realm/weather_words.json",
    "collections": []
   }
  ]
