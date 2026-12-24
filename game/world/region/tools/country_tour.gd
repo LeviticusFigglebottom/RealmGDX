@@ -1,10 +1,11 @@
 extends "res://world/region/tools/region_tour.gd"
 ## The places of the open country in the real game, each near by and from its road, at the hours asked, many in one start.
 ##   REALM_REGION=1 godot --path game --script res://world/region/tools/country_tour.gd -- out=<dir> --saves-root=<dir>
-##     --prefs-dir=<dir> [kinds=windmill,crypt] [hours=12.5,18.7] [views=near,road,side] [dry=1] and region_tour's own arguments
+##     --prefs-dir=<dir> [kinds=windmill,crypt] [hours=12.5,18.7] [views=near,road,side] [each=1] [dry=1] and region_tour's own arguments
 ## The rows are the ones the game itself plans (ValleyPlaces: the valley's, the country's, dens and scenic places) and the region's
-## dungeon mouths; nothing is put down for the picture. A kind the land did not get is named: "MISS <kind>". Kinds are brought
+## dungeon mouths, and its hamlets (kind `hamlet`, from its green); nothing is put down for the picture. A kind the land did not get is named: "MISS <kind>". Kinds are brought
 ## together by a data folder whose lands name only those (REALM_DATA_DIR).
+## each=n: at most n of a kind, those that show from their road first.
 ## Prints "PLACE <kind> <biome> at .. road .. m" for each, and SHOT rows as region_tour does.
 
 const EYE := 1.7
@@ -15,6 +16,7 @@ const ROAD_FAR := 95.0      # a road further off than this shows him nothing: th
 var _kinds: PackedStringArray = []
 var _views: PackedStringArray = ["near", "road"]
 var _dry := false
+var _each := 99
 
 
 func _run() -> void:
@@ -23,6 +25,8 @@ func _run() -> void:
 			_kinds = a.trim_prefix("kinds=").split(",", false)
 		elif a.begins_with("views="):
 			_views = a.trim_prefix("views=").split(",", false)
+		elif a.begins_with("each="):
+			_each = a.trim_prefix("each=").to_int()
 		elif a == "dry=1":
 			_dry = true
 	_want["water"] = 1                       # region_tour's hook for a list made in the running game
@@ -43,6 +47,9 @@ func _rows() -> Array:
 		out.append({"kind": String(r["poi"]).replace(":", "_"), "pos": r["pos"], "note": String(r.get("source", ""))})
 	for r2: Dictionary in vp.nest_list:
 		out.append({"kind": String(r2.get("poi", r2["kind"])).replace(":", "_"), "pos": r2["pos"], "note": "nest %s" % r2["id"]})
+	for h: Dictionary in (lv.get("world") as ValleyWorld).hamlet_places:
+		var hp: Vector2 = h["pos"]
+		out.append({"kind": "hamlet", "pos": Vector3(hp.x, 0.0, hp.y), "note": "hamlet %d" % int(h["idx"])})
 	for st: Dictionary in _rg.design.sites:
 		var parts: Array = st.get("parts", [])
 		if not parts.is_empty() and String((parts[0] as Dictionary).get("kind", "")) == "poi":
@@ -56,7 +63,14 @@ func _water_shots(d: RegionDesign, _n: int) -> Array:
 	var out: Array = []
 	var seen := {}
 	var rows := _rows()
-	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a["kind"]) < String(b["kind"]))
+	for r0: Dictionary in rows:
+		var at := Vector2((r0["pos"] as Vector3).x, (r0["pos"] as Vector3).z)
+		r0["way"] = _road_point(d, at)
+		r0["gap"] = at.distance_to(r0["way"])
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if a["kind"] != b["kind"]:
+			return String(a["kind"]) < String(b["kind"])
+		return absf(float(a["gap"]) - 45.0) < absf(float(b["gap"]) - 45.0))
 	var number := {}
 	for r: Dictionary in rows:
 		var kind := String(r["kind"])
@@ -66,8 +80,8 @@ func _water_shots(d: RegionDesign, _n: int) -> Array:
 		var p3: Vector3 = r["pos"]
 		var p := Vector2(p3.x, p3.z)
 		number[kind] = int(number.get(kind, 0)) + 1
-		var way := _road_point(d, p)
-		var gap := way.distance_to(p)
+		var way: Vector2 = r["way"]
+		var gap := float(r["gap"])
 		var toward := (way - p).normalized() if gap > 1.0 else Vector2(0, 1)
 		var biome := d.biome_at(p.x, p.y) if maxf(absf(p.x), absf(p.y)) > RegionDesign.HALF_B else "belorgard"
 		print("country_tour: PLACE %s %s at (%.0f, %.0f) road %.0f m, %s" % [kind, biome, p.x, p.y, gap, r["note"]])
@@ -75,6 +89,8 @@ func _water_shots(d: RegionDesign, _n: int) -> Array:
 			"near": [p + toward.rotated(0.45) * NEAR_M, 1.8],
 			"side": [p + toward.rotated(2.3) * SIDE_M, 1.8],
 			"road": [way if gap >= 24.0 and gap <= ROAD_FAR else p + toward * clampf(gap, 40.0, ROAD_FAR), 2.6]}
+		if int(number[kind]) > _each:
+			continue
 		for v: String in _views:
 			for hour: float in _hours:
 				out.append({"name": "%s_%d_%s_%s" % [kind, number[kind], biome, v], "at": views[v][0], "look": p, "h": EYE, "lh": views[v][1], "hour": hour,
