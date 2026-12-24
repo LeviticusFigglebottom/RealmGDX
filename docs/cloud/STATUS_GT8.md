@@ -104,3 +104,4 @@
 - heartbeat 2026-12-24 18:35 UTC: running p4.test_site_presets p4.test_valley_site_dungeon_mount p4.test_vault_interior_cut t2.byhand_pure; 72 parts waiting
 - 2026-12-24 18:45 UTC: **claude/prod-puzzles-by-hand 162dd335: GT8's share of the READY gate is all green** (1224_180501: s7_ to s12_; 1224_180637: 17 parts), 0 SCRIPT ERROR; GT6 has 1224_180301. claude/prod-hands-torch a7a073fd: all green (1224_181952, test_torch_at_brazier 5 of 5). Now claude/cloud-db-hands 9b092b2a (173611), then claude/prod-content 1cb137ce (171936).
 - heartbeat 2026-12-24 18:52 UTC: running h2.byhand_s3_ h2.byhand_s4_ h2.byhand_s5_ h2.byhand_s6_; 63 parts waiting
+- heartbeat 2026-12-24 19:07 UTC: running c8.test_site_content h2.test_db_bots h2.test_site_kept h2.test_site_presets; 53 parts waiting
