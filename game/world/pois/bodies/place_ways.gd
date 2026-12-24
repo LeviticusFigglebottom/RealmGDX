@@ -4,6 +4,7 @@ extends RefCounted
 ## grew the body; asked on the main thread, some tenths of a millisecond a way. Metres, local to the body.
 
 const MAN := {"radius": 2.0, "height": 14, "step": 2, "max_drop": 2}      # voxels of 0.125 m: 0.5 m wide, 1.75 m high
+const STANDS: Array[String] = ["person", "work", "watch", "seat", "fire", "inside"]
 const SNAP_M := 1.0                       # a spot against a wall is come to this near
 
 var nav: VoxelNav = null
@@ -30,6 +31,22 @@ func _init(kind: String, c: PoiCanvas, land: PackedInt32Array) -> void:
 	nav.setup(Vector3i.ZERO, Vector3i(c.sx, c.sy, c.sz), MAN)
 	nav.load_volume(c.vol, Vector3i.ZERO, Vector3i(c.sx, c.sy, c.sz))
 	nav.build(1)
+
+
+## Its script writes a spot on the level the body was planned on; where the ground falls away under one of its people's he stands on
+## what is there. Changes the hooks.
+static func settle(c: PoiCanvas, land: PackedInt32Array, hooks: Array) -> void:
+	for h: Dictionary in hooks:
+		var p: Vector3 = h["pos"]
+		if absf(p.y) > 0.01 or not String(h["kind"]).get_slice(":", 0) in STANDS:
+			continue
+		var i := clampi(c.vi(p.x), 0, c.sx - 1)
+		var k := clampi(c.vk(p.z), 0, c.sz - 1)
+		var y := c.gy
+		var low := mini(land[i + k * c.sx], c.gy) if not land.is_empty() else c.gy
+		while y > low and c.vol.get_voxel(i, y - 1, k) == 0:
+			y -= 1
+		h["pos"] = Vector3(p.x, float(y - c.gy) / PoiCanvas.INV, p.z)
 
 
 ## A pool or a pit was drawn there: its floor lies deeper and is its own.

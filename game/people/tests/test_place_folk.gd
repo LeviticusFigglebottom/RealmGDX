@@ -9,7 +9,8 @@ extends SceneTree
 ##   PF6  who died or moved stays gone, tomorrow as well; the check bites: without the place's memory he is there
 ##   PF7  a storm drives him in, rain does not (PoiSky.gone_in); in a ruin nobody lives
 ##   PF8  over the grown body there is a way on foot between all the spots its people go to, in and out as well, on a slope too;
-##        the check bites: a wall round one of them, and there is none
+##        the check bites: a wall round one of them, and there is none. Who is posted is spoken to over his counter (talks_over)
+##   PF9  on falling ground nobody stands in the air (PlaceWays.settle); the check bites: without it some do
 ##   godot --headless --path game --script res://people/tests/test_place_folk.gd
 
 const Folk := preload("res://people/place_folk.gd")
@@ -130,10 +131,29 @@ func _initialize() -> void:
 	quit(1 if _bad > 0 else 0)
 
 
+## The spots of its people with nothing under them.
+static func _in_the_air(m: Dictionary) -> Array:
+	var c: PoiCanvas = m["canvas"]
+	var land: PackedInt32Array = m["land"]
+	var out: Array = []
+	for h: Dictionary in m["hooks"]:
+		var p: Vector3 = h["pos"]
+		if not String(h["kind"]).get_slice(":", 0) in ["person", "work", "watch"]:
+			continue
+		var i := clampi(c.vi(p.x), 0, c.sx - 1)
+		var k := clampi(c.vk(p.z), 0, c.sz - 1)
+		var y := c.gy + roundi(p.y * PoiCanvas.INV)
+		if y > (land[i + k * c.sx] if not land.is_empty() else c.gy) and c.vol.get_voxel(i, y - 1, k) == 0:
+			out.append("%s %.2f" % [h["kind"], p.y])
+	return out
+
+
 func _ways() -> void:
 	const Ways := preload("res://world/pois/bodies/place_ways.gd")
+	var bites := 0
 	for kind: String in Folk.doc()["kinds"]:
 		var need := {}
+		var over: Array = []                               # [his spot behind a counter, the spot before it]
 		for w: Variant in (Folk.doc()["kinds"][kind].get("live", []) as Array) + (Folk.doc()["kinds"][kind].get("come", []) as Array):
 			var c: Dictionary = Folk.doc()["callings"][w[0] if w is Array else w]
 			if bool(c.get("posted", false)):
@@ -141,12 +161,14 @@ func _ways() -> void:
 				for r: Array in c["day"]:
 					one[r[2]] = true
 				_ok("PF8", one.size() == 1, "%s: who is posted has one spot and never walks" % kind)
+				if c.has("talks_over"):
+					over = [one.keys()[0], c["talks_over"]]
 				continue
 			for r: Array in c["day"]:
 				need[r[2]] = true
 				for q: Array in (c.get("rounds", {}) as Dictionary).get(r[2], []):
 					need[q[0]] = true
-		if need.is_empty() or not PoiBody.has_body(kind):
+		if (need.is_empty() and over.is_empty()) or not PoiBody.has_body(kind):
 			continue
 		for i in 3:
 			var spec := PoiBody.spec_of(kind, 11 + i * 101, ["temperate_meadow", "taiga", "desert_dunes"][i], ["hearthfolk", "fjordfolk", "wellfolk"][i], {"keep_canvas": true})
@@ -154,13 +176,27 @@ func _ways() -> void:
 				spec["relief"] = PoiBody.relief(kind, Vector2.ZERO, 0.0, 0.0, func(x: float, _z: float) -> float: return minf(0.0, (x - PoiBody.half_of(kind).x) * 0.1))
 			var m := PoiBody.make(spec, false)
 			var at := {}
+			var float0 := _in_the_air(m)
+			Ways.settle(m["canvas"], m["land"], m["hooks"])
+			var float1 := _in_the_air(m)
+			if i == 2:
+				_ok("PF9", float1.is_empty(), "%s: on falling ground its people stand on what is there" % kind, ", ".join(float1))
+				bites += int(not float0.is_empty())
+			var spot := {}
 			for h: Dictionary in m["hooks"]:
+				spot[h["kind"]] = h["pos"]
 				if need.has(h["kind"]) or h["kind"] == "inside":
 					at[h["kind"]] = h["pos"]
 			var lacks: Array = need.keys().filter(func(s: String) -> bool: return not at.has(s))
 			var t0 := Time.get_ticks_usec()
 			var ways := Ways.new(kind, m["canvas"], m["land"])
 			at["front"] = ways.front
+			if not over.is_empty():
+				var gap: Vector3 = spot[over[0]] - spot[over[1]]
+				_ok("PF8", ways.way(ways.front, spot[over[1]]).size() > 1 and Vector2(gap.x, gap.z).length() <= PoiBodyStand.TALK_M,
+					"%s %d: he is spoken to over his counter" % [kind, i], "%.1f m" % Vector2(gap.x, gap.z).length())
+			if need.is_empty():
+				continue
 			var ms := float(Time.get_ticks_usec() - t0) / 1000.0
 			var none: Array = []
 			for a: String in at:
@@ -175,3 +211,4 @@ func _ways() -> void:
 						for w: Vector2i in [Vector2i(q - 12, -12), Vector2i(q - 12, 12), Vector2i(-12, q - 12), Vector2i(12, q - 12)]:
 							c2.vol.set_voxel(c2.vi((at["watch"] as Vector3).x) + w.x, c2.gy + y, c2.vk((at["watch"] as Vector3).z) + w.y, 1)
 				_ok("PF8", Ways.new(kind, c2, m["land"]).way(at["front"], at["watch"]).is_empty(), "the check bites: walled in, there is no way")
+	_ok("PF9", bites > 0, "the check bites: as they were written some stood in the air", "%d kinds" % bites)

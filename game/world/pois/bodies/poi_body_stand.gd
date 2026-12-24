@@ -265,6 +265,7 @@ static func _grow(spec: Dictionary, p_visuals: bool, out: Array) -> void:
 	spec["keep_canvas"] = true
 	var made := PoiBody.make(spec, p_visuals)
 	if PlaceFolk.has_people(String(spec["kind"])):
+		PlaceWays.settle(made["canvas"], made["land"], made["hooks"])
 		made["ways"] = PlaceWays.new(String(spec["kind"]), made["canvas"], made["land"])       # the canvas is his from here on
 	made.erase("canvas")
 	made.erase("land")
