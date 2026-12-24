@@ -9,6 +9,8 @@ extends SceneTree
 ##
 ##   KR1  every key of every action; KR2 every pad route; KR3 actions whose own effect cannot be seen here are exactly
 ##        the ones in SITUATION (they need a locked foe) and NO_HANDLER (nobody answers them yet)
+## The hero stands where `where` says: on foot in the valley here, below ground in ..._below.gd, in the saddle in
+## ..._saddle.gd (the same sweep, each its own suite; KR5 is asked once, on foot).
 ##   KR4  planted: photo mode put back on the next-spell key is caught, by name
 ##   KR5  a player's saved keys outrank a new default: a file that already uses the key keeps it, the new default yields
 ##   godot --headless --path game --script res://tests/ui/test_world_key_receivers.gd   (exit = failures; ~4 min)
@@ -29,12 +31,23 @@ const SITUATION := {
 const HOLD := {"yield": 75, "move_forward": 12, "move_back": 12, "move_left": 12, "move_right": 12,
 	"look_up": 12, "look_down": 12, "look_left": 12, "look_right": 12}
 
+## Below ground: what has no effect of its own there, and why.
+const BELOW := {
+	"call_horse": "no horse below ground (ValleyMounts)",
+	"warband_follow": "the band stays above ground (ValleyWarBand)", "warband_hold": "the band stays above ground",
+	"warband_charge": "the band stays above ground", "warband_fall_back": "the band stays above ground",
+}
+## In the saddle likewise.
+const SADDLE := {"call_horse": "she is under him already"}
+
+var where := "foot"
 var u: Common
 var launcher: RealmLauncher = null
 var v: LivingValley = null
 var ib: InputBinder = null
 var _ops := {}
 var _use_spot := Vector3.ZERO
+var _meadow := Vector3.ZERO
 
 
 func _initialize() -> void:
@@ -43,12 +56,13 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	print("=== test_world_key_receivers ===")
+	print("=== test_world_key_receivers (%s) ===" % where)
 	u = Common.new(self)
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED      # see test_controls_remap_page
-	var tmp := OS.get_user_data_dir().path_join("world_key_receivers")
+	var tmp := OS.get_user_data_dir().path_join("world_key_receivers_" + where)
 	DirAccess.make_dir_recursive_absolute(tmp)
-	_saved_keys(tmp)
+	if where == "foot":
+		_saved_keys(tmp)
 	launcher = FD.make_launcher(self, tmp, "keys")
 	await u.frames(6)
 	ib = launcher.input_binder
@@ -87,7 +101,12 @@ func _world() -> bool:
 			if c.op == &"move" and c.args.has("sprint"):
 				what += " sprint" if bool(c.args["sprint"]) else ""
 			_ops[what] = true)
+	# Foes and passers-by would act on the hero in the middle of a press.
+	if v.combat_encounters != null:
+		v.combat_encounters.process_mode = Node.PROCESS_MODE_DISABLED
+	_meadow = v.player_actor.global_position
 	await _rest()
+	u.ok(v._in_dungeon == (where == "dungeon") and ValleyMounts.of(v).is_mounted(v.local_slot) == (where == "saddle"), "the hero is where the sweep is about (%s)" % where)
 	return true
 
 
@@ -108,17 +127,41 @@ func _rest() -> void:
 			await u.tap("KEY_ESCAPE", 1, 3)
 		else:
 			break
+	await _be_there()
 	if v.player_actor.sitting != &"":
 		await _fire(&"sit", 2)
 	v.player_actor.yielded = false
 	for _i in 90:
 		await physics_frame
-		if v.player_actor.is_on_floor() and not v.player_actor.fsm.is_busy():
+		var still := absf(ValleyMounts.of(v).body(v.local_slot).speed) < 0.02 if where == "saddle" else v.player_actor.is_on_floor()
+		if still and not v.player_actor.fsm.is_busy():
 			break
 	await u.physics(6)
 
 
+## Puts the hero back where this sweep is about, when a press took him away (the use key goes up the stair, or gets down).
+func _be_there() -> void:
+	var m := ValleyMounts.of(v)
+	var slot := v.local_slot
+	if v._in_dungeon != (where == "dungeon"):
+		v.action_toggle_dungeon()
+		await u.physics(40)
+	if where == "saddle" and not m.is_mounted(slot):
+		var hb := m.body(slot)
+		if hb.mode == &"stabled":
+			m.saddle_horse(slot)
+		_stand_at(_meadow)
+		await u.physics(10)
+		hb.global_position = v.player_actor.global_position + Vector3(1.4, 0.1, 0.0)
+		await u.physics(20)
+		var got := m.mount(slot)
+		if not bool(got.get("ok", false)):
+			print("    NOTE mount: %s" % str(got))
+		await u.physics(90)
+
+
 func _look() -> Dictionary:
+	var m := ValleyMounts.of(v)
 	var pc := v.player_ctrl
 	var orch := v.hud_orchestrator
 	var sign := launcher.realm_travel_signpost
@@ -142,6 +185,8 @@ func _look() -> Dictionary:
 		"yaw": snappedf(pc.cam_yaw, 0.01), "pitch": snappedf(pc.cam_pitch, 0.01),
 		"attack": v.player_actor.fsm.is_attack(), "in hand": str(v.weapon_loadout.get_active_loadout().get("item_id", v.weapon_loadout.get_active_loadout().get("archetype", ""))),
 		"locked": pc.is_locked(),
+		"below": v._in_dungeon, "in the saddle": m.is_mounted(v.local_slot),
+		"horse goes": m.is_mounted(v.local_slot) and absf(m.body(v.local_slot).speed) > 0.3,
 		"horse": ValleyMounts.of(v).last_toast,
 		"saved": FileAccess.get_modified_time(qs) if FileAccess.file_exists(qs) else 0,
 		"line": v.hud._status_toast_lbl.text if v.hud._status_toast_panel != null and v.hud._status_toast_panel.visible else "",
@@ -240,7 +285,7 @@ func _ready_for(aid: String) -> void:
 	if aid == "lock_on":                    # with no foe about it brings the camera round behind him
 		v.player_ctrl.set_view(&"tp")
 		v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI + 1.2
-	if aid == "interact":
+	if aid == "interact" and where == "foot":
 		_stand_at(_use_spot)
 	if aid == "look_up" or aid == "look_down":
 		v.player_ctrl.cam_pitch = 0.0
@@ -296,7 +341,8 @@ func _sweep() -> void:
 	var unseen: Array[String] = []
 	var n_keys := 0
 	var n_pads := 0
-	u.ok(await _find_use_spot(), "a station of the valley gives the use key something to do")
+	if where == "foot":
+		u.ok(await _find_use_spot(), "a station of the valley gives the use key something to do")
 	# Yield last: a hero who gave up fights no more under the test.
 	var order := ib.actions_ordered.duplicate()
 	order.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a["id"]) != "yield" and String(b["id"]) == "yield")
@@ -307,6 +353,11 @@ func _sweep() -> void:
 		if aid == "quick_load":
 			continue            # it takes the world away under the test; test_pad_first_hour loads by key and pad
 		var want := await _try(aid, _press_action(StringName(aid)))
+		# The town speaks its own lines meanwhile: one that shows by chance is not the action's, so look again.
+		for _i in 3:
+			if want != ["line"]:
+				break
+			want = await _try(aid, _press_action(StringName(aid)))
 		if want.is_empty():
 			unseen.append(aid)
 		for tok: String in (rec["default_keys"] as Array):
@@ -325,12 +376,15 @@ func _sweep() -> void:
 	u.ok(stolen_keys.is_empty() and n_keys >= 60, "KR1 each of %d default keys does what its own action does (%s)" % [n_keys, "; ".join(stolen_keys)])
 	u.ok(stolen_pads.is_empty() and n_pads >= 60, "KR2 each of %d pad routes does what its own action does (%s)" % [n_pads, "; ".join(stolen_pads)])
 	var left: Array[String] = []
+	var here: Dictionary = {"foot": {}, "dungeon": BELOW, "saddle": SADDLE}[where]
 	for aid: String in unseen:
+		if here.has(aid):
+			continue
 		if not (NO_HANDLER.has(aid) or SITUATION.has(aid)):
 			left.append(aid)
-	for aid: String in NO_HANDLER:
+	for aid: String in NO_HANDLER.keys() + here.keys():
 		if not (aid in unseen):
-			left.append("%s is answered now: take it off NO_HANDLER" % aid)
+			left.append("%s is answered now: take it off the list" % aid)
 	u.ok(left.is_empty(), "KR3 every other action does something of its own; unseen, with a reason: %s (%s)" % [", ".join(unseen), ", ".join(left)])
 
 

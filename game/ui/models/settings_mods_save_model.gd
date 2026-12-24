@@ -384,6 +384,7 @@ func _scan_mod_directory() -> Dictionary:
 					"ok": info.ok,
 					"missing_folder": false,
 					"file_count": info.files.size(),
+					"wide_country": DataPacks.wide_country(info.files),
 					"themes": info.themes.duplicate(),
 					"errors": info.errors.duplicate(),
 					"warnings": info.warnings.duplicate(),
@@ -788,6 +789,8 @@ func mod_pack_cards() -> Array:
 			lines.append(t("settings_panel.mods.error_line", {"reason": String(errs[0])}))
 		elif not warns.is_empty():
 			lines.append(tp("settings_panel.count.warning", warns.size()))
+		if String(p.get("wide_country", "")) != "":
+			lines.append(String(p["wide_country"]).left(1).to_upper() + String(p["wide_country"]).substr(1))
 		if staged != active_now:
 			lines.append(t("settings_panel.mods.restart_required_line"))
 
@@ -1175,6 +1178,22 @@ func set_pack_enabled(target_id: String, enabled: bool) -> Dictionary:
 		"manifest_dirty": _manifest_dirty,
 		"restart_required": _restart_required,
 	})
+
+
+## Where the mods folder lies on this disk, as the player's own system writes it.
+func mods_folder() -> String:
+	var p := ProjectSettings.globalize_path(_mods_dir()).simplify_path()
+	return p.replace("/", "\\") if OS.get_name() == "Windows" else p
+
+
+## Makes the mods folder when there is none and opens it in the system's own file window. Without a screen (a test, a
+## server) nothing is opened: the answer names the folder.
+func open_mods_folder() -> Dictionary:
+	var dir := ProjectSettings.globalize_path(_mods_dir())
+	if DirAccess.make_dir_recursive_absolute(dir) != OK and not DirAccess.dir_exists_absolute(dir):
+		return _action_fail("bad_input", t("settings_panel.done.mods_folder_is", {"path": UiStrings.may_break(mods_folder())}), {"path": dir})
+	var opened := DisplayServer.get_name() != "headless" and OS.shell_open(dir) == OK
+	return _action_ok("settings_panel.done.mods_folder_open" if opened else "settings_panel.done.mods_folder_is", {"path": UiStrings.may_break(mods_folder())}, {"path": dir, "opened": opened})
 
 
 func write_enabled_manifest() -> Dictionary:

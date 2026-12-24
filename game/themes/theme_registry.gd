@@ -110,6 +110,21 @@ func ordered_ids() -> Array[String]:
 	return out
 
 
+## Whether a theme has a world of its own to begin in, by its data: the default theme always, any other when it ships
+## the start town (`structures/town.json`, ThemeTown).
+static func has_world(theme_id: String) -> bool:
+	return theme_id == ThemeData.DEFAULT_ID or DataPacks.file_exists(DataRoot.path(ThemeData.rel("structures/town.json", theme_id)))
+
+
+## The themes a new journey may begin in, in menu order. The others stay registered: a save made in one still loads.
+func offered_ids() -> Array[String]:
+	var out: Array[String] = []
+	for id: String in ordered_ids():
+		if has_world(id):
+			out.append(id)
+	return out
+
+
 func register_pack(pack: Dictionary) -> Dictionary:
 	var report := validate_pack(pack)
 	if not bool(report["ok"]):

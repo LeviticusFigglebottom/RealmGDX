@@ -605,6 +605,7 @@ func _ready() -> void:
 	SaveGame.forget_read()                # a new journey: the save the title read last is not wanted (hundreds of MB)
 
 	_town_name = _TownName.swap(_town_name, session.recorded_name(session.valley_map.hub_settlement_id()))
+	ThemeWording.bind_places(session)      # B5: the active theme's own names for the settlements (none by default)
 	_rt_mark(&"session_boot_and_load")  # P1 perf: _ready phases
 	weather_sim = session.weather_sim
 	_load_mark("input_prefs_session_boot")
@@ -683,6 +684,7 @@ func _ready() -> void:
 	_bind_activity_stations()
 	_bind_road_encounters()
 	_bind_wilderness_sites()
+	ThemeKeyGate.mount(self)   # B5: the keys a theme's town answers (nothing for the default theme)
 	ThemeSites.of(self)   # B5: the active theme's own places (none for a theme that ships no structures/world_sites.json)
 	_rt_mark(&"binds")  # P1 perf: _ready phases
 	_mount_ai_stack()
@@ -717,6 +719,7 @@ func _ready() -> void:
 
 	_rt_mark(&"weather_quality_hud")  # P1 perf: _ready phases
 	_ready_done = true
+	_say_pack_preset_off()
 	_warm_spell_looks()
 	if _sweep_mode:
 		_run_test_sweep.call_deferred()
@@ -766,6 +769,8 @@ func prepare_for_teardown() -> void:
 	if _torn_down:
 		return
 	ValleyPassage.drop(self)              # a defeat's hours half passed go with the journey being left
+	if autosave_manager != null:
+		ValleyPlayLog.of(self).finish()
 	_torn_down = true
 	_ready_done = false
 	_town_name = _TownName.swap(_town_name, "")
@@ -1117,6 +1122,7 @@ func _mount_autosave() -> void:
 	autosave_manager = AutosaveManager.new(prefs_store, _effective_saves_root(), true)
 	autosave_manager.autosave_completed.connect(_on_autosave_completed)
 	_name_new_journey()
+	ValleyPlayLog.of(self)                # cloud T: the play log, kept only when he switched it on in Settings
 
 
 ## A journey's folder was named by its seed alone, and every player is offered the same seed first: his second New Journey
@@ -1498,13 +1504,13 @@ func _bind_pad_pages() -> void:
 	var host: PlayerScreensHost = hud_orchestrator.screens_host if hud_orchestrator != null else null
 	if host == null:
 		return
-	if not host.chronicle_book_requested.is_connected(_on_hub_book_requested):
+	if ThemeTown.offers("page:book") and not host.chronicle_book_requested.is_connected(_on_hub_book_requested):
 		host.chronicle_book_requested.connect(_on_hub_book_requested)
-	if not host.worldline_requested.is_connected(_on_hub_worldline_requested):
+	if ThemeTown.offers("page:worldline") and not host.worldline_requested.is_connected(_on_hub_worldline_requested):
 		host.worldline_requested.connect(_on_hub_worldline_requested)
-	if not host.ledger_requested.is_connected(_on_hub_ledger_requested):
+	if ThemeTown.offers("page:ledger") and not host.ledger_requested.is_connected(_on_hub_ledger_requested):
 		host.ledger_requested.connect(_on_hub_ledger_requested)
-	if not host.codex_requested.is_connected(_on_hub_codex_requested):
+	if ThemeTown.offers("page:codex") and not host.codex_requested.is_connected(_on_hub_codex_requested):
 		host.codex_requested.connect(_on_hub_codex_requested)
 
 
@@ -2093,7 +2099,8 @@ func _process(dt: float) -> void:
 
 	_tick_live_combat(dt)
 	ValleyWarBand.of(self).frame(dt)  # P5 war band: the band's bodies, orders and fights (game/combat/warband)
-	ValleySiege.of(self).frame(dt)  # a Chronicle siege of the walked town: camp, shortage, the four answers
+	if ThemeTown.runs("siege"):
+		ValleySiege.of(self).frame(dt)  # a Chronicle siege of the walked town: camp, shortage, the four answers
 	if not _in_dungeon:
 		ValleyLife.of(self).tick(self, dt)  # B2 cloud X: the life systems' own frame (skills, factions, companions, property, law)
 		ValleyWeatherFire.of(self).tick(dt)  # cloud WE: lightning, and sparks carried from roof to roof
@@ -2104,6 +2111,7 @@ func _process(dt: float) -> void:
 	if not _in_dungeon:
 		_deeds_presenter().tick(dt)
 	ValleyOrientation.of(self).tick(dt)  # prod-quest: the orientation questline (card, journal, events)
+	ValleyAwareness.of(self).tick(dt)  # cloud T: the awareness eye
 	ValleyFirstHour.of(self).tick(dt)  # cloud Z first hour: one goal on screen, notices paced (data/ui/first_hour.json)
 	_sync_district_banner(false)
 
@@ -3409,6 +3417,9 @@ func interact_candidates() -> Array:
 				out.append({"id": "deeds:stall_shut:%d" % shut, "kind": "deeds_stall_shut", "ref": shut,
 					"pos": dp.stall_front_at(shut, pos.y), "reach": ValleyDeedsPresenter.STALL_REACH_M, "fixed": true,
 					"bias_deg": -InteractPick.PRIORITY_DEG})     # it only says "closed": anything that answers goes first
+	if ThemeTown.on():                               # B5: a theme with a town of its own names what is offered in it
+		out = out.filter(func(c: Dictionary) -> bool: return ThemeTown.offers(String(c["id"])) \
+			and not (tsites != null and String(c["kind"]) == "talk" and tsites.keeps(String(c.get("key", "")))))
 	return out
 
 
@@ -3704,7 +3715,7 @@ func legacy_use(pos: Vector3) -> Dictionary:
 	var best_d := ValleyHUD.PROXIMITY_PROMPT_RADIUS_M
 	for row: Dictionary in LEGACY_USES:
 		var k := String(row["anchor"])
-		if not ad.has(k):
+		if not ad.has(k) or not ThemeTown.offers("act:" + String(row["act"])):
 			continue
 		var wp: Vector3 = ValleyHUD._anchor_point(world, ad, k)
 		if k == "tavern_door":
@@ -3822,6 +3833,13 @@ func action_quick_load(quiet := false) -> Dictionary:
 		if hud != null:
 			hud.show_toast("There is no quick save to go back to." if not FileAccess.file_exists(quick_save_path()) else "The saved journey could not be opened.")
 	return res
+
+
+## V173: a journey begun in a mod's world goes on without the mod, and says so when it is opened.
+func _say_pack_preset_off() -> void:
+	var said := PackPresets.off_words(session.preset_name, session.pack_preset) if session != null else ""
+	if said != "" and hud != null:
+		hud.show_toast(said, 8.0)
 
 
 ## A journey was loaded over a down or its lost hours: that defeat belongs to the journey left behind. The hero stands
@@ -4008,8 +4026,16 @@ func _mount_combat_stack() -> void:
 
 ## What a resident says in passing of the town: its quarrel (cloud MQ), else its troubles (ValleyDeeds.town_bark).
 func _town_line(key: String, max_chars: int) -> String:
+	var own := ThemeLife.bark(session, local_slot, key, max_chars)      # B5: the theme's people on what the player did for them
+	if own != "" or not ThemeTown.runs("town_talk"):
+		return own
 	var quarrel := ValleyMatters.town_bark(self, key, max_chars)
 	return quarrel if quarrel != "" else session.deeds.town_bark(local_slot, key, max_chars)
+
+
+## A line of _town_line was heard by the player (B5: the theme's people do not say it again today).
+func _town_said(line: String) -> void:
+	ThemeLife.bark_said(session, local_slot, line)
 
 
 ## AI track. `session_config.ai_stack = false` leaves the valley without residents, traffic and wildlife.
@@ -4032,14 +4058,16 @@ func _mount_ai_stack(force_visuals: bool = false) -> void:
 		"caption_strip": caption_strip,
 		"ai_clock": String(session_config.get("ai_clock", "follow")),
 		"ai_residents": bool(session_config.get("ai_residents", true)),
-		"ai_traffic": bool(session_config.get("ai_traffic", true)),
+		"ai_traffic": bool(session_config.get("ai_traffic", true)) and ThemeTown.runs("traffic"),
 		"ai_wildlife": bool(session_config.get("ai_wildlife", true)),
+		"ai_yard": bool(session_config.get("ai_wildlife", true)) and ThemeTown.runs("yard_animals"),
 		"ai_bark_labels": bool(session_config.get("ai_bark_labels", true)),
 		"bandits_cleared": bool(st.get("bandits_cleared", false)),
 	})
 	# Cloud P: the residents' barks name the town's troubles (ValleyDeeds.town_bark through TownTalk).
 	if ai_director.residents != null and session != null and session.deeds != null:
 		ai_director.residents.town_line_fn = _town_line
+		ai_director.residents.town_said_fn = _town_said
 	# Cloud X voice: the residents and road people speak through the session's LineMemory (no line twice in a day),
 	# by the weather.
 	if ai_director.gate != null and session != null:
@@ -5036,6 +5064,10 @@ func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcan
 		return {"ok": false}
 	if element == "arcane":
 		element = _valley_spells().element_of(local_slot)
+	if _valley_spells().magic_silent():            # a journey begun without magic: the staff is a stick, no bolt flies
+		_set_staff_rig_charge(0.0)
+		_staff_charge_t = 0.0
+		return {"ok": false, "spell": _valley_spells().cast(local_slot, player_actor.global_position, player_actor.global_position)}
 	var clamped_c := clampf(charge_amount, 0.3, 1.0)
 	_set_staff_rig_charge(clamped_c)
 	var mv := weapon_loadout.get_active_moveset()

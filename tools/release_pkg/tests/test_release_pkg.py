@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -368,53 +369,212 @@ def test_build_windows_release_script_exists_and_clean() -> None:
     _assert_release_kit_hygiene(ps1, content)
 
 
-# The player guide's key table, checked against the default bindings in data/input/actions.json:
-# action id -> (default key the guide names, the exact line the guide must carry).
-GUIDE_KEY_LINES = {
-    "move_forward": ("KEY_W", "W A S D             Walk"),
-    "sprint": ("KEY_SHIFT", "Shift               Sprint"),
-    "crouch": ("KEY_C", "C or Ctrl           Crouch, sneak"),
-    "jump": ("KEY_SPACE", "Space               Jump, climb over a ledge"),
-    "sit": ("KEY_X", "X                   Sit down, stand up"),
-    "toggle_view": ("KEY_V", "V                   First or third person"),
-    "lock_on": ("MOUSE_BUTTON_MIDDLE", "Middle mouse        Lock on to a foe, or let go"),
-    "attack": ("MOUSE_BUTTON_LEFT", "Left mouse          Attack: tap for a quick blow, hold for a heavy one"),
-    "heavy_attack": ("MOUSE_BUTTON_XBUTTON2", "Mouse button 5      Heavy attack"),
-    "block": ("MOUSE_BUTTON_RIGHT", "Right mouse         Block; block just as a blow lands to parry it"),
-    "dodge": ("KEY_ALT", "Alt or Mouse btn 4  Dodge"),
-    "shove": ("KEY_F", "F                   Shove, bash with a shield"),
-    "swap_weapon": ("KEY_Q", "Q                   Next weapon"),
-    "weapon_slot_1": ("KEY_1", "1 to 7              Quick bar"),
-    "toggle_style": ("KEY_B", "B                   Change fighting style"),
-    "stance_cycle": ("KEY_R", "R                   Next stance; 8, 9 and 0 pick Guard, Flow or Press"),
-    "stance_guard": ("KEY_8", "8, 9 and 0 pick Guard, Flow or Press"),
-    "yield": ("KEY_Y", "Y (hold)            Yield"),
-    "cast_bolt": ("KEY_G", "G                   Cast (staff in hand; a touch up close)"),
-    "spell_slot_1": ("KEY_5", "5 6 7               Flame, Tide, Storm"),
-    "spell_radial": ("KEY_TAB", "Tab                 Next spell"),
-    "interact": ("KEY_E", "E                   Use, talk, open, take"),
-    "steal": ("KEY_T", "T                   Take what is not yours"),
-    "rest_wait": ("KEY_N", "N                   Rest and let time pass"),
-    "open_journal": ("KEY_J", "J  Journal"),
-    "open_inventory": ("KEY_I", "I  Inventory"),
-    "open_map": ("KEY_M", "M  Map"),
-    "open_market": ("KEY_SEMICOLON", ";  Market"),
-    "open_crafting": ("KEY_APOSTROPHE", "'  Crafting"),
-    "open_chronicle": ("KEY_L", "L  Chronicle"),
-    "open_character": ("KEY_K", "K  Character"),
-    "open_companions": ("KEY_P", "P  Companions"),
-    "open_council": ("KEY_O", "O  Council"),
-    "open_crime": ("KEY_U", "U  Standing"),
-    "open_travel": ("KEY_F7", "F7                  The waypost: travel to another place"),
-    "quick_save": ("KEY_F5", "F5                  Quick save"),
-    "quick_load": ("KEY_F9", "F9                  Load your quick save"),
-    "toggle_help": ("KEY_F1", "Press F1 there for a reminder of the keys"),
-    "pause": ("KEY_ESCAPE", "Esc                 Pause: Resume, Journal & Map, Settings,"),
-    "debug_freecam_toggle": ("KEY_MINUS", "-                   Photo mode; Esc to leave it"),
-    "dialogue_choice_1": ("KEY_1", "1 to 9              Choose what to say"),
-    "dialogue_close": ("KEY_ESCAPE", "Esc or Tab          Say farewell"),
-    "menu_tab_prev": ("KEY_Q", "[  ]  or  Q  E      Previous or next page while a book is open"),
+# The guide names the keys and buttons the game starts with. Each row below is a line of its tables: the actions it is
+# about, the cell as it must read (built from the actions' defaults in data/input/actions.json, so a changed default
+# or a wrong word in the guide both fail), and the words beside it. `{0}` is the first action's first key, `{0.2}` its
+# second. guide_faults() is the check; test_guide_check_catches_planted_faults proves it can fail.
+KEY_WORDS = {
+    "KEY_SHIFT": "Shift", "KEY_CTRL": "Ctrl", "KEY_ALT": "Alt", "KEY_SPACE": "Space", "KEY_ENTER": "Enter",
+    "KEY_TAB": "Tab", "KEY_ESCAPE": "Esc", "KEY_COMMA": ",", "KEY_PERIOD": ".", "KEY_SEMICOLON": ";",
+    "KEY_APOSTROPHE": "'", "KEY_BACKSLASH": "\\", "KEY_EQUAL": "=", "KEY_MINUS": "-", "KEY_BRACKETLEFT": "[", "KEY_BRACKETRIGHT": "]",
+    "KEY_PAGEUP": "Page Up", "KEY_PAGEDOWN": "Page Down",
+    "KEY_UP": "arrow up", "KEY_DOWN": "arrow down", "KEY_LEFT": "arrow left", "KEY_RIGHT": "arrow right",
+    "MOUSE_BUTTON_LEFT": "Left mouse", "MOUSE_BUTTON_RIGHT": "Right mouse", "MOUSE_BUTTON_MIDDLE": "Middle mouse",
+    "MOUSE_BUTTON_XBUTTON1": "Mouse button 4", "MOUSE_BUTTON_XBUTTON2": "Mouse button 5",
+    "MOUSE_BUTTON_WHEEL_UP": "wheel up", "MOUSE_BUTTON_WHEEL_DOWN": "wheel down",
 }
+PAD_WORDS = {
+    "JOY_BUTTON_A": "A", "JOY_BUTTON_B": "B", "JOY_BUTTON_X": "X", "JOY_BUTTON_Y": "Y",
+    "JOY_BUTTON_LEFT_SHOULDER": "LB", "JOY_BUTTON_RIGHT_SHOULDER": "RB",
+    "JOY_AXIS_TRIGGER_LEFT": "LT", "JOY_AXIS_TRIGGER_RIGHT": "RT",
+    "JOY_BUTTON_BACK": "View", "JOY_BUTTON_START": "Menu",
+    "JOY_BUTTON_LEFT_STICK": "Left stick press", "JOY_BUTTON_RIGHT_STICK": "Right stick press",
+    "JOY_BUTTON_DPAD_UP": "D-pad up", "JOY_BUTTON_DPAD_DOWN": "D-pad down",
+    "JOY_BUTTON_DPAD_LEFT": "D-pad left", "JOY_BUTTON_DPAD_RIGHT": "D-pad right",
+    "JOY_AXIS_RIGHT_Y_NEG": "Right stick up", "JOY_AXIS_RIGHT_Y_POS": "Right stick down",
+    "JOY_AXIS_RIGHT_X_NEG": "Right stick left", "JOY_AXIS_RIGHT_X_POS": "Right stick right",
+    "JOY_AXIS_LEFT_Y_NEG": "Left stick up", "JOY_AXIS_LEFT_Y_POS": "Left stick down",
+    "JOY_AXIS_LEFT_X_NEG": "Left stick left", "JOY_AXIS_LEFT_X_POS": "Left stick right",
+}
+WASD = ["move_forward", "move_left", "move_back", "move_right"]
+LOOK = ["look_up", "look_down", "look_left", "look_right"]
+QUICK = ["weapon_slot_1", "weapon_slot_2", "weapon_slot_3", "weapon_slot_4", "spell_slot_1", "spell_slot_2", "spell_slot_3"]
+WAR_BAND = ["warband_follow", "warband_hold", "warband_charge", "warband_fall_back"]
+TALK_PICKS = [f"dialogue_choice_{i}" for i in range(1, 10)]
+
+GUIDE_KEY_ROWS = [
+    (WASD, "{0} {1} {2} {3}", "Walk"),
+    (["sprint"], "{0} (hold)", "Sprint"),
+    (["crouch"], "{0} or {0.2} (hold)", "Crouch, sneak"),
+    (["jump"], "{0}", "Jump, climb over a ledge"),
+    (["sit"], "{0}", "Sit down, stand up"),
+    (["toggle_view"], "{0}", "First or third person"),
+    (["lock_on"], "{0}", "Lock on to a foe, or let go"),
+    (["lock_on_switch_left", "lock_on_switch_right"], "{0} {1}", "Lock on to the next foe to the left or right"),
+    (["attack"], "{0}", "Attack: tap for a quick blow, hold for a heavy one"),
+    (["heavy_attack"], "{0}", "Heavy attack"),
+    (["block"], "{0} (hold)", "Block; block just as a blow lands to parry it"),
+    (["dodge"], "{0} or {0.2}", "Dodge"),
+    (["shove"], "{0}", "Shove, bash with a shield"),
+    (["swap_weapon"], "{0}", "Next weapon"),
+    (["toggle_style"], "{0}", "Change fighting style"),
+    (["stance_cycle", "stance_guard", "stance_flow", "stance_press"], "{0}", "Next stance; {1}, {2} and {3} pick Guard, Flow or Press"),
+    (["yield"], "{0} (hold)", "Yield"),
+    (QUICK, "{0} to {6}", "Use what you put there"),
+    (["use_quick_item"], "{0}", "Eat, drink or bind a wound"),
+    (["cast_bolt"], "{0}", "Cast (staff in hand; a touch up close)"),
+    (["spell_slot_1", "spell_slot_2", "spell_slot_3"], "{0} {1} {2}", "Flame, Tide, Storm, once you have a staff"),
+    (["spell_radial"], "{0}", "Next spell"),
+    (["interact"], "{0}", "Use, talk, open, take"),
+    (["steal"], "{0}", "Take what is not yours (in the Sunken Flagon)"),
+    (["rest_wait"], "{0}", "Wait and let time pass"),
+    (["call_horse"], "{0}", "Whistle for your horse"),
+    (WAR_BAND, "{0} {1} {2} {3}", "Shout to your war band, once you lead one: follow, hold, charge, fall back"),
+    (["open_journal"], "{0}", "Journal"), (["open_inventory"], "{0}", "Inventory"), (["open_map"], "{0}", "Map"),
+    (["open_market"], "{0}", "Market"), (["open_crafting"], "{0}", "Crafting"), (["open_chronicle"], "{0}", "Chronicle"),
+    (["open_character"], "{0}", "Character"), (["open_companions"], "{0}", "Companions"),
+    (["open_council"], "{0}", "Council"), (["open_crime"], "{0}", "Standing"),
+    (["open_chronicle_book"], "{0}", "Chronicle book"), (["open_worldline"], "{0}", "Your Worldline"),
+    (["open_ledger"], "{0}", "Realm Ledger"),
+    (["menu_tab_prev", "menu_tab_next"], "{0.2} {1.2} or {0} {1}", "Previous or next page while a book is open"),
+    (["menu_scroll_up", "menu_scroll_down"], "{0}, {1}", "Scroll a long page"),
+    (["menu_back"], "{0}", "Close the open book or window"),
+    (["open_travel"], "{0}", "The waypost: travel to another place"),
+    (["toggle_help"], "{0}", "The first keys; again: every key; again: away"),
+    (["quick_save"], "{0}", "Quick save"), (["quick_load"], "{0}", "Load your quick save"),
+    (["debug_freecam_toggle", "menu_back"], "{0}", "Photo mode; {1} to leave it"),
+    (["pause"], "{0}", "Pause: Resume, Journal & Map, Settings,"),
+    (TALK_PICKS, "{0} to {8}", "Choose what to say"),
+    (["dialogue_prev", "dialogue_next", "dialogue_confirm"], "{0.2} {1.2} or arrows", "Move through the choices; {2} or {2.2} to choose"),
+    (["dialogue_close"], "{0} or {0.2}", "Say farewell"),
+]
+# Defaults a row words loosely ("Arrow keys", "Mouse wheel"): the exact tokens those words stand for.
+GUIDE_GROUP_KEYS = {
+    "Arrow keys Look with the keyboard": {"look_up": "KEY_UP", "look_down": "KEY_DOWN", "look_left": "KEY_LEFT", "look_right": "KEY_RIGHT"},
+    "Mouse wheel Camera closer or further": {"camera_zoom_in": "MOUSE_BUTTON_WHEEL_UP", "camera_zoom_out": "MOUSE_BUTTON_WHEEL_DOWN"},
+    "W S or arrows": {"dialogue_prev": "KEY_UP", "dialogue_next": "KEY_DOWN"},
+}
+GUIDE_PAD_ROWS = [
+    (["sprint"], "{0}", "Sprint (hold)"), (["lock_on"], "{0}", "Lock on to a foe, or let go"),
+    (["jump"], "{0}", "Jump, climb over a ledge"), (["dodge"], "{0}", "Dodge"),
+    (["interact"], "{0}", "Use, talk, open, take"), (["stance_cycle"], "{0}", "Next stance"),
+    (["attack"], "{0}", "Attack: tap for a quick blow, hold for a heavy one"), (["block"], "{0}", "Block (hold)"),
+    (["use_quick_item"], "{0}", "Eat, drink or bind a wound from the quick bar"), (["crouch"], "{0}", "Crouch (hold)"),
+    (["swap_weapon"], "{0}", "Next weapon"), (["spell_radial"], "{0}", "Next spell"), (["pause"], "{0}", "Pause"),
+    (["cast_bolt"], "{0} (tap)", "Cast"), (["shove"], "{0} (tap)", "Shove"),
+    (["open_inventory"], "{0} (tap)", "Inventory, and from there every other page"),
+    (["toggle_style"], "{0}", "Change fighting style"), (["stance_guard"], "{0}", "Guard stance"),
+    (["stance_flow"], "{0}", "Flow stance"), (["stance_press"], "{0}", "Press stance"),
+    (["yield"], "{0}", "Yield (keep holding)"),
+    (["lock_on_switch_left"], "{0}", "Lock on to the next foe to the left"),
+    (["lock_on_switch_right"], "{0}", "Lock on to the next foe to the right"),
+    (["quick_load"], "{0}", "Load your quick save"), (["heavy_attack"], "{0}", "Heavy attack"),
+    (["call_horse"], "{0}", "Whistle for your horse"), (["sit"], "{0}", "Sit down, stand up"),
+    (["steal"], "{0}", "Take what is not yours (in the Sunken Flagon)"),
+    (["warband_follow"], "{0}", "War band: follow"), (["warband_hold"], "{0}", "War band: hold"),
+    (["warband_charge"], "{0}", "War band: charge"), (["warband_fall_back"], "{0}", "War band: fall back"),
+    (["rest_wait"], "{0}", "Wait and let time pass"), (["toggle_view"], "{0}", "First or third person"),
+    (["debug_freecam_toggle"], "{0}", "Photo mode"),
+    (["open_map"], "{0}", "Map"), (["open_journal"], "{0}", "Journal"), (["open_character"], "{0}", "Character"),
+    (["open_companions"], "{0}", "Companions"), (["open_chronicle"], "{0}", "Chronicle"),
+    (["toggle_help"], "{0}", "Reminder of the controls"), (["open_chronicle_book"], "{0}", "Chronicle book"),
+    (["open_worldline"], "{0}", "Your Worldline"), (["open_market"], "{0}", "Market"),
+    (["open_crafting"], "{0}", "Crafting"), (["open_council"], "{0}", "Council"), (["open_crime"], "{0}", "Standing"),
+    (["open_travel"], "{0}", "The waypost"), (["open_ledger"], "{0}", "Realm Ledger"), (["quick_save"], "{0}", "Quick save"),
+]
+GUIDE_GROUP_PADS = {
+    "Left stick Walk": {"move_forward": "JOY_AXIS_LEFT_Y_NEG", "move_back": "JOY_AXIS_LEFT_Y_POS", "move_left": "JOY_AXIS_LEFT_X_NEG", "move_right": "JOY_AXIS_LEFT_X_POS"},
+    "Right stick Look": {"look_up": "JOY_AXIS_RIGHT_Y_NEG", "look_down": "JOY_AXIS_RIGHT_Y_POS", "look_left": "JOY_AXIS_RIGHT_X_NEG", "look_right": "JOY_AXIS_RIGHT_X_POS"},
+    "LB + A, X or Y Fifth, sixth and seventh place on the quick bar": {
+        "spell_slot_1": "JOY_BUTTON_LEFT_SHOULDER+JOY_BUTTON_A", "spell_slot_2": "JOY_BUTTON_LEFT_SHOULDER+JOY_BUTTON_X", "spell_slot_3": "JOY_BUTTON_LEFT_SHOULDER+JOY_BUTTON_Y"},
+    "RB + Right stick up or down Camera closer or further": {
+        "camera_zoom_in": "JOY_BUTTON_RIGHT_SHOULDER+JOY_AXIS_RIGHT_Y_NEG", "camera_zoom_out": "JOY_BUTTON_RIGHT_SHOULDER+JOY_AXIS_RIGHT_Y_POS"},
+    "The d-pad moves, A chooses, B goes back. LB and RB turn the pages, and the right stick scrolls a long one.": {
+        "menu_up": "JOY_BUTTON_DPAD_UP", "menu_down": "JOY_BUTTON_DPAD_DOWN", "menu_left": "JOY_BUTTON_DPAD_LEFT",
+        "menu_right": "JOY_BUTTON_DPAD_RIGHT", "menu_confirm": "JOY_BUTTON_A", "menu_back": "JOY_BUTTON_B",
+        "menu_tab_prev": "JOY_BUTTON_LEFT_SHOULDER", "menu_tab_next": "JOY_BUTTON_RIGHT_SHOULDER",
+        "menu_scroll_up": "JOY_AXIS_RIGHT_Y_NEG", "menu_scroll_down": "JOY_AXIS_RIGHT_Y_POS",
+        "dialogue_prev": "JOY_BUTTON_DPAD_UP", "dialogue_next": "JOY_BUTTON_DPAD_DOWN",
+        "dialogue_confirm": "JOY_BUTTON_A", "dialogue_close": "JOY_BUTTON_B"},
+}
+# Player actions the guide leaves out, each with its reason. Anything else missing from the tables is a fault.
+GUIDE_LEFT_OUT = {
+    "companion_order": "no scene answers this action; the valley's companion cards give the orders",
+    "map_select_site": "a click on the map, which the mouse does anyway",
+    "menu_up": "arrow keys in menus go without saying", "menu_down": "the same", "menu_left": "the same", "menu_right": "the same",
+    "menu_confirm": "named as fixed keys in section 6", "menu_secondary": "each page names it", "menu_tertiary": "each page names it",
+}
+GUIDE_PAD_LEFT_OUT = {a: "optional paddles; D-pad left walks the weapons" for a in QUICK[:4]}
+# Keys named in the story sections (1 to 3), and the action each must be the default of.
+GUIDE_PROSE_KEYS = {
+    "E": "interact", "J": "open_journal", "M": "open_map", "N": "rest_wait", "L": "open_chronicle", "F11": "open_chronicle_book",
+    "F8": "open_worldline", "I": "open_inventory", ";": "open_market", "'": "open_crafting", "K": "open_character",
+    "P": "open_companions", "O": "open_council", "U": "open_crime", "F7": "open_travel", "F1": "toggle_help", "G": "cast_bolt",
+}
+
+
+def _key_word(token):
+    return KEY_WORDS.get(token, token.removeprefix("KEY_"))
+
+
+def _pad_word(token):
+    return " + ".join(PAD_WORDS.get(part, part) for part in token.split("+"))
+
+
+def _filled(template, names):
+    return re.sub(r"\{(\d+)(?:\.(\d))?\}", lambda m: names[int(m[1])][int(m[2] or 1) - 1] if len(names[int(m[1])]) >= int(m[2] or 1) else "<none>", template)
+
+
+def _section(guide, number):
+    """The words of section `number`, runs of spaces and line ends made one space (tables become "cell words")."""
+    found = re.search(rf"\n{number}\. [^\n]+\n-+\n(.*?)(?=\n-{{70,}}\n\d\. |\Z)", guide, re.S)
+    return " " + " ".join(found[1].split()) + " " if found else ""
+
+
+def guide_faults(guide, actions):
+    """Every way the guide's keys and buttons differ from the defaults in actions.json; [] when it tells the truth."""
+    faults = []
+    acts = {a["id"]: a for a in actions}
+    keys = {i: [_key_word(k) for k in a.get("default_keys") or []] for i, a in acts.items()}
+    pads = {i: [_pad_word(a["gamepad"])] if a.get("gamepad") else [] for i, a in acts.items()}
+    said = {"keys": set(GUIDE_LEFT_OUT), "pad": set(GUIDE_LEFT_OUT) | set(GUIDE_PAD_LEFT_OUT)}
+    for kind, section, rows, groups, names in (
+        ("keys", _section(guide, 4), GUIDE_KEY_ROWS, GUIDE_GROUP_KEYS, keys),
+        ("pad", _section(guide, 5), GUIDE_PAD_ROWS, GUIDE_GROUP_PADS, pads),
+    ):
+        if not section:
+            faults.append(f"the guide has no {kind} section")
+        for ids, cell, words in rows:
+            missing = [i for i in ids if i not in acts]
+            if missing:
+                faults.append(f"unknown action {missing}")
+                continue
+            want = " ".join(f"{_filled(cell, [names[i] for i in ids])} {_filled(words, [names[i] for i in ids])}".split())
+            if f" {want}" not in section:
+                faults.append(f"{kind} {'/'.join(ids)}: the guide does not say '{want}'")
+            said[kind].update(ids)
+        for words, tokens in groups.items():
+            if words not in section:
+                faults.append(f"{kind}: the guide does not say '{words}'")
+            for action_id, token in tokens.items():
+                have = acts[action_id].get("default_keys") if kind == "keys" else [acts[action_id].get("gamepad")]
+                if token not in have:
+                    faults.append(f"{kind} {action_id}: '{words}' means {token}, actions.json has {have}")
+                said[kind].add(action_id)
+        for action_id, act in acts.items():
+            if act["group"] != "debug" and action_id not in said[kind] and (kind == "keys" or act.get("gamepad")):
+                faults.append(f"{kind} {action_id}: not in the guide")
+    prose = "".join(_section(guide, n) for n in (1, 2, 3))
+    named = set(re.findall(r"\((?:hold )?([A-Z]|F\d+|[;'])\)", prose)) | set(re.findall(r"\b[Pp]ress ([A-Z]|F\d+)\b", prose))
+    named |= set(re.findall(r"\b([A-Z]|F\d+) (?:casts|opens|rents)\b", prose)) - {"A"}
+    for key in sorted(named):
+        action_id = GUIDE_PROSE_KEYS.get(key)
+        if action_id is None:
+            faults.append(f"prose names the key {key}, which stands for no action here")
+        elif key not in keys[action_id]:
+            faults.append(f"prose names {key} for {action_id}, actions.json has {keys[action_id]}")
+    return faults
+
 
 # Things the guide must not promise: surfaces hidden from the release (docs/RELEASE_BUILD.md section 0),
 # developer tools, and stale numbers from the 2026-12-13 guide.
@@ -500,15 +660,61 @@ def test_how_to_play_guide_exists_complete_and_clean() -> None:
     _assert_release_kit_hygiene(guide, content)
 
 
+def _guide_and_actions():
+    guide = (TOOLS_DIR / "HOW_TO_PLAY.txt").read_text(encoding="utf-8")
+    return guide, json.loads((REPO_ROOT / "data" / "input" / "actions.json").read_text(encoding="utf-8"))["actions"]
+
+
 def test_how_to_play_keys_match_default_bindings() -> None:
-    """Every key the guide names is the default binding in data/input/actions.json."""
-    content = (TOOLS_DIR / "HOW_TO_PLAY.txt").read_text(encoding="utf-8")
-    actions = json.loads((REPO_ROOT / "data" / "input" / "actions.json").read_text(encoding="utf-8"))["actions"]
-    defaults = {a["id"]: list(a.get("default_keys", [])) for a in actions}
-    for action_id, (key, line) in GUIDE_KEY_LINES.items():
-        assert action_id in defaults, f"guide names a key for unknown action {action_id}"
-        assert key in defaults[action_id], f"{action_id}: guide says {key}, actions.json has {defaults[action_id]}"
-        assert line in content, f"HOW_TO_PLAY.txt missing key line for {action_id}: {line!r}"
+    """Every key and pad button the guide names is the default in data/input/actions.json, and none is left out."""
+    guide, actions = _guide_and_actions()
+    assert guide_faults(guide, actions) == []
+
+
+def test_guide_check_catches_planted_faults() -> None:
+    guide, actions = _guide_and_actions()
+
+    def plant(old: str, new: str) -> str:
+        assert guide.count(old) >= 1, old
+        return "\n".join(guide_faults(guide.replace(old, new, 1), actions))
+
+    assert "jump" in plant("    Space               Jump", "    Enter               Jump")
+    assert "crouch" in plant("C or Ctrl (hold)", "C (hold)        ")          # a second key left out
+    assert "call_horse" in plant("RB + A  ", "LB + A  ")                      # the wrong held button
+    assert "key Z" in plant("Press F7 to open", "Press Z to open")               # a key in a sentence that is no key
+    moved = json.loads(json.dumps(actions))
+    for act in moved:
+        if act["id"] == "interact":
+            act["default_keys"] = ["KEY_F"]
+        if act["id"] == "open_map":
+            act["gamepad"] = "JOY_BUTTON_BACK+JOY_BUTTON_A"
+    found = "\n".join(guide_faults(guide, moved))
+    assert "keys interact" in found and "prose names E" in found and "pad open_map" in found
+    extra = actions + [{"id": "new_deed", "group": "world", "default_keys": ["KEY_F10"], "gamepad": None}]
+    assert guide_faults(guide, extra) == ["keys new_deed: not in the guide"]
+
+
+def test_how_to_play_settings_match_the_game() -> None:
+    """What the guide says of Settings: ranges, preset names, the actions that can be held or toggled, the fixed keys."""
+    guide, actions = _guide_and_actions()
+    words = _section(guide, 6)
+    prefs = {p["key"]: p for p in json.loads((REPO_ROOT / "data" / "config" / "client_prefs.json").read_text(encoding="utf-8"))["prefs"]}
+    for key, line in (("accessibility.text_size", "Text Size (under Accessibility): from {}% to {}%."),
+                      ("display.ui_scale", "Interface Scale (under Display & Graphics): from {}% to {}%.")):
+        lo, hi = (round(v * 100) for v in prefs[key]["range"])
+        assert line.format(lo, hi) in words, key
+    for preset in sorted((REPO_ROOT / "data" / "input" / "presets").glob("*.json")):
+        assert f'"{json.loads(preset.read_text(encoding="utf-8"))["label"]}"' in words, preset.name
+    toggles = {a["id"] for a in actions if a.get("allow_toggle") and a.get("mode") == "hold"}
+    assert toggles == {"sprint", "crouch", "attack", "block", "yield", "spell_radial"}   # the wheel only steps: not named
+    assert "Sprint, crouch, the held attack, block and yield" in words
+    fixed = {a["id"] for a in actions if a.get("remappable") is False and a["group"] != "debug"}
+    assert fixed == {"pause", "menu_confirm", "menu_back", "dialogue_close", "map_select_site", *TALK_PICKS}
+    page = (REPO_ROOT / "game" / "ui" / "settings_controls_page.gd").read_text(encoding="utf-8")
+    for button in ("Add", "Clear", "Default", "Reset All"):
+        assert f'"{button}"' in words and f'"{button}"' in page, button
+    for answer in ("Swap", "Replace", "Cancel"):
+        assert answer in words and f'"{answer}"' in page, answer
 
 
 def test_play_realmgdx_batch_launcher_exists_and_clean() -> None:

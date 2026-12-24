@@ -706,7 +706,8 @@ func _present_talk(lv: Node, body: String) -> Dictionary:
 		var ok := true
 		if id == "help" and money_of(s, slot) < int(RoadLifeMix.doc().get("help_cost", 3)):
 			ok = false
-		choices.append({"id": id, "text": fill(String(c.get("label", id)), v), "enabled": ok, "hint": fill(String(c.get("hint", "")), v)})
+		choices.append({"id": id, "text": fill(String(c.get("label", id)), v), "enabled": ok, "hint": fill(String(c.get("hint", "")), v),
+			"harm": id == "threaten"})
 	var sw: Dictionary = td.get("state_words", {}) as Dictionary
 	var facts: Array = [
 		{"k": String(td.get("fact_from", "")), "v": String(p.get("from", ""))},

@@ -1,0 +1,29 @@
+{
+ "format": "realm-journey-wilds/1",
+ "schema_version": 1,
+ "doc": "What the rules of New Journey do on the walked valley's roads and in its dens (game/world/wild/journey_wilds.gd, docs/cloud/t/KNOBS.md). Every number is a multiplier on what the valley does by itself; the value each rule has in a world left alone is 1, so an untouched journey is as it was. 'roads': a rule scales how often its kinds of meeting (surfacing/wild_encounters.json) are drawn, wherever the wish for one comes from (a den, a villain, a place). 'night' scales its kinds between the evening and the morning. 'dens': a rule scales one number of the living dens and hunting grounds (surfacing/wild_nests.json): keep (how many the land feeds), growth (how fast they breed), raids (how hard they press on the roads), resettle (how long a cleared den stays empty), spring (how much of the spring's brood pulse), hunger (how much of winter's roaming), world (how much of famine and war), game (how much game the hunting grounds feed). 'villains': the kinds of villain a rule keeps out of the valley.",
+ "roads": {
+  "systems.monsters": {"kinds": ["beast_on_kill", "ghost"], "by": {"false": 0.0, "true": 1.0}},
+  "monsters.pressure": {"kinds": ["beast_on_kill"], "by": {"none": 0.0, "low": 1.0, "medium": 1.5, "high": 2.2, "very_high": 3.0}},
+  "monsters.undead": {"kinds": ["ghost"], "by": {"off": 0.0, "rare": 0.4, "normal": 1.0, "plentiful": 2.5}},
+  "factions.bandits": {"kinds": ["highwaymen", "looters"], "by": {"off": 0.0, "few": 0.5, "normal": 1.0, "many": 2.0}},
+  "factions.cults": {"kinds": ["cultists"], "by": {"off": 0.0, "few": 1.0, "normal": 1.6, "many": 2.5}}
+ },
+ "night": {"rule": "monsters.night_bonus", "kinds": ["beast_on_kill", "ghost"]},
+ "families": {"rule": "monsters.species_set", "kinds": {"beast_on_kill": ["beast"], "ghost": ["spirit", "undead"]}},
+ "dens": {
+  "systems.monsters": {"keep": {"false": 0.0, "true": 1.0}},
+  "monsters.pressure": {"keep": {"none": 0.0, "low": 1.0, "medium": 1.25, "high": 1.6, "very_high": 2.0}},
+  "monsters.lair_growth": {"growth": "value"},
+  "monsters.raid_rate": {"raids": "value"},
+  "monsters.recolonize_years": {"resettle": "share_of_default", "default": 3.0},
+  "monsters.brood_pulse": {"spring": {"false": 0.0, "true": 1.0}},
+  "monsters.migration_rate": {"hunger": "value"},
+  "monsters.sim_coupling": {"world": "value"},
+  "monsters.fauna_density": {"game": "value"}
+ },
+ "villains": {
+  "factions.cults": {"off": ["cult"]},
+  "factions.bandits": {"off": ["outlaw"]}
+ }
+}

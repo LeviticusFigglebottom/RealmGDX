@@ -250,22 +250,100 @@ func _card_nav(lv: LivingValley, label: String, open_pad: bool) -> bool:
 	return true
 
 
+## The focused choice is one the card marks as a crime or an attack.
+func _on_harm() -> bool:
+	return _focus() != null and bool(_focus().get_meta(&"harm", false))
+
+
+## Every business of the town after hours: all it offers then is the theft, and the pad does not start on it.
+func _shut_shops(lv: LivingValley) -> void:
+	var tl := ValleyLife.of(lv).provider("townlife") as TownLife
+	var orch := lv.hud_orchestrator
+	var bad: Array[String] = []
+	var tempted := 0
+	for b: Dictionary in tl.businesses(lv):
+		if String(b["sid"]) != TownLife.VALLEY_SID:
+			continue
+		if tl.is_open_now(lv, b):
+			continue
+		tl.open_card(lv, b)
+		await _settle(1)
+		for i in (orch.interaction_card.call(&"choice_ids") as PackedStringArray).size():
+			var cb := orch.interaction_card.call(&"choice_button_at", i) as Button
+			if not cb.disabled:
+				tempted += 1 if bool(cb.get_meta(&"harm", false)) else 0
+				break
+		if _on_harm() or not _inside(orch.interaction_card):
+			bad.append("%s: %s" % [String(b["name"]), _fname()])
+		await _pad(JOY_BUTTON_B)
+	u.check(tempted > 0 and bad.is_empty(), "shut shops: the first open choice is a theft on %d cards, and none starts the pad on it" % tempted, bad)
+
+
+## Presses the d-pad down, then up, at most once past every choice, until focus is on the choice `id`.
+func _dpad_to(card: Control, id: String) -> bool:
+	var n: int = (card.call(&"choice_ids") as PackedStringArray).size() + 1
+	for dir: JoyButton in [JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_UP]:
+		for _i in n:
+			var f := _focus()
+			if f != null and String(f.get_meta(&"choice_id", "")) == id:
+				return true
+			await _pad(dir)
+	return false
+
+
+## A market stall with its keeper behind it now: {front, keeper, keeper_pos}; {} when none is manned within 30 s.
+func _manned_stall(lv: LivingValley) -> Dictionary:
+	var dp := lv.deeds_presenter
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 30000:
+		var obs := dp.observers()
+		var places: Object = lv.ai_director.residents.get(&"places")
+		for i in int(places.call(&"anchor_count", "market", "stall_front")):
+			var front := dp.stall_front_at(i, lv.player_actor.global_position.y)
+			var keeper := ValleyPeople.stall_keeper_near(lv.session.deeds.ensure(), obs, front, ValleyDeedsPresenter.STALL_REACH_M)
+			for o: Dictionary in obs:
+				if keeper != 0 and int(o.id) == keeper:
+					return {"front": front, "keeper": keeper, "keeper_pos": o.pos}
+		await _settle(10)
+	return {}
+
+
 func _cards(lv: LivingValley) -> void:
 	var orch := lv.hud_orchestrator
 	var s: ValleySession = lv.session
-	# ---- the granary: open by pad, move, close by pad; again by keyboard
+	# ---- the granary with no grain in the pack: the one act left is a crime, so focus waits on the way out. X then A
+	# (the same thumb, a moment later) steps away; the fire is one d-pad step down, and stays the player's own choice.
 	_stand(lv, ValleyDeeds.GRANARY_POS.x - 5.0, ValleyDeeds.GRANARY_POS.z + 1.0)
 	await _settle(2)
-	if await _card_nav(lv, "granary", true):
-		await _pad(JOY_BUTTON_DPAD_DOWN)
-		u.check(_inside(orch.interaction_card), "granary: the d-pad keeps focus on the card", _fname())
+	u.check(s.deeds.pack_grain(0) == 0, "granary: no grain in the pack", s.deeds.pack_grain(0))
+	var close_btn: Button = orch.ensure_interaction_card().get(&"window").close_button
+	var log0 := s.deeds.log.size()
+	await _pad(JOY_BUTTON_X)
+	u.check(orch.is_interaction_card_open(), "granary: X opens the card")
+	u.check(_focus() == close_btn and not _on_harm(), "granary: no grain: focus waits on the way out, not on the fire", _fname())
+	await _pad(JOY_BUTTON_A)
+	u.check(not orch.is_interaction_card_open() and s.deeds.log.size() == log0 and not bool(s.get_structure_state(0).get("granary_burned", false)),
+		"granary: X then A leaves; nothing burns and no deed is written", s.deeds.log.size())
+	await _pad(JOY_BUTTON_X)
+	await _pad(JOY_BUTTON_DPAD_DOWN)
+	u.check(_focus() == orch.interaction_card.call(&"choice_button", "burn") and _on_harm(), "granary: the fire is one step down", _fname())
+	# PLANTED FAULT: the same card with the act unmarked puts the first focus on the fire again.
+	var burn := orch.interaction_card.call(&"choice_button", "burn") as Button
+	burn.set_meta(&"harm", false)
+	u.check(orch.interaction_card.call(&"focus_first_choice") == burn, "granary: planted: an unmarked fire takes the first focus (the old fault)", _fname())
+	await _pad(JOY_BUTTON_B)
+	u.check(not orch.is_interaction_card_open(), "granary: B closes the card")
+	await _key(KEY_E)
+	u.check(orch.is_interaction_card_open() and _focus() == close_btn, "granary: E opens it again, the fire marked again", _fname())
+	await _key(KEY_ESCAPE)
+	u.check(not orch.is_interaction_card_open() and not lv.pause_menu.visible, "granary: Esc closes the card")
+	s.surfaces.credit_goods(0, &"grain", 2)
+	if s.deeds.pack_grain(0) > 0 and await _card_nav(lv, "granary with grain", true):
+		u.check(_focus() == orch.interaction_card.call(&"choice_button", "deliver"), "granary: with grain, focus is on giving it", _fname())
 		await _pad(JOY_BUTTON_B)
-		u.check(not orch.is_interaction_card_open(), "granary: B closes the card")
-	if await _card_nav(lv, "granary", false):
-		await _key(KEY_UP)
-		u.check(_inside(orch.interaction_card), "granary: Up keeps focus on the card", _fname())
-		await _key(KEY_ESCAPE)
-		u.check(not orch.is_interaction_card_open() and not lv.pause_menu.visible, "granary: Esc closes the card")
+	else:
+		u.check(false, "granary: grain in the pack", s.deeds.pack_grain(0))
+	await _shut_shops(lv)
 	# ---- the notice board card: A takes the first notice
 	_stand(lv, ValleyDeeds.NOTICE_BOARD_POS.x, ValleyDeeds.NOTICE_BOARD_POS.z + 2.0)
 	await _settle(2)
@@ -280,20 +358,32 @@ func _cards(lv: LivingValley) -> void:
 		u.check(_inside(orch.interaction_card), "notice board: the d-pad moves on the card")
 		await _pad(JOY_BUTTON_B)
 		u.check(not orch.is_interaction_card_open(), "notice board: B closes the card")
-	# ---- a stall: down the card by d-pad to the theft, then A
+	# ---- a stall: X at a manned stall opens its card; the d-pad walks down to the theft, then A. Where the theft
+	# stands on the card is the stall's own business (cloud W's goods come before it): it is found by what it is.
 	var dl: ValleyDeeds = s.deeds
-	var keeper := int(dl.person_by_key("vela_loom"))
-	lv.deeds_presenter.open_stall(keeper)
-	await _settle(2)
 	var card: Control = orch.interaction_card
-	u.check(orch.is_interaction_card_open() and _focus() == card.call(&"choice_button_at", 0), "stall: focus lands on the first choice", _fname())
+	var st := await _manned_stall(lv)
+	u.check(not st.is_empty(), "stall: a keeper stands behind a counter in the market")
+	if st.is_empty():
+		return
+	var kp: Vector3 = st["keeper_pos"]
+	var at: Vector3 = (st["front"] as Vector3).lerp(Vector3(kp.x, (st["front"] as Vector3).y, kp.z), 0.35)
+	_stand(lv, at.x, at.z)
+	lv.player_actor.face_yaw = atan2(kp.x - at.x, kp.z - at.z)
+	await _settle(1)
+	if not await _card_nav(lv, "stall", true):
+		return
 	await _pad(JOY_BUTTON_DPAD_DOWN)
 	u.check(_focus() == card.call(&"choice_button_at", 1), "stall: the d-pad moves to the second choice", _fname())
-	for _i in 24:                # the theft, wherever the lanes' own choices put it on the card
-		if _focus() != null and String(_focus().get_meta(&"choice_id", "")) == "steal":
-			break
-		await _pad(JOY_BUTTON_DPAD_DOWN)
-	u.check(_focus() != null and String(_focus().get_meta(&"choice_id", "")) == "steal", "stall: the d-pad reaches the theft", _fname())
+	var steal := card.call(&"choice_button", "steal") as Button
+	u.check(steal != null and not steal.disabled, "stall: the card offers the theft", card.call(&"choice_ids"))
+	if steal == null:
+		return
+	# PLANTED FAULT: a theft the pad cannot focus is not found by the same walk.
+	steal.focus_mode = Control.FOCUS_NONE
+	u.check(not await _dpad_to(card, "steal"), "stall: planted: a mouse-only choice is not reached by the d-pad", _fname())
+	steal.focus_mode = Control.FOCUS_ALL
+	u.check(await _dpad_to(card, "steal"), "stall: the d-pad reaches the theft among the goods", _fname())
 	# Whether somebody looks just then hangs on where the townsfolk stand (test_crime_seen, test_fix_crime judge that); this
 	# suite needs the watch's card, so here the theft is seen.
 	dl.store.knobs["player.crime_witnesses"] = "omniscient"
@@ -304,23 +394,41 @@ func _cards(lv: LivingValley) -> void:
 	u.check(thefts == thefts_before + 1, "stall: A takes the focused choice (a Theft deed)", [thefts_before, thefts])
 	if orch.is_interaction_card_open():
 		await _pad(JOY_BUTTON_B)
-	# ---- the arrest: the next morning the watch knows
+	# ---- the arrest: the next morning the watch knows, and a guard walks over. His card is a word with the man at
+	# your side (131e15fd: more than 8 m from him it is put away), so it is waited for, not opened from afar.
 	dl.advance_to_hour(9)
-	# The card is a word with the guard at his side: with him far off the game puts it away (or he walks up and opens another).
-	var wg: Object = lv.ai_director.residents.call(&"agent", String(dl.arrest_goal(lv.local_slot).get("guard_key", "")))
-	if wg != null:
-		wg.set(&"pos", lv.player_actor.global_position + Vector3(1.2, 0.0, 0.0))
-	var ar: Dictionary = lv.deeds_presenter.open_arrest()
-	lv.deeds_presenter._resist_grace = 600.0    # and he does not ask twice while the other pages are tried
+	u.check(not dl.arrest_goal(lv.local_slot).is_empty(), "arrest: the watch holds a warrant for the thief the next morning (seed 42)")
+	u.check(await _arrest_card(lv, 240.0), "arrest: the guard walks up and his card opens", dl.arrest_goal(lv.local_slot))
+	if not _is_arrest(card):
+		return
+	u.check(_focus() == card.call(&"choice_button_at", 0), "arrest: focus lands on the first answer", _fname())
+	await _key(KEY_DOWN)
+	u.check(_focus() == card.call(&"choice_button_at", 1), "arrest: Down moves to the next answer", _fname())
+	await _pad(JOY_BUTTON_B)
+	u.check(not orch.is_interaction_card_open(), "arrest: B closes the card")
+	# He is still at your side, so he asks again; an answer by A ends it.
+	u.check(await _arrest_card(lv, 10.0), "arrest: the guard does not leave without an answer")
+	u.check(await _dpad_to(card, "arrest:pay"), "arrest: the d-pad reaches the fine", card.call(&"choice_ids"))
+	await _pad(JOY_BUTTON_A)
 	await _settle(2)
-	if bool(ar.get("ok", false)) and orch.is_interaction_card_open():
-		u.check(_focus() == card.call(&"choice_button_at", 0), "arrest: focus lands on the first answer", _fname())
-		await _key(KEY_DOWN)
-		u.check(_focus() == card.call(&"choice_button_at", 1), "arrest: Down moves to the next answer", _fname())
-		await _pad(JOY_BUTTON_B)
-		u.check(not orch.is_interaction_card_open(), "arrest: B closes the card")
-	else:
-		u.check(false, "arrest: the watch comes for the thief the next morning (seed 42)", ar.get("error", ""))
+	u.check(dl.arrest_goal(lv.local_slot).is_empty() and not orch.is_interaction_card_open(), "arrest: A pays the fine, the warrant is closed and the card with it",
+		dl.arrest_goal(lv.local_slot))
+
+
+func _is_arrest(card: Control) -> bool:
+	return "arrest:resist" in (card.call(&"choice_ids") as PackedStringArray)
+
+
+## Waits until the watch's own card is open (the guard has come), at most `timeout_s`.
+func _arrest_card(lv: LivingValley, timeout_s: float) -> bool:
+	var orch := lv.hud_orchestrator
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < int(timeout_s * 1000.0):
+		if orch.is_interaction_card_open() and _is_arrest(orch.interaction_card):
+			await _settle(2)
+			return true
+		await _settle(2)
+	return false
 
 
 func _notice_window(lv: LivingValley) -> void:
@@ -424,6 +532,14 @@ func _run() -> void:
 	await _settle(3)
 	var orphans := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) - base_orphans
 	var errs := _log.call(&"error_count") as int
+	if orphans != 0:      # name them: 2 were seen under heavy load (22 December), never on a quiet machine
+		for id: int in Node.get_orphan_node_ids():
+			var o := instance_from_id(id) as Node
+			if o != null:
+				var held: Array = []
+				for k: StringName in o.get_meta_list():
+					held.append("%s=%s" % [k, str(o.get_meta(k)).left(80)])
+				print("ORPHAN %s '%s' script %s children %d meta %s pos %s" % [o.get_class(), o.name, str(o.get_script()), o.get_child_count(), str(held), str((o as Node3D).position) if o is Node3D else "-"])
 	u.check(errs == 0 and orphans == 0, "zero script errors and zero orphan nodes after teardown", "errors=%d orphans=%d %s" % [errs, orphans, String(_log.call(&"first_errors", 4))])
 	OS.remove_logger(_log)
 	quit(u.finish())

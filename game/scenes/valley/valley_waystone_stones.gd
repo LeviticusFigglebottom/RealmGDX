@@ -56,6 +56,8 @@ static func find(p_host: Node) -> ValleyWaystoneStones:
 static func mount(p_host: Node, p_hub: ValleyPillarHub, p_world: ValleyWorld) -> void:
 	if p_host == null or p_hub == null or p_world == null or not p_host.has_method(&"action_interact_waystone"):
 		return   # only under a LivingValley (tests that build a bare hub get no stones)
+	if not ThemeTown.runs("waystones"):
+		return   # B5: a theme with a town of its own has no such stones (ThemeTown)
 	var legacy: Variant = p_host.get("show_legacy_kiosk_props")
 	var n := find(p_host)
 	if legacy is bool and bool(legacy):
