@@ -334,12 +334,17 @@ func _play(lv: LivingValley) -> void:
 	await _frames(3)
 	var worst := 0.0
 	var fell := 0
+	var moved: Array[String] = []
 	for k: Vector2i in before:
 		var y := _floor(lv, at.x + float(k.x) * 0.5, at.y + float(k.y) * 0.5)
 		if is_nan(y):
 			fell += 1
 		elif not is_nan(before[k]):
 			worst = maxf(worst, absf(y - float(before[k])))
+			if absf(y - float(before[k])) >= 0.02:
+				moved.append("%s %.3f -> %.3f" % [Vector2(at.x + float(k.x) * 0.5, at.y + float(k.y) * 0.5), before[k], y])
+	if not moved.is_empty():
+		print("  (info) %d floors moved: %s" % [moved.size(), str(moved.slice(0, 12))])
 	_ok("GROUND", "opening the ground moves no floor", fell == 0 and worst < 0.02 and not e._open.is_empty(), "%d rays, %d fell through, worst %.3f m; %d plots open" % [before.size(), fell, worst, e._open.size()])
 	var orphan := EarthLedger.plot_of(floori(at.x * 4.0), floori(at.y * 4.0))          # planted: the same rays with one plot's floor away
 	var floor_of := e._nodes[orphan]["body"] as StaticBody3D

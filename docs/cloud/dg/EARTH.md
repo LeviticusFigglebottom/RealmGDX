@@ -16,15 +16,15 @@ What a player does, how it works, what is proved and what is not. Code: `game/wo
 - Thin wild veins of iron, seldom silver, still run through ordinary stone.
 - An outcrop's columns are drawn by their cells (`EarthSnap.o`); the floor under them stays nature's, so nobody's feet notice. Its plots are opened when somebody comes within 150 m, behind other work: opened at once with the world, they held the country's loading back (`test_region_safety` R1 went red).
 
-**What it pays** (`test_dg_ore_e2e` PAY, default journey, whose board holds these goods at about four times base; ten hours a day for five days, sold each evening, by a digger who never misses and needs no room for his body, so nobody does better). Honest mixed work: 166 copper a day (lane N).
+**What it pays** (`test_dg_ore_e2e` PAY, default journey of 24 December, whose board opens near fair prices; ten hours a day for five days, sold each evening, by a digger who never misses and needs no room for his body, so nobody does better). Honest mixed work: 98 copper a day (`test_n_mixed_week_e2e` on the same tree).
 
 | Where | Copper a day | An hour at the first measure |
 |---|---|---|
-| Iron seam | 280 | 29 |
-| Silver seam | 286 | 33 |
-| Plain ground | 112 | 13 |
+| Iron seam | 80 | 12 |
+| Silver seam | 105 | 13 |
+| Plain ground | 25 | 3 |
 
-Before the yields were set, plain ground alone paid 756 on the first day. Cells to a measure and minutes a cell are the two knobs, both in the data.
+Until 23 December the board opened at about four times base (honest work 166, iron 280 at twelve cells a measure, silver 286 at twenty); when prices are so dear again, ore pays with them. Before the yields were set, plain ground alone paid 756 on the first day. Cells to a measure and minutes a cell are the two knobs, both in the data.
 
 ## The open country
 With the country on (`REALM_REGION=1`) every page can be dug. A pit's plots close when their block is let go and open again before anybody is set down there. One may not dig as deep there: the far ground drawn under every page (`RegionPager.far_ground_arrays`) lies 1.5 m and more below the lowest ground of each 8 m square, and must not show in a pit.
