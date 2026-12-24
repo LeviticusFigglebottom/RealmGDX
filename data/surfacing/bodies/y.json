@@ -74,7 +74,7 @@
    "by_card": ["look"]
   },
   "chalk_figure": {
-   "half": [15.3, 11.4], "height": 11.0, "lay": "open", "ground": "bank",
+   "half": [15.3, 11.4], "height": 13.5, "lay": "open", "ground": "bank",
    "spot": [0.0, 10.0], "seen": 1400.0, "passes": ["state"],
    "by_card": ["look"],
    "beasts": [
