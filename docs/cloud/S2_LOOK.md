@@ -368,11 +368,11 @@ Start: `seed=7 exp=war quit_s=290`
 | signed | use 51 25.5 serjeant / recruit | 15 |  |
 | captain_card | use 25 23.5 captain / sellsword | 15 | the sellswords' camp |
 | sellswords | at 28 30 25 23 | 15 |  |
-| muster_card | use 35.5 23.6 muster / war band / levy | 15 | the muster card: wages, owed |
-| call | use 35.5 23.6 muster / war band / levy | 21 | the call |
-| night_battle | use 35.5 23.6 muster / war band / levy | 21 | can the two sides be told apart in the dark? |
-| night_fight | use 35.5 23.6 muster / war band / levy | 21 |  (film of 10) |
-| after_battle | use 35.5 23.6 muster / war band / levy | 21 |  |
+| muster_card | use muster_rail hire / swords / muster / war band / levy | 15 | the muster card: wages, owed |
+| call | use muster_rail hire / swords / muster / war band / levy | 21 | the call |
+| night_battle | use muster_rail hire / swords / muster / war band / levy | 21 | can the two sides be told apart in the dark? |
+| night_fight | use muster_rail hire / swords / muster / war band / levy | 21 |  (film of 10) |
+| after_battle | use muster_rail hire / swords / muster / war band / levy | 21 |  |
 
 ## Trades, home, land and rule
 

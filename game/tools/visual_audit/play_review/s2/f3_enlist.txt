@@ -10,7 +10,7 @@ shot serjeant_card
 pick terms|hear
 note six facts and four buttons fit
 shot terms
-pick sign|7
+pick sign:360287970189639681:30|sign
 wait 1
 shot signed
 esc
@@ -20,15 +20,15 @@ shot captain_card
 esc
 at 28 30 25 23
 shot sellswords
-use 35.5 23.6 muster|war band|levy
+use muster_rail hire|swords|muster|war band|levy
 note the muster card: wages, owed
 shot muster_card
 esc
-till 21
-until 40 fall_in|march
+drum 27
+wait 2
 note the call
 shot call
-pick fall_in|march
+pick call_go
 wait 4
 note can the two sides be told apart in the dark?
 shot night_battle

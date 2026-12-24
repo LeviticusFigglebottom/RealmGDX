@@ -1,4 +1,4 @@
-# args: exp=war seed=3 preset=shattered_provinces : ride to a besieged town
+# args: exp=war seed=7 : ride to a besieged town
 siege 40
 hour 10
 wait 3
@@ -14,7 +14,7 @@ cam off
 tosiege 1.4
 key interact
 shot si_card
-pick defend
+pick defend|attack
 wait 2
 key attack
 wait 1

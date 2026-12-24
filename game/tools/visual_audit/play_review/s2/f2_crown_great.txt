@@ -26,24 +26,36 @@ pick decree_declare_war
 wait 1
 shot declared
 esc
+hours 1
+wait 2
+note the envoys on the road: every host in numbers
+shot envoys
+pick stand
+use muster_rail hire|swords|muster|war band|levy
+note the muster card: march with the levy
+shot muster_card
+pick march
+wait 1
+esc
 night
 till 8
 hours 1
 wait 2
 shot march_card
-pick march|with_host|lead
+pick march_now
 wait 4
 note the battle as it opens round you
 shot battle_open
 film battle 10 0.8
 do tool._fight_line()
-until 60 terms|fight_on|accept
+key warband_charge
+until 90 fight_on|terms_
 shot terms
-pick fight_on|on
-hours 6
+pick fight_on
+hours 72 ride fight_on
 wait 2
 shot siege_card
-pick ride|siege|go
+pick ride
 wait 6
 tosiege 7
 note the camp, the works, the engines before Ulengard

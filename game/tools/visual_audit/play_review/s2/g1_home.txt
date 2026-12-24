@@ -2,42 +2,52 @@
 # A homestead built, day by day (docs/cloud/n/reach/home.md); the wedding on the green
 coin 9000
 till 10
-use 9 50 land agent|plot|agent
-note the agent's card: a plot, a plan, a price
+use plot_table land for sale
+note the agent's card: a plot, a price
 shot agent_card
-pick buy
+pick buy_plot
 wait 0.5
-pick shopfront|plan
-wait 0.5
-shot plan_card
-pick hire|build|start
 esc
-at 3 47 15 55
+use plot_table plan board
+shot plan_card
+pick plan:plot_shopfront
+wait 0.5
+esc
+before plot 14
 note the plot bought: stakes, the table clear of them
 shot plot
-hours 24
+use plot_table building
+stage_of_house
+shot stage_card
+esc
+house_to 1 12
 till 9
 wait 2
-at 3 47 15 55
+before plot 14
 note the plinth: no float, no sink
 shot build_1
-hours 24
-wait 2
-shot build_2
-hours 24
-wait 2
-shot build_3
-hours 48
+house_to 2 14
 till 9
 wait 2
+before plot 14
+shot build_2
+house_to 3 14
+till 9
+wait 2
+before plot 14
+shot build_3
+house_to 4 12
+till 9
+wait 2
+before plot 14
 note the finished house faces the road and is of the town's own stuff
 shot build_done
-at 9 62 15 55
+before plot -14
 shot build_done_back
-use 9 50 land agent|plot|agent|home|door
+use plot_door your door
 shot home_card
 esc
 till 21
-at 3 47 15 55
+before plot 14
 note the door by night
 shot home_night

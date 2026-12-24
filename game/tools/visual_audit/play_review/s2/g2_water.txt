@@ -2,10 +2,10 @@
 # Boats, the ferry, the race, the swim (docs/cloud/n/reach/water.md)
 coin 400
 till 14
-at -55 21 -60 23
+before ferry_landing 6
 note the ferry's landing by day
 shot ferry
-use -60 23 ferry|cross
+use ferry_landing ferry|cross
 shot ferry_card
 esc
 till 17
@@ -30,10 +30,12 @@ note pail and basket on the bank
 shot race
 key interact
 pick buy:rod
+wait 1
+key interact
 pick cast
 shot cast
 esc
 till 21
-at -55 21 -60 23
+before ferry_landing 6
 note the ferry tied up
 shot ferry_night

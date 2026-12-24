@@ -5,12 +5,12 @@ till 16
 use 29.55 -11.75 for sale|eastgate|buy
 note the sale card
 shot sale_card
-pick buy
+pick home_buy
 wait 0.6
 shot bought
 esc
 use 29.55 -11.75 home|eastgate
-pick furnish
+pick home_furnish
 wait 0.5
 esc
 at 24 -11.75 30 -11.75
@@ -18,7 +18,7 @@ note bench and planter against the front wall
 shot furnished_1
 use 29.55 -11.75 home|eastgate
 shot home_card
-pick furnish
+pick home_furnish
 wait 0.5
 esc
 till 19.3
@@ -34,12 +34,14 @@ till 10
 land field 3
 note the rented strip: hoe and sack
 shot strip
+land field 1.4
 key interact
 shot strip_card
 esc
 land pen 3
 note the pen gate
 shot pen
+land pen 1.4
 key interact
 shot pen_card
 esc

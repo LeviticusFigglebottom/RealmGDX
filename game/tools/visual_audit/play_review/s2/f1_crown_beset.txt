@@ -23,30 +23,42 @@ wait 1
 note the declaration's card
 shot declared
 esc
-night
+use muster_rail hire|swords|muster|war band|levy
+note the muster card: march with the levy
+shot muster_card
+pick march
 wait 1
+esc
+night
 till 8
 hours 1
 wait 2
 note the march card at eight
 shot march_card
-pick march|with_host|lead
+pick march_now
 wait 3
 shot on_the_march
-until 60 fight_on|terms|accept
+key warband_charge
+until 90 fight_on|terms_
 note after the battle: the envoy's terms
 shot terms
-pick fight_on|on
-hours 24
+pick fight_on
+hours 24 fight_on
 wait 2
-note the camp before your own town
+note a second battle's terms: the price has risen
+shot terms_again
+pick fight_on
+hours 72 ride fight_on
+wait 2
+note the siege of a town: the road's hours, the war's cost a day
+shot siege_card
+pick ride
+wait 6
 tosiege 7
-shot camp_at_home
+note the camp before the town
+shot camp
 tosiege 1.4
 key interact
-note sally, or man the walls
-shot sally_card
+note the commander's card: sally, storm or wait
+shot siege_choice
 esc
-at 0 -6 -6 -22
-note the square under siege
-shot square_besieged

@@ -26,7 +26,7 @@ note the day's cases
 shot court_card
 pick case
 shot case_card
-pick stocks
+pick v_stocks
 wait 1
 esc
 at -8 8 -11.1 12.8

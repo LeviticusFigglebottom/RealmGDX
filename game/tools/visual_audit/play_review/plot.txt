@@ -6,12 +6,16 @@ use war_council_table map table
 shot plt_card
 pick realm_plots
 shot plt_page
-pick plot_start|plot_
+pick plot_start
 shot plt_started
+pick plots_page:court
+shot plt_court
+pick plots_page:blow
+shot plt_blow
+# The one asked may tell the ruler, and the plot is over: so this comes last.
+pick plots_page:claimant
 pick plot_back
 shot plt_backed
-pick plot_win|plot_persuade|plot_
-shot plt_won
 # Caught thieving, the arrest, the lock-up; then the assize
 hour 9.5
 wait 3

@@ -322,13 +322,49 @@ func _do(ln: String) -> void:
 			var r: Variant = e.execute([v, v.session, v.player_actor, ValleyLife.of(v), self] if v != null else [null, null, null, null, self], self, true)
 			print("play_review: do %s = %s" % [src, str(r).left(600)])
 			await _frames(2)
-		"hours":                                       # the living clock run on, an hour at a time
+		"hours":                                       # the living clock run on, an hour at a time; W[2]: no longer than until that choice is on offer; W[3] is pressed whenever it comes first
 			for _h in int(w[1]):
 				(v.living_clock as LivingClock).advance_minutes(60)
 				(v.living_clock as LivingClock).flush_jobs()
-				await _frames(1)
+				await _frames(1 if w.size() < 3 else 12)
+				if w.size() > 2 and _choices().any(func(b: Button) -> bool: return _fits(String(b.get_meta(&"choice_id")), w[2])):
+					print("play_review: %s after %d h" % [w[2], _h + 1])
+					break
+				if w.size() > 3:
+					for b: Button in _choices():
+						if _fits(String(b.get_meta(&"choice_id")), w[3]):
+							b.pressed.emit()
+							await _frames(12)
+							break
+		"drum":                                        # W[1] days at most, until the serjeant's drum calls; the roll answered every third day
+			for day in int(w[1]):
+				for _dh in 24:
+					(v.living_clock as LivingClock).advance_minutes(60)
+					(v.living_clock as LivingClock).flush_jobs()
+					await _frames(6)
+					if _choices().any(func(b: Button) -> bool: return String(b.get_meta(&"choice_id")) == "call_go"):
+						print("play_review: the drum after %d days" % day)
+						return
+				if day % 3 == 2:
+					await _do("use 51 25.5 serjeant|recruit")
+					for b: Button in _choices():
+						if String(b.get_meta(&"choice_id")) == "roll" and not b.disabled:
+							b.pressed.emit()
+							break
+					await _seconds(0.5)
+					await _leave_card()
+			_miss += 1
+			print("play_review: no drum: pick call_go -> false of nothing in %s days" % w[1])
 		"tosiege":                                     # W[1] metres townward of the siege lines, looking at the camp
 			var vs := ValleySiege.of(v)
+			for _i in 80:                             # the ride there builds the town first
+				if vs.is_besieged() and vs.props != null:
+					break
+				await _seconds(0.5)
+				vs = ValleySiege.of(v)
+			print("play_review: before %s, besieged %s, %s's lines at %s" % [v.session.settlement_name(int(v.session.active_settlement_id)), vs.is_besieged(), vs.command.side(v.local_slot), vs.lines_pos()])
+			if not vs.is_besieged():
+				print("play_review: no siege within this town")
 			var front := vs.lines_pos()
 			await _stand(front - vs.dir() * float(w[1]), vs.camp_pos() if float(w[1]) > 6.0 else front)
 		"siege":
@@ -341,6 +377,35 @@ func _do(ln: String) -> void:
 			if wi._live.has(v.local_slot):
 				wi._clear_bodies(wi._live[v.local_slot])
 				wi._live.erase(v.local_slot)
+		"before":                                      # W[1]: a place by name, W[2] metres in front of it (under 0: behind), looking at it
+			var bp := _place(w[1])
+			if bp.is_empty():
+				_miss += 1
+				print("play_review: NOT FOUND: no place named %s" % w[1])
+			else:
+				var bo: Vector3 = (bp[1] as Vector3) * float(w[2])
+				await _stand((bp[0] as Vector3) + Vector3(bo.x, 0, bo.z), bp[0])
+		"stage_of_house":                              # at the plot's table: buys what the stage needs, a button at a time, then hires
+			for _k in 12:
+				var more: Array = _choices().filter(func(b: Button) -> bool: return not b.disabled and String(b.get_meta(&"choice_id")).begins_with("buy:"))
+				if more.is_empty():
+					break
+				(more[0] as Button).pressed.emit()
+				await _seconds(0.3)
+			if _choices().any(func(b: Button) -> bool: return not b.disabled and String(b.get_meta(&"choice_id")) == "hire"):
+				await _do("pick hire")
+		"house_to":                                    # W[1] the stage to be built (4 the last), W[2] days at most: every morning to the table, buying what the market has
+			var hs := ValleyHomestead.of(v)
+			for d in int(w[2]):
+				if hs.stage(v.local_slot) >= int(w[1]) or hs.phase(v.local_slot) == "home":
+					break
+				await _do("use plot_table building")
+				await _do("stage_of_house")
+				await _do("esc")
+				await _do("hours 24")
+			print("play_review: the house is at stage %d, %s" % [hs.stage(v.local_slot), hs.phase(v.local_slot)])
+			if hs.stage(v.local_slot) < int(w[1]) and hs.phase(v.local_slot) != "home":
+				print("play_review: no choice of the builders' led to stage %s within %s days" % [w[1], w[2]])
 		"land":                                        # W[1]: a livelihood place (data/ai/land.json), W[2] metres off it, on its dry side
 			var pl: Dictionary = ValleyLand.of(v).places.get(w[1], {})
 			if pl.is_empty():
@@ -371,7 +436,8 @@ func _do(ln: String) -> void:
 			while Time.get_ticks_msec() - t_u < int(float(w[1]) * 1000.0):
 				var there := false
 				for b: Button in _choices():
-					there = there or String(b.get_meta(&"choice_id")).begins_with(w[2])
+					for id: String in w[2].split("|"):
+						there = there or _fits(String(b.get_meta(&"choice_id")), id)
 				if there:
 					break
 				await _frames(10)
@@ -828,6 +894,13 @@ func _place(n: String) -> Array:
 			return [v.world.smithy_pos, Vector3(-1, 0, 0)]
 		"board":
 			return [ValleyDeeds.NOTICE_BOARD_POS, Vector3(0, 0, 1)]
+		"plot", "plot_table", "plot_door":            # the player's own land, or the first that is for sale
+			var hs := ValleyHomestead.of(v)
+			var site := hs._ensure_site(hs.site_of(v.local_slot))
+			if not site.is_empty():
+				return [site[{"plot": "pos", "plot_table": "table", "plot_door": "door"}[n]], (site["xf"] as Transform3D).basis.z]
+		"muster_rail":
+			return [ValleyWarBand.of(v)._yard_pos(), Vector3(0, 0, 1)]
 	for node_name: String in [ValleyTravelPlaces.PLACES_NODE, ValleyGroundedProps.NODE_NAME]:
 		var gp := v.find_child(node_name, true, false) as ValleyGroundedProps
 		if gp != null and gp.placed.has(n):
@@ -906,23 +979,25 @@ func _stage(kind: String) -> void:
 ## The world lives on until a town two days off or nearer is besieged, and the hero rides there by the atlas.
 func _to_siege(max_days: int) -> void:
 	var atlas := preload("res://ui/models/atlas_travel_model.gd")
+	var seen := {}                       # besieged, and too far or with no road there: told when none is found
 	for d in max_days:
 		for st: Dictionary in v.session.chronicle.call(&"get_settlements"):
 			if not bool(st.get("besieged", false)):
 				continue
 			var plan: Dictionary = v.session.plan_settlement_travel(v.local_slot, int(st.id), "trot")
-			if bool(plan.get("ok", false)) and int(plan.get("travel_days", 99)) <= 2:
+			if bool(plan.get("ok", false)) and int(plan.get("travel_days", 99)) <= 6:
 				var trip: Dictionary = atlas.new(v.session, v.local_slot).travel(int(st.id), "trot")
 				await _seconds(6.0)
 				var vs := ValleySiege.of(v)
 				if vs.is_besieged():
 					print("play_review: at the siege of %s after %d days (%s); camp %s lines %s" % [v.session.settlement_name(int(st.id)), d, str(trip.get("message", "")), vs.camp_pos(), vs.lines_pos()])
 					return
+			seen[v.session.settlement_name(int(st.id))] = "%s %s days" % [plan.get("ok", false), plan.get("travel_days", "?")]
 		for _h in 24:
 			(v.living_clock as LivingClock).advance_minutes(60)
 			(v.living_clock as LivingClock).flush_jobs()
 		await _frames(1)
-	print("play_review: no siege within %d days" % max_days)
+	print("play_review: no siege within %d days; besieged but not reached: %s" % [max_days, seen])
 
 
 ## The same valley, lived as one of the realm's lords.
