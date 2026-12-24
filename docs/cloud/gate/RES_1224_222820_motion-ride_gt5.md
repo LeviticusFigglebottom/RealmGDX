@@ -1,4 +1,4 @@
-# Result 1224_222820_motion-ride_gt5 (partial, 22:52 UTC, by GT5; 3 of 4)
+# Result 1224_222820_motion-ride_gt5 (final, 23:00 UTC, by GT5; 4 of 4)
 - taken by GT5, 2026-12-24 22:29 UTC
 - branch: claude/prod-motion-ride @ 67e29b01; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -7,13 +7,19 @@
 | test_horse_river_country | **red** (exit 1) | 478 | 3.7 | 0 | 1 |
 | test_n_water_e2e | PASS | 731 | 3.8 | 0 | 2 |
 | test_valley_saddle | PASS | 705 | 3.8 | 0 | 2 |
+| test_ride_beats_running | **red** (exit 1) | 1019 | 3.7 | 0 | 1 |
 
-Still to come: test_ride_beats_running
+
 
 ### test_horse_river_country: failing lines
 ```
 FAIL CR1 and mostly riding straight on finds it  [4 of 13 not: ["(-88.0, -296.0) 0m+0.0wa~ 0m+0.0wa~ 0m+0.0wa~ 0m+0.0wa~ 0m+0.0wa~ 0m+0.0wa~ 5m+0.0wa~ 1m+0.5wa~ 1m+0.3wa~ 0m+0.0sl~ 0m+0.0wa~ 5m+1.1wa", "(56.0, -880.0) 0m+0.0wa~ 0m-0.0wa~ 4m+1.0wa 1m+1.0wa 0m+0.0wa~ 0m+0.0wa~ 1m+0.7wa 3m+1.6sl 2m-0.0wa~ 0m+0.0wa~ 0m+0.0wa~ 0m+0.0wa~", "(-816.0, -264.0) 6m+1.2wa 7m+1.0wa 4m-0.0wa~ 6m+0.5sl~ 5m+1.2wa 1m+0.5wa~ 1m+0.5wa~ 0m+0.0wa~ 0m+0.0wa~ 1m+0.5wa~ 1m+0.5wa~ 8m+1.1wa", "(104.0, -808.0) 0m+0.0sl~ 9m+0.0wa~ 0m+0.0wa~ 0m+0.0wa~ 0m+0.0wa~ 0m+0.0wa~ 0m+0.0wa~ 1m+0.0wa~ 2m+1.5wa 0m+0.0sl~ 0m+0.0sl~ 0m+0.0sl~"]]
 HORSE RIVER COUNTRY: FAIL
+```
+
+### test_ride_beats_running: failing lines
+```
+  [FAIL] ROAD :: she keeps to the road -- 6.2 m at (487, 282), 5.7 m/s
 ```
 
 ## Notes
