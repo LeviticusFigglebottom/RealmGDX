@@ -2161,6 +2161,46 @@ func reach(side: StringName, target: Vector3, pole: Vector3, fist := 2.0 * S, pr
 
 
 
+## A hand that was turned about what it holds (RigActor._edge_roll) has its wrist somewhere else, and the arm goes there with
+## it: before, the hand stood up to 7 cm off the forearm's end. The hand and all it holds stay; elbow and shoulder give by the
+## least turn, and the shoulder comes along where the arm is too short.
+func arm_after_hand(side: StringName) -> void:
+	var up: Node3D = bones[StringName("upper_arm" + side)]
+	var lo: Node3D = bones[StringName("lower_arm" + side)]
+	var hand: Node3D = bones[StringName("hand" + side)]
+	var at := hand.global_transform
+	var wrist := lo.global_transform * (rest[StringName("hand" + side)] as Vector3)
+	if wrist.distance_to(at.origin) < 0.0005:
+		return
+	var sh := up.global_position
+	var elbow := lo.global_position
+	var l1 := sh.distance_to(elbow)
+	var l2 := elbow.distance_to(wrist)
+	var d := sh.distance_to(at.origin)
+	var most := (l1 + l2) * 0.999
+	if d > most:
+		var shift := (at.origin - sh) * (1.0 - most / d)
+		up.global_position = sh + shift
+		sh += shift
+		d = most
+	d = maxf(d, absf(l1 - l2) + 0.001)
+	var dir := (at.origin - sh).normalized()
+	var out := (elbow - sh) - dir * (elbow - sh).dot(dir)
+	if out.length_squared() < 1e-8:
+		out = up.global_basis.z - dir * up.global_basis.z.dot(dir)
+	var along := (l1 * l1 + d * d - l2 * l2) / (2.0 * d)
+	var bent := sh + dir * along + out.normalized() * sqrt(maxf(l1 * l1 - along * along, 0.0))
+	var fore := lo.global_basis
+	up.global_basis = Basis(_arc(elbow - up.global_position, bent - sh)) * up.global_basis
+	lo.global_basis = Basis(_arc(wrist - elbow, at.origin - bent)) * fore
+	hand.position = rest[StringName("hand" + side)]
+	hand.global_basis = at.basis
+
+
+static func _arc(from: Vector3, to: Vector3) -> Quaternion:
+	return Quaternion(from.normalized(), to.normalized())
+
+
 static func _hang_basis(down: Vector3, side: Vector3) -> Basis:
 	var y := -down.normalized()
 	var x := side.normalized()
