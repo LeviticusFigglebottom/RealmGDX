@@ -113,7 +113,8 @@ func _milestone(shape: String, stone_g: StringName, mark_g: StringName, mark_kin
 		"rune_stone":
 			for y in range(0, 24):
 				var w := 5 - (1 if y > 18 else 0) - (1 if y > 21 else 0)
-				var lean := 1 if (y > 12 and p.r(y) > 0.6) else 0
+				var by: float = p.r(y)
+				var lean := 1 if (y > 12 and by > 0.6) else 0
 				p.box(st, -w + lean, y, -1, w - 1 + lean, y, 1)
 			p.box(&"moss", -5, 0, -2, -3, 3, 2)
 			face = Vector3i(0, 11, 2)
