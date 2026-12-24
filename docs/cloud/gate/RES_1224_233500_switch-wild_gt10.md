@@ -1,11 +1,54 @@
-# Result 1224_233500_switch-wild_gt10 (part, 10 to come, by GT10)
+# Result 1224_233500_switch-wild_gt10 (part, 8 to come, by GT10)
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 0 red, 10 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **2 pass, 3 red, 8 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
 
 **Taken by GT10, 23:27 UTC: test_wild_director, test_wild_encounters_journey, test_wild_evenings_journey, test_wild_evenings_journey_2, test_wild_evenings_journey_3, test_toll_takers_strike, test_wild_hunt_journey, test_wild_places_journey, test_wild_places_reach, test_wild_places_change, test_valley_memory_data, test_valley_memory_journey.** What is not named here is free (ten suites). REALM_REGION is unset; a red row runs once more with REALM_REGION=0 (tag in its name).
+
+**test_wild_evenings_journey and _3, 14 of 20 each: the same three rows in all four worlds (old_empire, dark_age, frontier_colonies, daggerfall_classic), nothing by chance.** First meeting, prompt, card and words are right (EJ0 to EJ2). Then:
+- EJ3: after F9 some answers find "no card" (pay and rob; talk and rob; help, talk and rob). EJ4 and EJ5 follow from it: the last answer is never given, so the log has no row and nobody tells the tale.
+- Likely cause, not proven: after a load the country holds him until the ground is live ("held at ... until the ground there is live"), and where the card is missing the log has no "set down" line before the test goes on. The load itself is one frame of 52 to 62 s here (four jobs on four cores).
+- To say whose it is, ONE world runs with REALM_REGION=0 (old_empire, seed 11) instead of three suites of 20 to 27 minutes; the rows are the same in every world.
+- Clock: these suites took 1317 and 1631 s with the country on. They are made for half an hour (their own head says so), 1500 s would have cut the first though it ended by itself.
+- _2 is the same, 16 of 20: free_cities as above (bribe, rob). In shattered_provinces serve and avoid find no card, but the last answer does, and there EJ4 and EJ5 are green: so those two rows really are only the consequence of EJ3.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_wild_director | d7bfed25 | pass | 38 | 2.6 | 0 |
 | test_wild_encounters_journey | d7bfed25 | pass | 317 | 3.9 | 0 |
+| test_wild_evenings_journey | d7bfed25 | **FAIL** rc=1 | 1631 | 4.4 | 0 |
+| test_wild_evenings_journey_2 | d7bfed25 | **FAIL** rc=1 | 1441 | 4.6 | 0 |
+| test_wild_evenings_journey_3 | d7bfed25 | **FAIL** rc=1 | 1317 | 4.4 | 0 |
 
+**test_wild_evenings_journey** @ d7bfed25 (rc=1, 1631 s)
+```
+FAIL EJ3 old_empire: every answer by its button does what the table says  [["pay: no card", "rob: no card"]]
+FAIL EJ4 old_empire: answered, F5, F9: they are gone for good, the log has them once, what came of it is still to be told  [rows 0; '']
+FAIL EJ5 old_empire: the next people met tell of 'evening_milestone', once, also over F5 and F9  [["You walk with them a mile. Their leader says: They say the realms are at peace, for now.", "You walk with them a mile. Their leader says: They say the realms are at peace, for now."]]
+PASS EJ6 old_empire: no SCRIPT ERROR  [[]]
+FAIL EJ3 dark_age: every answer by its button does what the table says  [["pay: no card", "rob: no card"]]
+FAIL EJ4 dark_age: answered, F5, F9: they are gone for good, the log has them once, what came of it is still to be told  [rows 0; '']
+FAIL EJ5 dark_age: the next people met tell of 'evening_ember', once, also over F5 and F9  [["You walk with them a mile. Their leader says: They passed two farms with no smoke and no d", "You walk with them a mile. Their leader says: They passed two farms with no smoke and no d"]]
+PASS EJ6 dark_age: no SCRIPT ERROR  [[]]
+```
+
+**test_wild_evenings_journey_2** @ d7bfed25 (rc=1, 1441 s)
+```
+FAIL EJ3 free_cities: every answer by its button does what the table says  [["bribe: no card", "rob: no card"]]
+FAIL EJ4 free_cities: answered, F5, F9: they are gone for good, the log has them once, what came of it is still to be told  [rows 0; '']
+FAIL EJ5 free_cities: the next people met tell of 'evening_bill', once, also over F5 and F9  [["You walk with them a mile. Their leader says: They say the realms are at peace, for now.", "You walk with them a mile. Their leader says: They say the realms are at peace, for now."]]
+PASS EJ6 free_cities: no SCRIPT ERROR  [[]]
+FAIL EJ3 shattered_provinces: every answer by its button does what the table says  [["serve: no card", "avoid: no card"]]
+PASS EJ6 shattered_provinces: no SCRIPT ERROR  [[]]
+```
+
+**test_wild_evenings_journey_3** @ d7bfed25 (rc=1, 1317 s)
+```
+FAIL EJ3 frontier_colonies: every answer by its button does what the table says  [["talk: no card", "rob: no card"]]
+FAIL EJ4 frontier_colonies: answered, F5, F9: they are gone for good, the log has them once, what came of it is still to be told  [rows 0; '']
+FAIL EJ5 frontier_colonies: the next people met tell of 'evening_frame', once, also over F5 and F9  [["You walk with them a mile. Their leader says: They say the realms are at peace, for now.", "You walk with them a mile. Their leader says: They say the realms are at peace, for now."]]
+PASS EJ6 frontier_colonies: no SCRIPT ERROR  [[]]
+FAIL EJ3 daggerfall_classic: every answer by its button does what the table says  [["help: no card", "talk: no card", "rob: no card"]]
+FAIL EJ4 daggerfall_classic: answered, F5, F9: they are gone for good, the log has them once, what came of it is still to be told  [rows 0; '']
+FAIL EJ5 daggerfall_classic: the next people met tell of 'evening_map', once, also over F5 and F9  [["You walk with them a mile. Their leader says: They speak of the Republic of Elumere at war", "You walk with them a mile. Their leader says: They speak of the Republic of Elumere at war"]]
+PASS EJ6 daggerfall_classic: no SCRIPT ERROR  [[]]
+```

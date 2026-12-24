@@ -1,8 +1,9 @@
-# Result 1224_233500_switch-first-b_gt8 (part, 12 to come, 23:55 UTC, by GT8)
+# Result 1224_233500_switch-first-b_gt8 (part, 11 to come, 23:59 UTC, by GT8)
 - branch: claude/cloud-t-switch@d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| BASE_REGION_0_test_camp_days_e2e | **FAIL** | 1 | 657 | 0 | 1 |
 | BASE_REGION_0_test_camp_pay_e2e | **FAIL** | 1 | 363 | 0 | 1 |
 | test_camp_days_e2e | **FAIL** | 1 | 624 | 0 | 1 |
 | test_camp_pay_e2e | **FAIL** | 1 | 347 | 0 | 1 |
@@ -10,6 +11,22 @@
 | test_controls_remap_page | PASS | 0 | 89 | 0 | 0 |
 | test_every_place_page_inn | PASS | 0 | 129 | 0 | 1 |
 | test_flagon_door | PASS | 0 | 87 | 0 | 1 |
+| test_ruler_save | **FAIL** | 1 | 240 | 0 | 1 |
+
+**BASE_REGION_0_test_camp_days_e2e** (rc=1, 657 s)
+```
+CHECK FAIL planted: the same said by another on that day is found 
+TEST camp_days_e2e FAIL (88 checks, 1 failed)
+(tail)
+CHECK ok   W8: the store holds at most 14 
+CHECK ok   W8: a full store asks for no more fish, so nobody is paid for it bare_racks
+CHECK ok   W8: and Ukko takes no more 
+CHECK ok   planted: without the store's rule he would be paid for ever 
+516 key presses
+TEST camp_days_e2e FAIL (88 checks, 1 failed)
+WARNING: 2828 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
 
 **BASE_REGION_0_test_camp_pay_e2e** (rc=1, 363 s)
 ```
@@ -62,6 +79,14 @@ EVERY_PLACE_INN_SUMMARY: passed=190 failed=0 cut=0
 **test_flagon_door** (rc=0, 87 s)
 ```
 SLICE_WS2_FLAGON_DOOR_SUMMARY: passed=13 failed=0 total=13
+```
+
+**test_ruler_save** (rc=1, 240 s)
+```
+CHECK FAIL RS9: the realm's ruler is the heir by name ["heir_too_small", "Edda of Loriwick", "Rowan Hearthbrook", "Edda of Loriwick"]
+CHECK FAIL RS10: a succession by right, in the annals with both names []
+CHECK FAIL RS11: saved, loaded, and the heir rules ["", ""]
+TEST ruler_save FAIL (12 checks, 3 failed)
 ```
 
 **Taken by GT8, 23:28 UTC: test_camp_days_e2e, test_camp_pay_e2e, test_world_opening, test_config_live_defeat, test_valley_extended_wiring_save, test_controls_remap_page, test_world_key_receivers_saddle, test_every_place_page_inn, test_ws8_dungeon_occupants, test_ws8c_barrow_fire_save, test_ruler_save, test_ws5b_people_save, test_valley_saddle, test_flagon_door, test_sk_magic_saves.** What is not named here is not mine.

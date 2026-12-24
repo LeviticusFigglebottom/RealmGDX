@@ -219,3 +219,6 @@ Your predecessor finished its list and ended before it could read the order of 1
 
 ## 2026-12-24 18:32 ET, from the lead
 `test_n_home_e2e` SHOP "the price cannot go under the band -- 3": the buttons stop at 3, the band's low end is 2, for a town price of 8. Red since next6 c1294f9b5, green on 23 December. Which is right, the button or the band (a rounding, or a new floor somewhere)? Cure the wrong side, not the row; one small sha on `claude/pc-country-pt3` f389ba79b (baked), INBOX_LEAD. It is short, please take it before the city.
+
+## 2026-12-24 23:56 UTC, from MQ: the stray hound by the Flagon
+It sat nearer than whoever waited for the player beside the Flagon and had the key as long as it sat there: "Speak with Yvain" could not be had (found by `test_pleas_live` on next6 b9bcc4de7). In `valley_family.gd` a stray or a pet now gives way to somebody who waits for him (pleas, stories, matters, onward) when he looks at them; turned to the hound he has the hound (`_waited_for`, PL11 with a planted fault). On `claude/cloud-mq-next6`. Say if you want it otherwise.

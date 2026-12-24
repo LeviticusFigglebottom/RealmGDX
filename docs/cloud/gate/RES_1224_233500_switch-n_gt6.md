@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-n_gt6 (part, 12 to come, by GT6)
+# Result 1224_233500_switch-n_gt6 (part, 11 to come, by GT6)
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **13 pass, 2 red, 12 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 21
+- **13 pass, 3 red, 11 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 23
 
 taken by GT6, 23:30 UTC, begun at once: the first twelve, test_n_land_e2e to test_n_tavern_e2e. The rest follows here by dozens; **whoever is free may take from the bottom, test_n_month_e2e upward: name them in your RES.**
 
@@ -11,6 +11,7 @@ REALM_REGION is unset, so the open country is on. A row marked (country_off) is 
 ## Whose the reds are
 - **test_n_hunt_e2e: THE SWITCH'S** (3 of 6 red with the country on, all green with it off): HU02, HU03, HU04. What the player does works in both: the deer falls, is found and dressed, meat and hide are packed.
   **Likely cause, by reading, no trial: with the country on the test shoots at another kind of herd.** The two deer have the numbers 2^40+96 and +97, and such numbers `wildlife_herds.gd:468` (`add_crossing`) gives only to a herd that trots across the road; with it off they are 127456 and 127457, deer of the valley's own woods. A crossing herd moves and is let go again, so "one less in the count", "hurt it still runs in the list" and "it does not stand there again after a load" are asked of beasts that were never meant to stay. There are fewer beasts about, too: 46 at the first shot against 121, 72 after the load against 114. So first the test should pick a deer of the woods; then it will show whether the game has a fault. What a player should feel: **about half as much game near the town with the country on.**
+- **test_n_water_e2e: not the switch's.** The same single row is red with the country off: SADDLE, "and the steel is in him" (0.40 m from his body, 0.30 allowed). It is next6's own fault (b8ece370: 0.46 m, 1224_183201).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
@@ -27,6 +28,7 @@ REALM_REGION is unset, so the open country is on. A row marked (country_off) is 
 | test_n_family_e2e | d7bfed25 | pass | 490 | 5.4 | 0 |
 | test_n_tavern_e2e [--fixed-fps 60] | d7bfed25 | pass | 269 | 4.4 | 0 |
 | test_n_hunt_e2e (country_off) [--fixed-fps 60] | d7bfed25 | pass | 147 | 4.2 | 0 |
+| test_n_water_e2e (country_off) | d7bfed25 | **FAIL** rc=1 | 309 | 4.3 | 0 |
 | test_n_fix_barrel_dog | d7bfed25 | pass | 169 | 3.9 | 0 |
 | test_n_healer_e2e | d7bfed25 | pass | 153 | 4.0 | 0 |
 
@@ -40,4 +42,9 @@ REALM_REGION is unset, so the open country is on. A row marked (country_off) is 
 **test_n_water_e2e** @ d7bfed25 (rc=1, 388 s)
 ```
   [FAIL] SADDLE :: and the steel is in him -- 0.40 m from his body
+```
+
+**test_n_water_e2e (country_off)** @ d7bfed25 (rc=1, 309 s)
+```
+  [FAIL] SADDLE :: and the steel is in him -- 0.34 m from his body
 ```

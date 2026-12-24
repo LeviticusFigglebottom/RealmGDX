@@ -1,8 +1,13 @@
-# Result 1224_234533_motion-ride_gt5 (partial, 23:47 UTC, by GT5; 0 of 1)
+# Result 1224_234533_motion-ride_gt5 (final, 23:58 UTC, by GT5; 1 of 1)
 - taken by GT5, 2026-12-24 23:47 UTC
 - branch: claude/prod-motion-ride @ f55ae016; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
+| test_horse_river_country | **red** (exit 1) | 480 | 3.7 | 0 | 1 |
 
-Still to come: test_horse_river_country
+### test_horse_river_country: failing lines
+```
+FAIL CR2 on the bank he can get down  [["(56.0, -880.0) at (64.6, 25.5, -872.6): l -1.5 m unwalkable water no room, r +1.6 m unwalkable, l2 -2.0 m unwalkable water, r2 +1.8 m, back +0.0 m unwalkable, front +1.6 m unwalkable"]]
+HORSE RIVER COUNTRY: FAIL
+```
