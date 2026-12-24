@@ -1218,6 +1218,8 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 	var w: Dictionary = wp.data.get("words", {})
 	_strike_risk(lv, id, choice_id, r, day)
 	_pay(lv, int(r.get("pay_cp", 0)) - int(r.get("cost_cp", 0)))
+	if int(r.get("minutes", 0)) > 0 and int(s.surfaces.slots.count()) <= 1:       # cloud CT: an hour's work takes its hour (TownLife._pass_time's rule)
+		ValleyOrientation.pass_minutes(lv, int(r["minutes"]))
 	if float(r.get("drink", 0.0)) > 0.0:
 		var vn := ValleyNeeds.of(lv)
 		if vn != null and vn.active():

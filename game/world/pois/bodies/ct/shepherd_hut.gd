@@ -9,7 +9,7 @@ const B := preload("res://world/pois/bodies/ct/ct_bodies.gd")
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var s := -1 if c.r01() < 0.5 else 1
 	_hut(c, -s * 26, -30, spec)
-	_fold(c, s * 26, -8, c.rint(24, 30), c.rint(20, 26))
+	_fold(c, s * 26, -8, c.rint(24, 30), c.rint(20, 26), B.done(spec, "fold"))
 	# the dog's box, a trough, turnips
 	var dx := -s * 56
 	B.bands(c, "plank", dx - 6, 0, 2, dx + 5, 7, 12, 2)
@@ -76,7 +76,7 @@ static func _hut(c: PoiCanvas, x: int, z: int, spec: Dictionary) -> void:
 
 
 ## Hurdles on stakes round trodden ground, a gap for a gate, hay in a rack.
-static func _fold(c: PoiCanvas, x: int, z: int, hx: int, hz: int) -> void:
+static func _fold(c: PoiCanvas, x: int, z: int, hx: int, hz: int, shut: bool) -> void:
 	c.disc("soil", c.cx + x, c.cz + z, float(mini(hx, hz)) - 3.0, c.gy, c.gy, 1)
 	var n := 22
 	for a in n:
@@ -88,6 +88,13 @@ static func _fold(c: PoiCanvas, x: int, z: int, hx: int, hz: int) -> void:
 		if a != 4:
 			for y: int in [2, 4, 6, 8]:
 				B.rod(c, "bark" if y % 4 == 0 else "timber", p + Vector3(0, y, 0), q + Vector3(0, y, 0), 2)
+	if shut:                             # the hurdle across the gate
+		for px: int in [-9, 0, 9]:
+			B.box(c, "timber", x + px, 0, z + hz, x + px, 9, z + hz)
+		for y2: int in [2, 5, 8]:
+			B.box(c, "plank", x - 9, y2, z + hz, x + 9, y2, z + hz)
+		B.rod(c, "plank", Vector3(x - 8, 2, z + hz + 1), Vector3(x + 8, 8, z + hz + 1), 2)
+	B.at(c, "act:fold", c.cx + x, c.gy, c.cz + z + hz + 8)
 	B.box(c, "timber", x - 6, 3, z - 2, x + 6, 3, z + 2)
 	for lx: int in [-6, 6]:
 		B.box(c, "timber", x + lx, 0, z, x + lx, 8, z)

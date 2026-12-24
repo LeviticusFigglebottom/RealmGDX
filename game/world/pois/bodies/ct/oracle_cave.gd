@@ -72,6 +72,11 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	if B.lived_in(c):
 		c.light(c.at_m(c.cx + cx, c.gy + 8, c.cz + cz - 14), Color(1.0, 0.76, 0.46), 0.9, 6.0)
 	B.way_in(c, [Vector3i(0, 1, 20), Vector3i(0, 1, 0), Vector3i(0, 1, -21), Vector3i(cx, 1, -34), Vector3i(cx, 1, cz + 13)])
+	for q5 in 7:                          # names on the pillar's foot, the last of them his
+		B.box(c, "dark", 9 + q5 % 3 * 3, 1 + q5 % 2, 14, 10 + q5 % 3 * 3, 1 + q5 % 2, 14)
+	if B.done(spec, "name"):
+		B.box(c, "bone", 9, 2, 14, 17, 2, 14)
+	B.at(c, "act:name", c.cx + 13, c.gy, c.cz + 21)
 	B.at(c, "enter", c.cx, c.gy, c.cz + 10)
 	B.at(c, "stand:talk", c.cx + cx, c.gy + 1, c.cz + cz + 13)
 	B.at(c, "act:gift", c.cx + cx - 8, c.gy + 1, c.cz + cz - 10)

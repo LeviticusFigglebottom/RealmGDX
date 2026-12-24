@@ -126,8 +126,11 @@ static func _yard(c: PoiCanvas, spec: Dictionary) -> void:
 	# her garden: nightshade in rings, a stump to work at
 	c.ring("rubble", c.cx - 34, c.cz + 30, 12.0, 10.5, c.gy, c.gy + 1)
 	c.disc("soil", c.cx - 34, c.cz + 30, 10.0, c.gy, c.gy, 1)
+	B.at(c, "act:pick", c.cx - 20, c.gy, c.cz + 37)
 	for q in 12:
 		var a := q * 2.4
+		if B.done(spec, "pick") and q % 2 == 0:
+			continue
 		B.lump(c, "leaf" if q % 3 else "accent", Vector3(-34 + cos(a) * (2.0 + q * 0.6), 2, 30 + sin(a) * (2.0 + q * 0.6)), Vector3(1.5, c.rrange(1.5, 4.0), 1.5), 0.2)
 	B.lump(c, "bark", Vector3(34, 2, 22), Vector3(5, 4, 5), 0.12)
 	B.box(c, "iron", 33, 6, 22, 36, 6, 22)
