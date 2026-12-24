@@ -76,7 +76,18 @@ func _run() -> void:
 			var h := hs[0] as ValleyHomestead
 			plots = ((ValleyHomestead.cfg().get("plot", {}) as Dictionary).get("sites", []) as Array).size()
 			for i in plots:
-				h._ensure_site(i)
+				var t0 := Time.get_ticks_msec()
+				var site := h._ensure_site(i)
+				if float(site.get("moved_m", 0.0)) > 30.0:
+					print("     plot %d stands %.0f m from its spot, at %s (%d ms)" % [i, site["moved_m"], (site["pos"] as Vector3).snappedf(0.1), Time.get_ticks_msec() - t0])
+			var bad := _ill_plots(h)
+			_ok(bad.is_empty(), "%s: every plot lies on clear ground and on no other plot %s" % [name, str(bad)])
+			if int(row[0]) == 42:
+				var was_xf: Transform3D = h.sites[1]["xf"]
+				h.sites[1]["xf"] = Transform3D(was_xf.basis, h.sites[0]["pos"])
+				var caught := not _ill_plots(h).is_empty()
+				h.sites[1]["xf"] = was_xf
+				_ok(caught, "planted: a plot laid on another is seen")
 		_ok(ear.heard.is_empty(), "%s: no finder gives up %s" % [name, str(ear.heard)])
 		var missing: Array[String] = []
 		var ill: Array[String] = []
@@ -110,6 +121,31 @@ func _run() -> void:
 	quit(0 if fails == 0 else 1)
 
 
+## The plots that lie on a road, in water, in a lot, a patrol's way, a tree or a plant, or on another plot.
+func _ill_plots(h: ValleyHomestead) -> Array[String]:
+	var out: Array[String] = []
+	var gp := ValleyGroundedProps.of(h.host)
+	var spec := {"road_min": float((ValleyHomestead.cfg()["plot"] as Dictionary).get("road_min", 2.0))}
+	for i: int in h.sites:
+		var site: Dictionary = h.sites[i]
+		if site.is_empty():
+			out.append("%d has none" % i)
+			continue
+		var size: Vector2 = site["size"]
+		var xf: Transform3D = site["xf"]
+		for p: Vector2 in ValleyGroundedProps._samples(Rect2(-size * 0.5, size), Vector2(xf.origin.x, xf.origin.z), xf.basis.get_euler().y):
+			var why := gp._blocked(p, spec)
+			for j: int in h.sites:
+				if j != i and not (h.sites[j] as Dictionary).is_empty():
+					var l := (h.sites[j]["xf"] as Transform3D).affine_inverse() * Vector3(p.x, 0.0, p.y)
+					if absf(l.x) < size.x * 0.5 and absf(l.z) < size.y * 0.5:
+						why = "plot %d" % j
+			if why != "" and why != "site":                  # "site": what is kept round the plot itself
+				out.append("%d: %s" % [i, why])
+				break
+	return out
+
+
 static func _moved_in(lv: LivingValley, places: ValleyTravelPlaces) -> bool:
 	return places != null and places.is_built_for(lv.world)
 
@@ -131,6 +167,16 @@ func _planted(lv: LivingValley, ear: Ear) -> void:
 	field.water_level = 1000.0              # the whole valley under water: no spot is clear
 	gp.clear()
 	gp.build(lv.world, false)
+	var said := ear.heard.size()
+	var hs := lv.find_children("*", "ValleyHomestead", true, false)
+	var plot := {"none": true}
+	var mounts := ValleyMounts.of(lv)
+	if not hs.is_empty():
+		(hs[0] as ValleyHomestead).sites.clear()
+		plot = (hs[0] as ValleyHomestead)._ensure_site(2)
+	mounts._stale = true
+	mounts.build(lv.world, false)
+	_ok(plot.is_empty() and mounts.stable.is_empty() and ear.heard.filter(func(x: String) -> bool: return x.contains("whole valley")).size() == 2, "planted: with no clear spot in the valley no plot and no stable is stood down anywhere, and both say so")
 	gp.world.water_level = was
 	field.water_level = was
-	_ok(ear.heard.size() == ValleyGroundedProps.SPECS.size() and gp.placed.is_empty(), "planted: a valley with no clear spot is heard, %d words" % ear.heard.size())
+	_ok(said == ValleyGroundedProps.SPECS.size() and gp.placed.is_empty(), "planted: a valley with no clear spot is heard, %d words" % said)
