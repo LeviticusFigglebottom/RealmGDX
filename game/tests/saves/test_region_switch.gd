@@ -2,6 +2,7 @@ extends SceneTree
 ## The switch of the open country (RegionSwitch) as a player meets it, with REALM_REGION unset: a journey begun today has the country, saves
 ## and opens with it; a journey of any released build stays in its old valley, where its hero stood, opened from the title, saved by today's
 ## game and opened again, and opened inside a running journey of the country; and the country comes back with the country's save.
+## Two suites, for the clock: this one the new journey and the old one opened inside it, test_region_switch_released.gd the rest.
 ##   godot --headless --path game --script res://tests/saves/test_region_switch.gd [-- plant=all]
 ## Plant: every save is taken for one of the country (what a switch without a memory would do); the old journeys must be found in it.
 
@@ -9,6 +10,7 @@ const Lib := preload("res://tests/saves/home_land_lib.gd")
 const FIX := "res://tests/saves/fixtures/released/"
 const OLD: Array[String] = ["playtest-2026-12-18_valley_f3", "playtest-2026-12-21_valley_f3", "playtest-2026-12-23_slopes_f3", "home_land_seed7_f3"]
 
+var part_released := false             # test_region_switch_released.gd
 var fails := 0
 
 
@@ -30,6 +32,16 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(tmp)
 	var plant := OS.get_cmdline_user_args().has("plant=all")
 
+	if part_released:
+		for name: String in OLD:
+			await _released(tmp, name, plant)
+	else:
+		await _round_trip(tmp, plant)
+	print("REGION SWITCH: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
+	quit(0 if fails == 0 else 1)
+
+
+func _round_trip(tmp: String, plant: bool) -> void:
 	# A journey begun today.
 	var lv: LivingValley = await Lib.open(self, tmp, {"seed": 7})
 	_ok(lv.world.region != null and lv.session.country_rev == RegionSwitch.NEW_JOURNEYS, "a new journey stands in the country (number %d)" % lv.session.country_rev)
@@ -46,47 +58,55 @@ func _run() -> void:
 	_ok(lv.player_actor.global_position.distance_to(stood) < 0.6, "and the hero stands where he stood (%.2f m)" % lv.player_actor.global_position.distance_to(stood))
 	await Lib.close(self, lv)
 
-	# The released journeys.
-	for name: String in OLD:
-		var p := tmp.path_join("old.rlmsav")
-		var f := FileAccess.open(p, FileAccess.WRITE)
-		f.store_buffer(FileAccess.get_file_as_bytes(FIX + name + ".rlmsav.gz").decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP))
-		f.close()
-		if plant:
-			OS.set_environment("REALM_REGION", "1")
-		lv = await Lib.open(self, tmp, {"save_path": p, "mode": "load_game"})
-		_ok(lv.load_failed == "", "%s: opens (%s)" % [name, lv.load_failed])
+	# A released journey opened inside it, and back into the country.
+	var name: String = OLD.back()
+	DirAccess.copy_absolute(_unpack(tmp, name), lv.quick_save_path())
+	if plant:
+		OS.set_environment("REALM_REGION", "1")
+	_ok(bool(lv.action_quick_load().get("ok", false)), "it opens the old journey")
+	for _i in 30:
+		await physics_frame
+	_old(lv, name + " inside it")
+	var want: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FIX + "home_land_seed7_expect.json"))
+	_ok(Lib.facts(lv)["houses"] == want["houses"], "%s inside it: its own %d houses" % [name, (want["houses"] as Array).size()])
+	DirAccess.copy_absolute(new_save, lv.quick_save_path())
+	_ok(bool(lv.action_quick_load().get("ok", false)), "and the country's journey again")
+	for _i in 30:
+		await physics_frame
+	_ok(lv.world.region != null and DataRoot.country_on() and lv.world.world_bounds == bounds and lv.player_actor.global_position.distance_to(stood) < 0.6, "which has its country, and the hero where he stood")
+	await Lib.close(self, lv)
+
+
+## A journey of a released build, from the title; saved by today's game and opened again.
+func _released(tmp: String, name: String, plant: bool) -> void:
+	var p := _unpack(tmp, name)
+	if plant:
+		OS.set_environment("REALM_REGION", "1")
+	var at := Vector3.ZERO
+	var ground := ""
+	for turn: String in [name, name + " saved again"]:
+		var lv: LivingValley = await Lib.open(self, tmp, {"save_path": p, "mode": "load_game"})
+		_ok(lv.load_failed == "", "%s: opens (%s)" % [turn, lv.load_failed])
 		if lv.load_failed != "":
 			await Lib.close(self, lv)
-			continue
-		_old(lv, name)
-		var at := lv.player_actor.global_position
-		var ground := String(Lib.facts(lv)["ground"])
-		_ok(bool(lv.action_quick_save().get("ok", false)), "%s: today's game saves it" % name)
-		DirAccess.copy_absolute(lv.quick_save_path(), p)
+			return
+		_old(lv, turn)
+		if ground == "":
+			at = lv.player_actor.global_position
+			ground = String(Lib.facts(lv)["ground"])
+			_ok(bool(lv.action_quick_save().get("ok", false)), "%s: today's game saves it" % turn)
+			DirAccess.copy_absolute(lv.quick_save_path(), p)
+		else:
+			_ok(lv.player_actor.global_position.distance_to(at) < 0.6 and String(Lib.facts(lv)["ground"]) == ground, "%s: the hero and the ground as before" % turn)
 		await Lib.close(self, lv)
-		if name == OLD.back():
-			lv = await Lib.open(self, tmp, {"save_path": p, "mode": "load_game"})
-			_old(lv, name + " saved again")
-			_ok(lv.player_actor.global_position.distance_to(at) < 0.6 and String(Lib.facts(lv)["ground"]) == ground, "%s saved again: the hero and the ground as before" % name)
-			await Lib.close(self, lv)
-			# Inside a running journey of the country, and back into the country.
-			lv = await Lib.open(self, tmp, {"seed": 7, "save_path": new_save})
-			_ok(lv.world.region != null, "a journey of the country runs")
-			DirAccess.copy_absolute(p, lv.quick_save_path())
-			_ok(bool(lv.action_quick_load().get("ok", false)), "it opens the old journey")
-			for _i in 30:
-				await physics_frame
-			_old(lv, name + " inside it")
-			_ok(String(Lib.facts(lv)["ground"]) == ground, "%s inside it: on its own ground" % name)
-			DirAccess.copy_absolute(new_save, lv.quick_save_path())
-			_ok(bool(lv.action_quick_load().get("ok", false)), "and the country's journey again")
-			for _i in 30:
-				await physics_frame
-			_ok(lv.world.region != null and DataRoot.country_on() and lv.world.world_bounds == bounds and lv.player_actor.global_position.distance_to(stood) < 0.6, "which has its country, and the hero where he stood")
-			await Lib.close(self, lv)
-	print("REGION SWITCH: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
-	quit(0 if fails == 0 else 1)
+
+
+func _unpack(tmp: String, name: String) -> String:
+	var p := tmp.path_join("old.rlmsav")
+	var f := FileAccess.open(p, FileAccess.WRITE)
+	f.store_buffer(FileAccess.get_file_as_bytes(FIX + name + ".rlmsav.gz").decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP))
+	f.close()
+	return p
 
 
 func _old(lv: LivingValley, name: String) -> void:
