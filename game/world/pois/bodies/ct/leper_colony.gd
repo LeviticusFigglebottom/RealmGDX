@@ -50,7 +50,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			c.light(c.at_m(c.cx + x0 + w - 9, c.gy + 12, c.cz + z0 + 10), Color(1.0, 0.72, 0.42), 0.9, 5.0)
 		if q < 2:
 			B.at(c, "enter", c.cx + x0 + w - 10, c.gy + 1, c.cz + z0 + 27)
-		B.at(c, "person:night", c.cx + x0 + w - 14, c.gy + 1, c.cz + z0 + 16)
+		B.at(c, "person:night" if q < 2 or not B.lived_in(c) else "indoors:night", c.cx + x0 + w - 14, c.gy + 1, c.cz + z0 + 16)
 		c.add_struct(c.cx + x0 - 3, c.cz + z0 - 3, c.cx + x0 + w + 3, c.cz + z0 + 31, c.gy, c.gy + int(h["top"]))
 	_chapel(c, s * 80 - 14, c.rint(-48, -36))
 	_well(c, c.rint(-10, 10), c.rint(-34, -20))

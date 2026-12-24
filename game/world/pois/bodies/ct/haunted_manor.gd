@@ -57,6 +57,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	B.at(c, "enter", c.cx, c.gy + 1, c.cz + z1)
 	B.at(c, "stand:listen", c.cx, c.gy + 1, c.cz - 52)
 	B.at(c, "stand:lay", c.cx + s * 12, c.gy + 1, c.cz - 46)
+	B.at(c, "look:gallery", c.cx - s * 20, c.gy + F2 + 2, c.cz + z0 + 14)
 	B.at(c, "ghost:night", c.cx + s * 20, c.gy + F2 + 2, c.cz + z0 + 14)
 	c.add_struct(c.cx + x0 - 2, c.cz + z0 - 2, c.cx + x1 + 2, c.cz + z1 + 2, c.gy, c.gy + hv + 20, 0.35)
 
@@ -69,16 +70,13 @@ static func _tall(c: PoiCanvas, x: int, y: int, z: int) -> void:
 	B.box(c, "stone2", x - 3, y + 6, z - 1, x + 3, y + 6, z - 1)
 
 
-## One flight along the side wall up to the gallery: a tread of two voxels in four.
+## One flight along the side wall up to the gallery.
 static func _stair(c: PoiCanvas, x0: int, z0: int, s: int) -> void:
 	var a := (x0 + 4) if s > 0 else (-x0 - 4 - 11)
-	var z := -38
-	for t in 13:
-		var y := (t + 1) * 2
-		var zz := z - t * 2
-		B.stones(c, "stone", a, 0, zz - 1, a + 11, y, zz)
+	for zz in range(-38, z0 + 21, -1):      # 26 up in 35: he walks it
+		B.stones(c, "stone", a, 0, zz, a + 11, mini(F2 + 1, int(ceil(float(-37 - zz) * 28.0 / 34.0))), zz)
 	# headroom over it, and the landing
-	B.cut(c, a, F2, z0 + 20, a + 11, F2 + 20, z0 + 24)
+	B.cut(c, a, F2 - 2, z0 + 22, a + 11, F2 + 20, z0 + 25)
 	B.stones(c, "stone", a, 0, z0 + 12, a + 11, F2 + 1, z0 + 21)
 	B.cut(c, a, F2 + 2, z0 + 4, a + 11, F2 + 20, z0 + 21)
 

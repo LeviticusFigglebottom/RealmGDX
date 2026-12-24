@@ -65,7 +65,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 
 ## A stair round the shaft's inside, a newel in the middle: a tread of one voxel up for each 1/8 m, 1.1 m wide.
 static func _stair(c: PoiCanvas, ci: int, ck: int, hv: int) -> void:
-	var turn := 74.0                     # voxels up a full turn: 2.2 m of headroom and more under the turn above
+	var turn := 32.0                     # voxels up a full turn: 3.5 m of headroom under the turn above, a slope a man walks
 	c.disc("stone2", ci, ck, 3.0, c.gy, c.gy + hv - 1, 2)
 	var steps := hv
 	for k in range(-13, 14):
@@ -84,14 +84,14 @@ static func _lamp(c: PoiCanvas, ci: int, ck: int, hv: int, sides: int, spec: Dic
 	var y := c.gy + hv
 	# the gallery floor, open where the stair comes up
 	c.disc("stone2", ci, ck, 25.0, y - 2, y - 1, 1)
-	var a_end := fposmod(float(hv) / 74.0, 1.0) * TAU + PI * 0.5 + 0.62
+	var a_end := fposmod(float(hv) / 32.0, 1.0) * TAU + PI * 0.5 + 0.62
 	for k in range(-13, 14):
 		for i in range(-13, 14):
 			var d := sqrt(float(i * i + k * k))
 			if d > 13.2 or d <= 3.0:
 				continue
 			var back := fposmod(a_end - atan2(float(k), float(i)), TAU)
-			if back < 1.75:      # headroom over the last steps
+			if back < 4.4:      # headroom over the last steps
 				c.clear(ci + i, y - 2, ck + k, ci + i, y - 1, ck + k)
 	for a in 16:                          # a rail round it
 		var pi_ := ci + int(roundf(cos(a * TAU / 16.0) * 24.0))
