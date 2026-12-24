@@ -1,1 +1,13 @@
-# Result 1224_194741_country_gt3 (taken by GT3, 19:48 UTC: test_we_water_unit test_we_start_season test_hub_bridge_ridden test_inn_town test_inn_hour test_region_safety data_tools)
+# Result 1224_194741_country_gt3 (part, 6 to come, 19:56 UTC, by GT3)
+- branch: claude/pc-country-ground @ da4f449c8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+0 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+
+| suite | verdict | seconds | peak GB | jobs beside at start |
+|---|---|---|---|---|
+| test_we_water_unit | **red** | 182 | 3.4 | 2 |
+
+test_we_water_unit:
+```
+FAIL H river at 1.0: no way in for her at 15 of 16 places; from the middle she comes out everywhere (caught at [])
+```
