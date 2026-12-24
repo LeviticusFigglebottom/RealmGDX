@@ -8,6 +8,7 @@ extends SceneTree
 ##   SB4  the mirage pool: walk forty metres at the lake and it is no nearer; when he sat and waited it is here
 ##   SB5  what turns climbs: the water of the falls, its drops and the vent's breath rise as their parts turn, and none sinks
 ##   SB6  each stands within the contract's bounds in its own land, in its hour too
+##   SB8  he goes straight from his spot to each thing and from each to the next; no voxel and nobody of its own bars him
 ##   SB7  the same looks catch planted faults: a stone out of the stair, a wall across the garden, a lake that waits, a screw the
 ##        wrong way round
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_bodies.gd
@@ -184,6 +185,14 @@ func _run() -> void:
 					no.append("%s seed %d band %d: %d near, %d walls" % [kind, i, band - 1, tris, (m["faces"] as PackedVector3Array).size() / 3])
 	_gate("SB6", no.is_empty(), "each keeps the bounds in its own land", ", ".join(no))
 
+	no = []
+	for kind: String in HOME:
+		for i in 6:
+			var m := _grow(kind, 31 + i * 77)
+			for bad: String in _lines(kind, m):
+				no.append("%s seed %d %s" % [kind, i, bad])
+	_gate("SB8", no.is_empty(), "he goes straight from his spot to each thing, and from each to the next, and nobody stands in the way", ", ".join(no))
+
 	var isle := _grow("skyshard_isle", 31)
 	var ci: PoiCanvas = isle["canvas"]
 	ci.clear(2, ci.vy(2.4), 2, ci.sx - 3, ci.vy(3.4), ci.sz - 3)
@@ -195,8 +204,39 @@ func _run() -> void:
 	var sp := PoiBody.spec_of("inverted_waterfall", 31, "skyshard_reach")
 	var wrong: Dictionary = ((load(String(PoiBody.row("inverted_waterfall")["script"])) as GDScript).call(&"parts", sp) as Array)[0].duplicate()
 	wrong["rate"] = -float(wrong["rate"])
-	_gate("SB7", stopped and walled and _climbs("inverted_waterfall", sp, wrong) < 0.0 and _nearest_lake(true) < Lake.KEEP_M, "planted: a gap in the stair, a wall in the garden, water that turns back",
+	var barred := _grow("mirage_pool", 31)
+	(barred["canvas"] as PoiCanvas).fill("stone", 2, (barred["canvas"] as PoiCanvas).gy, (barred["canvas"] as PoiCanvas).vk(6.4), 400, (barred["canvas"] as PoiCanvas).gy + 9, (barred["canvas"] as PoiCanvas).vk(6.4) + 2)
+	_gate("SB7", stopped and walled and not _lines("mirage_pool", barred).is_empty() and _climbs("inverted_waterfall", sp, wrong) < 0.0 and _nearest_lake(true) < Lake.KEEP_M, "planted: a gap in the stair, a wall in the garden, water that turns back",
 		"%s %s %.0f" % [stopped, walled, _climbs("inverted_waterfall", sp, wrong)])
+
+
+## The straight ways between a body's spot and its acts, and from act to act, that something bars.
+static func _lines(kind: String, m: Dictionary) -> Array[String]:
+	var spot := PoiBody.spot_of(kind)
+	var at := {"spot": Vector3(spot.x, 0, spot.y)}
+	var folk: Array[Vector3] = []
+	for h: Dictionary in m["hooks"]:
+		if String(h["kind"]).begins_with("act:"):
+			at[h["kind"]] = h["pos"]
+		elif String(h["kind"]).begins_with("person:") or String(h["kind"]).begins_with("beast:"):
+			folk.append(h["pos"])
+	var out: Array[String] = []
+	for a: String in at:
+		for b: String in at:
+			if a >= b:
+				continue
+			var p: Vector3 = at[a]
+			var q: Vector3 = at[b]
+			var n := maxi(ceili(p.distance_to(q) / 0.125), 1)
+			var foot := p.y
+			for s in n + 1:
+				var w := p.lerp(q, float(s) / float(n))
+				var f: float = T.stands(m["canvas"], m["land"], w.x, w.z, foot, 0.3 if s == 0 else 0.13)
+				if f == INF or folk.any(func(x: Vector3) -> bool: return absf(x.y - foot) < 1.5 and Vector2(x.x - w.x, x.z - w.z).length() < 0.8):
+					out.append("%s to %s at (%.1f, %.1f)" % [a, b, w.x, w.z])
+					break
+				foot = f
+	return out
 
 
 ## He walks straight at the lake from twenty metres before its bed to twenty behind it: how near was it ever?

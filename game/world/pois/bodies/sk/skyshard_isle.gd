@@ -44,6 +44,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var a0 := PI * 0.5 - turn * 0.5
 	if PoiBody.land_at(spec, cos(a0) * r0, sin(a0) * r0) < -0.1:             # where the land falls away: a floor from the spot to its foot
 		c.fill("path", c.vi(cos(a0) * (r0 + 0.9)), c.gy - 1, c.vk(4.6), c.cx, c.gy - 1, c.vk(7.2))
+		K.front(c, spec, cos(a0) * r0, 6.9)
+		c.hook("way", Vector3(cos(a0) * r0, PoiBody.land_at(spec, cos(a0) * r0, 10.3), 10.3))
 	const LANDING := 6                                                    # level stones from the round in over the rim
 	for k in n + LANDING:
 		var t := minf(float(k + 1) / float(n), 1.0)

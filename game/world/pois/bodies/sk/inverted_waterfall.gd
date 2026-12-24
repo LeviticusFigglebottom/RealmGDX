@@ -24,7 +24,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var n := 21
 	for i in n:
 		var a := TAU * float(i) / float(n) + c.rrange(-0.07, 0.07)
-		if absf(angle_difference(a, PI * 0.5)) < 0.42:
+		if absf(angle_difference(a, PI * 0.5)) < (0.62 if cos(a) > 0.0 else 0.95):
 			continue
 		var s := c.rrange(0.35, 0.85)
 		K.blob(c, "stone", Vector3(cos(a) * (pr + 0.35), 0.1, sin(a) * (pr + 0.35)), Vector3(s, s * c.rrange(0.5, 1.2), s), 0.35)
@@ -54,6 +54,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		var d4 := pr + c.rrange(0.9, 2.3)
 		var i4 := c.vi(cos(a4) * d4)
 		var k4 := c.vk(sin(a4) * d4)
+		if sin(a4) * d4 > 0.0 and absf(cos(a4) * d4) < 4.2:                   # not where he walks
+			continue
 		if c.vol.get_voxel(i4, c.gy + 1, k4) == 0:
 			c.fill("leaf", i4, c.gy, k4, i4, c.gy + 1, k4)
 			c.fill("accent", i4, c.gy + 2, k4, i4, c.gy + 2, k4)
