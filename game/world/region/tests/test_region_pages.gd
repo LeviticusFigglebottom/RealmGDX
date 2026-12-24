@@ -764,12 +764,12 @@ func _river_and_edge(design: RegionDesign) -> void:
 			climb_sum += hs[hs.size() - 7] - hs[mini(foot, hs.size() - 7)]
 	# The same slope in other countries, where shoulders stop short of other roads. Planted: as they once ended, they are walls.
 	var rims: Array = []
-	for sv: int in [2, 4, 7]:
+	for sv: int in [2, 4, 5, 6, 7, 8]:
 		rims.append(snappedf(_rim_step(sv), 0.1))
 	D.tool_sheer_foot = true
 	var sheer := _rim_step(4)
 	D.tool_sheer_foot = false
-	_ok(rims.all(func(r0: float) -> bool: return r0 < 6.0) and sheer > 6.0, "the rise is a slope in the countries of seeds 2, 4 and 7 as well: steepest 2 m climb %s m; shoulders that end sheer are found (%.1f m)" % [str(rims), sheer])
+	_ok(rims.all(func(r0: float) -> bool: return r0 < 6.0) and sheer > 6.0, "the rise is a slope in the countries of seeds 2, 4, 5, 6, 7 and 8 as well: steepest 2 m climb %s m; shoulders that end sheer are found (%.1f m)" % [str(rims), sheer])
 	_ok(open_ways * 25 <= n and worst_step < 6.0 and in_gap > 0, "the bounds are closed by a rise: at %d of %d places round them (%d more lie in a pass, gorge or side valley) the ground never gets too steep to walk between the mountains' foot and the unseen wall; away from the corners the foot stands %.0f m inside the bounds on average and up to %.0f m; mean climb from the foot to the wall %.0f m; steepest 2 m climbs %.1f m at %s in %s (a slope, not a wall of blocks)" % [open_ways, n, in_gap, foot_sum / float(maxi(foot_n, 1)), foot_in, climb_sum / float(maxi(n, 1)), worst_step, worst_at, design.biome_at(worst_at.x, worst_at.y)])
 	# Each highroad that leaves the valley climbs a pass: its bed rises past the bounds and stays rideable.
 	var passes := 0
