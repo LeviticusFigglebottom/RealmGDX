@@ -1217,7 +1217,7 @@ func ask_innkeeper(title := "") -> String:
 	step("in at the Flagon's door; E on Marta; click 'Anyone need a hand?'", "talk open %s, row %s; she says: %s" % [str(panel != null), str(clicked), said])
 	var out_at: Vector3 = inn.call(&"vpos", preload("res://scenes/inn/inn_evening.gd").SPAWN_V)
 	var at_door := func() -> bool: return String((inn.call(&"interaction") as Dictionary).get("kind", "")) == "flagon_exit"
-	for attempt in 5:                                  # somebody in the way, or at his elbow: he tries again, as anyone would
+	for attempt in 8:                                  # somebody in the way, or at his elbow: he tries again, as anyone would
 		await _hold_w(func() -> bool: return Vector2(pc.actor.global_position.x - out_at.x, pc.actor.global_position.z - out_at.z).length() < 0.8, func() -> void: _face_in(pc, out_at), 25.0)
 		for turn in 8:
 			if bool(at_door.call()):
@@ -1229,6 +1229,10 @@ func ask_innkeeper(title := "") -> String:
 			break
 		print("  INN no way out yet (try %d): %.1f m from the door, HUD kind '%s'" % [attempt + 1, _flat(pc.actor.global_position, out_at), String((inn.call(&"interaction") as Dictionary).get("kind", ""))])
 		await idle(1.0)
+		var me: Vector3 = pc.actor.global_position         # a guest or a bench in the straight line: round it, one side and then the other
+		var ahead := Vector3(out_at.x - me.x, 0.0, out_at.z - me.z).normalized()
+		var by := me + ahead.rotated(Vector3.UP, (1.0 if attempt % 2 == 0 else -1.0) * 1.2) * (1.2 + 0.6 * attempt)
+		await _hold_w(func() -> bool: return Vector2(pc.actor.global_position.x - by.x, pc.actor.global_position.z - by.z).length() < 0.3, func() -> void: _face_in(pc, by), 2.5)
 	t0 = Time.get_ticks_msec()
 	while String(launcher.get(&"active_scene_id")) != "valley" and Time.get_ticks_msec() - t0 < 60000:
 		await frames(1)
