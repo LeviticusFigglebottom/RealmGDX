@@ -8,6 +8,8 @@
 - The plant of dd6ae437 found nothing because `hill.free()` stood before it: with no hill there was room everywhere. **Put the plant before the hill is freed**, and by the old rule it will find him held at 35 degrees (this very run shows it: eight of eight).
 - **Tried: fc2a37b6 with nothing but the lift put back in `_room_at` (four lines) is 8 of 8 green** (the row REPAIRED_COPY_lift_only). `_slopes_to` is not needed by any row here.
 
+**test_horse_river_country, 5 of 6: one over the limit.** Riding straight on does not find the way out at 4 of 13 places, a quarter (3) allowed: (-88, -296), (56, -880), (-816, -264), (104, -808). She is caught nowhere (CR1: a way out at every place; CR2: he can get down on every bank), and the plant finds the old rule out. A second run follows.
+
 Seconds of runs between 21:25 UTC and the end of test_town_crisis_matters are too low (their clock stood still while that suite was given time); the verdicts are not touched.
 
 3 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_horse_river_country
