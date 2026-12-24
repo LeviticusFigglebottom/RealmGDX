@@ -418,6 +418,9 @@ struct Params {
        dir_peace_bonus = 0, dir_muster_levy = FX_ONE, dir_min_fame = FX_ONE;
     fxl dir_wall_cost = 0;
     // A ruler's war (politics.war_*, staged like the directive knobs; players.cpp "a ruler's war").
+    fx fear_share = FXR(40, 100);        // a realm holding this share of the world's towns is feared (sys_politics.cpp); under politics.model=living never
+                                         // over max_realm_share
+    bool bounded = false;                // no realm may keep more than max_realm_share of the towns (living politics; not where one vast realm is the premise)
     fx war_upkeep = FX_ONE, war_tribute = FXR(1, 10), war_fear = FXR(3, 2), war_floor = 0;
     i32 war_feed_days = 90, war_white_days = 7, war_march_hour = 8, war_answer_max = 2, war_siege_days = 6, war_league_max = 3;
     fx court_initiative = FX_ONE;                                 // how often a neighbour's court turns to a player's by itself

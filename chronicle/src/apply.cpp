@@ -9,12 +9,10 @@ namespace chr {
 namespace {
 constexpr fx F(i64 n, i64 d) { return FXR(n, d); }
 // Roads up 2 (politics.model=living, sys_politics.cpp): a capture lifts the victor's legitimacy by this much (twice
-// for a breakaway against its old lord), tapering to nothing at kMomentumCeiling of the world's towns; it
+// for a breakaway against its old lord), tapering to nothing at Params::fear_share of the world's towns (and no union may pass it, OP_SUCCEED); it
 // drifts back to its mean within a few years. (Lifting cohesion too shielded big realms from their uprisings and
 // cost the convergence band in the soak.)
 constexpr fx kMomentumLift = FXR(2, 100);
-constexpr fx kMomentumCeiling = FXR(40, 100);   // = sys_politics.cpp kLeagueFear: a feared realm gains no momentum,
-                                                 // and no union may make one (OP_SUCCEED)
 bool faction_alive(const World& w, EntityId id) { return id && (w.faction(id).flags & FF_ALIVE); }
 bool party_alive(const World& w, EntityId id) { return id && (w.party(id).flags & PTF_ALIVE); }
 void touch(World& w, EntityId sid, bool bld = true) {
@@ -560,6 +558,14 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         EventId ev = w.emit(EK_REVOLT, sid, {{nf.id, AR_AGENT}, {old, AR_VICTIM}, {lid, AR_AGENT}}, w.P.politics_living ? town_grievance(w, sid, old) : 0, 0,
                             FXR(w.settlement(sid).population, std::max<u32>(1, w.realm_population(old))), FX_ONE, 1, 0);
         w.set_settlement_owner(sid, nf.id, ev);
+        if (c.a[0] > 0) {                                            // its neighbours go with it, nearest first, never the capital
+            const u32 at = (u32)id_index(w.settlement(sid).province);
+            std::vector<std::pair<u32, EntityId>> near;
+            for (EntityId x : w.faction(old).settlements)
+                if (x != w.faction(old).capital && !w.settlement(x).besieger) near.push_back({w.province_hops[at][id_index(w.settlement(x).province)], x});
+            std::sort(near.begin(), near.end());
+            for (size_t i = 0; i < near.size() && i < (size_t)c.a[0]; ++i) w.set_settlement_owner(near[i].second, nf.id, ev);
+        }
         Person& lead = w.person(lid);
         w.set_person_liege(lead, nf.id); lead.role = ROLE_RULER; lead.plot = 0;
         w.faction(nf.id).heir = w.spawn_person(sid, nf.id, ROLE_HEIR, lid, w.tick - 10 * TICKS_PER_YEAR, lead.spouse);
@@ -689,11 +695,11 @@ void apply_command(World& w, const Command& c, const i64* ext) {
             }
             const bool blood_home = pick && (pick == w.faction(fid).heir || w.person(pick).parent == old);
             // The great houses will not hand the throne to a realm the union would make feared: past
-            // kMomentumCeiling of the world's towns the descendant's realm gains only the claim.
+            // fear_share of the world's towns the descendant's realm gains only the claim.
             u32 held = 0;
             for (auto& g : w.factions) if (g.flags & FF_ALIVE) held += (u32)g.settlements.size();
             const bool too_great = kin_realm && FXR((i64)(w.faction(kin_realm).settlements.size() + w.faction(fid).settlements.size()),
-                                                    held ? held : 1) > kMomentumCeiling;
+                                                    held ? held : 1) > w.P.fear_share;
             if (kin_realm && !blood_home && !too_great && !w.at_war(fid, kin_realm)) {
                 EventId ue = w.emit(EK_INHERITANCE, w.faction(fid).capital, {{kin_realm, AR_BENEFICIARY}, {fid, AR_VICTIM}, {kin, AR_AGENT}, {old, AR_VICTIM}},
                                     c.cause, kin_pact, FX_ONE, F(8, 10), (i64)w.faction(fid).settlements.size());
@@ -913,6 +919,29 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         // the victor dictates a peace instead (land, coin, standing). With nothing left the town falls, and the crown.
         if (loser && faction_alive(w, loser) && w.faction(loser).capital == sid && w.is_player(w.faction(loser).leader) &&
             war_dictate(w, owner, loser, c.cause)) return;
+        // A crown that already holds all the world's rule allows (Params::bounded) can storm a town and not keep it: it is stripped,
+        // the share of the treasury goes with the host, its lord has the walls back, and the war has had its victory (cloud PR,
+        // 2026-12-24). A player's realm keeps what he takes.
+        if (w.P.bounded && loser && faction_alive(w, loser) && faction_alive(w, owner) && !w.is_player(w.faction(owner).leader)) {
+            u32 all_towns = 0;
+            for (auto& g : w.factions) if (g.flags & FF_ALIVE) all_towns += (u32)g.settlements.size();
+            if (FXR((i64)w.faction(owner).settlements.size() + 1, all_towns ? all_towns : 1) > w.P.max_realm_share) {
+                const EventId se = w.emit(EK_SACKED, sid, {{owner, AR_AGENT}, {loser, AR_VICTIM}, {a.leader, AR_AGENT}}, c.cause, 0, FX_ONE, F(7, 10), 0, 0, EF_GORE);
+                w.witness(se);
+                for (EntityId x : {owner, loser})
+                    for (auto& war : w.faction(x).wars)
+                        if (war.other == (x == owner ? loser : owner)) war.kind = (u8)std::min<int>(255, war.kind + 3);
+                if (w.faction(loser).treasury > 0) {
+                    const u32 lp = w.realm_population(loser);
+                    const fxl take = fxl_mul(w.faction(loser).treasury, FXR(s.population, lp ? lp : 1));
+                    w.faction(loser).treasury -= take; w.faction(owner).treasury += take;
+                    ++w.faction_gen;
+                }
+                s.besieger = 0; s.siege_progress = 0;
+                a.goal = 0;
+                return;
+            }
+        }
         EventId ev = w.emit(EK_SETTLEMENT_CAPTURED, sid, {{owner, AR_AGENT}, {loser, AR_VICTIM}, {aid, AR_INSTRUMENT}}, c.cause, 0,
                             FX_ONE, fx_add(F(3, 10), FXR(s.tier * 15, 100)), s.tier, (i64)s.population);
         w.witness(ev);
@@ -928,11 +957,11 @@ void apply_command(World& w, const Command& c, const i64* ext) {
             // town from its old lord gains twice the lift and a claim on the rest.
             const bool rebel = w.faction(owner).origin == loser;
             // The lift tapers with the victor's size: a small realm's victory heartens it; a realm already holding
-            // kMomentumCeiling of the world's towns gains nothing more from one (its momentum is spent).
+            // fear_share of the world's towns gains nothing more from one (its momentum is spent).
             u32 held = 0;
             for (auto& g : w.factions) if (g.flags & FF_ALIVE) held += (u32)g.settlements.size();
             const fx share = FXR((i64)w.faction(owner).settlements.size(), held ? held : 1);
-            fx lift = fx_mul(rebel ? kMomentumLift * 2 : kMomentumLift, fx_max(0, fx_sub(FX_ONE, fx_div(share, kMomentumCeiling))));
+            fx lift = fx_mul(rebel ? kMomentumLift * 2 : kMomentumLift, fx_max(0, fx_sub(FX_ONE, fx_div(share, w.P.fear_share))));
             if (faction_alive(w, loser) && w.faction(loser).treasury > 0) {
                 const u32 tp = w.settlement(sid).population, lp = w.realm_population(loser) + tp;
                 const fxl take = fxl_mul(w.faction(loser).treasury, FXR(tp, lp ? lp : 1));
