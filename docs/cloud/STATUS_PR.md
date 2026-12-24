@@ -4,7 +4,17 @@
 
 **2026-12-24 17:10 UTC: new session started (after the usage limit).** Going on with `claude/cloud-pr-six` b4aa142c7: newest next6 in, the lane's gate, one sha READY; then the second blind playing, DG's word about old_empire.
 
-## 24 December, 20:30 UTC: the lead's order of 14:25 ET, `claude/cloud-pr-true` (on six; not READY, its suites and last soak run)
+## 24 December, 22:30 UTC: `claude/cloud-pr-true` READY for batch 3
+**`da3fda57ce4d5f7d77900c63328df86e90602ddb`** = `pc-country-ground` da4f449c8 + `cloud-pr-six` + the lead's order of 14:25 ET + the carts to a hungry town (15:15 ET). **It holds `cloud-pr-six`: one sha for all of this lane. The DLLs are to be built from the batch it goes into, not before.**
+- **The carts (SIM_CONTRACT 20.21, `relief_day`).** Nine tenths of a town's bread gone in autumn, 13 worlds: fair again on day 40 in the middle, 116 without. Real grain from the ruler's other towns, half its price from his treasury; a robbed cart brings nothing. In 4 of 13 nobody has any to send. N has the words (`cloud-n-relief`).
+- **Green on it, or on a commit of it since 170cbeac7:** `chronicle_ci`, all portable gates, goldens unchanged, two new gates (`own_rule`, `relief`), each with a planted fault; every script loads; 41 suites: the lane's own, first seeds, inn town, z_first_hour, z_one_on_the_way, z_belorgard_fit, rumours_journey, vault_journey, m6_integrated, journey_experiences, config_menu_offer, m_realm_watch, voice_lines, town_talk.
+- **Red, and whose:** `test_enlist_serve` stands still at the inn's door after 22 passed checks (its helper; mended on `cloud-u-next6`). `data_tools_ci`: `save_audit` (`plant_list.gd` is in no row of SAVES.md) and `land_lint` (`places_rule`, `sound_facts`, `living_valley`, `valley_session`) are red on da4f449c8 itself: worldgen's and AU's. My own row of land_lint is mended.
+- **Soak, run UD: 5 of 6 worlds within every band.** The Wide Country misses two. The fire's shift is chance (nothing on 100 fresh seeds). **Open: prices at the ceiling in the opening years,** 8 seeds of 60 over the band, 6 of the same 60 before my change; a journey begins there at year 100, where it is about 0.06. I would leave it to W's hand on the opening stocks.
+- **What the rule costs:** the small worlds move less than before (towns taken in 300 years: Free Cities 22, was 41; Provinces 94, was 286), and more than under my first version (14, 54). Plots are rare in Frontier (1 seed of 10): its colonies are small. **For U.**
+- **Did not run:** the core list, any window or GPU, the country switched on. Seeds bring other histories now, in every living world: other lanes' journeys may want another seed.
+**Running: the second blind playing,** six worlds, each on the first seed a newcomer gets.
+
+## 24 December, 20:30 UTC: the lead's order of 14:25 ET, `claude/cloud-pr-true` (READY since, see above)
 **1. The cause.** `politics.max_realm_share` was a rule of the opening map only. Now it holds by what happens (SIM_CONTRACT 20.20): fear, leagues and resentment wake at the world's own rule; a realm at its limit makes no war of its own and cannot keep a town it storms; a rising takes its corner of the land along; at a ruler's death a realm at its limit is likely to be parted. No cut anywhere. Greatest realm over the rule on the first morning, **40 seeds a world**:
 
 | World | Rule | Before | Now | Realms, median |
