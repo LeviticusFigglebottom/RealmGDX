@@ -26,6 +26,7 @@ var style := "guard"               # --style=: "guard" waits behind his guard fo
 var boss_log := {met = false, name = "", id = "", engaged_s = -1.0, ended_s = -1.0, fights = 0, blows = [], phases = 0, lines = [], hero_hp_end = 0.0}
 var _boss_in := false
 var trace := false
+var _bare: Dictionary = {}
 var _let_be: Dictionary = {}       # foe id -> frames_below until which he leaves it (he cannot get at it)
 var out := {fights = 0, falls = 0, killed_by = [], found = [], no_words = 0, step_fallbacks = 0, lost_s = 0.0, prompts = {}, puzzles_seen = 0, secrets = 0,
 	drinks = 0, swings = 0, guards = 0, way_out = false, out_by_mouth = false, moment = "", toasts = 0, ended = ""}
@@ -238,6 +239,7 @@ func _run() -> void:
 	var known_at := -1
 	var idle_n := 0
 	var idle_at := -1
+	var unstuck := 0
 	while frames_below < cap:
 		# a turn of this loop that takes no frame is a decision that led nowhere: twenty in a row and he waits a moment
 		idle_n = idle_n + 1 if frames_below == idle_at else 0
@@ -328,6 +330,17 @@ func _run() -> void:
 			bot._hunted.clear()
 			hops = 0
 			await _step(30)
+			continue
+		if bot._nodes.size() < 50 and unstuck < 8:             # his memory of the ground knows only the spot under him: two steps aside
+			unstuck += 1
+			var sd_way := _me() + Vector3(sin(unstuck * TAU / 8.0), 0.0, cos(unstuck * TAU / 8.0)) * 2.2
+			await _keys_to(sd_way, 0.4)
+			await _step(20)
+			bot._dirty = true
+			bot._refresh()
+			_enter()
+			hops = 0
+			(out.get_or_add("stepped_aside", []) as Array).append("%s: %d nodes" % [str(_me().snappedf(0.01)), bot._nodes.size()])
 			continue
 		out.ended = "stood_not_knowing"
 		var shut := SiteDungeonPlay.closed_blockers(bot.save, bot.site_id, sd.state(slot).built).keys()
@@ -805,6 +818,24 @@ func _fight() -> bool:
 			await p.click_left(3)
 			frames_below += 4
 			out.swings = int(out.swings) + 1
+			var bk := "bare|" + String(tgt.id)                    # blows since this foe last lost health
+			if float(tgt.hp) < float(_bare.get(bk + "|hp", INF)):
+				_bare[bk] = 0
+			_bare[bk] = int(_bare.get(bk, 0)) + 1
+			_bare[bk + "|hp"] = float(tgt.hp)
+			if int(_bare[bk]) >= 14:
+				var why: Array = []
+				for lift: float in [0.4, 1.0, 1.6]:
+					var q := PhysicsRayQueryParameters3D.create(a.global_position + Vector3(0, lift, 0), (tgt.feet as Vector3) + Vector3(0, lift, 0))
+					q.exclude = [a.get_rid()]
+					var hit := a.get_world_3d().direct_space_state.intersect_ray(q)
+					why.append("%.1f m up: %s" % [lift, "nothing" if hit.is_empty() else "%s/%s at %.2f m" % [(hit.collider as Node).get_parent().name, (hit.collider as Node).name, (hit.position as Vector3).distance_to(q.from)]])
+				var line := "%s, %.2f m off, state %s, %.0f of %.0f: 14 blows and no harm done; between them %s; he at %s, it at %s; HUD '%s'" % [String(tgt.name), td, str(tgt.state), float(tgt.hp), float(tgt.max_hp), str(why), str(a.global_position.snappedf(0.01)), str((tgt.feet as Vector3).snappedf(0.01)), p.hud_prompt().get_slice("\n", 0)]
+				print("PLAY_NOHARM " + line)
+				(out.get_or_add("no_harm", []) as Array).append(line)
+				_let_be[String(tgt.id)] = frames_below + 3600
+				_bare[bk] = 0
+				break
 			if int(out.swings) % 25 == 0:
 				print("PLAY_SWING %d at %s %.2f m (%.2f up), health %.0f of %.0f, state %s, he: busy %s, wind %.0f, in water %s; landed %s" % [int(out.swings), String(tgt.name), td, (tgt.feet as Vector3).y - a.global_position.y,
 					float(tgt.hp), float(tgt.max_hp), str(tgt.state), str(a.fsm.is_busy()), a.vitals.stamina, str(a.get("in_water")), str(out.get("hits", {}))])
