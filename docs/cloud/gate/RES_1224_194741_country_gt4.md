@@ -1,6 +1,10 @@
-# Result 1224_194741_country_gt4 (part, 20:11 UTC, 2 to come)
-- branch: claude/pc-country-ground; run on 8945d9a0, da4f449c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 2 pass, 2 not green; SCRIPT ERROR 0
+# Result 1224_194741_country_gt4 (part, 20:16 UTC, 2 to come)
+- branch: claude/pc-country-ground; run on 3144d7e6, 8945d9a0, da4f449c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
+- 3 pass, 2 not green; SCRIPT ERROR 0
+
+**test_out_of_the_water OW7 (45 kg, from (-76, 22) toward (-97, 2)) is the known deep spot, red on cd8bfaac and look's 02115305 as well; green on slopes' water 3894df29, whose newer 34bdca2a (1224_200521_weapons-slopesW2) is being run now.**
+
+**test_overhaul_p4_valley_world P4-06 came with next6's first batch (c1294f9b): green on 8945d9a0 just before the join (85 mesh surfaces, 0 confetti, every MultiMesh ranged), here 186 surfaces (limit 120), 45 boxes under 15 cm drawn one by one, and one MultiMesh without a range.** A local copy of the test that names the meshes is waiting to run (gt4_p4_names).
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -8,6 +12,7 @@
 | test_home_land_climate | - | PASS | 373 | 4.1 | 0 | 1855 | da4f449c |
 | p4_valley_world_on_8945d9a0 | --fixed-fps 60 | PASS | 160 | 5.4 | 0 | - | 8945d9a0 |
 | test_out_of_the_water | - | RED (exit 1) | 1111 | 3.6 | 0 | 371 | da4f449c |
+| p4_valley_world_on_look-ground | --fixed-fps 60 | PASS | 120 | 5.2 | 0 | - | 3144d7e6 |
 
 test_overhaul_p4_valley_world, the failing lines:
 ```
@@ -20,4 +25,4 @@ test_out_of_the_water, the failing lines:
   [FAIL] OW7 :: QA's place 7, from (-76, 22) toward (-97, 2), 45 kg: held, at (-84.37, -3.72, 16.6); at ten seconds (-84.37, -3.7, 16.59): no floor within 1.7 m
 ```
 
-To come: test_home_land, p4_valley_world_on_look-ground
+To come: test_home_land, gt4_p4_names
