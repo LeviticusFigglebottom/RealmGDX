@@ -328,7 +328,7 @@ func _env(slot: int, exertion: float) -> Dictionary:
 		"submersion": float(sst.get("submersion", 0.0)),
 		"near_hearth": near_h,
 		"hearth_strength": 1.5 if near_h else 0.0,
-		"biome_id": "temperate_meadow",
+		"biome_id": s.active_hamlet_biome(),
 		"wet_cold_dt_sec": 0.0,        # NeedsSim's wet and cold are stepped by the frame (LivingValley._process)
 		"tick": _tick_now(),
 		"settlement_id": maxi(1, s.active_settlement_id),

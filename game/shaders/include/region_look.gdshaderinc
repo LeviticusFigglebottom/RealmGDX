@@ -301,9 +301,10 @@ vec3 look_recolour(vec3 base, int ms, vec3 wp, vec3 nrm, float kind) {
 }
 
 // How far slack water at height y freezes, 0..1: where the snow line runs near its own height, and never because the land has
-// snow on its far peaks.
+// snow on its far peaks. 2 in a land of deep winter (HomeLand.wear), whose rivers carry a shelf of ice and floes.
 float lk_ice(int s, float y) {
-	return lk_pal(s, 147).w * (1.0 - smoothstep(45.0, 110.0, lk_pal(s, 146).x - y));
+	float cold = lk_pal(s, 147).w;
+	return cold > 1.5 ? 2.0 : cold * (1.0 - smoothstep(45.0, 110.0, lk_pal(s, 146).x - y));
 }
 
 // The snow's own colour there.
@@ -323,7 +324,7 @@ vec4 look_skin(vec3 wp, out float damp, out float frost) {
 	float hf = look_home_row >= 0 && hd > 0.0 ? lk_ice(look_home_row, wp.y) : 0.0;
 	if (look_home_only) {
 		damp = hd;
-		frost = hf;
+		frost = min(hf, 1.0);
 		return hs;
 	}
 	// The border wanders: a throw of dice for each half metre cut ripples and pools into squares.
@@ -333,6 +334,7 @@ vec4 look_skin(vec3 wp, out float damp, out float frost) {
 	damp = mix(lk_pal(int(tx.r * 255.0 + 0.5), 153).b, lk_pal(int(tx.g * 255.0 + 0.5), 153).b, tx.b);
 	damp = mix(damp, hd, tx.a);
 	frost = damp > 0.02 ? mix(mix(lk_ice(int(tx.r * 255.0 + 0.5), wp.y), lk_ice(int(tx.g * 255.0 + 0.5), wp.y), tx.b), hf, tx.a) : 0.0;
+	frost = min(frost, 1.0);
 	return mix(sk, hs, tx.a);
 }
 

@@ -23,8 +23,10 @@ var nature: NatureDesign = null       # deer paths, glades, gloom and age of the
 var _climb_on := OS.get_environment("REALM_CLIMB") != "0"      # 0: the slopes as they were, for pictures beside each other
 var moods := {}                       # ground_plants.json `moods`: the biomes where fey and stark patches may lie
 var home := {}                       # tree species of Belorgard's design -> entry ("" for any other); empty without fine flora
+var _open: Array = []                 # [x, z, metres]: the farm and its pens, which that forest leaves open
+var _woods := 0.0                     # how close the forest comes to Belorgard's fields (HomeLand.wear)
 var _home_as := {}                    # what stands in Belorgard where another climate lies on it: temperate kind -> kinds (data `home_as`)
-var _snow := PackedVector2Array()     # per biome: its snow line and how soft it is (biome_looks.json); INF: no snow
+var _snow: Array[PackedFloat64Array] = []      # per biome: its snow (RegionBiomeLook.snow_of)
 var _snow_from := INF                 # no snow lies lower than this
 var _snow_as := {}                    # what stands in a kind's place where the ground is snow (data `snow_as`); a kind that stays is not in it
 var names: Array = []                # every variant the region's biomes name (built by BiomeFloraSet)
@@ -68,6 +70,8 @@ func _init(p_design: RegionDesign, p_data: Dictionary, p_seed := 0, home_land :=
 			for key2 in ["trees", "under", "rocks", "waterside", "shore"]:
 				for v0: String in (he[key2] as Array)[0]:
 					seen[v0] = true
+		_woods = float(preload("res://world/region/home_land.gd").wear(home_land).get("woods", 0.0))
+		_open = preload("res://world/region/home_land.gd").wear(home_land).get("woods_open", [])
 		_home_as = (data.get("home_as", {}) as Dictionary).get(home_land, {})
 		for from: String in _home_as:
 			for to: String in _home_as[from]:
@@ -126,11 +130,13 @@ const LEAFY := ["round", "birch", "weeping", "twisted", "bearded", "flat_crown",
 func _read_snow(ids: Array, seen: Dictionary) -> void:
 	var raw: Variant = ThemeData.load_json("lands/biome_looks.json")
 	var looks: Dictionary = (raw as Dictionary).get("biomes", {}) if raw is Dictionary else {}
+	var mean_c := float((design.plan.get("knobs", {}) as Dictionary).get("climate_c", 9.0)) if is_instance_valid(design) else 9.0
 	for id: Variant in ids:
 		var sn: Dictionary = (looks.get(String(id), {}) as Dictionary).get("snow", {})
-		var line := Vector2(float(sn.get("line_y", INF)), maxf(float(sn.get("soft_m", 1.0)), 0.5)) if not sn.is_empty() else Vector2(INF, 1.0)
-		_snow.append(line)
-		_snow_from = minf(_snow_from, line.x - line.y * 1.5)
+		var worn := design.home_land != "" and String(id) == design.home_land
+		var fall := RegionBiomeLook.snow_of(sn, worn, mean_c, worn and bool(preload("res://world/region/home_land.gd").wear(design.home_land).get("winter", false)))
+		_snow.append(fall)
+		_snow_from = minf(_snow_from, RegionBiomeLook.lowest_snow(fall))
 	if _snow_from == INF:
 		return
 	var table: Dictionary = data.get("snow_as", {})
@@ -154,14 +160,11 @@ func snow_share(x: float, z: float, y: float) -> float:
 	if y < _snow_from:
 		return 0.0
 	var w := design.biome_weights(x, z)
-	var sn := ValleyLandscapeBuilder._vnoise(x / 7.0, z / 7.0, 919)
 	var tot := 0.0
 	var out := 0.0
 	for i in w.size():
 		tot += w[i]
-		var line := _snow[i]
-		if line.x < INF:
-			out += w[i] * smoothstep(line.x - line.y, line.x + line.y, y + (sn - 0.5) * line.y)
+		out += w[i] * RegionBiomeLook.snow_covers(_snow[i], x, y, z)
 	return out / maxf(tot, 0.0001)
 
 
@@ -321,6 +324,14 @@ func choose_home(x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, ro
 	var e: Variant = home.get(String(b["tree_species"]), home.get("", null))
 	if not (e is Dictionary):
 		return []
+	if _woods > 0.0 and road > 3.5 and float(b.get("reed_weight", 0.0)) <= 0.5:
+		# An old forest: it stands to the edge of the fields, open only about the village and in a few glades.
+		var glade := ValleyLandscapeBuilder._vnoise(x * 0.021 + 31.0, z * 0.021 - 17.0, s + 233)
+		var near := smoothstep(52.0, 84.0, Vector2(x, z).length()) * smoothstep(0.30, 0.42, glade) * smoothstep(3.5, 9.0, road)
+		for o: Array in _open:
+			near *= smoothstep(float(o[2]), float(o[2]) + 8.0, Vector2(x - float(o[0]), z - float(o[1])).length())
+		b = b.duplicate()
+		b["forest_weight"] = maxf(float(b["forest_weight"]), _woods * near)
 	var got := _choose_of(e, 61, "home", x, z, gi, gj, s, b, road, clump, copse)
 	if not _home_as.is_empty() and got.size() > 1:
 		got.append(got[0])                               # the scatter asks the temperate kind how steep it may stand,
@@ -336,11 +347,19 @@ func choose_home(x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, ro
 ## The kind another climate has where the temperate one has `v`: the same place, no draw changed. "" leaves the place open, a
 ## name with a dot before it is a low plant where a tree stood. The first of a list is what stands beside a road: never the thickest.
 func _of_climate(v: String, tree: bool, gi: int, gj: int, s: int, road: float) -> String:
-	if v == "" or v == "reed_clump" or v == "deadfall":
+	if v == "" or (v == "reed_clump" and not _home_as.has(v)) or v == "deadfall":
 		return v
 	var to: Array = _home_as.get(v, _home_as["*tree" if tree else ("*rock" if v.contains("rocks") or v.contains("stones") else "*under")])
 	var got := String(to[mini(int(_h2(gi, gj, s + 521) * float(to.size())), to.size() - 1)])
 	return String(to[0]) if (not tree and climb(v) > 0.0 and climb(got) == 0.0) or (tree and road < 4.0 and got.ends_with("_old")) else got          # no thorns where feet climb
+
+
+## The tree a townsman plants in this climate where the temperate town has `v`: always one that stands, never thicket or gap.
+func town_tree(v: String) -> String:
+	if _home_as.is_empty():
+		return v
+	var to: Array = _home_as.get(v, _home_as["*tree"])
+	return v if String(to[0]) == "" or String(to[0]).begins_with(".") else String(to[0])
 
 
 func _choose_of(e: Dictionary, bi: int, bid: String, x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, road: float, clump: float, copse: float) -> Array:
