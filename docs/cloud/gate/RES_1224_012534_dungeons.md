@@ -1,10 +1,11 @@
-# Result 1224_012534_dungeons (part, 1 to come, 01:41 UTC, by GT8)
+# Result 1224_012534_dungeons (final, 01:44 UTC, by GT8)
 - branch: claude/prod-ladders@4d40e5dd; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | lambda_lint | 0 | 7 | 0 | 0 |
 | op_lint | 0 | 157 | 0 | 0 |
+| test_barrow_keeps_him | 0 | 606 | 0 | 1 |
 | test_barrow_mouth | 0 | 221 | 0 | 1 |
 | test_ladder_in_play | 0 | 122 | 0 | 1 |
 | test_saddle_fight | 0 | 28 | 0 | 0 |
@@ -22,6 +23,11 @@
 **op_lint** (rc=0, 157 s)
 ```
 78 passed in 43.77s
+```
+
+**test_barrow_keeps_him** (rc=0, 606 s)
+```
+SUMMARY: 4/4 PASS, 0 FAIL
 ```
 
 **test_barrow_mouth** (rc=0, 221 s)
