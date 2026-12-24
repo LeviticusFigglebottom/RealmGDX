@@ -26,7 +26,7 @@ was tuned is in `data/magic/walked.json`.
 
 | Number | Before | After | Why |
 | --- | --- | --- | --- |
-| `will` (new): a shape's price x the school's | by the matter it moves: bolt 2-9, fan 4-28, line 14-25, wall 3-32 | touch 6, bolt 12, fan 15, line 15, sigil 12, wall 14, mantle 14; heat 1, cold 0.8, charge 1.1, water 0.5, earth 1.1, rot 0.9, sanctity 1.6 | findings 1, 2, 5. A foe's bolt costs him 10 to 12: the same rules now |
+| `will` (new): a shape's price x the school's | by the matter it moves: bolt 2-9, fan 4-28, line 14-25, wall 3-32 | touch 7, bolt 13, fan 16, line 16, sigil 12, wall 14, mantle 14; heat 1, cold 0.8, charge 1.1, water 0.5, earth 1.1, rot 0.9, sanctity 1.6 | findings 1, 2, 5. A foe's bolt costs him 10 to 12: the same rules now |
 | `bodies.known_bolt` (new) | damage x1, poise 22, breaks a guard | damage x0.75, poise 14, a shield stops it | finding 3 |
 | cold `hurt` | 0.6 | 0.95 | finding 4 |
 | burning `raw` | 3 each half second | 2 | half of what Flame did to a man was the burning |
@@ -209,3 +209,15 @@ As it was at hour 3 (26 and 17): the ground, the weather and the foes' new water
 of eight. A single fight of three at once spreads by 20 blood, so the gate meets three and the day five times; its limits
 (12 blood apart, the day cheaper for the fighter) are the old ones. The gap of 10 is mostly the bones: a blade on the dead loses 58 to 73,
 a mace 28, a spell nothing.
+
+## A day of fights, set right on 24 December, evening
+
+On next6 0515da930 a day of three fights had come to cost both sides the same (hour 3, eight seeds a build), which is not what a day is for:
+
+| a day, blood lost | sword | axe | mace | fighters | Flame | Storm | casters |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| touch 6, bolt 12, fan and line 15 | 27 | 54 | 47 | **43** | 37 | 48 | **43** |
+| **touch 7, bolt 13, fan and line 16 (now)** | | | | 43 | 38 | 57 | **48** |
+| touch 7, bolt 14, fan and line 17 | | | | 43 | 64 | 59 | 62 |
+
+One Will more a bolt is felt at the third fight, two are too many. The touch follows so that mending stays no cheaper than a bolt (BL7). Storm lost one day of eight.
