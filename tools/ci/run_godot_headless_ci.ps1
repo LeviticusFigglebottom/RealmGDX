@@ -686,6 +686,7 @@ $godotSuites = @(
     @{ Name = "test_days_pass"; Script = "res://tests/war/test_days_pass.gd" },
     # Cloud U, the open country: the Chronicle's parties on its roads, the places war makes, and both met by keys (REALM_REGION=1 by the test).
     @{ Name = "test_road_routes"; Script = "res://tests/roadlife/test_road_routes.gd" },
+    @{ Name = "test_country_rumours"; Script = "res://tests/rumours/test_country_rumours.gd" },
     @{ Name = "test_country_parties"; Script = "res://tests/roadlife/test_country_parties.gd" },
     @{ Name = "test_war_places"; Script = "res://tests/war/test_war_places.gd" },
     @{ Name = "test_country_war"; Script = "res://tests/war/test_country_war.gd" },
