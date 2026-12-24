@@ -1,0 +1,1 @@
+# Result 1224_233500_switch-first-a_gt3 (taken by GT3, 23:27 UTC: test_camp_e2e test_camp_mod_e2e test_config_menu_offer test_pack_dungeon_e2e test_world_days_follow test_controls_remap_journey test_text_fit_inn_talk test_pad_first_hour test_ws8b_barrow_save test_site_kept test_valley_site_draw test_valley_spell_barrow test_valley_mounts)
