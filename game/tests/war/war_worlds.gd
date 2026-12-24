@@ -305,3 +305,18 @@ static func field_of_others(first := 2) -> int:
 ## The realm of town `t` is at peace, and so is every realm: no drum can call a company from there.
 static func all_quiet(ch: Object, t: Dictionary) -> bool:
 	return int(t.get("owner", 0)) != 0 and (ch.call(&"get_realms") as Array).all(func(q: Dictionary) -> bool: return not bool(q.get("alive", false)) or int(q.get("wars", 0)) == 0)
+
+
+## Somebody means to have his crown, and somebody would tell him of it: the same plot stands for `days` days, and on each of them there is
+## one who would warn him (a plotter alone, whom nobody knows of, warns no ruler). Spends `ch`.
+static func warned(ch: Object, r: Dictionary, days := 9) -> bool:
+	var plot := 0
+	for d in days:
+		var st: Dictionary = ch.call(&"plot_state", int(r.ruler))
+		if not bool(st.get("is_ruler", false)) or int(st.get("plot", 0)) == 0 or plot != 0 and int(st.plot) != plot:
+			return false
+		plot = int(st.plot)
+		if PlotThread.warner(ch.call(&"plot_people", int(r.ruler)), ch.call(&"plot_targets", int(r.ruler), 4, 0)).is_empty():
+			return false
+		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 1440)
+	return true
