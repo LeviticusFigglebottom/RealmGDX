@@ -4,14 +4,18 @@ extends SceneTree
 ## where the renderer puts them, and looked at from eight sides and from above and below: from the chest beside the shoulder to a
 ## hand's breadth down the arm, along its middle and along both its flanks, every look must meet the figure.
 ## Every way of holding things, in the stance, the walk, the guard, each part of each blow, the draw and the cast, aimed up,
-## level and down; in cloth, mail and plate, slight and stout, both sexes.
-##   godot --headless --path game --script res://rig/tests/test_shoulder_closed.gd [-- who=shirt,plate kit=recurve_bow plant=1 verbose=1]
-## `plant=1`: the arm as it was, one stiff piece hung on its own bone. Must fail.
+## level and down; in cloth, mail and plate, slight and stout, both sexes, the hero, his followers and his foes.
+## And the strap a slung shield hangs by lies on what he wears, all the way round (it stood off the shoulder with one edge).
+##   godot --headless --path game --script res://rig/tests/test_shoulder_closed.gd [-- all=1 who=shirt,plate kit=recurve_bow plant=1 verbose=1]
+## Everybody comes up with four ways of holding things and every one of these with two people or more; `all=1`: everybody with all.
+## `plant=1`: the arm as it was, one stiff piece hung on its own bone, and the strap a finger's length off. Must fail.
 
 const Sheet := preload("res://tools/motion/stand_sheet.gd")
 const DT := 1.0 / 60.0
 const KITS := ["arming_sword+heater_shield", "arming_sword", "rondel_dagger", "flanged_mace", "battle_axe", "bastard_longsword", "great_dane_axe", "ash_spear", "halberd", "recurve_bow", "crossbow", "spell_staff", "", "+kite_shield"]
-const WHO := ["shirt", "traveller", "woman", "heavy", "small", "plate", "mage", "gown"]
+const WHO := ["shirt", "traveller", "woman", "heavy", "small", "plate", "mage", "gown", "guard", "bandit", "owner"]
+const OTHERS := {"guard": {role = "guard", look = {}}, "bandit": {role = "bandit", look = {"sex": "m", "gear_kit": "bandit"}}}
+const STRAP_OFF := 0.02           # m the strap may bridge a hollow of him; at its edges on the shoulder it has none to bridge
 const DIRS: Array[StringName] = [&"right", &"left", &"overhead", &"thrust"]
 const LOOKS := 8
 const RINGS: Array[float] = [0.05, 0.08, 0.11, 0.14]      # m down the arm: so far it must be joined on without a hole
@@ -33,19 +37,26 @@ func _initialize() -> void:
 func _run() -> void:
 	var only := ",".join(WHO)
 	var kits := PackedStringArray(KITS)
+	var all := false
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("who="):
 			only = arg.trim_prefix("who=")
 		elif arg.begins_with("kit="):
 			kits = arg.trim_prefix("kit=").split(",")
+			all = true
+		all = all or arg == "all=1"
 		_plant = _plant or arg == "plant=1"
 		_loud = _loud or arg == "verbose=1"
 	FigureModel.enabled = true
 	VoxelRig.by_hand = true
 	VoxelRig.use_bones = false
-	for who: String in only.split(","):
-		for kit: String in kits:
-			await _one(who, kit)
+	var people := only.split(",")
+	for w in people.size():
+		for k in kits.size():
+			if all or posmod(k - w * 3, 4) == 0:
+				await _one(people[w], kits[k])
+		await _any_way(people[w])
+		await _strap(people[w])
 	print("SHOULDER CLOSED: %d looks at a shoulder, %d with air in them%s" % [_n, _bad, " (planted)" if _plant else ""])
 	for k: String in _worst:
 		print("  worst, ", k, ": ", _worst[k])
@@ -53,12 +64,7 @@ func _run() -> void:
 
 
 func _one(who: String, kit: String) -> void:
-	var w: Dictionary = (Sheet.PEOPLE[who] as Dictionary).duplicate()
-	w.arch = kit.get_slice("+", 0)
-	w.shield = kit.get_slice("+", 1) if kit.contains("+") else ""
-	var a := Sheet.dressed(root, w)
-	await process_frame
-	await process_frame
+	var a := await _person(who, kit)
 	var name := "%s, %s" % [who, kit if kit != "" else "bare hands"]
 	if a.rig.figure == null:
 		_bad += 1
@@ -119,6 +125,117 @@ func _one(who: String, kit: String) -> void:
 	await process_frame
 
 
+func _person(who: String, kit: String) -> RigActor:
+	var w: Dictionary = (Sheet.PEOPLE[who if Sheet.PEOPLE.has(who) else "healer"] as Dictionary).duplicate()
+	w.merge(OTHERS.get(who, {}), true)
+	w.arch = kit.get_slice("+", 0)
+	w.shield = kit.get_slice("+", 1) if kit.contains("+") else ""
+	var a := Sheet.dressed(root, w)
+	for i in 900:                     # (others than the hero are made in the background)
+		await process_frame
+		if i > 1 and a.rig.figure != null and a.rig._full:
+			break
+	return a
+
+
+## The arms put by hand wherever an arm goes, both at once: from hanging to straight up over the head, across the chest, out to
+## the side and behind, turned about themselves, the shoulder drawn forward or up as far as a reach does it. So no new pose or
+## weapon opens what the poses above happen not to show.
+func _any_way(who: String) -> void:
+	var a := await _person(who, "")
+	if a.rig.figure == null:
+		return
+	_go(a, 60)
+	a.rig.sync_skin(0.0)
+	var skin := _skin_of(a.rig)
+	var n := 0
+	for up: float in [-80.0, -40.0, 0.0, 40.0, 75.0]:
+		for round_: float in [-30.0, 0.0, 45.0, 90.0, 130.0]:          # from the front: across the chest, ahead, out, to the back
+			var push: Vector3 = [Vector3.ZERO, Vector3(0, 0.01, 0.07), Vector3(-0.03, 0.05, 0.03)][n % 3]
+			for side in 2:
+				var out := -1.0 if side == 0 else 1.0
+				var y := deg_to_rad(up)
+				var x := deg_to_rad(round_)
+				var way := Vector3(out * sin(x) * cos(y), sin(y), cos(x) * cos(y))
+				var b: StringName = [&"upper_arm_r", &"upper_arm_l"][side]
+				var bone := a.rig.bones[b] as Node3D
+				bone.basis = Basis(Quaternion(Vector3.DOWN, way)) * Basis(Vector3.UP, n * 1.3)
+				bone.position = (a.rig.rest[b] as Vector3) + push * Vector3(-out, 1, 1)
+			_look(a, skin, "%s, arms put by hand" % who, "up %d, round %d" % [int(up), int(round_)])
+			n += 1
+	a.queue_free()
+	await process_frame
+
+
+## He has slung his shield: from every bit of the strap straight in there is cloth close under it, and none over it.
+func _strap(who: String) -> void:
+	var a := await _person(who, "arming_sword+kite_shield")
+	if a.rig.figure == null:
+		return
+	a.anim.ready = false
+	a.rig.stowed = true
+	a.anim.stowed = true
+	var s: MeshInstance3D = null
+	for i in 600:
+		_go(a, 1)
+		await process_frame
+		s = (a.rig.bones[&"torso"] as Node3D).get_node_or_null("SlingStrap") as MeshInstance3D
+		if s != null and a.rig._strap_job == null and i > 90:
+			break
+	_n += 1
+	if s == null or not s.visible or s.mesh == null or s.mesh.get_surface_count() == 0:
+		_bad += 1
+		print("  [FAIL] %s: his slung shield hangs by no strap" % who)
+		a.queue_free()
+		return
+	a.rig.sync_skin(0.0)
+	var skin := _skin_of(a.rig, false)
+	var body := TriangleMesh.new()
+	body.create_from_faces(_drawn(a, skin))
+	var at: Transform3D = a.rig._put[1]
+	var f := s.mesh.get_faces()
+	var heart := Vector3.ZERO
+	for v in f:
+		heart += at * v / f.size()
+	var worst := 0.0
+	var where := Vector3.ZERO
+	var over := 0
+	var deep := 0.0
+	var bits := 0
+	for i in range(0, f.size(), 3):
+		var c := at * ((f[i] + f[i + 1] + f[i + 2]) / 3.0)
+		var n := (at.basis * (f[i + 1] - f[i]).cross(f[i + 2] - f[i])).normalized()
+		if n.dot(c - heart) < 0.0:
+			n = -n
+		if n.dot((c - heart).normalized()) < 0.7:
+			continue                                      # an edge or an end of it, not its face
+		c += n * (0.06 if _plant else 0.0)
+		bits += 1
+		var lid := body.intersect_segment(c + n * 0.03, c + n * 0.002)
+		if not lid.is_empty():
+			over += 1
+			deep = maxf(deep, ((lid.position as Vector3) - c).length())
+			if _loud:
+				print("    under: ", at.affine_inverse() * c, " ", snappedf(((lid.position as Vector3) - c).length(), 0.0001))
+		# how near the cloth is: straight in and slanting in all round (over an edge of the cloth, straight in is past it)
+		var off := 0.2
+		var side := n.cross(Vector3.UP if absf(n.y) < 0.9 else Vector3.RIGHT).normalized()
+		for k in 17:
+			var way := -n if k == 0 else (-n + side.rotated(n, TAU * k / 8.0) * (0.6 if k > 8 else 1.6)).normalized()
+			var hit := body.intersect_segment(c, c + way * off)
+			if not hit.is_empty():
+				off = (c - (hit.position as Vector3)).length()
+		if off > worst:
+			worst = off
+			where = at.affine_inverse() * c
+	_worst[who + ", strap"] = [snappedf(worst, 0.001), "%d bits, %d under the cloth, %.1f mm" % [bits, over, deep * 1000.0], where]
+	if worst > STRAP_OFF + 0.0125 or over > 0:
+		_bad += 1
+		print("  [FAIL] %s, strap: %.1f cm off him at %s, %d of %d bits under the cloth" % [who, worst * 100.0, where, over, bits])
+	a.queue_free()
+	await process_frame
+
+
 func _go(a: RigActor, ticks: int) -> void:
 	for i in ticks:
 		a.fsm.tick(DT)
@@ -126,12 +243,15 @@ func _go(a: RigActor, ticks: int) -> void:
 
 
 ## Of the drawn skin what belongs to the trunk and the upper arms: corners, bones, weights, triangles.
-func _skin_of(rig: VoxelRig) -> Dictionary:
+func _skin_of(rig: VoxelRig, arms := true) -> Dictionary:
 	var v := PackedVector3Array()
 	var on := PackedInt32Array()
 	var wt := PackedFloat32Array()
 	var tri := PackedInt32Array()
 	var ours := {1: true, 3: true, 6: true, FigureOps.bone_index(&"cloak_low"): true, 4: true, 7: true}
+	if not arms:                       # what a strap lies on: his other arm hangs over it
+		for i: int in [3, 4, 7]:
+			ours.erase(i)
 	for sk in rig.skins:
 		var a := sk.mesh.surface_get_arrays(0)
 		var av: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
@@ -168,16 +288,22 @@ func _skin_of(rig: VoxelRig) -> Dictionary:
 	return {v = v, on = on, w = wt, tri = tri, rings = rings}
 
 
-func _look(a: RigActor, skin: Dictionary, who: String, what: String) -> void:
-	a.rig.sync_skin(0.0)
-	var put: Dictionary = a.rig._put
+var _at := PackedVector3Array()
+
+
+## The skin's triangles where they are drawn now, in the rig's space.
+func _drawn(a: RigActor, skin: Dictionary) -> PackedVector3Array:
+	var put: Dictionary = (a.rig._put as Dictionary).duplicate()
+	if _plant:
+		for i: int in [3, 6]:
+			put[i] = a.rig.drawn_bone(i)
 	var v: PackedVector3Array = skin.v
 	var on: PackedInt32Array = skin.on
 	var wt: PackedFloat32Array = skin.w
 	var at := PackedVector3Array()
 	at.resize(v.size())
 	for i in v.size():
-		if _plant or wt[i * 4] >= 0.999:
+		if wt[i * 4] >= 0.999:
 			at[i] = (put.get(on[i * 4], Transform3D.IDENTITY) as Transform3D) * v[i]
 			continue
 		var p := Vector3.ZERO
@@ -190,9 +316,16 @@ func _look(a: RigActor, skin: Dictionary, who: String, what: String) -> void:
 	faces.resize(tri.size())
 	for i in tri.size():
 		faces[i] = at[tri[i]]
+	_at = at
+	return faces
+
+
+func _look(a: RigActor, skin: Dictionary, who: String, what: String) -> void:
+	a.rig.sync_skin(0.0)
 	var mesh := TriangleMesh.new()
-	mesh.create_from_faces(faces)
-	var trunk: Transform3D = put[1]
+	mesh.create_from_faces(_drawn(a, skin))
+	var at := _at
+	var trunk: Transform3D = a.rig._put[1]
 	for side in 2:
 		var rest: Vector3 = a.rig.rest[[&"upper_arm_r", &"upper_arm_l"][side]]
 		# from the chest beside the shoulder through the middle of the arm's skin, a ring of it after the other

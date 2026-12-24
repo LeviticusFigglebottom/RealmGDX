@@ -31,7 +31,7 @@ static func parent_of(extra: StringName) -> StringName:
 		return &"hand_r"
 	if t.begins_with("hand_l"):
 		return &"hand_l"
-	if t == "cloak_low" or t == "worn_tool" or t in ["root_r", "half_r", "root_l", "half_l"]:
+	if t == "cloak_low" or t == "worn_tool":
 		return &"torso"
 	if t == "skirt" or t == "worn_hammer" or t.begins_with("panel_"):
 		return &"hips"
@@ -319,6 +319,16 @@ func hangs() -> Dictionary:
 		var b := FigureOps.bone_index(e[0])
 		var size := (scales[b] if b < scales.size() else 1.0) / 16.0
 		out[FigureOps.bone_index(with)] = {on = b, at = (ops._at(e[0], e[1]) - joints[b]) * size, tip = (ops._at(e[0], e[2]) - joints[b]) * size, free = (e[3] as Vector3).normalized(), max = deg_to_rad(float(e[4]))}
+	return out
+
+
+## The upper arms as ShoulderJoint wants them, right then left: the middle of the round head and the elbow, on their own bones
+## (metres).
+func heads() -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for up: StringName in [&"upper_arm_r", &"upper_arm_l"]:
+		for p: Vector3 in ops.heads[up]:
+			out.append((ops._at(up, p) - joints[FigureOps.bone_index(up)]) / 16.0)
 	return out
 
 

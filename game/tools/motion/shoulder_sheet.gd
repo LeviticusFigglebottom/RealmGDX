@@ -79,6 +79,8 @@ func _run() -> void:
 				rows.append(cells)
 				a.fsm.set_block(false)
 				a.fsm.release_attack()
+				a.rig.stowed = false
+				a.anim.set(&"stowed", false)
 				a.anim.aim_pitch = 0.0
 				a.anim.bow_draw_weight = 0.0
 				if a.weapon != null and a.weapon.has_method(&"set_draw_amount"):
@@ -104,6 +106,8 @@ func take(a: RigActor, pose: String) -> void:
 			await _go(a, 50)
 		"away":
 			a.anim.ready = false
+			a.rig.stowed = true
+			a.anim.set(&"stowed", true)
 			await _go(a, 150)
 		"up", "level", "down":
 			a.anim.aim_pitch = deg_to_rad({"up": 40.0, "level": 0.0, "down": -30.0}[pose])

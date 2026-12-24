@@ -48,6 +48,8 @@ func _init(ops: FigureOps, spec: Dictionary) -> void:
 	st = float(s.stout)
 	kw = (1.0 + (half - 5.5) * 0.15) * float(o.physique.get("broad", 1.0))      # (broad shoulders are the trunk's; the neck on them is the head's)
 	garb = FigureGarb.new(self)
+	for side: int in [-1, 1]:
+		o.heads[StringName("upper_arm" + ("_r" if side < 0 else "_l"))] = [Vector3(side * (half - 0.95), tt - 1.5, az * 0.4), Vector3(side * (half - 0.2), elbow, az)]
 	limb = clampf(1.0 + st * 0.09 + (half - 5.5) * 0.07, 0.8, 1.2) * (0.94 if fem else 1.0) * (0.84 if child else 1.0)
 
 
@@ -72,8 +74,12 @@ func build() -> void:
 	_hands()
 	garb.legs()
 	garb.cloth()
+	var cloaked: bool = ["cloak", "fur_cloak"].has(s.over)
+	if cloaked:
+		_armour()                    # a cloak goes over mail and plate (they were drawn across its shoulders)
 	_overs()
-	_armour()
+	if not cloaked:
+		_armour()
 	_cloak_arms()
 	garb.over()
 	if not garb.has("broad_belt"):
@@ -285,11 +291,11 @@ func trunk(grow := 0.0) -> Array:
 
 
 ## The slope from the neck into the sleeve: it ends in the very ball the upper arm turns in, so the line runs on without a
-## step and no gap opens however the arm is held. Laid out on the body itself, for trunk and arm are scaled apart.
+## step and no gap opens however the arm is held (ShoulderJoint keeps the arm in it). Laid out on the body itself, for trunk and arm are scaled apart.
 func _shoulder(side: int, mat: int, r: float, op := {}) -> void:
 	var up := StringName("upper_arm" + ("_r" if side < 0 else "_l"))
 	var a := o._at(TORSO, Vector3(side * 1.2, tt - 0.95, -0.15))
-	var b := o._at(up, Vector3(side * (half - 0.95), tt - 1.5, az * 0.4))
+	var b := o._at(up, (o.heads[up] as Array)[0])
 	var rb := r * 0.98 * o._by(up, tt - 1.5, 0.1).x
 	var body := o.physique
 	o.physique = {}
@@ -523,9 +529,13 @@ func _cloak_arms() -> void:
 		return
 	var seg := maxf(tt - 1.65 - elbow, 0.2)
 	var low := elbow + 0.5 * seg
+	# its edge falls from the front of the shoulder to the back of the arm: cut level, it was a sleeve
+	const SLANT := 0.62
+	var along := Vector3(0, cos(SLANT), -sin(SLANT))
+	var at := Vector3(0, low, az * 0.7)
 	for up: StringName in [&"upper_arm_r", &"upper_arm_l"]:
-		o.box(up, m(&"over"), Vector3(0, (tt + 1.5 + low) * 0.5, 0), Vector3(12, (tt + 1.5 - low) * 0.5, 8), 0.0, {mode = FigureOps.SHELL, thick = 0.42, pat = FigureOps.PLEATS, pf = 9.0, ps = 0.35, pd = 0.12})
-		o.box(up, m(&"over"), Vector3(0, low + 0.14, 0), Vector3(12, 0.16, 8), 0.0, {mode = FigureOps.PAINT, only = m(&"over"), shade = 0.55})
+		o.box(up, m(&"over"), at + along * 5.0, Vector3(12, 5.0, 12), 0.0, {mode = FigureOps.SHELL, thick = 0.42, rot = Vector3(-SLANT, 0, 0), pat = FigureOps.PLEATS, pf = 9.0, ps = 0.35, pd = 0.12})
+		o.box(up, m(&"over"), at + along * 0.14, Vector3(12, 0.16, 12), 0.0, {mode = FigureOps.PAINT, only = m(&"over"), shade = 0.55, rot = Vector3(-SLANT, 0, 0)})
 
 
 func _panel(mat: int, x0: float, x1: float, y0: float, y1: float, back: bool, thick := 0.24, opt := {}) -> void:
@@ -575,7 +585,7 @@ func _overs() -> void:
 			# collar and a board (the owner, 23 December)
 			for side: int in [-1, 1]:
 				o.box(TORSO, g, Vector3(side * 7.07, tt - 1.7, 5.15), Vector3(5.0, 5.0, 6.0), 0.0, {mode = FigureOps.SHELL, thick = 0.34, rot = Vector3(0, 0, PI / 4.0), pat = FigureOps.PLEATS, pf = 10.0, ps = 0.25})
-			_over_nape(g, {only = m(&"tunic")} if has(&"tunic") else {})
+			_over_nape(g, {only = m(&"tunic")} if has(&"tunic") and not bool(piece("mail_collar", false)) else {})
 			if str(s.over) == "fur_cloak":
 				o.loft(TORSO, m(&"fur"), 0, 3, [[tt - 1.5, 0, -0.25, half - 0.4, 2.75], [tt - 0.5, 0, -0.25, 3.5, 2.5], [tt + 0.75, 0, -0.25, neck() + 0.6, neck() + 0.55]], {pat = FigureOps.FUR, pf = 1.3, ps = 0.8, pd = 0.22})
 				if str(s.collar) == "open":
@@ -695,6 +705,8 @@ func _over_nape(mat: int, op: Dictionary) -> void:
 
 func _armour() -> void:
 	var r := limb
+	# a cloak hangs over mail and jerkin: they are worn in front of its edges only (they were drawn on its back)
+	var front := 8.4 if ["cloak", "fur_cloak"].has(s.over) else 0.0
 	if piece("mail_collar", false):
 		o.loft(TORSO, m(&"mail"), 0, 3, [[tt - 1.6, 0, -0.1, half - 1.1, 2.5], [tt - 0.5, 0, -0.2, 2.8, 1.9], [tt + 0.05, 0, -0.2, neck() + (0.28 if s.get("extras", {}).is_empty() else 0.6), neck() + 0.26]], {mode = FigureOps.SHELL, thick = 0.26, pat = FigureOps.MAIL, pf = 4.0, ps = 0.6})
 		_over_nape(m(&"mail"), {pat = FigureOps.MAIL, pf = 4.0, ps = 0.6})
@@ -702,12 +714,12 @@ func _armour() -> void:
 	if piece("mail_shirt", false):
 		for bone: StringName in [TORSO, HIPS]:
 			for side: int in [-1, 1]:
-				o.box(bone, m(&"mail"), Vector3(side * 6.1, (tt + ty) * 0.5 - 1.55, 0), Vector3(3.2, (tt - ty) * 0.5 + 1.5, 9.0), 0.0, {mode = FigureOps.SHELL, thick = 0.26, pat = FigureOps.MAIL, pf = 4.0, ps = 0.6})
+				o.box(bone, m(&"mail"), Vector3(side * 6.1, (tt + ty) * 0.5 - 1.55, front), Vector3(3.2, (tt - ty) * 0.5 + 1.5, 9.0), 0.0, {mode = FigureOps.SHELL, thick = 0.26, pat = FigureOps.MAIL, pf = 4.0, ps = 0.6})
 	var jerkin: int = piece("jerkin", -1)
 	if jerkin >= 0:
 		var lacing: bool = piece("laced", true)
 		for bone: StringName in [TORSO, HIPS]:
-			o.box(bone, jerkin, Vector3(0, (tt + ty) * 0.5 - 0.6, 0), Vector3(half - 1.15, (tt - ty) * 0.5 - 0.1, 9.0), 0.0, {mode = FigureOps.SHELL, thick = 0.28})
+			o.box(bone, jerkin, Vector3(0, (tt + ty) * 0.5 - 0.6, front), Vector3(half - 1.15, (tt - ty) * 0.5 - 0.1, 9.0), 0.0, {mode = FigureOps.SHELL, thick = 0.28})
 		# bound edges and a seam down each side
 		o.box(TORSO, -1, Vector3(0, tt - 0.95, 0), Vector3(half - 1.15, 0.25, 9.0), 0.0, {mode = FigureOps.PAINT, only = jerkin, shade = -0.8})
 		for side: int in [-1, 1]:

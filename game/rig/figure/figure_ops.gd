@@ -26,7 +26,6 @@ const EXTRA: Array[StringName] = [
 	&"panel_0a", &"panel_1a", &"panel_2a", &"panel_3a", &"panel_4a", &"panel_5a", &"panel_6a", &"panel_7a",      # and what it hangs on (FigureCloth)
 	&"panel_0b", &"panel_1b", &"panel_2b", &"panel_3b", &"panel_4b", &"panel_5b", &"panel_6b", &"panel_7b",
 	&"worn_tool", &"worn_hammer",                                        # on the back, at the belt: gone while the hand has the tool (VoxelRig._worn_step)
-	&"root_r", &"half_r", &"root_l", &"half_l",                          # the upper arm where it leaves the trunk, and half way (FigureModel._rooted, ShoulderJoint)
 ]
 const FACE_BONES := 12             # the first of them
 const CELL := 0.25                 # one face cell: 1/64 m
@@ -36,6 +35,7 @@ static var _bone_index := _bones()      # made with the script, before any worke
 var list := PackedFloat32Array()
 var far := PackedFloat32Array()    # more of it for the far meshes only: the face, painted on (FaceMesh draws the near one)
 var cloth: Array = []              # the skirts' measures on the board (FigureBody.skirt): waist, knee and hem heights, [half width, depth] at the three, a leg's radius
+var heads := {}                    # upper arm -> [the middle of its round head, its elbow], on the board (FigureBody, ShoulderJoint)
 var hangs := {}                    # swaying bone -> [its parent, where it hangs from, where it ends, which way it is free (the other is the body), degrees]
 var sways: Array = []              # corners shared with a second bone: [bone, second, material, axis, from, to, most, lo, hi, fade], on the board
 var _colors := PackedColorArray()
