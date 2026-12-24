@@ -14,6 +14,7 @@ const _KeyCap := preload("res://ui/kit/ui_keycap.gd")
 const PROVIDER := "magic"
 const SEEN_M := 5.0
 
+var place_magic := PlaceMagic.new()   # the places of magic among the 88 and the marks they leave
 var last_line := ""                # tests: the last thing said to the player
 var last_law: Dictionary = {}      # tests: what the law made of the last spell cast here (MagicLaw.on_cast)
 var _card: InteractionCardPresenter = null
@@ -141,6 +142,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	if _blade_t <= 0.0:
 		_blade_t = SpellBinding.mind(lv)
 	BodyMarks.of(lv).tick(lv, dt)
+	place_magic.tick(lv, dt)
 	if String(lv.call(&"_active_archetype")) == "spell_staff":
 		var c := craft(lv)
 		if c != null:
@@ -218,6 +220,8 @@ static func shrine_choices(lv: Node) -> Array:
 static func keep_vigil(lv: Node, choice_id: String) -> Dictionary:
 	var c := craft(lv)
 	var id := choice_id.trim_prefix(VIGIL)
+	if id == PlaceMagic.ACT + "wash":
+		return PlaceMagic.wash(lv)
 	var r := c.learn(int(lv.get(&"local_slot")), "schools", id, "shrine")
 	if bool(r["ok"]):
 		ValleyLawLife.pass_minutes(lv, int(r["minutes"]))

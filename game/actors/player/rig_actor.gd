@@ -16,6 +16,8 @@ extends CharacterBody3D
 signal hit_taken(info: Dictionary)
 signal hit_dealt(info: Dictionary)
 signal died
+## Asked before a player goes down: (info) -> bool; true: he does not (it has set his health itself). cloud SK, PlaceMagic.
+var spared := Callable()
 signal downed(info: Dictionary)          # 0 hp without dying; info.preview = DefeatRules.preview() for players
 signal noise(kind: StringName, at: Vector3)
 signal executed(cmd: GameCommand)
@@ -2118,6 +2120,8 @@ func _zone_effects(info: Dictionary, dmg: float) -> void:
 ## 0 hp: a player is downed (unless combat.permadeath), an NPC dies only on a lethal killing blow
 ## (defeat.json), otherwise it is knocked out. Emits the Deeds the sim needs for the defeat situation.
 func _fall(info: Dictionary, push: Vector3, flags: int) -> StringName:
+	if spared.is_valid() and is_player() and bool(spared.call(info)):
+		return &"hit"
 	var overkill := maxf(0.0, -vitals.hp)
 	var attacker: RigActor = info.get("attacker")
 	var agent := attacker.actor_id if attacker else 0

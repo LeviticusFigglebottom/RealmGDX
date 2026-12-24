@@ -1798,6 +1798,7 @@ func _spawn_local_player() -> void:
 	_staff_blow_id = -1
 	_cast_press_id = -1
 	player_actor.slot = local_slot
+	player_actor.spared = PlaceMagic.spare.bind(weakref(self))
 	_downed_t = -1.0                # a new body stands: a fall before the load is not this one's
 	world.add_player_body(player_actor)
 	player_actor.downed.connect(func(info: Dictionary) -> void: _down_info = info)   # cloud T config: who downed him
@@ -5613,6 +5614,7 @@ func _show_combat_sides(rows: Array, ranged: bool) -> void:
 func _on_combat_hit(hit_info: Dictionary) -> void:
 	last_combat_hit = hit_info.duplicate(true)
 	BodyMarks.on_blow(self, hit_info)
+	PlaceMagic.on_hit(self, hit_info)
 	# cloud SK magic: the second and later bodies of one spell do not wear the staff again, and what burns on in a
 	# body is no blow of the hero's: no wear, no freeze, no kick (a death by it is still his).
 	var sk_src := String(hit_info.get("source", "melee"))

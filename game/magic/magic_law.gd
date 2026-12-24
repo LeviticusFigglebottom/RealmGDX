@@ -196,6 +196,9 @@ static func _seen(lv: Node, c: SpellCraft, slot: int, recipe: Dictionary, pos: V
 	if wit.is_empty():
 		return
 	out["witnesses"] = wit
+	if PlaceMagic.unseen(lv, c, slot):           # what the fairy ring left him: they saw it, nobody can name him
+		_say(lv, PlaceMagic.word("said", "unseen"))
+		return
 	var near := _nearest(obs, wit, pos)
 	var who := String(dl.store.call(&"first_name", int(near[0]["id"])))
 	if crime == "unlicensed" and not c.warned(slot):

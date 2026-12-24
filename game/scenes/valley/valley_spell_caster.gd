@@ -304,9 +304,9 @@ func element_of(player_slot: int) -> String:
 ## (120 > 50)", "op paint not available yet (p2)"); the toast says what it means in the world.
 static func refusal_line(why: String) -> String:
 	var w := why.strip_edges().to_lower()
-	if w == "rot_today":                       # cloud SK magic: the theme's words (magic/walked.json)
+	if w in ["rot_today", "bowl"]:              # cloud SK magic: the theme's words (magic/walked.json)
 		var d: Variant = DataPacks.theme_json("magic/walked.json")
-		return String(((d as Dictionary).get("refuse", {}) as Dictionary).get("cast_rot_today", "")) if d is Dictionary else ""
+		return String(((d as Dictionary).get("refuse", {}) as Dictionary).get("cast_" + w, "")) if d is Dictionary else ""
 	if w.begins_with(NO_MAGIC):
 		return "Nothing answers: there is no magic in this world."
 	if w.begins_with("not enough will"):
@@ -780,7 +780,21 @@ func _hand_refuses(player_slot: int, school: String) -> String:
 	var s: Object = _session_w.get_ref()
 	var gs := s.get(&"game_session") as GameSession if s != null else null
 	var c := gs.get_subsystem(SpellCraft.SUB_NAME) as SpellCraft if gs != null else null   # (only looked at: a rig without it has no such rule)
+	if c != null and c.has_mark(player_slot, "bowl"):
+		return "bowl"                          # what the altar drank from is not heard (PlaceMagic)
 	return "rot_today" if c != null and c.rot_today(player_slot) else ""
+
+
+## cloud SK magic: the standing stone's keeping fills an empty hand once a day (PlaceMagic). `pay`: it does so now.
+func _stone_pays(player_slot: int, w: Dictionary, pay: bool) -> bool:
+	var s: Object = _session_w.get_ref() if _session_w != null else null
+	var gs := s.get(&"game_session") as GameSession if s != null else null
+	var c := gs.get_subsystem(SpellCraft.SUB_NAME) as SpellCraft if gs != null and player_slot >= 0 else null
+	if not PlaceMagic.stone_pays(c, player_slot, pay):
+		return false
+	if pay:
+		w.cur = float(w.max)
+	return true
 
 
 ## cloud SK magic: sanctity's price: no Will comes back to this caster for `seconds`, whatever he casts meanwhile.
@@ -801,6 +815,8 @@ func _charge_will_cost(actor_id: int, base_cost: float, substance := "") -> Dict
 	var ps := _slot_of_actor(actor_id)
 	cost *= sk_school_fx(b, ps, substance, ".will_cost_mult", 1.0)
 	var room := maxf(0.0, float(w.cur) + sk_debt_floor(b, ps, substance) * float(w.max))
+	if cost > room and _stone_pays(ps, w, true):
+		room = maxf(cost, float(w.cur))
 	if cost > room:
 		if not sk_blood(ps, substance, cost - room, true):
 			return {why = "not enough will", cost = cost, over = 0.0}
@@ -864,7 +880,7 @@ func will_short(player_slot: int) -> bool:
 	var sub := String(row.get("substance", ""))
 	cost *= sk_school_fx(b, player_slot, sub, ".will_cost_mult", 1.0)
 	var short := cost - maxf(0.0, float(w.cur) + sk_debt_floor(b, player_slot, sub) * float(w.max))
-	return short > 0.0 and not sk_blood(player_slot, sub, short, false)
+	return short > 0.0 and not _stone_pays(player_slot, w, false) and not sk_blood(player_slot, sub, short, false)
 
 
 ## cloud SK magic: what a row costs in the valley: the walked price of its school and shape (SpellCraft.will_cost), else the
@@ -886,6 +902,8 @@ func charge_will(actor_id: int, spell_id: String) -> Dictionary:
 	var sub := String(row.get("substance", ""))
 	cost *= sk_school_fx(b, ps, sub, ".will_cost_mult", 1.0) * hand_mult
 	var room := maxf(0.0, float(w.cur) + sk_debt_floor(b, ps, sub) * float(w.max))
+	if cost > room and _stone_pays(ps, w, true):
+		room = maxf(cost, float(w.cur))
 	if cost > room:
 		if not sk_blood(ps, sub, cost - room, true):
 			return {why = "not enough will", cost = cost, over = 0.0}

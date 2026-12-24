@@ -561,6 +561,7 @@ $godotSuites = @(
     @{ Name = "test_sk_lore"; Script = "res://tests/sk/test_sk_lore.gd" },
     # Cloud SK magic, core: a spell learned, written, readied and cast from New Journey by keys and cards.
     @{ Name = "test_sk_magic_core"; Script = "res://tests/sk/test_sk_magic_core.gd" },
+    @{ Name = "test_sk_places"; Script = "res://tests/sk/test_sk_places.gd" },
     # A school from a person, a book and a story's pay (spec G124).
     @{ Name = "test_sk_magic_tutor"; Script = "res://tests/sk/test_sk_magic_tutor.gd" },
     # Cloud SK: the townspeople who teach a skill and the books that do: the rules (seconds), and lived from New Journey.

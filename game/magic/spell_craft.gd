@@ -226,6 +226,8 @@ func check(slot: int, kind: String, id: String, place: String, terms: Dictionary
 		out["reason"] = String(terms["refuses"])
 	elif int(terms.get("regard", 0)) < int(r.get("regard", -1000)) and place == "tutor":
 		out["reason"] = "regard"
+	elif id == "sanctity" and has_mark(slot, "bowl"):
+		out["reason"] = "bowl"
 	elif id == "sanctity" and rot_today(slot):
 		out["reason"] = "rot_today"
 	elif int(p["level"]) < int(out["level"]):
@@ -337,6 +339,72 @@ func give_thing(slot: int, tome_id: String, place := "") -> int:
 		ctx["place"] = place
 	var it := GearMaker.make(gear.ledger.data, tome_id, ctx)
 	return int(gear.take_new(it).get("item_id", 0)) if it != null else 0
+
+
+# ------------------------------------------------------------------ the marks the places of magic leave (PlaceMagic)
+
+const MARKS := {"stone": ["day", "until", "used"], "debt": ["day"], "bowl": ["day"], "shadow": ["day"], "witch": ["day"]}
+
+func has_mark(slot: int, id: String) -> bool:
+	return _slots.has(slot) and ((_slots[slot] as Dictionary).get("marks", {}) as Dictionary).has(id)
+
+
+## The mark itself ({} when he bears none): {day, at (the place), and what is its own: until, used, jar}.
+func mark(slot: int, id: String) -> Dictionary:
+	return ((_slots[slot] as Dictionary).get("marks", {}) as Dictionary).get(id, {}) if _slots.has(slot) else {}
+
+
+func set_mark(slot: int, id: String, row_: Dictionary) -> void:
+	var st := _st(slot)
+	if not st.has("marks"):
+		st["marks"] = {}
+	(st["marks"] as Dictionary)[id] = row_
+
+
+func drop_mark(slot: int, id: String) -> void:
+	((_st(slot)).get("marks", {}) as Dictionary).erase(id)
+
+
+static func _marks_kept(src: Dictionary) -> Dictionary:
+	var out := {}
+	for id: String in MARKS:
+		if not (src.get(id) is Dictionary):
+			continue
+		var r: Dictionary = src[id]
+		var o := {}
+		for k: String in MARKS[id]:
+			if r.has(k):
+				o[k] = int(r[k])
+		for k: String in ["at", "jar"]:
+			if r.get(k) is String:
+				o[k] = String(r[k])
+		out[id] = o
+	return out
+
+
+## What he was taught, as "schools:<id>" and "forms:<id>" (not what every hand knows from the start).
+func learned(slot: int) -> Array[String]:
+	var out: Array[String] = []
+	for kind: String in KINDS:
+		for id: String in (_st(slot)[kind] as Array):
+			out.append("%s:%s" % [kind, id])
+	return out
+
+
+## One thing learned for another, at no level and no coin (the witch): the given is forgotten, and so is every written
+## spell that needs it.
+func swap(slot: int, give: String, take: String) -> void:
+	var kind := give.get_slice(":", 0)
+	var id := give.get_slice(":", 1)
+	(_st(slot)[kind] as Array).erase(id)
+	(_st(slot)[take.get_slice(":", 0)] as Array).append(take.get_slice(":", 1))
+	var br := bridge()
+	if br == null:
+		return
+	var book := br.spellbook_of(slot)
+	for i in range(book.size() - 1, -1, -1):
+		if String(book[i].get("substance" if kind == "schools" else "form", "")) == id:
+			br.forget_composed(slot, i)
 
 
 # ------------------------------------------------------------------ what a spell costs
@@ -690,6 +758,8 @@ func to_dict(slot: int = -1) -> Dictionary:
 	if int(st["owed"]) > 0 or int(st["favour_day"]) >= 0:      # only once a favour was done: older saves keep their bytes
 		out["owed"] = int(st["owed"])
 		out["favour_day"] = int(st["favour_day"])
+	if not (st.get("marks", {}) as Dictionary).is_empty():
+		out["marks"] = _marks_kept(st["marks"])
 	if not (st["pouch"] as Dictionary).is_empty():
 		out["pouch"] = (st["pouch"] as Dictionary).duplicate()
 	if not now.is_empty():
@@ -716,6 +786,8 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 		"owed": clampi(int(dd.get("owed", 0)), 0, 9), "favour_day": int(dd.get("favour_day", -1)), "pouch": {}}
 	if bool(dd.get("laid", false)):
 		st["laid"] = true
+	if dd.get("marks") is Dictionary:
+		st["marks"] = _marks_kept(dd["marks"])
 	if dd.get("pouch") is Dictionary:
 		for sc: Variant in dd["pouch"]:
 			if (pouch_rules().get("from", {}) as Dictionary).has(String(sc)) and int(dd["pouch"][sc]) > 0:
