@@ -1,6 +1,6 @@
-# Result 1224_011500_cloud-x-join4 (part, 3 to come, by GT6)
+# Result 1224_011500_cloud-x-join4 (part, 4 to come, by GT6)
 - branch: claude/cloud-x-join4 @ 41145e8b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **13 pass, 7 red, 3 to come**; SCRIPT ERROR lines: 24; leak or orphan lines: 23
+- **13 pass, 7 red, 4 to come**; SCRIPT ERROR lines: 24; leak or orphan lines: 23
 
 2 name(s) not on the branch, not run.
 
@@ -14,6 +14,8 @@ Taken by GT6, 24 December 01:14 UTC, since GT7 has more than 500 rows of next5 b
 - **Names:** test_people_save is on no commit; test_ws5b_people_save, the nearest, runs in its place. test_town_rhythm is not on this commit either.
 - **test_sk_magic_law ML5** runs on the base next6 too (row "base_next6").
   Cause: the row wants exactly one message on the screen (`toasts.size() == 1`). The licence warning came once, as it should; "Isolde of Quenunmund is asking for you: outside the Flagon." came beside it. The law itself held.
+- **Base, test_n_family_e2e:** the same reds on next6 2f63e23b, row for row, CHILD, DEATH and SAVE among them ("the last card names parent and heir" is a row of X's own, red with the rest). **Not X's; for N and Z.**
+- **Base, test_first_ten_minutes:** 10 of 10 on next6, so TM06 looks like X's; it runs once more on 41145e8b before that is said for sure (row "again").
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
