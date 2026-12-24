@@ -1,5 +1,5 @@
 # RES 1224_180801_cloud-y-join6_b_gt7
-- **in work, 1 to go**, GT7, 2026-12-24 21:59 UTC. claude/cloud-y-join7 dfbac0b5d. **Taken by GT7, 20:31 UTC: test_wild_country_places, test_n_hunt_e2e, test_n_angling_e2e, test_n_copper_ahead, test_n_fast_road_e2e, test_n_hands_e2e, test_n_home_e2e, test_n_horse_e2e, test_n_month_e2e, test_n_share_e2e, test_n_water_e2e, test_n_week_e2e.** What is not named here is not mine.
+- **in work, 1 to go**, GT7, 2026-12-24 22:01 UTC. claude/cloud-y-join7 dfbac0b5d. **Taken by GT7, 20:31 UTC: test_wild_country_places, test_n_hunt_e2e, test_n_angling_e2e, test_n_copper_ahead, test_n_fast_road_e2e, test_n_hands_e2e, test_n_home_e2e, test_n_horse_e2e, test_n_month_e2e, test_n_share_e2e, test_n_water_e2e, test_n_week_e2e.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **7 green, 5 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 11 suites.
 
@@ -10,6 +10,7 @@
 - `test_n_fast_road_e2e`: green, 8.0 GB at its height (two towns held at once): it wants the box nearly to itself.
 - `test_n_water_e2e` SADDLE is red on next6 too (0.42 m here, 0.39 m there; known since 5f029402e).
 - `test_n_week_e2e` was killed for memory after WK01 had failed (a week at the quarry: 150 -> 86); it runs again.
+- `test_n_horse_e2e` HK07, twice the same: the farrier's button is asked while the card of the plot for sale stands open.
 
 ## Red
 - `test_n_home_e2e` rc 1, 272 s, 0 SCRIPT ERROR, peak 4122 MB, 2 beside at start
