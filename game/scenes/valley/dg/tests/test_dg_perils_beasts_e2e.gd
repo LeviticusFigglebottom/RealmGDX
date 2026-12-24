@@ -11,9 +11,8 @@ extends "res://scenes/valley/dg/tests/dg_perils_base.gd"
 ## Run: godot --headless --path game --script res://scenes/valley/dg/tests/test_dg_perils_beasts_e2e.gd
 
 const DT := 0.05
-const DAYS := 220
-const SEED := 4                # beasts raid from a den on the home town's ground alone (seed 1 has none): this world's raids it six times between day 260 and 330
-const BEFORE := 170            # days let go by before the place is founded
+const DAYS := 200
+const SEED := 41               # beasts raid from a den on the home town's ground alone (seed 1 has none): this world's falls on a place there on the Chronicle's days 36215, 36275 and 36305, and the journey opens near day 36160
 
 
 func suite_name() -> String:
@@ -32,9 +31,6 @@ func undo_faults() -> void:
 
 
 func play() -> void:
-	for _i in BEFORE / 10:
-		ValleyOrientation.pass_minutes(lv, 14400)
-		await frames(2)
 	if not await found():
 		return
 	var ev := await _wait(DAYS)
@@ -58,7 +54,7 @@ func _wait(most: int) -> Dictionary:
 		await day()
 		if d % 50 == 0:
 			var p := hm.place(slot)
-			print("  day %d: %d people, safety %.2f" % [d, int(p["population"]), float(p["safety"])])
+			print("  day %d (%d): %d people, safety %.2f" % [d, int(ch.call(&"get_tick")) / 1440, int(p["population"]), float(p["safety"])])
 		for ev: Dictionary in ch.call(&"events_since", from, 0.0, false):
 			if int(ev["kind"]) == ValleyHamlet.EK_RAIDED and int(ev["place"]) == int(hm.place(slot)["id"]):
 				print("  day %d: %s, took %d" % [d, ValleyHamlet.HAZARDS[int(ev["subkind"])], int(ev["payload0"])])

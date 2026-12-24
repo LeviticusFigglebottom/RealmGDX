@@ -11,6 +11,9 @@ extends "res://scenes/valley/dg/tests/dg_alive_base.gd"
 
 const NAME := "Farhearth"
 
+const ROAD := 80.0             # metres: nobody settles more than a hundred paces from a road (the card says so)
+const SLOPE := 0.8            # metres: the country lies as nature made it, hardly anywhere level to 0.3 over a whole hamlet
+
 var hm: ValleyHamlet = null
 
 
@@ -72,9 +75,9 @@ func _spot() -> Vector2:
 		for r in range(0, 72, 4):
 			for k in (1 if r == 0 else 16):
 				var c := (at0 + Vector2.from_angle(TAU * float(k) / 16.0) * float(r)).round()
-				if ValleyLandscapeBuilder.WORLD_BOUNDS.grow(30.0).has_point(c) or not lv.world.ground_live_at(c.x, c.y):
+				if ValleyLandscapeBuilder.WORLD_BOUNDS.grow(30.0).has_point(c) or not lv.world.ground_live_at(c.x, c.y) or lv.world.road_edge_at(c.x, c.y) > ROAD:
 					continue
-				var good := HOUSES.all(func(o: Vector2) -> bool: return lv.world.ground_live_at(c.x + o.x, c.y + o.y)) and room_for_three(c)
+				var good := HOUSES.all(func(o: Vector2) -> bool: return lv.world.ground_live_at(c.x + o.x, c.y + o.y)) and room_for_three(c, SLOPE)
 				if good:
 					return c
 	return Vector2.INF
@@ -171,7 +174,7 @@ func play() -> void:
 		ok("GROUND", "there is room for three houses out in the country", false, false)
 		return
 	var road := _nearest(c, func(p: Vector2) -> bool: return lv.world.road_edge_at(p.x, p.y) < -0.8)
-	ok("GROUND", "there is room for three houses out in the country", not ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(c) and room_for_three(c), room_for_three(road), "%s; not on the road at %s" % [str(c), str(road)])
+	ok("GROUND", "there is room for three houses out in the country", not ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(c) and room_for_three(c, SLOPE), room_for_three(road, SLOPE), "%s; not on the road at %s" % [str(c), str(road)])
 	await _house(c)
 	await _refused(c)
 	if not await arrive(c + Vector2(0, 3)):
