@@ -115,12 +115,17 @@ func _open(cid: String) -> Dictionary:
 	for _try in 8:
 		await _esc()
 		var a := _life()._body_actor(v, slot, cid)
-		if a == null:
-			return {}
+		if a == null:                        # her body stands up again a moment after the hours have run
+			print("  (no body of %s yet)" % cid)
+			await _frames(30)
+			continue
 		await LJ.walk_to(self, v, a.global_position, 1.0)
 		if String(v.interact_target().get("id", "")) == "comp:card:" + cid:
 			await _key(&"interact")
-			return (v.hud_orchestrator.interaction_card as Control).get(&"_spec")
+			var card: Control = v.hud_orchestrator.interaction_card
+			if card != null and bool(card.call(&"is_open")) and _facts(card.get(&"_spec")).has("Approval"):
+				return card.get(&"_spec")
+			print("  (E at %s opened no card of theirs: %s, prompt '%s', modal %s)" % [cid, str(LJ.card_ids(v)), LJ.prompt(v), v._is_any_modal_open()])
 		await _frames(12)
 	print("  (E would use %s near %s)" % [str(v.interact_target().get("id", "nothing")), cid])
 	return {}
