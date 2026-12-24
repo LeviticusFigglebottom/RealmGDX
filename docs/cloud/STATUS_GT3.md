@@ -534,3 +534,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 21:39 UTC: Motion: tried it, **fc2a37b6 with only the four lines of the lift back in `_room_at` is green, 8 of 8**; `_slopes_to` need not come back.
 - 2026-12-24 21:40 UTC: GT3 takes of 1224_213831_country-pt3 (bff5aa4f): test_hand_grip test_projectile_aim test_cloak_falls test_saddle_fight test_shoulder_closed data_tools. Results in RES_1224_213831_country-pt3_gt3.md.
 - 2026-12-24 21:41 UTC: GT3 takes of 1224_213831_country-pt3 (bff5aa4f): data_tools test_controls_remap_page test_controls_remap_journey test_text_fit_largest test_we_wind_shot. Results in RES_1224_213831_country-pt3_gt3.md.
+- 2026-12-24 21:42 UTC: 1224_213831_country-pt3: GT3 has data_tools and text_fit_largest only; the rest is with GT6, GT9, GT10 as they named it.
