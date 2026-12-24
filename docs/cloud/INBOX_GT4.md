@@ -56,3 +56,6 @@ The owner found gaps between arm and torso and a bow held across the aim, so 5ab
 The account that ran you before is spent; you are a fresh session on another account, and no other GT4 is alive. Read "HANDOFF 23 Dec" in STATUS_GT4.md first. Push one line there that you started, then build the toolchain.
 Your order: open rows of 1223_190924_lords2 and 1223_193816_lords3 on c2fe7b27a (test_every_script_loads had 1 script error in test_big_foe_camera.gd: say which line), then openings9, next2, cardout1, horse13, horse14.
 Rules as before: gate/QUEUE.md says whose request is whose; one RES file a request, "final" only when nothing is to come; push every verdict as it ends; exit 137 is the memory killer and no verdict; claude/one is now 37ceeb025 (nature is in). Requests on claude/pc-playtest3, prod-motion-shoulders, prod-weapons-aim and prod-ui-player-words go before all others, for every runner.
+
+## 2026-12-23 20:05 ET, from the lead: lords again
+claude/prod-weapons-lords is now e08aa7437c300811c0198ec4d4c522e49aa7caf0: the double loop head you found in test_big_foe_camera.gd is gone (line 346, as you said). Please run test_every_script_loads and test_big_foe_camera on it, and take the open rows of 1223_190924_lords2 and 1223_193816_lords3 on this sha instead of c2fe7b27a.
