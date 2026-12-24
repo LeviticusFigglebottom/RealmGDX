@@ -12,13 +12,14 @@ static func figure(x: float, z: float, m: float, n: float) -> float:
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
-	K.role(c, "blue", ["bluecrystal"])
-	K.role(c, "rose", ["rosecrystal"])
+	K.begin(c, spec)
+	K.role(c, "blue", [])
+	K.role(c, "rose", [])
 	K.role(c, "pale", ["quartz"])
 	K.role(c, "vein", ["arcane"], true)
 	var plan := K.plan(c, ["one", "two that lean together", "a ring of seven"])
 	var a := "blue" if c.r01() < 0.6 else "rose"
-	var b := "rose" if a == "blue" else "blue"
+	var b := a                                            # one colour a place
 	var high := c.rrange(12.5, 16.0) * (1.0 if plan == 0 else 0.88)
 	# the floor
 	var m := float(c.rint(2, 4))
@@ -27,7 +28,6 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		n += 2.0
 	var rad := 6.2
 	var pale := c.ids("pale")
-	var dark := c.ids("stone2")
 	var w := int(rad * K.INV)
 	for k in range(-w, w + 1):
 		for i in range(-w, w + 1):
@@ -37,12 +37,11 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			if d > 1.0:
 				continue
 			var f := figure(x * 1.6, z * 1.6, m, n)
-			if f > 0.5 or d > 0.97:
-				c.vol.set_voxel(c.cx + i, c.gy, c.cz + k, pale[0])
-				if f > 0.93 and c.h(i, k, 3) < 0.6:
-					c.vol.set_voxel(c.cx + i, c.gy + 1, c.cz + k, pale[0])
-			else:
-				c.vol.set_voxel(c.cx + i, c.gy, c.cz + k, dark[posmod(int(c.h(i >> 2, k >> 2, 1) * 71.0), dark.size())])
+			if f > 0.5 + 0.55 * d * d * d and c.h(i >> 1, k >> 1, 3) > 0.9 * pow(d, 4.0):      # ridges of pale sand on the land's own ground, blown away to its rim
+				c.vol.set_voxel(c.cx + i, c.gy - 1, c.cz + k, pale[posmod(i >> 2, pale.size())])
+				if f > 0.96 and d < 0.8:
+					c.vol.set_voxel(c.cx + i, c.gy, c.cz + k, pale[0])
+	K.ground(c, "stone2", "stone2", 0, 0, 5.0, 5.0, 0.3)
 	K.front(c, spec, 0.0, 5.8)
 	match plan:
 		0:
@@ -94,6 +93,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	c.hook("act:ritual", bar + Vector3(0, 0, 1.0), PI)
 	c.hook("person:listener", Vector3(-4.0, 0, 7.2), PI - 0.6)
 	c.light(Vector3(0, 3.0, 1.6), K.glow("blue") if a == "blue" else K.glow("rose"), 1.1, 9.0)
+	K.oddity(c, ["bell", "chair", "table", "cage", "head"], Vector2(8.5, 8.5))
+	K.finish(c, spec)
 
 
 ## Thin light in the pillar's front faces, broken in lengths.

@@ -1,21 +1,20 @@
 extends RefCounted
-## The upward falls: water climbs out of a pool in a rope and goes through a hole in the isle above it, which old roots hold
-## down. The ropes are parts that turn: a screw of water that turns about its axis climbs. Plans: one rope, three strands, two
-## springs.
+## The upward falls: water climbs out of a pool and goes through a hole in the isle that floats over it, roots hanging about it.
+## Isle and water are parts: the one bobs, the other is a running sheet (live.gd). Plans: one rope, three strands, two springs.
 
 const K := preload("res://world/pois/bodies/sk/shapes.gd")
+const Live := preload("res://world/pois/bodies/sk/live.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
+	K.begin(c, spec)
 	K.role(c, "under", [])
 	K.role(c, "vein", ["arcanevein"], true)
 	K.role(c, "foam", ["snow"])
 	K.role(c, "wet", ["oasiswater"])
 	var w := measures(spec)
 	c.counts["plan:" + String(["one rope", "three strands", "two springs"][int(w["plan"])])] = 1
-	var high := float(w["high"])
 	var pr := float(w["pr"])
-	var rad := c.rrange(3.2, 4.0)
 	K.ground(c, "moss", "ground", 0, 0, pr + 3.0, pr + 2.7, 0.35)
 	c.disc("wet", c.cx, c.cz, pr * K.INV, c.gy, c.gy, 1)
 	for i in 5:                                                       # rings that run in, not out
@@ -30,25 +29,6 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		K.blob(c, "stone", Vector3(cos(a) * (pr + 0.35), 0.1, sin(a) * (pr + 0.35)), Vector3(s, s * c.rrange(0.5, 1.2), s), 0.35)
 		if c.r01() < 0.6:
 			K.blob(c, "moss", Vector3(cos(a) * (pr + 0.4), 0.1 + s * 0.6, sin(a) * (pr + 0.4)), Vector3(s * 0.7, 0.15, s * 0.7), 0.4)
-	K.isle(c, 0, high, 0, rad, c.rrange(2.2, 3.0))
-	c.disc("dark", c.cx, c.cz, 7.0, c.vy(high) - 1, c.vy(high) - 1, 1)
-	c.disc("wet", c.cx, c.cz, 6.5, c.vy(high), c.vy(high), 1)
-	c.ring("stone", c.cx, c.cz, 9.0, 6.5, c.vy(high) - 1, c.vy(high) + 1)
-	for i in 3:                                                       # where it brims over it goes off as cloud
-		var a1 := c.rrange(0.0, TAU)
-		for k in 4:
-			K.blob(c, "foam", Vector3(cos(a1) * (rad * 0.75 + 0.45 * float(k)), high + 0.1 + 0.28 * float(k), sin(a1) * (rad * 0.75 + 0.45 * float(k))), Vector3(0.5, 0.3, 0.5) * (1.0 - 0.12 * float(k)), 0.5)
-	# roots that hold it: they went down with it when it rose, or up
-	for i in 3:
-		var a2 := PI * 0.5 + TAU * float(i + 1) / 4.0 + c.rrange(-0.2, 0.2)
-		var pts := PackedVector3Array()
-		for k in 10:
-			var t := float(k) / 9.0
-			var d := lerpf(pr + 0.7, rad * 0.62, smoothstep(0.0, 1.0, t)) + 0.35 * sin(t * 8.0 + float(i))
-			pts.append(Vector3(cos(a2 + 0.5 * t) * d, high * t - 0.4 * (1.0 - t) - 0.7 * t, sin(a2 + 0.5 * t) * d))
-		K.limb(c, "bark", pts, 0.30, 0.17)
-		for k in range(2, 9):
-			K.blob(c, "leaf", pts[k] + Vector3(0, 0.1, 0), Vector3(0.36, 0.2, 0.36), 0.6)
 	for i in 26:
 		var a4 := c.rrange(0.0, TAU)
 		var d4 := pr + c.rrange(0.9, 2.3)
@@ -68,55 +48,63 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	if PoiBody.did(spec, "rest"):
 		K.on_seat(c, "leaf", -3.0, pr + 1.9)
 	c.hook("beast:deer", Vector3(3.6, 0, pr + 1.2), -2.2)
+	K.oddity(c, ["boat", "chair", "ladder", "head", "cage"], Vector2(8.0, 8.0))
+	K.finish(c, spec)
 
 
 ## What the body and its ropes must agree on, off the seed.
 static func measures(spec: Dictionary) -> Dictionary:
-	var s := int(spec["seed"])
+	var s := K.key(spec)
 	return {"plan": mini(int(VoxelVolume.hash3(s, 3, 401) * 3.0), 2), "high": lerpf(9.0, 11.5, VoxelVolume.hash3(s, 5, 401)), "pr": lerpf(3.0, 3.8, VoxelVolume.hash3(s, 7, 401))}
 
 
 static func parts(spec: Dictionary) -> Array:
 	var w := measures(spec)
-	var hv := (float(w["high"]) - 1.6) * 0.5
-	var out: Array = [{"id": "rope", "at": Vector3(0, hv + 0.1, 0), "axis": Vector3.UP, "half": Vector3(1.5, hv + 0.2, 1.5), "motion": "turn", "rate": 1.7},
-		{"id": "drops", "at": Vector3(0, hv + 0.1, 0), "axis": Vector3.UP, "half": Vector3(2.4, hv, 2.4), "motion": "turn", "rate": 0.9}]
-	if int(w["plan"]) == 2:
-		out.append({"id": "spring", "at": Vector3(float(w["pr"]) * 0.52, hv * 0.55, 0.7), "axis": Vector3.UP, "half": Vector3(0.8, hv * 0.56, 0.8), "motion": "turn", "rate": 2.6})
-	return out
+	var high := float(w["high"])
+	return [{"id": "isle", "at": Vector3(0, high, 0), "axis": Vector3.UP, "half": Vector2(5.2, 5.2), "height": 2.4, "footing": 7.4, "motion": "bob", "amp": 0.06, "rate": 0.5},
+		{"id": "water", "at": Vector3(0, 0.1, 0), "node": true}]
 
 
-## A screw: turned the way its part turns, every thread of it goes up.
-static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
-	K.role(c, "foam", ["snow"])
+## The isle: it floats, a hole through it, its roots hanging down about the water.
+static func draw_part(_id: String, c: PoiCanvas, spec: Dictionary) -> void:
+	K.begin(c, spec)
+	K.role(c, "under", [])
+	K.role(c, "vein", ["arcanevein"], true)
 	K.role(c, "wet", ["oasiswater"])
-	var long := float(c.sy - 6)
-	if id == "drops":
-		for i in 80:
-			var t := (float(i) + 0.5) / 80.0
-			var a := t * TAU * 3.0
-			var d := c.rrange(1.4, 2.2) * K.INV
-			var x := c.cx + int(cos(a) * d)
-			var z := c.cz + int(sin(a) * d)
-			var y := 2 + int(t * (long - 4.0))
-			c.fill("foam" if posmod(i, 2) == 0 else "wet", x, y, z, x, y + c.rint(0, 2), z)
-		return
-	var threads: int = 3 if int(measures(spec)["plan"]) == 1 else 2
-	var turns := 1.6 if id == "rope" else 1.1
-	var wide := (0.62 if threads == 2 else 0.95) if id == "rope" else 0.34
-	for y in range(1, c.sy - 3):
-		var t := float(y) / long
-		var flare := 0.45 + 0.75 * pow(absf(t * 2.0 - 1.0), 1.8)
-		for q in threads:
-			var a := t * TAU * turns + TAU * float(q) / float(threads)
-			var r := wide * flare * K.INV
-			var o := Vector2(float(c.cx) + cos(a) * r, float(c.cz) + sin(a) * r)
-			var thick := (2.7 if threads == 2 else 2.0) * (0.75 + 0.5 * absf(t * 2.0 - 1.0)) * (1.0 if id == "rope" else 0.7)
-			var m := ceili(thick)
-			for k in range(-m, m + 1):
-				for i in range(-m, m + 1):
-					var d2 := sqrt(float(i * i + k * k))
-					if d2 > thick:
-						continue
-					var streak := VoxelVolume.value_noise(float(i + q * 9) / 1.6, float(k * 3 + y) / 5.0, c.seed_v)
-					c.fill("foam" if streak > 0.66 or (d2 > thick - 1.0 and t > 0.8) else "wet", int(o.x) + i, y, int(o.y) + k, int(o.x) + i, y, int(o.y) + k)
+	var rad := c.rrange(3.2, 4.1)
+	K.isle(c, 0, 0, 0, rad, c.rrange(2.2, 3.4))
+	c.disc("dark", c.cx, c.cz, 7.0, c.gy - 1, c.gy - 1, 1)
+	c.disc("wet", c.cx, c.cz, 6.5, c.gy, c.gy, 1)
+	c.ring("stone", c.cx, c.cz, 9.0, 6.5, c.gy - 1, c.gy + 1)
+	for i in 9:
+		var a := K.GOLDEN * float(i)
+		var r := rad * c.rrange(0.45, 0.85)
+		var from := Vector3(cos(a) * r, -0.7, sin(a) * r)
+		var long := c.rrange(1.8, 6.0)
+		var mid := from + Vector3(c.rrange(-0.4, 0.4), -long * 0.5, c.rrange(-0.4, 0.4))
+		K.limb(c, "bark", PackedVector3Array([from, mid, mid + Vector3(c.rrange(-0.4, 0.4), -long * 0.5, c.rrange(-0.4, 0.4))]), 0.13, 0.07)
+		K.blob(c, "leaf", from + Vector3(0, -0.2, 0), Vector3(0.4, 0.3, 0.4), 0.6)
+		if long > 3.5:
+			K.blob(c, "leaf", mid, Vector3(0.28, 0.2, 0.28), 0.6)
+	if c.r01() < 0.6:
+		var t := Vector3(-rad * 0.55, 0, -rad * 0.3)
+		K.taper(c, "bark", t - Vector3(0, 0.4, 0), t + Vector3(0.1, 1.2, 0), 0.16, 0.12)
+		K.blob(c, "leaf", t + Vector3(0.1, 1.6, 0), Vector3(0.95, 0.65, 0.95), 0.45)
+
+
+## The water, its drops and its cloud: no voxels (live.gd).
+static func node_part(_id: String, spec: Dictionary) -> Node3D:
+	var w := measures(spec)
+	var n := Node3D.new()
+	var strands: int = 3 if int(w["plan"]) == 1 else 1
+	for q in strands:
+		n.add_child(Live.rising(float(w["high"]) - 0.4, 0.95 if strands == 1 else 0.42, TAU * float(q) / float(strands), 0.35 if strands == 1 else 1.0))
+	if int(w["plan"]) == 2:
+		var second := Live.rising(float(w["high"]) - 0.8, 0.34, 1.0, 0.5)
+		second.position = Vector3(float(w["pr"]) * 0.45 * K.side(spec), 0, 0.6)
+		n.add_child(second)
+	n.add_child(Live.drops(float(w["high"]) - 1.0, 2.4))
+	var cloud := Live.steam(2.6, 1.5, "cloud")
+	cloud.position.y = float(w["high"]) + 0.1
+	n.add_child(cloud)
+	return n

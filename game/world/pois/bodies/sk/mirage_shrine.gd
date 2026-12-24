@@ -4,11 +4,13 @@ extends RefCounted
 ## prints that end. Plans: four arches, six pillars, eight pillars; the dome round, onion or tall.
 
 const K := preload("res://world/pois/bodies/sk/shapes.gd")
+const Live := preload("res://world/pois/bodies/sk/live.gd")
 
 
 static func measures(spec: Dictionary) -> Dictionary:
-	var s := int(spec["seed"])
-	return {"plan": mini(int(VoxelVolume.hash3(s, 3, 431) * 3.0), 2), "big": lerpf(0.9, 1.15, VoxelVolume.hash3(s, 5, 431)), "dome": mini(int(VoxelVolume.hash3(s, 7, 431) * 3.0), 2)}
+	var s := K.key(spec)
+	var least := 0.95 if VoxelVolume.hash3(s, 3, 431) >= 2.0 / 3.0 else 0.78      # eight pillars want room between them for a man
+	return {"plan": mini(int(VoxelVolume.hash3(s, 3, 431) * 3.0), 2), "big": lerpf(least, 1.24, VoxelVolume.hash3(s, 5, 431)), "tall": lerpf(2.2, 3.4, VoxelVolume.hash3(s, 11, 431)), "cap": lerpf(0.72, 1.3, VoxelVolume.hash3(s, 13, 431)), "towers": [0, 2, 4][mini(int(VoxelVolume.hash3(s, 17, 431) * 3.0), 2)], "dome": mini(int(VoxelVolume.hash3(s, 7, 431) * 3.0), 2)}
 
 
 static func _roles(c: PoiCanvas) -> void:
@@ -19,11 +21,13 @@ static func _roles(c: PoiCanvas) -> void:
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
+	K.begin(c, spec)
 	_roles(c)
 	var w := measures(spec)
 	c.counts["plan:" + String(["four arches", "six pillars", "eight pillars"][int(w["plan"])])] = 1
+	c.counts["dome:%s, towers:%s" % [["round", "onion", "tall"][int(w["dome"])], w["towers"]]] = 1
 	var rad := 2.35 * float(w["big"])
-	K.ground(c, "ground", "sand", 0, 0, 6.2, 5.7, 0.35)
+	K.ground(c, "sand", "path", 0, 0, 5.6, 5.2, 0.45)
 	for i in 19:
 		var a := TAU * float(i) / 19.0 + c.rrange(-0.08, 0.08)
 		if absf(angle_difference(a, PI * 0.5)) < 0.5:
@@ -48,22 +52,35 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var there := int(spec.get("band", -1)) >= 0
 	if there:
 		_shrine(c, spec)
+	else:                                                                  # what the hot air shows of it to one far off: its likeness, made here on the worker
+		var far := PoiCanvas.new(PoiStyle.make(String(spec["culture"]), String(spec["biome"])), Vector2(5.6, 5.0), 13.0, 1.0, c.seed_v, "intact", c.gore)
+		K.begin(far, spec)
+		_roles(far)
+		_shrine(far, spec)
+		spec["likeness"] = far.vol.build_mesh_merged(Vector2i.ZERO, Vector2i(far.sx, far.sz), PoiCanvas.S, Vector3(-far.cx, -far.gy, -far.cz))
 	c.hook("act:ritual", Vector3(0, 0.5 if there else 0.0, 1.05), PI)
 	c.hook("person:pilgrim", Vector3(3.9, 0, 4.0), PI + 0.7)
+	K.oddity(c, ["dog", "cage", "chair", "wheel", "head"], Vector2(7.0, 6.5), 0.0, 4.6)
+	K.finish(c, spec)
 
 
 static func parts(spec: Dictionary) -> Array:
 	if int(spec.get("band", -1)) < 0:
-		return []
+		return [{"id": "likeness", "at": Vector3.ZERO, "node": true}]
 	var big := float(measures(spec)["big"])
-	return [{"id": "bell", "at": Vector3(0, bell_y(spec), 0), "axis": Vector3(0, 0, 1), "half": Vector2(0.9, 0.9), "height": 0.3, "footing": 2.4 * big, "motion": "toll", "on": "ritual", "swing_deg": 24.0, "rate": 1.6}]
+	return [{"id": "bell", "at": Vector3(0, bell_y(spec), 0), "axis": Vector3(0, 0, 1), "half": Vector2(0.9, 0.9), "height": 0.3, "footing": 2.6, "motion": "toll", "on": "ritual", "swing_deg": 24.0, "rate": 1.6}]
+
+
+## By day, from afar, the shrine stands there trembling with its likeness on its head under it; he comes near, and it is gone.
+static func node_part(_id: String, spec: Dictionary) -> Node3D:
+	return Live.likeness(spec["likeness"])
 
 
 ## The beam's height, where the bell hangs: over steps, pillars and arches.
 static func bell_y(spec: Dictionary) -> float:
 	var w := measures(spec)
 	var big := float(w["big"])
-	return float(4 + int(2.5 * big * K.INV) + int((6.0 if int(w["plan"]) < 2 else 4.0) * big) + 2) * 0.125
+	return float(4 + int(float(w["tall"]) * K.INV) + int((6.0 if int(w["plan"]) < 2 else 4.0) * big) + 2) * 0.125
 
 
 static func draw_part(_id: String, c: PoiCanvas, _spec: Dictionary) -> void:
@@ -99,7 +116,7 @@ static func _shrine(c: PoiCanvas, spec: Dictionary) -> void:
 				c.fill_id(id, c.cx + i, y, c.cz + k, c.cx + i, y, c.cz + k)
 		y += 1
 	var rc := rad * 0.80 * K.INV
-	var hc := int(2.5 * big * K.INV)
+	var hc := int(float(w["tall"]) * K.INV)
 	for k in n:
 		var a2 := TAU * (float(k) + 0.5) / float(n) + PI * 0.5
 		var pi := c.cx + roundi(cos(a2) * rc)
@@ -128,7 +145,8 @@ static func _shrine(c: PoiCanvas, spec: Dictionary) -> void:
 	c.ring(K.YELLOW, c.cx, c.cz, rc + 2.6, rc - 2.4, top + 1, top + 1)
 	# the dome: a shell, ribbed
 	var rd := rc + 1.2
-	var hd: float = rd * float([1.0, 1.25, 1.65][dome])
+	var hd: float = rd * float([1.0, 1.25, 1.65][dome]) * float(w["cap"])
+	hd = minf(hd, float(c.sy - 14 - top))
 	var yd := 0
 	while float(yd) <= hd:
 		var q := float(yd) / hd
@@ -149,6 +167,14 @@ static func _shrine(c: PoiCanvas, spec: Dictionary) -> void:
 		yd += 1
 	c.fill(K.BRIGHT, c.cx, top + 1 + yd, c.cz, c.cx, top + 8 + yd, c.cz)
 	c.fill(K.BRIGHT, c.cx - 1, top + 3 + yd, c.cz - 1, c.cx + 1, top + 4 + yd, c.cz + 1)
+	for q in int(w["towers"]):                                       # slender towers at its corners, two or four or none
+		var at := [Vector2(-1, -1), Vector2(1, -1), Vector2(-1.35, 0.1), Vector2(1.35, 0.1)][q] as Vector2
+		var ti := c.cx + int(at.x * (rad + 0.35) * K.INV)
+		var tk := c.cz + int(at.y * (rad + 0.35) * K.INV)
+		c.disc("white", ti, tk, 2.4, c.gy, top + 5, 3)
+		c.disc("tile", ti, tk, 3.2, top + 1, top + 1, 1)
+		c.cone("tile", ti, tk, top + 6, 7, 2.6, 0.6)
+		c.fill(K.BRIGHT, ti, top + 13, tk, ti, top + 14, tk)
 	# the beam its bell hangs from (a part: it tolls)
 	c.fill("timber", c.cx - int(rc), top - 1, c.cz, c.cx + int(rc), top, c.cz)
 	# the bowl: water goes in it

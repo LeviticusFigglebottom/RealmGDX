@@ -38,6 +38,7 @@ static func _way(z: float, amp: float, ph: float) -> float:
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
+	K.begin(c, spec)
 	K.role(c, "glass", ["obsidian"])
 	K.role(c, "thin", [])
 	K.role(c, "lit", [], true)
@@ -110,3 +111,5 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 				c.clear(c.vi(sing.x) + i, c.gy, c.vk(sing.z) + k, c.vi(sing.x) + i, c.gy + 15, c.vk(sing.z) + k)
 	c.ring("lit" if PoiBody.did(spec, "ritual") else "thin", c.vi(sing.x), c.vk(sing.z), 6.0, 5.0, c.gy, c.gy)      # where it is heard; it still rings when he has stood there
 	c.hook("act:ritual", sing, PI)
+	K.oddity(c, ["head", "table", "door", "wheel", "dog"], Vector2(10.0, 9.5))
+	K.finish(c, spec)
