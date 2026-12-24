@@ -4,6 +4,8 @@
 
 Taken by GT6, 24 December 18:35 UTC.
 
+**Not N's.** claude/cloud-z-next6 b8ece370 is red on the same row alone: "and the steel is in him", 0.46 m from his body (N's 6519a2df: 0.47; 0.30 allowed). The other 54 are green. One run here, two at N, near the same number, so it is no chance. For Z and the weapons lane.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_valley_saddle | b8ece370 | **FAIL** rc=1 | 378 | 4.0 | 0 |
