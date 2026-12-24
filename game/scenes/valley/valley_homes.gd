@@ -643,11 +643,39 @@ func take_piece(slot: int, bid: int, i: int) -> Dictionary:
 	return {"ok": true, "kind": kind, "text": word("piece_stored", {"the": String(piece_def(kind).get("the", kind))})}
 
 
+## cloud SK act (stewardship.act_ahead): AHEAD_WEEKS of the lodger's rent now, for a quarter off; nothing comes in until
+## they are lived out, and he is paid back what is left if he is turned out first. Saved (`ahead`: weeks still paid for).
+const AHEAD_WEEKS := 4
+
+func rent_ahead_of(slot: int, bid: int, weeks: int) -> int:
+	return roundi(float(rent_of(slot, bid) * weeks) * 0.75)
+
+
+func may_ask_ahead(slot: int, bid: int) -> bool:
+	var hs := home_state(slot, bid)
+	return SkActs.has_act(session, slot, "stewardship.act_ahead") and String(hs["lodger"]) != "" and int(hs.get("ahead", 0)) == 0 and door_open_for(slot, bid)
+
+
+func ask_ahead(slot: int, bid: int) -> Dictionary:
+	if not may_ask_ahead(slot, bid):
+		return {"ok": false, "text": ""}
+	var hs := home_state(slot, bid)
+	var n := rent_ahead_of(slot, bid, AHEAD_WEEKS)
+	if not purse_move(slot, n):
+		return {"ok": false, "text": ""}
+	hs["ahead"] = AHEAD_WEEKS
+	return {"ok": true, "paid": n, "text": SkActs.words(session, "act.stewardship.ahead.done", {"lodger": String(hs["lodger"]), "n": n})}
+
+
 func evict(slot: int, bid: int) -> Dictionary:
 	var hs := home_state(slot, bid)
 	var who := String(hs["lodger"])
 	if who == "":
 		return {"ok": false, "text": ""}
+	var back := rent_ahead_of(slot, bid, int(hs.get("ahead", 0)))      # cloud SK act: what he paid ahead goes with him
+	if back > 0 and not purse_move(slot, -back):
+		return {"ok": false, "text": SkActs.words(session, "act.stewardship.ahead.owed", {"lodger": who, "n": back})}
+	hs["ahead"] = 0
 	hs["lodger"] = ""
 	return {"ok": true, "text": word("lodger_out", {"lodger": who})}
 
@@ -766,7 +794,9 @@ func _week(slot: int) -> void:
 		var label := String(house_by_bid(bid).get("label", ""))
 		if bool(hs["seized"]):
 			continue
-		if String(hs["lodger"]) != "":
+		if String(hs["lodger"]) != "" and int(hs.get("ahead", 0)) > 0:
+			hs["ahead"] = int(hs["ahead"]) - 1      # cloud SK act: he has paid for this week already
+		elif String(hs["lodger"]) != "":
 			var rent := rent_of(slot, bid)
 			purse_move(slot, rent)
 			_say(slot, word("week_rent", {"lodger": String(hs["lodger"]), "rent": rent, "label": label}))
@@ -800,6 +830,7 @@ func _week(slot: int) -> void:
 			if String(hs2["lodger"]) != "":
 				_say(slot, word("lodger_left_seized", {"lodger": String(hs2["lodger"]), "label": label2}))
 				hs2["lodger"] = ""
+				hs2["ahead"] = 0
 		else:
 			_say(slot, word("week_arrears", {"label": label2, "owed": owed, "weeks": limit}))
 
@@ -835,6 +866,8 @@ func to_dict(slot: int = -1) -> Dictionary:
 		var hs: Dictionary = (st["homes"] as Dictionary)[k]
 		homes[str(int(k))] = {"sets": int(hs["sets"]), "lodger": String(hs["lodger"]), "weeks_late": int(hs["weeks_late"]), "seized": bool(hs["seized"]),
 			"pieces": (hs["pieces"] as Array).duplicate(true), "store": (hs["store"] as Dictionary).duplicate()}
+		if int(hs.get("ahead", 0)) > 0:
+			homes[str(int(k))]["ahead"] = int(hs["ahead"])       # cloud SK act: only when there is any (old saves unchanged)
 	return {"schema_version": SCHEMA_VERSION, "day0": int(st["day0"]), "weeks_done": int(st["weeks_done"]), "homes": homes}
 
 
@@ -858,7 +891,7 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 			return {"ok": false, "error": "PLYR[%d].valley_homes: bad home" % s}
 		var hd: Dictionary = hv
 		homes[String(k).to_int()] = {"sets": clampi(int(hd.get("sets", 0)), 0, max_sets), "lodger": String(hd.get("lodger", "")),
-			"weeks_late": maxi(0, int(hd.get("weeks_late", 0))), "seized": bool(hd.get("seized", false)),
+			"weeks_late": maxi(0, int(hd.get("weeks_late", 0))), "seized": bool(hd.get("seized", false)), "ahead": clampi(int(hd.get("ahead", 0)), 0, AHEAD_WEEKS),
 			"pieces": [], "store": {}}
 		_read_pieces(homes[String(k).to_int()], hd)
 	_slots[s] = {"day0": int(dd.get("day0", -1)), "weeks_done": maxi(0, int(dd.get("weeks_done", 0))), "homes": homes}

@@ -7,6 +7,9 @@ extends PanelContainer
 ## The list is per scene (`entries_for`): only actions the scene answers, and only actions bound on the device in
 ## use (a connected gamepad shows pad buttons and drops rows the pad has no binding for). Key names come from the
 ## InputMap through UiKeyCap, never from text in code, so a remap shows at once.
+##
+## It opens on the few keys of a first evening (`first_rows`); the help key again shows them all, and once more
+## puts it away (QA, qa/LOOK_1.md: eighteen keys at once taught a newcomer none).
 ## One per player slot (the owning HUD holds it); no player singletons, no RNG.
 
 const _Art := preload("res://ui/kit/ui_art.gd")
@@ -17,7 +20,8 @@ const _KeyCapT := preload("res://ui/kit/ui_keycap.gd")
 
 const ROW_FONT_DU := 15.0
 const CAP_FONT_DU := 13.0
-const CAP_CELL_DU := 84.0
+const CAP_CELL_DU := 109.0       # four single keys side by side
+const FIRST_W_DU := 330.0         # the short list is no wider than its words
 
 ## Rows: [actions, words]. Several actions on one row show their caps side by side ("5 6 7").
 ## `move` is the movement cluster (W A S D or the left stick).
@@ -28,6 +32,16 @@ const ROWS_MOVE := [
 	[[&"crouch"], "Crouch"],
 	[[&"toggle_view"], "First or third person"],
 ]
+const LOOK := &"@look"            # no action: the mouse itself, or the pad's right stick
+const ROWS_FIRST := [
+	[[&"move_forward", &"move_left", &"move_back", &"move_right"], "Move"],
+	[[LOOK], "Look around"],
+	[[&"attack"], "Strike"],
+	[[&"block"], "Block"],
+	[[&"interact"], "Talk, open, use"],
+	[[&"open_map"], "Map"],
+]
+const TO := "to"                   # a row's third field: its two keys are the ends of a row of keys
 const ROWS_FIGHT := [
 	[[&"attack"], "Strike (hold: heavy)"],
 	[[&"block"], "Block"],
@@ -40,6 +54,7 @@ var scene_id: StringName = &"valley"
 var text_scale: float = 1.0
 var _scene: Object = null
 var _wanted: bool = false
+var _all: bool = false          # every key, not only the first evening's
 var _blocked: bool = false
 var _pad: bool = false
 var _title: Label
@@ -90,7 +105,7 @@ func _init() -> void:
 	_cols = HBoxContainer.new()
 	_cols.name = "HelpRows"
 	_cols.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_cols.add_theme_constant_override(&"separation", 18)
+	_cols.add_theme_constant_override(&"separation", 16)
 	v.add_child(_cols)
 	_apply_style()
 
@@ -111,10 +126,27 @@ func set_text_scale(v: float) -> void:
 	rebuild()
 
 
-## F1: flips the player's wish to see the list. It shows only while nothing blocks it.
+## F1: the first keys, then every key, then away. It shows only while nothing blocks it.
 func toggle() -> bool:
-	set_wanted(not _wanted)
+	if _wanted and not _all and has_more():
+		show_all()
+	else:
+		_all = false
+		set_wanted(not _wanted)
+		rebuild()
 	return _wanted
+
+
+## Every key of the scene, at once.
+func show_all() -> void:
+	_all = true
+	rebuild()
+	set_wanted(true)
+
+
+## Whether the scene has more keys than its first ones.
+func has_more() -> bool:
+	return entries_for(scene_id, _scene).size() > first_rows(scene_id, _scene).size()
 
 
 func set_wanted(on: bool) -> void:
@@ -178,6 +210,15 @@ func _apply_style() -> void:
 	_Art.outline_label(_hint, 4)
 
 
+## The keys of a first evening: those of ROWS_FIRST the scene answers at all.
+static func first_rows(p_scene_id: StringName, scene: Object = null) -> Array:
+	var known := {LOOK: true}
+	for row: Array in entries_for(p_scene_id, scene):
+		for a: Variant in row[0]:
+			known[StringName(a)] = true
+	return ROWS_FIRST.filter(func(row: Array) -> bool: return known.has(StringName((row[0] as Array)[0])))
+
+
 ## The rows for a scene. `scene` (optional) leaves out actions it has no handler for in this build.
 static func entries_for(p_scene_id: StringName, scene: Object = null) -> Array:
 	var rows: Array = []
@@ -212,7 +253,7 @@ static func entries_for(p_scene_id: StringName, scene: Object = null) -> Array:
 			rows.append([[&"pause"], "Pause and settings"])
 		_:
 			rows.append_array(ROWS_FIGHT)
-			rows.append([[&"weapon_slot_1", &"spell_slot_3"], "Quick bar, first to last"])
+			rows.append([[&"weapon_slot_1", &"spell_slot_3"], "Quick bar", TO])
 			rows.append([[&"swap_weapon", &"use_quick_item"], "Next weapon, eat or bind"])
 			rows.append([[&"lock_on"], "Lock on"])
 			rows.append([[&"cast_bolt"], "Cast (a touch up close)"])
@@ -240,14 +281,15 @@ func rebuild() -> void:
 		c.queue_free()
 	var hs := _Metrics.hud_text_scale(text_scale)
 	var help_caps := _KeyCapT.action_caps(&"toggle_help", _pad)
-	_hint.text = ("%s hides this" % help_caps[0]) if not help_caps.is_empty() else ""
+	var more := not _all and has_more()
+	_hint.text = (("%s: every key" if more else "%s hides this") % help_caps[0]) if not help_caps.is_empty() else ""
 	var made: Array[Control] = []
-	for row: Array in entries_for(scene_id, _scene):
-		var r := _make_row(row[0] as Array, String(row[1]), hs)
+	for row: Array in entries_for(scene_id, _scene) if _all else first_rows(scene_id, _scene):
+		var r := _make_row(row[0] as Array, String(row[1]), hs, String(row[2]) if row.size() > 2 else "")
 		if r != null:
 			made.append(r)
 	_row_count = made.size()
-	var per_col := int(ceil(float(made.size()) / 2.0))
+	var per_col := int(ceil(float(made.size()) / (2.0 if _all else 1.0)))
 	var col: VBoxContainer = null
 	for i in made.size():
 		if i % maxi(1, per_col) == 0:
@@ -259,12 +301,14 @@ func rebuild() -> void:
 		col.add_child(made[i])
 
 
-func _make_row(actions: Array, words: String, hs: float) -> Control:
-	# A row with several actions (W A S D, 5 6 7) shows one cap with their keys spaced, so every row has one cap.
+func _make_row(actions: Array, words: String, hs: float, between := "") -> Control:
+	# A row with several actions (W A S D, J I M) shows a cap for each key: run together on one cap they read as a word.
 	var keys := PackedStringArray()
 	var movement := actions.size() == 4 and StringName(actions[0]) == &"move_forward"
 	if movement and _pad:
 		keys.append("L-Stick")
+	elif StringName(actions[0]) == LOOK:
+		keys.append("R-Stick" if _pad else "@mouse")
 	else:
 		for a: Variant in actions:
 			var c := _KeyCapT.action_caps(StringName(a), _pad)
@@ -272,11 +316,10 @@ func _make_row(actions: Array, words: String, hs: float) -> Control:
 				keys.append(c[0])
 	if keys.is_empty():
 		return null
-	var cap_text := " ".join(keys)
 	if keys.size() > 1:
 		for k: String in keys:
 			if k.begins_with("@") or k.length() > 3:
-				cap_text = keys[0]       # mixed or long names: the first key stands for the row
+				keys = PackedStringArray([keys[0]])       # mixed or long names: the first key stands for the row
 				break
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -286,12 +329,22 @@ func _make_row(actions: Array, words: String, hs: float) -> Control:
 	cell.alignment = BoxContainer.ALIGNMENT_END
 	cell.custom_minimum_size = Vector2(CAP_CELL_DU * hs, 0.0)
 	row.add_child(cell)
-	cell.add_child(_KeyCapT.new(cap_text, hs, CAP_FONT_DU))
+	cell.add_theme_constant_override(&"separation", 1 if between == "" else 5)
+	for i in keys.size():
+		if i > 0 and between != "":
+			cell.add_child(_words_label(between, hs))
+		cell.add_child(_KeyCapT.new(keys[i], hs, CAP_FONT_DU))
+	var lbl := _words_label(words, hs)
+	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(lbl)
+	return row
+
+
+func _words_label(words: String, hs: float) -> Label:
 	var lbl := Label.new()
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	lbl.text = words
 	lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	var f: Font = _SkinLib.load_font(_Art.FONT_BODY_SEMI)
 	if f != null:
@@ -299,12 +352,11 @@ func _make_row(actions: Array, words: String, hs: float) -> Control:
 	lbl.add_theme_font_size_override(&"font_size", _Metrics.font(ROW_FONT_DU, hs, _Metrics.FLOOR_BODY))
 	lbl.add_theme_color_override(&"font_color", _Art.ink("hud_iron"))
 	_Art.outline_label(lbl, 4)
-	row.add_child(lbl)
-	return row
+	return lbl
 
 
 ## Lays the help out in its region of the canvas (top-right aligned in the right column).
 func layout_in(canvas: Vector2) -> void:
 	var r := _Layout.region(_Layout.HELP, canvas)
-	custom_minimum_size = Vector2(r.size.x, 0.0)
-	_Layout.place(self, _Layout.HELP, canvas, Vector2(1.0, 0.0), true)
+	custom_minimum_size = Vector2(r.size.x if _all else minf(r.size.x, FIRST_W_DU * _Metrics.hud_text_scale(text_scale)), 0.0)
+	_Layout.place(self, _Layout.HELP, canvas, Vector2(1.0, 0.0), _all)

@@ -18,6 +18,10 @@
     },
     "athletics_3a": {
       "name": "Trail Legs"
+    },
+    "athletics_2b": {
+      "name": "Over the Wall",
+      "doc": "Jump at a wall and you pull yourself up it: a pen's wall or a bank, where others go round. It costs you wind. And a hard landing barely checks you."
     }
   }
 }

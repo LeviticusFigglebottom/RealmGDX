@@ -3,7 +3,7 @@ extends SceneTree
 ## region on (seed 1, as New Journey makes it), by player commands only (teleport to stand, the interact key):
 ##   DK1 the region places a dungeon of one of the twelve new kinds; the player stands at its mouth
 ##   DK2 the interact prompt at the mouth names the site by its title and, in the reading's line under it, the kind
-##       and the size band ("[E] Go down into <title>" / "<signs>: a crypt and mausoleum; a hold, ...; <danger>")
+##       and the size band ("[@interact] Go down into <title>" / "<signs>: a crypt and mausoleum; a hold, ...; <danger>")
 ##   DK3 the mouth's key takes the player down into that site's level 0
 ##   DK4 the entry room's banner names the kind and the band (kind_label), and the size band is the plan's
 ##   DK5 the entry toast the player reads carries it
@@ -17,6 +17,7 @@ const WAIT_MS := 300000
 const NEW := ["crypt", "dragon_roost", "beast_nest", "insect_hive", "oubliette", "smugglers_cove", "haunted_manor",
 	"ice_cavern", "fey_hollow", "cult_shrine", "siege_tunnel", "vault_library"]
 
+var wanted: Array = NEW          # the kinds looked for (test_pack_dungeon_e2e.gd: a mod's)
 var fails := 0
 var passes := 0
 var _tmp_dirs: Array[String] = []
@@ -89,11 +90,11 @@ func _run() -> void:
 			continue
 		var p: Dictionary = site.plan
 		seen.append("%d:%s/%s(%s)" % [int(e["slot"]), String(e.get("poi", "")), String(p.kind), String(p.get("size", ""))])
-		if pick.is_empty() and String(p.kind) in NEW:
+		if pick.is_empty() and String(p.kind) in wanted:
 			pick = e
 			plan = p
 	print("     region sites: %s" % ", ".join(PackedStringArray(seen)))
-	_ok(not pick.is_empty(), "DK1 the region places a site of a new kind (%s, %s, slot %d)" % [plan.get("kind", "-"), plan.get("size", "-"), int(pick.get("slot", -1))])
+	_ok(not pick.is_empty(), "DK1 the region places a site of a kind looked for (%s, %s, slot %d)" % [plan.get("kind", "-"), plan.get("size", "-"), int(pick.get("slot", -1))])
 	if pick.is_empty():
 		_end(lv)
 		return

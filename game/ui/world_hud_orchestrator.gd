@@ -63,6 +63,7 @@ const PerfTelemetryHudT := preload("res://polish/perf_telemetry_hud.gd")
 const L10nRuntimeBridgeT := preload("res://ui/l10n_runtime_bridge.gd")
 const UiWindowT := preload("res://ui/kit/ui_window.gd")
 const UiArtT := preload("res://ui/kit/ui_art.gd")
+const PadNavT := preload("res://ui/kit/pad_nav.gd")
 const UiMetricsT := preload("res://ui/kit/ui_metrics.gd")
 const HudLayoutT := preload("res://ui/kit/hud_layout.gd")
 const InteractionCardT := preload("res://ui/interaction_card.gd")
@@ -1921,10 +1922,21 @@ func ensure_interaction_card() -> Control:
 	card.text_scale = text_scale
 	card.handle_cancel_action = false   # the orchestrator routes the close actions
 	_window_layer.add_child(card)
-	card.choice_selected.connect(func(id: String) -> void: interaction_card_choice.emit(player_slot, id))
+	card.choice_selected.connect(_on_card_chosen)
 	card.dismissed.connect(func() -> void: close_interaction_card())
 	interaction_card = card
 	return card
+
+
+## Whose card was clicked, while the choice is told: a card opened by the answer is not asked the same question again (cloud U,
+## 2026-12-23: the notice board's laws opened once a session, for the second page took the click that had opened it and closed).
+var interaction_card_chosen_from: Object = null
+
+
+func _on_card_chosen(id: String) -> void:
+	interaction_card_chosen_from = interaction_card_owner
+	interaction_card_choice.emit(player_slot, id)
+	interaction_card_chosen_from = null
 
 
 ## Opens the card with `spec` (see InteractionCard.configure_card). Other modals of this slot close first.
@@ -1944,6 +1956,11 @@ func open_interaction_card(spec: Dictionary) -> Dictionary:
 		card_spec.erase("owner")
 	var prev_owner := interaction_card_owner if (interaction_card_owner != null and is_instance_valid(interaction_card_owner)) else null
 	interaction_card_owner = new_owner
+	# This slot's text size, whatever scale the system that asks was built with (most never hear of a change).
+	if card_spec.has("text_scale"):
+		card_spec = card_spec.duplicate()
+		card_spec.erase("text_scale")
+	card.set(&"text_scale", text_scale)
 	card.call(&"configure_card", card_spec)
 	card.call(&"open")
 	_card_open = true
@@ -2044,6 +2061,9 @@ func _ensure_codex_overlay() -> WorldCodexScreen:
 	codex_screen.refresh_all()
 	for sig: StringName in [&"entry_selected", &"chapter_changed", &"skin_changed"]:
 		codex_screen.connect(sig, _on_surface_content_changed.unbind(1))
+	# The focus stands on the book when it opens: without it a pad could turn no page here, only close it. The back keys
+	# stay with this orchestrator, as for every window of its slot.
+	PadNavT.attach(codex_win, {"preferred": func() -> Control: return PadNavT.first_focusable(codex_screen)})
 	_refresh_codex_window_title()
 	return codex_screen
 
@@ -5114,12 +5134,9 @@ func ensure_cartography_sim() -> CartographySim:
 		var pid := (0x41 << 56) | (player_slot + 1)
 		cartography_sim.join_slot(player_slot, pid, "Surveyor_%d" % player_slot, 180, cult)
 		var start_g := _resolve_player_grid_coords()
-		cartography_sim.explore_step(player_slot, start_g.x, start_g.y, {"vantage": "valley"})
+		cartography_sim.explore_step(player_slot, start_g.x, start_g.y, {"vantage": "valley", "quiet": true})
 		var p_name := _last_place_name if _last_place_name != "" else "Valley Hamlet"
 		cartography_sim.place_pin(player_slot, start_g.x, start_g.y, "shelter", "%s Camp" % p_name, "Arrival beacon")
-		var watch_x := clampi(start_g.x + 4, 2, CartographySim.GRID_W - 3)
-		var watch_z := clampi(start_g.y - 3, 2, CartographySim.GRID_H - 3)
-		cartography_sim.place_pin(player_slot, watch_x, watch_z, "quest", "Hilltop Watchtower", "High vantage survey point")
 	return cartography_sim
 
 
@@ -5222,6 +5239,11 @@ func _ensure_atlas_overlay() -> AtlasCompassOverlay:
 	atlas_overlay.survey_requested.connect(func(_sl: int, _gx: int, _gz: int) -> void: survey_area_for_slot())
 	atlas_overlay.pin_requested.connect(func(_sl: int, gx: int, gz: int, pt: String, lbl: String) -> void: place_atlas_pin(pt, lbl, gx, gz))
 	atlas_wrap.add_child(atlas_overlay)
+	# Pins and sky lines are written after the page is laid out: the leaf grows with them, or its foot is cut off.
+	var leaf := atlas_overlay.get_node(^"AtlasMargin") as Control
+	leaf.minimum_size_changed.connect(func() -> void: _fit_atlas_leaf.call_deferred())
+	leaf.resized.connect(func() -> void: _fit_atlas_leaf.call_deferred())
+	PadNavT.attach(atlas_win, {"preferred": func() -> Control: return PadNavT.first_focusable(atlas_overlay)})
 	# Keep canonical InputMap action catcher last in hud_root so `open_map`/`menu_back` stay authoritative.
 	if _atlas_action_catcher != null and is_instance_valid(_atlas_action_catcher):
 		hud_root.move_child(_atlas_action_catcher, hud_root.get_child_count() - 1)
@@ -5230,6 +5252,19 @@ func _ensure_atlas_overlay() -> AtlasCompassOverlay:
 	atlas_overlay.place_name = _last_place_name
 	atlas_overlay.apply_skin(_codex_skin_id, _surface_text_scale(), int(_effective_viewport_size().y))
 	return atlas_overlay
+
+
+## The atlas's leaf and the page it stands on, as tall as each other. Rows written again are tall for one moment (a
+## wrapping line without a width), and a leaf that grew for them does not shrink back by itself.
+func _fit_atlas_leaf() -> void:
+	if atlas_overlay == null or not is_instance_valid(atlas_overlay) or not atlas_overlay.is_visible_in_tree():
+		return
+	_fit_surface_wraps()
+	var leaf := atlas_overlay.get_node_or_null(^"AtlasMargin") as Control
+	if leaf != null:
+		var want := leaf.get_combined_minimum_size().max(atlas_overlay.size)
+		if leaf.size.y > want.y + 0.5:
+			leaf.size = want
 
 
 func _set_atlas_visible_internal(open_now: bool) -> void:

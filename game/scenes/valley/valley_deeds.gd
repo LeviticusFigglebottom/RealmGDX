@@ -100,6 +100,12 @@ func ensure() -> Object:
 	dialogue = Svc.new(store)
 	dialogue.coin_word = VoiceWords.unit(2)
 	dialogue.price_board_fn = Callable(self, &"dialogue_prices")   # lane M: the Prices topic reads the live board
+	dialogue.reasons_fn = Callable(self, &"dialogue_reasons")    # cloud U: why the carts have stopped
+	dialogue.feast_fn = func() -> Dictionary: return TownFeast.at(session)      # cloud PR: a feast kept or looked forward to
+	dialogue.fates_fn = func() -> Array: return TownFates.of(session)           # cloud PR: thrones and realms still remembered
+	dialogue.weather_fn = func() -> String:
+		var ws: Variant = session.get(&"weather_sim") if session != null else null
+		return String((ws as Object).call(&"get_snapshot").get("weather_state", "")) if ws is Object and ws != null else ""
 	dialogue.witness_fn = Callable(self, &"talk_witnesses")
 	dialogue.stake_fn = Callable(self, &"talk_stake")
 	dialogue.silence_fn = Callable(self, &"silence_answered")
@@ -117,6 +123,18 @@ func dialogue_prices() -> Dictionary:
 	if s == null or not (s is ValleySession) or s.get(&"chronicle") == null:
 		return {}
 	return ValleyEconomyNews.new(s as ValleySession).dialogue_prices()
+
+
+## What troubles the town the slot stands in, and why (TownReasons, from the Chronicle's own causes).
+func dialogue_reasons(teller: int) -> Array:
+	var s: Object = session
+	if s == null or not is_instance_valid(s.get(&"chronicle")):
+		return []
+	var out := TownReasons.rows(s.get(&"chronicle"), int(s.get(&"active_settlement_id")), teller)
+	var war := ValleyService.war_word_of(s)          # the war at the door comes before the town's own troubles
+	if war != "":
+		out.push_front({"event": 0, "kind": "war_near", "cause": 0, "root": 0, "text": war})
+	return out
 
 
 ## The player's Person in Belorgard's store for `slot` (joined on first use).
@@ -280,13 +298,20 @@ const NEWS_PER_DAY := 2
 const NEWS_REALM_FLOOR := 0.3
 const NEWS_SALIENCE := 100
 const NEWS_CONFIDENCE := 190
-const NEWS_SKIP: Array[StringName] = [&"Deed", &"PlayerJoined", &"PlayerLeft", &"DebugNudge", &"InjectorStarted"]
+const NEWS_SKIP: Array[StringName] = [&"Deed", &"PlayerJoined", &"PlayerLeft", &"DebugNudge"]
+## A shock that struck the world by itself says which (chronicle InjectorKind -> the talk's subkind).
+const SHOCKS := {3: &"monster_migration", 4: &"prophet"}
 var _news_cursor := 0          # the Chronicle's event count already read (runtime: a load starts from its own count)
 var _news_day := -1
 var _news_today := 0
 
 
+## Whether this journey's Chronicle lives. It says so itself (New Journey hands the living models to the Chronicle alone,
+## so the session's own rules never named them, and no news reached anybody); the rules speak for a library without the word.
 func _living() -> bool:
+	var ch: Variant = session.get(&"chronicle") if session != null else null
+	if ch is Object and is_instance_valid(ch) and (ch as Object).has_method(&"is_living"):
+		return bool((ch as Object).call(&"is_living"))
 	var ov := _JourneyKnobs.overrides_of(session)
 	return String(ov.get("politics.model", "")) == "living" or String(ov.get("economy.model", "")) == "living"
 
@@ -349,7 +374,7 @@ func take_town_news(from_tick: int, to_tick: int) -> int:
 		var cid := int(ev.get("id", 0))
 		var mag := clampi(int(float(ev.get("importance", 0.3)) * float(E.FX_ONE)), E.FX_ONE / 10, E.FX_ONE * 2)
 		var id: int = store.emit_event(E.EVENT_KINDS[int(ev.kind)], [], int(store.settlement_id) if bool(p.here) else 0, mag,
-			&"chronicle", [0, 0], [cid, 0], 0, E.O_CHRONICLE, 0, int(ev.get("tick", 0)))
+			SHOCKS.get(int(ev.get("subkind", 0)), &"chronicle") if E.EVENT_KINDS[int(ev.kind)] == &"InjectorStarted" else &"chronicle", [0, 0], [cid, 0], 0, E.O_CHRONICLE, 0, int(ev.get("tick", 0)))
 		var who: Array = [hearers[posmod(cid, hearers.size())]]
 		if bool(p.here) and hearers.size() > 1:
 			who.append(hearers[posmod(cid / 7 + 1, hearers.size())])
@@ -390,6 +415,7 @@ func update_town_pressure() -> Dictionary:
 			break
 	if row.is_empty():
 		return {}
+	TownWorld.refresh(store, session, row)   # cloud PR: the people speak of the realm, laws and dangers they really live under
 	row = ValleySiegeLook.row_for(session, row)   # lane N item 26: the walked town's siege (a forced one too) is felt
 	var at_war := false
 	var owner := int(row.get("owner", 0))
@@ -884,13 +910,30 @@ func know_night_watch(residents: Object) -> void:
 		"role": "role.guard", "job": "guard", "traits": [55, 10, 50, -10, 10, 20, 70, 20], "attributes": [60, 50, 50, 50, 60],
 		"wealth": 25, "home": home if home != 0 else int(store.venue), "location": int(store.venue)})
 
+## What becomes of fire put to a wet thatch, by what wetted it (cloud WE).
+const SMOULDER := {
+	&"rain": "Rain runs off the thatch. Your fire smokes, hisses and goes out. The tithe granary stands.",
+	&"soaked": "The thatch is still soaked from the rains. Your fire smokes, sulks and goes out. The tithe granary stands.",
+	&"snow": "Snow slides off the thatch onto your fire and puts it out. The tithe granary stands.",
+}
+
 
 ## Setting the tithe granary alight: Arson against its keeper (Old Wendel, whose harvest fills it) + the Chronicle's
 ## DEED_BURN_BUILDING (prices, a shortage Situation, the granary's condition).
-func burn_granary(slot: int, pos: Vector3, observers: Array, los: Callable = Callable()) -> Dictionary:
+## Cloud WE: a thatch that is wet (WeatherActs.thatch_refuses; the card says so before he tries) only smokes and goes
+## out. That is damage to property if it is seen, never an arson, and the Chronicle hears nothing. `gutted`: the fire
+## has eaten into the building already (matter that burned), so it stands whatever the sky does.
+func burn_granary(slot: int, pos: Vector3, observers: Array, los: Callable = Callable(), gutted := false) -> Dictionary:
 	var st: Dictionary = session.get_structure_state(0) if session != null else {}
 	if bool(st.get("granary_burned", false)):
 		return {"ok": false, "error": "the granary is already ash"}
+	var why := WeatherActs.thatch_refuses(session) if not gutted else &""
+	if why != &"":
+		var tried := record(slot, &"Vandalism", {"victim_key": "wendel_marsh", "pos": pos, "observers": observers, "los": los,
+			"magnitude": 0.5, "subkind": "smoulder", "place_key": "granary"})
+		tried["smoulder"] = true
+		caption.emit(ThemeData.word("granary.smoulder_" + String(why), String(SMOULDER[why])), "deed")
+		return tried
 	var rec := record(slot, &"Arson", {"victim_key": "wendel_marsh", "pos": pos, "observers": observers, "los": los,
 		"magnitude": 1.6, "subkind": "granary", "place_key": "granary", "chronicle": "burn_granary", "pct": 90})
 	var unseen := (rec.get("witnesses", []) as Array).is_empty()
@@ -940,6 +983,13 @@ func bandit_slain(slot: int, combat_id: String, pos: Vector3, observers: Array =
 	if captain:
 		caption.emit("Gorm Ironhand, captain of the crag, is dead.", "deed")
 	return rec
+
+
+## `slot`'s player emptied the den whose beasts hunt round the town (ValleyPlaces.clear_nest): the Chronicle's den is
+## empty too, and the notice that asks for help against its beasts is answered (cloud PR, chronicle/src/lairs.cpp).
+func den_cleared(slot: int) -> Dictionary:
+	ensure()
+	return _chronicle_deed(slot, "clear_lair", {}, 0)
 
 
 ## Whether the crag captain still lives in Belorgard's store (his Person; true when he has none yet).

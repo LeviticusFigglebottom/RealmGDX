@@ -155,7 +155,10 @@ static func pockets(lv: Node, pid: int) -> Array[Dictionary]:
 
 
 ## PickpocketSim's own odds for `item_id` out of the pockets of `m`, from where he stands and in this light.
+## A purse is never felt by whoever has the perk (cloud SK, roguery.act_purse): only eyes can give him away then.
 func odds(lv: Node, m: Dictionary, items: Array[Dictionary], item_id: String) -> float:
+	if item_id == "purse" and SkActs.has_act(lv.get(&"session"), _slot(lv), "roguery.act_purse"):      # theme-lint: ok (a perk's effect key)
+		return 1.0
 	var a := ValleyStealth.body_of(lv)
 	var g: ValleyResidents.Agent = m["agent"]
 	var clock := _residents(lv).clock
@@ -565,6 +568,15 @@ func _present(lv: Node, kind: String, spec: Dictionary) -> Dictionary:
 	spec["show_hints"] = true
 	spec["realm_material"] = "forge_iron"
 	return _card.present(spec)
+
+
+## For the HUD's eye (ValleyAwareness): {victim: who is no witness of it} while his hand is at somebody's pocket or the
+## box, else {}.
+static func wrong_card(lv: Node) -> Dictionary:
+	var me := of(lv)
+	if me != null and me.is_open() and me._kind == "pockets":
+		return {"victim": int(_dl(lv).store.person_by_key(StringName(me._mark)))}
+	return {"victim": box_owner(lv)} if at_box(lv) else {}
 
 
 func is_open() -> bool:

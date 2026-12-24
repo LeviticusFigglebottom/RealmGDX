@@ -24,7 +24,18 @@ var active_preset_id: String = "old_empire"
 var active_seed: int = 1
 var map_mode: int = MAP_MODE_POLITICAL
 var paused: bool = true
-var speed_days: int = 10
+## How fast the watched history runs: days a second, 0 as fast as it goes (SPEEDS).
+var speed_days: int = 30
+## Days let pass by the watcher since the world was made (buttons and clock): a journey begun after that begins on this
+## very day (MainMenu.launch_new_world), not on the next day before a holiday.
+var watched_days: int = 0
+var _owed := 0.0                       # days due and not yet lived, under one speed-second
+
+const SPEEDS: Array[int] = [1, 7, 30, 360, 0]
+const SPEED_LABELS := {1: "A day a second", 7: "A week a second", 30: "A month a second", 360: "A year a second", 0: "As fast as it goes"}
+## Time the clock may take out of one frame, ms. A single day can take longer than this (a month's end); no second one
+## is begun then.
+const CLOCK_BUDGET_MS := 6.0
 
 var _schema_path: String = ""
 var _preset_path: String = ""
@@ -85,6 +96,9 @@ func start_world(preset_id: String, seed: int, overrides_sets := {}, custom_sche
 	_preset_path = pp
 	_overrides_sets = overrides_sets.duplicate(true)
 	_last_error = ""
+	watched_days = 0
+	_owed = 0.0
+	paused = true
 	return {
 		"ok": true,
 		"error": "",
@@ -117,6 +131,35 @@ func set_map_mode(mode: int) -> Dictionary:
 
 func set_paused(p: bool) -> void:
 	paused = p
+	_owed = 0.0
+
+
+## The next speed of SPEEDS (after the fastest comes the slowest again).
+func cycle_speed() -> int:
+	speed_days = SPEEDS[(SPEEDS.find(speed_days) + 1) % SPEEDS.size()]
+	_owed = 0.0
+	return speed_days
+
+
+## One frame of the running clock: whole days only, one at a time, so the history is the same whatever the speed, the
+## frame rate or the budget (only how far it has come differs). What a slow frame could not do is not made up for beyond
+## one second's worth. Returns the days lived.
+func run_clock(delta: float, budget_ms: float = CLOCK_BUDGET_MS) -> int:
+	if paused or not _is_live_chronicle(ch) or int(ch.get_tick()) > MAX_SAFE_TICK - MenuFormat.TICKS_PER_DAY * 400:
+		return 0
+	var due := MAX_STEP_DAYS
+	if speed_days > 0:
+		_owed = minf(_owed + maxf(delta, 0.0) * float(speed_days), maxf(1.0, float(speed_days)))
+		due = floori(_owed)
+	var t0 := Time.get_ticks_usec()
+	var done := 0
+	while done < due and (done == 0 or float(Time.get_ticks_usec() - t0) < budget_ms * 1000.0):
+		ch.advance_days(1)
+		done += 1
+	if speed_days > 0:
+		_owed -= float(done)
+	watched_days += done
+	return done
 
 
 func step_years(years: int) -> Dictionary:
@@ -705,6 +748,14 @@ func build_watch_ui(parent: Control, comparison := {}, opts := {}) -> Dictionary
 	pause_btn.add_theme_font_size_override(&"font_size", 14)
 	ctrl_row.add_child(pause_btn)
 
+	var speed_btn := Button.new()
+	speed_btn.name = "WatchSpeedButton"
+	speed_btn.text = String(SPEED_LABELS[speed_days])
+	speed_btn.tooltip_text = "How fast the history runs while time is running."
+	speed_btn.add_theme_font_size_override(&"font_size", 14)
+	ctrl_row.add_child(speed_btn)
+	pause_btn.name = "WatchPauseButton"
+
 	var step_btns := {}
 	for yr_step: int in [1, 5, 10]:
 		var sb := Button.new()
@@ -720,6 +771,7 @@ func build_watch_ui(parent: Control, comparison := {}, opts := {}) -> Dictionary
 		jump_btn.text = "Begin Here"
 		jump_btn.theme_type_variation = &"PrimaryButton"
 		jump_btn.pressed.connect(func() -> void:
+			set_paused(true)               # the journey begins on this very day
 			(on_jump_in as Callable).call()
 		)
 		ctrl_row.add_child(jump_btn)
@@ -816,6 +868,8 @@ func build_watch_ui(parent: Control, comparison := {}, opts := {}) -> Dictionary
 		"mode_btns": mode_btns,
 		"step_btns": step_btns,
 		"jump_btn": jump_btn,
+		"pause_btn": pause_btn,
+		"speed_btn": speed_btn,
 		"draw_cache": draw_cache,
 		"max_cards": max_cards,
 	}
@@ -826,12 +880,23 @@ func build_watch_ui(parent: Control, comparison := {}, opts := {}) -> Dictionary
 			refresh_watch_ui(handle)
 		)
 	pause_btn.toggled.connect(func(playing: bool) -> void:
-		paused = not playing
+		set_paused(not playing)
 		pause_btn.text = "Time: Running" if playing else "Time: Stopped"
+		if not playing:
+			refresh_watch_ui(handle)      # stopped: everything on the page is of this very day
 	)
+	speed_btn.pressed.connect(func() -> void:
+		speed_btn.text = String(SPEED_LABELS[cycle_speed()])
+	)
+	var clock := WatchClock.new()
+	clock.name = "WatchClock"
+	clock.watch = self
+	clock.handle = handle
+	root_vb.add_child(clock)
 	for yr_step: int in [1, 5, 10]:
 		(step_btns[yr_step] as Button).pressed.connect(func() -> void:
-			step_years(yr_step)
+			if bool(step_years(yr_step).get("ok", false)):
+				watched_days += yr_step * 360
 			refresh_watch_ui(handle)
 		)
 
@@ -839,19 +904,63 @@ func build_watch_ui(parent: Control, comparison := {}, opts := {}) -> Dictionary
 	return handle
 
 
-func refresh_watch_ui(handle: Dictionary) -> void:
-	if not _is_live_chronicle(ch):
-		return
-	var snap := render_map_snapshot(map_mode)
-	if bool(snap["ok"]):
-		(handle["map_rect"] as TextureRect).texture = snap["texture"]
+## Lets the history run while the page is on screen, and keeps the page up with it a piece a beat: towns and travellers
+## every BEAT_S, the map, the realms and the cards in turn between them, so no frame draws all of it.
+class WatchClock extends Node:
+	const BEAT_S := 0.1
+	var watch: M6WatchMode = null
+	var handle: Dictionary = {}
+	var days := 0                    # lived by this clock (tests)
+	var longest_ms := 0.0            # the longest frame's work since the clock was made
+	var _beat := 0.0
+	var _turn := 0
 
+	func _process(delta: float) -> void:
+		if watch == null or watch.paused or handle.is_empty() or not (handle["root"] as Control).is_visible_in_tree():
+			return
+		var t0 := Time.get_ticks_usec()
+		var n := watch.run_clock(delta)
+		days += n
+		_beat += delta
+		if n > 0:
+			watch.refresh_head(handle)
+		if _beat >= BEAT_S:
+			_beat = 0.0
+			_turn = (_turn + 1) % 6
+			match _turn:
+				1: watch.refresh_map(handle)
+				3: watch.refresh_realms(handle)
+				5: watch.refresh_cards(handle)
+				_: watch.refresh_places(handle)
+		longest_ms = maxf(longest_ms, float(Time.get_ticks_usec() - t0) / 1000.0)
+
+
+func refresh_watch_ui(handle: Dictionary) -> void:
+	if not _is_live_chronicle(ch) or handle.is_empty():
+		return
+	refresh_map(handle)
+	refresh_head(handle)
+	refresh_realms(handle)
+	refresh_places(handle)
+	refresh_cards(handle)
+
+
+func refresh_map(handle: Dictionary) -> void:
+	var img: Image = ch.render_map(map_mode)
+	if img != null and not img.is_empty():
+		(handle["map_rect"] as TextureRect).texture = ImageTexture.create_from_image(img)
 	var mode_btns: Dictionary = handle["mode_btns"]
 	for m in mode_btns.keys():
-		(mode_btns[m] as Button).button_pressed = (int(m) == map_mode)
+		(mode_btns[m] as Button).set_pressed_no_signal(int(m) == map_mode)
 
+
+func refresh_head(handle: Dictionary) -> void:
+	(handle["year_label"] as Label).text = "The realm in year %d" % int(ch.get_year()) if paused \
+		else "The realm, %s" % ChronicleFormat.format_calendar_tick(int(ch.get_tick()))
+
+
+func refresh_realms(handle: Dictionary) -> void:
 	var summ: Dictionary = ch.get_summary()
-	(handle["year_label"] as Label).text = "The realm in year %d" % int(ch.get_year())
 	(handle["summary_label"] as Label).text = "%s souls · %d realms · %d settlements · %d things have happened" % [
 		MenuFormat.format_int_commas(int(summ.get("population", 0))),
 		int(summ.get("realms", 0)),
@@ -894,14 +1003,24 @@ func refresh_watch_ui(handle: Dictionary) -> void:
 		leg.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.add_child(leg)
 		legend_list.add_child(row)
+	(handle["draw_cache"] as Dictionary)["realm_color"] = realm_color
 
+
+func refresh_places(handle: Dictionary) -> void:
 	var draw_cache: Dictionary = handle["draw_cache"]
 	draw_cache["settlements"] = ch.get_settlements()
 	draw_cache["parties"] = ch.get_parties()
-	draw_cache["realm_color"] = realm_color
 	draw_cache["world_vox"] = maxi(1, int(ch.world_size_vox()))
 	(handle["overlay"] as Control).queue_redraw()
 
+
+## The newest events as cards; built again only when there is a newer one.
+func refresh_cards(handle: Dictionary) -> void:
+	var newest: Array = ch.events_since(0, 0.45, true)
+	var stamp := "%d|%d" % [ch.get_instance_id(), int((newest[-1] as Dictionary).get("id", 0)) if not newest.is_empty() else -int(ch.get_tick())]
+	if String(handle.get("cards_stamp", "")) == stamp:
+		return
+	handle["cards_stamp"] = stamp
 	var cards_vb: VBoxContainer = handle["cards_vb"]
 	for c in cards_vb.get_children():
 		c.queue_free()

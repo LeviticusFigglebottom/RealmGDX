@@ -21,6 +21,10 @@
     },
     "blade_6b": {
       "name": "Hilt and Weight"
+    },
+    "blade_2a": {
+      "name": "The Catch",
+      "doc": "A blow you caught stays caught: your blade breaks 10% more poise, and if you shove in the opening it made, what he fights with is wrenched out of his hand."
     }
   }
 }

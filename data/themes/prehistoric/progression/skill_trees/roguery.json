@@ -30,6 +30,11 @@
     },
     "roguery_7b": {
       "name": "Friends at the Pen"
+    },
+    "roguery_2a": {
+      "name": "A Face at the Gathering",
+      "doc": "A pouch you lift from behind is never felt: only somebody looking can give you away. And only someone within about 11 m can put a name to you."
     }
-  }
+  },
+  "lines": {}
 }

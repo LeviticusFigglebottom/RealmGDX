@@ -965,7 +965,7 @@ func _build_stair(s: Dictionary, G: int, U: int) -> void:
 ## lean-to when there is one. Counts and extras scale with wealth.
 func _furnish() -> void:
 	if plan.interior.has("trade"):
-		preload("res://world/trade_rooms.gd").new(self).fill_rooms(plan.interior.trade, fl.has(&"u") and not stair.is_empty())
+		preload("res://world/trade_rooms.gd").new(self).furnish_trade(plan.interior.trade, fl.has(&"u") and not stair.is_empty())
 		return
 	if plan.interior.has("own"):
 		_furnish_own(fl.has(&"u") and not stair.is_empty())
@@ -1033,10 +1033,10 @@ func _furnish() -> void:
 			_table_group(&"g", &"main", rich, poor)
 	if notes[-1] == "table g: no place":
 		_table_group(&"g", &"main", rich, true, true)   # a small table for two, then
-	if plan.interior.has("clear") and notes[-1].begins_with("table g: no place"):
-		_wall_table_any(&"g", &"main", poor)             # the open floor is kept: the table goes to a wall
 	if named and not two:
 		_dwellers(work_room)
+	if plan.interior.has("clear") and notes[-1].begins_with("table g: no place"):
+		_wall_table_any(&"g", &"main", poor)             # the open floor is kept: the table goes to a wall
 	# Storage and washing by the beds.
 	_wall(sleep_f, sleep_room, 14, 10, 11, _chest, &"chest", _far_from_door(sleep_f))
 	if not poor:

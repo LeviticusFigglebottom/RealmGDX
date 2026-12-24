@@ -92,6 +92,12 @@ func _places() -> Array:
 	return out
 
 
+## The HUD's eye as it is drawn now, in three steps; -1: not on the screen.
+func _eye_shown() -> int:
+	var e := v.hud.awareness_eye
+	return ValleyStealth.step_of(e.level) if e != null and e.is_visible_in_tree() else -1
+
+
 ## Past him by the keys, eight metres before his face. {worst: the widest the eye was, witnessed, steps, m}.
 func _past(crouch: bool) -> Dictionary:
 	await _esc()
@@ -113,13 +119,15 @@ func _past(crouch: bool) -> Dictionary:
 		var dl: ValleyDeeds = v.session.deeds
 		var wit := CrimeWitness.witnesses(dl.store, dl.person_of(slot), 0, p, dp().observers(), dp()._los)
 		var said := ValleyStealth.look(v)
-		_looks += 1
-		_lies += int((said == CrimeWitness.SEEN) == wit.is_empty())
+		if crouch:          # upright there is no eye
+			var pm := int(Awareness.people(dl.store, dl.person_of(slot), 0, p, dp().observers(), dp()._los).pm)
+			_looks += 1
+			_lies += int((pm <= 0 and not wit.is_empty()) or (pm >= 1000 and wit.is_empty()) or (said == ValleyStealth.UNSEEN and pm > 0))
 		out.steps += 1
 		out.witnessed += int(not wit.is_empty())
 		out.worst = maxi(out.worst, said)
 		out.crouched = out.crouched and v.player_actor.crouched
-		out.shown = maxi(int(out.shown), v.hud.eye_shown())
+		out.shown = maxi(int(out.shown), _eye_shown())
 		if (p - from).dot(side) >= 2.0 * HALF_WAY_M or (int(out.steps) % 30 == 0 and p.distance_to(last) < 0.5):
 			break
 		last = p if int(out.steps) % 30 == 0 else last
@@ -172,12 +180,12 @@ func _live() -> void:
 	var dc := await _past(true)
 	_gate("SL1", int(ds.witnessed) > 0 and int(dc.witnessed) > 0 and bool(dc.crouched) and float(ds.m) > 12.0 and float(dc.m) > 12.0,
 		"by day he is seen eight metres off, upright and crouched", "upright %s crouched %s" % [str(ds), str(dc)])
-	_gate("SL5", shown_up == -1 and int(dc.shown) >= CrimeWitness.HALF_SEEN and v.hud.eye_shown() == -1 and bool(law().thief(slot)["eye_told"]),
-		"the eye shows only while he crouches, and was explained once", "upright %d crouched %d after %d" % [shown_up, dc.shown, v.hud.eye_shown()])
+	_gate("SL5", shown_up == -1 and int(dc.shown) >= ValleyStealth.HALF_SEEN and _eye_shown() == -1 and bool(law().thief(slot)["eye_told"]),
+		"the eye shows only while he crouches, and was explained once", "upright %d crouched %d after %d" % [shown_up, dc.shown, _eye_shown()])
 	await _hour(23.5)
 	var ns := await _past(false)
 	var nc := await _past(true)
-	_gate("SL2", int(ns.witnessed) > 0 and int(nc.witnessed) == 0 and int(nc.worst) < CrimeWitness.SEEN and float(nc.m) > 12.0,
+	_gate("SL2", int(ns.witnessed) > 0 and int(nc.witnessed) == 0 and int(nc.worst) < ValleyStealth.SEEN and float(nc.m) > 12.0,
 		"by night upright he is seen; crouched he comes past unseen", "upright %s crouched %s" % [str(ns), str(nc)])
 	var g := v.valley_gear.gear
 	var it := GearMaker.make(g.ledger.data, "lantern", {"seed": 1, "person": 1, "year": 100, "tick": 0, "place": ""}, {})

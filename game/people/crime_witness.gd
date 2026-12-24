@@ -14,12 +14,17 @@ extends RefCounted
 ## `los_boxes([...AABB])`. Default: always clear.
 ##
 ## Modes: lenient (≤10 m, 60° half-cone, awake, clear line), realistic (≤18 m in a 100° half-cone or ≤4 m by
-## hearing, awake, clear line, a notice roll per deed falling with distance), omniscient (everyone at the place).
+## hearing, awake, clear line), omniscient (everyone at the place).
+## Realistic is what the player can read off the street: whoever is within earshot, or within SURE_RANGE and facing the
+## act (the lenient cone), sees it, always. Only the doubtful edge, farther off or out of the corner of an eye, is a
+## notice roll per deed falling with distance.
 
 const R := preload("res://people/people_rng.gd")
 const E := preload("res://people/people_enums.gd")
 
 const HEAR_RANGE := 4.0
+const SURE_RANGE := 10.0
+const FACING_COS := 0.5          # a 60° half-cone
 
 ## Tests only (test_crime_notice, the planted fault): true throws the notice die once per person and hour, as before.
 static var planted_one_die := false
@@ -43,7 +48,7 @@ static func witnesses(store: Object, agent: int, victim: int, act_pos: Vector3, 
 		var p := notice_pm(o, act_pos, los, mode)
 		if p <= 0:
 			continue
-		if mode == "realistic":
+		if p < 1000:
 			if nth < 0:
 				nth = 0 if planted_one_die else deeds_this_tick(store)
 			var cur := R.Cursor.new(store.seed, id, R.PPL_WITNESS, store.tick)
@@ -54,45 +59,6 @@ static func witnesses(store: Object, agent: int, victim: int, act_pos: Vector3, 
 		if out.size() >= 8:
 			break
 	return out
-
-
-## The chance (per mille) that `o` notices the act: 0 when they cannot see or hear it from where they stand. `stretch`:
-## as if they saw and heard this much farther (the HUD's eye asks who nearly does).
-static func notice_pm(o: Dictionary, act_pos: Vector3, los: Callable, mode: String, stretch := 1.0) -> int:
-	if not bool(o.get("awake", true)):
-		return 0
-	var pos: Vector3 = o.pos
-	var to := act_pos - pos
-	var dist := to.length()
-	var max_d := (10.0 if mode == "lenient" else 18.0) * float(o.get("sight", 1.0)) * stretch
-	var heard := mode == "realistic" and dist <= HEAR_RANGE * float(o.get("hear", 1.0)) * stretch
-	if dist > max_d and not heard:
-		return 0
-	var facing: Vector3 = o.get("facing", Vector3.FORWARD)
-	var flat := Vector3(to.x, 0.0, to.z).normalized() if dist > 0.01 else facing
-	var cosang := Vector3(facing.x, 0.0, facing.z).normalized().dot(flat)
-	if cosang < (0.5 if mode == "lenient" else -0.17) and not heard:
-		return 0
-	if los.is_valid() and not heard and not bool(los.call(pos, act_pos)):
-		return 0
-	return clampi(980 - int(dist * 30.0), 300, 980) if mode == "realistic" else 1000
-
-
-enum {UNSEEN, HALF_SEEN, SEEN}
-const NEARLY := 1.35          # whoever would notice from this much nearer half notices now
-
-
-## What the HUD's eye shows: SEEN when a deed done here and now would have a witness (the very answer of `witnesses`,
-## its notice die too), HALF_SEEN when somebody could notice and does not just now, or nearly could, else UNSEEN.
-static func eye(store: Object, agent: int, act_pos: Vector3, observers: Array, los: Callable = Callable(), mode: String = "") -> int:
-	if mode == "":
-		mode = String(store.knob("player.crime_witnesses", "realistic"))
-	if not witnesses(store, agent, 0, act_pos, observers, los, mode).is_empty():
-		return SEEN
-	for o: Dictionary in observers:
-		if int(o.id) != agent and notice_pm(o, act_pos, los, mode, NEARLY) > 0:
-			return HALF_SEEN
-	return UNSEEN
 
 
 ## How many deeds the Chronicle holds for this very tick. The store's tick moves an hour at a time in the valley, so
@@ -117,6 +83,34 @@ static func hidden_from(store: Object, agent: int, victim: int, act_pos: Vector3
 	var clear := observers.map(func(o: Dictionary) -> Dictionary: return o.merged({"sight": float(o.get("clear", 1.0))}, true))
 	var saw := witnesses(store, agent, victim, act_pos, observers, los, mode)
 	return witnesses(store, agent, victim, act_pos, clear, los, mode).filter(func(id: int) -> bool: return not id in saw)
+
+
+## How likely (per mille) the observer `o` notices an act at `act_pos`: 0 when he cannot (asleep, too far, turned away,
+## a wall between), 1000 where the mode leaves nothing to chance. The one rule: `witnesses` rolls against it, and the
+## awareness eye on the HUD (Awareness) shows it.
+static func notice_pm(o: Dictionary, act_pos: Vector3, los: Callable, mode: String) -> int:
+	if mode == "omniscient":
+		return 1000
+	if not bool(o.get("awake", true)):
+		return 0
+	var pos: Vector3 = o.pos
+	var to := act_pos - pos
+	var dist := to.length()
+	var max_d := (SURE_RANGE if mode == "lenient" else 18.0) * float(o.get("sight", 1.0))
+	var heard := mode == "realistic" and dist <= HEAR_RANGE * float(o.get("hear", 1.0))
+	if dist > max_d and not heard:
+		return 0
+	var facing: Vector3 = o.get("facing", Vector3.FORWARD)
+	var flat := Vector3(to.x, 0.0, to.z).normalized() if dist > 0.01 else facing
+	var cosang := Vector3(facing.x, 0.0, facing.z).normalized().dot(flat)
+	var in_cone := cosang >= (FACING_COS if mode == "lenient" else -0.17)
+	if not in_cone and not heard:
+		return 0
+	if los.is_valid() and not bool(los.call(pos, act_pos)) and not heard:
+		return 0
+	if mode != "realistic" or heard or (dist <= SURE_RANGE and cosang >= FACING_COS):
+		return 1000
+	return clampi(980 - int(dist * 30.0), 300, 980)
 
 
 ## Cloud X B2 law: of the witnesses `ids`, those who could tell who did it while the agent wore a disguise. A fixed,

@@ -84,6 +84,7 @@ var _fight_rows: Array[Dictionary] = []
 var ground_carpet: GroundCarpet = null   # the small plants and small life near every lens (world/nature)
 var nature_voice: NatureVoice = null     # birds, bees and far wolves (world/nature)
 var wild_monsters: WildMonsters = null  # the lairs of the open country (AiDirector owns it), null with the region off
+var ice: RiverIce = null              # cloud SK magic: ice a spell laid on open water, null when there is none
 var region: RegionPager = null      # the streamed country round Belorgard (world/region), null when off
 var player_spawn: Vector3 = Vector3.ZERO
 var spawn_point: Vector3 = Vector3.ZERO
@@ -239,7 +240,7 @@ func _init_materials() -> void:
 ## Whether a new valley gets the country round Belorgard (world/region) when `build` is not told: the REALM_REGION
 ## switch build_valley reads. Static, so the menu (JourneyPlaces) can ask before any world exists.
 static func region_on() -> bool:
-	return DataRoot.country_on()
+	return DataRoot.country_on() and ThemeTown.country()   # B5: a theme's small world may stand alone
 
 
 ## Clean alias supporting both `build(session, hamlet_idx, opts)` and standalone `build(null, 0, opts)`.
@@ -413,7 +414,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 			carpet.heads_fn = player_heads
 			_terrain_root.add_child(carpet)
 			ground_carpet = carpet
-		if build_visuals_enabled and DisplayServer.get_name() != "headless":
+		if build_visuals_enabled and WorldSound.on():
 			var voice := WaterVoice.new()
 			voice.flows.append(WaterFlow.belorgard(landscape))
 			if region != null and region.water_flow != null:
@@ -706,6 +707,13 @@ func ground_y_at(x: float, z: float) -> float:
 	if is_instance_valid(landscape):
 		return landscape.ground_y_at(x, z)
 	return float(GROUND_Y + 1) * S
+
+
+## Cloud SK magic: what bears a body at (x, z): the ice a spell laid on the water, else the ground. For whoever walks
+## without physics. Main thread only (ground_y_at is asked by workers, and they want the ground).
+func stand_y_at(x: float, z: float) -> float:
+	var top: float = ice.top_at(x, z) if is_instance_valid(ice) else -INF
+	return top if top > -INF else ground_y_at(x, z)
 
 
 # B1 callers (docs/slice/b1/CALLERS.md): the voxel ground's answers by world position, right on any page. Inside
@@ -1733,7 +1741,7 @@ func _physics_process(dt: float) -> void:
 
 ## Unified water surface query across the entire Valley River, Millpond & Flooded Reliquary dungeon!
 func query_water_y(w_pos: Vector3) -> float:
-	if not w_pos.is_finite():
+	if not w_pos.is_finite() or (ice != null and ice.covers(w_pos)):
 		return -INF
 	if in_dungeon(w_pos):
 		var dslot := dungeon_slot_at(w_pos)
@@ -1946,7 +1954,7 @@ func _build_embedded_dungeon() -> void:
 	dungeon_bestiary = DungeonBestiary.new()
 	_dungeon_root.add_child(dungeon_bestiary)
 	dungeon_bestiary.pre_planned = d_pre_best
-	dungeon_bestiary.setup(dungeon_built, d_reach, d_seed, DUNGEON_WORLD_OFFSET, d_off, build_visuals_enabled)
+	dungeon_bestiary.setup(dungeon_built, d_reach, d_seed, DUNGEON_WORLD_OFFSET, d_off, build_visuals_enabled, _barrow_roster)
 	DungeonBarrowSave.bind(session, dungeon_bestiary)  # WS8b: a loaded (or carried-over) faction state
 	LoadTrace.add("dungeon.bestiary", lt)
 	lt = Time.get_ticks_usec()
@@ -2061,6 +2069,9 @@ static var dungeon_spec: Dictionary = {}
 
 ## Starts the dungeon's plan, voxel build and walk lint on a worker (they read only the plan, the dungeon palette
 ## and the locked M4 data tables, and touch no node). Same seed and theme as _build_embedded_dungeon uses.
+var _barrow_roster: Array = []          # who stands in the barrow in this world ([]: as usual)
+
+
 func _start_dungeon_prefetch() -> void:
 	if _dungeon_task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_dungeon_task)
@@ -2069,6 +2080,8 @@ func _start_dungeon_prefetch() -> void:
 	var d_theme := StringName(dungeon_spec.get("grammar_theme", dz.get("dungeon_theme", &"reliquary")))
 	var d_biome := StringName(dungeon_spec.get("grammar_biome", &"lakeland"))
 	var d_pack: Array = dungeon_spec.get("pack", [])       # tools only, like the rest of dungeon_spec
+	_barrow_roster = DungeonOccupants.world_roster(TownWorld.levels(preload("res://core/journey_knobs.gd").overrides_of(session))) if session != null and d_pack.is_empty() else []
+	var d_roster := _barrow_roster
 	var out: Array = [null, {}, {}, {}]
 	_dungeon_pre = out
 	var mesh_out: Array = [[], null]
@@ -2101,7 +2114,7 @@ func _start_dungeon_prefetch() -> void:
 		out[2] = DungeonWalkability.lint(built, {keep_reach = true})
 		# P1 perf (round six): the bestiary's data, stand columns and occupant plan here too (were 400-1000 ms of
 		# dungeon.bestiary on the main thread at Continue); DungeonBestiary.setup takes them as pre_planned.
-		out[3] = DungeonBestiary.plan_data(built, (out[2] as Dictionary).get("reach", {}), d_seed)
+		out[3] = DungeonBestiary.plan_data(built, (out[2] as Dictionary).get("reach", {}), d_seed, d_roster)
 		WorkerThreadPool.wait_for_task_completion(geo),
 		true, "valley dungeon prefetch")
 

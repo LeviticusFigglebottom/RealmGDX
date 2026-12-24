@@ -394,7 +394,7 @@
       "The laws change and we pay for it."
     ],
     "politics.war": [
-      {"t": "War with {politics.enemy}. My boy's gone with the levy. I light a candle every night.", "tags": ["warm", "gloomy"]},
+      {"t": "War with {politics.enemy}. My boy's gone with the levy. I light a candle every night.", "when": ["has:place.policies:conscription"], "tags": ["warm", "gloomy"]},
       {"t": "War's good for business. Swords, bandages, coffins. Bad for everything else.", "tags": ["greedy", "dark"]},
       {"t": "We'll crush {politics.enemy}! Or they'll crush us. Either way, crushing.", "tags": ["brave", "whimsy"]},
       {"t": "The crows know there's a war before we do. Look at them, fat as priests.", "tags": ["dark", "profane"]},

@@ -595,7 +595,7 @@ func vars_of(poi: String, states: Array[String]) -> Dictionary:
 	return {
 		"title": String(e.get("title", poi)), "Title": cap(String(e.get("title", poi))), "line": String(e.get("line", "")),
 		"ritual": String(e.get("ritual", "")), "ritual_cost": int(e.get("ritual_cost", 0)), "cost": 2,
-		"boon": boon, "boon_text": boon_text(boon), "item": item, "item_name": item_name(item), "item_the": item_the(item),
+		"blessing": String(e.get("blessing", "")), "boon": boon, "boon_text": boon_text(boon), "item": item, "item_name": item_name(item), "item_the": item_the(item),
 		"pay": int(e.get("pay", 5)), "hours": hours, "hours_word": String((data.get("hours_word", {}) as Dictionary).get(hours, hours)),
 		"hours_hint": String((w.get("hours_hint", {}) as Dictionary).get(hours, "")), "lore": String(e.get("lore", "story")),
 		"who": occupant(poi, states), "tale": String(e.get("tale", "")),
@@ -716,6 +716,7 @@ func resolve(poi: String, choice_id: String, ctx: Dictionary) -> Dictionary:
 	out["rumour"] = String(eff.get("rumour", ""))
 	out["reveal"] = bool(eff.get("reveal", false))
 	out["reveal_n"] = int(eff.get("reveal_n", 0))        # scenic.json: an act that marks so many places of its own accord
+	out["bless"] = String(eff.get("bless", ""))          # the day's blessing by the shrine's kind: the caller gives it (TownBlessing)
 	out["drink"] = float(eff.get("drink", 0.0))          # nature_acts.json: thirst quenched (ValleyNeeds)
 	out["risk"] = (eff.get("risk", {}) as Dictionary).duplicate()   # drawn by the caller (RealmRng)
 	out["trace"] = bool(eff.get("trace", false))         # who camped here: a hook for the road director
