@@ -643,6 +643,8 @@ $godotSuites = @(
     @{ Name = "test_town_home_journey"; Script = "res://tests/townlife/test_town_home_journey.gd" },
     # Cloud CT, V45: the rooms behind the trade houses, the keeper at work, one job done in each (about 5 min).
     @{ Name = "test_town_trade_rooms"; Script = "res://tests/townlife/test_town_trade_rooms.gd" },
+    # Cloud X: the inn says the hour it is and the crowd it has (seconds).
+    @{ Name = "test_inn_hour"; Script = "res://tests/life/test_inn_hour.gd" },
     # Cloud X defeat frame: the lost hours behind the card: the same hash as in one call, no frame over 0.1 s, and a second
     # blow, a save, a load and leaving in the middle (about 2 min).
     @{ Name = "test_defeat_frame"; Script = "res://tests/life/test_defeat_frame.gd" },
@@ -902,6 +904,7 @@ $godotSuites = @(
     # inside, back out on all six readings; F7 keeps the standalone purse), the background's starting coin and kit,
     # and the inn's deeds reaching Belorgard's people.
     @{ Name = "test_inn_purse"; Script = "res://tests/inn_purse/test_inn_purse.gd" },
+    @{ Name = "test_inn_town"; Script = "res://tests/pr/test_inn_town.gd" },
     # WS9b: shadow soups, sway twins, per-light caster sets, one-draw rats, the flame field, held-material bakes.
     @{ Name = "test_ws9b_casters"; Script = "res://tests/ws9/test_ws9b_casters.gd" },
     # Lane scenes: the hamlet's resident tiers (only the nearest run the full physics tick; counts and ratios, ~1 min).
