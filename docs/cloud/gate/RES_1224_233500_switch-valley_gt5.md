@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-valley_gt5 (partial, 23:56 UTC, by GT5; 13 of 18)
+# Result 1224_233500_switch-valley_gt5 (partial, 23:56 UTC, by GT5; 14 of 18)
 - taken by GT5, 2026-12-24 23:28 UTC
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -17,8 +17,9 @@
 | test_bandit_captain_notice | PASS | 73 | 2.5 | 0 | 0 |
 | test_valley_deeds_live | **red** (exit 1) | 286 | 3.8 | 0 | 2 |
 | test_m4_proof_live_clock | PASS | 73 | 2.5 | 0 | 0 |
+| test_valley_spell_deed | PASS | 82 | 2.8 | 0 | 0 |
 
-Still to come: test_we_sickness_journey_REGION_0, test_valley_spell_deed, test_we_fire_journey, test_valley_spell_granary, test_war_band_journey
+Still to come: test_we_sickness_journey_REGION_0, test_we_fire_journey, test_valley_spell_granary, test_war_band_journey
 
 ### test_overhaul_p4_valley_world: failing lines
 ```
