@@ -4371,12 +4371,21 @@ func _solve_shot_from(aim: Dictionary, speed: float, gravity: float, muzzle_forw
 	# wall stands between.
 	var faces := player_actor.face_yaw if player_actor.saddle == null else player_actor.saddle.look_yaw      # (a rider looks one way and is carried another)
 	var face := Vector3(sin(faces), 0.0, cos(faces))
+	var on_body := soft or not bare.is_empty() or _is_body(ap["collider"])
+	# Something at his very breast: the lens over his shoulder looks across him there (54 degrees at 0.8 m), and a hand held out
+	# that way stood beside the foe and shot past him. It goes straight at him, from as far out as there is room.
+	var there := Vector3(aim_pt.x - chest.x, 0.0, aim_pt.z - chest.z)
+	# (his post or his shield may be what the crosshair is on: the same, but a corner abreast of him is looked round)
+	var before := there.normalized().dot(Vector3(fwd.x, 0.0, fwd.z).normalized())
+	var close := there.length() < BODY_CLOSE_M and there.length() > 0.05 and before > (0.0 if on_body else 0.25)
+	if close:
+		face = there.normalized()
+		muzzle_forward = clampf(there.length() - 0.3, 0.0, muzzle_forward)
 	var wanted := chest + face * muzzle_forward + Vector3(0.0, 0.12, 0.0)
 	var muzzle := AimSolver.clear_muzzle(space, chest, wanted, exclude)
-	var on_body := soft or not bare.is_empty() or _is_body(ap["collider"])
 	# What lies under the crosshair may stand abreast of his hand or behind it (the corner he looks round): the shot goes out
 	# before him through the crosshair's line, never sideways or back.
-	var ahead := (aim_pt - muzzle).dot(fwd)
+	var ahead := (aim_pt - muzzle).dot(fwd) if not close else INF
 	var vel := AimSolver.launch_velocity(muzzle, aim_pt + fwd * maxf(0.0, (BODY_AHEAD_M if on_body else WALL_AHEAD_M) - ahead), speed, gravity)
 	return {"muzzle": muzzle, "velocity": vel, "aim_point": aim_pt, "aim_hit": bool(ap["hit"]), "soft_locked": soft,
 		"on_body": on_body, "on_ground": not soft and bare.is_empty() and not _is_body(ap["collider"]) and (ap.get("normal", Vector3.ZERO) as Vector3).y >= 0.7}
@@ -4388,6 +4397,7 @@ func _solve_shot_from(aim: Dictionary, speed: float, gravity: float, muzzle_forw
 ## begins in counts when he is before the hero, not when he is at his back.
 const WALL_AHEAD_M := 1.2
 const BODY_AHEAD_M := 0.5
+const BODY_CLOSE_M := 0.85
 const BARE_NEAR_M := 1.2
 const BARE_IN_M := 0.4
 func _bare_body_on(from: Vector3, to: Vector3) -> Dictionary:

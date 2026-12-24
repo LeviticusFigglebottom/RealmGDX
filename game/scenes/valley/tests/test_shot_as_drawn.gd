@@ -12,6 +12,7 @@ extends SceneTree
 ##   AS6  a crossbow's tiller the same; a foe's archer the same, against the arrow he looses
 ##   AS8  a spell and a throw have no arrow: when they leave, the hand that sends them is before him within SENT_OFF
 ##        of the shot's own plane, his eyes on the mark; standing, up, down, walking, crouched
+##   AS9  the same from the saddle. A javelin besides lies along the way it goes, held back (within SHAFT_OFF), on foot and astride
 ##   AS7  at every full draw above: shoulder, elbow, hand and arrow in one line as an archer has them. The forearm against the
 ##        arrow from above and from the side, and the elbow behind the shoulder
 ##   ASQ  planted: the elbow thrown forward (the pose of the first repair) fails AS7
@@ -34,7 +35,11 @@ var yaw := 0.0
 var pitch := 0.0
 var fails := 0
 var checks := 0
-var want := ""                 # only=foot|crossbow|cast|saddle|foe: a part of it, for whoever works on it
+var want := ""                 # only=foot|crossbow|cast|saddle|saddle_sent|foe: a part of it, for whoever works on it
+
+
+const SHAFT_OFF := 6.0
+const SENT := [["a spell", "spell_staff", "masterwork_gilt"], ["a javelin", "wpn.thrown.javelin", "steel"], ["a knife", "wpn.thrown.knife", "steel"]]
 
 
 func _initialize() -> void:
@@ -200,7 +205,7 @@ func _run() -> void:
 		await _casts()
 		lv.action_equip_weapon_in_slot(1, "wpn.ranged.longbow", "steel")
 		await _go(40)
-	if want == "" or want == "saddle":
+	if want == "" or want.begins_with("saddle"):
 		await _saddle()
 	if want == "" or want == "foe":
 		await _foe()
@@ -284,6 +289,9 @@ func _saddle() -> void:
 	if a.saddle == null:
 		return
 	var arc := a.saddle.arc()
+	if want == "saddle_sent":
+		await _sent_astride(hb)
+		return
 	for off: float in [0.0, arc.x, arc.x * 0.5, arc.y * 0.5, arc.y * 0.97]:          # (at the very edge a step of hers takes it out of his reach)
 		for up: float in [0.0, 0.5]:
 			yaw = hb.heading + PI + off
@@ -291,6 +299,18 @@ func _saddle() -> void:
 			await _go(20)
 			_bow_row("AS4", "from the saddle, %.0f degrees to her %s, %.0f up" % [rad_to_deg(absf(off)), "left" if off > 0.0 else "right", rad_to_deg(up)], await _shoot(70))
 	await _no_draw(hb, arc)
+	await _sent_astride(hb)
+
+
+func _sent_astride(hb: HorseBody) -> void:
+	for arm: Array in SENT:
+		lv.action_equip_weapon_in_slot(1, arm[1], arm[2])
+		await _go(40)
+		for way: Vector2 in [Vector2(0.0, 0.0), Vector2(0.0, 0.5), Vector2(0.6, 0.0), Vector2(-0.6, 0.0)]:
+			yaw = hb.heading + PI + way.x
+			pitch = way.y
+			await _go(20)
+			await _sent("AS9", "%s from the saddle, %.0f degrees to her left, %.0f up" % [arm[0], rad_to_deg(way.x), rad_to_deg(way.y)], arm)
 
 
 ## Behind her on the off side no bow comes round: he does not sit there with an arrow drawn across himself.
@@ -350,6 +370,9 @@ func _sent(id: String, what: String, arm: Array) -> void:
 	lv.set(&"last_projectile_fired", {})
 	a.command(&"attack_press", {"dir": &"auto"})
 	await _go(45)
+	if String(arm[1]).ends_with("javelin"):
+		var lies := rad_to_deg(_weapon().global_basis.y.angle_to(lv.call(&"_hero_shot_way")))
+		_ok(id, lies <= SHAFT_OFF, "%s, held back: the shaft lies %.1f degrees off its way" % [what, lies])
 	a.command(&"attack_release", {})
 	var staff := String(arm[1]) == "spell_staff"
 	var off := -1.0
@@ -384,7 +407,7 @@ func _sent(id: String, what: String, arm: Array) -> void:
 
 
 func _casts() -> void:
-	for arm: Array in [["a spell", "spell_staff", "masterwork_gilt"], ["a javelin", "wpn.thrown.javelin", "steel"], ["a knife", "wpn.thrown.knife", "steel"]]:
+	for arm: Array in SENT:
 		lv.action_equip_weapon_in_slot(1, arm[1], arm[2])
 		pitch = 0.0
 		await _go(40)

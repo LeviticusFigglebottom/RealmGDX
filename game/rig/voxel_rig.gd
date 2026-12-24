@@ -963,9 +963,10 @@ var _blow := 0.0                           # 0..1: he strikes, and his hips and 
 var _cloak_laid := false
 func _cloak_hangs() -> void:
 	var w := clampf(_aim.z, 0.0, 1.0)
-	if w <= 0.001 and _blow <= 0.001 and not astride and not _cloak_laid or not bind.is_empty() or not _sway.has(CLOAK_LOW) or not _skeleton.is_valid():
+	var room := 1.0 if _full else _blow          # near by it makes room whatever he does; further off, while he fights
+	if w <= 0.001 and room <= 0.001 and not astride and not _cloak_laid or not bind.is_empty() or not _sway.has(CLOAK_LOW) or not _skeleton.is_valid():
 		return
-	_cloak_laid = w > 0.001 or _blow > 0.001 or astride
+	_cloak_laid = w > 0.001 or room > 0.001 or astride
 	var s: Dictionary = _sway[CLOAK_LOW]
 	var trunk := drawn_bone(int(s.on))
 	var now: Transform3D = _fb.call(&"last_set", CLOAK_LOW) if _fb != null else trunk * (s.x as Transform3D)
@@ -982,7 +983,7 @@ func _cloak_hangs() -> void:
 		# It has to stand off by so much at each height, and goes with this bone the less the higher up: so the bone is carried out
 		# far enough for the uppermost, and turned in again until the hem hangs as far out as the furthest thing under it.
 		var hem := 0.0
-		var needs := _cloak_needs(trunk.affine_inverse(), hung, s, maxf(w, _blow))
+		var needs := _cloak_needs(trunk.affine_inverse(), hung, s, maxf(w, room))
 		for n in needs:
 			hem = maxf(hem, n.y)
 		hem = minf(hem, CLOAK_HEM * S)
@@ -1023,12 +1024,14 @@ func _cloak_needs(inv: Transform3D, hung: Transform3D, s: Dictionary, w: float) 
 				at.append(knee.lerp(foot, along) - Vector3(0.0, 0.0, CALF * S))
 		if is_inside_tree():
 			var from := inv * global_transform.affine_inverse()
-			for place: StringName in [&"arms_hip", &"stow_hip"]:
+			for place: StringName in HUNG:
 				var on := sockets.get(place) as Node3D
 				if on != null:
 					for it: Node3D in on.get_children():
-						for along: float in [-4.0, 0.0, 4.0]:           # (its mouth, its straps and the upper hand's breadths of it)
-							at.append(from * (it.global_position + it.global_basis.y.normalized() * along * S) - Vector3(0.0, 0.0, 2.5 * S))
+						var box := ArmsWorn.box_of(it)
+						var lies := from * it.global_transform
+						for i in 8:
+							at.append(lies * box.get_endpoint(i))
 	var his := at.size()
 	if astride:
 		for x: float in [-CANTLE.x, 0.0, CANTLE.x]:
@@ -1575,6 +1578,7 @@ func slack(w: float) -> void:
 		on.basis = VoxelGear.FOREARM_FRAME * Basis(Vector3.BACK, -STRAPS_GIVE * w)
 
 
+const HUNG_DOWN := 0.1            # rad behind the plumb line
 func _swing_hung() -> void:
 	_pinned = false
 	for name in OVER_CLOAK:
@@ -1583,6 +1587,9 @@ func _swing_hung() -> void:
 	var hips := bones[&"hips"] as Node3D
 	var g := Transform3D()
 	var known := false
+	var cloaked := _aim.z > 0.001 and _sway.has(CLOAK_LOW)
+	var front := _body_space(hips).basis.orthonormalized().inverse() * _body_space(bones[&"torso"] as Node3D).basis.z if cloaked else Vector3.BACK
+	var twist := atan2(front.x, front.z)                              # his trunk to the left of his hips
 	for name in HUNG:
 		var at := sockets.get(name) as Node3D
 		if at == null or at.get_child_count() == 0:
@@ -1597,11 +1604,13 @@ func _swing_hung() -> void:
 		var pitch := atan2(-g.basis.z.y, g.basis.y.y)                 # how far the hips lean forward
 		var back := atan2(-foot.z, -foot.y)
 		var high := (g * (at.get_meta(&"seat", at.position) as Vector3)).y - HUNG_OFF_GROUND
-		var want := maxf(back, acos(clampf(high / long, 0.0, 1.0)))
 		var side := -1.0 if name == &"arms_hip_r" else 1.0
+		# Where he turns his back to it in a throw or a shot it comes round under his cloak: there it hangs down his leg.
+		var falls := lerpf(back, minf(back, HUNG_DOWN), smoothstep(0.3, 0.9, -side * twist) * _aim.z) if cloaked else back
+		var want := maxf(falls, acos(clampf(high / long, 0.0, 1.0)))
 		var out := Vector3(side, 0.0, 0.0)
 		var seat: Vector3 = at.get_meta(&"seat", at.position)
-		var base := Transform3D(Basis(Vector3.RIGHT, clampf(want - back - pitch, -0.6, 1.4)), seat)
+		var base := Transform3D(Basis(Vector3.RIGHT, clampf(want - back - pitch, -0.9, 1.4)), seat)
 		if name == &"stow_hip" and _shares(&"arms_hip"):      # the sword is where its scabbard is
 			at.transform = (sockets[&"arms_hip"] as Node3D).transform
 			continue

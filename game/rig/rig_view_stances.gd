@@ -258,7 +258,7 @@ const FROM_THE_EAR := {
 		&"overhead_mid": {fist = [0.62, 0.46, 0.72], blade = Vector3(-0.05, 0.55, -0.83), fore = Vector3(0.30, -0.45, 0.84)},
 		&"overhead_end": {fist = [0.42, 1.02, 0.58], blade = Vector3(-0.35, -0.60, -0.72), fore = Vector3(0.45, -0.60, 0.66)},
 }
-## The knife by its blade beside the eye, hand and steel in sight as long as he aims.
+## The knife held up beside the eye, hand and steel in sight as long as he aims.
 const KNIFE := {
 		&"overhead_wind": {fist = [0.76, 0.56, 0.52], blade = Vector3(-0.22, 0.90, 0.38), fore = Vector3(0.45, -0.72, 0.52)},
 		&"overhead_mid": {fist = [0.60, 0.48, 0.72], blade = Vector3(-0.05, 0.55, -0.83), fore = Vector3(0.30, -0.45, 0.84)},

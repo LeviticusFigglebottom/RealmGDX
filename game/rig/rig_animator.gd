@@ -49,7 +49,7 @@ var action := &""             # seated hand action
 var yaw_rate := 0.0           # rad/s
 var aim_pitch := 0.0          # rad, + = looking up
 var aim_off := Vector2.ZERO   # where a shot, a cast or a throw goes: rad to the left of the body's front, rad up (the actor's, each tick)
-const BLOW_S := 0.18           # his cloak makes room for hips and legs in a blow, and falls back (VoxelRig._cloak_hangs)
+const BLOW_S := 0.18           # his cloak makes room for hips and legs on guard and in a blow, and falls back (VoxelRig._cloak_hangs)
 var _blow_w := 0.0
 var aim_w := 0.0              # how far the body is turned and bent along it (RigAim)
 var look_yaw := 0.0           # rad, + = to the figure's left: the head (and the trunk a little) turned to someone in a talk
@@ -97,6 +97,7 @@ var dodge_dir := Vector3(0, 0, -1)   # the dodge in the figure's frame (set by R
 var death_weight := 0.6       # the felling blow's weight: < 1 crumples at the knees, >= 1 throws the body back
 var last_hit_strength := 0.6  # the last hit_react strength
 # ---- riding inputs (combat-anim round two; HorseBody sets them each tick while carrying the rider) ----
+var arm_m := REACH_ARM_M     # shoulder to wrist (m)
 var leg_k := 1.0              # this body's legs against the board's, and its hips at rest (m): RigActor sets them
 var hips_rest := 0.5625
 var saddle: SaddleFight = null   # what the rider fights with there (RigActor.saddle), or null
@@ -313,6 +314,7 @@ var _stride_m := 0.0               # metres the body travels in one full stride 
 ## Measures the body this animates (the length of its legs): call it once, when the two are put together.
 func fit(rig: VoxelRig) -> RigAnimator:
 	leg_k = rig.leg_k
+	arm_m = (rig.rest[&"lower_arm_r"] as Vector3).length() + (rig.rest[&"hand_r"] as Vector3).length()
 	hips_rest = (rig.rest[&"hips"] as Vector3).y
 	return self
 
@@ -455,7 +457,7 @@ func evaluate(dt: float) -> Dictionary:
 	_last = p
 	var out := _to_radians(p)
 	_aim_on(dt, dead or yield_w > 0.5)
-	_blow_w = move_toward(_blow_w, 1.0 if fsm != null and fsm.is_attack() and not dead else 0.0, dt / BLOW_S) if dt > 0.0 else _blow_w
+	_blow_w = move_toward(_blow_w, 1.0 if fsm != null and not dead and (fsm.is_attack() or ready and _last_weapon_stance != &"") else 0.0, dt / BLOW_S) if dt > 0.0 else _blow_w
 	if _blow_w > 0.001:
 		out[&"blow"] = Vector3(smoothstep(0.0, 1.0, _blow_w), 0.0, 0.0)
 	if aim_w > 0.001:
@@ -780,6 +782,8 @@ func _weapon_family_pose(ws: StringName) -> Dictionary:
 
 func _stance(p: Dictionary, dt: float) -> void:
 	if sit_w > 0.5:
+		if saddle != null:            # what he fights with up there, not what he held as he got on: his casts and throws are drawn by it
+			_last_weapon_stance = get_effective_weapon_stance()
 		return
 	var ws := get_effective_weapon_stance()
 	if ws == &"shield_guard" and weapon_stance != &"shield_guard" and not shield_raised:
@@ -1663,12 +1667,15 @@ func _ride_fight(reins: Dictionary, sp: Dictionary, dt: float) -> Dictionary:
 	var shooting := f.shoots()
 	if shooting:
 		_bow_update(dt)
-	if fsm != null and fsm.is_attack() and not shooting and not f.casts():
-		act = &"throw" if throwing != &"" else &"jab" if fsm.dir == &"thrust" else f.side
+	if fsm != null and fsm.is_attack() and not shooting and (casting or not f.casts()):
+		act = &"cast" if casting else &"throw" if throwing != &"" else &"jab" if fsm.dir == &"thrust" else f.side
 		var c := style.clip(fsm.clip)
 		var seg := RigCombatMotion.key_at(c, fsm.clip_t, fsm.heavy)
 		if not seg.is_empty():
 			var keys := [base, _ride_key(act, &"wind", sp), _ride_key(act, &"mid", sp), _ride_key(act, &"end", sp), base]
+			if act == &"cast":
+				for i in [1, 2, 3]:
+					keys[i] = _ride_sends(_key_spec((c.keys as Array)[i][1]))
 			out = RigPoseKit.mix(keys[int(seg[0])], keys[int(seg[0]) + 1], float(seg[1]))
 			if fsm.heavy or fsm.charge() > 0.0:
 				# (a held cut rises further out of the saddle and comes down with more of him behind it)
@@ -1711,16 +1718,24 @@ func _ride_fight(reins: Dictionary, sp: Dictionary, dt: float) -> Dictionary:
 	return out
 
 
+## A key of a throw or a cast as it is sent on foot, for a man astride: his trunk has the turn his hips have there, and toward the
+## mark RigAim turns him (he was turned to it twice, and a javelin lay 70 degrees across its flight). A caster keeps the reins.
+func _ride_sends(spec: Dictionary) -> Dictionary:
+	var sk := spec.duplicate()
+	sk["torso"] = (sk.get("torso", Vector3.ZERO) as Vector3) + Vector3(0.0, (sk.get("hips", Vector3.ZERO) as Vector3).y, 0.0)
+	for k: String in ["hips", "hips_offset", "feet", "grip"]:
+		sk.erase(k)
+	if casting:
+		sk.erase("l")
+	return RigPoseKit.canon(sk)
+
+
 ## A key of RigStances.RIDE_FIGHT in full targets; one with `aim` points the shaft where SaddleFight leads it, whatever the
 ## trunk is doing under it.
 func _ride_key(act: StringName, part: StringName, sp: Dictionary) -> Dictionary:
 	var sk := RigStances.ride_fight(StringName("%s_%s" % [act, part]) if part != &"" else act)
 	if act == &"throw":
-		sk = RigStances.attack_spec(StringName("throw_%s_%s" % [throwing, part])).duplicate()
-		sk.erase("hips")
-		sk.erase("hips_offset")
-		sk.erase("feet")
-		sk["torso"] = (sk["torso"] as Vector3) + Vector3(0.0, clampf(rad_to_deg(saddle.look_off()), -60.0, 60.0), 0.0)
+		return _ride_sends(RigStances.attack_spec(StringName("throw_%s_%s" % [throwing, part])))
 	if sk.is_empty():
 		return {}
 	var k := sk.duplicate()
@@ -1797,7 +1812,8 @@ func begin_mount(kind: StringName, from: Vector3, armed := false, turn := 0.0) -
 ## The hand goes for the weapon at the belt, or over the right shoulder, and comes back (RigActor._put_away): `reach_t`
 ## seconds into it, below 0 when it is not. Half way the weapon changes places.
 const REACH_S := 0.42
-const REACH_BACK_S := 0.66          # over the shoulder is twice as far
+const REACH_BACK_S := 0.72          # over the shoulder is twice as far; for an arm of REACH_ARM_M, and a longer one takes longer
+const REACH_ARM_M := 0.5
 const REACH_VIA := {false: Vector3(-3.0, -0.5, 6.0), true: Vector3(-9.0, 5.5, 5.5)}      # voxels: before the belt; out and up at his side
 var reach_t := -1.0
 var reach_back := false
@@ -1814,7 +1830,7 @@ var _mclip_waits := false
 
 
 func reach_s() -> float:
-	return REACH_BACK_S if reach_back else REACH_S
+	return (REACH_BACK_S if reach_back else REACH_S) * arm_m / REACH_ARM_M
 
 
 func _reach_layer(p: Dictionary, dt: float) -> void:
