@@ -35,6 +35,8 @@ func _init() -> void:
 ## A part's handler (arena, bank, own): an Object with `handle(tl, lv, biz, act, ctx) -> {ok, text, effects}`.
 func add_handler(name: String, h: Object) -> void:
 	if h != null and name != "":
+		if handlers.has(name) and (handlers[name] as Object).get_script() != h.get_script():
+			push_error("TownLife: two parts are called '%s'; the first one's rows are lost" % name)
 		handlers[name] = h
 
 

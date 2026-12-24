@@ -148,7 +148,7 @@ func _hall() -> void:
 	await c.D.press(&"interact")
 	await c.D.frames(3)
 	var ids: PackedStringArray = c.D.card_ids()
-	var ok: bool = await c.D.click("duty:hall")
+	var ok: bool = await c.D.click("service:hall")
 	var ids2: PackedStringArray = c.D.card_ids()
 	c.gate("HC8", ok and ("rank" in ids2 or "leave" in ids2) and not c.tl().card_open(), "the realm's hall of %s is %s" % [where["name"], at["name"]], "%s -> %s | %s" % [str(ids), str(ids2), c.card_text().left(300)])
 	(ValleyLife.of(c.v).provider(ValleyFactionHall.NAME) as ValleyFactionHall).close_card()

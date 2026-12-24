@@ -184,6 +184,8 @@ func _village(rec: Dictionary) -> void:
 	for _i in 120:
 		if c.law().wanted_here(_slot()):
 			break
+		if _i == 60:                       # no guard was in earshot: the word reaches the watch within the hour (STAGED: the hour)
+			ValleyLawLife.pass_minutes(c.v, 61)
 		await c.D.frames(2)
 	var met := _keepers(rec)
 	ValleyRegard.planted_blind = true
@@ -318,7 +320,7 @@ func _town(rec: Dictionary) -> void:
 			continue
 		await c.D.press(&"interact")
 		await c.D.frames(3)
-		row = await c.D.click("duty:court")
+		row = await c.D.click("service:court")
 		if row:
 			break
 		if c.tl().card_open():

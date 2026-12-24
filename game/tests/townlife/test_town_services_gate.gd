@@ -201,7 +201,7 @@ func _watch(rec: Dictionary) -> Dictionary:
 	var d := await _door(rec, "watch")
 	if not bool(d["ok"]):
 		return d
-	d["ok"] = await c.D.click("duty:watch") and String(c.tl().last_outcome.get("text", "")) != ""
+	d["ok"] = await c.D.click("service:watch") and String(c.tl().last_outcome.get("text", "")) != ""
 	if not bool(d["ok"]):
 		d["how"] += ": no row"
 		d["saw"] = str(d["ids"])
@@ -230,7 +230,7 @@ func _stable(rec: Dictionary, full: bool) -> Dictionary:
 	m.lead_out(_slot(), biz["pos"])
 	var p0: int = c.purse()
 	await _door(rec, "stable")
-	var went: bool = await c.D.click("duty:stable")
+	var went: bool = await c.D.click("service:stable")
 	await _leave()
 	var stalled: bool = String(m.horse_state(_slot())["state"]) == "stabled" and c.purse() < p0
 	await c.save_load()
@@ -238,7 +238,7 @@ func _stable(rec: Dictionary, full: bool) -> Dictionary:
 	var hs := m.horse_state(_slot())
 	var kept := String(hs["state"]) == "stabled" and (hs["pos"] as Vector3).distance_to(biz["pos"]) < ValleyMounts.STABLE_NEAR_M
 	await _door(rec, "stable")
-	var out: bool = await c.D.click("duty:stable")
+	var out: bool = await c.D.click("service:stable")
 	await _leave()
 	hs = m.horse_state(_slot())
 	d["ok"] = went and stalled and kept and out and String(hs["state"]) == "at_large"
@@ -301,7 +301,7 @@ func _court(rec: Dictionary, full: bool) -> Dictionary:
 	var d := await _door(rec, "court")
 	if not bool(d["ok"]):
 		return d
-	var row: bool = await c.D.click("duty:court")
+	var row: bool = await c.D.click("service:court")
 	d["ok"] = row and "plead_guilty" in c.D.card_ids()
 	if not bool(d["ok"]):
 		d["how"] += ": no bench"
@@ -323,7 +323,7 @@ func _gaol(rec: Dictionary, full: bool) -> Dictionary:
 	var d := await _door(rec, "gaol")
 	if not bool(d["ok"]):
 		return d
-	var acts := Array(d["ids"]).filter(func(id: String) -> bool: return id.begins_with("act:") or id.begins_with("buy") or id.begins_with("duty:"))
+	var acts := Array(d["ids"]).filter(func(id: String) -> bool: return id.begins_with("act:") or id.begins_with("buy") or id.begins_with("service:"))
 	d["ok"] = not acts.is_empty()
 	await _leave()
 	if not full or not bool(d["ok"]):

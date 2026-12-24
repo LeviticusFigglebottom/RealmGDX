@@ -10,7 +10,7 @@ extends RefCounted
 ## name among the home valley's own (ValleyLawLife.home_places). `homes_of` are the empty houses a town sells.
 ## Nothing is saved here.
 
-const PART := "duty"
+const PART := "service"      # row ids "service:<duty>"; `duty` is the household's day's work (TownDuty)
 const DATA_SUB := "towns/duties.json"
 const _ThemeData := preload("res://themes/theme_data.gd")
 
