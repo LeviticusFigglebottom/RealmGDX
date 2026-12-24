@@ -4,6 +4,44 @@
   "theme": "fantasy",
   "doc": "Cloud DB play judge (game/world/dungeons/db/site_judge.gd, docs/cloud/db/JUDGE.md): what a player remembers of each kind of site dungeon. Per kind: `boss` the kind's own boss (data/dungeons/db/bosses.json id; its body is given to the plan's boss when it has another); `moment` {type: what happens in play, at: set_piece | boss (the room it happens in; a plan without a set piece uses the spine's room before the boss), line: shown once when the player first enters that room}; `choice` {ending: the boss's other way than the sword, shown at the boss}; `way_out` {type: what it is in play, link: rope | lift (the builder's link), prompt: the interact line at its foot, line: shown when it opens}; `alike_to` the kind it is nearest to (JUDGE.md); `pc` what the PC must build to show it.",
   "kinds": {
+    "geode": {
+      "boss": "obsidian_warden",
+      "moment": {
+        "type": "reveal",
+        "at": "set_piece",
+        "line": "Your light goes into the great crystal, and the man inside it turns his head."
+      },
+      "choice": {
+        "ending": "command_word"
+      },
+      "way_out": {
+        "type": "climb",
+        "link": "rope",
+        "prompt": "[@interact] Climb the crack to the hillside",
+        "line": "The crack that split the stone runs on from here, up to a line of daylight; there are old chisel holds in it."
+      },
+      "alike_to": "ice_cavern",
+      "pc": "A man standing whole inside a great crystal who turns his head to the light; a cleft with holds in it, daylight at the top."
+    },
+    "blight": {
+      "boss": "cult_hierophant",
+      "moment": {
+        "type": "wake",
+        "at": "set_piece",
+        "line": "The roots at the cottage's windows let go of the frames, one after another, and draw back toward the dark."
+      },
+      "choice": {
+        "ending": "spare"
+      },
+      "way_out": {
+        "type": "tunnel",
+        "link": "rope",
+        "prompt": "[@interact] Go up where the root has drawn out",
+        "line": "Where the great root ran there is a hole now, going up, and the end of it is sky."
+      },
+      "alike_to": "insect_hive",
+      "pc": "A buried cottage with roots drawing back out of its windows; a round hole left by a root, leading up to the sky."
+    },
     "barrow": {
       "boss": "barrow_king",
       "moment": {

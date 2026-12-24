@@ -30,6 +30,8 @@ static func build(ctx: Dictionary) -> Dictionary:
 		"burrow": _burrow(L)
 		"terraced": _terraced(L)
 		"den": _den(L)
+		"hollow_stone": _hollow_stone(L)
+		"rootwork": _rootwork(L)
 		_: _organic(L)
 	return L.finish()
 
@@ -2666,6 +2668,181 @@ static func _den(L: Lay) -> void:
 	for id: String in ids:
 		if L.degree(id) == 1 and id != L.entry:
 			L.room(id).role = "side"
+	_end_rooms(L, true)
+
+
+## A great geode: dull rock outside, light within. Variants: shell (the hollow in the middle, the way going round it in the
+## thickness of the stone and in at the far side), split (the stone has cracked in two: a rift across it, a cluster of
+## pockets on the near side and one on the far, the hollow at the back), druse (hollow within hollow: great chambers
+## joined by narrow necks, pockets of crystal off each).
+static func _hollow_stone(L: Lay) -> void:
+	var n := L.n()
+	L.jitter_along = 0.5
+	var last := bool(L.ctx.last)
+	var heart := ""
+	match L.variant:
+		"split":
+			var w := L.cap(3 if n < 9 else 4)
+			var h := L.cap(5 if n >= 7 else 4)
+			L.grid(w, h)
+			var ry := h - 3 if h > 4 else 1                      # the row of the rift
+			var rift := L.add(Rect2i(0, ry, w, 1), "hall", _fl(L, 0))
+			L.room(rift).shape = "chasm"
+			(L.room(rift).features as Array).append({id = "chasm_edge"})
+			var gate := Vector2i(L.R.i(0, w - 1), h - 1)
+			L.entry = L.add1(gate, "entrance", _fl(L, 1))
+			var near := [L.entry]
+			for c: Vector2i in L.R.shuffled(L.free_around(L.entry)):
+				if near.size() <= maxi(1, (n - 2) / 3) and c.y > ry:
+					var id := L.add1(c, "room", _fl(L, 1))
+					L.link(L.entry, id)
+					near.append(id)
+			var over: Array = near.filter(func(id: String) -> bool: return L.neighbours(id).has(rift))
+			if over.is_empty():
+				over = L.join(rift, near, "room", _fl(L, 1))
+			else:
+				L.link(L.R.pick(over), rift)
+			var tops: Array = []
+			for x in w:
+				if L.is_free(Vector2i(x, ry - 1)):
+					tops.append(Vector2i(x, ry - 1))
+			var first: Vector2i = L.R.pick(tops)
+			var far := L.add1(first, "room", _fl(L, 1))
+			var e := L.link(rift, far)
+			if not e.is_empty() and L.R.chance(0.5):
+				e.kind = "bridge"
+			L.fill(n, "room", [rift], [far])
+		"druse":
+			var side := L.cap(maxi(4, int(ceil(sqrt(float(n) * 2.2)))))
+			L.grid(side, side)
+			L.entry = L.add1(Vector2i(L.R.i(0, side - 1), side - 1), "entrance", _fl(L, 0))
+			var at := L.entry
+			var hollows: Array = []
+			while L.rooms.size() < n:
+				var spots: Array = []
+				for c: Vector2i in L.free_around(at):
+					for o: Vector2i in [Vector2i(0, 0), Vector2i(-1, 0), Vector2i(0, -1), Vector2i(-1, -1)]:
+						var b := Rect2i(c + o, Vector2i(2, 2))
+						if L.block_free(b):
+							spots.append(b)
+				if spots.is_empty():
+					break
+				var tier := _fl(L, hollows.size() % maxi(1, L.floors.size()))
+				var hol := L.add(L.R.pick(spots), "room", tier)
+				(L.room(hol).tags as Array).append("great")
+				L.link(at, hol)
+				hollows.append(hol)
+				for k in L.R.i(1, 2):                            # its pockets, and one of them the neck to the next hollow
+					var fr := L.free_around(hol)
+					if fr.is_empty() or L.rooms.size() >= n:
+						break
+					at = L.add1(L.R.pick(fr), "room", tier)
+					L.link(hol, at)
+			L.fill(n, "room", [L.entry])
+			if last and not hollows.is_empty():
+				heart = hollows[hollows.size() - 1]
+		_:
+			var side := L.cap(3 if n <= 8 else L.R.i(4, 5 if n > 12 else 4))
+			L.grid(side, side)
+			heart = L.add(Rect2i(1, 1, side - 2, side - 2), "hall", _fl(L, 0))
+			var ring := _ring_cells(Rect2i(0, 0, side, side))
+			var gate := Vector2i(L.R.i(0, side - 1), side - 1)
+			L.entry = L.add1(gate, "entrance", _fl(L, 1))
+			var arc := _arc(L, ring, ring.find(gate), clampi(n - 1, 3, ring.size() - 1), "room", _fl(L, 1), L.entry)
+			var door := _far_door(L, arc, heart)
+			L.link(door if door != "" else L.entry, heart)
+			L.reorient(L.R.i(0, 7))
+	if heart != "" and last:
+		L.boss = heart
+		L.room(heart).role = "boss"
+	elif heart != "" and heart != L.entry:
+		L.exit_down = heart
+		L.room(heart).role = "stair_down"
+	L.loops(clampf(float(L.ctx.loop_ratio) * float(L.K.get("loop_bias", 1.0)), 0.0, 0.5), [L.entry, heart])
+	for id: String in L.by_id.keys():
+		if L.degree(id) == 1 and id != L.entry and id != heart and L.R.chance(0.6):
+			L.room(id).role = "side"
+	_end_rooms(L, true)
+
+
+## Where a blight sits: the heart, and what grows from it. Variants: heart (its chamber in the middle, a sick ring about it
+## and roots running out from the ring to dead ends; the way in lies along one root and round the ring), taproot (one great
+## root winding down through chambers it has burst, lesser ones off it), rot (the ground gone soft: small holes run
+## together, more crawls than ways).
+static func _rootwork(L: Lay) -> void:
+	var n := L.n()
+	L.jitter_along = 0.7
+	var heart := ""
+	match L.variant:
+		"taproot":
+			var side := L.cap(maxi(4, int(ceil(sqrt(float(n) * 1.8)))))
+			L.grid(side, side)
+			var x := L.R.i(0, side - 1)
+			L.entry = L.add1(Vector2i(x, side - 1), "entrance", _fl(L, 1))
+			var at := L.entry
+			var root: Array = []
+			var dx := 1 if x < side / 2 else -1
+			var y := side - 1
+			while L.rooms.size() < maxi(4, n * 2 / 3):         # it runs along a row, sinks, and runs back
+				var nx := x + dx
+				if nx < 0 or nx >= side or (root.size() % 4 == 3 and L.R.chance(0.7)):
+					y -= 1
+					dx = -dx
+					nx = x
+				if y < 0 or not L.is_free(Vector2i(nx, y)):
+					break
+				x = nx
+				var id := L.add1(Vector2i(x, y), "room", _fl(L, 1 if root.size() < n / 3 else 0))
+				L.link(at, id)
+				root.append(id)
+				at = id
+			L.fill(n, "side", [L.entry, at], root)
+		"rot":
+			var side := L.cap(maxi(3, int(ceil(sqrt(float(n) / 0.85)))))
+			L.grid(side, side)
+			L.entry = L.add1(Vector2i(L.R.i(0, side - 1), side - 1), "entrance")
+			L.grow(L.entry, n, "room", 0.3)
+			L.tree_prim(L.entry)
+			L.loops(0.45, [L.entry])
+			for e: Dictionary in L.edges:
+				if bool(e.loop) and L.R.chance(0.7):
+					e.kind = "crawl"
+					e.w = DungeonSpace.CRAWL_W
+					e.h = DungeonSpace.CRAWL_H
+			_tiers_by_region(L, 0.4)
+		_:
+			var side := L.cap(5)
+			L.grid(side, side)
+			var hs := 1 if side == 5 else maxi(1, side - 3)
+			var at := Vector2i((side - hs) / 2, (side - hs) / 2)
+			heart = L.add(Rect2i(at, Vector2i(hs, hs)), "hall", _fl(L, 0))
+			(L.room(heart).tags as Array).append("great")
+			var ring := _ring_cells(Rect2i(at - Vector2i.ONE, Vector2i(hs + 2, hs + 2)))
+			var gates: Array = []
+			for i in ring.size():
+				var c: Vector2i = ring[i]
+				if c.y == at.y + hs and L.in_grid(c + DOWN):
+					gates.append(i)
+			var g: int = L.R.pick(gates)
+			var mouth: Vector2i = ring[g] + DOWN
+			L.entry = L.add1(mouth, "entrance", _fl(L, 1))
+			var arc := _arc(L, ring, g, clampi(n * 2 / 3, 3, ring.size() - 1), "room", _fl(L, 0))
+			L.link(L.entry, String(arc.ids[g]))
+			var door := _far_door(L, arc, heart)
+			L.link(door if door != "" else String(arc.ids[g]), heart)
+			var outer: Array = []                              # the roots: out from the ring, never back toward the heart
+			for id: String in (arc.dist as Dictionary).keys():
+				if id != String(arc.ids[g]):
+					outer.append(id)
+			L.fill(n, "side", [L.entry, heart], outer)
+			L.reorient(L.R.i(0, 7))
+	if heart != "":
+		if bool(L.ctx.last):
+			L.boss = heart
+			L.room(heart).role = "boss"
+		else:
+			L.exit_down = heart
+			L.room(heart).role = "stair_down"
 	_end_rooms(L, true)
 
 

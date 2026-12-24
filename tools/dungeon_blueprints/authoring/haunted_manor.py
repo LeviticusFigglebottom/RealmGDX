@@ -8,7 +8,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _db_kit import Kind  # noqa: E402
 
-k = Kind("haunted_manor", "a family's house, to live in: a long gallery for its portraits, a nursery, servants below stairs, until one night went wrong",
+k = Kind("haunted_manor", "a family to live in, with a long gallery for its portraits, a nursery, and servants below stairs, until one night went wrong",
          {"haunting": ["manor_portrait", "candles"], "restless_dead": ["bone_pile", "candles"], "grave_robbers": ["loot_pile", "sack_pile"],
           "cult": ["candles", "idol"]},
          age_add="manor_dust_sheet", fragile=["candles", "manor_portrait"], burnable=["tapestry", "manor_portrait", "bookcase", "bed"],

@@ -304,7 +304,7 @@ B.append(bp("sewer_smugglers_dock", ["smugglers_dock"], ["set_piece"], True, {"w
   "The smugglers' dock: a basin of river water along one wall where skiffs tie up, crates of contraband stacked at the far end, a winch to haul them up."))
 
 doc = {"format": "realm-dungeon-blueprints", "schema_version": 1, "kind": KIND,
-  "programme": {"built_for": "a city's works, to carry its water and filth to the river",
+  "programme": {"built_for": "a city, to carry its water and filth to the river",
     "rooms": [
       {"purpose": "street_grate", "count": [1, 1], "zone": "entry", "roles": ["entrance"], "required": True},
       {"purpose": "channel_junction", "count": [2, 12], "zone": "any", "roles": ["junction"], "required": True},

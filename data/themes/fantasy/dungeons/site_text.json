@@ -5,6 +5,58 @@
  "doc": "Names and lines for site dungeons (game/world/dungeons/site/site_dungeon_story.gd). Every id kinds.json uses has text here (the story test lints it). Tokens: {name} the dungeon's proper name, {near} the nearest settlement's name, {place} that name or a place name from the builder culture's grammar, {faction} who holds it now, {boss} the boss's species name, {reward} the boss reward's name, {culture} / {culture_adj} the builders (cultures/<id>.json display), {breacher} who broke in later, {years} / {years_event} a phrase for how long ago, {kind}, {entrance}. Name patterns also use {Adj} {Noun} {given} {epithet} {beast}. Tone: dark for crypts, lairs and cults, regal for holds and temples, plain otherwise; whimsical, never cartoony.",
  "default_culture": "hearthfolk",
  "kinds": {
+  "geode": {
+   "name": "geode",
+   "a_name": "a geode",
+   "tone": "plain",
+   "short": "A hollow stone as big as a hill, dull without and lit within, cracked open.",
+   "nouns": [
+    "Geode",
+    "Hollow",
+    "Druse",
+    "Stone",
+    "Vugs",
+    "Crystal Halls"
+   ],
+   "adjs": [
+    "Singing",
+    "Split",
+    "Violet",
+    "Shut",
+    "Glittering",
+    "Many-Faced",
+    "Humming",
+    "Bright",
+    "Cracked",
+    "Listening"
+   ]
+  },
+  "blight": {
+   "name": "blight heart",
+   "a_name": "a blight heart",
+   "tone": "grave",
+   "short": "A hollow under dead ground, and in it the thing the sickness grows from.",
+   "nouns": [
+    "Root",
+    "Rot",
+    "Hollow",
+    "Canker",
+    "Gall",
+    "Sump"
+   ],
+   "adjs": [
+    "Sick",
+    "Black",
+    "Weeping",
+    "Swollen",
+    "Sour",
+    "Creeping",
+    "Husked",
+    "Warm",
+    "Unhallowed",
+    "Sallow"
+   ]
+  },
   "barrow": {
    "name": "barrow",
    "short": "A grave-mound of an old chieftain, its passages lined with the honoured dead.",
@@ -857,6 +909,34 @@
   }
  },
  "purposes": {
+  "split_rind": "Split Rind",
+  "geode_rift": "Geode Rift",
+  "crystal_gallery": "Crystal Gallery",
+  "singing_chamber": "Singing Chamber",
+  "prospectors_drift": "Prospectors' Drift",
+  "druse_pocket": "Druse Pocket",
+  "gem_vug": "Gem Vug",
+  "prospectors_camp": "Prospectors' Camp",
+  "tuning_crystal": "Tuning Crystal",
+  "hollow_heart": "Hollow Heart",
+  "black_vug": "Black Vug",
+  "shard_slope": "Shard Slope",
+  "deep_seam": "Deep Seam",
+  "standing_crystal": "Standing Crystal",
+  "sunken_mouth": "Sunken Mouth",
+  "burst_root_hall": "Burst Root Hall",
+  "sick_garden": "Sick Garden",
+  "black_pool": "Black Pool",
+  "husk_row": "Husk Row",
+  "boil_nook": "Boil Nook",
+  "plague_cart": "Plague Cart",
+  "healers_post": "Healers' Post",
+  "root_knot": "Root Knot",
+  "heart_chamber": "Heart Chamber",
+  "clean_spring": "Clean Spring",
+  "root_way": "Root Way",
+  "sunk_way": "Sunk Way",
+  "buried_house": "Buried House",
   "ablution_pool": "Ablution Pool",
   "adit_mouth": "Adit Mouth",
   "air_pocket": "Air Pocket",
@@ -1266,6 +1346,34 @@
  },
  "names": {
   "patterns": {
+   "geode": [
+    [
+     "the {Adj} {Noun}",
+     4
+    ],
+    [
+     "the {Adj} {Noun} of {place}",
+     3
+    ],
+    [
+     "{place} {Noun}",
+     1
+    ]
+   ],
+   "blight": [
+    [
+     "the {Adj} {Noun} of {place}",
+     4
+    ],
+    [
+     "the {Adj} {Noun}",
+     3
+    ],
+    [
+     "{place} {Noun}",
+     1
+    ]
+   ],
    "default": [
     [
      "the {Adj} {Noun} of {place}",
@@ -2785,6 +2893,34 @@
    }
   },
   "cache": {
+   "geode": {
+    "low": [
+     "a prospector's roll of small clear stones",
+     "a chisel with a good edge still on it"
+    ],
+    "mid": [
+     "a clear point as long as a hand, wrapped in felt",
+     "a foreman's purse, and the week's wages in it"
+    ],
+    "high": [
+     "the heart crystal of the hollow, which hums when it is lifted",
+     "a crown of points, grown and not made"
+    ]
+   },
+   "blight": {
+    "low": [
+     "a healer's bag, the bottles whole",
+     "a week's linen and a little silver"
+    ],
+    "mid": [
+     "the parish chest that paid for the healers",
+     "a warder's staff, green yet"
+    ],
+    "high": [
+     "the ward stone that was meant to go down first",
+     "a bishop's ring, sent for luck, never fetched back"
+    ]
+   },
    "default": {
     "low": [
      "a cache of rope, lamp oil and hard biscuit",

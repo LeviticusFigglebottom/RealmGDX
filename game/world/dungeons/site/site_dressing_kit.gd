@@ -617,6 +617,167 @@ static func crystals(b: RefCounted, rm: Dictionary, n: int) -> void:
 		anchor(b, "crystal", c + Vector3(0, 13, 0))
 
 
+## The lowest anything may hang in this room: over the lens at rest, or over a lord's raised blow.
+static func hang_of(rm: Dictionary) -> int:
+	return maxi(HANG, int(rm.get("clear_h", 0)) + 1)
+
+
+## A geode's inside: druses over `share` of the walls and the roof. Each begins as a pale rind and shines only in its middle,
+## where its points stand out of the rock, all over a man's head or at the wall's own foot.
+static func crystal_lining(b: RefCounted, rm: Dictionary, share: float) -> void:
+	var fy := int(rm.fy)
+	var hang := fy + hang_of(rm)
+	var tall := maxi(int(rm.hi.y) - fy, 30)
+	var n := int(share * (14.0 + float(int(rm.hx) + int(rm.hz)) / 9.0))
+	for i in n:
+		var ang := TAU * float(b.R.f())
+		var at := Vector3i(-1, -1, -1)
+		if b.R.chance(0.3):                                 # in the roof
+			var k := sqrt(float(b.R.f())) * 0.85
+			var x := int(rm.c.x) + int(cos(ang) * float(rm.hx) * k)
+			var z := int(rm.c.y) + int(sin(ang) * float(rm.hz) * k)
+			var top := ceiling(b, x, z, fy)
+			if top > hang + 3:
+				at = Vector3i(x, top, z)
+		else:
+			at = wall_at(b, rm, ang, fy + 6 + int(float(tall - 12) * float(b.R.f())))
+		if at.x >= 0:
+			druse(b, rm, at, 6.0 + 7.0 * float(b.R.f()) * (0.5 + share * 0.5), hang)
+	for i in (4 if share > 0.8 else 2):
+		var a := TAU * (float(i) + float(b.R.f())) / 4.0
+		anchor(b, "crystal", Vector3(rm.c.x + cos(a) * rm.hx * 0.6, hang + 6, rm.c.y + sin(a) * rm.hz * 0.6))
+
+
+## One druse on the rock about `at`, `r` voxels wide.
+static func druse(b: RefCounted, rm: Dictionary, at: Vector3i, r: float, hang: int) -> void:
+	var lit: int = b.gid(&"scrystal", 0)
+	var hot: int = b.gid(&"scrystal", 1)
+	var pale: int = b.gid(&"sice", 0)
+	var rind: int = b.gid(&"sice", 2)
+	var k := int(r) + 1
+	for dy in range(-k, k + 1):
+		for dz in range(-k, k + 1):
+			for dx in range(-k, k + 1):
+				var d := sqrt(float(dx * dx + dy * dy + dz * dz)) / r
+				if d > 1.0:
+					continue
+				var x := at.x + dx
+				var y := at.y + dy
+				var z := at.z + dz
+				if y <= int(rm.fy) or not bool(b.solid(x, y, z)) or not (bool(b.air(x + 1, y, z)) or bool(b.air(x - 1, y, z)) or bool(b.air(x, y, z + 1)) or bool(b.air(x, y, z - 1)) or bool(b.air(x, y - 1, z))):
+					continue
+				var e := d + (VoxelVolume.value_noise((x + y) / 4.0, (z - y) / 4.0, at.x) - 0.5) * 0.7
+				if e < 0.85:
+					b.vol.set_voxel(x, y, z, lit if e < 0.3 else (pale if e < 0.6 else rind))
+	var ids := PackedInt32Array([pale, lit, pale, lit, hot])
+	var into := Vector3(float(int(rm.c.x) - at.x), 0.0, float(int(rm.c.y) - at.z)).normalized()
+	for i in 4 + int(r * 0.6):
+		var from := Vector3(at) + Vector3(0.5, 0.5, 0.5) + Vector3(-into.z, 0.0, into.x) * (float(b.R.f()) - 0.5) * r + Vector3(0.0, (float(b.R.f()) - 0.5) * r, 0.0)
+		var dir := (into * (0.6 + float(b.R.f())) + Vector3(float(b.R.f()) - 0.5, float(b.R.f()) * 1.4 - 0.9, float(b.R.f()) - 0.5)).normalized()
+		var ln := (0.35 + 0.65 * float(b.R.f())) * minf(r, 9.0)
+		var tip := from + dir * ln
+		if from.y < float(hang) + 2.0:                       # none where a man walks under them; a hand's breadth at his feet
+			if from.y > float(rm.fy) + 9.0:
+				continue
+			tip = from + dir * minf(ln, 3.0)
+		else:
+			tip.y = maxf(tip.y, float(hang) + 1.0)
+		b.vol.fill_taper(from - dir * 2.0, tip, 1.2 + 0.09 * r, 0.5, ids, i * 5 + at.z, true)
+
+
+## The wall as one meets it from the middle of the room at height `y` toward `ang`: its first voxel, or (-1, ...) where a way
+## leads out or a door's lane runs.
+static func wall_at(b: RefCounted, rm: Dictionary, ang: float, y: int) -> Vector3i:
+	var d := Vector2(cos(ang), sin(ang))
+	var far := Vector2(float(rm.hx) + 10.0, float(rm.hz) + 10.0).length()
+	var k := 8.0
+	while k < far:
+		var x := int(rm.c.x) + int(d.x * k)
+		var z := int(rm.c.y) + int(d.y * k)
+		if x < 2 or z < 2 or x > int(b.size.x) - 3 or z > int(b.size.z) - 3:
+			break
+		if b.solid(x, y, z):
+			if b._foot_lane(rm, x - int(d.x * 3.0), z - int(d.y * 3.0)):
+				return Vector3i(-1, -1, -1)
+			for cb: Dictionary in b.corr_boxes:                # nor beside a way in: nothing grows into it
+				if x >= (cb.lo as Vector3i).x - 7 and x < (cb.hi as Vector3i).x + 7 and z >= (cb.lo as Vector3i).z - 7 and z < (cb.hi as Vector3i).z + 7:
+					return Vector3i(-1, -1, -1)
+			return Vector3i(x, y, z)
+		k += 1.0
+	return Vector3i(-1, -1, -1)
+
+
+## Roots of the blight: each comes up out of the floor at the wall, climbs it and goes over the roof toward the next, with
+## swellings on it that glow. They lie on rock, never across the floor or lower than a head.
+static func sick_roots(b: RefCounted, rm: Dictionary, n: int) -> void:
+	var ids: PackedInt32Array = b.ids(&"dtimber")
+	var fy := int(rm.fy)
+	var hang := fy + hang_of(rm)
+	for i in n:
+		var ang := TAU * (float(i) + float(b.R.f()) * 0.8) / float(n)
+		var turn := (0.5 + float(b.R.f())) * (1.0 if b.R.chance(0.5) else -1.0)
+		var foot := wall_at(b, rm, ang, fy + 2)
+		if foot.x < 0:
+			continue
+		var pts: Array[Vector3] = [Vector3(foot) + Vector3(0.5, -3.0, 0.5)]
+		var held := true
+		for q: Array in [[0.03, 9], [0.07, 18], [0.11, 27], [0.15, 36], [0.2, 45]]:   # close enough that it never leaves the wall for the room
+			var a := ang + turn * float(q[0])
+			var p := wall_at(b, rm, a, fy + int(q[1]))
+			held = held and p.x >= 0
+			if held:
+				pts.append(Vector3(p) + Vector3(0.5 + 1.5 * cos(a), 0.5, 0.5 + 1.5 * sin(a)))
+		if not held:
+			continue
+		for q: Array in [[0.4, 0.72], [0.7, 0.5], [1.1, 0.35], [1.5, 0.5]]:
+			var a := ang + turn * float(q[0])
+			var x := int(rm.c.x) + int(cos(a) * float(rm.hx) * float(q[1]))
+			var z := int(rm.c.y) + int(sin(a) * float(rm.hz) * float(q[1]))
+			var top := ceiling(b, x, z, fy)
+			if top > hang + 4:
+				pts.append(Vector3(x + 0.5, top + 0.5, z + 0.5))
+		var r := 2.8 + 1.2 * float(b.R.f())
+		for k in pts.size() - 1:
+			var r2 := r * 0.82
+			b.vol.fill_taper(pts[k], pts[k + 1], r, r2, ids, i * 7 + k, true)
+			if k > 0 and b.R.chance(0.6):
+				boil(b, pts[k], r + 1.4, fy)
+			r = maxf(r2, 1.0)
+
+
+## A swelling on a root or a wall, sick light in it.
+static func boil(b: RefCounted, p: Vector3, r: float, fy: int) -> void:
+	if p.y - r < fy + HANG and p.y > fy + 12:
+		return
+	b.vol.fill_blob(p, Vector3(r, r * 0.8, r), PackedInt32Array([b.gid(&"dtimber", 1), b.gid(&"cinder", 1), b.gid(&"dtimber", 0), b.gid(&"cinder", 0)]), 0.35, int(p.x) + int(p.z), true)
+	anchor(b, "fungus", p)
+
+
+## What the blight grows from: a knot of root as high as a house against the wall, split, with its light showing in the splits.
+static func sick_heart(b: RefCounted, rm: Dictionary) -> void:
+	var p: Vector3i = b.spot(rm, 34, 26, 44, true, 40)
+	if p.x < 0:
+		p = b.spot(rm, 24, 20, 36, true, 40)
+		if p.x < 0:
+			return
+	var c := Vector3(p.x + 14, p.y + 17, p.z + 12)
+	b.vol.fill_blob(c, Vector3(12, 19, 11), b.ids(&"dtimber"), 0.4, p.x, true)
+	for y in range(p.y + 2, p.y + 36):                       # the splits: slanting lines through the skin of it
+		for z in range(p.z, p.z + 26):
+			for x in range(p.x, p.x + 34):
+				if not bool(b.solid(x, y, z)) or not (bool(b.air(x + 1, y, z)) or bool(b.air(x - 1, y, z)) or bool(b.air(x, y, z + 1)) or bool(b.air(x, y, z - 1))):
+					continue
+				var s := absf(VoxelVolume.value_noise((x + z) / 7.0 + y * 0.05, y / 15.0, p.z) - 0.5)
+				if s < 0.045 and VoxelVolume.value_noise((x - z) / 9.0, y / 9.0, p.x) > 0.35:
+					b.put(x, y, z, &"cinder", 0 if s < 0.022 else 1)
+	for k in 7:                                             # it holds the wall and the roof
+		var ang := TAU * float(k) / 7.0 + float(b.R.f())
+		var top := ceiling(b, int(c.x), int(c.z), p.y + 34)
+		b.vol.fill_taper(c + Vector3(cos(ang) * 6.0, 12.0, sin(ang) * 5.0), Vector3(c.x + cos(ang) * 16.0, float(maxi(top, p.y + 50)) + 1.0, c.z + sin(ang) * 14.0), 2.6, 1.6, b.ids(&"dtimber"), k, true)
+	anchor(b, "fungus", c + Vector3(0, 0, 13))
+	anchor(b, "fungus", c + Vector3(0, 14, 0))
+
+
 ## A lantern hung from a bracket on a post.
 static func lantern(b: RefCounted, rm: Dictionary) -> void:
 	var W: Dictionary = b.wall_piece(rm, 5, 6, 34)

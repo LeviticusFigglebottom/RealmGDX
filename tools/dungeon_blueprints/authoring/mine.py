@@ -283,7 +283,7 @@ B.append(R("mine_mother_lode", ["mother_lode"], ["boss"], ([13, 16], [13, 16], [
   variants=[{"id": "open", "weight": 3}, {"id": "propped", "weight": 1,
             "add": [W("timber_prop", "w", 0.12), W("timber_prop", "w", 0.4), W("timber_prop", "w", 0.92), M(W("timber_prop", "e", 0.92), 14.5)]}]))
 doc = {"format": "realm-dungeon-blueprints", "schema_version": 1, "kind": KIND,
-  "programme": {"built_for": "miners driving drifts after a metal vein, with a winding shaft, a smithy and bunks underground",
+  "programme": {"built_for": "a vein of metal, with drifts, a winding shaft, a smithy and bunks underground",
     "rooms": [
       {"purpose": "adit_mouth", "count": [1, 1], "zone": "entry", "roles": ["entrance"], "required": True},
       {"purpose": "mine_head", "count": [0, 1], "zone": "entry", "roles": ["entrance", "room"]},

@@ -477,6 +477,20 @@
     }
   },
   "kind_weights": {
+    "geode": {
+      "mirror_beam": 5,
+      "bell_chime": 3,
+      "statue_push": 2,
+      "counterweight_scales": 2,
+      "star_dials": 1
+    },
+    "blight": {
+      "sluice_pools": 3,
+      "water_channels": 3,
+      "brazier_ring": 3,
+      "history_seal": 2,
+      "counterweight_scales": 1
+    },
     "barrow": {
       "ancestor_bones": 5,
       "history_seal": 4,

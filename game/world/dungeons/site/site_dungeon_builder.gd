@@ -85,7 +85,7 @@ const FAMILY_DRESS := {
 }
 
 ## Kinds in whose rock crystal grows. (In the wreckers' cave of the Widow's Light, in dens and burrows, it said nothing.)
-const CRYSTAL_KINDS := ["cave", "flooded_depth", "lava_depth", "ice_cavern", "fey_hollow"]
+const CRYSTAL_KINDS := ["cave", "flooded_depth", "lava_depth", "ice_cavern", "fey_hollow", "geode"]
 
 ## Masonry by culture masonry.style (data/cultures/*.json architecture.masonry.style).
 const MASONRY_STYLE := {
@@ -242,7 +242,7 @@ class _B extends RefCounted:
 			if c != "":
 				kind_natural = false
 		culture = String(breach.get("culture", "")) if layer == "breach" else String(builder.get("culture", ""))
-		natural = kind_natural or style in ["organic", "burrow", "den", "terraced"] or (culture == "" and style != "drift")
+		natural = kind_natural or style in ["organic", "burrow", "den", "terraced", "hollow_stone", "rootwork"] or (culture == "" and style != "drift")
 		var stone: StringName = SiteDungeonBuilder.STONE_GROUP.get(String(amb.get("stone", "cobble")), &"dcobble")
 		rock_g = &"drock"
 		if fluid == "lava" or lkind.contains("lava") or stone == &"sbasalt":
@@ -270,7 +270,7 @@ class _B extends RefCounted:
 		if natural:
 			wall_g = rock_g if style != "burrow" else &"ddirt"
 			wall_pat = "rough" if style != "burrow" else "dirt"
-			floor_g = &"ddirt" if style in ["burrow", "den", "organic"] else rock_g
+			floor_g = &"ddirt" if style in ["burrow", "den", "organic", "rootwork"] else rock_g
 			floor_pat = "dirt" if floor_g == &"ddirt" else "rock"
 			ceil_g = wall_g
 			trim_g = rock_g
@@ -1892,14 +1892,14 @@ class _B extends RefCounted:
 		match style:
 			"axial": _style_axial()
 			"lattice": _style_lattice()
-			"organic", "terraced": _style_organic()
+			"organic", "terraced", "hollow_stone": _style_organic()
 			"drift": _style_drift()
 			"compound": _style_compound()
 			"concentric": _style_concentric()
 			"great_halls": _style_great_halls()
 			"stack": _style_stack()
 			"channel_grid": _style_channel()
-			"burrow": _style_burrow()
+			"burrow", "rootwork": _style_burrow()
 			"den": _style_den()
 		if runes:
 			for id: String in room_ids:
@@ -2706,28 +2706,44 @@ class _B extends RefCounted:
 				put(wx, p.y + 1, wz, &"iron")
 
 	func _ore_veins(rm: Dictionary, g: StringName) -> void:
+		if String(rm.get("veined", "")) == String(g):          # the same seams again (nine times over in a great cavern: 20 s)
+			return
+		rm["veined"] = String(g)
 		var lo: Vector3i = rm.lo
 		var hi: Vector3i = rm.hi
 		var fy := int(rm.fy)
 		var seed := int(rm.c.x) * 7 + int(rm.c.y)
+		# A few long seams, unbroken, that slant up the wall, thick at the heart and running out to nothing (thin ones with voxels
+		# left out read as blue specks, not as a thing in the rock). They run by x + z and the height alone, so each line of the
+		# rock is drawn once: [height, shade], shade 2 the dull rind.
+		var y1 := mini(int(hi.y), fy + 40)
+		var lines := {}
+		for ui in range(lo.x + lo.z - 6, hi.x + hi.z + 6):
+			var u := float(ui)
+			var marks := PackedInt32Array()
+			for y in range(fy + 2, y1):
+				var full := smoothstep(0.52, 0.74, VoxelVolume.value_noise(u / 26.0, y / 26.0, seed + 5))
+				if full <= 0.0:
+					continue
+				var off := absf(VoxelVolume.value_noise((u + y * 0.6) / 15.0, (y - u * 0.35) / 13.0, seed) - 0.5)
+				if off < 0.05 * full:
+					marks.append(y * 4 + (1 if off < 0.02 * full else 0))
+				elif g == &"scrystal" and off < 0.05 * full + 0.03:
+					marks.append(y * 4 + 2)          # its dull rind: only the heart of a seam shines
+			if not marks.is_empty():
+				lines[ui] = marks
 		for z in range(lo.z - 3, hi.z + 3):
 			for x in range(lo.x - 3, hi.x + 3):
-				if inside(rm, x, z):
+				if not lines.has(x + z) or inside(rm, x, z):
 					continue
-				for y in range(fy + 2, mini(int(hi.y), fy + 40)):
+				for m: int in lines[x + z]:
+					var y := m >> 2
 					if not solid(x, y, z) or not (air(x + 1, y, z) or air(x - 1, y, z) or air(x, y, z + 1) or air(x, y, z - 1)):
 						continue
-					# a few long seams, unbroken, that slant up the wall, thick at the heart and running out to nothing (thin ones
-					# with voxels left out read as blue specks, not as a thing in the rock)
-					var u := float(x + z)
-					var full := smoothstep(0.52, 0.74, VoxelVolume.value_noise(u / 26.0, y / 26.0, seed + 5))
-					if full <= 0.0:
-						continue
-					var off := absf(VoxelVolume.value_noise((u + y * 0.6) / 15.0, (y - u * 0.35) / 13.0, seed) - 0.5)
-					if off < 0.05 * full:
-						put(x, y, z, g, 1 if off < 0.02 * full else 0)
-					elif g == &"scrystal" and off < 0.05 * full + 0.03:
-						put(x, y, z, &"sice", 2)          # its dull rind: only the heart of a seam shines
+					if (m & 3) == 2:
+						put(x, y, z, &"sice", 2)
+					else:
+						put(x, y, z, g, m & 3)
 		if g == &"scrystal":
 			SiteDressingKit.anchor(self, "crystal", Vector3(rm.c.x, fy + 20, rm.c.y))
 
@@ -3321,7 +3337,7 @@ class _B extends RefCounted:
 		var p := spot(rm, 18, 12, 30, true, 30)
 		if p != NONE:
 			match style:
-				"organic", "terraced", "den", "burrow":
+				"organic", "terraced", "den", "burrow", "hollow_stone", "rootwork":
 					vol.fill_cone(Vector3(p.x + 9, p.y, p.z + 6), 22.0, 7.0, 1.0, ids(rock_g), 0.35, p.x, true)
 					if lkind in SiteDungeonBuilder.CRYSTAL_KINDS:
 						_ore_veins(rm, &"scrystal")

@@ -46,9 +46,10 @@ def _wall(pid, **kw):
 
 
 class Kind:
-    def __init__(self, kind, built_for, factions, age_add="rubble", fragile=(), burnable=(), soakable=()):
+    def __init__(self, kind, built_for, factions, age_add="rubble", fragile=(), burnable=(), soakable=(), wild_origin=""):
         self.kind = kind
         self.built_for = built_for
+        self.wild_origin = wild_origin    # how a place no hands made came to be, told instead of who built it
         self.factions = factions          # {faction: [wall props they bring]}
         self.age_add = age_add
         self.fragile = list(fragile)
@@ -168,7 +169,7 @@ class Kind:
             bp["change"] = json.loads(json.dumps(bp["change"]))
         self._fit(vocab)
         doc = {"format": "realm-dungeon-blueprints", "schema_version": 1, "kind": self.kind, "props": self.props,
-               "programme": {"built_for": self.built_for, "rooms": list(self.prog.values()),
+               "programme": {"built_for": self.built_for, **({"wild_origin": self.wild_origin} if self.wild_origin else {}), "rooms": list(self.prog.values()),
                              "near": self.near_pairs, "far": self.far_pairs, "reuse": self.reuse_map},
                "blueprints": self.rooms}
         json.dump(doc, sys.stdout, indent=1)

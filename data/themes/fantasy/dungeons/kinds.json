@@ -1,5 +1,268 @@
 {
  "kinds": {
+  "geode": {
+   "origin_story": "cave",
+   "style": "hollow_stone",
+   "entrance": "cave_mouth",
+   "pitch": 248,
+   "room_half": [
+    78,
+    90
+   ],
+   "corridor_w": [
+    52,
+    58
+   ],
+   "corridor_h": 52,
+   "loop_bias": 0.7,
+   "occupancy": 0.75,
+   "floors": [
+    24,
+    40
+   ],
+   "ceil": [
+    54,
+    74
+   ],
+   "builder_cultures": {
+    "": 1
+   },
+   "factions": {
+    "constructs": 5,
+    "beasts": 2,
+    "grave_robbers": 1
+   },
+   "purposes": {
+    "entrance": [
+     "split_rind"
+    ],
+    "hall": [
+     "geode_rift"
+    ],
+    "room": [
+     "crystal_gallery",
+     "singing_chamber",
+     "prospectors_drift",
+     "mirror_pool"
+    ],
+    "side": [
+     "druse_pocket"
+    ],
+    "reward": [
+     "gem_vug"
+    ],
+    "key": [
+     "prospectors_camp"
+    ],
+    "lever": [
+     "tuning_crystal"
+    ],
+    "boss": [
+     "hollow_heart"
+    ],
+    "secret": [
+     "black_vug"
+    ],
+    "stair_up": [
+     "shard_slope"
+    ],
+    "stair_down": [
+     "deep_seam"
+    ],
+    "set_piece": [
+     "standing_crystal"
+    ]
+   },
+   "shapes": {
+    "hall": {
+     "chasm": 1
+    },
+    "room": {
+     "blob": 5,
+     "round": 1
+    },
+    "boss": {
+     "blob": 1
+    },
+    "side": {
+     "blob": 1
+    }
+   },
+   "features": {
+    "hall": [
+     "chasm_edge"
+    ],
+    "room": [
+     "stalagmites",
+     "pool"
+    ],
+    "boss": [
+     "stalagmites"
+    ],
+    "side": [
+     "stalagmites"
+    ]
+   },
+   "mechanics": {
+    "collapse_floor": 2,
+    "lever_bridge": 2,
+    "seal": 2
+   },
+   "traps": {
+    "rockfall": 2,
+    "falling_stone": 3,
+    "pit": 2,
+    "spirit_ward": 1
+   },
+   "rewards": {
+    "relic": 3,
+    "cache": 3,
+    "hoard": 1,
+    "lore": 1
+   },
+   "reasons": {
+    "rare_ore": 5,
+    "missing_party": 3,
+    "lost_apprentice": 1
+   },
+   "storeys_per_level": 1,
+   "links": "drop",
+   "variants": {
+    "shell": 3,
+    "druse": 2,
+    "split": 2
+   },
+   "sizes": {
+    "den": 0.3
+   }
+  },
+  "blight": {
+   "origin_story": "cave",
+   "style": "rootwork",
+   "entrance": "nest_hole",
+   "pitch": 236,
+   "room_half": [
+    74,
+    86
+   ],
+   "corridor_w": [
+    52,
+    58
+   ],
+   "corridor_h": 50,
+   "loop_bias": 1.0,
+   "occupancy": 0.75,
+   "floors": [
+    24,
+    40
+   ],
+   "ceil": [
+    48,
+    64
+   ],
+   "builder_cultures": {
+    "": 1
+   },
+   "factions": {
+    "vermin": 4,
+    "restless_dead": 3,
+    "cult": 1
+   },
+   "purposes": {
+    "entrance": [
+     "sunken_mouth"
+    ],
+    "hall": [
+     "burst_root_hall"
+    ],
+    "room": [
+     "sick_garden",
+     "black_pool",
+     "burst_root_hall",
+     "husk_row"
+    ],
+    "side": [
+     "boil_nook"
+    ],
+    "reward": [
+     "plague_cart"
+    ],
+    "key": [
+     "healers_post"
+    ],
+    "lever": [
+     "root_knot"
+    ],
+    "boss": [
+     "heart_chamber"
+    ],
+    "secret": [
+     "clean_spring"
+    ],
+    "stair_up": [
+     "root_way"
+    ],
+    "stair_down": [
+     "sunk_way"
+    ],
+    "set_piece": [
+     "buried_house"
+    ]
+   },
+   "shapes": {
+    "room": {
+     "blob": 1
+    },
+    "boss": {
+     "blob": 1
+    },
+    "side": {
+     "blob": 1
+    }
+   },
+   "features": {
+    "room": [
+     "fungus",
+     "pool"
+    ],
+    "boss": [
+     "fungus"
+    ],
+    "side": [
+     "fungus"
+    ]
+   },
+   "mechanics": {
+    "seal": 3,
+    "collapse_floor": 2,
+    "water_level": 1
+   },
+   "traps": {
+    "gas": 4,
+    "snare": 2,
+    "pit": 2
+   },
+   "rewards": {
+    "cache": 4,
+    "relic": 2,
+    "lore": 2
+   },
+   "reasons": {
+    "plague_source": 6,
+    "missing_party": 2,
+    "lost_child": 1
+   },
+   "storeys_per_level": 1,
+   "links": "drop",
+   "variants": {
+    "heart": 3,
+    "taproot": 2,
+    "rot": 2
+   },
+   "sizes": {
+    "den": 0.3
+   }
+  },
   "barrow": {
    "origin_story": "crypt",
    "style": "axial",

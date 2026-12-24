@@ -14,7 +14,8 @@ const V := preload("res://world/dungeons/site/site_dressing_rooms.gd")
 const LITTER := {"axial": [&"bone", &"dcobble", &"rag"], "lattice": [&"bone", &"bone", &"dcobble"], "organic": [&"drock", &"drock", &"bone"],
 	"drift": [&"drock", &"dtimber", &"rust"], "compound": [&"dcobble", &"dplank", &"straw"], "concentric": [&"clay", &"cstone", &"dmoss"],
 	"great_halls": [&"cstone", &"sbasalt", &"rust"], "stack": [&"book", &"wax", &"dplaster"], "channel_grid": [&"silt", &"rag", &"bone"],  # theme-lint: ok (VoxelPalette group ids)
-	"burrow": [&"bone", &"straw", &"rag"], "terraced": [&"drock", &"silt", &"bone"], "den": [&"bone", &"bone", &"fur"]}
+	"burrow": [&"bone", &"straw", &"rag"], "terraced": [&"drock", &"silt", &"bone"], "den": [&"bone", &"bone", &"fur"],
+	"hollow_stone": [&"sice", &"drock", &"sice"], "rootwork": [&"dtimber", &"bone", &"silt"]}
 
 
 ## The one large piece a room is built round, set before pillars, props and the mission's own things take the floor.
@@ -53,6 +54,13 @@ static func first(b: RefCounted) -> void:
 			"organic":
 				if big and not entry and b.R.chance(0.35):
 					V.shaft(b, rm, "crystal")
+			"hollow_stone":                          # the stone is dull at its rind and lit at its heart
+				if not entry:
+					K.crystal_lining(b, rm, 1.0 if grand else (0.55 if big else 0.3))
+			"rootwork":
+				if grand:
+					K.sick_heart(b, rm)
+				K.sick_roots(b, rm, 7 if grand else (4 if big else 2))
 
 
 static func dress(b: RefCounted) -> void:
@@ -77,6 +85,14 @@ static func dress(b: RefCounted) -> void:
 				else:
 					_drowned(b, rm, big, grand)
 			"den": _den(b, rm, big, grand)
+			"hollow_stone":
+				if String(rm.role) != "entrance":
+					K.crystals(b, rm, 5 if grand else (3 if big else 1))
+			"rootwork":
+				K.root_pillar(b, rm)
+				if b.R.chance(0.5):
+					K.shrouded(b, rm)
+				K.glow_strands(b, rm, 10 if big else 4)
 		if String(b.style) != "stack" and String(rm.role) != "entrance" and b.R.chance(0.28):
 			V.collapse(b, rm)
 		if not grand and b.R.chance(0.35):

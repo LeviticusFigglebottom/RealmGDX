@@ -7,9 +7,10 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _db_kit import Kind  # noqa: E402
 
-k = Kind("beast_nest", "a pack's own digging under a bank of roots, widened litter by litter, the kills dragged in along one trail",
+k = Kind("beast_nest", "a pack's den",
          {"wild_pack": ["bone_pile", "nest_scrape"], "beasts": ["web_mass", "bone_pile"]},
-         age_add="root_mass", fragile=["nest_scrape"], burnable=["nest_scrape", "bedroll"], soakable=["nest_scrape"])
+         age_add="root_mass", fragile=["nest_scrape"], burnable=["nest_scrape", "bedroll"], soakable=["nest_scrape"],
+         wild_origin="A pack dug this under a bank of roots and widened it litter by litter, its kills dragged in along one trail")
 k.prop("nest_scrape", [3.0, 2.0, 0.3], blocks=False)
 k.prop("nest_scent_post", [0.8, 0.8, 1.6], cover="low")
 k.prop("nest_drag_marks", [1.0, 5.0, 0.0], blocks=False)

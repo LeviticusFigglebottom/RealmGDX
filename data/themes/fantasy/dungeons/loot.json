@@ -116,6 +116,8 @@
    "wardens": "makers"
   },
   "by_kind": {
+   "geode": "makers",
+   "blight": "dead",
    "barrow": "dead", "catacomb": "dead", "cave": "beasts", "mine": "forgefolk", "ruin_hideout": "bandits",
    "sunken_temple": "cult", "delve_hold": "forgefolk", "spire": "makers", "sewer": "smugglers", "warren": "raiders",
    "flooded_depth": "drowned", "lava_depth": "makers", "lair": "beasts", "crypt": "dead", "dragon_roost": "dragon",
@@ -139,6 +141,8 @@
   "dragon": {"cp": 2.0, "line": "a dragon's bed of gold", "goods": [{"id": "luxury", "count": [1, 2], "weight": 4}, {"id": "drake_scale", "count": [1, 2], "weight": 1}]}
  },
  "boss_hoards": {
+  "geode": {"cp": [7, 13], "goods": 1, "things": 1, "line": "Clear points the length of a hand, set by in a row where someone meant to come back for them."},
+  "blight": {"cp": [6, 12], "goods": 1, "things": 1, "line": "What the healers brought, and what the ones before them brought."},
   "_doc": "The boss hoard by kind (granted once per site: when the boss is slain, or when its room's reward is opened first). cp [lo, hi] at tier 3 (scaled by loot_rules boss_tier_mult, then capped by boss_cp_max or, for a grand hoard, the ceilings); goods: stacks of the dwellers' goods; things: meant things (the first a unique of the kind when one is left in the world, boss-only uniques first); grand: the biggest prize in the game, held only by the ceilings.",
   "_default": {"cp": [7, 16], "goods": 1, "things": 1, "line": "What the master of this place kept for itself."},
   "barrow": {"cp": [10, 19], "goods": 1, "things": 2, "line": "The mound-king's grave-hoard, laid round the bier."},
