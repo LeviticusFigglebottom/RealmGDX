@@ -441,3 +441,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 02:29 UTC: GT3 takes 1224_022847_creatures (d7c2d764).
 - 2026-12-24 02:29 UTC: 1224_015438_worldgen: **settlement_placement's six faults (gates without a road at hamlet_1 of seed 1, a wall gap of 7.6 m at seed 2, the planted fault not caught) are the same on 43c67ffa, 3229fadb, 6c4a625e and cc6e5360; the trunk is green.** So they are as old as the climate lands, not from the hamlet commits (RES file). GT3 has 1224_022847_creatures (d7c2d764) too.
 - 2026-12-24 02:31 UTC: GT3 takes 1224_023119_weapons (7c73c530).
+- 2026-12-24 02:32 UTC: heartbeat (running: 1224_001704_nature test_out_of_the_water, 1223_182700_motion-swim test_out_of_the_water.run2, 1224_001704_nature test_home_land; 61 waiting)
