@@ -1,8 +1,8 @@
-# Result 1224_171650_weapons_gt4 (part, 17:30 UTC, 2 to come)
+# Result 1224_171650_weapons_gt4 (part, 17:30 UTC, 1 to come)
 - branch: claude/prod-weapons-aim (rows 13 to 24 of 1224_171650_weapons; GT3 has 1 to 12); run on 12bc8e49, a95f9e4d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 8 pass, 3 not green; SCRIPT ERROR 0
+- 9 pass, 3 not green; SCRIPT ERROR 0
 
-**test_at_ease, three rows. The crossbow row (14.9 cm in a tick, limit 14) is the known one of the playtest tree, the same number as on 5ab9c11b (INBOX_GT4, 23 Dec 13:47 ET). The two plate rows (run and sprint, stow_hip: 5.8 cm off him, 5.1 cm into him) are not in that list; the suite runs on claude/pc-playtest3 a95f9e4d too, to say whether the branch brings them.**
+**test_at_ease, three rows. The crossbow row (14.9 cm in a tick, limit 14) is the known one: the same on claude/pc-playtest3 a95f9e4d (1219 of 1220 there). The two plate rows are the branch's own: with a weapon on the hip, running and sprinting, the farthest pair hangs 5.8 cm off him (arming sword and heater shield; 4.4 on the playtest tree) and the deepest goes 5.1 cm into the trunk (flanged mace and round shield; 4.4 and 4.6 there). By the history it came with the shoulders (prod-motion-shoulders), whose trunk and harness changed; that is a guess, not bisected.**
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -17,6 +17,7 @@
 | test_story_claim | - | PASS | 50 | 2.0 | 0 | - | 12bc8e49 |
 | test_bout_and_guard | - | PASS | 317 | 3.2 | 0 | 122 | 12bc8e49 |
 | at_ease_on_pc-playtest3 | --fixed-fps 60 | RED (exit 1) | 290 | 2.1 | 0 | - | a95f9e4d |
+| test_fix_companions | - | PASS | 379 | 3.2 | 0 | 122 | 12bc8e49 |
 
 test_at_ease, the failing lines:
 ```
@@ -36,4 +37,4 @@ at_ease_on_pc-playtest3, the failing lines:
   [FAIL] small, crossbow : stand, he draws: the right hand does not jump -- 14.9 cm in a tick (tick 3, reach 0.07)
 ```
 
-To come: test_fix_companions, test_yard_lessons_near
+To come: test_yard_lessons_near
