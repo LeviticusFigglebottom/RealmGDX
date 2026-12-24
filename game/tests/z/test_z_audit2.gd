@@ -6,7 +6,8 @@ extends SceneTree
 ##  Journey one, "guided" (the valley is shown):
 ##   ZA1  the journey begins at 15:00 with most stalls kept, the court sitting;
 ##   ZA2  the first goal is asked for by day; standing in the street with Marta does not welcome you to the Flagon;
-##   ZA3  at the Flagon's door the goal is met, and the HUD's words and E are the door's own, all along the step;
+##   ZA3  at the Flagon's door the goal is met, and the HUD's words and E are the door's own, all along the step,
+##        but his chest's where he looks at that and not at the door;
 ##   ZA4  a word with Marta outside does not meet "Go into the Flagon ..."; going in does;
 ##  Journey two, "sandbox":
 ##   ZB1  the wayfarers' waystone offers no trip and says why; its toast is one short line (no list of names);
@@ -115,6 +116,26 @@ func _key(kc: Key) -> void:
 		await p.frames(2)
 
 
+const DOOR_WORDS := "[@interact] Enter the Sunken Flagon"
+const CHEST_WORDS := "[@interact] Open your chest"
+const EYES_DEG := 30.0
+const CHEST_REACH_M := 1.9
+const CHEST_PLACES := 4          # of the 45, by where chest and door stand
+
+
+## Feet and eyes along `yaw`: the key goes by the look.
+func _look(yaw: float) -> void:
+	p.v.player_actor.face_yaw = yaw
+	p.v.player_actor.rotation.y = yaw
+	p.v.player_ctrl.cam_yaw = yaw + PI
+	await p.frames(2)
+
+
+func _off_his_look(to: Vector3) -> float:
+	var a := p.v.player_actor
+	return rad_to_deg(absf(angle_difference(a.face_yaw, atan2(to.x - a.global_position.x, to.z - a.global_position.z))))
+
+
 func _finish_journey() -> void:
 	if p != null and p.launcher != null and is_instance_valid(p.launcher):
 		p.launcher.queue_free()
@@ -160,18 +181,33 @@ func _first_evening() -> void:
 	await _go(door + od * 4.0, door)      # QA's first-timer stood here and it did not count
 	await p.frames(40)
 	_gate("ZA3", _step() == "welcome" and _goal() != g0, "at the Flagon's door the goal is met", "%s -> at the door %s, goal '%s', %s" % [far, _step(), _goal(), p.clock()])
+	# The key is for what he looks at (test_key_by_the_look KL1): where his chest is before his eyes and the door is not,
+	# the words must be the chest's own; at every other place the door's. The number of chest places is pinned.
+	var chest: Vector3 = v.valley_gear.get(&"_chest_pos")
 	var bad: Array = []
+	var chests: Array = []
 	for along: float in [0.9, 1.3, 1.7]:
 		for across: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
 			for off: float in [0.0, 0.6, -0.6]:
 				LJ.stand(v, door + od * along + side * across)
-				v.player_actor.face_yaw = atan2(-od.x, -od.z) + off
-				v.player_actor.rotation.y = v.player_actor.face_yaw
-				v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
-				await p.frames(2)
-				if _words() != "[@interact] Enter the Sunken Flagon":
+				await _look(atan2(-od.x, -od.z) + off)
+				var at := v.player_actor.global_position
+				var his_chest := _off_his_look(chest) <= EYES_DEG and _off_his_look(door) > EYES_DEG and Vector2(chest.x - at.x, chest.z - at.z).length() < CHEST_REACH_M
+				if his_chest:
+					chests.append(at)
+				if _words() != (CHEST_WORDS if his_chest else DOOR_WORDS):
 					bad.append("%.1f/%.1f/%.1f '%s'" % [along, across, off, _words()])
-	_gate("ZA3", bad.is_empty(), "on the Flagon's step the words are the door's own", "%d of 45 other: %s" % [bad.size(), str(bad.slice(0, 6))])
+	_gate("ZA3", bad.is_empty(), "on the Flagon's step the words are the door's own, and his chest's where he looks at that",
+		"%d places the door's, %d the chest's; %d wrong: %s" % [45 - chests.size(), chests.size(), bad.size(), str(bad.slice(0, 6))])
+	_gate("ZA3", chests.size() == CHEST_PLACES, "and the chest's places are no more than they were", chests.size())
+	var turned: Array = []
+	for at: Vector3 in chests:                # to the door and back again, on the spot
+		LJ.stand(v, at)
+		for to: Array in [[chest, CHEST_WORDS], [door, DOOR_WORDS], [chest, CHEST_WORDS]]:
+			await _look(atan2((to[0] as Vector3).x - at.x, (to[0] as Vector3).z - at.z))
+			if _words() != to[1]:
+				turned.append("%s at %s" % [_words(), at])
+	_gate("ZA3", turned.is_empty() and not chests.is_empty(), "he turns to the door and has its words at once, and the chest's when he turns back", str(turned))
 	# Marta in the street: he waits (the wait key) until she is out and about, as QA met her at 09:22.
 	var said := ""
 	var talked := false
