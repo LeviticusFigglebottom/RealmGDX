@@ -1,0 +1,5 @@
+# Request 1224_004037_perf-surfaces
+- lane: perf-surfaces
+- branch: claude/prod-perf-surfaces
+- commit: c1ecb41db76a6d2d152b0fabf9a4dcbd6b3f7064
+- suites: test_every_script_loads test_live_play_fixes_b test_barrow_pieces test_barrow_end test_barrow_keeps_him test_barrow_mouth test_overhaul_p4_valley_world test_valley_site_draw test_valley_site_dungeon_mount test_valley_site_dungeons_live_backend test_valley_spell_barrow test_valley_spell_granary test_vault_journey test_ws5b_granary_mesh test_ws8_valley_dungeon_combat test_ws8c_barrow_fire_save test_ws9_census_dungeon caches
