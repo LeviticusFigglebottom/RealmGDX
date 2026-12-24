@@ -393,6 +393,7 @@ func _transitions(vw: ValleyWorld) -> void:
 	_ok(found >= 10 and narrow * 20 <= found and widths[0] >= 14.0 and med >= 30.0, "D across %d biome borders the share of biome A's flora falls from 80%% to 20%% over 20 m or more at %d, over 14 m at all, median %.0f m (widths %s)" % [found, found - narrow, med, str(widths)])
 	_ok(found >= 10 and lines == 0, "D every border interfingers: along the border's middle the draws switch biome at least 4 times in 160 m (fewest %d)" % switches_min)
 	_gathers(design, ch)
+	_yards(design, ch)
 	_pages(vw, design)
 
 
@@ -438,6 +439,31 @@ func _gathers(design: RegionDesign, ch: RefCounted) -> void:
 			_ok(more < 4.0 if planted else more >= 4.0, ("F planted, no gathering in " if planted else "F ") + what)
 		e["gather"] = full
 	_ok(seen >= 3, "F %d lands gather something" % seen)
+
+
+## Between the houses stands what the land bears (data `yard`), whatever tree the culture that built them brings: no spruce in a savanna
+## village. Low ground, below any snow. Planted: without the list the spruce stands.
+func _yards(design: RegionDesign, ch: RefCounted) -> void:
+	var lands := {}
+	var wrong := {}
+	var planted := 0
+	for k in 3600:
+		var x := -900.0 + float(k % 60) * 30.0
+		var z := -900.0 + floorf(float(k) / 60.0) * 30.0
+		var bi: int = ch.call(&"biome_at", x, z)
+		if bi < 0 or ch.entries[bi] == null or (ch.entries[bi]["yard"] as Array).is_empty():
+			continue
+		var own: Array = ch.entries[bi]["yard"]
+		lands[design.biome_ids[bi]] = true
+		for tree: bool in [true, false]:
+			var got: String = ch.call(&"kept_tree", "pine_a" if tree else "thicket", tree, x, z, -50.0)
+			if not got in ((own[0 if tree else 1] as Array)[0] as Array) or not got in ch.names:
+				wrong[got] = design.biome_ids[bi]
+		ch.entries[bi]["yard"] = []
+		planted += 1 if ch.call(&"kept_tree", "pine_a", true, x, z, -50.0) == "pine_a" else 0
+		ch.entries[bi]["yard"] = own
+	_ok(lands.size() >= 3 and wrong.is_empty(), "G in the villages of %s stands only what the land bears: %s" % [lands.keys(), wrong])
+	_ok(planted > 200, "G planted, without the list: a spruce at %d places" % planted)
 
 
 static func _argmax(w: PackedFloat32Array) -> int:

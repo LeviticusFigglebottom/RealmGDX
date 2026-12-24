@@ -59,6 +59,9 @@ func _init(p_design: RegionDesign, p_data: Dictionary, p_seed := 0, home_land :=
 			for fd: Array in ed["gather"]:
 				for gv: String in (fd[0] as Array)[0]:
 					seen[gv] = true
+			for yl: Array in ed["yard"]:
+				for yv: String in yl[0]:
+					seen[yv] = true
 			for key in ["trees", "under", "rocks", "waterside", "shore"]:
 				for v: String in (ed[key] as Array)[0]:
 					seen[v] = true
@@ -189,6 +192,17 @@ func in_snow(got: Array, x: float, z: float, y: float, gi: int, gj: int, s: int)
 	return [v, bool(got[1])] if v != "" else [""]
 
 
+## The tree or shrub `v` of a settlement's people, as it stands in this land (data `yard`: no spruce in a savanna village) and in its snow.
+func kept_tree(v: String, is_tree: bool, x: float, z: float, y: float) -> String:
+	var gi := int(floor(x * 2.0))
+	var gj := int(floor(z * 2.0))
+	var bi := biome_at(x, z)
+	var e: Variant = entries[bi] if bi >= 0 and bi < entries.size() else null
+	var own: Array = (e as Dictionary)["yard"] if e is Dictionary else []
+	var got := _draw(own[0 if is_tree else 1], _h2(gi, gj, 563)) if not own.is_empty() else v
+	return String(in_snow([got, is_tree], x, z, y, gi, gj, 569)[0])
+
+
 ## How far the ground may rise over the 1.4 m of a plant's foot (m). Birch, pine and rowan hold on to a steep slope, a beech does not
 ## (data `climbs`, degrees). `STEP_M`: the ground goes up in steps, so a slope's rise is read a step too high now and then.
 func climb(v: String) -> float:
@@ -216,6 +230,8 @@ static func _prepare(e: Dictionary) -> Dictionary:
 	for g: Dictionary in e.get("gather", []):
 		fields.append([_tally(g["of"]), float(g["scale"]), float(g["cut"]), float(g["p"]), bool(g.get("tree", false))])
 	out["gather"] = fields
+	var yd: Dictionary = e.get("yard", {})
+	out["yard"] = [_tally(yd["trees"]), _tally(yd["under"])] if not yd.is_empty() else []
 	return out
 
 
