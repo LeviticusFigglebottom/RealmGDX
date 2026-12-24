@@ -17,7 +17,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var gone := D.wear(c, spec) if not raided else maxf(D.wear(c, spec), 0.5)
 	var side := 1.0 if c.r01() < 0.5 else -1.0
 	var high := c.rrange(3.9, 6.9)
-	var broad := c.rrange(8.0, 12.5)
+	var broad := c.rrange(7.6, 11.4)
 	var crest := c.rrange(-0.2, 1.3)
 	var bay := c.rrange(0.3, 2.8)
 	var e := D.dress(c, spec)
@@ -25,6 +25,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var front := c.rint(0, 2)
 	# The way up: from the camp's floor along the face to the lookout.
 	var way: Array[Vector3] = [Vector3(-side * 9.4, 0.0, -3.4), Vector3(-side * 8.4, 0.6, -5.4), Vector3(-side * 1.0, high * 0.52, -7.4), Vector3(lx - side * 2.2, high * 0.9, -8.6), Vector3(lx, high, -9.6)]
+	var tooth := Vector3(-signf(lx) * c.rrange(2.0, 11.0), c.rrange(0.8, 6.0), c.rrange(-12.0, -10.6))
 	var salt := c.seed_v
 	var top := func(x: float, z: float) -> float:
 		var n := VoxelVolume.fbm(x * 0.32 + 9.0, z * 0.32, salt, 3)
@@ -42,8 +43,11 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		if Vector2(x - lx, z + 10.2).length() < 2.5:
 			return high
 		# The crown slopes off from the deck on all sides that are not the face.
-		if z < -6.4 and z > -c.half.y + 1.4:
-			hv = maxf(hv, minf(high - (Vector2(x - lx, z + 10.2).length() - 2.5) * 0.9, (c.half.y - 1.4 + z) * 3.0))
+		var far := Vector2(x - lx, z + 10.2).length()
+		if far < 4.4:
+			hv = maxf(hv, minf(high - (far - 2.5) * 0.9, minf((-6.0 - z) * 4.0, (c.half.y - 1.2 + z) * 3.0)))
+		# And a tooth of rock that stands by itself, now great, now hardly a stone.
+		hv = maxf(hv, tooth.y * clampf((2.6 + n - Vector2(x - tooth.x, z - tooth.z).length()) / 0.5, 0.0, 1.0))
 		return hv
 	var trod := func(x: float, z: float) -> bool:
 		return D.along(way, x, z).x < 0.75
