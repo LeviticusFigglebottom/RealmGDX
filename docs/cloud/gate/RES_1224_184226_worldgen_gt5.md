@@ -6,3 +6,6 @@
 |---|---|---|---|---|---|
 
 Still to come: test_region_pages, test_region_plan, test_region_sites, test_biome_looks
+
+## Notes
+- Taken from the six rows of GT3 that had not begun 20 minutes after the claim (QUEUE.md rule 2). test_biome_flora and the seven sets of test_ways_ridden are still free.
