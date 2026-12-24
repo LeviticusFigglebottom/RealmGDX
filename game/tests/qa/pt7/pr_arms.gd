@@ -21,6 +21,7 @@ var part := Vector2i(0, 1)
 var vp: SubViewport
 var cam: Camera3D
 var cells: Array = []
+var plain := false       # plain=1: the skin's bones set the game's own way; no air, no socket
 var pics := true          # pics=0: only the numbers, without a window (fit for CI): godot --headless --fixed-fps 60 ...
 var worst := {}
 var kit := ""
@@ -43,8 +44,10 @@ func _run() -> void:
 			part = Vector2i(int(s.trim_prefix("part=").get_slice("/", 0)), int(s.trim_prefix("part=").get_slice("/", 1)))
 	DirAccess.make_dir_recursive_absolute(out)
 	root.scaling_3d_scale = 0.3
-	VoxelRig.by_hand = true                                  # where the skin's bones are drawn can be asked (air())
-	VoxelRig.use_bones = false
+	plain = OS.get_cmdline_user_args().has("plain=1")
+	VoxelRig.by_hand = not plain                                  # where the skin's bones are drawn can be asked (air())
+	VoxelRig.use_bones = plain
+	FigureModel.enabled = true                               # (without a window nobody is made a figure otherwise)
 	p = PT.new(self, "arms%d" % part.x)
 	var tmp := OS.get_user_data_dir().path_join("arms%d" % part.x)
 	DirAccess.make_dir_recursive_absolute(tmp)
@@ -183,10 +186,13 @@ func off_aim() -> String:
 	if arrow is Node3D and (arrow as Node3D).visible:
 		d = (arrow as Node3D).global_basis.z.normalized()
 	elif GearHolds.model(w) == "crossbow":
-		d = (w as Node3D).global_basis.y.normalized()
+		d = ((w as Node3D).get_node("Tip") as Node3D).global_position - ((w as Node3D).get_node("Base") as Node3D).global_position
+		d = d.normalized()                           # by the model's own marks: its tiller lies along +Z, not +Y (pr_tiller.gd)
 	if d == Vector3.ZERO:
 		return ""
 	var f: Vector3 = p.v._player_aim_ray()["forward"]
+	if p.v.has_method(&"_hero_shot_way"):                  # where it would fly: not quite the lens, which looks over his shoulder
+		f = (p.v.call(&"_hero_shot_way") as Vector3).normalized()
 	return "%.0f deg off the aim (sideways %.0f, up %.0f)" % [rad_to_deg(d.angle_to(f)), rad_to_deg(angle_difference(atan2(f.x, f.z), atan2(d.x, d.z))), rad_to_deg(asin(d.y) - asin(f.y))]
 
 
@@ -275,11 +281,19 @@ func socket(rig: VoxelRig) -> Dictionary:
 
 func row(state: String) -> void:
 	await process_frame
+	if plain and state.begins_with("drawn"):
+		var tr: Array = []
+		for _i in 6:
+			await physics_frame
+			tr.append("tick " + off_aim().get_slice(" ", 0))
+			await process_frame
+			tr.append("frame " + off_aim().get_slice(" ", 0))
+		print("[arms]   degrees off, tick by tick: %s" % ", ".join(tr))
 	var a := p.v.player_actor
 	var st := str(ActionFSM.State.keys()[a.fsm.state])
 	var o := off_aim()
-	var g := air(a.rig)
-	var so := socket(a.rig)
+	var g := air(a.rig) if not plain else {}
+	var so := socket(a.rig) if not plain else {}
 	for k: String in so:
 		if float(so[k]) > float((worst.get(k, [0.0]) as Array)[0]):
 			worst[k] = [so[k], kit, state]
