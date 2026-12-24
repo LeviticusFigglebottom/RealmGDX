@@ -145,6 +145,7 @@ var step_smooth := 0.0        # visual offset (m) that eases the body over steps
 var knock := Vector3.ZERO
 var last_hit := {}            # the last hit this actor took
 var hits_log: Array = []      # every hit this actor dealt [{target, zone, dir, heavy, result, damage, ...}]
+var slip_look_m := 0.05       # _slip_out: so far the way must be free, more than the margin, or he would creep into every wall; 0: off (tests)
 var ground_steps := 0         # how many times _step_up climbed from the floor (MAX_STEP branch)
 var wall_steps := 0           # cloud SK act: of those, how many only the climber could make
 var air_steps := 0            # how many times it mantled from the air (AIR_STEP branch)
@@ -691,6 +692,8 @@ func _move(dt: float) -> void:
 	var drift := swim_info.get("drift", Vector3.ZERO) as Vector3 if not leaping() else Vector3.ZERO
 	velocity += drift
 	move_and_slide()
+	if was_floor and not is_swimming and not leaping():
+		_slip_out(before, want, dt)
 	if not is_swimming:
 		_fall_guard(before)
 	# Undo the knock we added so it doesn't accumulate into the smoothed velocity.
@@ -881,6 +884,20 @@ func _edge_over(dir: Vector3, water_y: float) -> float:
 ## Up a 1..MAX_STEP voxel ledge without jumping: if we were stopped by a wall while trying to move, try
 ## the same move from 1..MAX_STEP voxels higher; if that is clear, go there and settle onto the step.
 ## The jump in height is hidden by step_smooth (the rig and camera glide up over ~0.15 s).
+## Under something that leans over him (a cactus pad, a crystal, a boulder's flank) floor and overhang both reach into the margin that
+## move_and_slide() keeps: it cannot give both their due, and each of its moves ends where it began, whichever way he turns, for good.
+## If he got nowhere although the way is free to a finer margin, he goes that way (test_plant_bodies PB6, PB7).
+func _slip_out(before: Vector3, want: Vector3, dt: float) -> void:
+	var flat := Vector3(want.x, 0, want.z)
+	var step := flat * dt
+	if slip_look_m <= 0.0 or flat.length() < 0.05 or Vector2(global_position.x - before.x, global_position.z - before.z).length() > step.length() * 0.1:
+		return
+	var kc := KinematicCollision3D.new()                    # (from a little over the floor he may be pressed into)
+	if test_move(global_transform.translated(Vector3.UP * slip_look_m * 0.5), flat.normalized() * maxf(step.length(), slip_look_m), kc, 0.001) and kc.get_normal().y < 0.7:
+		return
+	global_position += step
+
+
 func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> void:
 	var flat := Vector3(want.x, 0, want.z)
 	if flat.length() < 0.05 or not is_on_wall():
