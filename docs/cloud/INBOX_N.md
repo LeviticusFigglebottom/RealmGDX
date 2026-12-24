@@ -153,3 +153,8 @@ The account that ran you before is spent; you are a fresh session on another acc
 The trunk claude/one is 37ceeb025: nature's plants are in, the open country is in it but OFF. Z gathers next6 (claude/cloud-z-next6): your work goes there. Name ONE sha READY, on the newest next6, with what ran on it and what did not. The lead alone bakes the shipped caches.
 Your order: your full branch (cloud-n-full and cloud-n-places) onto next6. test_n_month_e2e 3 of 11 is red from W's economy on: find the cause with W, do not loosen the row. Then prices that recover after a fire, with W.
 Repair before adding: finish and prove what is begun before you open anything new. Test runners GT3 to GT8 take requests under gate/REQ_*.md.
+
+## 2026-12-24 12:10 ET, from the lead: RESTART, this wins over every older order here
+A usage limit stopped every session on 23 Dec at about 22:15 ET; it has reset. You are a fresh session and no other N is alive. Push one line in STATUS_N.md that you started, then go on from the newest lines there and from the order in the last NEW SESSION section above, which stands. First look at your own branches on origin for work pushed after the last STATUS line; suites that ran when the limit struck have no result and run again.
+Work goes to the newest claude/cloud-z-next6. The playtest (claude/pc-playtest3 with the shoulders and the aim) comes before everything in the test runners' queue.
+Spend with care: push often, few subagents at a time, no suite twice without a cause.
