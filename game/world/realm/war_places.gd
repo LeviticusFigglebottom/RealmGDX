@@ -135,9 +135,13 @@ static func _sieges(w: Dictionary, net: Dictionary, roads: Dictionary) -> Array:
 				var out_m := float(t["radius"]) + LINES_OUT_M + more
 				if out_m < float(r["len"]):
 					spots.append_array(_by_road(r, out_m if bool(e["fwd"]) else float(r["len"]) - out_m, LINES_OFF_M))
-		if spots.is_empty():
-			continue
-		spots.append_array(_ring(t, spots[0]))
+		var by: Vector2 = t["pos"]                        # every road out may end at a crossroads nearer than the lines: then the ring alone
+		if not spots.is_empty():
+			by = spots[0]
+		elif not (net["ways"][node] as Array).is_empty():
+			var e: Dictionary = net["ways"][node][0]
+			by = _point(roads[e["road"]], float(e["len"]) if bool(e["fwd"]) else 0.0)[0]
+		spots.append_array(_ring(t, by))
 		out.append(_row("siege_lines", str(s["sid"]), spots[0], spots.slice(1), {"kind": "war", "realm": int(s["realm"]), "town": int(s["sid"]), "men": int(s["men"]), "war": true,
 			"story": "%d men of %s lie before %s, and nothing goes in or out but by night. %s" % [int(s["men"]), _name(w, int(s["realm"])), String(t["name"]), _how_far(float(s.get("progress", 0.0)))]}))
 	return out

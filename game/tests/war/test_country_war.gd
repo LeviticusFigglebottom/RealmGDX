@@ -67,7 +67,7 @@ func _run() -> void:
 			tp = h["pos"]
 	_gate("CW1", (r["face"] as Vector2).dot((at - tp).normalized()) > 0.95 and at.distance_to(tp) < 220.0, "their front away from its walls", "%.0f m from its middle" % at.distance_to(tp))
 	var heard := (ValleyLife.of(v).provider("rumours") as ValleyRumours).subjects(v).filter(func(s: Dictionary) -> bool: return String(s["id"]) == "place:" + String(r["id"]))
-	_gate("CW4", heard.size() == 1 and String(heard[0]["topic"]) == "host" and int(heard[0]["level"]) == 3, "people in town can speak of it", str(heard))
+	_gate("CW4", heard.size() == 1 and String(heard[0]["topic"]) == "host" and int(heard[0]["level"]) == (3 if int(r["site"]["men"]) >= 800 else (2 if int(r["site"]["men"]) >= 200 else 1)), "people in town can speak of it, by as many as really lie there", str(heard))
 
 	await _go(r, at)
 	var id := String(r["id"])
@@ -105,6 +105,8 @@ func _run() -> void:
 	var sig1 := String(pl.bodies.made_of(id).get("sdigest", "")) if pl.bodies.is_up(id) else ""
 	_gate("CW2", c1 == c0 + 8 and sig1 != "" and sig1 != sig0, "a day's digging is paid, and seen in the bank", "purse %d -> %d, outcome %s" % [c0, c1, str(pl.last_outcome).left(300)])
 
+	# SETUP: fresh men reach the besiegers. A small host before a stout wall lies there for months, and this row asks what is left when it ends.
+	print("  SETUP: the besiegers at %s are 3000 now: %s" % [v.session.settlement_name(town), str(ch.call(&"debug_set_host_troops", int(WW.row_of(ch, town).get("besieger", 0)), 3000))])
 	var gone := 0
 	while gone < 60 and bool(WW.row_of(ch, town).get("besieged", false)):      # to its own end: the town falls, or they go home
 		await _day()

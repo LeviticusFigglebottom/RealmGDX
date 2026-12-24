@@ -7,6 +7,7 @@ extends SceneTree
 ##   WP4  a battlefield is fresh for FRESH_DAYS and gone after; its card has the dead and both realms
 ##   WP5  never on unfit ground, on Belorgard's page, on top of one another, or more than MAX
 ##   WP8  where the road has no room the lines lie elsewhere round their town
+##   WP9  they lie before a town whose roads all end at a crossroads close by
 ##   WP7  each has room for its body beside its road; none is laid across one
 ##   WP6  every kind has a card, a way out of it, and words that fill
 ## Run: godot --headless --path game --script res://tests/war/test_war_places.gd
@@ -120,6 +121,13 @@ func _run() -> void:
 	b["day"] = 90
 	_gate("WP7", _of(room.call(sg), "siege_lines").size() == 1 and _of(room.call(lifted), "war_camp").size() == 1 and _of(room.call(_w()), "border_post").size() == 2 and _of(room.call(b), "battlefield").size() == 1,
 		"each has room for its body beside the road")
+	var stubs := roads.duplicate(true)                 # every road out ends at a crossroads nearer than the lines (Coregard, batch 3)
+	for id: String in stubs:
+		(stubs[id] as Dictionary)["len"] = 40.0
+	var near_x := _of(WarPlaces.plan(sg, net, stubs, WarPlaces.fits.bind(flat, [])), "siege_lines")
+	var at_x: Vector3 = near_x[0]["pos"] if near_x.size() == 1 else Vector3.INF
+	var tw: Dictionary = sg["towns"][int((sg["sieges"] as Array)[0]["sid"])]
+	_gate("WP9", near_x.size() == 1 and Vector2(at_x.x, at_x.z).distance_to(tw["pos"]) > float(tw["radius"]), "short roads out of the town: the lines lie before it all the same", str(at_x))
 	flat.wide = 40.0
 	var aside := _of(room.call(sg), "siege_lines")
 	_gate("WP8", aside.size() == 1 and flat.road_edge((aside[0]["pos"] as Vector3).x, (aside[0]["pos"] as Vector3).z) > 0.5, "no room beside the road: the lines lie elsewhere round the town, not on it", str(aside.map(func(q: Dictionary) -> Vector3: return q["pos"])))
