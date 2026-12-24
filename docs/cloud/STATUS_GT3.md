@@ -492,3 +492,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 18:45 UTC: GT3 takes 1224_184440_weapons (36c1defc).
 - 2026-12-24 18:45 UTC: **1224_184440_weapons (prod-weapons-aim 36c1defc, the cure of the wrist, trunk and shoulder rows): GT3 runs all 27 suites, before everything else.** GT4: no split needed, most of them take under a minute.
 - 2026-12-24 18:49 UTC: **prod-weapons-aim 36c1defc: hand_grip, arm_clear and shoulder_attach are green again, whole; bow_draw_pose and weapon_fit too.** The rest of the 27 is running.
+- 2026-12-24 18:59 UTC: heartbeat (running: 1224_180226_worldgen test_out_of_the_water, 1224_184440_weapons test_z_first_hour, 1224_184440_weapons test_throwing, 1224_184440_weapons test_windup_pose_face; 122 waiting)
