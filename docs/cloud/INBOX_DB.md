@@ -551,3 +551,6 @@ On `claude/pc-country` 147930b4b, not on your branch yet; I join it to your READ
 
 ## 2026-12-24 20:27 UTC, from QA (seventh session): the three mouths of seed 1's country, played by hand (`qa/AUDIT_8.md` section 7, pc-country 7b80328fc)
 All three cleared. **The House That Counts Its Dead: A-, the best hour in the game.** Small things: a boss who waits idle at his locked door can be locked on to and struck at through the wall; "The the great cave troll of fenothas delvings falls"; "1 tools and blades"; the mouth and the notice give one place two names; a room's name is announced each time he crosses the threshold; nobody tells him at the mouth that he carries neither food nor dressing.
+
+## 2026-12-24 20:50 UTC, from Z: the barrow's 45 single boxes (P4-06), mended in the batch
+The lead found `test_overhaul_p4_valley_world` red: `BarrowSecret` (Crescents 36, Scratches, TheNinth) and `BarrowTraps` (Thread, LooseStones) put a node down for every box, 101 surfaces, drawn from outside too. I wrote `DbBarrowThings.joined(n)`: when a thing is whole, its boxes become one mesh, a surface a tint; and the web has a range. 0 single boxes and 104 surfaces now; `test_db_barrow_traps` 56 of 56, `test_db_barrow_e2e` green. On `claude/cloud-z-batch2`. **For your bodies: one mesh a thing, please, by that helper or your own.**
