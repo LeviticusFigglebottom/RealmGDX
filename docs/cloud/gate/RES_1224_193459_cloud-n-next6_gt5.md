@@ -1,4 +1,4 @@
-# Result 1224_193459_cloud-n-next6_gt5 (partial, 22:30 UTC, by GT5; 12 of 18)
+# Result 1224_193459_cloud-n-next6_gt5 (partial, 22:32 UTC, by GT5; 13 of 18)
 - taken by GT5, 2026-12-24 20:44 UTC
 - branch: claude/cloud-n-join7 @ 4496ec14; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -16,8 +16,9 @@
 | test_save_released_formats | PASS | 94 | 2.7 | 0 | 0 |
 | test_household_service | PASS | 589 | 4.3 | 0 | 1 |
 | test_inn_hour | PASS | 132 | 4.4 | 0 | 1 |
+| test_life_companions | **red** (exit 1) | 507 | 4.0 | 0 | 2 |
 
-Still to come: test_story_anchor_reach_on_c1294f9b, test_valley_mounts_on_c1294f9b, test_story_anchor_reach_again, test_valley_mounts_again, test_life_companions, test_town_life_journey
+Still to come: test_story_anchor_reach_on_c1294f9b, test_valley_mounts_on_c1294f9b, test_story_anchor_reach_again, test_valley_mounts_again, test_town_life_journey
 
 ### test_z_belorgard_fit: failing lines
 ```
@@ -36,6 +37,11 @@ FAIL FIT1 no two systems share one spot (< 1.0 m)  [rehost:prop:weavers_loom ~ v
 ### test_story_anchor_reach: failing lines
 ```
 FAIL SA1 20 places, each walked to from the green  [["bridge (-65,7): 21.5 m short at (-43.5,5.9), 12 s", "jetty (-61,34): 32.4 m short at (-43.5,5.9), 0 s", "mill (-100,20): 57.7 m short at (-43.5,5.9), 0 s", "cottage (-29,33): 30.7 m short at (-43.5,5.9), 0 s", "deepwood (7,64): 76.7 m short at (-43.5,5.9), 0 s", "terraces (128,48): 176.6 m short at (-43.5,5.9), 0 s", "stones (132,149): 226.5 m short at (-43.5,5.9), 0 s", "barrow (-12,133): 131.1 m short at (-43.5,5.9), 0 s", "quarry (5,-142): 155.7 m short at (-43.5,5.9), 0 s", "falls (-72,-154): 162.4 m short at (-43.5,5.9), 0 s", "south_road (-52,120): 114.4 m short at (-43.5,5.9), 0 s"]]
+```
+
+### test_life_companions: failing lines
+```
+FAIL LC6 at night the party camps by a fire: the clock runs to morning, banter is spoken, approval nudged within bounds  [minute 1098 -> -1, nudged=0, lines=0]
 ```
 
 ## Notes
