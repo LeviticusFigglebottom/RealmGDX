@@ -11,6 +11,9 @@ Taken by GT6, 22:36 UTC: test_place_folk, test_place_folk_walk, test_land_dress,
 - `toll_bridge`: both spots stand well, but there is no way from one to the other.
 Seed 1 is green for both.
 
+**test_place_folk_walk, 17 of 20,** no SCRIPT ERROR: FW3 ("he goes about his work on foot") at `spore_shrine`, `sulfur_vent` and `windmill`: 0.0 m walked. In all three the row names a single spot in use (`person:keeper`, `work`, `person:miller`), so he had nowhere else to go while he was watched.
+**test_place_bodies_walk and test_land_dress are green.**
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_place_folk | 092281ee | **FAIL** rc=1 | 108 | 2.6 | 0 |
