@@ -45,6 +45,7 @@ var in_water := false
 var head_under := false
 var in_fight := false
 var danger := 0.0                     # 0..1 what hunts near him, fight or no fight
+var peril := 0.0                      # 0..1 how bad the fight is: how many are on him, how badly he is hurt, what leads them
 var siege := false
 var hearth := false                   # a fire near him
 var talking := false                  # a talk is open: its words come first
@@ -244,6 +245,7 @@ func _read_danger(lv: Node, below: bool) -> void:
 	var enc := lv.get(&"combat_encounters") as Object
 	in_fight = enc != null and is_instance_valid(enc) and bool(enc.call(&"is_player_in_combat", slot))
 	var hunts := 0.0
+	var on_him := _on_him(enc, slot) if in_fight else 0.0
 	var foes: Variant = null                       # under ground its dwellers, outside the lair he has to do with
 	if below:
 		foes = lv.call(&"_dungeon_foes") if lv.has_method(&"_dungeon_foes") else null
@@ -253,9 +255,41 @@ func _read_danger(lv: Node, below: bool) -> void:
 		in_fight = in_fight or bool((foes as Object).call(&"is_player_in_combat", slot))
 		if (foes as Object).has_method(&"nearest_m"):
 			hunts = 0.7 * (1.0 - smoothstep(12.0, HUNTED_M, float((foes as Object).call(&"nearest_m", pos))))
+		on_him += _on_him(foes, slot) if in_fight else 0.0
+	_weigh_fight(on_him, lv.get(&"player_actor"))
 	var sg := lv.get_node_or_null(^"ValleySiege")
 	siege = sg != null and bool(sg.call(&"is_besieged"))
 	danger = 1.0 if in_fight else maxf(danger - 0.02, hunts)      # it takes a while till the birds sing again
+
+
+## How many have to do with him: those of the encounters, or a place's dwellers. A boss counts as three.
+static func _on_him(foes: Variant, for_slot: int) -> float:
+	var n := 0.0
+	if not (foes is Object) or not is_instance_valid(foes):
+		return n
+	if foes is DungeonBestiary:
+		for rec: Dictionary in (foes as DungeonBestiary).occupants:
+			if bool(rec["alive"]) and bool(rec["awake"]) and (rec["ai"] as MonsterAI).target_slot == for_slot:
+				n += 3.0 if rec.has("db_boss") else 1.0
+	elif foes is ValleyCombatEncounters:
+		for list: Array in [(foes as ValleyCombatEncounters)._fighters, (foes as ValleyCombatEncounters)._wolves]:
+			for rec: Dictionary in list:
+				if bool(rec["alive"]) and (bool(rec.get("aggro", false)) or bool(rec.get("spar_active", false))) and int(rec.get("target_slot", -1)) in [-1, for_slot]:
+					n += 1.0
+	return n
+
+
+## One is a scuffle, three are bad, five are worse; half his blood gone makes any of them worse. It rises at once and falls
+## slowly, so that a foe who drops takes nothing out of the music in that bar.
+static func peril_of(on_him: float, hurt: float) -> float:
+	return clampf(0.2 * on_him + 0.8 * maxf(0.0, hurt - 0.35), 0.0, 1.0) if on_him > 0.0 else 0.0
+
+
+func _weigh_fight(on_him: float, hero: Variant) -> void:
+	var a := hero as RigActor if hero is RigActor and is_instance_valid(hero) else null
+	var hurt := 1.0 - clampf(a.hp / maxf(a.max_hp, 1.0), 0.0, 1.0) if a != null else 0.0
+	var to := peril_of(maxf(on_him, 1.0), hurt) if in_fight else 0.0
+	peril = to if to > peril else maxf(to, peril - 0.02)
 
 
 ## Whose place it is, the road, the holy places, what he sits in and what was told him last. Looks up, never makes.
@@ -302,4 +336,4 @@ func _read_occasion(lv: Node, below: bool) -> void:
 func row() -> Dictionary:
 	return {"slot": slot, "pos": [snappedf(pos.x, 0.1), snappedf(pos.y, 0.1), snappedf(pos.z, 0.1)], "place": String(place), "biome": biome, "hour": snappedf(hour, 0.01),
 		"season": season, "weather": weather, "rain": snappedf(rain, 0.01), "wind": snappedf(wind, 0.01), "roof": snappedf(roof, 0.01), "walls": snappedf(walls, 0.01),
-		"room_m": snappedf(room_m, 0.1), "mouth": snappedf(mouth, 0.01), "town": town, "town_near": snappedf(town_near, 0.01), "dungeon": dungeon_kind, "fight": in_fight, "danger": snappedf(danger, 0.01), "siege": siege}
+		"room_m": snappedf(room_m, 0.1), "mouth": snappedf(mouth, 0.01), "town": town, "town_near": snappedf(town_near, 0.01), "dungeon": dungeon_kind, "fight": in_fight, "danger": snappedf(danger, 0.01), "peril": snappedf(peril, 0.01), "siege": siege}
