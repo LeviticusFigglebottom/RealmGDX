@@ -1,5 +1,20 @@
 # STATUS QA (independent auditor)
 
+**2026-12-24 23:11 UTC, LEAD, seed 7's empty market: the cause is proven. All the stall keepers stand in the bread queue at the granary.** The town feels hunger AND famine (also unrest, tyrant, want), and `town_acts` in `data/ai/belorgard_residents.json` takes keepers like anybody else (`stall_front` stands in the `when` of hunger, 07:00 to 12:00, 40 of 100, and of famine, 07:00 to 12:00, 60 of 100). In the world, at 08:30, 09:30, 10:30 and 11:30 alike, each one's own day says "stall_front":
+
+| Who | Where, from 08:30 to 11:30 | Sent by | 12:50 |
+| --- | --- | --- | --- |
+| Factor Maelis Pryor | queuing at the granary (20, -18) | hunger | quarrelling on the square |
+| Mistress Vela Ashcombe | the same | hunger | at the stall |
+| Broker Dain Holloway | the same queue, further back | famine | at the stall |
+| Caravaner Tessa Merrow | the same queue | hunger | at the stall |
+| Harl Tenpenny (08:30 only, then his road) | the same queue | famine | - |
+| Goodwife Annis Tull, baker (from 11:00) | the same queue | hunger | at the stall |
+
+No talk, court or fair. **It is not only seed 7:** both rules are drawn for each person, so where a town has hunger and famine at once each keeper is away with 76 of 100, and four together about one time in three (reckoned from the shares, not counted). Hunger alone: about 1 in 40. Seeds 1, 2, 3 and 23 are free of it (no hunger).
+**Can he go on without buying? Yes, by himself:** the board can be read at seven, Ser Aldric spars at 07:20 and his lessons count for the yard while the errand is open (guard 2 of 2). The crag without buying is being played. But the card and the compass go on saying "Buy at the market" until 12:45, and nothing tells him where the keepers are, though they stand in sight 20 m off.
+**What would help, smallest first (yours to choose):** the stall keepers out of hunger's and famine's `when`, or one keeper always kept back; or the words: "The stall keepers are queuing for bread at the granary. They open at noon." The second makes a fault into the best scene of that morning.
+
 **2026-12-24 23:06 UTC, LEAD: saves, all five hold** (the inn too, time passed by keys: before the door at 21:08, and saved INSIDE the Flagon, out to the title, Continue: he stands at its door at the same hour). **Seed 7 to its end by a patient man: stall kept at 12:45, then yard, crag (60 health left), Bramble, barrow at 16:04, 0 errors.** Your order of 18:00 ET read; who stands where on seed 7 is being measured now.
 
 **2026-12-24 23:04 UTC, LEAD, playtest 8e62a8a1b: another seed's first day, seed 3: YES, title to barrow by goal and compass.** Grain at 08:18, the yard in an hour and ten minutes, the crag with his steel sword, 86 health left, Bramble, the barrow at 11:39; 0 errors. Seed 7, played again by a patient man who passes the time (N): Marta's errand done after one o'clock, he is at the crag now. Seed 1, the control: a stall is kept from 08:11. The inn at night is being replayed: the first try set the clock by hand, so its result does not count.
