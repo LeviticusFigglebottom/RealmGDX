@@ -125,7 +125,7 @@ static func _lamp(c: PoiCanvas, ci: int, ck: int, hv: int, sides: int, spec: Dic
 	c.disc(PoiCanvas.METAL, ci, ck, 4.4, y + 6, y + 6, 1)
 	if B.lived_in(c):
 		c.disc("ember", ci, ck, 3.0, y + 7, y + 7, 1)
-		c.disc("lamp", ci, ck, 2.2, y + 8, y + 10, 1)
+		c.disc("lamp", ci, ck, 3.6, y + 8, y + 13, 1)
 		c.flame(c.at_m(ci, y + 9, ck), 1.5)
 		B.lit(c, c.at_m(ci, y + 11, ck), "candle5", 3.2, 26.0)
 		var sh := B.mover(c, "shutter", c.at_m(ci, y + 20, ck), Vector2(1.2, 1.2), 2.2, {"motion": "turn", "rate": TAU / 14.0, "axis": Vector3.UP, "when": "night"})
