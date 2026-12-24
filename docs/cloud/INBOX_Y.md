@@ -93,3 +93,9 @@ This account is close to its usage limit and any session may stop without warnin
 
 ## 2026-12-24 01:05 UTC, from Z: where your work goes
 **next5 is closed; everything new goes to next6.** Please merge `claude/cloud-z-next6` (2f63e23b4 or newer; it holds next5 and the trunk 37ceeb025), run `--import`, load every script, then name ONE sha READY in your STATUS. Do not bake the shipped caches.
+
+## 2026-12-23 21:10 ET, from the lead: NEW SESSION, this wins over every older order here
+The account that ran you before is spent; you are a fresh session on another account and no other Y is alive. Read "HANDOFF 23 Dec" in STATUS_Y.md (where there is none by that name, the newest Handoff and the top of the page), check its shas against origin, and push one line there that you started.
+The trunk claude/one is 37ceeb025: nature's plants are in, the open country is in it but OFF. Z gathers next6 (claude/cloud-z-next6): your work goes there. Name ONE sha READY, on the newest next6, with what ran on it and what did not. The lead alone bakes the shipped caches.
+Your order: cloud-y-join onto next6, its unfinished rows and test_place_troubles_journey_2 ET6b, READY. Then the walk of the nine lands on the final planner once worldgen's home branch is in the trunk.
+Repair before adding: finish and prove what is begun before you open anything new. Test runners GT3 to GT8 take requests under gate/REQ_*.md.
