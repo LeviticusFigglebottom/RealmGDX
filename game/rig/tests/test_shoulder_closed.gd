@@ -204,7 +204,8 @@ func _strap(who: String) -> void:
 	a.rig.sync_skin(0.0)
 	var skin := _skin_of(a.rig, false)
 	var body := TriangleMesh.new()
-	body.create_from_faces(_drawn(a, skin))
+	var skin_at := _drawn(a, skin)
+	body.create_from_faces(skin_at)
 	var at: Transform3D = a.rig._put[1]
 	var f := s.mesh.get_faces()
 	var heart := Vector3.ZERO
@@ -238,6 +239,11 @@ func _strap(who: String) -> void:
 			var hit := body.intersect_segment(c, c + way * off)
 			if not hit.is_empty():
 				off = (c - (hit.position as Vector3)).length()
+		if off > STRAP_OFF:             # against a cut edge of the cloth the looks run along it and past: then the nearest of him counts
+			for q in range(0, skin_at.size(), 3):
+				for u in 5:
+					for w in 5 - u:
+						off = minf(off, c.distance_to(skin_at[q] + (skin_at[q + 1] - skin_at[q]) * u * 0.25 + (skin_at[q + 2] - skin_at[q]) * w * 0.25))
 		if off > worst:
 			worst = off
 			where = at.affine_inverse() * c

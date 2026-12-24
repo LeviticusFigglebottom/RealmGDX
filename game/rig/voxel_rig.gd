@@ -2163,7 +2163,14 @@ func reach(side: StringName, target: Vector3, pole: Vector3, fist := 2.0 * S, pr
 
 ## A hand that was turned about what it holds (RigActor._edge_roll) has its wrist somewhere else, and the arm goes there with
 ## it: before, the hand stood up to 7 cm off the forearm's end. The hand and all it holds stay; elbow and shoulder give by the
-## least turn, and the shoulder comes along where the arm is too short.
+## least turn, and the shoulder comes along where the arm is too short. Two things bodies cannot do are kept out: a shoulder
+## goes no further than SHOULDER_GIVES from its place (there the hand comes back by the rest), and where the wrist would bend
+## past WRIST_GIVES the elbow swings round, only as far as it must.
+const SHOULDER_GIVES := 0.095      # m
+const WRIST_GIVES := 74.0          # degrees
+const ELBOW_SWINGS := 1.3          # radians
+
+
 func arm_after_hand(side: StringName) -> void:
 	var up: Node3D = bones[StringName("upper_arm" + side)]
 	var lo: Node3D = bones[StringName("lower_arm" + side)]
@@ -2179,22 +2186,51 @@ func arm_after_hand(side: StringName) -> void:
 	var d := sh.distance_to(at.origin)
 	var most := (l1 + l2) * 0.999
 	if d > most:
-		var shift := (at.origin - sh) * (1.0 - most / d)
-		up.global_position = sh + shift
-		sh += shift
-		d = most
+		var home: Vector3 = rest[StringName("upper_arm" + side)]
+		var gone := up.position - home
+		up.global_position = sh + (at.origin - sh) * (1.0 - most / d)
+		up.position = home + (up.position - home).limit_length(maxf(gone.length(), SHOULDER_GIVES))
+		sh = up.global_position
+		d = minf(sh.distance_to(at.origin), most)
 	d = maxf(d, absf(l1 - l2) + 0.001)
 	var dir := (at.origin - sh).normalized()
 	var out := (elbow - sh) - dir * (elbow - sh).dot(dir)
 	if out.length_squared() < 1e-8:
 		out = up.global_basis.z - dir * up.global_basis.z.dot(dir)
 	var along := (l1 * l1 + d * d - l2 * l2) / (2.0 * d)
-	var bent := sh + dir * along + out.normalized() * sqrt(maxf(l1 * l1 - along * along, 0.0))
+	var wide := sqrt(maxf(l1 * l1 - along * along, 0.0))
+	var end := sh + dir * d
+	out = out.normalized()
+	# the elbow comes no nearer to the trunk than it was
+	var spine := (bones[&"torso"] as Node3D).global_transform
+	var near := _off_axis(spine, elbow) - _off_axis(spine, sh + dir * along + out * wide)
+	if near > 0.0 and wide > 0.01:
+		var side_way := dir.cross(out)
+		var turn := signf(_off_axis(spine, sh + dir * along + out.rotated(dir, 0.05) * wide) - _off_axis(spine, sh + dir * along + out.rotated(dir, -0.05) * wide))
+		out = (out + side_way * (turn * minf(near * 1.5 / wide, 0.6))).normalized()
+	# the cosine of the wrist's bend with the elbow swung round by x is a + b cos(x) + c sin(x)
+	var hand_way := -at.basis.y.normalized()
+	var a := hand_way.dot(dir) * (d - along) / l2
+	var b := -hand_way.dot(out) * wide / l2
+	var c := -hand_way.dot(dir.cross(out)) * wide / l2
+	var least := cos(deg_to_rad(WRIST_GIVES))
+	var most_b := Vector2(b, c).length()
+	if a + b < least and most_b > 0.001:
+		var best := atan2(c, b)
+		var short := acos(clampf((least - a) / most_b, -1.0, 1.0))
+		out = out.rotated(dir, clampf(best - signf(best) * minf(short, absf(best)), -ELBOW_SWINGS, ELBOW_SWINGS))
+	var bent := sh + dir * along + out * wide
 	var fore := lo.global_basis
 	up.global_basis = Basis(_arc(elbow - up.global_position, bent - sh)) * up.global_basis
-	lo.global_basis = Basis(_arc(wrist - elbow, at.origin - bent)) * fore
+	lo.global_basis = Basis(_arc(wrist - elbow, end - bent)) * fore
 	hand.position = rest[StringName("hand" + side)]
 	hand.global_basis = at.basis
+
+
+## How far a point stands from the line up the middle of the trunk.
+static func _off_axis(spine: Transform3D, at: Vector3) -> float:
+	var d := at - spine.origin
+	return (d - spine.basis.y.normalized() * d.dot(spine.basis.y.normalized())).length()
 
 
 static func _arc(from: Vector3, to: Vector3) -> Quaternion:
