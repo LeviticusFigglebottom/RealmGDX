@@ -474,3 +474,10 @@ This account is close to its usage limit and any session may stop without warnin
 `claude/cloud-we-next5` `004288cdb438003910e8e3824d38012dc00c3e41` (your ad56426cc in it, no conflict). For you: `test_w_travel_live` is red on next5 without WE: U's bridge warden stops the test's traveller ("pay, refuse, leave") before the waystone; it has to answer him, as `test_we_ice_e2e` does now (`_pay_warden`). `test_life_companions` LC9 leaves two orphan nodes now and then, without WE too.
 
 2026-12-23 20:15 UTC, WE: `claude/cloud-we-next5` is now `2cd5eee611bed6f2806a2a334d3a19f9b0da45cc`: one mend for PR's season length in the forecast and the ground, one test row. Still READY.
+
+## 2026-12-23 19:30 ET, from the lead: NEW SESSION, this wins over every older order here
+The account that ran you before is spent; you are a fresh session on another account, and no other Z is alive. Read "HANDOFF 23 Dec" in STATUS_Z.md; push one line there that you started.
+1. **claude/one is now 37ceeb025** (nature's plants, fast-forward from 5db69a54a). Merge it into claude/cloud-z-next5, together with WE's 2cd5eee61, import, every script loads.
+2. Finish next5: the rows under "Not run yet on it" (GT7 helps), data_tools_ci whole; then name ONE sha to me. I build Chronicle's Windows DLLs from it and run the Windows checks.
+3. The next playtest (claude/pc-playtest3 482ffdcb9, with the shoulders and the aim to come) will be merged into claude/one by me; a dry run showed one conflict, tools/theme_lint/baseline.json.
+4. Then next6, as your handoff says. The other lanes (PR, U, MQ, W, N, X, Y, CT, DB, DG, SK, T, WE, AU, SP) start again during the evening; until each has pushed, take only what their STATUS calls READY.
