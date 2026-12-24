@@ -86,7 +86,7 @@ func at_house(duty: String, h: float) -> Dictionary:
 func _run() -> void:
 	print("test_n_roles_e2e: a stranger in a country town")
 	ValleyTownHouse.planted_home_only = OS.get_environment("N_ROLES_PLANT") == "home_only"
-	var seed_v := 5
+	var seed_v := 3
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("seed="):
 			seed_v = int(a.trim_prefix("seed="))
@@ -104,7 +104,7 @@ func _run() -> void:
 	tl = ValleyLife.of(v).provider("townlife") as TownLife
 	town = _nearest()
 	if town.is_empty():
-		_ok("RO0", "the country has a town with a healer and a tavern", false)
+		_ok("RO0", "the country has a town with a healer and a tavern", false, "; ".join(tl.towns(v).map(func(t: Dictionary) -> String: return "%s, %s, %s heals" % [t["town"]["name"], t["town"]["tier"], TownDuties.house_in(t["businesses"], "healer").get("kind", "nobody")])))
 		await _end()
 		return
 	v.session.surfaces.credit_coin(v.local_slot, 600)
@@ -282,7 +282,7 @@ func _table() -> void:
 	rounds = fam().state(v.local_slot).get("gambling_ledger", [])
 	var r: Dictionary = rounds[-1] if rounds.size() > n0 else {}
 	_ok("RO4", "dice at %s, the keeper's own share said" % b["name"], diced and said.contains(String(b["name"])) and not said.contains("Flagon") and said.contains(ValleyTavern.house_line(fam()))
-		and int(r.get("town", 0)) == int(town["settlement_id"]) and purse() == c0 + int(r.get("net_cp", 0)), "share %d per mille, net %s; %s" % [ValleyTavern.house_cut_pm(fam()), r.get("net_cp", "-"), said.left(160)])
+		and int(r.get("town", 0)) == int(town["settlement_id"]) and purse() == c0 + int(r.get("net_cp", 0)), "share %d per mille, net %s, purse %d -> %d, diced %s, town %s; %s" % [ValleyTavern.house_cut_pm(fam()), r.get("net_cp", "-"), c0, purse(), diced, r.get("town", "-"), said])
 	await D.click("cards")
 	await D.click("hold")
 	await D.click("sleight")

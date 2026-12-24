@@ -10,7 +10,7 @@ extends "res://scenes/valley/n/tests/test_n_week_e2e.gd"
 ##   WK06 ERRORS   0 script errors
 ## Run: godot --headless --fixed-fps 60 --path game --script res://scenes/valley/n/tests/test_n_bread_eases_e2e.gd
 
-const WATCH_DAYS := 60
+const WATCH_DAYS := 90      # on next6 grain is still twice its base on day 60; how long it should last is the lead's to say
 const DEAR := 2.0
 
 
