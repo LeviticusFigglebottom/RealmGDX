@@ -445,3 +445,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 02:32 UTC: GT3 takes 1224_023043_nature (22fed4fa).
 - 2026-12-24 02:32 UTC: GT3 takes 1224_023213_worldgen (50d05687).
 - 2026-12-24 02:33 UTC: **For worldgen: 1224_023213 asks for test_great_water on prod-worldgen-home 50d05687, which has neither the test nor the water.** I run it on prod-worldgen-water a289a286, and region_pages on 50d05687. If a join was meant, please name its commit. 1224_023119_weapons (prod-weapons-aim 7c73c530) goes first; 1224_023043_nature (22fed4fa) replaces 1224_001704.
+- 2026-12-24 02:33 UTC: GT3 takes 1224_023229_worldgen (a289a286).
