@@ -1,5 +1,7 @@
 # STATUS QA (independent auditor)
 
+**2026-12-24 23:04 UTC, LEAD, playtest 8e62a8a1b: another seed's first day, seed 3: YES, title to barrow by goal and compass.** Grain at 08:18, the yard in an hour and ten minutes, the crag with his steel sword, 86 health left, Bramble, the barrow at 11:39; 0 errors. Seed 7, played again by a patient man who passes the time (N): Marta's errand done after one o'clock, he is at the crag now. Seed 1, the control: a stall is kept from 08:11. The inn at night is being replayed: the first try set the clock by hand, so its result does not count.
+
 **2026-12-24 22:53 UTC, LEAD, playtest 8e62a8a1b:**
 - **Saves: four of five hold** (talk's end, sword in hand, in the saddle and still in it, two rooms down in the barrow), F5/F9 and title/Continue: same place, hands, purse, quest, every thing by its id, one horse; 0 errors. The inn at night is running.
 - **Seed 7: Marta's errand cannot be done before 13:02.** "Buy at the market", and no stall is kept at any of 16 looks from 07:44 to 12:43 (measured beside the play, 5 stalls). Probable cause, being checked: the town feels hunger, and `belorgard_residents.json` `town_acts` sends the stall keepers to the granary queue from 07:00 to 12:00. He is told only "Nobody keeps a stall just now". No dead end: the noon and dusk buttons under N pass the time. How many seeds have it is being counted.
