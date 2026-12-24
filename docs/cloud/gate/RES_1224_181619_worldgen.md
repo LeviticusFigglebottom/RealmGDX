@@ -1,29 +1,3 @@
-# Result 1224_181619_worldgen (final, 18:20 UTC, by GT3)
-- branch: claude/one @ b7919ac0a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+# Result 1224_181619_worldgen (final: replaced by 1224_182215_worldgen, the lane's narrower question; 18:24 UTC, by GT3)
 
-0 pass, 2 not; SCRIPT ERROR lines 2; leaks at exit: none
-
-| suite | verdict | seconds | peak GB | jobs beside at start |
-|---|---|---|---|---|
-| test_region_lands_8_seeds_as_it_is | **killed (memory?)** | 76 | 2.0 | 3 |
-| test_region_lands_seeds_40_sizes_medium | **killed (memory?)** | 55 | 2.0 | 3 |
-
-test_region_lands_8_seeds_as_it_is:
-```
-SCRIPT ERROR: Invalid access to property or key 'strange' on a base object of type 'Dictionary'.
-```
-
-test_region_lands_seeds_40_sizes_medium:
-```
-SCRIPT ERROR: Invalid access to property or key 'strange' on a base object of type 'Dictionary'.
-```
-
-test_region_lands_8_seeds_as_it_is, all L, T, W, Q and S lines:
-```
-
-```
-
-test_region_lands_seeds_40_sizes_medium, all L, T, W, Q and S lines:
-```
-
-```
+As asked it cannot run on the trunk: b7919ac0 holds no test_region_lands, and the one of 8436e257 laid over it stops with a script error at line 133 (region_rules.json has no `biomes.strange`). The two runs that hit this were stopped; they are no verdict.
