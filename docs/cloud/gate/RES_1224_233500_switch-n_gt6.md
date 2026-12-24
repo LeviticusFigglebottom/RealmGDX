@@ -1,10 +1,12 @@
-# Result 1224_233500_switch-n_gt6 (part, 3 to come, by GT6)
+# Result 1224_233500_switch-n_gt6 (part, 16 to come, by GT6)
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **9 pass, 2 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 16
+- **9 pass, 2 red, 16 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 16
 
 taken by GT6, 23:30 UTC, begun at once: the first twelve, test_n_land_e2e to test_n_tavern_e2e. The rest follows here by dozens; **whoever is free may take from the bottom, test_n_month_e2e upward: name them in your RES.**
 
 REALM_REGION is unset, so the open country is on. A row marked (country_off) is the same suite on the same sha with REALM_REGION=0.
+
+23:50 UTC, begun as slots come free: test_n_fix_barrel_dog, test_n_weave_e2e, test_n_healer_e2e, test_n_time_e2e, test_n_siege_look_e2e, test_n_cards_e2e, test_n_rv_words_e2e, test_n_rv_plots_e2e, test_n_band_e2e, test_n_audit2_e2e, test_n_fights_e2e, test_n_wading_e2e, test_n_week_e2e
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
