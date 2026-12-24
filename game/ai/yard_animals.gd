@@ -256,12 +256,12 @@ static func flora_solids(p_world: Object) -> PackedVector2Array:
 		if sb == null:
 			continue
 		for o in sb.get_shape_owners():
-			var box := sb.shape_owner_get_shape(o, 0) as BoxShape3D
-			if box == null:
+			var size := VoxelOverworld.Bank.size_of(sb.shape_owner_get_shape(o, 0))      # a box, or a bole of eight sides
+			if size == Vector3.ZERO:
 				continue
 			var at := sb.transform * sb.shape_owner_get_transform(o).origin
 			var gy: Variant = p_world.call(&"ground_y_at", at.x, at.z) if p_world.has_method(&"ground_y_at") else 0.0
-			if at.y - box.size.y * 0.5 < float(gy) + 1.2:
+			if at.y - size.y * 0.5 < float(gy) + 1.2:
 				out.append(Vector2(at.x, at.z))
 	return out
 
