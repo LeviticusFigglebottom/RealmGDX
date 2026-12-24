@@ -26,6 +26,36 @@ func _solid(ce: Vector3, size: Vector3, yaw := 0.0) -> void:
 	solids.append([ce.rotated(Vector3.UP, turn_y) + org, size, yaw + turn_y])
 
 
+## What nobody makes out from a hundred metres is grown as ever, so that chance falls the same way after it, and left out:
+## `_mark` before it, `_cut` after.
+func _mark() -> Vector3i:
+	return Vector3i(v.size(), ix.size(), gx.size())
+
+
+func _cut(a: Vector3i) -> void:
+	if lod != NEAR:
+		v.resize(a.x)
+		n.resize(a.x)
+		c.resize(a.x)
+		uv.resize(a.x)
+		uv2.resize(a.x)
+		ix.resize(a.y)
+		gx.resize(a.z)
+
+
+func tufts(x: float, z: float, rx: float, rz: float, n_tufts: int, role: String, high := 0.35, flower := "", keep := 0.0) -> void:
+	var a := _mark()
+	super.tufts(x, z, rx, rz, n_tufts, role, high, flower, keep)
+	_cut(a)
+
+
+func rope(a: Vector3, b: Vector3, sag: float, rad := 0.018, role := "rope", steps := 10) -> PackedVector3Array:
+	var m := _mark()
+	var got := super.rope(a, b, sag, rad, role, steps)
+	_cut(m)
+	return got
+
+
 ## A long bone, thicker at its two ends.
 func bone(a: Vector3, b: Vector3, rad: float, role := "oldbone", sides := 6) -> void:
 	var d := b - a
@@ -215,6 +245,12 @@ func _print(at_p: Vector3, yaw: float, size: float) -> void:
 
 ## Bones thrown about: `count` of them round (x, z).
 func litter(x: float, z: float, rx: float, rz: float, count: int, size: float, role := "oldbone") -> void:
+	var m := _mark()
+	_litter(x, z, rx, rz, count, size, role)
+	_cut(m)
+
+
+func _litter(x: float, z: float, rx: float, rz: float, count: int, size: float, role: String) -> void:
 	for i in count:
 		var a := r() * TAU
 		var d := sqrt(rr(0.1, 1.0))

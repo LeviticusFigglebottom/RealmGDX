@@ -5,28 +5,22 @@ extends "res://world/wild/beasts/beast_kit.gd"
 
 const PALETTE_REL := "lands/beast_places_palette.json"
 const IDS := ["dragon_skeleton", "termite_cathedral", "wolf_den", "mammoth_graveyard", "fossil_bed", "monster_lair", "bone_pit"]
-## Ground it asks for (metres round its spot), how far off it is made out, how tall it stands, and what the site keeps free of trees
-## and nature's own pieces, whatever its seed: `clear` circles [x, z, radius] and `rects` [x, z, width, depth] in the place's axes.
+## How wide it lies round its spot (metres), how far off it is made out, how tall it stands, how steep the ground may be, and `use`:
+## where in the form one stands to use it. What ground it keeps is its row's in data/surfacing/bodies/cr.json.
 const ASKS := {
-	"dragon_skeleton": {"radius": 15.0, "seen": 220.0, "tall": 6.5, "slope": 0.12,
-		"clear": [[0.0, 9.0, 4.0], [6.4, 11.5, 4.5], [-6.4, 11.5, 4.5], [8.5, 4.5, 5.0], [-8.5, 4.5, 5.0], [0.0, -15.0, 5.5], [0.0, -21.0, 4.5]], "rects": [[-5.2, -12.5, 10.4, 20.5]]},
-	"termite_cathedral": {"radius": 11.0, "seen": 200.0, "tall": 9.0, "slope": 0.16,
-		"clear": [[0.0, -3.6, 9.0], [0.0, 3.0, 3.5], [5.4, 3.4, 3.0], [-5.4, 3.4, 3.0]], "rects": [[-6.0, -9.6, 12.0, 12.0]]},
-	"wolf_den": {"radius": 9.0, "seen": 90.0, "tall": 3.4, "slope": 0.30,
-		"clear": [[0.0, -0.5, 4.5], [0.0, -5.0, 5.5], [3.0, -10.5, 4.0], [-3.0, -10.5, 4.0]], "rects": [[-5.4, -8.4, 10.8, 10.0]]},
-	"mammoth_graveyard": {"radius": 16.0, "seen": 160.0, "tall": 3.8, "slope": 0.14,
-		"clear": [[0.0, 0.0, 6.0], [0.0, -10.0, 7.0], [9.5, -4.0, 6.0], [-9.5, -4.0, 6.0], [9.4, 6.8, 5.2], [-9.4, 6.8, 5.2]], "rects": [[-9.0, -12.0, 18.0, 16.0]]},
-	"fossil_bed": {"radius": 12.0, "seen": 120.0, "tall": 4.4, "slope": 0.24,
-		"clear": [[0.0, 0.0, 5.0], [5.5, -4.5, 5.5], [-5.5, -4.5, 5.5], [0.0, -7.0, 5.5], [6.8, 0.8, 4.2], [-6.8, 0.8, 4.2]], "rects": [[-9.6, -10.2, 19.2, 9.0]]},
-	"monster_lair": {"radius": 11.0, "seen": 130.0, "tall": 5.2, "slope": 0.22,
-		"clear": [[0.0, 0.0, 5.0], [0.0, -6.0, 7.0], [6.0, 0.5, 4.0], [-6.0, 0.5, 4.0]], "rects": [[-6.2, -10.0, 12.4, 9.0]]},
-	"bone_pit": {"radius": 11.0, "seen": 110.0, "tall": 4.6, "slope": 0.18,
-		"clear": [[0.0, 0.0, 4.5], [5.0, -4.0, 5.0], [-5.0, -4.0, 5.0], [0.0, -8.0, 5.0]], "rects": [[-8.4, -9.4, 16.8, 9.6]]},
+	"dragon_skeleton": {"radius": 15.0, "seen": 220.0, "tall": 6.5, "slope": 0.12},
+	"termite_cathedral": {"radius": 11.0, "seen": 200.0, "tall": 9.0, "slope": 0.16},
+	"wolf_den": {"use": [0.0, 2.6], "radius": 9.0, "seen": 90.0, "tall": 3.4, "slope": 0.30},
+	"mammoth_graveyard": {"radius": 16.0, "seen": 160.0, "tall": 3.8, "slope": 0.14},
+	"fossil_bed": {"radius": 12.0, "seen": 120.0, "tall": 4.4, "slope": 0.24},
+	"monster_lair": {"use": [0.0, 2.4], "radius": 11.0, "seen": 130.0, "tall": 5.2, "slope": 0.22},
+	"bone_pit": {"use": [0.0, 0.6], "radius": 11.0, "seen": 110.0, "tall": 4.6, "slope": 0.18},
 }
 
 static var _groups: Dictionary = {}
 static var _lock := Mutex.new()
 
+var rests := PackedVector3Array()       # where more of them lie, when there are more
 var land := "temperate"                 # what grows and lies on it: temperate, dry, cold, ash
 
 
@@ -55,26 +49,25 @@ static func grow(id: String, key: int, p_ground := Callable(), p_state := {}, p_
 	m.set_groups(groups())
 	m.stream(500)
 	m.call("_" + id)
+	m._count(int(p_state.get("n", -1)))
 	var out := m.result()
 	out.merge({"solids": m.solids, "faces": m.faces, "beasts": m.beasts, "paths": m.paths, "hooks": m.hooks, "lamps": m.lamps, "trees": m.trees, "water": m.still})
 	return out
 
 
-## What a site puts into its keep_clear ([Vector3(x, z, radius)]) and keep_rects ([Rect2]) for a place standing at `at`, turned
-## by `yaw`. Asked before anything is grown. A turned rectangle gives the one that lies square round it.
-static func keeps(id: String, at: Vector3, yaw: float) -> Dictionary:
-	var circles: Array[Vector3] = []
-	var rects: Array[Rect2] = []
-	for k: Array in ASKS[id]["clear"]:
-		var q := at + Vector3(float(k[0]), 0.0, float(k[1])).rotated(Vector3.UP, yaw)
-		circles.append(Vector3(q.x, q.z, float(k[2])))
-	for k: Array in ASKS[id]["rects"]:
-		var box := Rect2()
-		for i in 4:
-			var q := at + Vector3(float(k[0]) + float(k[2]) * float(i & 1), 0.0, float(k[1]) + float(k[3]) * float(i >> 1)).rotated(Vector3.UP, yaw)
-			box = Rect2(q.x, q.z, 0.0, 0.0) if i == 0 else box.expand(Vector2(q.x, q.z))
-		rects.append(box)
-	return {"keep_clear": circles, "keep_rects": rects}
+## The den's own count of grown ones (-1: nobody counted): no more bodies than there are beasts, and up to four more than the
+## form draws by itself, lying where there is room for them.
+func _count(left: int) -> void:
+	if left < 0:
+		return
+	var grown := beasts.filter(func(b: Dictionary) -> bool: return String(b["role"]) in ["old", "watch"] and not BeastHome.CALM.has(String(b["species"])))
+	if grown.is_empty():
+		return
+	for i in range(left, grown.size()):
+		beasts.erase(grown[i])
+	for i in mini(mini(left - grown.size(), 4), rests.size()):
+		var like: Dictionary = grown[0]
+		beast(String(like["species"]), rests[i], r() * TAU, "crouch" if String(like["species"]) == "wolf" else "rest", "old", rr(0.88, 1.0))
 
 
 func _green() -> String:
@@ -192,6 +185,47 @@ func _dragon_skeleton() -> void:
 	_dragon_folk(spine, z0, z1, wide)
 	hooks["use"] = Vector3.ZERO
 	hooks["dig"] = on(1.6, -2.2)
+	hooks["pray"] = on(0.0, z1 + 2.5)
+	var sx := (spine.call(z0 - 1.24) as Vector3).x - wide * 0.86
+	hooks["read"] = on(sx + 1.0, z0 - 1.0)
+	_done(on(1.6, -2.2), on(0.0, z1 + 1.9), Vector3(sx + 0.225, gy(sx, z0 - 1.0) + 1.45, z0 - 1.0), PI * 0.5)
+
+
+## What visitors did here in the last days, each at its own thing: `dig` a hole with its heap and the spade left in it, `pray`
+## a ring of candles with flowers laid in it, `read` a sheet with the rubbing of the marks and the chalk that made it.
+func _done(dig: Vector3, pray: Vector3, sheet: Vector3, face: float) -> void:
+	if bool(state.get("looted", false)):
+		patch(dig.x, dig.z, 0.75, 0.6, "hollow", 0.045, 2, 14, 0.25)
+		for i in 9:
+			var a := TAU * float(i) / 9.0 + r() * 0.4
+			mass(on(dig.x + cos(a) * rr(0.8, 1.0), dig.z + sin(a) * rr(0.65, 0.85), 0.06), Vector3(rr(0.18, 0.34), rr(0.10, 0.20), rr(0.16, 0.30)), "soil", 0.45, 1.0, 0.0, 0.9, STONE)
+		var o := on(dig.x + 0.85, dig.z - 0.55, 0.12)
+		limb(PackedVector3Array([o, o + Vector3(0.12, 1.15, -0.18)]), PackedFloat32Array([0.022, 0.02]), "wood", 5)
+		box(o + Vector3(-0.01, 0.08, 0.01), Vector3(0.17, 0.26, 0.02), "iron", 0.3, 0.0, 0.15, 1.0, STONE)
+	if bool(state.get("tended", false)):
+		for i in 6:
+			var a := TAU * float(i) / 6.0
+			var q := on(pray.x + cos(a) * 0.42, pray.z + sin(a) * 0.34)
+			var h := rr(0.10, 0.24)
+			limb(PackedVector3Array([q, q + Vector3(0, h, 0)]), PackedFloat32Array([0.035, 0.03]), "candle", 6)
+			light(q + Vector3(0, h + 0.05, 0), 0.025)
+		for i in 7:
+			var a := r() * TAU
+			var q := on(pray.x + rr(-0.2, 0.2), pray.z + rr(-0.16, 0.16), 0.05)
+			for k in 4:
+				leaf(q, Vector3(cos(a + float(k) * 1.57), 0.35, sin(a + float(k) * 1.57)), 0.08, 0.07, Vector3.UP, col("ribbon", r(), 0.9), col("ribbon", r(), 1.2), 0.0)
+		lamps.append({"at": pray + Vector3(0, 0.5, 0), "color": Color("#ffb060"), "range": 5.0, "energy": 1.0})
+	if bool(state.get("read", false)):
+		var out := Vector3(sin(face), 0.0, cos(face))
+		if face == 0.0:                                        # on a table: it lies
+			box(sheet, Vector3(0.46, 0.012, 0.34), "linen", 0.25, 0.0, 0.0, 1.15)
+			for k in 4:
+				box(sheet + Vector3(0.0, 0.012, -0.11 + 0.07 * float(k)), Vector3(0.32 - 0.05 * float(posmod(k, 2)), 0.006, 0.018), "char", 0.25)
+		else:                                                  # against the bone: it hangs
+			box(sheet + out * 0.03, Vector3(0.34, 0.5, 0.012), "linen", face, 0.0, 0.0, 1.15)
+			for k in 5:
+				box(sheet + out * 0.045 + Vector3(0, 0.17 - 0.085 * float(k), 0), Vector3(0.24 - 0.05 * float(posmod(k, 2)), 0.02, 0.008), "char", face)
+		mass(on(sheet.x + out.x * 0.5, sheet.z + 0.35, 0.03 if face != 0.0 else sheet.y - gy(sheet.x, sheet.z)), Vector3(0.05, 0.03, 0.03), "candle", 0.1, 1.2, 0.0, 1.0, STONE)
 
 
 func _dragon_skull() -> void:
@@ -270,7 +304,7 @@ func _dragon_folk(spine: Callable, z0: float, z1: float, wide: float) -> void:
 func _termite_cathedral() -> void:
 	var hi := rr(7.2, 9.4)
 	var lean := Vector2(rr(-0.7, 0.7), rr(-0.7, 0.4))
-	var back := Vector3(0, 0, -3.6)                     # he stands before it, not in it
+	var back := Vector3(0, 0, -5.2)                     # he stands before it, not in it
 	patch(back.x, back.z + 0.6, 8.2, 7.4, "termitedry", 0.03, 5, 34, 0.22, 0.92)
 	var rf := rr(1.9, 2.4)
 	clay(on(back.x, back.z, -0.15), PackedVector2Array([Vector2(rf * 1.75, 0.0), Vector2(rf * 1.30, 0.55), Vector2(rf * 1.05, 1.25), Vector2(rf * 0.92, 2.2), Vector2(rf * 0.80, 3.3), Vector2(rf * 0.66, 4.5),
@@ -317,7 +351,7 @@ func _termite_cathedral() -> void:
 	var door := on(back.x, back.z + rf * 1.7)
 	path(door, on(log_at.x * 0.86, log_at.z), 0.55, "termitedark", 0.8)
 	path(door, on(-log_at.x * 1.6, 1.8), 0.42, "termitedark", 1.4)
-	path(on(back.x - 1.8, back.z + rf * 1.4), on(-log_at.x * 0.7, -9.5), 0.38, "termitedark", 1.6)
+	path(on(back.x - 1.8, back.z + rf * 1.4), on(-log_at.x * 0.7, -11.0), 0.38, "termitedark", 1.6)
 	tufts(0.0, -2.0, 11.5, 10.5, 230, "drygrass" if land != "cold" else "heath", 0.7, "", 6.6)
 	# who is out: workers on the roads, one at the log, two that watch the door
 	var cleared := bool(state.get("cleared", false))
@@ -441,6 +475,7 @@ func _wolf_den() -> void:
 			beast("wolf", Vector3(0.7 * s, 0, 0.5), 2.3 * s, "crouch", "young", 0.42)
 			beast("wolf", Vector3(1.25 * s, 0, 0.05), -0.9 * s, "lunge", "young", 0.45)
 			beast("wolf", Vector3(-0.5 * s, 0, -2.3), 0.1, "stand", "young", 0.40)
+	rests = PackedVector3Array([Vector3(-3.1 * s, 0, 0.6), Vector3(3.0 * s, 0, -0.9), Vector3(-2.6 * s, 0, 2.0), Vector3(2.7 * s, 0, 1.7)])
 	hooks["use"] = Vector3(0, 0, 2.6)
 	hooks["mouth"] = on(0, end_z + 0.6)
 
@@ -490,7 +525,10 @@ func _mammoth_graveyard() -> void:
 		beast("mammoth", Vector3(-8.2, 0, 1.4), 2.1, "graze", "old", 0.9)
 		beast("mammoth", Vector3(-6.2, 0, -1.2), 1.7, "stand", "young", 0.42)
 	hooks["use"] = Vector3.ZERO
-	hooks["dig"] = on(2.0, -3.6)
+	hooks["dig"] = on(2.0, -2.6)
+	hooks["pray"] = on(0.0, -2.2)
+	hooks["read"] = on(-3.2, 1.9)
+	_done(on(2.0, -3.6), on(0.0, -3.4), on(-3.98, 1.72, 1.0), PI * 0.5)
 
 
 ## One of them, `s` its size, `deep` how far the peat still has it (of its height). Its head at +z.
@@ -633,6 +671,8 @@ func _fossil_bed() -> void:
 		var x := rr(-7.5, 7.5)
 		if absf(x) < 1.6:
 			x += 2.6 * signf(x + 0.01)
+		if absf(x - s * 3.3) < 1.5:                         # where visitors dig
+			x = -x
 		_put(on(x, face + rr(0.4, 1.6), 0.18), r() * TAU, _snail_stone.bind(rr(0.26, 0.55), rr(0.5, 1.2)))
 	for i in 26:
 		mass(on(rr(-8.5, 8.5), face + rr(-0.1, 1.5), 0.05), Vector3(rr(0.08, 0.3), rr(0.06, 0.2), rr(0.08, 0.26)), ["clayrose", "cream", "claygreen"][posmod(i, 3)], 0.5, 1.0, 0.0, 0.9, STONE)
@@ -675,7 +715,10 @@ func _fossil_bed() -> void:
 		curve(on(brow.x + cos(a) * 0.45, brow.z + sin(a) * 0.45, brow.y + 0.08 + 0.1 * r()), on(brow.x + cos(a + 1.5) * 0.5, brow.z + sin(a + 1.5) * 0.5, brow.y + 0.14 + 0.1 * r()), Vector3.ZERO, 0.022, 0.012, "dead", 3, 2)
 	beast("wild_kite", brow + Vector3(0, 0.2, 0), 0.4, "stand", "old", 1.0)
 	hooks["use"] = Vector3.ZERO
-	hooks["dig"] = on(0.0, face + 0.9)
+	hooks["dig"] = on(s * 3.3, face + 2.0)
+	hooks["pray"] = on(s * 5.4, face + 2.3)
+	hooks["read"] = on(-s * 6.2, 1.9)
+	_done(on(s * 3.3, face + 1.0), on(s * 5.4, face + 1.5), on(-s * 5.75, 0.9, 0.82), 0.0)
 
 
 ## A snail of the old sea: a coil of ribs, lying or half on its edge.
@@ -776,6 +819,7 @@ func _monster_lair() -> void:
 		if bool(state.get("young", true)):
 			for i in 4:
 				beast(sp, Vector3((1.6 + 0.55 * float(i)) * s, 0, -0.5 + 0.35 * float(posmod(i, 3))), 0.6 * s + 0.4 * float(i), ["feed", "walk", "stand", "feed"][i], "young", rr(0.26, 0.32))
+	rests = PackedVector3Array([Vector3(-1.9 * s, 0, -1.4), Vector3(3.4 * s, 0, -1.8), Vector3(-1.2 * s, 0, 2.2)])
 	hooks["use"] = Vector3(0, 0, 2.4)
 	hooks["mouth"] = on(0, end_z + 0.9)
 
@@ -833,7 +877,7 @@ func _bone_pit() -> void:
 			var w := along(b, rr(0.4, 0.85))
 			curve(w, w + Vector3(rr(-0.6, 0.6), rr(0.1, 0.6), rr(-0.6, 0.6)), Vector3.ZERO, 0.035, 0.010, "dead", 4, 2)
 		if i < 4:
-			beast("crow", Vector3(e.x, e.y - gy(e.x, e.z), e.z), r() * TAU, "perch", "watch", rr(0.95, 1.15))
+			beast("crow", Vector3(e.x, e.y - gy(e.x, e.z), e.z), r() * TAU, "perch", "bird", rr(0.95, 1.15))
 	path(on(0.0, -1.0), on(2.5 * s, 10.5), 0.75, "trodden", 1.0, 0.13)
 	path(on(2.0, 1.0), on(-9.0 * s, 8.5), 0.5, "trodden", 1.4, 0.12)
 	litter(0.0, -0.8, 2.4, 2.6, 16, 0.5, "freshbone")
@@ -843,5 +887,6 @@ func _bone_pit() -> void:
 		beast(sp, Vector3(1.9 * s, 0, -3.5), PI - 0.5 * s, "feed", "old", 1.0)
 		beast(sp, Vector3(-2.3 * s, 0, -2.9), 0.5 * s, "notice", "watch", 1.0)
 		beast(sp, Vector3(-0.8 * s, 0, -3.2), 2.8, "feed", "old", 0.9)
+	rests = PackedVector3Array([Vector3(-2.6 * s, 0, -0.9), Vector3(2.7 * s, 0, -1.2), Vector3(-1.5 * s, 0, 1.6), Vector3(3.0 * s, 0, 1.5)])
 	hooks["use"] = Vector3(0, 0, 0.6)
 	hooks["mouth"] = on(0, -2.6)

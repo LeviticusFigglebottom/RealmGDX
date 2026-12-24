@@ -18,6 +18,7 @@
    "young": [[0, "rest"], [6.0, ["feed", "stand", "walk"]], [8.5, "rest"], [15.0, ["feed", "stand"]], [20.5, "rest"]]}},
   "bone_pit": {"roles": {
    "old": [[0, "gone", 0], [4.6, "back", 0], [4.6, "feed"], [9.0, "rest"], [17.0, "feed"], [20.5, "leave", 0]],
-   "watch": [[0, ["perch", "perch", "peck"]]]}}
+   "bird": [[0, ["perch", "perch", "peck"]]],
+   "watch": [[0, ["stand", "notice", "rest"]], [9.0, "rest"], [13.0, "notice"], [13.4, "rest"], [17.0, ["stand", "notice"]]]}}
  }
 }

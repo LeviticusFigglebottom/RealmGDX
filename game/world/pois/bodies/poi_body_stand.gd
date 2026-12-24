@@ -247,7 +247,7 @@ func _set_down(id: String, made: Dictionary, sig: int) -> void:
 	var lie: Dictionary = r["lie"]
 	var mid: Vector2 = lie["mid"]
 	var mats := _mats()
-	var u := build(made, visuals, mats[0], mats[1], PoiBody.seen_m(String(r["kind"])))
+	var u := build(made, visuals, mats[0], mats[1], PoiBody.seen_m(String(r["kind"])), mats[2])
 	var node: Node3D = u["node"]
 	node.name = "Body_%s" % String(r["kind"])
 	add_child(node)
@@ -277,12 +277,12 @@ func _set_down(id: String, made: Dictionary, sig: int) -> void:
 func _mats() -> Array:
 	var ow: Variant = world.get(&"overworld") if is_instance_valid(world) else null
 	if visuals and ow is Object and is_instance_valid(ow):
-		return [(ow as Object).call(&"material"), (ow as Object).call(&"glow_material")]
-	return [null, null]
+		return [(ow as Object).call(&"material"), (ow as Object).call(&"glow_material"), (ow as Object).call(&"tree_material")]
+	return [null, null, null]
 
 
 ## The node of a grown body: near and far mesh, walls, parts, lamps. The studio builds with it too.
-static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Material, seen: float) -> Dictionary:
+static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Material, seen: float, fine: Material = null) -> Dictionary:
 	var node := Node3D.new()
 	var out := {"node": node, "parts": [], "lights": [], "body": null}
 	var body := StaticBody3D.new()
@@ -291,7 +291,7 @@ static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Materi
 	out["body"] = body
 	_wall(body, made, Transform3D.IDENTITY)
 	if p_visuals:
-		_meshes(node, made, mat, glow, seen)
+		_meshes(node, made, fine if bool(made.get("fine", false)) and fine != null else mat, glow, seen)
 		for l: Dictionary in made["lights"]:
 			var om := OmniLight3D.new()
 			om.light_color = l["color"]
@@ -347,6 +347,8 @@ static func _meshes(node: Node3D, made: Dictionary, mat: Material, glow: Materia
 		mi.mesh = m
 		for si in m.get_surface_count():
 			mi.set_surface_override_material(si, glow if m.surface_get_name(si) == "glow" else mat)
+		if bool(made.get("fine", false)):
+			mi.set_instance_shader_parameter(&"tree_like", 2.0)      # nature's own pieces: the woods' material, no crown to cut
 		if w == "mesh":
 			mi.visibility_range_end = NEAR_M
 			mi.visibility_range_end_margin = FADE_M

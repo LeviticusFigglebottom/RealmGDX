@@ -82,6 +82,25 @@ static func _do(e: Dictionary, b: Dictionary, rows: Array, i: int, nth: int, way
 			e["clip"] = String(what)
 
 
+## Taken fright `secs` ago: he runs for the nearest end of a way, and is gone beyond it.
+const RUN_MPS := 5.2
+
+static func run_off(e: Dictionary, ways: Array, secs: float) -> void:
+	if not bool(e["shown"]) or ways.is_empty() or secs <= 0.0:
+		return
+	var at: Vector3 = e["at"]
+	var best := 0
+	for k in ways.size():
+		if (ways[k] as PackedVector3Array)[0].distance_to(at) < (ways[best] as PackedVector3Array)[0].distance_to(at):
+			best = k
+	var way := _way(at, ways, best, 0)
+	if secs * RUN_MPS > _long(way):
+		e["shown"] = false
+		return
+	_on(e, way, secs * RUN_MPS, false)
+	e["clip"] = "run"
+
+
 ## To and fro between the door and the end of a way, from the hour the work begins; when it ends, whoever is out comes home first.
 static func _worker(e: Dictionary, b: Dictionary, rows: Array, i: int, nth: int, ways: Array, hour: float, hour_s: float, pace: float) -> void:
 	if String(b["clip"]) != "walk" or ways.is_empty():

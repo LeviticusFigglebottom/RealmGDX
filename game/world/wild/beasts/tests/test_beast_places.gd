@@ -1,7 +1,7 @@
 extends SceneTree
 ## The beasts' own places (docs/cloud/PLACE_BODIES.md, creatures' seven), pure of any world. Each check is shown a planted fault.
 ##   BP1  same seed, same body; four seeds, four bodies; the far level is lighter
-##   BP2  no wall of a body stands outside what its site keeps free (keep_clear, keep_rects), turned any way
+##   BP2  no wall of a body stands outside the ground its row in bodies/cr.json holds
 ##   BP3  a grown man gets from the way in to where he uses it, and on to each of its hooks, on his own feet
 ##   BP4  what lives there stands on the ground or on what was raised over it, on a slope as well
 ##   BP5  what has become of it is seen: driven out, nobody is there; robbed, it is not what it was
@@ -54,19 +54,14 @@ static func _corners(s: Array) -> Array[Vector2]:
 	return out
 
 
-static func _outside(id: String, solids: Array, at: Vector3, yaw: float) -> int:
-	var k := BeastPlaces.keeps(id, at, yaw)
+## Corners of its walls outside the ground its row holds (PoiBody.keep_of keeps all of `half` free).
+static func _outside(id: String, solids: Array) -> int:
+	var half := PoiBody.half_of(id)
+	var o := BeastBody.origin(id)
 	var n := 0
 	for s: Array in solids:
 		for c in _corners(s):
-			var w := at + Vector3(c.x, 0, c.y).rotated(Vector3.UP, yaw)
-			var free := false
-			for q: Vector3 in k["keep_clear"]:
-				free = free or Vector2(w.x - q.x, w.z - q.y).length() <= q.z
-			for r: Rect2 in k["keep_rects"]:
-				free = free or r.has_point(Vector2(w.x, w.z))
-			if not free:
-				n += 1
+			n += 1 if absf(c.x + o.x) > half.x or absf(c.y + o.y) > half.y else 0
 	return n
 
 
@@ -137,11 +132,10 @@ func _place(id: String) -> void:
 		prints[_print_of(made)] = key
 		tri.append(_tris(made))
 		far.append(_tris(BeastPlaces.grow(id, key, g, {}, "temperate", 1)))
-		var yaw := float(key) * 0.61
-		out += _outside(id, made["solids"], Vector3(140.0, 3.0, -75.0), yaw)
+		out += _outside(id, made["solids"])
 		var moved: Array = (made["solids"] as Array).duplicate(true)
 		(moved[0] as Array)[0] = Vector3(26.0, 1.0, 3.0)
-		out_moved += 1 if _outside(id, moved, Vector3(140.0, 3.0, -75.0), yaw) > 0 else 0
+		out_moved += 1 if _outside(id, moved) > 0 else 0
 		var r := float(BeastPlaces.ASKS[id]["radius"]) + 2.0
 		if not _walks(made["solids"], Vector2(0, r), Vector2.ZERO):
 			lost.append("%d: his spot" % key)
