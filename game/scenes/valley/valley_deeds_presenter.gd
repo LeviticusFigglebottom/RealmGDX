@@ -446,6 +446,9 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 		dearth = "\n" + String(stall_cfg().get("grain_dear", "")) % dl.store.first_name(keeper)
 	if not barter and ValleyEconomyNews.easing((s.chronicle.call(&"prices", s.active_settlement_id) as Dictionary).get("goods", []), "grain", int(stall_cfg().get("easing_bp", 400))):
 		dearth = "\n" + String(stall_cfg().get("grain_easing", "")) % dl.store.first_name(keeper)
+	var carts := _relief_said(keeper) if not barter else ""
+	if carts != "":
+		dearth = "\n" + carts
 	if dearth == "" and not barter:
 		dearth = _want_said(keeper, line)
 	var facts: Array = [{"k": SettlementServices.word("fact_purse"), "v": SettlementServices.word("money") % sf.coin_of(player_slot)},
@@ -460,6 +463,24 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 	if not notice.is_empty():
 		spec["notice"] = notice
 	return _card.present(spec)
+
+
+## The keeper on the grain a ruler has sent while bread is dear: on its way, lost on the road, or just come ("" none).
+func _relief_said(keeper: int) -> String:
+	var s := _session()
+	var sid := s.active_settlement_id
+	var at := float(stall_cfg().get("dear_at", 1.5))
+	var goods: Array = (s.chronicle.call(&"prices", sid) as Dictionary).get("goods", [])
+	if not goods.any(func(g: Dictionary) -> bool: return String(g.get("theme_id", "")) == "grain" and float(g.get("index_ratio", 1.0)) >= at):
+		return ""
+	var back := maxi(0, int(s.chronicle.call(&"event_count")) - int(stall_cfg().get("events_back", 600)))
+	var r := ValleyEconomyNews.relief(s.chronicle.call(&"view").call(&"get_active_caravans"), s.chronicle.call(&"events_since", back, 0.0, false), sid, int(s.chronicle.call(&"get_tick")))
+	var w: Dictionary = stall_cfg().get("relief", {})
+	if String(r["what"]) == "":
+		return ""
+	var n := int(r["days"])
+	var when := String(w["today"]) if n <= 0 else (String(w["tomorrow"]) if n == 1 else String(w["days"]).format({"n": n}))
+	return String(w[r["what"]]).format({"name": _deeds().store.first_name(keeper), "from": s.settlement_name(int(r["from"])), "when": when})
 
 
 ## The keeper on the dear ware of the stall's own line that lacks something to be made of ("" when none does).

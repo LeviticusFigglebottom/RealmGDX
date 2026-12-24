@@ -70,7 +70,15 @@
     "grain_hint": "%d copper a measure; %d left today.", "grain_out": "Sold out. More comes at dawn.",
     "grain_dear_at_bp": 25000, "grain_dear": "\"I know what I am asking for grain,\" says %s. \"There is next to none in the town, and folk are going without.\"",
     "doc_easing": "Lane N: grain still dear (dear_at times its base) but falling: its price stands easing_bp under the Chronicle's own smoothed price. Then the keeper says so instead of grain_dear.",
-    "easing_bp": 400, "grain_easing": "\"Grain is coming down at last,\" says %s. \"Slowly, but a little every day. We have seen the worst of it.\"", "sells_max": 5,
+    "easing_bp": 400, "grain_easing": "\"Grain is coming down at last,\" says %s. \"Slowly, but a little every day. We have seen the worst of it.\"", "doc_relief": "Lane N: said of dear grain (dear_at times its base) when a ruler has sent some (ValleyEconomyNews.relief). events_back: how many of the Chronicle's last events are looked through.",
+    "events_back": 600,
+    "relief": {
+      "coming": "\"There is grain on the road from {from},\" says {name}. \"{when}, if the wagons get through.\"",
+      "today": "Today", "tomorrow": "Tomorrow", "days": "{n} days yet",
+      "lost": "\"They sent us grain from {from},\" says {name}. \"The wagons never got here. Somebody else is eating it.\"",
+      "came": "\"Wagons came in from {from},\" says {name}. \"Grain, and not a moment too soon. It is still dear, but there is some.\""
+    },
+    "sells_max": 5,
     "deals_in": "Deals in %s.",
     "doc_want": "Cloud W: what a dear good is short of (ValleyEconomyNews.want_behind). chain: what the Chronicle's makers use up for it (chronicle/src/sys_economy.cpp: tools take metal and fuel, luxuries cloth and metal); dear_at: this many times its base price counts as dear.",
     "chain": {"tools_weapons": ["iron", "timber"], "luxury": ["cloth", "iron"]}, "dear_at": 1.5,
