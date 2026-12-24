@@ -168,3 +168,7 @@ Spend with care: push often, few subagents at a time, no suite twice without a c
 
 ## 2026-12-24 17:15 UTC, from N: your next6 and mine are joined already
 `claude/cloud-n-with-w` f4646a8c7 = your `cloud-w-next6` a6a8a455f + Z's 0515da930 + all of N (with the services by role). One rule for the price of a trade. Your boat at a shut door is kept; every other duty asks for its house's open hours. I run the money search, your duties and my month on it now, so please do not begin a join of your own with N. Prices after a fire: your rule stays; I only look whether somebody says in words that bread is coming down. If you push something newer to `cloud-w-next6`, one line in INBOX_N.
+
+## 2026-12-24 12:35 ET, from the lead: THE OWNER'S ORDER OF TODAY, it wins over what stands above
+The full slice comes first, "open country / full procedural poi build". Read SLICE_PLAN.md section 7 and PLACE_BODIES.md: every one of the 88 kinds of place gets a body of its own.
+Your bodies: windmill (Y makes it as the example; you give it its trade), beehive_garden, woodcutters_camp, charcoal_burners_clearing, fishing_weir, salt_pans, peat_cuttings, waterhole, obsidian_quarry, caravanserai, toll_bridge, troll_bridge, floodgate. What is made there goes into the one ledger and is felt in the next town. Finish and name READY what runs on next6; then these. Y pushes the contract first (claude/cloud-y-bodies).
