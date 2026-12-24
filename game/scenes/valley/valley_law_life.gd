@@ -277,6 +277,7 @@ func open_court(lv: Node) -> Dictionary:
 			{"id": "plead_not_guilty", "text": "Plead not guilty", "enabled": true, "hint": "The witnesses are heard. If they hold, it goes harder."},
 		]
 		choices.append_array(ValleyHuntingLaw.of(lv).court_rows(lv, slot))   # cloud WE: the village was hungry
+	choices.append_array(ValleyNightLife.of(lv).court_choices(lv))      # somebody he saw in the night (cloud X night)
 	MagicLaw.on_court_card(lv, slot, facts, choices)   # cloud SK magic: the casting licence
 	return _present(lv, "court", {"title": "The Assize", "subtitle": "%s's court" % String(lv.get(&"session").call(&"settlement_name")), "body": body, "facts": facts,
 		"choices": choices, "realm_material": "manuscript"})
@@ -332,6 +333,9 @@ func open_fence(lv: Node) -> Dictionary:
 			"hint": "In it nobody farther than an arm's length knows your face. Two crimes wear it out."})
 	else:
 		choices.append_array(_disguise_rows(lw, slot))
+	var pk := ValleyThiefLife.pick_offer(lv, slot)      # cloud X stealth: picks for the locks of others
+	if not pk.is_empty():
+		choices.append(pk)
 	if job.is_empty():
 		choices.append({"id": "take_job", "text": "Ask for work", "enabled": true, "hint": "The Nightmarket Cutpurses pay for quiet errands."})
 	elif String(job.get("stage", "")) == "delivered":
@@ -389,6 +393,9 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 				_say(lv, pl)
 				open_verdict(lv, "The clerk's roll", pl, false)
 				return
+			if id == "report_night":
+				open_verdict(lv, "The clerk's roll", ValleyNightLife.of(lv).report_at_court(lv), false)
+				return
 			if id == "plead_hunger":
 				var hl := ValleyHuntingLaw.of(lv).plead_hunger(lv, slot)      # cloud WE
 				_say(lv, hl)
@@ -432,6 +439,8 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 					r2 = lw.put_on_disguise(slot)
 				"take_off":
 					r2 = lw.take_off_disguise(slot)
+				"buy_picks":
+					r2 = ValleyThiefLife.buy_picks(lv, slot)
 				"take_job":
 					r2 = lw.take_job(slot)
 				"collect_job":

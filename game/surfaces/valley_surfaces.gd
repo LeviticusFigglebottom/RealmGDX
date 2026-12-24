@@ -358,6 +358,10 @@ func _no_loop(unit: int, own_price: int) -> int:
 	return unit if sell_ratio_bp <= SELL_RATIO_BP else maxi(1, mini(unit, (own_price * 9) / 10))
 
 
+## Cloud X (SP S26): what a keeper adds for selling to a wanted man ({slot: basis points}), while his card is open. Not saved.
+var risk_bp: Dictionary = {}
+
+
 ## What a stall whose board stands at `mult_bp` pays for a unit, before any perk; `ratio_bp` is the journey's terms.
 static func _stall_pays(good: StringName, mult_bp: int, ratio_bp := SELL_RATIO_BP) -> int:
 	return maxi(1, (int(BASE_PRICES.get(good, 10)) * mult_bp * ratio_bp) / (BP * BP))
@@ -398,7 +402,12 @@ func _relief(market_id: StringName) -> int:
 
 
 ## Cloud SK: what `player_slot` pays for the `k`-th unit (0 the first) of a trade, his trade perk and his deal in it.
+## What a keeper adds for the risk of a wanted man (risk_bp) comes on top of all of it.
 func buy_price_for(player_slot: int, good: StringName, market_id: StringName = &"", k := 0) -> int:
+	return (_own_price(player_slot, good, market_id, k) * int(risk_bp.get(player_slot, BP)) + BP - 1) / BP
+
+
+func _own_price(player_slot: int, good: StringName, market_id: StringName, k: int) -> int:
 	var unit := _ask(player_slot, good, _mult(&"buy", good, market_id, k), _mult(&"buy", good, market_id, k + 1), _relief(market_id))
 	var bp := deal_at_counter(player_slot, "buy", market_id)
 	if bp == BP:

@@ -147,6 +147,35 @@ func slot_state(slot: int) -> Dictionary:
 	return _st(slot).duplicate(true)
 
 
+## Cloud X stealth: the slot's light fingers, live (ValleyThiefLife keeps it): {lifted: person id -> day of the last try,
+## box_n: which lock the stall's chest wears, box_open, box_empty, box_day: the day it was opened (-1: locked), box_seen:
+## the lock he was seen at, missing: thefts whose
+## owner has not noticed yet [{ev, who, at, what}], eye_told}.
+func thief(slot: int) -> Dictionary:
+	var st := _st(slot)
+	if not st.has("thief"):
+		st["thief"] = {"lifted": {}, "box_n": 0, "box_open": false, "box_empty": false, "box_day": -1, "box_seen": -1, "missing": [], "eye_told": false}
+	return st["thief"]
+
+
+static func _load_thief(v: Variant) -> Dictionary:
+	if not (v is Dictionary):
+		return {}
+	var d: Dictionary = v
+	var lifted := {}
+	var lv: Variant = d.get("lifted", {})
+	for k: Variant in ((lv as Dictionary) if lv is Dictionary else {}):
+		lifted[String(k)] = int((lv as Dictionary)[k])
+	var missing: Array = []
+	var mv: Variant = d.get("missing", [])
+	for m: Variant in ((mv as Array) if mv is Array else []):
+		if m is Dictionary:
+			missing.append({"ev": int((m as Dictionary).get("ev", 0)), "who": int((m as Dictionary).get("who", 0)),
+				"at": int((m as Dictionary).get("at", 0)), "what": String((m as Dictionary).get("what", ""))})
+	return {"lifted": lifted, "box_n": int(d.get("box_n", 0)), "box_open": bool(d.get("box_open", false)), "box_empty": bool(d.get("box_empty", false)), "box_day": int(d.get("box_day", -1)),
+		"box_seen": int(d.get("box_seen", -1)), "missing": missing, "eye_told": bool(d.get("eye_told", false))}
+
+
 # ------------------------------------------------------------------ the models
 
 func cc(slot: int) -> CcSession:
@@ -902,7 +931,14 @@ func refuses_rest(slot: int) -> bool:
 	var book := RealmLawBook.of(session)
 	if book != null and book.stands("guest_right"):
 		return false                              # cloud U laws: nobody is taken from under an inn's roof
-	return not (d.call(&"arrest_goal", slot) as Dictionary).is_empty() and not disguised(slot)
+	return wanted_here(slot)
+
+
+## Whether the watch where he stands holds a warrant for him and his hood does not hide him: what a keeper goes by
+## (ValleyRegard.keeper_manner), guest-right or none: that law keeps the watch from an inn's beds, not a tradesman from knowing him.
+func wanted_here(slot: int) -> bool:
+	var d := deeds()
+	return d != null and d.get(&"store") != null and not (d.call(&"arrest_goal", slot) as Dictionary).is_empty() and not disguised(slot)
 
 
 ## The road watch's patrol (ValleyRoadTravel) settles the whole record: after the road's own fines are paid, what
@@ -1073,11 +1109,42 @@ func on_arrest(slot: int, r: Dictionary) -> Dictionary:
 			return {"ok": true, "fined": int(r.get("fine", 0))}
 		"jailed":
 			# Going quietly answers every charge the watch holds: each crime of the player Belorgard remembers is
-			# dealt with (no guard takes a warrant for it after) and every open bounty is lifted.
+			# dealt with (no guard takes a warrant for it after) and every open bounty is lifted. The bread a fire burnt is
+			# paid for behind bars as it is at the guard's hand.
+			var owed := mini(_fires_cp(open_charges(slot)), GRANARY_MAX_CP)
 			answer_all(slot)
+			hold_back_bread(slot, owed)
 			var hours := sentence_hours(slot, int(r.get("fine", 20)))
 			return start_sentence(slot, hours, "taken by %s of the watch" % String(g.get("guard_name", "the watch")), cause)
 	return {"ok": false}
+
+
+## Cloud X (G053's neighbour): the watch keeps back `owed` for the bread somebody burnt, out of the purse and, for what the
+## purse has not, out of the grain in the pack at what the town pays for it now. Going quietly into the cell used to leave
+## him all that the fire had earned (+203 against -97 for the fine, lane W). What he has not got is not asked twice.
+## Returns {paid, grain}: coin taken, measures taken.
+func hold_back_bread(slot: int, owed: int) -> Dictionary:
+	var paid := clampi(owed, 0, maxi(0, purse(slot)))
+	var left := maxi(0, owed) - paid
+	if paid > 0:
+		pay(slot, -paid)
+	var taken := 0
+	var surf: Variant = session.get(&"surfaces") if session != null else null
+	if left > 0 and surf is ValleySurfaces and (surf as ValleySurfaces).has_player(slot):
+		var have := (surf as ValleySurfaces).goods_of(slot, &"grain")
+		var worth := maxi(1, int(ValleyDeedConsequences.shortage(session, int(session.get(&"active_settlement_id"))).get("grain_cp", 1)))
+		taken = mini(have, ceili(float(left) / float(worth)))
+		if taken > 0:
+			(surf as ValleySurfaces).credit_goods(slot, &"grain", -taken)
+			reconcile(slot)
+	if paid > 0 or taken > 0:
+		var what: Array[String] = []
+		if paid > 0:
+			what.append(VoiceWords.money(paid))
+		if taken > 0:
+			what.append(VoiceWords.count(taken, "measure") + " of grain")
+		_journal(slot, "Bread for the town", "The watch keeps back %s for the bread that burnt." % " and ".join(what))
+	return {"paid": paid, "grain": taken}
 
 
 ## The lock-up's hours for going quietly on a fine of `fine` (fine / 2, bounded; cloud SK: x roguery.sentence_mult).
@@ -1086,6 +1153,40 @@ func sentence_hours(slot: int, fine: int) -> int:
 
 
 # ------------------------------------------------------------------ the cell
+
+## Penance (for cloud CT's temple; ledger A48): the town's book of his infamy (PersonStore) is lowered, once in ATONE_DAYS and
+## by ATONE_MOST at most, and never while a crime of his stands open or a sentence runs: it touches no bounty, no charge and no
+## sentence. `share` 0..1: how much of ATONE_MOST the penance was worth. {ok, why: "" | "nobody" | "clean" | "open" | "serving"
+## | "early", lowered (0..1 of infamy), left, days (till it may be done again)}. The words are the asker's.
+const ATONE_DAYS := 7
+const ATONE_MOST := 0.10
+
+func atone_state(slot: int) -> Dictionary:
+	var d := deeds()
+	var st: Object = d.get(&"store") if d != null else null
+	var me := int(d.call(&"person_of", slot)) if st != null else 0
+	if me == 0 or not (st.get(&"persons") as Dictionary).has(me):
+		return {"ok": false, "why": "nobody", "left": 0.0, "days": 0}
+	var inf := float(int((st.get(&"persons") as Dictionary)[me].infamy)) / float(ValleyDeeds.E.FX_ONE)
+	var wait := maxi(0, int(_st(slot).get("atoned_day", -ATONE_DAYS)) + ATONE_DAYS - now_tick() / 1440)
+	var why := "clean" if inf <= 0.0 else ("serving" if serving(slot) else ("open" if not open_charges(slot).is_empty() else ("early" if wait > 0 else "")))
+	return {"ok": why == "", "why": why, "left": inf, "days": wait, "person": me}
+
+
+func atone(slot: int, share := 1.0) -> Dictionary:
+	var a := atone_state(slot)
+	a["lowered"] = 0.0
+	if not bool(a["ok"]) or share <= 0.0:
+		return a
+	var st: Object = deeds().get(&"store")
+	var p: Dictionary = (st.get(&"persons") as Dictionary)[int(a["person"])]
+	var less := mini(int(p.infamy), int(ATONE_MOST * clampf(share, 0.0, 1.0) * ValleyDeeds.E.FX_ONE))
+	p.infamy = int(p.infamy) - less
+	st.call(&"_touch", "persons", int(a["person"]))
+	_st(slot)["atoned_day"] = now_tick() / 1440
+	a.merge({"lowered": float(less) / float(ValleyDeeds.E.FX_ONE), "left": float(int(p.infamy)) / float(ValleyDeeds.E.FX_ONE), "days": ATONE_DAYS}, true)
+	return a
+
 
 func serving(slot: int) -> bool:
 	return not (_st(slot)["sentence"] as Dictionary).is_empty()
@@ -1130,6 +1231,8 @@ func start_sentence(slot: int, hours: int, reason: String, cause: int = 0) -> Di
 	var led := ledger(slot)
 	if led != null:
 		held_goods.append_array(led.take_goods(slot, GOODS_ID, led.goods_count(slot, GOODS_ID)))
+		for id: String in _stolen_ids(led, slot):
+			held_goods.append_array(led.take_goods(slot, id, led.goods_count(slot, id, "", 1), "", 1))
 	_st(slot)["owed"] = {}
 	var now := now_tick()
 	_st(slot)["sentence"] = {"start_tick": now, "release_tick": now + hours * 60, "hours": hours, "reason": reason,
@@ -1340,8 +1443,34 @@ func pack_goods(slot: int) -> Array:
 	return out
 
 
+## The ids under which the slot carries stolen goods other than a stall's wares: a townsman's belongings, and market
+## goods out of somebody's chest (their stacks bear the mark; the honest cloth beside them is another stack).
+static func _stolen_ids(led: ItemLedger, slot: int) -> Array[String]:
+	var out: Array[String] = []
+	for r: Dictionary in led.goods_rows(slot):
+		var id := String(r.get("id", ""))
+		if bool(r.get("stolen", false)) and id != GOODS_ID and not out.has(id):
+			out.append(id)
+	return out
+
+
+## Everything stolen in the pack that a fence knows a price for, one entry a thing: the stalls' wares first.
 func stolen_goods(slot: int) -> Array:
-	return pack_goods(slot).filter(func(it: Dictionary) -> bool: return bool(it.get("stolen", false)))
+	var out: Array = pack_goods(slot).filter(func(it: Dictionary) -> bool: return bool(it.get("stolen", false)))
+	var led := ledger(slot)
+	if led != null:
+		for id: String in _stolen_ids(led, slot):
+			var k := ValleyThiefLife.kind_of(id)
+			for _i in (led.goods_count(slot, id, "", 1) if not k.is_empty() else 0):
+				out.append(_unit(true).merged({"item_id": id, "name": String(k.name), "base_value_cp": int(k.value)}, true))
+	return out
+
+
+## Something stolen goes in the pack, marked: `n` of goods `id`. Returns the count added.
+func pocket(slot: int, id: String, n: int, unit_kg: float) -> int:
+	cc(slot)
+	var led := ledger(slot)
+	return led.add_goods(slot, id, n, {"stolen": true, "src": GOODS_SRC, "unit_kg": unit_kg}) if led != null else 0
 
 
 ## An honest stall is offered the first goods in the pack: clean goods sell, stolen ones are refused (the stall reads
@@ -1391,7 +1520,7 @@ func fence_sell(slot: int) -> Dictionary:
 	var err := ""
 	var led := ledger(slot)
 	for it: Dictionary in goods:
-		var taken: Array[Dictionary] = led.take_goods(slot, GOODS_ID, 1, "", 1)   # out of the ledger, back if he balks
+		var taken: Array[Dictionary] = led.take_goods(slot, String(it.item_id), 1, "", 1)   # out of the ledger, back if he balks
 		var r := _uw_call(slot, func(uw: UnderworldSim) -> Dictionary: return uw.fence_goods(slot, SYNDICATE, it, now_tick()))
 		if not bool(r.get("ok", false)):
 			led.put_goods_rows(slot, taken)
@@ -1459,7 +1588,7 @@ func launder_start(slot: int) -> Dictionary:
 ## nothing to give him.
 func launder_quote(slot: int) -> Dictionary:
 	var c := cc(slot)
-	var goods := stolen_goods(slot)
+	var goods := stolen_goods(slot).filter(func(it: Dictionary) -> bool: return String(it.item_id) == GOODS_ID)   # (only a stall's wares have a mark to take off)
 	if c == null or goods.is_empty():
 		return {}
 	var q: Dictionary = c.underworld.quote_fence_value(slot, SYNDICATE, int(goods[0].base_value_cp), float(goods[0].notoriety))
@@ -1796,11 +1925,8 @@ func stand_trial(slot: int, guilty: bool) -> Dictionary:
 		fine = cap
 	# Bread is owed in full whatever the plea earns: the stocks halve a fine for theft, not for a burnt granary. What
 	# the purse cannot pay is not asked twice.
-	if verdict in ["fined", "stocks_pillory"] and fine < fires:
-		var more := mini(fires - fine, maxi(0, purse(slot)))
-		if more > 0:
-			pay(slot, -more)
-			fine += more
+	if verdict in ["fined", "stocks_pillory", "gaol_sentence"]:
+		fine += int(hold_back_bread(slot, fires - fine).paid)
 	fine = maxi(0, fine)
 	# The court answered these crimes: the watch's warrants for them close (every guard counts them dealt with).
 	var s: Object = store()
@@ -1853,6 +1979,81 @@ static func verdict_words(v: String) -> String:
 		"exiled_outlaw":
 			return "outlawed, the bounty stands"
 	return v
+
+
+# ------------------------------------------------------------------ the town's people under a sentence (docs/cloud/x/night.md)
+
+## The one record of the law carries a townsman's sentence as it carries the player's: who, to what, from when until
+## when, who judged. ValleyCourt's bench and the watch write it here; the bench's `stocks` and `gaol` are read from it
+## (ValleyCourt.town), and so whatever keeps the body there and speaks at the empty post (the people lane's court day).
+## Shared by all players of the session (the town's), saved with the court (CRIM, valley_court "sentences").
+const HELD := "held"            # in the lock-up until the bench sits: no sentence yet
+const STOCKS := "stocks"
+const GAOL := "gaol"
+const KINDS := [HELD, STOCKS, GAOL]
+
+
+func _people() -> Array:
+	return ValleyCourt.state_of(session).get_or_add("sentences", []) as Array
+
+
+## Sentences the townsman `person` (an id of Belorgard's store) to `what` (HELD, STOCKS, GAOL) for `minutes` from now.
+## `opts`: judge (Person id, 0 none), judge_slot (the player slot that judged, -1 none), charge (words), from (tick).
+## A new sentence replaces one still running. Returns the record.
+func sentence_person(person: int, what: String, minutes: int, opts: Dictionary = {}) -> Dictionary:
+	var s: Object = store()
+	if s == null or not s.persons.has(person) or not (what in KINDS) or minutes <= 0:
+		return {}
+	var rows := _people()
+	for i in range(rows.size() - 1, -1, -1):
+		if int(rows[i].person) == person or int(rows[i].until) <= now_tick():      # (and whose time has run)
+			rows.remove_at(i)
+	var judge := int(opts.get("judge", 0))
+	var from := int(opts.get("from", now_tick()))
+	var rec := {"person": person, "key": String((s.extra.get(person, {}) as Dictionary).get("key", "")), "name": String(s.display_name(person)),
+		"what": what, "charge": String(opts.get("charge", "")), "from": from, "until": from + minutes, "judge": judge,
+		"judge_name": String(s.display_name(judge)) if judge != 0 and s.persons.has(judge) else "", "judge_slot": int(opts.get("judge_slot", -1)),
+		"sid": int(session.get(&"active_settlement_id"))}
+	rows.append(rec)
+	return rec.duplicate()
+
+
+## Everybody whose sentence runs now, the oldest first: [{person, key, name, what, charge, from, until (ticks), judge,
+## judge_name, judge_slot, sid}]. `sid` 0: every town.
+func sentenced(sid: int = 0) -> Array:
+	var now := now_tick()
+	var out: Array = []
+	for r: Dictionary in _people():
+		if int(r.until) > now and (sid == 0 or int(r.sid) == sid):
+			out.append(r.duplicate())
+	return out
+
+
+## The sentence of `person` that runs now, {} when they are free.
+func sentence_of(person: int) -> Dictionary:
+	for r: Dictionary in sentenced():
+		if int(r.person) == person:
+			return r
+	return {}
+
+
+## The same by a resident's key (ValleyResidents.Agent.key).
+func sentence_of_key(key: String) -> Dictionary:
+	for r: Dictionary in sentenced():
+		if key != "" and String(r.key) == key:
+			return r
+	return {}
+
+
+## Ends the sentence of `person` before its time (let out, pardoned). Returns the record, {} when there was none.
+func end_sentence_of(person: int) -> Dictionary:
+	var rows := _people()
+	for i in rows.size():
+		if int(rows[i].person) == person:
+			var r: Dictionary = rows[i]
+			rows.remove_at(i)
+			return r
+	return {}
 
 
 # ------------------------------------------------------------------ the loop back to the mean
@@ -1915,13 +2116,20 @@ func to_dict(slot: int = -1) -> Dictionary:
 	keys.sort()
 	for k: Variant in keys:
 		cr[String(k)] = int(st["crimes"][k])
-	var word := {"word_until": int(st["word_until"])} if int(st.get("word_until", 0)) != 0 else {}      # cloud SK act: only when given
-	return {"schema_version": SCHEMA_VERSION, "sentence": (st["sentence"] as Dictionary).duplicate(true),
+	var out := {"schema_version": SCHEMA_VERSION, "sentence": (st["sentence"] as Dictionary).duplicate(true),
 		"disguise_owned": bool(st["disguise_owned"]), "crimes": cr,
 		"goods_seq": int(st["goods_seq"]), "job": (st["job"] as Dictionary).duplicate(true),
 		"last_job_day": int(st["last_job_day"]), "decay_day": int(st["decay_day"]), "served_h": int(st["served_h"]),
-		"unnamed": int(st["unnamed"]), "trials": int(st["trials"]), "answered": (st["answered"] as Array).duplicate()}.merged(
-			{"owed": (st["owed"] as Dictionary).duplicate(true)} if not (st["owed"] as Dictionary).is_empty() else {}).merged(word)
+		"unnamed": int(st["unnamed"]), "trials": int(st["trials"]), "answered": (st["answered"] as Array).duplicate()}
+	if st.has("thief"):
+		out["thief"] = (st["thief"] as Dictionary).duplicate(true)
+	if not (st["owed"] as Dictionary).is_empty():
+		out["owed"] = (st["owed"] as Dictionary).duplicate(true)
+	if int(st.get("word_until", 0)) != 0:
+		out["word_until"] = int(st["word_until"])      # cloud SK act: only when given
+	if st.has("atoned_day"):
+		out["atoned_day"] = int(st["atoned_day"])
+	return out
 
 
 ## The watch's hold in a saved sentence: goods rows (`held_goods`), or a pre-cloud-W save's `held_items` converted once.
@@ -1976,8 +2184,13 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 	_slots[s] = {"sentence": sn, "disguise_owned": bool(dd.get("disguise_owned", false)), "crimes": cr, "goods_seq": int(dd.get("goods_seq", 0)), "job": jb, "last_job_day": int(dd.get("last_job_day", -1)),
 		"decay_day": int(dd.get("decay_day", -1)), "served_h": int(dd.get("served_h", 0)), "unnamed": int(dd.get("unnamed", 0)),
 		"trials": int(dd.get("trials", 0)), "answered": answered, "owed": owed}
+	var th := _load_thief(dd.get("thief"))      # optional: a save from before the walked town's purses has none
+	if not th.is_empty():
+		_slots[s]["thief"] = th
 	if int(dd.get("word_until", 0)) > 0:
 		_slots[s]["word_until"] = int(dd["word_until"])
+	if dd.has("atoned_day"):      # optional: no penance yet
+		_slots[s]["atoned_day"] = int(dd["atoned_day"])
 	_blaze.erase(s)
 	_known_sig.erase(s)
 	return {"ok": true, "error": ""}

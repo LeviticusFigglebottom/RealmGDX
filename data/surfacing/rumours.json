@@ -131,7 +131,26 @@
   "told": {
     "journal_title": "Heard: {name}",
     "toast": "Rumour marked on your map: {mark}",
-    "retell": "You'll have heard this one: {claim}. {Way}.",
+    "retell": ["As I told you: {claim}. {Way}.", "Still what I said: {claim}. {Way}.", "I've only the one, and you've had it: {claim}.", "You had it from me already. They say {claim}."],
+    "retell_doc": "retell: the same teller again. retell_other: somebody else, of a rumour the player holds already (it is on the map, so the way is not said again).",
+    "retell_other": [
+      "They'll have told you that {claim}. I heard it too.",
+      "You'll know already that {claim}.",
+      "It's going round that {claim}. I've nothing to add to it.",
+      "Somebody told my sister that {claim}, and now we're all telling each other.",
+      "The same as everybody, I expect: {claim}.",
+      "I hear that {claim}. You look as if you'd heard.",
+      "All anyone talks of today is that {claim}.",
+      "I had it from three people that {claim}, and they'd had it from each other.",
+      "If you're asking whether {claim}, I couldn't swear to it.",
+      "They all say {claim}, and not one of them has been to look.",
+      "My neighbour says {claim}. My neighbour has never been further than the ford.",
+      "Nothing you haven't had from the others: {claim}.",
+      "Yes, {claim}, or so they say. When you've seen it, come and tell me if it's so.",
+      "I heard at the well that {claim}. I heard it again on the way home.",
+      "Have they told you that {claim}? They told me twice.",
+      "It's only the old one going about: {claim}."
+    ],
     "none": "Nothing new on the roads that I'd swear to."
   },
   "talk": {

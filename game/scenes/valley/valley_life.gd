@@ -37,6 +37,7 @@ static func of(lv: Node) -> ValleyLife:
 
 ## One line per B2 part. Keep this list sorted by name.
 func register_all(_lv: Node) -> void:
+	add_provider("captive", ValleyCaptive.new())  # cloud X: held at the outlaws' camp after a lost fight (valley_captive.gd)
 	add_provider("companions", ValleyCompanionLife.new())  # B2 part 3: recruit, follow, opinions, camp, gear
 	add_provider("council_hall", TownCouncilHall.new())  # cloud CT, V91: the council's chamber under its hall (game/world/townlife/council_hall.gd)
 	add_provider("entering", PlaceTroubles.new())  # cloud Y (G128): what is wrong in a town, found on coming into it (game/world/wild/entering)
@@ -46,6 +47,8 @@ func register_all(_lv: Node) -> void:
 	add_provider("hunting", ValleyHuntingLaw.new())  # cloud WE: the kept hunting, its forester, licence and post (scenes/valley/we)
 	add_provider("homestead", ValleyHouseInside.Keys.new())  # lane N V118: inside the player's own house (n/valley_house_inside.gd)
 	add_provider("law", ValleyLawLife.new())  # cloud X B2 part 5: lock-up, assize, fence (valley_law_life.gd)
+	add_provider("lives", ValleyLivesLife.new())  # cloud X lives: the graveside, the cradle, what the town has to tell of both
+	add_provider("night", ValleyNightLife.new())  # cloud X night: the curfew, the watch, somebody in the dark (valley_night_life.gd)
 	add_provider("magic", ValleyMagicLife.new())  # cloud SK: where magic is learned and spells are written (game/scenes/valley/sk/valley_magic_life.gd)
 	add_provider("onward", ValleyOnward.new())  # cloud Y: short threads for days two to four (game/world/onward)
 	add_provider("matters", ValleyMatters.new())  # cloud MQ: the town's quarrel, heard, joined, decided (game/world/matters)
@@ -57,6 +60,8 @@ func register_all(_lv: Node) -> void:
 	add_provider("rumours", ValleyRumours.new())  # cloud U parts 4/5: rumours that lead somewhere, signposts, the map's knowledge (game/world/rumours)
 	add_provider("skill_book", ValleySkillBookLife.new())  # cloud SK: skill trees, learning by doing, choices by the fire (game/scenes/valley/sk)
 	add_provider("skills", ValleySkillsLife.new())  # B2 skills: felt perks, skill toasts, forge trade, the drill-master
+	add_provider("stealth", ValleyStealth.new())  # cloud X stealth: seen or not, and the eye on the HUD (x/valley_stealth.gd)
+	add_provider("thief", ValleyThiefLife.new())  # cloud X stealth: a purse lifted, a locked chest (x/valley_thief_life.gd)
 	add_provider("townlife", TownLife.new())  # cloud CT: the businesses inside a town's buildings (game/world/townlife/)
 	add_provider("stories", ValleyStories.new())  # cloud MQ: the great stories, cast from the living world (game/world/stories/)
 	add_provider("villains", ValleyVillains.new())  # cloud Y part 2: villains with a life (game/world/wild/villains/)

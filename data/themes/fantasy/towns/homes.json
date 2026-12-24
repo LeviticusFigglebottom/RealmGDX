@@ -1,7 +1,7 @@
 {
  "format": "realm-homes",
  "schema_version": 1,
- "doc": "Who lives behind the doors of the walked town: what each named house is furnished as (game/world/grammar/home_dwellers.gd, CottageInterior). `role` is the trade the house shows first, `also` the others under the same roof, `nature` the habits a visitor can read from the things in it, `household` the sleepers asked for (the plan beds as many as it has room for). A row with a `trade` is the house of that town trade (town_life.json valley.places), its keeper at work in it and nobody's home: it is left out of the comparison with the residents. The outside of a house never follows this file. A test holds it against data/ai/belorgard_residents.json through `trades` and `natures`.",
+ "doc": "Who lives behind the doors of the walked town: what each named house is furnished as (game/world/grammar/home_dwellers.gd, CottageInterior). `role` is the trade the house shows first, `also` the others under the same roof, `nature` the habits a visitor can read from the things in it, `household` the sleepers asked for (the plan beds as many as it has room for). A row with a `trade` is the house of that town trade (town_life.json valley.places), its keeper at work in it and nobody's home: it is left out of the comparison with the residents. A row with `own` is a house the player may come to own (data/progression/valley_homes.json): only the bed, the chest, the hearth and the pegs stand in it, and he furnishes the floor himself (game/scenes/valley/valley_house_room.gd). The outside of a house never follows this file. A test holds it against data/ai/belorgard_residents.json through `trades` and `natures`.",
  "homes": {
   "cottage_n": {"wealth": "wealthy", "role": "merchant", "also": ["smith"], "household": 4, "nature": ["bookish"]},
   "cottage_s": {"wealth": "wealthy", "role": "merchant", "also": ["baker"], "household": 3, "nature": ["collector"]},
@@ -12,7 +12,10 @@
   "cottage_back_nw": {"trade": "temple", "wealth": "common"},
   "cottage_back_ne": {"trade": "guard_tower", "wealth": "common"},
   "farmstead_barn": {"trade": "stable", "wealth": "common"},
-  "smithy": {"trade": "smith"}
+  "smithy": {"trade": "smith"},
+  "cottage_e": {"own": true, "wealth": "common", "household": 2},
+  "cottage_back_se": {"own": true, "wealth": "common", "household": 2},
+  "cottage_back_sw": {"own": true, "wealth": "common", "household": 2}
  },
  "trades": {
   "doc": "Which residents (their role or variant) a house trade stands for.",

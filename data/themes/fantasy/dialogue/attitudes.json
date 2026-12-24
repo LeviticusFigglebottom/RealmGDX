@@ -7,15 +7,57 @@
     "attitude.charm.ok": [
       "Oh, go on. You're sweet.", {"t": "Ha! Flatterer. I like you.", "tags": ["merry"]}, {"t": "Well. That's... kind. Nobody says kind things.", "tags": ["nervous", "warm"]},
       {"t": "You've a silver tongue. Mind nobody cuts it out.", "tags": ["dark", "whimsy"]}, {"t": "Very well, you've charmed me. Don't make a habit of it.", "tags": ["formal"]},
-      {"t": "Aren't you lovely. Sit down, I'll tell you everything.", "tags": ["gossip", "warm"]}
+      {"t": "Aren't you lovely. Sit down, I'll tell you everything.", "tags": ["gossip", "warm"]},
+      {"t": "I know what you're doing. Carry on, it's nice.", "tags": ["sly"]},
+      {"t": "You've cheered me up, and I'd set my mind against it today.", "tags": ["gloomy"]},
+      {"t": "Well, now. I'll be repeating that at supper.", "tags": ["gossip"]},
+      {"t": "It's a long while since anybody noticed. Thank you.", "tags": ["humble"]},
+      {"t": "You say that to everyone. Say it again, though.", "tags": ["merry"]},
+      {"t": "I'm too old for that, and I'm glad you didn't mind.", "w": 3, "when": ["speaker.age_band == elder"], "tags": ["warm"]},
+      {"t": "Flattery's cheap, but I've a shelf free for it.", "w": 3, "when": ["speaker.role == role.merchant"]},
+      {"t": "You're a pleasant sort. We don't get many at the gate.", "w": 3, "when": ["speaker.role == role.guard"]},
+      {"t": "That was kindly said. I'll not ask if it was true.", "tags": ["honest"]},
+      {"t": "Nobody talks to the smith except about iron. This makes a change.", "w": 3, "when": ["speaker.job == smith"]},
+      {"t": "I shall write that down. In the margin, where nobody looks.", "w": 3, "when": ["speaker.job == clerk"]},
+      {"t": "Vanity's a sin. Give me a moment to enjoy it first.", "w": 3, "when": ["speaker.role == role.priest"], "tags": ["pious"]},
+      {"t": "You've manners. I can always find a minute for manners.", "tags": ["formal"]},
+      {"t": "I was having a poor sort of day until just now.", "tags": ["honest"]},
+      {"t": "You're nice. Do you want to see my stone?", "w": 12, "when": ["speaker.age_band == child"]},
+      {"t": "Go on with you. I've gone red, haven't I?", "tags": ["nervous"]},
+      {"t": "That's done me more good than supper.", "tags": ["content"]},
+      {"t": "I could get used to that, and I'd better not.", "tags": ["calm"]},
+      {"t": "You're not like the other big ones.", "w": 12, "when": ["speaker.age_band == child"]},
+      {"t": "I'll tell my mother you said that. She'll want to know what you're after.", "w": 12, "when": ["speaker.age_band == child"]},
+      {"t": "Say some more. I haven't got to be home yet.", "w": 12, "when": ["speaker.age_band == child"]}
     ],
     "attitude.charm.fail": [
       "Save it.", {"t": "Pretty words. Empty, though.", "tags": ["cold"]}, {"t": "Er. Thank you? Please stop.", "tags": ["nervous"]}, {"t": "I've been sweet-talked by better.", "tags": ["sneer"]},
-      {"t": "Flattery won't fill my pot.", "tags": ["folksy", "greedy"]}
+      {"t": "Flattery won't fill my pot.", "tags": ["folksy", "greedy"]},
+      {"t": "That's a fine sentence. Who was it for?", "tags": ["sneer"]},
+      {"t": "I've work to do, and that wasn't any of it.", "tags": ["curt"]},
+      {"t": "Somebody said that to my sister once. We never got the cow back.", "tags": ["whimsy"]},
+      {"t": "Leave it. I'm easier to talk to without the sugar.", "tags": ["honest"]},
+      {"t": "I've been in trade too long to be paid in compliments.", "w": 3, "when": ["speaker.role == role.merchant"]},
+      {"t": "They try that on the gate as well.", "w": 3, "when": ["speaker.role == role.guard"]},
+      {"t": "You were doing nicely until you smiled.", "tags": ["sly"]},
+      {"t": "I'm tired. Try me when I'm not.", "tags": ["weary"]},
+      {"t": "If you want something, ask for it. It's quicker for both of us.", "tags": ["calm"]},
+      {"t": "It doesn't suit you, that voice.", "tags": ["cold"]},
+      {"t": "You talk like my uncle when he's lost something of ours.", "w": 12, "when": ["speaker.age_band == child"]},
+      {"t": "The gods hear that sort of thing too, you know. I only sigh at it.", "w": 3, "when": ["speaker.role == role.priest"], "tags": ["pious"]},
+      {"t": "That's what people say when they want you to go to bed.", "w": 12, "when": ["speaker.age_band == child"]},
+      {"t": "You've got your nice voice on.", "w": 12, "when": ["speaker.age_band == child"]},
+      {"t": "I'm not a baby, you know.", "w": 12, "when": ["speaker.age_band == child"]}
     ],
     "attitude.charm.seen_through": [
       "I know when I'm being buttered, and I'm not a crust.", {"t": "You don't mean a word of that. Speak plain or not at all.", "tags": ["honest"]},
-      {"t": "Honey on a knife. I see the knife.", "tags": ["calm", "dark"]}
+      {"t": "Honey on a knife. I see the knife.", "tags": ["calm", "dark"]},
+      {"t": "You looked at my purse in the middle of that.", "tags": ["honest"]},
+      {"t": "I'd have liked it better if you'd meant it, and you'd have liked it better too.", "tags": ["calm"]},
+      {"t": "I've heard it done well. That wasn't it.", "tags": ["sneer"]},
+      {"t": "No. What do you really want?", "tags": ["curt"]},
+      {"t": "I tell people the truth, and I like to be paid in the same money.", "tags": ["honest"]},
+      {"t": "Save that for somebody with a mirror.", "tags": ["folksy"]}
     ],
     "attitude.charm.mocked": [
       "Ha! Did you hear that? This one thinks they're charming!", {"t": "Oh, that's precious. Say it again, louder, so everyone can laugh.", "tags": ["cruel", "sneer"]}
@@ -40,11 +82,19 @@
 
     "attitude.bribe.taken": [
       "I didn't see anything. I don't see much of anything, these days.", {"t": "Pleasure doing business. What business? Exactly.", "tags": ["sly"]},
-      {"t": "My eyes are terrible. Always have been. Since just now.", "tags": ["whimsy", "greedy"]}, {"t": "...Fine. Quickly. Before I change my mind.", "tags": ["nervous"]}
+      {"t": "My eyes are terrible. Always have been. Since just now.", "tags": ["whimsy", "greedy"]}, {"t": "...Fine. Quickly. Before I change my mind.", "tags": ["nervous"]},
+      {"t": "You've dropped this. Oh, it's mine? So it is.", "tags": ["sly"]},
+      {"t": "I'll buy the children something. That makes it better.", "tags": ["nervous"]},
+      {"t": "We never spoke. I liked it, though.", "tags": ["merry"]},
+      {"t": "Put it under the cloth, and look at the weather while you do.", "tags": ["calm"]}
     ],
     "attitude.bribe.refused": [
       "Put that away.", {"t": "Not enough. Not nearly.", "tags": ["greedy"]}, {"t": "Coin can't buy everything. It can buy most things, but not this.", "tags": ["calm"]},
-      {"t": "I'll pretend you dropped that.", "tags": ["warm"]}
+      {"t": "I'll pretend you dropped that.", "tags": ["warm"]},
+      {"t": "Buy yourself supper with it. You'll feel better.", "tags": ["warm"]},
+      {"t": "I've to live here after you've gone.", "tags": ["honest"]},
+      {"t": "My sergeant counts my pockets as well as his own.", "w": 3, "when": ["speaker.role == role.guard"]},
+      {"t": "No. And not because it's too little.", "tags": ["curt"]}
     ],
     "attitude.bribe.insulted": [
       "You think I can be bought? I'll be telling the reeve about this.", {"t": "How dare you. HOW dare you.", "tags": ["hot", "honest"]},

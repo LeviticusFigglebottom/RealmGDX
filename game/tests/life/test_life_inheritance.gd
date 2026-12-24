@@ -2,11 +2,15 @@ extends "res://tests/life/test_life_bond.gd"
 ## Cloud X, docs/cloud/x/LIFE_GAPS.md plan 3: a loyal companion who falls leaves you their house. From New Journey, by
 ## player commands (walk by LifeJourney's steps, E, the cards' buttons, the wait key, quick save and quick load).
 ##   HE0  New Journey boots; Alden's Cottage stands on the deed roll as his, at its own door
-##   HE1  while he lives its door says whose it is: E gives no card, and no money buys it
+##   HE1  while he lives its door says whose it is and is on the latch: E is a knock, and no money buys it
+##   HE1b by day he goes in and it is no deed; by night, with Alden asleep there (and not at the Flagon), it is a Trespass,
+##        once a night; planted: with him travelling with the player (HE4b) the same step is none
 ##   HE2  Alden earned and asked (approval 25), killed: he left no will, the player is told, the door sells the house
 ##   HE3  planted fault: the loyalty is not asked: the same death at 25 leaves a will, so HE2's question is red
 ##   HE4  gifts on two days make him loyal
 ##   HE5  planted fault: the call out of _member_fell is gone: he is dead and the door still says he lives there
+##   HE5b planted fault: the will told in the same breath as the death stands above it: HE6b is red
+##   HE6b the death is told first and read, then the will; the journal has them in that order
 ##   HE6  at the crag, in the fight with its men, loyal Alden is killed: the player is told what he left and where, once,
 ##        and it stands in the journal
 ##   HE7  the door: the will's card with the town's tenth; too poor, the sum is said and the house waits
@@ -25,7 +29,7 @@ extends "res://tests/life/test_life_bond.gd"
 ##
 ## Run: godot --headless --path game --script res://tests/life/test_life_inheritance.gd
 
-const SITE := "cottage_back_ne"
+const SITE := "cottage_back_sw"
 const CID := "comp_alden"
 
 
@@ -113,6 +117,29 @@ func _kill_alden() -> bool:
 	return String((_cp().get_departed(v.local_slot).get(CID, {}) as Dictionary).get("status", "")) == "dead"
 
 
+## What is told of the estate: it waits until the death has been read.
+func _told() -> String:
+	for _i in 900:
+		if _door_life().last_text.contains("Alden's Cottage") and _door_life().last_text.contains("left"):
+			break
+		await process_frame
+	return _door_life().last_text
+
+
+## Reads the feedback line: the estate stands in it alone, not above the death.
+func _estate_alone() -> bool:
+	var shown: String = v.hud._status_toast_lbl.text
+	return shown.contains("Alden's Cottage") and not shown.contains("is dead") and not shown.contains("has fallen")
+
+
+func _journal_at(part: String) -> int:
+	var js: Array = v.session.surfaces.player_state(v.local_slot).get("journal", [])
+	for i in js.size():
+		if (String(js[i].get("title", "")) + " " + String(js[i].get("body", ""))).contains(part):
+			return i
+	return -1
+
+
 func _written() -> String:
 	var bodies := (v.session.surfaces.player_state(v.local_slot).get("journal", []) as Array).map(func(e: Dictionary) -> String: return String(e["body"]))
 	return "\n".join(PackedStringArray(bodies))
@@ -142,11 +169,14 @@ func _run() -> void:
 	await _go_door()
 	var said := LJ.prompt(v)
 	await _use()
+	var ids := LJ.card_ids(v)
+	await _card("home_leave")
 	var raw := _homes().buy(slot, _bid())
-	_gate("HE1", said.contains("Ser Alden of Oakhaven lives here") and LJ.card_ids(v).is_empty() and _door_life().last_text.contains("the house of Ser Alden")
+	_gate("HE1", said.contains("Ser Alden of Oakhaven lives here") and ids == PackedStringArray(["home_visit", "home_leave"]) and not _door_life().room.is_shut(SITE)
 		and String(raw.get("error", "")) == "not_for_sale" and _homes().purse_of(slot) == 900,
-		"while he lives the door says whose it is and nobody can buy it", said + " | " + _door_life().last_text)
+		"while he lives the door says whose it is, is on the latch by day, and nobody can buy it", said + " | " + str(ids))
 	_credit(60)
+	await _latch()
 
 	var got := await _town("give") and await _town("join")
 	var a25 := _approval()
@@ -155,7 +185,7 @@ func _run() -> void:
 	await _go_door()
 	said = LJ.prompt(v)
 	await _use()
-	var told := _door_life().last_text
+	var told := await _told()
 	_gate("HE2", got and a25 == 25 and dead and said.contains("For sale: Alden's Cottage") and LJ.card_ids(v).has("home_buy")
 		and told.contains("left no will") and not _homes().claim(slot, _bid()).get("ok", true),
 		"killed at approval 25 he leaves no will: told, and the door sells the house", "approval=%d | %s | %s" % [a25, said, told])
@@ -182,12 +212,23 @@ func _run() -> void:
 	_gate("HE4", g2 and slept and g3 and _approval() >= CompanionParty.LOYAL_THRESHOLD, "gifts on two days make him loyal", "approval=%d" % _approval())
 
 	await _save()
+	for _i in 16:
+		if TownLife.hour_of(v) >= 22.0:
+			break
+		ValleyOrientation.pass_minutes(v, 60)            # code: the evening
+		await _frames(90)
+	var none := await _visit()
+	_gate("HE4b", HomeVisits.is_night(TownLife.hour_of(v)) and none == 0, "planted: with him travelling with the player nobody sleeps there: no Trespass", "%d at %.1f h" % [none, TownLife.hour_of(v)])
+	await _load()
 	var wb := ValleyWarBand.of(v)
 	var fn := wb.estate_fn
 	wb.estate_fn = Callable()
 	dead = await _kill_alden()
 	await _go_door()
 	said = LJ.prompt(v)
+	v.hud.show_toast(life._line("fallen_toast") % "Ser Alden of Oakhaven")
+	v.hud.show_toast(ValleyHomes.word("told_will", {"holder": "Ser Alden of Oakhaven", "label": "Alden's Cottage", "where": "there"}))
+	_gate("HE5b", not _estate_alone(), "planted fault caught: told in one breath, the will stands above the death", v.hud._status_toast_lbl.text.replace("\n", " / "))
 	_gate("HE5", dead and said.contains("lives here"), "planted fault caught: without the call a dead man still lives there", said)
 	ValleyWarBand.of(v).estate_fn = fn
 	await _load()
@@ -196,6 +237,44 @@ func _run() -> void:
 	await _at_the_crag()
 	await _claim_and_live()
 	await _end(j, base)
+
+
+## The Trespasses against Alden alone: the test's straight walk to his house goes through other people's homes, whose
+## sleepers wake too.
+func _trespasses() -> int:
+	var pid := v.session.deeds.person_by_key("holder:" + CID)
+	return v.session.deeds.log.filter(func(d: Dictionary) -> bool: return pid != 0 and String(d.get("kind", "")) == "Trespass" and int(d.get("victim", 0)) == pid).size()
+
+
+## In by the door's card and out by the doorway; how many deeds it made.
+func _visit() -> int:
+	await _go_door()
+	await _frames(40)
+	var n := _trespasses()
+	await _use()
+	await _card("home_visit")
+	await _frames(60)
+	var inside := LJ._in_house(v, _homes().house(SITE))
+	await _frames(60)
+	await LJ.out_of_house(self, v, _homes().house(SITE))
+	return _trespasses() - n if inside else -1
+
+
+func _latch() -> void:
+	await _save()
+	var hour := TownLife.hour_of(v)
+	var by_day := await _visit() if not HomeVisits.is_night(hour) else -2
+	for _i in 16:
+		if TownLife.hour_of(v) >= 22.0:
+			break
+		ValleyOrientation.pass_minutes(v, 60)            # code: the evening
+		await _frames(90)
+	var gone := life.candidate_body(CID) == null
+	var by_night := await _visit()
+	var second := await _visit()
+	_gate("HE1b", by_day == 0 and gone and by_night == 1 and second == 0, "by day the house may be entered; by night on Alden asleep it is a Trespass, once", 
+		"%.1f h: %d; at night, gone from the Flagon %s: %d then %d | %s" % [hour, by_day, gone, by_night, second, _door_life().last_text])
+	await _load()
 
 
 func _at_the_crag() -> void:
@@ -218,11 +297,17 @@ func _at_the_crag() -> void:
 	door.last_text = ""
 	var before := _written()
 	var dead := await _kill_alden()
-	var told := door.last_text
+	var at_once := door.last_text
+	var told := await _told()
+	var alone := _estate_alone()
+	var at_death := _journal_at("left your war band")
+	var at_will := _journal_at("left you a house")
+	_gate("HE6b", at_once == "" and alone and at_death >= 0 and at_death < at_will, "the death is told first, then the will; the journal has them in that order too",
+		"at once '%s', alone %s, journal %d < %d" % [at_once, alone, at_death, at_will])
 	door.last_text = ""
 	await _frames(60)
 	var again := door.last_text
-	_gate("HE6", fought and at >= 0.0 and at < 30.0 and dead and told.contains("left you a house: Alden's Cottage") and told.contains("north-east")
+	_gate("HE6", fought and at >= 0.0 and at < 30.0 and dead and told.contains("left you a house: Alden's Cottage") and told.contains("south-west")
 		and door.last_text == "" and not before.contains("left you a house: Alden's Cottage") and _written().contains("left you a house: Alden's Cottage"),
 		"loyal Alden falls at the crag: the player is told what he left and where, once; it is in the journal",
 		"fought=%s %.1f m from the camp | %s | again '%s' | written before %s, after %s, feed bound %s" % [fought, at, told, again,
@@ -266,19 +351,17 @@ func _claim_and_live() -> void:
 			Input.parse_input_event(LJ.action_event(&"rest_wait", down))
 			await _frames(2)
 		await _card("wait_dusk" if LJ.card_ids(v).has("wait_dusk") else "wait_hour")
-	await _go_door()
-	await _use()
+	await LJ.at_home(self, v, _homes().house(SITE), "in")
 	var t0 := int(v.session.chronicle.get_tick())
-	await _card("home_rest")
+	await LJ.at_home(self, v, _homes().house(SITE), "bed")
+	await _frames(2)
 	var t1 := int(v.session.chronicle.get_tick())
 	_gate("HE9", t1 > t0 and posmod(t1, 1440) == ValleyOrientation.WAKE_HOUR * 60 and bool(_door_life().last_result.get("ok", false)),
 		"the player sleeps there to first light", "+%d min" % (t1 - t0))
 
-	await _use()
-	await _card("home_chest")
+	await LJ.at_home(self, v, _homes().house(SITE), "chest")
 	await _card("chest_put_money")
 	await _card("chest_back")
-	await _card("home_leave")
 	await _save()
 	_credit(0)
 	_door_life().last_text = ""

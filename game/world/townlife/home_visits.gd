@@ -120,12 +120,17 @@ func homes(lv: Node) -> Dictionary:
 			if trade_of(id) != "":
 				continue       # a trade without a room (its site has none in this world)
 			return {}          # the house is not raised yet: asked again
-		h["centre"] = st["pos"]
-		h["half"] = (st["half"] as Vector2) if (int(st["rot"]) & 1) == 0 or (st["half"] as Vector2).x < (st["half"] as Vector2).y else Vector2((st["half"] as Vector2).y, (st["half"] as Vector2).x)
+		footprint(h, st)
 		out[id] = h
 	_homes = out
 	_homes_of = w.get_instance_id()
 	return _homes
+
+
+## Where the house stands, by its site in the plan: `centre` and `half`, turned as it is.
+static func footprint(h: Dictionary, st: Dictionary) -> void:
+	h["centre"] = st["pos"]
+	h["half"] = (st["half"] as Vector2) if (int(st["rot"]) & 1) == 0 or (st["half"] as Vector2).x < (st["half"] as Vector2).y else Vector2((st["half"] as Vector2).y, (st["half"] as Vector2).x)
 
 
 func _residents(lv: Node) -> ValleyResidents:
@@ -188,21 +193,27 @@ func vars_of(lv: Node, site: String) -> Dictionary:
 func inside_of(lv: Node, p: Vector3) -> String:
 	var hs := homes(lv)
 	for site: String in hs.keys():
-		var h: Dictionary = hs[site]
-		var d := p - (h["door"] as Vector3)
-		if d.y < -FLOOR_H_M * 2.0:
+		if p.y - (hs[site]["door"] as Vector3).y < -FLOOR_H_M * 2.0:
 			continue               # under the house, not in it (the council's chamber)
-		var c: Vector2 = h["centre"]
-		var half: Vector2 = h["half"]
-		if absf(p.x - c.x) > half.x + ANNEX_M * 2.0 or absf(p.z - c.y) > half.y + ANNEX_M * 2.0:
-			continue
-		if d.dot(h["out"] as Vector3) < -0.2 and absf(p.x - c.x) < half.x + 1.0 and absf(p.z - c.y) < half.y + 1.0:
+		if within(hs[site], p):
 			return site
-		for lk: Dictionary in h["looks"]:
-			var lp: Vector3 = lk["pos"]
-			if Vector2(lp.x - p.x, lp.z - p.z).length() < 1.0 and absf(lp.y - p.y) < FLOOR_H_M:
-				return site
 	return ""
+
+
+## `p` stands within the walls of the house `h` ({door, out, looks, centre, half}).
+static func within(h: Dictionary, p: Vector3) -> bool:
+	var d := p - (h["door"] as Vector3)
+	var c: Vector2 = h["centre"]
+	var half: Vector2 = h["half"]
+	if absf(p.x - c.x) > half.x + ANNEX_M * 2.0 or absf(p.z - c.y) > half.y + ANNEX_M * 2.0:
+		return false
+	if d.dot(h["out"] as Vector3) < -0.2 and absf(p.x - c.x) < half.x + 1.0 and absf(p.z - c.y) < half.y + 1.0:
+		return true
+	for lk: Dictionary in h["looks"]:
+		var lp: Vector3 = lk["pos"]
+		if Vector2(lp.x - p.x, lp.z - p.z).length() < 1.0 and absf(lp.y - p.y) < FLOOR_H_M:
+			return true
+	return false
 
 
 # ------------------------------------------------------------------ ValleyLife provider
@@ -375,10 +386,10 @@ func choose(lv: Node, id: String) -> void:
 func step(lv: Node, site: String, inward: bool) -> void:
 	var h: Dictionary = homes(lv).get(site, {}) as Dictionary
 	if not h.is_empty():
-		_set_down(lv, h["door"], h["out"], inward)
+		set_down(lv, h["door"], h["out"], inward)
 
 
-func _set_down(lv: Node, door: Vector3, out: Vector3, inward: bool) -> void:
+static func set_down(lv: Node, door: Vector3, out: Vector3, inward: bool) -> void:
 	var w := lv.get(&"world") as ValleyWorld
 	var pc := lv.get(&"player_actor") as RigActor
 	if w == null or pc == null:
@@ -517,7 +528,7 @@ func knock_town(lv: Node, bid: String) -> Dictionary:
 
 func _step_town(lv: Node, h: Dictionary, inward: bool) -> void:
 	if not h.is_empty():
-		_set_down(lv, (h["door"] as Dictionary)["door"], (h["door"] as Dictionary)["out_dir"], inward)
+		set_down(lv, (h["door"] as Dictionary)["door"], (h["door"] as Dictionary)["out_dir"], inward)
 
 
 ## Two things its record knows of the house: how well off it is, and how many it holds.
@@ -579,24 +590,31 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	var site := inside_of(lv, pc.global_position)
 	if site == "" or home_state(lv, site) != "asleep":
 		return
+	for who: Dictionary in household(lv, site):
+		if bool(who["asleep"]):
+			var deeds := (lv.get(&"session") as Object).get(&"deeds") as ValleyDeeds
+			wake(lv, site, word("woken", vars_of(lv, site)), String(who["key"]), int(deeds.ensure().person_by_key(StringName(String(who["key"])))) if deeds != null else 0)
+			return
+
+
+## A sleeper of `site` finds the player in the house: said, and a Trespass against them, once a night in each house.
+func wake(lv: Node, site: String, said: String, key: String, pid: int) -> bool:
 	var p := TownLifeLog.of(lv.get(&"session")).part(int(lv.get(&"local_slot")), PART)
 	if not p.has("woken"):
 		p["woken"] = {}
 	var night := floori((TownLife.now_min(lv) - 720.0) / 1440.0)      # a night runs from noon to noon
 	if int((p["woken"] as Dictionary).get(site, -1)) == night:
-		return
+		return false
 	(p["woken"] as Dictionary)[site] = night
-	_say(lv, word("woken", vars_of(lv, site)))
+	_say(lv, said)
 	var deeds := (lv.get(&"session") as Object).get(&"deeds") as ValleyDeeds
-	if deeds == null:
-		return
-	for who: Dictionary in household(lv, site):
-		if bool(who["asleep"]):
-			var pid := int(deeds.ensure().person_by_key(StringName(String(who["key"]))))
-			deeds.record(int(lv.get(&"local_slot")), &"Trespass", {"victim_key": String(who["key"]), "pos": pc.global_position,
-				"observers": [{"id": pid, "key": String(who["key"]), "pos": pc.global_position + Vector3(0.0, 1.2, 0.0), "facing": Vector3.FORWARD,
-					"awake": true, "activity": "asleep", "phase": "at"}] if pid != 0 else []})
-			return
+	var pc := lv.get(&"player_actor") as Node3D
+	if deeds == null or pc == null:
+		return false
+	deeds.record(int(lv.get(&"local_slot")), &"Trespass", {"victim_key": key, "pos": pc.global_position,
+		"observers": [{"id": pid, "key": key, "pos": pc.global_position + Vector3(0.0, 1.2, 0.0), "facing": Vector3.FORWARD,
+			"awake": true, "activity": "asleep", "phase": "at"}] if pid != 0 else []})
+	return true
 
 
 func _say(lv: Node, text: String) -> void:

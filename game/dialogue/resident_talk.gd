@@ -381,7 +381,7 @@ func _own_tic(resp: Dictionary) -> void:
 		var rig := _speaker_rig(npc)
 		var own := ""
 		for i in 8:                      # one whose gesture this body can do now, sitting or with a hoe in the hand
-			own = svc.get(&"grammar").call(&"realise", "quirk.tic", c, seed + i * 7919, {"transforms": false, "conditioned_only": true})
+			own = svc.get(&"grammar").call(&"realise", "quirk.tic", c, seed + i * 7919, {"transforms": false, "conditioned_only": true, "memory": svc.call(&"memory", pid)})
 			if SaidGestures.can(rig, own):
 				break
 		if not SaidGestures.can(rig, own):       # what he says of it himself

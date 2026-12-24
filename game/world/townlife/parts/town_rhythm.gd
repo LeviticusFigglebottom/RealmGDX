@@ -69,7 +69,8 @@ static func _clock() -> Dictionary:
 ## feast_name, rest_day, curfew (bool), curfew_from (hour or -1), hours {kind: {open, close[, shut]}} (only the kinds
 ## the rhythm changes; TownModel.hours_of lays them over a kind's crisis hours), bell (rung this hour or ""), bells
 ## [{id, hour, words}], watch {shift, words, posts, kinds, change}, season, day_of_year, culture}.
-static func day_of(seed: int, town: Dictionary, day: int, hour: float, crises: Array = [], year_shift := 0) -> Dictionary:
+## `curfew_on` (bool): whether a curfew stands, where somebody proclaims it (the walked town: ValleyNight); null: the crises say.
+static func day_of(seed: int, town: Dictionary, day: int, hour: float, crises: Array = [], year_shift := 0, curfew_on: Variant = null) -> Dictionary:
 	var d := doc()
 	var cid := String(town.get("culture", ""))
 	if cid == "" or _culture(cid).is_empty():
@@ -103,6 +104,8 @@ static func day_of(seed: int, town: Dictionary, day: int, hour: float, crises: A
 	for c: Variant in crises:
 		if c in (cf.get("crises", []) as Array):
 			curfew = true
+	if curfew_on is bool:
+		curfew = curfew_on
 	var cf_from := int(cf.get("from", 21)) if curfew else -1
 	var cf_until := int(cf.get("until", 6))
 
@@ -330,10 +333,11 @@ func rhythm_at(tl: Object, lv: Node, sid: String) -> Dictionary:
 	var crises: Array = tl.call(&"crises_at", lv, sid) as Array
 	var s: Object = lv.get(&"session")
 	var seed := TownLife._seed(s)
+	var cf: Variant = ValleyNight.stands(s) if sid == TownLife.VALLEY_SID else null      # cloud X night: the one curfew, proclaimed with its end
 	var tf := TownFeast.at(s, day) if sid == TownLife.VALLEY_SID and s != null else {}
 	var kept := String(tf.get("kept", "")) if String(tf.get("near", "")) == "today" else ""
 	var ov: Dictionary = _JourneyKnobs.overrides_of(s) if s != null else {}
-	var key := "%d:%s:%d:%d:%s:%s:%s:%s" % [seed, sid, day, int(floor(hour)), ",".join(PackedStringArray(crises)), kept, ov.get(HOLIDAYS), ov.get(OBSERVANCES)]
+	var key := "%d:%s:%d:%d:%s:%s:%s:%s:%s" % [seed, sid, day, int(floor(hour)), ",".join(PackedStringArray(crises)), kept, ov.get(HOLIDAYS), ov.get(OBSERVANCES), str(cf)]
 	if key == _cache_key:
 		return _cache
 	if String(town.get("culture", "")) == "" and s != null and s.has_method(&"settlement_culture"):
@@ -343,7 +347,7 @@ func rhythm_at(tl: Object, lv: Node, sid: String) -> Dictionary:
 	if kept != "":
 		town = town.duplicate()
 		town["feast_kept"] = kept
-	_cache = day_of(seed, town, day, hour, crises, year_shift(s))
+	_cache = day_of(seed, town, day, hour, crises, year_shift(s), cf)
 	_cache["feast_kept"] = kept if String(_cache.get("feast_from", "")) == "holiday" else ""
 	_cache_key = key
 	return _cache
@@ -371,7 +375,7 @@ func tick(tl: Object, lv: Node, _dt: float) -> void:
 	if String(town.get("culture", "")) == "" and s != null and s.has_method(&"settlement_culture"):
 		town = town.duplicate()
 		town["culture"] = String(s.call(&"settlement_culture"))
-	var ring := bells_crossed(seed, town, _last_min, now, crises, _rung)
+	var ring := bells_crossed(seed, town, _last_min, now, crises, _rung, ValleyNight.stands(s))
 	_last_min = now
 	var today := floori(now / 1440.0)
 	for k: String in _rung.keys():
@@ -408,11 +412,11 @@ static func eve_words(tl: Object, lv: Node) -> String:
 
 ## The bell to ring between minutes `from_min` (exclusive) and `to_min` (inclusive): the latest one crossed that is not
 ## in `rung` ("day:id"); marks every crossed bell rung. {} when none.
-static func bells_crossed(seed: int, town: Dictionary, from_min: float, to_min: float, crises: Array, rung: Dictionary) -> Dictionary:
+static func bells_crossed(seed: int, town: Dictionary, from_min: float, to_min: float, crises: Array, rung: Dictionary, curfew_on: Variant = null) -> Dictionary:
 	var out: Dictionary = {}
 	var d0 := maxi(floori(from_min / 1440.0), floori(to_min / 1440.0) - 1)
 	for d in range(d0, floori(to_min / 1440.0) + 1):
-		var r := day_of(seed, town, d, 0.0, crises)
+		var r := day_of(seed, town, d, 0.0, crises, 0, curfew_on)
 		for b: Dictionary in (r["bells"] as Array):
 			var m := float(d) * 1440.0 + float(int(b["hour"])) * 60.0
 			var k := "%d:%s" % [d, String(b["id"])]

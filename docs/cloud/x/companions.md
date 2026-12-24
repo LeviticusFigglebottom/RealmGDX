@@ -160,3 +160,10 @@ player's acts before LC2 and checks the earned terms survive quick save and load
    with its reason under it. E on Maren: "Take Sister Maren on" is first and open. Then E on Maren as a follower: Talk is
    greyed ("Sister Maren has seen nothing of how you go about things yet ...").
 9. **The drill ring:** take one lesson from the drill-master, then E on Bram: "Take Bram Ironheel on" is first and open.
+
+## A friend can fall for good (QA audit 5: 44 blows, five times down, never dead)
+Each fall since the morning (six o'clock) adds 15 to the overkill of the next blade, bolt or burn that takes a band member's last health
+(`data/combat/warband.json` `fight.fall_wear_overkill`; a cut kills at 30, at 15 to the head). So the third such fall of one day is always the last;
+clubs, fists and shoves still only knock down. At the second fall the player is told; the companion's card says how badly they are hurt; a
+night mends it. "Hold here" and "Fall back" keep them out of it. With `player.companion_death` off they are wounded, as before.
+Saved with the member (`falls`, `fall_day`, optional). Test: `test_life_companion_falls` (aimed light cuts), planted fault: no wear.

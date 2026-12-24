@@ -51,6 +51,8 @@ static func _fight_now(host: Object) -> StringName:
 	var ce := host.get(&"combat_encounters") as ValleyCombatEncounters
 	if ce != null and is_instance_valid(ce) and ce.bout_on():
 		return &"bout"
+	if host is LivingValley and ValleyCaptive.holds(host as Node):
+		return &""                              # tied to their post he fights nobody, and the rope is all there is to try (cloud X)
 	var a := host.get(&"player_actor") as Node3D
 	var pc := host.get(&"player_ctrl") as PlayerController
 	if a == null or not a.is_inside_tree() or pc == null or not is_instance_valid(pc) or pc.lock == null:
