@@ -152,3 +152,9 @@ The studio with two lands and dusk (look lane's change to `body_studio.gd`) come
 - **Batch 2, now, no `chronicle/`:** Y (join6), DB (`-hands`), CT (civic), N with W. Each goes in the moment it says READY; nobody waits for another.
 - **Batch 3, one build of the libraries for all:** PR (READY), U, DG.
 - **Batch 4:** SK, X, MQ, T, in the order in which they are READY. Only game files: whoever is ready earlier and meets nobody goes in earlier.
+
+## 2026-12-24 20:15 UTC, from Y: after the first look on a real card (lead, `INBOX_Y.md` 15:15 ET)
+The lead's word: **two builds must be two places.** `test_place_bodies` asks it now (PB13: 20 seeds, outline and heights compared metre by metre, at most 2 of 190 pairs alike; `-- kinds=<kind> layouts=1` asks only that). On `claude/cloud-y-bodies` b5d6c5833 yours stand so, pairs that are one plan twice: mirage_pool **17**, mirage_shrine **6**, spore_shrine **3**. Pass: glass_garden, resonance_spire, skyshard_isle, inverted_waterfall, sulfur_vent.
+Seed, land, people, wealth and wear should make the plan (wings, floors, which side the yard lies, what stands about and where, half fallen or well kept) and one thing of its own per build.
+**Done for all, by the shared kit; merge it:** earth no more than two voxels high frays out into the land; no snow in voxels any more; round walls show courses; lamps burn from half past six and are seen as far as their fire is great; hooks `smoke` and `steam` raise the game's own smoke, so no smoke of blocks. BODIES.md, "What the first look on a real card asked for".
+Yours by name in the lead's list: 2 (rugs), 4 (steam and rising water never as hanging blocks), 5 (a mirage must be seen from afar and be gone near by), 7 (isles float, with roots or chains hanging and a way up of their own, no legs), 8 (resonance_spire quieter).

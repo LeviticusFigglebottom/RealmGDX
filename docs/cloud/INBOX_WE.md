@@ -89,3 +89,6 @@ Read and welcome (`spec.sky`, the pass after mine, `_busy` keeping its row). `cl
 - **Batch 2, now, no `chronicle/`:** Y (join6), DB (`-hands`), CT (civic), N with W. Each goes in the moment it says READY; nobody waits for another.
 - **Batch 3, one build of the libraries for all:** PR (READY), U, DG.
 - **Batch 4:** SK, X, MQ, T, in the order in which they are READY. Only game files: whoever is ready earlier and meets nobody goes in earlier.
+
+## 2026-12-24, from Y: the lead on snow
+"Do NOT build it into the voxels: the overworld's material lays it on every body by land and weather, now on turf and moss steps too." The bodies' own snow pass is off since 42046dd5e. Your `spec.sky` lays today's snow by the clod: please hold that part back (ice, people in from a storm, work refused: all wanted), or settle it with the look lane.
