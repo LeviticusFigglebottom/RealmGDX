@@ -2890,6 +2890,12 @@ func _bow_straights(pos: Array[Vector2], chain: PackedInt32Array) -> void:
 				to = b
 		if from < 0:
 			return
+		var key := from * 65536 + to
+		while to > from + 3 and _at_bounds(pos[to]):       # a way out of the country keeps its end; what lies before it can bow
+			to -= 1
+		while from < to - 3 and _at_bounds(pos[from]):
+			from += 1
+		most = pos[from].distance_to(pos[to])
 		var along := pos[to] - pos[from]
 		var nrm := _unit(float(along.y), -float(along.x))
 		var side := 1.0 if _f01(RealmRng.STREAM_WG_ROADS, chain[0] + 7, 31, turn) < 0.5 else -1.0
@@ -2903,14 +2909,14 @@ func _bow_straights(pos: Array[Vector2], chain: PackedInt32Array) -> void:
 				var up := 4.0 * t * (1.0 - t)
 				var p := pos[i] + nrm * (bow * up * up * (3.0 - 2.0 * up))
 				next.append(p)
-				room = room and (i == from or i == to or _room_for_road(p, own))
+				room = room and (i == from or i == to or _room_for_road(p, own, pos[i]))
 			if room:
 				for q in next.size():
 					pos[from + q] = next[q]
 				done = true
 				break
 		if not done:
-			stuck[from * 65536 + to] = true
+			stuck[key] = true
 
 
 static func _strays(pos: Array[Vector2], a: int, b: int) -> float:
@@ -2921,20 +2927,30 @@ static func _strays(pos: Array[Vector2], a: int, b: int) -> float:
 	return far
 
 
-## Whether a highroad may be moved to run by `p`: dry, off the basin, the bounds and the towns, and no other road within two cells.
-func _room_for_road(p: Vector2, own: Dictionary) -> bool:
+func _at_bounds(p: Vector2) -> bool:
+	return maxf(absf(p.x), absf(p.y)) > half - 3.5 * cell
+
+
+## Whether a highroad may be moved to run by `p`: dry, off the basin, the bounds and the towns, and no nearer to the river
+## and to a road within two cells than where it runs now (`was`: by a junction the others are always near).
+func _room_for_road(p: Vector2, own: Dictionary, was := Vector2.INF) -> bool:
 	var ci := int(roundf((float(p.x) + half) / cell))
 	var cj := int(roundf((float(p.y) + half) / cell))
 	if ci < 3 or cj < 3 or ci >= n - 3 or cj >= n - 3:
 		return false
 	var o := cj * n + ci
-	if g_redge[o] < 45.0 or g_block[o] != 0 or g_pad[o] > 0.0 or maxf(absf(p.x), absf(p.y)) < basin_half + 30.0:
+	var dry := 45.0
+	if was.is_finite():                    # by a bridge the bank is near already: no nearer, that is all
+		dry = clampf(g_redge[int(roundf((float(was.y) + half) / cell)) * n + int(roundf((float(was.x) + half) / cell))], 30.0, 45.0)
+	if g_redge[o] < dry or g_block[o] != 0 or g_pad[o] > 0.0 or maxf(absf(p.x), absf(p.y)) < basin_half + 30.0:
 		return false
 	for dj in range(-2, 3):
 		for di in range(-2, 3):
 			var e := (cj + dj) * n + ci + di
 			if g_net[e] != 0 and not own.has(e):
-				return false
+				var q := Vector2(_gx(ci + di), _gx(cj + dj))
+				if not was.is_finite() or p.distance_squared_to(q) < was.distance_squared_to(q) - 1.0:
+					return false
 	return true
 
 

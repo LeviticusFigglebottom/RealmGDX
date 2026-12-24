@@ -412,6 +412,7 @@ static func plan_all(design: RegionDesign) -> void:
 	if doc.is_empty():
 		return
 	for rec: Dictionary in design.settlement_recs:
+		LoadTrace.tick()
 		plan_one(design, rec, doc)
 	design.index_site_pads()
 	for st: Dictionary in design.sites:

@@ -21,6 +21,15 @@ static var _at_work := {}                # path -> the Mutex held by whoever pla
 
 ## The plan of `inputs` (RegionPlanInputs.build), from the shelf or made now and put there.
 static func plan(inputs: Dictionary) -> Dictionary:
+	if not LoadTrace.pump.is_valid() or OS.get_thread_caller_id() != OS.get_main_thread_id():
+		return _plan(inputs)
+	# Behind a loading card (he began before the menu had it ready): on a worker, so that the card goes on moving while he waits.
+	var out := [{}]
+	LoadTrace.wait_task(WorkerThreadPool.add_task(func() -> void: out[0] = _plan(inputs), true, "region plan"))
+	return out[0]
+
+
+static func _plan(inputs: Dictionary) -> Dictionary:
 	if inputs.has("error") or OS.get_environment("REALM_NO_FIELD_CACHE") == "1":
 		return RegionPlanner.plan(inputs)
 	var path := path_of(inputs)

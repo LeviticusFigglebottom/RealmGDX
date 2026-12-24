@@ -235,20 +235,24 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	var t1 := Time.get_ticks_usec()
 	_setup_foot()
 	setup_split["foot"] = (Time.get_ticks_usec() - t1) / 1000.0
+	LoadTrace.add("region.foot", t1)
 	t1 = Time.get_ticks_usec()
 	_setup_river()
 	_choose_falls()
 	setup_split["river"] = (Time.get_ticks_usec() - t1) / 1000.0
+	LoadTrace.add("region.river", t1)
 	_setup_pads()
 	t1 = Time.get_ticks_usec()
 	_setup_roads()
 	setup_split["roads"] = (Time.get_ticks_usec() - t1) / 1000.0
+	LoadTrace.add("region.roads", t1)
 	t1 = Time.get_ticks_usec()
 	_lfk[K_LF_ON] = 1.0
 	_clear_mires()
 	_setup_lakes()
 	_setup_falls()
 	setup_split["lakes"] = (Time.get_ticks_usec() - t1) / 1000.0
+	LoadTrace.add("region.lakes", t1)
 	data = _kernel_data()
 	native = null
 	if use_native and RegionPageField.kernel_ok():
@@ -258,9 +262,11 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	t1 = Time.get_ticks_usec()
 	RegionSites.plan(self)
 	setup_split["sites"] = (Time.get_ticks_usec() - t1) / 1000.0
+	LoadTrace.add("region.sites", t1)
 	t1 = Time.get_ticks_usec()
 	_setup_rim()
 	setup_split["rim"] = (Time.get_ticks_usec() - t1) / 1000.0
+	LoadTrace.add("region.rim", t1)
 	setup_ms = Time.get_ticks_msec() - t0
 
 
