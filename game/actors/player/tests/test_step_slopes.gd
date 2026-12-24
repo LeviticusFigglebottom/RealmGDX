@@ -2,7 +2,8 @@ extends SceneTree
 ## A step is taken only onto ground a man can stand on (RigActor._step_up, floor_max_angle 48 degrees): pressed for eight seconds
 ## against a hillside he gets no further up it than a slope of that angle lets him.
 ##   SS1  up 45 degrees he walks, straight and aslant; up 50, 60 and 75 he does not, walking, running or jumping
-##   SS2  what a step is for still goes: a stair, a kerb, a low bank with a 40 degree meadow on top, a stair's foot on a slope
+##   SS2  what a step is for still goes: a stair, a kerb, a low bank with a 40 degree meadow on top, a stair's foot on a slope; and
+##        wherever he came up without the asking he comes up with it (57 degrees aslant he slides along a riser, then as now)
 ##   SS3  planted: with the ground not asked for (RigActor.steps_ask off) a slope over the limit is climbed
 ## godot --headless --fixed-fps 60 --path game --script res://actors/player/tests/test_step_slopes.gd
 
@@ -115,10 +116,18 @@ func _run() -> void:
 			var steep: bool = SLOPES[k] > RigActor.SLOPE_MAX_ANGLE_DEG
 			_ok(seen.max() < UP_M if steep else seen.min() > UP_M, "SS1 %s at %.0f degrees he comes %s m up (aslant %s)" % [how[0], SLOPES[k], str(seen), str(ASLANT)])
 	for run: bool in [false, true]:
-		var top := await _press(run, false, range(SLOPES.size(), SLOPES.size() + GOOD.size()))
+		var lanes := range(SLOPES.size(), SLOPES.size() + GOOD.size())
+		var top := await _press(run, false, lanes)
+		RigActor.steps_ask = false
+		var bare := await _press(run, false, lanes)
+		RigActor.steps_ask = true
 		for g in GOOD.size():
 			var seen := ASLANT.map(func(a: float) -> float: return snappedf(float(top.get([SLOPES.size() + g, a], 0.0)), 0.01))
-			_ok(seen.min() > UP_M, "SS2 %s, %s: %s m up" % ["running" if run else "walking", GOOD[g], str(seen)])
+			var old := ASLANT.map(func(a: float) -> float: return snappedf(float(bare.get([SLOPES.size() + g, a], 0.0)), 0.01))
+			var good := true
+			for i in ASLANT.size():
+				good = good and seen[i] > (UP_M if absf(ASLANT[i]) < 0.9 else minf(UP_M, float(old[i]) - 0.1))
+			_ok(good, "SS2 %s, %s: %s m up; without the asking %s" % ["running" if run else "walking", GOOD[g], str(seen), str(old)])
 	RigActor.steps_ask = false
 	var was := await _press(false, false, range(1, SLOPES.size()))
 	RigActor.steps_ask = true
