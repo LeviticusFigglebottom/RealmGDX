@@ -104,6 +104,20 @@ func _run() -> void:
 		var found0 := (st.slot(v.local_slot)["discovered"] as Dictionary).size()
 		var pins0: int = p.markers().size()
 		var pr := await _approach(p, spot, want, place_at)
+		if ValleyKeyGate.fight_on(v) != &"":                  # Z's rule since next5: in a fight only what belongs to it is offered
+			var held := pr == "" and not pl.interact_candidates(v, v.player_actor.global_position, Vector3.FORWARD).is_empty()
+			v.combat_encounters.set_wolves_lie_low(true)
+			for i in 900:                                     # they break off and go home; he stays where he stands
+				if ValleyKeyGate.fight_on(v) == &"":
+					break
+				if i % 60 == 0:
+					v.combat_encounters.stand_down()
+				await p.frames(1)
+			await p.frames(20)
+			pr = p.hud_prompt()
+			print("  %s: withheld in the fight %s, after it '%s'" % [gid, held, pr])
+			if not held and pr == "":
+				_gate(gid + "f", false, "in a fight the place is known and withheld, not missing")
 		var at: Vector3 = v.player_actor.global_position
 		var where := "(%d,%d) %.0f m from the place, %s, hp %d" % [roundi(at.x), roundi(at.z),
 			Vector2(place_at.x - at.x, place_at.z - at.z).length() if place_at.is_finite() else -1.0, p.clock_str(), roundi(v.player_actor.hp)]

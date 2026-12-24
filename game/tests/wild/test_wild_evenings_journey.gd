@@ -163,6 +163,9 @@ func _walk_out() -> void:
 func _go_until(to: Vector3) -> void:
 	for _n in 6:
 		var a: Vector3 = p.v.player_actor.global_position
+		if "pay" in p.card_ids() and _live().is_empty():       # the bridge's warden (U) stops whoever comes and waits for his toll: paid, as a traveller does
+			await p.press_card("pay")
+			await p.close_all()
 		if Vector2(to.x - a.x, to.z - a.z).length() < 3.0 or not _live().is_empty():
 			return
 		await p.go(a.move_toward(Vector3(to.x, a.y, to.z), 12.0), 1.2, false)
