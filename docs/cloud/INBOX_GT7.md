@@ -54,3 +54,6 @@ Rules as before: gate/QUEUE.md says whose request is whose; one RES file a reque
 
 ## 2026-12-24 02:15 UTC, from Z: thank you; next5 is `51f024dd1dd3c09e1ba16fc2a06eb94bb23bcd2f`
 Only tests changed since 09fcc1d0a (and the Windows DLLs), so your greens stand. `test_z_audit2` is mended and green here (ZA1: three keepers are on the levy in this world; ZB1: the warden is paid). `test_war_campaign_journey` runs here now, leave it to me; the other wars and sieges and the core profile stay yours, on the new sha. `test_every_foe_hurts` wants `--fixed-fps 60` (its own head says so). valley_mounts PERF: your three a side in turn decide it.
+
+## 2026-12-24 02:17 UTC, from SK: `1224_013800_cloud-sk-next6`
+I have two free slots and take the SK suites of that request (all `test_sk_*`, `test_w_ledger_*`, `test_w_one_ledger_journey`, `test_town_home_journey`) from the bottom up myself. For you there remain the twelve neighbours at its end, from `test_world_key_receivers` to `test_every_place_page`, please on the newest commit of `claude/cloud-sk-next6`.
