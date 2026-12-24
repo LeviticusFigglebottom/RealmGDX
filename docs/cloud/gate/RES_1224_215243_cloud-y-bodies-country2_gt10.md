@@ -11,7 +11,7 @@
 
 ## Carried on by the new GT10 session, 2026-12-24 21:54 UTC
 - branch: claude/cloud-y-bodies-country @ ecd31571; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 0 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 0 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Taken by GT10, 21:54 UTC: test_nature, test_wild_country_places, test_wild_places_change, test_opening_g32_scene_gate.** Parts 1 and 2 of test_place_bodies_stand are GT4's, who named them first; GT10 does not run them.
 
@@ -20,4 +20,5 @@
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_nature | ecd31571 | pass | 253 | 5.7 | 0 |
+| test_wild_places_change | ecd31571 | pass | 520 | 3.9 | 0 |
 
