@@ -112,9 +112,21 @@ func _ring_whole(d: RegionDesign, look: RegionBiomeLook, s: String) -> void:
 	var got := _torn(arrays, inner)
 	_ok(crossed > 0 and int(got[1]) == 0, "world %s: the far ring is one skin over %d points, %d of its cells crossed by river or road: torn at %d (worst %.2f m at %s)" % [s, got[0], crossed, got[1], got[2], got[3]])
 	var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	v[0].y += 2.0
+	# One cell's own copy of a corner that a neighbour holds too: lifted, the skin opens there.
+	var met := {}
+	var lift := -1
+	for i in v.size():
+		if maxf(absf(v[i].x), absf(v[i].z)) < inner + 0.1:
+			continue
+		var k := Vector2i(int(round(v[i].x * 4.0)), int(round(v[i].z * 4.0)))
+		if met.has(k):
+			lift = i
+			break
+		met[k] = true
+	if lift >= 0:
+		v[lift].y += 2.0
 	arrays[Mesh.ARRAY_VERTEX] = v
-	_ok(int(_torn(arrays, inner)[1]) > int(got[1]), "planted, one corner of the ring lifted by 2 m: found")
+	_ok(lift >= 0 and int(_torn(arrays, inner)[1]) == int(got[1]) + 1, "planted, one cell's corner of the ring lifted by 2 m: found")
 	ow.free()
 
 
