@@ -2,6 +2,13 @@
 - branch: claude/cloud-y-bodies-country; run on a205dee8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
 - 1 pass, 1 not green; SCRIPT ERROR 0
 
+**data_tools is green on a205dee8, every gate.**
+
+**test_place_bodies_stand part 1, 127 of 137, now with all fifteen kinds seen (2168 s, near the 2400 asked; three jobs on the box). Twelve kinds are green in every row; three are not:**
+- **oracle_cave (4 rows):** as on 61661e52, nobody gets in by keys: he ends at (-570.5, 65.9, -946.0), the inside lies at (-548.2, 72.0, -948.6), 6 m higher. The two acts inside are 15 and 25 m short, and the prompt on foot is met 8 m short.
+- **fishing_weir (2 rows):** the season, not the body: "The traps are frozen in. The work waits for the thaw." Both acts answer so, and the test counts no change. The journey's date is winter; the row could take the answer, or the kind ask for a thaw.
+- **troll_bridge (4 rows):** it wears the nomad camp's place, and the prompts still say "the nomad camp" (BS2, BS9, BS11), so the rows find the wrong name. BS5 may come from the same: after the load the place has another body, with `did_gift` and `did_herd` of the camp kept beside `did: 0`. By the look of it the lent place, not the bridge; not tried on a bridge of its own.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | data_tools | - | PASS | 1801 | 2.4 | 0 | - | a205dee8 |
