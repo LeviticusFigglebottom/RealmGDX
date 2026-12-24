@@ -219,8 +219,7 @@ static func _low_bough(c: PoiCanvas, spec: Dictionary, p: Dictionary, bark: Pack
 	var from := Vector3(-side * 0.9, 3.6, 0.6) if p["form"] != "split" else Vector3(-side * 1.9, 3.4, 0.4)
 	var way := _limb(c, bark, o, from, owl + Vector3(0, -0.3, 0), 0.36, 0.26, 0.2, 400)
 	way.append_array(_limb(c, bark, o, owl + Vector3(0, -0.3, 0), Vector3(-side * 5.4, 5.6, 4.2), 0.26, 0.12, 0.5, 401))
-	_mass(c, L.tones(c, "leaf"), _w(o, Vector3(-side * 5.6, 6.1, 4.4)), Vector3(14, 9, 13), 0.5, 77)
-	_mass(c, L.tones(c, "leaf"), _w(o, Vector3(-side * 7.0, 6.6, 3.2)), Vector3(12, 8, 13), 0.5, 79)
+	_mass(c, L.tones(c, "leaf"), _w(o, Vector3(-side * 5.9, 6.1, 4.2)), Vector3(16, 9, 14), 0.5, 77)
 	if p["form"] == "leaning":
 		var far := Vector3(side * 7.6, 4.0, 2.4)
 		way.append_array(_limb(c, bark, o, Vector3(side * 1.6, 4.9, 0.2), far, 0.5, 0.28, 0.5, 402))
