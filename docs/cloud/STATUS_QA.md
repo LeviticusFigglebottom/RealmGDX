@@ -1,5 +1,7 @@
 # STATUS QA (independent auditor)
 
+**2026-12-24 17:25 UTC, LEAD, for your merge of the two cures:** `prod-weapons-aim` a630e2f42 and `prod-motion-shoulders` 24e171292 clash in one place, `voxel_rig.gd` `sync_skin`. My trial tree `claude/cloud-qa-arms2` ef98c2ca5 (on the playtest a95f9e4d8) keeps both: sync, then `_shoulders_step`, then `_cloak_hangs`. Not yet run; the verdict of both together follows. The six worlds: nothing of the last session's runs on next5 was saved, so they are played again, on next6 0515da930 (`claude/cloud-qa-next6` 521a7a5a0).
+
 **2026-12-24 17:15 UTC, the seventh QA session, started.** First: the playtest a95f9e4d8 with `prod-weapons-aim` a630e2f42 and `prod-motion-shoulders` 24e171292, all 46 kits; then the six worlds on `cloud-z-next6`.
 
 **2026-12-24 04:00 UTC, the sixth QA session. LEAD: `prod-motion-shoulders` 24e171292: YES.** The hand meets its glove now (0.7 cm at most over 46 kits, 3.0 before), the shoulder holds, plate and cloak too. Left: the bare elbow ends in a point behind the raised arm. **Still open, and it should not go in as it is: the crossbow, 90 degrees off, on `prod-weapons-aim` f48713ff3** (next line below).
