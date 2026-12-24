@@ -3850,7 +3850,10 @@
    "flooded_depth": 2
   },
   "sinkhole": {
-   "flooded_depth": 1
+   "flooded_depth": 3,
+   "fey_hollow": 0.7,
+   "smugglers_cove": 0.5,
+   "insect_hive": 0.4
   },
   "smugglers_cove": {
    "sewer": 0.5,
@@ -3859,7 +3862,8 @@
    "smugglers_cove": 5
   },
   "lava_tube": {
-   "lava_depth": 1
+   "lava_depth": 5,
+   "dragon_roost": 0.7
   },
   "sulfur_vent": {
    "lava_depth": 1

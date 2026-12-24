@@ -155,7 +155,6 @@ static func _columns(b: Dictionary) -> Dictionary:
 	var W := int(b.size.x)
 	var Dz := int(b.size.z)
 	var G := int(b.ground_y)
-	var data := vol.get_data()
 	var kind := PackedByteArray()
 	var top := PackedInt32Array()
 	kind.resize(W * Dz)
@@ -179,7 +178,9 @@ static func _columns(b: Dictionary) -> Dictionary:
 				lo = Vector2i(mini(lo.x, x), mini(lo.y, z))
 				hi = Vector2i(maxi(hi.x, x), maxi(hi.y, z))
 			kind[z * W + x] = 2 if cut else (1 if t >= G else 0)
-	data.clear()
+	if hi.x >= 0:                            # the foot of the way in lies in the cut too, though the dark begins right behind it
+		var dp: Vector3i = b.door_pos
+		lo.y = mini(lo.y, dp.z - 6)
 	return {kind = kind, top = top, dug = Rect2i(lo, hi - lo + Vector2i.ONE) if hi.x >= 0 else Rect2i()}
 
 
