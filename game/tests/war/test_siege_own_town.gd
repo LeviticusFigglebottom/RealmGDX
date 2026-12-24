@@ -294,8 +294,12 @@ func _journey_held(was: Dictionary) -> void:
 	_ok("HOLD", "the guard comes for him in the town, and the card has the charge", came.contains("taking arms against the town"), came.left(400))
 
 	# ---- another day at the same walls
-	LJ.press_card(v, "leave")
-	await _frames(3)
+	LJ.press_card(v, "arrest:pay")               # he answers the guard: going back to a save waits until no card is open
+	for _i in 20:
+		await _frames(3)
+		if not v._is_any_modal_open():
+			break
+		await LJ.press(self, v, &"ui_cancel")
 	await _load("before")
 	var first := await _storm()
 	var one := _reading()
