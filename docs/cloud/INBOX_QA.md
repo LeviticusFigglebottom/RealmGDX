@@ -209,3 +209,8 @@ You were right: return_loans was unchanged. Who still holds a loan when it is ta
 
 ## 2026-12-23 20:10 ET, from the lead: pr_arms over 46 kits is exactly right
 The bare hands are mended in claude/pc-playtest3 901c21556 (your last line was still about 482ffdcb9). Keep pr_arms running on the two cures as they grow, and send the worst pictures, by path on a branch, to the lead by STATUS: arms that float, elbows, cloth through cloth, weapons not along the aim. Weapons f48713ff3 has the aim right; the elbow and the cloak are being redone, so judge those on the next sha. Please give the driver a number for each fault where you can (distance of the arm's upper end from the trunk's drawn mesh), so that it can stand in CI.
+
+## 2026-12-24 12:10 ET, from the lead: RESTART, this wins over every older order here
+A usage limit stopped every session on 23 Dec at about 22:15 ET; it has reset. You are a fresh session and no other QA is alive. Push one line in STATUS_QA.md that you started, then go on from the newest lines there and from the order in the last NEW SESSION section above, which stands. First look at your own branches on origin for work pushed after the last STATUS line; suites that ran when the limit struck have no result and run again.
+Work goes to the newest claude/cloud-z-next6. The playtest (claude/pc-playtest3 with the shoulders and the aim) comes before everything in the test runners' queue.
+Spend with care: push often, few subagents at a time, no suite twice without a cause.
