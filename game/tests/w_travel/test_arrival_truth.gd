@@ -79,6 +79,26 @@ func _shown() -> String:
 	return String(v.hud.get(&"_last_district_name"))
 
 
+## The realm's collector may cross the square and put his question first: paid, as a man in a hurry does, and the stone is
+## asked again (as test_w_travel_live has it).
+func _pay_the_official(rec: Dictionary) -> void:
+	for _i in 3:
+		var ids := LJ.card_ids(v)
+		if not ("refuse" in ids and "pay" in ids):
+			return
+		LJ.press_card(v, "pay")
+		await _frames(4)
+		var view := v.get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView
+		if view != null and view._card != null and view._card.is_open():      # his receipt
+			view._card.dismiss()
+		await _frames(6)
+		await LJ.walk_to(self, v, rec["use"], 0.0)
+		LJ.face(v, rec["pos"])
+		await _frames(2)
+		await LJ.press(self, v, &"interact")
+		await _frames(2)
+
+
 func _trip(idx: int) -> Dictionary:
 	var st := ValleyWaystoneStones.find(v)
 	var rec: Dictionary = st.placed["waystone_wayfarer"]
@@ -87,6 +107,7 @@ func _trip(idx: int) -> Dictionary:
 	await _frames(2)
 	await LJ.press(self, v, &"interact")
 	await _frames(2)
+	await _pay_the_official(rec)
 	var rt := ValleyRoadTravel.find(v)
 	var before := rt.last_trip.duplicate(true)
 	if not LJ.press_card(v, "trip_%d" % idx):
@@ -143,6 +164,7 @@ func _country() -> void:
 		await _frames(3)
 		await LJ.press(self, v, &"interact")
 		await _frames(3)
+		await _pay_the_official(post)
 		if LJ.press_card(v, "trip_0"):
 			await _frames(60)
 			home = rt.last_trip
