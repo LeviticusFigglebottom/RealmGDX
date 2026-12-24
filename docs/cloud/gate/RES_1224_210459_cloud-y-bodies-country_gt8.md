@@ -1,4 +1,4 @@
-# Result 1224_210459_cloud-y-bodies-country_gt8 (part, 1 to come, 21:31 UTC, by GT8)
+# Result 1224_210459_cloud-y-bodies-country_gt8 (final, 21:56 UTC, by GT8)
 - branch: claude/cloud-y-bodies-country@61661e52; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -35,4 +35,6 @@ test_wild_scenic_lands: 5/5 passed
 **Taken by GT8, 21:08 UTC: test_opening_g32_scene_gate, test_wild_places_reach, test_wild_places_change, test_wild_scenic_lands.** GT4 and GT10 have the rest.
 
 **test_wild_places_change WC2 and WC3 (deepwood_wolf_den: its card opens) are not new:** both were red on the trunk 5db69a54 too (RES_1223_155637_one-playtest3_b) and named as known by Y. Here the wolves got his scent and were gone ("Heads up, then gone: they had your scent") before he stood at the den. It runs once more (again).
+
+Closed: 1224_215243 asks for test_wild_places_change on the newer commit ecd31571 (GT10 has it), so the second run is dropped here.
 
