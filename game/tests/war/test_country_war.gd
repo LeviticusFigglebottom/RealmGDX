@@ -5,7 +5,7 @@ extends "res://tests/roadlife/test_region_ride.gd"
 ##   CW2  he comes up to them: their words, the card with the Chronicle's own men and realm; he digs, is paid, and the ditch is longer
 ##   CW3  the body stands on the ground, his spot is free, and its watchman is there
 ##   CW4  somebody may be told of it: it is among what people in town talk about
-##   CW5  the host sent home (SETUP), the next day the lines are gone, body and all
+##   CW5  the siege come to its own end, the next day the lines are gone, body and all
 ## Run: godot --headless --path game --script res://tests/war/test_country_war.gd
 
 const WW := preload("res://tests/war/war_worlds.gd")
@@ -100,16 +100,13 @@ func _run() -> void:
 	var sig1 := String(pl.bodies.made_of(id).get("sdigest", "")) if pl.bodies.is_up(id) else ""
 	_gate("CW2", c1 == c0 + 8 and sig1 != "" and sig1 != sig0, "a day's digging is paid, and seen in the bank", "purse %d -> %d, outcome %s" % [c0, c1, str(pl.last_outcome).left(300)])
 
-	for p: Dictionary in ch.call(&"get_parties"):          # SETUP: the hosts melt away
-		if String(p.get("kind", "")) == "army":
-			ch.call(&"debug_set_host_troops", int(p["id"]), 40)
-	for _d in 12:
+	var gone := 0
+	while gone < 60 and bool(WW.row_of(ch, town).get("besieged", false)):      # to its own end: the town falls, or they go home
 		await _day()
-		if not bool(WW.row_of(ch, town).get("besieged", false)):
-			break
+		gone += 1
 	await _day()
 	_gate("CW5", _of("siege_lines").filter(func(q: Dictionary) -> bool: return int(q["site"]["town"]) == town).is_empty() and not pl.bodies.is_up(id), "the siege lifted, the lines are gone, body and all",
-		"besieged %s; %s" % [str(WW.row_of(ch, town).get("besieged")), str(_war_rows().map(func(q: Dictionary) -> String: return String(q["id"])))])
+		"%d days on, besieged %s; %s" % [gone, str(WW.row_of(ch, town).get("besieged")), str(_war_rows().map(func(q: Dictionary) -> String: return String(q["id"])))])
 	await _end(j)
 
 
