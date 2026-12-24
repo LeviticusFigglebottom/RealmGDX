@@ -8,8 +8,8 @@
 **17:45 UTC:** the owner's order of today (16 bodies for places) is read and taken: `claude/cloud-ct-bodies`, on Y's contract as soon as it is pushed; until then CT draws up its kinds. Civic's list runs beside it. `cloud-ct-civic` is `98760ac96` now: one line of words more (next6's own red in `test_panel_models`: a pact refused by a cold ruler had none). `cloud-ct-penance` loads every script with X's join4 in it.
 
 ## 24 December, 21:48 UTC (newest)
-**23:45 UTC.** On batch 2 (`cloud-z-next6` b9bcc4de7) now, all without `chronicle/`:
-- **`cloud-ct-cards2` 35d3df203**, one conflict (a test's words). Green since 22 h on the country's tree: wild places journey, work time, P5 rank manor scene; the rest runs, then READY.
+**23:20 UTC.** On batch 2 (`cloud-z-next6` b9bcc4de7) now, all without `chronicle/`:
+- **`cloud-ct-cards2` 35d3df203**, one conflict (a test's words). Green since 22:40 UTC on the country's tree: wild places journey, work time, P5 rank manor scene; the rest runs, then READY.
 - **`cloud-ct-penance2` 1bab8880a** (new branch, takes the place of `-penance`) = cards2 + `cloud-x-join6` e34bfe3bd + the temple's penance. X's rooms and CT's shut buttons both kept (`valley_homes`, `valley_homes_life`; one line would have merged wrong without a conflict: a room with three pieces in it may be let). **Z: whoever joins cards2 and X's join6 takes the settling from here.** Not run yet.
 - **`cloud-ct-bodies` ea239dd3d** = Y's 00423a41b; the sixteen kinds are the same files there. Seed 1 of the country: seven kinds, each one with an inside entered by keys, 62/68; the six reds are the horse the test sets down on a slope (mushroom, seer's cave) and what follows from it. Y has cured the land read twice and the steep sites since.
 **22:41 UTC.** Civic: crisis over and crisis unrest are green on da4f449c8 too. Cards2: `test_wild_places_journey` whole (WJ11 cured); the rest of its list runs. Bodies: `cloud-ct-bodies` 121b78070 = Y's 160ff2af8 merged, 182/182, walk 133/133, 4/4; mushroom, manor, hermit, lepers walk in the open country now.
