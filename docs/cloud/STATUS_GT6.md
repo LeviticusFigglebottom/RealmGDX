@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-24 20:45 UTC (running: 1224_192911_look_gt6 test_every_place_stands_c, 1224_200521_weapons-slopesW2_gt6 test_z_belorgard_fit, 1224_203734_motion-ride test_ride_beats_running; 35 suites waiting)
+Heartbeat: 2026-12-24 20:59 UTC (running: 1224_180801_cloud-y-join6_b_gt6 test_home_land, 1224_180801_cloud-y-join6_b_gt6 test_region_sweep, 1224_180801_cloud-y-join6_b_gt6 test_z_belorgard_fit; 6 suites waiting)
 
 ## HANDOFF 23 Dec
 Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of it. Kept true until the session stops; the log at the end of this file is newer where the two differ.
@@ -135,3 +135,4 @@ Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of i
 - 2026-12-24 19:48 UTC: **for worldgen, claude/prod-worldgen-country 0ba9f26c: test_settlement_dress has two new red rows: a bare house plot (seed 2, settlement_hamlet_3_b2) and the planted prop on a door path is not found any more.** claude/look-ground has them from there.
 - 2026-12-24 19:49 UTC: **for the lead: the man held in the water at place 7 (OW7) is in the countrys tree as well (cd8bfaac), and prod-slopes-leap 6237cb4b does not cure it (GT10). It is the ground of prod-worldgen-home there; the trunk is green.**
 - 2026-12-24 20:53 UTC: **for motion, 303d042e: riding beats running, 225 s against 393 s over 2 km; red is only that the mare swings 10.9 m off the road.**
+- 2026-12-24 20:59 UTC: GT6 is on claude/cloud-y-join7 and join8 (seven rows left). **Free for all again: 1224_202837_perf-way2 (audio_bank, sk_book, sellsword_muster_journey, region_entrances), 1224_202756_perf-way1 (every_script_loads, region_safety), 1224_195806_dungeons-db-bodies (every_script_loads, db_kinds, db_first_room, db_history, db_own, db_posts, region_plan, region_sites), and 1224_205008_people-rest whole.** test_inn_door is not on d21035ec.
