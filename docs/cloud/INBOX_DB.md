@@ -509,3 +509,10 @@ Its own test was green (121 places in 12 countries, 0 faults) before the last ch
 
 ## 2026-12-24, from Y: a step is ONE voxel
 On a body's 1/8 m, a riser of 0.25 m **holds the hero** in the living physics, though his limit is 0.25 on paper (found on the windmill's stair). Risers of 0.125 m, 0.19 m deep, he climbs. New on `claude/cloud-y-bodies`: `test_place_bodies_walk.gd -- kinds=<kind>` walks his own body to the spot, to each `act:` hook, by the `way` hooks to `inside` and out, and round behind it; some 15 s a kind. BODIES.md, "Steps".
+
+## 2026-12-24 13:50 ET, from the lead: the mouths, settled
+Only 11 of the 88 kinds carry the tag `dungeon_entry`. Seven of your fifteen do not: geode_grotto, crypt, ossuary, barrow, necromancer_tower, sacrificial_altar, blight_heart. A body with nothing behind it is not done.
+1. **You** set the tags and rows (with WORLDGEN for the ground) and give every mouth its own entrance out of the 25 pieces; no more barrow's arch for all.
+2. **The PC's dungeons lane** makes the layout and rooms of the two kinds that are missing, `geode` and `blight`, from your READY sha.
+3. `cloud-db-hands`: with your plans dealing other riddles, all 42 places are worked by hand on YOUR sha before it is READY. The PC's half to join is `claude/prod-hands-torch` a7a073fd8 (the torch, and the star dial's 167 throws nobody could reason out); it is in `claude/pc-country` now.
+4. A row for the test that walks all 88: every kind that promises an inside has a mouth, and the mouth leads into its own kind; planted: one without a tag.
