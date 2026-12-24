@@ -196,15 +196,25 @@ func _burn_unseen() -> bool:
 	var gpos: Vector3 = ValleyDeeds.GRANARY_POS
 	await LJ.walk_to(self, v, gpos + Vector3(-4.5, 0.0, 0.0), 0.0)
 	LJ.face(v, gpos)
-	var t0 := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < 60000:
-		if CrimeWitness.witnesses(store(), v.session.deeds.person_of(slot), 0, v.player_actor.global_position, dp().observers(), dp()._los).is_empty():
+	var clear := 0
+	for i in 90:                                # till nobody could tell, twice in a row; somebody at his post there: a quarter of an hour on
+		var who := CrimeWitness.witnesses(store(), v.session.deeds.person_of(slot), 0, v.player_actor.global_position, dp().observers(), dp()._los)
+		clear = clear + 1 if who.is_empty() else 0
+		if clear >= 2:
 			break
+		if i % 15 == 14:
+			print("    at the granary, seen by %s" % str(who.map(func(id: int) -> String: return store().first_name(id))))
+			ValleyLawLife.pass_minutes(v, 15)
 		await _frames(20)
 	await _key(&"interact")
 	await _frames(2)
 	var ok := "burn" in LJ.card_ids(v)
 	await _press_card("burn")
+	var rec: Dictionary = {}
+	for r: Dictionary in v.session.deeds.log:
+		if String(r.get("kind", "")) == "Arson":
+			rec = r
+	print("    burnt after %d looks round; seen by %s" % [clear, str((rec.get("witnesses", []) as Array).map(func(id: int) -> String: return store().first_name(id)))])
 	await _aside()                              # and away from the light of it, till it no longer names whom it shows (ValleyLaw.BLAZE_S)
 	var t1 := Time.get_ticks_msec()
 	while law().blaze_burning(slot) and Time.get_ticks_msec() - t1 < 90000:
