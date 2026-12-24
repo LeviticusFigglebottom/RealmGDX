@@ -156,7 +156,8 @@ static func _has_row(resp: Dictionary, id: String) -> bool:
 func _night(v: LivingValley) -> void:
 	await LJ.stand_for_rest(self, v)
 	await _use()
-	await LJ.answer_inn(self, v)
+	if not await LJ.answer_inn(self, v):
+		print("  no night at the Flagon: '%s', card %s" % [LJ.prompt(v), str(ValleyRest.of(v).choice_ids())])
 	await _frames(6)
 
 
@@ -210,7 +211,7 @@ func _court_and_wed(v: LivingValley, slot: int) -> bool:
 	if key == "":
 		for a2: ValleyResidents.Agent in v.ai_director.residents.agents:      # why nobody: said, for whoever reads the red row
 			var id2 := int(v.session.deeds.store.person_by_key(StringName(a2.key)))
-			print("  nobody to court: %s phase %d %s, %s" % [a2.key, a2.phase, a2.activity, str(vf.court_status(slot, id2)) if id2 != 0 else "no person"])
+			print("  nobody to court: %s phase %s %s, %s" % [a2.key, str(a2.phase), a2.activity, str(vf.court_status(slot, id2)) if id2 != 0 else "no person"])
 		print("  at %02d:%02d" % [v.session.deeds.chronicle_tick() / 60 % 24, v.session.deeds.chronicle_tick() % 60])
 		return false
 	for _day in 10:
