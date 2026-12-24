@@ -376,6 +376,8 @@ func _even_columns() -> void:
 						least[k] = maxf(least[k], b.get_minimum_size().x)
 			b.text = now
 	var room := size.x - name_w - gap * 6.0 - float(w["clear"]) - float(w["mode"]) - float(w["reset"])
+	for k: String in least:
+		w[k] = maxf(w[k], least[k])
 	var want := float(w["key"]) + float(w["key2"]) + float(w["pad"])
 	var words := float(least["key"]) + float(least["key2"]) + float(least["pad"])
 	if want > room and words <= room:                      # (narrower than their words even so: the row goes on below the name)
