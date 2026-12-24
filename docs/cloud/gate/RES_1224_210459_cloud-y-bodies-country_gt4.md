@@ -1,6 +1,6 @@
-# Result 1224_210459_cloud-y-bodies-country_gt4 (part, 21:41 UTC, 4 to come)
+# Result 1224_210459_cloud-y-bodies-country_gt4 (part, 21:44 UTC, 3 to come)
 - branch: claude/cloud-y-bodies-country; run on 61661e52; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 0 pass, 2 not green; SCRIPT ERROR 0
+- 0 pass, 3 not green; SCRIPT ERROR 0
 
 **test_place_bodies, 607 of 644: 35 of the 37 reds are PB13 (as announced), two are PB2, "grows within its bounds", and are sizes, not timings:**
 - `charcoal_burners_clearing`, seed 2: 24650 triangles of wall, the limit is 24000;
@@ -8,10 +8,16 @@
 
 The worst of PB13: cliff_dwellings (190 of 190 pairs one plan), gibbet_cage 135, oracle_cave 115, haunted_manor 97, execution_block 94, hunting_lodge 91.
 
+**test_place_bodies_stand part 1, 50 of 56 (868 s):**
+- BS0: only 6 of the 15 kinds asked for stand in this country, four of their own and two on another place (hot_spring on the barrow's, natural_arch on the crypt's); the other nine were not looked at in this run.
+- oracle_cave: he does not get in by keys (BS6: he ends at (-565.7, 66.3, -944.1), the inside lies at (-548.3, 72.0, -948.8), 6 m higher, 4 tries). So its two acts at the thing fail too: "name" 10.5 m short, "gift" 20.8 m short; the prompt stays the cave's own.
+- battlefield: at `names` the key says "Walk the old battlefield" and not the choice's words, and nothing changes; `drive` has its words, but the answer is "There is nobody here to drive off."
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_place_bodies | - | RED (exit 1) | 575 | 2.8 | 0 | - | 61661e52 |
 | test_place_bodies_stand_part_1 | - | RED (exit 1) | 910 | 4.4 | 0 | 372 | 61661e52 |
+| data_tools | - | RED (exit 1) | 1729 | 2.2 | 0 | - | 61661e52 |
 
 test_place_bodies, the failing lines:
 ```
@@ -66,4 +72,17 @@ FAIL BS3 battlefield drive done at the thing, and seen  [0.7 m short, '[@interac
 test_place_bodies_stand: 50/56 passed
 ```
 
-To come: test_place_bodies_walk, test_wild_country_places, data_tools, test_place_bodies_stand_part_2
+data_tools, the failing lines:
+```
+== summary (101/109 passed, 1726 s, reports in xdg/1224_210459_cloud-y-bodies-country_gt4__data_tools/out)
+FAILED: theme_lint tests
+FAILED: theme_lint check (no new hardcoded theme nouns/palettes)
+FAILED: land_lint tests
+FAILED: land_lint check (one voice for the land)
+FAILED: copy_write_lint tests
+FAILED: copy_write_lint check (no write lost in a cast)
+FAILED: mod_lint tests
+FAILED: mod_lint parity fixture --check
+```
+
+To come: test_place_bodies_walk, test_wild_country_places, test_place_bodies_stand_part_2
