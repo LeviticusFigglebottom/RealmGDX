@@ -130,12 +130,14 @@ double RegionDesignKernel::gw_shape(const double form[7], double h, double e, do
 		b += ridge * (1.3 + 1.9 * n2) * ss(0.34, 0.52, n1);
 		hs += b * form[T_BEACH];
 	}
+	double brow = lv;
 	if (form[T_CLIFF] > 0.0) {
 		double top = form[T_HIGH] * (0.75 + 0.5 * n1);
 		double slot = (1.0 - ss(0.05, 0.2, std::fabs(n2 - 0.5))) * ss(0.38, 0.5, n1);
 		double foot_ = 1.0 + 3.0 * n2 + 5.0 * slot;
 		double up = maxd(h, lv + top * (1.0 - ss(30.0, 210.0, e)));
 		up = mind(up, lv + top + 5.0 + maxd(e - 6.0, 0.0) * 0.4);
+		brow = up;
 		double ledge = lv + 0.35 + 0.5 * n2;
 		double shelf = ss(0.36, 0.52, n1);
 		double rise = maxd(up - ledge, 0.0);
@@ -162,7 +164,7 @@ double RegionDesignKernel::gw_shape(const double form[7], double h, double e, do
 		hs += y * form[T_FJORD];
 	}
 	double ramp = lv + 0.1 + 0.55 * e;
-	double fill = hs + (maxd(hs, mind(ramp, lv + 0.7 * form[T_HIGH])) - hs) * ss(0.3, 0.6, form[T_CLIFF]);
+	double fill = hs + (maxd(hs, mind(ramp, brow)) - hs) * ss(0.3, 0.6, form[T_CLIFF]);
 	double cut = mind(fill, ramp);
 	cut += (mind(ramp, lv + 0.4 + form[T_HIGH] * ss(0.0, 64.0, e)) - cut) * ss(0.3, 0.6, form[T_FJORD]);
 	hs += (cut - hs) * ss(0.3, 0.65, form[T_LAND]);

@@ -24,6 +24,38 @@ static func _plan(seed_v: int, climate: String, size: String, ask: String) -> Di
 	return D.make_plan(seed_v, [], 0, {"world.climate": climate, "world.size": size, "world.great_water": ask})
 
 
+## Does a man on foot get on into the land from `from`: 25 m further from the water, or over `least` square metres of it (an island)?
+## Step by step on a grid of 1 m, always first where the water is farthest; no step over 45 degrees, up or down.
+static func _gets_in(d: RegionDesign, from: Vector2, h_at: Callable, least := 1500) -> bool:
+	var want := d.great_edge(from.x, from.y) + 25.0
+	var o := Vector2i(from.round())
+	var seen := {o: float(h_at.call(o.x, o.y))}
+	var open: Array = [[d.great_edge(o.x, o.y), o]]
+	while not open.is_empty() and seen.size() < least:
+		var bi := 0
+		for i in open.size():
+			if float(open[i][0]) > float(open[bi][0]):
+				bi = i
+		var at: Vector2i = open[bi][1]
+		if float(open[bi][0]) >= want:
+			return true
+		open[bi] = open[open.size() - 1]
+		open.pop_back()
+		for w: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var q := at + w
+			if seen.has(q):
+				continue
+			var h := float(h_at.call(q.x, q.y))
+			if absf(h - float(seen[at])) > 1.0:
+				continue
+			var e := d.great_edge(q.x, q.y)
+			if e < 0.5:
+				continue
+			seen[q] = h
+			open.append([e, q])
+	return seen.size() >= least
+
+
 func _run() -> void:
 	var seeds := 3
 	var map := ""
@@ -122,32 +154,44 @@ func _run() -> void:
 			if climate == "frozen" and wall + ease > 12:
 				_ok(wall * 5 > wall + ease and ease * 5 > wall + ease, "%s: along a fjord the bank is rock in %d places and a slope in %d" % [label, wall, ease])
 			# out of the water again: along rock a landing at least every 80 m, two at least on an island, two strides wide, under
-			# 45 degrees from where one feels the ground to the end of its way inland and twelve steps past it
+			# 45 degrees from where one feels the ground to the end of its way inland, and from there a man finds his way on into the land
 			var ls: PackedFloat32Array = d.great_water["landings"]
 			var steep := 0
+			var shut := 0
+			var walled_in := false
 			var lands := 0
 			var spots := PackedVector2Array()
 			for k in range(0, ls.size(), 5):
 				var lp := Vector2(ls[k], ls[k + 1])
-				if maxf(absf(lp.x), absf(lp.y)) > d.half - 30.0 or absf(d.great_edge(lp.x, lp.y)) > 7.0:      # (one that another water has taken)
+				if maxf(absf(lp.x), absf(lp.y)) > d.half - 30.0:
 					continue
 				var way := Vector2(ls[k + 2], ls[k + 3])
 				var good := true
 				for off: float in [-0.8, 0.8]:
 					var was := INF
-					for q in range(-6, int(ls[k + 4]) + (13 if ls[k + 4] >= 60.0 else 1)):
+					for q in range(-6, int(ls[k + 4]) + 1):
 						var on := lp + way * float(q) + way.orthogonal() * off
 						var hq := d.design_height(on.x, on.y)
 						good = good and (was == INF or hq - was <= 1.0)
 						was = hq
+				# (an island's landing ends at its heart: a third of the island, by the shorter way across, is his)
+				var room := 1500 if ls[k + 4] >= 60.0 else clampi(int(PI * ls[k + 4] * ls[k + 4] / 3.0), 60, 1500)
+				var top := lp + way * ls[k + 4]
+				var on_in := _gets_in(d, top, d.design_height, room)
+				if on_in and not walled_in:              # planted: the same place with a wall round it is no way in
+					walled_in = not _gets_in(d, top, func(x: float, z: float) -> float: return d.design_height(x, z) + (3.0 if top.distance_to(Vector2(x, z)) > 3.0 else 0.0), room)
+				if not on_in:
+					shut += 1
+				good = good and on_in
 				lands += 1
 				if good and plant != "walls":
 					spots.append(lp)
 				else:
 					steep += 1
 					if steep <= 3:
-						print("     too steep: %s, %s, %.0f m in" % [lp.round(), d.shore_at(lp.x, lp.y)["form"], ls[k + 4]])
-			_ok(steep == 0 and lands > 8, "%s: %d landings, all of them walkable from the water (%d not)" % [label, lands, steep])
+						print("     no way up: %s, %s, %.0f m in, %s" % [lp.round(), d.shore_at(lp.x, lp.y)["form"], ls[k + 4], "too steep" if on_in else "shut in above"])
+			_ok(steep == 0 and lands > 8, "%s: %d landings, all of them walkable from the water and on into the land (%d not, %d of them shut in above)" % [label, lands, steep, shut])
+			_ok(walled_in, "%s: planted: a landing with a wall round its upper end is found" % label)
 			var lone := 0
 			var asked := 0
 			var worst := 0.0
