@@ -883,7 +883,7 @@
   "fate.signed.near": [
    "{fate.old_realm|cap} signed itself away {fate.ago}, {fate.town} and all. It's {fate.realm} now. One pen did it, and no swords.",
    "{fate.town} was a capital once. {fate.old_realm|cap}'s. Then {fate.ago} they put a paper before them, and now it's a town of {fate.realm}'s.",
-   "Nobody fought for {fate.town}. {fate.realm|cap} was simply so much bigger, and {fate.ago} they saw the sense of it."
+   "Nobody fought for {fate.town}. {fate.realm|cap} was simply so much bigger than {fate.old_realm}, and {fate.ago} they saw the sense of it."
   ],
   "fate.signed.here": [
    "This was {fate.old_realm}'s own seat. {fate.ago|cap} they signed it over to {fate.realm}. There's a line on the floor where the throne stood.",

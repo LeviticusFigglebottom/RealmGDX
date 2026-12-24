@@ -106,6 +106,13 @@ func _go() -> void:
 	quit(u.finish())
 
 
+## The sky and the Chronicle on together to `minute` of the day, as a stay behind a door does it (FlagonDoor.pass_time).
+func _till(minute: int) -> void:
+	var now := int(WildEncounters.hour_of(v) * 60.0)
+	FlagonDoor.of(v).pass_time(now, posmod(minute - now, 1440))
+	await _frames(20)
+
+
 # ------------------------------------------------------------------ the town
 
 func _town(u: Object) -> void:
@@ -116,7 +123,7 @@ func _town(u: Object) -> void:
 		most = maxi(most, int(t["population"]))
 		if int(t["id"]) == int(v.session.active_settlement_id):
 			here = t
-	v.session.deeds.advance_to_hour(10)
+	await _till(10 * 60)
 	await _frames(60)
 	for _i in 600:                                      # the square is redrawn on worker threads
 		if (ValleySiegeLook.of(v).look.get("stalls", []) as Array).size() == 3:
@@ -161,18 +168,16 @@ func _town(u: Object) -> void:
 func _night(u: Object) -> void:
 	var a := v.player_actor
 	# HN11 first, while nobody has told him anything: the same road without its rules.
-	v.session.deeds.advance_to_hour(20)
-	v.session.deeds.advance_minutes(35)
+	await _till(20 * 60 + 35)
 	await _frames(20)
 	var ov: Dictionary = v.session.game_session.config_overrides
 	v.session.game_session.config_overrides = {}
 	(WildEncounterLog.of(v.session).slot(v.local_slot) as Dictionary).erase("night")
 	var n0 := _hn().met.size()
 	await _pace(func() -> bool: return _pack() != null, 2400)
-	u.check(_pack() == null and _hn().met.size() == n0 and not (WildEncounterLog.of(v.session).slot(v.local_slot) as Dictionary).has("night"), "HN11 planted fault: rules untold, an empty road")
+	u.check(HungryNight.is_dark(WildEncounters.hour_of(v)) and _pack() == null and _hn().met.size() == n0 and not (WildEncounterLog.of(v.session).slot(v.local_slot) as Dictionary).has("night"), "HN11 planted fault: rules untold, an empty road", WildEncounters.hour_of(v))
 	v.session.game_session.config_overrides = ov
-	v.session.deeds.advance_to_hour(20)
-	v.session.deeds.advance_minutes(35)
+	await _till(20 * 60 + 35)
 	said.clear()
 	await _frames(20)
 	# HN04

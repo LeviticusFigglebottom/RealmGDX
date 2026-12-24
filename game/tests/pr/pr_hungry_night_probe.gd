@@ -70,8 +70,8 @@ func _home() -> Dictionary:
 
 ## Two hours of road from `hour`:45. {met: [...], hp_lost, downed, coin, warned}.
 func _walk(hour: int) -> Dictionary:
-	v.session.deeds.advance_to_hour(hour)
-	v.session.deeds.advance_minutes(45)
+	var now := int(WildEncounters.hour_of(v) * 60.0)
+	FlagonDoor.of(v).pass_time(now, posmod(hour * 60 + 45 - now, 1440))      # the sky and the Chronicle together
 	for _i in 30:
 		await physics_frame
 	var a := v.player_actor
