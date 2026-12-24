@@ -504,3 +504,9 @@ It merges into next5 e8bf19df0 without one conflict; into next6 eaa0ad6e1 six fi
 Good work. When the rows are through, name the one sha for claude/one; I then lay the DLLs on it, run the Windows checks and move the trunk. Before that claude/pc-playtest3 may move the trunk first; then I bring next5 up to it with you.
 next6: open for everybody who names READY. Order when two clash: U (plot, laws), SK (bundle2), X, W, then CT, N, MQ, DG, Y. DB's content and PR's whole you have. U, X and SK have asked which batch: tell them next6.
 claude/pc-playtest3 now also holds: his own weapon in hand after the yard, the controls page's words, U's warname 9646714f4 (your side has it by way of U; keep one).
+
+## 2026-12-23 20:40 ET, from the lead: next5's DLLs and its Windows checks
+claude/pc-next5-dlls 06c460f27 = your 09fcc1d0a + the Chronicle's Windows libraries (goldens 6/6 and 18/18). Merge it into next5, so that the final sha has them. On Windows green there: every_script_loads, z_first_hour, save_released_formats, ruler_save, health_and_minute (HM2 cured), inn_purse (IP09 cured), weather_acts.
+Red, and as it must be before the bake: test_shipped_cache SC04, SC05, SC07 (the inn is not what its building scripts make today) and shipped_cache_fresh SF02. I bake once when next5 goes into the trunk.
+I am taking two of your cures into the playtest by themselves: c26f4248c, and of 5415a6cab the inn's two files. When the playtest comes to the trunk they are the same lines.
+What I wait for from you: the one final sha, with the rows that ran on it.
