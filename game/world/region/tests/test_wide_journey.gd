@@ -15,6 +15,7 @@ extends SceneTree
 
 const LJ := preload("res://tests/life/life_journey.gd")
 const RR := preload("res://tests/roadlife/test_region_ride.gd")
+const Ways := preload("res://world/region/tests/test_ways_ridden.gd")
 const Shelf := preload("res://world/region/region_plan_shelf.gd")
 const RegionPlan := preload("res://world/region/region_plan.gd")
 const KEYS_M := 320.0
@@ -116,8 +117,7 @@ func _before(to: Vector2) -> String:
 		q.exclude = [a.get_rid()]
 		var hit := a.get_world_3d().direct_space_state.intersect_ray(q)
 		if not hit.is_empty():
-			var n: Node = hit["collider"]
-			said.append("%.1f m up: %s/%s at %s" % [h, n.get_parent().name, n.name, str((hit["position"] as Vector3).snappedf(0.1))])
+			said.append("%.1f m up: %s at %s" % [h, Ways._what(hit, _at()), str((hit["position"] as Vector3).snappedf(0.1))])
 	var near := ""
 	for st: Dictionary in v.world.region.design.sites:
 		for part: Dictionary in st.get("parts", []):

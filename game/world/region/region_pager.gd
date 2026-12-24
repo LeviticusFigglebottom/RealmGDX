@@ -301,6 +301,7 @@ func prepare(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}
 	design.settlement_facts = p_settle.get("facts", {})      # cloud F, SETTLEMENTS.md: the journey's Chronicle facts
 	design.settlement_knobs = p_settle.get("knobs", {})      # and settlement.* settings
 	design.variant_of = p_settle.get("variant_of", Callable())      # houses burnt since (TownMarks)
+	design.ruined = p_settle.get("ruined", {})      # and by the Chronicle's own count
 	design.set_meta(&"poi_knobs", p_settle.get("poi_knobs", {}))   # cloud L pois: world.poi_density, content.*
 	design.set_meta(&"poi_events", p_settle.get("poi_events", []))  # cloud L pois: Chronicle events with a place (POIS.md)
 	design.set_meta(&"poi_sites", p_settle.get("poi_sites", []))    # cloud L pois: Chronicle get_sites rows (POIS.md)

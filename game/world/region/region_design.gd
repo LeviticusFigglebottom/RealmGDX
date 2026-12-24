@@ -178,6 +178,8 @@ var settlement_knobs := {}
 ## What has befallen houses (settlement id, house id) -> "" or a state (TownMarks.variant_of; SettlementPlanner.apply_marks).
 ## Read once, on the thread that calls setup (the main one in the game).
 var variant_of := Callable()
+## Settlement id -> the share of its homes that lies in ruins today (SettlementPlanner.ruined_of), in the wide country.
+var ruined := {}
 static var tool_sheer_foot := false    # for the test that plants the fault: shoulders that stop short as walls
 var home_land := ""                    # the land Belorgard's basin wears in this world's climate (HomeLand), "" its own meadow
 

@@ -124,8 +124,11 @@ static func plan(design: RegionDesign) -> void:
 	SettlementDress.plan_all(design)          # what stands round them (settlement/dress): yards, props, worn ground
 	for rec: Dictionary in design.settlement_recs:
 		SettlementPlanner.assign_variants(design, rec)
-		if design.variant_of.is_valid():
-			SettlementPlanner.apply_marks(design, rec, design.variant_of)
+		var ruins := SettlementPlanner.ruin_marks(rec, float(design.ruined.get(int(rec.get("settlement_id", 0)), 0.0)), design.seed_val)
+		if design.variant_of.is_valid() or not ruins.is_empty():
+			SettlementPlanner.apply_marks(design, rec, func(sid: int, house: String) -> String:
+				var own := String(design.variant_of.call(sid, house)) if design.variant_of.is_valid() else ""
+				return own if own != "" else String(ruins.get(house, "")))
 	var own: Array[PackedVector2Array] = []
 	for rec2: Dictionary in design.settlement_recs:
 		if (rec2.get("own_ground", PackedVector2Array()) as PackedVector2Array).size() > 2:
