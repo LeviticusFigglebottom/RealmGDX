@@ -27,10 +27,10 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 				B.box(c, "stone", i, 0, k, mini(i + 7, x1 - 4), 0, mini(k + 7, z1 - 4))
 	# the upper floor stands over the back half: a gallery looks down into the hall
 	B.bands(c, "plank", x0 + 4, F2, z0 + 4, x1 - 4, F2 + 1, z0 + 24, 1)
-	for bx in range(x0 + 10, x1 - 6, 13):
+	for bx in range(x0 + 10, x1 - 6, 18):
 		B.box(c, "timber", bx, F2 - 2, z0 + 4, bx + 1, F2 - 1, z0 + 24)
 		B.box(c, "timber", bx, 1, z0 + 23, bx + 1, F2 - 1, z0 + 24)
-	for rx in range(x0 + 4, x1 - 3, 4):
+	for rx in range(x0 + 4, x1 - 3, 8):
 		B.box(c, "timber", rx, F2 + 2, z0 + 24, rx, F2 + 8, z0 + 24)
 	B.box(c, "timber", x0 + 4, F2 + 9, z0 + 24, x1 - 4, F2 + 9, z0 + 24)
 	# windows, two rows, tall; the glass long gone, one lit by night
@@ -54,6 +54,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	_roof(c, x0, z0, x1, z1, hv, s)
 	_tower(c, -s * 76, -72, s)
 	_grounds(c, spec, s)
+	B.weather(c)
 	B.at(c, "enter", c.cx, c.gy + 1, c.cz + z1)
 	B.at(c, "stand:listen", c.cx, c.gy + 1, c.cz - 43)
 	B.at(c, "act:lay", c.cx + s * 12, c.gy + 1, c.cz - 43)
@@ -116,16 +117,19 @@ static func _roof(c: PoiCanvas, x0: int, z0: int, x1: int, z1: int, y: int, s: i
 	for t in range(0, 34, 2):
 		var h := int(hz * (1.0 - t / 34.0))
 		for i in range(x0 - 2, x1 + 3):
-			var ruin := float(i * s) / 64.0 + (c.h(i / 6, t / 5, 4) - 0.5) * 0.35       # -1 whole .. 1 gone
+			var ruin := float(i * s) / 64.0 + (c.h(i / 8, t / 6, 4) - 0.5) * 0.35       # -1 whole .. 1 gone
 			var rib := posmod(i, 13) < 2
 			if ruin > 0.12 and not (rib and t < 30 - int(ruin * 14.0)):
 				continue
+			if ruin <= 0.12:                 # whole: a ceiling under it, no loft to look into
+				B.box(c, "roof", i, y + t, mz - h, i, y + t + 1, mz + h)
+				continue
 			for sg: int in [-1, 1]:
-				B.box(c, "timber" if ruin > 0.12 else "roof", i, y + t, mz + sg * h, i, y + t + 2, mz + sg * maxi(h - 3, 0))
+				B.box(c, "timber", i, y + t, mz + sg * h, i, y + t + 2, mz + sg * maxi(h - 3, 0))
 			if i == x0 or i == x0 + 1 or i == x1 or i == x1 - 1:
-				if ruin <= 0.12 or t < 12:
+				if t < 12:
 					B.box(c, "stone", i, y + t, mz - maxi(h - 1, 0), i, y + t + 1, mz + maxi(h - 1, 0))
-	for q in 12:                           # what fell
+	for q in 5:                            # what fell
 		B.lump(c, "rubble" if q % 3 else "roof", Vector3(s * c.rint(18, 54), 1, z1 + c.rint(3, 12) if q < 6 else z0 - c.rint(3, 9)), Vector3(c.rrange(2, 5), c.rrange(1, 3), c.rrange(2, 5)), 0.4)
 	B.cut(c, s * 34 - 16, y - 11, z1 - 3, s * 34 + 15, y + 2, z1 + 1)      # the wall has gone with it
 	for i2 in range(-16, 16, 3):
@@ -154,21 +158,21 @@ static func _tower(c: PoiCanvas, x: int, z: int, _s: int) -> void:
 
 
 static func _grounds(c: PoiCanvas, spec: Dictionary, s: int) -> void:
-	B.path(c, spec, 0, 9, -23, 118, "path", 7, 1)
+	B.path(c, spec, 0, 9, -23, 118, "path", 15, 1)
 	# the dry basin with its headless figure, beside the way
 	c.ring("stone", c.cx + s * 40, c.cz + 14, 16.0, 13.0, c.gy, c.gy + 4)
 	c.disc("dark", c.cx + s * 40, c.cz + 14, 13.0, c.gy, c.gy, 1)
 	B.stones(c, "stone", s * 40 - 3, 0, 11, s * 40 + 3, 6, 17)
 	B.box(c, "stone2", s * 40 - 2, 7, 13, s * 40 + 2, 17, 15)
 	B.box(c, "stone2", s * 40 - 4, 12, 14, s * 40 + 4, 16, 14)
-	for q in 4:                            # yews
+	for q in 2:                            # yews
 		for sd: int in [-1, 1]:
 			if q == 1 and sd == s:
 				continue
-			var p := Vector3(sd * 24 + c.rint(-2, 2), -2, -4 + q * 30)
+			var p := Vector3(sd * 24 + c.rint(-2, 2), -2, 8 + q * 58)
 			var hv := c.rint(18, 34)
 			B.limb(c, "deadwood", p, p + Vector3(c.rint(-4, 4), hv, 0), 2.6, 0.9)
-			for b in 5:
+			for b in 4:
 				var from := p + Vector3(0, hv * (0.4 + b * 0.11), 0)
 				var a := b * 2.2 + q
 				B.limb(c, "deadwood", from, from + Vector3(cos(a) * hv * 0.28, hv * 0.22, sin(a) * hv * 0.28), 1.2, 0.6)
@@ -176,8 +180,8 @@ static func _grounds(c: PoiCanvas, spec: Dictionary, s: int) -> void:
 		B.stones(c, "stone", sd2 * 17 - 4, 0, 108, sd2 * 17 + 4, 25, 116)
 		B.box(c, "stone2", sd2 * 17 - 5, 26, 107, sd2 * 17 + 5, 27, 117)
 		c.disc("stone2", c.cx + sd2 * 17, c.cz + 112, 3.0, c.gy + 28, c.gy + 32, 2)
-		for q2 in 22:
+		for q2 in 10:
 			if c.h(q2, sd2, 9) > 0.22:
-				B.box(c, "iron", sd2 * (24 + q2 * 4), 0, 112, sd2 * (24 + q2 * 4), 15, 112)
+				B.box(c, "iron", sd2 * (24 + q2 * 8), 0, 112, sd2 * (24 + q2 * 8), 15, 112)
 		for y: int in [3, 13]:
 			B.box(c, "iron", mini(sd2 * 22, sd2 * 108), y, 112, maxi(sd2 * 22, sd2 * 108), y, 112)

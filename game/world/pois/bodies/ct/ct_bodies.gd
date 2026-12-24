@@ -179,22 +179,19 @@ static func hollow_roof(c: PoiCanvas, x0: int, z0: int, x1: int, z1: int, y: int
 		return y + hv
 	var span := (z1 - z0 if along_x else x1 - x0) + 6
 	var rise := int(ceil(float(span) * 0.5 * pitch))
-	for t2 in range(0, rise + 1, 2) if solid else range(rise + 1):
+	for t2 in range(0, rise + 1, 3) if solid else range(rise + 1):
 		var n := int(floor(float(t2) / pitch))
 		var nx := int(floor(float(t2 + 1) / pitch))
 		var hip := n if style == "hip" else 0
 		if solid:
-			var inn := 3                         # the gable's wall stands back under the eaves
 			if along_x and z0 - 3 + n <= z1 + 3 - n:
-				box(c, role, x0 - 3 + hip, y + t2, z0 - 3 + n, x1 + 3 - hip, y + t2 + 1, z1 + 3 - n)
+				box(c, role, x0 - 2 + hip, y + t2, z0 - 3 + n, x1 + 2 - hip, y + t2 + 2, z1 + 3 - n)
 				if style == "gable" and z0 + n + 1 <= z1 - n - 1:
-					cut(c, x0 - inn, y + t2, z0 + n + 1, x0 - 1, y + t2 + 1, z1 - n - 1)
-					cut(c, x1 + 1, y + t2, z0 + n + 1, x1 + inn, y + t2 + 1, z1 - n - 1)
-					box(c, gable, x0, y + t2, z0 + n + 1, x0, y + t2 + 1, z1 - n - 1)
-					box(c, gable, x1, y + t2, z0 + n + 1, x1, y + t2 + 1, z1 - n - 1)
+					box(c, gable, x0 - 2, y + t2, z0 + n, x0 - 2, y + t2 + 2, z1 - n)
+					box(c, gable, x1 + 2, y + t2, z0 + n, x1 + 2, y + t2 + 2, z1 - n)
 			elif not along_x and x0 - 3 + n <= x1 + 3 - n:
-				box(c, role, x0 - 3 + n, y + t2, z0 - 3 + hip, x1 + 3 - n, y + t2 + 1, z1 + 3 - hip)
-			top = y + t2 + 1
+				box(c, role, x0 - 3 + n, y + t2, z0 - 3 + hip, x1 + 3 - n, y + t2 + 2, z1 + 3 - hip)
+			top = y + t2 + 2
 			continue
 		var thick := maxi(nx - n + 1, 2)
 		if along_x:
@@ -339,6 +336,22 @@ static func path(c: PoiCanvas, spec: Dictionary, x: int, w: int, z0: int, z1: in
 		z = ze + 1 + gap
 		if gap > 0 and PoiBody.land_at(spec, float(x) / INV, float(z) / INV) < -0.2:
 			z -= gap
+
+
+## The land's moss and snow on a wide place, in patches of a metre (row `passes`: ["state"]): the contract's own passes go voxel
+## by voxel, and on five houses that is a third of all there is to draw.
+static func weather(c: PoiCanvas) -> void:
+	var snow := float(c.traits.get("snow_cap", 0.0))
+	if snow <= 0.0:
+		return
+	for k in range(4, c.sz - 4, 2):
+		for i in range(4, c.sx - 4, 2):
+			if VoxelVolume.hash3(c.seed_v, (i + int(4.0 * sin(k * 0.21))) / 12, k / 12) > 0.25 + snow:
+				continue
+			for q: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+				var t := c.vol.get_column_top(i + q.x, k + q.y)
+				if t > c.gy + 3 and t < c.sy - 3:
+					c.fill("snow", i + q.x, t, k + q.y, i + q.x, t, k + q.y)
 
 
 # ------------------------------------------------------------------ what moves

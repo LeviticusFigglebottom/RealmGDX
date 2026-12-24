@@ -781,6 +781,7 @@ $godotSuites = @(
     # The six forms built last (scenic_forms_d.gd): whole, bounded, solid where they are hard, the same each time (headless, seconds).
     @{ Name = "test_wild_scenic_forms_d"; Script = "res://tests/wild/test_wild_scenic_forms_d.gd" },
     @{ Name = "test_place_bodies"; Script = "res://tests/wild/test_place_bodies.gd" },
+    @{ Name = "test_ct_bodies"; Script = "res://tests/bodies/test_ct_bodies.gd" },
     # cloud Y: each land's two scenic places stand wherever the land lies, near enough to a road to be met (six real countries, ~2 min).
     @{ Name = "test_wild_scenic_lands"; Script = "res://tests/wild/test_wild_scenic_lands.gd" },
     # The same as a player meets one: REALM_REGION=1 set by the test, by keys to the nearest, its card, a load (about 10 min).

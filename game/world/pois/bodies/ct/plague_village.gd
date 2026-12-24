@@ -59,6 +59,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			shrouded(c, c.rint(-9, 9), 8 + q2 * 15, c.gore == "full")
 	if laid:
 		B.laid_out(c, 0, 1, 34)
+	B.weather(c)
 	B.at(c, "stand:listen", c.cx, c.gy + 1, c.cz + 48)
 	B.at(c, "act:lay", c.cx + 6, c.gy + 1, c.cz + 48)
 	B.at(c, "ghost:night", c.cx, c.gy + 1, c.cz - 20)

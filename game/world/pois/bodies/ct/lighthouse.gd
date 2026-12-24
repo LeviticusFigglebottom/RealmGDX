@@ -8,7 +8,7 @@ const B := preload("res://world/pois/bodies/ct/ct_bodies.gd")
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var sides := 0 if c.r01() < 0.6 else 8
-	var hv := c.rint(108, 136)
+	var hv := c.rint(98, 118)
 	var side := -1 if c.r01() < 0.5 else 1
 	var white := c.r01() < 0.6
 	var tx := -side * 14
@@ -25,7 +25,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var r1 := 17.0
 	var y := 0
 	while y < hv:
-		var r := lerpf(r0, r1, float(y) / float(hv))
+		var r := lerpf(r0, r1, floorf(float(y) / float(hv) * 4.0) / 3.0)
 		var ye := mini(y + 11, hv - 1)
 		var role := "canvas" if white and (y / 24) % 2 == 1 else "stone"
 		c.ring(role, ci, ck, r, 13.0, c.gy + y, c.gy + ye, sides)

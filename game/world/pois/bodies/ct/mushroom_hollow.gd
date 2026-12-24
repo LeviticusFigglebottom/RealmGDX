@@ -15,11 +15,11 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var ci := c.cx
 	var ck := c.cz + z
 	# the stem, wide at the foot, hollow to twice a man's height
-	for y in hv:
+	for y in range(0, hv, 2):
 		var f := float(y) / float(hv)
 		var r := 23.0 - 9.0 * sin(clampf(f, 0.0, 1.0) * PI * 0.62) + 2.0 * maxf(0.0, 0.12 - f) * 20.0
-		c.ring("canvas", ci, ck, r, 14.5 if y < 24 else 0.0, c.gy + y, c.gy + y)
-		if y % 9 == 4 and y > 24:
+		c.ring("canvas", ci, ck, r, 14.5 if y < 24 else 0.0, c.gy + y, c.gy + mini(y + 1, hv - 1))
+		if y % 10 == 4 and y > 24:
 			c.ring("bone", ci, ck, r + 0.8, r - 1.0, c.gy + y, c.gy + y)
 	c.disc("plank", ci, ck, 14.5, c.gy, c.gy, 1)
 	c.ring("bone", ci, ck, 21.0, 14.0, c.gy + 24, c.gy + 25)
@@ -64,17 +64,17 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 
 static func _cap(c: PoiCanvas, ci: int, ck: int, hv: int, r: int, shape: String, cap: String) -> void:
 	var th := {"dome": 24, "bell": 34, "plate": 13}[shape] as int
-	for t in th:
+	for t in range(0, th, 2):
 		var f := float(t) / float(th)
 		var rad := float(r)
 		match shape:
 			"dome": rad = r * sqrt(maxf(0.0, 1.0 - f * f))
 			"bell": rad = r * (1.0 - pow(f, 0.8)) * (1.0 + 0.35 * sin(f * PI)) + 1.0
 			"plate": rad = r * (0.94 + 0.14 * f) if t < 7 else r * (1.05 - (f - 0.5) * 1.1)
-		c.disc(cap, ci, ck, rad, c.gy + hv + t, c.gy + hv + t, 1)
+		c.disc(cap, ci, ck, rad, c.gy + hv + t, c.gy + hv + t + 1, 2)
 	# gills: ribs of pale stuff under the cap, lit between
-	for a in 40:
-		var ang := a * TAU / 40.0
+	for a in 24:
+		var ang := a * TAU / 24.0
 		for d in range(12, r - 3):
 			var i := ci + int(roundf(cos(ang) * d))
 			var k := ck + int(roundf(sin(ang) * d))

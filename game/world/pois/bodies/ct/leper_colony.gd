@@ -61,7 +61,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var gd := -s * 36 - 17
 	if n == 5:
 		gd = -s * 34 - 17
-	for row in 4:
+	for row in 3:
 		B.box(c, "soil", gd, 0, 14 + row * 8, gd + 34, 1, 17 + row * 8)
 		for i in range(gd + 1, gd + 34, 5):
 			B.box(c, "crop" if row % 2 else "leaf", i, 2, 14 + row * 8, i + 1, c.rint(2, 4), 15 + row * 8)
@@ -73,6 +73,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		B.box(c, "timber", gx - 2, 6, gz - 8, gx + 2, 6, gz - 8)
 		if g % 2 == 0:
 			B.box(c, "accent", gx - 1, 2, gz + 3, gx + 1, 2, gz + 3)
+	B.weather(c)
 
 
 static func _chapel(c: PoiCanvas, x: int, z: int) -> void:
