@@ -62,8 +62,17 @@ func _begin_noble(seed_val: int, smallest := true) -> bool:
 		return false
 	v.enable_autosave = false
 	await _frames(20)
+	_own_way(v)
 	await p.survey("arrival")
 	return true
+
+
+## "I know these roads", the button's own call: whoever is shown the valley meets one new thing at a time in his first hour, and the map
+## table has no words for him before Marta has welcomed him (ValleyFirstHour). A noble of the realm knows his way.
+static func _own_way(lv: LivingValley) -> void:
+	var o := lv.get_node_or_null("ValleyOrientation") as ValleyOrientation
+	if o != null and o.line() != null and o.line().is_active(lv.local_slot):
+		o.choose("skip")
 
 
 func _page(name: String) -> bool:
