@@ -393,6 +393,9 @@ func _at_water(row: Dictionary, near: Vector2, rch: float) -> Array:
 			var d := p.distance_to(near)
 			if d > rch:
 				continue
+			if row.has("across") and not range(1, int(row["across"]) + 1).all(func(m: int) -> bool: return Poi.wet(design, p.x - up.x * m, p.y - up.y * m)):
+				why["water:across"] = int(why.get("water:across", 0)) + 1
+				continue
 			var x := {"water": water, "water_y": float(e[2]), "water_at": p}
 			var yaw := atan2(-up.x, -up.y)
 			match g:
@@ -423,6 +426,8 @@ func _look(kind: String, row: Dictionary, at: Vector2, yaw_in: float, extra: Dic
 	var x := extra.duplicate()
 	if g == "bridge":
 		lh = Vector2(maxf(lh.x, float(x["half_width"]) + 1.5), float(x["half_len"]) + 3.0)
+		if float(x["half_len"]) > float(row.get("span_max", 99.0)):
+			return _no("bridge:span")
 		var deck := float(x["deck_y"])
 		var bed := deck
 		for k0 in 9:
