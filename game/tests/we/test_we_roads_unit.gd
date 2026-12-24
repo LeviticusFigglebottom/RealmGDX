@@ -145,10 +145,7 @@ static func hoard(good: StringName, lo: float, hi: float, sell_bp: int, purse :=
 	var g := String(good)
 	var base := int(ValleySurfaces.BASE_PRICES[good])
 	var best := {"day": 0.0, "n": 0}
-	var up := ValleyLand.step_of(m, "dearth_step_bp", g, 300)
-	var up_most := ValleyLand.step_of(m, "dearth_max_bp", g, 3000)
 	var down := ValleyLand.step_of(m, "glut_step_bp", g, 300)
-	var down_most := ValleyLand.step_of(m, "glut_max_bp", g, 3000)
 	if not purse:      # the planted fault: stalls that never tire of one good, either (cloud W's steeper timber caught it alone)
 		down = 0
 	for n: int in [1, 2, 3, 4, 6, 8, 12, 16, 24, 40]:
@@ -157,7 +154,7 @@ static func hoard(good: StringName, lo: float, hi: float, sell_bp: int, purse :=
 		for _d in 90:
 			for _i in n:
 				coin -= maxi(1, base * ValleyLand.glutted_bp(roundi(10000.0 * lo), glut, 4.0) / 10000)
-				glut = ValleyLand.glut_after_buy(glut, 1, up, up_most)
+				glut = ValleyLand.glut_step(m, g, glut, true)
 			glut = ValleyLand.glut_after_day(glut, float(m.get("decay_per_day", 0.5)))
 		glut = 0
 		var till := int(m.get("purse_mean_cp", 2000))
@@ -168,7 +165,8 @@ static func hoard(good: StringName, lo: float, hi: float, sell_bp: int, purse :=
 					break
 				till -= got
 				coin += got
-				glut = ValleyLand.glut_after_sale(glut, 1, down, down_most)
+				if down > 0:
+					glut = ValleyLand.glut_step(m, g, glut, false)
 			glut = ValleyLand.glut_after_day(glut, float(m.get("decay_per_day", 0.5)))
 			till = ValleyLand.purse_after_day(till, int(m.get("purse_mean_cp", 2000)), int(m.get("purse_step_cp", 160)))
 		if float(coin) / 180.0 > float(best["day"]):

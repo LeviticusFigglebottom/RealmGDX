@@ -17,6 +17,8 @@ const SCHEMA_VERSION := 1
 const MODE_OFF := &"off"
 const MODE_WET_COLD := &"wet_cold"
 
+const CHILL_LEVEL := 2.0       # how cold a point of chill makes a body in the end (tick_slot, body_tau_s)
+
 const SHIVER_BARKS: Array[String] = [
 	"B-brrr... soaked to the bone.",
 	"Need a hearth before my fingers stiffen.",
@@ -134,6 +136,9 @@ static func _finite_float(val: Variant, fallback: float) -> float:
 
 ## Deterministic fixed-step update for one valid player slot.
 ## `env`: {in_water, submersion, rain, tide_wet, ambient_temp_c, near_hearth, hearth_strength, wind_chill, insulation, heat_load}
+## Lane N (docs/cloud/n/reach/cold.md): with `body_tau_s` > 0 the cold settles toward what the air, the wet and the wind
+## make of a body (CHILL_LEVEL a point of chill), over that many seconds (a fire warms in a fifth of it), instead of
+## running to the end of the scale within seconds of any cool day. Without it the old rates hold.
 func tick_slot(player_slot: int, dt: float, env: Dictionary = {}) -> Dictionary:
 	if not is_valid_slot(player_slot):
 		return {}
@@ -152,6 +157,7 @@ func tick_slot(player_slot: int, dt: float, env: Dictionary = {}) -> Dictionary:
 	var hearth_strength := clampf(_finite_float(env.get("hearth_strength", 1.0 if near_hearth else 0.0), 1.0 if near_hearth else 0.0), 0.0, 2.0)
 	var wind_chill := maxf(0.0, _finite_float(env.get("wind_chill", 0.0), 0.0))
 	var insulation := clampf(_finite_float(env.get("insulation", 0.15), 0.15), 0.0, 0.70)
+	var body_tau := maxf(0.0, _finite_float(env.get("body_tau_s", 0.0), 0.0))
 
 	# 1. Wetness evolution.
 	var wet := float(st["wetness"])
@@ -174,7 +180,10 @@ func tick_slot(player_slot: int, dt: float, env: Dictionary = {}) -> Dictionary:
 	var wet_chill := (wet / 100.0) * 18.0 * cool_factor
 	var amb_chill := maxf(0.0, 15.0 - ambient_temp_c) * 1.15
 	var total_chill := (wet_chill + amb_chill + wind_chill * 4.0 * maxf(cool_factor, 0.25)) * (1.0 - insulation)
-	if hearth_active:
+	if body_tau > 0.0:
+		var settle := 0.0 if hearth_active or ambient_temp_c >= 22.0 else clampf(total_chill * CHILL_LEVEL, 0.0, 100.0)
+		cold += (settle - cold) * (1.0 - exp(-step_dt / (body_tau * (0.2 if hearth_active else 1.0))))
+	elif hearth_active:
 		var net_warm := 28.0 * hearth_strength - total_chill * 0.35
 		cold -= net_warm * step_dt
 	elif ambient_temp_c >= 22.0 and not in_water:

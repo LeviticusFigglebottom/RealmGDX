@@ -296,6 +296,16 @@ static func want_behind(goods: Array, tid: String) -> String:
 	return best
 
 
+## `tid` on `goods` (the Chronicle's own board) is still dear, but on its way down: under its smoothed price by `by_bp`.
+static func easing(goods: Array, tid: String, by_bp: int) -> bool:
+	var at := float(ValleyRoadTravel.cfg("stalls").get("dear_at", 1.5))
+	for g: Variant in goods:
+		if g is Dictionary and String((g as Dictionary).get("theme_id", "")) == tid:
+			var r: Dictionary = g
+			return float(r.get("index_ratio", 1.0)) >= at and float(r.get("trend", 0.0)) * 10000.0 <= -float(by_bp)
+	return false
+
+
 static func trend_arrow(pct: float) -> String:
 	if pct >= STEADY_PCT:
 		return "▲"

@@ -65,9 +65,9 @@ func _on_command(rec: Dictionary) -> void:
 	send(int(rec.get("player_slot", -1)), op == &"sell", good, int(a.get("qty", 1)), settlement_of(str(a.get("market", ""))))
 
 
-func _on_sold_aside(slot: int, good: StringName, qty: int) -> void:
+func _on_sold_aside(slot: int, good: StringName, qty: int, market_id: StringName = &"") -> void:
 	if not planted_deaf:
-		send(slot, true, good, qty, settlement_of(""))
+		send(slot, true, good, qty, settlement_of(String(market_id)))
 
 
 ## One trade as the Chronicle's player command. Its trader has to stand in that town, so he is brought there first.

@@ -292,9 +292,9 @@ func resident_home_lot(slot: int) -> String:
 	if site.is_empty() or r == null or r.places == null:
 		return ""
 	var door3: Vector3 = site["door"]
-	var c3: Vector3 = site["pos"]
+	var z3: Vector3 = (site["xf"] as Transform3D).basis.z        # out of the house: its door need not be the wall's middle (V118)
 	var door := Vector2(door3.x, door3.z)
-	var out := (door - Vector2(c3.x, c3.z)).normalized()
+	var out := Vector2(z3.x, z3.z).normalized()
 	if out.length() < 0.5:
 		out = Vector2(0, 1)
 	return _add_lot(r, lot_id(slot), door, out)

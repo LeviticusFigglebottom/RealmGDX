@@ -12,7 +12,7 @@ extends SceneTree
 ##                 on she buys again, as many as her purse stretches to
 ##   WK06 ERRORS   0 script errors
 ## The hero is placed at each place (code); keys and card buttons do the rest. N_WEEK=fish,quarry,hunt,farm,forge picks
-## trades (default all), N_WEEK_PLANT=nostock keeps the river, face and wood from growing back (WK03 must go red).
+## trades (default all), N_WEEK_SEASON=spring.. the season the journey begins in, N_WEEK_PLANT=nostock keeps the river, face and wood from growing back (WK03 must go red).
 ## Exit code = failures. Run: godot --headless --path game --script res://scenes/valley/n/tests/test_n_week_e2e.gd
 
 const LAUNCHER_SCENE := "res://scenes/launcher.tscn"
@@ -249,6 +249,7 @@ func sleep() -> bool:
 	rq.open_wait()
 	await _frames(2)
 	LJ.press_card(v, "wait_dawn")
+	await LJ.through_night(self, v)
 	await _frames(4)
 	return false
 
@@ -278,7 +279,20 @@ func day_quarry(_d: int) -> void:
 	await leave()
 
 
+## An honest man reads the card at the wood: where the game is the ruler's (cloud U's forest law) he buys the hunter's leave
+## at the notice board first. Without it the watch took him for a poacher and the inn let him no bed. The clerk's own call.
+func hunters_leave() -> void:
+	var book := RealmLawBook.of(v.session)
+	if book != null and book.stands("forest_law") and book.days_left(v.local_slot, "hunt_until") <= 0:
+		var c0 := purse()
+		if bool(book.ask(v.local_slot, "hunt").get("ok", false)):
+			print("      the hunter's leave (%d)" % (c0 - purse()))
+		else:
+			refuse("no hunter's leave (purse %d)" % purse())
+
+
 func day_hunt(_d: int) -> void:
+	await hunters_leave()
 	if not land.has_tool(v.local_slot, "bow"):
 		if not await trade("hunt", "buy:bow"):
 			return
@@ -454,6 +468,8 @@ func _boot(tag: String) -> Dictionary:
 	await _frames(3)
 	var menu := launcher.menu_node
 	menu.schema_config.set_knob("player.needs", "full")
+	if OS.get_environment("N_WEEK_SEASON") != "":
+		menu.schema_config.set_knob("time.start_season", OS.get_environment("N_WEEK_SEASON"))
 	var cfg: Dictionary = menu.launch_new_world()
 	await _frames(6)
 	v = launcher.active_world as LivingValley

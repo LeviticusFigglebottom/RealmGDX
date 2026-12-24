@@ -378,9 +378,11 @@ func after_world_ready() -> void:
 	LoadTrace.add("economy.mounts", lt)
 	if ThemeTown.runs("land"):
 		ValleyLand.of(host).build(host.get("world") as ValleyWorld)  # lane N land: the strip, the race, the quarry, the wood, the pen, the buyer
+		ValleyShare.of(host).build()  # lane N share: the player's goods on the carts
 	ValleyNeeds.of(host).build(host.get("world") as ValleyWorld)  # lane N needs: well, river, hatch, healer, the fever
 	if ThemeTown.runs("homestead"):
 		ValleyHomestead.of(host).build(host.get("world") as ValleyWorld)  # lane N home: the plot, the build, the home and shop
+		ValleyHouseInside.of(host).build(host.get("world") as ValleyWorld)  # lane N V118: the finished house, walked into
 	if ThemeTown.runs("water"):
 		ValleyWater.of(host).build(host.get("world") as ValleyWorld)  # lane N water: the jetty's boats, swimming, horse gear
 	if ThemeTown.runs("family"):
@@ -388,6 +390,7 @@ func after_world_ready() -> void:
 	if ThemeTown.runs("weave"):
 		ValleyWeave.of(host).build(host.get("world") as ValleyWorld)  # lane N weave: the family at home, remarks, work as exertion
 	ValleyRest.of(host)  # lane N time: the wait key (rest_wait) and the Flagon asks before a room
+	ValleyWaking.of(host).build()  # lane N waking: a night in the open that a party near it breaks
 	ValleyBandView.of(host)  # lane N review: the band in words, aside from the one met, no follower's E in a fight
 	ArrivalCardT.of(host).call(&"watch", host.get("world"))  # b1 safety: the loading card over a long arrival hold
 	if session != null and session.purse != null:

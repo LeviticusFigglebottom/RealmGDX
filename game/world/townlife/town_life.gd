@@ -557,7 +557,7 @@ func row_price(lv: Node, b: Dictionary, r: Dictionary, crises: Array, friend: in
 	var s: Object = lv.get(&"session")
 	var sf: Object = s.get(&"surfaces") if s != null else null
 	if g is Array and (g as Array).size() == 2 and sf != null and sf.has_method(&"buy_price"):
-		price = maxi(price, int((g as Array)[1]) * int(sf.call(&"buy_price", StringName(String((g as Array)[0])))))
+		price = maxi(price, int((g as Array)[1]) * int(sf.call(&"buy_price", StringName(String((g as Array)[0])), market_of(lv, b))))
 	return price
 
 
@@ -608,10 +608,18 @@ static func _use_effects(use_v: Variant) -> Array:
 	return out
 
 
+## The stalls whose prices this business goes by: its own country town's (lane N by role), "" for the board of the town the
+## walked valley stands for.
+func market_of(lv: Node, b: Dictionary) -> StringName:
+	var s := lv.get(&"session") as ValleySession
+	var rec := ValleyTownHouse.record(lv, int(town_of(lv, String(b["sid"])).get("settlement_id", 0))) if s != null and s.surfaces != null else {}
+	return SettlementServices.open_market(s.surfaces, rec, s.chronicle) if not rec.is_empty() else &""
+
+
 func sell_price(lv: Node, b: Dictionary, good: String) -> int:
 	var s: Object = lv.get(&"session")
 	var sf: Object = s.get(&"surfaces") if s != null else null
-	var base := int(sf.call(&"sell_price", StringName(good))) if sf != null and sf.has_method(&"sell_price") else 5
+	var base := int(sf.call(&"sell_price", StringName(good), market_of(lv, b))) if sf != null and sf.has_method(&"sell_price") else 5
 	var bp := int((TownCatalog.kind(String(b["kind"])).get("buy_bp", 9000)))
 	return maxi(1, (base * bp) / TownModel.BP)
 
@@ -629,7 +637,7 @@ func sell(lv: Node, b: Dictionary, good: String) -> Dictionary:
 	if int(st.get("till", 0)) < price:
 		return {"ok": false, "text": TownModel.fill(TownCatalog.word("till_short"), vars_of(lv, b))}
 	sf.call(&"credit_goods", slot, StringName(good), -1)
-	sf.emit_signal(&"sold_aside", slot, StringName(good), 1)     # the town has one more of it: the next fetches less, here and at the stalls
+	sf.emit_signal(&"sold_aside", slot, StringName(good), 1, market_of(lv, b))     # the town has one more of it: the next fetches less, here and at the stalls
 	pay(lv, price)
 	st["till"] = int(st.get("till", 0)) - price
 	TownLifeLog.of(s).set_biz(slot, String(b["bid"]), st)
