@@ -1,4 +1,4 @@
-# Result 1224_012534_dungeons (part, 2 to come, 01:38 UTC, by GT8)
+# Result 1224_012534_dungeons (part, 1 to come, 01:41 UTC, by GT8)
 - branch: claude/prod-ladders@4d40e5dd; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -11,6 +11,7 @@
 | test_site_ladders | 0 | 122 | 0 | 0 |
 | test_swim_and_needs | 0 | 3 | 0 | 0 |
 | test_swim_pose | 0 | 82 | 0 | 0 |
+| test_valley_saddle | 0 | 277 | 0 | 2 |
 | test_valley_site_dungeon_mount | 0 | 178 | 0 | 3 |
 
 **lambda_lint** (rc=0, 7 s)
@@ -81,6 +82,11 @@ SWIM_AND_NEEDS_TESTS: passed=36 failed=0 digest=c3a61e48e49d631683963f422d8370ce
 
 **test_swim_pose** (rc=0, 82 s)
 ```
+```
+
+**test_valley_saddle** (rc=0, 277 s)
+```
+VALLEY_SADDLE_SUMMARY: passed=55 failed=0
 ```
 
 **test_valley_site_dungeon_mount** (rc=0, 178 s)
