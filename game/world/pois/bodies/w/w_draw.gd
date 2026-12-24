@@ -299,3 +299,123 @@ static func turn_about(c: PoiCanvas) -> void:
 	for q in c.taken.size():
 		var r: Rect2 = c.taken[q]
 		c.taken[q] = Rect2(-r.end, r.size)
+
+
+## A number of the seed's own, apart from the canvas's draws: the same in `draw`, `parts` and `draw_part`. 0..1.
+static func of_seed(spec: Dictionary, n: int) -> float:
+	return VoxelVolume.hash3(int(spec["seed"]), n, 131)
+
+
+## The body drawn the other way round, left for right: voxels, hooks, lamps, claims.
+static func mirror(c: PoiCanvas) -> void:
+	var data := c.vol.get_data()
+	var out := PackedByteArray()
+	var n := c.sy * c.sz
+	for r in n:
+		var row := data.slice(r * c.sx, (r + 1) * c.sx)
+		row.reverse()
+		out.append_array(row)
+	c.vol.set_data(out)
+	for k in c.sz:
+		for i in c.sx / 2:
+			var a := i + k * c.sx
+			var b := c.sx - 1 - i + k * c.sx
+			var t := c.stand[a]
+			c.stand[a] = c.stand[b]
+			c.stand[b] = t
+	for list: Array in [c.hooks, c.lights, c.flames]:
+		for h: Dictionary in list:
+			var p: Vector3 = h["pos"]
+			h["pos"] = Vector3(-p.x, p.y, p.z)
+			if h.has("yaw"):
+				h["yaw"] = -float(h["yaw"])
+	for st: Dictionary in c.structs:
+		var i0 := int(st["i0"])
+		st["i0"] = c.sx - 1 - int(st["i1"])
+		st["i1"] = c.sx - 1 - i0
+	for q in c.taken.size():
+		var r2: Rect2 = c.taken[q]
+		c.taken[q] = Rect2(Vector2(-r2.end.x, r2.position.y), r2.size)
+
+
+## The one thing of its own a place has, which one traveller tells another of: which it is, and at which of `spots` (the first
+## that is free), the seed decides.
+static func own_thing(c: PoiCanvas, spec: Dictionary, spots: Array) -> void:
+	var first := int(of_seed(spec, 90) * 1000.0)
+	for q in spots.size():
+		var at: Vector2 = spots[(first + q) % spots.size()]
+		if c.is_free(at.x, at.y, 0.9, 0.9):
+			_thing(c, int(of_seed(spec, 91) * 9.999), at.x, at.y)
+			c.take(at.x, at.y, 1.0, 1.0)
+			return
+
+
+static func _thing(c: PoiCanvas, which: int, x: float, z: float) -> void:
+	var i := c.vi(x)
+	var k := c.vk(z)
+	var g := c.gy
+	match which:
+		0:                                                    # a great bell in a frame too low for it
+			for s: float in [-0.8, 0.8]:
+				rod(c, "timber", Vector3(x + s, 0.0, z), Vector3(x + s, 2.4, z), 2)
+			box(c, "timber", x - 1.0, 2.25, z - 0.125, x + 1.1, 2.5, z + 0.25)
+			for t in 9:
+				c.disc(BRIGHT, i, k, [5.5, 5.0, 4.6, 4.3, 4.0, 3.7, 3.2, 2.4, 1.2][t], g + 8 + t, g + 8 + t, 1)
+			c.fill(METAL, i, g + 6, k, i, g + 18, k)
+		1:                                                    # a ship's prow, far from any sea
+			for t2 in 22:
+				var w := 5 - t2 / 5
+				c.fill("plank" if t2 % 4 != 3 else "timber", i - w, g + t2, k - 5 + t2 / 3, i + w, g + t2, k - 2 + t2 / 3)
+			c.fill("bone", i - 1, g + 20, k + 3, i + 1, g + 25, k + 6)
+			c.fill(BRIGHT, i - 2, g + 25, k + 3, i + 2, g + 26, k + 6)
+		2:                                                    # a stone with a face
+			c.blob("stone", Vector3(i, g + 6, k), Vector3(6.0, 11.0, 5.0), 0.15)
+			for s2: int in [-2, 2]:
+				c.fill("dark", i + s2, g + 11, k + 3, i + s2, g + 12, k + 6)
+			c.fill("stone2", i, g + 7, k + 4, i, g + 10, k + 6)
+			c.fill("dark", i - 2, g + 5, k + 4, i + 2, g + 5, k + 6)
+		3:                                                    # an arch of two ribs a man can walk under
+			for s3: int in [-1, 1]:
+				for t3 in 20:
+					var a := float(t3) / 19.0 * PI * 0.5
+					c.fill("bone", i + int(s3 * 8.0 * cos(a)), g + int(20.0 * sin(a)), k, i + int(s3 * 8.0 * cos(a)) + s3, g + int(20.0 * sin(a)) + 2, k + 1)
+		4:                                                    # a nest on a wheel on a pole
+			rod(c, "timber", Vector3(x, 0.0, z), Vector3(x, 4.5, z), 2)
+			c.disc("timber", i, k, 5.5, c.vy(4.5), c.vy(4.5), 1)
+			c.ring("straw", i, k, 5.5, 2.5, c.vy(4.5) + 1, c.vy(4.5) + 3)
+			c.fill("feather", i - 1, c.vy(4.5) + 1, k - 1, i + 1, c.vy(4.5) + 3, k + 1)
+			c.fill("bone", i, c.vy(4.5) + 3, k + 1, i, c.vy(4.5) + 6, k + 1)
+		5:                                                    # an anchor stood on its flukes
+			c.fill(METAL, i - 1, g, k, i, g + 18, k + 1)
+			c.fill("timber", i - 6, g + 15, k, i + 5, g + 16, k + 1)
+			for t4 in 8:
+				for s4: int in [-1, 1]:
+					c.fill(METAL, i + s4 * t4, g + t4 / 3, k, i + s4 * t4, g + t4 / 3 + 1, k + 1)
+		6:                                                    # a game left standing between two stools
+			box(c, "timber", x - 0.125, 0.0, z - 0.125, x + 0.125, 0.75, z + 0.125)
+			for a2 in 6:
+				for b2 in 6:
+					c.fill("bone" if (a2 + b2) % 2 == 0 else "dark", i - 3 + a2, c.vy(0.75), k - 3 + b2, i - 3 + a2, c.vy(0.75), k - 3 + b2)
+			for p2: Vector2i in [Vector2i(-2, -2), Vector2i(1, 0), Vector2i(-1, 2)]:
+				c.fill(BRIGHT, i + p2.x, c.vy(0.75) + 1, k + p2.y, i + p2.x, c.vy(0.75) + 1, k + p2.y)
+			for s5: float in [-0.8, 0.8]:
+				box(c, "plank", x + s5 - 0.2, 0.0, z - 0.2, x + s5 + 0.2, 0.5, z + 0.2)
+		7:                                                    # a harness on a cross, set up against the birds
+			rod(c, "timber", Vector3(x, 0.0, z), Vector3(x, 1.9, z), 1)
+			box(c, "timber", x - 0.7, 1.375, z, x + 0.75, 1.5, z + 0.125)
+			box(c, METAL, x - 0.3, 0.75, z - 0.125, x + 0.375, 1.5, z + 0.25)
+			box(c, "rust", x - 0.2, 1.65, z - 0.125, x + 0.25, 2.0, z + 0.25)
+			box(c, "cloth", x - 0.3, 0.375, z, x + 0.375, 0.75, z + 0.125)
+		8:                                                    # a tree hung with ribbons and small coins
+			rod(c, "bark", Vector3(x, 0.0, z), Vector3(x, 2.5, z), 3)
+			c.blob("leaf", Vector3(i, c.vy(3.4), k), Vector3(10.0, 9.0, 10.0), 0.4)
+			for q in 9:
+				var a3 := float(q) * 0.7
+				var ii := i + int(cos(a3) * 7.0)
+				var kk := k + int(sin(a3) * 7.0)
+				c.fill(["cloth", BRIGHT, "bone"][q % 3], ii, c.vy(2.0) + q % 3, kk, ii, c.vy(3.0), kk)
+		_:                                                    # a great snail's house, or what looks like one
+			for t5 in 30:
+				var a4 := float(t5) * 0.42
+				var rr := 9.0 - float(t5) * 0.27
+				c.blob("bone" if t5 % 5 != 0 else "accent", Vector3(float(i) + cos(a4) * rr, float(g) + 8.0 + sin(a4) * rr, k), Vector3(2.6, 2.6, 3.0 + float(t5) * 0.06), 0.1)

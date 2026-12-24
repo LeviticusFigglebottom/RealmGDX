@@ -9,7 +9,7 @@ extends RefCounted
 ##   inside  a floor of one room over the post: the stones, the bin, the chute; the door stands open by day
 
 const D := preload("res://world/pois/bodies/w/w_draw.gd")
-const R_SAIL := 6.0
+const R_SAIL := 6.25                    # the longest a stock may be; the seed takes up to a metre and a half off
 const FLOOR := 3.0                       # the house's floor over the ground
 
 
@@ -20,7 +20,7 @@ static func plan(spec: Dictionary) -> Dictionary:
 	return {"base": ["trestle", "round", "mound"][int(float(u.call(1)) * 2.999)],
 		"w": 1.875 + 0.25 * floorf(float(u.call(2)) * 2.0), "l": 2.125 + 0.125 * floorf(float(u.call(3)) * 4.0),
 		"h": 4.0 + 0.375 * floorf(float(u.call(4)) * 3.0), "side": 1.0 if float(u.call(5)) < 0.5 else -1.0,
-		"cloth": "cloth" if float(u.call(6)) < 0.4 else "canvas", "sails": 4, "ang": float(u.call(7)) * 1.4 + 0.1}
+		"cloth": "cloth" if float(u.call(6)) < 0.4 else "canvas", "sails": 4, "stock": R_SAIL - 0.25 * floorf(float(u.call(8)) * 6.0), "ang": float(u.call(7)) * 1.4 + 0.1}
 
 
 static func _down(spec: Dictionary) -> bool:
@@ -57,6 +57,43 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	c.beam("timber", Vector3(c.cx + int(side) * 9, fy - 3, c.cz + l), Vector3(c.cx + int(side) * 14, c.gy + 7, c.cz + c.vn(6.6)), 2)
 	c.post("timber", c.cx + int(side) * 14, c.cz + c.vn(6.6), c.gy + 8, 2)
 	c.take(side * 1.5, 5.0, 0.8, 2.0)
+	_beside(c, spec)
+
+
+
+## What stands beside the mill: the miller's cottage, a granary on stones, a cart shed and a rick, or a walled garden; left or
+## right, before or behind, and somewhere the thing travellers tell of.
+static func _beside(c: PoiCanvas, spec: Dictionary) -> void:
+	var s := 1.0 if D.of_seed(spec, 51) < 0.5 else -1.0
+	var x := s * 7.6
+	var z: float = [-3.6, 0.4, 3.4][int(D.of_seed(spec, 52) * 2.999)]
+	match int(D.of_seed(spec, 53) * 3.999):
+		0:
+			D.put(c, "hut", x, z, 0 if D.of_seed(spec, 54) < 0.5 else (3 if s > 0.0 else 1), {"w": c.rrange(3.2, 3.8), "d": c.rrange(3.2, 3.8), "h": c.rrange(2.1, 2.6), "walls": "stone" if c.r01() < 0.5 else "culture",
+				"chimney": true, "windows": 2, "roof": "gable" if c.r01() < 0.6 else "hip"})
+		1:
+			for q: Vector2 in [Vector2(-1.1, -1.1), Vector2(1.1, -1.1), Vector2(-1.1, 1.1), Vector2(1.1, 1.1)]:
+				D.box(c, "stone", x + q.x - 0.2, 0.0, z + q.y - 0.2, x + q.x + 0.2, 0.625, z + q.y + 0.2)
+			D.box(c, "timber", x - 1.5, 0.625, z - 1.5, x + 1.5, 0.75, z + 1.5)
+			D.box(c, "plank", x - 1.4, 0.75, z - 1.4, x + 1.4, 2.75, z + 1.4, "bands")
+			D.box(c, "door", x - 0.4, 0.75, z + 1.4, x + 0.4, 2.25, z + 1.525)
+			for t in 11:
+				var w := 1.8 - float(t) * 0.16
+				D.box(c, "roof", x - 1.75, 2.75 + float(t) * 0.14, z - w, x + 1.75, 2.95 + float(t) * 0.14, z + w)
+			c.take(x, z, 1.8, 1.8)
+		2:
+			D.put(c, "lean_to", x, z, 0, {"w": 3.4, "d": 2.6, "h": 2.3})
+			D.put(c, "haystack", x, clampf(z + (4.0 if z < 1.0 else -4.2), -6.4, 6.4), 0, {"r": 1.4})
+		_:
+			for e: float in [-1.5, 1.5]:
+				D.wattle(c, Vector2(x + e, z - 2.2), Vector2(x + e, z + 2.2), 0.9)
+				D.wattle(c, Vector2(x - 1.5, z + e * 1.45), Vector2(x + 1.5, z + e * 1.45), 0.9)
+			for r in 4:
+				D.box(c, "soil", x - 1.1, 0.0, z - 1.8 + float(r) * 1.0, x + 1.1, 0.125, z - 1.3 + float(r) * 1.0)
+				for i in range(c.vi(x - 1.0), c.vi(x + 1.0), 3):
+					c.fill("leaf", i, c.gy + 1, c.vk(z - 1.55 + float(r) * 1.0), i + 1, c.gy + 2 + int(c.h(i, r, 55) * 3.0), c.vk(z - 1.55 + float(r) * 1.0) + 1)
+			c.take(x, z, 1.8, 2.4)
+	D.own_thing(c, spec, [Vector2(-s * 7.4, -4.6), Vector2(-s * 7.6, 4.8), Vector2(-s * 7.8, 0.6), Vector2(s * 7.6, -6.6)])
 
 
 static func _trestle(c: PoiCanvas, r: float, fy: int) -> void:
@@ -99,6 +136,7 @@ static func _house(c: PoiCanvas, spec: Dictionary, p: Dictionary, w: int, l: int
 	c.fill("door", c.cx + 5, fy + 1, c.cz + l + 1, c.cx + 5, fy + 16, c.cz + l + 8)       # it stands open, on its hinge
 	for s2: int in [-1, 1]:
 		c.clear(c.cx + s2 * w, fy + 10, c.cz - 3, c.cx + s2 * w, fy + 15, c.cz + 2)
+		c.pane(c.cx + s2 * w, fy + 10, c.cz - 3, c.cx + s2 * w, fy + 15, c.cz + 2)
 	if down:
 		for q in 3:                                                                        # what fell lies below
 			c.beam("timber", Vector3(c.cx + c.rint(-20, 20), c.gy + 1, c.cz + c.rint(-14, 14)), Vector3(c.cx + c.rint(-24, 24), c.gy + 2, c.cz + c.rint(-20, 20)), 2)
@@ -208,7 +246,7 @@ static func draw_part(_id: String, c: PoiCanvas, spec: Dictionary) -> void:
 		var a := float(p["ang"]) + TAU * float(q) / 4.0
 		var d := Vector2(cos(a), sin(a))
 		var e := Vector2(-d.y, d.x)                                                        # the side its cloth is on
-		var long := R_SAIL * PoiCanvas.INV * (0.45 if _down(spec) and q == 1 else 1.0)
+		var long := float(p["stock"]) * PoiCanvas.INV * (0.45 if _down(spec) and q == 1 else 1.0)
 		for s in range(0, int(long * 2.0)):                                                # the stock
 			var m := d * float(s) * 0.5
 			var i := c.cx + int(roundf(m.x))

@@ -15,9 +15,9 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var side := 1.0 if c.r01() < 0.5 else -1.0
 	var spread := c.rrange(0.8, 1.0)
 	# The walk runs straight out from where one comes; the pound lies beside its end, a second one across from it.
-	var hearts: Array = [Vector2(-side * 3.1, -8.0)]
+	var hearts: Array = [Vector2(-side * 3.1, c.rrange(-9.0, -6.4))]
 	if two:
-		hearts = [Vector2(-side * 3.1, -7.5), Vector2(side * 7.2, -6.5)]
+		hearts = [Vector2(-side * 3.1, c.rrange(-8.8, -6.8)), Vector2(side * c.rrange(6.4, 8.0), c.rrange(-8.0, -4.6))]
 	if is_nan(D.water(spec)):
 		D.pond(c, -HALF_X + 0.4, -13.4, HALF_X - 0.4, EDGE)
 	for h: Vector2 in hearts:
@@ -27,9 +27,11 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	# The bank.
 	var hx := -side * 8.6
 	D.patch(c, "path", 0.0, EDGE + 4.2, 10.5, 3.0)
-	D.put(c, "hut", hx, 9.2, 0, {"w": c.rrange(4.0, 4.8), "d": 3.4, "h": 2.2, "walls": "timber", "windows": 2})
+	D.put(c, "hut", hx, 9.2, 0, {"w": c.rrange(3.4, 5.4), "d": c.rrange(2.8, 4.2), "h": c.rrange(2.0, 2.7), "walls": ["timber", "log", "culture"][c.rint(0, 2)], "windows": 2, "round": D.of_seed(spec, 81) < 0.2, "roof": "gable" if c.r01() < 0.7 else "hip"})
 	_nets(c, side * 7.4, 8.8)
-	_nets(c, side * 10.4, 7.6)
+	if D.of_seed(spec, 82) < 0.6:
+		_nets(c, side * 10.6, c.rrange(6.4, 10.6))
+	D.own_thing(c, spec, [Vector2(-side * 12.4, 6.0), Vector2(side * 12.6, 11.4), Vector2(side * 6.4, 12.0), Vector2(-side * 4.4, 12.0)])
 	_smoke_rack(c, side * 3.4, 9.8, spec)
 	_punt(c, side * 11.0, EDGE - 0.2)
 	for q in 3 + 2 * int(D.did(spec, "help")):

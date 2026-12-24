@@ -221,11 +221,38 @@ static func _country_places(p_wp: WildPlaces, t: WildCountry.RegionTerrain, worl
 		# The kinds that stand in the valley on this seed whatever happens (not the Chronicle's new battles: those come and go
 		# with the years, and a country place must not move for them).
 		var list := c.plan(world_seed, t, valley_rows.filter(func(r: Dictionary) -> bool: return String(r.get("source", "")) in ["anchor", "native"]))
+		_give_room(c, t, list)
 		var n := WildCountryNests.new(c)
 		var dens := n.plan(world_seed, t, list)              # where the dens would lie if no beast had its lair yet: they keep their room
 		c.add_scenic(world_seed, t, list, dens, float(n.rules.get("place_clear_m", 260.0)))
 		_country_kept = {"design": id, "seed": world_seed, "list": list, "ms": float(Time.get_ticks_usec() - t0) / 1000.0}
 	return (_country_kept["list"] as Array).duplicate(true)
+
+
+## A place whose body finds no clear ground where it was laid (a battlefield is forty metres wide, a road post three) goes further into
+## the land, up to ROOM_M, to the nearest spot that has room. What worldgen laid stays where it lies. Those that find none stay too.
+const ROOM_M: Array[float] = [12.0, 24.0, 36.0, 48.0]
+
+static func _give_room(c: WildCountry, t: WildCountry.CountryTerrain, list: Array) -> void:
+	for r: Dictionary in list:
+		var poi := String(r["poi"])
+		if not PoiBody.has_body(poi) or not PoiBody.planned(r).is_empty() or bool(PoiBody.site(t, poi, r)["clear"]):
+			continue
+		var at: Vector3 = r["pos"]
+		var found := false
+		for m in ROOM_M:
+			for k in 12:
+				var q := Vector2(at.x, at.z) + Vector2.from_angle(TAU * float(k) / 12.0) * m
+				if c.ground_ok(t, q.x, q.y) != "":
+					continue
+				var tried := r.duplicate()
+				tried["pos"] = Vector3(q.x, t.height(q.x, q.y), q.y)
+				if bool(PoiBody.site(t, poi, tried)["clear"]):
+					r["pos"] = tried["pos"]
+					found = true
+					break
+			if found:
+				break
 
 
 ## ValleyWorld, before the country's woods are sown: their ground is kept from the first block on, on a load as well.
@@ -331,6 +358,8 @@ class BodyGround extends WildPlaces.Terrain:
 		return v if BASIN.has_point(Vector2(x, z)) else c
 	func height(x: float, z: float) -> float:
 		return _at(x, z).height(x, z)
+	func taken(mid: Vector2, half: Vector2, yaw: float) -> bool:
+		return _at(mid.x, mid.y).taken(mid, half, yaw)
 	func road_edge(x: float, z: float) -> float:
 		return _at(x, z).road_edge(x, z)
 	func river_edge(x: float, z: float) -> float:
@@ -367,7 +396,16 @@ func body_state(id: String, lv: Node) -> Dictionary:
 			state = "occupied" if not marks["cleared"] and (poi != "bandit_camp" or _camp_occupied(lv)) else "abandoned"
 		"dweller", "work":
 			state = "occupied"
-	return {"state": state, "marks": marks, "facts": {"war": _facts["war"], "famine": _facts["famine"], "prosperity": snappedf(float(_facts["prosperity"]), 0.25), "years": -1}}
+	return {"state": state, "marks": marks, "facts": {"war": _facts["war"], "famine": _facts["famine"], "prosperity": snappedf(float(_facts["prosperity"]), 0.25), "years": _years_ago(lv, p, day) if tpl == "battle" else -1}}
+
+
+var _years := {}                    # place id -> [day, how many years since what happened there]
+
+func _years_ago(lv: Node, p: Dictionary, day: int) -> int:
+	var id := String(p["id"])
+	if not _years.has(id) or int(_years[id][0]) != day:
+		_years[id] = [day, int(lore_facts(lv, p).get("battle_years_ago", -1))]
+	return int(_years[id][1])
 
 
 const DID := "did_"                 # in a place's shared state: the day a choice of its card was last taken there
@@ -1274,6 +1312,8 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 	var w: Dictionary = wp.data.get("words", {})
 	_strike_risk(lv, id, choice_id, r, day)
 	_pay(lv, int(r.get("pay_cp", 0)) - int(r.get("cost_cp", 0)))
+	if int(r.get("minutes", 0)) > 0 and int(s.surfaces.slots.count()) <= 1:       # cloud CT: an hour's work takes its hour (TownLife._pass_time's rule)
+		ValleyOrientation.pass_minutes(lv, int(r["minutes"]))
 	if float(r.get("drink", 0.0)) > 0.0:
 		var vn := ValleyNeeds.of(lv)
 		if vn != null and vn.active():
