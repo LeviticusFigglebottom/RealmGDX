@@ -52,7 +52,7 @@ static func takes(host: Node, plan: Dictionary) -> bool:
 
 static func _has_heir(host: Node) -> bool:
 	var fam := ValleyFamily.of(host)
-	return fam != null and not (fam.state(int(host.get(&"local_slot"))).get("children", []) as Array).is_empty()
+	return fam != null and not fam.grown_heir(int(host.get(&"local_slot"))).is_empty()      # a child too small takes up no road (lane N)
 
 
 ## He lies there since `down_s`: the file of a journey with nobody to follow is closed once.

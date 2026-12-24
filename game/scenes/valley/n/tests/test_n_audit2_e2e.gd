@@ -162,6 +162,17 @@ func _gate_heal() -> void:
 		look_at(at)
 		var p := v.player_actor.global_position
 		left = Vector2(at.x - p.x, at.z - p.z).length()
+	# She has work of her own and goes on while he comes (past the wayside shrine, whose prompt is then the nearer): after her.
+	for _i in 6:
+		if ed == null or Vector2(ed.pos.x - v.player_actor.global_position.x, ed.pos.z - v.player_actor.global_position.z).length() <= 1.8:
+			break
+		at = ed.pos
+		left = await walk_keys(at, 1.4)
+		if left > 2.0:
+			await LJ.walk_to(self, v, ed.pos, 1.4)
+		look_at(ed.pos)
+	if ed != null:
+		left = Vector2(ed.pos.x - v.player_actor.global_position.x, ed.pos.z - v.player_actor.global_position.z).length()
 	await physics_frame
 	await frames(3)
 	var said := v.hud.prompt_text()
@@ -224,6 +235,11 @@ func _press_with_passer_by() -> String:
 	look_at(sp)
 	await physics_frame
 	await frames(4)
+	# Somebody may be standing nearer than the barrel just now (a story's caller by the door): wait till he has gone on.
+	for _i in 60:
+		if v.hud.prompt_text() == vf.prompt_of(v.local_slot, {"kind": "stage"}):
+			break
+		await get_tree_s(0.5)
 	var words := v.hud.prompt_text()
 	if words != vf.prompt_of(v.local_slot, {"kind": "stage"}):
 		return "no barrel words: '%s'" % words
@@ -251,6 +267,10 @@ func _press_with_passer_by() -> String:
 	Input.parse_input_event(LJ.action_event(&"interact", false))
 	await frames(5)
 	return "%s|%s" % ["yielded" if yielded else "not nearer", card_title()]
+
+
+func get_tree_s(s: float) -> void:
+	await create_timer(s).timeout
 
 
 func _gate_barrel_e() -> void:

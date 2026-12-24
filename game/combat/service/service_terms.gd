@@ -18,7 +18,7 @@ const MEN_KIND := "service_file"          # WarBand members lent by the host for
 
 
 static func doc() -> Dictionary:
-	var raw: Variant = DataRoot.load_json("combat/service.json")
+	var raw: Variant = DataRoot.shared_json("combat/service.json")
 	return raw if raw is Dictionary else {}
 
 
