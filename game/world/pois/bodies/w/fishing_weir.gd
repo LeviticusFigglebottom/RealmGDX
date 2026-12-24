@@ -29,7 +29,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	# The bank.
 	var hx := -side * 8.6
 	D.patch(c, "path", 0.0, EDGE + 4.2, 10.5, 3.0)
-	D.put(c, "hut", hx, 9.2, 0, {"w": c.rrange(3.4, 5.4), "d": c.rrange(2.8, 4.2), "h": c.rrange(2.0, 2.7), "walls": ["timber", "log", "culture"][c.rint(0, 2)], "windows": 2, "round": D.of_seed(spec, 81) < 0.2, "roof": "gable" if c.r01() < 0.7 else "hip"})
+	D.put(c, "hut", hx, 9.2, 0, {"w": c.rrange(3.4, 5.4), "d": c.rrange(2.8, 4.2), "h": c.rrange(2.0, 3.6), "walls": ["timber", "log", "culture"][c.rint(0, 2)], "windows": 2, "round": D.of_seed(spec, 81) < 0.2, "roof": "gable" if c.r01() < 0.7 else "hip"})
 	_nets(c, side * 7.4, 8.8)
 	if D.of_seed(spec, 82) < 0.6:
 		_nets(c, side * 10.6, c.rrange(6.4, 10.6))

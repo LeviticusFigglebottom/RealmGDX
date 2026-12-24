@@ -14,7 +14,7 @@ const FRAME := 4.0          # the usual height of its beam; the seed makes it 3.
 
 static func _plan(spec: Dictionary) -> Dictionary:
 	var wy := D.water(spec)
-	var span := D.measure(spec, "span_half", 4.5, 2.5, 7.5)
+	var span := D.measure(spec, "span_half", 3.375 + 0.75 * floorf(D.of_seed(spec, 26) * 3.999), 2.5, 7.5)
 	var n := maxi(int(roundf(span * 2.0 / (2.25 if (int(spec["seed"]) / 3) % 2 == 0 else 3.0))), 2)
 	return {"span": span, "n": n, "w": span * 2.0 / float(n), "own": is_nan(wy),
 		"drop": 0.25 if is_nan(wy) else D.measure(spec, "drop_m", 1.0 - wy, 0.5, 4.0)}

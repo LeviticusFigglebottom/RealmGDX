@@ -110,7 +110,7 @@
    "height": 15,
    "lay": "level", "passes": ["state"],
    "ground": "level",
-   "spot": [0, 14],
+   "spot": [0, 13],
    "seen": 700,
    "by_card": ["listen"]
   },
@@ -125,11 +125,11 @@
    "by_card": ["listen"]
   },
   "gibbet_cage": {
-   "half": [5, 5],
+   "half": [6.5, 6.5],
    "height": 7.5,
    "lay": "level",
    "ground": "crossroads",
-   "spot": [0.5, 4.2],
+   "spot": [0.5, 5.6],
    "seen": 300,
    "beasts": [{"hook": "bird:day", "species": "crow", "clip": "stand"}],
    "by_card": ["listen"]

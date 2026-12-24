@@ -4,17 +4,20 @@ extends RefCounted
 ## horsetail standard. Differs by the number and size of tents, their bands, which one is the elder's.
 
 const B := preload("res://world/pois/bodies/ct/ct_bodies.gd")
+const Y := preload("res://world/pois/bodies/ct/ct_yard.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
-	var n := c.rint(4, 5)
-	var ph := c.rrange(-0.12, 0.12)
-	var elder := c.rint(1, n - 2)
+	var n := c.rint(3, 5)
+	var ph := c.rrange(-0.3, 0.3)
+	var span := c.rrange(0.8, 1.0)
+	var far := Vector2(c.rrange(62.0, 82.0), c.rrange(52.0, 72.0))
+	var elder := c.rint(1, maxi(n - 2, 1))
 	for q in n:
-		var a := lerpf(-PI * 1.12, PI * 0.12, float(q) / float(n - 1)) + ph     # a horseshoe open to the way in
-		var r := 25 if q == elder else c.rint(18, 21)
-		var x := int(cos(a) * 80.0)
-		var z := int(sin(a) * 66.0) + 10
+		var a := -PI * 0.5 + (float(q) / float(n - 1) - 0.5) * PI * 1.24 * span + ph     # a horseshoe open to the way in
+		var r := c.rint(22, 26) if q == elder else c.rint(15, 21)
+		var x := int(cos(a) * far.x)
+		var z := int(sin(a) * far.y) + 10
 		_tent(c, x, z, r, atan2(-float(z - 4), -float(x)), q == elder, spec)
 	# the fire: a pot on three irons, trodden earth, felts to sit on
 	c.disc("soil", c.cx, c.cz + 8, 19.0, c.gy, c.gy, 1)
@@ -37,15 +40,22 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	B.at(c, "person:day2", c.cx + 13, c.gy + 1, c.cz + 4)
 	var s := -1 if c.r01() < 0.5 else 1
 	_lines(c, s * 74, 72, s, B.done(spec, "herd"))
-	_cart(c, -s * c.rint(54, 66), 84)
+	var ct := Y.spot_for(c, spec, 29, 9, 30)
+	if ct.x < 900:
+		_cart(c, ct.x - 8, ct.y)
+	var sd := Y.spot_for(c, spec, 4, 4, -20)
+	if sd.x > 900:
+		sd = Vector2i(30, 44)
 	# the standard: a pole, a ring, three tails
-	B.box(c, "timber", 30, 0, 44, 30, 34, 44)
-	B.box(c, PoiCanvas.BRIGHT, 28, 34, 44, 32, 35, 44)
-	var m := B.mover(c, "tails", c.at_m(c.cx + 30, c.gy + 33, c.cz + 45), Vector2(0.6, 0.6), 2.0, B.swing(c, 9.0))
+	var sh := c.rint(26, 50)
+	B.box(c, "timber", sd.x, 0, sd.y, sd.x, sh, sd.y)
+	B.box(c, PoiCanvas.BRIGHT, sd.x - 2, sh, sd.y, sd.x + 2, sh + 1, sd.y)
+	var m := B.mover(c, "tails", c.at_m(c.cx + sd.x, c.gy + sh - 1, c.cz + sd.y + 1), Vector2(0.6, 0.6), 2.0, B.swing(c, 9.0))
 	var t := B.hang_top(m)
 	m.fill("timber", m.cx - 3, t, m.cz, m.cx + 3, t, m.cz)
 	for q3: int in [-3, 0, 3]:
 		m.fill("dark" if q3 else "canvas", m.cx + q3, t - 11 - absi(q3) / 3, m.cz, m.cx + q3, t - 1, m.cz)
+	Y.about(c, spec, c.rint(2, 5), ["hurdles", "rack", "hayrick", "pole", "woodpile", "line", "boulder", "stones", "bench", "shed"])
 
 
 static func _tent(c: PoiCanvas, x: int, z: int, r: int, face: float, elder: bool, spec: Dictionary) -> void:

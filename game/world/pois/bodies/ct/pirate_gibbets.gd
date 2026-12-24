@@ -4,6 +4,7 @@ extends RefCounted
 ## follows content.gore. Its front (+Z) is the water. Differs by the count, the lean, hoops or cages, the drift about them.
 
 const B := preload("res://world/pois/bodies/ct/ct_bodies.gd")
+const Y := preload("res://world/pois/bodies/ct/ct_yard.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:

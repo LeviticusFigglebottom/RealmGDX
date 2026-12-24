@@ -4,6 +4,7 @@ extends RefCounted
 ## there follows content.gore. Differs in every bough: the tree is grown from the seed.
 
 const B := preload("res://world/pois/bodies/ct/ct_bodies.gd")
+const Y := preload("res://world/pois/bodies/ct/ct_yard.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:

@@ -46,11 +46,17 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 ## The bank: what was never cut stands `steps` turfs high, its lip wanders, its steps go back as they rise.
 static func _face(c: PoiCanvas, steps: int, bend: float, bay: float) -> void:
 	var phase := c.rrange(0.0, TAU)
-	for i in range(c.vi(-12.6), c.vi(12.6)):
+	var ends := Vector2(-12.6, 12.6)                        # one end of it stops short: the ground there was never worth a spade
+	if c.r01() < 0.5:
+		ends.x = c.rrange(-12.0, -5.0)
+	else:
+		ends.y = c.rrange(5.0, 12.0)
+	var deep := c.rrange(-2.6, 0.3)
+	for i in range(c.vi(ends.x), c.vi(ends.y)):
 		var x := (float(i - c.cx) + 0.5) * PoiCanvas.S
-		var lip := -4.6 + sin(x * lerpf(0.2, 0.55, bend) + phase) * lerpf(0.5, 1.4, bend) + (1.0 if fposmod(x + phase, lerpf(4.5, 11.0, bay)) > 3.5 else 0.0)
+		var lip := -4.6 + deep + sin(x * lerpf(0.2, 0.55, bend) + phase) * lerpf(0.5, 1.4, bend) + (1.0 if fposmod(x + phase, lerpf(4.5, 11.0, bay)) > 3.5 else 0.0)
 		lip += pow(maxf((x if bend > 0.5 else -x) - 5.0, 0.0) / 7.6, 1.5) * lerpf(0.0, 5.5, bay)          # one arm of it comes forward: a corner, or none
-		var end := clampf((12.6 - absf(x)) / 2.2, 0.0, 1.0)
+		var end := clampf(minf(ends.y - x, x - ends.x) / 2.2, 0.0, 1.0)
 		for k in range(c.vk(-10.6), c.vk(2.5)):
 			var z := (float(k - c.cz) + 0.5) * PoiCanvas.S
 			var back := lip - z

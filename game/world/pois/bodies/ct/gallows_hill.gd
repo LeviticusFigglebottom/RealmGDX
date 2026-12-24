@@ -4,18 +4,64 @@ extends RefCounted
 ## row of nameless graves behind. Who hangs there follows content.gore; laid to rest, they are down and the ropes cut.
 
 const B := preload("res://world/pois/bodies/ct/ct_bodies.gd")
+const Y := preload("res://world/pois/bodies/ct/ct_yard.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var laid := B.done(spec, "laid")
+	var ox := c.rint(-18, 18)
+	B.shifted(c, ox, c.rint(-24, 6), func() -> void: _frame(c, spec, laid))
+	# the cart track worn to it
+	for z in range(20, 72, 3):
+		var o := int(sin(z * 0.08 + ox) * 5.0) + int(ox * (1.0 - z / 72.0))
+		for e: int in [-6, 5]:
+			var gy := mini(0, int(roundf(PoiBody.land_at(spec, (o + e) / 8.0, z / 8.0) * 8.0)))
+			B.box(c, "path", o + e, gy - 1, z, o + e + 2, gy - (1 if gy < 0 else 0), z + 2)
+	# the stone where the last words are said: what is left of them lies on it
+	var st := Y.spot_for(c, spec, 8, 7, -10)
+	if st.x > 900:
+		st = Vector2i(-58, 40)
+	B.stones(c, "stone", st.x - 6, 0, st.y - 4, st.x + 5, 4, st.y + 4)
+	B.box(c, "stone2", st.x - 7, 5, st.y - 5, st.x + 6, 5, st.y + 5)
+	if not B.done(spec, "looted"):
+		B.lump(c, "cloth", Vector3(st.x, 7, st.y), Vector3(3, 2, 2.5), 0.3)
+		B.box(c, PoiCanvas.METAL, st.x + 4, 6, st.y - 2, st.x + 5, 6, st.y + 3)
+	var to := Y.beside(spec, st, 7, 5)
+	B.at(c, "act:take", c.cx + to.x, c.gy, c.cz + to.y)
+	# the graves nobody signed: a row, or a huddle
+	var n := c.rint(2, 7)
+	var gr := Y.spot_for(c, spec, 8 * n / 2 + 6, 9)
+	if gr.x > 900:
+		n = 2
+		gr = Y.spot_for(c, spec, 14, 9)
+	if gr.x < 900:
+		for g in n:
+			var gx := gr.x - 4 * n + 4 + g * 8
+			B.lump(c, "soil" if g % 3 else "ground", Vector3(gx, 0, gr.y), Vector3(3.0, 2.2, 6), 0.2)
+			B.box(c, "timber", gx, 0, gr.y - 8, gx + 1, c.rint(4, 9), gr.y - 8)
+			if laid:
+				B.candle(c, gx, 2, gr.y + 4)
+	var ly := Y.spot_for(c, spec, 8, 8, -30)
+	if ly.x > 900:
+		ly = Vector2i(58, 50)
+	if laid:
+		B.laid_out(c, ly.x, 0, ly.y)
+	var by := Y.beside(spec, ly, 7, 7)
+	B.at(c, "act:lay", c.cx + by.x, c.gy, c.cz + by.y)
+	B.at(c, "stand:listen", c.cx, c.gy, c.cz + 50)
+	Y.about(c, spec, c.rint(2, 5), Y.LONELY)
+
+
+static func _frame(c: PoiCanvas, spec: Dictionary, laid: bool) -> void:
 	var form: String = ["tree", "beam", "stage"][c.rint(0, 2)]
-	var hv := 38
+	var hv := c.rint(34, 46)
+	var arm := c.rrange(17.0, 26.0)
 	var hang: Array = []                  # [x, z]
 	match form:
 		"tree":
 			var p: Array = []
 			for a in 3:
-				p.append(Vector3(cos(a * TAU / 3.0 - PI * 0.5) * 22.0, 0, -8 + sin(a * TAU / 3.0 - PI * 0.5) * 22.0))
+				p.append(Vector3(cos(a * TAU / 3.0 - PI * 0.5) * arm, 0, -8 + sin(a * TAU / 3.0 - PI * 0.5) * arm))
 			for a2 in 3:
 				var q: Vector3 = p[a2]
 				var q2: Vector3 = p[(a2 + 1) % 3]
@@ -32,7 +78,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			B.box(c, "timber", -28, hv, -10, 28, hv + 2, -8)
 			hang = [[-13, -9], [0, -9], [12, -9]]
 		"stage":
-			hv = 48
+			hv = c.rint(44, 54)
 			for px2: int in [-26, -9, 8, 25]:
 				for pz: int in [-26, -10, 5]:
 					B.box(c, "timber", px2, 0, pz, px2 + 1, 13, pz + 1)
@@ -67,32 +113,9 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	for q3 in (8 if form != "stage" else 3):
 		var f := (q3 + 0.5) / 8.5
 		B.rod(c, "timber", Vector3(lx, 34 * f, 8 - 14 * f), Vector3(lx + 7, 34 * f, 8 - 14 * f), 1)
-	B.stones(c, "stone", -44, 0, 18, -33, 4, 26)
-	B.box(c, "stone2", -45, 5, 17, -32, 5, 27)
-	for z in range(14, 72, 3):
-		var o := int(sin(z * 0.08) * 6.0)
-		for e: int in [-6, 5]:
-			var gy := mini(0, int(roundf(PoiBody.land_at(spec, (o + e) / 8.0, z / 8.0) * 8.0)))
-			B.box(c, "path", o + e, gy - 1, z, o + e + 2, gy - (1 if gy < 0 else 0), z + 2)
-	# the graves nobody signed
-	for g in c.rint(4, 6):
-		var gx := -48 + g * 18
-		B.lump(c, "soil" if g % 3 else "ground", Vector3(gx, 0, -54), Vector3(3.2, 2.2, 7), 0.2)
-		B.box(c, "timber", gx, 0, -63, gx + 1, c.rint(4, 8), -63)
-		if laid:
-			B.candle(c, gx, 2, -50)
 	if c.gore == "full" and not laid:
 		B.box(c, "bone", 6, 0, 2, 9, 0, 3)
 		B.box(c, "bone", 10, 0, 5, 10, 1, 6)
-	if laid:
-		B.laid_out(c, 40, 0, -20)
-	# what is left: a coat, a boot, a purse nobody dared
-	if not B.done(spec, "looted"):
-		B.lump(c, "cloth", Vector3(-38, 7, 22), Vector3(3, 2, 2.5), 0.3)
-		B.box(c, PoiCanvas.METAL, -34, 6, 20, -33, 6, 25)
-	B.at(c, "act:take", c.cx - 38, c.gy, c.cz + 35)
-	B.at(c, "stand:listen", c.cx + 6, c.gy, c.cz + 40)
-	B.at(c, "act:lay", c.cx + 40, c.gy, c.cz - 6)
 	B.at(c, "ghost:night", c.cx, c.gy + (15 if form == "stage" else 0), c.cz - 1)
 	B.at(c, "bird:day", c.cx, c.gy + hv + 3, c.cz - 9)
 
