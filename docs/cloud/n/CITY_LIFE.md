@@ -33,10 +33,21 @@ Orders: lead 17:25 ET; FC's points (d) and (e), `fc/DESIGN.md`. Branch: `claude/
 
 Then: guild, court, theatre, changer each done by keys in the city; save in the city, a week away, back again.
 
+## 3b. What stands of it (24 December, 23:55 UTC, `claude/cloud-n-city`)
+| No. | State |
+|---|---|
+| 1 hours | in. A shop in a dwelling house is kept by its household; a hall nobody was given to has a keeper; in a cloudburst each goes into his own shop |
+| 2 market day | in: 16 people of the three nearest villages, by name, in by the gate that looks toward their village, missed at home that day, home before the lamps. They sell nothing of their own yet: the stalls' prices are the Chronicle's (W) |
+| 3 bell | in: the sound was AU's already, for the nearest town; now the words too, and on the eve of the market whose people come |
+| 4 the city's state | in: hunger's line (stand in it, buy for all, push in front), curfew, siege, feast, crier (new crown, war, peace, a town taken; hear it, ask why), a house on fire (carry water). Plague is WE's |
+| 5 quarters | in: 15 per cent dearer in the fine quarter, 8 cheaper in the poor, 5 outside; a line of manners each. A thing that is one of the market's goods never sells under the stalls, so nothing is earned by carrying it across the street |
+| guild, court, changer, theatre | there (CT); one thing done in each by keys in Fenarfell |
+**Not done:** the watch does not stop him under a curfew; where a quest points at a townsman by the hour it still uses the plain day (`SettlementPlaces.where`); a horse market; carts of the villagers.
+
 ## 4. How it stays cheap
 - A resident's day is still a pure function of clock, day and state. A change of day costs nothing at midnight: each is asked again when the round comes to him (16 a frame, as now).
 - The caps stand: 28 drawn, 3 with a shadow. Visitors are residents of another list, not more bodies.
-- Bound I hold myself to, headless, on the city of old_empire 1 (511 people): the crowd's tick no dearer than before by more than a tenth.
+- Bound I hold myself to, headless: the crowd's tick no dearer than before by more than 0.3 ms. (I first wrote a tenth. Measured: 0.62 ms by the old day, 0.77 on a full market square, 26 drawn in both; more of them walk there and each has more neighbours to step round.)
 
 ## 5. What it needs of others
 - **FC, WORLDGEN:** gates by `walls` rows with `gate` true and the square by `square`, as you wrote. A second square is found by its record as soon as there is one.
