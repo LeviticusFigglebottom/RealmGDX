@@ -293,15 +293,20 @@ func _gate_pages() -> void:
 		and (pages.get("blow", []) as Array).any(func(c: Dictionary) -> bool: return String(c.id) == "plot_strike"), str(sizes))
 	_ok("PAGES", "no act is lost between the pages (the court's page: the three most willing of each kind)", lost.is_empty() and opts.size() == acts.size(), "options %d, on pages %d, lost %s" % [opts.size(), acts.size(), str(lost)])
 	# Back a claimant: each may agree, refuse, or go straight to the ruler, as their nature is (which one agrees is the world's
-	# affair). So the hour before is saved, and when one refuses it is loaded and the next is asked.
+	# affair, drawn anew each hour). So the hour before is saved; when one refuses it is loaded and the next is asked, and when
+	# all have refused he comes back an hour later.
 	var askable: Array = choices().filter(func(c: Dictionary) -> bool: return String(c.id).begins_with("plot_back:") and bool(c.on))
 	var saved := bool(v.action_quick_save(true).get("ok", false))
 	var backed := ""
-	for i in askable.size():
-		if i > 0:
+	for q in askable.size() * 4:
+		var i := q % askable.size()
+		if q > 0:
 			if not saved or not bool(v.action_quick_load(true).get("ok", false)):
 				break
 			await frames(10)
+			if q >= askable.size():
+				ValleyOrientation.pass_minutes(v, 60 * (q / askable.size()))
+				await frames(4)
 			if not await _open_plots():
 				break
 			pd = v.session.plot_desk()
