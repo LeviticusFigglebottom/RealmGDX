@@ -36,6 +36,7 @@ var taken: Array = []                   # Rect2 (m, local) the scatter keeps cle
 var stand := PackedInt32Array()         # per column (i + k * sx): the first free layer of the ground there
 var counts := {}                        # what was drawn: symbol -> n
 var removed_floaters := 0
+var coursed := false                    # a round wall shows its courses, each its own shade (the bodies; the old set pieces keep their look)
 var _salt := 0
 
 
@@ -211,7 +212,7 @@ func ring(role: String, ci: int, ck: int, ro: float, ri_v: float, y0: int, y1: i
 			var ang := atan2(float(c.y), float(c.x))
 			var bl := float(int(ms.get("block", 4)) + 3)
 			var blk := int(floor(((ang + PI) * ro) / bl + (0.5 if (row & 1) == 1 else 0.0)))
-			fill_id(shade(role, blk, row, 3), ci + c.x, y, ck + c.y, ci + c.x, ye, ck + c.y)
+			fill_id(shade(role, blk, row, 3) if not coursed or h(blk, row, 11) < 0.22 else shade(role, 7, row, 3), ci + c.x, y, ck + c.y, ci + c.x, ye, ck + c.y)
 		y = ye + 1
 		row += 1
 

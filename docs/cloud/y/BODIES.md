@@ -42,10 +42,19 @@ Lanes: `y sk w ct dg db u`, `cr` (creatures). Nobody edits another lane's file, 
 |---|---|
 | `act:<choice>` | the choice of its card can be done here: within 1.7 m the key says the choice's own words, and E does it |
 | `person:<x>`, `beast:<x>` | where a row's person or beast stands |
+| `smoke`, `steam` (and `smoke:2` ...) | the game's own chimney smoke rises there, white and lower for `steam`; it leans with the wind. Never build either of blocks |
 | `inside`, `way` | the middle of a room, and the points that lead into it (foot of the stair, door): the journey test walks them by keys |
 | any other (`mouth`, `chest`, `fire`) | nothing by itself: ask `ValleyPlaces.bodies.hooks_of(place_id, "mouth")`, world position and yaw. DB: hang the dungeon's entrance on `mouth` |
 
 Lamps: `c.lamp_light(role, pos, energy, range)`, role `lamp`, `ember`, `glow` or `crystal`: they burn by night. No colour literal in a script (`theme_lint` counts them).
+
+## What the first look on a real card asked for (lead, 24 December)
+- **Two builds are two places.** Seed, land, people, wealth and wear make the plan: wings, floors, which side the yard lies, what stands about and where, one thing of its own. `test_place_bodies` PB13 builds 20 seeds and compares outlines and heights metre by metre; `-- kinds=<kind> layouts=1` asks only that.
+- **No rug.** Earth, sand, ash or turf no more than two voxels high frays out at its rim by itself (`"fray": false` in the row leaves it). Lay it thin, let the land show through.
+- **No snow in voxels.** The overworld's material lays it, by land and weather; the pass no longer does.
+- **Round walls show their courses** (`c.ring`), by themselves. Sails and cloth: plain or in broad stripes.
+- **Light:** `lamp_light` burns from half past six; its reach says how far off it still lights (a range of 26 m: over 230 m). Voxels of the roles `lamp`, `ember`, `glow` shine in the far body too.
+- **What moves, moves:** steam, drops and smoke as a `node` part (particles, a shader), never as hanging blocks.
 
 ## Steps
 A riser is **one voxel (0.125 m)**, at least one voxel deep, better 1.5. Two voxels (0.25 m) are his limit on paper and hold him in the living physics. A gap to walk through is 0.75 m wide and 1.75 m high.

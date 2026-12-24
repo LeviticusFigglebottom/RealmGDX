@@ -9,18 +9,20 @@ extends SceneTree
 ##   PB6  what is done there is seen: the body after an act is another than before
 ##   PB7  its people and beasts have their hook, and are known kinds
 ##   PB8  on falling ground nothing hangs: what stands on its floor goes down into the land
-##   PB9  it lies with its front to its visitor, off the road (PoiBody.site)
+##   PB9  it lies with its front to its visitor, off the road, a few steps aside at the most (PoiBody.site)
 ##   PB11 it tells the ground it holds as the design's sites do (keep_rects, keep_clear): nature's set pieces and the woods keep off it
+##   PB13 twenty seeds are twenty places: no two with nearly the same outline and heights (lead, 24 December); planted: a kind that
+##        ignores its seed
 ##   PB12 a ground laid by worldgen (RegionDesign.places) is read as it is
 ##   PB10 the same looks catch planted faults: a stone on the spot, a floor with no foundation, an act of no card, an act nobody sees
-## Run: godot --headless --path game --script res://tests/wild/test_place_bodies.gd [-- kinds=windmill,crypt lane=w]
+## Run: godot --headless --path game --script res://tests/wild/test_place_bodies.gd [-- kinds=windmill,crypt lane=w layouts=1 from=9001]
 
 const LANDS := [["temperate_meadow", "hearthfolk"], ["taiga", "fjordfolk"], ["desert_dunes", "wellfolk"]]
 const NEAR_TRIS := 140000
 const FAR_TRIS := 14000
 const WALL_TRIS := 24000
 const MAX_MS := 2500.0
-const KEYS: Array[String] = ["half", "height", "lay", "ground", "spot", "seen", "found", "people", "beasts", "by_card", "passes", "bands", "deep", "road_lane_m", "script", "lane", "doc"]
+const KEYS: Array[String] = ["half", "height", "lay", "ground", "spot", "seen", "found", "people", "beasts", "by_card", "passes", "bands", "fray", "deep", "road_lane_m", "script", "lane", "doc"]
 
 var checks := 0
 var fails := 0
@@ -143,6 +145,7 @@ func _run() -> void:
 	for s: String in OS.get_cmdline_user_args():
 		a[s.get_slice("=", 0)] = s.get_slice("=", 1)
 	var only := String(a.get("kinds", "")).split(",", false)
+	from_seed = int(a.get("from", "501"))
 	var wp := WildPlaces.new(WildPlaces.whole(WildPlaces.load_json(ValleyPlaces.ACTS_REL)))
 	PoiBody.warm()
 	var twice: Array[String] = []
@@ -158,6 +161,9 @@ func _run() -> void:
 		if (not only.is_empty() and kind not in only) or (a.has("lane") and String(a["lane"]) != String(PoiBody.row(kind)["lane"])):
 			continue
 		n += 1
+		if a.has("layouts"):                                 # only the question whether its seeds are places of their own
+			_gate_layouts(kind)
+			continue
 		_one(kind, wp)
 	_laid()
 	_gate("PB0", n > 0, "bodies looked at", str(n))
@@ -210,6 +216,7 @@ func _one(kind: String, wp: WildPlaces) -> void:
 	for i in 3:                                          # in one land, so that it is the seed that tells them apart
 		shapes[grow(kind, 11 + i * 101, LANDS[0])["sdigest"]] = true
 	_gate("PB3", same and shapes.size() == 3, kind + ": its seed makes it", "worker the same: %s, %d of 3 differ" % [same, shapes.size()])
+	_gate_layouts(kind)
 	var shut: Array[String] = []
 	for i in 3:
 		var wi := way_in(kind, made[i])
@@ -250,7 +257,7 @@ func _one(kind: String, wp: WildPlaces) -> void:
 	var back := (mid + PoiBody.turn(spot, float(lie["yaw"]))).distance_to(Vector2(0, half.y + 9.0))
 	var bare := keeps_nothing(kind, PoiBody.keep_of(kind, lie, Vector2(0, half.y + 9.0)), lie)
 	_gate("PB11", bare == "", kind + ": it tells what ground it holds (keep_rects, keep_clear)", bare)
-	_gate("PB9", back < 0.01 and bool(lie["clear"]), kind + ": lies off the road, its spot where he comes to", "%.2f m off, clear %s" % [back, lie["clear"]])
+	_gate("PB9", back < PoiBody.SHIFT_M + 0.01 and bool(lie["clear"]), kind + ": lies off the road, its spot where he comes to", "%.2f m off, clear %s" % [back, lie["clear"]])
 
 
 ## Does what it tells to keep cover it? "" or what is left out.
@@ -280,6 +287,54 @@ func _laid() -> void:
 		"a ground worldgen laid is taken as it lies, its way in front; a row without one is not", "%s %s" % [lie, t])
 
 
+const SEEDS := 20
+const ALIKE := 0.86            # as much of two outlines and heights the same, metre by metre: one plan twice
+const ALIKE_PAIRS := 2         # of 190 pairs: chance may bring two together
+
+## What stands where, by the metre: cell -> how high (in steps of a metre and a half).
+static func outline(kind: String, seed_v: int) -> Dictionary:
+	var c: PoiCanvas = PoiBody.make(PoiBody.spec_of(kind, seed_v, LANDS[0][0], LANDS[0][1], {"only_canvas": true}), false)["canvas"]
+	var out := {}
+	for k in range(4, c.sz - 4, 8):
+		for i in range(4, c.sx - 4, 8):
+			var t := -1
+			for q: Vector2i in [Vector2i(0, 0), Vector2i(4, 0), Vector2i(0, 4), Vector2i(4, 4), Vector2i(2, 2)]:
+				t = maxi(t, c.vol.get_column_top(mini(i + q.x, c.sx - 1), mini(k + q.y, c.sz - 1)))
+			if t > c.gy + 1:                                 # what lies flat is no layout
+				out[Vector2i(i / 8, k / 8)] = (t - c.gy) / 12
+	return out
+
+
+static func alike(a: Dictionary, b: Dictionary) -> float:
+	var same := 0
+	for q: Vector2i in a:
+		same += int(b.has(q) and absi(int(b[q]) - int(a[q])) <= 1)
+	return float(same) / float(maxi(a.size() + b.size() - same, 1))
+
+
+static func twins(outs: Array) -> Array:
+	var n := 0
+	var most := 0.0
+	var sum := 0.0
+	for i in outs.size():
+		for j in range(i + 1, outs.size()):
+			var u := alike(outs[i], outs[j])
+			sum += u
+			most = maxf(most, u)
+			n += int(u >= ALIKE)
+	return [n, most, sum / float(maxi(outs.size() * (outs.size() - 1) / 2, 1))]
+
+
+var from_seed := 501            # `from=<seed>`: the same question on twenty others, so that nothing is fitted to these
+
+func _gate_layouts(kind: String) -> void:
+	var outs: Array = []
+	for i in SEEDS:
+		outs.append(outline(kind, from_seed + i * 13))
+	var t := twins(outs)
+	_gate("PB13", int(t[0]) <= ALIKE_PAIRS, kind + ": twenty seeds are twenty places", "%d of 190 pairs are one plan; most alike %.2f, on average %.2f" % t)
+
+
 static func act_seen(kind: String, choice: String, before: Dictionary, plant := false) -> bool:
 	var marks := {"did": {} if plant else {choice: 0}}
 	var after := grow(kind, 11, LANDS[0], 0.0, {"marks": marks})
@@ -307,5 +362,7 @@ func _planted(wp: WildPlaces) -> void:
 	var act := not acts_wrong(card, [{"kind": "act:juggle"}], []).is_empty()
 	var unseen := not act_seen("windmill", "help", grow("windmill", 11, LANDS[0]), true)
 	var none := keeps_nothing("windmill", {"keep_rects": [], "keep_clear": []}, {"mid": Vector2.ZERO, "yaw": 0.0}) != ""
-	_gate("PB10", clean and stone and hung and act and unseen and none, "the same looks catch a stone on the spot, a floor on air, an act of no card, an act nobody sees, a body that keeps no ground",
+	var one := outline("windmill", 11)
+	none = none and int(twins([one, one, one])[0]) == 3
+	_gate("PB10", clean and stone and hung and act and unseen and none, "the same looks catch a stone on the spot, a floor on air, an act of no card, an act nobody sees, a body that keeps no ground, a kind that ignores its seed",
 		"%s" % [[clean, stone, hung, act, unseen, none]])

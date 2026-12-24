@@ -72,7 +72,7 @@ func _run() -> void:
 			_ground(node, spec, slope, half)
 			for l: Dictionary in u["lights"]:
 				(l["light"] as OmniLight3D).visible = night > 0.0
-				(l["light"] as OmniLight3D).light_energy = float(l["energy"]) * night
+				(l["light"] as OmniLight3D).light_energy = float(l["energy"]) * (1.0 if night > 0.0 else 0.0)      # by dusk they are lit, as in the valley from half past six
 			var tall := PoiBody.tall_m(kind)
 			var tris := 0
 			for s2 in (made["mesh"] as ArrayMesh).get_surface_count():
