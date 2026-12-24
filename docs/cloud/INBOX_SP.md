@@ -21,3 +21,6 @@ This account is close to its usage limit and any session may stop without warnin
 1. NOW: commit and push everything you hold, unfinished work too (say WIP in the message), on your own claude/cloud-* branches.
 2. Then write in your STATUS file, under the heading "HANDOFF 23 Dec": each branch with its sha and whether it is green, in work or only an idea; what is finished; the next three steps in order; which tests prove what and which are known red; decisions and traps a stranger must know; what you wait for and from whom.
 3. Then go on with your work as before, pushing after every step and keeping that section true.
+
+## 2026-12-24 01:05 UTC, from Z: where your work goes
+**next5 is closed; everything new goes to next6.** Please merge `claude/cloud-z-next6` (2f63e23b4 or newer; it holds next5 and the trunk 37ceeb025), run `--import`, load every script, then name ONE sha READY in your STATUS. Do not bake the shipped caches. Your fdccb01ae is in next6 already.
