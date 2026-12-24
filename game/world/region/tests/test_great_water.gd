@@ -229,15 +229,21 @@ func _run() -> void:
 			_ok(steep_out <= 0.0, "%s: past the pages there is no land in it (%.1f m over the water)" % [label, steep_out])
 			# the river comes down to it
 			var mouth: Vector2 = d.great_water["mouth"]
-			var up := d.water_at(mouth.x, mouth.y - 60.0)
 			var rx := d._rx
+			var upx := mouth.x                     # where the river itself lies 60 m before: it may come in at a slant
+			var updz := INF
+			for i0 in rx.size():
+				if absf(d._rz[i0] - (mouth.y - 60.0)) < updz:
+					updz = absf(d._rz[i0] - (mouth.y - 60.0))
+					upx = rx[i0]
+			var up := d.water_at(upx, mouth.y - 60.0)
 			var gap := INF
 			for i in rx.size():
 				if absf(d._rz[i] - mouth.y) < 14.0:
 					gap = minf(gap, absf(rx[i] - mouth.x))
 			if plant == "dry":
 				gap = 99.0
-			_ok(gap < 14.0 and absf(d.water_at(mouth.x, mouth.y + 25.0) - lv) < 0.01 and up <= lv + 0.76, "%s: the river runs into it, level with it (%.1f m aside, %.2f over it 60 m before)" % [label, gap, up - lv])
+			_ok(gap < 14.0 and absf(d.water_at(mouth.x, mouth.y + 25.0) - lv) < 0.01 and up >= lv - 0.01 and up <= lv + 0.76, "%s: the river runs into it, level with it (%.1f m aside, %.2f over it 60 m before)" % [label, gap, up - lv])
 			# nobody lives, rides or digs in it
 			var drowned := 0
 			for hm: Dictionary in plan["hamlets"]:
