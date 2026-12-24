@@ -67,6 +67,7 @@ func _gate(id: String, ok: bool, what: String, detail: Variant = "") -> void:
 func _grain(p: Object) -> Array:
 	var s: ValleySession = p.v.session
 	var e := StoryEngine.of(s)
+	s._sync_market_prices_from_chronicle(s.active_settlement_id)     # the stall keeps the morning's price; both are asked of this minute
 	var now := int(s.surfaces.market.price_mult_bp[&"grain"])
 	var keep := e.price_bp
 	e.price_bp = 0
