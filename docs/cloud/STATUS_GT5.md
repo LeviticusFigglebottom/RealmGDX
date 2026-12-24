@@ -96,3 +96,4 @@ Not GT5's any more: the nine suites of `1223_181003_nature` (GT3). Open and uncl
 - 2026-12-23 19:42 UTC: 1223_155637_one-playtest3_f: Second runs done, the same rows red. **Rows 420 to 457 are finished: 35 green; test_n_fix_barrel_dog, test_n_audit2_e2e, test_n_band_e2e red, all three on 818bd4e47 too.**
 - 2026-12-23 19:54 UTC: 1223_184320_look-ahead-c: test_m_deeds_live: the two WORLDLINE rows are the trunk's (818bd4e4, RES_1223_155503_look-trunk-b), not this branch's. All else so far is green.
 - 2026-12-24 00:33 UTC: a new GT5 session started on another account (the earlier one is spent); it builds the Linux toolchain, then 1223_191516_perf-arrive (13 of 22 open) and 1223_193047_look.
+- 2026-12-24 00:34 UTC: 1223_191516_perf-arrive: test_poi_setpieces: the one red row (badlands 1, poi_border_post_-418_60, 5 floating, gap 0.42 m) is not this branch's: word for word the same on batch 1, 5bd352fb (RES_1223_132605_weapons-slopes-base2).

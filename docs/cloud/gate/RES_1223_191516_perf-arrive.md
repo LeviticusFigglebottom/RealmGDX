@@ -21,3 +21,6 @@ Still to come: test_region_line, test_over_the_way, test_region_far, test_region
   FAIL landforms: grown set pieces on the page ground (seeds 1-2): 53696 columns at 0.5 m, 5 floating, 0 buried ["badlands 1 poi_border_post_-418_60: 5 floating (gap 0.42 m), 0 buried (0.00 m)"]
 RESULT: FAIL
 ```
+
+## Notes
+- test_poi_setpieces: the one red row (badlands 1, poi_border_post_-418_60, 5 floating, gap 0.42 m) is not this branch's: word for word the same on batch 1, 5bd352fb (RES_1223_132605_weapons-slopes-base2).
