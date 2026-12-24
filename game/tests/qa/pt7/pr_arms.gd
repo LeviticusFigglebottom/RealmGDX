@@ -38,6 +38,8 @@ func _run() -> void:
 			part = Vector2i(int(s.trim_prefix("part=").get_slice("/", 0)), int(s.trim_prefix("part=").get_slice("/", 1)))
 	DirAccess.make_dir_recursive_absolute(out)
 	root.scaling_3d_scale = 0.3
+	VoxelRig.by_hand = true                                  # where the skin's bones are drawn can be asked (air())
+	VoxelRig.use_bones = false
 	p = PT.new(self, "arms%d" % part.x)
 	var tmp := OS.get_user_data_dir().path_join("arms%d" % part.x)
 	DirAccess.make_dir_recursive_absolute(tmp)
@@ -181,12 +183,74 @@ func off_aim() -> String:
 	return "%.0f deg off the aim (sideways %.0f, up %.0f)" % [rad_to_deg(d.angle_to(f)), rad_to_deg(angle_difference(atan2(f.x, f.z), atan2(d.x, d.z))), rad_to_deg(asin(d.y) - asin(f.y))]
 
 
+## The drawn air at each joint of the arms, in centimetres: the least distance between any corner of the outer part's skin and any
+## of the inner part's, near the joint, as the skin is drawn now. Two parts that meet have 0 to 1 (measured at rest: 0.1 to 0.7);
+## more, and nothing at all joins them: the limb floats. It does not see a gap that is open on one side only.
+const AIR_CM := 1.5
+const JOINTS := {"shoulder_r": [1, 3], "elbow_r": [3, 4], "wrist_r": [4, 5], "shoulder_l": [1, 6], "elbow_l": [6, 7], "wrist_l": [7, 8]}
+
+
+func air(rig: VoxelRig) -> Dictionary:
+	rig.sync_skin(0.0)
+	var on_of := {}                                  # a bone of the skin -> the limb it is part of (hands are parts put on theirs)
+	for i in 15:
+		on_of[i] = i
+	for part: StringName in rig._shown:
+		if rig._shown[part] != &"":
+			on_of[FigureOps.bone_index(rig._shown[part])] = FigureOps.bone_index(FigureSculpt.parent_of(rig._shown[part]))
+	var pts := {}
+	for l in [1, 3, 4, 5, 6, 7, 8]:
+		pts[l] = []
+	for sk in rig.skins:
+		var ar := sk.mesh.surface_get_arrays(0)
+		var v: PackedVector3Array = ar[Mesh.ARRAY_VERTEX]
+		var b: PackedInt32Array = ar[Mesh.ARRAY_BONES]
+		var w: PackedFloat32Array = ar[Mesh.ARRAY_WEIGHTS]
+		for i in v.size():
+			var l: int = on_of.get(b[i * 4], -1)
+			if not pts.has(l):
+				continue
+			var at := Vector3.ZERO
+			for q in 4:
+				if w[i * 4 + q] > 0.0:
+					at += (rig._put.get(b[i * 4 + q], Transform3D.IDENTITY) as Transform3D) * v[i] * w[i * 4 + q]
+			(pts[l] as Array).append(at)
+	var r := {}
+	for j: String in JOINTS:
+		var pa: int = JOINTS[j][0]
+		var ch: int = JOINTS[j][1]
+		var o := rig.drawn_bone(ch).origin
+		var cells := {}
+		for q: Vector3 in pts[pa]:
+			if q.distance_to(o) < 0.3:
+				var c := Vector3i((q / 0.03).floor())
+				if not cells.has(c):
+					cells[c] = []
+				(cells[c] as Array).append(q)
+		var best := 0.15
+		for q: Vector3 in pts[ch]:
+			if q.distance_to(o) > 0.3:
+				continue
+			var c := Vector3i((q / 0.03).floor())
+			var ring := ceili(best / 0.03)
+			for x in range(-ring, ring + 1):
+				for y in range(-ring, ring + 1):
+					for z in range(-ring, ring + 1):
+						for t: Vector3 in cells.get(c + Vector3i(x, y, z), []):
+							best = minf(best, q.distance_to(t))
+			if best < 0.004:
+				break
+		r[j] = snappedf(best * 100.0, 0.1)
+	return r
+
+
 func row(state: String) -> void:
 	await process_frame
 	var a := p.v.player_actor
 	var st := str(ActionFSM.State.keys()[a.fsm.state])
 	var o := off_aim()
-	print("[arms]   %s | %s | %s" % [state, st, o])
+	var g := air(a.rig)
+	print("[arms]   %s | %s | %s | air %s%s" % [state, st, o, str(g), "  <<< FLOATS" if g.values().any(func(x: float) -> bool: return x > AIR_CM) else ""])
 	var at := a.global_position + Vector3(0, 1.0, 0)
 	var f := -Basis(Vector3.UP, p.v.player_ctrl.cam_yaw).z          # where he looks
 	var r := f.cross(Vector3.UP)
