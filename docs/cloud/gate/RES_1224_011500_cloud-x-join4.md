@@ -1,6 +1,6 @@
-# Result 1224_011500_cloud-x-join4 (part, 3 to come, by GT6)
+# Result 1224_011500_cloud-x-join4 (part, 2 to come, by GT6)
 - branch: claude/cloud-x-join4 @ 41145e8b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **14 pass, 9 red, 3 to come**; SCRIPT ERROR lines: 24; leak or orphan lines: 26
+- **14 pass, 10 red, 2 to come**; SCRIPT ERROR lines: 24; leak or orphan lines: 26
 
 2 name(s) not on the branch, not run.
 
@@ -47,6 +47,7 @@ Taken by GT6, 24 December 01:14 UTC, since GT7 has more than 500 rows of next5 b
 | test_w_watch_comes (base_next6) | 2f63e23b | **FAIL** rc=3 | 134 | 3.7 | 0 |
 | test_ws5b_people_save | 41145e8b | pass | 40 | 2.5 | 0 |
 | test_sk_magic_law (base_next6) | 2f63e23b | pass | 313 | 4.2 | 0 |
+| test_first_ten_minutes (again) | 41145e8b | **FAIL** rc=-15 | 191 | 5.0 | 0 |
 
 **test_first_ten_minutes** @ 41145e8b (rc=1, 526 s)
 ```
@@ -170,4 +171,21 @@ SCRIPT ERROR: Invalid call. Nonexistent function 'dismiss' in base 'Nil'.
   [FAIL] [WF2] the same evening the town speaks of the fire  -- 0 of 8; ""; reasons ["plenty"], fire 
   [FAIL] [WF4] nobody praises the harvest, and he is named for it only by who knows it was he  -- 0 name him, 0 know
   [FAIL] [WF3] two days on it is past, and still spoken of  -- 0 of 8; ""
+```
+
+**test_first_ten_minutes (again)** @ 41145e8b (rc=-15, 191 s)
+```
+... last lines:
+
+==========================================================================
+REALMGDX -- SLICE WS2 THE FIRST TEN MINUTES FROM NEW JOURNEY
+==========================================================================
+  [PASS] [TM01] New Journey arrives in the valley at 15:00 on the OPENING date, with the background's tie in the valley -- y  5 m07, 2 days before Harvest Home; preset sellsword, tie debt_owed with marta_quillfeather
+  [PASS] [TM01] the wait until dusk brings the valley to 18:00 -- 18:00
+Critters: 14 rats, 9 bug haunts, 10 webs, 74 moth lights, 2 roosts, 7 fly clouds
+InnEvening: region collision for 36 of 56 chunks near the spawn and the regulars in 79 ms; the rest in the background
+InnEvening: ready in 14683 ms { &"generate": 7763, &"region": 4090, &"world_mesh": 1325, &"set": 586, &"people": 919, &"total": 14683 }
+  run A: inn seen on host frame 0, the people hold let go on host frame 4, the first ten minutes start on host frame 19 (stream lockstep=true, late=0, main-thread builds=0)
+  [PASS] [TM02] the Flagon's door takes the player in; the inn runs the director's ARRIVAL mode for the wizard's preset -- preset=sellsword tie=debt_owed partner=Marta inn 18:00 hook="You drank on credit here last winter. Marta has not forgotten."
+  [PASS] [TM03] 30 s of sim from the door: >= 2 quirk barks -- bark events=9, from quirk notables=9, distinct quirk speakers=["Brannoc", "Harl", "Mags", "Marta", "Odile", "Pip", "Tobble", "Wendel"], sim 30.0 s
 ```
