@@ -144,12 +144,14 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 		var hi := -INF
 		var s := 0.0
 		var clear := true
+		var hs := PackedFloat32Array()
 		for j in 5:
 			for i in 5:
 				var q := mid + turn(Vector2((float(i) * 0.5 - 1.0) * half.x, (float(j) * 0.5 - 1.0) * half.y), yaw)
 				var h := t.height(q.x, q.y)
 				lo = minf(lo, h)
 				hi = maxf(hi, h)
+				hs.append(h)
 				if t.road_edge(q.x, q.y) < 0.5 or t.river_edge(q.x, q.y) < 1.0 or not t.building_clear(q.x, q.y):
 					s += 40.0
 					clear = false
@@ -157,8 +159,20 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 		s -= clampf(t.road_edge(mid.x, mid.y) - t.road_edge(at.x, at.y), -6.0, 6.0) * 0.15      # its back is to the wild
 		if s < best_s - 0.0001:
 			best_s = s
-			best = {"mid": mid, "yaw": yaw, "y": t.height(mid.x, mid.y) if open else hi, "fall": hi - lo, "clear": clear}
+			best = {"mid": mid, "yaw": yaw, "y": t.height(mid.x, mid.y) if open else floor_of(hs), "fall": hi - lo, "clear": clear}
 	return best
+
+
+## A level body's floor over 5 x 5 heights of its ground, row by row: over the highest in its middle half, where its walls are, and not
+## under what most of the rest is. A corner may be a hump of grass; nobody is given a terrace to climb.
+static func floor_of(hs: PackedFloat32Array) -> float:
+	var top := -INF
+	for j in range(1, 4):
+		for i in range(1, 4):
+			top = maxf(top, hs[j * 5 + i])
+	var all := hs.duplicate()
+	all.sort()
+	return maxf(top, all[15])
 
 
 ## (x, z) turned as a node with this yaw turns it.
@@ -245,12 +259,12 @@ static func steps(c: PoiCanvas, spec: Dictionary, from: Vector2, to: Vector2, wi
 	var fall := -land_at(spec, to.x, to.y)
 	if fall < 0.2:
 		return
-	var n := maxi(int(ceil(from.distance_to(to) / 0.25)), 1)
+	var n := maxi(int(ceil(from.distance_to(to) / S)), 1)              # one voxel a step: a riser of two holds him
 	var dir := (to - from).normalized()
 	var side := Vector2(-dir.y, dir.x)
 	for s in n + 1:
 		var q := from.lerp(to, float(s) / float(n))
-		var top := c.gy - 1 - int(roundf(fall * float(s) / float(n) * 4.0)) * 2
+		var top := c.gy - 1 - int(roundf(fall * float(s) / float(n) * PoiCanvas.INV))
 		for e in range(-int(wide * 4.0), int(wide * 4.0) + 1):
 			var p := q + side * float(e) * S
 			c.fill(role, c.vi(p.x), maxi(top - 5, 1), c.vk(p.y), c.vi(p.x) + 1, top, c.vk(p.y) + 1)

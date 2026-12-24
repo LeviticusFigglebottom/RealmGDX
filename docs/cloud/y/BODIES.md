@@ -47,12 +47,16 @@ Lanes: `y sk w ct dg db cr` (creatures). Nobody edits another lane's file, so no
 
 Lamps: `c.light(pos, colour, energy, range)`: they burn by night.
 
+## Steps
+A riser is **one voxel (0.125 m)**, at least one voxel deep, better 1.5. Two voxels (0.25 m) are his limit on paper and hold him in the living physics. A gap to walk through is 0.75 m wide and 1.75 m high.
+
 ## Look at it, prove it
 ```
 xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 --path game --script res://world/pois/bodies/tools/body_studio.gd \
   -- kinds=windmill out=<dir> n=3 lands=taiga:fjordfolk,fen:fenfolk did=help state=ruined hour=dusk slope=0.08 far=1
 godot --headless --path game --script res://tests/wild/test_place_bodies.gd -- kinds=windmill      (or lane=w; without: all)
-REALM_REGION is set by it: godot --headless --path game --script res://tests/wild/test_place_bodies_stand.gd    (Y_BODIES=windmill: by keys in the living country; minutes, 4 GB)
+godot --headless --fixed-fps 60 --path game --script res://tests/wild/test_place_bodies_walk.gd -- kinds=windmill   (the hero's own body: to the spot, each thing, inside, round it; 15 s a kind)
+godot --headless --path game --script res://tests/wild/test_place_bodies_stand.gd    (env Y_BODIES=windmill: by keys in the living country; minutes, 4 GB)
 ```
 The studio draws three quarters, a man's eyes at the spot, and 80 m off (can one tell what it is?). The test holds each body to: its row; bounds of size; same seed the same, three seeds three bodies; a man can walk up and stand at each thing; every choice of its card has its thing or stands in `by_card`; what is done is seen; people and beasts have their place; on a slope nothing hangs; it lies off the road. Its own planted faults are caught (PB10).
 

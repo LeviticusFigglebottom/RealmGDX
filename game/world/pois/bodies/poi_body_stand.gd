@@ -189,21 +189,22 @@ func _y(x: float, z: float) -> float:
 	return float(world.call(&"ground_y_at", x, z)) if is_instance_valid(world) and world.has_method(&"ground_y_at") else terrain.height(x, z)
 
 
-## Its floor, on the ground as it lies now: worldgen's own where it planned one, else over the highest (level) or at the middle (open).
+## Its floor, on the ground as it lies now: worldgen's own where it planned one, else PoiBody.floor_of (level) or the land at its middle (open).
 func _floor(r: Dictionary) -> float:
 	var lie: Dictionary = r["lie"]
 	var row: Dictionary = r["row"]
 	if row.has("ground") and row.has("y"):
 		return float(row["y"])
 	var mid: Vector2 = lie["mid"]
-	var top := _y(mid.x, mid.y)
-	if String(PoiBody.row(String(r["kind"])).get("lay", "level")) == "level":
-		var half := PoiBody.half_of(String(r["kind"]))
-		for j in 5:
-			for i in 5:
-				var q := mid + PoiBody.turn(Vector2((float(i) * 0.5 - 1.0) * half.x, (float(j) * 0.5 - 1.0) * half.y), float(lie["yaw"]))
-				top = maxf(top, _y(q.x, q.y))
-	return top
+	if String(PoiBody.row(String(r["kind"])).get("lay", "level")) != "level":
+		return _y(mid.x, mid.y)
+	var half := PoiBody.half_of(String(r["kind"]))
+	var hs := PackedFloat32Array()
+	for j in 5:
+		for i in 5:
+			var q := mid + PoiBody.turn(Vector2((float(i) * 0.5 - 1.0) * half.x, (float(j) * 0.5 - 1.0) * half.y), float(lie["yaw"]))
+			hs.append(_y(q.x, q.y))
+	return PoiBody.floor_of(hs)
 
 
 func _ground_moved(r: Dictionary) -> bool:
