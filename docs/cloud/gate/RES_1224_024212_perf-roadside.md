@@ -1,4 +1,4 @@
-# Result 1224_024212_perf-roadside (partial, 02:58 UTC, by GT5; 4 of 6)
+# Result 1224_024212_perf-roadside (partial, 02:58 UTC, by GT5; 4 of 5)
 - taken by GT5, 2026-12-24 02:45 UTC
 - branch: claude/prod-perf-roadside @ 0b864d6c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -9,4 +9,7 @@
 | test_every_script_loads | PASS | 130 | 2.2 | 0 | 0 |
 | test_region_sweep | PASS | 671 | 3.4 | 0 | 0 |
 
-Still to come: test_arrival_view, test_country_holds
+Still to come: test_arrival_view
+
+## Notes
+- test_country_holds runs only on this branch's newer commit b88ca773, in 1224_025925_perf-arrive-joined. test_region_sweep is green here, close to its limit: 1328 / 1924 / 1385 MB, +47 (48 allowed; b5327e20 +49, trunk 5db69a54 +43).
