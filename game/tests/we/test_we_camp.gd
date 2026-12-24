@@ -97,9 +97,18 @@ func _run() -> void:
 	_ok("CR4", said.contains(String(true_way["dir"])) and said.contains(str(true_way["dist"])) and not said.contains("{"), "the tracks", said)
 	var nx := CampRounds.next(rows[0], "autumn", dirs)
 	_ok("CR4", nx.contains("winter") and not nx.contains("{") and not CampRounds.heard(Vector3.ZERO, camp, dirs).contains("{"), "its people, and a traveller", [nx, CampRounds.heard(Vector3.ZERO, camp, dirs)])
-	var given := [WildCountry._row("nomad_camp", Vector3(300, 0, 420), "page", {"ground": {"grounds": [{"pos": Vector2(1, 2), "y": 3.0, "season": ["spring", "summer"]}, {"pos": Vector2(500, 2), "y": 5.0, "season": ["autumn", "winter"]}]}})]
-	CampRounds.plan(1, t, wc, given)
-	_ok("CR5", (given[0]["rounds"][1]["pos"] as Vector3) == Vector3(500, 5, 2) and CampRounds.at_in(given[0], "winter") == 1 and CampRounds.at_in(given[0], "summer") == 0, "worldgen's own grounds", given[0]["rounds"])
+	var laid := func(which: Array) -> Dictionary:
+		var gs: Array = []
+		for q in which.size():
+			gs.append({"pos": Vector2(500.0 * float(q), 2.0), "y": 3.0 + float(q), "yaw": 0.0, "season": which[q]})
+		var row := [WildCountry._row("nomad_camp", Vector3(0, 0, 2), "page", {"grounds": gs, "ground": gs[0]})]
+		CampRounds.plan(1, t, wc, row)
+		return row[0]
+	var three: Dictionary = laid.call(["summer", "between", "winter"])
+	var two: Dictionary = laid.call(["summer", "winter"])
+	var at := func(r: Dictionary) -> Array: return CampRounds.SEASONS.map(func(se: String) -> int: return CampRounds.at_in(r, se))
+	_ok("CR5", at.call(three) == [1, 0, 1, 2] and at.call(two) == [0, 0, 1, 1] and (CampRounds.as_of([two], "winter")[1]["ground"] as Dictionary)["y"] == 4.0 and (three["rounds"][2]["pos"] as Vector3) == Vector3(1000, 5, 2),
+		"worldgen's own grounds, three or two, as they are laid", [at.call(three), at.call(two)])
 	for sl: float in [0.0, 0.08]:
 		var rel := PoiBody.relief(CampRounds.OLD, Vector2.ZERO, 0.0, 0.0, func(x: float, _z: float) -> float: return -x * sl)
 		var left := PoiBody.make(PoiBody.spec_of(CampRounds.OLD, 9, "steppe", "hearthfolk", {"relief": rel, "keep_canvas": true}), false)

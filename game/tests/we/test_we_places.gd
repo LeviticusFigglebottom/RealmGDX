@@ -7,6 +7,7 @@ extends SceneTree
 ##   PW4  a cold land's ground is bare in its own summer
 ##   PW8  pans, gates, sails and weir are drawn as the weather has them
 ##   PW5  only what is drawn grows a body anew; sails stand in a storm and turn after it; its people go in, those with a duty stay
+##   PW9  the well, the ice shrine, the hot spring and the grotto as well
 ##   PW7  iced, a body keeps to the faces it may have (test_place_bodies NEAR_TRIS)
 ##   PW6  planted: a row lost, a wrong word, sails that never stop: each is caught
 ## godot --headless --path game --script res://tests/we/test_we_places.gd
@@ -167,6 +168,13 @@ func _drawn() -> void:
 	_ok("PW8", sails.call({"storm": true}) != sails.call({}), "the mill: its cloths are furled in a storm", [sails.call({}), sails.call({"storm": true})])
 	var hung := func(sky: Dictionary) -> int: return _count(_make("fishing_weir", "temperate_meadow", {"sky": _sky(sky)})["canvas"], "straw")
 	_ok("PW8", int(hung.call({"frost": true})) < int(hung.call({})), "the weir: no trap hangs under the ice", [hung.call({}), hung.call({"frost": true})])
+	# ---- Y's four, by Y's word
+	var dig := func(kind: String, sky: Dictionary) -> String: return String(_make(kind, "temperate_meadow", {"sky": _sky(sky)})["vdigest"])
+	_ok("PW9", dig.call("wishing_well", {}) != dig.call("wishing_well", {"flood": 2}) and dig.call("wishing_well", {}) != dig.call("wishing_well", {"dry": true}), "the well: high in a flood, low in a drought")
+	_ok("PW9", dig.call("ice_shrine", {}) != dig.call("ice_shrine", {"thaw": true}) and PoiSky.sig("ice_shrine", _sky({"thaw": true})) != PoiSky.sig("ice_shrine", _sky({})), "the shrine: meltwater stands in its hollows in a thaw")
+	var steams := func(sky: Dictionary) -> int: return (_make("hot_spring", "taiga", {"sky": _sky(sky)})["hooks"] as Array).filter(func(h: Dictionary) -> bool: return String(h["kind"]).begins_with("steam")).size()
+	_ok("PW9", int(steams.call({"frost": true})) >= int(steams.call({})) + 3, "the spring: thick with steam in frost", [steams.call({}), steams.call({"frost": true})])
+	_ok("PW9", dig.call("waterfall_grotto", {}) != dig.call("waterfall_grotto", {"frost": true}), "the grotto: its curtain frozen at the edges")
 	_ok("PW6", white.call({"storm": true}) == white.call({}), "planted: weather the pans do not ask for changes nothing in them")
 
 

@@ -76,7 +76,11 @@
     "flood": "The water has come up within an arm's length. The coins look close enough to take.",
     "frost": "There is a skin of ice down there. A thrown coin rings on it and lies.",
     "dry": "The water has sunk, and a wide ring of wet stone shows coins nobody had counted."
-   }
+   },
+   "draws": [
+    "flood",
+    "dry"
+   ]
   },
   "waterfall_grotto": {
    "say": {
@@ -340,7 +344,10 @@
     "frost": "The ice is clear as well water, and you can count the lashes.",
     "thaw": "The shrine drips. The pilgrims have set bowls, and will not say what the water is good for.",
     "dry": "The ice has drawn back a hand's breadth from last year's mark."
-   }
+   },
+   "draws": [
+    "thaw"
+   ]
   },
   "frozen_ship": {
    "say": {
