@@ -624,11 +624,9 @@ func blow(at: Vector3, dir: Vector3, who: int) -> String:
 	return best
 
 
-## Does `who` carry a burning torch or lantern?
+## Does `who` carry a burning torch or lantern (WeHandLight: only who plays here carries one yet)?
 func _torch(who: int) -> bool:
-	var v := _valley()
-	var c: Variant = v.get(&"carried_light") if v != null else null
-	return c is Object and is_instance_valid(c) and (c as Object).has_method(&"is_lit") and bool((c as Object).call(&"is_lit", who))
+	return who == _local_slot() and WeHandLight.burning(_valley())
 
 
 ## An arrow, a stone or a bolt has struck at world place `at`: a bell so near to it rings. What burns (`with` "fire") lights a
