@@ -32,10 +32,11 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		var a := span if s > 0.0 else -span - 1.5
 		D.box(c, "stone", a, -drop, -3.0, a + 1.5, DECK, 3.0, "courses")
 		D.box(c, "stone2", a - 0.125, DECK, -1.75, a + 1.625, DECK + 0.125, 1.75)
-		for q in 4:
-			var z := -3.0 - float(q) * 0.75
-			D.box(c, "stone", a, -drop, z - 0.75, a + 1.5, DECK - 0.25 * float(q + 1), z, "courses")
-			D.box(c, "stone", a, -drop, -z, a + 1.5, DECK - 0.25 * float(q + 1), -z + 0.75, "courses")
+		for q in 8:                                   # steps of one voxel: a man climbs no higher riser
+			var z := -3.0 - float(q) * 0.25
+			var top := DECK - 0.125 * float(q + 1)
+			D.box(c, "stone", a, -drop, z - 0.25, a + 1.5, maxf(top, 0.0), z)
+			D.box(c, "stone", a, -drop, -z, a + 1.5, maxf(top, 0.0), -z + 0.25)
 	# The piers: pointed upstream, square below, grooves for the gates.
 	for q2 in range(1, n):
 		var x := -span + float(q2) * w

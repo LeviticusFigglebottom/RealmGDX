@@ -94,8 +94,8 @@ static func _walk(c: PoiCanvas, a: Vector2, b: Vector2) -> void:
 			D.cut(c, a.x - 0.5, 0.375, z - 0.75, a.x + 0.5, 0.5, z)
 		z -= 0.5
 		n += 1
-	for t in 2:
-		D.box(c, "plank", a.x - 0.5, 0.0, a.y + float(t) * 0.3, a.x + 0.5, 0.25 - float(t) * 0.125, a.y + 0.3 + float(t) * 0.3)
+	for t in 3:
+		D.box(c, "plank", a.x - 0.5, 0.0, a.y + float(t) * 0.375, a.x + 0.5, 0.375 - float(t) * 0.125, a.y + 0.375 + float(t) * 0.375)
 
 
 ## A net hung to dry: a mesh between poles, floats along its head.

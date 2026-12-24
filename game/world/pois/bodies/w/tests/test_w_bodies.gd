@@ -8,7 +8,7 @@ const LAND := {"caravanserai": ["desert_dunes", "wellfolk"], "obsidian_quarry": 
 	"peat_cuttings": ["salt_marsh", "clanfolk"], "fishing_weir": ["lakeland", "fjordfolk"], "waterhole": ["steppe", "steppe_riders"]}
 const CELL := 2            # voxels: a quarter of a metre
 const TALL := 14           # voxels a man needs over his feet
-const STEP := 3            # voxels he steps up
+const STEP := 1            # voxels he steps up (0.25 m holds the hero in the living physics, Y)
 
 var _failed := 0
 
@@ -82,7 +82,7 @@ func _walk(c: PoiCanvas, spot: Vector2) -> Dictionary:
 				var room := false
 				for s: int in [-1, 1]:
 					for y2: int in floors[p2 + d.y * s + (q2 + d.x * s) * nx]:
-						room = room or absi(y2 - y) <= STEP + 1
+						room = room or absi(y2 - y) <= STEP + 2
 				if room:
 					open.append(Vector3i(p2, y, q2))
 	return cells

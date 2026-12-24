@@ -60,7 +60,8 @@ static func way(c: PoiCanvas, spec: Dictionary, wide := 1.25) -> void:
 		for k in range(c.vk(spot.y - 0.5), c.vk(from) + 1):
 			var w := int((wide + (VoxelVolume.value_noise(float(k) / 6.0, 9.0, c.seed_v) - 0.5) * 0.5) * PoiCanvas.INV)
 			for i in range(c.vi(spot.x) - w, c.vi(spot.x) + w + 1):
-				c.fill_id(c.shade("path", i / 5, k / 5), i, c.gy - 1, k, i, c.gy - 1, k)
+				if c.vol.get_voxel(i, c.gy, k) == 0:
+					c.fill_id(earth(c, "path", i, k), i, c.gy, k, i, c.gy, k)
 	PoiBody.steps(c, spec, Vector2(spot.x, from), Vector2(spot.x, edge - 0.3), wide)
 
 
@@ -83,7 +84,7 @@ static func pond(c: PoiCanvas, x0: float, z0: float, x1: float, z1: float, shore
 		var e := z1 + (VoxelVolume.value_noise(float(i) / 14.0, 3.0, c.seed_v + 41) - 0.5) * shore * 2.0
 		for k in range(c.vk(z0), c.vk(e)):
 			if c.vol.get_voxel(i, c.gy - 1, k) == 0:
-				c.fill_id(c.shade("water", i / 9, k / 9), i, c.gy - 1, k, i, c.gy - 1, k)
+				c.fill_id(earth(c, "water", i, k), i, 1, k, i, c.gy - 1, k)
 
 
 ## A box in metres; `how`: fill (one shade), bands (planks, logs), courses (masonry).
@@ -226,15 +227,21 @@ static func wattle(c: PoiCanvas, a: Vector2, b: Vector2, hv: float, y := 0.0, fo
 				c.fill("deadwood" if (t + s / 6) % 2 == 0 else "timber", i, t, k, i, t, k)
 
 
-## A flat spread of one role over uneven edges, level with the ground: trodden ground, crust, mud.
-static func patch(c: PoiCanvas, role: String, x: float, z: float, rx: float, rz: float, y := -0.125) -> void:
+## The shade of `role` at a column of ground: patches that run into each other, neither a grid nor single grains.
+static func earth(c: PoiCanvas, role: String, i: int, k: int) -> int:
+	var ids := c.ids(role)
+	return ids[clampi(int((VoxelVolume.value_noise(float(i) / 11.0, float(k) / 11.0, c.seed_v + 57) - 0.2) / 0.6 * float(ids.size())), 0, ids.size() - 1)]
+
+
+## A flat spread of one role over uneven edges, a voxel thick on the ground (level with it the two would flicker): trodden ground, crust, mud.
+static func patch(c: PoiCanvas, role: String, x: float, z: float, rx: float, rz: float, y := 0.0) -> void:
 	var yy := c.vy(y)
 	for k in range(c.vk(z - rz), c.vk(z + rz) + 1):
 		for i in range(c.vi(x - rx), c.vi(x + rx) + 1):
 			var p := c.at_m(i, yy, k)
 			var d := Vector2((p.x - x) / rx, (p.z - z) / rz).length()
 			if d + (VoxelVolume.value_noise(float(i) / 6.0, float(k) / 6.0, c.seed_v + 13) - 0.5) * 0.5 < 0.9:
-				c.fill_id(c.shade(role, i / 5, k / 5), i, yy, k, i, yy, k)          # a shade a clod: small meshes
+				c.fill_id(earth(c, role, i, k), i, yy, k, i, yy, k)
 
 
 ## A humped bridge of stone over a brook of its own, along Z through the middle: where the country gave the place no bridge.

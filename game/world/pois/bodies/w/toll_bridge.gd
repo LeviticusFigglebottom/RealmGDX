@@ -71,9 +71,12 @@ static func _tower(c: PoiCanvas, lane: float, z: float, side: float) -> void:
 				break
 			D.box(c, "roof", -hw - 0.5 + iz * 0.45, top + 1.0 + float(t) * 0.17, z - hd - 0.5 + iz, hw + 0.5 - iz * 0.45, top + 1.25 + float(t) * 0.17, z + hd + 0.5 - iz)
 			t += 1
-	# A stair of stone up the side to the chamber's door.
-	for q in 16:
-		D.box(c, "stone", side * (hw + 0.6) - 0.45, 0.0, z + 1.6 - float(q + 1) * 0.25, side * (hw + 0.6) + 0.45, float(q + 1) * 0.25, z + 1.6 - float(q) * 0.25)
+	# The keeper's ladder to the chamber's trap.
+	for e: float in [-0.25, 0.25]:
+		D.rod(c, "timber", Vector3(side * (hw + 0.375), 0.0, z + e), Vector3(side * (hw + 0.375), top - 1.5, z + e), 1)
+	for q in 14:
+		D.rod(c, "timber", Vector3(side * (hw + 0.375), 0.25 + 0.25 * float(q), z - 0.25), Vector3(side * (hw + 0.375), 0.25 + 0.25 * float(q), z + 0.25), 1)
+	D.box(c, "timber", side * (hw + 0.375) - 0.375, top - 1.75, z - 0.375, side * (hw + 0.375) + 0.125, top - 1.625, z + 0.375)
 	# The lord's arms over the arch, a lantern in the passage.
 	D.box(c, "cloth", -0.5, 3.75, z + hd, 0.5, 4.0 + 0.125, z + hd + 0.125)
 	D.box(c, D.BRIGHT, -0.25, 3.75, z + hd, 0.25, 4.0, z + hd + 0.25)

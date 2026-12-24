@@ -40,7 +40,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		D.barrow(c, 9.0, 1.2, "" if D.looted(spec) else "snow")
 	D.tool(c, x0 + w - 0.25, z1 - d * 0.5, "plank", 1.9, 0.375)
 	D.tool(c, x0 + w * 2.0 - 0.25, z1 - d * 1.5, "plank", 1.9, 0.375)
-	D.act(c, "help", x0 + w - 0.25, z1 - d * 0.5 + 0.9, PI, 0.375)
+	D.act(c, "help", x0 + w * 1.5, z1 - float(nz) * d - 1.2)        # from the bank he rakes the last row
 	D.act(c, "buy", 11.2, 2.9)
 	if D.did(spec, "help"):                                              # what he raked together lies on the bank
 		D.heap(c, "snow", 2.0, -3.6, 0.7, 0.9)

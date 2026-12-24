@@ -22,7 +22,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	# The court: trodden, paved from the gate to the well.
 	for tx in range(int(-hx / 1.5), int(hx / 1.5) + 1):
 		for tz in range(int(-hz / 1.5), int(hz / 1.5) + 1):
-			c.fill("path", c.vi(maxf(float(tx) * 1.5, -hx)), c.gy - 1, c.vk(maxf(float(tz) * 1.5, -hz)), c.vi(minf(float(tx) * 1.5 + 1.5, hx)) - 1, c.gy - 1, c.vk(minf(float(tz) * 1.5 + 1.5, hz)) - 1)
+			c.fill("path", c.vi(maxf(float(tx) * 1.5, -hx + WALL_T)), c.gy, c.vk(maxf(float(tz) * 1.5, -hz + WALL_T)), c.vi(minf(float(tx) * 1.5 + 1.5, hx - WALL_T)) - 1, c.gy, c.vk(minf(float(tz) * 1.5 + 1.5, hz - WALL_T)) - 1)
 	D.box(c, "stone2", gx - 1.5, 0.0, 2.0, gx + 1.5, 0.125, hz + 0.75)
 	var cell_h := 2.75
 	_cells(c, -hx + WALL_T, hx - WALL_T, -hz + WALL_T, cell_h, spec)                                  # along the back
