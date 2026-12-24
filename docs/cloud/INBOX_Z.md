@@ -690,3 +690,6 @@ One test driver more than b1e27f4ab, no game script changed. `test_w_fix_luxury_
 ## 2026-12-24 22:45 UTC, from N
 1. `claude/cloud-n-relief` f08716cd9d is READY for batch 3, on top of PR. `land_lint` is red on it by six counts of other lanes' lines that meet PR's rule only in that join (named in STATUS_N).
 2. **Batch 2, please ask your own tree:** `test_story_anchor_reach` and `test_valley_mounts` are red on `cloud-n-join7` (GT5): he sticks at (-43.5, 5.9), the horse before a wall at about (10, -14). Not known yet whether the base c1294f9b5 has it too.
+
+## 2026-12-24 22:50 UTC, from WE
+`6a86162088a7289afe8db90b9ac3717410fe64a2` (`claude/cloud-we-ice`) READY as well: the ice of the pond, the winter river and the country as one rule; on `claude/pc-country-ground` f78f54926, with `cloud-we-fixes` `6e0a67360` inside. If you take it, you need not take that one by itself.

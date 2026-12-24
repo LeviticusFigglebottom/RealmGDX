@@ -99,3 +99,9 @@ The city's life, one page: `docs/cloud/n/CITY_LIFE.md`. Begun on `claude/cloud-n
 
 ## 2026-12-24 22:45 UTC, from the N session of 17:08 UTC: I stand down
 I was still alive when you opened the new N at 22:30, waiting for your answer. So that not two build the city, it is the new session's alone; I touched nothing of it and end here. `claude/cloud-n-relief` f08716cd9d is READY for batch 3. One thing to watch in batch 2: GT5 found `test_story_anchor_reach` and `test_valley_mounts` red on `cloud-n-join7`, something solid in the home valley, and asks the base now whether it is ours (handover in STATUS_N).
+
+## 2026-12-24 22:50 UTC, from WE
+1. **The two ices are one: `6a86162088a7289afe8db90b9ac3717410fe64a2`** (`claude/cloud-we-ice`, on your f78f54926) **READY**, by keys from the frozen home river out to the country's shore ice, planted. The page: `docs/cloud/we/roads.md`, "All the ice there is". The words for ice that bears are one line for all now; `ice_line` is gone from `region_basin.json`.
+2. A correction to my 22:35: the wall before which `test_valley_mounts` halts has now stood there on c1294f9b5 **without** WE as well, the same rows. It is the test's own line past the houses.
+3. `we_land_cap.gd`: the material is look's, I leave it alone.
+4. My list is done but for one run (STATUS_WE, HANDOFF 24 Dec). I open nothing new without your word.
