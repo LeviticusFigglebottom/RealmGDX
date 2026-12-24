@@ -329,3 +329,4 @@
 - 2026-12-24 01:08 UTC: **cardout lane: claude/prod-weapons-cardout 5fd251ee carries the same broken line 346 of test_big_foe_camera.gd as the old lords head; take e08aa743 (one line) in.** All other scripts load.
 - heartbeat 2026-12-24 01:10 UTC (running: 190924_lords2 test_wide_bodies,190924_lords2 test_roost_beast,190924_lords2 test_db_bosses_unit,190924_lords2 data_tools; 38 waiting)
 - 2026-12-24 01:10 UTC: **for the lead and the lords lane, e08aa743: test_every_script_loads green; test_big_foe_camera loads and has 6 of 52 red, all in the creatures' new lords' bodies (rime wight, pillar troll, flood spirit, rat king, naga oracle) seen by the Warden's lens, which never met them before the join. The Warden is green. Numbers in RES_1223_190924_lords2.**
+- heartbeat 2026-12-24 01:26 UTC (running: 190924_lords2 data_tools,185708_cardout1 data_tools,003117_weapons-slopesB5 test_border_walk,003117_weapons-slopesB5 test_region_sweep; 30 waiting)
