@@ -1,4 +1,4 @@
-# Result 1224_191029_dungeons (part, 9 to come, 21:08 UTC, by GT8)
+# Result 1224_191029_dungeons (part, 7 to come, 21:11 UTC, by GT8)
 - branch: claude/prod-cave-walls@0f9df624; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -11,6 +11,8 @@
 | op_and_lambda_lint | 0 | 181 | 0 | 0 |
 | test_barrow_ways_round | 0 | 312 | 0 | 0 |
 | test_site_content | 1 | 331 | 0 | 0 |
+| test_site_presets | 1 | 304 | 0 | 0 |
+| test_site_puzzles | 1 | 153 | 0 | 0 |
 
 All 27 rows whole: `RES_1224_191029_dungeons_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
 
@@ -65,6 +67,36 @@ BARROW_WAYS_ROUND_SUMMARY: passed=3 failed=0
   [FAIL] SC2 6 hand-made; borrowed_supper (hold): own 0 of 1; widows_light (hold): own 0 of 1; house_that_counts (hold): own 0 of 1; last_shift (hold): own 0 of 1; tower_downward (hold): own 0 of 1; drowned_choir (hold): own 0 of 1
 SUMMARY test_site_content: 1 passed, 2 failed
 27 rows
+```
+
+**test_site_presets** (rc=1, 304 s)
+```
+  [FAIL] [P2b:tower_downward] room to fight, clear height, ways wide enough, after dressing -- ["L0 WAY_NARROW:L0E01:40<48@(256, 120, 214)"]
+SUMMARY: 64/65 PASS, 1 FAIL, 269.0 s
+(tail)
+  [PASS] [F7] a puzzle that cannot be solved is caught
+  [PASS] [F8] a hidden door with no clue is caught
+  [PASS] [F9] one plan twice reads as alike
+  [PASS] [F10] a mouth of the wrong kind or depth never takes it
+  [PASS] [F13] two notes on one spot are caught
+  [PASS] [F11] a secret nobody can find is caught by the play
+  [PASS] [F12] a view walled up is caught
+SUMMARY: 64/65 PASS, 1 FAIL, 269.0 s
+```
+
+**test_site_puzzles** (rc=1, 153 s)
+```
+  [FAIL] [T1] runtime under 90 s -- 119397 ms
+=== 22 passed, 1 failed ===
+(tail)
+  [PASS] [A6] reset returns the start state (no softlock)
+  [PASS] [F1] planted: an unsolvable mirror grid is rejected -- ["SOLUTION_FAILS:t_beam:logic", "UNSOLVABLE:t_beam", "LOGIC_UNSOLVABLE:t_beam"]
+  [PASS] [F2] planted: a clue behind its own puzzle is rejected (the honest one passes) -- L0R01 behind L0R02: ["CLUE_BEHIND_PUZZLE:t_seal:L0R01"]
+  [PASS] [F3] planted: a main-way puzzle without another way is rejected -- ["SPINE_NO_ALT:t_plates"]
+  [PASS] [F4] planted: a puzzle whose only skips need an item is rejected -- ["NO_SKIP:t_beam"]
+  sample: The ancestors' niches | grade 2 | room L0R06 | clue in L2R02: An inscription: 'Seorric, child of Eachann, laid beside the one who bore them.' | clue in L0R05: An inscription: 'Ciaread, child of Somhairle, laid beside the one who bore them.' | clue in L2R02: An inscription: 'Eachann, child 
+  [FAIL] [T1] runtime under 90 s -- 119397 ms
+=== 22 passed, 1 failed ===
 ```
 
 test_site_dungeon_play runs with --seeds 2, in four parts by --kinds: its default of 8 seeds needs about two hours.
