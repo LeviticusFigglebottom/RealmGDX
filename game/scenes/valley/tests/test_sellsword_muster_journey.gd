@@ -1,6 +1,7 @@
 extends SceneTree
 ## Sellswords and the muster field from New Journey (part "war", round 2), headless, through the real launcher and the
 ## MainMenu wizard ("A Land at War", seed 7):
+##   STILL     standing still reads no data table from the disk over and over (DataRoot.files_read).
 ##   CAMP      the sellsword company's camp by the training yard: tents, the company's banner, its captain.
 ##   CONTRACT  the player walks to the captain; the interact key (InputMap) opens the contract card; the card's own
 ##             choice signal (as its buttons send it) signs a contract: the advance out of the one purse, the company's
@@ -261,6 +262,19 @@ func _run() -> void:
 	vb.auto_trigger = false            # the battle is opened below by the live rule once the host is marched with
 	var sw := ValleySellswords.of(lv)
 	await _frames(12)
+
+	# ---- STILL: standing in the town reads no table from the disk again (the camp's and the post's prompts read theirs five times a
+	# frame, 2 to 3 ms of every frame of the game)
+	var still: Array[int] = []
+	for plant: bool in [false, true]:
+		var before := DataRoot.files_read
+		for _f in 120:
+			await process_frame
+			if plant and _f % 4 == 0:
+				DataRoot.load_json("combat/sellswords.json")
+		still.append(DataRoot.files_read - before)
+	_ok("STILL", "120 frames in the town read at most 12 tables from the disk", still[0] <= 12, "%d read" % still[0])
+	_ok("STILL", "planted: a table read every fourth frame is seen", still[1] > 12, "%d read" % still[1])
 
 	# ---- CAMP
 	var co := sw.company()

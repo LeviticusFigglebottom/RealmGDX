@@ -21,7 +21,7 @@ const SOURCE := "sellsword"
 
 
 static func doc() -> Dictionary:
-	var raw: Variant = DataRoot.load_json("combat/sellswords.json")
+	var raw: Variant = DataRoot.shared_json("combat/sellswords.json")
 	return raw if raw is Dictionary else {}
 
 

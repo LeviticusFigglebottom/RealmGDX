@@ -140,6 +140,7 @@ func _go_and_e(cid: String, want_prefix: String) -> bool:
 	for _try in 4:
 		var a: EncounterActor = life.candidate_body(cid) if want_prefix == "comp:ask:" else life._body_actor(v, v.local_slot, cid)
 		if a == null:
+			print("  (%s has no body in the valley)" % cid)
 			return false
 		await LJ.walk_to(self, v, a.global_position, 1.2)          # step
 		var began := Time.get_ticks_msec()             # he stops before them: in the first hour words come a moment later
@@ -357,9 +358,12 @@ func _run() -> void:
 		var n9 := life.spoken.size()
 		if not await _go_and_e(cid, "comp:card:"):
 			continue
+		var talk9 := _button("talk")
 		await _press("talk")
 		await _close()
 		var said := _spoken_since(n9, ["talk"])
+		if said.is_empty():
+			print("  (%s said nothing: button %s, spoken %s)" % [cid, str(talk9), str(life.spoken.slice(n9))])
 		if not said.is_empty():
 			lines[cid] = String(said[0]["line"])
 	var ks := lines.keys()

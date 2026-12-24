@@ -220,6 +220,10 @@ func _run() -> void:
 	session.submit_sim_command(0, &"wear_item", {"item_id": item_id, "hits": 12})
 	var r_eq := m_char0.equip(item_id, "main_hand")
 	var r_ren := m_char0.rename_item(item_id, "Riverwatch Edge")
+	# Cloud W (spec P26, MendRules): the page's Mend made anything whole anywhere for nothing. It asks for a whetstone now; a
+	# blade that is worn is mended at a forge (tests/w_travel/test_w_mend_live.gd).
+	var r_bare := m_char0.repair(item_id)
+	session.m9_world.item_ledger.add_item(0, GearMaker.make(session.m9_world.item_ledger.data, "whetstone", GearMaker.context(session, 1)))
 	var r_rep := m_char0.repair(item_id)
 	var eq_cards := m_char0.equipment_cards()
 	var found_renamed := false
@@ -227,7 +231,7 @@ func _run() -> void:
 		if ec is Dictionary and int((ec as Dictionary).get("item_id", 0)) == item_id:
 			found_renamed = String((ec as Dictionary).get("title", "")) == "Riverwatch Edge" and _has_cvd_status(ec)
 	var r_uneq := m_char0.unequip("main_hand")
-	_ok(bool(r_eq.get("ok", false)) and bool(r_ren.get("ok", false)) and bool(r_rep.get("ok", false)) and found_renamed and bool(r_uneq.get("ok", false)),
+	_ok(bool(r_eq.get("ok", false)) and bool(r_ren.get("ok", false)) and not bool(r_bare.get("ok", true)) and bool(r_rep.get("ok", false)) and found_renamed and bool(r_uneq.get("ok", false)),
 		"E2E-2d Equip, rename, repair, and unequip round-trip via CharacterInventoryModel",
 		"eq=%s ren=%s rep=%s found=%s uneq=%s" % [str(r_eq.get("ok")), str(r_ren.get("ok")), str(r_rep.get("ok")), str(found_renamed), str(r_uneq.get("ok"))])
 

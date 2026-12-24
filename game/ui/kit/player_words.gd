@@ -75,7 +75,7 @@ static func our_names(text: String) -> String:
 	for n: Array in _world_names:
 		if n[0] != "" and text.contains(n[0]):
 			text = text.replace(n[0], n[1])
-	return text
+	return VoiceWords.say(text)      # and every sum in the money's one name
 
 
 ## A Chronicle date ("Y5 M07 D17") as people say it: "17 Ciderfall, Year 5". Anything else is given back as it came.
