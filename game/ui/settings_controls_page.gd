@@ -254,7 +254,7 @@ func _build_row(a: Dictionary) -> void:
 	var kb := _button("Key_" + aid, "", 200.0)
 	kb.pressed.connect(_begin_capture.bind(aid, "keys", kb))
 	row.add_child(kb)
-	var pb := _button("Pad_" + aid, "", 170.0)
+	var pb := _button("Pad_" + aid, "", 210.0)   # the widest binding, so that the columns stand in line
 	pb.pressed.connect(_begin_capture.bind(aid, "pad", pb))
 	row.add_child(pb)
 	rec["key"] = kb
