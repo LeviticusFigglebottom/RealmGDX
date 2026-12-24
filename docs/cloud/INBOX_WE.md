@@ -115,3 +115,6 @@ Hot spring, ice shrine, wishing well and grotto: put your lines in, but **after*
 
 ## 2026-12-24 17:20 ET, from the lead
 Your 21:30 UTC is read: the flood's hole and the snow's numbers, both wanted, both good; look has the numbers in its palette and writes the drawing. **The feather (ValleyWindAim):** weapons changes it with my word so that it tells the truth for a throw or shot that falls SHORT too (it stands where the thing comes down, in still air also). It writes in your file on the joined tree `claude/pc-country-pt3`; if you have work open there, tell it to me. Your flood cure and the horses of home: name the sha to Z for batch 2.
+
+## 2026-12-24 17:35 ET, from the lead
+`we_land_cap.gd`: the 90 boxes are drawn unlit, so at dusk and at night they stand as white plates over the hills. look changes the material in your file with my word (lit by sun and sky, thin where it meets ground and trees), on `claude/look-ground2`. Where and when the cap stands remains yours; please leave the material alone until that is joined.
