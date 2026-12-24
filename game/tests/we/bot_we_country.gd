@@ -203,6 +203,7 @@ func _line(day: int, when: String) -> void:
 	_tell("Day %d, %s, %s. %s, %.0f degrees. %s" % [day, when, ValleyOpenSky.land_name(ws, ws.surface_land()), st, WeatherActs.air_c(v.session),
 		"On the screen: " + " | ".join(_fresh.slice(0, 6)) if not _fresh.is_empty() else "Nothing new to read."])
 	_fresh.clear()
+	print("TRACE tick %d mud %d snow %d river %d turn %d %s" % [ws.current_tick, ws.ground_soak_bps, ws.ground_snow_bps, ws.ground_river_bps, ws.land_turn_tick, ws.land_grounds])
 
 
 func _story() -> void:
@@ -216,7 +217,7 @@ func _story() -> void:
 		var afar := ws.land_state_now(String(pl["land"]))
 		var other := ws.surface_land() != String(pl["land"])
 		await _set_down(pl["at"], (pl["at"] as Vector3) + Vector3(0, 0, 8))
-		if other and ws.surface_land() == String(pl["land"]) and ws.weather_state != afar and ws.land_turn_tick == 0:
+		if other and ws.surface_land() == String(pl["land"]) and ws.weather_state != afar:
 			_not_as_seen.append("day %d %s: %s from afar, %s there" % [day, pl["land"], afar, ws.weather_state])
 		for when: Array in [["morning", 0], ["noon", 12 * 60 + 30], ["dusk", 19 * 60]]:
 			if int(when[1]) > 0:

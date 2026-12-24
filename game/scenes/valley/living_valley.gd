@@ -129,6 +129,7 @@ var _look_key := ""                  # cloud L looks: the region biome blend las
 var _look_t := 0.0
 var _weather_carry: RegionWeatherCarry = null   # cloud L fauna: weather continuity across region biome borders
 var _carry_ms := -1
+var _carry_at := Vector3.INF           # where the carry last looked (INF: a journey just opened, nobody was set down)
 var _last_deed := "burn_granary"
 var _ready_done := false
 var _load_timings := {}   # b-load: _ready part -> ms (tools/visual_audit/load_phases.gd prints it)
@@ -1061,6 +1062,10 @@ func _carry_weather_biome(rlook: RegionBiomeLook, at: Vector3, dominant: String)
 		dominant = climate if climate != "" else dominant
 	var allowed := func(b: String, st: String) -> bool:
 		return ws == null or int((ws.get_biome_seasonal_profile(b, ws.season_index)["state_weights_bps"] as Dictionary).get(st, 0)) > 0
+	var was_at := _carry_at
+	_carry_at = at
+	if ws != null and session.weather_override_state == "" and _weather_carry.set_down(dominant, share, was_at, at, dt):
+		return dominant                    # no border was walked over: the caller gives him that land's own weather
 	var dec := _weather_carry.decide(dominant, share, ws.weather_state if ws != null else "", allowed, dt)
 	var wb := String(dec["biome"])
 	if ws != null and not bool(dec["resync"]) and ws.biome_id != wb and not ws.surface_precipitation_blocked:
