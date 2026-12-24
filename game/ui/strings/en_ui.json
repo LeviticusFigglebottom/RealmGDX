@@ -2793,7 +2793,7 @@
     "new_game.adjusted_to_fit": "Adjusted to fit",
     "new_game.will_not_grow": "Will not grow",
     "new_game.cannot_reckon_here": "Cannot reckon here",
-    "new_game.km_from_edge_to_edge": "{trim_num} km from edge to edge",
+    "new_game.walk_from_edge_to_edge": "about {minutes} minutes' walk from edge to edge",
     "new_game.about_settlements": "about {trim_num} settlements",
     "new_game.kinds_of_country_2": "{trim_num} kinds of country",
     "new_game.these_rules_agree_with_one": "These rules agree with one another; the realm will grow as set.",

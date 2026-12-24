@@ -10,6 +10,7 @@ extends SceneTree
 ##   LA5  the country laid from that choice holds those lands
 ##   LA6  the codex has a page for each land, with what lives there, and each of the 88 places says a traveller's words: no
 ##        unit, no design note, no bare "in the" before a hill
+##   LA7  every rule on the page, and every subject, has a name somebody wrote: none is its key read aloud ("Salt wg")
 ##   planted: a land list without the country's; the Chronicle told the bare rest; a design note put back
 ##   godot --headless --path game --script res://tests/country/test_lands_asked.gd
 
@@ -89,6 +90,23 @@ func _go() -> void:
 	var plan := RegionDesign.make_plan(7, [], 0, {"biomes.enabled": now, "biomes.target_count": 4, "world.size": "large"})
 	var laid: Array = Array(plan["biomes"]["ids"])
 	u.check(THREE.all(func(b: String) -> bool: return laid.has(b)), "LA5: the country laid from it holds the three", laid)
+	var by_key := func(k: String, name: String) -> bool:
+		return name == "" or name.to_lower() == k.get_slice(".", 1).replace("_", " ") or name.contains("_")
+	var keys := cfg.offered_keys()
+	# Two are their key's own words because those are the right ones.
+	var nameless := keys.filter(func(k: String) -> bool: return bool(by_key.call(k, cfg.rule_label(k))) and not k in ["world.climate", "content.dark_places"])
+	u.check(nameless.is_empty() and keys.size() > 200, "LA7: every rule has a written name", [keys.size(), nameless])
+	var twice := {}
+	for k: String in keys:
+		twice[cfg.rule_label(k)] = (twice.get(cfg.rule_label(k), []) as Array) + [k]
+	var same := twice.values().filter(func(v: Array) -> bool: return v.size() > 1)
+	u.check(same.is_empty(), "LA7: no two rules share one", same)
+	var groups := {}
+	for k: String in keys:
+		groups[String(cfg.get_knob_def(k).get("group", ""))] = true
+	u.check(groups.keys().all(func(g: String) -> bool: return not JourneyWords.subject(g).is_empty()), "LA7: every subject has its heading", groups.keys())
+	u.check(bool(by_key.call("rng.salt", "Salt")) and bool(by_key.call("world.poi_density", "Poi density")), "LA7: planted: a key read aloud is caught")
+	u.check(cfg.walk_minutes() == 30 and off.walk_minutes() == 30, "LA7: the default country is half an hour's walk across", cfg.walk_minutes())
 	root.remove_child(host)
 	host.free()
 	_codex(u, ids)

@@ -952,6 +952,17 @@ func get_last_forecast() -> Dictionary:
 	return _last_forecast
 
 
+## How long it takes to walk across the country these rules lay, in minutes of an hour's walk (4 km); 0 with the country
+## off: the realm's map is not walked then. (region_rules.json `size`, as RegionPlanner reads it.)
+func walk_minutes() -> int:
+	var rs: Variant = DataRoot.load_json("world/region_rules.json") if DataRoot.country_on() else null
+	if not (rs is Dictionary):
+		return 0
+	var size: Dictionary = (rs as Dictionary)["size"]
+	var km := float((get_knob_def("world.size").get("values", {}) as Dictionary).get(String(get_value("world.size")), get_value("world.size_km")))
+	return roundi(clampf(float(size["base_m"]) + float(size["per_km_m"]) * km, float(size["min_m"]), float(size["max_m"])) / 4000.0 * 60.0)
+
+
 ## The Chronicle counts the lands it knows; the country's own three it does not (DataRoot.country_registry), the walked land does.
 func _with_country_lands(parsed: Dictionary) -> Dictionary:
 	var der: Dictionary = parsed["derived"]
@@ -1184,7 +1195,7 @@ func build_ui(parent: Control, opts := {}) -> Dictionary:
 	group_opt.set_item_metadata(0, "")
 	for gi in groups_ordered.size():
 		var gd: Dictionary = groups_ordered[gi]
-		group_opt.add_item(String(gd.get("label", gd["id"])))
+		group_opt.add_item(subject_label(String(gd["id"])))
 		group_opt.set_item_metadata(gi + 1, String(gd["id"]))
 	group_opt.tooltip_text = ScreenWords.w("new_game.show_one_subject_only")
 	group_opt.add_theme_font_size_override(&"font_size", 14)
@@ -1295,10 +1306,10 @@ func build_ui(parent: Control, opts := {}) -> Dictionary:
 		var head := VBoxContainer.new()
 		head.name = "RuleGroup_" + gid
 		head.add_theme_constant_override(&"separation", 0)
-		var head_lbl := _make_label(String(gdef.get("label", gid.capitalize())), 17, Color("#e9c77e"))
+		var head_lbl := _make_label(subject_label(gid), 17, Color("#e9c77e"))
 		head_lbl.theme_type_variation = &"SectionLabel"
 		head.add_child(head_lbl)
-		var gdoc := _player_doc(String(gdef.get("doc", "")))
+		var gdoc := String(JourneyWords.subject(gid).get("line", _player_doc(String(gdef.get("doc", "")))))
 		if gdoc != "" and not compact_mode:
 			head.add_child(_make_label(gdoc, 14, Color("#bfb4a0"), true))
 		list_vb.add_child(head)
@@ -1708,7 +1719,7 @@ func apply_ui_filter(ui_handle: Dictionary) -> void:
 				show = String(entry["group"]) == group_filter
 			if show and not search.is_empty():
 				show = (key.to_lower().find(search) != -1
-					or String((groups_by_id.get(String(entry["group"]), {}) as Dictionary).get("label", entry["group"])).to_lower().find(search) != -1
+					or subject_label(String(entry["group"])).to_lower().find(search) != -1
 					or String(entry["doc_lower"]).find(search) != -1)
 
 		if show and not _user_overrides.has(key) and not needs_met(key):
@@ -1749,8 +1760,9 @@ func display_forecast_in_ui(ui_handle: Dictionary, fc: Dictionary) -> void:
 
 	var der: Dictionary = fc.get("derived", {})
 	var der_parts: Array[String] = []
-	if der.has("$world.edge_km"):
-		der_parts.append(ScreenWords.w("new_game.km_from_edge_to_edge", {"trim_num": _trim_num(der["$world.edge_km"])}))
+	var walk := walk_minutes()
+	if walk > 0:
+		der_parts.append(ScreenWords.w("new_game.walk_from_edge_to_edge", {"minutes": walk}))
 	if der.has("$settlements.expected"):
 		der_parts.append(ScreenWords.w("new_game.about_settlements", {"trim_num": _trim_num(der["$settlements.expected"])}))
 	if der.has("$biomes.enabled_surface_count"):
@@ -1795,7 +1807,7 @@ func _advice_taken(ui_handle: Dictionary) -> void:
 
 # ------------------------------------------------------------------ Player wording
 
-## Names for the rules a player meets first; every other rule is named from its key (`rule_label`).
+## Names for the rules a player meets first; the others have theirs in data/config/journey_words.json (`rule_label`).
 const RULE_LABELS: Dictionary = {
 	"world.seed": "new_game.world_seed",
 	"world.size": "new_game.size_of_the_realm",
@@ -1883,9 +1895,17 @@ const _LABEL_WORDS: Dictionary = {
 }
 
 
+## The heading a group of rules stands under.
+func subject_label(gid: String) -> String:
+	return String(JourneyWords.subject(gid).get("name", (groups_by_id.get(gid, {}) as Dictionary).get("label", gid.capitalize())))
+
+
 ## The name a rule is shown by: a written one for the common rules, otherwise the key's own words in plain order
 ## ("settlement.walls_min_pop" -> "Walls minimum pop").
 func rule_label(key: String) -> String:
+	var named := JourneyWords.rule_name(key)
+	if named != "":
+		return named
 	if RULE_LABELS.has(key):
 		return ScreenWords.w(RULE_LABELS[key])
 	var kd: Dictionary = knobs_by_key.get(key, {})
