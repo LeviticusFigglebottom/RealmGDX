@@ -1,4 +1,4 @@
-# Result 1224_193459_cloud-n-next6_gt5 (partial, 22:15 UTC, by GT5; 6 of 15)
+# Result 1224_193459_cloud-n-next6_gt5 (partial, 22:17 UTC, by GT5; 7 of 15)
 - taken by GT5, 2026-12-24 20:44 UTC
 - branch: claude/cloud-n-join7 @ 4496ec14; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -10,8 +10,9 @@
 | test_ws7_economy | PASS | 411 | 4.1 | 0 | 2 |
 | test_life_law | PASS | 791 | 3.9 | 0 | 2 |
 | test_valley_mounts | **red** (exit 5) | 655 | 4.1 | 0 | 2 |
+| test_story_anchor_reach | **red** (exit 1) | 585 | 3.9 | 0 | 1 |
 
-Still to come: test_valley_mounts_again, test_story_anchor_reach, test_we_roads_e2e, test_we_ice_e2e, test_household_service, test_life_companions, test_save_released_formats, test_town_life_journey, test_inn_hour
+Still to come: test_valley_mounts_again, test_we_roads_e2e, test_we_ice_e2e, test_household_service, test_life_companions, test_save_released_formats, test_town_life_journey, test_inn_hour
 
 ### test_z_belorgard_fit: failing lines
 ```
@@ -25,6 +26,11 @@ FAIL FIT1 no two systems share one spot (< 1.0 m)  [rehost:prop:weavers_loom ~ v
   [FAIL] RIDE :: the boom and FOV grow with the gait — boom 5.60 -> 5.00, fov +0.0
   [FAIL] RIDE :: the rider is carried at her speed (what the wildlife reads) — sneak
   [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 333.2 us, idle 20.2 us, live average 346.5 us
+```
+
+### test_story_anchor_reach: failing lines
+```
+FAIL SA1 20 places, each walked to from the green  [["bridge (-65,7): 21.5 m short at (-43.5,5.9), 12 s", "jetty (-61,34): 32.4 m short at (-43.5,5.9), 0 s", "mill (-100,20): 57.7 m short at (-43.5,5.9), 0 s", "cottage (-29,33): 30.7 m short at (-43.5,5.9), 0 s", "deepwood (7,64): 76.7 m short at (-43.5,5.9), 0 s", "terraces (128,48): 176.6 m short at (-43.5,5.9), 0 s", "stones (132,149): 226.5 m short at (-43.5,5.9), 0 s", "barrow (-12,133): 131.1 m short at (-43.5,5.9), 0 s", "quarry (5,-142): 155.7 m short at (-43.5,5.9), 0 s", "falls (-72,-154): 162.4 m short at (-43.5,5.9), 0 s", "south_road (-52,120): 114.4 m short at (-43.5,5.9), 0 s"]]
 ```
 
 ## Notes
