@@ -177,6 +177,28 @@ func _run() -> void:
 	var t1 := ValleyPlaces.told("SITUATION threat opens in Pellaemund")
 	var t2 := ValleyPlaces.told("ARMY      the Empire of Caeliabrook raises a host of 174 at Pellaemund")
 	_gate("WD13", t1 == "A threat troubles Pellaemund." and t2 == "The Empire of Caeliabrook raises a host of 174 at Pellaemund.", "a Chronicle line is told as a sentence", "%s | %s" % [t1, t2])
+	# WD16: news is told once: six places in a week tell six things or say that the roads are quiet; planted: with nothing remembered all tell one.
+	var evs: Array = []
+	for i in 5:
+		evs.append({"text": "Host %d is raised at Pellaemund" % i})
+	var used := {"wayshrine|offer": 3}
+	var heard := {}
+	var none := {}
+	for i in 6:
+		var line := ValleyPlaces.fresh_news(evs, used, 10)
+		heard[line] = true
+		none[ValleyPlaces.fresh_news(evs, {}, 10)] = true
+		if line != "":
+			ValleyPlaces.hear(used, line, 10)
+	var later := ValleyPlaces.fresh_news(evs, used, 10 + ValleyPlaces.NEWS_DAYS)
+	_gate("WD16", heard.size() == 6 and heard.has("") and none.size() == 1 and later != "" and used.has("wayshrine|offer"), "nobody tells him the same news twice in a week", str(heard.keys()))
+	# WD17: a blessing does one of the things it can do, and no one thing is most of them
+	var kinds := {}
+	for bn: String in wp.data["boons"]:
+		var does := String((wp.data["boons"][bn] as Dictionary)["does"])
+		kinds[does] = int(kinds.get(does, 0)) + 1
+	_gate("WD17", kinds.size() == 7 and kinds.values().max() * 3 <= (wp.data["boons"] as Dictionary).size() and kinds.keys().all(func(k: String) -> bool: return String((wp.data["words"]["does"] as Dictionary).get(k, "")) != ""),
+		"seven things a blessing can do, each said in words, none more than a third of them", str(kinds))
 	# WD15: what an act brings is told in the place's own words, never another's (QA audit 8: rope in the manor, sand on the moor).
 	var shared := _shared_words(wp)
 	var plant := WildPlaces.new(wp.data.duplicate(true))

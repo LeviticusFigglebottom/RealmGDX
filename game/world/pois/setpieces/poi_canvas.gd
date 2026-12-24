@@ -9,6 +9,8 @@ extends RefCounted
 
 const S := 0.125                       # metres per voxel
 const INV := 8.0
+const METAL := "iron"                   # theme-lint: ok (PoiStyle roles by a neutral name, for the bodies)
+const BRIGHT := "gold"                  # theme-lint: ok (the same)
 const BORDER := 2                       # empty voxels kept round the canvas (the floater sweep needs no bounds checks)
 
 var vol: VoxelVolume
@@ -34,6 +36,8 @@ var taken: Array = []                   # Rect2 (m, local) the scatter keeps cle
 var stand := PackedInt32Array()         # per column (i + k * sx): the first free layer of the ground there
 var counts := {}                        # what was drawn: symbol -> n
 var removed_floaters := 0
+var coursed := false                    # a round wall shows its courses, each its own shade (the bodies; the old set pieces keep their look)
+var lived := false                      # somebody sleeps here: a window glows when the evening comes (the bodies; the old set pieces keep their look)
 var _salt := 0
 
 
@@ -145,6 +149,14 @@ func fill(role: String, i0: int, y0: int, k0: int, i1: int, y1: int, k1: int) ->
 	fill_id(shade(role, i0, y0, k0), i0, y0, k0, i1, y1, k1)
 
 
+## The glass of a window in its opening: leaded, dim by day, lit from dusk as the towns' own (voxel_glow.gdshader). Where nobody lives
+## the opening stays dark.
+func pane(i0: int, y0: int, k0: int, i1: int, y1: int, k1: int) -> void:
+	if lived and pal.groups.has(&"pane"):
+		counts["pane"] = int(counts.get("pane", 0)) + 1
+		fill_id(int((pal.groups[&"pane"] as Array)[0]), i0, y0, k0, i1, y1, k1)
+
+
 ## A box in bands of `band` layers, each its own shade (planks, logs, turf).
 func bands(role: String, i0: int, y0: int, k0: int, i1: int, y1: int, k1: int, band := 2) -> void:
 	var y := mini(y0, y1)
@@ -209,7 +221,7 @@ func ring(role: String, ci: int, ck: int, ro: float, ri_v: float, y0: int, y1: i
 			var ang := atan2(float(c.y), float(c.x))
 			var bl := float(int(ms.get("block", 4)) + 3)
 			var blk := int(floor(((ang + PI) * ro) / bl + (0.5 if (row & 1) == 1 else 0.0)))
-			fill_id(shade(role, blk, row, 3), ci + c.x, y, ck + c.y, ci + c.x, ye, ck + c.y)
+			fill_id(shade(role, blk, row, 3) if not coursed or h(blk, row, 11) < 0.22 else shade(role, 7, row, 3), ci + c.x, y, ck + c.y, ci + c.x, ye, ck + c.y)
 		y = ye + 1
 		row += 1
 
@@ -323,6 +335,11 @@ func light(p: Vector3, col: Color, energy := 1.4, rng := 7.0) -> void:
 	lights.append({"pos": p, "color": col, "energy": energy, "range": rng})
 
 
+## A light in the colour of a role that glows (lamp, ember, glow, crystal): the land's own palette says which, no colour in code.
+func lamp_light(role: String, p: Vector3, energy := 1.4, rng := 7.0) -> void:
+	light(p, pal.color_of(ids(role)[0]).lightened(0.25), energy, rng)
+
+
 func flame(p: Vector3, size_v: float) -> void:
 	flames.append({"pos": p, "size": size_v})
 
@@ -417,9 +434,9 @@ func snow_pass(amount: float) -> void:
 				continue
 			if hot.has(vol.get_voxel(i, t, k)):
 				continue
-			if h(i, k, 19) > amount:
-				continue
-			vol.set_voxel(i, t + 1, k, sid[int(h(i, t, k) * sid.size()) % sid.size()])
+			if h(i / 3, k / 3, 19) > amount:                  # it lies and melts by the clod, not by the grain: a mesh of
+				continue                                       # single voxels cost a wide roof fifty thousand triangles
+			vol.set_voxel(i, t + 1, k, sid[int(h(i / 7, 3, k / 7) * sid.size()) % sid.size()])
 
 
 ## Sand (or ash) drifted against every structure: the dry lands half bury their ruins.

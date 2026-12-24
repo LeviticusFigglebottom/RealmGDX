@@ -1,0 +1,167 @@
+{
+ "format": "realm-place-bodies/1",
+ "doc": "Lane CT's kinds of place (docs/cloud/y/BODIES.md has every key).",
+ "kinds": {
+  "lighthouse": {
+   "half": [9, 9],
+   "height": 27,
+   "lay": "level",
+   "ground": "headland",
+   "spot": [0, 8],
+   "seen": 900,
+   "people": [{"hook": "person:day", "look": {"role": "worker", "sex": "m", "age_band": "elder"}, "holds": "", "does": "idle_look", "hours": [6, 18.5]}, {"hook": "person:night", "look": {"role": "worker", "sex": "m", "age_band": "elder"}, "holds": "", "does": "idle_look", "hours": [18.5, 6]}],
+   "by_card": ["talk", "news"]
+  },
+  "shepherd_hut": {
+   "half": [9, 8],
+   "height": 7,
+   "lay": "level",
+   "ground": "level",
+   "spot": [1.0, 7],
+   "seen": 260,
+   "people": [{"hook": "person:day", "look": {"role": "commoner", "sex": "f", "age_band": "adult"}, "holds": "staff", "does": "idle_look", "hours": [5.5, 20.5]}, {"hook": "person:night", "look": {"role": "commoner", "sex": "f", "age_band": "adult"}, "holds": "", "does": "idle_look", "hours": [20.5, 5.5]}],
+   "beasts": [{"hook": "beast:dog", "species": "dog", "clip": "stand"}, {"hook": "beast:sheep", "species": "sheep", "clip": "stand"}, {"hook": "beast:sheep2", "species": "sheep", "clip": "stand"}, {"hook": "beast:sheep3", "species": "sheep", "clip": "stand"}],
+   "by_card": ["talk", "news"]
+  },
+  "hermit_cottage": {
+   "half": [8.5, 8.5],
+   "height": 9,
+   "lay": "level",
+   "ground": "level",
+   "spot": [0, 7.5],
+   "seen": 260,
+   "people": [{"hook": "person:day", "look": {"role": "commoner", "sex": "m", "age_band": "elder"}, "holds": "", "does": "idle_look", "hours": [6, 19]}, {"hook": "person:night", "look": {"role": "commoner", "sex": "m", "age_band": "elder"}, "holds": "", "does": "idle_look", "hours": [19, 6]}],
+   "beasts": [{"hook": "beast:goat", "species": "goat", "clip": "stand"}],
+   "by_card": ["talk", "news"]
+  },
+  "witch_hut": {
+   "half": [8, 8],
+   "height": 12,
+   "lay": "level",
+   "ground": "wood",
+   "spot": [0, 7],
+   "seen": 240,
+   "people": [{"hook": "person:day", "look": {"role": "commoner", "sex": "f", "age_band": "elder"}, "holds": "", "does": "idle_look", "hours": [7, 18]}, {"hook": "person:night", "look": {"role": "commoner", "sex": "f", "age_band": "elder"}, "holds": "", "does": "idle_look", "hours": [18, 7]}],
+   "by_card": ["talk", "news"]
+  },
+  "hunting_lodge": {
+   "half": [12, 11],
+   "height": 12,
+   "lay": "level",
+   "ground": "wood",
+   "spot": [0, 8.4],
+   "seen": 380,
+   "people": [{"hook": "person:day", "look": {"role": "hunter", "sex": "m", "age_band": "adult"}, "holds": "", "does": "idle_look", "hours": [6, 19]}, {"hook": "person:night", "look": {"role": "hunter", "sex": "m", "age_band": "adult"}, "holds": "", "does": "idle_look", "hours": [19, 6]}],
+   "beasts": [{"hook": "beast:hound", "species": "dog", "clip": "stand"}, {"hook": "beast:hound2", "species": "dog", "clip": "stand"}, {"hook": "beast:hound3", "species": "dog", "clip": "stand"}],
+   "by_card": ["talk", "news"]
+  },
+  "nomad_camp": {
+   "half": [15, 14],
+   "height": 7,
+   "lay": "level",
+   "ground": "level",
+   "spot": [0, 9],
+   "seen": 420,
+   "people": [{"hook": "person:day", "look": {"role": "commoner", "sex": "m", "age_band": "adult"}, "holds": "", "does": "idle_look", "hours": [6, 21]}, {"hook": "person:day2", "look": {"role": "commoner", "sex": "f", "age_band": "adult"}, "holds": "", "does": "idle_look", "hours": [6, 21]}, {"hook": "person:night", "look": {"role": "commoner", "sex": "m", "age_band": "elder"}, "holds": "", "does": "idle_look", "hours": [21, 6]}],
+   "beasts": [{"hook": "beast:horse", "species": "horse", "clip": "stand"}, {"hook": "beast:horse2", "species": "horse", "clip": "stand"}, {"hook": "beast:horse3", "species": "horse", "clip": "stand"}],
+   "by_card": ["talk", "news"]
+  },
+  "mushroom_hollow": {
+   "half": [9.5, 9.5],
+   "height": 14,
+   "lay": "level",
+   "ground": "wood",
+   "spot": [0, 7],
+   "seen": 420,
+   "people": [{"hook": "person:day", "look": {"role": "commoner", "sex": "f", "age_band": "adult"}, "holds": "", "does": "idle_look", "hours": [6, 20]}, {"hook": "person:night", "look": {"role": "commoner", "sex": "f", "age_band": "adult"}, "holds": "", "does": "idle_look", "hours": [20, 6]}],
+   "by_card": ["talk", "news"]
+  },
+  "oracle_cave": {
+   "half": [10, 11],
+   "height": 10,
+   "lay": "level",
+   "ground": "cliff",
+   "spot": [0, 9.5],
+   "seen": 380,
+   "people": [{"hook": "person:day", "look": {"role": "commoner", "sex": "f", "age_band": "elder"}, "holds": "", "does": "idle_look", "hours": [6, 20]}, {"hook": "person:night", "look": {"role": "commoner", "sex": "f", "age_band": "elder"}, "holds": "", "does": "idle_look", "hours": [20, 6]}],
+   "by_card": ["talk", "news"]
+  },
+  "leper_colony": {
+   "half": [15, 14],
+   "height": 9,
+   "lay": "level", "passes": ["state"],
+   "ground": "level",
+   "spot": [0, 12],
+   "seen": 420,
+   "people": [{"hook": "person:day", "look": {"role": "commoner", "sex": "f", "age_band": "adult"}, "holds": "", "does": "idle_look", "hours": [6, 20]}, {"hook": "person:day2", "look": {"role": "commoner", "sex": "m", "age_band": "elder"}, "holds": "", "does": "idle_look", "hours": [6, 20]}, {"hook": "person:night", "look": {"role": "commoner", "sex": "m", "age_band": "adult"}, "holds": "", "does": "idle_look", "hours": [20, 6]}],
+   "by_card": ["talk", "news"]
+  },
+  "plague_village": {
+   "half": [19, 18],
+   "height": 10,
+   "lay": "level", "passes": ["state"],
+   "ground": "level",
+   "spot": [7.2, 17.2],
+   "seen": 520,
+   "by_card": ["listen"]
+  },
+  "haunted_manor": {
+   "half": [16, 15],
+   "height": 15,
+   "lay": "level", "passes": ["state"],
+   "ground": "level",
+   "spot": [0, 14],
+   "seen": 700,
+   "by_card": ["listen"]
+  },
+  "gallows_hill": {
+   "half": [9, 9],
+   "height": 9,
+   "lay": "level",
+   "ground": "rise",
+   "spot": [0, 8],
+   "seen": 700,
+   "beasts": [{"hook": "bird:day", "species": "crow", "clip": "stand"}],
+   "by_card": ["listen"]
+  },
+  "gibbet_cage": {
+   "half": [5, 5],
+   "height": 7.5,
+   "lay": "level",
+   "ground": "crossroads",
+   "spot": [0.5, 4.2],
+   "seen": 300,
+   "beasts": [{"hook": "bird:day", "species": "crow", "clip": "stand"}],
+   "by_card": ["listen"]
+  },
+  "hanging_tree": {
+   "half": [9, 9],
+   "height": 14,
+   "lay": "level",
+   "ground": "roadside",
+   "spot": [1.2, 7.5],
+   "seen": 500,
+   "beasts": [{"hook": "bird:day", "species": "crow", "clip": "stand"}],
+   "by_card": ["listen"]
+  },
+  "execution_block": {
+   "half": [7.5, 7],
+   "height": 6.5,
+   "lay": "level",
+   "ground": "roadside",
+   "spot": [0, 6],
+   "seen": 300,
+   "by_card": ["listen"]
+  },
+  "pirate_gibbets": {
+   "half": [10.5, 7],
+   "height": 8,
+   "lay": "level",
+   "ground": "shore",
+   "spot": [-0.8, 6.0],
+   "seen": 420,
+   "beasts": [{"hook": "bird:day", "species": "crow", "clip": "stand"}],
+   "by_card": ["listen"]
+  }
+ }
+}

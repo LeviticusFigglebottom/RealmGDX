@@ -182,6 +182,8 @@ class Terrain extends RefCounted:
 		return 999.0
 	func building_clear(_x: float, _z: float) -> bool:
 		return true
+	func taken(_mid: Vector2, _half: Vector2, _yaw: float) -> bool:      # does a box of ground lie on what something else holds?
+		return false
 	func forest(_x: float, _z: float) -> float:
 		return 0.0
 	func rock(_x: float, _z: float) -> float:
@@ -746,6 +748,7 @@ func resolve(poi: String, choice_id: String, ctx: Dictionary) -> Dictionary:
 	out["ok"] = true
 	out["cost_cp"] = cost
 	out["pay_cp"] = int(eff.get("pay_cp", 0))
+	out["minutes"] = int(eff.get("minutes", 0))          # what the act takes of the day (ValleyPlaces passes it)
 	out["heal"] = float(eff.get("heal", 0.0))
 	out["hurt"] = float(eff.get("hurt", 0.0))
 	out["item"] = String(eff.get("item", ""))

@@ -221,11 +221,38 @@ static func _country_places(p_wp: WildPlaces, t: WildCountry.RegionTerrain, worl
 		# The kinds that stand in the valley on this seed whatever happens (not the Chronicle's new battles: those come and go
 		# with the years, and a country place must not move for them).
 		var list := c.plan(world_seed, t, valley_rows.filter(func(r: Dictionary) -> bool: return String(r.get("source", "")) in ["anchor", "native"]))
+		_give_room(c, t, list)
 		var n := WildCountryNests.new(c)
 		var dens := n.plan(world_seed, t, list)              # where the dens would lie if no beast had its lair yet: they keep their room
 		c.add_scenic(world_seed, t, list, dens, float(n.rules.get("place_clear_m", 260.0)))
 		_country_kept = {"design": id, "seed": world_seed, "list": list, "ms": float(Time.get_ticks_usec() - t0) / 1000.0}
 	return (_country_kept["list"] as Array).duplicate(true)
+
+
+## A place whose body finds no clear ground where it was laid (a battlefield is forty metres wide, a road post three) goes further into
+## the land, up to ROOM_M, to the nearest spot that has room. What worldgen laid stays where it lies. Those that find none stay too.
+const ROOM_M: Array[float] = [12.0, 24.0, 36.0, 48.0]
+
+static func _give_room(c: WildCountry, t: WildCountry.CountryTerrain, list: Array) -> void:
+	for r: Dictionary in list:
+		var poi := String(r["poi"])
+		if not PoiBody.has_body(poi) or not PoiBody.planned(r).is_empty() or bool(PoiBody.site(t, poi, r)["clear"]):
+			continue
+		var at: Vector3 = r["pos"]
+		var found := false
+		for m in ROOM_M:
+			for k in 12:
+				var q := Vector2(at.x, at.z) + Vector2.from_angle(TAU * float(k) / 12.0) * m
+				if c.ground_ok(t, q.x, q.y) != "":
+					continue
+				var tried := r.duplicate()
+				tried["pos"] = Vector3(q.x, t.height(q.x, q.y), q.y)
+				if bool(PoiBody.site(t, poi, tried)["clear"]):
+					r["pos"] = tried["pos"]
+					found = true
+					break
+			if found:
+				break
 
 
 ## ValleyWorld, before the country's woods are sown: their ground is kept from the first block on, on a load as well.
@@ -331,6 +358,8 @@ class BodyGround extends WildPlaces.Terrain:
 		return v if BASIN.has_point(Vector2(x, z)) else c
 	func height(x: float, z: float) -> float:
 		return _at(x, z).height(x, z)
+	func taken(mid: Vector2, half: Vector2, yaw: float) -> bool:
+		return _at(mid.x, mid.y).taken(mid, half, yaw)
 	func road_edge(x: float, z: float) -> float:
 		return _at(x, z).road_edge(x, z)
 	func river_edge(x: float, z: float) -> float:
@@ -349,7 +378,9 @@ func body_state(id: String, lv: Node) -> Dictionary:
 	var marks := {"did": {}}
 	for m: String in ["tended", "laid", "looted", "cleared"]:
 		marks[m] = int(pst.get(m + "_until", -1)) > day
-	for k: String in pst:
+	var keys: Array = pst.keys()
+	keys.sort()                                          # a load brings them in another order
+	for k: String in keys:
 		if k.begins_with(DID) and day - int(pst[k]) < PoiBody.DID_DAYS and day >= int(pst[k]):
 			marks["did"][k.trim_prefix(DID)] = day - int(pst[k])
 	if _facts_day != day:
@@ -365,7 +396,16 @@ func body_state(id: String, lv: Node) -> Dictionary:
 			state = "occupied" if not marks["cleared"] and (poi != "bandit_camp" or _camp_occupied(lv)) else "abandoned"
 		"dweller", "work":
 			state = "occupied"
-	return {"state": state, "marks": marks, "facts": {"war": _facts["war"], "famine": _facts["famine"], "prosperity": snappedf(float(_facts["prosperity"]), 0.25), "years": -1}}
+	return {"state": state, "marks": marks, "facts": {"war": _facts["war"], "famine": _facts["famine"], "prosperity": snappedf(float(_facts["prosperity"]), 0.25), "years": _years_ago(lv, p, day) if tpl == "battle" else -1}}
+
+
+var _years := {}                    # place id -> [day, how many years since what happened there]
+
+func _years_ago(lv: Node, p: Dictionary, day: int) -> int:
+	var id := String(p["id"])
+	if not _years.has(id) or int(_years[id][0]) != day:
+		_years[id] = [day, int(lore_facts(lv, p).get("battle_years_ago", -1))]
+	return int(_years[id][1])
 
 
 const DID := "did_"                 # in a place's shared state: the day a choice of its card was last taken there
@@ -581,6 +621,22 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		if Vector2(at.x - pos.x, at.z - pos.z).length() <= float(v.get("reach_m", REACH_DEFAULT_M)):
 			out.append({"id": CAND + VANTAGE_PREFIX + String(v["id"]), "pos": at, "reach": float(v.get("reach_m", REACH_DEFAULT_M)),
 				"fixed": true, "bias_deg": float(v.get("bias_deg", 0.0))})
+	return out
+
+
+## What a rider passes: the title of the nearest place he could call at from here, on foot a few steps on ("" none).
+const RIDER_M := 9.0
+
+func place_beside(lv: Node, pos: Vector3) -> String:
+	ensure_plan(lv)
+	var best := INF
+	var out := ""
+	for p: Dictionary in plan_list:
+		var at: Vector3 = p["pos"]
+		var d := Vector2(at.x - pos.x, at.z - pos.z).length()
+		if d < best and d <= reach_of(String(p["id"])) + RIDER_M:
+			best = d
+			out = String((wp.places.get(String(p["poi"]), {}) as Dictionary).get("title", ""))
 	return out
 
 
@@ -967,10 +1023,36 @@ func lore_facts(lv: Node, p: Dictionary) -> Dictionary:
 		var pick: Dictionary = evs[posmod(RealmRng.hash_string(String(p.get("id", ""))), evs.size())]
 		out["history"] = {"event": event_words(pick)}
 		out["death"] = {"event": event_words(pick)}
-		out["rumour"] = {"event": event_words(evs[evs.size() - 1] as Dictionary)}
+		var news := fresh_news(evs, store(lv).slot(_slot(lv))["used"], today(lv))
+		if news != "":
+			out["rumour"] = {"event": news}
 	if not site.is_empty() and String(site.get("story", "")) != "":
 		out["story"] = {"line": String(site.get("story", ""))}
 	return out
+
+
+## The newest thing of the town that nobody has told him in NEWS_DAYS days ("" when he has heard it all: then the roads are quiet).
+## Six places with one and the same news were QA's AUDIT_8.
+const NEWS := "news|"
+const NEWS_DAYS := 7
+
+static func fresh_news(evs: Array, used: Dictionary, day: int) -> String:
+	for i in range(evs.size() - 1, maxi(-1, evs.size() - 13), -1):
+		var line := event_words(evs[i] as Dictionary)
+		if line != "" and day - int(used.get(news_key(line), -99)) >= NEWS_DAYS:
+			return line
+	return ""
+
+
+static func news_key(line: String) -> String:
+	return NEWS + str(hash(line) & 0xFFFFFF)
+
+
+static func hear(used: Dictionary, line: String, day: int) -> void:
+	for k: String in used.keys():
+		if k.begins_with(NEWS) and day - int(used[k]) >= NEWS_DAYS:
+			used.erase(k)
+	used[news_key(line)] = day
 
 
 ## A Chronicle event as the valley would tell it: a sentence without the record's tag, date or state words
@@ -1155,6 +1237,18 @@ func has_boon_kind(lv: Node, what: String) -> bool:
 	return false
 
 
+## What a blessing of the wild is worth where it is felt: his wind (a factor), his horse's (what she spends), his warmth (added to his
+## clothes'), a keeper's price (basis points). Without one: nothing changed. Bounded: two of a kind are one.
+const FELT := {"wind": [1.0, 1.25], "mount": [1.0, 0.8], "warmth": [0.0, 0.3], "price": [0.0, -500.0]}
+
+static func felt(lv: Node, slot: int, what: String) -> float:
+	var f: Array = FELT[what]
+	if not lv is LivingValley or slot != _slot(lv):
+		return f[0]
+	var pl := ValleyLife.of(lv).provider("places") as ValleyPlaces
+	return f[1] if pl != null and pl.has_boon_kind(lv, "wind" if what == "mount" else what) else f[0]
+
+
 func _unfound_left(lv: Node) -> bool:
 	var st := store(lv)
 	if st == null:
@@ -1218,6 +1312,8 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 	var w: Dictionary = wp.data.get("words", {})
 	_strike_risk(lv, id, choice_id, r, day)
 	_pay(lv, int(r.get("pay_cp", 0)) - int(r.get("cost_cp", 0)))
+	if int(r.get("minutes", 0)) > 0 and int(s.surfaces.slots.count()) <= 1:       # cloud CT: an hour's work takes its hour (TownLife._pass_time's rule)
+		ValleyOrientation.pass_minutes(lv, int(r["minutes"]))
 	if float(r.get("drink", 0.0)) > 0.0:
 		var vn := ValleyNeeds.of(lv)
 		if vn != null and vn.active():
@@ -1238,6 +1334,9 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 		b[String(r["boon"])] = maxi(int(b.get(String(r["boon"]), -1)), day + int(r.get("boon_days", 1)) - 1)
 	if String(r.get("used_key", "")) != "":
 		(st.slot(slot)["used"] as Dictionary)[String(r["used_key"])] = day
+	var told_now := String(((ctx["facts"] as Dictionary).get("rumour", {}) as Dictionary).get("event", ""))
+	if told_now != "" and String(r.get("text", "")).contains(told_now):
+		hear(st.slot(slot)["used"], told_now, day)
 	var pst := st.place(id)
 	if PoiBody.has_body(poi):                            # its body shows it
 		pst[DID + choice_id] = day

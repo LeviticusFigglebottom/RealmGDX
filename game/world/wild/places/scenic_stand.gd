@@ -70,10 +70,11 @@ func ground_held() -> Array:
 			for k in n:
 				var c0 := here.move_toward(road, long * float(k + 1) / float(n + 1))
 				circles.append(Vector3(c0.x, c0.y, GAP_R))
-		if f.has("bare"):
-			var b: Rect2 = f["bare"]
-			var c := mid + Vector3(b.get_center().x, 0.0, b.get_center().y).rotated(Vector3.UP, yaw)
-			floors.append([Vector2(c.x, c.z), yaw, b.size * 0.5])
+		# A form that names no floor of its own: most of its ground, or it drowns in the high grass (QA).
+		var side := float(f["radius"]) * 0.6
+		var b: Rect2 = f["bare"] if f.has("bare") else Rect2(-side, -side, side * 2.0, side * 2.0)
+		var c := mid + Vector3(b.get_center().x, 0.0, b.get_center().y).rotated(Vector3.UP, yaw)
+		floors.append([Vector2(c.x, c.z), yaw, b.size * 0.5])
 	return [circles, floors]
 
 
