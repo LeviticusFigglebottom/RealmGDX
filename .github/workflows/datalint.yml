@@ -2,6 +2,7 @@ name: datalint
 
 on:
   push:
+    paths-ignore: ['docs/cloud/**']
   pull_request:
 
 permissions:

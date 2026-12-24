@@ -6,6 +6,7 @@ name: overhaul_checks
 
 on:
   push:
+    paths-ignore: ['docs/cloud/**']
   pull_request:
 
 permissions:

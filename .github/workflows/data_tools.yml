@@ -6,6 +6,7 @@ name: data_tools
 
 on:
   push:
+    paths-ignore: ['docs/cloud/**']
   pull_request:
 
 permissions:
@@ -25,8 +26,9 @@ jobs:
             tools/biome_sheets/requirements.txt
             tools/textgen_preview/requirements.txt
             tools/m4_check/requirements.txt
+            tools/ui_art/requirements.txt
       - name: Install requirements
-        run: python3 -m pip install -r tools/biome_sheets/requirements.txt -r tools/textgen_preview/requirements.txt -r tools/m4_check/requirements.txt
+        run: python3 -m pip install -r tools/biome_sheets/requirements.txt -r tools/textgen_preview/requirements.txt -r tools/m4_check/requirements.txt -r tools/ui_art/requirements.txt
       - name: Data tool gates
         env:
           DATA_TOOLS_CI_OUT: ${{ runner.temp }}/data_tools
