@@ -73,8 +73,12 @@ $godotSuites = @(
     # Cloud WE: the wind on arrows, the mark that shows it, its planted faults (seconds).
     @{ Name = "test_we_wind_shot"; Script = "res://scenes/valley/we/tests/test_we_wind_shot.gd" },
     @{ Name = "test_we_roads_unit"; Script = "res://tests/we/test_we_roads_unit.gd" },
+    @{ Name = "test_we_water_unit"; Script = "res://tests/we/test_we_water_unit.gd" },
+    @{ Name = "test_weather_lands"; Script = "res://world/weather/tests/test_weather_lands.gd" },
     @{ Name = "test_we_horse_unit"; Script = "res://scenes/valley/we/tests/test_we_horse_unit.gd" },
     @{ Name = "test_we_sight"; Script = "res://scenes/valley/tests/test_we_sight.gd" },
+    # Cloud WE: heat, lightning on a height, dawn mist, gales, the land ahead: the rules (seconds).
+    @{ Name = "test_we_open_sky"; Script = "res://scenes/valley/we/tests/test_we_open_sky.gd" },
     @{ Name = "test_foes_come"; Script = "res://scenes/valley/tests/test_foes_come.gd" },
     @{ Name = "test_bout_and_guard"; Script = "res://scenes/valley/tests/test_bout_and_guard.gd" },
     @{ Name = "test_door_in_a_fight"; Script = "res://scenes/valley/tests/test_door_in_a_fight.gd" },
@@ -299,10 +303,16 @@ $godotSuites = @(
     @{ Name = "test_w_travel_live"; Script = "res://tests/w_travel/test_w_travel_live.gd" },
     # Cloud WE: the season chosen in New Journey is the season the journey opens in.
     @{ Name = "test_we_start_season"; Script = "res://tests/we/test_we_start_season.gd" },
+    @{ Name = "test_we_sickness_unit"; Script = "res://scenes/valley/we/tests/test_we_sickness_unit.gd" },
+    @{ Name = "test_we_sickness_journey"; Script = "res://scenes/valley/we/tests/test_we_sickness_journey.gd" },
     @{ Name = "test_we_settlement_sky"; Script = "res://scenes/valley/we/tests/test_we_settlement_sky.gd" },
     @{ Name = "test_we_roads_e2e"; Script = "res://tests/we/test_we_roads_e2e.gd" },
+    @{ Name = "test_we_water_e2e"; Script = "res://tests/we/test_we_water_e2e.gd" },
+    @{ Name = "test_we_country_e2e"; Script = "res://tests/we/test_we_country_e2e.gd" },
     @{ Name = "test_we_ice_e2e"; Script = "res://tests/we/test_we_ice_e2e.gd" },
     @{ Name = "test_w_feared_roads"; Script = "res://tests/w_travel/test_w_feared_roads.gd" },
+    # Cloud WE: the open country's sky by the player's keys, F5 and F9 (REALM_REGION set in the test).
+    @{ Name = "test_we_open_sky_journey"; Script = "res://tests/we/test_we_open_sky_journey.gd" },
     # QA PLAY_1: a waystone trip's card says a calendar date and the HUD names the town arrived in (about 5 min).
     @{ Name = "test_arrival_truth"; Script = "res://tests/w_travel/test_arrival_truth.gd" },
     @{ Name = "test_w_lord_live"; Script = "res://tests/w_travel/test_w_lord_live.gd" },
@@ -355,6 +365,7 @@ $godotSuites = @(
     @{ Name = "test_site_content"; Script = "res://world/dungeons/tests/test_site_content.gd" },
     @{ Name = "test_site_kept"; Script = "res://world/dungeons/tests/test_site_kept.gd" },
     @{ Name = "test_site_puzzles_by_hand"; Script = "res://world/dungeons/tests/test_site_puzzles_by_hand.gd" },
+    @{ Name = "test_torch_at_brazier"; Script = "res://scenes/valley/tests/test_torch_at_brazier.gd" },
     @{ Name = "test_site_closed"; Script = "res://world/dungeons/tests/test_site_closed.gd" },
     @{ Name = "test_near_things"; Script = "res://world/dungeons/tests/test_near_things.gd" },
     # Cloud DB kinds and sizes: the twelve new kinds (text, species, programmes, region reach), dens and size bands,
@@ -635,6 +646,8 @@ $godotSuites = @(
     @{ Name = "test_town_home_journey"; Script = "res://tests/townlife/test_town_home_journey.gd" },
     # Cloud CT, V45: the rooms behind the trade houses, the keeper at work, one job done in each (about 5 min).
     @{ Name = "test_town_trade_rooms"; Script = "res://tests/townlife/test_town_trade_rooms.gd" },
+    # Cloud X: the inn says the hour it is and the crowd it has (seconds).
+    @{ Name = "test_inn_hour"; Script = "res://tests/life/test_inn_hour.gd" },
     # Cloud X defeat frame: the lost hours behind the card: the same hash as in one call, no frame over 0.1 s, and a second
     # blow, a save, a load and leaving in the middle (about 2 min).
     @{ Name = "test_defeat_frame"; Script = "res://tests/life/test_defeat_frame.gd" },

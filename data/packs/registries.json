@@ -4586,6 +4586,16 @@
    "id": "themes.realm.weather_words",
    "match": "themes/*/realm/weather_words.json",
    "collections": []
+  },
+  {
+   "id": "themes.realm.sickness_words",
+   "match": "themes/*/realm/sickness_words.json",
+   "collections": []
+  },
+  {
+   "id": "world.sickness",
+   "match": "world/sickness.json",
+   "collections": []
   }
  ]
 }

@@ -891,7 +891,7 @@ func tick(dt: float) -> void:
 	else:
 		var we := WeWeatherLife.on(valley)
 		if bool(pursuit.tick(dt, dl, _residents(), pos, we.eyes() if we != null else 1.0).get("lost", false)):
-			_toast(we.word("watch_lost") % we.air())        # cloud WE: fog, rain or the dark took you out of his sight
+			_toast(we.word("watch_lost").format([we.air()]))      # cloud WE: fog, rain or the dark took you out of his sight
 	_resist_grace = maxf(0.0, _resist_grace - dt)
 	_tick_acc += dt
 	if _tick_acc < 0.5:

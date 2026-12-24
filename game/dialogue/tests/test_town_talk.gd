@@ -35,12 +35,12 @@ const Svc := preload("res://dialogue/dialogue_service.gd")
 const Barks := preload("res://dialogue/bark_director.gd")
 
 const DAY := 1440
-const REASONS := ["siege", "famine", "fire", "ruins", "war", "hunger", "unrest", "want", "plenty"]
+const REASONS := ["siege", "famine", "plague", "fire", "ruins", "war", "hunger", "unrest", "want", "plenty"]
 ## The stages each matter can reach (TownPressure.looming sees only these coming; plenty and want never linger).
 const REACH := {
 	"siege": ["coming", "here", "easing", "over"], "famine": ["coming", "here", "easing", "over"],
 	"hunger": ["coming", "here", "easing", "over"], "unrest": ["coming", "here", "easing", "over"],
-	"fire": ["here", "easing", "over"], "ruins": ["here", "easing", "over"], "war": ["here", "easing", "over"],
+	"plague": ["here", "easing", "over"], "fire": ["here", "easing", "over"], "ruins": ["here", "easing", "over"], "war": ["here", "easing", "over"],
 	"want": ["here", "easing"], "plenty": ["here", "easing"],
 }
 const DEEDS := ["fought_fire", "rebuilt", "set_fire", "brought_grain", "stole_in_need", "gave", "left"]

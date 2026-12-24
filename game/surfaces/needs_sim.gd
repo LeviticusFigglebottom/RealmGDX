@@ -8,6 +8,8 @@ extends RefCounted
 ## - Wetness rises from swimming, rain, or Tide spells; dries slowly in dry air and rapidly near a hearth/fire.
 ## - Cold rises from wetness + ambient/biome chill + wind; warms rapidly near a hearth/fire or inn rest.
 ## - Cold debuff scales stamina_regen_mult (1.0 -> 0.45) and fires deterministic shiver bark hooks.
+## - Heat (cloud WE) gathers toward what the sun and his work lay on him (env heat_load, WeOpenSky.heat_load) and leaves
+##   him faster than it came. It only costs him his wind (RigActor.heat_wind): it never harms.
 
 signal bark_emitted(player_slot: int, kind: StringName, text: String)
 
@@ -83,6 +85,7 @@ static func _new_slot_state(player_slot: int) -> Dictionary:
 		"player_slot": player_slot,
 		"wetness": 0.0,
 		"cold": 0.0,
+		"heat": 0.0,
 		"body_temp_c": 37.0,
 		"stamina_regen_mult": 1.0,
 		"shivering": false,
@@ -104,6 +107,7 @@ func ensure_slot(player_slot: int) -> Dictionary:
 func _reset_slot(st: Dictionary) -> void:
 	st["wetness"] = 0.0
 	st["cold"] = 0.0
+	st["heat"] = 0.0
 	st["body_temp_c"] = 37.0
 	st["stamina_regen_mult"] = 1.0
 	st["shivering"] = false
@@ -129,7 +133,7 @@ static func _finite_float(val: Variant, fallback: float) -> float:
 
 
 ## Deterministic fixed-step update for one valid player slot.
-## `env`: {in_water, submersion, rain, tide_wet, ambient_temp_c, near_hearth, hearth_strength, wind_chill, insulation}
+## `env`: {in_water, submersion, rain, tide_wet, ambient_temp_c, near_hearth, hearth_strength, wind_chill, insulation, heat_load}
 func tick_slot(player_slot: int, dt: float, env: Dictionary = {}) -> Dictionary:
 	if not is_valid_slot(player_slot):
 		return {}
@@ -183,6 +187,14 @@ func tick_slot(player_slot: int, dt: float, env: Dictionary = {}) -> Dictionary:
 	cold = clampf(cold, 0.0, 100.0)
 	st["cold"] = cold
 
+	# Heat goes toward its load (0 when the air is mild) and a cold body has none.
+	var want_heat := clampf(_finite_float(env.get("heat_load", 0.0), 0.0), 0.0, 1.0) * 100.0
+	if want_heat > 0.0 or float(st["heat"]) > 0.0:
+		var hr: Dictionary = WeOpenSky.rules("heat")
+		var heat := float(st["heat"])
+		st["heat"] = minf(want_heat, heat + float(hr.get("rise_s", 0.8)) * step_dt) if want_heat > heat \
+			else maxf(want_heat, heat - float(hr.get("fall_s", 2.5)) * step_dt * (4.0 if in_water else 1.0))
+
 	# 3. Derived physiology, debuff, and deterministic shiver bark hook.
 	st["body_temp_c"] = 37.0 - (cold / 100.0) * 5.0
 	st["stamina_regen_mult"] = clampf(1.0 - (cold / 100.0) * 0.55, 0.45, 1.0)
@@ -221,6 +233,7 @@ func warm_and_dry(player_slot: int) -> bool:
 	var st := ensure_slot(player_slot)
 	st["wetness"] = 0.0
 	st["cold"] = 0.0
+	st["heat"] = 0.0
 	st["body_temp_c"] = 37.0
 	st["stamina_regen_mult"] = 1.0
 	st["shivering"] = false
@@ -247,6 +260,7 @@ func to_dict(player_slot: int) -> Dictionary:
 		"mode": String(mode),
 		"wetness": float(st["wetness"]),
 		"cold": float(st["cold"]),
+		"heat": float(st["heat"]),
 		"body_temp_c": float(st["body_temp_c"]),
 		"stamina_regen_mult": float(st["stamina_regen_mult"]),
 		"shivering": bool(st["shivering"]),
@@ -300,6 +314,12 @@ func from_dict(player_slot: int, d: Variant) -> Dictionary:
 		return {"ok": false, "error": String(r_cold["error"])}
 	var cold := float(r_cold["value"])
 	st["cold"] = cold
+
+	if snap.has("heat"):                      # cloud WE; a save from before it has none
+		var r_heat := _read_finite_num(snap, "heat", 0.0, 100.0)
+		if not bool(r_heat["ok"]):
+			return {"ok": false, "error": String(r_heat["error"])}
+		st["heat"] = float(r_heat["value"])
 
 	if snap.has("body_temp_c"):
 		var r_temp := _read_finite_num(snap, "body_temp_c", 30.0, 42.0)
@@ -358,7 +378,7 @@ func slot_digest(player_slot: int) -> String:
 	if not is_valid_slot(player_slot):
 		return ""
 	var st: Dictionary = _slots[player_slot] if _slots.has(player_slot) else _new_slot_state(player_slot)
-	return RealmRng.hash_variant({
+	var rec := {
 		"mode": String(mode),
 		"player_slot": player_slot,
 		"wetness_c": int(round(float(st["wetness"]) * 100.0)),
@@ -367,7 +387,10 @@ func slot_digest(player_slot: int) -> String:
 		"shivering": bool(st["shivering"]),
 		"shiver_count": int(st["shiver_count"]),
 		"hypothermia_downed": bool(st["hypothermia_downed"]),
-	})
+	}
+	if float(st["heat"]) > 0.0:
+		rec["heat_c"] = int(round(float(st["heat"]) * 100.0))
+	return RealmRng.hash_variant(rec)
 
 
 func slot_hash(player_slot: int) -> int:
@@ -384,3 +407,13 @@ func state_digest() -> String:
 
 func state_hash() -> int:
 	return RealmRng.hash_string(state_digest())
+
+
+## Cloud WE: how the wet (0..100), the air and the wind chill a body through its clothes in the end, 0..100: the same
+## terms as tick_slot's own (point for point; a point of chill makes a body two points cold).
+static func chill_level(wet: float, air_c: float, wind_chill: float, insulation: float) -> float:
+	if air_c >= 22.0:
+		return 0.0
+	var cool := clampf((22.0 - air_c) / 14.0, 0.0, 1.5)
+	var sum := wet / 100.0 * 18.0 * cool + maxf(0.0, 15.0 - air_c) * 1.15 + wind_chill * 4.0 * maxf(cool, 0.25)
+	return clampf(2.0 * sum * (1.0 - clampf(insulation, 0.0, 0.70)), 0.0, 100.0)
