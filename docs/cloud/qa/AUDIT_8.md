@@ -108,11 +108,15 @@ He is set down 15 m from each mouth, walks up, goes in by E, plays with sword, g
 | --- | --- | --- |
 | Near Draunbrook | **The House That Counts Its Dead**, crypt, two levels | **Cleared, door to door: YES.** 11 of 14 rooms, five fights, the founder slain with 29 health left, out by the same mouth |
 | Kasir's Steeple | tower, three levels | **Cleared: YES.** 6 of 8 rooms, the lich slain with 61 left, out by the mouth |
-| Fenothas Delvings | mine, two levels | not finished: my player lost his way on the second level. It is being played again; I do not hold it against the mine yet |
+| Fenothas Delvings | mine, two levels | **Cleared: YES,** 12 of 12 rooms, 13 fights, the cave troll slain at the second try with 38 health left. The way out not judged: my player did not find it in 18 seconds and stopped |
 
 - **The first dungeon a newcomer meets can be finished with his own hands now.** That was the hardest no of ROWS_4 ("cannot be finished by any key"). The roll cut in the wall says in which order the house died; five bells hang in the court with the names cast in them; "Dessa is called. 1 / 5 names are told in their order"; at the fifth the gate lifts. Then four who swore on a book, and their hands to be turned back to it. No panel anywhere. **Row 5 for this one: A-.** It is the best hour in the game, and the rest should be measured by it. (dungeons, DB)
 - The words at the mouth are right and useful: "a hold, two levels down: under the half hour; a fair match for you".
 - The bosses can be read: "takes the long sword in both hands and lifts it to the vault. Meet it: a blow like that can be turned"; the lich's gaze, "Turn your face away". Both are told in time to be answered, 1.2 and 1.4 s before the blow.
+- **The mine's scales are as good as the bells:** "the door weighs 9 stone; make the left pan heavier by exactly that"; he lifts the 4 and the 5 from the shelf and lays them in the pan, "The beam levels, the counterweight drops and the door rises."
+- **A defeat is a story there:** beaten down by the troll, he wakes at the mouth six hours later: "A charcoal-burner from Fenothas found you and bound your hurts. You owe them for it."
+- **The troll waits with his nose to his own locked door,** 0.85 m from who tries the lock, idle, and the key for locking on takes him through the wall. My player struck the door two hundred times. A foe behind a wall should not be offered. (DB, weapons)
+- **Words:** "**The the great cave troll of fenothas delvings** falls"; "You take Coalbiter, 7 cp, **1 tools and blades**"; the mouth says "Go down into Fenothas Delvings" and the notice a second later "You go into the Abandoned Mine near Fenothas". One place, one name. (DB, dungeons)
 - **Small:** the room's name is announced each time he crosses the threshold, eleven times for five rooms in one visit; once a visit is enough. "Thora of Bramilmere is asking for you: outside the Flagon" reaches him two floors down among the dead. (dungeons, X)
 - He had 29 health left at the end, no bread and no dressing, and was told so only when he pressed the key in the fight ("No food or dressing on your quick bar"). The mouth could say it while he can still turn back. (dungeons, SK)
 

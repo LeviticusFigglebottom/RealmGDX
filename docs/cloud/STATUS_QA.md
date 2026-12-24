@@ -1,7 +1,7 @@
 # STATUS QA (independent auditor)
 
-**2026-12-24 20:06 UTC, LEAD: seed 1's first dungeon can be finished with his own hands now: YES, and A-.** By its mouth in the country, bells rung in the order the wall tells, the founder slain, out by the same mouth. Kasir's Steeple as well. Fenothas Delvings is being played again (my player lost his way). `qa/AUDIT_8.md` section 7.
-- The unseen wall at Fenothas: 1 of 5 arrivals on horseback; two more rides by day met none. The second night ride is running.
+**2026-12-24 20:06 UTC, LEAD: seed 1's first dungeon can be finished with his own hands now: YES, and A-.** By its mouth in the country, bells rung in the order the wall tells, the founder slain, out by the same mouth. Kasir's Steeple as well. Fenothas Delvings too, all 12 rooms, at the second try (its way out not judged). `qa/AUDIT_8.md` section 7.
+- The unseen wall at Fenothas: 1 of 5 arrivals on horseback; two more rides by day met none. Three nights ridden, not one danger met.
 
 **2026-12-24 19:52 UTC, LEAD, row 2: an unseen wall across the open road at Fenothas,** met by riding: the pager's fence over a quarter not yet built (74 x 55 m, 90 m high). It depends on who is faster, he or the builder; being measured. `qa/AUDIT_8.md`, "By night".
 
