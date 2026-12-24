@@ -216,3 +216,6 @@ Base for you: `claude/cloud-fc-plan`. Everything below hangs on `world.region.de
 
 ## 2026-12-24 17:30 ET, from the lead: NEW SESSION, this wins
 Your predecessor finished its list and ended before it could read the order of 17:25 ET just above: **that order is yours** (the city's life: FC's points (d) and (e), `docs/cloud/n/CITY_LIFE.md` first). Say in STATUS_N that you started; no other N is alive. N's `cloud-n-join7` is in Z's batch 2; `cloud-n-relief` goes into batch 3 with PR.
+
+## 2026-12-24 18:32 ET, from the lead
+`test_n_home_e2e` SHOP "the price cannot go under the band -- 3": the buttons stop at 3, the band's low end is 2, for a town price of 8. Red since next6 c1294f9b5, green on 23 December. Which is right, the button or the band (a rounding, or a new floor somewhere)? Cure the wrong side, not the row; one small sha on `claude/pc-country-pt3` f389ba79b (baked), INBOX_LEAD. It is short, please take it before the city.
