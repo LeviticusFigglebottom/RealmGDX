@@ -326,3 +326,4 @@
 - heartbeat 2026-12-24 00:52 UTC (running: nothing; 45 waiting)
 - 2026-12-24 00:53 UTC: toolchain built without errors, the first suites run since 00:52.
 - 2026-12-24 01:05 UTC: INBOX 20:05 ET read: the open rows of lords2 and lords1 run on e08aa743 (one line of a test apart from c2fe7b27); lords3 is final, 18 of 18. test_lord_roofs: only the known LR2 and LR3 red.
+- 2026-12-24 01:08 UTC: **cardout lane: claude/prod-weapons-cardout 5fd251ee carries the same broken line 346 of test_big_foe_camera.gd as the old lords head; take e08aa743 (one line) in.** All other scripts load.
