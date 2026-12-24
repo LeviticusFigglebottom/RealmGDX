@@ -14,6 +14,8 @@ const OUT_M := 380.0                  # the ride begins so far before the place
 const STEP_M := 3.0
 
 var fails := 0
+var gallop_only := false               # only=gallop: U2 by itself, to measure
+var lead := -1.0                       # lead=: another order of loading (RegionPager.lead_s), to compare
 
 
 func _ok(c: bool, what: String) -> void:
@@ -95,6 +97,10 @@ func _run() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("seeds="):
 			seeds = Array(a.get_slice("=", 1).split(",")).map(func(s: String) -> int: return int(s))
+		elif a == "only=gallop":
+			gallop_only = true
+		elif a.begins_with("lead="):
+			lead = float(a.get_slice("=", 1))
 		elif a.begins_with("ridden="):
 			ridden = int(a.get_slice("=", 1))
 	for sd: int in seeds:
@@ -117,13 +123,15 @@ func _country(sd: int, first: bool, ridden: int) -> void:
 	var one := func() -> Array[Vector3]: return [at[0]]
 	rg.focus_fn = one
 	rg.bodies_fn = one
+	if lead >= 0.0:
+		rg.lead_s = lead
 	rg.site_jobs = 0
 	var met := 0
 	var planted := 0
 	var felt := 0
 	var places := 0
 	var where := ""
-	for rec: Dictionary in d.settlement_recs:
+	for rec: Dictionary in ([] if gallop_only else d.settlement_recs):
 		places += 1
 		for w: Array in _ways(d, rec):
 			var pts: PackedVector2Array = w[1]
@@ -160,8 +168,8 @@ func _country(sd: int, first: bool, ridden: int) -> void:
 							run.fence.free()
 							run.fence = null
 							run.boxed.clear()
-	_ok(felt > 100 and met == 0, "U1 seed %d: no builder at all, %d places, %d spots of their roads and streets: a wall that is not there %d times %s" % [sd, places, felt, met, where])
-	if first:
+	_ok(gallop_only or felt > 100 and met == 0, "U1 seed %d: no builder at all, %d places, %d spots of their roads and streets: a wall that is not there %d times %s" % [sd, places, felt, met, where])
+	if first and not gallop_only:
 		_ok(planted == 1, "U1 planted, one box over the whole quarter: the street is barred")
 		await _houses(rg, at)
 	rg.site_jobs = RegionPager.SITE_JOBS
@@ -170,6 +178,15 @@ func _country(sd: int, first: bool, ridden: int) -> void:
 	at[0] = Vector3(1.0e6, 5, 0)
 	vw.queue_free()
 	await process_frame
+
+
+static func _why(rg: RegionPager, p: Vector2) -> String:
+	var b := rg.block_at(p.x, p.y)
+	if b == null:
+		return "no block"
+	var at_work: Array = rg.pages.keys().filter(func(k: Vector2i) -> bool: return rg.pages[k].task >= 0)
+	return "its page %s %s, begun %.1f s ago; pages at work %s; its block in state %d; blocks at work %d, houses growing %d; the last pages: %s" % [b.page.id, "ready" if b.page.ready else "not ready", (Time.get_ticks_msec() - b.page.t0) / 1000.0, at_work, b.state,
+		rg._near_blocks.filter(func(x: RegionPager.Block) -> bool: return x.state == RegionPager.WORKING).size(), rg._grow.size(), " / ".join(rg.log_lines.filter(func(l: String) -> bool: return l.contains("field ready")).slice(-4).map(func(l: String) -> String: return l.left(60)))]
 
 
 func _gallop(rg: RegionPager, at: Array, sd: int, ridden: int, slow: float) -> void:
@@ -195,6 +212,7 @@ func _gallop(rg: RegionPager, at: Array, sd: int, ridden: int, slow: float) -> v
 		await _wait(func() -> bool: return rg.ground_live(s.x, s.y), 120000)
 		var last := Time.get_ticks_usec()
 		var since := -1
+		var told := false
 		var owed: Array[RegionPager.SiteRun] = rg.site_runs.filter(func(r: RegionPager.SiteRun) -> bool: return r.state != RegionPager.LIVE)
 		while k < L:
 			await physics_frame
@@ -211,6 +229,9 @@ func _gallop(rg: RegionPager, at: Array, sd: int, ridden: int, slow: float) -> v
 				if since < 0:
 					since = now
 					waits += 1
+				if now - since > 3000000 and not told:
+					told = true
+					print("     3 s without ground at (%.0f, %.0f): %s" % [(pa[0] as Vector2).x, (pa[0] as Vector2).y, _why(rg, pa[0])])
 				if now - since > longest:
 					longest = now - since
 					longest_at = "%s, %s at (%.0f, %.0f)" % [rec["hamlet_id"], way[0], (pa[0] as Vector2).x, (pa[0] as Vector2).y]
@@ -218,6 +239,7 @@ func _gallop(rg: RegionPager, at: Array, sd: int, ridden: int, slow: float) -> v
 					break
 				continue
 			since = -1
+			told = false
 			k += on
 			rode += on
 			var p: Vector2 = SettlementPlanner.poly_at(pts, k)[0]
@@ -228,7 +250,7 @@ func _gallop(rg: RegionPager, at: Array, sd: int, ridden: int, slow: float) -> v
 					owed.remove_at(i)
 	rg.slow_x = 1.0
 	whole.sort()
-	print("     seed %d, jobs %.0f times as long: %.0f m at %.1f m/s; ground came late %d times, the longest wait %.1f s %s; %d sites turned whole, %d of them nearer than %.0f m, the nearest %s" % [sd, slow, rode, GALLOP, waits, longest / 1.0e6,
+	print("     seed %d, lead %.0f s, jobs %.0f times as long: %.0f m at %.1f m/s; ground came late %d times, the longest wait %.1f s %s; %d sites turned whole, %d of them nearer than %.0f m, the nearest %s" % [sd, rg.lead_s, slow, rode, GALLOP, waits, longest / 1.0e6,
 		longest_at, whole.size(), Array(whole).filter(func(m: float) -> bool: return m < RegionPager.HOUSES_WHOLE_M).size(), RegionPager.HOUSES_WHOLE_M, "%.0f m" % whole[0] if not whole.is_empty() else "none"])
 	_ok(rode > 300.0 and met == 0, "U2 seed %d, x%.0f: she met a wall that is not there %d times %s" % [sd, slow, met, where])
 	_ok(longest < 60000000, "U2 seed %d, x%.0f: the ground came every time" % [sd, slow])

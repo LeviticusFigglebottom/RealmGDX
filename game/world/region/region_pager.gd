@@ -210,8 +210,10 @@ var _picked_at := Vector3.INF
 var _picked_of := -1
 var _focus: Array[Vector3] = []
 var _toward: Array[Vector3] = []      # the focus points, and where each will be in lead_s: ground comes in the order it is reached
-var lead_s := 4.0                     # (0: by the distance from where he is, the plant of test_region_sweep)
+var lead_s := 0.0                     # 0: by the distance from where he is. (4: measured, better on a slow machine, but a wait of 59 s seen once is not explained yet)
 const LEAD_M := 160.0                 # never further ahead than this
+var _later := PackedFloat32Array()    # what each point of _toward counts for more, metres
+const LATER_M := 48.0                 # ... at its far end: under him before ahead of him, ahead of him before his sides
 var _pace: Array[Vector2] = []        # m/s of each focus point, smoothed
 var _pace_us := 0
 var slow_x := 1.0                     # tests: every job of a block, a house and a site takes so many times as long, a machine short of cores
@@ -854,6 +856,8 @@ func _heading(focus: Array[Vector3]) -> void:
 		_pace.resize(focus.size())
 		_pace.fill(Vector2.ZERO)
 	_toward = focus.duplicate()
+	_later.resize(focus.size())
+	_later.fill(0.0)
 	for k in focus.size():
 		if same:
 			var went := Vector2(focus[k].x - _focus[k].x, focus[k].z - _focus[k].z) / dt
@@ -863,7 +867,18 @@ func _heading(focus: Array[Vector3]) -> void:
 				_pace[k] = _pace[k].lerp(went, 1.0 - exp(-2.0 * dt))
 		var by := (_pace[k] * lead_s).limit_length(LEAD_M)
 		if by.length_squared() > 16.0:
-			_toward.append(focus[k] + Vector3(by.x, 0.0, by.y))
+			for part in 4:                                 # along his way: first what he reaches first
+				var t := float(part + 1) * 0.25
+				_toward.append(focus[k] + Vector3(by.x, 0.0, by.y) * t)
+				_later.append(t * LATER_M)
+
+
+## How soon a place is reached: its distance from his way, and a little for how far along it.
+func _soon(r: Rect2) -> float:
+	var d := INF
+	for k in _toward.size():
+		d = minf(d, RegionGrid.rect_distance(r, _toward[k].x, _toward[k].z) + _later[k])
+	return d
 
 
 func _want_pages(focus: Array[Vector3]) -> void:
@@ -876,7 +891,7 @@ func _want_pages(focus: Array[Vector3]) -> void:
 	_near_blocks.clear()
 	var building := 0
 	var next: Page = null
-	var next_d := FIELD_M
+	var next_d := INF
 	for p: Vector2i in pages:
 		var pg: Page = pages[p]
 		var d := _distance(RegionGrid.page_rect(p), focus)
@@ -900,9 +915,11 @@ func _want_pages(focus: Array[Vector3]) -> void:
 				building += 1
 			continue
 		_near_to(d, FIELD_M if pg.field == null else FIELD_DROP_M)
-		if pg.field == null and d < next_d:
-			next = pg
-			next_d = d
+		if pg.field == null and d < FIELD_M:
+			var soon := _soon(RegionGrid.page_rect(p))          # where he is going first: one after another they take their time
+			if soon < next_d:
+				next = pg
+				next_d = soon
 		elif pg.ready and d > FIELD_DROP_M and pg.busy == 0:
 			# Its last reference let go on a worker: a page field's arrays are tens of megabytes to give back.
 			var td := Time.get_ticks_usec()
@@ -1032,7 +1049,7 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 		if b.state == IDLE and not first.is_empty() and _distance(b.rect, first) <= HELD_REACH_M:
 			d = -1.0                         # someone is held over this block: before every other
 		if b.state == IDLE and b.page.ready and d < load_m:
-			var soon := d if d < 0.0 else _distance(b.rect, _toward)
+			var soon := d if d < 0.0 else _soon(b.rect)
 			if soon < best_d:
 				best = b
 				best_d = soon
@@ -1044,14 +1061,14 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 	# jobs a neighbour could finish (and go live) first, and the held block shares the CPU (test_region_safety W1).
 	if held_working and best_d >= 0.0:
 		return
-	_short = best != null and best_d < GROUND_SOON_M
+	_short = lead_s > 0.0 and best != null and best_d < GROUND_SOON_M
 	if best != null and (busy < JOBS or (best_d < 0.0 and busy == JOBS)):
 		best.state = WORKING
 		best.page.busy += 1
 		best.gen += 1
 		best.t0 = Time.get_ticks_msec()
 		best.out = {}
-		best.task = _start(WorkerThreadPool.add_task(_block_task.bind(best), best_d < GROUND_SOON_M, "region block"))
+		best.task = _start(WorkerThreadPool.add_task(_block_task.bind(best), lead_s > 0.0 and best_d < GROUND_SOON_M, "region block"))
 		_changed("block begun")
 
 
@@ -1161,7 +1178,7 @@ func _next_block() -> Block:
 				if _release == null:
 					_release = b
 				continue
-			var d := _distance(b.rect, _toward)
+			var d := _soon(b.rect)
 			if d < _ground_d:
 				_ground = b
 				_ground_d = d
@@ -1457,7 +1474,7 @@ func _roadside(b: Block, root: Node3D) -> void:
 func _site_need(run: SiteRun, focus: Array[Vector3], first: Array[Vector3]) -> float:
 	if not first.is_empty() and _distance(run.block.rect, first) <= HELD_REACH_M:
 		return -1.0
-	return _distance(run.rect, _toward if not _toward.is_empty() else focus)
+	return _soon(run.rect) if not _toward.is_empty() else _distance(run.rect, focus)
 
 
 func _grow_task(part: Dictionary) -> void:

@@ -16,6 +16,7 @@ var vw: ValleyWorld = null
 var rg: RegionPager = null
 var cam: Camera3D = null
 var aside := {}                           # page -> its silhouette, out of the tree
+var _held_was := false
 var popped: Array[String] = []            # what came to stand in the picture
 var _was := {}
 var _roofs := {}                          # SiteRun -> its silhouette's highest corners
@@ -110,9 +111,12 @@ func _ready_now(p: Vector2i) -> void:
 
 ## Every frame: what stands now, did not a frame ago, and shows in the picture over the real ground, further off than HOUSES_WHOLE_M.
 func _watch() -> void:
+	var held := not vw.held_points().is_empty()          # (while he is held the card is before his eyes, and in the frame that lets him go
+	var hidden := held or _held_was                      # it all stood before the first picture: the two come between the same two looks)
+	_held_was = held
 	for run in rg.site_runs:
 		var now := _stands(run)
-		if now and not bool(_was.get(run, true)) and vw.held_points().is_empty():      # (while he is held the card is before his eyes)
+		if now and not bool(_was.get(run, true)) and not hidden:
 			var d := _d(run, cam.global_position)
 			var c := run.rect.get_center()
 			if d > RegionPager.HOUSES_WHOLE_M and d <= rg.load_m and cam.is_position_in_frustum(Vector3(c.x, rg.design.design_height(c.x, c.y) + 4.0, c.y)) and _shows(cam.global_position, _roofs.get(run, PackedVector3Array())):
