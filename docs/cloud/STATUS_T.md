@@ -1,17 +1,19 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
-## 24 December, 18:10 UTC (newest)
-**`claude/cloud-t-two` holds next6 0515da930. NOT READY yet.** `data_tools_ci`: 107 of 107 on f85cc0927 (in two runs: the first was cut at its time limit after 94). Its neighbours: 84 rows, 50 here and 34 at the test runners (request 1224_180236). 16 green so far. Red until now, each read:
-- `test_valley_deeds_live`: the day was wet and a wet thatch only smokes (WE); the row dries it first now. Mended, to be run again.
-- `test_l10n_pseudo_screens`: four counts follow next6's names and data rows (each added line read, none in code). Mended, to be run again.
-- `test_key_as_told_country`: killed for memory, `test_n_fights_e2e`: 900 s were too few beside two others. No verdict, both run again.
-- `test_grand_full_game_e2e` (stands in no list): being read.
+## 24 December, 19:08 UTC (newest)
+**One sha for Z is coming: `claude/cloud-t-country` d70820a03, NOT READY yet.** It holds `cloud-t-two`, the lead's order below and next6 be6bb3632 (three small conflicts; at the Flagon X's newer words stand). Nothing needs to be taken from `cloud-t-two`, `-words2`, `-honest`, `-strings`, `-packs2` by itself.
+- `data_tools_ci` 107 of 107 on the parent f85cc0927; it runs again whole on this sha. All lints of words, names and lists are clean on it.
+- Suites: 42 of 50 green on `cloud-t-two`; the reds were read one by one. Mended and green again: `test_valley_deeds_live` (wet thatch), `test_l10n_pseudo_screens` (next6's names counted), `test_arrival_truth` (the realm's collector asks first at the stone; paid, 10 of 10). Running again: `test_playable_wave5_integrated` (the same collector), `test_valley_site_dungeon_mount` (its own planted count did not wait for the workers), `test_key_as_told_country` and `test_n_fights_e2e` (memory and time, no verdict yet).
+- Open: `test_town_towns_journey` TTbB, six things answer the key at one spot of Corathas' square where three may, and the run needs more than 900 s. It is being compared with next6 alone.
+- 36 more rows are asked for in request 1224_190600, or run here.
+- **Found in next6 itself, mended here:** beasts driven from their ground and prophets come in the history now, but New Journey still hid both as "not written yet" (`test_living_den` LD10).
 
-**The lead's order of 12:35 ET, `claude/cloud-t-country` fc3a8d6cc (on `cloud-t-two`; WIP):**
+**The lead's order of 12:35 ET, `claude/cloud-t-country`:**
 - **New Journey asks for lands by name.** "Which lands" and "how much of each" were a line of JSON to type; now a button and a box or a list for each land, by its name, by mouse or pad. With the country on the list holds cactus scrub, laurel cloudwood and olive terraces. The menu had taken their names already, but the Chronicle turned such a journey down ("too few biomes"): it does not know these three. Its history now goes on in all its lands and the walked land obeys the choice. `test_lands_asked`, with a planted fault.
 - **The codex:** all 40 lands have their page; the country's three now say what lives there (it was blank). All 88 places speak as a traveller is told there (the words of `wild_places.json`): about forty had read like design notes ("sanctity +0.2", "mission-graph dungeon", "sails turn with wind strength from Weather"). 48 odd "where" lines ("In the hilltop") are sentences now.
 - **The map** draws the country already, and its frame covers the default one. In a large or a huge country (`world.size`) the rim lay outside what the map remembers and stayed blank for ever: mended, `test_map_rim`. Ordinary saves are byte for byte as before.
 - **For the PC's map lane:** two small edits in your files, please keep them at the join: `chart_source.gd` `fog()`, and one line in `chart_canvas.gd` `redraw()` (the fog's frame). Still wanted there, not touched by T: the lands' own names on the sheet (`region_names.json` has them for every land).
+- **New Journey's rules page:** each of the 241 rules has a name somebody wrote. About 200 were their code key read aloud ("Salt wg", "Poi density", "Tax cp per coin"). The subjects' headings were notes to ourselves ("owner decision 8", "DIALOGUE.md"); they are plain words now. "4 km from edge to edge" was not true of the walked country: it says "about 30 minutes' walk". Seen in a software render (llvmpipe / NOT GPU-verified). PC, please photograph with REALM_REGION=1: New Journey, Advanced, "Every rule", subject "Kinds of land", both land buttons pressed, at text 100% and 175%.
 - 17 more player lines come from the table; a plot's gift, the farrier and the post stable name their price in coppers.
 
 **2026-12-24 17:20 UTC: new session started** (after the usage limit). No T branch was pushed after the last line here. `cloud-t-two` dd55fbe0f takes next6 0515da930 without a conflict; its unfinished rows run again, then one sha for Z.
