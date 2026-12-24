@@ -1,6 +1,6 @@
-# Result 1224_210459_cloud-y-bodies-country_gt4 (part, 21:44 UTC, 3 to come)
+# Result 1224_210459_cloud-y-bodies-country_gt4 (part, 21:45 UTC, 2 to come)
 - branch: claude/cloud-y-bodies-country; run on 61661e52; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 0 pass, 3 not green; SCRIPT ERROR 0
+- 0 pass, 4 not green; SCRIPT ERROR 0
 
 **test_place_bodies, 607 of 644: 35 of the 37 reds are PB13 (as announced), two are PB2, "grows within its bounds", and are sizes, not timings:**
 - `charcoal_burners_clearing`, seed 2: 24650 triangles of wall, the limit is 24000;
@@ -25,6 +25,7 @@ From the tree below, as GT3 found on da4f449c: 4. mod_lint, expected.json stale.
 | test_place_bodies | - | RED (exit 1) | 575 | 2.8 | 0 | - | 61661e52 |
 | test_place_bodies_stand_part_1 | - | RED (exit 1) | 910 | 4.4 | 0 | 372 | 61661e52 |
 | data_tools | - | RED (exit 1) | 1729 | 2.2 | 0 | - | 61661e52 |
+| test_place_bodies_stand_part_2 | - | RED (exit 1) | 938 | 4.4 | 0 | 372 | 61661e52 |
 
 test_place_bodies, the failing lines:
 ```
@@ -92,4 +93,10 @@ FAILED: mod_lint tests
 FAILED: mod_lint parity fixture --check
 ```
 
-To come: test_place_bodies_walk, test_wild_country_places, test_place_bodies_stand_part_2
+test_place_bodies_stand_part_2, the failing lines:
+```
+FAIL BS0 every kind asked for has a place in this country  [6 of 15]
+test_place_bodies_stand: 54/55 passed
+```
+
+To come: test_place_bodies_walk, test_wild_country_places
