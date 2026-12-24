@@ -23,19 +23,37 @@ void fragment() {
 ## Sand in the wind: a hair of it, see-through, that begins and ends in nothing.
 const STREAK_SHADER := """
 shader_type spatial;
-render_mode cull_disabled, shadows_disabled, depth_draw_never, specular_disabled;
-varying float along;
+render_mode cull_disabled, shadows_disabled, depth_draw_never, specular_disabled, world_vertex_coords;
+varying vec2 at;
+varying float own;
+float h(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+float vn(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = p - i;
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y);
+}
 void vertex() {
-	along = VERTEX.z * 2.0;
+	at = UV * 2.0 - 1.0;
+	own = float(INSTANCE_ID) * 7.31;
+	vec3 mid = MODEL_MATRIX[3].xyz + MODEL_MATRIX[2].xyz * at.y * 0.5;
+	vec3 side = cross(MODEL_MATRIX[2].xyz, CAMERA_POSITION_WORLD - mid);
+	VERTEX = mid + side / max(length(side), 0.0001) * length(MODEL_MATRIX[0].xyz) * at.x * 0.5;
 }
 void fragment() {
+	// strands that run with the wind, ragged, thinning to nothing at the ends and along the edges
+	float strand = vn(vec2(at.x * 4.0 + own, at.y * 2.2 - TIME * 0.7)) * 0.6 + vn(vec2(at.x * 11.0 - own, at.y * 5.0 - TIME * 1.6)) * 0.4;
+	float away = (1.0 - at.y * at.y) * (1.0 - at.x * at.x);
+	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);      // lit as the ground is, whichever side is seen: its back was a shadow
 	ALBEDO = COLOR.rgb;
-	ALPHA = COLOR.a * (1.0 - along * along) * smoothstep(0.4, 1.6, -VERTEX.z);
+	ALPHA = COLOR.a * away * smoothstep(0.24, 0.66, strand) * smoothstep(0.8, 3.0, -VERTEX.z);
 	ROUGHNESS = 1.0;
 }
 """
-const STREAK_THIN := 0.28       # its thickness: a share of `size_m`
-const STREAK_A := 0.34          # and how much of what lies behind it a hair of sand hides at its middle
+const STREAK_A := 0.75          # how much of what lies behind it the thickest strand of a skein hides
+const STREAK_GRID := 7          # the ground under a group of them is known at so many places a side: it follows the dune, not its own middle
 const GroundLean := preload("res://creatures/ground_lean.gd")
 const IDLE_A := ["graze", "root", "peck", "sniff", "stand", "perch", "sit"]
 const IDLE_B := ["stand", "perch", "sit", "alert"]
@@ -164,8 +182,7 @@ func _mote_mesh(called: String, code: String) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
-	var box := BoxMesh.new()
-	box.size = Vector3.ONE
+	var box: PrimitiveMesh = QuadMesh.new() if code == STREAK_SHADER else BoxMesh.new()      # (a skein turns its breadth to the eye)
 	var mat := ShaderMaterial.new()
 	var sh := Shader.new()
 	sh.code = code
@@ -816,7 +833,16 @@ func _draw_flock(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array,
 
 func _draw_motes(g: Dictionary, kd: Dictionary, n: int, cap: int, refresh: float, dt: float) -> int:
 	var c: Vector2 = g["c"]
-	var ys := _member_ys(g, refresh * 2.0, dt, [c])
+	var streak := bool(kd.get("streak", false))
+	var spread := float(kd.get("spread_m", 6.0))
+	var half := spread * 1.45                  # (across and along the wind, whichever way it blows)
+	var step := half * 2.0 / float(STREAK_GRID - 1)
+	var under: Array = [c]
+	if streak:
+		under = []
+		for k in STREAK_GRID * STREAK_GRID:
+			under.append(c + Vector2(float(k % STREAK_GRID), float(k / STREAK_GRID)) * step - Vector2(half, half))
+	var ys := _member_ys(g, refresh * 2.0, dt, under)
 	if ys.is_empty():
 		return n
 	var gy := ys[0]
@@ -826,10 +852,8 @@ func _draw_motes(g: Dictionary, kd: Dictionary, n: int, cap: int, refresh: float
 	var glow := clampf(float(kd.get("glow", 0.0)) / 4.0, 0.0, 1.0)
 	var blink := float(kd.get("blink", 0.0))
 	var stretch := float(kd.get("stretch", 1.0))
-	var streak := bool(kd.get("streak", false))
 	var flutter := bool(kd.get("flutter", false))
 	var fall := float(kd.get("fall_mps", 0.0))
-	var spread := float(kd.get("spread_m", 6.0))
 	var al: Array = kd.get("alt_m", [0.5, 2.0]) as Array
 	var wd := wind.normalized() if wind.length() > 0.01 else Vector2(cos(float(g["dir"])), sin(float(g["dir"])))
 	var wside := Vector2(-wd.y, wd.x)
@@ -845,7 +869,11 @@ func _draw_motes(g: Dictionary, kd: Dictionary, n: int, cap: int, refresh: float
 			var span := spread * 2.0
 			var along := fposmod(now_t * drift * float(m["s"]) + ph * span, span) - spread
 			p = c + wside * o.x + wd * along
-			basis = Basis(Vector3.UP, atan2(wd.x, wd.y))
+			var ahead := wd * size * stretch * 0.5
+			var tail := _ground_in(ys, p - ahead - c, half, step)
+			var nose := _ground_in(ys, p + ahead - c, half, step)
+			y = (tail + nose) * 0.5 + float(m["alt"])
+			basis = Basis(Vector3.UP, atan2(wd.x, wd.y)) * Basis(Vector3.RIGHT, -atan2(nose - tail, ahead.length() * 2.0))
 		else:
 			var amp := drift * 1.6
 			p += Vector2(sin(now_t * 0.61 + ph * 17.0) + 0.5 * sin(now_t * 1.37 + ph * 5.0), cos(now_t * 0.53 + ph * 11.0) + 0.5 * cos(now_t * 1.21 + ph * 3.0)) * amp
@@ -865,7 +893,6 @@ func _draw_motes(g: Dictionary, kd: Dictionary, n: int, cap: int, refresh: float
 		if glow <= 0.0:
 			col = col.srgb_to_linear()         # the buffer is read as light, not as paint: without this sand is almost white
 		if streak:
-			basis = Basis(Vector3.UP, atan2(wd.x, wd.y)).scaled_local(Vector3(sz * STREAK_THIN, sz * STREAK_THIN, sz * stretch))
 			_set_mote(_streak_buf, _streak_n, Transform3D(basis, Vector3(p.x, y, p.y)), Color(col, STREAK_A))
 			_streak_n += 1
 			continue
@@ -875,6 +902,14 @@ func _draw_motes(g: Dictionary, kd: Dictionary, n: int, cap: int, refresh: float
 		_set_mote(_mote_buf, n, Transform3D(basis, Vector3(p.x, y, p.y)), Color(col, a))
 		n += 1
 	return n
+
+
+## The ground at `o` from a group's middle, between the places it is known at (STREAK_GRID).
+static func _ground_in(ys: PackedFloat32Array, o: Vector2, half: float, step: float) -> float:
+	var q := ((o + Vector2(half, half)) / step).clamp(Vector2.ZERO, Vector2.ONE * (float(STREAK_GRID - 1) - 0.001))
+	var i := int(q.x) + int(q.y) * STREAK_GRID
+	var f := q - q.floor()
+	return lerpf(lerpf(ys[i], ys[i + 1], f.x), lerpf(ys[i + STREAK_GRID], ys[i + STREAK_GRID + 1], f.x), f.y)
 
 
 ## A packed array goes to a function as itself, not as a copy.

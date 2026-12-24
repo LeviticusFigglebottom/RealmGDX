@@ -131,7 +131,7 @@ func _sand(lv: Node, world: ValleyWorld, rider: RigActor, view: RegionFaunaView,
 	for cz in range(c0.y, c1.y + 1):
 		for cx in range(c0.x, c1.x + 1):
 			for g: Dictionary in f.cell_plan(Vector2i(cx, cz)):
-				if String(g["kind"]) == "blowing_sand" and float(f.look.weights_at(Vector3((g["c"] as Vector2).x, 0.0, (g["c"] as Vector2).y)).get("desert_dunes", 0.0)) > 0.85 and (best.is_empty() or (g["c"] as Vector2).length() < (best["c"] as Vector2).length()):
+				if String(g["kind"]) == "blowing_sand" and float(f.look.weights_at(Vector3((g["c"] as Vector2).x, 0.0, (g["c"] as Vector2).y)).get("desert_dunes", 0.0)) * (1.0 - f.look.belorgard_weight((g["c"] as Vector2).x, (g["c"] as Vector2).y)) > 0.9 and (best.is_empty() or (g["c"] as Vector2).length() < (best["c"] as Vector2).length()):
 					best = g
 	if best.is_empty():
 		print("FILM no sand in the wind in this land")
@@ -313,15 +313,36 @@ func _hunt(lv: Node, world: ValleyWorld, rider: RigActor, view: RegionFaunaView,
 			break
 		near.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a.at as Vector3).distance_to(rider.global_position) < (b.at as Vector3).distance_to(rider.global_position))
 		var at := near[0].at as Vector3
-		_look(lv, rider, at + Vector3.UP * 0.75, 0.0)
-		await _frames(3)
-		_look(lv, rider, at + Vector3.UP * 0.75, 0.0)
-		await _frames(2)
+		var ribs := at + Vector3.UP * (near[0].size as Vector2).y * 0.62
+		_look(lv, rider, ribs, 0.0)
+		var pc := lv.get("player_ctrl") as Node
+		for settle in 60:                       # the lens swings after his hand: as a player does, he turns until the cross lies on the beast
+			await _frames(2)
+			var now: Dictionary = lv.call("_player_aim_ray")
+			var is_at := now["forward"] as Vector3
+			var wants := ribs - (now["origin"] as Vector3)
+			pc.set("cam_yaw", float(pc.get("cam_yaw")) + 0.3 * wrapf(atan2(-wants.x, -wants.z) - atan2(-is_at.x, -is_at.z), -PI, PI))
+			pc.set("cam_pitch", float(pc.get("cam_pitch")) + 0.3 * (atan2(wants.y, Vector2(wants.x, wants.z).length()) - atan2(is_at.y, Vector2(is_at.x, is_at.z).length())))
+			rider.set("face_yaw", atan2(wants.x, wants.z))
+		await _save("hunt_1_%d_aim" % shot)
+		var ray: Dictionary = lv.call("_player_aim_ray")
+		var off := rad_to_deg((ray["forward"] as Vector3).angle_to(ribs - (ray["origin"] as Vector3)))
 		var r: Dictionary = lv.call("action_fire_recurve_bow", 1.0)
-		print("FILM shot %d at %s %.1f m: %s" % [shot, near[0].get("key", ""), at.distance_to(rider.global_position), r.get("ok", false)])
-		for i in 3:
-			await _seconds(0.28)
-			await _save("hunt_1_%d_%d" % [shot, i])
+		var flying: Array = lv.get("_active_projectiles")
+		var arrow := flying.back() as Node3D if not flying.is_empty() else null
+		print("FILM shot %d at %s %.1f m: %s, the crosshair %.2f degrees off it" % [shot, near[0].get("key", ""), at.distance_to(rider.global_position), r.get("ok", false), off])
+		var pass_m := INF
+		var last := arrow.global_position if arrow != null else Vector3.INF
+		for fr in 60:
+			await _frames(1)
+			if not is_instance_valid(arrow):
+				break
+			pass_m = minf(pass_m, Geometry3D.get_closest_point_to_segment(ribs, last, arrow.global_position).distance_to(ribs))
+			last = arrow.global_position
+			if fr == 6:
+				await _save("hunt_1_%d_flies" % shot)
+		print("FILM shot %d: the arrow passed %.2f m from its ribs, last seen at %s, he stands at %s" % [shot, pass_m, last, ribs])
+		await _save("hunt_1_%d_after" % shot)
 		var fh := hunt.store(false)
 		if fh != null and not fh.down.is_empty():
 			break

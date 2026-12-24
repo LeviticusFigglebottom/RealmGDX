@@ -138,10 +138,11 @@ func mix_at(p: Vector2) -> Dictionary:
 				var c: Dictionary = out[cls]
 				c[kind] = float(c.get(kind, 0.0)) + float(add[kind]) * wv * float((kinds[kind] as Dictionary).get("rare", 1.0))
 	out["density"] = dens
+	var home := look.belorgard_weight(pos.x, pos.z)
 	for cls: String in ["ground", "flock", "motes"]:
 		var c: Dictionary = out[cls]
 		for kind: String in c.keys():
-			if not in_its_land(kinds[kind] as Dictionary, ws):
+			if not in_its_land(kinds[kind] as Dictionary, ws, home):
 				c.erase(kind)
 	if is_instance_valid(warmth):                     # whatever lands the plan has laid side by side: no elephant on frozen ground
 		var c_here := warmth.at(p)
@@ -154,11 +155,12 @@ func mix_at(p: Vector2) -> Dictionary:
 
 
 ## A kind's `only_in` {land: share}: it is there only where one of these lands has so much of the ground. Sand flies over
-## open dunes, not through the wood at their edge.
-static func in_its_land(kd: Dictionary, ws: Dictionary) -> bool:
+## open dunes, not through the wood at their edge. `home`: how far the ground still wears the home basin's own colours there;
+## the plan says dunes right up to its edge while the ground is still its meadow, and sand blew over the grass.
+static func in_its_land(kd: Dictionary, ws: Dictionary, home := 0.0) -> bool:
 	var need: Dictionary = kd.get("only_in", {}) as Dictionary
 	for id: String in need:
-		if float(ws.get(id, 0.0)) >= float(need[id]):
+		if float(ws.get(id, 0.0)) * (1.0 - home) >= float(need[id]):
 			return true
 	return need.is_empty()
 

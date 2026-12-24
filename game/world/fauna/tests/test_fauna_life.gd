@@ -137,6 +137,27 @@ func _run() -> void:
 	_ok(FaunaLife.stands(f.kinds["deer"] as Dictionary, 3.0) == "", "a deer does neither")
 	var sand := f.kinds["blowing_sand"] as Dictionary
 	_ok(RegionFauna.in_its_land(sand, {"desert_dunes": 0.9, "cactus_scrub": 0.1}) and not RegionFauna.in_its_land(sand, {"desert_dunes": 0.3, "cactus_scrub": 0.7}), "sand flies over the dunes and not in the wood beside them")
+	_ok(not RegionFauna.in_its_land(sand, {"desert_dunes": 1.0}, 0.9) and RegionFauna.in_its_land(sand, {"desert_dunes": 1.0}, 0.1), "no sand over the home meadow, whatever land the plan has laid under it")
+	var look_was := f.look
+	var warm_was := f.warmth
+	f.warmth = null
+	var dunes := _DuneLook.new()
+	dunes.real = look_was
+	f.look = dunes
+	var by_home := f.mix_at(Vector2(0.0, 0.0))["motes"] as Dictionary
+	var far_out := f.mix_at(Vector2(700.0, 0.0))["motes"] as Dictionary
+	f.look = look_was
+	f.warmth = warm_was
+	_ok(not by_home.has("blowing_sand") and far_out.has("blowing_sand"), "a land of dunes only: none at home (%s), some in the open (%s)" % [by_home.keys(), far_out.keys()])
+	var dune := func(q: Vector2) -> float: return q.x * 0.3 - q.y * 0.2 + 5.0
+	var n := RegionFaunaView.STREAK_GRID
+	var under := PackedFloat32Array()
+	for k in n * n:
+		under.append(dune.call(Vector2(float(k % n), float(k / n)) * 4.0 - Vector2.ONE * 12.0))
+	var off := 0.0
+	for q: Vector2 in [Vector2.ZERO, Vector2(11.9, -11.9), Vector2(-7.3, 3.1), Vector2(5.0, 9.9)]:
+		off = maxf(off, absf(RegionFaunaView._ground_in(under, q, 12.0, 4.0) - float(dune.call(q))))
+	_ok(off < 0.01 and absf(float(dune.call(Vector2(11.9, -11.9))) - under[n * n / 2]) > 5.0, "blown sand runs along the slope of its dune, %.3f m off it; planted: at the height of its middle it hangs metres away" % off)
 	_ok(RegionFauna.in_its_land(f.kinds["deer"] as Dictionary, {"cactus_scrub": 1.0}), "planted: a kind that names no land is not kept out of any by this")
 	_knees()
 	_lean()
@@ -293,3 +314,17 @@ func _apart(f: RegionFauna) -> void:
 	_ok(asked > 100 and bad.is_empty(), "%d pairs of a herd, the nearest at %.2f of the room they need %s" % [asked, near, bad.slice(0, 4)])
 	var way := Vector2.RIGHT
 	_ok(RegionFauna._clear_of([{"p": Vector2.ZERO}], Vector2.ZERO, way, 0.1, 1.6).length() >= 1.6 and RegionFauna._clear_of([{"p": Vector2.ZERO}], Vector2.ZERO, way, 0.1, 0.0).length() < 0.2, "planted: without its room the second ox stands in the first")
+
+
+## A country that is dunes from end to end, with the real home basin in its middle.
+class _DuneLook extends RegionBiomeLook:
+	var real: RegionBiomeLook = null
+
+	func weights_at(_pos: Vector3) -> Dictionary:
+		return {"desert_dunes": 1.0}
+
+	func fauna_at(_pos: Vector3) -> Dictionary:
+		return {}
+
+	func belorgard_weight(x: float, z: float) -> float:
+		return real.belorgard_weight(x, z)
