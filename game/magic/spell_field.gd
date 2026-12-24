@@ -54,6 +54,7 @@ static func of(lv: Node) -> SpellField:
 	f._lv = weakref(lv)
 	f.ice = RiverIce.new(lv)
 	f.ice.melted.connect(f._dunk)
+	f.ice.went_in.connect(f._went_in)
 	lv.set_meta(META, f)
 	return f
 
@@ -458,21 +459,14 @@ func _take(ctx: Dictionary, where: Dictionary, y: float, key := "") -> void:
 ## The ice went from under these square metres: whoever stood on them is in the water, wet and chilled, and pays for it.
 func _dunk(cells: Dictionary) -> void:
 	ice.fell.clear()
-	var d: Dictionary = RiverIce.rules().get("dunk", {})
 	var ce := ice._encounters()
 	if ce != null:
 		for t: Dictionary in ce._fighters + ce._wolves:
 			var p: Vector3 = t.pos
 			var c := RiverIce.cell_of(p.x, p.z)
-			var row := _row(ce, t)
-			if row.is_empty() or not cells.has(c) or absf(p.y - float(cells[c])) > 0.8:
-				continue
-			ice.fell.append(String(t.id))
-			t["in_water"] = true
-			_drop(String(t.id), "burning")
-			_put(row, _local(), "wet", 1.0)
-			_put(row, _local(), "chilled", 1.0)
-			ce.keep_reeling(t, float(d.get("reel_s", 0.0)))
+			if cells.has(c) and absf(p.y - float(cells[c])) <= 0.8:
+				_went_in(ce, t)
+	var d: Dictionary = RiverIce.rules().get("dunk", {})
 	for a: RigActor in ice._players():
 		var p := a.global_position
 		var c := RiverIce.cell_of(p.x, p.z)
@@ -483,6 +477,19 @@ func _dunk(cells: Dictionary) -> void:
 			var b: Dictionary = a.get_meta(FoeCaster.BURN_META, {})
 			if not b.is_empty():
 				b["s"] = 0.0                              # what burned on him is out
+
+
+## A foe is in the water against his will: the ice went from under him, or a blow threw him over its edge (FoeWater).
+func _went_in(ce: ValleyCombatEncounters, t: Dictionary) -> void:
+	var row := _row(ce, t)
+	if row.is_empty():
+		return
+	ice.fell.append(String(t.id))
+	t["in_water"] = true
+	_drop(String(t.id), "burning")
+	_put(row, _local(), "wet", 1.0)
+	_put(row, _local(), "chilled", 1.0)
+	ce.keep_reeling(t, float((RiverIce.rules().get("dunk", {}) as Dictionary).get("reel_s", 0.0)))
 
 
 func _local() -> int:
