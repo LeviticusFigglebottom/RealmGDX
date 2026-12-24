@@ -1,4 +1,4 @@
-# Result 1224_011458_one-playtest3_f (part, 1 to come, 01:44 UTC, by GT3)
+# Result 1224_011458_one-playtest3_f (part, 1 to come, 01:58 UTC, by GT3)
 - branch: claude/pc-playtest3 @ 647215013; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **data_tools on 64721501: 93 of 99 gates. The six red ones have four causes. All four are on 5ab9c11b too, none on the trunk 5db69a54: they came with the playtest branch before its last commits, and none of them is a fault in the running game.**
@@ -12,7 +12,7 @@
 
 The 28 keys: screen.map.btn_add_pin screen.map.btn_del_pin screen.map.btn_ferry screen.map.btn_travel screen.map.charted_year screen.map.ferry_night screen.map.ferry_open screen.map.ferry_siege screen.map.ferry_storm screen.map.hops_count screen.map.layer_political screen.map.layer_provinces screen.map.layer_terrain screen.map.mode_local screen.map.mode_world screen.map.mp_vote_wait screen.map.pin_count screen.map.route_danger screen.map.route_distance screen.map.route_eta screen.map.route_fare screen.map.rumour_confidence screen.map.sec_alerts screen.map.sec_inspector screen.map.sec_legend screen.map.tab_label screen.map.title_local screen.map.title_world 
 
-9 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_accessibility_live_reach, test_enlist_absent, test_enlist_fell, test_enlist_journey, test_items_valley_live, test_valley_deeds_live, test_war_brought
+9 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_accessibility_live_reach, test_enlist_absent, test_enlist_fell, test_enlist_journey, test_items_valley_live, test_valley_deeds_live, test_war_brought
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -21,6 +21,7 @@ The 28 keys: screen.map.btn_add_pin screen.map.btn_del_pin screen.map.btn_ferry 
 | test_enlist_absent | PASS | 173 | 3.3 | 2 |
 | test_enlist_fell | PASS | 226 | 3.3 | 2 |
 | test_enlist_journey | PASS | 1363 | 3.7 | 2 |
+| test_enlist_serve | **guard** | 1500 | 3.6 | 2 |
 | test_items_valley_live | PASS | 178 | 3.3 | 2 |
 | test_m6_integrated | PASS | 41 | 2.1 | 3 |
 | test_ui_safe_zone | PASS | 46 | 2.4 | 3 |
@@ -47,4 +48,20 @@ FAILED: copy_write_lint tests
 FAILED: copy_write_lint check (no write lost in a cast)
 FAILED: l10n_lint tests
 FAILED: l10n key_usage (B9: every en_ui key used or allow-listed)
+```
+
+test_enlist_serve:
+```
+PASS [DRUM] the card names both hosts, what is asked, and what staying away costs  (The drum beats: fall in / the Empire of Pellormar against the Kingdom of Caeliias / Leave / Your company goes to relieve the men in the siege lines. You fall in now and walk out by the road; the garrison comes out at the trenches most nights. You stand in the line until it is thrown back or you are. Leaving it whil
+PASS [MARCH] he falls in: the campaign's own march with the realm's host  ({ "t": 1838520, "slot": 0, "kind": "called", "text": "You fall in with the host of the Empire of Pellormar." })
+PASS [SAVE] F5/F9 on the road: marching again with the same host, from the same hour  ({ "army": 432345564227567748, "enemy": 0, "need_h": 3, "town": 216172782113783848 }; hour 1838520 -> 1838700)
+PASS [BATTLE] the hours pass on the road and the battle opens around him  (campaign: [{ "t": 1838340, "slot": 0, "kind": "marched", "text": "The host of the Empire of Pellormar marches out of Ulodor by the road toward Keliawyn, 49 men under the banners." }, { "t": 1838340, "slot": 0, "kind": "battle", "text": "News of the battle: the host of the Empire of Pellormar beat the Kingdom of Caeliias. Ou
+PASS [BATTLE] fought to its end (a sally at the siege lines, or a field the Chronicle takes)  ({ "seq": 2, "local": true, "why": "service_sally", "outcome": "ours", "n": [6, 6], "lost": [0, 3], "player_kills": 3, "band_kills": 0, "text": "The sally is thrown back through the gate.", "ok": true })
+  after the battle: After the battle / the Empire of Pellormar / Leave / The field is ours. You stood in the line to the end. The captain counts 1 of theirs to you and your file. You are made file-leader: 15 copper a day, and 2 men take their orders from you. The serjeant pays on the drumhead: 10 copper. /  /  / Go home /  / 
+PASS [LINE] a card reckons the day: a battle stood, and marks for it and for what WarTip counted  (marks 4 battles 1 kills 1; tip { "outcome": 2, "lost_theirs": 1, "cap": 1, "excess": 2, "standing": 1.05, "cap_frac": 0.105, "capped": true, "by_player": 3, "raw_outcome": 0, "raw_lost_theirs": 3 })
+PASS [PAY] the serjeant pays on the drumhead what was owed, into the one purse, or says it is late  (owed before 0, purse 245 -> 255, owed now 0)
+PASS [REGARD] the realm thinks better of him for it  (0 -> 81)
+PASS [RISE] made file-leader for what he did in the line: a higher wage  (rank 1 after 1 battles, 4 marks)
+PASS [RISE] the serjeant's roll has him so  (The Recruiting Serjeant / Serjeant Tilda Crane, for the Empire of Pellormar / Leave / "File-leader in the host of the Empire of Pellormar, until day 1283," Serjeant Tilda Crane reads from the roll. At war with the Kingdom of Caeliias. Its host, 49 strong, lies before Keliawyn, 1.6 km from here; the drum calls companies to the lines. / Your rank / File-l
+  .. no time passed at the inn (d1277 07:02 (+16h02)): { "ok": false, "id": "sleep" } | You wait 1 h. It is 18:16. | offered ["wait_hour", "wait_dusk", "leave"]
 ```
