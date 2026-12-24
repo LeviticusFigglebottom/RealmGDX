@@ -477,7 +477,10 @@ func _tend_folk(id: String, u: Dictionary, d: float) -> void:
 		var f: Dictionary = folk[pid]
 		if due.has(pid):
 			f["leaves"] = false
-			if f["spot"] != due[pid][1]["spot"]:
+			var now: Dictionary = due[pid][1]
+			if f["spot"] == now["spot"]:
+				_people.set_task(pid, StringName(String(now["does"])), StringName(String(now["holds"])))
+			else:
 				if straight:
 					folk.erase(pid)                             # set down anew below
 					_people.drop_person(pid)
@@ -537,7 +540,7 @@ func _send(id: String, u: Dictionary, pid: String, now: Dictionary) -> bool:
 	for i in way.size():
 		way[i] = node.global_transform * way[i]
 	way[0] = _people.pos_of(pid)
-	_people.send(pid, way, float(to[0]["yaw"]), StringName(String(now["does"])), StringName(String(now["holds"])))
+	_people.send(pid, way, float(to[0]["yaw"]), StringName(String(now["does"])), StringName(String(now["holds"])), StringName(String(now.get("brings", ""))))
 	(u["folk"][pid] as Dictionary)["spot"] = String(now["spot"])
 	return true
 

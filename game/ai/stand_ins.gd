@@ -18,6 +18,7 @@ const POSE_FAR_M := 30.0        # beyond this a body is posed every third frame
 const LOOK_M := 7.0             # within this a person turns the head to whoever comes
 const TURN_DEG := 60.0
 const WALK_MPS := 1.15
+const ON_THE_GROUND: Array[StringName] = [&"sit_ground", &"sit_cross"]
 const LOADED: Array[StringName] = [&"sack", &"carry", &"lantern", &"staff"]    # poses that go on while he walks
 
 var host: Node = null
@@ -89,7 +90,8 @@ func has_person(id: String) -> bool:
 
 ## Sends somebody along a way over the ground (world points with their heights, the first where he stands). He walks as the town's
 ## people do (PathWalk); at its end he takes up `kind` with `held` in his hand, facing `yaw`. With or without a display.
-func send(id: String, way: PackedVector3Array, yaw: float, kind: StringName, held: StringName, pace := WALK_MPS) -> void:
+## `brings` is what he has in his hand on the way.
+func send(id: String, way: PackedVector3Array, yaw: float, kind: StringName, held: StringName, brings := &"", pace := WALK_MPS) -> void:
 	if not _people.has(id) or way.size() < 2:
 		return
 	var flat := PackedVector2Array()
@@ -99,6 +101,7 @@ func send(id: String, way: PackedVector3Array, yaw: float, kind: StringName, hel
 		cum.append(0.0 if i == 0 else cum[i - 1] + flat[i].distance_to(flat[i - 1]))
 	var walk := PathWalk.new()
 	walk.start(flat.slice(1), flat[0])
+	_hand(_people[id], brings)
 	_people[id]["route"] = {"walk": walk, "way": way, "cum": cum, "yaw": yaw, "kind": kind, "held": held, "pace": pace}
 
 
@@ -131,11 +134,22 @@ func _walk_on(w: Dictionary, dt: float) -> void:
 	if absf(angle_difference(float(w["yaw"]), float(r["yaw"]))) > 0.03:
 		return
 	w["kind"] = r["kind"]
-	if w["held"] != r["held"]:
-		w["held"] = r["held"]
-		if w["rig"] != null:
-			_give(w["rig"], w["held"])
+	_hand(w, r["held"])
 	w.erase("route")
+
+
+## The same place, other work.
+func set_task(id: String, kind: StringName, held: StringName) -> void:
+	if _people.has(id) and not on_way(id):
+		_people[id]["kind"] = kind
+		_hand(_people[id], held)
+
+
+func _hand(w: Dictionary, held: StringName) -> void:
+	if w["held"] != held:
+		w["held"] = held
+		if w["rig"] != null:
+			_give(w["rig"], held)
 
 
 func _give(rig: CrowdRig, held: StringName) -> void:
@@ -310,10 +324,13 @@ func _draw_person(id: String, w: Dictionary, dt: float, pp: Vector3) -> void:
 	var kind: StringName = w["kind"]
 	if walks:
 		kind = &"carry" if w["held"] == &"basket" else (w["held"] if w["held"] in LOADED else &"")
+	var sits := kind in ON_THE_GROUND
+	if st.is_empty():
+		(w["anim"] as RigAnimator).sit = kind if sits else &""
 	var pose: Dictionary = (w["anim"] as RigAnimator).evaluate(float(w["owed"]))
 	w["owed"] = 0.0
 	if w["look"] != null:
-		pose = NpcAssembler.apply_posture(pose, w["look"], false, 7.0)
+		pose = NpcAssembler.apply_posture(pose, w["look"], sits, 7.0)
 	ResidentPoses.apply(pose, kind, float(w["t"]), rig.leg_drop_m)
 	if assembly != null and assembly.seats.has(id):
 		assembly.pose(id, pose, w["look"], rig)

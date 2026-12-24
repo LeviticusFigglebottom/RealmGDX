@@ -1,6 +1,6 @@
 {
  "format": "realm-garb/1",
- "doc": "How each people dresses the sculpted figures (game/rig/figure/figure_garb.gd): culture -> tint (colours by role), any (all of them), then by wealth (poor, common, wealthy, noble; m, f or any) and by calling (ruler, priest, guard, merchant), which lies over the wealth; trades: the tunic of a working person of common means, by trade. Keys: garb, over, hat, hem, tint {role: palette group or ramp below}, bands [[where, role, width, pattern, size, second role]] with where = hem cuff neck yoke front clavi overhem overfront overwrap, pats {role: [pattern, size, second role]}, extras (FigureGarb's functions), legs, feet, sash, collar, wide, rolled, mail, plume. A value with | is one of these by the person's seed; an empty one leaves the thing out; =role is that role's colour. Looks only: nothing in the simulation reads this file. callings: rows of the same keys laid over a people's own (person field `calling`): a miller, a pilgrim, a hermit is known by his dress in every land. climates (LandDress): slot -> {keep: what is good enough there, take: what is put on instead, tint}: worn by everybody in that land or weather, over all else.",
+ "doc": "How each people dresses the sculpted figures (game/rig/figure/figure_garb.gd): culture -> tint (colours by role), any (all of them), then by wealth (poor, common, wealthy, noble; m, f or any) and by calling (ruler, priest, guard, merchant), which lies over the wealth; trades: the tunic of a working person of common means, by trade. Keys: garb, over, hat, hem, tint {role: palette group or ramp below}, bands [[where, role, width, pattern, size, second role]] with where = hem cuff neck yoke front clavi overhem overfront overwrap, pats {role: [pattern, size, second role]}, extras (FigureGarb's functions), legs, feet, sash, collar, wide, rolled, mail, plume. A value with | is one of these by the person's seed; an empty one leaves the thing out; =role is that role's colour. Looks only: nothing in the simulation reads this file. callings: rows of the same keys laid over a people's own (person field `calling`): a miller, a pilgrim, a hermit is known by his dress in every land. climates (LandDress): slot -> {keep: what is good enough there, take: what is put on instead, tint}: worn by everybody in that land or weather, over all else. not: callings it leaves alone (who sits in a hot spring).",
  "ramps": {
   "snow": [
    "#f4f0e5",
@@ -2428,6 +2428,17 @@
    },
    "hat": "straw",
    "over": ""
+  },
+  "bather": {
+   "garb": "wrap_skirt",
+   "tint": {
+    "tunic": "",
+    "skirt": "cream|undyed"
+   },
+   "over": "",
+   "hat": "",
+   "legs": "bare",
+   "feet": "bare"
   }
  },
  "climates": {
@@ -2492,7 +2503,10 @@
      "closed"
     ],
     "take": "closed"
-   }
+   },
+   "not": [
+    "bather"
+   ]
   },
   "wet": {
    "over": {
@@ -2528,7 +2542,10 @@
     ],
     "take": "hood",
     "tint": "bark|mossy|slate"
-   }
+   },
+   "not": [
+    "bather"
+   ]
   },
   "dry": {
    "wide": true,
@@ -2565,7 +2582,10 @@
     ],
     "take": "wrap|kerchief|wrap",
     "tint": "cream|sand|undyed|sky"
-   }
+   },
+   "not": [
+    "bather"
+   ]
   }
  }
 }

@@ -74,7 +74,7 @@ func _initialize() -> void:
 			if float(r[0]) < end or float(r[1]) <= float(r[0]):
 				odd.append("%s: hours %s" % [c, r])
 			end = float(r[1])
-			if not src.contains('&"%s"' % r[3]):
+			if not src.contains('&"%s"' % r[3]) and StringName(String(r[3])) not in StandIns.ON_THE_GROUND:
 				odd.append("%s: no pose %s" % [c, r[3]])
 			if String(r[4]) != "" and not JSON.stringify(props).contains('"%s"' % r[4]):
 				odd.append("%s: no prop %s" % [c, r[4]])

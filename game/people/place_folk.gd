@@ -10,7 +10,7 @@ extends RefCounted
 
 const LandDress := preload("res://people/land_dress.gd")
 const REL := "surfacing/place_folk.json"
-const LIVED := ["intact", "occupied"]          # in a ruin nobody lives
+const LIVED := ["intact", "occupied"]          # in a ruin nobody lives (a kind may say otherwise: `states`)
 const ALWAYS := [0.0, 24.0]
 const ROUND_H := 0.25                          # work that goes to and fro (a calling's `rounds`) changes its spot this often
 
@@ -27,7 +27,7 @@ static func of(place: Dictionary) -> Array:
 	var out: Array = []
 	var kind := String(place["kind"])
 	var row: Dictionary = (doc()["kinds"] as Dictionary).get(kind, {})
-	if row.is_empty() or String(place.get("state", "intact")) not in LIVED:
+	if row.is_empty() or String(place.get("state", "intact")) not in (row.get("states", LIVED) as Array):
 		return out
 	var told: Dictionary = place.get("folk", {})
 	var n := {}
@@ -90,7 +90,7 @@ static func at_hour(p: Dictionary, hour: float, sky := {}, spots: Array = []) ->
 		var round: Array = (c.get("rounds", {}) as Dictionary).get(spot, [])
 		if not round.is_empty() and round.all(func(q: Array) -> bool: return q[0] in spots):
 			var q: Array = round[int(floorf((hour - float(r[0])) / ROUND_H)) % round.size()]
-			return {"spot": String(q[0]), "does": String(q[1]), "holds": String(q[2]), "where": ""}
+			return {"spot": String(q[0]), "does": String(q[1]), "holds": String(q[2]), "brings": String(q[3]), "where": ""}
 		if not spots.is_empty() and spot not in spots:
 			spot = known
 		return {"spot": spot, "does": String(r[3]), "holds": String(r[4]), "where": ""}
