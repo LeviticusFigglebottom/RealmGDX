@@ -1,7 +1,7 @@
 # RES z-next5_core
-- **in work, 486 to go**, GT7, 2026-12-24 19:25 UTC. claude/cloud-z-next5 **c51d725a4** (its newest; 51f024dd1 before), the core profile, carried on by the session of 24 December (counts below are of this session; the earlier 31 green and 8 red stand in the notes). **Left out, Z runs or ran them:** region_sweep, out_of_the_water, shut_leaf, home_land, we_ice_e2e, we_roads_e2e, fix_companions, foes_come, every_foe_hurts, w_travel_live, z_first_hour, first_evening, rumours_journey, crime_seen, fix_crime, z_audit2, war_campaign_journey. Known: test_data_packs is red until the lead's bake.
+- **in work, 482 to go**, GT7, 2026-12-24 19:27 UTC. claude/cloud-z-next5 **c51d725a4** (its newest; 51f024dd1 before), the core profile, carried on by the session of 24 December (counts below are of this session; the earlier 31 green and 8 red stand in the notes). **Left out, Z runs or ran them:** region_sweep, out_of_the_water, shut_leaf, home_land, we_ice_e2e, we_roads_e2e, fix_companions, foes_come, every_foe_hurts, w_travel_live, z_first_hour, first_evening, rumours_journey, crime_seen, fix_crime, z_audit2, war_campaign_journey. Known: test_data_packs is red until the lead's bake.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **35 green, 9 red.** SCRIPT ERROR lines: 1. Orphan or leak lines: 20 suites.
+- **39 green, 10 red.** SCRIPT ERROR lines: 1. Orphan or leak lines: 21 suites.
 
 **Notes**
 - `test_z_audit2`, red on 09fcc1d0a, is mended on 51f024dd1 and green at Z's.
@@ -111,6 +111,12 @@ test_war_preset_cities 199, test_war_preset_dark 279, test_war_preset_old 247, t
     - FAIL VW8 some days on the same person tells what came of it, once  [Bridge-warden Edwin
     - SCRIPT ERROR: Invalid access to property or key of type 'String' on a base object of type 'Dictionary'.
     - claude/one 37ceeb025: green 553 s
+- `test_ws9_census_hamlet` [c51d725a] rc -9 (killed, memory?), 268 s, 0 SCRIPT ERROR, peak 5406 MB, 3 beside at start
+    - no FAIL line; last lines:
+    - Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+    - == test_ws9_census_hamlet (headless proxy; the windowed perf_budget is the gate) ==
+    -   [PASS][load] res://scenes/hamlet/hamlet_demo.tscn loads
+    - claude/one 37ceeb025: still to run
 
 ## Green on c51d725a (seconds)
-test_we_roads_unit 34, test_water_query_wired 36, test_config_live_road_sims 38, test_water 88, test_caption_places 4, test_hero_voice_place 36, test_places_voice 66, test_site_secrets 70, test_we_settlement_sky 99, test_config_region_reach 445, test_valley_region_on 48, test_valley_site_draw 204, test_site_presets 351, test_sk_magic_places 254, test_your_place 432, test_town_home_visits 40, test_region_defeat_wake 227, test_wild_director 34, test_town_home_journey 237, test_road_life_model 40, test_wild_places_data 34, test_wild_encounters_journey 245, test_wild_nests 34, test_road_life_journey 418, test_wild_country_encounters 402, test_wild_country_data 199, test_wild_country_places 411, test_wild_encounter_save 978, test_wild_scenic 46, test_wild_country_nests 479, test_onward_data 2, test_wild_scenic_reach 340, test_onward_journey 598, test_wayside_model 2, test_ws3_hamlet_talk_live 221
+test_we_roads_unit 34, test_water_query_wired 36, test_config_live_road_sims 38, test_water 88, test_caption_places 4, test_hero_voice_place 36, test_places_voice 66, test_site_secrets 70, test_we_settlement_sky 99, test_config_region_reach 445, test_valley_region_on 48, test_valley_site_draw 204, test_site_presets 351, test_sk_magic_places 254, test_your_place 432, test_town_home_visits 40, test_region_defeat_wake 227, test_wild_director 34, test_town_home_journey 237, test_road_life_model 40, test_wild_places_data 34, test_wild_encounters_journey 245, test_wild_nests 34, test_road_life_journey 418, test_wild_country_encounters 402, test_wild_country_data 199, test_wild_country_places 411, test_wild_encounter_save 978, test_wild_scenic 46, test_wild_country_nests 479, test_onward_data 2, test_wild_scenic_reach 340, test_onward_journey 598, test_wayside_model 2, test_ws3_hamlet_talk_live 221, test_talk_face_hamlet 268, test_hamlet_resident_lod 298, test_hamlet_people_names 40, test_chronicle_sites_and_poi_events 2
