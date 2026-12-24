@@ -1,4 +1,4 @@
-# Result 1224_004037_perf-surfaces (partial, 01:13 UTC, by GT5; 4 of 18)
+# Result 1224_004037_perf-surfaces (partial, 01:17 UTC, by GT5; 5 of 18)
 - taken by GT5, 2026-12-24 00:47 UTC
 - branch: claude/prod-perf-surfaces @ c1ecb41d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -8,5 +8,6 @@
 | test_barrow_pieces | PASS | 55 | 2.4 | 0 | 0 |
 | test_barrow_end | PASS | 147 | 3.3 | 0 | 1 |
 | test_barrow_keeps_him | PASS | 462 | 3.1 | 0 | 1 |
+| test_barrow_mouth | PASS | 238 | 3.5 | 0 | 1 |
 
-Still to come: test_live_play_fixes_b, test_barrow_mouth, test_overhaul_p4_valley_world, test_valley_site_draw, test_valley_site_dungeon_mount, test_valley_site_dungeons_live_backend, test_valley_spell_barrow, test_valley_spell_granary, test_vault_journey, test_ws5b_granary_mesh, test_ws8_valley_dungeon_combat, test_ws8c_barrow_fire_save, test_ws9_census_dungeon, caches
+Still to come: test_live_play_fixes_b, test_overhaul_p4_valley_world, test_valley_site_draw, test_valley_site_dungeon_mount, test_valley_site_dungeons_live_backend, test_valley_spell_barrow, test_valley_spell_granary, test_vault_journey, test_ws5b_granary_mesh, test_ws8_valley_dungeon_combat, test_ws8c_barrow_fire_save, test_ws9_census_dungeon, caches
