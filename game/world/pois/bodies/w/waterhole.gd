@@ -25,6 +25,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	if c.r01() < 0.6:
 		D.hitch(c, -side * 5.4, 8.4, 3.0)
 	_hide(c, side * 5.2, 9.2)
+	D.own_thing(c, spec, [Vector2(-side * 9.8, 9.4), Vector2(side * 11.4, 10.4), Vector2(-side * 11.4, 2.4), Vector2(-side * 2.2, 10.6)])
 	_bones(c, -side * 9.6, 5.8)
 	for q2 in 22:
 		var x := c.rrange(-12.0, 12.0)
