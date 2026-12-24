@@ -504,26 +504,44 @@ static func _bank(c: PoiCanvas, land: PackedInt32Array) -> void:
 				if c.gy - down > 0 and c.vol.get_voxel(i, c.gy - down, k) != 0:
 					seen[i + k * c.sx] = 1
 					break
+	# How high it stands, column by column: no staircase of even treads, but ground that rolls, steeper here and gentler there.
+	var high := PackedInt32Array()
+	high.resize(c.sx * c.sz)
+	var laid := PackedInt32Array()
+	var steps := [[Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)], [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]]
 	var d := 0
 	while not from.is_empty() and d < int((BANK_M + 1.0) * PoiCanvas.INV):
 		d += 1
-		var top := c.gy - 1 - d * 2 / 3
 		var next := PackedInt32Array()
 		for at in from:
 			var i0 := at % c.sx
 			var k0 := at / c.sx
-			for q: Vector2i in ([Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)] if d % 2 == 0 else [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]):
+			for q: Vector2i in steps[0 if d % 2 == 0 else 1]:
 				var i := i0 + q.x
 				var k := k0 + q.y
 				if i < PoiCanvas.BORDER or k < PoiCanvas.BORDER or i >= c.sx - PoiCanvas.BORDER or k >= c.sz - PoiCanvas.BORDER or seen[i + k * c.sx] != 0:
 					continue
 				seen[i + k * c.sx] = 1
+				var lean := 0.54 + 0.3 * VoxelVolume.value_noise(float(i) / 19.0, float(k) / 19.0, c.seed_v + 401)
+				var top := c.gy - 1 - int(float(d) * lean + 1.6 * VoxelVolume.value_noise(float(i) / 6.0, float(k) / 6.0, c.seed_v + 402) * minf(float(d) / 8.0, 1.0))
 				if top < land[i + k * c.sx]:
 					continue
-				c.fill("soil", i, maxi(land[i + k * c.sx] - 4, 1), k, i, top - 1, k)
-				c.fill_id(c.shade("ground", i / 3, k / 3), i, top, k, i, top, k)
+				high[i + k * c.sx] = top
+				laid.append(i + k * c.sx)
 				next.append(i + k * c.sx)
 		from = next
+	for _pass in 4:                                                  # no tread higher than a man's step anywhere: a column is at most a voxel under its neighbour
+		for at in laid:
+			for q: int in [1, -1, c.sx, -c.sx]:
+				high[at] = maxi(high[at], high[at + q] - 1)
+	for at in laid:
+		var i := at % c.sx
+		var k := at / c.sx
+		var l := land[at]
+		if high[at] - l <= 1 and VoxelVolume.value_noise(float(i) / 4.0, float(k) / 4.0, c.seed_v + 403) * 0.7 + c.h(i, k, 58) * 0.3 > 0.45:      # (two would hold his foot)
+			continue                                                 # it runs out into the slope, no cut edge
+		c.fill("soil", i, maxi(l - 4, 1), k, i, high[at] - 1, k)
+		c.fill_id(c.shade("ground", int(VoxelVolume.value_noise(float(i) / 5.0, float(k) / 5.0, c.seed_v + 404) * 9.0), i / 7), i, high[at], k, i, high[at], k)
 
 
 static func _shape(c: PoiCanvas, visuals: bool, off: Vector3, solid := true) -> Dictionary:
