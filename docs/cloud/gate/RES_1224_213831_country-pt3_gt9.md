@@ -8,7 +8,7 @@
 
 **test_compass_goal, one row red, CG11, and it is the country's:** the test wipes his map, then uncovers 20 m about Belorgard's smithy, and wants the forge's sign on the compass; the list stays empty. Green on 8e62a8a1, the playtest (row "base"); red with the same row on f78f5492, the country (row "base2"). On prod-ui-country-map 1a506f24 GT8 has CG11 red as well, there with a "wild" place in the list.
 
-**test_enlist_journey: no verdict from the first run, cut by my clock at 1502 s** with 86 rows green and none red; it had just begun its last part, WALK (the walk by keys in a New Journey). It runs again with 70 minutes (row "long_clock").
+**test_enlist_journey is green with a longer clock:** 1678 s (row "long_clock"). My first run cut it at 1502 s; that row is no verdict. It wants 2400 s or more on a box with company.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
