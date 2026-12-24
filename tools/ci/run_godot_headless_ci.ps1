@@ -559,6 +559,8 @@ $godotSuites = @(
     @{ Name = "test_sk_magic_saves"; Script = "res://tests/sk/test_sk_magic_saves.gd" },
     # Cloud SK: attribute points and the open perk choice spent on the Character page (K) by keys; kept by a save.
     @{ Name = "test_sk_points"; Script = "res://tests/sk/test_sk_points.gd" },
+    # The skill trees on the K page (cloud SK, V122): twenty skills, focus, the open choice and the tiers, by keys (~2 min).
+    @{ Name = "test_sk_tree_page"; Script = "res://tests/sk/test_sk_tree_page.gd" },
     # Cloud SK, the character sheet: what each card says of several starts, no valley; then the page itself from New Journey by
     # keys, a real blow changes its words, a save keeps them (minutes).
     @{ Name = "test_sk_heavy_word"; Script = "res://tests/sk/test_sk_heavy_word.gd" },

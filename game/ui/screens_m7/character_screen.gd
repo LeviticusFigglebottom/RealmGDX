@@ -96,6 +96,8 @@ var _local_seq: int = 0
 var _active_tab: StringName = &"overview"
 var _selected_family: String = "blade"
 var _selected_faction: String = ""
+var _selected_skill := ""            # cloud SK: the skill whose tree the Skills section shows
+var _folds := {}                     # "skill:tier" -> bool, tiers the player opened or shut himself
 var _error_message: String = ""
 var _status_message: String = ""
 var _hall_word := ""                 # what the hall asks, said on this page when a higher rank is asked for here
@@ -840,6 +842,8 @@ func _render_current_view() -> void:
 
 
 func _render_skill_list(compact: bool) -> void:
+	if _render_tree_list():
+		return
 	_left_sec_lbl.text = tr_key("ui.char.sec_skills")
 	var body_font: Font = _ui_theme().get_font("font", "Label") if _ui_theme() != null else null
 	var body_sz: int = maxi(12, _ui_theme().default_font_size - 2) if _ui_theme() != null else 13
@@ -887,7 +891,7 @@ func _render_overview_tab() -> void:
 	_render_sheet()
 
 	# Right panel, after who he is: selected family perks + top faction ranks + personal honours
-	var sk := _find_selected_skill()
+	var sk := _find_selected_skill() if _trees() == null else {}      # (the trees' perks stand in the Skills section)
 	if not sk.is_empty():
 		var sec_p := Label.new()
 		sec_p.theme_type_variation = "SectionLabel"
@@ -1017,7 +1021,9 @@ func raise_attribute(attr_id: String) -> Dictionary:
 func choose_perk(skill_id: String, tier: int, side: String, perk_name: String) -> Dictionary:
 	var m := _trees()
 	var r := m.choose(skill_id, tier, side) if m != null else {"ok": false, "reason": "not_ready"}
-	_after_growth(r, ScreenWords.w("skilltree.picked", {"perk": perk_name}) if bool(r["ok"]) else "", "Pick_a")
+	if _active_tab == &"skills":
+		_selected_skill = skill_id
+	_after_growth(r, ScreenWords.w("skilltree.picked", {"perk": perk_name}) if bool(r["ok"]) else "", "Pick_a" if _active_tab == &"growth" else "Tier_%d" % tier)
 	return r
 
 
@@ -1036,8 +1042,172 @@ func _after_growth(r: Dictionary, said: String, focus_name: String) -> void:
 		b.grab_focus()
 
 
+## Cloud SK (V122): the twenty skills under their attributes, each a button to its tree. False without the trees.
+func _render_tree_list() -> bool:
+	var m := _trees()
+	var skills := m.skill_cards() if m != null else []
+	if skills.is_empty():
+		return false
+	_left_sec_lbl.text = String((m.summary_card()["lines"] as Array)[1])
+	for a: Dictionary in m.attribute_cards():
+		_left_list.add_child(_make_small_label(ScreenWords.w("skilltree.attr_head", {"name": a["title"], "value": a["value"], "max": int(SkillBook.of(m.session).rules.get("attr_max", 10))}), "SectionLabel"))
+		for c: Dictionary in skills:
+			if c["attribute"] != a["attribute"]:
+				continue
+			var id := String(c["skill"])
+			var waits := bool(c["waits"])
+			var btn := Button.new()
+			btn.name = "Skill_%s" % id
+			btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			btn.theme_type_variation = "PrimaryButton" if _active_tab == &"skills" and id == _shown_skill(m) else ""
+			btn.text = ScreenWords.w("skilltree.row_waiting" if waits else "skilltree.row", {"name": c["title"], "level": c["level"], "limit": c["limit"]})
+			_apply_compact_btn(btn, 7, 3)
+			btn.pressed.connect(select_skill.bind(id))
+			_left_list.add_child(btn)
+			_left_list.add_child(_make_progress_bar(float(c["level"]), float(c["limit"])))
+	return true
+
+
+## The skill he looked at last; before that the one whose choice waits, else his best.
+func _shown_skill(m: SkillTreeModel) -> String:
+	if _selected_skill != "":
+		return _selected_skill
+	var ch := m.next_choice()
+	if not ch.is_empty():
+		return String(ch["skill"])
+	var best := {}
+	for c: Dictionary in m.skill_cards():
+		if best.is_empty() or int(c["level"]) > int(best["level"]):
+			best = c
+	return String(best.get("skill", ""))
+
+
+## Opens a skill's tree in the Skills section, from the overview too.
+func select_skill(skill_id: String) -> void:
+	_selected_skill = skill_id
+	_active_tab = &"skills"
+	_status_message = ""
+	clear_error()
+	_render_current_view()
+	_right_scroll.scroll_vertical = 0
+	_keep_keys("Skill_%s" % skill_id)
+
+
+func _keep_keys(button_name: String) -> void:
+	var b := _frame.find_child(button_name, true, false) as Button
+	if b != null and b.is_visible_in_tree():
+		b.grab_focus()
+
+
+## One skill: where he stands, the focus button, then its ten choices from the first level to the last.
+func _render_tree(m: SkillTreeModel) -> void:
+	var pg := m.page(_shown_skill(m))
+	if pg.is_empty():
+		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.char.empty_skills"), "SubtitleLabel")))
+		return
+	var id := String(pg["skill"])
+	_right_box.add_child(_make_small_label(String(pg["title"]), "SectionLabel"))
+	if _status_message != "":
+		_right_box.add_child(_make_small_label("✓ " + _status_message, "SubtitleLabel"))
+	_right_box.add_child(_make_small_label(String(pg["doc"]), "", -1))
+	for line: String in pg["lines"]:
+		_right_box.add_child(_make_small_label(line, "", -2))
+	var fo: Dictionary = pg["focus"]
+	var row := HBoxContainer.new()
+	_right_box.add_child(row)
+	var say := _make_small_label(String(fo["text"]), "", -2)
+	say.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(say)
+	var b := Button.new()
+	b.name = "Focus_add"
+	b.text = ScreenWords.w("skilltree.focus_add")
+	b.disabled = not bool(fo["enabled"])
+	b.tooltip_text = String(fo["reason"])
+	_apply_compact_btn(b, 10, 3)
+	b.pressed.connect(add_focus.bind(id))
+	row.add_child(b)
+	_right_box.add_child(_make_small_label(String(fo["reason"]) if String(fo["reason"]) != "" else String(fo["gives"]), "", -2))
+	_right_box.add_child(HSeparator.new())
+	var next_seen := false
+	for tier: Dictionary in pg["tiers"]:
+		var is_next := String(tier["state"]) == "locked" and not next_seen
+		next_seen = next_seen or is_next
+		_render_tier(id, tier, is_next)
+
+
+## A tier folded is one line; unfolded, its two perks side by side with what they do. What he can choose now, and the
+## next one to come, stand unfolded by themselves.
+func _render_tier(skill_id: String, tier: Dictionary, is_next: bool) -> void:
+	var n := int(tier["tier"])
+	var state := String(tier["state"])
+	var key := "%s:%d" % [skill_id, n]
+	var unfolded := bool(_folds.get(key, state == "open" or is_next))
+	var pa: Dictionary = tier["a"]
+	var pb: Dictionary = tier["b"]
+	var head := Button.new()
+	head.name = "Tier_%d" % n
+	head.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.theme_type_variation = "PrimaryButton" if state == "open" else ""
+	match state:
+		"chosen":
+			head.text = ScreenWords.w("skilltree.tier_chosen", {"level": tier["level"], "perk": (pa if tier["chosen"] == pa["id"] else pb)["name"]})
+		"open":
+			head.text = ScreenWords.w("skilltree.tier_waits", {"level": tier["level"]})
+		_:
+			head.text = ScreenWords.w("skilltree.tier_either", {"level": tier["level"], "a": pa["name"], "b": pb["name"]})
+	_apply_compact_btn(head, 7, 3)
+	head.pressed.connect(func() -> void:
+		_folds[key] = not unfolded
+		_render_current_view()
+		_keep_keys("Tier_%d" % n))
+	_right_box.add_child(head)
+	if not unfolded:
+		return
+	var pair := HBoxContainer.new()
+	pair.add_theme_constant_override("separation", 10)
+	_right_box.add_child(pair)
+	for side: String in ["a", "b"]:
+		var p: Dictionary = tier[side]
+		var cell := VBoxContainer.new()
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pair.add_child(cell)
+		if state == "open":
+			var take := Button.new()
+			take.name = "Take_%d_%s" % [n, side]
+			take.text = String(p["name"])
+			take.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			_apply_compact_btn(take, 8, 4)
+			take.pressed.connect(choose_perk.bind(skill_id, n, side, String(p["name"])))
+			cell.add_child(take)
+		else:
+			cell.add_child(_make_small_label(("✓ " if tier["chosen"] == p["id"] else "") + String(p["name"]), "SubtitleLabel"))
+		cell.add_child(_make_small_label(String(p["doc"]), "", -2))
+
+
+func add_focus(skill_id: String) -> Dictionary:
+	var m := _trees()
+	var r := m.add_focus(skill_id) if m != null else {"ok": false, "reason": "not_ready"}
+	_status_message = ScreenWords.w("skilltree.focused", {"name": SkillBook.of(m.session).word("skills", skill_id), "value": int(r["value"])}) if bool(r["ok"]) else ""
+	if bool(r["ok"]):
+		clear_error()
+	else:
+		set_error(ScreenWords.w("skilltree.reason.focus_full" if String(r.get("reason", "")) == "max" else "skilltree.reason.no_focus_points"))
+	_selected_skill = skill_id
+	_render_current_view()
+	var b := _frame.find_child("Focus_add", true, false) as Button
+	_keep_keys("Focus_add" if b != null and not b.disabled else "Skill_%s" % skill_id)
+	return r
+
+
 func _render_skills_tab() -> void:
 	_render_skill_list(false)
+	if _trees() != null:
+		_render_tree(_trees())
+		return
 	var sk := _find_selected_skill()
 	if sk.is_empty():
 		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.char.empty_skills"), "SubtitleLabel")))
