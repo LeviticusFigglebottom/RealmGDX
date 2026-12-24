@@ -2083,9 +2083,11 @@ func _start_dungeon_prefetch() -> void:
 			if want_vis:
 				# in pieces, as the site levels are: what the lens cannot see is not drawn
 				var parts: Array = []
+				var glows := ValleySiteDungeons.MeshKit.Batch.new()
 				for cz in range(0, dsz.z, ValleySiteDungeons.VIS_CHUNK):
 					for cx in range(0, dsz.x, ValleySiteDungeons.VIS_CHUNK):
-						parts.append(ValleySiteDungeons.vis_mesh(dvol, Vector2i(cx, cz), d_off))
+						parts.append(ValleySiteDungeons.vis_mesh(dvol, Vector2i(cx, cz), d_off, glows))
+				parts.append(ValleySiteDungeons.glow_piece(glows))
 				mesh_out[1] = parts,
 			true, "valley dungeon geometry")
 		out[2] = DungeonWalkability.lint(built, {keep_reach = true})
