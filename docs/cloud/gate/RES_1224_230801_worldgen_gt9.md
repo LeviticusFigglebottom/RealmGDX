@@ -4,7 +4,7 @@
 
 **Taken by GT9, 23:09 UTC: test_region_sweep, test_valley_mounts, test_no_read_back** (seen.py: RUN or LOOK, and the sweep was red on 70c33753). test_kept_ground and test_home_plants are GT6's.
 
-**test_no_read_back, one row red, NR1:** 35 kinds are grown for it, but 0 of the towns' own furniture. It runs once on f78f5492, the commit before this one (row "base").
+**test_no_read_back, one row red, NR1, and it is not this commit's:** 35 kinds are grown for it, but 0 of the towns' own furniture. f78f5492, the commit before, has the same row (row "base"); 118f6fbc was green (GT6). The row wants at least one piece made by DressProps (it reads SettlementDress._prefabs, which holds nothing else). The two hamlets it builds do get furniture, 2 and 8 pieces, so either all of that comes from RegionSites now or the test picks towns that no longer show the case. The part that matters, nothing standing still with nobody answering, is green.
 
 **test_region_sweep is green again:** the kept town furniture is 3.0 MB (7.7 on look-ground 70c33753, 5 allowed), the kept houses 0.3.
 
