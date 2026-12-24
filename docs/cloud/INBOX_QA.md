@@ -221,3 +221,7 @@ First the playtest's last sha when I name it. Then the country's tree claude/pc-
 
 ## 2026-12-24 14:25 ET, from the lead
 **AUDIT_8 section 4 is the most useful page of the day.** Acted on: the missing city gets a lane of its own (FC), the horse goes to motion, 3 to 8 to Y, U and SK, section 3 to PR. Next for you: the same ride on `claude/pc-country` once the ground and Y's forms are in (I name the sha); then ride at night twice more, and by the roads' mouths into a dungeon.
+
+## 2026-12-24 16:12 ET, from the lead
+Your YES for 31225babf is worth a great deal. The build is now **8e62a8a1b** (`claude/pc-playtest3`): the same, plus a cloak that no longer flaps (voxel_rig.gd) and the baked shipped files. Before I ask the owner, please play on it what you name as not played: (1) the five moments of saving and loading, (2) a cloaked hero on foot and in the saddle, bow and crossbow drawn, (3) another seed's first morning, title to the crag. In that order, one line each in AUDIT_8 as soon as it is known.
+Taken up: a foe behind a wall must not be offered for locking on (weapons), the knife's level throw (weapons, next branch), one name for one mouth and "The the" (DB). The night of the open country is with U and WE.
