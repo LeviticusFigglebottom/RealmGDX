@@ -1,6 +1,6 @@
-# Result 1224_214914_chart-survey_gt10 (part, 5 to come, by GT10)
+# Result 1224_214914_chart-survey_gt10 (part, 4 to come, by GT10)
 - branch: claude/prod-ui-chart-survey @ 5469db97; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **5 pass, 1 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **6 pass, 1 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 2 name(s) not on the branch, not run.
 
@@ -20,6 +20,7 @@
 | test_whole_notices | 5469db97 | **FAIL** rc=1 | 42 | 2.1 | 0 |
 | test_player_screens [--fixed-fps 30] | 5469db97 | pass | 46 | 2.2 | 0 |
 | test_hud_layout | 5469db97 | pass | 42 | 2.2 | 0 |
+| test_ui_skin | 5469db97 | pass | 4 | 0.2 | 0 |
 
 **test_map_knowledge** @ 5469db97 (rc=-2, 0 s)
 ```
