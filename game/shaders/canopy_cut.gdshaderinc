@@ -7,7 +7,7 @@
 
 uniform float canopy_cut = 0.0;                        // 0: whole crowns (and no cost but one test). 1: cut
 uniform vec3 canopy_hero = vec3(0.0);                  // his chest
-uniform vec4 canopy_foes[4];                           // xyz a foe's chest, w 1 when the row is used
+uniform vec4 canopy_foes[4];                           // xyz a foe's chest, w how far the leaves are open for him, 0 (or no foe) .. 1
 uniform vec2 canopy_radius = vec2(1.6, 2.2);           // metres from the line of sight: all gone inside x, whole beyond y
 uniform float canopy_trunk_m = 2.0;                    // no wood this near the ground is cut
 
@@ -38,8 +38,8 @@ float canopy_amount(vec3 p, vec3 lens, bool leaf) {
 	}
 	float a = canopy_between(p, lens, canopy_hero);
 	for (int i = 0; i < 4; i++) {
-		if (canopy_foes[i].w > 0.5) {
-			a = max(a, canopy_between(p, lens, canopy_foes[i].xyz));
+		if (canopy_foes[i].w > 0.0) {
+			a = max(a, canopy_between(p, lens, canopy_foes[i].xyz) * canopy_foes[i].w);
 		}
 	}
 	return a * canopy_cut;

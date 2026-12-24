@@ -30,7 +30,13 @@ static func active_id() -> String:
 
 ## Sets the active theme id. Empty or malformed ids (anything but a-z, 0-9, '_') fall back to the default.
 static func set_active(theme_id: String) -> String:
+	var was := _active
 	_active = normalize(theme_id)
+	DataPacks.set_active_theme(_active)   # one theme id: its overrides/ layer, and the packs made for it, follow
+	if _active != was:
+		# Documents read once a run and kept: another theme's layer may hold other words for them.
+		AiData.clear_cache()
+	ThemeWording.follow(_active)
 	return _active
 
 

@@ -42,25 +42,10 @@ static func witnesses(store: Object, agent: int, victim: int, act_pos: Vector3, 
 		if mode == "omniscient":
 			out.append(id)
 			continue
-		if not bool(o.get("awake", true)):
+		var p := notice_pm(o, act_pos, los, mode)
+		if p <= 0:
 			continue
-		var pos: Vector3 = o.pos
-		var to := act_pos - pos
-		var dist := to.length()
-		var max_d := (SURE_RANGE if mode == "lenient" else 18.0) * float(o.get("sight", 1.0))
-		if dist > max_d and (mode != "realistic" or dist > HEAR_RANGE):
-			continue
-		var facing: Vector3 = o.get("facing", Vector3.FORWARD)
-		var flat := Vector3(to.x, 0.0, to.z).normalized() if dist > 0.01 else facing
-		var cosang := Vector3(facing.x, 0.0, facing.z).normalized().dot(flat)
-		var in_cone := cosang >= (FACING_COS if mode == "lenient" else -0.17)
-		var heard := mode == "realistic" and dist <= HEAR_RANGE
-		if not in_cone and not heard:
-			continue
-		if los.is_valid() and not bool(los.call(pos, act_pos)) and not heard:
-			continue
-		if mode == "realistic" and not heard and not (dist <= SURE_RANGE and cosang >= FACING_COS):
-			var p := clampi(980 - int(dist * 30.0), 300, 980)
+		if p < 1000:
 			if nth < 0:
 				nth = 0 if planted_one_die else deeds_this_tick(store)
 			var cur := R.Cursor.new(store.seed, id, R.PPL_WITNESS, store.tick)
@@ -95,6 +80,34 @@ static func hidden_from(store: Object, agent: int, victim: int, act_pos: Vector3
 	var clear := observers.map(func(o: Dictionary) -> Dictionary: return o.merged({"sight": 1.0}, true))
 	var saw := witnesses(store, agent, victim, act_pos, observers, los, mode)
 	return witnesses(store, agent, victim, act_pos, clear, los, mode).filter(func(id: int) -> bool: return not id in saw)
+
+
+## How likely (per mille) the observer `o` notices an act at `act_pos`: 0 when he cannot (asleep, too far, turned away,
+## a wall between), 1000 where the mode leaves nothing to chance. The one rule: `witnesses` rolls against it, and the
+## awareness eye on the HUD (Awareness) shows it.
+static func notice_pm(o: Dictionary, act_pos: Vector3, los: Callable, mode: String) -> int:
+	if mode == "omniscient":
+		return 1000
+	if not bool(o.get("awake", true)):
+		return 0
+	var pos: Vector3 = o.pos
+	var to := act_pos - pos
+	var dist := to.length()
+	var max_d := (SURE_RANGE if mode == "lenient" else 18.0) * float(o.get("sight", 1.0))
+	if dist > max_d and (mode != "realistic" or dist > HEAR_RANGE):
+		return 0
+	var facing: Vector3 = o.get("facing", Vector3.FORWARD)
+	var flat := Vector3(to.x, 0.0, to.z).normalized() if dist > 0.01 else facing
+	var cosang := Vector3(facing.x, 0.0, facing.z).normalized().dot(flat)
+	var in_cone := cosang >= (FACING_COS if mode == "lenient" else -0.17)
+	var heard := mode == "realistic" and dist <= HEAR_RANGE
+	if not in_cone and not heard:
+		return 0
+	if los.is_valid() and not bool(los.call(pos, act_pos)) and not heard:
+		return 0
+	if mode != "realistic" or heard or (dist <= SURE_RANGE and cosang >= FACING_COS):
+		return 1000
+	return clampi(980 - int(dist * 30.0), 300, 980)
 
 
 ## Cloud X B2 law: of the witnesses `ids`, those who could tell who did it while the agent wore a disguise. A fixed,

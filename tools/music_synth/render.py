@@ -45,7 +45,7 @@ def piece(name: str) -> sc.Piece:
     base, _, people = name.partition("@")
     doc = sc.load(base)
     if people:
-        doc = sc.for_people(doc, people)
+        doc = sc.for_land(doc, people) if people in sc.common("lands")["lands"] else sc.for_people(doc, people)
     return sc.build(doc, name)
 
 
@@ -147,7 +147,14 @@ def finish(p: sc.Piece, parts: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
         gain *= 10 ** (d / 20)
         if abs(d) < 0.05:
             break
-    return {n: soft(x * gain, top if n == "main" else top - 1.0) for n, x in parts.items()}
+    own = p.doc.get("layer_lufs", {})                                  # a layer may have a loudness of its own (a voice over any people's hands)
+    out = {}
+    for n, x in parts.items():
+        y, over = x * gain, top if n == "main" else top - 1.0
+        for _ in range(4 if n in own else 0):
+            y = y * 10 ** ((own[n] - k.lufs(soft(y, over))) / 20)
+        out[n] = soft(y, over)
+    return out
 
 
 def sound(name: str) -> tuple[sc.Piece, dict[str, np.ndarray]]:
@@ -198,6 +205,10 @@ def rows(p: sc.Piece, parts: dict[str, np.ndarray]) -> list[dict]:
             row["score"] = {"id": p.id, "mode": f"{d['tonic']} {d['mode']}", "meter": d["meter"], "beats_a_bar": int(p.bar / p.beat), "lufs": d.get("lufs", -23.0),
                             "bars_ms": [round((b + LEAD) * 1000) for b in p.bars], "exits": p.exits,
                             "marks": [[s, a, z] for s, a, z in p.sections], "layers": [n for n in parts if n != "main"]}
+            sung = [n for n in p.notes if p.players[n.player]["instrument"].startswith("singer")]
+            if sung:                                                   # when each sung line begins and ends: words can be shown with it
+                one_ = sorted({n.phrase for n in sung})
+                row["score"]["lines_ms"] = [[round((min(n.t for n in sung if n.phrase == q) + LEAD) * 1000), round((max(n.t + n.s for n in sung if n.phrase == q) + LEAD) * 1000)] for q in one_]
             if "loop" in d:                                            # from the end of one section back to the start of another
                 a, z, e = d["loop"]
                 row["score"]["loop"] = {"from": p.marks[a], "to": next(q for s, _, q in reversed(p.sections) if s == z), "end": p.marks[e]}
@@ -213,7 +224,7 @@ def make(name: str) -> tuple[str, list[dict], str]:
     lines = rows(p, parts)
     for row, (layer, x) in zip(lines, parts.items()):
         mono = bool(p.doc.get("mono", False))
-        size = encode(x, OUT / (row["name"] + ".ogg"), mono, q["rate"], q["quality_mono"] if mono else q["quality"], layer == "main")
+        size = encode(x, OUT / (row["name"] + ".ogg"), mono, q["rate"], q["quality_mono"] if mono else q["quality"])
         told.append(f"{row['name']}: {row['seconds']} s, {k.lufs(x):.1f} LUFS, peak {k.peak_db(x):.1f} dB, {size // 1024} KiB")
     return name, lines, "\n".join(told)
 

@@ -4,6 +4,7 @@
     bowed      the stick and slip of a string as a saw whose teeth are uneven, bow noise at each slip, a body of many modes
     wind       flute (few partials, breath round them), shawm (narrow pulse, two formants), horn (brighter as it is louder)
     organ      ranks of pipes with their chiff
+    singer     one voice, syllables without words, by people (tools/audio_synth/voices.py)
     choir      many voices, each a little out, through the mouth's formants
     drum       a round skin's modes, falling a little in pitch, and the hand's or stick's knock
     bell       hum, prime, tierce, quint, nominal, each a pair that beats
@@ -417,7 +418,36 @@ def bell(notes: list, total: int, sp: dict, rng: np.random.Generator) -> np.ndar
     return out
 
 
-KINDS = {"plucked": plucked, "bowed": bowed, "flute": flute, "shawm": shawm, "horn": horn, "organ": organ, "choir": choir, "drum": drum, "bell": bell}
+def singer(notes: list, total: int, sp: dict, rng: np.random.Generator) -> np.ndarray:
+    """One person who sings without words: the throat of tools/audio_synth/voices.py on this line's pitch. Every note that is
+    not bound to the one before has a syllable of its people's sounds; a bound one keeps its vowel."""
+    import voices as vo
+    people = vo.data()["peoples"][sp.get("people", "hearthfolk")]
+    vowels = {v: w for v, w in people["vowels"].items() if v != "x"}
+    soft = {c: w for c, w in people["onsets"].items() if c.split(".")[0] in ("m", "n", "l", "r", "w", "j", "v", "b", "d", "g", "h", "rr", "")} | {"l": 2, "n": 1}
+    out = np.zeros(total)
+    for line in lanes(notes):
+        f, amp, _ = curves(line, total, sp, rng)
+        m = vo.Mouth()
+        mouth = (500.0, 1500.0, 2500.0)
+        for i, n in enumerate(line):
+            end = line[i + 1].t if i + 1 < len(line) else n.t + n.s
+            if not n.slur or i == 0:
+                name = vo.draw(rng, vowels)
+                mouth = vo.VOWEL[vo.LONG.get(name, name)]
+                m.t = max(n.t - 0.035, m.points[-1][0] + 0.004 if m.points else 0.0)
+                on = vo.draw(rng, soft)
+                if on:
+                    vo.consonant(m, on.split(".")[-1], mouth, False, rng)
+            m.t = max(m.t, n.t)
+            m.put(mouth, 0.95, 0.0, max(0.05, min(end - 0.04, n.t + n.s + 0.3) - m.t), 0.03)
+        m.t = total / SR
+        y = vo.speak(m, 0.0, sp["tract"] * people["tract"], 6.0 + sp.get("dull", 1.0), 0.6 * people["breath"] + 0.03, 0.5 * people["rough"], 0.0, lambda u: 0.0 * u + 1.0, rng, (f, amp))
+        out[: y.size] += y[:total]
+    return out
+
+
+KINDS = {"singer": singer, "plucked": plucked, "bowed": bowed, "flute": flute, "shawm": shawm, "horn": horn, "organ": organ, "choir": choir, "drum": drum, "bell": bell}
 
 
 def play(notes: list, total: int, sp: dict, rng: np.random.Generator, wood: np.random.Generator) -> np.ndarray:
