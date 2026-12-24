@@ -31,7 +31,7 @@ func _worlds() -> Array:
 			for sd in [1, 2, 3, 4, 5, 6]:
 				all.append([pr, sd])
 		return all
-	return [["old_empire", 6, "threat,feud,missing_person,debt,caravan_missing"], ["old_empire", 5, "feud, one house"], ["old_empire", 6, "wolves, the den"]]
+	return [["old_empire", 6, "threat,feud,missing_person,caravan_missing"], ["frontier_colonies", 4, "debt"], ["old_empire", 5, "feud, one house"], ["old_empire", 6, "wolves, the den"]]
 
 
 func _open_here(kind: String) -> Dictionary:

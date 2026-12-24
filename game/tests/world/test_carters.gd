@@ -1,6 +1,6 @@
 extends SceneTree
 ## QA AUDIT_PLAYTEST_2, fifth round: with the country closed the board's first errand could not be done ("Bread for
-## Fenarfell"). In the walked valley, New Journey, old_empire seed 13 (a town elsewhere wants grain):
+## Fenarfell"). In the walked valley, New Journey, old_empire seed 13; a town our carts go to wants grain (its granary burned, setup):
 ##   CA1  the board posts only what can be done from here; planted: a feud in another town is not posted, and is with the roads open
 ##   CA2  whoever hands work out in talk hands out that one as well (hook_quest)
 ##   CA3  taken by the board's card; by the key at the granary "Send your grain to ... with the carters": it is on a real cart, and not there yet
@@ -46,6 +46,30 @@ func _frames(n: int) -> void:
 		await process_frame
 
 
+## Setup: a town the carts of ours go to loses its granary to a fire that is not his (which world has a hungry neighbour in its
+## first week moves with every change to history; seed 13 had one, and has none since the carts of next5).
+func _hunger(v: LivingValley, bd: ValleyQuestBoard) -> void:
+	var home := v.session.active_settlement_id
+	var towns: Array = []
+	for c: Dictionary in v.session.chronicle.call(&"view").call(&"get_active_caravans"):
+		for k: String in ["origin", "destination"]:
+			var sid := int(c.get(k, 0))
+			if sid != 0 and sid != home and not towns.has(sid) and int(c.get("origin", 0)) in [home, sid] and int(c.get("destination", 0)) in [home, sid]:
+				towns.append(sid)
+	print("  towns our carts go to: ", towns)
+	for sid: int in towns:
+		if not bd.far_wants().is_empty():
+			return
+		var res := v.session.perform_deed(v.local_slot, "burn_granary", {"settlement_id": sid, "advance_days": 0, "pct": 95})
+		for d in 4:
+			v.living_clock.advance_minutes(1440)
+			v.living_clock.flush_jobs()
+			await _frames(2)
+			if not bd.far_wants().is_empty():
+				break
+		print("  burned in %d: %s %s, wants %s" % [sid, res.get("ok"), res.get("error", res.get("reason", "")), bd.far_wants()])
+
+
 func _run() -> void:
 	var j := await LJ.begin(self, "carters", "old_empire", 13)
 	if not bool(j.ok):
@@ -56,6 +80,7 @@ func _run() -> void:
 	var slot := v.local_slot
 	var bd: ValleyQuestBoard = v.session.quest_board
 	var pr: ValleyDeedsPresenter = v.deeds_presenter
+	await _hunger(v, bd)
 	var titles := func() -> Array: return bd.notices(slot).filter(func(n: Dictionary) -> bool: return not bool(n["local"])).map(func(n: Dictionary) -> String: return String(n["title"]))
 	var shut := bd.roads_shut
 	var now: Array = titles.call()
@@ -114,7 +139,7 @@ func _run() -> void:
 	await _frames(10)
 	carts = GrainCarts.of(v.session)
 	bd = v.session.quest_board
-	_ok("CA5", JSON.stringify(carts.save_shared_dict()) == was and carts.loads.size() == 1 and fact.contains("Galoford"), "saved and loaded on the way; the cart's own card names the load", [fact, carts.loads])
+	_ok("CA5", JSON.stringify(carts.save_shared_dict()) == was and carts.loads.size() == 1 and fact.contains(String(wants[0]["name"])), "saved and loaded on the way; the cart's own card names the load", [fact, carts.loads])
 
 	# the ambush, with him by: made to come now; the two are real fighters
 	l = carts.loads[0]
