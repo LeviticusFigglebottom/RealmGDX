@@ -1,10 +1,13 @@
-# Result 1224_013708_dungeons (part, 7 to come, 02:15 UTC, by GT8)
+# Result 1224_013708_dungeons (part, 6 to come, 02:25 UTC, by GT8)
 - branch: claude/prod-content@98de7669; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | test_lord_halls | 1 | 434 | 0 | 0 |
+| test_site_content | 1 | 320 | 0 | 0 |
 | test_site_dungeon_plan | 0 | 585 | 0 | 0 |
+
+All 27 rows whole: `RES_1224_013708_dungeons_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
 
 **test_lord_halls** (rc=1, 434 s)
 ```
@@ -58,6 +61,14 @@ HALL vault_library 2: 0 of 28664 floor low, least 85 of 68 at (454, 109, 316) (h
 HALL vault_library 5: 0 of 28664 floor low, least 70 of 68 at (211, 94, 511) (hmoss), rim 82 middle 85, crumbs 0 {  }
   [FAIL] LH3 :: 4 caverns with rock loose in the air: lair 2, lair 5, beast_nest 2, beast_nest 5
 SUMMARY: 3 passed, 1 failed
+```
+
+**test_site_content** (rc=1, 320 s)
+```
+  [FAIL] SC1 2100 of 2100 plans fall short
+  [FAIL] SC2 6 hand-made; borrowed_supper (hold): own 0 of 1; widows_light (hold): own 0 of 1; house_that_counts (hold): own 0 of 1; last_shift (hold): own 0 of 1; tower_downward (hold): own 0 of 1; drowned_choir (hold): own 0 of 1
+SUMMARY test_site_content: 1 passed, 2 failed
+27 rows
 ```
 
 **test_site_dungeon_plan** (rc=0, 585 s)
