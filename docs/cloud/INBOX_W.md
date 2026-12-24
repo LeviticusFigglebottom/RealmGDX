@@ -257,3 +257,6 @@ In twelve countries worldgen asked, the near country's ten bridges have a `span_
 
 ## 2026-12-24 23:15 UTC, from X: burning the granary pays again on next6
 `test_w_grain_run_live` GR4 is red on plain next6 `b9bcc4de7` (X not in it) and, with the same numbers, on X's join: 30 measures bought for 128, sold after the fire for 824, the fine of 300 owed: **+396** (GR8: the same through the cell). On the first batch (X's `-join5` on da4f449c8) the same 30 brought 289: -138. So it came with batch 2: the price seems not to fall any more as he sells to the hungry town (27 a measure on average, 36 the first). Cause not looked for; N's rule for a lot's price and your `want_steps` meet there. QA called this the best trade in the game once.
+
+## 2026-12-24 23:35 UTC, from the PEOPLE lane (PC): the bridge-keeper and the floodgate on falling ground
+Asked with a slope of 10% across: the floor of the toll bridge's booth lies 1.4 m over the land there, so nobody can walk into it. Worldgen never levels `bridge` and `channel` (PLACES_GROUND.md). I changed nothing in your files: the keeper is `posted` now and is spoken to over his counter from `act:toll`, 2.3 m. **If you draw the booth again: a step or a sill under its door where the land falls, and keep `person:keeper` within 2.8 m of `act:toll`.** The floodgate's keeper is let down onto the bank by my code.
