@@ -5,6 +5,7 @@ extends SceneTree
 ##   PW2  from its spot to each thing an act is done at, and back to the spot
 ##   PW3  by the hooks `way` in to `inside`, up its stairs, and out again the same way
 ##   PW4  a man is not held by what is round it: from 3 m off its left side, he gets to its right side going round behind it
+##   PW6  where the land falls away under it, to the front and to the side: from below, up to its spot and to each act's thing
 ##   PW5  planted: a wall across the way in is told
 ## Run: godot --headless --fixed-fps 60 --path game --script res://tests/wild/test_place_bodies_walk.gd [-- kinds=windmill lane=w say=1]
 
@@ -54,6 +55,8 @@ func _run() -> void:
 			continue
 		for i in 2:
 			await _one(kind, 11 + i * 101)
+			if i == 0 and String(PoiBody.row(kind).get("lay", "level")) == "level":
+				await _hang(kind)
 	await _plant()
 	print("test_place_bodies_walk: %d/%d passed" % [checks - fails, checks])
 	quit(1 if fails > 0 else 0)
@@ -157,6 +160,40 @@ func _one(kind: String, seed_v: int) -> void:
 	for q: Vector2 in [Vector2(-half.x - 1.5, -half.y - 1.5), Vector2(half.x + 1.5, -half.y - 1.5), Vector2(half.x + 1.5, 0.0)]:
 		round_ok = round_ok and await _go(Vector3(q.x, 0, q.y)) <= 0.6
 	_gate("PW4 " + tag, round_ok, "round behind it", str(A.global_position.snappedf(0.1)))
+	(u["node"] as Node).queue_free()
+	await physics_frame
+
+
+## Land that falls 9 in 100 to the front and 5 to the side.
+static func _land(x: float, z: float) -> float:
+	return -0.09 * z - 0.05 * x
+
+
+func _hang(kind: String) -> void:
+	var half := PoiBody.half_of(kind)
+	var hs := PackedFloat32Array()
+	for j in 5:
+		for i in 5:
+			hs.append(_land((float(i) * 0.5 - 1.0) * half.x, (float(j) * 0.5 - 1.0) * half.y))
+	var y := PoiBody.floor_of(hs)
+	var u: Dictionary = await _stand(kind, 11, {"relief": PoiBody.relief(kind, Vector2.ZERO, 0.0, y, _land)})
+	(u["node"] as Node3D).position.y = y + PoiBodyStand.LIFT_M
+	var n := Vector3(0.05, 1.0, 0.09).normalized()
+	var was := ground.global_transform
+	ground.global_transform = Transform3D(Basis(Vector3(1.0, -0.05, 0.0).normalized(), n, Vector3(1.0, -0.05, 0.0).normalized().cross(n)), Vector3.ZERO)
+	var sp := PoiBody.spot_of(kind)
+	var bad: Array[String] = []
+	var from := Vector3(sp.x, _land(sp.x, half.y + 6.0) + 0.2, half.y + 6.0)
+	await _put(from)
+	if await _go(Vector3(sp.x, 0, sp.y)) > 0.4:
+		bad.append("its spot, stopped at %s" % A.global_position.snappedf(0.1))
+	for h: Dictionary in _hooks(u["made"], "act"):
+		await _put(from)
+		await _go(Vector3(sp.x, 0, sp.y))
+		if await _go(h["pos"]) > PoiBodyStand.ACT_M - 0.5:
+			bad.append("%s, stopped at %s" % [h["kind"], A.global_position.snappedf(0.1)])
+	_gate("PW6 " + kind, bad.is_empty(), "up to it where the land falls away", ", ".join(bad))
+	ground.global_transform = was
 	(u["node"] as Node).queue_free()
 	await physics_frame
 

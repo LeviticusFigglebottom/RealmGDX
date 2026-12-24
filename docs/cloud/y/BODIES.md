@@ -34,7 +34,7 @@ Lanes: `y sk w ct dg db u`, `cr` (creatures). Nobody edits another lane's file, 
 `kind seed biome culture state wear marks facts band extras ground water back_m way relief cause era`
 - `state`: intact, occupied, abandoned, ruined. `wear`: 0 new to 1 old, by the seed.
 - `marks`: `tended laid looted cleared` (true while they last) and `did`. `PoiBody.did(spec, "help")`: that choice of its card was taken here in the last eight days. **Draw it:** more sacks, an open chest, a filled grave. When a mark changes, the body is grown again and exchanged.
-- `facts`: `war famine prosperity`. `PoiBody.land_at(spec, x, z)`: the land over or under the floor there. `PoiBody.steps(c, spec, from, to, wide)`: steps where the ground falls away.
+- `facts`: `war famine prosperity`. `PoiBody.land_at(spec, x, z)`: the land over or under the floor there. `PoiBody.steps(c, spec, from, to, wide)`: steps where the ground falls away. **Round every `level` body an earth bank goes down to the land by itself**, on all sides, over whatever you left empty; draw steps only where you want stone.
 - `water` (its height over the floor), `back_m`, `way`: worldgen's, once its branch is joined; until then NAN, 0, empty.
 
 ## Hooks: `c.hook(name, pos, yaw)`
