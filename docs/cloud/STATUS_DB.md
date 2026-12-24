@@ -12,6 +12,16 @@
 
 **Next, by the owner's order (12:35 ET): bodies for the 15 kinds.** Found: **25 entrance pieces of site dungeons exist and are tested (adit, cave, crypt house, temple steps, tower, vent, hive, ice arch ...), and none is ever built in the world**: `RegionSites.entrance_piece` gives every mouth Belorgard's barrow arch, because `settlement_rules.json entrances.by_poi` is empty. The first step is to stand them at their mouths, on branch `claude/cloud-db-bodies`; sinkhole, buried city, ziggurat, geode, ossuary, altar and blight heart need pieces of their own.
 
+**18:50 UTC, the mouths: `claude/cloud-db-bodies` a2a1eda9c (on `-hands`), in work, not READY.** `docs/cloud/db/MOUTHS.md`.
+- What stands outside is what lies below: 25 entrance pieces stand at their mouths in the stone and moss of their land, the land cut away under each stair; the key is offered at the mouth and at the stair's foot. Seen in the country on llvmpipe (`docs/cloud/db/frames/mouths_seed1.jpg`, NOT GPU-verified): known from 80 m.
+- Twelve mouths a default world, where there were **three**; all 15 kinds of DB's list carry `dungeon_entry` now and lead below. geode_grotto and blight_heart borrow a kind until the PC's two are there.
+- What has become of a place is seen at its mouth (nine states: lanterns, crates, stakes, a band's tent).
+- Proved: `test_db_mouths` 13/13 (48 ways in on the voxels and the pads, outside = inside), `test_db_mouths_walk` 50 of 50 walks by the hero's own body, `test_db_kinds` 52/52, region_sites green. `test_region_entrances` took him in and out by the key at all twelve mouths; its last red (the mouth on the cut's edge) is mended and runs again.
+- In work beside it: nine pieces of their own (sinkhole, buried street, ziggurat, geode, bone chapel, black tower, ring of stones, blight's crater, lava tube) on `claude/cloud-db-pieces`.
+- Red and not DB's: `test_dungeon_roster` R2, `site_kinds.json` names three biomes the registry lacks (cactus_scrub, laurel_forest, olive_terraces).
+
+**`-hands` on GT8 so far:** by hand pure 22/22, borrowed_supper 22/22, drowned_choir 22/22. Here: s12 24/24, delve_e2e 26/26, bosses_e2e 12/12 (Z's 8/12 on next6 is not on this tree), 106 of 106 data gates. T1 of `test_site_puzzles` is over its 90 s on a box with four runs; to be timed alone.
+
 ## EARLIER TODAY (01:50 UTC)
 | Branch | What | State |
 |---|---|---|
