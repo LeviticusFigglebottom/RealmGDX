@@ -22,7 +22,7 @@
     "scenes/valley/tests/test_valley_interact_pick.gd": "Not run yet since it was found in no list (23 December 2026, cloud T): goes into the full list when it has been green once.",
     "scenes/valley/tests/test_valley_m7_craft_property_faction_e2e.gd": "Not run yet since it was found in no list (23 December 2026, cloud T): goes into the full list when it has been green once.",
     "scenes/valley/tests/test_valley_m8_m11_world_depth_e2e.gd": "Not run yet since it was found in no list (23 December 2026, cloud T): goes into the full list when it has been green once.",
-    "tests/grand_audit/test_grand_full_game_e2e.gd": "Not run yet since it was found in no list (23 December 2026, cloud T): goes into the full list when it has been green once.",
+    "tests/grand_audit/test_grand_full_game_e2e.gd": "Red on 24 December 2026, 40 of 44, and no player's fault in it: G02 and G23 want Steampunk on New Journey (taken off, it has no world), G29 and G30 the old waystone hub and calendar strip. An audit of December's middle: cloud T settles it or retires it.",
     "tests/laws/test_stop_and_ask.gd": "Not run yet since it came with next6 2f63e23b in no list (24 December 2026, cloud T): goes into the full list when it has been green once.",
     "tests/prod_perf/test_muted_music.gd": "Not run yet since it came with the trunk 5db69a54 in no list (23 December 2026, cloud T): goes into the full list when it has been green once.",
     "tests/rumours/test_known_land_journey.gd": "Not run yet since it came with next6 2f63e23b in no list (24 December 2026, cloud T): goes into the full list when it has been green once.",
