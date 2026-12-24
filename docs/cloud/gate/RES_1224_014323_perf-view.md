@@ -25,3 +25,6 @@ FAIL V3 he looks where it will be: for 120 frames it does not come (settlement_h
 FAIL V3 he looks elsewhere, and it is there
 ARRIVAL VIEW: FAIL (2) (10 checks)
 ```
+
+## Notes
+- test_arrival_view: the same two V3 rows red twice, so it is no matter of load. What stood up in his picture was settlement_hamlet_2_g-2_1 (346 m off), not entrance_site_2, the place the test took away. Both rows also ask for an empty list of such places, so the second may be red only by the first's entry; the lines do not say whether entrance_site_2 itself came. The suite is new on this branch: no base to compare with.
