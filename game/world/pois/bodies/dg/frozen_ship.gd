@@ -16,6 +16,7 @@ const ABOARD := -0.48        # where along her the drift reaches the rail (-1 st
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
+	D.stir(c, spec)
 	var gone := D.wear(c, spec)
 	var e := D.dress(c, spec)
 	D.role(c, "ice", ["glacierice"], false, ICE_OF)
@@ -213,7 +214,7 @@ static func _rower(o: D.Frame, spec: Dictionary, p: Vector3, side: float, q: int
 static func _mast(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, f: D.Frame, l: D.Lines, _way: float, gone: float) -> void:
 	var o := D.Frame.new(e, f.at, f.b)
 	var foot := Vector3(0.0, 0.2, 1.0)
-	var stands := gone < 0.7 or c.r01() < 0.3
+	var stands := c.r01() < (0.72 if gone < 0.7 else 0.3)
 	var hv := c.rrange(6.4, 7.8) if stands else c.rrange(2.6, 3.4)
 	f.bar("timber", foot, foot + Vector3(0.0, 2.8, 0.0), 0.34)
 	o.bar("timber", foot, foot + Vector3(0.0, hv, 0.0), 0.3)

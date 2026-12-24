@@ -23,6 +23,18 @@ static func put(c: PoiCanvas, name: String, x: float, z: float, rot := 0, p := {
 	s.draw(name, c, x, z, rot, p)
 
 
+## The seed well stirred, first thing a body does: neighbouring seeds draw nearly the same numbers from the canvas.
+static func stir(c: PoiCanvas, spec: Dictionary) -> void:
+	c.seed_v = seed_of(spec)
+
+
+static func seed_of(spec: Dictionary) -> int:
+	var x := int(spec["seed"]) & 0xFFFFFFFF
+	x = ((x ^ (x >> 16)) * 0x45D9F3B) & 0xFFFFFFFF
+	x = ((x ^ (x >> 16)) * 0x45D9F3B) & 0xFFFFFFFF
+	return ((x ^ (x >> 16)) & 0xFFFFF) + 7
+
+
 ## Somebody is here now.
 static func alive(c: PoiCanvas) -> bool:
 	return c.state == "occupied"
@@ -642,6 +654,7 @@ static func crag(c: PoiCanvas, x0: float, z0: float, x1: float, z1: float, top: 
 		for i in range(i0, i1 + 1):
 			var hv: float = top.call((float(i - c.cx) + 0.5) * S, (float(k - c.cz) + 0.5) * S)
 			tops[(i - i0 + 1) + (k - k0 + 1) * w] = clampi(int(roundf(hv * INV)), 0, c.sy - c.gy - 4)
+	_no_pits(tops, w, k1 - k0 + 3)
 	var ids_r := c.ids(rock)
 	var ids_t := c.ids(turf)
 	var ids_p := c.ids("path")
@@ -669,8 +682,41 @@ static func crag(c: PoiCanvas, x0: float, z0: float, x1: float, z1: float, top: 
 				if trod.is_valid() and bool(trod.call(p.x, p.z)):
 					v.set_voxel(i, y0 + n - 1, k, ids_p[int(c.h(i / 2, k / 2, 3) * float(ids_p.size())) % ids_p.size()])
 				else:
-					v.set_voxel(i, y0 + n - 1, k, ids_t[int(VoxelVolume.value_noise(float(i) / 5.0, float(k) / 5.0, c.seed_v) * float(ids_t.size())) % ids_t.size()])
+					v.set_voxel(i, y0 + n - 1, k, ids_t[int(VoxelVolume.value_noise(float(i) / 12.0, float(k) / 12.0, c.seed_v) * float(ids_t.size())) % ids_t.size()])
 			c.raise(i, k, y0 + n)
+
+
+## A rock keeps no hole deeper than a man steps out of (a foot): every hollow is filled to its lowest rim less
+## that. Heights on a grid `w` broad; looked at by the quarter metre.
+static func _no_pits(tops: PackedInt32Array, w: int, d: int) -> void:
+	var nx := w / 2
+	var nz := d / 2
+	var fill := PackedInt32Array()
+	fill.resize(nx * nz)
+	for q in nz:
+		for p in nx:
+			fill[p + q * nx] = tops[p * 2 + q * 2 * w] if p == 0 or q == 0 or p == nx - 1 or q == nz - 1 else 100000
+	for turn in 12:
+		var moved := false
+		var back := (turn & 1) == 1
+		for a in range(nz - 2, 0, -1) if back else range(1, nz - 1):
+			for b in range(nx - 2, 0, -1) if back else range(1, nx - 1):
+				var at: int = b + a * nx
+				var own := tops[int(b) * 2 + int(a) * 2 * w]
+				var was := fill[at]
+				if was == own:
+					continue
+				var to := maxi(own, mini(mini(fill[at - 1], fill[at + 1]), mini(fill[at - nx], fill[at + nx])))
+				if to < was:
+					fill[at] = to
+					moved = true
+		if not moved:
+			break
+	for q2 in nz * 2:
+		for p2 in nx * 2:
+			var f := fill[p2 / 2 + (q2 / 2) * nx]
+			if f < 100000 and tops[p2 + q2 * w] < f - 3:
+				tops[p2 + q2 * w] = f - 3
 
 
 ## How far (x, z) lies from a way through points (metres; y their height): [distance, the way's height there].

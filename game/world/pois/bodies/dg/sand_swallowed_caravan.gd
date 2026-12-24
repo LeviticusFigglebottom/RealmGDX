@@ -19,6 +19,7 @@ static func bury(spec: Dictionary) -> float:
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
+	D.stir(c, spec)
 	var gone := D.wear(c, spec)
 	var deep := bury(spec)
 	var e := D.dress(c, spec)
@@ -30,6 +31,23 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var lead := D.Frame.new(c, Vector3(-side * 3.1, -sink, -0.6), Basis(Vector3.BACK, side * c.rrange(0.05, 0.13)) * Basis(Vector3.RIGHT, 0.0))
 	_wagon(lead, e, 5.2, 2.2, true, gone)
 	c.take(-side * 2.9, -0.4, 1.6, 3.0)
+	match c.rint(0, 2):
+		1:
+			_in_file(c, e, side, sink, gone)
+		2:
+			_in_ring(c, e, side, sink, gone)
+		_:
+			_scattered(c, e, spec, side, sink, gone)
+	_chests(c, e, spec, lead, side, deep)
+	_beasts(c, e, side, sink)
+	_folk(c, e, spec, side, deep)
+	_board(c, spec, side)
+	_dunes(c, e, spec, side, deep)
+	D.settle(c, e, gone, {}, false)
+
+
+## Let go where it was: one or two on their sides, and one gone in nose first, on end.
+static func _scattered(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, side: float, sink: float, gone: float) -> void:
 	# One on its side, wherever it was let go; some caravans had one more, some one less.
 	var strewn := c.rint(0, 2)
 	for q in strewn:
@@ -45,12 +63,38 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	_pole(e, nose)
 	D.sway(spec, "rag", tip, Vector3.UP, Vector2(1.9, 1.0), 0.4, 1.4, 0.45, 0.5, func(pc: PoiCanvas) -> void:
 		D.rag(pc, "cloth", Vector3.ZERO, Vector3(1.6, -0.1, 0.1), 0.95, 0.5))
-	_chests(c, e, spec, lead, side, deep)
-	_beasts(c, e, side, sink)
-	_folk(c, e, spec, side, deep)
-	_board(c, spec, side)
-	_dunes(c, e, spec, side, deep)
-	D.settle(c, e, gone, {}, false)
+
+
+## They kept their file to the end: each wagon deeper than the one before it, the last only its hoops.
+static func _in_file(c: PoiCanvas, e: PoiCanvas, side: float, sink: float, gone: float) -> void:
+	var x := side * c.rrange(1.6, 3.4)
+	var z := c.rrange(-3.6, -2.4)
+	for q in c.rint(2, 3):
+		var f := D.Frame.new(c, Vector3(x, -sink * 0.6 - 0.55 * float(q), z), Basis(Vector3.BACK, side * c.rrange(-0.14, 0.14)))
+		_wagon(f, e, 3.6, 2.0, true, gone)
+		c.take(x, z, 1.7, 2.2)
+		x += side * c.rrange(0.6, 1.5)
+		z -= 3.4
+	# A lance with the caravan's colours, planted by the first.
+	var p := Vector3(side * 5.2, 0.0, 1.4)
+	D.Frame.new(e, p).bar("timber", Vector3(0.0, -0.5, 0.0), Vector3(side * 0.35, 6.0, 0.0), 0.16)
+
+
+## They drew the wagons in a ring against the storm, poles inward, and it came from above.
+static func _in_ring(c: PoiCanvas, e: PoiCanvas, side: float, sink: float, gone: float) -> void:
+	for q in 3:
+		var at: Vector3 = [Vector3(side * 4.6, 0.0, -1.2), Vector3(side * 2.2, 0.0, -6.0), Vector3(-side * 2.8, 0.0, -6.6)][q]
+		var across := q > 0
+		var f := D.Frame.new(c, Vector3(at.x, -sink * c.rrange(0.6, 1.2), at.z), Basis(Vector3.UP, PI * 0.5 if across else PI) * Basis(Vector3.BACK, c.rrange(-0.16, 0.16)))
+		_wagon(f, e, 3.7, 2.0, q != 1, gone)
+		c.take(at.x, at.z, 2.4 if across else 1.6, 1.6 if across else 2.4)
+	# In the middle the master's pavilion: its pole, and what the wind left on it.
+	var m := Vector3(side * 0.8, 0.0, -3.4)
+	var o := D.Frame.new(e, m)
+	o.bar("timber", Vector3(0.0, -0.4, 0.0), Vector3(0.1, 4.4, 0.0), 0.2)
+	for s: Vector2 in [Vector2(-1.9, -1.0), Vector2(1.7, -1.3), Vector2(0.3, 1.9)]:
+		D.rag(e, "cloth", m + Vector3(0.1, 4.2, 0.0), m + Vector3(s.x, 1.1, s.y), 0.9, 0.6)
+		D.rope(e, m + Vector3(0.1, 4.2, 0.0), m + Vector3(s.x * 1.4, 0.0, s.y * 1.4), 0.1)
 
 
 ## Its pole, that stands up like a gallows.
@@ -90,7 +134,10 @@ static func _dunes(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, side: float, de
 	# From the crest one sees who else is coming: a trodden line up it.
 	var vz := 6.6
 	var vx := side * 6.6
-	c.hook("act:view", Vector3(side * 5.0, 0.0, vz), side * PI * 0.5)
+	var foot := 5.2
+	while foot > 2.4 and (c.ground_m(side * foot, vz) > c.gy or c.ground_m(side * (foot + 0.4), vz) > c.gy + 1):
+		foot -= 0.2
+	c.hook("act:view", Vector3(side * foot, 0.0, vz), side * PI * 0.5)
 	for q in 6:
 		var px := vx - side * 0.8 + side * 0.32 * float(q)
 		D.box(e, "stain", px - 0.1, float(c.ground_m(px, vz) - c.gy) * D.S - 0.25, vz - 0.12 + 0.24 * float(q % 2), px + 0.1, float(c.ground_m(px, vz) - c.gy) * D.S + 0.1, vz + 0.12 + 0.24 * float(q % 2))

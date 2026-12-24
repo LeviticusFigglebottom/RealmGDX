@@ -14,12 +14,13 @@ const WATER := {"edge": -4.6, "bed": 1.2, "shelf": 3.0, "level": -0.4}
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
+	D.stir(c, spec)
 	var raided := D.used(spec, "cleared") or D.used(spec, "robbed")
 	var lived := c.state in ["occupied", "intact"] and not raided
 	var gone := D.wear(c, spec)
 	var e := D.dress(c, spec)
 	var side := 1.0 if c.r01() < 0.5 else -1.0
-	var high := c.rrange(4.7, 7.2)
+	var high := c.rrange(4.7, 6.9)
 	var crest := side * c.rrange(-3.4, 4.2)
 	var broad := c.rrange(7.2, 9.8)
 	var brow := c.rrange(3.9, 5.7)
@@ -172,6 +173,7 @@ static func _crown(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, side: float, li
 	var z := -4.6
 	var y := float(c.ground_m(x, z) - c.gy) * D.S
 	var f := D.Frame.new(e, Vector3(x, y, z))
+	var how := c.rint(0, 2)
 	if c.state == "ruined" or gone > 0.8:
 		f.bar("timber", Vector3(0.0, -0.3, 0.0), Vector3(0.0, 1.2, 0.0), 0.26)
 		f.bar("timber", Vector3(0.3, 0.2, 0.6), Vector3(-1.6, 0.3, -3.4), 0.24)
@@ -191,6 +193,13 @@ static func _crown(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, side: float, li
 				n.bar("rope", Vector3(-0.45, 0.35, -0.42), Vector3(0.45, 0.35, -0.42), 0.11)
 				n.bar("rope", Vector3(-0.4, 0.7, 0.0), Vector3(0.0, 1.05, 0.0), 0.1)
 				n.bar("rope", Vector3(0.4, 0.7, 0.0), Vector3(0.0, 1.05, 0.0), 0.1))
+	if how == 1:
+		# A chapel's gable from before anybody remembers: it hides the rest.
+		for q in 3:
+			f.box("stone", Vector3(-1.7 + 0.25 * float(q), -0.6 + 1.5 * float(q), 1.0), Vector3(1.7 - 0.45 * float(q), 0.9 + 1.5 * float(q), 1.5))
+		f.box("", Vector3(-0.4, 0.3, 0.8), Vector3(0.4, 2.2, 1.7))
+	elif how == 2:
+		D.snag(e, x, y - 0.4, z + 1.2, 6.0, Vector3(-side * 1.6, 0.0, 0.4))
 	# The lantern that shows to the sea alone: from the land one sees a box on a pole.
 	var lx := x - side * c.rrange(3.6, 5.6)
 	var lz := -5.4

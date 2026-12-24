@@ -16,12 +16,12 @@ const WATER := {"edge": -6.6, "bed": 1.6, "shelf": 2.5, "level": -0.6}
 
 ## What the seed says of the mast, the same for the body and for the lantern.
 static func plan(spec: Dictionary) -> Dictionary:
-	var u := func(n: int) -> float: return VoxelVolume.hash3(int(spec["seed"]), n, 19)
+	var u := func(n: int) -> float: return VoxelVolume.hash3(D.seed_of(spec), n, 19)
 	var side := 1.0 if float(u.call(1)) < 0.5 else -1.0
 	var rock := 0.75 + 0.25 * floorf(float(u.call(2)) * 5.0)
 	return {"side": side, "rock": rock, "high": lerpf(7.6, 10.6, float(u.call(3))), "rake": lerpf(0.02, 0.07, float(u.call(4))), "x": side * lerpf(-1.4, 2.6, float(u.call(5))), "z": -3.6,
 		"hut": int(float(u.call(6)) * 2.999), "hut_z": lerpf(0.9, 4.2, float(u.call(7))), "hut_w": lerpf(3.4, 5.0, float(u.call(8))), "hut_d": lerpf(3.2, 4.4, float(u.call(9))),
-		"broad": lerpf(4.6, 10.4, float(u.call(10))), "edge": lerpf(-2.6, 0.6, float(u.call(11))), "tilt": lerpf(-0.9, 0.9, float(u.call(12)))}
+		"broad": lerpf(4.6, 10.4, float(u.call(10))), "edge": lerpf(-2.6, 0.6, float(u.call(11))), "line": int(float(u.call(13)) * 2.999), "stow": 1.0 if float(u.call(14)) < 0.6 else -1.0, "tilt": lerpf(-0.9, 0.9, float(u.call(12)))}
 
 
 static func _down(spec: Dictionary) -> bool:
@@ -38,6 +38,7 @@ static func _hang(p: Dictionary) -> Vector3:
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
+	D.stir(c, spec)
 	var gone := D.wear(c, spec)
 	var p := plan(spec)
 	var e := D.dress(c, spec)
@@ -189,7 +190,7 @@ static func _hut(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, p: Dictionary, li
 	f.box("dark", Vector3(-0.0 + side * 0.2 - 0.06, 0.0, -1.2), Vector3(side * 0.2 + 0.06, 2.2, 1.2))
 	if raided:
 		o.box("door", Vector3(dx + side * 0.9 - 0.55, 0.0, -0.4), Vector3(dx + side * 0.9 + 0.55, 0.12, 0.5))
-	c.hook("person:wrecker", f.w(Vector3(dx + side * 0.75, 0.0, -0.9)), side * PI * 0.5)
+	c.hook("person:wrecker", f.w(Vector3(dx + side * 0.9, 0.0, 0.7)), side * PI * 0.5)
 	# A half door laid over two kegs: here one pays.
 	var t := D.Frame.new(c, Vector3(x + side * 4.0, 0.0, z + 1.5))
 	t.box("timber", Vector3(-0.3, 0.0, -0.6), Vector3(0.3, 0.8, -0.2))
@@ -256,14 +257,26 @@ static func _chests(c: PoiCanvas, e: PoiCanvas, p: Dictionary, raided: bool) -> 
 ## The figureheads, set in the ground in a row beside the path, looking inland.
 static func _figures(c: PoiCanvas, e: PoiCanvas, p: Dictionary, gone: float) -> void:
 	var side: float = p["side"]
+	var line: int = p["line"]
 	var n := c.rint(3, 7)
 	for q in n:
 		# In a row, or in an arc, or straggling towards the sea, as they were brought.
 		var x := side * (2.6 + 0.9 * c.h(9, 1) + (1.15 + 0.6 * c.h(9, 2)) * float(q))
 		var z := 6.4 + 1.6 * c.h(9, 3) + float(q) * lerpf(-0.75, 0.45, c.h(9, 4))
+		var turn := 0.0
+		if line == 1:
+			# An avenue: whoever comes, comes between them.
+			x = (2.0 + 0.3 * c.h(9, 5)) * (1.0 if q % 2 == 0 else -1.0)
+			z = 10.0 - 1.15 * float(q / 2)
+			turn = -signf(x) * PI * 0.5
+		elif line == 2:
+			# On the rock about the mast, faces to the sea, as if they waited for their ships.
+			x = float(p["x"]) + (float(q) - float(n - 1) * 0.5) * 1.3
+			z = -5.6 - 0.25 * absf(float(q) - float(n - 1) * 0.5)
+			turn = PI
 		if absf(x) > c.half.x - 1.0 or not c.is_free(x, z, 0.4, 0.4):
 			continue
-		var f := D.Frame.new(c, Vector3(x, 0.0, z), Basis(Vector3.RIGHT, 0.12 + 0.05 * float(q % 3)))
+		var f := D.Frame.new(c, Vector3(x, float(c.ground_m(x, z) - c.gy) * D.S if line == 2 else 0.0, z), Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, 0.12 + 0.05 * float(q % 3)))
 		var o := D.Frame.new(e, f.at, f.b)
 		var robe: String = ["cloth", "door", "bone", "canvas", "timber", D.GILT][(q + c.seed_v) % 6]
 		f.box("timber", Vector3(-0.16, -0.5, -0.22), Vector3(0.16, 0.8, 0.1))

@@ -11,16 +11,17 @@ const D := preload("res://world/pois/bodies/dg/dg_draw_b.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
+	D.stir(c, spec)
 	var raided := D.used(spec, "cleared") or D.used(spec, "robbed")
 	var lived := c.state in ["occupied", "intact"] and not raided
 	var gone := D.wear(c, spec) if not raided else maxf(D.wear(c, spec), 0.5)
 	var side := 1.0 if c.r01() < 0.5 else -1.0
-	var high := c.rrange(4.2, 6.6)
-	var broad := c.rrange(8.0, 13.5)
+	var high := c.rrange(3.9, 6.9)
+	var broad := c.rrange(8.0, 12.5)
 	var crest := c.rrange(-0.2, 1.3)
-	var bay := c.rrange(0.6, 2.6)
+	var bay := c.rrange(0.3, 2.8)
 	var e := D.dress(c, spec)
-	var lx := side * c.rrange(3.6, 6.8)
+	var lx := side * c.rrange(3.2, 7.6)
 	var front := c.rint(0, 2)
 	# The way up: from the camp's floor along the face to the lookout.
 	var way: Array[Vector3] = [Vector3(-side * 9.4, 0.0, -3.4), Vector3(-side * 8.4, 0.6, -5.4), Vector3(-side * 1.0, high * 0.52, -7.4), Vector3(lx - side * 2.2, high * 0.9, -8.6), Vector3(lx, high, -9.6)]
@@ -40,6 +41,9 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			return maxf(hv, w.y - (w.x - 1.0) * 6.0)
 		if Vector2(x - lx, z + 10.2).length() < 2.5:
 			return high
+		# The crown slopes off from the deck on all sides that are not the face.
+		if z < -6.4 and z > -c.half.y + 1.4:
+			hv = maxf(hv, minf(high - (Vector2(x - lx, z + 10.2).length() - 2.5) * 0.9, (c.half.y - 1.4 + z) * 3.0))
 		return hv
 	var trod := func(x: float, z: float) -> bool:
 		return D.along(way, x, z).x < 0.75
@@ -67,9 +71,9 @@ static func _hollow(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, way: Array[Vec
 	var roof := D.along(way, x, -7.6).y
 	var hv := clampf(roof - 0.7, 1.9, 2.4)
 	var w := 1.5
-	for q in 34:
-		var z := -4.6 - float(q) * 0.125
-		var t := float(q) / 34.0
+	for q in 52:
+		var z := -2.4 - float(q) * 0.125
+		var t := clampf(float(q - 18) / 34.0, 0.0, 1.0)
 		var half := w * (1.0 - 0.15 * absf(sin(t * 5.0))) * (1.25 if t > 0.45 else 1.0)
 		for s in range(-int(half * 8.0), int(half * 8.0) + 1):
 			var u := absf(float(s)) / (half * 8.0)
@@ -111,15 +115,29 @@ static func _lookout(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, x: float, hig
 	for q2 in 9:
 		var xx := -1.6 + float(q2) * 0.4
 		f.bar("timber", Vector3(xx, -0.6, -1.55), Vector3(xx, c.rrange(0.95, 1.35), -1.7), 0.17)
-	for s2: Vector2 in [Vector2(-1.45, -1.35), Vector2(1.45, -1.35), Vector2(-1.45, 0.95), Vector2(1.45, 0.95)]:
+	var how := c.rint(0, 2)
+	for s2: Vector2 in [Vector2(-1.45, -1.35), Vector2(1.45, -1.35), Vector2(-1.45, 0.95), Vector2(1.45, 0.95)] if how == 0 else []:
 		f.bar("timber", Vector3(s2.x, -0.6, s2.y), Vector3(s2.x, 2.35 + (0.0 if s2.y > 0.0 else -0.45), s2.y), 0.17)
 	var r := f.sub(Vector3(0.0, 2.35, 0.0), Basis(Vector3.RIGHT, -0.19))
-	for i in 9:
+	for i in 9 if how == 0 else 0:
 		for j in 7:
 			if c.r01() > gone * 0.6:
 				r.box("leaf" if (i * 3 + j) % 4 != 0 else "deadwood", Vector3(-1.8 + 0.4 * float(i), 0.0, -1.7 + 0.42 * float(j)), Vector3(-1.4 + 0.4 * float(i), 0.14 + 0.1 * c.r01(), -1.24 + 0.42 * float(j)))
-	for z2: float in [-1.35, 0.95]:
+	for z2: float in [-1.35, 0.95] if how == 0 else []:
 		r.bar("timber", Vector3(-1.7, -0.05, z2), Vector3(1.7, -0.05, z2), 0.15)
+	if how == 1:
+		# A mast somebody dragged up here, with a basket at its head.
+		f.bar("bark", Vector3(0.0, 0.0, -0.9), Vector3(0.2, 4.4, -1.0), 0.28)
+		var nest := f.sub(Vector3(0.2, 3.4, -1.0))
+		nest.box("plank", Vector3(-0.8, 0.0, -0.8), Vector3(0.8, 0.14, 0.8))
+		for q3 in 8:
+			var a3 := TAU * float(q3) / 8.0
+			nest.bar("timber", Vector3(cos(a3) * 0.75, 0.0, sin(a3) * 0.75), Vector3(cos(a3) * 0.95, 0.9, sin(a3) * 0.95), 0.13)
+	elif how == 2:
+		# A dead tree that was there before them: three planks in its fork.
+		D.snag(e, x - side * 0.3, high - 0.4, -11.2, 5.0, Vector3(side * 0.8, 0.0, 0.0))
+		f.box("plank", Vector3(-0.9, 2.5, -1.7), Vector3(0.9, 2.64, -0.5))
+		f.bar("rope", Vector3(0.6, 2.5, -0.5), Vector3(0.7, 0.0, 0.2), 0.12)
 	# The rag: one sees it against the sky before one sees them.
 	f.bar("timber", Vector3(side * 1.45, 0.0, -1.35), Vector3(side * 1.55, 5.0, -1.4), 0.16)
 	D.role(c, "black", ["tar", "char"])
@@ -128,8 +146,8 @@ static func _lookout(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, x: float, hig
 		D.role(pc, "black", ["tar", "char"])
 		D.rag(pc, "black", Vector3.ZERO, Vector3(1.9, -0.1, 0.15), 1.3, 0.4 + gone * 0.3))
 	f.bar("bone", Vector3(side * 1.0, 1.55, -1.3), Vector3(side * 0.5, 1.75, -1.3), 0.14)
-	if lived:
-		D.lantern(c, f.w(Vector3(-side * 1.2, 2.1, 0.8)), true, 7.0, 1.0)
+	if lived and how == 0:
+		D.lantern(e, f.w(Vector3(-side * 1.2, 2.1, 0.8)), true, 7.0, 1.0)
 	c.hook("person:lookout", f.w(Vector3(0.1, 0.0, 0.2)))
 
 
@@ -196,12 +214,12 @@ static func _fire(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, side: float, liv
 ## Two to five shelters about the fire, no two alike.
 static func _shelters(c: PoiCanvas, side: float, lived: bool, raided: bool, gone: float) -> void:
 	var spots: Array[Vector3] = [Vector3(-side * 7.2, 0.6, side * 1.5), Vector3(side * 7.4, -0.8, -side * 1.5), Vector3(-side * 6.6, 5.4, side * 1.7), Vector3(side * 8.4, 5.4, -side * 1.8), Vector3(-side * 10.4, 4.2, side * 1.6)]
-	var n := c.rint(3, 4)
+	var n := c.rint(2, 4)
 	var first := c.rint(0, 1)
 	for q in n:
 		var s := spots[(q + first) % 5] if n < 5 else spots[q]
-		var x := s.x + c.rrange(-0.9, 0.9)
-		var z := s.y + c.rrange(-0.9, 0.9)
+		var x := s.x + c.rrange(-1.3, 1.3)
+		var z := s.y + c.rrange(-1.3, 1.3)
 		var f := D.Frame.new(c, Vector3(x, 0.0, z), Basis(Vector3.UP, s.z + c.rrange(-0.25, 0.25)))
 		var down := raided and q % 2 == 0 or not lived and c.r01() < gone * 0.7
 		c.take(x, z, 2.1, 2.1)

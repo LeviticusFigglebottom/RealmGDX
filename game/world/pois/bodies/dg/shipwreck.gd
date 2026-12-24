@@ -19,12 +19,13 @@ const WATER := {"edge": -1.5, "bed": 1.2, "shelf": 7.0, "level": -0.35}
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
+	D.stir(c, spec)
 	var gone := D.wear(c, spec)
 	D.role(c, "weed", ["kelp", "seagrass", "moss"])
 	D.role(c, "tarred", ["tar", "dplank"])
 	var l := D.Lines.new()
 	l.ln = c.rrange(17.0, 19.0)
-	l.beam = c.rrange(5.3, 6.1)
+	l.beam = c.rrange(5.2, 5.9)
 	l.depth = c.rrange(3.55, 3.75)
 	l.sheer = c.rrange(0.9, 1.5)
 	l.full = c.rrange(2.8, 3.8)
@@ -94,7 +95,7 @@ static func _half(c: PoiCanvas, e: PoiCanvas, f: D.Frame, l: D.Lines, u0: float,
 	var floor_holes := func(u: float, _x: float) -> bool:
 		return absf(u - tear) < 0.03 + 0.05 * VoxelVolume.hash3(int(_x * 4.0), 7, salt)
 	if is_aft:
-		D.deck(f, l, "plank", FLOOR, -0.72, u1, floor_holes)
+		D.deck(f, l, "plank", FLOOR, -0.62, u1, floor_holes)
 	var deck_gone := gone * 0.62
 	var deck_holes := func(u: float, x: float) -> bool:
 		if absf(u - tear) < 0.05 + 0.09 * VoxelVolume.hash3(int(x * 4.0) + 40, 9, salt):

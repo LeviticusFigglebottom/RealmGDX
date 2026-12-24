@@ -17,6 +17,7 @@ const WATER := {"edge": 8.4, "bed": 0.7, "shelf": 3.0, "level": -0.3}
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
+	D.stir(c, spec)
 	var gone := D.wear(c, spec)
 	var e := D.dress(c, spec)
 	var side := 1.0 if c.r01() < 0.5 else -1.0
@@ -138,7 +139,7 @@ static func _hall(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, z: float, gone: 
 		g.box("timber", Vector3(x2 - 0.12, -0.36, -w * 0.5 - 0.4), Vector3(x2 + 0.12, -0.125, w * 0.5 + 0.6))
 		for z2: float in [-w * 0.5, -0.6, w * 0.5]:
 			g.box("timber", Vector3(x2 - 0.14, FOOT - DECK, z2 - 0.14), Vector3(x2 + 0.14, -0.125, z2 + 0.14))
-	var hv := 2.25 + 0.25 * float(c.rint(0, 5))                # a hall is as high as its village was
+	var hv := 2.25 + 0.25 * float(c.rint(0, 8))                # a hall is as high as its village was
 	D.wall(f, Vector3(-w * 0.5, 0.0, -d * 0.5), Vector3(w * 0.5, 0.0, -d * 0.5), hv, [[4.6, 5.5, 1.0, 1.8]], gone * 0.35)
 	D.wall(f, Vector3(-w * 0.5, 0.0, d * 0.5), Vector3(w * 0.5, 0.0, d * 0.5), hv, [[4.6, 5.5, 1.0, 1.8]], gone * 0.35)
 	D.wall(f, Vector3(w * 0.5, 0.0, -d * 0.5), Vector3(w * 0.5, 0.0, d * 0.5), hv, [[d * 0.5 - 0.75, d * 0.5 + 0.75, 0.0, 2.1]], gone * 0.2)

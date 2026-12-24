@@ -19,15 +19,17 @@ const WATER := {"edge": 9.7, "bed": 1.25, "shelf": 4.0, "level": -0.35}
 
 ## What the seed says of the tower, the same for the body and for its bell.
 static func plan(spec: Dictionary) -> Dictionary:
-	var u := func(n: int) -> float: return VoxelVolume.hash3(int(spec["seed"]), n, 13)
+	var u := func(n: int) -> float: return VoxelVolume.hash3(D.seed_of(spec), n, 13)
 	var side := 1.0 if float(u.call(1)) < 0.5 else -1.0
 	var flights := 3
 	var a := floorf(float(u.call(4)) * 4.0) * PI * 0.5       # it leans one way, not two
-	return {"side": side, "x": side * lerpf(6.6, 7.8, float(u.call(5))), "z": lerpf(-1.6, 0.8, float(u.call(6))), "flights": flights, "chamber": lerpf(3.2, 4.6, float(u.call(3))),
+	return {"side": side, "x": side * lerpf(6.4, 9.0, float(u.call(5))), "z": lerpf(-5.0, 0.8, float(u.call(6))),
+		"loft": Vector2(-side * lerpf(0.0, 5.0, float(u.call(8))), lerpf(-2.6, 1.8, float(u.call(9)))), "crown": int(float(u.call(10)) * 2.999), "church": int(float(u.call(11)) * 2.999), "flights": flights, "chamber": lerpf(3.2, 4.6, float(u.call(3))),
 		"turn": Basis(Vector3(cos(a), 0.0, sin(a)), deg_to_rad(lerpf(2.0, 4.0, float(u.call(7))))), "top": 2.0 + BOARDS + RISE * float(flights)}
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
+	D.stir(c, spec)
 	var gone := D.wear(c, spec)
 	var pl := plan(spec)
 	# Dressed corners need a stone: where the land's deep ground is sand they are of the common one.
@@ -36,35 +38,38 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var side: float = pl["side"]
 	var tx: float = pl["x"]
 	var tz: float = pl["z"]
-	var lz := c.rrange(-0.6, 0.6)
+	var lx: float = (pl["loft"] as Vector2).x
+	var lz: float = (pl["loft"] as Vector2).y
+	var church: int = pl["church"]
 	c.take(tx, tz, 3.0, 3.0)
-	c.take(tx, tz - 6.5, 3.4, 5.0)
-	c.take(0.0, lz, 3.9, 5.2)
-	c.take(0.0, 8.0, 0.9, 6.0)
+	if church > 0:
+		c.take(tx, tz - 6.5, 3.4, 5.0)
+	c.take(lx, lz, 3.9, 4.8)
+	c.take(0.0, 11.0, 0.9, 3.0)
 	# Boards: straight out to the loft, and aslant to the tower's door.
 	var spot := PoiBody.spot_of("drowned_village")
 	var gable := lz + 4.0
-	D.ramp(c, "plank", Vector3(0.0, 0.0, BANK + 1.9), Vector3(0.0, BOARDS, BANK + 1.0), 1.25)
-	D.boardwalk(c, Vector3(0.0, BOARDS, BANK + 1.0), Vector3(0.0, BOARDS, gable - 0.2), 1.25, FOOT, gone * 0.4)
 	var door := Vector3(tx, BOARDS, tz + 3.5)
 	var from := Vector3(spot.x, 0.0, spot.y)
-	var run := Vector3(door.x - from.x, 0.0, door.z - from.z)
-	var on := run / (from.z - door.z)                        # so far it goes for every metre towards the water
-	var p0 := from + on * (from.z - BANK - 1.7)
-	var p1 := from + on * (from.z - BANK - 0.9)
-	D.ramp(c, "plank", Vector3(p0.x, 0.0, p0.z), Vector3(p1.x, BOARDS, p1.z), 1.25)
-	D.boardwalk(c, Vector3(p1.x, BOARDS, p1.z), Vector3(door.x, BOARDS, door.z), 1.25, FOOT, gone * 0.4)
+	for to: Vector3 in [Vector3(lx, BOARDS, gable - 0.1), door]:
+		var run := Vector3(to.x - from.x, 0.0, to.z - from.z)
+		var on := run / (from.z - to.z)                      # so far it goes for every metre towards the water
+		var p0 := from + on * (from.z - BANK - 1.7)
+		var p1 := from + on * (from.z - BANK - 0.9)
+		D.ramp(c, "plank", Vector3(p0.x, 0.0, p0.z), Vector3(p1.x, BOARDS, p1.z), 1.25)
+		D.boardwalk(c, Vector3(p1.x, BOARDS, p1.z), to, 1.25, FOOT, gone * 0.4)
+		for q in 5:
+			var w := from + run * (0.2 + 0.2 * float(q))
+			c.take(w.x, w.z, 1.0, 1.0)
 	D.box(c, "plank", tx - 1.25, BOARDS - 0.125, tz + 2.3, tx + 1.25, BOARDS, tz + 4.3)
 	for s: Vector2 in [Vector2(-1.1, 4.1), Vector2(1.1, 4.1)]:
 		D.box(c, "timber", tx + s.x - 0.12, FOOT, tz + s.y - 0.12, tx + s.x + 0.12, BOARDS - 0.125, tz + s.y + 0.12)
-	for q in 5:
-		var w := from + run * (0.2 + 0.2 * float(q))
-		c.take(w.x, w.z, 1.0, 1.0)
 	_tower(c, e, spec, pl, gone)
 	# The sill: the door was cut through the wall, its foot is laid with boards.
 	D.box(c, "plank", tx - 0.6, BOARDS - 0.25, tz + 1.8, tx + 0.6, BOARDS, tz + 3.2)
-	_nave(c, e, tx, tz, gone)
-	_loft(c, e, spec, 0.0, lz, gone)
+	if church > 0:
+		_nave(c, e, tx, tz, gone, church == 2)
+	_loft(c, e, spec, lx, lz, gone)
 	_roofs(c, e, gone)
 	_drowned_things(e, tx, side, gone)
 	if D.used(spec, "burnt"):
@@ -72,7 +77,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		D.scorch(e, 0.55)
 	_bank(c, e, spec, Vector3(0.0, 0.0, BANK + 1.4), -side)
 	if D.used(spec, "tended"):
-		for p: Vector3 in [Vector3(0.75, BOARDS, 7.6), Vector3(-0.75, BOARDS, 5.4), Vector3(tx + side * 1.1, BOARDS, tz + 4.0), from + run * 0.55 + Vector3(-side * 0.6, BOARDS, -0.6)]:
+		for p: Vector3 in [Vector3(lx * 0.45 - side * 0.8, BOARDS, lerpf(12.5, gable, 0.45)), Vector3(lx - side * 1.2, BOARDS, gable + 0.5), Vector3(tx + side * 1.1, BOARDS, tz + 4.0), Vector3(tx * 0.55 + side * 0.8, BOARDS, lerpf(12.5, door.z, 0.55))]:
 			var f := D.Frame.new(e, p)
 			f.bar("timber", Vector3(0.0, FOOT - BOARDS, 0.0), Vector3(0.0, 1.7, 0.0), 0.14)
 			f.bar("timber", Vector3(0.0, 1.7, 0.0), Vector3(0.4, 1.7, 0.0), 0.12)
@@ -178,7 +183,16 @@ static func _tower(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, pl: Dictionary,
 		D.rope(c, f.w(Vector3(-0.35, top + 0.6, hw + 0.1)), Vector3(x - 0.4, BOARDS, z + 4.1), 0.7)
 	else:
 		f.bar("timber", Vector3(-hw + 0.2, plate - 0.2, 0.0), Vector3(hw - 0.2, plate - 0.2, 0.0), 0.3)
-	_cap(f, hw, plate, gone)
+	match int(pl["crown"]):
+		1:
+			_parapet(f, hw, plate, gone)
+		2:
+			# A saddle roof, its ridge across the water.
+			D.gable_roof(f, hw * 2.0, hw * 2.0, plate, gone * 0.35, 0.35, Callable(), true)
+			for s6: float in [-1.0, 1.0]:
+				D.gable_end(f, s6 * (hw - 0.15), hw * 2.0, plate, 0.0)
+		_:
+			_cap(f, hw, plate, gone)
 	# What the water did to it: weed as high as it has stood.
 	for k in range(c.vk(z - 3.2), c.vk(z + 3.2)):
 		for i in range(c.vi(x - 3.2), c.vi(x + 3.2)):
@@ -244,8 +258,20 @@ static func _cap(f: D.Frame, hw: float, y: float, gone: float) -> void:
 	f.box("rust", Vector3(0.35, tip + 0.6, -0.05), Vector3(0.5, tip + 1.15, 0.05))
 
 
+## No roof at all: a breast of stone round a flat of boards, broken on the weather side.
+static func _parapet(f: D.Frame, hw: float, y: float, gone: float) -> void:
+	f.box("plank", Vector3(-hw + 0.3, y - 0.1, -hw + 0.3), Vector3(hw - 0.3, y + 0.06, hw - 0.3))
+	for s: float in [-1.0, 1.0]:
+		for q in 5:
+			var u := -hw + hw * 2.0 * float(q) / 5.0
+			var hv := (1.1 if q % 2 == 0 else 0.5) * (0.35 if s < 0.0 and q > 2 and gone > 0.35 else 1.0)
+			f.box("stone", Vector3(u, y, s * (hw - 0.2) - 0.22), Vector3(u + hw * 0.4, y + hv, s * (hw - 0.2) + 0.22))
+			f.box("stone", Vector3(s * (hw - 0.2) - 0.22, y, u), Vector3(s * (hw - 0.2) + 0.22, y + hv, u + hw * 0.4))
+	f.bar("rust", Vector3(hw - 0.4, y, hw - 0.4), Vector3(hw - 0.4, y + 2.0, hw - 0.4), 0.14)
+
+
 ## The church behind the tower: walls with tall windows, three trusses, no roof; the stones of its yard lean about it.
-static func _nave(c: PoiCanvas, e: PoiCanvas, x: float, z: float, gone: float) -> void:
+static func _nave(c: PoiCanvas, e: PoiCanvas, x: float, z: float, gone: float, roofed: bool) -> void:
 	var f := D.Frame.new(c, Vector3(x, FOOT, z - 2.4))
 	var ln := minf(7.2, c.half.y + z - 3.4)
 	var hv := 4.2
@@ -256,7 +282,7 @@ static func _nave(c: PoiCanvas, e: PoiCanvas, x: float, z: float, gone: float) -
 			var q := -ln
 			while q < -0.01:
 				var to := minf(q + 1.5, 0.0)
-				var n := VoxelVolume.value_noise(floorf(q) * 0.45 + s * 8.0, 2.0, c.seed_v + 15)
+				var n := 0.0 if roofed else VoxelVolume.value_noise(floorf(q) * 0.45 + s * 8.0, 2.0, c.seed_v + 15)
 				if y < hv * (1.0 - gone * n * 0.9):
 					f.box("stone", Vector3(s * 2.9 - 0.22, y, q), Vector3(s * 2.9 + 0.22, y + 0.5, to))
 				q = to
@@ -278,7 +304,11 @@ static func _nave(c: PoiCanvas, e: PoiCanvas, x: float, z: float, gone: float) -
 	_pointed(gf, 2, 0.24, 0.0, 1.0, 2.1, 3.3)
 	gf.bar("stone", Vector3(0.0, 0.0, 0.0), Vector3(0.0, 5.0, 0.0), 0.2)
 	var o := D.Frame.new(e, f.at, f.b)
-	for q3 in 2:
+	if roofed:
+		# Of this one the roof still holds: one looks in at the windows, over black water.
+		var rf := f.sub(Vector3(0.0, 0.0, -ln * 0.5), Basis(Vector3.UP, PI * 0.5))
+		D.gable_roof(rf, ln, 5.8, hv, 0.1 + gone * 0.4, 0.35, Callable(), true)
+	for q3 in 2 if not roofed else 0:
 		if c.r01() < gone * 0.7:
 			continue
 		var zz := -ln * (0.3 + 0.35 * float(q3))
@@ -328,8 +358,8 @@ static func _loft(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, x: float, z: flo
 	D.gable_end(f, -front * (w * 0.5 - 0.1), d, roof, gone * 0.25)
 	_chimney(f, Vector3(-front * (w * 0.5 + 0.4), 0.0, 0.0), roof + d * 0.5 * D.pitch(c) + 1.1)
 	var robbed := D.used(spec, "robbed")
-	D.chest(f, Vector3(-front * 2.7, eave, 0.0), robbed)
-	c.hook("act:search", f.w(Vector3(-front * 0.9, eave, 0.0)), PI)
+	D.chest(D.Frame.new(c, f.w(Vector3(front * (w * 0.5 - 2.6), 0.0, 0.0))), Vector3(0.0, eave, 0.0), robbed)
+	c.hook("act:search", f.w(Vector3(front * (w * 0.5 - 0.8), eave, 0.0)), PI)
 	f.box("plank", Vector3(-front * 2.2 - 1.0, eave, -1.6), Vector3(-front * 2.2 + 1.0, eave + 0.35, -0.7))
 	f.box("cloth" if D.alive(c) else "straw", Vector3(-front * 2.2 - 0.95, eave + 0.35, -1.55), Vector3(-front * 2.2 + 0.9, eave + 0.5, -0.75))
 	if robbed:
@@ -338,7 +368,7 @@ static func _loft(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, x: float, z: flo
 		f.box("straw", Vector3(front * 1.2 - 0.7, eave, -1.9), Vector3(front * 1.2 + 0.7, eave + 0.12, -1.1))
 	else:
 		D.barrel(f, Vector3(-front * 1.6, eave, 1.55))
-	c.hook("person:fisher", f.w(Vector3(front * 0.4, eave, 0.5)))
+	c.hook("person:fisher", f.w(Vector3(front * 1.0, eave, 1.1)))
 	c.hook("room", f.w(Vector3(-front * 0.6, eave, 0.0)))
 	var tie := f.w(Vector3(front * 1.0, eave + d * 0.5 * D.pitch(c) - 0.35, 0.0))
 	if D.alive(c):
