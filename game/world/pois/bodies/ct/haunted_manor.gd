@@ -53,10 +53,10 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	_hall(c, z0, z1, s, spec)
 	_roof(c, x0, z0, x1, z1, hv, s)
 	_tower(c, -s * 76, -72, s)
-	_grounds(c, s)
+	_grounds(c, spec, s)
 	B.at(c, "enter", c.cx, c.gy + 1, c.cz + z1)
-	B.at(c, "stand:listen", c.cx, c.gy + 1, c.cz - 52)
-	B.at(c, "act:lay", c.cx + s * 12, c.gy + 1, c.cz - 46)
+	B.at(c, "stand:listen", c.cx, c.gy + 1, c.cz - 43)
+	B.at(c, "act:lay", c.cx + s * 12, c.gy + 1, c.cz - 43)
 	B.at(c, "look:gallery", c.cx - s * 20, c.gy + F2 + 2, c.cz + z0 + 14)
 	B.at(c, "ghost:night", c.cx + s * 20, c.gy + F2 + 2, c.cz + z0 + 14)
 	c.add_struct(c.cx + x0 - 2, c.cz + z0 - 2, c.cx + x1 + 2, c.cz + z1 + 2, c.gy, c.gy + hv + 20, 0.35)
@@ -70,28 +70,26 @@ static func _tall(c: PoiCanvas, x: int, y: int, z: int) -> void:
 	B.box(c, "stone2", x - 3, y + 6, z - 1, x + 3, y + 6, z - 1)
 
 
-## One flight along the side wall up to the gallery.
+## One flight along the gallery's edge up to its landing by the wall: 28 up in 35.
 static func _stair(c: PoiCanvas, x0: int, z0: int, s: int) -> void:
-	var a := (x0 + 4) if s > 0 else (-x0 - 4 - 11)
-	for zz in range(-38, z0 + 21, -1):      # 26 up in 35: he walks it
-		B.stones(c, "stone", a, 0, zz, a + 11, mini(F2 + 1, int(ceil(float(-37 - zz) * 28.0 / 34.0))), zz)
-	# headroom over it, and the landing
-	B.cut(c, a, F2 - 2, z0 + 22, a + 11, F2 + 20, z0 + 25)
-	B.stones(c, "stone", a, 0, z0 + 12, a + 11, F2 + 1, z0 + 21)
-	B.cut(c, a, F2 + 2, z0 + 4, a + 11, F2 + 20, z0 + 21)
+	var za := z0 + 25
+	for t in 35:
+		B.stones(c, "stone", -s * (22 + t), 0, za, -s * (22 + t), int(ceil((t + 1) * 0.8)), za + 10)
+	B.stones(c, "stone", mini(-s * 57, -s * 60), 0, za, maxi(-s * 57, -s * 60), F2 + 1, za + 10)
+	B.cut(c, mini(-s * 50, -s * 60), F2 + 2, z0 + 24, maxi(-s * 50, -s * 60), F2 + 9, z0 + 24)
 
 
 static func _hall(c: PoiCanvas, z0: int, z1: int, s: int, spec: Dictionary) -> void:
 	# the long table, still laid for nine
 	var tx := s * 12 - 20
-	B.table(c, tx, -64, 41, 9)
+	B.table(c, tx, -61, 41, 9)
 	for q in 5:
-		B.stool(c, tx + 2 + q * 8, -69)
+		B.stool(c, tx + 2 + q * 8, -66)
 		if q != 2:
-			B.stool(c, tx + 2 + q * 8, -53)
-		B.box(c, "iron", tx + 3 + q * 8, 7, -61, tx + 4 + q * 8, 7, -60)
+			B.stool(c, tx + 2 + q * 8, -50)
+		B.box(c, "iron", tx + 3 + q * 8, 7, -58, tx + 4 + q * 8, 7, -57)
 	for q2 in 3:
-		B.candle(c, tx + 8 + q2 * 12, 7, -59, B.done(spec, "laid"))
+		B.candle(c, tx + 8 + q2 * 12, 7, -56, B.done(spec, "laid"))
 	# the great hearth, cold, and the portrait over it, on the gallery's posts' wall
 	var hx := s * 46
 	B.stones(c, "stone", hx - 9, 1, z0 + 4, hx + 9, 16, z0 + 9)
@@ -102,11 +100,11 @@ static func _hall(c: PoiCanvas, z0: int, z1: int, s: int, spec: Dictionary) -> v
 	B.box(c, "cloth", hx - 2, 18, z0 + 7, hx + 2, 20, z0 + 7)
 	B.box(c, "bone", hx - 1, 21, z0 + 7, hx + 1, 22, z0 + 7)
 	B.chest(c, s * 30 - 4, z0 + 6, B.done(spec, "looted"))
-	B.at(c, "act:take", c.cx + s * 30, c.gy + 1, c.cz + z0 + 17)
+	B.at(c, "act:take", c.cx + s * 30, c.gy + 1, c.cz + z0 + 14)
 	for w in 6:                            # webs in the corners
 		B.box(c, "web", -58 + w * 23, F2 - 3, z0 + 22, -55 + w * 23, F2 - 3, z0 + 22)
 	if B.done(spec, "laid"):
-		B.laid_out(c, s * 12, 1, -46)
+		B.laid_out(c, s * 30, 1, -44)
 	else:
 		c.light(c.at_m(c.cx + s * 20, c.gy + F2 + 10, c.cz + z0 + 12), Color(0.62, 0.8, 1.0), 0.9, 6.5)
 
@@ -115,7 +113,7 @@ static func _hall(c: PoiCanvas, z0: int, z1: int, s: int, spec: Dictionary) -> v
 static func _roof(c: PoiCanvas, x0: int, z0: int, x1: int, z1: int, y: int, s: int) -> void:
 	var mz := (z0 + z1) / 2
 	var hz := (z1 - z0) / 2 + 3
-	for t in 34:
+	for t in range(0, 34, 2):
 		var h := int(hz * (1.0 - t / 34.0))
 		for i in range(x0 - 2, x1 + 3):
 			var ruin := float(i * s) / 64.0 + (c.h(i / 6, t / 5, 4) - 0.5) * 0.35       # -1 whole .. 1 gone
@@ -123,10 +121,10 @@ static func _roof(c: PoiCanvas, x0: int, z0: int, x1: int, z1: int, y: int, s: i
 			if ruin > 0.12 and not (rib and t < 30 - int(ruin * 14.0)):
 				continue
 			for sg: int in [-1, 1]:
-				B.box(c, "timber" if ruin > 0.12 else "roof", i, y + t, mz + sg * h, i, y + t + 1, mz + sg * maxi(h - 2, 0))
+				B.box(c, "timber" if ruin > 0.12 else "roof", i, y + t, mz + sg * h, i, y + t + 2, mz + sg * maxi(h - 3, 0))
 			if i == x0 or i == x0 + 1 or i == x1 or i == x1 - 1:
 				if ruin <= 0.12 or t < 12:
-					B.box(c, "stone", i, y + t, mz - maxi(h - 1, 0), i, y + t, mz + maxi(h - 1, 0))
+					B.box(c, "stone", i, y + t, mz - maxi(h - 1, 0), i, y + t + 1, mz + maxi(h - 1, 0))
 	for q in 12:                           # what fell
 		B.lump(c, "rubble" if q % 3 else "roof", Vector3(s * c.rint(18, 54), 1, z1 + c.rint(3, 12) if q < 6 else z0 - c.rint(3, 9)), Vector3(c.rrange(2, 5), c.rrange(1, 3), c.rrange(2, 5)), 0.4)
 	B.cut(c, s * 34 - 16, y - 11, z1 - 3, s * 34 + 15, y + 2, z1 + 1)      # the wall has gone with it
@@ -155,9 +153,8 @@ static func _tower(c: PoiCanvas, x: int, z: int, _s: int) -> void:
 	c.light(c.at_m(c.cx + x, c.gy + 46, c.cz + z + r + 2), Color(1.0, 0.72, 0.4), 0.8, 5.0)       # the window that is lit
 
 
-static func _grounds(c: PoiCanvas, s: int) -> void:
-	for z in range(-22, 116, 8):
-		B.box(c, "path", -9 + c.rint(-1, 1), 0, z, 9, 0, z + 6)
+static func _grounds(c: PoiCanvas, spec: Dictionary, s: int) -> void:
+	B.path(c, spec, 0, 9, -23, 118, "path", 7, 1)
 	# the dry basin with its headless figure, beside the way
 	c.ring("stone", c.cx + s * 40, c.cz + 14, 16.0, 13.0, c.gy, c.gy + 4)
 	c.disc("dark", c.cx + s * 40, c.cz + 14, 13.0, c.gy, c.gy, 1)

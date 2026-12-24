@@ -54,7 +54,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		B.box(c, "timber", gp, 0, 76, gp + 1, 26, 77)
 	B.box(c, "timber", -16, 24, 76, 17, 26, 77)
 	antlers(c, Vector3(0, 27, 77), Vector3(1, 0, 0), 9)
-	B.at(c, "person:day", c.cx - s * 34, c.gy, c.cz + 26)
+	B.at(c, "person:day", c.cx - s * 24, c.gy, c.cz + 36)
 
 
 ## Antlers spread along `dir` from a skull at `p`.

@@ -46,8 +46,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	_yard(c, spec)
 	B.at(c, "enter", c.cx, c.gy + 1, c.cz - 1)
 	B.at(c, "stand:talk", c.cx, c.gy, c.cz + 9)
-	B.at(c, "person:night", c.cx + 8, c.gy + 1, c.cz - 18)
-	B.at(c, "person:day", c.cx - 28, c.gy, c.cz + 26)
+	B.at(c, "person:night", c.cx + 1, c.gy + 1, c.cz - 15)
+	B.at(c, "person:day", c.cx - 15, c.gy, c.cz + 38)
 	c.add_struct(c.cx + x0 - 6, c.cz + z0 - 4, c.cx + x1 + 6, c.cz + z1 + 4, c.gy, c.gy + hv + 40, 0.8)
 
 

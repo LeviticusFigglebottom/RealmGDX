@@ -42,15 +42,16 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		var x0 := (s * int(p[0]) + c.rint(-5, 5)) - w / 2
 		var z0 := int(p[1]) + c.rint(-4 if q > 2 else 0, 5)
 		var h := B.house(c, x0, z0, x0 + w, z0 + 28, 19, {"walls": "wall" if (q + int(c.seed_v)) % 3 else "stone", "roof": "gable", "windows": [["s", x0 + 6, 2]],
-			"door_x": x0 + w - 10, "leaf": "open" if q < 2 or not B.lived_in(c) else "shut"})
-		B.bed(c, x0 + 4, z0 + 4, "canvas")
-		B.box(c, "timber", x0 + w - 12, 1, z0 + 4, x0 + w - 5, 6, z0 + 7)
-		if B.lived_in(c) and q % 2 == 0:
+			"door_x": x0 + w - 10, "leaf": "open" if q < 2 else "shut", "shut_up": q >= 2})
+		if q < 2:
+			B.bed(c, x0 + 4, z0 + 4, "canvas")
+			B.box(c, "timber", x0 + w - 12, 1, z0 + 4, x0 + w - 5, 6, z0 + 7)
+		if B.lived_in(c) and q == 0:
 			B.candle(c, x0 + w - 9, 7, z0 + 5)
 			c.light(c.at_m(c.cx + x0 + w - 9, c.gy + 12, c.cz + z0 + 10), Color(1.0, 0.72, 0.42), 0.9, 5.0)
 		if q < 2:
 			B.at(c, "enter", c.cx + x0 + w - 10, c.gy + 1, c.cz + z0 + 27)
-		B.at(c, "person:night" if q < 2 or not B.lived_in(c) else "indoors:night", c.cx + x0 + w - 14, c.gy + 1, c.cz + z0 + 16)
+			B.at(c, "person:night" if q == 0 else "person:night2", c.cx + x0 + w - 9, c.gy + 1, c.cz + z0 + 14)
 		c.add_struct(c.cx + x0 - 3, c.cz + z0 - 3, c.cx + x0 + w + 3, c.cz + z0 + 31, c.gy, c.gy + int(h["top"]))
 	_chapel(c, s * 80 - 14, c.rint(-48, -36))
 	_well(c, c.rint(-10, 10), c.rint(-34, -20))
@@ -63,7 +64,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	for row in 4:
 		B.box(c, "soil", gd, 0, 14 + row * 8, gd + 34, 1, 17 + row * 8)
 		for i in range(gd + 1, gd + 34, 5):
-			B.lump(c, "crop" if row % 2 else "leaf", Vector3(i, 2, 15 + row * 8), Vector3(1.6, c.rrange(1.3, 2.6), 1.6), 0.2)
+			B.box(c, "crop" if row % 2 else "leaf", i, 2, 14 + row * 8, i + 1, c.rint(2, 4), 15 + row * 8)
 	for g in 6:
 		var gx := s * (34 + (g % 3) * 22)
 		var gz := 14 + (g / 3) * 20

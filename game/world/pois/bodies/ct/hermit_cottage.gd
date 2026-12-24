@@ -32,7 +32,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	B.box(c, "iron", bx - 1, 4, 5, bx + 1, 6, 6)
 	for q in 9:
 		B.box(c, "plank", bx - 9 + c.rint(0, 5), 0, 9 + c.rint(0, 6), bx - 8 + c.rint(0, 6), 0, 10 + c.rint(0, 6))
-	B.at(c, "person:day", c.cx + bx - 5, c.gy, c.cz + 4)
+	B.at(c, "person:day", c.cx + bx - 9, c.gy, c.cz + 3)
 	_garden(c, s * 34, 34)
 	_goat(c, -s * 38, 32)
 	match c.rint(0, 2):

@@ -72,6 +72,8 @@ static func lump(c: PoiCanvas, role: String, p: Vector3, r: Vector3, rough := 0.
 static func house(c: PoiCanvas, x0: int, z0: int, x1: int, z1: int, hv: int, o := {}) -> Dictionary:
 	var walls := String(o.get("walls", "wall"))
 	var th := 3 if walls == "stone" else 2
+	if bool(o.get("shut_up", false)):          # nobody comes in: no room is drawn behind the walls
+		box(c, "dark", x0 + 1, 0, z0 + 1, x1 - 1, hv - 1, z1 - 1)
 	var skin := "logwall" if walls == "log" else walls
 	for r: Array in [[x0, z0, x1, z0 + th - 1], [x0, z1 - th + 1, x1, z1], [x0, z0, x0 + th - 1, z1], [x1 - th + 1, z0, x1, z1]]:
 		if walls == "stone":
@@ -96,8 +98,9 @@ static func house(c: PoiCanvas, x0: int, z0: int, x1: int, z1: int, hv: int, o :
 				box(c, "timber", x2, 8, z0, x2, 8, z1)
 				for z2 in range(z0, z1 + 1, 9):
 					box(c, "timber", x2, 2, z2, x2, hv - 1, z2)
-	box(c, "plank", x0 + th, 0, z0 + th, x1 - th, 0, z1 - th)
-	for x3 in range(x0 + th, x1 - th + 1, 3):        # boards
+	if not bool(o.get("shut_up", false)):
+		box(c, "plank", x0 + th, 0, z0 + th, x1 - th, 0, z1 - th)
+	for x3 in range(x0 + th, x1 - th + 1, 3) if not bool(o.get("shut_up", false)) else []:        # boards
 		c.fill("timber" if (x3 / 3) % 5 == 0 else "plank", c.cx + x3, c.gy, c.cz + z0 + th, c.cx + mini(x3 + 2, x1 - th), c.gy, c.cz + z1 - th)
 	var dx := int(o.get("door_x", (x0 + x1) / 2))
 	doorway(c, dx, z1, th, hv, String(o.get("leaf", "open")))
@@ -106,7 +109,7 @@ static func house(c: PoiCanvas, x0: int, z0: int, x1: int, z1: int, hv: int, o :
 	var top := hv
 	var style := String(o.get("roof", "gable"))
 	if style != "none":
-		top = hollow_roof(c, x0, z0, x1, z1, hv, style, String(o.get("roof_role", "roof")), skin if walls != "stone" else "stone")
+		top = hollow_roof(c, x0, z0, x1, z1, hv, style, String(o.get("roof_role", "roof")), skin if walls != "stone" else "stone", bool(o.get("shut_up", false)))
 	c.take(float(x0 + x1) * 0.5 / INV, float(z0 + z1) * 0.5 / INV, float(x1 - x0) * 0.5 / INV + 0.5, float(z1 - z0) * 0.5 / INV + 0.5)
 	return {"x0": x0 + th, "z0": z0 + th, "x1": x1 - th, "z1": z1 - th, "top": top, "door": Vector2i(dx, z1)}
 
@@ -159,7 +162,7 @@ static func window(c: PoiCanvas, x0: int, z0: int, x1: int, z1: int, th: int, w:
 
 ## A roof two voxels thick with the room open to it, tie beams across, gable ends closed in the walls' stuff. "gable", "hip"
 ## or "cone". Returns its top layer.
-static func hollow_roof(c: PoiCanvas, x0: int, z0: int, x1: int, z1: int, y: int, style: String, role := "roof", gable := "plank") -> int:
+static func hollow_roof(c: PoiCanvas, x0: int, z0: int, x1: int, z1: int, y: int, style: String, role := "roof", gable := "plank", solid := false) -> int:
 	var pitch := clampf(float(c.style.get("pitch", 1.0)), 0.6, 1.5)
 	var along_x := (x1 - x0) >= (z1 - z0)
 	var top := y
@@ -176,10 +179,23 @@ static func hollow_roof(c: PoiCanvas, x0: int, z0: int, x1: int, z1: int, y: int
 		return y + hv
 	var span := (z1 - z0 if along_x else x1 - x0) + 6
 	var rise := int(ceil(float(span) * 0.5 * pitch))
-	for t2 in rise + 1:
+	for t2 in range(0, rise + 1, 2) if solid else range(rise + 1):
 		var n := int(floor(float(t2) / pitch))
 		var nx := int(floor(float(t2 + 1) / pitch))
 		var hip := n if style == "hip" else 0
+		if solid:
+			var inn := 3                         # the gable's wall stands back under the eaves
+			if along_x and z0 - 3 + n <= z1 + 3 - n:
+				box(c, role, x0 - 3 + hip, y + t2, z0 - 3 + n, x1 + 3 - hip, y + t2 + 1, z1 + 3 - n)
+				if style == "gable" and z0 + n + 1 <= z1 - n - 1:
+					cut(c, x0 - inn, y + t2, z0 + n + 1, x0 - 1, y + t2 + 1, z1 - n - 1)
+					cut(c, x1 + 1, y + t2, z0 + n + 1, x1 + inn, y + t2 + 1, z1 - n - 1)
+					box(c, gable, x0, y + t2, z0 + n + 1, x0, y + t2 + 1, z1 - n - 1)
+					box(c, gable, x1, y + t2, z0 + n + 1, x1, y + t2 + 1, z1 - n - 1)
+			elif not along_x and x0 - 3 + n <= x1 + 3 - n:
+				box(c, role, x0 - 3 + n, y + t2, z0 - 3 + hip, x1 + 3 - n, y + t2 + 1, z1 + 3 - hip)
+			top = y + t2 + 1
+			continue
 		var thick := maxi(nx - n + 1, 2)
 		if along_x:
 			var a := z0 - 3 + n
@@ -307,6 +323,22 @@ static func chest(c: PoiCanvas, x: int, z: int, empty: bool, y := 0) -> void:
 		box(c, "plank", x, y + 5, z, x + 8, y + 6, z + 4)
 		box(c, "iron", x + 1, y + 5, z, x + 1, y + 6, z + 5)
 		box(c, "iron", x + 7, y + 5, z, x + 7, y + 6, z + 5)
+
+
+## Flat stones from the floor's edge at z0 out to z1, going down with the land (never steeper than a man walks), `w` voxels
+## to each side of `x`, a gap of `gap` between them.
+static func path(c: PoiCanvas, spec: Dictionary, x: int, w: int, z0: int, z1: int, role := "path", slab := 5, gap := 1) -> void:
+	var z := z0
+	while z < z1:
+		var ze := mini(z + slab - 1, z1)
+		for zz in range(z, ze + 1):
+			var land := int(roundf(PoiBody.land_at(spec, float(x) / INV, float(zz) / INV) * INV))
+			var y := clampi(land, -int((zz - z0) * 0.6), 0) if land < -1 else 0
+			if zz < ze or y < 0:
+				box(c, role, x - w, mini(y, 0) - (5 if y < 0 else 0), zz, x + w, y, zz)
+		z = ze + 1 + gap
+		if gap > 0 and PoiBody.land_at(spec, float(x) / INV, float(z) / INV) < -0.2:
+			z -= gap
 
 
 # ------------------------------------------------------------------ what moves

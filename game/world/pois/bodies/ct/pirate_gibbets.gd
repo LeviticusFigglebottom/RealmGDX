@@ -41,7 +41,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	# drift, a broken cask, net and weed
 	for q2 in 6:
 		var dx := c.rint(-72, 60)
-		var dz := c.rint(-30, 30)
+		var dz := c.rint(22, 36)
 		B.limb(c, "deadwood", Vector3(dx, 0, dz), Vector3(dx + c.rint(8, 18), 1, dz + c.rint(-7, 7)), 1.5, 0.9)
 		B.lump(c, "moss", Vector3(c.rint(-70, 70), 0, c.rint(10, 34)), Vector3(4, 1.3, 2), 0.4)
 	B.barrel(c, 34, -26)

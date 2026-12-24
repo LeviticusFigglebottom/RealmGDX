@@ -35,8 +35,9 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	B.at(c, "stand:talk", c.cx + 3, c.gy + 1, c.cz + 24)
 	B.at(c, "person:day", c.cx - 12, c.gy + 1, c.cz + 14)
 	B.at(c, "person:day2", c.cx + 13, c.gy + 1, c.cz + 4)
-	_lines(c, -74 if c.r01() < 0.5 else 74, 72)
-	_cart(c, c.rint(-20, 20), 88)
+	var s := -1 if c.r01() < 0.5 else 1
+	_lines(c, s * 74, 72)
+	_cart(c, -s * c.rint(54, 66), 84)
 	# the standard: a pole, a ring, three tails
 	B.box(c, "timber", 30, 0, 44, 30, 34, 44)
 	B.box(c, "gold", 28, 34, 44, 32, 35, 44)

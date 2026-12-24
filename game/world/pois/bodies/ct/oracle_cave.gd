@@ -77,8 +77,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	B.at(c, "person:day", c.cx + cx - 7, c.gy + 1, c.cz + cz + 2)
 	B.at(c, "person:night", c.cx + cx - 7, c.gy + 1, c.cz + cz + 2)
 	# the way up to it: worn steps, two small cairns
-	for z3 in range(16, 78, 7):
-		B.box(c, "stone2", -7 + c.rint(-1, 1), 0, z3, 7, 0, z3 + 4)
+	B.path(c, spec, 0, 7, 15, 86, "stone2", 6, 1)
 	for px2: int in [-18, 18]:
 		for t in 5:
 			c.disc("rubble", c.cx + px2, c.cz + 42, 4.5 - t * 0.8, c.gy + t * 2, c.gy + t * 2 + 1, 2)

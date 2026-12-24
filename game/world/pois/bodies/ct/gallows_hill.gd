@@ -69,10 +69,11 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		B.rod(c, "timber", Vector3(lx, 34 * f, 8 - 14 * f), Vector3(lx + 7, 34 * f, 8 - 14 * f), 1)
 	B.stones(c, "stone", -44, 0, 18, -33, 4, 26)
 	B.box(c, "stone2", -45, 5, 17, -32, 5, 27)
-	for z in range(14, 70, 3):
+	for z in range(14, 72, 3):
 		var o := int(sin(z * 0.08) * 6.0)
 		for e: int in [-6, 5]:
-			B.box(c, "path", o + e, 0, z, o + e + 2, 0, z + 2)
+			var gy := mini(0, int(roundf(PoiBody.land_at(spec, (o + e) / 8.0, z / 8.0) * 8.0)))
+			B.box(c, "path", o + e, gy - 1, z, o + e + 2, gy - (1 if gy < 0 else 0), z + 2)
 	# the graves nobody signed
 	for g in c.rint(4, 6):
 		var gx := -48 + g * 18

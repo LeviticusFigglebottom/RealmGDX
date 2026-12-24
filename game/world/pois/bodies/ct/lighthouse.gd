@@ -26,7 +26,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var y := 0
 	while y < hv:
 		var r := lerpf(r0, r1, float(y) / float(hv))
-		var ye := mini(y + 5, hv - 1)
+		var ye := mini(y + 11, hv - 1)
 		var role := "canvas" if white and (y / 24) % 2 == 1 else "stone"
 		c.ring(role, ci, ck, r, 13.0, c.gy + y, c.gy + ye, sides)
 		y = ye + 1
@@ -46,8 +46,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	_lamp(c, ci, ck, hv, sides, spec)
 	_house(c, side, spec)
 	# the yard: a path of flat stones, oil, a boat hook and coils, the fog bell on its post
-	for z in range(tz + 28, 66, 6):
-		B.box(c, "path", tx - 4 + c.rint(-1, 1), 0, z, tx + 3, 0, z + 4)
+	B.path(c, spec, tx, 4, tz + 28, 70, "path", 5, 1)
 	for q2 in c.rint(2, 4):
 		B.barrel(c, tx + side * 20 + q2 * 7 * side, 24 + c.rint(-2, 2))
 	var bx := -side * 40
@@ -74,7 +73,7 @@ static func _stair(c: PoiCanvas, ci: int, ck: int, hv: int) -> void:
 			if d > 13.6 or d <= 3.0:
 				continue
 			var a := fposmod(atan2(float(k), float(i)) - PI * 0.5 - 0.62, TAU) / TAU      # begins beside the door
-			var y := int(a * turn) + 1
+			var y := int(a * 16.0) * 2 + 2
 			while y < steps:
 				c.fill("stone", ci + i, c.gy + maxi(y - 3, 1), ck + k, ci + i, c.gy + y, ck + k)
 				y += int(turn)
