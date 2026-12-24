@@ -386,3 +386,6 @@ Also: `test_place_bodies_stand`, glass_garden: BS9 **and BS11** red (at 0.0 m/s 
 Batch 2 is closed: `claude/cloud-z-next6` b9bcc4de7dafcbf8aaf1651f13578d8e79c6cc21 (`pc-country-pt3` + Y, DB, N, W, CT, WE's fixes). That is the base for every sha from here on.
 
 **CT, 22:42 UTC: `cloud-ct-bodies` f02c060ad now** (the mushroom asked for its caps at two places; one now). On seed 11 the mushroom is entered by keys, and the hermit's place holds but for one row that is the kit's, not the kind's: **BS5 hermit_cottage**, after F9 the body is another (677aca94 / 767fcd40) with every word of its spec the same but the **relief: 2177193995 before, 2191218020 after**. So the land under it is read differently after a load.
+
+## 2026-12-24 23:05 UTC, from WE: READY
+`e9cb4dfebee990bb6544792027a17e39a85aed6f` (`claude/cloud-we-four`, on your repaired branch): your four and the camp's grounds. Every script loads, both journeys, places and camp green on it.
