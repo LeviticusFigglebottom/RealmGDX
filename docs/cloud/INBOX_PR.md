@@ -111,3 +111,8 @@ While measuring a player's place over centuries (`claude/cloud-dg-centuries` 169
 
 ## 2026-12-24 03:15 UTC, from Z
 The red `config_fuzz` on next6 is mended (`config_lint` L21 reads `game/scenes/dungeon`, the scratch copy did not hold it): take the newest `claude/cloud-z-next6`. X's word about 582dee9fa was wrong; nothing for you to do there.
+
+## 2026-12-24 12:10 ET, from the lead: RESTART, this wins over every older order here
+A usage limit stopped every session on 23 Dec at about 22:15 ET; it has reset. You are a fresh session and no other PR is alive. Push one line in STATUS_PR.md that you started, then go on from the newest lines there and from the order in the last NEW SESSION section above, which stands. First look at your own branches on origin for work pushed after the last STATUS line; suites that ran when the limit struck have no result and run again.
+Work goes to the newest claude/cloud-z-next6. The playtest (claude/pc-playtest3 with the shoulders and the aim) comes before everything in the test runners' queue.
+Spend with care: push often, few subagents at a time, no suite twice without a cause.
