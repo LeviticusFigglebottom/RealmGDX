@@ -1,6 +1,6 @@
-# Result 1224_205008_people-rest (part, 21:54 UTC, 10 to come)
+# Result 1224_205008_people-rest (part, 22:02 UTC, 9 to come)
 - branch: claude/people-bearing; run on 5c76c3f2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 1 pass, 1 not green; SCRIPT ERROR 0
+- 2 pass, 1 not green; SCRIPT ERROR 0
 
 **test_data_packs: only the shipped-cache row, the same key f26b90f6 as in 1224_171005_people: nobody has baked since the data changed (the lead bakes once a join). test_shipped_cache asks the same.**
 
@@ -8,10 +8,11 @@
 |---|---|---|---|---|---|---|---|
 | test_data_packs | - | RED (exit 1) | 137 | 2.3 | 0 | - | 5c76c3f2 |
 | test_said_gestures | - | PASS | 34 | 2.2 | 0 | - | 5c76c3f2 |
+| test_greetings | - | PASS | 39 | 2.2 | 0 | - | 5c76c3f2 |
 
 test_data_packs, the failing lines:
 ```
 FAIL [cache.no_pack_still_hits_the_shipped_files]: inn='' key='f26b90f6'
 ```
 
-To come: test_greetings, test_road_life_model, test_court_day, test_court_day_keys, test_w_court_live, test_shipped_cache, test_craft_cache_roundtrip, test_finished_houses, test_valley_life, test_figures
+To come: test_road_life_model, test_court_day, test_court_day_keys, test_w_court_live, test_shipped_cache, test_craft_cache_roundtrip, test_finished_houses, test_valley_life, test_figures
