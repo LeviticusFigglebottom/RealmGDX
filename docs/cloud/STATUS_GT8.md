@@ -83,3 +83,4 @@
 - 2026-12-24 00:47 UTC: toolchain built without errors (native smoke OK). GT8 runs the READY gate of claude/prod-puzzles-by-hand d19d4c80: 1223_194935, 195013, 195234, 195350, 195618. 1223_185006 is closed, its open parts run in 194935.
 - heartbeat 2026-12-24 00:51 UTC: running k7.byhand_pure k7.play_2seeds_a k7.play_2seeds_b k7.test_db_bots; 27 parts waiting
 - heartbeat 2026-12-24 01:06 UTC: running k7.test_site_presets k8.byhand_s1 k8.byhand_s2 k8.byhand_s3; 9 parts waiting
+- 2026-12-24 01:11 UTC: **1223_194935 final: the READY gate of claude/prod-puzzles-by-hand d19d4c80 is green, 20 of 20 parts;** its twelve seeds by hand are running (195013, 195234, 195350, 195618). Queued behind them: the open parts of 114207 (7ebcd06d), 113102 (a6cbcbc2), 051943 and 052006 (49da8971). 1223_051957 is still free.
