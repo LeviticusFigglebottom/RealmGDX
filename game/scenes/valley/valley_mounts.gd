@@ -1102,9 +1102,17 @@ func _toast(line: String) -> void:
 ## slows her and asks, and only the next one sets him down.
 const PASSING_MPS := 1.0
 
+const BESIDE_MS := 250                # asked four times a second: a prompt is read, not measured, and all places are gone through
+var _beside := ""
+var _beside_at := -BESIDE_MS
+
 func _place_beside() -> String:
-	var pl := ValleyLife.of(host).provider("places") as ValleyPlaces if host is LivingValley else null
-	return pl.place_beside(host, host.player_actor.global_position) if pl != null and host.player_actor != null else ""
+	var now := Time.get_ticks_msec()
+	if now - _beside_at >= BESIDE_MS:
+		_beside_at = now
+		var pl := ValleyLife.of(host).provider("places") as ValleyPlaces if host is LivingValley else null
+		_beside = pl.place_beside(host, host.player_actor.global_position) if pl != null and host.player_actor != null else ""
+	return _beside
 
 
 func _passing(slot: int) -> bool:
