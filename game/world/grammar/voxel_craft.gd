@@ -275,22 +275,23 @@ static func solid_slices(vol: VoxelVolume, off: Vector3, out: PackedVector3Array
 func _finish(p: Pen, _with_collision := true) -> Dictionary:
 	p.footing()
 	var off := Vector3(-float(p.cx) - 0.5, -float(p.gy), -float(p.cz) - 0.5) * S
-	var mesh: ArrayMesh = mesh_of(p.vol, Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
+	var made := _drawn(p.vol, Vector2i(p.size.x, p.size.z), off / S)
 	var col := PackedVector3Array()
 	var faces: Variant = p.vol.build_collision(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
 	if faces is PackedVector3Array:
 		col = faces
 	solid_slices(p.vol, off, col)
 	if not p.poles.is_empty():
-		_add_poles(p, mesh, col)
+		_add_poles(p, made, col)
 	if not (p.hung.is_empty() and p.plants.is_empty()):
-		_add_fine(p, mesh)
-	return {"mesh": mesh, "col": col, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks, "vol": p.vol, "hung": _hung_points(p),
-		"gy": p.gy, "flames": p.flames.map(func(f: Dictionary) -> Dictionary: return {"pos": (f["pos"] as Vector3) + off, "size": f["size"]})}
+		_add_fine(p, made)
+	made.merge({"col": col, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks, "vol": p.vol, "hung": _hung_points(p),
+		"gy": p.gy, "flames": p.flames.map(func(f: Dictionary) -> Dictionary: return {"pos": (f["pos"] as Vector3) + off, "size": f["size"]})})
+	return made
 
 
 ## The pen's poles as one more surface of the mesh (whoever merges props merges it with the rest), and as faces of its collision.
-func _add_poles(p: Pen, mesh: ArrayMesh, col: PackedVector3Array) -> void:
+func _add_poles(p: Pen, made: Dictionary, col: PackedVector3Array) -> void:
 	var fm := FineMesh.new()
 	fm.sd = p.sd
 	for i in p.poles.size():
@@ -322,6 +323,16 @@ func _add_poles(p: Pen, mesh: ArrayMesh, col: PackedVector3Array) -> void:
 	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	for k: int in (arr[Mesh.ARRAY_INDEX] as PackedInt32Array):
 		col.append(v[k])
+	_add_surface(made, arr)
+
+
+## One more surface to what _drawn made, a mesh or bare arrays; it glows if the first one does.
+static func _add_surface(made: Dictionary, arr: Array) -> void:
+	if made.has("surfaces"):
+		var surfs: Array = made["surfaces"]
+		surfs.append([arr, not surfs.is_empty() and bool(surfs[0][1])])
+		return
+	var mesh: ArrayMesh = made["mesh"]
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	if mesh.get_surface_count() > 1:
 		mesh.surface_set_name(mesh.get_surface_count() - 1, mesh.surface_get_name(0))
@@ -337,7 +348,7 @@ static func _hung_points(p: Pen) -> PackedVector3Array:
 
 
 ## The pen's cords, cloths and plants as one more surface of the mesh, without collision.
-func _add_fine(p: Pen, mesh: ArrayMesh) -> void:
+func _add_fine(p: Pen, made: Dictionary) -> void:
 	var fm := FineMesh.new()
 	for h: Array in p.hung:
 		var ids: Array = pal.groups[h[0]]
@@ -368,7 +379,8 @@ func _add_fine(p: Pen, mesh: ArrayMesh) -> void:
 			fm.tri((pts[0] - gap) * S, (pts[k - 1] - gap) * S, (pts[k] - gap) * S, -nm, under, under, under, Vector3.ZERO, CLOTH_KIND, Vector2.ZERO)
 			for q in 3:
 				fm.n[o + q] = soft
-	_add_plants(p.plants, mesh, fm)
+	_plants_into(p.plants, fm)
+	_add_surface(made, fm.result()["arrays"])
 
 
 ## Plants ([kind, at in voxels of the mesh's own space, size, turn]) as one more surface of `mesh`, after what `fm` holds.
@@ -777,13 +789,8 @@ func coarse_arrays(g: Dictionary, half: VoxelVolume) -> Array:
 		off = Vector3(-float(lo2.x + hi2.x + 1) * 0.5, -float(int(meta["y0"])), -float(lo2.z + hi2.z + 1) * 0.5) * S
 	var hs := half.get_size()
 	var bt := Kit.Batch.new()
-	if half.has_method(&"mesh_surfaces"):
-		for hf: Array in half.call(&"mesh_surfaces", Vector2i.ZERO, Vector2i(hs.x, hs.z), S * 2.0, off / (S * 2.0), merged_on()):
-			bt.add_arrays(hf[0] as Array, Transform3D.IDENTITY, bool(hf[1]))
-	else:
-		var m := mesh_of(half, Vector2i.ZERO, Vector2i(hs.x, hs.z), S * 2.0, off / (S * 2.0))
-		if is_instance_valid(m):
-			bt.add_mesh(m, Transform3D.IDENTITY)
+	for hf: Array in half.call(&"mesh_surfaces", Vector2i.ZERO, Vector2i(hs.x, hs.z), S * 2.0, off / (S * 2.0), merged_on()):
+		bt.add_arrays(hf[0] as Array, Transform3D.IDENTITY, bool(hf[1]))
 	var out: Array = [null, null]
 	for sf: Array in RegionPager.batch_surfaces(bt, null, null):
 		out[1 if bool(sf[2]) else 0] = sf[0]
@@ -870,40 +877,48 @@ func build_prop(kind: String, seed_v: int = 1) -> Dictionary:
 
 
 ## Boundary pieces on the 0.5 m lattice (8 x 8 voxels), greedy-meshed: {arrays}. Courses and clumps are whole
-## bands of one shade, so a piece is a few dozen quads. kind: wall | wall_cap | hedge | fence_post | fence_rail_x.
+## bands of one shade, so a piece is a few dozen quads. kind: wall | wall_cap | dry_wall | dry_wall_cap | thorn_hedge | hedge | fence_post | fence_rail_x.
 func boundary_piece(kind: String, variant: int) -> Array:
 	var key := "b|%s|%d" % [kind, variant]
 	if _cache.has(key):
 		return _cache[key]
-	if kind == "hedge" and Fine.on():
+	if (kind == "hedge" or kind == "thorn_hedge") and Fine.on():
+		var dry := kind == "thorn_hedge"            # cut thorn heaped along the field, as herders do
 		var cols := {}
 		for role: String in ["bush", "fern", "bark", "flower"]:
 			var cs: Array = []
 			for id: int in pal.groups[StringName(role)]:
 				cs.append(pal._entries[id][0])
 			cols[role] = cs
+		if dry:
+			for role2: String in ["deadwood", "thatch"]:
+				cols[role2] = (pal.groups[StringName(role2)] as Array).map(func(id2: int) -> Color: return pal._entries[id2][0])
+			_cache[key] = Fine.hedge(variant * 3 + 2, {"leaf": cols["deadwood"], "new": cols["thatch"], "bark": cols["deadwood"], "berry": cols["thatch"]})
+			return _cache[key]
 		_cache[key] = Fine.hedge(variant, {"leaf": cols["bush"], "new": cols["fern"], "bark": cols["bark"], "berry": cols["flower"]})
 		return _cache[key]
 	var p := Pen.new(pal, 8, 28, 8, 300 + variant * 17)
 	p.cx = 0
 	p.cz = 0
 	match kind:
-		"wall", "wall_cap":
+		"wall", "wall_cap", "dry_wall", "dry_wall_cap":      # dry: laid of the hill's own warm stone, nothing green on it
 			var y := 0
 			var c := 0
 			while y < 14:
 				var hh := 2 + int(p.r(c + 3) * 2.0)
 				var inset := 1 if p.r(c + 11) > 0.72 else 0
 				var ids: Array = pal.groups[&"cobble"]
+				if kind.begins_with("dry"):
+					ids = (pal.groups[&"strata"] as Array) + (pal.groups[&"found"] as Array)
 				var idv: int = ids[int(p.r(c + 20) * 97.0) % ids.size()]
 				p.vol.fill_box(Vector3i(inset, p.gy + y, inset), Vector3i(7 - inset, p.gy + mini(y + hh - 1, 13), 7 - inset), idv)
 				y += hh
 				c += 1
-			if kind == "wall_cap":
-				p.box(&"stone", 2, 14, 2, 5, 16, 5)
-			elif variant % 3 == 0:
+			if kind.ends_with("_cap"):
+				p.box(&"strata" if kind == "dry_wall_cap" else &"stone", 2, 14, 2, 5, 16, 5)
+			elif variant % 3 == 0 and kind == "wall":
 				p.box(&"moss", 0, 14, 0, 7, 14, 7)
-		"hedge":
+		"hedge", "thorn_hedge":
 			var top := 13 + (variant % 3) * 2
 			var ids2: Array = pal.groups[&"bush"]
 			var ids3: Array = pal.groups[&"fern"]
@@ -2646,10 +2661,11 @@ func _jetty(sd: int) -> Dictionary:
 	p.fill(p.one(&"oak", 0), -58, wl + 1, 49, -56, wl + 1, 52)
 	p.fill(p.one(&"rope", 0), -64, wl + 4, 44, -64, wl + 4, 48)
 	var faces: Variant = p.vol.build_collision(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
-	var mesh: ArrayMesh = mesh_of(p.vol, Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
+	var made := _drawn(p.vol, Vector2i(p.size.x, p.size.z), off / S)
 	var fcol: PackedVector3Array = faces if faces is PackedVector3Array else PackedVector3Array()
 	solid_slices(p.vol, off, fcol)
-	return {"mesh": mesh, "col": fcol, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks}
+	made.merge({"col": fcol, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks})
+	return made
 
 
 static func _bridge_deck(x: int) -> int:
@@ -2733,10 +2749,11 @@ func _bridge(sd: int) -> Dictionary:
 			if lz < 0:
 				p.light(p.cx + lx, ly + 22 + p.gy, p.cz, Color(1.0, 0.80, 0.44), 2.0, 10.0)
 	var faces: Variant = p.vol.build_collision(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
-	var mesh: ArrayMesh = mesh_of(p.vol, Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
+	var made := _drawn(p.vol, Vector2i(p.size.x, p.size.z), off / S)
 	var fcol: PackedVector3Array = faces if faces is PackedVector3Array else PackedVector3Array()
 	solid_slices(p.vol, off, fcol)
-	return {"mesh": mesh, "col": fcol, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks}
+	made.merge({"col": fcol, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks})
+	return made
 
 
 ## The watermill's wheel, turning on its own about the X axle at the origin: two felloes of oak shod with iron, eight arms a

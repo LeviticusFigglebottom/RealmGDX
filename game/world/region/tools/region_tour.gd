@@ -233,7 +233,9 @@ func _shot(lv: Node, world: ValleyWorld, pc: PlayerController, s: Dictionary, ho
 	_rider.visible = float(s.get("h", 2.2)) > 6.0
 	var card := lv.find_child("ArrivalCard", true, false)          # the card over a held arrival is no picture of the land
 	if card != null and card.has_method(&"is_showing"):
-		await _until(func() -> bool: return not bool(card.call(&"is_showing")), 40.0)
+		await _until(func() -> bool: return not bool(card.call(&"is_showing")), 100.0)
+		if bool(card.call(&"is_showing")):
+			print("region_tour: MISS %s: the arrival card still covers the land" % s["name"])
 	await _seconds(float(s.get("wait", 2.5 if wt == "clear" else 4.0)))
 	var calls := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 	var full := "%s%s_%02d%s" % [s["name"], _tag, int(hh), "" if wt == "clear" else "_" + wt]

@@ -136,6 +136,13 @@ func _run() -> void:
 	rig.apply_snapshot(c, opts)
 	_ok(is_equal_approx(float(rig.biome_air_now()[2]), 0.001), "without tint_fade_s (region off) the air is set at once, as before")
 	rig.queue_free()
+	# Set down far off (a waystone) he meets that land's own weather; walked, ridden, on a seam or just loaded, the front holds.
+	var far := RegionWeatherCarry.new()
+	far.adopt("fen")
+	_ok(not far.set_down("fen", 1.0, Vector3.ZERO, Vector3(500, 0, 0), 2.0) and not far.set_down("taiga", 0.4, Vector3.ZERO, Vector3(500, 0, 0), 2.0)
+		and not far.set_down("taiga", 1.0, Vector3.ZERO, Vector3(90, 0, 0), 2.0) and not far.set_down("taiga", 1.0, Vector3.ZERO, Vector3(500, 0, 0), 60.0)
+		and not far.set_down("taiga", 1.0, Vector3.INF, Vector3(500, 0, 0), 2.0) and far.weather_biome == "fen", "at a gallop, on a seam, within one land or after a load nobody was set down")
+	_ok(far.set_down("taiga", 1.0, Vector3.ZERO, Vector3(500, 0, 0), 2.0) and far.weather_biome == "taiga", "set down half a kilometre off in another land: its own weather, at once")
 	print("WEATHER CARRY: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(0 if fails == 0 else 1)
 

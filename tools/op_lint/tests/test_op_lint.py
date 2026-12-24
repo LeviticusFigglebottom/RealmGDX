@@ -162,6 +162,7 @@ def test_match_on_a_name_is_open_whatever_its_type(tmp_path):
 
 
 ASKS = {
+    "the arrays of a box": "func f(b: BoxMesh) -> void:\n\tvar a := b.get_mesh_arrays()",
     "a mesh's arrays": "func f(m: ArrayMesh) -> void:\n\tvar a := m.surface_get_arrays(0)",
     "a mesh of no known type": "func f(d: Dictionary) -> void:\n\tvar a: Array = d[1].surface_get_arrays(0)",
     "through another function": "func g(m: Mesh) -> PackedVector3Array:\n\treturn m.get_faces()\nfunc f(m: Mesh) -> void:\n\tvar a := g(m)",
@@ -179,7 +180,6 @@ SILENT = {
     "a shape's own faces": "func f(s: ConcavePolygonShape3D) -> void:\n\tvar a := s.get_faces()",
     "an image's bytes": "func f(i: Image) -> void:\n\tvar a := i.get_data()",
     "a multimesh filled": "func f(m: MultiMesh, b: PackedFloat32Array) -> void:\n\tm.buffer = b\n\tm.set_instance_transform(0, Transform3D())",
-    "the arrays of a box": "func f(b: BoxMesh) -> void:\n\tvar a := b.get_mesh_arrays()",
     "the layout of a format": "func f(n: int) -> void:\n\tvar a := RenderingServer.mesh_surface_get_format_index_stride(n, n)",
     "making things on the server": "func f() -> void:\n\tvar r := RenderingServer.mesh_create()\n\tRenderingServer.free_rid(r)",
 }
