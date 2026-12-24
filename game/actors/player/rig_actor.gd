@@ -1051,6 +1051,7 @@ func _animate(dt: float) -> void:
 	anim.throwing = Throwing.row(Throwing.model(weapon)).get("pose", &"") if throwing == fsm.swing_id and fsm.is_attack() else &""
 	anim.yaw_rate = _yaw_rate if is_on_floor() else 0.0
 	anim.aim_pitch = aim_pitch
+	_aim_along()
 	anim.move_bank_rad = move_bank_rad
 	anim.torso_lead_rad = torso_lead_rad
 	anim.sprint_blend = sprint_blend
@@ -1060,6 +1061,21 @@ func _animate(dt: float) -> void:
 	if carrier != null and is_instance_valid(carrier):
 		carrier.call(&"rider_pose", pose)      # lane prod-mount: seated astride
 	_pose(pose)
+
+
+## The way his shot, his cast or his throw goes, told by whoever looses it (a world direction; not set or ZERO = where he looks).
+var shot_way := Callable()
+var shot_dir := Vector3.ZERO          # ... or simply written here each tick (a foe's archer)
+
+
+func _aim_along() -> void:
+	var w := shot_way.call() as Vector3 if shot_way.is_valid() and (anim.aim_w > 0.0 or fsm.is_attack()) else shot_dir
+	var yaw := face_yaw if saddle == null else saddle.look_yaw
+	var up := aim_pitch
+	if w.length_squared() > 1e-6:
+		yaw = atan2(w.x, w.z)
+		up = asin(clampf(w.normalized().y, -1.0, 1.0))
+	anim.aim_off = Vector2(angle_difference(global_rotation.y, yaw), up)
 
 
 ## The room before the body for a blow's drawn step (VoxelRig.step_room): the capsule does not move with the lunge,

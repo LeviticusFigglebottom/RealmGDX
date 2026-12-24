@@ -4517,6 +4517,28 @@ func _land_melee_swing(sw: Dictionary, row: Dictionary, contact: Vector3) -> Dic
 
 
 ## Looses an arrow that lands under the crosshair (ballistic solve from the bow hand).
+## How fast what he shoots with sends its shot at this draw (m/s).
+func _bow_speed(draw: float) -> float:
+	var d := clampf(draw, 0.25, 1.0)
+	if GearHolds.model(_equipped_world_weapon) == "sling":
+		return lerpf(16.0, 35.0, d)
+	var bk := SkillBook.of(session) if session != null else null
+	return lerpf(28.0, maxf(46.0, float(weapon_loadout.get_active_moveset().get("projectile_speed_mps", 58.0))), d) * (bk.fx(local_slot, "ranged.arrow_speed_mult") if bk != null else 1.0)
+
+
+## The way his shot, his cast or his throw would leave now: his body draws, casts and throws along it (RigActor.shot_way, RigAim).
+func _hero_shot_way() -> Vector3:
+	var speed := 34.0
+	var grav := 1.2
+	if player_actor.throwing == player_actor.fsm.swing_id and player_actor.fsm.is_attack():
+		speed = float(Throwing.force(player_actor.fsm.heavy).get("speed_mps", 20.0))
+		grav = RangedArrowProjectile.GRAVITY
+	elif _active_archetype() == "recurve_bow":
+		speed = _bow_speed(maxf(0.45, _bow_draw_t))
+		grav = RangedArrowProjectile.GRAVITY
+	return _solve_shot(speed, grav)["velocity"]
+
+
 func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "arrow") -> Dictionary:
 	if player_actor == null or weapon_loadout == null or player_projectiles_root == null:
 		return {"ok": false}
@@ -4524,16 +4546,14 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 	_set_bow_rig_draw(clamped_draw)
 	var mv := weapon_loadout.get_active_moveset()
 	var tier := String(weapon_loadout.get_active_loadout().get("material_tier", "steel"))
-	var speed := lerpf(28.0, maxf(46.0, float(mv.get("projectile_speed_mps", 58.0))), clamped_draw)
+	var speed := _bow_speed(clamped_draw)
 	var dmg := snappedf(float(mv.get("base_damage", 28.0)) * lerpf(0.65, 1.25, clamped_draw), 0.1)
 	var ap := 0.35 if arrow_variant == "bodkin" else float(mv.get("armor_pierce", 0.25))
 	# cloud SK: the bow tree. A faster arrow, a short draw that still bites, a sharper head shot; and the felt armour
 	# pierce of the bow in hand (RigActor.skill_mods, bounded by FELT_CAPS) is now carried by the arrow itself.
 	var bk := SkillBook.of(session) if session != null else null
-	var sk_speed := bk.fx(local_slot, "ranged.arrow_speed_mult") if bk != null else 1.0
 	var sk_snap := bk.fx(local_slot, "ranged.snap_add") if bk != null else 0.0
 	var sk_head := bk.fx(local_slot, "ranged.headshot_mult") if bk != null else 1.0
-	speed *= sk_speed
 	if sk_snap > 0.0:
 		dmg = snappedf(float(mv.get("base_damage", 28.0)) * lerpf(minf(1.25, 0.65 + sk_snap), 1.25, clamped_draw), 0.1)
 	if String(player_actor.skill_mods.get("family", "")) == "ranged":
@@ -4542,7 +4562,6 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 	var from_hand := GearHolds.model(_equipped_world_weapon)
 	if from_hand == "sling":
 		arrow_variant = "sling_stone"           # (it loosed an arrow)
-		speed = lerpf(16.0, 35.0, clamped_draw)
 	elif from_hand == "crossbow":
 		arrow_variant = "bolt"
 	if player_actor.saddle != null and not player_actor.saddle.bears():
@@ -5079,6 +5098,9 @@ func _tick_live_combat(dt: float) -> void:
 	player_actor.parry_judge = _player_parry_open if combat_sys != null else Callable()
 	player_actor.strike_host = _on_hero_strike
 	player_actor.throw_judge = _throw_wanted
+	player_actor.shot_way = _hero_shot_way
+	if player_actor.anim != null and fsm != null:
+		player_actor.anim.casting = active_arch == "spell_staff" and fsm.is_attack() and not _staff_strikes(fsm)
 	if not player_actor.anim_event.is_connected(_on_hero_beat):
 		player_actor.anim_event.connect(_on_hero_beat)
 	_was_blocking = is_blocking

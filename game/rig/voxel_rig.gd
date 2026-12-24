@@ -86,6 +86,7 @@ var _bind_inv := {}
 var _body: Node3D        # the whole body (root_rot turns this about the feet)
 var _hands_posed := false
 var _in_gear_ik := false
+var _aim := Vector3.ZERO          # the pose's &"aim" (RigAim)
 const GRIP_POLE := Vector3(0.35, -0.3, 0.35)   # the forward hand's elbow out and forward: the arm passes before the chest
 var _grip_pole := GRIP_POLE
 var _skeleton := RID()   # RenderingServer skeleton shared by the skin meshes
@@ -750,7 +751,12 @@ func sync_skin(dt := 0.0) -> void:
 				_fb.call(&"set_face", face.bones(), _bone_list.size())
 		var away := TickSmooth.fraction(self, _tick_posed) if _fb.call(&"kept") else 1.0
 		var inside := is_inside_tree()
-		_fb.call(&"sync", global_transform if inside else Transform3D.IDENTITY, inside, dt, away, _full, now_s if now_s >= 0.0 else Time.get_ticks_msec() * 0.001)
+		var fresh := _skin_dirty
+		_skin_dirty = false
+		var moved: int = _fb.call(&"sync", global_transform if inside else Transform3D.IDENTITY, inside, dt, away, _full, now_s if now_s >= 0.0 else Time.get_ticks_msec() * 0.001)
+		if figure != null:
+			_shoulders_step(moved, fresh)
+			_cloak_step()
 		return
 	_sync_script(dt)
 
@@ -806,6 +812,7 @@ func _sync_script(dt: float) -> void:
 			if moved & (1 << on) or _shown_last.get(part, -1) != b:
 				_shown_last[part] = b
 				_put_bone(b, g[on])
+		_shoulders_step(moved, full)
 		_skirt_step(g, moved, dt)
 		if _full:
 			const HEAD_I := 2
@@ -815,7 +822,54 @@ func _sync_script(dt: float) -> void:
 				for i in fb.size():
 					_put_bone(_bone_list.size() + i, g[HEAD_I] * fb[i])
 			_sway_step(g, moved, dt)
+			_cloak_step()
 	_skin_dirty = false
+
+
+## A cloak falls from his shoulders behind his seat: when he leans back or to a side, its lower part is no more in his hips than
+## when he stands (it hung stiff from the back, and the tunic came through it).
+func _cloak_step() -> void:
+	if not (_full and _sway.has(CLOAK_LOW)):
+		return
+	var s: Dictionary = _sway[CLOAK_LOW]
+	var trunk := drawn_bone(ShoulderJoint.TRUNK)
+	var x: Transform3D = _fb.call(&"last_set", CLOAK_LOW) if _fb != null else trunk * (s.x as Transform3D)
+	var hips := drawn_bone(0)
+	var at := trunk * (s.at as Vector3)
+	var tip := x * (s.tip as Vector3)
+	var home := (rest[&"torso"] as Vector3) + (s.tip as Vector3)
+	var into := (hips.affine_inverse() * tip).z - home.z
+	if into > 0.0:
+		var down := tip - at
+		var to := down - hips.basis.z.normalized() * into
+		var turn := Basis(Quaternion(down.normalized(), to.normalized()))
+		x = Transform3D(turn, at - turn * at) * x
+	if into > 0.0 or _cloak_held:
+		_put_bone(CLOAK_LOW, x)
+	_cloak_held = into > 0.0
+
+
+var _cloak_held := false          # the cloak's lower bone was last set here
+
+
+## An upper arm as it hangs from the trunk at rest, in the trunk's drawn space.
+func _arm_home(i: int) -> Transform3D:
+	var b: StringName = RigParts.BONES[i]
+	var trunk: Basis = bind.get(&"torso", Basis.IDENTITY)
+	return Transform3D(trunk * (_bind_inv.get(b, Basis.IDENTITY) as Basis), rest[b])
+
+
+## The skin of the arms' roots goes with the trunk and the arm (ShoulderJoint).
+func _shoulders_step(moved: int, fresh: bool) -> void:
+	for side in 2:
+		var i := ShoulderJoint.ARMS[side]
+		if not (fresh or moved & (1 << i)):
+			continue
+		var trunk := drawn_bone(ShoulderJoint.TRUNK)
+		var home := _arm_home(i)
+		var first := ShoulderJoint.first(side)
+		_put_bone(first, trunk * home)
+		_put_bone(first + 1, trunk * ShoulderJoint.half(home, trunk.affine_inverse() * drawn_bone(i), side))
 
 
 func hilt_at_left() -> bool:
@@ -968,6 +1022,7 @@ func set_pose(pose: Dictionary, far := false) -> void:
 	_grip_l = _hands_posed and (pose[&"gear_ik"] as Vector3).x > 0.4
 	_grip_r = _hands_posed and (pose[&"gear_ik"] as Vector3).y > 0.02
 	_grip_pole = pose.get(&"grip_pole", GRIP_POLE)
+	_aim = pose.get(&"aim", Vector3.ZERO)
 	if _hands_posed:
 		_in_gear_ik = true
 		_gear_ik(pose[&"gear_ik"])
@@ -1060,6 +1115,7 @@ func _make_strap() -> MeshInstance3D:
 		_strap_job = StrapJob.new()
 		_strap_job.rd = desc.duplicate()
 		_strap_job.joint = rest[&"upper_arm_l"]
+		_strap_job.arm = _arm_home(ShoulderJoint.ARMS[1])
 	elif meshes.has(&"torso"):
 		var tris := (meshes[&"torso"] as MeshInstance3D).mesh.get_faces()
 		_band_on(strap, _strap_band(tris, rest[&"upper_arm_l"]))
@@ -1086,23 +1142,36 @@ static func _band_on(strap: MeshInstance3D, band: PackedVector3Array) -> void:
 ## while his hand is still on its way to his shoulder.
 class StrapJob extends FigureModel.Job:
 	var joint: Vector3                   # the left shoulder's
+	var arm: Transform3D                 # and how that arm hangs from the trunk
 	var band := PackedVector3Array()
 
 	func run() -> void:
 		model = FigureModel.new()
 		if not model.sculpt.plan(rd):
 			return
-		var a: Array = model.bone_arrays(&"torso")
-		if a.is_empty():
+		var tris := _tris(&"torso", Transform3D.IDENTITY, -INF)
+		if tris.is_empty():
 			return
-		var verts: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
-		var tris := verts
-		if a[Mesh.ARRAY_INDEX] is PackedInt32Array and not (a[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
-			tris = PackedVector3Array()
-			for i: int in a[Mesh.ARRAY_INDEX] as PackedInt32Array:
-				tris.append(verts[i])
+		tris.append_array(_tris(&"upper_arm_l", arm, joint.y - 0.05))      # it lies over the sleeve's top as well
 		band = VoxelRig._strap_band(tris, joint)
 		model = null
+
+	func _tris(bone: StringName, at: Transform3D, above: float) -> PackedVector3Array:
+		var out := PackedVector3Array()
+		var a: Array = model.bone_arrays(bone)
+		if a.is_empty():
+			return out
+		var verts: PackedVector3Array = at * (a[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+		var idx := PackedInt32Array()
+		if a[Mesh.ARRAY_INDEX] is PackedInt32Array:
+			idx = a[Mesh.ARRAY_INDEX]
+		if idx.is_empty():
+			idx = PackedInt32Array(range(verts.size()))
+		for i in range(0, idx.size(), 3):
+			if minf(verts[idx[i]].y, minf(verts[idx[i + 1]].y, verts[idx[i + 2]].y)) > above:
+				for k in 3:
+					out.append(verts[idx[i + k]])
+		return out
 
 
 var _strap_job: StrapJob
@@ -1120,62 +1189,80 @@ static func _strap_band(tris: PackedVector3Array, joint: Vector3) -> PackedVecto
 		if absf(p.y - low.y) < 1.3 * S and p.z > -0.5 * S:
 			low.x = minf(low.x, p.x)
 	# A taut strap lies where a plane from that shoulder to the ribs of the other side cuts him, and goes straight over his
-	# hollows: the hull of the cut, over the strap's whole breadth.
+	# hollows: the hull of the cut. Each of its edges has a cut of its own: laid flat over its breadth, the strap stood off the
+	# slope of the shoulder with one edge in the air (the owner, 23 December).
 	var way := (low - top).normalized()
 	var across := Vector3(-way.y, way.x, 0.0)
 	var from := Vector3(top.x, top.y, 0.0)
 	var along := Vector3(way.x, way.y, 0.0)
-	var most := (low - top).length() + 0.15 * S
-	var wide := 0.5 * S
-	var cut := PackedVector2Array()
-	for i in range(0, tris.size(), 3):
-		var da := (tris[i] - from).dot(across)
-		var db := (tris[i + 1] - from).dot(across)
-		var dc := (tris[i + 2] - from).dot(across)
-		if minf(da, minf(db, dc)) > wide or maxf(da, maxf(db, dc)) < -wide:
-			continue
-		var d: Array[float] = [da, db, dc]
-		for k in 3:
-			var a := tris[i + k]
-			var b := tris[i + (k + 1) % 3]
-			var x := d[k]
-			var y := d[(k + 1) % 3]
-			if absf(x) <= wide:
-				cut.append(Vector2((a - from).dot(along), a.z))
-			for edge: float in [-wide, 0.0, wide]:
-				if (x < edge) != (y < edge):
-					var q := a.lerp(b, (edge - x) / (y - x))
-					cut.append(Vector2((q - from).dot(along), q.z))
-	for i in cut.size():
-		cut[i].x = minf(cut[i].x, most)
-	var ring := PackedVector2Array()
-	for q in Geometry2D.convex_hull(cut):
-		if ring.is_empty() or q.distance_to(ring[-1]) > 0.012:
-			ring.append(q)
-	if ring.size() > 2 and ring[0].distance_to(ring[-1]) <= 0.012:
-		ring.remove_at(ring.size() - 1)
-	if ring.size() < 3:
-		return band
-	var rows: Array[PackedVector3Array] = []
-	var middle := Vector2.ZERO
-	for q in ring:
-		middle += q / ring.size()
-	for i in ring.size() + 1:
-		var q := ring[i % ring.size()]
-		var t := ((q - ring[(i - 1 + ring.size()) % ring.size()]).normalized() + (ring[(i + 1) % ring.size()] - q).normalized()).normalized()
-		var n := Vector2(t.y, -t.x)
-		if n.dot(q - middle) < 0.0:
-			n = -n
-		var out := along * n.x + Vector3(0.0, 0.0, n.y)
-		var c := from + along * q.x + Vector3(0.0, 0.0, q.y) + out * 0.06 * S
-		rows.append(PackedVector3Array([c - across * wide, c + across * wide, c - across * wide + out * 0.18 * S, c + across * wide + out * 0.18 * S]))
-	for i in rows.size() - 1:
-		var a := rows[i]
-		var b := rows[i + 1]
-		band.append_array([a[2], a[3], b[3], a[2], b[3], b[2]])
-		band.append_array([a[0], a[2], b[2], a[0], b[2], b[0]])
-		band.append_array([a[3], a[1], b[1], a[3], b[1], b[3]])
+	var most := (low - top).length() + 1.2 * S
+	var hulls: Array[PackedVector2Array] = []
+	var middle := Vector2((low - top).length() * 0.5, 0.0)
+	for e in STRAP_EDGES + 1:
+		var edge := (float(e) / STRAP_EDGES - 0.5) * S
+		var cut := PackedVector2Array()
+		for i in range(0, tris.size(), 3):
+			for k in 3:
+				var a := tris[i + k]
+				var b := tris[i + (k + 1) % 3]
+				var x := (a - from).dot(across) - edge
+				var y := (b - from).dot(across) - edge
+				if (x < 0.0) != (y < 0.0):
+					var q := a.lerp(b, x / (x - y))
+					cut.append(Vector2(minf((q - from).dot(along), most), q.z))
+		var hull := Geometry2D.convex_hull(cut)
+		if hull.size() < 4:
+			return band
+		hulls.append(hull)
+	# round him in even steps, and the corners of the hull drawn over: leather does not break
+	var rings: Array[PackedVector2Array] = []
+	for hull in hulls:
+		var ring := PackedVector2Array()
+		for i in STRAP_ROUND:
+			ring.append(_hull_at(hull, middle, TAU * i / STRAP_ROUND))
+		for turn in 2:
+			var was := ring.duplicate()
+			for i in STRAP_ROUND:
+				var soft := (was[(i + STRAP_ROUND - 1) % STRAP_ROUND] + was[i] * 2.0 + was[(i + 1) % STRAP_ROUND]) * 0.25
+				ring[i] = soft if soft.distance_to(middle) > was[i].distance_to(middle) else was[i].lerp(soft, 0.5)
+		rings.append(ring)
+	var under: Array[PackedVector3Array] = []
+	var over: Array[PackedVector3Array] = []
+	for e in STRAP_EDGES + 1:
+		var u := PackedVector3Array()
+		var o := PackedVector3Array()
+		var edge := (float(e) / STRAP_EDGES - 0.5) * S
+		for i in STRAP_ROUND + 1:
+			var q := rings[e][i % STRAP_ROUND]
+			var t := rings[e][(i + 1) % STRAP_ROUND] - rings[e][(i + STRAP_ROUND - 1) % STRAP_ROUND]
+			var n := Vector2(t.y, -t.x).normalized()
+			if n.dot(q - middle) < 0.0:
+				n = -n
+			var out := along * n.x + Vector3(0.0, 0.0, n.y)
+			var c := from + along * q.x + Vector3(0.0, 0.0, q.y) + across * edge
+			u.append(c - out * 0.05 * S)
+			o.append(c + out * 0.2 * S)
+		under.append(u)
+		over.append(o)
+	for i in STRAP_ROUND:
+		for e in STRAP_EDGES:
+			band.append_array([over[e][i], over[e + 1][i], over[e + 1][i + 1], over[e][i], over[e + 1][i + 1], over[e][i + 1]])
+		band.append_array([under[0][i], over[0][i], over[0][i + 1], under[0][i], over[0][i + 1], under[0][i + 1]])
+		band.append_array([over[-1][i], under[-1][i], under[-1][i + 1], over[-1][i], under[-1][i + 1], over[-1][i + 1]])
 	return band
+
+
+const STRAP_EDGES := 3
+const STRAP_ROUND := 40
+
+
+static func _hull_at(hull: PackedVector2Array, middle: Vector2, turn: float) -> Vector2:
+	var to := middle + Vector2.from_angle(turn) * 9.0
+	for i in hull.size() - 1:                            # (the last corner is the first)
+		var hit: Variant = Geometry2D.segment_intersects_segment(middle, to, hull[i], hull[i + 1])
+		if hit != null:
+			return hit
+	return middle
 
 
 ## Puts the held shield on the back (or the buckler on the belt) while the body's stance is one of SLING_STANCES,
@@ -1644,6 +1731,16 @@ func _rest_in_body(b: StringName) -> Transform3D:
 	return local if par == &"" else _rest_in_body(par) * local
 
 
+## What was a bone's front (+Z of the body) when it was bound, in the bone's own axes.
+func bind_front(b: StringName) -> Vector3:
+	if not _bind_fronts.has(b):
+		_bind_fronts[b] = _rest_in_body(b).basis.orthonormalized().inverse() * Vector3.BACK
+	return _bind_fronts[b]
+
+
+var _bind_fronts := {}
+
+
 ## The walk's legs (lane prod-motion): each ankle is put where the gait has that foot (RigAnimator._step_legs) and the leg
 ## is bent to it from wherever the pose, the posture and the load have left the hips, so a foot that stands on the ground
 ## stays on its spot whatever the body above it does, for every length of leg. `how` = (weight, way of travel x, z).
@@ -1868,6 +1965,11 @@ func _gear_ik(g: Vector3) -> void:
 				var hand_h := (global_transform.affine_inverse() * sock.origin).y
 				slide = clampf(float(carried.get_meta(&"butt_m")) - hand_h / up, -0.4, 0.4) * minf(g.z / PLANT_FULL, 1.0)
 		carried.position = Vector3(0.0, slide + haft_out, 0.0)
+	var bow := _held_with(&"set_draw_amount")
+	if bow != null and not is_equal_approx(float(bow.get(&"draw_amount")), g.y):
+		bow.call(&"set_draw_amount", g.y)
+	if _aim.z > 0.001:
+		RigAim.turn(self, _aim, bow if bow != null else carried)
 	if g.x > 0.001:
 		var main := held(&"weapon_r")
 		if main != null and main.has_meta(&"in_hand"):
@@ -1901,10 +2003,7 @@ func _gear_ik(g: Vector3) -> void:
 					and g.x > 0.999 and grip.position.y > least + 0.001:
 				grip.position.y = maxf(grip.position.y - 0.4 * S, least)
 				target = grip.global_position
-	var bow := _held_with(&"set_draw_amount")
 	if bow != null:
-		if not is_equal_approx(float(bow.get(&"draw_amount")), g.y):
-			bow.call(&"set_draw_amount", g.y)
 		var nock := bow.get_node_or_null("StringNock") as Node3D
 		if nock != null and g.y > 0.02:
 			_take(&"_r", nock.global_position, bow.global_transform.basis.y, torso.global_transform * Vector3(-0.9, 0.1, -0.35), 1.0,

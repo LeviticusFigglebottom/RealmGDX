@@ -163,6 +163,33 @@ func _handed(a: Array, bones: PackedInt32Array, far: bool, every := false) -> Ar
 		var fore := FigureOps.bone_index(StringName("lower_arm" + side))
 		if bones.has(fore):
 			a = _join(a, hand_arrays(&"cuff", side == "_r", far), fore, (sculpt.joints[hand] - sculpt.joints[fore]) / 16.0)
+	return _rooted(a, bones)
+
+
+## The upper arms' roots are of the trunk and of the arm at once: the first of them stays where the arm leaves the body, what
+## follows goes over to the arm (ShoulderJoint says where the bones between are). Rigid, an arm was a peg beside the trunk with
+## a round end, and with the shoulder raised there was air between them (the owner, 23 December). At rest nothing moves by it:
+## all three bones are the arm's own then.
+static func _rooted(a: Array, bones: PackedInt32Array) -> Array:
+	if a.is_empty() or not (bones.has(ShoulderJoint.ARMS[0]) or bones.has(ShoulderJoint.ARMS[1])):
+		return a
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var on: PackedInt32Array = a[Mesh.ARRAY_BONES]
+	var w: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+	for i in v.size():
+		var side := ShoulderJoint.ARMS.find(on[i * 4])
+		if side < 0:
+			continue
+		var u := clampf((-v[i].y - ShoulderJoint.FROM) / (ShoulderJoint.TO - ShoulderJoint.FROM), 0.0, 1.0)
+		if u >= 1.0:
+			continue
+		on[i * 4 + 1] = ShoulderJoint.first(side)
+		on[i * 4 + 2] = ShoulderJoint.first(side) + 1
+		w[i * 4] = u * u
+		w[i * 4 + 1] = (1.0 - u) * (1.0 - u)
+		w[i * 4 + 2] = 2.0 * u * (1.0 - u)
+	a[Mesh.ARRAY_BONES] = on
+	a[Mesh.ARRAY_WEIGHTS] = w
 	return a
 
 
