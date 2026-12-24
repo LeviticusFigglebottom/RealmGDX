@@ -1,5 +1,7 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
+**2026-12-24 17:12 UTC: new session started (seventh, after the usage limit).** Pushed after the last lines here: `cloud-mq-next6` dcd59dc9d, `cloud-mq-goals` 2298781c2. I join both with the newest next6 0515da930 on `claude/cloud-mq-next6`, run its suites anew and name ONE sha.
+
 **2026-12-24 02:20 UTC: new session started (sixth, fresh account).** There is no "HANDOFF 23 Dec" here, so I work from the newest entry below, its shas checked against origin.
 **Your order, drawn-in 766f8afb onto next6: it is in next6 already** (766f8afb, a28b395a and c43a7e10 are ancestors of 9431500c1). What is not in is `claude/cloud-mq-join` 64f3ef06, which holds everything of ours; I merge next6 into it as `claude/cloud-mq-next6` (9 files conflict), prove it and name ONE sha. After it: `cloud-mq-ambitions`, then PR's errands.
 
