@@ -4,6 +4,8 @@
 
 **Taken by GT10, 21:40 UTC: test_projectile_aim, test_cloak_falls, test_shoulder_closed, test_hand_grip, test_saddle_fight, test_throwing.** What is not named here is free.
 
+**test_throwing, one row red in three runs of three (two of the suite, one of a copy): "REST he can take it up".** The key is the horse's, not the javelin's. A copy of the test that prints the target (local, not in git) says: `horses:own_knight`, "untie", 1.14 m off at 140 degrees from where he looks; the javelin lies 0.6 m off, straight behind him by the same reckoning (180 degrees), because the test sets him down beside it and does not turn him. InteractPick goes mostly by the angle, so the tied horse wins. In play he would have to look at the javelin; the horse is simply tied where the test throws. Whether the test should turn him, or a thing at his feet should win, is the lane's to say. The row "parent_playtest3" tells whether the horse stood there before the merge.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_projectile_aim | bff5aa4f | pass | 58 | 2.5 | 0 |
