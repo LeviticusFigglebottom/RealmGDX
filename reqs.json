@@ -199,5 +199,13 @@
  "1224_231224_look_gt3": {
   "branch": "claude/look-weather",
   "commit": "5eadbf686"
+ },
+ "1224_233500_switch-first-a_gt3": {
+  "branch": "claude/cloud-t-switch",
+  "commit": "d7bfed25c"
+ },
+ "1224_233151_motion-ride_gt3": {
+  "branch": "claude/prod-motion-ride",
+  "commit": "d93db4166"
  }
 }

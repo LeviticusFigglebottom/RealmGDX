@@ -1,0 +1,1 @@
+{"req": "1224_233500_switch-first-a_gt3", "name": "test_site_kept", "wt": "/home/user/w/switch", "cmd": "exec $G --headless --path game --script res://world/dungeons/tests/test_site_kept.gd", "guard": 2700, "mem": 3.3}

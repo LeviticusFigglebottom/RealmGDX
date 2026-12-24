@@ -1,0 +1,1 @@
+{"req": "1224_233500_switch-first-a_gt3", "name": "test_ws8b_barrow_save", "wt": "/home/user/w/switch", "cmd": "exec $G --headless --path game --script res://world/dungeons/tests/test_ws8b_barrow_save.gd", "guard": 2700, "mem": 2.8}

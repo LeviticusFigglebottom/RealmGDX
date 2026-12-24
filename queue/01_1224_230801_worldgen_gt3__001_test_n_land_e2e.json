@@ -1,1 +1,0 @@
-{"req": "1224_230801_worldgen_gt3", "name": "test_n_land_e2e", "wt": "/home/user/w/wgc", "cmd": "exec $G --headless --path game --script res://scenes/valley/n/tests/test_n_land_e2e.gd", "guard": 2700, "mem": 3.7}

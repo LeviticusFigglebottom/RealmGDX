@@ -1,0 +1,1 @@
+{"req": "1224_233500_switch-first-a_gt3", "name": "test_config_menu_offer.region_0", "wt": "/home/user/w/switch", "cmd": "exec $G --headless --path game --script res://tests/config_live/test_config_menu_offer.gd", "guard": 2700, "mem": 3.6, "env": {"REALM_REGION": "0"}}

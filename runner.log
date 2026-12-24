@@ -252,3 +252,11 @@
 23:21:13 1224_230216_creatures_gt3 {'name': 'test_place_bodies', 'verdict': 'red', 'rc': 1, 'sec': 961, 'peak': 2.8, 'se': 0, 'leak': False, 'beside': 2, 'end': '23:21'}
 23:24:41 1224_230450_motion-ride_gt3 {'name': 'test_saddle_pass.on_a206c197', 'verdict': 'red', 'rc': 8, 'sec': 234, 'peak': 2.2, 'se': 0, 'leak': False, 'beside': 2, 'end': '23:24'}
 23:26:00 1224_230450_motion-ride_gt3 {'name': 'test_horse_river_country.on_a206c197', 'verdict': 'red', 'rc': 1, 'sec': 286, 'peak': 3.7, 'se': 0, 'leak': True, 'beside': 2, 'end': '23:26'}
+23:31:10 1224_230801_worldgen_gt3 {'name': 'test_n_home_e2e', 'verdict': 'red', 'rc': 1, 'sec': 309, 'peak': 4.1, 'se': 0, 'leak': True, 'beside': 2, 'end': '23:31'}
+23:31:50 1224_173052_creatures {'name': 'test_site_dungeon_build', 'verdict': 'killed (memory?)', 'rc': -9, 'sec': 2050, 'peak': 4.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '23:31'}
+23:32:44 1224_231224_look_gt3 {'name': 'test_snow_weather', 'verdict': 'PASS', 'rc': 0, 'sec': 53, 'peak': 2.6, 'se': 0, 'leak': False, 'beside': 1, 'end': '23:32'}
+23:35:51 1224_233151_motion-ride_gt3 {'name': 'test_horse_river', 'verdict': 'PASS', 'rc': 0, 'sec': 181, 'peak': 3.6, 'se': 0, 'leak': True, 'beside': 2, 'end': '23:35'}
+23:36:42 1224_233151_motion-ride_gt3 {'name': 'test_saddle_pass', 'verdict': 'PASS', 'rc': 0, 'sec': 237, 'peak': 2.2, 'se': 0, 'leak': False, 'beside': 1, 'end': '23:36'}
+23:39:12 1224_230612_motion-ride_gt3 {'name': 'test_ride_beats_running', 'verdict': 'red', 'rc': 1, 'sec': 870, 'peak': 3.6, 'se': 0, 'leak': True, 'beside': 2, 'end': '23:39'}
+23:39:38 1224_233151_motion-ride_gt3 {'name': 'test_horse_river_country', 'verdict': 'red', 'rc': 1, 'sec': 226, 'peak': 3.6, 'se': 0, 'leak': True, 'beside': 2, 'end': '23:39'}
+23:40:51 1224_233500_switch-first-a_gt3 {'name': 'test_config_menu_offer', 'verdict': 'red', 'rc': -6, 'sec': 73, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '23:40'}
