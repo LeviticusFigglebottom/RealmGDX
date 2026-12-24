@@ -1,1 +1,0 @@
-{"req": "1224_210319_perf-way3_gt3", "name": "test_no_unseen_wall", "wt": "/home/user/w/way", "cmd": "exec $G --headless --path game --script res://world/region/tests/test_no_unseen_wall.gd", "guard": 2700, "mem": 4.3}
