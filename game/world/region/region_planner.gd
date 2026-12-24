@@ -774,6 +774,8 @@ func _give_back(win: PackedInt32Array, scores: Array, bias: PackedFloat64Array, 
 ## out of the lands that have plenty.
 func _whole_pieces(win: PackedInt32Array, k: int, basin_idx: int, hold: PackedByteArray, odd_ones: PackedByteArray, rich: float) -> void:
 	var whole := int(ceilf(float((rules["biomes"] as Dictionary)["piece_km2"]) * 1.0e6 / (cell * cell)))
+	if (rules["biomes"] as Dictionary).has("scrap_km2"):      # its scraps are gone, so its one piece is all it has: that must be a land's worth
+		whole = maxi(whole, int(ceilf(_least_share() * 1.05 * float(n * n))))
 	var sizes := _pieces(win, k)
 	var counts := PackedInt32Array()
 	counts.resize(k)
@@ -910,6 +912,11 @@ func _neighbours_agree(win: PackedInt32Array, k: int, hold: PackedByteArray, odd
 		ok.append(row)
 	var steps := int(ceilf(float(rb["between_m"]) * 0.5 / cell))
 	var at_odds := 0
+	var keep := int(ceilf(_least_share() * float(n * n)))      # what a land needs to be one: no band takes it below that
+	var counts := PackedInt32Array()
+	counts.resize(k)
+	for o in n * n:
+		counts[win[o]] += 1
 	for turn in 3:                         # a third land's own far side may meet a fourth
 		var links := {}                    # pair -> the nodes on both sides of where they meet
 		for o in n * n:
@@ -953,7 +960,9 @@ func _neighbours_agree(win: PackedInt32Array, k: int, hold: PackedByteArray, odd
 			while head < open.size():
 				var c: int = open[head]
 				head += 1
-				if hold[c] == 0 and (src[c] == a2 or src[c] == b2):
+				if hold[c] == 0 and (win[c] == a2 or win[c] == b2) and counts[win[c]] > keep:
+					counts[win[c]] -= 1
+					counts[best] += 1
 					win[c] = best
 				if int(seen[c]) >= steps:
 					continue
