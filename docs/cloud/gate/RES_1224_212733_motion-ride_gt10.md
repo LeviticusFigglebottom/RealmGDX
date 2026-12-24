@@ -4,6 +4,8 @@
 
 **Taken by GT10, 21:30 UTC: test_horse_river_country.** What is not named here is not mine.
 
+**One row red, one place better than on 8e5418ff:** straight on does not get her out at 4 of 13 waters (5 before; the row allows a quarter, that is 3). (96, -672) is mended; left are (-88, -296), (56, -880), (-816, -264), (104, -808), the same as in both runs on 8e5418ff. A way out exists at each, he can get down everywhere, and the planted old rule is caught (4 of 13).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_horse_river_country | fc2a37b6 | **FAIL** rc=1 | 257 | 3.8 | 0 |
