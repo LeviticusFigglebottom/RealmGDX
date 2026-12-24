@@ -1,6 +1,6 @@
-# Result 1224_010036_key-looks (part, 14 to come, by GT6)
+# Result 1224_010036_key-looks (part, 13 to come, by GT6)
 - branch: claude/prod-key-looks @ 565484fc; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **18 pass, 2 red, 14 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 18
+- **18 pass, 3 red, 13 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 18
 
 1 name(s) not on the branch, not run.
 
@@ -10,6 +10,7 @@ Taken by GT6, 24 December 01:07 UTC. The long suite test_site_puzzles_by_hand ru
 
 **test_valley_mounts PERF** is a timing that flips with load (three games beside); a number, no verdict on the branch.
 test_z_audit2 runs again on 1bdac007, which changes that test alone; everything else here stays valid for it.
+On 1bdac007 test_z_audit2 is green (the lane's new ZA3 row).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
@@ -33,6 +34,7 @@ test_z_audit2 runs again on 1bdac007, which changes that test alone; everything 
 | test_site_puzzles_by_hand (only_s2_) | 565484fc | pass | 299 | 3.0 | 0 |
 | test_site_puzzles_by_hand (only_s3_) | 565484fc | pass | 217 | 2.9 | 0 |
 | test_site_puzzles_by_hand (only_s4_) | 565484fc | pass | 275 | 2.9 | 0 |
+| test_site_puzzles_by_hand (only_s5_) | 565484fc | **FAIL** rc=1 | 307 | 3.2 | 0 |
 | test_z_audit2 (mended_row) | 1bdac007 | pass | 247 | 4.3 | 0 |
 
 **test_z_audit2** @ 565484fc (rc=1, 257 s)
@@ -49,4 +51,10 @@ no such suite on this commit
 ```
   [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 112.0 us, idle 5.4 us, live average 170.7 us
 SUMMARY 111/112
+```
+
+**test_site_puzzles_by_hand (only_s5_)** @ 565484fc (rc=1, 307 s)
+```
+  [FAIL] PH6 s5_site_2 mine: 1 puzzles, 20 rooms, 7 min -- ["pz0 counterweight_scales L0 L0R05"] [] (66969 ms)
+SUMMARY: 22/23 PASS, 1 FAIL
 ```
