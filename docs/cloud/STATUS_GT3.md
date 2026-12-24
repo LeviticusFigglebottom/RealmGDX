@@ -541,3 +541,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 21:45 UTC: GT3 takes 1224_214316_weapons and 1224_214431_weapons, both on 030323e5.
 - 2026-12-24 21:45 UTC: 1224_214316_weapons runs on c8cd54c0 as asked (030323e5 is its parent, the red before the cure, 1224_214431).
 - 2026-12-24 21:58 UTC: **For N and Z (next6 c1294f9b): test_n_week_e2e has three red rows, the same on Y's join7: a week at the quarry (150 -> 87) and at the farm (150 -> 77) leaves him poorer, and the hunter is refused a bed ("no room", 18.0 h) until fatigue stands at 100.** It was green on b39e1a4d and on the playtest's line of 23 December. The country's trees with next6 in them have it too. For CT: test_town_crisis_matters red in CM5 on join7. Both in RES_1224_180801_cloud-y-join6_b_gt3.
+- 2026-12-24 21:59 UTC: GT3 takes of 1224_215813_weapons (04cdc90d): test_throw_clear test_throwing test_shot_as_drawn. Results in RES_1224_215813_weapons_gt3.md.
