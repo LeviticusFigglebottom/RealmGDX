@@ -1,6 +1,6 @@
-# Result 1224_010036_key-looks (part, 17 to come, by GT6)
+# Result 1224_010036_key-looks (part, 16 to come, by GT6)
 - branch: claude/prod-key-looks @ 565484fc; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **14 pass, 2 red, 17 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 17
+- **15 pass, 2 red, 16 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 17
 
 1 name(s) not on the branch, not run.
 
@@ -29,6 +29,7 @@ Taken by GT6, 24 December 01:07 UTC. The long suite test_site_puzzles_by_hand ru
 | test_n_needs_e2e | 565484fc | pass | 229 | 3.4 | 0 |
 | test_site_puzzles_by_hand (all_places_without_PH6) | 565484fc | pass | 530 | 3.0 | 0 |
 | test_site_puzzles_by_hand (only_s1_) | 565484fc | pass | 185 | 3.0 | 0 |
+| test_site_puzzles_by_hand (only_s2_) | 565484fc | pass | 299 | 3.0 | 0 |
 
 **test_z_audit2** @ 565484fc (rc=1, 257 s)
 ```
