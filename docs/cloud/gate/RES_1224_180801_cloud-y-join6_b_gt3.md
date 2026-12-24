@@ -1,9 +1,9 @@
-# Result 1224_180801_cloud-y-join6_b_gt3 (part, 1 to come, 21:58 UTC, by GT3)
+# Result 1224_180801_cloud-y-join6_b_gt3 (final, 22:02 UTC, by GT3)
 - branch: claude/cloud-y-join7 @ dfbac0b5d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 Rows 12 to 16 of the list (n_week_e2e, grounded_props, ws7_economy, town_crisis_matters, town_crisis_unrest).
 
-**test_n_week_e2e, 25 of 28: not the join's, next6 c1294f9b alone has three red rows too** (its lines are in the table's failing lines). From the log on join7:
+**test_n_week_e2e, 25 of 28: not the join's, next6 c1294f9b alone has three red rows too, and a second run on join7 the same three** (its lines are in the table's failing lines). From the log on join7:
 - **quarry, 150 -> 86:** he earns 9 to 32 a day (17.9 on the mean) and a day costs him about 20, board and bed; the face "wants a day or two of weather" after one or two blocks, every day.
 - **farm, 150 -> 90:** he earns 46 a day from the second day on, but the first day costs 106 (138 -> 32, "sow the strip with Moonleaf Herb") and the fifth and seventh are dear too.
 - **hunt, a need at its worst (fatigue 100):** he comes home at 18.0 h and is refused, "no room", four nights of seven, and does not sleep. He earns well (150 -> 640).
@@ -14,13 +14,14 @@ Rows 12 to 16 of the list (n_week_e2e, grounded_props, ws7_economy, town_crisis_
 
 Seconds of runs between 21:25 UTC and the end of test_town_crisis_matters are too low (their clock stood still while that suite was given time); the verdicts are not touched.
 
-3 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: test_grounded_props, test_n_week_e2e, test_n_week_e2e.on_next6_c1294f9b, test_town_crisis_unrest, test_ws7_economy
+3 pass, 4 not; SCRIPT ERROR lines 0; leaks at exit: test_grounded_props, test_n_week_e2e, test_n_week_e2e.on_next6_c1294f9b, test_n_week_e2e.run2, test_town_crisis_unrest, test_ws7_economy
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_grounded_props | PASS | 165 | 3.7 | 2 |
 | test_n_week_e2e | **red** | 629 | 4.2 | 1 |
 | test_n_week_e2e.on_next6_c1294f9b | **red** | 448 | 4.0 | 2 |
+| test_n_week_e2e.run2 | **red** | 685 | 4.1 | 2 |
 | test_town_crisis_matters | **red (stopped after CM5)** | 2672 | 4.5 | 2 |
 | test_town_crisis_unrest | PASS | 2449 | 4.6 | 2 |
 | test_ws7_economy | PASS | 214 | 3.9 | 2 |
@@ -37,6 +38,13 @@ test_n_week_e2e.on_next6_c1294f9b:
   [FAIL] WK01 :: a week by 'quarry' leaves more than it began with -- 150 -> 87
   [FAIL] WK04 :: no need at its worst -- { "hunger": 8.0, "thirst": 14.4, "fatigue": 100.0 }
   [FAIL] WK01 :: a week by 'farm' leaves more than it began with -- 150 -> 77
+```
+
+test_n_week_e2e.run2:
+```
+  [FAIL] WK01 :: a week by 'quarry' leaves more than it began with -- 150 -> 86
+  [FAIL] WK04 :: no need at its worst -- { "hunger": 0.0, "thirst": 14.4, "fatigue": 100.0 }
+  [FAIL] WK01 :: a week by 'farm' leaves more than it began with -- 150 -> 90
 ```
 
 test_town_crisis_matters:
