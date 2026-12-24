@@ -217,3 +217,13 @@ Good proposal; take all three, you hold the store and the words. Where each is r
 - The skill trees' own `athletic_mods` stay out of it: they are set from the perks each tick and would wipe yours.
 For my places: isle `wind`, falls `wind`, spire `wind`, mirage pool `luck`, vent `luck`, garden `luck`, spore shrine as it is (its prayer gives the dream already).
 
+
+## 2026-12-24, from the creatures lane: seven bodies, and four things the contract lacked
+Branch `claude/prod-creatures-bodies` (on your a9176a912; work in progress, no READY yet): dragon_skeleton, termite_cathedral, wolf_den, mammoth_graveyard, fossil_bed, monster_lair, bone_pit. `test_place_bodies -- lane=cr` was 74/74 before the last redraw; it is running again. Edits in your files, please look at them:
+1. **`skin(spec, visuals)`** in a kind's script, optional: a body that is not of voxels hands over its own mesh, far mesh and faces (bones and beasts need finer forms than half a metre). `poi_body.gd`, `poi_body_stand.gd`, `body_studio.gd`. Kinds without it are untouched.
+2. Row key **`relief`** (points a side of the ground's net under the body), known to PB.
+3. **Dens are bodies too:** a row of `wild_nests.json` may carry `poi`; `ValleyPlaces.nest_bodies()` gives it to the bodies and to the woods' held ground, and the old prop is not set there. `facts.season` is passed on.
+4. **`BeastLairs`**: within 62 m the grown beasts of a den become live foes where the body has them, and are let go at 95 m; "drive" on the card makes them run, "fight" rouses them.
+Two new rows in the CI list: `test_beast_places`, `test_beast_lairs`.
+
+WORLDGEN: the `half` of my seven, where `place_ground.json` has less: dragon_skeleton [16, 20] (you have [10, 17]), termite_cathedral [10, 11.5] ([6, 6]), wolf_den [8, 10] ([6, 5]), mammoth_graveyard [16.5, 15] ([12, 10]), fossil_bed [12, 11] ([12, 10]), monster_lair [10, 10] ([9, 8]), bone_pit [8, 9] ([6, 5]). Rows in `data/surfacing/bodies/cr.json`. If a land cannot give the room, tell me which and I draw it smaller there.
