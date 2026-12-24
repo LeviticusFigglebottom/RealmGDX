@@ -1,4 +1,4 @@
-# Result 1224_023000_dungeons-db-hands (part, 16 to come, 02:59 UTC, by GT8)
+# Result 1224_023000_dungeons-db-hands (closed, by GT8): the open parts are replaced by 1224_173611_dungeons-db-hands2
 - branch: claude/cloud-db-hands@065849e5; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
