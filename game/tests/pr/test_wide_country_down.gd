@@ -197,6 +197,7 @@ func _by_the_ways(to: Vector3, stop: float) -> float:
 	var cell := func(at: Vector3) -> Vector3: return (at - w.dungeon_world_pos(Vector3.ZERO)) * 16.0
 	var t0 := Time.get_ticks_msec()
 	while v._in_dungeon and p._flat(p.pos(), to) > stop and Time.get_ticks_msec() - t0 < 240000 and not v.player_actor.is_down():
+		v.player_actor.vitals.hp = v.player_actor.vitals.max_hp      # the way is what is tested, not how this hand fights
 		var f := _foe(3.0)
 		if not f.is_empty():
 			p.look_at(f["pos"])
@@ -259,14 +260,18 @@ func _asked() -> void:
 	var talk := ValleyTalk.of(v)
 	await p.close_all()
 	var opened := false
+	var asked: Array = []                              # the healer's key is for his wounds: then the next one
 	for _try in 8:
 		var near := {}
 		for a: Object in v.ai_director.residents.agents:
 			var ap: Vector3 = a.get(&"pos")
+			if a in asked:
+				continue
 			if near.is_empty() or p.pos().distance_to(ap) < p.pos().distance_to(near["pos"]):
-				near = {"pos": ap}
+				near = {"pos": ap, "who": a}
 		if near.is_empty():
 			break
+		asked.append(near["who"])
 		await p.go(near["pos"], 1.5)
 		await p.frames(4)
 		if p.prompt().contains("Talk"):

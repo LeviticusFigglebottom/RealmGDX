@@ -203,7 +203,7 @@ func _rules() -> void:
 func _pick() -> void:
 	var towns := {1: {"id": 1, "x": 0, "z": 0, "owner": 5, "name": "Home"}, 2: {"id": 2, "x": 90, "z": 0, "owner": 6, "name": "Near"}, 3: {"id": 3, "x": 10, "z": 0, "owner": 5, "name": "Back"},
 		4: {"id": 4, "x": 5, "z": 0, "owner": 6, "ruined": 1, "name": "Ash"}}
-	var realms := {5: "Aldmark", 6: "Berrin"}
+	var realms := {5: "the Kingdom of Aldmark", 6: "the Kingdom of Berrin"}
 	var y := 360 * 1440
 	var rows := [{"town": 2, "realm": 5, "was": 6, "tick": 0, "event": 1, "how": "taken"}, {"town": 2, "realm": 6, "was": 5, "tick": 3 * y, "event": 2, "how": "taken"},
 		{"town": 3, "realm": 6, "was": 5, "tick": 3 * y, "event": 3, "how": "taken"}, {"town": 4, "realm": 6, "was": 5, "tick": 3 * y, "event": 4, "how": "taken"}, {"town": 1, "realm": 5, "was": 6, "tick": 2 * y, "event": 5, "how": "signed"}]

@@ -92,6 +92,30 @@ static func door_pos(lv: Node, id: String) -> Vector3:
 	return Vector3(RealmTravelWaypost3D.VALLEY_POST_XZ.x, 0.0, RealmTravelWaypost3D.VALLEY_POST_XZ.y)
 
 
+## ValleyRumours hook: the town's post has been read. He who knows of a way down that is reached by road (a door without a
+## `spot` in the valley) gets the travel page with it, as the notice and the map promised him.
+static func at_the_post(lv: Node, at: Vector3) -> bool:
+	var s := _session(lv)
+	var slot := _slot(lv)
+	var post := RealmTravelWaypost3D.VALLEY_POST_XZ
+	var st := WaysDown.state(s, slot)
+	if st.is_empty() or AwayTown.is_away(lv) or Vector2(at.x, at.z).distance_to(post) > REACH_M:
+		return false
+	var doors: Array = (st["known"] as Array).duplicate()
+	for j: Dictionary in WaysDown.jobs():
+		if WaysDown.job_state(s, slot, String(j["id"])) == "taken":
+			doors.append(String(j["door"]))
+	if not doors.any(func(d: String) -> bool: return not WaysDown.door(d).is_empty() and String(WaysDown.door(d).get("spot", "")) == ""):
+		return false
+	var n := lv.get_parent()
+	while n != null and not n.has_method(&"open_realm_travel"):
+		n = n.get_parent()
+	if n == null:
+		return false
+	n.call_deferred(&"open_realm_travel", slot)
+	return true
+
+
 func _marks(lv: Node) -> void:
 	var s := _session(lv)
 	var slot := _slot(lv)
