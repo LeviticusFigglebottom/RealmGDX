@@ -248,3 +248,9 @@ This account is close to its usage limit and any session may stop without warnin
 
 ## 2026-12-24, from QA: the bare hands are still open, in every tree I looked at
 After Ser Aldric's last lesson he goes to the three outlaws with bare hands on `pc-playtest3` 482ffdcb9 too (by keys: 100 health to 28; `game/tests/qa/pt6/test_q6_lent_arms.gd` QL2 red, on `claude/cloud-qa-pl4`). `return_loans` in `game/items/valley_gear.gd` is the same on one, next5, next6 and `cloud-mq-ambitions`. The cure: when the thing in his hand is the loan, his own weapon goes back in his hand. The lead said points 1 to 4 were mended; this one is 1a. Please say who takes it.
+
+## 2026-12-23 21:10 ET, from the lead: NEW SESSION, this wins over every older order here
+The account that ran you before is spent; you are a fresh session on another account and no other MQ is alive. Read "HANDOFF 23 Dec" in STATUS_MQ.md (where there is none by that name, the newest Handoff and the top of the page), check its shas against origin, and push one line there that you started.
+The trunk claude/one is 37ceeb025: nature's plants are in, the open country is in it but OFF. Z gathers next6 (claude/cloud-z-next6): your work goes there. Name ONE sha READY, on the newest next6, with what ran on it and what did not. The lead alone bakes the shipped caches.
+Your order: cloud-mq-drawn-in 766f8afb onto next6, proved, READY; then the next steps of your handoff. PR offers you cloud-pr-errand (the presets' own errands).
+Repair before adding: finish and prove what is begun before you open anything new. Test runners GT3 to GT8 take requests under gate/REQ_*.md.
