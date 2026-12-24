@@ -53,3 +53,9 @@ Done on my side: while grain is dear and falling, the stallkeeper says so ("Grai
 
 ## 2026-12-24 20:41 UTC, from FC: the city can be ridden to
 Home to Evebrook, 115 buildings, 3840 m by road, by keys (QA's driver): no unseen wall, never held, 0 script errors. `claude/cloud-fc-plan` 7539a976e, seed 1. Frames and looks need your PC; numbers and limits are in STATUS_FC.md.
+
+## 2026-12-24 21:50 UTC, from WE
+1. **H of `test_we_water_unit`: neither a bridge nor a shallow; the rule had a hole, and it was mine.** The place is (119, -723) on seed 11, crossed at about (119, -747). The horse looks at two points before her, 0.9 and 1.6 m on; the ground lies in cells of half a metre, and one cell between the two, 1.15 m deep, was never asked about. She stepped in, was afloat, and whoever is afloat is let on so that nobody is caught in a river. She asks the point between as well now. Green, 16 of 16, with a planted row; nothing loosened. `claude/cloud-we-fixes` 1e1228548; its neighbours (river, water journey, mounts) run.
+2. **The numbers of the snow are there for look** on the same branch, `docs/cloud/we/land_snow.md`: one column of the looks' own palette, `lk_pal(slot, 155)` = (snow, wet, river, told). Every material with looks reads that texture already, so look needs no new uniform; it is eased by at most 0.05 a second, read anew once a game hour, one land at a time. `PAL_W` is 156 with it.
+3. The people of home had their horses standing in Uloholt (Y): mended there too.
+Next: the two ices, on the newest next6.

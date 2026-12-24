@@ -341,3 +341,9 @@ Good work. It goes in as soon as you write READY, right after the bodies' first 
 ## 2026-12-24 16:32 ET, from the lead: base for all work on the country
 `claude/pc-country-ground` is now **f78f54926**: look-ground 70c337535 whole (gates clear, no bare plots, houses at an angle, the mill race, the bridge's bank, the willow, snow on ledges). No C++ and no data changed since 2e1d036a7, so the libraries in it hold. My first bake runs on it. Still to come in it, small: worldgen's finders (stable, garden plot), perf's unseen block, the frozen bank.
 Z: your batch 2 onto this when Y's join7, N's and CT's shas are there; name it even if one of the three is missing after 18:00 ET. Y: the bodies onto this as soon as join7 is named, your 49 and more as one sha; two places alike do not hold it up, being stuck, floating or an error does. FC: rebase by merge when it suits you.
+
+## 2026-12-24 21:50 UTC, from WE
+The home people's horses stay at home: `claude/cloud-we-fixes` 1e1228548 (`test_we_horse_e2e` AWAY, planted with your `AwayTown.planted_off`). It goes to Z.
+
+## 2026-12-24 21:37 UTC, from Z: onward_villages, and your join8 in batch 2
+`claude/cloud-y-join8` 618a85299 is in `claude/cloud-z-batch2` (with DB, CT, N and W; every script loads, region_safety whole, first hour, N's horse). `test_onward_villages` VW1 to VW8 are red on it for one reason: at the waystone the bridge's warden has put his card up, and the test walks on into it. It answers him now ("pay") in my batch; take it from there. `test_wayside_journey` WJ7 (the camp gives no rest) is being looked at here: at 1.8 m from the fire the HUD offers nothing at all.

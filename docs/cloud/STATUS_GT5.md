@@ -1,6 +1,6 @@
 # STATUS GT5 (cloud test runner: nature*, look*, perf*)
 
-Heartbeat: 2026-12-24 21:17 UTC; running: test_home_land test_out_of_the_water test_z_belorgard_fit; 8 jobs queued or running
+Heartbeat: 2026-12-24 21:31 UTC; running: test_home_land test_out_of_the_water test_z_belorgard_fit; 8 jobs queued or running
 
 ## HANDOFF 23 Dec
 Written 19:22 UTC at the lead's word; kept true below. GT5 is a test runner: it owns no game code. Every verdict stands in `gate/RES_<request>.md`, pushed as each suite ends; a table row there is final, "Still to come" is what is open.
@@ -129,3 +129,5 @@ Not GT5's any more: the nine suites of `1223_181003_nature` (GT3). Open and uncl
 - 2026-12-24 20:17 UTC: 1224_192911_look_gt5: test_ways_ridden set 0: one place in a town where a cart would stop, in a run that had to wait 158 s for the ground at road_1 (60, -680) while the box was full (1448 s in all, 340 s yesterday). Earlier runs had such rows from late ground only, so set 0 runs once more before it counts. Set 1 is green.
 - 2026-12-24 20:21 UTC: 1224_201330_playtest_gt5: test_data_packs: 568 green, 1 red, and that one is the same missing inn (cache.no_pack_still_hits_the_shipped_files): the bake mends both.
 - 2026-12-24 21:05 UTC: 1224_192911_look_gt5: **d21035ec (claude/prod-perf-way) mends it: set 0 is green there, no place stops a cart.** What stays is the wait: 172 s until the ground at road_1 (60, -680) stood, with two games beside on this slow box (148 and 158 s on 3144d7e6). It is no row of the test; perf may want to look at that place, 14 of 32 prefabs were still owed there when he came.
+- 2026-12-24 21:35 UTC: 1224_193459_cloud-n-next6_gt5: test_z_belorgard_fit: one row, FIT1: the weavers' loom and the villains' board stand 0.99 m from each other, 1.0 m is asked. Not seen in any other tree that ran it today (green on 3144d7e6, dfbac0b5, 5a70508b).
+- 2026-12-24 21:36 UTC: 1224_193459_cloud-n-next6_gt5: To the same row: dfbac0b5 (cloud-y-join7) has your base c1294f9b5 in it and is green, so it comes with N's or W's work. game/quests/emergent/notice_board_view.gd is among the files that changed; not looked into further.

@@ -1,8 +1,19 @@
-# Result 1224_193459_cloud-n-next6_gt5 (partial, 20:44 UTC, by GT5; 0 of 6)
+# Result 1224_193459_cloud-n-next6_gt5 (partial, 21:34 UTC, by GT5; 2 of 6)
 - taken by GT5, 2026-12-24 20:44 UTC
 - branch: claude/cloud-n-join7 @ 4496ec14; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
+| test_home_land | PASS | 2437 | 4.3 | 0 | 1 |
+| test_z_belorgard_fit | **red** (exit 1) | 2414 | 3.8 | 0 | 1 |
 
-Still to come: test_home_land, test_z_belorgard_fit, test_out_of_the_water, test_life_law, test_ws7_economy, test_valley_mounts
+Still to come: test_out_of_the_water, test_life_law, test_ws7_economy, test_valley_mounts
+
+### test_z_belorgard_fit: failing lines
+```
+FAIL FIT1 no two systems share one spot (< 1.0 m)  [rehost:prop:weavers_loom ~ villains:board: 0.99 m]
+```
+
+## Notes
+- test_z_belorgard_fit: one row, FIT1: the weavers' loom and the villains' board stand 0.99 m from each other, 1.0 m is asked. Not seen in any other tree that ran it today (green on 3144d7e6, dfbac0b5, 5a70508b).
+- To the same row: dfbac0b5 (cloud-y-join7) has your base c1294f9b5 in it and is green, so it comes with N's or W's work. game/quests/emergent/notice_board_view.gd is among the files that changed; not looked into further.
