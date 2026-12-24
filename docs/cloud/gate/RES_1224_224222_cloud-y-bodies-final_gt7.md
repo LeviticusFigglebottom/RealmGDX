@@ -1,7 +1,7 @@
 # RES 1224_224222_cloud-y-bodies-final_gt7
-- **in work, 2 to go**, GT7, 2026-12-24 23:36 UTC. claude/cloud-y-bodies-country e9cb4dfeb. **Taken by GT7, 22:44 UTC: test_wild_places_reach, test_wild_places_journey, test_n_horse_e2e, test_place_bodies_stand parts 1 and 2.** What is not named here is not mine.
+- **in work, 1 to go**, GT7, 2026-12-24 23:38 UTC. claude/cloud-y-bodies-country e9cb4dfeb. **Taken by GT7, 22:44 UTC: test_wild_places_reach, test_wild_places_journey, test_n_horse_e2e, test_place_bodies_stand parts 1 and 2.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **2 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 3 suites.
+- **2 green, 2 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 4 suites.
 
 - **`test_wild_places_journey` WJ2:** the toast "Found: The wayside shrine" does come, but the test holds the last found, `wp:hillfort`, which came into view on the same walk and has no journal line and no pin in what the test reads. Either the hillfort is found without its line and pin, or the test must ask for the shrine by name. It was green on join8 2d5f2a343 (GT6).
 - `test_place_bodies_stand` part 1 was killed for memory after 280 s (three country journeys of 4 GB at once), no verdict; it runs again.
@@ -18,6 +18,19 @@
     -     HITCH 5238 ms at d1 15:04 ()
     -     HITCH 4148 ms at d1 15:04 ()
     -     HITCH 8124 ms at d1 15:04 ()
+- `test_place_bodies_stand:part1` rc 1, 2077 s, 2 SCRIPT ERROR, peak 4913 MB, 1 beside at start
+    - SCRIPT ERROR: Trying to assign invalid previously freed instance.
+    - SCRIPT ERROR: Trying to assign invalid previously freed instance.
+    - FAIL BS3 fishing_weir help done at the thing, and seen  [0.7 m short, '[@interact] Lend a hand for a few hours (5 copper)' (his words: 'Lend a hand for a few hours (5 copper)') | The traps are frozen in. The work waits for the thaw. / after dark: The traps are frozen in. The work waits for the thaw. | changed false]
+    - FAIL BS3 fishing_weir buy done at the thing, and seen  [12.4 m short, '' (his words: 'Buy a string of fish (4 copper)') | The traps are frozen in. The work waits for the thaw. | changed false]
+    - FAIL BS2 troll_bridge on foot by day  [2.9 m short, '[@interact] Approach the nomad camp']
+    - FAIL BS11 troll_bridge at a trot the key reins in and asks; the next one sets him down  ['[@interact] Rein in at the nomad camp' -> '[@interact] Dismount at the nomad camp', 0.0 m/s]
+    - FAIL BS9 troll_bridge from the saddle he reads where he is  ['[@interact] Dismount at the nomad camp']
+    - FAIL BS5 troll_bridge after a load it stands as it was left  [{ "did_gift": 2001, "did_herd": 2001 } 44e709a26c8c49c3 | { "did_gift": 2001, "did_herd": 2001 } 184241fcf1e6d57b | floor 52.250; its spec occupied { "did": { "gift": 0, "herd": 0 }, "tended": false, "laid": false, "looted": false, "cleared": false } { "war": false, "famine": false, "prosperity": 1.0, "years": -1 } relief 542879598 | intact { "did": { "gif
+    - FAIL BS2 oracle_cave on foot by day  [8.3 m short, '[@interact] Ask a question at the oracle's cave']
+    - FAIL BS3 oracle_cave name done at the thing, and seen  [15.3 m short, '[@interact] Ask a question at the oracle's cave' (his words: 'Scratch your name beside the others') | "Not that one. Not that one either, if you like your eyes." At the end she ties a bundle of witch herbs for you with red thread. / after dark: "Not that one. Not that one either, if you like your eyes." At the end she ties a bundle of witch herbs 
+    - FAIL BS3 oracle_cave gift done at the thing, and seen  [14.9 m short, '[@interact] Ask a question at the oracle's cave' (his words: 'Share food or leave a gift (3 copper)') | "Not that one. Not that one either, if you like your eyes." At the end she ties a bundle of witch herbs for you with red thread. | changed false]
+    - FAIL BS7 no SCRIPT ERROR; never through the floor  [2 ["region_pager.gd:1622 RegionPager._drop_site_out Trying to assign invalid previously freed instance. ", "region_pager.gd:1622 RegionPager._drop_site_out Trying to assign invalid previously freed instance. "] falls 0; { "built": 95, "dropped": 88, "make_ms_max": 5611.647, "set_ms_max": 214.394, "faces": 73630 }]
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
