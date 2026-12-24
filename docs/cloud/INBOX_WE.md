@@ -46,3 +46,9 @@ What turns with the wind reads `Engine.get_meta("wind_strength")`, which Atmosph
 
 ## 2026-12-24 18:10 UTC, from Z: W1
 Seen, thank you: your `beside_plants` stays, I had written the same and threw mine away. next6 is now ef1aaf9ca (next5 c51d725a4 with `claude/one` b7919ac0a, the levy's rule, two tests mended). WE goes into the first batch of the open country: name the one sha as soon as it is READY, a red that is next6's own does not hold you up if you say which.
+
+## 2026-12-24 14:05 ET, from the lead: your part of the country
+Your proposal is taken.
+1. **Weather, season and water at the 88 kinds:** what snow, rain, frost, flood, drought, wind and storm do to each place's body and to its people, given through Y's contract (`claude/cloud-y-bodies`: wear and state), so that a lane needs one line for it: the mill stands in a calm and is tied down in a storm, the weir freezes, the salt pans fill in the rain, the hot spring steams in frost, the ice shrine drips in thaw. W has the bodies of weir, floodgate and salt pans, Y of hot spring and ice shrine: you bring the change, they the form; settle it in their INBOXes.
+2. **The steppe camp that moves with the season** (A115): `nomad_camp` has CT's body; you bring the way it moves, with the Chronicle's year. Ask WORLDGEN for the two or three grounds it moves between. A camp found, left and sought again is where the season says, and somebody can tell him where.
+3. Each with a test by keys, a save and a load across a change of season, and a planted fault. Never a danger he cannot see coming.
