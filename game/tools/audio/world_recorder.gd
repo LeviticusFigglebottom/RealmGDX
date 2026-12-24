@@ -20,19 +20,35 @@ func start(buffer_s := 2.0, bus: StringName = &"Master") -> void:
 	AudioServer.add_bus_effect(_bus, _fx)
 
 
+## It stays behind whatever is hung on the bus later: begun before the mix desk came, it heard the limiter's way in, not out,
+## and the sheets of a siege were clipped where the game is not. Under the mixer's lock, so that no frame falls between.
 func pump() -> void:
-	var n := _fx.get_frames_available() if _fx != null else 0
+	if _fx == null:
+		return
+	var last := AudioServer.get_bus_effect_count(_bus) - 1
+	var moves := AudioServer.get_bus_effect(_bus, last) != _fx
+	if moves:
+		AudioServer.lock()
+	var n := _fx.get_frames_available()
 	if n > 0:
 		frames.append_array(_fx.get_buffer(n))
+	if moves:
+		_take_off()
+		AudioServer.add_bus_effect(_bus, _fx)
+		AudioServer.unlock()
+
+
+func _take_off() -> void:
+	for i in range(AudioServer.get_bus_effect_count(_bus) - 1, -1, -1):
+		if AudioServer.get_bus_effect(_bus, i) == _fx:
+			AudioServer.remove_bus_effect(_bus, i)
 
 
 func stop() -> PackedVector2Array:
 	pump()
 	if _fx != null:
 		lost = _fx.get_discarded_frames()
-		for i in range(AudioServer.get_bus_effect_count(_bus) - 1, -1, -1):
-			if AudioServer.get_bus_effect(_bus, i) == _fx:
-				AudioServer.remove_bus_effect(_bus, i)
+		_take_off()
 	_fx = null
 	return frames
 

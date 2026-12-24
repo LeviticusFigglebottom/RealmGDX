@@ -56,6 +56,16 @@ static func skill_of(session: Object, slot: int) -> int:
 	return best
 
 
+## How the weapon in his hand wounds (cut, pierce, crush): a dagger is little to the dead and to stone. "" when he has none.
+static func arm_of(session: Object, slot: int) -> String:
+	var gear := PlayerGear.of(session, slot) if session != null else null
+	if gear == null or not gear.active():
+		return ""
+	var lo := WeaponLoadoutController.new(slot)
+	gear.sync_loadout(lo)
+	return DungeonBestiary._dtype_of(lo.get_active_moveset()) if lo.is_armed() else ""
+
+
 ## The reading of the dungeon behind `e` (a RegionDesign entrance) for the player of `lv`: {} when it has no plan.
 static func reading_at(lv: Node, e: Dictionary) -> Dictionary:
 	var world: Variant = lv.get(&"world") if lv != null else null
@@ -69,7 +79,7 @@ static func reading_at(lv: Node, e: Dictionary) -> Dictionary:
 		return {}
 	var session: Object = lv.get(&"session")
 	var prof := profile_for_world(world as Object)
-	return DelveDanger.reading(site.plan, prof, int(prof.players), skill_of(session, int(lv.get(&"local_slot"))), SettlementEntrances.site_name(e))
+	return DelveDanger.reading(site.plan, prof, int(prof.players), skill_of(session, int(lv.get(&"local_slot"))), SiteDungeonStory.name(site.plan, site.get("near", {})), arm_of(session, int(lv.get(&"local_slot"))))
 
 
 ## The line under the mouth's prompt ("" when the mouth has no planned dungeon).
@@ -122,6 +132,20 @@ static func on_level(lv: Node) -> Dictionary:
 	return {"ok": true, "first": true, "names": names}
 
 
+## A dressing, a draught or food found below is to hand: on the first free cell of the quick bar, when none of its kind is
+## there yet (played by keys: he bled out told "no dressing on your quick bar" with two rolls of it in his pack). The cell
+## it took, or 0.
+static func to_hand(gear: PlayerGear, iid: int) -> int:
+	var it := gear.item(iid)
+	if it == null or not GearCatalog.use_of(it) in ["eat", "drink", "bind"]:
+		return 0
+	for c in range(1, ItemLedger.QUICK_CELLS + 1):
+		var there := gear.item(int(gear.quick(c).get("item_id", 0)))
+		if there != null and there.base_id.trim_prefix("kit.") == it.base_id.trim_prefix("kit."):
+			return 0
+	return gear.quick_add(iid)
+
+
 ## Makes the things of `cache` for `slot` and puts them in his pack. Returns their names ("2 x Roll of bandages").
 static func grant(session: Object, slot: int, cache: Array, key: String) -> Array[String]:
 	var names: Array[String] = []
@@ -144,9 +168,11 @@ static func grant(session: Object, slot: int, cache: Array, key: String) -> Arra
 			if it == null:
 				continue
 			it.owner_of_record = 0
-			if bool(gear.take_new(it, false).get("ok", false)):
+			var took := gear.take_new(it, false)
+			if bool(took.get("ok", false)):
 				got += 1
 				title = GearCatalog.title(it)
+				to_hand(gear, int(took.get("item_id", 0)))
 		if got > 0:
 			names.append(title if got == 1 else "%d x %s" % [got, title])
 	return names
@@ -177,9 +203,7 @@ static func fall_story(lv: Node, vp: Dictionary) -> Dictionary:
 	var surf: Variant = session.get(&"surfaces")
 	var coin := int((surf as Object).call(&"coin_of", ps)) if surf is Object and (surf as Object).has_method(&"coin_of") else 0   # theme-lint: ok (the purse's method name)
 	var bound := SettlementEntrances.bound_for(lv)
-	var site := String(bound.get("site", ""))
-	if site == "":
-		site = SiteDungeonStory.title_name(st.plan, st.near)
+	var site := SiteDungeonStory.name(st.plan, st.near)      # one place, one name: the banner's, as it reads in a sentence
 	var near := String(bound.get("near", (st.near as Dictionary).get("name", "")))
 	var fall := DelveDefeat.resolve(profile_for_world(world), st.plan, {
 		enabled = _VD.enabled_outcomes(_JK.overrides_of(session)), companion = companion, coin = coin,
@@ -229,7 +253,7 @@ static func seed_rumours(session: Object, slot: int, settlement_id: int) -> int:
 		var near: Dictionary = nears[sid]
 		if SiteDungeonStory._near_id(near) != settlement_id or not plans.has(sid):
 			continue
-		var r := DelveDanger.reading(plans[sid], prof, players, skill, _town_name(session, roster as Dictionary, String(sid), plans[sid], near))
+		var r := DelveDanger.reading(plans[sid], prof, players, skill, _town_name(plans[sid], near))
 		if String(r.rumour) == "":
 			continue
 		SitePreset.heard(session, slot, plans[sid])          # a place laid out by hand is on no list before it is spoken of
@@ -242,18 +266,11 @@ static func seed_rumours(session: Object, slot: int, settlement_id: int) -> int:
 	return n
 
 
-## How a town names its dungeon: its own name and the place it is known by at the mouth ("Padruig's Hall, the haunted
-## manor by Draunbrook"; theme `rumour_site`), else its own name alone.
-static func _town_name(session: Object, roster: Dictionary, sid: String, plan: Dictionary, near: Dictionary) -> String:
-	var own := SiteDungeonStory.title_name(plan, near)
-	var slot := int((roster.get("slots_by_site_id", {}) as Dictionary).get(sid, 0))
-	var w: Variant = SettlementReasons.world_of(session) if slot > 0 else null
-	var r: Variant = (w as Object).get(&"region") if w is Object else null
-	var d: Variant = (r as Object).get(&"design") if r is Object else null
-	if not (d is RegionDesign) or String(near.get("name", "")) == "":
+## How a town names its dungeon: by the name it bears everywhere, and where it lies ("Padruig's Hall, by Draunbrook,", "the Old Comb";
+## theme `rumour_site`).
+static func _town_name(plan: Dictionary, near: Dictionary) -> String:
+	var own := SiteDungeonStory.name(plan, near)
+	var town := String(near.get("name", ""))
+	if town == "" or own.contains(town):
 		return own
-	for e: Dictionary in (d as RegionDesign).entrances:
-		if int(e.get("slot", 0)) == slot and SettlementEntrances.site_name(e) != "":
-			return DelveSettings.fill(String(DelveSettings.text().get("rumour_site", "{name}")), {name = own,
-				poi = SettlementEntrances.site_name(e).to_lower(), near = String(near.get("name", ""))})
-	return own
+	return DelveSettings.fill(String(DelveSettings.text().get("rumour_site", "{name}")), {name = own, near = town})

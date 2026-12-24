@@ -32,4 +32,4 @@ func _get_message(src: StringName, _context: StringName) -> StringName:
 	if not s.contains(recorded):
 		return &""
 	# The server takes the first translation that answers: names of our own world are put right here too.
-	return StringName(PlayerWordsT.our_names(s.replace(recorded, ValleyMap.HOME_NAME)))
+	return StringName(ThemeWording.over(PlayerWordsT.our_names(s.replace(recorded, ValleyMap.HOME_NAME))))

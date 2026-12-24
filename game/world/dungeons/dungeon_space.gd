@@ -21,6 +21,7 @@ const FIGHT_R := 64              # a room somebody fights in: a clear disc 8 m a
 const FIGHT_R_PER_BODY := 3      # ... and this much more radius for every body past the third
 const FIGHT_BODIES := 3
 const BOSS_R := 96               # the boss's: 12 m across
+const BOSS_H := 64                    # and that high at the least (play_space.json boss_h_min, bosses.json arena.boss_h_min_m: 4.0 m)
 const FIGHT_H := 44              # clear height over the disc: the lens at rest, with its own radius
 const LEVEL_XZ := 1212           # the largest level a side (75.75 m); the smallest is about 480
 const LEVEL_Y := 128

@@ -33,6 +33,10 @@
    a default non-null gamepad token. Cross-context reuse (for example `KEY_1` for `weapon_slot_1` in `world` and
    `dialogue_choice_1` in `dialogue`, or `KEY_ESCAPE` across `world` / `dialogue` / `menu`) is intentional and allowed.
 
+   An action read in a walked scene must therefore carry the `world` context, or be behind the developer gate:
+   `shortcut_clash_lint.py` H05 fails otherwise, and `game/tests/ui/test_world_key_receivers.gd` presses every default
+   key and pad route in the valley and checks that its own action answered.
+
 ### Contexts
 
 | Context | Active when | Actions active |
@@ -199,8 +203,7 @@ Every action entry in `actions[]` declares:
 
 ### 2.4 Context: `debug` (10 actions; 2 shared with `world`)
 
-A release build (`DevGate` off) lists none of the `debug` group on the Controls page except `debug_freecam_toggle`
-(Photo Mode, listed under Camera), and the frame-time readout (`debug_render_overlay`) has no effect there. The
+A release build (`DevGate` off) lists none of the `debug` group on the Controls page, and the frame-time readout (`debug_render_overlay`) has no effect there. The
 developer console was already debug-build only. A debug build lists every action (Stage 3, `test_valley_player_words` W4).
 
 | Action ID | Label | Context | Default keys | Mode | Remap | Source |
@@ -209,7 +212,7 @@ developer console was already debug-build only. A debug build lists every action
 | `debug_render_overlay` | Render Feature Overlay | `world`, `debug` | `KEY_F12` | `toggle` | no | `game/rendering/feature_overlay.gd:40` |
 | `debug_cycle_time` | Cycle Time of Day (Debug/Demo) | `debug` | `KEY_T` | `press` | no | `spikes/hamlet/scenes/hamlet_demo.gd:453`, `slice.gd:488` |
 | `debug_toggle_history` | Toggle Fire History (Hamlet Demo) | `debug` | `KEY_F5` | `toggle` | no | `spikes/hamlet/scenes/hamlet_demo.gd:456` |
-| `debug_freecam_toggle` | Photo Mode | `debug` | `KEY_TAB` | `toggle` | no | `game/scenes/dungeon/dungeon.gd:796` |
+| `debug_freecam_toggle` | Photo Mode | `world`, `debug` | `KEY_MINUS` | `toggle` | yes | a player's action (group `camera`, pad RB + Menu): `WorldHudOrchestrator`; the vault's developer camera. Until 2026-12-22 it was debug-only on Tab and took the next-spell key |
 | `debug_weather_cycle` | Cycle Weather Front (Debug) | `debug` | `KEY_R` | `press` | no | `game/scenes/slice/slice.gd:490` |
 | `debug_wind_cycle` | Cycle Wind Strength (Debug) | `debug` | `KEY_G` | `press` | no | `game/scenes/slice/slice.gd:489` |
 | `debug_time_step_back` | Step Time Back 30m (Debug) | `debug` | `KEY_BRACKETLEFT` | `press` | no | `game/scenes/slice/slice.gd:491` |

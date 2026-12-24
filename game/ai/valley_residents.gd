@@ -113,6 +113,7 @@ var gate: AmbientBarkGate = null
 ## troubles (or its quiet) that this resident would say now, "" to fall back to the gate's activity lines. The valley
 ## sets it to ValleyDeeds.town_bark; unset, nothing changes.
 var town_line_fn: Callable = Callable()
+var town_said_fn: Callable = Callable()      # (line): a line of town_line_fn was heard, not only offered
 var world: Object = null
 var world_seed := 1
 var visuals := true
@@ -1213,17 +1214,21 @@ func tick_barks(dt: float, listener_pos: Vector3, listener_forward: Vector3) -> 
 			var line := gate.regard_line(a.speaker, a.key, a.eid, String(a.person.get("role", "")), a.age, clock.hour_f()) if passed else ""
 			if line == "" and sky_line_fn.is_valid():
 				line = String(sky_line_fn.call(a.key, gate.max_chars - a.speaker.length() - 2))
+			var town := false
 			if line == "" and town_line_fn.is_valid():
 				line = String(town_line_fn.call(a.key, gate.max_chars - a.speaker.length() - 2))
+				town = line != ""
 			if line == "":
 				line = gate.pick_line(a.speaker, a.activity, clock.hour_f(), a.eid)
 			if line != "":
-				gate.say(a.speaker, line, {
+				var said := gate.say(a.speaker, line, {
 					"speaker_pos": a.pos, "listener_pos": listener_pos, "listener_forward": listener_forward,
 					"priority": AmbientBarkGate.PRIORITY_BARK,
 					"head_node": a.rig if (a.drawn and a.rig != null) else null,
 					"head_height": (a.rig.height if a.rig != null else 1.7) * (0.74 if a.seated else 1.0),
 				})
+				if said and town and town_said_fn.is_valid():
+					town_said_fn.call(line)
 
 
 # ------------------------------------------------------------------ queries (tests, director, captures)
