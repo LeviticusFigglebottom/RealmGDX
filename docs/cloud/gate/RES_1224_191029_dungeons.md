@@ -1,4 +1,4 @@
-# Result 1224_191029_dungeons (part, 5 to come, 21:27 UTC, by GT8)
+# Result 1224_191029_dungeons (part, 3 to come, 21:41 UTC, by GT8)
 - branch: claude/prod-cave-walls@0f9df624; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -10,12 +10,14 @@
 | build_3 | 0 | 877 | 0 | 0 |
 | build_4 | 1 | 741 | 0 | 0 |
 | op_and_lambda_lint | 0 | 181 | 0 | 0 |
+| play_2seeds_1 | 0 | 409 | 0 | 0 |
 | test_barrow_ways_round | 0 | 312 | 0 | 0 |
 | test_site_content | 1 | 331 | 0 | 0 |
 | test_site_dungeon_plan | 0 | 621 | 0 | 0 |
 | test_site_kept | 0 | 2992 | 0 | 0 |
 | test_site_presets | 1 | 304 | 0 | 0 |
 | test_site_puzzles | 1 | 153 | 0 | 0 |
+| test_wide_bodies | 1 | 630 | 0 | 0 |
 
 All 27 rows whole: `RES_1224_191029_dungeons_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
 
@@ -74,6 +76,11 @@ SUMMARY: 23/24 PASS, 1 FAIL
 78 passed in 20.35s
 ```
 
+**play_2seeds_1** (rc=0, 409 s)
+```
+SUMMARY: 9/9 PASS, 0 FAIL
+```
+
 **test_barrow_ways_round** (rc=0, 312 s)
 ```
 BARROW_WAYS_ROUND_SUMMARY: passed=3 failed=0
@@ -125,6 +132,21 @@ SUMMARY: 64/65 PASS, 1 FAIL, 269.0 s
   sample: The ancestors' niches | grade 2 | room L0R06 | clue in L2R02: An inscription: 'Seorric, child of Eachann, laid beside the one who bore them.' | clue in L0R05: An inscription: 'Ciaread, child of Somhairle, laid beside the one who bore them.' | clue in L2R02: An inscription: 'Eachann, child 
   [FAIL] [T1] runtime under 90 s -- 119397 ms
 === 22 passed, 1 failed ===
+```
+
+**test_wide_bodies** (rc=1, 630 s)
+```
+  [FAIL] WB4 388 put in tight places, 1 stayed there ["ice_cavern/s1/L1 L1R00 a boss of 1.13 m from (872, 24, 328), ends at (839, 24, 329)"]
+SUMMARY: 5 passed, 1 failed
+(tail)
+levels 54, walks 59, longest graph 2317 ms, longest change of width 3.89 ms
+  TOO TIGHT for its width, goes narrower: canyon_wyvern in ["dragon_roost/s1/L1 L1R03 (goes as one of 12 cells, wants 15)"]
+  SQUEEZED ice_cavern/s1/L1 L1R00 ["a boss of 1.13 m"]: 2 of 157 steps
+  [PASS] WB2 59 walks: 0 species shut in, 0 no more to the door
+  [PASS] WB3 472 pushes against the walls, 0 ended too near []
+  [FAIL] WB4 388 put in tight places, 1 stayed there ["ice_cavern/s1/L1 L1R00 a boss of 1.13 m from (872, 24, 328), ends at (839, 24, 329)"]
+  [PASS] WB5 463 bodies fielded, 9 wide ones, 0 stand too near a wall and are not named []
+SUMMARY: 5 passed, 1 failed
 ```
 
 test_site_dungeon_play runs with --seeds 2, in four parts by --kinds: its default of 8 seeds needs about two hours.
