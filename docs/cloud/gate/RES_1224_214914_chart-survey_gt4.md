@@ -4,6 +4,8 @@
 
 Three names of the list have no file on 5469db97: test_fight_prompts, test_valley_rumours and test_map_knowledge; those rows cannot run here.
 
+**test_z_long_play, 10 of 11: S16 is the known open band of lane Z, not this branch's** (static memory 1451.0 -> 1454.3 MB, 781 KB a day late in the run; 777 in another lane's run of the same day, open since 22 December: the night's autosave keeps some 3 MB). Every other row of thirty days is green.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_fight_prompts | 0 files of that name | RED (exit none: 0 files of that name) | 0 | 0 | 0 | - | 5469db97 |
