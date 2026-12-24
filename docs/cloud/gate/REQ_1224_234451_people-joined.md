@@ -1,0 +1,5 @@
+# Request 1224_234451_people-joined
+- lane: people-joined
+- branch: claude/prod-people-places
+- commit: 04205ae30debe3f5add184acc2a5555360e8fb97
+- suites: test_place_folk test_place_folk_walk test_land_dress test_every_script_loads test_data_packs test_shipped_cache test_finished_houses test_figures test_skirts test_in_stocks test_we_places test_hamlet_people_names test_town_council_hall test_court_day test_w_court_live test_valley_life
