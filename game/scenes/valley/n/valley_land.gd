@@ -29,6 +29,7 @@ extends Node3D
 ## gets less for them, down to about half, and who has a second trade does not; left alone, the price comes back.
 ## At the buyer's stand a neighbour's order may wait too (ValleyOrders): a good wanted by name, for a reason, by a day.
 ## Who has a strip, animals or a stall may hire hands for a wage (ValleyHands: the bench by the barn, the hands at work).
+## Whose strip is kept going by a hand may have a stand of pines above Halungard as well (ValleyUpland).
 ## Numbers and words: data/ai/land.json. Saved with the journey: ValleyLandSave (ECON, `valley_land`).
 ##
 ## One node under LivingValley (`of()`), built from ValleyEconomyBinding.after_world_ready. The interact key reaches
@@ -45,7 +46,7 @@ const KINDS := ["field", "pen", "fishing", "quarry", "hunt", "buyer"]
 ## What the places hold that grows back (each a section of the data with stock_max and regen_per_day).
 const STOCKS: Array[String] = ["fishing", "pond", "quarry", "hunt"]
 ## The goods the land yields, in the order the buyer offers them.
-const LAND_GOODS: Array[StringName] = [&"meat_fish", &"grain", &"cloth", &"stone", &"iron", &"luxury"]
+const LAND_GOODS: Array[StringName] = [&"meat_fish", &"grain", &"cloth", &"stone", &"iron", &"luxury", &"timber"]
 ## The goods a sale at Belorgard's market gluts: every market good (audit 1 item 5, cloud W: the stalls buy them all).
 const GLUT_GOODS: Array[StringName] = [&"meat_fish", &"grain", &"cloth", &"stone", &"iron", &"luxury", &"timber", &"tools_weapons"]
 ## RealmRng stream for this module's draws (the gather stream; keys keep the draws apart).
@@ -70,6 +71,7 @@ var last_result: Dictionary = {}
 var restored_echo: Dictionary = {}
 var day_runs := 0
 var hands: ValleyHands = null           # the hired hands (valley_hands.gd)
+var upland: ValleyUpland = null         # the second plot, above Halungard (valley_upland.gd)
 var angling: ValleyAngling = null       # the rod in hand (valley_angling.gd)
 var hunt: ValleyHunt = null             # the valley's own beasts, hunted (valley_hunt.gd)
 
@@ -164,6 +166,7 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 		for row_v: Variant in (data().get("places", []) as Array):
 			_place(row_v as Dictionary)
 		hands = ValleyHands.new(self)
+		upland = ValleyUpland.new(self)
 		angling = ValleyAngling.new(self)
 		hunt = ValleyHunt.make(self)
 		_place(ValleyHands.data().get("place", {}) as Dictionary)
@@ -179,9 +182,15 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 		_sweep_sim_creel(_slot(), true)
 	_ensure_slot(_slot())
 	if sess != null and sess.livelihoods != null:
-		sess.livelihoods.before_day = hands.day
+		sess.livelihoods.before_day = _hands_day
 	_catch_up()
 	hands.sync()
+
+
+## A day of those who work for `slot`, here and above Halungard.
+func _hands_day(slot: int) -> void:
+	hands.day(slot)
+	upland.day(slot)
 
 
 func _clear() -> void:
@@ -223,10 +232,13 @@ func _bind_surfaces() -> void:
 		return
 	if _surfaces_bound != null and (_surfaces_bound as ValleySurfaces).command_applied.is_connected(_on_surface_command):
 		(_surfaces_bound as ValleySurfaces).command_applied.disconnect(_on_surface_command)
+		(_surfaces_bound as ValleySurfaces).sold_aside.disconnect(_on_sold_aside)
+		(_surfaces_bound as ValleySurfaces).unit_mult = Callable()
 	_surfaces_bound = sf
 	if sf != null:
 		sf.command_applied.connect(_on_surface_command)
-		sf.path_rule = price_path
+		sf.sold_aside.connect(_on_sold_aside)
+		sf.unit_mult = unit_bp
 
 
 ## Where a landmark (or "prop:<id>", a grounded prop's use point) stands, null when the valley has none.
@@ -618,10 +630,13 @@ func _orders_day(slot: int, d: int) -> void:
 	var s := _session()
 	var got := ValleyOrders.turn(rec, d, ValleyOrders.candidates(String(rec.get("order_last", "")), season(), _asker_lives, func(g: String) -> int: return glut_bp(StringName(g))),
 		func(salt: int, lo: int, hi: int) -> int: return RealmRng.draw_int_range(seed_v, 0x1A500 + slot, STREAM, d, salt, lo, hi),
-		func(g: String) -> int: return s.surfaces.sell_price_at(slot, StringName(g), base_bp(StringName(g))) if s != null and s.surfaces != null else 0)
+		func(g: String) -> int: return s.surfaces.sell_price_at(slot, StringName(g), _in_season(base_bp(StringName(g)), StringName(g))) if s != null and s.surfaces != null else 0)
 	match got:
 		"lapsed":
-			_regard(slot, String(ValleyOrders.kind(String(o["id"])).get("who", "")), int(ValleyOrders.cfg().get("opinion_broken", -60)), 0)
+			if o.has("sid") and s != null:
+				TownLifeLog.of(s).add_fame(slot, "s%d" % int(o["sid"]), int(ValleyTownHouse.doc().get("fame_broken", -2)))
+			else:
+				_regard(slot, String(ValleyOrders.kind(String(o["id"])).get("who", "")), int(ValleyOrders.cfg().get("opinion_broken", -60)), 0)
 			_order_news(slot, order_word("broken", o))
 		"asked":
 			_order_news(slot, order_word("news", rec["order"]))
@@ -681,7 +696,7 @@ func order_word(key: String, o: Dictionary, more: Dictionary = {}) -> String:
 	var w: Dictionary = ValleyOrders.cfg().get("words", {})
 	var k := ValleyOrders.kind(String(o.get("id", "")))
 	var left := int(o.get("until", 0)) - _day()
-	var args := {"who": asker_name(String(k.get("who", ""))), "ask": String(k.get("ask", "")), "good": ValleySurfaces.display_name(StringName(String(k.get("good", "")))),
+	var args := {"who": String(o["who"]) if o.has("who") else asker_name(String(k.get("who", ""))), "ask": String(k.get("ask", "")), "good": String(k.get("bunches", ValleySurfaces.display_name(StringName(String(k.get("good", "")))))),
 		"qty": int(o.get("qty", 0)), "pay": VoiceWords.money(int(o.get("pay", 0))),
 		"when": String(w["today"]) if left <= 0 else (String(w["tomorrow"]) if left == 1 else String(w["days"]).format({"n": left}))}
 	args.merge(more, true)
@@ -691,15 +706,79 @@ func order_word(key: String, o: Dictionary, more: Dictionary = {}) -> String:
 ## The order's lines on the buyer's card: {body, fact, choices}; {} when nobody wants anything.
 func order_rows(slot: int) -> Dictionary:
 	var o: Dictionary = _ensure_slot(slot).get("order", {})
-	if o.is_empty():
+	if o.is_empty() or o.has("sid"):      # a country town's: at its own buyer (town_order_rows)
 		return {}
-	var have := _goods(slot, StringName(String(o["good"])))
+	return _rows_of(slot, o)
+
+
+func _rows_of(slot: int, o: Dictionary) -> Dictionary:
+	var have := _order_have(slot, o)
 	var more := {"have": have}
 	if int(o["taken"]) == 0:
 		return {"body": order_word("ask", o), "choices": [{"id": "order:take", "text": order_word("take", o), "enabled": true, "hint": order_word("take_hint", o)}, {"id": "order:pass", "text": order_word("pass", o), "enabled": true, "hint": order_word("pass_hint", o)}],
 			"fact": order_word("fact_v", o)}
 	return {"body": order_word("taken", o, more), "fact": order_word("fact_v", o), "choices": [{"id": "order:give", "text": order_word("give", o),
 		"enabled": have >= int(o["qty"]), "hint": "" if have >= int(o["qty"]) else order_word("give_short", o, more)}]}
+
+
+## The neighbours' wishes at a country town's buyer (`here`: ValleyTownHouse.here_of; `askers`: {order kind: who of the town}):
+## {body, fact, choices}, always with a body. A wish is asked when he asks for one, at that town's prices.
+func town_order_rows(slot: int, here: Dictionary, askers: Dictionary) -> Dictionary:
+	_catch_up()
+	var rec := _ensure_slot(slot)
+	var sid := int(here["id"])
+	var said := ""
+	var t: Dictionary = rec.get("thanks", {})
+	if int(t.get("sid", 0)) == sid and _day() >= int(t["day"]):      # what came of the last one
+		said = ValleyTownHouse.word("orders", "thanks", here).replace("{who}", String(t["who"])).replace("{after}", String(ValleyOrders.kind(String(t["id"])).get("after", "")))
+		rec["thanks"] = {}
+	var o: Dictionary = rec.get("order", {})
+	if int(o.get("taken", 0)) == 1 and int(o.get("sid", 0)) != sid:
+		return {"body": (said + "\n\n" + ValleyTownHouse.word("orders", "elsewhere", here)).strip_edges(), "fact": order_word("fact_v", o), "choices": []}
+	if int(o.get("sid", 0)) != sid:
+		var s := _session()
+		var seed_v := _seed()
+		var d := _day()
+		ValleyOrders.ask_in_town(rec, d, sid, askers, func(g: String) -> int: return glut_bp_of_town(sid, StringName(g)),
+			func(salt: int, lo: int, hi: int) -> int: return RealmRng.draw_int_range(seed_v, (0x1A500 + slot) ^ (sid * 7919), STREAM, d, salt, lo, hi),
+			func(g: String) -> int: return s.surfaces.sell_price_at(slot, StringName(g), _town_board_bp(here, StringName(g))) if s != null and s.surfaces != null else 0)
+		o = rec.get("order", {})
+	if int(o.get("sid", 0)) != sid:
+		return {"body": (said + "\n\n" + ValleyTownHouse.word("orders", "none", here)).strip_edges(), "fact": "", "choices": []}
+	var rows := _rows_of(slot, o)
+	rows["body"] = (said + "\n\n" + String(rows["body"])).strip_edges()
+	return rows
+
+
+## What the stalls of a country town ask for `good` now, over its usual price (its Chronicle's board, SettlementServices).
+func _town_board_bp(here: Dictionary, good: StringName) -> int:
+	var s := _session()
+	var rec := ValleyTownHouse.record(host, int(here["id"]))
+	if rec.is_empty():
+		return BP
+	return int((s.surfaces.market_of(SettlementServices.open_market(s.surfaces, rec, s.chronicle)).get("price_mult_bp", {}) as Dictionary).get(good, BP))
+
+
+func town_order(slot: int, here: Dictionary, what: String) -> Dictionary:
+	if int((_ensure_slot(slot).get("order", {}) as Dictionary).get("sid", 0)) != int(here["id"]):
+		return {"ok": false, "line": ""}
+	var out := _order(slot, what)
+	worked.emit(slot, "order:" + what, out)
+	return out
+
+
+## What of `good` his pack must keep for a neighbour he has promised it to (0: nothing).
+func promised(slot: int, good: String) -> int:
+	var o: Dictionary = _ensure_slot(slot).get("order", {})
+	if int(o.get("taken", 0)) != 1 or String(o["good"]) != good or ValleyOrders.kind(String(o["id"])).has("bunches"):
+		return 0
+	return int(o["qty"])
+
+
+## What he could hand over for order `o`, in what it counts (measures, or bunches).
+func _order_have(slot: int, o: Dictionary) -> int:
+	var good := String(o["good"])
+	return ValleyOrders.have(ValleyOrders.kind(String(o["id"])), _goods(slot, StringName(good)), int((_ensure_slot(slot).get("bunches", {}) as Dictionary).get(good, 0)))
 
 
 func _order(slot: int, what: String) -> Dictionary:
@@ -718,11 +797,19 @@ func _order(slot: int, what: String) -> Dictionary:
 		ValleyOrders.pass_by(rec, _day())
 		return {"ok": true, "line": order_word("passed", o)}
 	var good := StringName(String(o["good"]))
-	var have := _goods(slot, good)
+	var have := _order_have(slot, o)
 	if int(o["taken"]) != 1 or have < int(o["qty"]):
 		return {"ok": false, "line": order_word("give_short", o, {"have": have})}
 	var said := order_word("gave", o)
-	_give(slot, good, -int(o["qty"]))
+	var kept: Dictionary = rec.get("bunches", {})
+	var out := ValleyOrders.hand_over(ValleyOrders.kind(String(o["id"])), int(o["qty"]), int(kept.get(String(good), 0)))
+	if out.x > 0:
+		_give(slot, good, -out.x)
+	if out.y > 0:
+		kept[String(good)] = out.y
+		rec["bunches"] = kept
+	else:
+		kept.erase(String(good))
 	_give_back(slot, int(o["pay"]))
 	_regard(slot, String(ValleyOrders.kind(String(o["id"])).get("who", "")), int(ValleyOrders.cfg().get("opinion", 90)), int(ValleyOrders.cfg().get("familiarity", 20)))
 	ValleyOrders.fulfil(rec, _day())
@@ -733,8 +820,8 @@ func _order(slot: int, what: String) -> Dictionary:
 func _try_thanks(slot: int) -> void:
 	var rec := _ensure_slot(slot)
 	var t: Dictionary = rec.get("thanks", {})
-	if t.is_empty() or _day() < int(t["day"]):
-		return
+	if t.is_empty() or _day() < int(t["day"]) or (t.has("sid") and _day() <= int(t["day"]) + int(ValleyOrders.cfg().get("thanks_keep_days", 12))):
+		return      # a country town's thanks wait at its buyer (town_order_rows)
 	if _day() > int(t["day"]) + int(ValleyOrders.cfg().get("thanks_keep_days", 12)):
 		rec["thanks"] = {}
 		return
@@ -1004,6 +1091,11 @@ static func glutted_bp(base: int, glut: int, band: float) -> int:
 	return clampi(int(round(float(base) * float(BP - clampi(glut, -BP, BP)) / float(BP))), lo, hi)
 
 
+## (whole measures, bunches over) in `bunches` when a measure takes `per`.
+static func whole_measures(bunches: int, per: int) -> Vector2i:
+	return Vector2i(bunches / maxi(per, 1), bunches % maxi(per, 1))
+
+
 ## The market's purse a day on: at most `step` nearer to `mean`, from either side (data market.purse_*). It paid for every
 ## sale and was never filled again, so a town that had bought 2000 copper's worth could buy nothing more for good.
 static func purse_after_day(coin: int, mean: int, step: int) -> int:
@@ -1051,7 +1143,7 @@ static func glut_step(m: Dictionary, g: String, glut: int, buying: bool) -> int:
 ## As price_path for goods sold in town `sid` whose board stands at `board_bp`: with the glut the player left there
 ## (ValleyShare: a load sold by the carter).
 func town_path(sid: int, good: StringName, qty: int, board_bp: int) -> PackedInt32Array:
-	return path_of(cfg("market"), String(good), board_bp, glut_bp_of_town(sid, good) if good in GLUT_GOODS else 0, qty, false, _band())
+	return path_of(market_for(String(good), _in_season(board_bp, good)), String(good), _in_season(board_bp, good), glut_bp_of_town(sid, good) if good in GLUT_GOODS else 0, qty, false, _band())
 
 
 ## Sells `qty` of `good` for the player in a town he is not in, as far as `coin` goes there: {sold, sum}. The stalls of
@@ -1065,7 +1157,7 @@ func sell_in_town(sid: int, good: StringName, qty: int, board_bp: int, coin: int
 		var here := sid == int(shared.get("glut_sid", 0))
 		var away: Dictionary = shared.get("glut_away", {})
 		var tg: Dictionary = shared["glut"] if here else away.get(str(sid), {})
-		tg[String(good)] = _glut_after(cfg("market"), String(good), int(tg.get(String(good), 0)), int(r["sold"]), false)
+		tg[String(good)] = _glut_after(market_for(String(good), _in_season(board_bp, good)), String(good), int(tg.get(String(good), 0)), int(r["sold"]), false)
 		if int(tg[String(good)]) == 0:
 			tg.erase(String(good))
 		if here:
@@ -1076,15 +1168,7 @@ func sell_in_town(sid: int, good: StringName, qty: int, board_bp: int, coin: int
 	return r
 
 
-## The good's multiplier as it stands and after each of `qty` units sold (or bought) one after another
-## (ValleySurfaces.path_rule). Empty for a good whose price the player does not move.
-func price_path(good: StringName, qty: int, buying: bool) -> PackedInt32Array:
-	if shared.is_empty() or not (good in GLUT_GOODS):
-		return PackedInt32Array()
-	_apply_market()          # a price the board set since the last look is the mean now, not only from the next tick on
-	return path_of(market_for(String(good)), String(good), base_bp(good), glut_bp(good), qty, buying, _band())
-
-
+## The multiplier of `g` as it stands and after each of `qty` units sold (or bought) one after another.
 static func path_of(m: Dictionary, g: String, base: int, glut: int, qty: int, buying: bool, band: float) -> PackedInt32Array:
 	var out := PackedInt32Array()
 	var at := glut
@@ -1146,46 +1230,81 @@ func _glut_follow_town(s: ValleySession) -> void:
 	_written_bp.clear()
 
 
-## Every applied sale at Belorgard's market (this buyer's or any other's through the bus): the good gluts.
+## ValleySurfaces.unit_mult: the board once `k` units of one trade are done, at the market of the town he stands in and at the
+## country's own stalls alike.
+func unit_bp(op: StringName, good: StringName, market_id: StringName, mult_bp: int, k: int) -> int:
+	if shared.is_empty() or not (good in GLUT_GOODS):
+		return mult_bp
+	var home := market_id == &""
+	if home and k == 0:
+		return mult_bp                                   # the board has the glut in it already (_apply_market)
+	var s := _session()
+	var sid := town_of(market_id) if not home else int(s.active_settlement_id) if s != null else int(shared.get("glut_sid", 0))
+	var base := mult_bp
+	if home and sid == int(shared.get("glut_sid", sid)) and int(_written_bp.get(good, -1)) == mult_bp:
+		base = _in_season(base_bp(good), good)      # as _apply_market wrote the board: the season, then his glut
+	return glutted_bp(base, _glut_after(market_for(String(good), base), String(good), glut_bp_of_town(sid, good), k, op == &"buy"), _band())
+
+
+## The settlement a country market (SettlementServices) belongs to.
+func town_of(market_id: StringName) -> int:
+	var m: Dictionary = (_surfaces_bound as ValleySurfaces).market_of(market_id) if _surfaces_bound != null else {}
+	var sid := int(m.get("settlement", 0))
+	return sid if sid != 0 else RealmRng.hash_string(String(market_id)) & 0x7FFFFFFF
+
+
+## Every applied sale and purchase through the bus, at the market of the town the player stands in or at a country town's
+## stall (args.market): the good gluts, or grows dear, there.
 func _on_surface_command(rec: Dictionary) -> void:
 	var op := StringName(rec.get("op", &""))
-	if op not in [&"sell", &"buy"] or shared.is_empty():
+	if op not in [&"sell", &"buy"]:
 		return
 	var a: Dictionary = rec.get("args", {})
-	if String(a.get("market", "")) != "":
+	_traded(int(rec.get("player_slot", 0)), op, String(a.get("good", a.get("item", ""))), int(a.get("qty", 1)), StringName(str(a.get("market", ""))))
+
+
+func _on_sold_aside(slot: int, good: StringName, qty: int, market_id: StringName = &"") -> void:
+	_traded(slot, &"sell", String(good), qty, market_id)
+
+
+func _traded(slot: int, op: StringName, g: String, qty: int, market_id: StringName) -> void:
+	if shared.is_empty() or not (StringName(g) in GLUT_GOODS) or qty <= 0:
 		return
 	if _session() != null:
 		_glut_follow_town(_session())
-	var g := String(a.get("good", a.get("item", "")))
-	var qty := int(a.get("qty", 1))
-	var slot := int(rec.get("player_slot", 0))
-	if not (StringName(g) in GLUT_GOODS) or qty <= 0:
-		return
-	var m := market_for(g)
+	var here := int(shared.get("glut_sid", 0))
+	var sid := here if market_id == &"" else town_of(market_id)
+	var base := _in_season(base_bp(StringName(g)), StringName(g))
+	if market_id != &"":
+		base = int((_surfaces_bound as ValleySurfaces).market_of(market_id).get("price_mult_bp", {}).get(StringName(g), BP))
 	var glut: Dictionary = shared["glut"]
+	if sid != here:
+		var away: Dictionary = shared.get("glut_away", {})
+		shared["glut_away"] = away
+		if not away.has(str(sid)):
+			away[str(sid)] = {}
+		glut = away[str(sid)]
 	var before := int(glut.get(g, 0))
-	if op == &"buy":
-		glut[g] = _glut_after(m, g, before, qty, true)
-		if int(glut[g]) == 0:
-			glut.erase(g)
-		_apply_market()
-		return
-	glut[g] = _glut_after(m, g, before, qty, false)
-	var now_bp := int(glut[g])
-	if now_bp == 0:
+	var after := _glut_after(market_for(g, base), g, before, qty, op == &"buy")
+	glut[g] = after
+	if after == 0:
 		glut.erase(g)
-	var sold: Dictionary = _ensure_slot(slot)["sold"]
-	sold[g] = int(sold.get(g, 0)) + qty
+	if op == &"sell":
+		var sold: Dictionary = _ensure_slot(slot)["sold"]
+		sold[g] = int(sold.get(g, 0)) + qty
 	_apply_market()     # a sold fish leaves the ledger through the purse (ValleyPurse.reconcile: the oldest first)
-	var at := int(m.get("notice_at_bp", 1200))
-	if before < at and now_bp >= at and slot == _slot():
+	var at := int(cfg("market").get("notice_at_bp", 1200))
+	if op == &"sell" and sid == here and before < at and after >= at and slot == _slot():
 		_toast(line("glut") % ValleySurfaces.display_name(StringName(g)))
 
 
 static func _glut_after(m: Dictionary, g: String, before: int, qty: int, buying: bool) -> int:
 	var at := before
 	for _i in qty:
-		at = glut_step(m, g, at, buying)
+		var next := glut_step(m, g, at, buying)
+		if next == at:
+			break
+		at = next
 	return at
 
 
@@ -1194,16 +1313,18 @@ func glut_bp(good: StringName) -> int:
 
 
 ## Is the town in want of `g`: does the Chronicle's own board ask market.short_at_bp of its base price or more? Asked of the
-## day_stock_goods alone (grain): cloth or luxury may stand that high in any good year.
-func in_want(g: String) -> bool:
-	return g in (cfg("market").get("day_stock_goods", []) as Array) and int((shared.get("base_bp", {}) as Dictionary).get(g, BP)) >= int(cfg("market").get("short_at_bp", 15000))
+## day_stock_goods (grain) and want_goods (stone) alone: cloth or luxury may stand that high in any good year.
+func in_want(g: String, board_bp := -1) -> bool:
+	var asks := board_bp if board_bp >= 0 else int((shared.get("base_bp", {}) as Dictionary).get(g, BP))
+	var m := cfg("market")
+	return (g in (m.get("day_stock_goods", []) as Array) or g in (m.get("want_goods", []) as Array)) and asks >= int(cfg("market").get("short_at_bp", 15000))
 
 
 ## The market's steps for `g` as things stand: a town in want pays its price for the first measures only (cloud W). The price
 ## path and the ledger read the same steps here, so nobody gains by selling a hungry town its grain and buying it back.
-func market_for(g: String) -> Dictionary:
+func market_for(g: String, board_bp := -1) -> Dictionary:
 	var m := cfg("market")
-	return want_steps(m, g) if in_want(g) else m
+	return want_steps(m, g) if in_want(g, board_bp) else m
 
 
 static func want_steps(m: Dictionary, g: String) -> Dictionary:
@@ -1233,9 +1354,10 @@ func glut_bp_of_town(sid: int, good: StringName) -> int:
 	return int((tg as Dictionary).get(String(good), 0)) if tg is Dictionary else 0
 
 
-## A board multiplier (bp) for town `sid` with the player's own glut or dearth there, within the band.
+## What a unit sold in town `sid` now would go at (bp), on a board of `board_bp` there with the player's own glut or dearth.
 func town_mult_bp(sid: int, good: StringName, board_bp: int) -> int:
-	return glutted_bp(_in_season(board_bp, good), glut_bp_of_town(sid, good), _band())
+	var base := _in_season(board_bp, good)
+	return glutted_bp(base, _glut_after(market_for(String(good), base), String(good), glut_bp_of_town(sid, good), 1, false), _band())
 
 
 ## Cloud WE: the board's price in this season (ValleyWeSeasons.worth), the same for him who buys and him who sells.
@@ -1428,7 +1550,7 @@ func _present(notice: Dictionary) -> void:
 	var spec := card_spec(_card_slot, _card_place)
 	spec["notice"] = notice
 	card_choices = spec["choices"]
-	if p.is_empty() and not _card_place.begins_with(ValleyHands.HAND):
+	if p.is_empty() and not _card_place.begins_with(ValleyHands.HAND) and _card_place != ValleyUpland.PLACE:
 		return
 	_card.present(spec)
 
@@ -1437,7 +1559,7 @@ func _on_card_choice(choice_id: String) -> void:
 	if choice_id == "leave" or choice_id == "":
 		_card.dismiss()
 		return
-	if choice_id.begins_with(ValleyHands.HAND):      # from the bench to one of the hands
+	if choice_id.begins_with(ValleyHands.HAND) or choice_id == ValleyUpland.PLACE:      # from the bench to one of the hands, from the loader to the pines
 		_card_place = choice_id
 		_present({})
 		return
@@ -1628,6 +1750,11 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 		choices = hc3["choices"]
 		if kind == "hiring" and not keeper_here(place_id):
 			body = keeper_gone_line(place_id)
+	if place_id == ValleyUpland.PLACE:
+		var uc := upland.card(slot)
+		body = String(uc["body"])
+		facts = uc["facts"]
+		choices = uc["choices"]
 	match kind:
 		"field":
 			var fc := cfg("field")
@@ -1754,9 +1881,9 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 					continue                       # play review item 15: only what is in the pack
 				var unit := s.surfaces.sell_price_for(slot, g) if (s != null and s.surfaces != null) else 0
 				var gl := glut_bp(g)
-				facts.append({"k": ValleySurfaces.display_name(g), "v": "%d each%s" % [unit, " (glutted)" if gl >= int(cfg("market").get("notice_at_bp", 1200)) else ""]})
-				choices.append({"id": "sell:" + String(g), "text": "Sell %d %s for %d" % [have, ValleySurfaces.display_name(g), s.surfaces.lot_payout(slot, g, have) if unit > 0 else 0],
-					"enabled": unit > 0, "hint": line("glut_hint") if gl >= int(cfg("market").get("notice_at_bp", 1200)) else ""})
+				var n := s.surfaces.units_for(slot, &"sell", g, have, int(s.surfaces.market.get("merchant_coin", 0))) if s.surfaces.exchange == null else have
+				facts.append({"k": ValleySurfaces.display_name(g), "v": "%d for the next%s" % [unit, " (glutted)" if gl >= int(cfg("market").get("notice_at_bp", 1200)) else ""]})
+				choices.append({"id": "sell:" + String(g), "text": "Sell %d %s for %d" % [maxi(n, 1), ValleySurfaces.display_name(g), s.surfaces.trade_total(slot, &"sell", g, maxi(n, 1))], "enabled": unit > 0, "hint": line("glut_hint") if gl >= int(cfg("market").get("notice_at_bp", 1200)) else ""})
 			var ord := order_rows(slot)
 			if not ord.is_empty():
 				facts.append({"k": String((ValleyOrders.cfg().get("words", {}) as Dictionary).get("fact", "")), "v": String(ord["fact"])})
@@ -1787,6 +1914,8 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 	var title := String(p.get("label", ""))
 	if place_id.begins_with(ValleyHands.HAND):
 		title = hands.full_name(place_id.trim_prefix(ValleyHands.HAND))
+	elif place_id == ValleyUpland.PLACE:
+		title = ValleyUpland.word("label")
 	return {"title": title, "subtitle": String(_session().settlement_name()), "body": body, "facts": facts, "choices": choices,
 		"show_hints": true, "realm_material": "forge_iron"}
 
@@ -1836,6 +1965,8 @@ func _choose(slot: int, place_id: String, choice_id: String) -> Dictionary:
 		return _order(slot, choice_id.substr(6))
 	if choice_id == "shed" or choice_id.begins_with("hire:") or place_id.begins_with(ValleyHands.HAND):
 		return hands.choose(slot, choice_id)
+	if place_id == ValleyUpland.PLACE:
+		return upland.choose(slot, choice_id)
 	if choice_id.begins_with("share:"):
 		return ValleyShare.of(host).choose(slot, choice_id)
 	match choice_id:
@@ -1875,15 +2006,18 @@ func _choose(slot: int, place_id: String, choice_id: String) -> Dictionary:
 			var r3 := _sim(slot, &"farm_harvest", {"plot_id": PLOT_ID})
 			if not bool(r3.get("ok", false)):
 				return {"ok": false, "line": "Not yet (%s)." % String(r3.get("error", ""))}
-			var ms := measures_of(r3)
-			var good := StringName(String(ms[0]))
-			var qty := int(ms[1])
+			var good := StringName(good_of(r3))
 			var cut := int(r3.get("yield", 1))
-			_give(slot, good, qty)
+			var qty := measures_cut(rec, r3)
+			var over := int((rec.get("bunches", {}) as Dictionary).get(String(good), 0))
+			if qty > 0:
+				_give(slot, good, qty)
 			rec["harvested"] = int(rec["harvested"]) + qty
 			pass_time(minutes_of("harvest"))
+			if qty == 0:
+				return {"ok": true, "good": String(good), "qty": 0, "line": line("field_kept") % [cut, String(r3.get("crop_name", "")), per_measure(String(good)), over]}
 			return {"ok": true, "good": String(good), "qty": qty,
-				"line": "You bring in %d of %s. It goes with your goods as %d %s." % [cut, String(r3.get("crop_name", "")), qty, ValleySurfaces.display_name(good)]}
+				"line": "You bring in %d of %s. It goes with your goods as %d %s." % [cut, String(r3.get("crop_name", "")), qty, ValleySurfaces.display_name(good)] + (line("field_over") % over if over > 0 else "")}
 		"cast":
 			return _cast(slot, place_id)
 		"rod":
@@ -1943,11 +2077,27 @@ func _choose(slot: int, place_id: String, choice_id: String) -> Dictionary:
 	return {"ok": false, "line": ""}
 
 
-## A crop cut (FarmingFishingSim.harvest_plot's answer) as the market counts it: [good, measures].
-static func measures_of(cut: Dictionary) -> Array:
-	var fc := cfg("field")
-	var good := String((fc.get("goods", {}) as Dictionary).get(String(cut.get("goods_tag", "grain")), "grain"))
-	return [good, maxi(1, int(cut.get("yield", 1)) / maxi(1, int((fc.get("per_measure", {}) as Dictionary).get(good, 1))))]
+## The market good a crop (or a cut of it) counts as.
+static func good_of(cut: Dictionary) -> String:
+	return String((cfg("field").get("goods", {}) as Dictionary).get(String(cut.get("goods_tag", "grain")), "grain"))
+
+
+static func per_measure(good: String) -> int:
+	return maxi(1, int((cfg("field").get("per_measure", {}) as Dictionary).get(good, 1)))
+
+
+## A crop cut (FarmingFishingSim.harvest_plot's answer) by the owner of `rec` or his hired hand: the whole measures it fills;
+## what does not fill one hangs in the barn (rec.bunches) until the next harvest.
+static func measures_cut(rec: Dictionary, cut: Dictionary) -> int:
+	var good := good_of(cut)
+	var kept: Dictionary = rec.get("bunches", {})
+	var hung := whole_measures(int(kept.get(good, 0)) + int(cut.get("yield", 1)), per_measure(good))
+	if hung.y > 0:
+		kept[good] = hung.y
+		rec["bunches"] = kept
+	else:
+		kept.erase(good)
+	return hung.x
 
 
 ## Takes from the pen what fills whole measures (data pen.per_measure; the milk first: it will not keep) and leaves the
@@ -2162,11 +2312,9 @@ func _sell(slot: int, good: StringName) -> Dictionary:
 		return {"ok": false, "line": "You have none to sell."}
 	var c0 := _purse(slot)
 	var glut0 := glut_bp(good)
-	var unit := s.surfaces.sell_price_for(slot, good)
 	var carried := have
 	if s.surfaces.exchange == null:          # a theme that barters pays in goods: no purse to run dry
-		var coin := int(s.surfaces.market.get("merchant_coin", 0))
-		have = s.surfaces.lot_within(slot, good, have, coin, false)     # as many as the purse stretches to
+		have = s.surfaces.units_for(slot, &"sell", good, have, int(s.surfaces.market.get("merchant_coin", 0)))     # as many as the purse stretches to
 	if have <= 0:
 		return {"ok": false, "line": line("buyer_broke")}
 	s.surfaces.submit(slot, &"sell", {source = &"market", good = good, qty = have})
@@ -2175,7 +2323,8 @@ func _sell(slot: int, good: StringName) -> Dictionary:
 	var got := s.surfaces.coin_of(slot) - c0
 	if got <= 0:
 		return {"ok": false, "line": line("buyer_broke")}
-	var said := "The buyer weighs it and counts out %d for %d %s (%s)." % [got, have, ValleySurfaces.display_name(good), ValleySurfaces.lot_words(unit, got, have)]
+	var unit := roundi(float(got) / float(have))
+	var said := "The buyer weighs it and counts out %d for %d %s (%s)." % [got, have, ValleySurfaces.display_name(good), "%d each" % unit if unit * have == got else "about %d each" % unit]
 	if have < carried:
 		said += " " + line("buyer_part") % [have, carried]
 	if glut_bp(good) >= int(cfg("market").get("notice_at_bp", 1200)):

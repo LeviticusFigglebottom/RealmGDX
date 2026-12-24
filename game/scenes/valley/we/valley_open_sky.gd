@@ -18,6 +18,7 @@ const SLOW_S := 1.0
 const QUIET_S := 9.0                 # so long after one sign the next waits: they are read, not rattled off
 const LATE_MIN := 20                 # a bolt whose minute the clock leapt over by more than this fell while he slept
 
+var _land_snow := WeLandSnow.new()
 var said: Array[String] = []         # what he was told (tests)
 var heat_load := 0.0
 var shade := false
@@ -144,6 +145,8 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		_rest(a)
 		return
 	var w := lv.get(&"world") as ValleyWorld
+	if w.region != null and w.region.look != null:             # what lies on the lands, to whoever draws them
+		_land_snow.tend(w.region.look, s.weather_sim, w.region.look.slot_ids.find(s.home_biome()), READ_S)
 	var open := w.hamlet_containing(a.global_position) < 0
 	if _slow >= SLOW_S:
 		_slow = 0.0

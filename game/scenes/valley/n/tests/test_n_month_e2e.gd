@@ -14,12 +14,16 @@ extends "res://scenes/valley/n/tests/test_n_week_e2e.gd"
 ##   MO09 MORNING   "on day 30, does he still have a reason to get up?": on at least MORNINGS_MIN of the last ten days
 ##                  somebody or something waits for him (a neighbour's order open, his cart, a wage due, news of his hands),
 ##                  besides the day's work
+##   MO10 PINES     once a hand carries his strip he has the pines above Halungard as well (ValleyUpland; the road's four hours are
+##                  passed and paid for in his own day, the walk there is test_n_upland_e2e): with everything running, wages taken
+##                  off, the last ten days bring no more than twice an honest day (TWICE_HONEST); N_PINES=0: without them
 ##   WK06 ERRORS    0 script errors
 ## Run: godot --headless --fixed-fps 60 --path game --script res://scenes/valley/n/tests/test_n_month_e2e.gd (N_DAYS=30)
 
 const STEP_MAX_DAYS := 7
 const MONTH_KEEP := 0.4
 const MORNINGS_MIN := 7
+const TWICE_HONEST := 332    # a day: test_n_mixed_week_e2e's 166
 const HANDS_TOP := 1.5       # with a hand on the land and one at the stall, each paid: half again his own work, not more
 const LADDER_FURNISH: Array[String] = ["bed", "hearth", "chest", "shelves", "workbench"]
 
@@ -38,6 +42,7 @@ func sell_all() -> int:
 		if _hs("collect"):
 			shop_cp += purse() - c0
 	var held := {}
+	await _buy_the_rest()
 	if await open("buyer"):
 		if offered("order:take"):
 			var wish: Dictionary = land.slot_state(sl).get("order", {})
@@ -60,15 +65,40 @@ func sell_all() -> int:
 				await leave()
 	else:
 		await super.sell_all()
+	if not held.is_empty():
+		print("      day %d: %s of %d %s for the promise" % [day_no, land._order_have(sl, held), int(held["qty"]), String(held["good"])])
 	return purse() - c0
 
 
 var orders_kept := 0
+var bought_for := 0
+
+
+## A promise of grain that falls due tonight and has not grown in time (another crop stood on the strip): he buys what is
+## missing at a stall, as anybody with coin in his purse would. It costs him more than the neighbour pays for as much.
+func _buy_the_rest() -> void:
+	var sl := v.local_slot
+	var o: Dictionary = land.slot_state(sl).get("order", {})
+	if int(o.get("taken", 0)) != 1 or String(o["good"]) != "grain" or int(o["until"]) > land._day():
+		return
+	var c0 := purse()
+	v.deeds_presenter.open_stall(int(v.session.deeds.store.person_by_key(&"wendel_marsh")))
+	await _frames(3)
+	for _i in 12:
+		if land._order_have(sl, o) >= int(o["qty"]) or purse() < 60 or not LJ.press_card(v, "buy_grain"):
+			break
+		await _frames(3)
+	LJ.press_card(v, "leave")
+	await _frames(3)
+	bought_for += 1
+	print("      day %d: grain bought for the promise, %d copper; %d of %d" % [day_no, c0 - purse(), land._order_have(sl, o), int(o["qty"])])
 
 
 ## The strip bears what is wanted: grain while a neighbour waits for grain, else what the season offers first.
 func day_farm(d: int) -> void:
 	var o: Dictionary = land.slot_state(v.local_slot).get("order", {})
+	if not land.rented(v.local_slot):      # leased before it is asked what it shall bear
+		await trade("field", "rent")
 	if String(o.get("good", "")) == "grain" and await open("field"):
 		if offered("till"):
 			await work("field", "till", 25.0)
@@ -137,6 +167,7 @@ var share_out := 0
 var share_in := 0
 var waits: Array = []          # [day, what waits for him this morning]
 var heard_hands := 0
+var heard_pines := 0
 var wages := 0
 var late_wages := 0
 var shed_goods := 0
@@ -160,7 +191,45 @@ func _hands() -> void:
 		if int(h["since"]) >= 7:
 			var paid := int(hd.choose(sl, "pay:" + String(h["key"])).get("paid", 0))
 			wages += paid
-			late_wages += paid if day_no > 20 else 0
+			late_wages += paid if day_no > last_from else 0
+
+
+var last_from := 20
+var pines_day := -9
+var pines_paid := 0
+var visits := 0
+
+
+## Up to Halungard and back in a morning, every fourth day (the road and the card's rules; the scene itself is not built here).
+func _pines() -> void:
+	var sl := v.local_slot
+	if OS.get_environment("N_HANDS") == "0" or OS.get_environment("N_PINES") == "0" or hs.phase(sl) != "home" or int(land.upland.rec_of(sl)["heard"]) == 0 or day_no - pines_day < 4 or hour() > 11.0:
+		return
+	var had := land.upland.owns(sl)
+	if not had and purse() < ValleyUpland.rule("price_cp") + 100:
+		return
+	pines_day = day_no
+	visits += 1
+	var c0 := purse()
+	var way := {"purse": {"coin_cp": c0}, "upland": ValleyUpland.pack(v, sl)}
+	var ctx := ValleyUpland.into_road(way)
+	ctx["been"] = true
+	ctx["reeve"] = "Old Torv"
+	ctx["folk"] = ["Sigrun Aske", "Bera Holt"]
+	ctx["seekers"] = [{"key": "hh7_m0", "name": "Aud Stenn", "first": "Aud", "sex": "f", "age_band": "adult", "traits": [10, 20, 60, -30, 0, 10, 50, 0]}]
+	ValleyUpland.visit(ctx)
+	for id: String in ["buy", "hire:hh7_m0", "seal", "feed", "give", "treat:pay", "take", "order:send"]:
+		if bool(ValleyUpland.act(ctx, id).get("ok", false)):
+			_news("at the pines: %s" % id)
+	ValleyUpland.out_of_road(way, ctx)
+	ValleyUpland.come_home(v, sl, way)
+	ValleyOrientation.pass_minutes(v, 240)
+	await _frames(3)
+	if not had:
+		_step("the pines above Halungard", ValleyUpland.rule("price_cp"))
+	else:
+		pines_paid += c0 - purse()
+		late_wages += c0 - purse() if day_no > last_from else 0
 
 
 ## The loader's stand by day: what came home is taken, and a new share goes on while the purse can spare it (N_HANDS=0: not).
@@ -174,6 +243,9 @@ func _cart() -> void:
 		await pick("share:valley:collect")
 		share_in += purse() - c0
 		_news("the cart came home with %d" % (purse() - c0))
+	if offered("share:upland:collect"):
+		await pick("share:upland:collect")
+		_news("Tessa's cart brought timber down")
 	c0 = purse()
 	for c: Dictionary in land.card_choices.duplicate():
 		if String(c["id"]).begins_with("share:valley:coin:") and bool(c.get("enabled", true)) and c0 > 400:
@@ -197,6 +269,9 @@ func _what_waits() -> void:
 	for h: Dictionary in land.hands.rec_of(v.local_slot)["list"]:
 		if int(h["since"]) >= 7:
 			_news("%s's wage" % String(h["key"]))
+	if land.upland.log_lines.size() > heard_pines:
+		_news(land.upland.log_lines[-1])
+	heard_pines = land.upland.log_lines.size()
 	if land.hands.log_lines.size() > heard_hands:
 		_news(land.hands.log_lines[-1])
 	heard_hands = land.hands.log_lines.size()
@@ -243,6 +318,7 @@ func sleep() -> bool:
 			ValleyRest.of(v).wait(60)
 			await _frames(2)
 		if _hs("camp"):
+			await LJ.through_night(self, v)
 			await _frames(6)
 			camps += 1
 			return true
@@ -286,6 +362,7 @@ func _run() -> void:
 		quit(1)
 		return
 	hs = ValleyHomestead.of(v)
+	last_from = days - 10
 	var worst := {"hunger": 0.0, "thirst": 0.0, "fatigue": 0.0}
 	var earned: Array[int] = []
 	await sleep()
@@ -296,6 +373,7 @@ func _run() -> void:
 		await drink()
 		_what_waits()
 		await _hire()
+		await _pines()
 		var h0 := hour()
 		if not land.has_tool(v.local_slot, "rod"):
 			await trade("fishing", "buy:rod")
@@ -312,6 +390,13 @@ func _run() -> void:
 		if what == "farm" and land.hands._count(v.local_slot, "land") > 0:
 			what = "quarry" if d % 2 == 0 else "hunt"      # the strip and the pen are the hand's now: the day is his own
 		await call(&"day_" + what, d)
+		# The strip and the pen are done by ten: the rest of the day is at the face, or in the wood when the face is worked out.
+		if what == "farm" and hour() < 14.0:
+			var keep := _keep_grain
+			await day_quarry(d)
+			if hour() < 13.0:
+				await day_hunt(d)
+			_keep_grain = keep
 		_keep_grain = false
 		var h1 := hour()
 		if h1 - h0 < 0.5:
@@ -345,7 +430,7 @@ func _run() -> void:
 	_ok("MO03", "a wish comes true at least once in %d days while the ladder lasts" % STEP_MAX_DAYS, steps.size() >= 6 and gap <= STEP_MAX_DAYS, "longest wait %d days, %d steps, the last on day %d" % [gap, steps.size(), prev])
 	_ok("MO04", "the work neither dries up nor runs away", last <= first * (1.25 if late_wages == 0 else HANDS_TOP) and last >= first * MONTH_KEEP, "first ten days %d, last ten %d (wages of %d taken off)" % [first, last, late_wages])
 	_ok("MO05", "his own shop pays", shop_cp > 0, "%d copper" % shop_cp)
-	_ok("MO06", "neighbours ask, and most promises are kept", orders_kept >= 3, "%d kept" % orders_kept)
+	_ok("MO06", "neighbours ask, and most promises are kept", orders_kept >= 3, "%d kept, %d of them with grain he had to buy" % [orders_kept, bought_for])
 	print("  hands: %s %s; wages %d, %d measures from the shed; told: %s" % [str(hired), str(brought), wages, shed_goods, " | ".join(land.hands.log_lines)])
 	if OS.get_environment("N_HANDS") != "0":
 		_ok("MO07", "a hand for the land and one for the stall, paid on the day, still with him at the end; each brings in something every week", hired.size() >= 2 and wages > 0 and brought.size() >= 2 and brought.values().all(func(x: int) -> bool: return x >= 3) and (land.hands.rec_of(v.local_slot)["list"] as Array).size() >= 2, "%s, wages %d" % [str(brought), wages])
@@ -357,6 +442,8 @@ func _run() -> void:
 	if OS.get_environment("N_HANDS") != "0":
 		_ok("MO08", "he has a share in the cart, and some of it came home", share_out > 0 and share_in > 0, "%d out, %d home" % [share_out, share_in])
 		_ok("MO09", "on most of the last mornings something waits for him besides the work", late.size() >= MORNINGS_MIN, "%d of 10" % late.size())
+	if OS.get_environment("N_HANDS") != "0" and OS.get_environment("N_PINES") != "0":
+		_ok("MO10", "a stand of pines besides, and with everything running no more than twice an honest day", land.upland.owns(v.local_slot) and last <= TWICE_HONEST * 10, "%d a day of the last ten, wages off; %d visits, %d paid up there; %s" % [last / 10, visits, pines_paid, " | ".join(land.upland.log_lines)])
 	_ok("WK06", "0 script errors", trap.count == 0, "\n".join(trap.lines))
 	print("test_n_month_e2e: %d passed, %d failed" % [_passed, _failed])
 	await LJ.finish(self, j)

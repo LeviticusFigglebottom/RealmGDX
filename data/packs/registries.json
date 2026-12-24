@@ -524,6 +524,26 @@
    ]
   },
   {
+   "id": "ai.valley_anvil",
+   "match": "ai/valley_anvil.json",
+   "collections": []
+  },
+  {
+   "id": "ai.valley_smith_orders",
+   "match": "ai/valley_smith_orders.json",
+   "collections": []
+  },
+  {
+   "id": "ai.valley_mend",
+   "match": "ai/valley_mend.json",
+   "collections": []
+  },
+  {
+   "id": "ai.valley_table",
+   "match": "ai/valley_table.json",
+   "collections": []
+  },
+  {
    "id": "ai.valley_clock",
    "match": "ai/valley_clock.json",
    "collections": []
@@ -3718,6 +3738,11 @@
    "collections": []
   },
   {
+   "id": "surfacing.place_trade",
+   "match": "surfacing/place_trade.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.wild_places",
    "match": "surfacing/wild_places.json",
    "collections": []
@@ -3917,8 +3942,18 @@
    "collections": []
   },
   {
+   "id": "ai.valley_upland",
+   "match": "ai/valley_upland.json",
+   "collections": []
+  },
+  {
    "id": "ai.cart_share",
    "match": "ai/cart_share.json",
+   "collections": []
+  },
+  {
+   "id": "ai.night_waking",
+   "match": "ai/night_waking.json",
    "collections": []
   },
   {
@@ -4480,6 +4515,16 @@
      ]
     }
    ]
+  },
+  {
+   "id": "themes.towns.duties",
+   "match": "themes/*/towns/duties.json",
+   "collections": []
+  },
+  {
+   "id": "themes.crafting.town_stations",
+   "match": "themes/*/crafting/town_stations.json",
+   "collections": []
   },
   {
    "id": "themes.towns.visitors",

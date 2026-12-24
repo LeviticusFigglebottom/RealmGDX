@@ -35,6 +35,7 @@ static var _bone_index := _bones()      # made with the script, before any worke
 var list := PackedFloat32Array()
 var far := PackedFloat32Array()    # more of it for the far meshes only: the face, painted on (FaceMesh draws the near one)
 var cloth: Array = []              # the skirts' measures on the board (FigureBody.skirt): waist, knee and hem heights, [half width, depth] at the three, a leg's radius
+var heads := {}                    # upper arm -> [the middle of its round head, its elbow], on the board (FigureBody, ShoulderJoint)
 var hangs := {}                    # swaying bone -> [its parent, where it hangs from, where it ends, which way it is free (the other is the body), degrees]
 var sways: Array = []              # corners shared with a second bone: [bone, second, material, axis, from, to, most, lo, hi, fade], on the board
 var _colors := PackedColorArray()

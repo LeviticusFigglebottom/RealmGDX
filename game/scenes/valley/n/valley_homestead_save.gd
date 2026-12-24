@@ -3,13 +3,14 @@ extends RefCounted
 ## Lane N home: the valley side of a slot's homestead saved with the journey, a GameSession subsystem adapter
 ## `valley_homestead` in the TRVL chunk (docs/SAVES.md), mixed scope like TRVL's other adapters. Per player slot: the
 ## plot owned (its site index and the settlement whose valley holds it), the plan chosen, the building stuff stacked on site and not yet built in, the stage the
-## builders are paid for and their days of work on it, and the shop kind. The homestead itself (stage, furnishings)
+## builders are paid for and their days of work on it, the shop kind, and the pieces he set in their second place. The homestead itself (stage, furnishings)
 ## and the shop (price, counter stock, till, ledger) live in HomesteadBusinessSim and save with the livelihoods
 ## (TRVL livelihoods_json). Whole numbers and strings only, so Continue gives back the same bytes.
 ## The live capture is ValleyHomestead.capture_slot (set while the valley runs); a load stages what it read until the
 ## valley's world is ready (ValleyHomestead.apply_restored, from ValleyHomestead.build).
 
 const SCHEMA_VERSION := 1
+const PLACES: Array[String] = ["bed", "chest", "workbench", "shelves"]      # what he may set in its second place (V118)
 const GOODS: Array[String] = ["stone", "timber", "iron"]
 
 
@@ -67,12 +68,19 @@ class Adapter extends RefCounted:
 
 ## A slot's record (the canonical shape; ValleyHomestead keeps its live state in the same shape).
 ## `settlement` is the Chronicle settlement whose valley holds the plot (its site is placed only there).
-static func make_slot(site: int, plan: String, pile: Dictionary, paid_stage: int, work_days: int, shop: String, settlement := 0) -> Dictionary:
+static func make_slot(site: int, plan: String, pile: Dictionary, paid_stage: int, work_days: int, shop: String, settlement := 0, places := {}) -> Dictionary:
 	var p := {}
 	for g: String in GOODS:
 		p[g] = maxi(0, int(pile.get(g, 0)))
-	return {"schema_version": SCHEMA_VERSION, "site": site, "settlement": settlement, "plan": plan, "pile": p,
+	var out := {"schema_version": SCHEMA_VERSION, "site": site, "settlement": settlement, "plan": plan, "pile": p,
 		"paid_stage": paid_stage, "work_days": work_days, "shop": shop}
+	var pl := {}
+	for k: String in PLACES:
+		if int((places as Dictionary).get(k, 0)) == 1:
+			pl[k] = 1
+	if not pl.is_empty():
+		out["places"] = pl      # only when he moved something: other records keep their bytes
+	return out
 
 
 static func _whole(v: Variant) -> bool:
@@ -100,6 +108,14 @@ static func validate(d: Dictionary) -> String:
 	for k2: String in ["paid_stage", "work_days"]:
 		if not _whole(d.get(k2, 0)) or int(d.get(k2, 0)) < -1 or int(d.get(k2, 0)) > 1000:
 			return "%s must be a whole number" % k2
+	var pl: Variant = d.get("places", {})
+	if not (pl is Dictionary):
+		return "places must be a Dictionary"
+	for k3: Variant in (pl as Dictionary).keys():
+		if not (String(k3) in PLACES):
+			return "places holds an unknown piece %s" % String(k3)
+		if not _whole((pl as Dictionary)[k3]) or int((pl as Dictionary)[k3]) != 1:
+			return "places.%s must be 1" % String(k3)
 	return ""
 
 
