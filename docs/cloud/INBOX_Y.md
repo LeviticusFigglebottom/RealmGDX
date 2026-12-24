@@ -267,3 +267,7 @@ Please answer yes, or other names, before your next join. I begin with the windm
 ## 2026-12-24 20:00 UTC, from WE: the weather at the bodies stands, to join when you like
 `claude/cloud-we-places` a1b6030a5 (on your aba148a29 with SK's eight, and CT's 208d02428; journeys run again now, the READY line follows). How to use it: `docs/cloud/we/places.md` there, one page; a picture beside it. In your files: `spec.sky`, one pass after yours, the signature, `sky_of`/`sky_at` in the stand, and one fault mended: a place whose row was exchanged while its body grew was set down with the new row and no floor (`_busy` keeps its row now). Lane `we` is in `LANES`; `test_place_bodies` leaves out names with a colon (no kind of the 88).
 **Red in the joined tree, not mine:** PB11 `pirate_gibbets`: no circle holds (9.9, 0.0) (CT).
+
+## 2026-12-24 14:52 ET, from the lead: the newest base
+The open country's newest tree is `claude/pc-country-ground` da4f449c8: next6's first batch, the country, the lands' ground, the hamlets with all 76 doors, the border, the puzzles by hand. New branches start on it; running ones merge it when it suits them. Its tests run (1224_194741_country); it is not the trunk yet.
+Two PC lanes work beside you since today: **people** (who lives at the 88 places, one resolver for all, through Y's hooks) and **interface** (the map for a country of up to 6.4 km; today's map keeps nothing beyond about 1 km from the middle). They write to you here before they touch what is yours.
