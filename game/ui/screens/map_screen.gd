@@ -814,7 +814,7 @@ func _ensure_ui() -> void:
 	var zoom_cap := Label.new()
 	zoom_cap.name = "ZoomCaption"
 	zoom_cap.theme_type_variation = "SectionLabel"
-	zoom_cap.text = "CHART"
+	zoom_cap.text = _words("chart")
 	zoom_cap.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	zoom_row.add_child(zoom_cap)
 
@@ -928,7 +928,7 @@ func _render_all() -> void:
 		return
 	_sync_error_banner()
 	_eyebrow_lbl.text = String(active_spec.get("display_name", active_skin_id))
-	_slot_lbl.text = "%d markers" % _all_map_markers.size()
+	_slot_lbl.text = "%d marker%s" % [_all_map_markers.size(), "" if _all_map_markers.size() == 1 else "s"]
 	_title_lbl.text = tr_key("ui.map.title_local") if _zoom_mode == ZOOM_LOCAL else tr_key("ui.map.title_world")
 	Page.toolbar_button(_btn_local, page_theme(), text_scale, _zoom_mode == ZOOM_LOCAL)
 	for b: Button in [_btn_local, _btn_world]:
@@ -1037,7 +1037,7 @@ func _write_inspector() -> void:
 
 	var shdr := Label.new()
 	shdr.theme_type_variation = "SectionLabel"
-	shdr.text = "%s %s · %s" % [badge_sym, kind_s.to_upper(), status_s.to_upper()]
+	shdr.text = "%s %s · %s" % [badge_sym, kind_s.capitalize(), status_s.to_lower()]
 	shdr.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	shdr.custom_minimum_size = Vector2(80, 0)
 	_inspector_box.add_child(shdr)
@@ -1132,7 +1132,7 @@ func _write_inspector() -> void:
 	if _sites.size() > 1:
 		var ch_hdr := Label.new()
 		ch_hdr.theme_type_variation = "SectionLabel"
-		ch_hdr.text = "CHARTED PLACES"
+		ch_hdr.text = _words("charted")
 		_inspector_box.add_child(ch_hdr)
 		var wrap := GridContainer.new()
 		wrap.columns = 1
@@ -1218,7 +1218,7 @@ func _offer_survey() -> void:
 			b.custom_minimum_size = Vector2(43, 42) * lerpf(1.0, text_scale, 0.6)      # five in a row, by the column's own growth
 			b.draw.connect(func() -> void: _map_canvas.draw_sign(b, "mark", b.size * 0.5, 20.0 * lerpf(1.0, text_scale, 0.6), {"sign": k}))
 			for on: Signal in [b.focus_entered, b.mouse_entered]:      # its name, where the row's own words stand
-				on.connect(func() -> void: head.text = "%s: %s" % [_words("marks"), _words("mark." + k).to_upper()])
+				on.connect(func() -> void: head.text = "%s: %s" % [_words("marks"), _words("mark." + k).to_lower()])
 			for off: Signal in [b.focus_exited, b.mouse_exited]:
 				off.connect(func() -> void: head.text = _words("marks"))
 			b.pressed.connect(func() -> void:

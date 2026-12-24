@@ -65,6 +65,14 @@ func _row(canvas: Control, what: String) -> Dictionary:
 	return {}
 
 
+## The sheet has done gliding.
+func _at_rest(canvas: Control) -> void:
+	var until := Time.get_ticks_msec() + 20000
+	await _frames(2)
+	while canvas.is_processing() and Time.get_ticks_msec() < until:
+		await process_frame
+
+
 func _go() -> void:
 	u = U.new("map_truth")
 	var tmp := OS.get_user_data_dir().path_join("map_truth")
@@ -105,6 +113,11 @@ func _go() -> void:
 		await process_frame
 	await _frames(3)
 	var host: PlayerScreensHost = v.hud_orchestrator.screens_host
+
+	# He has looked about him once before he opens it (the look comes with the world's clock, not with the frame).
+	until = Time.get_ticks_msec() + 30000
+	while MapKnowledge.of(v.session).revealed_cells(0) == 0 and Time.get_ticks_msec() < until:
+		await process_frame
 
 	# MT1
 	await _press(&"open_map")
@@ -166,7 +179,10 @@ func _go() -> void:
 	for r: Dictionary in canvas.call(&"layout"):
 		if String(r["text"]) == Source.words("place.tavern_door"):
 			flagon = r
-	u.check(not flagon.is_empty() and (flagon["label"] as Rect2).has_area(), "MT3: the Flagon stands on the chart by its name as it opens")
+	u.check(not flagon.is_empty() and (flagon["label"] as Rect2).has_area(), "MT3: the Flagon stands on the chart by its name as it opens", [flagon, hp, (canvas.get(&"places") as Array).filter(func(r: Dictionary) -> bool: return String(r["name"]) == Source.words("place.tavern_door")), MapKnowledge.of(v.session).revealed_cells(0), canvas.call(&"view")])
+	if flagon.is_empty():
+		quit(u.finish())
+		return
 
 	# MT4, MT6 in several shapes
 	var bad: Array = []
@@ -221,11 +237,11 @@ func _go() -> void:
 	u.check(not pin.is_empty() and Vector2(pin["pos"].x, pin["pos"].z).distance_to(at) < 1.0, "MT7: a click on the land sets his pin", pin)
 
 	# MT10
+	await _at_rest(canvas)
 	var span0: float = (canvas.call(&"view") as Rect2).size.y
 	var under: Vector2 = canvas.call(&"to_world", Vector2(200, 150))
 	canvas.call(&"zoom_at", Vector2(200, 150), 0.6)
-	for _k in 60:
-		await process_frame
+	await _at_rest(canvas)
 	var v1: Rect2 = canvas.call(&"view")
 	var still := (canvas.call(&"to_world", Vector2(200, 150)) as Vector2).distance_to(under)
 	canvas.call(&"move_by", Vector2(80, 0))
@@ -307,7 +323,7 @@ func _go() -> void:
 		"MT11: neither covers his arrow, nor the other", [hero_row["mark"], on_chart.map(func(w: Dictionary) -> Rect2: return w["mark"])])
 	(button.call("Mark_cache") as Button).grab_focus()
 	await _frames(2)
-	u.check((mp.find_child("MarksHead", true, false) as Label).text.ends_with("CACHE"), "MT11: the sign in focus is named", (mp.find_child("MarksHead", true, false) as Label).text)
+	u.check((mp.find_child("MarksHead", true, false) as Label).text.ends_with("cache"), "MT11: the sign in focus is named", (mp.find_child("MarksHead", true, false) as Label).text)
 	for n: Dictionary in laid.duplicate():
 		if n["kind"] == "danger":
 			(button.call("Unmark_%d" % int(n["id"])) as Button).pressed.emit()
