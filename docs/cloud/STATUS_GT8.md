@@ -93,3 +93,4 @@
 - heartbeat 2026-12-24 02:25 UTC: running m2.test_site_kept m3.byhand_widows_light m3.op_lint v1.test_enlist_serve; 84 parts waiting
 - heartbeat 2026-12-24 02:41 UTC: running h1.byhand_pure h1.test_db_bots h1.test_site_closed x3.trace_mount; 71 parts waiting
 - 2026-12-24 02:47 UTC: For the dungeons lane: SM14 of test_valley_site_dungeon_mount tests nothing (its stair leads to the level he is on); with a real stair it is red, traced in 1224_022051. claude/prod-content 98de7669: test_site_presets P2b, tower_downward 40 of 48 (1224_013708). For DB: byhand_pure PH1 red on claude/cloud-db-hands 065849e5, s12_site_2 star_dials (1224_023000).
+- heartbeat 2026-12-24 02:59 UTC: running m5.test_lord_halls m5.test_site_kept m5.test_site_presets n6.test_lord_halls; 73 parts waiting
