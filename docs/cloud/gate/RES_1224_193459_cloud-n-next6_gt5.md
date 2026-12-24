@@ -36,3 +36,4 @@ FAIL SA1 20 places, each walked to from the green  [["bridge (-65,7): 21.5 m sho
 ## Notes
 - test_z_belorgard_fit: one row, FIT1: the weavers' loom and the villains' board stand 0.99 m from each other, 1.0 m is asked. Not seen in any other tree that ran it today (green on 3144d7e6, dfbac0b5, 5a70508b).
 - To the same row: dfbac0b5 (cloud-y-join7) has your base c1294f9b5 in it and is green, so it comes with N's or W's work. game/quests/emergent/notice_board_view.gd is among the files that changed; not looked into further.
+- test_valley_mounts: beside the time row (333 us a ridden tick, load) the gallop's four rows are red for one cause: with sprint held the horse stands before a wall ({wall: 676}, at about (10, -14)) and never gallops. It runs once more to see whether it comes back.
