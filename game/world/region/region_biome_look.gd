@@ -500,13 +500,13 @@ static func drift_at(x: float, z: float) -> float:
 
 
 ## How much of the snow feet and wheels wear away, by material (lk_slot in region_look.gdshaderinc).
-const TRODDEN := {F.Mat.VERGE: 0.3, F.Mat.DIRT: 0.5, F.Mat.RUT: 0.75}
+const TRODDEN := {F.Mat.VERGE: 0.3, F.Mat.YARD: 0.35, F.Mat.DIRT: 0.5, F.Mat.RUT: 0.75}
 
 
 ## How deep land s's snow lies on a top cell of `ms`, 0..1.
 func _snow_much(s: int, y: float, ms: int) -> float:
 	var mat := ms / 4
-	var told := F.Mat.VERGE * 4 if mat in [F.Mat.DIRT, F.Mat.RUT, F.Mat.SOIL, F.Mat.STUBBLE] else ms
+	var told := F.Mat.VERGE * 4 if mat in [F.Mat.DIRT, F.Mat.RUT, F.Mat.SOIL, F.Mat.STUBBLE, F.Mat.YARD] else ms
 	if _pc(s, told).a <= 1.5 or _pc(s, C_PARAM_B).a <= 0.5:
 		return 0.0
 	var pa := _pc(s, C_PARAM_A)
