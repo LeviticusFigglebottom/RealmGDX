@@ -1,0 +1,370 @@
+class_name CityDay
+extends RefCounted
+## Lane N, the city by the hour (docs/cloud/n/CITY_LIFE.md): what a resident of a town does in each hour of one day. The
+## plain day of SettlementPeople.cast has everybody at work from seven to six; here each keeps the hours of the house he
+## works in (TownModel.hours_of, the very hours its card gives), the watch has its nights, and the town's day lies over
+## it: market, rest, feast, curfew, dearth, siege.
+##
+##   context(rec, cast, shops, seed)  what does not change from day to day: whose house is which kind, the watch's posts
+##   hours_of_day(r, ri, ctx, st)     24 places [kind, id], one an hour; {} days fall back to the plain schedule
+##   visitors(rec, town_cast, near, seed)   people of the nearest villages, to be added to a town's cast
+##
+## `st`, the town's day (TownCity gives it): {market, rest, feast (bools), curfew_from (hour or -1), crises, rhythm (TownRhythm's
+## day), absent {resident id: true} (villagers gone to market)}. Pure: same record, seed and state, same day; no node, no clock, no save.
+## Place kinds beside the schedule's own (home, work, centre, inn): "inside" (within the house he works in), "post"
+## ("gate:<i>", "b:<building>" or "square"), "queue" (in line before a door), "away" (down the road from gate <i>).
+## Numbers: data/world/city_day.json. Draws: RealmRng STREAM_PPL_SCHEDULE, keys from SALT.
+
+const DATA_REL := "world/city_day.json"
+const SALT := 0x4E00
+const DAY_H := 24
+
+## Planted faults for the tests: "seven_to_six" (everybody by the plain day), "sleepy" (no night watch),
+## "no_market" (a market day like any other), "blind" (no crisis is seen).
+static var planted := ""
+
+
+static func rules() -> Dictionary:
+	return SettlementPeople._data(DATA_REL)
+
+
+static func _r(group: String) -> Dictionary:
+	return rules().get(group, {}) as Dictionary
+
+
+## Whether the place has a day of this kind: by its tier alone.
+static func has_day(rec: Dictionary) -> bool:
+	return String(rec.get("tier", "")) in (rules().get("tiers", []) as Array)
+
+
+static func _f(seed: int, ent: int, ri: int, what: int) -> float:
+	return RealmRng.draw_f01(seed, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, SALT + what, 0)
+
+
+static func _i(seed: int, ent: int, ri: int, what: int, lo: int, hi: int) -> int:
+	return RealmRng.draw_int_range(seed, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, SALT + what, 0, lo, hi)
+
+
+# ------------------------------------------------------------------ what stays
+
+## `shops`: building id -> kind of business (TownModel.plan_town over this very record, as the cards have it).
+static func context(rec: Dictionary, cast: Dictionary, shops: Dictionary, seed: int) -> Dictionary:
+	var ctx := {"seed": seed, "ent": RealmRng.hash_string(String(rec["id"])) % 100000, "shops": shops, "tier": String(rec.get("tier", ""))}
+	var by_kind := {}
+	for b: Dictionary in rec.get("buildings", []):
+		var k := String(shops.get(String(b["id"]), ""))
+		if k != "":
+			(by_kind.get_or_add(k, []) as Array).append(String(b["id"]))
+	ctx["by_kind"] = by_kind
+	var pieces := {}
+	for p: Dictionary in rec.get("centre_pieces", []):
+		pieces[String(p["type"])] = true
+	ctx["pieces"] = pieces.keys()
+	ctx["market"] = String(_r("market").get("piece", "")) if pieces.has(String(_r("market").get("piece", ""))) else ""
+	# The watch's round: every gate, the square, then the doors that are worth a look.
+	var posts: Array[String] = []
+	for g in gates_of(rec).size():
+		posts.append("gate:%d" % g)
+	posts.append("square")
+	for k2: String in (_r("watch").get("door_posts", []) as Array):
+		for bid: String in (by_kind.get(k2, []) as Array).slice(0, 1):
+			posts.append("b:" + bid)
+	ctx["posts"] = posts.slice(0, maxi(1, int(_r("watch").get("posts_max", 9))))
+	var hand := {}                     # resident id -> which hand of his house he is
+	var of_house := {}
+	var line: Array = []               # one of each household, by lot: who stands in line when bread is short
+	var stood := {}
+	var residents: Array = cast.get("residents", [])
+	for ri in residents.size():
+		var r: Dictionary = residents[ri]
+		var w := String(r.get("work", ""))
+		if w != "":
+			hand[String(r["id"])] = int(of_house.get(w, 0))
+			of_house[w] = int(of_house.get(w, 0)) + 1
+		elif String(r.get("age_band", "")) in ["adult", "youth"] and not r.has("watch") and not r.has("visitor") and not stood.has(String(r["household"])):
+			stood[String(r["household"])] = true
+			line.append([RealmRng.draw_f01(seed, int(ctx["ent"]) * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, SALT + 1, 0), String(r["id"])])
+	line.sort()
+	ctx["hand"] = hand
+	ctx["line"] = {}
+	for i in mini(line.size(), int(_r("queue").get("most", 14))):
+		ctx["line"][String((line[i] as Array)[1])] = i
+	return ctx
+
+
+## The ways into a walled place, as FC wrote them down: rows of `walls` with `gate` true and `side` "gate".
+static func gates_of(rec: Dictionary) -> Array:
+	return (rec.get("walls", []) as Array).filter(func(w: Dictionary) -> bool: return bool(w.get("gate", false)) and String(w.get("side", "")) == "gate")
+
+
+## Some of those without a trade serve the night watch: marked in the cast, so that they are dressed for it.
+static func appoint_watch(rec: Dictionary, cast: Dictionary, seed: int) -> void:
+	var n := int((_r("watch").get("by_tier", {}) as Dictionary).get(String(rec.get("tier", "")), 0))
+	var ent := RealmRng.hash_string(String(rec["id"])) % 100000
+	var can: Array = []
+	var residents: Array = cast.get("residents", [])
+	for ri in residents.size():
+		var r: Dictionary = residents[ri]
+		if String(r.get("work", "")) == "" and String(r.get("age_band", "")) == "adult" and int(r.get("person", 0)) == 0 and String(r.get("role", "")) != "innkeep":
+			can.append([RealmRng.draw_f01(seed, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, SALT + 2, 0), ri])
+	can.sort()
+	for i in mini(n * 2, can.size() / 2):          # twice as many: the second half goes out under a curfew only
+		var w: Dictionary = residents[int((can[i] as Array)[1])]
+		w["watch"] = i
+		w["calling"] = String(_r("watch").get("calling", "guard"))
+
+
+## People of the villages nearest to `rec`, as residents of its cast for the market day: grown, without an office, each
+## with his own name, face and village. `near`: [[distance, village record, village cast]], any order. [{resident, from id}].
+static func visitors(rec: Dictionary, near: Array, seed: int) -> Array:
+	var out: Array = []
+	var m := _r("market")
+	var most := int((m.get("visitors", {}) as Dictionary).get(String(rec.get("tier", "")), 0))
+	var ways := gates_of(rec).size()
+	if most <= 0 or ways <= 0:
+		return out
+	var rows := near.duplicate()
+	rows.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]) or (float(a[0]) == float(b[0]) and String(a[1]["id"]) < String(b[1]["id"])))
+	rows = rows.slice(0, int(m.get("villages", 3)))
+	for vi in rows.size():
+		var vrec: Dictionary = rows[vi][1]
+		var ent := RealmRng.hash_string(String(vrec["id"])) % 100000
+		var can: Array = []
+		var folk: Array = (rows[vi][2] as Dictionary).get("residents", [])
+		for ri in folk.size():
+			var r: Dictionary = folk[ri]
+			if String(r.get("age_band", "")) in ["adult", "youth"] and int(r.get("person", 0)) == 0 and String(r.get("role", "")) != "innkeep":
+				can.append([RealmRng.draw_f01(seed, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, SALT + 3, 0), ri])
+		can.sort()
+		var share := mini(ceili(folk.size() * float(m.get("of_village", 0.25))), ceili(float(most) / rows.size()))
+		# In by the gate that looks toward their village.
+		var gate := 0
+		var best := -INF
+		var to := (vrec["pos"] as Vector2) - (rec["pos"] as Vector2)
+		var gs := gates_of(rec)
+		for g in gs.size():
+			var dot := ((gs[g]["pos"] as Vector2) - (rec["pos"] as Vector2)).normalized().dot(to.normalized())
+			if dot > best:
+				best = dot
+				gate = g
+		for k in mini(share, can.size()):
+			if out.size() >= most:
+				break
+			var src: Dictionary = folk[int((can[k] as Array)[1])]
+			var r2 := src.duplicate(true)
+			r2["id"] = "%s_v%d" % [String(rec["id"]), out.size()]
+			r2["household"] = "%s_vh%d" % [String(rec["id"]), vi]
+			r2["home"] = ""
+			r2["work"] = ""
+			r2["lodger"] = true                       # keeps no shop here
+			r2["visitor"] = String(vrec.get("name", ""))
+			r2["village"] = String(vrec["id"])
+			r2["gate"] = gate
+			r2["schedule"] = [[0, "away", str(gate)]]
+			out.append({"resident": r2, "of": String(src["id"]), "village": String(vrec["id"])})
+	return out
+
+
+# ------------------------------------------------------------------ the day
+
+static func _in(h: int, from: int, until: int) -> bool:
+	return (h >= from and h < until) if from <= until else (h >= from or h < until)
+
+
+static func _any(st: Dictionary, of: Array) -> bool:
+	if planted == "blind":
+		return false
+	return (st.get("crises", []) as Array).any(func(c: Variant) -> bool: return String(c) in of)
+
+
+## The place of each hour, [[kind, id], ...] x 24.
+static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary) -> Array:
+	var plain: Array = []
+	var sched: Array = r["schedule"]
+	for h in DAY_H:
+		var e: Array = sched[0]
+		for s: Array in sched:
+			if int(s[0]) <= h:
+				e = s
+		plain.append([String(e[1]), String(e[2])])
+	var id := String(r["id"])
+	var home: Array = ["home", String(r["home"])]
+	if (st.get("absent", {}) as Dictionary).has(id):           # a villager gone to market in the town: not to be met at home
+		var gone: Array = []
+		for h1 in DAY_H:
+			gone.append(home if _in(h1, 6, 18) else plain[h1])
+		return gone
+	if planted == "seven_to_six" or ctx.is_empty():
+		return plain
+	if r.has("visitor"):
+		return _visit(r, ri, ctx, st)
+	if r.has("watch"):
+		return _watchman(r, ctx, st, home)
+	var out: Array = _at_trade(r, ri, ctx, st, plain, home) if String(r.get("work", "")) != "" else plain.duplicate()
+	var child := String(r.get("age_band", "")) == "child"
+	var seed := int(ctx["seed"])
+	var ent := int(ctx["ent"])
+	var free := func(h: int) -> bool: return String((out[h] as Array)[0]) in ["home", "centre"]
+	var siege := _any(st, _r("siege").get("crises", []) as Array)
+	# ---- the market
+	var m := _r("market")
+	if bool(st.get("market", false)) and planted != "no_market" and not siege and String(r.get("work", "")) == "" and _f(seed, ent, ri, 10) < float(m.get("out_p", 0.8)):
+		var span: Array = m.get("span", [8, 13])
+		var from := _i(seed, ent, ri, 11, int(span[0]), int(span[1]))
+		for h2 in range(from, mini(from + int(m.get("stay_h", 3)), 18)):
+			out[h2] = ["centre", _piece(ctx, String(ctx["market"]), seed, ent, ri)]
+	# ---- a day of rest
+	var re := _r("rest")
+	if bool(st.get("rest", false)) and _f(seed, ent, ri, 12) < float(re.get("p", 0.4)):
+		var temples: Array = (ctx["by_kind"] as Dictionary).get(String(re.get("kind", "")), [])
+		if not temples.is_empty():
+			for h3 in range(int(re.get("from", 8)), int(re.get("until", 10))):
+				if free.call(h3):
+					out[h3] = ["inside", temples[_i(seed, ent, ri, 13, 0, temples.size() - 1)]]
+	# ---- a feast
+	var fe := _r("feast")
+	if bool(st.get("feast", false)) and not _any(st, fe.get("spared", []) as Array) and _f(seed, ent, ri, 14) < float(fe.get("p", 0.75)):
+		var until := int(fe.get("until", 22)) - (2 if child else 0)
+		for h4 in range(int(fe.get("from", 14)) + _i(seed, ent, ri, 15, 0, 2), until):
+			if String((out[h4] as Array)[0]) in ["home", "centre", "inn"]:
+				out[h4] = ["centre", _piece(ctx, "", seed, ent, ri)]
+	elif not child and not siege:
+		# ---- something to see of an evening
+		var sh := _r("show")
+		if _f(seed, ent, ri, 16) < float(sh.get("p", 0.07)):
+			var houses: Array = []
+			for k: String in (sh.get("kinds", []) as Array):
+				houses.append_array((ctx["by_kind"] as Dictionary).get(k, []) as Array)
+			if not houses.is_empty():
+				var hb := String(houses[_i(seed, ent, ri, 17, 0, houses.size() - 1)])
+				for h5 in range(int(sh.get("from", 18)), int(sh.get("from", 18)) + int(sh.get("stay_h", 3))):
+					if String((out[h5] as Array)[0]) in ["home", "centre", "inn"] and is_open(ctx, st, hb, h5):
+						out[h5] = ["inside", hb]
+	# ---- dearth: in line before the baker's door
+	var q := _r("queue")
+	if (ctx["line"] as Dictionary).has(id) and _any(st, q.get("crises", []) as Array):
+		var before := ""
+		for k2: String in (q.get("kinds", []) as Array):
+			if before == "" and not ((ctx["by_kind"] as Dictionary).get(k2, []) as Array).is_empty():
+				before = String((ctx["by_kind"] as Dictionary)[k2][0])
+		if before != "":
+			for h6 in range(int(q.get("from", 6)), int(q.get("until", 10))):
+				out[h6] = ["queue", before]
+	# ---- siege: within doors, but for an hour or two
+	if siege and String(r.get("work", "")) == "":
+		var ou: Array = _r("siege").get("out", [10, 12])
+		for h7 in DAY_H:
+			if not _in(h7, int(ou[0]), int(ou[1])) and String((out[h7] as Array)[0]) in ["centre", "work", "inn"]:
+				out[h7] = home
+	# ---- curfew: off the streets
+	var cf := int(st.get("curfew_from", -1))
+	if cf >= 0 and planted != "blind":
+		for h8 in DAY_H:
+			if _in(h8, cf, int(st.get("curfew_until", 6))) and String((out[h8] as Array)[0]) in ["centre", "inn"]:
+				out[h8] = home
+	return out
+
+
+static func _piece(ctx: Dictionary, want: String, seed: int, ent: int, ri: int) -> String:
+	if want != "":
+		return want
+	var ps: Array = ctx["pieces"]
+	return String(ps[_i(seed, ent, ri, 18, 0, ps.size() - 1)]) if not ps.is_empty() else ""
+
+
+## The hours of the house `bid` on that day, as its card has them; {} for a house that is no business.
+static func hours_of(ctx: Dictionary, st: Dictionary, bid: String) -> Dictionary:
+	var k := String((ctx["shops"] as Dictionary).get(bid, ""))
+	return TownModel.hours_of({"kind": k}, st.get("crises", []) as Array, st.get("rhythm", {}) as Dictionary) if k != "" else {}
+
+
+static func is_open(ctx: Dictionary, st: Dictionary, bid: String, h: int) -> bool:
+	var k := String((ctx["shops"] as Dictionary).get(bid, ""))
+	return k != "" and TownModel.is_open({"kind": k}, float(h), st.get("crises", []) as Array, st.get("rhythm", {}) as Dictionary)
+
+
+## The day of one with a trade: at his house while it is open, the keeper a little before; his own time as the plain day has it.
+static func _at_trade(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary, plain: Array, home: Array) -> Array:
+	var wid := String(r["work"])
+	var kind := String((ctx["shops"] as Dictionary).get(wid, ""))
+	if kind == "" or String(r.get("role", "")) == "innkeep":
+		return plain.duplicate()
+	var w := _r("work")
+	var wt := _r("watch")
+	var seed := int(ctx["seed"])
+	var ent := int(ctx["ent"])
+	var hand := int((ctx["hand"] as Dictionary).get(String(r["id"]), 0))
+	var hrs := hours_of(ctx, st, wid)
+	var o := int(hrs.get("open", 7))
+	var c := int(hrs.get("close", 18))
+	var shut := bool(hrs.get("shut", false))
+	var always := not shut and (o == c or (o <= 0 and c >= 24))
+	if always:
+		var al := _r("always")
+		o = int(al.get("night_from", 20)) if hand == 1 else int(al.get("night_until", 6))
+		c = int(al.get("night_until", 6)) if hand == 1 else int(al.get("night_from", 20))
+	var first := posmod(o - (int(w.get("early_h", 1)) if hand == 0 and not always else 0), DAY_H)
+	# The gates want every man of the watch while a host lies before them.
+	var to_gate := kind in (wt.get("house_kinds", []) as Array) and _any(st, _r("siege").get("crises", []) as Array)
+	var n_gates := (ctx["posts"] as Array).filter(func(p: String) -> bool: return p.begins_with("gate:")).size()
+	var stroll := _i(seed, ent, ri, 20, 9, 16) if _f(seed, ent, ri, 21) < float(_r("shut").get("out_p", 0.3)) else -1
+	var out: Array = []
+	for h in DAY_H:
+		var p: Array = plain[h]
+		if not shut and _in(h, first, c):
+			if to_gate and n_gates > 0:
+				out.append(["post", "gate:%d" % (ri % n_gates)])
+			elif String(p[0]) == "centre" and h >= 8 and h < 18:
+				out.append(p)                                    # his stall, or his midday on the square
+			elif h < int(w.get("door_from", 6)) or h >= int(w.get("door_until", 20)):
+				out.append(["inside", wid])
+			else:
+				out.append(["work", wid])
+		elif h >= 18 and String(p[0]) in ["inn", "centre"]:
+			out.append(p)
+		elif stroll >= 0 and _in(h, stroll, stroll + int(_r("shut").get("stay_h", 2))) and not (ctx["pieces"] as Array).is_empty():
+			out.append(["centre", _piece(ctx, "", seed, ent, ri)])
+		else:
+			out.append(home)
+	return out
+
+
+## The night watch: two and two from post to post, a post an hour; the second half of the roll under a curfew only.
+static func _watchman(r: Dictionary, ctx: Dictionary, st: Dictionary, home: Array) -> Array:
+	var w := _r("watch")
+	var n := int((w.get("by_tier", {}) as Dictionary).get(String(ctx["tier"]), 0))
+	var i := int(r["watch"])
+	var out: Array = []
+	var posts: Array = ctx["posts"]
+	var called := planted != "sleepy" and (i < n or (int(st.get("curfew_from", -1)) >= 0 and planted != "blind"))
+	var siege := _any(st, _r("siege").get("crises", []) as Array)
+	var gates := posts.filter(func(p: String) -> bool: return p.begins_with("gate:"))
+	for h in DAY_H:
+		if called and _in(h, int(w.get("from", 20)), int(w.get("until", 6))):
+			@warning_ignore("integer_division")
+			var pair := i / 2
+			var turn := posmod(h - int(w.get("from", 20)), DAY_H)
+			if siege and not gates.is_empty():
+				out.append(["post", gates[pair % gates.size()]])
+			else:
+				out.append(["post", posts[(turn + pair * 2) % posts.size()]])
+		else:
+			out.append(home)
+	return out
+
+
+## A villager's day at the market: in by the gate, round the stalls, home by the gate. On any other day he is not here.
+static func _visit(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary) -> Array:
+	var m := _r("market")
+	var away: Array = ["away", str(int(r["gate"]))]
+	var here := bool(st.get("market", false)) and planted != "no_market" and not _any(st, m.get("stay_away", []) as Array)
+	var seed := int(ctx["seed"])
+	var ent := int(ctx["ent"])
+	var ih: Array = m.get("in_h", [7, 9])
+	var oh: Array = m.get("out_h", [15, 17])
+	var a := _i(seed, ent, ri, 30, int(ih[0]), int(ih[1]))
+	var b := _i(seed, ent, ri, 31, int(oh[0]), int(oh[1]))
+	var out: Array = []
+	for h in DAY_H:
+		out.append(["centre", _piece(ctx, String(ctx["market"]), seed, ent, ri)] if here and h >= a and h < b else away)
+	return out

@@ -1,0 +1,32 @@
+{
+ "format": "realm-town-city",
+ "schema_version": 1,
+ "doc": "Lane N, a city's life (docs/cloud/n/CITY_LIFE.md), read by game/world/townlife/parts/town_city.gd (TownCity): what a quarter does to a keeper's prices and manners, what is done in the line before a baker's door in a dearth, and what is said of the market day. bp: basis points on a business's prices by the quarter (settlement districts) it stands in; what is one of the market's goods never sells under the stalls (TownLife.row_price). The people's hours are data/world/city_day.json.",
+ "quarters": {
+  "noble": {"bp": 1500, "low": ["The keeper looks at your boots before he looks at you. In this quarter that is an answer.", "\"Deliveries are at the back,\" says the keeper, and then sees that you mean to buy."], "high": ["The keeper is out from behind the counter before the door has closed. \"An honour. We have what is not on the shelf, too.\""]},
+  "palace": {"bp": 1500, "low": ["Two customers stop talking when you come in, and wait for you to leave."], "high": ["A chair is brought. In this quarter nobody of your rank stands."]},
+  "temple": {"bp": 300, "low": [], "high": []},
+  "market": {"bp": 0, "low": [], "high": []},
+  "slum": {"bp": -800, "low": ["\"Cheap, and no questions,\" says the keeper. \"Count your change, and count your fingers.\"", "Nobody here looks at your boots. Several look at your purse."], "high": ["The room goes quiet. Somebody of your rank in this street means a bailiff, or a fool."]},
+  "docks": {"bp": -500, "low": ["\"Fell off a boat,\" says the keeper of nearly everything, before you have asked."], "high": ["\"The harbour dues are paid,\" the keeper says at once, and it sounds learned by heart."]},
+  "outside": {"bp": -500, "low": [], "high": []}
+ },
+ "rank_high": 3,
+ "line": {
+  "minutes": 45,
+  "row": "maslin_loaf",
+  "round": 6,
+  "body": "There is a line along the wall outside, one from each house, with baskets that will come home light. Bread is what it costs today, and it will cost more tomorrow.",
+  "wait": {"label": "Stand in line for a loaf ({cost} {money})", "hint": "Three quarters of an hour, and the plain price", "text": ["You move up a step at a time. The woman in front has brought her knitting; the man behind counts heads, and then counts them again. The loaf is small and warm."]},
+  "treat": {"label": "Buy bread for the whole line ({cost} {money})", "hint": "The town will not forget it", "friend": 6, "fame": 2, "text": ["The keeper counts your coins twice and then hands the loaves out of the window himself. Nobody cheers. One after another they nod to you, and go home quickly."]},
+  "push": {"label": "Push to the front", "hint": "A loaf at once. They will remember that, too", "friend": -8, "fame": -2, "text": ["You put a shoulder in and you are through. The loaf is yours. So is the silence behind you."]},
+  "done": "You have been in the line today."
+ },
+ "market": {
+  "eve": "Tomorrow is market day in {town}. The folk of {villages} come in by the gate.",
+  "today": "It is market day, and {villages} have come in with what they grow.",
+  "about": "Market day is {when}. The folk of {villages} come in for it, and go home before the lamps are lit.",
+  "when": {"0": "today", "1": "tomorrow", "n": "in {n} days"},
+  "and": "{list} and {last}"
+ }
+}

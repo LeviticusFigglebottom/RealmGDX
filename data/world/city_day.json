@@ -1,0 +1,17 @@
+{
+ "format": "realm-city-day",
+ "schema_version": 1,
+ "doc": "Lane N, the city by the hour (docs/cloud/n/CITY_LIFE.md): how a resident's day in a town follows the hours of the house he works in, the town's calendar and what the Chronicle says of it. Read by game/world/settlement/city_day.gd (CityDay). Hours are 0 to 24. Kinds are those of the theme's towns/kinds; crises those of town_life.json crisis order. Tiers not named here keep the plain day of settlement_people.json.",
+ "tiers": ["town", "city", "metropolis", "capital"],
+ "turn_h": 3,
+ "work": {"doc": "the keeper is there early_h before the shutters go up; before door_from and from door_until on the work is done within", "early_h": 1, "door_from": 6, "door_until": 20},
+ "shut": {"doc": "of those whose house is shut at an hour of the day, so many are out on the square for stay_h hours", "out_p": 0.3, "stay_h": 2},
+ "always": {"doc": "a house that never shuts: its second hand has the night", "night_from": 20, "night_until": 6},
+ "watch": {"doc": "by night so many go two and two from post to post, a post an hour; doubled under a curfew. The posts are the gates, the square and the doors of these kinds", "from": 20, "until": 6, "by_tier": {"town": 4, "city": 8, "metropolis": 10, "capital": 12}, "calling": "guard", "door_posts": ["temple", "market_hall", "bank", "town_hall", "courthouse", "tavern"], "posts_max": 9, "house_kinds": ["guard_tower", "gatehouse", "barracks"]},
+ "market": {"doc": "a market day: out_p of those without a trade come to the square for stay_h hours from an hour in span; people of the nearest villages come in by a gate and go home by it", "out_p": 0.85, "span": [8, 13], "stay_h": 3, "piece": "market_stall", "visitors": {"town": 8, "city": 16, "metropolis": 20, "capital": 24}, "villages": 3, "of_village": 0.25, "in_h": [7, 9], "out_h": [15, 17], "road_m": 48.0, "stay_away": ["siege", "plague", "war"]},
+ "rest": {"doc": "a day of rest: who has none to serve goes to the temple, then to the square", "kind": "temple", "p": 0.4, "from": 8, "until": 10},
+ "feast": {"doc": "a feast that is kept: p of the town on the square", "p": 0.75, "from": 14, "until": 22, "spared": ["famine", "siege", "fire", "plague"]},
+ "show": {"doc": "of those who are free in the evening, p go to see something where such a house is open", "kinds": ["theatre", "arena"], "p": 0.07, "from": 18, "stay_h": 3},
+ "queue": {"doc": "in a dearth one of a household stands in line before the baker's door", "crises": ["famine"], "kinds": ["bakery", "market_hall", "general_shop"], "from": 6, "until": 10, "most": 14, "gap_m": 0.8},
+ "siege": {"doc": "a town under siege: who has no duty keeps within but for these hours; the watch stands at the gates by day too", "crises": ["siege"], "out": [10, 12]}
+}
