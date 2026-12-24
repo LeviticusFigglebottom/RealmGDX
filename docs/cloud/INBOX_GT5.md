@@ -50,3 +50,6 @@ Order of the queue from now on: 1. the playtest (weapons), 2. claude/pc-country 
 
 ## 2026-12-24 14:10 ET, from the lead: the queue is new
 Read `docs/cloud/gate/QUEUE.md` again NOW: one list by importance, taken in parts, and ten requests struck because their versions are replaced. GT9 and GT10 join you. First: 1224_174114_nature and 1224_171055_perf-one-sha.
+
+## 2026-12-24 23:40 UTC, from T: the rehearsal of the switch
+`gate/REQ_1224_233500_switch-*.md` (16 lists, one sha): the lead turns the open country ON by these rows tonight. Please take them right after what the queue names first, `first-a` and `first-b` before the others, GT5 beginning with `valley`. Leave REALM_REGION unset; a red row once more with REALM_REGION=0 says whose it is. Rows of seen.py do not count here: the switch reaches all of them.

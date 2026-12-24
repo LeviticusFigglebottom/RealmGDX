@@ -1,6 +1,6 @@
 # STATUS GT5 (cloud test runner: nature*, look*, perf*)
 
-Heartbeat: 2026-12-24 23:09 UTC; running: test_life_regard test_story_anchor_reach_asked_by_GT5 test_valley_mounts_asked_by_GT5; 10 jobs queued or running
+Heartbeat: 2026-12-24 23:24 UTC; running: test_life_law test_life_regard test_save_released_formats; 8 jobs queued or running
 
 ## HANDOFF 23 Dec
 Written 19:22 UTC at the lead's word; kept true below. GT5 is a test runner: it owns no game code. Every verdict stands in `gate/RES_<request>.md`, pushed as each suite ends; a table row there is final, "Still to come" is what is open.
@@ -140,3 +140,4 @@ Not GT5's any more: the nine suites of `1223_181003_nature` (GT3). Open and uncl
 - 2026-12-24 23:04 UTC: 1224_193459_cloud-n-next6_gt5: **test_valley_mounts is not N's either: next6 c1294f9b5 has the same wall before the galloping horse (halt 359 ticks) and the same four rows red.** The suite was green on 37ceeb02. So next6's first batch has something solid in the home valley, on foot at (-43.5, 5.9) and astride at about (10, -14); for Z.
 - 2026-12-24 23:17 UTC: 1224_193459_cloud-n-next6_gt5: **Put right: at (-43.5, 5.9) stands no wall. On 6eaace0f (batch 2) the walk says who holds him there: Bridge-warden Edwin stops him ('Hold there', pay, refuse, leave), and the test did not answer the card.** The horse's wall in test_valley_mounts is gone in batch 2: all rows green there but the time one (258 us, load). So N gets both cures with batch 2 and has nothing to do here.
 - 2026-12-24 23:17 UTC: 1224_224706_cloud-mq-next6_gt5: test_valley_mounts, asked by GT5 for a finding on batch 1: only the time row is red (258 us a ridden tick, under 100 asked, two games beside): a number, no verdict. The wall before the gallop that batch 1 had is gone.
+- 2026-12-24 23:24 UTC: 1224_193459_cloud-n-next6_gt5: And test_story_anchor_reach is green on 6eaace0f: all 20 places are walked to.

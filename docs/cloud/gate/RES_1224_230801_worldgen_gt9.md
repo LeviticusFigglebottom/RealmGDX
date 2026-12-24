@@ -1,13 +1,18 @@
-# Result 1224_230801_worldgen_gt9 (part, 2 to come, by GT9)
+# Result 1224_230801_worldgen_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-worldgen-country @ 85cb80fd; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **1 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 **Taken by GT9, 23:09 UTC: test_region_sweep, test_valley_mounts, test_no_read_back** (seen.py: RUN or LOOK, and the sweep was red on 70c33753). test_kept_ground and test_home_plants are GT6's.
 
 **test_no_read_back, one row red, NR1:** 35 kinds are grown for it, but 0 of the towns' own furniture. It runs once on f78f5492, the commit before this one (row "base").
 
+**test_region_sweep is green again:** the kept town furniture is 3.0 MB (7.7 on look-ground 70c33753, 5 allowed), the kept houses 0.3.
+
+**test_valley_mounts: no verdict, only the clock.** PERF: a ridden horse's tick took 136.3 us (100 allowed) with two or three games beside it; standing 8.6. The row is known to turn with load; everything else in the suite is green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| test_region_sweep | 85cb80fd | pass | 717 | 3.9 | 0 |
 | test_valley_mounts | 85cb80fd | **FAIL** rc=1 | 265 | 4.3 | 0 |
 | test_no_read_back | 85cb80fd | **FAIL** rc=1 | 191 | 4.3 | 0 |
 

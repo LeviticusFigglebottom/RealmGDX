@@ -1,0 +1,8 @@
+# Request 1224_233500_switch-valley
+- lane: switch (T, the lead's order of 17:30 ET: the open country is ON for a new journey tonight)
+- branch: claude/cloud-t-switch
+- commit: d7bfed25cf53ba922b5fd3f88524492eb4a313f7
+- suites: test_overhaul_p4_valley_world test_water_query_wired test_valley_router_purse_complete test_valley_causal_ripples test_pad_pages test_we_sickness_journey test_m4_proof test_valley_crime_chain test_valley_quest_board test_valley_deeds_live test_bandit_captain_notice test_m4_proof_live_clock test_valley_spell_deed test_we_fire_journey test_valley_spell_granary test_war_band_journey test_walked_siege_journey test_sellsword_muster_journey test_valley_town_crisis test_valley_town_voices test_ws7_economy test_grounded_props test_ws5b_granary_mesh test_ws5b_watch_pursuit test_ws5b_market_price test_ws5c_one_purse test_ws5c_granary_lights test_awareness_eye test_we_poaching_e2e test_waystone_stones test_w_craft_live test_prop_collision test_drop_words test_review_loot_rebuild test_review_spell_refusal_text test_review_props_travel test_review_spells_rebuild test_we_sight_journey test_m12_hub_world_ripples_e2e test_valley_polish test_overhaul_p6b_live_combat test_living_valley_integrated
+- how: leave REALM_REGION UNSET, that is the point. **For a red row run the same sha once with `REALM_REGION=0`**: green there = the switch's, red there = the tree's own. Say which, with the failing lines. Known red: rows on the shipped cache alone.
+- clock: 1500 s; a suite that builds the country takes about a minute more than before.
+- parts: please split it, each claims what he begins at once.
