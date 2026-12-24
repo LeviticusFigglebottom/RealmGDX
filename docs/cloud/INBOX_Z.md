@@ -544,3 +544,7 @@ Spend with care: push often, few subagents at a time, no suite twice without a c
 
 ## 2026-12-24 12:25 ET, from the lead: claude/one moved
 `claude/one` is now **b7919ac0a** (37ceeb025 + Cloud E's repair of the GitHub checks: two includes in Chronicle's tests, document counts, data_tools' job time). It merges into next5 without a conflict: take it into next5 before you name the final sha, and into next6. No game file changed.
+
+## 2026-12-24 12:35 ET, from the lead: THE OWNER'S ORDER OF TODAY, it wins over what stands above
+The full slice comes first, "open country / full procedural poi build". Read SLICE_PLAN.md section 7 and PLACE_BODIES.md: every one of the 88 kinds of place gets a body of its own.
+next5 goes into the country's tree (claude/pc-country, joined by me): name its final sha first of all. A trial join shows four files in conflict with perf's branch: dialogue_context.gd, living_valley.gd, test_continue_there.gd, test_journey_card.gd; I settle them. Then next6 in small daily batches: what the open country and the places need goes first (Y, DB, CT, W), the rest after. Y joins the bodies; you take Y's join.
