@@ -266,7 +266,12 @@ func _run() -> void:
 		print("  NOTE: the purse %d is short of the house's %d: %d credited by code (days of work not played)" % [p.purse(), price, price - p.purse()])
 		_sf().credit_coin(slot, price - p.purse() + 40)
 		p.v.session.purse.reconcile(slot)
-	ValleyLaw.of(p.v.session).answer_all(slot)      # the theft of J4 is settled with the watch by code: this is of the ledger, and a guard would stand before him
+	# STAGED: the theft of J4, seen or not, is settled with the watch, and the town thinks of him as before it: this is of the
+	# ledger, and a town that saw him steal sells him no house (why_standing_too_low).
+	ValleyLaw.of(p.v.session).answer_all(slot)
+	var reps: Dictionary = homes.call(&"_progression").faction_ledger._slots[slot]["settlements"]
+	if reps.has(homes.hub_settlement_id()):
+		reps[homes.hub_settlement_id()]["standing"] = maxi(0, int(reps[homes.hub_settlement_id()]["standing"]))
 	await p.close_all()
 	await _door(hs)
 	var card5 := str(LJ.card_ids(p.v))
