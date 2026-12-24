@@ -344,3 +344,4 @@
 - heartbeat 2026-12-24 02:35 UTC (running: 182208_next1 test_net_flask,023119_weapons_gt4 test_overhaul_p6b_live_combat,023119_weapons_gt4 test_throwing; 35 waiting)
 - heartbeat 2026-12-24 02:54 UTC (running: 182208_next1 data_tools,182208_next1 test_site_moments,023119_weapons_gt4 fix_companions_run2,023119_weapons_gt4 fix_companions_on_pc-playtest3; 26 waiting)
 - 2026-12-24 02:55 UTC: **GT4 takes 1224_025451_weapons (prod-weapons-aim a630e2f4) whole and before everything; GT3, please leave it.** Also 1224_030000_cloud-ct-civic2, its three crisis rows in place of those of 021700.
+- 2026-12-24 17:09 UTC: **new GT4 session started (restart after the usage limit); toolchain next.** What ran when the limit struck runs again.
