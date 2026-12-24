@@ -24,6 +24,9 @@ var _climb_on := OS.get_environment("REALM_CLIMB") != "0"      # 0: the slopes a
 var moods := {}                       # ground_plants.json `moods`: the biomes where fey and stark patches may lie
 var home := {}                       # tree species of Belorgard's design -> entry ("" for any other); empty without fine flora
 var _home_as := {}                    # what stands in Belorgard where another climate lies on it: temperate kind -> kinds (data `home_as`)
+var _snow := PackedVector2Array()     # per biome: its snow line and how soft it is (biome_looks.json); INF: no snow
+var _snow_from := INF                 # no snow lies lower than this
+var _snow_as := {}                    # what stands in a kind's place where the ground is snow (data `snow_as`); a kind that stays is not in it
 var names: Array = []                # every variant the region's biomes name (built by BiomeFloraSet)
 
 
@@ -107,8 +110,67 @@ func _init(p_design: RegionDesign, p_data: Dictionary, p_seed := 0, home_land :=
 			if (moods.get("stark_in", []) as Array).has(String(id2)):
 				seen["oak_dead"] = true
 				seen["charred_snag"] = true
+		_read_snow(ids, seen)
 	names = seen.keys()
 	names.sort()
+
+
+## Leaves, and what is green flesh: none of it stands in snow (data `snow_as`). Needles, stone and dead wood do.
+const LEAFY := ["round", "birch", "weeping", "twisted", "bearded", "flat_crown", "palm", "tree_fern", "buttress", "stilts", "knees", "mound", "tangle", "bigleaf", "whips", "clump", "thicket"]
+
+
+func _read_snow(ids: Array, seen: Dictionary) -> void:
+	var raw: Variant = ThemeData.load_json("lands/biome_looks.json")
+	var looks: Dictionary = (raw as Dictionary).get("biomes", {}) if raw is Dictionary else {}
+	for id: Variant in ids:
+		var sn: Dictionary = (looks.get(String(id), {}) as Dictionary).get("snow", {})
+		var line := Vector2(float(sn.get("line_y", INF)), maxf(float(sn.get("soft_m", 1.0)), 0.5)) if not sn.is_empty() else Vector2(INF, 1.0)
+		_snow.append(line)
+		_snow_from = minf(_snow_from, line.x - line.y * 1.5)
+	if _snow_from == INF:
+		return
+	var table: Dictionary = data.get("snow_as", {})
+	var specs: Dictionary = data.get("variants", {})
+	for v: String in seen.keys():
+		var sp: Dictionary = specs.get(v, {})
+		var to: Array = table.get(v, table.get("*tree" if bool(sp.get("tree", false)) else "*under", []) if String(sp.get("form", "")) in LEAFY else [])
+		if not to.is_empty():
+			_snow_as[v] = to
+	for to2: Array in _snow_as.values():
+		for v2: String in to2:
+			if v2 != "":
+				seen[v2] = true
+
+
+## How much of the ground at (x, z), y high, is snow, 0..1: the sum the ground's look draws (RegionBiomeLook.snow_at), from the design
+## itself, not from the look's map: workers make that, and what grows must not hang on who is first.
+func snow_share(x: float, z: float, y: float) -> float:
+	if y < _snow_from:
+		return 0.0
+	var w := design.biome_weights(x, z)
+	var sn := ValleyLandscapeBuilder._vnoise(x / 7.0, z / 7.0, 919)
+	var tot := 0.0
+	var out := 0.0
+	for i in w.size():
+		tot += w[i]
+		var line := _snow[i]
+		if line.x < INF:
+			out += w[i] * smoothstep(line.x - line.y, line.x + line.y, y + (sn - 0.5) * line.y)
+	return out / maxf(tot, 0.0001)
+
+
+const SNOW_FROM := Vector2(0.25, 0.5)      # share of snow in which the first leafy kind gives way, and the last
+
+
+## What choose() gave, as it stands in the snow of its place: bare birch for leafy trees, bare dwarf willow for bushes, no fungi, no flesh.
+func in_snow(got: Array, x: float, z: float, y: float, gi: int, gj: int, s: int) -> Array:
+	if y < _snow_from or got.size() < 2 or not _snow_as.has(got[0]):
+		return got
+	if snow_share(x, z, y) < lerpf(SNOW_FROM.x, SNOW_FROM.y, _h2(gi, gj, s + 523)):
+		return got
+	var to: Array = _snow_as[got[0]]
+	var v := String(to[mini(int(_h2(gi, gj, s + 527) * float(to.size())), to.size() - 1)])
+	return [v, bool(got[1])] if v != "" else [""]
 
 
 ## How far the ground may rise over the 1.4 m of a plant's foot (m). Birch, pine and rowan hold on to a steep slope, a beech does not

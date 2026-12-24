@@ -722,6 +722,8 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 			var for_tree := false           # it stands in a tree's place, a low plant of a dry land too
 			# Region pages: each point's biome picks its own trees, shrubs and rocks (RegionFlora). Belorgard: none.
 			var pf: Array = page_flora.call(&"choose", x, z, gi, gj, s, b, road, clump, copse) if is_instance_valid(page_flora) else (home_flora.call(&"choose_home", x, z, gi, gj, s, b, road, clump, copse) if is_instance_valid(home_flora) else [])
+			if is_instance_valid(page_flora):
+				pf = page_flora.call(&"in_snow", pf, x, z, y, gi, gj, s)
 			if not pf.is_empty():
 				if String(pf[0]) == "":
 					continue

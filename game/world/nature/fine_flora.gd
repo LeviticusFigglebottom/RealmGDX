@@ -657,6 +657,7 @@ func _birch() -> void:
 	roots(4, girth * 2.0, girth * 1.05, girth * 1.6, "bark", 0.0)            # of its own pale wood: dark ones stood round it like a trivet
 	stream(200)
 	const NB := 9
+	var bare := num("bare", 0.0) > 0.0
 	for i in NB:
 		var f := float(i) / float(NB - 1)
 		var from := along(pts, lerpf(0.44, 0.97, f))
@@ -665,9 +666,41 @@ func _birch() -> void:
 		var to := from + Vector3(cos(a) * reach, reach * 0.72, sin(a) * reach)
 		bough(from, to, 0.038, 0.014, "bark", 4, 0.08, 2)
 		var q := lerpf(0.72, 0.46, f) * rr(0.85, 1.15)
+		if bare:
+			_bare_spray(from, to, a, q)
+			continue
 		to.y = maxf(to.y, CLEAR_M + q * 1.0)
 		crown(to, Vector3(q, q * 0.92, q), "leaf", 22.0, 0.17, 0.55, 0.66, 0.7, rr(0.95, 1.12))
+	if bare:
+		var top := pts[pts.size() - 1]
+		for i in 3:
+			_bare_spray(top - Vector3(0, 0.5, 0), top + Vector3(cos(2.1 * float(i)) * 0.22, 0.45, sin(2.1 * float(i)) * 0.22), 2.1 * float(i), 0.40)
+		return
 	crown(pts[pts.size() - 1] + Vector3(0, 0.1, 0), Vector3(0.42, 0.62, 0.42), "leaf", 22.0, 0.17, 0.5, 0.66, 0.7, 1.12)
+
+
+## A birch's bough in winter: thin dark twigs that fork off it and hang at their ends, and a last yellow leaf here and there.
+func _bare_spray(from: Vector3, to: Vector3, a: float, q: float) -> void:
+	var n := 7 if lod == NEAR else (5 if lod == MID else 3)
+	for k in n:
+		var o := from.lerp(to, rr(0.35, 1.0))
+		var b := a + rr(-1.1, 1.1)
+		var d := Vector3(cos(b) * rr(0.5, 1.0), rr(0.25, 0.95), sin(b) * rr(0.5, 1.0)) * q * 1.25
+		var e := o + d
+		if lod == FAR:                                      # a haze of twigs: slim blades, no wood thinner than a pixel
+			var c := col("twig", r(), 1.15)
+			var side := d.cross(Vector3.UP).normalized() * 0.055
+			tri(o - side, e, o + side, Vector3(d.x, 0.4, d.z).normalized(), c, c, c, Vector3.ZERO, WOOD, Vector2.ZERO, true)
+			continue
+		bough(o, e, 0.013, 0.006, "twig", 3, 0.06, 2)
+		for h in (3 if lod == NEAR else 1):
+			var g := o.lerp(e, rr(0.45, 1.0))
+			var tip := g + Vector3(cos(b) * rr(0.02, 0.16), -rr(0.18, 0.46), sin(b) * rr(0.02, 0.16))
+			var c2 := col("twig", r(), 1.0)
+			var s2 := Vector3(-sin(b), 0, cos(b)) * (0.007 if lod == NEAR else 0.014)
+			tri(g - s2, tip, g + s2, Vector3(cos(b), 0.3, sin(b)).normalized(), c2, c2, c2, Vector3.ZERO, WOOD, Vector2.ZERO, true)
+			if r() < num("last", 0.0) * 0.6:
+				leaf(tip, Vector3(rr(-0.4, 0.4), -1.0, rr(-0.4, 0.4)), 0.10 if lod == NEAR else 0.16, 0.07, Vector3(cos(b), 0.5, sin(b)).normalized(), col("leaf", r(), 0.9), col("leaf", r(), 1.15), 0.7)
 
 
 ## Conifers: whorls of drooping fronds that shorten to a spire. Data: height, width, tiers, droop, snow, taper.
