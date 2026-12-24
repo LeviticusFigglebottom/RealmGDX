@@ -2,6 +2,8 @@
 
 Linux headless only; any render is `llvmpipe / NOT GPU-verified`. How the parts fit: `docs/cloud/dg/CONTRACT.md` on `claude/cloud-dg-base`.
 
+**2026-12-24 02:20 UTC: new session started (fresh account).** Carrying on from HANDOFF 23 Dec: `cloud-dg-next5` up to `cloud-z-next6` first, on `claude/cloud-dg-next6`; then perils, keep and centuries onto it.
+
 ## HANDOFF 23 Dec
 Third session, 19:25 UTC. How the parts fit: `docs/cloud/dg/CONTRACT.md`; what each does and what is not proved: `BUILD.md`, `EARTH.md`, `HAMLET.md`, `WAYS.md` beside it (on the branches).
 
