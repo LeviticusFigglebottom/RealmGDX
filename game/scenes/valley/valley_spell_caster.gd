@@ -785,17 +785,6 @@ func _hand_refuses(player_slot: int, school: String) -> String:
 	return "rot_today" if c != null and c.rot_today(player_slot) else ""
 
 
-## cloud SK magic: the standing stone's keeping fills an empty hand once a day (PlaceMagic). `pay`: it does so now.
-func _stone_pays(player_slot: int, w: Dictionary, pay: bool) -> bool:
-	var s: Object = _session_w.get_ref() if _session_w != null else null
-	var gs := s.get(&"game_session") as GameSession if s != null else null
-	var c := gs.get_subsystem(SpellCraft.SUB_NAME) as SpellCraft if gs != null and player_slot >= 0 else null
-	if not PlaceMagic.stone_pays(c, player_slot, pay):
-		return false
-	if pay:
-		w.cur = float(w.max)
-	return true
-
 
 ## cloud SK magic: sanctity's price: no Will comes back to this caster for `seconds`, whatever he casts meanwhile.
 func hush_will(actor_id: int, seconds: float) -> void:
@@ -815,8 +804,6 @@ func _charge_will_cost(actor_id: int, base_cost: float, substance := "") -> Dict
 	var ps := _slot_of_actor(actor_id)
 	cost *= sk_school_fx(b, ps, substance, ".will_cost_mult", 1.0)
 	var room := maxf(0.0, float(w.cur) + sk_debt_floor(b, ps, substance) * float(w.max))
-	if cost > room and _stone_pays(ps, w, true):
-		room = maxf(cost, float(w.cur))
 	if cost > room:
 		if not sk_blood(ps, substance, cost - room, true):
 			return {why = "not enough will", cost = cost, over = 0.0}
@@ -880,7 +867,7 @@ func will_short(player_slot: int) -> bool:
 	var sub := String(row.get("substance", ""))
 	cost *= sk_school_fx(b, player_slot, sub, ".will_cost_mult", 1.0)
 	var short := cost - maxf(0.0, float(w.cur) + sk_debt_floor(b, player_slot, sub) * float(w.max))
-	return short > 0.0 and not _stone_pays(player_slot, w, false) and not sk_blood(player_slot, sub, short, false)
+	return short > 0.0 and not sk_blood(player_slot, sub, short, false)
 
 
 ## cloud SK magic: what a row costs in the valley: the walked price of its school and shape (SpellCraft.will_cost), else the
@@ -902,8 +889,6 @@ func charge_will(actor_id: int, spell_id: String) -> Dictionary:
 	var sub := String(row.get("substance", ""))
 	cost *= sk_school_fx(b, ps, sub, ".will_cost_mult", 1.0) * hand_mult
 	var room := maxf(0.0, float(w.cur) + sk_debt_floor(b, ps, sub) * float(w.max))
-	if cost > room and _stone_pays(ps, w, true):
-		room = maxf(cost, float(w.cur))
 	if cost > room:
 		if not sk_blood(ps, sub, cost - room, true):
 			return {why = "not enough will", cost = cost, over = 0.0}

@@ -4608,6 +4608,11 @@
    "collections": []
   },
   {
+   "id": "magic.places",
+   "match": "magic/places.json",
+   "collections": []
+  },
+  {
    "id": "magic.body_marks",
    "match": "magic/body_marks.json",
    "collections": []
@@ -4620,6 +4625,11 @@
   {
    "id": "themes.magic.walked",
    "match": "themes/*/magic/walked.json",
+   "collections": []
+  },
+  {
+   "id": "themes.magic.places",
+   "match": "themes/*/magic/places.json",
    "collections": []
   },
   {

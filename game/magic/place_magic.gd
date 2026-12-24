@@ -2,26 +2,21 @@ class_name PlaceMagic
 extends RefCounted
 ## The places of magic among the 88 (docs/cloud/sk/PLACES_OF_MAGIC.md): what can be done at one that is done nowhere else,
 ## and the mark it leaves on him. Rows for the place's own card (ValleyPlaces asks `rows`, `at_thing`, `choose`), the hours that
-## follow (`tick`, from ValleyMagicLife), and what a mark does where it is felt: Will (ValleySpellCaster), a fall (RigActor.spared),
-## a foe's fall (`on_hit`), a witness (MagicLaw). Numbers: data/magic/places.json; words: the theme's magic/places.json.
-##   stone   the standing stones at dusk: all his Will until dawn; then once a day it comes back whole when a spell lacks it
+## follow (`tick`, from ValleyMagicLife), and what a mark does where it is felt: a fall (RigActor.spared), a foe's fall (`on_hit`),
+## sanctity shut (ValleySpellCaster, SpellCraft.check). Numbers: data/magic/places.json; words: the theme's magic/places.json.
 ##   debt    the hanging tree by night: cut him down, beat those who hanged him; the next blow that would fell him does not
 ##   bowl    the altar: a foe's fall gives Will, a sixth of his health is gone, sanctity is shut; washed off at a shrine
-##   shadow  the fairy ring by night: stand still till the lights have gone round; by night no witness can name him
 ## The witch's hut leaves none: she trades one thing learned for another.
 ## Marks are kept by SpellCraft (per slot); what was done to a place by WildPlacesStore (shared).
 
 const ACT := "pm:"
 const FOE := "pm_hang_"
-const DAY := 1440
 
 static var _rules: Dictionary = {}
 static var _theme: Dictionary = {}
 static var _menu: Dictionary = {}          # slot -> {id, give}: the witch's card on its second and third page
 
 var fight: Dictionary = {}                 # the men at the hanging tree: {id, foes, slot}
-var ring: Dictionary = {}                  # he stands in the ring: {id, slot, at, t, body, half}
-var _stood_day := -1
 
 
 static func rules() -> Dictionary:
@@ -95,14 +90,10 @@ static func own_rows(lv: Node, id: String, poi: String) -> Array:
 	var st: Dictionary = pl.store(lv).place(id)
 	var open := String(r.get("hours", "")) == "" or pl.wp.in_hours(String(r["hours"]), ValleyPlaces.hour(lv))
 	match String(r["act"]):
-		"stone":
-			return [] if c.has_mark(slot, "stone") else [_row("stone", open, "" if open else word("rows", "stone", "shut"))]
 		"cut":
 			if int(st.get("cut", -1)) >= 0 or (of(lv) != null and not of(lv).fight.is_empty()):
 				return []
 			return [_row("cut", open, "" if open else word("rows", "cut", "shut"))]
-		"ring":
-			return [] if c.has_mark(slot, "shadow") else [_row("ring", open, "" if open else word("rows", "ring", "shut"))]
 		"bowl":
 			if int(st.get("broken", -1)) >= 0:
 				var due := int(st["broken"]) + int(r["gift_after_days"]) <= ValleyPlaces.today(lv) and int(st.get("thanked", -1)) < 0
@@ -169,18 +160,8 @@ static func choose(lv: Node, id: String, poi: String, choice: String) -> Diction
 	var day := ValleyPlaces.today(lv)
 	var out := {"ok": true, "text": word("said", act.get_slice(":", 0))}
 	match act.get_slice(":", 0):
-		"stone":
-			c.set_mark(slot, "stone", {"day": day, "until": _next_hour_tick(c.now_tick(), int(r["until_h"])), "at": id})
-			st[ValleyPlaces.DID + "ritual"] = day
-			var w := _will(lv, slot)
-			w["cur"] = minf(float(w.get("cur", 0.0)), 0.0)
 		"cut":
 			of(lv)._call_hangmen(lv, slot, id, r)
-			out["close"] = true
-			_say(lv, String(out["text"]))
-		"ring":
-			var a := _body(lv)
-			of(lv).ring = {"id": id, "slot": slot, "at": a.global_position, "t": 0.0, "body": a.get_instance_id(), "half": false}
 			out["close"] = true
 			_say(lv, String(out["text"]))
 		"bleed":
@@ -218,11 +199,6 @@ static func choose(lv: Node, id: String, poi: String, choice: String) -> Diction
 	return out
 
 
-static func _next_hour_tick(now: int, h: int) -> int:
-	var at := (now / DAY) * DAY + h * 60
-	return at if at > now else at + DAY
-
-
 # ------------------------------------------------------------------ the shrine washes the bowl off (ValleyMagicLife.shrine_choices)
 
 static func wash_row(lv: Node) -> Array:
@@ -236,7 +212,7 @@ static func wash(lv: Node) -> Dictionary:
 	return {"ok": true, "text": word("said", "wash")}
 
 
-# ------------------------------------------------------------------ the hanging tree's men, the ring, the marks
+# ------------------------------------------------------------------ the hanging tree's men, the marks
 
 static func _body(lv: Node) -> RigActor:
 	return lv.get(&"player_actor") as RigActor
@@ -281,16 +257,15 @@ func _call_hangmen(lv: Node, slot: int, id: String, r: Dictionary) -> void:
 	fight = {"id": id, "slot": slot, "foes": ids, "body": a.get_instance_id()}
 
 
-func tick(lv: Node, dt: float) -> void:
+func tick(lv: Node) -> void:
 	var c := ValleyMagicLife.craft(lv)
 	var a := _body(lv)
 	if c == null or a == null:
 		return
 	if not fight.is_empty():
 		_tick_fight(lv, c, a)
-	if not ring.is_empty():
-		_tick_ring(lv, c, a, dt)
-	_tick_marks(lv, c, a, _slot(lv))
+	if c.has_mark(_slot(lv), "bowl") and a.vitals != null:
+		a.vitals.hp = minf(a.vitals.hp, a.vitals.max_hp * float(mark_rule("bowl")["health_max"]))
 
 
 func _tick_fight(lv: Node, c: SpellCraft, a: RigActor) -> void:
@@ -322,75 +297,7 @@ func _tick_fight(lv: Node, c: SpellCraft, a: RigActor) -> void:
 		_say(lv, word("said", "cut_won"))
 
 
-func _tick_ring(lv: Node, c: SpellCraft, a: RigActor, dt: float) -> void:
-	var r := place_rule("fairy_ring")
-	if a.get_instance_id() != int(ring["body"]):
-		ring = {}
-		return
-	var slot := int(ring["slot"])
-	var off := a.global_position - (ring["at"] as Vector3)
-	if Vector2(off.x, off.z).length() > float(r["stir_m"]) or a.is_down():
-		var fine := mini(int(r["fine_cp"]), c.coin(slot))
-		ring = {}
-		if fine > 0:
-			_places(lv)._pay(lv, -fine)
-		_say(lv, word("said", "ring_stirred", "", {"coin": fine}))
-		return
-	ring["t"] = float(ring["t"]) + dt
-	if not bool(ring["half"]) and float(ring["t"]) >= float(r["stand_s"]) * 0.5:
-		ring["half"] = true
-		_say(lv, word("said", "ring_half"))
-	if float(ring["t"]) < float(r["stand_s"]):
-		return
-	var id := String(ring["id"])
-	ring = {}
-	var day := ValleyPlaces.today(lv)
-	c.set_mark(slot, "shadow", {"day": day, "at": id})
-	_places(lv).store(lv).place(id)[ValleyPlaces.DID + "ritual"] = day
-	var seen_min := ValleyOrientation.visible_minute(lv)
-	ValleyPassage.go(lv, _next_hour_tick(seen_min, int(r["until_h"])) - seen_min, word("said", "ring_title"), word("said", "ring_line"),
-		_say.bind(lv, word("said", "ring_done")))
-
-
-## What a mark does by the hour. The stone's: no Will until its dawn. The bowl's: the most health he has.
-func _tick_marks(lv: Node, c: SpellCraft, a: RigActor, slot: int) -> void:
-	var s := c.mark(slot, "stone")
-	if not s.is_empty():
-		var sp: Variant = lv.get(&"_spells")
-		if int(s.get("until", 0)) > 0:
-			if c.now_tick() < int(s["until"]):
-				if sp is ValleySpellCaster and is_instance_valid(sp):
-					(sp as ValleySpellCaster).hush_will(a.actor_id, 1.0)
-			else:
-				s["until"] = 0
-				_say(lv, word("said", "stone_dawn"))
-		elif bool(s.get("told", true)) == false:
-			s.erase("told")
-			_say(lv, word("said", "stone_pays"))
-	if c.has_mark(slot, "bowl") and a.vitals != null:
-		a.vitals.hp = minf(a.vitals.hp, a.vitals.max_hp * float(mark_rule("bowl")["health_max"]))
-	var day := c.today()
-	if day != _stood_day:                      # the place that knows him looks it, for as long as he bears its mark
-		_stood_day = day
-		var pl := _places(lv)
-		for m: String in ["stone", "shadow"]:
-			var at := String(c.mark(slot, m).get("at", ""))
-			if at != "" and pl != null:
-				pl.store(lv).place(at)[ValleyPlaces.DID + "ritual"] = ValleyPlaces.today(lv)
-
-
 # ------------------------------------------------------------------ what a mark does where it is felt
-
-## The stone's keeping: can it pay for a spell now? With `pay` it has: once a day.
-static func stone_pays(c: SpellCraft, slot: int, pay: bool) -> bool:
-	var s := c.mark(slot, "stone") if c != null else {}
-	if s.is_empty() or int(s.get("until", 0)) > 0 or int(s.get("used", -1)) == c.today():
-		return false
-	if pay:
-		s["used"] = c.today()
-		s["told"] = false
-	return true
-
 
 ## A death owed (RigActor.spared): the blow that would have felled him does not, and the debt is paid.
 static func spare(_info: Dictionary, lv_ref: WeakRef) -> bool:
@@ -416,7 +323,3 @@ static func on_hit(lv: Node, hit: Dictionary) -> void:
 	if not w.is_empty():
 		w["cur"] = minf(float(w["max"]), float(w["cur"]) + float(mark_rule("bowl")["will_per_foe"]))
 
-
-## Nobody's shadow: does no witness know him now?
-static func unseen(lv: Node, c: SpellCraft, slot: int) -> bool:
-	return c.has_mark(slot, "shadow") and OrientationLine.is_dark(ValleyOrientation.visible_minute(lv) % DAY)

@@ -343,13 +343,13 @@ func give_thing(slot: int, tome_id: String, place := "") -> int:
 
 # ------------------------------------------------------------------ the marks the places of magic leave (PlaceMagic)
 
-const MARKS := {"stone": ["day", "until", "used"], "debt": ["day"], "bowl": ["day"], "shadow": ["day"], "witch": ["day"]}
+const MARKS: Array[String] = ["debt", "bowl", "witch"]
 
 func has_mark(slot: int, id: String) -> bool:
 	return _slots.has(slot) and ((_slots[slot] as Dictionary).get("marks", {}) as Dictionary).has(id)
 
 
-## The mark itself ({} when he bears none): {day, at (the place), and what is its own: until, used, jar}.
+## The mark itself ({} when he bears none): {day, at (the place) or jar (what she keeps)}.
 func mark(slot: int, id: String) -> Dictionary:
 	return ((_slots[slot] as Dictionary).get("marks", {}) as Dictionary).get(id, {}) if _slots.has(slot) else {}
 
@@ -371,10 +371,7 @@ static func _marks_kept(src: Dictionary) -> Dictionary:
 		if not (src.get(id) is Dictionary):
 			continue
 		var r: Dictionary = src[id]
-		var o := {}
-		for k: String in MARKS[id]:
-			if r.has(k):
-				o[k] = int(r[k])
+		var o := {"day": int(r.get("day", -1))}
 		for k: String in ["at", "jar"]:
 			if r.get(k) is String:
 				o[k] = String(r[k])

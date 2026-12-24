@@ -2,15 +2,12 @@ extends SceneTree
 ## Cloud SK: the places of magic among the 88 (docs/cloud/sk/PLACES_OF_MAGIC.md; game/magic/place_magic.gd), in the walked
 ## valley from New Journey. He is set down at each place at its hour; the place's own card and its own buttons do the rest.
 ## A place the valley of this seed has not is laid beside the road for the test (one help, said here).
-##   PM1 stones   by day the act is shut; at dusk it takes all his Will, none comes before dawn, after dawn it does
-##   PM2          a spell he cannot pay is paid by the stone, once that day; planted fault: the second is refused
-##   PM3 altar    he bleeds, a foe's fall gives Will, his health stays under five sixths, sanctity is shut; a vigil ends it
-##   PM4          broken, it takes no blood; the next day the thanks lie there, once
-##   PM5 witch    one learned thing for another, the spell that needed it goes from his book, not again for seven days
-##   PM6 ring     he who stirs pays; he who stands wakes at dawn and by night no witness names him (planted: by day one does)
-##   PM7 tree     the men come; beaten, he bears the debt and the tree is empty
-##   PM8          the blow that would fell him does not; planted fault: the next one does
-##   PM9          a quick save and load keep every mark and what was done to each place
+##   PM1 altar    he bleeds, a foe's fall gives Will, his health stays under five sixths, sanctity is shut; a vigil ends it
+##   PM2          broken, it takes no blood; the next day the thanks lie there, once
+##   PM3 witch    one learned thing for another, the spell that needed it goes from his book, not again for seven days
+##   PM4 tree     the men come; beaten, he bears the debt and the tree is empty
+##   PM5          the blow that would fell him does not; planted fault: the next one does
+##   PM6          a quick save and load keep every mark and what was done to each place
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_places.gd
 
 const J := preload("res://tests/sk/sk_magic_journey.gd")
@@ -46,7 +43,7 @@ func _run() -> void:
 		await _all()
 	await LJ.finish(self, j)
 	print("sk_places: %d checks, %d failed" % [checks, fails])
-	quit(1 if fails > 0 or checks < 9 else 0)
+	quit(1 if fails > 0 or checks < 6 else 0)
 
 
 func _again() -> void:
@@ -111,33 +108,7 @@ func _all() -> void:
 	var b := SkillBook.of(v.session)
 	b.seed_slot(slot, {"levels": {"elements": 12, "mysteries": 12}})
 
-	# ---- the stones
-	var stones := _place("standing_stones")
-	LJ.stand(v, pl.pos_of(v, stones))
-	await _hour(12.0)
-	var noon := await _open(stones)
-	await _shut()
-	await _hour(18.0)
-	var dusk := await _open(stones)
-	pl.choose(v, "pm:stone")
-	await _shut()
-	await J.frames(self, 400)
-	var after := float(_will().cur)
-	await _hour(6.2)
-	await J.frames(self, 400)
-	var morning := float(_will().cur)
-	_gate("PM1", not ("pm:stone" in noon) and "pm:stone" in dusk and after <= 0.0 and morning > 0.0 and c.has_mark(slot, "stone"),
-		"at dusk the stone takes all his Will; it comes back with the dawn", "noon %s, dusk %s, will %.1f then %.1f" % [noon, dusk, after, morning])
 	var sp := v._valley_spells()
-	var aid := v.player_actor.actor_id
-	_will()["cur"] = -60.0
-	var one: Dictionary = sp.charge_will(aid, String(sp.spell_of(slot).bolt))
-	var had := float(_will().cur)
-	_will()["cur"] = -60.0
-	var two: Dictionary = sp.charge_will(aid, String(sp.spell_of(slot).bolt))
-	_gate("PM2", String(one.why) == "" and had > 0.5 * float(_will().max) and String(two.why) != "", "a spell he cannot pay is paid by the stone; planted fault: the second that day is refused",
-		"first '%s' leaves %.1f, second '%s'" % [one.why, had, two.why])
-	_will()["cur"] = float(_will().max)
 
 	# ---- the altar
 	var altar := _place("sacrificial_altar")
@@ -157,7 +128,7 @@ func _all() -> void:
 	var at_shrine := await _open(shrine)
 	pl.choose(v, "magic_vigil:pm:wash")
 	await _shut()
-	_gate("PM3", top < 0.84 and fed > 20.0 and is_equal_approx(dummy, fed) and deaf == "bowl" and "magic_vigil:pm:wash" in at_shrine and not c.has_mark(slot, "bowl") and sp._hand_refuses(slot, "sanctity") == "",
+	_gate("PM1", top < 0.84 and fed > 20.0 and is_equal_approx(dummy, fed) and deaf == "bowl" and "magic_vigil:pm:wash" in at_shrine and not c.has_mark(slot, "bowl") and sp._hand_refuses(slot, "sanctity") == "",
 		"the bowl feeds him on a foe's fall, keeps a sixth of his health and shuts sanctity; a vigil ends it (planted: a dummy gives nothing)",
 		"health %.2f, will 10 -> %.1f, dummy %.1f, '%s'" % [top, fed, dummy, deaf])
 	await _open(altar)
@@ -174,7 +145,7 @@ func _all() -> void:
 	await _shut()
 	var third := await _open(altar)
 	await _shut()
-	_gate("PM4", not ("pm:bleed" in same_day) and "pm:thanks" in next and got == 30 and not ("pm:thanks" in third), "broken it drinks no more; the thanks lie there a day later, once", "%s %s +%d %s" % [same_day, next, got, third])
+	_gate("PM2", not ("pm:bleed" in same_day) and "pm:thanks" in next and got == 30 and not ("pm:thanks" in third), "broken it drinks no more; the thanks lie there a day later, once", "%s %s +%d %s" % [same_day, next, got, third])
 
 	# ---- the witch
 	var hut := _place("witch_hut")
@@ -193,40 +164,16 @@ func _all() -> void:
 	await _shut()
 	var soon := await _open(hut)
 	await _shut()
-	_gate("PM5", not ("pm:trade" in none) and wrote == 1 and c.knows(slot, "schools", "sanctity") and not c.knows(slot, "schools", "cold") and c.bridge().spellbook_of(slot).is_empty()
+	_gate("PM3", not ("pm:trade" in none) and wrote == 1 and c.knows(slot, "schools", "sanctity") and not c.knows(slot, "schools", "cold") and c.bridge().spellbook_of(slot).is_empty()
 		and not ("pm:trade" in soon), "she takes one learned thing and gives another; the spell that needed it is gone; not twice in a week",
 		"learned %s, book %d -> %d" % [c.learned(slot), wrote, c.bridge().spellbook_of(slot).size()])
 
-	# ---- the ring
-	var fairy := _place("fairy_ring")
-	LJ.stand(v, pl.pos_of(v, fairy))
-	await _hour(23.0)
-	coin = c.coin(slot)
-	await _open(fairy)
-	pl.choose(v, "pm:ring")
-	await J.frames(self, 60)
-	LJ.stand(v, pl.pos_of(v, fairy) + Vector3(2.0, 0.0, 0.0))
-	await J.frames(self, 5)
-	var fined := coin - c.coin(slot)
-	var no_mark := not c.has_mark(slot, "shadow")
-	await _open(fairy)
-	pl.choose(v, "pm:ring")
-	var n := 0
-	while (not c.has_mark(slot, "shadow") or ValleyPassage.is_running(v)) and n < 4000:
-		await process_frame
-		n += 1
-	await J.frames(self, 30)
-	var woke := ValleyPlaces.hour(v)
-	var by_day := PlaceMagic.unseen(v, c, slot)
-	await _hour(12.0)
-	by_day = PlaceMagic.unseen(v, c, slot)
-	await _hour(23.0)
-	var by_night := PlaceMagic.unseen(v, c, slot)
-	_gate("PM6", fined > 0 and no_mark and c.has_mark(slot, "shadow") and woke >= 4.5 and woke < 7.0 and by_night and not by_day,
-		"he who stirs pays, he who stands wakes at dawn and by night nobody can name him (planted: at noon they can)", "paid %d, woke %.1f, night %s, noon %s" % [fined, woke, by_night, by_day])
-
 	# ---- the tree
 	var tree := _place("hanging_tree")
+	await _hour(12.0)
+	var noon := await _open(tree)
+	await _shut()
+	await _hour(23.0)
 	LJ.stand(v, pl.pos_of(v, tree))
 	await J.frames(self, 30)
 	await _open(tree)
@@ -242,20 +189,20 @@ func _all() -> void:
 	await J.frames(self, 5)
 	var empty := await _open(tree)
 	await _shut()
-	_gate("PM7", foes.size() >= 2 and chase == foes.size() and not early and c.has_mark(slot, "debt") and not ("pm:cut" in empty) and bool(pl.body_state(tree, v)["marks"]["laid"]),
-		"cut down, his hangmen come; beaten, the debt is his and the tree is empty", "%d men, %d after him" % [foes.size(), chase])
+	_gate("PM4", not ("pm:cut" in noon) and foes.size() >= 2 and chase == foes.size() and not early and c.has_mark(slot, "debt") and not ("pm:cut" in empty) and bool(pl.body_state(tree, v)["marks"]["laid"]),
+		"by night only: cut down, his hangmen come; beaten, the debt is his and the tree is empty", "%d men, %d after him" % [foes.size(), chase])
 
 	await J.press(self, &"quick_save")
 	await J.frames(self, 30)
 	var marks: Dictionary = (c._st(slot)["marks"] as Dictionary).duplicate(true)
 	var done := {}
-	for id: String in [stones, altar, tree]:
+	for id: String in [altar, tree]:
 		done[id] = pl.store(v).place(id).duplicate()
 
 	_fell()
 	var lives := not v.player_actor.is_down() and v.player_actor.vitals.hp > 0.0 and not c.has_mark(slot, "debt")
 	_fell()
-	_gate("PM8", lives and v.player_actor.is_down(), "the blow that would fell him does not; planted fault: with the debt paid the next one does",
+	_gate("PM5", lives and v.player_actor.is_down(), "the blow that would fell him does not; planted fault: with the debt paid the next one does",
 		"hp %.1f" % v.player_actor.vitals.hp)
 
 	await J.press(self, &"quick_load")
@@ -263,16 +210,16 @@ func _all() -> void:
 	_again()
 	_lay()
 	var kept := true
-	for m: String in ["stone", "debt", "shadow", "witch"]:
+	for m: String in ["debt", "witch"]:
 		kept = kept and c.mark(slot, m).hash() == SpellCraft._marks_kept(marks)[m].hash()
 	for id: String in done:
 		for k: String in ["broken", "thanked", "cut", "laid_until"]:
 			kept = kept and pl.store(v).place(id).get(k, -1) == (done[id] as Dictionary).get(k, -1)
-	_gate("PM9", kept and not v.player_actor.is_down(), "a quick save and load keep every mark and what was done to each place", "%s | %s" % [c._st(slot).get("marks", {}), done])
+	_gate("PM6", kept and not v.player_actor.is_down(), "a quick save and load keep every mark and what was done to each place", "%s | %s" % [c._st(slot).get("marks", {}), done])
 
 
-## A blow far beyond his health, by the game's own way in.
+## A blow far beyond his health, through the body's own door for blows.
 func _fell() -> void:
 	var a := v.player_actor
-	a.vitals.hp = 1.0
-	a._fall({"attacker": null, "family": &"", "dtype": "cut", "zone": &"torso", "kind": &"swing"}, Vector3.FORWARD, 0)
+	a.receive_hit({"push": Vector3.FORWARD, "dir": Vector3.FORWARD, "damage": 5000.0, "kind": &"fall", "dtype": "blunt", "zone": &"torso", "knock": 0.0,
+		"heavy": false, "attacker": null, "swing": &"left", "family": &""})

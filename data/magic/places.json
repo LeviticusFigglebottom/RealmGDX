@@ -4,12 +4,6 @@
  "theme_boundary": "core: ids and numbers only; words in data/themes/<theme>/magic/places.json",
  "doc": "What a place of magic among the 88 asks and gives (docs/cloud/sk/PLACES_OF_MAGIC.md), read by game/magic/place_magic.gd. `at`: an act of the place's card whose thing (the hook of its body) also does this one while it is open.",
  "places": {
-  "standing_stones": {
-   "act": "stone",
-   "at": "ritual",
-   "hours": "dusk",
-   "until_h": 6
-  },
   "hanging_tree": {
    "act": "cut",
    "at": "lay",
@@ -32,21 +26,9 @@
    "act": "trade",
    "days_between": 7,
    "minutes": 60
-  },
-  "fairy_ring": {
-   "act": "ring",
-   "at": "ritual",
-   "hours": "night",
-   "stand_s": 14.0,
-   "stir_m": 0.45,
-   "fine_cp": 12,
-   "until_h": 5
   }
  },
  "marks": {
-  "stone": {
-   "doc": "once a day the Will he lacks for a spell comes back whole"
-  },
   "debt": {
    "doc": "the next blow that would fell him leaves him hp_left of his health; then it is paid",
    "hp_left": 0.35
@@ -56,9 +38,6 @@
    "will_per_foe": 14.0,
    "health_max": 0.8333,
    "wash_minutes": 120
-  },
-  "shadow": {
-   "doc": "by night no witness of a cast can name him"
   }
  }
 }

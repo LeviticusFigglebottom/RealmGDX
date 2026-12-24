@@ -142,7 +142,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	if _blade_t <= 0.0:
 		_blade_t = SpellBinding.mind(lv)
 	BodyMarks.of(lv).tick(lv, dt)
-	place_magic.tick(lv, dt)
+	place_magic.tick(lv)
 	if String(lv.call(&"_active_archetype")) == "spell_staff":
 		var c := craft(lv)
 		if c != null:

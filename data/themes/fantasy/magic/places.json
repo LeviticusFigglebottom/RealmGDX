@@ -4,11 +4,6 @@
  "theme": "fantasy",
  "doc": "Words of the places of magic (game/magic/place_magic.gd; numbers in data/magic/places.json).",
  "rows": {
-  "stone": {
-   "text": "Give the tallest stone all your Will",
-   "hint": "You have none until dawn. After that the stone gives it back whole, once a day, when a spell asks more than you have.",
-   "shut": "The stone wants it at dusk."
-  },
   "cut": {
    "text": "Cut the hanged man down",
    "hint": "Whoever hanged him will not like it. A dead man pays what he owes.",
@@ -45,20 +40,12 @@
    "text": "Think again",
    "hint": ""
   },
-  "ring": {
-   "text": "Step into the ring and stand still",
-   "hint": "Until the lights have gone round. Do not stir.",
-   "shut": "No lights by day."
-  },
   "wash": {
    "text": "Keep a vigil until the bowl lets you go",
    "hint": "Two hours. What you left in it comes back to you."
   }
  },
  "said": {
-  "stone": "It goes out of you like breath in frost. The stone is warm under your hand, and the light is going.",
-  "stone_pays": "The stone gives back what it kept.",
-  "stone_dawn": "Morning. Your Will is your own again.",
   "cut": "The knife goes through the rope. Behind you somebody says: \"That one was ours.\"",
   "cut_won": "You lay him under the roots. He owes you a death now.",
   "cut_lost": "They string him up again.",
@@ -68,13 +55,6 @@
   "break_free": "The bowl goes first, then the slab. Something lets go of you.",
   "thanks": "{coin} copper, in a child's knots.",
   "trade": "She breathes into a jar and stops it with wax. \"{given} is mine. {name} is yours. Mind how you hold it.\"",
-  "ring": "You stand inside. The lights come up out of the grass.",
-  "ring_half": "They have gone half way round. Something plucks at your sleeve.",
-  "ring_stirred": "You stirred. The lights go out, and your purse is lighter by {coin}.",
-  "ring_done": "The birds are singing. Your shadow comes a little after you.",
-  "ring_title": "The Ring",
-  "ring_line": "The lights go round.",
-  "unseen": "Heads turn. Nobody can say who it was.",
   "wash": "The candle burns down. Your own blood is loud in your ears again."
  }
 }
