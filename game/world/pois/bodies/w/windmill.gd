@@ -246,7 +246,7 @@ static func parts(spec: Dictionary) -> Array:
 
 static func draw_part(_id: String, c: PoiCanvas, spec: Dictionary) -> void:
 	var p := plan(spec)
-	var bare := String(spec["state"]) in ["abandoned", "ruined"]
+	var bare := String(spec["state"]) in ["abandoned", "ruined"] or bool(PoiSky.sky(spec)["storm"])      # in a storm the cloths are furled (cloud WE)
 	var striped := D.of_seed(spec, 66) < 0.4
 	c.disc("timber", c.cx, c.cz, 3.0, c.gy - 2, c.gy + 2, 2)
 	c.fill("timber", c.cx - 2, c.gy - 2, c.cz - 2, c.cx + 2, c.gy + 2, c.cz + 2)

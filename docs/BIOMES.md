@@ -23,8 +23,8 @@ A biome is **data, not code** (GAME_PLAN §4.1, P6). It does not draw voxels. It
 - `M8` (14).
 - `catalogue` (20).
 
-The registry has **<!-- count: biomes -->40<!-- /count --> biomes**:
-- 35 surface biomes;
+The registry has **<!-- count: biomes -->37<!-- /count --> biomes** with the country switch off (40 with it on: olive_terraces, laurel_forest and cactus_scrub live in the country's own file, commit 745024fc):
+- 32 surface biomes;
 - 4 overlays: oasis, blighted_land and skyshard_reach are stamped at worldgen, and warscar is born from battles;
 - 1 underground layer, underdeep.
 

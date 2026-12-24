@@ -171,6 +171,7 @@ func ensure_plan(lv: Node) -> void:
 	nest_list = lay["nests"]
 	plan_list = lay["places"]
 	_plan_country(lv)
+	_go_the_rounds(lv)
 	plan_list.append_array(country_list)
 	for r: Dictionary in country_nests:
 		nest_list.append({"id": String(r["id"]), "kind": String(r["kind"]), "pos": r["pos"]})
@@ -225,6 +226,7 @@ static func _country_places(p_wp: WildPlaces, t: WildCountry.RegionTerrain, worl
 		var n := WildCountryNests.new(c)
 		var dens := n.plan(world_seed, t, list)              # where the dens would lie if no beast had its lair yet: they keep their room
 		c.add_scenic(world_seed, t, list, dens, float(n.rules.get("place_clear_m", 260.0)))
+		CampRounds.plan(world_seed, t, c, list)
 		_country_kept = {"design": id, "seed": world_seed, "list": list, "ms": float(Time.get_ticks_usec() - t0) / 1000.0}
 	return (_country_kept["list"] as Array).duplicate(true)
 
@@ -267,7 +269,7 @@ static func hold_country(landscape: Object, region: Object, hamlets: Array, s: V
 	st.setup(world, list, int(s.world_seed), false)
 	var held := st.ground_held()
 	st.free()
-	var bh := PoiBodyStand.ground_held(WildCountry.RegionTerrain.new(region.get(&"design"), hamlets), list)
+	var bh := PoiBodyStand.ground_held(WildCountry.RegionTerrain.new(region.get(&"design"), hamlets), CampRounds.all_grounds(list))
 	(held[0] as Array).append_array(bh[0])
 	(held[1] as Array).append_array(bh[1])
 	woods.call(&"hold", held[0], held[1])
@@ -279,6 +281,7 @@ func _plan_country(lv: Node) -> void:
 	var region: Object = w.get(&"region") if w != null else null
 	if region == null or region.get(&"design") == null:
 		country_list = []
+		_country_base = []
 		country_nests = []
 		wn.set_country([])
 		return
@@ -290,11 +293,80 @@ func _plan_country(lv: Node) -> void:
 		w.get(&"wild_monsters") as Object)
 	var bare := WildCountry.RegionTerrain.new(region.get(&"design"), t.hamlet_places)
 	country_list = _country_places(wp, bare, _seed(lv), plan_list)
+	_country_base = country_list
 	country_nests = wcn.plan(_seed(lv), t, country_list)
 	wc.stats["ms"] = float(_country_kept.get("ms", 0.0))
 	wn.set_country(country_nests)
 	_stand_scenic(lv, w, region)
 	country_ms = float(wc.stats.get("ms", 0.0)) + float(wcn.stats.get("ms", 0.0))
+
+
+var _country_base: Array = []        # the country's rows as planned; country_list is how they lie this season (CampRounds)
+var _round_season := ""
+
+
+## The camps that move stand where the season has them. Whoever slept beside one when it went is told.
+func _go_the_rounds(lv: Node) -> void:
+	var se := season_now(lv)
+	var was := country_list
+	country_list = CampRounds.as_of(_country_base, se)
+	var a := lv.get(&"player_actor") as Node3D
+	if _round_season != "" and _round_season != se and a != null and is_instance_valid(a):
+		for r: Dictionary in was:
+			if String(r["poi"]) == CampRounds.KIND and Vector2((r["pos"] as Vector3).x - a.global_position.x, (r["pos"] as Vector3).z - a.global_position.z).length() < 80.0 \
+					and country_list.any(func(q: Dictionary) -> bool: return String(q["id"]) == String(r["id"]) and (q["pos"] as Vector3).distance_to(r["pos"]) > 1.0):
+				_toast(lv, String(CampRounds.words()["moved"]))
+	_round_season = se
+
+
+## The season of the journey's own calendar today, in lower case.
+func season_now(lv: Node, day := -1) -> String:
+	var s := _session(lv)
+	if s == null or s.weather_sim == null:
+		return "summer"
+	return s.weather_sim.season_on_day(today(lv) if day < 0 else day).to_lower()
+
+
+## What an act says of a camp that moves: the tracks at a ground it has left, its people's own answer. Marks it on his map.
+func _camp_words(lv: Node, p: Dictionary, choice_id: String, r: Dictionary) -> void:
+	var dirs: Array = (wp.data.get("words", {}) as Dictionary).get("dirs", [])
+	if String(p["poi"]) == CampRounds.OLD and choice_id == "track":
+		var camp := plan_row(String(p["camp"]))
+		if not camp.is_empty():
+			r["text"] = CampRounds.tracks(p, camp, dirs)
+			know_camp(lv, camp)
+	elif String(p["poi"]) == CampRounds.KIND and choice_id == "news":
+		var more := CampRounds.next(p, season_now(lv), dirs)
+		if more != "":
+			r["text"] = (String(r["text"]) + " " + more).strip_edges()
+
+
+const TOLD := "|camp"                # in a slot's `used`: the day he last knew where that camp stands
+
+
+func know_camp(lv: Node, camp: Dictionary) -> void:
+	(store(lv).slot(_slot(lv))["used"] as Dictionary)[String(camp["id"]) + TOLD] = today(lv)
+	var s := _session(lv)
+	if s != null and s.surfaces != null:
+		var at: Vector3 = camp["pos"]
+		s.surfaces.submit(_slot(lv), &"add_map_pin", {"pos": Vector2i(roundi(at.x), roundi(at.z)), "label": WildPlaces.cap(String((wp.places[CampRounds.KIND] as Dictionary)["title"]))})
+		s.surfaces.flush()
+
+
+## A camp he has seen, that has moved since he last knew where it stood, told of by somebody on the road ("" none). Marks it.
+func camp_heard(lv: Node, from: Vector3) -> String:
+	ensure_plan(lv)
+	var sl := store(lv).slot(_slot(lv))
+	for r: Dictionary in country_list:
+		var id := String(r["id"])
+		if String(r["poi"]) != CampRounds.KIND or not r.has("rounds") or not (sl["discovered"] as Dictionary).has(id):
+			continue
+		var knew := maxi(int((sl["discovered"] as Dictionary)[id]), int((sl["used"] as Dictionary).get(id + TOLD, -1)))
+		if CampRounds.at_in(r, season_now(lv, knew)) == int(r.get("round", 0)):
+			continue
+		know_camp(lv, r)
+		return CampRounds.heard(from, r, (wp.data.get("words", {}) as Dictionary).get("dirs", []))
+	return ""
 
 
 ## The scenic places' own forms (scenic_stand.gd), and the woods told to keep off their ground.
@@ -319,6 +391,7 @@ func _stand_bodies(lv: Node, w: ValleyWorld) -> void:
 		lv.add_child(bodies)
 		bodies.setup(w, _body_ground(w, d), _seed(lv), bool(w.get(&"build_visuals_enabled")) and StandIns.shown())
 		bodies.state_of = body_state.bind(lv)
+		bodies.sky_of = func(id: String) -> Dictionary: return sky_of_place(lv, plan_row(id))
 	var ses := _session(lv)
 	var home := ses.settlement_culture(ses.active_settlement_id) if ses != null else ""
 	var vt := WildPlaces.ValleyTerrain.new(w.landscape)
@@ -489,6 +562,10 @@ func live_to_today(lv: Node) -> void:
 	if st == null:
 		return
 	var d := today(lv)
+	var ses := _session(lv)
+	wn.season_fixed = ses.weather_sim.season_fixed() if ses != null and ses.weather_sim != null else ""
+	wn.season_shift = ses.weather_sim.season_shift_days() if ses != null and ses.weather_sim != null else 0
+	wn.season_len = ses.weather_sim.season_days if ses != null and ses.weather_sim != null else WeatherClimateSim.DAYS_PER_SEASON
 	if st.last_day == d and st.nests.has_all(wn.ids):       # an old save has none of the country's: they begin today
 		return
 	var facts := world_facts(lv)
@@ -1168,6 +1245,20 @@ func _camp_occupied(lv: Node) -> bool:
 	return not seen
 
 
+## The weather that lies on a place (PoiSky): the valley's own land for the valley's, the design's for the country's.
+func sky_of_place(lv: Node, p: Dictionary) -> Dictionary:
+	if p.is_empty():
+		return PoiSky.MILD
+	var w := _world(lv)
+	var at: Vector3 = p["pos"]
+	var d: Object = (w.get(&"region") as Object).get(&"design") if w != null and w.get(&"region") != null else null
+	var land := String(d.call(&"biome_at", at.x, at.z)) if d != null and not BASIN.has_point(Vector2(at.x, at.z)) else ""
+	var s := _session(lv)
+	if land == "" and s != null:
+		land = s.home_biome()
+	return PoiSky.of(s, land)
+
+
 func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 	var p := place_by_id(id)
 	var poi := String(p["poi"])
@@ -1180,9 +1271,13 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 	for s: String in states:
 		if s != "day" and s != "night" and sw.has(s):
 			st_words.append(String(sw[s]))
-	var facts: Array = [{"k": String(w.get("facts_who", "Who")), "v": wp.occupant(poi, states)}]
+	var sky := sky_of_place(lv, p)
+	var away := PoiSky.gone_in(poi, sky) and String(e.get("template", "")) in ["work", "camp"]
+	var facts: Array = [{"k": String(w.get("facts_who", "Who")), "v": wp.occupant(poi, states) if not away else String((PoiSky.data()["words"] as Dictionary)["gone_in"])}]
 	if not st_words.is_empty():
 		facts.append({"k": String(w.get("facts_state", "State")), "v": ", ".join(st_words)})
+	if PoiSky.words(poi, sky) != "":
+		facts.append({"k": String(w.get("facts_weather", "")), "v": PoiSky.words(poi, sky)})
 	var boons := _active_boons(lv)
 	if not boons.is_empty():
 		facts.append({"k": String(w.get("facts_boon", "Blessing")), "v": ", ".join(boons)})
@@ -1195,7 +1290,8 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 			hint = (hint + " " + String(w.get("reveal_hint", ""))).strip_edges()
 		if String((c.get("effect", {}) as Dictionary).get("bless", "")) != "" and TownBlessing.had_now(lv):
 			hint = TownBlessing.word("refused")
-		choices.append({"id": String(c["id"]), "text": String(c["text"]), "hint": hint, "enabled": true})
+		var barred := PoiSky.shut(poi, String(c["id"]), sky)
+		choices.append({"id": String(c["id"]), "text": String(c["text"]), "hint": hint if barred == "" else barred, "enabled": barred == ""})
 	if String(e.get("template", "")) == "shrine":          # cloud SK magic: a vigil teaches one school
 		choices = choices.slice(0, choices.size() - 1) + ValleyMagicLife.shrine_choices(lv) + choices.slice(choices.size() - 1)
 	return {"title": WildPlaces.cap(String(e.get("title", poi))), "subtitle": "" if String(e.get("title", poi)).to_lower().trim_prefix("the ") == String(wp.registry_row(poi).get("name", "")).to_lower() else String(wp.registry_row(poi).get("name", "")),
@@ -1297,6 +1393,9 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 	var p := place_by_id(id)
 	var poi := String(p["poi"])
 	var ctx := _ctx(lv, p)
+	var barred := PoiSky.shut(poi, choice_id, sky_of_place(lv, p))      # what the weather forbids is refused with its reason
+	if barred != "":
+		return {"ok": false, "text": barred, "weather": true}
 	var r := wp.resolve(poi, choice_id, ctx)
 	if not bool(r.get("ok", false)) or bool(r.get("leave", false)):
 		return r
@@ -1305,6 +1404,7 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 		if ws is ValleyWildernessSites and is_instance_valid(ws):
 			ctx["sky_text"] = (ws as ValleyWildernessSites).read_sky(_slot(lv))
 			r = wp.resolve(poi, choice_id, ctx)
+	_camp_words(lv, p, choice_id, r)
 	var slot := _slot(lv)
 	var st := store(lv)
 	var s := _session(lv)
@@ -1564,7 +1664,7 @@ func _nest_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 	var w: Dictionary = nw["w"]
 	var vars: Dictionary = nw["vars"]
 	var day := today(lv)
-	var season := WildNests.season_of_day(day)
+	var season := wn.season_at(day)
 	var facts: Array = []
 	var choices: Array = []
 	if String(wn.rec(id)["kind"]) == "ground":
@@ -1681,7 +1781,7 @@ func _ground_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 			(slot_st["tracked"] as Dictionary)[id] = day
 			var tv := vars.duplicate()
 			tv["band"] = WildPlaces.cap(wn.band_word(id, ns))
-			tv["season"] = String((w.get("season", {}) as Dictionary).get(WildNests.season_of_day(day), ""))
+			tv["season"] = String((w.get("season", {}) as Dictionary).get(wn.season_at(day), ""))
 			out["text"] = WildPlaces.fill(String(w.get("track_line", "")), tv)
 		"snares":
 			var sn: Dictionary = slot_st["snares"]
@@ -1726,7 +1826,7 @@ func _nest_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 			var tv := vars.duplicate()
 			var stages: Array = w.get("stage", [])
 			tv["stage"] = WildPlaces.cap(String(stages[clampi(wn.stage_of(id, ns), 0, stages.size() - 1)])) if not wn.is_cleared(ns) else WildPlaces.cap(String(w.get("raids_none", "")))
-			tv["season"] = String((w.get("season", {}) as Dictionary).get(WildNests.season_of_day(day), ""))
+			tv["season"] = String((w.get("season", {}) as Dictionary).get(wn.season_at(day), ""))
 			tv["raids"] = _raids_word(id, ns, day)
 			out["text"] = WildPlaces.fill(String(w.get("scout_line", "")), tv)
 			var find: Dictionary = r.get("find", {})       # what they dragged in or shed: once in find.days
@@ -1765,7 +1865,7 @@ func _nest_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 					out["cleared"] = true
 		"drive":
 			var frac := float(ns.get("n", 0.0)) / maxf(1.0, float(r.get("capacity", 1)))
-			var season := WildNests.season_of_day(day)
+			var season := wn.season_at(day)
 			if wn.is_cleared(ns):
 				out["text"] = String(w.get("fight_empty", ""))
 			elif int(ns.get("paused_until", -1)) > day:

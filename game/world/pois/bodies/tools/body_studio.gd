@@ -65,7 +65,7 @@ func _run() -> void:
 				marks["did"][d] = 0
 			for m: String in String(_a.get("marks", "")).split(",", false):
 				marks[m] = true
-			var spec := PoiBody.spec_of(kind, hash([kind, 101 + nth]) & 0xFFFFF, land.get_slice(":", 0), land.get_slice(":", 1), {"state": String(_a.get("state", "intact")), "marks": marks, "facts": {"war": false, "famine": false, "prosperity": float(_a.get("prosperity", "1.0")), "years": -1}})
+			var spec := PoiBody.spec_of(kind, hash([kind, 101 + nth]) & 0xFFFFF, land.get_slice(":", 0), land.get_slice(":", 1), {"state": String(_a.get("state", "intact")), "marks": marks, "sky": _sky(), "facts": {"war": false, "famine": false, "prosperity": float(_a.get("prosperity", "1.0")), "years": -1}})
 			var slope := float(_a.get("slope", "0.0"))
 			var half := PoiBody.half_of(kind)
 			spec["relief"] = PoiBody.relief(kind, Vector2.ZERO, 0.0, 0.0, func(x: float, _z: float) -> float: return minf(0.0, (x - half.x) * slope))
@@ -184,3 +184,16 @@ func _sheet(path: String, columns: int) -> void:
 	im.save_jpg(path, 0.88)
 	print("SHEET ", path.get_file())
 	_tiles.clear()
+
+
+## The weather that lies on it (PoiSky): sky=snow:3,frost:1,wet:2 ("" the mild day of a spec made by hand).
+func _sky() -> Dictionary:
+	var said := String(_a.get("sky", ""))
+	if said == "":
+		return PoiSky.MILD
+	var out := PoiSky.MILD.duplicate()
+	out["live"] = true
+	for t: String in said.split(",", false):
+		var n := int(t.get_slice(":", 1))
+		out[t.get_slice(":", 0)] = n if out[t.get_slice(":", 0)] is int else n > 0
+	return out

@@ -20,6 +20,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		hearts = [Vector2(-side * 3.1, c.rrange(-8.8, -6.8)), Vector2(side * c.rrange(6.4, 8.0), c.rrange(-8.0, -4.6))]
 	if is_nan(D.water(spec)):
 		D.pond(c, -HALF_X + 0.4, -13.4, HALF_X - 0.4, EDGE)
+		if PoiSky.ice(spec):
+			PoiSky.freeze(c, c.gy - 1, 0, 0, c.sx, c.vk(EDGE + 1.0))
 	for h: Vector2 in hearts:
 		_weir(c, h, spread * (0.55 if two else 1.0), spec)
 	var goal: Vector2 = hearts[0]
@@ -66,6 +68,9 @@ static func _weir(c: PoiCanvas, at: Vector2, s: float, spec: Dictionary) -> void
 		return
 	if D.looted(spec):
 		_basket(c, at.x + 1.2, at.y - 2.4, -0.125)
+		return
+	if PoiSky.ice(spec):                                     # no trap under the ice (cloud WE)
+		c.hook("fish", Vector3(at.x, 0.0, at.y))
 		return
 	# The trap hangs from its yard, half out of the water, silver in it.
 	var i := c.vi(at.x)

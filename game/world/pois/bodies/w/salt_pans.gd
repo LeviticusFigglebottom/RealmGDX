@@ -28,7 +28,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			if r * nx + q == gap and r > 0:
 				D.patch(c, "ground", a + w * 0.4, b + d * 0.4, w * 0.4, d * 0.4)
 				continue
-			_pan(c, a, b, a + w - 0.5, b + d - 0.5, ripe, spec)
+			_pan(c, a, b, a + w - 0.5, b + d - 0.5, PoiSky.ripe(spec, ripe), spec)      # rain fills them, a drought ripens them (cloud WE)
 	# The feed ditch along the sea side, boarded, and the sluice that takes the tide.
 	var long := w * float(nx)
 	D.box(c, "soil", x0 - 0.5, 0.0, z1 - 0.25, x0 + long + 0.75, 0.375, z1 + 1.25)
