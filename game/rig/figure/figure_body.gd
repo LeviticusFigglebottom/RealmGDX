@@ -74,6 +74,7 @@ func build() -> void:
 	garb.cloth()
 	_overs()
 	_armour()
+	_cloak_arms()
 	garb.over()
 	if not garb.has("broad_belt"):
 		_belt()
@@ -506,13 +507,25 @@ func _cloak() -> void:
 	var w := half - 0.9
 	var op := {pat = FigureOps.PLEATS, pf = 9.0, ps = 0.35, pd = 0.12}      # long soft folds
 	# drawn in round the neck at the top, as a cloak is gathered there: no hand's breadth of air between it and the neck
-	o.loft(TORSO, g, 0, 3, [[low, 0, -1.9, w + 0.75, 2.5], [ty, 0, -1.5, w + 0.35, 2.45], [tt - 3.0, 0, -0.75, w + 0.2, 2.35], [tt - 1.0, 0, -0.35, w - 0.1, 2.2], [tt + 0.35, 0, -0.25, neck() + 0.55, neck() + 0.5]], op)
+	o.loft(TORSO, g, 0, 3, [[low, 0, -2.1, w + 1.25, 2.8], [ty, 0, -1.55, w + 0.5, 2.5], [tt - 3.0, 0, -0.75, w + 0.2, 2.35], [tt - 1.0, 0, -0.35, w - 0.1, 2.2], [tt + 0.35, 0, -0.25, neck() + 0.55, neck() + 0.5]], op)
 	# (two cells of cloth and more are left: thinner, the dark of the lining came through the back in scraps)
-	o.loft(TORSO, g, 0, 3, [[low - 0.5, 0, -1.7, w + 0.15, 1.7], [ty, 0, -1.3, w - 0.25, 1.65], [tt - 3.0, 0, -0.6, w - 0.4, 1.55], [tt - 1.0, 0, -0.2, w - 0.75, 1.4]], {mode = FigureOps.CUT, shade = 1.5})
+	o.loft(TORSO, g, 0, 3, [[low - 0.5, 0, -1.9, w + 0.65, 2.0], [ty, 0, -1.3, w - 0.25, 1.65], [tt - 3.0, 0, -0.6, w - 0.4, 1.55], [tt - 1.0, 0, -0.2, w - 0.75, 1.4]], {mode = FigureOps.CUT, shade = 1.5})
 	o.box(TORSO, g, Vector3(0, tt - 13.0, 9.0 - 0.85), Vector3(12, 10.5, 9.0), 0.0, {mode = FigureOps.CUT, shade = 0.9})
 	o.box(TORSO, -1, Vector3(0, low + 0.2, 0), Vector3(12, 0.3, 12), 0.0, {mode = FigureOps.PAINT, shade = 0.55})
 	o.hang(&"cloak_low", TORSO, Vector3(0, tt - 2.5, -1.6), Vector3(0, low, -3.2), Vector3(0, 0, -1), 34.0)
 	o.sway(TORSO, &"cloak_low", g, 1, tt - 4.5, low, 1.0, Vector3(-99, -99, -99), Vector3(99, tt - 3.0, 99))
+
+
+## A cloak lies over the shoulders and the arms come out from under it: its cloth goes on down each arm to its middle, over
+## whatever is worn there. (It ended beside the shoulders, and from behind the arms stood outside it: the owner, 23 December.)
+func _cloak_arms() -> void:
+	if not ["cloak", "fur_cloak"].has(s.over):
+		return
+	var seg := maxf(tt - 1.65 - elbow, 0.2)
+	var low := elbow + 0.5 * seg
+	for up: StringName in [&"upper_arm_r", &"upper_arm_l"]:
+		o.box(up, m(&"over"), Vector3(0, (tt + 1.5 + low) * 0.5, 0), Vector3(12, (tt + 1.5 - low) * 0.5, 8), 0.0, {mode = FigureOps.SHELL, thick = 0.42, pat = FigureOps.PLEATS, pf = 9.0, ps = 0.35, pd = 0.12})
+		o.box(up, m(&"over"), Vector3(0, low + 0.14, 0), Vector3(12, 0.16, 8), 0.0, {mode = FigureOps.PAINT, only = m(&"over"), shade = 0.55})
 
 
 func _panel(mat: int, x0: float, x1: float, y0: float, y1: float, back: bool, thick := 0.24, opt := {}) -> void:
@@ -558,6 +571,11 @@ func _overs() -> void:
 			_coat(g, str(s.over) == "wrap_coat")
 		"cloak", "fur_cloak":
 			o.loft(TORSO, g, 0, 3, [[tt - 1.7, 0, -0.1, half - 0.55, 2.7], [tt - 0.4, 0, -0.2, 3.4, 2.3], [tt + 0.5, 0, -0.22, neck() + 0.4, neck() + 0.36]], {mode = FigureOps.SHELL, thick = 0.34, pat = FigureOps.PLEATS, pf = 10.0, ps = 0.25})
+			# from the clasp its edges fall apart over the chest to the sides, one cloth with the back: cut off level, it was a
+			# collar and a board (the owner, 23 December)
+			for side: int in [-1, 1]:
+				o.box(TORSO, g, Vector3(side * 7.07, tt - 1.7, 5.15), Vector3(5.0, 5.0, 6.0), 0.0, {mode = FigureOps.SHELL, thick = 0.34, rot = Vector3(0, 0, PI / 4.0), pat = FigureOps.PLEATS, pf = 10.0, ps = 0.25})
+			_over_nape(g, {only = m(&"tunic")} if has(&"tunic") else {})
 			if str(s.over) == "fur_cloak":
 				o.loft(TORSO, m(&"fur"), 0, 3, [[tt - 1.5, 0, -0.25, half - 0.4, 2.75], [tt - 0.5, 0, -0.25, 3.5, 2.5], [tt + 0.75, 0, -0.25, neck() + 0.6, neck() + 0.55]], {pat = FigureOps.FUR, pf = 1.3, ps = 0.8, pd = 0.22})
 				if str(s.collar) == "open":
