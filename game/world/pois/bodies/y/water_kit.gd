@@ -126,6 +126,24 @@ static func rail(c: PoiCanvas, spec: Dictionary, a: Vector2, b: Vector2, cloths:
 			c.fill(String(cloths[q]), c.vi(p.x), top + 1, c.vk(p.y), c.vi(p.x), top + 1, c.vk(p.y))
 
 
+## A disc of one shade (`id_v`), layers y0 to y1.
+static func disc(c: PoiCanvas, id_v: int, ci: int, ck: int, r: float, y0: int, y1: int) -> void:
+	var ri := int(floorf(r))
+	for dk in range(-ri, ri + 1):
+		var w := int(floorf(sqrt(maxf(r * r - float(dk * dk), 0.0))))
+		c.fill_id(id_v, ci - w, y0, ck + dk, ci + w, y1, ck + dk)
+
+
+## Flecks of `r` on whatever is uppermost within a box of metres and above `y_m`: blossom on a tree, petals, fallen leaves.
+static func fleck(c: PoiCanvas, r: String, a: Vector2, b: Vector2, y_m: float, share: float) -> void:
+	for k in range(c.vk(a.y), c.vk(b.y) + 1):
+		for i in range(c.vi(a.x), c.vi(b.x) + 1):
+			if c.h(i, k, 57) < share * 2.0 * VoxelVolume.value_noise(float(i) / 5.0, float(k) / 5.0, c.seed_v + 58):
+				var t := c.vol.get_column_top(i, k)
+				if t >= c.vy(y_m) and t < c.sy - 3:
+					c.fill(r, i, t, k, i, t, k)
+
+
 ## A candle: wax and a flame; lit, or burnt down.
 static func candle(c: PoiCanvas, i: int, k: int, y: int, high: int, lit: bool) -> void:
 	c.fill("bone", i, y, k, i, y + high - 1, k)
@@ -189,7 +207,7 @@ static func snow(c: PoiCanvas, where: Callable) -> void:
 	for k in range(PoiCanvas.BORDER, c.sz - PoiCanvas.BORDER):
 		for i in range(PoiCanvas.BORDER, c.sx - PoiCanvas.BORDER):
 			var t := c.vol.get_column_top(i, k)
-			if t >= c.gy and t < c.sy - 3 and bool(where.call(float(i - c.cx) * S, float(k - c.cz) * S)):
+			if t >= c.ground_at(i, k) and t < c.sy - 3 and bool(where.call(float(i - c.cx) * S, float(k - c.cz) * S)):
 				c.fill_id(c.shade("snow", i / 5, k / 5), i, t + 1, k, i, t + 1, k)
 
 
