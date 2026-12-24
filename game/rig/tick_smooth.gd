@@ -64,6 +64,14 @@ static func reset(body: Node3D) -> void:
 		b.frame = -1
 
 
+## Something it carries hangs on another bone now (a sword from the hand to the hip): until the next look at what it carries
+## that would be drawn as if the hand still had it, beside its scabbard.
+static func carries_anew(body: Node) -> void:
+	var b: Body = _me._bodies.get(body.get_instance_id()) if body != null and _me != null and is_instance_valid(_me) else null
+	if b != null:
+		b.listed = -1000
+
+
 ## How far between a rig's last pose and this one the frame being drawn is: 1 for a rig whose body is not smoothed, or
 ## that was not posed in the last tick (`posed` = Engine.get_physics_frames() then).
 static func fraction(rig: Node3D, posed: int) -> float:

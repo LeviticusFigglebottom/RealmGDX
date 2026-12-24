@@ -7,6 +7,7 @@ extends RefCounted
 
 const SHOP_ASKS := 1.2
 const SHOP_PAYS := 0.55
+const MARK_KEY := "mark"      # craft_spec: whose mark a thing bears; sold cheap to be used, and nobody buys it on (lane N)
 const FENCE_PAYS := 0.35
 const KEEP_BOUGHT := 10
 
@@ -53,8 +54,10 @@ func index() -> float:
 
 
 ## A relic is worth its silver and its name: what cloth fetches this week does not move it.
-func _index_for(it: ItemModel) -> float:
-	return 1.0 if GearCatalog.kind(it) == &"curio" else index()
+func _index_for(it: ItemModel, he_buys := false) -> float:
+	if GearCatalog.kind(it) == &"curio":
+		return 1.0
+	return index() * (ValleyWeSeasons.paid_for(session, it, SHOP_ASKS, SHOP_PAYS) if he_buys else ValleyWeSeasons.worth_of(session, it))      # cloud WE: a cloak in winter
 
 
 func _record() -> Dictionary:
@@ -103,13 +106,15 @@ func ask(it: ItemModel) -> int:
 
 
 func pays(it: ItemModel) -> int:
-	return maxi(1, floori(float(GearCatalog.price_cp(it)) * SHOP_PAYS * _index_for(it)))
+	return maxi(1, floori(float(GearCatalog.price_cp(it)) * SHOP_PAYS * _index_for(it, true)))
 
 
 ## "" when this keeper would take it, else why not, in his words.
 func refuses(it: ItemModel) -> String:
 	if it.craft_spec.has(ValleyGear.LOAN_KEY):
 		return "That is %s's. Give it back to him." % String(it.craft_spec[ValleyGear.LOAN_KEY])
+	if it.craft_spec.has(MARK_KEY):
+		return "That bears %s's mark. It was let go cheap to be used, not sold." % String(it.craft_spec[MARK_KEY])
 	if it.is_stolen():
 		return "That has another's mark on it. Take it away."
 	var k := GearCatalog.kind(it)

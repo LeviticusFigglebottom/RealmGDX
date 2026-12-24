@@ -56,6 +56,18 @@ var beasts: Array[Beast] = []
 var counts := {"placed": 0, "drawn": 0, "greeting": 0, "asleep": 0}
 var greetings := 0
 
+## Cloud WE: hard or wet weather (WeWeatherLife). Fowl, dogs and cats go under the nearest wall and wait there, the
+## penned ones stand together or lie; nobody runs up to greet a stranger. They come out again when it passes.
+var sheltering := false:
+	set(v):
+		if v == sheltering:
+			return
+		sheltering = v
+		for b in beasts:
+			b.left = minf(b.left, 1.0 + float(b.id % 7))     # each on its own moment
+const WALL_M := 0.55
+var _walls: Dictionary = {}        # beast id -> Vector2 under a wall (INF: none near)
+
 var _doc: Dictionary = {}
 var _crowds: Dictionary = {}       # species -> CreatureCrowd
 var _night := [0, 0]
@@ -256,12 +268,12 @@ static func flora_solids(p_world: Object) -> PackedVector2Array:
 		if sb == null:
 			continue
 		for o in sb.get_shape_owners():
-			var box := sb.shape_owner_get_shape(o, 0) as BoxShape3D
-			if box == null:
+			var size := VoxelOverworld.Bank.size_of(sb.shape_owner_get_shape(o, 0))      # a box, or a bole of eight sides
+			if size == Vector3.ZERO:
 				continue
 			var at := sb.transform * sb.shape_owner_get_transform(o).origin
 			var gy: Variant = p_world.call(&"ground_y_at", at.x, at.z) if p_world.has_method(&"ground_y_at") else 0.0
-			if at.y - box.size.y * 0.5 < float(gy) + 1.2:
+			if at.y - size.y * 0.5 < float(gy) + 1.2:
 				out.append(Vector2(at.x, at.z))
 	return out
 
@@ -335,7 +347,13 @@ func _is_night() -> bool:
 ## Picks what to do next: one of its habits, by weight.
 func _choose(b: Beast) -> void:
 	b.mode = Mode.DO
-	if _is_night():
+	if sheltering and b.pen == "" and not b.ring:
+		var at := _under_wall(b)
+		if at != Vector2.INF and b.pos.distance_to(at) > 0.4 and _can_go(b, at):
+			b.goal = at
+			b.mode = Mode.GO
+			return
+	if _is_night() or sheltering:
 		b.clip = String(b.habit.get("sleep", "stand"))
 		b.left = _draw_f(b, 20.0, 60.0)
 		return
@@ -353,6 +371,24 @@ func _choose(b: Beast) -> void:
 			return
 	b.clip = String(b.habit.get("stand", "stand"))
 	b.left = 2.0
+
+
+## The nearest open spot against a wall round where `b` lives (found once), or INF.
+func _under_wall(b: Beast) -> Vector2:
+	if _walls.has(b.id):
+		return _walls[b.id]
+	var best := Vector2.INF
+	if nav != null:
+		for ring in range(1, 13):
+			for k in 16:
+				var p := b.home + Vector2.from_angle(TAU * float(k) / 16.0 + float(b.id) * 0.13) * float(ring)
+				if nav.box_index_at(p, WALL_M + 0.5) >= 0 and nav.box_index_at(p, WALL_M) < 0 and _open(p) and _apart(b, p):
+					best = p
+					break
+			if best != Vector2.INF:
+				break
+	_walls[b.id] = best
+	return best
 
 
 func _walk_somewhere(b: Beast) -> void:
@@ -453,7 +489,7 @@ func _live(b: Beast, dt: float, d: float, who: Vector2, gait: String) -> void:
 			stop = HORSE_M + 0.3                  # he sits up in the saddle: greet him from beside her
 		if b.mode != Mode.FLEE and h.distance_to(b.pos) < HORSE_M * 0.75:
 			_run_from(b, h)                       # she is about to tread on it
-	if b.mode in [Mode.DO, Mode.GO] and b.rest <= 0.0 and d < float(b.habit.get("greets_m", 0.0)) and gait in ["sneak", "walk"] and int(counts["greeting"]) == 0 and not _is_night():
+	if b.mode in [Mode.DO, Mode.GO] and b.rest <= 0.0 and d < float(b.habit.get("greets_m", 0.0)) and gait in ["sneak", "walk"] and int(counts["greeting"]) == 0 and not _is_night() and not sheltering:
 		b.mode = Mode.GREET                      # one dog at a time: two would sit in one another
 		counts["greeting"] = 1
 		b.rest = float(b.habit.get("greet_rest_s", 50.0))
@@ -465,7 +501,7 @@ func _live(b: Beast, dt: float, d: float, who: Vector2, gait: String) -> void:
 			if b.stand_yaw != INF and _turn(b, Vector2(sin(b.stand_yaw), cos(b.stand_yaw)), dt * 0.5) < 0.02:
 				b.stand_yaw = INF
 			if b.left <= 0.0:
-				if _is_night():
+				if _is_night() or sheltering:
 					_choose(b)
 				else:
 					_walk_somewhere(b)

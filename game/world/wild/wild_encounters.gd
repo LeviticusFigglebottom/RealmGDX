@@ -10,7 +10,7 @@ extends RefCounted
 ##                    him in the wild), with placeholder bodies when the valley draws (never headless).
 ##   interact         "[E] Speak with the toll-takers" (the kind's prompt) opens the card: the scene, the facts
 ##                    (money carried, their number, the hour), 3-5 choices with their price and risk in the hint.
-##   a choice         money (the one ledger of it), time (the Chronicle runs on: ValleyDeeds.advance_minutes), wounds,
+##   a choice         money (the one ledger of it), time (the clock runs on: ValleyOrientation.pass_minutes), wounds,
 ##                    goods, standing with the realm that holds the place (FactionLedger via
 ##                    ProgressionWorld.dispatch_deed), a deed in Belorgard's PersonStore (ValleyDeeds.record, told to
 ##                    the watch captain, the innkeeper or the priest, so the law and the town's talk answer), a
@@ -37,11 +37,13 @@ const TELEPORT_M := 20.0
 ## Junctions of two roads closer than this are a crossroads; a player within CROSSROADS_NEAR_M of one is at it.
 const JUNCTION_M := 6.0
 const CROSSROADS_NEAR_M := 25.0
+const LATE_WORDS_S := 30.0            # overdue: only words just gone keep a meeting away
 ## A placed encounter never lands closer to the player than this (it is ahead, not on top of him).
 const MIN_AHEAD_M := 12.0
 ## Spacing of placeholder bodies around the encounter's centre.
 const BODY_SPACING_M := 1.3
 
+var _by_road := {}                   # place id -> [how far its words reach], or [] when they reach no road (place_edges_m)
 var last_outcome: Dictionary = {}
 var last_draw: Dictionary = {}
 
@@ -95,6 +97,7 @@ func on_valley_tick(lv: Node, _dt: float) -> void:
 	now = _sync_live(lv, log, slot, now)             # a load brings its own encounter, or nobody
 	if float(st["last_min"]) < 0.0 or now < float(st["last_min"]):
 		st["last_min"] = now                         # a new journey, or the valley clock went back (a load)
+	WildEvening.seen(st, now)
 	var p := _pacing()
 	var prev: Vector3 = _last_pos.get(slot, Vector3.INF)
 	_last_pos[slot] = pos
@@ -103,6 +106,8 @@ func on_valley_tick(lv: Node, _dt: float) -> void:
 	var in_town := bool(town["in_town"])
 	if in_town and int(town["town_idx"]) > 0:         # an outlying town: the road out of it starts quiet
 		log.hold(slot, WildEncounterDirector.hold_s(WildEncounterDirector.doc(), "town", rate_of(s)))
+	if in_town and int(town["town_idx"]) >= 0 and not overdue(lv):        # and out of every town of the wide country, home's too
+		log.hold(slot, WildEncounterDirector.calm(WildEncounterDirector.doc(), "hold_leave_s", rate_of(s)))
 	var jumped := false
 	if prev.is_finite():
 		var step := Vector2(pos.x - prev.x, pos.z - prev.z).length()
@@ -143,8 +148,63 @@ func on_valley_tick(lv: Node, _dt: float) -> void:
 	if walked < float(_next_check[slot]):
 		return
 	_next_check[slot] = walked + cm
+	var busy := road_busy(lv, rate_of(s))
+	if busy != "":
+		last_draw = {"kind": "", "reason": busy, "from": pos}
+		return
 	check(lv, pos, now)
 	last_draw["from"] = pos                         # where the player stood for this check
+
+
+## Nothing but the road's everyday life has had words for pacing.overdue_s (towns asleep, roads empty): then a town near by is
+## no reason to wait any longer.
+static func overdue(lv: Node) -> bool:
+	return ValleyLife.of(lv).quiet.since_deed() >= float(_pacing().get("overdue_s", INF))
+
+
+## Somebody's words were up a moment ago, or a town or a place by the road is just ahead (the wide country only): nobody is set down now.
+static func road_busy(lv: Node, rate: float) -> String:
+	if not is_country(lv):
+		return ""
+	var q := ValleyLife.of(lv).quiet
+	var d := WildEncounterDirector.doc()
+	var late := overdue(lv)
+	if q.since_words() < (LATE_WORDS_S if late else WildEncounterDirector.calm(d, "hold_words_s", rate)):
+		return "words"
+	if late:
+		return ""
+	return "ahead" if q.near_ahead(WildEncounterDirector.calm(d, "hold_ahead_m", rate)) else ""
+
+
+## Metres until the words of each place by a road can be heard, for the places looked at so far: one more is measured each call.
+func place_edges_m(lv: Node, places: ValleyPlaces, pos: Vector3) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	var measured := false
+	for r: Dictionary in places.plan_list:
+		var id := String(r["id"])
+		var at: Vector3 = r["pos"]
+		if not _by_road.has(id):
+			if measured:
+				continue
+			measured = true
+			var reach := places.reach_of(id)
+			_by_road[id] = [reach] if String(r["poi"]) != "site:farmstead" and float(place_info(lv, at)["dist"]) <= reach else []
+		var far: Array = _by_road[id]
+		if not far.is_empty():
+			out.append(maxf(0.0, Vector2(at.x - pos.x, at.z - pos.z).length() - float(far[0])))
+	return out
+
+
+## Metres to the edge of each town (Belorgard first), 0 inside; the same circles as town_at.
+static func town_edges_m(lv: Node, pos: Vector3) -> PackedFloat32Array:
+	var clear := float(_pacing().get("town_clear_m", 85.0))
+	var xz := Vector2(pos.x, pos.z)
+	var out := PackedFloat32Array([maxf(0.0, xz.length() - clear)])
+	for t: Dictionary in towns(lv):
+		var c: Vector2 = t["pos"]
+		if c.length() >= 1.0:
+			out.append(maxf(0.0, xz.distance_to(c) - float(t["radius_m"])))
+	return out
 
 
 # ------------------------------------------------------------------ drawing and placing
@@ -160,10 +220,13 @@ func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
 	var rate := rate_of(s) * scout_rate(s, slot)   # cloud SK: scouting.encounter_rate_mult
 	var view := {"walked_m": st["walked_m"], "now_min": now, "last_m": st["last_m"], "last_min": st["last_min"],
 		"checks": st["checks"], "memory": st["memory"], "play_s": float(st.get("play_s", 0.0)), "last_play_s": float(st.get("last_play_s", 0.0)),
-		"hold_until_s": float(st.get("hold_until_s", 0.0))}
+		"hold_until_s": float(st.get("hold_until_s", 0.0)), "eager": (INF if overdue(lv) else float(d["pacing"].get("country_eager", 1.0))) if is_country(lv) else 1.0}
 	var place := place_info(lv, pos)
 	_track_direction(slot, place)
-	var du := WildEncounterDirector.due(d, view, rate, seed, slot)
+	var asked := WildEncounterDirector.due(d, view, rate, seed, slot)
+	var own := WildEvening.turn(st, asked, float(asked["p"]),
+		_JourneyKnobs.overrides_of(s), seed, log.barred(slot, _pacing()))      # the world's own meeting, while it is owed
+	var du := own
 	st["checks"] = int(st["checks"]) + 1
 	if not bool(du["due"]):
 		last_draw = {"kind": "", "reason": du["reason"]}
@@ -185,7 +248,8 @@ func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
 	var hooks := collect_hooks(lv, pos)
 	var barred := log.barred(slot, _pacing())
 	var wts := WildEncounterDirector.weights(d, read["facts"], hooks, barred)
-	var kind := WildEncounterDirector.pick(wts, seed, slot, int(view["checks"]))
+	var ordinary := WildEncounterDirector.pick(wts, seed, slot, int(view["checks"]))
+	var kind := String(own["kind"]) if String(own["kind"]) != "" else ordinary
 	last_draw = {"kind": kind, "reason": "drawn" if kind != "" else "nothing_fits", "weights": wts, "facts": read["facts"],
 		"barred": barred, "ground": ground_of(here, at, pos)}
 	if kind == "":
@@ -195,6 +259,9 @@ func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
 		last_draw["reason"] = "nothing_to_cast"
 		return last_draw
 	e["ground"] = last_draw["ground"]
+	WildEvening.placed(st, kind)
+	if kind != ordinary:
+		WildEvening.stands_for(st, ordinary)
 	log.remember(slot, kind, _pacing())
 	st["last_m"] = st["walked_m"]
 	st["last_min"] = now
@@ -231,7 +298,12 @@ func collect_hooks(lv: Node, pos: Vector3) -> Array:
 					if String(hd.get("source", "")) == "":
 						hd["source"] = n
 					out.append(hd)
+	out.append_array(JourneyWilds.road_hooks(JourneyWilds.rules_of(lv.get(&"session")), _dark(hour_of(lv))))
 	return out
+
+
+static func _dark(hour: float) -> bool:
+	return hour >= WildWorldRead.NIGHT_FROM_H or hour < WildWorldRead.NIGHT_TO_H
 
 
 ## What the director would draw here and now if the stretch were over (tests, the dev overlay): {kind, weights}.
@@ -304,6 +376,11 @@ func _vars(lv: Node, kind: String, spec: Dictionary, c: Dictionary, read: Dictio
 	var tx: Dictionary = spec.get("texts", {})
 	v["wanted"] = String(tx.get("wanted", "")) if float(facts.get("infamy", 0.0)) > 0.0 else String(tx.get("not_wanted", ""))
 	v["news"] = _news(w, facts, v)
+	var elog := WildEncounterLog.of(s)
+	var told := WildEvening.echo_of(elog.slot(_slot(lv))) if elog != null else ""      # what came of the world's own meeting
+	if told != "" and not WildEvening.is_own(kind):
+		v["news"] = told
+		v["echo"] = told
 	for k: Variant in (hook.get("facts", {}) as Dictionary).keys():
 		if String(k) == "species":                     # an id, not a word: cast_hook has cast it, its name is set above
 			continue
@@ -318,7 +395,12 @@ static func _news(w: Dictionary, facts: Dictionary, v: Dictionary) -> String:
 	if float(facts.get("famine_near", 0.0)) > 0.0:
 		parts.append(WildEncounterDirector.fill(String(w.get("news_famine", "")), v))
 	if parts.is_empty():
-		parts.append(String(w.get("news_peace", "")) if float(facts.get("war", 0.0)) <= 0.0 else String(w.get("news_none", "")))
+		var key := "news_none" if float(facts.get("war", 0.0)) > 0.0 else "news_peace"
+		if float(facts.get("wild_world", 0.0)) >= 0.99:
+			key = "news_wild"                      # peace is not the news where the wild is at its worst (cloud PR)
+		elif key == "news_peace" and float(facts.get("war_elsewhere", 0.0)) > 0.0:
+			key = "news_far_war"
+		parts.append(String(w.get(key, "")))
 	return " ".join(PackedStringArray(parts))
 
 
@@ -430,6 +512,7 @@ func _ensure_roads(lv: Node) -> void:
 		return
 	_roads_for = wid
 	_roads.clear()
+	_by_road.clear()
 	_junctions.clear()
 	var tr: Object = null
 	var ad: Variant = lv.get(&"ai_director")
@@ -554,6 +637,13 @@ func _sync_live(lv: Node, log: WildEncounterLog, slot: int, now: float) -> float
 				stand[fid] = {"gone": true}
 			else:
 				stand[fid] = {"hp_m": roundi(float(f.get("hp", 0.0)) * 1000.0), "at": f.get("pos", e["pos"])}
+				var on := SpellField.pack(f)                # cloud SK magic: what spells left on him, and a caster's Will
+				if not on.is_empty():
+					stand[fid]["spells"] = on
+				var fc := FoeCaster.of(f)
+				if fc != null:
+					stand[fid]["will_m"] = roundi(fc.will * 1000.0)
+					stand[fid]["dry"] = fc.dry
 		e["stand"] = stand
 	return now
 
@@ -583,8 +673,8 @@ func _take_up(lv: Node, slot: int, row: Dictionary, now: float) -> void:
 
 func _resume_fight(lv: Node, slot: int, e: Dictionary) -> void:
 	var c: Dictionary = {}
-	for c_v: Variant in _spec(String(e["kind"])).get("choices", []):
-		if String((c_v as Dictionary).get("id", "")) == String(e["fight_choice"]):
+	for c_v: Variant in choices_of(_spec(String(e["kind"])), e):
+		if String((c_v as Dictionary).get("id", "")) == ("fight" if String(e["fight_choice"]) == AMBUSH else String(e["fight_choice"])):      # cloud SK act
 			c = c_v
 	var rows: Array = e["rows"]
 	e.erase("rows")
@@ -694,14 +784,14 @@ func open_card(lv: Node) -> Dictionary:
 	var v: Dictionary = e["vars"]
 	var money := money_of(s, slot)
 	var choices: Array = []
-	for c_v: Variant in spec.get("choices", []):
+	for c_v: Variant in choices_of(spec, e) + sk_choices(s, slot, kind):
 		var c: Dictionary = c_v
 		var ok := true
 		var need: Dictionary = c.get("needs", {})
 		if need.has("money") and money < int(v.get(String(need["money"]), 0)):
 			ok = false
 		choices.append({"id": String(c["id"]), "text": WildEncounterDirector.fill(String(c.get("label", c["id"])), v), "enabled": ok,
-			"hint": WildEncounterDirector.fill(String(c.get("hint", "")), v)})
+			"hint": WildEncounterDirector.fill(String(c.get("hint", "")), v), "harm": _harms(c)})
 	var facts: Array = [
 		{"k": String(w.get("fact_road", "Where")), "v": String(v.get("road", ""))},
 		{"k": String(w.get("fact_number", "Their number")), "v": str(int(v.get("count", 1)))},
@@ -712,6 +802,12 @@ func open_card(lv: Node) -> Dictionary:
 	return _card.present({"title": WildEncounterDirector.fill(String(tx.get("title", kind)), v), "subtitle": String(v.get("road", "")),
 		"body": WildEncounterDirector.fill(String(tx.get("body", "")), v), "facts": facts, "choices": choices,
 		"show_hints": true, "realm_material": "manuscript"})
+
+
+## Whether a choice is a robbery, a bribe or a fight, read from what it already says it does.
+static func _harms(c: Dictionary) -> bool:
+	var law := String(c.get("law", (c.get("win", {}) as Dictionary).get("law", "")))
+	return bool(c.get("fight", false)) or String(c.get("standing", "")) == "steal" or DeedJudge.is_harmful(StringName(law))
 
 
 func _ensure_card(lv: Node, slot: int) -> void:
@@ -734,7 +830,7 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 		return {"ok": false, "error": "nothing to answer"}
 	var spec := _spec(String(e["kind"]))
 	var c: Dictionary = {}
-	for c_v: Variant in spec.get("choices", []):
+	for c_v: Variant in choices_of(spec, e) + sk_choices(lv.get(&"session"), slot, String(e["kind"])):
 		if String((c_v as Dictionary).get("id", "")) == choice_id:
 			c = c_v
 	if c.is_empty():
@@ -756,19 +852,86 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 		e["odds"] = p
 	var out := apply_effects(lv, slot, e, choice_id, eff)
 	out["won"] = won
+	if String(eff.get("place", "")) != "":
+		v["place"] = _tell_place(lv, e, String(eff["place"]))
+	if bool(eff.get("news", false)) and String(v.get("echo", "")) != "":
+		WildEvening.set_echo(WildEncounterLog.of(s).slot(slot), "")              # told: once is enough
 	if bool(eff.get("fight", false)) and _spec(String(e["kind"])).has("fighters"):
 		if _start_fight(lv, slot, e, c):
 			out["fight"] = true
+			if choice_id == AMBUSH and won:
+				_surprise(lv, e)
 			last_outcome = out
 			return out
 	_finish(lv, slot, e, choice_id, eff, out)
 	return out
 
 
+## The kind's choices as they stand now: by night where the wild is at its worst, a choice's `hungry` block replaces the
+## easy answer (cloud PR: waiting beside a feeding pack cost nothing in a Dark Age either).
+static func choices_of(spec: Dictionary, e: Dictionary) -> Array:
+	var hungry := float((e.get("facts", {}) as Dictionary).get("wild_night", 0.0)) >= 0.99
+	return (spec.get("choices", []) as Array).map(func(c: Dictionary) -> Dictionary:
+		if not hungry or not c.has("hungry"):
+			return c
+		var out := c.duplicate(true)
+		out.merge(c["hungry"] as Dictionary, true)
+		return out)
+
+
+# ------------------------------------------------------------------ cloud SK acts: what a tracker and a trader can do here
+
+const AMBUSH := "sk_ambush"
+const PEDDLE := "sk_peddle"
+const AMBUSH_REEL_S := 3.0
+const PEDDLE_UNITS := 3
+
+## The choices the slot's trees add to an encounter's own, in the data's own shape, so its own rules carry them:
+## scouting.act_ambush (outlaws only: an hour in the thorn, then on them before they know; they may hear him) and
+## trade.act_peddle (before those the data says would buy, a kind's `buys`: the good he has most of, PEDDLE_UNITS of it, at what the stall would give).
+static func sk_choices(s: Object, slot: int, kind: String) -> Array:
+	var out: Array = []
+	var spec := _spec(kind)
+	var fs: Dictionary = spec.get("fighters", {})
+	if bool(fs.get("hostile", false)) and not bool(fs.get("lawful", false)) and SkActs.has_act(s, slot, "scouting.act_ambush"):
+		for c_v: Variant in spec.get("choices", []):
+			if String((c_v as Dictionary).get("id", "")) != "fight":
+				continue
+			var c := (c_v as Dictionary).duplicate(true)
+			c.merge({"id": AMBUSH, "label": SkActs.words(s, "act.scouting.ambush"), "hint": SkActs.words(s, "act.scouting.ambush.hint"), "minutes": 60,
+				"odds": {"base": 0.8, "count": -0.05}, "win": {"outcome": SkActs.words(s, "act.scouting.ambush.done")},
+				"lose": {"outcome": SkActs.words(s, "act.scouting.ambush.heard")}}, true)
+			out.append(c)
+	if bool(spec.get("buys", false)) and SkActs.has_act(s, slot, "trade.act_peddle"):
+		var sf := s.get(&"surfaces") as ValleySurfaces
+		var best := ""
+		var inv: Dictionary = sf.player_state(slot).get("inventory", {}) if sf != null and sf.has_player(slot) else {}
+		var goods: Array = inv.keys()
+		goods.sort()
+		for g: Variant in goods:
+			if ValleySurfaces.BASE_PRICES.has(StringName(String(g))) and int(inv[g]) > int(inv.get(best, 0)):
+				best = String(g)
+		if best != "":
+			var n := mini(PEDDLE_UNITS, int(inv[best]))
+			var cp := n * sf.sell_price_for(slot, StringName(best))
+			out.append({"id": PEDDLE, "label": SkActs.words(s, "act.trade.peddle", {"n": n, "good": ValleySurfaces.display_name(StringName(best)).to_lower(), "cp": cp}),
+				"hint": SkActs.words(s, "act.trade.peddle.hint"), "money": cp, "goods": {best: -n}, "minutes": 15, "trace": "talked",
+				"outcome": SkActs.words(s, "act.trade.peddle.done", {"good": ValleySurfaces.display_name(StringName(best)).to_lower(), "cp": cp})})
+	return out
+
+
+## They did not see him come: every one of them is on his heels when it starts.
+func _surprise(lv: Node, e: Dictionary) -> void:
+	var ce := lv.get(&"combat_encounters") as ValleyCombatEncounters
+	for fid: Variant in e.get("fighters", []):
+		if ce != null:
+			ce._stagger_target(ce._targets_by_id.get(String(fid), {}), AMBUSH_REEL_S)
+
+
 static func _base_effects(c: Dictionary) -> Dictionary:
 	var eff: Dictionary = {}
 	for k: Variant in c.keys():
-		if not (String(k) in ["id", "label", "hint", "needs", "odds", "win", "lose", "won"]):
+		if not (String(k) in ["id", "label", "hint", "needs", "odds", "win", "lose", "won", "hungry"]):
 			eff[k] = c[k]
 	return eff
 
@@ -813,9 +976,7 @@ func apply_effects(lv: Node, slot: int, e: Dictionary, choice_id: String, eff: D
 	# Time on the road: the Chronicle runs on.
 	var mins := int(eff.get("minutes", 0))
 	if mins > 0:
-		var dl2: Object = s.get(&"deeds")
-		if dl2 != null and dl2.has_method(&"advance_minutes"):
-			dl2.call(&"advance_minutes", mins)
+		ValleyOrientation.pass_minutes(lv, mins)          # the sky with the Chronicle (lane N: it moved the Chronicle alone)
 		out["minutes"] = mins
 	return out
 
@@ -860,6 +1021,16 @@ func _law(lv: Node, slot: int, e: Dictionary, kind: String, report_to: String, m
 	return {"ok": bool(rec.get("ok", false)), "kind": kind, "event": int(rec.get("event", 0)), "report_to": report_to}
 
 
+## A real place near, told as a teller of `kind` tells one (ValleyRumours: his map, his journal). The teller's line.
+static func _tell_place(lv: Node, e: Dictionary, kind: String) -> String:
+	var vl := ValleyLife.of(lv)
+	var p: Object = vl.provider("rumours") if vl != null else null
+	var r: Variant = p.call(&"tell", lv, {"kind": kind, "id": "road:%d" % int(e["id"]), "pos": e["pos"], "name": String(_spec(String(e["kind"])).get("who", ""))}) \
+		if p != null and p.has_method(&"tell") else {}
+	var line := String((r as Dictionary).get("line", "")) if r is Dictionary else ""
+	return line if line != "" else String((WildEvening.doc().get("pacing", {}) as Dictionary).get("place_none", ""))
+
+
 ## The card closes on an outcome: the trace, the words, the hook's source told.
 func _finish(lv: Node, slot: int, e: Dictionary, choice_id: String, eff: Dictionary, out: Dictionary) -> void:
 	var v: Dictionary = e["vars"]
@@ -867,6 +1038,8 @@ func _finish(lv: Node, slot: int, e: Dictionary, choice_id: String, eff: Diction
 	var rum := WildEncounterDirector.fill(String(eff.get("rumour", "")), v)
 	out["text"] = text
 	out["rumour"] = rum
+	if WildEvening.is_own(String(e["kind"])):
+		WildEvening.set_echo(WildEncounterLog.of(lv.get(&"session")).slot(slot), WildEncounterDirector.fill(String(eff.get("echo", "")), v))
 	_trace(lv, slot, e, choice_id, String(eff.get("trace", choice_id)), rum, int(out.get("money_delta", 0)), text)
 	if not bool(eff.get("quiet", false)):
 		_toast(lv, text)
@@ -878,6 +1051,8 @@ func _finish(lv: Node, slot: int, e: Dictionary, choice_id: String, eff: Diction
 
 func _trace(lv: Node, slot: int, e: Dictionary, choice_id: String, trace: String, rumour: String, money_delta: int, text: String) -> void:
 	var s: Object = lv.get(&"session")
+	if trace == "passed":
+		WildEvening.left(WildEncounterLog.of(s).slot(slot), e)
 	var tick := _tick(s)
 	var sid := int(s.get(&"active_settlement_id")) if s != null else 0
 	var c: Dictionary = e.get("cast", {})
@@ -948,6 +1123,9 @@ func _spawn_fighters(lv: Node, slot: int, e: Dictionary, rows: Array = []) -> Ar
 	var n := clampi(int((e["cast"] as Dictionary).get("count", 1)), 1, brains.size())
 	var center: Vector3 = e["pos"]
 	var ids: Array = []
+	var knobs := _JourneyKnobs.of_node(lv)
+	var cst := FoeCaster.on_road(fs, n, _fights_before(lv, slot), _seed(lv.get(&"session")), int(e["id"]), knobs)   # cloud SK magic
+	var caster := FoeCaster.make(String(cst["brain"]), _fighter_seed(lv, e, int(cst["at"])), _seed(lv.get(&"session")), knobs) if not cst.is_empty() else null
 	for i in n:
 		var ang := TAU * float(i) / float(n)
 		var at := center + Vector3(cos(ang), 0.0, sin(ang)) * BODY_SPACING_M * 1.5
@@ -958,14 +1136,16 @@ func _spawn_fighters(lv: Node, slot: int, e: Dictionary, rows: Array = []) -> Ar
 			at = row["at"]
 		at.y = _ground(lv, at.x, at.z, center.y)
 		var fid := _fighter_id(slot, e, i)
-		var kit: Dictionary = (WildEncounterDirector.doc().get("fighter_kits", {}) as Dictionary).get(String(brains[i]), {})
+		var casts := caster != null and i == int(cst["at"])
+		var brain := String(cst["brain"]) if casts else String(brains[i])
+		var kit: Dictionary = (WildEncounterDirector.doc().get("fighter_kits", {}) as Dictionary).get(brain, {})
 		var spec := kit.duplicate()
 		spec.merge({
-			"id": fid, "display_name": String(names[i]) if i < names.size() else "", "kind": "bandit",
+			"id": fid, "display_name": String(cst["name"]) if casts else (String(names[i]) if i < names.size() else ""), "kind": "bandit",
 			"faction": "wild_" + String(e["kind"]), "role": &"bandit" if String(fs.get("kit", "outlaw")) == "outlaw" else &"guard",
 			"gear_kit": StringName(String(fs.get("kit", "outlaw"))),
 			"hostile": true, "pos": at, "patrol_points": [at], "person_seed": _fighter_seed(lv, e, i), "sex": StringName(String(fs.get("sex", "m"))),
-			"loot_index": 0, "with_trail": false, "side": "b", "friendly": false, "brain_id": String(brains[i]),
+			"loot_index": 0, "with_trail": false, "side": "b", "friendly": false, "brain_id": brain,
 		}, true)
 		var f: Dictionary = ce.call(&"spawn_battle_fighter", spec)
 		if f.is_empty():
@@ -975,8 +1155,20 @@ func _spawn_fighters(lv: Node, slot: int, e: Dictionary, rows: Array = []) -> Ar
 		if row.has("hp_m"):
 			f["hp"] = clampf(float(row["hp_m"]) / 1000.0, 1.0, float(f["max_hp"]))
 			(f["actor"] as EncounterActor).vitals.hp = f["hp"]
+		if casts:
+			f["caster"] = caster
+			if row.has("will_m"):
+				caster.will = clampf(float(row["will_m"]) / 1000.0, 0.0, caster.will_max)
+				caster.dry = bool(row.get("dry", false))
+		if row.get("spells") is Dictionary:
+			SpellField.of(lv).adopt(ce, f, row["spells"])
 		ids.append(fid)
 	return ids
+
+
+## How many fights this player has had on the road (cloud SK magic: the first is never against a caster).
+func _fights_before(lv: Node, slot: int) -> int:
+	return WildEncounterLog.of(lv.get(&"session")).entries(slot).filter(func(x: Dictionary) -> bool: return String(x.get("choice", "")) == "fight").size()
 
 
 func _tick_fight(lv: Node, slot: int, e: Dictionary, pos: Vector3) -> void:
@@ -1100,6 +1292,11 @@ func _build_bodies(lv: Node, e: Dictionary) -> void:
 			parts.append([String(r["model"]), Vector3(float(o[0]), float(o[1]), float(o[2])) / 16.0, 0.0])
 		var cp := at - fwd * 2.4 + side * 1.9
 		si.prop(parts, StandIns.low_ground(world, cp), face + 1.15, true)
+	for th: Array in row.get("things", []):
+		si.prop(String(th[0]), StandIns.low_ground(world, at + fwd * float(th[1]) + side * float(th[2])), face + float(th[3]), true)
+	if row.has("watcher"):
+		var wt: Array = row["watcher"]
+		si.beast(String(wt[0]), StandIns.low_ground(world, at - fwd * float(wt[4]) + side * 2.0), face, String(wt[3]), int(wt[1]), float(wt[2]))
 	if row.has("kill"):
 		si.beast(String(row["kill"]), StandIns.low_ground(world, at + fwd * 0.9 + side * 1.6), face + 1.6, "dead")
 
@@ -1126,7 +1323,7 @@ static func travel_encounter(session: Object, slot: int, ent_id: int, tick: int)
 	var read := WildWorldRead.read(session, slot, {"on_road": true, "klass": "arterial"}, {"hour": hour, "now_min": float(tick)},
 		log.traces(slot, int(p.get("trace_window", 8))), d)
 	var seed := _seed(session)
-	var wts := WildEncounterDirector.weights(d, read["facts"], [], log.barred(slot, p))
+	var wts := WildEncounterDirector.weights(d, read["facts"], JourneyWilds.road_hooks(JourneyWilds.rules_of(session), _dark(hour)), log.barred(slot, p))
 	var keys: Array = wts.keys()
 	keys.sort()
 	var arr: Array = []
@@ -1187,7 +1384,13 @@ static func scout_odds(s: Object, slot: int) -> float:
 
 
 static func rate_of(s: Object) -> float:
-	return WildEncounterDirector.clamp_rate(float(_JourneyKnobs.overrides_of(s).get("travel.encounter_rate", 1.0)))
+	var ov: Dictionary = _JourneyKnobs.overrides_of(s)
+	var wild := int(TownWorld.levels(ov)["wild"])                # a wilder world's roads are less quiet (cloud PR)
+	var night := false
+	if wild >= 3 and s != null and s.get(&"chronicle") is Object and s.get(&"chronicle") != null:
+		var h := (int((s.get(&"chronicle") as Object).call(&"get_tick")) % 1440) / 60
+		night = h >= 20 or h < 5
+	return WildEncounterDirector.clamp_rate(float(ov.get("travel.encounter_rate", 1.0)) * (1.0 + 0.2 * float(maxi(0, wild - 1))) * (1.0 + 0.25 * float(wild - 1) if night else 1.0))
 
 
 static func _seed(s: Object) -> int:

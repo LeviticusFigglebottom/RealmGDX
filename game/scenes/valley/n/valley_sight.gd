@@ -12,6 +12,7 @@ extends RefCounted
 ## Pure reads; no RNG; nothing saved.
 
 const CLEAR_M := 8.0            # no tree, thicket or rock reaches within this of a place (the promise tests hold)
+const GRASS_M := 2.2             # ... and the grass stops this near it: no shaven disc (QA AUDIT_8)
 const KEEP_M := 10.0            # keep_clear radius round a place (VoxelOverworld pads trees 3.5 m, undergrowth 1.5 m:
                                 # trunks 13.5 m off, undergrowth 11.5 m, so crowns and stones stay out of CLEAR_M)
 const LANE_HALF_M := 1.5        # a lane's keep-out half width (trees 5 m off its line)
@@ -96,7 +97,8 @@ static func found_now(lv: Node, at: Vector3, reach_m := SIGHT_M) -> bool:
 	var d := Vector2(at.x - p.x, at.z - p.z).length()
 	if d <= AT_M:
 		return true
-	return d <= reach_m and player_sees(lv, at)
+	var we := WeWeatherLife.on(lv)
+	return d <= reach_m * (we.eyes() if we != null else 1.0) and player_sees(lv, at)      # cloud WE: fog and the dark shorten his sight too
 
 
 # ------------------------------------------------------------------ the clearings
@@ -167,7 +169,7 @@ static func road_for(landscape: Object, at: Vector3) -> Array:
 ## spots: [{id, pos, road, seen}]} for every place, nest and ground ValleyPlaces will put on `landscape` for `session`.
 ## `road` is where its way starts (INF: no road within LANE_MAX_M); `seen`: the ground lets the eye there see it.
 static func clearings(landscape: Object, session: ValleySession) -> Dictionary:
-	var out := {"circles": [], "lanes": [], "spots": []}
+	var out := {"circles": [], "lanes": [], "spots": [], "grass_to": {}}      # grass_to: circle -> how near the grass comes (the rest of it is for the trees)
 	if landscape == null:
 		return out
 	var lay := ValleyPlaces.new().layout(landscape, session)
@@ -175,6 +177,10 @@ static func clearings(landscape: Object, session: ValleySession) -> Dictionary:
 	for p: Dictionary in all:
 		var at: Vector3 = p["pos"]
 		(out["circles"] as Array).append(Vector3(at.x, at.z, KEEP_M))
+		out["grass_to"][Vector3(at.x, at.z, KEEP_M)] = GRASS_M
+		if p.has("mid"):                              # a place with a form of its own: the ground it takes, behind where one stands
+			(out["circles"] as Array).append(Vector3((p["mid"] as Vector3).x, (p["mid"] as Vector3).z, float(p["radius"]) + 1.0))
+			out["grass_to"][(out["circles"] as Array).back()] = float(p["radius"]) * 0.7
 		var rf := road_for(landscape, at)
 		var road: Vector2 = rf[0]
 		var spot := {"id": String(p["id"]), "pos": at, "road": Vector2.INF, "seen": bool(rf[2])}
@@ -195,5 +201,6 @@ static func clear_for_places(overworld: Object, landscape: Object, session: Vall
 	var lanes: Variant = overworld.get(&"keep_lanes")
 	if lanes is Array:
 		(lanes as Array).append_array(c["lanes"])
+	overworld.set_meta(&"grass_to", c["grass_to"])
 	overworld.set_meta(&"place_clearings", c["spots"])
 	return c["spots"]

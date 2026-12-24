@@ -227,6 +227,94 @@ func _back_of(bone: StringName, at: Vector2, cols: int, rows: int, from: float) 
 	return -from + float(near) * (0.4 / float(RES)) * k if near < 1 << 30 else 99.0
 
 
+## How far off the drawn body is, seen from `eye` (its place in units from the joint of `on`, looking along its -z), `cols` by
+## `rows` cells of `step`: the nearest of `bones` in each, row by row from the top left; 99 where there is none (GearSeat).
+func depths(bones: Array[StringName], on: StringName, eye: Transform3D, step: float, cols: int, rows: int, deep: float) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(cols * rows)
+	out.fill(99.0)
+	var home := joints[FigureOps.bone_index(on)]
+	for bone in bones:
+		var b := FigureOps.bone_index(bone)
+		var k := scales[b] if b < scales.size() else 1.0
+		var seen: PackedInt32Array = sculptor.call(LOOK, b, Transform3D(eye.basis, eye.origin + home - joints[b]), step, cols, rows, deep / k)
+		for i in seen.size():
+			if seen[i] != 0:
+				out[i] = minf(out[i], float(seen[i] >> 8) * (0.4 / float(RES)) * k)
+	return out
+
+
+## The outside of the body as gear lies on it (GearSeat), from its left, its right and behind: units out from the hips' joint,
+## SEEN_COLS by SEEN_ROWS cells of SEEN_CELL from the top left as one sees it from there; -99 where there is nothing. Taken
+## with the grids at hand, on whatever thread made them, and kept: the grids are let go.
+const SEEN_CELL := 0.25
+const SEEN_COLS := 80
+const SEEN_ROWS := 136
+const SEEN_MID_Y := 2.0
+## Way out -> the bones that move there, each with what is drawn on it.
+const SEEN_OVER := {
+	Vector3.RIGHT: {&"hips": [&"hips", &"skirt"], &"torso": [&"torso"], &"upper_leg_l": [&"upper_leg_l"]},
+	Vector3.LEFT: {&"hips": [&"hips", &"skirt"], &"torso": [&"torso"], &"upper_leg_r": [&"upper_leg_r"]},
+	Vector3.FORWARD: {&"torso": [&"torso", &"cloak_low"], &"hips": [&"hips", &"skirt"], &"upper_leg_l": [&"upper_leg_l"], &"upper_leg_r": [&"upper_leg_r"]},
+}
+var outside := {}                     # way out -> the whole of him at rest
+## Way out -> {bone: its part of that}, for what must lie on him while he moves: a byte a cell, 0 nothing, else (units + 2) * 20.
+var outside_of := {}
+
+
+func look_round() -> void:
+	if not outside.is_empty() or not is_instance_valid(sculptor):
+		return
+	for out: Vector3 in SEEN_OVER:
+		var view := Basis(Vector3.UP.cross(out), Vector3.UP, out)
+		var all := PackedFloat32Array()
+		all.resize(SEEN_COLS * SEEN_ROWS)
+		all.fill(-99.0)
+		var each := {}
+		for moves: StringName in SEEN_OVER[out]:
+			var bones: Array[StringName] = []
+			bones.assign(SEEN_OVER[out][moves])
+			var z := depths(bones, &"hips", Transform3D(view, out * 16.0 + Vector3(0.0, SEEN_MID_Y, 0.0)), SEEN_CELL, SEEN_COLS, SEEN_ROWS, 20.0)
+			var part := PackedByteArray()
+			part.resize(z.size())
+			for i in z.size():
+				if z[i] < 90.0:
+					var far := 16.0 - z[i]
+					all[i] = maxf(all[i], far)
+					part[i] = clampi(roundi((far + 2.0) * 20.0), 1, 255)
+			if out == Vector3.FORWARD and moves == &"torso":
+				_shoulders(part, all)
+			each[moves] = part
+		outside[out] = all
+		outside_of[out] = each
+
+
+## Seen from behind, over and beside his shoulders there is nothing of the trunk, but his arms and his neck are there: what
+## is on his back does not tip in over them. The map goes on there as far out as his shoulder blades are, a little less.
+func _shoulders(part: PackedByteArray, all: PackedFloat32Array) -> void:
+	var arm := joints[FigureOps.bone_index(&"upper_arm_l")] - joints[FigureOps.bone_index(&"hips")]
+	var row := func(y: float) -> int: return clampi(roundi((SEEN_ROWS - 1) * 0.5 - (y - SEEN_MID_Y) / SEEN_CELL), 0, SEEN_ROWS - 1)
+	var sum := 0.0
+	var n := 0
+	for r in range(row.call(arm.y), int(row.call(arm.y - 3.0)) + 1):
+		var most := 0
+		for c in SEEN_COLS:
+			most = maxi(most, part[r * SEEN_COLS + c])
+		if most > 0:
+			sum += most * 0.05 - 2.0
+			n += 1
+	if n == 0:
+		return
+	var wall := sum / n - 1.4
+	var half := int((absf(arm.x) + 2.0) / SEEN_CELL)
+	for r in range(row.call(arm.y + 6.0), int(row.call(arm.y - 2.0)) + 1):
+		for c in range(maxi(SEEN_COLS / 2 - half, 0), mini(SEEN_COLS / 2 + half, SEEN_COLS)):
+			var i: int = r * SEEN_COLS + c
+			if part[i] == 0 or part[i] * 0.05 - 2.0 < wall - 1.5:
+				part[i] = clampi(roundi((wall + 2.0) * 20.0), 1, 255)
+				all[i] = maxf(all[i], wall)
+
+
 ## The skirts as FigureCloth wants them (hips' space, metres): {measures, legs (hip, knee, ankle, right then left, at rest)};
 ## {} for somebody without.
 func cloth() -> Dictionary:

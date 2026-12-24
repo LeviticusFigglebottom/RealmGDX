@@ -662,6 +662,12 @@ func get_pending_toasts(player_slot: int) -> Array:
 	return [] if st.is_empty() else (st["pending_toasts"] as Array).duplicate(true)
 
 
+## The last thing told to `player_slot` ({} none): its journal line itself, to be read and not written.
+func newest(player_slot: int) -> Dictionary:
+	var j: Array = _get_slot_state(player_slot).get("journal", [])
+	return {} if j.is_empty() else j[-1] as Dictionary
+
+
 func get_journal(player_slot: int) -> Array:
 	var st := _get_slot_state(player_slot)
 	return [] if st.is_empty() else (st["journal"] as Array).duplicate(true)

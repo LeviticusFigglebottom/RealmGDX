@@ -38,6 +38,7 @@ acts, the thief's act, the lord's act (rank 3+ in the home realm), the friend's 
  "types": [structure type ids from data/structures that can host it],
  "frontage": true,                        default true: may take a free frontage building (top.frontage_types) when no building of its own type is free; false for kinds that need their own structure (a tower, a wharf)
  "over_cap": false,                       true for a trade kept only in its own house: it does not count against the tier's kinds_max, so it takes no place from a shop
+ "look_role": "merchant",                 how the keeper is dressed where he is drawn (NpcAssembler role; HomeVisits, the trade houses)
  "tier_min": "hamlet|village|town|city|metropolis|capital",
  "rarity": 0.0,                           optional: a seeded share of towns that could have it and do not
  "needs": {"wealth_min": 0, "trades_any": [..], "facts": [..]},   the Chronicle's reasons
@@ -76,6 +77,7 @@ own). Effects are one-key objects:
 | `cure` | remedy id | cure_disease |
 | `heal` | 0..1 | a share of the player's health back |
 | `buff` | {id, label, hours} | a timed state other kinds read (`haggled` cuts prices a tenth) |
+| `bless` | blessing kind | the day's blessing (section 8): one a day at whichever shrine |
 | `friend` | int | the keeper's friendship (clamped) |
 | `fame` | int | the slot's name in this town |
 | `debt` | int | owed to this business: the card offers "Settle what you owe"; no act that gives credit while any is owed (test_town_credit) |
@@ -91,6 +93,13 @@ own). Effects are one-key objects:
 between them, and it lasts until the second. Named by neither: `act_minutes` in town_life.json (10). An act that is a night's sleep has the sleep's
 hours; a part's page (`handler`) moves no time unless its act names `minutes`. The keeper likes an act once a day, however often it is done. Lint: C14, an
 act whose words name a length and whose data do not; C15, a game that can be played all day and pays on average.
+
+**Who comes on market day.** `visitors/<id>.json` has a kind's shape (and `stand`, its props), but no house: it is not in `kinds_order`, no town plans it, and `town_life.json`
+`visitors` says how many stand on Belorgard's square on the seventh day, where, and from when they are spoken of (TownVisitors). Lint: V01 to V03.
+
+**Work one person gives** (SP G136). `themes/<theme>/quests/giver_work.json`: errand rows with a `giver`, asked for, taken and handed in by talk (ValleyTalk), kept by
+`ValleyErrands` as journal entries, never on the notice board. Goals: goods brought to the giver, or word carried (`tell`) to a person by speaking with them. Belorgard has a
+temple but no guild hall and no manor: the guild's work is given by its clerk, the lord's by the knight who rules there, where their day has them.
 
 ## 4. Parts (handlers)
 
@@ -120,7 +129,8 @@ market_day, feast, curfew, bells}`.
 | `arena` | `parts/town_arena.gd` | `kinds/arena.json` (`arena` object) | the day's bill (classes, team fights, beasts, unarmed nights, title nights), odds with a margin, bets, a round-by-round duel, prizes, sponsor, the named champion |
 | `bank` | `parts/town_bank.gd` | `kinds/bank.json`, `kinds/money_changer.json` (`bank` objects) | accounts per town with interest, the guarantee, loans and default, letters of credit, ventures, vault robberies (likelier in unrest and war), marks between towns, the weighing game |
 | `brew` | `parts/town_brew.gd` | `kinds/alchemist.json` (an act's `brew` block) | rent the alchemist's bench and brew through StationCraft (simple mode); the item lands in ItemLedger |
-| `own` | `parts/town_own.gd` | `own.json` | buy or found a business, markup, staff with traits, the rival, the levy, weekly takings, a buyer after a bad run |
+| `blessing` | `parts/town_blessing.gd` | `blessings.json` | what a prayer gives (section 8) |
+| `own` | `parts/town_own.gd` | `own.json` | buy or found a business, markup, staff with traits, the rival, the levy, weekly takings (the first week counts from the day it began), a buyer after a bad run. In Belorgard a founded one stands by the market cross (`found.valley_frontage`, kept free by market day's traders) with the goods of `found.stand`; whoever is hired stands behind it in the kind's hours (`look`). Lint O01, O02 |
 | `rhythm` | `parts/town_rhythm.gd` | `rhythm.json` | market days, rest days, feasts (the culture's calendar), curfew, bells, the watch's shifts; hours overrides; feast and market-stall choices |
 | (sizes) | `town_sizes.gd` | `sizes.json` | a settlement record and its Chronicle row as a town record with facts (water, coast, walls, temple, garrison, war, unrest, prosperity); synthetic towns for tests |
 
@@ -143,3 +153,35 @@ whatever the trade or the rarity draw says (`TownModel.built_for`).
    potter, glassblower, cooper, goldsmith, churchyard, lighthouse.
 
 Towns come from Belorgard and the region's settlement records (`REALM_REGION=1`), nothing else.
+
+## 8. The ordinary homes (P50, `game/world/townlife/home_visits.gd`)
+
+Belorgard's four lived-in cottages and every ordinary house of the country's towns answer the interact key.
+- **Who is in** comes from the residents' day (Belorgard) or the settlement's cast and hours (`SettlementDoors.open_for`).
+  By night, on people asleep, going in is a Trespass, once a night; by day a sleeper lets one in.
+- **What stands inside** in Belorgard follows `towns/homes.json` (wealth, trades, natures; checked against the residents'
+  file) and is grown by CottageInterior; `ValleyWorld.home_inside(site)` gives the door and the pieces. The outside of a
+  house never follows it. The country's houses are shared shapes: of them only their wealth and household are told.
+- **Words** are `towns/home_words.json`. A line about a piece that does not stand in that house fails the journey test.
+Another house: a row in both files, and its people's `home` in `data/ai/belorgard_residents.json`.
+
+**The trade houses (V45)** are rows of `trades` in the same words file and rows with `"trade"` in `homes.json`: shop
+(cottage_flagon), bakery (cottage_sw), chapel (cottage_back_nw), watch house (cottage_back_ne), smithy, stable
+(farmstead_barn). The door goes by the business's hours; while it is open its keeper stands at the room's `keeper` look
+and opens the same card as at the spot outside. The Flagon keeps its own scene.
+
+## 9. What a prayer gives (`blessing`, ledger row A48)
+
+Kneeling at a shrine gives one small blessing by the shrine's kind, with an end that is named, **one a day for each player at whichever shrine**
+(`data/themes/fantasy/towns/blessings.json`). It adds to a number the player already lives by, and to nothing else:
+
+| kind | where | what | for |
+|---|---|---|---|
+| `road` | the wayside shrine, the country's little shrines, pilgrims kneeling by the road | the wind comes back 15 % faster (`stamina_bp`, read by `ValleyNeeds._apply_effects` in every needs mode) | 12 hours |
+| `altar` | a town's temple | the towns' keepers ask 10 % less (`price_bp`, a part's price hook, inside the price band) | 12 hours |
+| `frost`, `dream` | the ice shrine, the spore shrine | wind 10 % for 20 hours, 20 % for 6 | |
+
+It shows on the shrine's card and on every business's card, and as words in the HUD's condition line until its end. A second prayer that day still says its
+words; the blessing is refused, the button says so, and the temple takes no copper. The next day's takes the place of what is left. Saved in `town_life`
+(buff `day_blessing`, part `blessing`). Lint B01-B03. Proof: `test_town_blessing` (pure), `test_town_blessing_live` (one quick save, played without a prayer and with each).
+The temple's other timed words ("A candle burns for you", "Warded") are still words only.

@@ -398,6 +398,8 @@ func evaluate(dt: float) -> Dictionary:
 	_clip_layer(p, dt)
 	if _mclip != &"":
 		_mount_layer(p, dt)
+	if reach_t >= 0.0:
+		_reach_layer(p, dt)
 	if _gesture != &"":
 		_gesture_layer(p, dt)
 	if not dead:
@@ -464,6 +466,68 @@ func evaluate(dt: float) -> Dictionary:
 
 # ---------- 1. base ----------
 
+## Somebody who only stands (the owner, 23 December: stiff): the weight is on one leg, its hip out and up, the shoulders
+## tipped the other way, the head brought level again; every ten seconds or so it goes over to the other leg. One foot is a
+## little before the other and turned out, the elbows are soft. How much of it is the person's own (WalkStyle `sway`), and so
+## is the moment (`stride`, `arm`): two men side by side never shift together. Nothing of it on guard, in a blow, walking.
+const EASE_S := 1.5                 # the weight goes over in this time
+const EASE_HOLD_S := 9.0            # ... and stays about so long
+const EASE_FEET := Vector3(0.45, 1.3, 20.0)
+const FOLD_S := 1.1
+const PALM_IN := 34.0            # degrees
+const FOLDED := {r = {wrist = Vector3(-2.7, 2.2, 1.9), out = Vector3(-0.2, 0.1, 1.0), pole = Vector3(-1.0, -0.3, -1.2)},
+	l = {wrist = Vector3(2.7, 1.9, 2.4), out = Vector3(0.2, 0.1, 1.0), pole = Vector3(1.0, -0.3, -1.2)}}
+var long_skirt := false          # VoxelRig.long_skirt
+var hilt_by_hand := false        # a sword at the left hip: that arm hangs beside it
+var _ease_w := 0.0
+var _folded := 0.0
+static var _folded_pose := {}
+
+
+func _at_ease(p: Dictionary, br: float, dt: float) -> void:
+	_ease_w = (1.0 - gait_w) * (1.0 - sit_w) * (1.0 - air_w) * (1.0 - crouch_w) * (1.0 - ride_w)
+	p[&"lower_arm_r"] = Vector3(-15.0 * _ease_w, 0.0, 0.0)
+	p[&"lower_arm_l"] = Vector3(-12.0 * _ease_w, 0.0, 0.0)
+	var up := _ease_w * (1.0 - ready_w) * (1.0 - block_w) * (1.0 - attack_w)
+	if up < 0.001:
+		return
+	var own := fposmod(float(walk.get("stride", 1.0)) * 37.0 + float(walk.get("arm", 1.0)) * 91.0, 1.0)
+	var hold := EASE_HOLD_S * (0.8 + 0.7 * own)
+	var u := fposmod(t / hold + own * 2.0, 2.0)                  # 0..1 on the left leg, 1..2 on the right
+	var turn := EASE_S / hold
+	var side := (1.0 if u < 1.0 else -1.0) * lerpf(-1.0, 1.0, smoothstep(0.0, turn, fposmod(u, 1.0)))
+	var k := side * up * clampf(float(walk.get("sway", 1.0)), 0.6, 1.4)
+	_add(p, &"hips_offset", Vector3(0.62 * k, 0.0, 0.0) * S)
+	_add(p, &"hips", Vector3(0.0, -3.0 * k, 3.6 * k))
+	_add(p, &"torso", Vector3(1.0 * up, 2.0 * k, -5.6 * k))
+	_add(p, &"head", Vector3(0.0, 1.5 * k, 2.6 * k))
+	# (the arms hang from tipped shoulders: they stay plumb)
+	_add(p, &"upper_arm_r", Vector3(5.0 * up, 0.0, 2.0 * k - 1.0 * up))
+	_add(p, &"upper_arm_l", Vector3(4.0 * up, 0.0, 2.0 * k + 1.0 * up))
+	_add(p, &"shoulder_r", Vector3(0.0, -0.10 + 0.03 * br, 0.0) * up)
+	_add(p, &"shoulder_l", Vector3(0.0, -0.10 + 0.03 * br, 0.0) * up)
+	_add(p, &"feet", EASE_FEET * up)
+	if not long_skirt:
+		return
+	# The leg that carries is not seen under a long skirt, and all that was left of the pose stood like a doll with its arms
+	# held off (the lead, 23 December): there the trunk carries more of it, and the hands mostly lie one over the other
+	# before the belt (one alone, where a hilt is in the other's way).
+	_add(p, &"hips", Vector3(0.0, -3.0 * k, 1.4 * k))
+	_add(p, &"torso", Vector3(1.0 * up, 4.0 * k, -2.6 * k))
+	_add(p, &"head", Vector3(3.0 * up, -3.0 * k, 2.2 * k))
+	var folds := (stowed or weapon_stance == &"") and fposmod(floorf(t / hold) + floorf(own * 7.0), 3.0) < 2.0
+	_folded = move_toward(_folded, 1.0 if folds else 0.0, dt / FOLD_S)
+	var lie := smoothstep(0.0, 1.0, _folded) * up
+	if lie > 0.001:
+		if _folded_pose.is_empty():
+			_folded_pose = RigPoseKit.pose(FOLDED)
+			for sd: float in [-1.0, 1.0]:                # they hang from the wrist, palms to the belt
+				var hand := &"hand_r" if sd < 0.0 else &"hand_l"
+				_folded_pose[hand] = (_folded_pose[hand] as Vector3) + Vector3(0.0, 0.0, -PALM_IN)
+		for b: StringName in ARMS:
+			if _folded_pose.has(b) and not (hilt_by_hand and String(b).ends_with("_l")):
+				p[b] = _lerp_near(p.get(b, Vector3.ZERO), _folded_pose[b], lie)
+
 func _base(dt: float) -> Dictionary:
 	var g := style
 	var k := 1.0 - exp(-10.0 * dt)
@@ -529,6 +593,7 @@ func _base(dt: float) -> Dictionary:
 	p[&"upper_arm_r"] = Vector3(0.0, 0.0, -2.0 - br * 0.6 - weight_shift * 0.6)
 	p[&"upper_arm_l"] = Vector3(0.0, 0.0, 2.0 + br * 0.6 - weight_shift * 0.6)
 	p[&"hips_offset"] = Vector3(weight_shift * 0.16 * S, br * 0.12 * S, 0.0)
+	_at_ease(p, br, dt)
 	# Gait (additive on top of standing / crouching).
 	var w := gait_w
 	var s := sin(phase)
@@ -665,6 +730,9 @@ func _stance_spec(ws: StringName) -> Dictionary:
 		var low := RigStances.stance_spec(ws, &"rest_low")
 		if not low.is_empty():
 			rest = RigPoseKit.mix(rest, low, low_w)
+	if family == &"" and rest.has("r"):          # nothing in it
+		rest = rest.duplicate()
+		rest["r"] = RigStances.hanging_r()
 	var sp := RigPoseKit.mix(rest, RigStances.stance_spec(ws, &"ready"), ready_w)
 	if ws == &"bow_draw":
 		sp = _bow_spec(sp)
@@ -748,7 +816,10 @@ func _stance(p: Dictionary, dt: float) -> void:
 		_stance_key = key
 		_stance_solved = RigPoseKit.pose(spec)
 	var wsp := _stance_solved
-	var free_w := 1.0 - sit_w
+	# Put away, his hands hold nothing: the arms hang and swing as anybody's (RigActor._put_away).
+	var full := 0.0 if stowed and not attacking and not blocking else 1.0
+	_full_w = move_toward(_full_w, full, dt / FILL_S) if dt > 0.0 and not attacking and not blocking else full
+	var free_w := (1.0 - sit_w) * smoothstep(0.0, 1.0, _full_w)
 	if ws == &"fists":
 		free_w *= maxf(ready_w, maxf(block_w, attack_w))      # out of a fight empty hands hang and swing as anybody's do
 	var body_w := free_w * (0.0 if keyed else 1.0 - _soft_attack_w)   # a swing clip brings its own torso and head turn
@@ -775,7 +846,7 @@ func _stance(p: Dictionary, dt: float) -> void:
 	var slide := (spec.get("gear_ik", Vector3.ZERO) as Vector3).z * free_w * (1.0 - attack_w)
 	# The off hand is on a two-handed haft as far as the stance says (a carry out of the fight may leave it free:
 	# the greatsword on the shoulder, the spear upright); a stance that does not say holds it.
-	var two := clampf((spec.get("gear_ik", Vector3.ZERO) as Vector3).x, 0.0, 1.0)
+	var two := clampf((spec.get("gear_ik", Vector3.ZERO) as Vector3).x, 0.0, 1.0) * (0.0 if stowed else 1.0)
 	if fsm != null and fsm.is_attack():
 		two = 1.0
 	p[&"gear_ik"] = Vector3(two if (ws in TWO_HAND_STANCES and not (fsm != null and fsm.is_down())) else 0.0,
@@ -1507,7 +1578,7 @@ func _ride_pose(dt: float) -> Dictionary:
 	# trot keeps them still (a steady contact as the rider rises); the forward seat carries them up her neck.
 	var nod := cos(ph * 2.0) * 0.5 * ww + cos(ph) * 1.0 * wc + cos(ph) * 1.4 * wg
 	var hand := Vector3(0.0, -1.4 * post - 0.6 * wg, nod + 1.0 * wg - 0.9 * post)
-	var ws := get_effective_weapon_stance()
+	var ws := get_effective_weapon_stance() if not stowed else &""
 	var rk := &"staff_r" if ws == &"staff_channel" else &"haft_r" if ws in [&"polearm", &"heavy_2h"] else &"blade_r" if ws == &"blade_2h" else (&"blade_r" if ws in [&"blade_1h", &"shield_guard", &"dagger"] else &"r")
 	var rr: Dictionary = (RigStances.RIDE[rk] as Dictionary).duplicate()
 	var rl: Dictionary = (RigStances.RIDE[&"bow_l"] if ws == &"bow_draw" else RigStances.RIDE[&"l"]).duplicate()
@@ -1662,10 +1733,12 @@ func _ride_shot() -> Dictionary:
 ## Getting on (`mount`) or off (`dismount`): `from` is where the hips were (mount: standing beside her) or will
 ## be measured from (dismount: in the saddle), rig-local metres from their rest place. The hips travel from
 ## there to rest on an arc while the limbs play the style's clip; from her right side the clip is mirrored.
-func begin_mount(kind: StringName, from: Vector3, turn := 0.0) -> void:
+## `armed`: what is in the hand is put away first, standing beside her (REACH_S). `turn`: how far he stood turned from her.
+func begin_mount(kind: StringName, from: Vector3, armed := false, turn := 0.0) -> void:
 	_mclip_turn = turn
 	_mclip = kind
-	_mclip_t = 0.0
+	_mclip_t = -REACH_S * 0.8 if armed else 0.0
+	_mclip_waits = armed
 	_mclip_from = from
 	# Authored from her left: mounting, the saddle is to the rider's right (he stood at +x); dismounting he
 	# lands at her left, so the saddle he left is at -x from where he stands.
@@ -1677,6 +1750,31 @@ func begin_mount(kind: StringName, from: Vector3, turn := 0.0) -> void:
 		sit_w = 0.0
 		ride_w = 0.0
 	event.emit(&"mount_start" if kind == &"mount" else &"dismount_start", {from = from})
+
+
+## The hand goes for the weapon at the belt, or over the right shoulder, and comes back (RigActor._put_away): `reach_t`
+## seconds into it, below 0 when it is not. Half way the weapon changes places.
+const REACH_S := 0.42
+var reach_t := -1.0
+var reach_back := false
+var stowed := false                # nothing in the hands: they have the reins, or swing empty
+const FILL_S := 0.22                # from empty hands to the carry, and back
+var _full_w := 1.0
+var _mclip_waits := false
+
+
+func _reach_layer(p: Dictionary, dt: float) -> void:
+	reach_t += dt
+	var w := smoothstep(0.0, 0.42, reach_t / REACH_S) * (1.0 - smoothstep(0.58, 1.0, reach_t / REACH_S))
+	var arm := RigPoseKit.pose({r = RigStances.REACH_BACK if reach_back else RigStances.REACH_BELT})
+	var ap := {}
+	for b in arm:
+		if b in ARMS:
+			ap[b] = arm[b]
+	_blend_into(p, ap, w, false)
+	_add(p, &"torso", Vector3(0.0, (-8.0 if reach_back else 10.0) * w, 0.0))
+	if reach_t >= REACH_S:
+		reach_t = -1.0
 
 
 func mount_active() -> bool:
@@ -1737,7 +1835,7 @@ func _mount_layer(p: Dictionary, dt: float) -> void:
 		kp = _mirror(kp)
 	# The limbs: the clip over everything (its first key fades in from what the body was doing, its last hands over
 	# to the seat or to standing, which the layers beneath already hold).
-	var w := smoothstep(0.0, 0.08, _mclip_t) * (1.0 - smoothstep(length - 0.12, length, _mclip_t))
+	var w := (1.0 if _mclip_waits else smoothstep(0.0, 0.08, _mclip_t)) * (1.0 - smoothstep(length - 0.12, length, _mclip_t))
 	var base_hips := VoxelRig.real_hips(p.get(&"hips_offset", Vector3.ZERO), leg_k, hips_rest)
 	_blend_into(p, kp, w, false)
 	if _mclip_turn != 0.0:

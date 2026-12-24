@@ -40,12 +40,16 @@
 #                                       money words, twin/misspelt names, (s) plurals and [E] keys, one-line pools)
 #                                       in walked-world text must not rise above tools/voice_lint/baseline.json
 #  (21) op_lint tests + check           script operators whose first run races between worker threads (engine a661dfdbc)
+#       music_synth tests              the score: tuning, rules of composition, bar lines and loudness of every piece (docs/MUSIC.md)
 #  (21) audio_bus_lint tests + check   the mixer's buses are made in one place, never without the audio lock
 #  (21) copy_write_lint tests + check   no write through a cast to a packed array: it fills a copy
 #  (21) datalint tests + data check     cross-area rules over data/ (S003/S004 keys come from data/packs/registries.json)
 #  (22) mod_lint tests + example packs  pack resolver twin, hostile fixtures; example_pack and heathland_kit lint clean (--strict)
 #                                       and the Python/GDScript parity fixture is current
 #  (23) world_vitality tests            the Rise and fall table's per-realm rise measure (planted histories)
+#  (23) spec_ledger tests + check       the owner's demands with their state (cloud SP): row shape, sources, evidence of "met"
+#  (23) gauges: fun, the counting      a journal written by hand with known counts, and three faults planted in it (cloud SP)
+#  (23) gauge depth, planted faults     tools/gauges/depth.py --self-test --no-godot: counting, faults, halves, role anchors
 #  (24) town_life tests + check         the business catalogue (docs/cloud/ct/TOWN_LIFE.md): rules C01-C12,
 #                                       planted faults, and the lane's coverage floor (--min-kinds)
 #  (24) dungeon_blueprints tests + lint room blueprints B01-B10 (planted faults; docs/cloud/s/BLUEPRINTS.md) and the
@@ -292,10 +296,14 @@ gate "world_grammar check"                                        $PY -I -B tool
 gate "combat_profiles tests"                                      pytest_suite tools/combat_profiles/tests
 gate "combat_profiles check"                                      $PY -I -B tools/combat_profiles/profiles.py check
 gate "world_vitality rise measure tests (Rise and fall, per realm)" pytest_suite tools/world_vitality/tests
+gate "gauge depth, planted faults that need no Godot"               $PY -I -B tools/gauges/depth.py --self-test --no-godot
+gate "spec_ledger planted faults"                                  $PY -I -B tools/spec_ledger/ledger.py --self-test
+gate "spec_ledger rows (states, sources, a play behind every met)"  $PY -I -B tools/spec_ledger/ledger.py --check
+gate "gauge fun: known counts, three planted faults (cloud SP)"     $PY -I -B tools/gauges/fun.py --self-test-count
 gate "signal_fit tests"                                           pytest_suite tools/signal_fit/tests
 gate "signal_fit check (handlers fit their signals)"              $PY -I -B tools/signal_fit/signal_fit.py
 gate "town_life tests (planted faults C01-C13, M01-M10)"                    pytest_suite tools/town_life/tests
-gate "town_life --check (rules C01-C13, M01-M10, coverage floor)"            $PY -I -B tools/town_life/town_lint.py --check --min-kinds 30
+gate "town_life --check (rules C01-C13, M01-M10, O01-O02, coverage floor)"            $PY -I -B tools/town_life/town_lint.py --check --min-kinds 30
 gate "dungeon_blueprints tests (planted faults B01-B10)"           pytest_suite tools/dungeon_blueprints/tests
 gate "dungeon_blueprints lint (programmes and room blueprints)"    $PY -I -B tools/dungeon_blueprints/blueprint_lint.py --root "$ROOT" --report "$OUT/dungeon_blueprints.md"
 gate "dungeon_loot tests (planted faults L01-L09)"                pytest_suite tools/dungeon_loot/tests
@@ -331,8 +339,12 @@ gate "voice_lint self test (a planted fault per rule V01-V07)"    $PY -I -B tool
 gate "voice_lint check (VOICE.md 7: no new findings per file)"    $PY -I -B tools/voice_lint/voice_lint.py check
 gate "op_lint tests"                                              pytest_suite tools/op_lint/tests
 gate "op_lint check (no open operators in worker code)"           $PY -I -B tools/op_lint/op_lint.py
+gate "audio_synth kit tests"                                        pytest_suite tools/audio_synth/tests
+gate "level_audit (made sounds held to data/audio/mix.json)"          $PY -B tools/audio_synth/level_audit.py
+gate "music_synth tests (instruments, composition, files)"          pytest_suite tools/music_synth/tests
 gate "audio_bus_lint tests"                                         pytest_suite tools/audio_bus_lint/tests
 gate "audio_bus_lint check (buses only under the audio lock)"       $PY -I -B tools/audio_bus_lint/audio_bus_lint.py
+gate "road_gauge tests"                                           pytest_suite tools/roadside/tests
 gate "copy_write_lint tests"                                      pytest_suite tools/copy_write_lint/tests
 gate "copy_write_lint check (no write lost in a cast)"            $PY -I -B tools/copy_write_lint/copy_write_lint.py
 gate "datalint tests"                                             pytest_suite tools/datalint/tests

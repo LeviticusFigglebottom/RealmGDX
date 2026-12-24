@@ -97,6 +97,7 @@
    "prompt": "Kneel at the little shrine",
    "line": "A stone niche at a glade's edge, a figure worn faceless, a stub of candle in a cup.",
    "ritual": "Leave an offering and light the candle",
+   "blessing": "road",
    "boon": "wayfarers_grace",
    "lore": "story",
    "occupants": {
@@ -244,7 +245,7 @@
       "boon_days": 1,
       "once_per_day": true
      },
-     "result": "The stone hums under your palm. {boon_text}"
+     "result": "The stone hums under your palm. When it stops you know which way every road runs. {boon_note}"
     },
     {
      "id": "walk",
@@ -312,7 +313,7 @@
       "boon_days": 1,
       "once_per_day": true
      },
-     "result": "Your stone sits well. {boon_text}"
+     "result": "Your stone sits well. Whoever comes after you in the snow will count one more. {boon_note}"
     },
     {
      "id": "leave",

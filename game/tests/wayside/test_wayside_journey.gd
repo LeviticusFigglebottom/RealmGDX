@@ -5,7 +5,7 @@ extends SceneTree
 ## prompt, press interact, ask them, rest (an hour passes on the sky, hurts mend; a second rest the same day is
 ## refused); a hanging at the crossroads (the Chronicle's condemned) is announced, watched, told to the "rumours"
 ## provider and goes into the rumour list; war empties the road (people gone, burned camps and abandoned fields there
-## to look at); animals cross the road ahead of the player, are watched ("[E] Watch the deer") and flee from him; the
+## to look at); animals cross the road ahead of the player, are watched ("[@interact] Watch the deer") and flee from him; the
 ## slot's wayside log survives a save and a load. World facts (war, a condemned outlaw, the season) are pinned through
 ## the valley's `wayside_facts` meta, as the dev overlay does; everything else is the live world.
 ## Planted faults: a forged target id and a choice the card does not hold are refused; a corrupt saved section is refused.
@@ -156,6 +156,8 @@ func _talk_and_rest(v: LivingValley, ws: WaysideLife, rum: FakeRumours) -> void:
 		sc = _scene_of_kind(v, ws, kinds)
 		if sc.is_empty():
 			return
+	for _f in 6:                                      # a tenth of a second: who walks past is not asked at every step any more, who stands is (RoadQuiet, lane Y, G137)
+		await process_frame
 	var spec: Dictionary = (WaysideModel.doc()["kinds"] as Dictionary)[String(sc["kind"])]
 	_gate("WJ4", LJ.prompt(v) == String(spec["prompt"]), "the HUD prompt names them", "%s / %s" % [LJ.prompt(v), String(spec["prompt"])])
 	await LJ.press(self, v, &"interact")

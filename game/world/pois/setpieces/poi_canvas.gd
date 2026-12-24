@@ -323,12 +323,18 @@ func light(p: Vector3, col: Color, energy := 1.4, rng := 7.0) -> void:
 	lights.append({"pos": p, "color": col, "energy": energy, "range": rng})
 
 
+## A light in the colour of a role that glows (lamp, ember, glow, crystal): the land's own palette says which, no colour in code.
+func lamp_light(role: String, p: Vector3, energy := 1.4, rng := 7.0) -> void:
+	light(p, pal.color_of(ids(role)[0]).lightened(0.25), energy, rng)
+
+
 func flame(p: Vector3, size_v: float) -> void:
 	flames.append({"pos": p, "size": size_v})
 
 
-func hook(kind: String, p: Vector3) -> void:
-	hooks.append({"kind": kind, "pos": p})
+## `yaw`: which way somebody at it looks (0 = +Z, the front), radians.
+func hook(kind: String, p: Vector3, yaw := 0.0) -> void:
+	hooks.append({"kind": kind, "pos": p, "yaw": yaw})
 
 
 # ------------------------------------------------------------------ passes
@@ -474,8 +480,9 @@ func footing() -> void:
 
 
 ## Keeps only what is joined (6-neighbour) to the ground layer or the canvas floor: no voxel floats. Returns how
-## many were dropped. Cost follows the solid voxels, not the canvas.
-func sweep_floaters() -> int:
+## many were dropped. Cost follows the solid voxels, not the canvas. `land`: the ground's own first free layer a column,
+## where it is not flat (PoiBody): what stands on it there is on the ground too.
+func sweep_floaters(land := PackedInt32Array()) -> int:
 	var data := vol.get_data()
 	var n := data.size()
 	var lay := sx * sz
@@ -495,6 +502,13 @@ func sweep_floaters() -> int:
 					kept[at] = data[at]
 					q[tail] = at
 					tail += 1
+	if land.size() == lay:
+		for col in lay:
+			var at2 := land[col] * lay + col
+			if land[col] > 1 and at2 < n and data[at2] != 0 and kept[at2] == 0:
+				kept[at2] = data[at2]
+				q[tail] = at2
+				tail += 1
 	var head := 0
 	while head < tail:
 		var c := q[head]

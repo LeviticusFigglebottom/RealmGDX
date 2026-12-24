@@ -71,20 +71,34 @@ static func cue_now(actor: RigActor) -> bool:
 ## A foe that knows of him within FOE_M: a valid lock-on candidate whose row does not say it is unaware
 ## (`aware` false, or a resting state).
 static func foe_near(actor: RigActor, lock: LockOnTargeter, tree: SceneTree) -> bool:
+	return not foes_near(actor, lock, tree, FOE_M).is_empty()
+
+
+## The lock-on rows of all such foes within `within` metres of him.
+static func foes_near(actor: RigActor, lock: LockOnTargeter, tree: SceneTree, within: float) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
 	if actor == null or lock == null or tree == null:
-		return false
+		return out
 	var at := actor.global_position
 	for row: Dictionary in lock.candidates(tree):
 		if not bool(row.get("valid", true)):
 			continue
-		if (row.get("point", at + Vector3(1e6, 0, 0)) as Vector3).distance_to(at) > FOE_M:
+		if (row.get("point", at + Vector3(1e6, 0, 0)) as Vector3).distance_to(at) > within:
 			continue
-		if row.has("aware") and not bool(row.aware):
-			continue
-		if String(row.get("state", "")) in ["idle", "asleep", "sleeping", "patrol", "dead", "yielded"]:
-			continue
+		if knows_of_him(row):
+			out.append(row)
+	return out
+
+
+## `aggro` is what the encounters and the bestiaries themselves fight by: a foe who has it counts whatever his state says (one
+## between two blows, or who stands and waits his turn, may say "idle"). Without it the state decides.
+static func knows_of_him(row: Dictionary) -> bool:
+	var state := String(row.get("state", ""))
+	if state in ["dead", "defeated", "yielded"]:
+		return false
+	if bool(row.get("aggro", false)):
 		return true
-	return false
+	return bool(row.get("aware", true)) and not state in ["idle", "asleep", "sleeping", "patrol"]
 
 
 ## True when an upright-carried polearm would meet something overhead: a ray up from his head to the haft's top.

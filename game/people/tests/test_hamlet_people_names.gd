@@ -9,6 +9,8 @@ extends SceneTree
 ##   N5  a household of each of the ten peoples has its names in that people's form, children after their father
 ##       (PeopleNames.christen); the check bites: "given family" is not that form
 ##   N6  a journey begun before the forms keeps its people's names (PeopleNames.own_forms)
+##   N7  the mark that keeps a particle small ("~ter") is never in a name, and the particle stays small;
+##       all eleven peoples, every rule a name is built from; a name kept by an older save is read clean
 ##   godot --headless --path game --script res://people/tests/test_hamlet_people_names.gd
 
 var _fails := 0
@@ -90,5 +92,40 @@ func _initialize() -> void:
 	PeopleNames.own_forms = true
 	PeopleNames.christen([one], [{"id": "h", "family": "Ketvar"}], "fjordfolk", 5, func(n: int) -> int: return n)
 	_ok(one["name"] != "Leif Ketvar", "N6 and a new one's do not: %s" % one["name"])
+	var marked := 0
+	var small := 0
+	for e in 60:
+		var n := HamletPeople.generate("fenfolk", "family", 3, e)
+		marked += int(n.contains("~"))
+		small += int(n.contains("van ") or n.contains("ter "))
+	_ok(marked == 0, "N7 fenfolk.family: %d of 60 show the ~ mark" % marked)
+	_ok(small > 0, "N7 no fenfolk family with a particle in 60: the check above saw nothing")
+	var rules_seen := 0
+	var with_mark := 0
+	var bad_names: Array = []
+	var peoples := 0
+	for f: String in DirAccess.get_files_at(HamletPeople.D.root().path_join(DataPacks.theme_rel("cultures"))):
+		if not f.ends_with(".json") or f.begins_with("_"):
+			continue
+		peoples += 1
+		var cul := f.get_basename()
+		var rules: Dictionary = HamletPeople._rules(cul).get("rules", {})
+		for rule: String in rules:
+			rules_seen += 1
+			with_mark += int(JSON.stringify(rules[rule]).contains("~"))
+			for e in 6:
+				var n := HamletPeople.generate(cul, rule, 5, e) + "|" + SettlementPeople._name(cul, rule, 5, e)
+				if n.contains("~"):
+					bad_names.append("%s.%s %s" % [cul, rule, n])
+	_ok(peoples == 11 and with_mark >= 40, "N7 %d peoples, %d of %d rules carry the mark: nothing to see" % [peoples, with_mark, rules_seen])
+	_ok(bad_names.is_empty(), "N7 %d names show the mark: %s" % [bad_names.size(), ", ".join(PackedStringArray(bad_names.slice(0, 5)))])
+	_ok(HamletPeople.plain_name("Klaamer ~ter Zwanmere") == "Klaamer ter Zwanmere" and HamletPeople.plain_name("~The Vale ~Of Dun") == "the Vale of Dun"
+		and HamletPeople.plain_name("Ann~a ~") == "Ann~a ~", "N7 a kept name is read clean, somebody's own sign stays")
+	var ps := PersonStore.new()
+	var pid: int = ps.add_person({"name": "Klaamer ~ter Zwanmere", "first": "Klaamer"})
+	var ps2 := PersonStore.new()
+	ps2.load_snapshot(ps.snapshot())
+	_ok(ps.display_name(pid).contains("~") and ps2.display_name(pid) == "Klaamer ter Zwanmere", "N7 out of an older save: '%s'" % ps2.display_name(pid))
+	print("peoples %d, rules %d, with the mark %d" % [peoples, rules_seen, with_mark])
 	print("test_hamlet_people_names: %d/%d" % [_checks - _fails, _checks])
 	quit(1 if _fails > 0 else 0)

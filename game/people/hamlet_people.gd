@@ -156,6 +156,24 @@ static func generate(culture: String, rule: String, seed: int, entity: int) -> S
 			ok = ok and not is_instance_valid(re.search(out.to_lower()))
 		if ok:
 			break
+	return plain_name(out)
+
+
+## The rules' "~" before a word that stays small ("~ter", "~the"; docs/CULTURES.md, Finishing), taken out and its word kept
+## small. Also for names kept by a save from before the mark was taken out. Any other "~" is somebody's own and stays.
+static func plain_name(name: String) -> String:
+	if not name.contains("~"):
+		return name
+	var out := ""
+	var small := false
+	for i in name.length():
+		var c := name[i]
+		var next := name.substr(i + 1, 1)
+		if c == "~" and (i == 0 or [" ", "-", "_"].has(name[i - 1])) and next.to_lower() != next.to_upper():
+			small = true
+			continue
+		out += c.to_lower() if small else c
+		small = false
 	return out
 
 

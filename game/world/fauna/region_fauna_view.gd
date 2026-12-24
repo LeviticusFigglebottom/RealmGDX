@@ -59,6 +59,11 @@ var _batch_ms := 0.0
 var _warm := -1
 var _models_ready := false
 var _weather_wait := 0.0
+var _scent: Array[float] = []           # per viewer: how well a beast finds him in this weather (cloud WE)
+## Cloud WE, a sign to read: with rain or worse on its way (weather_fn "foul_ahead") the flocks come down and fly low.
+const LOW_M := 7.0
+var _fly_low := false
+var _low := 0.0
 var _scan_at: Array[Vector3] = []      # where the viewers stood when the grid was last walked; empty = walk it
 var _near: Array = []                  # the groups within reach of a viewer, with LIST_MARGIN_M to spare (_near_groups)
 var _near_at: Array[Vector3] = []      # where the viewers stood then; empty = make it anew
@@ -158,13 +163,16 @@ func tick(dt: float, viewers: Array) -> void:
 	now_t += dt
 	var pts: Array[Vector3] = []
 	var gaits: Array[String] = []
+	_scent.clear()
 	for v: Variant in viewers:
 		if v is Vector3:
 			pts.append(v as Vector3)
 			gaits.append("run")
+			_scent.append(1.0)
 		elif v is Dictionary:
 			pts.append((v as Dictionary)["pos"] as Vector3)
 			gaits.append(String((v as Dictionary).get("gait", "run")))
+			_scent.append(float((v as Dictionary).get("scent", 1.0)))
 	if hour_fn.is_valid():
 		phase = fauna.phase_at(float(hour_fn.call()))
 	_weather_wait -= dt
@@ -174,6 +182,8 @@ func tick(dt: float, viewers: Array) -> void:
 		if w is Dictionary:
 			weather = String((w as Dictionary).get("state", weather))
 			wind = (w as Dictionary).get("wind", wind) as Vector2
+			_fly_low = bool((w as Dictionary).get("foul_ahead", false))
+	_low = move_toward(_low, 1.0 if _fly_low else 0.0, dt / 20.0)
 	_stream(pts)
 	var t1 := Time.get_ticks_usec()
 	var picked := _pick(pts, dt)
@@ -387,7 +397,7 @@ func _behave(picked: Array, pts: Array[Vector3], gaits: Array[String], dt: float
 		for i in pts.size():
 			var q := Vector2(pts[i].x, pts[i].z)
 			var d := q.distance_to(c)
-			var r := float(kd.get("flee_m", 16.0)) * float(gf.get(gaits[i], 1.0))
+			var r := float(kd.get("flee_m", 16.0)) * float(gf.get(gaits[i], 1.0)) * _scent[i]
 			if d - r < near - radius:
 				near = d
 				radius = r
@@ -605,7 +615,7 @@ func _draw_flock(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array,
 		var gy := sky[0]
 		if cross:
 			gy = sky[clampi(int(((p - c).dot(d) + reach * 0.5) / RegionFauna.FLOOR_STEP_M + 0.5), 0, sky.size() - 1)]
-		var y := gy + float(m["alt"]) + sin(now_t * 0.5 + float(m["ph"]) * TAU) * 1.2
+		var y := gy + lerpf(float(m["alt"]), minf(float(m["alt"]), LOW_M + 2.0 * float(m["ph"])), _low) + sin(now_t * 0.5 + float(m["ph"]) * TAU) * 1.2
 		var play: CreatureCrowd.Play = plays[i]
 		cr.advance(play, clip, dt, 0.0, 0.3)
 		var s := float(m["s"])

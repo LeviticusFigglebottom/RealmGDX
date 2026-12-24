@@ -13,15 +13,16 @@
   },
   "doc": "The walked valley's countryside (valley_landscape_builder.gd, 512 m square round Belorgard). Spacing: a POI's min_spacing_km scales to valley metres by km_to_valley_m and never falls under min_spacing_m. Anchors put a place where the valley already has its landmark (no marker prop is built there).",
   "reach_doc": "How far from a place's own point its prompt is offered (metres, flat): a place is an area, not a post. By the place's POI id, else its template, else default. Nests and grounds carry their own reach_m in wild_nests.json.",
-  "reach_m": {"default": 6.0, "running": 3.0, "templates": {"shrine": 8.0, "camp": 10.0, "battle": 9.0, "wonder": 8.0, "ruin": 7.0, "haunt": 6.0, "grave": 6.0, "spring": 6.0, "entrance": 6.0}, "places": {"standing_stones": 13.0, "waterfall_grotto": 9.0}},
+  "reach_m": {"default": 6.0, "running": 3.0, "templates": {"scenic": 9.0, "shrine": 8.0, "camp": 10.0, "battle": 9.0, "wonder": 8.0, "ruin": 7.0, "haunt": 6.0, "grave": 6.0, "spring": 6.0, "entrance": 6.0}, "places": {"standing_stones": 13.0, "waterfall_grotto": 9.0}},
   "vantages_doc": "High places with no place of their own: E there marks every place, nest and ground within reveal_m that the player has not found (map pin, journal, found), once a day. bias_deg < 0 lets a person standing there (the bandit chief at his lookout) take the key first.",
   "vantages": [
    {"id": "switchback_lookout", "xz": [-66.0, 151.0], "reach_m": 9.0, "bias_deg": -15.0, "title": "the lookout on the switchback", "prompt": "Look out over the valley", "reveal_m": 230.0}
   ],
   "sight_doc": "No place is found while out of sight (WildSight): within sight_m, inside the cone the player faces (cone_deg either side), and with a clear line from the eye (eye_h above the feet) to one of the post's heights (post_h) over the ground and through walls (up to `trunks` things no more than 2 x thin_m across are looked past: trees are thin); within near_m it is found whatever the way you face.",
   "sight": {"sight_m": 16.0, "near_m": 3.0, "cone_deg": 75.0, "eye_h": 1.6, "step_m": 1.5, "clear_m": 0.25, "thin_m": 1.25, "trunks": 3, "post_h": [0.8, 1.6, 2.6]},
-  "max_places": 14,
+  "max_places": 16,
   "max_chronicle_places": 4,
+  "max_own_places": 2,
   "km_to_valley_m": 22.0,
   "min_spacing_m": 36.0,
   "town_clear_m": 72.0,
@@ -242,7 +243,7 @@
   "vantage_none": "From up here you see the roads, the smoke of the town, the dark of the woods, and nothing you have not found already.",
   "vantage_once": "You have looked out from here today.",
   "boon_reveal": "From what you learnt you mark {list} on your map.",
-  "does": {"reveal": "you know where to look: places near are on your map", "ward": "trouble on the road is less likely to find you", "luck": "hunting and fighting beasts go better", "omen": "trouble on the road is more likely to find you", "": ""},
+  "does": {"reveal": "you know where to look: places near are on your map", "ward": "trouble on the road is less likely to find you", "luck": "hunting and fighting beasts go better", "wind": "your breath comes back faster today, and your horse's", "warmth": "the cold and the wet bite less today", "price": "keepers ask you a little less today", "omen": "trouble on the road is more likely to find you", "": ""},
   "nobody": "nobody",
   "leave_title": "On your way"
  },
@@ -283,7 +284,7 @@
  "boons": {
   "wayfarers_grace": {
    "name": "Wayfarer's grace",
-   "does": "ward",
+   "does": "wind",
    "text": "The road feels shorter today."
   },
   "stone_calm": {
@@ -303,27 +304,27 @@
   },
   "small_wish": {
    "name": "A small wish",
-   "does": "luck",
+   "does": "price",
    "text": "The copper sinks out of sight. You feel lighter for it."
   },
   "clear_head": {
    "name": "Clear head",
-   "does": "luck",
+   "does": "wind",
    "text": "The cold water clears your head like a slap."
   },
   "warm_bones": {
    "name": "Warm bones",
-   "does": "ward",
+   "does": "warmth",
    "text": "You will not feel the cold today."
   },
   "frost_ward": {
    "name": "Frost ward",
-   "does": "ward",
+   "does": "warmth",
    "text": "The saint's calm is a coat against the cold."
   },
   "far_dream": {
    "name": "Far dream",
-   "does": "luck",
+   "does": "reveal",
    "text": "For a breath you see a far town burning, or feasting; then it is gone."
   },
   "mirage_sight": {
@@ -333,7 +334,7 @@
   },
   "downs_claim": {
    "name": "The downs' favour",
-   "does": "luck",
+   "does": "price",
    "text": "The figure is a little whiter for you. The shepherds will hear of it."
   },
   "far_sight": {
@@ -343,7 +344,7 @@
   },
   "fair_meeting": {
    "name": "Fair meeting",
-   "does": "luck",
+   "does": "price",
    "text": "The name echoes back, softer."
   },
   "careful_step": {
@@ -363,12 +364,12 @@
   },
   "storm_sense": {
    "name": "Storm sense",
-   "does": "luck",
+   "does": "wind",
    "text": "You feel the weather in your teeth now."
   },
   "light_feet": {
    "name": "Light feet",
-   "does": "luck",
+   "does": "wind",
    "text": "Your feet feel lighter for the rest of the day."
   },
   "patience": {
@@ -393,7 +394,7 @@
   },
   "true_answer": {
    "name": "A true answer",
-   "does": "luck",
+   "does": "reveal",
    "text": "The answer is not what you asked, but you know it is true."
   },
   "safe_harbour": {
@@ -413,7 +414,7 @@
   },
   "humble_heart": {
    "name": "Humble heart",
-   "does": "luck",
+   "does": "price",
    "text": "They thank you as if you had given more."
   },
   "witch_charm": {
@@ -438,7 +439,7 @@
   },
   "ancestors_nod": {
    "name": "Ancestors' nod",
-   "does": "luck",
+   "does": "ward",
    "text": "The stones are warm under your hand, though the day is cold."
   },
   "ill_omen": {
@@ -540,10 +541,11 @@
     {
      "id": "pray",
      "text": "Say a prayer for the road",
-     "hint": "Free. A quiet moment and whatever the place remembers.",
+     "hint": "Free. A quiet moment, a blessing once a day, and whatever the place remembers.",
      "effect": {
       "lore": "{lore}",
-      "reveal": true
+      "reveal": true,
+      "bless": "{blessing}"
      },
      "result": "{lore_text}"
     },
@@ -1063,59 +1065,59 @@
   }
  },
  "places": {
-  "windmill": {"template": "work", "title": "the windmill", "prompt": "Call at the windmill", "line": "A post-mill on a rise, sails turning with the wind. The miller is dusted white and short of hands at harvest.", "item": "flour", "pay": 6, "occupants": {"day": "the miller, cursing the wind", "default": "nobody; the sails are tied"}, "valley": {"fit": "meadow", "weight": 2.0}, "setpiece": "outlying_farm"},
+  "windmill": {"template": "work", "title": "the windmill", "prompt": "Call at the windmill", "line": "A post-mill on a rise, sails turning with the wind. The miller is dusted white and short of hands at harvest.", "item": "flour", "pay": 6, "occupants": {"day": "the miller, cursing the wind", "default": "nobody; the sails are tied"}, "valley": {"fit": "meadow", "weight": 2.0}, "setpiece": "outlying_farm", "says": {"help": "You carry grain up and flour down until you are as white as the miller. {pay} copper, and a seat on the warm side of the wall."}},
   "standing_stones": {"template": "wonder", "title": "the standing stones", "prompt": "Walk among the standing stones", "line": "Weathered stones in a ring older than any name the valley keeps. At dusk the shadows all point to the same stone.", "ritual": "Touch the tallest stone as the sun goes down", "boon": "stone_calm", "hours": "dusk", "occupants": {"default": "nobody, though the grass inside is flattened"}, "valley": {"fit": "high", "weight": 1.5}, "setpiece": "standing_stones"},
   "fairy_ring": {"template": "wonder", "title": "the fairy ring", "prompt": "Step to the edge of the fairy ring", "line": "A perfect ring of pale caps in the grass. Nothing grows inside it, and the birds do not land there.", "ritual": "Leave a crust of bread inside the ring and walk away without looking back", "boon": "fey_luck", "hours": "night", "occupants": {"night": "small lights that move when you do not look", "default": "nobody"}, "valley": {"fit": "woodland", "weight": 1.2}},
-  "wayshrine": {"template": "shrine", "title": "the wayside shrine", "prompt": "Kneel at the wayside shrine", "line": "A little roofed shrine with a lamp that someone keeps lit. Travellers leave a copper and a prayer for the road.", "ritual": "Leave an offering and trim the lamp", "boon": "wayfarers_grace", "more": [{"id": "stars", "text": "Read the sky above the shrine", "hint": "Free, once a night. What the moon is doing, and one star shape you did not know.", "effect": {"sky": true, "hours": "night", "once_per_day": true}, "refused_hours": "The sky is too bright to read. Come back after dark.", "result": "{sky_text}"}], "occupants": {"tended": "a pilgrim kneeling, lips moving", "neglected": "nobody; the lamp has gone out", "default": "nobody"}, "valley": {"fit": "roadside", "weight": 3.0}, "setpiece": "roadside_shrine"},
+  "wayshrine": {"template": "shrine", "blessing": "road", "title": "the wayside shrine", "prompt": "Kneel at the wayside shrine", "line": "A little roofed shrine with a lamp that someone keeps lit. Travellers leave a copper and a prayer for the road.", "ritual": "Leave an offering and trim the lamp", "boon": "wayfarers_grace", "more": [{"id": "stars", "text": "Read the sky above the shrine", "hint": "Free, once a night. What the moon is doing, and one star shape you did not know.", "effect": {"sky": true, "hours": "night", "once_per_day": true}, "refused_hours": "The sky is too bright to read. Come back after dark.", "result": "{sky_text}"}], "occupants": {"tended": "a pilgrim kneeling, lips moving", "neglected": "nobody; the lamp has gone out", "default": "nobody"}, "valley": {"fit": "roadside", "weight": 3.0}, "setpiece": "roadside_shrine"},
   "hermit_cottage": {"template": "dweller", "title": "the hermit's cottage", "prompt": "Knock at the hermit's door", "line": "A one-room cottage far from the road, with a goat and a garden. Its owner left people long ago and remembers why.", "boon": "hermit_advice", "occupants": {"day": "the hermit, splitting kindling", "night": "the hermit, by a small fire", "default": "the hermit"}, "valley": {"fit": "woodland", "weight": 1.0}, "setpiece": "hermit_hut"},
   "giant_tree": {"template": "wonder", "title": "the elder tree", "prompt": "Rest under the giant tree", "line": "An oak three times the height of its neighbours. Its roots hold old offerings: a horseshoe, a child's carved bird.", "ritual": "Press your palm to the bark and listen", "boon": "deep_roots", "occupants": {"default": "an owl in the crown, watching"}, "valley": {"fit": "woodland", "weight": 1.0}},
   "wishing_well": {"template": "wonder", "title": "the wishing well", "prompt": "Look down the wishing well", "line": "A mossy well with no village near it. Coins glint far down in the dark water.", "ritual": "Drop a copper and make a wish", "boon": "small_wish", "occupants": {"default": "nobody; a frog on the rim"}, "ritual_cost": 1, "valley": {"fit": "meadow", "weight": 1.0}},
   "waterfall_grotto": {"template": "wonder", "title": "the waterfall grotto", "prompt": "Stand in the spray of the falls", "line": "The river drops over the rocks into a cold pool. Behind the curtain of water there is a mossy ledge out of the wind.", "ritual": "Let the spray wash the road off your face", "boon": "clear_head", "also": {"ritual": {"drink": 1.0}}, "more": [{"id": "ledge", "text": "Reach behind the curtain of water", "hint": "The river leaves things on the ledge. Once taken, it needs days to bring more.", "effect": {"item": "river_pearl", "count": 1, "loot_days": 9}, "result": "Your arm goes numb to the shoulder. Among the mussel shells on the ledge your fingers close on {item_name}.", "refused_state": "Bare wet stone. The river has brought nothing new yet."}], "item": "river_pearl", "occupants": {"default": "nobody; a dipper bird bobbing on a stone"}, "valley": {"fit": "riverside", "weight": 1.0}},
-  "beehive_garden": {"template": "work", "title": "the bee garden", "prompt": "Walk among the beehives", "line": "Straw skeps on stands among the flowers. Knock one and the bees remember you.", "item": "honey", "pay": 4, "occupants": {"day": "a bee-keeper with a smoking pot", "default": "only the bees"}, "valley": {"fit": "meadow", "weight": 1.0}},
+  "beehive_garden": {"template": "work", "title": "the bee garden", "prompt": "Walk among the beehives", "line": "Straw skeps on stands among the flowers. Knock one and the bees remember you.", "item": "honey", "pay": 4, "occupants": {"day": "a bee-keeper with a smoking pot", "default": "only the bees"}, "valley": {"fit": "meadow", "weight": 1.0}, "says": {"help": "You learn to move slowly. You are stung twice and paid {pay} copper, and told that both were your own fault."}},
   "toll_bridge": {"template": "bridge", "title": "the toll bridge", "prompt": "Speak to the bridge-keeper", "line": "A bridge with a toll booth. The keeper's rate depends on who rules this week.", "occupants": {"default": "the bridge-keeper, counting"}, "valley": {"fit": "riverside", "weight": 0.6}, "setpiece": "old_bridge"},
   "troll_bridge": {"template": "bridge", "title": "the troll bridge", "prompt": "Call under the old bridge", "line": "An old stone bridge with something living underneath. It takes its toll in riddles, or in flesh.", "occupants": {"default": "a voice under the arch"}, "setpiece": "old_bridge"},
-  "ruined_tower": {"template": "ruin", "title": "the ruined tower", "prompt": "Climb the ruined tower", "line": "A broken tower open to the sky. The stair still holds to the third floor; past that, birds.", "item": "old_weapon", "valley": {"fit": "high", "weight": 1.2}, "setpiece": "watchtower"},
-  "hillfort": {"template": "ruin", "title": "the hillfort", "prompt": "Walk the hillfort's banks", "line": "Concentric earth banks on a hilltop, a rotted palisade. Bandits and realms have both used it.", "item": "old_weapon", "valley": {"fit": "high", "weight": 0.8}, "setpiece": "watchtower"},
+  "ruined_tower": {"template": "ruin", "title": "the ruined tower", "prompt": "Climb the ruined tower", "line": "A broken tower open to the sky. The stair still holds to the third floor; past that, birds.", "item": "old_weapon", "valley": {"fit": "high", "weight": 1.2}, "setpiece": "watchtower", "says": {"search": "Behind the third stair, where a guard would hide it from his sergeant, you find {item_name}."}},
+  "hillfort": {"template": "ruin", "title": "the hillfort", "prompt": "Walk the hillfort's banks", "line": "Concentric earth banks on a hilltop, a rotted palisade. Bandits and realms have both used it.", "item": "old_weapon", "valley": {"fit": "high", "weight": 0.8}, "setpiece": "watchtower", "says": {"search": "In the ditch, where the last ones over the wall dropped what they carried, you find {item_name}."}},
   "abandoned_mine": {"template": "entrance", "title": "the abandoned mine", "prompt": "Peer into the old mine", "line": "A timbered adit into the hill. The props are grey and the air coming out is cold.", "item": "stone_dust", "valley": {"fit": "rocky", "weight": 1.0}, "setpiece": "mine_entrance"},
   "cave_mouth": {"template": "entrance", "title": "the cave mouth", "prompt": "Look into the cave mouth", "line": "Roots and moss hang over a dark mouth in the slope. Something has worn a path to it.", "valley": {"fit": "rocky", "weight": 1.2}},
   "bandit_camp": {"template": "camp", "title": "the bandit camp", "prompt": "Creep up on the outlaws' camp", "line": "Lean-tos, a firepit and a lookout on the crag. The road below is quiet because of them.", "item": "bandit_loot", "lore": "occupant", "occupants": {"occupied": "outlaws round the fire, a lookout above", "cleared": "cold ashes and a torn lean-to", "default": "outlaws"}, "valley": {"fit": "roadside", "weight": 1.0}, "setpiece": "bandit_camp"},
-  "woodcutters_camp": {"template": "work", "title": "the woodcutters' camp", "prompt": "Hail the woodcutters' camp", "line": "Log stacks, a saw-pit and a lean-to in a clearing that grows every season.", "item": "timber", "pay": 7, "occupants": {"day": "two woodcutters at the saw-pit", "night": "a banked fire and snoring", "default": "the woodcutters"}, "valley": {"fit": "woodland", "weight": 1.5}, "setpiece": "woodcutter_camp"},
-  "charcoal_burners_clearing": {"template": "work", "title": "the charcoal burners' clearing", "prompt": "Hail the charcoal burners", "line": "Earth-covered clamps smoking in a ring of cut ground. The burners are black to the elbows and never leave the clamps.", "item": "charcoal", "pay": 6, "occupants": {"day": "a burner raking a clamp", "night": "a burner watching the smoke", "default": "a burner"}, "valley": {"fit": "woodland", "weight": 1.0}, "setpiece": "woodcutter_camp"},
+  "woodcutters_camp": {"template": "work", "title": "the woodcutters' camp", "prompt": "Hail the woodcutters' camp", "line": "Log stacks, a saw-pit and a lean-to in a clearing that grows every season.", "item": "timber", "pay": 7, "occupants": {"day": "two woodcutters at the saw-pit", "night": "a banked fire and snoring", "default": "the woodcutters"}, "valley": {"fit": "woodland", "weight": 1.5}, "setpiece": "woodcutter_camp", "says": {"help": "You take the lower end of the saw, in the dust. {pay} copper, and somebody else's turn tomorrow."}},
+  "charcoal_burners_clearing": {"template": "work", "title": "the charcoal burners' clearing", "prompt": "Hail the charcoal burners", "line": "Earth-covered clamps smoking in a ring of cut ground. The burners are black to the elbows and never leave the clamps.", "item": "charcoal", "pay": 6, "occupants": {"day": "a burner raking a clamp", "night": "a burner watching the smoke", "default": "a burner"}, "valley": {"fit": "woodland", "weight": 1.0}, "setpiece": "woodcutter_camp", "says": {"help": "You watch a clamp for the thin blue smoke and stop its cracks with wet turf. {pay} copper, and a black handshake."}},
   "monster_lair": {"template": "nest", "title": "the monster lair", "prompt": "Creep up to the lair", "line": "Trampled ground, stripped bark and a stink. Whatever lives here is bigger than a dog.", "lore": "occupant", "species": "dire_boar", "valley": {"fit": "woodland", "weight": 0.8}, "setpiece": "monster_nest"},
   "shepherd_hut": {"template": "dweller", "title": "the shepherd's hut", "prompt": "Hail the shepherd's hut", "line": "A hut on wheels, a dog, and a flock spread over the slope. Shepherds see everything that moves on the downs.", "boon": "shepherds_eye", "occupants": {"day": "the shepherd, leaning on her crook", "night": "the shepherd's dog, growling softly", "default": "the shepherd"}, "valley": {"fit": "meadow", "weight": 1.0}, "setpiece": "outlying_farm"},
   "hot_spring": {"template": "spring", "title": "the hot spring", "prompt": "Bathe in the hot spring", "line": "Steam lifts off a green pool between the rocks. The water smells of iron and is as warm as a bath.", "boon": "warm_bones", "occupants": {"day": "two carters soaking and gossiping", "default": "nobody"}, "valley": {"fit": "rocky", "weight": 0.6}},
   "oracle_cave": {"template": "dweller", "title": "the oracle's cave", "prompt": "Ask a question at the oracle's cave", "line": "A seer lives in the dark here and answers one question for each visitor: never the one they meant to ask.", "boon": "true_answer", "lore": "history"},
   "lighthouse": {"template": "dweller", "title": "the lighthouse", "prompt": "Climb to the lighthouse keeper", "line": "A stone tower with a lamp at the top. The keeper hates wreckers more than anyone alive.", "boon": "safe_harbour"},
   "smugglers_cove": {"template": "camp", "title": "the smugglers' cove", "prompt": "Creep down to the smugglers' landing", "line": "A sea cave with a landing, crates, and a tunnel that ends in some inn's cellar.", "item": "smuggled_goods"},
-  "shipwreck": {"template": "ruin", "title": "the shipwreck", "prompt": "Search the wreck", "line": "A broken hull on its side in the surf. At low tide the hold opens like a mouth.", "item": "shipwreck_salvage", "setpiece": "shipwreck"},
-  "fishing_weir": {"template": "work", "title": "the fishing weir", "prompt": "Check the fishing weir", "line": "Wattle fences across the water funnel fish into traps. Someone has to lift and mend them every morning.", "item": "fish", "pay": 5, "occupants": {"day": "a fisher up to the knees", "default": "nobody; the traps are full"}, "valley": {"fit": "riverside", "weight": 1.0}},
-  "salt_pans": {"template": "work", "title": "the salt pans", "prompt": "Walk the salt pans", "line": "Shallow pans drying in the sun, white crust at the edges. Salt keeps meat through a winter.", "item": "salt", "pay": 5},
-  "peat_cuttings": {"template": "work", "title": "the peat cuttings", "prompt": "Work the peat cuttings", "line": "Stepped trenches in the bog, drying stacks of dark peat. Fuel for a winter, cut by hand.", "item": "peat", "pay": 5},
+  "shipwreck": {"template": "ruin", "title": "the shipwreck", "prompt": "Search the wreck", "line": "A broken hull on its side in the surf. At low tide the hold opens like a mouth.", "item": "shipwreck_salvage", "setpiece": "shipwreck", "says": {"search": "You wade into the hold between two waves and come out with {item_name}."}},
+  "fishing_weir": {"template": "work", "title": "the fishing weir", "prompt": "Check the fishing weir", "line": "Wattle fences across the water funnel fish into traps. Someone has to lift and mend them every morning.", "item": "fish", "pay": 5, "occupants": {"day": "a fisher up to the knees", "default": "nobody; the traps are full"}, "valley": {"fit": "riverside", "weight": 1.0}, "says": {"help": "You stand to the waist in the water and mend wattle by feel. {pay} copper, and the smallest fish."}},
+  "salt_pans": {"template": "work", "title": "the salt pans", "prompt": "Walk the salt pans", "line": "Shallow pans drying in the sun, white crust at the edges. Salt keeps meat through a winter.", "item": "salt", "pay": 5, "says": {"help": "You rake the white crust into heaps until your lips split. {pay} copper."}},
+  "peat_cuttings": {"template": "work", "title": "the peat cuttings", "prompt": "Work the peat cuttings", "line": "Stepped trenches in the bog, drying stacks of dark peat. Fuel for a winter, cut by hand.", "item": "peat", "pay": 5, "says": {"help": "You cut, throw and stack, brick after wet brick. {pay} copper, and a place by a fire that smells of last year's ground."}},
   "chalk_figure": {"template": "wonder", "title": "the chalk hill figure", "prompt": "Walk the chalk figure's outline", "line": "A great horse cut into the turf of the hillside. Whoever scours it clean claims the downs for another year.", "ritual": "Scour a stretch of the outline with your boots", "boon": "downs_claim", "setpiece": "pilgrim_cairn"},
   "tor": {"template": "wonder", "title": "the granite tor", "prompt": "Climb the tor", "line": "Stacked grey blocks on the summit, worn smooth by wind. From the top you can see three valleys.", "ritual": "Sit on the top block until the wind drops", "boon": "far_sight", "valley": {"fit": "high", "weight": 0.8}, "setpiece": "pilgrim_cairn"},
-  "mammoth_graveyard": {"template": "grave", "title": "the mammoth graveyard", "prompt": "Walk among the mammoth bones", "line": "Tusks and ribs thaw out of the ground every summer. Ivory hunters come with saws.", "item": "mammoth_ivory"},
-  "ice_shrine": {"template": "shrine", "title": "the ice shrine", "prompt": "Kneel before the ice shrine", "line": "A saint frozen inside blue ice, hands folded. Pilgrims melt a little of the floor with their knees.", "ritual": "Leave a candle at the saint's feet", "boon": "frost_ward", "setpiece": "roadside_shrine"},
-  "frozen_ship": {"template": "ruin", "title": "the frozen ship", "prompt": "Climb onto the frozen ship", "line": "A longship locked in ice for a century. The crew are still at their oars.", "item": "frozen_hoard", "setpiece": "shipwreck"},
+  "mammoth_graveyard": {"template": "grave", "title": "the mammoth graveyard", "prompt": "Walk among the mammoth bones", "line": "Tusks and ribs thaw out of the ground every summer. Ivory hunters come with saws.", "item": "mammoth_ivory", "says": {"rob": "You saw until your arm burns, and carry off {item_name}. The wind comes round. {boon_text}", "respects": "You lay your hand on a rib as thick as your body. It is not as cold as the ground. {boon_note}"}},
+  "ice_shrine": {"template": "shrine", "blessing": "frost", "title": "the ice shrine", "prompt": "Kneel before the ice shrine", "line": "A saint frozen inside blue ice, hands folded. Pilgrims melt a little of the floor with their knees.", "ritual": "Leave a candle at the saint's feet", "boon": "frost_ward", "setpiece": "roadside_shrine"},
+  "frozen_ship": {"template": "ruin", "title": "the frozen ship", "prompt": "Climb onto the frozen ship", "line": "A longship locked in ice for a century. The crew are still at their oars.", "item": "frozen_hoard", "setpiece": "shipwreck", "says": {"search": "You walk between the rowers, who do not turn their heads. Under the steering oar stands {item_name}."}},
   "ice_cave": {"template": "entrance", "title": "the ice cave", "prompt": "Look into the ice cave", "line": "Blue light and meltwater. The roof drips like rain."},
-  "cliff_dwellings": {"template": "ruin", "title": "the cliff dwellings", "prompt": "Climb up to the cliff rooms", "line": "Rooms built under an overhang, ladders between them. Some ladders are new.", "item": "tribal_token"},
+  "cliff_dwellings": {"template": "ruin", "title": "the cliff dwellings", "prompt": "Climb up to the cliff rooms", "line": "Rooms built under an overhang, ladders between them. Some ladders are new.", "item": "tribal_token", "says": {"search": "In a back room with a swept floor you find {item_name}. Somebody swept it lately."}},
   "natural_arch": {"template": "wonder", "title": "the natural arch", "prompt": "Pass beneath the stone arch", "line": "A stone arch the sea or the wind carved. Lovers meet under it; so, once, did two armies.", "ritual": "Walk through the arch and say a name out loud", "boon": "fair_meeting"},
   "slot_canyon": {"template": "wonder", "title": "the slot canyon", "prompt": "Look into the slot canyon", "line": "A cut in the rock so narrow you can touch both walls. The floor is wet sand: it flooded not long ago.", "ritual": "Walk the slot to the first bend and back", "boon": "careful_step"},
-  "fossil_bed": {"template": "grave", "title": "the fossil bed", "prompt": "Look over the fossil bed", "line": "Bones of creatures nobody has seen alive, in stripes of clay. Scholars pay for them.", "item": "beast_bone"},
-  "dragon_skeleton": {"template": "grave", "title": "the dragon's bones", "prompt": "Walk inside the dragon's ribs", "line": "A ribcage big enough to camp in. Cultists have scratched marks on the vertebrae.", "boon": "dragon_awe", "item": "dragon_bone"},
-  "kurgan": {"template": "grave", "title": "the kurgan", "prompt": "Climb the grave mound", "line": "A grassy mound of the horse-lords with a stone guardian at its foot, face worn blank.", "item": "kurgan_gold", "setpiece": "pilgrim_cairn"},
+  "fossil_bed": {"template": "grave", "title": "the fossil bed", "prompt": "Look over the fossil bed", "line": "Bones of creatures nobody has seen alive, in stripes of clay. Scholars pay for them.", "item": "beast_bone", "says": {"rob": "You split the clay along a stripe and work out {item_name}. {boon_text}", "respects": "You brush the dust from one long jaw and leave it to the evening light. {boon_note}"}},
+  "dragon_skeleton": {"template": "grave", "title": "the dragon's bones", "prompt": "Walk inside the dragon's ribs", "line": "A ribcage big enough to camp in. Cultists have scratched marks on the vertebrae.", "boon": "dragon_awe", "item": "dragon_bone", "says": {"rob": "You break {item_name} from the end of a rib. Far off, something calls once. {boon_text}", "respects": "You walk the whole length of it, from the tail to the empty eye. It takes a while. {boon_note}"}},
+  "kurgan": {"template": "grave", "title": "the kurgan", "prompt": "Climb the grave mound", "line": "A grassy mound of the horse-lords with a stone guardian at its foot, face worn blank.", "item": "kurgan_gold", "setpiece": "pilgrim_cairn", "says": {"rob": "You open the mound from the side, as thieves do, and find {item_name}. The stone guardian faces the other way now. {boon_text}", "respects": "You pour a little water at the guardian's foot, for the horses. {boon_note}"}},
   "nomad_camp": {"template": "dweller", "title": "the nomad camp", "prompt": "Approach the nomad camp", "line": "A ring of felt tents and horse lines. Strangers who come in peace get milk and questions.", "boon": "guest_right", "setpiece": "bandit_camp"},
   "termite_cathedral": {"template": "nest", "title": "the termite cathedral", "prompt": "Look up at the termite spire", "line": "A clay spire as tall as three men. It ticks and rustles inside.", "lore": "occupant", "species": "giant_termite", "setpiece": "monster_nest"},
-  "waterhole": {"template": "work", "title": "the waterhole", "prompt": "Wait at the waterhole", "line": "Animals and travellers come here at dusk. Predators know it too.", "hours": "dusk", "item": "water", "pay": 0},
+  "waterhole": {"template": "work", "title": "the waterhole", "prompt": "Wait at the waterhole", "line": "Animals and travellers come here at dusk. Predators know it too.", "hours": "dusk", "item": "water", "pay": 0, "says": {"help": "You clear the mud from the drinking side and stand watch while the herds come down. {pay} copper."}},
   "buried_city": {"template": "entrance", "title": "the buried city", "prompt": "Climb down among the buried roofs", "line": "Domes and towers poke from the sand. Each storm uncovers a different street.", "item": "tomb_amulet"},
   "mirage_pool": {"template": "wonder", "title": "the mirage", "prompt": "Walk toward the mirage pool", "line": "A shimmering lake that is never closer however far you walk.", "ritual": "Stop, sit, and wait for it to come to you", "boon": "patience"},
   "mirage_shrine": {"template": "wonder", "title": "the mirage shrine", "prompt": "Ring the bell of the mirage shrine", "line": "A tiled shrine with a brass bell that is solid only near dawn and dusk; at noon your hand passes through it.", "ritual": "Ring the bell while it is there to ring", "boon": "mirage_sight", "hours": "dusk"},
   "caravanserai": {"template": "dweller", "title": "the caravanserai", "prompt": "Rest in the caravanserai", "line": "A walled courtyard inn on the trade road. Camels, carters and every rumour between two seas.", "boon": "road_news", "lore": "rumour", "setpiece": "waystation"},
   "sulfur_vent": {"template": "wonder", "title": "the sulfur vent", "prompt": "Breathe near the sulfur vent", "line": "A yellow-crusted crack hissing in the ground. The smell is foul; healers pay for the crust.", "ritual": "Scrape a little crust into a cloth", "boon": "sharp_nose", "item": "stone_dust"},
   "lava_tube": {"template": "entrance", "title": "the lava tube", "prompt": "Look into the lava tube", "line": "A long round cave. Far inside, a red glow."},
-  "obsidian_quarry": {"template": "work", "title": "the obsidian quarry", "prompt": "Visit the obsidian quarry", "line": "Knappers chip black glass into blades sharper than steel and twice as brittle.", "item": "obsidian_shard", "pay": 6, "setpiece": "mine_entrance"},
+  "obsidian_quarry": {"template": "work", "title": "the obsidian quarry", "prompt": "Visit the obsidian quarry", "line": "Knappers chip black glass into blades sharper than steel and twice as brittle.", "item": "obsidian_shard", "pay": 6, "setpiece": "mine_entrance", "says": {"help": "You carry blocks to the knappers and learn where not to put your knees. {pay} copper, and a rag for your hand."}},
   "glass_garden": {"template": "wonder", "title": "the glass garden", "prompt": "Walk through the glass garden", "line": "Lava blown into tall fronds of black glass. They chime when the wind is right.", "ritual": "Stand still until the glass sings", "boon": "glass_chime"},
   "mushroom_hollow": {"template": "dweller", "title": "the mushroom hollow", "prompt": "Knock on the mushroom house", "line": "A door carved into the stem of a giant mushroom. The tenant is small, polite and very curious.", "boon": "fey_luck"},
-  "spore_shrine": {"template": "shrine", "title": "the spore shrine", "prompt": "Breathe at the spore altar", "line": "A soft altar of living fungus. Those who breathe its dust see far places for a moment.", "ritual": "Breathe the dust and let the vision come", "boon": "far_dream"},
+  "spore_shrine": {"template": "shrine", "blessing": "dream", "title": "the spore shrine", "prompt": "Breathe at the spore altar", "line": "A soft altar of living fungus. Those who breathe its dust see far places for a moment.", "ritual": "Breathe the dust and let the vision come", "boon": "far_dream"},
   "geode_grotto": {"template": "entrance", "title": "the geode grotto", "prompt": "Squeeze into the geode grotto", "line": "A cracked stone egg big enough to walk into. The crystals inside throw your lamp back at you a hundred times.", "item": "crystal_core"},
   "resonance_spire": {"template": "wonder", "title": "the resonance spire", "prompt": "Listen to the singing spire", "line": "A crystal pillar that hums. Before a storm the hum climbs higher.", "ritual": "Hum the spire's note back to it", "boon": "storm_sense"},
   "skyshard_isle": {"template": "wonder", "title": "the skyshard isle", "prompt": "Look up at the floating isle", "line": "An island of rock hanging in the air, a tree on top, chains trailing from its belly.", "ritual": "Climb the lowest chain as far as you dare", "boon": "light_feet"},
@@ -1123,33 +1125,33 @@
   "sinkhole": {"template": "entrance", "title": "the sinkhole", "prompt": "Look over the sinkhole", "line": "A round pit opened in a night. Far below, a river talks to itself."},
   "sunken_temple": {"template": "entrance", "title": "the sunken temple", "prompt": "Wade to the sunken temple", "line": "A stepped temple half under water. The upper altar is dry.", "item": "drowned_pearl"},
   "overgrown_ziggurat": {"template": "entrance", "title": "the overgrown ziggurat", "prompt": "Climb the vine-choked steps", "line": "A stepped pyramid under roots. Its upper doorway breathes cold air.", "item": "tomb_amulet"},
-  "drowned_village": {"template": "ruin", "title": "the drowned village", "prompt": "Wade out to the drowned village", "line": "Rooftops above the water where a village stood before the river moved.", "item": "victim_belongings"},
-  "stilt_village_ruin": {"template": "ruin", "title": "the abandoned stilt village", "prompt": "Climb onto the stilt walkways", "line": "Rotting walkways on posts above the marsh. Some boards still take a man's weight.", "item": "vine_fibre"},
+  "drowned_village": {"template": "ruin", "title": "the drowned village", "prompt": "Wade out to the drowned village", "line": "Rooftops above the water where a village stood before the river moved.", "item": "victim_belongings", "says": {"search": "You get in by a roof. In the loft, dry all these years, lies {item_name}."}},
+  "stilt_village_ruin": {"template": "ruin", "title": "the abandoned stilt village", "prompt": "Climb onto the stilt walkways", "line": "Rotting walkways on posts above the marsh. Some boards still take a man's weight.", "item": "vine_fibre", "says": {"search": "From a hook over a hearth that hangs above open water you take {item_name}."}},
   "floodgate": {"template": "bridge", "title": "the floodgate", "prompt": "Look over the floodgate", "line": "Sluice gates on the channel. Open them and a valley downstream drowns; keep them shut and the fields dry out.", "occupants": {"default": "a keeper with a great iron key"}},
-  "haunted_manor": {"template": "haunt", "title": "the haunted manor", "prompt": "Push open the manor gate", "line": "A once-grand house; the family line is gone. The last lord walks the gallery at night.", "item": "victim_belongings"},
+  "haunted_manor": {"template": "haunt", "title": "the haunted manor", "prompt": "Push open the manor gate", "line": "A once-grand house; the family line is gone. The last lord walks the gallery at night.", "item": "victim_belongings", "says": {"listen_day": "A shutter somewhere, and dust settling. Come back at night, when he walks.", "take": "In the lady's room, under the false bottom of a drawer, you find {item_name}. Overhead a step stops. {boon_text}", "lay": "You set the candle in the hall and say the family's name aloud, since nobody else will. On the gallery the walking stops. {boon_note}"}},
   "leper_colony": {"template": "dweller", "title": "the leper colony", "prompt": "Ring the bell at the colony gate", "line": "A walled hamlet of outcasts with a bell at the gate. They are kinder to strangers than most towns.", "boon": "humble_heart"},
-  "gallows_hill": {"template": "haunt", "title": "gallows hill", "prompt": "Climb gallows hill", "line": "A gallows on a bare hill above the road. Crows know the hour of every hanging.", "item": "old_weapon", "lore": "death", "occupants": {"night": "a shape on the drop that is not there by day", "default": "crows on the beam"}, "valley": {"fit": "roadside", "weight": 1.0}},
-  "gibbet_cage": {"template": "haunt", "title": "the gibbet cage", "prompt": "Look up at the gibbet", "line": "An iron cage on a post at a crossroads; a warning to brigands. Something still sits in it.", "item": "victim_belongings", "lore": "death", "occupants": {"night": "the caged one, talking to the road", "default": "what is left of a brigand"}, "valley": {"fit": "roadside", "weight": 0.8}},
-  "hanging_tree": {"template": "haunt", "title": "the hanging tree", "prompt": "Stand under the hanging tree", "line": "A huge dead tree with frayed ropes on its lowest limb. On one night a year someone stands under it who should not.", "item": "victim_belongings", "lore": "death", "occupants": {"night": "a pale figure under the ropes", "default": "ropes moving with no wind"}, "valley": {"fit": "woodland", "weight": 0.8}},
-  "plague_pit": {"template": "battle", "title": "the plague pit", "prompt": "Stand at the plague pit's warning post", "line": "A lime-washed mass grave with a warning post. The names were never written down; the town remembers the year.", "item": "victim_belongings", "lore": "history", "occupants": {"laid": "a fresh posy on the post", "default": "nobody; nobody comes here"}, "valley": {"fit": "meadow", "weight": 0.6}, "setpiece": "mass_grave"},
-  "crypt": {"template": "grave", "title": "the crypt", "prompt": "Open the crypt door", "line": "A family crypt in the hillside, the name on the lintel scratched out.", "item": "grave_goods", "lore": "history", "valley": {"fit": "high", "weight": 0.6}},
-  "barrow": {"template": "grave", "title": "the barrow", "prompt": "Kneel at the barrow's stone door", "line": "A long barrow with a stone portal. The grass on it is greener than the field.", "item": "grave_goods", "lore": "history", "valley": {"fit": "high", "weight": 0.8}, "setpiece": "mass_grave"},
-  "battlefield": {"template": "battle", "title": "the old battlefield", "prompt": "Walk the old battlefield", "line": "Grave mounds, rusted iron and churned ground where the Chronicle remembers a battle.", "item": "old_weapon", "lore": "battle", "occupants": {"fresh": "looters bent over the dead, and crows", "looted": "crows, and nothing left worth taking", "laid": "quiet mounds and a marker someone raised", "default": "crows"}, "valley": {"fit": "meadow", "weight": 0.5}, "setpiece": "battlefield"},
-  "execution_block": {"template": "haunt", "title": "the execution square", "prompt": "Look at the execution block", "line": "A scaffold and a block, scrubbed but never clean.", "lore": "death"},
-  "ossuary": {"template": "grave", "title": "the ossuary", "prompt": "Enter the bone chapel", "line": "A chapel decorated with bones. The monks keep the count and will tell you whose they are.", "item": "grave_dust"},
-  "mausoleum_row": {"template": "grave", "title": "the mausoleum row", "prompt": "Walk the row of tombs", "line": "A street of family tombs with iron gates. Some gates stand open.", "item": "grave_goods"},
-  "necromancer_tower": {"template": "haunt", "title": "the necromancer's tower", "prompt": "Approach the black tower", "line": "A black tower on corrupted stone, a cold lantern burning at its top.", "item": "necro_tome", "lore": "occupant", "setpiece": "wizards_ruin"},
+  "gallows_hill": {"template": "haunt", "title": "gallows hill", "prompt": "Climb gallows hill", "line": "A gallows on a bare hill above the road. Crows know the hour of every hanging.", "item": "old_weapon", "lore": "death", "occupants": {"night": "a shape on the drop that is not there by day", "default": "crows on the beam"}, "valley": {"fit": "roadside", "weight": 1.0}, "says": {"listen_day": "Boards, wind, and a crow that knows you are not due. Come back at night.", "take": "Trodden into the clay under the trap you find {item_name}. The crows watch where you put it. {boon_text}", "lay": "You light the candle at the foot of the gallows, out of the wind. One by one the crows go. {boon_note}"}},
+  "gibbet_cage": {"template": "haunt", "title": "the gibbet cage", "prompt": "Look up at the gibbet", "line": "An iron cage on a post at a crossroads; a warning to brigands. Something still sits in it.", "item": "victim_belongings", "lore": "death", "occupants": {"night": "the caged one, talking to the road", "default": "what is left of a brigand"}, "valley": {"fit": "roadside", "weight": 0.8}, "says": {"listen_day": "The cage turns a little and turns back. Come back at night.", "take": "You reach in between the bars. What sits there lets you have {item_name}. {boon_text}", "lay": "You wedge the candle between two bars. For a while there is a face, and it looks less tired. {boon_note}"}},
+  "hanging_tree": {"template": "haunt", "title": "the hanging tree", "prompt": "Stand under the hanging tree", "line": "A huge dead tree with frayed ropes on its lowest limb. On one night a year someone stands under it who should not.", "item": "victim_belongings", "lore": "death", "occupants": {"night": "a pale figure under the ropes", "default": "ropes moving with no wind"}, "valley": {"fit": "woodland", "weight": 0.8}, "says": {"listen_day": "The frayed ends stir on the low limb. Come back at night.", "take": "Between the roots, where things fall, you find {item_name}. A rope swings that was still. {boon_text}", "lay": "You set the candle among the roots and take down one rope, as far as you can reach. {boon_note}"}},
+  "plague_pit": {"template": "battle", "title": "the plague pit", "prompt": "Stand at the plague pit's warning post", "line": "A lime-washed mass grave with a warning post. The names were never written down; the town remembers the year.", "item": "victim_belongings", "lore": "history", "occupants": {"laid": "a fresh posy on the post", "default": "nobody; nobody comes here"}, "valley": {"fit": "meadow", "weight": 0.6}, "setpiece": "mass_grave", "says": {"search": "In the lime at the edge, where they threw down the clothes, you find {item_name}. You wash your hands twice."}},
+  "crypt": {"template": "grave", "title": "the crypt", "prompt": "Open the crypt door", "line": "A family crypt in the hillside, the name on the lintel scratched out.", "item": "grave_goods", "lore": "history", "valley": {"fit": "high", "weight": 0.6}, "says": {"rob": "The third niche is not sealed. Inside is {item_name}. {boon_text}", "respects": "You run a finger along the scratches over the door and nearly have the name. {boon_note}"}},
+  "barrow": {"template": "grave", "title": "the barrow", "prompt": "Kneel at the barrow's stone door", "line": "A long barrow with a stone portal. The grass on it is greener than the field.", "item": "grave_goods", "lore": "history", "valley": {"fit": "high", "weight": 0.8}, "setpiece": "mass_grave", "says": {"rob": "You crawl in under the lintel and come out with {item_name}. The grass has closed behind you. {boon_text}", "respects": "You sit with your back to the portal stone until your shadow has moved. {boon_note}"}},
+  "battlefield": {"template": "battle", "title": "the old battlefield", "prompt": "Walk the old battlefield", "line": "Grave mounds, rusted iron and churned ground where the Chronicle remembers a battle.", "item": "old_weapon", "lore": "battle", "occupants": {"fresh": "looters bent over the dead, and crows", "looted": "crows, and nothing left worth taking", "laid": "quiet mounds and a marker someone raised", "default": "crows"}, "valley": {"fit": "meadow", "weight": 0.5}, "setpiece": "battlefield", "says": {"search": "Under a broken shield you find {item_name}."}},
+  "execution_block": {"template": "haunt", "title": "the execution square", "prompt": "Look at the execution block", "line": "A scaffold and a block, scrubbed but never clean.", "lore": "death", "says": {"listen_day": "The wood ticks in the sun. Come back at night.", "take": "Between the boards you find {item_name}. {boon_text}", "lay": "You put the candle on the block. Wax runs into the old cuts and fills them. {boon_note}"}},
+  "ossuary": {"template": "grave", "title": "the ossuary", "prompt": "Enter the bone chapel", "line": "A chapel decorated with bones. The monks keep the count and will tell you whose they are.", "item": "grave_dust", "says": {"rob": "While the monk counts the other wall you scrape {item_name} into your sleeve. He begins again from one. {boon_text}", "respects": "The monk tells you one name out of the thousands. You say it back to him. {boon_note}"}},
+  "mausoleum_row": {"template": "grave", "title": "the mausoleum row", "prompt": "Walk the row of tombs", "line": "A street of family tombs with iron gates. Some gates stand open.", "item": "grave_goods", "says": {"rob": "Behind a gate that stands open you find {item_name}. When you leave, it is shut. {boon_text}", "respects": "You close the gates that stand open, one after the other. {boon_note}"}},
+  "necromancer_tower": {"template": "haunt", "title": "the necromancer's tower", "prompt": "Approach the black tower", "line": "A black tower on corrupted stone, a cold lantern burning at its top.", "item": "necro_tome", "lore": "occupant", "setpiece": "wizards_ruin", "says": {"listen_day": "The lantern at the top burns by day too, but it does not speak. Come back at night.", "take": "On a desk, open at a page somebody meant to come back to, lies {item_name}. You close it before you lift it. {boon_text}", "lay": "You light an honest flame under the cold one. On the stairs, things that were made to stand sit down. {boon_note}"}},
   "witch_hut": {"template": "dweller", "title": "the witch's hut", "prompt": "Knock at the crooked hut", "line": "A crooked cottage hung with herbs and bone charms. She is kind or cruel as her mood takes her.", "boon": "witch_charm", "item": "witch_herbs", "occupants": {"day": "the wise woman, sorting roots", "night": "a light in the window and a voice singing", "default": "the wise woman"}, "valley": {"fit": "woodland", "weight": 0.6}, "setpiece": "hermit_hut"},
-  "sacrificial_altar": {"template": "haunt", "title": "the sacrificial altar", "prompt": "Approach the stained altar", "line": "A stone altar with a dark stain in its bowl, hidden in the trees. Someone left fresh flowers.", "item": "ritual_dagger", "lore": "history", "occupants": {"night": "hooded figures with candles", "default": "nobody, now"}, "valley": {"fit": "woodland", "weight": 0.5}},
-  "bog_body_site": {"template": "grave", "title": "the body in the bog", "prompt": "Kneel by the body in the peat", "line": "A leathery body in the peat cutting, a cord at its throat. It was old when the valley was young.", "item": "peat_resin"},
+  "sacrificial_altar": {"template": "haunt", "title": "the sacrificial altar", "prompt": "Approach the stained altar", "line": "A stone altar with a dark stain in its bowl, hidden in the trees. Someone left fresh flowers.", "item": "ritual_dagger", "lore": "history", "occupants": {"night": "hooded figures with candles", "default": "nobody, now"}, "valley": {"fit": "woodland", "weight": 0.5}, "says": {"listen_day": "Bees in the fresh flowers, nothing else. Come back at night.", "take": "Under the flowers in the bowl you find {item_name}. {boon_text}", "lay": "You clean the bowl as well as water will, and leave the candle where the knife lay. {boon_note}"}},
+  "bog_body_site": {"template": "grave", "title": "the body in the bog", "prompt": "Kneel by the body in the peat", "line": "A leathery body in the peat cutting, a cord at its throat. It was old when the valley was young.", "item": "peat_resin", "says": {"rob": "From the peat beside the hand you cut {item_name}. The cord at the throat looks new for a moment. {boon_text}", "respects": "You lay a wet turf over the face, as one draws up a blanket. {boon_note}"}},
   "wreckers_light": {"template": "camp", "title": "the wreckers' false light", "prompt": "Climb to the wreckers' light", "line": "A lantern on a pole above the rocks. It lures ships in; bodies wash up below.", "item": "wrecker_lantern"},
-  "pirate_gibbets": {"template": "haunt", "title": "the pirate gibbets", "prompt": "Walk the tide line under the gibbets", "line": "Chained pirates at the low-tide line, a warning to the harbour.", "item": "pirate_chart", "lore": "death"},
+  "pirate_gibbets": {"template": "haunt", "title": "the pirate gibbets", "prompt": "Walk the tide line under the gibbets", "line": "Chained pirates at the low-tide line, a warning to the harbour.", "item": "pirate_chart", "lore": "death", "says": {"listen_day": "Chains, gulls, the tide. Come back at night.", "take": "Sewn into a coat that has outlived its captain you find {item_name}. {boon_text}", "lay": "You stand the candle above the tide line. The chains hang still, though the wind does not drop. {boon_note}"}},
   "bone_pit": {"template": "nest", "title": "the bone pit", "prompt": "Look into the bone pit", "line": "A gully where a predator drops its meals. The newest bones are white.", "lore": "occupant", "species": "carrion_hound", "setpiece": "mass_grave"},
-  "plague_village": {"template": "haunt", "title": "the plague village", "prompt": "Walk into the sealed village", "line": "Painted crosses on barred doors. The well bucket still hangs on its rope.", "item": "plague_censer", "lore": "history", "setpiece": "mass_grave"},
-  "blight_heart": {"template": "haunt", "title": "the blight heart", "prompt": "Approach the heart of the blight", "line": "A festering crater where the blight began. Prayer and salt can cleanse it, slowly.", "item": "blight_ichor", "lore": "history"},
-  "giant_grave": {"template": "grave", "title": "the giant's grave", "prompt": "Climb onto the giant's cairn", "line": "A cairn thirty paces long. A giant's knucklebone the size of a cart wheel sticks out of one end.", "item": "giant_tooth"},
+  "plague_village": {"template": "haunt", "title": "the plague village", "prompt": "Walk into the sealed village", "line": "Painted crosses on barred doors. The well bucket still hangs on its rope.", "item": "plague_censer", "lore": "history", "setpiece": "mass_grave", "says": {"listen_day": "The well rope knocks against the bucket. Come back at night.", "take": "In the chapel, beside the last list of names, you find {item_name}. {boon_text}", "lay": "You put the candle on the well's rim and read the crosses, door by door, as if they were names. {boon_note}"}},
+  "blight_heart": {"template": "haunt", "title": "the blight heart", "prompt": "Approach the heart of the blight", "line": "A festering crater where the blight began. Prayer and salt can cleanse it, slowly.", "item": "blight_ichor", "lore": "history", "says": {"listen_day": "It breathes too slowly to hear by day. Come back at night.", "take": "With a long stick and your face turned away you fill a flask: {item_name}. {boon_text}", "lay": "Salt, a candle, the few words you know. At the edge a hand's breadth of ground turns from black to brown. {boon_note}"}},
+  "giant_grave": {"template": "grave", "title": "the giant's grave", "prompt": "Climb onto the giant's cairn", "line": "A cairn thirty paces long. A giant's knucklebone the size of a cart wheel sticks out of one end.", "item": "giant_tooth", "says": {"rob": "You lever {item_name} out from between two stones. The cairn settles, as a sleeper does. {boon_text}", "respects": "You add a stone. Beside the others it looks like a pebble. {boon_note}"}},
   "wolf_den": {"template": "nest", "title": "the wolf den", "prompt": "Creep up to the wolf den", "line": "A den dug under the roots of a fallen oak. Bones at the mouth, and the smell.", "lore": "occupant", "species": "wolf", "valley": {"fit": "woodland", "weight": 1.0}, "setpiece": "monster_nest"},
   "hunting_lodge": {"template": "dweller", "title": "the hunting lodge", "prompt": "Call at the hunting lodge", "line": "A timber lodge with antlers on the gable and hounds in a kennel. The foresters know where the game is this season.", "boon": "hunters_tip", "occupants": {"day": "a forester mending a snare", "night": "the hounds, restless in the kennel", "default": "a forester"}, "grounds": true, "valley": {"fit": "woodland", "weight": 1.0}, "setpiece": "hunting_lodge"},
-  "sand_swallowed_caravan": {"template": "ruin", "title": "the sand-swallowed caravan", "prompt": "Dig at the buried wagons", "line": "Half-buried wagons and bleached animals in a dune trough. A season's winds uncovered them; another will cover them.", "item": "smuggled_goods"}
+  "sand_swallowed_caravan": {"template": "ruin", "title": "the sand-swallowed caravan", "prompt": "Dig at the buried wagons", "line": "Half-buried wagons and bleached animals in a dune trough. A season's winds uncovered them; another will cover them.", "item": "smuggled_goods", "says": {"search": "You dig along a wagon's side with both hands and come to {item_name}, still sealed."}}
  }
 }

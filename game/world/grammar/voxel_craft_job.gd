@@ -10,6 +10,7 @@ extends RefCounted
 const Craft := preload("res://world/grammar/voxel_craft.gd")
 const _Shipped := preload("res://core/shipped_cache.gd")
 const _Mark := preload("res://world/room_mark.gd")
+const _Dwellers := preload("res://world/grammar/home_dwellers.gd")
 const CACHE_DIR := "user://cache"
 const CACHE_PREFIX := "craft_"
 const CACHE_MAGIC := 0x43524631          # "CRF1"
@@ -29,7 +30,7 @@ var _ready: Array[int] = []     # P1 perf: indices of built[] finished since the
 
 
 static func key_of(site: Dictionary) -> String:
-	return "%s|%s|%d%s" % [site["kind"], site["type"], int(site["seed"]), style_tag(site)]
+	return "%s|%s|%d%s%s" % [site["kind"], site["type"], int(site["seed"]), style_tag(site), _Dwellers.tag(site)]
 
 
 ## A part may carry `style` {culture, biome, wealth} (region settlements, SETTLEMENTS.md): it goes into the grammar's
@@ -54,6 +55,7 @@ static func style_tag(site: Dictionary) -> String:
 
 func start(sites: Array) -> void:
 	craft = Craft.new()
+	ThemeTown.pack()                # B5: read here, before the workers ask (nothing for the default theme)
 	_src_hash = _sources_hash()
 	if _src_hash != "":
 		DirAccess.make_dir_recursive_absolute(CACHE_DIR)
@@ -86,9 +88,13 @@ func _grow(i: int) -> void:
 		var sd := int(st["seed"])
 		var tag := style_tag(st)
 		var ctx: Dictionary = st.get("style", {}) if tag != "" else {}
-		var path := _cache_path(kind, sd, tag)
+		var htag := _Dwellers.tag(st)             # a named house's dwellers ("" for every other)
+		if htag != "":
+			ctx = ctx.duplicate()
+			ctx["home"] = st["home"]
+		var path := _cache_path(kind, sd, tag + htag)
 		var g := _cache_read(path, kind, ctx) if path != "" and not _Shipped.baking() else {}
-		var ship_id := ship_identity(kind, sd)
+		var ship_id := ship_identity(kind, sd) + htag
 		if g.is_empty() and path != "" and tag == "":
 			# P1 perf: the copy shipped in the package for the default world (keyed by content and the houses' mark).
 			var shipped := _Shipped.find("craft", ship_id) if _Mark.houses_current() else ""
@@ -555,6 +561,15 @@ static func _sources_hash() -> String:
 	# what it was.
 	if DataPacks.content_key() != "":
 		ctx.update(("packs %s\n" % _Shipped.data_key()).to_utf8_buffer())
+		for sub: String in ["res://themes"]:            # a theme's buildings are raised by the scripts there too
+			var th: Array[String] = []
+			_collect(sub, ".gd", th)
+			if th.is_empty():
+				_collect(sub, ".gdc", th)
+			th.sort()
+			for f0: String in th:
+				if not f0.contains("/tests/") and not f0.contains("/tools/"):
+					ctx.update(FileAccess.get_file_as_bytes(f0))
 	for f: String in files:
 		if f.ends_with(".gdc"):
 			var raw := FileAccess.get_file_as_bytes(f)

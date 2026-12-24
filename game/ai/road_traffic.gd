@@ -101,6 +101,8 @@ var stops_made := 0
 var keep_out: Array = []        # [{c: Vector2, r: float, road: String}] for tests
 var parked: Dictionary = {}     # group id -> true: never drawn (a raided cart stands wrecked by the verge, ValleyGroundedProps)
 
+var held: Dictionary = {}       # group id -> true: stands where it is (men across its road, ValleyShare)
+
 var _doc: Dictionary = {}
 var _types: Dictionary = {}
 var _spawn_ring := 160.0
@@ -124,6 +126,11 @@ var _time_s := 0.0
 var _last_min := -1.0
 var _torn_down := false
 var _fs := {}
+
+
+## Cloud WE: what the ground leaves of their pace to those who walk and those who drive (WeatherActs.pace).
+var pace_foot := 1.0
+var pace_cart := 1.0
 
 
 func setup(p_world: Object, p_clock: ValleyClock, p_gate: AmbientBarkGate, opts: Dictionary = {}) -> void:
@@ -713,7 +720,7 @@ func _place(g: Group, dt: float, players: Array) -> void:
 	# Nearest player: slow and stop a cart, step a walker aside.
 	var p2: Vector2 = (rp["p"] as Vector2) + right * (g.lane if not g.is_cart else 0.6)
 	var nearest := INF
-	var want_slow := 1.0
+	var want_slow := pace_cart if g.is_cart or g.mules > 0 else pace_foot
 	var want_aside := 0.0
 	for p_v: Variant in players:
 		var pp := p_v as Vector3
@@ -729,6 +736,8 @@ func _place(g: Group, dt: float, players: Array) -> void:
 					want_slow = minf(want_slow, (ahead - _cart_stop) / (_cart_slow - _cart_stop))
 		elif dist < _aside_m * 2.5 and ahead > -0.5:
 			want_aside = _aside_m * (1.0 if to.dot(right) <= 0.0 else -1.0)
+	if held.has(g.id):
+		want_slow = 0.0
 	g.slow = move_toward(g.slow, want_slow, dt / (0.4 if want_slow < g.slow else 1.5))
 	g.aside = move_toward(g.aside, want_aside, dt * 1.6)
 	p2 += right * g.aside
@@ -911,6 +920,44 @@ func frame_note() -> String:
 		if int(_fs[k]) != 0:
 			bits.append("%s %s" % [k, ("%.1fms" % (float(_fs[k]) / 1000.0)) if k.ends_with("_us") else str(_fs[k])])
 	return " ".join(bits)
+
+
+## Lane N (ValleyShare): the cart of `road` sets out from the town's end now, outward bound. Its id, 0 when none is about.
+func send_off(road: String) -> int:
+	if clock == null:
+		return 0
+	for g: Group in groups:
+		if g.road != road or not g.is_cart or parked.has(g.id) or g.moving_rank >= moving_share(clock.minute_f()):
+			continue
+		if g.stop_i >= 0:
+			_end_stop(g)
+		var r: Dictionary = roads[road]
+		var span := float(r["s1"]) - float(r["s0"])
+		var base := (float(g.slot) + g.phase * 0.6) / float(_slots_on(g)) * span * 2.0 + (span if g.dir == 1 else 0.0)
+		g.s_offset = base + g.speed * _time_s - 0.5
+		g.moving = true
+		_place(g, 0.0, [])
+		return g.id
+	return 0
+
+
+func group_pos(id: int) -> Vector3:
+	for g: Group in groups:
+		if g.id == id:
+			return g.pos
+	return Vector3.INF
+
+
+## The road `ahead_m` before group `id`, the way it is going: {pos, dir}.
+func point_ahead(id: int, ahead_m: float) -> Dictionary:
+	for g: Group in groups:
+		if g.id == id:
+			var r: Dictionary = roads[g.road]
+			var rp := road_point(g.road, clampf(g.s + ahead_m * g.s_dir, 0.0, float(r["len"])))
+			var p: Vector2 = rp["p"]
+			var d: Vector2 = (rp["d"] as Vector2) * g.s_dir
+			return {"pos": Vector3(p.x, _ground(p.x, p.y), p.y), "dir": Vector3(d.x, 0.0, d.y)}
+	return {"pos": Vector3.ZERO, "dir": Vector3.FORWARD}
 
 
 func roster() -> Array:

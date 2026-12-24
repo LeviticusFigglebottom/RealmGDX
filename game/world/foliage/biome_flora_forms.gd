@@ -45,7 +45,7 @@ func build(form: String) -> void:
 		"spire": _spire()
 		"windbent": _windbent()
 		"round": _round()
-		"knees": _knees()
+		"knees", "stilts": _knees()
 		"flat_crown": _flat_crown()
 		"palm": _palm()
 		"column": _column()

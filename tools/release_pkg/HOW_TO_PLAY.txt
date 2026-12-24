@@ -9,8 +9,10 @@ mind their prices and talk about what they saw. You arrive as a traveller with
 a past of your own. What you do here will be remembered.
 
 This guide covers starting the game, your first journey, what there is to
-find in this release, and the keys. Every key can be changed in
-Settings > Controls, and a gamepad works too.
+find in this release, and the controls. The keys named here are the ones the
+game starts with. Nearly all of them can be changed in Settings > Controls,
+and the signs and prompts in the game always name the key you have now. The
+whole game can also be played with a gamepad (section 5).
 
 --------------------------------------------------------------------------------
 1. STARTING THE GAME
@@ -106,10 +108,10 @@ Settings > Controls, and a gamepad works too.
       thatch alight. Either way, the valley will remember.
     - The Sunken Flagon: press E at the tavern door, or simply walk in, to
       step inside. Its regulars have names, habits and long memories.
-      Talk to them (E); some will remember you tomorrow. When the night is
-      old, rest (N). To leave, turn back to the door you came in by and
-      press E; the evening outside has gone on without you. From the
-      forecourt, E rents a room for the night instead.
+      Talk to them (E); some will remember you tomorrow. To let the day
+      pass until evening, rest (N). To leave, turn back to the door you
+      came in by and press E; the evening outside has gone on without you.
+      From the forecourt, E rents a room for the night instead.
 
   AROUND THE VALLEY
     Those who keep the valley's crafts leave their work where you can find
@@ -178,8 +180,9 @@ Settings > Controls, and a gamepad works too.
 
   MAGIC
     Spells need a staff in hand. With a staff, the attack (left mouse) or G
-    casts the spell you have chosen. If you began as a caster, 5, 6 and 7
-    choose among the spells you know.
+    casts the spell you have chosen. A spell on your quick bar is chosen by
+    its number (1 to 7). If you began as a caster, 5, 6 and 7 hold spells
+    you know; in the Sunken Flagon they choose Flame, Tide and Storm.
     While the staff is in hand, the lower right corner shows the three
     substances, the one you have chosen marked with a diamond, and what your
     next cast will be. Fire spreads
@@ -206,18 +209,21 @@ Settings > Controls, and a gamepad works too.
     - Halungard Hamlet, a second settlement on the hillside. It is still
       being finished and can run slowly.
     - The Sunken Flagon on its own, for a whole evening among its patrons.
-      Press F1 there for a reminder of the keys.
+      Press F1 there for a reminder of the keys (it works in the valley
+      too).
     - The Sunken Vault, a deep crypt of old mechanisms and traps, kept by a
       Vault Warden.
 
 --------------------------------------------------------------------------------
-4. CONTROLS (KEYBOARD AND MOUSE DEFAULTS)
+4. CONTROLS (KEYBOARD AND MOUSE, AS THE GAME STARTS)
 --------------------------------------------------------------------------------
+
+  These are the first settings. Section 6 tells how to change them.
 
   MOVING
     W A S D             Walk
-    Shift               Sprint
-    C or Ctrl           Crouch, sneak
+    Shift (hold)        Sprint
+    C or Ctrl (hold)    Crouch, sneak
     Space               Jump, climb over a ledge
     X                   Sit down, stand up
 
@@ -232,47 +238,51 @@ Settings > Controls, and a gamepad works too.
   FIGHTING
     Left mouse          Attack: tap for a quick blow, hold for a heavy one
     Mouse button 5      Heavy attack
-    Right mouse         Block; block just as a blow lands to parry it
-    Alt or Mouse btn 4  Dodge
+    Right mouse (hold)  Block; block just as a blow lands to parry it
+    Alt or Mouse button 4
+                        Dodge
     F                   Shove, bash with a shield
     Q                   Next weapon
-    1 to 7              Quick bar: weapons, food, dressings and spells, as
-                        you laid them there (I)
     B                   Change fighting style
     R                   Next stance; 8, 9 and 0 pick Guard, Flow or Press
     Y (hold)            Yield
 
+  THE QUICK BAR (in the valley)
+    1 to 7              Use what you put there: a weapon, a shield, food,
+                        a dressing or a spell
+    =                   Eat, drink or bind a wound with the first thing on
+                        the bar that will do
+
   MAGIC
     G                   Cast (staff in hand; a touch up close)
-    5 6 7               The spells you know, if you began as a caster
-    Tab (hold)          Spell and belt wheel (in the Sunken Flagon)
+    5 6 7               Flame, Tide, Storm (in the Sunken Flagon)
+    Tab                 Next spell
 
   THE WORLD
     E                   Use, talk, open, take
-    T                   Take what is not yours
-    =                   Eat, or bind a wound
-    Z                   Orders for your companions
-    N                   Rest and let time pass (in the Sunken Flagon;
-                        in the valley, rent a room at its door)
+    T                   Take what is not yours (in the Sunken Flagon)
+    N                   Wait and let time pass
     H                   Whistle for your horse (in the valley); E at
                         her side to mount or get down
+    F2 F3 F4 F6         Shout to your war band, once you lead one:
+                        follow, hold, charge, fall back
 
   BOOKS AND MAPS
     J  Journal          I  Inventory        M  Map
     ;  Market           '  Crafting         L  Chronicle
     K  Character        P  Companions       O  Council
     U  Standing
-    F11 Chronicle book  F8  Your Worldline   (in the valley)
-    \  Realm Ledger
+    F11 Chronicle book  F8  Your Worldline  \  Realm Ledger  (in the valley)
     [  ]  or  Q  E      Previous or next page while a book is open
+    Page Up, Page Down  Scroll a long page
     Esc                 Close the open book or window
 
   TRAVEL, SAVING AND THE REST
     F7                  The waypost: travel to another place
-    F1                  Show the keys on the screen
+    F1                  The first keys; again: every key; again: away
     F5                  Quick save
     F9                  Load your quick save
-    Tab                 Photo mode in the valley; Esc to leave it
+    -                   Photo mode; Esc to leave it
     Esc                 Pause: Resume, Journal & Map, Settings,
                         Save Journey, Return to Title, Quit to Desktop
 
@@ -282,7 +292,128 @@ Settings > Controls, and a gamepad works too.
     Esc or Tab          Say farewell
 
 --------------------------------------------------------------------------------
-5. SAVING
+5. CONTROLS (GAMEPAD, AS THE GAME STARTS)
+--------------------------------------------------------------------------------
+
+  Buttons are named as on an Xbox pad. On a PlayStation pad the same places
+  are Cross (A), Circle (B), Square (X), Triangle (Y), L1 and R1 (LB and RB),
+  L2 and R2 (LT and RT), and Create and Options (View and Menu). Prompts in
+  the game change to pad buttons as soon as you touch the pad.
+
+  ON THEIR OWN
+    Left stick          Walk
+    Right stick         Look
+    Left stick press    Sprint (hold)
+    Right stick press   Lock on to a foe, or let go
+    A                   Jump, climb over a ledge
+    B                   Dodge
+    X                   Use, talk, open, take
+    Y                   Next stance
+    RT                  Attack: tap for a quick blow, hold for a heavy one
+    LT                  Block (hold)
+    D-pad up            Eat, drink or bind a wound from the quick bar
+    D-pad down          Crouch (hold)
+    D-pad left          Next weapon
+    D-pad right         Next spell
+    Menu                Pause
+    LB (tap)            Cast
+    RB (tap)            Shove
+    View (tap)          Inventory, and from there every other page
+
+  HELD BUTTONS
+    LB, RB and View each turn the other buttons into a second set while you
+    hold them. Hold one for a moment and a card on the screen lists its set.
+
+    HOLD LB
+    LB + A, X or Y      Fifth, sixth and seventh place on the quick bar
+    LB + B              Change fighting style
+    LB + D-pad up       Guard stance
+    LB + D-pad right    Flow stance
+    LB + D-pad down     Press stance
+    LB + D-pad left     Yield (keep holding)
+    LB + LT             Lock on to the next foe to the left
+    LB + RT             Lock on to the next foe to the right
+    LB + Menu           Load your quick save
+
+    HOLD RB
+    RB + RT             Heavy attack
+    RB + A              Whistle for your horse
+    RB + B              Sit down, stand up
+    RB + X              Take what is not yours (in the Sunken Flagon)
+    RB + D-pad up       War band: follow
+    RB + D-pad down     War band: hold
+    RB + D-pad right    War band: charge
+    RB + D-pad left     War band: fall back
+    RB + Left stick press
+                        Wait and let time pass
+    RB + Right stick press
+                        First or third person
+    RB + Menu           Photo mode
+    RB + Right stick up or down
+                        Camera closer or further
+
+    HOLD VIEW
+    View + D-pad up     Map
+    View + D-pad down   Journal
+    View + D-pad left   Character
+    View + D-pad right  Companions
+    View + A            Chronicle
+    View + B            Reminder of the controls
+    View + X            Chronicle book
+    View + Y            Your Worldline
+    View + LB           Market
+    View + RB           Crafting
+    View + LT           Council
+    View + RT           Standing
+    View + Left stick press
+                        The waypost
+    View + Right stick press
+                        Realm Ledger
+    View + Menu         Quick save
+
+  IN MENUS, BOOKS AND CONVERSATION
+    The d-pad moves, A chooses, B goes back. LB and RB turn the pages, and
+    the right stick scrolls a long one.
+
+--------------------------------------------------------------------------------
+6. MAKING THE CONTROLS AND THE SCREEN YOUR OWN
+--------------------------------------------------------------------------------
+
+  All of this is in Settings, from the title screen or the pause menu. It is
+  kept for you as you change it.
+
+  KEYS AND BUTTONS (Settings > Controls)
+    - Every action has room for two keys (or mouse buttons) and one gamepad
+      button. Press the one you want to change, then press the new key or
+      button. Esc, or Menu on the gamepad, stops without changing anything.
+    - "Add" gives an action its second key, and "Clear" takes it away again.
+      Both keys work; prompts name the first.
+    - You can use pairs too: hold Ctrl, Shift or Alt with a key, or LB, RB
+      or View with a button.
+    - If a key already belongs to something else, the page says so and asks:
+      Swap, Replace or Cancel.
+    - "Default" puts one action back as it was; "Reset All" puts back all of
+      them.
+    - A few are fixed: Esc, Enter and Space in menus, and the numbers and
+      the way out of a conversation.
+    - Playing with the mouse in your left hand? "Left Hand: Arrow Keys" and
+      "Left Hand: Number Pad" set the whole keyboard for you at once.
+
+  HOLD OR TOGGLE (Settings > Controls)
+    Sprint, crouch, the held attack, block and yield can each be
+    held down, or pressed once to start and once more to stop.
+
+  TEXT AND INTERFACE (Settings)
+    - Text Size (under Accessibility): from 85% to 175%.
+    - Interface Scale (under Display & Graphics): from 75% to 200%. It is
+      shown only as large as the words still fit on the screen; when that is
+      less than you chose, Settings says so beside the slider and keeps your
+      choice.
+    - Accessibility also has captions, less camera motion, and signs that do
+      not rely on colour.
+
+--------------------------------------------------------------------------------
+7. SAVING
 --------------------------------------------------------------------------------
 
   - Save Journey (in the pause menu) or F5 records your journey at any time.
@@ -308,7 +439,7 @@ Settings > Controls, and a gamepad works too.
   build, or copy the saves\ folder somewhere safe first.
 
 --------------------------------------------------------------------------------
-6. IF SOMETHING GOES WRONG
+8. IF SOMETHING GOES WRONG
 --------------------------------------------------------------------------------
 
   - "Missing game data", or the game closes at once: unpack the entire ZIP

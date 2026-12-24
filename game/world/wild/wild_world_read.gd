@@ -14,6 +14,7 @@ extends RefCounted
 ## facts (true = 1), so data/surfacing/wild_encounters.json can weigh them; words for the texts in ctx.names.
 ## Read-only: nothing here writes to the session or the Chronicle.
 
+const JourneyKnobsT := preload("res://core/journey_knobs.gd")
 const VOX_PER_M := 16.0
 const TICKS_PER_DAY := 1440
 const TICKS_PER_MONTH := 43200
@@ -122,6 +123,16 @@ static func read(session: Object, slot: int, place: Dictionary, clock: Dictionar
 	var spirit_filter: Dictionary = ((kinds.get("ghost", {}) as Dictionary).get("cast", {}) as Dictionary).get("monster", {})
 	f["beasts_near"] = 0.0 if beast_filter.is_empty() else clampf(WildEncounterDirector.pool_weight(WildEncounterDirector.monster_pool(beast_filter, ctx)) / 3.0, 0.0, 1.0)
 	f["spirits_near"] = 0.0 if spirit_filter.is_empty() else clampf(WildEncounterDirector.pool_weight(WildEncounterDirector.monster_pool(spirit_filter, ctx)) / 2.0, 0.0, 1.0)
+	# What kind of world it is (cloud PR; TownWorld.facts' levels, 0 at the usual): rules reach the valley's own roads too.
+	var lv: Dictionary = TownWorld.levels(JourneyKnobsT.overrides_of(session)) if session != null else {}
+	f["wild_world"] = clampf((float(lv.get("wild", 1)) - 1.0) / 3.0, 0.0, 1.0)
+	f["wild_night"] = f["wild_world"] * float(f.get("night", 0.0))
+	f["dead_walk"] = 1.0 if int(lv.get("undead", 2)) >= 3 else 0.0   # theme-lint: ok (a level of TownWorld, not shown)
+	f["outlaw_world"] = 1.0 if int(lv.get("bandits", 2)) >= 3 else 0.0
+	f["war_elsewhere"] = 0.0
+	if ch != null and ch.has_method(&"get_realms") and (ch.call(&"get_realms") as Array).any(func(r: Variant) -> bool:
+			return r is Dictionary and bool((r as Dictionary).get("alive", true)) and int((r as Dictionary).get("wars", 0)) > 0):
+		f["war_elsewhere"] = 1.0
 	return {"facts": f, "ctx": ctx}
 
 
@@ -147,6 +158,8 @@ static func _read_chronicle(ch: Object, valley_sid: int, reach_km: float, tick: 
 		f[k] = 0.0
 	names["realm"] = "the realm"
 	names["enemy"] = "its enemies"
+	names["ruler"] = "whoever sits there now"
+	names["rival"] = "the lord next door"
 	names["from_place"] = "the next valley"
 	names["place"] = "the next valley"
 	if ch == null or not ch.has_method(&"get_settlements"):
@@ -161,6 +174,7 @@ static func _read_chronicle(ch: Object, valley_sid: int, reach_km: float, tick: 
 	f["home_unrest"] = clampf(float(home.get("unrest", 0.0)), 0.0, 1.0)
 	f["home_famine"] = 1.0 if bool(home.get("famine", false)) else 0.0
 	f["patrol_strength"] = clampf(float(home.get("garrison", 0)) / GARRISON_FULL, 0.0, 1.0)
+	_read_rivals(ch, realm_id, names)
 	# War.
 	for r_v: Variant in ch.call(&"get_realms"):
 		if not (r_v is Dictionary) or int((r_v as Dictionary).get("id", 0)) != realm_id:
@@ -236,6 +250,25 @@ static func _read_chronicle(ch: Object, valley_sid: int, reach_km: float, tick: 
 			f["barrows_near"] = 1.0
 	lair_pois.sort()
 	f["lairs_near"] = clampf(float(lairs) / 4.0, 0.0, 1.0)
+
+
+## Who rules here, and the largest other realm that stands (words for the texts; war puts its enemy first).
+static func _read_rivals(ch: Object, realm_id: int, names: Dictionary) -> void:
+	var most := 0
+	var foes: Array = []
+	var realms: Array = ch.call(&"get_realms")
+	for r_v: Variant in realms:
+		if r_v is Dictionary and int((r_v as Dictionary).get("id", 0)) == realm_id and realm_id != 0:
+			foes = Array((r_v as Dictionary).get("enemies", PackedInt64Array()))
+			if String((r_v as Dictionary).get("leader_name", "")) != "":
+				names["ruler"] = String((r_v as Dictionary)["leader_name"])
+	for r_v: Variant in realms:
+		if not (r_v is Dictionary) or int((r_v as Dictionary).get("id", 0)) == realm_id or not bool((r_v as Dictionary).get("alive", true)):
+			continue
+		var size := int((r_v as Dictionary).get("settlements", 0)) + (100000 if int((r_v as Dictionary).get("id", 0)) in foes else 0)
+		if size > most:
+			most = size
+			names["rival"] = String((r_v as Dictionary).get("name", names["rival"]))
 
 
 static func _read_player(session: Object, slot: int, f: Dictionary) -> void:

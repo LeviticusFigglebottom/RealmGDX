@@ -9,7 +9,7 @@ extends SceneTree
 ##        seconds, no wolf starts on him; a drive that fails costs health
 ##   WC4  the boar wallow: watching gives a tusk; the drive pays (or, failing, costs health)
 ##   WC5  the grotto: the ledge behind the falls gives a pearl once, then is bare
-##   WC6  the barrow's stone door: what it tells is a sentence, not a state line
+##   WC6  the barrow's stone door, or where this world has none the picture stone: what it tells is a sentence, not a state line
 ##   WC7  no card told a state tag, a doubled article or an unfilled word; planted: the old words are caught
 ##   WC8  no SCRIPT ERROR
 ##
@@ -131,7 +131,13 @@ func _run() -> void:
 		for c: Dictionary in pl.wp.choices_of(String(r["poi"]), ["day"] as Array[String]):
 			if String((c.get("effect", {}) as Dictionary).get("lore", "")) == "history" and grave == "":
 				grave = String(r["id"])
-	if await _open(p, pl, grave):
+	if grave == "":                                   # this world's Chronicle dug no grave by the valley (its sites differ since next3): the picture stone tells it then
+		var stone := _place_of(pl, ValleyMemory.STONE)
+		var read := ""
+		if stone != "" and await _open(p, pl, stone):
+			read = String((await _press(p, pl, "read")).get("text", ""))
+		_gate("WC6", read.contains("The Chronicle tells it so: ") and slip(read) == "", "what a place remembers is told as a sentence", "%s: %s" % [stone, read])
+	elif await _open(p, pl, grave):
 		var tx := ""
 		for cid: String in p.card_ids():
 			for c: Dictionary in pl.wp.choices_of(String(pl.place_by_id(grave)["poi"]), ["day"] as Array[String]):

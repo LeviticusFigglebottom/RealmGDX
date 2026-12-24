@@ -75,7 +75,8 @@
       ],
       "consumer": "game/scenes/valley/valley_combat_encounters.gd",
       "token": "\".shove_m\"",
-      "doc": "metres a landed blow drives the foe back (nudge_target: walls still hold him)"
+      "doc": "metres a landed blow drives the foe back (nudge_target: walls still hold him)",
+      "act": "attack"
     },
     "heavy.stagger_add_s": {
       "op": "add",
@@ -88,6 +89,18 @@
       "consumer": "game/scenes/valley/valley_combat_encounters.gd",
       "token": "\".stagger_add_s\"",
       "doc": "seconds added to a stagger the hero's blow causes (guard broken or poise broken)"
+    },
+    "heavy.act_split": {
+      "op": "add",
+      "min": 0.0,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "act": "heavy_attack",
+      "consumer": "game/scenes/valley/valley_combat_encounters.gd",
+      "token": "\".act_split\"",
+      "doc": "a heavy blow on a raised shield splits it for good: he raises no guard again (SkFoeActs.split_shield)"
     }
   },
   "perks": [
@@ -96,12 +109,14 @@
       "tier": 1,
       "side": "a",
       "legacy": "heavy_25",
+      "kind": "number",
       "effects": []
     },
     {
       "id": "heavy_1b",
       "tier": 1,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "heavy.stagger_add_s",
@@ -115,12 +130,20 @@
       "tier": 2,
       "side": "a",
       "legacy": "heavy_50",
-      "effects": []
+      "kind": "act",
+      "effects": [
+        {
+          "key": "heavy.act_split",
+          "value": 1.0,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "heavy_2b",
       "tier": 2,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "heavy.kill_stamina",
@@ -134,12 +157,14 @@
       "tier": 3,
       "side": "a",
       "legacy": "heavy_75",
+      "kind": "number",
       "effects": []
     },
     {
       "id": "heavy_3b",
       "tier": 3,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "heavy.damage_mult",
@@ -153,12 +178,14 @@
       "tier": 4,
       "side": "a",
       "legacy": "heavy_100",
+      "kind": "number",
       "effects": []
     },
     {
       "id": "heavy_4b",
       "tier": 4,
       "side": "b",
+      "kind": "act",
       "effects": [
         {
           "key": "heavy.shove_m",
@@ -171,6 +198,7 @@
       "id": "heavy_5a",
       "tier": 5,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "heavy.stamina_mult",
@@ -183,6 +211,7 @@
       "id": "heavy_5b",
       "tier": 5,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "heavy.band_damage_mult",
@@ -195,6 +224,7 @@
       "id": "heavy_6a",
       "tier": 6,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "heavy.poise_mult",
@@ -207,6 +237,7 @@
       "id": "heavy_6b",
       "tier": 6,
       "side": "b",
+      "kind": "act",
       "effects": [
         {
           "key": "heavy.kill_stamina",
@@ -224,6 +255,7 @@
       "id": "heavy_7a",
       "tier": 7,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "heavy.damage_mult",
@@ -236,6 +268,7 @@
       "id": "heavy_7b",
       "tier": 7,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "heavy.stagger_add_s",
@@ -248,6 +281,7 @@
       "id": "heavy_8a",
       "tier": 8,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "heavy.pierce_add",
@@ -260,6 +294,7 @@
       "id": "heavy_8b",
       "tier": 8,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "heavy.band_damage_mult",
@@ -272,6 +307,7 @@
       "id": "heavy_9a",
       "tier": 9,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "heavy.reach_add_m",
@@ -284,6 +320,7 @@
       "id": "heavy_9b",
       "tier": 9,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "heavy.stamina_mult",
@@ -301,6 +338,7 @@
       "id": "heavy_10a",
       "tier": 10,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "heavy.damage_mult",
@@ -313,6 +351,7 @@
       "id": "heavy_10b",
       "tier": 10,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "heavy.kill_stamina",

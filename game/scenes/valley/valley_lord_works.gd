@@ -149,7 +149,7 @@ func read_state() -> Dictionary:
 func refresh() -> Dictionary:
 	state = read_state()
 	var w := _world()
-	if state.is_empty() or w == null or w.landscape == null:
+	if state.is_empty() or w == null or w.landscape == null or not ThemeTown.runs("lord_works"):      # B5 (ThemeTown)
 		return state
 	var lp := ValleyLordPlaces.ensure_lord(host)
 	if not lp.is_built_for(w):
@@ -281,8 +281,10 @@ func _ensure_levy() -> void:
 		f["aggro"] = false
 		f["state"] = "idle"
 		f["yaw"] = PI
+		f["at_ease"] = true                     # called up, drawn up on the green: blades stay in their scabbards
 		var actor := f.get("actor") as EncounterActor
 		if actor != null:
+			actor.at_peace(true, true)
 			actor.place(p, PI)
 		levy_ids.append(id)
 

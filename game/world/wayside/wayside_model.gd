@@ -607,6 +607,8 @@ static func fill(d: Dictionary, t: String, v: Dictionary) -> String:
 	var cw: Array = (d.get("words", {}) as Dictionary).get("count_words", [])
 	var n := int(v.get("count", 0))
 	var word := String(cw[n]) if n >= 0 and n < cw.size() else str(n)
+	if n <= 0:                                             # they are named before the last of them has sat down: "No one travellers sit" (QA)
+		word = "some"
 	out = out.replace("{count_word_cap}", word.substr(0, 1).to_upper() + word.substr(1)).replace("{count_word}", word)
 	for k: Variant in v.keys():
 		out = out.replace("{" + String(k) + "}", str(v[k]))

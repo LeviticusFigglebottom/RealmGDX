@@ -8,6 +8,8 @@ extends RefCounted
 ## hooks: Array}. Its origin is the footprint centre at ground level; +Z is its front.
 
 const S := 1.0 / 16.0
+const HomeDwellers := preload("res://world/grammar/home_dwellers.gd")
+const BuilderLooks := preload("res://world/grammar/builder_looks.gd")
 ## Buildings drawn by a Pen here (not grown by a grammar): CraftJob builds them like props.
 const PEN_STRUCTURES: Array[String] = ["tavern_hall"]
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
@@ -454,6 +456,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 	var biome := StringName(String(ctx.get("biome", "temperate_meadow")))
 	var culture := StringName(String(ctx.get("culture", "hearthfolk")))
 	var kn := StringName(kind)
+	if ThemeTown.is_theme_type(kind):
+		return ThemeTown.grow(kind, seed_v)            # B5: one of the active theme's own building types
 	if CultureForms.has_type(kn):
 		return CultureForms.grow(kn, seed_v, ctx)      # a people's own building (docs/CULTURES.md 7.4)
 	var civic := civic_builder(kn)
@@ -540,6 +544,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			if res.has("door_facing"):
 				var dn := Vector3i(res["door_facing"])
 				meta["door_n"] = [dn.x, dn.y, dn.z]       # the door's outward facing (SettlementDoors); read by nothing else
+		if ctx.has("home"):
+			_look_round_forge(vol, res, meta)
 		return {"vol": vol, "meta": meta}
 	var cctx := {culture = String(culture), biome = String(biome)}
 	if ctx.has("wealth"):
@@ -566,6 +572,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 	if CottageGrammar.plan_refused(plan2) != "":
 		desc["type"] = "cottage"
 		plan2 = CottageGrammar.plan_for(desc, cctx)
+	var home: Dictionary = ctx.get("home", {})
+	HomeDwellers.settle(plan2, home)            # a named house's own people inside; nothing outside reads them
 	var pf := CottageGrammar.prefab(plan2)
 	var sz: Vector3i = pf.size
 	var lo: Vector3i = pf.lo
@@ -578,6 +586,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			var at: Vector3i = d["at"]
 			meta2["front_door"] = [at.x, at.y, at.z, int(d.get("w", 12)), int(d.get("h", 32))]
 			break
+	if not home.is_empty():
+		meta2["looks"] = (pf.c as CottageBuilder).anchors.get(&"looks", [])
 	if cctx.has("wealth"):
 		# What a check of its rooms needs (HouseRoom): where the hearth, the stairs and the beds of the ground floor are used from.
 		var uses: Array = []
@@ -588,6 +598,33 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 				uses.append([String(u.kind), (u.at as Array).map(func(q: Vector2i) -> Array: return [q.x, q.y])])
 		meta2["uses"] = uses
 	return {"vol": pf.vol, "meta": meta2}
+
+
+## The walked town's smithy as ValleyWorld.home_inside tells it: the pieces M4StructureBuilder._build_smithy sets (the
+## quench butt stands 15 east and 1 north of the anvil), the doorway as wide as it is open.
+static func _look_round_forge(vol: VoxelVolume, res: Dictionary, meta: Dictionary) -> void:
+	var at := {}
+	for op: Dictionary in res["ops_placed"]:
+		var o3 := Vector3i(op["origin"])
+		at[String(op["op"])] = Vector2i(o3.x, o3.z)
+	if not at.has("forge_hearth"):          # theme-lint: ok (the builder's op)
+		return
+	var anvil: Vector2i = at["anvil"]          # theme-lint: ok (the builder's op)
+	var pieces: Array = [["anvil", anvil], ["forge", at["forge_hearth"]], ["quench", anvil + Vector2i(15, -1)]]      # theme-lint: ok (kinds of look)
+	for s: Dictionary in (res["room_slots"] as Dictionary).get(&"shop", []):
+		pieces.append(["counter", Vector2i(Vector3i(s["pos"]).x, Vector3i(s["pos"]).z)])
+	meta["looks"] = BuilderLooks.of(vol, res, pieces)
+	var dw := Vector3i(res["door_world_pos"])
+	var wide := 0
+	for side: int in [-1, 1]:
+		var k := 0 if side < 0 else 1
+		while k < 16 and vol.get_voxel(dw.x + side * k, dw.y + 16, dw.z) == 0:
+			k += 1
+			wide += 1
+	var high := 0
+	while high < 48 and vol.get_voxel(dw.x, dw.y + high, dw.z) == 0:
+		high += 1
+	meta["front_door"] = [dw.x, dw.y, dw.z, wide, high]
 
 
 static func _v3i(a: Variant) -> Vector3i:
@@ -679,10 +716,14 @@ func finish_structure(g: Dictionary) -> Dictionary:
 		out.merge({"col": scol,
 			"size": Vector3(lot) * S, "lights": lights, "hooks": [], "top": _chimney_top(vol, off)})
 		_plant_boxes(out, boxes, off)
+		if meta.has("flames"):
+			out["flames"] = (meta["flames"] as Array).map(func(f: Array) -> Dictionary:
+				return {"pos": Vector3(float(f[0]), float(f[1]), float(f[2])) * S + off, "size": float(f[3])})
 		if meta.has("door"):
 			out["door"] = Vector3(_v3i(meta["door"])) * S + off
 			if meta.has("door_n"):
 				out["door_n"] = Vector3(_v3i(meta["door_n"]))
+		_inside_of(meta, off, out)
 		return out
 	var sz := _v3i(meta["size"])
 	var lo2 := _v3i(meta["lo"])
@@ -696,12 +737,27 @@ func finish_structure(g: Dictionary) -> Dictionary:
 		"size": Vector3(hi2 - lo2 + Vector3i.ONE) * S, "lights": [{"pos": Vector3(0.0, 1.4, 0.0), "color": Color(1.0, 0.70, 0.38), "energy": 1.4, "range": 6.5}],
 		"hooks": [], "top": _chimney_top(vol, off2)})
 	_plant_boxes(out2, boxes, off2)
+	_inside_of(meta, off2, out2)
+	return out2
+
+
+## The front door and the looks of a house whose meta carries them, in prefab space.
+static func _inside_of(meta: Dictionary, off2: Vector3, out2: Dictionary) -> void:
 	if meta.has("front_door"):
 		var fd: Array = meta["front_door"]
 		# Prefab space: the doorway's centre line on the sill, at the outer face of the front wall plane.
 		out2["front_door"] = {"at": Vector3(float(fd[0]), float(fd[1]), float(fd[2]) + 1.0) * S + off2,
 			"w": float(fd[3]) * S, "h": float(fd[4]) * S}
-	return out2
+	if meta.has("looks"):
+		# Prefab space: where a body stands to look at each piece of a named house (ValleyWorld.home_inside).
+		var looks: Array = []
+		for l: Array in meta["looks"]:
+			var look := {"kind": String(l[0]), "floor": String(l[1]),
+				"pos": Vector3(float(l[2]) + 0.5, float(l[3]), float(l[4]) + 0.5) * S + off2}
+			if l.size() > 6:
+				look["way"] = Vector3(float(l[5]), 0.0, float(l[6]))      # the keeper's face
+			looks.append(look)
+		out2["looks"] = looks
 
 
 ## P1 perf, town scale: a building's coarse mesh for far eyes, from `half`, its volume in voxels twice the size
