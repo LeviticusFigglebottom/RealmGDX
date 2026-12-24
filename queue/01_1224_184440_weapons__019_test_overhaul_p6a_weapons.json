@@ -1,1 +1,0 @@
-{"req": "1224_184440_weapons", "name": "test_overhaul_p6a_weapons", "wt": "/home/user/w/aim", "cmd": "exec $G --headless --path game --script res://combat/tests/test_overhaul_p6a_weapons.gd", "guard": 2700, "mem": 0.7}

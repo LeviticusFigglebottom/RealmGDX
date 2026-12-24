@@ -1,1 +1,0 @@
-{"req": "1224_184440_weapons", "name": "test_cover", "wt": "/home/user/w/aim", "cmd": "exec $G --headless --path game --script res://rig/figure/tests/test_cover.gd", "guard": 2700, "mem": 0.8}

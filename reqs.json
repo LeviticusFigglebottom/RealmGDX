@@ -1,31 +1,8 @@
 {
- "1224_023229_worldgen": {
-  "branch": "claude/prod-worldgen-water",
-  "commit": "a289a2864"
- },
- "1223_174337_worldgen": {
-  "branch": "claude/prod-worldgen-water",
-  "commit": "43174f3a8"
- },
  "1223_180636_creatures": {
   "branch": "claude/prod-roost-beast",
   "commit": "2e38a2e42",
   "keep": "/home/user/w/keep/1223_180636_creatures.md"
- },
- "1223_161446_motion": {
-  "branch": "claude/prod-motion-swim-one",
-  "commit": "f133c89ee",
-  "keep": "/home/user/w/keep/1223_161446_motion.md"
- },
- "1223_162523_worldgen": {
-  "branch": "claude/prod-worldgen-water",
-  "commit": "4a4ee9105",
-  "keep": "/home/user/w/keep/1223_162523_worldgen.md"
- },
- "1223_163937_motion": {
-  "branch": "claude/prod-motion-swim-one",
-  "commit": "08002f070",
-  "keep": "/home/user/w/keep/1223_163937_motion.md"
  },
  "1224_030402_worldgen": {
   "branch": "claude/prod-worldgen-shapes",
@@ -86,5 +63,9 @@
  "1224_184440_weapons": {
   "branch": "claude/prod-weapons-aim",
   "commit": "36c1defc0"
+ },
+ "1224_174114_nature_gt3": {
+  "branch": "claude/prod-nature-dry",
+  "commit": "20ab51842"
  }
 }

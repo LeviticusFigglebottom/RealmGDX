@@ -1,1 +1,0 @@
-{"req": "1224_171704_worldgen", "name": "test_region_landforms.on_86450d4b", "wt": "/home/user/w/wcountry", "cmd": "exec $G --headless --path game --script res://world/region/tests/test_region_landforms.gd", "guard": 2700, "mem": 3.3}

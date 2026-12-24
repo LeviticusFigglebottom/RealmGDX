@@ -3,9 +3,8 @@
 **Branches of mine:** only `claude/cloud-gt3-runner`: the scripts I run with and the queue as it stood (README there; works as it is, no game code, nothing to merge). `claude/cloud-gt3-peoples` is an older session's.
 
 **Session of 24 December, second one (since 17:06 UTC, after the usage limit; a fresh box). Next steps, in the lead's order (INBOX 24 Dec 12:10 ET, 23 Dec 19:20 ET):**
-1. New requests on claude/pc-playtest3, claude/prod-motion-shoulders, claude/prod-weapons-aim, claude/prod-ui-player-words go first, whenever they come.
-2. 1224_173557_country, 1224_030402_worldgen (prod-worldgen-shapes), 1224_180226_worldgen and 1224_171704_worldgen (prod-worldgen-home 8436e257), 1224_023229_worldgen (water).
-3. (1224_171650_weapons is done.) 1224_025705_chart-survey, 1224_173052_creatures and 025722_chart-survey-b (they replace 005753), then the leftovers of 23 December in the table.
+1. The order is `gate/QUEUE.md` of 24 December 14:20 ET (one list for all runners, taken in PARTS; struck requests are named there). Parts of others' requests are answered in RES files ending in `_gt3`.
+2. Then 1224_184226_worldgen (prod-worldgen-country 86450d4b), 1224_182119_worldgen with its base rows 182130 (places), 1224_173052_creatures, the two chart-survey lists.
 Each RES file continued today has today's rows on top and the earlier sessions' part below under a heading of its own.
 
 **Which tests prove what**

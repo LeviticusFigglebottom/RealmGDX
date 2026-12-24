@@ -1,1 +1,0 @@
-{"req": "1224_184440_weapons", "name": "test_overhaul_p6b_live_combat", "wt": "/home/user/w/aim", "cmd": "exec $G --headless --path game --script res://scenes/valley/tests/test_overhaul_p6b_live_combat.gd", "guard": 1500, "mem": 5.7}

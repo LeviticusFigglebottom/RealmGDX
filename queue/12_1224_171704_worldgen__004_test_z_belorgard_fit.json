@@ -1,1 +1,0 @@
-{"req": "1224_171704_worldgen", "name": "test_z_belorgard_fit.on_86450d4b", "wt": "/home/user/w/wcountry", "cmd": "exec $G --headless --path game --script res://tests/z/test_z_belorgard_fit.gd", "guard": 2700, "mem": 3.7}
