@@ -3,7 +3,7 @@
  "doc": "Lane W's kinds of place (docs/cloud/y/BODIES.md has every key).",
  "kinds": {
   "windmill": {
-   "half": [6.5, 8.5], "height": 13.0, "lay": "level", "ground": "rise",
+   "half": [6.5, 9.25], "height": 13.0, "lay": "level", "ground": "rise",
    "spot": [1.6, 7.2], "seen": 700.0,
    "by_card": ["news"],
    "people": [
