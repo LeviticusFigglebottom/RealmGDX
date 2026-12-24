@@ -121,6 +121,10 @@ static func keep_of(kind: String, lie: Dictionary, at: Vector2, way := PackedVec
 		var u := float(i) / float(maxi(n - 1, 1)) * 2.0 - 1.0 if n > 1 else 0.0
 		var q := mid + turn(Vector2(u * (half.x - r), 0.0) if half.x > half.y else Vector2(0.0, u * (half.y - r)), yaw)
 		clear.append(Vector3(q.x, q.y, r + 1.0))
+	var c := r * 0.35                                        # ... and its four corners, which no round ground within it reaches
+	for s: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+		var q := mid + turn(s * (half - Vector2(c, c)), yaw)
+		clear.append(Vector3(q.x, q.y, c * 1.42 + 0.5))
 	clear.append(Vector3(at.x, at.y, 2.5))
 	for w in way:
 		clear.append(Vector3(w.x, w.y, 2.0))

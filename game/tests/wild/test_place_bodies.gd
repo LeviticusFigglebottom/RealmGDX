@@ -271,7 +271,7 @@ static func keeps_nothing(kind: String, keep: Dictionary, lie: Dictionary) -> St
 	if (keep["keep_rects"] as Array).is_empty() or (keep["keep_clear"] as Array).is_empty():
 		return "it tells none"
 	var half := PoiBody.half_of(kind)
-	for q: Vector2 in [Vector2.ZERO, Vector2(half.x, 0) * 0.9, Vector2(-half.x, 0) * 0.9, Vector2(0, half.y) * 0.9, Vector2(0, -half.y) * 0.9, PoiBody.spot_of(kind)]:
+	for q: Vector2 in [Vector2.ZERO, Vector2(half.x, 0) * 0.9, Vector2(-half.x, 0) * 0.9, Vector2(0, half.y) * 0.9, Vector2(0, -half.y) * 0.9, half * 0.98, half * -0.98, half * Vector2(0.98, -0.98), half * Vector2(-0.98, 0.98), PoiBody.spot_of(kind)]:
 		var w: Vector2 = (lie["mid"] as Vector2) + PoiBody.turn(q, float(lie["yaw"]))
 		if not (keep["keep_rects"] as Array).any(func(r: Rect2) -> bool: return r.has_point(w)):
 			return "no rect holds %s" % q
@@ -367,7 +367,9 @@ func _planted(wp: WildPlaces) -> void:
 	var card := card_of(wp, "windmill")
 	var act := not acts_wrong(card, [{"kind": "act:juggle"}], []).is_empty()
 	var unseen := not act_seen("windmill", "help", grow("windmill", 11, LANDS[0]), true)
-	var none := keeps_nothing("windmill", {"keep_rects": [], "keep_clear": []}, {"mid": Vector2.ZERO, "yaw": 0.0}) != ""
+	var wm := PoiBody.half_of("windmill")
+	var none := keeps_nothing("windmill", {"keep_rects": [], "keep_clear": []}, {"mid": Vector2.ZERO, "yaw": 0.0}) != "" \
+		and keeps_nothing("windmill", {"keep_rects": [Rect2(-wm * 2.0, wm * 4.0)], "keep_clear": [Vector3(0, 0, minf(wm.x, wm.y) + 1.0)]}, {"mid": Vector2.ZERO, "yaw": 0.0}) != ""      # its corners open
 	var one := outline("windmill", 11)
 	none = none and int(twins([one, one, one])[0]) == 3
 	_gate("PB10", clean and stone and hung and act and unseen and none, "the same looks catch a stone on the spot, a floor on air, an act of no card, an act nobody sees, a body that keeps no ground, a kind that ignores its seed",

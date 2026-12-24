@@ -10,6 +10,7 @@ extends "res://tests/wild/test_wild_scenic_stand.gd"
 ##   BS6  where it has an inside he walks in by keys
 ##   BS7  no SCRIPT ERROR, never through the floor; the biggest cost of a frame it was set down in is told
 ##   BS9  a rider ten metres off reads the place's name beside "Dismount"
+##   BS11 at a trot the same key reins the horse in and asks; only the next one sets him down
 ##   BS10 light feet, warm bones, a humble heart: his wind, his horse's, his warmth and a price are other than before
 ##   BS8  planted: the same reading before any act shows no act done
 ## Env: Y_COUNTRY_SEED (5), Y_BODIES=<kind,kind> (default all)
@@ -100,6 +101,22 @@ func _beside(p: Variant, to: Vector3, m: float) -> float:
 	return left
 
 
+## How many of its people ought to stand there now: by their hours, by its state, and by the mark they come for (a shrine's keeper).
+func _shift(v: LivingValley, pl: ValleyPlaces, id: String, kind: String) -> int:
+	var made := pl.bodies.made_of(id)
+	return (PoiBody.row(kind).get("people", []) as Array).filter(func(w: Dictionary) -> bool:
+		var hs: Array = w.get("hours", [6.0, 19.5])
+		return PoiBodyStand.hour_in(ValleyPlaces.hour(v), float(hs[0]), float(hs[1])) and String(made.get("state", "intact")) in (w.get("states", ["intact", "occupied"]) as Array) \
+			and (not w.has("mark") or bool((made.get("marks", {}) as Dictionary).get(String(w["mark"]), false)))).size()
+
+
+func _clock(p: Variant, hour: int) -> void:
+	var v: LivingValley = p.v
+	var to_go := posmod(hour * 60 - posmod(int(ValleyPlaces._tick(v)), 1440), 1440)
+	v.session.chronicle.call(&"run_to_tick", int(v.session.chronicle.call(&"now_tick")) + to_go if v.session.chronicle.has_method(&"now_tick") else p.chron() + to_go)
+	await p.frames(60)
+
+
 func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	var v: LivingValley = p.v
 	var pl := ValleyLife.of(v).provider("places") as ValleyPlaces
@@ -133,6 +150,7 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	await p.close_all()
 	_gate("BS2 " + kind, left <= 4.0 and prompt.ends_with("] " + String(rec["prompt"])) and body.contains(String(rec["line"]).left(30)), "on foot by day", "%.1f m short, '%s'" % [left, prompt])
 	var by_day := pl.bodies.people_of(id).size()                  # now: a day's work may last into the evening
+	var day_shift := _shift(v, pl, id, kind)
 	var look0 := String(pl.bodies.made_of(id)["vdigest"])
 	var none: bool = not (pl.store(v).place(id) as Dictionary).keys().any(func(k: String) -> bool: return k.begins_with(ValleyPlaces.DID))
 	_gate("BS8 " + kind, none and (pl.body_state(id, v)["marks"]["did"] as Dictionary).is_empty(), "planted: before any act none is told", look0)
@@ -153,6 +171,15 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 		var done: bool = (pl.store(v).place(id) as Dictionary).has(ValleyPlaces.DID + choice)
 		var said := String(pl.last_outcome.get("text", ""))
 		await p.close_all()
+		if not done and ValleyPlaces.hour(v) < 21.0:          # an act of the night (the stars above a shrine): once more, after dark
+			await _clock(p, 22)
+			await _beside(p, h["pos"], 0.7)
+			pr = p.hud_prompt()
+			await p.key("E")
+			await p.frames(6)
+			done = (pl.store(v).place(id) as Dictionary).has(ValleyPlaces.DID + choice)
+			said += " / after dark: " + String(pl.last_outcome.get("text", ""))
+			await p.close_all()
 		for i in 600:
 			if String(pl.bodies.made_of(id).get("vdigest", was)) != was:
 				break
@@ -187,6 +214,13 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	await p.frames(60)
 	var in_saddle := vm.is_mounted(v.local_slot)
 	var reads: String = p.hud_prompt()
+	hb.speed = 4.0                                        # she trots by: the key slows her and asks, it does not throw him down
+	await p.frames(2)
+	var trots: String = p.hud_prompt()
+	await p.key("E")
+	await p.frames(90)
+	var asked: bool = vm.is_mounted(v.local_slot) and absf(hb.speed) < 0.3 and String(p.hud_prompt()) == reads
+	_gate("BS11 " + kind, trots.contains(String(rec["title"])) and trots != reads and asked, "at a trot the key reins in and asks; the next one sets him down", "'%s' -> '%s', %.1f m/s" % [trots, p.hud_prompt(), hb.speed])
 	await p.key("E")
 	await p.frames(70)
 	hb.place(at + Vector3(sin(yaw), 0, cos(yaw)) * 40.0, yaw)
@@ -210,12 +244,11 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	_gate("BS5 " + kind, pl.bodies.is_up(id) and String(pl.bodies.made_of(id)["vdigest"]) == keep and _same(st0, str(pl.store(v).place(id))), "after a load it stands as it was left", "%s %s | %s %s | floor %.3f" % [st0, keep, str(pl.store(v).place(id)), String(pl.bodies.made_of(id).get("vdigest", "")), float(pl.bodies.rows[id].get("floor", 0.0))])
 	if people.is_empty():
 		return
-	var to_go := posmod(23 * 60 - posmod(int(ValleyPlaces._tick(v)), 1440), 1440)
-	v.session.chronicle.call(&"run_to_tick", int(v.session.chronicle.call(&"now_tick")) + to_go if v.session.chronicle.has_method(&"now_tick") else p.chron() + to_go)
-	await p.frames(60)
+	await _clock(p, 23)
 	var by_night: Array = pl.bodies.people_of(id)
-	var night_shift := people.filter(func(w: Dictionary) -> bool: return PoiBodyStand.hour_in(ValleyPlaces.hour(v), float((w.get("hours", [6, 19.5]) as Array)[0]), float((w.get("hours", [6, 19.5]) as Array)[1]))).size()
-	_gate("BS4 " + kind, by_day > 0 and by_night.size() == night_shift, "its people keep their hours", "%d by day, %d at %02d:00" % [by_day, by_night.size(), int(ValleyPlaces.hour(v))])
+	var night_shift := _shift(v, pl, id, kind)
+	_gate("BS4 " + kind, by_day == day_shift and by_night.size() == night_shift and (day_shift > 0 or people.all(func(w: Dictionary) -> bool: return w.has("mark") or w.has("states") or w.has("hours"))), "its people keep their hours",
+		"%d of %d by day, %d of %d at %02d:00" % [by_day, day_shift, by_night.size(), night_shift, int(ValleyPlaces.hour(v))])
 
 
 ## The same marks, whatever order a save writes them in.
