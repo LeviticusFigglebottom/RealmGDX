@@ -1,7 +1,7 @@
 # RES z-next5_core
-- **in work, 546 to go**, GT7, 2026-12-24 02:23 UTC. claude/cloud-z-next5, begun on e8bf19df0, since 01:02 UTC on 09fcc1d0a, since 02:08 UTC on **51f024dd1** (Z, 02:15 UTC; only tests differ); every row says its commit. First the rows STATUS_Z names as not run yet, with the sieges and wars, then the rest of the core profile; last the rows Z has green already. **Left out, Z runs them:** region_sweep, out_of_the_water, shut_leaf, home_land, we_ice_e2e, we_roads_e2e, fix_companions, foes_come, every_foe_hurts, w_travel_live, z_first_hour, first_evening, rumours_journey, crime_seen, fix_crime. test_valley_mounts PERF runs again alone, three a side in turn.
+- **in work, 544 to go**, GT7, 2026-12-24 02:25 UTC. claude/cloud-z-next5, begun on e8bf19df0, since 01:02 UTC on 09fcc1d0a, since 02:08 UTC on **51f024dd1** (Z, 02:15 UTC; only tests differ); every row says its commit. First the rows STATUS_Z names as not run yet, with the sieges and wars, then the rest of the core profile; last the rows Z has green already. **Left out, Z runs them:** region_sweep, out_of_the_water, shut_leaf, home_land, we_ice_e2e, we_roads_e2e, fix_companions, foes_come, every_foe_hurts, w_travel_live, z_first_hour, first_evening, rumours_journey, crime_seen, fix_crime. test_valley_mounts PERF runs again alone, three a side in turn.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **21 green, 7 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 22 suites.
+- **22 green, 7 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 22 suites.
 
 **Notes**
 - `test_z_audit2`, red on 09fcc1d0a, is mended on 51f024dd1 and green at Z's.
@@ -41,7 +41,7 @@
 - `test_save_long_war` [51f024dd] rc 1, 157 s, 0 SCRIPT ERROR, peak 3807 MB, 2 beside at start
     - FAIL LW1 thirty days and six nights into a war: the save is 3.6 MB
     - SAVE LONG WAR: FAIL (4/5)
-    - claude/one 5db69a54a (the trunk it stands on): still to run
+    - claude/one 5db69a54a (the trunk it stands on): RED too (rc 1): FAIL LW1 thirty days and six nights into a war: the save is 5.8 MB // SAVE LONG WAR: FAIL (4/5) 118 s
 
 ## Green on e8bf19df (seconds)
 test_every_script_loads 106, test_z_opening_hour 32, test_w_feared_roads 32, test_war_march 327, test_life_law 476, test_z_belorgard_fit 890, test_first_ten_minutes 398, test_first_evening 263, test_orientation_live 271
@@ -50,4 +50,4 @@ test_every_script_loads 106, test_z_opening_hour 32, test_w_feared_roads 32, tes
 test_siege_host 332, test_siege_town 684, test_siege_journey 954, test_war_people 28, test_war_prices 4, test_war_lose 283, test_war_recall 221, test_war_stay 353, test_war_walls 472
 
 ## Green on 51f024dd (seconds)
-test_war_preset_cities 199, test_war_preset_dark 279, test_war_preset_old 247
+test_war_preset_cities 199, test_war_preset_dark 279, test_war_preset_old 247, test_rumours_model 2
