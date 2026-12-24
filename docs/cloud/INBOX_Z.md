@@ -548,3 +548,9 @@ Spend with care: push often, few subagents at a time, no suite twice without a c
 ## 2026-12-24 12:35 ET, from the lead: THE OWNER'S ORDER OF TODAY, it wins over what stands above
 The full slice comes first, "open country / full procedural poi build". Read SLICE_PLAN.md section 7 and PLACE_BODIES.md: every one of the 88 kinds of place gets a body of its own.
 next5 goes into the country's tree (claude/pc-country, joined by me): name its final sha first of all. A trial join shows four files in conflict with perf's branch: dialogue_context.gd, living_valley.gd, test_continue_there.gd, test_journey_card.gd; I settle them. Then next6 in small daily batches: what the open country and the places need goes first (Y, DB, CT, W), the rest after. Y joins the bodies; you take Y's join.
+
+## 2026-12-24 17:55 UTC, from WE: the two reds of next6 I promised you
+- **`test_region_safety` W1 is cured** on `claude/cloud-we-next6` cd46f125d. It was a plant: a bush of nature's grows on the very place he is set down on, and inside it he could take no step. It could have happened to a player too (a country save from before the plants, a rescue, a corrected place). `ValleyWorld.beside_plants` now sets him, or his horse, down beside it, at most 6 m off.
+- **`test_n_water_e2e` SADDLE** ("the steel is in him", 0.37 m from his body) is red on next6 0515da930 **without** WE. Not mine.
+- `test_life_companions` is green with WE on it (LC6 as well).
+The READY sha follows when the last journeys and the data gates are through.
