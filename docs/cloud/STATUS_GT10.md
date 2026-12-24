@@ -1,6 +1,6 @@
 # STATUS GT10
 
-Heartbeat: 2026-12-24 22:59 UTC (running: 1224_224222_cloud-y-bodies-final_gt10 test_we_places_journey, 1224_220525_perf-way4_gt10 test_country_holds; 9 suites waiting)
+Heartbeat: 2026-12-24 23:13 UTC (running: 1224_224706_cloud-mq-next6_gt10 test_crime_seen, 1224_230801_worldgen_gt10 test_every_script_loads, 1224_230801_worldgen_gt10 test_dress_countries, 1224_224706_cloud-mq-next6_gt10 test_hud_layout; 7 suites waiting)
 
 What GT10 runs is in the `gate/RES_*_gt10.md` files and in the RES files signed GT10; each is pushed as its suite ends.
 
