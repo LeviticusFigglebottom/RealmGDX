@@ -249,8 +249,7 @@
    ]
   },
   {
-   "id": "signal",
-   "room": "beacon",
+   "id": "signal", "hands": {"prompts": {"lever.up": "Shut the {n} shutter", "lever.down": "Open the {n} shutter", "handle": "Swing the light to the sea"}, "told": {"needle": "The lamp blinks out to sea. {n} of its {of} shutters say what they should."}}, "room": "beacon",
    "family": "lever_bank",
    "params": {"n": 4, "target": [1, 0, 1, 1]},
    "start": [0, 0, 0, 0, 0],

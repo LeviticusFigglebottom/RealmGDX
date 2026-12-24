@@ -16,6 +16,7 @@ var roadside: RegionRoadside = null
 var nature: NatureDesign = null
 var data := {}
 var moods := {}                        # ground_plants.json `moods`
+var snow: RefCounted = null            # RegionFlora, asked where snow lies
 var _known := {}                       # Vector2i lattice cell -> item or {}
 var _lock := Mutex.new()
 
@@ -26,6 +27,7 @@ func setup(p_design: RegionDesign, p_seed: int, p_roadside: RegionRoadside) -> v
 	nature = NatureDesign.new(p_seed)
 	var raw: Variant = ThemeData.load_json(REL)
 	data = raw if raw is Dictionary else {}
+	snow = (load("res://world/region/region_flora.gd") as GDScript).new(design, ThemeData.load_json("lands/biome_flora.json"), p_seed)
 	var gp: Variant = ThemeData.load_json("lands/ground_plants.json")
 	moods = (gp as Dictionary).get("moods", {}) if gp is Dictionary else {}
 
@@ -84,8 +86,16 @@ func _choose(i: int, j: int) -> Dictionary:
 		var q := p
 		if roadside.spot_refusal(q, rad) != "" or not _even(q, rad):
 			continue
-		return {"kind": kind, "pos": q, "yaw": NatureDesign.h2(i, j, nature.sd + 8603) * TAU, "radius": rad, "key": int(g["key"]), "biome": id}
+		return {"kind": kind, "pos": q, "yaw": NatureDesign.h2(i, j, nature.sd + 8603) * TAU, "radius": rad, "key": int(g["key"]), "biome": id, "dress": _dress(id, q)}
 	return {}
+
+
+## What the land makes of a piece (Pieces.make): its biome's stone, and snow on it where the ground is white.
+func _dress(id: String, p: Vector2) -> String:
+	var own := String((data.get("dress", {}) as Dictionary).get(id, ""))
+	if own != "" or not is_instance_valid(snow):
+		return own
+	return "white" if float(snow.call(&"snow_share", p.x, p.y, design.design_heights(PackedFloat64Array([p.x]), PackedFloat64Array([p.y]))[0])) > 0.4 else ""
 
 
 ## Ground within a hand's breadth of level where the piece stands.
@@ -154,7 +164,7 @@ func add_trees(buckets: Dictionary, r: Rect2, ground: Callable) -> void:
 			continue
 		var p: Vector2 = it["pos"]
 		var b := Basis(Vector3.UP, float(it["yaw"]))
-		for t: Array in Pieces.make(String(it["kind"]), int(it["key"]))["trees"]:
+		for t: Array in Pieces.make(String(it["kind"]), int(it["key"]), Pieces.NEAR, String(it["dress"]))["trees"]:
 			var o := b * (t[1] as Vector3)
 			var at := Vector3(p.x + o.x, 0.0, p.y + o.z)
 			at.y = RegionRoadside.stand_y(ground, Vector2(at.x, at.z), 0.7) - 0.05
@@ -164,7 +174,8 @@ func add_trees(buckets: Dictionary, r: Rect2, ground: Callable) -> void:
 			(buckets[key] as Array).append(Transform3D(Basis().scaled(Vector3.ONE * 1.36 * float(t[2])), at))      # VoxelFloraBank.TREE_SCALE
 
 
-const WOODED := ["root_arch", "old_tree", "orchard", "hedgerow", "burnt", "blossom_ring", "boulders"]
+const WOODED := ["root_arch", "old_tree", "orchard", "hedgerow", "burnt", "blossom_ring", "boulders", "dead_tree"]
+const DRESS_TREES := {"sand": ["juniper_snag", "oak_dead"], "red": ["juniper_snag", "oak_dead"], "ash": ["charred_snag"], "white": ["birch_bare", "oak_dead"]}      # ... of the lands that wear it
 const TREES := ["birch_young", "oak_b", "oak_old", "apple_wild", "charred_snag", "blossom"]
 
 
@@ -186,7 +197,7 @@ func build_block(r: Rect2, ground: Callable, visuals: bool, mat: Material, glow_
 		var y := float(ground.call(p.x, p.y)) if kind == "pool" or kind == "brook" else RegionRoadside.stand_y(ground, p, minf(float(it["radius"]) * 0.5, 2.5))
 		var yaw := float(it["yaw"])
 		var xf := Transform3D(Basis(Vector3.UP, yaw), Vector3(p.x, y, p.y))
-		var made := Pieces.make(kind, int(it["key"]))
+		var made := Pieces.make(kind, int(it["key"]), Pieces.NEAR, String(it["dress"]))
 		var k := 0
 		for s: Array in made["solids"]:
 			boxes.append(["piece_%d_%d|%d" % [int(p.x), int(p.y), k], s[1], xf * Transform3D(Basis(Vector3.UP, float(s[2])), s[0])])
@@ -194,7 +205,8 @@ func build_block(r: Rect2, ground: Callable, visuals: bool, mat: Material, glow_
 		if not visuals:
 			continue
 		var rel := Transform3D(xf.basis, xf.origin - origin)
-		_join(a, made["arrays"], rel)
+		if not (made["arrays"][Mesh.ARRAY_VERTEX] as PackedVector3Array).is_empty():      # an old tree in snow is its tree and nothing else
+			_join(a, made["arrays"], rel)
 		if made.has("glow"):
 			_join(gl, made["glow"], rel)
 		var wt: PackedVector3Array = made["water"]
