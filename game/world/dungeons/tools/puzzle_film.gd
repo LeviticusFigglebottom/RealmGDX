@@ -252,6 +252,30 @@ func _look(model: String) -> void:
 	_turn(mid)
 	await _frames(20)
 	_shot("look_%s_room" % model)
+	if model == "levers":                        # all of them in one picture, from his own eyes
+		var row: Array = ((st._by_id[pid] as Dictionary).pieces as Array).filter(func(p: Dictionary) -> bool: return String(p.kind) == "lever")
+		mid = Vector3.ZERO
+		for p: Dictionary in row:
+			mid += st.thing_at(pid, String(p.id)) / float(row.size())
+		var from := far
+		var best := INF
+		for c: Vector3i in reach:                 # the place from which he sees each of them most nearly from the front
+			var w := sd.cell_world(SLOT, Vector3(c) + Vector3(0.5, 0.3, 0.5))
+			if (c.x & 3) != 0 or (c.z & 3) != 0 or w.distance_to(mid) > 5.5 or w.distance_to(mid) < 3.0 or sd.room_at(SLOT, w + Vector3(0, 0.1, 0)) != String(pz.room):
+				continue
+			var worst := 0.0
+			for p: Dictionary in row:
+				var to := w - st.thing_at(pid, String(p.id))
+				worst = maxf(worst, absf(Vector2(to.x, to.z).angle_to(Vector2(p.out as Vector2i))))
+			if worst < best:
+				best = worst
+				from = w
+		_lv.world.teleport_player(a, from + Vector3(0.0, 0.05, 0.0))
+		_lv.player_ctrl.call(&"set_view", &"fp")
+		_turn(mid)
+		await _frames(50)
+		_shot("look_%s_row" % model)
+		_lv.player_ctrl.call(&"set_view", &"tp")
 	var id := String((things[mini(1, things.size() - 1)] as Dictionary).id)
 	_lv.world.teleport_player(a, _before(st, pid, id, 1.1) + Vector3(0.0, 0.05, 0.0))
 	_turn(st.thing_at(pid, id))

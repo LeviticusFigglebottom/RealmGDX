@@ -84,6 +84,9 @@ const FAMILY_DRESS := {
 	"fey": ["fungus", "moss"],
 }
 
+## Kinds in whose rock crystal grows. (In the wreckers' cave of the Widow's Light, in dens and burrows, it said nothing.)
+const CRYSTAL_KINDS := ["cave", "flooded_depth", "lava_depth", "ice_cavern", "fey_hollow"]
+
 ## Masonry by culture masonry.style (data/cultures/*.json architecture.masonry.style).
 const MASONRY_STYLE := {
 	"drystone_rubble": {wall = &"dcobble", pat = "cobble"},
@@ -2712,13 +2715,19 @@ class _B extends RefCounted:
 				if inside(rm, x, z):
 					continue
 				for y in range(fy + 2, mini(int(hi.y), fy + 40)):
-					if not solid(x, y, z):
+					if not solid(x, y, z) or not (air(x + 1, y, z) or air(x - 1, y, z) or air(x, y, z + 1) or air(x, y, z - 1)):
 						continue
-					# seams: thin where two slow noises cross, broken along their length (a stripe read as a stair)
-					var seam := absf(VoxelVolume.value_noise((x + z) / 9.0, y / 7.0, seed) - 0.5)
-					if seam < 0.022 and VoxelVolume.value_noise((x + z) / 14.0, y / 14.0, seed + 5) > 0.55 and VoxelVolume.hash3(x, y, z) < 0.8 \
-							and (air(x + 1, y, z) or air(x - 1, y, z) or air(x, y, z + 1) or air(x, y, z - 1)):
-						put(x, y, z, g)
+					# a few long seams, unbroken, that slant up the wall, thick at the heart and running out to nothing (thin ones
+					# with voxels left out read as blue specks, not as a thing in the rock)
+					var u := float(x + z)
+					var full := smoothstep(0.52, 0.74, VoxelVolume.value_noise(u / 26.0, y / 26.0, seed + 5))
+					if full <= 0.0:
+						continue
+					var off := absf(VoxelVolume.value_noise((u + y * 0.6) / 15.0, (y - u * 0.35) / 13.0, seed) - 0.5)
+					if off < 0.05 * full:
+						put(x, y, z, g, 1 if off < 0.02 * full else 0)
+					elif g == &"scrystal" and off < 0.05 * full + 0.03:
+						put(x, y, z, &"sice", 2)          # its dull rind: only the heart of a seam shines
 		if g == &"scrystal":
 			SiteDressingKit.anchor(self, "crystal", Vector3(rm.c.x, fy + 20, rm.c.y))
 
@@ -3314,7 +3323,8 @@ class _B extends RefCounted:
 			match style:
 				"organic", "terraced", "den", "burrow":
 					vol.fill_cone(Vector3(p.x + 9, p.y, p.z + 6), 22.0, 7.0, 1.0, ids(rock_g), 0.35, p.x, true)
-					_ore_veins(rm, &"scrystal")
+					if lkind in SiteDungeonBuilder.CRYSTAL_KINDS:
+						_ore_veins(rm, &"scrystal")
 				"drift":
 					_ore_cart(rm)
 					vol.fill_cone(Vector3(p.x + 9, p.y, p.z + 6), 9.0, 7.0, 1.0, ids(&"drock"), 0.6, p.x, true)
@@ -3446,7 +3456,9 @@ class _B extends RefCounted:
 							_hoard(rm)
 					"slime": _slime(rm)
 					"rubble": _rubble(rm)
-					"crystals": _ore_veins(rm, &"scrystal")
+					"crystals":
+						if natural:                        # not through laid stone
+							_ore_veins(rm, &"scrystal")
 					"fungus": _fungus_patch(rm)
 					"moss": _hang(rm, &"hmoss", 0.04, 8)
 

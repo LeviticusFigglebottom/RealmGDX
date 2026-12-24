@@ -6,6 +6,7 @@ extends SceneTree
 ##   NT3 it comes back when he has passed, and one gone level takes its things with it
 ##   NT5 one the shader's tube only grazes is handed over as whole (no speckled edge)
 ##   NT6 at the very limit, with the lens breathing, a thing is gone or there, never half (planted: without the margin)
+##   NT7 every voxel of a puzzle's thing is in its box, whichever way it faces (planted: boxes four voxels aside)
 ##   NT4 the pillars and puzzle things of real levels have boxes round solid rock or their own hosts, none as large as a room
 ## Planted (`-- --plant=tube`): the boxes are not handed over. NT1 red.
 ##   godot --headless --path game --script res://world/dungeons/tests/test_near_things.gd
@@ -50,6 +51,54 @@ func _wavers(v: InteriorView) -> int:
 		v.near_things(at + Vector3(0.0, 0.0, 0.01 if i % 2 == 0 else -0.01), FEET, true, 1.0 / 60.0)
 		n += int(i >= 15 and float(b.gone) > 0.0 and float(b.gone) < 1.0)
 	return n
+
+
+## The things of the puzzles of three hand-made places: [voxels higher than a step, those in no box, whose they are and how
+## far off, those in no box when the boxes stand four voxels aside].
+func _outside() -> Array:
+	var out := [0, 0, {}, 0]
+	for id: String in ["borrowed_supper", "widows_light", "drowned_choir"]:
+		var q := SitePresetProof.plan_for(id)
+		for lv in (q.levels as Array).size():
+			var built := SiteDungeonBuilder.build_level(q, lv)
+			var vol: VoxelVolume = built.volume
+			var before := vol.get_data()
+			built["works"] = SitePuzzlePieces.lay(built, q, lv)
+			var after := vol.get_data()
+			var size := vol.get_size()
+			var boxes: Array = ValleySiteDungeons._whole_things({works = built.works}, Vector3.ZERO, Transform3D.IDENTITY, null).map(
+				func(b: Dictionary) -> AABB: return AABB((b.box as AABB).position * 16.0, (b.box as AABB).size * 16.0))
+			for w: Dictionary in built.works:
+				for p: Dictionary in w.pieces:
+					var at := Vector3i((p.at as Vector3).floor())
+					for z in range(maxi(at.z - 14, 0), mini(at.z + 15, size.z)):
+						for x in range(maxi(at.x - 14, 0), mini(at.x + 15, size.x)):
+							for y in range(at.y + 4, mini(at.y + int(p.high) + 12, size.y)):
+								var i := x + size.x * (z + size.z * y)
+								if after[i] == 0 or before[i] != 0:
+									continue
+								var mine := true                    # the nearest thing's
+								for q2: Dictionary in w.pieces:
+									if Vector2((q2.at as Vector3).x - x, (q2.at as Vector3).z - z).length() < Vector2((p.at as Vector3).x - x, (p.at as Vector3).z - z).length():
+										mine = false
+										break
+								if not mine:
+									continue
+								out[0] += 1
+								if w.has("board") and SitePuzzlePieces.cell_under(w.board, Vector3(x + 0.5, y, z + 0.5), 0.0) != Vector2i(-1, -1):
+									continue                            # (the field they stand on, not a thing)
+								var in_one := false                     # its faces too: strictly inside
+								var aside := false
+								for b: AABB in boxes:
+									in_one = in_one or b.encloses(AABB(Vector3(x - 0.1, y, z - 0.1), Vector3(1.2, 1.1, 1.2)))
+									aside = aside or b.encloses(AABB(Vector3(x + 3.9, y, z - 0.1), Vector3(1.2, 1.1, 1.2)))
+								out[3] += int(not aside)
+								if not in_one:
+									out[1] += 1
+									var who := String(p.get("shape", p.kind))
+									var d := Vector3(Vector3i(x, y, z) - at)
+									out[2][who] = (out[2].get(who, AABB(d, Vector3.ZERO)) as AABB).expand(d)
+	return out
 
 
 func _run() -> void:
@@ -115,6 +164,8 @@ func _run() -> void:
 				if minf(size.x, size.z) > 1.6 or size.y <= 0.5:
 					bad.append("%s %d: a box of %s" % [kind, lv, str(size)])
 	_ok("NT4", n > 40 and bad.is_empty(), "%d things in three places; %s" % [n, str(bad.slice(0, 5))])
+	var out := _outside()
+	_ok("NT7", int(out[0]) > 2000 and int(out[1]) == 0 and int(out[3]) > 0, "%d voxels of things, %d outside their boxes %s; planted, four voxels aside: %d" % [out[0], out[1], str(out[2]), out[3]])
 	host.free()
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_p, _p + _f, _f])
 	quit(int(_f > 0))

@@ -572,9 +572,13 @@ static func _whole_things(built: Dictionary, off: Vector3, to_world: Transform3D
 	for w: Dictionary in built.get("works", []):
 		for p: Dictionary in w.pieces:
 			var along := (p.out as Vector2i).x == 0
-			var half := Vector3((float(p.w) if along else float(p.d)) * 0.5 + 1.0, 0.0, (float(p.d) if along else float(p.w)) * 0.5 + 1.0)
+			# its voxels stand about the middle of the voxel `at` is in, one more to this or that side by the way it faces: a box
+			# about the corner left the outer layer of a board that stands sideways in the air, half cut. (And half a voxel round
+			# it all: a face that lies in the box's own side is not in it)
+			var half := Vector3((float(p.w) if along else float(p.d)) * 0.5 + 2.0, 0.0, (float(p.d) if along else float(p.w)) * 0.5 + 2.0)
+			var mid := (p.at as Vector3).floor() + Vector3(0.5, 0.0, 0.5)
 			var host: Node3D = works.get_node_or_null("%s_%s" % [String(w.id), String(p.id)]) if works != null else null
-			out.append({box = to_world * AABB(((p.at as Vector3) + off - half) * S, Vector3(half.x * 2.0, float(p.high) + 14.0, half.z * 2.0) * S), host = host, gone = 0.0})
+			out.append({box = to_world * AABB((mid + off - half) * S, Vector3(half.x * 2.0, float(p.high) + 14.0, half.z * 2.0) * S), host = host, gone = 0.0})
 	return out
 
 
