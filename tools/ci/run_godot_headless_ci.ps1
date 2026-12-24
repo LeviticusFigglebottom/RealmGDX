@@ -73,9 +73,14 @@ $godotSuites = @(
     # Cloud WE: the wind on arrows, the mark that shows it, its planted faults (seconds).
     @{ Name = "test_we_wind_shot"; Script = "res://scenes/valley/we/tests/test_we_wind_shot.gd" },
     @{ Name = "test_we_roads_unit"; Script = "res://tests/we/test_we_roads_unit.gd" },
+    @{ Name = "test_we_water_unit"; Script = "res://tests/we/test_we_water_unit.gd" },
+    @{ Name = "test_weather_lands"; Script = "res://world/weather/tests/test_weather_lands.gd" },
     @{ Name = "test_we_horse_unit"; Script = "res://scenes/valley/we/tests/test_we_horse_unit.gd" },
     @{ Name = "test_we_sight"; Script = "res://scenes/valley/tests/test_we_sight.gd" },
+    # Cloud WE: heat, lightning on a height, dawn mist, gales, the land ahead: the rules (seconds).
+    @{ Name = "test_we_open_sky"; Script = "res://scenes/valley/we/tests/test_we_open_sky.gd" },
     @{ Name = "test_foes_come"; Script = "res://scenes/valley/tests/test_foes_come.gd" },
+    @{ Name = "test_barrow_pieces"; Script = "res://scenes/valley/tests/test_barrow_pieces.gd" },
     @{ Name = "test_bout_and_guard"; Script = "res://scenes/valley/tests/test_bout_and_guard.gd" },
     @{ Name = "test_door_in_a_fight"; Script = "res://scenes/valley/tests/test_door_in_a_fight.gd" },
     @{ Name = "test_aldric_sweep"; Script = "res://scenes/valley/tests/test_aldric_sweep.gd" },
@@ -84,6 +89,10 @@ $godotSuites = @(
     @{ Name = "test_every_foe_hurts"; Script = "res://scenes/valley/tests/test_every_foe_hurts.gd" },
     @{ Name = "test_bare_foes_aim"; Script = "res://scenes/valley/tests/test_bare_foes_aim.gd" },
     @{ Name = "test_shots_and_shrubs"; Script = "res://combat/tests/test_shots_and_shrubs.gd" },
+    @{ Name = "test_shots_fly_through"; Script = "res://world/foliage/tests/test_shots_fly_through.gd" },
+    @{ Name = "test_plant_bodies"; Script = "res://world/nature/tests/test_plant_bodies.gd" },
+    @{ Name = "test_snow_rule"; Script = "res://world/nature/tests/test_snow_rule.gd" },
+    @{ Name = "test_boles"; Script = "res://world/nature/tests/test_boles.gd" },
     @{ Name = "test_overhaul_p4_valley_world"; Script = "res://scenes/valley/tests/test_overhaul_p4_valley_world.gd" },
     @{ Name = "lint_player_singleton"; Script = "res://actors/player/tests/lint_player_singleton.gd" },
     @{ Name = "test_step0_core"; Script = "res://core/tests/test_step0_core.gd" },
@@ -167,12 +176,28 @@ $godotSuites = @(
     @{ Name = "test_news_has_words"; Script = "res://tests/pr/test_news_has_words.gd" },
     @{ Name = "test_town_feast"; Script = "res://tests/pr/test_town_feast.gd" },
     @{ Name = "test_household_service"; Script = "res://tests/pr/test_household_service.gd" },
+    @{ Name = "test_kin_greets"; Script = "res://tests/pr/test_kin_greets.gd" },
+    @{ Name = "test_kin_greets_2"; Script = "res://tests/pr/test_kin_greets_2.gd" },
+    @{ Name = "test_kin_greets_3"; Script = "res://tests/pr/test_kin_greets_3.gd" },
+    @{ Name = "test_kin_greets_4"; Script = "res://tests/pr/test_kin_greets_4.gd" },
+    @{ Name = "test_kin_greets_5"; Script = "res://tests/pr/test_kin_greets_5.gd" },
+    @{ Name = "test_kin_greets_servant"; Script = "res://tests/pr/test_kin_greets_servant.gd" },
+    @{ Name = "test_kin_greets_ruler"; Script = "res://tests/pr/test_kin_greets_ruler.gd" },
+    @{ Name = "test_kin_greets_refused"; Script = "res://tests/pr/test_kin_greets_refused.gd" },
     @{ Name = "test_world_opening"; Script = "res://tests/pr/test_world_opening.gd" },
     @{ Name = "test_watch_and_century"; Script = "res://tests/pr/test_watch_and_century.gd" },
     @{ Name = "test_first_evening"; Script = "res://tests/pr/test_first_evening.gd" },
+    @{ Name = "test_hungry_night"; Script = "res://tests/pr/test_hungry_night.gd" },
+    @{ Name = "test_free_cities"; Script = "res://tests/pr/test_free_cities.gd" },
+    @{ Name = "test_wide_country_down"; Script = "res://tests/pr/test_wide_country_down.gd" },
+    @{ Name = "test_any_sword"; Script = "res://tests/pr/test_any_sword.gd" },
+    @{ Name = "test_first_seeds"; Script = "res://tests/pr/test_first_seeds.gd" },
     @{ Name = "test_barrow_by_world"; Script = "res://tests/pr/test_barrow_by_world.gd" },
     @{ Name = "test_living_den"; Script = "res://tests/pr/test_living_den.gd" },
     @{ Name = "test_fallen_ruler_told"; Script = "res://tests/pr/test_fallen_ruler_told.gd" },
+    @{ Name = "test_take_over_anyone"; Script = "res://tests/pr/test_take_over_anyone.gd" },
+    @{ Name = "test_take_over_lord"; Script = "res://tests/pr/test_take_over_lord.gd" },
+    @{ Name = "test_take_over_servant"; Script = "res://tests/pr/test_take_over_servant.gd" },
     @{ Name = "test_preset_rules_by_rule"; Script = "res://tests/config_live/test_preset_rules_by_rule.gd" },
     @{ Name = "test_config_live_defeat"; Script = "res://tests/config_live/test_config_live_defeat.gd" },
     @{ Name = "test_config_live_fire"; Script = "res://tests/config_live/test_config_live_fire.gd" },
@@ -296,13 +321,23 @@ $godotSuites = @(
     @{ Name = "test_release_readiness"; Script = "res://tests/release_smoke/test_release_readiness.gd" },
     # Vertical slice WS1: New Journey -> valley -> realm travel continuity, and the release dev-tool gate.
     @{ Name = "test_journey_continuity"; Script = "res://tests/slice_ws1/test_journey_continuity.gd" },
+        @{ Name = "test_w_far_haggle_live"; Script = "res://tests/w_travel/test_w_far_haggle_live.gd" },
+        @{ Name = "test_w_stall_row"; Script = "res://tests/w_travel/test_w_stall_row.gd" },
+        @{ Name = "test_w_prices_move"; Script = "res://tests/w_travel/test_w_prices_move.gd" },
+        @{ Name = "test_w_duties_live"; Script = "res://tests/w_travel/test_w_duties_live.gd" },
     @{ Name = "test_w_travel_live"; Script = "res://tests/w_travel/test_w_travel_live.gd" },
     # Cloud WE: the season chosen in New Journey is the season the journey opens in.
     @{ Name = "test_we_start_season"; Script = "res://tests/we/test_we_start_season.gd" },
+    @{ Name = "test_we_sickness_unit"; Script = "res://scenes/valley/we/tests/test_we_sickness_unit.gd" },
+    @{ Name = "test_we_sickness_journey"; Script = "res://scenes/valley/we/tests/test_we_sickness_journey.gd" },
     @{ Name = "test_we_settlement_sky"; Script = "res://scenes/valley/we/tests/test_we_settlement_sky.gd" },
     @{ Name = "test_we_roads_e2e"; Script = "res://tests/we/test_we_roads_e2e.gd" },
+    @{ Name = "test_we_water_e2e"; Script = "res://tests/we/test_we_water_e2e.gd" },
+    @{ Name = "test_we_country_e2e"; Script = "res://tests/we/test_we_country_e2e.gd" },
     @{ Name = "test_we_ice_e2e"; Script = "res://tests/we/test_we_ice_e2e.gd" },
     @{ Name = "test_w_feared_roads"; Script = "res://tests/w_travel/test_w_feared_roads.gd" },
+    # Cloud WE: the open country's sky by the player's keys, F5 and F9 (REALM_REGION set in the test).
+    @{ Name = "test_we_open_sky_journey"; Script = "res://tests/we/test_we_open_sky_journey.gd" },
     # QA PLAY_1: a waystone trip's card says a calendar date and the HUD names the town arrived in (about 5 min).
     @{ Name = "test_arrival_truth"; Script = "res://tests/w_travel/test_arrival_truth.gd" },
     @{ Name = "test_w_lord_live"; Script = "res://tests/w_travel/test_w_lord_live.gd" },
@@ -312,6 +347,14 @@ $godotSuites = @(
     @{ Name = "test_w_fix_trade_live"; Script = "res://tests/w_travel/test_w_fix_trade_live.gd" },
     @{ Name = "test_w_fix_luxury_live"; Script = "res://tests/w_travel/test_w_fix_luxury_live.gd" },
     @{ Name = "test_w_grain_run_live"; Script = "res://tests/w_travel/test_w_grain_run_live.gd" },
+    @{ Name = "test_w_no_money_loop"; Script = "res://tests/w_travel/test_w_no_money_loop.gd" },
+    @{ Name = "test_w_trade_felt"; Script = "res://tests/w_travel/test_w_trade_felt.gd" },
+    @{ Name = "test_w_haggle_live"; Script = "res://tests/w_travel/test_w_haggle_live.gd" },
+    @{ Name = "test_w_brew_pays"; Script = "res://tests/w_travel/test_w_brew_pays.gd" },
+    @{ Name = "test_w_manor_dues_live"; Script = "res://tests/w_travel/test_w_manor_dues_live.gd" },
+    @{ Name = "test_w_want_behind"; Script = "res://tests/w_travel/test_w_want_behind.gd" },
+    @{ Name = "test_w_collector_live"; Script = "res://tests/w_travel/test_w_collector_live.gd" },
+    @{ Name = "test_w_own_trade_live"; Script = "res://tests/w_travel/test_w_own_trade_live.gd" },
     @{ Name = "test_w_fix_ruler_live"; Script = "res://tests/w_ruler/test_w_fix_ruler_live.gd" },
     @{ Name = "test_release_dev_gate"; Script = "res://tests/slice_ws1/test_release_dev_gate.gd" },
     # WS11: the exported-EXE flow probe (title -> New Journey -> valley -> save -> Continue), walked headless.
@@ -329,6 +372,9 @@ $godotSuites = @(
     @{ Name = "test_village"; Script = "res://actors/player/tests/test_village.gd" },
     # Bow draw pose and NPC / inn-patron kits (WS10).
     @{ Name = "test_bow_draw_pose"; Script = "res://rig/tests/test_bow_draw_pose.gd" },
+    @{ Name = "test_shot_as_drawn"; Script = "res://scenes/valley/tests/test_shot_as_drawn.gd" },
+    @{ Name = "test_cloak_falls"; Script = "res://rig/tests/test_cloak_falls.gd" },
+    @{ Name = "test_throw_clear"; Script = "res://rig/tests/test_throw_clear.gd" },
     @{ Name = "test_npc_kits"; Script = "res://rig/tests/test_npc_kits.gd" },
     # combat-anim: the anim_event hooks P3 drives feel from, hit-stop pose freeze, reel vs knockdown (P2).
     @{ Name = "test_anim_events"; Script = "res://rig/tests/test_anim_events.gd" },
@@ -354,6 +400,10 @@ $godotSuites = @(
     @{ Name = "test_site_puzzles"; Script = "res://world/dungeons/tests/test_site_puzzles.gd" },
     @{ Name = "test_site_content"; Script = "res://world/dungeons/tests/test_site_content.gd" },
     @{ Name = "test_site_kept"; Script = "res://world/dungeons/tests/test_site_kept.gd" },
+    @{ Name = "test_site_puzzles_by_hand"; Script = "res://world/dungeons/tests/test_site_puzzles_by_hand.gd" },
+    @{ Name = "test_torch_at_brazier"; Script = "res://scenes/valley/tests/test_torch_at_brazier.gd" },
+    @{ Name = "test_site_closed"; Script = "res://world/dungeons/tests/test_site_closed.gd" },
+    @{ Name = "test_near_things"; Script = "res://world/dungeons/tests/test_near_things.gd" },
     # Cloud DB kinds and sizes: the twelve new kinds (text, species, programmes, region reach), dens and size bands,
     # the mouth line; planted faults caught (docs/cloud/db/KINDS.md).
     @{ Name = "test_db_kinds"; Script = "res://world/dungeons/db/tests/test_db_kinds.gd" },
@@ -628,6 +678,12 @@ $godotSuites = @(
     @{ Name = "test_town_home_journey"; Script = "res://tests/townlife/test_town_home_journey.gd" },
     # Cloud CT, V45: the rooms behind the trade houses, the keeper at work, one job done in each (about 5 min).
     @{ Name = "test_town_trade_rooms"; Script = "res://tests/townlife/test_town_trade_rooms.gd" },
+    # Cloud CT, V91/A52: the council's chamber: the keeper, the sitting evening, listen, speak, the vote and its effect (about 5 min).
+    @{ Name = "test_town_council_hall"; Script = "res://tests/townlife/test_town_council_hall.gd" },
+    # The same chamber against a session without a world: the chosen councillor, ballots, two players, 22:00, the stall toll (under a minute).
+    @{ Name = "test_town_council_session"; Script = "res://world/townlife/tests/test_town_council_session.gd" },
+    # Cloud X: the inn says the hour it is and the crowd it has (seconds).
+    @{ Name = "test_inn_hour"; Script = "res://tests/life/test_inn_hour.gd" },
     # Cloud X defeat frame: the lost hours behind the card: the same hash as in one call, no frame over 0.1 s, and a second
     # blow, a save, a load and leaving in the middle (about 2 min).
     @{ Name = "test_defeat_frame"; Script = "res://tests/life/test_defeat_frame.gd" },
@@ -742,13 +798,23 @@ $godotSuites = @(
     @{ Name = "test_town_bank"; Script = "res://world/townlife/tests/test_town_bank.gd" },
     @{ Name = "test_town_own"; Script = "res://world/townlife/tests/test_town_own.gd" },
     @{ Name = "test_town_own_card"; Script = "res://world/townlife/tests/test_town_own_card.gd" },
+    @{ Name = "test_town_own_trade"; Script = "res://world/townlife/tests/test_town_own_trade.gd" },
     @{ Name = "test_town_credit"; Script = "res://world/townlife/tests/test_town_credit.gd" },
     # Cloud CT, A48: what a prayer gives, once a day, with an end and a number (pure).
     @{ Name = "test_town_blessing"; Script = "res://world/townlife/tests/test_town_blessing.gd" },
+    # Cloud CT, A110: the fair's rules (the four days, the rare things, the butts' and the ring's odds), pure.
+    @{ Name = "test_town_fair"; Script = "res://world/townlife/tests/test_town_fair.gd" },
+    # Cloud CT, A51: the election day's rules (the days, the roll, who wins, once per election, the chair), pure.
+    @{ Name = "test_town_election"; Script = "res://world/townlife/tests/test_town_election.gd" },
+    @{ Name = "test_town_election_session"; Script = "res://world/townlife/tests/test_town_election_session.gd" },
     # Cloud CT: Belorgard's businesses from New Journey by player commands (shut at dusk, sleep, buy, haggle, work, save, steal).
     @{ Name = "test_town_life_journey"; Script = "res://tests/townlife/test_town_life_journey.gd" },
     @{ Name = "test_town_work_time"; Script = "res://tests/townlife/test_town_work_time.gd" },
+    # Cloud CT, S12: eight cards that said something happened now take their time and give their skill or coin, or are shut with the reason.
+    @{ Name = "test_cards_keep_their_word"; Script = "res://tests/townlife/test_cards_keep_their_word.gd" },
     @{ Name = "test_town_market_day"; Script = "res://tests/townlife/test_town_market_day.gd" },
+    @{ Name = "test_town_fair_day"; Script = "res://tests/townlife/test_town_fair_day.gd" },
+    @{ Name = "test_town_election_day"; Script = "res://tests/townlife/test_town_election_day.gd" },
     @{ Name = "test_town_givers"; Script = "res://tests/townlife/test_town_givers.gd" },
     # Cloud CT, A40 and V109: a stall of his own founded, staffed and run for two weeks by keys.
     @{ Name = "test_town_own_week"; Script = "res://tests/townlife/test_town_own_week.gd" },
@@ -883,6 +949,12 @@ $godotSuites = @(
     # Cloud Z, AUDIT_6 no. 6: his old teacher in the valley is his old teacher in the Flagon (1 min).
     @{ Name = "test_z_one_teacher"; Script = "res://tests/z/test_z_one_teacher.gd" },
     @{ Name = "test_z_stations_kept"; Script = "res://tests/z/test_z_stations_kept.gd" },
+    # The guided first day by the clock: the kept stall, rooms from dusk, no side button in a lesson, the straw men (1 min); QA's own row for the stall.
+    @{ Name = "test_first_morning"; Script = "res://tests/ui/test_first_morning.gd" },
+    @{ Name = "test_q6_morning_errand"; Script = "res://tests/qa/pt6/test_q6_morning_errand.gd" },
+    @{ Name = "test_q6_lent_arms"; Script = "res://tests/qa/pt6/test_q6_lent_arms.gd" },
+    # The main thread alone runs above other programs; the process and its loading workers do not (seconds, Windows only).
+    @{ Name = "test_main_thread_priority"; Script = "res://tests/prod_perf/test_main_thread_priority.gd" },
     @{ Name = "test_z_one_on_the_way"; Script = "res://tests/z/test_z_one_on_the_way.gd" },
     # Cloud Z, QA audit 2: no trip while the country is off, the first evening, one shrine, the words at every frame.
     @{ Name = "test_z_audit2"; Script = "res://tests/z/test_z_audit2.gd" },
@@ -927,7 +999,19 @@ $godotSuites = @(
     # Cloud W craft: forging, cooking and alchemy at the town's forge, yard kitchen and wise-woman's bench from New
     # Journey (simple / standard / deep, materials from the purse's goods, the item in the ledger, saved, bounded sales).
     @{ Name = "test_w_craft_live"; Script = "res://scenes/valley/tests/test_w_craft_live.gd" },
+    # Cloud W: the forge game at the anvil by the player's keys, and a piece ordered from the smith, from New Journey.
+    @{ Name = "test_w_forge_game_live"; Script = "res://tests/w_travel/test_w_forge_game_live.gd" },
+    @{ Name = "test_w_smith_order_live"; Script = "res://tests/w_travel/test_w_smith_order_live.gd" },
+    # Cloud W: weaving and pottery at the town's loom and wheel from New Journey, and what an hour at them is worth.
+    @{ Name = "test_w_crafts_two_live"; Script = "res://tests/w_travel/test_w_crafts_two_live.gd" },
+    @{ Name = "test_w_crafts_two_pays"; Script = "res://tests/w_travel/test_w_crafts_two_pays.gd" },
+    # Cloud W: a cooked dish acts, keeps and goes off at every needs setting; worn gear mended at the forge, by hand or by the smith.
+    @{ Name = "test_w_table_live"; Script = "res://tests/w_travel/test_w_table_live.gd" },
+    @{ Name = "test_w_mend_live"; Script = "res://tests/w_travel/test_w_mend_live.gd" },
     @{ Name = "test_w_ledger_goods"; Script = "res://tests/w_ledger/test_w_ledger_goods.gd" },
+    @{ Name = "test_w_item_caps"; Script = "res://tests/w_ledger/test_w_item_caps.gd" },
+    @{ Name = "test_w_place_trade"; Script = "res://tests/w_travel/test_w_place_trade.gd" },
+    @{ Name = "test_w_place_trade_live"; Script = "res://tests/w_travel/test_w_place_trade_live.gd" },
     # Audit 1 round 2 (cloud W): the forge's honest worth, its hours and its day bound, played from New Journey.
     @{ Name = "test_w_fix_forge_live"; Script = "res://tests/w_travel/test_w_fix_forge_live.gd" },
     # Cloud W ledger: the craft lane's gathered herbs and mushrooms are ItemLedger goods (glade + forage -> ledger, bench takes them, F5/F9, old-save migration).
@@ -941,6 +1025,7 @@ $godotSuites = @(
     # inside, back out on all six readings; F7 keeps the standalone purse), the background's starting coin and kit,
     # and the inn's deeds reaching Belorgard's people.
     @{ Name = "test_inn_purse"; Script = "res://tests/inn_purse/test_inn_purse.gd" },
+    @{ Name = "test_inn_town"; Script = "res://tests/pr/test_inn_town.gd" },
     # WS9b: shadow soups, sway twins, per-light caster sets, one-draw rats, the flame field, held-material bakes.
     @{ Name = "test_ws9b_casters"; Script = "res://tests/ws9/test_ws9b_casters.gd" },
     # Lane scenes: the hamlet's resident tiers (only the nearest run the full physics tick; counts and ratios, ~1 min).
@@ -970,6 +1055,12 @@ $godotSuites = @(
     # Lane c-region (B1): the region plan for the 2 x 2 km valley: format, validator, the untouched basin, golden
     # digests (Linux-measured), every honoured knob, real Chronicle settlements (docs/slice/region/README.md).
     @{ Name = "test_region_plan"; Script = "res://world/region/tests/test_region_plan.gd" },
+    @{ Name = "test_arrival_view"; Script = "res://world/region/tests/test_arrival_view.gd" },
+    # Out of the home land on foot, 18 ways a side on two grounds, in four parts (about 5 minutes each).
+    @{ Name = "test_border_walk_1"; Script = "res://world/region/tests/test_border_walk_1.gd" },
+    @{ Name = "test_border_walk_2"; Script = "res://world/region/tests/test_border_walk_2.gd" },
+    @{ Name = "test_border_walk_3"; Script = "res://world/region/tests/test_border_walk_3.gd" },
+    @{ Name = "test_border_walk_4"; Script = "res://world/region/tests/test_border_walk_4.gd" },
     @{ Name = "test_hub_bridge_ridden"; Script = "res://world/region/tests/test_hub_bridge_ridden.gd" },
     # Chronicle read-only POI/dungeon site & positioned event views (RECORDS.md §4; unblocks Cloud K & L).
     @{ Name = "test_chronicle_sites_and_poi_events"; Script = "res://tests/world/test_chronicle_sites_and_poi_events.gd" },
@@ -1061,9 +1152,13 @@ $godotSuites = @(
     @{ Name = "test_m12_structure_registry_planner_coverage"; Script = "res://world/structures/tests/test_m12_structure_registry_planner_coverage.gd" },
     @{ Name = "test_m13_sdk_scaffold_roundtrip"; Script = "res://core/tests/test_m13_sdk_scaffold_roundtrip.gd" },
     # lane N land: the strip, the race, the quarry, the wood, the pen and the produce buyer (unit; e2e from New Journey, ~2 min).
+    @{ Name = "test_dg_hamlet_unit"; Script = "res://scenes/valley/dg/tests/test_dg_hamlet_unit.gd" },
+    @{ Name = "test_dg_hamlet_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_hamlet_e2e.gd" },
     @{ Name = "test_n_land_unit"; Script = "res://scenes/valley/n/tests/test_n_land_unit.gd" },
     # lane N: bought and sold again at the same stall, nothing is gained; the old rule planted (~40 s).
     @{ Name = "test_n_copper_ahead"; Script = "res://scenes/valley/n/tests/test_n_copper_ahead.gd" },
+    @{ Name = "test_earth_ground"; Script = "res://world/earth/tests/test_earth_ground.gd" },
+    @{ Name = "test_dg_earth_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_earth_e2e.gd" },
     @{ Name = "test_n_land_e2e"; Script = "res://scenes/valley/n/tests/test_n_land_e2e.gd" },
     # lane N: the rod in hand: the float, the strike by the interact key, the millpond (~4 min).
     @{ Name = "test_n_angling_e2e"; Script = "res://scenes/valley/n/tests/test_n_angling_e2e.gd" },
@@ -1073,15 +1168,40 @@ $godotSuites = @(
     # lane N needs: player.needs = full in the walked valley (docs/cloud/n/reach/needs.md; the e2e ~2 min).
     @{ Name = "test_n_needs_unit"; Script = "res://scenes/valley/n/tests/test_n_needs_unit.gd" },
     @{ Name = "test_n_needs_e2e"; Script = "res://scenes/valley/n/tests/test_n_needs_e2e.gd" },
+    @{ Name = "test_n_cold_e2e"; Script = "res://scenes/valley/n/tests/test_n_cold_e2e.gd" },
     # lane N home: a plot bought, built from plans in stages, furnished, slept in, a shop run (docs/cloud/n/reach/home.md; e2e ~4 min).
     @{ Name = "test_n_home_unit"; Script = "res://scenes/valley/n/tests/test_n_home_unit.gd" },
     @{ Name = "test_n_home_e2e"; Script = "res://scenes/valley/n/tests/test_n_home_e2e.gd" },
+    # lane N V118: the finished homestead is walked into: door, places, chest, hearth, family, bed; F9 and Continue (docs/cloud/n/reach/home_inside.md; ~6 min).
+    @{ Name = "test_n_home_inside_e2e"; Script = "res://scenes/valley/n/tests/test_n_home_inside_e2e.gd" },
+    # lane DG build: houses raised piece by piece (docs/cloud/dg/BUILD.md): the rules, look and save (seconds); the e2e from New Journey ~3 min.
+    @{ Name = "test_works_unit"; Script = "res://world/works/tests/test_works_unit.gd" },
+    @{ Name = "test_dg_bot_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_bot_e2e.gd" },
+    @{ Name = "test_dg_works_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_works_e2e.gd" },
+    # lane DG alive: what a player built or dug is in the way of all who walk (HandBars; seconds), and the walked valley proves it from New Journey (~5 min).
+    @{ Name = "test_hand_bars"; Script = "res://ai/tests/test_hand_bars.gd" },
+    @{ Name = "test_road_breaks"; Script = "res://ai/tests/test_road_breaks.gd" },
+    @{ Name = "test_dg_alive_walls_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_alive_walls_e2e.gd" },
+    # lane DG alive: a house the player raised burns on the matter simulation (~10 min); the raid the Chronicle tells of, met and answered (needs a chronicle built with PLA_ANSWER).
+    @{ Name = "test_dg_alive_fire_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_alive_fire_e2e.gd" },
+    @{ Name = "test_dg_alive_raid_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_alive_raid_e2e.gd" },
+    @{ Name = "test_dg_two_slots_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_two_slots_e2e.gd" },
+    # lane DG perils: a fire of the player's place, seen
+    @{ Name = "test_dg_perils_fire_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_perils_fire_e2e.gd" },
+    @{ Name = "test_dg_perils_beasts_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_perils_beasts_e2e.gd" },
+    @{ Name = "test_dg_perils_dead_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_perils_dead_e2e.gd" },
     # lane N water: rowboats, swimming, horse gear and fighting from the saddle (rules fast; the e2e from New Journey ~4 min).
     @{ Name = "test_n_water_rules"; Script = "res://scenes/valley/n/tests/test_n_water_rules.gd" },
     @{ Name = "test_n_water_e2e"; Script = "res://scenes/valley/n/tests/test_n_water_e2e.gd" },
     # lane N family: courtship, the wedding, children, the heir, pets, dice and the barrel (e2e from New Journey ~8 min).
     @{ Name = "test_n_family_unit"; Script = "res://scenes/valley/n/tests/test_n_family_unit.gd" },
     @{ Name = "test_n_family_e2e"; Script = "res://scenes/valley/n/tests/test_n_family_e2e.gd" },
+    @{ Name = "test_n_tavern_unit"; Script = "res://scenes/valley/n/tests/test_n_tavern_unit.gd" },
+    @{ Name = "test_n_tavern_e2e"; Script = "res://scenes/valley/n/tests/test_n_tavern_e2e.gd" },
+    # lane N by role (docs/cloud/n/reach/roles.md): healer, orders, table, barrel, bed in a country town by E and card rows (the suite sets REALM_REGION=1; 5 to 12 min), and the
+    # count over at least forty generated towns of which duties each meets (no world is booted, about 6 min).
+    @{ Name = "test_n_roles_e2e"; Script = "res://scenes/valley/n/tests/test_n_roles_e2e.gd" },
+    @{ Name = "test_n_roles_count"; Script = "res://scenes/valley/n/tests/test_n_roles_count.gd" },
     # lane N repair (QA audit 1 items 4 and 3): the barrel takes an hour and pays a bounded night's tips once, a fed hound
     # turns food away, E does what the family's prompt says (docs/cloud/n/reach/fix_barrel_dog.md; New Journey by keys ~3 min).
     @{ Name = "test_n_fix_barrel_dog"; Script = "res://scenes/valley/n/tests/test_n_fix_barrel_dog.gd" },
@@ -1115,6 +1235,9 @@ $godotSuites = @(
     @{ Name = "test_n_horse_e2e"; Script = "res://scenes/valley/n/tests/test_n_horse_e2e.gd" }
     # lane N: while a battle is open nobody passes the time and no bed is let (~1 min).
     @{ Name = "test_n_battle_rest_e2e"; Script = "res://scenes/valley/n/tests/test_n_battle_rest_e2e.gd" }
+    # lane N: a night in the open that a party near him breaks: the rules (seconds); hide, talk, fight from New Journey (~5 min).
+    @{ Name = "test_n_waking_unit"; Script = "res://scenes/valley/n/tests/test_n_waking_unit.gd" }
+    @{ Name = "test_n_waking_e2e"; Script = "res://scenes/valley/n/tests/test_n_waking_e2e.gd" }
     # lane N: a fast road takes the hours its signpost names, there and back, over midnight, on sky and Chronicle (~5 min).
     @{ Name = "test_n_fast_road_e2e"; Script = "res://scenes/valley/n/tests/test_n_fast_road_e2e.gd" }
     # lane N: the outlying markets' purses and shelves come back by the day and are read back from the save (~10 s).
@@ -1127,11 +1250,33 @@ $godotSuites = @(
     @{ Name = "test_n_mixed_week_e2e"; Script = "res://scenes/valley/n/tests/test_n_mixed_week_e2e.gd" }
     # lane N: a neighbour's order at the produce buyer: asked, promised, kept, thanked, broken, turned down (~3 min).
     @{ Name = "test_n_orders_e2e"; Script = "res://scenes/valley/n/tests/test_n_orders_e2e.gd" }
+    @{ Name = "test_n_bread_eases_e2e"; Script = "res://scenes/valley/n/tests/test_n_bread_eases_e2e.gd" }
     # lane N: hired hands: the rules (instant); lived with from New Journey: the bench, the work, the wage, the count, a siege (~3 min).
     @{ Name = "test_n_hands_unit"; Script = "res://scenes/valley/n/tests/test_n_hands_unit.gd" }
     @{ Name = "test_n_hands_e2e"; Script = "res://scenes/valley/n/tests/test_n_hands_e2e.gd" }
+    # lane N: a second plot above Halungard: the rules, the road there and home, the save, sixty days bounded on three worlds (~2 min).
+    @{ Name = "test_n_upland_unit"; Script = "res://scenes/valley/n/tests/test_n_upland_unit.gd" }
+    # lane N: a second plot lived from New Journey: refused, told of, bought, worked, visited, its timber fetched and sent down (~6 min).
+    @{ Name = "test_n_upland_e2e"; Script = "res://scenes/valley/n/tests/test_n_upland_e2e.gd" }
     # lane N: a month of honest work: the mare, land, a house built, a bed, a stall, promises kept (~5 min).
     @{ Name = "test_n_month_e2e"; Script = "res://scenes/valley/n/tests/test_n_month_e2e.gd" }
+    # lane DG ways: the rules (a hole under a wall, the save, fire over a trench in a real cottage's matter, ditch water, the mine's heap, the siege's numbers, the words) (~4 min).
+    @{ Name = "test_dg_ways_unit"; Script = "res://scenes/valley/dg/tests/test_dg_ways_unit.gd" }
+    # lane DG ways: out of the lock-up by a hole under its bars, from New Journey (a theft, the watch, the spoon, the pick, the round, the stone floor) (~5 min).
+    @{ Name = "test_dg_ways_cell_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_ways_cell_e2e.gd" }
+    # lane DG ways: a sap under the besiegers' palisade, from New Journey: the raid, the props fired, the next assault smaller (~5 min).
+    @{ Name = "test_dg_ways_siege_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_ways_siege_e2e.gd" }
+    # lane DG ways: the unburied man, a mound robbed and mended, the leaning cairn, his own cache, a ditch and a trench, from New Journey (~5 min).
+    @{ Name = "test_dg_ways_ground_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_ways_ground_e2e.gd" }
+    # lane DG ore: seams at the old quarry and on the crag's slope, by keys from New Journey, kept by a save; what ten hours of digging pay against honest work (~6 min).
+    @{ Name = "test_dg_ore_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_ore_e2e.gd" }
+    # lane DG ore: the forgotten cellar and one under his own house: food keeps there and rots in a hole (~5 min).
+    @{ Name = "test_dg_cellar_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_cellar_e2e.gd" }
+    # lane DG ore: a pit on a page of the open country (sets REALM_REGION=1 itself): walked away from, unloaded, come back to, saved and loaded (~8 min).
+    @{ Name = "test_dg_country_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_country_e2e.gd" }
+    @{ Name = "test_dg_country_build_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_country_build_e2e.gd" }
+    # lane DG ore: shots, the horse, the river and a passage against dug ground; two hundred strokes' time on the main thread (DG_HITCH_MS widens the 4 ms bound on a crowded box) (~4 min).
+    @{ Name = "test_dg_hold_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_hold_e2e.gd" }
 )
 
 if ($Profile -eq "full") {
@@ -1150,6 +1295,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_m12_hub_world_ripples_e2e"; Script = "res://scenes/valley/tests/test_m12_hub_world_ripples_e2e.gd" },
         @{ Name = "test_election_campaign_sim"; Script = "res://politics/tests/test_election_campaign_sim.gd" },
         # Cloud CT (INBOX 15:55 ET): every button a player can see is pressed once in a real valley; any engine error line fails it (about ten minutes).
+        @{ Name = "test_one_money_word"; Script = "res://tests/ui/test_one_money_word.gd" },
         @{ Name = "test_press_every_button"; Script = "res://tests/ui/test_press_every_button.gd" },
         @{ Name = "test_l10n_string_table"; Script = "res://tests/l10n/test_l10n_string_table.gd" },
         @{ Name = "test_ui_reskin"; Script = "res://scenes/inn/tests/test_ui_reskin.gd" },

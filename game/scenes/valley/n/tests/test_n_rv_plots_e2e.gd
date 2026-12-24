@@ -12,6 +12,7 @@ extends SceneTree
 
 const LJ := preload("res://tests/life/life_journey.gd")
 const PAGE_MAX := 9
+const SEEDS: Array[int] = [11, 12, 13, 14]
 
 
 class ErrorTrap extends Logger:
@@ -118,21 +119,41 @@ func click(id: String) -> bool:
 
 func _run() -> void:
 	print("== lane N review, words: the plots page in pages ==")
-	j = await _begin_as_lord(int(OS.get_environment("N_SEED")) if OS.get_environment("N_SEED") != "" else 11)
-	v = j.get("v")
-	_ok("BOOT", "New Journey (adopt a notable) reaches the walked valley", bool(j.get("ok", false)) and v != null, String(j.get("error", "")))
-	if v == null or not bool(j.get("ok", false)):
-		quit(1)
-		return
-	await frames(60)
-	var pd: PlotDesk = v.session.plot_desk()
-	var st := pd.state(v.local_slot)
-	print("  as %s, standing %.1f, ruler %s (%s)" % [String(j.journey.get("bg_id", "")), float(st.get("standing", 0.0)), String(st.get("ruler_name", "")), str(pd.is_ruler(v.local_slot))])
-	await _gate_pages()
+	# Whether a claimant agrees is the history's own draw: where all refuse, or one tells the ruler, the next world is asked.
+	var backed := false
+	for sd: int in ([int(OS.get_environment("N_SEED"))] if OS.get_environment("N_SEED") != "" else SEEDS):
+		if v != null:
+			await LJ.finish(self, j)
+			v = null
+			print("    nobody would stand for the seat there: another world, seed %d" % sd)
+		if not await _world(sd):
+			quit(maxi(1, _failed))
+			return
+		backed = await _gate_pages()
+		if backed:
+			break
+	_ok("BACKED", "in one of the worlds a claimant agrees to stand (Back X for the seat)", backed)
 	_ok("ERRORS", "0 SCRIPT ERROR in the run", trap.count == 0, str(trap.lines))
 	await LJ.finish(self, j)
 	print("== %d passed, %d failed ==" % [_passed, _failed])
 	quit(_failed)
+
+
+## A journey as a lord in world `sd`, up to the valley.
+func _world(sd: int) -> bool:
+	j = await _begin_as_lord(sd)
+	v = j.get("v")
+	_ok("BOOT", "New Journey (adopt a notable) reaches the walked valley", bool(j.get("ok", false)) and v != null, String(j.get("error", "")))
+	if v == null or not bool(j.get("ok", false)):
+		return false
+	await frames(60)
+	var o := v.get_node_or_null("ValleyOrientation") as ValleyOrientation
+	if o != null and o.line() != null and o.line().is_active(v.local_slot):
+		o.choose("skip")                             # "I know these roads", the button's own call (test_plot_crown _own_way says why)
+	var pd: PlotDesk = v.session.plot_desk()
+	var st := pd.state(v.local_slot)
+	print("  as %s, standing %.1f, ruler %s (%s)" % [String(j.journey.get("bg_id", "")), float(st.get("standing", 0.0)), String(st.get("ruler_name", "")), str(pd.is_ruler(v.local_slot))])
+	return true
 
 
 ## New Journey in the wizard as the play review's lord: the player looks through the towns on the roster and takes up
@@ -254,11 +275,12 @@ func _acts(pages: Dictionary) -> Array:
 	return out
 
 
-func _gate_pages() -> void:
+## The pages of the plot; true when a claimant agreed to stand.
+func _gate_pages() -> bool:
 	var opened := await _open_plots()
 	_ok("PAGES", "walking to the map-table, E and \"Plots against the ruler\" open the plots page", opened, str(ids()))
 	if not opened:
-		return
+		return false
 	var pd: PlotDesk = v.session.plot_desk()
 	# Start a plot when the page offers it (a notable may), so the court's acts and the blow are offered too.
 	if "plot_start" in ids() and bool((choices().filter(func(c: Dictionary) -> bool: return c.id == "plot_start")[0] as Dictionary).on):
@@ -293,15 +315,20 @@ func _gate_pages() -> void:
 		and (pages.get("blow", []) as Array).any(func(c: Dictionary) -> bool: return String(c.id) == "plot_strike"), str(sizes))
 	_ok("PAGES", "no act is lost between the pages (the court's page: the three most willing of each kind)", lost.is_empty() and opts.size() == acts.size(), "options %d, on pages %d, lost %s" % [opts.size(), acts.size(), str(lost)])
 	# Back a claimant: each may agree, refuse, or go straight to the ruler, as their nature is (which one agrees is the world's
-	# affair). So the hour before is saved, and when one refuses it is loaded and the next is asked.
+	# affair, drawn anew each hour). So the hour before is saved; when one refuses it is loaded and the next is asked, and when
+	# all have refused he comes back an hour later.
 	var askable: Array = choices().filter(func(c: Dictionary) -> bool: return String(c.id).begins_with("plot_back:") and bool(c.on))
 	var saved := bool(v.action_quick_save(true).get("ok", false))
 	var backed := ""
-	for i in askable.size():
-		if i > 0:
+	for q in askable.size() * 4:
+		var i := q % askable.size()
+		if q > 0:
 			if not saved or not bool(v.action_quick_load(true).get("ok", false)):
 				break
 			await frames(10)
+			if q >= askable.size():
+				ValleyOrientation.pass_minutes(v, 60 * (q / askable.size()))
+				await frames(4)
 			if not await _open_plots():
 				break
 			pd = v.session.plot_desk()
@@ -313,7 +340,7 @@ func _gate_pages() -> void:
 			break
 	_ok("BACKED", "a claimant agrees to stand (Back X for the seat)", backed != "", backed)
 	if backed == "":
-		return
+		return false
 	if "plots_page:claimant" in ids():
 		await click("plots_page:claimant")
 	var after := choices()
@@ -322,3 +349,4 @@ func _gate_pages() -> void:
 	print("    claimant page after: %s" % str(after.map(func(c: Dictionary) -> String: return String(c.text))))
 	_ok("BACKED", "once %s has agreed no other claimant is offered; the page says who stands for the seat" % backed, backs.is_empty() and stands.size() == 1,
 		"back rows %d, stands %d" % [backs.size(), stands.size()])
+	return true

@@ -32,6 +32,11 @@
     "told": "{who} is looking for you: {where}.",
     "subtitle": "{title} - a week on"
   },
+  "board_clock": {
+    "one": "It will be settled by tomorrow",
+    "many": "{days} days until it is settled, with you or without",
+    "none": "It is being settled now"
+  },
   "lead_told": "{who} is asking for you: {where}.",
   "due_told": "{title}: {who} is waiting for you now: {where}.",
   "where_when": "{where}, {when}",
@@ -99,10 +104,10 @@
         -14.5
       ],
       "door": [
-        -5.0,
-        5.0
+        -7.0,
+        8.0
       ],
-      "_src": "door: metres aside and out from the Flagon's own door (ValleyStories.anchor_pos): 7 m off, clear of the rest at 2.4 m and the way in. at: the old door (-14.5,-14.5), for a world without one"
+      "_src": "door: metres aside and out from the Flagon's own door (ValleyStories.anchor_pos): clear of the rest at 2.4 m, of the way in, and by 4 m of the performer's barrel (-4.6, 4.2), where E belongs to the barrel. at: the old door (-14.5,-14.5), for a world without one"
     },
     "singer": {
       "name": "the Flagon's porch",

@@ -326,3 +326,18 @@ static func country_besieged(preset: String, men: int, first := 7) -> int:
 				print("  the world: %s, seed %d, town %d" % [preset, sd, sid])
 				return sd
 	return 0
+
+
+## Somebody means to have his crown, and somebody would tell him of it: the same plot stands for `days` days, and on each of them there is
+## one who would warn him (a plotter alone, whom nobody knows of, warns no ruler). Spends `ch`.
+static func warned(ch: Object, r: Dictionary, days := 9) -> bool:
+	var plot := 0
+	for d in days:
+		var st: Dictionary = ch.call(&"plot_state", int(r.ruler))
+		if not bool(st.get("is_ruler", false)) or int(st.get("plot", 0)) == 0 or plot != 0 and int(st.plot) != plot:
+			return false
+		plot = int(st.plot)
+		if PlotThread.warner(ch.call(&"plot_people", int(r.ruler)), ch.call(&"plot_targets", int(r.ruler), 4, 0)).is_empty():
+			return false
+		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 1440)
+	return true

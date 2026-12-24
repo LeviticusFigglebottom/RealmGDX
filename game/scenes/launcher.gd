@@ -40,7 +40,7 @@ const JourneyStartT := preload("res://scenes/valley/journey_start.gd")
 
 ## What realm travel carries between scenes (WS1): the journey's world and the player's choices.
 const JOURNEY_KEYS: Array[String] = [
-	"seed", "home_land_seed", "home_land_rev", "preset", "overrides", "settlement_id", "settlement_name", "background", "adopt_person", "opening_preset",
+	"seed", "home_land_seed", "home_land_rev", "home_land", "preset", "overrides", "settlement_id", "settlement_name", "background", "adopt_person", "opening_preset",
 	"creator",   # P5: the character (appearance, lifepath, discipline), so every scene dresses the same body
 	"experience",   # VISION P2: the way the journey began ({id, road}), so the opening's road holds in every scene
 ]
@@ -483,7 +483,7 @@ func run_boot_check() -> Dictionary:
 		for rec: Dictionary in input_binder.actions_ordered:
 			if InputMap.has_action(StringName(String(rec["id"]))):
 				mapped_n += 1
-	var input_ok := actions_n == 131 and mapped_n == 131
+	var input_ok := actions_n == 133 and mapped_n == 133
 
 	var prefs_n := prefs_store.pref_count() if prefs_store != null else 0
 	var prefs_want := prefs_in_data()
@@ -1579,6 +1579,8 @@ func _carry_vault_road(next_cfg: Dictionary, norm: String, from_scene: String, e
 				_vault_road["purse"] = {"slot": eff_slot, "coin_cp": int(_pending_interior_purse.get("coin_out", 0)),
 					"ledger": _pending_interior_purse.get("ledger_out", {}), "cp_per_crown": JourneyPurse.CP_PER_CROWN}
 			_vault_road["minutes"] = 0
+			if norm != SCENE_VALLEY:
+				_vault_road["upland"] = ValleyUpland.pack(valley, eff_slot)      # lane N: his land above Halungard goes with him
 			# The vault keeps no save of its own: leaving the game down there, he stands at this hour again, with nothing lost before it.
 			if from_scene == SCENE_VALLEY and norm == SCENE_DUNGEON and valley.has_method(&"request_valley_autosave"):
 				valley.call(&"request_valley_autosave", AutosaveManager.TRIGGER_TRAVEL, "Setting out for the Sunken Vault", true, {"force": true, "background": false})
@@ -1588,6 +1590,8 @@ func _carry_vault_road(next_cfg: Dictionary, norm: String, from_scene: String, e
 		return
 	if not planted_vault_roads_only or from_scene == SCENE_DUNGEON or norm == SCENE_DUNGEON:
 		_vault_road["minutes"] = int(_vault_road["minutes"]) + RealmTravelSignpostT.route_minutes(from_scene, norm)
+	if from_scene == SCENE_HAMLET and active_world != null and is_instance_valid(active_world) and active_world.has_method(&"upland_out"):
+		ValleyUpland.out_of_road(_vault_road, active_world.call(&"upland_out") as Dictionary)
 	if from_scene in [SCENE_HAMLET, SCENE_INN] and active_world != null and is_instance_valid(active_world) and active_world.has_method(&"interior_elapsed_minutes"):
 		_vault_road["minutes"] = int(_vault_road["minutes"]) + int(active_world.call(&"interior_elapsed_minutes"))
 	if from_scene == SCENE_DUNGEON and active_world != null and is_instance_valid(active_world):
@@ -1609,6 +1613,8 @@ func _carry_vault_road(next_cfg: Dictionary, norm: String, from_scene: String, e
 		next_cfg["vault_road_home"] = _vault_road
 		_vault_road = {}
 	elif int(_vault_road.get("left_minute", -1)) >= 0:
+		if norm == SCENE_HAMLET:
+			next_cfg["upland"] = ValleyUpland.into_road(_vault_road)
 		next_cfg["road_minute"] = posmod(int(_vault_road["left_minute"]) + int(_vault_road["minutes"]), 1440)
 
 
@@ -1896,6 +1902,8 @@ func _configure_world_before_tree(world_inst: Node, scene_id: String, cfg: Dicti
 				preset_s = JourneyStartT.opening_preset_for_background(cfg["background"] as Dictionary)
 			if preset_s != "" and _has_property(world_inst, "local_preset"):
 				world_inst.set("local_preset", preset_s)
+			if cfg.get("background") is Dictionary and _has_property(world_inst, "local_journey"):
+				world_inst.set("local_journey", {"background": cfg["background"], "adopt_person": int(cfg.get("adopt_person", 0))})
 			if cfg.has("auto_local_player") and _has_property(world_inst, "auto_local_player"):
 				world_inst.set("auto_local_player", bool(cfg["auto_local_player"]))
 		SCENE_HAMLET:

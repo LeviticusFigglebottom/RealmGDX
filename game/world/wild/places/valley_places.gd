@@ -460,6 +460,10 @@ func live_to_today(lv: Node) -> void:
 	if st == null:
 		return
 	var d := today(lv)
+	var ses := _session(lv)
+	wn.season_fixed = ses.weather_sim.season_fixed() if ses != null and ses.weather_sim != null else ""
+	wn.season_shift = ses.weather_sim.season_shift_days() if ses != null and ses.weather_sim != null else 0
+	wn.season_len = ses.weather_sim.season_days if ses != null and ses.weather_sim != null else WeatherClimateSim.DAYS_PER_SEASON
 	if st.last_day == d and st.nests.has_all(wn.ids):       # an old save has none of the country's: they begin today
 		return
 	var facts := world_facts(lv)
@@ -1167,6 +1171,8 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 		choices.append({"id": String(c["id"]), "text": String(c["text"]), "hint": hint, "enabled": true})
 	if String(e.get("template", "")) == "shrine":          # cloud SK magic: a vigil teaches one school
 		choices = choices.slice(0, choices.size() - 1) + ValleyMagicLife.shrine_choices(lv) + choices.slice(choices.size() - 1)
+	var trade := PlaceTrade.choices(lv, _slot(lv), p)      # cloud W: a load of what is made here, for the market
+	choices = choices.slice(0, choices.size() - 1) + trade + choices.slice(choices.size() - 1)
 	return {"title": WildPlaces.cap(String(e.get("title", poi))), "subtitle": "" if String(e.get("title", poi)).to_lower().trim_prefix("the ") == String(wp.registry_row(poi).get("name", "")).to_lower() else String(wp.registry_row(poi).get("name", "")),
 		"body": String(e.get("line", "")), "facts": facts, "notice": notice, "choices": choices, "show_hints": true}
 
@@ -1254,6 +1260,8 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 	var p := place_by_id(id)
 	var poi := String(p["poi"])
 	var ctx := _ctx(lv, p)
+	if choice_id == PlaceTrade.LOAD:
+		return PlaceTrade.buy(lv, _slot(lv), p, ctx["st"], int(ctx["day"]), wp.in_hours("day", float(ctx["hour"])))
 	var r := wp.resolve(poi, choice_id, ctx)
 	if not bool(r.get("ok", false)) or bool(r.get("leave", false)):
 		return r
@@ -1269,6 +1277,8 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 	var w: Dictionary = wp.data.get("words", {})
 	_strike_risk(lv, id, choice_id, r, day)
 	_pay(lv, int(r.get("pay_cp", 0)) - int(r.get("cost_cp", 0)))
+	if choice_id == "help":                       # cloud W: what he made reaches the nearest town
+		r["text"] = (String(r["text"]) + " " + PlaceTrade.helped(lv, slot, p)).strip_edges()
 	if float(r.get("drink", 0.0)) > 0.0:
 		var vn := ValleyNeeds.of(lv)
 		if vn != null and vn.active():
@@ -1516,7 +1526,7 @@ func _nest_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 	var w: Dictionary = nw["w"]
 	var vars: Dictionary = nw["vars"]
 	var day := today(lv)
-	var season := WildNests.season_of_day(day)
+	var season := wn.season_at(day)
 	var facts: Array = []
 	var choices: Array = []
 	if String(wn.rec(id)["kind"]) == "ground":
@@ -1633,7 +1643,7 @@ func _ground_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 			(slot_st["tracked"] as Dictionary)[id] = day
 			var tv := vars.duplicate()
 			tv["band"] = WildPlaces.cap(wn.band_word(id, ns))
-			tv["season"] = String((w.get("season", {}) as Dictionary).get(WildNests.season_of_day(day), ""))
+			tv["season"] = String((w.get("season", {}) as Dictionary).get(wn.season_at(day), ""))
 			out["text"] = WildPlaces.fill(String(w.get("track_line", "")), tv)
 		"snares":
 			var sn: Dictionary = slot_st["snares"]
@@ -1678,7 +1688,7 @@ func _nest_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 			var tv := vars.duplicate()
 			var stages: Array = w.get("stage", [])
 			tv["stage"] = WildPlaces.cap(String(stages[clampi(wn.stage_of(id, ns), 0, stages.size() - 1)])) if not wn.is_cleared(ns) else WildPlaces.cap(String(w.get("raids_none", "")))
-			tv["season"] = String((w.get("season", {}) as Dictionary).get(WildNests.season_of_day(day), ""))
+			tv["season"] = String((w.get("season", {}) as Dictionary).get(wn.season_at(day), ""))
 			tv["raids"] = _raids_word(id, ns, day)
 			out["text"] = WildPlaces.fill(String(w.get("scout_line", "")), tv)
 			var find: Dictionary = r.get("find", {})       # what they dragged in or shed: once in find.days
@@ -1717,7 +1727,7 @@ func _nest_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 					out["cleared"] = true
 		"drive":
 			var frac := float(ns.get("n", 0.0)) / maxf(1.0, float(r.get("capacity", 1)))
-			var season := WildNests.season_of_day(day)
+			var season := wn.season_at(day)
 			if wn.is_cleared(ns):
 				out["text"] = String(w.get("fight_empty", ""))
 			elif int(ns.get("paused_until", -1)) > day:

@@ -32,6 +32,10 @@ const BY := "valley_siege"
 const BUNTING := ["bunting_61", "bunting_62", "bunting_63", "bunting_64", "bunting_65"]
 ## The square's stalls (ValleySitePlan).
 const STALLS := ["stall_a", "stall_b", "stall_c", "stall_d", "stall_e"]
+## cloud PR: a small town whose roads are walked by night (HungryNight's rules, SMALL_TOWN people or fewer) has more stalls
+## than trade: these three, which nobody of the town ever keeps, stand bare all year.
+const BARE := ["stall_c", "stall_d", "stall_e"]
+const SMALL_TOWN := 800
 ## The town_acts reason a shut market adds (belorgard_residents.json: the stall keepers and the road's traders indoors).
 const SHUT_TOKEN := "siege_shut"
 ## Where the watch stands: this far from the town's middle toward the camp (the first spot clear of buildings).
@@ -40,6 +44,8 @@ const WATCH_DIST := [30.0, 28.0, 33.0, 26.0, 36.0, 24.0]
 var host: Node = null
 var on := false                     # what is drawn now
 var shut := false
+var bare: Array = []                # the stalls given up for good (bare_stalls)
+var _bare_t := 0
 ## What stands now, for tests and the PC's pictures: {bunting: [ids hidden], stalls: [ids packed], shutters: [{site,
 ## pos}], watch: [{id, pos, yaw}], gate: Vector3}.
 var look: Dictionary = {}
@@ -93,6 +99,28 @@ static func stalls_shut(session: Object) -> bool:
 	if not besieged(session):
 		return false
 	return ValleySiege.market_shut(session) if _own(session) else true
+
+
+## The stalls this town has given up (cloud PR), [] in every other.
+static func bare_stalls(session: Object) -> Array:
+	if session == null or HungryNight.kinds_for(HungryNight.JK.overrides_of(session)).is_empty():
+		return []
+	var ch: Variant = session.get(&"chronicle")
+	if not (ch is Object) or not is_instance_valid(ch) or not (ch as Object).has_method(&"get_settlements"):
+		return []
+	for t: Variant in (ch as Object).call(&"get_settlements"):
+		if t is Dictionary and int((t as Dictionary).get("id", 0)) == _sid(session):
+			return BARE.duplicate() if int((t as Dictionary).get("population", 0)) <= SMALL_TOWN else []
+	return []
+
+
+## Whether the stall whose front is `at` stands bare.
+static func bare_at(p_host: Node, at: Vector3) -> bool:
+	var l := p_host.get_node_or_null(NODE_NAME) as ValleySiegeLook if p_host != null else null
+	if l == null or l.bare.is_empty():
+		return false
+	return (l.look.get("shutters", []) as Array).any(func(r: Dictionary) -> bool:
+		return String(r["site"]) in l.bare and Vector2((r["pos"] as Vector3).x - at.x, (r["pos"] as Vector3).z - at.z).length() < 4.0)
 
 
 ## ValleyDeeds.update_town_pressure: the Chronicle's row as the town feels it (a forced siege is a siege too).
@@ -170,7 +198,13 @@ func step() -> void:
 		return
 	var want := besieged(s)
 	var want_shut := stalls_shut(s)
-	if _first or want != on or want_shut != shut:
+	_bare_t -= 1
+	var want_bare := bare
+	if _bare_t <= 0:                       # who lives here changes by the month: asked every ten seconds
+		_bare_t = 50
+		want_bare = bare_stalls(s)
+	if _first or want != on or want_shut != shut or want_bare != bare:
+		bare = want_bare
 		var changed := not _first or want
 		_first = false
 		on = want
@@ -194,7 +228,7 @@ func _sync_sites() -> void:
 	for id: String in BUNTING + STALLS:
 		if CraftCellPatch.site_index(ow, id) < 0:
 			continue
-		var hide := on if id in BUNTING else shut
+		var hide := (on or not bare.is_empty()) if id in BUNTING else (shut or id in bare)
 		var now := CraftCellPatch.site_state(ow, id)
 		if hide and now != "hidden":
 			patches.append(CraftCellPatch.hide_site(ow, id, true))
@@ -283,18 +317,21 @@ func _place_shutters() -> void:
 			c.queue_free()
 	look["shutters"] = []
 	var ow := _overworld()
-	if not shut or ow == null or not (ow.get(&"dress") is Dictionary):
+	if (not shut and bare.is_empty()) or ow == null or not (ow.get(&"dress") is Dictionary):
 		return
 	var dress: Dictionary = ow.get(&"dress")
 	for id: String in STALLS:
+		if not shut and not id in bare:
+			continue
 		var si := CraftCellPatch.site_index(ow, id)
 		if si < 0:
 			continue
 		var xf: Transform3D = (dress["xf"] as Array)[si]
 		var yaw := xf.basis.get_euler().y
 		(look["shutters"] as Array).append({"site": id, "pos": xf.origin})
-		for r: Array in [["table", Vector3(0.0, 0.0, 0.0), 0.0], ["crate", Vector3(1.9, 0.0, -0.6), 0.3], ["crate", Vector3(1.9, 0.0, 0.5), -0.2],
-				["sack", Vector3(-1.9, 0.0, -0.4), 0.0]]:
+		var left: Array = [["table", Vector3(0.0, 0.0, 0.0), 0.0], ["crate", Vector3(1.9, 0.0, -0.6), 0.3], ["crate", Vector3(1.9, 0.0, 0.5), -0.2],
+				["sack", Vector3(-1.9, 0.0, -0.4), 0.0]]
+		for r: Array in left if shut else left.slice(0, 1):      # packed for a siege; given up, only the board is left
 			var mi := h.prop(String(r[0]), xf * (r[1] as Vector3), yaw + float(r[2]), true)
 			if mi != null:
 				mi.set_meta(&"siege_shutter", true)

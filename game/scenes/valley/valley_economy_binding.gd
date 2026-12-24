@@ -53,6 +53,9 @@ const REHOSTS: Array[Dictionary] = [
 	{"kind": "craft", "id": "forge", "anchor": "craft:forge", "prop": "the smithy's forge", "prompt": "Work at the forge"},
 	{"kind": "craft", "id": "kitchen", "anchor": "prop:flagon_kitchen", "prop": "the Flagon's yard kitchen", "prompt": "Cook at the yard kitchen"},
 	{"kind": "craft", "id": "bench", "anchor": "prop:wise_bench", "prop": "the wise-woman's bench", "prompt": "Brew at the wise-woman's bench"},
+	# W crafts two: the loom and the potter's wheel.
+	{"kind": "craft", "id": "loom", "anchor": "prop:weavers_loom", "prop": "the weaver's loom", "prompt": "Weave at the loom"},
+	{"kind": "craft", "id": "wheel", "anchor": "prop:potters_yard", "prop": "the potter's wheel", "prompt": "Work at the potter's wheel"},
 ]
 
 var host: Node = null
@@ -136,8 +139,11 @@ func hub_ctx() -> Dictionary:
 	session.ensure_hub_models(slot)
 	if session.purse != null:
 		session.purse.reconcile(slot)
+	if host != null and host.has_method(&"_ensure_gear"):
+		host.call(&"_ensure_gear")
 	return {
 		"ledger": ledger(),
+		"gear_host": host.get(&"valley_gear") if host != null else null,     # cloud W: without it a thing eaten off the page was gone and did nothing
 		"crafting_data": crafting_data(),
 		"craft_station": "st.guild_forge",
 		"require_materials": true,
@@ -218,6 +224,7 @@ func market_state() -> Dictionary:
 		"closed": session.surfaces != null and session.surfaces.market_closed_reason != "",
 		"merchant_coin": int(sm.get("merchant_coin", 0)),
 		"goods": goods,
+		"total_of": func(op: StringName, gid: String, qty: int) -> int: return session.surfaces.trade_total(_slot(), op, StringName(gid), qty),
 	}, true)
 	var rcol := RealmCollectors.of(session)   # lane M: the bridge toll and the refugees' food prices, with reasons
 	if rcol != null:
@@ -357,6 +364,9 @@ func after_world_ready() -> void:
 	apply_restored()
 	LoadTrace.add("economy.apply_restored", lt)
 	lt = Time.get_ticks_usec()
+	ValleyEarth.of(host).build(host.get("world") as ValleyWorld)  # lane DG: the ground hands have changed, before anything stands on it
+	LoadTrace.add("economy.earth", lt)
+	lt = Time.get_ticks_usec()
 	if ThemeTown.runs("props"):      # B5: a theme with a town of its own names the systems that run in it (ThemeTown)
 		ValleyGroundedProps.of(host).build(host.get("world") as ValleyWorld)  # props lane: grounded props for Q5
 	LoadTrace.add("economy.grounded_props", lt)
@@ -364,6 +374,8 @@ func after_world_ready() -> void:
 	ValleyLife.of(host).loaded(host)       # cloud WE: what the life providers held of the journey before
 	ValleyWeIce.of(host).on_loaded()
 	ValleyWeRoads.of(host).on_loaded()
+	host.set(&"_carry_at", Vector3.INF)      # where he stands now is where he saved, not a place he was set down in
+	ValleyWeWater.of(host).on_loaded()
 	if ThemeTown.runs("mounts"):
 		ValleyMounts.of(host).build(host.get("world") as ValleyWorld)  # prod-mount: the stable, the horse, riding
 	LoadTrace.add("economy.mounts", lt)
@@ -373,13 +385,19 @@ func after_world_ready() -> void:
 	ValleyNeeds.of(host).build(host.get("world") as ValleyWorld)  # lane N needs: well, river, hatch, healer, the fever
 	if ThemeTown.runs("homestead"):
 		ValleyHomestead.of(host).build(host.get("world") as ValleyWorld)  # lane N home: the plot, the build, the home and shop
+		ValleyHouseInside.of(host).build(host.get("world") as ValleyWorld)  # lane N V118: the finished house, walked into
+	if ThemeTown.runs("works"):
+		ValleyWorks.of(host).build(host.get("world") as ValleyWorld)  # lane DG: what the player builds piece by piece (after the plots)
 	if ThemeTown.runs("water"):
 		ValleyWater.of(host).build(host.get("world") as ValleyWorld)  # lane N water: the jetty's boats, swimming, horse gear
 	if ThemeTown.runs("family"):
 		ValleyFamily.of(host).build(host.get("world") as ValleyWorld)  # lane N family: courtship, the heir, pets, dice, the barrel
 	if ThemeTown.runs("weave"):
 		ValleyWeave.of(host).build(host.get("world") as ValleyWorld)  # lane N weave: the family at home, remarks, work as exertion
+	if ThemeTown.runs("hamlet"):
+		ValleyHamlet.of(host).build(host.get("world") as ValleyWorld)  # lane DG: the player's place, its people and its hearth's card
 	ValleyRest.of(host)  # lane N time: the wait key (rest_wait) and the Flagon asks before a room
+	ValleyWaking.of(host).build()  # lane N waking: a night in the open that a party near it breaks
 	ValleyBandView.of(host)  # lane N review: the band in words, aside from the one met, no follower's E in a fight
 	ArrivalCardT.of(host).call(&"watch", host.get("world"))  # b1 safety: the loading card over a long arrival hold
 	if session != null and session.purse != null:

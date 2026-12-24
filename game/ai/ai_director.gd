@@ -212,15 +212,16 @@ func _fauna_weather() -> Dictionary:
 	if not (ws is Object and is_instance_valid(ws)):
 		return {}
 	var az := deg_to_rad(float((ws as Object).get(&"wind_azimuth_deg")))
-	return {"foul_ahead": weather_life != null and weather_life.foul_ahead, "state": String((ws as Object).get(&"weather_state")), "wind": Vector2(-sin(az), cos(az)), "season": int((ws as Object).get(&"season_index")),
-		"season_t": float(posmod(int((ws as Object).get(&"day")), 90)) / 90.0 if bool((ws as Object).get(&"knob_seasons")) else 0.5}      # WeatherClimateSim.DAYS_PER_SEASON
+	return {"foul_ahead": weather_life != null and weather_life.foul_ahead, "state": WeatherActs.state(ws), "wind": Vector2(-sin(az), cos(az)), "season": int((ws as Object).get(&"season_index")),
+		"season_t": float(posmod(int((ws as Object).get(&"day")), maxi(1, int((ws as Object).get(&"season_days"))))) / float(maxi(1, int((ws as Object).get(&"season_days")))) if bool((ws as Object).get(&"knob_seasons")) else 0.5}
 
 
 ## The barrow's beasts (the valley world's DungeonBestiary, when it has one), for their fight calls.
 func _barrow_fighters() -> Array:
-	if wild != null and not wild.lairs.is_empty():
+	var wm: Variant = wild if wild != null else world.get(&"wild_monsters") if world != null and is_instance_valid(world) else null
+	if wm != null and is_instance_valid(wm) and not (wm as WildMonsters).all().is_empty():
 		var rows: Array = []
-		for w: Variant in wild.all():
+		for w: Variant in (wm as WildMonsters).all():
 			rows.append_array((w as WildBestiary).get_lock_on_candidates())
 		return rows
 	var b: Variant = world.get(&"dungeon_bestiary") if world != null and is_instance_valid(world) else null

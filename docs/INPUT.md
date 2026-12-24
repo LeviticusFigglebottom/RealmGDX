@@ -5,12 +5,12 @@
 
 **Files:**
 
-- `data/input/actions.json` — single canonical action table (131 actions across 4 contexts and 9 groups; 122 until
+- `data/input/actions.json` — single canonical action table (133 actions across 4 contexts and 9 groups; 122 until
   WS4 added `open_chronicle_book` and `open_worldline`, 125 with prod-mount `call_horse`, 127 with b-pad
   `menu_scroll_up` / `menu_scroll_down`, 2026-12-16, 131 with the P5 war band's shouted orders `warband_follow` (F2),
   `warband_hold` (F3), `warband_charge` (F4) and `warband_fall_back` (F6), 132 with Stage 3's `open_ledger` (`\`, the
   Realm Ledger), and 130 once Stage 3 dropped `cast_touch` (one cast: `cast_bolt` or the staff's attack is a touch up
-  close and a bolt further off) and the developer `debug_toggle_hints`. `--check-boot` prints, since the quick bar added `use_quick_item` (2026-12-21), `input=131/131 prefs=43`).
+  close and a bolt further off) and the developer `debug_toggle_hints`. `--check-boot` prints, since the quick bar added `use_quick_item` (2026-12-21) and `dig_tool` (`[`, a spade or pick in hand) and `build_mode` (`]`, 2026-12-23), `input=133/133 prefs=43`).
 - `tools/input_lint/input_lint.py` — schema validator (including same-context key and gamepad collision checks) and
   GDScript raw-key scanner (`KEY_*` / `MOUSE_BUTTON_*` outside the designated input layer).
 - `tools/input_lint/tests/test_input_lint.py` — pytest suite covering schema rules, collision checks, and raw-key scanning.
@@ -128,9 +128,9 @@ Every action entry in `actions[]` declares:
 | Action ID | Label | Default keys | Gamepad | Mode | Hold-toggle | Remap | Notes |
 |---|---|---|---|---|---|---|---|
 | `cast_bolt` | Cast Spell | `KEY_G` | `JOY_BUTTON_LEFT_SHOULDER` | `press` | no | yes | The one cast (Stage 3): the readied spell's touch form at what is within reach under the crosshair, else its bolt; the staff's attack casts the same way. Replaced the separate `cast_touch` (removed) |
-| `spell_slot_1` | Quick Slot 5 | `KEY_5` | — | `press` | no | yes | Replaces raw `KEY_4` in `inn_evening.gd` |
-| `spell_slot_2` | Quick Slot 6 | `KEY_6` | — | `press` | no | yes | Replaces raw `KEY_5` in `inn_evening.gd` |
-| `spell_slot_3` | Quick Slot 7 | `KEY_7` | — | `press` | no | yes | Replaces raw `KEY_6` in `inn_evening.gd` |
+| `spell_slot_1` | Quick Bar 5 | `KEY_5` | — | `press` | no | yes | Replaces raw `KEY_4` in `inn_evening.gd` |
+| `spell_slot_2` | Quick Bar 6 | `KEY_6` | — | `press` | no | yes | Replaces raw `KEY_5` in `inn_evening.gd` |
+| `spell_slot_3` | Quick Bar 7 | `KEY_7` | — | `press` | no | yes | Replaces raw `KEY_6` in `inn_evening.gd` |
 | `spell_radial` | Spell & Belt Radial / Cycle | `KEY_TAB` | `JOY_BUTTON_DPAD_RIGHT` | `hold` | **yes** | yes | Tap cycles spell; hold opens radial wheel (G-34) |
 
 #### World interaction (`group: world`)
@@ -141,6 +141,7 @@ Every action entry in `actions[]` declares:
 | `call_horse` | Call Horse | `KEY_H` | `JOY_BUTTON_TOUCHPAD` | `press` | no | yes | Whistle for your horse; she comes over the ground (lane prod-mount, `valley_mounts.gd`). Default H since the 2026-12-16 lead decision (was Backslash). Mount/dismount = `interact`, gallop = `sprint` |
 | `steal` | Pickpocket / Take Owned Item | `KEY_T` | — | `press` | no | yes | Lift purse / strongbox takings (`inn_evening.gd`) |
 | `rest_wait` | Rest / Pass Time | `KEY_N` | — | `press` | no | yes | Request time compression (`inn_evening.gd`) |
+| `build_mode` | Build | `KEY_BRACKETRIGHT` | `LB + R3` | `press` | no | yes | With a mallet and a saw: choose a piece to build, again to put the tools away. While they are out `attack` / `interact` set it, `stance_cycle` turns it, `swap_weapon` takes the next, `shove` takes one down (`scenes/valley/dg/valley_works.gd`) |
 | `companion_order` | Companion Order | `KEY_Z` | — | `press` | no | yes | Hold / Follow / Charge (G-23, `input_modes.json`) |
 
 #### Screens, help & saves (`group: ui`)
@@ -391,10 +392,10 @@ read only when the game runs with `--dev-shortcuts`.
 | `lock_on_switch_left` | Lock On: Target to the Left | `KEY_COMMA` | — | `world` | `press` | yes |
 | `lock_on_switch_right` | Lock On: Target to the Right | `KEY_PERIOD` | — | `world` | `press` | yes |
 | `use_quick_item` | Use Quick Item | `KEY_EQUAL` | `JOY_BUTTON_DPAD_UP` | `world` | `press` | yes |
-| `weapon_slot_1` | Quick Slot 1 | `KEY_1` | — | `world` | `press` | yes |
-| `weapon_slot_2` | Quick Slot 2 | `KEY_2` | — | `world` | `press` | yes |
-| `weapon_slot_3` | Quick Slot 3 | `KEY_3` | — | `world` | `press` | yes |
-| `weapon_slot_4` | Quick Slot 4 | `KEY_4` | — | `world` | `press` | yes |
+| `weapon_slot_1` | Quick Bar 1 | `KEY_1` | — | `world` | `press` | yes |
+| `weapon_slot_2` | Quick Bar 2 | `KEY_2` | — | `world` | `press` | yes |
+| `weapon_slot_3` | Quick Bar 3 | `KEY_3` | — | `world` | `press` | yes |
+| `weapon_slot_4` | Quick Bar 4 | `KEY_4` | — | `world` | `press` | yes |
 | `open_companions` | Open Companions | `KEY_P` | — | `world` | `toggle` | yes |
 | `open_council` | Open Council | `KEY_O` | — | `world` | `toggle` | yes |
 | `open_crime` | Open Standing | `KEY_U` | — | `world` | `toggle` | yes |

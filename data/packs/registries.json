@@ -524,6 +524,26 @@
    ]
   },
   {
+   "id": "ai.valley_anvil",
+   "match": "ai/valley_anvil.json",
+   "collections": []
+  },
+  {
+   "id": "ai.valley_smith_orders",
+   "match": "ai/valley_smith_orders.json",
+   "collections": []
+  },
+  {
+   "id": "ai.valley_mend",
+   "match": "ai/valley_mend.json",
+   "collections": []
+  },
+  {
+   "id": "ai.valley_table",
+   "match": "ai/valley_table.json",
+   "collections": []
+  },
+  {
    "id": "ai.valley_clock",
    "match": "ai/valley_clock.json",
    "collections": []
@@ -3002,6 +3022,11 @@
    ]
   },
   {
+   "id": "world.land_words",
+   "match": "world/land_words.json",
+   "collections": []
+  },
+  {
    "id": "world.region_basin",
    "match": "world/region_basin.json",
    "collections": [
@@ -3222,6 +3247,11 @@
   {
    "id": "themes.dungeons.home_site",
    "match": "themes/*/dungeons/home_site.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.puzzle_hands",
+   "match": "themes/*/dungeons/puzzle_hands.json",
    "collections": []
   },
   {
@@ -3703,8 +3733,18 @@
    "collections": []
   },
   {
+   "id": "surfacing.hungry_night",
+   "match": "surfacing/hungry_night.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.wild_nests",
    "match": "surfacing/wild_nests.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.place_trade",
+   "match": "surfacing/place_trade.json",
    "collections": []
   },
   {
@@ -3768,6 +3808,46 @@
      "required": [
       "id",
       "trait_weights"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ai.earth",
+   "match": "ai/earth.json",
+   "collections": []
+  },
+  {
+   "id": "ai.earth_ways",
+   "match": "ai/earth_ways.json",
+   "collections": []
+  },
+  {
+   "id": "ai.player_hamlet",
+   "match": "ai/player_hamlet.json",
+   "collections": []
+  },
+  {
+   "id": "progression.works",
+   "match": "progression/works.json",
+   "collections": [
+    {
+     "path": "pieces",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "kind",
+      "cost"
+     ]
+    },
+    {
+     "path": "blocks",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "mat"
      ]
     }
    ]
@@ -3879,8 +3959,18 @@
    "collections": []
   },
   {
+   "id": "ai.valley_upland",
+   "match": "ai/valley_upland.json",
+   "collections": []
+  },
+  {
    "id": "ai.cart_share",
    "match": "ai/cart_share.json",
+   "collections": []
+  },
+  {
+   "id": "ai.night_waking",
+   "match": "ai/night_waking.json",
    "collections": []
   },
   {
@@ -4204,6 +4294,11 @@
    "collections": []
   },
   {
+   "id": "themes.towns.kin",
+   "match": "themes/*/towns/kin.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.matters",
    "match": "themes/*/towns/matters.json",
    "collections": [
@@ -4449,6 +4544,16 @@
    ]
   },
   {
+   "id": "themes.towns.duties",
+   "match": "themes/*/towns/duties.json",
+   "collections": []
+  },
+  {
+   "id": "themes.crafting.town_stations",
+   "match": "themes/*/crafting/town_stations.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.visitors",
    "match": "themes/*/towns/visitors/*.json",
    "collections": [
@@ -4480,11 +4585,21 @@
    "collections": []
   },
   {
+   "id": "themes.towns.council_hall",
+   "match": "themes/*/towns/council_hall.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.anyone",
+   "match": "themes/*/towns/anyone.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.duty",
    "match": "themes/*/towns/duty.json",
-    "collections": []
-   },
-   {
+   "collections": []
+  },
+  {
    "id": "themes.towns.homes",
    "match": "themes/*/towns/homes.json",
    "collections": []
@@ -4495,8 +4610,18 @@
    "collections": []
   },
   {
+   "id": "themes.towns.election",
+   "match": "themes/*/towns/election.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.blessings",
    "match": "themes/*/towns/blessings.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.fair",
+   "match": "themes/*/towns/fair.json",
    "collections": []
   },
   {
@@ -4615,6 +4740,42 @@
   {
    "id": "themes.realm.weather_words",
    "match": "themes/*/realm/weather_words.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.muster_words",
+   "match": "themes/*/realm/muster_words.json",
+   "collections": []
+  },
+  {
+   "id": "themes.quests.ways_down",
+   "match": "themes/*/quests/ways_down.json",
+   "collections": [
+    {
+     "path": "jobs",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "deep",
+      "door",
+      "goal",
+      "notice",
+      "start",
+      "back",
+      "ends"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.realm.sickness_words",
+   "match": "themes/*/realm/sickness_words.json",
+   "collections": []
+  },
+  {
+   "id": "world.sickness",
+   "match": "world/sickness.json",
    "collections": []
   }
  ]

@@ -94,6 +94,16 @@ func _ride(p: Variant, to: Vector3, stop := 3.0, max_frames := 5400) -> float:
 	return left
 
 
+## Some frames in clear air: fog, rain and dusk shorten how far he sees (WE's weather, WeWeatherLife.eyes: its own tests hold that),
+## and this suite asks what the land and the woods leave in view.
+func _clear_air(p: Variant, n: int) -> void:
+	var we := WeWeatherLife.on(p.v)
+	for i in n:
+		if we != null:
+			we._eyes = 1.0
+		await p.frames(1)
+
+
 func _what(hit: Dictionary) -> String:
 	var body := hit["rid"] as RID
 	var k := int(hit["shape"])
@@ -171,7 +181,7 @@ func _one(p: Variant, pl: ValleyPlaces, vm: ValleyMounts, r: Dictionary) -> void
 				break
 			await p.frames(1)
 		p.look_at(at)
-		await p.frames(90)
+		await _clear_air(p, 90)
 		# He is walking the road: a bank beside it hides a thing from one step and not from the next.
 		var along := (Vector2(at.x, at.z) - road).normalized().orthogonal()
 		for k: float in [8.0, -8.0, 16.0, -16.0]:
@@ -183,7 +193,7 @@ func _one(p: Variant, pl: ValleyPlaces, vm: ValleyMounts, r: Dictionary) -> void
 			LJ.stand(v, Vector3(step.x, v.world.ground_y_at(step.x, step.y), step.y), at)
 			await p.frames(5)
 			p.look_at(at)
-			await p.frames(60)
+			await _clear_air(p, 60)
 		_gate("ST7 " + f, found.has(id), "made out from the road, %.0f m off" % far, str(pl.sees(v, at, ScenicStand.seen_m("sc:" + f), ScenicStand.tall_m("sc:" + f))))
 		if not found.has(id):                           # what stands between: the land, or a thing
 			var eye := v.player_actor.global_position + Vector3(0, 1.6, 0)

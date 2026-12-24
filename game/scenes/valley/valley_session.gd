@@ -73,10 +73,17 @@ var world_seed: int = 1
 ## field was played on the ground of its own world_seed and keeps that.
 const HOME_LAND := 1
 var home_land_seed: int = HOME_LAND
+## What that ground wears in this world's climate (HomeLand): "" the temperate meadow it was made in, else a land's id. Decided when a
+## journey is begun; a save without the field keeps the meadow it was played on.
+const HomeLandT := preload("res://world/region/home_land.gd")
+var home_land := ""
+## Whether this journey was begun when places had a land of their own (LandOf); one from before keeps the words it had.
+var lands_told := true
+const LandOf := preload("res://world/region/land_of.gd")
 ## Which state of the home valley's ground a save was made on. Whoever changes that ground raises it by one in the same commit and
 ## names his squares in ValleySitePlan.MOVED_GROUND. A save with a lower number (none = 0: every journey released up to 2026-12-22)
 ## has who and what stood there set on the ground of today, once (ValleyWorld.settled); the next save carries this number.
-const GROUND_REV := 2
+const GROUND_REV := VoxelTerrainField.NEWEST_REV
 ## The number the home valley's cells are made by, kept for the journey's whole life: begun before the natural slopes (under 2), it
 ## stays on its stepped ground, to the last cell (VoxelTerrainField.land_rev). A save without the field is of the ground its ground_rev says.
 var home_land_rev: int = GROUND_REV
@@ -161,6 +168,7 @@ var _plot_desk: PlotDesk = null
 var hub_notables: NotablesV2Sim = null
 var hub_political: PoliticalActions = null
 var sim_router: _SimRouter = null
+var trade_flow: ValleyTradeFlow = null       # cloud W: what a player trades moves the Chronicle's stock and prices
 var _quest_data_theme_id: String = ""
 var music_director: AdaptiveMusicDirector = null
 var _owns_music_director: bool = false
@@ -266,6 +274,9 @@ func _wire_live_hooks() -> void:
 	if sim_router == null:
 		sim_router = _SimRouter.new(self)
 	game_session.bus.sim_sink = sim_router.on_bus_sim_command
+	if trade_flow == null:
+		trade_flow = ValleyTradeFlow.new(self)
+	trade_flow.bind(surfaces)
 	quest_director.bind_command_bus(game_session.bus, quest_log, Callable(self, &"_current_chronicle_tick"))
 	if livelihoods != null:
 		livelihoods.bind_notice_feed(notice_feed)
@@ -520,14 +531,25 @@ func m9_m11_m13_status(player_slot: int = 0) -> Dictionary:
 ## A surface biome as the journey sees it: the journey's world.climate biome when the realm's rules set one (the
 ## weather already lives there), else `world_biome` unchanged (lane c-config; the HUD's bind context uses it).
 func surface_biome(world_biome: String) -> String:
-	var climate := _JourneyKnobs.weather_biome(_JourneyKnobs.overrides_of(self))
+	if lands_told or home_land != "":      # Belorgard wears a land of this climate; round it every land has its own weather
+		return LandOf.home(self) if world_biome in ["", LandOf.MEADOW] else world_biome
+	var climate := _climate_land()
 	return climate if climate != "" else world_biome
+
+
+## The land the realm's rules set for the journey's weather (world.climate), "" when they set none.
+func _climate_land() -> String:
+	return _JourneyKnobs.weather_biome(_JourneyKnobs.overrides_of(self))
 
 
 ## The biome the active hamlet lives under: the journey's world.climate when the realm's rules set one (lane
 ## c-config: one valley, one climate; JourneyKnobs.CLIMATE_WEATHER), else the hamlet's own from the ValleyMap.
 func active_hamlet_biome() -> String:
-	var climate := _JourneyKnobs.weather_biome(_JourneyKnobs.overrides_of(self))
+	if lands_told:
+		return LandOf.here(self)
+	if home_land != "":
+		return home_land
+	var climate := _climate_land()
 	if climate != "":
 		return climate
 	if valley_map != null:
@@ -539,17 +561,27 @@ func active_hamlet_biome() -> String:
 	return "temperate_meadow"
 
 
+## The land home's fields lie in, wherever he is now.
+func home_biome() -> String:
+	if lands_told or home_land != "":
+		return LandOf.home(self)
+	var climate := _climate_land()    # land: ok, a journey from before the lands
+	if climate != "":
+		return climate
+	var b := String(valley_map.hub_hamlet().get("biome", "")).strip_edges().to_lower() if valley_map != null else ""
+	return b if b != "" else "temperate_meadow"    # land: ok, a journey from before the lands
+
+
 ## Synchronizes authoritative WeatherClimateSim to the active hamlet biome & Chronicle tick.
+## `exact`: the biome named is the land stood on, looked up by the ground itself (a meadow of the country is one).
 ## Preserves active manual weather override when `preserve_override == true` on surface biomes.
-func sync_weather_to_world(biome_override: String = "", tick_override: int = -1, preserve_override: bool = true) -> Dictionary:
+func sync_weather_to_world(biome_override: String = "", tick_override: int = -1, preserve_override: bool = true, exact := false) -> Dictionary:
 	var target_biome := biome_override.strip_edges().to_lower()
 	if target_biome == "":
 		target_biome = active_hamlet_biome()
-	elif weather_sim != null and not bool(weather_sim.get_biome_meta(target_biome).get("surface_precipitation_blocked", false)):
+	elif not exact and weather_sim != null and not bool(weather_sim.get_biome_meta(target_biome).get("surface_precipitation_blocked", false)):
 		# A surface biome (the valley world's own) lives under the journey's climate; underground ones keep theirs.
-		var climate := _JourneyKnobs.weather_biome(_JourneyKnobs.overrides_of(self))
-		if climate != "":
-			target_biome = climate
+		target_biome = surface_biome(target_biome)
 	var target_tick := tick_override if tick_override >= 0 else _current_chronicle_tick()
 	if weather_sim == null:
 		weather_sim = WeatherClimateSim.new(world_seed, target_biome, target_tick, true)
@@ -564,6 +596,8 @@ func sync_weather_to_world(biome_override: String = "", tick_override: int = -1,
 		return weather_sim.get_snapshot()
 
 	if weather_sim.biome_id != target_biome:
+		if not weather_sim.surface_precipitation_blocked and weather_override_state == "" and target_tick > weather_sim.current_tick:
+			weather_sim.advance_to_tick(target_tick)     # the days of the way are over when he comes into the other land
 		weather_sim.set_biome(target_biome, true)
 	if preserve_override and weather_override_state != "":
 		weather_sim.hold_to_tick(target_tick)
@@ -703,10 +737,12 @@ func _register_session_subsystems() -> void:
 	ValleyPeopleSave.register(self)  # WS5b: Belorgard's people, the notice board and M5 director, Council and Crime pages
 	ValleyMountSave.register(self)  # prod-mount: the slot's horses (TRVL, valley_mounts)
 	ValleyLandSave.register(self)  # lane N land: tools, the strip's lease, the pen, the places' stocks, the market's glut (ECON, valley_land)
+	ValleyEarthSave.register(self)  # lane DG: the cells of ground hands have changed, and the digger's clods (ECON, valley_earth)
 	ValleyWaterSave.register(self)  # lane N water: boat hire and horse gear (TRVL, n_water)
 	RealmWatch.register(self)  # lane M: the realm watch's levy roll and heralds (NOTB, valley_realm_watch)
 	WarBandSave.register(self)  # P5 war band: the slot's band (TRVL, valley_warband)
 	ValleySiege.register(self)  # a Chronicle siege of the walked town (TRVL, valley_siege)
+	EarthWaysSave.register(self)  # lane DG ways: what became of holes, graves and caches (TRVL, earth_ways)
 	ValleyCourt.register(self)  # W lord play: the town's court (CRIM, valley_court)
 	ValleyRankVerbs.register(self)  # P5: rank verbs in the valley (PLYR, rank_verbs)
 	SkillBook.of(self)  # cloud SK: skill trees (PLYR, skill_book)
@@ -736,7 +772,11 @@ func _register_session_subsystems() -> void:
 	RumourBook.register(self); MapKnowledge.register(self)  # cloud U parts 4/5: rumours heard, the map's knowledge (PLYR, rumours / map_knowledge)
 	ValleyNeedsSave.register(self)  # lane N needs: Belorgard's fever (TRVL, valley_needs)
 	ValleyShareSave.register(self)  # lane N share: the slot's loads on the carts (TRVL, valley_share)
+	ValleyWakingSave.register(self)  # lane N waking: the slot's last broken night, and who stands over him (TRVL, valley_waking)
+	ValleySickness.register(self)  # cloud WE: which towns' plague he was told of (TRVL, valley_sickness)
 	ValleyHomesteadSave.register(self)  # lane N home: the slot's plot, plan, site and shop (TRVL, valley_homestead)
+	ValleyWorksSave.register(self)  # lane DG: what each slot has built piece by piece (TRVL, valley_works)
+	ValleyHamletSave.register(self)  # lane DG: the slot's place in the walked valley (TRVL, valley_hamlet)
 	LineMemory.register(self)  # cloud X voice: the lines each slot's player heard today (PLYR, line_memory)
 
 
@@ -824,6 +864,9 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	# on stands on its own seed for now, because the country's plan meets the valley's rim by it.
 	home_land_seed = int(opts.get("home_land_seed", world_seed if _DataRoot.country_on() and ThemeTown.country() else HOME_LAND))
 	home_land_rev = int(opts.get("home_land_rev", GROUND_REV))
+	var land_word := String(opts.get("home_land", HomeLandT.begin(preset_name, own_rules, overrides, world_seed)))
+	lands_told = land_word != "?"          # "?": on the road in a journey from before the word
+	home_land = HomeLandT.known(land_word)
 	var adopt_person := maxi(0, int(opts.get("adopt_person", 0)))
 	var bg_in: Dictionary = (opts.get("background") as Dictionary).duplicate(true) if opts.get("background") is Dictionary else {}
 
@@ -962,6 +1005,9 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		journey["creator"] = (opts["creator"] as Dictionary).duplicate(true)
 	if TownDuty.serves(String(bg_in.get("role", ""))) and bool(bg_in.get("takeover", false)):
 		journey["service"] = String(bg_in["role"])      # somebody gives him his day's work (TownDuty), from a fresh journey on
+	if opening_start and not bg_in.is_empty():
+		journey["kin"] = "due"      # somebody of the past they chose comes on the first evening (TownKin), once, on a fresh journey only
+	WaysDown.begin(journey)                # cloud PR: who asks him down under the hills, from a fresh journey on
 	# VISION P2: the way the journey began ({id, road}); ValleyOrientation reads the road.
 	if opts.get("experience") is Dictionary and not (opts["experience"] as Dictionary).is_empty():
 		journey["experience"] = (opts["experience"] as Dictionary).duplicate(true)
@@ -1059,7 +1105,7 @@ static func _journey_background_record(bg: Dictionary) -> Dictionary:
 		return {}
 	var out := {}
 	for k: String in ["id", "title", "archetype", "character_name", "settlement_id", "settlement_name", "culture",
-			"summary", "history_hook", "starting_coin", "starting_gear", "skills", "social_ties", "adopt_person", "signature"]:
+			"summary", "history_hook", "starting_coin", "starting_gear", "skills", "social_ties", "adopt_person", "signature", "station", "sex"]:
 		if bg.has(k):
 			var v: Variant = bg[k]
 			out[k] = (v as Dictionary).duplicate(true) if v is Dictionary else ((v as Array).duplicate(true) if v is Array else v)
@@ -2177,6 +2223,10 @@ func ensure_court_spectacle_hub(player_slot: int = 0) -> Object:
 func advance_world_days(days: int = 1) -> Dictionary:
 	var n_days := clampi(days, 1, 365)
 	var summary := {"days": n_days, "slots_ticked": 0, "bank_defaults": 0}
+	# The sky lives these days first: the clock tells of a midnight before its own weather job has run, and the fields
+	# got the days before a trip a second time and never the trip's.
+	if weather_sim != null and _current_chronicle_tick() > weather_sim.current_tick:
+		sync_weather_to_world(weather_sim.biome_id, -1, true, true)
 	var w_state := weather_sim.weather_state if weather_sim != null else "clear"
 	var w_dict := {
 		"weather": w_state,
@@ -2190,10 +2240,16 @@ func advance_world_days(days: int = 1) -> Dictionary:
 			slot_list.append(int(sk))
 		slot_list.sort()
 	if livelihoods != null:
+		# Cloud WE: the fields get what fell on them, day by day (a bare true for rain was no water to them: a strip never
+		# drank a drop, and the sky of the one midnight stood for all the days).
+		var sky: Array[Dictionary] = []
+		if weather_sim != null and weather_sim.systems_weather_enabled:
+			sky = weather_sim.field_days(home_biome(), n_days)      # (under world.climate that is the climate's own land)
+		summary["field_sky"] = sky
 		for sl: int in slot_list:
 			if livelihoods.has_slot(sl):
-				for _d in n_days:
-					livelihoods.advance_slot_day(sl, w_dict)
+				for d_i in n_days:
+					livelihoods.advance_slot_day(sl, sky[d_i] if d_i < sky.size() else w_dict)
 				summary["slots_ticked"] = int(summary["slots_ticked"]) + 1
 	if m13_session != null and not m13_session.active_slots().is_empty():
 		# Every caller has already moved the Chronicle by these days: M13 only catches up with it. Handing it the
@@ -2554,6 +2610,7 @@ func _sync_market_prices_from_chronicle(settlement_id: int) -> void:
 	ValleySiege.apply_market(self)  # a siege of the walked town: dearer food, thinner stock, a shut stall
 	TownMatters.apply_market(self)  # cloud MQ: how the town's last quarrels ended, in its prices
 	ValleyStories.apply_market(self)  # cloud MQ: what the great stories' endings left in the town's prices
+	ValleyVillains.apply_market(self, settlement_id)   # cloud PR: a guild master who has bought up a trade
 	DbBossRegion.apply_market(self, settlement_id)   # cloud DB: a dragon over the town: dearer food (bounded)
 
 
@@ -3163,6 +3220,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	ValleyPeopleSave.begin_load(self)
 	ValleyMountSave.begin_load(self)  # prod-mount
 	ValleyLandSave.begin_load(self)  # lane N land
+	ValleyEarthSave.begin_load(self)  # lane DG
 	ValleyWaterSave.begin_load(self)  # lane N water
 	if realm_watch != null and realm_watch._adapter != null:
 		realm_watch._adapter.begin_staged_load()  # lane M
@@ -3173,7 +3231,11 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	ValleyExtendedSave.begin_load(self)
 	ValleyNeedsSave.begin_load(self)  # lane N needs
 	ValleyShareSave.begin_load(self)  # lane N share
+	ValleyWakingSave.begin_load(self)  # lane N waking
+	ValleySickness.begin_load(self)  # cloud WE
 	ValleyHomesteadSave.begin_load(self)  # lane N home
+	ValleyWorksSave.begin_load(self)  # lane DG: built pieces
+	ValleyHamletSave.begin_load(self)  # lane DG
 	WildEncounterLog.begin_load(self)  # cloud Y: a save from before encounters keeps nobody on the road
 	OnwardLog.begin_load(self)  # cloud Y: a save from before the threads begins them afresh
 	var pre_ext := ValleyExtendedSave.snapshot_all(self)
@@ -3366,6 +3428,8 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		kept_places = []
 		home_land_rev = 0
 		home_land_seed = world_seed      # a save from before the valley kept its own state
+		home_land = ""
+		lands_told = false
 	var env: Dictionary = res.get("envelope", {})
 	var hdr_after: Dictionary = env.get("header", {})
 	if _valley_adapter.restored_theme_id != "":
@@ -3695,6 +3759,8 @@ func record_site_dungeon_progress(
 			res = save.read_clue(player_slot, site_id, String(arg))
 		"solve_puzzle", "skip_puzzle":   # cloud S: a puzzle solved, or skipped at its price (SiteLive)
 			res = save.solve_puzzle(site_id, String(arg), action == "skip_puzzle")
+		"puzzle_mark":   # how a puzzle worked by hand stands (SitePuzzleStage)
+			res = save.mark_puzzle(site_id, String(arg))
 		"delve_supply", "delve_fall":   # cloud DB: a delve setting's supplies found, a fall below survived (DelveRecord)
 			res = DelveRecord.apply(save, player_slot, site_id, action, arg)
 		"boss_learn":   # cloud DB: the boss's weakness learnt (rumour, book, survivor) by this player
@@ -3897,6 +3963,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			"voxel_summary": _session.last_voxel_state_summary.duplicate(true),
 			"valley_map": _session.valley_map.to_dict(),
 		}
+		if _session.lands_told:                # a journey from before the word goes on without it
+			out["home_land"] = _session.home_land
 		if not _session.kept_places.is_empty():
 			out["kept_places"] = KeptPlaces.to_save(_session.kept_places)
 		if _session.site_plans_rev < 2:
@@ -3975,6 +4043,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		_session.world_seed = int(vs.get("world_seed", _session.world_seed))
 		_session.site_plans_rev = SiteKept.rev_of(vs)
 		_session.home_land_seed = int(vs.get("home_land_seed", _session.world_seed))
+		_session.home_land = HomeLandT.known(String(vs.get("home_land", "")))
+		_session.lands_told = vs.has("home_land")
 		_session.saved_ground_rev = int(vs.get("ground_rev", 0))
 		_session.plants_rev = int(vs.get("plants_rev", 0))
 		_session.kept_places = KeptPlaces.from_save(vs.get("kept_places"))
@@ -4146,6 +4216,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 					return "TRVL.gather_state[%s].items must be a Dictionary" % str(gk)
 		if vs.has("preset_name") and not (vs["preset_name"] is String):
 			return "TRVL.preset_name must be a String"
+		if vs.has("home_land") and not (vs["home_land"] is String):
+			return "TRVL.home_land must be a String"
 		if vs.has("own_rules") and not (vs["own_rules"] is Dictionary):
 			return "TRVL.own_rules must be a Dictionary"
 		if vs.has("pack_preset") and not (vs["pack_preset"] is Dictionary):

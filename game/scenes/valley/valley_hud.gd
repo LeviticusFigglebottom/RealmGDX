@@ -18,6 +18,7 @@ extends CanvasLayer
 ## One HUD per player: keyed by `active_slot` (no player singletons, no RNG).
 
 const _SkinLib = preload("res://ui/ui_skin.gd")
+const LandOf := preload("res://world/region/land_of.gd")
 const _NoticeToastBar = preload("res://ui/notice_toast_bar.gd")
 const _ChronicleBook = preload("res://ui/chronicle_book.gd")
 const _WorldlineView = preload("res://ui/worldline_view.gd")
@@ -1022,7 +1023,7 @@ var _toast_dur := 0.0
 func show_toast(msg: String, duration := 3.5) -> void:
 	if _status_toast_panel == null:
 		return
-	var text := InputPrompt.fill(msg.strip_edges())   # "[@interact]" in a toast reads as the key or pad button now
+	var text := VoiceWords.say(InputPrompt.fill(msg.strip_edges()))   # "[@interact]" in a toast reads as the key or pad button now
 	toasts_shown += 1
 	var unread := _status_toast_timer > 0.0 and _toast_dur - _status_toast_timer < TOAST_READ_S
 	if unread and text != "" and not _status_toast_lbl.text.split("\n").has(text):
@@ -1813,6 +1814,9 @@ func refresh(session: ValleySession, _world: ValleyWorld, _cam_label: String, in
 		cond_parts.append("Chilled")
 	elif float(nst.get("wetness", 0.0)) >= 45.0:
 		cond_parts.append("Soaked")
+	var heat_word := ValleyOpenSky.hud_word(nst)      # cloud WE
+	if heat_word != "":
+		cond_parts.append(heat_word)
 	cond_parts.append_array(ValleyNeeds.hud_parts(get_parent(), active_slot))  # lane N needs: hungry, thirsty, weary, fever
 	var blessing := TownBlessing.line_now(get_parent()) if get_parent() is LivingValley else ""   # cloud CT: what a prayer gave, and until when
 	if blessing != "":
@@ -2125,7 +2129,7 @@ func _refresh_map_modal(session: ValleySession) -> void:
 			jlines.append("• %s" % String(ne.get("text", "")))
 	if jlines.is_empty():
 		jlines.append("No journal entries yet. Rest at an inn, work a shift, trade, or wander the roads.")
-	_map_journal_lbl.text = "\n".join(jlines)
+	_map_journal_lbl.text = VoiceWords.say("\n".join(jlines))
 	if _map_canvas != null:
 		_map_canvas.queue_redraw()
 
@@ -2160,7 +2164,7 @@ func _draw_valley_map() -> void:
 			var ink := Color(0.98, 0.95, 0.86)
 			_map_canvas.draw_line(pt + Vector2(-5, -5), pt + Vector2(5, 5), ink, 2.5)
 			_map_canvas.draw_line(pt + Vector2(5, -5), pt + Vector2(-5, 5), ink, 2.5)
-		var lbl := "%s (%s)" % [String(h["name"]), String(h["biome"]).replace("_", " ").capitalize()]
+		var lbl := "%s (%s)" % [String(h["name"]), LandOf.name_of(LandOf.of_settlement(_cached_session, int(h["settlement_id"])) if _cached_session != null else String(h["biome"]))]
 		if String(hm["word"]) != "":
 			lbl += " · " + String(hm["word"])
 		_map_canvas.draw_string(font, pt + Vector2(-58, -16), lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.96, 0.94, 0.86))

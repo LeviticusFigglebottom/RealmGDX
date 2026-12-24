@@ -224,6 +224,9 @@ func meet(slot: int, traffic_id: int) -> Dictionary:
 	var fear := ValleyEconomyNews.new(session).carters_fear() if session != null else ""
 	if fear != "":
 		news.append(fear)
+	for g: Variant in _roster():                 # lane DG: they stand before a road dug through (RoadBreaks)
+		if g is Dictionary and int((g as Dictionary).get("id", 0)) == traffic_id and bool((g as Dictionary).get("held", false)):
+			news.append(ValleyEarth.word("cart_news"))
 	news.append("%d guards walk with them." % int(p["troops"]))
 	_journal(slot, "Met a caravan on the road", " ".join(news))
 	return _done({"ok": true, "action": "meet", "outcome": "met", "traffic_id": traffic_id,
@@ -381,7 +384,7 @@ func raid(slot: int, traffic_id: int, opts: Dictionary = {}) -> Dictionary:
 		loot = led.submit_command(slot, "add_loot_hoard", {
 			"hoard_id": RAID_HOARD,
 			"lair_id": (cid if cid != 0 else traffic_id) & 0x7FFFFFFF,
-			"biome": session.active_hamlet_biome() if session != null else "temperate_meadow",
+			"biome": session.active_hamlet_biome() if session != null else "",
 			"found_place": "a caravan on the %s road" % String(p["road"]).replace("_", " "),
 		})
 		if session.purse != null:

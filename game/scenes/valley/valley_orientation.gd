@@ -45,6 +45,9 @@ var _beat_sig := ""
 var _objective_min := -1
 var _journal_wired: WeakRef = null
 var _overlay_wired: WeakRef = null
+const QuestGoalT := preload("res://quests/quest_goal.gd")
+const SIDE_BUTTON := "MOUSE_BUTTON_XBUTTON"
+static var planted_old_words := false         # planted fault for the tests: the side buttons named and the hour not told, as before
 const PRINTED_KEYS := {"BACKSLASH": "\\", "SEMICOLON": ";", "APOSTROPHE": "'", "COMMA": ",", "PERIOD": ".", "SLASH": "/", "MINUS": "-", "EQUAL": "="}
 var _way_told := false                  # the arrival card of a chosen way to begin has been read (way_offer)
 var _choice: RoadChoicePanel = null     # the start choice asked in the middle of the screen (ask_road_choice)
@@ -139,7 +142,7 @@ static func marta_opens(valley: Node, resp: Dictionary, store: Object) -> Dictio
 	if knows == LineT.MARTA_NEW or not (String((lines[0] as Dictionary).get("kind", "")) in ["greet", "personal_tie"]):
 		return resp
 	var tie: Dictionary = resp.get("personal_tie", {})
-	var words := LineT.marta_words(knows, String(tie.get("kind", "")), String(tie.get("item", "")))
+	var words := LineT.marta_words(knows, "known" if KnownHere.taken_over(o._session().get(&"journey")) else String(tie.get("kind", "")), String(tie.get("item", "")))
 	if words == "":
 		return resp
 	var out := resp.duplicate(true)
@@ -265,7 +268,7 @@ static func pass_minutes(valley: Node, minutes: int) -> Dictionary:
 	if minutes <= 0:
 		return {"ok": true, "from_tick": t0, "to_tick": t0, "target_tick": now, "advanced_min": 0}
 	var target := now + minutes
-	var base := day_base(valley, now)
+	var day := _sky_day_at(valley, now, target)
 	var clock: Variant = valley.get(&"living_clock")
 	var lc: LivingClock = clock as LivingClock if (clock is LivingClock and is_instance_valid(clock)) else null
 	if target > t0:
@@ -275,7 +278,7 @@ static func pass_minutes(valley: Node, minutes: int) -> Dictionary:
 		else:
 			ch.call(&"run_to_tick", target)
 			s.call(&"sync_all")
-	var t1 := _set_sky(valley, target, base)
+	var t1 := _set_sky(valley, target, day)
 	return {"ok": true, "from_tick": t0, "to_tick": t1, "target_tick": target, "advanced_min": minutes}
 
 
@@ -288,35 +291,48 @@ static func begin_minutes(valley: Node, minutes: int) -> Dictionary:
 		return {}
 	var now := visible_minute(valley)
 	var target := now + minutes
-	var base := day_base(valley, now)
+	var day := _sky_day_at(valley, now, target)
 	(clock as LivingClock).begin_passage(target - int((clock as LivingClock).session.chronicle.call(&"get_tick")))
-	return {"clock": clock, "target_tick": target, "day_base": base}
+	return {"clock": clock, "target_tick": target, "day": day}
 
 
 static func end_minutes(valley: Node, move: Dictionary) -> void:
-	_set_sky(valley, int(move["target_tick"]), int(move["day_base"]))
+	_set_sky(valley, int(move["target_tick"]), int(move.get("day", -1)))
+
+
+static var planted_day_stands := false     # a planted fault for test_n_waking_e2e: the day stands, as it did
+
+
+## The day the sky's clock counts at `target`, `now` being the minute it shows: one more for every midnight between. Setting
+## the hour alone left it where it was (lane N waking): after a night slept the roads had yesterday's people on them again,
+## each in yesterday's place, and no market day ever came to one who slept (ValleyClock follows this day). -1 without a sky.
+static func _sky_day_at(valley: Node, now: int, target: int) -> int:
+	var rig: Variant = valley.get(&"atmosphere_rig")
+	if not (rig is AtmosphereRig and is_instance_valid(rig)) or planted_day_stands or planted_no_days:
+		return -1
+	return day_base(valley, now) + floori(float(target) / 1440.0)
 
 
 ## The sky's own count of days beside the game's (it counts from the journey's first): what it says now less the day of the
-## absolute minute `now`. Read before time passes and kept to the end, for `set_day_for`.
+## absolute minute `now`. Read before time passes and kept to the end, for `set_day_for` (cloud U: the Flagon's door, whose
+## hours pass in more than one piece).
 static func day_base(valley: Node, now: int) -> int:
 	var rig: Variant = valley.get(&"atmosphere_rig") if valley != null else null
 	return (rig as AtmosphereRig).get_day() - floori(float(now) / 1440.0) if rig is AtmosphereRig and is_instance_valid(rig) else 0
 
 
-## Hours that pass at once take the sky's day with them. `AtmosphereRig.set_hour` never changes the day, so every night slept
-## put the road's people, the wild's encounters and the market's week back by a day (ValleyClock reads both).
+## The sky stands at minute `target` with a count begun at `base`: its day goes with it.
 static func set_day_for(r: AtmosphereRig, target: int, base: int) -> void:
 	if not planted_no_days:
 		r.set_day(base + floori(float(target) / 1440.0))
 
 
-static var planted_no_days := false            # the test's planted fault
+static var planted_no_days := false            # cloud U's planted fault (test_days_pass), the same as planted_day_stands
 
 
-## The sky shows the minute `target`; what the Chronicle's whole steps did not take is owed on the clock. Returns the
+## The sky shows the minute `target` of its day `day`; what the Chronicle's whole steps did not take is owed on the clock. Returns the
 ## Chronicle's tick.
-static func _set_sky(valley: Node, target: int, base: int) -> int:
+static func _set_sky(valley: Node, target: int, day := -1) -> int:
 	var t1 := int(((valley.get(&"session") as Object).get(&"chronicle") as Object).call(&"get_tick"))
 	var clock: Variant = valley.get(&"living_clock")
 	var lc: LivingClock = clock as LivingClock if (clock is LivingClock and is_instance_valid(clock)) else null
@@ -324,7 +340,8 @@ static func _set_sky(valley: Node, target: int, base: int) -> int:
 	if rig is AtmosphereRig and is_instance_valid(rig):
 		var r := rig as AtmosphereRig
 		r.set_hour(float(posmod(target, 1440)) / 60.0, r.is_clock_held())
-		set_day_for(r, target, base)
+		if day >= 0:
+			r.set_day(day)
 		r.acknowledge_tick(t1)
 	if lc != null:
 		lc.settle(target - t1)
@@ -351,8 +368,10 @@ func tick(_dt: float) -> void:
 	_apply_journey_road(l)
 	_poll_facts()
 	var vm := visible_minute(host)
-	if vm != _objective_min:                      # the goal's words follow the hour, in the journal too
+	var now := step_now()
+	if vm != _objective_min or now != String(l.step_now.get(slot, "")):   # the goal's words follow the hour, in the journal too
 		_objective_min = vm
+		l.step_now[slot] = now
 		l.sync_objective(slot, posmod(vm, 1440))
 	_sync_card()
 	if _choice != null and not l.offer_pending(slot) and not _choice.is_told():
@@ -562,6 +581,9 @@ func _boot() -> void:
 	var cfg: Dictionary = host.get(&"session_config") as Dictionary if host.get(&"session_config") is Dictionary else {}
 	if not l.has_slot(slot) and _should_offer(cfg):
 		l.offer(slot, resolve_flavour(), resolve_drive(), _rest_count(), _bought_count())
+	if l.is_resident(slot):
+		var mine := road_offer()                # the same words on the corner card and in the journal (cloud PR)
+		l.resident_offer[slot] = {"title": String(mine.get("title", "")), "body": String(mine.get("body", ""))}
 	# A horse the line has given is Bramble's (prod-mount saves ownership; this only repairs a save that lacks it).
 	var st := l.state(slot)
 	if "stable" in (st.get("done", []) as Array) or ("stable" in (st.get("set_aside", []) as Array) and horse_is_theirs()):
@@ -953,9 +975,9 @@ func _resolve_tokens(t: String) -> String:
 	var binder: Variant = host.get(&"input_binder")
 	var map := {"{move}": InputPrompt.move_keys(slot), "{interact}": "interact", "{open_journal}": "open_journal", "{open_map}": "open_map",
 		"{block}": "block", "{attack}": "attack", "{heavy_attack}": "heavy_attack", "{cast_bolt}": "cast_bolt", "{swap_weapon}": "swap_weapon",
-		"{open_market}": "open_market", "{open_ledger}": "open_ledger"}
+		"{open_market}": "open_market", "{open_ledger}": "open_ledger", "{rest_wait}": "rest_wait"}
 	var fallback := {"interact": "E", "open_journal": "J", "open_map": "M", "block": "right mouse", "attack": "left mouse",
-		"heavy_attack": "hold left mouse", "cast_bolt": "G", "swap_weapon": "Q", "open_market": "the Market page", "open_ledger": "\\"}
+		"heavy_attack": "hold left mouse", "cast_bolt": "G", "swap_weapon": "Q", "open_market": "the Market page", "open_ledger": "\\", "rest_wait": "N"}
 	var out := t.replace("{horse}", String((LineT.data().get("horse", {}) as Dictionary).get("theirs" if horse_is_theirs() else "not_theirs", "")))
 	for tok: String in map.keys():
 		if not out.contains(tok):
@@ -970,15 +992,25 @@ func _resolve_tokens(t: String) -> String:
 	return out
 
 
-## What the player presses for `act` on the device in hand: the pad's button when a pad is connected, else the keys.
+## What the player presses for `act` on the device in hand: the pad's button when a pad is connected, else the keys. A
+## mouse's side buttons are named only when there is nothing else to press.
 func _bound_name(binder: InputBinder, act: String) -> String:
 	var eff := binder.get_effective_binding(slot, act)
 	if eff.is_empty():
 		return ""
 	if eff["gamepad"] != null and UiKeycapT.pad_connected():
+		if act == "heavy_attack" and not InputBinder.pad_chord_parts(String(eff["gamepad"])).is_empty() and not planted_old_words:
+			return "hold " + _bound_name(binder, "attack")        # one trigger held, not two buttons at once
 		return InputBinder.human_label(eff["gamepad"])
+	var keys: Array = (eff["keys"] as Array).filter(func(k: Variant) -> bool: return planted_old_words or not String(k).begins_with(SIDE_BUTTON))
+	if keys.is_empty():
+		if act == "heavy_attack":                # only on a side button, which most mice do not have: the attack held does the same
+			var by_attack := _bound_name(binder, "attack")
+			if by_attack != "":
+				return "hold " + by_attack
+		keys = eff["keys"]
 	var names := PackedStringArray()
-	for k: Variant in (eff["keys"] as Array):
+	for k: Variant in keys:
 		names.append(InputBinder.human_label(k))
 	var out := " / ".join(names)
 	for k: String in PRINTED_KEYS:              # the key as it is printed on the board
@@ -995,6 +1027,29 @@ func card_beat() -> Dictionary:
 	return l.beat(slot, Callable(self, &"_resolve_tokens"))
 
 
+## What stands in the open step's way now, as the ending of its `objective_` and `hint_` words (orientation.json), or "":
+##   rest    "early" while no bed is let yet (from dusk: may_sleep)
+##   errand  nothing bought yet and no stall is kept: "shut" before half past seven and after six, "away" by day; with
+##           "_read" when the board has been read already
+##   yard    "straw" while the lesson is one for the straw men
+func step_now() -> String:
+	var l := line()
+	if l == null or not l.has_slot(slot) or not l.is_active(slot) or planted_old_words:
+		return ""
+	var sid := l.current_step_id(slot)
+	match sid:
+		"rest":
+			return "early" if l.count(slot, sid, "rested") < 1 and not may_sleep(host) else ""
+		"errand":
+			if l.count(slot, sid, "bought") > 0 or not QuestGoalT.kept_stalls(host).is_empty():
+				return ""
+			var held := "away" if ValleyDeedsPresenter.stalls_kept_at(visible_minute(host)) else "shut"
+			return held + ("_read" if l.count(slot, sid, "board_read") > 0 else "")
+		"yard":
+			return "straw" if l.next_lesson(slot) in LineT.ON_STRAW else ""
+	return ""
+
+
 ## Cloud Z first hour: the current step's objective, one line for the HUD's goal line (ValleyFirstHour); "" when the
 ## road is not being walked (set aside, finished, or the start choice not answered yet).
 func goal_line() -> String:
@@ -1002,7 +1057,7 @@ func goal_line() -> String:
 	if l == null or not l.has_slot(slot) or not l.is_active(slot) or l.offer_pending(slot):
 		return ""
 	var sid := l.current_step_id(slot)
-	return _resolve_tokens(_walked_names(LineT.objective_at(sid, l.flavour(slot), posmod(visible_minute(host), 1440)))) if sid != "" else ""
+	return _resolve_tokens(_walked_names(LineT.objective_at(sid, l.flavour(slot), posmod(visible_minute(host), 1440), step_now()))) if sid != "" else ""
 
 
 func _overlay() -> Object:

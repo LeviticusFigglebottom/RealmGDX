@@ -540,6 +540,7 @@ func _sync_props() -> void:
 	if on and props == null:
 		props = ValleySiegeProps.build(self, TOWN_ANCHOR, dir(), camp_pos(), lines_pos(), _ground)
 		ValleySiegeProps.works(props, wall_pos(), dir(), _ground, _clear_at)
+		CampGround.under(props, host.get(&"world"))
 		_man_the_camp()
 	elif not on and props != null:
 		props.queue_free()
@@ -559,6 +560,7 @@ func _sync_props() -> void:
 		if key != "":
 			var d := Vector3(float(int(a.get("dir_mx", 1000))) / 1000.0, 0.0, float(int(a.get("dir_mz", 0))) / 1000.0).normalized()
 			_ruins = ValleySiegeProps.ruins(self, _wall_at(d), d, int(a.get("breaches", 0)), String(a.get("outcome", "")) == "taken", _ground, _clear_at)
+			CampGround.under(_ruins, host.get(&"world"))
 
 
 # ------------------------------------------------------------------ the card at the siege lines
@@ -752,7 +754,7 @@ func _assault(slot: int, defend: bool) -> Dictionary:
 	ss["assaults"] = int(ss.get("assaults", 0)) + 1
 	ss["sided"] = "town" if defend else "besiegers"
 	var tn := int(ad.get("town_n", 5))
-	var bn := int(ad.get("besieger_n", 5))
+	var bn := EarthWaysSiege.besiegers(s, int(ad.get("besieger_n", 5)))   # lane DG ways: fewer with their stakes down
 	var center := TOWN_ANCHOR + dir() * (float(doc().get("lines_dist_m", 44.0)) - 14.0)
 	center.y = _ground(center.x, center.z)
 	var face := dir() if defend else -dir()

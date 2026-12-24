@@ -152,6 +152,7 @@ static func parties_on(d: Dictionary, road: Dictionary, ctx: Dictionary) -> Arra
 	var halts: Dictionary = ctx.get("halts", {}) as Dictionary
 	var fled: Dictionary = ctx.get("fled", {}) as Dictionary
 	var rain_now := bool(ctx.get("rain_now", false))
+	var hard_now := bool(ctx.get("hard_now", false))
 	var ks := RoadLifeMix.kinds(d)
 	var camp_now := RoadLifeMix.in_camp_hours(d, fposmod(T, 1440.0) / 60.0)
 	if knob > 0.0 and len_m > 1.0:
@@ -189,7 +190,7 @@ static func parties_on(d: Dictionary, road: Dictionary, ctx: Dictionary) -> Arra
 				if kind == "":
 					continue
 				var spec: Dictionary = ks[kind]
-				var p := _place(d, road, spec, kind, dir, n, tau, T, seed, ent, pauses, halts, fled, rain_now, camp_now)
+				var p := _place(d, road, spec, kind, dir, n, tau, T, seed, ent, pauses, halts, fled, rain_now, camp_now, hard_now)
 				if p.is_empty():
 					continue
 				var s := float(p["s"])
@@ -235,7 +236,7 @@ static func parties_on(d: Dictionary, road: Dictionary, ctx: Dictionary) -> Arra
 
 
 static func _place(d: Dictionary, road: Dictionary, spec: Dictionary, kind: String, dir: int, n: int, tau: float, T: float, seed: int,
-		ent: int, pauses: Array, halts: Dictionary, fled: Dictionary, rain_now: bool, camp_now: bool) -> Dictionary:
+		ent: int, pauses: Array, halts: Dictionary, fled: Dictionary, rain_now: bool, camp_now: bool, hard_now := false) -> Dictionary:
 	var len_m := float(road["len"])
 	var id := party_id(int(road.get("key", 0)), dir, n)
 	var sid := str(id)
@@ -243,6 +244,10 @@ static func _place(d: Dictionary, road: Dictionary, spec: Dictionary, kind: Stri
 	var camps := bool(spec.get("camps", true))
 	var shelters := bool(spec.get("shelters", false))
 	var halt := float(halts.get(sid, 0.0))
+	if not shelters and bool(spec.get("shelters_hard", true)):      # cloud WE: hard weather stops all who have no need to go on
+		pauses = pauses.filter(func(x: Array) -> bool: return x.size() > 2 and bool(x[2]))
+		shelters = hard_now or not pauses.is_empty()
+		rain_now = hard_now
 	var a := moving_min(d, tau, T, camps, shelters, pauses, halt)
 	var place := pick_place(road, spec, seed, ent, n)
 	var rt := bool(spec.get("round_trip", false))

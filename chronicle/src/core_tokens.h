@@ -88,9 +88,19 @@ enum EventKind : u16 {
     // A siege in the history (cloud U; politics.model living): laid by actors[0] before a town of actors[1] (its war the cause), and
     // lifted: subkind SiegeEnd, the laying its cause. A town taken needs no lifting (EK_SETTLEMENT_CAPTURED).
     EK_SIEGE_LAID, EK_SIEGE_LIFTED,
+    // A player's place (places.cpp, SIM_CONTRACT §20.19; only where a player founded one): actors = {household or
+    // founder, the settlement it came from / goes to / that helped, the place}, subkind = PlaceReason (came, left) or
+    // CaravanHazard (raided), causes[0] = what drove them.
+    EK_PLACE_FOUNDED, EK_HOUSEHOLD_CAME, EK_HOUSEHOLD_LEFT, EK_PLACE_RAIDED, EK_PLACE_HELPED,
+    // The founder met the robbers of his place while they were there (PLA_ANSWER): causes[0] = the raid, payload = {food
+    // kept, permille of what they had taken}.
+    EK_PLACE_HELD,
+    // Grain sent by a ruler to a town of the realm whose bread stands at the ceiling (relief_day, §20.21; economy.model living): place =
+    // the hungry town, actors = {it, the town the grain leaves, the ruler, the cart}, subkind = ReliefStep, payload = {measures, days on the road}.
+    EK_RELIEF,
     EK_COUNT
 };
-static_assert(EK_COLONY_JOINED == 46 && EK_DEED == 47 && EK_PLAYER_LEFT == 103 && EK_CARAVAN_DELAYED == 104 && EK_SIEGE_LIFTED == 106, "EventKind numbering (§6.12)");
+static_assert(EK_COLONY_JOINED == 46 && EK_DEED == 47 && EK_PLAYER_LEFT == 103 && EK_CARAVAN_DELAYED == 104 && EK_SIEGE_LIFTED == 106 && EK_PLACE_FOUNDED == 107 && EK_PLACE_HELD == 112 && EK_RELIEF == 113, "EventKind numbering (§6.12)");
 // §10.1 DeedKind (u16, append-only). Kinds 35-40 have no judgement rows yet (DIALOGUE, M4).
 enum DeedKind : u16 {
     DK_NONE = 0, DK_KILL, DK_WOUND, DK_ASSAULT, DK_THEFT, DK_ARSON, DK_VANDALISM, DK_TRESPASS, DK_RESCUE, DK_HEAL,
@@ -159,7 +169,27 @@ enum Op : u16 {
     // input: a0 = 1 known / 0 forgotten (the season's own dice again), a1 = pass (RoadPass) | why (CaravanHazard) << 8 |
     // what a loaded cart loses of its day << 16 | what a host loses << 32 (both in basis points, 0..10000).
     OP_ROAD_WEATHER,
+    // A player's place (places.cpp, SIM_CONTRACT §20.19): target = the place (0 for PLA_FOUND), the journal entry's ext
+    // carries {target, PlaceAction, its words...}. Never emitted by the simulation.
+    OP_P_PLACE,
 };
+// OP_P_PLACE actions and rejections (diagnostics reason = 600 + code). APPEND-ONLY.
+//   FOUND  {x, z, homes | hearth << 8 | fenced << 16, metres to the road, 5 words of name}
+//   STATE  {homes | hearth << 8 | fenced << 16, metres to the road}: what stands there now, counted in the Bubble
+//   RENAME {5 words of name}          GIVE {good, units}: into the place's store, from the slot's own pack
+//   ANSWER {the raid's event id, permille of the loot taken back}: once a raid, within a day of it
+enum PlaceAction : u8 { PLA_NONE = 0, PLA_FOUND = 1, PLA_STATE = 2, PLA_RENAME = 3, PLA_GIVE = 4, PLA_ANSWER = 5, PLA_COUNT };
+enum PlaceReject : u8 {
+    PX_OK = 0, PX_NO_ACTOR = 1, PX_BAD_ACTION = 2, PX_HAS_PLACE = 3, PX_TOO_CLOSE = 4, PX_OFF_MAP = 5, PX_WATER = 6,
+    PX_NO_HOUSES = 7, PX_NO_HEARTH = 8, PX_NAME = 9, PX_NOT_YOURS = 10, PX_BAD_GOODS = 11, PX_NO_RAID = 12, PX_COUNT
+};
+// Why a household came to a player's place or left it (Event.subkind, Settler.reason). APPEND-ONLY.
+enum PlaceReason : u8 {
+    PWHY_NONE = 0, PWHY_HUNGER = 1, PWHY_FIRE = 2, PWHY_WAR = 3, PWHY_LEVY = 4, PWHY_FEAR = 5, PWHY_LAND = 6, PWHY_REGARD = 7,
+    PWHY_NO_ROOF = 8, PWHY_SICKNESS = 9, PWHY_COUNT
+};
+// What a player's place still lacks before a household will come (place_needs, bits).
+enum PlaceNeed : u8 { PN_HEARTH = 1, PN_HOMES = 2, PN_FOOD = 4, PN_SAFETY = 8, PN_ROAD = 16, PN_NOBODY = 32 };
 // EK_FEAST.subkind: how a town kept its harvest feast; a town that could keep none has no event that year. APPEND-ONLY.
 enum FeastKind : u8 { FEAST_PLAIN = 1, FEAST_RICH = 2 };
 // How the ways over the high ground lie (World::road_weather, OP_ROAD_WEATHER a1 & 255). APPEND-ONLY.
@@ -172,6 +202,7 @@ enum TaxReject : u8 { TR_OK = 0, TR_NO_ACTOR = 1, TR_BAD_REALM = 2, TR_BAD_OUTCO
 enum CaravanHazard : u8 { CH_NONE = 0, CH_WEATHER = 1, CH_WAR = 2, CH_BANDITS = 3, CH_BEASTS = 4,
     // The weather that really was, where the host has told it (OP_ROAD_WEATHER); CH_WEATHER stays the season's dice.
     CH_MUD = 5, CH_SNOW = 6, CH_STORM = 7, CH_PASS_SHUT = 8, CH_COUNT };
+enum ReliefStep : u8 { RELIEF_SENT = 1, RELIEF_CAME = 2 };          // EK_RELIEF.subkind. APPEND-ONLY.
 // EK_SIEGE_LIFTED.subkind. APPEND-ONLY.
 enum SiegeEnd : u8 { SE_MARCHED_OFF = 0, SE_HOST_GONE = 1, SE_PEACE = 2, SE_DRIVEN_OFF = 3 };
 // OP_P_BATTLE phases (a1 & 15) and outcomes (a1 >> 4 & 15). APPEND-ONLY.

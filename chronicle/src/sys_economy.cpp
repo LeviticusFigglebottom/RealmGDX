@@ -464,6 +464,8 @@ fx outlaw_danger(const World& w, const Settlement& s) {
 // (while a player is in the world and economy.caravan_raid_rate is on, like the hazards themselves).
 fx cart_nerve(fx from, fx to) { return fx_clamp(fx_sub(FX_ONE, fx_mul(F(5, 2), fx_max(from, to))), 0, FX_ONE); }
 
+void relief_came(World& w, Party& p, fxl load);       // below
+
 // ---------------------------------------------------------------- P5 daily: caravans (Parties)
 void run_caravan_chunk(World& w, const EcoPassCache::SettSnap* sett, const EntityId* ids, size_t n,
                        Tick tick, u32 pass, fx caravan_q, bool any_hostile, CaravanSink& out) {
@@ -600,6 +602,7 @@ void apply_caravan_op(World& w, const EcoPassCache::SettSnap* sett, const Carava
         Settlement& d = w.settlements[di];
         const EcoPassCache::SettSnap& dsnap = sett[di];
         const EcoPassCache::SettSnap& hsnap = sett[hi];
+        const fxl relief = p.cargo[GOOD_STAPLE];
         fxl revenue = 0;
         for (int g = 0; g < NUM_GOODS; ++g) {
             const fxl cg = p.cargo[g];
@@ -610,6 +613,7 @@ void apply_caravan_op(World& w, const EcoPassCache::SettSnap* sett, const Carava
                 p.cargo[g] = 0;
             }
         }
+        if (p.flags & PTF_RELIEF) { relief_came(w, w.parties[op.party_idx], relief); revenue = 0; }   // nobody's trade
         if (revenue >= 10 && p.leader) {
             Person* lp = nullptr;
             if (op.has_leader_row) {
@@ -744,6 +748,93 @@ void intent_caravan(Ctx& c) {
     }
 }
 
+// ---------------------------------------------------------------- relief (§20.21; cloud PR, 2026-12-24, by the lead's word)
+// A merchant's cart holds a day's bread for a hundred, so a town whose granary burnt stood at the price ceiling for a month and
+// was dear for a season: trade brings wares, not a harvest. Its ruler can do more. From the day a town has bread for ten days
+// or less (three times its fair price, the ceiling a day or two off) until it has four weeks' again, the towns of the same realm
+// that have grain over their own fair store give half of it, five days of the hungry town's bread at most, every fourth day, to wagons the ruler
+// pays: half its price from the treasury, and no more than half of what lies there. They are that town's own caravan, on the caravans' road, in the caravans' time, half as long again in winter; what befalls a caravan befalls them.
+// Nothing is made: every measure leaves a barn. Loops back: a poor or lone realm sends little or nothing, a realm that feeds
+// one town has less for its next war, and a store that stands near its fair measure again calls for no more. No draw.
+constexpr int kReliefCarts = 3;           // as many on the road to one town
+constexpr i64 kReliefEvery = 4;           // days between one load and the next: a ruler hears, writes, and wagons are found
+constexpr i64 kReliefDays = 5;            // days of the hungry town's bread in one load
+constexpr i64 kReliefFrom = 10;           // days of bread in store at which its ruler hears of it
+constexpr i64 kReliefUntil = 28;          // ... and at which, with what is on the way, no more is sent
+void relief_day(World& w, Tick t) {
+    std::vector<std::pair<EntityId, fxl>> coming;                  // (town, grain on the way), one entry a cart
+    for (EntityId pid : w.live_caravans) {
+        Party& p = w.party(pid);
+        if (!(p.flags & PTF_RELIEF)) continue;
+        if (p.order != PO_TRADE) p.flags &= ~(u32)PTF_RELIEF;      // lost on the road
+        else coming.push_back({p.goal, p.cargo[GOOD_STAPLE]});
+    }
+    const bool winter = month_of(t) >= 9;
+    for (size_t i = 0; i < w.settlements.size(); ++i) {
+        Settlement& d = w.settlements[i];
+        if (d.population < 50 || !d.owner) { d.flags &= ~(u32)SF_RELIEF; continue; }
+        {
+            const fxl bread = d.stock[GOOD_STAPLE], day = fxl_mul(fxl_from_int(d.population), kPerCap[GOOD_STAPLE]);
+            if (bread <= day * kReliefFrom) d.flags |= SF_RELIEF;
+            else if (bread >= day * kReliefUntil) d.flags &= ~(u32)SF_RELIEF;
+            if (!(d.flags & SF_RELIEF) || d.besieger || (t / TICKS_PER_DAY + (i64)i) % kReliefEvery) continue;
+        }
+        const Faction& f = w.faction(d.owner);
+        if (!(f.flags & FF_ALIVE) || !f.leader || f.settlements.size() < 2 || f.treasury <= 0) continue;
+        const fxl a_day = fxl_mul(fxl_from_int(d.population), kPerCap[GOOD_STAPLE]);
+        fxl has = d.stock[GOOD_STAPLE]; int carts = 0;
+        for (auto& c : coming) if (c.first == d.id) { has += c.second; ++carts; }
+        if (carts >= kReliefCarts || has >= a_day * kReliefUntil) continue;
+        const bool at_war = !f.wars.empty();
+        if (at_war && hostile_army_near(w, d.owner, d.x, d.z, 48000)) continue;
+        // The nearest town of the realm with grain to spare and its cart at home.
+        EntityId from = 0, cart = 0; i64 far = 0;
+        for (EntityId pid : w.live_caravans) {
+            const Party& p = w.party(pid);
+            if (p.order != PO_IDLE || t < p.arrive || p.home == d.id) continue;
+            const Settlement& h = w.settlement(p.home);
+            if (h.owner != d.owner || h.besieger || h.population < 50) continue;
+            const fxl spare = h.stock[GOOD_STAPLE] - fxl_mul(fxl_from_int(h.population), kPerCap[GOOD_STAPLE]) * kHoldDaysLiving[GOOD_STAPLE];
+            if (spare < a_day) continue;
+            const i64 r = route_distance(w, h.id, d.id);
+            if (from && r >= far) continue;
+            if (at_war && hostile_army_near(w, d.owner, h.x, h.z, 48000)) continue;
+            from = h.id; cart = pid; far = r;
+        }
+        if (!cart) continue;
+        Settlement& h = w.settlement(from);
+        const fxl spare = h.stock[GOOD_STAPLE] - fxl_mul(fxl_from_int(h.population), kPerCap[GOOD_STAPLE]) * kHoldDaysLiving[GOOD_STAPLE];
+        fxl load = fxl_min(spare / 2, a_day * kReliefDays);
+        const fx price = fx_max(1, h.price_smoothed[GOOD_STAPLE]) / 2;
+        Faction& payer = w.faction(d.owner);
+        if (fxl_mul(load, price) > payer.treasury / 2) load = fxl_div(payer.treasury / 2, price);
+        if (load < a_day / 2) continue;                                // not worth a wagon
+        h.stock[GOOD_STAPLE] -= load;
+        payer.treasury -= fxl_mul(load, price);
+        ++w.faction_gen;
+        Party& p = w.party(cart);
+        for (int g = 0; g < NUM_GOODS; ++g) p.cargo[g] = 0;
+        p.cargo[GOOD_STAPLE] = load;
+        p.owner = h.owner; p.x = h.x; p.z = h.z; p.goal = d.id; p.order = PO_TRADE; p.depart = t; p.flags |= PTF_RELIEF;
+        const Tick leg = TICKS_PER_DAY + far / CARAVAN_SPEED;
+        p.arrive = t + (winter ? leg * 3 / 2 : leg);
+        coming.push_back({d.id, load});
+        p.cause = w.emit(EK_RELIEF, d.id, {{d.id, AR_BENEFICIARY}, {from, AR_AGENT}, {payer.leader, AR_AGENT}, {cart, AR_INSTRUMENT}}, 0, 0, FX_ONE, F(20, 100),
+                         fxl_floor(load), (p.arrive - t + TICKS_PER_DAY - 1) / TICKS_PER_DAY);
+        w.events.back().subkind = RELIEF_SENT;
+    }
+}
+// The wagons are there: the grain is in the store already; the town knows whom to thank.
+void relief_came(World& w, Party& p, fxl load) {
+    p.flags &= ~(u32)PTF_RELIEF;
+    const EntityId owner = p.owner;
+    const EventId ev = w.emit(EK_RELIEF, p.goal, {{p.goal, AR_BENEFICIARY}, {p.home, AR_AGENT}, {owner && (w.faction(owner).flags & FF_ALIVE) ? w.faction(owner).leader : 0, AR_AGENT}, {p.id, AR_INSTRUMENT}},
+                              p.cause, 0, FX_ONE, F(25, 100), fxl_floor(load), (w.tick - p.depart + TICKS_PER_DAY - 1) / TICKS_PER_DAY);
+    w.events.back().subkind = RELIEF_CAME;
+    p.cause = 0;
+    w.witness(ev);
+}
+
 // ---------------------------------------------------------------- live caravan hazards (§20.11)
 // Without a player the Chronicle lands a caravan at the first daily pass after Party.arrive, so it is never really
 // late. While a player slot is active (World::live_player; the caller checks), every caravan on the road takes,
@@ -790,16 +881,36 @@ void caravan_raided(World& w, Party& p, EntityId near, u8 why, EntityId agent) {
                           pid, 0, agent, ev, 0, F(55, 100), main_good, pred);
     }
 }
+// How dangerous the country is at (x, z), 0..1, and whose danger it is: half the province's danger and what the nearest
+// town's safety lacks of a half (robbers), or the strongest lair within 4 km (beasts).
+void road_danger(const World& w, const std::vector<u32>& lairs, size_t prov, i32 x, i32 z, EntityId near, fx& danger, u8& why, EntityId& who) {
+    const Settlement& ns = w.settlement(near);
+    const fx bandits = fx_add(fx_mul(prov < w.provinces.size() ? w.provinces[prov].danger : 0, F(1, 2)), fx_max(0, fx_sub(F(1, 2), ns.safety)));
+    fx beasts = 0; EntityId lair = 0;
+    const i64 lim = 64001ll * 64001ll;
+    for (u32 li : lairs) {
+        const Site& st = w.sites[li];
+        const i64 dx = (i64)st.cell_x - x, dz = (i64)st.cell_z - z;
+        if (dx * dx + dz * dz < lim && st.threat > beasts) { beasts = st.threat; lair = st.id; }
+    }
+    beasts = fx_mul(beasts, F(1, 2));
+    danger = fx_clamp(fx_add(bandits, beasts), 0, FX_ONE);
+    why = beasts > bandits ? (u8)CH_BEASTS : (u8)CH_BANDITS;
+    who = why == CH_BEASTS ? lair : 0;
+}
 } // namespace
+
+EntityId hostile_host_near(const World& w, EntityId owner, i32 x, i32 z, i64 range) { return hostile_army_near(w, owner, x, z, range); }
 
 constexpr u32 kPassWaitDays = 3;      // a caravan at a shut pass waits so long before it looks again
 void caravan_hazards(World& w, Tick t) {
     const Params& P = w.P;
     // Outlaws once gone, a town's roads grow safe again: a twenty-fifth of what they lack of the ordinary (6/10) every ten days,
     // most of it back within the year. While a threat stands open there it does not heal; who clears it breaks the chain.
+    // A player's place is left out: its safety has one owner, keep_watch (places.cpp).
     if (P.car_raid > 0 && (t / TICKS_PER_DAY) % 10 == 0)
         for (auto& s : w.settlements)
-            if (s.safety < F(6, 10) && !has_open_situation(w, s.id, SK_THREAT)) s.safety = fx_add(s.safety, fx_max(1, fx_mul(fx_sub(F(6, 10), s.safety), F(4, 100))));
+            if (s.safety < F(6, 10) && (w.places.empty() || !w.place_of(s.id)) && !has_open_situation(w, s.id, SK_THREAT)) s.safety = fx_add(s.safety, fx_max(1, fx_mul(fx_sub(F(6, 10), s.safety), F(4, 100))));
     if (w.live_caravans.empty() || (P.car_weather <= 0 && P.car_war <= 0 && P.car_raid <= 0)) return;
     std::vector<EntityId> ids;
     for (EntityId pid : w.live_caravans) {
@@ -864,20 +975,9 @@ void caravan_hazards(World& w, Tick t) {
             }
         }
         if (P.car_raid > 0) {
-            const Settlement& ns = w.settlement(near);
-            fx bandits = fx_add(fx_mul(prov < w.provinces.size() ? w.provinces[prov].danger : 0, F(1, 2)), fx_max(0, fx_sub(F(1, 2), ns.safety)));
-            fx beasts = 0; EntityId lair = 0;
-            const i64 lim = 64001ll * 64001ll;
-            for (u32 li : lairs) {
-                const Site& st = w.sites[li];
-                const i64 dx = (i64)st.cell_x - x, dz = (i64)st.cell_z - z;
-                if (dx * dx + dz * dz < lim && st.threat > beasts) { beasts = st.threat; lair = st.id; }
-            }
-            beasts = fx_mul(beasts, F(1, 2));
-            const fx danger = fx_clamp(fx_add(bandits, beasts), 0, FX_ONE);
+            fx danger = 0; u8 why = CH_BANDITS; EntityId who = 0;
+            road_danger(w, lairs, prov, x, z, near, danger, why, who);
             if (danger > 0) {
-                const u8 why = beasts > bandits ? (u8)CH_BEASTS : (u8)CH_BANDITS;
-                const EntityId who = why == CH_BEASTS ? lair : 0;
                 bool loaded = false;
                 for (int g = 0; g < NUM_GOODS; ++g) if (p.cargo[g] > 0) loaded = true;
                 RngCursor r(w.R, pid, Stream::TRV_Encounter, (u64)t ^ (0x524F4144ull << 32));   // "ROAD"
@@ -1131,7 +1231,9 @@ bool apply_economy(World& w, const Command& c, const i64* ext) {
         if (!(p.flags & PTF_ALIVE) || p.order == PO_IDLE || p.goal != c.target) return true;
         Settlement& d = w.settlement(p.goal);
         fxl revenue = 0;
+        const fxl relief = p.cargo[GOOD_STAPLE];
         for (int g = 0; g < NUM_GOODS; ++g) { d.stock[g] += p.cargo[g]; revenue += fxl_mul(p.cargo[g], d.price_smoothed[g]); p.cargo[g] = 0; }
+        if (p.flags & PTF_RELIEF) { relief_came(w, p, relief); revenue = 0; }
         if (Person* lp = p.leader ? w.find_person(p.leader) : nullptr; lp && (lp->flags & PF_ALIVE))
             lp->wealth += revenue / 10;
         Settlement& h = w.settlement(p.home);

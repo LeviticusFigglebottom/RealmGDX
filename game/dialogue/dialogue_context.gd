@@ -7,6 +7,7 @@ extends RefCounted
 
 const E := preload("res://people/people_enums.gd")
 const Judge := preload("res://people/deed_judge.gd")
+const LandOf := preload("res://world/region/land_of.gd")
 
 ## How a player looks to the people around them (morphology, kit, how witnesses saw them): the store's per-person
 ## extras, key "player_look" = {morph: {soot, rot, glow, scars}, armed, armour, wet, bloodied, look_phrase}, written by
@@ -83,7 +84,13 @@ static func listener(store: Object, player_id: int, speaker_id: int = 0) -> Dict
 		"armour": String(look.get("armour", "none")), "bloodied": bool(look.get("bloodied", false)),
 		"wet": bool(look.get("wet", false)), "outlaw": (int(p.flags) & E.P_OUTLAW) != 0,
 		"look_phrase": String(look.get("look_phrase", ex.get("look_phrase", "a dusty cloak and a road-worn face"))),
+		"known": "", "first": store.first_name(player_id), "style": "",
 	}
+	var home := KnownHere.of(store, player_id)
+	if not home.is_empty():                # cloud PR: one who has always lived here is nobody's stranger
+		d["known"] = String(home["station"])
+		d["style"] = String(home["style"])
+		d["epithet"] = store.display_name(player_id)
 	return d
 
 
@@ -96,7 +103,7 @@ static func rel(store: Object, speaker_id: int, player_id: int, memory: Object =
 	var days := 999
 	if memory != null:
 		days = memory.days_since_talk(speaker_id, store.day_of(store.tick))
-	if days >= 999 and bool((store.extra.get(player_id, {}) as Dictionary).get("local", false)):
+	if days >= 999 and (not KnownHere.of(store, player_id).is_empty() or bool((store.extra.get(player_id, {}) as Dictionary).get("local", false))):
 		days = 1                         # cloud X rank: a journey that took up a life here: they have known each other for years
 	return {"opinion": int(r.get("opinion", 0)) / 10, "familiarity": int(r.get("familiarity", 0)), "bonds": bonds,
 		# Met = this player has talked with them (per-player memory); seeing someone commit a crime is not meeting.
@@ -125,19 +132,29 @@ static func season_word(day: int, days_per := 90) -> String:
 	return ["spring", "summer", "autumn", "winter"][(posmod(day, 360) / maxi(1, days_per)) % 4]
 
 
+## The season of the journey's own calendar at `tick`.
+static func season_at(store: Object, tick: int) -> String:
+	if String(store.season_fixed) != "":
+		return String(store.season_fixed)
+	return season_word(store.day_of(tick) + int(store.season_shift), int(store.knob("time.days_per_season", 90)))
+
+
 ## place + settlement + politics + knob scopes. `overrides` (weather, building_role...) come from the Bubble.
 static func world(store: Object, overrides: Dictionary = {}) -> Dictionary:
 	var si: Dictionary = store.settlement_info
 	var venue: Dictionary = store.places.get(store.venue, {})
+	# The land the town stands in (LandOf, ValleyDeeds.sync); a store without a journey round it keeps its own word.
+	var land := String(store.get(&"land")) if store.get(&"land") is String and String(store.get(&"land")) != "" else String(si.get("biome", ""))
+	var land_said: Dictionary = LandOf.said_of(land)
 	var place := {
 		"settlement": String(si.get("name", "the village")), "tier": int(si.get("tier", 1)),
 		"ruler": String(si.get("ruler", "the lord")), "ruler_role": String(si.get("government", "monarchy")),
-		"faction": String(si.get("faction", "the Crown")), "biome": String(si.get("biome", "")),
-		"biome_family": "", "ambience": si.get("ambience", []), "dread": 0.2, "whimsy": 0.6,
-		"weather": String(overrides.get("weather", "clear")), "season": season_word(store.day_of(store.tick), int(store.knob("time.days_per_season", 90))),
+		"faction": String(si.get("faction", "the Crown")), "biome": land,
+		"biome_family": String(land_said["family"]), "ambience": si.get("ambience", []), "dread": 0.2, "whimsy": 0.6,
+		"weather": String(overrides.get("weather", "clear")), "season": season_at(store, int(store.tick)),
 		"time": time_word(store.hour_of(store.tick)), "festival": "none",
 		"building_role": String(overrides.get("building_role", venue.get("role", "tavern"))), "dark_site": ["execution"],
-		"biome_quirks": [], "landmark": "Gallows Hill", "region": String(si.get("region", "the vale")),
+		"biome_quirks": land_said["quirks"], "landmark": "Gallows Hill", "region": String(si.get("region", "the vale")),
 		"policies": si.get("policies", []),
 	}
 	var settlement := {
@@ -249,7 +266,7 @@ static func fact(store: Object, holder: int, row: Dictionary, viewer: int, gramm
 		"age_days": age_days, "hops": int(row.get("hops", 0)), "confidence": int(row.get("confidence", 255)),
 		"distortion": int(row.get("distortion", 0)), "source": store.first_name(int(row.get("source", 0))) if int(row.get("source", 0)) != 0 else "someone",
 		"magnitude": float(ev.magnitude) / 65536.0, "flags": flags, "about_player": viewer != 0 and agent == viewer,
-		"age_ago": days_ago_key(age_days), "season": season_word(store.day_of(int(ev.tick)), int(store.knob("time.days_per_season", 90))),
+		"age_ago": days_ago_key(age_days), "season": season_at(store, int(ev.tick)),
 		"item": sub.replace("_", " ") if sub != "" else "purse", "good": sub if sub != "" else "drink",
 		"instrument_dramatic": "a cursed blade", "monstrous_trait": "smoke for breath", "far_place": "Mossby",
 		"victim_bond": "", "agent_id": agent, "victim_id": victim, "target_id": target,
@@ -283,7 +300,7 @@ static func _who(store: Object, holder: int, id: int, viewer: int) -> String:
 		return "you"
 	if id == holder:
 		return "me"
-	if store.is_player(id) and int(store.rel(holder, id).get("familiarity", 0)) == 0:
+	if store.is_player(id) and int(store.rel(holder, id).get("familiarity", 0)) == 0 and KnownHere.of(store, id).is_empty():
 		var look: Dictionary = player_look(store, id)
 		return "a stranger with %s" % String(look.get("look_phrase", store.extra.get(id, {}).get("look_phrase", "a dusty cloak")))
 	return store.display_name(id) if store.is_player(id) else store.first_name(id)

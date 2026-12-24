@@ -83,7 +83,7 @@ func _run() -> void:
 	var base := ValleyOrientation.day_base(v, now)
 	v.session.chronicle.run_to_tick(now + 600)
 	var d0 := v.atmosphere_rig.get_day()
-	ValleyOrientation.end_minutes(v, {"clock": lc, "target_tick": now + 600, "day_base": base})
+	ValleyOrientation.end_minutes(v, {"clock": lc, "target_tick": now + 600, "day": base + floori(float(now + 600) / 1440.0)})
 	_gate("DP2", v.atmosphere_rig.get_day() == d0 + 1 and ValleyOrientation.visible_minute(v) == now + 600, "a night behind the card is a night", "%d -> %d" % [d0, v.atmosphere_rig.get_day()])
 	var saved := v.atmosphere_rig.get_day()
 	lc.rig = v.atmosphere_rig

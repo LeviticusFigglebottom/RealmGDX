@@ -54,7 +54,7 @@ func _rules() -> void:
 	var all := ValleyShare.sale("cloth", path, 100000)
 	var part := ValleyShare.sale("cloth", path, 60)
 	_ok("RULES", "each bale sells for less than the last, and a town's purse ends", int(all["sold"]) == 10 and int(all["sum"]) < 10 * ValleySurfaces._stall_pays(&"cloth", 10000)
-		and int(part["sum"]) <= 60 and int(part["sold"]) == 3, "%s %s" % [str(all), str(part)])
+		and int(part["sum"]) <= 60 and int(part["sold"]) > 0 and int(ValleyShare.sale("cloth", path.slice(0, int(part["sold"]) + 2), 100000)["sum"]) > 60, "%s %s" % [str(all), str(part)])
 
 
 func _party_faults(f: Callable) -> Array[String]:

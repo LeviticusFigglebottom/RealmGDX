@@ -9,6 +9,7 @@ const SHOP_ASKS := 1.2
 const SHOP_PAYS := 0.55
 const MARK_KEY := "mark"      # craft_spec: whose mark a thing bears; sold cheap to be used, and nobody buys it on (lane N)
 const FENCE_PAYS := 0.35
+const PAYS_INDEX_MAX := 1.3        # dear as metal may be here, he pays no more than another town's smith asks (0.6 x SHOP_ASKS)
 const KEEP_BOUGHT := 10
 
 var session: ValleySession
@@ -79,6 +80,11 @@ func _lay_out() -> void:
 	ctx["place"] = session.recorded_name(place)
 	ctx["person"] = place & 0x7FFFFFFF
 	var plan := ItemSources.shop_plan(keeper, place & 0x7FFFFFFF, _week(), session.world_seed, population(), String(ctx["biome"]), String(ctx["culture"]))
+	if keeper == "market" and not HungryNight.kinds_for(HungryNight.JK.overrides_of(session)).is_empty():
+		for l: Array in [["torch", 3], ["lantern", 1]]:      # where the night is hungry no market is without them; a torch drowns in rain (cloud PR)
+			if not plan.any(func(e: Dictionary) -> bool: return String(e["base"]) == String(l[0])):
+				for i in int(l[1]):
+					plan.append({"base": String(l[0]), "opts": {}, "salt": 900})
 	var rec := _record()
 	var gone := {}
 	for n: Variant in rec["sold"]:
@@ -98,7 +104,7 @@ func _lay_out() -> void:
 
 
 func ledger() -> ItemLedger:
-	return session.m9_world.item_ledger
+	return session.m9_world.item_ledger.keep_time(session.chronicle)
 
 
 func ask(it: ItemModel) -> int:
@@ -106,7 +112,18 @@ func ask(it: ItemModel) -> int:
 
 
 func pays(it: ItemModel) -> int:
-	return maxi(1, floori(float(GearCatalog.price_cp(it)) * SHOP_PAYS * _index_for(it, true)))
+	var st := _own_work(it)
+	if st != "":
+		return int(StationCraft.of(session).quote(session, slot, st, it).get("price", 1))
+	return maxi(1, floori(float(GearCatalog.price_cp(it)) * SHOP_PAYS * minf(_index_for(it, true), PAYS_INDEX_MAX)))
+
+
+## The craft station whose buyer takes `it`, for a piece the player made at one ("" for anything else): at the boards it
+## fetches what that buyer pays, out of the same day's purse and count (they paid without end for what the forge took three
+## of a day: test_w_no_money_loop NL5).
+func _own_work(it: ItemModel) -> String:
+	var w: Variant = it.craft_profile.get("w_station") if it.craft_profile is Dictionary else null
+	return StationCraft.station_for_kind(String(it.template_kind)) if w is Dictionary else ""
 
 
 ## "" when this keeper would take it, else why not, in his words.
@@ -120,6 +137,13 @@ func refuses(it: ItemModel) -> String:
 	var k := GearCatalog.kind(it)
 	if keeper == "smith" and not k in [&"weapon", &"shield", &"armour"]:
 		return "I deal in iron. Try the market."
+	var st := _own_work(it)
+	if TableRules.spoilt(ledger(), it, int(session.chronicle.call(&"get_tick"))):
+		return TableRules.word("spoilt_sale")
+	if st != "":
+		var q := StationCraft.of(session).quote(session, slot, st, it)
+		if int(q["sold_today"]) >= int(q["sales_cap"]) or int(q["price"]) > int(q["purse_left"]):
+			return "I have paid out all I can for your work today. Bring it another morning."
 	if k == &"curio" and GearCatalog.thing_row(it.base_id).is_empty():
 		return "I would not know what to give you for it."
 	return ""
@@ -155,6 +179,10 @@ func sell(iid: int) -> Dictionary:
 	var no := refuses(it)
 	if no != "":
 		return {"ok": false, "error": no}
+	var st := _own_work(it)
+	if st != "":                 # sold on at once: it does not hang here to be bought back
+		var r := StationCraft.of(session).sell_item(session, slot, st, iid)
+		return {"ok": true, "got_cp": int(r["price_cp"])} if bool(r.get("ok", false)) else {"ok": false, "error": "I cannot take that today."}
 	var got := pays(it)
 	session.purse.reconcile(slot)
 	ledger().remove_item(slot, iid)

@@ -358,7 +358,7 @@
     },
     {
       "id": "spell_slot_1",
-      "label": "Quick Slot 5",
+      "label": "Quick Bar 5",
       "group": "magic",
       "context": "world",
       "default_keys": ["KEY_5"],
@@ -370,7 +370,7 @@
     },
     {
       "id": "spell_slot_2",
-      "label": "Quick Slot 6",
+      "label": "Quick Bar 6",
       "group": "magic",
       "context": "world",
       "default_keys": ["KEY_6"],
@@ -382,7 +382,7 @@
     },
     {
       "id": "spell_slot_3",
-      "label": "Quick Slot 7",
+      "label": "Quick Bar 7",
       "group": "magic",
       "context": "world",
       "default_keys": ["KEY_7"],
@@ -1087,7 +1087,7 @@
     },
     {
       "id": "weapon_slot_1",
-      "label": "Quick Slot 1",
+      "label": "Quick Bar 1",
       "group": "combat",
       "context": "world",
       "default_keys": ["KEY_1"],
@@ -1100,7 +1100,7 @@
     },
     {
       "id": "weapon_slot_2",
-      "label": "Quick Slot 2",
+      "label": "Quick Bar 2",
       "group": "combat",
       "context": "world",
       "default_keys": ["KEY_2"],
@@ -1113,7 +1113,7 @@
     },
     {
       "id": "weapon_slot_3",
-      "label": "Quick Slot 3",
+      "label": "Quick Bar 3",
       "group": "combat",
       "context": "world",
       "default_keys": ["KEY_3"],
@@ -1126,7 +1126,7 @@
     },
     {
       "id": "weapon_slot_4",
-      "label": "Quick Slot 4",
+      "label": "Quick Bar 4",
       "group": "combat",
       "context": "world",
       "default_keys": ["KEY_4"],
@@ -1604,6 +1604,30 @@
       "allow_toggle": false,
       "remappable": false,
       "doc": "Toggle the worldline overlay in the Living Valley. Developer shortcut (--dev-shortcuts). The old Shift+W and Ctrl+W chords are gone: they fired while sprinting or crouching forward."
+    },
+    {
+      "id": "dig_tool",
+      "label": "Take Out Spade or Pick",
+      "group": "world",
+      "context": "world",
+      "default_keys": ["KEY_BRACKETLEFT"],
+      "gamepad": "JOY_BUTTON_LEFT_SHOULDER+JOY_BUTTON_LEFT_STICK",
+      "mode": "press",
+      "allow_toggle": false,
+      "remappable": true,
+      "doc": "Take the spade or the pick from the pack into the hands (again: the other tool, then away). With a tool in hand Attack digs and Block puts earth back (lane DG, ValleyEarthHand)."
+    },
+    {
+      "id": "build_mode",
+      "label": "Build",
+      "group": "world",
+      "context": "world",
+      "default_keys": ["KEY_BRACKETRIGHT"],
+      "gamepad": "JOY_BUTTON_LEFT_SHOULDER+JOY_BUTTON_RIGHT_STICK",
+      "mode": "press",
+      "allow_toggle": false,
+      "remappable": true,
+      "doc": "With a mallet and a saw in the pack: choose a piece to build (a wall, a door, a roof, a hearth, a bed, a fence); pressed again, the tools go away. While they are out, attack or interact sets the piece, stance_cycle turns it, swap_weapon takes the next piece and shove takes one down (scenes/valley/dg/valley_works.gd)."
     }
   ]
 }

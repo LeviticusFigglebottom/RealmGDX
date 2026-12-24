@@ -242,6 +242,9 @@ func open_cell(lv: Node) -> Dictionary:
 		]}
 	PrisonBars.on_cell_card(lv, slot, spec)           # cloud SK magic: a prisoner who knows rot
 	PlotLife.on_cell_card(lv, slot, spec)             # cloud U plot: a plotter's sentence and its ways out
+	var ew := EarthWays.of(lv)   # lane DG ways: the hole under the straw
+	if ew != null:
+		ew.cell.dress(lv, spec)
 	return _present(lv, "cell", spec)
 
 
@@ -378,6 +381,9 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 					_leave_by_bars(lv)
 				elif lw.serving(slot) and lw.minutes_left(slot) > 0:
 					open_cell(lv)
+				return
+			var ew := EarthWays.of(lv)   # lane DG ways: the hole under the straw
+			if ew != null and ew.cell.choose(lv, id):
 				return
 			var lm := lw.minutes_left(slot)
 			pass_hours(lv, 60 if id == "wait_hour" else int(ceil(float(lm) / 60.0)) * 60, func() -> void:
@@ -540,7 +546,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		var a: Variant = lv.get(&"player_actor")
 		var pl := places(lv)
 		if a is Node3D and not pl.is_empty() and _flat((a as Node3D).global_position, pl.cell) > CELL_R:
-			_place_in_cell(lv)     # the gate is locked (the way out before the time: rot on the bars, PrisonBars)
+			_place_in_cell(lv)     # the gate is locked (the ways out before the time: rot on the bars, PrisonBars; under them, EarthWaysCell)
 		if lw.minutes_left(slot) <= 0:
 			_check_release(lv)
 	_draw(lv, dt)

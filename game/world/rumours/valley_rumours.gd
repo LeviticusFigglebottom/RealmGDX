@@ -581,6 +581,7 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 		return false
 	var at: Vector3 = t.get("sign_pos", t.get("pos", Vector3.ZERO))
 	read_signpost(lv, at)
+	ValleyWaysDown.at_the_post(lv, at)      # cloud PR: who knows of a way down that lies along these roads sees the page that takes him there
 	return true
 
 
