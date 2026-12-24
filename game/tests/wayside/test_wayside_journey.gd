@@ -174,13 +174,16 @@ func _talk_and_rest(v: LivingValley, ws: WaysideLife, rum: FakeRumours) -> void:
 	# Rest at a camp (the nearest one), hurt first. Camps are lit at night: if none is out now, look at a later hour.
 	# Who sits there sits for a while only: a camp that broke up while he was on the way is no camp to rest at, and the nearest that
 	# burns then is walked to instead, as with the first scene above.
+	var pinned: Dictionary = (v.get_meta(&"wayside_facts", {}) as Dictionary).duplicate()
+	pinned["sky_asks"] = ""                             # a dry evening: in the rain they pack up and go (WE, WeatherActs.shelter)
+	v.set_meta(&"wayside_facts", pinned)
 	var camp := {}
 	for _try in 4:
 		camp = _scene_of_kind(v, ws, ["camp"])
 		for h: float in [21.5, 23.5, 1.5, 3.5]:
 			if not camp.is_empty():
 				break
-			v.set_meta(&"wayside_facts", {"season": "summer", "war": 0.0, "fair": false, "condemned": [], "hour": h})
+			v.set_meta(&"wayside_facts", {"season": "summer", "war": 0.0, "fair": false, "condemned": [], "hour": h, "sky_asks": ""})
 			camp = _scene_of_kind(v, ws, ["camp"])
 		if camp.is_empty():
 			break
