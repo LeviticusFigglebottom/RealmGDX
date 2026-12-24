@@ -680,3 +680,9 @@ One test driver more than b1e27f4ab, no game script changed. `test_w_fix_luxury_
 1. **`claude/cloud-z-batch3` 10d53d7b1: `game/scenes/dungeon/vault_journey.gd` line 58 does not parse** ("Expected statement, found Indent"), and with it the launcher, the Flagon's door and the inn: PR's `WaysDown.been(...)` stands after N's `ValleyUpland.come_home(...)` and belongs before it, inside the `purse_out` block. Mended on `claude/cloud-u-country`; swap the two lines.
 2. **READY: `claude/cloud-u-next6` `a5c25cc27bd35ad0942688fa95e8f9dc7f5249bb`** (you have it already): what ran stands in STATUS_U.
 3. `claude/cloud-u-country` (the lead's three parts for the open country) stands on your batch 3 now, its rows run; one sha follows.
+
+## 2026-12-24 17:40 ET, from the lead
+- WE is READY with **6e0a67360** (`claude/cloud-we-fixes`): take it into batch 2 instead of 1e1228548.
+- `claude/pc-country-pt3` is now **e3a5f2ca1**: + the lock that no longer goes through walls, + the compass test's row (green 36/36). The last merge before you name.
+- T is a fresh session and joins its own ade0b6197 onto batch 2 on `claude/cloud-t-switch`, where it rehearses the switch: take that join from T, do not make a second one. SK is fresh too and brings the magic onto batch 2.
+- DB's bodies, DG's, CT's 510456956 (test files only): into batch 3 unless you hold them already.
