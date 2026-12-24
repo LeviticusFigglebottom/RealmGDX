@@ -19,6 +19,7 @@ extends SceneTree
 ##   ORPHANS none at teardown
 ## Exit code = failures. Run: godot --headless --path game --script res://scenes/valley/n/tests/test_n_home_e2e.gd
 
+const LJ := preload("res://tests/life/life_journey.gd")
 const SCENE_LAUNCHER := "res://scenes/launcher.tscn"
 const PLAN := "plot_shopfront"
 const SHOP := "bakery"  # theme-lint: ok (HomesteadBusinessSim business kind id)
@@ -218,6 +219,7 @@ func _camp_until_day(lv: LivingValley, hs: ValleyHomestead, slot: int) -> int:
 		if not hs.card_open():
 			break
 		await _pick(hs, "camp")
+		await LJ.through_night(self, lv)       # now and then somebody wakes him (test_n_waking_e2e)
 		await _frames(4)
 		n += 1
 	return n
@@ -328,13 +330,16 @@ func _section_play() -> void:
 					await _stand(lv, table + Vector3(0.0, 0.0, 1.4), table)
 					await _press_interact()
 				c0 = _coin(lv)
+				var due: Array[int] = [0]      # what 1, 2, 3 ... units come to, each at the price the one before left
+				for k in 40:
+					due.append(lv.session.surfaces.trade_total(slot, &"buy", StringName(g), k + 1))
 				var p_before := int((hs.state[slot]["pile"] as Dictionary).get(g, 0))
 				await _pick(hs, "buy:" + g)
 				var got := int((hs.state[slot]["pile"] as Dictionary).get(g, 0)) - p_before
 				if market0 > 0 and not _market_checked:
 					_market_checked = true
 					_ok("BUILD", "%s sent for at the market: the market's stock falls, the purse pays its price, the site gets it" % g,
-						got > 0 and hs.market_has(g) == market0 - got and _coin(lv) == c0 - each * got and _readings_agree(lv),
+						got > 0 and hs.market_has(g) == market0 - got and _coin(lv) == c0 - due[got] and _readings_agree(lv),
 						"each=%d got=%d market %d->%d purse %d->%d" % [each, got, market0, hs.market_has(g), c0, _coin(lv)])
 			if not hs.missing(slot).is_empty():
 				if not _short_checked:
@@ -416,12 +421,12 @@ func _section_play() -> void:
 	_ok("SHOP", "the table is the counter now", hs.prompt_for(slot).ends_with(ValleyHomestead.word("prompt_shop")))
 	await _press_interact()
 	c0 = _coin(lv)
-	var grain_each := lv.session.surfaces.buy_price(&"grain")
 	var grain_n := mini(10, hs.market_has("grain"))
+	var grain_cost := lv.session.surfaces.trade_total(slot, &"buy", &"grain", grain_n)      # each measure dearer than the last (cloud W: one rule for a lot)
 	await _pick(hs, "buy_stock")
 	var stock := int(hs.business(slot)["stock_units"])
 	_ok("SHOP", "grain bought at the market (what it has, up to 10) goes on the counter, 3 units a measure; the shop opens",
-		grain_n > 0 and stock == 3 * grain_n and bool(hs.business(slot)["open"]) and _coin(lv) == c0 - grain_each * grain_n,
+		grain_n > 0 and stock == 3 * grain_n and bool(hs.business(slot)["open"]) and _coin(lv) == c0 - grain_cost,
 		"grain=%d stock=%d purse %d->%d" % [grain_n, stock, c0, _coin(lv)])
 	var p0 := int(hs.business(slot)["unit_price_cp"])
 	await _pick(hs, "price_down")
@@ -431,6 +436,7 @@ func _section_play() -> void:
 	while bool(_choice(hs.table_choices(slot), "price_down").get("enabled", false)) and guard < 200:
 		await _pick(hs, "price_down")
 		guard += 1
+	band = hs.price_band(slot)          # his ten measures of grain have made the good dearer, and the band goes with the town's price
 	_ok("SHOP", "the price cannot go under the band", int(hs.business(slot)["unit_price_cp"]) == int(band["lo"]), str(hs.business(slot)["unit_price_cp"]))
 	while int(hs.business(slot)["unit_price_cp"]) < p0 - 2 and guard < 400:
 		await _pick(hs, "price_up")

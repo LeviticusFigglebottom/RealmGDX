@@ -120,6 +120,11 @@ class SiteRun:
 	var gen := -1                    # the block's gen it was built for
 	var out := {}
 	var fence: StaticBody3D = null
+	var own: Array[Rect2] = []           # each building's own ground (RegionSites.own_ground)
+	var own_way := PackedInt32Array()    # of each: -1 not asked yet, 1 a way goes through it (a gate), 0 none does
+	var ways: Array = []                 # the ways that cross the site: [points, half width]
+	var boxed := {}                      # the buildings that bar the way now, by index
+	var shut_t := 0                      # since when a body stands where it would come
 	var far := {}                        # its silhouette (RegionSites.far_end), until its page has it
 	var far_state := 0                   # FAR_NONE, FAR_LOOKING, FAR_FOUND
 	var missing: Array[String] = []      # its prefabs that are not on disk
@@ -204,6 +209,21 @@ var _owed := 0
 var _picked_at := Vector3.INF
 var _picked_of := -1
 var _focus: Array[Vector3] = []
+var _toward: Array[Vector3] = []      # the focus points, and where each will be in lead_s: ground comes in the order it is reached
+var lead_s := 0.0                     # 0: by the distance from where he is. (4: measured, better on a slow machine, but a wait of 59 s seen once is not explained yet)
+const LEAD_M := 160.0                 # never further ahead than this
+var _later := PackedFloat32Array()    # what each point of _toward counts for more, metres
+const LATER_M := 48.0                 # ... at its far end: under him before ahead of him, ahead of him before his sides
+var _pace: Array[Vector2] = []        # m/s of each focus point, smoothed
+var _pace_us := 0
+var slow_x := 1.0                     # tests: every job of a block, a house and a site takes so many times as long, a machine short of cores
+var bodies_fn := Callable()           # () -> Array[Vector3]: the players' bodies that nobody holds (ValleyWorld.free_bodies)
+var one_fence := false                # the plant of test_no_unseen_wall: one box over a whole quarter, as it was till 24 December
+const HOUSE_FENCE_M := 24.0           # a house still to come bars the way only while a body is so near
+const NOSE_M := 1.8                   # ... and never round one who stands there already, or his horse
+const SHUT_MS := 3000                 # so long a site waits for a body where only its middle is known
+const GROUND_SOON_M := 160.0          # ground missing so near his way: it goes before the houses' craft
+var _short := false                   # it is missing now
 var _all_held := false                # an arrival is held and nobody else plays meanwhile: nobody sees the frames
 var _misc_steps: Array[Callable] = []  # main-thread steps that belong to no block
 var _commit: Array[Block] = []
@@ -280,6 +300,7 @@ var _to_store: Array[String] = []     # prefab keys grown here and not yet on di
 var _store_task := -1
 var _packed_at := 0
 const SITE_JOBS := 2                  # site tasks in flight
+var site_jobs := SITE_JOBS            # (tests: 0, a builder that never comes)
 var far_sites := {}                   # Vector2i -> MeshInstance3D: a page's far stand-ins of its sites (PADS.md section 9)
 var _site_far_jobs: Array = []        # pages whose stand-ins are at work: [task id, slot, page]
 var site_smoke := {}                  # Vector2i -> MultiMeshInstance3D: a page's chimney smoke
@@ -308,7 +329,7 @@ func prepare(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}
 	look = RegionBiomeLook.new()        # cloud L looks: palette now, ground map on workers
 	look.start(design)
 	open_pages = design.open_pages()
-	_town_ways = _ways_in_towns()
+	_town_ways = ways_in_towns(design)
 	roadside = RegionRoadside.new()
 	roadside.setup(design, seed_val, p_settle.get("roadside", {}))
 	if Bank.Fine.on():
@@ -702,6 +723,8 @@ func _process(_dt: float) -> void:
 	if not _look and look_check:           # tests: the whole look all the same, and what it finds was missed
 		_look = true
 		_checking = true
+	_heading(focus)
+	_house_fences()
 	var tw := Time.get_ticks_usec()
 	_want_sites(focus)
 	_note_step("_want_sites", Time.get_ticks_usec() - tw)
@@ -822,6 +845,42 @@ func _distance(r: Rect2, focus: Array[Vector3]) -> float:
 	return d
 
 
+## Where the focus points are going. By the distance from where he is, a rider's late ground was that ahead of him: the blocks at his
+## sides, nearer and soon behind him, went before it whenever the machine was short of cores.
+func _heading(focus: Array[Vector3]) -> void:
+	var now := Time.get_ticks_usec()
+	var dt := (now - _pace_us) / 1.0e6
+	_pace_us = now
+	var same := focus.size() == _focus.size() and focus.size() == _pace.size() and dt > 0.0 and dt < 1.0
+	if not same:
+		_pace.resize(focus.size())
+		_pace.fill(Vector2.ZERO)
+	_toward = focus.duplicate()
+	_later.resize(focus.size())
+	_later.fill(0.0)
+	for k in focus.size():
+		if same:
+			var went := Vector2(focus[k].x - _focus[k].x, focus[k].z - _focus[k].z) / dt
+			if went.length() > 100.0:                 # set down elsewhere, not ridden there
+				_pace[k] = Vector2.ZERO
+			else:
+				_pace[k] = _pace[k].lerp(went, 1.0 - exp(-2.0 * dt))
+		var by := (_pace[k] * lead_s).limit_length(LEAD_M)
+		if by.length_squared() > 16.0:
+			for part in 4:                                 # along his way: first what he reaches first
+				var t := float(part + 1) * 0.25
+				_toward.append(focus[k] + Vector3(by.x, 0.0, by.y) * t)
+				_later.append(t * LATER_M)
+
+
+## How soon a place is reached: its distance from his way, and a little for how far along it.
+func _soon(r: Rect2) -> float:
+	var d := INF
+	for k in _toward.size():
+		d = minf(d, RegionGrid.rect_distance(r, _toward[k].x, _toward[k].z) + _later[k])
+	return d
+
+
 func _want_pages(focus: Array[Vector3]) -> void:
 	for k in range(_drop_tasks.size() - 1, -1, -1):
 		if WorkerThreadPool.is_task_completed(_drop_tasks[k]):
@@ -832,7 +891,7 @@ func _want_pages(focus: Array[Vector3]) -> void:
 	_near_blocks.clear()
 	var building := 0
 	var next: Page = null
-	var next_d := FIELD_M
+	var next_d := INF
 	for p: Vector2i in pages:
 		var pg: Page = pages[p]
 		var d := _distance(RegionGrid.page_rect(p), focus)
@@ -856,9 +915,11 @@ func _want_pages(focus: Array[Vector3]) -> void:
 				building += 1
 			continue
 		_near_to(d, FIELD_M if pg.field == null else FIELD_DROP_M)
-		if pg.field == null and d < next_d:
-			next = pg
-			next_d = d
+		if pg.field == null and d < FIELD_M:
+			var soon := _soon(RegionGrid.page_rect(p))          # where he is going first: one after another they take their time
+			if soon < next_d:
+				next = pg
+				next_d = soon
 		elif pg.ready and d > FIELD_DROP_M and pg.busy == 0:
 			# Its last reference let go on a worker: a page field's arrays are tens of megabytes to give back.
 			var td := Time.get_ticks_usec()
@@ -987,9 +1048,11 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 			_near_to(d, unload_m)
 		if b.state == IDLE and not first.is_empty() and _distance(b.rect, first) <= HELD_REACH_M:
 			d = -1.0                         # someone is held over this block: before every other
-		if b.state == IDLE and b.page.ready and d < best_d:
-			best = b
-			best_d = d
+		if b.state == IDLE and b.page.ready and d < load_m:
+			var soon := d if d < 0.0 else _soon(b.rect)
+			if soon < best_d:
+				best = b
+				best_d = soon
 		elif b.state == LIVE and d > unload_m:
 			_plan_free(b)
 			_changed("block let go")
@@ -998,13 +1061,14 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 	# jobs a neighbour could finish (and go live) first, and the held block shares the CPU (test_region_safety W1).
 	if held_working and best_d >= 0.0:
 		return
+	_short = lead_s > 0.0 and best != null and best_d < GROUND_SOON_M
 	if best != null and (busy < JOBS or (best_d < 0.0 and busy == JOBS)):
 		best.state = WORKING
 		best.page.busy += 1
 		best.gen += 1
 		best.t0 = Time.get_ticks_msec()
 		best.out = {}
-		best.task = _start(WorkerThreadPool.add_task(_block_task.bind(best), false, "region block"))
+		best.task = _start(WorkerThreadPool.add_task(_block_task.bind(best), lead_s > 0.0 and best_d < GROUND_SOON_M, "region block"))
 		_changed("block begun")
 
 
@@ -1109,12 +1173,13 @@ func _next_block() -> Block:
 		_release = null
 		_owed = 0
 		for b in _commit:
-			var d := _distance(b.rect, _focus)
-			if b.state == FREEING and d > load_m:
+			if b.state == FREEING and _distance(b.rect, _focus) > load_m:
 				_owed += 1
 				if _release == null:
 					_release = b
-			elif d < _ground_d:
+				continue
+			var d := _soon(b.rect)
+			if d < _ground_d:
 				_ground = b
 				_ground_d = d
 		stats["owed_most"] = maxi(int(stats.get("owed_most", 0)), _owed)
@@ -1258,6 +1323,7 @@ func _block_task(b: Block) -> void:
 	b.out["parts"] = mark
 	_plan_commit(b)                          # here: its bodies and steps grow with the block, so not on the main thread
 	b.out["ms"] = (Time.get_ticks_usec() - t0) / 1000.0
+	_slowed(t0)
 
 
 ## Each frame, with the sites (PADS.md section 9). A block never waits for a building: its ground, collision and
@@ -1284,6 +1350,7 @@ func _start_sites(focus: Array[Vector3], first: Array[Vector3]) -> void:
 				WorkerThreadPool.wait_for_task_completion(run2.task)
 				run2.task = -1
 				run2.state = COMMITTING
+				(run2.out["body"] as StaticBody3D).collision_layer = 0      # not a wall before it is seen (_step_site_commit)
 				_changed("site built")
 				for up: Array in run2.out.get("uploads", []):
 					_misc_steps.append(_step_site_upload.bind(run2, up))
@@ -1298,7 +1365,7 @@ func _start_sites(focus: Array[Vector3], first: Array[Vector3]) -> void:
 			else:
 				working += 1
 			continue
-		if run2.state != IDLE or run2.block.state != LIVE or run2.fence == null:
+		if run2.state != IDLE or run2.block.state != LIVE or not run2.block.ground_live:
 			continue
 		var ready := true
 		for key3: String in run2.keys:
@@ -1309,7 +1376,7 @@ func _start_sites(focus: Array[Vector3], first: Array[Vector3]) -> void:
 		if d2 < best_d:
 			best = run2
 			best_d = d2
-	if best != null and working < SITE_JOBS:
+	if best != null and working < (site_jobs if not _short or best_d < 0.0 else mini(site_jobs, 1)):
 		best.state = WORKING
 		best.gen = best.block.gen
 		var mat := overworld.material() if visuals else null
@@ -1338,7 +1405,7 @@ func _want_sites(focus: Array[Vector3]) -> void:
 	var want_at := _want_at
 	var want := _wanted_keys(focus, first)
 	var fresh := _want_at != want_at               # ten times a second
-	var most := maxi(growers, held_growers) if _all_held else growers
+	var most := maxi(growers, held_growers) if _all_held else 1 if _short else growers      # the ground first, then the houses
 	if _grow.size() < most and (_look or fresh):
 		var ks := want.keys().filter(func(k0: String) -> bool: return not _key_state.has(k0))
 		ks.sort_custom(func(a: String, b: String) -> bool: return want[a] < want[b] if want[a] != want[b] else a < b)
@@ -1349,7 +1416,7 @@ func _want_sites(focus: Array[Vector3]) -> void:
 			if float(want[key2]) >= FAR_NEED:
 				_far_only[key2] = true
 			_key_t0[key2] = Time.get_ticks_msec()
-			_grow.append([_start(WorkerThreadPool.add_task(sites_kit.prefab.bind(_key_part[key2]), true, "region site prefab")), key2])
+			_grow.append([_start(WorkerThreadPool.add_task(_grow_task.bind(_key_part[key2] as Dictionary), true, "region site prefab")), key2])
 			if not fresh:
 				_changed("house begun")
 	_let_go_of_keys(want)
@@ -1407,11 +1474,23 @@ func _roadside(b: Block, root: Node3D) -> void:
 func _site_need(run: SiteRun, focus: Array[Vector3], first: Array[Vector3]) -> float:
 	if not first.is_empty() and _distance(run.block.rect, first) <= HELD_REACH_M:
 		return -1.0
-	return _distance(run.rect, focus)
+	return _soon(run.rect) if not _toward.is_empty() else _distance(run.rect, focus)
+
+
+func _grow_task(part: Dictionary) -> void:
+	var t0 := Time.get_ticks_usec()
+	sites_kit.prefab(part)
+	_slowed(t0)
+
+
+func _slowed(t0: int) -> void:
+	if slow_x > 1.0:
+		OS.delay_usec(int(float(Time.get_ticks_usec() - t0) * (slow_x - 1.0)))
 
 
 ## A site's craft, on a worker: its prefabs are grown (and read) already, so this never waits on a growth.
 func _site_task(run: SiteRun, mat: Material, glow: Material) -> void:
+	var t0 := Time.get_ticks_usec()
 	var ups: Array = []
 	var out := sites_kit.build(run.st, visuals, mat, glow, merge_sites, ups)
 	out["uploads"] = ups
@@ -1422,6 +1501,7 @@ func _site_task(run: SiteRun, mat: Material, glow: Material) -> void:
 		node.remove_child(k)
 	node.visible = false
 	out["kids"] = kids
+	_slowed(t0)
 	run.out = out
 
 
@@ -1442,7 +1522,7 @@ func _step_site_upload(run: SiteRun, up: Array) -> void:
 
 ## One step: SHAPE_TRIS of the site's collision triangles as a shape on its body. The body enters the space empty
 ## with the first of them and takes each shape as it comes (adding a body of hundreds of shapes in one step put
-## every shape into the broadphase at once); the site's fence still keeps walkers out until the commit, and the body
+## every shape into the broadphase at once); nobody feels it until the commit, and the body
 ## is the block's from then on (freed with it).
 func _step_site_shape(run: SiteRun, from: int) -> void:
 	if run.block.state != LIVE or run.block.gen != run.gen or run.out.is_empty():
@@ -1504,7 +1584,7 @@ func _step_site_commit(run: SiteRun) -> void:
 		run.state = IDLE
 		_changed("site dropped")
 		return
-	if _shy_of(run):
+	if _shy_of(run) or _shut_in(run):
 		_late_steps.append([_step_site_commit.bind(run), run])
 		return
 	var t := Time.get_ticks_usec()
@@ -1514,10 +1594,13 @@ func _step_site_commit(run: SiteRun) -> void:
 	if body.get_parent() == null:              # a site with no collision faces
 		add_child(body)
 		b.bodies.append(body)
+	body.collision_layer = 1
 	_note("site_step_parts_us", [t_node, Time.get_ticks_usec() - t - t_node])
 	if run.fence != null:
 		run.fence.free()
 		run.fence = null
+		run.boxed.clear()
+	run.shut_t = 0
 	run.state = LIVE
 	if far_shadows:
 		var n0 := b.casters.size()
@@ -1542,10 +1625,107 @@ func _drop_site_out(run: SiteRun) -> void:
 	run.out = {}
 
 
-## A fence over a site's footprint while its block is live and it is not: nobody walks into a building still to come.
-func _site_fence(run: SiteRun) -> void:
-	if run.fence == null and run.state != LIVE:
-		run.fence = _box(Vector3(run.rect.get_center().x, 10.0, run.rect.get_center().y), Vector3(run.rect.size.x, FENCE_H, run.rect.size.y), "SiteFence")
+## The houses still to come that bar the way, and no more than those: each building's own ground, never a road, a street or a gate,
+## only while a body is near, only where its silhouette is seen to stand, and never round a body that is there already. (It was one
+## box over the whole quarter, 74 x 55 m and unseen, and it lay across the road: a rider stood before nothing for half a minute.)
+func _house_fences() -> void:
+	if one_fence:
+		for run0 in site_runs:
+			if run0.fence == null and run0.state != LIVE and run0.block.ground_live:
+				run0.fence = _box(Vector3(run0.rect.get_center().x, float(run0.st["y"]), run0.rect.get_center().y), Vector3(run0.rect.size.x, FENCE_H, run0.rect.size.y), "SiteFence")
+		return
+	if not bodies_fn.is_valid() or Engine.get_process_frames() % 4 != 0:
+		return
+	var bodies: Array[Vector3] = bodies_fn.call()
+	for run in site_runs:
+		if run.state == LIVE:
+			continue
+		if not run.block.ground_live or _distance(run.rect, bodies) > HOUSE_FENCE_M:
+			if run.fence != null:
+				run.fence.queue_free()
+				run.fence = null
+				run.boxed.clear()
+			continue
+		if visuals and not far_sites.has(run.block.page.id):
+			continue
+		_know_own(run)
+		for k in run.own.size():
+			if run.boxed.has(k):
+				continue
+			var d := _distance(run.own[k], bodies)
+			if d > HOUSE_FENCE_M or d < NOSE_M or _way_through(run, k):
+				continue
+			var c := run.own[k].get_center()
+			var size := Vector3(run.own[k].size.x, FENCE_H, run.own[k].size.y)
+			run.boxed[k] = true
+			if run.fence == null:
+				run.fence = _box(Vector3(c.x, float(run.st["y"]), c.y), size, "SiteFence")
+			else:
+				var cs := CollisionShape3D.new()
+				var bs := BoxShape3D.new()
+				bs.size = size
+				cs.shape = bs
+				cs.position = Vector3(c.x, float(run.st["y"]), c.y) - run.fence.position
+				run.fence.add_child(cs)
+
+
+func _know_own(run: SiteRun) -> void:
+	if not run.own_way.is_empty():
+		return
+	run.own = RegionSites.own_ground(run.st)
+	run.own_way.resize(maxi(run.own.size(), 1))
+	run.own_way.fill(-1)
+	for w: Array in _town_ways:
+		if (w[0] as Rect2).intersects(run.rect):
+			run.ways.append([w[1], w[2]])
+	for sg: Dictionary in design._road_segments:
+		var hw := float(sg["hw"])
+		if Rect2(sg["a"] as Vector2, Vector2.ZERO).expand(sg["b"] as Vector2).grow(hw).intersects(run.rect):
+			run.ways.append([PackedVector2Array([sg["a"], sg["b"]]), hw])
+
+
+## Whether a road, a street or a gate's way goes through a building's own ground.
+func _way_through(run: SiteRun, k: int) -> bool:
+	if run.own_way[k] < 0:
+		run.own_way[k] = 0
+		for w: Array in run.ways:
+			var pts: PackedVector2Array = w[0]
+			for i in range(1, pts.size()):
+				if SettlementCity.rect_seg_dist(run.own[k], pts[i - 1], pts[i]) < float(w[1]):
+					run.own_way[k] = 1
+					break
+			if run.own_way[k] == 1:
+				break
+	return run.own_way[k] == 1
+
+
+## Whether a body stands where a building of the site would come round it: the site waits until he is out. Where a way goes through
+## a building, and at the places whose buildings' ground is not known, a passer-by is waited for, but not one who stays.
+func _shut_in(run: SiteRun) -> bool:
+	if not bodies_fn.is_valid() or one_fence:
+		return false
+	var bodies: Array[Vector3] = bodies_fn.call()
+	if _distance(run.rect, bodies) > 1.0:
+		run.shut_t = 0
+		return false
+	_know_own(run)
+	var passing := false
+	for p in bodies:
+		var at := Vector2(p.x, p.z)
+		for k in run.own.size():
+			if run.own[k].grow(0.5).has_point(at):
+				if not _way_through(run, k):
+					return true
+				passing = true
+		if run.own.is_empty():
+			for part: Dictionary in run.st["parts"]:
+				passing = passing or (String(part["kind"]) == "structure" and (part["pos"] as Vector2).distance_to(at) < 3.0)
+	if not passing:
+		run.shut_t = 0
+		return false
+	if run.shut_t == 0:
+		run.shut_t = Time.get_ticks_msec()
+	return Time.get_ticks_msec() - run.shut_t < SHUT_MS
 
 
 func _step_site_read(key: String, si: int) -> void:
@@ -1759,7 +1939,7 @@ func _wanted_keys(focus: Array[Vector3], first: Array[Vector3]) -> Dictionary:
 	for run in site_runs:
 		var d := _site_need(run, focus, first)
 		ds[run] = d
-		if run.state == LIVE or (d > load_m + HOLD_MORE_M and run.state == IDLE and run.block.state != LIVE and not hold_all):
+		if run.state == LIVE or (_distance(run.rect, focus) > load_m + HOLD_MORE_M and run.state == IDLE and run.block.state != LIVE and not hold_all):
 			continue
 		for key: String in run.keys:
 			need[key] = minf(float(need.get(key, INF)), d)
@@ -1917,7 +2097,8 @@ func _shy_of(what: Variant) -> bool:
 ## What waited until he looked elsewhere, and may come now.
 func _late_ones() -> void:
 	for k in _late_steps.size():
-		if not _shy_of(_late_steps[k][1]):
+		var what: Variant = _late_steps[k][1]
+		if not _shy_of(what) and not (what is SiteRun and _shut_in(what as SiteRun)):
 			_misc_steps.append(_late_steps[k][0])
 			_late_steps.remove_at(k)
 			return
@@ -2370,7 +2551,8 @@ func _clear_of_ways(xf: Transform3D, qs: float, reach: float, mids: PackedVector
 
 
 ## The main streets and gates of the towns, which the field's road edge knows nothing of: [bounds, points, half width].
-func _ways_in_towns() -> Array:
+## `beyond` false: without the stretches before the gates (the test plants the fault so).
+static func ways_in_towns(design: RegionDesign, beyond := true) -> Array:
 	var out: Array = []
 	var add := func(pts: PackedVector2Array, hw: float) -> void:
 		var r := Rect2(pts[0], Vector2.ZERO)
@@ -2385,11 +2567,46 @@ func _ways_in_towns() -> Array:
 			if bool(w["gate"]):
 				var d: Vector2 = (w["dir"] as Vector2).normalized() * GATE_CLEAR_M
 				add.call(PackedVector2Array([(w["pos"] as Vector2) - d, (w["pos"] as Vector2) + d]), 1.5)
+				if beyond:
+					for run: Array in bare_roads(design, w["pos"]):
+						add.call(run[0], float(run[1]))
+	return out
+
+
+## Where a road near a gate is none to the field: the ground before a gate is the town's (RegionDesign.give_ground), and the
+## gate's own way lies there. [points, half width] of each such stretch, to where the field's road begins again.
+static func bare_roads(design: RegionDesign, gate: Vector2) -> Array:
+	var out: Array = []
+	for rd: Dictionary in design.plan.get("roads", []):
+		var pts: PackedVector2Array = rd["points"]
+		if SettlementPlanner.poly_dist(gate, pts) > GATE_ROAD_M:
+			continue
+		var hw := float(rd["half_width"])
+		var run := PackedVector2Array()
+		for i in range(1, pts.size()):
+			if Geometry2D.get_closest_point_to_segment(gate, pts[i - 1], pts[i]).distance_to(gate) > GATE_ROAD_M:
+				if run.size() > 1:
+					out.append([run, hw])
+				run = PackedVector2Array()
+				continue
+			var n := maxi(ceili(pts[i].distance_to(pts[i - 1])), 1)
+			for k in n:
+				var p := pts[i - 1].lerp(pts[i], float(k) / n)
+				if p.distance_to(gate) < GATE_ROAD_M and RegionSites._road_at(design, p.x, p.y).x > 0.5 - hw:
+					run.append(p)
+				else:
+					if not run.is_empty():
+						run.append(p)                          # one point into the road that is felt: no gap between the two
+						out.append([run, hw])
+					run = PackedVector2Array()
+		if run.size() > 1:
+			out.append([run, hw])
 	return out
 
 
 const WAY_VERGE_M := 0.3              # as near a way's edge as a bough may hang
 const WAY_FEEL_M := 1.0               # a box is felt over a way at points this far apart: no way is so narrow
+const GATE_ROAD_M := 40.0             # so far from a gate its road may be the town's ground (RegionSites._gates_of), and is looked at
 const GATE_CLEAR_M := 7.0             # in front of a gate and behind it: a cart and her horse
 const RIDER_M := 2.8                  # a rider's head over the ground, and a little
 
@@ -3393,8 +3610,6 @@ func _step_ground_shape(b: Block, body: StaticBody3D) -> void:
 	b.bodies.append(body)
 	b.ground_live = true
 	_set_fence(b, false)
-	for run in b.runs:
-		_site_fence(run)
 
 
 ## One mesh's or MultiMesh's buffers to the rendering server, here on the main thread within the frame's budget (made
@@ -3661,6 +3876,7 @@ func _plan_free(b: Block) -> void:
 		if run.fence != null:
 			run.fence.queue_free()
 			run.fence = null
+			run.boxed.clear()
 	b.steps = [_step_hide.bind(b), _step_free_kids.bind(b)]
 	for body in b.bodies:
 		b.steps.append(_step_free_body.bind(body))

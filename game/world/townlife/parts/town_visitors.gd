@@ -32,14 +32,14 @@ static func words(key: String) -> String:
 
 
 ## The kinds that come on the market day of `week` (pure): `per_market` of the order's, another draw each week.
-static func who(seed: int, week: int) -> Array[String]:
+static func who(seed: int, week: int, n := -1) -> Array[String]:
 	var rows: Array = []
 	var order: Array = cfg().get("order", []) as Array
 	for i in order.size():
 		rows.append([RealmRng.draw_f01(seed, 1, RealmRng.STREAM_TWN_LIFE, SALT + i, posmod(week, 1 << 20)), String(order[i])])
 	rows.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 	var out: Array[String] = []
-	for r: Array in rows.slice(0, int(cfg().get("per_market", 3))):
+	for r: Array in rows.slice(0, n if n >= 0 else int(cfg().get("per_market", 3))):
 		out.append(String(r[1]))
 	return out
 
@@ -67,16 +67,19 @@ func on_day(tl: Object, lv: Node, day: int) -> Array:
 	var seed := TownLife._seed(lv.get(&"session"))
 	var away := _kept_away(tl.call(&"crises_at", lv, TownLife.VALLEY_SID) as Array)
 	var at := spots(tl, lv)
-	var key := "%d:%d:%s:%s" % [seed, day, away, str(at)]
+	var fair := TownFair.here_on(tl, lv, day)      # once a season: more of them, each with the one rare thing they own
+	var key := "%d:%d:%s:%s:%s" % [seed, day, away, str(at), not fair.is_empty()]
 	if key == _cache_key:
 		return _cache
 	_cache_key = key
 	_cache = []
 	if not away and is_market(seed, town, day):
-		for kid: String in who(seed, _week(day)):
+		for kid: String in who(seed, _week(day), int(TownFair.doc().get("traders", 4)) if not fair.is_empty() else -1):
 			if _cache.size() < at.size() and not TownCatalog.kind(kid).is_empty():
 				var b := TownModel._make(seed, town, kid, 700 + _cache.size(), "visit:" + kid, at[_cache.size()])
 				b["visiting"] = true
+				if not fair.is_empty():
+					b["fair"] = true
 				_cache.append(b)
 	return _cache
 
@@ -149,7 +152,9 @@ func eve_line(tl: Object, lv: Node) -> String:
 	if names.is_empty():
 		return ""
 	var last := String(names.pop_back())
-	return TownModel.fill(words("eve"), {"who": last if names.is_empty() else words("and") % [", ".join(PackedStringArray(names)), last]})
+	var who_words := last if names.is_empty() else words("and") % [", ".join(PackedStringArray(names)), last]
+	var fair := TownFair.here_on(tl, lv, TownLife.today(lv) + 1)
+	return TownFair.eve_words(fair, who_words) if not fair.is_empty() else TownModel.fill(words("eve"), {"who": who_words})
 
 
 func extra_body(tl: Object, lv: Node, biz: Dictionary, _st: Dictionary) -> String:

@@ -195,6 +195,8 @@ func vars_of(lv: Node, site: String) -> Dictionary:
 func inside_of(lv: Node, p: Vector3) -> String:
 	var hs := homes(lv)
 	for site: String in hs.keys():
+		if p.y - (hs[site]["door"] as Vector3).y < -FLOOR_H_M * 2.0:
+			continue               # under the house, not in it (the council's chamber)
 		if within(hs[site], p):
 			return site
 	return ""

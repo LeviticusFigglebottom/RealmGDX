@@ -18,6 +18,8 @@ var data := {}
 var moods := {}                        # ground_plants.json `moods`
 var snow: RefCounted = null            # RegionFlora, asked where snow lies
 var _known := {}                       # Vector2i lattice cell -> item or {}
+var _held: Array[Vector3] = []         # (x, z, radius): ground a form of its own stands on (lane Y's scenic places)
+var _held_bare: Array = []             # ... and where no blade grows on it, as `bare` gives it
 var _lock := Mutex.new()
 
 
@@ -30,6 +32,30 @@ func setup(p_design: RegionDesign, p_seed: int, p_roadside: RegionRoadside) -> v
 	snow = (load("res://world/region/region_flora.gd") as GDScript).new(design, ThemeData.load_json("lands/biome_flora.json"), p_seed)
 	var gp: Variant = ThemeData.load_json("lands/ground_plants.json")
 	moods = (gp as Dictionary).get("moods", {}) if gp is Dictionary else {}
+
+
+## Lane Y: ground kept for a form that is not ours (ValleyPlaces, once the country is planned and before its blocks are near):
+## no piece, no tree there; `floors`: [centre, yaw, half extents] of water and trodden ground.
+func hold(circles: Array[Vector3], floors: Array) -> void:
+	_lock.lock()
+	_held = circles.duplicate()
+	_held_bare = floors.duplicate()
+	_known.clear()
+	_lock.unlock()
+
+
+func held() -> Array[Vector3]:
+	_lock.lock()
+	var out := _held                      # never changed in place: hold() puts a new one there
+	_lock.unlock()
+	return out
+
+
+func _is_held(q: Vector2, rad: float) -> bool:
+	for h: Vector3 in held():
+		if Vector2(h.x, h.y).distance_to(q) < h.z + rad:
+			return true
+	return false
 
 
 static func _draw(w: Dictionary, u: float) -> String:
@@ -84,7 +110,7 @@ func _choose(i: int, j: int) -> Dictionary:
 		var kind := _draw(table, fposmod(u + 0.382 * float(t), 1.0))
 		var rad := float((data["radius"] as Dictionary).get(kind, 4.0))
 		var q := p
-		if roadside.spot_refusal(q, rad) != "" or not _even(q, rad):
+		if _is_held(q, rad) or roadside.spot_refusal(q, rad) != "" or not _even(q, rad):
 			continue
 		return {"kind": kind, "pos": q, "yaw": NatureDesign.h2(i, j, nature.sd + 8603) * TAU, "radius": rad, "key": int(g["key"]), "biome": id, "dress": _dress(id, q)}
 	return {}
@@ -131,6 +157,9 @@ func keep_clear(r: Rect2) -> Array:
 	for it: Dictionary in items_in(r.grow(14.0)):
 		var p: Vector2 = it["pos"]
 		out.append(Vector3(p.x, p.y, float(it["radius"]) - 0.6))
+	for h: Vector3 in held():
+		if r.grow(h.z).has_point(Vector2(h.x, h.y)):
+			out.append(h)
 	return out
 
 
@@ -144,6 +173,12 @@ func bare(r: Rect2) -> Array:
 	for it: Dictionary in items_in(r.grow(9.0)):
 		if BARE.has(it["kind"]):
 			out.append([it["pos"], float(it["yaw"]), BARE[it["kind"]]])
+	_lock.lock()
+	var floors := _held_bare
+	_lock.unlock()
+	for f: Array in floors:
+		if r.grow(9.0).has_point(f[0] as Vector2):
+			out.append(f)
 	return out
 
 
