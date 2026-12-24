@@ -1,6 +1,6 @@
 extends "res://tests/townlife/test_town_crisis_matters.gd"
 ## Cloud Y (G128; docs/cloud/y/ENTERING.md): what is wrong in a town, found on coming into it. New Journey by clicks (the realm card
-## "Shattered Provinces", seed 5, the country's two rules), then by player commands (town_drive.gd says what is one). The unrest is
+## "Shattered Provinces", seed 6, the country's two rules), then by player commands (town_drive.gd says what is one). The war is
 ## the Chronicle's own on the day the journey begins; nobody writes it in. Set by code, and said so: the purse, the trip that sets
 ## him down (ET5), the hour's reading in the planted check.
 ##   ET1  he walks into the quiet town: nothing is opened there
