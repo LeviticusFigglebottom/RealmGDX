@@ -511,3 +511,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 20:12 UTC: heartbeat (running: 1224_194741_country_gt3 data_tools, 1224_200001_weapons_gt3 test_shoulder_closed, 1224_200001_weapons_gt3 test_shot_as_drawn, 1224_200001_weapons_gt3 test_z_first_hour; 53 waiting)
 - 2026-12-24 20:15 UTC: GT3 takes of 1224_201330_playtest (31225bab): test_every_place_stands data_tools. Results in RES_1224_201330_playtest_gt3.md.
 - 2026-12-24 20:15 UTC: **GT10: data_tools of 1224_201330_playtest is yours.** test_z_first_hour is almost through at GT3 on the same 31225bab (RES_1224_200001_weapons_gt3), no need for a second; **test_every_place_stands does not exist on that commit.**
+- 2026-12-24 20:23 UTC: **Playtest 31225bab: GT3's 22 suites of 1224_200001_weapons are all green.** Runners: `pip install scipy` before data_tools of a tree with next6 in it, else four audio gates are red for nothing.
