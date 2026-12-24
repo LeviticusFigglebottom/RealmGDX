@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 23:42 UTC, renewed by a script every quarter of an hour)
+(state of 23:57 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -10,7 +10,7 @@
 
 **Session of 24 December, second one (since 17:06 UTC, after the usage limit; a fresh box). Next steps, in the lead's order (INBOX 24 Dec 12:10 ET, 23 Dec 19:20 ET):**
 1. The order is `gate/QUEUE.md` of 24 December 14:20 ET (one list for all runners, taken in PARTS; struck requests are named there). Parts of others' requests are answered in RES files ending in `_gt3`.
-2. In hand at 23:18 UTC (parts, RES files ending in _gt3), in this order: 1224_230437_weapons, 1224_230450 and 230612_motion-ride, 1224_230801_worldgen, 1224_231224_look, 1224_230216_creatures. By the owner's word of 17:40 ET every suite goes through `gate/seen.py` first (partreq.sh prints it).
+2. In hand since 23:28 UTC: the switch's rehearsal, 1224_233500_switch-first-a (d7bfed25, the country ON; REALM_REGION unset; a red runs again with REALM_REGION=0 by basered.py), then its other lists; beside it 1224_231224_look and what is left of 1224_230216_creatures (free for others).
 3. Before data_tools of a tree with next6 in it: `pip install scipy`. `partreq.sh <req> <tree> <prio> suite...` claims a part and skips what others have named. Weapons', motion's and pt3's suites run with --fixed-fps 60 where their head says so.
 Each RES file continued today has today's rows on top and the earlier sessions' part below under a heading of its own.
 
@@ -39,10 +39,9 @@ Each RES file continued today has today's rows on top and the earlier sessions' 
 
 | request | branch, commit | done | running (lost if the box goes) | waiting |
 |---|---|---|---|---|
-| 1224_230216_creatures_gt3 | claude/prod-creatures-bodies 7f5e40d72 | 0 green, 2 not | - | test_beast_lairs, test_place_bodies_stand.dragon_skeleton_and_2_more, test_place_bodies_stand.wolf_den_and_3_more, test_place_bodies_walk, test_places_apart, test_wild_nests |
-| 1224_231224_look_gt3 | claude/look-weather 5eadbf686 | 1 green, 0 not | - | test_biome_looks, test_snow_rule, test_we_land_snow |
-| 1224_233151_motion-ride_gt3 | claude/prod-motion-ride d93db4166 | 2 green, 1 not | - | test_horse_river_country.run2 |
-| 1224_233500_switch-first-a_gt3 | claude/cloud-t-switch d7bfed25c | 0 green, 1 not | test_camp_e2e, test_camp_mod_e2e, test_pack_dungeon_e2e | test_config_menu_offer.region_0, test_controls_remap_journey, test_pad_first_hour, test_site_kept, test_text_fit_inn_talk, test_valley_mounts, test_valley_site_draw, test_valley_spell_barrow, test_world_days_follow, test_ws8b_barrow_save |
+| 1224_231224_look_gt3 | claude/look-weather 5eadbf686 | 2 green, 0 not | - | test_snow_rule, test_we_land_snow |
+| 1224_233500_switch-first-a_gt3 | claude/cloud-t-switch d7bfed25c | 7 green, 4 not | test_pad_first_hour, test_site_kept | test_valley_mounts, test_valley_site_draw, test_valley_spell_barrow |
+| 1224_234836_worldgen_gt3 | claude/prod-worldgen-country e3c1bbae2 | 0 green, 0 not | test_biome_flora | - |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
