@@ -86,3 +86,4 @@
 - 2026-12-24 01:11 UTC: **1223_194935 final: the READY gate of claude/prod-puzzles-by-hand d19d4c80 is green, 20 of 20 parts;** its twelve seeds by hand are running (195013, 195234, 195350, 195618). Queued behind them: the open parts of 114207 (7ebcd06d), 113102 (a6cbcbc2), 051943 and 052006 (49da8971). 1223_051957 is still free.
 - heartbeat 2026-12-24 01:22 UTC: running kb.byhand_s10 kb.byhand_s11 q1.build_0; 39 parts waiting
 - heartbeat 2026-12-24 01:38 UTC: running l7.test_barrow_keeps_him l7.test_valley_saddle q1.build_3 v1.test_enlist_serve; 55 parts waiting
+- heartbeat 2026-12-24 01:53 UTC: running m2.test_site_kept n5.test_lord_halls n5.test_lord_roofs v1.test_enlist_serve; 74 parts waiting
