@@ -123,8 +123,12 @@ func _run() -> void:
 		hero.global_position = best.cell_to_world(Vector3(spot))
 		web_before = best.count_matter(String(spider.room_id), "mon_web")
 		var t_tick := Time.get_ticks_usec()
-		for _i in 40:
+		# four seconds from when it is down: it hangs over the place first and warns before it lets go (DROP_WARN_S), which this
+		# row, older than the warning, had counted in (its silk came after 5.0 s of the 4.0 allowed)
+		var down := 0
+		while down < 40 and ticks_run < 80:
 			ticks_run += 1
+			down += int(not bool(spider.lurk))
 			best.tick_combat(0.1, [{"slot": 0, "actor": hero, "untouchable": false}])
 			hero.fsm.hitstop = 0.0
 			for me: Dictionary in best.matter_events:

@@ -18,6 +18,7 @@ extends SceneTree
 ##   SM10 the site's own occupants: fielded as a bestiary in its slot, the player's foes there (not the barrow's), loot
 ##        wired to the valley economy; putting down a whole pack submits a slay and the pack is not fielded again
 ##   SM11 a site level's pools have a water field of their own, wet edge to edge (centre row too); past the rim is dry
+##   SM15 a level built ahead from a plan the place no longer has is dropped and built again
 ## [NEEDS PC GPU REVIEW] the look of a site level (mesh, materials, lights) is not judged here.
 ## godot --headless --path game --script res://scenes/valley/tests/test_valley_site_dungeon_mount.gd
 
@@ -358,7 +359,7 @@ func _region_on() -> void:
 			offered += int(String(sd.nearest_use(lslot, pw).get("kind", "")) == "point")
 			var in_fight := sd.nearest_use(lslot, pw, 0, true)
 			quiet += int(String(in_fight.get("kind", "")) in ["", "b", "link"] or ValleyKeyGate.fight_keeps_point(String(in_fight.id), spots.get(String(in_fight.id), {})))
-		_ok(quiet == spots.size() and offered > 0 and String(sd.nearest_use(lslot, lv.player_actor.global_position, true).get("kind", "")) == "link",
+		_ok(quiet == spots.size() and offered > 0 and String(sd.nearest_use(lslot, lv.player_actor.global_position, 0, true).get("kind", "")) == "link",
 			"SM12 in a fight the level offers only doors, gates and ways (%d places, %d offer something in peace), and the stair" % [quiet, offered])
 		var tc := Time.get_ticks_usec()
 		var took := lv.site_dungeon_interact()
@@ -447,6 +448,25 @@ func _region_on() -> void:
 		sd.left(lslot)
 		vw.ensure_dungeon(lslot)
 		_ok(deep > 0 and stays == deep and int(sd.state(lslot).level) == 0, "SM15 left on level %d, the mouth leads to level %d (planted, not told: %d)" % [deep, int(sd.state(lslot).level), stays])
+
+		# SM15: a place that is given another plan meanwhile (SiteAfterLive, a load) is not entered as it was before; one
+		# whose plan is the same keeps the level that waits
+		var sid15 := String(sts.site_id)
+		var plans15: Dictionary = sd.roster().plans_by_site_id
+		var was15: Dictionary = plans15[sid15]
+		var lv15 := 1 if int(sd.state(lslot).level) == 0 else 0      # (a level he does not stand on)
+		sd._drain(lslot)
+		sd.prefetch(lslot, lv15)
+		var one: Dictionary = (sd._pending[lslot] as Dictionary)[lv15]
+		sd.prefetch(lslot, lv15)
+		var stays := is_same((sd._pending[lslot] as Dictionary)[lv15], one)
+		var other15 := was15.duplicate(true)
+		plans15[sid15] = other15
+		sd.prefetch(lslot, lv15)
+		var now15: Dictionary = (sd._pending[lslot] as Dictionary)[lv15]
+		_ok(stays and not is_same(now15, one) and is_same(now15.plan, other15), "SM15 a level that waits is the one of the plan the place has now (same plan: kept %s)" % stays)
+		plans15[sid15] = was15
+		sd._drain(lslot)
 
 	# SM13: a save from before a level changed its shape: where he stood there is rock now, so he stands at its entrance;
 	# where there is still floor he stays (the barrow's slot and a site's)
