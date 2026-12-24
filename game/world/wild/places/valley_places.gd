@@ -396,7 +396,16 @@ func body_state(id: String, lv: Node) -> Dictionary:
 			state = "occupied" if not marks["cleared"] and (poi != "bandit_camp" or _camp_occupied(lv)) else "abandoned"
 		"dweller", "work":
 			state = "occupied"
-	return {"state": state, "marks": marks, "facts": {"war": _facts["war"], "famine": _facts["famine"], "prosperity": snappedf(float(_facts["prosperity"]), 0.25), "years": -1}}
+	return {"state": state, "marks": marks, "facts": {"war": _facts["war"], "famine": _facts["famine"], "prosperity": snappedf(float(_facts["prosperity"]), 0.25), "years": _years_ago(lv, p, day) if tpl == "battle" else -1}}
+
+
+var _years := {}                    # place id -> [day, how many years since what happened there]
+
+func _years_ago(lv: Node, p: Dictionary, day: int) -> int:
+	var id := String(p["id"])
+	if not _years.has(id) or int(_years[id][0]) != day:
+		_years[id] = [day, int(lore_facts(lv, p).get("battle_years_ago", -1))]
+	return int(_years[id][1])
 
 
 const DID := "did_"                 # in a place's shared state: the day a choice of its card was last taken there
@@ -1303,6 +1312,8 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 	var w: Dictionary = wp.data.get("words", {})
 	_strike_risk(lv, id, choice_id, r, day)
 	_pay(lv, int(r.get("pay_cp", 0)) - int(r.get("cost_cp", 0)))
+	if int(r.get("minutes", 0)) > 0 and int(s.surfaces.slots.count()) <= 1:       # cloud CT: an hour's work takes its hour (TownLife._pass_time's rule)
+		ValleyOrientation.pass_minutes(lv, int(r["minutes"]))
 	if float(r.get("drink", 0.0)) > 0.0:
 		var vn := ValleyNeeds.of(lv)
 		if vn != null and vn.active():

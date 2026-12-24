@@ -48,8 +48,13 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	_house(c, side, spec)
 	# the yard: a path of flat stones, oil, a boat hook and coils, the fog bell on its post
 	B.path(c, spec, tx, 4, tz + 28, 70, "path", 5, 1)
+	var carried := B.done(spec, "oil")
 	for q2 in c.rint(2, 3):
-		B.barrel(c, side * (55 + q2 * 7), 15 + c.rint(0, 2))
+		if carried:                      # emptied: on its side
+			B.limb(c, "plank", Vector3(side * (54 + q2 * 7), 2, 13), Vector3(side * (54 + q2 * 7), 2, 20), 2.4, 2.4)
+		else:
+			B.barrel(c, side * (55 + q2 * 7), 15 + c.rint(0, 2))
+	B.at(c, "act:oil", c.cx + side * 52, c.gy, c.cz + 26)
 	var bx := -side * 40
 	B.box(c, "timber", bx, 0, 34, bx + 1, 20, 35)
 	B.box(c, "timber", bx - 6, 20, 34, bx + 7, 21, 35)

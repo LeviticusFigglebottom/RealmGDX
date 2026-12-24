@@ -711,11 +711,14 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 	for rc: Rect2 in src[0]:
 		if near.intersects(rc):
 			rects.append(rc)
+	var let_near: Array = []
 	var let: Dictionary = overworld.get_meta(&"grass_to", {}) if home else {}      # a wild place keeps the trees off; the grass comes up to it (ValleySight)
 	for kc: Vector3 in src[1]:
 		var kg := Vector3(kc.x, kc.y, float(let.get(kc, kc.z)))
 		if near.grow(kg.z).has_point(Vector2(kg.x, kg.y)):
 			circles.append(kg)
+		if let.has(kc) and near.grow(kg.z + RISE_M).has_point(Vector2(kg.x, kg.y)):
+			let_near.append(kg)
 	var bare: Array = region.places.bare(rect) if not home and is_instance_valid(region) and is_instance_valid(region.places) else []
 	var s := seed_val
 	var step := {"near": 0.36, "mid": 0.72, "far": 0.80}[ring] as float / sqrt(clampf(k, 0.12, 2.4))
@@ -940,5 +943,26 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			if hab == "forest":                                      # the floor of a shut stand lies in deep shade
 				var dim := lerpf(1.0, 0.62, float(sub[7]))
 				tint = Color(tint.r * dim, tint.g * dim, tint.b * dim)
+			if not bare.is_empty() or not let_near.is_empty():
+				var low := _shorter(bare, let_near, x, z)
+				sy *= low
+				sc *= lerpf(1.0, low, 0.4)
 			_put(out, kind, x, hr.x - 0.012, z, NatureDesign.h2(gi, gj, sal + 8) * TAU, sc, sy, tint, rnd)
 	return out
+
+
+## Round a place nothing stands high: short by its edge, longer by and by, the land's own height RISE_M off (QA AUDIT_8, the lead's
+## one rule for home and country: no shaven disc, no edge, and nothing small drowns).
+const RISE_M := 5.0
+const SHORT := 0.32
+
+static func _shorter(bare: Array, circles: Array, x: float, z: float) -> float:
+	var d := RISE_M
+	for b: Array in bare:
+		var q := Vector3(x - (b[0] as Vector2).x, 0.0, z - (b[0] as Vector2).y).rotated(Vector3.UP, -float(b[1]))
+		var h: Vector2 = b[2]
+		if h.x > 2.9 or h.y > 2.9:                           # a place; not a little pool or a hill of ants
+			d = minf(d, Vector2(maxf(absf(q.x) - h.x, 0.0), maxf(absf(q.z) - h.y, 0.0)).length())
+	for c: Vector3 in circles:
+		d = minf(d, maxf(Vector2(x - c.x, z - c.y).length() - c.z, 0.0))
+	return lerpf(SHORT, 1.0, smoothstep(0.0, RISE_M, d))

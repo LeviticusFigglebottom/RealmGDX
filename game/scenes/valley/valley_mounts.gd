@@ -734,6 +734,7 @@ func dismount(slot: int, force := false) -> Dictionary:
 	riding.erase(slot)
 	hb.mode = &"idle"
 	hb.speed = 0.0
+	hb.rein_in = false
 	if a != null:
 		if world != null:
 			world.teleport_player(a, at)
@@ -914,6 +915,9 @@ func try_interact(slot: int) -> bool:
 	if terrain == null:
 		return false
 	if riding.has(slot):
+		if _passing(slot) and _place_beside() != "":
+			body(slot, String(riding[slot])).rein_in = true
+			return true
 		dismount(slot)
 		return true
 	var t := interact_target(slot)
@@ -1081,14 +1085,26 @@ func _toast(line: String) -> void:
 		(h as Object).call(&"show_toast", line)
 
 
+## Cloud Y (QA AUDIT_8): the place of the wild a rider passes ("" none). He reads its name; and while the horse still goes, the key
+## slows her and asks, and only the next one sets him down.
+const PASSING_MPS := 1.0
+
+func _place_beside() -> String:
+	var pl := ValleyLife.of(host).provider("places") as ValleyPlaces if host is LivingValley else null
+	return pl.place_beside(host, host.player_actor.global_position) if pl != null and host.player_actor != null else ""
+
+
+func _passing(slot: int) -> bool:
+	var hb := body(slot, String(riding[slot]))
+	return hb != null and absf(hb.speed) > PASSING_MPS
+
+
 ## The prompt the local player should read now ("" none): "[@interact] Dismount", "[@interact] Mount Bramble".
 ## The marker names the action; the HUD draws the key the player has bound to it (UiKeyCap.marker_cap).
 func prompt_for(slot: int) -> String:
 	if riding.has(slot):
-		# cloud Y (QA AUDIT_8): a rider reads where he is when he passes a place of the wild
-		var pl := ValleyLife.of(host).provider("places") as ValleyPlaces if host is LivingValley else null
-		var by := pl.place_beside(host, host.player_actor.global_position) if pl != null and host.player_actor != null else ""
-		return "[@interact] %s" % (MountData.prompt("dismount") if by == "" else MountData.prompt("dismount_at").replace("{place}", by))
+		var by := _place_beside()
+		return "[@interact] %s" % (MountData.prompt("dismount") if by == "" else MountData.prompt("rein_in" if _passing(slot) else "dismount_at").replace("{place}", by))
 	var t := interact_target(slot)
 	match String(t.get("kind", "")):
 		"mount":

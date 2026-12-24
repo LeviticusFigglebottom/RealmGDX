@@ -95,7 +95,7 @@ static func _tower(c: PoiCanvas, lane: float, z: float, side: float) -> void:
 		for x: float in [-hw - 0.125, -hw * 0.45, hw * 0.45, hw]:
 			D.box(c, "timber", x, top - 1.25, zz, x + 0.125, top + 1.0, zz + 0.125)
 		for x2: float in [-hw * 0.72, 0.0, hw * 0.72]:
-			D.box(c, "lamp" if D.alive(c) else "dark", x2 - 0.25, top - 0.5, zz, x2 + 0.25, top + 0.25, zz + 0.125)
+			D.box(c, "pane" if D.alive(c) else "dark", x2 - 0.25, top - 0.5, zz, x2 + 0.25, top + 0.25, zz + 0.125)
 			D.box(c, "timber", x2 - 0.0625, top - 0.5, zz, x2 + 0.0625, top + 0.25, zz + 0.125)
 	if c.state != "ruined":
 		var t := 0

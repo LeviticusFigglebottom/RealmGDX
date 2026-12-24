@@ -47,7 +47,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	B.at(c, "stand:talk", c.cx + mx, c.gy + 1, c.cz + z1 + 8)
 	B.at(c, "person:night", c.cx + mx - 4, c.gy + 1, c.cz + z0 + 16)
 	c.add_struct(c.cx + x0 - 3, c.cz + z0 - 3, c.cx + x0 + w + 3, c.cz + z1 + 16, c.gy, c.gy + int(h["top"]))
-	_kennel(c, s * 56, 6, s)
+	_kennel(c, s * 56, 6, s, B.done(spec, "hounds"))
 	_rack(c, -s * 50, 22)
 	_poacher(c, s * 22, 68, spec)
 	# the gate: two posts and a lintel of antler
@@ -70,7 +70,12 @@ static func antlers(c: PoiCanvas, p: Vector3, dir: Vector3, n: int) -> void:
 			B.rod(c, "bone", b, b + Vector3(0, n * 0.55, 0), 1)
 
 
-static func _kennel(c: PoiCanvas, x: int, z: int, s: int) -> void:
+static func _kennel(c: PoiCanvas, x: int, z: int, s: int, fed: bool) -> void:
+	B.at(c, "act:hounds", c.cx + x - s * 32, c.gy, c.cz + z)
+	if fed:
+		for q4 in 3:
+			c.disc("timber", c.cx + x - s * 21, c.cz + z - 16 + q4 * 11, 2.4, c.gy, c.gy + 1, 1)
+			B.box(c, "bone", x - s * 21 - 1, 2, z - 16 + q4 * 11, x - s * 21 + 1, 2, z - 15 + q4 * 11)
 	for q in 3:
 		var z0 := z - 24 + q * 13
 		B.bands(c, "plank", x - 8, 0, z0, x + 8, 8, z0 + 12, 2)
