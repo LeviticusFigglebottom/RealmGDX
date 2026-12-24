@@ -99,6 +99,33 @@
     "walk": ["A fine animal.", "Keep her to the road, rider.", "Mind the washing, if you please.", "Good day to you, horseman."],
     "fast": ["Steady! There are children about!", "Rein her in, you fool!", "Watch the hooves!", "Slow down, for pity's sake!"]
   },
+  "keep": {
+    "doc": "Lane N (docs/cloud/n/reach/horse_keep.md; ValleyHorseKeep): what a horse costs to keep. belly 0..100; each day's turn she grazes (open grass, free), eats at Harrow's Stable (stable_day_cp a day on a slate, at most slate_max_cp), eats his own grain (one measure lasts grain_days) or is fed by a stall boy in town (boy_day_cp, only while leave_cp stay in the purse). Fed she gains gain_a_day; unfed she loses loss_a_day (on winter grass winter_loss_a_day, in the stall with a full slate slate_loss_a_day). Under lean_below and hungry_below she is slower (effects, never under slowest). At home_at she says she will go; a day later she walks home to the stable. shoes_m: metres a set lasts on hard road; soft ground wears soft_wear of it. town_m: the town, round the market cross, where she may not graze.",
+    "stable_day_cp": 2, "slate_max_cp": 28, "boy_day_cp": 2, "leave_cp": 20, "grain_days": 3,
+    "gain_a_day": 25, "loss_a_day": 12, "winter_loss_a_day": 5, "slate_loss_a_day": 5, "lean_below": 55, "hungry_below": 30, "home_at": 8,
+    "shoes_m": 20000, "worn_below_m": 3000, "soft_wear": 0.5, "shoes_cp": 12, "offer_below_m": 12000,
+    "town_m": 45.0, "slowest": 0.75,
+    "effects": {"lean": {"speed": 0.95}, "hungry": {"speed": 0.85, "drain": 1.15}, "worn": {"speed": 0.96}, "gone": {"speed": 0.88, "drain": 1.15}},
+    "words": {
+      "lean": "Bramble looks lean. She has had little to eat where you left her.",
+      "hungry": "Bramble is hungry. She paws the ground and will not hurry.",
+      "will_go": "Bramble keeps looking down the road to Harrow's Stable. If nobody feeds her, she will go home.",
+      "went_home": "Bramble has walked home to Harrow's Stable. Maud has put her in her stall and fed her.",
+      "worn": "One of Bramble's shoes is loose. The farrier's lad at Harrow's Stable fits new ones.",
+      "gone": "Bramble has cast a shoe. She goes short on the road until she is shod.",
+      "tag_lean": "lean", "tag_hungry": "hungry", "tag_worn": "loose shoe", "tag_gone": "cast shoe",
+      "fact_belly": "{name}", "fact_shoes": "Shoes", "fact_slate": "Maud's slate",
+      "v_": "well fed", "v_lean": "lean", "v_hungry": "hungry", "s_": "sound", "s_worn": "worn", "s_gone": "one is cast",
+      "shoe": "Have {name} shod ({price})", "shoe_hint": "The farrier's lad comes out with his irons", "shoe_short": "A set costs {price}; your purse holds {have}.",
+      "shod": "The lad pulls the old nails, rasps her hooves and sets four new shoes. She tries them on the cobbles, pleased with the noise.",
+      "settle": "Settle Maud's slate ({price})", "settle_hint": "Hay and oats, {n} days of it",
+      "settled": "Maud wipes the slate with her sleeve. \"{price}. Square.\"",
+      "settled_part": "Maud takes {price} and leaves {left} on the slate. \"It'll keep. So will she.\"",
+      "slate_full": "\"The slate's full, friend. She gets hay till it's wiped, and hay alone won't keep her up.\"",
+      "boy": "A stall boy fed Bramble while she stood in town: {price}.",
+      "keep": "In town she eats from a stall or your own grain; out on the grass she costs you nothing."
+    }
+  },
   "prompts": {
     "mount": "Mount Bramble",
     "dismount": "Dismount",

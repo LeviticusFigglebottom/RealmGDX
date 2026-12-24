@@ -1856,6 +1856,8 @@ func _wake_from_defeat() -> void:
 	var fall := DelveLive.fall_story(self, defeat_plan)   # cloud DB: a fall in a site dungeon becomes the place's story
 	if not fall.is_empty():
 		defeat_plan = fall
+	elif not _in_dungeon:
+		defeat_plan = ValleyWater.rescue(self, defeat_plan)   # lane N: beaten by the water: pulled out, at a price
 	var plan := defeat_plan
 	_ValleyDefeat.pay(plan, session, local_slot)
 	var minutes := int(plan.get("hours", 0)) * 60
@@ -1914,7 +1916,10 @@ func _wake_clear_of_foes() -> void:
 		var delve := not (last_defeat.get("delve", {}) as Dictionary).is_empty()
 		if delve:
 			woke = "site_mouth"
-		if String(last_defeat.get("outcome", "")) in ["rescued", "debt"] and not delve:
+		if last_defeat.get("wake_at") is Vector3:                # lane N: where his rescuer laid him down
+			to = last_defeat["wake_at"]
+			woke = "bank"
+		elif String(last_defeat.get("outcome", "")) in ["rescued", "debt"] and not delve:
 			to = town
 			woke = "town"
 		elif not foe_at.is_empty():
@@ -3360,7 +3365,7 @@ func interact_candidates() -> Array:
 		if eco.caravans != null:
 			var cv := eco.caravans.nearest(pos, ValleyCaravanParties.MEET_RADIUS_M)
 			if not cv.is_empty():
-				out.append({"id": "caravan:%d" % int(cv["traffic_id"]), "kind": "caravan", "ref": int(cv["traffic_id"]),
+				ValleyLife.of(self).quiet.also({"id": "caravan:%d" % int(cv["traffic_id"]), "kind": "caravan", "ref": int(cv["traffic_id"]),   # cloud Y: the road's everyday life
 					"pos": _flat_at(cv.get("pos", pos), pos), "reach": ValleyCaravanParties.MEET_RADIUS_M, "fixed": false})
 		for rh: Dictionary in eco.rehost_points(pos):
 			out.append({"id": "rehost:" + String(rh.get("anchor", "")), "kind": "rehost", "rec": rh, "pos": _flat_at(rh["pos"], pos),

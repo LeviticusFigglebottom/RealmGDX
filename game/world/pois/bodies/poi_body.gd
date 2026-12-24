@@ -1,0 +1,423 @@
+class_name PoiBody
+extends RefCounted
+## The bodies of the 88 kinds of place (data/biomes/_pois.json): the contract every lane builds its kinds to
+## (docs/cloud/PLACE_BODIES.md on claude/cloud-hub; docs/cloud/y/BODIES.md). A kind is one script and one row:
+##   game/world/pois/bodies/<lane>/<kind>.gd      static func draw(c: PoiCanvas, spec: Dictionary) -> void
+##                                                static func parts(spec) -> Array            (optional: what moves)
+##                                                static func draw_part(id, c, spec) -> void  (with parts)
+##                                                static func node_part(id, spec) -> Node3D   (a part with "node": true: no voxels)
+##   data/surfacing/bodies/<lane>.json            {"kinds": {"<kind>": {row}}}
+## `make` grows one on any thread, from its spec alone: the same spec gives the same body. `site` finds how it lies on a
+## place's ground. PoiBodyStand sets it down in the world.
+
+const DIR := "surfacing/bodies/"
+const LANES: Array[String] = ["y", "sk", "w", "ct", "dg", "db", "cr"]
+const S := PoiCanvas.S
+const FAR := 4                           # a far cell is this many voxels (0.5 m)
+const RELIEF := 17                       # the ground under a body is read at so many points a side
+const RELIEF_PAST_M := 1.0               # ... this far past its half extents
+const DEEP_MIN_M := 1.0                  # foundations go this far under the floor (worldgen: a plot's edge may fall by as much)
+const DEEP_MAX_M := 6.0
+const DID_DAYS := 8                      # what was done here is seen for so many days
+const LAYS: Array[String] = ["level", "open"]
+const MOTIONS: Array[String] = ["still", "wind", "turn", "sway", "bob", "toll", "gate"]
+const WHENS: Array[String] = ["always", "day", "night", "work"]
+
+static var _rows: Dictionary = {}
+static var _lock := Mutex.new()
+
+
+# ------------------------------------------------------------------ the kinds
+
+## Every kind with a body: kind -> its row, with "lane" and "script" filled in.
+static func rows() -> Dictionary:
+	_lock.lock()
+	if _rows.is_empty():
+		var all := {}
+		for lane in LANES:
+			var ks: Dictionary = PoiStyle._json(DIR + lane + ".json").get("kinds", {})
+			for k: String in ks:
+				var r: Dictionary = (ks[k] as Dictionary).duplicate(true)
+				r["lane"] = lane
+				if not r.has("script"):
+					r["script"] = "res://world/pois/bodies/%s/%s.gd" % [lane, k]
+				all[k] = r
+		_rows = all
+	var out := _rows
+	_lock.unlock()
+	return out
+
+
+static func has_body(kind: String) -> bool:
+	return rows().has(kind)
+
+
+static func row(kind: String) -> Dictionary:
+	return rows().get(kind, {})
+
+
+static func half_of(kind: String) -> Vector2:
+	return _v2(row(kind).get("half", [6.0, 6.0]))
+
+
+## Where one stands to use it, from its middle (metres; +Z is its front).
+static func spot_of(kind: String) -> Vector2:
+	return _v2(row(kind).get("spot", [0.0, half_of(kind).y - 1.0]))
+
+
+## How far off it is made out, and how high it stands.
+static func seen_m(kind: String) -> float:
+	return float(row(kind).get("seen", 90.0))
+
+
+## ... and how far off it counts as found (row `found`): nearer than it is seen.
+static func found_m(kind: String) -> float:
+	return float(row(kind).get("found", minf(seen_m(kind) * 0.5, 160.0)))
+
+
+static func tall_m(kind: String) -> float:
+	return float(row(kind).get("height", 6.0))
+
+
+static func _v2(a: Variant) -> Vector2:
+	return Vector2(float(a[0]), float(a[1])) if a is Array and (a as Array).size() == 2 else Vector2(6, 6)
+
+
+## Main thread, once, before a worker asks: the scripts are loaded and the rows read.
+static func warm() -> void:
+	for k: String in rows():
+		load(String(row(k)["script"]))
+
+
+## Which of the row's `bands` (hours of a day, [[6, 7], [18, 19]]) it is, -1 none: what is there only then asks spec.band.
+static func band_at(kind: String, hour: float) -> int:
+	var bs: Array = row(kind).get("bands", [])
+	for i in bs.size():
+		var a := float(bs[i][0])
+		var b := float(bs[i][1])
+		if (hour >= a and hour < b) if a <= b else (hour >= a or hour < b):
+			return i
+	return -1
+
+
+## The ground a body holds in the world, as the design's sites tell theirs: {keep_rects: [Rect2] (along the axes, all of it), keep_clear:
+## [Vector3 (x, z, radius)]: along a turned body, its spot, and the points of its way}. Nothing grows and nothing else is set down there.
+static func keep_of(kind: String, lie: Dictionary, at: Vector2, way := PackedVector2Array()) -> Dictionary:
+	var half := half_of(kind)
+	var mid: Vector2 = lie["mid"]
+	var yaw := float(lie["yaw"])
+	var ax := absf(cos(yaw)) * half.x + absf(sin(yaw)) * half.y
+	var az := absf(sin(yaw)) * half.x + absf(cos(yaw)) * half.y
+	var clear: Array[Vector3] = []
+	var r := minf(half.x, half.y)
+	var n := maxi(int(ceil(maxf(half.x, half.y) / maxf(r, 0.5))), 1)
+	for i in n:
+		var u := (float(i) + 0.5) / float(n) * 2.0 - 1.0
+		var q := mid + turn(Vector2(u * (half.x - r), 0.0) if half.x > half.y else Vector2(0.0, u * (half.y - r)), yaw)
+		clear.append(Vector3(q.x, q.y, r + 1.0))
+	clear.append(Vector3(at.x, at.y, 2.5))
+	for w in way:
+		clear.append(Vector3(w.x, w.y, 2.0))
+	return {"keep_rects": [Rect2(mid - Vector2(ax, az), Vector2(ax, az) * 2.0)], "keep_clear": clear}
+
+
+# ------------------------------------------------------------------ how it lies on the ground
+
+## How a body lies when its visitor's spot is `at` (x, z) on ground `t` (WildPlaces.Terrain): the sixteen ways it can face are
+## tried, and the best is the one with the evenest ground under it, off roads, water and houses, its front to the road.
+## {mid: Vector2, yaw, y (its floor), fall (highest less lowest ground under it), clear: is nothing in its way}.
+## A row that worldgen laid (`planned`) is taken as it is.
+static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictionary:
+	var at3: Vector3 = r["pos"]
+	var at := Vector2(at3.x, at3.z)
+	var half := half_of(kind)
+	var gr := planned(r)
+	if not gr.is_empty():
+		return {"mid": gr["pos"], "yaw": float(gr["yaw"]), "y": float(gr["y"]), "fall": 0.0, "clear": true}
+	var spot := spot_of(kind)
+	var open := String(row(kind).get("lay", "level")) == "open"
+	var best := {}
+	var best_s := INF
+	for k in 16:
+		var yaw := TAU * float(k) / 16.0
+		var mid := at - turn(spot, yaw)
+		var lo := INF
+		var hi := -INF
+		var s := 0.0
+		var clear := true
+		var hs := PackedFloat32Array()
+		for j in 5:
+			for i in 5:
+				var q := mid + turn(Vector2((float(i) * 0.5 - 1.0) * half.x, (float(j) * 0.5 - 1.0) * half.y), yaw)
+				var h := t.height(q.x, q.y)
+				lo = minf(lo, h)
+				hi = maxf(hi, h)
+				hs.append(h)
+				if t.road_edge(q.x, q.y) < 0.5 or t.river_edge(q.x, q.y) < 1.0 or not t.building_clear(q.x, q.y):
+					s += 40.0
+					clear = false
+		s += (hi - lo) * (1.0 if open else 4.0)
+		s -= clampf(t.road_edge(mid.x, mid.y) - t.road_edge(at.x, at.y), -6.0, 6.0) * 0.15      # its back is to the wild
+		if s < best_s - 0.0001:
+			best_s = s
+			best = {"mid": mid, "yaw": yaw, "y": t.height(mid.x, mid.y) if open else floor_of(hs), "fall": hi - lo, "clear": clear}
+	return best
+
+
+## A level body's floor over 5 x 5 heights of its ground, row by row: over the highest in its middle half, where its walls are, and not
+## under what most of the rest is. A corner may be a hump of grass; nobody is given a terrace to climb.
+static func floor_of(hs: PackedFloat32Array) -> float:
+	var top := -INF
+	for j in range(1, 4):
+		for i in range(1, 4):
+			top = maxf(top, hs[j * 5 + i])
+	var all := hs.duplicate()
+	all.sort()
+	return maxf(top, all[15])
+
+
+## The ground worldgen laid for a place while it designed the country (PLACES_GROUND.md: `ground` of a row of RegionDesign.places), or {}.
+static func planned(r: Dictionary) -> Dictionary:
+	var g: Variant = r.get("ground")
+	return g as Dictionary if g is Dictionary and (g as Dictionary).has_all(["pos", "y", "yaw"]) else {}
+
+
+## What a planned ground tells the body: its word, the water over its floor, the hill behind, its way (local points), and in `extras`
+## what a bridge, a channel or a shore gives (span_half, lane_half, drop_m, deck_y, edge_z).
+static func told(g: Dictionary) -> Dictionary:
+	if g.is_empty():
+		return {}
+	var out := {"ground": String(g.get("ground", "level")), "back_m": float(g.get("back_m", 0.0)), "extras": {}}
+	if g.get("water_y") is float and is_finite(float(g["water_y"])) and g.has("water_at"):
+		out["water"] = float(g.get("water_y", NAN)) - float(g["y"])
+	for k: String in ["span_half", "lane_half", "drop_m", "deck_y", "edge_z"]:
+		if g.has(k):
+			out["extras"][k] = float(g[k]) - (float(g["y"]) if k == "deck_y" else 0.0)
+	var way := PackedVector2Array()
+	for q: Vector2 in (g["way"] if g.get("way") is PackedVector2Array else PackedVector2Array()):
+		way.append(turn(q - (g["pos"] as Vector2), -float(g["yaw"])))
+	out["way"] = way
+	return out
+
+
+## (x, z) turned as a node with this yaw turns it.
+static func turn(p: Vector2, yaw: float) -> Vector2:
+	var v := Vector3(p.x, 0.0, p.y).rotated(Vector3.UP, yaw)
+	return Vector2(v.x, v.z)
+
+
+## The heights under a body, less its floor `y`, RELIEF x RELIEF over its half extents and RELIEF_PAST_M; `height(x, z)`.
+static func relief(kind: String, mid: Vector2, yaw: float, y: float, height: Callable) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(RELIEF * RELIEF)
+	var h := half_of(kind) + Vector2.ONE * RELIEF_PAST_M
+	for j in RELIEF:
+		for i in RELIEF:
+			var q := mid + turn(Vector2((float(i) / float(RELIEF - 1) * 2.0 - 1.0) * h.x, (float(j) / float(RELIEF - 1) * 2.0 - 1.0) * h.y), yaw)
+			out[j * RELIEF + i] = float(height.call(q.x, q.y)) - y
+	return out
+
+
+## The ground's height over the floor at (x, z) of the body, from its relief (0 without one).
+static func land_at(spec: Dictionary, x: float, z: float) -> float:
+	var g: PackedFloat32Array = spec.get("relief", PackedFloat32Array())
+	if g.size() != RELIEF * RELIEF:
+		return 0.0
+	var h := half_of(String(spec["kind"])) + Vector2.ONE * RELIEF_PAST_M
+	var u := clampf((x / h.x + 1.0) * 0.5 * float(RELIEF - 1), 0.0, float(RELIEF - 1) - 0.001)
+	var v := clampf((z / h.y + 1.0) * 0.5 * float(RELIEF - 1), 0.0, float(RELIEF - 1) - 0.001)
+	var i := int(u)
+	var j := int(v)
+	var a := lerpf(g[j * RELIEF + i], g[j * RELIEF + i + 1], u - i)
+	var b := lerpf(g[(j + 1) * RELIEF + i], g[(j + 1) * RELIEF + i + 1], u - i)
+	return lerpf(a, b, v - j)
+
+
+# ------------------------------------------------------------------ growing one
+
+## What a draw may read. Whoever makes a spec by hand (studio, tests) starts here:
+##   kind, seed, biome, culture, state (intact | occupied | abandoned | ruined), wear (0 new .. 1 old)
+##   marks    {tended, laid, looted, cleared: bool; did: {choice of the card: days ago}}
+##   facts    {war, famine: bool; prosperity: 0..; years: since what happened here, -1 none}
+##   band     which of the row's `bands` of hours it is, -1 none; extras: what the ground says of a bridge (span_half, lane_half, drop_m)
+##   ground, water (the water's height over the floor, NAN none), back_m, way (local points to the road)
+##   relief   the ground (land_at)
+static func spec_of(kind: String, seed_v: int, biome := "temperate_meadow", culture := "hearthfolk", more := {}) -> Dictionary:
+	var out := {"kind": kind, "seed": seed_v, "biome": biome, "culture": culture, "state": "intact", "gore": "low", "era": "", "cause": "",
+		"wear": VoxelVolume.hash3(seed_v, 71, 5), "marks": {"did": {}}, "facts": {"war": false, "famine": false, "prosperity": 1.0, "years": -1},
+		"ground": String(row(kind).get("ground", "level")), "water": NAN, "back_m": 0.0, "way": PackedVector2Array(), "band": -1, "extras": {}, "relief": PackedFloat32Array()}
+	out.merge(more, true)
+	if not (out["marks"] as Dictionary).has("did"):
+		out["marks"]["did"] = {}
+	return out
+
+
+## A part with "node": true is made by its own script's function of this name; this one is what a kind without any answers.
+static func node_part(_id: String, _spec: Dictionary) -> Node3D:
+	return null
+
+
+## Was `choice` of its card taken here in the last DID_DAYS days?
+static func did(spec: Dictionary, choice: String) -> bool:
+	return ((spec["marks"] as Dictionary)["did"] as Dictionary).has(choice)
+
+
+## A part as the stand reads it, whatever words a script gave: `name` for id, `drive` for motion, `half` (x, z) with `height` over and
+## `footing` under its pivot, `swing_deg` for amp.
+static func part_of(p0: Dictionary) -> Dictionary:
+	var p := p0.duplicate()
+	if not p.has("id"):
+		p["id"] = String(p.get("name", "part"))
+	if not p.has("motion") and p.has("drive"):
+		p["motion"] = String(p["drive"])
+	if p.has("swing_deg"):
+		p["amp"] = deg_to_rad(float(p["swing_deg"]))
+	if p.get("half") is Vector3:
+		var h: Vector3 = p["half"]
+		p["half"] = Vector2(h.x, h.z)
+		p["height"] = h.y
+		p["footing"] = h.y
+	return p
+
+
+static func marked(spec: Dictionary, mark: String) -> bool:
+	return bool((spec["marks"] as Dictionary).get(mark, false))
+
+
+## Steps from the floor at `from` down (or up) to the ground at `to` (x, z, metres), `wide` metres: a man and a horse walk them.
+static func steps(c: PoiCanvas, spec: Dictionary, from: Vector2, to: Vector2, wide := 1.5, role := "stone") -> void:
+	var fall := -land_at(spec, to.x, to.y)
+	if fall < 0.2:
+		return
+	var n := maxi(int(ceil(from.distance_to(to) / S)), 1)              # one voxel a step: a riser of two holds him
+	var dir := (to - from).normalized()
+	var side := Vector2(-dir.y, dir.x)
+	for s in n + 1:
+		var q := from.lerp(to, float(s) / float(n))
+		var top := c.gy - 1 - int(roundf(fall * float(s) / float(n) * PoiCanvas.INV))
+		for e in range(-int(wide * 4.0), int(wide * 4.0) + 1):
+			var p := q + side * float(e) * S
+			c.fill(role, c.vi(p.x), maxi(top - 5, 1), c.vk(p.y), c.vi(p.x) + 1, top, c.vk(p.y) + 1)
+
+
+## Grows one. Any thread. {kind, canvas facts; "mesh", "far", "faces" (collision), "parts": [{..., "mesh", "far"}], "lights", "flames",
+## "hooks", "tall", "ms", "floaters", "sdigest", "vdigest"}; `visuals` false makes no mesh.
+static func make(spec: Dictionary, visuals := true) -> Dictionary:
+	var t0 := Time.get_ticks_usec()
+	var kind := String(spec["kind"])
+	var r := row(kind)
+	var scr: GDScript = load(String(r["script"]))
+	var style := PoiStyle.make(String(spec["culture"]), String(spec["biome"]))
+	style["road_lane_m"] = float(r.get("road_lane_m", 3.2))
+	var open := String(r.get("lay", "level")) == "open"
+	var g: PackedFloat32Array = spec["relief"]
+	var lo := 0.0
+	var hi := 0.0
+	for v in g:
+		lo = minf(lo, v)
+		hi = maxf(hi, v)
+	var deep := clampf(maxf(DEEP_MIN_M, float(r.get("deep", 0.0))) - lo, DEEP_MIN_M, DEEP_MAX_M + float(r.get("deep", 0.0)))
+	var c := PoiCanvas.new(style, half_of(kind), float(r.get("height", 6.0)) + (hi if open else 0.0), deep, int(spec["seed"]), String(spec["state"]), String(spec["gore"]))
+	var land := PackedInt32Array()
+	if not g.is_empty():
+		land.resize(c.sx * c.sz)
+		for k in c.sz:
+			for i in c.sx:
+				land[i + k * c.sx] = clampi(c.gy + int(roundf(land_at(spec, float(i - c.cx) * S, float(k - c.cz) * S) * PoiCanvas.INV)), 2, c.sy - 4)
+		if open:
+			c.stand = land.duplicate()
+	scr.call(&"draw", c, spec)
+	var passes: Array = r.get("passes", ["state", "land"])
+	if "state" in passes:
+		PoiSetpieceGrammar._state_pass(c, spec)
+	if "land" in passes:
+		PoiSetpieceGrammar._biome_pass(c, spec)
+	_found(c, land, open)
+	c.clear_border()
+	c.sweep_floaters(land)
+	var out := _shape(c, visuals, Vector3(-c.cx, -c.gy, -c.cz))
+	out.merge({"kind": kind, "state": String(spec["state"]), "lights": c.lights, "flames": c.flames, "hooks": c.hooks, "floaters": c.removed_floaters, "counts": c.counts,
+		"sdigest": c.structure_digest(), "vdigest": c.voxel_digest(), "tall": float(c.sy - c.gy) * S, "size": Vector3(c.sx, c.sy, c.sz) * S, "parts": []})
+	if scr.has_method(&"parts"):
+		for p0: Dictionary in scr.call(&"parts", spec):
+			var p := part_of(p0)
+			if bool(p.get("node", false)):                         # water, light, air: its script makes a node of it when it is set down
+				p.merge({"mesh": null, "far": null, "faces": PackedVector3Array(), "spec": spec, "script": scr})
+				(out["parts"] as Array).append(p)
+				continue
+			var pc := PoiCanvas.new(style, p["half"], float(p.get("height", 1.0)), float(p.get("footing", 1.0)), int(spec["seed"]) ^ (hash(String(p["id"])) & 0xFFFF), String(spec["state"]), String(spec["gore"]))
+			scr.call(&"draw_part", String(p["id"]), pc, spec)
+			pc.clear_border()
+			var made := _shape(pc, visuals, Vector3(-pc.cx, -pc.gy, -pc.cz), bool(p.get("solid", false)))
+			made.merge(p)
+			(out["parts"] as Array).append(made)
+	if bool(spec.get("keep_canvas", false)):                      # the tests look into it
+		out["canvas"] = c
+		out["land"] = land
+	out["ms"] = float(Time.get_ticks_usec() - t0) / 1000.0
+	return out
+
+
+## What stands on the ground goes down into it: under a level floor to below the lowest ground, on open land into the land itself.
+static func _found(c: PoiCanvas, land: PackedInt32Array, open: bool) -> void:
+	if land.is_empty():
+		c.footing()
+		return
+	for k in range(PoiCanvas.BORDER, c.sz - PoiCanvas.BORDER):
+		for i in range(PoiCanvas.BORDER, c.sx - PoiCanvas.BORDER):
+			var l := land[i + k * c.sx]
+			var y := l if open else c.gy
+			if c.vol.get_voxel(i, y, k) == 0:
+				y -= 1                                      # a floor laid flush with the ground
+			var v := c.vol.get_voxel(i, y, k)
+			if v == 0:
+				continue
+			while y > 1 and c.vol.get_voxel(i, y - 1, k) != 0:
+				y -= 1
+			var to := maxi(mini(y, l) - 6, 1)
+			if y > to and y >= l - 2:
+				c.vol.fill_column(i, k, to, y - 1, v)
+
+
+static func _shape(c: PoiCanvas, visuals: bool, off: Vector3, solid := true) -> Dictionary:
+	var a := Vector2i.ZERO
+	var b := Vector2i(c.sx, c.sz)
+	var out := {"mesh": null, "far": null, "faces": PackedVector3Array()}
+	if solid:
+		var f: Variant = c.vol.build_collision(a, b, S, off)
+		if f is PackedVector3Array:
+			out["faces"] = f
+	if visuals:
+		out["mesh"] = c.vol.build_mesh_merged(a, b, S, off)
+		out["far"] = _far_mesh(c, off)
+	return out
+
+
+## The same body in half-metre cells, for the country beyond NEAR_M: a cell stands where at least an eighth of it does, in the shade
+## most seen from outside (the outermost found).
+static func _far_mesh(c: PoiCanvas, off: Vector3) -> ArrayMesh:
+	var data := c.vol.get_data()
+	var lay := c.sx * c.sz
+	var nx := (c.sx + FAR - 1) / FAR
+	var ny := (c.sy + FAR - 1) / FAR
+	var nz := (c.sz + FAR - 1) / FAR
+	var v := VoxelVolume.new()
+	v.create(Vector3i(nx, ny, nz))
+	c.pal.apply_to(v)
+	for y in ny:
+		for k in nz:
+			for i in nx:
+				var got := 0
+				var id_v := 0
+				for q in 8:
+					var x := i * FAR + (q & 1) * 2
+					var yy := y * FAR + ((q >> 1) & 1) * 2
+					var z := k * FAR + ((q >> 2) & 1) * 2
+					if x < c.sx and yy < c.sy and z < c.sz:
+						var d := data[yy * lay + z * c.sx + x]
+						if d != 0:
+							got += 1
+							id_v = d
+				if got >= 1:
+					v.set_voxel(i, y, k, id_v)
+	return v.build_mesh_merged(Vector2i.ZERO, Vector2i(nx, nz), S * float(FAR), off / float(FAR))

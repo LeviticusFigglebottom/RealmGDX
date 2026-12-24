@@ -10,7 +10,7 @@ extends RefCounted
 ##                    him in the wild), with placeholder bodies when the valley draws (never headless).
 ##   interact         "[E] Speak with the toll-takers" (the kind's prompt) opens the card: the scene, the facts
 ##                    (money carried, their number, the hour), 3-5 choices with their price and risk in the hint.
-##   a choice         money (the one ledger of it), time (the Chronicle runs on: ValleyDeeds.advance_minutes), wounds,
+##   a choice         money (the one ledger of it), time (the clock runs on: ValleyOrientation.pass_minutes), wounds,
 ##                    goods, standing with the realm that holds the place (FactionLedger via
 ##                    ProgressionWorld.dispatch_deed), a deed in Belorgard's PersonStore (ValleyDeeds.record, told to
 ##                    the watch captain, the innkeeper or the priest, so the law and the town's talk answer), a
@@ -37,11 +37,13 @@ const TELEPORT_M := 20.0
 ## Junctions of two roads closer than this are a crossroads; a player within CROSSROADS_NEAR_M of one is at it.
 const JUNCTION_M := 6.0
 const CROSSROADS_NEAR_M := 25.0
+const LATE_WORDS_S := 30.0            # overdue: only words just gone keep a meeting away
 ## A placed encounter never lands closer to the player than this (it is ahead, not on top of him).
 const MIN_AHEAD_M := 12.0
 ## Spacing of placeholder bodies around the encounter's centre.
 const BODY_SPACING_M := 1.3
 
+var _by_road := {}                   # place id -> [how far its words reach], or [] when they reach no road (place_edges_m)
 var last_outcome: Dictionary = {}
 var last_draw: Dictionary = {}
 
@@ -95,6 +97,7 @@ func on_valley_tick(lv: Node, _dt: float) -> void:
 	now = _sync_live(lv, log, slot, now)             # a load brings its own encounter, or nobody
 	if float(st["last_min"]) < 0.0 or now < float(st["last_min"]):
 		st["last_min"] = now                         # a new journey, or the valley clock went back (a load)
+	WildEvening.seen(st, now)
 	var p := _pacing()
 	var prev: Vector3 = _last_pos.get(slot, Vector3.INF)
 	_last_pos[slot] = pos
@@ -103,6 +106,8 @@ func on_valley_tick(lv: Node, _dt: float) -> void:
 	var in_town := bool(town["in_town"])
 	if in_town and int(town["town_idx"]) > 0:         # an outlying town: the road out of it starts quiet
 		log.hold(slot, WildEncounterDirector.hold_s(WildEncounterDirector.doc(), "town", rate_of(s)))
+	if in_town and int(town["town_idx"]) >= 0 and not overdue(lv):        # and out of every town of the wide country, home's too
+		log.hold(slot, WildEncounterDirector.calm(WildEncounterDirector.doc(), "hold_leave_s", rate_of(s)))
 	var jumped := false
 	if prev.is_finite():
 		var step := Vector2(pos.x - prev.x, pos.z - prev.z).length()
@@ -143,8 +148,63 @@ func on_valley_tick(lv: Node, _dt: float) -> void:
 	if walked < float(_next_check[slot]):
 		return
 	_next_check[slot] = walked + cm
+	var busy := road_busy(lv, rate_of(s))
+	if busy != "":
+		last_draw = {"kind": "", "reason": busy, "from": pos}
+		return
 	check(lv, pos, now)
 	last_draw["from"] = pos                         # where the player stood for this check
+
+
+## Nothing but the road's everyday life has had words for pacing.overdue_s (towns asleep, roads empty): then a town near by is
+## no reason to wait any longer.
+static func overdue(lv: Node) -> bool:
+	return ValleyLife.of(lv).quiet.since_deed() >= float(_pacing().get("overdue_s", INF))
+
+
+## Somebody's words were up a moment ago, or a town or a place by the road is just ahead (the wide country only): nobody is set down now.
+static func road_busy(lv: Node, rate: float) -> String:
+	if not is_country(lv):
+		return ""
+	var q := ValleyLife.of(lv).quiet
+	var d := WildEncounterDirector.doc()
+	var late := overdue(lv)
+	if q.since_words() < (LATE_WORDS_S if late else WildEncounterDirector.calm(d, "hold_words_s", rate)):
+		return "words"
+	if late:
+		return ""
+	return "ahead" if q.near_ahead(WildEncounterDirector.calm(d, "hold_ahead_m", rate)) else ""
+
+
+## Metres until the words of each place by a road can be heard, for the places looked at so far: one more is measured each call.
+func place_edges_m(lv: Node, places: ValleyPlaces, pos: Vector3) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	var measured := false
+	for r: Dictionary in places.plan_list:
+		var id := String(r["id"])
+		var at: Vector3 = r["pos"]
+		if not _by_road.has(id):
+			if measured:
+				continue
+			measured = true
+			var reach := places.reach_of(id)
+			_by_road[id] = [reach] if String(r["poi"]) != "site:farmstead" and float(place_info(lv, at)["dist"]) <= reach else []
+		var far: Array = _by_road[id]
+		if not far.is_empty():
+			out.append(maxf(0.0, Vector2(at.x - pos.x, at.z - pos.z).length() - float(far[0])))
+	return out
+
+
+## Metres to the edge of each town (Belorgard first), 0 inside; the same circles as town_at.
+static func town_edges_m(lv: Node, pos: Vector3) -> PackedFloat32Array:
+	var clear := float(_pacing().get("town_clear_m", 85.0))
+	var xz := Vector2(pos.x, pos.z)
+	var out := PackedFloat32Array([maxf(0.0, xz.length() - clear)])
+	for t: Dictionary in towns(lv):
+		var c: Vector2 = t["pos"]
+		if c.length() >= 1.0:
+			out.append(maxf(0.0, xz.distance_to(c) - float(t["radius_m"])))
+	return out
 
 
 # ------------------------------------------------------------------ drawing and placing
@@ -160,10 +220,13 @@ func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
 	var rate := rate_of(s) * scout_rate(s, slot)   # cloud SK: scouting.encounter_rate_mult
 	var view := {"walked_m": st["walked_m"], "now_min": now, "last_m": st["last_m"], "last_min": st["last_min"],
 		"checks": st["checks"], "memory": st["memory"], "play_s": float(st.get("play_s", 0.0)), "last_play_s": float(st.get("last_play_s", 0.0)),
-		"hold_until_s": float(st.get("hold_until_s", 0.0))}
+		"hold_until_s": float(st.get("hold_until_s", 0.0)), "eager": (INF if overdue(lv) else float(d["pacing"].get("country_eager", 1.0))) if is_country(lv) else 1.0}
 	var place := place_info(lv, pos)
 	_track_direction(slot, place)
-	var du := WildEncounterDirector.due(d, view, rate, seed, slot)
+	var asked := WildEncounterDirector.due(d, view, rate, seed, slot)
+	var own := WildEvening.turn(st, asked, float(asked["p"]),
+		_JourneyKnobs.overrides_of(s), seed, log.barred(slot, _pacing()))      # the world's own meeting, while it is owed
+	var du := own
 	st["checks"] = int(st["checks"]) + 1
 	if not bool(du["due"]):
 		last_draw = {"kind": "", "reason": du["reason"]}
@@ -185,7 +248,8 @@ func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
 	var hooks := collect_hooks(lv, pos)
 	var barred := log.barred(slot, _pacing())
 	var wts := WildEncounterDirector.weights(d, read["facts"], hooks, barred)
-	var kind := WildEncounterDirector.pick(wts, seed, slot, int(view["checks"]))
+	var ordinary := WildEncounterDirector.pick(wts, seed, slot, int(view["checks"]))
+	var kind := String(own["kind"]) if String(own["kind"]) != "" else ordinary
 	last_draw = {"kind": kind, "reason": "drawn" if kind != "" else "nothing_fits", "weights": wts, "facts": read["facts"],
 		"barred": barred, "ground": ground_of(here, at, pos)}
 	if kind == "":
@@ -195,6 +259,9 @@ func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
 		last_draw["reason"] = "nothing_to_cast"
 		return last_draw
 	e["ground"] = last_draw["ground"]
+	WildEvening.placed(st, kind)
+	if kind != ordinary:
+		WildEvening.stands_for(st, ordinary)
 	log.remember(slot, kind, _pacing())
 	st["last_m"] = st["walked_m"]
 	st["last_min"] = now
@@ -309,6 +376,11 @@ func _vars(lv: Node, kind: String, spec: Dictionary, c: Dictionary, read: Dictio
 	var tx: Dictionary = spec.get("texts", {})
 	v["wanted"] = String(tx.get("wanted", "")) if float(facts.get("infamy", 0.0)) > 0.0 else String(tx.get("not_wanted", ""))
 	v["news"] = _news(w, facts, v)
+	var elog := WildEncounterLog.of(s)
+	var told := WildEvening.echo_of(elog.slot(_slot(lv))) if elog != null else ""      # what came of the world's own meeting
+	if told != "" and not WildEvening.is_own(kind):
+		v["news"] = told
+		v["echo"] = told
 	for k: Variant in (hook.get("facts", {}) as Dictionary).keys():
 		if String(k) == "species":                     # an id, not a word: cast_hook has cast it, its name is set above
 			continue
@@ -440,6 +512,7 @@ func _ensure_roads(lv: Node) -> void:
 		return
 	_roads_for = wid
 	_roads.clear()
+	_by_road.clear()
 	_junctions.clear()
 	var tr: Object = null
 	var ad: Variant = lv.get(&"ai_director")
@@ -779,6 +852,10 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 		e["odds"] = p
 	var out := apply_effects(lv, slot, e, choice_id, eff)
 	out["won"] = won
+	if String(eff.get("place", "")) != "":
+		v["place"] = _tell_place(lv, e, String(eff["place"]))
+	if bool(eff.get("news", false)) and String(v.get("echo", "")) != "":
+		WildEvening.set_echo(WildEncounterLog.of(s).slot(slot), "")              # told: once is enough
 	if bool(eff.get("fight", false)) and _spec(String(e["kind"])).has("fighters"):
 		if _start_fight(lv, slot, e, c):
 			out["fight"] = true
@@ -899,11 +976,7 @@ func apply_effects(lv: Node, slot: int, e: Dictionary, choice_id: String, eff: D
 	# Time on the road: the Chronicle runs on.
 	var mins := int(eff.get("minutes", 0))
 	if mins > 0:
-		var dl2: Object = s.get(&"deeds")
-		if lv is Node and (lv as Node).get(&"living_clock") is LivingClock:
-			ValleyOrientation.pass_minutes(lv as Node, mins)            # the sky's minutes with the Chronicle's
-		elif dl2 != null and dl2.has_method(&"advance_minutes"):
-			dl2.call(&"advance_minutes", mins)
+		ValleyOrientation.pass_minutes(lv, mins)          # the sky with the Chronicle (lane N: it moved the Chronicle alone)
 		out["minutes"] = mins
 	return out
 
@@ -948,6 +1021,16 @@ func _law(lv: Node, slot: int, e: Dictionary, kind: String, report_to: String, m
 	return {"ok": bool(rec.get("ok", false)), "kind": kind, "event": int(rec.get("event", 0)), "report_to": report_to}
 
 
+## A real place near, told as a teller of `kind` tells one (ValleyRumours: his map, his journal). The teller's line.
+static func _tell_place(lv: Node, e: Dictionary, kind: String) -> String:
+	var vl := ValleyLife.of(lv)
+	var p: Object = vl.provider("rumours") if vl != null else null
+	var r: Variant = p.call(&"tell", lv, {"kind": kind, "id": "road:%d" % int(e["id"]), "pos": e["pos"], "name": String(_spec(String(e["kind"])).get("who", ""))}) \
+		if p != null and p.has_method(&"tell") else {}
+	var line := String((r as Dictionary).get("line", "")) if r is Dictionary else ""
+	return line if line != "" else String((WildEvening.doc().get("pacing", {}) as Dictionary).get("place_none", ""))
+
+
 ## The card closes on an outcome: the trace, the words, the hook's source told.
 func _finish(lv: Node, slot: int, e: Dictionary, choice_id: String, eff: Dictionary, out: Dictionary) -> void:
 	var v: Dictionary = e["vars"]
@@ -955,6 +1038,8 @@ func _finish(lv: Node, slot: int, e: Dictionary, choice_id: String, eff: Diction
 	var rum := WildEncounterDirector.fill(String(eff.get("rumour", "")), v)
 	out["text"] = text
 	out["rumour"] = rum
+	if WildEvening.is_own(String(e["kind"])):
+		WildEvening.set_echo(WildEncounterLog.of(lv.get(&"session")).slot(slot), WildEncounterDirector.fill(String(eff.get("echo", "")), v))
 	_trace(lv, slot, e, choice_id, String(eff.get("trace", choice_id)), rum, int(out.get("money_delta", 0)), text)
 	if not bool(eff.get("quiet", false)):
 		_toast(lv, text)
@@ -966,6 +1051,8 @@ func _finish(lv: Node, slot: int, e: Dictionary, choice_id: String, eff: Diction
 
 func _trace(lv: Node, slot: int, e: Dictionary, choice_id: String, trace: String, rumour: String, money_delta: int, text: String) -> void:
 	var s: Object = lv.get(&"session")
+	if trace == "passed":
+		WildEvening.left(WildEncounterLog.of(s).slot(slot), e)
 	var tick := _tick(s)
 	var sid := int(s.get(&"active_settlement_id")) if s != null else 0
 	var c: Dictionary = e.get("cast", {})
@@ -1205,6 +1292,11 @@ func _build_bodies(lv: Node, e: Dictionary) -> void:
 			parts.append([String(r["model"]), Vector3(float(o[0]), float(o[1]), float(o[2])) / 16.0, 0.0])
 		var cp := at - fwd * 2.4 + side * 1.9
 		si.prop(parts, StandIns.low_ground(world, cp), face + 1.15, true)
+	for th: Array in row.get("things", []):
+		si.prop(String(th[0]), StandIns.low_ground(world, at + fwd * float(th[1]) + side * float(th[2])), face + float(th[3]), true)
+	if row.has("watcher"):
+		var wt: Array = row["watcher"]
+		si.beast(String(wt[0]), StandIns.low_ground(world, at - fwd * float(wt[4]) + side * 2.0), face, String(wt[3]), int(wt[1]), float(wt[2]))
 	if row.has("kill"):
 		si.beast(String(row["kill"]), StandIns.low_ground(world, at + fwd * 0.9 + side * 1.6), face + 1.6, "dead")
 

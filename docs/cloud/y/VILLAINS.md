@@ -87,12 +87,82 @@ Joined, evidence, grudges, bounties, the levy week and a captive are per slot.
     fight feeds them, `pay` feeds them and eases the grudge, `rob` adds a grudge, `join` joins and `talk` gives
     evidence.
 
+## What the villains hear (2026-12-23)
+
+Code: `game/world/wild/villains/villain_ears.gd` (`VillainEars`, pure, over a `VillainRoll`) and `ValleyVillains._on_deed`,
+`_ears`, `_answer`. Words: section `word` of `data/surfacing/villains.json`. Tests: `test_villain_ears` (unit) and
+`test_villains_hear_journey` (New Journey, seed 13, by keys).
+
+`ValleyVillains` listens to `ValleyDeeds.deed_recorded`. A theft or a fire of the player's sets out for the villains it
+concerns; nobody hears of it at once, and an honest player's slot holds nothing at all.
+
+| How it was seen | Reaches an ear | After about |
+| --- | --- | --- |
+| named: somebody can put a face to it (a robbed keeper always can, unless you were hooded) | always | 4 to 7 hours |
+| a hood: seen, not known | 7 in 10 | 10 to 16 hours |
+| unseen | 7 in 20; each earlier unnamed crime adds 3 in 20, to 9 in 10 | 20 to 30 hours |
+
+A strong villain has more ears and hears sooner. The tyrant always learns of the *loss* (the levy is counted), not of the
+face. The draws are keyed (`STREAM_PPL_RUMOUR`: person, tick, slot).
+
+**Who comes, and what they want.** One person at a time stands behind the wanted post `(12.6, -24.6)`. The player alone is
+told, once, on screen and in the journal; never on the notice board. At most two villains move over one deed.
+
+| Villain | Over | The answers, and what they carry into |
+| --- | --- | --- |
+| Outlaw (a loafer): the market is his to rob | theft | **share** (4 to 12 coppers): grudge down, left alone ten days. **sell** the lifted goods (10 each, by day): evidence, which opens *expose* at the board. **job**: another stall within three days pays 35 and may bring you into the band without the watch hearing; not done, a grudge. **refuse**: a grudge, so his people look for you on the road |
+| Tyrant (a sergeant): the robbed keeper is short with the levy | theft, fire | **pay** the keeper's fine: the keeper thinks better of you. **own up**: a price on your head, the keeper let alone. **blame** the outlaw's band: patrols go up after them, and they learn who sent them (grudge 2). **silent**: the keeper is fined out of their own till, the resistance grows |
+| Cult (a woman in grey): they take in the hunted | theft or fire, only while the watch wants you | **hood**: a disguise, and three days later she asks a favour back (20 coppers, or a grudge). **ask**: evidence. **inform**: exposed, a grudge. **refuse** |
+| Usurper (a gentleman in good boots): a use for somebody the crown wants | fire | **retainer** (40): you stand with the claimant, and a tyrant's resistance grows. **proof**: a letter, evidence. **sell out** (30): exposed, a grudge. **refuse** |
+
+**Later.** From the next day a townsperson brings the answer up in an ordinary talk (once a day, three times at most, for
+six days; the robbed keeper first-hand), and the villain remembers it on their own card at home.
+
+**Bounds.** One messenger; 36 quiet hours between two; word older than five days is dropped; a messenger waits three days
+and then takes silence for an answer (outlaw: half a grudge; tyrant: the keeper pays; cult, over a favour: a grudge).
+Nobody comes while the player is in the lock-up or away from the home town.
+
+## The brief's promises, one by one (2026-12-23)
+
+"By keys" names the test that walks there and presses the card. "Unit" means the rule is proved but no key test meets it.
+
+| Promise | Where a player meets it | State |
+| --- | --- | --- |
+| Real people of the Chronicle, with goals, followers, a lair | wanted post (all kinds) | by keys (`test_villains_journey` VJ1, VJ2) |
+| Bandit chief, robber baron at home | lookout on the south switchback | by keys (VJ3, VJ7) |
+| Cult leader at home | quarry hollow | walkable, same card as the chief; unit only, no key test of a cult seed |
+| Usurper at home | **was only a row on the wanted post**; now a camp on the west road past the bridge `(-150, 38.5)` | by keys (`test_villains_hear_journey` VH9). The camp is people and a banner, no built place |
+| Tyrant felt in the town: levy, fear | patrol on the east road; `TownPressure` | by keys (VJ5) |
+| Tyrant: resistance | contact on the west road | by keys (VJ6) |
+| Tyrant: makes an example of a robbed keeper | the sergeant | by keys (VH6) |
+| Grow if ignored | followers and state on the cards; a rumour at each turn | unit (VR2). The player reads it, and sees no more men at the camp than before: **half** |
+| Bargain | pay at the lookout; the messengers' offers | by keys (VJ3, VH4) |
+| Hold grudges | more ambushes on the road (`encounter_hooks`), cards | weights unit (VR7, VE4); an ambush laid *because* of a grudge has no key test |
+| Exposed | wanted post, with evidence | by keys (VJ4, VH8). The fall that follows takes about three weeks: unit (VR4) |
+| Joined | lookout, hollow, west road, or through the runner | the button and its deed; **half**: a member is left alone on the road and may leave, but is given no work beyond the runner's one job |
+| Ransomed | seize a weak chief, then the wanted post | unit only: needs a band under a quarter of its strength |
+| Overthrown | the resistance's rising | by keys (VJ6). Without session R's desk it does not change the seat in the Chronicle: **half** |
+| Slain | challenge at the lookout | by keys (VJ7), and the Chronicle person dies |
+| Rivals | **was only a name on a card**; now rivals come to blows (about once a month at full strength), a fallen band's stragglers go over to the rival, and with evidence on one you can tell the other where their people will be | by keys (VH9), unit (VE8) |
+| Rise | a claimant who takes the seat in the Chronicle becomes its tyrant | unit (VE8e): needs a succession, so no key test |
+| After a fall, a new one rises | 45 days later | unit (VR5) |
+
+The widest gaps left, in order: a band's life for one who joined it; growth that can be *seen* at the camp; a rising that
+moves the Chronicle's own seat.
+
+**Rivals** (`VillainRoll.rival_of`): the villain whose person is one's rival, else whoever names one as theirs, else outlaw
+and cult, who live in the same holes. Each day a pair comes to blows with chance `0.1 x the weaker one's power`; the larger
+band is likelier to win; the loser gives up 15% of its men and the winner 5%, so quarrels hold bands a little under the
+mean and never end one that is healthy (VE8b: 400 days).
+
 ## Save
 
 `LAIR`, mixed, subsystem `villains`, registered in `ValleySession._register_session_subsystems`. Section 255 holds
 the villains (person ids as `$i64`), vacuum days, spent people and the notices already told. Each slot's section
 holds its grudges, evidence, band membership, bounties, levy day and captive. Both rows are in `docs/SAVES.md`
-section 5. The journey test saves with `save_valley`, loads into a fresh `ValleySession` and compares digests.
+section 5. The slot's section also holds `ear`
+(what is on its way to whom, the messenger waiting, the job or favour owed, the last four answers) once there has been a
+crime; a save without it loads as before. The journey test saves with `save_valley`, loads into a fresh `ValleySession` and compares digests.
 
 ## Knobs read
 
@@ -113,6 +183,10 @@ reason. Candidates for `data/presets` knobs, if the owner wants them: `MAX_ACTIV
 5. The resistance contact: `west_bridge_mill` road at `(-30, 3.5)`, dusk.
 6. The cult hollow: `north_quarry_road` at `(12, -148)`, night. This needs a seed with a cult cast (seed 11 casts a
    cult: there is no tyrant, so the cult takes the third slot).
+
+7. The messenger: behind the wanted post `(12.6, -24.6)`, some hours after lifting from a stall (seed 13: the loafer or
+   the sergeant; seed 11, while wanted: the woman in grey). Does the stand-in clear the tree ring and the post?
+8. The usurper's camp: `west_bridge_mill` at `(-150, 38.5)`, seed 13, afternoon, from the bridge side.
 
 ## REACH "after" rows (section 2)
 
