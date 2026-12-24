@@ -1615,7 +1615,7 @@ func _house_fences() -> void:
 	if one_fence:
 		for run0 in site_runs:
 			if run0.fence == null and run0.state != LIVE and run0.block.ground_live:
-				run0.fence = _box(Vector3(run0.rect.get_center().x, 10.0, run0.rect.get_center().y), Vector3(run0.rect.size.x, FENCE_H, run0.rect.size.y), "SiteFence")
+				run0.fence = _box(Vector3(run0.rect.get_center().x, float(run0.st["y"]), run0.rect.get_center().y), Vector3(run0.rect.size.x, FENCE_H, run0.rect.size.y), "SiteFence")
 		return
 	if not bodies_fn.is_valid() or Engine.get_process_frames() % 4 != 0:
 		return
@@ -1642,13 +1642,13 @@ func _house_fences() -> void:
 			var size := Vector3(run.own[k].size.x, FENCE_H, run.own[k].size.y)
 			run.boxed[k] = true
 			if run.fence == null:
-				run.fence = _box(Vector3(c.x, 10.0, c.y), size, "SiteFence")
+				run.fence = _box(Vector3(c.x, float(run.st["y"]), c.y), size, "SiteFence")
 			else:
 				var cs := CollisionShape3D.new()
 				var bs := BoxShape3D.new()
 				bs.size = size
 				cs.shape = bs
-				cs.position = Vector3(c.x, 10.0, c.y) - run.fence.position
+				cs.position = Vector3(c.x, float(run.st["y"]), c.y) - run.fence.position
 				run.fence.add_child(cs)
 
 

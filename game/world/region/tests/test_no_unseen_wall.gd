@@ -3,7 +3,7 @@ extends SceneTree
 ## solid box lay over the whole of it, 74 x 55 m and unseen). In every settlement of several countries:
 ##   U1 with a builder who never comes, a horse goes along every road into the place, along its streets and through its gates, and
 ##      meets nothing (planted: the one box over a quarter, as it was);
-##   U2 at the fastest horse's gallop, with every job four times as long, she never waits for more than the ground; how long that was;
+##   U2 at the fastest horse's gallop, also with every job four times as long, she never waits for more than the ground; how long that was;
 ##   U3 a house still to come does bar the way, where its silhouette is, once a body is near; and never round one who stands there;
 ##   U4 a house does not come round a body: it waits till he is out (planted: nobody tells the pager of him), and what is built and
 ##      not yet seen is not felt.
@@ -43,14 +43,16 @@ static func _bar(rg: RegionPager, p: Vector2, along: Vector2) -> String:
 	var out := ""
 	for hit: Dictionary in rg.get_world_3d().direct_space_state.intersect_shape(q, 16):
 		var n := String((hit["collider"] as Node).name)
-		if n.begins_with("SiteFence"):
-			return "site"
+		for run0 in rg.site_runs:                          # (by the body, not its name: the second of a name is given another)
+			if run0.fence == hit["collider"]:
+				return "site"
 		if n.begins_with("SiteCollision_"):
 			for run in rg.site_runs:
 				if n == "SiteCollision_%s" % String(run.st["id"]) and run.state != RegionPager.LIVE:
 					return "site"
-		elif n.begins_with("Fence"):
-			out = "ground"
+		for b in rg._near_blocks:
+			if b.fence == hit["collider"]:
+				out = "ground"
 	return out
 
 
@@ -163,20 +165,22 @@ func _country(sd: int, first: bool, ridden: int) -> void:
 		_ok(planted == 1, "U1 planted, one box over the whole quarter: the street is barred")
 		await _houses(rg, at)
 	rg.site_jobs = RegionPager.SITE_JOBS
-	await _gallop(rg, at, sd, ridden)
+	await _gallop(rg, at, sd, ridden, 1.0)
+	await _gallop(rg, at, sd, ridden, 4.0)
 	at[0] = Vector3(1.0e6, 5, 0)
 	vw.queue_free()
 	await process_frame
 
 
-func _gallop(rg: RegionPager, at: Array, sd: int, ridden: int) -> void:
+func _gallop(rg: RegionPager, at: Array, sd: int, ridden: int, slow: float) -> void:
 	var longest := 0
 	var longest_at := ""
 	var met := 0
 	var where := ""
 	var waits := 0
 	var rode := 0.0
-	rg.slow_x = 4.0
+	var whole := PackedFloat32Array()                      # how far before her each site turned whole
+	rg.slow_x = slow
 	for rec: Dictionary in rg.design.settlement_recs.slice(0, ridden):
 		var way: Array = _ways(rg.design, rec)[0]
 		var pts: PackedVector2Array = way[1]
@@ -191,6 +195,7 @@ func _gallop(rg: RegionPager, at: Array, sd: int, ridden: int) -> void:
 		await _wait(func() -> bool: return rg.ground_live(s.x, s.y), 120000)
 		var last := Time.get_ticks_usec()
 		var since := -1
+		var owed: Array[RegionPager.SiteRun] = rg.site_runs.filter(func(r: RegionPager.SiteRun) -> bool: return r.state != RegionPager.LIVE)
 		while k < L:
 			await physics_frame
 			var now := Time.get_ticks_usec()
@@ -217,10 +222,16 @@ func _gallop(rg: RegionPager, at: Array, sd: int, ridden: int) -> void:
 			rode += on
 			var p: Vector2 = SettlementPlanner.poly_at(pts, k)[0]
 			at[0] = Vector3(p.x, rg.ground_y(p.x, p.y), p.y)
+			for i in range(owed.size() - 1, -1, -1):
+				if owed[i].state == RegionPager.LIVE:
+					whole.append(RegionGrid.rect_distance(owed[i].rect, p.x, p.y))
+					owed.remove_at(i)
 	rg.slow_x = 1.0
-	print("     seed %d, jobs four times as long: %.0f m at %.1f m/s; ground came late %d times, the longest wait %.1f s %s" % [sd, rode, GALLOP, waits, longest / 1.0e6, longest_at])
-	_ok(rode > 300.0 and met == 0, "U2 seed %d: she met a wall that is not there %d times %s" % [sd, met, where])
-	_ok(longest < 60000000, "U2 seed %d: the ground came every time" % sd)
+	whole.sort()
+	print("     seed %d, jobs %.0f times as long: %.0f m at %.1f m/s; ground came late %d times, the longest wait %.1f s %s; %d sites turned whole, %d of them nearer than %.0f m, the nearest %s" % [sd, slow, rode, GALLOP, waits, longest / 1.0e6,
+		longest_at, whole.size(), Array(whole).filter(func(m: float) -> bool: return m < RegionPager.HOUSES_WHOLE_M).size(), RegionPager.HOUSES_WHOLE_M, "%.0f m" % whole[0] if not whole.is_empty() else "none"])
+	_ok(rode > 300.0 and met == 0, "U2 seed %d, x%.0f: she met a wall that is not there %d times %s" % [sd, slow, met, where])
+	_ok(longest < 60000000, "U2 seed %d, x%.0f: the ground came every time" % [sd, slow])
 
 
 ## U3 and U4 at the first house of the country that stands by itself.
@@ -244,7 +255,7 @@ func _houses(rg: RegionPager, at: Array) -> void:
 		var ray := PhysicsRayQueryParameters3D.create(Vector3(c.x, rg.ground_y(c.x, c.y) + 60.0, c.y), Vector3(c.x, rg.ground_y(c.x, c.y) + 40.0, c.y), 1)
 		ray.hit_from_inside = true
 		var hit := rg.get_world_3d().direct_space_state.intersect_ray(ray)
-		return not hit.is_empty() and String((hit["collider"] as Node).name).begins_with("SiteFence")
+		return not hit.is_empty() and hit["collider"] == run.fence
 	stand.call(c)                                             # within it, before it is barred
 	await _wait(func() -> bool: return run.block.ground_live, 120000)
 	for _f in 12:
