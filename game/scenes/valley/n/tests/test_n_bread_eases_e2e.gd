@@ -5,12 +5,12 @@ extends "res://scenes/valley/n/tests/test_n_week_e2e.gd"
 ##   BE02 DEAR     after it grain costs at least DEAR times what it did
 ##   BE03 SAID     while it is still dear and falls, the keeper says so on the stall's own card
 ##   BE04 TRUE     he never says it on a day when grain costs more than it did when he was last asked
-##   BE05 DOWN     before DAYS days are out grain costs no more than twice what it did, and the talk of it is over
+##   BE05 DOWN     before WATCH_DAYS days are out grain costs no more than twice what it did, and the talk of it is over
 ##   BE06 PLANTED  the rule turned round (a price that rises taken for one that falls) is caught by BE04's own count
 ##   WK06 ERRORS   0 script errors
 ## Run: godot --headless --fixed-fps 60 --path game --script res://scenes/valley/n/tests/test_n_bread_eases_e2e.gd
 
-const DAYS := 60
+const WATCH_DAYS := 60
 const DEAR := 2.0
 
 
@@ -57,7 +57,7 @@ func _run() -> void:
 	_ok("BE01", "before the fire nobody speaks of bread coming down", not before.is_empty() and not bool(before["easing"]), "ratio %.2f, trend %.2f" % [float(before.get("ratio", 0.0)), float(before.get("trend", 0.0))])
 	var burnt := v.session.deeds.burn_granary(v.local_slot, ValleyDeeds.GRANARY_POS + Vector3(-4.0, 0.0, 1.0), [], Callable(), true)
 	var rows: Array = []
-	for d in DAYS / 2:
+	for d in WATCH_DAYS / 2:
 		ValleyOrientation.pass_minutes(v, 2880)
 		await _frames(4)
 		for _i in 4:                       # who came to the door meanwhile is no part of this
@@ -74,7 +74,7 @@ func _run() -> void:
 	_ok("BE03", "the keeper says that it comes down while it does", said >= 2, "on %d of %d days asked" % [said, rows.size()])
 	var false_words := lies(rows, func(r: Dictionary) -> bool: return bool(r["easing"]))
 	_ok("BE04", "and never when it went up", said > 0 and false_words == 0, "%d" % false_words)
-	_ok("BE05", "it comes down again, and then he speaks of it no more", float(rows[-1]["ratio"]) <= maxf(1.5, float(before["ratio"]) * 2.0) and not bool(rows[-1]["easing"]), "%.2f on day %d" % [rows[-1]["ratio"], DAYS])
+	_ok("BE05", "it comes down again, and then he speaks of it no more", float(rows[-1]["ratio"]) <= maxf(1.5, float(before["ratio"]) * 2.0) and not bool(rows[-1]["easing"]), "%.2f on day %d" % [rows[-1]["ratio"], WATCH_DAYS])
 	_ok("BE06", "planted: the rule turned round is caught", lies([before] + rows, func(r: Dictionary) -> bool: return float(r["ratio"]) >= 1.5 and float(r["trend"]) >= 0.04) > 0)
 	_ok("WK06", "0 script errors", trap.count == 0, "\n".join(trap.lines))
 	print("test_n_bread_eases_e2e: %d passed, %d failed" % [_passed, _failed])
