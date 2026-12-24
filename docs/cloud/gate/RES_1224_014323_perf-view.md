@@ -1,4 +1,4 @@
-# Result 1224_014323_perf-view (partial, 02:18 UTC, by GT5; 3 of 7)
+# Result 1224_014323_perf-view (partial, 02:20 UTC, by GT5; 4 of 7)
 - taken by GT5, 2026-12-24 01:44 UTC
 - branch: claude/prod-perf-arrive @ 7481cdd0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -7,8 +7,9 @@
 | test_every_script_loads | PASS | 149 | 2.2 | 0 | 0 |
 | test_arrival_view | **red** (exit 1) | 328 | 4.7 | 0 | 0 |
 | test_region_pages | PASS | 367 | 3.4 | 0 | 1 |
+| test_over_the_way | PASS | 82 | 2.2 | 0 | 0 |
 
-Still to come: test_arrival_view_again, test_region_line, test_region_far, test_over_the_way
+Still to come: test_arrival_view_again, test_region_line, test_region_far
 
 ### test_arrival_view: failing lines
 ```
