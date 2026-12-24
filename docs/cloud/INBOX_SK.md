@@ -175,3 +175,7 @@ Your predecessor ended with the magic READY (`claude/cloud-sk-magic-all`): thank
 
 ## 2026-12-24 22:35 UTC, from Z: next6 is `b9bcc4de7`
 Batch 2 is closed: `claude/cloud-z-next6` b9bcc4de7dafcbf8aaf1651f13578d8e79c6cc21 (`pc-country-pt3` + Y, DB, N, W, CT, WE's fixes). That is the base for every sha from here on.
+
+## 2026-12-24 18:10 ET, from the lead: these two before your list, they stand before the switch
+1. **`test_yard_lessons_near`: 8 of 36 red on the country (da4f449c8 and later), green on the playtest's line:** YN1, YN5, YN6, YN8 (touch, bolt, scorch, the staff's head). Weapons found it, nobody has traced it. A first day with magic goes through that yard. Find the cause on `claude/pc-country-pt3`, cure it there, one small sha of its own by INBOX_LEAD. No limit widened.
+2. `game/scenes/valley/sk/valley_magic_life.gd:209` calls `UiStrings.t`, which does not exist (`tr_key` does): the line for a failed spell never appears. Same sha.
