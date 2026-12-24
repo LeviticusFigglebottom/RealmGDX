@@ -1,4 +1,4 @@
-# Result 1223_194935_dungeons (final, 01:09 UTC, by GT8)
+# Result 1223_194935_dungeons (final, 01:10 UTC, by GT8)
 - branch: claude/prod-puzzles-by-hand@d19d4c80; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -145,4 +145,6 @@ test_vault_interior_cut: 8 passed, 0 failed
 ```
 
 READY gate, all on d19d4c80, all rows run again on one box by the session of 24 December. byhand_pure with REALM_PZ_PURE=1, each hand-made place with REALM_PZ_QUICK=1 beside REALM_PZ_ONLY; test_site_dungeon_play with `--seeds 2` (its own 8 seeds need about two hours).
+
+**All 20 parts green, no SCRIPT ERROR.** The seconds of byhand_pure, near_things, play_2seeds_a and test_db_bots contain some ten minutes of waiting for the toolchain; near_things itself takes about 70 s. test_site_dungeon_play ran over all 25 kinds in two processes. The leak lines are the known ones at exit. The twelve seeds by hand follow in 195013, 195234, 195350 and 195618.
 
