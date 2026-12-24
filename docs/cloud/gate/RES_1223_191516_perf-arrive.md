@@ -1,4 +1,4 @@
-# Result 1223_191516_perf-arrive (partial, 00:54 UTC, by GT5; 11 of 22)
+# Result 1223_191516_perf-arrive (partial, 00:58 UTC, by GT5; 12 of 22)
 - taken by GT5, 2026-12-23 19:17 UTC
 - branch: claude/prod-perf-arrive @ b5327e20; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -15,13 +15,20 @@
 | test_way_floor | PASS | 55 | 2.7 | 0 | 0 |
 | test_over_the_way | PASS | 101 | 2.2 | 0 | 0 |
 | test_region_pages | PASS | 333 | 3.5 | 0 | 1 |
+| test_region_sweep | **red** (exit 1) | 706 | 3.3 | 0 | 0 |
 
-Still to come: test_region_line, test_region_far, test_region_sweep, test_country_holds, test_ways_ridden_set_0, test_ways_ridden_set_1, test_ways_ridden_set_2, test_ways_ridden_set_3, test_ways_ridden_set_4, test_ways_ridden_set_5, test_ways_ridden_set_6
+Still to come: test_region_line, test_region_far, test_country_holds, test_ways_ridden_set_0, test_ways_ridden_set_1, test_ways_ridden_set_2, test_ways_ridden_set_3, test_ways_ridden_set_4, test_ways_ridden_set_5, test_ways_ridden_set_6
 
 ### test_poi_setpieces: failing lines
 ```
   FAIL landforms: grown set pieces on the page ground (seeds 1-2): 53696 columns at 0.5 m, 5 floating, 0 buried ["badlands 1 poi_border_post_-418_60: 5 floating (gap 0.42 m), 0 buried (0.00 m)"]
 RESULT: FAIL
+```
+
+### test_region_sweep: failing lines
+```
+FAIL static memory is back where it began: 1329 MB before, 1919 MB at the peak of the sweep, 1388 MB after; without what is made once +49 MB
+REGION SWEEP: 1 FAILED
 ```
 
 ## Notes
