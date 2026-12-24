@@ -528,3 +528,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 21:04 UTC: GT3 takes of 1224_210319_perf-way3 (e1f19640): test_no_unseen_wall test_arrival_view. Results in RES_1224_210319_perf-way3_gt3.md.
 - 2026-12-24 21:08 UTC: heartbeat (running: 1224_180801_cloud-y-join6_b_gt3 test_town_crisis_matters, 1224_180801_cloud-y-join6_b_gt3 test_town_crisis_unrest, 1224_205607_cloud-y-join8_gt3 data_tools; 50 waiting)
 - 2026-12-24 21:26 UTC: heartbeat (running: 1224_180801_cloud-y-join6_b_gt3 test_town_crisis_matters, 1224_205607_cloud-y-join8_gt3 data_tools, 1224_205625_weapons_gt3 test_z_first_hour; 49 waiting)
+- 2026-12-24 21:28 UTC: GT3 takes of 1224_212733_motion-ride (fc2a37b6): test_horse_gaits test_dismount_hillside test_horse_ride test_horse_river_country. Results in RES_1224_212733_motion-ride_gt3.md.
