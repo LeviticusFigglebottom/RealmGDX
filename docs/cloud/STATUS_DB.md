@@ -19,6 +19,12 @@
 - No rug (the lead's point 2): the ground at a stair is worn to the soil and frays out. Two builds differ in plan, size and wear (point 1: three of each size and depth). Windows, crystals and the blight's cleft give light in their own colour.
 - QA's "1 tools and blades" reads "a crate of tools and blades". "The the great cave troll" is mended here already; QA played an older tree.
 
+**2026-12-24 22:15 UTC, `-bodies` 793ce94d3, still in proof:**
+- **A flaw every tree with the riddles has:** two small dungeons of three dealt the side room's PRICE and the RIDDLE to one and the same chest, and whoever paid (or pried) went round the riddle. Found by the mount test's twin. The price goes to another room now (32 of 32 holds keep theirs, none under a riddle); places already saved ask no price where a riddle holds the chest. `-hands` has it still: it is no blocker there, nobody gets stuck by it.
+- **The troll with his nose to the door** (QA, the lead's order): nobody is set down within two metres of a shut door, and when the hero tries the lock whoever knows of him waits two metres back, facing it (`test_db_by_the_door` 4/4; before: 0.3 m, turned away). `foes_come` 16/16 with it: round a corner they come as before.
+- "The the" and one place with two names: mended on DB's line since 24 Dec, morning; QA played an older tree.
+- Green on this line since 21:10: data gates 106/106, region_entrances 104/104, loads, kinds 52/52, kinds_e2e, delve_e2e 26/26, first_room, history, own, posts, secrets, plan 134/134, archer. `test_site_content` SC1 8 of 2100, as before (PC). After the price's move plan, posts, own, bots, loot and mount run again.
+
 **Next:** READY of `-bodies`; the two lords fought; then the size of holds with the looker (3 to 6 minutes of the 12 meant).
 
 ## EARLIER (20:10 UTC)
