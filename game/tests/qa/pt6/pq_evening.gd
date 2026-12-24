@@ -77,6 +77,18 @@ func try_prompt() -> void:
 	tried[pr] = p.clock_str()
 	await p.key("E")
 	await p.idle(0.9)
+	if (p.j.launcher as RealmLauncher).active_scene_id != "valley":
+		var la: RealmLauncher = p.j.launcher
+		print("[eve] %s: the words were '%s' and the key took him INTO '%s'; he comes out again" % [tried[pr], pr, la.active_scene_id])
+		await p.idle(5.0)
+		keep("indoors")
+		la.leave_interior_veiled({})                        # HARNESS: out at the door
+		var t := Time.get_ticks_msec()
+		while Time.get_ticks_msec() - t < 120000 and not (la.active_world is LivingValley and (la.active_world as LivingValley)._ready_done):
+			await process_frame
+		p.v = la.active_world as LivingValley
+		await p.idle(3.0)
+		return
 	var n := keep(pr.replace("[@interact] ", ""))
 	print("[eve] %s %s: '%s' -> %d new sentences: %s" % [p.clock_str(), p.place(), pr, n, p.card_text().left(260)])
 	await p.close_all()
