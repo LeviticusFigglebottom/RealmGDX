@@ -271,14 +271,19 @@ func _test_pluralization(ui: StringsT, scratch_dir: String) -> void:
 	_check(via_tr_1 == "1 day left" and via_tr_5 == "5 days left", "plural.tr_key_graceful_delegate")
 
 	# Exhaustively verify every plural key in en_ui.json has distinct one/other forms and interpolates cleanly
+	var placeholder := RegEx.create_from_string("\\{(\\w+)\\}")
 	var plural_checked := 0
 	var plural_bad := 0
 	for k: String in ui.all_keys():
 		if not ui.is_plural_key(k):
 			continue
 		plural_checked += 1
-		var s1 := ui.tr_plural(k, 1)
-		var s2 := ui.tr_plural(k, 2)
+		var names := {}                     # what else the line names ({realm}, {name}) is the caller's to give
+		for m: RegExMatch in placeholder.search_all(ui.tr_plural(k, 1) + ui.tr_plural(k, 2)):
+			if m.get_string(1) != "count":
+				names[m.get_string(1)] = "X"
+		var s1 := ui.tr_plural(k, 1, names)
+		var s2 := ui.tr_plural(k, 2, names)
 		if s1 == s2 or s1.find("{") >= 0 or s2.find("{") >= 0:
 			plural_bad += 1
 			printerr("PLURAL CHECK FAIL %s: one='%s' other='%s'" % [k, s1, s2])

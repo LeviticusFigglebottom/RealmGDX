@@ -3356,10 +3356,7 @@
     "tactical.boss.phase.phase_3_desperation_arena": "Desperate",
     "tactical.boss.phase_line": "{phase}, at {place}",
     "tactical.boss.spoil_ready_line": "Yours to claim: {item}",
-    "tactical.boss.stagger_line": {
-      "one": "Staggered: strike now",
-      "other": "Staggered: strike now"
-    },
+    "tactical.boss.stagger_line": "Staggered: strike now",
     "tactical.boss.status.claimable": "Spoil ready",
     "tactical.boss.status.defeated": "Defeated",
     "tactical.boss.status.engaged": "Engaged",

@@ -241,7 +241,9 @@ func _test_walk_path_and_multi_observer() -> void:
 	# Initial observer & actor settle at origin (stationary -> exact (2*Rm+1)^2 = 81 full-res ring).
 	host.update_observers([start_pos])
 	host.set_actor(0, start_pos, Vector3.ZERO)
-	var settled_start := host.step_until_settled(2500, WALK_BUDGET_USEC, 1)
+	# The step counts are only how long it may wait (1 ms each, more on a busy machine: 80 of 81 patches stood after 2500);
+	# what must stand in the end is exact.
+	var settled_start := host.step_until_settled(12000, WALK_BUDGET_USEC, 1)
 	_check(settled_start, "walk.settled_at_start")
 
 	var expected_ring_cols := (2 * int(TEST_RADII["mesh"]) + 1) * (2 * int(TEST_RADII["mesh"]) + 1)
@@ -299,7 +301,7 @@ func _test_walk_path_and_multi_observer() -> void:
 		var gz := floori(cur_pos.z / TerrainStreamHost.VOXEL_SCALE)
 		walk_samples.append([step_i, gx, gz, host.ground_height_voxel(gx, gz), host.biome_at_voxel(gx, gz)])
 
-	var settled_end := host.step_until_settled(2500, WALK_BUDGET_USEC, 1)
+	var settled_end := host.step_until_settled(12000, WALK_BUDGET_USEC, 1)
 	_check(settled_end, "walk.settled_at_end")
 	_check(host.collision_ready_world(cur_pos, 1), "walk.end.collision_ready")
 
@@ -358,7 +360,7 @@ func _test_walk_path_and_multi_observer() -> void:
 	_check(host.get_observer_positions().size() == 2, "multi.update_observers_len_2")
 	_check(host.get_actor_ids() == PackedInt32Array([0, 1]), "multi.actor_ids_0_1")
 
-	var settled_two := host.step_until_settled(3000, WALK_BUDGET_USEC, 1, true)
+	var settled_two := host.step_until_settled(12000, WALK_BUDGET_USEC, 1, true)
 	_check(settled_two, "multi.settled_two_players")
 
 	var st_two := host.get_state()
@@ -395,7 +397,7 @@ func _test_walk_path_and_multi_observer() -> void:
 
 	host.remove_observer(1)
 	host.remove_actor(1)
-	var settled_evict := host.step_until_settled(2500, WALK_BUDGET_USEC, 1, true)
+	var settled_evict := host.step_until_settled(12000, WALK_BUDGET_USEC, 1, true)
 	_check(settled_evict, "multi.settled_after_slot1_departure")
 	var st_after := host.get_state()
 	var after_fullres := int(st_after.get("fullres_columns_shown", 0))
@@ -460,7 +462,7 @@ func _test_teardown_and_auto_exit_tree(orphans_baseline: int) -> void:
 	var p := Vector3(4.0, host.ground_height_m(4.0, 4.0), 4.0)
 	host.update_observers([p])
 	host.set_actor(0, p)
-	_check(host.step_until_settled(1500, 3000, 1), "lifecycle.first_settled")
+	_check(host.step_until_settled(8000, 3000, 1), "lifecycle.first_settled")
 
 	# Re-setup on the same host (must cleanly tear down first stream before creating second).
 	var ok2 := host.setup({
@@ -478,7 +480,7 @@ func _test_teardown_and_auto_exit_tree(orphans_baseline: int) -> void:
 	var p2 := Vector3(12.0, host.ground_height_m(12.0, 12.0), 12.0)
 	host.update_observers([p2])
 	host.set_actor(0, p2)
-	_check(host.step_until_settled(1500, 3000, 1), "lifecycle.second_settled")
+	_check(host.step_until_settled(8000, 3000, 1), "lifecycle.second_settled")
 
 	# Removing from tree triggers _exit_tree() -> teardown() automatically with 0 leaks.
 	root.remove_child(host)
