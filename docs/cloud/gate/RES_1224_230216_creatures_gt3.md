@@ -1,5 +1,7 @@
-# Result 1224_230216_creatures_gt3 (part, 6 to come, 23:22 UTC, by GT3)
+# Result 1224_230216_creatures_gt3 (final, 23:49 UTC, by GT3)
 - branch: claude/prod-creatures-bodies @ 7f5e40d72; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**Superseded by 50009aed (1224_234621_creatures): what has no row here is not run.**
 
 test_place_bodies_stand is two rows, one for each list of Y_BODIES asked (the first body names the row).
 
