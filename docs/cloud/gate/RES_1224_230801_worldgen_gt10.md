@@ -4,6 +4,8 @@
 
 **Taken by GT10, 23:09 UTC: test_every_script_loads, test_dress_countries, test_n_home_e2e, test_n_land_e2e**, the four nobody had named (seen.py: RUN three times; every_script_loads LOOK, a named sha with 43 game files changed).
 
+**test_n_home_e2e, 58 of 59, not this commit's:** SHOP "the price cannot go under the band" stops at 3 while the band's low end is 2 (town's price 8, band 2 to 32). GT7 has the same row red on next6 (1224_180801_cloud-y-join6_b), and next6 c1294f9b is in this branch. For N or Z. Everything about the home itself (table, hearth, bed, what stands where) is green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | 85cb80fd | pass | 171 | 2.5 | 0 |
