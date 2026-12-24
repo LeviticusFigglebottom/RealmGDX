@@ -1,7 +1,7 @@
-# Result 1223_155637_one-playtest3_b (part, 9 to come, 00:41 UTC, by GT3)
+# Result 1223_155637_one-playtest3_b (part, 10 to come, 00:44 UTC, by GT3)
 - branch: claude/pc-playtest3 @ 5ab9c11bf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-8 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: test_ledger_as_player.on_5ab9c11b, test_town_credit.on_5ab9c11b, test_town_life_journey.on_5ab9c11b, test_town_work_time.on_5ab9c11b, test_wild_places_journey.on_5ab9c11b
+8 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_ledger_as_player.on_5ab9c11b, test_town_credit.on_5ab9c11b, test_town_life_journey.on_5ab9c11b, test_town_work_time.on_5ab9c11b, test_wild_places_journey.on_5ab9c11b, test_wild_places_reach.on_5ab9c11b
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -13,6 +13,14 @@
 | test_wild_nests.on_5ab9c11b | PASS | 6 | 0.3 | 1 |
 | test_wild_places_data.on_5ab9c11b | PASS | 38 | 2.1 | 2 |
 | test_wild_places_journey.on_5ab9c11b | PASS | 195 | 3.3 | 1 |
+| test_wild_places_reach.on_5ab9c11b | **red** | 207 | 3.1 | 1 |
+
+test_wild_places_reach.on_5ab9c11b:
+```
+FAIL WR3 the standing stones: the prompt is up where the explorer stood, and the act changes something  [[@interact] Walk among the standing stones | ids [] |  | pins 5 -> 6 | at (136,132) 13 m from the place, d1 15:57, hp 100]
+FAIL WR7 every prompt E answered opened its card (no act without its words)  [["[@interact] Walk among the standing stones ->  (places:wp:standing_stones)"]]
+PASS WR8 no SCRIPT ERROR on the walk  [[]]
+```
 
 
 ## The rows of the session before (23 December)
