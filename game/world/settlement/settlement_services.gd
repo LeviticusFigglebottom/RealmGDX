@@ -162,7 +162,10 @@ static func points_of(design: RegionDesign, kit: Object = null) -> Array:
 		for r: Dictionary in c["residents"]:
 			names[String(r["id"])] = String(r["name"])
 		var gy := float(rec["ground_y"])
-		for st: Dictionary in c["stalls"]:
+		var wares := wares_of(rec, c)
+		for si in (c["stalls"] as Array).size():
+			var st: Dictionary = ((c["stalls"] as Array)[si] as Dictionary).duplicate()
+			st["goods"] = wares[si]
 			var at := Vector3.INF
 			if st.has("piece_index"):
 				var pc: Dictionary = rec["centre_pieces"][int(st["piece_index"])]
@@ -213,6 +216,46 @@ static func nearest(points: Array, pos: Vector3, reach_m: float) -> Dictionary:
 			bd = d
 			best = p
 	return best
+
+
+## What each stall of the cast `c` lays out, in the order of c["stalls"] (settlement_people.json "stall_row"). The cast
+## gives every stall the place's own goods, and a timber town's twenty stalls sold timber twenty times (QA AUDIT_6).
+static func wares_of(rec: Dictionary, c: Dictionary) -> Array:
+	var cf: Dictionary = SettlementPeople._data(SettlementPeople.PEOPLE_REL).get("stall_row", {})
+	var by_work: Dictionary = cf.get("by_work", {})
+	var by_people: Dictionary = cf.get("by_people", {})
+	var rounds: Array = cf.get("rounds", [])
+	var types := {}
+	for b: Dictionary in rec["buildings"]:
+		types[String(b["id"])] = String(b["type"])
+	var work := {}
+	for r: Dictionary in c["residents"]:
+		work[String(r["id"])] = String(types.get(String(r["work"]), ""))
+	var row := (c["stalls"] as Array).filter(func(s: Dictionary) -> bool: return s.has("piece_index")).size()
+	var a_row := row >= int(cf.get("row_from", 4)) and not rounds.is_empty()
+	var out: Array = []
+	var at := 0           # which stall of the row
+	var turn := 0         # which of the rounds comes next
+	for s: Dictionary in c["stalls"]:
+		var goods: Array = s.get("goods", [])
+		if s.has("building"):
+			goods = by_work.get(String(types.get(String(s["building"]), "")), goods)
+		elif a_row:
+			var own: Variant = by_work.get(String(work.get(String(s["seller"]), "")))
+			if at == 0:
+				goods = rec.get("goods", goods)
+			elif own is Array:
+				goods = own
+			else:
+				turn += 1
+				var of_people: Variant = by_people.get(String(rec.get("culture", "")))
+				if of_people is Array and turn % maxi(2, int(cf.get("people_every", 4))) == 0:
+					goods = of_people
+				else:
+					goods = rounds[(turn - 1) % rounds.size()]
+			at += 1
+		out.append(goods.duplicate())
+	return out
 
 
 ## The goods of a stall the valley's economy trades (ValleySurfaces.BASE_PRICES); the settlement's when the stall's

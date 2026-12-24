@@ -7,6 +7,7 @@ extends "res://tests/w_travel/test_w_travel_live.gd"
 ##   FH4  he does not bargain twice a day; the next day his price is as before and the row is open
 ##   FH5  no price struck lets him buy and sell on the spot for a gain
 ##   FH6  planted: a deal kept for the home counter only is caught by FH2's check
+##   FH7  the town's row of stalls lays out several kinds of ware, seen on the cards; FH8 planted: the old row is caught
 ##   godot --headless --path game --script res://tests/w_travel/test_w_far_haggle_live.gd
 
 var v: LivingValley
@@ -138,3 +139,28 @@ func _far() -> void:
 	await _shut()
 	if said == "":
 		print("  (no words on the card)")
+	await _row_of_wares(stalls)
+
+
+## FH7: a town's row of stalls lays out several kinds, each at its own keeper's (QA AUDIT_6: twenty times timber).
+func _row_of_wares(stalls: Array) -> void:
+	var row := stalls.filter(func(pt: Dictionary) -> bool: return (pt["stall"] as Dictionary).has("piece_index"))
+	var kinds := func(cards: Array) -> int:
+		var seen := {}
+		for goods: Array in cards:
+			for g: String in goods:
+				seen[g] = true
+		return seen.size()
+	var cards: Array = []            # what the cards opened by E offer
+	for pt: Dictionary in row.slice(0, 6):
+		var goods: Array = (await _open(pt)).filter(func(x: String) -> bool: return x.begins_with("buy:")).map(func(x: String) -> String: return x.trim_prefix("buy:"))
+		if not goods.is_empty():
+			cards.append(goods)
+		await _shut()
+	var want := 3 if row.size() >= int(SettlementPeople._data(SettlementPeople.PEOPLE_REL)["stall_row"]["row_from"]) else 1
+	_gate("FH7", cards.size() >= mini(want, row.size()) and int(kinds.call(cards)) >= want, "the row lays out %d kinds of ware or more (%d stalls in the row, %d in the town)" % [want, row.size(), stalls.size()], str(cards))
+	# planted: the cast's own goods, as every stall sold them before
+	var raw := row.map(func(pt: Dictionary) -> Array: return SettlementServices.tradable((SettlementServices.cast_of(pt["rec"], SettlementServices.design_of(v).seed_val)["stalls"] as Array).filter(
+		func(s: Dictionary) -> bool: return s["id"] == pt["id"])[0]["goods"], pt["rec"]))
+	print("  planted, the old row: %s" % str(raw))
+	_gate("FH8", want == 1 or int(kinds.call(raw)) < want, "planted: a row where all sell the place's own goods is seen", str(kinds.call(raw)))
