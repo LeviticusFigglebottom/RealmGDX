@@ -5,7 +5,8 @@ extends RefCounted
 ## is what became of them.
 ##   shared: {schema_version, cell {found, found_tick, paved}, siege {since, sid, down, raided, relieved},
 ##            dead {state, by, tick}, mounds {id: {state, by, cp}}, hoard {spells, taken},
-##            old_cellar {made, found, taken, by}}
+##            old_cellar {made, found, taken, by},
+##            places {place id: {s, by, day, x, z (cells), deed, item, cp}} (earth_ways_places.gd; absent while nothing was dug)}
 ##   slot:   {schema_version, seq, spoon, no_pick, gone {tick}, curse {left, day, id}, clue,
 ##            caches [{id, x, y, z (cells), cp, goods, tick, room (1: in a cellar), fish (of the meat, fresh catch)}]}
 

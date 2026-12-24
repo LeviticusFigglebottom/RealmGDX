@@ -318,6 +318,139 @@
     "old": {"near": "fishing_jetty", "offset": [-14.0, 24.0], "coin_cp": [70, 130], "tier": 2},
     "doc": "A room under the ground: a floor `deep_m` down, `columns` of 0.25 m under whole cover, dry. Food (meat_fish) keeps there; in a plain hole it has cache.hole_days. Under a house of his own it is dug in `spells` spells, `floor_cells` deep. `old`: the forgotten one, laid when somebody first comes within lay_m."
   },
+  "places": {
+   "doc": "What the player's own strokes bring up at the `dig` hook of a place's body (game/world/pois/bodies), once for the world. Opened: `cols` columns of 0.25 m within `half_m` of the hook, each `deep_m` deep, or `rock_m` and down on the rock. `grave`: somebody was laid there, so it is refused until he means it, and then it is desecration, with the curse of grave.curse_days. `age`: years in the ground, where the Chronicle has none of its own; it bounds `from`/`to` of a find and is the year on the thing. A find for the place's own people is twice as likely as one for anybody, and no other people's grave has it. Find and coin together stay under `worth_max_cp`, a third of a day's honest work.",
+   "reach_m": 1.6,
+   "half_m": 0.5,
+   "deep_m": 0.75,
+   "rock_m": 0.25,
+   "cols": 3,
+   "worth_max_cp": 55,
+   "words": {
+    "prompt": "Bare ground",
+    "prompt_grave": "Somebody lies under here",
+    "sub": "Under the turf",
+    "honest": "Nothing grows here, and it gives a little under the heel. A spade would go in. What is down there has waited; it will not call out to you.",
+    "grave": "The earth has sunk the length of one lying down. Your spade stops by itself, a hand above the ground.",
+    "grave_begun": "You have said you mean it. The ground is waiting to see.",
+    "grave_mended": "The earth lies flat again. You know where to look, and look elsewhere.",
+    "mean": "Mean it, and take up the spade",
+    "meant": "You mean it, then. Nobody stops you. That is the worst of it.",
+    "close": "Tread it down again",
+    "close_hint": "Nothing has been taken yet. An hour, and it is a bad thought you had.",
+    "closed": "You put the earth back as you found it, or near enough. The place says nothing about it.",
+    "take": "Take what lies there",
+    "mend_hint": "All that came out of it, and an hour with the spade.",
+    "mend_short": "You no longer have all that came out of it.",
+    "no_room": "There is something down there. You have no hand free for it.",
+    "found": "Dug up at {place}. It had lain there some {years} years.",
+    "robbed": "Loose earth, and then nothing. Somebody took it out from the other side, and you have an idea who."
+   },
+   "kinds": {
+    "kurgan": {
+     "grave": true, "age": [600, 1500], "coin_cp": [10, 26],
+     "finds": [
+      {"base": "kit.trinket", "name": "horse-bit with two beasts", "peoples": ["steppe_riders"], "say": "A horse went first, and its bit is still between its teeth: two beasts, each with the other's tail in its mouth. {coin} in thin gold beside it."},
+      {"base": "kit.trinket", "name": "felt saddle pin", "peoples": ["steppe_riders"], "say": "Felt that falls to dust at a breath, and the bone pin that held it. {coin} in thin gold, sewn on by somebody with good eyes."},
+      {"base": "wpn.short.knife", "name": "chieftain's bronze knife", "worn": 0.8, "say": "A knife laid across two thigh bones, and {coin} in rings of wire. The hand that held it has let go."},
+      {"base": "kit.trinket", "name": "amber bead on a wire", "say": "One bead of amber with a fly in it, older than everybody here. {coin} in rings of wire."}
+     ]
+    },
+    "giant_grave": {
+     "grave": true, "age": [900, 2500], "coin_cp": [6, 20],
+     "finds": [
+      {"base": "kit.trinket", "name": "thimble big as a mug", "say": "A thimble the size of a mug, worn through at the tip. Somebody sat and mended shirts for him. {coin} lies inside it."},
+      {"base": "kit.trinket", "name": "giant's ring, worn as a bracelet", "peoples": ["clanfolk", "fjordfolk", "forgefolk"], "say": "A ring. It goes over your hand and up to the elbow. {coin} in old bits of silver, offerings from smaller people."},
+      {"base": "wpn.short.knife", "name": "giant's tooth-pick", "worn": 0.75, "say": "By the bones of the hand lies what was a pin to him and is a knife to you. {coin} in old bits of silver."}
+     ]
+    },
+    "bog_body_site": {
+     "grave": true, "age": [700, 2000], "coin_cp": [4, 14],
+     "finds": [
+      {"base": "kit.trinket", "name": "plaited cord with three knots", "say": "The other end of the cord. Three knots, tied by somebody taking care. {coin} lay in the shut hand, for the crossing."},
+      {"base": "kit.trinket", "name": "wooden god, a hand long", "peoples": ["fenfolk", "hedgefolk", "clanfolk"], "say": "The peat has kept a god of alder wood a hand long, with a face that has heard everything. {coin} was laid at its feet."},
+      {"base": "kit.trinket", "name": "leather cap, black as tea", "say": "A cap, black as tea and as soft as the day it was put on. {coin} is sewn into the band. It did not help."}
+     ]
+    },
+    "plague_pit": {
+     "grave": true, "age": [30, 260], "coin_cp": [6, 18],
+     "finds": [
+      {"base": "kit.trinket", "name": "small bell off a door", "say": "Lime, and under the lime a small bell, the kind they hung on a door that was not to be opened. {coin} in a purse nobody dared to touch."},
+      {"base": "kit.trinket", "name": "ring tied on a ribbon", "say": "A ring on a ribbon, tied twice so that it would be found and given back. {coin} is with it, and no name."},
+      {"base": "kit.trinket", "name": "child's wooden horse", "say": "A wooden horse with three legs. Under it {coin}, wrapped in a leaf. You had hoped for less."}
+     ]
+    },
+    "mausoleum_row": {
+     "grave": true, "age": [60, 600], "coin_cp": [8, 24],
+     "finds": [
+      {"base": "kit.trinket", "name": "seal ring with the arms filed off", "peoples": ["imperial"], "say": "Under the plot that has no house: a seal ring, its arms filed off, and {coin}. Somebody was put out of the family, a little late."},
+      {"base": "kit.trinket", "name": "key to a door that is gone", "say": "A key, laid in the hand of somebody who was told the door would be here. {coin} lies under the tongue."},
+      {"base": "kit.trinket", "name": "locket with a lock of red hair", "say": "A locket, and in it red hair that has not faded. {coin} lies with it. There is no name on this side either."}
+     ]
+    },
+    "battlefield": {
+     "age": [15, 180], "coin_cp": [4, 14],
+     "finds": [
+      {"base": "wpn.short.dagger", "name": "dagger with somebody's teeth marks", "worn": 0.8, "to": 60, "say": "A dagger with teeth marks in the grip: he had held it so while he used both hands. {coin} in a boot that is otherwise empty."},
+      {"base": "kit.trinket", "name": "whistle that called them back", "to": 60, "say": "A sergeant's whistle, stopped with clay. It was blown at the end, and nobody came. {coin} in a glove."},
+      {"base": "wpn.short.dagger", "name": "rust with the shape of a dagger", "worn": 0.95, "from": 61, "say": "Rust in the shape of a dagger, and a buckle that let go of its belt long ago. {coin} lies in a row, as if he had been counting."},
+      {"base": "kit.trinket", "name": "gaming die that lands on two", "from": 61, "say": "A die of bone. You throw it on your palm and it lands on two. It was thrown for this very hole, perhaps. {coin} goes with it."}
+     ]
+    },
+    "hillfort": {
+     "age": [500, 1600], "coin_cp": [6, 18],
+     "finds": [
+      {"base": "kit.trinket", "name": "brooch in the shape of a running boar", "peoples": ["clanfolk", "hearthfolk", "hedgefolk"], "say": "At the foot of the bank, where the ditch was: a brooch, a boar running from something. {coin} in ring money, cut with a knife."},
+      {"base": "wpn.short.sickle", "name": "sickle hidden in a hurry", "worn": 0.85, "say": "A sickle, stood upright in the ditch and the earth thrown over it in a hurry. {coin} in ring money. They meant to come back for the harvest."},
+      {"base": "kit.trinket", "name": "loom weight with a thumb print", "say": "A loom weight, and in the clay a thumb, pressed there while it was soft. Yours fits. {coin} in ring money lies under it."}
+     ]
+    },
+    "ruined_tower": {
+     "age": [80, 500], "coin_cp": [8, 22],
+     "finds": [
+      {"base": "kit.trinket", "name": "gaoler's key ring with no keys", "say": "Down among the fallen courses, a gaoler's ring with no keys on it. Somebody took them and left. {coin} was not worth the time to him."},
+      {"base": "kit.trinket", "name": "chess piece, a tower", "say": "A tower of bone, two fingers high, from a game. It stands better than the other one. {coin} lies in the mortar dust."}
+     ]
+    },
+    "cliff_dwellings": {
+     "age": [200, 900], "coin_cp": [4, 14],
+     "finds": [
+      {"base": "kit.trinket", "name": "jar stopper carved as an owl", "peoples": ["wellfolk"], "say": "The stopper of a water jar, carved as an owl, and still tight in the neck. The jar has gone from round it. {coin} in shell and silver."},
+      {"base": "kit.trinket", "name": "sandal for a small foot", "say": "A sandal of plaited leaf for a small foot. The other one went up the ladder. {coin} in shell and silver lies in the toe."}
+     ]
+    },
+    "sand_swallowed_caravan": {
+     "age": [2, 120], "coin_cp": [10, 24],
+     "finds": [
+      {"base": "kit.trinket", "name": "camel bell stuffed with wool", "say": "A camel bell, stuffed with wool so that it would not ring. It did not help them. {coin} in the hem of something."},
+      {"base": "kit.trinket", "name": "waystone rubbing, folded small", "say": "A rubbing of a waystone, folded small. The number of days on it is wrong. {coin} lies in the fold."}
+     ]
+    },
+    "shipwreck": {
+     "age": [2, 150], "coin_cp": [8, 22],
+     "finds": [
+      {"base": "kit.trinket", "name": "ship's half-hour glass, stopped", "say": "The ship's glass, whole, with the sand still in the upper half. {coin} in the cook's tin beside it."},
+      {"base": "kit.trinket", "name": "sounding lead with a name on it", "say": "A sounding lead with a name cut in it, and under the name the depth it told last. It was right. {coin} in the cook's tin beside it."},
+      {"base": "kit.trinket", "name": "bosun's pipe full of sand", "peoples": ["fjordfolk"], "say": "A bosun's pipe. You blow the sand out of it, and it gives one note, and the gulls go up. {coin} is knotted in a neckerchief."}
+     ]
+    },
+    "frozen_ship": {
+     "age": [60, 260], "coin_cp": [8, 20],
+     "finds": [
+      {"base": "kit.trinket", "name": "drum stick worn to a hand", "say": "The stick of the drum they rowed to, worn to the shape of one hand. {coin} in a mitten beside it. The beat stopped here."},
+      {"base": "kit.trinket", "name": "bone comb with a ship on it", "peoples": ["fjordfolk"], "say": "A bone comb with a ship cut in it, all its oars out. {coin} in a mitten. Somebody walked this far from the oars, to look at the ice."},
+      {"base": "wpn.short.knife", "name": "knife frozen to its sheath", "worn": 0.8, "say": "A knife that will not leave its sheath, however you ask. {coin} in a mitten beside it."}
+     ]
+    },
+    "smugglers_cove": {
+     "age": [1, 60], "coin_cp": [10, 26],
+     "finds": [
+      {"base": "kit.trinket", "name": "customs seal, never broken", "say": "A customs seal, never broken, and never on anything. {coin} in a stocking. They will be cross."},
+      {"base": "kit.trinket", "name": "tally stick with one name cut off", "say": "A tally stick: six shares, and one name cut away with a knife. {coin} lies with it. It is about one share."}
+     ]
+    }
+   }
+  },
   "names": {
     "given": [
       "Osbert",
