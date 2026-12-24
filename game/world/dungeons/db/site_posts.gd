@@ -209,12 +209,19 @@ static func _prices(plan: Dictionary, size: String, G: Dictionary, packs: Dictio
 	var boss := String((mission.get("boss", {}) as Dictionary).get("room", ""))
 	var cands: Array = []                                 # [score, room, level, is a reward room]
 	var rewarded := {}
+	var riddles := {}                                     # rooms with a riddle; true where it holds the room's prize
+	var doc := SitePuzzles.generate(plan) if want > 0 else {}
+	for pz: Dictionary in doc.get("puzzles", []):
+		riddles[String(pz.room)] = SitePuzzles.guard_of(plan, doc, "reward", String(pz.room)) != ""
 	for rw_v: Variant in mission.get("rewards", []) as Array:
 		var rw: Dictionary = rw_v
 		rewarded[String(rw.get("room", ""))] = true
 		if bool(rw.get("boss", false)) or bool(rw.get("secret", false)) or String(rw.get("room", "")) == "":
 			continue
-		cands.append([10.0 + R.f(), String(rw.room), int(rw.get("level", 0)), true])
+		var draw := R.f()
+		if bool(riddles.get(String(rw.room), false)):     # one chest, one keeper: whoever paid went round the riddle (two holds of three)
+			continue
+		cands.append([10.0 + draw, String(rw.room), int(rw.get("level", 0)), true])
 	var used := {boss: true}
 	for L_v: Variant in plan.levels as Array:
 		used[String((L_v as Dictionary).entry)] = true
@@ -226,7 +233,7 @@ static func _prices(plan: Dictionary, size: String, G: Dictionary, packs: Dictio
 		var id := String(id_v)
 		if used.has(id) or rewarded.has(id) or not (String(SiteMission.room(plan, id).role) in ["room", "side", "junction", "set_piece", "hall", "key", "lever"]):
 			continue
-		if _is_stairwell(SiteMission.room(plan, id)):
+		if _is_stairwell(SiteMission.room(plan, id)) or riddles.has(id):
 			last[id] = true
 		cands.append([(-9.0 if last.has(id) else 0.0) + (0.0 if spine.has(id) else 5.0) + (2.0 if SiteMission._degree(G, id) == 1 else 0.0) + R.f(), id, SiteMission._lvl(id), false])
 	cands.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) > float(b[0]) or (float(a[0]) == float(b[0]) and String(a[1]) < String(b[1])))
