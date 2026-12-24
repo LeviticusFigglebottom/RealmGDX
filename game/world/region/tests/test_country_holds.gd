@@ -103,6 +103,37 @@ static func _least(d: Dictionary) -> float:
 	return m
 
 
+static func _at_rest(rg: RegionPager) -> bool:
+	return rg._commit.is_empty() and rg._misc_steps.is_empty() and rg._grow.is_empty() and rg._drop_tasks.is_empty() and rg._to_store.is_empty() \
+		and not rg.site_runs.any(func(r: Variant) -> bool: return r.state == RegionPager.WORKING or r.state == RegionPager.COMMITTING) \
+		and not rg.pages.values().any(func(g: Variant) -> bool: return g.task >= 0)
+
+
+## Megabytes of the packed arrays in a kit's store.
+static func _mb_of(v: Variant) -> int:
+	return _bytes_of(v) / 1048576
+
+
+static func _bytes_of(v: Variant) -> int:
+	if v is Dictionary:
+		return _bytes_of((v as Dictionary).values())
+	if v is Array:
+		var n := 0
+		for x: Variant in v:
+			n += _bytes_of(x)
+		return n
+	match typeof(v):
+		TYPE_PACKED_BYTE_ARRAY: return v.size()
+		TYPE_PACKED_INT32_ARRAY, TYPE_PACKED_FLOAT32_ARRAY: return v.size() * 4
+		TYPE_PACKED_VECTOR2_ARRAY: return v.size() * 8
+		TYPE_PACKED_VECTOR3_ARRAY: return v.size() * 12
+		TYPE_PACKED_COLOR_ARRAY: return v.size() * 16
+	return 0
+
+
+var _high := 0                            # MB, the most static memory in any frame of a visit
+
+
 func _run() -> void:
 	if "cold=1" in OS.get_cmdline_user_args():
 		for f: String in DirAccess.get_files_at(Job.CACHE_DIR):
@@ -118,6 +149,8 @@ func _run() -> void:
 	var home := Vector3(0, 5, 0)
 	var at := [home]
 	rg.focus_fn = func() -> Array[Vector3]: return [at[0]]
+	rg.near_first = not "order=old" in OS.get_cmdline_user_args()          # as the tasks finished, and a look every frame
+	rg.look_always = not rg.near_first
 	rg.keep_ms = 3000
 	var all := {}
 	var largest: RegionPager.SiteRun = rg.site_runs[0]
@@ -224,18 +257,37 @@ func _run() -> void:
 	# C6
 	var held1 := int(r1["held_most"])
 	var mem := []
-	for visit in 2:
+	var visits := 2                        # visits=6: a leak climbs with every one, what is given back late does not
+	for u: String in OS.get_cmdline_user_args():
+		if u.begins_with("visits="):
+			visits = maxi(2, u.get_slice("=", 1).to_int())
+	process_frame.connect(func() -> void: _high = maxi(_high, OS.get_static_memory_usage() / 1048576))
+	var highs := []
+	_high = 0
+	for visit in visits:
 		await _ride(rg, at, town, home)
 		at[0] = home
 		await _wait(rg, func() -> bool: return rg.sites_kit.held() <= near, 120000)
+		# Weighed at rest: a page's field is tens of megabytes, and one more or fewer still on its way out was the whole difference.
+		var calm := [0]
+		await _wait(rg, func() -> bool:
+			calm[0] = int(calm[0]) + 1 if _at_rest(rg) else 0
+			return int(calm[0]) > 180, 120000)
+		print("     weighed at home, visit %d: at rest %s, %d page fields, %d blocks live, %d houses, surfaces %d MB, packed %d MB, static %d MB" % [visit + 1, _at_rest(rg),
+			rg.pages.values().filter(func(g: Variant) -> bool: return g.field != null).size(), int(rg.stats["blocks_live"]), rg.sites_kit.held(), _mb_of(rg.sites_kit._surfs), _mb_of(rg.sites_kit._zipped),
+			OS.get_static_memory_usage() / 1048576])
 		mem.append([rg.sites_kit.held(), OS.get_static_memory_usage() / 1048576])
-		if visit == 1:
+		highs.append(_high)
+		_high = 0
+		if visit == visits - 1:
 			break
 		var r2 := await _ride(rg, at, home, town)
 		held1 = maxi(held1, 0)
 		_ok(int(r2["bad"]) == 0 and int(r2["held_most"]) <= held1 + 4, "C6 the second visit holds %d houses at most, the first %d" % [r2["held_most"], held1])
-	_ok(int(mem[0][0]) <= near and int(mem[1][0]) <= near, "C6 home again, %d and %d houses are held (near home: %d); static memory %d and %d MB" % [mem[0][0], mem[1][0], near, mem[0][1], mem[1][1]])
-	_ok(int(mem[1][1]) <= int(mem[0][1]) + 24, "C6 it does not grow from one visit to the next")
+	var at_rest := mem.map(func(m: Array) -> int: return m[1])
+	_ok(mem.all(func(m: Array) -> bool: return int(m[0]) <= near), "C6 home again, %s houses are held (near home: %d); static memory at rest %s MB, the highest on each way %s MB" % [
+		mem.map(func(m: Array) -> int: return m[0]), near, at_rest, highs])
+	_ok(int(at_rest.max()) <= int(at_rest[0]) + 24, "C6 it does not grow from one visit to the next")
 	# C7: as after a quick load, from far off into the middle of the place.
 	at[0] = home
 	await _wait(rg, func() -> bool: return largest.state != RegionPager.LIVE, 120000)
