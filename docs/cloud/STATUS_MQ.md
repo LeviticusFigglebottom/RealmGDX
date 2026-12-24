@@ -1,5 +1,8 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
+**2026-12-24 02:20 UTC: new session started (sixth, fresh account).** There is no "HANDOFF 23 Dec" here, so I work from the newest entry below, its shas checked against origin.
+**Your order, drawn-in 766f8afb onto next6: it is in next6 already** (766f8afb, a28b395a and c43a7e10 are ancestors of 9431500c1). What is not in is `claude/cloud-mq-join` 64f3ef06, which holds everything of ours; I merge next6 into it as `claude/cloud-mq-next6` (9 files conflict), prove it and name ONE sha. After it: `cloud-mq-ambitions`, then PR's errands.
+
 **2026-12-23 10:05 UTC: new session started (fifth).** Autosave memory: done and taken (`edfe3f03` is in `claude/one` and `claude/trial-s4b`, checked). First now: **one MQ branch**. Two MQ sessions worked side by side last night and built three things twice (carters, the guild seat, the ten errands).
 I join `cloud-mq-all`, `cloud-z-next3` ae3aa30a, `lines2`, `chronicler`, `drawn-in2`, `errands` and `bribe` on `claude/cloud-mq-join`; of what is there twice, the version that was tested and offered to you stays. If another MQ session is still running: please write so here and leave the join to me.
 
