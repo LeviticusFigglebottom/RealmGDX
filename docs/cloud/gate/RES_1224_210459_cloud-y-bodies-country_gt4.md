@@ -20,6 +20,10 @@ The worst of PB13: cliff_dwellings (190 of 190 pairs one plan), gibbet_cage 135,
 
 From the tree below, as GT3 found on da4f449c: 4. mod_lint, expected.json stale.
 
+**test_place_bodies_stand part 2, 54 of 55 (896 s): only BS0 is red.** caravanserai, fairy_ring, gibbet_cage, kurgan, tor and waterfall_grotto are green in every row.
+
+**What parts 1 and 2 did not look at: 18 of their 30 kinds.** Seed 5 lays only four of each fifteen, and the test lends just two places (the barrow's and the crypt's) to the others. Not seen in a country: windmill, fishing_weir, peat_cuttings, troll_bridge, skyshard_isle, sulfur_vent, witch_hut, pirate_gibbets, bog_body_site; charcoal_burners_clearing, obsidian_quarry, spore_shrine, inverted_waterfall, lighthouse, hunting_lodge, leper_colony, plague_pit, cliff_dwellings. More lent places, or more seeds, would reach them.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_place_bodies | - | RED (exit 1) | 575 | 2.8 | 0 | - | 61661e52 |
