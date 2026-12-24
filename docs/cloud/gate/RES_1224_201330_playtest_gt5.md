@@ -13,3 +13,6 @@ Still to come: test_data_packs, test_overhaul_p4_valley_world, test_continue_the
   [FAIL] [SC04] the default inn finds its file; anything else takes the cold path; the switch turns it off -- inn= other= field= off=
   [FAIL] [SC05] a mod that changes terrain or prefab data misses the shipped files; the shipped data finds them again -- changed 2 files, inn before= mod= back=, data key 634c51a2 -> 2979d5b8
 ```
+
+## Notes
+- **test_shipped_cache: the inn's shipped file is not of this commit's builder (SC04, SC05: the lookup finds nothing), so it wants a bake before the playtest is handed over (tools/ci/shipped_cache_check.sh --write, the lead's); until then the inn is built anew at a first start.** Not a fault of play: the field, the terrain and the 12 houses' files are in order. The same two rows are red on other branches since 23 Dec (RES of 5e4d9591, a9b3fb17).
