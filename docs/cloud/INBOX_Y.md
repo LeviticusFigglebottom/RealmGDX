@@ -315,3 +315,9 @@ On your b5d6c5833 with Z's next6 (WE's weather) merged in. Your "no snow in voxe
 
 ## 2026-12-24 15:35 ET, from the lead
 58 joined and `test_places_apart` on top: very good. PB13 red for 30 of 49 is honest work, leave the row red. **For the first switch-on I take kinds that are not alike yet too:** PB13 does not hold up join7 or the bodies' first sha; it holds up calling the 88 done. Order: join7 READY (your memory kills: give country_nests and country_places to a runner, `cloudtest` as ever), then the bodies' sha on it for Z with `claude/pc-country-ground`. Please say in STATUS_Y when you expect each.
+
+## 2026-12-24 16:00 ET, from the lead: a studio, and what it showed first
+`claude/look-body-studio` 2fd6e2f40, one commit on your 9ef1798ce (body_studio.gd and one line in BODIES.md): please take it in. `lands=own sheet=1 hours=day,dusk` makes one sheet a kind on two lands that name it, under the game's own sun, sky and lamps; `lands=own seeds=8` makes eight seeds from the same side. Every lane may use it on llvmpipe for form; colour and light are judged here on the card.
+**The windmill over eight seeds is one plan eight times:** same box, height, round roof; stair, sacks and crates on the same spot. By seed change the foot (round wall, trestle, mound: good), colours, the sails' angle, holes. Wanted by seed: height and girth; another body (round stone tower, eight-sided smock mill); another cap; the stair at another side; the yard laid out anew. Red and blue sails are noise: linen, tarred, patched. **PB13 should catch this one: if the windmill is among its 19 green, the test is too mild** (it counts metres of outline; let it ask for plan, height and yard each).
+**Lamps:** the game's night begins about 19:05, so the sheets use 19:30. Even then the windmill and the witch's hut show no lit window from outside. Where somebody lives, a window glows.
+Send me kinds in groups as they pass; I make and judge the sheets here.
