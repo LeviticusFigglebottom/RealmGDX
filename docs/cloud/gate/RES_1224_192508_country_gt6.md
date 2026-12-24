@@ -6,6 +6,8 @@ taken by GT6: suites test_every_script_loads, test_region_plan, test_far_water, 
 
 **Superseded by 1224_193057_country (8945d9a0).** What had not begun was dropped. test_far_water is green on this joined ground, all three worlds: the fault of prod-worldgen-home is gone here.
 
+**test_out_of_the_water OW7 on cd8bfaac:** the known fault of the prod-worldgen-home line at the same spot, (-84.37, 16.6). So the open country's tree has it, and claude/prod-slopes-leap 6237cb4b does not mend it (GT10, 1224_192136). The trunk b7919ac0 is green there. All other rows green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | cd8bfaac | pass | 179 | 2.6 | 0 |
