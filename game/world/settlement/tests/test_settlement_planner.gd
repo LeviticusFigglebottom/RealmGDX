@@ -266,7 +266,7 @@ func _run() -> void:
 	var strays: Array[String] = []
 	var seen_n := [0, 0]
 	for cul: String in PEOPLES:
-		_strays(cul, [1, 2, 3, 4], strays, seen_n)
+		_strays(cul, [1, 2, 3, 4] + ([5, 6, 7, 8] if cul in ["imperial", "fenfolk"] else []), strays, seen_n)      # the two with the largest houses
 	_ok(strays.is_empty() and seen_n[0] >= PEOPLES.size() * 10, "no house of %d hamlets of %d peoples (%d homes) stands outside its hamlet %s" % [seen_n[0], PEOPLES.size(), seen_n[1], str(strays)])
 	var planted: Array[String] = []
 	SettlementCity.tool_no_verge = true

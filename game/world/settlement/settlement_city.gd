@@ -852,6 +852,13 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	while small and made < homes_n and not b.sight_to.is_empty():
 		b.sight_to.pop_back()                     # one home short is in the view too, not down the road: the inn's first, the landmark's last
 		made += b.fill_homes(homes_n - made, trade, spread)
+	for _wider in 3:
+		if not small or made >= homes_n:
+			break
+		# still one short: the hamlet's ground reaches as much further out as that home needs, and it stands at a lane's end
+		for i9 in g.out_r.size():
+			g.out_r[i9] = float(g.out_r[i9]) * 1.12
+		made += b.fill_homes(homes_n - made, trade, minf(spread, 1.0))
 	if small and made < homes_n:
 		# No room left in its own ground: the rest stand along the road in and out of it, as such places grow.
 		b.wall_poly = outline_poly(g)
