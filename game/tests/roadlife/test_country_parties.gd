@@ -56,7 +56,7 @@ func _run() -> void:
 					both += 1
 			if rl.party("c%d" % cid).is_empty() and String(r.from) != _town(_from(cp)) or rl.party("c%d" % cid).is_empty() and String(r.to) != _town(_to(cp)):
 				wrong.append([cid, r.from, r.to, _town(_from(cp)), _town(_to(cp))])
-			if best.is_empty() and seen.size() >= 3 and recs.size() >= 2 and _minute() > 400 and _minute() < 1080 and _before_crossing(recs) != {}:
+			if best.is_empty() and seen.size() >= 3 and rl.party("c%d" % cid).is_empty() and String(r.to) == _town(_to(cp)) and recs.size() >= 2 and _minute() > 400 and _minute() < 1080 and _before_crossing(recs) != {}:
 				best = {"id": cid}
 				break
 		crowd = maxf(crowd, float(n) / km)
@@ -188,6 +188,8 @@ func _meet(cid: int) -> void:
 			if roads_seen[-1] != String(p.road):
 				roads_seen.append(String(p.road))
 			states[String(p.state)] = int(states.get(String(p.state), 0)) + 1
+			if _k % 160 == 0:
+				print("    T %.1f, tick %d, s %.1f of %s, set down at T %.1f s %.1f, held %.2f" % [rl.now_min(v), int(v.session.chronicle.call(&"get_tick")), float(p.s), p.road, float(p.t_at), float(p.s_at), float(rl._halts.get(sid, 0.0))])
 			var pp: Vector3 = p.pos
 			var me := v.player_actor.global_position
 			far = maxf(far, Vector2(pp.x - me.x, pp.z - me.z).length())

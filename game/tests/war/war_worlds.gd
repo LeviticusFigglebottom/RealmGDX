@@ -305,3 +305,24 @@ static func field_of_others(first := 2) -> int:
 ## The realm of town `t` is at peace, and so is every realm: no drum can call a company from there.
 static func all_quiet(ch: Object, t: Dictionary) -> bool:
 	return int(t.get("owner", 0)) != 0 and (ch.call(&"get_realms") as Array).all(func(q: Dictionary) -> bool: return not bool(q.get("alive", false)) or int(q.get("wars", 0)) == 0)
+
+
+## The towns nearest to `home`, nearest first (the open country takes its towns from these).
+static func towns_near(ch: Object, home: int, count := 3) -> Array:
+	var h := row_of(ch, home)
+	var rows: Array = (ch.call(&"get_settlements") as Array).filter(func(t: Dictionary) -> bool: return int(t.id) != home and not bool(t.get("ruined", false)))
+	var d := func(t: Dictionary) -> float: return Vector2(float(t.x) - float(h.x), float(t.z) - float(h.z)).length()
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return d.call(a) < d.call(b))
+	return rows.slice(0, count).map(func(t: Dictionary) -> int: return int(t.id))
+
+
+## The first seed of `preset` where one of the three towns nearest a newcomer's can be besieged so, home still standing; 0 none.
+static func country_besieged(preset: String, men: int, first := 7) -> int:
+	for sd: int in [first] + range(1, 21):
+		var ch := grow(preset, sd, "")
+		var home := int(Knobs.first_town(ch).get("id", 0))
+		for sid: int in towns_near(ch, home):
+			if besiege(ch, sid, men, 30) >= 0:
+				print("  the world: %s, seed %d, town %d" % [preset, sd, sid])
+				return sd
+	return 0

@@ -10,14 +10,16 @@ extends "res://tests/roadlife/test_region_ride.gd"
 
 const WW := preload("res://tests/war/war_worlds.gd")
 const MEN := 4000
+const PRESET := "shattered_provinces"
 
 var pl: ValleyPlaces = null
 var town := 0
 
 
 func _run() -> void:
+	var sd := WW.country_besieged(PRESET, MEN)
 	OS.set_environment("REALM_REGION", "1")
-	var j := await LJ.begin(self, "country_war")
+	var j := await LJ.begin(self, "country_war", PRESET, sd)
 	v = j.get("v")
 	var up := bool(j.get("ok", false)) and v.world.region != null and v.world.region.design != null
 	_gate("CW0", up, "New Journey boots the valley with the country open", String(j.get("error", "")))
@@ -36,11 +38,12 @@ func _run() -> void:
 	var before := _of("siege_lines").size()
 	var ch: Object = v.session.chronicle
 	var days := -1
-	for sid: int in rl.net()["sids"]:
-		if sid == int(v.session.active_settlement_id):
+	for sid: int in WW.towns_near(ch, int(v.session.active_settlement_id)):
+		if not (rl.net()["sids"] as Dictionary).has(sid):
+			print("  %s is no town of this country" % v.session.settlement_name(sid))
 			continue
 		town = sid
-		days = WW.besiege(ch, sid, MEN)
+		days = WW.besiege(ch, sid, MEN, 30)
 		if days >= 0:
 			break
 	v.session.sync_all()
