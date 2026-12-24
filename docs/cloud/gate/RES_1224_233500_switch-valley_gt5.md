@@ -15,3 +15,6 @@ Still to come: test_overhaul_p4_valley_world_REGION_0, test_pad_pages, test_we_s
 ```
   [FAIL] [P4-01] Playable 512 m x 512 m valley basin has sweeping elevation relief (>= 18.0 m) -- bounds=[P: (-1072.0, -1072.0), S: (2144.0, 2144.0)] min=-5.50m max=35.00m relief=40.50m build=118785ms
 ```
+
+## Notes
+- test_overhaul_p4_valley_world: P4-01 asks for a basin of 512 by 512 m and finds the country's bounds, 2144 by 2144 m; the relief itself is 40.5 m (18 asked). It reads like the test's old number, not a fault of the world; it runs with REALM_REGION=0 next.
