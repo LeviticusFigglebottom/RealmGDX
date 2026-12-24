@@ -6,6 +6,7 @@ extends RefCounted
 ## white pebbles in a ring.
 
 const D := preload("res://world/pois/bodies/dg/dg_draw_a.gd")
+const Own := preload("res://world/pois/bodies/dg/dg_own_a.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
@@ -17,11 +18,19 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var robbed := D.used(spec, "robbed")
 	var sd := c.seed_v
 	var zc := -1.6
+	var bend := c.rrange(-1.6, 1.6)                         # how he lies: legs drawn to one side, an arm thrown out
+	var arm := Vector3(c.rrange(0.22, 0.5), c.rrange(2.0, 4.2), c.rrange(-0.6, 0.6)) if c.r01() < 0.6 else Vector3.ZERO
+	var apart := c.rrange(0.0, 1.0) if c.r01() < 0.5 else 0.0
 	var hand := Vector2(side * ln * 0.18, zc + broad + 0.9)
 	D.land(c, Rect2(-17.0, -8.5, 34.0, 17.0), func(x: float, z: float) -> float:
 		var u := x * side / ln                                   # -1 the feet, 1 the crown of the head
+		var reach := 0.0
+		if arm.y > 0.0:                                          # the arm, a low ridge away from the way in
+			var on := Geometry2D.get_closest_point_to_segment(Vector2(x, z), Vector2(side * ln * arm.x, zc - 1.5), Vector2(side * ln * arm.x + arm.z * 3.0, zc - broad - arm.y))
+			reach = 1.3 - on.distance_to(Vector2(x, z)) * 0.95
 		if absf(u) > 1.0:
-			return 0.0
+			return reach if reach > 0.1 else 0.0
+		var zm := zc + bend * pow(maxf(-u - 0.1, 0.0), 1.5)      # his back is not straight
 		# Feet, legs, the breast, the neck, the head.
 		var w := broad * (0.62 + 0.38 * smoothstep(-0.5, 0.25, u))
 		var h := hv * (0.52 + 0.48 * smoothstep(-0.55, 0.15, u))
@@ -33,15 +42,19 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		if u > 0.72:
 			w = broad * 0.62
 			h = hv * 0.95
-		var e := Vector2((z - zc) / w, maxf(absf(u) - 0.86, 0.0) / 0.14).length()
+		if u < -0.35 and apart > 0.0:                            # his legs lie apart
+			w *= 0.62
+			zm += signf(z - zm) * apart * (-u) * 1.7
+		var e := Vector2((z - zm) / w, maxf(absf(u) - 0.86, 0.0) / 0.14).length()
 		var n := (VoxelVolume.value_noise(x * 0.8 + 50.0, z * 0.8 + 50.0, sd) - 0.5) * 0.55
 		var y := h * minf((1.0 - e) * 1.7, 1.0) + (n if e < 0.95 else 0.0)
 		if plan == 2:
 			y = minf(y, hv * 0.45 + maxf(absf(u - 0.28) - 0.2, 0.0) * ln)   # the breast has fallen in
 		if robbed:
 			y = minf(y, maxf(Vector2(x - hand.x, z - hand.y + 0.8).length() - 0.9, 0.0) * 1.2)
-		if absf(z - zc) < 1.0 and (plan != 2 or u < 0.0):       # a way up from the feet and along him, one up for two along
+		if absf(z - zc) < 1.0 and (plan != 2 or u < 0.0) and reach <= 0.0:       # a way up from the feet and along him, one up for two along
 			y = minf(h, maxf((u + 1.0) * ln - 0.6, 0.0) * 0.42)
+		y = maxf(y, reach)
 		return y if y > 0.06 else 0.0, "rubble", "rubble", "stone", [], 4, 2, func(x2: float, z2: float) -> bool: return x2 * side < ln * 0.3 and absf(z2 - zc) < 1.0)
 	# The kerb: slabs on edge along both sides.
 	for q in 40:
@@ -79,6 +92,9 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		D.stone(c, hand.x - side * 1.8, hand.y + 0.9, 0.6, 0.5, "rubble")
 		if c.gore != "off":
 			_finger(c, hand.x - 0.4, hand.y - 0.9)
+	var ways := PackedVector2Array([Vector2(0.0, 11.0), Vector2(0.0, 5.6), Vector2(os.x + 0.9, os.y + 1.0), Vector2(os.x - 0.7, os.y + 1.0), Vector2(0.0, 5.6), Vector2(hand.x, hand.y + 0.4), Vector2(0.0, 7.0), Vector2(-side * 14.5, 5.0), Vector2(-side * 14.5, zc)])
+	Own.pick(c, ["helm", "tree", "ring", "lamp", "wheel", "chair", "pyre", "masks"], (side if c.r01() < 0.5 else -side) * c.rrange(5.0, 12.0), c.rrange(6.6, 9.2))
+	Own.about(c, Vector2.ZERO, Vector2(8.0, 7.6), Vector2(14.4, 9.6), c.rint(3, 8), ways, 1.6)
 	D.crows(c, side * (ln - 1.5), zc, 2, 1.0)
 	D.weather(c, spec, 0.35)
 	D.hook(c, "act:respects", os.x + 0.9, os.y + 1.0, 0.0, PI)

@@ -6,6 +6,7 @@ extends RefCounted
 ## when somebody has driven them off; buried, the rows of new graves are drawn; searched, the heap of arms has been turned over.
 
 const D := preload("res://world/pois/bodies/dg/dg_draw_a.gd")
+const Own := preload("res://world/pois/bodies/dg/dg_own_a.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
@@ -21,13 +22,14 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var backs: Array[Vector4] = []                           # x, z, half length, turn
 	var n := c.rint(3, 5)
 	for q in n:
-		var x := (float(q) - float(n - 1) * 0.5) * (30.0 / float(n))
+		var x := (float(q) - float(n - 1) * 0.5) * (30.0 / float(n)) + c.rrange(-1.6, 1.6)
 		if absf(x) < 3.4:
 			x = side * 3.4 if x == 0.0 else signf(x) * 3.4
-		backs.append(Vector4(x + c.rrange(-0.8, 0.8), c.rrange(-12.0, -8.5) + absf(x) * 0.25, c.rrange(2.2, 3.6), c.rrange(-0.25, 0.25)))
+		backs.append(Vector4(x + c.rrange(-0.8, 0.8), c.rrange(-12.5, -7.5) + absf(x) * 0.25, c.rrange(1.4, 4.0), c.rrange(-0.7, 0.7)))
 	var tz := -2.0
 	var kx := side * -9.0
-	var craters: Array[Vector3] = [Vector3(side * 13.0, 6.5, 1.8), Vector3(-side * 12.4, 8.4, 1.4)]
+	var push := [Vector2(c.rrange(-2.5, 2.5), c.rrange(-2.5, 2.0)), Vector2(c.rrange(-2.5, 2.5), c.rrange(-2.0, 2.5)), Vector2(c.rrange(-3.0, 3.0), c.rrange(-2.0, 3.0))]
+	var craters: Array[Vector3] = [Vector3(side * c.rrange(10.5, 15.5), c.rrange(4.5, 11.0), c.rrange(1.1, 2.1)), Vector3(-side * c.rrange(9.5, 15.5), c.rrange(5.5, 11.5), c.rrange(0.9, 1.8))]
 	D.land(c, Rect2(-19.0, -15.0, 38.0, 30.0), func(x: float, z: float) -> float:
 		var y := 0.0
 		for b in backs:
@@ -40,7 +42,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		return y if y > 0.06 else 0.0, "ground", "soil", "", [], 4, 1, func(x2: float, z2: float) -> bool: return Vector2(x2 / 4.6, (z2 - tz) / 3.8).length() < 1.0)
 	for cr2 in craters:
 		D.churn(c, "char", cr2.x, cr2.y, cr2.z, cr2.z, 0.3)
-	D.churn(c, "soil", side * 6.0, 4.5, 5.2, 3.2)
+	D.churn(c, "soil", side * 6.0, 5.2, 5.2, 3.0)
 	D.churn(c, "path", -side * 6.5, 1.5, 3.8, 4.5)
 	_trophy(c, 0.0, tz, old, D.used(spec, "names"))
 	match plan:
@@ -49,11 +51,12 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		_: _siege_tower(c, side)
 	# Kept clear: the ways from the trophy to all there is to do.
 	var gx := side * 8.6
-	var ways := PackedVector2Array([Vector2(0.0, 16.0), Vector2(0.0, 1.8), Vector2(side * 2.3, 7.4), Vector2(0.0, 1.8), Vector2(-side * 2.9, 8.2), Vector2(0.0, 1.8), Vector2(gx - side * 1.6, -1.0), Vector2(gx + side * 1.4, 1.3)])
-	D.arms(c, side * 5.0, 3.5, 5.5, 34, old, ways)
-	D.arms(c, -side * 5.5, 1.0, 5.5, 30, old, ways)
-	D.arms(c, kx, 8.0, 5.0, 14, old, ways)
-	D.snag(c, -side * 15.5, -4.0, c.rrange(4.2, 5.2))
+	var ways := PackedVector2Array([Vector2(0.0, 16.0), Vector2(0.0, 1.8), Vector2(side * 2.3, 7.4), Vector2(0.0, 1.8), Vector2(-side * 2.9, 8.2), Vector2(0.0, 1.8), Vector2(gx - side * 1.6, -1.0), Vector2(gx + side * 1.4, 1.3), Vector2(gx - side * 1.7, 0.4)])
+	D.arms(c, side * 5.0 + push[0].x, 3.5 + push[0].y, c.rrange(3.8, 6.0), c.rint(24, 36), old, ways)
+	D.arms(c, -side * 5.5 + push[1].x, 1.0 + push[1].y, c.rrange(3.8, 6.0), c.rint(20, 32), old, ways)
+	D.arms(c, kx + push[2].x, 8.0 + push[2].y, c.rrange(3.0, 5.0), c.rint(6, 16), old, ways)
+	var tree := Vector2(-side * c.rrange(12.5, 17.0), c.rrange(-8.0, 2.0))
+	D.snag(c, tree.x, tree.y, c.rrange(4.2, 5.2))
 	c.take(gx + side * 1.4, 1.3, 0.8, 0.8)
 	c.take(gx - side * 1.7, 0.4, 0.9, 0.9)                   # where the spade is to find bare ground
 	for q2 in (9 if fresh else (0 if laid else 5)):
@@ -67,9 +70,17 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		D.grave(c, at.x, at.y, laid and q3 >= 4, q3 % 3)
 	if laid:
 		D.posy(c, gx + side * 1.4, -2.6, 8)
+	Own.pick(c, ["tree", "bell", "wheel", "head", "helm", "pyre", "lamp", "ring", "cage"], (side if c.r01() < 0.5 else -side) * c.rrange(11.0, 17.5), c.rrange(9.5, 13.5))
+	Own.about(c, Vector2.ZERO, Vector2(11.0, 9.0), Vector2(18.5, 14.5), c.rint(4, 10), ways, 1.8)
 	_heap(c, side * 3.6, 7.4, old, looted)
 	_barrow(c, -side * 4.7, 8.2, gone, fresh)
-	D.crows(c, -side * 15.5, -4.0, 3, 1.5)
+	if not gone:                                            # they work by a light of their own
+		var li := c.vi(-side * 4.7)
+		var lk := c.vk(9.6)
+		c.fill("timber", li, c.ground_at(li, lk) - 2, lk, li, c.ground_at(li, lk) + 13, lk)
+		c.fill("lamp", li - 1, c.ground_at(li, lk) + 10, lk + 1, li, c.ground_at(li, lk) + 12, lk + 1)
+		c.lamp_light("lamp", c.at_m(li, c.ground_at(li, lk) + 12, lk + 3), 0.9, 7.0)
+	D.crows(c, tree.x, tree.y, 3, 1.5)
 	D.crows(c, 0.0, tz, 1, 0.5)
 	D.weather(c, spec, 0.3)
 	D.hook(c, "act:names", 0.0, 1.5, 0.0, PI)
@@ -117,27 +128,29 @@ static func _trophy(c: PoiCanvas, x: float, z: float, old: bool, named: bool) ->
 
 
 static func _stakes(c: PoiCanvas, side: float) -> void:
+	var bend := Vector3(c.rrange(2.4, 5.0), c.rrange(0.15, 0.45), c.rrange(0.0, TAU))
 	for q in 26:
 		var x := (float(q) - 12.5) * 1.1
 		if absf(x) < 1.7 or x * side > 0.0 and x * side < 8.6 or c.h(q, 8, 2) < 0.22:
 			continue
 		var i := c.vi(x)
-		var k := c.vk(3.2 + sin(x * 0.35) * 1.4 + absf(x) * 0.12)
+		var k := c.vk(bend.x + sin(x * bend.y + bend.z) * 1.6 + absf(x) * 0.12)
 		var g := c.ground_at(i, k)
 		D.line(c, "deadwood", Vector3(i, g - 2, k - 6), Vector3(i, g + 10 - int(c.h(q, 3) * 4.0), k + 5), 2)
 
 
 static func _wagons(c: PoiCanvas, side: float) -> void:
-	for q in 4:
-		var a := -0.5 + float(q) * 0.72
+	var from := c.rrange(-1.1, 0.1)
+	for q in c.rint(3, 5):
+		var a := from + float(q) * 0.62
 		D.broken_cart(c, side * cos(a) * 12.5, 3.0 + sin(a) * 6.8, q % 2 == 0, c.h(q, 12) < 0.4, c.h(q, 13) < 0.6)
 	D.broken_cart(c, -side * 8.0, -3.4, true, true, false)
 
 
 ## A siege tower burnt out where it stuck, leaning, three floors of it and a wheel off.
 static func _siege_tower(c: PoiCanvas, side: float) -> void:
-	var x := side * 12.0
-	var z := 0.6
+	var x := side * c.rrange(11.0, 15.5)
+	var z := c.rrange(-4.0, 3.5)
 	var g := D.high(c, x, z, 1.8)
 	var i := c.vi(x)
 	var k := c.vk(z)

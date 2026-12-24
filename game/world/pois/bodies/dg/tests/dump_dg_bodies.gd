@@ -34,6 +34,9 @@ static func _grow(row: Dictionary, spec: Dictionary, slope: float) -> Dictionary
 	var t0 := Time.get_ticks_usec()
 	var half := Vector2(row["half"][0], row["half"][1])
 	var c := PoiCanvas.new(PoiStyle.make(spec["culture"], spec["biome"]), half, float(row["height"]), 1.0 + slope * (half.x * 2.0 + 1.0), int(spec["seed"]), spec["state"], spec["gore"])
+	c.coursed = true
+	c.traits = c.traits.duplicate()
+	c.traits["snow_cap"] = 0.0
 	var land := PackedInt32Array()
 	land.resize(c.sx * c.sz)
 	for k in c.sz:

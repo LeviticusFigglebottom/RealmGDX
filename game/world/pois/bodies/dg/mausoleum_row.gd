@@ -6,6 +6,7 @@ extends RefCounted
 ## lost their roof. Robbed: that lid lies on the floor. Tended: lamps lit along the street.
 
 const D := preload("res://world/pois/bodies/dg/dg_draw_a.gd")
+const Own := preload("res://world/pois/bodies/dg/dg_own_a.gd")
 const LANE := 2.0               # half the street
 const OPEN_Z := 10.5            # the house one can enter, by the head of the street
 
@@ -29,19 +30,30 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			var ajar := is_open or c.h(q, int(s) + 2, 41) < 0.25
 			var fallen := not is_open and c.h(q, int(s) + 2, 42) < 0.08 + D.wear(spec) * 0.28
 			var kind := int(c.h(q, int(s) + 2, 43) * 4.0)
+			if not is_open and c.h(q, int(s) + 2, 47) < 0.22:      # a plot nobody built on, or nobody rebuilt
+				for g3 in c.rint(1, 3):
+					D.grave(c, s * (LANE + 2.2 + float(g3) * 1.5), z, false, 1)
+				if q < per - 1:
+					_tree(c, s * (LANE + 2.4), z - step * 0.5, c.rrange(5.2, 8.2))
+				continue
 			_tomb(c, Vector2(s * (LANE + 1.0), snappedf(z, 0.5)), s, w, dp, hv, kind, ajar, is_open, fallen, robbed, clean and is_open)
 			if q < per - 1:
 				_tree(c, s * (LANE + 2.4), z - step * 0.5, c.rrange(6.2, 8.2))
-	_great(c, tended)
+	match c.rint(0, 2):
+		0: _great(c, tended)
+		1: _rotunda(c, tended)
+		_: _steep(c, tended)
 	for s2: float in [-1.0, 1.0]:
 		for z2: float in [OPEN_Z - step * 0.5, OPEN_Z - step * 1.5, -9.6]:
-			_lamp(c, s2 * (LANE + 0.35), z2, tended)
+			_lamp(c, s2 * (LANE + 0.35), z2, tended or s2 == side and z2 < -9.0)      # one the sexton never lets go out
 	# The plot of those who had no house: small stones, and one place left bare between them.
 	var pz := 15.4
 	var kept := c.rint(0, 2)
 	for q2 in kept * 2:
 		D.grave(c, side * (5.6 + float(q2 % 4) * 1.5), pz + 0.6 + float(kept - 1) * 0.5, false, 1)
 	var oz := OPEN_Z
+	Own.pick(c, ["tree", "ring", "head", "lamp", "well", "bell", "cage", "chair"], -side * c.rrange(5.0, 10.0), c.rrange(15.6, 17.4))
+	Own.about(c, Vector2.ZERO, Vector2(10.5, 17.0), Vector2(12.6, 18.2), c.rint(2, 7), PackedVector2Array([Vector2(0.0, 19.0), Vector2(0.0, -11.0), Vector2(0.0, 15.0), Vector2(side * 3.9, pz + 0.2)]), 1.8)
 	D.crows(c, 0.0, -15.5, 2, 1.8)
 	D.weather(c, spec, 0.5)
 	D.hook(c, "act:respects", 0.0, -11.0, 0.0, PI)
@@ -217,7 +229,11 @@ static func _great(c: PoiCanvas, tended: bool) -> void:
 			D.box(c, D.IRON, -0.75, y2, -14.5, 0.75, y2 + 0.125, -14.375))
 	D.sink(c, -3.9, bz, 3.9, -12.4, y, "stone2")
 	D.steps(c, Vector2(0.0, -12.45), Vector2(0.0, 1.0), y + 2, 2.4)
-	# The table for offerings.
+	_table(c, tended)
+
+
+## The table for offerings, before whichever house closes the street.
+static func _table(c: PoiCanvas, tended: bool) -> void:
 	var g := c.ground_m(0.0, -11.9)
 	var i := c.cx
 	var k := c.vk(-11.95) - 1
@@ -228,6 +244,58 @@ static func _great(c: PoiCanvas, tended: bool) -> void:
 		D.posy(c, -0.4, -12.05, 7, ty)
 		D.candle(c, 0.35, -12.0, ty)
 		D.candle(c, 0.6, -11.95, ty)
+
+
+## ... or a drum under a high dome, a lantern on it that is never lit.
+static func _rotunda(c: PoiCanvas, tended: bool) -> void:
+	var r := c.rrange(2.6, 3.3)
+	var h := snappedf(c.rrange(3.5, 5.0), 0.5)
+	var z := -12.7 - r
+	var y := D.high(c, 0.0, z, r)
+	D.on(c, y, func() -> void:
+		var i := c.cx
+		var k := c.vk(z)
+		var v := r * 8.0
+		c.vol.fill_cone(Vector3(i, c.vy(0.0), k), 2.0, v + 4.0, v + 4.0, PackedInt32Array([c.shade("stone2", 1)]), 0.0, 1, false)
+		for t in int(h * 2.0):                              # the drum in courses of half a metre
+			c.vol.fill_cone(Vector3(i, c.vy(0.25 + float(t) * 0.5), k), 4.0, v, v, PackedInt32Array([c.shade("stone", t, 2)]), 0.0, 1, false)
+		c.vol.fill_cone(Vector3(i, c.vy(h + 0.25), k), 2.0, v + 2.0, v + 2.0, PackedInt32Array([c.shade("stone2", 2)]), 0.0, 1, false)
+		for t2 in 6:
+			var u := float(t2) / 6.0
+			c.vol.fill_cone(Vector3(i, c.vy(h + 0.5 + float(t2) * 0.5), k), 4.0, v * sqrt(1.0 - u * u), v * sqrt(1.0 - u * u), PackedInt32Array([c.shade("stone2", 3)]), 0.0, 1, false)
+		D.box(c, "stone", -0.5, h + 3.25, z - 0.5, 0.5, h + 4.25, z + 0.5)
+		D.box(c, "dark", -0.25, h + 3.5, z + 0.5, 0.25, h + 4.0, z + 0.55)
+		D.box(c, "stone2", -0.75, h + 4.25, z - 0.75, 0.75, h + 4.5, z + 0.75)
+		for q in 4:                                         # blind windows round it
+			var a := float(q) * PI / 3.0
+			D.cut(c, cos(a) * r - 0.25, 1.75, z + sin(a) * r - 0.25, cos(a) * r + 0.25, 3.0, z + sin(a) * r + 0.25)
+		D.cut(c, -0.75, 0.25, z + r - 0.5, 0.75, 3.0, z + r + 0.2)
+		D.box(c, "dark", -0.75, 0.25, z + r - 0.65, 0.75, 3.0, z + r - 0.5)
+		for q2 in 6:
+			D.box(c, D.IRON, -0.625 + float(q2) * 0.25, 0.25, z + r - 0.35, -0.5 + float(q2) * 0.25, 3.0, z + r - 0.25))
+	D.sink(c, -r - 0.6, z - r - 0.6, r + 0.6, z + r + 0.6, y, "stone2")
+	_table(c, tended)
+
+
+## ... or a steep pyramid with a porch let into it.
+static func _steep(c: PoiCanvas, tended: bool) -> void:
+	var hw := snappedf(c.rrange(2.75, 3.75), 0.5)
+	var n := c.rint(14, 18)
+	var z := -12.8 - hw
+	var y := D.high(c, 0.0, z, hw)
+	D.on(c, y, func() -> void:
+		for t in n:
+			var f := hw * (1.0 - float(t) / float(n))
+			D.box(c, "stone", -f, float(t) * 0.5, z - f, f, float(t + 1) * 0.5, z + f)
+		D.box(c, "stone2", -1.5, 0.0, z + hw - 1.6, 1.5, 3.5, z + hw + 0.1)
+		for t2 in 4:
+			D.box(c, "stone2", -1.5 + float(t2) * 0.375, 3.5 + float(t2) * 0.25, z + hw - 1.6, 1.5 - float(t2) * 0.375, 3.75 + float(t2) * 0.25, z + hw + 0.1)
+		D.cut(c, -0.75, 0.25, z + hw - 0.5, 0.75, 2.75, z + hw + 0.2)
+		D.box(c, "dark", -0.75, 0.25, z + hw - 0.65, 0.75, 2.75, z + hw - 0.5)
+		for q in 6:
+			D.box(c, D.IRON, -0.625 + float(q) * 0.25, 0.25, z + hw - 0.35, -0.5 + float(q) * 0.25, 2.75, z + hw - 0.25))
+	D.sink(c, -hw, z - hw, hw, z + hw + 0.1, y, "stone2")
+	_table(c, tended)
 
 
 ## A dressed yew, black and narrow, in half-metre clumps.
@@ -255,4 +323,4 @@ static func _lamp(c: PoiCanvas, x: float, z: float, lit: bool) -> void:
 	c.fill(D.IRON, i - 2, g + 12, k - 2, i + 1, g + 12, k + 1)
 	c.fill(D.IRON, i - 1, g + 13, k - 1, i, g + 14, k)
 	if lit:
-		c.light(c.at_m(i, g + 11, k), D.WARM, 0.9, 7.0)
+		c.lamp_light("lamp", c.at_m(i, g + 11, k), 0.9, 7.0)

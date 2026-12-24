@@ -8,9 +8,6 @@ extends RefCounted
 
 const GILT := "gold"            # theme-lint: ok (a palette role of PoiStyle, no coin)
 const IRON := "iron"            # theme-lint: ok (a palette role of PoiStyle)
-const WARM := Color(1.0, 0.76, 0.45)   # theme-lint: ok (the light of the role "lamp", as poi_symbols has it)
-const COLD := Color(0.6, 0.8, 1.0)   # theme-lint: ok (the light of the role "crystal", as poi_symbols has it)
-
 static var _s: PoiSymbols = null
 static var _lock := Mutex.new()
 
@@ -136,21 +133,20 @@ static func steps(c: PoiCanvas, from: Vector2, dir: Vector2, y: int, wide: float
 				c.fill(role, c.vi(q.x), maxi(g - 3, 1), c.vk(q.y), c.vi(q.x), t - 1, c.vk(q.y))
 
 
-## What the years and the land lay over it, last of all: sand, char, moss, snow. An old place is weathered whatever is done in it.
+## What the years and the land lay over it, last of all: sand, char, moss. An old place is weathered whatever is done in it.
 static func weather(c: PoiCanvas, spec: Dictionary, moss := 0.6) -> void:
 	c.drift_pass(float(c.traits.get("drift", 0.0)) * 0.8)
 	if used(spec, "burnt") or float(c.traits.get("char", 0.0)) > 0.3:
 		c.char_pass(0.5)
-	_grown_over(c, float(c.traits.get("moss", 0.2)) * (moss + 0.25 * wear(spec)), float(c.traits.get("snow_cap", 0.0)) > 0.0)
+	_grown_over(c, float(c.traits.get("moss", 0.2)) * (moss + 0.25 * wear(spec)))
 
 
-## Moss in cushions on the tops of what is stone or wood (turf has none), and snow as one lying sheet: in place of the top
-## voxel and not over it (a riser of one stays one), a shade to a patch, so that a hillside of it costs what a hillside costs.
-static func _grown_over(c: PoiCanvas, moss: float, snow: bool) -> void:
+## Moss in cushions on the tops of what is stone or wood (turf has none), in place of the top voxel and not over it (a riser of
+## one stays one). No snow: the overworld's own material lays it.
+static func _grown_over(c: PoiCanvas, moss: float) -> void:
 	var data := c.vol.get_data()
 	var lay := c.sx * c.sz
 	var mid := c.ids("moss")
-	var sid := c.ids("snow")
 	var soft := {}
 	for r: String in ["moss", "ground", "soil", "path", "leaf", "accent", "snow"]:
 		for v: int in c.ids(r):
@@ -168,9 +164,7 @@ static func _grown_over(c: PoiCanvas, moss: float, snow: bool) -> void:
 			var top := data[i + k * c.sx + t * lay]
 			if hot.has(top):
 				continue
-			if snow:
-				data[i + k * c.sx + t * lay] = sid[int(VoxelVolume.hash3(i / 12, k / 12, c.seed_v) * sid.size()) % sid.size()]
-			elif not soft.has(top) and moss > 0.0:
+			if not soft.has(top) and moss > 0.0:
 				var n := VoxelVolume.value_noise(float(i / 2) / 3.5, float(k / 2) / 3.5, c.seed_v + 5)
 				if n * 0.8 + c.h(i / 2, k / 2, 9) * 0.3 > 1.0 - moss * 0.75:
 					data[i + k * c.sx + t * lay] = mid[int(c.h(i / 8, k / 8, 4) * mid.size()) % mid.size()]
@@ -321,6 +315,20 @@ static func near_way(pts: PackedVector2Array, p: Vector2) -> float:
 	return best
 
 
+## The run of a way up to the point of it nearest to `p` (metres): what a ramp has climbed there.
+static func run_to(pts: PackedVector2Array, p: Vector2) -> float:
+	var best := INF
+	var out := 0.0
+	var run := 0.0
+	for s in pts.size() - 1:
+		var q := Geometry2D.get_closest_point_to_segment(p, pts[s], pts[s + 1])
+		if q.distance_to(p) < best:
+			best = q.distance_to(p)
+			out = run + pts[s].distance_to(q)
+		run += pts[s].distance_to(pts[s + 1])
+	return out
+
+
 ## Repaints the top of the raised land and lays one voxel on bare ground along a way worn by feet.
 static func trail(c: PoiCanvas, pts: PackedVector2Array, wide: float, role := "path") -> void:
 	for s in pts.size() - 1:
@@ -398,19 +406,25 @@ static func skeleton(c: PoiCanvas, x: float, z: float, y := -1.0) -> void:
 	c.fill("bone", i + 1, g, k + 2, i + 1, g, k + 7)
 
 
-## A body wrapped for the grave, along X or Z.
+## A body wrapped for the grave, along X or Z, on its back: the head, broad shoulders, the arms bound at the waist, legs together,
+## the feet standing up; tied at the neck, the waist and the knees.
 static func shroud(c: PoiCanvas, x: float, z: float, along_x := false, y := -1.0) -> void:
 	var i := c.vi(x)
 	var k := c.vk(z)
 	var g := c.vy(y) if y >= 0.0 else c.ground_at(i, k)
-	for s in range(-7, 8):
-		var w := 2 if absi(s) < 5 else 1
-		var hh := 2 if s < 4 and s > -6 else 1
-		var role := "rope" if s in [-4, 1, 5] else "canvas"
+	var id_v := c.shade("canvas", i, k)
+	#            head        neck shoulders      arms  waist hips  thighs knees shins feet
+	var half_w := [1, 2, 2, 1, 3, 4, 4, 3, 2, 3, 2, 2, 1, 2, 2, 2]
+	var high_v := [1, 2, 2, 0, 1, 2, 2, 2, 1, 2, 1, 1, 0, 1, 1, 3]
+	for q in 16:
+		var s := q - 8
+		var w: int = half_w[q]
+		var hh: int = high_v[q]
+		var tie := q in [3, 8, 12]
 		if along_x:
-			c.fill(role, i + s, g, k - w, i + s, g + hh, k + w - 1)
+			c.fill_id(c.shade("rope", 1) if tie else id_v, i + s, g, k - w, i + s, g + hh, k + w - 1)
 		else:
-			c.fill(role, i - w, g, k + s, i + w - 1, g + hh, k + s)
+			c.fill_id(c.shade("rope", 1) if tie else id_v, i - w, g, k + s, i + w - 1, g + hh, k + s)
 
 
 ## A pot, whole or broken.
@@ -444,7 +458,7 @@ static func candle(c: PoiCanvas, x: float, z: float, y := -1.0) -> void:
 	var g := c.vy(y) if y >= 0.0 else c.ground_at(i, k)
 	c.fill("bone", i, g, k, i, g + 1, k)
 	c.fill("lamp", i, g + 2, k, i, g + 2, k)
-	c.light(c.at_m(i, g + 4, k), WARM, 0.7, 5.0)
+	c.lamp_light("lamp", c.at_m(i, g + 4, k), 0.7, 5.0)
 
 
 ## A crow or two on the highest thing near a point, with a hook for the live ones.
@@ -780,14 +794,35 @@ static func snag(c: PoiCanvas, x: float, z: float, hv: float) -> void:
 	c.take(x, z, 0.7, 0.7)
 
 
-## Turned or stained ground laid flat, in patches of half a metre.
+## Of `at` the first where nothing is drawn within `r` metres: bare ground for a spade. The first of them if there is none.
+static func bare(c: PoiCanvas, at: Array[Vector2], r := 1.0) -> Vector2:
+	for p in at:
+		var n := int(r * 8.0)
+		var free := absf(p.x) < c.half.x - 0.8 and absf(p.y) < c.half.y - 0.8
+		for dk in range(-n, n + 1, 2):
+			for di in range(-n, n + 1, 2):
+				if free and c.vol.get_column_top(c.vi(p.x) + di, c.vk(p.y) + dk) >= c.ground_at(c.vi(p.x) + di, c.vk(p.y) + dk):
+					free = false
+		if free:
+			return p
+	return at[0]
+
+
+## Turned or stained ground, one voxel thin: whole in its middle, and toward its rim it frays out by patches into the land's own
+## cover (no rug, no cut edge).
 static func churn(c: PoiCanvas, role: String, x: float, z: float, rx: float, rz: float, ragged := 0.6) -> void:
-	for k in range(c.vk(z - rz) / 4 * 4, c.vk(z + rz), 4):
-		for i in range(c.vi(x - rx) / 4 * 4, c.vi(x + rx), 4):
-			var d := Vector2((float(i + 2 - c.cx) * 0.125 - x) / rx, (float(k + 2 - c.cz) * 0.125 - z) / rz).length()
-			if d + (VoxelVolume.value_noise(float(i) / 9.0, float(k) / 9.0, c.seed_v + 13) - 0.5) * ragged > 0.85:
+	for k in range(maxi(c.vk(z - rz * 1.15), PoiCanvas.BORDER), mini(c.vk(z + rz * 1.15), c.sz - PoiCanvas.BORDER)):
+		for i in range(maxi(c.vi(x - rx * 1.15), PoiCanvas.BORDER), mini(c.vi(x + rx * 1.15), c.sx - PoiCanvas.BORDER)):
+			var d := Vector2((float(i - c.cx) * 0.125 - x) / rx, (float(k - c.cz) * 0.125 - z) / rz).length()
+			d += (VoxelVolume.value_noise(float(i) / 9.0, float(k) / 9.0, c.seed_v + 13) - 0.5) * ragged * 0.8
+			if not frayed(c, i, k, (d - 0.55) / 0.55):
 				continue
-			var g := c.ground_at(i + 2, k + 2)
-			if c.vol.get_voxel(i + 2, g, k + 2) == 0:
-				var painted := c.vol.get_voxel(i + 2, g - 1, k + 2) != 0
-				c.fill_id(c.shade(role, i / 12, k / 12), i, g - (1 if painted else 2), k, i + 3, g - (1 if painted else 0), k + 3)
+			var g := c.ground_at(i, k)
+			if c.vol.get_voxel(i, g, k) == 0:
+				var painted := c.vol.get_voxel(i, g - 1, k) != 0
+				c.fill_id(c.shade(role, i / 12, k / 12), i, g - (1 if painted else 2), k, i, g - (1 if painted else 0), k)
+
+
+## Is there still earth at a column that lies `out` of the way to the rim (0 and less: the middle; 1: past it)?
+static func frayed(c: PoiCanvas, i: int, k: int, out: float) -> bool:
+	return out <= 0.0 or VoxelVolume.value_noise(float(i) / 3.5, float(k) / 3.5, c.seed_v + 303) * 0.7 + c.h(i / 2, k / 2, 57) * 0.3 > 0.15 + out * 0.85

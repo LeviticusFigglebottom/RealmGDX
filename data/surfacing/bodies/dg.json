@@ -1,13 +1,13 @@
 {
  "format": "realm-place-bodies/1",
- "doc": "Lane DG's kinds of place (docs/cloud/y/BODIES.md has every key; docs/cloud/dg/BODIES_A.md says what each is). A hook `dig` marks bare ground for the player's own spade.",
+ "doc": "Lane DG's kinds of place (docs/cloud/y/BODIES.md has every key; docs/cloud/dg/BODIES_A.md says what each is). `fray` false: the kind thins its own earth out, and its ramps begin with steps of one voxel the common pass would eat. A hook `dig` marks bare ground for the player's own spade.",
  "kinds": {
   "kurgan": {
-   "half": [18.0, 18.0], "height": 10.0, "lay": "open", "ground": "rise", "spot": [0.0, 10.4], "seen": 420.0, "passes": [],
+   "half": [18.0, 18.0], "height": 10.0, "lay": "open", "ground": "rise", "spot": [0.0, 10.4], "seen": 420.0, "passes": [], "fray": false,
    "beasts": [{"hook": "beast:crow", "species": "crow", "clip": "stand"}]
   },
   "hillfort": {
-   "half": [20.0, 20.0], "height": 11.0, "lay": "open", "ground": "rise", "spot": [0.0, 7.4], "seen": 600.0, "passes": [],
+   "half": [20.0, 20.0], "height": 11.0, "lay": "open", "ground": "rise", "spot": [0.0, 7.4], "seen": 600.0, "passes": [], "fray": false,
    "people": [
     {"hook": "person:keeper", "look": {"role": "guard", "wealth": "poor"}, "does": "idle_look", "hours": [0.0, 24.0], "states": ["intact", "occupied", "ruined"]},
     {"hook": "person:watch", "look": {"role": "guard", "wealth": "poor"}, "holds": "spear", "does": "idle_look", "hours": [5.0, 21.0], "states": ["intact", "occupied", "ruined"]}
@@ -15,33 +15,33 @@
    "beasts": [{"hook": "beast:crow", "species": "crow", "clip": "stand"}]
   },
   "ruined_tower": {
-   "half": [12.0, 12.0], "height": 19.5, "lay": "open", "ground": "rise", "spot": [0.0, 5.2], "seen": 800.0, "passes": [],
+   "half": [12.0, 12.0], "height": 19.5, "lay": "open", "ground": "rise", "spot": [0.0, 5.2], "seen": 800.0, "passes": [], "fray": false,
    "beasts": [{"hook": "beast:crow", "species": "crow", "clip": "stand"}]
   },
   "battlefield": {
-   "half": [20.0, 16.0], "height": 7.5, "lay": "open", "ground": "open", "spot": [0.0, 1.8], "seen": 420.0, "passes": [],
+   "half": [20.0, 16.0], "height": 7.5, "lay": "open", "ground": "open", "spot": [0.0, 1.8], "seen": 420.0, "passes": [], "fray": false,
    "people": [{"hook": "person:seeker", "look": {"role": "beggar", "sex": "f"}, "does": "idle_look", "hours": [7.0, 11.0], "states": ["intact", "occupied", "abandoned"]}],
    "beasts": [{"hook": "beast:crow", "species": "crow", "clip": "stand"}]
   },
   "plague_pit": {
-   "half": [11.0, 10.0], "height": 7.0, "lay": "open", "ground": "level", "spot": [0.0, 6.2], "seen": 300.0, "passes": [],
+   "half": [11.0, 10.0], "height": 7.0, "lay": "open", "ground": "level", "spot": [0.0, 6.2], "seen": 300.0, "passes": [], "fray": false,
    "beasts": [{"hook": "beast:crow", "species": "crow", "clip": "stand"}]
   },
   "mausoleum_row": {
-   "half": [14.0, 19.5], "height": 11.0, "lay": "open", "ground": "level", "spot": [0.0, 10.5], "seen": 420.0, "passes": [],
+   "half": [14.0, 19.5], "height": 11.0, "lay": "open", "ground": "level", "spot": [0.0, 10.5], "seen": 420.0, "passes": [], "fray": false,
    "people": [{"hook": "person:sexton", "look": {"role": "servant", "sex": "m", "age_band": "old"}, "does": "idle_look", "hours": [6.0, 11.0], "states": ["intact", "occupied", "abandoned"]}],
    "beasts": [{"hook": "beast:crow", "species": "crow", "clip": "stand"}, {"hook": "beast:cat", "species": "cat", "clip": "stand"}]
   },
   "giant_grave": {
-   "half": [16.0, 11.0], "height": 9.0, "lay": "open", "ground": "open", "spot": [0.0, 5.6], "seen": 420.0, "passes": [],
+   "half": [16.0, 11.0], "height": 9.0, "lay": "open", "ground": "open", "spot": [0.0, 5.6], "seen": 420.0, "passes": [], "fray": false,
    "beasts": [{"hook": "beast:crow", "species": "crow", "clip": "stand"}]
   },
   "bog_body_site": {
-   "half": [10.0, 9.0], "height": 6.5, "lay": "open", "ground": "mire", "spot": [0.0, 2.6], "seen": 260.0, "passes": [],
+   "half": [10.0, 9.0], "height": 6.5, "lay": "open", "ground": "mire", "spot": [0.0, 2.6], "seen": 260.0, "passes": [], "fray": false,
    "beasts": [{"hook": "beast:crow", "species": "crow", "clip": "stand"}]
   },
   "cliff_dwellings": {
-   "half": [16.0, 11.0], "height": 15.5, "lay": "open", "ground": "cliff", "spot": [0.0, -3.5], "seen": 700.0, "passes": [],
+   "half": [16.0, 11.0], "height": 15.5, "lay": "open", "ground": "cliff", "spot": [0.0, -3.5], "seen": 700.0, "passes": [], "fray": false,
    "people": [{"hook": "person:lookout", "look": {"role": "bandit"}, "does": "idle_look", "hours": [17.0, 23.0], "states": ["intact", "occupied", "ruined"]}]
   }
  }

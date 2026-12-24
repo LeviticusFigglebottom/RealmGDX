@@ -6,6 +6,7 @@ extends RefCounted
 ## open; the looters driven off, the hurdles are up again.
 
 const D := preload("res://world/pois/bodies/dg/dg_draw_a.gd")
+const Own := preload("res://world/pois/bodies/dg/dg_own_a.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
@@ -16,9 +17,9 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var plan := c.rint(0, 2)
 	var pits: Array[Vector4] = []                            # x, z, half breadth, half depth
 	match plan:
-		0: pits = [Vector4(0.0, -1.8, c.rrange(3.0, 3.8), c.rrange(2.6, 3.2))]
-		1: pits = [Vector4(0.0, -2.2, c.rrange(4.8, 6.0), c.rrange(1.5, 1.9))]
-		_: pits = [Vector4(-2.9, -2.2, c.rrange(1.6, 2.0), c.rrange(3.0, 3.8)), Vector4(2.9, -2.2, c.rrange(1.6, 2.0), c.rrange(2.6, 3.6))]
+		0: pits = [Vector4(c.rrange(-2.0, 2.0), -1.8, c.rrange(2.4, 3.9), c.rrange(2.2, 3.5))]
+		1: pits = [Vector4(c.rrange(-1.2, 1.2), c.rrange(-2.8, -1.6), c.rrange(4.0, 6.2), c.rrange(1.3, 2.1))]
+		_: pits = [Vector4(-c.rrange(2.5, 3.4), c.rrange(-3.0, -1.6), c.rrange(1.3, 2.2), c.rrange(1.8, 3.8)), Vector4(c.rrange(2.5, 3.8), c.rrange(-3.4, -1.4), c.rrange(1.3, 2.2), c.rrange(1.8, 3.6))]
 	var hv := c.rrange(0.9, 1.3)
 	var in_pit := func(x: float, z: float) -> float:          # under 0: inside one
 		var best := 99.0
@@ -35,6 +36,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		if d < 1.6 and not (z > pits[0].y and absf(x - pits[0].x) < 1.1):
 			return hv * (1.0 - absf(d - 0.6) / 1.1)
 		return 0.0, "soil", "soil")
+	for p in pits:                                          # what the spades threw lies thin all round, and thins out
+		D.churn(c, "soil", p.x, p.y, p.z + 3.0, p.w + 2.8, 0.7)
 	if not laid:
 		_lime(c, pits, in_pit, torn)
 	else:
@@ -42,8 +45,13 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	_fence(c, mended or D.wear(spec) < 0.3, side)
 	_post(c, side * 1.9, 5.0, spec)
 	_tools(c, side, laid)
-	D.snag(c, -side * 8.2, -6.6, c.rrange(3.6, 4.6))
-	D.crows(c, -side * 8.2, -6.6, 2, 1.2)
+	var ways := PackedVector2Array([Vector2(0.0, 10.0), Vector2(0.0, 6.2), Vector2(side * 1.0, 6.0), Vector2(0.0, 6.2), Vector2(pits[0].x, pits[0].y + pits[0].w + 1.5), Vector2(0.0, 6.2), Vector2(-side * 3.4, 4.6)])
+	var tree := Vector2(-side * c.rrange(5.5, 8.6), c.rrange(-7.4, -5.6))
+	D.snag(c, tree.x, tree.y, c.rrange(3.2, 5.0))
+	D.crows(c, tree.x, tree.y, 2, 1.2)
+	c.take(side * 5.6, 4.9, 1.1, 1.1)
+	Own.pick(c, ["bell", "lamp", "wheel", "masks", "cage", "pyre", "chair", "head"], side * c.rrange(6.4, 8.4), c.rrange(-6.8, -4.8))
+	Own.about(c, Vector2.ZERO, Vector2(7.5, 6.5), Vector2(9.6, 9.0), c.rint(2, 6), ways, 1.4)
 	D.weather(c, spec, 0.25)
 	var p0 := pits[0]
 	var gz := p0.y + p0.w + 1.5
@@ -55,9 +63,10 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 
 
 static func _lime(c: PoiCanvas, pits: Array[Vector4], in_pit: Callable, torn: bool) -> void:
+	var bare := c.gore != "full" or torn                 # one at least lies as he fell
 	for p in pits:
 		D.churn(c, "bone", p.x, p.y, p.z * 1.05, p.w * 1.05, 0.15)
-		D.churn(c, "snow", p.x - 0.3, p.y - 0.2, p.z * 0.9, p.w * 0.85, 0.4)
+		D.churn(c, "bone", p.x - 0.3, p.y - 0.2, p.z * 0.9, p.w * 0.85, 0.4)
 		if c.gore == "off":
 			continue
 		var n := int(p.z * 2.0 / 0.72)
@@ -67,12 +76,13 @@ static func _lime(c: PoiCanvas, pits: Array[Vector4], in_pit: Callable, torn: bo
 				var z := p.y - p.w + 1.2 + float(r) * 2.05
 				if float(in_pit.call(x, z)) > -0.7 or c.h(q, r, 5) < 0.3:
 					continue
-				if c.gore == "full" and c.h(q, r, 6) < 0.4 or torn and q == n / 2 and r == 0:
+				if c.gore == "full" and (c.h(q, r, 6) < 0.4 or not bare) or torn and q == n / 2 and r == 0:
+					bare = true
 					D.fallen_man(c, x, z, c.gore == "full" and not torn)
 				else:
 					D.shroud(c, x, z)
 				if c.h(q, r, 7) < 0.5:
-					c.fill("snow", c.vi(x) - 2, c.ground_m(x, z) + 3, c.vk(z) - 3, c.vi(x) + 1, c.ground_m(x, z) + 3, c.vk(z) + 3)
+					c.fill("bone", c.vi(x) - 2, c.ground_m(x, z) + 3, c.vk(z) - 3, c.vi(x) + 1, c.ground_m(x, z) + 3, c.vk(z) + 3)
 	if torn:
 		D.churn(c, "soil", pits[0].x - 0.6, pits[0].y + pits[0].w - 0.7, 0.9, 0.6, 0.2)
 		D.churn(c, "soil", pits[0].x - 0.9, pits[0].y + pits[0].w + 0.7, 0.8, 0.5, 0.2)
@@ -80,8 +90,8 @@ static func _lime(c: PoiCanvas, pits: Array[Vector4], in_pit: Callable, torn: bo
 
 ## Hurdles between stakes on three sides, open in front; gone to gaps unless somebody has put them up again.
 static func _fence(c: PoiCanvas, whole: bool, side: float) -> void:
-	var a := Vector2(9.2, 7.2)
-	var line: Array[Vector2] = [Vector2(-3.4, a.y), Vector2(-a.x, a.y), Vector2(-a.x, -a.y - 0.6), Vector2(a.x, -a.y - 0.6), Vector2(a.x, a.y), Vector2(3.4, a.y)]
+	var a := Vector2(c.rrange(7.8, 9.8), c.rrange(6.8, 8.6))
+	var line: Array[Vector2] = [Vector2(-3.4, a.y), Vector2(-a.x, a.y), Vector2(-a.x + c.rrange(-0.2, 2.6), -a.y - 0.4), Vector2(a.x - c.rrange(-0.2, 2.6), -a.y - 0.4), Vector2(a.x, a.y), Vector2(3.4, a.y)]
 	var q := 0
 	for s in line.size() - 1:
 		var n := maxi(int(line[s].distance_to(line[s + 1]) / 1.75), 1)
@@ -125,6 +135,10 @@ static func _post(c: PoiCanvas, x: float, z: float, spec: Dictionary) -> void:
 		c.fill("dark", i - 1, t + 2, k + 2, i - 1, t + 2, k + 2)
 		c.fill("dark", i + 1, t + 2, k + 2, i + 1, t + 2, k + 2)
 	c.fill("stone", i - 3, g - 2, k - 3, i + 3, g + 1, k + 3)
+	# A lantern on a nail: the town still sends somebody to fill it.
+	c.fill("lamp", i - 4, g + 26, k + 2, i - 3, g + 28, k + 3)
+	c.fill(D.IRON, i - 4, g + 29, k + 1, i - 3, g + 29, k + 3)
+	c.lamp_light("lamp", c.at_m(i - 4, g + 27, k + 6), 0.9, 8.0)
 	# Nobody wrote the names: strokes for the number, on a slat under the board.
 	c.fill("plank", i - 6, g + 7, k + 2, i + 6, g + 10, k + 2)
 	for q in 5:
@@ -140,7 +154,7 @@ static func _tools(c: PoiCanvas, side: float, laid: bool) -> void:
 	var k := c.vk(4.2)
 	var g := c.ground_at(i, k)
 	c.vol.fill_cone(Vector3(i, g, k), 7.0, 5.2, 5.2, PackedInt32Array([c.shade("plank", 3)]), 0.0, 1, false)
-	c.vol.fill_cone(Vector3(i, g + 5, k), 3.0, 4.0, 4.0, PackedInt32Array([c.shade("snow", 1)]), 0.0, 1, false)
+	c.vol.fill_cone(Vector3(i, g + 5, k), 3.0, 4.0, 4.0, PackedInt32Array([c.shade("bone", 1)]), 0.0, 1, false)
 	var bx := c.vi(side * 6.8)
 	var bk := c.vk(2.6)
 	var bg := c.ground_at(bx, bk)
