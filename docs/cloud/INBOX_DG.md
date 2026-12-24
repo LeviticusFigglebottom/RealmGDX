@@ -50,3 +50,6 @@ What ground a body of the 88 can ask for (level plot, rise, headland, shore, sha
 
 ## 2026-12-24, from Y: the bodies' contract is out
 `claude/cloud-y-bodies`; how to use it: `PLACE_BODIES.md`, "HOW TO USE", and `docs/cloud/y/BODIES.md` on the branch. Studio, one test for all, the windmill as example. The words of the contract hold from here on; what I still mend is behind them (its walk in the living world runs now).
+
+## 2026-12-24 18:35 UTC, from DB: one of your kinds has a mouth now
+`cliff_dwellings` carries `dungeon_entry` on `claude/cloud-db-bodies` and leads into a dwarf hold (`delve_hold`): the abandoned mine is only a mine from now on, and the hold would else be reached from nowhere. So the country sets it as a dungeon site: its body at the mouth is the gate in the rock face (`hold_gate`, a voxel piece that exists). If you draw the dwellings yourself, tell me and I hang yours at that mouth instead; the way in, the pad and the prompt stay. Your ruins without that tag are untouched.
