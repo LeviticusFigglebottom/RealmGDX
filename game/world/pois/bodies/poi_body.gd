@@ -160,6 +160,9 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 				if t.road_edge(q.x, q.y) < 0.5 or t.river_edge(q.x, q.y) < 1.0 or not t.building_clear(q.x, q.y):
 					s += 40.0
 					clear = false
+		if t.taken(mid, half, yaw):                             # a hamlet's plots, a set piece, a mouth
+			s += 400.0
+			clear = false
 		s += (hi - lo) * (1.0 if open else 4.0)
 		s -= clampf(t.road_edge(mid.x, mid.y) - t.road_edge(at.x, at.y), -6.0, 6.0) * 0.15      # its back is to the wild
 		if s < best_s - 0.0001:
@@ -178,6 +181,18 @@ static func floor_of(hs: PackedFloat32Array) -> float:
 	var all := hs.duplicate()
 	all.sort()
 	return maxf(top, all[15])
+
+
+static func corners(mid: Vector2, half: Vector2, yaw: float) -> PackedVector2Array:
+	return PackedVector2Array([mid + turn(Vector2(-half.x, -half.y), yaw), mid + turn(Vector2(half.x, -half.y), yaw), mid + turn(half, yaw), mid + turn(Vector2(-half.x, half.y), yaw)])
+
+
+## How far a point lies from a box's sides.
+static func box_dist(box: PackedVector2Array, p: Vector2) -> float:
+	var d := INF
+	for i in box.size():
+		d = minf(d, Geometry2D.get_closest_point_to_segment(p, box[i], box[(i + 1) % box.size()]).distance_to(p))
+	return d
 
 
 ## The ground worldgen laid for a place while it designed the country (PLACES_GROUND.md: `ground` of a row of RegionDesign.places), or {}.

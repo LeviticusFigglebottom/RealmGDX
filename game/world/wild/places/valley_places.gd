@@ -331,6 +331,8 @@ class BodyGround extends WildPlaces.Terrain:
 		return v if BASIN.has_point(Vector2(x, z)) else c
 	func height(x: float, z: float) -> float:
 		return _at(x, z).height(x, z)
+	func taken(mid: Vector2, half: Vector2, yaw: float) -> bool:
+		return _at(mid.x, mid.y).taken(mid, half, yaw)
 	func road_edge(x: float, z: float) -> float:
 		return _at(x, z).road_edge(x, z)
 	func river_edge(x: float, z: float) -> float:
