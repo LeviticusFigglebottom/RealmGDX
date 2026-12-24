@@ -1,12 +1,12 @@
-# Result 1224_211245_worldgen_gt8 (final, 21:38 UTC, by GT8)
+# Result 1224_211245_worldgen_gt8 (final, 22:50 UTC, by GT8)
 - branch: claude/prod-worldgen-country@5d4d5455; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
-| part | rc | s | SCRIPT ERROR | leak lines |
-|---|---|---|---|---|
-| test_biome_flora | 0 | 456 | 0 | 0 |
-| test_every_script_loads | 0 | 211 | 0 | 0 |
-| test_settlement_looks | 0 | 106 | 0 | 0 |
-| test_settlement_placement | 1 | 176 | 0 | 0 |
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| test_biome_flora | PASS | 0 | 456 | 0 | 0 |
+| test_every_script_loads | PASS | 0 | 211 | 0 | 0 |
+| test_settlement_looks | PASS | 0 | 106 | 0 | 0 |
+| test_settlement_placement | **FAIL** | 1 | 176 | 0 | 0 |
 
 **test_biome_flora** (rc=0, 456 s)
 ```
