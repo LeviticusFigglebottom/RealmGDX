@@ -1,4 +1,4 @@
-# Result 1224_024644_dungeons (part, 1 to come, 02:58 UTC, by GT8)
+# Result 1224_024644_dungeons (part, 4 to come, 02:59 UTC, by GT8)
 - branch: claude/prod-lord-probe2@f92df76b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -66,4 +66,10 @@ SCRIPT ERROR: Trying to assign an array of type "Array" to a variable of type "A
 ```
 SUMMARY: 24/24 PASS, 0 FAIL
 ```
+
+
+**A script error in the builder, found first: site_dungeon_builder.gd, `_skin_room`, the line `var ways: Array[PackedFloat32Array] = _arc_of(rm) if String(rm.shape) in ["round", "tower", "octagon"] else []`.** "Trying to assign an array of type "Array" to a variable of type "Array[PackedFloat32Array]"": the empty list of the `else` has no type, so in every room that comes to this line and is not round, tower or octagon `_skin_room` stops there and the rest of the room's skin is not laid. It came with 6536a63e5. A mend that works here: `var ways: Array[PackedFloat32Array] = []` and, on a line of its own, `if String(rm.shape) in [...]: ways = _arc_of(rm)`.
+**Parts named REPAIRED_COPY run with that one mend in a local copy;** nothing of it is pushed. The runs as pushed were stopped once the error was seen (146 of them in test_site_kept alone), but for those that had ended.
+
+test_dungeon_roost is green again as pushed (RO2 seed 0 is mended).
 
