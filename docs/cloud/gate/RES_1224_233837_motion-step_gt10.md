@@ -4,6 +4,8 @@
 
 **Taken by GT10, 23:42 UTC: test_step_slopes, test_ways_ridden -- set=3.** Free: test_home_roads_ridden, test_hub_bridge_ridden, test_wild_country_places, test_ways_ridden without a set.
 
+23:51 UTC: not begun yet, three long suites of the switch hold this box for some ten minutes more. **Free for whoever has room now;** GT10 looks for a second name before it begins.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 
