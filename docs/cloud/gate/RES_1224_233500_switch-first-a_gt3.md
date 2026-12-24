@@ -1,15 +1,22 @@
-# Result 1224_233500_switch-first-a_gt3 (part, 12 to come, 23:44 UTC, by GT3)
+# Result 1224_233500_switch-first-a_gt3 (part, 11 to come, 23:45 UTC, by GT3)
 - branch: claude/cloud-t-switch @ d7bfed25c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 REALM_REGION unset: the country as a new journey gets it. A row ending in `.region_0` is the same suite on the same sha with REALM_REGION=0: green there, the red is the switch's; red there too, it is the tree's own.
 
-1 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_camp_mod_e2e, test_pack_dungeon_e2e
+**test_config_menu_offer: the switch's, twice over (whole and without a crash with REALM_REGION=0).**
+
+1. **A crash as the game ends** (exit -6, "corrupted size vs. prev_size in fastbins"), right after "Error calling deferred method: 'RefCounted::_made'". `_made` is in scenes/menu/journey_places.gd: with the country on, New Journey has a worker make the country's plan ("start places"), and that worker calls `_made.call_deferred` when it is done. Nobody waits for it when the page or the game is left before that. By the source, not proved on a player's way: **who quits from New Journey within the seconds the plan takes can meet it.** Cure: keep the task's id, wait for it when the page goes (NOTIFICATION_PREDELETE or the menu's exit) and call nothing after that.
+2. **Six rows O1 want the country's rules hidden,** and with the country on they are offered: world.size, world.size_km, world.climate_spread, world.dungeon_density, biomes.target_count and the like. That is what the switch is for; the test has to ask for them by whether the country is open. For T: is each of them meant to be on the page tonight?
+
+3 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_camp_mod_e2e, test_pack_dungeon_e2e
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_camp_mod_e2e | **red** | 283 | 3.3 | 2 |
 | test_config_menu_offer | **red** | 73 | 2.5 | 2 |
+| test_config_menu_offer.region_0 | PASS | 81 | 2.5 | 2 |
 | test_pack_dungeon_e2e | PASS | 202 | 3.8 | 3 |
+| test_world_days_follow | PASS | 52 | 2.7 | 2 |
 
 test_camp_mod_e2e:
 ```
