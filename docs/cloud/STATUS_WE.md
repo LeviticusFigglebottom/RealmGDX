@@ -73,6 +73,7 @@ Written 19:35 UTC for a stranger. The lane is WE: weather that acts, seasons, ho
 | - | S06, G032 (causes of plague and drought, flood), P41, P43, P51, G065, G120 | history's odds; monsters; burnt houses | with PR/U, DB, worldgen: not touched |
 
 ## Log
+**2026-12-24 19:10 UTC. The lead's answer is here; begun:** (1) what snow, rain, frost, flood, drought, wind and storm do to each of the 88 kinds of place and its people, through Y's contract; (2) A115, the camp that moves with the season. Added to the READY sha: the country bot's planted fault is caught (KB3), ice and roads journeys green on it; fire, poaching and horses run.
 **2026-12-24 18:55 UTC. READY: `claude/cloud-we-next6` `ffa34517623e496e3398771965e76e0e1e8dcb52`**, on next6 ef1aaf9ca, everything of WE in it.
 - **Ran on the joined tree:** `chronicle_ci` ALL PORTABLE GATES PASS; every script loads; open sky journey 18/18, sight journey, settlement sky, `test_w_travel_live`; the country bot 11/11 (six lands, a stormy autumn week; its planted fault runs now).
 - **Ran just before ef1aaf9ca was merged in** (that merge brought tests, the levy and the DLLs): start season, weather lands, weather acts, weather carry, country journey, water journey 19/19, sickness journey 29/29, home plants, life companions, `data_tools_ci` 106 of 106. The data gates were whole before the last mend (weather carry); after it twelve of the lints ran again, `op_lint` too, all clean.
