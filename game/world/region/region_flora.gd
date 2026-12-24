@@ -245,6 +245,7 @@ static func _draw(list: Array, u: float) -> String:
 
 const FAR_SLOPE_M := Vector2(110.0, 170.0)      # from the green (the origin): the near mix up to x, `far_trees` alone past y
 const STEP_M := 0.25
+const LONE_SHARE := 0.25              # of what gathers, so much stands scattered besides
 const RIM_FW := 0.55                  # woods thinner than this are an edge (data `rim`)
 var _climbs := {}
 const SPOIL_M := 45.0
@@ -500,5 +501,8 @@ func _choose_of(e: Dictionary, bi: int, bid: String, x: float, z: float, gi: int
 			v2 = _draw(rocks, _h2(gi, gj, s + 8))
 		else:
 			v2 = _draw(e["under"], _h2(gi, gj, s + 9))
+		for fd2: Array in gathers:                       # what gathers stands by itself only now and then, or no group is seen
+			if ((fd2[0] as Array)[0] as Array).has(v2) and _h2(gi, gj, s + 557) > LONE_SHARE:
+				return [""]
 		return [v2, false] if v2 != "" else [""]
 	return [""]
