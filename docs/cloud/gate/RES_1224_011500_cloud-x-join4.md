@@ -1,6 +1,6 @@
-# Result 1224_011500_cloud-x-join4 (part, 15 to come, by GT6)
+# Result 1224_011500_cloud-x-join4 (part, 14 to come, by GT6)
 - branch: claude/cloud-x-join4 @ 41145e8b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 2 red, 15 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 7
+- **4 pass, 3 red, 14 to come**; SCRIPT ERROR lines: 12; leak or orphan lines: 9
 
 Taken by GT6, 24 December 01:14 UTC, since GT7 has more than 500 rows of next5 before it; it comes after key-looks and chart-survey-b.
 
@@ -14,6 +14,7 @@ Taken by GT6, 24 December 01:14 UTC, since GT7 has more than 500 rows of next5 b
 | test_first_ten_minutes | 41145e8b | **FAIL** rc=1 | 526 | 4.7 | 0 |
 | test_delve_e2e | 41145e8b | pass | 279 | 4.7 | 0 |
 | test_ws8_dungeon_occupants | 41145e8b | **FAIL** rc=1 | 102 | 3.1 | 0 |
+| test_n_family_e2e | 41145e8b | **FAIL** rc=20 | 520 | 4.7 | 12 |
 | test_n_weave_e2e | 41145e8b | pass | 315 | 4.3 | 0 |
 
 **test_first_ten_minutes** @ 41145e8b (rc=1, 526 s)
@@ -26,4 +27,40 @@ Taken by GT6, 24 December 01:14 UTC, since GT7 has more than 500 rows of next5 b
 ```
   [FAIL] [W3] The giant spider spins live MatterSim mon_web at its quarry (cells blamed on it) -- web 0 -> 0, blame_slot=13 cells=0, events=0, tick 0.18 ms over 40 frames
 SUMMARY: 10/11 PASS, 1 FAIL (71227 ms)
+```
+
+**test_n_family_e2e** @ 41145e8b (rc=20, 520 s)
+```
+  [FAIL] COURT :: approval reaches the proposal over days -- approval=64 days=8
+  [FAIL] COURT :: the suitor can be found to propose
+  [FAIL] PET :: the interact key opens the stray's card
+SCRIPT ERROR: Invalid call. Nonexistent function 'dismiss' in base 'Nil'.
+  [FAIL] PET :: the hound is taken home (the sim's pet)
+  [FAIL] DICE :: the table is prompted
+  [FAIL] DICE :: the interact key opens the table's card
+SCRIPT ERROR: Invalid call. Nonexistent function 'present' in base 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'present' in base 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'present' in base 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'present' in base 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'present' in base 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'present' in base 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'present' in base 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'present' in base 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'present' in base 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'present' in base 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'dismiss' in base 'Nil'.
+  [FAIL] PERFORM :: the interact key at the barrel opens its card
+  [FAIL] PERFORM :: tips by crowd and skill land in the purse -- tips=0 crowd=9
+  [FAIL] PERFORM :: once a day
+  [FAIL] CHILD :: a child is born over the nights -- nights=6
+  [FAIL] DEATH :: standing in the bandit camp the player falls
+  [FAIL] DEATH :: the heir takes up the road (generation 2) -- Rowan Wainwright
+  [FAIL] DEATH :: the parent is in the lineage, dead
+  [FAIL] DEATH :: the purse passes on less the tax -- tax=-1 purse 140 -> 140
+  [FAIL] DEATH :: the heir stands at home on their feet
+  [FAIL] DEATH :: a notice remembers the parent
+  [FAIL] DEATH :: the last card names parent and heir
+  [FAIL] DEATH :: a resident remarks on the parent -- Dain Holloway: "Well, you tried."
+  [FAIL] SAVE :: Continue offers the journey -- no valid save available
+  [FAIL] SAVE :: the valley comes back
 ```
