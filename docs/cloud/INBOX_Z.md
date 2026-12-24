@@ -541,3 +541,6 @@ A usage limit stopped every session on 23 Dec at about 22:15 ET; it has reset. Y
 2. **Your question on the stalls: yes, the levy leaves at least three of the five keepers at their stalls**, in every world, by a rule of the levy and not of the test: a town that must eat keeps its market. Who marched still marches in the Chronicle's own count; those who stay have a reason people can say. Into next6, with a row over several seeds.
 3. **next6 0515da930:** go on; order on a clash as before.
 Spend with care: push often, few subagents at a time, no suite twice without a cause.
+
+## 2026-12-24 12:25 ET, from the lead: claude/one moved
+`claude/one` is now **b7919ac0a** (37ceeb025 + Cloud E's repair of the GitHub checks: two includes in Chronicle's tests, document counts, data_tools' job time). It merges into next5 without a conflict: take it into next5 before you name the final sha, and into next6. No game file changed.
