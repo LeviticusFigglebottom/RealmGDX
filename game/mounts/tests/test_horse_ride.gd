@@ -350,7 +350,8 @@ func _run() -> void:
 	_ok("STAMINA", "the canter drains less than the gallop", c0 >= c1 and float(MountData.gait(&"canter")["drain"]) < float(MountData.gait(&"gallop")["drain"]), "%.1f -> %.1f" % [c0, c1])
 	hb.queue_free()
 
-	# ---- TURN
+	# ---- TURN (how she turns; that she slows for a bend is test_horse_gaits' BEND)
+	HorseBody.gathers = false
 	var rates := {}
 	var radii := {}
 	for g: StringName in [&"walk", &"trot", &"canter", &"gallop"]:
@@ -364,6 +365,7 @@ func _run() -> void:
 				hb.sprint_t = 0.0
 		var y0 := hb.heading
 		var peak := 0.0
+		var over := 0.0
 		var p0 := hb.global_position
 		for _i in 120:                                    # 2 s asking for a steady right turn (0.6 rad off the nose)
 			var right := hb.forward().rotated(Vector3.UP, -0.6)
@@ -371,6 +373,8 @@ func _run() -> void:
 			if g == &"canter":
 				hb.sprint_t = 0.0
 			peak = maxf(peak, absf(hb.yaw_rate))
+			over = maxf(over, absf(hb.yaw_rate) - MountData.turn_rate_at(hb.speed))
+		_ok("TURN", "at the %s she turns no faster than her speed allows" % g, over < 0.1, "%.2f rad/s over" % over)
 		rates[g] = peak
 		var turned := absf(wrapf(hb.heading - y0, -PI, PI))
 		radii[g] = hb.global_position.distance_to(p0) / maxf(turned, 0.01)
@@ -379,6 +383,7 @@ func _run() -> void:
 	_ok("TURN", "the turn rate falls with speed", rates[&"walk"] > rates[&"trot"] and rates[&"trot"] > rates[&"canter"] and rates[&"canter"] > rates[&"gallop"], str(rates))
 	_ok("TURN", "the gallop turns no faster than its data rate", rates[&"gallop"] <= float(MountData.gait(&"gallop")["turn"]) + 0.15, "%.2f rad/s" % rates[&"gallop"])
 	_ok("TURN", "the faster, the wider the turn", radii[&"gallop"] > radii[&"trot"] * 2.0 and radii[&"trot"] > radii[&"walk"], str(radii))
+	HorseBody.gathers = true
 	hb = _horse("flat")
 	_drive(hb, 6.0, X, true)
 	var p_rel := hb.global_position

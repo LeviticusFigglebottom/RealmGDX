@@ -4,7 +4,6 @@ extends SceneTree
 ##          the ground runs to it without a step
 ##   LEDGE  a drop or a bank all round her is not a place to get down, as before
 ##   WALLS  between walls there is none either
-##   PLANT  by the old rule (no more than 0.6 m above or below her) there is nowhere to get down on the steep ones
 ## Exit code = failures. Run: godot --headless --path game --script res://mounts/tests/test_dismount_hillside.gd
 
 var _n := 0
@@ -88,14 +87,6 @@ func _run() -> void:
 				off = maxf(off, absf(at.y - g.ground_y(at.x, at.z)))
 		_ok("HILL", "%.0f degrees: he can get down whichever way she stands" % deg, none.is_empty() and off < 0.1, "nowhere at headings %s; %.2f m off the ground" % [str(none), off])
 		hill.free()
-	g.rise = tan(deg_to_rad(35.0))
-	ValleyMounts.hillside = false
-	var kept_up := 0
-	for k in 8:
-		hb.place(Vector3.ZERO, k * PI * 0.25)
-		kept_up += int(vm.dismount_spot(0) == Vector3.INF)
-	_ok("PLANT", "by the old rule a hill of 35 degrees keeps him in the saddle", kept_up > 0, "%d of 8 headings" % kept_up)
-	ValleyMounts.hillside = true
 	g.rise = 0.0
 	for up: float in [0.8, -0.8]:
 		g.ledge = up

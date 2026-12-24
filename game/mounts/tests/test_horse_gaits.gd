@@ -6,6 +6,8 @@ extends SceneTree
 ##   PACE   the trot outruns a man who runs his best; a gallop has wind for half a minute, a canter for minutes, and the wind
 ##          comes back at the trot; a better horse is better in just that
 ##   ROAD   2 km with sprint held, as a newcomer rides, against the same 2 km run: she wins clearly
+##   BEND   a road with bends of 60 degrees every 40 m, sprint held, the rider looking as far ahead as he goes in 0.8 s: she gathers
+##          herself for the bends and stays within 4 m of it; planted, as she was, she is carried wide
 ##   godot --headless --path game --script res://mounts/tests/test_horse_gaits.gd [-- plant=1]
 const DT := 1.0 / 60.0
 const SLIDE := 0.09                 # m a hoof may creep in one stance
@@ -56,6 +58,7 @@ func _run() -> void:
 		_hill(deg)
 	_pace()
 	_road()
+	_bends()
 	print("HORSE GAITS: %d checks, %d failed%s" % [_n, _bad, " (planted)" if _plant else ""])
 	quit(1 if _bad > 0 else 0)
 
@@ -194,3 +197,41 @@ func _road() -> void:
 	var foot := 2000.0 / RigActor.SPRINT
 	_ok("ROAD", "2 km with sprint held, on her and on foot: she needs less than two thirds of his time", float(t[false]) < foot * 0.66 and float(t[true]) < foot * 0.66,
 		"off the road %.0f s, on it %.0f s, he %.0f s" % [t[false], t[true], foot])
+
+
+## [the furthest she comes from the road's line, seconds] along the bends.
+func _wide(gathers: bool) -> Array:
+	HorseBody.gathers = gathers
+	var pts := PackedVector2Array()
+	var at := Vector2.ZERO
+	for leg in 12:
+		var d := Vector2.from_angle(deg_to_rad(30.0 if leg % 2 == 0 else -30.0))
+		for k in 20:
+			pts.append(at)
+			at += d * 2.0
+	var hb := _horse(0.0, "bramble", true)
+	var i := 1
+	var s := 0.0
+	var off := 0.0
+	while i < pts.size() and s < 200.0:
+		var me := Vector2(hb.global_position.x, hb.global_position.z)
+		while i < pts.size() and me.distance_to(pts[i]) < maxf(6.0, hb.speed * 0.8):
+			i += 1
+		if i >= pts.size():
+			break
+		var to := pts[i] - me
+		hb._step(Vector3(to.x, 0.0, to.y), true, false, DT, true, true)
+		s += DT
+		var near := INF
+		for k in range(maxi(1, i - 14), i + 1):
+			near = minf(near, me.distance_to(Geometry2D.get_closest_point_to_segment(me, pts[k - 1], pts[k])))
+		off = maxf(off, near)
+	hb.queue_free()
+	HorseBody.gathers = true
+	return [off, s]
+
+
+func _bends() -> void:
+	var now := _wide(not _plant)
+	var was := _wide(false)
+	_ok("BEND", "in a road's bends with sprint held she keeps within 4 m of it", float(now[0]) < 4.0, "%.1f m in %.0f s; as it was %.1f m in %.0f s" % [now[0], now[1], was[0], was[1]])

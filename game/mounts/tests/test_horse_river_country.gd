@@ -76,6 +76,21 @@ func _come(v: LivingValley, p: Vector2) -> bool:
 	return false
 
 
+## What is against each of the places beside, behind and before her (as ValleyMounts.dismount_spot takes them).
+func _why(mo: ValleyMounts, hb: HorseBody) -> String:
+	var c := hb.global_position
+	var f := hb.forward()
+	var r := Vector3(f.z, 0.0, -f.x)
+	var out: Array[String] = []
+	for row: Array in [["l", -r * 1.2], ["r", r * 1.2], ["l2", -r * 1.8], ["r2", r * 1.8], ["back", -f * (HorseBody.BODY_HALF + 1.0)], ["front", f * (HorseBody.BODY_HALF + 1.0)]]:
+		var q: Vector3 = c + (row[1] as Vector3)
+		q.y = hb.terrain.ground_y(q.x, q.z)
+		var w := hb.terrain.water_y(q)
+		out.append("%s %+.1f m%s%s%s" % [row[0], q.y - hb.terrain.ground_y(c.x, c.z), "" if mo.world.is_walkable(q) else " unwalkable", " water" if is_finite(w) and w - q.y > 0.5 else "",
+			"" if mo._room_at(q, hb) else " no room"])
+	return ", ".join(out)
+
+
 func _run() -> void:
 	var j := await LJ.begin(self, "horse_river_country")
 	var v := j.get("v") as LivingValley
@@ -90,6 +105,9 @@ func _run() -> void:
 	hb.mode = &"stabled"
 	var asks: Object = River.new()                       # (for its questions; it never runs)
 	var spots := _waters(v)
+	for s: String in OS.get_cmdline_user_args():
+		if s.begins_with("spot="):                       # spot=x,z: that one alone
+			spots = [[0.0, Vector2(float(s.trim_prefix("spot=").get_slice(",", 0)), float(s.trim_prefix("spot=").get_slice(",", 1)))]]
 	_gate("CR0", spots.size() >= 6, "there is water with steep ground about it", "%d spots" % spots.size())
 	var lost: Array[String] = []
 	var trap: Array[String] = []
@@ -117,7 +135,7 @@ func _run() -> void:
 		else:
 			mo.riding[0] = "bramble"
 			if mo.dismount_spot(0) == Vector3.INF:
-				up_there.append("%s at %s" % [str(p), str(hb.global_position.snapped(Vector3.ONE * 0.1))])
+				up_there.append("%s at %s: %s" % [str(p), str(hb.global_position.snapped(Vector3.ONE * 0.1)), _why(mo, hb)])
 			mo.riding.clear()
 			HorseBody.scramble = false
 			old += int(not bool(asks.call(&"_rides_out", hb, p)))

@@ -35,7 +35,11 @@ const WALL_RAY_Y := 0.9
 const SCRAMBLE_M := 8.0
 
 var _wet_at := Vector2.INF           # where she last stood in water
+const BEND_FROM := 0.30              # rad between her way and the way asked: from here she gathers herself for the bend ...
+const BEND_FULL := 0.90              # ... and here she is down to a trot
+const BEND_BRAKE := 4.0              # m/s per second while she does
 static var hill := true              # tests: false = her height eased onto the ground alone
+static var gathers := true           # tests: false = as it was, she slows for a bend only past 74 degrees
 static var scramble := true          # tests: false = as it was, no way out of a river over its bank
 const BALL := 1.15                  # how far before his ankle the ball of the rider's foot is (voxels, his size 1)
 const FIST := Vector3(0.0, -RigPhysique.FIST, 0.0)    # the middle of his fist from the hand bone, where his hand has no socket
@@ -327,6 +331,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 	var want := 0.0
 	var want_rate := 0.0
 	var reining := false
+	var bending := false
 	var max_turn := MountData.turn_rate_at(speed) * gear_turn * breed_turn
 	var pos := global_position
 	if dir.length_squared() > 0.01:
@@ -339,6 +344,14 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 			want = 0.0 if speed > 0.3 else -MountData.rf("rein_back", 0.8)
 			sprint_t = 0.0
 		else:
+			# In a brook under a bank she cannot climb she looks for the gap beside it herself, as near his way as there is one. (Deep
+			# water she refuses, and he is told.)
+			if scramble and ridden and not collect and _wet_at.distance_squared_to(Vector2(pos.x, pos.z)) < SCRAMBLE_M * SCRAMBLE_M:
+				var why_not := _blocked_along(dir, 2.5)
+				if why_not == &"water":
+					_detour_t = 0.0
+				elif _detour_t > 0.0 or why_not == &"slope" or why_not == &"wall":
+					dir = _fan(dir, dt)
 			var err := wrapf(atan2(dir.x, dir.z) - heading, -PI, PI)
 			var g := &"trot"
 			if collect:
@@ -352,6 +365,10 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 			want = MountData.gait_speed(g) * gear_speed * rider_speed * breed_speed
 			if absf(err) > 1.3:
 				want = minf(want, MountData.gait_speed(&"trot"))     # a hard turn is taken gathered, not flat out
+			elif gathers and ridden and absf(err) > BEND_FROM:
+				# The tighter the bend asked of her, the more she gathers herself: at full speed her circle is wider than a road's bends.
+				want = lerpf(want, minf(want, MountData.gait_speed(&"trot")), smoothstep(BEND_FROM, BEND_FULL, absf(err)))
+				bending = true
 			want_rate = clampf(err * 2.5, -max_turn, max_turn)
 			if comes != null:
 				want = minf(comes.speed, MountData.gait_speed(&"trot")) if blown or absf(err) > 1.3 else comes.speed
@@ -396,7 +413,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 	if want > speed:
 		speed = minf(want, speed + MountData.rf("accel", 2.6) * dt)
 	else:
-		var dec := MountData.rf("brake", 5.5) if reining else comes.brake if comes != null else MountData.rf("coast", 2.4)
+		var dec := MountData.rf("brake", 5.5) if reining else comes.brake if comes != null else BEND_BRAKE if bending else MountData.rf("coast", 2.4)
 		speed = maxf(want, speed - dec * dt)
 	# Weighty turning: the turn rate itself eases toward what is asked, inside what this speed allows.
 	var ta := MountData.rf("turn_accel", 4.0) * dt

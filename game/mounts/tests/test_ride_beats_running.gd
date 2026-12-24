@@ -14,7 +14,8 @@ const LJ := preload("res://tests/life/life_journey.gd")
 const RR := preload("res://tests/roadlife/test_region_ride.gd")
 
 const WIN := 0.66
-const REACH_M := 6.0           # a point of the road is passed when he is this near it
+const REACH_M := 6.0           # a point of the road is passed when he is this near it, or ...
+const REACH_S := 0.8           # ... as near as he comes in this time: who goes faster looks further down the road
 const OFF_ROAD_M := 4.0        # he never leaves the road's line by more
 const STUCK_S := 6.0           # no point passed for so long: he is stuck, and it is said where
 
@@ -97,7 +98,8 @@ func _go(pts: PackedVector2Array, hb: HorseBody) -> Dictionary:
 	Input.action_press(&"sprint")
 	while i < pts.size():
 		var at := Vector2(a.global_position.x, a.global_position.z)
-		while i < pts.size() and at.distance_to(pts[i]) < REACH_M:
+		var reach := maxf(REACH_M, (hb.speed if hb != null else 0.0) * REACH_S)
+		while i < pts.size() and at.distance_to(pts[i]) < reach:
 			i += 1
 			since = 0.0
 		if i >= pts.size():
@@ -117,9 +119,11 @@ func _go(pts: PackedVector2Array, hb: HorseBody) -> Dictionary:
 		r["m"] = float(r["m"]) + at.distance_to(last)
 		last = at
 		var off := INF                       # (from the road where he is, not from the point he makes for)
-		for k in range(maxi(1, i - 8), i + 1):
+		for k in range(maxi(1, i - 14), i + 1):
 			off = minf(off, at.distance_to(Geometry2D.get_closest_point_to_segment(at, pts[k - 1], pts[k])))
-		r["off"] = maxf(float(r["off"]), off)
+		if off > float(r["off"]):
+			r["off"] = off
+			r["off_at"] = "at (%.0f, %.0f), %.1f m/s" % [at.x, at.y, hb.speed if hb != null else 0.0]
 		if hb != null:
 			var g := String(hb.gait)
 			(r["gaits"] as Dictionary)[g] = float((r["gaits"] as Dictionary).get(g, 0.0)) + dt
@@ -188,7 +192,7 @@ func _run() -> void:
 				MountData.gait(g)["speed"] = 1.7
 		var mare := await _go(pts, hb)
 		_ok("MARE", "she carries him to the end of it", bool(mare["end"]), "%s; gaits %s; wind %.0f at the end" % [_say(mare), str(mare["gaits"]), hb.stamina])
-		_ok("ROAD", "she keeps to the road", float(mare["off"]) < OFF_ROAD_M, "%.1f m" % float(mare["off"]))
+		_ok("ROAD", "she keeps to the road", float(mare["off"]) < OFF_ROAD_M, "%.1f m %s" % [float(mare["off"]), str(mare.get("off_at", ""))])
 		_ok("MARE", "she stands on the ground all the way", float(mare["float_m"]) < 0.6, "%.2f m at the worst" % float(mare["float_m"]))
 		_ok("WINS", "she needs less than %.0f %% of his time" % (WIN * 100.0), bool(mare["end"]) and bool(foot["end"]) and float(mare["s"]) < float(foot["s"]) * WIN,
 			"%.0f s against %.0f s" % [float(mare["s"]), float(foot["s"])])
