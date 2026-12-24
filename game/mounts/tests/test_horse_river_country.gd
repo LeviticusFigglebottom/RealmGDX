@@ -26,7 +26,7 @@ func _initialize() -> void:
 func _gate(id: String, ok: bool, what: String, detail := "") -> bool:
 	if not ok:
 		fails += 1
-	print("%s %s %s  [%s]" % ["PASS" if ok else "FAIL", id, what, detail.left(1600)])
+	print("%s %s %s  [%s]" % ["PASS" if ok else "FAIL", id, what, detail.left(3600)])
 	return ok
 
 
@@ -107,8 +107,32 @@ func _stops(hb: HorseBody, p: Vector2) -> String:
 			hb._step(Vector3(sin(a), 0.0, cos(a)), false, false, 1.0 / 30.0, true, true)
 			t += 1.0 / 30.0
 		var at := hb.global_position
-		out.append("%.0fm%+.1f%s%s" % [Vector2(at.x, at.z).distance_to(p), at.y - y0, String(hb.refusal).left(2) if hb.refusal != &"" else "t", "~" if hb.water_depth >= 0.1 else ""])
+		out.append("%.0fm%+.1f%s%s" % [Vector2(at.x, at.z).distance_to(p), at.y - y0, _what(hb, a) if hb.refusal != &"" else "time", "~" if hb.water_depth >= 0.1 else ""])
 	return " ".join(out)
+
+
+## Her refusal in a word; for a wall, what it is.
+func _what(hb: HorseBody, a: float) -> String:
+	if hb.refusal != &"wall":
+		return String(hb.refusal)
+	var from := hb.global_position + Vector3.UP * HorseBody.WALL_RAY_Y
+	var q := PhysicsRayQueryParameters3D.create(from, from + Vector3(sin(a), 0.0, cos(a)) * (HorseBody.BODY_HALF + 1.6), 1, hb.exclude)
+	var hit := hb.get_world_3d().direct_space_state.intersect_ray(q)
+	return "wall" if hit.is_empty() else "wall:%s/%s" % [(hit["collider"] as Node).get_parent().name, (hit["collider"] as Node).name]
+
+
+## The nearest dry ground she can come to from `p` at all, turning as she must: how far and which way (0 = +z, 90 = +x).
+func _nearest(asks: Object, hb: HorseBody, p: Vector2) -> String:
+	hb._wet_at = p
+	var here: Array[Vector2i] = [Vector2i(roundi(p.x), roundi(p.y))]
+	var seen: Dictionary = asks.call(&"_reach", hb, here, p, false)
+	var best := INF
+	var at := p
+	for c: Vector2i in seen:
+		if Vector2(c).distance_to(p) < best and float(asks.call(&"_depth", hb, c.x, c.y)) < 0.05:
+			best = Vector2(c).distance_to(p)
+			at = Vector2(c)
+	return "dry ground %.0f m off at %.0f degrees" % [best, rad_to_deg(atan2(at.x - p.x, at.y - p.y))]
 
 
 func _run() -> void:
@@ -151,7 +175,8 @@ func _run() -> void:
 		if word == "trap":
 			trap.append(str(p))
 		if not bool(asks.call(&"_rides_out", hb, p)):
-			held.append("%s %s" % [str(p), _stops(hb, p)])
+			held.append("%s %s: %s" % [str(p), _nearest(asks, hb, p), _stops(hb, p)])
+			print("  HELD " + held[-1])
 		else:
 			mo.riding[0] = "bramble"
 			if mo.dismount_spot(0) == Vector3.INF:

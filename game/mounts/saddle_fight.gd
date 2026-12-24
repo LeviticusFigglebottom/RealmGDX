@@ -67,6 +67,7 @@ var brace_t := 0.0               # seconds the lance is braced for yet
 var shock := 0.0                 # 1 as a lance strikes, gone in half a second
 var twist := 0.0                 # the trunk's turn in the saddle, now
 var side := &"right"             # the side of the cut in hand
+var far := 0.0                   # 0 .. 1: ... and whether he is at the end of the arm's reach to the side
 var low := 0.0                   # m: how much lower than her hooves the man stands whom it is meant for (RigAnimator bends the cut by it)
 var last := {}                   # what the last blow met
 var _seg := []                   # the shaft last tick [butt, point]
@@ -249,6 +250,7 @@ func tick(dt: float) -> void:
 		var m := mark()
 		if not m.is_empty():
 			low = lerpf(low, clampf(hb.global_position.y - (m.get("feet", m.get("pos", hb.global_position)) as Vector3).y, 0.0, LOW_MAX_M), 1.0 - exp(-14.0 * dt))
+			far = smoothstep(0.95, 1.2, absf(_local(m).x))
 	else:
 		low = 0.0
 	fsm.haste = haste
