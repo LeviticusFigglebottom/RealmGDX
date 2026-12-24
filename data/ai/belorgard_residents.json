@@ -1193,7 +1193,7 @@
     }
   ],
   "town_acts": {
-    "doc": "What the people do about a crisis the town feels (ResidentScheduleTable._town_act; the reason tokens are TownPressure's, PersonStore.town_reasons, worst first). For each reason, the first rule whose window holds the minute and whose `when` lists the planned activity takes share_pm per mille of the people (one RealmRng STREAM_PPL_SCHEDULE draw per person and rule: the same people every day) to its zone and activity; `not_roles` are never taken. A siege keeps people in and thins the market, a fire draws a crowd to the burning home and ruins set them rebuilding it (`at_ruin`: the plan carries `lot`, ruin_lot below, the home the burned dwelling stands for: the people do not know which house the Chronicle counts as ruined), famine and hunger queue them at the granary in the morning and set them quarrelling on the square in the afternoon, plenty fills the market by day and keeps them late at the Flagon. The watch (`not_roles` guard) keeps its posts, and the keeper and the away are never in a `when` list. The weather's tokens (weather_wet, weather_hard) come from the sky, not the store (ResidentScheduleTable.sky_turned, set by WeWeatherLife when the weather turns), after a siege or a fire and before every other reason (hard weather: instead of them); a rule's `who` names the only people it takes. The tokens sick and sick_in are one person's own (the sick of the day), a plague's sick are never in the store's reasons. A calm town (no reasons) is exactly the base schedule (docs/ai-schedules/golden.json).",
+    "doc": "What the people do about a crisis the town feels (ResidentScheduleTable._town_act; the reason tokens are TownPressure's, PersonStore.town_reasons, worst first). For each reason, the first rule whose window holds the minute and whose `when` lists the planned activity takes share_pm per mille of the people (one RealmRng STREAM_PPL_SCHEDULE draw per person and rule: the same people every day) to its zone and activity; `not_roles` and `not_keys` are never taken (one keeper minds a stall through every hard time but a shut market: with nobody behind any counter a morning's errand could not be done). A siege keeps people in and thins the market, a fire draws a crowd to the burning home and ruins set them rebuilding it (`at_ruin`: the plan carries `lot`, ruin_lot below, the home the burned dwelling stands for: the people do not know which house the Chronicle counts as ruined), famine and hunger queue them at the granary in the morning and set them quarrelling on the square in the afternoon, plenty fills the market by day and keeps them late at the Flagon. The watch (`not_roles` guard) keeps its posts, and the keeper and the away are never in a `when` list. The weather's tokens (weather_wet, weather_hard) come from the sky, not the store (ResidentScheduleTable.sky_turned, set by WeWeatherLife when the weather turns), after a siege or a fire and before every other reason (hard weather: instead of them); a rule's `who` names the only people it takes. The tokens sick and sick_in are one person's own (the sick of the day), a plague's sick are never in the store's reasons. A calm town (no reasons) is exactly the base schedule (docs/ai-schedules/golden.json).",
     "ruin_lot": "cottage_s",
     "rules": [
       {
@@ -1473,6 +1473,7 @@
         "not_roles": [
           "guard"
         ],
+        "not_keys": ["maelis_coin"],
         "share_pm": 700,
         "zone": "homes",
         "activity": "at_home"
@@ -1503,6 +1504,7 @@
         "not_roles": [
           "guard"
         ],
+        "not_keys": ["maelis_coin"],
         "share_pm": 600,
         "zone": "homes",
         "activity": "fire_watch",
@@ -1741,6 +1743,7 @@
           "child",
           "guard"
         ],
+        "not_keys": ["maelis_coin"],
         "share_pm": 600,
         "zone": "granary",
         "activity": "queuing"
@@ -1761,6 +1764,7 @@
           "child",
           "guard"
         ],
+        "not_keys": ["maelis_coin"],
         "share_pm": 350,
         "zone": "market",
         "activity": "quarrelling"
@@ -1788,6 +1792,7 @@
           "child",
           "guard"
         ],
+        "not_keys": ["maelis_coin"],
         "share_pm": 400,
         "zone": "granary",
         "activity": "queuing"
@@ -1808,6 +1813,7 @@
           "child",
           "guard"
         ],
+        "not_keys": ["maelis_coin"],
         "share_pm": 250,
         "zone": "market",
         "activity": "quarrelling"
