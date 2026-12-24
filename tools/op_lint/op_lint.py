@@ -61,6 +61,7 @@ READS_BACK = {
     "Mesh": {"surface_get_arrays", "surface_get_blend_shape_arrays", "get_faces", "create_trimesh_shape", "create_convex_shape", "create_outline",
              "generate_triangle_mesh"},
     "ArrayMesh": {"lightmap_unwrap", "regen_normal_maps"},
+    "PrimitiveMesh": {"get_mesh_arrays"},
     "MeshInstance3D": {"create_trimesh_collision", "create_convex_collision", "create_multiple_convex_collisions", "bake_mesh_from_current_blend_shape_mix",
                        "bake_mesh_from_current_skeleton_pose"},
     "SurfaceTool": {"create_from", "append_from", "create_from_blend_shape"},
@@ -74,9 +75,6 @@ RS_LOCAL = re.compile(r"mesh_surface_get_format_|get_rendering_device$|get_video
 # Functions a worker may ask in, and why nobody stands still for it. A new one needs whoever waits for its task to wait as
 # VoxelCraftJob.serve_growth does (RenderingServer.force_sync until it is done), never with a bare wait_for_task_completion.
 ANSWERED = {
-    "world/grammar/voxel_mesh_kit.gd.Batch::add_mesh": "VoxelCraft.coarse_arrays: VoxelCraftJob.serve_growth, RegionPager._join",
-    "world/region/region_sites.gd::mesh_arrays": "the dressing of a site: RegionPager._join",
-    "world/region/region_sites.gd::_variant_arrays": "a site: RegionPager._join",
     "scenes/inn/inn_matter_view.gd::clone_matches": "only with REALM_VERIFY_CLONE set, a developer's check",
 }
 

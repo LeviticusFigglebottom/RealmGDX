@@ -398,6 +398,8 @@ func after_world_ready() -> void:
 	ValleyLife.of(host).loaded(host)       # cloud WE: what the life providers held of the journey before
 	ValleyWeIce.of(host).on_loaded()
 	ValleyWeRoads.of(host).on_loaded()
+	host.set(&"_carry_at", Vector3.INF)      # where he stands now is where he saved, not a place he was set down in
+	ValleyWeWater.of(host).on_loaded()
 	if ThemeTown.runs("mounts"):
 		ValleyMounts.of(host).build(host.get("world") as ValleyWorld)  # prod-mount: the stable, the horse, riding
 	LoadTrace.add("economy.mounts", lt)

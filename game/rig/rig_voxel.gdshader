@@ -17,6 +17,8 @@ instance uniform float glow_boost = 1.0;   // VoxelGear.StaffRig: the crystal br
 // by ActorFader when the figure stands between a third-person camera and its hero. Shadows stay whole.
 instance uniform float fade = 0.0;
 instance uniform vec4 body_marks = vec4(0.0);   // soot, frost, rot, light on bare skin (BodyMarks, VoxelRig.set_marks)
+// 0 = hale .. 1 = deathly pale: the blood gone out of the skin (VoxelRig.set_pallor; cloud WE, the sick).
+instance uniform float pallor = 0.0;
 // Wood and leather: a hint of sheen only. At 0.25 the side of a brown boot in a low sun turned as pale as a bare foot.
 // No test sees a highlight: after a change look at rig/figure/tools/heads.gd only=leather.
 uniform float leather_spec = 0.06;
@@ -82,6 +84,10 @@ void fragment() {
 		// The sky fills shadows with blue, which turns a pale cheek grey: skin gives some of it back as warmth.
 		ALBEDO = abs(kind - KIND_SKIN) < 0.5 ? COLOR.rgb * vec3(1.0, 0.91, 0.80) : COLOR.rgb;
 		ALBEDO = marked_skin(ALBEDO, reach, body_marks.xyz);
+		if (pallor > 0.0 && abs(kind - KIND_SKIN) < 0.5) {
+			float lum = dot(ALBEDO, vec3(0.3, 0.59, 0.11));
+			ALBEDO = mix(ALBEDO, lum * vec3(1.02, 1.05, 0.96), pallor);
+		}
 		if (body_marks.w > 0.0 && abs(kind - KIND_SKIN) < 0.5) {
 			EMISSION = skin_light(ALBEDO, body_marks.w);
 		}
