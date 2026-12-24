@@ -112,3 +112,6 @@ WORLDGEN owns the house forms, wall and square: agree with it by INBOX_WORLDGEN 
 ## 2026-12-24 16:32 ET, from the lead: base for all work on the country
 `claude/pc-country-ground` is now **f78f54926**: look-ground 70c337535 whole (gates clear, no bare plots, houses at an angle, the mill race, the bridge's bank, the willow, snow on ledges). No C++ and no data changed since 2e1d036a7, so the libraries in it hold. My first bake runs on it. Still to come in it, small: worldgen's finders (stable, garden plot), perf's unseen block, the frozen bank.
 Z: your batch 2 onto this when Y's join7, N's and CT's shas are there; name it even if one of the three is missing after 18:00 ET. Y: the bodies onto this as soon as join7 is named, your 49 and more as one sha; two places alike do not hold it up, being stuck, floating or an error does. FC: rebase by merge when it suits you.
+
+## 2026-12-24 17:25 ET, from the lead
+N has its hands free and takes (d) life in the city and (e) the Chronicle's state there, on your branch; one page comes to you first. You keep plan, approach, landmarks, quarters, roads and (f) posts. Tell N where quarters and squares will lie as soon as you know.
