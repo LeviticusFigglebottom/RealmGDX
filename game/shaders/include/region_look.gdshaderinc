@@ -114,9 +114,27 @@ vec3 lk_bed(int s, vec3 p, float band, int cnt, bool layers) {
 	return col * (1.0 + bd.z * 0.26 * (lk_n(vec2((p.x + p.z) * 0.7, p.y * 0.10)) - 0.5));      // weather runs down the face
 }
 
+// How much of its snow feet and wheels wear off a cover: a little on the verge, more on the way, most in the ruts
+// (RegionBiomeLook.TRODDEN).
+float lk_trodden(int mat) {
+	return mat == 6 ? 0.3 : (mat == 4 ? 0.5 : (mat == 5 ? 0.75 : 0.0));
+}
+
+// Whether snow ever lies at xz: any of the ground's looks there has some.
+bool lk_cold(vec2 xz) {
+	if (look_home_row >= 0 && lk_pal(look_home_row, 153).g > 0.1) {
+		return true;
+	}
+	if (look_home_only) {
+		return false;
+	}
+	vec4 tx = lk_texel(ivec2(floor((xz - look_rect.xy) / look_rect.z)));
+	return max(lk_pal(int(tx.r * 255.0 + 0.5), 153).g, lk_pal(int(tx.g * 255.0 + 0.5), 153).g) > 0.1;
+}
+
 // Slot s's target for a surface: face 0 = top of material ms, 1 = rock riser, 2 = earth riser, 3 = turf lip.
-// `steep` = rise over run; `white` = how much snow lies there.
-vec3 lk_slot(int s, int ms, int face, vec3 wp, float steep, float px, out float white) {
+// `steep` = rise over run; `trodden` = lk_trodden at the place; `white` = how much snow lies there.
+vec3 lk_slot(int s, int ms, int face, vec3 wp, float steep, float px, float trodden, out float white) {
 	white = 0.0;
 	vec4 pb = lk_pal(s, 147);
 	if (face == 1) {
@@ -168,9 +186,8 @@ vec3 lk_slot(int s, int ms, int face, vec3 wp, float steep, float px, out float 
 	vec3 col = c.rgb * (1.0 + (m2 - 0.5) * pb.y);
 	bool road = mat == 4 || mat == 5;                       // a way takes snow where its verge does
 	if ((road ? lk_pal(s, 24).a : c.a) > 1.5 && pb.w > 0.5) {
-		// It lies in drifts, with a frayed rim. Feet and wheels wear it: a little on the verge, more on the way, most in the ruts
-		// (RegionBiomeLook.TRODDEN). The one drift runs over all three, else the snow stood on their cells in hard white planks.
-		float trodden = mat == 6 ? 0.3 : (mat == 4 ? 0.5 : (mat == 5 ? 0.75 : 0.0));
+		// It lies in drifts, with a frayed rim. Feet and wheels wear it, and the one drift runs over turf, verge, way and rut
+		// alike, else the snow stood on their cells in hard white planks.
 		// Its rim is crisp at the feet and a calm mean far off: what is finer than a pixel is left out, else the hills were speckled.
 		float rim = clamp(0.35 * px, 0.004, 0.18);
 		float fray = (lk_n(wp.xz * 1.3) - 0.5) * 0.16 * (1.0 - smoothstep(0.4, 1.2, px)) + (lk_n(wp.xz * 5.0) - 0.5) * 0.08 * (1.0 - smoothstep(0.1, 0.3, px))
@@ -183,8 +200,8 @@ vec3 lk_slot(int s, int ms, int face, vec3 wp, float steep, float px, out float 
 }
 
 // The cell colour `base` (mesher colour with baked AO) recoloured for the biomes at wp. kind = UV.y (surface kind).
-// `px` = metres of ground a pixel covers. `white` = how much snow lies there.
-vec3 look_ground(vec3 base, int ms, vec3 wp, vec3 nrm, float kind, float px, out float white) {
+// `px` = metres of ground a pixel covers. `trodden` = how much of the snow is worn off. `white` = how much of it lies there.
+vec3 look_ground(vec3 base, int ms, vec3 wp, vec3 nrm, float kind, float px, float trodden, out float white) {
 	int face = 0;
 	vec3 ref;
 	white = 0.0;
@@ -216,7 +233,7 @@ vec3 look_ground(vec3 base, int ms, vec3 wp, vec3 nrm, float kind, float px, out
 	base = shade_k * ref;
 	float home_white = 0.0;
 	if (look_home_row >= 0) {
-		base = shade_k * lk_slot(look_home_row, ms, face, wp, steep, px, home_white);
+		base = shade_k * lk_slot(look_home_row, ms, face, wp, steep, px, trodden, home_white);
 	}
 	if (look_home_only) {
 		white = home_white;
@@ -267,7 +284,7 @@ vec3 look_ground(vec3 base, int ms, vec3 wp, vec3 nrm, float kind, float px, out
 				cb = ca;
 				nb = na;
 				ka = s;
-				ca = lk_slot(s, ms, face, wp, steep, px, na);
+				ca = lk_slot(s, ms, face, wp, steep, px, trodden, na);
 			}
 			tgt += (s == ka ? ca : cb) * share;
 			white += (s == ka ? na : nb) * share * (1.0 - tx.a) * wgt;
@@ -280,7 +297,7 @@ vec3 look_ground(vec3 base, int ms, vec3 wp, vec3 nrm, float kind, float px, out
 
 vec3 look_recolour(vec3 base, int ms, vec3 wp, vec3 nrm, float kind) {
 	float white;
-	return look_ground(base, ms, wp, nrm, kind, 0.05, white);
+	return look_ground(base, ms, wp, nrm, kind, 0.05, lk_trodden(ms / 4), white);
 }
 
 // What grows or does not grow at xz: x = how much of the ground's tint is turf's, y = wind ripples, z = dried cracks, w = ice.

@@ -142,6 +142,37 @@ bool grown(int m) {      // covers that end in frays; built and tilled ground ke
 	return m < 7 || (m >= M_GRAVEL && m <= M_SCREE) || m == M_MOSS;
 }
 
+// How far feet and wheels have worn the snow at xz, 0..1, soft over two or three cells: the covers' own quarter metres would
+// cut the drift off along every rut like a plank. `own` = the cover here, for where the block has no layer.
+float worn(vec2 xz, int own, float px) {
+	float here = lk_trodden(own);
+	if (px > 0.5 || !lk_cold(xz)) {
+		return here;
+	}
+	float most = here;
+	for (int k = 0; k < 4; k++) {
+		int m = cover_at(xz + (vec2(float(k & 1), float(k >> 1)) - 0.5) * 0.9);
+		if (m < 0) {
+			return here;
+		}
+		most = max(most, lk_trodden(m / 4));
+	}
+	if (most <= 0.0) {
+		return 0.0;                  // no way anywhere near
+	}
+	vec2 g = xz * 4.0 - 0.5;
+	vec2 i = floor(g);
+	vec2 f = g - i;
+	vec4 wx = vec4((1.0 - f.x) * (1.0 - f.x) * (1.0 - f.x), 4.0 - 6.0 * f.x * f.x + 3.0 * f.x * f.x * f.x, 1.0 + 3.0 * f.x + 3.0 * f.x * f.x - 3.0 * f.x * f.x * f.x, f.x * f.x * f.x) / 6.0;
+	vec4 wz = vec4((1.0 - f.y) * (1.0 - f.y) * (1.0 - f.y), 4.0 - 6.0 * f.y * f.y + 3.0 * f.y * f.y * f.y, 1.0 + 3.0 * f.y + 3.0 * f.y * f.y - 3.0 * f.y * f.y * f.y, f.y * f.y * f.y) / 6.0;
+	float sum = 0.0;
+	for (int k = 0; k < 16; k++) {
+		int m = cover_at((i + vec2(float(k & 3), float(k >> 2)) - 0.5) * 0.25);
+		sum += (m < 0 ? here : lk_trodden(m / 4)) * wx[k & 3] * wz[k >> 2];
+	}
+	return sum;
+}
+
 int frayed(vec2 xz, int mat, int state, float px) {
 	vec2 q = floor(xz * 8.0 + 0.002) / 8.0;
 	vec2 far_j = vec2(vnoise(q * 0.8 + 3.0), vnoise(q * 0.8 + vec2(41.0, -17.0))) - 0.5;
@@ -481,7 +512,8 @@ void fragment() {
 		state = 1;
 	}
 	if (region_look) {
-		alb = look_ground(alb, ms, world_pos, world_nrm, face_kind, px, white) * under_lip;   // region pages only (RegionBiomeLook)
+		float trodden = world_nrm.y > 0.04 && !far_ground ? worn(world_pos.xz, mat, px) : lk_trodden(mat);
+		alb = look_ground(alb, ms, world_pos, world_nrm, face_kind, px, trodden, white) * under_lip;   // region pages only (RegionBiomeLook)
 		if (far_ground) {
 			// Snow in a hill's folds sees half the sky and lies blue; without it a white mountain is one flat sheet.
 			alb *= mix(vec3(1.0), vec3(0.66, 0.79, 0.98), white * smoothstep(0.02, 0.45, UV.x) * 0.8);
