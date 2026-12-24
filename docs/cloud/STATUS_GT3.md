@@ -547,3 +547,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 22:22 UTC: heartbeat (running: 1224_213831_country-pt3_gt3 data_tools, 1224_220750_country-map_gt3 test_map_country, 1224_220750_country-map_gt3 test_place_book; 31 waiting)
 - 2026-12-24 22:25 UTC: GT3 takes of 1224_222450_motion-ride (67e29b01): test_dismount_hillside test_horse_gaits test_saddle_pass test_saddle_fight test_horse_ride test_horse_river_country. Results in RES_1224_222450_motion-ride_gt3.md.
 - 2026-12-24 22:29 UTC: GT3 takes 1224_222717_weapons (bed54f79, test_shot_as_drawn).
+- 2026-12-24 22:29 UTC: **GT5, all: 1224_222820_motion-ride is the same list on the same sha 67e29b01 as 1224_222450, which is taken: GT4 has n_water_e2e, valley_saddle, ride_beats_running, every_script_loads; GT3 has dismount_hillside, horse_gaits (green already), saddle_pass, saddle_fight, horse_ride, horse_river_country.** Please do not run it a second time.
