@@ -1,9 +1,12 @@
-# Result 1224_215139_country-map_gt8 (part, 6 to come, 21:56 UTC, by GT8)
+# Result 1224_215139_country-map_gt8 (part, 3 to come, 21:59 UTC, by GT8)
 - branch: claude/prod-ui-country-map@1a506f24; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | test_compass_goal | 1 | 160 | 0 | 1 |
+| test_map_country | 1 | 283 | 0 | 1 |
+| test_map_old_save | 0 | 230 | 0 | 1 |
+| test_map_wide | 0 | 3 | 0 | 0 |
 
 **test_compass_goal** (rc=1, 160 s)
 ```
@@ -18,6 +21,22 @@ CHECK ok   CG14: 21 words for a side of the sky, all true []
 TEST compass_goal FAIL (37 checks, 1 failed)
 WARNING: 371 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_map_country** (rc=1, 283 s)
+```
+CHECK FAIL CM3: ten far spots, each drawn in a finer hand with its own ground { "land:768:616:0": 0.0141842762013, "land:768:576:384": 0.00178339547319, "land:768:-192:616": 0.01535111635507, "land:768:-576:384": 0.00122069207207, "land:768:-616:0": 0.00243123560093, "land:768:-576:-384": 0.02693596425886, "land:768:192:-616": 0.15785326508674, "land:768:576:-384": 0.00152458764831 }
+CHECK FAIL CM3: one sheet at a time, and at most 0 kept [0, 0]
+CHECK FAIL CM5: accept on bare land sets his pin in the middle { "id": 1, "title": "", "pos": (97.0, 4.811632, 16.0) }
+TEST map_country FAIL (17 checks, 3 failed)
+```
+
+**test_map_old_save** (rc=0, 230 s)
+```
+```
+
+**test_map_wide** (rc=0, 3 s)
+```
 ```
 
 **Taken by GT8, 21:52 UTC: test_map_country, test_map_truth, test_map_wide, test_map_old_save, test_compass_goal.** What is not named here is not mine.
