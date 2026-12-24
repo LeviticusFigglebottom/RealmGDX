@@ -112,7 +112,8 @@ func _shift(v: LivingValley, pl: ValleyPlaces, id: String, kind: String) -> int:
 	var made := pl.bodies.made_of(id)
 	return (PoiBody.row(kind).get("people", []) as Array).filter(func(w: Dictionary) -> bool:
 		var hs: Array = w.get("hours", [6.0, 19.5])
-		return PoiBodyStand.hour_in(ValleyPlaces.hour(v), float(hs[0]), float(hs[1])) and String(made.get("state", "intact")) in (w.get("states", ["intact", "occupied"]) as Array) \
+		return not pl.bodies.hooks_of(id, String(w["hook"])).is_empty() \
+			and PoiBodyStand.hour_in(ValleyPlaces.hour(v), float(hs[0]), float(hs[1])) and String(made.get("state", "intact")) in (w.get("states", ["intact", "occupied"]) as Array) \
 			and (not w.has("mark") or bool((made.get("marks", {}) as Dictionary).get(String(w["mark"]), false)))).size()
 
 

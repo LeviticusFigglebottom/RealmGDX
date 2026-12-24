@@ -505,6 +505,7 @@ static func _bank(c: PoiCanvas, land: PackedInt32Array) -> void:
 					seen[i + k * c.sx] = 1
 					break
 	# How high it stands, column by column: no staircase of even treads, but ground that rolls, steeper here and gentler there.
+	var taken := seen.duplicate()                                    # where something of the body stands
 	var high := PackedInt32Array()
 	high.resize(c.sx * c.sz)
 	var laid := PackedInt32Array()
@@ -523,17 +524,30 @@ static func _bank(c: PoiCanvas, land: PackedInt32Array) -> void:
 					continue
 				seen[i + k * c.sx] = 1
 				var lean := 0.54 + 0.3 * VoxelVolume.value_noise(float(i) / 19.0, float(k) / 19.0, c.seed_v + 401)
-				var top := c.gy - 1 - int(float(d) * lean + 1.6 * VoxelVolume.value_noise(float(i) / 6.0, float(k) / 6.0, c.seed_v + 402) * minf(float(d) / 8.0, 1.0))
+				var top := c.gy - 1 - int(float(d - 1) * lean + 1.6 * VoxelVolume.value_noise(float(i) / 6.0, float(k) / 6.0, c.seed_v + 402) * minf(float(d) / 8.0, 1.0))
 				if top < land[i + k * c.sx]:
 					continue
 				high[i + k * c.sx] = top
 				laid.append(i + k * c.sx)
 				next.append(i + k * c.sx)
 		from = next
-	for _pass in 4:                                                  # no tread higher than a man's step anywhere: a column is at most a voxel under its neighbour
-		for at in laid:
-			for q: int in [1, -1, c.sx, -c.sx]:
-				high[at] = maxi(high[at], high[at + q] - 1)
+	# No tread higher than a man's step: a column is at most a voxel under its neighbour, and the bank goes on until it meets the land.
+	var todo := laid.duplicate()
+	while not todo.is_empty():
+		var more := PackedInt32Array()
+		for at in todo:
+			for q: int in [at + 1, at - 1, at + c.sx, at - c.sx]:
+				var i := q % c.sx
+				var k := q / c.sx
+				if taken[q] != 0 or i < PoiCanvas.BORDER or k < PoiCanvas.BORDER or i >= c.sx - PoiCanvas.BORDER or k >= c.sz - PoiCanvas.BORDER:
+					continue
+				if high[q] == 0 and high[at] - 1 > land[q]:
+					laid.append(q)
+				elif high[q] == 0 or high[q] >= high[at] - 1:
+					continue
+				high[q] = high[at] - 1
+				more.append(q)
+		todo = more
 	for at in laid:
 		var i := at % c.sx
 		var k := at / c.sx
