@@ -1,4 +1,4 @@
-# Result 1224_200001_weapons_gt5 (partial, 20:12 UTC, by GT5; 4 of 5)
+# Result 1224_200001_weapons_gt5 (partial, 20:12 UTC, by GT5; 4 of 8)
 - taken by GT5, 2026-12-24 20:01 UTC
 - branch: claude/prod-weapons-aim @ 31225bab; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -9,7 +9,7 @@
 | test_soles | PASS | 19 | 0.3 | 0 | 0 |
 | test_anim_events | PASS | 9 | 0.3 | 0 | 0 |
 
-Still to come: test_shots_and_shrubs
+Still to come: test_shot_as_drawn, test_shoulder_closed, test_throwing, test_shots_and_shrubs
 
 ## Notes
 - GT3 claimed them first.
