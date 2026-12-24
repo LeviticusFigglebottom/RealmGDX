@@ -1,5 +1,7 @@
 # Cloud DB -> lead status (dungeon kinds and sizes, bosses, loot, difficulty, life after)
 
+**2026-12-24 00:57 UTC: new session started (fresh account).** Carrying on from HANDOFF 23 Dec: `claude/cloud-db-content` 26db4862c onto the trunk 37ceeb025 and next5, on the new branch `claude/cloud-db-trunk`. The shas of the handoff match origin.
+
 ## HANDOFF 23 Dec
 Written 2026-12-23 19:20 UTC on the lead's call (14:30 ET). A stranger can go on from here; the older "Handoff" further down is history.
 
