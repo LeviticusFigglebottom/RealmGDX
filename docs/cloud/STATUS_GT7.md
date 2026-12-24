@@ -14,7 +14,7 @@
 **Next steps, in order** (QUEUE.md of 24 Dec 14:20 ET; written 19:15 UTC)
 1. Playtest rows, then rows of the open country, in parts, each in its own `RES_<request>_gt7.md`.
 2. Between them the core of `claude/cloud-z-next6` c1294f9b5 (it goes into pc-country; RES_z-next6_core.md), reds compared with next5 c51d725a4.
-3. next6's lanes, all FREE FOR ALL until a part is named: 193459 (N), 181222 (DG), 025000 (MQ), 023339 (PR). Their trees stand here.
+3. next6's lanes, all FREE FOR ALL until a part is named: 193459 (N), 181222 (DG). Their trees stand here.
 
 **Known reds, not to be hunted again**
 - `test_ws8_dungeon_occupants` W3 (the spider's web): old, on every tree. `test_ai_round_three` R3-PERF-02: red on this box even alone (with a rig build 20 to 22 ms, 16 allowed).
@@ -173,3 +173,5 @@
 - 2026-12-24 22:00 UTC: **For Y: join8's test_onward_villages stops at the bridge warden's card (as on next5; wants LJ.answer_official).** For N: n_horse_e2e HK07 red twice (the plot's card stands open where the farrier's is asked), n_week_e2e WK01 (quarry 150->86, farm 150->90), next6's row runs.
 - 2026-12-24 22:15 UTC: Taken: 1224_220525_perf-way4 test_ways_ridden, all seven sets, each its own run. **Final: Y's join7 (my twelve: 7 green; red home, month, week, water are next6's too but for one row each, horse HK07 has no base) and join8 (3 of 6 green, notes in the RES); 211245_worldgen home_roads_ridden and ways_ridden set 0 green; 212243_nature every_script_loads and biome_flora green.**
 - heartbeat 2026-12-24 22:16 UTC. 1224_220525_perf-way4_gt7: 0 green, 0 red, 7 to go; 1224_201330_dungeons_gt7: 1 green, 1 red, 4 to go; 1224_200521_weapons-slopesW2_gt7: 1 green, 2 red, 1 to go; z-next6_core: 1 green, 2 red, 610 to go; 1224_181222_cloud-dg-ready: 0 green, 0 red, 33 to go; 1224_025000_mq-next6: 0 green, 0 red, 14 to go; 1224_023339_cloud-pr-six: 0 green, 0 red, 34 to go
+- 2026-12-24 22:30 UTC: Closed without a run: 025000_mq-next6 (MQ runs the story plays itself) and 023339_cloud-pr-six (inside cloud-pr-true). slopesW2: test_home_land green on its second run (1167 s). geode-blight: all kinds of site_dungeon_build so far green. Next: ways_ridden 3 to 6, then next6 c1294f9b5's core, the country first.
+- heartbeat 2026-12-24 22:31 UTC. 1224_220525_perf-way4_gt7: 4 green, 1 red, 2 to go; 1224_201330_dungeons_gt7: 3 green, 1 red, 2 to go; z-next6_core: 1 green, 2 red, 610 to go; 1224_181222_cloud-dg-ready: 0 green, 0 red, 33 to go
