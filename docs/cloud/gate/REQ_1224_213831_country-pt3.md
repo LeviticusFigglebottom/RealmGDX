@@ -1,0 +1,5 @@
+# Request 1224_213831_country-pt3
+- lane: country-pt3
+- branch: claude/pc-country-pt3
+- commit: bff5aa4fd850db915c18b7223858c4fccedc11bb
+- suites: test_projectile_aim test_cloak_falls test_shoulder_closed test_shot_as_drawn test_we_sickness_journey test_we_wind_shot test_controls_remap_page test_controls_remap_journey test_first_morning test_text_fit_largest test_compass_goal test_enlist_journey test_war_is_named test_z_first_hour test_z_opening_hour test_saddle_fight test_throwing test_hand_grip data_tools
