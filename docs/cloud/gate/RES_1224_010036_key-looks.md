@@ -1,6 +1,6 @@
-# Result 1224_010036_key-looks (part, 21 to come, by GT6)
+# Result 1224_010036_key-looks (part, 20 to come, by GT6)
 - branch: claude/prod-key-looks @ 565484fc; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **11 pass, 1 red, 21 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 13
+- **11 pass, 2 red, 20 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 15
 
 1 name(s) not on the branch, not run.
 
@@ -23,6 +23,7 @@ Taken by GT6, 24 December 01:07 UTC. The long suite test_site_puzzles_by_hand ru
 | test_martas_room | 565484fc | pass | 126 | 4.8 | 0 |
 | test_items_valley_live | 565484fc | pass | 171 | 3.5 | 0 |
 | test_first_morning | 565484fc | **NOT RUN** | 0 |  | 0 |
+| test_valley_mounts | 565484fc | **FAIL** rc=1 | 271 | 3.6 | 0 |
 
 **test_z_audit2** @ 565484fc (rc=1, 257 s)
 ```
@@ -32,4 +33,10 @@ FAIL ZA3 on the Flagon's step the words are the door's own  [4 of 45 other: ["1.
 **test_first_morning** @ 565484fc (rc=-2, 0 s)
 ```
 no such suite on this commit
+```
+
+**test_valley_mounts** @ 565484fc (rc=1, 271 s)
+```
+  [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 112.0 us, idle 5.4 us, live average 170.7 us
+SUMMARY 111/112
 ```
