@@ -10,8 +10,8 @@ extends SceneTree
 ##   AS4  from the saddle, to every side a bow can be brought round to
 ##   AS5  the limbs stand upright across it, the eyes are on the mark
 ##   AS6  a crossbow's tiller the same; a foe's archer the same, against the arrow he looses
-##   AS8  a spell and a throw have no arrow: when they leave, the hand that sends them is before him on the line of the shot,
-##        seen from above, his eyes on the mark; standing, up, down, walking, crouched
+##   AS8  a spell and a throw have no arrow: when they leave, the hand that sends them is before him within SENT_OFF
+##        of the shot's own plane, his eyes on the mark; standing, up, down, walking, crouched
 ##   AS7  at every full draw above: shoulder, elbow, hand and arrow in one line as an archer has them. The forearm against the
 ##        arrow from above and from the side, and the elbow behind the shoulder
 ##   ASQ  planted: the elbow thrown forward (the pose of the first repair) fails AS7
@@ -20,7 +20,9 @@ extends SceneTree
 
 const OFF := 3.0              # degrees
 const TURN_S := 0.45
-const SENT_OFF := 30.0          # degrees, seen from above: it leaves the right hand, and he is two hands broad
+const CATCH_UP := 6            # ticks: when somebody walks through the crosshair the mark itself leaps, from far off to two steps
+                               # away; his arms are given a tenth of a second to follow it. The loose is never let off.
+const SENT_OFF := 25.0          # degrees beside the shot: it leaves the right hand, and he is two hands broad
 const ARM_ABOVE := 13.0        # degrees the forearm may stand off the arrow, seen from above
 const ARM_SIDE := Vector2(-10.0, 18.0)       # and from the side: the elbow a little under the arrow .. a hand over it
 const RAISED := 8              # ticks to the shoulder; the earliest shot leaves in the twelfth
@@ -83,10 +85,6 @@ func _string_arm(r: Dictionary, line: Vector3) -> void:
 	r.low = minf(float(r.get("low", INF)), side)
 	r.high = maxf(float(r.get("high", -INF)), side)
 	r.fore = maxf(float(r.get("fore", -INF)), (elbow - shoulder).dot(flat))
-	var t0 := a.rig.bones[&"torso"] as Node3D
-	var gg := a.global_basis.orthonormalized().inverse()
-	r.dbg = "above %.0f side %.0f | draw %.2f | line in body %s | trunk yaw %.0f up %s | sh %s el %s nock %s | hips yaw %.0f | gait %.2f sneak %.2f" % [rad_to_deg(Vector2(fore.x, fore.z).angle_to(Vector2(line.x, line.z))), side, a.anim.bow_draw_weight, (gg * line).snappedf(0.01),
-		rad_to_deg((gg * t0.global_basis.orthonormalized()).get_euler().y), (gg * t0.global_basis.y.normalized()).snappedf(0.01), (gg * (shoulder - t0.global_position) * 16).snappedf(0.1), (gg * (elbow - t0.global_position) * 16).snappedf(0.1), (gg * (nock - t0.global_position) * 16).snappedf(0.1), rad_to_deg((gg * (a.rig.bones[&"hips"] as Node3D).global_basis.orthonormalized()).get_euler().y), a.anim.gait_w, a.anim.crouch_w]
 
 
 static func _arm_ok(r: Dictionary) -> bool:
@@ -105,6 +103,7 @@ func _shoot(hold_ticks: int, mid := Callable()) -> Dictionary:
 	var last := Vector3.ZERO
 	var swung := false
 	var way_was := Vector3.ZERO
+	var leapt := 0
 	var bolt := GearHolds.model(_weapon()) == "crossbow"      # its bolt lies on it while it is carried too: measured once it can be shouldered
 	for i in hold_ticks + 60:
 		_hold()
@@ -114,6 +113,8 @@ func _shoot(hold_ticks: int, mid := Callable()) -> Dictionary:
 		if i == hold_ticks:
 			a.command(&"attack_release", {})
 		await physics_frame
+		if i >= hold_ticks and not r.has("why"):
+			r.why = "state %d swing %d charging %s" % [a.fsm.state, a.fsm.swing_id, a.fsm.charging]
 		var fired: Dictionary = lv.get(&"last_projectile_fired")
 		if fired.has("projectile") or fired.has("speed_mps"):
 			var v: Vector3 = fired.get("velocity", Vector3.ZERO)
@@ -136,7 +137,13 @@ func _shoot(hold_ticks: int, mid := Callable()) -> Dictionary:
 			elif off > OFF:
 				r.back = -1
 			continue
-		r.most = maxf(float(r.most), off)
+		if way.angle_to(before) > deg_to_rad(OFF):
+			leapt = CATCH_UP
+		leapt -= 1
+		if leapt < 0:
+			r.most = maxf(float(r.most), off)
+		else:
+			r.leaps = int(r.get("leaps", 0)) + 1
 		r.ticks = int(r.ticks) + 1
 		if a.anim.bow_draw_weight > 0.98 and not bolt:
 			_string_arm(r, d)
@@ -152,13 +159,14 @@ func _shoot(hold_ticks: int, mid := Callable()) -> Dictionary:
 
 func _row(id: String, what: String, r: Dictionary) -> void:
 	_ok(id, int(r.ticks) > 10 and float(r.most) <= OFF and float(r.loose) >= 0.0 and float(r.loose) <= OFF,
-		"%s: the arrow is at most %.1f degrees off its way in %d ticks of the draw, %.1f at the loose" % [what, r.most, r.ticks, r.loose])
+		"%s: the arrow is at most %.1f degrees off its way in %d ticks of the draw (%d after a leap of the mark let off), %.1f at the loose" % [what, r.most, r.ticks, int(r.get("leaps", 0)), r.loose])
+	if float(r.loose) < 0.0:
+		print("       nothing flew: %s" % r.get("why"))
 
 
 func _bow_row(id: String, what: String, r: Dictionary) -> void:
 	_row(id, what, r)
 	_ok("AS7", _arm_ok(r), "%s: %s" % [what, _arm_say(r)])
-	print("DBG ", r.get("dbg"))
 
 
 func _run() -> void:
@@ -268,7 +276,7 @@ func _saddle() -> void:
 	if a.saddle == null:
 		return
 	var arc := a.saddle.arc()
-	for off: float in [0.0, arc.x, arc.x * 0.5, arc.y * 0.5, arc.y]:
+	for off: float in [0.0, arc.x, arc.x * 0.5, arc.y * 0.5, arc.y * 0.97]:          # (at the very edge a step of hers takes it out of his reach)
 		for up: float in [0.0, 0.5]:
 			yaw = hb.heading + PI + off
 			pitch = up
@@ -335,32 +343,36 @@ func _sent(id: String, what: String, arm: Array) -> void:
 	a.command(&"attack_press", {"dir": &"auto"})
 	await _go(45)
 	a.command(&"attack_release", {})
+	var staff := String(arm[1]) == "spell_staff"
 	var off := -1.0
 	var up := 0.0
 	var eyes := 0.0
-	var fired0 := {}
-	var waited := 0
+	var hand := Vector3.ZERO        # from his shoulder (a staff: from between his shoulders) to what sends it, as it goes
+	var looks := Vector3.ZERO
 	for i in 60:
 		_hold()
 		await physics_frame
 		var fired: Dictionary = lv.get(&"last_projectile_fired")
+		# (measured in the tick it goes; a slow frame notices it a tick or two later)
+		if hand == Vector3.ZERO and (fired.has("velocity") or a.fsm.state == ActionFSM.State.ACTIVE and a.anim.let_go()):
+			var tip := _weapon().get_node_or_null(^"Tip") as Node3D if staff else null
+			var right := (a.rig.bones[&"upper_arm_r"] as Node3D).global_position
+			var from := right.lerp((a.rig.bones[&"upper_arm_l"] as Node3D).global_position, 0.5) if staff else right
+			hand = ((tip.global_position if tip != null else (a.rig.bones[&"hand_r"] as Node3D).global_position) - from).normalized()
+			looks = (a.rig.bones[&"head"] as Node3D).global_basis.orthonormalized() * a.rig.bind_front(&"head")
 		if not fired.has("velocity"):
 			continue
-		fired0 = fired
-		waited = i
 		var v: Vector3 = (fired["velocity"] as Vector3).normalized()
-		var tip := _weapon().get_node_or_null(^"Tip") as Node3D if String(fired.get("variant", "")) == "spell_bolt" else null
-		var hand := tip.global_position if tip != null else (a.rig.bones[&"hand_r"] as Node3D).global_position
-		var neck := (a.rig.bones[&"upper_arm_r"] as Node3D).global_position if tip == null else ((a.rig.bones[&"upper_arm_r"] as Node3D).global_position + (a.rig.bones[&"upper_arm_l"] as Node3D).global_position) * 0.5
-		var d := (hand - neck).normalized()
-		off = rad_to_deg(absf(Vector2(d.x, d.z).angle_to(Vector2(v.x, v.z))))
-		up = rad_to_deg(asin(d.y) - asin(v.y))
-		eyes = rad_to_deg(((a.rig.bones[&"head"] as Node3D).global_basis.orthonormalized() * a.rig.bind_front(&"head")).angle_to(v))
+		# (off the upright plane the shot flies in: the angle of the two seen from above grows without end as both rise)
+		var flat := Vector3(v.x, 0.0, v.z).normalized()
+		off = rad_to_deg(absf(asin(clampf(hand.dot(flat.cross(Vector3.UP)), -1.0, 1.0))))
+		off = off if hand.dot(flat) > 0.0 else 180.0 - off
+		up = rad_to_deg(asin(hand.y) - asin(v.y))
+		eyes = rad_to_deg(looks.angle_to(v))
 		break
 	await _go(60)
-	print("DBG shot ", (fired0.get("velocity", Vector3.ZERO) as Vector3).normalized(), " lens ", -lv.player_ctrl.cam.global_basis.z, " at ", (fired0.get("aim_point", Vector3.ZERO) as Vector3) - a.global_position, " ticks ", waited, " state ", a.fsm.state)
 	var good := off >= 0.0 and off <= SENT_OFF and eyes <= 14.0
-	_ok(id, good, "%s: it leaves from %.0f degrees beside the shot seen from above, %.0f over it, his eyes %.0f off" % [what, off, up, eyes])
+	_ok(id, good, "%s: it leaves from %.0f degrees beside the shot, %.0f over it, his eyes %.0f off" % [what, off, up, eyes])
 
 
 func _casts() -> void:
@@ -386,23 +398,30 @@ func _casts() -> void:
 		await _go(20)
 
 
-## Open, level ground.
+## Open, level ground outside the town, where nobody walks through the crosshair (they do in the market, and the mark leaps).
 func _open() -> void:
 	var from := a.global_position
-	var best := INF
-	var at := from
-	for i in 60:
-		var p := from + Vector3.FORWARD.rotated(Vector3.UP, i * 2.4) * (4.0 + i * 0.6)
+	var spots: Array = []
+	for i in 160:
+		var p := from + Vector3.FORWARD.rotated(Vector3.UP, i * 2.4) * (90.0 + i * 0.8)
 		p.y = lv.world.ground_y_at(p.x, p.z)
 		var bad := 0.0
 		for k in 12:
 			var d := Vector3.FORWARD.rotated(Vector3.UP, TAU * k / 12.0)
-			bad += absf(lv.world.ground_y_at(p.x + d.x * 5.0, p.z + d.z * 5.0) - p.y)
-			var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 1.2, p + Vector3.UP * 1.2 + d * 7.0, 1, [a.get_rid()])
-			bad += 0.0 if a.get_world_3d().direct_space_state.intersect_ray(q).is_empty() else 1.5
-		if bad < best:
-			best = bad
-			at = p
-	lv.world.teleport_player(a, at + Vector3.UP * 0.05)
-	yaw = a.rotation.y + PI
-	await _go(60)
+			for far: float in [5.0, 14.0]:
+				bad += absf(lv.world.ground_y_at(p.x + d.x * far, p.z + d.z * far) - p.y) * (1.0 if far < 6.0 else 0.4)
+		spots.append([bad, p])
+	spots.sort_custom(func(l: Array, r: Array) -> bool: return float(l[0]) < float(r[0]))
+	for n in 12:
+		lv.world.teleport_player(a, (spots[n][1] as Vector3) + Vector3.UP * 0.05)
+		yaw = a.rotation.y + PI
+		await _go(90)
+		var clear := a.is_on_floor() and not a.is_swimming
+		for k in 24:
+			var eye := a.global_position + Vector3.UP * 1.2
+			var q := PhysicsRayQueryParameters3D.create(eye, eye + Vector3.FORWARD.rotated(Vector3.UP, TAU * k / 24.0) * 10.0, AimSolver.AIM_MASK, [a.get_rid()])
+			clear = clear and a.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+		if clear:
+			print("  he stands %.0f m out, spot %d" % [a.global_position.distance_to(from), n])
+			return
+	_ok("AS0", false, "open ground outside the town")
