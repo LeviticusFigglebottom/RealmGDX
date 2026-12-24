@@ -1207,16 +1207,16 @@ func _offer_survey() -> void:
 		var head := _said("MarksHead")
 		head.theme_type_variation = "SectionLabel"
 		head.text = _words("marks")
-		var row := HFlowContainer.new()
+		var row := HBoxContainer.new()                     # one row at every text size: the five share the column's width
 		row.name = "MarkKinds"
-		row.add_theme_constant_override("h_separation", 4)
-		row.add_theme_constant_override("v_separation", 4)
+		row.add_theme_constant_override("separation", 4)
 		_inspector_box.add_child(row)
 		for k: String in MARK_KINDS:
 			var b := Button.new()
 			b.name = "Mark_" + k
-			b.custom_minimum_size = Vector2(43, 42) * lerpf(1.0, text_scale, 0.6)      # five in a row, by the column's own growth
-			b.draw.connect(func() -> void: _map_canvas.draw_sign(b, "mark", b.size * 0.5, 20.0 * lerpf(1.0, text_scale, 0.6), {"sign": k}))
+			b.custom_minimum_size = Vector2(36, 42 * lerpf(1.0, text_scale, 0.6))
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			b.draw.connect(func() -> void: _map_canvas.draw_sign(b, "mark", b.size * 0.5, minf(20.0 * lerpf(1.0, text_scale, 0.6), b.size.x * 0.37), {"sign": k}))
 			for on: Signal in [b.focus_entered, b.mouse_entered]:      # its name, where the row's own words stand
 				on.connect(func() -> void: head.text = "%s: %s" % [_words("marks"), _words("mark." + k).to_lower()])
 			for off: Signal in [b.focus_exited, b.mouse_exited]:

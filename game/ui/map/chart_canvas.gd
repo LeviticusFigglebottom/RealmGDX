@@ -241,6 +241,8 @@ func _lay_out() -> Array[Dictionary]:
 	for w: Dictionary in out:
 		w["label"] = Rect2()
 	var named: Array[Dictionary] = out.duplicate()
+	var names: Array[Rect2] = []
+	var leads: Array[PackedVector2Array] = []
 	named.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _first(a) < _first(b))
 	for w: Dictionary in named:
 		if String(w["text"]) == "" or name_font == null:
@@ -253,18 +255,36 @@ func _lay_out() -> Array[Dictionary]:
 		var spots: Array[Vector2] = [Vector2(c.x - ts.x * 0.5, m.end.y + 1.0), Vector2(m.end.x + 4.0, c.y - ts.y * 0.5), Vector2(m.position.x - 4.0 - ts.x, c.y - ts.y * 0.5),
 				Vector2(c.x - ts.x * 0.5, m.position.y - ts.y - 1.0), Vector2(m.end.x + 2.0, m.end.y - 2.0), Vector2(m.position.x - ts.x - 2.0, m.end.y - 2.0),
 				Vector2(m.end.x + 2.0, m.position.y - ts.y), Vector2(m.position.x - ts.x - 2.0, m.position.y - ts.y)]
-		for k2: float in [16.0, 34.0, 56.0]:              # no room beside it: a little farther off
+		for k2: float in [16.0, 34.0, 56.0, 80.0, 110.0]:              # no room beside it: a little farther off
 			for q: Vector2 in [Vector2(0, 1), Vector2(0, -1), Vector2(1, 0), Vector2(-1, 0), Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
 				spots.append(c + q * (m.size * 0.5 + ts * 0.5 + Vector2.ONE * k2) - ts * 0.5)
 		if w["what"] == "off":
 			spots.push_front(Vector2(c.x - ts.x * 0.5, m.position.y - ts.y - 1.0))       # above: the road comes to it from below
+		var second := Rect2()                             # free, but a line would run through a name: only when nothing else is
 		for o: Vector2 in spots:
-			var r := Rect2(o, ts).grow_individual(2.0, 0.0, 2.0, 0.0)
-			if page.encloses(r) and not taken.any(func(q: Rect2) -> bool: return q.intersects(r)):
-				w["label"] = r
-				taken.append(r)
-				break
+			var r := Rect2(o, ts).grow_individual(5.0, 0.0, 5.0, 0.0)
+			if not page.encloses(r) or taken.any(func(q: Rect2) -> bool: return q.intersects(r)):
+				continue
+			var lead := lead_of({"mark": m, "label": r})
+			if leads.any(func(l: PackedVector2Array) -> bool: return struck(r, l)) or names.any(func(q: Rect2) -> bool: return struck(q, lead)):
+				second = second if second.has_area() else r
+				continue
+			w["label"] = r
+			break
+		if not (w["label"] as Rect2).has_area():
+			w["label"] = second
+		if (w["label"] as Rect2).has_area():
+			taken.append(w["label"])
+			names.append(w["label"])
+			leads.append(lead_of(w))
 	return out
+
+
+## Whether the line runs through the name in `r`.
+static func struck(r: Rect2, line: PackedVector2Array) -> bool:
+	if line.is_empty():
+		return false
+	return not Geometry2D.intersect_polyline_with_polygon(line, PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])).is_empty()
 
 
 ## From a sign to its name when that stands farther off than beside it: [from, to], else [].

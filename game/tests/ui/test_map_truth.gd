@@ -187,6 +187,8 @@ func _go() -> void:
 	# MT4, MT6 in several shapes
 	var bad: Array = []
 	var named := 0
+	var struck: Array = []
+	var leads := 0
 	for near: bool in [true, false]:
 		for scale: float in [1.0, 1.5]:
 			for shape: Vector2 in SHAPES:
@@ -203,6 +205,11 @@ func _go() -> void:
 					if not la.has_area():
 						continue
 					named += 1
+					var lead: PackedVector2Array = c.call(&"lead_of", rows[a])
+					leads += int(not lead.is_empty())
+					for b in rows.size():
+						if a != b and (rows[b]["label"] as Rect2).has_area() and bool(c.call(&"struck", rows[b]["label"], lead)):
+							struck.append("%s through %s %s" % [rows[a]["text"], rows[b]["text"], shape])
 					if not paper.encloses(la):
 						bad.append("cut: %s %s" % [rows[a]["text"], shape])
 					for b in rows.size():
@@ -212,6 +219,9 @@ func _go() -> void:
 					bad.append("no town named: near %s, text %.1f, %s" % [near, scale, shape])
 				c.free()
 	u.check(bad.is_empty() and named > 40, "MT4: %d names in 16 sheets, none over another, none cut, the town always named" % named, bad.slice(0, 6))
+	u.check(struck.is_empty() and leads > 0, "MT4: none of the %d lines from a sign to its name runs through another name" % leads, struck.slice(0, 6))
+	u.check(bool(canvas.call(&"struck", Rect2(10, 10, 40, 10), PackedVector2Array([Vector2(30, 0), Vector2(32, 40)]))) and not bool(canvas.call(&"struck", Rect2(10, 10, 40, 10), PackedVector2Array([Vector2(60, 0), Vector2(62, 40)]))),
+		"MT4 planted: a line through a name is seen, one beside it is not")
 
 	# MT5
 	var mk := MapKnowledge.of(v.session)
@@ -321,6 +331,17 @@ func _go() -> void:
 	var hero_row: Dictionary = (mp.get(&"_map_canvas") as Control).call(&"layout").filter(func(w: Dictionary) -> bool: return w["what"] == "hero")[0]
 	u.check(on_chart.all(func(w: Dictionary) -> bool: return not (w["mark"] as Rect2).grow(-0.5).intersects(hero_row["mark"])) and not (on_chart[0]["mark"] as Rect2).grow(-0.5).intersects(on_chart[1]["mark"]),
 		"MT11: neither covers his arrow, nor the other", [hero_row["mark"], on_chart.map(func(w: Dictionary) -> Rect2: return w["mark"])])
+	for scale: float in [1.0, 1.5]:
+		mp.set(&"text_scale", scale)
+		mp.call(&"_render_all")
+		await _frames(4)
+		var kinds_row := mp.find_child("MarkKinds", true, false) as Control
+		var signs: Array = Source.MARK_KINDS.map(func(k: String) -> Rect2: return (button.call("Mark_" + k) as Control).get_global_rect())
+		u.check(signs.all(func(r: Rect2) -> bool: return is_equal_approx(r.position.y, signs[0].position.y) and (kinds_row.get_parent() as Control).get_global_rect().grow(1.0).encloses(r)),
+			"MT11: the five signs stand in one row at text %.1f" % scale, signs)
+	mp.set(&"text_scale", 1.0)
+	mp.call(&"_render_all")
+	await _frames(3)
 	(button.call("Mark_cache") as Button).grab_focus()
 	await _frames(2)
 	u.check((mp.find_child("MarksHead", true, false) as Label).text.ends_with("cache"), "MT11: the sign in focus is named", (mp.find_child("MarksHead", true, false) as Label).text)
