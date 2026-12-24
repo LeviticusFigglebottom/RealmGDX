@@ -1,13 +1,15 @@
-# Result 1224_030402_worldgen (part, 6 to come, 18:12 UTC, by GT3)
+# Result 1224_030402_worldgen (part, 6 to come, 18:13 UTC, by GT3)
 - branch: claude/prod-worldgen-shapes @ 9715e9a1b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_settlement_placement is red, 6 faults, as on claude/prod-worldgen-home since cc6e5360 (RES_1224_015438_worldgen.md); that commit is in this branch, and the trunk 5db69a54 is green.** The kinds are the same (gate, way, wall) but not every place is: at seed 1, hamlet_1 as a hearthfolk town (gate 13.0 m off its road; none through (136, -657)) stands on both branches; hamlet_3 as a hedgefolk village (the gate's floor 0.23 m off its road at (-210, 459)) and hamlet_1 as a fenfolk city (wall gaps of 8.0 m at (164, -672) and (163, -680), no paving inside the gate at (-93, -662)) are not in the other list. Seed 2 has none here. So this is the older gate and wall matter meeting other towns; mending it for seeds one by one will not hold.
 
-**test_settlement_doors is red on 9715e9a1: at seed 2 only 29 of 53 houses of hamlet_1 have an open doorway and a clear way from the step to the street** ("the doorway is shut", b8 to b13 and on), and the player's body walks in through the same 29; seed 1 is whole, 53 of 53. The home branch 50d05687 is green (RES_1224_015438_worldgen.md), so this looks like the village shapes' own; a second run and the home branch's newest commit 8436e257 (1224_180226_worldgen) are on their way.
+**test_settlement_doors is red on 9715e9a1: at seed 2 only 29 of 53 houses of hamlet_1 have an open doorway and a clear way from the step to the street**, and the player's body walks in through the same 29; seed 1 is whole, 53 of 53. The home branch 50d05687 is green (RES_1224_015438_worldgen.md) and a second run here gives the same 29 of 53, so this looks like the village shapes' own; the home branch's newest commit 8436e257 (1224_180226_worldgen) is on its way.
 
 **test_town_model TM21p is red here in both runs, and green on the home branch f9c0508b and on claude/one 37ceeb02: it is this branch's.** The planted check wants a village without own_people to stop at its cap of 8. town_model.gd now houses what a town may not be without (`duties_of`) first and lets those pass the cap (`out.size() >= cap and turn > 2`), so such a village can end above 8. From the source, not measured: either the duties should count within the cap, or the check should allow for them; the lane's choice.
 
 **test_region_plan: only the three pinned digests RGN-D3 are red, the same new ones in both runs** (seed1 66a42f5a..., seed7 4f49933d..., seed424242 615be87f...). The branch changes region_planner.gd and region_rules.json (villages founded where their shape comes from), so other plans are to be expected; the lane pins them anew if it means them.
+
+**The lines "the doorway is shut" in test_settlement_doors name nothing: do not go by them.** The `else` at line 226 belongs to `if kind == "inn"`, not to the ray through the doorway, so every home that is no inn is listed, open or not (seed 1 lists b7 to b12 and has 53 of 53 open), and only the first six lines are printed. It should hang on the ray; then the 24 that are shut would be named. The counts themselves are right.
 
 9 pass, 7 not; SCRIPT ERROR lines 0; leaks at exit: none
 
