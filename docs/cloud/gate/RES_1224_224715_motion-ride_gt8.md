@@ -23,3 +23,5 @@
 
 **Taken by GT8, 22:51 UTC: test_saddle_pass, test_saddle_fight.** What is not named here is not mine.
 
+**test_saddle_pass on 5d8cfc3b: the old case is mended** (0.25 m lower, on his left), and all seven reds are a new one: he stands 0.50 m lower and 1.2 m to the side, right (3) or left (4). The blow counts while the blade is 0.12 to 0.18 m from him, 0.10 is allowed.
+
