@@ -295,12 +295,20 @@ func _stand_bodies(lv: Node, w: ValleyWorld) -> void:
 	var ses := _session(lv)
 	var home := ses.settlement_culture(ses.active_settlement_id) if ses != null else ""
 	var vt := WildPlaces.ValleyTerrain.new(w.landscape)
-	bodies.set_rows(plan_list.filter(func(p: Dictionary) -> bool: return not bool(p.get("anchor", false))),
+	bodies.set_rows(plan_list.filter(func(p: Dictionary) -> bool: return not bool(p.get("anchor", false)) and not _at_mouth(d, p["pos"])),
 		func(x: float, z: float) -> String: return PoiSetpiecePlan._culture(d as RegionDesign, Vector2(x, z), String(d.call(&"biome_at", x, z)), _seed(lv), hash(Vector2i(int(x), int(z)))) if d != null and not BASIN.has_point(Vector2(x, z)) else (home if home != "" else "hearthfolk"),
 		func(x: float, z: float) -> String: return String(d.call(&"biome_at", x, z)) if d != null and not BASIN.has_point(Vector2(x, z)) else _valley_biome(vt.district(x, z)))
 
 
 const BASIN := Rect2(-256, -256, 512, 512)
+const MOUTH_M := 20.0               # a dungeon's mouth has its own body (DB, SiteMouths): no second one there
+
+
+static func _at_mouth(d: Object, at: Vector3) -> bool:
+	for e: Dictionary in (d.get(&"entrances") if d != null and d.get(&"entrances") is Array else []):
+		if (e["pos"] as Vector2).distance_to(Vector2(at.x, at.z)) < MOUTH_M:
+			return true
+	return false
 
 
 func _valley_biome(district: String) -> String:
@@ -1233,6 +1241,8 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 	var pst := st.place(id)
 	if PoiBody.has_body(poi):                            # its body shows it
 		pst[DID + choice_id] = day
+		if is_instance_valid(bodies):
+			bodies.answer(id, choice_id)
 	for k: Variant in (r["set"] as Dictionary).keys():
 		pst[String(k)] = maxi(int(pst.get(String(k), -1)), int((r["set"] as Dictionary)[k]))
 	if String(r.get("rumour", "")) == "tended":
