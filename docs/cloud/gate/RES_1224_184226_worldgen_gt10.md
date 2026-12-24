@@ -10,6 +10,8 @@ The branch moved to 0ba9f26c at 19:22 UTC (doors, culture_forms, settlement_rule
 
 19:58 UTC: test_ways_ridden runs on claude/prod-worldgen-water 3ff09c79 instead, which holds this branch and was asked for in 1224_195612_worldgen (rows in RES_1224_195612_worldgen_gt10.md). Set 3 stays here, because it is red on look-ground 3144d7e6 (GT4).
 
+**test_ways_ridden set 3 is red here as well as on look-ground 3144d7e6, so it is not look's own:** one place, a pine (`pine_a`, a convex body) stands 0.9 m off the middle of road_3 at (418.1, -158.8), beside the imperial timber hamlet at (480, -100), pine_upland. 4508 m of way felt, everything else in the set green. It is only a tree too near the road, not ground or a wall.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_biome_flora | 86450d4b | pass | 389 | 3.1 | 0 |
