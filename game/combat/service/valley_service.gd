@@ -45,6 +45,7 @@ var _prompt_owned := false
 var _acc := 0.0
 var _last_tick := -1
 var _loads_seen := 0
+const META := &"valley_service"        # on the session: this node (war_word_of)
 var _watch: Dictionary = {}          # the battle being fought in the line: {seq, falls, far} (not saved: a battle is not)
 
 
@@ -61,6 +62,22 @@ static func of(p_host: Node) -> ValleyService:
 
 static func W(key: String) -> String:
 	return ServiceTerms.words(key)
+
+
+## The war nearest this town that calls for hands, in a sentence or two, for whoever is asked about it (the notice board, the map
+## table, people who hear the news; QA V10: with two wars 1.5 km off none of them knew of one). "" where none is within reach.
+func war_word() -> String:
+	for b: Dictionary in banners():
+		if calls_to(b) != "":
+			return W("near.word") % [RealmWatch._sentence_case(String(b.name)), _war_line(b).left(1).to_lower() + _war_line(b).substr(1), serjeant_name()]
+	return ""
+
+
+## The same by the session alone (the board's and the talk's side have no valley at hand).
+static func war_word_of(p_session: Object) -> String:
+	var ref: Variant = p_session.get_meta(META, null) if p_session != null and is_instance_valid(p_session) else null
+	var v: Object = (ref as WeakRef).get_ref() as Object if ref is WeakRef else null
+	return (v as ValleyService).war_word() if v is ValleyService and (v as ValleyService).is_inside_tree() else ""
 
 
 func _session() -> Object:
@@ -181,7 +198,11 @@ func war_of(w: Dictionary, rid: int) -> Dictionary:
 ## The banners that take men at this post: the realm of the town first, then realms at war whose host is within
 ## reach_km, nearest first, never one at war with the town's own.
 func banners() -> Array:
-	var w := _read()
+	return banners_of(_read())
+
+
+## The same at any town of a world already read (`w`: _read's, its here, sid and town set to the place).
+func banners_of(w: Dictionary) -> Array:
 	var out: Array = []
 	if w.is_empty() or int(w.here) == 0:
 		return out
@@ -250,6 +271,8 @@ func frame(dt: float) -> void:
 func tick(dt: float) -> void:
 	if _ch() == null:
 		return
+	if not _session().has_meta(META):
+		_session().set_meta(META, weakref(self))
 	_after_load()
 	var in_dungeon := _in_dungeon()
 	if post != null:
@@ -359,11 +382,21 @@ func _late_news(slot: int, st: Dictionary) -> void:
 
 # ------------------------------------------------------------------ the drum
 
+## What a banner's company would be called to now: "field" (an enemy host is near its own), "lines" (its host lies before an
+## enemy town in reach), or "" (nothing).
+static func calls_to(war: Dictionary) -> String:
+	if int(war.army) == 0:
+		return ""
+	if int(war.enemy_army) != 0 and float(war.km) <= float(ServiceTerms.sub("call").get("reach_km", 8.0)):
+		return "field"
+	return "lines" if int(war.lines) != 0 and float(war.lines_km) <= float(ServiceTerms.doc().get("reach_km", 12.0)) else ""
+
+
 func _maybe_call(slot: int, st: Dictionary, war: Dictionary) -> void:
 	var c := ServiceTerms.sub("call")
-	var field := int(war.enemy_army) != 0 and float(war.km) <= float(c.get("reach_km", 8.0))
-	var lines := not field and int(war.lines) != 0 and float(war.lines_km) <= float(ServiceTerms.doc().get("reach_km", 12.0))
-	if int(war.army) == 0 or not (field or lines) or _in_dungeon():
+	var field := calls_to(war) == "field"
+	var lines := calls_to(war) == "lines"
+	if not (field or lines) or _in_dungeon():
 		return
 	var vb := _vb()
 	if vb == null or vb.is_active():
@@ -670,6 +703,25 @@ func speak(slot: int) -> Dictionary:
 
 # ------------------------------------------------------------------ joining, leaving, making good
 
+## Cloud U laws: a realm that fills its line by law pays more at signing and asks more of whoever runs.
+func _levy_bp(rid: int, key: String) -> int:
+	var book := RealmLawBook.of(_session())
+	return book.n_of("conscription", key, rid) if book != null and book.stands("conscription", rid) else 10000
+
+
+func _bounty(rid: int, days: int, mult: float) -> int:
+	return ServiceTerms.bounty(days, mult) * _levy_bp(rid, "bounty_bp") / 10000
+
+
+func _desert_fine(rid: int, bounty_cp: int, mult: float) -> int:
+	return bounty_cp + (ServiceTerms.desert_fine(bounty_cp, mult) - bounty_cp) * _levy_bp(rid, "fine_days_bp") / 10000
+
+
+func _levy_line(rid: int) -> String:
+	var book := RealmLawBook.of(_session())
+	return " " + book.line("service", "conscription", {}, rid) if book != null and book.stands("conscription", rid) else ""
+
+
 func enlist(slot: int, rid: int, days: int) -> Dictionary:
 	var row: Dictionary = {}
 	for b: Dictionary in banners():
@@ -680,7 +732,7 @@ func enlist(slot: int, rid: int, days: int) -> Dictionary:
 			or not ServiceTerms.terms_offered().any(func(t: Dictionary) -> bool: return int(t.get("days", 0)) == days):
 		return {"ok": false, "error": "not offered"}
 	var st := state(slot)
-	var cp := ServiceTerms.bounty(days, mult)
+	var cp := _bounty(rid, days, mult)
 	if not _purse(slot, cp):
 		return {"ok": false, "error": "no purse"}
 	var rec: Array = st.record
@@ -742,7 +794,7 @@ func desert(slot: int, how: String) -> Dictionary:
 		return {"ok": false}
 	_accrue(st)
 	var lost := maxi(0, int(st.owed))
-	var fine := ServiceTerms.desert_fine(int(st.bounty), _mult())
+	var fine := _desert_fine(int(st.realm), int(st.bounty), _mult())
 	_leave_line(slot, st)
 	st["status"] = ServiceTerms.DESERTER
 	st["owed"] = 0
@@ -1087,18 +1139,18 @@ func _spec_terms(b: Dictionary, name: String, mult: float) -> Dictionary:
 		_fact("up", W("fact.up_v") % [ServiceTerms.wage(1, mult), ServiceTerms.wage(2, mult)]),
 		_fact("roll", W("fact.roll_v") % [int(d.get("roll_every_days", 3)), int(d.get("absent_after_days", 6)) + 1]),
 		_fact("miss", W("fact.miss_v") % (int(d.get("miss_fine_days", 2)) * w0)),
-		_fact("desert", W("fact.desert_v") % [ServiceTerms.desert_fine(ServiceTerms.bounty(int(a.days), mult), mult), ServiceTerms.desert_fine(ServiceTerms.bounty(int(z.days), mult), mult)]),
+		_fact("desert", W("fact.desert_v") % [_desert_fine(int(b.realm), _bounty(int(b.realm), int(a.days), mult), mult), _desert_fine(int(b.realm), _bounty(int(b.realm), int(z.days), mult), mult)]),
 		_fact("end", W("fact.end_v") % [roundi(float(ServiceTerms.sub("discharge").get("cp_per_day", 2)) * mult), roundi(float(ServiceTerms.sub("discharge").get("cp_per_battle", 10)) * mult)])]
 	var choices: Array = []
 	for t: Dictionary in ts:
 		var days := int(t.days)
-		var cp := ServiceTerms.bounty(days, mult)
+		var cp := _bounty(int(b.realm), days, mult)
 		choices.append(_row("sign:%d:%d" % [int(b.realm), days], W("sign") % [days, cp],
 			W("sign_hint") % [w0, cp + days * w0 + ServiceTerms.discharge_sum(days, 0, mult)]))
 	choices.append(_row("back", W("back")))
 	choices.append(_row("leave", W("leave")))
 	return {"title": W("terms_title") % String(b.name), "subtitle": W("subtitle") % [name, String(b.name)],
-		"body": W("terms_body") % [int(a.days), int(z.days), int(d.get("roll_every_days", 3)), _war_line(b)], "facts": facts, "choices": choices}
+		"body": W("terms_body") % [int(a.days), int(z.days), int(d.get("roll_every_days", 3)), _war_line(b)] + _levy_line(int(b.realm)), "facts": facts, "choices": choices}
 
 
 func _spec_serving(slot: int, st: Dictionary, name: String) -> Dictionary:
@@ -1106,8 +1158,8 @@ func _spec_serving(slot: int, st: Dictionary, name: String) -> Dictionary:
 	var mult := _mult()
 	if _page == "desert":
 		return {"title": W("desert_title"), "subtitle": String(st.realm_name),
-			"body": W("desert_body") % [int(st.end), maxi(0, int(st.owed)), ServiceTerms.desert_fine(int(st.bounty), mult), String(st.realm_name)], "facts": [],
-			"choices": [_row("desert_no", W("desert_no")), _row("desert_yes", W("desert_yes"), W("desert_hint") % [maxi(0, int(st.owed)), ServiceTerms.desert_fine(int(st.bounty), mult)])]}
+			"body": W("desert_body") % [int(st.end), maxi(0, int(st.owed)), _desert_fine(int(st.realm), int(st.bounty), mult), String(st.realm_name)], "facts": [],
+			"choices": [_row("desert_no", W("desert_no")), _row("desert_yes", W("desert_yes"), W("desert_hint") % [maxi(0, int(st.owed)), _desert_fine(int(st.realm), int(st.bounty), mult)])]}
 	var day := today()
 	var rank := int(st.rank)
 	var war := war_of(_read(), int(st.realm))
@@ -1131,7 +1183,7 @@ func _spec_serving(slot: int, st: Dictionary, name: String) -> Dictionary:
 			choices.append(_row("roll", W("roll_off"), W("roll_off_hint")))
 		if bool(st.late) and not bool(st.spoke) and bool(ServiceTerms.rank_row(rank).get("voice", false)) and int(st.owed) > 1:
 			choices.append(_row("speak", W("speak"), W("speak_hint") % (int(st.owed) / 2)))
-		choices.append(_row("desert", W("desert"), W("desert_hint") % [maxi(0, int(st.owed)), ServiceTerms.desert_fine(int(st.bounty), mult)]))
+		choices.append(_row("desert", W("desert"), W("desert_hint") % [maxi(0, int(st.owed)), _desert_fine(int(st.realm), int(st.bounty), mult)]))
 	choices.append(_row("stands", ValleyWarCampaign.words("stands.choice")))
 	choices.append(_row("leave", W("leave")))
 	return {"title": W("title"), "subtitle": W("subtitle") % [name, String(st.realm_name)],

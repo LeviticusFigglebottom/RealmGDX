@@ -922,6 +922,8 @@ func _greet_line(p: Dictionary) -> String:
 		"shelter": key = "greet_rain"
 	if key == "greet" and float(_facts.get("war", 0.0)) > 0.0:
 		key = "greet_war"
+	elif key == "greet" and float(_facts.get("night", 0.0)) > 0.0:
+		key = "greet_dark"                       # nobody says good morning at eight in the evening (cloud PR)
 	var lines: Array = td.get(key, td.get("greet", [])) as Array
 	if lines.is_empty():
 		return ""

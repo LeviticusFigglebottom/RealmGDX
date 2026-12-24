@@ -1,0 +1,13 @@
+{
+ "_doc": "One small family. Everything grows from 'home': a fifth up, the step above it, and the walk back down. The others are home seen from elsewhere, so that a listener knows it again when it comes back broken. 'kin' says how each is made from it; tools/music_synth/tests proves it.",
+ "motifs": {
+  "home":    {"notes": "1q 5h 6q 5q 3q 2q 1h", "kin": "itself", "says": "a fifth up, a neighbour, and the way back down to where one began"},
+  "road":    {"notes": "1e 2e 3e 5q 6e 5q. 1'q.", "kin": "backwards", "says": "home walked backwards: the way out; it ends open, an octave from home"},
+  "loss":    {"notes": "1'h 4q 3q. 4e 6q 7q 1'q", "kin": "upside down", "says": "home upside down: it falls where home rises"},
+  "dread":   {"notes": "1q b5h 6q b5q 3q 2h.", "kin": "broken", "says": "home in the dark mode with a false fifth, and the last step home is missing"},
+  "court":   {"notes": "1q. 5e 5h 6q 5q 3q 2q 1w", "kin": "itself", "says": "home in state: dotted, in the major, at walking pace"},
+  "war":     {"notes": "1e 1e 5q 6e 5e 3e 2e 1q", "kin": "itself", "says": "home at the double, the first note struck twice"},
+  "holy":    {"notes": "1h 5w 6h 5h 3h 2h 1w", "kin": "itself", "says": "home in long notes, as if it had always been a chant"},
+  "council": {"notes": "1q 5q. 6e 5q 3q 2h", "kin": "open", "says": "home as a question: the last step is not taken"}
+ }
+}

@@ -370,6 +370,7 @@ func _make_body(root: Node3D, cp: CompanionParty, slot: int, cid: String, at: Ve
 		var od: Vector3 = FlagonDoor.of(_lv).entry().get("out_dir", at - face)
 		yaw = atan2(od.x, od.z)
 	a.place(at, yaw)
+	a.at_peace(true, true)
 	a.encounter_tick(0.016)
 	return a
 
@@ -385,7 +386,7 @@ func _pose_candidates(lv: Node, dt: float) -> void:
 			continue
 		a.targets = []
 		a.move_speed_now = 0.0
-		a.anim.ready = false                             # at ease: nobody waits for work with a blade on guard
+		a.at_peace(true)                                 # at ease: nobody waits for work with a bare blade
 		a.encounter_tick(dt)
 
 

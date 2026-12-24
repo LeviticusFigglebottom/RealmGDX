@@ -7,7 +7,7 @@ extends RefCounted
 ## 16:9 HUD frame (UiMetrics.hud_frame: 32 du inside the canvas, held to 16:9 in the middle of wider screens), so a
 ## 21:9 window shows the same layout with more world at the sides. Three columns:
 ##
-##   left (440 du)  the story side:  captions | story card | onboarding card | vitals
+##   left (440 du)  the story side:  captions | story card | onboarding card | (captions of sounds) | vitals
 ##   centre         the world:       compass, place name and target bar | (crosshair) | feedback line | subtitle
 ##                                   pill | interact prompt
 ##   right (440 du) the systems side: clock | toasts | controls help | spell bar | weapons
@@ -56,6 +56,12 @@ const WEAPONS := &"weapons"
 ## them stand aside while it is open; the vitals, weapons, spell bar and compass stay beside it. Not in ALL (modal).
 const DIALOGUE := &"dialogue"
 const DIALOGUE_MAX := Vector2(1100.0, 360.0)
+
+## Captions of sounds ("[Hens cluck]"): lower left, on top of the bars. Not in ALL: it shares the onboarding card's row and
+## stands on that card while one is up (sound_rect). Narrow on purpose: over the shoulder with the bow drawn, the hero's
+## body begins 282 du from the left of the screen (test_caption_places).
+const SOUND := &"sound"
+const SOUND_W := 244.0
 
 const ALL: Array[StringName] = [CAPTIONS, STORY_CARD, ONBOARDING, VITALS, COMPASS, DIGEST, FEEDBACK, SUBTITLE, PROMPT,
 	CLOCK, TOASTS, HELP, SPELL, WEAPONS]
@@ -129,6 +135,18 @@ static func region_local(id: StringName, frame_size: Vector2) -> Rect2:
 ## The centre column's width (the widest a centred line may grow).
 static func centre_width(canvas: Vector2) -> float:
 	return region(PROMPT, canvas).size.x
+
+
+## Where a sound caption of `size` stands: its lower left corner on the bars, or on whatever card stands there now.
+static func sound_rect(size: Vector2, canvas: Vector2) -> Rect2:
+	var bars := region(VITALS, canvas)
+	var r := Rect2(bars.position.x, bars.position.y - GAP - size.y, size.x, size.y)
+	for _i in 4:
+		var c := card_under(r)
+		if c.size == Vector2.ZERO:
+			break
+		r.position.y = c.position.y - GAP - size.y
+	return r
 
 
 ## Every region for a canvas: id -> Rect2 (canvas du).
@@ -237,16 +255,21 @@ static func deepen(c: Control, inset: float = 6.0) -> void:
 ## True when a screen box (viewport 2D units) crosses a visible HUD card. A 3D bark that would be drawn over the
 ## help, the onboarding card or the story card stands back while it does (its words are in the caption log).
 static func covers_card(box: Rect2) -> bool:
+	return card_under(box).size != Vector2.ZERO
+
+
+## The first visible HUD card that `box` crosses, an empty rect when none.
+static func card_under(box: Rect2) -> Rect2:
 	if box.size == Vector2.ZERO:
-		return false
+		return Rect2()
 	var keep: Array = []
-	var hit := false
+	var hit := Rect2()
 	for w: WeakRef in _cards:
 		var c := w.get_ref() as Control
 		if c == null:
 			continue
 		keep.append(w)
-		if not hit and c.is_inside_tree() and c.is_visible_in_tree() and c.get_global_rect().intersects(box):
-			hit = true
+		if hit.size == Vector2.ZERO and c.is_inside_tree() and c.is_visible_in_tree() and c.get_global_rect().intersects(box):
+			hit = c.get_global_rect()
 	_cards = keep
 	return hit

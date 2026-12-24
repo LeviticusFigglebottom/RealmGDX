@@ -1,0 +1,55 @@
+{
+ "format": "realm-score/1",
+ "id": "court",
+ "title": "Under the Lion's Eye",
+ "about": "a town's great house, a ruler's hall: home in state, horns and organ, fiddles in the middle",
+ "seed": 42,
+ "tonic": "F",
+ "mode": "ionian",
+ "meter": "4/4",
+ "bpm": 92,
+ "room": "hall",
+ "lufs": -21,
+ "form": "fanfare A A B A coda",
+ "players": {
+  "horn": {"instrument": "horn", "role": "lead", "octave": 3, "pan": -0.25, "gain": 0},
+  "horn2": {"instrument": "horn", "role": "second", "octave": 3, "pan": 0.3, "gain": -3},
+  "fiddle": {"instrument": "fiddle", "role": "second", "octave": 4, "pan": 0.15, "gain": -1},
+  "organ": {"instrument": "organ", "role": "pad", "octave": 3, "pan": 0, "gain": -7},
+  "low": {"instrument": "low_fiddle", "role": "bass", "octave": 3, "pan": 0.05, "gain": -5},
+  "bells": {"instrument": "bells", "role": "colour", "octave": 5, "pan": 0.4, "gain": -15},
+  "drum": {"instrument": "frame_drum", "role": "drum", "octave": 3, "pan": -0.1, "gain": -10}
+ },
+ "figures": {"full": "r+f+R", "step": "Dq. Ke Tq Dq", "hour": "1w | -w"},
+ "sections": {
+  "fanfare": {"bars": 4, "tune": "1h 1q. 5,e | 1q 3 5h | (5h. 3q) | 5w /?", "second": "1h 1q. 5,e | 1q 1 3h | (3h. 1q) | 2w /?", "bass": "1w | 1w | 1w | 5,w", "chords": "1 1 1 5"},
+  "A": {
+   "bars": 8,
+   "tune": "1q. 5e 5h | 6q 5 3 2 | 1h (3q 4) | 5h. /? 5e 6 | 1'q. 7e 6q 5 | 4h 6q 5 | 3q 4 2q. 1e | 1w /",
+   "second": "3q. 3e 5h | 4q 3 1 7, | 1h 1 | 2h 1 | 3q. 2e 1q 1 | 2h 4q 3 | 1q 1 7,q. 5,e | 1w /",
+   "bass": "1h 3, | 4,q 3, 1 5, | 6,h 1 | 5,h 3, | 6,h 4, | 2h 4,q 1 | 1q 4, 5,h | 1,w /",
+   "chords": "1:2_3:2 4:1_3:1_1:1_5:1 6_1 5_3 6_4 2:2_4:1_1:1 1:1_4:1_5:2 1"
+  },
+  "B": {
+   "bars": 8,
+   "tune": "(6h 1'q 7) | (6q 5) 6h | (4h 6q 5) | 3w /? | (2h 4q 2) | (5h 1') | (7q 6 5 4) | 5w /?",
+   "second": "(3h 5) | (4q 3) 4h | (2h 3) | 1w | (7,h 2) | (1h 4) | (2h 1) | 2w /?",
+   "bass": "6,h 3, | 4,h 4, | 2h 3, | 6,h 1 | 5,h 2 | 3,h 4, | 5,h 1 | 5,w /?",
+   "chords": "6_3 4 2_3 6_1 5_2 3_4 5_1 5"
+  },
+  "coda": {
+   "bars": 4,
+   "tune": "6q. 5e 5h | 4q 3 2h | 1w | 1w /",
+   "second": "4q. 3e 3h | 2q 1 7,h | 1h 1 | 1w /",
+   "bass": "4,h 1 | 2q 1 5,h | 1w | 1,w /",
+   "chords": "4_1 2:1_1:1_5:2 1 1"
+  }
+ },
+ "order": [
+  {"sec": "fanfare", "horn": "tune", "horn2": "second", "drum": "%step", "dyn": "mf"},
+  {"sec": "A", "horn": "tune", "organ": "@full", "low": "bass", "dyn": "mf"},
+  {"sec": "B", "fiddle": "tune", "horn2": "second-", "organ": "@full-", "low": "bass", "dyn": "mp"},
+  {"sec": "A", "mark": "A2", "horn": "tune", "fiddle": "second", "organ": "@full", "low": "bass", "bells": "%hour", "drum": "%step", "dyn": "f"},
+  {"sec": "coda", "horn": "tune", "horn2": "second", "fiddle": "tune", "organ": "@full", "low": "bass", "bells": "%hour", "drum": "%step", "dyn": "f", "rit": 0.66}
+ ]
+}

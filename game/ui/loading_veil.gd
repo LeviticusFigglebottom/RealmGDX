@@ -25,6 +25,10 @@ const PUMP_EVENTS_MS := 250
 const PROGRESS_TAU_MS := 9000.0
 const PROGRESS_CAP := 0.92
 const GLINT_PERIOD_MS := 1800.0
+## Headlines (set_headlines) follow one another this often, each fading in and out over HEADLINE_FADE_MS.
+const HEADLINE_MS := 2600.0
+const HEADLINE_FADE_MS := 350.0
+const HEADLINES_MAX := 5
 
 const TIPS: Array[String] = [
 	"The Flagon's door is always open: walk in, or stand at it and press [@interact].",
@@ -49,6 +53,10 @@ var _bar_fill: ColorRect
 var _bar_glint: TextureRect
 var _rule_top: ColorRect
 var _rule_bottom: ColorRect
+var _head_box: Control
+var _heads: Array[Label] = []          # one label a headline, all laid out before the load blocks; only their alpha moves
+var _head_n := 0
+var _heads_at_ms := 0
 var _tween: Tween
 var _tip_i := 0
 var _up := false
@@ -162,6 +170,21 @@ func _build() -> void:
 	_bar_glint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bar_back.add_child(_bar_glint)
 	_bar_back.clip_contents = true
+	_head_box = Control.new()
+	_head_box.name = "Headlines"
+	_head_box.custom_minimum_size = Vector2(760, 64)
+	_head_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_head_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_head_box.visible = false
+	col.add_child(_head_box)
+	for i in HEADLINES_MAX:
+		var l := _label(UiArtT.FONT_BODY_ITALIC, 22, pal["muted"] as Color)
+		l.set_anchors_preset(Control.PRESET_FULL_RECT)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+		l.modulate.a = 0.0
+		_head_box.add_child(l)
+		_heads.append(l)
 	_doing = _label(UiArtT.FONT_BODY_ITALIC, 20, pal["muted"] as Color)
 	_doing.custom_minimum_size = Vector2(760, 26)      # its room is kept, so nothing on the card moves when it speaks
 	col.add_child(_doing)
@@ -202,6 +225,7 @@ func raise(title: String, line: String = "", place: String = "", progress: float
 	_line.text = InputPrompt.fill(line) if line != "" else next_tip()
 	_place.text = place
 	_place.visible = place != ""
+	set_headlines(PackedStringArray())
 	tell("")
 	set_progress(progress)
 	raised += 1
@@ -214,6 +238,38 @@ func raise(title: String, line: String = "", place: String = "", progress: float
 	_root.modulate.a = 1.0 if DisplayServer.get_name() == "headless" else maxf(_root.modulate.a, 0.0)
 	_tween = create_tween()
 	_tween.tween_property(_root, "modulate:a", 1.0, FADE_IN_S)
+
+
+## Lines that follow one another under the rule while the card is up (a new journey: what happened in this world before
+## him, HistoryHeadlines). Called after raise(), before the load blocks: the words are laid out now, and later only
+## alpha changes, which reaches the renderer without a process frame.
+func set_headlines(texts: PackedStringArray) -> void:
+	_head_n = mini(texts.size(), HEADLINES_MAX)
+	_heads_at_ms = Time.get_ticks_msec()
+	if _head_box == null:
+		return
+	_head_box.visible = _head_n > 0
+	for i in _heads.size():
+		_heads[i].text = texts[i] if i < _head_n else ""
+	_show_headline(0.0)
+
+
+## The headline of `t` ms since they were set; the last is followed by the first.
+func _show_headline(t: float) -> void:
+	if _head_n <= 0:
+		return
+	var at := int(t / HEADLINE_MS) % _head_n
+	var u := fmod(t, HEADLINE_MS)
+	for i in _heads.size():
+		_heads[i].modulate.a = clampf(minf(u, HEADLINE_MS - u) / HEADLINE_FADE_MS, 0.0, 1.0) if i == at else 0.0
+
+
+## The headline that can be read now ("" none).
+func headline_now() -> String:
+	for i in _head_n:
+		if _heads[i].modulate.a > 0.5:
+			return _heads[i].text
+	return ""
 
 
 ## Waits until the card is fully opaque and has been drawn (headless: two frames).
@@ -261,6 +317,7 @@ func _animate(now_ms: int) -> void:
 	var t := float(now_ms - _shown_at_ms)
 	var creep := PROGRESS_CAP * (1.0 - exp(-t / PROGRESS_TAU_MS))
 	_fill_to(maxf(_progress, creep))
+	_show_headline(float(now_ms - _heads_at_ms))
 	var w := _bar_back.custom_minimum_size.x
 	var u := fmod(t, GLINT_PERIOD_MS) / GLINT_PERIOD_MS
 	_bar_glint.position = Vector2(-_bar_glint.size.x + u * (w + _bar_glint.size.x * 2.0), -0.5)

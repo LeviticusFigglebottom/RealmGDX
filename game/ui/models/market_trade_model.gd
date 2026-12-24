@@ -161,6 +161,7 @@ func market_summary_card(settlement_id: int = 0) -> Dictionary:
 	var shifts_worked := 0
 	var room_rate_cp := ValleySurfaces.INN_ROOM_RATE
 	if surf != null:
+		room_rate_cp = surf.room_rate(&"")
 		merchant_funds = int(surf.market.get("merchant_coin", 0))  # theme-lint: ok (ValleySurfaces market field)
 		if surf.has_player(player_slot):
 			var ps := surf.player_state(player_slot)

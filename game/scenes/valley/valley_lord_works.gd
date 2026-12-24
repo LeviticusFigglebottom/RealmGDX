@@ -281,8 +281,10 @@ func _ensure_levy() -> void:
 		f["aggro"] = false
 		f["state"] = "idle"
 		f["yaw"] = PI
+		f["at_ease"] = true                     # called up, drawn up on the green: blades stay in their scabbards
 		var actor := f.get("actor") as EncounterActor
 		if actor != null:
+			actor.at_peace(true, true)
 			actor.place(p, PI)
 		levy_ids.append(id)
 
