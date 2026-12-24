@@ -1,7 +1,7 @@
 {
  "format": "realm-old-rites",
  "schema_version": 1,
- "doc": "Cloud SK (docs/cloud/sk/MAGIC_PLACES.md): the one thing that can be done at a kind of place and nowhere else. `kinds` by the place's id in wild_places.json. said: what people tell of it, on the card while a rite is open. thing_home: [x, z, r] metres from the place's point to the thing itself, and how wide it is (a ring: any stone of it), where the valley's own landmark stands and no body has hooks. rites: each done once and for good, kept in the place's shared state (rite_<id>: the day). `cast`: the schools that do it, laid on the thing with the cast key; without it the rite is a choice on the card (`text`, `hint`). at: the body's hook where one stands to do it, at_m: how far before it the thing is (0: round about him), middle: true: the thing is the body's own middle, tall_m: how high it goes, low: true: it is ground or water, not a thing that stands. hours: night | day | dusk | dawn. sky: what the weather over it must be (a word of PoiSky: storm). band: true: only while its body is in one of its hours. needs: a rite that must be done first. closes: rites this one shuts. shuts: choices of the card it ends. price: hurt (share of his health, never the last of it; in iron times `iron`), minutes, cost_cp, boon + boon_days (an ill omen). win: learn [schools | forms, id] (or, where he has it, practice), practice {skill, xp}, coin_cp, item + count, boon + boon_days, heal, reveal (so many places he has not found), pouch (a school whose reagents fill his pouch). result: what is told then; known: told instead of the learning when he had it already; after: what the card says of the place from then on; rumour: what goes round. deaf: a spell that is not the one, once a day; early: the right one at the wrong hour. All words of this file are the player's.",
+ "doc": "Cloud SK (docs/cloud/sk/MAGIC_PLACES.md): the one thing that can be done at a kind of place and nowhere else. `kinds` by the place's id in wild_places.json. said: what people tell of it, on the card while a rite is open. thing_home: [x, z, r] metres from the place's point to the thing itself, and how wide it is (a ring: any stone of it), where the valley's own landmark stands and no body has hooks. rites: each done once and for good, kept in the place's shared state (rite_<id>: the day). `cast`: the schools that do it, laid on the thing with the cast key; without it the rite is a choice on the card (`text`, `hint`). at: the body's hook where one stands to do it, at_m: how far before it the thing is (0: round about him), tall_m: how high it goes, low: true: it is ground or water, not a thing that stands. hours: night | day | dusk | dawn. sky: what the weather over it must be (a word of PoiSky: storm). band: true: only while its body is in one of its hours. needs: a rite that must be done first. closes: rites this one shuts. shuts: choices of the card it ends. price: hurt (share of his health, never the last of it; in iron times `iron`), minutes, cost_cp, boon + boon_days (an ill omen). win: learn [schools | forms, id] (or, where he has it, practice), practice {skill, xp}, coin_cp, item + count, boon + boon_days, heal, reveal (so many places he has not found), pouch (a school whose reagents fill his pouch). result: what is told then; known: told instead of the learning when he had it already; after: what the card says of the place from then on; rumour: what goes round. deaf: a spell that is not the one, once a day; early: the right one at the wrong hour. All words of this file are the player's.",
  "words": {
   "said": "People say",
   "learned": "You know the {name} now.",
@@ -279,27 +279,6 @@
     }
    ]
   },
-  "hanging_tree": {
-   "said": "Nobody will cut them down, because nobody will say whose they are. Fire does not ask for names. But by night they are not empty.",
-   "deaf": "The ropes sway, and turn, and all stop together.",
-   "early": "The dead wood will not take it. By day it is only a tree.",
-   "rites": [
-    {
-     "id": "burn",
-     "cast": ["heat"],
-     "at": "act:take",
-     "middle": true,
-     "tall_m": 5.0,
-     "hours": "night",
-     "shuts": ["listen", "take"],
-     "price": {"hurt": 0.3},
-     "win": {"boon": "quiet_dead", "boon_days": 7, "practice": {"skill": "elements", "xp": 90}},
-     "result": "It goes up the ropes first. One after another they come down, and what comes down with them walks through you on its way out, cold as a well, and every one of them says a name. You say them after them till the last is gone. {boon_text}",
-     "after": "The tree is burnt black and there is not a rope on it. Somebody has begun to cut names in the bark.",
-     "rumour": "The hanging tree has burned. They say it can be walked past at night."
-    }
-   ]
-  },
   "haunted_manor": {
    "said": "The last lord goes along the gallery with a light, looking for somebody to give the house to. He asks everyone. It is best to have an answer that is holy.",
    "deaf": "Up on the gallery the light stops, looks down, and goes on.",
@@ -318,40 +297,6 @@
      "result": "He comes down the stair, one step at a time, and every step takes the breath out of you. He asks. You say that nobody will have it, and that it is all right. He thinks about this. Then he puts {item_name} on the table, and blows out the light.",
      "after": "No window is lit here any more. The house is only empty.",
      "rumour": "There is no light in the manor now. Children have been seen in the garden."
-    }
-   ]
-  },
-  "sacrificial_altar": {
-   "said": "It was fed for a thousand years and it is still hungry. A clean hand could shut its mouth. A foolish one could feed it, and learn who was eating.",
-   "deaf": "The stain drinks it.",
-   "rites": [
-    {
-     "id": "cleanse",
-     "cast": ["sanctity"],
-     "at": "act:lay",
-     "at_m": 1.0,
-     "tall_m": 2.0,
-     "closes": ["feed"],
-     "shuts": ["take", "listen"],
-     "price": {"hurt": 0.25},
-     "win": {"boon": "quiet_dead", "boon_days": 7, "practice": {"skill": "mysteries", "xp": 120}},
-     "result": "The stain stands up out of the bowl like a dog that has been kicked. You keep your hand where it is. It takes what it can reach of you, and then there is less of it, and then there is a bowl of white stone with rain in it. {boon_text}",
-     "after": "The bowl is white, and birds drink from it.",
-     "rumour": "The old altar in the trees has been washed clean. The flowers beside it are only flowers."
-    },
-    {
-     "id": "feed",
-     "text": "Open your hand over the bowl",
-     "hint": "By night. Half your blood, and it will know you again.",
-     "hours": "night",
-     "closes": ["cleanse"],
-     "refused_hours": "By day it is a stone with a stain in it. Come back after dark.",
-     "price": {"hurt": 0.5, "boon": "ill_omen", "boon_days": 5},
-     "win": {"learn": ["schools", "rot"], "practice": {"skill": "mysteries", "xp": 60}},
-     "result": "It is warm. It is grateful. It shows you, because you asked so nicely, how everything comes apart, and how little it takes to help. When you can stand, the flowers beside the bowl are brown, and you know you did that.",
-     "known": "It had nothing to teach you. It took the blood all the same.",
-     "after": "The bowl is wet. Nothing grows now within a yard of the stone.",
-     "rumour": "Somebody has been feeding the stone in the wood."
     }
    ]
   }

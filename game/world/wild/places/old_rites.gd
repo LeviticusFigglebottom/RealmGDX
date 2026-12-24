@@ -262,14 +262,10 @@ static func on_cast(lv: Node, slot: int, recipe: Dictionary, from: Vector3, to: 
 ## no body, the data's `thing_home`. INF when neither.
 static func thing_of(pl: ValleyPlaces, id: String, r: Dictionary) -> Vector3:
 	if is_instance_valid(pl.bodies) and pl.bodies.is_up(id):
-		if bool(r.get("middle", false)):
-			return pl.bodies.node_of(id).global_position
 		for h: Dictionary in pl.bodies.hooks_of(id, String(r["at"])):
 			var yaw := float(h["yaw"])
 			return (h["pos"] as Vector3) + Vector3(sin(yaw), 0.0, cos(yaw)) * float(r.get("at_m", 1.0))
 	var p := pl.plan_row(id)
-	if not p.is_empty() and not PoiBody.has_body(String(p["poi"])):
-		return p["pos"]                                   # its body is still to come: what marks it stands on its point
 	var off: Array = kind(String(p.get("poi", ""))).get("thing_home", [])
 	if off.size() != 3 or not bool(p.get("anchor", false)):
 		return Vector3.INF

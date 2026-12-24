@@ -10,7 +10,7 @@ extends SceneTree
 const T := preload("res://tests/wild/test_place_bodies.gd")
 const HOME := {"standing_stones": "highland_moor", "wishing_well": "blossom_vale", "fairy_ring": "blossom_vale", "ice_shrine": "glacier", "glass_garden": "obsidian_fields",
 	"resonance_spire": "crystal_barrens", "skyshard_isle": "skyshard_reach", "inverted_waterfall": "skyshard_reach", "mirage_pool": "desert_dunes", "mirage_shrine": "desert_dunes",
-	"spore_shrine": "fungal_forest", "sulfur_vent": "ashlands", "hanging_tree": "deepwood", "haunted_manor": "witchwood"}
+	"spore_shrine": "fungal_forest", "sulfur_vent": "ashlands", "haunted_manor": "witchwood"}
 const SEEN_VOXELS := 10
 
 var checks := 0

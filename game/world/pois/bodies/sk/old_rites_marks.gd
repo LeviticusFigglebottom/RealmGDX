@@ -28,13 +28,7 @@ static func lay(c: PoiCanvas, spec: Dictionary) -> void:
 			"mirage_shrine.stay": _jar(c)
 			"spore_shrine.sleep": _cap(c)
 			"sulfur_vent.burst": _dye(c, "act:ritual", 1.4, 2.6, ["sulfur", "crust"], "char", 0.9)
-			"hanging_tree.burn": _burnt(c)
 			"haunted_manor.rest": _dark(c)
-
-
-## A moving part of the body that a rite has ended (the ropes of a burnt tree): not made any more.
-static func keeps(spec: Dictionary, _part: Dictionary) -> bool:
-	return String(spec["kind"]) != "hanging_tree" or "burn" not in (spec.get("marks", {}) as Dictionary).get("rites", [])
 
 
 ## A hook of the finished body: [its place (metres), the way one looks from it], [] when it has none of this name.
@@ -290,11 +284,6 @@ static func _cap(c: PoiCanvas) -> void:
 	var way: Vector2 = h[1]
 	var p := (h[0] as Vector3) - Vector3(-way.y, 0.0, way.x) * 1.35
 	Sh.toadstool(c, PackedVector3Array([Vector3(p.x, -0.1, p.z), Vector3(p.x + 0.05, 0.6, p.z)]), 0.13, 0.1, 0.42, 0.28, "cap2", "gills", true)
-
-
-## The tree burnt black to its boughs.
-static func _burnt(c: PoiCanvas) -> void:
-	_dye(c, "", 0.0, 9.0, ["deadwood", "rope"], "char", 0.85)
 
 
 ## Nobody has a light here any more.

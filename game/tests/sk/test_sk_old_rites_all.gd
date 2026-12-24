@@ -7,7 +7,7 @@ extends SceneTree
 ##   RA1  each rite: reached, not possible at the wrong hour, done; it cost what it says, gave what it says, and is over
 ##   RA2  its card speaks of it, what it ends is off the card, and its body is grown again with it
 ##   RA3  planted: with the place's memory of it taken away the same looks say it was not done
-##   RA4  every school and every shape that can be learned was learned at one of them
+##   RA4  every school and every shape that can be learned was learned at one of them, but Rot: that is the alley's
 ##   RA5  no SCRIPT ERROR
 ## Env: SK_RITES=<kind,kind> (default all; two halves side by side take half the time). Run: godot --headless --path game --script res://tests/sk/test_sk_old_rites_all.gd
 
@@ -259,8 +259,8 @@ func _run() -> void:
 			done_n += 1
 	_gate("RA3", planted == done_n and done_n > 0, "planted: without the place's memory nothing says it was done", "%d of %d" % [planted, done_n])
 	var all: Array = (SpellCraft.rules()["schools"] as Dictionary).keys() + (SpellCraft.rules()["forms"] as Dictionary).keys()
-	var miss: Array = all.filter(func(x: String) -> bool: return not learned.has(x))
-	_gate("RA4", miss.is_empty() or not only.is_empty(), "every school and shape that can be learned has a place that gives it", "missing %s" % [miss])
+	var miss: Array = all.filter(func(x: String) -> bool: return not learned.has(x) and x != "rot")
+	_gate("RA4", miss.is_empty() or not only.is_empty(), "every school and shape that can be learned has a place that gives it, but Rot, which is the alley's", "missing %s" % [miss])
 	_gate("RA5", trap == null or int(trap.count) == 0, "no SCRIPT ERROR", "" if trap == null else str(trap.lines.slice(0, 4)))
 	await LJ.finish(self, j)
 	print("sk_old_rites_all: %d checks, %d failed" % [checks, fails])
