@@ -1,6 +1,6 @@
-# Result 1224_190613_footer-line (part, 2 to come, by GT9)
+# Result 1224_190613_footer-line (part, 1 to come, by GT9)
 - branch: claude/prod-ui-footer-line @ 5ec3e239; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **9 pass, 0 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
+- **10 pass, 0 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 5
 
 **Taken by GT9, 20:28 UTC, all eleven.**
 
@@ -15,4 +15,5 @@
 | test_l10n_runtime_leak_audit | 5ec3e239 | pass | 52 | 2.2 | 0 |
 | test_input_and_prefs_wiring [--fixed-fps 60] | 5ec3e239 | pass | 46 | 2.2 | 0 |
 | test_ui_safe_zone | 5ec3e239 | pass | 54 | 2.6 | 0 |
+| test_press_every_button | 5ec3e239 | pass | 255 | 3.6 | 0 |
 
