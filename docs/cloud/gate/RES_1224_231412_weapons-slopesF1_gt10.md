@@ -1,6 +1,6 @@
-# Result 1224_231412_weapons-slopesF1_gt10 (part, 1 to come, by GT10)
+# Result 1224_231412_weapons-slopesF1_gt10 (complete, by GT10)
 - branch: claude/prod-living-waters @ f134390f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 5
+- **4 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 6
 
 **Taken by GT10, 23:15 UTC: test_every_script_loads, test_we_ice_e2e, test_n_water_e2e, test_z_belorgard_fit, test_valley_load_stress** (seen.py: RUN, all five).
 
@@ -10,6 +10,7 @@
 |---|---|---|---|---|---|
 | test_we_ice_e2e | f134390f | pass | 271 | 4.2 | 0 |
 | test_n_water_e2e | f134390f | **FAIL** rc=1 | 398 | 4.4 | 0 |
+| test_z_belorgard_fit | f134390f | pass | 799 | 4.0 | 0 |
 | test_every_script_loads | f134390f | pass | 138 | 2.7 | 0 |
 | test_valley_load_stress | f134390f | pass | 181 | 3.7 | 0 |
 
