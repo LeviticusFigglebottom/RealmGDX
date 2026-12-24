@@ -1,9 +1,10 @@
-# Result 1224_013708_dungeons (part, 2 to come, 02:31 UTC, by GT8)
+# Result 1224_013708_dungeons (part, 1 to come, 02:35 UTC, by GT8)
 - branch: claude/prod-content@98de7669; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | loops | 0 | 75 | 0 | 0 |
+| op_lint | 0 | 108 | 0 | 0 |
 | test_db_judge | 0 | 97 | 0 | 0 |
 | test_db_kinds | 0 | 116 | 0 | 0 |
 | test_lord_halls | 1 | 434 | 0 | 0 |
@@ -56,6 +57,11 @@ DIGEST warren t4 4693224b47258916a51872bc1fc9b023
 LOOP warren          t4 { "delve": 12 } levels 36 (without a ring 5) rooms on a ring 275 of 424, doors gone round 328 of 481, way round median 45 m longest 105 m
 LOOP edge kinds { "open": 12892, "door": 2018, "secret": 1326, "lever_gate": 450, "oneway": 239, "crawl": 88, "bridge": 186, "flooded": 212, "collapse": 64 }
 151 rows
+```
+
+**op_lint** (rc=0, 108 s)
+```
+78 passed in 23.38s
 ```
 
 **test_db_judge** (rc=0, 97 s)
