@@ -59,7 +59,7 @@ func _run() -> void:
 				isles += 1
 				if int(i[0]) < 2:
 					bare += 1
-					bare_at += " seed %d at %s: %d;" % [s, i[1], i[0]] if bare <= 4 else ""
+					bare_at += " seed %d round %s, %d m of shore, %d of them landing: %d;" % [s, i[1], i[2], i[3], i[0]] if bare <= 4 else ""
 		var say := ""
 		for f: String in worst:
 			say += "; %s %.0f m, seed %d at %s" % [f, worst[f][0], worst[f][1], worst[f][2]]
@@ -151,7 +151,7 @@ func _measure(rec: Dictionary, s: int, plant: String) -> Dictionary:
 			var mid := Vector2.ZERO
 			for p: Vector2 in line:
 				mid += p / float(n)
-			(out["isles"] as Array).append([maxi(runs, got / 20), mid.round()])     # (a strand of 40 m is two)
+			(out["isles"] as Array).append([maxi(maxi(runs, got / 20), 2 if got == n else 0), mid.round(), n, got])     # (a strand of 40 m is two, and so is a skerry one can land on all round)
 	return out
 
 
@@ -280,6 +280,7 @@ func _landings() -> PackedByteArray:
 			if goal:
 				steps[o] = 0
 				open.append(o)
+	_islets(steps, open)
 	var head := 0
 	while head < open.size():
 		var o := open[head]
@@ -299,6 +300,39 @@ func _landings() -> PackedByteArray:
 			if o + n >= 0 and o + n < _h.size() and _h[o + n] < 0.02:
 				out[o] = 1
 	return out
+
+
+## Land with no such middle, for it is all narrower than that (an islet of thirty metres): its middle is what lies furthest from the
+## water, where he can stand on it.
+func _islets(steps: PackedInt32Array, open: PackedInt32Array) -> void:
+	var been := PackedByteArray()
+	been.resize(_e.size())
+	for s in steps.size():
+		if steps[s] != -1 or been[s] == 1 or not _e[s] > 0.0:
+			continue
+		var land := PackedInt32Array([s])
+		been[s] = 1
+		var most := 0.0
+		var whole := true                             # (false: it is a corner of larger land)
+		var k := 0
+		while k < land.size() and whole:
+			var o := land[k]
+			k += 1
+			most = maxf(most, _e[o])
+			whole = steps[o] != 0 and _e[o] < IN_M
+			for n: int in [1, -1, _w, -_w]:
+				if o + n < 0 or o + n >= _e.size() or not _e[o + n] > 0.0:
+					continue
+				if been[o + n] == 0:
+					been[o + n] = 1
+					land.append(o + n)
+				elif been[o + n] == 2:
+					whole = false
+		for o: int in land:
+			been[o] = 1 if whole else 2
+			if whole and most >= 1.0 and steps[o] == -1 and _e[o] >= most * 0.9:
+				steps[o] = 0
+				open.append(o)
 
 
 func _near(land: PackedByteArray, p: Vector2) -> bool:
