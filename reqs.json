@@ -58,5 +58,29 @@
  "1224_180226_worldgen": {
   "branch": "claude/prod-worldgen-home",
   "commit": "8436e2571"
+ },
+ "1224_180834_country": {
+  "branch": "claude/pc-country",
+  "commit": "163e5867d"
+ },
+ "1224_181613_worldgen": {
+  "branch": "claude/prod-worldgen-country",
+  "commit": "dc86b0668"
+ },
+ "1224_182037_worldgen": {
+  "branch": "claude/prod-worldgen-home",
+  "commit": "8436e2571"
+ },
+ "1224_182119_worldgen": {
+  "branch": "claude/prod-worldgen-places",
+  "commit": "c63762ad2"
+ },
+ "1224_182130_worldgen": {
+  "branch": "claude/prod-worldgen-home",
+  "commit": "8436e2571"
+ },
+ "1224_182215_worldgen": {
+  "branch": "claude/one",
+  "commit": "b7919ac0a"
  }
 }

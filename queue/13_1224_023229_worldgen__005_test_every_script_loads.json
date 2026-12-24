@@ -1,1 +1,1 @@
-{"req": "1224_023229_worldgen", "name": "test_every_script_loads", "wt": "/home/user/w/water", "cmd": "exec $G --headless --path game --script res://tests/test_every_script_loads.gd", "guard": 1500, "mem": 2.6}
+{"req": "1224_023229_worldgen", "name": "test_every_script_loads", "wt": "/home/user/w/water", "cmd": "exec $G --headless --path game --script res://tests/test_every_script_loads.gd", "guard": 1500, "mem": 2.9}

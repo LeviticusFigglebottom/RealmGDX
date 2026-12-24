@@ -1,0 +1,1 @@
+{"req": "1224_182130_worldgen", "name": "test_poi_setpieces", "wt": "/home/user/w/mbase", "cmd": "exec $G --headless --path game --script res://world/pois/tests/test_poi_setpieces.gd", "guard": 1500, "mem": 3.3}

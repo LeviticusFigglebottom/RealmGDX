@@ -1,1 +1,0 @@
-{"req": "1224_180226_worldgen", "name": "test_settlement_planner", "wt": "/home/user/w/mbase", "cmd": "exec $G --headless --path game --script res://world/settlement/tests/test_settlement_planner.gd", "guard": 1500, "mem": 2.6}

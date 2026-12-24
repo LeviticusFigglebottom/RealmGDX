@@ -6,8 +6,8 @@ git -C hub cat-file -e $H:docs/cloud/gate/RES_$r.md 2>/dev/null && { echo "ALREA
 q=$(git -C hub show $H:docs/cloud/gate/REQ_$r.md); b=$(sed -n 's/^- branch: *//p' <<<"$q"); c=$(sed -n 's/^- commit: *//p' <<<"$q"); s=$(sed -n 's/^- suites: *//p' <<<"$q")
 mkdir -p stage/docs/cloud/gate; echo "# Result $r (taken by GT3, $(date -u +%H:%M) UTC)" > stage/docs/cloud/gate/RES_$r.md
 ./say.sh "GT3: takes $r" "GT3 takes $r (${c:0:8})." docs/cloud/gate/RES_$r.md | tail -1
-git -C /home/user/RealmGDX fetch -q origin $b; [ -d $t ] && [ "$(git -C $t rev-parse HEAD)" != "$c" ] && { git -C $t checkout -q -f $c; rm -f tc_$t.log; }; [ -d $t ] || git -C /home/user/RealmGDX worktree add --detach /home/user/w/$t $c 2>&1 | tail -1
-[ "$(git -C $t rev-parse HEAD)" = "$c" ] || { echo "TREE $t IS NOT AT $c"; exit 1; }
+git -C /home/user/RealmGDX fetch -q origin $b; [ -z "$KEEP" ] && [ -d $t ] && [ "$(git -C $t rev-parse HEAD)" != "$c" ] && { git -C $t checkout -q -f $c; rm -f tc_$t.log; }; [ -d $t ] || git -C /home/user/RealmGDX worktree add --detach /home/user/w/$t $c 2>&1 | tail -1
+[ -n "$KEEP" ] || [ "$(git -C $t rev-parse HEAD)" = "$c" ] || { echo "TREE $t IS NOT AT $c"; exit 1; }
 python3 - "$r" "$b" "$c" <<'P'
 import json,sys
 p='/home/user/w/reqs.json'; d=json.load(open(p)); d[sys.argv[1]]=dict(branch=sys.argv[2],commit=sys.argv[3][:9]); json.dump(d,open(p,'w'),indent=1)

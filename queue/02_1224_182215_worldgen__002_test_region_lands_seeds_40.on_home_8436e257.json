@@ -1,0 +1,1 @@
+{"req": "1224_182215_worldgen", "name": "test_region_lands_seeds_40.on_home_8436e257", "wt": "/home/user/w/mbase", "cmd": "exec $G --headless --path game --script res://world/region/tests/test_region_lands.gd -- seeds=40", "guard": 3600, "mem": 2.4}

@@ -49,3 +49,12 @@
 18:05:54 1224_173052_creatures {'name': 'test_dungeon_space', 'verdict': 'red', 'rc': 1, 'sec': 1421, 'peak': 2.8, 'se': 0, 'leak': False, 'beside': 3, 'end': '18:05'}
 18:07:41 1224_173052_creatures {'name': 'test_dungeon_space_siege_tunnel.on_one_37ceeb02', 'verdict': 'red', 'rc': 1, 'sec': 87, 'peak': 2.3, 'se': 0, 'leak': False, 'beside': 2, 'end': '18:07'}
 18:09:13 1224_173052_creatures {'name': 'test_dungeon_space_siege_tunnel.run2', 'verdict': 'red', 'rc': 1, 'sec': 92, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '18:09'}
+18:11:54 1224_030402_worldgen {'name': 'test_settlement_doors.run2', 'verdict': 'red', 'rc': 1, 'sec': 494, 'peak': 4.8, 'se': 0, 'leak': False, 'beside': 2, 'end': '18:11'}
+18:13:32 1224_180834_country {'name': 'test_valley_region_on', 'verdict': 'PASS', 'rc': 0, 'sec': 54, 'peak': 2.2, 'se': 0, 'leak': False, 'beside': 3, 'end': '18:13'}
+18:15:57 1224_180834_country {'name': 'test_every_script_loads', 'verdict': 'PASS', 'rc': 0, 'sec': 200, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '18:15'}
+18:16:27 1224_180226_worldgen {'name': 'test_settlement_placement', 'verdict': 'PASS', 'rc': 0, 'sec': 273, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 1, 'end': '18:16'}
+18:18:31 1224_180226_worldgen {'name': 'test_settlement_looks', 'verdict': 'PASS', 'rc': 0, 'sec': 153, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 3, 'end': '18:18'}
+18:18:53 1224_180226_worldgen {'name': 'test_street_net', 'verdict': 'PASS', 'rc': 0, 'sec': 144, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 3, 'end': '18:18'}
+18:19:10 1224_180226_worldgen {'name': 'test_settlement_planner', 'verdict': 'PASS', 'rc': 0, 'sec': 337, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 3, 'end': '18:19'}
+18:19:49 1224_181619_worldgen {'name': 'test_region_lands_8_seeds_as_it_is', 'verdict': 'killed (memory?)', 'rc': -9, 'sec': 76, 'peak': 2.0, 'se': 1, 'leak': False, 'beside': 3, 'end': '18:19'}
+18:19:49 1224_181619_worldgen {'name': 'test_region_lands_seeds_40_sizes_medium', 'verdict': 'killed (memory?)', 'rc': -9, 'sec': 55, 'peak': 2.0, 'se': 1, 'leak': False, 'beside': 3, 'end': '18:19'}

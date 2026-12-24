@@ -1,0 +1,1 @@
+{"req": "1224_182119_worldgen", "name": "test_place_ground", "wt": "/home/user/w/places", "cmd": "exec $G --headless --path game --script res://world/region/tests/test_place_ground.gd", "guard": 1500, "mem": 3.3}

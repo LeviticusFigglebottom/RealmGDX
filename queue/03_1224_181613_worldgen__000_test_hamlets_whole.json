@@ -1,0 +1,1 @@
+{"req": "1224_181613_worldgen", "name": "test_hamlets_whole", "wt": "/home/user/w/mbase", "cmd": "exec $G --headless --path game --script res://world/settlement/tests/test_hamlets_whole.gd", "guard": 3600, "mem": 3.3}
