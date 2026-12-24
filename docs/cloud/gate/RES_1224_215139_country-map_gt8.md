@@ -1,4 +1,4 @@
-# Result 1224_215139_country-map_gt8 (part, 4 to come, 21:56 UTC, by GT8)
+# Result 1224_215139_country-map_gt8 (part, 6 to come, 21:56 UTC, by GT8)
 - branch: claude/prod-ui-country-map@1a506f24; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -21,4 +21,5 @@ WARNING: 371 ObjectDB instances were leaked at exit (run with `--verbose` for de
 ```
 
 **Taken by GT8, 21:52 UTC: test_map_country, test_map_truth, test_map_wide, test_map_old_save, test_compass_goal.** What is not named here is not mine.
+**And taken by GT8, 21:56 UTC: test_controls_remap_page, test_text_fit_largest.**
 
