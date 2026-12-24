@@ -6,6 +6,10 @@
 
 **test_no_read_back, one row red, NR1:** 35 kinds are grown for it, but 0 of the towns' own furniture. It runs once on f78f5492, the commit before this one (row "base").
 
+**test_region_sweep is green again:** the kept town furniture is 3.0 MB (7.7 on look-ground 70c33753, 5 allowed), the kept houses 0.3.
+
+**test_valley_mounts: no verdict, only the clock.** PERF: a ridden horse's tick took 136.3 us (100 allowed) with two or three games beside it; standing 8.6. The row is known to turn with load; everything else in the suite is green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_region_sweep | 85cb80fd | pass | 717 | 3.9 | 0 |
