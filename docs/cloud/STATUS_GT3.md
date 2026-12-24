@@ -571,3 +571,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 23:47 UTC: GT3 takes of 1224_234533_motion-ride (f55ae016): test_horse_river_country. Results in RES_1224_234533_motion-ride_gt3.md.
 - 2026-12-24 23:47 UTC: GT3 takes of 1224_234417_worldgen (e3c1bbae): test_no_read_back test_n_home_e2e. Results in RES_1224_234417_worldgen_gt3.md.
 - 2026-12-24 23:49 UTC: GT3 takes of 1224_234836_worldgen (e3c1bbae): test_biome_flora. Results in RES_1224_234836_worldgen_gt3.md.
+- 2026-12-24 23:49 UTC: 1224_230216_creatures: superseded by 1224_234621 (50009aed), GT3 runs no more of it; 234621 is free. The switch: camp_mod_e2e's red is the tree's own (K4, red with REALM_REGION=0 too).
