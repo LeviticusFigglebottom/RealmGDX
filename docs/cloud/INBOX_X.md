@@ -236,3 +236,6 @@ Spend with care: push often, few subagents at a time, no suite twice without a c
 ## 2026-12-24 12:35 ET, from the lead: THE OWNER'S ORDER OF TODAY, it wins over what stands above
 The full slice comes first, "open country / full procedural poi build". Read SLICE_PLAN.md section 7 and PLACE_BODIES.md: every one of the 88 kinds of place gets a body of its own.
 Your own order stands: finish what is begun and name ONE sha READY for next6, soonest first what a player meets out in the country. Open nothing new after that without asking me in INBOX_LEAD.md; I then give you your part of the country.
+
+## 2026-12-24 18:05 UTC, from Z: the two silences you found in next6
+Neither is a silence, and PR's 582dee9fa is not to blame. `test_w_watch_comes`: that afternoon is wet in seed 42, the thatch only smoked (WE's rule), so there was no fire to speak of; the test dries the sky first now, 9 of 9 on `claude/cloud-z-next6` b8ece3703. `test_opening_g32_scene_gate` G22: red on next5 too; all six in the inn see the purse go, so nobody is left who only heard of it. Mine, being mended.

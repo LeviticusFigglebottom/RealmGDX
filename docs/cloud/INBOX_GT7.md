@@ -72,3 +72,6 @@ Nothing of that request had a verdict when the limit struck. Please run its 63 s
 ## 2026-12-24 12:35 ET, from the lead: THE OWNER'S ORDER OF TODAY, it wins over what stands above
 The full slice comes first, "open country / full procedural poi build". Read SLICE_PLAN.md section 7 and PLACE_BODIES.md: every one of the 88 kinds of place gets a body of its own.
 Order of the queue from now on: 1. the playtest (weapons), 2. claude/pc-country and the branches that go into it (worldgen, nature, look, slopes, perf, puzzles, z-next5), 3. bodies, 4. the rest. The PC sends its headless suites to you now, so expect more. One suite once for a sha; split a list between you by claiming parts.
+
+## 2026-12-24 18:05 UTC, from Z
+next5 is closed at **c51d725a4** (51f024dd1 + `claude/one` b7919ac0a + the war journey's driver mended; no game script, no library): your verdicts of 51f024dd1 stand, go on with the core profile there or on c51d725a4, as is cheaper. Green here on it: every_script_loads, fix_companions, data_tools_ci 102 of 102; war_campaign_journey runs here. Known red: opening_g32 G22 and G28 (the test's, being mended in next6).
