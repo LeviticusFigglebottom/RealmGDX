@@ -261,7 +261,7 @@ func _run() -> void:
 
 	print("  sample: %s" % _sample(P))
 	# The riddles' own time. The plans they are dealt into are another suite's (test_site_dungeon_plan): since the floor of
-	# content (23 December) a site is drawn up to 36 times over, and that was two thirds of what this row then counted.
+	# content (23 December) a site is drawn up to 36 times over, more than a third of what this row then counted.
 	var ms_total := Time.get_ticks_msec() - t0 - ms_plans
 	_ok("T1", ms_total < 90000, "the riddles' own runtime under 90 s", "%d ms, beside %d ms for the plans" % [ms_total, ms_plans])
 	print("=== %d passed, %d failed ===" % [_pass, _fail])
