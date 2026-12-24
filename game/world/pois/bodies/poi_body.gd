@@ -385,6 +385,7 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 		if open:
 			c.stand = land.duplicate()
 	scr.call(&"draw", c, spec)
+	OldRitesMarks.lay(c, spec)                                   # cloud SK: what an old rite left on it, at the kind's own hooks
 	var passes: Array = r.get("passes", ["state", "land"])
 	if "state" in passes:
 		PoiSetpieceGrammar._state_pass(c, spec)

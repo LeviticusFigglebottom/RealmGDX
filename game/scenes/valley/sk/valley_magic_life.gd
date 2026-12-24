@@ -125,6 +125,7 @@ static func left_hand(lv: Node, slot: int, recipe: Dictionary, from: Vector3, to
 	if ml != null:
 		ml.last_law = judged
 	SpellField.of(lv).strike(slot, recipe, from, to, bool(res.get("matter", false)))
+	OldRites.on_cast(lv, slot, recipe, from, to)          # a place of magic it was laid on
 	if c.spend_pouch(slot, recipe) and ml != null:
 		ml._say(lv, _pw(c, "spent", {"stuff": pouch_stuff_name(c, String(recipe["substance"])).to_lower()}))
 	if String(judged["what"]) in ["warned", "charged"]:
@@ -140,6 +141,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	_blade_t -= dt
 	if _blade_t <= 0.0:
 		_blade_t = SpellBinding.mind(lv)
+		OldRites.shine(lv)
 	BodyMarks.of(lv).tick(lv, dt)
 	if String(lv.call(&"_active_archetype")) == "spell_staff":
 		var c := craft(lv)

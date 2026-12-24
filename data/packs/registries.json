@@ -3723,6 +3723,20 @@
    "collections": []
   },
   {
+   "id": "surfacing.old_rites",
+   "match": "surfacing/old_rites.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "map",
+     "required": [
+      "said",
+      "rites"
+     ]
+    }
+   ]
+  },
+  {
    "id": "surfacing.place_weather",
    "match": "surfacing/place_weather.json",
    "collections": [

@@ -250,6 +250,15 @@ func learn(slot: int, kind: String, id: String, place: String, terms: Dictionary
 	return c
 
 
+## A school or a shape he is given by an old rite (OldRites): no coin and no practice asked, the rite had its own price. False when he
+## has it, or when nothing teaches in this journey.
+func gift(slot: int, kind: String, id: String) -> bool:
+	if knows(slot, kind, id) or not teaches("rite") or row(kind, id).is_empty() or (kind == "schools" and not school_on(id)):
+		return false
+	(_st(slot)[kind] as Array).append(id)
+	return true
+
+
 # ------------------------------------------------------------------ a person who teaches
 
 static func tutor_rules() -> Dictionary:

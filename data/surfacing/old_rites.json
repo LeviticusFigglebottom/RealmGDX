@@ -1,0 +1,97 @@
+{
+ "format": "realm-old-rites",
+ "schema_version": 1,
+ "doc": "Cloud SK (docs/cloud/sk/MAGIC_PLACES.md): the one thing that can be done at a kind of place and nowhere else. `kinds` by the place's id in wild_places.json. said: what people tell of it, on the card while a rite is open. thing_home: [x, z] metres from the place's point to the thing itself where the valley's own landmark stands and no body has hooks. rites: each done once and for good, kept in the place's shared state (rite_<id>: the day). `cast`: the schools that do it, laid on the thing with the cast key; without it the rite is a choice on the card (`text`, `hint`). at: the body's hook where one stands to do it, at_m: how far before it the thing is, tall_m: how high it goes. hours: night | day | dusk | dawn. needs: a rite that must be done first. closes: rites this one shuts. shuts: choices of the card it ends. price: hurt (share of his health, never the last of it; in iron times `iron`), minutes, cost_cp, boon + boon_days (an ill omen). win: learn [schools | forms, id] (or, where he has it, practice), practice {skill, xp}, coin_cp, item + count, boon + boon_days, heal. result: what is told then; known: told instead of the learning when he had it already; after: what the card says of the place from then on; rumour: what goes round. deaf: a spell that is not the one, once a day; early: the right one at the wrong hour. All words of this file are the player's.",
+ "words": {
+  "said": "People say",
+  "learned": "You know the {name} now.",
+  "practised": "Your {skill} is the better for it.",
+  "gone": "That is over, here.",
+  "broke": "Your purse will not cover it.",
+  "fight": "Not with somebody trying to kill you."
+ },
+ "kinds": {
+  "standing_stones": {
+   "said": "Lightning struck the tallest one evening, with the shadows long, and all of them rang. Nobody has been fool enough to call it down again.",
+   "thing_home": [0.0, 7.0],
+   "deaf": "The stone takes it and gives nothing back.",
+   "early": "The stone hums and is quiet again. The shadows are not long enough yet.",
+   "rites": [
+    {
+     "id": "wake", "cast": ["charge"], "at": "act:ritual", "at_m": 1.2, "tall_m": 4.0, "hours": "dusk",
+     "price": {"hurt": 0.35, "iron": 1.5},
+     "win": {"learn": ["forms", "rune"], "practice": {"skill": "elements", "xp": 60}},
+     "result": "The stroke goes in, round the ring from stone to stone, and comes back out through you. When you can see again there is a sign burning on every stone, and it is the same sign.",
+     "known": "You could draw it already. Now you know who drew it first.",
+     "after": "The signs still burn low in the stones, and by night one can read by them.",
+     "rumour": "There is a light among the standing stones that was not there before."
+    }
+   ]
+  },
+  "wishing_well": {
+   "said": "Every copper that ever went in is still down there. Water keeps what it is given, until it is asked by water.",
+   "deaf": "It goes down, and down, and there is no splash.",
+   "rites": [
+    {
+     "id": "raise", "cast": ["water"], "at": "act:ritual", "at_m": 1.5, "tall_m": 2.0,
+     "price": {}, "win": {},
+     "result": "The water climbs the shaft to meet your hand and stands at the kerb, trembling. A hundred years of coppers turn in it, and a ring, and a child's tooth. It is waiting to see what you do.",
+     "after": "The water stands at the kerb with everybody's wishes in it."
+    },
+    {
+     "id": "take", "needs": "raise", "closes": ["give"], "shuts": ["ritual"],
+     "text": "Take the coins out", "hint": "Thirty coppers or so. They were not given to you.",
+     "price": {"boon": "ill_omen", "boon_days": 3}, "win": {"coin_cp": 30},
+     "result": "You fill your fist twice. The water goes down as you do it, and goes on going down after you have stopped. {coin} coppers. You do not hear it reach the bottom.",
+     "after": "The well is dry. Nobody has a wish to give it.",
+     "rumour": "The wishing well has gone dry, and there is not one copper left at the bottom."
+    },
+    {
+     "id": "give", "needs": "raise", "closes": ["take"],
+     "text": "Put in one of your own, and let it sink", "hint": "A copper. The rest stays where it was given.",
+     "price": {"cost_cp": 1}, "win": {"boon": "small_wish", "boon_days": 7, "practice": {"skill": "mysteries", "xp": 60}},
+     "result": "It turns over once among the others and is gone. The water stays where it is, brim-full, as if it had decided something about you. {boon_text}",
+     "after": "The water stands brim-full at the kerb, in the driest summer too, and birds drink from it.",
+     "rumour": "The wishing well has filled to the brim by itself."
+    }
+   ]
+  },
+  "fairy_ring": {
+   "said": "Go in by night and they will have you home by morning. They never say which morning.",
+   "rites": [
+    {
+     "id": "dance", "text": "Step inside the ring", "hint": "By night. You will be missed at supper, and the day after.", "hours": "night",
+     "refused_hours": "By day it is a ring of mushrooms, and you are standing in it. Come back after dark.",
+     "price": {"minutes": 1440}, "win": {"learn": ["forms", "aura"], "practice": {"skill": "mysteries", "xp": 60}, "boon": "fey_luck", "boon_days": 3},
+     "result": "There is music, and it is your turn, and somebody small puts a coat of nothing round your shoulders and shows you how to keep it on. It is one dance. When you step out the moon is a night older and you are as hungry as a wolf. {boon_text}",
+     "known": "The coat fits as the one you had.",
+     "after": "A line of footprints goes round inside the ring, and the grass has come up green in them. They are your size.",
+     "rumour": "Somebody has danced in the fairy ring and come out again."
+    }
+   ]
+  },
+  "ice_shrine": {
+   "said": "She walked up here to stop the winter and it stopped her. Some say she would thank the one who lit a fire. Those who keep a whole night beside her say she is not done yet, and teach their children to blow on their hands.",
+   "deaf": "Frost creeps back over the place before you have lowered your hand.",
+   "rites": [
+    {
+     "id": "free", "cast": ["heat"], "at": "act:offer", "at_m": 1.4, "tall_m": 3.0,
+     "closes": ["watch"], "shuts": ["offer", "pray", "vigil"],
+     "price": {"boon": "ill_omen", "boon_days": 3}, "win": {"item": "tomb_amulet", "count": 1},
+     "result": "The ice goes white, then clear, then it runs. For a moment she stands there with the water pouring off her and her eyes open. Then there is only water, and in the hollow where her hands were folded, {item_name}.",
+     "after": "The ice is empty. Pilgrims come up the path, look, and go down again without a word.",
+     "rumour": "Somebody has melted the saint out of the ice. There is nobody there to pray to now."
+    },
+    {
+     "id": "watch", "text": "Kneel beside her until the cold speaks", "hint": "By night. It will hurt.", "hours": "night", "closes": ["free"],
+     "refused_hours": "In the sun it is only cold. Come back after dark.",
+     "price": {"minutes": 420, "hurt": 0.4}, "win": {"learn": ["schools", "cold"], "practice": {"skill": "elements", "xp": 60}},
+     "result": "First it is pain, then it is nothing, and in the nothing somebody is counting, very slowly. Before morning you have the number. You cannot feel your knees.",
+     "known": "You had the number already. She had it before you.",
+     "after": "There is a third pair of hollows in the floor beside the other two.",
+     "rumour": "Somebody knelt a whole night at the ice shrine and walked down again."
+    }
+   ]
+  }
+ }
+}
