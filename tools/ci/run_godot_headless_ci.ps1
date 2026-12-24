@@ -777,6 +777,7 @@ $godotSuites = @(
     @{ Name = "test_wild_scenic_forms"; Script = "res://tests/wild/test_wild_scenic_forms.gd" },
     # The six forms built last (scenic_forms_d.gd): whole, bounded, solid where they are hard, the same each time (headless, seconds).
     @{ Name = "test_wild_scenic_forms_d"; Script = "res://tests/wild/test_wild_scenic_forms_d.gd" },
+    @{ Name = "test_we_places"; Script = "res://tests/we/test_we_places.gd" },
     @{ Name = "test_place_bodies"; Script = "res://tests/wild/test_place_bodies.gd" },
     @{ Name = "test_place_bodies_walk"; Script = "res://tests/wild/test_place_bodies_walk.gd" },
     @{ Name = "test_place_bodies_stand"; Script = "res://tests/wild/test_place_bodies_stand.gd" },

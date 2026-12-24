@@ -60,7 +60,7 @@ func _run() -> void:
 				marks["did"][d] = 0
 			for m: String in String(_a.get("marks", "")).split(",", false):
 				marks[m] = true
-			var spec := PoiBody.spec_of(kind, 101 + i * 37, land.get_slice(":", 0), land.get_slice(":", 1), {"state": String(_a.get("state", "intact")), "marks": marks})
+			var spec := PoiBody.spec_of(kind, 101 + i * 37, land.get_slice(":", 0), land.get_slice(":", 1), {"state": String(_a.get("state", "intact")), "marks": marks, "sky": _sky()})
 			var slope := float(_a.get("slope", "0.0"))
 			var half := PoiBody.half_of(kind)
 			spec["relief"] = PoiBody.relief(kind, Vector2.ZERO, 0.0, 0.0, func(x: float, _z: float) -> float: return minf(0.0, (x - half.x) * slope))
@@ -125,3 +125,16 @@ func _shot(cam: Camera3D, fov: float, at: Vector3, to: Vector3, path: String) ->
 		await process_frame
 	RenderingServer.force_draw()
 	root.get_texture().get_image().save_jpg(path, 0.9)
+
+
+## The weather that lies on it (PoiSky): sky=snow:3,frost:1,wet:2 ("" the mild day of a spec made by hand).
+func _sky() -> Dictionary:
+	var said := String(_a.get("sky", ""))
+	if said == "":
+		return PoiSky.MILD
+	var out := PoiSky.MILD.duplicate()
+	out["live"] = true
+	for t: String in said.split(",", false):
+		var n := int(t.get_slice(":", 1))
+		out[t.get_slice(":", 0)] = n if out[t.get_slice(":", 0)] is int else n > 0
+	return out

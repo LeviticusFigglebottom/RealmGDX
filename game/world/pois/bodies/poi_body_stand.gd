@@ -24,6 +24,8 @@ var visuals := true
 var key := 0
 var rows: Dictionary = {}                # place id -> {id, kind, pos, biome, culture, lie: PoiBody.site, spec_at: hash}
 var stats := {"built": 0, "dropped": 0, "make_ms_max": 0.0, "set_ms_max": 0.0, "faces": 0}
+var sky_of := Callable()                 # (place id) -> PoiSky.of: the weather that lies there
+var _skies := {}                         # place id -> its sky at the last look
 var state_of := Callable()               # (place id) -> {state, marks, facts}: ValleyPlaces.body_state
 var _up: Dictionary = {}                 # id -> {node, body, made, parts: [{node, p, ang}], lights: [{light, energy}], people}
 var _busy: Dictionary = {}               # id -> {task, out: Array, sig}
@@ -168,11 +170,18 @@ static func wind_now() -> float:
 	return float(Engine.get_meta(&"wind_strength", WIND_CALM))
 
 
+## The weather over a place at the last look.
+func sky_at(id: String) -> Dictionary:
+	return _skies.get(id, PoiSky.MILD)
+
+
 ## What the body of a place is grown from as things stand (without its ground, which `_start` reads).
 func spec_for(id: String) -> Dictionary:
 	var r: Dictionary = rows[id]
 	var more: Dictionary = state_of.call(id) if state_of.is_valid() else {}
 	more["band"] = PoiBody.band_at(String(r["kind"]), _hour)
+	more["sky"] = sky_of.call(id) if sky_of.is_valid() else PoiSky.MILD
+	_skies[id] = more["sky"]
 	more.merge(PoiBody.told(PoiBody.planned(r["row"])), true)
 	return PoiBody.spec_of(String(r["kind"]), int(r["seed"]), String(r["biome"]), String(r["culture"]), more)
 
@@ -180,7 +189,7 @@ func spec_for(id: String) -> Dictionary:
 static func _sig(spec: Dictionary) -> int:
 	var m: Dictionary = (spec["marks"] as Dictionary).duplicate()
 	m["did"] = (m["did"] as Dictionary).keys()                    # that it was done, not how long ago
-	return hash([spec["state"], m, spec["facts"], spec["cause"], spec["band"]])
+	return hash([spec["state"], m, spec["facts"], spec["cause"], spec["band"], PoiSky.sig(String(spec["kind"]), spec["sky"])])
 
 
 func _y(x: float, z: float) -> float:
@@ -384,7 +393,7 @@ func _tend_people(id: String, u: Dictionary, d: float) -> void:
 	for w: Dictionary in PoiBody.row(String(r["kind"])).get("people", []):
 		var pid := "%s/%s" % [id, String(w["hook"])]
 		var hs: Array = w.get("hours", [6.0, 19.5])
-		var here := d < PEOPLE_M and hour_in(_hour, float(hs[0]), float(hs[1])) and String(made.get("state", "intact")) in (w.get("states", ["intact", "occupied"]) as Array)
+		var here := d < PEOPLE_M and not PoiSky.gone_in(String(r["kind"]), sky_at(id)) and hour_in(_hour, float(hs[0]), float(hs[1])) and String(made.get("state", "intact")) in (w.get("states", ["intact", "occupied"]) as Array)
 		if here and not (u["people"] as Array).has(pid):
 			var at := hooks_of(id, String(w["hook"]))
 			if at.is_empty():
@@ -414,7 +423,7 @@ func _process(dt: float) -> void:
 	for id: String in _up:
 		var parts: Array = _up[id]["parts"]
 		if not parts.is_empty():
-			move_parts(parts, dt, _t, _wind, _hour, working(id))
+			move_parts(parts, dt, _t, _wind, _hour, working(id), PoiSky.still(String(rows[id]["kind"]), sky_at(id)))
 
 
 ## An act was just done at `id`: what is to answer it does (a bell tolls and dies away; a gate goes to its new place when the body is
@@ -425,12 +434,14 @@ func answer(id: String, choice: String) -> void:
 			q["toll"] = 1.0
 
 
-static func move_parts(parts: Array, dt: float, t: float, wind: float, hour: float, at_work: bool) -> void:
+static func move_parts(parts: Array, dt: float, t: float, wind: float, hour: float, at_work: bool, held := false) -> void:
 	for q: Dictionary in parts:
 		var p: Dictionary = q["p"]
 		var day := hour_in(hour, 6.0, 19.5)
 		var when := String(p.get("when", "always"))
 		var on := when == "always" or (when == "day" and day) or (when == "night" and not day) or (when == "work" and at_work)
+		if held and String(p.get("motion", "still")) in ["wind", "turn"]:       # tied down, or frozen in
+			on = false
 		var rate := float(p.get("rate", 1.0))
 		var n: Node3D = q["node"]
 		var axis: Vector3 = (p.get("axis", Vector3.UP) as Vector3).normalized()
