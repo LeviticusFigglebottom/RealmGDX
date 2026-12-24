@@ -1,0 +1,11 @@
+# Request 1224_220134_cloud-y-bodies-country3
+- lane: Y (the bodies' first sha for tonight's build of the country, on the lead's base f78f54926; replaces 1224_215243: whoever took a part there and has not begun it, please run it here instead)
+- branch: claude/cloud-y-bodies-country
+- commit: a205dee8ba07364055d37a322945643e0f1bc34f (W's, SK's and CT's kinds drawn anew since ecd315716)
+- suites: test_place_bodies_walk (--fixed-fps 60) test_places_apart (env Y_SEEDS=1,5,11) data_tools test_nature test_wild_country_places test_wild_places_change test_opening_g32_scene_gate test_place_bodies
+- test_place_bodies: its rows PB13 may be red,
+- **test_place_bodies_stand walks to every kind by keys, F5 and F9 with it, over a minute a kind.** Four parts, each with env REALM_REGION=1 and 2400 s; runners may share them:
+  - part 1: Y_COUNTRY_SEED=5 Y_BODIES=hot_spring,wishing_well,natural_arch,windmill,fishing_weir,peat_cuttings,troll_bridge,skyshard_isle,sulfur_vent,witch_hut,oracle_cave,gallows_hill,pirate_gibbets,battlefield,bog_body_site
+  - part 2: Y_COUNTRY_SEED=5 Y_BODIES=fairy_ring,waterfall_grotto,tor,caravanserai,charcoal_burners_clearing,obsidian_quarry,spore_shrine,inverted_waterfall,lighthouse,hunting_lodge,leper_colony,gibbet_cage,kurgan,plague_pit,cliff_dwellings
+  - part 3: Y_COUNTRY_SEED=11 Y_BODIES=wayshrine,standing_stones,slot_canyon,floodgate,woodcutters_camp,waterhole,glass_garden,mirage_pool,shepherd_hut,nomad_camp,plague_village,hanging_tree,hillfort,mausoleum_row
+  - part 4: Y_COUNTRY_SEED=11 Y_BODIES=ice_shrine,giant_tree,chalk_figure,salt_pans,beehive_garden,toll_bridge,resonance_spire,mirage_shrine,hermit_cottage,mushroom_hollow,haunted_manor,execution_block,ruined_tower,giant_grave
