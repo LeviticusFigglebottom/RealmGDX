@@ -6,7 +6,9 @@ extends SceneTree
 ##   RO3  18 m of air over the middle and the sky over that; a ledge to sleep on 5 to 8 m up, with room over it
 ##   RO4  two boulders or more between the way in and the open floor, 2 to 3.5 m high, and gold under the ledge
 ##   RO5  planted: a post in the middle of the floor is reported, and so is a beam across the lens
-## godot --headless --path game --script res://world/dungeons/tests/test_dungeon_roost.gd [-- seeds=4]
+##   RO6  nobody is posted where the way in comes down, and the dens beside it are held; planted: without its "quiet" somebody is
+##   RO7  who has slain it need not walk back: a lift goes up from the roost to the way in (that it is reached on foot is RO2's walk)
+## godot --headless --path game --script res://world/dungeons/tests/test_dungeon_roost.gd [-- seeds=8]
 
 var _p := 0
 var _f := 0
@@ -23,7 +25,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var seeds := 4
+	var seeds := 8
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("seeds="):
 			seeds = int(a.trim_prefix("seeds="))
@@ -50,6 +52,7 @@ func _run() -> void:
 		var fine := SiteDungeonLint.lint(small, SiteDungeonPlanner.rules())
 		var sts: Array = (small.levels as Array).map(func(l: Dictionary) -> String: return String(l.style))
 		_ok("RO1", bool(fine.ok) and sts.size() == (1 if one else 2) and sts.has("roost") != one, "tier 1%s: %s %s" % [", one level at most" if one else "", str(sts), str(fine.violations)])
+	_landing(knobs, th)
 	for s in seeds:
 		var p := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "r%d" % s, seed = 700 + s * 37, kind = "lair", tier = 3 + s % 4, biome = "badlands"}),
 			knobs, SiteDungeonPlanner.rules(), th)
@@ -87,6 +90,11 @@ func _run() -> void:
 			for x in range(mid.x - 160, mid.x + 160, 3):
 				coins += int(gold.has(vol.get_voxel(x, fy + 2, z)))
 		_ok("RO4", tall.size() >= 2 and tall.all(func(h: float) -> bool: return h >= 2.0 and h <= 3.6) and coins > 200, "seed %d: boulders %s m high, %d of the hoard's columns gold" % [s, str(tall), coins])
+		var out: Dictionary = p.mission.shortcut
+		var points: Dictionary = b.link_points
+		var link := String(out.get("link", "-"))
+		_ok("RO7", String(out.get("from_room", "")) == boss and String(out.get("to_room", "")) == String((p.levels as Array)[0].entry) and points.has(link),
+			"seed %d: from the roost a %s goes up to the way in, at %s from its middle" % [s, str(out.get("kind", "nothing")), str(Vector3i(points.get(link, Vector3i.ZERO)) - mid)])
 		if s == 0:
 			vol.fill_box(mid + Vector3i(40, 0, 40), mid + Vector3i(52, 60, 52), 1)
 			var post := DungeonSpace.check(b, p, n)
@@ -96,6 +104,27 @@ func _run() -> void:
 			_ok("RO5", not (post.violations as Array).is_empty() and not (beam.violations as Array).is_empty(), "planted: %s; %s" % [str(post.violations).left(120), str(beam.violations).left(120)])
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_p, _p + _f, _f])
 	quit(1 if _f > 0 else 0)
+
+
+func _landing(knobs: Dictionary, th: Dictionary) -> void:
+	var met := 0
+	var held := 0
+	var planted := 0
+	for i in 40:
+		var p := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "q%d" % i, seed = 2000 + i * 13, kind = "lair", tier = 1 + i % 6, biome = "badlands"}),
+			knobs, SiteDungeonPlanner.rules(), th)
+		var last: Dictionary = (p.levels as Array).back()
+		if String(last.style) != "roost":
+			continue
+		var at := func(packs: Array, own: bool) -> int:
+			return packs.filter(func(k: Dictionary) -> bool: return int(k.level) == int(last.index) and (String(k.room) == String(last.entry)) == own and String(k.role) != "boss").size()
+		met += int(at.call(p.occupants.packs, true))
+		held += int(at.call(p.occupants.packs, false))
+		(last.rooms[String(last.entry)].tags as Array).clear()
+		SiteDungeonPlanner._occupants(p, th.kinds.lair, th, SiteRng.new(i, 7), SiteDungeonPlanner.rules())
+		planted += int(at.call(p.occupants.packs, true))
+	_ok("RO6", met == 0 and held > 0, "40 roosts: %d packs on the landing, %d in the dens beside it" % [met, held])
+	_ok("RO6", planted > 0, "planted: without its \"quiet\", %d packs on the landing" % planted)
 
 
 func _air(vol: VoxelVolume, at: Vector3i) -> int:

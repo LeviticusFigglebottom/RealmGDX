@@ -357,8 +357,8 @@ static func _occupants(p: Dictionary, K: Dictionary, TH: Dictionary, R: SiteRng,
 				line = {role = "guard", count = [1 + tier / 4, 2 + tier / 3 if tier >= 3 else 2 + tier / 2]}   # cloud DB bots: a hall of three at tier 3 wore most players out
 			elif role in ["room", "junction"] and R.chance(0.35):
 				line = {role = "wander", count = [1, 2]}
-			if line.is_empty():
-				continue
+			if line.is_empty() or (r.tags as Array).has("quiet"):
+				continue                          # (a landing between two dens: SiteLayouts._roost)
 			var src: Array = lists.get("guard" if line.role == "wander" else line.role, [])
 			if src.is_empty():
 				continue

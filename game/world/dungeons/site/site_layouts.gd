@@ -2671,7 +2671,9 @@ static func _den(L: Lay) -> void:
 
 
 ## The last level of a dragon's lair, laid by hand, not on a grid: a way in from above, a gallery that opens on one side of
-## the roost, a side den, and the roost itself (DungeonSpace.ROOST_*), with room behind it for the sleeping ledge.
+## the roost, a side den, and the roost itself (DungeonSpace.ROOST_*), with room behind it for the sleeping ledge. Nobody is
+## posted where the way in comes down ("quiet"): its two doors look straight into both dens, and whoever fought on the
+## landing had all three packs on him at once, with the stair behind him.
 const ROOST_HALF := 294
 const ROOST_LEDGE := 100         # the rock behind the roost its ledge is cut from
 
@@ -2688,7 +2690,7 @@ static func _roost(L: Lay) -> Dictionary:
 	var ids: Array = []
 	for k in 4:
 		ids.append("%sR%02d" % [L.prefix, k])
-	add.call(ids[0], "entrance", Vector2i(xs[0], row_z), Vector2i(76, 74), 62, [], Vector2i(1, 1))
+	add.call(ids[0], "entrance", Vector2i(xs[0], row_z), Vector2i(76, 74), 62, ["quiet"], Vector2i(1, 1))
 	add.call(ids[1], "room", Vector2i(xs[1], row_z), Vector2i(76, 74), 70, [], Vector2i(2 if east else 0, 1))
 	add.call(ids[2], "side", Vector2i(xs[2], row_z), Vector2i(74, 72), 56, [], Vector2i(0 if east else 2, 1))
 	add.call(ids[3], "boss", Vector2i(cx, ROOST_LEDGE + ROOST_HALF), Vector2i(ROOST_HALF, ROOST_HALF), DungeonSpace.ROOST_H + 10, ["great", "roost"], Vector2i(1, 0))

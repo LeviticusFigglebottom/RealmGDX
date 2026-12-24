@@ -106,6 +106,8 @@ static func carve(b: RefCounted, rm: Dictionary) -> void:
 				else:
 					vol.fill_box(Vector3i(x, top - 6, z), Vector3i(hi2.x, top - 1, hi2.z), rock[1])
 					vol.fill_box(Vector3i(x, top, z), Vector3i(hi2.x, maxi(top, over), hi2.z), 0)
+	# the back is the beast's: the rope up to the way in hung there in one roost of seven, and the gold buried its foot
+	(rm.props as Array).append(Rect2i(c.x - 190, c.y - DungeonSpace.ROOST_FLOOR - 20, 380, 140))
 	K.anchor(b, "ledge", Vector3(float(c.x), float(fy + LEDGE_Y), float(c.y - DungeonSpace.ROOST_FLOOR - 40)))      # where it sleeps
 
 
@@ -167,7 +169,10 @@ static func _cover(b: RefCounted, rm: Dictionary) -> void:
 		var lane: int = int(d.w) / 2 + 6
 		var spots: Array[Vector3i] = [Vector3i(-out * (lane + 22), 0, 60), Vector3i(out * (lane + 14), 0, 104), Vector3i(-out * (lane + 20), 0, 148)]
 		var in_most := Vector2(float(p.x + spots[2].x - c.x), float(wall_z - spots[2].z - c.y))       # the one that stands furthest in
-		var free_mid: Vector2 = -in_most.normalized() * float(DungeonSpace.ROOST_FLOOR - DungeonSpace.ROOST_R - 4)
+		# the open floor: straight across from the boulders, not back towards the gold, and nothing is laid on it afterwards.
+		# Kept free round the middle of the room only, the great ribs stood in it (5 roosts of 14 had 25 m and not 26).
+		var free_mid := Vector2(-signf(in_most.x) * float(DungeonSpace.ROOST_FLOOR - DungeonSpace.ROOST_R - 4), 0.0)
+		rm["clear_c"] = c + Vector2i(free_mid)
 		for i: int in spots.size():
 			var s: Vector3i = spots[i]
 			var at := Vector3i(p.x + s.x, fy, wall_z - s.z)
@@ -212,6 +217,11 @@ static func _hoard(b: RefCounted, rm: Dictionary) -> void:
 			var small: float = VoxelVolume.value_noise(float(x) / 9.0, float(z) / 9.0, 89)
 			var up: float = clampf((d - lo - 26.0 * big) / 46.0, 0.0, 1.0)
 			var high: float = (6.0 + 46.0 * big) * up * (1.0 - off * off) + 5.0 * (small - 0.5)
+			if d > float(DungeonSpace.ROOST_FLOOR) - 20.0:          # under the ledge no higher than a man can stand on it
+				var head: int = 0
+				while head < int(high) + 40 and b.air(x, fy + head, z):
+					head += 1
+				high = minf(high, float(head - 40))
 			if high < 1.0:
 				continue
 			for y: int in range(fy, fy + int(high)):

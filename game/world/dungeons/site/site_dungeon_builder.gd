@@ -1212,7 +1212,7 @@ class _B extends RefCounted:
 	func _rect_free(rm: Dictionary, r: Rect2i) -> bool:
 		var cr := int(rm.get("clear", 0))
 		if cr > 0:
-			var c: Vector2i = rm.c
+			var c: Vector2i = rm.get("clear_c", rm.c)          # (a roost's open floor lies to one side of its middle)
 			var dx := maxi(0, maxi(r.position.x - c.x, c.x - (r.end.x - 1)))
 			var dz := maxi(0, maxi(r.position.y - c.y, c.y - (r.end.y - 1)))
 			if dx * dx + dz * dz < cr * cr:

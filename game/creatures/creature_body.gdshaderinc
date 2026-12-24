@@ -216,9 +216,10 @@ void fragment() {
 		spec = 0.38;
 		c.rgb = mix(c.rgb, c.brg * 1.15 + vec3(0.02, 0.05, 0.06), pow(1.0 - facing, 2.0) * 0.6);
 	} else if (k == 18) {    // crystal
-		rough = 0.12;
-		spec = 0.85;
-		c.rgb += vec3(0.16) * step(0.82, h1(vec3(texel, floor(t * 1.5 + facing * 7.0))));
+		rough = 0.24;            // smoother, and a flat side is one white panel of sky
+		spec = 0.62;
+		c.rgb *= mix(vec3(0.70, 0.78, 0.84), vec3(1.22), pow(1.0 - facing, 1.5));       // deep where one looks into it, pale along its edges
+		c.rgb += vec3(0.26) * step(0.972, h1(vec3(texel, floor(t * 1.5 + facing * 7.0))));       // a glint here and there: one texel in six was snow on a dead screen
 	} else if (k == 19) {    // worn stone: every grain cut to its own slant, dry, a dull shine only where hands and rain went
 		vec3 s = vec3(h1(vec3(texel, 5.0)), h1(vec3(texel, 6.0)), h1(vec3(texel, 7.0))) - 0.5;
 		NORMAL = normalize(NORMAL + s * 0.13);
