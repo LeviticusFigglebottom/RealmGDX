@@ -20,8 +20,35 @@ So the first people a newcomer talks to live under "Lord Aldo Fenwick" while the
 **Red test:** `game/tests/qa/pt8/test_q8_inn_town.gd` on `claude/cloud-qa-next6` cdcd05f5f: QI2, QI3 red; QI1, QI4 (controls) green. (X, PR)
 Beside it: he goes in at 15:12 and the inn says "**Dusk** at the Sunken Flagon", "The Sunken Flagon is full tonight" (`inn_evening.gd` 1893, `inn_hud.gd` 296: fixed words). The valley's card was cured of this; the inn was not.
 
-## 3. Six worlds
-Being played.
+## 3. Six worlds, two days in each, on next6 0515da930 (seed 1, the seed New Journey offers)
+The same player in each: round the town, every word on the HUD tried once, everybody asked. 6 runs, 0 script errors. Sentences heard, prices and buttons left out, and how many of them two worlds share:
+
+| | heard | Old Empire | Dark Age | Provinces | Free Cities | Frontier | Wide Country |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| The Old Empire | 128 | | 36 | 53 | 66 | 56 | 73 |
+| Dark Age | 84 | 36 | | 37 | 34 | 35 | 32 |
+| Shattered Provinces | 129 | 53 | 37 | | 51 | 51 | 48 |
+| Free Cities | 136 | 66 | 34 | 51 | | 70 | **73** |
+| Frontier Colonies | 122 | 56 | 35 | 51 | 70 | | 54 |
+| The Wide Country | 136 | 73 | 32 | 48 | 73 | 54 | |
+
+26 sentences are the same in all six, nearly all of them stalls and menus. The control (the same world twice) was 95 of 110 in AUDIT_6; not played again on this tree.
+- **Told apart at once: Shattered Provinces and Frontier Colonies, B.** "They took the miller boy for the levy. Just seventeen." "The lord's steward wants every blade in town." "There's no crown behind us. If the wall falls, nobody rides to mend it."
+- **Dark Age: C+.** "Keep to the road and be in by dark. That's the only law that matters." But also "Good harvest", "Bread, at least, we have", and Harvest Home in two days.
+- **Free Cities and The Wide Country: D. They are the Old Empire.** In all three somebody says **"One realm, nearly everywhere you can walk. People ask how long it'll hold."** In Free Cities: "Hilde of Quenimund rules from so far off that the orders arrive stale."
+- **And the people are right, the world is wrong.** What the Chronicle holds on the first morning of seed 1, against the world's own rule for its greatest realm (`politics.max_realm_share`):
+
+| World | Its rule | On next6 | On PR's `cloud-pr-six` c10ccf377 |
+| --- | --- | --- | --- |
+| Free Cities | 0.30, 4 to 6 realms | **0.57**, a kingdom; 3 realms, one of them a free city | **0.57**, now a republic; 2 realms |
+| Dark Age | 0.40, 2 to 4 realms | not asked | **0.70**, a kingdom |
+| The Wide Country | 0.45, 3 to 5 realms | not asked | **0.73**, a kingdom |
+| Shattered Provinces | 0.12, 10 to 14 realms | not asked | **0.23**; 13 realms |
+| Frontier Colonies | 0.18 | not asked | **0.39**; four colonies, which is what the card promises |
+
+  PR's cure gives Free Cities a republic instead of a king, and that helps the words. The size stays. **One seed only, but it is the one every newcomer gets.** Either the history before the first day keeps to the rule, or New Journey offers a first seed on which each world is what its card says. The second costs an hour. (PR)
+- **The same three doors in every world:** "I taught you your trade once"; somebody catches his sleeve before the Flagon, "there's someone at the back table asking for you", word for word; "the carters' guild has a wagon with no floor". Good once. Who starts a second world meets them within the hour. (X, MQ)
+- The eye: being pictured.
 
 ## 4. The open country (`claude/pc-country` 7b80328fc, country on, seed 1), by keys
 **Tree:** `claude/cloud-qa-country` (the lead's tree + QA's drivers `pt8/ps_ride.gd`, `ps_places.gd`). One ride on foot (566 m), one on horseback (4.3 km: Belorgard, Fenothas, Ithenholt, home, Draunbrook, home), one place of each of the country's 26 kinds used. 0 script errors.
@@ -29,7 +56,7 @@ Being played.
 | Row of the slice | Grade | In one line |
 | --- | --- | --- |
 | 2, the open country | **C** | It carries him without a stop, but it is 2 km wide, and there is nowhere far to go |
-| 3, scenic places | **words A, body D so far** | The best writing in the game; the first four pictures show two bare huts alike, and two spots with nothing |
+| 3, scenic places | **words A, body D** | The best writing in the game; of 26 kinds pictured only the gibbet and the hanging tree look like their card |
 | 5, dungeons out there | not graded | Nothing by the road opened into one; not looked for yet |
 
 **What is good.** Once on the road he was never stopped in 4.3 km, not by a wall, a bank or a tree, nor was he ever held for missing ground. 13 parties on the road, of six kinds, and one bare stretch over 250 m in the whole round. All three hamlets stand where the road ends. The hearths, the saint in the pine, the axe in the oak: I would ride a long way for those cards.
@@ -37,7 +64,10 @@ Being played.
 **What bores, blocks or looks unfinished, the worst first:**
 1. **No far city, no far anything.** The farthest settlement by road is 989 m away; every town and city is a line on a road post. Row 2 and the hour's ride of S3 cannot be played as written. (lead, worldgen)
 2. **Running beats riding.** The mare's trot is 3.9 m/s and she gallops 9.6 for some twelve seconds, then she is blown (`data/ai/mounts.json`). He runs 5.0 m/s and never tires. A rider who holds Shift, as a newcomer does, made **5.1 m/s over 4.3 km**; on foot he made 4.6 to the first hamlet, stops included. The horse gains him almost nothing. The cheapest cure: a trot faster than a man runs, about 6. (motion, PC)
-3. **The places do not look like their words.** Four are pictured so far. The farmstead, "a house, a byre and a yard of hens": a path through a wood, no house at the spot (`look8/farmstead_no_house.jpg`). The elder tree, "three times the height of its neighbours": none stands out. The hunting lodge, "antlers on the gable and hounds in a kennel", and the woodcutters' camp, "log stacks, a saw-pit and a lean-to": **the same small thatched hut, bare all round** (`look8/lodge_and_woodcutters.jpg`). Known and in work (`PLACE_BODIES.md`); this is the "before". (Y and all)
+3. **The places do not look like their words.** All 26 are pictured (`look8/places_a.jpg`, `places_b.jpg`; many by dusk or night, for the clock ran, so of the darkest I say nothing).
+   - **Right:** the gibbet cage, standing in its field, the best of them; the hanging tree, pale and dead.
+   - **Another thing than the card says:** the hunting lodge ("antlers on the gable, hounds in a kennel") and the woodcutters' camp ("log stacks, a saw-pit") are **the same bare thatched hut** (`look8/lodge_and_woodcutters.jpg`); the peat cuttings ("stepped trenches, drying stacks") are a hut too; the hillfort ("concentric earth banks on a hilltop") is the stump of a round stone tower on the flat.
+   - **Nothing to be seen where he stands:** the farmstead ("a house, a byre and a yard of hens", a path in a wood, `look8/farmstead_no_house.jpg`), the tor ("stacked grey blocks"), the cairn "as high as a house", the haystack "as big as a church", the gate in the hayfield, the two crofts, the stumps. For the scenic ones the cause is known: **their forms are on Y's `cloud-y-join6` and not in the country's tree.** Join it before the next look at row 3. (lead, Z, Y)
    *Corrected at 18:40 UTC: I first wrote that nothing is drawn at any of them. That came from my driver's counter, which does not see these huts. Do not use its "bodies near".*
 4. **A rider is told nothing.** In the saddle the HUD says "Dismount" from the first metre to the last; the hunting lodge 14 m from the road has no words for him, only the notice "Found". Say its name in the corner, or let the key slow the horse and ask. (Y, PC interface)
 5. **33 blessings, four effects.** Deep roots, Ancestors' nod, Clear head, Light feet, Careful step, Fair meeting, Humble heart: each says "hunting and fighting beasts go better". By the fourth place he has understood that it does not matter which stone he touches. Let a few differ in what he can feel within the hour (warmth at night, the horse's wind, a price, a door), and cut the names of the rest. (Y, SK)
