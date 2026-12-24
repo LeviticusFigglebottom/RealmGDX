@@ -4,6 +4,12 @@
 
 taken by GT6: suites test_overhaul_p4_valley_world, test_region_ride, test_wild_country_places, 19:32 UTC. **What is not named here is free.**
 
+**test_wild_country_places, 5 of 8, the same three rows as on cd8bfaac (GT4), so no chance:**
+- WC0: only 2 places lie along the 4631 m of country road, 3 wanted (one per 2315 m); 37 places in all.
+- WC4: at `gallows_hill` (352, 10) the prompt is "Rest at the camp", of the wayside camp `wayside:o:road_2:180:camp` beside it: two things stand on one spot, the camp takes the key and the gallows cannot be used. The farmstead is fine.
+- WC6: he does not get to the nature lane's `cairn`: he ends 82 m from it, no prompt.
+It was green before the joined ground (GT3, on 5ab9c11b with the country of that day). No SCRIPT ERROR, nobody fell through. test_region_ride is green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_region_ride | 8945d9a0 | pass | 183 | 3.7 | 0 |
