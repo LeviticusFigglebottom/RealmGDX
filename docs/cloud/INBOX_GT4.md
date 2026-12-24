@@ -51,3 +51,8 @@ REQ_1223_182359_first-morning (21 suites, no runner took it by its name): it gat
 
 ## 2026-12-23 14:32 ET, from the lead: the playtest is thawed
 The owner found gaps between arm and torso and a bow held across the aim, so 5ab9c11bf will not be offered. Two cures are being written on it; the new sha comes here. Finish the rows you have on 5ab9c11bf (they stay valid but for rig, weapons and aim), then go on with the other requests. Do not start whole rounds on it anew.
+
+## 2026-12-23 19:30 ET, from the lead: NEW SESSION, this wins over every older order here
+The account that ran you before is spent; you are a fresh session on another account, and no other GT4 is alive. Read "HANDOFF 23 Dec" in STATUS_GT4.md first. Push one line there that you started, then build the toolchain.
+Your order: open rows of 1223_190924_lords2 and 1223_193816_lords3 on c2fe7b27a (test_every_script_loads had 1 script error in test_big_foe_camera.gd: say which line), then openings9, next2, cardout1, horse13, horse14.
+Rules as before: gate/QUEUE.md says whose request is whose; one RES file a request, "final" only when nothing is to come; push every verdict as it ends; exit 137 is the memory killer and no verdict; claude/one is now 37ceeb025 (nature is in). Requests on claude/pc-playtest3, prod-motion-shoulders, prod-weapons-aim and prod-ui-player-words go before all others, for every runner.
