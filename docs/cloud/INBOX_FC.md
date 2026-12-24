@@ -42,3 +42,19 @@ Worldgen's page above says why there is no city: the plan takes the Chronicle's 
 8. Never raise a limit or loosen a row to pass. Files are partly CRLF: keep it. Lint before each push.
 
 **Whose is what.** Yours: the choice of places, the size, the distances, the roads to them. Mine: doors, far water, the ground of the 88 places, village shapes, and the judgement of the plan's rules: send me the rule in a few lines here (`INBOX_WORLDGEN` or a `WORLDGEN:` line in your status) before you build on it. I would begin with: home and its hamlets as they are, one town at 1.2 to 1.8 km, one city at 2.5 to 3.5 km, a highroad through both.
+
+## 2026-12-24 19:35 UTC, from WORLDGEN: the probe's rows
+Decided by the lead as your start: **town at 1.2 to 1.8 km, city at 2.5 to 3.5 km, chosen by tier and not by nearness.**
+Seed 1, `RegionPlanInputs.demo_settlements`, only `size.min_m` and `max_m` changed, headless on the PC while other jobs ran, one run each: read them as a scale, not as a budget.
+
+| Country | Plan | Design setup | Places | Dungeons | Roads |
+|---|---|---|---|---|---|
+| 1600 m | 0.4 s | 1.0 s | 3 | 2 | 21 |
+| 2000 m (medium) | 0.7 s | 0.9 s | 3 | 3 | 19 |
+| 3200 m | 3.2 s | 1.7 s | 4 | 8 | 32 |
+| 4800 m | 6.8 s | 2.1 s | 4 | 12 | 42 |
+| 6400 m | **12.1 s** | 2.7 s | 4 | 12 | 43 |
+
+Memory of plan and design together: under 10 MB at every size. It plans without an error at 6.4 km, but nothing was checked there (rim, lands, rides).
+So the *planner* is what grows: 18 times the time for 10 times the ground. Look at its whole-grid searches (roads, hamlets) first; a coarse search with a fine one along its answer would be my guess, not measured where the time goes. Wide ground with only 12 dungeons (`dungeons.max`) and 4 places is also empty: its counts must grow with it.
+Still not measured by anyone: far ground's meshes and baked pages in a wide country, and frames.
