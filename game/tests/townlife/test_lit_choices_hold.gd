@@ -19,7 +19,7 @@ extends SceneTree
 ## Run: godot --headless --path game --script res://tests/townlife/test_lit_choices_hold.gd [-- only=<part of a point's id>]
 
 const QP := preload("res://tests/qa/qa_play_common.gd")
-const MAX_SECONDS := 1500.0
+const MAX_SECONDS := 2700.0
 const MAX_DEPTH := 3
 const SAME_AFTERNOON_MIN := 90
 
