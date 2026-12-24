@@ -1,1 +1,0 @@
-{"req": "1224_213831_country-pt3_gt3", "name": "test_projectile_aim", "wt": "/home/user/w/cpt3", "cmd": "exec $G --headless --path game --script res://combat/tests/test_projectile_aim.gd", "guard": 2700, "mem": 0.7}

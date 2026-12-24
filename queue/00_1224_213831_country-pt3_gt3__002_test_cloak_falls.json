@@ -1,1 +1,0 @@
-{"req": "1224_213831_country-pt3_gt3", "name": "test_cloak_falls", "wt": "/home/user/w/cpt3", "cmd": "exec $G --headless --fixed-fps 60 --path game --script res://rig/tests/test_cloak_falls.gd", "guard": 2700, "mem": 3.3}

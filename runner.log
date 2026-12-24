@@ -194,3 +194,6 @@
 21:36:29 1224_205607_cloud-y-join8_gt3 {'name': 'data_tools', 'verdict': 'red', 'rc': 1, 'sec': 1416, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '21:36'}
 21:37:51 1224_212733_motion-ride_gt3 {'name': 'test_dismount_hillside', 'verdict': 'red', 'rc': 1, 'sec': 4, 'peak': 2.3, 'se': 0, 'leak': False, 'beside': 2, 'end': '21:37'}
 21:38:48 1224_212733_motion-ride_gt3 {'name': 'test_horse_ride', 'verdict': 'PASS', 'rc': 0, 'sec': 4, 'peak': 2.3, 'se': 0, 'leak': False, 'beside': 2, 'end': '21:38'}
+21:43:30 1224_210319_perf-way3_gt3 {'name': 'test_no_unseen_wall', 'verdict': 'PASS', 'rc': 0, 'sec': 69, 'peak': 3.8, 'se': 0, 'leak': False, 'beside': 2, 'end': '21:43'}
+21:44:16 1224_212733_motion-ride_gt3 {'name': 'test_horse_river_country', 'verdict': 'red', 'rc': 1, 'sec': 24, 'peak': 3.7, 'se': 0, 'leak': True, 'beside': 2, 'end': '21:44'}
+21:50:31 1224_180801_cloud-y-join6_b_gt3 {'name': 'test_town_crisis_matters', 'verdict': 'killed (memory?)', 'rc': -9, 'sec': 2672, 'peak': 4.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '21:50'}
