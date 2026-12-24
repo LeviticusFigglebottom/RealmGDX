@@ -1,9 +1,9 @@
-# Result 1224_030402_worldgen (part, 14 to come, 17:38 UTC, by GT3)
+# Result 1224_030402_worldgen (part, 13 to come, 17:39 UTC, by GT3)
 - branch: claude/prod-worldgen-shapes @ 9715e9a1b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_settlement_placement is red, 6 faults, as on claude/prod-worldgen-home since cc6e5360 (RES_1224_015438_worldgen.md); that commit is in this branch, and the trunk 5db69a54 is green.** The kinds are the same (gate, way, wall) but not every place is: at seed 1, hamlet_1 as a hearthfolk town (gate 13.0 m off its road; none through (136, -657)) stands on both branches; hamlet_3 as a hedgefolk village (the gate's floor 0.23 m off its road at (-210, 459)) and hamlet_1 as a fenfolk city (wall gaps of 8.0 m at (164, -672) and (163, -680), no paving inside the gate at (-93, -662)) are not in the other list. Seed 2 has none here. So this is the older gate and wall matter meeting other towns; mending it for seeds one by one will not hold.
 
-4 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: none
+5 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -12,6 +12,7 @@
 | test_settlement_planner | PASS | 260 | 2.1 | 0 |
 | test_settlement_tiers | PASS | 354 | 2.2 | 2 |
 | test_street_net | PASS | 96 | 2.1 | 1 |
+| test_town_duties | PASS | 106 | 2.1 | 2 |
 | test_town_model | **red** | 52 | 2.0 | 3 |
 
 test_settlement_placement:
