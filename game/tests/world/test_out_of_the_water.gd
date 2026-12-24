@@ -34,6 +34,7 @@ const VAIN_MOST: Array[int] = [5, 4]     # places whose nearest shore keeps him 
 const LOW_MOST: Array[int] = [0, 0]      # places where he stands dry on a low ledge or dyke and gets no further that way; printed too
 const DRY_M := 0.2                   # so far over the water his feet are dry for good
 const MOST_S := 60.0
+const NOTCH_TO := Vector2(-88.5, 22.25)      # the mill's landing (ValleySitePlan.MILL_LANDING)
 const PLAYER_S := 10.0                 # a player who looks for the way along the bank is out by then
 const GOODS := Vector2(-66.9, 27.7)
 const WALL_M := Vector2(0.45, 0.95)     # an upright bank: more than a step and a hop, less than his reach
@@ -144,9 +145,19 @@ func _go(to: Vector2, level: float, over := OVER_M, most := MOST_S) -> Dictionar
 	return {vain = vain, low = low, out = not _wet() and (_a.global_position.y > level + minf(over, DRY_M) if most >= MOST_S else _a.is_on_floor() and _a.global_position.y > level + over - 0.05), s = float(i) / 60.0, leaps = leaps, at = _a.global_position, past = Vector2(_a.global_position.x, _a.global_position.z).distance_to(to + beyond) < 0.6}
 
 
+## Whether there is land at his feet: the ground itself lies over the water within a metre and a half of him. The cap of a pier in the
+## stream is dry and no land: he has to go back into the water from it.
+func _ashore() -> bool:
+	for k in 9:
+		var q := Vector2(_a.global_position.x, _a.global_position.z) + (Vector2.ZERO if k == 8 else Vector2.from_angle(TAU * float(k) / 8.0) * 1.5)
+		if _lv.world.landscape.sample_grid_height(q.x, q.y) > _lv.world.water_level + 0.02:
+			return true
+	return false
+
+
 ## A player at the stick: he makes for `to`; when two seconds bring him no nearer he goes along what stops him, first to the side that
-## leads him on, then to the other, each time a little longer and until it no longer stands before him; and where he stands dry he lets go of the stick (a dyke is a metre or two
-## wide: who walks on is in the water behind it). Seconds until he stands dry for good, MOST_S if never.
+## leads him on, then to the other, each time a little longer and until it no longer stands before him; and where he stands dry on land he lets go of the stick (a dyke is a
+## metre or two wide: who walks on is in the water behind it); on a pier in the stream he goes on. Seconds until he stands dry for good, MOST_S if never.
 func _steered(to: Vector2, level: float) -> float:
 	var best := INF
 	var since := 0
@@ -185,24 +196,59 @@ func _steered(to: Vector2, level: float) -> float:
 		var way := d if left == 0 else along
 		_lv.player_ctrl.cam_yaw = atan2(-way.x, -way.y)
 		_lv.player_ctrl.cam_pitch = -0.09
-		if _a.in_water:
+		if _a.in_water or _hangs(i):
 			Input.action_press(&"jump")
 		else:
 			Input.action_release(&"jump")
-		if not _wet() and _a.is_on_floor() and _a.global_position.y > level + OVER_M:
+		var land := not _wet() and _ashore()
+		if land and _a.is_on_floor() and _a.global_position.y > level + OVER_M:
 			Input.action_release(&"move_forward")
 		else:
 			Input.action_press(&"move_forward")
 		await physics_frame
-		dry = dry + 1 if not _wet() and _a.is_on_floor() and _a.get_floor_normal().y > 0.72 and _a.global_position.y > level + OVER_M else 0
-		aloft = aloft + 1 if not _wet() and _a.global_position.y > level + OVER_M else 0
+		dry = dry + 1 if land and _a.is_on_floor() and _a.get_floor_normal().y > 0.72 and _a.global_position.y > level + OVER_M else 0
+		aloft = aloft + 1 if land and _a.global_position.y > level + OVER_M else 0
 		if dry > 15 or aloft > 60:
 			got = float(i + 1) / 60.0
 			break
 	Input.action_release(&"jump")
 	Input.action_release(&"move_forward")
 	await _wait(90)
-	return got if not _wet() and _a.global_position.y > level + DRY_M else MOST_S
+	return got if not _wet() and _ashore() and _a.global_position.y > level + DRY_M else MOST_S
+
+
+## He hangs on a bank, out of the water and on no floor: a player presses jump again and again.
+func _hangs(i: int) -> bool:
+	return not _wet() and _a.is_on_wall() and not _a.is_on_floor() and i % 20 < 10
+
+
+var at0 := Vector3(-90.0, 0.15, 22.9)
+
+
+## OW9: out of the notch beside the mill's landing, stick at the landing. `old`: with the jump as it was, from the water only.
+func _notch(kg: float, old: bool) -> float:
+	var level: float = _lv.world.water_level
+	_lv.world.teleport_player(_a, Vector3(at0.x, level + at0.y, at0.z))
+	_lv.session.swim.set_armour_mass(_lv.local_slot, kg)
+	Input.action_press(&"move_forward")
+	var got := MOST_S
+	for i in 600:
+		var d := NOTCH_TO - Vector2(_a.global_position.x, _a.global_position.z)
+		_lv.player_ctrl.cam_yaw = atan2(-d.x, -d.y)
+		if old:
+			_a._left_water = -INF
+		if _a.in_water or _hangs(i):
+			Input.action_press(&"jump")
+		else:
+			Input.action_release(&"jump")
+		await physics_frame
+		if _a.is_on_floor() and _a.global_position.y > level + 0.5:
+			got = float(i + 1) / 60.0
+			break
+	Input.action_release(&"jump")
+	Input.action_release(&"move_forward")
+	print("     NOTCH %.0f kg, %s: %s, at %s" % [kg, "the old jump" if old else "the jump", "%.1f s" % got if got < MOST_S else "held for ten seconds", _a.global_position.snappedf(0.01)])
+	return got
 
 
 ## OW8's round: [places over PLAYER_S, the longest].
@@ -221,6 +267,18 @@ func _player_round(kg: float, places: Array[Vector2]) -> Array:
 		if s > PLAYER_S or "verbose=1" in OS.get_cmdline_user_args():
 			print("     A PLAYER (%.1f, %.1f) to (%.1f, %.1f), %.0f kg: %s, at %s" % [p.x, p.y, bank.x, bank.y, kg, "%.1f s" % s if s < MOST_S else "held", _a.global_position.snappedf(0.01)])
 	return [slow, longest]
+
+
+## Planted for OW8: he stands dry on the cap of the bridge's western pier, in the middle of the stream, and that is no land; on the
+## bank beside the bridge it is.
+func _pier_is_no_land() -> bool:
+	var got: Array[bool] = []
+	for p: Vector3 in [Vector3(-70.74, -0.3, 2.2), Vector3(-80.0, _lv.world.ground_y_at(-80.0, -4.0) + 0.05, -4.0)]:
+		_lv.world.teleport_player(_a, p)
+		await _wait(30)
+		got.append(not _wet() and _a.is_on_floor() and _a.global_position.y > _lv.world.water_level + OVER_M)
+		got.append(_ashore())
+	return got == [true, false, true, true]
 
 
 ## Planted for OW8: walls 2.5 m over the water on all four sides of him.
@@ -495,6 +553,7 @@ func _run() -> void:
 		var st := await _player_round(kg, PLACES)
 		_ok("OW8", st[0] == 0, "steered as a player does, %.0f kg: %d of %d places keep him over %.0f s, the longest %.1f s" % [kg, st[0], PLACES.size(), PLAYER_S, st[1]])
 	_ok("OW8", await _walled_in(), "planted: walls all round him, and he is told as held")
+	_ok("OW8", await _pier_is_no_land(), "planted: dry on the bridge's pier in the stream is not out; dry on the bank is")
 	if "only=player" in OS.get_cmdline_user_args():
 		print("OUT OF THE WATER: %s" % ("PASS" if _fails == 0 else "%d FAILED" % _fails))
 		quit(_fails)
