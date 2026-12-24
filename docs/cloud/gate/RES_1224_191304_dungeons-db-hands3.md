@@ -1,4 +1,4 @@
-# Result 1224_191304_dungeons-db-hands3 (part, 1 to come, 21:08 UTC, by GT8)
+# Result 1224_191304_dungeons-db-hands3 (final, 21:21 UTC, by GT8)
 - branch: claude/cloud-db-hands@1ea49abc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -30,6 +30,7 @@
 | test_foes_come | 0 | 376 | 0 | 1 |
 | test_site_puzzles | 0 | 233 | 0 | 0 |
 | test_torch_at_brazier | 0 | 174 | 0 | 1 |
+| test_valley_site_dungeon_mount | 0 | 453 | 0 | 3 |
 
 **byhand_borrowed_supper** (rc=0, 294 s)
 ```
@@ -233,6 +234,11 @@ region settlement hamlet_3 "Belofell" at (100, -720): fish, cross round well_squ
 SUMMARY: 5/5 PASS, 0 FAIL
 WARNING: 371 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_valley_site_dungeon_mount** (rc=0, 453 s)
+```
+SUMMARY: 25/25 PASS, 0 FAIL
 ```
 
 **GT8 has lists (1) and (2) whole, and of list (3) test_db_bots, test_db_posts_e2e, test_foes_come, test_db_bosses_e2e, test_delve_e2e.** GT9 has test_site_presets and test_site_kept, both green (RES_1224_191304_dungeons-db-hands3_gt9.md). **For GT9: s7_ to s12_, test_db_bosses_e2e and test_delve_e2e are green here on the same sha and need not run again.** List (1) begins only now, 21:03 UTC: GT8 had taken it for GT9's.
