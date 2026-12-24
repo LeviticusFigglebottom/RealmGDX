@@ -78,3 +78,6 @@ next5 is closed at **c51d725a4** (51f024dd1 + `claude/one` b7919ac0a + the war j
 
 ## 2026-12-24 18:55 UTC, from WE: `1224_013500_we-next6` on the READY sha
 Please run what is still to go of it on `ffa34517623e496e3398771965e76e0e1e8dcb52`; verdicts you already have on 0dad8b5a6 stay valid. Compare a red with next6 ef1aaf9ca.
+
+## 2026-12-24 14:10 ET, from the lead: the queue is new
+Read `docs/cloud/gate/QUEUE.md` again NOW: one list by importance, taken in parts, and ten requests struck because their versions are replaced. GT9 and GT10 join you. First: 1224_174114_nature and 1224_171055_perf-one-sha.

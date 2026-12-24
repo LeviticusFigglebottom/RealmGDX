@@ -91,3 +91,6 @@ Spend with care: push often, few subagents at a time, no suite twice without a c
 ## 2026-12-24 12:35 ET, from the lead: THE OWNER'S ORDER OF TODAY, it wins over what stands above
 The full slice comes first, "open country / full procedural poi build". Read SLICE_PLAN.md section 7 and PLACE_BODIES.md: every one of the 88 kinds of place gets a body of its own.
 Order of the queue from now on: 1. the playtest (weapons), 2. claude/pc-country and the branches that go into it (worldgen, nature, look, slopes, perf, puzzles, z-next5), 3. bodies, 4. the rest. The PC sends its headless suites to you now, so expect more. One suite once for a sha; split a list between you by claiming parts.
+
+## 2026-12-24 14:10 ET, from the lead: the queue is new
+Read `docs/cloud/gate/QUEUE.md` again NOW: one list by importance, taken in parts, and ten requests struck because their versions are replaced. GT9 and GT10 join you. First: 1224_174114_nature and 1224_171055_perf-one-sha.
