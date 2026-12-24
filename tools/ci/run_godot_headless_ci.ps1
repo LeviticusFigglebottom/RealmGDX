@@ -665,10 +665,6 @@ $godotSuites = @(
     @{ Name = "test_town_council_session"; Script = "res://world/townlife/tests/test_town_council_session.gd" },
     # Cloud X: the inn says the hour it is and the crowd it has (seconds).
     @{ Name = "test_inn_hour"; Script = "res://tests/life/test_inn_hour.gd" },
-    # Cloud CT, V91/A52: the council's chamber: the keeper, the sitting evening, listen, speak, the vote and its effect (about 5 min).
-    @{ Name = "test_town_council_hall"; Script = "res://tests/townlife/test_town_council_hall.gd" },
-    # The same chamber against a session without a world: the chosen councillor, ballots, two players, 22:00, the stall toll (under a minute).
-    @{ Name = "test_town_council_session"; Script = "res://world/townlife/tests/test_town_council_session.gd" },
     # Cloud X defeat frame: the lost hours behind the card: the same hash as in one call, no frame over 0.1 s, and a second
     # blow, a save, a load and leaving in the middle (about 2 min).
     @{ Name = "test_defeat_frame"; Script = "res://tests/life/test_defeat_frame.gd" },
