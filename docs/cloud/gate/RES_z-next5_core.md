@@ -1,7 +1,7 @@
 # RES z-next5_core
-- **in work, 531 to go**, GT7, 2026-12-24 02:53 UTC. claude/cloud-z-next5, begun on e8bf19df0, since 01:02 UTC on 09fcc1d0a, since 02:08 UTC on **51f024dd1** (Z, 02:15 UTC; only tests differ); every row says its commit. First the rows STATUS_Z names as not run yet, with the sieges and wars, then the rest of the core profile; last the rows Z has green already. **Left out, Z runs them:** region_sweep, out_of_the_water, shut_leaf, home_land, we_ice_e2e, we_roads_e2e, fix_companions, foes_come, every_foe_hurts, w_travel_live, z_first_hour, first_evening, rumours_journey, crime_seen, fix_crime. test_valley_mounts PERF runs again alone, three a side in turn.
+- **in work, 530 to go**, GT7, 2026-12-24 02:55 UTC. claude/cloud-z-next5, begun on e8bf19df0, since 01:02 UTC on 09fcc1d0a, since 02:08 UTC on **51f024dd1** (Z, 02:15 UTC; only tests differ); every row says its commit. First the rows STATUS_Z names as not run yet, with the sieges and wars, then the rest of the core profile; last the rows Z has green already. **Left out, Z runs them:** region_sweep, out_of_the_water, shut_leaf, home_land, we_ice_e2e, we_roads_e2e, fix_companions, foes_come, every_foe_hurts, w_travel_live, z_first_hour, first_evening, rumours_journey, crime_seen, fix_crime. test_valley_mounts PERF runs again alone, three a side in turn.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **31 green, 8 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 32 suites.
+- **31 green, 8 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 33 suites.
 
 **Notes**
 - `test_z_audit2`, red on 09fcc1d0a, is mended on 51f024dd1 and green at Z's.
@@ -16,6 +16,7 @@
     - [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 104.3 us, idle 5.1 us, live average 135.2 us
 - `test_valley_mounts` [51f024dd] rc 0, 212 s, 0 SCRIPT ERROR, peak 3966 MB, alone **green this time**
 - `test_valley_mounts` [51f024dd] rc 0, 216 s, 0 SCRIPT ERROR, peak 4159 MB, alone **green this time**
+- `test_valley_mounts` [51f024dd] rc 0, 210 s, 0 SCRIPT ERROR, peak 3927 MB, alone **green this time**
     - claude/one 5db69a54a (the trunk it stands on): green 209 s; RED too (rc 1): [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 146.3 us, idle 8.1 us, live average 140.1 us 178 s; green 180 s
 - `test_z_audit2` [09fcc1d0] rc 1, 451 s, 0 SCRIPT ERROR, peak 4804 MB, 0 beside at start
     - FAIL ZA1 the journey begins at 15:00, the stalls kept, the court sitting  [15:00, 2 of 5 stalls, court '']
