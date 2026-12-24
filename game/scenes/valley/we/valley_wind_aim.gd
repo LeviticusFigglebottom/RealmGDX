@@ -5,13 +5,18 @@ extends RefCounted
 ## lets go, a small feather hangs beside the crosshair while he draws or makes to throw: it stands where this shot, at
 ## this draw, will come down, in first and in third person. To hit, he lays the feather on the mark.
 ## It is there only when the wind would carry the shot further than SHOW_M; near things and still days have none.
+## A throw that does not get as far as the mark shows it too, in still air as well: there it comes down (`falls_short`).
 
 const EVERY_S := 0.1             # the shot is solved anew this often while drawn
 const SHOW_M := 0.08
+const SHORT_M := 1.5             # a throw that comes down this far before the mark falls short of it
+const FALL_S := 5.0
+const FALL_STEP_S := 0.05
 
 var mark := {}                   # {drift, land, aim, flight_s} of the last solve, {} when no feather stands (tests)
 var _t := 0.0
 var _told := false
+var _told_far := false
 
 
 ## The wind on what `variant` the host's player looses now (m/s2).
@@ -29,6 +34,29 @@ static func landing(shot: Dictionary, accel: Vector3) -> Dictionary:
 	return {"drift": drift, "land": aim + drift, "aim": aim, "flight_s": t}
 
 
+## Where a throw sent off with `vel` comes down, when that is clearly before the mark of `shot`; {} when it gets there. Its own
+## way is followed, against whatever stands in it.
+static func falls_short(shot: Dictionary, vel: Vector3, accel: Vector3, space: PhysicsDirectSpaceState3D, exclude: Array[RID]) -> Dictionary:
+	var from: Vector3 = shot["muzzle"]
+	var aim: Vector3 = shot["aim_point"]
+	var far := Vector2(aim.x - from.x, aim.z - from.z).length()
+	var was := from
+	var t := 0.0
+	while t < FALL_S:
+		t += FALL_STEP_S
+		var at := from + vel * t + Vector3.DOWN * (0.5 * RangedArrowProjectile.GRAVITY * t * t) + RangedArrowProjectile.wind_drift(accel, vel, t)
+		var hit := RangedArrowProjectile.shot_ray(space, PhysicsRayQueryParameters3D.create(was, at, AimSolver.AIM_MASK, exclude)) if space != null else {}
+		if not hit.is_empty():
+			at = hit["position"]
+		var gone := Vector2(at.x - from.x, at.z - from.z).length()
+		if gone >= far - SHORT_M:
+			return {}
+		if not hit.is_empty():
+			return {"drift": Vector3.ZERO, "land": at, "aim": aim, "flight_s": t, "short_m": far - gone}
+		was = at
+	return {}
+
+
 ## Every frame of a fight's tick. `ready` {speed, variant} is what he is about to loose, {} when nothing is drawn.
 func tick(host: LivingValley, dt: float, ready: Dictionary) -> void:
 	if ready.is_empty() or host.aim_hud == null:
@@ -40,10 +68,22 @@ func tick(host: LivingValley, dt: float, ready: Dictionary) -> void:
 		return
 	_t = EVERY_S
 	var accel := push(host, String(ready["variant"]))
-	if accel == Vector3.ZERO:
+	var thrown := bool(ready.get("thrown", false))
+	if accel == Vector3.ZERO and not thrown:
 		_clear(host)
 		return
-	mark = landing(host._solve_shot(float(ready["speed"]), RangedArrowProjectile.GRAVITY), accel)
+	# (asked as the body asks: while the button is down the shot follows the lens)
+	var shot := host._solve_shot(float(ready["speed"]), RangedArrowProjectile.GRAVITY, 0.55, not host.player_actor.fsm.charging)
+	if thrown:
+		var short := falls_short(shot, host._throw_velocity(shot, String(ready["variant"])), accel, host.player_actor.get_world_3d().direct_space_state, host._player_shot_exclude())
+		if not short.is_empty():
+			mark = short
+			host.aim_hud.set_wind_mark(true, mark["land"])
+			if not _told_far and host.hud != null:
+				_told_far = true
+				host.hud.show_toast(UiStrings.new().t("notice.throw_too_far"))
+			return
+	mark = landing(shot, accel)
 	if (mark["drift"] as Vector3).length() < SHOW_M:
 		_clear(host)
 		return

@@ -4694,7 +4694,7 @@ func _shot_in_hand(drawing: bool, arch: String) -> Dictionary:
 	if arch == "recurve_bow":
 		return _bow_shot(clampf(maxf(0.45, _bow_draw_t), 0.25, 1.0))
 	if player_actor.fsm != null and player_actor.throwing == player_actor.fsm.swing_id:
-		return {"speed": float(Throwing.force(player_actor.fsm.heavy).get("speed_mps", 20.0)), "variant": Throwing.model(_equipped_world_weapon)}
+		return {"speed": float(Throwing.force(player_actor.fsm.heavy).get("speed_mps", 20.0)), "variant": Throwing.model(_equipped_world_weapon), "thrown": true}
 	return {}
 
 
@@ -5227,6 +5227,14 @@ func _throw_wanted() -> bool:
 	return dungeon_fight().pick_target(local_slot, Throwing.NEAR_M, 0.5).is_empty()
 
 
+## How a throw leaves for `shot`'s mark (_solve_shot): never steeper than its loft. The feather asks here too.
+func _throw_velocity(shot: Dictionary, name: String) -> Vector3:
+	var vel := Throwing.lofted(shot["velocity"], _player_aim_ray()["forward"], name)
+	if player_actor.is_riding():
+		vel += player_actor.velocity * 0.5            # her way goes with it, half: he aims for the rest
+	return vel
+
+
 ## It leaves his hand toward the crosshair. The thing itself lies where it comes to rest until somebody takes it up
 ## (ValleyGear), and the next like it in his pack comes to hand.
 func action_throw(hard: bool) -> Dictionary:
@@ -5237,9 +5245,7 @@ func action_throw(hard: bool) -> Dictionary:
 	var mv := weapon_loadout.get_active_moveset()
 	var tier := String(weapon_loadout.get_active_loadout().get("material_tier", "steel"))
 	var shot := _solve_shot(float(f.get("speed_mps", 20.0)), RangedArrowProjectile.GRAVITY)
-	var vel := Throwing.lofted(shot["velocity"], _player_aim_ray()["forward"], name)
-	if player_actor.is_riding():
-		vel += player_actor.velocity * 0.5            # her way goes with it, half: he aims for the rest
+	var vel := _throw_velocity(shot, name)
 	var proj := RangedArrowProjectile.create_launched(shot["muzzle"], vel, name, tier,
 		snappedf(float(mv.get("base_damage", 18.0)) * float(f.get("dmg", 1.0)), 0.1), float(mv.get("armor_pierce", 0.1)), player_actor.actor_id)
 	proj.wind = ValleyWindAim.push(self, name)

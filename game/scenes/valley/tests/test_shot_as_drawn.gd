@@ -103,6 +103,17 @@ static func _arm_say(r: Dictionary) -> String:
 	return "no full draw" if not r.has("above") else "the forearm is %.0f degrees off the arrow from above, %.0f to %.0f from the side, the elbow %.0f cm behind its shoulder" % [r.above, r.low, r.high, float(r.fore) * -100.0]
 
 
+## What the shot is reckoned from now, seen from his feet: where it leaves him, what lies under the crosshair, the lens.
+func _mark() -> String:
+	var o := a.global_position
+	var s: Dictionary = lv.call(&"_solve_shot", 50.0, RangedArrowProjectile.GRAVITY)
+	var ray: Dictionary = lv.call(&"_player_aim_ray")
+	var ap := AimSolver.aim_point(a.get_world_3d().direct_space_state, ray["origin"], ray["forward"], lv.call(&"_player_shot_exclude"), o + Vector3(0.0, 1.2, 0.0))
+	var on: Variant = ap["collider"]
+	return "hand %.2v mark %.2v (%.2f m off, on %s) lens %.2v body %s" % [(s["muzzle"] as Vector3) - o, (s["aim_point"] as Vector3) - o, Vector2(s["aim_point"].x - o.x, s["aim_point"].z - o.z).length(),
+		(on as Node).get_path() if on is Node else "nothing", (ray["origin"] as Vector3) - o, s["on_body"]]
+
+
 ## One shot: {most: the worst tick of the draw, loose: at the loose, cant, eyes, ticks}. `mid` is called half a second in.
 func _shoot(hold_ticks: int, mid := Callable()) -> Dictionary:
 	var r := {most = 0.0, loose = -1.0, cant = 0.0, eyes = 0.0, ticks = 0, back = -1}
@@ -111,6 +122,7 @@ func _shoot(hold_ticks: int, mid := Callable()) -> Dictionary:
 	var last := Vector3.ZERO
 	var swung := false
 	var way_was := Vector3.ZERO
+	var mark_now := ""
 	var leapt := 0
 	var bolt := GearHolds.model(_weapon()) == "crossbow"      # its bolt lies on it while it is carried too: measured once it can be shouldered
 	for i in hold_ticks + 60:
@@ -134,6 +146,8 @@ func _shoot(hold_ticks: int, mid := Callable()) -> Dictionary:
 		var d := _drawn(_weapon())
 		var way := (lv.call(&"_hero_shot_way") as Vector3).normalized()
 		var before := way_was if way_was != Vector3.ZERO else way
+		var mark_was := mark_now
+		mark_now = _mark()
 		way_was = way
 		if d == Vector3.ZERO or a.fsm.state != ActionFSM.State.WINDUP or a.anim.bow_draw_weight <= 0.0 or (bolt and i < RAISED):
 			continue
@@ -147,6 +161,7 @@ func _shoot(hold_ticks: int, mid := Callable()) -> Dictionary:
 			continue
 		if way.angle_to(before) > deg_to_rad(OFF):
 			leapt = CATCH_UP
+			print("       the mark leapt at tick %d by %.1f degrees: %s -> %s" % [i, rad_to_deg(way.angle_to(before)), mark_was, _mark()])
 		leapt -= 1
 		if leapt < 0:
 			r.most = maxf(float(r.most), off)

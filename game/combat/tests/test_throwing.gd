@@ -5,6 +5,7 @@ extends SceneTree
 ##   HARD    a held throw is faster and hurts more than a flick
 ##   REST    a javelin stands in the turf, an axe in the straw man's post or beside him; it lies there as his, and he takes it up again
 ##   NEXT    the next like it comes to hand on the same key; after the last the hand is empty
+##   FAR     at a mark out of reach it is not lobbed at 45 degrees, and the feather hangs where it comes down (ValleyWindAim)
 ##   NEAR    a foe at arm's length is struck with it, and it stays in the hand
 ##   SLING   looses a stone, not an arrow, and is whirled faster as it is drawn; a crossbow looses a bolt
 ##   SAVE    what is in the air is in the save, at his feet
@@ -177,6 +178,42 @@ func _run() -> void:
 		for i in 150:
 			await physics_frame
 		u.check(hits.size() == 1 and float(hits[0].get("damage", 0.0)) > 0.0 and lv.valley_gear._flying.is_empty(), "FLY %s strikes and comes to rest" % base_id, [hits.size(), s.fired.get("variant", "none"), lv.valley_gear._flying])
+
+	# FAR
+	lv.set_live_weather("clear")
+	lv.session.weather_sim.wind_speed_dkts = 0
+	lv.session.weather_sim._recompute_wind_vector()
+	for base_id: String in ["wpn.thrown.knife", "wpn.thrown.javelin"]:
+		for it: ItemModel in _give(base_id, 1):
+			await _hold_in_hand(it)
+		await _face_dummy(5.0)
+		a.command(&"attack_press", {"dir": &"auto"})
+		for i in 60:
+			await physics_frame
+		u.check(lv.wind_aim.mark.is_empty() and not lv.hud.is_wind_mark_visible(), "FAR %s: a mark within reach has no feather in still air" % base_id, lv.wind_aim.mark)
+		lv.player_ctrl.cam_yaw = PI              # away over the open ground, at nothing
+		lv.player_ctrl.cam_pitch = 0.0
+		for i in 60:
+			await physics_frame
+		var m: Dictionary = lv.wind_aim.mark.duplicate()
+		u.check(m.has("short_m") and lv.hud.is_wind_mark_visible(), "FAR %s: beyond it the feather hangs where it will come down" % base_id, m)
+		lv.last_projectile_fired = {}
+		a.command(&"attack_release")
+		var down := Vector3.INF
+		var flat := Vector3.ZERO
+		for i in 200:
+			await physics_frame
+			var p: Variant = lv.last_projectile_fired.get("projectile")
+			if is_instance_valid(p) and (p as RangedArrowProjectile).is_flying():
+				down = (p as RangedArrowProjectile).global_position
+				flat = lv.last_projectile_fired["velocity"]
+			elif down != Vector3.INF:
+				break
+		u.check(m.has("land") and down.distance_to(m["land"]) < 1.2, "FAR %s: and there it comes down" % base_id, "%s, the feather %s" % [down, m.get("land")])
+		var climb := rad_to_deg(atan2(flat.y, Vector2(flat.x, flat.z).length()))
+		u.check(climb > 5.0 and climb < 30.0, "FAR %s: sent off %.0f degrees above his level look, not 45" % [base_id, climb], climb)
+		for i in 40:
+			await physics_frame
 
 	# NEAR
 	var ax := _give("wpn.thrown.axe", 1)[0]
