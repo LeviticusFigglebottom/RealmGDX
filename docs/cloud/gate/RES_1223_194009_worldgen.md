@@ -1,5 +1,9 @@
-# Result 1223_194009_worldgen (final, 00:40 UTC, by GT3)
+# Result 1223_194009_worldgen (final, 00:41 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 3229fadb9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**The last open row is answered: test_region_pages is green on the trunk 5db69a54**, with the steepest 2 m step at 5.8 m (under 6) and Belorgard's shipped cache fresh (7595c7bc274d6567). The trunk has the natural slopes already, so **the step of 7.4 m on 3229fadb comes with the lands' branch, not with the slopes**. On the lands the foot of the rise also lies further in (172 m on average against 145) and the mean climb is higher (110 m against 106). The stale shipped cache there only wants the lead's bake at the join.
+
+Both suites of this request are through; the planner's four red rows are placed in the table further down.
 
 1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
