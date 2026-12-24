@@ -112,9 +112,9 @@ func _where(on: bool) -> void:
 		ok("WHERE", "while the raiders are there he lies where he fell, at a door", free and door < 2.5, d > 17.0, "%.1f m from a door" % door)
 		return
 	hm.fallen.tick(2.0)
-	var t := AiDirector.thread_busy_usec()
+	var t := Clock.usec()
 	hm.fallen._find(slot)
-	t = AiDirector.thread_busy_usec() - t
+	t = Clock.usec() - t
 	ok("WHERE", "afterwards on open ground behind the houses, and he is told", free and d >= 17.0 and d <= 41.0 and was_told("fallen_lies", {"name": hm.fallen.name_of(r)}), door < 2.5, "%.0f m from the hearth; the ground found in %d us" % [d, t])
 
 

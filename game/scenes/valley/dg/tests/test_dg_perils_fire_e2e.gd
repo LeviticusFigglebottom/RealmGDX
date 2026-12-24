@@ -56,9 +56,9 @@ func take_spells() -> void:
 
 
 func look(dt := 2.0) -> void:
-	var t := AiDirector.thread_busy_usec()
+	var t := Clock.usec()
 	hm.blaze.tick(dt)
-	cost = maxi(cost, AiDirector.thread_busy_usec() - t)
+	cost = maxi(cost, Clock.usec() - t)
 
 
 ## Steps the matter and the fire's keeper until `until` says so or `most` steps are done.

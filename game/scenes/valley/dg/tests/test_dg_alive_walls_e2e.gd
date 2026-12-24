@@ -568,7 +568,7 @@ func _cart() -> void:
 func _hitch() -> void:
 	HandBars.stats = {"ways": 0, "way_us_max": 0, "grids": 0, "grid_us_max": 0}
 	# a hamlet of 300 pieces, as the walkers' register alone
-	var t0 := AiDirector.thread_busy_usec()
+	var t0 := Clock.usec()
 	var n := 0
 	var one := 0
 	for hx in 5:
@@ -578,23 +578,23 @@ func _hitch() -> void:
 				var u := 1.0 + 2.0 * (k % 3)
 				var c := _c(20.0 + hx * 10.0, hz * 10.0)
 				var r: Rect2 = [Rect2(c.x + u - 1.0, c.y - 0.1, 2.0, 0.2), Rect2(c.x + u - 1.0, c.y + 5.9, 2.0, 0.2), Rect2(c.x - 0.1, c.y + u - 1.0, 0.2, 2.0), Rect2(c.x + 5.9, c.y + u - 1.0, 0.2, 2.0)][side]
-				var t1 := AiDirector.thread_busy_usec()
+				var t1 := Clock.usec()
 				HandBars.stand("test:%d" % n, [[r, false]])
-				one = maxi(one, AiDirector.thread_busy_usec() - t1)
+				one = maxi(one, Clock.usec() - t1)
 				n += 1
-	var all := AiDirector.thread_busy_usec() - t0
-	var first := AiDirector.thread_busy_usec()
+	var all := Clock.usec() - t0
+	var first := Clock.usec()
 	var path := HandBars.bend(PackedVector2Array([_c(75.0, 48.0)]), _c(16.0, -3.0))
-	first = AiDirector.thread_busy_usec() - first
+	first = Clock.usec() - first
 	var later := 0
 	for i in 20:
-		var t2 := AiDirector.thread_busy_usec()
+		var t2 := Clock.usec()
 		HandBars.bend(PackedVector2Array([_c(75.0, 47.0 - i)]), _c(16.0, -3.0 + i))
-		later = maxi(later, AiDirector.thread_busy_usec() - t2)
-	var none := AiDirector.thread_busy_usec()
+		later = maxi(later, Clock.usec() - t2)
+	var none := Clock.usec()
 	for i in 1000:
 		HandBars.bend(PackedVector2Array([Vector2(-200.0, -200.0)]), Vector2(-200.0, 200.0))
-	none = (AiDirector.thread_busy_usec() - none) / 1000
+	none = (Clock.usec() - none) / 1000
 	HandBars.clear("test:")
 	ok("HITCH", "a piece set costs the walkers' register under 1.5 ms, the first way through a hamlet of 25 houses under 25 ms, every later one under 8", one < 1500 and first < 25000 and later < 8000 and path.size() > 2,
 		all < 1500, "%d us the longest piece of %d, %d us the first way (grid %d us), %d us the longest of 20 more, %d us for a walk elsewhere" % [one, n, first, int(HandBars.stats["grid_us_max"]), later, none])
