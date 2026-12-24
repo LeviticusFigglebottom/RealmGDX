@@ -2,7 +2,7 @@ extends SceneTree
 ## The great water from its shores in the real game: each form of shore near by, from the saddle's height, and from the highest
 ## ground behind it. GPU:
 ##   godot --path game --script res://world/region/tools/shore_frames.gd -- out=<dir> [seed=2] [climate=temperate] [forms=beach,cliff,marsh,fjord]
-##       [views=near,hill,town] [hour=12] [quit_s=280]
+##       [views=near,hill,town,landing] [hour=12] [quit_s=280]
 ## Writes <climate>_s<seed>_<form>_<view>.png. "town": from the shore toward the nearest place, if one lies within 260 m.
 
 const Lib := preload("res://tests/saves/home_land_lib.gd")
@@ -110,6 +110,22 @@ static func shots(d: RegionDesign, forms: PackedStringArray, views: PackedString
 			var back := 16.0 if form != "cliff" else 9.0
 			var a := s - out_dir * back - along * 26.0
 			list.append({"name": form + "_near", "at": a, "look": s + along * 45.0 + out_dir * 14.0, "h": 1.8, "y": lv + 0.5})
+		if views.has("landing"):                         # the way out of the water, as a swimmer finds it
+			var ls: PackedFloat32Array = gw["landings"]
+			var near_d := INF
+			var lk := -1
+			for k3 in range(0, ls.size(), 5):
+				var lp := Vector2(ls[k3], ls[k3 + 1])
+				if String(d.shore_at(lp.x, lp.y)["form"]) == form and maxf(absf(lp.x), absf(lp.y)) < d.half - 90.0 and lp.distance_to(s) < near_d:
+					near_d = lp.distance_to(s)
+					lk = k3
+			if lk >= 0:
+				var foot := Vector2(ls[lk], ls[lk + 1])
+				var in_to := Vector2(ls[lk + 2], ls[lk + 3])
+				var from := foot - in_to * 20.0 + in_to.orthogonal() * 9.0
+				list.append({"name": form + "_landing", "at": from, "look": foot + in_to * 12.0, "h": lv + 2.2 - d.sample_height(from.x, from.y), "y": lv + 4.0})
+				var top_at := foot + in_to * minf(ls[lk + 4], 30.0)
+				list.append({"name": form + "_landing_down", "at": top_at, "look": foot - in_to * 10.0, "h": 1.8, "y": lv})
 		if form == "fjord" and not (gw["arms"] as Array).is_empty():
 			var arm: PackedFloat32Array = (gw["arms"] as Array)[0]
 			for a2: PackedFloat32Array in gw["arms"]:
