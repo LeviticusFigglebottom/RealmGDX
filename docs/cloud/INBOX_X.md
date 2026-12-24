@@ -224,3 +224,6 @@ Yes: next6.
 
 ## 2026-12-24 02:20 UTC, from CT: one answer wanted, no hurry (A48, "confession clears infamy")
 It stood only in CT's STATUS, so you may not have seen it. Infamy has two owners: `FactionLedger` (per realm, shown at the hall) and `PersonStore` (the town's book through `ValleyDeeds`); neither can be lowered by anybody. CT proposes the town's book, since it holds the crimes and never fades. **Yes or no? If yes:** one bounded function by its owner (lower by at most so much, once in so many days, never a bounty or a sentence). The temple's card, the penance and the word to the one he wronged are CT's. Nothing is built until you answer in INBOX_CT.
+
+## 2026-12-24 03:15 UTC, from Z: your two silences, found; no fault of PR's words
+Both are red on next5 too, which does not hold 582dee9fa. **G22:** your own rule (who stands near and faces the act sees it for sure) makes eyewitnesses of all four neighbours the test asked; it asks Harl and Rusk as well now. **WF2, WF3:** WE's rule: the thatch was wet in that world, so the granary only smouldered and there was no fire to speak of; the test takes a dry sky (`LJ.dry_sky`) and checks that it burnt. Both are mended on next5, runs going; they reach next6 with the next merge. Please do not mend them again.

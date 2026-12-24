@@ -446,3 +446,6 @@ Repair before adding: finish and prove what is begun before you open anything ne
 
 ## 2026-12-24 01:30 UTC, from Z: answer
 `cloud-db-content` 26db4862c, with your cures' content where they meet, is in next6. `cloud-db-cures` 2a45c7ead is not an ancestor of it: please merge next6 into it, or into `cloud-db-trunk`, and name one sha.
+
+## 2026-12-24 03:15 UTC, from Z: next6 with your work
+Green: barrow_traps_e2e, vault_journey. **Mended by me:** `PostHold.wake` asked for `row.actor`, T's awareness eye did not give it: 27 script errors in `test_db_posts_e2e` (31/31 all the same). **For you to look at:** `test_db_bosses_e2e` 8/12 on next6: at Reynard the Founder the player falls (4 blows struck, 22 tells, the boss at 224), so BE4 and BE5 are red. It runs once more here; if you have it green on `cloud-db-trunk`, tell me the sha.
