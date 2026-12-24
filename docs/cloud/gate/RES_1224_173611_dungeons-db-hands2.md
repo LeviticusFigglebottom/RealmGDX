@@ -1,27 +1,27 @@
-# Result 1224_173611_dungeons-db-hands2 (final, 19:14 UTC, by GT8)
+# Result 1224_173611_dungeons-db-hands2 (final, 22:49 UTC, by GT8)
 - branch: claude/cloud-db-hands@9b092b2a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
-| part | rc | s | SCRIPT ERROR | leak lines |
-|---|---|---|---|---|
-| byhand_borrowed_supper | 0 | 250 | 0 | 0 |
-| byhand_drowned_choir | 0 | 362 | 0 | 0 |
-| byhand_house_that_counts | 0 | 236 | 0 | 0 |
-| byhand_last_shift | 0 | 333 | 0 | 0 |
-| byhand_pure | 0 | 708 | 0 | 0 |
-| byhand_s10_ | 0 | 622 | 0 | 0 |
-| byhand_s11_ | 0 | 495 | 0 | 0 |
-| byhand_s2_ | 0 | 508 | 0 | 0 |
-| byhand_s3_ | 0 | 497 | 0 | 0 |
-| byhand_s4_ | 0 | 523 | 0 | 0 |
-| byhand_s5_ | 0 | 538 | 0 | 0 |
-| byhand_s6_ | 0 | 399 | 0 | 0 |
-| byhand_s7_ | 0 | 385 | 0 | 0 |
-| byhand_s8_ | 0 | 362 | 0 | 0 |
-| byhand_s9_ | 0 | 472 | 0 | 0 |
-| byhand_tower_downward | 0 | 258 | 0 | 0 |
-| byhand_widows_light | 0 | 198 | 0 | 0 |
-| test_site_presets | 0 | 316 | 0 | 0 |
-| test_valley_site_dungeon_mount | 1 | 0 | 1 | 0 |
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| byhand_borrowed_supper | PASS | 0 | 250 | 0 | 0 |
+| byhand_drowned_choir | PASS | 0 | 362 | 0 | 0 |
+| byhand_house_that_counts | PASS | 0 | 236 | 0 | 0 |
+| byhand_last_shift | PASS | 0 | 333 | 0 | 0 |
+| byhand_pure | PASS | 0 | 708 | 0 | 0 |
+| byhand_s10_ | PASS | 0 | 622 | 0 | 0 |
+| byhand_s11_ | PASS | 0 | 495 | 0 | 0 |
+| byhand_s2_ | PASS | 0 | 508 | 0 | 0 |
+| byhand_s3_ | PASS | 0 | 497 | 0 | 0 |
+| byhand_s4_ | PASS | 0 | 523 | 0 | 0 |
+| byhand_s5_ | PASS | 0 | 538 | 0 | 0 |
+| byhand_s6_ | PASS | 0 | 399 | 0 | 0 |
+| byhand_s7_ | PASS | 0 | 385 | 0 | 0 |
+| byhand_s8_ | PASS | 0 | 362 | 0 | 0 |
+| byhand_s9_ | PASS | 0 | 472 | 0 | 0 |
+| byhand_tower_downward | PASS | 0 | 258 | 0 | 0 |
+| byhand_widows_light | PASS | 0 | 198 | 0 | 0 |
+| test_site_presets | PASS | 0 | 316 | 0 | 0 |
+| test_valley_site_dungeon_mount | **FAIL** | 1 | 0 | 1 | 0 |
 
 **byhand_borrowed_supper** (rc=0, 250 s)
 ```

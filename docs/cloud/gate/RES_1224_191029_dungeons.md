@@ -1,27 +1,27 @@
-# Result 1224_191029_dungeons (final, 22:10 UTC, by GT8)
+# Result 1224_191029_dungeons (final, 22:50 UTC, by GT8)
 - branch: claude/prod-cave-walls@0f9df624; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
-| part | rc | s | SCRIPT ERROR | leak lines |
-|---|---|---|---|---|
-| BASE_162dd335_build_beast_nest | 0 | 84 | 0 | 0 |
-| BASE_162dd335_wide_bodies_ice_cavern | 1 | 62 | 0 | 0 |
-| again_alone_test_site_puzzles | 1 | 151 | 0 | 0 |
-| build_1 | 0 | 850 | 0 | 0 |
-| build_2 | 0 | 870 | 0 | 0 |
-| build_3 | 0 | 877 | 0 | 0 |
-| build_4 | 1 | 741 | 0 | 0 |
-| op_and_lambda_lint | 0 | 181 | 0 | 0 |
-| play_2seeds_1 | 0 | 409 | 0 | 0 |
-| play_2seeds_2 | 0 | 493 | 0 | 0 |
-| play_2seeds_3 | 0 | 503 | 0 | 0 |
-| play_2seeds_4 | 0 | 443 | 0 | 0 |
-| test_barrow_ways_round | 0 | 312 | 0 | 0 |
-| test_site_content | 1 | 331 | 0 | 0 |
-| test_site_dungeon_plan | 0 | 621 | 0 | 0 |
-| test_site_kept | 0 | 2992 | 0 | 0 |
-| test_site_presets | 1 | 304 | 0 | 0 |
-| test_site_puzzles | 1 | 153 | 0 | 0 |
-| test_wide_bodies | 1 | 630 | 0 | 0 |
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| BASE_162dd335_build_beast_nest | PASS | 0 | 84 | 0 | 0 |
+| BASE_162dd335_wide_bodies_ice_cavern | **FAIL** | 1 | 62 | 0 | 0 |
+| again_alone_test_site_puzzles | **FAIL** | 1 | 151 | 0 | 0 |
+| build_1 | PASS | 0 | 850 | 0 | 0 |
+| build_2 | PASS | 0 | 870 | 0 | 0 |
+| build_3 | PASS | 0 | 877 | 0 | 0 |
+| build_4 | **FAIL** | 1 | 741 | 0 | 0 |
+| op_and_lambda_lint | PASS | 0 | 181 | 0 | 0 |
+| play_2seeds_1 | PASS | 0 | 409 | 0 | 0 |
+| play_2seeds_2 | PASS | 0 | 493 | 0 | 0 |
+| play_2seeds_3 | PASS | 0 | 503 | 0 | 0 |
+| play_2seeds_4 | PASS | 0 | 443 | 0 | 0 |
+| test_barrow_ways_round | PASS | 0 | 312 | 0 | 0 |
+| test_site_content | **FAIL** | 1 | 331 | 0 | 0 |
+| test_site_dungeon_plan | PASS | 0 | 621 | 0 | 0 |
+| test_site_kept | PASS | 0 | 2992 | 0 | 0 |
+| test_site_presets | **FAIL** | 1 | 304 | 0 | 0 |
+| test_site_puzzles | **FAIL** | 1 | 153 | 0 | 0 |
+| test_wide_bodies | **FAIL** | 1 | 630 | 0 | 0 |
 
 All 27 rows whole: `RES_1224_191029_dungeons_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
 

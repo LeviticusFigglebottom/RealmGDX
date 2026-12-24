@@ -1,36 +1,36 @@
-# Result 1224_191304_dungeons-db-hands3 (final, 21:21 UTC, by GT8)
+# Result 1224_191304_dungeons-db-hands3 (final, 22:50 UTC, by GT8)
 - branch: claude/cloud-db-hands@1ea49abc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
-| part | rc | s | SCRIPT ERROR | leak lines |
-|---|---|---|---|---|
-| byhand_borrowed_supper | 0 | 294 | 0 | 0 |
-| byhand_drowned_choir | 0 | 385 | 0 | 0 |
-| byhand_house_that_counts | 0 | 254 | 0 | 0 |
-| byhand_last_shift | 0 | 302 | 0 | 0 |
-| byhand_pure | 0 | 859 | 0 | 0 |
-| byhand_s10_ | 0 | 561 | 0 | 0 |
-| byhand_s11_ | 0 | 499 | 0 | 0 |
-| byhand_s12_ | 0 | 420 | 0 | 0 |
-| byhand_s1_ | 0 | 358 | 0 | 0 |
-| byhand_s2_ | 0 | 512 | 0 | 0 |
-| byhand_s3_ | 0 | 489 | 0 | 0 |
-| byhand_s4_ | 0 | 641 | 0 | 0 |
-| byhand_s5_ | 0 | 676 | 0 | 0 |
-| byhand_s6_ | 0 | 476 | 0 | 0 |
-| byhand_s7_ | 0 | 450 | 0 | 0 |
-| byhand_s8_ | 0 | 478 | 0 | 0 |
-| byhand_s9_ | 0 | 652 | 0 | 0 |
-| byhand_tower_downward | 0 | 350 | 0 | 0 |
-| byhand_widows_light | 0 | 279 | 0 | 0 |
-| test_db_bosses_e2e | 0 | 241 | 0 | 1 |
-| test_db_bots | 0 | 1680 | 0 | 0 |
-| test_db_posts_e2e | 0 | 223 | 0 | 1 |
-| test_delve_e2e | 0 | 245 | 0 | 1 |
-| test_every_script_loads | 0 | 140 | 0 | 0 |
-| test_foes_come | 0 | 376 | 0 | 1 |
-| test_site_puzzles | 0 | 233 | 0 | 0 |
-| test_torch_at_brazier | 0 | 174 | 0 | 1 |
-| test_valley_site_dungeon_mount | 0 | 453 | 0 | 3 |
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| byhand_borrowed_supper | PASS | 0 | 294 | 0 | 0 |
+| byhand_drowned_choir | PASS | 0 | 385 | 0 | 0 |
+| byhand_house_that_counts | PASS | 0 | 254 | 0 | 0 |
+| byhand_last_shift | PASS | 0 | 302 | 0 | 0 |
+| byhand_pure | PASS | 0 | 859 | 0 | 0 |
+| byhand_s10_ | PASS | 0 | 561 | 0 | 0 |
+| byhand_s11_ | PASS | 0 | 499 | 0 | 0 |
+| byhand_s12_ | PASS | 0 | 420 | 0 | 0 |
+| byhand_s1_ | PASS | 0 | 358 | 0 | 0 |
+| byhand_s2_ | PASS | 0 | 512 | 0 | 0 |
+| byhand_s3_ | PASS | 0 | 489 | 0 | 0 |
+| byhand_s4_ | PASS | 0 | 641 | 0 | 0 |
+| byhand_s5_ | PASS | 0 | 676 | 0 | 0 |
+| byhand_s6_ | PASS | 0 | 476 | 0 | 0 |
+| byhand_s7_ | PASS | 0 | 450 | 0 | 0 |
+| byhand_s8_ | PASS | 0 | 478 | 0 | 0 |
+| byhand_s9_ | PASS | 0 | 652 | 0 | 0 |
+| byhand_tower_downward | PASS | 0 | 350 | 0 | 0 |
+| byhand_widows_light | PASS | 0 | 279 | 0 | 0 |
+| test_db_bosses_e2e | PASS | 0 | 241 | 0 | 1 |
+| test_db_bots | PASS | 0 | 1680 | 0 | 0 |
+| test_db_posts_e2e | PASS | 0 | 223 | 0 | 1 |
+| test_delve_e2e | PASS | 0 | 245 | 0 | 1 |
+| test_every_script_loads | PASS | 0 | 140 | 0 | 0 |
+| test_foes_come | PASS | 0 | 376 | 0 | 1 |
+| test_site_puzzles | PASS | 0 | 233 | 0 | 0 |
+| test_torch_at_brazier | PASS | 0 | 174 | 0 | 1 |
+| test_valley_site_dungeon_mount | PASS | 0 | 453 | 0 | 3 |
 
 **byhand_borrowed_supper** (rc=0, 294 s)
 ```

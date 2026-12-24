@@ -1,6 +1,6 @@
-# Result 1224_223320_people-places_gt10 (part, 1 to come, by GT10)
+# Result 1224_223320_people-places_gt10 (complete, by GT10)
 - branch: claude/prod-people-places @ 092281ee; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **8 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **9 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Taken by GT10, 22:34 UTC: test_every_script_loads, test_in_stocks, test_skirts, test_said_gestures, test_worn_tools, test_cover, test_data_packs, test_road_life_model, test_court_day, test_finished_houses, test_ct_bodies.** Free: the five test_place_... and test_land_dress.
 
@@ -24,6 +24,7 @@ The mend by the file's own rule: put `theme_town.gd`'s neighbour `theme_sites_le
 | test_cover | 092281ee | pass | 137 | 2.6 | 0 |
 | test_data_packs | 092281ee | **FAIL** rc=1 | 133 | 2.9 | 0 |
 | test_finished_houses | 092281ee | **FAIL** rc=1 | 40 | 2.8 | 0 |
+| test_ct_bodies | 092281ee | pass | 209 | 2.6 | 0 |
 
 **test_data_packs** @ 092281ee (rc=1, 133 s)
 ```

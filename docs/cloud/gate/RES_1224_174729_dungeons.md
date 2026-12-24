@@ -1,14 +1,14 @@
-# Result 1224_174729_dungeons (final, 18:12 UTC, by GT8)
+# Result 1224_174729_dungeons (final, 22:49 UTC, by GT8)
 - branch: claude/prod-hands-ladders@9a5358f8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
-| part | rc | s | SCRIPT ERROR | leak lines |
-|---|---|---|---|---|
-| byhand_drowned_choir | 0 | 399 | 0 | 0 |
-| byhand_s4_ | 0 | 406 | 0 | 0 |
-| byhand_widows_light | 0 | 239 | 0 | 0 |
-| test_barrow_keeps_him | 0 | 567 | 0 | 1 |
-| test_barrow_mouth | 0 | 243 | 0 | 1 |
-| test_every_script_loads | 0 | 158 | 0 | 0 |
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| byhand_drowned_choir | PASS | 0 | 399 | 0 | 0 |
+| byhand_s4_ | PASS | 0 | 406 | 0 | 0 |
+| byhand_widows_light | PASS | 0 | 239 | 0 | 0 |
+| test_barrow_keeps_him | PASS | 0 | 567 | 0 | 1 |
+| test_barrow_mouth | PASS | 0 | 243 | 0 | 1 |
+| test_every_script_loads | PASS | 0 | 158 | 0 | 0 |
 
 **byhand_drowned_choir** (rc=0, 399 s)
 ```

@@ -1,14 +1,14 @@
-# Result 1224_171936_dungeons (final, 19:13 UTC, by GT8)
+# Result 1224_171936_dungeons (final, 22:48 UTC, by GT8)
 - branch: claude/prod-content@1cb137ce; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
-| part | rc | s | SCRIPT ERROR | leak lines |
-|---|---|---|---|---|
-| lambda_lint | 0 | 10 | 0 | 0 |
-| op_lint | 0 | 192 | 0 | 0 |
-| test_db_judge | 0 | 92 | 0 | 0 |
-| test_db_kinds | 0 | 98 | 0 | 0 |
-| test_lord_halls | 0 | 493 | 0 | 0 |
-| test_site_content | 1 | 277 | 0 | 0 |
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| lambda_lint | PASS | 0 | 10 | 0 | 0 |
+| op_lint | PASS | 0 | 192 | 0 | 0 |
+| test_db_judge | PASS | 0 | 92 | 0 | 0 |
+| test_db_kinds | PASS | 0 | 98 | 0 | 0 |
+| test_lord_halls | PASS | 0 | 493 | 0 | 0 |
+| test_site_content | **FAIL** | 1 | 277 | 0 | 0 |
 
 All 27 rows whole: `RES_1224_171936_dungeons_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
 
