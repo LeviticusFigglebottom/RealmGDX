@@ -38,6 +38,7 @@ static func _way(z: float, amp: float, ph: float) -> float:
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
+	K.begin(c, spec)
 	K.role(c, "glass", ["obsidian"])
 	K.role(c, "thin", [])
 	K.role(c, "lit", [], true)
@@ -63,6 +64,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	K.front(c, spec, 0.0, 7.2)
 	var big := 0
 	var seat := Vector2(-2.3 if c.r01() < 0.5 else 2.3, 6.2)
+	var sat := seat - Vector2(signf(seat.x) * 0.72, 0)
 	K.seat(c, "cinder", seat.x, seat.y, -signf(seat.x) * PI * 0.5)
 	if PoiBody.did(spec, "rest"):                              # three splinters set on end beside it
 		for s in 3:
@@ -75,7 +77,9 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		if plan == 0:
 			z = roundf(z / 1.9) * 1.9 + c.rrange(-0.15, 0.15)
 		var off := absf(x - _way(z, amp, ph))
-		var straight := Geometry2D.get_closest_point_to_segment(Vector2(x, z), spot, Vector2(sing.x, sing.z)).distance_to(Vector2(x, z)) < 1.3
+		var straight := false
+		for w3: Array in [[spot, Vector2(sing.x, sing.z)], [spot, sat], [sat, Vector2(sing.x, sing.z)]]:      # he goes straight from thing to thing
+			straight = straight or Geometry2D.get_closest_point_to_segment(Vector2(x, z), w3[0], w3[1]).distance_to(Vector2(x, z)) < 1.35
 		if straight or off < 1.35 + 0.35 * float(z > 6.0) or Vector2(x - seat.x, z - seat.y).length() < 1.5:
 			continue
 		var w := wind
@@ -107,3 +111,5 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 				c.clear(c.vi(sing.x) + i, c.gy, c.vk(sing.z) + k, c.vi(sing.x) + i, c.gy + 15, c.vk(sing.z) + k)
 	c.ring("lit" if PoiBody.did(spec, "ritual") else "thin", c.vi(sing.x), c.vk(sing.z), 6.0, 5.0, c.gy, c.gy)      # where it is heard; it still rings when he has stood there
 	c.hook("act:ritual", sing, PI)
+	K.oddity(c, ["head", "table", "door", "wheel", "dog"], Vector2(10.0, 9.5))
+	K.finish(c, spec)

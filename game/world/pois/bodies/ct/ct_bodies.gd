@@ -97,6 +97,11 @@ static func cut(c: PoiCanvas, x0: int, y0: int, z0: int, x1: int, y1: int, z1: i
 	c.clear(c.cx + x0, c.gy + y0, c.cz + z0, c.cx + x1, c.gy + y1, c.cz + z1)
 
 
+## Glass in a window (PoiCanvas.pane): lit from dusk where somebody lives.
+static func pane(c: PoiCanvas, x0: int, y0: int, z0: int, x1: int, y1: int, z1: int) -> void:
+	c.pane(c.cx + x0, c.gy + y0, c.cz + z0, c.cx + x1, c.gy + y1, c.cz + z1)
+
+
 static func rod(c: PoiCanvas, role: String, a: Vector3, b: Vector3, thick := 1) -> void:
 	var o := Vector3(c.cx, c.gy, c.cz)
 	c.beam(role, o + a, o + b, thick)
@@ -187,20 +192,24 @@ static func window(c: PoiCanvas, x0: int, z0: int, x1: int, z1: int, th: int, w:
 	match String(w[0]):
 		"n":
 			cut(c, a - hw, y, z0, a + hw, y + 5, z0 + th - 1)
+			pane(c, a - hw, y, z0 + th - 1, a + hw, y + 5, z0 + th - 1)
 			box(c, "timber", a - hw - 1, y - 1, z0 - 1, a + hw + 1, y - 1, z0)
 			box(c, "timber", a, y, z0, a, y + 5, z0)
 		"s":
 			cut(c, a - hw, y, z1 - th + 1, a + hw, y + 5, z1)
+			pane(c, a - hw, y, z1 - th + 1, a + hw, y + 5, z1 - th + 1)
 			box(c, "timber", a - hw - 1, y - 1, z1, a + hw + 1, y - 1, z1 + 1)
 			box(c, "timber", a, y, z1, a, y + 5, z1)
 			box(c, "door", a - hw - 3, y, z1 + 1, a - hw - 1, y + 5, z1 + 1)
 			box(c, "door", a + hw + 1, y, z1 + 1, a + hw + 3, y + 5, z1 + 1)
 		"w":
 			cut(c, x0, y, a - hw, x0 + th - 1, y + 5, a + hw)
+			pane(c, x0 + th - 1, y, a - hw, x0 + th - 1, y + 5, a + hw)
 			box(c, "timber", x0 - 1, y - 1, a - hw - 1, x0, y - 1, a + hw + 1)
 			box(c, "timber", x0, y, a, x0, y + 5, a)
 		"e":
 			cut(c, x1 - th + 1, y, a - hw, x1, y + 5, a + hw)
+			pane(c, x1 - th + 1, y, a - hw, x1 - th + 1, y + 5, a + hw)
 			box(c, "timber", x1, y - 1, a - hw - 1, x1 + 1, y - 1, a + hw + 1)
 			box(c, "timber", x1, y, a, x1, y + 5, a)
 

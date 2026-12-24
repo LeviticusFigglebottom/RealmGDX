@@ -35,6 +35,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		for d in range(12, 24):
 			var p := Vector2(cos(a), sin(a)) * d
 			c.clear(ci + int(p.x) - 1, c.gy + 9, ck + int(p.y) - 1, ci + int(p.x) + 1, c.gy + 13, ck + int(p.y) + 1)
+		var g := Vector2(cos(a), sin(a)) * 16.0
+		c.pane(ci + int(g.x) - 1, c.gy + 9, ck + int(g.y) - 1, ci + int(g.x) + 1, c.gy + 13, ck + int(g.y) + 1)
 	_cap(c, ci, ck, hv, rr, shape, cap)
 	_room(c, z, spec)
 	# shelf fungus up the stem, a rope beside it
@@ -43,6 +45,11 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		var y2 := 4 + q * 6
 		B.lump(c, "hide" if q % 2 else "bone", Vector3(cos(a2) * 21.0, y2, z - sin(a2) * 21.0), Vector3(5, 1.6, 5), 0.12)
 	B.way_in(c, [Vector3i(0, 0, 22), Vector3i(0, 1, z + 26), Vector3i(0, 1, z + 6)])
+	if B.done(spec, "caps"):
+		for q4 in 2:
+			c.disc("straw", c.cx - 40 + q4 * 9, c.cz + 52, 3.4, c.gy, c.gy + 3, 1)
+			B.lump(c, "bone" if q4 else cap, Vector3(-40 + q4 * 9, 5, 52), Vector3(3, 2, 3), 0.2)
+	B.at(c, "act:caps", c.cx - 22, c.gy, c.cz + 48)
 	B.at(c, "enter", c.cx, c.gy + 1, c.cz + z + 23)
 	B.at(c, "stand:talk", c.cx, c.gy, c.cz + 22)
 	B.at(c, "act:gift", c.cx, c.gy + 1, c.cz + z + 8)

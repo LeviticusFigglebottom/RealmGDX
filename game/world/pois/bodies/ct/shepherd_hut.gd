@@ -53,6 +53,7 @@ static func _hut(c: PoiCanvas, x: int, z: int, spec: Dictionary) -> void:
 	for st in 6:
 		B.box(c, "timber", x - 6, 0, z1 + 1 + st * 2, x + 6, fy - 1 - st, z1 + 2 + st * 2)
 	B.cut(c, x - 4, fy + 9, z, x + 4, fy + 14, z + 1)
+	B.pane(c, x - 4, fy + 9, z + 1, x + 4, fy + 14, z + 1)
 	B.box(c, "timber", x, fy + 9, z, x, fy + 14, z)
 	B.bed(c, x - w + 3, z + 3, "hide", fy)
 	# the stove and its crooked pipe

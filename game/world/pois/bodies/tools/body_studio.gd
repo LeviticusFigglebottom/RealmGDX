@@ -2,12 +2,22 @@ extends SceneTree
 ## Draws any kind's body on any land, by itself, to judge its outline before it is walked to. Needs a display.
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 --path game \
 ##     --script res://world/pois/bodies/tools/body_studio.gd -- kinds=windmill [out=<dir>] [n=3] [lands=temperate_meadow:hearthfolk,taiga:fjordfolk]
-##     [state=intact|occupied|abandoned|ruined] [did=help,buy] [marks=tended] [hour=day|dusk|night] [slope=0.08] [prosperity=0.1] [far=1] [size=1280x720]
+##     [state=intact|occupied|abandoned|ruined] [did=help,buy] [marks=tended] [hours=day,dusk,night] [slope=0.08] [prosperity=0.1] [far=1] [size=1280x720]
 ## Each kind: `n` seeds (each on the next of `lands`) from three quarters, from a man's eyes at its spot, and from 80 m (as the
 ## player sees it there: what must tell him what it is); far=1 also draws the half-metre body that stands beyond 110 m, near by.
+## hours: a word or an hour of the clock, more than one with commas; sun, sky and lamps come from the game's own AtmosphereRig, so a
+## lamp is lit here when it is lit there (day 10:00, dusk 19:30, night 22:00: at 19:00 the game still burns no lamp).
+## lands=own: two lands whose own list of places (data/biomes) names the kind, with a people that builds there.
+## seeds=8: `n` is 8, every one on the SAME land, seen from the SAME side; and one contact sheet a land, `<kind>_seeds_<land>.jpg`:
+## eight plans must stand there, not one plan in eight colours. sheet=1: `<kind>_sheet.jpg`, a row a land: near, from the eyes, 80 m, each hour.
 ## A picture from Mesa's llvmpipe is NOT GPU-verified: say so where you show it.
 
+const HOURS := {"day": 10.0, "dusk": 19.5, "night": 22.0}
+const TILE := Vector2i(640, 360)
+
 var _a := {}
+var _label: Label
+var _tiles: Array[Image] = []       # what goes on the next contact sheet
 
 
 func _initialize() -> void:
@@ -21,46 +31,41 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	var sz := String(_a.get("size", "1280x720")).split("x")
 	root.size = Vector2i(int(sz[0]), int(sz[1]))
-	var hour := String(_a.get("hour", "day"))
-	var night := 1.0 if hour == "night" else (0.35 if hour == "dusk" else 0.0)
-	RenderingServer.global_shader_parameter_set(&"wind", Vector4(0.8, 0.6, 0.8, 30.0))
-	RenderingServer.global_shader_parameter_set(&"cloud_coverage", 0.0)
-	RenderingServer.global_shader_parameter_set(&"sky_night", night)
-	var we := WorldEnvironment.new()
-	we.environment = Environment.new()
-	we.environment.background_mode = Environment.BG_COLOR
-	we.environment.background_color = {"night": Color("#0c1220"), "dusk": Color("#c98a72")}.get(hour, Color("#a9c4dc"))
-	we.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	we.environment.ambient_light_color = Color("#a8bcd8")
-	we.environment.ambient_light_energy = {"night": 0.12, "dusk": 0.55}.get(hour, 0.9)
-	we.environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	root.add_child(we)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-9, 62, 0) if hour == "dusk" else Vector3(-40, 38, 0)
-	sun.light_energy = {"night": 0.12, "dusk": 1.7}.get(hour, 2.4)
-	sun.light_color = {"night": Color("#8fa8d8"), "dusk": Color("#ff9a58")}.get(hour, Color("#fff0d4"))
-	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 80.0
-	root.add_child(sun)
+	var hours := String(_a.get("hours", _a.get("hour", "day"))).split(",", false)
+	var rig := AtmosphereRig.new()
+	root.add_child(rig)
+	rig.apply_snapshot({"weather_state": "clear", "season": String(_a.get("season", "Summer")), "hour": 10, "minute": 0, "cloud_coverage_bps": 1200,
+		"visibility_m": 2000, "world_seed": 1})
+	_label = Label.new()
+	_label.add_theme_font_size_override(&"font_size", int(root.size.y / 24.0))
+	_label.add_theme_color_override(&"font_outline_color", Color.BLACK)
+	_label.add_theme_constant_override(&"outline_size", 10)
+	_label.position = Vector2(12, 6)
+	root.add_child(_label)
 	var cam := Camera3D.new()
 	root.add_child(cam)
 	cam.make_current()
 	var ow := VoxelOverworld.new()
-	ow.night_t = night
 	var lands := String(_a.get("lands", "temperate_meadow:hearthfolk,highland_moor:clanfolk,taiga:fjordfolk")).split(",")
 	var only := String(_a.get("kinds", "")).split(",", false)
 	PoiBody.warm()
 	for kind: String in PoiBody.rows():
 		if not only.is_empty() and kind not in only:
 			continue
-		for i in int(_a.get("n", "3")):
-			var land := String(lands[i % lands.size()])
+		if String(_a.get("lands", "")) == "own":
+			lands = _own_lands(kind)
+		var seeds := int(_a.get("seeds", "0"))
+		var many := seeds * lands.size() if seeds > 0 else int(_a.get("n", str(lands.size()) if _a.has("sheet") else "3"))
+		_tiles.clear()
+		for i in many:
+			var land := String(lands[i / seeds if seeds > 0 else i % lands.size()])
+			var nth := i % seeds if seeds > 0 else i
 			var marks := {"did": {}}
 			for d: String in String(_a.get("did", "")).split(",", false):
 				marks["did"][d] = 0
 			for m: String in String(_a.get("marks", "")).split(",", false):
 				marks[m] = true
-			var spec := PoiBody.spec_of(kind, 101 + i * 37, land.get_slice(":", 0), land.get_slice(":", 1), {"state": String(_a.get("state", "intact")), "marks": marks, "facts": {"war": false, "famine": false, "prosperity": float(_a.get("prosperity", "1.0")), "years": -1}})
+			var spec := PoiBody.spec_of(kind, hash([kind, 101 + nth]) & 0xFFFFF, land.get_slice(":", 0), land.get_slice(":", 1), {"state": String(_a.get("state", "intact")), "marks": marks, "facts": {"war": false, "famine": false, "prosperity": float(_a.get("prosperity", "1.0")), "years": -1}})
 			var slope := float(_a.get("slope", "0.0"))
 			var half := PoiBody.half_of(kind)
 			spec["relief"] = PoiBody.relief(kind, Vector2.ZERO, 0.0, 0.0, func(x: float, _z: float) -> float: return minf(0.0, (x - half.x) * slope))
@@ -70,9 +75,6 @@ func _run() -> void:
 			root.add_child(node)
 			node.position.y = PoiBodyStand.LIFT_M
 			_ground(node, spec, slope, half)
-			for l: Dictionary in u["lights"]:
-				(l["light"] as OmniLight3D).visible = night > 0.0
-				(l["light"] as OmniLight3D).light_energy = float(l["energy"]) * (1.0 if night > 0.0 else 0.0)      # by dusk they are lit, as in the valley from half past six
 			var tall := PoiBody.tall_m(kind)
 			var tris := 0
 			for s2 in (made["mesh"] as ArrayMesh).get_surface_count():
@@ -85,10 +87,18 @@ func _run() -> void:
 			var spot := PoiBody.spot_of(kind)
 			var r := maxf(half.length(), tall * 0.8)
 			var mid := Vector3(0, tall * 0.42, 0)
-			var tag := "%s_%d%s%s" % [kind, i, "_" + String(_a["state"]) if _a.has("state") else "", "_" + hour if hour != "day" else ""]
-			await _shot(cam, 45.0, mid + Vector3(0.75, 0.35, 1.0).normalized() * r * 2.1, mid, out.path_join(tag + ".jpg"))
-			await _shot(cam, 70.0, Vector3(spot.x, 1.65, spot.y + 1.5), Vector3(0, clampf(tall * 0.4, 1.0, 4.0), 0), out.path_join(tag + "_eye.jpg"))
-			await _shot(cam, 70.0, Vector3(-38.0, 1.65 - (38.0 + half.x) * slope, 70.0), Vector3(0, tall * 0.4, 0), out.path_join(tag + "_80m.jpg"))
+			var tag := ""
+			for hour: String in hours:
+				_light(rig, ow, u, hour)
+				tag = "%s_%s%d%s%s" % [kind, land.get_slice(":", 0) + "_" if seeds > 0 else "", nth, "_" + String(_a["state"]) if _a.has("state") else "", "_" + hour if hour != "day" else ""]
+				_label.text = "%s  %s  seed %d  %s" % [kind, land, 101 + nth, hour]
+				await _shot(cam, 45.0, mid + Vector3(0.75, 0.35, 1.0).normalized() * r * 2.1, mid, out.path_join(tag + ".jpg"))
+				if seeds > 0:
+					continue
+				await _shot(cam, 70.0, Vector3(spot.x, 1.65, spot.y + 1.5), Vector3(0, clampf(tall * 0.4, 1.0, 4.0), 0), out.path_join(tag + "_eye.jpg"))
+				await _shot(cam, 70.0, Vector3(-38.0, 1.65 - (38.0 + half.x) * slope, 70.0), Vector3(0, tall * 0.4, 0), out.path_join(tag + "_80m.jpg"))
+			if seeds > 0 and nth == seeds - 1:
+				_sheet(out.path_join("%s_seeds_%s.jpg" % [kind, land.get_slice(":", 0)]), 4)
 			if _a.has("far"):
 				for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 					mi.visible = mi.name == "Far" or mi.name == "Floor"
@@ -96,6 +106,8 @@ func _run() -> void:
 				await _shot(cam, 45.0, mid + Vector3(0.75, 0.35, 1.0).normalized() * r * 2.1, mid, out.path_join(tag + "_far.jpg"))
 			node.queue_free()
 			await process_frame
+		if _a.has("sheet") and seeds == 0:
+			_sheet(out.path_join(kind + "_sheet.jpg"), 3 * hours.size())
 	ow.free()
 	quit()
 
@@ -125,4 +137,50 @@ func _shot(cam: Camera3D, fov: float, at: Vector3, to: Vector3, path: String) ->
 	for _f in 3:
 		await process_frame
 	RenderingServer.force_draw()
-	root.get_texture().get_image().save_jpg(path, 0.9)
+	var im := root.get_texture().get_image()
+	im.save_jpg(path, 0.9)
+	if (_a.has("sheet") or _a.has("seeds")) and not path.ends_with("_far.jpg"):
+		im.convert(Image.FORMAT_RGB8)
+		im.resize(TILE.x, TILE.y, Image.INTERPOLATE_LANCZOS)
+		_tiles.append(im)
+
+
+## The hour as the game's own rig lights it, and the lamps as PoiBodyStand.tend lights them.
+func _light(rig: AtmosphereRig, ow: VoxelOverworld, u: Dictionary, hour: String) -> void:
+	rig.set_hour(float(HOURS.get(hour, hour.to_float())), true)
+	var night := rig.get_night_factor()
+	ow.set_night(night, true)
+	for l: Dictionary in u["lights"]:
+		var om: OmniLight3D = l["light"]
+		om.visible = night > 0.02
+		om.light_energy = float(l["energy"]) * night
+
+
+## Two lands that name the kind among their places, the likeliest first, each with a people whose houses know that land.
+static func _own_lands(kind: String) -> PackedStringArray:
+	var found: Array = []
+	for b: Dictionary in PoiStyle._json("biomes/_index.json")["biomes"]:
+		for p: Dictionary in PoiStyle.biome_json(String(b["id"])).get("pois", []):
+			if String(p.get("poi", "")) == kind:
+				found.append([-float(p.get("weight", 1.0)), found.size(), String(b["id"])])
+	found.sort()
+	var out := PackedStringArray()
+	for f: Array in found.slice(0, 2):
+		var people := "hearthfolk"
+		for c: Dictionary in PoiStyle._json("cultures/_index.json")["cultures"]:
+			if String(f[2]) in (c.get("top_biomes", []) as Array):
+				people = String(c["id"])
+				break
+		out.append("%s:%s" % [f[2], people])
+	return out if not out.is_empty() else PackedStringArray(["temperate_meadow:hearthfolk", "highland_moor:clanfolk"])
+
+
+func _sheet(path: String, columns: int) -> void:
+	if _tiles.is_empty():
+		return
+	var im := Image.create(TILE.x * columns, TILE.y * ceili(float(_tiles.size()) / columns), false, Image.FORMAT_RGB8)
+	for i in _tiles.size():
+		im.blit_rect(_tiles[i], Rect2i(Vector2i.ZERO, TILE), Vector2i(i % columns, i / columns) * TILE)
+	im.save_jpg(path, 0.88)
+	print("SHEET ", path.get_file())
+	_tiles.clear()

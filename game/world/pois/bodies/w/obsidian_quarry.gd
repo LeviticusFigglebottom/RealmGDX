@@ -10,18 +10,22 @@ const D := preload("res://world/pois/bodies/w/w_draw.gd")
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var side := 1.0 if c.r01() < 0.5 else -1.0
 	var benches := c.rint(2, 3)
-	_face(c, benches)
+	_face(c, benches, D.of_seed(spec, 71), D.of_seed(spec, 72))
 	D.patch(c, "ash", 0.0, 1.0, 11.0, 7.5)
 	c.take(0.0, 9.0, 0.9, 3.0)
+	side = -1.0 if D.of_seed(spec, 71) > 0.5 else 1.0          # the hut and the derrick on the open side
 	_ladder(c, -side * 4.0, -2.6, 2.0)
-	_derrick(c, side * 7.6, -0.4)
+	if D.of_seed(spec, 73) < 0.6:
+		_derrick(c, side * c.rrange(4.6, 7.8), c.rrange(-0.4, 1.2))
 	_floor(c, -side * 5.2, 5.4, spec)
 	for q in 9 + 4 * int(D.did(spec, "help")):
 		var x := c.rrange(-11.0, 11.0)
 		var z := c.rrange(-1.5, 9.5)
 		if c.is_free(x, z, 0.8, 0.8):
 			_block(c, x, z, c.rrange(0.4, 0.8))
-	D.put(c, "hut", side * 8.2, 7.6, 0, {"w": 3.8, "d": 3.2, "h": 2.2, "walls": "stone", "windows": 1})
+	D.put(c, "hut", side * c.rrange(7.4, 9.4), c.rrange(5.2, 8.2), 0, {"w": c.rrange(3.2, 4.8), "d": c.rrange(2.8, 3.8), "h": c.rrange(2.0, 2.7), "walls": "stone" if c.r01() < 0.6 else "culture", "windows": 1,
+		"round": D.of_seed(spec, 74) < 0.35, "roof": "gable" if c.r01() < 0.6 else "flat"})
+	D.own_thing(c, spec, [Vector2(side * 4.4, 9.6), Vector2(side * 11.4, 1.6), Vector2(side * 3.6, 5.6), Vector2(-side * 1.9, 2.4)])
 	D.barrow(c, side * 2.4, 2.4, "dark" if D.alive(c) else "")
 	D.tool(c, side * 3.8, -1.6, D.METAL, 1.25)
 	D.lamp_post(c, -side * 1.6, 8.8)
@@ -32,14 +36,17 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 
 
 ## The glass itself: the shared dark, broken by grey glints where a flake went. Columns of five or six voxels.
-static func _face(c: PoiCanvas, benches: int) -> void:
+static func _face(c: PoiCanvas, benches: int, horn: float, high: float) -> void:
 	var phase := c.rrange(0.0, TAU)
-	var step_h := 5.6 / float(benches)
+	var step_h := lerpf(3.8, 6.2, high) / float(benches)
 	for i in range(c.vi(-13.0), c.vi(13.0)):
 		var x := (float(i - c.cx) + 0.5) * PoiCanvas.S
 		var col := int(floor(x / 0.875))
 		var run := -3.4 + sin(x * 0.28 + phase) * 1.2 + c.h(col, 1, 91) * 0.7 - pow(absf(x) / 13.0, 3.0) * 4.0
-		for k in range(c.vk(-11.6), c.vk(0.0)):
+		var arm := (x if horn > 0.5 else -x) - lerpf(6.5, 10.5, fposmod(horn * 2.0, 1.0))
+		if arm > 0.0 and high < 0.75:                  # one flank comes forward, so that the floor lies in a corner of the glass
+			run += minf(arm * 2.2, 6.5)
+		for k in range(c.vk(-11.6), c.vk(3.4)):
 			var z := (float(k - c.cz) + 0.5) * PoiCanvas.S
 			var cell := int(floor((z + float(col % 2) * 0.4375) / 0.875))
 			var back := run - (float(cell) * 0.875 + 0.4375)
@@ -63,7 +70,7 @@ static func _face(c: PoiCanvas, benches: int) -> void:
 					y += 14
 			if bench == benches and rim > 0.7 and c.h(col, cell, 94) < 0.6:
 				c.fill_id(c.shade("ground", col, cell), i, c.gy + top, k, i, c.gy + top, k)
-	c.restand(c.vi(-13.0), c.vk(-11.6), c.vi(13.0), c.vk(0.0))
+	c.restand(c.vi(-13.0), c.vk(-11.6), c.vi(13.0), c.vk(3.4))
 
 
 static func _ladder(c: PoiCanvas, x: float, z: float, hv: float) -> void:

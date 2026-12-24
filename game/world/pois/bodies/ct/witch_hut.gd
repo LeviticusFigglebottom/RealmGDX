@@ -47,6 +47,7 @@ static func _house(c: PoiCanvas, spec: Dictionary) -> void:
 	var ow := int(roundf(10.0 * lean))
 	for wx: int in [-x1 + 5, x1 - 7]:            # two eyes for windows
 		B.cut(c, ow + wx - 1, 9, z1 - 1, ow + wx + 2, 13, z1)
+		B.pane(c, ow + wx - 1, 9, z1 - 1, ow + wx + 2, 13, z1 - 1)
 		B.box(c, "timber", ow + wx - 2, 8, z1, ow + wx + 3, 8, z1 + 1)
 	if c.r01() < 0.55:                   # a turret grown out of its side
 		_turret(c, (x1 + 5) * (1 if lean < 0.0 else -1), z0 + c.rint(6, 20), c.rint(30, 44), lean)

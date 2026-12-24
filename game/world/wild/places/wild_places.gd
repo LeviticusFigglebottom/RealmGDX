@@ -182,6 +182,8 @@ class Terrain extends RefCounted:
 		return 999.0
 	func building_clear(_x: float, _z: float) -> bool:
 		return true
+	func taken(_mid: Vector2, _half: Vector2, _yaw: float) -> bool:      # does a box of ground lie on what something else holds?
+		return false
 	func forest(_x: float, _z: float) -> float:
 		return 0.0
 	func rock(_x: float, _z: float) -> float:

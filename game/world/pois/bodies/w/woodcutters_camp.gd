@@ -12,19 +12,24 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var side := 1.0 if c.r01() < 0.5 else -1.0
 	D.patch(c, "straw", side * 4.6, -2.2, 3.4, 2.2)          # sawdust
 	_sawpit(c, side * 4.6, -2.2)
-	_sheers(c, side * 9.6, 3.2, side)
+	if D.of_seed(spec, 11) < 0.6:
+		_sheers(c, side * 9.6, c.rrange(1.6, 4.4), side)
 	if c.r01() < 0.5:
-		D.put(c, "hut", -side * 6.4, -6.6, 0, {"w": 5.4, "d": 4.0, "h": 2.3, "walls": "log", "chimney": true, "windows": 2})
+		D.put(c, "hut", -side * 6.4, -6.6, 0, {"w": c.rrange(4.4, 7.0), "d": c.rrange(3.4, 4.6), "h": c.rrange(2.1, 2.8), "walls": "log", "chimney": true, "windows": 2, "roof": "gable" if c.r01() < 0.6 else "hip"})
 	else:
-		for q in 2:
-			D.put(c, "lean_to", -side * (4.2 + float(q) * 4.4), -7.0, 0, {"w": 3.6, "d": 2.6, "h": 2.2})
+		for q in c.rint(1, 3):
+			D.put(c, "lean_to", -side * (2.4 + float(q) * 4.0), -7.0 - 1.4 * float(q % 2), 0, {"w": 3.6, "d": 2.6, "h": 2.2})
 	D.put(c, "fire", -side * 4.4, -1.6)
 	for a: float in [0.5, 2.6, 4.4]:
 		var p := Vector2(-side * 4.4 + cos(a) * 1.8, -1.6 + sin(a) * 1.6)
 		c.taper("bark", Vector3(c.vi(p.x - 0.6), c.gy + 1, c.vk(p.y)), Vector3(c.vi(p.x + 0.6), c.gy + 1, c.vk(p.y)), 1.7, 1.6)
 	_boards(c, side * 5.0, -7.6, spec)
-	_cordwood(c, -side * 9.8, 2.0, 5.0, spec)
+	if D.of_seed(spec, 12) < 0.7:
+		_cordwood(c, -side * 9.8, 2.0, c.rrange(3.0, 6.0), spec)
+	else:
+		D.put(c, "logpile", -side * 9.4, 1.6, 1, {"len": 4.4, "rows": 4})
 	_cordwood(c, -side * 6.6, 6.4, 3.5, spec)
+	D.own_thing(c, spec, [Vector2(-side * 10.4, 6.6), Vector2(side * 9.6, 7.8), Vector2(side * 10.4, -5.6), Vector2(-side * 11.2, -3.6)])
 	_block(c, -side * 6.8, 3.2)
 	c.take(-side * 3.0, 7.2, 2.4, 0.9)                         # the lines he walks: to the stacks, to the pit
 	c.take(side * 2.6, 4.0, 1.9, 3.0)

@@ -9,13 +9,16 @@ extends SceneTree
 ##   PB6  what is done there is seen: the body after an act is another than before
 ##   PB7  its people and beasts have their hook, and are known kinds
 ##   PB8  on falling ground nothing hangs: what stands on its floor goes down into the land
-##   PB9  it lies with its front to its visitor, off the road (PoiBody.site)
+##   PB9  it lies with its front to its visitor, off the road, a few steps aside at the most (PoiBody.site)
 ##   PB11 it tells the ground it holds as the design's sites do (keep_rects, keep_clear): nature's set pieces and the woods keep off it
 ##   PB13 twenty seeds are twenty places: no two with nearly the same outline and heights (lead, 24 December); planted: a kind that
+##        ... and its house, its yard and its height are each asked by themselves (the lead, 24 Dec)
 ##        ignores its seed
+##   PB15 windows: glass that is lit from dusk where somebody lives (PoiCanvas.pane), none in an empty house
+##   PB14 the grass round it: short by its edge, longer by and by
 ##   PB12 a ground laid by worldgen (RegionDesign.places) is read as it is
 ##   PB10 the same looks catch planted faults: a stone on the spot, a floor with no foundation, an act of no card, an act nobody sees
-## Run: godot --headless --path game --script res://tests/wild/test_place_bodies.gd [-- kinds=windmill,crypt lane=w layouts=1]
+## Run: godot --headless --path game --script res://tests/wild/test_place_bodies.gd [-- kinds=windmill,crypt lane=w layouts=1 from=9001]
 
 const LANDS := [["temperate_meadow", "hearthfolk"], ["taiga", "fjordfolk"], ["desert_dunes", "wellfolk"]]
 const NEAR_TRIS := 140000
@@ -79,7 +82,7 @@ static func way_in(kind: String, made: Dictionary) -> String:
 	var c: PoiCanvas = made["canvas"]
 	var spot := PoiBody.spot_of(kind)
 	var foot := INF
-	var z := PoiBody.half_of(kind).y + 1.0
+	var z := maxf(PoiBody.half_of(kind).y + 1.0, float(c.sz - c.cz) / 8.0 - 0.75)      # from the foot of its bank, where it has one
 	foot = 0.0 if (made["land"] as PackedInt32Array).is_empty() else PoiBody.land_at(made["spec"], spot.x, z)
 	while z >= spot.y:
 		var f := stands(c, made["land"], spot.x, z, foot, 0.55)
@@ -145,6 +148,7 @@ func _run() -> void:
 	for s: String in OS.get_cmdline_user_args():
 		a[s.get_slice("=", 0)] = s.get_slice("=", 1)
 	var only := String(a.get("kinds", "")).split(",", false)
+	from_seed = int(a.get("from", "501"))
 	var wp := WildPlaces.new(WildPlaces.whole(WildPlaces.load_json(ValleyPlaces.ACTS_REL)))
 	PoiBody.warm()
 	var twice: Array[String] = []
@@ -165,6 +169,15 @@ func _run() -> void:
 			continue
 		_one(kind, wp)
 	_laid()
+	var lit := []
+	for st: String in ["intact", "abandoned"]:
+		lit.append(int((PoiBody.make(PoiBody.spec_of("windmill", 11, "temperate_meadow", "hearthfolk", {"state": st, "keep_canvas": true}), false)["canvas"] as PoiCanvas).counts.get("pane", 0)))
+	_gate("PB15", int(lit[0]) >= 2 and int(lit[1]) == 0, "where somebody lives the windows have their lit glass; an abandoned house has none", str(lit))
+	var by_edge := GroundCarpet._shorter([[Vector2(10, 5), 0.5, Vector2(6, 4)]], [], 10.0, 5.0)
+	var half_way := GroundCarpet._shorter([[Vector2(10, 5), 0.0, Vector2(6, 4)]], [], 18.0, 5.0)
+	var by_ring := GroundCarpet._shorter([], [Vector3(0, 0, 2.2)], 2.3, 0.0)
+	_gate("PB14", by_edge < 0.33 and half_way > by_edge and half_way < 1.0 and by_ring < 0.4 and GroundCarpet._shorter([[Vector2(10, 5), 0.0, Vector2(6, 4)]], [], 30.0, 5.0) == 1.0
+		and GroundCarpet._shorter([[Vector2(0, 0), 0.0, Vector2(0.8, 0.8)]], [], 1.0, 0.0) == 1.0, "the grass is short by a place and longer by and by; a hill of ants shortens none", "%.2f %.2f %.2f" % [by_edge, half_way, by_ring])
 	_gate("PB0", n > 0, "bodies looked at", str(n))
 	_planted(wp)
 
@@ -256,7 +269,7 @@ func _one(kind: String, wp: WildPlaces) -> void:
 	var back := (mid + PoiBody.turn(spot, float(lie["yaw"]))).distance_to(Vector2(0, half.y + 9.0))
 	var bare := keeps_nothing(kind, PoiBody.keep_of(kind, lie, Vector2(0, half.y + 9.0)), lie)
 	_gate("PB11", bare == "", kind + ": it tells what ground it holds (keep_rects, keep_clear)", bare)
-	_gate("PB9", back < 0.01 and bool(lie["clear"]), kind + ": lies off the road, its spot where he comes to", "%.2f m off, clear %s" % [back, lie["clear"]])
+	_gate("PB9", back < PoiBody.SHIFT_M + 0.01 and bool(lie["clear"]), kind + ": lies off the road, its spot where he comes to", "%.2f m off, clear %s" % [back, lie["clear"]])
 
 
 ## Does what it tells to keep cover it? "" or what is left out.
@@ -264,7 +277,7 @@ static func keeps_nothing(kind: String, keep: Dictionary, lie: Dictionary) -> St
 	if (keep["keep_rects"] as Array).is_empty() or (keep["keep_clear"] as Array).is_empty():
 		return "it tells none"
 	var half := PoiBody.half_of(kind)
-	for q: Vector2 in [Vector2.ZERO, Vector2(half.x, 0) * 0.9, Vector2(-half.x, 0) * 0.9, Vector2(0, half.y) * 0.9, Vector2(0, -half.y) * 0.9, PoiBody.spot_of(kind)]:
+	for q: Vector2 in [Vector2.ZERO, Vector2(half.x, 0) * 0.9, Vector2(-half.x, 0) * 0.9, Vector2(0, half.y) * 0.9, Vector2(0, -half.y) * 0.9, half * 0.98, half * -0.98, half * Vector2(0.98, -0.98), half * Vector2(-0.98, 0.98), PoiBody.spot_of(kind)]:
 		var w: Vector2 = (lie["mid"] as Vector2) + PoiBody.turn(q, float(lie["yaw"]))
 		if not (keep["keep_rects"] as Array).any(func(r: Rect2) -> bool: return r.has_point(w)):
 			return "no rect holds %s" % q
@@ -290,10 +303,13 @@ const SEEDS := 20
 const ALIKE := 0.86            # as much of two outlines and heights the same, metre by metre: one plan twice
 const ALIKE_PAIRS := 2         # of 190 pairs: chance may bring two together
 
+const TOP := Vector2i(-99, -99)      # in an outline: how high its highest thing is, in half metres
+
 ## What stands where, by the metre: cell -> how high (in steps of a metre and a half).
 static func outline(kind: String, seed_v: int) -> Dictionary:
 	var c: PoiCanvas = PoiBody.make(PoiBody.spec_of(kind, seed_v, LANDS[0][0], LANDS[0][1], {"only_canvas": true}), false)["canvas"]
 	var out := {}
+	var top := 0
 	for k in range(4, c.sz - 4, 8):
 		for i in range(4, c.sx - 4, 8):
 			var t := -1
@@ -301,14 +317,16 @@ static func outline(kind: String, seed_v: int) -> Dictionary:
 				t = maxi(t, c.vol.get_column_top(mini(i + q.x, c.sx - 1), mini(k + q.y, c.sz - 1)))
 			if t > c.gy + 1:                                 # what lies flat is no layout
 				out[Vector2i(i / 8, k / 8)] = (t - c.gy) / 12
+				top = maxi(top, t - c.gy)
+	out[TOP] = top / 4
 	return out
 
 
 static func alike(a: Dictionary, b: Dictionary) -> float:
 	var same := 0
 	for q: Vector2i in a:
-		same += int(b.has(q) and absi(int(b[q]) - int(a[q])) <= 1)
-	return float(same) / float(maxi(a.size() + b.size() - same, 1))
+		same += int(q != TOP and b.has(q) and absi(int(b[q]) - int(a[q])) <= 1)
+	return float(same) / float(maxi(a.size() - int(a.has(TOP)) + b.size() - int(b.has(TOP)) - same, 1))
 
 
 static func twins(outs: Array) -> Array:
@@ -324,12 +342,46 @@ static func twins(outs: Array) -> Array:
 	return [n, most, sum / float(maxi(outs.size() * (outs.size() - 1) / 2, 1))]
 
 
+var from_seed := 501            # `from=<seed>`: the same question on twenty others, so that nothing is fitted to these
+
 func _gate_layouts(kind: String) -> void:
 	var outs: Array = []
 	for i in SEEDS:
-		outs.append(outline(kind, 501 + i * 13))
+		outs.append(outline(kind, hash([kind, from_seed + i]) & 0xFFFFF))
 	var t := twins(outs)
-	_gate("PB13", int(t[0]) <= ALIKE_PAIRS, kind + ": twenty seeds are twenty places", "%d of 190 pairs are one plan; most alike %.2f, on average %.2f" % t)
+	var a := asked(outs)
+	_gate("PB13", int(t[0]) <= ALIKE_PAIRS and String(a[3]) == "", kind + ": twenty seeds are twenty places",
+		"%d of 190 pairs are one plan; most alike %.2f, on average %.2f; " % t + "house alike %.2f, yard alike %.2f, %d heights%s" % a)
+
+
+## The lead's three questions (24 Dec, the windmill eight times): what stands tall, what lies about it, and how high it is, each by
+## itself: on average no more than HOUSE_ALIKE and YARD_ALIKE of two houses and two yards the same, and HEIGHTS different heights, by the half metre.
+## A kind that has no tall part, or nothing about it, is not asked for that one. [house, yard, heights, what fails]
+const TALL := 2                # steps of a metre and a half: from here on it is the house, below it the yard
+const HOUSE_ALIKE := 0.75
+const YARD_ALIKE := 0.60
+const HEIGHTS := 4
+
+static func asked(outs: Array) -> Array:
+	var houses: Array = []
+	var yards: Array = []
+	var tops := {}
+	for o: Dictionary in outs:
+		var h := {}
+		var y := {}
+		for q: Vector2i in o:
+			if q == TOP:
+				continue
+			(h if int(o[q]) >= TALL else y)[q] = o[q]
+		houses.append(h)
+		yards.append(y)
+		tops[int(o.get(TOP, 0))] = true
+	var hs := houses.all(func(h: Dictionary) -> bool: return h.size() >= 4)
+	var ys := yards.all(func(y: Dictionary) -> bool: return y.size() >= 4)
+	var ha := float(twins(houses)[2]) if hs else 0.0
+	var ya := float(twins(yards)[2]) if ys else 0.0
+	var says := (" [one house]" if ha > HOUSE_ALIKE else "") + (" [one yard]" if ya > YARD_ALIKE else "") + (" [one height]" if hs and tops.size() < HEIGHTS else "")
+	return [ha, ya, tops.size(), says]
 
 
 static func act_seen(kind: String, choice: String, before: Dictionary, plant := false) -> bool:
@@ -358,8 +410,10 @@ func _planted(wp: WildPlaces) -> void:
 	var card := card_of(wp, "windmill")
 	var act := not acts_wrong(card, [{"kind": "act:juggle"}], []).is_empty()
 	var unseen := not act_seen("windmill", "help", grow("windmill", 11, LANDS[0]), true)
-	var none := keeps_nothing("windmill", {"keep_rects": [], "keep_clear": []}, {"mid": Vector2.ZERO, "yaw": 0.0}) != ""
+	var wm := PoiBody.half_of("windmill")
+	var none := keeps_nothing("windmill", {"keep_rects": [], "keep_clear": []}, {"mid": Vector2.ZERO, "yaw": 0.0}) != "" \
+		and keeps_nothing("windmill", {"keep_rects": [Rect2(-wm * 2.0, wm * 4.0)], "keep_clear": [Vector3(0, 0, minf(wm.x, wm.y) + 1.0)]}, {"mid": Vector2.ZERO, "yaw": 0.0}) != ""      # its corners open
 	var one := outline("windmill", 11)
-	none = none and int(twins([one, one, one])[0]) == 3
+	none = none and int(twins([one, one, one])[0]) == 3 and String(asked([one, one, one])[3]).contains("one house") and String(asked([one, one, one])[3]).contains("one height")
 	_gate("PB10", clean and stone and hung and act and unseen and none, "the same looks catch a stone on the spot, a floor on air, an act of no card, an act nobody sees, a body that keeps no ground, a kind that ignores its seed",
 		"%s" % [[clean, stone, hung, act, unseen, none]])
