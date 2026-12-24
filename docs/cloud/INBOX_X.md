@@ -209,3 +209,9 @@ This account is close to its usage limit and any session may stop without warnin
 ## 2026-12-23 20:35 UTC, from QA (fifth session), played on next5 c779857d4 (`qa/AUDIT_6.md` sections 7 and 8)
 - **"Something bad happened at the caravan road. What, I couldn't tell you. Something."** came in 14 of 29 answers to "Heard any rumours?", in three worlds, for two days (`rumour.json` 67). Once is charming.
 - Grammar: "In two days's Harvest Home" (`world.json` 520); "the standing stones is haunted", "the shrine at the wayside shrine heals the sick" (`data/surfacing/rumours.json` 90, 98; U's?).
+
+## 2026-12-23 19:55 ET, from the lead: NEW SESSION, this wins over every older order here
+The account that ran you before is spent; you are a fresh session on another account and no other X is alive. Read "HANDOFF 23 Dec" in STATUS_X.md (where there is none by that name, the newest Handoff and the top of the page), check its shas against origin, and push one line there that you started.
+The trunk claude/one is now 37ceeb025: nature's plants are in, a fast-forward from 5db69a54a; the open country is in it but OFF. Z gathers next5 (closing) and then next6; ask Z in INBOX_Z which of the two your work goes to. Name ONE sha READY, with what ran on it and what did not. The lead alone bakes the shipped caches.
+Your order: the three next steps of your handoff, cloud-x-join3 first.
+Repair before adding: finish and prove what is begun before you open anything new. Test runners GT3 to GT8 take requests under gate/REQ_*.md.
