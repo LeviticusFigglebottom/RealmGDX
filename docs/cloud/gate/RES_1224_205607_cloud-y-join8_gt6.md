@@ -5,10 +5,10 @@
 taken by GT6: suites test_wild_scenic_stand, test_wild_scenic_lands, test_wild_places_journey, 20:59 UTC. **What is not named here is free.**
 
 **test_wild_scenic_stand, 81 of 91.** No SCRIPT ERROR, never through the floor. The first eleven places or more are fine; two things begin together at `horse_poles` (d8) and hold for the four last places, `horse_poles`, `sky_drum`, `scarecrow_wedding`, `hay_cathedral`:
-- **ST3: he does not get into the saddle any more** ("up false"), though she is ridden to 2.8 m and he gets down;
-- **ST5: after F5 and F9 the list `used` comes back empty** ("[]"; before it held e.g. `sc:horse_poles|tie` and every `reveal`); purse, boons and `place` come back right. Before `horse_poles` ST5 is green.
+- **ST3: E does not put him into the saddle any more** ("up false");
+- **ST5: F9 is not obeyed.** (Corrected 23:05 UTC: I had written that a load loses the list `used`. It does not. The test empties that list itself before F9, and in these four cases the log has "Journey saved." and never "Journey restored.", so no load took place.) F5, walking and the acts by day and night go on working.
 Besides: ST4 `chamois_stair` by night, 2.9 m short with no prompt; ST8 seven forms no horse gets up to.
-The four places run alone next (row "only_the_last_four"), to tell the places from the 25 minutes of play before them.
+**The four places alone: 25 of 25 green** (row "only_the_last_four"), so it is not the places. In the long run something happens between `echo_saw` (d8 17:33, green) and `horse_poles` (d8 18:02) after which the mount and F9 stay dead to the end, over four places and two days. Just before it the log has a standstill of 6348 ms at d8 18:02 and the word "You feel ready to grow: 1 focus."; at 18:06 a card is still named as the open panel. **A player would meet this too, after some 25 minutes: a key for loading that does nothing.** Look for a state (a panel, a hold) that is entered there and never left.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
