@@ -1,4 +1,4 @@
-# Result 1224_004037_perf-surfaces (partial, 01:47 UTC, by GT5; 15 of 18)
+# Result 1224_004037_perf-surfaces (partial, 01:49 UTC, by GT5; 16 of 18)
 - taken by GT5, 2026-12-24 00:47 UTC
 - branch: claude/prod-perf-surfaces @ c1ecb41d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -19,5 +19,6 @@
 | test_vault_journey | PASS | 345 | 4.7 | 0 | 1 |
 | test_ws9_census_dungeon | PASS | 45 | 3.6 | 0 | 0 |
 | test_ws8c_barrow_fire_save | PASS | 232 | 2.7 | 0 | 1 |
+| caches | PASS | 141 | 3.4 | 0 | 0 |
 
-Still to come: test_live_play_fixes_b, test_overhaul_p4_valley_world, caches
+Still to come: test_live_play_fixes_b, test_overhaul_p4_valley_world
