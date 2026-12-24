@@ -197,6 +197,11 @@ static func sets_hopes(w: Dictionary) -> bool:
 	return String(w.get("rule", "")) in ["none", "colony", "vast", "feuding"] or int(w.get("wild", 1)) >= 4
 
 
+## Whether there is a guild whose seat somebody could want.
+static func has_guild_seat(w: Dictionary) -> bool:
+	return int(w.get("guilds", 2)) >= 1 and not String(w.get("rule", "")) in ["none", "colony"]
+
+
 ## What a person here hopes for ("One day I'll have ..."), by the world they live in.
 static func hope(w: Dictionary, id: int) -> String:
 	var pool: Array = ["a workshop of my own", "a bit of land with my name on it"]

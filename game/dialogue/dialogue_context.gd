@@ -70,22 +70,25 @@ static func speaker(store: Object, id: int) -> Dictionary:
 
 ## What this person is after, as they say it (people/data/wants.json): the guild seat only for those who compete for it,
 ## the others a thing of their own, by who they are or by their trade.
-## In a world of another kind (TownWorld: a colony, an empire, lords at odds, a wild land) the land has the say.
+## In a world of another kind (TownWorld: a colony, an empire, lords at odds, a wild land) those without a want of their
+## own have the land's.
 static func ambition_target(store: Object, id: int) -> String:
+	var w: Dictionary = D.local("wants.json")
 	var tw: Dictionary = store.settlement_info.get("world", {})
+	var key := String((store.extra.get(id, {}) as Dictionary).get("key", ""))
+	if key in (w.seat.rivals as Array) and TownWorld.has_guild_seat(tw):
+		return String(w.seat.want)
+	if (w.people as Dictionary).has(key):
+		return String((w.people as Dictionary)[key])
 	if TownWorld.sets_hopes(tw):
 		return TownWorld.hope(tw, id)
-	var w: Dictionary = D.local("wants.json")
-	var key := String((store.extra.get(id, {}) as Dictionary).get("key", ""))
-	if key in (w.seat.rivals as Array):
-		return String(w.seat.want)
 	var role := String(store.token(int((store.persons[id] as Dictionary).role)))
-	return String((w.people as Dictionary).get(key, (w.by_role as Dictionary).get(role, w["else"])))
+	return String((w.by_role as Dictionary).get(role, w["else"]))
 
 
 ## Whom this person has against them in it: the next living one of the guild seat's rivals, "" for everybody else.
 static func ambition_rival(store: Object, id: int) -> String:
-	if TownWorld.sets_hopes(store.settlement_info.get("world", {})):
+	if not TownWorld.has_guild_seat(store.settlement_info.get("world", {})):
 		return ""
 	var rivals: Array = D.local("wants.json").seat.rivals
 	var at := rivals.find(String((store.extra.get(id, {}) as Dictionary).get("key", "")))

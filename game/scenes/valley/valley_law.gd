@@ -1177,6 +1177,40 @@ func sentence_hours(slot: int, fine: int) -> int:
 
 # ------------------------------------------------------------------ the cell
 
+## Penance (for cloud CT's temple; ledger A48): the town's book of his infamy (PersonStore) is lowered, once in ATONE_DAYS and
+## by ATONE_MOST at most, and never while a crime of his stands open or a sentence runs: it touches no bounty, no charge and no
+## sentence. `share` 0..1: how much of ATONE_MOST the penance was worth. {ok, why: "" | "nobody" | "clean" | "open" | "serving"
+## | "early", lowered (0..1 of infamy), left, days (till it may be done again)}. The words are the asker's.
+const ATONE_DAYS := 7
+const ATONE_MOST := 0.10
+
+func atone_state(slot: int) -> Dictionary:
+	var d := deeds()
+	var st: Object = d.get(&"store") if d != null else null
+	var me := int(d.call(&"person_of", slot)) if st != null else 0
+	if me == 0 or not (st.get(&"persons") as Dictionary).has(me):
+		return {"ok": false, "why": "nobody", "left": 0.0, "days": 0}
+	var inf := float(int((st.get(&"persons") as Dictionary)[me].infamy)) / float(ValleyDeeds.E.FX_ONE)
+	var wait := maxi(0, int(_st(slot).get("atoned_day", -ATONE_DAYS)) + ATONE_DAYS - now_tick() / 1440)
+	var why := "clean" if inf <= 0.0 else ("serving" if serving(slot) else ("open" if not open_charges(slot).is_empty() else ("early" if wait > 0 else "")))
+	return {"ok": why == "", "why": why, "left": inf, "days": wait, "person": me}
+
+
+func atone(slot: int, share := 1.0) -> Dictionary:
+	var a := atone_state(slot)
+	a["lowered"] = 0.0
+	if not bool(a["ok"]) or share <= 0.0:
+		return a
+	var st: Object = deeds().get(&"store")
+	var p: Dictionary = (st.get(&"persons") as Dictionary)[int(a["person"])]
+	var less := mini(int(p.infamy), int(ATONE_MOST * clampf(share, 0.0, 1.0) * ValleyDeeds.E.FX_ONE))
+	p.infamy = int(p.infamy) - less
+	st.call(&"_touch", "persons", int(a["person"]))
+	_st(slot)["atoned_day"] = now_tick() / 1440
+	a.merge({"lowered": float(less) / float(ValleyDeeds.E.FX_ONE), "left": float(int(p.infamy)) / float(ValleyDeeds.E.FX_ONE), "days": ATONE_DAYS}, true)
+	return a
+
+
 func serving(slot: int) -> bool:
 	return not (_st(slot)["sentence"] as Dictionary).is_empty()
 
@@ -2116,6 +2150,8 @@ func to_dict(slot: int = -1) -> Dictionary:
 		out["owed"] = (st["owed"] as Dictionary).duplicate(true)
 	if int(st.get("word_until", 0)) != 0:
 		out["word_until"] = int(st["word_until"])      # cloud SK act: only when given
+	if st.has("atoned_day"):
+		out["atoned_day"] = int(st["atoned_day"])
 	return out
 
 
@@ -2176,6 +2212,8 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 		_slots[s]["thief"] = th
 	if int(dd.get("word_until", 0)) > 0:
 		_slots[s]["word_until"] = int(dd["word_until"])
+	if dd.has("atoned_day"):      # optional: no penance yet
+		_slots[s]["atoned_day"] = int(dd["atoned_day"])
 	_blaze.erase(s)
 	_known_sig.erase(s)
 	return {"ok": true, "error": ""}
