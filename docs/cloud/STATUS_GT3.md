@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 19:39 UTC, renewed by a script every quarter of an hour)
+(state of 19:55 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -39,15 +39,15 @@ Each RES file continued today has today's rows on top and the earlier sessions' 
 | request | branch, commit | done | running (lost if the box goes) | waiting |
 |---|---|---|---|---|
 | 1223_180636_creatures | claude/prod-roost-beast 2e38a2e42 | 0 green, 0 not | - | test_creature_voices.on_63390e37 |
-| 1224_025705_chart-survey | claude/prod-ui-chart-survey 16d80cc18 | 0 green, 0 not | - | test_compass_goal, test_every_script_loads, test_hud_layout, test_map_truth, test_pad_reach_all_screens, test_playable_wave4_wiring, test_player_screens, test_player_words, test_text_fit_largest, test_told_spell_keys, test_ui_safe_zone, test_whole_notices |
+| 1224_025705_chart-survey | claude/prod-ui-chart-survey 16d80cc18 | 2 green, 0 not | - | test_compass_goal, test_every_script_loads, test_map_truth, test_pad_reach_all_screens, test_playable_wave4_wiring, test_player_words, test_text_fit_largest, test_told_spell_keys, test_ui_safe_zone, test_whole_notices |
 | 1224_025722_chart-survey-b | claude/prod-ui-chart-survey 16d80cc18 | 0 green, 0 not | - | test_map_old_save, test_mouse_capture_modals, test_pages_ahead, test_playable_wave5_integrated, test_sk_lore, test_ui_skin, test_z_long_play |
 | 1224_173052_creatures | claude/prod-roost-beast 63390e37b | 1 green, 3 not | - | test_barrow_halls, test_beast_hunt, test_beast_warns, test_biome_fauna, test_db_kinds, test_dungeon_roost, test_every_script_loads, test_fauna_life, test_lord_bodies, test_roost_beast, test_site_dungeon_build, test_site_dungeon_plan, test_wild_monsters |
-| 1224_182119_worldgen | claude/prod-worldgen-places c63762ad2 | 0 green, 0 not | - | test_place_ground, test_poi_setpieces, test_region_sites, test_settlement_placement, test_settlement_planner, test_wild_country_data, test_wild_country_encounters |
+| 1224_182119_worldgen | claude/prod-worldgen-places c63762ad2 | 1 green, 0 not | - | test_place_ground, test_poi_setpieces, test_region_sites, test_settlement_placement, test_settlement_planner, test_wild_country_encounters |
 | 1224_182130_worldgen | claude/prod-worldgen-home 8436e2571 | 0 green, 0 not | - | test_poi_setpieces, test_wild_country_encounters |
-| 1224_192352_worldgen_gt3 | claude/prod-worldgen-country 0ba9f26c3 | 0 green, 0 not | - | test_house_entries, test_settlement_placement |
-| 1224_192911_look_gt3 | claude/look-ground 3144d7e69 | 2 green, 0 not | test_snow_rule, test_region_lands | test_biome_flora, test_canopy_fade, test_hamlets_whole, test_settlement_tiers |
-| 1224_193057_country_gt3 | claude/pc-country-ground 8945d9a06 | 3 green, 0 not | test_torch_at_brazier | - |
-| 1224_193655_weapons_gt3 | claude/prod-weapons-aim 295be02a1 | 1 green, 0 not | test_at_ease | test_yard_lessons_near |
+| 1224_192352_worldgen_gt3 | claude/prod-worldgen-country 0ba9f26c3 | 1 green, 0 not | - | test_house_entries |
+| 1224_192911_look_gt3 | claude/look-ground 3144d7e69 | 7 green, 0 not | test_biome_flora | - |
+| 1224_193655_weapons_gt3 | claude/prod-weapons-aim 295be02a1 | 3 green, 1 not | test_yard_lessons_near.run2_fixed_fps_60 | - |
+| 1224_194741_country_gt3 | claude/pc-country-ground da4f449c8 | 0 green, 0 not | test_we_water_unit | data_tools, test_hub_bridge_ridden, test_inn_hour, test_inn_town, test_region_safety, test_we_start_season |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
