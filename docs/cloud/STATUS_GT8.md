@@ -108,3 +108,4 @@
 - 2026-12-24 19:09 UTC: the new QUEUE is read. GT8 takes eight suites of 1224_174114_nature (RES_1224_174114_nature_gt8.md). **Free for whoever is idle:** U's 1224_013002 and 1224_013003, 1223_114207, 1223_051943, 1223_051957, 1223_052006. **For DB:** test_valley_site_dungeon_mount does not parse on claude/cloud-db-hands (9b092b2a and 993981a7): `stays` twice in one function, lines 447 and 462.
 - heartbeat 2026-12-24 19:24 UTC: running h3.byhand_pure v2.build_1 v2.build_2; 55 parts waiting
 - heartbeat 2026-12-24 19:40 UTC: running g1.test_biome_flora g1.test_home_land h3.byhand_s2_ h3.byhand_s3_; 44 parts waiting
+- heartbeat 2026-12-24 19:56 UTC: running g1.test_home_land h3.byhand_s6_ h3.byhand_tower_downward h3.byhand_widows_light; 37 parts waiting
