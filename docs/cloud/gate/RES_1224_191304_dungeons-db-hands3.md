@@ -1,4 +1,4 @@
-# Result 1224_191304_dungeons-db-hands3 (part, 7 to come, 20:12 UTC, by GT8)
+# Result 1224_191304_dungeons-db-hands3 (part, 6 to come, 20:15 UTC, by GT8)
 - branch: claude/cloud-db-hands@1ea49abc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -20,6 +20,7 @@
 | byhand_s7_ | 0 | 450 | 0 | 0 |
 | byhand_tower_downward | 0 | 350 | 0 | 0 |
 | byhand_widows_light | 0 | 279 | 0 | 0 |
+| test_db_bosses_e2e | 0 | 241 | 0 | 1 |
 
 **byhand_borrowed_supper** (rc=0, 294 s)
 ```
@@ -155,6 +156,11 @@ PASS lines: 23
 Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 === PUZZLES BY HAND ===
 SUMMARY: 23/23 PASS, 0 FAIL
+```
+
+**test_db_bosses_e2e** (rc=0, 241 s)
+```
+SUMMARY: 12/12 PASS, 0 FAIL
 ```
 
 **GT8 has all of list (2)** (the pure part, s1_ to s12_, the six places by name) **and of list (3) test_db_bots, test_db_posts_e2e, test_foes_come, test_db_bosses_e2e, test_delve_e2e.** GT9 has list (1), test_site_presets and test_site_kept (RES_1224_191304_dungeons-db-hands3_gt9.md).
