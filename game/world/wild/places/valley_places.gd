@@ -728,6 +728,7 @@ func place_beside(lv: Node, pos: Vector3) -> String:
 
 const ACT := "#act:"
 const AT_THING_M := 1.0
+const OWN_WALLS_M := 30.0          # the far wall of the largest body lies this far from its spot
 const LandOf := preload("res://world/region/land_of.gd")
 
 
@@ -938,7 +939,8 @@ func _wall_ray(from: Vector3, to: Vector3, actor: Node3D) -> bool:
 			return false
 		var hp: Vector3 = hit["position"]
 		if Vector2(hp.x - to.x, hp.z - to.z).length() <= 2.5 or (is_instance_valid(scenic) and scenic.is_ancestor_of(hit["collider"] as Node)) \
-				or (is_instance_valid(memory.stand) and memory.stand.is_ancestor_of(hit["collider"] as Node)):
+				or (is_instance_valid(memory.stand) and memory.stand.is_ancestor_of(hit["collider"] as Node)) \
+				or (is_instance_valid(bodies) and Vector2(hp.x - to.x, hp.z - to.z).length() <= OWN_WALLS_M and bodies.is_ancestor_of(hit["collider"] as Node)):      # its own walls: who comes from behind sees the place, not what hides it
 			return false
 		if not _is_thin(hit, float(rules.get("thin_m", 0.0))):
 			return true

@@ -198,7 +198,22 @@ static func changed(a: Dictionary, b: Dictionary) -> Array:
 ## At a place whose prompt is up: E, its card, then its buttons in order (not "leave") until one changes something.
 func act_at(p: Variant, pl: ValleyPlaces, pid: String) -> Dictionary:
 	var v: LivingValley = p.v
+	if not String(v.interact_target().get("id", "")).contains(pid) and not pl.place_by_id(pid).is_empty():
+		var spot: Vector3 = pl.place_by_id(pid)["pos"]        # somebody else in reach is nearer (a camp by the road): a few steps on, to the place's own spot
+		await p.walk_keys(spot, 1.2, 15.0, true)
+		p.look_at(spot + (spot - v.player_actor.global_position))
+		await p.frames(40)
 	var out := {"prompt": p.hud_prompt(), "target": String(v.interact_target().get("id", "")), "card": "", "pressed": "", "changed": []}
+	if String(out["target"]).contains(pid + ValleyPlaces.ACT):      # he stands at one of its things: the key does what the thing says, and the card tells how it went
+		var was := snap(p, pl, pid)
+		out["prompt"] = p.hud_prompt()
+		await p.key("E")
+		await p.frames(8)
+		out["card"] = p.panel()
+		out["pressed"] = String(out["target"]).get_slice(ValleyPlaces.ACT, 1)
+		out["changed"] = changed(was, snap(p, pl, pid))
+		await p.close_all()
+		return out
 	if not String(out["target"]).ends_with(pid):
 		return out
 	await p.key("E")
