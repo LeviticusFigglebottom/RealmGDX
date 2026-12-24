@@ -18,6 +18,7 @@ extends CanvasLayer
 ## One HUD per player: keyed by `active_slot` (no player singletons, no RNG).
 
 const _SkinLib = preload("res://ui/ui_skin.gd")
+const LandOf := preload("res://world/region/land_of.gd")
 const _NoticeToastBar = preload("res://ui/notice_toast_bar.gd")
 const _ChronicleBook = preload("res://ui/chronicle_book.gd")
 const _WorldlineView = preload("res://ui/worldline_view.gd")
@@ -1813,6 +1814,9 @@ func refresh(session: ValleySession, _world: ValleyWorld, _cam_label: String, in
 		cond_parts.append("Chilled")
 	elif float(nst.get("wetness", 0.0)) >= 45.0:
 		cond_parts.append("Soaked")
+	var heat_word := ValleyOpenSky.hud_word(nst)      # cloud WE
+	if heat_word != "":
+		cond_parts.append(heat_word)
 	cond_parts.append_array(ValleyNeeds.hud_parts(get_parent(), active_slot))  # lane N needs: hungry, thirsty, weary, fever
 	var blessing := TownBlessing.line_now(get_parent()) if get_parent() is LivingValley else ""   # cloud CT: what a prayer gave, and until when
 	if blessing != "":
@@ -2160,7 +2164,7 @@ func _draw_valley_map() -> void:
 			var ink := Color(0.98, 0.95, 0.86)
 			_map_canvas.draw_line(pt + Vector2(-5, -5), pt + Vector2(5, 5), ink, 2.5)
 			_map_canvas.draw_line(pt + Vector2(5, -5), pt + Vector2(-5, 5), ink, 2.5)
-		var lbl := "%s (%s)" % [String(h["name"]), String(h["biome"]).replace("_", " ").capitalize()]
+		var lbl := "%s (%s)" % [String(h["name"]), LandOf.name_of(LandOf.of_settlement(_cached_session, int(h["settlement_id"])) if _cached_session != null else String(h["biome"]))]
 		if String(hm["word"]) != "":
 			lbl += " · " + String(hm["word"])
 		_map_canvas.draw_string(font, pt + Vector2(-58, -16), lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.96, 0.94, 0.86))

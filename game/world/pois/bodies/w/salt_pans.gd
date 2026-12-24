@@ -28,7 +28,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			if r * nx + q == gap and r > 0:
 				D.patch(c, "ground", a + w * 0.4, b + d * 0.4, w * 0.4, d * 0.4)
 				continue
-			_pan(c, a, b, a + w - 0.5, b + d - 0.5, ripe, spec)
+			_pan(c, a, b, a + w - 0.5, b + d - 0.5, PoiSky.ripe(spec, ripe), spec)      # rain fills them, a drought ripens them (cloud WE)
 	# The feed ditch along the sea side, boarded, and the sluice that takes the tide.
 	var long := w * float(nx)
 	D.box(c, "soil", x0 - 0.5, 0.0, z1 - 0.25, x0 + long + 0.75, 0.375, z1 + 1.25)
@@ -135,25 +135,26 @@ static func _store(c: PoiCanvas, spec: Dictionary, x: float, z: float) -> void:
 static func _house(c: PoiCanvas, _spec: Dictionary, x: float, z: float) -> void:
 	var hw := 2.25 + 0.125 * float(c.rint(0, 4))
 	var hd := 2.5 + 0.25 * float(c.rint(0, 3))
+	var up := 0.375 * float(c.rint(0, 4))                      # how high its walls carry the roof
 	D.patch(c, "path", x - 1.0, z, 3.4, 3.4)
-	D.box(c, "wall", x - hw, 0.0, z - hd, x + hw, 2.5, z - hd + 0.25)
-	D.box(c, "wall", x + hw - 0.25, 0.0, z - hd, x + hw, 2.5, z + hd)
+	D.box(c, "wall", x - hw, 0.0, z - hd, x + hw, 2.5 + up, z - hd + 0.25)
+	D.box(c, "wall", x + hw - 0.25, 0.0, z - hd, x + hw, 2.5 + up, z + hd)
 	D.box(c, "stone", x - hw, 0.0, z - hd - 0.125, x + hw, 0.375, z - hd + 0.25, "courses")
 	for p: Vector2 in [Vector2(-hw, hd - 0.25), Vector2(-hw, 0.0), Vector2(0.0, hd - 0.25), Vector2(hw - 0.25, hd - 0.25), Vector2(-hw, -hd)]:
-		D.box(c, "timber", x + p.x, 0.0, z + p.y, x + p.x + 0.25, 2.5, z + p.y + 0.25)
-	D.box(c, "timber", x - hw, 2.375, z - hd, x + hw, 2.625, z + hd)
-	D.cut(c, x - hw + 0.25, 2.375, z - hd + 0.25, x + hw - 0.25, 2.625, z + hd - 0.25)
+		D.box(c, "timber", x + p.x, 0.0, z + p.y, x + p.x + 0.25, 2.5 + up, z + p.y + 0.25)
+	D.box(c, "timber", x - hw, 2.375 + up, z - hd, x + hw, 2.625 + up, z + hd)
+	D.cut(c, x - hw + 0.25, 2.375 + up, z - hd + 0.25, x + hw - 0.25, 2.625 + up, z + hd - 0.25)
 	var n := 14
 	for t in n:
 		var in_z := float(t) * 0.21
 		if hd + 0.35 - in_z < 0.15:
 			break
-		D.box(c, "roof", x - hw - 0.35, 2.6 + float(t) * 0.17, z - hd - 0.35 + in_z, x + hw + 0.35, 2.85 + float(t) * 0.17, z + hd + 0.35 - in_z)
-	D.cut(c, x - hw + 0.25, 2.6, z - hd + 0.6, x + hw - 0.25, 3.3, z + hd - 0.6)
-	D.cut(c, x - 0.75, 3.2, z - 0.5, x + 0.75, 6.0, z + 0.5)
+		D.box(c, "roof", x - hw - 0.35, 2.6 + up + float(t) * 0.17, z - hd - 0.35 + in_z, x + hw + 0.35, 2.85 + up + float(t) * 0.17, z + hd + 0.35 - in_z)
+	D.cut(c, x - hw + 0.25, 2.6 + up, z - hd + 0.6, x + hw - 0.25, 3.3 + up, z + hd - 0.6)
+	D.cut(c, x - 0.75, 3.2 + up, z - 0.5, x + 0.75, 6.0 + up, z + 0.5)
 	for s: float in [-0.85, 0.75]:
-		D.box(c, "timber", x + s, 3.0, z - 0.5, x + s + 0.125, 5.25, z + 0.5)
-	D.box(c, "roof", x - 1.1, 5.25, z - 0.8, x + 1.1, 5.5, z + 0.8)
+		D.box(c, "timber", x + s, 3.0 + up, z - 0.5, x + s + 0.125, 5.25 + up, z + 0.5)
+	D.box(c, "roof", x - 1.1, 5.25 + up, z - 0.8, x + 1.1, 5.5 + up, z + 0.8)
 	# The hearth and the pan.
 	D.box(c, "stone", x - 1.4, 0.0, z - 1.4, x + 1.4, 0.75, z + 0.9, "courses")
 	D.cut(c, x - 0.75, 0.0, z + 0.3, x + 0.75, 0.5, z + 0.95)
@@ -165,11 +166,11 @@ static func _house(c: PoiCanvas, _spec: Dictionary, x: float, z: float) -> void:
 		D.box(c, "ember", x - 0.5, 0.0, z + 0.4, x + 0.5, 0.125, z + 0.8)
 		c.flame(Vector3(x, 0.2, z + 0.6), 0.7)
 		D.glow(c, Vector3(x, 0.9, z + 1.4), "ember", 1.6, 8.0)
-		c.hook("steam", Vector3(x, 5.0, z))
+		c.hook("steam", Vector3(x, 5.0 + up, z))
 	else:
 		D.box(c, "ash", x - 0.5, 0.0, z + 0.4, x + 0.5, 0.125, z + 0.8)
 	D.put(c, "logpile", x - 0.6, z + hd + 1.1, 0, {"len": 2.2, "rows": 3})
-	c.add_struct(c.vi(x - hw), c.vk(z - hd), c.vi(x + hw), c.vk(z + hd), c.gy, c.vy(5.5))
+	c.add_struct(c.vi(x - hw), c.vk(z - hd), c.vi(x + hw), c.vk(z + hd), c.gy, c.vy(5.5 + up))
 	c.take(x, z, hw + 0.4, hd + 0.4)
 	D.person(c, "salter", x - hw - 0.9, z + 0.8, PI * 0.5)
 

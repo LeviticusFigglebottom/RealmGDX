@@ -299,6 +299,10 @@ static func scenes(d: Dictionary, sites: Array, roads: Dictionary, world: Dictio
 		chosen = out
 	# No stretch longer than max_gap_m with nothing to see.
 	_fill_gaps(d, chosen, cands, sites, roads, used, seed, block, season, night, hour)
+	# Cloud WE: what the weather sends in is not at the roadside; those who have a fire or a flock stay by it.
+	var gone: Array = (dd.get("goes_in", {}) as Dictionary).get(String(world.get("sky_asks", "")), [])
+	if not gone.is_empty():
+		chosen = chosen.filter(func(sc: Dictionary) -> bool: return not (String(sc["kind"]) in gone))
 	_cap(d, chosen)
 	_cap_people(d, chosen)
 	chosen.sort_custom(func(u: Dictionary, v: Dictionary) -> bool: return String(u["id"]) < String(v["id"]))

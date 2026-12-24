@@ -161,6 +161,7 @@ func world_facts(lv: Node) -> Dictionary:
 		_facts = _read_facts(lv, d, day)
 	var f := _facts.duplicate()
 	f["hour"] = hour
+	f["sky_asks"] = String(WeatherActs.shelter(_session(lv)))      # cloud WE: "", "wet" or "hard"
 	f["knob"] = WaysideModel.clamp_knob(d, knob_of(lv, String(WaysideModel.dens(d).get("knob_key", "travel.wayside_life")), 1.0))
 	if lv.has_meta(&"wayside_facts"):         # a test or the dev overlay pins facts (war, fair, season)
 		f.merge(lv.get_meta(&"wayside_facts") as Dictionary, true)
@@ -229,8 +230,8 @@ func scenes_now(lv: Node) -> Array:
 	var d := WaysideModel.doc()
 	var f := world_facts(lv)
 	var block := int(floor(float(f["hour"]) / maxf(1.0, float(WaysideModel.dens(d).get("block_h", 2)))))
-	var key := "%d|%d|%s|%.2f|%s|%.2f|%d|%d|%s" % [int(f["day"]), block, String(f["season"]), float(f["war"]), str(f["fair"]), float(f["knob"]),
-		(f["deaths"] as Array).size(), (f["condemned"] as Array).size(), str(lv.get_meta(&"wayside_facts", {}))]
+	var key := "%d|%d|%s|%.2f|%s|%.2f|%d|%d|%s|%s" % [int(f["day"]), block, String(f["season"]), float(f["war"]), str(f["fair"]), float(f["knob"]),
+		(f["deaths"] as Array).size(), (f["condemned"] as Array).size(), str(lv.get_meta(&"wayside_facts", {})), String(f["sky_asks"])]
 	if key != _res_key:
 		_res_key = key
 		_res = WaysideModel.scenes(d, _sites, _roads, f)

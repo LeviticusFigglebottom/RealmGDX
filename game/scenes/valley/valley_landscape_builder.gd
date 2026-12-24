@@ -54,7 +54,7 @@ var max_height: float = 0.0
 
 ## The voxel ground: every ground query answers from it once prepare() has run.
 var voxel_field: _VoxelFieldT
-var land_rev := _VoxelFieldT.SLOPES_REV      # the ground number its cells are made by (ValleySession.home_land_rev)
+var land_rev := _VoxelFieldT.NEWEST_REV      # the ground number its cells are made by (ValleySession.home_land_rev)
 var site_plan: _SitePlanT = null
 var burnt: Array = []                          # site ids to stand burnt out; set before prepare()
 var craft_job: _CraftJobT = null       # prefabs growing on worker threads since prepare() (VoxelOverworld takes them)
@@ -112,7 +112,7 @@ func _notification(what: int) -> void:
 ## Prepares deterministic splines, spatial buckets, height/normal grids, landmarks, and combat anchors.
 ## `grow_craft`: start growing the site plan's voxel prefabs on worker threads now, alongside the terrain (the
 ## overworld collects them); pass it when a VoxelOverworld will be built from this landscape.
-func prepare(p_seed: int = 1, p_biome: StringName = &"temperate_meadow", grow_craft := false, p_land_rev := _VoxelFieldT.SLOPES_REV) -> void:
+func prepare(p_seed: int = 1, p_biome: StringName = &"temperate_meadow", grow_craft := false, p_land_rev := _VoxelFieldT.NEWEST_REV) -> void:
 	land_rev = p_land_rev
 	seed_val = p_seed
 	biome_id = p_biome

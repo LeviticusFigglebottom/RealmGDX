@@ -267,7 +267,9 @@ func _plants() -> void:
 	_ok("DA9", not enclosed(m3, Vector3(0.0, 0.0, 15.0), true), "planted: the open grass is no room")
 	var fine := over(m3) == ""
 	m3["faces"] = PackedVector3Array()
-	(m3["faces"] as PackedVector3Array).resize(3)
+	var few := PackedVector3Array()
+	few.resize(3)
+	m3["faces"] = few
 	var many := PackedVector3Array()
 	many.resize((WALLS + 1) * 3)
 	m3["faces"] = many

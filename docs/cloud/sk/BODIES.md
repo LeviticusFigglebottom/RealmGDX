@@ -21,7 +21,7 @@ another about (a door in its frame, a chair, a birdcage, a boat, a stone dog, a 
 the ground lies level in the turf, in patches that fray out. (4) Water, steam and mirages are sheets and puffs. (5) Both mirages are seen from 80 m and are gone near by. (7) The isles float. (8) A spire has one quiet colour.
 (3) Dusk: the lamps are in the game's hands (`c.light`), the studio shows them at `hour=dusk`.
 
-**Proof.** The contract `test_place_bodies.gd -- lane=sk` 84/84; the hero's own body `test_place_bodies_walk.gd -- lane=sk` 59/59 (he climbs the isle to the chest, on falling ground too); `tests/sk/test_sk_bodies.gd`
+**Proof.** The contract `test_place_bodies.gd -- lane=sk` 94/94 (with Y's twenty seeds); the hero's own body `test_place_bodies_walk.gd -- lane=sk` 59/59 (he climbs the isle to the chest, on falling ground too); `tests/sk/test_sk_bodies.gd`
 9/9 with planted faults.
 **Not proved:** any look on a GPU; what the new water, mirage and steam shaders cost there.
 

@@ -184,6 +184,7 @@ var skill_mods: Dictionary = {}
 ## {} = none): "sprint_mult" (top sprint speed), "wind_mult" (stamina regen), "swim_mult" (stroke), "land_mult" (how
 ## much a hard landing checks the stride).
 var athletic_mods: Dictionary = {}
+var heat_wind := 1.0           # cloud WE: the share of his wind he gets back in the heat (ValleyOpenSky sets it)
 var ground_pace := 1.0         # cloud WE: the share of the pace the ground leaves on foot (mud, lying snow; ValleyWeRoads sets it)
 var _block_t := 99.0          # seconds since the guard went up (parry window)
 var _guard_broken_row := 0      # his guard beaten down so often without his having answered a blow or landed one
@@ -530,7 +531,7 @@ func dodge(dir: Vector3) -> bool:
 ## One simulation step (public so hosts and tests can step deterministically).
 func tick(dt: float) -> void:
 	_clock += dt
-	vitals.tick(dt, float(CombatRules.stance_mods(stance).stamina_regen) * float(athletic_mods.get("wind_mult", 1.0)) * float(skill_mods.get("stamina_regen_mult", 1.0)))  # cloud SK; X: Maren's bond
+	vitals.tick(dt, float(CombatRules.stance_mods(stance).stamina_regen) * float(athletic_mods.get("wind_mult", 1.0)) * float(skill_mods.get("stamina_regen_mult", 1.0)) * heat_wind)  # cloud SK; X: Maren's bond; WE: heat
 	_stance_switch = maxf(0.0, _stance_switch - dt)
 	_riposte = maxf(0.0, _riposte - dt)
 	if fsm.state == ActionFSM.State.BLOCK:
@@ -686,12 +687,15 @@ func _move(dt: float) -> void:
 	var before := global_position
 	var was_floor := on_floor
 	var vy_before := velocity.y
+	# The river's pull is not his own movement: added for the step only, as a knock is (cloud WE, docs/cloud/we/water.md).
+	var drift := swim_info.get("drift", Vector3.ZERO) as Vector3 if not leaping() else Vector3.ZERO
+	velocity += drift
 	move_and_slide()
 	if not is_swimming:
 		_fall_guard(before)
 	# Undo the knock we added so it doesn't accumulate into the smoothed velocity.
-	velocity.x -= knock.x
-	velocity.z -= knock.z
+	velocity.x -= knock.x + drift.x
+	velocity.z -= knock.z + drift.z
 	if is_swimming:
 		# Water exit assist: step cleanly onto a low bank when swimming into shore.
 		if is_on_wall() and bool(swim_info.get("near_surface", false)):
@@ -816,6 +820,11 @@ func _leap(dir: Vector3, asked: bool, water_y: float, dt: float) -> bool:
 		var gone := (_leap_from - global_position).dot(_leap_dir)
 		velocity = _leap_dir * (-LEAP_SPEED if gone < _leap_back - 0.02 else 0.0) + Vector3.UP * (JUMP_V if gone > _leap_back - 0.05 else 0.0)
 		return true
+	if up < S:                               # he is over the edge: with floor under him the jump is done (it bore him on, over a dyke and off its far side)
+		var under := KinematicCollision3D.new()
+		if test_move(global_transform, Vector3.DOWN * (3.0 * S), under) and under.get_normal().y > cos(deg_to_rad(SLOPE_MAX_ANGLE_DEG)):
+			_leap_left = 0.0
+			return false
 	velocity.y = minf(JUMP_V, sqrt(2.0 * GRAVITY * up)) if up > 0.0 else maxf(velocity.y, -MAX_FALL) - GRAVITY * dt
 	velocity.x = _leap_dir.x * LEAP_SPEED
 	velocity.z = _leap_dir.z * LEAP_SPEED
@@ -1101,7 +1110,27 @@ func _animate(dt: float) -> void:
 	var pose := anim.evaluate(dt)
 	if carrier != null and is_instance_valid(carrier):
 		carrier.call(&"rider_pose", pose)      # lane prod-mount: seated astride
+	_ill_pose(pose, dt)
 	_pose(pose)
+
+
+## Cloud WE: how sick he looks to others (0 hale .. 1; ValleySickness sets it from the shown stage of what he has): stooped,
+## pale, coughing into his fist. Looks only: in a fight, in the water, in the saddle or lying down it is not laid over.
+var illness := 0.0
+var ill_upright := false      # seen through his own eyes: pale, but the head is held still
+var _ill_t := 0.0
+var _ill_k := 0.0
+
+
+func _ill_pose(pose: Dictionary, dt: float) -> void:
+	rig.set_pallor(ResidentPoses.ILL_PALLOR * illness)
+	if illness <= 0.0 and _ill_k <= 0.0:
+		return
+	var at_ease := not ill_upright and fsm.state == ActionFSM.State.IDLE and carrier == null and is_on_floor() and anim.ready_w < 0.1 and not sprint
+	_ill_t += dt
+	_ill_k = move_toward(_ill_k, illness if at_ease else 0.0, dt * 2.0)
+	if _ill_k > 0.0:
+		ResidentPoses.ill(pose, _ill_t, weapon == null or anim.ready_w < 0.1 and anim.weapon_stance == &"fists", _ill_k)
 
 
 ## The room before the body for a blow's drawn step (VoxelRig.step_room): the capsule does not move with the lunge,

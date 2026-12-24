@@ -6,13 +6,14 @@ extends RefCounted
 ##           stair:   a tall thin fall that strikes a shelf half way and comes down from it wider and to one side
 ##   card    ritual: wet footmarks from the pool's edge; rest: the seat swept of its leaves; ledge: mussel shells and one pale gleam,
 ##           bare wet stone when it has been taken (`looted`)
-##   parts   the sheets and their running foam, the pool, the churn at the foot
+##   parts   the sheets and the foam that runs down them, the pool, the churn at the foot
 
 const Kit := preload("res://world/pois/bodies/y/water_kit.gd")
 const S := PoiCanvas.S
 const WATER := 0.5                       # the pool over the floor
 const FACE := -2.3                       # the rock's face where the water falls (z)
 const LEDGE := 0.625
+const FALLS := 14                        # the foam on the sheets is the same again after so many voxels
 
 
 static func plan(spec: Dictionary) -> Dictionary:
@@ -51,6 +52,8 @@ static func rock(spec: Dictionary, p: Dictionary, x: float, z: float) -> float:
 	var front := FACE + clampf((ax - 2.9) * 2.0, 0.0, 4.4 * lop)
 	if p["form"] == "twin" and ax < 0.6:
 		front += 1.0
+	if z > FACE and Kit.off_lanes(Vector2(x, z), [[PoiBody.spot_of("waterfall_grotto"), Vector2(float(p["cave"]["x"]), FACE - 0.4)]]) < 0.6:
+		return Kit.NONE                                                                  # one wades straight in to the hollow
 	if b.y > front - 0.1 or ax > 7.2 or b.y < -6.8 or absf(x) + absf(z) > 13.2 + b.z:
 		return Kit.NONE
 	var h := tall * (0.86 + 0.34 * b.z)
@@ -83,6 +86,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var sd := int(spec["seed"])
 	var out := Vector2(side * 4.4, 6.9)                                                   # where the water leaves
 	var at := {}
+	var spot := PoiBody.spot_of("waterfall_grotto")
+	var ways: Array = [[spot, Vector2(spot.x, 7.4)], [spot, Vector2(0.0, 0.0)], [spot, Vector2(float(p["cave"]["x"]), FACE - 0.4)], [spot, Vector2(-side * 2.41, 3.76)]]
 	Kit.heap(c, spec, PoiBody.half_of("waterfall_grotto"),
 		func(x: float, z: float) -> float:
 			var h := rock(spec, p, x, z)
@@ -96,6 +101,9 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 				at["r"] = "bed" if Kit.noise(sd + 16, x, z, 0.6) < 0.62 else "stone2"
 				return maxf(WATER - 0.125 * (1.0 + floorf(-e / 0.2)), 0.0)
 			var t := WATER + 0.125 - 0.125 * floorf(maxf(e - 0.5, 0.0) / 0.32 + 0.8 * Kit.noise(sd + 18, x, z, 0.8))
+			var way := z > 0.0 and Kit.off_lanes(Vector2(x, z), ways) < 0.95                                             # where feet go, one voxel a step
+			if way:
+				t = WATER + 0.125 - 0.125 * floorf(maxf(e - 0.4, 0.0) / 0.25)
 			# The outflow: a film of water running down over stones to the edge of the place.
 			var from := Vector2(side * 2.2, 1.9)
 			var on := Geometry2D.get_closest_point_to_segment(Vector2(x, z), from, out)
@@ -108,6 +116,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 				at["r"] = "stone"
 				return maxf(t, 0.125) if z < 6.8 else Kit.NONE
 			at["r"] = "bed" if e < 0.35 else ("moss" if Kit.noise(sd + 22, x, z, 0.8) < 0.45 else "ground")
+			if t < 0.13 and not way and Kit.noise(sd + 24, x, z, 0.5) < 0.6:                  # its rim frays out into the land
+				return Kit.NONE
 			return t if t > 0.06 else Kit.NONE,
 		func(_i: int, _k: int, _y: int) -> String: return at["r"], "stone")
 	_hollow(c, spec, p)
@@ -120,6 +130,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		var z := 0.4 + 1.3 * c.h(q, 5) - 0.4
 		if absf(x) < 1.35:
 			x = 1.7 * (1.0 if q % 2 == 0 else -1.0)
+		if Kit.off_lanes(Vector2(x, z), ways) < 1.05:
+			x = 2.6 * -signf(float(p["cave"]["x"]) + 0.01 * side)
 		Kit.disc(c, c.shade("stone", q, 4), c.vi(x), c.vk(z), 2.4 + 1.6 * c.h(q, 7), c.gy - 2, c.vy(WATER) + q % 2)
 		if q == 1:
 			c.hook("beast:dipper", Vector3(x, Kit.foot(c, spec, x, z), z), -signf(x) * 1.0)
@@ -128,8 +140,15 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		Kit.wet_feet(c, Vector2(0.0, 2.6), Vector2(-side * 0.6, 6.4))
 	Kit.seat(c, spec, Vector2(-side * 2.9, 4.4), Vector2(0.0, 0.6), PoiBody.did(spec, "rest"))
 	_green(c, spec, p)
+	for f: Dictionary in p["falls"]:                                                       # in frost the curtain has frozen at both edges
+		var froze := _frozen(spec, f)
+		for q in int(froze * PoiCanvas.INV):
+			for s: float in [-1.0, 1.0]:
+				var i := c.vi(float(f["x"]) + s * (float(f["w"]) - float(q) * S))
+				var k := c.vk(float(f["z"]) + 0.3)
+				c.fill("blue", i, c.vy(float(f["foot"])) + int(c.h(i, 81) * 5.0 * float(q)), k, i, c.vy(float(f["top"])) - 1, k + int(c.h(i, 83) * 2.0))
+	Kit.tread(c, "waterfall_grotto")
 	PoiBody.steps(c, spec, Vector2(0.0, 5.9), Vector2(0.0, 7.4), 1.4)
-	Kit.snow(c, func(x: float, z: float) -> bool: return off(spec, x, z) > 1.0 and Kit.noise(sd + 30, x, z, 0.9) > 0.3)
 
 
 ## The hollow behind the water: an arched room in the rock, its walls wet, moss on what is flat.
@@ -137,7 +156,7 @@ static func _hollow(c: PoiCanvas, spec: Dictionary, p: Dictionary) -> void:
 	var cave: Dictionary = p["cave"]
 	var x0: float = cave["x"]
 	var w: float = cave["w"]
-	for k in range(c.vk(FACE - 2.0), c.vk(FACE + 0.6)):
+	for k in range(c.vk(FACE - 2.0), c.vk(FACE + 0.95)):
 		var z := float(k - c.cz) * S
 		var deep := clampf((FACE - z) / 2.0, 0.0, 1.0)
 		for i in range(c.vi(x0 - w), c.vi(x0 + w) + 1):
@@ -234,6 +253,11 @@ static func _green(c: PoiCanvas, spec: Dictionary, p: Dictionary) -> void:
 
 # ------------------------------------------------------------------ the water
 
+## How much of a fall's half width is ice at its edge now: the middle runs on, wide enough for a man (0 for a thin one).
+static func _frozen(spec: Dictionary, f: Dictionary) -> float:
+	return 0.45 if PoiSky.ice(spec) and float(f["w"]) >= 1.0 else 0.0
+
+
 static func parts(spec: Dictionary) -> Array:
 	var p := plan(spec)
 	var out: Array = [{"id": "pool", "at": Vector3(0.0, WATER - 0.14, 0.0), "axis": Vector3.UP, "half": Vector3(5.0, 0.4, 4.2), "motion": "bob", "rate": 1.7, "amp": 0.015}]
@@ -241,8 +265,8 @@ static func parts(spec: Dictionary) -> Array:
 		var f: Dictionary = p["falls"][n]
 		var high := float(f["top"]) - float(f["foot"])
 		var at := Vector3(float(f["x"]), float(f["foot"]), float(f["z"]))
-		out.append({"id": "sheet%d" % n, "at": at, "axis": Vector3.UP, "half": Vector2(float(f["w"]) + 0.3, 1.2), "height": high + 0.4, "footing": 0.4, "motion": "bob", "rate": 6.0, "amp": 0.02})
-		out.append({"id": "foam%d" % n, "at": at, "axis": Vector3.UP, "half": Vector2(float(f["w"]) + 0.3, 1.2), "height": high + 0.4, "footing": 0.4, "motion": "bob", "rate": 11.0, "amp": 0.11})
+		out.append({"id": "sheet%d" % n, "at": at, "axis": Vector3.UP, "half": Vector2(float(f["w"]) + 0.3, 1.2), "height": high + 0.4, "footing": 0.4, "motion": "still"})
+		out.append({"id": "foam%d" % n, "at": at, "axis": Vector3.DOWN, "half": Vector2(float(f["w"]) + 0.3, 1.2), "height": high + 0.4, "footing": 0.4, "motion": "flow", "rate": 3.6, "travel": FALLS * S})
 		out.append({"id": "churn%d" % n, "at": at + Vector3(0, 0.0, 0.55), "axis": Vector3.UP, "half": Vector2(float(f["w"]) + 0.8, 1.1), "height": 1.4, "footing": 0.4, "motion": "bob", "rate": 7.0 + float(n), "amp": 0.06})
 	return out
 
@@ -271,11 +295,11 @@ static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
 						c.fill("snow" if r2 < 1.5 else "blue", i, c.gy, k, i, c.gy, k)
 		return
 	var f2: Dictionary = p["falls"][int(id.right(1))]
-	var w := c.vn(float(f2["w"]))
+	var w := c.vn(float(f2["w"]) - _frozen(spec, f2))
 	var hv := c.vn(float(f2["top"]) - float(f2["foot"]))
 	if id.begins_with("churn"):
 		for q in 46:
-			var i := c.cx + int((c.h(q, 1) * 2.0 - 1.0) * float(w + 1))
+			var i := c.cx + int((c.h(q, 1) * 2.0 - 1.0) * float(w - 1))
 			var k := c.cz + int((c.h(q, 3) - 0.5) * 9.0)
 			var up := int(pow(c.h(q, 5), 3.0) * 4.0)
 			c.fill("snow" if q % 4 > 0 else "blue", i, c.gy - 1 + up, k, i + q % 2, c.gy + (1 if q % 3 == 0 else 0) + up, k)
@@ -290,9 +314,10 @@ static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
 			if absi(i) > w - int(1.5 * (1.0 - t)):
 				continue
 			var u := VoxelVolume.hash3(i, (y + ph) / 7, int(spec["seed"]) + 3)
-			if foam:
-				if u > 0.72 or (y < 3 and u > 0.4):
-					c.fill_id(c.shade("snow", i, y / 7), c.cx + i, c.gy + y, c.cz + z + 1, c.cx + i, c.gy + y, c.cz + z + 1)
+			if foam:                                                                            # it runs down FALLS voxels and is where it was
+				var at_y := posmod(y + ph, FALLS)
+				if y > FALLS - 3 and at_y < 3 + int(8.0 * VoxelVolume.hash3(i, 5, int(spec["seed"]))) and VoxelVolume.hash3(i, 9, int(spec["seed"])) < 0.62:
+					c.fill_id(c.shade("snow", i, 1), c.cx + i, c.gy + y, c.cz + z + 1, c.cx + i, c.gy + y, c.cz + z + 1)
 			elif not gap or t < 0.12:
 				c.fill_id(c.shade("blue" if u < 0.78 else "water", i, (y + ph) / 7), c.cx + i, c.gy + y, c.cz + z, c.cx + i, c.gy + y, c.cz + z)
 	if not foam:                                                                                # over the lip

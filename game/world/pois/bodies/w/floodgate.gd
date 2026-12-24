@@ -14,7 +14,7 @@ const FRAME := 4.0          # the usual height of its beam; the seed makes it 3.
 
 static func _plan(spec: Dictionary) -> Dictionary:
 	var wy := D.water(spec)
-	var span := D.measure(spec, "span_half", 4.5, 2.5, 7.5)
+	var span := D.measure(spec, "span_half", 3.375 + 0.75 * floorf(D.of_seed(spec, 26) * 3.999), 2.5, 7.5)
 	var n := maxi(int(roundf(span * 2.0 / (2.25 if (int(spec["seed"]) / 3) % 2 == 0 else 3.0))), 2)
 	return {"span": span, "n": n, "w": span * 2.0 / float(n), "own": is_nan(wy),
 		"drop": 0.25 if is_nan(wy) else D.measure(spec, "drop_m", 1.0 - wy, 0.5, 4.0)}
@@ -153,6 +153,8 @@ static func parts(spec: Dictionary) -> Array:
 	var h := DECK + float(pl["drop"]) + 1.0
 	for q in int(pl["n"]):
 		var up := 0.75 if D.did(spec, "toll") and q == 0 else 0.0
+		var sky := PoiSky.sky(spec)                             # high water: all drawn up; low, or frozen in: all down (cloud WE)
+		up = 0.0 if bool(sky["frost"]) or bool(sky["dry"]) else (0.75 if int(sky["flood"]) >= 1 else up)
 		out.append({"id": "gate%d" % q, "at": Vector3(-float(pl["span"]) + (float(q) + 0.5) * w, up - float(pl["drop"]), 0.0), "axis": Vector3.UP,
 			"half": Vector3(w * 0.5, h, 0.5), "motion": "still", "solid": true})
 	return out

@@ -20,6 +20,11 @@ var absent: Dictionary = {}
 ## Residents asked to stand elsewhere for some hours (store key -> {zone, activity}): the hustings and its crowd on an election
 ## day (TownElection sets it, and clears it when the town has other cares). Those away with the levy stay away.
 var posted: Dictionary = {}
+## Cloud WE: who is sick today (key -> the day they are well again). Held by reference from ValleySickness, like `absent`:
+## the town_acts rules of the reason "sick" send them home for the worse part of the day; nobody else ever sees them.
+var sick: Dictionary = {}
+const SICK := "sick"
+const SICK_IN := "sick_in"         # and in foul weather
 ## B5: people of the active theme who are not here now (their row's `when`, ThemeLife): key -> true, kept by ThemeSites.
 var hidden: Dictionary = {}
 ## The town's TownPressure reason tokens (PersonStore.town_reasons, worst first). `town_acts` in the residents data
@@ -202,6 +207,8 @@ func at_person(person: Dictionary, minute: int, market_day: bool = false) -> Dic
 		var first := reasons.filter(func(r: Variant) -> bool: return String(r) in BEFORE_SKY)
 		# In hard weather nothing else calls people out of doors (a time of plenty filled the square in a storm).
 		reasons = first + sky + ([] if "weather_hard" in sky else reasons.filter(func(r: Variant) -> bool: return not String(r) in BEFORE_SKY))
+	if sick.has(String(person.get("key", ""))):
+		reasons = reasons.filter(func(r: Variant) -> bool: return String(r) in BEFORE_SKY) + ([SICK] if sky.is_empty() else [SICK_IN] + sky)
 	if reasons.is_empty():
 		return res
 	return _town_act(person, res, reasons, posmod(minute - int(person.get("shift_min", 0)), 1440))

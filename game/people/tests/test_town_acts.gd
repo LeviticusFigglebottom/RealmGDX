@@ -29,17 +29,19 @@ const STEP_MIN := 10
 const ROWS := {
 	"siege": {"besieged": true},
 	"famine": {"famine": true},
+	"plague": {"plague": true},
 	"fire": {"fire": true},
 	"ruins": {"ruined": 2},
 	"hunger": {"food_security": 0.3},
 	"plenty": {"prosperity": 0.9},
 }
-const ORDER := ["siege", "famine", "fire", "ruins", "hunger", "plenty"]
-const TOKENS := ["siege", "famine", "fire", "ruins", "war", "hunger", "unrest", "want", "plenty"]
+const ORDER := ["siege", "famine", "plague", "fire", "ruins", "hunger", "plenty"]
+const TOKENS := ["siege", "famine", "plague", "fire", "ruins", "war", "hunger", "unrest", "want", "plenty"]
 ## Reason tokens the valley adds to TownPressure's (not loosened: each is a real token with its own source).
 ## ValleySiegeLook.SHUT_TOKEN: lane N item 26, while a siege shuts the market (the keepers stay in).
 ## weather_wet, weather_hard: cloud WE, the sky's own tokens (ResidentScheduleTable.sky_turned, set by WeWeatherLife).
-const VALLEY_TOKENS := [ValleySiegeLook.SHUT_TOKEN, "weather_wet", "weather_hard"]
+## sick, sick_in: cloud WE, one person's own (ResidentScheduleTable.sick, lent by ValleySickness).
+const VALLEY_TOKENS := [ValleySiegeLook.SHUT_TOKEN, "weather_wet", "weather_hard", ResidentScheduleTable.SICK, ResidentScheduleTable.SICK_IN]
 
 var u: Object
 
@@ -126,6 +128,11 @@ static func _judge_store(reason: String, calm: Dictionary, run: Dictionary) -> A
 				bad.append("home +%.1f pts < 8" % d_home)
 			if d_flagon > -8.0:
 				bad.append("Flagon %.1f pts > -8" % d_flagon)
+		"plague":
+			if d_home < 5.0:
+				bad.append("home +%.1f pts < 5" % d_home)
+			if d_flagon > -5.0:
+				bad.append("Flagon %.1f pts > -5" % d_flagon)
 		"fire":
 			if d_home < 6.0:
 				bad.append("away (at the fire) +%.1f pts < 6" % d_home)
@@ -221,6 +228,11 @@ static func _judge_table(reason: String, calm: Dictionary, run: Dictionary) -> A
 		"siege":
 			if _min(run, "zone", "market") * 10 > _min(calm, "zone", "market") * 6:
 				bad.append("market %d of %d min: not thinned below 60%%" % [_min(run, "zone", "market"), _min(calm, "zone", "market")])
+			if _min(run, "act", "at_home") < _min(calm, "act", "at_home") + 600:
+				bad.append("at home +%d min < 600" % (_min(run, "act", "at_home") - _min(calm, "act", "at_home")))
+		"plague":
+			if _min(run, "act", "stall_front") > _min(calm, "act", "stall_front") - 300 or _min(run, "act", "stall_front") < 600:
+				bad.append("stall_front %d min of %d" % [_min(run, "act", "stall_front"), _min(calm, "act", "stall_front")])
 			if _min(run, "act", "at_home") < _min(calm, "act", "at_home") + 600:
 				bad.append("at home +%d min < 600" % (_min(run, "act", "at_home") - _min(calm, "act", "at_home")))
 		"fire":
