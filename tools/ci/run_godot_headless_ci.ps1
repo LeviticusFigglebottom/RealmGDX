@@ -141,6 +141,7 @@ $godotSuites = @(
     @{ Name = "test_valley_load_stress"; Script = "res://tests/world/test_valley_load_stress.gd" },
     # ci3: a building read back from the craft volume cache and the finished-prefab cache equals the one grown fresh
     # (per key: collision, metadata, merged surfaces), with planted faults (about 15 s).
+    @{ Name = "test_craft_sources"; Script = "res://world/region/tests/test_craft_sources.gd" },
     @{ Name = "test_craft_cache_roundtrip"; Script = "res://tests/world/test_craft_cache_roundtrip.gd" },
     # The walked town's named houses, furnished for who lives there: people, pieces, a walk to each, the same outside (about 40 s); then the player's body through all four doors.
     @{ Name = "test_homes_inside"; Script = "res://world/grammar/tests/test_homes_inside.gd" },

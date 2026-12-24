@@ -15,6 +15,7 @@ const STEP_M := 3.0
 
 var fails := 0
 var gallop_only := false               # only=gallop: U2 by itself, to measure
+var pages := 0                          # pages=: page fields at once (RegionPager.pages_at_once), to compare
 var lead := -1.0                       # lead=: another order of loading (RegionPager.lead_s), to compare
 
 
@@ -101,6 +102,8 @@ func _run() -> void:
 			gallop_only = true
 		elif a.begins_with("lead="):
 			lead = float(a.get_slice("=", 1))
+		elif a.begins_with("pages="):
+			pages = int(a.get_slice("=", 1))
 		elif a.begins_with("ridden="):
 			ridden = int(a.get_slice("=", 1))
 	for sd: int in seeds:
@@ -123,6 +126,8 @@ func _country(sd: int, first: bool, ridden: int) -> void:
 	var one := func() -> Array[Vector3]: return [at[0]]
 	rg.focus_fn = one
 	rg.bodies_fn = one
+	if pages > 0:
+		rg.pages_at_once = pages
 	if lead >= 0.0:
 		rg.lead_s = lead
 	rg.site_jobs = 0
@@ -250,7 +255,7 @@ func _gallop(rg: RegionPager, at: Array, sd: int, ridden: int, slow: float) -> v
 					owed.remove_at(i)
 	rg.slow_x = 1.0
 	whole.sort()
-	print("     seed %d, lead %.0f s, jobs %.0f times as long: %.0f m at %.1f m/s; ground came late %d times, the longest wait %.1f s %s; %d sites turned whole, %d of them nearer than %.0f m, the nearest %s" % [sd, rg.lead_s, slow, rode, GALLOP, waits, longest / 1.0e6,
+	print("     seed %d, lead %.0f s, %d pages at once, jobs %.0f times as long: %.0f m at %.1f m/s; ground came late %d times, the longest wait %.1f s %s; %d sites turned whole, %d of them nearer than %.0f m, the nearest %s" % [sd, rg.lead_s, rg.pages_at_once, slow, rode, GALLOP, waits, longest / 1.0e6,
 		longest_at, whole.size(), Array(whole).filter(func(m: float) -> bool: return m < RegionPager.HOUSES_WHOLE_M).size(), RegionPager.HOUSES_WHOLE_M, "%.0f m" % whole[0] if not whole.is_empty() else "none"])
 	_ok(rode > 300.0 and met == 0, "U2 seed %d, x%.0f: she met a wall that is not there %d times %s" % [sd, slow, met, where])
 	_ok(longest < 60000000, "U2 seed %d, x%.0f: the ground came every time" % [sd, slow])

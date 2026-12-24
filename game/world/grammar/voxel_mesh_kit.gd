@@ -384,3 +384,23 @@ class Batch:
 			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a2)
 			mesh.surface_set_material(mesh.get_surface_count() - 1, glow_mat)
 		return mesh
+
+
+## A batch as surfaces: [arrays, material, glow] each. Kept here, not in the pager: a house's coarse mesh is made with it, and what
+## makes a house is in the key of the player's cache (craft_sources.gd).
+static func batch_surfaces(bt: Batch, mat: Material, glow_mat: Material) -> Array:
+	var out: Array = []
+	for g in 2:
+		var v: PackedVector3Array = bt.gv if g == 1 else bt.v
+		if v.is_empty():
+			continue
+		var a: Array = []
+		a.resize(Mesh.ARRAY_MAX)
+		a[Mesh.ARRAY_VERTEX] = v
+		a[Mesh.ARRAY_NORMAL] = bt.gn if g == 1 else bt.n
+		a[Mesh.ARRAY_COLOR] = bt.gc if g == 1 else bt.c
+		a[Mesh.ARRAY_TEX_UV] = bt.guv if g == 1 else bt.uv
+		a[Mesh.ARRAY_TEX_UV2] = bt.guv2 if g == 1 else bt.uv2
+		a[Mesh.ARRAY_INDEX] = bt.gix if g == 1 else bt.ix
+		out.append([a, glow_mat if g == 1 else mat, g == 1])
+	return out

@@ -792,7 +792,7 @@ func coarse_arrays(g: Dictionary, half: VoxelVolume) -> Array:
 	for hf: Array in half.call(&"mesh_surfaces", Vector2i.ZERO, Vector2i(hs.x, hs.z), S * 2.0, off / (S * 2.0), merged_on()):
 		bt.add_arrays(hf[0] as Array, Transform3D.IDENTITY, bool(hf[1]))
 	var out: Array = [null, null]
-	for sf: Array in RegionPager.batch_surfaces(bt, null, null):
+	for sf: Array in Kit.batch_surfaces(bt, null, null):
 		out[1 if bool(sf[2]) else 0] = sf[0]
 	return out
 

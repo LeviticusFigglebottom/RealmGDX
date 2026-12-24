@@ -3,13 +3,14 @@ extends RefCounted
 ## shared palette). ValleyLandscapeBuilder.prepare() starts it before the terrain is built, so the two share the
 ## cores; VoxelOverworld waits for it and merges the prefabs into chunks.
 ## Buildings (the cottage grammar and the M4 builders, 4 to 10 s each) are kept on disk after their grammar has run:
-## `user://cache/craft_<key>.bin` holds the volume and a little JSON, the key being a hash of every script under
-## res://world, the biome, culture and structure data, and the prefab's kind and seed. A hit skips the grammar;
+## `user://cache/craft_<key>.bin` holds the volume and a little JSON, the key being a hash of the scripts that make
+## them (craft_sources.gd), the biome, culture and structure data, and the prefab's kind and seed. A hit skips the grammar;
 ## mesh and collision are still built from the volume. REALM_NO_FIELD_CACHE=1 turns it off.
 
 const Craft := preload("res://world/grammar/voxel_craft.gd")
 const _Shipped := preload("res://core/shipped_cache.gd")
 const _Dwellers := preload("res://world/grammar/home_dwellers.gd")
+const _Sources := preload("res://world/grammar/craft_sources.gd")
 const CACHE_DIR := "user://cache"
 const CACHE_PREFIX := "craft_"
 const CACHE_MAGIC := 0x43524631          # "CRF1"
@@ -531,17 +532,19 @@ static func _pf_decode(v: Variant) -> Variant:
 # ------------------------------------------------------------------ cache
 
 ## "" when the cache cannot be trusted: sources not readable (an export without them) or REALM_NO_FIELD_CACHE set.
-static func _sources_hash() -> String:
+## `changed`: a script's path -> another text for it (tests: what a change to it would do).
+static func _sources_hash(changed := {}) -> String:
 	if OS.get_environment("REALM_NO_FIELD_CACHE") != "":
 		return ""
 	var files: Array[String] = []
-	_collect("res://world", ".gd", files)
-	if files.size() < 20:
+	files = _Sources.paths()
+	if not FileAccess.file_exists(files[0]):
 		# b-load: an exported build keeps its scripts as compiled tokens (.gdc), whose bytes change exactly when the
 		# scripts do; without this the export never used the cache and every load grew every building.
-		_collect("res://world", ".gdc", files)
-	if files.size() < 20:
-		return ""
+		files = _Sources.paths(".gdc")
+	for f1: String in files:
+		if not FileAccess.file_exists(f1):
+			return ""
 	var data := DataRoot.dir()
 	for sub: String in ["biomes", "cultures", "structures"]:
 		_collect(data.path_join(sub), ".json", files)
@@ -571,7 +574,7 @@ static func _sources_hash() -> String:
 			ctx.update(("%s\n" % f.get_file()).to_utf8_buffer())
 			ctx.update(raw)
 			continue
-		var txt := FileAccess.get_file_as_string(f)
+		var txt: String = changed.get(f, "") if changed.has(f) else FileAccess.get_file_as_string(f)
 		if f.ends_with(".gd") and txt.length() < 16:
 			return ""
 		ctx.update(("%s\n" % f.get_file()).to_utf8_buffer())

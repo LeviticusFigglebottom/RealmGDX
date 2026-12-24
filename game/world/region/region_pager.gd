@@ -216,6 +216,7 @@ var _later := PackedFloat32Array()    # what each point of _toward counts for mo
 const LATER_M := 48.0                 # ... at its far end: under him before ahead of him, ahead of him before his sides
 var _pace: Array[Vector2] = []        # m/s of each focus point, smoothed
 var _pace_us := 0
+var pages_at_once := 2                # page fields in work together, with the kernel
 var slow_x := 1.0                     # tests: every job of a block, a house and a site takes so many times as long, a machine short of cores
 var bodies_fn := Callable()           # () -> Array[Vector3]: the players' bodies that nobody holds (ValleyWorld.free_bodies)
 var one_fence := false                # the plant of test_no_unseen_wall: one box over a whole quarter, as it was till 24 December
@@ -930,11 +931,12 @@ func _want_pages(focus: Array[Vector3]) -> void:
 			_drop_tasks.append(WorkerThreadPool.add_task(func() -> void: hold.clear(), false, "region page drop"))
 			_log("page %s field dropped" % p)
 			_note_step("_page_drop", Time.get_ticks_usec() - td)
-	# One page field at a time, the nearest first. A page task hands its cells to the pool and waits for them; a waiting
-	# task holds its thread, so as many waiting pages as the pool has threads would wait for ever (a 4-thread machine
+	# In GDScript one page field at a time, the nearest first. Such a page task hands its cells to the pool and waits for them; a
+	# waiting task holds its thread, so as many waiting pages as the pool has threads would wait for ever (a 4-thread machine
 	# at a corner where four pages meet). It runs at high priority so that it never holds the low-priority slot its
-	# own groups need.
-	if next != null and building == 0:
+	# own groups need. With the kernel a page is one thread's work and waits for nobody (RegionPageField.serial): two at once,
+	# for where pages meet the ground of the second waited until the first was whole.
+	if next != null and building < (pages_at_once if use_native and RegionPageField.kernel_ok() else 1):
 		next.t0 = Time.get_ticks_msec()
 		next.ready = false
 		next.task = _start(WorkerThreadPool.add_task(_page_task.bind(next), true, "region page"))
@@ -3669,21 +3671,7 @@ static func pend_mesh(mi: MeshInstance3D, surfaces: Array, ups: Variant) -> void
 
 ## A Kit.Batch's surfaces as commit() would make them: [[opaque arrays, mat, false], [glow arrays, glow_mat, true]].
 static func batch_surfaces(bt: Kit.Batch, mat: Material, glow_mat: Material) -> Array:
-	var out: Array = []
-	for g in 2:
-		var v: PackedVector3Array = bt.gv if g == 1 else bt.v
-		if v.is_empty():
-			continue
-		var a: Array = []
-		a.resize(Mesh.ARRAY_MAX)
-		a[Mesh.ARRAY_VERTEX] = v
-		a[Mesh.ARRAY_NORMAL] = bt.gn if g == 1 else bt.n
-		a[Mesh.ARRAY_COLOR] = bt.gc if g == 1 else bt.c
-		a[Mesh.ARRAY_TEX_UV] = bt.guv if g == 1 else bt.uv
-		a[Mesh.ARRAY_TEX_UV2] = bt.guv2 if g == 1 else bt.uv2
-		a[Mesh.ARRAY_INDEX] = bt.gix if g == 1 else bt.ix
-		out.append([a, glow_mat if g == 1 else mat, g == 1])
-	return out
+	return Kit.batch_surfaces(bt, mat, glow_mat)
 
 
 func _step_flora_shapes(body: StaticBody3D, list: Array, from: int) -> void:
