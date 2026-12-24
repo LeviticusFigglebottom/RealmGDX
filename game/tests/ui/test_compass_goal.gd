@@ -301,7 +301,7 @@ func _go() -> void:
 	u.check(_look().is_empty() and hour.goal() == "Words of t_nowhere", "CG6: a matter with no place: no mark, the words say it")
 	var resident: ValleyResidents.Agent = null
 	for a: ValleyResidents.Agent in (v.ai_director.residents as ValleyResidents).agents:
-		if a.phase != ValleyResidents.PH_AWAY and a.speaker != "" and Vector2(a.pos.x - v.world.smithy_pos.x, a.pos.z - v.world.smithy_pos.z).length() > 30.0:      # at the forge the quest's banner stands for the forge's sign (CG11)
+		if a.phase != ValleyResidents.PH_AWAY and a.speaker != "":
 			resident = a
 			break
 	ql.accept_quest(0, quest.call("t_giver", "feud", resident.speaker), 0)
@@ -348,6 +348,7 @@ func _go() -> void:
 		and Goal.pin(v, 1).is_empty() and _off_deg(_look(), resident.pos) <= NEAR_DEG, "CG10: each slot its own quest, mark and pin")
 
 	# CG11
+	ql.pin_quest(0, "t_nowhere")      # a quest without a place: a banner within 14 m of the forge would stand for its sign
 	var fog: Dictionary = mk.slot(0)
 	var blank := PackedByteArray()
 	blank.resize(MapKnowledge.FOG_BYTES)

@@ -8,6 +8,9 @@ extends RefCounted
 
 const _FALLBACK := ["unit", "units"]
 
+## Words that may follow a sum: before any other, "3 copper pots" are pots.
+const _AFTER_SUM := "a|above|after|against|all|an|and|are|as|at|back|be|before|below|bounty|but|by|carried|due|each|earned|every|fine|for|from|have|he|here|if|in|into|is|it|left|less|more|net|now|of|off|on|once|or|out|over|owed|per|remain|remains|she|short|so|still|than|that|the|then|there|they|this|to|today|too|toward|towards|under|until|up|was|were|when|with|you|your"
+
 static var _unit: Array = []
 static var _for_theme := "-"
 
@@ -39,6 +42,27 @@ static func money(n: int) -> String:
 	if n == 0:
 		return "no %s" % unit(2)
 	return "%d %s" % [n, unit(n)]
+
+
+static var _say: Array = []
+
+
+## Every sum in `text` in the one name of the money: "96 cp", "96 coin", "200 copper" -> "96 coppers", "1 cp" -> "1 copper".
+## The last hand over a line wherever a player reads one (cards, pages, toasts, notices, the journal, the string table), so
+## that the simulations' own shorthand never stands beside the words. "3 copper pots" is no sum and stays.
+static func say(text: String) -> String:
+	if not (text.contains("cp") or text.contains("co")):
+		return text
+	if _say.is_empty():
+		_say = [RegEx.create_from_string("(?<![\\w#])(\\d[\\d,]*(?:\\.\\d+)?) ?(?:cp|coins|coppers|(?:coin|copper)(?=$|[^\\w ]|  | [^\\w]| (?:%s)\\b))(?![\\w'])" % _AFTER_SUM),
+			RegEx.create_from_string("(?<![\\w%])cp\\b")]
+	var out := ""
+	var at := 0
+	for m: RegExMatch in (_say[0] as RegEx).search_all(text):
+		var n := m.get_string(1)
+		out += text.substr(at, m.get_start() - at) + n + " " + unit(1 if n == "1" else 2)
+		at = m.get_end()
+	return (_say[1] as RegEx).sub(out + text.substr(at), unit(2), true)
 
 
 ## A count with its noun: count(1, "day") "1 day", count(3, "day") "3 days", count(2, "loaf", "loaves") "2 loaves".

@@ -286,5 +286,18 @@
    "price_bp": 12500,
    "stock_bp": 7000
   }
+ },
+ "rare": {
+  "id": "river_glass",
+  "words": "a drop of river-green glass on a chain",
+  "price": 38,
+  "qty": [
+   1,
+   1
+  ],
+  "use": {
+   "keep": "river_glass",
+   "fame": 4
+  }
  }
 }

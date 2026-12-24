@@ -14,6 +14,7 @@ extends RefCounted
 ##   walked_m metres walked outside Belorgard's streets since the journey began; last_m: at the last encounter
 ##   last_min game minute of the last encounter; checks: the director's check counter (its RNG key)
 ##   seq      the next encounter id
+##   evening  the world's own meeting: owed, met, still to be told of (WildEvening); absent in older saves: nothing owed
 ##   bounty_to the id of the last road fight the watch has paid for (bounty_due / bounty_settle)
 ##   live     (the save only) the encounter standing before the player, when one waits or is being fought: pack_live.
 ##            WildEncounters owns it while the valley runs (hold_live: its own Dictionary, read when the save is made)
@@ -51,7 +52,7 @@ static func of(session: Object) -> WildEncounterLog:
 
 
 static func blank() -> Dictionary:
-	return {"log": [], "memory": [], "walked_m": 0.0, "last_m": 0.0, "last_min": -1.0, "checks": 0, "seq": 1, "play_s": 0.0, "recent": {}, "bounty_to": 0}
+	return {"log": [], "memory": [], "walked_m": 0.0, "last_m": 0.0, "last_min": -1.0, "checks": 0, "seq": 1, "play_s": 0.0, "recent": {}, "bounty_to": 0, "evening": {}}
 
 
 func slot(s: int) -> Dictionary:
@@ -62,6 +63,11 @@ func slot(s: int) -> Dictionary:
 
 func has_slot(s: int) -> bool:
 	return _slots.has(s)
+
+
+## A new journey (ValleySession.boot): the slot is owed its world's own meeting. Never called for a load.
+func begin_journey(s: int) -> void:
+	slot(s)["evening"] = WildEvening.begin()
 
 
 ## Records one finished encounter: the log, the memory, the stretch restarts.
@@ -302,6 +308,9 @@ func to_dict(s: int = -1) -> Dictionary:
 	var live: Dictionary = (_loaded[s] as Dictionary).duplicate(true) if _loaded.has(s) else pack_live(_live.get(s, {}))
 	if not live.is_empty():
 		out["live"] = live
+	var own := WildEvening.pack(st)
+	if not own.is_empty():
+		out["evening"] = own
 	return out
 
 
@@ -348,7 +357,7 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 		"last_m": float(dd.get("last_mm", 0)) / 1000.0, "last_min": float(dd.get("last_min", -1)),
 		"checks": int(dd.get("checks", 0)), "seq": maxi(1, int(dd.get("seq", 1))),
 		"bounty_to": int(dd.get("bounty_to", 0)),          # absent in older saves: the watch has paid for nothing yet
-		"play_s": float(dd.get("play_ms", 0)) / 1000.0, "recent": recent,
+		"play_s": float(dd.get("play_ms", 0)) / 1000.0, "recent": recent, "evening": WildEvening.unpack(dd.get("evening")),
 		"last_play_s": float(dd.get("last_play_ms", 0)) / 1000.0}      # absent in older saves: the stretch counts as run
 	var live: Variant = dd.get("live")                   # absent in older saves and when nobody stands: nobody
 	_loaded[si] = (live as Dictionary).duplicate(true) if live is Dictionary else {}
