@@ -1,0 +1,370 @@
+extends SceneTree
+## Lane N, the city's life by keys (docs/cloud/n/CITY_LIFE.md): from New Journey with the wide country, in its far city. The road there
+## is test_wide_journey's; here he is set down inside the gate (code), and from then on E, the card's buttons, F5 and F9 are his.
+##   CE0 THERE    the city is awake and has its day (TownCity gave it)
+##   CE1 HOURS    at five in the morning the baker's is open and he can buy a loaf by keys, while the smith's is shut and no smith stands
+##                there; at three in the afternoon it is the other way round
+##   CE2 GUEST    on market day a villager is spoken to by E and says where he is from; the dusk bell before it named the villages
+##   CE3 DEEDS    in the guildhall, the court, the changer's and the theatre one thing each is done by its row, and costs what it said
+##   CE4 DEARTH   the Chronicle's own famine in the city: a line before the baker's; he stands in it for a loaf, once a day
+##   CE5 QUARTER  a keeper in the fine quarter asks more for the same thing than one in the poor (where the city has both)
+##   CE6 KEPT     F5 and F9 in the city: the same day, the same people in the same places; a week on, it lives again
+## Planted: N_CITY_PLANT=seven_to_six (the plain day): CE1 red.
+##   REALM_REGION=1 godot --headless --path game --script res://scenes/valley/n/tests/test_n_city_e2e.gd [-- preset=old_empire seed=1]
+
+const LJ := preload("res://tests/life/life_journey.gd")
+const TD := preload("res://tests/townlife/town_drive.gd")
+
+var D: RefCounted = null
+var v: LivingValley = null
+var tl: TownLife = null
+var rec := {}
+var sid := ""
+var launcher: Object = null
+var passed := 0
+var failed := 0
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	OS.set_environment("REALM_REGION", "1")
+	_run.call_deferred()
+
+
+func _ok(gate: String, cond: bool, label: String, detail := "") -> void:
+	passed += 1 if cond else 0
+	failed += 0 if cond else 1
+	print("  [%s] %s :: %s%s" % ["PASS" if cond else "FAIL", gate, label, "" if detail == "" else " -- " + detail])
+
+
+func purse() -> int:
+	return v.session.surfaces.coin_of(v.local_slot)
+
+
+func tw() -> SettlementCrowd.Town:
+	var sc := SettlementTalk.crowd_of(v)
+	for t: SettlementCrowd.Town in (sc.towns if sc != null else []):
+		if TownCity.sid_of(t) == sid:
+			return t
+	return null
+
+
+func hour_to(h: float) -> void:
+	for _i in 60:
+		var d := fposmod(h - TownLife.hour_of(v), 24.0)
+		if d < 0.02 or d > 23.9:
+			break
+		ValleyOrientation.pass_minutes(v, mini(60, maxi(1, roundi(d * 60.0))))
+		await D.frames(3)
+	await D.frames(60)
+
+
+## Days go by (code: a night's sleep is test_n_time_e2e's), until `day` of the town and hour `h`.
+func day_to(day: int, h: float) -> void:
+	for _i in 60:
+		if TownLife.today(v) >= day:
+			break
+		ValleyOrientation.pass_minutes(v, 1440)
+		await D.frames(4)
+	await hour_to(h)
+
+
+func biz(kind: String) -> Dictionary:
+	for b: Dictionary in tl.businesses(v):
+		if String(b["sid"]) == sid and String(b["kind"]) == kind:
+			return b
+	return {}
+
+
+## To the house's door, and E.
+func to_door(b: Dictionary) -> void:
+	tl.put_down()
+	await D.frames(3)
+	await D.go_to(b)
+	await D.frames(20)
+	await D.press(&"interact")
+	await D.frames(6)
+
+
+func card_text() -> String:
+	var out := PackedStringArray()
+	for n: Node in v.hud_orchestrator.interaction_card.find_children("*", "", true, false):
+		if (n is Label or n is RichTextLabel) and (n as Control).is_visible_in_tree():
+			out.append(String(n.get(&"text")))
+	return " | ".join(out)
+
+
+## Who works at `b` and is out of doors or within it now.
+func at_work(b: Dictionary) -> int:
+	var n := 0
+	for a: SettlementCrowd.Agent in tw().agents:
+		if CityDay.work_of(a.r, tw().ctx) == String(b["building_id"]):
+			var k := String(a.spots[a.hours[int(TownLife.hour_of(v))]]["kind"])
+			n += int(k in ["work", "inside", "post"])
+	return n
+
+
+func clear_fights() -> void:
+	v.session.game_session.config_overrides["travel.encounter_rate"] = 0.0
+
+
+func _run() -> void:
+	print("test_n_city_e2e: a day in the far city")
+	CityDay.planted = OS.get_environment("N_CITY_PLANT")
+	var args := {}
+	for a in OS.get_cmdline_user_args():
+		args[a.get_slice("=", 0)] = a.get_slice("=", 1)
+	D = TD.new(self, "n_city")
+	var j := await LJ.begin(self, "n_city", String(args.get("preset", "old_empire")), int(args.get("seed", "1")))
+	v = j.get("v")
+	D.v = v
+	launcher = j.get("launcher")
+	if not bool(j.get("ok", false)) or v.world.region == null or not v.world.region.design.plan.has("wide"):
+		_ok("CE0", false, "New Journey lays the wide country", str(j.get("error", "")))
+		await _end()
+		return
+	v.world.arrival_timeout_s = 300.0
+	clear_fights()
+	var orient := ValleyOrientation.of(v)
+	if orient != null:
+		orient.choose("skip")
+	await D.frames(20)
+	tl = ValleyLife.of(v).provider("townlife") as TownLife
+	var part := ""
+	for want: String in ["city", "town"]:
+		for h: Dictionary in v.session.valley_map.hamlets:
+			if part == "" and String(h.get("part", "")) == want:
+				part = want
+				for r: Dictionary in v.world.region.design.settlement_recs:
+					if String(r["hamlet_id"]) == String(h.get("plan_id", "")):
+						rec = r
+	if rec.is_empty():
+		_ok("CE0", false, "the country has a city or a town")
+		await _end()
+		return
+	sid = "s%d" % int(rec["settlement_id"])
+	v.session.surfaces.credit_coin(v.local_slot, 900)
+	v.session.purse.reconcile(v.local_slot)
+	var c: Vector2 = rec["pos"]
+	LJ.stand(v, Vector3(c.x, 0, c.y))
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 300000 and (v.world.is_held(v.player_actor) or tw() == null or not tw().live):
+		await physics_frame
+	LJ.stand(v, Vector3(c.x, 0, c.y))
+	await D.frames(90)
+	print("NOTE %s, %s, wealth %d, districts %s" % [rec["name"], rec["tier"], int(rec.get("wealth", 1)), str(_districts())])
+	_ok("CE0", tw() != null and tw().live and tw().laid.size() == tw().agents.size(), "%s is awake and has its day" % rec["name"], "%d people, %d ms" % [tw().agents.size() if tw() != null else 0, Time.get_ticks_msec() - t0])
+	await _hours()
+	await _guest()
+	await _deeds()
+	_quarter()
+	await _kept()
+	await _dearth()
+	await _end()
+
+
+func _districts() -> Dictionary:
+	var out := {}
+	for b: Dictionary in rec["buildings"]:
+		out[String(b.get("district", ""))] = int(out.get(String(b.get("district", "")), 0)) + 1
+	return out
+
+
+func _end() -> void:
+	print("N_CITY_E2E_SUMMARY: passed=%d failed=%d" % [passed, failed])
+	CityDay.planted = ""
+	if launcher != null and is_instance_valid(launcher):
+		(launcher as Node).queue_free()
+	await process_frame
+	await process_frame
+	quit(0 if failed == 0 else 1)
+
+
+## The next day that is no market, no rest, no feast.
+func plain_day(from: int) -> int:
+	for d in range(from, from + 40):
+		var st := TownCity.state(tl, v, sid, d, [])
+		if not st["market"] and not st["rest"] and not st["feast"]:
+			return d
+	return from
+
+
+func _hours() -> void:
+	var baker := biz("bakery")
+	var smith := biz("smith")
+	if baker.is_empty() or smith.is_empty():
+		_ok("CE1", false, "the city has a baker and a smith", str(TownCity.shops_of(tl, v, sid).values()))
+		return
+	await day_to(plain_day(TownLife.today(v) + 1), 5.0)
+	var b5 := at_work(baker)
+	var s5 := at_work(smith)
+	await to_door(baker)
+	var before := purse()
+	var in_buy: bool = await D.click("buy")
+	var got: bool = await D.click("buy:maslin_loaf")
+	var paid := before - purse()
+	tl.put_down()
+	await to_door(smith)
+	var shut_smith := not (LJ.card_ids(v).has("buy") or LJ.card_ids(v).has("sell"))
+	await hour_to(15.0)
+	var b15 := at_work(baker)
+	var s15 := at_work(smith)
+	await to_door(baker)
+	var shut_baker := not LJ.card_ids(v).has("buy")
+	tl.put_down()
+	_ok("CE1", b5 > 0 and s5 == 0 and in_buy and got and paid > 0 and shut_smith and b15 == 0 and s15 > 0 and shut_baker, "the baker's morning and the smith's afternoon, card and man alike",
+		"at five: %d at the oven, %d at the forge, a loaf for %d; at three: %d and %d; shut doors %s %s" % [b5, s5, paid, b15, s15, shut_smith, shut_baker])
+
+
+func _guest() -> void:
+	var d := TownLife.today(v) + 1
+	while not TownCity.market_held(tl, v, sid, d) and d < TownLife.today(v) + 12:
+		d += 1
+	await day_to(d - 1, 16.5)
+	var c: Vector2 = rec["pos"]
+	await D.run_to(Vector3(c.x, 0, c.y))
+	var toasts: Array = []
+	var hud: Object = v.get(&"hud")
+	var said := ""
+	var dusk := 0
+	for _i in 6:
+		ValleyOrientation.pass_minutes(v, 40)
+		await D.frames(50)
+		for l: Node in (hud as Node).find_children("*", "Label", true, false):
+			if String(l.get(&"text")).contains("market day in"):
+				said = String(l.get(&"text"))
+				dusk = int(TownLife.hour_of(v))
+	toasts.append(said)
+	await day_to(d, 11.0)
+	await D.run_to(Vector3(c.x, 0, c.y))
+	await D.frames(120)
+	var there: Array = tw().agents.filter(func(a: SettlementCrowd.Agent) -> bool: return a.r.has("visitor") and a.phase != &"indoors")
+	var who: SettlementCrowd.Agent = null
+	for a: SettlementCrowd.Agent in there:
+		if a.phase == &"at" and (who == null or a.pos2.distance_to(c) < who.pos2.distance_to(c)):
+			who = a
+	var open := false
+	var name := ""
+	if who != null:
+		for _try in 6:
+			var side := (who.pos2 - c).normalized() if who.pos2.distance_to(c) > 0.5 else Vector2(0, 1)
+			LJ.stand(v, Vector3(who.pos2.x, 0, who.pos2.y) - Vector3(side.x, 0, side.y) * 1.5, Vector3(who.pos2.x, 0, who.pos2.y))
+			await D.frames(40)
+			await D.press(&"interact")
+			await D.frames(10)
+			var talk := SettlementTalk.of(v)
+			open = talk.talking_key != ""
+			name = talk.talking_key
+			if open:
+				talk.close()
+				await D.frames(6)
+				if (tw().by_key.get(name) as SettlementCrowd.Agent) != null and (tw().by_key[name] as SettlementCrowd.Agent).r.has("visitor"):
+					break
+				open = false
+			tl.put_down()
+	_ok("CE2", there.size() > 0 and open and said != "", "market day: %d villagers in the city, one of them spoken to by E" % there.size(), "%s from %s; the bell at %d: \"%s\"" % [who.name if who != null else "nobody", who.r["visitor"] if who != null else "?", dusk, said])
+
+
+func _deeds() -> void:
+	var d := plain_day(TownLife.today(v) + 1)
+	await day_to(d, 9.2)
+	var did := PackedStringArray()
+	var not_done := PackedStringArray()
+	for row: Array in [["guildhall", "join", 9.2], ["courthouse", "bet_verdict", 10.0], ["money_changer", "assay_purse", 12.0], ["theatre", "watch_play", 15.0]]:
+		var b := biz(String(row[0]))
+		if b.is_empty():
+			not_done.append("%s: none in %s" % [row[0], rec["name"]])
+			continue
+		if TownLife.hour_of(v) < float(row[2]):
+			await hour_to(float(row[2]))
+		var p0 := purse()
+		await to_door(b)
+		var ids := LJ.card_ids(v)
+		var cost := 0
+		for act: Dictionary in TownCatalog.kind(String(row[0])).get("acts", []):
+			if String(act["id"]) == String(row[1]):
+				cost = int(act.get("cost", 0))
+		var ok: bool = await D.click("act:" + String(row[1]))
+		await D.frames(10)
+		(did if ok and purse() != p0 else not_done).append("%s: %s, %d -> %d (%d asked)%s" % [row[0], row[1], p0, purse(), cost, "" if ok else " rows " + ",".join(ids)])
+		tl.put_down()
+	_ok("CE3", not_done.is_empty(), "guild, court, changer and theatre: a thing done in each by its row", "; ".join(did) + (" | NOT: " + "; ".join(not_done) if not not_done.is_empty() else ""))
+
+
+func _quarter() -> void:
+	var by := {}
+	for b: Dictionary in tl.businesses(v):
+		if String(b["sid"]) == sid:
+			by[TownCity.district_of(v, tl, b)] = (tl.handlers["city"] as TownCity).price_bp(tl, v, b)
+	var fine := maxi(int(by.get("noble", 0)), int(by.get("palace", 0)))
+	var poor := mini(int(by.get("slum", 0)), mini(int(by.get("docks", 0)), int(by.get("outside", 0))))
+	_ok("CE5", (fine > 0 or not (by.has("noble") or by.has("palace"))) and (poor < 0 or not (by.has("slum") or by.has("docks") or by.has("outside"))), "the same thing costs by its quarter", str(by))
+
+
+func _look() -> String:
+	var out: Array = []
+	for a: SettlementCrowd.Agent in tw().agents:
+		out.append([a.key, a.hours])
+	return str(out).md5_text()
+
+
+func _kept() -> void:
+	await hour_to(20.0)
+	var c: Vector2 = rec["pos"]
+	await D.run_to(Vector3(c.x, 0, c.y))
+	await D.frames(300)
+	var before := _look()
+	var day := TownLife.today(v)
+	await D.press(&"quick_save")
+	await D.frames(120)
+	await D.press(&"quick_load")
+	await D.frames(60)
+	var t1 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t1 < 300000:
+		var w: Variant = launcher.get(&"active_world")
+		if w is LivingValley and (w as LivingValley).world != null and (w as LivingValley).world.region != null and not (w as LivingValley).world.is_held((w as LivingValley).player_actor):
+			v = w
+			D.v = v
+			tl = ValleyLife.of(v).provider("townlife") as TownLife
+			if tl != null and tw() != null and tw().live and not tw().day.is_empty():
+				break
+		await process_frame
+	await D.frames(400)
+	clear_fights()
+	var same := _look() == before
+	var day2 := TownLife.today(v)
+	for _i in 7:
+		ValleyOrientation.pass_minutes(v, 1440)
+		await D.frames(6)
+	await hour_to(11.0)
+	await D.frames(300)
+	var out := tw().agents.filter(func(a: SettlementCrowd.Agent) -> bool: return a.phase != &"indoors").size()
+	_ok("CE6", same and day2 == day and out >= 20, "saved and loaded in the city at eight in the evening: the same day for everybody; a week on it is awake", "same %s, day %d and %d, %d out of doors a week later at eleven" % [same, day, day2, out])
+
+
+func _dearth() -> void:
+	var id := int(rec["settlement_id"])
+	var burnt := 0
+	for _i in 40:
+		if "famine" in tl.crises_at(v, sid):
+			break
+		var r: Dictionary = v.session.perform_deed(v.local_slot, "burn_granary", {"advance_days": 0, "witnessed": false, "settlement_id": id, "pct": 95})
+		burnt += int(bool(r.get("ok", false)))
+		ValleyOrientation.pass_minutes(v, 1440)
+		await D.frames(4)
+	var real := "famine" in tl.crises_at(v, sid)
+	await hour_to(7.5)
+	await D.frames(400)
+	var baker := biz("bakery")
+	var line := tw().agents.filter(func(a: SettlementCrowd.Agent) -> bool: return String(a.spots[a.hours[7]]["kind"]) == "queue").size()
+	await to_door(baker)
+	var body := card_text()
+	var p0 := purse()
+	var h0 := TownLife.now_min(v)
+	var ok: bool = await D.click("city:wait")
+	await D.frames(10)
+	var again: Control = v.hud_orchestrator.interaction_card
+	var b2: Button = again.call(&"choice_button", "city:wait") as Button if bool(again.call(&"is_open")) else null
+	_ok("CE4", real and line >= 8 and ok and p0 > purse() and TownLife.now_min(v) - h0 >= 40.0 and (b2 == null or b2.disabled), "a dearth in the city: %d in line, and he among them for a loaf" % line,
+		"%d burnings, crises %s; %d coppers, %d minutes; a second time %s; card: %s" % [burnt, str(tl.crises_at(v, sid)), p0 - purse(), int(TownLife.now_min(v) - h0), "refused" if b2 == null or b2.disabled else "OFFERED", body.left(160)])
+	tl.put_down()
