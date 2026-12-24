@@ -16,7 +16,7 @@ extends RefCounted
 ## Pure and worker-safe.
 
 const TABLE := "dungeons/mouth_pieces.json"
-const VERSION := 1                     # part of the prefab's key: raise it when a piece's look changes
+const VERSION := 2                     # part of the prefab's key: raise it when a piece's look changes
 const S := 1.0 / 16.0
 const KS := 3                          # so many of a kind, band and tier, in size, plan and wear
 const BANDS := {"den": [1, 1], "hold": [1, 2], "delve": [3, 4], "deep_delve": [5, 6]}
