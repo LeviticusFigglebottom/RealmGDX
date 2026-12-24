@@ -72,6 +72,7 @@ func _put(at: Vector3) -> void:
 
 ## By the forward key toward (x, z), at a walk, until within `stop`; how far he is from it at the end, and his height when it matters.
 func _go(to: Vector3, stop := 0.35, secs := 12.0) -> float:
+	secs = maxf(secs, Vector2(to.x - A.global_position.x, to.z - A.global_position.z).length() / 2.0)      # a long body takes its time (he walks 2.8 m a second)
 	Input.action_press(&"move_forward")
 	var best := INF
 	var since := 0
