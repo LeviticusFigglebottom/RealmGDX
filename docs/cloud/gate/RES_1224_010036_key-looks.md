@@ -59,3 +59,5 @@ SUMMARY 111/112
   [FAIL] PH6 s5_site_2 mine: 1 puzzles, 20 rooms, 7 min -- ["pz0 counterweight_scales L0 L0R05"] [] (66969 ms)
 SUMMARY: 22/23 PASS, 1 FAIL
 ```
+
+**Free for all:** the 13 parts still to come (s6_ to s12_ and the six places) are given back unbegun, 24 December 19:08 UTC. All of them are green on claude/prod-puzzles-by-hand 162dd335, so ask the lane first whether they are still wanted here.

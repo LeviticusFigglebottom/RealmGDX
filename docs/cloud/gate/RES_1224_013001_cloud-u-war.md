@@ -8,3 +8,5 @@ Taken by GT6, 24 December 01:30 UTC; after 1224_010036_key-looks and 1224_011500
 |---|---|---|---|---|---|
 
 
+
+**Free for all:** GT6 gives it back unbegun, 24 December 19:08 UTC (QUEUE.md of 14:20 ET). All 15 suites are open; the newest commit of the branch is 4ff19dd0.
