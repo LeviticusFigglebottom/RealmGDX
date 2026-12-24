@@ -412,6 +412,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		overworld.built_ground = built
 		var ow_stats := overworld.build(landscape, landscape.voxel_field, {"seed": ground_seed, "visuals": build_visuals_enabled})
 		mill_wheel = overworld.mill_wheel
+		overworld.built_waters.session_fn = func() -> Object: return session
 		if region != null:
 			region.focus_fn = _region_focus_points
 			region.priority_fn = held_points
@@ -1816,6 +1817,10 @@ func _physics_process(dt: float) -> void:
 func query_water_y(w_pos: Vector3) -> float:
 	if not w_pos.is_finite() or (ice != null and ice.covers(w_pos)):
 		return -INF
+	if overworld != null and overworld.built_waters != null and not in_dungeon(w_pos):
+		var basin := overworld.built_waters.level_at(w_pos)
+		if basin > -INF:
+			return basin
 	if in_dungeon(w_pos):
 		var dslot := dungeon_slot_at(w_pos)
 		if site_dungeons != null and site_dungeons.has_site(dslot):

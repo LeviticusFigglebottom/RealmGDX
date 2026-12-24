@@ -48,6 +48,8 @@ var keep_lanes: Array = []          # [[Vector2 a, Vector2 b, half width]] lanes
 var keep_rects: Array = []          # [Rect2] lots and yards flora and cover stay out of
 var mill_wheel: Node3D = null       # the watermill's wheel (ValleyWorld turns it)
 var fires: Array = []                # open flames: [place, size]
+const BuiltWaters := preload("res://world/water/built_waters.gd")
+var built_waters: BuiltWaters = null   # the living water in built things
 var chimneys: Array[Vector3] = []   # where smoke rises
 var visuals := true
 ## Region paging (RegionPager): the far ring's design and the open pages it leaves out. Empty: Belorgard alone.
@@ -2219,6 +2221,10 @@ func _build_dressing(between := Callable()) -> void:
 		glows[cell_keys[ci]] = cell_glow[ci]
 		meshes[cell_keys[ci]] = cell_mesh[ci]
 	var smokers: Array = plan.get("smoke")
+	built_waters = BuiltWaters.new()
+	built_waters.name = "BuiltWaters"
+	built_waters.overworld = self
+	add_child(built_waters)
 	for i in sites.size():
 		var st: Dictionary = sites[i]
 		var pos: Vector2 = st["pos"]
@@ -2266,6 +2272,8 @@ func _build_dressing(between := Callable()) -> void:
 			_mill_works(axle, float(spec["radius"]))
 		for fl: Dictionary in pf.get("flames", []):
 			fires.append([xf * (fl["pos"] as Vector3), float(fl["size"])])
+		for wa: Dictionary in pf.get("waters", []):
+			built_waters.add(BuiltWaters.at_world(wa, xf), visuals)
 		if visuals:
 			for l: Dictionary in pf["lights"]:
 				var ol := OmniLight3D.new()
@@ -2847,6 +2855,8 @@ func _mill_works(axle: Vector3, rad: float) -> void:
 		for k in SitePlan.MILL_QUAY.size() - 1:
 			var qa: Vector2 = SitePlan.MILL_QUAY[k]
 			var qb: Vector2 = SitePlan.MILL_QUAY[k + 1]
+			if k == SitePlan.MILL_QUAY.size() - 2:
+				qb += (qb - qa).normalized()                  # a metre into the bank: the turf's edge ended in a zigzag beside the wall
 			var steps := int(ceil(qa.distance_to(qb) / 1.0))
 			var ang := atan2(-(qb - qa).y, (qb - qa).x)
 			for q in steps:

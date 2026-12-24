@@ -547,6 +547,12 @@ func _rt_mark(phase: StringName) -> void:
 	LoadTrace.tick()   # P1 perf: the loading card may draw here
 
 
+## An arrow or a bolt that comes down in a fountain's basin.
+func _struck_water(at: Vector3) -> void:
+	if world != null and world.overworld != null and world.overworld.built_waters != null:
+		world.overworld.built_waters.touch(at, 0.8)
+
+
 func _ready() -> void:
 	_rt_mark(&"")  # P1 perf: _ready phases
 	var launched_from_menu := return_to_menu_callback.is_valid() or not session_config.is_empty()
@@ -4049,6 +4055,7 @@ func _mount_combat_stack() -> void:
 
 	combat_sys = CombatSys.new(valley_seed)
 	combat_encounters = _ValleyCombatEncounters.new()
+	combat_encounters.projectile_landed.connect(_struck_water)
 	combat_encounters.name = "ValleyCombatEncounters"
 	add_child(combat_encounters)
 	combat_encounters.build_encounters(world, valley_seed, DisplayServer.get_name() != "headless")

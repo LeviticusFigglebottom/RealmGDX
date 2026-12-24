@@ -17,7 +17,10 @@ var _entries: Array = [null]  # index 0 = air; entries are [Color linear, sway, 
 
 ## Surface kinds (UV.y in the mesh). shaders/voxel.gdshader holds the matching table:
 ## how rough and shiny each is, and how it takes rain (porous things darken, hard things gloss).
-enum Surface { MATTE, LEAF, STONE, WOOD, METAL, GLASS, SOIL, CLOTH, SKIN, MUD, GRASS, HANG, SEEP, PANE }
+enum Surface { MATTE, LEAF, STONE, WOOD, METAL, GLASS, SOIL, CLOTH, SKIN, MUD, GRASS, HANG, SEEP, PANE, WATER }
+## Every group called after water is living water (voxel.gdshader, WATER), whatever its builder asked for: painted still, it was the one
+## dead thing in a square. Not these: a mark in paper, a stone gutter, a log.
+const NOT_WATER: Array[StringName] = [&"watermark_gold", &"water_gutter", &"ice_breakwater_log"]
 const HANG_SWAY := 0.95       # the sway every hanging strand group uses (voxel.gdshader: sway_hang_root)
 const SURFACE := {
 	&"grass": Surface.GRASS, &"tuft": Surface.GRASS, &"crop": Surface.GRASS, &"fern": Surface.LEAF,
@@ -305,13 +308,17 @@ func _add(name: StringName, hexes: Array, sway := 0.0, glow := false) -> void:
 		if _entries.size() >= 256:
 			push_warning("VoxelPalette: 255-id cap reached while adding %s" % name)
 			break
-		_entries.append([Color.html(h).srgb_to_linear(), sway, glow, SURFACE.get(name, Surface.MATTE)])
+		_entries.append([Color.html(h).srgb_to_linear(), sway, glow, Surface.WATER if is_water(name) else SURFACE.get(name, Surface.MATTE)])
 		ids.append(_entries.size() - 1)
 	if not ids.is_empty():
 		groups[name] = ids
 
 
 ## Adds a custom group (for M4/M5 biome and culture palettes, staying within the 255-id volume cap).
+static func is_water(name: StringName) -> bool:
+	return (String(name).contains("water") or name == &"kitglint") and not name in NOT_WATER
+
+
 func register_group(name: StringName, hexes: Array, sway := 0.0, glow := false, surface := -1) -> Array[int]:
 	if name == &"":
 		return []
@@ -321,6 +328,8 @@ func register_group(name: StringName, hexes: Array, sway := 0.0, glow := false, 
 			existing.append(int(v))
 		return existing
 	var surf: int = surface if surface >= 0 else int(SURFACE.get(name, Surface.MATTE))
+	if is_water(name) and not glow:
+		surf = Surface.WATER
 	var ids: Array[int] = []
 	for h in hexes:
 		if _entries.size() >= 256:

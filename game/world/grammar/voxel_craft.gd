@@ -47,6 +47,7 @@ class Pen:
 	var hung: Array = []                # [group, shade, points, radius]: cord() and cloth()
 	var plants: Array = []              # [kind, at, scale, yaw]: plant()
 	var flames: Array = []              # {pos, size}: an open fire (VoxelOverworld._build_fires)
+	var waters: Array = []              # living water: water() and jet() (BuiltWaters)
 	var hooks: Array = []
 	var sd := 0
 
@@ -178,6 +179,16 @@ class Pen:
 	func flame(x: float, y: float, z: float, size_v: float) -> void:
 		flames.append({"pos": Vector3(x + cx, y + gy, z + cz) * (1.0 / 16.0), "size": size_v})
 
+	## A round basin's water: its face at height y (voxels, not whole ones only), `r` wide, over a bed whose top is at `bed`.
+	func water(x: float, y: float, z: float, r: float, bed: float) -> Dictionary:
+		var rec := {"pos": Vector3(x + cx + 0.5, y + gy, z + cz + 0.5) * S, "r": r * S, "bed": (bed + gy) * S, "jets": []}
+		waters.append(rec)
+		return rec
+
+	## A jet that falls into `rec` from (x, y, z), going out by `way` at `speed` metres a second.
+	func jet(rec: Dictionary, x: float, y: float, z: float, way: Vector2, speed: float) -> void:
+		(rec["jets"] as Array).append([Vector3(x + cx + 0.5, y + gy, z + cz + 0.5) * S, way, speed, (rec["pos"] as Vector3).y])
+
 	func hook(kind: String, x: int, z: int) -> void:
 		hooks.append({"kind": kind, "pos": Vector3(float(x), 0.0, float(z)) * (1.0 / 16.0)})
 
@@ -287,6 +298,15 @@ func _finish(p: Pen, _with_collision := true) -> Dictionary:
 		_add_fine(p, made)
 	made.merge({"col": col, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks, "vol": p.vol, "hung": _hung_points(p),
 		"gy": p.gy, "flames": p.flames.map(func(f: Dictionary) -> Dictionary: return {"pos": (f["pos"] as Vector3) + off, "size": f["size"]})})
+	if not p.waters.is_empty():
+		made["waters"] = p.waters.map(func(w: Dictionary) -> Dictionary:
+			var moved := w.duplicate(true)
+			moved["pos"] = (w["pos"] as Vector3) + off
+			moved["bed"] = float(w["bed"]) + off.y
+			for j: Array in moved["jets"]:
+				j[0] = (j[0] as Vector3) + off
+				j[3] = float(j[3]) + off.y
+			return moved)
 	return made
 
 
@@ -1943,43 +1963,52 @@ func _tree_ring(sd: int) -> Dictionary:
 	return _finish(p)
 
 
-## The square's fountain: a stepped ashlar basin 4.4 m across with a coping course, still dark water, a pier with a
-## carved bowl that spills four ropes of water, an iron lantern on the finial, moss in the joints and tufts at the
-## foot. The water is the tunic group's three teals (the overworld kit has no water group).
+## The square's fountain: a stepped ashlar basin 4.4 m across with a coping course, a pier with a carved bowl whose four lips each
+## let a rope of water fall, an iron lantern on the finial, moss in the joints and tufts at the foot. The water is living water
+## (BuiltWaters): the basin has a real floor of setts and pebbles under 0.38 m of it, the bowl one of stone.
 func _fountain(sd: int) -> Dictionary:
 	var p := Pen.new(pal, 84, 64, 84, sd)
 	p.drum(&"cobble", 0, 0, 0, 0, 38.0)
 	p.drum(&"ashlar", 0, 0, 1, 2, 36.0, 31.0)
 	p.drum(&"ashlar", 0, 0, 1, 10, 33.0, 28.5)
 	p.drum(&"stone", 0, 0, 11, 11, 34.0, 27.5)
-	p.drum(&"dark", 0, 0, 1, 5, 28.5)
-	var deep := p.one(&"tunic", 2)
-	var mid := p.one(&"tunic", 1)
-	var pale := p.one(&"tunic", 0)
-	p.disc(deep, 0, 0, 6, 7, 28.5)
-	# Ripples: a few pale rings where the spouts fall.
-	for k in 4:
-		var a := float(k) * TAU / 4.0 + 0.785
-		var rx := int(round(cos(a) * 15.0))
-		var rz := int(round(sin(a) * 15.0))
-		p.disc(mid, rx, rz, 7, 7, 4.0)
-		p.disc(pale, rx, rz, 7, 7, 1.5)
+	# The floor under the water: setts, two courses of pale stone round the pier, washed pebbles and the odd bronze coin.
+	p.drum(&"cobble", 0, 0, 1, 2, 28.5)
+	p.drum(&"stone", 0, 0, 2, 2, 12.0, 10.0)
+	p.drum(&"stone", 0, 0, 2, 2, 26.0, 24.0)
+	for k in 46:
+		var pa := p.r(k + 200) * TAU
+		var pr := 8.0 + 18.0 * sqrt(p.r(k + 300))
+		var px := int(round(cos(pa) * pr))
+		var pz := int(round(sin(pa) * pr))
+		if k < 7:
+			p.fill(p.one(&"wheat", k), px, 3, pz, px, 3, pz)
+		elif k < 30:
+			p.fill(p.one(&"pebble", k), px, 3, pz, px + (k & 1), 3, pz + ((k >> 1) & 1))
+		else:
+			p.fill(p.one(&"moss", k), px, 2, pz, px + 1, 2, pz + (k & 1))
+	var basin := p.water(0.0, 9.0, 0.0, 28.6, 3.0)
 	# The pier, the bowl and its water.
 	p.slab(&"ashlar", -5, 1, -5, 5, 26, 5, 4)
 	p.drum(&"stone", 0, 0, 27, 28, 8.0)
 	p.drum(&"ashlar", 0, 0, 29, 32, 13.0, 9.5)
 	p.drum(&"stone", 0, 0, 29, 29, 9.5)
-	p.disc(mid, 0, 0, 31, 31, 9.5)
+	p.water(0.0, 31.6, 0.0, 9.6, 30.0)
 	for k in 4:
 		var a2 := float(k) * TAU / 4.0 + 0.785
-		var sx := int(round(cos(a2) * 12.0))
-		var sz := int(round(sin(a2) * 12.0))
-		p.fill(p.one(&"stone", 1), sx - 1, 32, sz - 1, sx + 1, 33, sz + 1)          # carved lip
-		for y in range(8, 32):
-			var t := float(32 - y) / 24.0
-			var ox := int(round(cos(a2) * (12.0 + 3.0 * t)))
-			var oz := int(round(sin(a2) * (12.0 + 3.0 * t)))
-			p.fill(pale if (y % 5) != 0 else mid, ox, y, oz, ox, y, oz)
+		var way := Vector2(cos(a2), sin(a2))
+		# A spout of dressed stone: the rim cut down to a channel, its tongue a hand beyond the bowl, a cheek on each side.
+		for q in range(36, 64):
+			var at := way * (float(q) * 0.25)
+			for w in [-2, -1, 0, 1, 2]:
+				var sx := int(round(at.x - way.y * float(w)))
+				var sz := int(round(at.y + way.x * float(w)))
+				if absi(w) == 2:
+					p.fill(p.one(&"stone", 1), sx, 30, sz, sx, 32 if q < 58 else 31, sz)
+				elif q < 62:
+					p.clear(sx, 31, sz, sx, 33, sz)
+					p.fill(p.one(&"stone", 0), sx, 30, sz, sx, 30, sz)
+		p.jet(basin, way.x * 15.2, 31.5, way.y * 15.2, way, 0.62)
 	# Finial and lantern.
 	p.slab(&"ashlar", -2, 33, -2, 2, 42, 2, 3)
 	p.drum(&"stone", 0, 0, 43, 44, 3.5)

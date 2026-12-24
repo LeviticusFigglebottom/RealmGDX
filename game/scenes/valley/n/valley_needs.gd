@@ -678,8 +678,13 @@ func interact_candidates(pos: Vector3) -> Array:
 	if not full:
 		return out
 	var s := _session()
+	if world != null and world.overworld != null and world.overworld.built_waters != null:
+		var rim: Vector3 = world.overworld.built_waters.drink_at(pos)      # a fountain is a well with a wide mouth
+		if rim.is_finite():
+			out.append({"id": "needs:fountain", "kind": "needs", "ref": "well", "pos": Vector3(rim.x, pos.y, rim.z), "reach": REACH_M, "fixed": true})
 	if s != null and s.swim != null and bool(s.swim.state_of(_slot()).get("in_water", false)):
-		out.append({"id": "needs:wading", "kind": "needs", "ref": "river", "pos": pos, "reach": REACH_M, "fixed": true,
+		var basin: bool = world.overworld != null and world.overworld.built_waters != null and not world.overworld.built_waters.near(pos, 0.0).is_empty()
+		out.append({"id": "needs:wading", "kind": "needs", "ref": "well" if basin else "river", "pos": pos, "reach": REACH_M, "fixed": true,
 			"bias_deg": 0.0 if planted_wading_wins else -InteractPick.PRIORITY_DEG})     # the water is all around: anything that stands in it goes first
 	return out
 
@@ -749,6 +754,11 @@ func drink(slot: int, clean: bool, law_line := "") -> Dictionary:
 		return {"ok": false}
 	drain_to_now(slot, false)
 	var r := s.submit_sim_command(slot, &"needs_consume", {"kind": "water", "amount": 60.0 if clean else 50.0, "tainted": not clean})
+	var who := host.get(&"player_actor") as Node3D if host != null else null
+	if who != null and world != null and world.overworld != null and world.overworld.built_waters != null:
+		var rim: Vector3 = world.overworld.built_waters.drink_at(who.global_position)
+		if rim.is_finite():
+			world.overworld.built_waters.touch(rim, 0.6)                     # his hand in it
 	_toast((L["drank_well"] if clean else L["drank_river"]) + (" " + law_line if law_line != "" else ""))
 	_after_drain(slot)
 	return r

@@ -12,6 +12,10 @@ render_mode diffuse_lambert, specular_schlick_ggx;
 #include "res://shaders/include/clouds.gdshaderinc"
 #include "res://shaders/include/corner_shade.gdshaderinc"
 #include "res://shaders/include/region_look.gdshaderinc"
+#include "res://shaders/include/built_water.gdshaderinc"
+
+global uniform vec3 sky_zenith;
+global uniform vec3 sky_horizon;
 
 uniform float sway_scale = 1.0;
 uniform float sway_hang_root = 0.95; // VoxelPalette sway of hanging strands (their roots carry this weight)
@@ -54,6 +58,8 @@ const vec3 WET[13] = vec3[](
 );
 const float HANG = 11.0;     // VoxelPalette.Surface.HANG: strands hanging from a ceiling, tips move
 const float SEEP = 12.0;     // VoxelPalette.Surface.SEEP: a wet streak; a slick of water creeps down it
+
+const float WATER = 14.0;    // VoxelPalette.Surface.WATER: still water in a trough, a tub, a canal; on a standing face it falls
 
 #include "res://shaders/canopy_cut.gdshaderinc"   // CanopyFade: tree crowns between the lens and a fight (off unless a material sets canopy_cut)
 
@@ -171,6 +177,41 @@ void fragment() {
 		alb *= mix(0.6, 0.48, slick);
 		rough = mix(0.6, 0.28, slick);
 		spec = mix(0.32, 0.5, slick);
+	}
+	if (abs(kind - WATER) < 0.5) {
+		vec3 n_v = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
+		vec3 eye = (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz;
+		float pale = smoothstep(0.30, 0.62, dot(COLOR.rgb, vec3(0.3, 0.59, 0.11)));      // a group's white is its foam
+		vec3 lean = n_v;
+		float froth;
+		if (n_v.y > 0.5) {
+			vec2 q = world_pos.xz;
+			vec2 tilt = (bw_unrest(q, 0.020) + bw_touched(q) * 0.30) * (1.0 - step(0.6, built_water.y));
+			lean = normalize(vec3(-tilt.x, 1.0, -tilt.y));
+			// It is as deep as the eye makes it: light and dark drift on a bed a hand under the surface.
+			vec2 bed = q - eye.xz / max(eye.y, 0.25) * 0.11 + tilt * 0.5;
+			alb *= (0.62 + 0.30 * bw_n(bed * 7.0)) * (1.0 + 0.55 * bw_caustic(bed));
+			froth = pale * smoothstep(0.38, 0.62, bw_n(q * 17.0 + vec2(TIME * 0.9, -TIME * 0.7)) * 0.6 + bw_n(q * 37.0 - TIME * 1.3) * 0.4);
+		} else {
+			// A standing face of it falls: streams that slide down, white threads among them.
+			float across = world_pos.x * n_v.z - world_pos.z * n_v.x;
+			float run = world_pos.y * 2.2 + TIME * 3.4 * (1.0 - step(0.6, built_water.y));
+			float st = bw_n(vec2(across * 13.0, run)) * 0.6 + bw_n(vec2(across * 29.0, run * 2.3)) * 0.4;
+			froth = smoothstep(0.62 - 0.30 * pale, 0.80 - 0.25 * pale, st);
+			alb *= 0.75 + 0.45 * st;
+		}
+		float ndv = clamp(dot(lean, eye), 0.0, 1.0);
+		float fres = 0.02 + 0.98 * pow(1.0 - ndv, 4.5);
+		vec3 rd = reflect(-eye, lean);
+		vec3 sky = mix(sky_horizon, sky_zenith, sqrt(clamp(rd.y, 0.0, 1.0)));
+		float open_sky = smoothstep(0.1, 0.7, COLOR.a);
+		vec2 ice = bw_ice(world_pos.xz + world_pos.y, 0.12, built_water.y) * open_sky;
+		alb = mix(alb, vec3(0.80, 0.88, 0.90) * albedo_gain, froth * 0.85);
+		alb = mix(alb, mix(vec3(0.60, 0.72, 0.79), vec3(0.24, 0.36, 0.42), ice.y * 0.6) * albedo_gain, ice.x * 0.85);
+		EMISSION = sky * fres * 0.42 * open_sky * (1.0 - froth) * (1.0 - 0.8 * ice.x);
+		rough = mix(mix(0.12, 0.8, froth), 0.38, ice.x);
+		spec = mix(1.4, 0.2, froth) * (1.0 - 0.5 * ice.x);
+		NORMAL = normalize((VIEW_MATRIX * vec4(lean, 0.0)).xyz);
 	}
 	ALBEDO = alb;
 	ROUGHNESS = rough;
