@@ -1,4 +1,30 @@
-# Result 1223_113102_dungeons (part, 1 to come, 18:16 UTC, by GT8)
+# Result 1223_113102_dungeons (final, 01:22 UTC, by GT8)
+- branch: claude/prod-content@a6cbcbc2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
+
+| part | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|
+| test_s_site_dungeon_reach | 1 | 137 | 0 | 1 |
+
+All 27 rows whole: `RES_1223_113102_dungeons_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
+
+**test_s_site_dungeon_reach** (rc=1, 137 s)
+```
+  [FAIL] SR3 3 of 4 clues, notes and marks prompt and are read into the save (3 prompted)
+SUMMARY: 6/7 PASS, 1 FAIL
+(tail)
+     not read: lore:lore:0 (nearest s|clue:clue:sec0:plan)
+  [FAIL] SR3 3 of 4 clues, notes and marks prompt and are read into the save (3 prompted)
+  [PASS] SR4 puzzle pz0 (counterweight_scales) gives to 4 presses of the interact key; what it guarded (reward) is given
+  [PASS] SR5 the save round-trips clues read and puzzles solved
+  [PASS] SR5 a save without them keeps the old shape
+SUMMARY: 6/7 PASS, 1 FAIL
+WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+
+## The rows of the session before (23 December)
+
 - branch: claude/prod-content@9d3e7139; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
