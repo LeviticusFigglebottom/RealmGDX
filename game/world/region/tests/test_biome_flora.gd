@@ -392,7 +392,52 @@ func _transitions(vw: ValleyWorld) -> void:
 	var med: float = widths[widths.size() / 2] if not widths.is_empty() else 0.0
 	_ok(found >= 10 and narrow * 20 <= found and widths[0] >= 14.0 and med >= 30.0, "D across %d biome borders the share of biome A's flora falls from 80%% to 20%% over 20 m or more at %d, over 14 m at all, median %.0f m (widths %s)" % [found, found - narrow, med, str(widths)])
 	_ok(found >= 10 and lines == 0, "D every border interfingers: along the border's middle the draws switch biome at least 4 times in 160 m (fewest %d)" % switches_min)
+	_gathers(design, ch)
 	_pages(vw, design)
+
+
+## What a land gathers (data `gather`) stands thicker where its noise is high than elsewhere, by four to one at least; planted: with the
+## rule taken out of the same land it does not.
+func _gathers(design: RegionDesign, ch: RefCounted) -> void:
+	var spots := {}
+	var z := -design.half + 60.0
+	while z < design.half - 60.0:
+		var x := -design.half + 60.0
+		while x < design.half - 60.0:
+			var w := design.biome_weights(x, z)
+			var b := _argmax(w)
+			if w[b] > 0.95 and maxf(absf(x), absf(z)) > 320.0 and not (ch.entries[b] as Dictionary)["gather"].is_empty() and (spots.get(b, []) as Array).size() < 90:
+				(spots.get_or_add(b, []) as Array).append(Vector2(x, z))
+			x += 35.0
+		z += 35.0
+	var seen := 0
+	for b2: int in spots:
+		var e: Dictionary = ch.entries[b2]
+		var full: Array = e["gather"]
+		for planted: bool in [false, true]:
+			e["gather"] = [] if planted else full
+			var fd: Array = full[0]
+			var kinds: Array = (fd[0] as Array)[0]
+			var n := [0, 0]
+			var cells := [0, 0]
+			for at: Vector2 in spots[b2]:
+				var sb := design.sample_biome(at.x, at.y)
+				for k in 64:
+					var x2 := at.x + float(k % 8) * 2.0
+					var z2 := at.y + float(k / 8) * 2.0
+					var f := float(fd[1])
+					var side := 1 if ValleyLandscapeBuilder._vnoise(x2 * f + 11.0, z2 * f - 3.0, 77 + 251 + b2 * 13) > float(fd[2]) + 0.04 else 0
+					var got: Array = ch.call(&"choose", x2, z2, int(floor(x2 / 2.0)), int(floor(z2 / 2.0)), 77, sb, 30.0, 0.5, 0.5)
+					cells[side] += 1
+					n[side] += 1 if not got.is_empty() and got[0] in kinds else 0
+			if cells[1] < 300:
+				continue
+			var more := (float(n[1]) / float(cells[1])) / maxf(float(n[0]) / float(maxi(cells[0], 1)), 0.0005)
+			seen += 0 if planted else 1
+			var what := "%s: %s stand %.1f times as thick where they gather (%d of %d cells, %d of %d outside)" % [design.biome_ids[b2], kinds, more, n[1], cells[1], n[0], cells[0]]
+			_ok(more < 4.0 if planted else more >= 4.0, ("F planted, no gathering in " if planted else "F ") + what)
+		e["gather"] = full
+	_ok(seen >= 3, "F %d lands gather something" % seen)
 
 
 static func _argmax(w: PackedFloat32Array) -> int:

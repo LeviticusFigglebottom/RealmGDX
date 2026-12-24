@@ -56,6 +56,9 @@ func _init(p_design: RegionDesign, p_data: Dictionary, p_seed := 0, home_land :=
 		if e is Dictionary:
 			var ed := _prepare(e)
 			entries.append(ed)
+			for fd: Array in ed["gather"]:
+				for gv: String in (fd[0] as Array)[0]:
+					seen[gv] = true
 			for key in ["trees", "under", "rocks", "waterside", "shore"]:
 				for v: String in (ed[key] as Array)[0]:
 					seen[v] = true
@@ -209,6 +212,10 @@ static func _prepare(e: Dictionary) -> Dictionary:
 		e["shore"] = SHORE
 	for key in ["trees", "under", "rocks", "waterside", "shore", "far_trees"]:
 		out[key] = _tally(e.get(key, {}))
+	var fields: Array = []
+	for g: Dictionary in e.get("gather", []):
+		fields.append([_tally(g["of"]), float(g["scale"]), float(g["cut"]), float(g["p"]), bool(g.get("tree", false))])
+	out["gather"] = fields
 	return out
 
 
@@ -461,6 +468,14 @@ func _choose_of(e: Dictionary, bi: int, bid: String, x: float, z: float, gi: int
 			if bid != "home" and _dead_as.has(v):
 				v = _draw(_dead_as[v], _h2(gi, gj, s + 511))       # no two dead trunks beside each other are one shape
 		return [v, true] if v != "" else [""]
+	# What gathers in this land (data `gather`): hoodoos in groves, boulders in fields, cacti in gardens, and open ground between them.
+	var gathers: Array = e["gather"]
+	for k in gathers.size():
+		var fd: Array = gathers[k]
+		var at := float(fd[1])
+		var thick_here := (ValleyLandscapeBuilder._vnoise(x * at + 11.0 + float(k) * 5.0, z * at - 3.0, s + 251 + bi * 13 + k) - float(fd[2])) / 0.08
+		if thick_here > 0.0 and _h2(gi, gj, s + 541 + k) < float(fd[3]) * minf(thick_here, 1.0) * flora_k:
+			return [_draw(fd[0], _h2(gi, gj, s + 547 + k)), bool(fd[4])]
 	var p_under := (fw * 0.30 + (0.10 if copse > 0.7 else 0.012) + rw * 0.05) * float(e.get("under_mul", 1.0)) + float(e.get("under_add", 0.0))
 	if float(b.get("reed_weight", 0.0)) > 0.25:
 		# Along the water: reeds in stands and a stone here and there, so a bank is never a bare lip.

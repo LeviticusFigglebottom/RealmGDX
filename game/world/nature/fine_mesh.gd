@@ -33,6 +33,7 @@ var g := {}                           # role -> Array of linear Colors
 var leaf_kind := EVER
 var bark_gain := 1.35                 # bark is lifted this much over its data shade (trunks stand in their own shadow)
 var glow := {}                        # role -> true
+var strata := 0.0                      # metres: a limb of rock takes its colour from the level it stands at, in bands so thick (0: side by side)
 var org := Vector3.ZERO               # added to every vertex: where the piece being built stands (NaturePieces)
 var turn_y := 0.0                     # ... and how it is turned
 var stout: Array = []                 # the wood thick enough to stop a shot: [from, to, half its thickness], for the collision boxes
@@ -212,6 +213,8 @@ func limb(pts: PackedVector3Array, rad: PackedFloat32Array, role: String, sides:
 			var tone_i := 0 if _bole else i                # a trunk's side keeps its tone all the way up: no level line at a ring
 			var h := VoxelVolume.hash3(s * 7 + _stream, tone_i * 11 + 3, sd + 5)
 			var cc := col(role, h, bark_gain * (1.0 + 0.26 * VoxelVolume.hash3(s, tone_i + 40, sd)))
+			if strata > 0.0:
+				cc = col(role, VoxelVolume.hash3(int(floor(mid.y / strata)), 7, sd + 5), 1.0 + 0.10 * VoxelVolume.hash3(s, i + 40, sd))
 			_side_c.append(cc)
 			_side_n.append(nm)
 			if moss > 0.0 and has("moss") and not _bole:
