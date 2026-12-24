@@ -6,6 +6,8 @@
 
 **Taken by GT10, 20:14 UTC: test_z_first_hour, test_every_place_stands, data_tools.** What is not named here is not mine.
 
+**test_every_place_stands is not on 31225bab, so it was not run.** The suite came with claude/pc-one-batch5 (348afa4f, 23 December), and the playtest line does not have that branch.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_z_first_hour | 31225bab | pass | 295 | 3.3 | 0 |
