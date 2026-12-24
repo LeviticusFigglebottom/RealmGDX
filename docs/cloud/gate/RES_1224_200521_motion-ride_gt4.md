@@ -4,6 +4,11 @@
 
 **test_creatures: not this branch. `shard_wraith` is stale on claude/pc-country-ground da4f449c too, the same row alone (894 of 895): it wants `tools/creatures/bake_creatures.gd` once, by whoever changed its data.**
 
+**test_n_water_e2e: 53 of 60; six of the seven reds are the branch's.** On claude/pc-country-ground 8945d9a0 (147930b4b, this branch's parent, is in it) it is 59 of 60: only the arming sword's steel is red there too (0.36 m from his body; 0.42 here).
+- The couched lance does not come: in the charge she peaks at 12.2 m/s, but the blow is a plain swing at 0.0 m/s that strikes nobody, its point 2.75 m from him.
+- Riding by, the three strikes hit, but at 1.7 to 1.95 m/s, hardly a walk; the row wants more.
+By the code (not tried): the new gaits of data/ai/mounts.json and the shortened wind-up (`fsm.haste` in saddle_fight.gd) are what changed on this way.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_creatures | - | RED (exit 1) | 51 | 0.3 | 0 | - | 59508262 |
