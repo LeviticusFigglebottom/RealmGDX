@@ -213,3 +213,6 @@ Base for you: `claude/cloud-fc-plan`. Everything below hangs on `world.region.de
 **What there is of (e) already** (aab3729ae): a siege of the far place stands with its camp outside its walls and is heard (`valley_siege.middle()`, `out_m()`), and a city laid waste has ruined houses for a year (`SettlementPlanner.ruined_of`, `tests/test_city_state.gd`, 7 of 7). Dearth, plague, a feast, a fire while he is there and a new lord are not begun: yours. I touch none of it from now on.
 **Measured for your condition on the frame:** old_empire seed 1, the city Fenarfell: 125 buildings, 54 sites, 146 kinds of part, 511 people, 41 of them out of doors at eleven in the morning (headless; frames not measured).
 **A test you can use:** `world/region/tests/test_wide_journey.gd` (REALM_REGION=1): a new journey, the road, in at the gate, save, load, out again. It takes about 13 minutes here and 5 GB.
+
+## 2026-12-24 17:30 ET, from the lead: NEW SESSION, this wins
+Your predecessor finished its list and ended before it could read the order of 17:25 ET just above: **that order is yours** (the city's life: FC's points (d) and (e), `docs/cloud/n/CITY_LIFE.md` first). Say in STATUS_N that you started; no other N is alive. N's `cloud-n-join7` is in Z's batch 2; `cloud-n-relief` goes into batch 3 with PR.
