@@ -91,7 +91,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		c.disc(D.GILT, c.vi(gp.x + 0.15), c.vk(gp.y + 1.35), 1.5, c.ground_m(gp.x + 0.15, gp.y + 1.35), c.ground_m(gp.x + 0.15, gp.y + 1.35), 1)
 	# Its own thing by the foot, on the side away from the guardian or behind her; and what lies about on the grass.
 	var ways := PackedVector2Array([Vector2(0.0, 18.0), Vector2(0.0, 10.4), Vector2(gp.x, gp.y + 1.5), Vector2(gp.x + side * 1.2, gp.y + 2.9), up[0], Vector2(-side * 0.5, zf + 1.8)])
-	Own.pick(c, ["tree", "wheel", "ring", "lamp", "masks", "head", "helm", "pyre"], (-side if c.r01() < 0.5 else side) * c.rrange(7.5, 14.0), c.rrange(10.5, 15.5))
+	Own.pick(c, ["tree", "wheel", "ring", "lamp", "masks", "head", "casque", "pyre"], (-side if c.r01() < 0.5 else side) * c.rrange(7.5, 14.0), c.rrange(10.5, 15.5))
 	Own.about(c, Vector2.ZERO, Vector2(12.5, 12.5), Vector2(16.5, 16.5), c.rint(2, 7), ways, 2.0)
 	D.weather(c, spec, 0.35)
 	D.hook(c, "act:respects", gp.x - side * 0.6, gp.y + 1.5, 0.0, PI)

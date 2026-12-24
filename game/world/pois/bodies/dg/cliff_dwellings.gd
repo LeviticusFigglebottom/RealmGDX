@@ -23,7 +23,7 @@ static func _all(c: PoiCanvas, spec: Dictionary) -> void:
 	var hw := c.rrange(12.9, 14.5)
 	var top := c.rrange(6.9, 11.0)
 	D.on(c, y, func() -> void:
-		_rock(c, hw, top, Vector3(c.rrange(-9.0, 9.0), c.rrange(0.0, 0.5), c.rrange(-1.2, 2.0)), Vector4(minf(hw + c.rrange(1.0, 3.6), 15.7), minf(hw + c.rrange(1.0, 3.6), 15.7), c.rrange(-3.5, 7.0), c.rrange(-3.5, 7.0)))
+		_rock(c, hw, top, Vector3(c.rrange(-9.0, 9.0), c.rrange(0.0, 0.5), c.rrange(-1.2, 2.0)), Vector4(minf(hw + c.rrange(1.0, 3.6), 15.7), minf(hw + c.rrange(1.0, 3.6), 15.7), c.rrange(-3.5, 6.0), c.rrange(-3.5, 6.0)))
 		_gate(c)
 		_houses(c, side, hw, worn, spec)
 		_kiva(c, -side * 5.4, -1.2, D.used(spec, "robbed"))
@@ -62,7 +62,8 @@ static func _rock(c: PoiCanvas, hw: float, top: float, lie: Vector3, ends: Vecto
 			var z := float(k + 2 - c.cz) * 0.125
 			var n := VoxelVolume.value_noise(floorf(x * 0.5) * 0.7 + 30.0, floorf(z * 0.5) * 0.7 + 30.0, sd)
 			var n2 := VoxelVolume.value_noise(floorf(x * 0.5) * 1.3 + 30.0, 5.0, sd + 4)
-			var hi := top + 2.6 + roundf(n * 1.6) * 0.5 - maxf(floorf(absf(x - lie.x) * 0.5) * 2.0 - 6.0, 0.0) * lie.y - maxf(floorf(absf(x)) - 11.0, 0.0) * 0.4 - maxf(floorf(z) + 2.0, 0.0) * 0.5
+			var n3 := VoxelVolume.value_noise(floorf(x * 0.25) * 1.3 + 50.0, floorf(z * 0.25) * 1.3 + 50.0, sd + 9)
+			var hi := top + 2.6 + roundf(n3 * 2.0) * 0.5 - maxf(floorf(absf(x - lie.x) * 0.5) * 2.0 - 6.0, 0.0) * lie.y - maxf(floorf(absf(x)) - 11.0, 0.0) * 0.4 - maxf(floorf(z * 0.5) * 2.0 + 2.0, 0.0) * 0.5
 			# Its ends and its back are never cut to a line.
 			if x < -ends.x + n * 2.0 or x > ends.y - n * 2.0:
 				continue
@@ -80,15 +81,15 @@ static func _rock(c: PoiCanvas, hw: float, top: float, lie: Vector3, ends: Vecto
 			var y1 := c.vy(floorf(hi * 2.0) * 0.5)
 			var y := y0
 			while y < y1:
-				var row := (y - c.gy + 400) / 8
-				var e := mini((y - c.gy + 400) / 8 * 8 + 7 - 400 + c.gy, y1 - 1)
+				var row := (y - c.gy + 408) / 12
+				var e := mini((y - c.gy + 408) / 12 * 12 + 11 - 408 + c.gy, y1 - 1)
 				c.fill_id(c.shade("rubble", row, 1), i, y, k, i + G - 1, e, k + G - 1)
 				y = e + 1
 	# Its floor, trodden.
 	var pid := c.shade("path", 2)
 	for b in range(c.vk(DEEP), c.vk(4.8) + 1):                # whole under the houses, and frayed out over the forecourt
 		var z := float(b - c.cz) * 0.125
-		var out := (z - 1.6) / 2.2
+		var out := (z - 1.6) / 2.0
 		for a in range(c.vi(-hw), c.vi(hw) + 1):
 			if z > 1.2 and c.ground_at(a, b) < c.gy - 1:        # on a slope the steps go down from here
 				continue

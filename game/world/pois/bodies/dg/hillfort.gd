@@ -151,10 +151,10 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	if D.used(spec, "view"):
 		D.been_here(c, vp.x + 0.9, vp.y)
 	if live:
-		var fire := Vector3(mid.x + hs * 3.0, 0.0, mid.y + 1.6)
+		var fire := Vector3(mid.x + hs * 3.0, 0.0, mid.y + 2.6)
 		D.hook(c, "smoke", fire.x, fire.z, 0.6)
-		D.hook(c, "person:keeper", mid.x + hs * 1.8, mid.y + 1.6, 0.0, PI * 0.5 * hs)
-		D.on(c, c.ground_m(g2, gz - 1.6), func() -> void: c.hook("person:watch", Vector3(g2, 3.375, gz - 0.7)))
+		D.hook(c, "person:keeper", mid.x + hs * 1.8, mid.y + 2.6, 0.0, PI * 0.5 * hs)
+		D.on(c, c.ground_m(g2, gz - 1.6), func() -> void: c.hook("person:watch", Vector3(g2, 3.375 + snappedf(c.h(8, 81) * 2.25, 0.25), gz - 0.7)))
 	D.crows(c, g2, gz, 2, 2.0)
 	D.weather(c, spec, 0.0 if live else 0.5)
 	var face := (post - homes[1]).normalized()
@@ -197,16 +197,17 @@ static func _palisade(c: PoiCanvas, ring_at: Callable, r: float, ga: float, free
 ## The gate: two pairs of great posts and what is left of its leaves; a watch over it where somebody keeps it.
 static func _gate(c: PoiCanvas, x: float, z: float, live: bool, burnt: bool, worn: float) -> void:
 	var role := "char" if burnt else ("timber" if live else "deadwood")
+	var up := snappedf(c.h(8, 81) * 2.25, 0.25)              # how high its lord wanted it
 	var tops := {}
 	for sx: float in [-1.75, 1.5]:
 		for sz: float in [-1.75, 0.25]:
 			var i := c.vi(x + sx)
 			var k := c.vk(z + sz)
 			var g := mini(c.ground_at(i, k), c.vy(FLOOR))
-			var t := c.vy(FLOOR + (5.6 if live else (3.3 if sz > 0.0 or c.h(i, k, 4) < 0.5 else 1.4)))
+			var t := c.vy(FLOOR + (5.6 + up if live else (3.3 + up if sz > 0.0 or c.h(i, k, 4) < 0.5 else 1.4)))
 			c.fill(role, i, g - 3, k, i + 2, t, k + 2)
 			tops[Vector2(sx, sz)] = t
-	var yb := FLOOR + 3.0
+	var yb := FLOOR + 3.0 + up
 	if worn < 0.9:
 		D.box(c, role, x - 2.1, yb, z + 0.25, x + 2.1, yb + 0.375, z + 0.625, "bands")
 		# A bull's skull on the lintel, or a carved one.
@@ -224,13 +225,13 @@ static func _gate(c: PoiCanvas, x: float, z: float, live: bool, burnt: bool, wor
 		D.box(c, "timber", x - 1.875, yb + 1.125, z + 0.5, x + 1.875, yb + 1.25, z + 0.625)
 		for t2 in 9:
 			var hw := 2.25 - float(t2) * 0.25
-			D.box(c, "roof", x - hw, FLOOR + 5.6 + float(t2) * 0.125, z - 2.1, x + hw, FLOOR + 5.85 + float(t2) * 0.125, z + 1.0)
-		D.put(c, "banner", x + 2.4, z - 0.6, 0, {"h": 6.0})
+			D.box(c, "roof", x - hw, FLOOR + 5.6 + up + float(t2) * 0.125, z - 2.1, x + hw, FLOOR + 5.85 + up + float(t2) * 0.125, z + 1.0)
+		D.put(c, "banner", x + 2.4, z - 0.6, 0, {"h": 5.5 + up})
 		# Up to the watch by a ladder at the back.
-		for r in 11:
+		for r in 11 + int(up * 4.0):
 			D.box(c, "timber", x + 0.9, FLOOR + 0.25 + float(r) * 0.25, z - 2.0, x + 1.5, FLOOR + 0.375 + float(r) * 0.25, z - 1.875)
 		for e2: float in [0.875, 1.5]:
-			D.box(c, "timber", x + e2, FLOOR, z - 2.0, x + e2 + 0.125, FLOOR + 3.6, z - 1.875)
+			D.box(c, "timber", x + e2, FLOOR, z - 2.0, x + e2 + 0.125, FLOOR + 3.6 + up, z - 1.875)
 	else:
 		# One leaf of the gate still leans on its post; the other lies grown over beside the way.
 		var i2 := c.vi(x - 1.5)
@@ -242,7 +243,7 @@ static func _gate(c: PoiCanvas, x: float, z: float, live: bool, burnt: bool, wor
 
 ## The middle of the level: a fire where somebody lives, a hearth gone cold where not, and the chief's stone.
 static func _middle(c: PoiCanvas, m: Vector2, s: float, wide: float) -> void:
-	D.put(c, "fire", m.x + s * 3.0, m.y + 1.6, 0, {"r": 0.7})
-	D.stone(c, m.x + s * 4.4, m.y + 1.2, 0.45, 0.4)
-	D.stone(c, m.x + s * 3.2, m.y + 3.0, 0.4, 0.4)
+	D.put(c, "fire", m.x + s * 3.0, m.y + 2.6, 0, {"r": 0.7})
+	D.stone(c, m.x + s * 4.4, m.y + 2.2, 0.45, 0.4)
+	D.stone(c, m.x + s * 3.2, m.y + 4.0, 0.4, 0.4)
 	Own.pick(c, ["bell", "chair", "pyre", "ring", "well", "masks", "head", "wheel"], m.x + s * (wide - 2.8), m.y + 1.4)

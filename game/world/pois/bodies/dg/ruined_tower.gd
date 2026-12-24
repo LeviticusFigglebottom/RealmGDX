@@ -107,7 +107,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		D.been_here(c, float(c.vi(vp.x) + 4 - c.cx) * PoiCanvas.S, vp.y)
 	var up := func(kind: String, x: float, y: int, z: float, yaw: float) -> void: c.hook(kind, Vector3(x, float(y - c.gy) * PoiCanvas.S, z), yaw)
 	up.call("act:view", vp.x, y0 + ST * 2, vp.y, PI * 0.5 - a_high)
-	up.call("act:search", ox, y0 + 1, oz - 1.2, PI)
+	up.call("act:search", ox, y0 + 1, oz - 0.75, PI)
 	D.hook(c, "act:read", sp.x - turn * 0.5, sp.y + 0.9, 0.0, PI)
 	D.hook(c, "dig", dp.x, dp.y)
 	up.call("way", ox, y0 + 1, oz + ro * PoiCanvas.S + 0.3, 0.0)
@@ -367,7 +367,7 @@ static func _life(c: PoiCanvas, ci: int, ck: int, y0: int, ri: float, a_door: fl
 		if D.used(spec, "robbed"):
 			D.box(c, "plank", x - 0.4, 0.0, z - 2.0, x + 0.4, 0.125, z - 1.6)
 			D.stone(c, x - turn * 0.6, z - 2.4, 0.3, 0.3))
-	D.put(c, "fire", x + turn * 1.2, z - 1.0, 0, {"r": 0.45})
+	D.put(c, "fire", x + turn * 1.5, z - 0.6, 0, {"r": 0.45})
 	if not D.used(spec, "robbed"):
 		D.put(c, "chest", x + turn * 0.9, z - 2.3, 0, {})
 	if live:

@@ -93,7 +93,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		if c.gore != "off":
 			_finger(c, hand.x - 0.4, hand.y - 0.9)
 	var ways := PackedVector2Array([Vector2(0.0, 11.0), Vector2(0.0, 5.6), Vector2(os.x + 0.9, os.y + 1.0), Vector2(os.x - 0.7, os.y + 1.0), Vector2(0.0, 5.6), Vector2(hand.x, hand.y + 0.4), Vector2(0.0, 7.0), Vector2(-side * 14.5, 5.0), Vector2(-side * 14.5, zc)])
-	Own.pick(c, ["helm", "tree", "ring", "lamp", "wheel", "chair", "pyre", "masks"], (side if c.r01() < 0.5 else -side) * c.rrange(5.0, 12.0), c.rrange(6.6, 9.2))
+	Own.pick(c, ["casque", "tree", "ring", "lamp", "wheel", "chair", "pyre", "masks"], (side if c.r01() < 0.5 else -side) * c.rrange(5.0, 12.0), c.rrange(6.6, 9.2))
 	Own.about(c, Vector2.ZERO, Vector2(8.0, 7.6), Vector2(14.4, 9.6), c.rint(3, 8), ways, 1.6)
 	D.crows(c, side * (ln - 1.5), zc, 2, 1.0)
 	D.weather(c, spec, 0.35)

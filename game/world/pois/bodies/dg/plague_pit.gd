@@ -116,7 +116,7 @@ static func _post(c: PoiCanvas, x: float, z: float, spec: Dictionary) -> void:
 	var i := c.vi(x)
 	var k := c.vk(z)
 	var g := c.ground_at(i, k)
-	var t := g + 36
+	var t := g + c.rint(8, 12) * 4                       # seen over the hurdles from afar, on some higher than on others
 	c.fill("timber", i - 1, g - 4, k - 1, i + 1, t, k + 1)
 	c.fill("timber", i - 9, t - 5, k, i + 9, t - 4, k + 1)
 	D.line(c, "timber", Vector3(i, t - 12, k), Vector3(i + 7, t - 5, k), 1)

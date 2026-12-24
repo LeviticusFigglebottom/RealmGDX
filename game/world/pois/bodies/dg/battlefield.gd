@@ -70,7 +70,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		D.grave(c, at.x, at.y, laid and q3 >= 4, q3 % 3)
 	if laid:
 		D.posy(c, gx + side * 1.4, -2.6, 8)
-	Own.pick(c, ["tree", "bell", "wheel", "head", "helm", "pyre", "lamp", "ring", "cage"], (side if c.r01() < 0.5 else -side) * c.rrange(11.0, 17.5), c.rrange(9.5, 13.5))
+	Own.pick(c, ["tree", "bell", "wheel", "head", "casque", "pyre", "lamp", "ring", "cage"], (side if c.r01() < 0.5 else -side) * c.rrange(11.0, 17.5), c.rrange(9.5, 13.5))
 	Own.about(c, Vector2.ZERO, Vector2(11.0, 9.0), Vector2(18.5, 14.5), c.rint(4, 10), ways, 1.8)
 	_heap(c, side * 3.6, 7.4, old, looted)
 	_barrow(c, -side * 4.7, 8.2, gone, fresh)
@@ -116,7 +116,7 @@ static func _trophy(c: PoiCanvas, x: float, z: float, old: bool, named: bool) ->
 		var f := Vector3(i + cos(a) * 9.0, g - 2, k + sin(a) * 7.0)
 		D.line(c, "deadwood", f, Vector3(i + cos(a) * 2.0, g + 25, k + sin(a) * 2.0 - 1.0), 1)
 	# The standard, planted behind: the pole broken short of its head on some fields.
-	var hv := c.rint(34, 42)
+	var hv := c.rint(15, 26) * 2
 	c.fill("timber", i + 5, g - 3, k - 7, i + 6, g + hv, k - 6)
 	c.fill("timber", i + 5, g + hv - 1, k - 7, i + 17, g + hv - 1, k - 7)
 	for t in 11:
@@ -143,6 +143,8 @@ static func _wagons(c: PoiCanvas, side: float) -> void:
 	var from := c.rrange(-1.1, 0.1)
 	for q in c.rint(3, 5):
 		var a := from + float(q) * 0.62
+		if absf(cos(a)) * 12.5 < 3.6:                           # the way in goes between them
+			continue
 		D.broken_cart(c, side * cos(a) * 12.5, 3.0 + sin(a) * 6.8, q % 2 == 0, c.h(q, 12) < 0.4, c.h(q, 13) < 0.6)
 	D.broken_cart(c, -side * 8.0, -3.4, true, true, false)
 

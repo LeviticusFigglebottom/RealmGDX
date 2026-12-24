@@ -20,7 +20,7 @@ static func put(c: PoiCanvas, what: String, x: float, z: float) -> void:
 		"wheel": wheel_pole(c, x, z)
 		"chair": chair(c, x, z)
 		"head": stone_head(c, x, z)
-		"helm": great_helm(c, x, z)
+		"casque": great_casque(c, x, z)
 		"pyre": pyre(c, x, z)
 		"ring": stone_ring(c, x, z)
 		"well": D.put(c, "well", x, z)
@@ -126,7 +126,7 @@ static func stone_head(c: PoiCanvas, x: float, z: float) -> void:
 
 
 ## A helm no man could lift, on its side in the grass; something has nested in it.
-static func great_helm(c: PoiCanvas, x: float, z: float) -> void:
+static func great_casque(c: PoiCanvas, x: float, z: float) -> void:
 	var i := c.vi(x)
 	var k := c.vk(z)
 	var g := c.ground_at(i, k)
