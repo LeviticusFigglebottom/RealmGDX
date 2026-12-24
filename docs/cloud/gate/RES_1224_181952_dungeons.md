@@ -1,17 +1,18 @@
-# Result 1224_181952_dungeons (final, 18:45 UTC, by GT8)
+# Result 1224_181952_dungeons (final, 22:49 UTC, by GT8)
 - branch: claude/prod-hands-torch@a7a073fd; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
-| part | rc | s | SCRIPT ERROR | leak lines |
-|---|---|---|---|---|
-| again_quiet_test_site_puzzles | 0 | 127 | 0 | 0 |
-| byhand_pure | 0 | 681 | 0 | 0 |
-| signal_fit | 0 | 85 | 0 | 0 |
-| test_every_script_loads | 0 | 219 | 0 | 0 |
-| test_site_puzzles | 1 | 194 | 0 | 0 |
-| test_torch_at_brazier | 0 | 218 | 0 | 1 |
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| again_quiet_test_site_puzzles | PASS | 0 | 127 | 0 | 0 |
+| byhand_pure | PASS | 0 | 681 | 0 | 0 |
+| signal_fit | PASS | 0 | 85 | 0 | 0 |
+| test_every_script_loads | PASS | 0 | 219 | 0 | 0 |
+| test_site_puzzles | **FAIL** | 1 | 194 | 0 | 0 |
+| test_torch_at_brazier | PASS | 0 | 218 | 0 | 1 |
 
 **again_quiet_test_site_puzzles** (rc=0, 127 s)
 ```
+  [PASS] [T1] runtime under 90 s -- 64628 ms
 === 25 passed, 0 failed ===
 ```
 
