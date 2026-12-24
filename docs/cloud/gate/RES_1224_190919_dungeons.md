@@ -1,4 +1,4 @@
-# Result 1224_190919_dungeons (part, 3 to come, 22:14 UTC, by GT8)
+# Result 1224_190919_dungeons (part, 2 to come, 22:30 UTC, by GT8)
 - branch: claude/prod-words-whole@5f76546d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -14,6 +14,7 @@
 | test_text_fit_in_world | 1 | 159 | 0 | 1 |
 | test_toast_whole | 0 | 51 | 0 | 0 |
 | test_valley_player_words | 1 | 148 | 0 | 1 |
+| test_z_long_play | 1 | 1143 | 0 | 1 |
 
 **op_and_lambda_lint** (rc=0, 192 s)
 ```
@@ -87,6 +88,21 @@ SUMMARY: 4/5 PASS, 1 FAIL
   [PASS] W4 release Controls list 94 cards, no developer keys (debug build: 37), photo mode under Camera; no frame-time readout key
   [PASS] W5 the frame-time key brings up nothing in a release build (release: false, debug: true)
 SUMMARY: 4/5 PASS, 1 FAIL
+WARNING: 300 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_z_long_play** (rc=1, 1143 s)
+```
+FAIL LP4 the P soak's bands hold over 30 days (14 bands)  [["S16"]]
+Z LONG PLAY: 10/11 passed
+(tail)
+PASS LP10 the save's lists are capped (journal 93, deeds 30, rumours 70); 250 more journal lines stay at 200
+PASS LP5 toasts do not pile up: 0 of 228 replaced before they could be read (max 6), 57 stacked; notices pending at most 0
+PASS LP6 a frame's logic does not grow: days 1-5 46.93 ms, days 26-30 53.28 ms
+PASS LP7 planted faults: a copper lost in a save, a town stuck in bliss, a frame cost that doubles, a card left open, a toast erased unread  [save=true s1=true growth=true open card seen=true toast cut=true]
+   frame ms by day: 56.48, 41.57, 53.02, 41.39, 42.20, 40.68, 47.24, 118.72, 88.77, 52.75, 52.22, 39.26, 44.19, 46.52, 53.73, 113.69, 93.39, 40.71, 49.79, 50.80, 37.96, 50.67, 45.31, 47.43, 50.27, 55.00, 48.67, 48.87, 59.61, 54.26
+Z LONG PLAY: 10/11 passed
 WARNING: 300 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
 ```
