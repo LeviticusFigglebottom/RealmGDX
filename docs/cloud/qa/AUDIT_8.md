@@ -99,3 +99,22 @@ What spoils them, the worst first:
 2. **Trees grow through the walls.** A full fir stands inside the hillfort's tower at (-168, -916); at the manor (-587, -189) trunks stand where a house should be, and I see no house.
 3. **Here the grass is not cut at all,** and the low things drown in it: of eleven stumps one is to be seen, the wedding guests stand in it to the chest, the plague pit is some sticks. In Belorgard's valley it is the other way round, a shaven disc. One rule for both: short grass by the thing, longer by and by, no edge.
 4. Still another thing than the card: hillfort (a stone tower), peat cuttings, charcoal burners, woodcutters and hunting lodge (one hut for all four). Known, in `PLACE_BODIES.md`.
+
+## 7. By the roads' mouths into a dungeon (pc-country 7b80328fc, seed 1, the lead's order of 14:25 ET)
+He is set down 15 m from each mouth, walks up, goes in by E, plays with sword, guard and dodge, reads what is to be read, and works a puzzle by walking up to the thing the clue names and pressing E. (He knows the way better than a player does: the proof bot's memory leads him, so his minutes are a quarter of a real player's at best.)
+
+| Mouth | What lies behind | How it went |
+| --- | --- | --- |
+| Near Draunbrook | **The House That Counts Its Dead**, crypt, two levels | **Cleared, door to door: YES.** 11 of 14 rooms, five fights, the founder slain with 29 health left, out by the same mouth |
+| Kasir's Steeple | tower, three levels | **Cleared: YES.** 6 of 8 rooms, the lich slain with 61 left, out by the mouth |
+| Fenothas Delvings | mine, two levels | not finished: my player lost his way on the second level. It is being played again; I do not hold it against the mine yet |
+
+- **The first dungeon a newcomer meets can be finished with his own hands now.** That was the hardest no of ROWS_4 ("cannot be finished by any key"). The roll cut in the wall says in which order the house died; five bells hang in the court with the names cast in them; "Dessa is called. 1 / 5 names are told in their order"; at the fifth the gate lifts. Then four who swore on a book, and their hands to be turned back to it. No panel anywhere. **Row 5 for this one: A-.** It is the best hour in the game, and the rest should be measured by it. (dungeons, DB)
+- The words at the mouth are right and useful: "a hold, two levels down: under the half hour; a fair match for you".
+- The bosses can be read: "takes the long sword in both hands and lifts it to the vault. Meet it: a blow like that can be turned"; the lich's gaze, "Turn your face away". Both are told in time to be answered, 1.2 and 1.4 s before the blow.
+- **Small:** the room's name is announced each time he crosses the threshold, eleven times for five rooms in one visit; once a visit is enough. "Thora of Bramilmere is asking for you: outside the Flagon" reaches him two floors down among the dead. (dungeons, X)
+- He had 29 health left at the end, no bread and no dressing, and was told so only when he pressed the key in the fight ("No food or dressing on your quick bar"). The mouth could say it while he can still turn back. (dungeons, SK)
+
+## 8. Afterwards
+- **The unseen wall:** two more rides by day over the same 1.5 km met none. So far 1 of 5 arrivals on horseback at Fenothas, and once of three on foot, set down near by. Rare, then; but whoever meets it stands before nothing for up to half a minute.
+- **Words of the places:** on Y's tree the outcomes fit their place already. The manor: "say the family's name aloud, since nobody else will. On the gallery the walking stops." Finding 6 of section 4 is cured there.

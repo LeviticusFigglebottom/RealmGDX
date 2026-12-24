@@ -4,13 +4,14 @@ Linux headless only; any render is `llvmpipe / NOT GPU-verified`. How the parts 
 
 **2026-12-24 17:15 UTC: new session started** (fifth, after the usage limit). Found on origin after the last line: `claude/cloud-dg-join6` 4a3b065f9 = `cloud-dg-next6` + centuries + `cloud-z-next6` 0515da930. I go on from that: toolchain, keep and perils proved and joined, then one sha.
 
-## Now, 24 December 18:58 UTC (fifth session)
+## Now, 24 December 20:15 UTC (fifth session)
 | Branch | State |
 |---|---|
-| `claude/cloud-dg-ready` a4afae7a3 | **the next READY, not yet**: join7 with `cloud-z-next6` ef1aaf9ca. Chronicle: lint, `places.sh` with every planted fault, goldens 6/6 green. Data gates: none red so far. New suites green (on join7, the same game code): two_slots 23/23, road_breaks, hamlet_unit; perils_dead 14 of 15 and perils_fire 13 of 14, the one red of each a time measured on a crowded box, to be run alone. Open: beasts (needed a world whose den raids; found, seed 41), country_build (looks for ground on natural slopes), alive_fire (killed for memory). GT7 has the lane's older suites and the neighbours (`1224_181222`) |
-| `claude/cloud-dg-join7` | where the suites are mended; joined into `cloud-dg-ready` when they are green |
-| `claude/cloud-dg-bodies-a` | the owner's order: kurgan, hillfort, ruined_tower, then battlefield, plague_pit, mausoleum_row, giant_grave, bog_body_site, cliff_dwellings (one worker) |
-| `claude/cloud-dg-bodies-b` | shipwreck, drowned_village, bandit_camp, then frozen_ship, stilt_village_ruin, sand_swallowed_caravan, smugglers_cove, wreckers_light (one worker) |
+| `claude/cloud-dg-ready` 3cfa9d784 | **the next READY, not yet**: the whole joined tree on the newest `cloud-z-next6` c1294f9b5 (the country's one tree; six files settled, chronicle/ changed). Libraries built, imports; every script being loaded, then the bot and the lane's suites once on this sha. On the same game code before this merge: data gates 106/106, `places.sh` with every planted fault, goldens 6/6; two_slots 23/23, perils_beasts 12/12, perils_dead 15/15, alive_fire 18/18, hold 20/20, road_breaks, hamlet_unit. Open: country_build (its place must lie by a road; the search is mended, running), perils_fire 13/14 and alive_walls 22/23: the one red of each is a time on a crowded box, to be run alone |
+| `claude/cloud-dg-join7` | where the suites are mended |
+| `claude/cloud-dg-bodies-a` 07d128c7d | **nine bodies done**: kurgan, hillfort, ruined_tower, battlefield, plague_pit, mausoleum_row, giant_grave, bog_body_site, cliff_dwellings; contract's test 94/94, pictures in BODIES_A.md (NOT GPU-verified) |
+| `claude/cloud-dg-bodies-dig` | begun: the player's own spade finds what lies at these places |
+| `claude/cloud-dg-bodies-b` | in work: shipwreck, drowned_village, bandit_camp, frozen_ship, stilt_village_ruin, sand_swallowed_caravan, smugglers_cove, wreckers_light: all eight drawn, contract's shape test 84/84, own test not yet green |
 
 ## Now, 24 December 03:00 UTC (fourth session; older)
 | Branch | Commit | State |
@@ -19,6 +20,8 @@ Linux headless only; any render is `llvmpipe / NOT GPU-verified`. How the parts 
 | `claude/cloud-dg-perils`, `-keep`, `-centuries` | see branch | each brought up to that tree, one worker on each; they join `cloud-dg-next6` when green |
 
 `chronicle/` is changed against next6, so the PC must rebuild its DLLs when we are taken. New in the join: a theme with a town of its own runs our `works` and `hamlet` only when it names them (T's `ThemeTown`); the players' guide tells of digging, building and the hamlet, and names their keys (T's guide check found them missing).
+
+**Found and mended today, in the game:** inside a long house of a country town the towns' ground has a gap, and one could have built into it; the houses are asked themselves now. **A bout of play to look at:** a body of a raid costs 28 to 53 ms on the main thread when it is made (one a frame at most, as every battle's body): not mended, it is the encounters' own spawn.
 
 ## HANDOFF 23 Dec
 Third session, 19:25 UTC. How the parts fit: `docs/cloud/dg/CONTRACT.md`; what each does and what is not proved: `BUILD.md`, `EARTH.md`, `HAMLET.md`, `WAYS.md` beside it (on the branches).
