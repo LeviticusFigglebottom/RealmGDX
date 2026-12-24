@@ -1,7 +1,7 @@
 # RES z-next5_core
-- **in work, 528 to go**, GT7, 2026-12-24 03:12 UTC. claude/cloud-z-next5, begun on e8bf19df0, since 01:02 UTC on 09fcc1d0a, since 02:08 UTC on **51f024dd1** (Z, 02:15 UTC; only tests differ); every row says its commit. First the rows STATUS_Z names as not run yet, with the sieges and wars, then the rest of the core profile; last the rows Z has green already. **Left out, Z runs them:** region_sweep, out_of_the_water, shut_leaf, home_land, we_ice_e2e, we_roads_e2e, fix_companions, foes_come, every_foe_hurts, w_travel_live, z_first_hour, first_evening, rumours_journey, crime_seen, fix_crime. test_valley_mounts PERF runs again alone, three a side in turn.
+- **in work, 527 to go**, GT7, 2026-12-24 17:12 UTC. claude/cloud-z-next5 **51f024dd1**, the core profile, carried on by the session of 24 December (counts below are of this session; the earlier 31 green and 8 red stand in the notes). **Left out, Z runs or ran them:** region_sweep, out_of_the_water, shut_leaf, home_land, we_ice_e2e, we_roads_e2e, fix_companions, foes_come, every_foe_hurts, w_travel_live, z_first_hour, first_evening, rumours_journey, crime_seen, fix_crime, z_audit2, war_campaign_journey. Known: test_data_packs is red until the lead's bake.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **31 green, 8 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 33 suites.
+- **0 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 **Notes**
 - `test_z_audit2`, red on 09fcc1d0a, is mended on 51f024dd1 and green at Z's.
@@ -11,7 +11,7 @@
 - `test_war_preset_frontier` and `test_war_preset_wide` (new, not on the trunk either), each red twice, alone in its own run and in `test_war_presets`: FRONTIER "the battle is fought and the ruler, who stayed, hears of it" ([]: no word came), CALL "the league was called by the click". `test_war_presets` has these three (with BOUND) and no other.
 - `test_save_long_war` LW1: red on the trunk too; next5 is better (3.6 MB, the trunk 5.8 MB).
 
-## Red
+### Red, session of 23 December
 - `test_valley_mounts` [e8bf19df] rc 1, 243 s, 0 SCRIPT ERROR, peak 3956 MB, 2 beside at start
     - [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 104.3 us, idle 5.1 us, live average 135.2 us
 - `test_valley_mounts` [51f024dd] rc 0, 212 s, 0 SCRIPT ERROR, peak 3966 MB, alone **green this time**
@@ -51,11 +51,17 @@
     - FAIL [CALL] the league was called by the click
     - claude/one 5db69a54a (the trunk it stands on): does not exist there 0 s
 
-## Green on e8bf19df (seconds)
+### Green, session of 23 December on e8bf19df (seconds)
 test_every_script_loads 106, test_z_opening_hour 32, test_w_feared_roads 32, test_war_march 327, test_life_law 476, test_z_belorgard_fit 890, test_first_ten_minutes 398, test_first_evening 263, test_orientation_live 271
 
-## Green on 09fcc1d0 (seconds)
+### Green, session of 23 December on 09fcc1d0 (seconds)
 test_siege_host 332, test_siege_town 684, test_siege_journey 954, test_war_people 28, test_war_prices 4, test_war_lose 283, test_war_recall 221, test_war_stay 353, test_war_walls 472
 
-## Green on 51f024dd (seconds)
+### Green, session of 23 December on 51f024dd (seconds)
 test_war_preset_cities 199, test_war_preset_dark 279, test_war_preset_old 247, test_rumours_model 2, test_valley_matters 187, test_valley_matters_2 148, test_laws_journey 351, test_sk_magic_law_rules 32, test_sk_magic_law 293, test_n_needs_unit 28, test_story_play_war 921, test_town_life_journey 189, test_n_needs_e2e 178
+
+## Red
+none
+
+## Green (seconds)
+none yet

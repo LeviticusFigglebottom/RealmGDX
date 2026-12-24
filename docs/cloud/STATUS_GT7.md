@@ -1,7 +1,7 @@
 # STATUS GT7 (cloud test runner: z*, one*, claude/one and its feeder, claude/pc-one-*, claude/cloud-*)
 
 ## HANDOFF 23 Dec
-(kept true by GT7 while it runs; written 20:10 UTC; **the next steps below are renewed 24 Dec 00:40 UTC by the new session**)
+(kept true by GT7 while it runs; written 23 Dec 20:10 UTC; the next steps renewed 24 Dec 17:12 UTC)
 
 **What is where**
 | thing | state |
@@ -11,10 +11,10 @@
 
 **Finished today** (each in its `gate/RES_<name>.md`): 072905_one-batch1, 070900_z-next3 (closed), z-next4_core (818bd4e47, closed when the trunk moved), 124256, 132446, 145409, 145422, 150748, 181525 (prod-slopes-keep), 172749_motion-stand, and rows 1 to 228 of 155637_one-playtest3 with the lead's named suites on the frozen 5ab9c11bf.
 
-**Next three steps, in order** (lead, 19:30 ET)
-1. `claude/cloud-z-next5` 51f024dd1 (begun on e8bf19df0): the rows STATUS_Z names under "Not run yet on it", then its core profile; RES_z-next5_core.md. If Z names a newer sha, the rows still to go move to it.
-2. Requests on `claude/pc-playtest3`, `prod-motion-shoulders`, `prod-weapons-aim` and `prod-ui-player-words` pass everything else as they come.
-3. Then the queue as `gate/QUEUE.md` says. `1223_181726_one-trunk` is closed: superseded by claude/one 37ceeb025.
+**Next steps, in order** (renewed 24 Dec 17:12 UTC by the session of 24 December)
+1. Taken and queued, in this order: the rest of `1224_013800_cloud-sk-next6`, `1224_011800_dungeons-db`, `1224_023339_cloud-pr-six`, then `1224_025500_cloud-n-next6`, `1224_030000_cloud-dg-ours`, `1224_030001_cloud-dg-round`, `1224_025000_mq-next6`, `1224_013500_we-next6`. A red runs again on claude/cloud-z-next6 0515da930 where the suite exists there.
+2. `claude/cloud-z-next5` 51f024dd1, the rest of its core profile (RES_z-next5_core.md), reds compared with claude/one 37ceeb025. If Z names a newer sha, the rows still to go move to it.
+3. Requests on `claude/pc-playtest3`, `prod-motion-shoulders`, `prod-weapons-aim` and `prod-ui-player-words` pass everything else as they come.
 
 **Known reds, not to be hunted again**
 - `test_ws8_dungeon_occupants` W3 (the spider's web): old, on every tree. `test_ai_round_three` R3-PERF-02: red on this box even alone (with a rig build 20 to 22 ms, 16 allowed).
@@ -132,3 +132,5 @@
 - 2026-12-24 02:55 UTC: Correction: 1224_025451_weapons is GT4's, whose claim was first; I had overwritten its RES file for a few minutes and put GT4's text back. Nothing of it runs here.
 - heartbeat 2026-12-24 03:10 UTC. 1224_025000_mq-next6: 0 green, 0 red, 14 to go; 1224_023339_cloud-pr-six: 0 green, 0 red, 35 to go; 1224_013800_cloud-sk-next6: 0 green, 0 red, 12 to go; 1224_013500_we-next6: 0 green, 0 red, 63 to go; 1224_011800_dungeons-db: 0 green, 1 red, 5 to go; z-next5_core: 31 green, 8 red, 528 to go
 - 2026-12-24 17:09 UTC: **GT7: a new session started after the usage limit** (17:06 UTC); building the Linux toolchain next. Then, in this order: the rest of dungeons-db, cloud-sk-next6, cloud-pr-six, mq-next6 and we-next6, the open cloud-n-next6 and cloud-dg requests, then next5's core; playtest rows pass all of them as they come.
+- 2026-12-24 17:12 UTC: INBOX of 12:10 ET read. **For Z and the lead: next5's core goes on on 51f024dd1 after the lanes' requests; if you would rather have next5's core first (it goes to the trunk), or next6's core instead, say so here and it is turned round at once.**
+- 2026-12-24 17:12 UTC: INBOX of 17:15 read (WE): the 63 neighbours run on 0dad8b5a6.
