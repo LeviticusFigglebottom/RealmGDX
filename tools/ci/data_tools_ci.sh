@@ -39,6 +39,7 @@
 #  (21b) voice_lint self test + check  docs/cloud/x/VOICE.md section 7 (V01-V07: all caps, raw ids, lab units, old
 #                                       money words, twin/misspelt names, (s) plurals and [E] keys, one-line pools)
 #                                       in walked-world text must not rise above tools/voice_lint/baseline.json
+#  (21c) land_lint tests + check        whoever names a land or a climate to the player asks LandOf
 #  (21) op_lint tests + check           script operators whose first run races between worker threads (engine a661dfdbc)
 #       music_synth tests              the score: tuning, rules of composition, bar lines and loudness of every piece (docs/MUSIC.md)
 #  (21) audio_bus_lint tests + check   the mixer's buses are made in one place, never without the audio lock
@@ -337,6 +338,8 @@ gate "theme_lint check (no new hardcoded theme nouns/palettes)"   $PY -I -B tool
 gate "theme_lint branches (B5: no theme branch, no theme named)" $PY -I -B tools/theme_lint/theme_lint.py branches
 gate "voice_lint self test (a planted fault per rule V01-V07)"    $PY -I -B tools/voice_lint/test_voice_lint.py
 gate "voice_lint check (VOICE.md 7: no new findings per file)"    $PY -I -B tools/voice_lint/voice_lint.py check
+gate "land_lint tests"                                            pytest_suite tools/land_lint/tests
+gate "land_lint check (one voice for the land)"                   $PY -I -B tools/land_lint/land_lint.py
 gate "op_lint tests"                                              pytest_suite tools/op_lint/tests
 gate "op_lint check (no open operators in worker code)"           $PY -I -B tools/op_lint/op_lint.py
 gate "audio_synth kit tests"                                        pytest_suite tools/audio_synth/tests

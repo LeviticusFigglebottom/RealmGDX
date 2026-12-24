@@ -1,0 +1,16 @@
+{
+  "format": "realm-land-words",
+  "schema_version": 1,
+  "doc": "What the land of a place is called where the player has no ground of it (game/world/region/land_of.gd). The Chronicle knows six classes of land and no climate; by_climate gives each class, by the word the Chronicle uses for it, the land it is in the world's climate. Every entry must be able to lie in that climate: data/biomes/<id>.json placement.temperature_c, checked by game/world/region/tests/test_land_of.gd with the climate's mean here (mean_c, the planner's own means).",
+  "mean_c": {"frozen": -14, "cold": -4, "temperate": 9, "warm": 18, "hot": 27},
+  "by_climate": {
+    "frozen": {"temperate_meadow": "tundra", "mixed_forest": "taiga", "pine_upland": "taiga", "alpine": "glacier", "lakeland": "tundra"},
+    "cold": {"temperate_meadow": "birch_hills", "mixed_forest": "taiga", "pine_upland": "highland_moor", "alpine": "alpine", "lakeland": "fen"},
+    "temperate": {},
+    "warm": {"temperate_meadow": "olive_terraces", "mixed_forest": "laurel_forest", "pine_upland": "karst", "alpine": "redrock_canyon", "lakeland": "river_delta"},
+    "hot": {"temperate_meadow": "savanna", "mixed_forest": "jungle", "pine_upland": "cactus_scrub", "alpine": "badlands", "lakeland": "river_delta"}
+  },
+  "order": ["water", "temperate_meadow", "mixed_forest", "pine_upland", "alpine", "lakeland"],
+  "meets_like": {"olive_terraces": "chalk_downs", "laurel_forest": "deepwood", "cactus_scrub": "badlands"},
+  "height_m": {"temperate_meadow": [40, 200], "mixed_forest": [60, 300], "pine_upland": [220, 480], "alpine": [420, 860], "lakeland": [15, 90]}
+}
