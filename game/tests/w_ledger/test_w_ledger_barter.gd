@@ -236,9 +236,9 @@ func _go() -> void:
 		b1.pressed.emit()
 	await _frames(2)
 	# Whole goods change hands (cloud T): as many flints go as one whole hide costs, and the ledger moves by what the deal says.
-	var gave := int((ts.last_result.get("given", {}) as Dictionary).get("qty", 0))
+	var gave2 := int((ts.last_result.get("given", {}) as Dictionary).get("qty", 0))
 	var got := float((ts.last_result.get("received", {}) as Dictionary).get("qty", 0.0))
-	u.check(take2 == give and b1 != null and bool(ts.last_result.get("ok", false)) and absf(tsl.carried(slot, take2) - h0 - got) < 0.0001 and got >= 1.0 and gave >= 1 and led.goods_count(slot, give2) == f0 - gave,
+	u.check(take2 == give and b1 != null and bool(ts.last_result.get("ok", false)) and absf(tsl.carried(slot, take2) - h0 - got) < 0.0001 and got >= 1.0 and gave2 >= 1 and led.goods_count(slot, give2) == f0 - gave2,
 		"B5: trading back: %s %.2f -> %.2f, %s %d -> %d in the ledger" % [take2, h0, tsl.carried(slot, take2), give2, f0, led.goods_count(slot, give2)], ts.last_result)
 	if card != null:
 		card.dismiss()
