@@ -240,3 +240,11 @@
 22:52:20 1224_173052_creatures {'name': 'test_db_kinds', 'verdict': 'PASS', 'rc': 0, 'sec': 67, 'peak': 2.2, 'se': 0, 'leak': False, 'beside': 2, 'end': '22:52'}
 22:54:20 1224_224715_motion-ride_gt3 {'name': 'test_saddle_pass', 'verdict': 'red', 'rc': 7, 'sec': 281, 'peak': 2.2, 'se': 0, 'leak': False, 'beside': 1, 'end': '22:54'}
 22:54:46 1224_173052_creatures {'name': 'test_dungeon_roost', 'verdict': 'PASS', 'rc': 0, 'sec': 144, 'peak': 2.9, 'se': 0, 'leak': False, 'beside': 3, 'end': '22:54'}
+22:57:39 1224_195612_worldgen_gt3 {'name': 'test_great_water', 'verdict': 'PASS', 'rc': 0, 'sec': 351, 'peak': 2.2, 'se': 0, 'leak': False, 'beside': 2, 'end': '22:57'}
+22:58:42 1224_195612_worldgen_gt3 {'name': 'test_region_sites', 'verdict': 'PASS', 'rc': 0, 'sec': 236, 'peak': 3.2, 'se': 0, 'leak': False, 'beside': 2, 'end': '22:58'}
+22:59:39 1224_195612_worldgen_gt3 {'name': 'test_great_water_word', 'verdict': 'PASS', 'rc': 0, 'sec': 471, 'peak': 3.6, 'se': 0, 'leak': True, 'beside': 3, 'end': '22:59'}
+23:01:17 1224_173052_creatures {'name': 'test_biome_fauna', 'verdict': 'PASS', 'rc': 0, 'sec': 153, 'peak': 3.0, 'se': 0, 'leak': True, 'beside': 2, 'end': '23:01'}
+23:01:20 1224_173052_creatures {'name': 'test_roost_beast', 'verdict': 'PASS', 'rc': 0, 'sec': 99, 'peak': 2.9, 'se': 0, 'leak': False, 'beside': 2, 'end': '23:01'}
+23:03:50 1223_180636_creatures {'name': 'test_creature_voices.on_63390e37', 'verdict': 'PASS', 'rc': 0, 'sec': 152, 'peak': 3.3, 'se': 0, 'leak': True, 'beside': 2, 'end': '23:03'}
+23:06:26 1224_230216_creatures_gt3 {'name': 'test_beast_places', 'verdict': 'red', 'rc': 1, 'sec': 74, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 1, 'end': '23:06'}
+23:10:38 1224_230437_weapons_gt3 {'name': 'test_throwing', 'verdict': 'red', 'rc': 1, 'sec': 252, 'peak': 3.6, 'se': 0, 'leak': True, 'beside': 2, 'end': '23:10'}

@@ -1,0 +1,1 @@
+{"req": "1224_230216_creatures_gt3", "name": "test_beast_lairs", "wt": "/home/user/w/cbod", "cmd": "exec $G --headless --path game --script res://world/wild/beasts/tests/test_beast_lairs.gd", "guard": 3600, "mem": 3.3}

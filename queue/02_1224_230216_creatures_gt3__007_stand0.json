@@ -1,0 +1,1 @@
+{"req": "1224_230216_creatures_gt3", "name": "test_place_bodies_stand.dragon_skeleton_and_2_more", "wt": "/home/user/w/cbod", "cmd": "exec $G --headless --path game --script res://tests/wild/test_place_bodies_stand.gd", "guard": 3600, "mem": 4.5, "env": {"Y_BODIES": "dragon_skeleton,mammoth_graveyard,fossil_bed"}}

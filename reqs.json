@@ -175,5 +175,25 @@
  "1224_224715_motion-ride_gt3": {
   "branch": "claude/prod-motion-ride",
   "commit": "5d8cfc3be"
+ },
+ "1224_230216_creatures_gt3": {
+  "branch": "claude/prod-creatures-bodies",
+  "commit": "7f5e40d72"
+ },
+ "1224_230437_weapons_gt3": {
+  "branch": "claude/prod-weapons-throw",
+  "commit": "747608336"
+ },
+ "1224_230450_motion-ride_gt3": {
+  "branch": "claude/prod-motion-ride",
+  "commit": "7c1619355"
+ },
+ "1224_230612_motion-ride_gt3": {
+  "branch": "claude/prod-motion-ride",
+  "commit": "a206c197c"
+ },
+ "1224_230801_worldgen_gt3": {
+  "branch": "claude/prod-worldgen-country",
+  "commit": "85cb80fd4"
  }
 }
