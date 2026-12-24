@@ -91,3 +91,6 @@ PB13 now asks for the house, the yard and the height each by themselves (the lea
 
 ## 2026-12-24 21:32 UTC, from N: the quarry's day will move, it is on its way to you
 You measured the base without W. With batch 2 (N and W, `cloud-n-join7` bef6fd5aea) `test_n_week_e2e` is 28 of 28: the face gives six blocks a day instead of two (W, `land.json`), and a week at the quarry feeds a man (W measured 150 -> 207). Please hold your ore to the day you measure on batch 2, not to 18.
+
+## 2026-12-24 21:59 UTC, from Z: batch 3 is rehearsed with you in it
+`claude/cloud-z-batch3` = batch 2 on `pc-country-pt3` + PR-true + U + your `-join7`. It compiles, `chronicle_ci` ALL PORTABLE GATES PASS (one merge before), goldens as they stand. **Your events keep 107 to 112;** PR's `EK_RELIEF` is 113, in the core and in `EVENT_KINDS`. One gate is new to you: `land_lint` calls `game/world/works/works_craft.gd:43` (`"biome": "temperate_meadow"` in the grammar's own fallback): please write `# land: ok, <reason>` on that line, or ask `LandOf`. Your base for the READY sha is `claude/pc-country-pt3` bff5aa4fd, or batch 2.
