@@ -8,5 +8,5 @@
 |---|---|---|---|---|---|
 | test_site_presets | 1ea49abc | pass | 438 | 4.0 | 0 |
 | test_site_kept | 1ea49abc | pass | 3101 | 3.1 | 0 |
-| test_db_bots | 1ea49abc | pass | 2859 | 3.6 | 0 |
+| test_db_bots | 1ea49abc | pass | 1661 | 3.6 | 0 |
 
