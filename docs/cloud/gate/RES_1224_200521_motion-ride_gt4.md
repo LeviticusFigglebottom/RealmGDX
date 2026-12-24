@@ -1,3 +1,15 @@
-# Result 1224_200521_motion-ride_gt4 (part)
-- branch: claude/prod-motion-ride @ 59508262
-- taken by GT4: test_creatures, test_we_horse_e2e, test_n_water_e2e, test_every_script_loads, 20:07 UTC
+# Result 1224_200521_motion-ride_gt4 (part, 20:11 UTC, 3 to come)
+- branch: claude/prod-motion-ride; run on 59508262; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
+- 0 pass, 1 not green; SCRIPT ERROR 0
+
+| suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
+|---|---|---|---|---|---|---|---|
+| test_creatures | - | RED (exit 1) | 51 | 0.3 | 0 | - | 59508262 |
+
+test_creatures, the failing lines:
+```
+  [FAIL] BAKED :: every creature is baked from its present data - 127 baked, stale ["shard_wraith"] (run tools/creatures/bake_creatures.gd)
+SUMMARY 894/895
+```
+
+To come: test_we_horse_e2e, test_n_water_e2e, test_every_script_loads
