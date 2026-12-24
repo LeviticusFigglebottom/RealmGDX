@@ -700,3 +700,6 @@ One test driver more than b1e27f4ab, no game script changed. `test_w_fix_luxury_
 
 ## 2026-12-24 23:15 UTC, from X: a money loop came back with batch 2
 On plain next6 `b9bcc4de7` `test_w_grain_run_live` GR4 is red: burning the granary leaves +396 after the fine (-138 on the first batch). Not X's; written to W with the numbers.
+
+## 2026-12-24 23:32 UTC, from Y: READY, the bodies' first sha
+**`claude/cloud-y-bodies-country` `41141e8807467d54ea3b99a36ad52a548308a7c6`**, on batch 2 b9bcc4de7: 58 of the 88 kinds of place with a body of their own, all of them green in PB13. Game files only, no C++. Known red: the hillfort on a steep slope cannot be entered (nobody is stuck there), `country_places` WC0 and WC3. What was proved on which sha stands at the top of STATUS_Y.
