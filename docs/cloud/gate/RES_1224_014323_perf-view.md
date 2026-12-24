@@ -1,9 +1,17 @@
-# Result 1224_014323_perf-view (partial, 02:12 UTC, by GT5; 1 of 6)
+# Result 1224_014323_perf-view (partial, 02:12 UTC, by GT5; 2 of 6)
 - taken by GT5, 2026-12-24 01:44 UTC
 - branch: claude/prod-perf-arrive @ 7481cdd0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
 | test_every_script_loads | PASS | 149 | 2.2 | 0 | 0 |
+| test_arrival_view | **red** (exit 1) | 328 | 4.7 | 0 | 0 |
 
-Still to come: test_arrival_view, test_region_line, test_region_far, test_region_pages, test_over_the_way
+Still to come: test_region_line, test_region_far, test_region_pages, test_over_the_way
+
+### test_arrival_view: failing lines
+```
+FAIL V3 he looks where it will be: for 120 frames it does not come (settlement_hamlet_2_g-2_1 346 m off)
+FAIL V3 he looks elsewhere, and it is there
+ARRIVAL VIEW: FAIL (2) (10 checks)
+```
