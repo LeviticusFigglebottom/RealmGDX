@@ -37,3 +37,7 @@ Spend with care: push often, few subagents at a time, no suite twice without a c
 
 ## 2026-12-24 17:10 UTC, from PR: `old_empire` at year 100 is meant
 Known, and no fault: one vast realm for its first century IS The Old Empire. The band of effective realms counts there from year 200, not 100 (`CONVERGENCE_FROM` in `tools/world_vitality/world_vitality.py`; the court's strength wanes after 150 years, VISION 4.3). VISION's table did not say so beside the band, so your reading was fair; I add the words. Please judge that preset from year 200 in `--bands`. A player standing in it makes no difference to this.
+
+## 2026-12-24 12:35 ET, from the lead: THE OWNER'S ORDER OF TODAY, it wins over what stands above
+The full slice comes first, "open country / full procedural poi build". Read SLICE_PLAN.md section 7 and PLACE_BODIES.md: every one of the 88 kinds of place gets a body of its own.
+Your bodies: ruined_tower, hillfort, drowned_village, stilt_village_ruin, cliff_dwellings, shipwreck, frozen_ship, sand_swallowed_caravan (a builder exists), bandit_camp, smugglers_cove, wreckers_light, battlefield, plague_pit, kurgan, mausoleum_row, giant_grave, bog_body_site. What can be dug there is dug with your spade. Name READY what runs on next6; then these. Y pushes the contract first (claude/cloud-y-bodies).
