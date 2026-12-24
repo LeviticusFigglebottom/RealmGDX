@@ -944,7 +944,7 @@ func _take_item(cmd: GameCommand) -> void:
 			return
 		at = p.pos
 		victim = int(p.owner)
-	elif npcs.has(from):
+	elif npcs.has(from) and (npcs[from] as Node).call(&"is_present"):      # by day most of them are out: nobody's purse hangs here then
 		at = (npcs[from] as RigActor).global_position + Vector3(0, 0.8, 0)
 	if at == Vector3.INF or a.global_position.distance_to(at) > PICK_REACH + 0.8:
 		caption.emit("Out of reach.", "refusal")
@@ -1062,6 +1062,11 @@ func _deed(d: Dictionary, source: String) -> void:
 
 ## Who saw it: present, awake NPCs by facing cone, hearing and a clear physics line.
 func witnesses_of(agent: int, victim: int, act_pos: Vector3) -> Array:
+	return Witness.witnesses(store, agent, victim, act_pos, observers(), _los)
+
+
+## The room's eyes, as CrimeWitness reads them (also the awareness eye's: InnHud).
+func observers() -> Array:
 	var obs := []
 	for id: int in npcs:
 		var n = npcs[id]
@@ -1070,7 +1075,7 @@ func witnesses_of(agent: int, victim: int, act_pos: Vector3) -> Array:
 		var eye: Vector3 = n.global_position + Vector3(0, 1.1 if n.sitting != &"" else 1.5, 0)
 		obs.append({"id": id, "pos": eye, "facing": Vector3(sin(n.rotation.y), 0, cos(n.rotation.y)),
 			"awake": n.seat_action != &"sleep" or n.mode != &"seat"})
-	return Witness.witnesses(store, agent, victim, act_pos, obs, _los)
+	return obs
 
 
 func _los(from: Vector3, to: Vector3) -> bool:

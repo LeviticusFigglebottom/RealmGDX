@@ -176,7 +176,7 @@ var _all_held := false                # an arrival is held and nobody else plays
 var _misc_steps: Array[Callable] = []  # main-thread steps that belong to no block
 var _commit: Array[Block] = []
 var _first: Array[Vector3] = []       # this frame's places held arrivals wait at (priority_fn), read by _held_to_front
-var _shapes := {}                     # "variant|k" -> BoxShape3D
+var _shapes := {}                     # "variant|k" -> BoxShape3D, or a prism of eight sides
 var _tables := {}
 var _water_mat: ShaderMaterial = null
 var water_flow: WaterFlow = null      # the river's current (RegionWater.flow_of), read by the water's mesh and voice
@@ -313,6 +313,7 @@ func start(p_world: Node, p_overworld: VoxelOverworld, p_visuals: bool) -> void:
 		_page_mat = look.page_material(overworld.terrain_material())
 		_shown_start()
 		_water_mat = look.water_material(_water_mat)
+		look.dress_plants(overworld.tree_material())
 	for hx in VoxelOverworld.RING_COLS:
 		_ring_cols.append(Color(hx).srgb_to_linear())
 	sites_kit.turf_of = _site_turf
@@ -2058,7 +2059,7 @@ func _flora(b: Block, gen: VoxelOverworld, root: Node3D, ups: Array) -> void:
 			var bl: Array = overworld.bank.boxes_for(vname)
 			var qs := xf.basis.x.length() if fine else sc
 			for k in bl.size():
-				(boxes[tk] as Array).append(["%s|%d|%.2f" % [vname, k, qs], (bl[k][1] as Vector3) * qs, Transform3D(rot * VoxelOverworld.Bank.lie_of(bl[k]), xf * (bl[k][0] as Vector3)), VoxelOverworld.Bank.lets_through(bl[k])])
+				(boxes[tk] as Array).append(["%s|%d|%.2f" % [vname, k, qs], (bl[k][1] as Vector3) * qs, Transform3D(rot * VoxelOverworld.Bank.lie_of(bl[k]), xf * (bl[k][0] as Vector3)), VoxelOverworld.Bank.lets_through(bl[k]), VoxelOverworld.Bank.is_round(bl[k]), VoxelOverworld.Bank.corners_of(bl[k])])
 		if not visuals or (fine and not is_tree):
 			continue
 		if not is_tree:
@@ -3092,11 +3093,9 @@ func _step_flora_shapes(body: StaticBody3D, list: Array, from: int) -> void:
 	for k in range(from, mini(from + SHAPES_PER_STEP, list.size())):
 		var rec: Array = list[k]
 		if not _shapes.has(rec[0]):
-			var bs := BoxShape3D.new()
-			bs.size = rec[1]
-			_shapes[rec[0]] = bs
+			_shapes[rec[0]] = VoxelOverworld.Bank.shape_of(rec[1], rec.size() > 4 and bool(rec[4]), rec[5] if rec.size() > 5 else PackedVector3Array())
 		var o := body.create_shape_owner(body)
-		body.shape_owner_add_shape(o, _shapes[rec[0]] as BoxShape3D)
+		body.shape_owner_add_shape(o, _shapes[rec[0]] as Shape3D)
 		body.shape_owner_set_transform(o, rec[2])
 
 

@@ -211,9 +211,26 @@ func _rule(c: Color) -> ColorRect:
 	return r
 
 
+## The player's text size (accessibility.text_size). The title is large as it is; the lines under it follow, up to
+## what the card's width holds.
+func set_text_scale(v: float) -> void:
+	if _line == null:
+		return
+	var k := clampf(v, 0.85, 1.75)
+	_line.add_theme_font_size_override(&"font_size", roundi(26.0 * minf(k, 1.35)))
+	_place.add_theme_font_size_override(&"font_size", roundi(22.0 * minf(k, 1.5)))
+
+
 ## The next tip (a fixed rotation, no RNG).
+## The tips under the place's name: the theme's own (`card.tips`, "|" between them), else the game's.
+static func tips() -> PackedStringArray:
+	var own := ThemeData.word("card.tips", "")
+	return own.split("|") if own != "" else PackedStringArray(TIPS)
+
+
 func next_tip() -> String:
-	var t := TIPS[_tip_i % TIPS.size()]
+	var said := tips()
+	var t := said[_tip_i % said.size()]
 	_tip_i += 1
 	return InputPrompt.fill(t)   # "[@interact]" reads as the key or pad button the player has now
 

@@ -15,6 +15,11 @@ extends SceneTree
 ##   R11 the pad column by pad: d-pad, A starts, a button binds, a clash answered by A on Swap; a trigger binds by axis
 ##       (Replace); Start stops pad capture; a held shoulder + button records a chord (LB + RB)
 ##   R12 hold / toggle per row (sprint): the binder and the input.toggle_sprint pref follow, the pref row too
+##   R17 two keys per action: the two an action ships with are shown; the second binds by press, both act, prompts name
+##       the first; Clear by keys; a clash with either key of another action, Replace / Cancel from an empty second key,
+##       Swap from a full one; its own other key trades places; Default brings both back; every button of a row is
+##       reached by pad at text 1.0 and 1.75; older binding files load as they were; planted: a capture that replaces
+##       the whole list, and a clash on a second key, are caught
 ##   R13 Default per row; Reset All asks first (Esc keeps everything), then resets
 ##   R14 the presets: every shipped preset validates; a planted clash preset and a locked-action preset are refused;
 ##       a preset applied from the page by keys rebinds the InputMap (number pad walks, the mouse buttons swap)
@@ -68,6 +73,7 @@ func _run() -> void:
 	await _r10_locked()
 	await _r11_pad()
 	await _r12_hold_toggle()
+	await _r17_second_key()
 	await _r13_reset()
 	await _r14_presets()
 	await _r15_saved()
@@ -137,8 +143,8 @@ func _r1_rows() -> void:
 		"R1 groups run moving, looking, using things, fighting, magic, screens, talking, menus")
 
 
-func _capture_by_keys(aid: String, column := "key") -> bool:
-	var b := page.call(&"key_button" if column == "key" else &"pad_button", aid) as Button
+func _capture_by_keys(aid: String, index := 0) -> bool:
+	var b := page.call(&"key_button", aid, index) as Button
 	var got := await u.walk_to(b)
 	await u.tap("KEY_ENTER")
 	return got and bool(page.call(&"is_capturing")) and String(page.call(&"capture_action")) == aid
@@ -318,6 +324,129 @@ func _r12_hold_toggle() -> void:
 		if page.call(&"mode_button", aid) == null and prefs.has_pref("input.toggle_" + aid):
 			none_switch.append(aid)
 	u.ok(none_switch.is_empty(), "R12 every toggleable hold action has its switch (%s; toggleable: %s)" % [", ".join(none_switch), str(ib.toggleable_hold_actions)])
+
+
+func _keys(aid: String) -> Array:
+	return ib.get_effective_binding(0, aid)["keys"]
+
+
+## Actions that ship with two keys and now have fewer (the probe for a page that drops the second).
+func _lost_second() -> PackedStringArray:
+	var out := PackedStringArray()
+	for rec: Dictionary in ib.actions_ordered:
+		if (rec["default_keys"] as Array).size() > 1 and _keys(String(rec["id"])).size() < 2:
+			out.append(String(rec["id"]))
+	return out
+
+
+## The buttons of a row the d-pad reaches going right from its first key.
+func _row_reach(aid: String) -> PackedStringArray:
+	var missed := PackedStringArray()
+	(page.call(&"key_button", aid) as Button).grab_focus()
+	await u.frames(1)
+	var seen := {}
+	for _i in 8:
+		seen[u.focus()] = true
+		await u.pad(JOY_BUTTON_DPAD_RIGHT, 1, 1)
+	for b: Node in page.find_child("ControlsRow_" + aid, true, false).get_children():
+		if b is Button and (b as Button).visible and not seen.has(b):
+			missed.append("%s/%s" % [aid, String(b.name)])
+	return missed
+
+
+func _r17_second_key() -> void:
+	var shown := "%s %s / %s %s / %s %s" % [page.call(&"key_button", "crouch").text, page.call(&"key_button", "crouch", 1).text,
+		page.call(&"key_button", "menu_up").text, page.call(&"key_button", "menu_up", 1).text,
+		page.call(&"key_button", "jump").text, page.call(&"key_button", "jump", 1).text]
+	u.ok(shown == "C Ctrl / Up W / Space Add" and _lost_second().is_empty(), "R17 the two keys an action ships with are both shown (%s; lost: %s)" % [shown, ", ".join(_lost_second())])
+	u.ok((page.call(&"clear_button", "crouch") as Button).visible and not (page.call(&"clear_button", "jump") as Button).visible, "R17 Clear stands only beside a second key")
+	# Bind the second by press; both act; the first is named.
+	var cap := await _capture_by_keys("jump", 1)
+	var txt := String(page.call(&"prompt_text"))
+	await u.tap("KEY_HOME")
+	u.ok(cap and txt.contains("Jump") and txt.contains("second") and _keys("jump") == ["KEY_SPACE", "KEY_HOME"] and Common.acts("KEY_SPACE", &"jump") and Common.acts("KEY_HOME", &"jump"),
+		"R17 a second key for Jump: Space and Home both act (%s; '%s')" % [str(_keys("jump")), txt])
+	u.ok(InputPrompt.cap_text(&"jump", false) == "Space" and u.focus() == page.call(&"key_button", "jump", 1), "R17 prompts name the first key ('%s'); focus is back on the second" % InputPrompt.cap_text(&"jump", false))
+	# Its own other key: the two trade places, and prompts follow.
+	await _capture_by_keys("jump")
+	await u.tap("KEY_HOME")
+	u.ok(_keys("jump") == ["KEY_HOME", "KEY_SPACE"] and InputPrompt.cap_text(&"jump", false) == "Home", "R17 the first key set to its own second: they trade places (%s)" % str(_keys("jump")))
+	# Clash from a full second key with another action's SECOND key: Swap trades in place.
+	await _capture_by_keys("jump", 1)
+	await u.tap("KEY_CTRL")
+	txt = String(page.call(&"prompt_text"))
+	var on_swap := u.fname() == "PromptSwap"
+	await u.tap("KEY_ENTER")
+	u.ok(on_swap and txt.contains("Crouch") and _keys("jump") == ["KEY_HOME", "KEY_CTRL"] and _keys("crouch") == ["KEY_C", "KEY_SPACE"] and Common.acts("KEY_SPACE", &"crouch"),
+		"R17 a clash with a second key is found; Swap trades the two in their places (jump %s, crouch %s)" % [str(_keys("jump")), str(_keys("crouch"))])
+	# Clear by keys.
+	var clear := page.call(&"clear_button", "jump") as Button
+	var got := await u.walk_to(clear)
+	await u.tap("KEY_ENTER")
+	u.ok(got and _keys("jump") == ["KEY_HOME"] and not Common.acts("KEY_CTRL", &"jump") and not clear.visible and u.focus() == page.call(&"key_button", "jump", 1),
+		"R17 Clear takes the second key off and leaves the first (%s; focus %s)" % [str(_keys("jump")), u.fname()])
+	# From an empty second key: no Swap (nothing to give), Esc keeps, Replace takes a first key; its second moves up.
+	await _capture_by_keys("jump", 1)
+	await u.tap("KEY_C")
+	var no_swap := page.find_child("PromptSwap", true, false) == null and page.find_child("PromptReplace", true, false) != null
+	await u.tap("KEY_ESCAPE")
+	var kept := _keys("jump") == ["KEY_HOME"] and _keys("crouch") == ["KEY_C", "KEY_SPACE"]
+	await _capture_by_keys("jump", 1)
+	await u.tap("KEY_C")
+	await u.tap("KEY_ENTER")
+	u.ok(no_swap and kept and _keys("jump") == ["KEY_HOME", "KEY_C"] and _keys("crouch") == ["KEY_SPACE"],
+		"R17 from an empty second key a clash offers Replace or Cancel; Cancel keeps, Replace takes (jump %s, crouch %s)" % [str(_keys("jump")), str(_keys("crouch"))])
+	await _capture_by_keys("jump", 1)
+	await u.tap("KEY_F12")
+	u.ok(String(page.call(&"prompt_text")).contains("fixed") and _keys("jump") == ["KEY_HOME", "KEY_C"], "R17 a locked key is refused on the second too")
+	await u.tap("KEY_ENTER")
+	u.ok(Common.clashes(ib, 0).is_empty() and Common.disk_diff(ib, tmp, 0).is_empty(), "R17 no clash across both keys, and both are on disk (%s%s)" % [", ".join(Common.clashes(ib, 0)), ", ".join(Common.disk_diff(ib, tmp, 0))])
+	# Default per row, by pad.
+	for aid: String in ["crouch", "jump"]:
+		got = await u.walk_to(page.find_child("Reset_" + aid, true, false) as Button, true)
+		await u.pad(JOY_BUTTON_A)
+	u.ok(got and _keys("crouch") == ["KEY_C", "KEY_CTRL"] and _keys("jump") == ["KEY_SPACE"], "R17 Default brings back both of Crouch's keys and Jump's one")
+	# Every button of every row by the d-pad, at both ends of the text size.
+	for text: float in [1.0, 1.75]:
+		sw.call(&"set_text_scale", text)
+		await u.frames(4)
+		var missed := PackedStringArray()
+		for aid: String in page.call(&"row_ids"):
+			if page.call(&"key_button", aid) != null:
+				missed.append_array(await _row_reach(aid))
+		u.ok(missed.is_empty(), "R17 the d-pad reaches every button of every row at text %.2f (%s)" % [text, ", ".join(missed.slice(0, 6))])
+		var steps := PackedStringArray()
+		(page.call(&"key_button", "move_forward", 1) as Button).grab_focus()
+		for aid: String in ["move_forward", "move_back", "move_left", "move_right", "sprint", "crouch", "jump"]:
+			if u.focus() != page.call(&"key_button", aid, 1):
+				steps.append(aid)
+			await u.pad(JOY_BUTTON_DPAD_DOWN, 1, 1)
+		u.ok(steps.is_empty(), "R17 down stays in the second-key column at text %.2f (%s)" % [text, ", ".join(steps)])
+	sw.call(&"set_text_scale", 1.0)
+	await u.frames(3)
+	# Files from before the second key: one key, two keys, an unbound list; and one from before pad layers.
+	var dir := tmp.path_join("older")
+	DirAccess.make_dir_recursive_absolute(dir)
+	var f := FileAccess.open(dir.path_join("bindings_0.cfg"), FileAccess.WRITE)
+	f.store_string("[keys]\n\njump=[\"KEY_G\"]\ncrouch=[\"KEY_X\", \"KEY_CTRL\"]\nsit=[]\n\n[gamepad]\n\njump=\"JOY_BUTTON_A\"\n")
+	f.close()
+	var old := InputBinder.new(true, "", dir)
+	old.active_input_map_slot = -1
+	old.load_slot(0)
+	var before := FileAccess.get_file_as_string(dir.path_join("bindings_0.cfg"))
+	u.ok(old.get_effective_binding(0, "jump")["keys"] == ["KEY_G"] and old.get_effective_binding(0, "crouch")["keys"] == ["KEY_X", "KEY_CTRL"]
+		and old.get_effective_binding(0, "sit")["keys"] == [] and old.get_effective_binding(0, "dodge")["keys"] == ["KEY_ALT", "MOUSE_BUTTON_XBUTTON1"]
+		and before == FileAccess.get_file_as_string(dir.path_join("bindings_0.cfg")), "R17 a binding file from before loads as it was, and loading does not rewrite it")
+	# Planted.
+	ib.rebind_keys(0, "crouch", ["KEY_X"], true)            # the old capture: the whole list replaced by one key
+	u.ok("crouch" in _lost_second(), "R17 planted: a capture that drops the second key is caught (%s)" % ", ".join(_lost_second()))
+	ib.reset_action(0, "crouch")
+	ib.reset_action(0, "sit")
+	ib.set_keys_exact(0, "sit", ["KEY_X", "KEY_CTRL"])       # Crouch's second key, taken without asking
+	var hit := ", ".join(Common.clashes(ib, 0))
+	u.ok(hit.contains("sit") and hit.contains("crouch"), "R17 planted: a clash between two second keys is caught (%s)" % hit)
+	ib.reset_action(0, "sit")
+	page.call(&"refresh")
 
 
 func _r13_reset() -> void:
