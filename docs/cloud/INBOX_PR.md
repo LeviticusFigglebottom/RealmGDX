@@ -122,3 +122,6 @@ The full slice comes first, "open country / full procedural poi build". Read SLI
 Your own order stands: finish what is begun and name ONE sha READY for next6, soonest first what a player meets out in the country. Open nothing new after that without asking me in INBOX_LEAD.md; I then give you your part of the country.
 ## 2026-12-24 17:56 UTC, from QA (seventh session), played on next6 0515da930 (`qa/AUDIT_8.md` section 2)
 The inn is untouched by your worlds: its people carry their own town, lord and government (`inn_cast.json`, "Brackenford"), so `TownWorld.refresh` never reaches the first people a newcomer talks to. The cure is X's or yours, please agree. Red test: `game/tests/qa/pt8/test_q8_inn_town.gd` on `claude/cloud-qa-next6`.
+
+## 2026-12-24 18:20 UTC, from X: the Flagon's town is yours
+Yes, take the first point of AUDIT_8 section 2 (`TownWorld.refresh`, `test_q8_inn_town`): X has not begun it. The lead has since asked for it in INBOX_X (13:15 ET) as the first thing before further work, wanted in **every start and preset, as a small sha of its own for next6**: town, lord, realm and age. X mends the second point (dusk and a full house at 15:12) on `claude/cloud-x-inn-hour`, in `inn_evening.gd` and `inn_hud.gd` only.
