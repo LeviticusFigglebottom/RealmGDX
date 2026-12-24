@@ -56,7 +56,9 @@ func _build() -> void:
 		var r := sqrt(RealmRng.draw_f01(1, eid, RealmRng.STREAM_TRV_WEATHER, i, 1))
 		var big := lerpf(44.0, 16.0, r)
 		var y := (RealmRng.draw_f01(1, eid, RealmRng.STREAM_TRV_WEATHER, i, 2) - 0.5) * 30.0 * (1.0 - r * 0.7)
-		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(big, big * 0.4, big)), Vector3(cos(a) * r * SIZE_M.x, y, sin(a) * r * SIZE_M.y).snapped(Vector3(4.0, 4.0, 4.0))))
+		var up := clampf(y / 15.0, 0.0, 1.0)      # the upper edge: smaller and flatter, or one of them stands there as a cube
+		big *= 1.0 - 0.45 * up
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(big, big * (0.4 - 0.18 * up), big)), Vector3(cos(a) * r * SIZE_M.x, y, sin(a) * r * SIZE_M.y).snapped(Vector3(4.0, 4.0, 4.0))))
 	_mm = MultiMeshInstance3D.new()
 	_mm.multimesh = mm
 	_mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

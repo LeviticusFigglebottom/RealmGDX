@@ -482,7 +482,7 @@ static func snow_of(snow: Dictionary, is_worn: bool, mean_c: float, deep_winter:
 	var line := float(snow.get("line_y", 9999.0)) - maxf(FROZEN_C - mean_c, 0.0) * SNOW_DROP_M
 	var least := float(snow.get("least", 0.0))
 	var most := float(snow.get("most", 1.0))
-	if is_worn:
+	if is_worn and (least > 0.0 or deep_winter):      # a land that is white on its heights alone is green in the valley
 		# Deep winter covers the wood's floor as well: `most` counts as much as `least`, for in a frozen world the snowline lies under the valley.
 		least = maxf(least, WHITE_SNOW if deep_winter else WORN_SNOW)
 		most = maxf(most, WHITE_SNOW if deep_winter else 0.0)

@@ -38,6 +38,8 @@ const TICK_S := 0.25
 const REACH_M := 2.6
 const MAX_DAYS_PER_ROLL := 14
 const SAMPLE_M := 0.5
+const FURTHER_M := 55.0                   # a plot with no clear ground about its spot is sought so far off, by a road
+const VALLEY_M := 120.0                   # ... and then anywhere
 const PAD_M := 0.45                       # the house prefab's pad reaches 8 voxels (0.5 m) under its floor
 const GRAMMAR_TYPE := {"plot_cottage": "cottage", "plot_workshop": "longhouse", "plot_shopfront": "townhouse"}
 
@@ -222,7 +224,9 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 		for s_v: Variant in ad.restored.keys():
 			apply_restored(int(s_v), ad.take_restored(int(s_v)))
 	if here(_slot()):
+		var lt := Time.get_ticks_usec()
 		_ensure_site(site_of(_slot()))
+		LoadTrace.add("homestead.plot", lt)
 	for s2: Variant in state.keys():
 		_refresh_house(int(s2))
 
@@ -316,16 +320,32 @@ func _ensure_site(i: int) -> Dictionary:
 	var gp := ValleyGroundedProps.of(host)
 	var fp := Rect2(-size * 0.5, size)
 	var rec := {}
-	if gp.world == world:
+	var mine := _owner_of(i)
+	if mine >= 0 and (state[mine] as Dictionary).has("at"):       # bought: it lies where his save says
+		var k: Array = state[mine]["at"]
+		rec = {"at": Vector2(float(k[0]), float(k[2])) / 1000.0, "y": float(k[1]) / 1000.0, "yaw": float(k[3]) / 1000.0}
+	elif gp.world == world:
 		# by a road first (the table, at the plot's front, within road_max of a road's edge), else anywhere clear
 		var by_road := spec.duplicate()
 		by_road["road_max"] = float(pc.get("road_max", 9.0))
-		rec = _find_ground(gp, by_road, fp, want, float(sd.get("search", 30.0)), table_l)
+		var near := float(sd.get("search", 30.0))
+		rec = _find_ground(gp, by_road, fp, want, near, table_l)
 		if rec.is_empty():
-			rec = _find_ground(gp, spec, fp, want, float(sd.get("search", 30.0)), table_l)
+			rec = _find_ground(gp, spec, fp, want, near, table_l)
+		if rec.is_empty() and mine >= 0:       # bought before its place was written down: as it was laid then, on the wanted spot, clear or not
+			rec = {"at": want, "yaw": 0.0, "y": world.terrain_y_at(want.x, want.y)}
+		# Nothing clear there: wider about it, then about the other plots' spots. Never where it is not clear.
+		if rec.is_empty():
+			rec = _find_ground(gp, by_road, fp, want, FURTHER_M, table_l, near)
+		for other: Dictionary in all:
+			if rec.is_empty() and other != sd:
+				rec = _find_ground(gp, by_road, fp, Vector2(float(other["want"][0]), float(other["want"][1])), FURTHER_M, table_l, 0.0)
+		if rec.is_empty():
+			rec = _find_ground(gp, spec, fp, want, VALLEY_M, table_l, near)
 	if rec.is_empty():
-		push_warning("ValleyHomestead: no clear ground for plot %d near %s; standing it there anyway" % [i, want])
-		rec = {"at": want, "yaw": 0.0, "y": world.terrain_y_at(want.x, want.y)}
+		push_warning("ValleyHomestead: no clear ground for plot %d near %s nor in the whole valley; none is for sale" % [i, want])
+		sites[i] = {}
+		return {}
 	var at: Vector2 = rec["at"]
 	var pos := Vector3(at.x, float(rec["y"]), at.y)
 	var xf := Transform3D(Basis(Vector3.UP, float(rec["yaw"])), pos)
@@ -333,9 +353,25 @@ func _ensure_site(i: int) -> Dictionary:
 	var site := {"index": i, "pos": pos, "yaw": float(rec["yaw"]), "xf": xf, "size": size, "moved_m": at.distance_to(want),
 		"table": _ground(xf * table_l), "door": _ground(xf * Vector3(float(da[0]), 0.0, float(da[1]))), "nodes": {}}
 	sites[i] = site
+	if mine >= 0:
+		state[mine]["at"] = _place_of(site)
 	gp._keep.append(Vector3(at.x, at.y, size.length() * 0.5 + 0.5))   # later props and the make-way keep off it
 	_build_table(site)
 	return site
+
+
+## Who has bought the plot of site `i` in the valley now built, or -1.
+func _owner_of(i: int) -> int:
+	for slot: int in state:
+		if not (state[slot] as Dictionary).is_empty() and int(state[slot]["site"]) == i and here(slot):
+			return slot
+	return -1
+
+
+## A site's place for the save: [x, y, z in mm, yaw in mrad].
+static func _place_of(site: Dictionary) -> Array:
+	var p: Vector3 = site["pos"]
+	return [roundi(p.x * 1000.0), roundi(p.y * 1000.0), roundi(p.z * 1000.0), roundi(wrapf(float(site["yaw"]), -PI, PI) * 1000.0)]
 
 
 func _ground(p: Vector3) -> Vector3:
@@ -344,10 +380,12 @@ func _ground(p: Vector3) -> Vector3:
 
 ## ValleyGroundedProps' rule for a footprint of our own: rings outward from `want`, the first level spot wins, else
 ## the nearest mostly level one. {at, yaw, y} or {}.
-func _find_ground(gp: ValleyGroundedProps, spec: Dictionary, fp: Rect2, want: Vector2, reach: float, use_l: Vector3) -> Dictionary:
+func _find_ground(gp: ValleyGroundedProps, spec: Dictionary, fp: Rect2, want: Vector2, reach: float, use_l: Vector3, from := -1.0) -> Dictionary:
 	var best := {}
-	var n := int(ceil(reach / SAMPLE_M))
-	for ring in n + 1:
+	var by := float(spec["road_max"]) + Vector2(use_l.x, use_l.z).length() + 2.0 if spec.has("road_max") else INF      # further off its front cannot reach
+	var grain := SAMPLE_M if from < 0.0 else ValleyGroundedProps.FAR_GRAIN_M
+	var n := int(ceil(reach / grain))
+	for ring in range(int(ceil(from / grain)) if from >= 0.0 else 0, n + 1):      # within `from` it was looked at before
 		var cands: Array[Vector2] = []
 		if ring == 0:
 			cands.append(want)
@@ -355,8 +393,11 @@ func _find_ground(gp: ValleyGroundedProps, spec: Dictionary, fp: Rect2, want: Ve
 			var steps := ring * 8
 			for k in steps:
 				var a := TAU * float(k) / float(steps)
-				cands.append(want + Vector2(cos(a), sin(a)) * float(ring) * SAMPLE_M)
+				cands.append(want + Vector2(cos(a), sin(a)) * float(ring) * grain)
 		for at: Vector2 in cands:
+			# Its middle, and for a plot by a road the road's own nearness, are asked before anything is turned or sampled.
+			if world.road_edge_at(at.x, at.y) > by or gp._blocked(at, spec) != "":
+				continue
 			var yaw := gp._yaw_for(spec, at)
 			var fit := _fit_plot(gp, spec, fp, at, yaw, use_l)
 			if fit.is_empty():
@@ -365,7 +406,7 @@ func _find_ground(gp: ValleyGroundedProps, spec: Dictionary, fp: Rect2, want: Ve
 				return {"at": at, "yaw": yaw, "y": float(fit["y"])}
 			if best.is_empty() or float(fit["slope"]) < float(best["slope"]):
 				best = {"at": at, "yaw": yaw, "y": float(fit["y"]), "slope": float(fit["slope"])}
-		if not best.is_empty() and ring * SAMPLE_M >= 2.0 + (best["at"] as Vector2).distance_to(want):
+		if not best.is_empty() and ring * grain >= 2.0 + (best["at"] as Vector2).distance_to(want):
 			break
 	return best
 
@@ -374,21 +415,24 @@ func _find_ground(gp: ValleyGroundedProps, spec: Dictionary, fp: Rect2, want: Ve
 ## trees), its front (the table) is within road_max of a road when asked, and the ground rises no more than
 ## PAD_M under it: the builders level it, the house standing at the highest ground with its pad down to the lowest.
 func _fit_plot(gp: ValleyGroundedProps, spec: Dictionary, fp: Rect2, at: Vector2, yaw: float, use_l: Vector3) -> Dictionary:
-	var lo := INF
-	var hi := -INF
-	for p in ValleyGroundedProps._samples(fp, at, yaw):
-		if gp._blocked(p, spec) != "":
-			return {}
-		var h := world.terrain_y_at(p.x, p.y)
-		lo = minf(lo, h)
-		hi = maxf(hi, h)
-	if hi - lo > PAD_M:
-		return {}
 	if spec.has("road_max"):
 		var u := Basis(Vector3.UP, yaw) * use_l
 		var re := world.road_edge_at(at.x + u.x, at.y + u.z)
 		if re > float(spec["road_max"]) or re < 1.0:
 			return {}
+	if gp._corner_blocked(spec, fp, at, yaw, PAD_M):
+		return {}
+	var lo := INF
+	var hi := -INF
+	var pts := ValleyGroundedProps._samples(fp, at, yaw)
+	for first in 11:                                 # far apart first: most that cannot be is seen within a few looks
+		for i in range(first, pts.size(), 11):
+			var p := pts[i]
+			var h := world.terrain_y_at(p.x, p.y)
+			lo = minf(lo, h)
+			hi = maxf(hi, h)
+			if hi - lo > PAD_M or gp._blocked(p, spec) != "":
+				return {}
 	return {"y": hi, "slope": hi - lo}
 
 
@@ -876,6 +920,8 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 			if not _pay(slot, plot_price()):
 				return {"ok": false, "error": "short", "line": word("short")}
 			state[slot] = ValleyHomesteadSave.make_slot(site_of(slot), "", {}, -1, 0, "", world.settlement_id if world != null else 0)
+			if not (sites.get(site_of(slot), {}) as Dictionary).is_empty():
+				state[slot]["at"] = _place_of(sites[site_of(slot)])
 			_journal(slot, word("journal_bought"))
 			return {"ok": true, "line": word("bought_plot")}
 		"plan":
@@ -1469,8 +1515,11 @@ func capture_slot(slot: int) -> Dictionary:
 	var st: Dictionary = state.get(slot, {})
 	if st.is_empty():
 		return {}
-	return ValleyHomesteadSave.make_slot(int(st["site"]), String(st["plan"]), st["pile"], int(st["paid_stage"]), int(st["work_days"]), String(st["shop"]),
+	var out := ValleyHomesteadSave.make_slot(int(st["site"]), String(st["plan"]), st["pile"], int(st["paid_stage"]), int(st["work_days"]), String(st["shop"]),
 		int(st.get("settlement", 0)), st.get("places", {}))
+	if st.has("at"):
+		out["at"] = (st["at"] as Array).duplicate()
+	return out
 
 
 func apply_restored(slot: int, d: Dictionary) -> void:
@@ -1479,4 +1528,6 @@ func apply_restored(slot: int, d: Dictionary) -> void:
 		return
 	state[slot] = ValleyHomesteadSave.make_slot(int(d.get("site", 0)), String(d.get("plan", "")), d.get("pile", {}),
 		int(d.get("paid_stage", -1)), int(d.get("work_days", 0)), String(d.get("shop", "")), int(d.get("settlement", 0)), d.get("places", {}))
+	if d.has("at"):
+		state[slot]["at"] = (d["at"] as Array).map(func(v: Variant) -> int: return int(v))
 	_drop_house(slot)
