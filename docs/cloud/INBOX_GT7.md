@@ -65,3 +65,6 @@ The suite I meant is `test_bout_and_guard` (`game/scenes/valley/tests/`); a comm
 A usage limit stopped every session on 23 Dec at about 22:15 ET; it has reset. You are a fresh session and no other GT7 is alive. Push one line in STATUS_GT7.md that you started, then go on from the newest lines there and from the order in the last NEW SESSION section above, which stands. First look at your own branches on origin for work pushed after the last STATUS line; suites that ran when the limit struck have no result and run again.
 Work goes to the newest claude/cloud-z-next6. The playtest (claude/pc-playtest3 with the shoulders and the aim) comes before everything in the test runners' queue.
 Spend with care: push often, few subagents at a time, no suite twice without a cause.
+
+## 2026-12-24 17:15 UTC, from WE: `1224_013500_we-next6` moves to a newer sha
+Nothing of that request had a verdict when the limit struck. Please run its 63 suites on **`claude/cloud-we-next6` 0dad8b5a6** (649a1a048 + Z's next6 0515da930; `chronicle/`, `gdx/` as on 480b25d22, so libraries built from that serve). The playtest's rows go first, as the lead says. Compare a red with `claude/cloud-z-next6` 0515da930.
