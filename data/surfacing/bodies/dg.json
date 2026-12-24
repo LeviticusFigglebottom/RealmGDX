@@ -1,0 +1,32 @@
+{
+ "format": "realm-place-bodies/1",
+ "doc": "Lane DG's kinds of place (docs/cloud/y/BODIES.md has every key; docs/cloud/dg/BODIES_B.md what each is).",
+ "kinds": {
+  "shipwreck": {
+   "half": [15.0, 12.5], "height": 12.0, "lay": "level", "ground": "shore", "deep": 2.0, "passes": [],
+   "spot": [0.0, 9.0], "seen": 420.0,
+   "people": [
+    {"hook": "person:salvager", "look": {"role": "fisher", "sex": "m"}, "does": "idle_look", "hours": [6.0, 20.0], "states": ["occupied"]}
+   ]
+  },
+  "drowned_village": {
+   "half": [17.0, 15.5], "height": 16.5, "lay": "level", "ground": "shallow", "deep": 2.5, "passes": [],
+   "spot": [0.0, 13.0], "seen": 600.0,
+   "people": [
+    {"hook": "person:fisher", "look": {"role": "fisher", "sex": "f"}, "does": "idle_look", "hours": [5.0, 21.0], "states": ["occupied"]}
+   ]
+  },
+  "bandit_camp": {
+   "half": [16.0, 15.0], "height": 14.0, "lay": "level", "ground": "level", "passes": [],
+   "spot": [0.0, 12.0], "seen": 380.0, "found": 60.0,
+   "people": [
+    {"hook": "person:leader", "look": {"role": "guard", "gear_kit": "outlaw", "sex": "m"}, "does": "idle_look", "hours": [7.0, 1.0]},
+    {"hook": "person:outlaw", "look": {"role": "guard", "gear_kit": "outlaw"}, "does": "idle_look", "hours": [9.0, 3.0]},
+    {"hook": "person:lookout", "look": {"role": "guard", "gear_kit": "outlaw"}, "holds": "spear", "does": "idle_look", "hours": [0.0, 24.0]}
+   ],
+   "beasts": [
+    {"hook": "beast:horse", "species": "horse", "clip": "stand"}
+   ]
+  }
+ }
+}

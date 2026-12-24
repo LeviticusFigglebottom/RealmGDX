@@ -6,43 +6,45 @@ extends RefCounted
 ## -Z. She lies in one of three ways: both halves nearly upright; the bow rolled on its side, open to the land; the
 ## stern drawn down into the surf and the bow high. Where she broke, what masts stand and how far the planks are gone
 ## differ with every seed.
-## states: occupied (salvagers camp under her sail), abandoned, ruined (ribs). used: robbed, tended (the drowned have
-## been buried and somebody lays flowers), burnt (for her iron). hook `dig`: a sailor's grave in the sand.
+## states: occupied (salvagers camp under her sail), abandoned, ruined (ribs). Searched: the strongbox empty, the cargo
+## smashed, ruts up the beach; tended: her drowned are buried, with flowers; burnt (for her iron) by its cause.
+## hook `dig`: a sailor's grave in the sand.
 
 const D := preload("res://world/pois/bodies/dg/dg_draw_b.gd")
 
-const FLOOR := 0.62          # the hold's floor over the keel
-const DECK := 3.05
+const FLOOR := 0.6          # the hold's floor over the keel
+const DECK := 2.72
+## Its ground, in its own axes: dry from z = edge on, `bed` m under its floor over `shelf` m, the water's face at `level`.
+const WATER := {"edge": -1.5, "bed": 1.2, "shelf": 7.0, "level": -0.35}
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
-	var gone := D.wear(c)
+	var gone := D.wear(c, spec)
 	D.role(c, "weed", ["kelp", "seagrass", "moss"])
 	D.role(c, "tarred", ["tar", "dplank"])
 	var l := D.Lines.new()
-	l.ln = c.rrange(21.0, 24.5)
-	l.beam = c.rrange(6.2, 7.2)
-	l.depth = c.rrange(3.9, 4.3)
-	l.sheer = c.rrange(1.0, 1.7)
+	l.ln = c.rrange(17.5, 20.5)
+	l.beam = c.rrange(5.3, 6.1)
+	l.depth = c.rrange(3.45, 3.75)
+	l.sheer = c.rrange(0.9, 1.5)
 	l.full = c.rrange(2.8, 3.8)
 	var way := 1.0 if c.r01() < 0.5 else -1.0          # which way her bow points along the beach
 	var broke := c.rrange(-0.02, 0.2)
 	var lie := c.rint(0, 2)
 	var heel := (1.0 if c.r01() < 0.62 else -1.0) * deg_to_rad(c.rrange(9.0, 17.0)) * way
-	var yaw := way * PI * 0.5 + deg_to_rad(c.rrange(-16.0, 16.0))
-	var aft := D.Frame.new(c, Vector3(-way * 1.1, -0.66, -0.6), Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, heel) * Basis(Vector3.RIGHT, deg_to_rad(c.rrange(1.0, 4.0) - (7.0 if lie == 2 else 0.0))))
+	var yaw := way * PI * 0.5
+	var aft := D.Frame.new(c, Vector3(-way * 1.1, -0.66, -0.6), Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, heel) * Basis(Vector3.RIGHT, deg_to_rad(-7.0 if lie == 2 else 0.0)))
 	# The fore half swung off and thrown up on the ledge: bow high.
-	var swing := deg_to_rad(c.rrange(10.0, 24.0)) * (1.0 if c.r01() < 0.5 else -1.0)
-	var pivot := aft.w(Vector3(0.0, 0.0, broke * l.ln * 0.5)) + Vector3(way * 2.6, 0.0, 0.0)
-	var fb := Basis(Vector3.UP, yaw + swing) * Basis(Vector3.BACK, -heel * c.rrange(0.3, 0.9)) * Basis(Vector3.RIGHT, -deg_to_rad(c.rrange(5.0, 9.0)))
+	var pivot := aft.w(Vector3(0.0, 0.0, broke * l.ln * 0.5)) + Vector3(way * 2.4, 0.0, c.rrange(-1.2, 1.2))
+	var fb := Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, -heel * c.rrange(0.3, 0.9)) * Basis(Vector3.RIGHT, -deg_to_rad(c.rrange(2.0, 3.4)))
 	if lie == 1:
 		# On her side: the deck looks at the land, the keel at the sea.
 		var roll := deg_to_rad(c.rrange(48.0, 62.0))
-		fb = Basis(Vector3.UP, yaw + swing * 0.6) * Basis(Vector3.BACK, roll)
+		fb = Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, roll)
 		if (fb * Vector3.UP).z < 0.0:
-			fb = Basis(Vector3.UP, yaw + swing * 0.6) * Basis(Vector3.BACK, -roll)
+			fb = Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, -roll)
 	elif lie == 2:
-		fb = fb * Basis(Vector3.RIGHT, -deg_to_rad(4.0))
+		fb = fb * Basis(Vector3.RIGHT, -deg_to_rad(2.5))
 	var foot := -0.6
 	if lie == 1:
 		# She rests on her bilge, a good way down in the sand.
@@ -50,38 +52,43 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			for side: float in [-1.0, 1.0]:
 				foot = maxf(foot, -(fb * l.at(broke + 0.1, float(q) / 11.0, side)).y - 0.75)
 	var fore := D.Frame.new(c, Vector3(pivot.x, foot, pivot.z - (1.6 if lie == 1 else 0.0)) - fb * Vector3(0.0, 0.0, broke * l.ln * 0.5), fb)
+	var e := D.dress(c, spec)
 	_rocks(c, fore, l)
-	_half(c, spec, aft, l, -0.86, broke - 0.03, gone, true)
-	_half(c, spec, fore, l, broke + 0.03, 1.0, gone, false, lie == 1)
-	_stern(c, spec, aft, l, gone)
-	_bow(c, fore, l, gone)
+	_half(c, e, aft, l, -0.86, broke - 0.03, gone, true)
+	_half(c, e, fore, l, broke + 0.03, 1.0, gone, false, lie == 1)
+	_stern(c, e, spec, aft, l, gone)
+	_bow(c, e, fore, l, gone)
 	_hold(c, spec, aft, fore, l, broke, gone, lie == 1)
-	_masts(c, aft, fore, l, gone, lie == 1)
+	_masts(c, e, aft, fore, l, gone, lie == 1)
 	if D.used(spec, "burnt"):
 		D.scorch(c, 0.52)
+		D.scorch(e, 0.52)
 	# The surf has packed sand under her counter.
 	var sp := aft.w(Vector3(0.0, 0.0, l.at(-0.86, 0.3, 1.0).z))
 	D.swell(c, "sand", "sand", sp.x - 2.4, sp.z - 2.4, sp.x + 2.4, sp.z + 2.4, func(x: float, z: float) -> float:
 		return 1.0 * (1.0 - Vector2(x - sp.x, z - sp.z).length() / 2.2), 0.5)
-	_beach(c, spec, aft, way, gone)
+	_beach(e, spec, way)
+	D.weather(c, gone)
+	D.weather(e, gone)
 
 
 ## One half of her: skin, floor, deck, keel; torn along the break.
-static func _half(c: PoiCanvas, spec: Dictionary, f: D.Frame, l: D.Lines, u0: float, u1: float, gone: float, is_aft: bool, on_side := false) -> void:
+static func _half(c: PoiCanvas, e: PoiCanvas, f: D.Frame, l: D.Lines, u0: float, u1: float, gone: float, is_aft: bool, on_side := false) -> void:
 	var salt := c.seed_v + (17 if is_aft else 43)
 	var stove := Vector2(lerpf(u0, u1, c.rrange(0.3, 0.7)), c.rrange(0.45, 0.7))
 	var stove_side := 1.0 if c.r01() < 0.5 else -1.0
 	var tear := u1 if is_aft else u0
 	var skin_holes := func(u: float, h: float, side: float) -> bool:
-		# The tear: jagged by strakes.
+		# The tear: jagged by strakes. Planks go by lengths of two feet, not by crumbs.
 		var j := 0.05 + 0.10 * VoxelVolume.hash3(int(h * 15.0), int(side) + 3, salt)
 		if absf(u - tear) < j:
 			return true
 		if side == stove_side and Vector2((u - stove.x) * l.ln * 0.5, (h - stove.y) * 4.2).length() < 0.9 + gone * 0.7:
 			return true
-		var n := VoxelVolume.value_noise(u * l.ln * 0.5, float(int(h * 14.0)) * 1.7 + side * 40.0, salt)
+		var n := VoxelVolume.value_noise(floorf(u * l.ln * 0.5 / 0.6 + float(int(h * 11.0) % 3) * 0.33) * 0.6, float(int(h * 11.0)) * 1.7 + side * 40.0, salt)
 		return n < gone * gone * (0.2 + 0.8 * h) + (0.12 if gone > 0.7 and not is_aft else 0.0)
-	D.skin(f, l, "plank", u0, u1, skin_holes, 0.8, "weed", 1.25, 1.36 if is_aft else 1.0)
+	D.skin(f, l, "plank", u0, u1, skin_holes, 1.45, "weed", 1.25, 1.36 if is_aft else 1.0, e)
+	var loose := D.Frame.new(e, f.at, f.b)
 	# The castle's walls go up only aft of its bulkhead: what stands before it is cut down to the rail.
 	f.bar("timber", Vector3(0.0, 0.0, l.at(u0, 0.0, 1.0).z), Vector3(0.0, 0.0, l.at(u1, 0.0, 1.0).z + (0.6 if is_aft else -0.6)), 0.34)
 	var floor_holes := func(u: float, _x: float) -> bool:
@@ -106,9 +113,9 @@ static func _half(c: PoiCanvas, spec: Dictionary, f: D.Frame, l: D.Lines, u0: fl
 		var hw := l.half_at(u, DECK) - 0.1
 		if is_aft and u > -0.42 and u < -0.1:
 			for s: float in [-1.0, 1.0]:
-				f.bar("timber", Vector3(s * 0.7, DECK - 0.2, l.at(u, 0.7, 1.0).z), Vector3(s * hw, DECK - 0.2, l.at(u, 0.7, 1.0).z), 0.22)
+				loose.bar("timber", Vector3(s * 0.7, DECK - 0.2, l.at(u, 0.7, 1.0).z), Vector3(s * hw, DECK - 0.2, l.at(u, 0.7, 1.0).z), 0.22)
 			continue
-		f.bar("timber", Vector3(-hw, DECK - 0.2, l.at(u, 0.7, 1.0).z), Vector3(hw, DECK - 0.2, l.at(u, 0.7, 1.0).z), 0.22)
+		loose.bar("timber", Vector3(-hw, DECK - 0.2, l.at(u, 0.7, 1.0).z), Vector3(hw, DECK - 0.2, l.at(u, 0.7, 1.0).z), 0.22)
 	# The rail, where it is not torn off.
 	for side: float in [-1.0, 1.0]:
 		var prev := Vector3.INF
@@ -116,29 +123,31 @@ static func _half(c: PoiCanvas, spec: Dictionary, f: D.Frame, l: D.Lines, u0: fl
 			var u2 := lerpf(maxf(u0, -0.42) if is_aft else u0, u1, float(q2) / 24.0)
 			var p := l.at(u2, 1.0, side)
 			if prev != Vector3.INF and not bool(skin_holes.call(u2, 0.99, side)):
-				f.bar("timber", prev, p, 0.22)
+				loose.bar("timber", prev, p, 0.22)
 			prev = p
 
 
 ## The transom with its windows, the cabin, its bulkhead and door, the poop and the stairs up to it.
-static func _stern(c: PoiCanvas, spec: Dictionary, f: D.Frame, l: D.Lines, gone: float) -> void:
+static func _stern(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, f: D.Frame, l: D.Lines, gone: float) -> void:
 	var u := -0.86
 	var z := l.at(u, 1.0, 1.0).z
 	var top := l.rail(u) * 1.36
+	var o := D.Frame.new(e, f.at, f.b)
 	var y := 0.2
 	while y < top:
 		var hw := l.half(u, minf(y / l.rail(u), 1.36))
-		var zz := l.at(u, y / l.rail(u), 1.0).z
+		var zz := l.at(u, 0.75, 1.0).z
 		f.box("plank" if y > 1.3 else "weed", Vector3(-hw, y, zz - 0.12), Vector3(hw, minf(y + 0.3, top), zz + 0.06))
 		y += 0.3
 	D.role(c, "trim", ["gold", "saffron"])
 	var wy := DECK + 0.95
 	for q in 3:
 		var x := (float(q) - 1.0) * 1.15
-		f.box("trim", Vector3(x - 0.42, wy - 0.14, z - 0.36), Vector3(x + 0.42, wy + 1.05, z - 0.1))
-		f.box("", Vector3(x - 0.28, wy, z - 0.45), Vector3(x + 0.28, wy + 0.9, z + 0.4))
-		f.box("dark", Vector3(x - 0.05, wy, z - 0.22), Vector3(x + 0.05, wy + 0.9, z - 0.12))
-	f.box("trim", Vector3(-l.half(u, 1.0) * 0.96, wy - 0.42, z - 0.34), Vector3(l.half(u, 1.0) * 0.96, wy - 0.24, z - 0.1))
+		o.box("trim", Vector3(x - 0.42, wy - 0.14, z - 0.36), Vector3(x + 0.42, wy + 1.05, z - 0.1))
+		f.box("", Vector3(x - 0.42, wy - 0.14, z - 0.45), Vector3(x + 0.42, wy + 1.05, z + 0.4))
+		o.box("", Vector3(x - 0.28, wy, z - 0.45), Vector3(x + 0.28, wy + 0.9, z + 0.4))
+		o.box("dark", Vector3(x - 0.05, wy, z - 0.22), Vector3(x + 0.05, wy + 0.9, z - 0.12))
+	o.box("trim", Vector3(-l.half(u, 1.0) * 0.96, wy - 0.42, z - 0.34), Vector3(l.half(u, 1.0) * 0.96, wy - 0.24, z - 0.1))
 	# Cut the high walls away forward of the bulkhead.
 	var ub := -0.44
 	var zb := l.at(ub, 1.0, 1.0).z
@@ -158,7 +167,7 @@ static func _stern(c: PoiCanvas, spec: Dictionary, f: D.Frame, l: D.Lines, gone:
 	D.deck(f, l, "plank", poop, u + 0.01, ub, poop_holes)
 	for q3 in 3:
 		var u4 := lerpf(u + 0.05, ub - 0.05, float(q3) / 2.0)
-		f.bar("timber", Vector3(-l.half(u4, 1.0), poop - 0.16, l.at(u4, 1.0, 1.0).z), Vector3(l.half(u4, 1.0), poop - 0.16, l.at(u4, 1.0, 1.0).z), 0.2)
+		o.bar("timber", Vector3(-l.half(u4, 1.0), poop - 0.16, l.at(u4, 1.0, 1.0).z), Vector3(l.half(u4, 1.0), poop - 0.16, l.at(u4, 1.0, 1.0).z), 0.2)
 	# Up out of the hold, and from the deck to the poop.
 	var hz0 := l.at(-0.12, 0.7, 1.0).z
 	_stair(f, Vector3(0.0, FLOOR, hz0 + 0.3), Vector3(0.0, DECK, hz0 - 2.4), 1.0)
@@ -166,17 +175,19 @@ static func _stern(c: PoiCanvas, spec: Dictionary, f: D.Frame, l: D.Lines, gone:
 	_stair(f, Vector3(side * (hb - 0.75), DECK, zb + poop - DECK + 0.2), Vector3(side * (hb - 0.75), poop, zb + 0.0), 0.95)
 	f.box("", Vector3(side * (hb - 0.75) - 0.45, poop + 0.05, zb - 0.4), Vector3(side * (hb - 0.75) + 0.45, poop + 1.9, zb + 0.4))
 	# The stern lantern on its iron.
-	f.bar("iron", Vector3(0.0, top - 0.3, z), Vector3(0.0, top + 1.3, z - 0.35), 0.1)
-	D.lantern(c, f.w(Vector3(0.0, top + 1.5, z - 0.4)), D.alive(c) or D.used(spec, "tended"), 10.0)
-	f.box("iron", Vector3(-0.1, top + 1.1, z - 0.45), Vector3(0.1, top + 1.4, z - 0.3))
-	c.hook("view", f.w(Vector3(0.0, poop, lerpf(z, zb, 0.5))))
+	o.bar("iron", Vector3(0.0, top - 0.3, z), Vector3(0.0, top + 1.3, z - 0.35), 0.1)
+	D.lantern(e, f.w(Vector3(0.0, top + 1.5, z - 0.4)), D.alive(c) or D.used(spec, "tended"), 10.0)
+	o.box("iron", Vector3(-0.1, top + 1.1, z - 0.45), Vector3(0.1, top + 1.4, z - 0.3))
+	c.hook("act:view", f.w(Vector3(0.0, poop, lerpf(z, zb, 0.5))))
 	# The master's table and his log.
-	f.box("plank", Vector3(-1.4, DECK + 0.7, z + 1.0), Vector3(-0.5, DECK + 0.82, z + 1.9))
-	f.box("timber", Vector3(-1.05, DECK, z + 1.35), Vector3(-0.85, DECK + 0.7, z + 1.55))
-	f.box("canvas", Vector3(-1.1, DECK + 0.82, z + 1.3), Vector3(-0.8, DECK + 0.9, z + 1.6))
-	c.hook("read", f.w(Vector3(-0.3, DECK, z + 1.5)))
+	o.box("plank", Vector3(-1.4, DECK + 0.7, z + 1.0), Vector3(-0.5, DECK + 0.82, z + 1.9))
+	o.box("timber", Vector3(-1.05, DECK, z + 1.35), Vector3(-0.85, DECK + 0.7, z + 1.55))
+	D.book(o, Vector3(-0.95, DECK + 0.82, z + 1.45), D.used(spec, "read"))
+	if D.used(spec, "view"):
+		D.pennant(e, f.w(Vector3(0.0, top + 1.2, z - 0.3)))
+	c.hook("act:read", f.w(Vector3(-0.3, DECK, z + 1.5)))
 	# The rudder, hanging by one iron.
-	f.box("timber", Vector3(-0.1, 0.1, z - 0.9), Vector3(0.1, l.rail(u) * 0.8, z - 0.1))
+	o.box("timber", Vector3(-0.1, 0.1, z - 0.9), Vector3(0.1, l.rail(u) * 0.8, z - 0.1))
 
 
 ## Treads from a to b, each a hand high, on two strings.
@@ -190,7 +201,7 @@ static func _stair(f: D.Frame, a: Vector3, b: Vector3, wide: float) -> void:
 
 
 ## Stem, bowsprit, the figure under it, the hawse and the anchor's chain.
-static func _bow(c: PoiCanvas, f: D.Frame, l: D.Lines, gone: float) -> void:
+static func _bow(c: PoiCanvas, e: PoiCanvas, f: D.Frame, l: D.Lines, gone: float) -> void:
 	var prev := l.at(1.0, 0.0, 1.0)
 	prev.x = 0.0
 	for q in range(1, 9):
@@ -199,14 +210,15 @@ static func _bow(c: PoiCanvas, f: D.Frame, l: D.Lines, gone: float) -> void:
 		f.bar("timber", prev, p, 0.34)
 		prev = p
 	f.bar("timber", prev, prev + Vector3(0.0, 0.7, 0.3), 0.34)
+	var o := D.Frame.new(e, f.at, f.b)
 	var b0 := prev + Vector3(0.0, -0.1, -2.2)
 	var b1 := prev + Vector3(0.0, 1.5, 2.7 if gone < 0.7 else 1.0)
-	f.bar("timber", b0, b1, 0.3)
+	o.bar("timber", b0, b1, 0.3)
 	# A woman of painted wood, one arm out over the water she did not see in time.
 	var g := prev + Vector3(0.0, -0.75, 0.3)
-	f.bar("cloth", g + Vector3(0.0, -0.75, -0.3), g + Vector3(0.0, 0.1, 0.1), 0.42)
-	f.bar("bone", g + Vector3(0.0, 0.1, 0.1), g + Vector3(0.0, 0.5, 0.24), 0.26)
-	f.bar("bone", g + Vector3(0.0, 0.0, 0.15), g + Vector3(0.1, 0.25, 0.75), 0.12)
+	o.bar("cloth", g + Vector3(0.0, -0.75, -0.3), g + Vector3(0.0, 0.1, 0.1), 0.42)
+	o.bar("bone", g + Vector3(0.0, 0.1, 0.1), g + Vector3(0.0, 0.5, 0.24), 0.26)
+	o.bar("bone", g + Vector3(0.0, 0.0, 0.15), g + Vector3(0.1, 0.25, 0.75), 0.12)
 	# The forecastle: a low raised deck.
 	var y := l.rail(0.8) - 0.35
 	var holes := func(u: float, x: float) -> bool:
@@ -257,33 +269,34 @@ static func _hold(c: PoiCanvas, spec: Dictionary, aft: D.Frame, fore: D.Frame, l
 	D.swell(c, "sand", "sand", m.x - 5.0, m.z - 4.0, m.x + 5.0, m.z + 5.0, func(x: float, z: float) -> float:
 		var d := Vector2((x - m.x) / 4.4, (z - m.z) / 3.6).length()
 		return 0.28 * (1.0 - d * d) + 0.05 * sin(x * 2.0 + z))
-	c.hook("hold", Vector3(m.x, 0.25, m.z))
+	c.hook("inside", Vector3(m.x, 0.25, m.z))
 	if gone > 0.3 and not D.used(spec, "tended"):
 		var b := aft.w(Vector3(0.9, FLOOR + 0.12, za - 1.4))
 		D.fallen(c, b.x, b.z, c.rrange(0.0, TAU), b.y)
 
 
 ## What stands and what came down: always one mast to know her by from afar.
-static func _masts(c: PoiCanvas, aft: D.Frame, fore: D.Frame, l: D.Lines, gone: float, on_side: bool) -> void:
+static func _masts(c: PoiCanvas, e: PoiCanvas, aft: D.Frame, fore: D.Frame, l: D.Lines, gone: float, on_side: bool) -> void:
 	var main_z := l.at(-0.02, 0.5, 1.0).z - 0.3
 	var mizzen_z := l.at(-0.62, 0.5, 1.0).z
 	var stands := gone < 0.6 or c.r01() < 0.35
-	var hv := c.rrange(8.2, 9.8) if stands else c.rrange(4.8, 5.8)
-	_mast(c, aft, Vector3(0.0, 0.3, main_z), hv, 0.4, stands, gone, l)
-	_mast(c, aft, Vector3(0.0, DECK, mizzen_z), c.rrange(5.0, 6.2) if not stands else c.rrange(3.6, 4.4), 0.28, not stands, gone, l)
+	var hv := c.rrange(7.8, 9.2) if stands else c.rrange(4.4, 5.4)
+	_mast(e, aft, Vector3(0.0, 0.3, main_z), hv, 0.4, stands, gone, l)
+	_mast(e, aft, Vector3(0.0, DECK, mizzen_z), c.rrange(5.0, 6.2) if not stands else c.rrange(3.6, 4.4), 0.28, not stands, gone, l)
 	if on_side:
 		# Still stepped, it lies out over the beach with her.
 		var fz := l.at(0.45, 0.6, 1.0).z
-		fore.bar("timber", Vector3(0.0, 0.3, fz), Vector3(0.0, 9.0, fz), 0.36)
-		fore.bar("timber", Vector3(-2.2, 7.2, fz + 0.2), Vector3(1.4, 7.0, fz + 0.2), 0.2)
+		var out := D.Frame.new(e, fore.at, fore.b)
+		out.bar("timber", Vector3(0.0, 0.3, fz), Vector3(0.0, 8.0, fz), 0.36)
+		out.bar("timber", Vector3(-2.2, 6.4, fz + 0.2), Vector3(1.4, 6.2, fz + 0.2), 0.2)
 		return
 	# The foremast went over the side: butt on the deck, head on the beach or in the sea.
 	var z := l.at(0.5, 0.6, 1.0).z
-	fore.bar("timber", Vector3(0.0, FLOOR, z), Vector3(0.0, DECK + 1.1, z), 0.36)
+	fore.bar("timber", Vector3(0.0, FLOOR, z), Vector3(0.0, DECK + 1.0, z), 0.36)
 	var butt := fore.w(Vector3(0.0, DECK + 1.2, z))
 	var tip := butt + Vector3(c.rrange(-2.5, 2.5), 0.0, 7.4)
 	tip.y = 0.2
-	var f := D.Frame.new(c, Vector3.ZERO)
+	var f := D.Frame.new(e, Vector3.ZERO)
 	f.bar("timber", butt, tip, 0.32)
 	var yc := butt.lerp(tip, 0.62)
 	var along := Vector3(2.3, 0.0, c.rrange(-0.5, 0.5))
@@ -292,9 +305,11 @@ static func _masts(c: PoiCanvas, aft: D.Frame, fore: D.Frame, l: D.Lines, gone: 
 	c.take(yc.x, yc.z, 2.6, 2.6)
 
 
-static func _mast(c: PoiCanvas, f: D.Frame, foot: Vector3, hv: float, t: float, yard: bool, gone: float, l: D.Lines) -> void:
+static func _mast(e: PoiCanvas, on: D.Frame, foot: Vector3, hv: float, t: float, yard: bool, gone: float, l: D.Lines) -> void:
+	var c := e
 	var top := foot + Vector3(0.0, hv, 0.0)
-	f.bar("timber", foot, top, t)
+	on.bar("timber", foot, top, t)
+	var f := D.Frame.new(e, on.at, on.b)
 	if not yard:
 		# Snapped: a splintered head.
 		for q in 3:
@@ -329,19 +344,18 @@ static func _mast(c: PoiCanvas, f: D.Frame, foot: Vector3, hv: float, t: float, 
 ## The ledge she struck, on the sea's side and under her bow.
 static func _rocks(c: PoiCanvas, fore: D.Frame, l: D.Lines) -> void:
 	var b := fore.w(Vector3(0.0, 0.0, l.ln * 0.40))
-	for q in 9:
-		var x := clampf(b.x + c.rrange(-4.0, 3.0), -c.half.x + 1.6, c.half.x - 1.6)
-		var z := clampf(b.z - 1.5 + c.rrange(-6.0, 1.8), -c.half.y + 1.6, c.half.y)
-		var r := c.rrange(0.8, 1.9)
-		var hv := c.rrange(0.5, 1.5) if z < b.z - 2.6 else c.rrange(0.2, 0.55)
-		c.blob("rubble", Vector3(c.vi(x), float(c.gy) - 3.0, c.vk(z)), Vector3(r * 8.0, hv * 8.0 + 3.0, r * 6.5), 0.4)
-		if hv > 0.8:
-			var f := D.Frame.new(c, Vector3(x, 0.0, z), Basis(Vector3.UP, c.rrange(0.0, 3.0)) * Basis(Vector3.RIGHT, c.rrange(-0.4, 0.4)))
-			f.box("rubble", Vector3(-r * 0.45, -1.2, -r * 0.4), Vector3(r * 0.45, hv * 1.4, r * 0.4))
+	for q in 5:
+		var x := clampf(b.x + c.rrange(-4.0, 3.0), -c.half.x + 1.8, c.half.x - 1.8)
+		var z := clampf(b.z - 1.5 + c.rrange(-6.0, 1.8), -c.half.y + 1.8, c.half.y)
+		var r := c.rrange(0.7, 1.5)
+		var hv := c.rrange(0.6, 1.7) if z < b.z - 2.6 else c.rrange(0.2, 0.5)
+		var f := D.Frame.new(c, Vector3(x, 0.0, z), Basis(Vector3.BACK, c.rrange(-0.3, 0.3)))
+		f.box("rubble", Vector3(-r, -1.8, -r * 0.7), Vector3(r, hv * 0.6, r * 0.7))
+		f.box("rubble", Vector3(-r * 0.6, 0.0, -r * 0.5), Vector3(r * 0.4, hv, r * 0.4))
 
 
 ## What the tide laid out before her, and who has been here since.
-static func _beach(c: PoiCanvas, spec: Dictionary, aft: D.Frame, way: float, gone: float) -> void:
+static func _beach(c: PoiCanvas, spec: Dictionary, way: float) -> void:
 	var robbed := D.used(spec, "robbed")
 	# Her anchor, a fluke in the sand.
 	var ax := way * c.rrange(5.0, 8.0)
@@ -395,6 +409,8 @@ static func _beach(c: PoiCanvas, spec: Dictionary, aft: D.Frame, way: float, gon
 		f.bar("iron", Vector3(gx + 0.45, 0.0, gz - 1.2), Vector3(gx + 0.45, 0.9, gz - 1.2), 0.1)
 		D.lantern(c, Vector3(gx + 0.45, 1.5, gz - 1.2), true, 6.0, 1.0)
 	c.take(gx, gz, 1.0, 1.5)
+	c.hook("person:salvager", Vector3(way * 5.9, 0.0, 10.4))
+	c.take(way * 5.9, 10.4, 0.7, 0.7)
 	if D.alive(c):
 		# Salvagers: her own topsail for a roof, a fire, a sledge with what they have cut out of her.
 		var sx := way * 3.4
@@ -408,7 +424,6 @@ static func _beach(c: PoiCanvas, spec: Dictionary, aft: D.Frame, way: float, gon
 		D.put(c, "bedroll", sx - 0.7, 9.7, 0, {})
 		c.take(sx, 9.8, 2.2, 1.9)
 		D.put(c, "fire", sx + way * 3.4, 9.0, 0, {})
-		c.hook("person", Vector3(sx + way * 2.5, 0.0, 10.2))
 		var sl := D.Frame.new(c, Vector3(sx - way * 0.4, 0.0, 6.6))
 		sl.boards("plank", Vector3(-1.1, 0.2, -0.5), Vector3(1.1, 0.7, 0.5), 1, 0.25)
 		sl.bar("timber", Vector3(-1.4, 0.1, -0.5), Vector3(1.4, 0.1, -0.5), 0.2)
@@ -419,3 +434,11 @@ static func _beach(c: PoiCanvas, spec: Dictionary, aft: D.Frame, way: float, gon
 			for q3 in 22:
 				var z3 := 4.0 + float(q3) * 0.35
 				D.box(c, "stain", s2 + 0.3 * sin(z3 * 0.5), 0.0, z3, s2 + 0.3 * sin(z3 * 0.5) + 0.12, 0.1, z3 + 0.3)
+
+
+static func parts(spec: Dictionary) -> Array:
+	return D.dress_part(spec)
+
+
+static func draw_part(_id: String, c: PoiCanvas, spec: Dictionary) -> void:
+	D.dress_draw(c, spec)
