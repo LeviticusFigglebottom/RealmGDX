@@ -4,6 +4,15 @@
 
 **2026-12-24 17:10 UTC: new session started (after the usage limit).** Going on with `claude/cloud-pr-six` b4aa142c7: newest next6 in, the lane's gate, one sha READY; then the second blind playing, DG's word about old_empire.
 
+## 24 December, 18:50 UTC (this session)
+**`claude/cloud-pr-six` b8bc4a8b7 = b4aa142c7 + next6 0515da930 + the mends below. Not READY yet:** its last suites run. Next: next6 ef1aaf9ca and the Flagon's mend in, then the sha.
+- **The Flagon's people live in Belorgard now** (QA AUDIT_8, the lead 13:15 ET): own small sha on next6 ef1aaf9ca, **`claude/cloud-pr-flagon` 42d82e69b**. Name, ruler, realm, laws and world are the street's, told anew at every coming in; in a Dark Age Marta speaks of a chief. `test_inn_town` 8 of 8, in Dark Age and Free Cities; the ruler's and the war's start, the purse and the G32 gate are running.
+- **Soak of the joined history (PR + U + W + WE): 6 of 6 within every band**, ten seeds, 300 years, all probes (`WORLD_VITALITY.md` run UC). **For SP:** plots in a hundred years (median) old_empire 0, dark_age 2, frontier 1, free_cities 1, provinces 11, wide country 112; under half the seeds only in old_empire (4 of 10). Coups by year 300: 20, 0, 0, 0, 3, 27. Longest famine 4.1 years.
+- **DG's word about old_empire at year 100: by design,** the band counts there from year 200; VISION 4.2 says so now.
+- `data_tools_ci` 106 of 106; every script loads (2,751); the three new suites and nearly all of the lane's own are green.
+- **What the merges had broken, mended, each red before and green now:** a life taken over was no longer greeted by name (X's words by rank came over it; now each neighbour says his name once, then X's words); a ruler's counsel could be a child, and another man came in the street; New Journey no longer offered the prophet and the driven beasts, though both come (a list from before they were built).
+- **Trap:** a valley suite takes 4 GB: three engines at most, by a lock; five at once got four of mine killed (rc 137, run again).
+
 ## 24 December, 02:45 UTC
 **One branch holds everything of this lane: `claude/cloud-pr-six` b4aa142c7** = past (kin, take over anyone, Free Cities) + `dark` + `wide` + `blind`, on Z's next6 2f63e23b4 (Z's word: it goes into next6). **Its new suites are green; NOT READY until the lane's gate has run** (asked of GT7, `gate/REQ_*_cloud-pr-six.md`).
 - **Green on it:** every script loads; `test_hungry_night` 13 of 13, `test_wide_country_down` 12 of 12, `test_any_sword` 10 of 10, `test_we_sight_journey` (WE's); `chronicle_ci` with goldens but for one gate (below); `data_tools_ci` first half (one generated document written anew), second half running.
