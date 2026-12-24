@@ -292,6 +292,7 @@ func _stand_bodies(lv: Node, w: ValleyWorld) -> void:
 		lv.add_child(bodies)
 		bodies.setup(w, _body_ground(w, d), _seed(lv), bool(w.get(&"build_visuals_enabled")) and StandIns.shown())
 		bodies.state_of = body_state.bind(lv)
+		bodies.sky_of = func(id: String) -> Dictionary: return sky_of_place(lv, plan_row(id))
 	var ses := _session(lv)
 	var home := ses.settlement_culture(ses.active_settlement_id) if ses != null else ""
 	var vt := WildPlaces.ValleyTerrain.new(w.landscape)
@@ -1134,6 +1135,20 @@ func _camp_occupied(lv: Node) -> bool:
 	return not seen
 
 
+## The weather that lies on a place (PoiSky): the valley's own land for the valley's, the design's for the country's.
+func sky_of_place(lv: Node, p: Dictionary) -> Dictionary:
+	if p.is_empty():
+		return PoiSky.MILD
+	var w := _world(lv)
+	var at: Vector3 = p["pos"]
+	var d: Object = (w.get(&"region") as Object).get(&"design") if w != null and w.get(&"region") != null else null
+	var land := String(d.call(&"biome_at", at.x, at.z)) if d != null and not BASIN.has_point(Vector2(at.x, at.z)) else ""
+	var s := _session(lv)
+	if land == "" and s != null:
+		land = s.home_biome()
+	return PoiSky.of(s, land)
+
+
 func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 	var p := place_by_id(id)
 	var poi := String(p["poi"])
@@ -1146,9 +1161,13 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 	for s: String in states:
 		if s != "day" and s != "night" and sw.has(s):
 			st_words.append(String(sw[s]))
-	var facts: Array = [{"k": String(w.get("facts_who", "Who")), "v": wp.occupant(poi, states)}]
+	var sky := sky_of_place(lv, p)
+	var away := PoiSky.gone_in(poi, sky) and String(e.get("template", "")) in ["work", "camp"]
+	var facts: Array = [{"k": String(w.get("facts_who", "Who")), "v": wp.occupant(poi, states) if not away else String((PoiSky.data()["words"] as Dictionary)["gone_in"])}]
 	if not st_words.is_empty():
 		facts.append({"k": String(w.get("facts_state", "State")), "v": ", ".join(st_words)})
+	if PoiSky.words(poi, sky) != "":
+		facts.append({"k": String(w.get("facts_weather", "")), "v": PoiSky.words(poi, sky)})
 	var boons := _active_boons(lv)
 	if not boons.is_empty():
 		facts.append({"k": String(w.get("facts_boon", "Blessing")), "v": ", ".join(boons)})
@@ -1161,7 +1180,8 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 			hint = (hint + " " + String(w.get("reveal_hint", ""))).strip_edges()
 		if String((c.get("effect", {}) as Dictionary).get("bless", "")) != "" and TownBlessing.had_now(lv):
 			hint = TownBlessing.word("refused")
-		choices.append({"id": String(c["id"]), "text": String(c["text"]), "hint": hint, "enabled": true})
+		var barred := PoiSky.shut(poi, String(c["id"]), sky)
+		choices.append({"id": String(c["id"]), "text": String(c["text"]), "hint": hint if barred == "" else barred, "enabled": barred == ""})
 	if String(e.get("template", "")) == "shrine":          # cloud SK magic: a vigil teaches one school
 		choices = choices.slice(0, choices.size() - 1) + ValleyMagicLife.shrine_choices(lv) + choices.slice(choices.size() - 1)
 	return {"title": WildPlaces.cap(String(e.get("title", poi))), "subtitle": "" if String(e.get("title", poi)).to_lower().trim_prefix("the ") == String(wp.registry_row(poi).get("name", "")).to_lower() else String(wp.registry_row(poi).get("name", "")),
@@ -1263,6 +1283,9 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 	var p := place_by_id(id)
 	var poi := String(p["poi"])
 	var ctx := _ctx(lv, p)
+	var barred := PoiSky.shut(poi, choice_id, sky_of_place(lv, p))      # what the weather forbids is refused with its reason
+	if barred != "":
+		return {"ok": false, "text": barred, "weather": true}
 	var r := wp.resolve(poi, choice_id, ctx)
 	if not bool(r.get("ok", false)) or bool(r.get("leave", false)):
 		return r
