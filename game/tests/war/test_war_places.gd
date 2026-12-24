@@ -6,10 +6,34 @@ extends SceneTree
 ##   WP3  a host that lies still has its camp beside the road; one on the march has none
 ##   WP4  a battlefield is fresh for FRESH_DAYS and gone after; its card has the dead and both realms
 ##   WP5  never on unfit ground, on Belorgard's page, on top of one another, or more than MAX
+##   WP7  each has room for its body beside its road; none is laid across one
 ##   WP6  every kind has a card, a way out of it, and words that fill
 ## Run: godot --headless --path game --script res://tests/war/test_war_places.gd
 
 const RT := preload("res://tests/roadlife/test_road_routes.gd")
+
+## Even ground and the net's roads (WildCountry.RegionTerrain's shape).
+class Flat extends RefCounted:
+	var roads: Dictionary
+	var wide := 2.0
+	func _init(p_roads: Dictionary) -> void:
+		roads = p_roads
+	func playable() -> Rect2:
+		return Rect2(-2000, -2000, 4000, 4000)
+	func height(_x: float, _z: float) -> float:
+		return 10.0
+	func river_edge(_x: float, _z: float) -> float:
+		return 500.0
+	func building_clear(_x: float, _z: float) -> bool:
+		return true
+	func road_edge(x: float, z: float) -> float:
+		var best := INF
+		for id: String in roads:
+			var pts: PackedVector2Array = roads[id]["pts"]
+			for i in range(1, pts.size()):
+				best = minf(best, Geometry2D.get_closest_point_to_segment(Vector2(x, z), pts[i - 1], pts[i]).distance_to(Vector2(x, z)))
+		return best - wide
+
 
 var checks := 0
 var fails := 0
@@ -67,7 +91,7 @@ func _run() -> void:
 	var rows: Array = plan.call(sg)
 	var lines := _of(rows, "siege_lines")
 	var off := Vector2((lines[0]["pos"] as Vector3).x, (lines[0]["pos"] as Vector3).z).distance_to(Vector2(600, 800)) if not lines.is_empty() else 0.0
-	_gate("WP2", lines.size() == 1 and off > 80.0 and off < 160.0 and _of(rows, "war_camp").is_empty() and String(lines[0]["site"]["story"]).contains("600 men of Vararford lie before Beton"), "the lines before the gate, and no second camp", "%.0f m off; %s" % [off, str(lines)])
+	_gate("WP2", lines.size() == 1 and off > 80.0 and off < 170.0 and _of(rows, "war_camp").is_empty() and String(lines[0]["site"]["story"]).contains("600 men of Vararford lie before Beton"), "the lines before the gate, and no second camp", "%.0f m off; %s" % [off, str(lines)])
 	var out := (Vector2((lines[0]["pos"] as Vector3).x, (lines[0]["pos"] as Vector3).z) - Vector2(600, 800)).normalized()
 	_gate("WP2", (lines[0]["face"] as Vector2).dot(out) > 0.99 and (posts[0]["face"] as Vector2).length() > 0.9, "one comes to the lines from the country's side, their bank toward the town; a post looks to its road")
 	var lifted := sg.duplicate(true)
@@ -88,6 +112,15 @@ func _run() -> void:
 	_gate("WP4", f.size() == 1 and int(f[0]["site"]["source"]["dead"]) == 212 and f[0]["site"]["source"]["sides"] == [10, 20] and String(f[0]["site"]["story"]).contains("12 days ago"), "a battle of twelve days ago lies where it was fought", str(f))
 	b["day"] = 88 + WarPlaces.FRESH_DAYS + 1
 	_gate("WP4p", _of(plan.call(b), "battlefield").is_empty(), "planted: two months on it is no fresh field")
+
+	# On flat land with only the roads in the way, each finds room for its real footprint (the country's own test: WarPlaces.fits).
+	var flat := Flat.new(roads)
+	var room := func(w: Dictionary) -> Array: return WarPlaces.plan(w, net, roads, WarPlaces.fits.bind(flat, []))
+	b["day"] = 90
+	_gate("WP7", _of(room.call(sg), "siege_lines").size() == 1 and _of(room.call(lifted), "war_camp").size() == 1 and _of(room.call(_w()), "border_post").size() == 2 and _of(room.call(b), "battlefield").size() == 1,
+		"each has room for its body beside the road")
+	flat.wide = 40.0
+	_gate("WP7p", _of(room.call(sg), "siege_lines").is_empty(), "planted: a road too wide for them, no lines are laid on it")
 
 	var many := _w()
 	for i in 30:

@@ -18,6 +18,7 @@ const MAX := 8
 const SPACE_M := 60.0
 const OFF_ROAD_M := 8.0             # a camp's front lies this far from the middle of its road, the camp behind it
 const POST_OFF_M := 5.0
+const LINES_OFF_M := 20.0           # the lines lie across, their end clear of the road: half their width and the road's
 const LINES_OUT_M := 45.0           # the besiegers' lines, past the town's edge
 const TOWN_CLEAR_M := 60.0
 
@@ -121,7 +122,7 @@ static func _sieges(w: Dictionary, net: Dictionary, roads: Dictionary) -> Array:
 		for e: Dictionary in net["ways"][node]:           # each road out of the town, the longest way first
 			var r: Dictionary = roads[e["road"]]
 			var out_m := float(t["radius"]) + LINES_OUT_M
-			spots.append_array(_by_road(r, out_m if bool(e["fwd"]) else float(r["len"]) - out_m, OFF_ROAD_M))
+			spots.append_array(_by_road(r, out_m if bool(e["fwd"]) else float(r["len"]) - out_m, LINES_OFF_M))
 		if spots.is_empty():
 			continue
 		out.append(_row("siege_lines", str(s["sid"]), spots[0], spots.slice(1), {"kind": "war", "realm": int(s["realm"]), "town": int(s["sid"]), "men": int(s["men"]), "war": true,
