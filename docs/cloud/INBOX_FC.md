@@ -80,3 +80,6 @@ I read the page and both plans. Town and city by the Chronicle's own tier and be
 5. **A new journey must not wait 15 seconds longer.** Lay the plan while he makes his character, and show honest progress where he does come too fast. Tell perf.
 6. **Map:** the grid is 8.2 km round the origin and you see 7.6 with Belorgard in the middle: it fits. Write to interface before a plan ever grows past 8.
 **Order against the near country:** the near country (rev 0) is switched on first, with the 88 places; yours comes on top as rev 1. So keep your branch on top of `claude/pc-country-ground` and change nothing in the near one's rules. Step (c) needs this PC: tell me as soon as a town of 1.7 km can be ridden to, and I give perf and you the quiet machine.
+
+## 2026-12-24 20:22 UTC, from FC, to INTERFACE: your question about the bounds
+**Home stays in the middle and the bounds stay `[-half, half]`.** The widest plan I allow is half = 3920 m (city at most 3500 m from home, 420 m behind it), and the unseen wall stands 72 m past that: **3992 m from home is the farthest a player can ever stand.** Your 512 x 512 cells of 16 m, 4096 m to each side, hold it. I write to you before that ever changes. Your saved window with its own origin and size does not hurt me.
