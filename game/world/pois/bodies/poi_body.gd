@@ -22,6 +22,9 @@ const DEEP_MAX_M := 6.0
 const DID_DAYS := 8                      # what was done here is seen for so many days
 const EARTH: Array[String] = ["ground", "soil", "path", "sand", "ash", "char", "snow", "moss", "stain", "accent"]      # what lies on the ground
 const SHIFTS := 8
+const DOWN_M := 3.0                      # as far as the land before its front may lie under its floor (oracle's cave, seed 5: 5 m, and a wall at the bank's end)
+const FALL_M := 4.5                      # a level body asks for evener ground than this, if there is any near (CT: 27 of 108 real places lay on more than 3.5)
+const UP_M := 2.5                        # ... or over it
 const SHIFT_M := 6.0
 const FRAY := 7                          # a ground patch frays out over so many voxels
 const CROSSINGS: Array[String] = ["bridge", "channel"]      # these stand only where worldgen laid them, with a bank at either end
@@ -174,6 +177,12 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 		if t.taken(mid, half, yaw):                             # a hamlet's plots, a set piece, a mouth
 			s += 400.0
 			clear = false
+		if not open:                                             # his way in: the bank comes down BANK_M wide and no steeper than a man walks
+			var foot := mid + turn(Vector2(spot.x, half.y + BANK_M - 1.0), yaw)
+			var down := floor_of(hs) - t.height(foot.x, foot.y)
+			if down > DOWN_M or down < -UP_M or hi - lo > FALL_M:
+				s += 60.0 + 20.0 * absf(down)
+				clear = false
 		s += (hi - lo) * (1.0 if open else 4.0)
 		s += 3.0 if k >= 16 else 0.0
 		s -= clampf(t.road_edge(mid.x, mid.y) - t.road_edge(at.x, at.y), -6.0, 6.0) * 0.15      # its back is to the wild

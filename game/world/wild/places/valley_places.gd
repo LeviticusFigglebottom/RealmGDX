@@ -72,6 +72,7 @@ var last_outcome: Dictionary = {}
 var toast_log: Array[String] = []
 var plan_count := 0              # times the valley was planned (tests: once per world and day)
 var last_found: Dictionary = {}  # the last discovery: {id, journal, pin} (the surfaces' answers, "" = queued)
+var finds := {}                     # each of them by its id (two may come at one glance)
 
 var _lv: Node = null
 var _plan_key := ""
@@ -1001,6 +1002,7 @@ func discover(lv: Node, id: String, quiet := false) -> bool:
 		_toast(lv, WildPlaces.fill(warn, _nwords(id)["vars"]) if warn != "" else WildPlaces.fill(String(w.get("discovered_toast", "{Title}")), vars))
 	var s := _session(lv)
 	last_found = {"id": id, "journal": "no surfaces", "pin": "no surfaces"}
+	finds[id] = last_found
 	if s != null and s.surfaces != null:
 		last_found["journal"] = s.surfaces.submit(slot, &"add_journal", {"kind": &"discovery",
 			"title": WildPlaces.cap(WildPlaces.fill(String(w.get("discovered_journal_title", "{title}")), vars)),

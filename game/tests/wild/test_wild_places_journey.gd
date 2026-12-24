@@ -83,9 +83,9 @@ func _run() -> void:
 	var shrine := pl.pos_of(v, shrine_id)
 	await LJ.walk_to(self, v, shrine, 1.4)
 	await _frames(40)
-	_gate("WJ2", pl.is_discovered(v, shrine_id) and pl.toast_log.has("Found: The wayside shrine") and String(pl.last_found.get("id", "")) == shrine_id
-		and String(pl.last_found.get("journal", "x")) == "" and String(pl.last_found.get("pin", "x")) == "",
-		"walking out to the shrine finds it: a toast, a journal line and a map pin", "toasts %s found %s" % [str(pl.toast_log), str(pl.last_found)])
+	_gate("WJ2", pl.is_discovered(v, shrine_id) and pl.toast_log.has("Found: The wayside shrine") and String((pl.finds.get(shrine_id, {}) as Dictionary).get("id", "")) == shrine_id
+		and String((pl.finds.get(shrine_id, {}) as Dictionary).get("journal", "x")) == "" and String((pl.finds.get(shrine_id, {}) as Dictionary).get("pin", "x")) == "",
+		"walking out to the shrine finds it: a toast, a journal line and a map pin", "toasts %s found %s" % [str(pl.toast_log), str((pl.finds.get(shrine_id, {}) as Dictionary))])
 	var t := v.interact_target()
 	_gate("WJ3", String(t.get("provider", "")) == "places" and LJ.prompt(v) == "[@interact] Kneel at the wayside shrine", "the prompt names the shrine", LJ.prompt(v))
 	v.player_actor.vitals.hp = v.player_actor.vitals.max_hp * 0.5     # the road has hurt them (setup, not a command)

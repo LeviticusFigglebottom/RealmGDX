@@ -98,6 +98,8 @@ func _up(p: Variant, pl: ValleyPlaces, id: String) -> bool:
 func _beside(p: Variant, to: Vector3, m: float) -> float:
 	var left: float = await p.walk_keys(to, m, 20.0, true)
 	await p.frames(12)
+	if absf(to.y - (p.v as LivingValley).player_actor.global_position.y) > 1.6:      # he stands under it, or over it: the stair is another way
+		return maxf(left, 9.0)
 	return left
 
 
