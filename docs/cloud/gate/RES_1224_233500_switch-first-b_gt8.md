@@ -1,13 +1,23 @@
-# Result 1224_233500_switch-first-b_gt8 (part, 12 to come, 23:52 UTC, by GT8)
+# Result 1224_233500_switch-first-b_gt8 (part, 10 to come, 23:55 UTC, by GT8)
 - branch: claude/cloud-t-switch@d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| BASE_REGION_0_test_camp_pay_e2e | **FAIL** | 1 | 363 | 0 | 1 |
 | test_camp_days_e2e | **FAIL** | 1 | 624 | 0 | 1 |
 | test_camp_pay_e2e | **FAIL** | 1 | 347 | 0 | 1 |
 | test_config_live_defeat | PASS | 0 | 167 | 0 | 1 |
 | test_controls_remap_page | PASS | 0 | 89 | 0 | 0 |
 | test_every_place_page_inn | PASS | 0 | 129 | 0 | 1 |
+| test_flagon_door | PASS | 0 | 87 | 0 | 1 |
+
+**BASE_REGION_0_test_camp_pay_e2e** (rc=1, 363 s)
+```
+CHECK FAIL P6: and every one shuts 
+CHECK FAIL P6: a page opens with F1 
+CHECK FAIL P6: and every one shuts 
+TEST camp_pay_e2e FAIL (57 checks, 3 failed)
+```
 
 **test_camp_days_e2e** (rc=1, 624 s)
 ```
@@ -47,6 +57,11 @@ CONTROLS_REMAP_PAGE_SUMMARY: passed=75 failed=0
 **test_every_place_page_inn** (rc=0, 129 s)
 ```
 EVERY_PLACE_INN_SUMMARY: passed=190 failed=0 cut=0
+```
+
+**test_flagon_door** (rc=0, 87 s)
+```
+SLICE_WS2_FLAGON_DOOR_SUMMARY: passed=13 failed=0 total=13
 ```
 
 **Taken by GT8, 23:28 UTC: test_camp_days_e2e, test_camp_pay_e2e, test_world_opening, test_config_live_defeat, test_valley_extended_wiring_save, test_controls_remap_page, test_world_key_receivers_saddle, test_every_place_page_inn, test_ws8_dungeon_occupants, test_ws8c_barrow_fire_save, test_ruler_save, test_ws5b_people_save, test_valley_saddle, test_flagon_door, test_sk_magic_saves.** What is not named here is not mine.
