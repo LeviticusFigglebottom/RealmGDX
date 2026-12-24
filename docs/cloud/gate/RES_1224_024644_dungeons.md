@@ -1,4 +1,4 @@
-# Result 1224_024644_dungeons (part, 1 to come, 03:08 UTC, by GT8)
+# Result 1224_024644_dungeons (closed, by GT8): the open part is replaced by 1224_171922_dungeons, a newer commit of the branch
 - branch: claude/prod-lord-probe2@f92df76b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
