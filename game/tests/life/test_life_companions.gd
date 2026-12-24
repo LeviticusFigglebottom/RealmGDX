@@ -367,6 +367,12 @@ func _end(j: Dictionary, base_orphans: int) -> void:
 	await LJ.finish(self, j)
 	await _frames(4)
 	var d := _orphans() - base_orphans
+	if d > 0:
+		for id: int in Node.get_orphan_node_ids():           # which they are, with the script that made them
+			var o := instance_from_id(id) as Node
+			if o != null:
+				var sc := o.get_script() as Script
+				print("  orphan: %s '%s' %s, %d children%s" % [o.get_class(), o.name, sc.resource_path if sc != null else "", o.get_child_count(), ", leaving" if o.is_queued_for_deletion() else ""])
 	_gate("LC9", d <= 0, "0 orphan nodes after the valley is torn down", "delta=%d" % d)
 	print("LIFE COMPANIONS: %d/%d passed" % [checks - fails, checks])
 	quit(1 if fails > 0 else 0)
