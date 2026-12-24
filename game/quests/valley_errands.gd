@@ -79,8 +79,9 @@ static func giver_word(key: String) -> String:
 	return String((giver_doc().get("words", {}) as Dictionary).get(key, ""))
 
 
+## The work of giver_work.json alone: a row with `ways` is a resident's errand (asked_rows), though the same person may ask both.
 func _giver_rows(giver: String) -> Array:
-	return rows().filter(func(r: Dictionary) -> bool: return giver != "" and String(r.get("giver", "")) == giver)
+	return rows().filter(func(r: Dictionary) -> bool: return giver != "" and String(r.get("giver", "")) == giver and not r.has("ways"))
 
 
 ## Whether `giver` (a cast key) has work of their own to give, now or ever.
@@ -439,7 +440,7 @@ func words(key: String, args: Dictionary = {}) -> String:
 
 
 func asked_rows() -> Array:
-	return rows().filter(func(r: Dictionary) -> bool: return r.has("giver") and String(r.get("theme", ThemeData.active_id())) == ThemeData.active_id())
+	return rows().filter(func(r: Dictionary) -> bool: return r.has("ways") and String(r.get("theme", ThemeData.active_id())) == ThemeData.active_id())
 
 
 ## What became of a resident's errand in `slot`'s hands: {taken: day, step: bool, way, done: day, told} ({} when not taken).
