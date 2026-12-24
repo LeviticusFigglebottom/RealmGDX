@@ -69,6 +69,7 @@ func build(form: String) -> void:
 		"shards": _shards()
 		"cap": _toadstool()
 		"graves": _graves()
+		"deadfall": _log()
 		_: push_warning("biome flora: unknown form %s" % form)
 
 
@@ -783,6 +784,17 @@ func _cap(cap: PackedInt32Array, frac: float) -> void:
 
 
 ## Rounded stones, banded by height when `bands` (sandstone), with a cap and ferns between them.
+## A trunk on the ground, a bough or two still on it.
+func _log() -> void:
+	var half := num("length", 2.7) * 8.0
+	var rad := num("girth", 0.24) * 16.0
+	var y := gy + rad * 0.8
+	vol.fill_taper(Vector3(c - half, y, c), Vector3(c + half, y, c), rad, rad * 0.65, g["bark"], sd)
+	for i in 2:
+		var from := Vector3(c + half * (0.1 + 0.5 * float(i)), y, c)
+		vol.fill_taper(from, from + Vector3(3.0, 6.0 + r(10 + i) * 4.0, (r(20 + i) - 0.5) * 12.0), 1.6, 1.0, g["bark"], sd + 3 + i)
+
+
 func _rounded() -> void:
 	var n := int(num("stones", 3))
 	var rad := num("r", 9)

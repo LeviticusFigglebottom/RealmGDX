@@ -228,7 +228,7 @@
   "birch_gold": {"form": "birch", "tree": true, "solid": true, "seed": 107, "groups": {"bark": "birchwhite", "mark": "birchmark", "leaf": "birchgold", "twig": "birchgold"}, "p": {"height": 84, "marks": 20}},
   "birch_bare": {"form": "birch", "tree": true, "solid": true, "seed": 109, "groups": {"bark": "birchwhite", "mark": "birchmark", "leaf": "birchgold", "twig": "baretwig"}, "p": {"height": 88, "marks": 26, "bare": 1, "last": 0.35}},
   "willow_bare": {"form": "tangle", "solid": true, "seed": 229, "groups": {"stem": "baretwig", "leaf": "birchgold"}, "p": {"stems": 13, "reach": 12, "leaves": 0.05}},
-  "log_bare": {"form": "deadfall", "solid": true, "seed": 43, "groups": {"bark": "snagwood", "wood": "snagwood"}, "p": {"length": 2.9, "girth": 0.22}},
+  "log_bare": {"form": "deadfall", "solid": true, "seed": 43, "groups": {"bark": "snagwood", "wood": "snagwood", "moss": "snowcap"}, "p": {"length": 2.9, "girth": 0.22}},
   "spruce_snow": {"form": "spire", "tree": true, "solid": true, "seed": 113, "groups": {"bark": "pinebark", "needle": "spruce", "snow": "snow"}, "p": {"height": 132, "width": 17, "tiers": 11, "droop": 1.8, "snow": 0.85}, "fine": {"snow": 0.0}},
   "larch": {"form": "spire", "tree": true, "solid": true, "seed": 127, "groups": {"bark": "pinebark", "needle": "larch"}, "p": {"height": 118, "width": 15, "tiers": 8, "droop": 1.0, "rough": 0.5}, "fine": {"gaps": 0.55}},
   "krummholz": {"form": "windbent", "tree": true, "solid": true, "clear": false, "seed": 131, "groups": {"bark": "pinebark", "leaf": "pine", "dead": "snagwood"}, "p": {"height": 34, "reach": 30, "crown": 11}},
