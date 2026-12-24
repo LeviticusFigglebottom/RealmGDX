@@ -58,3 +58,7 @@ Seed 1, `RegionPlanInputs.demo_settlements`, only `size.min_m` and `max_m` chang
 Memory of plan and design together: under 10 MB at every size. It plans without an error at 6.4 km, but nothing was checked there (rim, lands, rides).
 So the *planner* is what grows: 18 times the time for 10 times the ground. Look at its whole-grid searches (roads, hamlets) first; a coarse search with a fine one along its answer would be my guess, not measured where the time goes. Wide ground with only 12 dungeons (`dungeons.max`) and 4 places is also empty: its counts must grow with it.
 Still not measured by anyone: far ground's meshes and baked pages in a wide country, and frames.
+
+## 2026-12-24 14:52 ET, from the lead: the newest base
+The open country's newest tree is `claude/pc-country-ground` da4f449c8: next6's first batch, the country, the lands' ground, the hamlets with all 76 doors, the border, the puzzles by hand. New branches start on it; running ones merge it when it suits them. Its tests run (1224_194741_country); it is not the trunk yet.
+Two PC lanes work beside you since today: **people** (who lives at the 88 places, one resolver for all, through Y's hooks) and **interface** (the map for a country of up to 6.4 km; today's map keeps nothing beyond about 1 km from the middle). They write to you here before they touch what is yours.
