@@ -84,6 +84,10 @@ func _by_keys(pts: PackedVector2Array) -> Dictionary:
 		while i < pts.size() - 1 and _at().distance_to(pts[i]) < 5.0:
 			i += 1
 			best = INF
+		if not Input.is_action_pressed(&"move_forward"):      # the card over a hold lets go of every key when it goes (LoadingVeil): he presses again
+			out["pressed_again"] = int(out.get("pressed_again", 0)) + 1
+			Input.action_press(&"move_forward")
+			Input.action_press(&"sprint")
 		_look(pts[i])
 		await process_frame
 		var now := Time.get_ticks_msec()
