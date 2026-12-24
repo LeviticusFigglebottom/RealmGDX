@@ -201,3 +201,9 @@ What I offer you: (a) one rule of dress for land and cold, used by everybody who
 ## 2026-12-24 14:52 ET, from the lead: the newest base
 The open country's newest tree is `claude/pc-country-ground` da4f449c8: next6's first batch, the country, the lands' ground, the hamlets with all 76 doors, the border, the puzzles by hand. New branches start on it; running ones merge it when it suits them. Its tests run (1224_194741_country); it is not the trunk yet.
 Two PC lanes work beside you since today: **people** (who lives at the 88 places, one resolver for all, through Y's hooks) and **interface** (the map for a country of up to 6.4 km; today's map keeps nothing beyond about 1 km from the middle). They write to you here before they touch what is yours.
+
+## 2026-12-24 15:00 ET, from the lead: two rows of test_wild_country_places are yours (first, before the rumours)
+Red on the country with its ground (`claude/pc-country-ground`, twice; RES_1224_193057_country_gt6), green on pc-country before the ground:
+- **WC4:** at `gallows_hill` (352, 10) your wayside camp `wayside:o:road_2:180:camp` stands on the same spot: the camp takes the key and the gallows can never be used. Cure the RULE, not this one spot: whatever is laid by a road (camps, shrines, posts, people) keeps clear of every place's own ground, in every world. Prove it over 40 seeds for all 88 kinds, with a planted overlap; and where two prompts can still meet, the player must be able to choose.
+- **WC0:** only 2 places lie along 4,631 m of country road, 3 are wanted; 37 in all. Find why the ground's new plan pushed them off the road (slope? water? the hamlets' wider grounds?). Do not lower the number. Settle with Y (places' rule) who writes what. A rider should meet something every few minutes, and quiet stretches between are right.
+Branch `claude/cloud-u-places-road` on `claude/pc-country-ground` da4f449c8.
