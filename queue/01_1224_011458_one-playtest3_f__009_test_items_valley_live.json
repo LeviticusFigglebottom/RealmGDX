@@ -1,0 +1,1 @@
+{"req": "1224_011458_one-playtest3_f", "name": "test_items_valley_live", "wt": "/home/user/w/play", "cmd": "exec $G --headless --path game --script res://items/tests/test_items_valley_live.gd", "guard": 1500, "mem": 3.7}

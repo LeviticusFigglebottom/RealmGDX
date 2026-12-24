@@ -27,3 +27,9 @@
 01:04:13 1224_005753_chart-survey {'name': 'test_player_screens', 'verdict': 'PASS', 'rc': 0, 'sec': 38, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 3, 'end': '01:04'}
 01:05:03 1224_005753_chart-survey {'name': 'test_ten_screens_host', 'verdict': 'PASS', 'rc': 0, 'sec': 49, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 3, 'end': '01:05'}
 01:06:32 1223_155637_one-playtest3_b {'name': 'test_wild_places_change.on_trunk_5db69a54', 'verdict': 'red', 'rc': 1, 'sec': 321, 'peak': 3.1, 'se': 1, 'leak': True, 'beside': 3, 'end': '01:06'}
+01:10:53 1223_155637_one-playtest3_b {'name': 'test_wild_places_change.on_5ab9c11b', 'verdict': 'guard', 'rc': -9, 'sec': 1801, 'peak': 3.2, 'se': 0, 'leak': False, 'beside': 2, 'end': '01:10'}
+01:12:45 1223_155637_one-playtest3_b {'name': 'test_wild_encounter_save.on_5ab9c11b', 'verdict': 'PASS', 'rc': 0, 'sec': 686, 'peak': 3.6, 'se': 1, 'leak': True, 'beside': 3, 'end': '01:12'}
+01:16:15 1223_155637_one-playtest3_b {'name': 'test_wild_places_reach.on_5ab9c11b_run2', 'verdict': 'PASS', 'rc': 0, 'sec': 209, 'peak': 3.1, 'se': 1, 'leak': True, 'beside': 2, 'end': '01:16'}
+01:17:32 1224_011458_one-playtest3_f {'name': 'test_m6_integrated', 'verdict': 'PASS', 'rc': 0, 'sec': 41, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 3, 'end': '01:17'}
+01:22:39 1223_155637_one-playtest3_b {'name': 'test_wild_road_party.on_trunk_5db69a54', 'verdict': 'red', 'rc': 1, 'sec': 967, 'peak': 3.4, 'se': 1, 'leak': True, 'beside': 2, 'end': '01:22'}
+01:23:25 1224_011458_one-playtest3_f {'name': 'test_ui_safe_zone', 'verdict': 'PASS', 'rc': 0, 'sec': 46, 'peak': 2.4, 'se': 0, 'leak': False, 'beside': 3, 'end': '01:23'}

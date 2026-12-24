@@ -69,5 +69,9 @@
  "1224_005753_chart-survey": {
   "branch": "claude/prod-ui-chart-survey",
   "commit": "305f912a4"
+ },
+ "1224_011458_one-playtest3_f": {
+  "branch": "claude/pc-playtest3",
+  "commit": "647215013"
  }
 }
