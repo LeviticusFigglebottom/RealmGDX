@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 02:08 UTC, renewed by a script every quarter of an hour)
+(state of 02:23 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -45,13 +45,10 @@ Each RES file continued today has today's rows on top and the rows of the sessio
 | 1223_174337_worldgen | claude/prod-worldgen-water 43174f3a8 | 0 green, 0 not | - | test_great_water_word, test_great_water_word_plant_forget.MUST_FAIL, test_great_water_word_plant_old.MUST_FAIL |
 | 1223_180636_creatures | claude/prod-roost-beast 2e38a2e42 | 2 green, 0 not | - | test_creature_voices.on_999af14f |
 | 1223_181215_worldgen | claude/prod-worldgen-home 200a955b7 | 0 green, 0 not | - | test_region_far.on_43c67ffa, test_region_sweep.on_43c67ffa |
-| 1223_182700_motion-swim | claude/prod-motion-swim-one 78f6c796c | 4 green, 1 not | test_out_of_the_water | - |
-| 1223_191548_creatures | claude/prod-roost-beast 999af14f6 | 2 green, 0 not | - | test_db_judge, test_db_judge_live, test_db_site_after, test_site_dungeon_plan |
-| 1224_001704_nature | claude/prod-nature-bodies 2f2e7c5ab | 3 green, 0 not | - | test_biome_flora, test_home_land, test_home_plants, test_nature, test_out_of_the_water, test_plant_bodies, test_shots_and_shrubs, test_shots_fly_through |
-| 1224_001945_weapons-slopesSL | claude/prod-slopes-shores 63d959e54 | 0 green, 0 not | test_shore_landings | - |
+| 1224_001704_nature | claude/prod-nature-bodies 2f2e7c5ab | 7 green, 0 not | test_biome_flora, test_out_of_the_water | test_home_land, test_home_plants |
 | 1224_002159_look | claude/look-round-walls-one 1f298c7d7 | 2 green, 0 not | - | test_vault_interior_cut |
 | 1224_005753_chart-survey | claude/prod-ui-chart-survey 305f912a4 | 6 green, 0 not | - | test_compass_goal, test_map_old_save, test_map_truth, test_mouse_capture_modals, test_pages_ahead, test_playable_wave4_wiring, test_playable_wave5_integrated, test_player_words, test_sk_lore, test_text_fit_largest, test_told_spell_keys, test_ui_skin, test_whole_notices, test_z_long_play |
-| 1224_015438_worldgen | claude/prod-worldgen-home 43c67ffa8 | 4 green, 0 not | test_settlement_placement, test_settlement_tiers | test_biome_flora, test_biome_looks, test_every_place_stands, test_every_place_stands_b, test_home_land, test_home_land_climate, test_kept_ground, test_out_of_the_water, test_settlement_actors, test_settlement_build, test_settlement_doors, test_settlement_reasons, test_street_net, test_z_belorgard_fit |
+| 1224_015438_worldgen | claude/prod-worldgen-home 43c67ffa8 | 8 green, 2 not | - | test_biome_flora, test_every_place_stands, test_every_place_stands_b, test_home_land, test_home_land_climate, test_kept_ground, test_out_of_the_water, test_settlement_build, test_settlement_doors, test_settlement_placement.on_6c4a625e, test_settlement_reasons, test_street_net, test_z_belorgard_fit |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
