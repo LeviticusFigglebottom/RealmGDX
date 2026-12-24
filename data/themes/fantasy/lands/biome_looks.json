@@ -2371,50 +2371,6 @@
     ]
    },
    "snow": {
-    "line_y": 280.0,
-    "soft_m": 28.0,
-    "hex": [
-     "#eef0f4",
-     "#e2e6ee",
-     "#d4dae6"
-    ],
-    "on": [
-     "meadow",
-     "lush",
-     "dry",
-     "verge",
-     "forest",
-     "moss",
-     "rock",
-     "scree",
-     "gravel"
-    ],
-    "least": 0.0,
-    "most": 0.94
-   },
-   "snow": {
-    "line_y": 205.0,
-    "soft_m": 28.0,
-    "hex": [
-     "#eef0f4",
-     "#e2e6ee",
-     "#d4dae6"
-    ],
-    "on": [
-     "meadow",
-     "lush",
-     "dry",
-     "verge",
-     "forest",
-     "moss",
-     "rock",
-     "scree",
-     "gravel"
-    ],
-    "least": 0.0,
-    "most": 0.94
-   },
-   "snow": {
     "line_y": 210.0,
     "soft_m": 28.0,
     "hex": [
