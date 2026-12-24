@@ -377,6 +377,14 @@ func keep_only(slot: int) -> void:
 				_drop_job(int(s), int(lv))
 
 
+## Puts away every level that stands and whose mouth is not in `near` ({slot: true}): nobody is below when this is asked. A
+## dungeon once entered stood until the session's end, a third of a gigabyte each; with twelve in a country that is felt.
+func let_go(near: Dictionary) -> void:
+	for s: Variant in slots.keys():
+		if int(s) > 0 and not near.has(int(s)):
+			left(int(s), true)
+
+
 func _drop_job(slot: int, lv: int) -> void:
 	var jobs: Dictionary = _pending.get(slot, {})
 	if not jobs.has(lv):

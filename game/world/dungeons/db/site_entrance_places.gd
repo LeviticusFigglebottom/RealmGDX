@@ -1086,7 +1086,7 @@ static func _geode(b: SiteDungeonEntrance._B) -> void:
 			b.blob(Vector3(x, G + 1, z), Vector3(R.i(5, 10), R.i(4, 7), R.i(5, 9)), rock, 0.4)
 	_sweep(b, G + 12, 0, 0, b.W - 1, b.Dz - 1)
 	b.anchors["cold"] = [Vector3(cx, G + b.wh * 0.6, zc), Vector3(cx, G + 14, zc + bz * 0.6)]
-	b.cover_tops(0, 0, b.W - 1, b.Dz - 1, b.m("cover"), 0.3, G + int(hh * 0.45), b.pal.groups[crystal] + b.pal.groups[shine] + b.pal.groups[b.m("band1")] + b.pal.groups[b.m("band2")] + b.pal.groups[b.m("band3")])
+	b.cover_tops(0, 0, b.W - 1, b.Dz - 1, b.m("cover"), 0.3, G + int(hh * 0.45), (b.pal.groups[crystal] as Array) + (b.pal.groups[shine] as Array) + (b.pal.groups[b.m("band1")] as Array) + (b.pal.groups[b.m("band2")] as Array) + (b.pal.groups[b.m("band3")] as Array))
 	b.path_strip(z_front - 4, floor)
 	b.scatter(int(50 * b.s), 4, 4, b.W - 5, b.Dz - 5, G + 6)
 
@@ -1409,7 +1409,7 @@ static func _black_tower(b: SiteDungeonEntrance._B) -> void:
 		var d := Vector3(cos(a), 0, sin(a))
 		var last := Vector3.ZERO
 		for y in range(-3, h, 3):
-			var ra: float = radius.call(maxi(y, 0)) * 1.075
+			var ra: float = float(radius.call(maxi(y, 0))) * 1.075
 			var p := Vector3(cx + 0.5, G + y, zc + 0.5) + d * (ra + 1.5 + maxf(0.0, 20.0 - y) * 0.45)
 			if y > -3:
 				_tap(b, last, p, 3.0 if y < 40 else 2.5, 3.0 if y < 40 else 2.5, trim)
@@ -1643,7 +1643,7 @@ static func _altar_ring(b: SiteDungeonEntrance._B) -> void:
 			top.x = cx + (b.hw + 9) * (1.0 if x >= cx else -1.0)
 		_monolith(b, Vector3(x, G - 7, z), top, wide, wide * 0.62, stone)
 	b.air(Vector3i(cx - b.hw, G, zc + r - 20), Vector3i(cx + b.hw - 1, G + b.wh, b.Dz - 1))
-	b.cover_tops(0, 0, b.W - 1, b.Dz - 1, b.m("cover"), 0.3, G + 20, b.pal.groups[stain] + b.pal.groups[b.m("wax")] + b.pal.groups[&"bone"])
+	b.cover_tops(0, 0, b.W - 1, b.Dz - 1, b.m("cover"), 0.3, G + 20, (b.pal.groups[stain] as Array) + (b.pal.groups[b.m("wax")] as Array) + (b.pal.groups[&"bone"] as Array))
 	b.path_strip(z_f + 7, b.m("ground2"))
 	b.scatter(int(46 * b.s), 4, 4, b.W - 5, b.Dz - 5, G + 1)
 

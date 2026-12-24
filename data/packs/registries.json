@@ -3220,6 +3220,11 @@
    "collections": []
   },
   {
+   "id": "dungeons.db.mouth_signs",
+   "match": "dungeons/db/mouth_signs.json",
+   "collections": []
+  },
+  {
    "id": "themes.dungeons.home_site",
    "match": "themes/*/dungeons/home_site.json",
    "collections": []

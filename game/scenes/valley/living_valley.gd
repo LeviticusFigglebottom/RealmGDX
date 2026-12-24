@@ -2872,6 +2872,7 @@ func _site_burn_tick(slot: int) -> void:
 ## A dungeon's first level is built on a worker long before he is at its mouth: from MOUTH_AHEAD_M off (a horse at a run
 ## needs some 15 s for it). Twice a second. Inside, ValleySiteDungeons.prefetch_links does the same for the stairs.
 const MOUTH_AHEAD_M := 180.0
+const MOUTH_LET_GO_M := 240.0         # cloud DB: so far from its mouth a dungeon he has been in is put away (what he did is in the save)
 var _ahead_t := 0.0
 
 
@@ -2886,8 +2887,11 @@ func _dungeon_ahead_tick(dt: float) -> void:
 	SiteMouthSigns.tick(self, pos)                # cloud DB: what has become of a place is seen at its mouth
 	var best := -1
 	var bd := MOUTH_AHEAD_M
+	var near := {}
 	for e: Dictionary in SettlementEntrances.entrances_of(self):
 		var d := Vector2(pos.x, pos.z).distance_to(e["mouth"] as Vector2)
+		if d < MOUTH_LET_GO_M:
+			near[int(e.get("slot", 0))] = true
 		if d < bd and int(e.get("slot", 0)) > 0:
 			bd = d
 			best = int(e["slot"])
@@ -2895,6 +2899,7 @@ func _dungeon_ahead_tick(dt: float) -> void:
 		world.prefetch_site_dungeon(best)
 	if world.site_dungeons != null:
 		world.site_dungeons.keep_only(best)
+		world.site_dungeons.let_go(near)
 
 
 ## Springs the trap whose plate the player treads on: marked sprung for everyone over the bus, then its hurt, its look

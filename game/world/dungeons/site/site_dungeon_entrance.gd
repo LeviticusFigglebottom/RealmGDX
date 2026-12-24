@@ -83,7 +83,7 @@ static func build(plan: Dictionary, p_data: Dictionary = {}) -> Dictionary:
 		"outcrop": b.outcrop()
 		"adit": b.adit()
 		"ruin_stair": b.ruin_stair()
-		"steps": b.steps()
+		"steps": b.wide_steps()
 		"rock_gate": b.rock_gate()
 		"tower_base": b.tower_base()
 		"grate": b.grate()
@@ -1033,7 +1033,7 @@ class _B:
 		trees(4, 4, W - 5, bz0 - 6)
 
 	## A temple front half sunk in a court: broad steps down, colonnades, a portico, a great door, the body buried.
-	func steps() -> void:
+	func wide_steps() -> void:
 		var cw := rr("w", [176, 200])
 		var cd := rr("d", [190, 210])
 		var hc := rr("h", [70, 86])

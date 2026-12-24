@@ -71,7 +71,7 @@ static func _statue(b: Object, x: int, y: int, z: int, g: StringName, defaced :=
 	_box(b, x - 3, y + 10, z - 1, x + 2, y + 12, z + 1, g)
 	if defaced:
 		b.vol.set_voxel(x, y + 13, z + 1, (b.pal.groups[&"dark"] as Array)[0])
-	elif b.h01(x, y, z) > float(b.wear) * 0.6:
+	elif float(b.h01(x, y, z)) > float(b.wear) * 0.6:
 		_box(b, x - 1, y + 14, z - 1, x, y + 16, z, g)
 
 
@@ -209,7 +209,7 @@ static func _gate_piers(b: Object) -> void:
 		var z := int(g[2])
 		_box(b, x - 3, y - 1, z - 3, x + 3, y + 22, z + 3, walls)
 		_box(b, x - 4, y + 23, z - 4, x + 4, y + 24, z + 4, trim)
-		if b.h01(x, z, 9) > float(b.wear) * 0.5:
+		if float(b.h01(x, z, 9)) > float(b.wear) * 0.5:
 			_box(b, x - 2, y + 25, z - 2, x + 2, y + 29, z + 2, trim)
 		var side := int(g[3])
 		var xe := x + side * 4
@@ -217,7 +217,7 @@ static func _gate_piers(b: Object) -> void:
 			var top := (b.vol as VoxelVolume).get_column_top(xe, z)
 			if top > int(b.G) + 2 or b.in_keep(xe, z, 1):
 				break
-			if b.h01(xe, z, 3) > float(b.wear) * 0.7:
+			if float(b.h01(xe, z, 3)) > float(b.wear) * 0.7:
 				_box(b, xe, top + 1, z - 1, xe, top + 9, z + 1, walls)
 			xe += side
 		_lamp(b, x, y + 31, z)
@@ -279,7 +279,7 @@ static func _sap_trench(b: Object) -> void:
 ## A library's porch: the steps down into a sunken court between obelisks banded with carved book-spines, and the
 ## reader's bell on its post.
 static func _library_porch(b: Object) -> void:
-	b.steps()
+	b.wide_steps()
 	var st := _g(b, "statue", "stone")
 	var band := _g(b, "bands", "stone")
 	var iron := _g(b, "metal", "stone")

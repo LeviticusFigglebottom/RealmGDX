@@ -221,6 +221,10 @@ func _region_on() -> void:
 		_ok(place != "" and not place.contains(home) and not place.contains(bel_name) and (toast == "" or (toast.contains(place) and not toast.contains(home))),
 			"N1 %s: the way out names the place, '%s' (toast '%s')" % [e["id"], place, toast])
 
+	# a dungeon he has left behind is put away: only what lies near him stands (it was every one he had been in)
+	var standing: Array = vw.site_dungeons.slots.keys() if vw.site_dungeons != null else []
+	_ok(standing.size() <= 2, "N1 after %d dungeons only those near him stand: slots %s" % [ents.size(), standing])
+
 	# N2: a save inside the last dungeon slot loads inside it, and still knows its mouth.
 	var e2: Dictionary = ents[ents.size() - 1]
 	var m2: Vector2 = e2["mouth"]
