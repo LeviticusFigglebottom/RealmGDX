@@ -12,6 +12,7 @@ extends RefCounted
 ## Per player slot; no singletons.
 
 const LineT := preload("res://quests/orientation/orientation_line.gd")
+const Where := preload("res://quests/quest_where.gd")
 const STORY_PREFIX := "story:"
 const CAPTAIN := "bandit_cleaver"
 
@@ -93,6 +94,9 @@ static func place(lv: Node, slot: int, e: Dictionary) -> Dictionary:
 			if String(m["line"]) == qid.trim_prefix(STORY_PREFIX) and String(m["at"]) != "":
 				return _at(w, ValleyStories.anchor_pos(String(m["at"])))
 		return {}
+	var mine := Where.of(lv, slot, e)              # pleas, residents' errands, one person's work, grain by cart, the watch's shift
+	if mine.has("at"):
+		return mine["at"]
 	var sid := int(e.get("settlement_id", 0))
 	if sid != 0 and s.get(&"valley_map") != null and sid != int((s.get(&"valley_map") as ValleyMap).hub_settlement_id()):
 		var q := _quest(s, qid)

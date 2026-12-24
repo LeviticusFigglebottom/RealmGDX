@@ -864,6 +864,7 @@ $godotSuites = @(
     @{ Name = "test_z_opening_hour"; Script = "res://tests/z/test_z_opening_hour.gd" },
     # The owner's playtest of 23 December: the followed quest is always on the compass; whoever stands about stands at ease, arms put away.
     @{ Name = "test_compass_goal"; Script = "res://tests/ui/test_compass_goal.gd" },
+    @{ Name = "test_quest_where"; Script = "res://tests/ui/test_quest_where.gd" },
     @{ Name = "test_map_truth"; Script = "res://tests/ui/test_map_truth.gd" },
     @{ Name = "test_at_ease"; Script = "res://rig/tests/test_at_ease.gd" },
     # Cloud Z, AUDIT_6 no. 5: "A Land at War" names its war: the goal, a notice, and people of the town in their talk (4 min).

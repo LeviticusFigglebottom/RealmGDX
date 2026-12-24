@@ -1,0 +1,244 @@
+extends SceneTree
+## Every quest the journal can hold in the walked valley says where its present step is, so that the compass can point there;
+## one with no place now says why (lead, 23 December). The true places are read off the things themselves: the bodies of the
+## town's people, the cards' own spots, the granary, the checkpoint.
+##   QW1  the ten residents' errands: the one to ask on the way, then whoever it can be ended with
+##   QW2  the work one person gives: word to its hearer, goods to a stall, and back to the giver
+##   QW3  every kind of plea, before each goal of its scene: the one named by its words, where that one stands
+##   QW4  grain: the home town's and, with the roads shut, another town's to the granary
+##   QW5  the shift promised to the watch: the checkpoint
+##   QW6  every stage of the seven great lines meets at a place that has a point; a line that waits says so
+##   QW7  the gate: day and night, every entry above has a place or a reason. Planted: a kind nobody knows is caught
+##   QW8  planted: the old rule (whoever gave it) fails QW1 to QW3
+##   godot --headless --path game --script res://tests/ui/test_quest_where.gd   (exit = failures)
+
+const U := preload("res://people/tests/t_util.gd")
+const Goal := preload("res://quests/quest_goal.gd")
+const Where := preload("res://quests/quest_where.gd")
+
+var u: Object
+var v: LivingValley
+var mute: Array = []
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	_go.call_deferred()
+
+
+func _frames(n: int) -> void:
+	for _i in n:
+		await process_frame
+
+
+func _boot() -> void:
+	var tmp := OS.get_user_data_dir().path_join("quest_where")
+	for d: String in ["saves", "prefs"]:
+		DirAccess.make_dir_recursive_absolute(tmp.path_join(d))
+	var la := (load("res://scenes/launcher.tscn") as PackedScene).instantiate() as RealmLauncher
+	la.parse_cli_on_ready = false
+	la.auto_quit_on_exit = false
+	la.enable_menu_backdrop = false
+	la.saves_root = tmp.path_join("saves")
+	la.prefs_dir = tmp.path_join("prefs")
+	root.add_child(la)
+	await _frames(3)
+	la.menu_node.ensure_initialized()
+	la.menu_node.set_world_seed(9)
+	la.menu_node.select_experience("sandbox")
+	la.menu_node.prepare_spawn_picker()
+	la.menu_node.launch_new_world()
+	await _frames(20)
+	for _i in 30:
+		await physics_frame
+	v = la.active_world as LivingValley
+
+
+func _agent(key: String) -> ValleyResidents.Agent:
+	return (v.ai_director.residents as ValleyResidents).agent(key)
+
+
+func _entry(qid: String) -> Dictionary:
+	return v.session.quest_log.get_entry(0, qid)
+
+
+## Asks the resolver, and notes who has neither a place nor a reason.
+func _at(qid: String) -> Vector3:
+	var e := _entry(qid)
+	var p := Goal.place(v, 0, e)
+	if p.is_empty() and Where.why_none(v, 0, e) == "":
+		mute.append(qid)
+	return p.get("pos", Vector3.INF)
+
+
+## Is `p` one of these people, or is none of them to be met and the resolver says so?
+func _is_one_of(qid: String, p: Vector3, keys: Array) -> bool:
+	var out := keys.filter(func(k: String) -> bool: return _agent(k) != null and not (_agent(k).phase in [ValleyResidents.PH_AWAY, ValleyResidents.PH_INDOORS]))
+	if out.is_empty():
+		return p == Vector3.INF and Where.why_none(v, 0, _entry(qid)) in ["away", "indoors"]
+	return out.any(func(k: String) -> bool: return _agent(k).pos.distance_to(p) < 0.01)
+
+
+func _errands(book: ValleyErrands) -> Array:
+	var wrong: Array = []
+	for r: Dictionary in book.asked_rows():
+		var id := String(r["id"])
+		var qid := ValleyErrands.quest_id_of(id)
+		if not book.take_asked(0, id):
+			wrong.append([id, "not taken"])
+			continue
+		if r.has("step"):
+			if not _is_one_of(qid, _at(qid), [String(r["step"]["at"])]):
+				wrong.append([id, "step"])
+			book.asked_state(0, id)["step"] = true
+		if not _is_one_of(qid, _at(qid), (r["ways"] as Array).map(func(w: Dictionary) -> String: return String(w["at"]))):
+			wrong.append([id, "end"])
+	return wrong
+
+
+func _givers(book: ValleyErrands) -> Array:
+	var wrong: Array = []
+	var stalls: Array = []
+	var pl: Object = (v.ai_director.residents as ValleyResidents).places
+	for i in int(pl.call(&"anchor_count", "market", "stall_front")):
+		stalls.append(pl.call(&"anchor", "market", "stall_front", i))
+	stalls.append(Vector2(ValleyDeeds.NOTICE_BOARD_POS.x, ValleyDeeds.NOTICE_BOARD_POS.z))
+	for r: Dictionary in ValleyErrands.giver_doc()["errands"]:
+		var id := String(r["id"])
+		var qid := ValleyErrands.quest_id_of(id)
+		var g: Dictionary = r["goal"]
+		if not bool(book.accept(0, id).get("ok", false)):
+			wrong.append([id, "not taken"])
+			continue
+		var p := _at(qid)
+		if g.has("tell"):
+			if not _is_one_of(qid, p, [String(g["tell"])]):
+				wrong.append([id, "hearer"])
+			(v.session.quest_log.accepted_entry(0, qid)["notes"] as Array).append(String(r["told_note"]))
+		else:
+			if not stalls.any(func(s: Vector2) -> bool: return s.distance_to(Vector2(p.x, p.z)) < 0.1):
+				wrong.append([id, "stall", p])
+			v.session.surfaces.credit_goods(0, StringName(String(g["good"])), int(g["count"]))
+		if not _is_one_of(qid, _at(qid), [String(r["giver"])]):
+			wrong.append([id, "back to the giver"])
+		if not g.has("tell"):
+			v.session.surfaces.credit_goods(0, StringName(String(g["good"])), -int(g["count"]))
+	return wrong
+
+
+func _quest(qid: String, kind: String, sid: int) -> Dictionary:
+	return {"quest_id": qid, "state": "active", "state_token": "open", "quest_kind": "situation", "situation_kind": kind, "settlement_id": sid,
+		"giver_name": "Nobody Of Nowhere", "surfaces": {"title": qid, "objective": qid}, "clock": {"days_remaining": 9, "clock_kind": "standard"}}
+
+
+func _pleas() -> Array:
+	var wrong: Array = []
+	var home := AwayTown.home_of(v.session)
+	var book := PleaBook.of(v.session)
+	var vp := ValleyLife.of(v).provider(ValleyPleas.NAME) as ValleyPleas
+	var seen := 0
+	for scene: String in (PleaBook.data()["kinds"] as Dictionary):
+		var kind := scene.trim_suffix("_wolves")
+		var qid := "t_plea_" + scene
+		var q := _quest(qid, kind, home)
+		var run := book.begin(0, q, {"seed": 9, "day": 1, "names": {"giver": "Ada", "s0": "Bela", "s1": "Cass"}, "place": "Belorgard"})
+		v.session.quest_log.accept_quest(0, q, int(v.session.chronicle.call(&"get_tick")))
+		if run.is_empty():
+			wrong.append([scene, "no run"])
+			continue
+		run["scene"] = scene
+		run["state"] = "asked"
+		for g: Dictionary in PleaBook.run_def(run)["goal"]:
+			run["marks"] = (g.get("if", []) as Array).duplicate()
+			var now := PleaBook.goal(run)
+			if now.is_empty():
+				continue                                 # not in this variant's cast
+			seen += 1
+			var t := vp.spot(v, run, String(now["who"]))
+			var p := _at(qid)
+			if not p.is_finite() or Vector2(p.x - t.x, p.z - t.z).length() > 0.05:
+				wrong.append([scene, now["who"], p, t])
+	if seen < 14:
+		wrong.append(["only", seen])
+	return wrong
+
+
+func _go() -> void:
+	u = U.new("quest_where")
+	await _boot()
+	u.check(v != null, "QW0 a journey stands in the valley")
+	if v == null:
+		quit(u.finish())
+		return
+	v.ai_director.set_process(false)                     # nobody walks on between the question and the answer
+	var s := v.session
+	var book := s.quest_board.errand_book()
+	var keep := s.quest_log.to_dict().duplicate(true)
+	var clean := func() -> void:
+		s.quest_log.from_dict(keep.duplicate(true))
+		s.quest_board.asked_state = {}
+
+	var w1 := _errands(book)
+	u.check(book.asked_rows().size() == 10 and w1.is_empty(), "QW1 the ten residents' errands lead to who is next", w1)
+	var w2 := _givers(book)
+	u.check(w2.is_empty(), "QW2 the nine works one person gives: the hearer, the stall, the giver", w2)
+	var w3 := _pleas()
+	u.check(w3.is_empty(), "QW3 every plea leads to the one its words name", w3)
+
+	var home := AwayTown.home_of(s)
+	var barn := ValleyDeeds.GRANARY_POS
+	s.quest_log.accept_quest(0, _quest("t_here", "shortage", home), 0)
+	var h := _at("t_here")
+	u.check(Vector2(h.x - barn.x, h.z - barn.z).length() < 0.1, "QW4 the home town's want of grain: its granary", h)
+	var far: Dictionary = {}
+	for k: String in ["t_far"]:
+		far = _quest(k, "shortage", home + 1)
+		far["good_theme_id"] = "grain"
+		s.quest_director._quests[k] = far
+		s.quest_log.accept_quest(0, far, 0)
+	var shut := s.quest_board.roads_shut
+	s.quest_board.roads_shut = true
+	var f := _at("t_far")
+	u.check(Vector2(f.x - barn.x, f.z - barn.z).length() < 0.1, "QW4 another town's, the roads shut: the carters at the granary", f)
+	s.quest_log.accept_quest(0, _quest("t_far_feud", "feud", home + 1), 0)
+	u.check(not _at("t_far_feud").is_finite() and Where.why_none(v, 0, _entry("t_far_feud")) == "no_way", "QW4 a matter no road leads to has no mark, and it is said why")
+	s.quest_board.roads_shut = shut
+	(s.quest_director._quests as Dictionary).erase("t_far")
+
+	var pr := ValleyRankVerbs.of(s).make_promise(0, 1, "Torwald Reed")
+	var cp: Variant = ValleyGroundedProps.use_point_of(v, "road_patrol")
+	u.check(bool(pr.get("ok", false)) and cp is Vector3 and _at(String(pr["quest_id"])).distance_to(cp) < 0.1, "QW5 the promised shift: the checkpoint", [pr, cp])
+
+	var bad: Array = []
+	for lid: String in StoryEngine.line_ids():
+		for st: String in StoryEngine.line(lid)["stages"]:
+			var at := String((StoryEngine.line(lid)["stages"][st] as Dictionary).get("at", ""))
+			if at != "" and (not StoryEngine.anchors().has(at) or not ValleyStories.anchor_pos(at).is_finite() or ValleyStories.anchor_pos(at) == Vector3.ZERO):
+				bad.append([lid, st, at])
+	u.check(bad.is_empty(), "QW6 every meeting of the great lines has its point", bad)
+	var se := StoryEngine.of(s)
+	var lid0 := String(StoryEngine.line_ids()[0])
+	se.runs(0)[lid0] = {"line": lid0, "state": "active", "stage": String(StoryEngine.line(lid0).get("start", (StoryEngine.line(lid0)["stages"] as Dictionary).keys()[0])), "cast": {}, "stage_day": se.day + 5, "clock_due": -1, "history": [], "notes": []}
+	s.quest_log.accept_quest(0, _quest("story:" + lid0, "story", home), 0)
+	u.check(not _at("story:" + lid0).is_finite() and Where.why_none(v, 0, _entry("story:" + lid0)) == "waits", "QW6 a line whose day has not come has no mark, and it is said why")
+	se.runs(0).erase(lid0)
+
+	# QW7: the same again by night
+	u.check(mute.is_empty(), "QW7 by day nobody is without a place or a reason", mute)
+	mute.clear()
+	(v.ai_director.residents as ValleyResidents).agents.map(func(a: ValleyResidents.Agent) -> void: a.phase = ValleyResidents.PH_INDOORS)
+	clean.call()
+	var n1 := _errands(book)
+	u.check(n1.is_empty() and mute.is_empty(), "QW7 with everybody at home, their errands say so", [n1, mute])
+	s.quest_log.accept_quest(0, _quest("t_unknown", "a_kind_nobody_knows", home), 0)
+	_at("t_unknown")
+	u.check(mute == ["t_unknown"], "QW7 planted: a kind nobody knows is caught", mute)
+
+	(v.ai_director.residents as ValleyResidents).agents.map(func(a: ValleyResidents.Agent) -> void: a.phase = ValleyResidents.PH_AT)
+	PleaBook.of(s).runs(0).clear()
+	clean.call()
+	Where.planted_giver = true
+	var o := [_errands(book).size(), _givers(book).size(), _pleas().size()]
+	Where.planted_giver = false
+	u.check(o[0] >= 8 and o[1] >= 6 and o[2] >= 7, "QW8 planted: by the old rule they lead astray", o)
+	quit(u.finish())
