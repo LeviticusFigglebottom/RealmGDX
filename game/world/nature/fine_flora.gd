@@ -724,17 +724,17 @@ func _snag() -> void:
 	if moss > 0.0:
 		bark_skin = "furrow"
 	stream(50)
-	var pts := trunk(h, girth, girth * (0.74 if broken else 0.32), Vector3(r() - 0.5, 0, r() - 0.5) * h * 0.28, 0.5, "bark", 7, 8, moss)
+	var pts := trunk(h, girth, girth * (0.74 if broken else 0.32), Vector3(r() - 0.5, 0, r() - 0.5) * h * 0.28, 0.18 if broken else 0.5, "bark", 7, 5 if broken else 8, moss)
 	roots(int(num("roots", 4.0)) + 1, girth * 2.8, girth, girth * 1.7, "bark", moss)
 	stream(200)
 	var arms := int(num("arms", 7.0))
 	if broken:                                              # the storm broke it: long splinters on the side that held last
 		var top := pts[pts.size() - 1]
-		for i in 7:
-			var b := TAU * float(i) / 7.0
-			var foot := top + Vector3(cos(b), 0, sin(b)) * girth * 0.46
-			var up := girth * lerpf(0.7, 3.4, pow(0.5 + 0.5 * cos(b - 0.9), 2.0)) * rr(0.75, 1.2)
-			bough(foot - Vector3(0, girth * 0.5, 0), foot + Vector3(cos(b) * 0.03, up, sin(b) * 0.03), girth * 0.34, 0.012, "bark", 4, 0.0, 2)
+		for i in 6:
+			var b := TAU * float(i) / 6.0
+			var foot := top + Vector3(cos(b), 0, sin(b)) * girth * 0.36
+			var up := girth * lerpf(0.5, 3.0, pow(0.5 + 0.5 * cos(b - 0.9), 2.0)) * rr(0.75, 1.2)
+			bough(foot - Vector3(0, girth * 0.5, 0), foot + Vector3(cos(b) * 0.03, up, sin(b) * 0.03), girth * 0.40, 0.012, "bark", 5, 0.0, 2)
 	for i in arms:
 		var t := lerpf(0.42, 0.98 if not broken else 0.80, float(i) / float(maxi(arms - 1, 1)))
 		var from := along(pts, t)
