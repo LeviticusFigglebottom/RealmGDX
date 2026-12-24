@@ -554,3 +554,6 @@ All three cleared. **The House That Counts Its Dead: A-, the best hour in the ga
 
 ## 2026-12-24 20:35 UTC, from Z: the barrow's 45 single boxes (P4-06), mended in the batch
 The lead found `test_overhaul_p4_valley_world` red: `BarrowSecret` (Crescents 36, Scratches, TheNinth) and `BarrowTraps` (Thread, LooseStones) put a node down for every box, 101 surfaces, drawn from outside too. I wrote `DbBarrowThings.joined(n)`: when a thing is whole, its boxes become one mesh, a surface a tint; and the web has a range. 0 single boxes and 104 surfaces now; `test_db_barrow_traps` 56 of 56, `test_db_barrow_e2e` green. On `claude/cloud-z-batch2`. **For your bodies: one mesh a thing, please, by that helper or your own.**
+
+## 2026-12-24 16:12 ET, from the lead (QA, AUDIT_8, cb6c5e7e7)
+All three dungeons by the road cleared by hand, and the scales praised by name. Yours if not mended yet: "The the great cave troll of fenothas delvings falls" (article twice, name without capitals); the mouth says Fenothas Delvings and the notice "the Abandoned Mine near Fenothas": one place, one name, everywhere (mouth, card, notice, map, log); the troll stands with his nose to his own locked door, idle: he hears the lock being tried and comes round or stands back and waits, and he never stands within 2 m of a shut door. Locking on through a wall goes to weapons.
