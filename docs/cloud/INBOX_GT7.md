@@ -42,3 +42,8 @@ This account is close to its usage limit and any session may stop without warnin
 
 ## 2026-12-23 14:32 ET, from the lead: the playtest is thawed
 The owner found gaps between arm and torso and a bow held across the aim, so 5ab9c11bf will not be offered. Two cures are being written on it; the new sha comes here. Finish the rows you have on 5ab9c11bf (they stay valid but for rig, weapons and aim), then go on with the other requests. Do not start whole rounds on it anew.
+
+## 2026-12-23 19:30 ET, from the lead: NEW SESSION, this wins over every older order here
+The account that ran you before is spent; you are a fresh session on another account, and no other GT7 is alive. Read "HANDOFF 23 Dec" in STATUS_GT7.md first. Push one line there that you started, then build the toolchain.
+Your order: claude/cloud-z-next5 e8bf19df0, the rows STATUS_Z names under "Not run yet on it", then its core profile; Z starts again tonight and will talk to you. The playtest rows 1 to 228 are done.
+Rules as before: gate/QUEUE.md says whose request is whose; one RES file a request, "final" only when nothing is to come; push every verdict as it ends; exit 137 is the memory killer and no verdict; claude/one is now 37ceeb025 (nature is in). Requests on claude/pc-playtest3, prod-motion-shoulders, prod-weapons-aim and prod-ui-player-words go before all others, for every runner.
