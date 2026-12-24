@@ -200,6 +200,7 @@ func _ended(lv: Node, t: TownMatters, row: Dictionary) -> void:
 
 func on_valley_tick(lv: Node, dt: float) -> void:
 	_lv_ref = weakref(lv)
+	_follow(lv.get(&"living_clock"))
 	dt = minf(dt, 0.25)                      # the frame after a night or a load is no time in which anyone walked or waited
 	_poll_t -= dt
 	_cool = maxf(0.0, _cool - dt)
@@ -213,6 +214,20 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 			_send_runner(lv)
 	_tick_pair(lv, dt)
 	_tick_runner(lv, dt)
+
+
+## The day's own turn brings the matter up to the day. Left to the poll below, a night or two passed between two polls was a day no
+## matter began on, and which days those were hung on the machine's speed: one seed, and the council had passed a motion in one run
+## and not in the next.
+func _follow(clock: Variant) -> void:
+	if clock is Object and is_instance_valid(clock) and (clock as Object).has_signal(&"day_rolled") and not (clock as Object).is_connected(&"day_rolled", _on_day_rolled):
+		(clock as Object).connect(&"day_rolled", _on_day_rolled)
+
+
+func _on_day_rolled(_day_start: int, _days: int) -> void:
+	var lv: Node = _lv_ref.get_ref() as Node if _lv_ref != null else null
+	if lv != null:
+		sync(lv)
 
 
 static func _now(lv: Node) -> int:

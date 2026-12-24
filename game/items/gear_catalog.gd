@@ -225,6 +225,15 @@ static func title(it: ItemModel) -> String:
 
 ## A fair price in copper pennies: what a shop asks before its own margin.
 static func price_cp(it: ItemModel) -> int:
+	return _price(it, false)
+
+
+## The same piece's price were it as good as the day it was made (cloud W: MendRules).
+static func price_whole_cp(it: ItemModel) -> int:
+	return _price(it, true)
+
+
+static func _price(it: ItemModel, whole: bool) -> int:
 	if it == null:
 		return 0
 	var base := 0.0
@@ -244,7 +253,9 @@ static func price_cp(it: ItemModel) -> int:
 		_:
 			base = float(thing_row(it.base_id).get("price_cp", 4))
 	var st := String(it.condition.get("state", "sound"))
-	var worn: float = {"sound": 1.0, "worn": 0.75, "damaged": 0.45, "broken": 0.15}.get(st, 1.0)
+	var worn: float = 1.0 if whole else {"sound": 1.0, "worn": 0.75, "damaged": 0.45, "broken": 0.15}.get(st, 1.0)
+	if not whole and it.condition.has(MendRules.PATCHED):   # cloud W: an owner's own mend shows
+		worn = minf(worn, 0.75)
 	var tier := tier_of(it) if kind(it) in [&"weapon", &"shield"] else ""
 	var fin: float = {"silvered": 1.6, "masterwork_gilt": 1.0, "steel": 1.15}.get(tier, 1.0)
 	return maxi(1, roundi(base * float(BAND_PRICE[band(it)]) * worn * fin))

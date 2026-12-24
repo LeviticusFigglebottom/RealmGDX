@@ -120,7 +120,7 @@ const GATHER_OPS: Array[StringName] = [
 
 const ELECTION_OPS: Array[StringName] = [
 	&"election_stand", &"election_lobby", &"election_bribe",
-	&"election_smear", &"election_speech", &"election_tally",
+	&"election_smear", &"election_speech", &"election_tally", &"election_vote",
 ]
 
 var _session: Object = null          # ValleySession (duck-typed to avoid cyclic preload)
@@ -525,7 +525,15 @@ func _handle_item_ledger(cmd: GameCommand) -> Dictionary:
 		if cmd.op == &"cook_dish" and not a.has("eater_culture"):
 			a["eater_culture"] = String(_session.call(&"settlement_culture", sid))
 		exec_cmd = GameCommand.make(cmd.actor_id, cmd.op, a, cmd.slot, cmd.client_seq)
+	if cmd.op == &"repair_item":   # cloud W: off the forge a man has his whetstone (MendRules); the forge mends by station_mend
+		var iid := int(cmd.args.get("item_id", 0))
+		var no := MendRules.stone_refusal(led, cmd.slot, led.get_item(cmd.slot, iid))
+		if no != "":
+			return {"ok": false, "error": no}
+		exec_cmd = GameCommand.make(cmd.actor_id, cmd.op, {"item_id": iid}, cmd.slot, cmd.client_seq)
 	var res: Dictionary = led.execute_command(exec_cmd)
+	if bool(res.get("ok", false)) and cmd.op == &"cook_dish":
+		TableRules.stamp(led.get_item(cmd.slot, int(res.get("item_id", 0))), _current_tick())
 	if bool(res.get("ok", false)) and cmd.op in [&"equip_item", &"unequip_item", &"put_away"]:
 		if _session.has_method(&"sync_swim_armour_mass"):
 			_session.call(&"sync_swim_armour_mass", cmd.slot)
@@ -775,7 +783,7 @@ func _handle_election(cmd: GameCommand) -> Dictionary:
 		var avail := (purse_v as ValleyPurse).coin(cmd.slot) if purse_v is ValleyPurse else 0
 		if avail < offer:
 			return {"ok": false, "error": "insufficient_coin", "required": offer, "available": avail}
-		var res := el.buy_vote(cmd.slot, cid, int(a.get("elector_id", 0)), offer, int(a.get("witnesses", 0)))
+		var res := el.buy_vote(cmd.slot, cid, int(a.get("elector_id", 0)), offer, int(a.get("witnesses", 0)), String(a.get("for_candidate", "")))
 		if bool(res.get("ok", false)):
 			var surf_v: Variant = _session.get("surfaces")
 			if surf_v is ValleySurfaces and (surf_v as ValleySurfaces).has_player(cmd.slot):
@@ -785,7 +793,9 @@ func _handle_election(cmd: GameCommand) -> Dictionary:
 	if cmd.op == &"election_smear":
 		return el.smear_rival(cmd.slot, cid, String(a.get("target_candidate_id", "")), String(a.get("claim_tag", "corruption")), bool(a.get("exposed", false)))
 	if cmd.op == &"election_speech":
-		return el.deliver_speech(cmd.slot, cid, String(a.get("platform_id", "low_levy")))
+		return el.deliver_speech(cmd.slot, cid, String(a.get("platform_id", "low_levy")), String(a.get("for_candidate", "")), bool(a.get("against", false)))
+	if cmd.op == &"election_vote":
+		return el.cast_ballot(cmd.slot, cid, String(a.get("candidate_id", "")))
 	return el.tally_campaign(cid)
 
 
@@ -1070,7 +1080,15 @@ func _consume_ledger_item(slot: int, led: ItemLedger, item_id: int, args: Dictio
 			var nutr := float(prof.get("nutrition", prof.get("kcal", maxf(8.0, GearCatalog.food_of(it))))) * SiteLoot.meal_k(led, slot)
 			var spoiled := fresh_state == "spoiled"
 			var buff: Dictionary = prof.get("buff", {}) if prof.get("buff") is Dictionary else {}
+			var dish := TableRules.is_dish(it)
+			var share := TableRules.food_share(led, it, _current_tick())
+			if dish:                     # cloud W: a cooked dish: its own strength, and what the days have left of it
+				spoiled = TableRules.spoilt(led, it, _current_tick())
+				buff = TableRules.effect(led, it, _current_tick())
+				nutr = GearCatalog.food_of(it) * share * SiteLoot.meal_k(led, slot)
 			effect = liv.needs_disease.eat_meal(slot, nutr, spoiled, buff, _current_tick(), _slot_settlement(slot))
+			if dish:
+				effect["meal"] = {"food_share": share, "spoilt": spoiled, "line": (TableRules.word("spoilt_ate") + " " if spoiled else "") + TableRules.effect_line(buff)}
 	_remove_ledger_item(slot, led, item_id)
 	return {"ok": true, "consumed_item_id": item_id, "kind": kind, "effect": effect}
 
@@ -1085,6 +1103,8 @@ func _sell_ledger_item(slot: int, led: ItemLedger, item_id: int, args: Dictionar
 	var stolen := (it.owner_of_record > 0 and it.holder_id > 0 and it.owner_of_record != it.holder_id) or bool(it.craft_spec.get("stolen", false))
 	if stolen and not allow_fence:
 		return {"ok": false, "error": "stolen_item_requires_fence", "item_id": item_id}
+	if it.craft_spec.has(ItemTrade.MARK_KEY):      # lane N: let go cheap to be used (a warden's bow), not to be sold on
+		return {"ok": false, "error": "marked_not_for_sale", "item_id": item_id}
 	# Cloud W craft: an honest sale of a kind one of the town's craft buyers takes (smith, innkeeper, wise-woman) goes to
 	# that buyer by the same bounded rules as the walked stations (town price band, glut, sales a day, the buyer's purse),
 	# so the Crafting page is no unbounded way round them.

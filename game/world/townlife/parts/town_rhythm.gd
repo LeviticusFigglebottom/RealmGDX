@@ -385,11 +385,25 @@ func tick(tl: Object, lv: Node, _dt: float) -> void:
 	if s == null or (TownLifeLog.of(s).slot(slot)["biz"] as Dictionary).is_empty():
 		return
 	var hud: Variant = lv.get(&"hud")
-	var vis: Object = (tl.get(&"handlers") as Dictionary).get("visitors", null)
-	if String(ring["id"]) == "dusk" and vis != null and String(vis.call(&"eve_line", tl, lv)) != "":
-		ring["words"] = vis.call(&"eve_line", tl, lv)      # the evening before a market: one line, not two
+	if String(ring["id"]) == "dusk":
+		var eve := eve_words(tl, lv)
+		if eve != "":
+			ring["words"] = eve
 	if hud is Object and hud != null and (hud as Object).has_method(&"show_toast") and String(ring.get("words", "")) != "":
 		(hud as Object).call(&"show_toast", String(ring["words"]))
+
+
+## Whose eve the dusk bell speaks of, one line and never two: the election before the market. A fair is a market day and is told
+## in the market's line (TownVisitors.eve_line).
+const EVES: Array[String] = ["election", "visitors"]
+
+static func eve_words(tl: Object, lv: Node) -> String:
+	for hn: String in EVES:
+		var h: Object = (tl.get(&"handlers") as Dictionary).get(hn, null)
+		var line := String(h.call(&"eve_line", tl, lv)) if h != null else ""
+		if line != "":
+			return line
+	return ""
 
 
 ## The bell to ring between minutes `from_min` (exclusive) and `to_min` (inclusive): the latest one crossed that is not

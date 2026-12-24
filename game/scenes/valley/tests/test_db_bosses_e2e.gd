@@ -348,7 +348,8 @@ func _fight_site(e: Dictionary) -> void:
 		var away := (lv.player_actor.global_position - bw)
 		away.y = 0.0
 		var stand := bw + (away.normalized() if away.length() > 0.1 else Vector3(1, 0, 0)) * (float(rec.radius) + 0.9)
-		if lv.player_actor.global_position.distance_to(stand) > 0.6:
+		# (0.6 m of leave let him stand 1.85 m off, out of his blade's reach, for 396 blows, whenever the boss had given ground so far)
+		if lv.player_actor.global_position.distance_to(stand) > 0.25:
 			vw.teleport_player(lv.player_actor, Vector3(stand.x, bw.y + 0.1, stand.z))
 			await _frames(1)
 		var to := bw - lv.player_actor.global_position
@@ -372,6 +373,9 @@ func _fight_site(e: Dictionary) -> void:
 		for _k in 6:
 			_tick(0.05)
 			await process_frame
+		if OS.get_environment("REALM_BE_SAY") == "1":
+			var ha := lv.player_actor
+			print("     r%d hits %d/%d hp %.0f down %s fsm %d stam %.0f at %s boss %s d %.2f bhp %.0f alive %s dungeon %s" % [_round, hits, swings, ha.hp, ha.is_down(), ha.fsm.state, ha.vitals.stamina, ha.global_position.snappedf(0.1), bw.snappedf(0.1), ha.global_position.distance_to(bw), ai.hp, rec.alive, lv._in_dungeon])
 		phases_seen[live.fight.phase] = true
 		for cu: Array in live.cues:
 			if String(cu[0]).begins_with("tell_"):

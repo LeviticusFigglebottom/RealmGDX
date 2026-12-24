@@ -502,7 +502,9 @@ func refresh() -> void:
 			if c_v is Dictionary and int((c_v as Dictionary).get("count", 0)) > 0:
 				_cached_commodities.append((c_v as Dictionary).duplicate(true))
 
-		_swim_warning_active = (_cached_equipped_kg > SWIM_WEIGHT_THRESHOLD_KG) or (_cached_total_kg > SWIM_WEIGHT_THRESHOLD_KG)
+		# What he wears drags him down, never what is in the pack (ValleySession.sync_swim_armour_mass): the page said of the kit
+		# the game had just given him that he would sink with it (QA LOOK_1 no. 4).
+		_swim_warning_active = _cached_equipped_kg > SWIM_WEIGHT_THRESHOLD_KG
 		_overloaded_active = _cached_load_frac > 1.0 or _cached_total_kg > ItemLedger.CARRY_CAPACITY_KG
 
 	_rebuild_filtered_list()
@@ -917,8 +919,7 @@ func _render_all() -> void:
 	if _overloaded_active:
 		warns.append("Overloaded (%.1f of %.0f kg): you move slowly." % [_cached_total_kg, ItemLedger.CARRY_CAPACITY_KG])
 	if _swim_warning_active:
-		var heavy_src: float = _cached_equipped_kg if _cached_equipped_kg > SWIM_WEIGHT_THRESHOLD_KG else _cached_total_kg
-		warns.append("Too heavy to swim well (%.1f kg, over %.0f kg): you will sink in deep water." % [heavy_src, SWIM_WEIGHT_THRESHOLD_KG])
+		warns.append("What you wear weighs %.1f kg: in deep water it will pull you under." % _cached_equipped_kg)
 	_warn_lbl.visible = not warns.is_empty()
 	_warn_lbl.text = "  ".join(warns)
 
@@ -1207,7 +1208,7 @@ func _render_item_card() -> void:
 	for st: Dictionary in gear.stacks():
 		if (st["ids"] as Array).has(it.item_id):
 			n = int(st["count"])
-	ItemCard.fill(_card_box, it, {"rival": gear.rival_of(it), "count": n, "slot": player_slot})
+	ItemCard.fill(_card_box, it, {"rival": gear.rival_of(it), "count": n, "slot": player_slot, "ledger": _ledger})
 	var on := gear.slot_of(it.item_id)
 	var kind := GearCatalog.kind(it)
 	var btn_row := HFlowContainer.new()
