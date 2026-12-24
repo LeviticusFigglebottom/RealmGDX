@@ -3,6 +3,7 @@ extends "res://world/region/tools/nature_tour.gd"
 ## all of them (GROUPS); a start's land is asked for with its own knobs, so each biome of the group has room in it.
 ##   REALM_REGION=1 godot --path game --script res://world/region/tools/biome_tour.gd -- group=<0..5> out=<dir> [ids=a,b] [dry=1]
 ## road=1 takes a third picture of each: its road from a walker's eye, where the land has one. nowide=1 leaves the wide one out.
+## snowroad=1 takes the two roads of the land on which most snow lies.
 ## dry=1 names the places and takes no picture (headless). "MISS <id>" is a biome of the group that the land did not get.
 ## Group 5 stands on the coast in the registry, and an inland valley has none: it needs a data folder in which those five
 ## ask for no coast (REALM_DATA_DIR); no player meets them as the game is, and its pictures say so in their names.
@@ -115,7 +116,40 @@ func _water_shots(d: RegionDesign, _n: int) -> Array:
 				out.append(up)
 			if _dry:
 				print("biome_tour: PLACE %s at %s look %s hour %.1f %s" % [row["name"], at, to, p[2], row["note"]])
+	if OS.get_cmdline_user_args().has("snowroad=1"):
+		out.append_array(_snow_roads(d))
 	return [] if _dry else out
+
+
+## The snowiest thirty metres of road of each biome, the two with the most, from a walker's eye looking along them.
+func _snow_roads(d: RegionDesign) -> Array:
+	var best := {}
+	for id: Variant in d.road_splines:
+		var poly: PackedVector2Array = d.road_splines[id]
+		for i in range(4, poly.size() - 8, 2):
+			var p := poly[i]
+			if maxf(absf(p.x), absf(p.y)) < 330.0 or maxf(absf(p.x), absf(p.y)) > d.half - 90.0 or d.pads_height(p.x, p.y, -999.0) != -999.0:
+				continue
+			var j := i
+			while j < poly.size() - 1 and poly[j].distance_to(p) < 30.0:
+				j += 1
+			var lies := 0.0
+			for k in range(i, j + 1):
+				for off: Vector2 in [Vector2(2.6, 0), Vector2(-2.6, 0), Vector2(0, 2.6), Vector2(0, -2.6)]:
+					var q := poly[k] + off
+					lies += _rg.look.snow_at(q.x, d.design_height(q.x, q.y), q.y, 1) / (4.0 * float(j + 1 - i))
+			var b := d.biome_at(p.x, p.y)
+			if lies > float((best.get(b, [0.05]) as Array)[0]):
+				best[b] = [lies, p, poly[j]]
+	var ks := best.keys()
+	ks.sort_custom(func(a: String, b: String) -> bool: return float(best[a][0]) > float(best[b][0]))
+	var out: Array = []
+	for k: String in ks.slice(0, 2):
+		var r: Array = best[k]
+		out.append({"name": "%s_snowroad" % k, "at": r[1], "look": r[2], "hour": DAY if _hour < 0.0 else _hour, "h": EYE_WALK, "lh": 0.4, "note": "snow %.2f" % float(r[0])})
+		if _dry:
+			print("biome_tour: PLACE %s_snowroad at %s look %s snow %.2f" % [k, r[1], r[2], r[0]])
+	return out
 
 
 ## A dry stand on a bank with water along the view, one for each biome of the land, in its purest reach.

@@ -25,6 +25,7 @@ varying vec3 world_nrm;
 varying flat float mat_state;          // flat: a whole number a face. Interpolated, MSAA extrapolated it off a grazing face
 varying flat float face_kind;          // and far terraces were speckled with black and blue from other materials' rows.
 varying flat vec3 corner;              // one corner's COLOR, for corner_shade
+varying float sunk;                    // 1 where far ground lies folded away under a block that is shown
 varying float v_spec;
 varying float v_rough;
 
@@ -202,6 +203,23 @@ float snow_lie(vec2 p) {
 	return vnoise(p * 0.55 + 13.0) * 0.58 + vnoise(p * 1.7 - 21.0) * 0.28 + vnoise(p * 5.3 + 7.0) * 0.14;
 }
 
+// Fallen needles at p, each a finger long and lying as it fell: over 0 a pale one, under 0 a dark one.
+float needles(vec2 p) {
+	float tone = 0.0;
+	for (int lay = 0; lay < 3; lay++) {
+		vec2 q = p / 0.11 + float(lay) * vec2(0.37, 0.61);
+		vec2 c = floor(q);
+		vec2 seed = c + float(lay) * 57.0;
+		float turn = h2(seed + 3.0) * 3.1416;
+		vec2 l = (q - c - 0.5 - (vec2(h2(seed + 9.0), h2(seed + 13.0)) - 0.5) * 0.3) * 0.11;
+		l = vec2(l.x * cos(turn) + l.y * sin(turn), l.y * cos(turn) - l.x * sin(turn));
+		if (abs(l.x) < 0.034 && abs(l.y) < 0.0035 && h2(seed + 21.0) < 0.62) {
+			tone = h2(seed + 31.0) > 0.35 ? 0.45 : -0.35;
+		}
+	}
+	return tone;
+}
+
 // A bank's cover: x = material * 4 + shade, y = 1 just under the edge of a turf that hangs over bare soil.
 ivec2 bank_cover(vec3 wp, float steep, int mat, int state) {
 	vec3 p = floor(wp * 8.0 + 0.002) / 8.0;                    // ragged by the voxel, never a drawn line
@@ -304,8 +322,8 @@ float clay_zone(vec2 xz) {
 }
 
 // Dried clay at p (metres): plates 0.4 to 1.2 m across, no two alike. x = the open joint round a plate, y = its curled rim, both
-// 0..1, z = the plate's own number.
-vec3 clay_plates(vec2 p) {
+// 0..1, z = the plate's own number. `mid` = the plate's middle.
+vec3 clay_plates(vec2 p, out vec2 mid) {
 	p += (vec2(vnoise(p * 2.3 + 3.0), vnoise(p * 2.3 - 9.0)) - 0.5) * 0.22;
 	vec2 q = p / 0.8;
 	vec2 c = floor(q);
@@ -324,6 +342,7 @@ vec3 clay_plates(vec2 p) {
 			}
 		}
 	}
+	mid = (id + 0.5) * 0.8;
 	float edge = 9.0;                    // to the nearest border, in metres: joints of one width, whatever the plate's size
 	for (int j = -2; j <= 2; j++) {
 		for (int i = -2; i <= 2; i++) {
@@ -357,7 +376,7 @@ vec3 ice_seam(vec3 alb, vec2 xz, float ice) {
 }
 
 // What lies open where no turf covers it: sand and snow under the wind, earth dried into plates, ice with its crevasses, stones.
-vec3 bare_skin(vec3 alb, vec3 wp, vec2 v, int mat, float px, float fade, float white, vec4 skin, inout float lean) {
+vec3 bare_skin(vec3 alb, vec3 wp, vec2 v, int mat, float px, float fade, float white, vec4 skin, float clay, vec3 plate, inout float lean) {
 	float open = 1.0 - white;
 	float sand = max(skin.y, mat == M_SAND ? 0.8 : 0.0) * open * (mat == M_DIRT || mat == M_RUT ? 0.0 : 1.0);
 	float seen = 1.0 - smoothstep(0.05, 0.16, px);
@@ -378,17 +397,13 @@ vec3 bare_skin(vec3 alb, vec3 wp, vec2 v, int mat, float px, float fade, float w
 		float close = white * (1.0 - smoothstep(0.08, 0.4, px));
 		if (close > 0.01) {
 			float lie = snow_lie(wp.xz);
-			alb = mix(alb, alb * vec3(0.72, 0.83, 0.98), close * smoothstep(0.58, 0.30, lie) * 0.75);
+			alb = mix(alb, alb * vec3(0.60, 0.74, 0.95), close * smoothstep(0.60, 0.34, lie) * 0.85);
 			lean += (snow_lie(wp.xz + WIND * 0.22) - lie) * 2.4 * close;
-			alb *= 1.0 + (vnoise(floor(v) * 0.5 + 3.0) - 0.5) * 0.09 * close * fade;
+			alb *= 1.0 + (vnoise(floor(v) * 0.5 + 3.0) - 0.5) * 0.16 * close * fade;
 		}
 	}
-	if (skin.z > 0.02 && mat < 4) {
-		float k = skin.z * open * clay_zone(wp.xz) * fade * (1.0 - smoothstep(0.03, 0.12, px));
-		if (k > 0.01) {
-			vec3 s = clay_plates(wp.xz);
-			alb *= 1.0 + k * ((s.z - 0.5) * 0.14 + s.y * 0.17 - s.x * 0.62);
-		}
+	if (clay > 0.01) {
+		alb *= 1.0 + clay * open * fade * ((plate.z - 0.5) * 0.16 + plate.y * 0.17 - plate.x * 0.62);
 	}
 	if (skin.w > 0.02 && mat < 4) {
 		// Ice: blue in its depth and veined with white, with old cracks across its flow.
@@ -423,8 +438,10 @@ float shown(vec2 xz) {
 }
 
 void vertex() {
+	sunk = 0.0;
 	if (UV.y > 19.5) {
-		VERTEX.y += (UV.y - 20.0) * (1.0 - shown((MODEL_MATRIX * vec4(VERTEX, 1.0)).xz));
+		sunk = shown((MODEL_MATRIX * vec4(VERTEX, 1.0)).xz);
+		VERTEX.y += (UV.y - 20.0) * (1.0 - sunk);
 	}
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_nrm = NORMAL;
@@ -454,9 +471,10 @@ void fragment() {
 	float white = 0.0;                   // the snow there
 	float steep = world_nrm.y > 0.04 ? length(world_nrm.xz) / world_nrm.y : 0.0;
 	float damp = 0.0;
+	float frost = 0.0;
 	vec4 skin = vec4(1.0, 0.0, 0.0, 0.0);
 	if (region_look) {
-		skin = look_skin(world_pos.xz, damp);
+		skin = look_skin(world_pos, damp, frost);
 	}
 	if (far_ground) {
 		ms = far_cover(world_pos, length(world_nrm.xz) / max(world_nrm.y, 0.05), COLOR, UV.x, UV2.x, px);
@@ -504,16 +522,26 @@ void fragment() {
 			state = ms - mat * 4;
 		}
 	}
-	if (region_look && !far_ground && skin.z > 0.02 && mat < 4 && world_nrm.y > 0.04 && skin.z * clay_zone(world_pos.xz) > 0.4) {
-		// Dried clay is one tone to a plate: the cells' four shades lay across the plates like tiles.
-		int even = mat * 4 + 1;
-		alb *= lk_pal(look_def_row, even).rgb / max(lk_pal(look_def_row, ms).rgb, vec3(0.004));
-		ms = even;
-		state = 1;
+	float clay = region_look && !far_ground && skin.z > 0.02 && mat < 4 && world_nrm.y > 0.04 ? skin.z * clay_zone(world_pos.xz) * (1.0 - smoothstep(0.03, 0.12, px)) : 0.0;
+	vec3 plate = vec3(0.0);
+	vec3 look_pos = world_pos;
+	if (clay > 0.01) {
+		vec2 mid;
+		plate = clay_plates(world_pos.xz, mid);
+		if (clay > 0.3) {
+			// Dried clay is one tone to a plate, the one its middle has: cells, beds and patches lay across the plates like tiles.
+			int c = cover_at(mid);
+			int even = (c >= 0 && c / 4 < 4 ? c / 4 : mat) * 4 + 1;
+			alb *= lk_pal(look_def_row, even).rgb / max(lk_pal(look_def_row, ms).rgb, vec3(0.004));
+			ms = even;
+			mat = ms / 4;
+			state = 1;
+			look_pos.xz = mid;
+		}
 	}
 	if (region_look) {
 		float trodden = world_nrm.y > 0.04 && !far_ground ? worn(world_pos.xz, mat, px) : lk_trodden(mat);
-		alb = look_ground(alb, ms, world_pos, world_nrm, face_kind, px, trodden, white) * under_lip;   // region pages only (RegionBiomeLook)
+		alb = look_ground(alb, ms, look_pos, world_nrm, face_kind, px, trodden, white) * under_lip;   // region pages only (RegionBiomeLook)
 		if (far_ground) {
 			// Snow in a hill's folds sees half the sky and lies blue; without it a white mountain is one flat sheet.
 			alb *= mix(vec3(1.0), vec3(0.66, 0.79, 0.98), white * smoothstep(0.02, 0.45, UV.x) * 0.8);
@@ -689,18 +717,31 @@ void fragment() {
 				float bare = (1.0 - white) * (1.0 - smoothstep(0.15, 0.7, px));
 				float duff = vnoise(world_pos.xz * 0.8 + 41.0) * 0.6 + vnoise(world_pos.xz * 3.1 - 17.0) * 0.4;
 				alb *= mix(vec3(1.0), mix(vec3(0.76, 0.76, 0.78), vec3(1.42, 1.22, 0.98), smoothstep(0.30, 0.70, duff)), bare);
-				vec2 straw = h2(floor(v / 9.0) + 71.0) > 0.5 ? v / vec2(4.0, 1.0) : v / vec2(1.0, 4.0);
-				alb *= 1.0 + step(0.90, h2(floor(straw) + 5.0)) * 0.38 * bare * fade * smoothstep(0.25, 0.6, duff);
+				alb *= 1.0 + needles(world_pos.xz) * bare * (1.0 - smoothstep(0.006, 0.02, px)) * smoothstep(0.25, 0.6, duff);
 			}
-			alb = bare_skin(alb, world_pos, v, mat, px, fade, white, skin, lean);
+			alb = bare_skin(alb, world_pos, v, mat, px, fade, white, skin, clay, plate, lean);
 			if (damp > 0.02) {          // a pool's edge is the hollow's own, never the square of a cover's cell
 				// Standing water between the hummocks: black, its rim soaked, the sky in it.
 				float low = vnoise(world_pos.xz * 0.21 + 80.0) * 0.55 + vnoise(world_pos.xz * 0.83 + 14.0) * 0.45 + 0.05 - 1.6 * max(steep - 0.10, 0.0);
+				low += (vnoise(world_pos.xz * 4.7 + 2.0) - 0.5) * 0.05 * (1.0 - smoothstep(0.1, 0.4, px));      // its rim runs in and out between the tufts
 				float soak = smoothstep(0.50, 0.60, low) * damp;
-				float pool = smoothstep(0.60, 0.625, low) * step(0.3, damp);
+				float pool = smoothstep(0.60, 0.605 + clamp(0.1 * px, 0.0, 0.05), low) * step(0.3, damp);
 				alb *= 1.0 - 0.45 * soak;
 				rough = mix(rough, 0.6, soak);
-				if (pool > 0.0) {
+				if (pool > 0.0 && frost > 0.5) {
+					// Frozen over: dark ice with pale air in it, white along the bank, snow blown across. No mirror: with the evening sky in
+					// it a wood's pools lay there like sheets of smooth snow.
+					float bank = smoothstep(0.05, 0.0, low - 0.60);
+					vec3 ice = mix(vec3(0.10, 0.17, 0.21), vec3(0.20, 0.29, 0.34), vnoise(world_pos.xz * 0.9 - 31.0));
+					ice = mix(ice, vec3(0.50, 0.60, 0.66), 0.5 * (1.0 - smoothstep(0.010, 0.035 + px, abs(vnoise(world_pos.xz * 0.8 + 40.0) - 0.5))));
+					ice = mix(ice, vec3(0.62, 0.70, 0.76), bank * 0.35);
+					float blown = smoothstep(0.50, 0.56 + clamp(px, 0.0, 0.2), vnoise(world_pos.xz * vec2(0.9, 0.5) + 77.0) * 0.6 + vnoise(world_pos.xz * 2.7 - 19.0) * 0.28 + vnoise(world_pos.xz * 9.0) * 0.12);
+					blown = max(blown, white);
+					vec3 up = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
+					NORMAL = normalize(mix(NORMAL, up, pool * (1.0 - blown)));
+					alb = mix(alb, mix(ice, lk_snow_at(world_pos.xz) * 0.96, blown), pool);
+					rough = mix(rough, mix(0.42, 0.94, blown), pool);
+				} else if (pool > 0.0) {
 					vec3 up = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
 					vec3 rd = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, up), 0.0)).xyz;
 					alb = mix(alb, vec3(0.012, 0.014, 0.009), pool * 0.9);
@@ -752,6 +793,8 @@ void fragment() {
 			spec = mix(spec, 0.32, water);
 		}
 	}
+	// Between two pieces of near ground a pixel falls through now and then. What lies below is dark, not a white row of dots.
+	alb *= 1.0 - 0.75 * smoothstep(0.98, 1.0, sunk);
 	ALBEDO = alb * albedo_gain;
 	ROUGHNESS = rough;
 	SPECULAR = spec;

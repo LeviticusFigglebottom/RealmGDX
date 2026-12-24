@@ -300,14 +300,30 @@ vec3 look_recolour(vec3 base, int ms, vec3 wp, vec3 nrm, float kind) {
 	return look_ground(base, ms, wp, nrm, kind, 0.05, lk_trodden(ms / 4), white);
 }
 
+// How far slack water at height y freezes, 0..1: where the snow line runs near its own height, and never because the land has
+// snow on its far peaks.
+float lk_ice(int s, float y) {
+	return lk_pal(s, 147).w * (1.0 - smoothstep(45.0, 110.0, lk_pal(s, 146).x - y));
+}
+
+// The snow's own colour there.
+vec3 lk_snow_at(vec2 xz) {
+	vec4 tx = lk_texel(ivec2(floor((xz - look_rect.xy) / look_rect.z)));
+	int s = look_home_only || tx.a > 0.5 ? max(look_home_row, 0) : int((tx.b > 0.5 ? tx.g : tx.r) * 255.0 + 0.5);
+	return lk_pal(s, 145).rgb;
+}
+
 // What grows or does not grow at xz: x = how much of the ground's tint is turf's, y = wind ripples, z = dried cracks, w = ice.
 // Belorgard is all turf.
-// `damp` = how much of its hollows stands under water.
-vec4 look_skin(vec2 xz, out float damp) {
+// `damp` = how much of its hollows stands under water, `frost` = how far that is frozen.
+vec4 look_skin(vec3 wp, out float damp, out float frost) {
+	vec2 xz = wp.xz;
 	vec4 hs = look_home_row >= 0 ? lk_pal(look_home_row, 151) : vec4(1.0, 0.0, 0.0, 0.0);
 	float hd = look_home_row >= 0 ? lk_pal(look_home_row, 153).b : 0.0;
+	float hf = look_home_row >= 0 && hd > 0.0 ? lk_ice(look_home_row, wp.y) : 0.0;
 	if (look_home_only) {
 		damp = hd;
+		frost = hf;
 		return hs;
 	}
 	// The border wanders: a throw of dice for each half metre cut ripples and pools into squares.
@@ -316,16 +332,12 @@ vec4 look_skin(vec2 xz, out float damp) {
 	vec4 sk = mix(lk_pal(int(tx.r * 255.0 + 0.5), 151), lk_pal(int(tx.g * 255.0 + 0.5), 151), tx.b);
 	damp = mix(lk_pal(int(tx.r * 255.0 + 0.5), 153).b, lk_pal(int(tx.g * 255.0 + 0.5), 153).b, tx.b);
 	damp = mix(damp, hd, tx.a);
+	frost = damp > 0.02 ? mix(mix(lk_ice(int(tx.r * 255.0 + 0.5), wp.y), lk_ice(int(tx.g * 255.0 + 0.5), wp.y), tx.b), hf, tx.a) : 0.0;
 	return mix(sk, hs, tx.a);
 }
 
-// Water tints for the biomes at wp (shallow, deep), mixed toward the material's own where Belorgard holds. Returns
-// (clarity 0..1, how far its slack water freezes at the edge: where the snow line runs near the water's own height, and never
-// because the land has snow on its far peaks).
-float lk_ice(int s, float y) {
-	return lk_pal(s, 147).w * (1.0 - smoothstep(45.0, 110.0, lk_pal(s, 146).x - y));
-}
-
+// Water tints for the biomes at wp (shallow, deep), mixed toward the material's own where Belorgard holds. Returns (clarity 0..1,
+// lk_ice).
 vec2 look_water(vec3 wp, inout vec3 shallow, inout vec3 deep) {
 	vec2 xz = wp.xz;
 	vec2 home = vec2(0.7, 0.0);
