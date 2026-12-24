@@ -117,8 +117,12 @@ static func is_dark(minute_of_day: int) -> bool:
 
 
 ## The step's objective at minute `minute_of_day`: after dark its `objective_after_dark` when it has one, so a goal that
-## says "before full dark" is never still asked for at night (QA audit 2 #5).
-static func objective_at(step_id: String, flavour: String, minute_of_day: int) -> String:
+## says "before full dark" is never still asked for at night (QA audit 2 #5). `now` (ValleyOrientation.step_now): what
+## stands in the step's way at this hour, or which part of it is on; the step's `objective_<now>` when it has one.
+static func objective_at(step_id: String, flavour: String, minute_of_day: int, now := "") -> String:
+	var held := step_text(step_id, "objective_" + now, flavour) if now != "" else ""
+	if held != "":
+		return held
 	if is_dark(minute_of_day):
 		var late := step_text(step_id, "objective_after_dark", flavour)
 		if late != "":
@@ -152,13 +156,17 @@ func done_words(slot: int, sid: String) -> String:
 	return step_text(sid, "done", "dear" if brought_dear(slot, sid) else flavour(slot))
 
 
+## Slot -> the present part of its step (ValleyOrientation.step_now), set by the valley every tick; not saved.
+var step_now := {}
+
+
 ## Keeps the open step's line in the journal the same as the goal on the screen.
 func sync_objective(slot: int, minute_of_day: int) -> void:
 	var sid := current_step_id(slot)
 	var s := session
 	if sid == "" or s == null or s.get(&"quest_log") == null:
 		return
-	(s.get(&"quest_log") as PlayerQuestLog).set_objective(slot, QUEST_PREFIX + sid, objective_at(sid, flavour(slot), minute_of_day))
+	(s.get(&"quest_log") as PlayerQuestLog).set_objective(slot, QUEST_PREFIX + sid, objective_at(sid, flavour(slot), minute_of_day, String(step_now.get(slot, ""))))
 
 
 static var _hours_cache := {}
@@ -666,6 +674,20 @@ func checklist(slot: int) -> Array:
 	return out
 
 
+## The lessons a pupil does on the straw men, not on Ser Aldric.
+const ON_STRAW := ["light", "heavy", "bow", "spell"]
+
+
+## The lesson the yard teaches now: the first of his order that is not learnt yet; "" outside the yard's step.
+func next_lesson(slot: int) -> String:
+	if not is_active(slot) or not bool(step_def(current_step_id(slot)).get("lessons", false)):
+		return ""
+	for c: Dictionary in checklist(slot):
+		if int(c["have"]) < int(c["need"]):
+			return String(c["counter"])
+	return ""
+
+
 func _step_done(slot: int) -> bool:
 	var sid := current_step_id(slot)
 	if sid == "":
@@ -932,7 +954,10 @@ func beat(slot: int, resolve: Callable = Callable()) -> Dictionary:
 			"dismiss_label": String(o.get("skip", "")), "dismiss_action": "skip",
 			"step_index": 0, "step_count": step_count(),
 		}
-	var hint := step_text(sid, "hint", fl)
+	var held := String(step_now.get(slot, ""))
+	var hint := step_text(sid, "hint_" + held, fl) if held != "" else ""
+	if hint == "":
+		hint = step_text(sid, "hint", fl)
 	var body := step_body(slot, sid)
 	var lessons := bool(step_def(sid).get("lessons", false))
 	var parts: Array[String] = []

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Items lane: the whole loop a player lives, on a real session and ledger with no scene:
 ##   IL1  equip, compare, shield and two-handed weapon, the quick bar he fills himself, stow, cycle, a full bar left alone
-##   IL2  stacks, weight, eating, a dressing; worn weapons lose their edge and break; a whetstone mends the edge
+##   IL2  stacks, weight, eating, a dressing; worn weapons lose their edge and break; a whetstone keeps the edge
 ##   IL3  the fallen carry what they fought with; loot piece by piece; coin into the one purse; chest and ground keep things
 ##   IL4  buy and sell at a smith and a stall; sold stays sold this week, bought back; no coin, no goods; stolen refused
 ##   IL5  every weapon the combat data defines can be found: on a rack somewhere, on a foe, or in a hoard
@@ -77,7 +77,12 @@ func _go() -> void:
 	u.check(String(sword.condition["state"]) == "damaged" and float(GearCatalog.moveset(sword)["base_damage"]) < d0, "IL2 a badly worn sword bites less")
 	var stone := GearMaker.make(led.data, "whetstone", GearMaker.context(s, me))
 	g.take_new(stone)
-	u.check(bool(g.use_item(stone.item_id).get("ok", false)) and String(sword.condition["state"]) == "sound" and g.item(stone.item_id) != null, "IL2 the whetstone brings the edge back and is not used up")
+	# Cloud W (spec P26, MendRules): a stone made any wreck whole for nothing, so nobody needed a forge. It keeps the edge of a
+	# blade in good order; one that is worn is mended at a forge (tests/w_travel/test_w_mend_live.gd). So: refused, then used.
+	u.check(not bool(g.use_item(stone.item_id).get("ok", true)) and String(sword.condition["state"]) == "damaged", "IL2 a whetstone does not mend a badly worn sword")
+	led.submit_command(0, "repair_item", {"item_id": sword.item_id})
+	led.submit_command(0, "wear_item", {"item_id": sword.item_id, "hits_lost": int(hits * 0.3)})
+	u.check(bool(g.use_item(stone.item_id).get("ok", false)) and int(sword.condition["durability_hits"]) == hits and g.item(stone.item_id) != null, "IL2 the whetstone brings the edge back and is not used up")
 
 	# IL3
 	var drop := {"id": "loot_1", "source_id": "bandit_skirmisher", "archetype": "flanged_mace", "material_tier": "iron", "shield_kind": "buckler", "foe_no": 99, "name": "Crag Skirmisher"}

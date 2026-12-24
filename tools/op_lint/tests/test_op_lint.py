@@ -96,6 +96,14 @@ def test_through_another_class_a_bound_method_and_an_override(tmp_path):
     assert list(hits) == ["c.gd::work"]
 
 
+def test_a_name_put_together_leads_to_all_it_may_mean(tmp_path):
+    """The scenic forms are called by call(StringName("_f_" + id)): not one of them was looked at."""
+    (tmp_path / "b.gd").write_text("extends RefCounted\nfunc _f_one(d: Dictionary) -> void:\n\td.n += 1\nfunc _g(d: Dictionary) -> void:\n\td.n += 1\n", encoding="utf-8")
+    (tmp_path / "a.gd").write_text("extends RefCounted\nfunc run(id: String) -> void:\n\tcall(StringName(\"_f_\" + id))\nfunc go() -> void:\n\tWorkerThreadPool.add_task(run.bind(\"one\"))\n", encoding="utf-8")
+    _, hits, *_ = op_lint.scan(str(tmp_path), os.path.join(op_lint.ROOT, "gdx", "extension_api.json"))
+    assert list(hits) == ["b.gd::_f_one"]
+
+
 def test_a_namesake_that_takes_other_values_is_not_meant(tmp_path):
     """MatterRegion's sim.discharge(cell, power, s) once led to ValleyService.discharge(slot), and through it to half the game."""
     (tmp_path / "b.gd").write_text("class_name Other\nextends RefCounted\nfunc work(d: Dictionary) -> void:\n\td.n += 1\n", encoding="utf-8")
@@ -162,6 +170,7 @@ def test_match_on_a_name_is_open_whatever_its_type(tmp_path):
 
 
 ASKS = {
+    "the arrays of a box": "func f(b: BoxMesh) -> void:\n\tvar a := b.get_mesh_arrays()",
     "a mesh's arrays": "func f(m: ArrayMesh) -> void:\n\tvar a := m.surface_get_arrays(0)",
     "a mesh of no known type": "func f(d: Dictionary) -> void:\n\tvar a: Array = d[1].surface_get_arrays(0)",
     "through another function": "func g(m: Mesh) -> PackedVector3Array:\n\treturn m.get_faces()\nfunc f(m: Mesh) -> void:\n\tvar a := g(m)",
@@ -179,7 +188,6 @@ SILENT = {
     "a shape's own faces": "func f(s: ConcavePolygonShape3D) -> void:\n\tvar a := s.get_faces()",
     "an image's bytes": "func f(i: Image) -> void:\n\tvar a := i.get_data()",
     "a multimesh filled": "func f(m: MultiMesh, b: PackedFloat32Array) -> void:\n\tm.buffer = b\n\tm.set_instance_transform(0, Transform3D())",
-    "the arrays of a box": "func f(b: BoxMesh) -> void:\n\tvar a := b.get_mesh_arrays()",
     "the layout of a format": "func f(n: int) -> void:\n\tvar a := RenderingServer.mesh_surface_get_format_index_stride(n, n)",
     "making things on the server": "func f() -> void:\n\tvar r := RenderingServer.mesh_create()\n\tRenderingServer.free_rid(r)",
 }

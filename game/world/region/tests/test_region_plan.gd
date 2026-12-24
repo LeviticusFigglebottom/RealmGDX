@@ -22,11 +22,14 @@ const RegionPlanValidator := preload("res://world/region/region_plan_validator.g
 ## moved. The tiny cold plan (b8d57b97...) now takes tundra instead of lakeland.
 ## Re-measured on claude/duet-l-all-wired (cloud L's registry and biomes merged onto integration b0a01e7b, whose
 ## goldens were seed1 6855936a..., seed7 eb49321d..., seed424242_tiny_cold 092a3b07...): L's data moves the digests.
+## Re-measured for the lands by climate and seed (was seed1 0b16e02d..., seed7 101ba099..., seed424242_tiny_cold 11388b11...): the
+## lands are chosen by the ground each seed and climate has, worn back where one took too much, and the home wears one of them.
 const GOLDENS := {
-	# (24 December 2026: twelve dungeon sites where there were three, eight more kinds of place among them, by the owner's order)
-	"seed1_default": "ad5e2f483d4a23c4ab1ba24bcae01eedcf1b65680b94897c6043f301a4a26a48",
-	"seed7_default": "8221de26b481c74904b9fd68159f05b6979f804da4d72ead8895640af31e4608",
-	"seed424242_tiny_cold": "ed4d623589461ac0f159d7df0854a2d5dd3e207b934656dc477b48b8cf55a99f",
+	# (24 December 2026: twelve dungeon sites where there were three, eight more kinds of place among them, by the owner's order; measured on the join with
+	# next6 b9bcc4de7, whose lands by climate and seed had moved them to bca86000..., 62c6e637..., be1ebb4b...)
+	"seed1_default": "8ca0ceafec8e438fad93655b1144d9c6a5c74bfe7df9b5d71ee6e5cffaef4578",
+	"seed7_default": "1f04dbb3acc3655dd7fe21ce19dfb70161bdb787bd99a036316c22f512bf6d00",
+	"seed424242_tiny_cold": "b5543912bcec6cff4329d5d260f99a5cd6f5d5c6bc482847fd4796e4d2dafc2b",
 }
 
 var _passed := 0

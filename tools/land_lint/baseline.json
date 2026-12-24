@@ -1,0 +1,232 @@
+{
+ "game/audio/soundscape/biome_soundscape_synth.gd": {
+  "meadow": 5
+ },
+ "game/audio/soundscape/spatial_acoustics_director.gd": {
+  "meadow": 2
+ },
+ "game/combat/siege/siege_engine_builder.gd": {
+  "meadow": 5
+ },
+ "game/core/journey_knobs.gd": {
+  "climate": 5,
+  "meadow": 2
+ },
+ "game/crafting/craft_profile.gd": {
+  "meadow": 3
+ },
+ "game/crafting/frescoes/buon_fresco_sim.gd": {
+  "meadow": 1
+ },
+ "game/crafting/item_model.gd": {
+  "meadow": 4
+ },
+ "game/depth/enchanting_crafts.gd": {
+  "meadow": 1
+ },
+ "game/gather/sg_data.gd": {
+  "meadow": 1
+ },
+ "game/items/gear_maker.gd": {
+  "meadow": 3
+ },
+ "game/livelihoods/apiaries/royal_apiary_sim.gd": {
+  "meadow": 1
+ },
+ "game/livelihoods/farming_fishing.gd": {
+  "meadow": 2
+ },
+ "game/livelihoods/forestry/forestry_glassworks_sim.gd": {
+  "chronicle": 2
+ },
+ "game/livelihoods/full_needs_disease.gd": {
+  "meadow": 1
+ },
+ "game/livelihoods/homestead_business.gd": {
+  "meadow": 1
+ },
+ "game/livelihoods/mills/hydropower_mills_sim.gd": {
+  "chronicle": 2,
+  "meadow": 2
+ },
+ "game/livelihoods/mining/mining_foundry_sim.gd": {
+  "chronicle": 2
+ },
+ "game/livelihoods/textiles/textile_sumptuary_sim.gd": {
+  "chronicle": 2,
+  "meadow": 2
+ },
+ "game/magic/academy/arcane_academy_sim.gd": {
+  "meadow": 3
+ },
+ "game/monsters/bosses/boss_encounter_sim.gd": {
+  "chronicle": 7
+ },
+ "game/people/hamlet_people.gd": {
+  "meadow": 1
+ },
+ "game/progression/property_deeds.gd": {
+  "chronicle": 11,
+  "meadow": 5
+ },
+ "game/quests/emergent/rumour_contract_engine.gd": {
+  "meadow": 1
+ },
+ "game/scenes/hamlet/hamlet_demo.gd": {
+  "meadow": 3
+ },
+ "game/scenes/menu/schema_config.gd": {
+  "climate": 4
+ },
+ "game/scenes/menu/spawn_picker.gd": {
+  "meadow": 2
+ },
+ "game/scenes/menu/watch_mode.gd": {
+  "meadow": 1
+ },
+ "game/scenes/valley/living_valley.gd": {
+  "meadow": 1
+ },
+ "game/scenes/valley/n/valley_homestead.gd": {
+  "meadow": 2
+ },
+ "game/scenes/valley/valley_deeds.gd": {
+  "meadow": 2
+ },
+ "game/scenes/valley/valley_landscape_builder.gd": {
+  "meadow": 2
+ },
+ "game/scenes/valley/valley_map.gd": {
+  "meadow": 2
+ },
+ "game/scenes/valley/valley_matter_site.gd": {
+  "meadow": 1
+ },
+ "game/scenes/valley/valley_session.gd": {
+  "climate": 2,
+  "meadow": 5
+ },
+ "game/scenes/valley/valley_wilderness_sites.gd": {
+  "meadow": 6
+ },
+ "game/scenes/valley/valley_world.gd": {
+  "climate": 1,
+  "meadow": 3
+ },
+ "game/surfaces/valley_surfaces.gd": {
+  "meadow": 1
+ },
+ "game/travel/cartography/cartography_sim.gd": {
+  "meadow": 6
+ },
+ "game/travel/encounters/road_encounter_director.gd": {
+  "meadow": 4
+ },
+ "game/travel/world_silhouettes.gd": {
+  "chronicle": 17,
+  "meadow": 5
+ },
+ "game/ui/codex/world_codex_model.gd": {
+  "chronicle": 1,
+  "meadow": 1
+ },
+ "game/ui/hud/atlas_compass_overlay.gd": {
+  "meadow": 1
+ },
+ "game/ui/hud/calendar_season_hud.gd": {
+  "meadow": 1
+ },
+ "game/ui/models/camp_gather_model.gd": {
+  "meadow": 1
+ },
+ "game/ui/models/homestead_family_model.gd": {
+  "meadow": 1
+ },
+ "game/ui/world_hud_orchestrator.gd": {
+  "meadow": 6
+ },
+ "game/world/botany/herbalism_sim.gd": {
+  "meadow": 4
+ },
+ "game/world/court_spectacle/realm_court_spectacle_hub.gd": {
+  "meadow": 1
+ },
+ "game/world/dungeons/db/site_loot_grant.gd": {
+  "meadow": 1
+ },
+ "game/world/dungeons/dungeon_grammar.gd": {
+  "meadow": 2
+ },
+ "game/world/dungeons/mission_graph.gd": {
+  "meadow": 1
+ },
+ "game/world/dungeons/site/site_dungeon_roster.gd": {
+  "chronicle": 1
+ },
+ "game/world/enterprise/realm_enterprise_hub.gd": {
+  "meadow": 2
+ },
+ "game/world/fauna/fauna_ecology_sim.gd": {
+  "meadow": 4
+ },
+ "game/world/hamlet/hamlet_residents.gd": {
+  "meadow": 2
+ },
+ "game/world/hamlet/hamlet_stamper.gd": {
+  "meadow": 2
+ },
+ "game/world/land_plan/land_plan.gd": {
+  "meadow": 5
+ },
+ "game/world/land_plan/mobile_settlement.gd": {
+  "meadow": 1
+ },
+ "game/world/land_plan/settlement_signage.gd": {
+  "meadow": 2
+ },
+ "game/world/land_plan/staged_construction.gd": {
+  "meadow": 6
+ },
+ "game/world/libraries/library_press_sim.gd": {
+  "meadow": 1
+ },
+ "game/world/monasteries/monastic_abbey_sim.gd": {
+  "meadow": 1
+ },
+ "game/world/nature/ground_carpet.gd": {
+  "meadow": 1
+ },
+ "game/world/nature/nature_voice.gd": {
+  "meadow": 1
+ },
+ "game/world/pois/backlog_pois_builder.gd": {
+  "meadow": 1
+ },
+ "game/world/region/region_design.gd": {
+  "meadow": 1
+ },
+ "game/world/region/region_plan_inputs.gd": {
+  "climate": 3
+ },
+ "game/world/settlement/settlement_planner.gd": {
+  "chronicle": 4
+ },
+ "game/world/settlement/settlement_talk.gd": {
+  "meadow": 1
+ },
+ "game/world/voxel_palette.gd": {
+  "meadow": 1
+ },
+ "game/world/wayside/wayside_life.gd": {
+  "meadow": 2
+ },
+ "game/world/weather/weather_climate_sim.gd": {
+  "meadow": 7
+ },
+ "game/world/wild/places/wild_country.gd": {
+  "meadow": 2
+ },
+ "game/world/wild/wild_world_read.gd": {
+  "meadow": 1
+ }
+}

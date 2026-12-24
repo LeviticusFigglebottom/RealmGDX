@@ -7,7 +7,7 @@ extends SceneTree
 ##   RP2  with the party standing, walking out along the road past the town's edge draws no walk-in from the wild
 ##        director (before: one was drawn while the party stood; the walk is long enough that it would be)
 ##   RP3  the party is resolved by its card's button; the walk-in's quiet stretch then runs from that moment
-##   RP4  after walking on, a walk-in is drawn and seen; a trip from the waystone leaves it behind with no
+##   RP4  after walking on, a walk-in is drawn and spoken with (E, then Esc); a trip from the waystone leaves it behind with no
 ##        "No sign now of ..." toast on arrival elsewhere (before: told as they "moved on" in another town)
 ##   RP5  no SCRIPT ERROR on the walk
 ##
@@ -121,6 +121,28 @@ func _walk_ring(p: Variant, metres: float, stop_when: Callable) -> float:
 	return walked
 
 
+## Whether a toast since the `n0`th tells that they moved on.
+static func _told(p: Variant, n0: int) -> bool:
+	return p.toasts.slice(n0).any(func(t: Dictionary) -> bool: return String(t.get("text", "")).begins_with("No sign now"))
+
+
+## Up to the walk-in by keys until the prompt is theirs, E, and Esc: spoken with, not answered.
+func _speak_to(p: Variant, wild: WildEncounters, slot: int) -> void:
+	await p.close_all()
+	var e := wild.live_of(slot)
+	var at: Vector3 = e["pos"]
+	var want := WildEncounterDirector.fill(String(WildEncounterDirector.doc()["kinds"][String(e["kind"])]["texts"]["prompt"]), e["vars"])
+	for k in 12:
+		var ang := float(k) * TAU / 8.0
+		await p.go(at + Vector3(cos(ang), 0.0, sin(ang)) * (1.6 if k < 8 else 3.6), 0.8, false)
+		p.look_at(at)
+		await p.frames(6)
+		if p.hud_prompt() == want:
+			await p.key("E")
+			await p.frames(6)
+			return
+
+
 func _run() -> void:
 	var p := QP.new(self, "y_road_party")
 	var wall := Time.get_ticks_msec()
@@ -212,29 +234,32 @@ func _run() -> void:
 	_gate("RP3", resolved and absf(wm - lm) < 30.0 and wild.live_of(slot).is_empty(),
 		"the party is resolved by its card ('%s'); the walk-in's quiet stretch runs from then" % chose,
 		"resolved=%s walked %.0f last %.0f; %s" % [resolved, wm, lm, at_party])
-	# ---- RP4 walk until a walk-in is drawn and seen; a trip leaves it behind untold
-	var seen := func() -> bool:
-		var e := wild.live_of(slot)
-		return not e.is_empty() and bool(e.get("seen", false))
-	# 1,600 m (was 900): lane Y's second pass keeps 210 s of play and an uneven gap between meetings, and the one drawn at
-	# the end of a 906 m walk had not been reached.
-	await _walk_ring(p, 1600.0, seen)
+	# ---- RP4 walk until a walk-in is drawn, speak with them; a trip leaves them behind untold
+	# "Seen" was set within 35 m of them until 933075ca1 (AUDIT_2 PLAY_1 B7) moved it to the moment he presses E on them;
+	# this walk only went past, so no distance could ever pass it. He speaks with them now, which is also the only case
+	# in which their leaving would be told at all.
+	var drawn_now := func() -> bool: return String(wild.live_of(slot).get("state", "")) == "waiting"
+	await _walk_ring(p, 1600.0, drawn_now)
+	if drawn_now.call():
+		await _speak_to(p, wild, slot)
 	var met: Dictionary = wild.live_of(slot).duplicate()
 	if met.is_empty() or not bool(met.get("seen", false)):
-		_gate("RP4", false, "a walk-in is drawn and seen on the walk on", "walked %.0f m, last_draw=%s" % [float(st["walked_m"]) - wm, str(wild.last_draw.get("reason", ""))])
+		_gate("RP4", false, "a walk-in is drawn and spoken with on the walk on", "walked %.0f m, live %s, HUD '%s', last_draw=%s" % [float(st["walked_m"]) - wm,
+			str(met.get("kind", "")), p.hud_prompt(), str(wild.last_draw.get("reason", ""))])
 	else:
 		await p.close_all()
 		var n0: int = p.toasts.size()
 		var r := await _trip(p, rt)
 		await p.frames(60)
-		var told := false
-		for t: Variant in p.toasts.slice(n0):
-			if String((t as Dictionary).get("text", "")).begins_with("No sign now"):
-				told = true
-		var gone := wild.live_of(slot).is_empty()
+		var told := _told(p, n0)
+		var gone := int(wild.live_of(slot).get("id", 0)) != int(met["id"])
 		_gate("RP4", bool(r.get("ok", false)) and gone and not told,
 			"the walk-in ('%s') is left behind by a trip, with no 'moved on' toast on arrival" % String(met.get("kind", "")),
 			"trip ok=%s live gone=%s told=%s" % [bool(r.get("ok", false)), gone, told])
+		n0 = p.toasts.size()
+		wild._toast(v, WildEncounterDirector.fill(String(d["words"]["toast_wandered"]), met["vars"]))
+		await p.frames(4)
+		_gate("RP4p", _told(p, n0), "planted fault: such a toast is noticed")
 	_gate("RP5", p.trap.count == 0, "no SCRIPT ERROR on the walk", str(p.trap.lines.slice(0, 3)))
 	print("walk: keys %d, step %d, tp %d; %.0f s" % [p.how["keys"], p.how["step"], p.how["tp"], (Time.get_ticks_msec() - wall) / 1000.0])
 	_end(p)

@@ -163,6 +163,7 @@ var _torn_down := false
 ## {interior, minute (the valley's minute of the day), place (the settlement's name)}. Empty for `--scene inn` and F7.
 var interior_entry: Dictionary = {}
 var _interior_start_tick := -1
+var road_minute := -1                 # lane N: the minute of the day a traveller by the signpost's road comes in (-1: none)
 ## inn-purse: on a door entry, the journey's purse and satchel (JourneyPurse.capture: {slot, coin_cp, ledger}); the
 ## scene's ledger slot and the player's Person take them in (InnJourneyPurse). Empty for `--scene inn` and F7.
 var interior_purse: Dictionary = {}
@@ -649,6 +650,7 @@ func prepare_for_teardown() -> void:
 
 ## Optional launcher hook to apply session configuration (e.g. saves_root / world_id) before _ready().
 func apply_session_config(cfg: Dictionary) -> void:
+	road_minute = int(cfg.get("road_minute", -1))
 	if cfg.has("saves_root") and String(cfg["saves_root"]).strip_edges() != "":
 		saves_root = String(cfg["saves_root"]).strip_edges()
 	if cfg.has("world_id"):
@@ -1722,6 +1724,7 @@ func _blp_join_body() -> void:
 	LoadTrace.add("inn.people_join_player", lt)
 	var kv: Node = FlagonDoor.launcher_of(self) if is_interior() else null      # cloud X rank: the Flagon's people know who he is
 	var pv: Variant = kv.get(&"_parked_valley") if kv != null else null
+	_lodge_in_the_town()
 	if pv is LivingValley and is_instance_valid(pv):
 		ValleyRegard.mark((pv as LivingValley).session, local_slot, bubble.store, int(p.person))
 	var a: RigActor = p.actor
@@ -3142,13 +3145,28 @@ func is_interior() -> bool:
 	return not interior_entry.is_empty()
 
 
+## The Flagon's people live in the town outside its door: under its name, its ruler and this journey's world (QA AUDIT_8; until
+## now they had a town and a lord of their own). A room built ahead, before he is at the door, is told when he comes in.
+func _lodge_in_the_town() -> void:
+	var la: Node = FlagonDoor.launcher_of(self) if is_interior() else null
+	if la == null or bubble == null:
+		return
+	for k: StringName in [&"_parked_valley", &"active_world"]:
+		var v: Variant = la.get(k)
+		if v is LivingValley and is_instance_valid(v) and (v as LivingValley).session != null:
+			var d: Variant = (v as LivingValley).session.get(&"deeds")
+			if d != null and is_instance_valid(d):
+				TownWorld.lodge(bubble.store, (d as Object).get(&"store"))
+			return
+
+
 ## The valley's minute of the day becomes the inn's: the evening store starts at 18:00 and runs on to it (a day
 ## visit opens the next morning's room). Runs before the first player joins, so arrival stamps count from here.
 func _sync_interior_clock() -> void:
 	if bubble == null or bubble.store == null:
 		return
-	if is_interior():
-		var want := int(interior_entry.get("minute", -1))
+	if is_interior() or road_minute >= 0:
+		var want := int(interior_entry.get("minute", -1)) if is_interior() else road_minute
 		if want >= 0:
 			var delta := posmod(want - posmod(int(bubble.store.tick), 1440), 1440)
 			if delta > 0:
@@ -3162,6 +3180,7 @@ func _sync_interior_clock() -> void:
 func reenter_interior(cfg: Dictionary) -> Dictionary:
 	apply_sky_globals()   # P1 perf: a kept inn's water mirrors its own dark, not the valley's last sky
 	apply_session_config(cfg)
+	_lodge_in_the_town()
 	_sync_interior_clock()
 	if arrival_director != null:      # the card says the hour he came back at
 		arrival_director.place = String(interior_entry.get("place", ""))

@@ -227,7 +227,7 @@ const LIGHTS := {
 	"torches": ["ffb066", 1.5, 7.0], "braziers": ["ff9a4a", 1.9, 9.0], "lamps": ["ffc27a", 1.3, 7.0], "glow": ["ff7a3a", 1.1, 5.0],
 }
 
-static func prefab(part: Dictionary) -> Dictionary:
+static func prefab(part: Dictionary, surfaces_only := false) -> Dictionary:
 	var t0 := Time.get_ticks_usec()
 	var b := grow(part["spec"])
 	if b.is_empty():
@@ -237,7 +237,11 @@ static func prefab(part: Dictionary) -> Dictionary:
 	var W := int(b.size.x)
 	var Dz := int(b.size.z)
 	var off := Vector3(-float(W / 2), -float(int(b.ground_y) - LIFT), -float(Dz / 2))
-	var mesh: ArrayMesh = vol.build_mesh_merged(Vector2i(0, 0), Vector2i(W, Dz), S, off)
+	var out := {}
+	if surfaces_only and vol.has_method(&"mesh_surfaces"):       # merged into its site, never drawn by itself (VoxelCraft.surfaces_only)
+		out["surfaces"] = vol.call(&"mesh_surfaces", Vector2i.ZERO, Vector2i(W, Dz), S, off, true)
+	else:
+		out["mesh"] = vol.build_mesh_merged(Vector2i(0, 0), Vector2i(W, Dz), S, off)
 	var col := PackedVector3Array()
 	var faces: Variant = vol.build_collision(Vector2i(0, 0), Vector2i(W, Dz), S, off)
 	if faces is PackedVector3Array:
@@ -259,5 +263,6 @@ static func prefab(part: Dictionary) -> Dictionary:
 	var cl: Array = ((SiteDungeonEntrance.data().entrances as Dictionary).get(String(part["spec"].entrance_piece), {}) as Dictionary).get("cold_light", ["9fc4ff", 1.3, 9.0])
 	for at2: Variant in A.get("cold", []):
 		lights.append({"pos": ((at2 as Vector3) + off) * S, "color": Color.html(String(cl[0])), "energy": float(cl[1]), "range": float(cl[2])})
-	return {"mesh": mesh, "col": col, "size": Vector3(b.size) * S, "lights": lights, "flames": flames,
-		"grow_ms": (Time.get_ticks_usec() - t0) / 1000.0}
+	out.merge({"col": col, "size": Vector3(b.size) * S, "lights": lights, "flames": flames,
+		"grow_ms": (Time.get_ticks_usec() - t0) / 1000.0})
+	return out

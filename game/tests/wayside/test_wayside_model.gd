@@ -92,6 +92,16 @@ func _valley(d: Dictionary) -> Dictionary:
 	return {"roads": roads, "sites": sites}
 
 
+## A town of the country the road runs through: none of its square is a road scene's; without its place the same check fails.
+func _other_town_ok(d: Dictionary) -> Array:
+	var rid: String = _roads().keys()[0]
+	var r: Dictionary = _roads()[rid]
+	var mid := M.road_xz(r, (float(r.get("s0", 0.0)) + float(r["s1"])) * 0.5)
+	var other := Vector3(mid.x, mid.y, 60.0)
+	var inside := func(sites: Array) -> int: return sites.filter(func(st: Dictionary) -> bool: return (st["pos"] as Vector2).distance_to(mid) < 52.0).size()
+	return [inside.call(M.sites_for(d, _roads(), _anchors(), _water, [], Vector2.ZERO, [other])), inside.call(M.sites_for(d, _roads(), _anchors(), _water, [], Vector2.ZERO))]
+
+
 func _people_of(res: Dictionary, kind := "") -> int:
 	var n := 0
 	for sc: Dictionary in res["scenes"]:
@@ -138,6 +148,9 @@ func _run() -> void:
 		str((d.get("kinds", {}) as Dictionary).size()))
 	var v := _valley(d)
 	_sites(d, v)
+	var ot := _other_town_ok(d)
+	_gate("WM1b", int(ot[0]) == 0, "no scene stands in another town the road runs through", "%d inside its 60 m" % int(ot[0]))
+	_fault("WM1b", int(ot[1]) > 0, "the town not told of: %d stand in its square" % int(ot[1]))
 	_mean(d, v)
 	_hours(d, v)
 	_seasons(d, v)
