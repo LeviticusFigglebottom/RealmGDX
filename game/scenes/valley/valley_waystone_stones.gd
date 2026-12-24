@@ -32,7 +32,7 @@ const STONE_SPECS: Array[Dictionary] = [
 	{"id": "waystone_guild", "kind": "waystone", "mech": "grand_guild_post", "prop": "the guild waystone (the anvil)",
 		"want": Vector2(14.0, 6.0), "search": 16.0, "face": "road", "road_min": 0.8, "road_max": 3.5},
 	{"id": "waystone_cathedral", "kind": "waystone", "mech": "civic_cathedral_board", "prop": "the abbey waystone (the arch)",
-		"want": Vector2(-92.0, 18.0), "search": 18.0, "face": "road", "road_min": 0.8, "road_max": 3.5},
+		"want": Vector2(-92.0, 18.0), "search": 32.0, "face": "road", "road_min": 0.8, "road_max": 3.5},
 	{"id": "waystone_wayfarer", "kind": "waystone", "mech": "admiralty_wayfarer_post", "prop": "the wayfarers' waystone (the star)",
 		"want": Vector2(-56.0, 4.0), "search": 16.0, "face": "road", "road_min": 0.8, "road_max": 3.5},
 	{"id": "waystone_assize", "kind": "waystone", "mech": "assize_exchequer_pillar", "prop": "the assize waystone (the scales)",
@@ -182,7 +182,7 @@ func _fit(spec: Dictionary, fp: Rect2, at: Vector2, yaw: float, use_l: Vector3) 
 		return r
 	var u := Basis(Vector3.UP, yaw) * use_l
 	var y := float(r["y"])
-	if absf(world.ground_y_at(at.x, at.y) - y) > 0.1 or absf(world.ground_y_at(at.x + u.x, at.y + u.z) - y) > 0.1:
+	if absf(world.ground_y_at(at.x, at.y) - y) > LEVEL_M or absf(world.ground_y_at(at.x + u.x, at.y + u.z) - y) > LEVEL_M:
 		return {}
 	return r
 

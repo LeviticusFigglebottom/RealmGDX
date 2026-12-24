@@ -84,22 +84,22 @@ vec3 lk_slot(int s, int ms, int face, vec3 wp) {
 vec3 look_recolour(vec3 base, int ms, vec3 wp, vec3 nrm, float kind) {
 	int face = 0;
 	vec3 ref;
-	if (nrm.y > 0.5) {
+	if (nrm.y > 0.04) {
 		int mat = ms / 4;
 		// Setts, flags, kerb and yards are built work: Belorgard's own colours everywhere.
 		if (mat == 7 || mat == 8 || mat == 17 || mat == 19 || mat == 20) {
 			return base;
 		}
 		ref = lk_pal(look_def_row, ms).rgb;
-	} else if (abs(nrm.y) < 0.5 && kind - floor(kind + 0.05) > 0.1) {
+	} else if (abs(nrm.y) <= 0.04 && kind - floor(kind + 0.05) > 0.1) {
 		ref = lk_pal(look_def_row, ms).rgb;      // a small step: its own top's colour (VoxelTerrainMesher._emit_riser, soft)
-	} else if (abs(nrm.y) < 0.5 && kind > 1.5 && kind < 2.5) {
+	} else if (abs(nrm.y) <= 0.04 && kind > 1.5 && kind < 2.5) {
 		face = 1;
 		ref = lk_pal(look_def_row, 148).rgb;
-	} else if (abs(nrm.y) < 0.5 && kind > 5.5 && kind < 6.5) {
+	} else if (abs(nrm.y) <= 0.04 && kind > 5.5 && kind < 6.5) {
 		face = 2;
 		ref = lk_pal(look_def_row, 149).rgb;
-	} else if (abs(nrm.y) < 0.5 && kind > 9.5 && kind < 10.5) {
+	} else if (abs(nrm.y) <= 0.04 && kind > 9.5 && kind < 10.5) {
 		face = 3;
 		ref = lk_pal(look_def_row, ms).rgb * 0.74;
 	} else {
@@ -112,20 +112,49 @@ vec3 look_recolour(vec3 base, int ms, vec3 wp, vec3 nrm, float kind) {
 	vec2 g = (wp.xz - look_rect.xy) / look_rect.z - 0.5;
 	ivec2 i0 = ivec2(floor(g));
 	vec2 f = fract(g);
-	float gn = lk_n(wp.xz / look_grain) * 0.7 + lk_h(floor(wp.xz * 2.0)) * 0.3;
+	float gn = -1.0;                             // the grain of a border, worked out where there is one
+	// A slot's target is dear (patches, bands, snow) and the four texels nearly always ask for the same one: each is worked
+	// out once, and only where it shows.
+	int ka = -1;
+	int kb = -1;
+	vec3 ca = vec3(0.0);
+	vec3 cb = vec3(0.0);
 	vec3 acc = vec3(0.0);
 	for (int c4 = 0; c4 < 4; c4++) {
 		ivec2 o = ivec2(c4 & 1, c4 >> 1);
 		vec4 tx = lk_texel(i0 + o);
 		float wgt = (o.x == 1 ? f.x : 1.0 - f.x) * (o.y == 1 ? f.y : 1.0 - f.y);
+		if (tx.a >= 1.0) {
+			acc += base * wgt;                   // Belorgard's own ground
+			continue;
+		}
 		int a = int(tx.r * 255.0 + 0.5);
 		int b = int(tx.g * 255.0 + 0.5);
 		float t = tx.b;
-		float td = clamp(t + (gn - 0.5) * look_dither * min(1.0, 8.0 * t * (1.0 - t)), 0.0, 1.0);
-		td = smoothstep(0.25, 0.75, td);
-		vec3 tgt = mix(lk_slot(a, ms, face, wp), lk_slot(b, ms, face, wp), td);
-		vec3 col = shade_k * tgt;
-		acc += mix(col, base, tx.a) * wgt;
+		float td = 0.0;
+		if (a != b && t > 0.0) {
+			if (gn < 0.0) {
+				gn = lk_n(wp.xz / look_grain) * 0.7 + lk_h(floor(wp.xz * 2.0)) * 0.3;
+			}
+			td = clamp(t + (gn - 0.5) * look_dither * min(1.0, 8.0 * t * (1.0 - t)), 0.0, 1.0);
+			td = smoothstep(0.25, 0.75, td);
+		}
+		vec3 tgt = vec3(0.0);
+		for (int side = 0; side < 2; side++) {
+			float share = side == 0 ? 1.0 - td : td;
+			if (share <= 0.0) {
+				continue;
+			}
+			int s = side == 0 ? a : b;
+			if (s != ka && s != kb) {
+				kb = ka;
+				cb = ca;
+				ka = s;
+				ca = lk_slot(s, ms, face, wp);
+			}
+			tgt += (s == ka ? ca : cb) * share;
+		}
+		acc += mix(shade_k * tgt, base, tx.a) * wgt;
 	}
 	return acc;
 }

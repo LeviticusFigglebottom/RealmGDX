@@ -276,6 +276,7 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 	var travel_back := mode == "realm_travel" and _initial_load_path != "" and FileAccess.file_exists(_initial_load_path)
 	if int(session_config.get("home_land_seed", 0)) > 0:      # back from another scene: the ground this journey stands on
 		opts["home_land_seed"] = int(session_config["home_land_seed"])
+		opts["home_land_rev"] = int(session_config.get("home_land_rev", ValleySession.GROUND_REV))
 	if travel_back:
 		# The travel snapshot replaces the whole session right after boot, so boot the cheapest world.
 		opts["jump_in_year"] = 0
@@ -323,6 +324,7 @@ func journey_state() -> Dictionary:
 	if session != null:
 		out["seed"] = session.world_seed
 		out["home_land_seed"] = session.home_land_seed
+		out["home_land_rev"] = session.home_land_rev
 		out["preset"] = session.preset_name
 		out["theme_id"] = session.theme_id
 		out["settlement_id"] = session.active_settlement_id
@@ -1733,6 +1735,7 @@ func _spawn_local_player() -> void:
 	player_ctrl.can_recapture_mouse = Callable(self, &"_can_recapture_live_mouse")
 	# Camera numbers are PlayerController's own now (framed for a scale-1.0 hero); the valley adds nothing.
 	player_ctrl.host_owns_weapon_swap = true
+	world.fight_ctrl_fn = _fighting_controller
 	player_ctrl.cam_pitch = PlayerController.TP_INITIAL_PITCH
 	player_ctrl.set_view(_starting_view())
 	_bind_lock_on_and_aim_hud()
@@ -1883,6 +1886,11 @@ func _starting_view() -> StringName:
 			and String(prefs_store.get_pref(local_slot, "camera.perspective")) == "first_person":
 		return &"fp"
 	return &"tp"
+
+
+## Whose fight opens the crowns before the lens (ValleyWorld._clear_fight).
+func _fighting_controller() -> PlayerController:
+	return player_ctrl if is_instance_valid(player_ctrl) else null
 
 
 func _lock_on_candidates(p_slot: int = 0) -> Array:
@@ -2844,7 +2852,7 @@ func site_dungeon_prompt() -> String:
 		return world.barrow_end.prompt(player_actor.global_position) if _in_dungeon and world != null and world.barrow_end != null else ""
 	if world.site_dungeons.at_mouth(slot, player_actor.global_position):
 		return WAY_OUT_WORDS
-	return world.site_dungeons.use_prompt(slot, world.site_dungeons.nearest_use(slot, player_actor.global_position))
+	return world.site_dungeons.use_prompt(slot, world.site_dungeons.nearest_use(slot, player_actor.global_position, ValleyKeyGate.fight_on(self) != &""))
 
 
 ## Where the key is the way up: at the foot of the way he came down, and nowhere else.
@@ -2865,7 +2873,7 @@ func site_dungeon_interact() -> bool:
 	var pos := player_actor.global_position
 	if sd.at_mouth(slot, pos):
 		return false                # where the mouth set them down, the key is the way out (B1)
-	var u := sd.nearest_use(slot, pos)
+	var u := sd.nearest_use(slot, pos, ValleyKeyGate.fight_on(self) != &"")
 	if u.is_empty():
 		return false
 	if String(u.kind) == "link":
@@ -3359,9 +3367,15 @@ static func _flat_at(at: Variant, pos: Vector3) -> Vector3:
 
 ## What the interact key would use now ({} when nothing is in reach); the prompt asks the same.
 func interact_target() -> Dictionary:
-	if player_actor == null:
-		return {}
-	return ValleyFirstHour.of(self).pick(_interact_pick, interact_candidates(), player_actor.global_position, interact_forward())
+	var cands := interact_candidates()
+	if ValleyKeyGate.fight_on(self) != &"":      # in a fight only what belongs to it is there to be picked (ValleyKeyGate)
+		cands = cands.filter(func(t: Dictionary) -> bool: return ValleyKeyGate.fight_keeps(self, t))
+	last_interact_target = {} if player_actor == null else ValleyFirstHour.of(self).pick(_interact_pick, cands, player_actor.global_position, interact_forward())
+	return last_interact_target
+
+
+## What interact_target() answered last: the thing the words of interact_prompt() are about.
+var last_interact_target := {}
 
 
 ## The prompt for what the key would use now ("" when nothing): the words the HUD shows (ValleyHUD reads this for
@@ -3387,7 +3401,7 @@ func key_use() -> Dictionary:
 		return {"words": w, "pick": t}
 	var pos := player_actor.global_position
 	var act := legacy_key_action(pos)
-	if act != &"":
+	if act != &"" and (ValleyKeyGate.fight_on(self) == &"" or act == &"barrow" and ValleyKeyGate.fight_on(self) != &"bout"):
 		return {"words": String(legacy_use(pos).get("words", "")), "act": act}
 	return {}
 
@@ -3549,6 +3563,9 @@ func action_context_interact() -> void:
 	if player_actor == null or world == null or player_actor.is_down():     # (the HUD shows no prompt then)
 		return
 	var pos := player_actor.global_position
+	var seen := hud.prompt_text() if hud != null and hud.is_prompt_visible() else ""      # what stood on the screen when he pressed
+	if hud != null:
+		hud.ask_prompt_now()               # the words asked anew in the moment of the key
 	if _in_dungeon:
 		if valley_gear != null and not valley_gear.candidate(pos).is_empty():   # what he laid down below
 			valley_gear.take_heap(String(valley_gear.candidate(pos)["ref"]))
@@ -3572,6 +3589,8 @@ func action_context_interact() -> void:
 		&"rest":
 			ValleyRest.of(self).ask_inn()  # lane N time (QA audit 1 item 8): the room is asked for on a card, by night only
 		&"forge":
+			if hud != null and seen != String(u["words"]):
+				return                 # it takes six hours at once: never before its words were seen (at the edge of reach they come up only now)
 			action_forge_shift()   # lane X: once a day, takes its hours, says why when refused
 
 
@@ -4764,7 +4783,7 @@ func _valley_spells() -> ValleySpellCaster:
 		_spells.view_parent = world
 	if world != null and world.overworld != null and world.overworld.field != null:
 		var fld: Variant = world.overworld.field
-		_spells.ground_fn = func(x: float, z: float) -> float: return float(fld.height_at(x, z))
+		_spells.ground_fn = func(x: float, z: float) -> float: return float(fld.surface_at(x, z))
 	if player_actor != null:
 		var person := int(session.game_session.slots.person_of(local_slot)) if (session != null and session.game_session != null) else 0
 		var pa := player_actor

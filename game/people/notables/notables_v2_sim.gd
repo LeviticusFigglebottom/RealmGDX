@@ -3441,6 +3441,8 @@ func state_hash() -> String:
 ## Lossless `$i64`-safe save Dictionary (suitable for SaveGame `NOTB` section 255 or standalone JSON).
 func to_save_dict() -> Dictionary:
 	var raw := to_raw_dict()
+	if RealmRng.holding():
+		return RealmRng.sealed(raw, "state_hash_hex")
 	var h := RealmRng.hash_variant(raw)
 	var enc: Dictionary = RealmRng.encode_json_safe(raw, false)
 	enc["state_hash_hex"] = h

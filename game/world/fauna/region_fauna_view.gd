@@ -24,6 +24,9 @@ const IDLE_A := ["graze", "root", "peck", "sniff", "stand", "perch", "sit"]
 const IDLE_B := ["stand", "perch", "sit", "alert"]
 const ALERT := ["alert", "stand", "perch", "sit"]
 const MOVE := ["run", "gallop", "walk"]
+const STILL_M := 2.0            # nobody has moved further than this: the grid of cells is not walked again
+const LIST_S := 0.25            # and the list of groups near a viewer is this old at most
+const LIST_MARGIN_M := 16.0     # it reaches this much further than a class is ever drawn: more than a viewer (STILL_M) and a bolting group can make good meanwhile
 
 var fauna: RegionFauna = null
 var visuals := true
@@ -56,6 +59,11 @@ var _batch_ms := 0.0
 var _warm := -1
 var _models_ready := false
 var _weather_wait := 0.0
+var _scan_at: Array[Vector3] = []      # where the viewers stood when the grid was last walked; empty = walk it
+var _near: Array = []                  # the groups within reach of a viewer, with LIST_MARGIN_M to spare (_near_groups)
+var _near_at: Array[Vector3] = []      # where the viewers stood then; empty = make it anew
+var _near_age := 0.0
+var _near_when := ""                    # and the phase of the day and the weather of that moment
 var _pool := {}
 var _creature_dir := ""
 
@@ -168,7 +176,7 @@ func tick(dt: float, viewers: Array) -> void:
 			wind = (w as Dictionary).get("wind", wind) as Vector2
 	_stream(pts)
 	var t1 := Time.get_ticks_usec()
-	var picked := _pick(pts)
+	var picked := _pick(pts, dt)
 	var t2 := Time.get_ticks_usec()
 	drawn = []
 	for e: Array in picked:
@@ -200,6 +208,10 @@ func _stream(pts: Array[Vector3]) -> void:
 		counts["planned"] = int(counts["planned"]) + _batch_out.size()
 		plan_ms_max = maxf(plan_ms_max, _batch_ms)
 		_batch_out = {}
+		_near_at.clear()
+	if _still(pts, _scan_at):
+		return
+	_scan_at.clear()
 	var reach := 0.0
 	for cls: String in fauna.classes:
 		reach = maxf(reach, float((fauna.classes[cls] as Dictionary).get("drop_m", 150.0)))
@@ -219,6 +231,7 @@ func _stream(pts: Array[Vector3]) -> void:
 				_plays.erase(int(g["id"]))
 				_ys.erase(int(g["id"]))
 			_cells.erase(k)
+			_near_at.clear()
 	counts["cells"] = _cells.size()
 	if _task != -1:
 		return
@@ -236,6 +249,7 @@ func _stream(pts: Array[Vector3]) -> void:
 				if d <= reach + cm * 0.71:
 					want.append([d, k, c])
 	if want.is_empty():
+		_scan_at = pts.duplicate()              # all there: the next walk when somebody has moved
 		return
 	want.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]) or (float(a[0]) == float(b[0]) and int(a[1]) < int(b[1])))
 	_batch = []
@@ -251,6 +265,7 @@ func _stream(pts: Array[Vector3]) -> void:
 		_task = WorkerThreadPool.add_task(_plan_batch, true, "region fauna cells")      # high: never queued behind page builds
 	else:
 		_plan_batch()
+		_near_at.clear()
 		for k2: int in _batch_out:
 			_cells[k2] = _batch_out[k2]
 		counts["planned"] = int(counts["planned"]) + _batch_out.size()
@@ -267,25 +282,72 @@ func _plan_batch() -> void:
 	_batch_ms = float(Time.get_ticks_usec() - t0) / 1000.0
 
 
-## The groups to draw: those that show now, nearest a viewer first, within their class's reach and caps.
-func _pick(pts: Array[Vector3]) -> Array:
-	var cands: Array = []
+## True when as many viewers as at `was` stand where they stood then, STILL_M more or less.
+static func _still(pts: Array[Vector3], was: Array[Vector3]) -> bool:
+	if was.is_empty() or pts.size() != was.size():
+		return false
+	for i in pts.size():
+		if Vector2(pts[i].x - was[i].x, pts[i].z - was[i].z).length_squared() > STILL_M * STILL_M:
+			return false
+	return true
+
+
+## The groups near enough to a viewer to be drawn before this list is made again. Whether one IS drawn is asked each frame (_choose).
+func _near_groups(pts: Array[Vector3], dt: float) -> Array:
+	_near_age += dt
+	var when := phase + "/" + weather
+	if _near_age < LIST_S and when == _near_when and _still(pts, _near_at):
+		return _near
+	_near_when = when
+	_near_age = 0.0
+	_near_at = pts.duplicate()
+	_near = []
 	for k: int in _cells:
 		for g: Dictionary in (_cells[k] as Array):
 			if not fauna.group_shows(g, phase, weather):
 				continue
-			var cls := String(g["cls"])
-			var cd: Dictionary = fauna.classes.get(cls, {}) as Dictionary
+			var cd: Dictionary = fauna.classes.get(String(g["cls"]), {}) as Dictionary
+			var far := maxf(float(cd.get("draw_m", 120.0)), float(cd.get("drop_m", 140.0))) + LIST_MARGIN_M
 			var c: Vector2 = g["c"]
 			var hs: Variant = _herds.get(int(g["id"]))
 			if hs is Dictionary:
 				c += (hs as Dictionary)["off"] as Vector2
-			var d := INF
 			for p in pts:
-				d = minf(d, Vector2(p.x, p.z).distance_to(c))
-			var held := _plays.has(int(g["id"]))
-			if d <= float(cd.get("draw_m", 120.0)) or (held and d <= float(cd.get("drop_m", 140.0))):
-				cands.append([d, g])
+				if Vector2(p.x, p.z).distance_to(c) <= far:
+					_near.append(g)
+					break
+	return _near
+
+
+func _pick(pts: Array[Vector3], dt: float) -> Array:
+	var out := _choose(_near_groups(pts, dt), pts)
+	var seen := {}
+	for e: Array in out:
+		seen[int((e[1] as Dictionary)["id"])] = true
+	for id: int in _plays.keys():
+		if not seen.has(id):
+			_plays.erase(id)
+	return out
+
+
+## Of `groups` those to draw: those that show now, nearest a viewer first, within their class's reach and caps.
+func _choose(groups: Array, pts: Array[Vector3]) -> Array:
+	var cands: Array = []
+	for g: Dictionary in groups:
+		if not fauna.group_shows(g, phase, weather):
+			continue
+		var cls := String(g["cls"])
+		var cd: Dictionary = fauna.classes.get(cls, {}) as Dictionary
+		var c: Vector2 = g["c"]
+		var hs: Variant = _herds.get(int(g["id"]))
+		if hs is Dictionary:
+			c += (hs as Dictionary)["off"] as Vector2
+		var d := INF
+		for p in pts:
+			d = minf(d, Vector2(p.x, p.z).distance_to(c))
+		var held := _plays.has(int(g["id"]))
+		if d <= float(cd.get("draw_m", 120.0)) or (held and d <= float(cd.get("drop_m", 140.0))):
+			cands.append([d, g])
 	cands.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]) or (float(a[0]) == float(b[0]) and int((a[1] as Dictionary)["id"]) < int((b[1] as Dictionary)["id"])))
 	var left := {}
 	for cls: String in fauna.classes:
@@ -299,12 +361,6 @@ func _pick(pts: Array[Vector3]) -> Array:
 			continue
 		left[cls] = int(left[cls]) - n
 		out.append(e)
-	var seen := {}
-	for e2: Array in out:
-		seen[int((e2[1] as Dictionary)["id"])] = true
-	for id: int in _plays.keys():
-		if not seen.has(id):
-			_plays.erase(id)
 	counts["ground"] = int((fauna.classes.get("ground", {}) as Dictionary).get("max", 0)) - int(left.get("ground", 0))
 	counts["flock"] = int((fauna.classes.get("flock", {}) as Dictionary).get("max", 0)) - int(left.get("flock", 0))
 	counts["motes"] = int((fauna.classes.get("motes", {}) as Dictionary).get("max", 0)) - int(left.get("motes", 0))

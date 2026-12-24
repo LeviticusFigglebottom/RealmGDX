@@ -171,7 +171,7 @@ func _store_fine(v: String, mat: Material, gmat: Material) -> void:
 			m.surface_set_material(m.get_surface_count() - 1, gmat)
 			m.surface_set_name(m.get_surface_count() - 1, "glow")
 		ms.append(m)
-	var bx: Array = Bank.for_shots(v, lv[1]["arrays"], Fine.boxes(lv[1]["arrays"], is_tree(v)), true) if is_solid(v) else []
+	var bx: Array = Bank.for_shots(v, lv[1]["arrays"], Fine.boxes(lv[1]["arrays"], is_tree(v)), true, lv[1].get("stout", []) if is_tree(v) else null) if is_solid(v) else []
 	_mutex.lock()
 	arrays[v] = lv[1]["arrays"]
 	meshes[v] = ms[1]
@@ -221,7 +221,24 @@ func fine_levels(v: String) -> Array:
 	var out: Array = []
 	for lev in (3 if is_tree_spec(spec) else 2):
 		out.append(Fine.build(String(spec["form"]), int(spec.get("seed", 1)), p, groups, glows, lev))
+	if out.size() > 2:
+		_deepen(out[2]["arrays"])
 	return out
+
+
+## The far ground lies a metre and a half and more under the country it stands for (RegionPager.FAR_SINK): a far tree's trunk goes
+## on down into it, or a wood on a far hillside hangs in the air.
+const FAR_ROOT_M := 3.0
+
+static func _deepen(arr: Array) -> void:
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var foot := INF
+	for q: Vector3 in v:
+		foot = minf(foot, q.y)
+	for i in v.size():
+		if v[i].y < foot + 0.05:
+			v[i].y -= FAR_ROOT_M
+	arr[Mesh.ARRAY_VERTEX] = v
 
 
 ## The palette of one variant: the overworld's plus the groups it names (shared or from the data's `palette`).

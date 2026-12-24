@@ -540,7 +540,7 @@ static func _build_palette(bid: StringName, bjson: Dictionary, shared: Dictionar
 		[&"iron", ["#3a3a3c", "#505256"], 0.0, false, VoxelPalette.Surface.METAL],
 		[&"glass", ["#ffd27a"], 0.0, true, VoxelPalette.Surface.GLASS],
 		[&"lamp", ["#ffe08a"], 0.0, true, VoxelPalette.Surface.GLASS],
-		[&"pane", ["#ffd98c", "#f2c870"], 0.0, true, VoxelPalette.Surface.GLASS],
+		[&"pane", ["#ffd98c", "#f2c870"], 0.0, true, VoxelPalette.Surface.PANE],
 		[&"lead", ["#2e2c2a"], 0.0, false, VoxelPalette.Surface.METAL],
 		[&"dark", ["#1c140c"], 0.0, false, VoxelPalette.Surface.MATTE],
 		[&"mortar", ["#5a554e"], 0.0, false, VoxelPalette.Surface.STONE],
