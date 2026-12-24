@@ -9,6 +9,7 @@ extends "res://tests/wild/test_wild_scenic_stand.gd"
 ##   BS5  F5 and F9: it stands as it was left, voxel for voxel
 ##   BS6  where it has an inside he walks in by keys
 ##   BS7  no SCRIPT ERROR, never through the floor; the biggest cost of a frame it was set down in is told
+##   BS9  a rider ten metres off reads the place's name beside "Dismount"
 ##   BS8  planted: the same reading before any act shows no act done
 ## Env: Y_COUNTRY_SEED (5), Y_BODIES=<kind,kind> (default all)
 ## Run: godot --headless --path game --script res://tests/wild/test_place_bodies_stand.gd   (some minutes)
@@ -145,6 +146,24 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 			await p.walk_keys(to, 0.8, 12.0, true)
 			q = v.player_actor.global_position
 		_gate("BS6 " + kind, tries > 0 and Vector2(q.x - to.x, q.z - to.z).length() <= 1.3 and absf(q.y - to.y) <= 0.6, "he walks in by keys", "at %s, its inside at %s, tries %d" % [str(q.snappedf(0.1)), str(to.snappedf(0.1)), tries])
+	# A rider who passes reads where he is (QA AUDIT_8): the horse beside him at the spot, E up, the words, E down.
+	var vm := ValleyMounts.of(v)
+	vm.grant_horse(v.local_slot, "bramble", "test")
+	var hb := vm.body(v.local_slot)
+	var off := at + Vector3(sin(yaw), 0, cos(yaw)) * 10.0
+	LJ.stand(v, Vector3(off.x, v.world.ground_y_at(off.x, off.z), off.z), at)
+	hb.place(Vector3(off.x + 1.5, v.world.ground_y_at(off.x + 1.5, off.z), off.z), yaw)
+	hb.mode = &"idle"
+	p.look_at(hb.global_position)
+	await p.frames(20)
+	await p.key("E")
+	await p.frames(60)
+	var in_saddle := vm.is_mounted(v.local_slot)
+	var reads: String = p.hud_prompt()
+	await p.key("E")
+	await p.frames(70)
+	hb.place(at + Vector3(sin(yaw), 0, cos(yaw)) * 40.0, yaw)
+	_gate("BS9 " + kind, in_saddle and reads.contains(String(rec["title"])) and not vm.is_mounted(v.local_slot), "from the saddle he reads where he is", "'%s'" % reads)
 	# F5, away with the marks, F9.
 	var keep := String(pl.bodies.made_of(id)["vdigest"])
 	var st0 := str(pl.store(v).place(id))

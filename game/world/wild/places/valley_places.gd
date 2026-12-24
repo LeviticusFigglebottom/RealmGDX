@@ -584,6 +584,22 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	return out
 
 
+## What a rider passes: the title of the nearest place he could call at from here, on foot a few steps on ("" none).
+const RIDER_M := 9.0
+
+func place_beside(lv: Node, pos: Vector3) -> String:
+	ensure_plan(lv)
+	var best := INF
+	var out := ""
+	for p: Dictionary in plan_list:
+		var at: Vector3 = p["pos"]
+		var d := Vector2(at.x - pos.x, at.z - pos.z).length()
+		if d < best and d <= reach_of(String(p["id"])) + RIDER_M:
+			best = d
+			out = String((wp.places.get(String(p["poi"]), {}) as Dictionary).get("title", ""))
+	return out
+
+
 const ACT := "#act:"
 
 
