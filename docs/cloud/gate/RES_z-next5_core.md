@@ -1,7 +1,7 @@
 # RES z-next5_core
-- **in work, 489 to go**, GT7, 2026-12-24 18:59 UTC. claude/cloud-z-next5 **c51d725a4** (its newest; 51f024dd1 before), the core profile, carried on by the session of 24 December (counts below are of this session; the earlier 31 green and 8 red stand in the notes). **Left out, Z runs or ran them:** region_sweep, out_of_the_water, shut_leaf, home_land, we_ice_e2e, we_roads_e2e, fix_companions, foes_come, every_foe_hurts, w_travel_live, z_first_hour, first_evening, rumours_journey, crime_seen, fix_crime, z_audit2, war_campaign_journey. Known: test_data_packs is red until the lead's bake.
+- **in work, 489 to go**, GT7, 2026-12-24 19:01 UTC. claude/cloud-z-next5 **c51d725a4** (its newest; 51f024dd1 before), the core profile, carried on by the session of 24 December (counts below are of this session; the earlier 31 green and 8 red stand in the notes). **Left out, Z runs or ran them:** region_sweep, out_of_the_water, shut_leaf, home_land, we_ice_e2e, we_roads_e2e, fix_companions, foes_come, every_foe_hurts, w_travel_live, z_first_hour, first_evening, rumours_journey, crime_seen, fix_crime, z_audit2, war_campaign_journey. Known: test_data_packs is red until the lead's bake.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **34 green, 7 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 18 suites.
+- **34 green, 8 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 19 suites.
 
 **Notes**
 - `test_z_audit2`, red on 09fcc1d0a, is mended on 51f024dd1 and green at Z's.
@@ -95,6 +95,9 @@ test_war_preset_cities 199, test_war_preset_dark 279, test_war_preset_old 247, t
     - InnEvening: region collision for 36 of 56 chunks near the spawn and the regulars in 119 ms; the rest in the background
     - InnEvening: ready in 20269 ms { &"generate": 8468, &"region": 7372, &"world_mesh": 1979, &"set": 1023, &"people": 1427, &"total": 20269 }
     -   STEP 2 [d1 15:00 2336 MB] (-23,-19) in at the Flagon's door; E on Marta; click 'Anyone need a hand?' => talk open true, row true; she says: › Anyone else? Not that one? Bette Furrow was asking too. The wheat terraces, if you want   | goal
+    - claude/one 37ceeb025: still to run
+- `test_wayside_journey` [c51d725a] rc 1, 664 s, 0 SCRIPT ERROR, peak 3589 MB, 2 beside at start
+    - FAIL WJ7 resting at the camp: an hour passes (the sky with it) and hurts mend  [0 min, hp 40/100, sky 18.16 -> 18.16]
     - claude/one 37ceeb025: still to run
 
 ## Green on c51d725a (seconds)
