@@ -2,6 +2,11 @@
 
 **2026-12-24 02:16 UTC: new session started (session 8).** Shas of the handoff agree with origin; gauge2 stands at b8715db23. Now: `cloud-y-join` d3403174a + gauge2 onto `cloud-z-next6` 9431500c1.
 
+**02:45 UTC.** `claude/cloud-y-join6` = `cloud-y-join` d3403174a + gauge2 b8715db23 + `cloud-z-next6` 9431500c1. 2,781 scripts load, ten lints clean, no `chronicle/` change by Y. **NOT READY**, its rows run.
+- Settled by hand: next6's grave choices (`harm`) and Y's "tell on the rival" on the lair's card; the road home names where he comes from (N) and what DB's site has to tell; N's share in a cart stands under the theme's "land".
+- Mended: a road post read no longer ends the wait for something worth acting on (G137, the 10.1 minutes of seed 13).
+- **CT, PR: `test_town_crisis_matters` and those that extend it stop at CM0 on next6** (seed 5, Shattered Provinces): his own realm is at war there now by PR's rule, so all three towns are at war and none is calm. I look for another seed; ET6b waits on it.
+
 ## HANDOFF 23 Dec (session 7; written 19:55 UTC, kept true from here on)
 **Read this section; what follows is history.** Sessions 5 and 6 are gone; there is one Y session, and everything of theirs is in the tree below.
 
