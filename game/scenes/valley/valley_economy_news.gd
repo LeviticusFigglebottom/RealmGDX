@@ -18,6 +18,7 @@ extends RefCounted
 ## Presentation only: reads the Chronicle (prices, get_active_caravans, events_since, why_events, get_settlements),
 ## never changes it, draws nothing. Per player slot (NoticeFeed / quest log slots); no singletons.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _ChronicleFormat = preload("res://core/chronicle_format.gd")
 const _PeopleEnums = preload("res://people/people_enums.gd")
 
@@ -28,7 +29,7 @@ const DEFAULT_NOTICE_FLOOR := 0.3
 ## The lowest importance the Chronicle gives an economy event (sys_economy.cpp PriceShock 0.15): the floor of the
 ## events_since read, so the per-step read stays small.
 const NEWS_MIN_IMPORTANCE := 0.15
-const NEWS_KINDS: Array[String] = ["PriceShock", "Famine"]
+const NEWS_KINDS: Array[String] = ["PriceShock", "Famine"]  # l10n: ok (kinds of events, as the Chronicle files them)
 ## A trend under this (percent) shows as steady ("–").
 const STEADY_PCT := 1.0
 ## Caravan arrivals are told under this entry (no channels.json EventKind: the Chronicle emits no arrival event).
@@ -36,7 +37,7 @@ const ARRIVAL_ENTRY_KEY := "event.CaravanArrived"
 const ARRIVAL_ENTRY := {
 	"channels": ["rumour", "price_board", "news_on_arrival", "on_screen_notice"],
 	"urgency": "now",
-	"toast_when": "you are in, near or travelling to the town",
+	"toast_when": "valley.economy_news.you_are_in_near_or_travelling",
 }
 ## Hold-ups and losses on the road are told under this entry (the Chronicle's CaravanDelayed is under the notice
 ## floor; a road raid's CaravanLost the clock tells in its own words, this one names the road).
@@ -44,7 +45,7 @@ const ROAD_ENTRY_KEY := "event.CaravanRoad"
 const ROAD_ENTRY := {
 	"channels": ["rumour", "price_board", "news_on_arrival", "on_screen_notice"],
 	"urgency": "now",
-	"toast_when": "you are in, near or travelling to the town",
+	"toast_when": "valley.economy_news.you_are_in_near_or_travelling",
 }
 ## CaravanHazard (chronicle/src/core_tokens.h): EK_CARAVAN_DELAYED.subkind and a road raid's EK_CARAVAN_LOST.subkind.
 const HAZARD_WEATHER := 1
@@ -57,7 +58,7 @@ const HAZARD_SNOW := 6
 const HAZARD_STORM := 7
 const HAZARD_PASS_SHUT := 8
 ## The weather a hold-up FAR from any player is put down to, by season (nobody here saw that sky) (0 spring, 1 summer, 2 autumn, 3 winter; 90-day seasons).
-const SEASON_WEATHER := ["mud on the road", "summer storms", "autumn rains", "snow"]
+const SEASON_WEATHER := ["valley.economy_news.mud_on_the_road", "valley.economy_news.summer_storms", "valley.economy_news.autumn_rains", "valley.economy_news.snow"]
 
 signal day_news(summary: Dictionary)
 
@@ -318,12 +319,12 @@ static func trend_arrow(pct: float) -> String:
 static func trend_text(pct: float, basis: String, gap_days: int = 1) -> String:
 	var arrow := trend_arrow(pct)
 	if arrow == "–":
-		return "– steady" if basis != "usual" else "– as it has been"
-	var since := "since yesterday"
+		return "– steady" if basis != "usual" else ScreenWords.w("valley.economy_news.as_it_has_been")
+	var since := ScreenWords.w("valley.economy_news.since_yesterday")
 	if basis == "days":
-		since = "in %d days" % gap_days
+		since = ScreenWords.w("valley.economy_news.in_days", {"gap_days": gap_days})
 	elif basis == "usual":
-		return "%s %d%% %s" % [arrow, absi(int(round(pct))), "over this month's price" if pct > 0.0 else "under this month's price"]
+		return "%s %d%% %s" % [arrow, absi(int(round(pct))), ScreenWords.w("valley.economy_news.over_this_months_price") if pct > 0.0 else ScreenWords.w("valley.economy_news.under_this_months_price")]
 	return "%s %+d%% %s" % [arrow, int(round(pct)), since]
 
 
@@ -359,10 +360,10 @@ static func cause_line(band: String, body: String) -> String:
 	var b := body.substr(0, 1).to_lower() + body.substr(1)
 	match band:
 		"dear", "scarce":
-			return "dear since %s" % b
+			return ScreenWords.w("valley.economy_news.dear_since", {"b": b})
 		"cheap", "glut":
-			return "cheap since %s" % b
-	return "settling after %s" % b
+			return ScreenWords.w("valley.economy_news.cheap_since", {"b": b})
+	return ScreenWords.w("valley.economy_news.settling_after", {"b": b})
 
 
 ## The Prices topic's numbers for the dialogue (DialogueService.price_board_fn): the board of `settlement_id`
@@ -612,25 +613,25 @@ static func _main_good(man: Variant) -> String:
 func arrival_text(a: Dictionary) -> String:
 	var good := String(a.get("good", ""))
 	var label := ValleySurfaces.display_name(StringName(good)).to_lower() if good != "" else ""
-	var what := ("%s caravan" % label) if label != "" else "caravan"
+	var what := (ScreenWords.w("valley.economy_news.caravan", {"label": label})) if label != "" else "caravan"
 	var dest := int(a["destination"])
 	var late := int(a["late_ticks"])
-	var when := "on time" if late < 60 else "%s late" % _ChronicleFormat.span_text(late)
+	var when := ScreenWords.w("valley.economy_news.on_time") if late < 60 else ScreenWords.w("valley.economy_news.late", {"chronicleformat": _ChronicleFormat.span_text(late)})
 	if int(a.get("delay_days", 0)) > 0:
 		var dd := int(a["delay_days"])
-		when = "late by %s because of %s" % [VoiceWords.count(dd, "day"), String(a.get("delay_why", "the road"))]
-	var txt := "The %s from %s reached %s, %s" % [what, session.settlement_name(int(a["origin"])), session.settlement_name(dest), when]
+		when = ScreenWords.w("valley.economy_news.late_by_because_of", {"count": VoiceWords.count(dd, "day"), "delay_why": String(a.get("delay_why", ScreenWords.w("valley.economy_news.the_road")))})
+	var txt := ScreenWords.w("valley.economy_news.the_from_reached", {"what": what, "origin": session.settlement_name(int(a["origin"])), "session": session.settlement_name(dest), "when": when})
 	if good != "" and dest != 0:
 		var rs: Dictionary = price_reasons(dest).get(good, {})
 		if not rs.is_empty():
 			var cp := int(rs["cp"])
 			var prev := int(rs["prev_cp"])
 			if prev > 0 and cp < prev:
-				txt += "; %s eases to %s (it was %s)" % [label, VoiceWords.money(cp), VoiceWords.money(prev)]
+				txt += ScreenWords.w("valley.economy_news.eases_to_it_was", {"label": label, "money": VoiceWords.money(cp), "money2": VoiceWords.money(prev)})
 			elif prev > 0 and cp > prev:
-				txt += "; %s still climbs, %s (it was %s)" % [label, VoiceWords.money(cp), VoiceWords.money(prev)]
+				txt += ScreenWords.w("valley.economy_news.still_climbs_it_was", {"label": label, "money": VoiceWords.money(cp), "money2": VoiceWords.money(prev)})
 			else:
-				txt += "; %s holds at %s" % [label, VoiceWords.money(cp)]
+				txt += ScreenWords.w("valley.economy_news.holds_at", {"label": label, "money": VoiceWords.money(cp)})
 	return txt + "."
 
 
@@ -644,7 +645,7 @@ func _tell_arrival(a: Dictionary) -> void:
 	var tick := int(a["arrived_tick"])
 	for slot: int in feed.slot_ids():
 		var here := int(session.slot_locations.get(slot, session.active_settlement_id))
-		feed.push_presented(slot, ARRIVAL_ENTRY_KEY, ARRIVAL_ENTRY, {
+		feed.push_presented(slot, ARRIVAL_ENTRY_KEY, ScreenWords.said(ARRIVAL_ENTRY), {
 			"settlement_id": dest,
 			"player_settlement_id": here,
 			"in_settlement": here == dest,
@@ -715,23 +716,23 @@ func hazard_words(hazard: int, tick: int, realm: int = 0) -> String:
 		HAZARD_WEATHER:
 			@warning_ignore("integer_division")
 			var season := ((tick % 518400) / 43200 / 3) % 4
-			return String(SEASON_WEATHER[season])
+			return ScreenWords.w(SEASON_WEATHER[season])
 		HAZARD_WAR:
 			var nm := _realm_name(realm)
-			return ("a host of %s on the road" % nm) if nm != "" else "a host at war on the road"
+			return (ScreenWords.w("valley.economy_news.a_host_of_on_the_road", {"nm": nm})) if nm != "" else ScreenWords.w("valley.economy_news.a_host_at_war_on_the_road")
 		HAZARD_BANDITS:
 			return "brigands"
 		HAZARD_BEASTS:
-			return "beasts from a lair"
+			return ScreenWords.w("valley.economy_news.beasts_from_a_lair")
 		HAZARD_MUD:
-			return "mud on the road"
+			return ScreenWords.w("valley.economy_news.mud_on_the_road")
 		HAZARD_SNOW:
-			return "snow on the road"
+			return ScreenWords.w("valley.economy_news.snow_on_the_road")
 		HAZARD_STORM:
 			return "a storm"
 		HAZARD_PASS_SHUT:
-			return "snow on the pass"
-	return "the road"
+			return ScreenWords.w("valley.economy_news.snow_on_the_pass")
+	return ScreenWords.w("valley.economy_news.the_road")
 
 
 ## "snow near Mossby and brigands" (the reasons a caravan's hold-ups gave, with the first place).
@@ -742,7 +743,7 @@ func because_text(held: Dictionary) -> String:
 	var near: Array = held.get("near", [])
 	var txt := String(why[0])
 	if not near.is_empty():
-		txt += " near %s" % session.settlement_name(int(near[0]))
+		txt += ScreenWords.w("valley.economy_news.near", {"session": session.settlement_name(int(near[0]))})
 	for i in range(1, why.size()):
 		txt += (" and " if i == why.size() - 1 else ", ") + String(why[i])
 	return txt
@@ -764,25 +765,21 @@ func road_text(e: Dictionary) -> String:
 	var p: Dictionary = _caravans.get(car, {})
 	var good := _main_good(p.get("cargo_manifest", {}))
 	var label := ValleySurfaces.display_name(StringName(good)).to_lower() if good != "" else ""
-	var what := ("%s caravan" % label) if label != "" else "caravan"
+	var what := (ScreenWords.w("valley.economy_news.caravan", {"label": label})) if label != "" else "caravan"
 	var home := int(e.get("home", 0))
 	var goal := int(e.get("goal", 0))
 	var hz := int(e.get("hazard", 0))
 	if String(e.get("kind_name", "")) == "CaravanDelayed":
 		var days := int(e.get("days", 1))
 		# A return leg's goal is its home: "returning to Harrow"; an outward leg "from Harrow to Belorgard".
-		var leg := ("returning to %s" % session.settlement_name(home)) if goal == home or goal == 0 \
-			else ("from %s to %s" % [session.settlement_name(home), session.settlement_name(goal)])
-		return "The %s %s is held up near %s by %s: %s late." % [what, leg,
-			session.settlement_name(int(e.get("near", 0))), hazard_words(hz, int(e.get("tick", 0)), int(e.get("realm", 0))),
-			VoiceWords.count(days, "day")]
+		var leg := (ScreenWords.w("valley.economy_news.returning_to", {"session": session.settlement_name(home)})) if goal == home or goal == 0 \
+			else (ScreenWords.w("valley.economy_news.from_to", {"session": session.settlement_name(home), "session2": session.settlement_name(goal)}))
+		return ScreenWords.w("valley.economy_news.the_is_held_up_near_by_late", {"what": what, "leg": leg, "near": session.settlement_name(int(e.get("near", 0))), "realm": hazard_words(hz, int(e.get("tick", 0)), int(e.get("realm", 0))), "count": VoiceWords.count(days, "day")})
 	var near := int(e.get("near", 0))
 	if hz == HAZARD_BANDITS or hz == HAZARD_BEASTS:
-		return "The %s from %s was lost on the road near %s: plundered by %s." % [what, session.settlement_name(home),
-			session.settlement_name(near), hazard_words(hz, int(e.get("tick", 0)))]
+		return ScreenWords.w("valley.economy_news.the_from_was_lost_on_the_road", {"what": what, "session": session.settlement_name(home), "session2": session.settlement_name(near), "tick": hazard_words(hz, int(e.get("tick", 0)))})
 	var foe := _realm_name(int(e.get("realm", 0)))
-	return "The %s from %s was lost on the road: plundered by the host of %s." % [what, session.settlement_name(home),
-		foe if foe != "" else "an enemy"]
+	return ScreenWords.w("valley.economy_news.the_from_was_lost_on_the_road_2", {"what": what, "session": session.settlement_name(home), "foe": foe if foe != "" else ScreenWords.w("valley.economy_news.an_enemy")})
 
 
 func _tell_road() -> Array[Dictionary]:
@@ -803,7 +800,7 @@ func _tell_road() -> Array[Dictionary]:
 		if feed != null:
 			for slot: int in feed.slot_ids():
 				var here := int(session.slot_locations.get(slot, session.active_settlement_id))
-				feed.push_presented(slot, ROAD_ENTRY_KEY, ROAD_ENTRY, {
+				feed.push_presented(slot, ROAD_ENTRY_KEY, ScreenWords.said(ROAD_ENTRY), {
 					"settlement_id": dest,
 					"player_settlement_id": here,
 					"in_settlement": here == dest,
@@ -882,10 +879,10 @@ func _bound_instead(sid: int) -> int:
 func feared_text(sid: int, feared: bool, instead: int) -> String:
 	var place := session.settlement_name(sid)
 	if not feared:
-		return "The carts are running to %s again. The road is quiet, they say." % place
+		return ScreenWords.w("valley.economy_news.the_carts_are_running_again", {"place": place})
 	if instead == 0:
-		return "No carter will take the road to %s now. Outlaws have it." % place
-	return "No carter will take the road to %s now. Outlaws have it, and the carts go to %s instead." % [place, session.settlement_name(instead)]
+		return ScreenWords.w("valley.economy_news.no_carter_will_take_the_road", {"place": place})
+	return ScreenWords.w("valley.economy_news.no_carter_and_the_carts_go_to", {"place": place, "instead": session.settlement_name(instead)})
 
 
 # ------------------------------------------------------------------ small economy news
@@ -955,7 +952,7 @@ func news_text(ev: Dictionary) -> String:
 			if String(g.get("theme_id", "")) == good:
 				ratio = float(g.get("index_ratio", 1.0))
 				break
-		nums = "%s %s, %.1f times a fair %s" % [label, VoiceWords.money(int(rs["cp"])), ratio, VoiceWords.money(fair)]
+		nums = ScreenWords.w("valley.economy_news.times_a_fair", {"label": label, "cp": VoiceWords.money(int(rs["cp"])), "ratio": "%.1f" % [ratio], "money": VoiceWords.money(fair)})
 		# (A jump the valley saw before its last look, a deed's, is not "since yesterday": only a rise is quoted then.)
 		var arrow := String(rs["trend_arrow"])
 		if String(rs["trend_basis"]) != "usual" and int(rs["prev_cp"]) > 0 and arrow != "–" \
@@ -964,7 +961,7 @@ func news_text(ev: Dictionary) -> String:
 	if kind == "Famine":
 		for s: Variant in _ch().call(&"get_settlements"):
 			if s is Dictionary and int((s as Dictionary).get("id", 0)) == place:
-				nums += ("" if nums == "" else ", ") + "food stores at %d%%" % int(round(float((s as Dictionary).get("food_security", 0.0)) * 100.0))
+				nums += ("" if nums == "" else ", ") + ScreenWords.w("valley.economy_news.food_stores_at", {"food_security": int(round(float((s as Dictionary).get("food_security", 0.0)) * 100.0))})
 				break
 	if body == "":
 		body = "%s at %s" % [kind, session.settlement_name(place)]

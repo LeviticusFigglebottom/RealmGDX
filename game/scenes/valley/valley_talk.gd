@@ -11,6 +11,7 @@ extends ResidentTalk
 ##     joins Belorgard's people on first talk, with the name the bark caption shows and a quirk of their own.
 ## Mounted per local slot: `ValleyTalk.of(valley)`; the valley's interact key calls `try_interact` (one-line hook).
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const OldDeeds := preload("res://people/old_deeds.gd")
 const NODE_NAME := "ValleyTalk"
 const E := preload("res://people/people_enums.gd")
@@ -20,7 +21,7 @@ const GIVER_KEYS := ["rowan_ash", "torwald_reed", "ser_aldric"]
 ## Quirks a generated resident may carry: visible ones with a tic line of their own, so the first meeting shows it.
 const GEN_QUIRKS := ["whistles", "hums_while_working", "curious", "whittles", "counts_everything", "fears_dark"]
 const GEN_ROLES := {"guard": "role.guard", "baker": "role.artisan", "commoner": "role.laborer", "merchant": "role.merchant"}
-const ACCEPT_LABEL := "I'll take it on."
+const ACCEPT_LABEL := "valley.talk.ill_take_it_on"
 
 var host: Node = null
 var _offer: Dictionary = {}          # Person id -> the notice row they asked about this conversation
@@ -169,7 +170,7 @@ func maud_person() -> int:
 	var traits: Array = []
 	for i in 8:
 		traits.append(RealmRng.draw_int_range(seed, eid, RealmRng.STREAM_GEN_TRAITS, i, 0, -20, 60))
-	id = st.call(&"add_person", {"key": key, "name": "Maud Harrow", "first": "Maud", "role": "role.herder",
+	id = st.call(&"add_person", {"key": key, "name": ScreenWords.w("valley.talk.maud_harrow"), "first": ScreenWords.w("valley.mounts.maud"), "role": "role.herder",
 		"traits": traits, "quirks": ["whistles"], "age_band": "adult", "sex": "f", "wealth": 40, "job": "stablemaster",
 		"home": st.get(&"venue"), "location": st.get(&"venue")})
 	st.call(&"advance_ticks", 0)
@@ -236,7 +237,7 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 			if String((menu[i] as Dictionary).get("id", "")) == "farewell" or String((menu[i] as Dictionary).get("id", "")).begins_with("attitude:"):
 				at = i
 				break
-		menu.insert(at, {"id": "hook:accept", "label": ACCEPT_LABEL})
+		menu.insert(at, {"id": "hook:accept", "label": ScreenWords.w(ACCEPT_LABEL)})
 		out["menu"] = menu
 	if _ask.has(npc):
 		out["menu"] = _ask_rows(out.get("menu", []), npc)
@@ -368,7 +369,7 @@ func _regard_choice(choice: String) -> Dictionary:
 				note = String(res.get("text", ""))
 			"watch":
 				res = rv.make_promise(player_slot, npc, _giver_name(npc))
-				note = "Written in your journal: %s" % String(res.get("title", ""))
+				note = ScreenWords.w("valley.talk.written_in_your_journal", {"title": String(res.get("title", ""))})
 	var good := yes and bool(res.get("ok", false))
 	if good or not yes:
 		rv.opinion_moves(player_slot, npc, int(ValleyRegard.rule("yes_opinion_pm" if good else "no_opinion_pm", 0)))
@@ -487,7 +488,7 @@ func _hook_lines(resp: Dictionary, npc: int, n: Dictionary) -> void:
 		return
 	var where := String(n.get("settlement_name", ""))
 	var clock := String(n.get("clock", ""))
-	var work := "It's on the board as \"%s\"%s." % [String(n.title), (" in " + where) if where != "" and not bool(n.get("local", false)) else ""]
+	var work := ScreenWords.w("valley.talk.its_on_the_board_as", {"n": String(n.title), "local": (" in " + where) if where != "" and not bool(n.get("local", false)) else ""})
 	if clock != "":
 		work += " " + clock.substr(0, 1).to_upper() + clock.substr(1) + ("" if clock.ends_with(".") else ".")
 	lines.append({"who": npc, "text": work, "kind": "request"})
@@ -611,12 +612,12 @@ func _scene_choice(choice: String) -> Dictionary:
 	if bool(res.get("ok", false)):
 		_offer.erase(npc)
 		var clock := String(res.get("clock", ""))
-		lines.append({"who": npc, "text": "Then it's yours. Mind the clock: %s." % clock.trim_suffix(".") if clock != "" else "Then it's yours.", "kind": "request"})
+		lines.append({"who": npc, "text": ScreenWords.w("valley.talk.then_its_yours_mind_the_clock", {"clock": clock.trim_suffix(".")}) if clock != "" else ScreenWords.w("valley.talk.then_its_yours"), "kind": "request"})
 		if hud != null and is_instance_valid(hud) and (hud as Object).has_method(&"show_toast"):
-			hud.call(&"show_toast", "Written in your journal: %s" % String(res.get("title", "")))
+			hud.call(&"show_toast", ScreenWords.w("valley.talk.written_in_your_journal", {"title": String(res.get("title", ""))}))
 	else:
 		_offer.erase(npc)
-		lines.append({"who": npc, "text": "Ah. Someone's already seen to it, it seems.", "kind": "request"})
+		lines.append({"who": npc, "text": ScreenWords.w("valley.talk.ah_someones_already_seen_to_it"), "kind": "request"})
 	# The rest of the conversation stays open: the speaker's topics, without the offer.
 	var c: Dictionary = Ctx.build(_store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
 	var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, npc], {})

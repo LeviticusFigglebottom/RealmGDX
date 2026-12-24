@@ -1,0 +1,16 @@
+{
+ "format": "realm-off-schema-keys/1",
+ "doc": "Rule keys that code reads out of a journey's overrides and the schema lacks (config_reach R12). A journey that never sets one plays by the default its own file names. The list may only shrink: a key that enters the schema, or that nobody reads any more, must leave it.",
+ "keys": {
+  "travel.traffic_density": "Parties on the road, 0 to 3, default 1; default and bounds stand in data/surfacing/road_life.json density.scale. Every schema key is compiled into chronicle/src/knob_ids.h, whose fingerprint the committed Windows libraries check: it goes into the schema with the next Chronicle rebuild (docs/CONFIG_SCHEMA.md 14).",
+  "travel.wayside_life": "Scenes beside the road, 0 to 3, default 1; default and bounds stand in data/surfacing/wayside_life.json density. Every schema key is compiled into chronicle/src/knob_ids.h, whose fingerprint the committed Windows libraries check: it goes into the schema with the next Chronicle rebuild (docs/CONFIG_SCHEMA.md 14).",
+  "travel.wildlife": "Animals that cross the road, 0 to 3, default 1; default and bounds stand in data/surfacing/wayside_life.json animals. Every schema key is compiled into chronicle/src/knob_ids.h, whose fingerprint the committed Windows libraries check: it goes into the schema with the next Chronicle rebuild (docs/CONFIG_SCHEMA.md 14).",
+  "player.warband_cap": "How many a war band holds; default stands in data/combat/warband.json max_size, never above 20. Every schema key is compiled into chronicle/src/knob_ids.h, whose fingerprint the committed Windows libraries check: it goes into the schema with the next Chronicle rebuild (docs/CONFIG_SCHEMA.md 14).",
+  "player.warband_wage_mult": "The band's wages, default 1; data/combat/warband.json. Every schema key is compiled into chronicle/src/knob_ids.h, whose fingerprint the committed Windows libraries check: it goes into the schema with the next Chronicle rebuild (docs/CONFIG_SCHEMA.md 14).",
+  "player.sellsword_price_mult": "A hired company's price, default 1; data/combat/warband.json. Every schema key is compiled into chronicle/src/knob_ids.h, whose fingerprint the committed Windows libraries check: it goes into the schema with the next Chronicle rebuild (docs/CONFIG_SCHEMA.md 14).",
+  "player.war_tip_mult": "What news of a war pays, default 1; game/combat/warband/war_tip.gd. Every schema key is compiled into chronicle/src/knob_ids.h, whose fingerprint the committed Windows libraries check: it goes into the schema with the next Chronicle rebuild (docs/CONFIG_SCHEMA.md 14).",
+  "player.service_pay_mult": "A soldier's pay in another's host, default 1; game/combat/service/service_terms.gd. Every schema key is compiled into chronicle/src/knob_ids.h, whose fingerprint the committed Windows libraries check: it goes into the schema with the next Chronicle rebuild (docs/CONFIG_SCHEMA.md 14).",
+  "magic.law": "The old name of magic.legality, which the schema has; read only when magic.legality is not given (game/magic/valley_m9_spell_bridge.gd).",
+  "magic.morphology": "The magic law model's own name for player.morphology, which the schema has; it writes and reads its state under it (game/magic/m9_caster_law_morph.gd)."
+ }
+}

@@ -9,6 +9,7 @@ extends Node
 ## Home (FlagonDoor.after_world_ready): `come_home(host, road)` puts purse, pack, mark and hours into the valley.
 ## Per player slot; no RNG.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const MARK := "vault"                         # session.journey[MARK]: {"taken": true}; saved with the valley
 const MINUTES_PER_SECOND := 0.8               # 30 real minutes are a day (AtmosphereRig's default)
 const SAINT := "Saint Aldric"
@@ -61,7 +62,7 @@ static func come_home(host: Node, road: Dictionary) -> Dictionary:
 		res["clock"] = FlagonDoor.of(host).pass_time(int(road.get("left_minute", -1)), gone)
 		_say_the_hour(host, int((res["clock"] as Dictionary).get("minute_of_day", 0)), gone, from)
 	if host.has_method(&"request_valley_autosave"):
-		host.call(&"request_valley_autosave", AutosaveManager.TRIGGER_TRAVEL, "Home from %s" % from, true)
+		host.call(&"request_valley_autosave", AutosaveManager.TRIGGER_TRAVEL, ScreenWords.w("dungeon.vault_journey.home_from", {"from": from}), true)
 	return res
 
 
@@ -71,12 +72,14 @@ static func place_words(scene_id: String) -> String:
 		"hamlet":
 			return RealmTravelSignpost.HAMLET_PLACE_NAME
 		"inn":
-			return "the Sunken Flagon"
-	return "the Sunken Vault"
+			return ScreenWords.w("dungeon.vault_journey.the_sunken_flagon")
+	return ScreenWords.w("dungeon.vault_journey.the_sunken_vault")
 
 
 static func _say_the_hour(host: Node, minute: int, gone: int, from: String) -> void:
-	_toast(host, "Home from %s. You were gone %s; it is %02d:%02d." % [from, "an hour" if roundi(gone / 60.0) <= 1 else "%d hours" % roundi(gone / 60.0), floori(minute / 60.0), posmod(minute, 60)])
+	var hours := roundi(gone / 60.0)
+	_toast(host, ScreenWords.w("dungeon.vault_journey.home_hour" if hours <= 1 else "dungeon.vault_journey.home_hours", {"from": from, "hours": hours,
+		"hour": "%02d" % floori(minute / 60.0), "minute": "%02d" % posmod(minute, 60)}))
 
 
 static func _toast(host: Node, line: String) -> void:
@@ -174,7 +177,7 @@ func _on_unsealed(_record: Dictionary) -> void:
 		if not bool(r.get("ok", false)):
 			push_error("VaultJourney: %s did not come into the pack: %s" % [it.display_name, String(r.get("error", ""))])
 	if not history.is_empty():
-		var h := SiteHistory.put(ledger, slot, history, SiteHistory.VAULT, "the Sunken Vault")
+		var h := SiteHistory.put(ledger, slot, history, SiteHistory.VAULT, ScreenWords.w("dungeon.vault_journey.the_sunken_vault"))
 		if bool(h.get("ok", false)):
 			_tell(SiteLootCatalog.get_default().text("vault_history").replace("{name}", String((h["names"] as Array)[0])))
 
@@ -192,7 +195,7 @@ static func relics(data: CraftingData) -> Array[ItemModel]:
 	var out: Array[ItemModel] = []
 	for i in DungeonPuzzleEngine.VAULT_TREASURE_TABLE.size():
 		var row: Dictionary = DungeonPuzzleEngine.VAULT_TREASURE_TABLE[i]
-		var it := GearMaker.make(data, String(row["item_id"]), {"seed": 1, "person": 0, "salt": i, "place": "the Sunken Vault", "wealth": "middling"})
+		var it := GearMaker.make(data, String(row["item_id"]), {"seed": 1, "person": 0, "salt": i, "place": ScreenWords.w("dungeon.vault_journey.the_sunken_vault"), "wealth": "middling"})
 		if it == null:
 			push_error("VaultJourney: items.json does not know %s" % String(row["item_id"]))
 			continue

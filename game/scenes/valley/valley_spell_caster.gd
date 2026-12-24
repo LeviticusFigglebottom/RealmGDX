@@ -42,6 +42,7 @@ signal rune_triggered(event: Dictionary)
 signal form_cast(player_slot: int, school: String, form: String, origin: Vector3, point: Vector3, result: Dictionary)
 signal ward_turned(ward_id: int, world_point: Vector3, result: Dictionary)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _JourneyKnobs := preload("res://core/journey_knobs.gd")
 const _M9Bridge := preload("res://magic/valley_m9_spell_bridge.gd")
 
@@ -75,7 +76,7 @@ var knobs := {
 ## How fast Will comes back where magic is rare or everywhere (New Journey, magic.prevalence); in a world without it no
 ## spell answers at all (magic_silent).
 const PREVALENCE_WILL := {"none": 0.0, "rare": 0.5, "common": 1.0, "everywhere": 2.0}
-const NO_MAGIC := "no magic here"
+const NO_MAGIC := "valley.spell_caster.no_magic_here"
 var sites: Array[ValleyMatterSite] = []
 var magic_of := {}                  # site id -> MagicSystem
 var views := {}                     # site id -> Node3D (holder with the site transform) when visuals are on
@@ -307,19 +308,19 @@ static func refusal_line(why: String) -> String:
 	if w == "rot_today":                       # cloud SK magic: the theme's words (magic/walked.json)
 		var d: Variant = DataPacks.theme_json("magic/walked.json")
 		return String(((d as Dictionary).get("refuse", {}) as Dictionary).get("cast_rot_today", "")) if d is Dictionary else ""
-	if w.begins_with(NO_MAGIC):
-		return "Nothing answers: there is no magic in this world."
+	if w.begins_with(ScreenWords.w(NO_MAGIC)):
+		return ScreenWords.w("valley.spell_caster.nothing_answers_there_is_no")
 	if w.begins_with("not enough will"):
-		return "The spell fizzles: your will is spent."
+		return ScreenWords.w("valley.spell_caster.the_spell_fizzles_your_will_is")
 	if w.begins_with("too many cells"):
-		return "The spell fizzles: the working is too great for you to hold."
+		return ScreenWords.w("valley.spell_caster.the_spell_fizzles_the_working")
 	if w.begins_with("rank too low"):
-		return "The spell fizzles: that working is beyond your craft as yet."
+		return ScreenWords.w("valley.spell_caster.the_spell_fizzles_that_working")
 	if w.begins_with("caster is down"):
-		return "No spell answers while you are down."
+		return ScreenWords.w("valley.spell_caster.no_spell_answers_while_you_are")
 	if w.begins_with("school disabled") or w.begins_with("op ") or w.begins_with("unknown spell"):
-		return "The spell fizzles: that art does not answer here."
-	return "The spell fizzles."
+		return ScreenWords.w("valley.spell_caster.the_spell_fizzles_that_art_does")
+	return ScreenWords.w("valley.spell_caster.the_spell_fizzles")
 
 
 # ------------------------------------------------------------------ cloud SK: the magic skills' perks
@@ -447,7 +448,7 @@ func _start_build(pick: Dictionary) -> bool:
 	var task := WorkerThreadPool.add_task(func() -> void:
 		site.build(o)
 		if want_meshes:
-			holder["meshes"] = ValleyMatterView.build_all(site.region), false, "valley matter site")
+			holder["meshes"] = ValleyMatterView.build_all(site.region), false, ScreenWords.w("valley.spell_caster.valley_matter_site"))
 	_pending[sid] = {task = task, site = site, holder = holder}
 	return true
 
@@ -640,13 +641,13 @@ func cast(player_slot: int, world_origin: Vector3, world_point: Vector3, touch :
 	var out := {ok = false, matter = false, spell = spell, element = String(sp.element), school = String(sp.school),
 		site = "", why = ""}
 	if magic_silent():
-		out.why = NO_MAGIC
-		cast_refused.emit(player_slot, spell, NO_MAGIC)
+		out.why = ScreenWords.w(NO_MAGIC)
+		cast_refused.emit(player_slot, spell, ScreenWords.w(NO_MAGIC))
 		cast_submitted.emit(player_slot, out)
 		return out
 	var p: Dictionary = players.get(player_slot, {})
 	if p.is_empty():
-		out.why = "slot %d has no body" % player_slot
+		out.why = ScreenWords.w("valley.spell_caster.slot_has_no_body", {"player_slot": player_slot})
 		return out
 	var site := ensure_site_near(world_point) if not plan_sites.is_empty() else site_near(world_point)
 	# Will is spent on every cast, whether or not it lands on a matter site (a bolt in the barrow costs the same as one
@@ -666,7 +667,7 @@ func cast(player_slot: int, world_origin: Vector3, world_point: Vector3, touch :
 		return out
 	if site == null:
 		out.ok = true
-		out.why = "still waking" if not _pending.is_empty() else "no matter here"
+		out.why = ScreenWords.w("valley.spell_caster.still_waking") if not _pending.is_empty() else ScreenWords.w("valley.spell_caster.no_matter_here")
 		cast_submitted.emit(player_slot, out)
 		return out
 	var n := int(_seq.get(player_slot, 0)) + 1
@@ -713,7 +714,7 @@ func cast_composed(
 	}
 	var p: Dictionary = players.get(player_slot, {})
 	if p.is_empty():
-		out["why"] = "slot %d has no body" % player_slot
+		out["why"] = ScreenWords.w("valley.spell_caster.slot_has_no_body", {"player_slot": player_slot})
 		return out
 	var site := ensure_site_near(world_point) if not plan_sites.is_empty() else site_near(world_point)
 	var actor_id := int(p.actor)
@@ -733,7 +734,7 @@ func cast_composed(
 		return out
 	if site == null:
 		out["ok"] = true
-		out["why"] = "still waking" if not _pending.is_empty() else "no matter here"
+		out["why"] = ScreenWords.w("valley.spell_caster.still_waking") if not _pending.is_empty() else ScreenWords.w("valley.spell_caster.no_matter_here")
 		form_cast.emit(player_slot, sub, form, world_origin, world_point, out)
 		cast_submitted.emit(player_slot, out)
 		return out
@@ -799,7 +800,7 @@ func _charge_will_cost(actor_id: int, base_cost: float, substance := "") -> Dict
 	var room := maxf(0.0, float(w.cur) + sk_debt_floor(b, ps, substance) * float(w.max))
 	if cost > room:
 		if not sk_blood(ps, substance, cost - room, true):
-			return {why = "not enough will", cost = cost, over = 0.0}
+			return {why = ScreenWords.w("valley.spell_caster.not_enough_will"), cost = cost, over = 0.0}
 		cost = room                                # cloud SK act: what Will there is, and blood for the rest
 	var over := maxf(0.0, cost - float(w.cur))
 	w.cur = float(w.cur) - cost
@@ -882,7 +883,7 @@ func charge_will(actor_id: int, spell_id: String) -> Dictionary:
 	var room := maxf(0.0, float(w.cur) + sk_debt_floor(b, ps, sub) * float(w.max))
 	if cost > room:
 		if not sk_blood(ps, sub, cost - room, true):
-			return {why = "not enough will", cost = cost, over = 0.0}
+			return {why = ScreenWords.w("valley.spell_caster.not_enough_will"), cost = cost, over = 0.0}
 		cost = room                                # cloud SK act: what Will there is, and blood for the rest
 	var over := maxf(0.0, cost - float(w.cur))
 	w.cur = float(w.cur) - cost
@@ -895,13 +896,13 @@ func charge_will(actor_id: int, spell_id: String) -> Dictionary:
 func _validate_free(spell_id: String) -> String:
 	var row := data.spell(spell_id)
 	if row.is_empty():
-		return "unknown spell"
+		return ScreenWords.w("valley.spell_caster.unknown_spell")
 	var schools: Array = knobs.get("magic.schools", ["heat", "cold", "charge", "water", "earth", "sanctity"])
 	if not schools.has(row.substance):
-		return "school disabled"
+		return ScreenWords.w("valley.spell_caster.school_disabled")
 	var cap := mini(int(knobs["magic.cell_cap"]), data.rank_cap(5))
 	if int(row.get("cells_touched", 0)) > cap:
-		return "too many cells (%d > %d)" % [int(row.get("cells_touched", 0)), cap]
+		return ScreenWords.w("valley.spell_caster.too_many_cells", {"cells_touched": int(row.get("cells_touched", 0)), "cap": cap})
 	return ""
 
 
@@ -1053,7 +1054,7 @@ func _kick() -> void:
 			_fluid_pending[s.site_id] = {}
 	var job := {sites = stepping, eyes = eyes, meshes = visuals, mesh_ms = float(ladder.rung().mesh_ms),
 		fluid = _fluid_pending, results = {}, ms = 0.0, sim = 0.0}
-	job["task"] = WorkerThreadPool.add_task(_worker_step.bind(job), false, "valley matter step")
+	job["task"] = WorkerThreadPool.add_task(_worker_step.bind(job), false, ScreenWords.w("valley.spell_caster.valley_matter_step"))
 	_job = job
 
 
@@ -1266,7 +1267,7 @@ func _on_deed(site: ValleyMatterSite, d: Dictionary) -> void:
 		if first_burn:
 			var arson := rec.duplicate()
 			arson["kind"] = MatterDeeds.Kind.ARSON
-			arson["kind_name"] = "Arson"
+			arson["kind_name"] = "Arson"  # l10n: ok (kinds of deeds, as the Chronicle files them)
 			arson["from_kind"] = String(d.kind_name)
 			sunk = deed_sink.call(arson)
 			if sunk is Dictionary and bool((sunk as Dictionary).get("smoulder", false)):

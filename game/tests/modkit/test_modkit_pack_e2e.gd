@@ -187,7 +187,7 @@ func _run() -> void:
 	_restart()
 	u.check(not Array(BiomeLoader.canonical_biome_ids()).has(BIOME) and not StructureRegistry.load_catalog().has(StringName(BUILDING))
 			and not SettlementPlanner.cultures().any(func(c: Dictionary) -> bool: return String(c.id) == CULTURE)
-			and ValleyErrands.new(null).rows().is_empty() and MagicData.new().load_all().spell(SPELL).is_empty()
+			and not ValleyErrands.new(null).rows().any(func(r: Dictionary) -> bool: return String(r.get("id", "")) == ERRAND) and MagicData.new().load_all().spell(SPELL).is_empty()
 			and CraftingData.new().loot_items.get(ITEM) == null,
 		"M9 turned off in the Mod Manager, after a restart none of the six is there")
 

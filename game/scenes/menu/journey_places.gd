@@ -13,6 +13,7 @@ extends RefCounted
 ## same rule the journey is begun with, the country's by its plan. The plan takes seconds, so the page asks with `wait` false: it is made
 ## in the background, `arrived` says when, and until then nothing is said of those places.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 signal arrived                         # the plan asked for with `wait` false is made
 
 const LandOf := preload("res://world/region/land_of.gd")
@@ -100,7 +101,7 @@ func open(roster: Array, settlements: Array, world_seed: int, overrides: Diction
 			# The kind by the settlement's tier now (a hamlet that grew is a village when the journey jumps in later).
 			var kinds: Array = c.get("kind_by_tier", [])
 			var tier := int(hd.get("tier", (by_id[sid] as Dictionary).get("tier", -1)))
-			var kind := String(kinds[clampi(tier, 0, kinds.size() - 1)]) if tier >= 0 and not kinds.is_empty() else String(c.get("kind", "Village"))
+			var kind := String(kinds[clampi(tier, 0, kinds.size() - 1)]) if tier >= 0 and not kinds.is_empty() else String(c.get("kind", ScreenWords.w("new_game.village")))
 			var line := String(c.get("line", "%s"))
 			line = line % [kind.to_lower(), biome.replace("_", " ")] if line.count("%s") == 2 else line % biome.replace("_", " ")
 			out.append({"place": String(hd.get("id", "")), "settlement_id": sid, "name": String((by_id[sid] as Dictionary).get("name", "")),
@@ -135,7 +136,7 @@ func _plan(world: String, settlements: Array, world_seed: int, home_id: int, ove
 	var task := [0]
 	task[0] = WorkerThreadPool.add_task(func() -> void:
 		var hams := _of(script.call(&"make_plan", world_seed, rows, home_id, rules, land))
-		_made.call_deferred(world, hams, task), false, "start places")
+		_made.call_deferred(world, hams, task), false, "start places")      # l10n: ok (the name of a worker's task)
 	return false
 
 

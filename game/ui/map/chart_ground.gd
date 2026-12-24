@@ -70,7 +70,7 @@ func _start(world: ValleyWorld, p_kind: String) -> void:
 	if kind == "country":
 		var h := world.region.design.half
 		rect = Rect2(-h, -h, h * 2.0, h * 2.0)
-	_task = WorkerThreadPool.add_task(_read, false, "the map's ground")
+	_task = WorkerThreadPool.add_task(_read, false, "the map's ground")     # l10n: ok (the worker task's name in the debugger)
 	world.get_tree().process_frame.connect(_poll)
 
 

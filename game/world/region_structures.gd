@@ -109,12 +109,12 @@ func _dock() -> void:
 	_post(lp, z1 - 4, deck + 1, deck + 34)
 	for k in 6:
 		_put(lp - 1 - k, deck + 34, z1 - 4, _oak(lp - k, deck + 34, z1 - 4, false))
-	_put(lp - 4, deck + 33, z1 - 4, pal.groups[&"iron"][0])
+	_put(lp - 4, deck + 33, z1 - 4, pal.groups[pal.made_of(&"metal")][0])
 	for y in range(deck + 27, deck + 33):
 		for oz in 2:
 			for ox in 2:
 				var cap := y == deck + 27 or y == deck + 32
-				_put(lp - 6 + ox, y, z1 - 5 + oz, pal.groups[&"iron"][1] if cap else pal.groups[&"lamp"][0])
+				_put(lp - 6 + ox, y, z1 - 5 + oz, pal.groups[pal.made_of(&"metal")][1] if cap else pal.groups[&"lamp"][0])
 	r.anchors[&"lamps"].append(Vector3i(lp - 5, deck + 29, z1 - 4))
 	for y in range(WL - 4, deck + 1):
 		_put(cx - 4, y, z1 + 2, _oak(cx - 4, y, z1 + 2))
@@ -180,7 +180,7 @@ func _barrel(bx: int, by: int, bz: int) -> void:
 		for oz in range(-6, 7):
 			for ox in range(-6, 7):
 				if ox * ox + oz * oz <= rr * rr:
-					_put(bx + ox, by + y, bz + oz, pal.pick(&"iron" if (y == 3 or y == 10) else &"plank", ox, y, oz))
+					_put(bx + ox, by + y, bz + oz, pal.pick(pal.made_of(&"metal") if (y == 3 or y == 10) else &"plank", ox, y, oz))
 
 
 func _crate(x0: int, y0: int, z0: int, s: int) -> void:
@@ -347,7 +347,7 @@ func _well(c: Vector2i) -> void:
 		for oz in range(-2, 3):
 			for ox in range(-2, 3):
 				if absi(ox) + absi(oz) <= 3:
-					_put(c.x + ox, yy, c.y + oz, pal.groups[&"iron"][0] if yy == y + 13 else pal.pick(&"plank", ox, yy, oz))
+					_put(c.x + ox, yy, c.y + oz, pal.groups[pal.made_of(&"metal")][0] if yy == y + 13 else pal.pick(&"plank", ox, yy, oz))
 
 
 func _cart(c: Vector2i) -> void:
@@ -366,7 +366,7 @@ func _cart(c: Vector2i) -> void:
 				var d := sqrt(oy * oy + oz * oz)
 				var spoke := (oy == 0 or oz == 0 or absi(oy) == absi(oz)) and d < 6.0
 				if (d <= 7.0 and d > 5.6) or spoke or d < 1.6:
-					_put(c.x + side, y + 7 + oy, c.y + oz, pal.groups[&"iron"][0] if d > 6.4 else _oak(c.x + side, y + oy, c.y + oz))
+					_put(c.x + side, y + 7 + oy, c.y + oz, pal.groups[pal.made_of(&"metal")][0] if d > 6.4 else _oak(c.x + side, y + oy, c.y + oz))
 	for sx in [c.x - 4, c.x + 4]:  # shafts resting on the ground
 		vol.fill_taper(Vector3(sx, y + 8, c.y - 9), Vector3(sx + signi(sx - c.x), y + 1, c.y - 30), 0.8, 0.7, PackedInt32Array(pal.groups[&"oak"]))
 		_grow(sx, c.y - 30, 1.0)
@@ -402,8 +402,8 @@ func _lumber_camp() -> void:
 	_grow(bx + 10, bz + 3, 1.0)
 	vol.fill_taper(Vector3(bx, by + 8, bz), Vector3(bx + 10, by + 17, bz + 3), 0.6, 0.6, PackedInt32Array(pal.groups[&"plank"]))
 	for k in 3:
-		_put(bx - 1, by + 8 + k, bz, pal.groups[&"iron"][1])
-		_put(bx - 2, by + 8 + k, bz, pal.groups[&"iron"][0])
+		_put(bx - 1, by + 8 + k, bz, pal.groups[pal.made_of(&"metal")][1])
+		_put(bx - 2, by + 8 + k, bz, pal.groups[pal.made_of(&"metal")][0])
 	# Split firewood stacked between two stakes.
 	var wx := c.x - 20
 	var wz := c.y - 16

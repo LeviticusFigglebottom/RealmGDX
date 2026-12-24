@@ -18,6 +18,7 @@ extends Node3D
 ## Keys come through ValleyLife (provider "homestead"), the valley's one interact pick. Per player slot: the local
 ## slot's house; no singletons; no RNG.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const NODE_NAME := "ValleyHouseInside"
 const S := 1.0 / 16.0
 const STEP_OUT_M := 1.2               # "Go in" is offered this far out from the wall ...
@@ -774,7 +775,7 @@ func words_for(ref: String) -> String:
 		"go_out":
 			return word("go_out")
 	if ref.begins_with("child:"):
-		return "Talk to %s" % String(_child(ref.substr(6)).get("name", ""))
+		return ScreenWords.w("hamlet.demo.talk_to", {"nm": String(_child(ref.substr(6)).get("name", ""))})
 	if ref.begins_with("set:"):
 		return word("set_here", {"item": word(ref.substr(4))})
 	var have := String(furnishings().get(ref, ""))

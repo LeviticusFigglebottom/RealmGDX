@@ -58,6 +58,7 @@ static func _culture_locked(id: StringName) -> Dictionary:
 	var raw := _load_raw(id)
 	var d: Dictionary = raw if str(raw.get("kind", "")) == "people" else {}
 	if d.is_empty() and id != FALLBACK:
+		CultureRegistry.say_plain(String(id), "how it dresses")
 		d = _culture_locked(FALLBACK)
 	_cache[id] = d
 	return d
@@ -111,6 +112,7 @@ static func resolve_id(spec: Variant) -> StringName:
 	var id := StringName(s)
 	if id in all:
 		return id
+	CultureRegistry.say_plain(s, "how it dresses")
 	return FALLBACK
 
 

@@ -16,6 +16,7 @@ extends RefCounted
 ##      points and reaching the learning limit are one line each. Choices are made by the fire: after a rest, when a
 ##      choice is waiting, a card offers the two perks of the lowest waiting tier (or "decide later").
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const PROVIDER := "skill_book"
 const TICK_S := 0.25
 const TOAST_GAP_S := 3.0
@@ -314,7 +315,7 @@ func _on_tier(player_slot: int, skill_id: String, tier: int) -> void:
 func _on_points(player_slot: int, kind: String, count: int) -> void:
 	if player_slot != _slot or count <= 0:
 		return
-	var what := "%d focus" % count if kind == "focus" else "%d attribute" % count
+	var what := ScreenWords.w("valley.skill_book_life.focus", {"count": count}) if kind == "focus" else ScreenWords.w("valley.skill_book_life.attribute", {"count": count})
 	_queue_toast("points", "points", _book.line("points") % what)
 
 
@@ -456,8 +457,8 @@ func _present_points(notice: Dictionary) -> void:
 	if int(pts["focus"]) > 0:
 		for sk: String in top:
 			var f := _book.focus(_slot, sk)
-			choices.append({"id": "focus:" + sk, "text": "Focus on %s (%d of %d)" % [_book.word("skills", sk), f, fmax],
-				"hint": "Learn it faster and further: its limit rises to %d." % mini(_book.level_cap(), _book.limit(_slot, sk) + int(_book.rules.get("limit", {}).get("per_focus", 30))),
+			choices.append({"id": "focus:" + sk, "text": ScreenWords.w("valley.skill_book_life.focus_on_of", {"book": _book.word("skills", sk), "f": int(f), "fmax": fmax}),
+				"hint": ScreenWords.w("valley.skill_book_life.learn_it_faster_and_further_its", {"per_focus": mini(_book.level_cap(), _book.limit(_slot, sk) + int(_book.rules.get("limit", {}).get("per_focus", 30)))}),
 				"enabled": f < fmax})
 	if int(pts["attr"]) > 0:
 		var seen := {}
@@ -466,15 +467,15 @@ func _present_points(notice: Dictionary) -> void:
 			if seen.has(a):
 				continue
 			seen[a] = true
-			choices.append({"id": "attr:" + a, "text": "Grow in %s (%d)" % [_book.word("attributes", a), _book.attr(_slot, a)],
+			choices.append({"id": "attr:" + a, "text": ScreenWords.w("valley.skill_book_life.grow_in", {"book": _book.word("attributes", a), "book2": int(_book.attr(_slot, a))}),
 				"hint": _book.word("attributes", a, "doc"), "enabled": _book.attr(_slot, a) < amax})
-	choices.append({"id": "later", "text": "Decide later", "hint": "", "enabled": true})
+	choices.append({"id": "later", "text": ScreenWords.w("valley.skill_book_life.decide_later"), "hint": "", "enabled": true})
 	last_card = {"open": true, "points": true, "focus": int(pts["focus"]), "attr": int(pts["attr"])}
 	_card.present({
 		"title": _book.line("reflect_title"),
-		"subtitle": "Growing",
+		"subtitle": ScreenWords.w("valley.skill_book_life.growing"),
 		"body": _book.line("reflect_body"),
-		"facts": [{"k": "Focus to give", "v": str(int(pts["focus"]))}, {"k": "Attribute to give", "v": str(int(pts["attr"]))}],
+		"facts": [{"k": ScreenWords.w("valley.skill_book_life.focus_to_give"), "v": str(int(pts["focus"]))}, {"k": ScreenWords.w("valley.skill_book_life.attribute_to_give"), "v": str(int(pts["attr"]))}],
 		"notice": notice,
 		"choices": choices,
 		"show_hints": true,
@@ -498,15 +499,15 @@ func _present(_lv_arg: Node, notice: Dictionary) -> void:
 	for side: String in ["a", "b"]:
 		var pid := String(p[side])
 		choices.append({"id": "perk:" + pid, "text": _book.word("perks", pid), "hint": _book.word("perks", pid, "doc"), "enabled": true})
-	choices.append({"id": "later", "text": "Decide later", "hint": "", "enabled": true})
+	choices.append({"id": "later", "text": ScreenWords.w("valley.skill_book_life.decide_later"), "hint": "", "enabled": true})
 	last_card = {"open": true, "skill": sk, "tier": int(p["tier"]), "a": String(p["a"]), "b": String(p["b"]), "waiting": pend.size()}
 	_card.present({
 		"title": _book.line("reflect_title"),
 		"subtitle": "%s %d" % [_book.word("skills", sk), int(p["tier"]) * _book.tier_step()],
 		"body": _book.line("reflect_body"),
 		"facts": [
-			{"k": "Choices waiting", "v": str(pend.size())},
-			{"k": "Learning limit", "v": str(_book.limit(_slot, sk))},
+			{"k": ScreenWords.w("valley.skill_book_life.choices_waiting"), "v": str(pend.size())},
+			{"k": ScreenWords.w("valley.skill_book_life.learning_limit"), "v": str(_book.limit(_slot, sk))},
 		],
 		"notice": notice,
 		"choices": choices,
@@ -573,40 +574,40 @@ static func trainer_choices(lv: Node) -> Array:
 				continue
 			var price := b.unpick_price(t)
 			out.append({"id": "sk:unpick:%s:%d" % [fam, t],
-				"text": "Unlearn %s: %d copper" % [b.word("perks", pid), price],
+				"text": ScreenWords.w("valley.skill_book_life.unlearn_copper", {"b": b.word("perks", pid), "price": int(price)}),
 				"hint": bl.refusal_line(me.slot(), "lesson") if not day_free
 					else _no_pay_line(price) if coin < price
-					else "He drills the habit out of you. It takes the day (%d hours) and some of what you had practised; you choose again by the fire." % (ValleySkillLessons.UNPICK_MINUTES / 60),
+					else ScreenWords.w("valley.skill_book_life.he_drills_the_habit_out_of_you", {"hours": ValleySkillLessons.UNPICK_MINUTES / 60}),
 				"enabled": day_free and coin >= price})
 			break
 	return out
 
 
 static func _no_pay_line(price: int) -> String:
-	return "Unlearning is %d copper and your purse will not cover it." % price
+	return ScreenWords.w("valley.skill_book_life.unlearning_is_copper_and_your", {"price": price})
 
 
 ## The drill-master's answer to an "sk:" choice: {title, text} for the card's notice.
 func trainer_choice(lv: Node, choice_id: String) -> Dictionary:
 	var parts := choice_id.split(":")
 	if parts.size() != 4 or parts[1] != "unpick" or ensure(lv) == null:
-		return {"title": "Not Now", "text": "He shakes his head."}
+		return {"title": ScreenWords.w("valley.skills_life.not_now"), "text": ScreenWords.w("valley.skills_life.he_shakes_his_head")}
 	var skill := parts[2]
 	var tier := int(parts[3])
 	var s := _session(lv)
 	var price := _book.unpick_price(tier)
 	if s == null or s.surfaces == null or int(s.surfaces.coin_of(_slot)) < price:
-		return {"title": "No Pay, No Lesson", "text": _no_pay_line(price)}
+		return {"title": ScreenWords.w("valley.skills_life.no_pay_no_lesson"), "text": _no_pay_line(price)}
 	var bl := ValleySkillLessons.of(s)
 	if not bool(bl.bound_check(_slot, "lesson")["ok"]):
-		return {"title": "Enough for Today", "text": bl.refusal_line(_slot, "lesson")}
+		return {"title": ScreenWords.w("valley.skill_book_life.enough_for_today"), "text": bl.refusal_line(_slot, "lesson")}
 	var was := _book.chosen(_slot, skill, tier)
 	var res := _book.retrain(_slot, skill, tier)
 	if not bool(res.get("ok", false)):
-		return {"title": "Not Now", "text": "There is nothing there to unlearn."}
+		return {"title": ScreenWords.w("valley.skills_life.not_now"), "text": ScreenWords.w("valley.skill_book_life.there_is_nothing_there_to")}
 	s.surfaces.credit_coin(_slot, -price)
 	if s.purse != null:
 		s.purse.reconcile(_slot)
 	bl.bound_take(_slot, "lesson", ValleySkillLessons.UNPICK_MINUTES)
 	last_card["unpicked"] = was
-	return {"title": "Old Habits", "text": "A long day of drills. %s is gone from your hands; by the fire you can choose again." % _book.word("perks", was)}
+	return {"title": ScreenWords.w("valley.skill_book_life.old_habits"), "text": ScreenWords.w("valley.skill_book_life.a_long_day_of_drills_is_gone", {"book": _book.word("perks", was)})}

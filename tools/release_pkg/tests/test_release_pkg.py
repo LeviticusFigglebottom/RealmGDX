@@ -711,8 +711,10 @@ def test_how_to_play_settings_match_the_game() -> None:
     fixed = {a["id"] for a in actions if a.get("remappable") is False and a["group"] != "debug"}
     assert fixed == {"pause", "menu_confirm", "menu_back", "dialogue_close", "map_select_site", *TALK_PICKS}
     page = (REPO_ROOT / "game" / "ui" / "settings_controls_page.gd").read_text(encoding="utf-8")
+    table = json.loads((REPO_ROOT / "game" / "ui" / "strings" / "en_ui.json").read_text(encoding="utf-8"))["strings"]
+    shown = {table.get(k) for k in re.findall(r'"(settings\.[a-z0-9_.]+)"', page)}   # the page's words stand in the table
     for button in ("Add", "Clear", "Default", "Reset All"):
-        assert f'"{button}"' in words and f'"{button}"' in page, button
+        assert f'"{button}"' in words and button in shown, button
     for answer in ("Swap", "Replace", "Cancel"):
         assert answer in words and f'"{answer}"' in page, answer
 

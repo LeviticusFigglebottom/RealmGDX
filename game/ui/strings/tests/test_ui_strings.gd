@@ -148,12 +148,12 @@ func _test_all_categories_and_exhaustive_lookup(ui: StringsT) -> void:
 	# Canonical representative lookup for each of the 22 required categories
 	var sample_checks := {
 		"menu.": ["menu.continue", "Continue"],
-		"new_game.": ["new_game.title", "Forge a New Realm"],
-		"save.": ["save.title", "Load a Chronicle"],
+		"new_game.": ["new_game.world_seed", "World seed"],
+		"save.": ["save.autosave_tag", "AUTOSAVE"],
 		"pause.": ["pause.resume", "Resume"],
 		"settings.": ["settings.title", "Settings"],
 		"hud.": ["hud.health", "HEALTH"],
-		"calendar.": ["calendar.month_01", "Firstthaw"],
+		"calendar.": ["calendar.phase_dawn", "Dawn"],
 		"onboarding.": ["onboarding.beat_arrival_title", "A Warm Door Before the Holiday"],
 		"notice.": ["notice.digest_eyebrow", "News since you left"],
 		"screen.journal.": ["screen.journal.title", "Things Owed"],
@@ -166,16 +166,17 @@ func _test_all_categories_and_exhaustive_lookup(ui: StringsT) -> void:
 		"screen.companions.": ["screen.companions.title", "Companions & Holdings"],
 		"screen.council.": ["screen.council.title", "Treasury & Council"],
 		"screen.crime.": ["screen.crime.title", "Warrants & Shadow Ledger"],
-		"dialogue.": ["dialogue.ask_about", "ASK ABOUT"],
+		"dialogue.": ["dialogue.a_dark_place", "A dark place"],
 		"empty.": ["empty.inventory_pack", "Your satchel holds nothing but lint and road dust."],
-		"error.": ["error.map_same_place", "You are already here."],
+		"error.": ["error.action.already_done", "That's already in hand."],
 	}
 
 	_check(sample_checks.size() == StringsT.REQUIRED_CATEGORIES.size(), "categories.sample_map_complete")
 
 	for cat: String in StringsT.REQUIRED_CATEGORIES:
 		var keys_in_cat := ui.keys_with_prefix(cat)
-		_check(keys_in_cat.size() >= 5, "categories.count.%s" % cat, "count=%d" % keys_in_cat.size())
+		# 4, not 5: the twenty dead keys of each old page went (L-292), and `save.` keeps the four tags the shelf shows.
+		_check(keys_in_cat.size() >= 4, "categories.count.%s" % cat, "count=%d" % keys_in_cat.size())
 		var spec: Array = sample_checks[cat]
 		var got := ui.tr_key(String(spec[0]))
 		_check(got == String(spec[1]), "categories.lookup.%s" % cat, "got='%s' expected='%s'" % [got, String(spec[1])])
@@ -199,14 +200,14 @@ func _test_placeholder_interpolation_and_lint(ui: StringsT) -> void:
 	var load_txt := ui.tr_key("screen.inventory.load_label", {"load_kg": "12.5", "cap_kg": "40.0"})
 	_check(load_txt == "Load 12.5 / 40.0 kg", "interp.inventory_load", load_txt)
 
-	var date_txt := ui.tr_key("calendar.date_full", {"day": 14, "month": "Firstthaw", "year": 214})
+	var date_txt := ui.tr_key("new_game.day_of_year", {"day": 14, "mname": "Firstthaw", "yr": 214})
 	_check(date_txt == "Day 14 of Firstthaw, Year 214", "interp.calendar_date_full", date_txt)
 
-	var fare_txt := ui.tr_key("error.map_fare_short", {"needed_cp": 25, "purse_cp": 9})
-	_check(fare_txt == "Need 25 coppers for ferry fares (purse: 9).", "interp.error_map_fare", fare_txt)
+	var fare_txt := ui.tr_key("menu.it_answers_to_under", {"realm_name": "the Vale", "ruler": "Queen Ada"})
+	_check(fare_txt == "It answers to the Vale, under Queen Ada.", "interp.two_names", fare_txt)
 
-	var prompt_txt := ui.tr_key("hud.prompt_interact", {"key": "E", "verb": "Open", "target": "Oak Chest"})
-	_check(prompt_txt == "[E] Open Oak Chest", "interp.hud_prompt", prompt_txt)
+	var prompt_txt := ui.tr_key("new_game.of_shown", {"matched_count": 3, "reg": 40})
+	_check(prompt_txt == "3 of 40 shown", "interp.hud_prompt", prompt_txt)
 
 	# Strict single-pass substitution: value containing another placeholder token MUST NOT re-expand!
 	var no_inject := StringsT.format_template("{a} / {b}", {"a": "{b}", "b": "INJECTED"})
@@ -219,12 +220,12 @@ func _test_placeholder_interpolation_and_lint(ui: StringsT) -> void:
 	_check(bool(esc_insp["ok"]) and (esc_insp["placeholders"] as PackedStringArray) == PackedStringArray(["ok_id"]), "interp.inspect_escaped_braces")
 
 	# Missing-param lint helper: full params OK, missing params flagged, extra params reported
-	var lint_ok := ui.lint_params("calendar.date_full", {"day": 1, "month": "Blossom", "year": 200})
+	var lint_ok := ui.lint_params("new_game.day_of_year", {"day": 1, "mname": "Blossom", "yr": 200})
 	_check(bool(lint_ok["ok"]) and (lint_ok["missing"] as PackedStringArray).is_empty() and (lint_ok["extra"] as PackedStringArray).is_empty(), "lint.params_exact_ok")
 
-	var lint_miss := ui.lint_params("calendar.date_full", {"day": 1, "unused_extra": 99})
+	var lint_miss := ui.lint_params("new_game.day_of_year", {"day": 1, "unused_extra": 99})
 	_check(not bool(lint_miss["ok"]), "lint.params_missing_flagged")
-	_check((lint_miss["missing"] as PackedStringArray) == PackedStringArray(["month", "year"]), "lint.params_missing_list", str(lint_miss["missing"]))
+	_check((lint_miss["missing"] as PackedStringArray) == PackedStringArray(["mname", "yr"]), "lint.params_missing_list", str(lint_miss["missing"]))
 	_check((lint_miss["extra"] as PackedStringArray) == PackedStringArray(["unused_extra"]), "lint.params_extra_list", str(lint_miss["extra"]))
 
 	var lint_unk := ui.lint_params("no.such.key", {"x": 1})
@@ -254,10 +255,10 @@ func _test_pluralization(ui: StringsT, scratch_dir: String) -> void:
 
 	_check(ui.tr_plural("screen.inventory.item_count", 1) == "1 item", "plural.item_1")
 	_check(ui.tr_plural("screen.inventory.item_count", 4) == "4 items", "plural.item_4")
-	_check(ui.tr_plural("screen.inventory.coin_copper", 1) == "1 copper piece", "plural.copper_1")
-	_check(ui.tr_plural("screen.inventory.coin_copper", 12) == "12 copper pieces", "plural.copper_12")
-	_check(ui.tr_plural("screen.crime.witness_count", 1) == "1 witness", "plural.witness_1")
-	_check(ui.tr_plural("screen.crime.witness_count", 3) == "3 witnesses", "plural.witness_3")
+	_check(ui.tr_plural("card.livelihood.businesses", 1) == "1 business", "plural.business_1")
+	_check(ui.tr_plural("card.livelihood.businesses", 12) == "12 businesses", "plural.business_12")
+	_check(ui.tr_plural("card.illness.remedies", 1) == "1 known remedy", "plural.remedy_1")
+	_check(ui.tr_plural("card.illness.remedies", 3) == "3 known remedies", "plural.remedy_3")
 
 	# Verify caller's params dictionary is NEVER mutated by tr_plural()
 	var caller_params := {"extra": "kept"}
@@ -271,15 +272,22 @@ func _test_pluralization(ui: StringsT, scratch_dir: String) -> void:
 	_check(via_tr_1 == "1 day left" and via_tr_5 == "5 days left", "plural.tr_key_graceful_delegate")
 
 	# Exhaustively verify every plural key in en_ui.json has distinct one/other forms and interpolates cleanly
+	var placeholder := RegEx.create_from_string("\\{(\\w+)\\}")
 	var plural_checked := 0
 	var plural_bad := 0
 	for k: String in ui.all_keys():
 		if not ui.is_plural_key(k):
 			continue
 		plural_checked += 1
-		var s1 := ui.tr_plural(k, 1)
-		var s2 := ui.tr_plural(k, 2)
-		if s1 == s2 or s1.find("{") >= 0 or s2.find("{") >= 0:
+		var names := {}                     # what else the line names ({realm}, {name}) is the caller's to give
+		for m: RegExMatch in placeholder.search_all(ui.tr_plural(k, 1) + ui.tr_plural(k, 2)):
+			if m.get_string(1) != "count":
+				names[m.get_string(1)] = "X"
+		var s1 := ui.tr_plural(k, 1, names)
+		var s2 := ui.tr_plural(k, 2, names)
+		# A line may say the same of one and of many when it asks for nothing at all.
+		var alike: bool = ui.lint_params(k, {"count": 1}, "one")["expected"] == PackedStringArray()
+		if (s1 == s2 and not alike) or s1.find("{") >= 0 or s2.find("{") >= 0:
 			plural_bad += 1
 			printerr("PLURAL CHECK FAIL %s: one='%s' other='%s'" % [k, s1, s2])
 	_check(plural_checked >= 18 and plural_bad == 0, "plural.all_en_plurals_distinct_and_clean", "checked=%d bad=%d" % [plural_checked, plural_bad])
@@ -357,7 +365,7 @@ func _test_locale_fallback_chain(scratch_dir: String) -> void:
 	_check(fr.tr_key("screen.inventory.load_label", {"load_kg": "8.0", "cap_kg": "40.0"}) == "Charge 8.0 / 40.0 kg", "fallback.fr_override_interp")
 	_check(fr.tr_plural("calendar.days_remaining", 1) == "1 jour restant", "fallback.fr_override_plural_1")
 	_check(fr.tr_plural("calendar.days_remaining", 3) == "3 jours restants", "fallback.fr_override_plural_3")
-	_check(fr.tr_key("menu.new_world") == "New World", "fallback.fr_falls_back_to_en")
+	_check(fr.tr_key("menu.new_journey") == "New Journey", "fallback.fr_falls_back_to_en")
 
 	# Test regional 3-tier chain fr-CA -> fr -> en!
 	var frca := StringsT.new(true, "fr-CA", loc_dir, true)
@@ -366,7 +374,7 @@ func _test_locale_fallback_chain(scratch_dir: String) -> void:
 	_check((frca_rep["layer_locales"] as PackedStringArray) == PackedStringArray(["fr_ca", "fr", "en"]), "fallback.fr_ca_3_layers", str(frca_rep["layer_locales"]))
 	_check(frca.tr_key("menu.continue") == "Poursuivre", "fallback.fr_ca_layer0")
 	_check(frca.tr_key("menu.settings") == "Paramètres", "fallback.fr_ca_layer1_fr")
-	_check(frca.tr_key("menu.new_world") == "New World", "fallback.fr_ca_layer2_en")
+	_check(frca.tr_key("menu.new_journey") == "New Journey", "fallback.fr_ca_layer2_en")
 
 	# Missing key sentinel in dev_mode, explicit fallback override, and release-mode key echo
 	_check(fr.tr_key("missing.unknown.key") == "[missing:missing.unknown.key]", "fallback.dev_missing_sentinel")
@@ -380,7 +388,7 @@ func _test_locale_fallback_chain(scratch_dir: String) -> void:
 	_determinism_samples["fr_ca_chain"] = [
 		frca.tr_key("menu.continue"),
 		frca.tr_key("menu.settings"),
-		frca.tr_key("menu.new_world"),
+		frca.tr_key("menu.new_journey"),
 	]
 
 

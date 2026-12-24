@@ -94,6 +94,10 @@ static func whole_doc(id: String) -> Dictionary:
 	doc["inherits"] = null
 	# Typed by the schema: JSON reads 150 as 150.0, and the Chronicle takes no such number for a whole one.
 	doc["overrides"] = (load("res://core/journey_knobs.gd") as GDScript).call(&"preset_rules", id)
+	# Packs' peoples and lands reach the Chronicle another way (CultureRegistry.told): the core knows none of their ids here.
+	var defs: Dictionary = (load("res://core/journey_knobs.gd") as GDScript).call(&"_knob_defs")
+	for k: Variant in doc["overrides"]:
+		doc["overrides"][k] = DataPacks.chronicle_value(defs.get(String(k), {}) as Dictionary, doc["overrides"][k])
 	return doc
 
 

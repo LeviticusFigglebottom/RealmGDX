@@ -86,9 +86,10 @@ func _test_biome_loader_all_37() -> void:
 	var surface_ids := BiomeLoader.canonical_biome_ids("", false, true)
 	var base_surface_ids := BiomeLoader.canonical_biome_ids("", false, false)
 
-	_check(all_ids.size() == 40, "biome_loader.canonical_count_40", "got %d" % all_ids.size())
-	_check(surface_ids.size() == 39, "biome_loader.surface_count_39", "got %d" % surface_ids.size())
-	_check(base_surface_ids.size() == 35, "biome_loader.base_surface_count_35", "got %d" % base_surface_ids.size())
+	# With the country off the lists hold 37 biomes; its three more are in a file of the country's own (745024fc7).
+	_check(all_ids.size() == 37, "biome_loader.canonical_count_37", "got %d" % all_ids.size())
+	_check(surface_ids.size() == 36, "biome_loader.surface_count_36", "got %d" % surface_ids.size())
+	_check(base_surface_ids.size() == 32, "biome_loader.base_surface_count_32", "got %d" % base_surface_ids.size())
 	for required_id: String in [
 		"temperate_meadow", "mixed_forest", "pine_upland", "lakeland", "deepwood",
 		"underdeep", "ashlands", "desert_dunes", "obsidian_fields", "blighted_land", "skyshard_reach",
@@ -117,7 +118,7 @@ func _test_biome_loader_all_37() -> void:
 
 	# Load all 37 canonical biomes.
 	var biomes := loader.load_all_biomes(true, true)
-	_check(biomes.size() == 40, "biome_loader.loaded_all_40", "got %d" % biomes.size())
+	_check(biomes.size() == 37, "biome_loader.loaded_all_37", "got %d" % biomes.size())
 	_check(loader.missing_groups.is_empty(), "biome_loader.zero_missing_groups",
 			", ".join(loader.missing_groups))
 	_check(loader.next_id > ref_pal._entries.size() and loader.next_id < 65535,
@@ -164,7 +165,7 @@ func _test_biome_loader_all_37() -> void:
 	var hash37 := ts37.map_hash()
 	_check(hash37.length() == 16, "streamer.map_hash_all_37", hash37)
 	var counts37 := ts37.biome_counts(Vector3i(-16384, 0, -16384), Vector3i(16384, 0, 16384), 512)
-	_check(counts37.size() == 40, "streamer.biome_counts_all_40", "size=%d" % counts37.size())
+	_check(counts37.size() == 37, "streamer.biome_counts_all_37", "size=%d" % counts37.size())
 	var populated_biomes := 0
 	var count_list: Array[int] = []
 	for c: int in counts37:
@@ -240,7 +241,9 @@ func _test_walk_path_and_multi_observer() -> void:
 	# Initial observer & actor settle at origin (stationary -> exact (2*Rm+1)^2 = 81 full-res ring).
 	host.update_observers([start_pos])
 	host.set_actor(0, start_pos, Vector3.ZERO)
-	var settled_start := host.step_until_settled(2500, WALK_BUDGET_USEC, 1)
+	# The step counts are only how long it may wait (1 ms each, more on a busy machine: 80 of 81 patches stood after 2500);
+	# what must stand in the end is exact.
+	var settled_start := host.step_until_settled(12000, WALK_BUDGET_USEC, 1)
 	_check(settled_start, "walk.settled_at_start")
 
 	var expected_ring_cols := (2 * int(TEST_RADII["mesh"]) + 1) * (2 * int(TEST_RADII["mesh"]) + 1)
@@ -298,7 +301,7 @@ func _test_walk_path_and_multi_observer() -> void:
 		var gz := floori(cur_pos.z / TerrainStreamHost.VOXEL_SCALE)
 		walk_samples.append([step_i, gx, gz, host.ground_height_voxel(gx, gz), host.biome_at_voxel(gx, gz)])
 
-	var settled_end := host.step_until_settled(2500, WALK_BUDGET_USEC, 1)
+	var settled_end := host.step_until_settled(12000, WALK_BUDGET_USEC, 1)
 	_check(settled_end, "walk.settled_at_end")
 	_check(host.collision_ready_world(cur_pos, 1), "walk.end.collision_ready")
 
@@ -357,7 +360,7 @@ func _test_walk_path_and_multi_observer() -> void:
 	_check(host.get_observer_positions().size() == 2, "multi.update_observers_len_2")
 	_check(host.get_actor_ids() == PackedInt32Array([0, 1]), "multi.actor_ids_0_1")
 
-	var settled_two := host.step_until_settled(3000, WALK_BUDGET_USEC, 1, true)
+	var settled_two := host.step_until_settled(12000, WALK_BUDGET_USEC, 1, true)
 	_check(settled_two, "multi.settled_two_players")
 
 	var st_two := host.get_state()
@@ -394,7 +397,7 @@ func _test_walk_path_and_multi_observer() -> void:
 
 	host.remove_observer(1)
 	host.remove_actor(1)
-	var settled_evict := host.step_until_settled(2500, WALK_BUDGET_USEC, 1, true)
+	var settled_evict := host.step_until_settled(12000, WALK_BUDGET_USEC, 1, true)
 	_check(settled_evict, "multi.settled_after_slot1_departure")
 	var st_after := host.get_state()
 	var after_fullres := int(st_after.get("fullres_columns_shown", 0))
@@ -459,7 +462,7 @@ func _test_teardown_and_auto_exit_tree(orphans_baseline: int) -> void:
 	var p := Vector3(4.0, host.ground_height_m(4.0, 4.0), 4.0)
 	host.update_observers([p])
 	host.set_actor(0, p)
-	_check(host.step_until_settled(1500, 3000, 1), "lifecycle.first_settled")
+	_check(host.step_until_settled(8000, 3000, 1), "lifecycle.first_settled")
 
 	# Re-setup on the same host (must cleanly tear down first stream before creating second).
 	var ok2 := host.setup({
@@ -471,13 +474,13 @@ func _test_teardown_and_auto_exit_tree(orphans_baseline: int) -> void:
 		"auto_process": false,
 	})
 	_check(ok2, "lifecycle.re_setup_ok")
-	_check(host.loaded_biome_ids().size() == 35, "lifecycle.surface_base_35_biomes")
+	_check(host.loaded_biome_ids().size() == 32, "lifecycle.surface_base_32_biomes")
 	_record("surface_base_map_hash", host.map_hash())
 
 	var p2 := Vector3(12.0, host.ground_height_m(12.0, 12.0), 12.0)
 	host.update_observers([p2])
 	host.set_actor(0, p2)
-	_check(host.step_until_settled(1500, 3000, 1), "lifecycle.second_settled")
+	_check(host.step_until_settled(8000, 3000, 1), "lifecycle.second_settled")
 
 	# Removing from tree triggers _exit_tree() -> teardown() automatically with 0 leaks.
 	root.remove_child(host)

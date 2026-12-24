@@ -10,6 +10,7 @@ extends SceneTree
 ##   TF2  the Realm Ledger, every page: no cut words
 ##   TF3  planted fault: a label forced to a fixed width with clip_text, one ellipsised, one breaking mid-word and
 ##        one running past a clipping panel are each caught
+##   TF4  New Journey's rules, every one, with the lands open: their words have grown with the text size, none is cut
 ##   godot --headless --path game --script res://tests/ui/test_text_fit_largest.gd   (exit = failures)
 
 const MainMenuT := preload("res://scenes/menu/main_menu.gd")
@@ -87,6 +88,34 @@ func _fit(p_tag: String, page: Control) -> void:
 	_ok(found.is_empty(), "TF %s: no cut words at text %.2fx on %s (%s)" % [tag, TEXT_MAX, str(CANVAS), Fit.summary(found, page, 4) if not found.is_empty() else "all fit"])
 
 
+## TF4: every rule of the page, with the country's rules on it and both choices of lands open: the rules' own words grow
+## with the player's text size (they stood at 14 while the headings grew), and none is cut.
+func _every_rule(menu: Control) -> void:
+	var cfg: M6SchemaConfig = menu.get("schema_config")
+	cfg.region_view = 1
+	menu.call("set_advanced_world_rules_open", true)
+	await _frames(4)
+	var adv := menu.get("_advanced_view") as Control
+	var tier := adv.find_child("TierFilter", true, false) as OptionButton
+	tier.select(2)
+	tier.item_selected.emit(2)
+	var grown := 0
+	var small := 0
+	for key: String in ["biomes_enabled", "biomes_weights"]:
+		var row := adv.find_child("KnobRow_" + key, true, false) as Control
+		(row.find_child("ChooseLands", true, false) as Button).button_pressed = true
+	await _frames(6)
+	for l: Node in adv.find_child("KnobList", true, false).find_children("*", "Label", true, false):
+		if (l as Label).get_theme_font_size(&"font_size") >= int(14 * TEXT_MAX):
+			grown += 1
+		else:
+			small += 1
+	_ok(grown > 400 and small == 0, "TF4 %.2f: the rules' words follow the text size (%d grown, %d left small)" % [TEXT_MAX, grown, small])
+	await _fit("New Journey / Advanced, every rule, the lands open", adv)
+	cfg.region_view = -1
+	await _pad(JOY_BUTTON_B)
+
+
 func _run() -> void:
 	print("=== test_text_fit_largest ===")
 	var binder := InputBinder.new(true)
@@ -150,6 +179,7 @@ func _pages() -> void:
 	if adv != null:
 		await _fit("New Journey / Advanced", adv)
 		await _pad(JOY_BUTTON_B)
+		await _every_rule(menu)
 	menu.set_wizard_step(menu.STEP_ORIGIN)
 	await _frames(4)
 	await _fit("New Journey / Where you begin", ng)

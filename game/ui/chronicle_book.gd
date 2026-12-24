@@ -7,6 +7,7 @@ extends Control
 ## - Per-slot bookmarking via `PlayerQuestLog` keyed by `player_slot: int` / `PlayerSlots` (zero player singletons!).
 ## - Parchment-styled Godot UI Control + deterministic plain-text export for headless verification.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _PlayerQuestLog = preload("res://quests/player_quest_log.gd")
 const _ChronicleFormat = preload("res://core/chronicle_format.gd")
 const _PlayerSlots = preload("res://core/commands/player_slots.gd")
@@ -18,25 +19,25 @@ const _ScreenWords = preload("res://ui/kit/screen_words.gd")
 
 const CHAPTER_KEYS: Array[String] = ["annals", "ledger", "deeds_rumors", "notables", "rules"]
 const CHAPTER_TITLES: Array[String] = [
-	"I. Valley Annals",
-	"II. Local Ledger",
-	"III. Deeds & Rumors",
-	"IV. Notable Fates",
-	"V. The Rules You Began With",
+	"book.i_valley_annals",
+	"book.ii_local_ledger",
+	"book.iii_deeds_rumors",
+	"book.iv_notable_fates",
+	"book.v_the_rules_you_began_with",
 ]
 
-const TRAIT_POS: Array[String] = ["Bold", "Kind", "Honest", "Greedy", "Pious", "Ambitious", "Loyal", "Hot"]
-const TRAIT_NEG: Array[String] = ["Timid", "Cruel", "Deceitful", "Generous", "Profane", "Content", "Fickle", "Calm"]
+const TRAIT_POS: Array[String] = ["book.bold", "book.kind", "book.honest", "book.greedy", "book.pious", "book.ambitious", "book.loyal", "book.hot"]
+const TRAIT_NEG: Array[String] = ["book.timid", "book.cruel", "book.deceitful", "book.generous", "book.profane", "book.content", "book.fickle", "book.calm"]
 
 const GOOD_LABELS := {
-	"grain": "Grain",
-	"meat_fish": "Meat & Fish",
-	"timber": "Timber",
-	"stone": "Stone",
-	"iron": "Iron",
-	"tools_weapons": "Tools & Arms",
-	"cloth": "Cloth",
-	"luxury": "Luxury",
+	"grain": "book.grain",
+	"meat_fish": "book.meat_fish",
+	"timber": "book.timber",
+	"stone": "book.stone",
+	"iron": "book.iron",
+	"tools_weapons": "book.tools_arms",
+	"cloth": "book.cloth",
+	"luxury": "book.luxury",
 }
 
 const ITEMS_PER_PAGE := {
@@ -82,21 +83,21 @@ static func build_book_data(chronicle: Object, settlement_id: int, player_slot: 
 	for s in setls:
 		if s is Dictionary:
 			var sid := int(s["id"])
-			setl_names[sid] = _ChronicleFormat.tell_twin(String(s.get("name", "Settlement")))
+			setl_names[sid] = _ChronicleFormat.tell_twin(String(s.get("name", ScreenWords.w("book.settlement"))))
 			if sid == settlement_id:
 				focus_setl = s
 	if focus_setl.is_empty() and not setls.is_empty():
 		focus_setl = setls[0]
 		settlement_id = int(focus_setl["id"])
 
-	var setl_name := String(focus_setl.get("name", "Valley"))
+	var setl_name := String(focus_setl.get("name", ScreenWords.w("book.valley")))
 	var realms: Array = chronicle.get_realms()
 	var owner_id := int(focus_setl.get("owner", 0))
-	var realm_name := "Independent"
+	var realm_name := ScreenWords.w("book.independent")
 	var ruler_name := ""
 	for r in realms:
 		if r is Dictionary and int(r.get("id", 0)) == owner_id:
-			realm_name = _ChronicleFormat.capitalize_first(String(r.get("name", "Realm")))
+			realm_name = _ChronicleFormat.capitalize_first(String(r.get("name", ScreenWords.w("book.realm"))))
 			ruler_name = String(r.get("leader_name", ""))
 			break
 	# P5/P3: the realm's treasury, tax rate, host and decree in force (Chronicle get_realm_policy).
@@ -191,7 +192,7 @@ static func build_book_data(chronicle: Object, settlement_id: int, player_slot: 
 			goods_rows.append({
 				"index": int(g.get("index", 0)),
 				"theme_id": tid,
-				"label": String(GOOD_LABELS.get(tid, tid.capitalize())),
+				"label": ScreenWords.w(GOOD_LABELS.get(tid, tid.capitalize())),
 				"core_token": String(g.get("core_token", "")),
 				"base": float(g.get("base", 1.0)),
 				"price": float(g.get("price", 1.0)),
@@ -214,9 +215,9 @@ static func build_book_data(chronicle: Object, settlement_id: int, player_slot: 
 		var row := {
 			"id": int(c.get("id", 0)),
 			"origin": int(c.get("origin", 0)),
-			"origin_name": String(setl_names.get(int(c.get("origin", 0)), "Road")),
+			"origin_name": String(setl_names.get(int(c.get("origin", 0)), ScreenWords.w("book.road"))),
 			"destination": int(c.get("destination", 0)),
-			"dest_name": String(setl_names.get(int(c.get("destination", 0)), "Home")),
+			"dest_name": String(setl_names.get(int(c.get("destination", 0)), ScreenWords.w("book.home"))),
 			"status": String(c.get("status", "idle")),
 			"progress": int(c.get("progress", 0)),
 			"troops": int(c.get("troops", 0)),
@@ -258,7 +259,7 @@ static func build_book_data(chronicle: Object, settlement_id: int, player_slot: 
 				"kind": String(s.get("kind_token", "")),
 				"state": s_state,
 				"place": int(s.get("place", 0)),
-				"place_name": String(setl_names.get(int(s.get("place", 0)), "Valley")),
+				"place_name": String(setl_names.get(int(s.get("place", 0)), ScreenWords.w("book.valley"))),
 				"days_remaining": s_days,
 				"clock_stage": String(s.get("clock_stage_token", "")),
 				"ladder": String(s.get("ladder_token", "standard")),
@@ -325,11 +326,11 @@ static func build_book_data(chronicle: Object, settlement_id: int, player_slot: 
 			var traits_arr: PackedInt32Array = n.get("traits", PackedInt32Array())
 			notables.append({
 				"id": int(n.get("id", 0)),
-				"name": String(n.get("name", "Notable")),
+				"name": String(n.get("name", ScreenWords.w("book.notable"))),
 				"role": String(n.get("role", "commoner")),
 				"age": int(n.get("age", 25)),
 				"residence": res,
-				"residence_name": String(setl_names.get(res, "Valley")),
+				"residence_name": String(setl_names.get(res, ScreenWords.w("book.valley"))),
 				"is_local": res == settlement_id,
 				"promoted": bool(n.get("promoted", false)),
 				"trait_summary": _format_top_traits(traits_arr),
@@ -482,25 +483,24 @@ func _save_bookmark(slot: int) -> void:
 
 ## The realm line: treasury, tax rate, host, walls of the capital and the decree in force (P5 directives).
 static func realm_line(pol: Dictionary) -> String:
-	var dec := "no decree"
+	var dec := ScreenWords.w("book.no_decree")
 	if pol.get("directive") is Dictionary:
 		var d: Dictionary = pol["directive"]
-		dec = "decree: %s by %s, %d days left" % [String(d.get("kind_token", "")).replace("_", " "), String(d.get("issuer_name", "")), int(d.get("days_left", 0))]
-	return "Treasury %d | Tax %.1f%% | Host %d | Wars %d | Capital walls %d | %s" % [int(float(pol.get("treasury", 0.0))),
-		float(pol.get("tax_rate", 0.0)) * 100.0, int(pol.get("army_troops", 0)), int(pol.get("wars", 0)), int(pol.get("capital_walls", 0)), dec]
+		dec = ScreenWords.w("book.decree_by_days_left", {"kind_token": String(d.get("kind_token", "")).replace("_", " "), "issuer_name": String(d.get("issuer_name", "")), "days_left": int(d.get("days_left", 0))})
+	return ScreenWords.w("book.treasury_tax_host_wars_capital", {"treasury": int(float(pol.get("treasury", 0.0))), "tax_rate": "%.1f" % [float(pol.get("tax_rate", 0.0)) * 100.0], "army_troops": int(pol.get("army_troops", 0)), "wars": int(pol.get("wars", 0)), "capital_walls": int(pol.get("capital_walls", 0)), "dec": dec})
 
 
 ## The same line as a clerk would put it to a reader.
 static func realm_words(pol: Dictionary) -> String:
-	var out := PackedStringArray(["The treasury holds %s" % _ChronicleFormat.format_int_commas(int(float(pol.get("treasury", 0.0)))),
-		"taxes at %.0f in the hundred" % (float(pol.get("tax_rate", 0.0)) * 100.0)])
+	var out := PackedStringArray([ScreenWords.w("book.the_treasury_holds", {"treasury": _ChronicleFormat.format_int_commas(int(float(pol.get("treasury", 0.0))))}),
+		ScreenWords.w("book.taxes_at_in_the_hundred", {"tax_rate": "%.0f" % [(float(pol.get("tax_rate", 0.0)) * 100.0)]})])
 	var host := int(pol.get("army_troops", 0))
 	var wars := int(pol.get("wars", 0))
-	out.append("no host in the field" if host <= 0 else "%s under arms" % _ChronicleFormat.format_int_commas(host))
-	out.append("at peace" if wars <= 0 else ("at war" if wars == 1 else "at war on %d fronts" % wars))
+	out.append(ScreenWords.w("book.no_host_in_the_field") if host <= 0 else ScreenWords.w("book.under_arms", {"chronicleformat": _ChronicleFormat.format_int_commas(host)}))
+	out.append(ScreenWords.w("book.at_peace") if wars <= 0 else (ScreenWords.w("book.at_war") if wars == 1 else ScreenWords.w("book.at_war_on_fronts", {"wars": wars})))
 	if pol.get("directive") is Dictionary:
 		var d: Dictionary = pol["directive"]
-		out.append("%s has decreed: %s" % [String(d.get("issuer_name", "The ruler")), String(d.get("kind_token", "")).replace("_", " ")])
+		out.append(ScreenWords.w("book.has_decreed", {"issuer_name": String(d.get("issuer_name", ScreenWords.w("book.the_ruler"))), "kind_token": String(d.get("kind_token", "")).replace("_", " ")}))
 	return " · ".join(out)
 
 
@@ -513,26 +513,15 @@ static func export_plain_text_from_data(data: Dictionary) -> String:
 	if data.is_empty():
 		return ""
 	var lines: Array[String] = []
-	lines.append("=== CHRONICLE OF %s (%s) — %s ===" % [
-		String(data["settlement_name"]).to_upper(),
-		String(data["realm_name"]),
-		String(data["date"]),
-	])
-	lines.append("Pop %d | FoodSec %.2f | Prosperity %.2f | Unrest %.2f | Ruined %d | Famine=%s" % [
-		int(data["population"]),
-		float(data["food_security"]),
-		float(data["prosperity"]),
-		float(data["unrest"]),
-		int(data["ruined"]),
-		str(data["famine"]),
-	])
+	lines.append(ScreenWords.w("book.chronicle_of", {"settlement_name": String(data["settlement_name"]).to_upper(), "realm_name": String(data["realm_name"]), "date": String(data["date"])}))
+	lines.append(ScreenWords.w("book.pop_foodsec_prosperity_unrest", {"population": int(data["population"]), "food_security": "%.2f" % [float(data["food_security"])], "prosperity": "%.2f" % [float(data["prosperity"])], "unrest": "%.2f" % [float(data["unrest"])], "ruined": int(data["ruined"]), "famine": str(data["famine"])}))
 
 	if not (data.get("realm_policy", {}) as Dictionary).is_empty():
-		lines.append("Realm: %s" % realm_line(data["realm_policy"]))
+		lines.append(ScreenWords.w("book.realm_2", {"realm_policy": realm_line(data["realm_policy"])}))
 	var chapters: Dictionary = data.get("chapters", {})
-	lines.append("-- I. VALLEY ANNALS --")
+	lines.append(ScreenWords.w("book.i_valley_annals_2"))
 	for e in chapters.get("annals", []):
-		var tag := "[WORLDLINE] " if bool(e["worldline"]) else ""
+		var tag := ScreenWords.w("book.worldline") if bool(e["worldline"]) else ""
 		var body := String(e.get("body", e.get("text", "")))
 		var tlbl := String(e.get("tag_label", ""))
 		var tpref := "[%s] " % tlbl if (not tlbl.is_empty() and String(e.get("tag", "")) != "SITUATION") else ""
@@ -541,29 +530,21 @@ static func export_plain_text_from_data(data: Dictionary) -> String:
 		for wi in range(1, mini(3, why_arr.size())):
 			lines.append("    <- %s" % String(why_arr[wi]))
 
-	lines.append("-- II. LOCAL LEDGER (8 GOODS) --")
+	lines.append(ScreenWords.w("book.ii_local_ledger_8_goods"))
 	var ledger: Dictionary = chapters.get("ledger", {})
 	for g in ledger.get("goods", []):
-		lines.append("  %-14s price=%.2f (base=%.2f, ratio=%.2fx, %s) stock=%.1f demand=%.1f" % [
-			String(g["theme_id"]),
-			float(g["price"]),
-			float(g["base"]),
-			float(g["index_ratio"]),
-			String(g["band"]),
-			float(g["stock"]),
-			float(g["demand"]),
-		])
+		lines.append(ScreenWords.w("book.price_base_ratio_x_stock_demand", {"theme_id": "%-14s" % [String(g["theme_id"])], "price": "%.2f" % [float(g["price"])], "base": "%.2f" % [float(g["base"])], "index_ratio": "%.2f" % [float(g["index_ratio"])], "band": String(g["band"]), "stock": "%.1f" % [float(g["stock"])], "demand": "%.1f" % [float(g["demand"])]}))
 
-	lines.append("-- III. DEEDS & RUMORS --")
+	lines.append(ScreenWords.w("book.iii_deeds_rumors_2"))
 	for dr in chapters.get("deeds_rumors", []):
 		if String(dr.get("entry_kind", "")) == "rumor":
-			lines.append("  [RUMOR %s] %s" % [String(dr["place_name"]), String(dr.get("text", ""))])
+			lines.append(ScreenWords.w("book.rumor", {"place_name": String(dr["place_name"]), "text": String(dr.get("text", ""))}))
 		else:
-			var wl_tag := "[WORLDLINE] " if bool(dr["player_linked"]) else ""
+			var wl_tag := ScreenWords.w("book.worldline") if bool(dr["player_linked"]) else ""
 			var why_arr: Array = dr.get("why", [])
 			var cause := String(why_arr[0]) if not why_arr.is_empty() else ""
 			var st_s := String(dr["state"])
-			var clk_suffix := " (%dd left)" % int(dr["days_remaining"]) if st_s == "open" else ""
+			var clk_suffix := ScreenWords.w("book.d_left", {"days_remaining": int(dr["days_remaining"])}) if st_s == "open" else ""
 			lines.append("  %s[%s/%s] %s in %s%s — %s" % [
 				wl_tag,
 				st_s.to_upper(),
@@ -574,15 +555,9 @@ static func export_plain_text_from_data(data: Dictionary) -> String:
 				cause,
 			])
 
-	lines.append("-- IV. NOTABLE FATES --")
+	lines.append(ScreenWords.w("book.iv_notable_fates_2"))
 	for n in chapters.get("notables", []):
-		lines.append("  %s (%s, age %d, %s) — %s" % [
-			String(n["name"]),
-			String(n["role"]),
-			int(n["age"]),
-			String(n["residence_name"]),
-			String(n["trait_summary"]),
-		])
+		lines.append(ScreenWords.w("book.age", {"name": String(n["name"]), "role": String(n["role"]), "age": int(n["age"]), "residence_name": String(n["residence_name"]), "trait_summary": String(n["trait_summary"])}))
 	return "\n".join(lines)
 
 
@@ -671,7 +646,7 @@ func _ensure_ui() -> void:
 	_tab_buttons.clear()
 	for ci in CHAPTER_TITLES.size():
 		var btn := Button.new()
-		btn.text = CHAPTER_TITLES[ci]
+		btn.text = ScreenWords.w(CHAPTER_TITLES[ci])
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.pressed.connect(set_chapter.bind(ci))
 		tab_row.add_child(btn)
@@ -707,7 +682,7 @@ func _ensure_ui() -> void:
 	vbox.add_child(foot)
 
 	_prev_btn = Button.new()
-	_prev_btn.text = "‹  Turn back"
+	_prev_btn.text = ScreenWords.w("book.turn_back")
 	_prev_btn.pressed.connect(prev_page)
 	foot.add_child(_prev_btn)
 
@@ -718,7 +693,7 @@ func _ensure_ui() -> void:
 	foot.add_child(_page_label)
 
 	_next_btn = Button.new()
-	_next_btn.text = "Turn the leaf  ›"
+	_next_btn.text = ScreenWords.w("book.turn_the_leaf")
 	_next_btn.pressed.connect(next_page)
 	foot.add_child(_next_btn)
 
@@ -726,20 +701,20 @@ func _ensure_ui() -> void:
 func _render_ui() -> void:
 	if not _ui_built or book_data.is_empty():
 		return
-	var sname := String(book_data.get("settlement_name", "Valley"))
+	var sname := String(book_data.get("settlement_name", ScreenWords.w("book.valley")))
 	var rname := String(book_data.get("realm_name", ""))
-	_title_label.text = "The Chronicle of %s" % sname
+	_title_label.text = ScreenWords.w("book.the_chronicle_of", {"sname": sname})
 	var state := PackedStringArray([rname, _Words.date_words(String(book_data.get("date", ""))),
-		"%s souls" % _ChronicleFormat.format_int_commas(int(book_data.get("population", 0)))])
+		ScreenWords.w("book.souls", {"population": _ChronicleFormat.format_int_commas(int(book_data.get("population", 0)))})])
 	if bool(book_data.get("famine", false)):
-		state.append("famine in the streets")
+		state.append(ScreenWords.w("book.famine_in_the_streets"))
 	elif float(book_data.get("food_security", 1.0)) < 0.35:
-		state.append("the granary is low")
+		state.append(ScreenWords.w("book.the_granary_is_low"))
 	var unrest := float(book_data.get("unrest", 0.0))
 	if unrest >= 0.6:
-		state.append("the people are close to rising")
+		state.append(ScreenWords.w("book.the_people_are_close_to_rising"))
 	elif unrest >= 0.3:
-		state.append("there is grumbling in the market")
+		state.append(ScreenWords.w("book.there_is_grumbling_in_the"))
 	_subtitle_label.text = " · ".join(state)
 	if not (book_data.get("realm_policy", {}) as Dictionary).is_empty():
 		_subtitle_label.text += "\n" + realm_words(book_data["realm_policy"])
@@ -771,7 +746,7 @@ func _render_ui() -> void:
 			_render_rules(chapters.get("rules", []))
 
 	var total_pages := get_page_count()
-	_page_label.text = "Leaf %d of %d" % [current_page + 1, total_pages]
+	_page_label.text = ScreenWords.w("book.leaf_of", {"current_page": current_page + 1, "total_pages": int(total_pages)})
 	_prev_btn.disabled = (current_page <= 0)
 	_next_btn.disabled = (current_page >= total_pages - 1)
 
@@ -816,7 +791,7 @@ func _render_annals(items: Array) -> void:
 	var per := int(ITEMS_PER_PAGE["annals"])
 	var start := current_page * per
 	if items.is_empty():
-		_quiet("The chronicler has written nothing of this place yet.")
+		_quiet(ScreenWords.w("book.the_chronicler_has_written"))
 		return
 	var here := String(book_data.get("settlement_name", ""))
 	for i in range(start, mini(items.size(), start + per)):
@@ -828,8 +803,8 @@ func _render_annals(items: Array) -> void:
 		var why: Array = []
 		var why_arr: Array = e.get("why", [])
 		for wi in range(1, mini(3, why_arr.size())):
-			why.append("Because of this: %s" % _Words.dated(_ChronicleFormat.format_why_prose(String(why_arr[wi]))))
-		_entry(head, String(e.get("prose", e.get("body", ""))), why, "Your doing" if bool(e.get("worldline", false)) else String(e.get("kept", "")))
+			why.append(ScreenWords.w("book.because_of_this", {"words": _Words.dated(_ChronicleFormat.format_why_prose(String(why_arr[wi])))}))
+		_entry(head, String(e.get("prose", e.get("body", ""))), why, ScreenWords.w("book.your_doing") if bool(e.get("worldline", false)) else String(e.get("kept", "")))
 
 
 func _render_ledger(ledger: Dictionary) -> void:
@@ -839,7 +814,7 @@ func _render_ledger(ledger: Dictionary) -> void:
 	grid.add_theme_constant_override(&"h_separation", 44 if size.x / text_scale > 640.0 else 12)
 	grid.add_theme_constant_override(&"v_separation", 4)
 	_body_box.add_child(grid)
-	for h: String in ["Goods", "Price today", "Against the usual", "In the stores"]:
+	for h: String in [ScreenWords.w("book.goods"), ScreenWords.w("book.price_today"), ScreenWords.w("book.against_the_usual"), ScreenWords.w("book.in_the_stores")]:
 		var hl := Label.new()
 		hl.theme_type_variation = &"SectionLabel"
 		hl.text = h
@@ -847,7 +822,7 @@ func _render_ledger(ledger: Dictionary) -> void:
 	for g: Dictionary in ledger.get("goods", []):
 		var band := String(g.get("band", "fair"))
 		for cell: String in [String(g.get("label", g.get("theme_id", ""))), _ScreenWords.w("screen.annals.price", {"n": VoiceWords.money(maxi(1, roundi(float(g.get("price", 1.0)))))}),
-				{"scarce": "Scarce, very dear", "dear": "Dear", "fair": "Fair", "cheap": "Cheap", "glut": "A glut, very cheap"}.get(band, band.capitalize()),
+				{"scarce": ScreenWords.w("book.scarce_very_dear"), "dear": ScreenWords.w("book.dear"), "fair": ScreenWords.w("book.fair"), "cheap": ScreenWords.w("book.cheap"), "glut": ScreenWords.w("book.a_glut_very_cheap")}.get(band, band.capitalize()),
 				_ChronicleFormat.format_int_commas(int(round(float(g.get("stock", 0.0)))))]:
 			var l := Label.new()
 			l.text = cell
@@ -866,25 +841,24 @@ func _render_ledger(ledger: Dictionary) -> void:
 	for ci in mini(4, caravans.size()):
 		var c: Dictionary = caravans[ci]
 		var eta := String(c.get("eta", ""))
-		_entry("", "From %s to %s, with %s%s." % [String(c["origin_name"]), String(c["dest_name"]),
-			"%d guards" % int(c["troops"]) if int(c["troops"]) > 0 else "no guard", (", " + eta) if eta != "" else ""])
+		_entry("", ScreenWords.w("book.from_to_with", {"origin_name": String(c["origin_name"]), "dest_name": String(c["dest_name"]), "troops": ScreenWords.w("book.guards", {"troops": int(c["troops"])}) if int(c["troops"]) > 0 else ScreenWords.w("book.no_guard"), "eta": (", " + eta) if eta != "" else ""}))
 
 
 func _render_deeds_rumors(items: Array) -> void:
 	var per := int(ITEMS_PER_PAGE["deeds_rumors"])
 	var start := current_page * per
 	if items.is_empty():
-		_quiet("Quiet times: no deeds, no troubles, not even a rumour.")
+		_quiet(ScreenWords.w("book.quiet_times_no_deeds_no"))
 		return
 	for i in range(start, mini(items.size(), start + per)):
 		var dr: Dictionary = items[i]
 		var st := String(dr.get("state", ""))
 		var place := String(dr.get("place_name", ""))
-		var mark := "Your doing" if bool(dr.get("player_linked", false)) else ""
+		var mark := ScreenWords.w("book.your_doing") if bool(dr.get("player_linked", false)) else ""
 		if String(dr.get("entry_kind", "")) == "rumor":
-			_entry("Heard in %s" % place, "“%s”" % String(dr.get("text", "")), [], mark)
+			_entry(ScreenWords.w("book.heard_in", {"place": place}), "“%s”" % String(dr.get("text", "")), [], mark)
 			continue
-		var state_words: String = {"open": "still going on", "resolved": "put right", "moot": "came to nothing", "failed": "ended badly"}.get(st, st)
+		var state_words: String = {"open": ScreenWords.w("book.still_going_on"), "resolved": ScreenWords.w("book.put_right"), "moot": ScreenWords.w("book.came_to_nothing"), "failed": ScreenWords.w("book.ended_badly")}.get(st, st)
 		var why_arr: Array = dr.get("why", [])
 		var kind := String(dr.get("kind", "")).replace("_", " ").capitalize()
 		_entry("%s in %s, %s" % [kind, place, state_words], _Words.dated(String(why_arr[0])) if not why_arr.is_empty() else "%s in %s." % [kind, place],
@@ -897,8 +871,8 @@ func _render_notables(items: Array) -> void:
 	for i in range(start, mini(items.size(), start + per)):
 		var n: Dictionary = items[i]
 		var nature := RegEx.create_from_string("\\s*\\([+-]?\\d+\\)").sub(String(n["trait_summary"]), "", true).to_lower()
-		_entry("", "%s, %s of %s, aged %d." % [String(n["name"]), String(n["role"]).replace("_", " "), String(n["residence_name"]), int(n["age"])],
-			["Known as %s." % nature] if nature != "" else [])
+		_entry("", ScreenWords.w("book.of_aged", {"name": String(n["name"]), "role": String(n["role"]).replace("_", " "), "residence_name": String(n["residence_name"]), "age": int(n["age"])}),
+			[ScreenWords.w("book.known_as", {"nature": nature})] if nature != "" else [])
 
 
 func _render_rules(items: Array) -> void:
@@ -964,13 +938,13 @@ static func _format_top_traits(traits: PackedInt32Array) -> String:
 		var v := int(traits[i])
 		pairs.append({
 			"abs": absi(v),
-			"label": "%s (%+d)" % [TRAIT_POS[i] if v >= 0 else TRAIT_NEG[i], v],
+			"label": "%s (%+d)" % [ScreenWords.w(TRAIT_POS[i] if v >= 0 else TRAIT_NEG[i]), v],
 		})
 	pairs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["abs"]) > int(b["abs"]))
 	var out: Array[String] = []
 	for i in mini(3, pairs.size()):
 		out.append(String(pairs[i]["label"]))
-	return ", ".join(out) if not out.is_empty() else "Balanced"
+	return ", ".join(out) if not out.is_empty() else ScreenWords.w("book.balanced")
 
 
 static func _parchment_card(bg: Color, bdr: Color) -> PanelContainer:

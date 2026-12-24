@@ -692,6 +692,8 @@ static func chronicle_value(kdef: Dictionary, val: Variant) -> Variant:
 	var t := String(kdef.get("type", ""))
 	var dom: Variant = kdef.get("domain", "")   # a list of keys on other weights knobs: never String(Array)
 	var by_reg := t == "weights" and dom is String and String(dom) == "biome_registry"
+	if String(kdef.get("key", "")).begins_with("culture."):
+		return _core_peoples(kdef, val)
 	if t != "biome_set" and not by_reg:
 		return val
 	var core := {}
@@ -707,6 +709,20 @@ static func chronicle_value(kdef: Dictionary, val: Variant) -> Variant:
 		var w := {}
 		for k: Variant in (val as Dictionary).keys():
 			if core.has(String(k)):
+				w[k] = (val as Dictionary)[k]
+		return w
+	return val
+
+
+## The same for culture.enabled and culture.weights: only the ids the core's option list has; a list left empty is its default.
+static func _core_peoples(kdef: Dictionary, val: Variant) -> Variant:
+	if val is Array:
+		var keep: Array = (val as Array).filter(func(x: Variant) -> bool: return (kdef.get("options", []) as Array).has(String(x)))
+		return keep if not keep.is_empty() else kdef.get("default", [])
+	if val is Dictionary and kdef.get("domain") is Array:
+		var w := {}
+		for k: Variant in val as Dictionary:
+			if (kdef["domain"] as Array).has(String(k)):
 				w[k] = (val as Dictionary)[k]
 		return w
 	return val

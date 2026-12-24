@@ -49,6 +49,11 @@ func _on(ids: Array) -> void:
 	DataPacks.reset()
 
 
+## The mod's own errands among those on offer (the game has some of its own beside them).
+func _theirs() -> Array:
+	return ValleyErrands.new().rows().map(func(r: Dictionary) -> String: return String(r.id)).filter(func(id: String) -> bool: return id in ["wood", "horn", "light"])
+
+
 func _reasons() -> Array:
 	return (DataPacks.report()["events"] as Array).filter(func(e: Dictionary) -> bool: return String(e.severity) == "error").map(func(e: Dictionary) -> String: return "%s: %s" % [e.id, e.reason])
 
@@ -74,7 +79,7 @@ func _go() -> void:
 	# R1
 	_pack("unicorns", {"quests/errands.json": UNICORN, "monsters/loot.json": LOOT})
 	_on(["unicorns"])
-	var ids := ValleyErrands.new().rows().map(func(r: Dictionary) -> String: return String(r.id))
+	var ids := _theirs()
 	var why := _reasons()
 	u.check(ids == ["wood"], "R1: of three errands the one that names only what is there is on offer", ids)
 	u.check(why.any(func(t: String) -> bool: return t.begins_with("horn: there is no good 'unicorn'") and t.contains("timber")) and why.any(func(t: String) -> bool: return t.contains("no spell 'horn_light'")),
@@ -83,7 +88,7 @@ func _go() -> void:
 	u.check(hoards.has("mane_hoard") and not hoards.has("horn_hoard") and hoards.size() > 5 and why.any(func(t: String) -> bool: return t.contains("no item 'unicorn'")), "R1: so is a hoard with a thing in it that nobody made")
 	Refs.planted_off = true
 	DataPacks.reset()
-	u.check(ValleyErrands.new().rows().size() == 3 and _reasons().is_empty(), "planted: with the rule off the unicorn is asked for")
+	u.check(_theirs().size() == 3 and _reasons().is_empty(), "planted: with the rule off the unicorn is asked for")
 	Refs.planted_off = false
 	_pack("horn_work", {"themes/prehistoric/quests/work.json": {"works": [{"id": "horn", "giver": "bone_lodge", "title": "A Horn", "need": {"good": "unicorn", "count": 1}, "objective": "o",
 		"ends": [{"id": "horn_in", "at": "bone_lodge", "text": "t", "take": {"unicorn": 1}, "line": "l"}]}]}}, {"themes": ["prehistoric"]})

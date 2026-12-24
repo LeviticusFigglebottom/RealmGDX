@@ -6,6 +6,7 @@ extends RefCounted
 ## this draw, will come down, in first and in third person. To hit, he lays the feather on the mark.
 ## It is there only when the wind would carry the shot further than SHOW_M; near things and still days have none.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const EVERY_S := 0.1             # the shot is solved anew this often while drawn
 const SHOW_M := 0.08
 
@@ -50,7 +51,7 @@ func tick(host: LivingValley, dt: float, ready: Dictionary) -> void:
 	host.aim_hud.set_wind_mark(true, mark["land"])
 	if not _told and host.hud != null:
 		_told = true
-		host.hud.show_toast("The wind takes your shots. The feather by the crosshair shows where this one will come down.")
+		host.hud.show_toast(ScreenWords.w("valley.wind_aim.the_wind_takes_your_shots"))
 
 
 func _clear(host: LivingValley) -> void:

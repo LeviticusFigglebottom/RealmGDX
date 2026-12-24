@@ -8,6 +8,7 @@
 ## All player inputs route strictly through `InputBinder` / `InputMap` (`data/input/actions.json`)
 ## with ZERO raw key/mouse tokens, ZERO player singletons, ZERO raw RNG, and ZERO var_to_bytes.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const DungeonFallNetT := preload("res://actors/player/fall_net.gd")
 const S := 1.0 / 16.0
 const CHUNK := 64
@@ -33,10 +34,10 @@ const ScenePauseMenuT := preload("res://ui/hud/scene_pause_menu.gd")
 const _DevGate := preload("res://core/dev_gate.gd")
 const DEV_SHORTCUT_ARG := "--dev-shortcuts"
 const HERO_VOICE_PATH := "res://people/creator/hero_voice.gd"
-const PLACE_TITLE := "The Sunken Vault"
-const PLACE_LINE := "Beneath the drowned stair"
-const PAUSE_LINE := "Your journey is kept from the hour you set out. What you find here is kept when you are home."
-const LEAVE_WORDS := "Nothing is saved down here. Leave now and your journey goes on from the hour you set out, without what you found."
+const PLACE_TITLE := "dungeon.hazards_warden.the_sunken_vault"
+const PLACE_LINE := "dungeon.dungeon.beneath_the_drowned_stair"
+const PAUSE_LINE := "dungeon.dungeon.your_journey_is_kept_from_the"
+const LEAVE_WORDS := "dungeon.dungeon.nothing_is_saved_down_here"
 
 ## Lane scenes: the launcher returns to the title on this (it connects any world's `return_to_menu_requested`).
 signal return_to_menu_requested
@@ -207,7 +208,7 @@ func _delver_name() -> String:
 		var cr: Variant = HeroLook.creator_for_slot(local_slot).get("name", "")
 		if cr is String and String(cr).strip_edges() != "":
 			return String(cr).strip_edges()
-	return "Delver Slot %d" % local_slot
+	return ScreenWords.w("dungeon.dungeon.delver_slot", {"local_slot": local_slot})
 
 
 func _player_session() -> bool:
@@ -241,7 +242,7 @@ func _mount_player_hud() -> void:
 	vault_binder.apply_slot_to_input_map(local_slot)
 	PlayerController._ensure_actions()
 	vault_player_hud = PlayerHudT.new()
-	vault_player_hud.setup(&"vault", self, local_slot, {"vitals": true, "place": PLACE_TITLE, "place_sub": PLACE_LINE})
+	vault_player_hud.setup(&"vault", self, local_slot, {"vitals": true, "place": ScreenWords.w(PLACE_TITLE), "place_sub": ScreenWords.w(PLACE_LINE)})
 	add_child(vault_player_hud)
 	for m: Object in [reliquary_bridge, hazards_warden, alcove_sanctuary]:
 		if m != null and is_instance_valid(m) and "host_prompt" in m:
@@ -261,8 +262,8 @@ func _mount_player_hud() -> void:
 			MouseCaptureOwner.gameplay(self, true)
 	host.on_return = func() -> void: return_to_menu_requested.emit()
 	host.on_back_taken = _panel_takes_back
-	host.leave_words = LEAVE_WORDS
-	vault_pause = ScenePauseMenuT.new().setup(host, PLACE_TITLE, PAUSE_LINE, true)
+	host.leave_words = ScreenWords.w(LEAVE_WORDS)
+	vault_pause = ScenePauseMenuT.new().setup(host, ScreenWords.w(PLACE_TITLE), ScreenWords.w(PAUSE_LINE), true)
 	add_child(vault_pause)
 	_vault_host = host
 	set_view(&"entrance")
@@ -340,8 +341,8 @@ func _vault_prompt_words() -> String:
 	var d := _door_in_reach()
 	if d != null:
 		if d.locked and not d.is_open:
-			return "The door is locked"
-		return "Close the door" if d.is_open else "Open the door"
+			return ScreenWords.w("dungeon.dungeon.the_door_is_locked")
+		return ScreenWords.w("dungeon.dungeon.close_the_door") if d.is_open else ScreenWords.w("dungeon.dungeon.open_the_door")
 	return ""
 
 
@@ -463,7 +464,7 @@ func _build_reliquary_bridge() -> void:
 	reliquary_bridge = DungeonReliquaryBridge.new()
 	reliquary_bridge.name = "DungeonReliquaryBridge"
 	add_child(reliquary_bridge)
-	reliquary_bridge.setup(altar_pos, DungeonReliquaryBridge.DEFAULT_SEED, DungeonReliquaryBridge.DEFAULT_VAULT_NAME, null, _audio)
+	reliquary_bridge.setup(altar_pos, DungeonReliquaryBridge.DEFAULT_SEED, ScreenWords.w(DungeonReliquaryBridge.DEFAULT_VAULT_NAME), null, _audio)
 	reliquary_bridge.register_slot(local_slot, 5001 + local_slot, {
 		"actor_name": _delver_name(),
 		"weight_milli_kg": DungeonPuzzleEngine.DEFAULT_ACTOR_WEIGHT_MILLI_KG,
@@ -811,7 +812,7 @@ static func prefetch_generate(cfg: DungeonSceneConfig) -> void:
 	var key := _generator_key_for(cfg) + "|" + cfg.config_fingerprint()   # file reads: here, not on the worker
 	var out: Array = [null]
 	var task := WorkerThreadPool.add_task(func() -> void:
-		out[0] = _generate_builder(cfg, true, key), false, "dungeon prefetch generate")
+		out[0] = _generate_builder(cfg, true, key), false, ScreenWords.w("dungeon.dungeon.dungeon_prefetch_generate"))
 	_gen_pre = {"key": key, "task": task, "out": out}
 
 
@@ -1091,7 +1092,7 @@ func start_visual_tiles() -> void:
 	var grp := WorkerThreadPool.add_group_task(func(i: int) -> void:
 		meshes[i] = vol.build_mesh_merged(tiles[i].position, tiles[i].end, sc, off) if merged \
 			else vol.build_mesh(tiles[i].position, tiles[i].end, sc, off),
-		tiles.size(), -1, true, "dungeon visual tiles")
+		tiles.size(), -1, true, ScreenWords.w("dungeon.dungeon.dungeon_visual_tiles"))
 	# The collision chunks' greedy face soup is also what the solid voxels cast (WS9b, world/shadow_proxy.gd), so
 	# it is built even without collision.
 	var cols := _xz_tiles(vol.get_size(), cfg.chunk_size)
@@ -1099,7 +1100,7 @@ func start_visual_tiles() -> void:
 	faces.resize(cols.size())
 	var cgrp := WorkerThreadPool.add_group_task(func(i: int) -> void:
 		faces[i] = vol.build_collision(cols[i].position, cols[i].end, sc, off),
-		cols.size(), -1, true, "dungeon collision")
+		cols.size(), -1, true, ScreenWords.w("dungeon.dungeon.dungeon_collision"))
 	_tiles_pre = {"grp": grp, "meshes": meshes, "cgrp": cgrp, "faces": faces, "cols": cols}
 
 
@@ -1298,23 +1299,23 @@ func dungeon_out_of_world(pos: Vector3) -> String:
 	if sz == Vector3i.ZERO:
 		return ""
 	if pos.y < dungeon_kill_y():
-		return "below dungeon kill plane (y %.2f < %.2f)" % [pos.y, dungeon_kill_y()]
+		return ScreenWords.w("dungeon.dungeon.below_dungeon_kill_plane_y", {"y": "%.2f" % [pos.y], "dungeon_kill_y": "%.2f" % [dungeon_kill_y()]})
 	var v := (pos / cfg.voxel_scale) - cfg.voxel_offset
 	var x := floori(v.x)
 	var z := floori(v.z)
 	var fy := floori(v.y + 0.05)
 	if x < 0 or z < 0 or x >= sz.x or z >= sz.z:
-		return "outside the dungeon bounds"
+		return ScreenWords.w("dungeon.dungeon.outside_the_dungeon_bounds")
 	var inside := 0
 	for y in range(fy + 1, fy + 5):
 		if dungeon_solid_v(Vector3i(x, y, z)):
 			inside += 1
 	if inside >= 4:
-		return "sunk 0.25 m into solid dungeon voxels"
+		return ScreenWords.w("dungeon.dungeon.sunk_0_25_m_into_solid_dungeon")
 	for y in range(mini(fy, sz.y - 1), -1, -1):
 		if dungeon_solid_v(Vector3i(x, y, z)):
 			return ""
-	return "no solid floor beneath body"
+	return ScreenWords.w("dungeon.dungeon.no_solid_floor_beneath_body")
 
 
 func dungeon_has_floor(pos: Vector3) -> bool:

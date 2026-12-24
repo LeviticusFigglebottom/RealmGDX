@@ -91,10 +91,11 @@ static func from_chronicle(opts: Dictionary) -> Dictionary:
 	var sets: Dictionary = opts.get("sets", {}) if opts.get("sets") is Dictionary else {}
 	var preset_p := dir.path_join("presets/%s.json" % opts.get("preset", "old_empire"))
 	var made := false
+	var schema := String(opts.get("schema", dir.path_join("schema.json")))      # packs' peoples: CultureRegistry.told's folder
 	if sets.is_empty():
-		made = bool(ch.create(preset_p, int(opts.get("seed", 1)), dir.path_join("schema.json")))
+		made = bool(ch.create(preset_p, int(opts.get("seed", 1)), schema))
 	else:
-		made = bool(ch.create_with(preset_p, int(opts.get("seed", 1)), dir.path_join("schema.json"), sets))
+		made = bool(ch.create_with(preset_p, int(opts.get("seed", 1)), schema, sets))
 	if not made:
 		push_error("SiteSource: Chronicle.create failed: " + str(ch.get_error()))
 		return {}

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Integrated Headless Test Suite for Step 4a:
 ##   - InputBinder (131 actions, 6 toggleable hold actions, rebinding, conflicts, 2-slot isolation)
-##   - ClientPrefsStore (45 prefs: 39 per_player + 6 host, ranges, enums, persistence, PLYR mirror)
+##   - ClientPrefsStore (46 prefs: 40 per_player + 6 host, ranges, enums, persistence, PLYR mirror)
 ##   - M6SchemaConfig (276 knobs, 25 groups, 6 presets, dynamic knob, GameSession parity, live forecast)
 ##   - M6WatchMode & M6SpawnPicker (3 map modes, 3-preset distinct stories, why() + postcards, 2-slot spawn)
 ##   - MainMenu scene (UiSkin neutral + hearthfolk, Continue/Load .rlmsav, New Game wizard -> start_world,
@@ -483,7 +483,7 @@ func _test_main_menu_scene() -> void:
 	_check(bool(cont_res["ok"]) and loaded_events.size() == 1, "menu_continue_emits_load_world")
 	_check(not bool(menu.trigger_load_save(sav_bad)["ok"]), "menu_corrupt_save_refused")
 
-	# Verify Settings panel (all 45 prefs generated, live update & persistence outside world saves)
+	# Verify Settings panel (all 46 prefs generated, live update & persistence outside world saves)
 	menu.show_screen(MainMenu.SCREEN_SETTINGS)
 	_check(menu.settings_widget_registry.size() == 46, "menu_settings_all_46_widgets", "got %d" % menu.settings_widget_registry.size())
 	menu.select_settings_tab("accessibility")

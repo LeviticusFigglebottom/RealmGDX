@@ -86,15 +86,18 @@ func _run() -> void:
 	for oid: String in expected_stm_ops:
 		if String(ops.get_op_meta(StringName(oid)).get("pack_id", "")) != "steampunk":
 			stm_ops_tagged = false
-	# Expect 4 core + 2 fantasy + 7 prehistoric (6 script + post_ring, declared as data; B5) + 9 steampunk = 22 ops, 0 collisions
+	# Expect 4 core + 2 fantasy + 7 prehistoric (its newest: cave_paint) + 9 steampunk ops in script, and every op the prehistoric theme declares
+	# as data (B5: post_ring, then its camp's); 0 collisions.
+	var scripted := all_op_names.filter(func(o: String) -> bool: return not bool(ops.get_op_meta(StringName(o)).get("data_defined", false))).size()
+	var declared := (DataRoot.load_json("themes/prehistoric/structures/ops.json")["ops"] as Dictionary).size()
 	gate("A1",
 		bool(r_fan["ok"]) and bool(r_fan_ops["ok"]) and bool(r_pre["ok"]) and bool(r_stm["ok"])
 		and ids == ["fantasy", "prehistoric", "steampunk"]
 		and bool(sw_f["ok"]) and bool(sw_p["ok"]) and bool(sw_s["ok"])
 		and reg.get_active_theme_id() == "steampunk"
-		and stm_ops_tagged and all_op_names.size() == 22 and bool(ops.get_op_meta(&"post_ring").get("data_defined", false)),
-		"3 themes coexisting (%s), switching ok, %d ops registered (4 core + 2 fan + 7 pre incl. data op post_ring + 9 stm, 0 collisions)" % [
-			ids, all_op_names.size()])
+		and stm_ops_tagged and scripted == 22 and all_op_names.size() == scripted + declared and bool(ops.get_op_meta(&"post_ring").get("data_defined", false)),
+		"3 themes coexisting (%s), switching ok, %d ops registered (%d in script: 4 core + 2 fan + 7 pre + 9 stm; %d declared as data, 0 collisions)" % [
+			ids, all_op_names.size(), scripted, declared])
 	digest_parts.append(["reg_hashes", fan["registry_hash"], pre["registry_hash"], stm["registry_hash"]])
 
 	var zcf := ThemeRegistry.verify_zero_core_fork(

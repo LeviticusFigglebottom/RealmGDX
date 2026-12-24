@@ -113,12 +113,12 @@ static func wear(rec: Dictionary, metres: float, hard: bool, carry: Dictionary) 
 
 static func validate(d: Variant) -> String:
 	if not (d is Dictionary):
-		return "keep must be a Dictionary"
+		return "keep must be a Dictionary"  # l10n: ok (a save's fault, for the log)
 	for k: String in ["belly", "shoes", "owed", "day", "fed", "told", "nag"]:
 		if not ValleyMountSave._whole((d as Dictionary).get(k)):
-			return "keep.%s must be a whole number" % k
+			return "keep.%s must be a whole number" % k  # l10n: ok (a save's fault, for the log)
 	if int(d["belly"]) < 0 or int(d["belly"]) > FULL or int(d["shoes"]) < 0 or int(d["owed"]) < 0:
-		return "keep is out of bounds"
+		return "keep is out of bounds"  # l10n: ok (a save's fault, for the log)
 	return ""
 
 

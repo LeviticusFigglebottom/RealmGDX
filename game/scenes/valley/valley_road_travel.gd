@@ -30,6 +30,7 @@ extends Node
 ## Per player slot (the host's local slot drives the cards; every state is keyed by slot); no singletons; RealmRng
 ## counter draws only; words from data/travel/road_travel_live.json.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _PlayerWords := preload("res://ui/kit/player_words.gd")
 const NODE_NAME := "ValleyRoadTravel"
 const DATA_PATH := "travel/road_travel_live.json"
@@ -701,7 +702,7 @@ func travel(slot: int, idx: int, mode: String = "road") -> Dictionary:
 	if idx < 0 or idx >= hams.size():
 		return _done({"ok": false, "error": "no such place"})
 	if w.region != null and not w.hamlet_in_country(idx):
-		return _done({"ok": false, "error": word("trip_refused", {"why": "outside the open country"})})
+		return _done({"ok": false, "error": word("trip_refused", {"why": ScreenWords.w("valley.road_travel.outside_the_open_country")})})
 	var h: Dictionary = hams[idx]
 	var sid := int(h["settlement_id"])
 	var plan := s.plan_settlement_travel(slot, sid, "trot", mode)
@@ -987,7 +988,7 @@ func _spawn_bandits(slot: int, at: Vector3, out_dir: Vector3, n: int) -> Array:
 			p.y = w.ground_y_at(p.x, p.z)
 		var sid := "road_toll_%d_%d" % [slot, k]
 		var spec := {
-			"id": sid, "display_name": "Road robber", "kind": "soldier", "faction": "outlaws", "role": &"guard", "gear_kit": &"outlaw",
+			"id": sid, "display_name": ScreenWords.w("valley.road_travel.road_robber"), "kind": "soldier", "faction": "outlaws", "role": &"guard", "gear_kit": &"outlaw",
 			"archetype": "falchion" if k % 2 == 0 else "great_dane_axe", "material_tier": "iron", "shield_kind": "buckler" if k % 2 == 0 else "",
 			"armor_type": "leather", "armor_dr": 0.10, "impact_material": "flesh",
 			"hp": float(bc.get("hp", 70.0)), "poise": 30.0, "attack_damage": float(bc.get("attack_damage", 13.0)), "attack_poise": 14.0,
@@ -1227,12 +1228,12 @@ func road_act(slot: int, choice: String) -> Dictionary:
 						if charged > 0:
 							bounty = charged
 						else:
-							_fine(slot, "valley_road", bounty, "falling on a caravan")
+							_fine(slot, "valley_road", bounty, ScreenWords.w("valley.caravan_parties.falling_on_a_caravan"))
 						var led: ItemLedger = s.m9_world.item_ledger if s.m9_world != null else null
 						if led != null and led.is_slot_active(slot):
 							out["loot"] = led.submit_command(slot, "add_loot_hoard", {"hoard_id": ValleyCaravanParties.RAID_HOARD,
 								"lair_id": (cid if cid != 0 else int(p["key"])) & 0x7FFFFFFF, "biome": s.active_hamlet_biome(),
-								"found_place": "a caravan on the road to %s" % String(p["to_name"])})
+								"found_place": ScreenWords.w("valley.road_travel.a_caravan_on_the_road_to", {"to_name": String(p["to_name"])})})
 							if s.purse != null:
 								s.purse.reconcile(slot)
 						out["outcome"] = "plundered"
@@ -1240,7 +1241,7 @@ func road_act(slot: int, choice: String) -> Dictionary:
 						out["dest_price_after"] = _price_of(dest_id, _top_cargo(cv))
 						line = word("caravan_plundered", {"bounty": bounty, "dest": dest})
 					else:
-						_fine(slot, "valley_road", bounty, "falling on a caravan")
+						_fine(slot, "valley_road", bounty, ScreenWords.w("valley.caravan_parties.falling_on_a_caravan"))
 						_wound(slot, int(cfg("caravan").get("raid_wound_hp", 12)) * guards)
 						out["outcome"] = "repelled"
 						line = word("caravan_repelled", {"bounty": bounty})
@@ -1322,7 +1323,7 @@ func road_act(slot: int, choice: String) -> Dictionary:
 					var seen := RealmRng.draw_int_range(s.world_seed, int(p["key"]) ^ slot, RealmRng.STREAM_TRV_ENCOUNTER, STREAM_KEY_ROAD, 3, 0, 9999) < int(cfg("wagon").get("seen_chance_bp", 5000))
 					if seen:
 						var fine := int(cfg("wagon").get("seen_fine_cp", 25))
-						_fine(slot, "valley_road", fine, "robbing a broken cart")
+						_fine(slot, "valley_road", fine, ScreenWords.w("valley.road_travel.robbing_a_broken_cart"))
 						line += " " + word("wagon_seen", {"fine": fine})
 						out["fine_cp"] = fine
 					out["seen"] = seen
@@ -1553,7 +1554,7 @@ func bank_act(slot: int, choice: String) -> Dictionary:
 	var s := _session()
 	var bi := branch_info(slot)
 	if not bool(bi.get("has", false)):
-		return _done({"ok": false, "error": "no branch", "text": word("bank_refused", {"why": "no branch"})})
+		return _done({"ok": false, "error": "no branch", "text": word("bank_refused", {"why": ScreenWords.w("valley.road_travel.no_branch")})})
 	var sid := int(bi["sid"])
 	var bc := cfg("bank")
 	var op := &""
@@ -1624,14 +1625,14 @@ func answer_collector(slot: int, choice: String) -> Dictionary:
 		post_debt(slot, d)
 	if bool(r.get("ok", false)):
 		_journal(slot, ValleyDebtCollector.name_of(s, d), String(r.text))
-		host.call(&"request_valley_autosave", AutosaveManager.TRIGGER_DEED_MAJOR, "The collector", false)
+		host.call(&"request_valley_autosave", AutosaveManager.TRIGGER_DEED_MAJOR, ScreenWords.w("valley.road_travel.the_collector"), false)
 	return r
 
 
 ## The debt goes on the slot's name: what is still owed, as a fine the watch asks for.
 func post_debt(slot: int, d: Dictionary) -> bool:
 	(d["call"] as Dictionary)["stage"] = "posted"
-	return _fine(slot, String(cfg("bank").get("default_jurisdiction", "counting_house")), ValleyDebtCollector.owed(d), "loan #%d in default" % int(d.get("loan_id", 0)))
+	return _fine(slot, String(cfg("bank").get("default_jurisdiction", "counting_house")), ValleyDebtCollector.owed(d), ScreenWords.w("valley.road_travel.loan_in_default", {"loan_id": int(d.get("loan_id", 0))}))
 
 
 # ------------------------------------------------------------------ the ferry
@@ -1685,7 +1686,7 @@ func ferry_status(slot: int) -> Dictionary:
 	var fc := cfg("ferry")
 	var ends := _ferry_ends()
 	if ends[0] < 0 or ends[1] < 0:
-		return {"open": false, "why": "no crossing"}
+		return {"open": false, "why": ScreenWords.w("valley.road_travel.no_crossing")}
 	# From the town he stands in: who walked home from the far shore was offered a crossing to where he was (the scene's
 	# own index knows trips only; follow_place keeps the slot's town).
 	var far_sid := int((s.valley_map.hamlets[ends[1]] as Dictionary)["settlement_id"])

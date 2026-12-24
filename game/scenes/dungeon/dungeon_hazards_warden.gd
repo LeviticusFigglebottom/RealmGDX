@@ -80,43 +80,43 @@ const TRAP_ORDER: Array[String] = [
 ## strictly >= 4.1 m away from Reliquary Altar (283, 196) and clear of pillars, doors & test spots).
 const DEFAULT_BRAZIER_SPECS := {
 	"brazier_0": {
-		"label": "West-North Nave Brazier",
+		"label": "dungeon.hazards_warden.west_north_nave_brazier",
 		"voxel_xz": Vector2i(210, 162),
 	},
 	"brazier_1": {
-		"label": "West-South Nave Brazier",
+		"label": "dungeon.hazards_warden.west_south_nave_brazier",
 		"voxel_xz": Vector2i(196, 252),
 	},
 	"brazier_2": {
-		"label": "East-North Nave Brazier",
+		"label": "dungeon.hazards_warden.east_north_nave_brazier",
 		"voxel_xz": Vector2i(362, 162),
 	},
 	"brazier_3": {
-		"label": "East-South Nave Brazier",
+		"label": "dungeon.hazards_warden.east_south_nave_brazier",
 		"voxel_xz": Vector2i(336, 276),
 	},
 }
 
 const DEFAULT_TRAP_SPECS := {
 	"trap_0": {
-		"label": "West Nave Bronze Dart Plate",
+		"label": "dungeon.hazards_warden.west_nave_bronze_dart_plate",
 		"trap_type": "tripwire_crossbow",
 		"voxel_xz": Vector2i(228, 248),
 	},
 	"trap_1": {
-		"label": "North Nave Venom Needle Plate",
+		"label": "dungeon.hazards_warden.north_nave_venom_needle_plate",
 		"trap_type": "poison_needle_catch",
 		"voxel_xz": Vector2i(332, 152),
 	},
 	"trap_2": {
-		"label": "East Nave Spring-Latch Plate",
+		"label": "dungeon.hazards_warden.east_nave_spring_latch_plate",
 		"trap_type": "pressure_portcullis",
 		"voxel_xz": Vector2i(364, 206),
 	},
 }
 
 const DEFAULT_WARDEN_VOXEL_XZ := Vector2i(212, 222)
-const WARDEN_ARC_ROTATION: Array[String] = [
+const WARDEN_ARC_ROTATION: Array[String] = [  # l10n: ok (the arcs of a blow, ids)
 	"HIGH",
 	"LEFT",
 	"RIGHT",
@@ -282,7 +282,7 @@ func setup(
 
 	# Initialize 4 Sunken Braziers (all start cold & unlit)
 	for bid: String in BRAZIER_ORDER:
-		var spec: Dictionary = DEFAULT_BRAZIER_SPECS[bid]
+		var spec: Dictionary = ScreenWords.said(DEFAULT_BRAZIER_SPECS[bid])
 		var wpos: Vector3 = _brazier_positions[bid]
 		_braziers[bid] = {
 			"brazier_id": bid,
@@ -302,7 +302,7 @@ func setup(
 
 	# Initialize 3 Disarmable Pressure-Plate Vault Traps backed live by LockpickTrapStealthSim
 	for tid: String in TRAP_ORDER:
-		var tspec: Dictionary = DEFAULT_TRAP_SPECS[tid]
+		var tspec: Dictionary = ScreenWords.said(DEFAULT_TRAP_SPECS[tid])
 		var tpos: Vector3 = _trap_positions[tid]
 		var ttype := String(tspec["trap_type"])
 		stealth_sim.add_trap(
@@ -328,7 +328,7 @@ func setup(
 
 	_build_3d_world_props()
 	_build_overlay_ui()
-	register_slot(0, {"actor_name": "Delver Slot 0"})
+	register_slot(0, {"actor_name": ScreenWords.w("dungeon.hazards_warden.delver_slot_0")})
 	ensure_slot_caption_strip(0)
 
 	_sync_all_3d_visuals()
@@ -356,14 +356,14 @@ func _parse_placements(placements: Dictionary) -> void:
 	var b_vox: Dictionary = placements.get("brazier_voxels", {}) as Dictionary
 	for bid: String in BRAZIER_ORDER:
 		_brazier_positions[bid] = b_map.get(bid, Vector3.ZERO) as Vector3
-		var dv: Vector2i = (DEFAULT_BRAZIER_SPECS[bid] as Dictionary)["voxel_xz"] as Vector2i
+		var dv: Vector2i = (ScreenWords.said(DEFAULT_BRAZIER_SPECS[bid]) as Dictionary)["voxel_xz"] as Vector2i
 		_brazier_voxels[bid] = b_vox.get(bid, dv) as Vector2i
 
 	var t_map: Dictionary = placements.get("traps", {}) as Dictionary
 	var t_vox: Dictionary = placements.get("trap_voxels", {}) as Dictionary
 	for tid: String in TRAP_ORDER:
 		_trap_positions[tid] = t_map.get(tid, Vector3.ZERO) as Vector3
-		var tv: Vector2i = (DEFAULT_TRAP_SPECS[tid] as Dictionary)["voxel_xz"] as Vector2i
+		var tv: Vector2i = (ScreenWords.said(DEFAULT_TRAP_SPECS[tid]) as Dictionary)["voxel_xz"] as Vector2i
 		_trap_voxels[tid] = t_vox.get(tid, tv) as Vector2i
 
 	_warden_position = placements.get("warden", Vector3.ZERO) as Vector3
@@ -503,9 +503,9 @@ func prepare_for_teardown() -> void:
 
 func register_slot(slot_id: int, opts: Dictionary = {}) -> Dictionary:
 	var sid := clampi(slot_id, 0, MAX_SLOT_ID)
-	var actor_name := String(opts.get("actor_name", "Delver Slot %d" % sid)).strip_edges()
+	var actor_name := String(opts.get("actor_name", ScreenWords.w("dungeon.hazards_warden.delver_slot", {"sid": sid}))).strip_edges()
 	if actor_name == "":
-		actor_name = "Delver Slot %d" % sid
+		actor_name = ScreenWords.w("dungeon.hazards_warden.delver_slot", {"sid": sid})
 
 	# A slot registered again with a name given (the vault, once its hero is known) takes that name.
 	if _slot_profiles.has(sid) and opts.has("actor_name") and actor_name != "":
@@ -521,7 +521,7 @@ func register_slot(slot_id: int, opts: Dictionary = {}) -> Dictionary:
 			"salvage_pence": 0,
 			"iron_seal_awarded": false,
 			"warden_victories": 0,
-			"last_receipt_text": "Ready in the Sunken Vault nave.",
+			"last_receipt_text": ScreenWords.w("dungeon.hazards_warden.ready_in_the_sunken_vault_nave"),
 		}
 	elif opts.has("actor_name"):
 		(_slot_profiles[sid] as Dictionary)["actor_name"] = actor_name
@@ -561,7 +561,7 @@ func register_slot(slot_id: int, opts: Dictionary = {}) -> Dictionary:
 			})
 		if not combat_director.has_slot(w_slot):
 			combat_director.register_slot(w_slot, {
-				"display_name": "Vault Warden",
+				"display_name": ScreenWords.w("dungeon.hazards_warden.vault_warden"),
 				"weapon_family": "polearm",
 				"armour_material": "stone",
 				"shield_material": "plate",
@@ -586,10 +586,10 @@ func register_slot(slot_id: int, opts: Dictionary = {}) -> Dictionary:
 			"dodges_landed": 0,
 			"ripostes_landed": 0,
 			"last_action": "none",
-			"last_outcome": "READY",
+			"last_outcome": ScreenWords.w("dungeon.hazards_warden.ready"),
 			"last_hitstop_ticks": 0,
 			"last_audio_cue": "",
-			"last_summary": "Vault Warden lowers his halberd into a high guard.",
+			"last_summary": ScreenWords.w("dungeon.hazards_warden.vault_warden_lowers_his_halberd"),
 			"exchange_log": [],
 		}
 		_prime_warden_telegraph(sid)
@@ -727,10 +727,10 @@ func ignite_brazier(brazier_id: String, slot_id: int = 0) -> Dictionary:
 		)
 
 	var lit_now := get_lit_brazier_count()
-	var cap_txt := "The brazier takes. %s" % ("All four burn, and the hall lies open to its corners." if lit_now >= BRAZIER_ORDER.size() else "The dark draws back; %d of %d burn." % [lit_now, BRAZIER_ORDER.size()])
+	var cap_txt := ScreenWords.w("dungeon.hazards_warden.the_brazier_takes", {"lit_now": (ScreenWords.w("dungeon.hazards_warden.all_four_burn_and_the_hall_lies") if lit_now >= BRAZIER_ORDER.size() else ScreenWords.w("dungeon.hazards_warden.the_dark_draws_back_of_burn", {"lit_now": int(lit_now), "brazier_order": BRAZIER_ORDER.size()}))})
 	prof["last_receipt_text"] = cap_txt
 
-	var au := _play_3d_cue(&"matter_ignite", wpos + Vector3(0.0, 1.0, 0.0), sid, cap_txt, "Vault Brazier")
+	var au := _play_3d_cue(&"matter_ignite", wpos + Vector3(0.0, 1.0, 0.0), sid, cap_txt, ScreenWords.w("dungeon.hazards_warden.vault_brazier"))
 	_sync_brazier_visual(brazier_id)
 	_refresh_overlay_ui()
 	brazier_ignited.emit(brazier_id, sid, lit_now)
@@ -829,7 +829,7 @@ func check_step_hazards(world_pos: Vector3, slot_id: int = 0) -> Dictionary:
 			"cooldown_s": TRAP_STEP_COOLDOWN_S,
 			"trigger_cue": String(sim_res.get("trigger_cue", "wpn_ranged_release")),
 			"matter_hazard": (sim_res.get("matter_hazard", {}) as Dictionary).duplicate(true),
-			"caption_text": String(sim_res.get("caption_text", "Pressure plate snaps loose!")),
+			"caption_text": String(sim_res.get("caption_text", ScreenWords.w("dungeon.hazards_warden.pressure_plate_snaps_loose"))),
 			"times_triggered": int(tr["times_triggered"]),
 		}
 		tr["last_hazard_receipt"] = receipt.duplicate(true)
@@ -882,7 +882,7 @@ func action_trap_inspect(trap_id: String, slot_id: int = -1) -> Dictionary:
 	var sp: Dictionary = LockpickTrapStealthSim.TRAP_SPECS[String(tr["trap_type"])]
 	var bonus_pct := get_sightline_bonus_milli() / 10
 	var prof: Dictionary = _slot_profiles[sid]
-	prof["last_receipt_text"] = "You kneel to the plate and find its catches."
+	prof["last_receipt_text"] = ScreenWords.w("dungeon.hazards_warden.you_kneel_to_the_plate_and_find")
 	_record_audio_receipt(sid, "ui_notice_chime", "trap_inspect")
 	_refresh_overlay_ui()
 	return {
@@ -929,13 +929,13 @@ func action_trap_disarm_step(trap_id: String, slot_id: int = -1, opts: Dictionar
 		tr["disarmed_by_slot"] = sid
 		tr["cooldown_remaining_s"] = 0.0
 		prof["traps_disarmed_count"] = int(prof["traps_disarmed_count"]) + 1
-		prof["last_receipt_text"] = "The plate settles, dead. You keep what drove it."
+		prof["last_receipt_text"] = ScreenWords.w("dungeon.hazards_warden.the_plate_settles_dead_you_keep")
 		_record_audio_receipt(sid, "ui_panel_open", "trap_disarmed")
 		_sync_trap_visual(tid)
 		_refresh_overlay_ui()
 		trap_disarmed.emit(tid, sid, res)
 	elif outcome == "DISARM_STEP":
-		prof["last_receipt_text"] = "A catch lets go under your fingers."
+		prof["last_receipt_text"] = ScreenWords.w("dungeon.hazards_warden.a_catch_lets_go_under_your")
 		_record_audio_receipt(sid, "ui_click", "trap_disarm_step")
 		_refresh_overlay_ui()
 	elif outcome == "TRAP_TRIGGERED":
@@ -944,7 +944,7 @@ func action_trap_disarm_step(trap_id: String, slot_id: int = -1, opts: Dictionar
 		tr["cooldown_remaining_s"] = TRAP_STEP_COOLDOWN_S
 		tr["flash_timer_s"] = 0.75
 		prof["traps_triggered_count"] = int(prof["traps_triggered_count"]) + 1
-		prof["last_receipt_text"] = "Your hand slips and the spring snaps loose."
+		prof["last_receipt_text"] = ScreenWords.w("dungeon.hazards_warden.your_hand_slips_and_the_spring")
 		_record_audio_receipt(sid, String(res.get("trigger_cue", "wpn_ranged_release")), "trap_misfire")
 		_sync_trap_visual(tid)
 		_refresh_overlay_ui()
@@ -975,9 +975,9 @@ func action_trap_salvage(trap_id: String, slot_id: int = -1) -> Dictionary:
 	var prof: Dictionary = _slot_profiles[sid]
 	prof["bronze_dart_parts"] = int(prof["bronze_dart_parts"]) + 2
 	prof["salvage_pence"] = int(prof["salvage_pence"]) + BRONZE_SALVAGE_PENCE
-	var cap_txt := "You take the bronze out of the trap. It is worth %s." % VoiceWords.money(BRONZE_SALVAGE_PENCE)
+	var cap_txt := ScreenWords.w("dungeon.hazards_warden.you_take_the_bronze_out_of_the", {"money": VoiceWords.money(BRONZE_SALVAGE_PENCE)})
 	prof["last_receipt_text"] = cap_txt
-	_play_ui_cue(&"ui_coin_clink", sid, cap_txt, "Trap Salvage")
+	_play_ui_cue(&"ui_coin_clink", sid, cap_txt, ScreenWords.w("dungeon.hazards_warden.trap_salvage"))
 	_refresh_overlay_ui()
 	return {
 		"ok": true,
@@ -1045,8 +1045,8 @@ func get_warden_duel_state(slot_id: int = -1) -> Dictionary:
 
 ## A stroke of his, as the hero sees it.
 static func _stroke_words(arc: String) -> String:
-	return String({"HIGH": "the overhead blow", "LEFT": "the cut from the left", "RIGHT": "the cut from the right", "THRUST": "the thrust",
-		"UNBLOCKABLE_HEAVY": "the great sweep"}.get(arc, "the blow"))
+	return String({"HIGH": ScreenWords.w("dungeon.hazards_warden.the_overhead_blow"), "LEFT": ScreenWords.w("dungeon.hazards_warden.the_cut_from_the_left"), "RIGHT": ScreenWords.w("dungeon.hazards_warden.the_cut_from_the_right"), "THRUST": ScreenWords.w("dungeon.hazards_warden.the_thrust"),
+		"UNBLOCKABLE_HEAVY": ScreenWords.w("dungeon.hazards_warden.the_great_sweep")}.get(arc, ScreenWords.w("dungeon.hazards_warden.the_blow")))
 
 
 func _choose_next_warden_arc(slot_id: int, turn_idx: int) -> String:
@@ -1109,10 +1109,10 @@ func action_warden_duel_move(move_kind: String, slot_id: int = -1) -> Dictionary
 	if move_kind == "yield_retreat":
 		duel["status"] = "retreated"
 		duel["last_action"] = "yield_retreat"
-		duel["last_outcome"] = "RETREATED"
-		duel["last_summary"] = "You step back. The warden grounds his halberd and stands his watch again."
+		duel["last_outcome"] = ScreenWords.w("dungeon.hazards_warden.retreated")
+		duel["last_summary"] = ScreenWords.w("dungeon.hazards_warden.you_step_back_the_warden")
 		prof["last_receipt_text"] = String(duel["last_summary"])
-		_play_ui_cue(&"ui_panel_close", sid, String(duel["last_summary"]), "Vault Warden")
+		_play_ui_cue(&"ui_panel_close", sid, String(duel["last_summary"]), ScreenWords.w("dungeon.hazards_warden.vault_warden"))
 		_sync_warden_visual(sid)
 		_refresh_overlay_ui()
 		var out_y := {"ok": true, "action": "yield_retreat", "status": "retreated", "duel": get_warden_duel_state(sid)}
@@ -1152,7 +1152,7 @@ func action_warden_duel_move(move_kind: String, slot_id: int = -1) -> Dictionary
 
 	var primary_receipt: Dictionary = {}
 	var counter_receipt: Dictionary = {}
-	var outcome := "EXCHANGE"
+	var outcome := ScreenWords.w("dungeon.hazards_warden.exchange")
 	var hitstop := 0
 	var cue_name := "wpn_swing_blade"
 	var summary := ""
@@ -1174,11 +1174,11 @@ func action_warden_duel_move(move_kind: String, slot_id: int = -1) -> Dictionary
 				cue_name = String(((aevs[0] as Dictionary).get("audio", {}) as Dictionary).get("cue_id", "combat_parry"))
 			if outcome == "PERFECT_PARRY":
 				duel["perfect_parries"] = int(duel["perfect_parries"]) + 1
-				summary = "You turn %s aside. He reels, wide open." % _stroke_words(w_arc)
+				summary = ScreenWords.w("dungeon.hazards_warden.you_turn_aside_he_reels_wide", {"stroke_words": _stroke_words(w_arc)})
 			elif outcome == "GUARD_BREAK":
-				summary = "%s breaks your guard. No blade stops that one: step aside from it." % (_stroke_words(w_arc).left(1).to_upper() + _stroke_words(w_arc).substr(1))
+				summary = ScreenWords.w("dungeon.hazards_warden.breaks_your_guard_no_blade", {"stroke_words": (_stroke_words(w_arc).left(1).to_upper() + _stroke_words(w_arc).substr(1))})
 			else:
-				summary = "You catch %s on your guard, and feel it in your arm." % _stroke_words(w_arc)
+				summary = ScreenWords.w("dungeon.hazards_warden.you_catch_on_your_guard_and", {"stroke_words": _stroke_words(w_arc)})
 
 		"sidestep_dodge":
 			var w_tel := combat_director.get_telegraph_hud_descriptor(w_slot, sid)
@@ -1193,8 +1193,8 @@ func action_warden_duel_move(move_kind: String, slot_id: int = -1) -> Dictionary
 			outcome = "SIDESTEP_DODGE"
 			hitstop = 2
 			cue_name = "step_stone_2"
-			summary = "You are not there when %s comes down. His side is open." % _stroke_words(w_arc)
-			_play_3d_cue(&"step_stone_2", _warden_position, sid, summary, "Delver Footwork")
+			summary = ScreenWords.w("dungeon.hazards_warden.you_are_not_there_when_comes", {"stroke_words": _stroke_words(w_arc)})
+			_play_3d_cue(&"step_stone_2", _warden_position, sid, summary, ScreenWords.w("dungeon.hazards_warden.delver_footwork"))
 			primary_receipt = {
 				"ok": true,
 				"outcome": outcome,
@@ -1239,8 +1239,8 @@ func action_warden_duel_move(move_kind: String, slot_id: int = -1) -> Dictionary
 				cue_name = String(((aevs2[0] as Dictionary).get("audio", {}) as Dictionary).get("cue_id", "hit_plate"))
 
 			var w_after := combat_director.get_slot_state(w_slot)
-			summary = ("Your heavy blow" if is_heavy else "Your cut") + (" goes home where he is open." if outcome == "RIPOSTE_STRIKE" else (" lands." if dmg_hp > 0 else " rings on his plate and does no harm.")) \
-				+ (" He staggers." if poise_broken else "")
+			summary = (ScreenWords.w("dungeon.hazards_warden.your_heavy_blow") if is_heavy else ScreenWords.w("dungeon.hazards_warden.your_cut")) + (ScreenWords.w("dungeon.hazards_warden.goes_home_where_he_is_open") if outcome == "RIPOSTE_STRIKE" else (" lands." if dmg_hp > 0 else ScreenWords.w("dungeon.hazards_warden.rings_on_his_plate_and_does_no"))) \
+				+ (ScreenWords.w("dungeon.hazards_warden.he_staggers") if poise_broken else "")
 
 			# If player just cashed in a riposte/stagger punish and Warden survived, let Warden recover into next beat
 			if int(w_after.get("hp_milli", 0)) > 0 and warden_exposed:
@@ -1257,7 +1257,7 @@ func action_warden_duel_move(move_kind: String, slot_id: int = -1) -> Dictionary
 					counter_receipt = combat_director.resolve_clash(w_slot, sid, {"auto_advance_to_active": true})
 					var c_dmg := int(counter_receipt.get("hp_damage_milli", 0)) / 1000
 					if c_dmg > 0:
-						summary += " He answers at once, and it hurts."
+						summary += ScreenWords.w("dungeon.hazards_warden.he_answers_at_once_and_it_hurts")
 				# Advance Warden out of recovery so the next exchange telegraphs cleanly
 				for _rec2 in 60:
 					if not bool(combat_director.get_telegraph_hud_descriptor(w_slot, sid).get("active", false)):
@@ -1279,18 +1279,18 @@ func action_warden_duel_move(move_kind: String, slot_id: int = -1) -> Dictionary
 		prof["warden_victories"] = int(prof["warden_victories"]) + 1
 		reward_record = {
 			"seal_id": "wardens_iron_seal",
-			"label": "Warden's Iron Seal",
+			"label": ScreenWords.w("dungeon.hazards_warden.wardens_iron_seal"),
 			"slot_id": sid,
 			"valor_pence": IRON_SEAL_VALOR_PENCE,
 			"turns": int(duel["turn_index"]),
 			"perfect_parries": int(duel["perfect_parries"]),
 			"lit_braziers": get_lit_brazier_count(),
 		}
-		summary = "The warden goes down on one knee and holds out his iron seal. The vault is yours."
-		_play_ui_cue(&"ui_level_unlock", sid, summary, "Vault Warden")
+		summary = ScreenWords.w("dungeon.hazards_warden.the_warden_goes_down_on_one")
+		_play_ui_cue(&"ui_level_unlock", sid, summary, ScreenWords.w("dungeon.hazards_warden.vault_warden"))
 	elif int(p_end.get("hp_milli", 0)) <= 0:
 		duel["status"] = "defeat"
-		summary = "He puts you on your back on the flagstones, and waits. You may stand up to him again."
+		summary = ScreenWords.w("dungeon.hazards_warden.he_puts_you_on_your_back_on_the")
 	else:
 		# Prime next telegraphed Warden intent if Warden isn't currently staggered/exposed
 		var w_tel_end := combat_director.get_telegraph_hud_descriptor(w_slot, sid)
@@ -1302,13 +1302,7 @@ func action_warden_duel_move(move_kind: String, slot_id: int = -1) -> Dictionary
 	duel["last_audio_cue"] = cue_name
 	duel["last_summary"] = summary
 	var elog: Array = duel.get("exchange_log", []) as Array
-	elog.append("Beat %d · %s -> %s (hit-stop %dt · %s)" % [
-		int(duel["turn_index"]),
-		move_kind.replace("_", " ").to_upper(),
-		outcome,
-		hitstop,
-		cue_name,
-	])
+	elog.append(ScreenWords.w("dungeon.hazards_warden.beat_hit_stop_t", {"turn_index": int(duel["turn_index"]), "move_kind": move_kind.replace("_", " ").to_upper(), "outcome": outcome, "hitstop": int(hitstop), "cue_name": cue_name}))
 	while elog.size() > 4:
 		elog.pop_front()
 	duel["exchange_log"] = elog
@@ -1350,7 +1344,7 @@ func action_warden_reset_sparring(slot_id: int = -1) -> Dictionary:
 		combat_director.unregister_slot(sid)
 		combat_director.unregister_slot(w_slot)
 		combat_director.register_slot(sid, {
-			"display_name": String(prof.get("actor_name", "Delver Slot %d" % sid)),
+			"display_name": String(prof.get("actor_name", ScreenWords.w("dungeon.hazards_warden.delver_slot", {"sid": sid}))),
 			"weapon_family": "blade",
 			"armour_material": "mail",
 			"shield_material": "plate",
@@ -1364,7 +1358,7 @@ func action_warden_reset_sparring(slot_id: int = -1) -> Dictionary:
 			"gore_level": "reduced",
 		})
 		combat_director.register_slot(w_slot, {
-			"display_name": "Vault Warden",
+			"display_name": ScreenWords.w("dungeon.hazards_warden.vault_warden"),
 			"weapon_family": "polearm",
 			"armour_material": "stone",
 			"shield_material": "plate",
@@ -1394,12 +1388,12 @@ func action_warden_reset_sparring(slot_id: int = -1) -> Dictionary:
 		"last_outcome": "SPARRING_RESET",
 		"last_hitstop_ticks": 0,
 		"last_audio_cue": "clang_metal",
-		"last_summary": "The warden raises his halberd and waits for you to begin again.",
+		"last_summary": ScreenWords.w("dungeon.hazards_warden.the_warden_raises_his_halberd"),
 		"exchange_log": [],
 	}
 	_prime_warden_telegraph(sid)
 	prof["last_receipt_text"] = String((_warden_duels[sid] as Dictionary)["last_summary"])
-	_play_ui_cue(&"clang_metal", sid, String(prof["last_receipt_text"]), "Vault Warden")
+	_play_ui_cue(&"clang_metal", sid, String(prof["last_receipt_text"]), ScreenWords.w("dungeon.hazards_warden.vault_warden"))
 	_sync_warden_visual(sid)
 	_refresh_overlay_ui()
 	return {"ok": true, "slot_id": sid, "duel": get_warden_duel_state(sid)}
@@ -1456,16 +1450,16 @@ func update_proximity_prompt(viewer_pos: Vector3, walking_mode: bool, suppressed
 	if kind == "brazier":
 		var bid := String(hit["id"])
 		var b: Dictionary = _braziers[bid]
-		prompt_words = ("Look at the %s · %d of 4 lit" if bool(b["lit"]) else "Light the %s · %d of 4 lit") % [
-			String(b["label"]).to_lower(), get_lit_brazier_count()]
+		prompt_words = ScreenWords.put(ScreenWords.w("dungeon.hazards_warden.look_at_the_s_d_of_4_lit") if bool(b["lit"]) else ScreenWords.w("dungeon.hazards_warden.light_the_s_d_of_4_lit"), [
+			String(b["label"]).to_lower(), get_lit_brazier_count()])
 	elif kind == "trap":
 		var tid := String(hit["id"])
 		var tr: Dictionary = _traps[tid]
 		var tst := String(tr["state"])
-		prompt_words = ("Look at the %s · made safe" if tst == "disarmed" else "Disarm the %s") % String(tr["label"]).to_lower()
+		prompt_words = ScreenWords.put(ScreenWords.w("dungeon.hazards_warden.look_at_the_s_made_safe") if tst == "disarmed" else ScreenWords.w("dungeon.hazards_warden.disarm_the_s"), [String(tr["label"]).to_lower()])
 	else:
 		var duel := get_warden_duel_state(active_slot_id)
-		prompt_words = "Face the vault warden again" if bool(duel.get("iron_seal_awarded", false)) else "Challenge the vault warden"
+		prompt_words = ScreenWords.w("dungeon.hazards_warden.face_the_vault_warden_again") if bool(duel.get("iron_seal_awarded", false)) else ScreenWords.w("dungeon.hazards_warden.challenge_the_vault_warden")
 	_prompt_label.text = "[%s] %s" % [key_hint, prompt_words]
 	_prompt_panel.visible = not host_prompt
 	return true
@@ -1483,7 +1477,7 @@ func open_trap_disarm_panel(trap_id: String, slot_id: int = 0) -> Dictionary:
 		_panel_root.visible = true
 	if is_instance_valid(_prompt_panel):
 		_prompt_panel.visible = false
-	_play_ui_cue(&"ui_panel_open", sid, "You kneel by the %s to work it loose." % String((_traps[trap_id] as Dictionary)["label"]), "Vault Trap")
+	_play_ui_cue(&"ui_panel_open", sid, ScreenWords.w("dungeon.hazards_warden.you_kneel_by_the_to_work_it", {"label": String((_traps[trap_id] as Dictionary)["label"])}), ScreenWords.w("dungeon.hazards_warden.vault_trap"))
 	_refresh_overlay_ui()
 	panel_opened.emit("trap", trap_id, sid)
 	return {
@@ -1512,7 +1506,7 @@ func open_warden_duel_panel(slot_id: int = 0) -> Dictionary:
 		_panel_root.visible = true
 	if is_instance_valid(_prompt_panel):
 		_prompt_panel.visible = false
-	_play_ui_cue(&"ui_panel_open", sid, "The warden lifts his halberd and waits for you.", "Vault Warden")
+	_play_ui_cue(&"ui_panel_open", sid, ScreenWords.w("dungeon.hazards_warden.the_warden_lifts_his_halberd"), ScreenWords.w("dungeon.hazards_warden.vault_warden"))
 	_sync_warden_visual(sid)
 	_refresh_overlay_ui()
 	panel_opened.emit("warden", "vault_warden", sid)
@@ -2049,8 +2043,8 @@ func _build_vault_warden(world_pos: Vector3) -> void:
 
 	# Armoured greaves & sabatons
 	for sx: float in [-0.19, 0.19]:
-		_add_box(_warden_body_pivot, "Sabaton", Vector3(0.18, 0.11, 0.28), Vector3(sx, 0.055, 0.04), iron_dark)
-		_add_box(_warden_body_pivot, "Greave", Vector3(0.17, 0.48, 0.19), Vector3(sx, 0.34, 0.0), stone_plate)
+		_add_box(_warden_body_pivot, "Sabaton", Vector3(0.18, 0.11, 0.28), Vector3(sx, 0.055, 0.04), iron_dark)  # l10n: ok (the name of a node)
+		_add_box(_warden_body_pivot, "Greave", Vector3(0.17, 0.48, 0.19), Vector3(sx, 0.34, 0.0), stone_plate)  # l10n: ok (the name of a node)
 		_add_box(_warden_body_pivot, "KneeGuard", Vector3(0.19, 0.14, 0.22), Vector3(sx, 0.56, 0.03), bronze_trim)
 		_add_box(_warden_body_pivot, "ThighCuiss", Vector3(0.19, 0.34, 0.21), Vector3(sx, 0.78, 0.0), iron_dark)
 
@@ -2065,10 +2059,10 @@ func _build_vault_warden(world_pos: Vector3) -> void:
 	_add_box(_warden_body_pivot, "ChestPlateTrim", Vector3(0.46, 0.34, 0.42), Vector3(0.0, 1.38, 0.02), iron_dark)
 	_add_box(_warden_body_pivot, "ChestVaultCrossV", Vector3(0.07, 0.32, 0.04), Vector3(0.0, 1.38, 0.23), bronze_trim)
 	_add_box(_warden_body_pivot, "ChestVaultCrossH", Vector3(0.28, 0.07, 0.04), Vector3(0.0, 1.44, 0.23), bronze_trim)
-	_add_cyl(_warden_body_pivot, "Gorget", 0.19, 0.24, 0.12, 10, Vector3(0.0, 1.66, 0.0), iron_dark)
+	_add_cyl(_warden_body_pivot, ScreenWords.w("dungeon.hazards_warden.gorget"), 0.19, 0.24, 0.12, 10, Vector3(0.0, 1.66, 0.0), iron_dark)
 
 	for sx: float in [-0.42, 0.42]:
-		var pauldron := _add_box(_warden_body_pivot, "Pauldron", Vector3(0.28, 0.26, 0.36), Vector3(sx, 1.56, 0.0), stone_plate)
+		var pauldron := _add_box(_warden_body_pivot, "Pauldron", Vector3(0.28, 0.26, 0.36), Vector3(sx, 1.56, 0.0), stone_plate)  # l10n: ok (the name of a node)
 		pauldron.rotation.z = -0.22 if sx > 0.0 else 0.22
 		var ridge := _add_box(_warden_body_pivot, "PauldronTrim", Vector3(0.30, 0.06, 0.38), Vector3(sx, 1.66, 0.0), bronze_trim)
 		ridge.rotation.z = -0.22 if sx > 0.0 else 0.22
@@ -2444,7 +2438,7 @@ func _build_overlay_ui() -> void:
 	title_vb.rotation = 0.0
 	hdr.add_child(title_vb)
 
-	_lbl_panel_title = _make_label("VAULT WARDEN · CRYPT SENTINEL DUEL", 18, Color("#f4e6c6"), _font_title)
+	_lbl_panel_title = _make_label(ScreenWords.w("dungeon.hazards_warden.vault_warden_crypt_sentinel"), 18, Color("#f4e6c6"), _font_title)
 	_lbl_panel_title.name = "HazardsTitleLabel"
 	_lbl_panel_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title_vb.add_child(_lbl_panel_title)
@@ -2454,11 +2448,11 @@ func _build_overlay_ui() -> void:
 	_lbl_panel_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title_vb.add_child(_lbl_panel_subtitle)
 
-	_pill_panel_status = _make_status_pill("ACTIVE", Color("#1d2b2a"), Color("#f2dc9b"), Color("#c89d46"))
+	_pill_panel_status = _make_status_pill(ScreenWords.w("dungeon.hazards_warden.active"), Color("#1d2b2a"), Color("#f2dc9b"), Color("#c89d46"))
 	_pill_panel_status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hdr.add_child(_pill_panel_status)
 
-	var close_btn := _make_action_button("Close", "BtnHazardsClose", true)
+	var close_btn := _make_action_button(ScreenWords.w("dungeon.hazards_warden.close"), "BtnHazardsClose", true)
 	close_btn.pressed.connect(func() -> void: close_panel())
 	hdr.add_child(close_btn)
 
@@ -2471,21 +2465,21 @@ func _build_overlay_ui() -> void:
 
 	var sp_b := _make_card_panel(Color("#141f20"), Color("#b68438"), 8, 4, 2, 1)
 	sp_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_lbl_brazier_strip = _make_label("BRAZIERS: 0 / 4 LIT", 10, Color("#ffd890"), _font_label)
+	_lbl_brazier_strip = _make_label(ScreenWords.w("dungeon.hazards_warden.braziers_0_4_lit"), 10, Color("#ffd890"), _font_label)
 	_lbl_brazier_strip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sp_b.add_child(_lbl_brazier_strip)
 	strip_row.add_child(sp_b)
 
 	var sp_s := _make_card_panel(Color("#141f20"), Color("#4c8e9e"), 8, 4, 2, 1)
 	sp_s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_lbl_sightline_strip = _make_label("SIGHTLINE: +0%", 10, Color("#96e8f8"), _font_label)
+	_lbl_sightline_strip = _make_label(ScreenWords.w("dungeon.hazards_warden.sightline_0"), 10, Color("#96e8f8"), _font_label)
 	_lbl_sightline_strip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sp_s.add_child(_lbl_sightline_strip)
 	strip_row.add_child(sp_s)
 
 	var sp_v := _make_card_panel(Color("#141f20"), Color("#54a87e"), 8, 4, 2, 1)
 	sp_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_lbl_salvage_strip = _make_label("SALVAGE: 0 PARTS · 0p", 10, Color("#a8f2cc"), _font_label)
+	_lbl_salvage_strip = _make_label(ScreenWords.w("dungeon.hazards_warden.salvage_0_parts_0p"), 10, Color("#a8f2cc"), _font_label)
 	_lbl_salvage_strip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sp_v.add_child(_lbl_salvage_strip)
 	strip_row.add_child(sp_v)
@@ -2524,7 +2518,7 @@ func _build_overlay_ui() -> void:
 	_lbl_footer_meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fvb.add_child(_lbl_footer_meta)
 
-	_lbl_footer_receipt = _make_label("Awaiting interaction...", 13, Color("#e4decb"), _font_body)
+	_lbl_footer_receipt = _make_label(ScreenWords.w("dungeon.hazards_warden.awaiting_interaction"), 13, Color("#e4decb"), _font_body)
 	_lbl_footer_receipt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fvb.add_child(_lbl_footer_receipt)
 
@@ -2550,18 +2544,18 @@ func _build_trap_disarm_view() -> VBoxContainer:
 	var th := HBoxContainer.new()
 	th.rotation = 0.0
 	vb.add_child(th)
-	_lbl_trap_name = _make_label("BRONZE DART PRESSURE PLATE", 15, Color("#f4e6c6"), _font_body_bold)
+	_lbl_trap_name = _make_label(ScreenWords.w("dungeon.hazards_warden.bronze_dart_pressure_plate"), 15, Color("#f4e6c6"), _font_body_bold)
 	_lbl_trap_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_lbl_trap_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	th.add_child(_lbl_trap_name)
-	_pill_trap_glyph = _make_status_pill("WARN-TRI · ARMED", Color("#3b1c16"), Color("#ffbe94"), Color("#cc643c"))
+	_pill_trap_glyph = _make_status_pill(ScreenWords.w("dungeon.hazards_warden.warn_tri_armed"), Color("#3b1c16"), Color("#ffbe94"), Color("#cc643c"))
 	th.add_child(_pill_trap_glyph)
 
-	_lbl_trap_meta = _make_label("Mechanism: Tripwire Crossbow · Catches: 0/2 · DC 420", 13, Color("#b8d4cc"), _font_body)
+	_lbl_trap_meta = _make_label(ScreenWords.w("dungeon.hazards_warden.mechanism_tripwire_crossbow"), 13, Color("#b8d4cc"), _font_body)
 	_lbl_trap_meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vb.add_child(_lbl_trap_meta)
 
-	_lbl_trap_detail = _make_label("Inspect the brass dart-slit trim, release each spring catch under careful tension, then salvage bronze dart parts once neutralized.", 13, Color("#dcd6c4"), _font_body)
+	_lbl_trap_detail = _make_label(ScreenWords.w("dungeon.hazards_warden.inspect_the_brass_dart_slit"), 13, Color("#dcd6c4"), _font_body)
 	_lbl_trap_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vb.add_child(_lbl_trap_detail)
 
@@ -2574,17 +2568,17 @@ func _build_trap_disarm_view() -> VBoxContainer:
 	btn_grid.rotation = 0.0
 	_trap_view_box.add_child(btn_grid)
 
-	_btn_trap_inspect = _make_action_button("INSPECT MECHANISM", "BtnTrapInspect", false)
+	_btn_trap_inspect = _make_action_button(ScreenWords.w("dungeon.hazards_warden.inspect_mechanism"), "BtnTrapInspect", false)
 	_btn_trap_inspect.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_btn_trap_inspect.pressed.connect(func() -> void: action_trap_inspect(active_trap_id, active_slot_id))
 	btn_grid.add_child(_btn_trap_inspect)
 
-	_btn_trap_disarm = _make_action_button("CAREFUL TENSION DISARM", "BtnTrapDisarm", true)
+	_btn_trap_disarm = _make_action_button(ScreenWords.w("dungeon.hazards_warden.careful_tension_disarm"), "BtnTrapDisarm", true)
 	_btn_trap_disarm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_btn_trap_disarm.pressed.connect(func() -> void: action_trap_disarm_step(active_trap_id, active_slot_id))
 	btn_grid.add_child(_btn_trap_disarm)
 
-	_btn_trap_salvage = _make_action_button("SALVAGE BRONZE DART PARTS", "BtnTrapSalvage", false)
+	_btn_trap_salvage = _make_action_button(ScreenWords.w("dungeon.hazards_warden.salvage_bronze_dart_parts"), "BtnTrapSalvage", false)
 	_btn_trap_salvage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_btn_trap_salvage.pressed.connect(func() -> void: action_trap_salvage(active_trap_id, active_slot_id))
 	_trap_view_box.add_child(_btn_trap_salvage)
@@ -2617,15 +2611,15 @@ func _build_warden_duel_view() -> VBoxContainer:
 	pvb.add_theme_constant_override(&"separation", 5)
 	pvb.rotation = 0.0
 	p_card.add_child(pvb)
-	pvb.add_child(_make_label("DELVER · BLADE & MAIL", 11, Color("#8ceaf8"), _font_label))
-	_lbl_player_vitals = _make_label("HP 100/100 · STAM 100/100", 13, Color("#f2ece0"), _font_body_bold)
+	pvb.add_child(_make_label(ScreenWords.w("dungeon.hazards_warden.delver_blade_mail"), 11, Color("#8ceaf8"), _font_label))
+	_lbl_player_vitals = _make_label(ScreenWords.w("dungeon.hazards_warden.hp_100_100_stam_100_100"), 13, Color("#f2ece0"), _font_body_bold)
 	_lbl_player_vitals.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pvb.add_child(_lbl_player_vitals)
 	_bar_player_hp = _make_vital_bar(Color("#38b878"), 100.0)
 	pvb.add_child(_bar_player_hp)
 	_bar_player_stam = _make_vital_bar(Color("#d8a842"), 100.0)
 	pvb.add_child(_bar_player_stam)
-	_lbl_player_status = _make_label("Guard: Ready", 12, Color("#b8d2cc"), _font_body)
+	_lbl_player_status = _make_label(ScreenWords.w("dungeon.hazards_warden.guard_ready"), 12, Color("#b8d2cc"), _font_body)
 	_lbl_player_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pvb.add_child(_lbl_player_status)
 	vgrid.add_child(p_card)
@@ -2637,15 +2631,15 @@ func _build_warden_duel_view() -> VBoxContainer:
 	wvb.add_theme_constant_override(&"separation", 5)
 	wvb.rotation = 0.0
 	w_card.add_child(wvb)
-	wvb.add_child(_make_label("VAULT WARDEN · HALBERD & STONE", 11, Color("#ffd882"), _font_label))
-	_lbl_warden_vitals = _make_label("HP 120/120 · POISE 55/55", 13, Color("#f2ece0"), _font_body_bold)
+	wvb.add_child(_make_label(ScreenWords.w("dungeon.hazards_warden.vault_warden_halberd_stone"), 11, Color("#ffd882"), _font_label))
+	_lbl_warden_vitals = _make_label(ScreenWords.w("dungeon.hazards_warden.hp_120_120_poise_55_55"), 13, Color("#f2ece0"), _font_body_bold)
 	_lbl_warden_vitals.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	wvb.add_child(_lbl_warden_vitals)
 	_bar_warden_hp = _make_vital_bar(Color("#d45642"), 120.0)
 	wvb.add_child(_bar_warden_hp)
 	_bar_warden_poise = _make_vital_bar(Color("#62b8f0"), 55.0)
 	wvb.add_child(_bar_warden_poise)
-	_lbl_warden_status = _make_label("Posture: Guarded", 12, Color("#d4c8b2"), _font_body)
+	_lbl_warden_status = _make_label(ScreenWords.w("dungeon.hazards_warden.posture_guarded"), 12, Color("#d4c8b2"), _font_body)
 	_lbl_warden_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	wvb.add_child(_lbl_warden_status)
 	vgrid.add_child(w_card)
@@ -2661,11 +2655,11 @@ func _build_warden_duel_view() -> VBoxContainer:
 	ivb.rotation = 0.0
 	_intent_banner_panel.add_child(ivb)
 
-	_lbl_intent_title = _make_label("WARDEN INTENT: [UP-TRI] HIGH OVERHEAD · PARRYABLE", 13, Color("#ffe292"), _font_label)
+	_lbl_intent_title = _make_label(ScreenWords.w("dungeon.hazards_warden.warden_intent_up_tri_high"), 13, Color("#ffe292"), _font_label)
 	_lbl_intent_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ivb.add_child(_lbl_intent_title)
 
-	_lbl_intent_detail = _make_label("Use TIMED PARRY to stagger & expose a Riposte, or SIDESTEP DODGE to evade.", 13, Color("#e8e0ce"), _font_body)
+	_lbl_intent_detail = _make_label(ScreenWords.w("dungeon.hazards_warden.use_timed_parry_to_stagger"), 13, Color("#e8e0ce"), _font_body)
 	_lbl_intent_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ivb.add_child(_lbl_intent_detail)
 
@@ -2679,32 +2673,32 @@ func _build_warden_duel_view() -> VBoxContainer:
 	act_grid.rotation = 0.0
 	_warden_view_box.add_child(act_grid)
 
-	_btn_duel_quick = _make_action_button("QUICK SLASH", "BtnDuelQuickSlash", false)
+	_btn_duel_quick = _make_action_button(ScreenWords.w("dungeon.hazards_warden.quick_slash"), "BtnDuelQuickSlash", false)
 	_btn_duel_quick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_btn_duel_quick.pressed.connect(func() -> void: action_warden_duel_move("quick_slash", active_slot_id))
 	act_grid.add_child(_btn_duel_quick)
 
-	_btn_duel_heavy = _make_action_button("HEAVY OVERHEAD", "BtnDuelHeavyOverhead", true)
+	_btn_duel_heavy = _make_action_button(ScreenWords.w("dungeon.hazards_warden.heavy_overhead"), "BtnDuelHeavyOverhead", true)
 	_btn_duel_heavy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_btn_duel_heavy.pressed.connect(func() -> void: action_warden_duel_move("heavy_overhead", active_slot_id))
 	act_grid.add_child(_btn_duel_heavy)
 
-	_btn_duel_parry = _make_action_button("TIMED PARRY", "BtnDuelTimedParry", true)
+	_btn_duel_parry = _make_action_button(ScreenWords.w("dungeon.hazards_warden.timed_parry"), "BtnDuelTimedParry", true)
 	_btn_duel_parry.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_btn_duel_parry.pressed.connect(func() -> void: action_warden_duel_move("timed_parry", active_slot_id))
 	act_grid.add_child(_btn_duel_parry)
 
-	_btn_duel_dodge = _make_action_button("SIDESTEP DODGE", "BtnDuelSidestepDodge", false)
+	_btn_duel_dodge = _make_action_button(ScreenWords.w("dungeon.hazards_warden.sidestep_dodge"), "BtnDuelSidestepDodge", false)
 	_btn_duel_dodge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_btn_duel_dodge.pressed.connect(func() -> void: action_warden_duel_move("sidestep_dodge", active_slot_id))
 	act_grid.add_child(_btn_duel_dodge)
 
-	_btn_duel_yield = _make_action_button("YIELD / RETREAT", "BtnDuelYield", false)
+	_btn_duel_yield = _make_action_button(ScreenWords.w("dungeon.hazards_warden.yield_retreat"), "BtnDuelYield", false)
 	_btn_duel_yield.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_btn_duel_yield.pressed.connect(func() -> void: action_warden_duel_move("yield_retreat", active_slot_id))
 	act_grid.add_child(_btn_duel_yield)
 
-	_btn_duel_reset = _make_action_button("RESET SPARRING CHALLENGE", "BtnDuelReset", false)
+	_btn_duel_reset = _make_action_button(ScreenWords.w("dungeon.hazards_warden.reset_sparring_challenge"), "BtnDuelReset", false)
 	_btn_duel_reset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_btn_duel_reset.pressed.connect(func() -> void: action_warden_reset_sparring(active_slot_id))
 	act_grid.add_child(_btn_duel_reset)
@@ -2715,7 +2709,7 @@ func _build_warden_duel_view() -> VBoxContainer:
 	seal_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_warden_view_box.add_child(seal_box)
 
-	_lbl_seal_banner = _make_label("TROPHY: Defeat the Vault Warden to claim the Warden's Iron Seal (+450p valor).", 13, Color("#e8dcba"), _font_body_bold)
+	_lbl_seal_banner = _make_label(ScreenWords.w("dungeon.hazards_warden.trophy_defeat_the_vault_warden"), 13, Color("#e8dcba"), _font_body_bold)
 	_lbl_seal_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	seal_box.add_child(_lbl_seal_banner)
 
@@ -2735,8 +2729,8 @@ func _build_warden_duel_view() -> VBoxContainer:
 	lvb.add_theme_constant_override(&"separation", 4)
 	lvb.rotation = 0.0
 	log_card.add_child(lvb)
-	lvb.add_child(_make_label("COMBATFEEL EXCHANGE LOG", 10, Color("#8ceaf8"), _font_label))
-	_lbl_duel_log_body = _make_label("Awaiting first exchange...", 12, Color("#dcd6c6"), _font_body)
+	lvb.add_child(_make_label(ScreenWords.w("dungeon.hazards_warden.combatfeel_exchange_log"), 10, Color("#8ceaf8"), _font_label))
+	_lbl_duel_log_body = _make_label(ScreenWords.w("dungeon.hazards_warden.awaiting_first_exchange"), 12, Color("#dcd6c6"), _font_body)
 	_lbl_duel_log_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lvb.add_child(_lbl_duel_log_body)
 	log_grid.add_child(log_card)
@@ -2747,8 +2741,8 @@ func _build_warden_duel_view() -> VBoxContainer:
 	vvb.add_theme_constant_override(&"separation", 4)
 	vvb.rotation = 0.0
 	v_card.add_child(vvb)
-	vvb.add_child(_make_label("VAULT GAUNTLET STATUS", 10, Color("#ffd882"), _font_label))
-	_lbl_vault_overview_body = _make_label("Braziers: 0/4 lit\nTraps: 0/3 disarmed", 12, Color("#dcd6c6"), _font_body)
+	vvb.add_child(_make_label(ScreenWords.w("dungeon.hazards_warden.vault_gauntlet_status"), 10, Color("#ffd882"), _font_label))
+	_lbl_vault_overview_body = _make_label(ScreenWords.w("dungeon.hazards_warden.braziers_0_4_lit_traps_0_3"), 12, Color("#dcd6c6"), _font_body)
 	_lbl_vault_overview_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vvb.add_child(_lbl_vault_overview_body)
 	log_grid.add_child(v_card)
@@ -2760,18 +2754,18 @@ func _refresh_overlay_ui() -> void:
 	if not is_instance_valid(_main_panel):
 		return
 	var prof: Dictionary = _slot_profiles.get(active_slot_id, {})
-	var actor_nm := String(prof.get("actor_name", "Delver Slot %d" % active_slot_id))
+	var actor_nm := String(prof.get("actor_name", ScreenWords.w("dungeon.hazards_warden.delver_slot_2", {"active_slot_id": active_slot_id})))
 	var lit_n := get_lit_brazier_count()
 	var sight_pct := get_sightline_bonus_milli() / 10
 	var parts_n := int(prof.get("bronze_dart_parts", 0))
 	var pence_n := int(prof.get("salvage_pence", 0))
 
 	if is_instance_valid(_lbl_brazier_strip):
-		_lbl_brazier_strip.text = "BRAZIERS: %d / %d LIT" % [lit_n, BRAZIER_ORDER.size()]
+		_lbl_brazier_strip.text = ScreenWords.w("dungeon.hazards_warden.braziers_lit", {"lit_n": int(lit_n), "brazier_order": BRAZIER_ORDER.size()})
 	if is_instance_valid(_lbl_sightline_strip):
-		_lbl_sightline_strip.text = "SIGHTLINE: +%d%%" % sight_pct
+		_lbl_sightline_strip.text = ScreenWords.w("dungeon.hazards_warden.sightline", {"sight_pct": int(sight_pct)})
 	if is_instance_valid(_lbl_salvage_strip):
-		_lbl_salvage_strip.text = "SALVAGE: %d PARTS · %dp" % [parts_n, pence_n]
+		_lbl_salvage_strip.text = ScreenWords.w("dungeon.hazards_warden.salvage_parts_p", {"parts_n": parts_n, "pence_n": pence_n})
 
 	var is_trap := (active_panel_mode == "trap")
 	if is_instance_valid(_trap_view_box):
@@ -2789,7 +2783,7 @@ func _refresh_overlay_ui() -> void:
 		var salvaged := bool(tr.get("parts_salvaged", false))
 
 		if is_instance_valid(_lbl_panel_title):
-			_lbl_panel_title.text = "SUNKEN VAULT TRAP DISARM"
+			_lbl_panel_title.text = ScreenWords.w("dungeon.hazards_warden.sunken_vault_trap_disarm")
 		if is_instance_valid(_lbl_panel_subtitle):
 			_lbl_panel_subtitle.text = ScreenWords.w("screen.warden.subtitle_trap", {"name": PlayerWords.name_for(active_slot_id, actor_nm)})
 		_update_status_pill(_pill_panel_status, st.to_upper(), st == "disarmed", st != "disarmed")
@@ -2813,9 +2807,9 @@ func _refresh_overlay_ui() -> void:
 			})
 		if is_instance_valid(_lbl_trap_detail):
 			if st == "disarmed":
-				_lbl_trap_detail.text = "Pressure plate recessed & neutralized (safe brass glow). %s" % (
-					"Bronze dart parts salvaged." if salvaged else "Ready to salvage +2 Bronze Dart Parts (+140p)."
-				)
+				_lbl_trap_detail.text = ScreenWords.w("dungeon.hazards_warden.pressure_plate_recessed", {"salvaged": (
+					ScreenWords.w("dungeon.hazards_warden.bronze_dart_parts_salvaged") if salvaged else ScreenWords.w("dungeon.hazards_warden.ready_to_salvage_2_bronze_dart")
+				)})
 			else:
 				_lbl_trap_detail.text = ScreenWords.w("screen.warden.trap_detail", {"pct": sight_pct})
 		if is_instance_valid(_btn_trap_disarm):
@@ -2839,20 +2833,20 @@ func _refresh_overlay_ui() -> void:
 		var tel: Dictionary = duel.get("telegraph", {}) as Dictionary
 
 		if is_instance_valid(_lbl_panel_title):
-			_lbl_panel_title.text = "VAULT WARDEN · CRYPT SENTINEL DUEL"
+			_lbl_panel_title.text = ScreenWords.w("dungeon.hazards_warden.vault_warden_crypt_sentinel")
 		if is_instance_valid(_lbl_panel_subtitle):
 			_lbl_panel_subtitle.text = ScreenWords.w("screen.warden.subtitle_duel", {
 				"name": PlayerWords.name_for(active_slot_id, actor_nm), "beat": int(duel.get("turn_index", 0)),
 			})
 		_update_status_pill(
 			_pill_panel_status,
-			"VICTORY · SEAL" if status == "victory" else status.to_upper(),
+			ScreenWords.w("dungeon.hazards_warden.victory_seal") if status == "victory" else status.to_upper(),
 			status == "victory",
 			status == "defeat"
 		)
 
 		if is_instance_valid(_lbl_player_vitals):
-			_lbl_player_vitals.text = "HP %d/%d · STAM %d/%d" % [p_hp, p_mhp, p_st, p_mst]
+			_lbl_player_vitals.text = ScreenWords.w("dungeon.hazards_warden.hp_stam", {"p_hp": p_hp, "p_mhp": p_mhp, "p_st": p_st, "p_mst": p_mst})
 		if is_instance_valid(_bar_player_hp):
 			_bar_player_hp.max_value = float(p_mhp)
 			_bar_player_hp.value = float(p_hp)
@@ -2860,10 +2854,10 @@ func _refresh_overlay_ui() -> void:
 			_bar_player_stam.max_value = float(p_mst)
 			_bar_player_stam.value = float(p_st)
 		if is_instance_valid(_lbl_player_status):
-			_lbl_player_status.text = "RIPOSTE WINDOW OPEN!" if riposte_ready else ("Parries: %d · Dodges: %d" % [int(duel.get("perfect_parries", 0)), int(duel.get("dodges_landed", 0))])
+			_lbl_player_status.text = ScreenWords.w("dungeon.hazards_warden.riposte_window_open") if riposte_ready else (ScreenWords.w("dungeon.hazards_warden.parries_dodges", {"perfect_parries": int(duel.get("perfect_parries", 0)), "dodges_landed": int(duel.get("dodges_landed", 0))}))
 
 		if is_instance_valid(_lbl_warden_vitals):
-			_lbl_warden_vitals.text = "HP %d/%d · POISE %d/%d" % [w_hp, w_mhp, w_po, w_mpo]
+			_lbl_warden_vitals.text = ScreenWords.w("dungeon.hazards_warden.hp_poise", {"w_hp": w_hp, "w_mhp": w_mhp, "w_po": w_po, "w_mpo": w_mpo})
 		if is_instance_valid(_bar_warden_hp):
 			_bar_warden_hp.max_value = float(w_mhp)
 			_bar_warden_hp.value = float(w_hp)
@@ -2871,31 +2865,29 @@ func _refresh_overlay_ui() -> void:
 			_bar_warden_poise.max_value = float(w_mpo)
 			_bar_warden_poise.value = float(w_po)
 		if is_instance_valid(_lbl_warden_status):
-			_lbl_warden_status.text = "DEFEATED (SALUTING)" if status == "victory" else ("STAGGERED & EXPOSED!" if w_stag else "Posture: Guarded")
+			_lbl_warden_status.text = ScreenWords.w("dungeon.hazards_warden.defeated_saluting") if status == "victory" else (ScreenWords.w("dungeon.hazards_warden.staggered_exposed") if w_stag else ScreenWords.w("dungeon.hazards_warden.posture_guarded"))
 
 		if is_instance_valid(_lbl_intent_title) and is_instance_valid(_lbl_intent_detail):
 			if status == "victory":
 				_restyle_panel(_intent_banner_panel, Color(0.075, 0.160, 0.122, 0.97), Color("#54e89c"))
-				_lbl_intent_title.text = "✦ VAULT WARDEN DEFEATED — WARDEN'S IRON SEAL CLAIMED"
-				_lbl_intent_detail.text = "Honourable victory recorded in %d exchanges (%d perfect parries). Press RESET SPARRING CHALLENGE to replay anytime." % [
-					int(duel.get("turn_index", 0)), int(duel.get("perfect_parries", 0))
-				]
+				_lbl_intent_title.text = ScreenWords.w("dungeon.hazards_warden.vault_warden_defeated_wardens")
+				_lbl_intent_detail.text = ScreenWords.w("dungeon.hazards_warden.honourable_victory_recorded_in", {"turn_index": int(duel.get("turn_index", 0)), "perfect_parries": int(duel.get("perfect_parries", 0))})
 			elif w_stag:
 				_restyle_panel(_intent_banner_panel, Color(0.085, 0.145, 0.128, 0.97), Color("#62f0b8"))
-				_lbl_intent_title.text = "✦ WARDEN STAGGERED — RIPOSTE STRIKE READY!"
-				_lbl_intent_detail.text = "Strike now with QUICK SLASH or HEAVY OVERHEAD for 1.75x Riposte damage!"
+				_lbl_intent_title.text = ScreenWords.w("dungeon.hazards_warden.warden_staggered_riposte_strike")
+				_lbl_intent_detail.text = ScreenWords.w("dungeon.hazards_warden.strike_now_with_quick_slash_or")
 			else:
 				var arc := String(tel.get("arc", duel.get("next_warden_arc", "HIGH")))
-				var sym := String(tel.get("symbol", "UP-TRI"))
-				var lbl := String(tel.get("label", "HIGH OVERHEAD"))
+				var sym := String(tel.get("symbol", ScreenWords.w("dungeon.hazards_warden.up_tri")))
+				var lbl := String(tel.get("label", ScreenWords.w("dungeon.hazards_warden.high_overhead")))
 				var unblk := bool(tel.get("is_unblockable", arc == "UNBLOCKABLE_HEAVY"))
 				_restyle_panel(
 					_intent_banner_panel,
 					Color(0.165, 0.082, 0.072, 0.97) if unblk else Color(0.095, 0.090, 0.072, 0.96),
 					Color("#eb6246") if unblk else Color("#e6aa42")
 				)
-				_lbl_intent_title.text = "TELEGRAPH [%s] %s · %s" % [sym, lbl, "UNBLOCKABLE (DODGE!)" if unblk else "PARRYABLE"]
-				_lbl_intent_detail.text = "Sidestep Dodge to evade this crushing heavy sweep!" if unblk else "Use TIMED PARRY to deflect & stagger, or press with QUICK SLASH / HEAVY OVERHEAD."
+				_lbl_intent_title.text = ScreenWords.w("dungeon.hazards_warden.telegraph", {"sym": sym, "lbl": lbl, "unblk": ScreenWords.w("dungeon.hazards_warden.unblockable_dodge") if unblk else ScreenWords.w("dungeon.hazards_warden.parryable")})
+				_lbl_intent_detail.text = ScreenWords.w("dungeon.hazards_warden.sidestep_dodge_to_evade_this") if unblk else ScreenWords.w("dungeon.hazards_warden.use_timed_parry_to_deflect")
 
 		var can_fight := (status == "active")
 		for b: Button in [_btn_duel_quick, _btn_duel_heavy, _btn_duel_parry, _btn_duel_dodge, _btn_duel_yield]:
@@ -2904,14 +2896,14 @@ func _refresh_overlay_ui() -> void:
 
 		if is_instance_valid(_lbl_seal_banner):
 			_lbl_seal_banner.text = (
-				"✦ EARNED: WARDEN'S IRON SEAL (%d VICTORIES · +%dp VALOR)" % [int(duel.get("warden_victories", 1)), IRON_SEAL_VALOR_PENCE]
+				ScreenWords.w("dungeon.hazards_warden.earned_wardens_iron_seal", {"warden_victories": int(duel.get("warden_victories", 1)), "iron_seal_valor_penc": int(IRON_SEAL_VALOR_PENCE)})
 				if seal_ok else
-				"TROPHY: Defeat the Vault Warden to claim the Warden's Iron Seal (+%dp valor)." % IRON_SEAL_VALOR_PENCE
+				ScreenWords.w("dungeon.hazards_warden.trophy_defeat_the_vault_warden_2", {"iron_seal_valor_penc": int(IRON_SEAL_VALOR_PENCE)})
 			)
 		if is_instance_valid(_lbl_duel_log_body):
 			var elog_v: Array = duel.get("exchange_log", []) as Array
 			if elog_v.is_empty():
-				_lbl_duel_log_body.text = "No exchanges yet. Read the G-33 telegraph glyph above."
+				_lbl_duel_log_body.text = ScreenWords.w("dungeon.hazards_warden.no_exchanges_yet_read_the_g_33")
 			else:
 				var lines: PackedStringArray = PackedStringArray()
 				for entry: Variant in elog_v:
@@ -2919,24 +2911,24 @@ func _refresh_overlay_ui() -> void:
 				_lbl_duel_log_body.text = "\n".join(lines)
 		if is_instance_valid(_lbl_vault_overview_body):
 			var vlines: PackedStringArray = PackedStringArray()
-			vlines.append("Braziers Lit: %d / %d (+%d%% sightline)" % [lit_n, BRAZIER_ORDER.size(), sight_pct])
+			vlines.append(ScreenWords.w("dungeon.hazards_warden.braziers_lit_sightline", {"lit_n": int(lit_n), "brazier_order": BRAZIER_ORDER.size(), "sight_pct": int(sight_pct)}))
 			for tid: String in TRAP_ORDER:
 				var td: Dictionary = _traps.get(tid, {}) as Dictionary
 				var st_tag := String(td.get("state", "armed")).to_upper()
-				vlines.append("%s: %s" % [String(td.get("label", tid)).replace(" Plate", ""), st_tag])
+				vlines.append("%s: %s" % [String(td.get("label", tid)).replace(ScreenWords.w("dungeon.hazards_warden.plate"), ""), st_tag])
 			_lbl_vault_overview_body.text = "\n".join(vlines)
 
 	if is_instance_valid(_lbl_footer_meta):
 		_lbl_footer_meta.text = ScreenWords.w("screen.warden.footer")
 	if is_instance_valid(_lbl_footer_receipt):
-		_lbl_footer_receipt.text = String(prof.get("last_receipt_text", "Ready in the Sunken Vault."))
+		_lbl_footer_receipt.text = String(prof.get("last_receipt_text", ScreenWords.w("dungeon.hazards_warden.ready_in_the_sunken_vault")))
 	if ModalCard.active():
 		_present_card(prof)
 
 
 ## A trap, or the Warden's duel, as the vault's interaction card (iron).
 func _present_card(prof: Dictionary) -> void:
-	var spec := {"subtitle": "The Sunken Vault", "realm_material": "forge_iron"}  # theme-lint: ok (UI realm material id, ui_art.gd)
+	var spec := {"subtitle": ScreenWords.w("dungeon.hazards_warden.the_sunken_vault"), "realm_material": "forge_iron"}  # theme-lint: ok (UI realm material id, ui_art.gd)
 	var last := String(prof.get("last_receipt_text", ""))
 	if last.begins_with("Ready") or last.contains(" ready"):
 		last = ""            # the system's own opening line, nothing that happened
@@ -2944,36 +2936,36 @@ func _present_card(prof: Dictionary) -> void:
 		var tr := get_trap_state(active_trap_id)
 		var safe := String(tr.get("state", "armed")) == "disarmed"
 		var taken := bool(tr.get("parts_salvaged", false))
-		spec["title"] = String(tr.get("label", "A trap")).replace(" Plate", "")
-		spec["body"] = "The plate lies still. Whatever it fed is spent." if safe else "One stone sits a finger lower than its neighbours, and there is a line of dark in the seam."
-		spec["facts"] = [{"k": "The trap", "v": "made safe" if safe else "%d of %d steps undone" % [int((tr.get("steps_done_by_slot", {}) as Dictionary).get(active_slot_id, 0)), int(tr.get("steps_required", 2))]},
-			{"k": "It has fired", "v": VoiceWords.count(int(tr.get("times_triggered", 0)), "time")}]
-		spec["choices"] = [{"id": "look", "text": "Look it over", "hint": "Find the catch before you touch it"}, {"id": "undo", "text": "Work at the catch", "hint": "Slowly", "enabled": not safe},
-			{"id": "salvage", "text": "Take the workings", "hint": "Good bronze, once it is safe", "enabled": safe and not taken}]
+		spec["title"] = String(tr.get("label", ScreenWords.w("dungeon.hazards_warden.a_trap"))).replace(ScreenWords.w("dungeon.hazards_warden.plate"), "")
+		spec["body"] = ScreenWords.w("dungeon.hazards_warden.the_plate_lies_still_whatever") if safe else ScreenWords.w("dungeon.hazards_warden.one_stone_sits_a_finger_lower")
+		spec["facts"] = [{"k": ScreenWords.w("dungeon.hazards_warden.the_trap"), "v": ScreenWords.w("dungeon.hazards_warden.made_safe") if safe else ScreenWords.w("dungeon.hazards_warden.of_steps_undone", {"steps_done_by_slot": int((tr.get("steps_done_by_slot", {}) as Dictionary).get(active_slot_id, 0)), "steps_required": int(tr.get("steps_required", 2))})},
+			{"k": ScreenWords.w("dungeon.hazards_warden.it_has_fired"), "v": VoiceWords.count(int(tr.get("times_triggered", 0)), "time")}]
+		spec["choices"] = [{"id": "look", "text": ScreenWords.w("dungeon.hazards_warden.look_it_over"), "hint": ScreenWords.w("dungeon.hazards_warden.find_the_catch_before_you_touch")}, {"id": "undo", "text": ScreenWords.w("dungeon.hazards_warden.work_at_the_catch"), "hint": ScreenWords.w("dungeon.hazards_warden.slowly"), "enabled": not safe},
+			{"id": "salvage", "text": ScreenWords.w("dungeon.hazards_warden.take_the_workings"), "hint": ScreenWords.w("dungeon.hazards_warden.good_bronze_once_it_is_safe"), "enabled": safe and not taken}]
 	else:
 		var duel := get_warden_duel_state(active_slot_id)
 		var status := String(duel.get("status", "active"))
 		var tel: Dictionary = duel.get("telegraph", {}) as Dictionary
 		var heavy := bool(tel.get("is_unblockable", false))
-		spec["title"] = "The Vault Warden"
+		spec["title"] = ScreenWords.w("dungeon.hazards_warden.the_vault_warden")
 		if status == "victory":
-			spec["body"] = "The Warden grounds his halberd and bows. The way is yours."
+			spec["body"] = ScreenWords.w("dungeon.hazards_warden.the_warden_grounds_his_halberd")
 		elif status == "defeat":
-			spec["body"] = "You are on one knee. The Warden waits; he has all the time there is."
+			spec["body"] = ScreenWords.w("dungeon.hazards_warden.you_are_on_one_knee_the_warden")
 		elif bool(duel.get("warden_staggered", false)):
-			spec["body"] = "He is off his feet. Strike now, and strike hard."
+			spec["body"] = ScreenWords.w("dungeon.hazards_warden.he_is_off_his_feet_strike_now")
 		elif heavy:
-			spec["body"] = "He draws the halberd back for a great sweep. No guard will hold it: get out of its way."
+			spec["body"] = ScreenWords.w("dungeon.hazards_warden.he_draws_the_halberd_back_for_a")
 		else:
-			spec["body"] = "He readies a %s. It can be parried." % String(tel.get("label", "high blow")).to_lower()
-		spec["facts"] = [{"k": "You", "v": "health %d of %d · breath %d" % [int(duel.get("player_hp_milli", 0)) / 1000, int(duel.get("player_max_hp_milli", 0)) / 1000, int(duel.get("player_stamina_milli", 0)) / 1000]},
-			{"k": "The Warden", "v": "health %d of %d · balance %d" % [int(duel.get("warden_hp_milli", 0)) / 1000, int(duel.get("warden_max_hp_milli", 0)) / 1000, int(duel.get("warden_poise_milli", 0)) / 1000]}]
+			spec["body"] = ScreenWords.w("dungeon.hazards_warden.he_readies_a_it_can_be_parried", {"label": String(tel.get("label", ScreenWords.w("dungeon.hazards_warden.high_blow"))).to_lower()})
+		spec["facts"] = [{"k": ScreenWords.w("dungeon.hazards_warden.you"), "v": ScreenWords.w("dungeon.hazards_warden.health_of_breath", {"player_hp_milli": int(int(duel.get("player_hp_milli", 0)) / 1000), "player_max_hp_milli": int(int(duel.get("player_max_hp_milli", 0)) / 1000), "player_stamina_milli": int(int(duel.get("player_stamina_milli", 0)) / 1000)})},
+			{"k": ScreenWords.w("dungeon.hazards_warden.the_warden"), "v": ScreenWords.w("dungeon.hazards_warden.health_of_balance", {"warden_hp_milli": int(int(duel.get("warden_hp_milli", 0)) / 1000), "warden_max_hp_milli": int(int(duel.get("warden_max_hp_milli", 0)) / 1000), "warden_poise_milli": int(int(duel.get("warden_poise_milli", 0)) / 1000)})}]
 		if status == "active":
-			spec["choices"] = [{"id": "timed_parry", "text": "Parry", "hint": "Turn the blow, and he loses his balance"}, {"id": "sidestep_dodge", "text": "Step aside", "hint": "The answer to the great sweep"},
-				{"id": "quick_slash", "text": "A quick cut", "hint": "Little risk, little harm"}, {"id": "heavy_overhead", "text": "A heavy blow", "hint": "Slow; best when he is reeling"},
-				{"id": "yield_retreat", "text": "Yield", "hint": "There is no shame in it down here"}]
+			spec["choices"] = [{"id": "timed_parry", "text": ScreenWords.w("dungeon.hazards_warden.parry"), "hint": ScreenWords.w("dungeon.hazards_warden.turn_the_blow_and_he_loses_his")}, {"id": "sidestep_dodge", "text": ScreenWords.w("dungeon.hazards_warden.step_aside"), "hint": ScreenWords.w("dungeon.hazards_warden.the_answer_to_the_great_sweep")},
+				{"id": "quick_slash", "text": ScreenWords.w("dungeon.hazards_warden.a_quick_cut"), "hint": ScreenWords.w("dungeon.hazards_warden.little_risk_little_harm")}, {"id": "heavy_overhead", "text": ScreenWords.w("dungeon.hazards_warden.a_heavy_blow"), "hint": ScreenWords.w("dungeon.hazards_warden.slow_best_when_he_is_reeling")},
+				{"id": "yield_retreat", "text": ScreenWords.w("dungeon.hazards_warden.yield"), "hint": ScreenWords.w("dungeon.hazards_warden.there_is_no_shame_in_it_down")}]
 		else:
-			spec["choices"] = [{"id": "again", "text": "Face him again", "hint": "He never refuses"}]
+			spec["choices"] = [{"id": "again", "text": ScreenWords.w("dungeon.hazards_warden.face_him_again"), "hint": ScreenWords.w("dungeon.hazards_warden.he_never_refuses")}]
 	spec["notice"] = {"title": "", "text": last} if last != "" else {}
 	ModalCard.present(_panel_root, _main_panel, spec, _on_card_choice, func() -> void: close_panel())
 
@@ -3158,4 +3150,4 @@ func _make_action_button(text: String, btn_name: String, primary: bool) -> Butto
 
 ## The Warden's swing in words: "HIGH" -> "high", "UNBLOCKABLE_HEAVY" -> "great sweeping".
 static func _arc_word(arc: String) -> String:
-	return {"UNBLOCKABLE_HEAVY": "great sweeping", "THRUST": "thrusting"}.get(arc, arc.to_lower().replace("_", " "))
+	return {"UNBLOCKABLE_HEAVY": ScreenWords.w("dungeon.hazards_warden.great_sweeping"), "THRUST": "thrusting"}.get(arc, arc.to_lower().replace("_", " "))

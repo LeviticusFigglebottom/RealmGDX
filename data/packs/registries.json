@@ -241,7 +241,7 @@
    "luxury": 80
   }
  },
- "refs_doc": "A collection's `refs`: what its rows name that must exist, checked on the merged data for every row a pack wrote. `field` is a dotted place in the row ('[]' each entry of a list, '{}' each key of an object); `what` is the word for it in a report; the names are the keys of `market.base_price` (`market`: true) or the rows at `at` in the document `doc` ('*' is the theme of the file itself). A row that names something that is not there is refused: it goes back to what it was without the pack.",
+ "refs_doc": "A collection's `refs`: what its rows name that must exist, checked on the merged data for every row a pack wrote. `field` is a dotted place in the row ('[]' each entry of a list, '{}' each key of an object); `what` is the word for it in a report; the names are the keys of `market.base_price` (`market`: true) or the rows at `at` in the document `doc` ('*' is the theme of the file itself). `key` is the rows' id field when it is not 'id'; `file` asks instead for a file of that name ('{}'). `choices`: a field that says what kind a row is (`of`: kind -> the keys it needs beside it; `default` when it says none). A row that names something that is not there is refused: it goes back to what it was without the pack.",
  "wide_country": {
   "doc": "Kinds of rows met only in the wide country round the start town. No setting in the game turns that country on today (DataRoot.country_on), so mod_lint and the Mods page say it of a pack that has them.",
   "words": "{kinds}: met only in the wide country round the town, which no setting in the game turns on today. The rest of the pack is there without it.",
@@ -623,6 +623,16 @@
      "key": "id",
      "required": [
       "id"
+     ],
+     "refs": [
+      {
+       "field": "id",
+       "what": "land",
+       "file": [
+        "biomes/{}.json",
+        "world/region_biomes/{}.json"
+       ]
+      }
      ],
      "append_only": true
     }
@@ -1323,6 +1333,15 @@
      "key": "id",
      "required": [
       "id"
+     ],
+     "refs": [
+      {
+       "field": "id",
+       "what": "people",
+       "file": [
+        "cultures/{}.json"
+       ]
+      }
      ]
     }
    ]
@@ -2084,7 +2103,50 @@
       "goal",
       "reward"
      ],
+     "choices": [
+      {
+       "field": "goal.kind",
+       "what": "kind of errand",
+       "default": "bring",
+       "of": {
+        "bring": [
+         "good",
+         "count"
+        ],
+        "word": [
+         "to",
+         "say"
+        ],
+        "look": [
+         "place"
+        ],
+        "clear": [
+         "den"
+        ]
+       }
+      }
+     ],
      "refs": [
+      {
+       "field": "goal.to",
+       "what": "townsman",
+       "doc": "ai/belorgard_residents.json",
+       "at": "residents",
+       "key": "key"
+      },
+      {
+       "field": "goal.place",
+       "what": "place",
+       "doc": "surfacing/wild_places.json",
+       "at": "valley.anchors",
+       "key": "poi"
+      },
+      {
+       "field": "goal.den",
+       "what": "den",
+       "doc": "surfacing/wild_nests.json",
+       "at": "nests"
+      },
       {
        "field": "goal.good",
        "what": "good",
@@ -2362,6 +2424,11 @@
      "required": []
     }
    ]
+  },
+  {
+   "id": "themes.combat.loadout_words",
+   "match": "themes/*/combat/loadout_words.json",
+   "collections": []
   },
   {
    "id": "themes.combat.styles",
@@ -2881,6 +2948,11 @@
   {
    "id": "themes.structures.heraldry",
    "match": "themes/*/structures/heraldry.json",
+   "collections": []
+  },
+  {
+   "id": "themes.structures.material_roles",
+   "match": "themes/*/structures/material_roles.json",
    "collections": []
   },
   {

@@ -4,8 +4,16 @@ extends RefCounted
 ##
 ## The rows live in data/quests/errands.json, read through DataRoot (so the layered loader adds a pack's rows); the
 ## game ships none, so with no pack enabled this class offers nothing and changes nothing. A row carries its own
-## words (the pack's), a goal (a market good brought to the board) and a reward (money, a loot hoard rolled into the
+## words (the pack's), a goal and a reward (money, a loot hoard rolled into the
 ## player's inventory, a spell the player learns). Nothing in a row is executed.
+##
+## A goal is of one of four kinds (`goal.kind`; data/packs/registries.json `choices` refuses any other), each one a thing
+## the valley already keeps in the save, so an errand adds no state of its own:
+##   bring  {good, count}  the goods in the player's pack (the kind a row without `kind` is)
+##   word   {to, say}      the player spoke to that townsman since taking it (a mark on the journal entry)
+##   look   {place}        the place is one the player has found (WildPlacesStore `discovered`)
+##   clear  {den}          the den is empty (WildPlacesStore `nests`, shared: whoever cleared it)
+## All four are handed in at the board.
 ##
 ## Work that one person gives (the theme's quests/giver_work.json: the guild's clerk, the temple's sister, the lord) is a
 ## row with a `giver`: asked for, taken and handed in by talk with them, never on the board (ValleyTalk).
@@ -19,6 +27,11 @@ const REL := "quests/errands.json"
 const ERRAND_PREFIX := "errand_"
 const QUEST_KIND := "errand"
 const DEFAULT_DAYS := 7
+const BRING := "bring"
+const WORD := "word"
+const LOOK := "look"
+const CLEAR := "clear"
+const TOLD := "errand_told"          # on the journal entry: the tick the word was given
 const GIVER_SUB := "quests/giver_work.json"
 const _ThemeData := preload("res://themes/theme_data.gd")
 
@@ -236,10 +249,51 @@ func goal_met(slot: int, errand_id: String) -> bool:
 	if r.is_empty() or s == null or s.get(&"surfaces") == null or not s.surfaces.has_player(slot):
 		return false
 	var g: Dictionary = r["goal"]
+	match kind_of(r):
+		WORD:
+			return _entry(slot, errand_id).has(TOLD)
+		LOOK:
+			var wild := WildPlacesStore.of(s)
+			return wild != null and (wild.slot(slot)["discovered"] as Dictionary).has("wp:" + String(g.get("place", "")))
+		CLEAR:
+			var dens := WildPlacesStore.of(s)
+			var den: Dictionary = dens.nests.get(String(g.get("den", "")), {}) if dens != null else {}
+			return den.has("n") and float(den["n"]) <= 0.0
 	if g.has("tell"):
 		return _told(slot, r)
 	var good := String(g.get("good", ""))
 	return good == "" or s.surfaces.goods_of(slot, StringName(good)) >= maxi(0, int(g.get("count", 0)))
+
+
+static func kind_of(r: Dictionary) -> String:
+	return String((r["goal"] as Dictionary).get("kind", BRING))
+
+
+## Gives the word an errand of `slot`'s carries to the townsman `key`: the words said, [] when there are none for them.
+func give_word(slot: int, key: String) -> Array[String]:
+	var out: Array[String] = []
+	for r: Dictionary in rows():
+		var g: Dictionary = r["goal"]
+		var e := _entry(slot, String(r["id"]))
+		if kind_of(r) == WORD and String(g.get("to", "")) == key and String(e.get("status", "")) == "active" and not e.has(TOLD):
+			if bool(session.quest_log.mark_entry(slot, quest_id_of(String(r["id"])), TOLD, _tick())):
+				out.append(String(g.get("say", "")))
+	return out
+
+
+## ResidentTalk._show's hook: on opening, the player gives the word an errand of theirs carries to this person.
+static func talk_decorate(talk: Object, out: Dictionary, opening: bool) -> Dictionary:
+	if not opening or bool(out.get("closed", false)) or String(talk.get(&"talking_key")) == "":
+		return out
+	var host: Variant = talk.call(&"host_node") if talk.has_method(&"host_node") else null
+	var s: Variant = (host as Object).get(&"session") if host is Object and is_instance_valid(host) else null
+	if not (s is Object) or not (s.get(&"quest_board") is Object):
+		return out
+	var lines: Array = out.get("lines", [])
+	for said: String in s.quest_board.errand_book().give_word(int(talk.get(&"player_slot")), String(talk.get(&"talking_key"))):
+		lines.append({who = int(out.get("npc", 0)), text = said, kind = "errand_word"})
+	out["lines"] = lines
+	return out
 
 
 func _tick() -> int:
@@ -280,7 +334,7 @@ func turn_in(slot: int, errand_id: String) -> Dictionary:
 	var good := String(g.get("good", ""))
 	var rw: Dictionary = r["reward"]
 	var pay := maxi(0, int(rw.get("pay", 0)))
-	if good != "":
+	if good != "" and kind_of(r) == BRING:
 		if bool(rw.get("worth", false)):          # what the goods cost at the town's stalls today, before they leave the pack
 			pay += s.surfaces.buy_price(StringName(good)) * maxi(0, int(g.get("count", 0)))
 		s.surfaces.credit_goods(slot, StringName(good), -maxi(0, int(g.get("count", 0))))

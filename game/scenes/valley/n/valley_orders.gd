@@ -146,17 +146,17 @@ static func validate(d: Dictionary) -> String:
 		if not d.has(m):
 			continue
 		if not (d[m] is Dictionary):
-			return "%s must be a Dictionary" % m
+			return "%s must be a Dictionary" % m  # l10n: ok (a save's fault, for the log)
 		var r: Dictionary = d[m]
 		if r.is_empty():
 			continue
 		if not (r.get("id") is String):
-			return "%s.id must be text" % m
+			return "%s.id must be text" % m  # l10n: ok (a save's fault, for the log)
 		for k: String in (["qty", "until", "pay", "taken"] if m == "order" else ["day"]):
 			if not ValleyLandSave._whole(r.get(k)) or int(r[k]) < 0:
-				return "%s.%s must be a whole number" % [m, k]
+				return "%s.%s must be a whole number" % [m, k]  # l10n: ok (a save's fault, for the log)
 		if r.has("sid") and (not ValleyLandSave._whole(r["sid"]) or int(r["sid"]) <= 0 or not (r.get("who") is String)):
-			return "%s.sid and who must name a town and a person" % m
+			return "%s.sid and who must name a town and a person" % m  # l10n: ok (a save's fault, for the log)
 	return ""
 
 

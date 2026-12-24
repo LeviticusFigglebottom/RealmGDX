@@ -88,7 +88,7 @@ func _run() -> void:
 	lv.action_toggle_dungeon()
 	await _settle(3, 2)
 	lv.hud._sync_compass_and_prompt_from_parent()
-	_ok("L0", lv._in_dungeon and lv.hud.prompt_text() == LivingValley.WAY_OUT_WORDS, "A prompt from above ground does not follow him into the barrow: at its foot the word is the way out",
+	_ok("L0", lv._in_dungeon and lv.hud.prompt_text() == UiPanelModel.shared_strings().tr_marked(LivingValley.WAY_OUT_WORDS), "A prompt from above ground does not follow him into the barrow: at its foot the word is the way out",
 		"prompt '%s'" % lv.hud.prompt_text())
 	lv.hud.show_prompt("[E] Open the chest")
 	lv.hud._sync_compass_and_prompt_from_parent()

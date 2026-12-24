@@ -19,6 +19,7 @@ extends RefCounted
 ##      frame, through the living clock. The bound itself is ValleySkillLessons'; the router and the stables ask it.
 ##  (f) The timber post that teaches nothing (past its level) says so once a family: R8 of AUDIT_1 round 2.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const PROVIDER := "skills"
 const TRAINER_ID := "skills:drill_master"
 const TRAINER_REACH_M := 2.2
@@ -31,20 +32,20 @@ const TOAST_LOG_MAX := 24
 
 ## How the world names a family's practice in a toast.
 const FAMILY_WORK := {
-	"blade": "blade work",
-	"short": "short-blade work",
-	"heavy": "heavy-weapon work",
-	"polearm": "polearm work",
+	"blade": "valley.skills_life.blade_work",
+	"short": "valley.skills_life.short_blade_work",
+	"heavy": "valley.skills_life.heavy_weapon_work",
+	"polearm": "valley.skills_life.polearm_work",
 	"ranged": "marksmanship",
 	"unarmed": "brawling",
 }
 const FAMILY_NAME := {
-	"blade": "Blades",
-	"short": "Short blades",
-	"heavy": "Heavy weapons",
-	"polearm": "Polearms",
-	"ranged": "Bows and throwing",
-	"unarmed": "Unarmed",
+	"blade": "valley.skills_life.blades",
+	"short": "valley.skills_life.short_blades",
+	"heavy": "valley.skills_life.heavy_weapons",
+	"polearm": "valley.skills_life.polearms",
+	"ranged": "valley.skills_life.bows_and_throwing",
+	"unarmed": "valley.skills_life.unarmed",
 }
 
 var toast_log: Array[String] = []       # the lines shown, newest last (tests and tools read it)
@@ -123,10 +124,10 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:
 	if String(t.get("id", "")) == TRAINER_ID:
-		var txt := "[@interact] Ask the drill-master for a lesson"
+		var txt := ScreenWords.raw("valley.skills_life.ask_the_drill_master_for_a")
 		var bl := ValleySkillLessons.of(_session(lv))
 		var chk: Dictionary = bl.bound_check(_slot(lv), "lesson") if bl != null else {"ok": true}
-		return txt if bool(chk["ok"]) else "%s: taken today, again after dawn (%s)" % [txt, String(chk["at"])]
+		return txt if bool(chk["ok"]) else ScreenWords.w("valley.skills_life.taken_today_again_after_dawn", {"txt": txt, "at": String(chk["at"])})
 	return ""
 
 
@@ -240,9 +241,9 @@ func _watch_levels(lv: Node) -> void:
 				if not was_perks.has(pid_v):
 					got_perk = true
 					var pname := String((ws.perks_by_id.get(String(pid_v), {}) as Dictionary).get("display_name", String(pid_v)))
-					_queue_toast(fam, "perk", "Your %s is sharper: %s." % [String(FAMILY_WORK.get(fam, fam)), pname])
+					_queue_toast(fam, "perk", ScreenWords.w("valley.skills_life.your_is_sharper", {"family_work": ScreenWords.w(FAMILY_WORK.get(fam, fam)), "pname": pname}))
 			if not got_perk and lvl > int(_levels[fam]):
-				_queue_toast(fam, "level", "Your %s improves (%d)." % [String(FAMILY_WORK.get(fam, fam)), lvl])
+				_queue_toast(fam, "level", ScreenWords.w("valley.skills_life.your_improves", {"family_work": ScreenWords.w(FAMILY_WORK.get(fam, fam)), "lvl": lvl}))
 		_levels[fam] = lvl
 		_perks[fam] = perks
 
@@ -267,9 +268,9 @@ func _watch_post(lv: Node) -> void:
 	if why != "dummy_level_cap_reached" and why != "dummy_xp_cap_reached":
 		return
 	_post_told[fam] = true
-	var work := String(FAMILY_WORK.get(fam, fam))
-	var line := "The post has taught your %s all it can (it teaches to level %d). The drill-master and real fights teach the rest." % [work, WeaponSkills.DUMMY_MAX_LEVEL] \
-		if why == "dummy_level_cap_reached" else "The post has taught your %s all it can for now. The drill-master and real fights teach the rest." % work
+	var work := ScreenWords.w(FAMILY_WORK.get(fam, fam))
+	var line := ScreenWords.w("valley.skills_life.the_post_has_taught_your_all_it", {"work": work, "dummy_max_level": int(WeaponSkills.DUMMY_MAX_LEVEL)}) \
+		if why == "dummy_level_cap_reached" else ScreenWords.w("valley.skills_life.the_post_has_taught_your_all_it_2", {"work": work})
 	_queue_toast("post:" + fam, "post", line)
 
 
@@ -350,17 +351,17 @@ func _on_command_applied(rec: Dictionary) -> void:
 			s.purse.reconcile(slot)
 	var after := float(res["after"])
 	last_shift = {"skill": skill, "before": before, "after": after, "bonus_cp": bonus, "workplace": wp}
-	var line := "Smithing %d. The smith adds %s for a skilled hand." % [int(floor(after)), VoiceWords.money(bonus)] if bonus > 0 \
-		else "Smithing %d. The smith watches your hammer and says nothing." % int(floor(after))
+	var line := ScreenWords.w("valley.skills_life.smithing_the_smith_adds_for_a", {"floor": int(floor(after)), "money": VoiceWords.money(bonus)}) if bonus > 0 \
+		else ScreenWords.w("valley.skills_life.smithing_the_smith_watches_your", {"floor": int(floor(after))})
 	if int(floor(after)) > int(floor(before)):
-		line = "Your smithing improves (%d). The smith adds %s for a skilled hand." % [int(floor(after)), VoiceWords.money(bonus)]
+		line = ScreenWords.w("valley.skills_life.your_smithing_improves_the", {"floor": int(floor(after)), "money": VoiceWords.money(bonus)})
 	elif after <= before:
-		line = "Smithing %d. Plain shifts have taught you all they can; the rest is in the crafting." % int(floor(after))
+		line = ScreenWords.w("valley.skills_life.smithing_plain_shifts_have", {"floor": int(floor(after))})
 	if sk_book != null and sk_book.has_slot(slot):
 		# cloud SK: the skill tree owns the smithing level the player sees (and toasts its rise itself).
 		var tl := sk_book.level(slot, "smithing")
-		line = ("Smithing %d. The smith adds %d copper for a skilled hand." % [tl, bonus]) if bonus > 0 \
-			else ("Smithing %d. The smith watches your hammer and says nothing." % tl)
+		line = (ScreenWords.w("valley.skills_life.smithing_the_smith_adds_copper", {"tl": int(tl), "bonus": int(bonus)})) if bonus > 0 \
+			else (ScreenWords.w("valley.skills_life.smithing_the_smith_watches_your_2", {"tl": int(tl)}))
 	_queue_toast("trade:" + skill, "trade", line)
 
 
@@ -395,23 +396,23 @@ func _present_card(lv: Node, notice: Dictionary) -> void:
 		var at_cap := String(chk["reason"]) == "cap"
 		choices.append({
 			"id": "lesson_" + fam,
-			"text": "%s (%d): a lesson for %s" % [String(FAMILY_NAME.get(fam, fam)), lvl, VoiceWords.money(int(chk["price_cp"]))] if not at_cap
-				else "%s (%d): he has no more to teach" % [String(FAMILY_NAME.get(fam, fam)), lvl],
-			"hint": ("Again after dawn (%s)." % String(chk["at"])) if String(chk["reason"]) == "today"
-				else "An hour of drill, about one step better. Past %d you learn only in real fights." % ValleySkillLessons.LESSON_MAX_LEVEL,
+			"text": ScreenWords.w("valley.skills_life.a_lesson_for", {"family_name": ScreenWords.w(FAMILY_NAME.get(fam, fam)), "lvl": lvl, "price_cp": VoiceWords.money(int(chk["price_cp"]))}) if not at_cap
+				else ScreenWords.w("valley.skills_life.he_has_no_more_to_teach", {"family_name": ScreenWords.w(FAMILY_NAME.get(fam, fam)), "lvl": lvl}),
+			"hint": (ScreenWords.w("valley.skills_life.again_after_dawn", {"at": String(chk["at"])})) if String(chk["reason"]) == "today"
+				else ScreenWords.w("valley.skills_life.an_hour_of_drill_about_one_step", {"lesson_max_level": int(ValleySkillLessons.LESSON_MAX_LEVEL)}),
 			"enabled": not at_cap,
 		})
 	choices.append_array(ValleySkillBookLife.trainer_choices(lv))  # cloud SK: unlearn a chosen weapon perk
-	choices.append({"id": "leave", "text": "Thank him and go", "hint": "", "enabled": true})
+	choices.append({"id": "leave", "text": ScreenWords.w("valley.skills_life.thank_him_and_go"), "hint": "", "enabled": true})
 	_card.present({
-		"title": "The Drill-Master",
-		"subtitle": "Lessons at the drill ring",
-		"body": "A grey veteran leans on the rail. \"I can show you the forms. What you keep, you learn with steel that bites back.\"",
+		"title": ScreenWords.w("valley.skills_life.the_drill_master"),
+		"subtitle": ScreenWords.w("valley.skills_life.lessons_at_the_drill_ring"),
+		"body": ScreenWords.w("valley.skills_life.a_grey_veteran_leans_on_the"),
 		"facts": [
-			{"k": "Your purse", "v": VoiceWords.money(int(s.surfaces.coin_of(slot)))},
-			{"k": "Today", "v": "One lesson, an hour long" if lessons.left_today(slot) > 0
-				else "Taken: again after dawn (%s)" % String(lessons.bound_check(slot, "lesson")["at"])},
-			{"k": "He teaches to", "v": "level %d" % ValleySkillLessons.LESSON_MAX_LEVEL},
+			{"k": ScreenWords.w("valley.road_encounters.your_purse"), "v": VoiceWords.money(int(s.surfaces.coin_of(slot)))},
+			{"k": ScreenWords.w("valley.skills_life.today"), "v": ScreenWords.w("valley.skills_life.one_lesson_an_hour_long") if lessons.left_today(slot) > 0
+				else ScreenWords.w("valley.skills_life.taken_again_after_dawn", {"at": String(lessons.bound_check(slot, "lesson")["at"])})},
+			{"k": ScreenWords.w("valley.skills_life.he_teaches_to"), "v": ScreenWords.w("valley.skills_life.level", {"lesson_max_level": int(ValleySkillLessons.LESSON_MAX_LEVEL)})},
 		],
 		"notice": notice,
 		"choices": choices,
@@ -436,20 +437,20 @@ func _on_card_choice(choice_id: String) -> void:
 	var fam := choice_id.trim_prefix("lesson_")
 	var res := ValleySkillLessons.of(_session(lv)).take(_slot(lv), fam)
 	last_lesson = res
-	var work := String(FAMILY_WORK.get(fam, fam))
+	var work := ScreenWords.w(FAMILY_WORK.get(fam, fam))
 	var notice := {}
 	if bool(res.get("ok", false)):
-		notice = {"title": "A Hard Hour", "text": "You paid %s. Sweat and bruises, and your %s improves (%d)." % [VoiceWords.money(int(res["price_cp"])), work, int(res["level"])]}
+		notice = {"title": ScreenWords.w("valley.skills_life.a_hard_hour"), "text": ScreenWords.w("valley.skills_life.you_paid_sweat_and_bruises_and", {"price_cp": VoiceWords.money(int(res["price_cp"])), "work": work, "level": int(res["level"])})}
 	else:
 		match String(res.get("reason", "")):
 			"broke":
-				notice = {"title": "No Pay, No Lesson", "text": "The lesson is %s and your purse will not cover it." % VoiceWords.money(int(res.get("price_cp", 0)))}
+				notice = {"title": ScreenWords.w("valley.skills_life.no_pay_no_lesson"), "text": ScreenWords.w("valley.skills_life.the_lesson_is_and_your_purse", {"price_cp": VoiceWords.money(int(res.get("price_cp", 0)))})}
 			"today":
-				notice = {"title": "Enough for Today", "text": ValleySkillLessons.of(_session(lv)).refusal_line(_slot(lv), "lesson")}
+				notice = {"title": ScreenWords.w("valley.skills_life.enough_for_today"), "text": ValleySkillLessons.of(_session(lv)).refusal_line(_slot(lv), "lesson")}
 			"cap":
-				notice = {"title": "Nothing More to Teach", "text": "\"I have shown you every form I know. The rest is learned in real fights.\""}
+				notice = {"title": ScreenWords.w("valley.skills_life.nothing_more_to_teach"), "text": ScreenWords.w("valley.skills_life.i_have_shown_you_every_form_i")}
 			_:
-				notice = {"title": "Not Now", "text": "He shakes his head."}
+				notice = {"title": ScreenWords.w("valley.skills_life.not_now"), "text": ScreenWords.w("valley.skills_life.he_shakes_his_head")}
 	apply_felt_mods(lv)
 	_present_card(lv, notice)
 

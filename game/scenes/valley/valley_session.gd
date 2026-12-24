@@ -9,6 +9,7 @@ extends RefCounted
 ##   - QuestData + QuestDirector + PlayerQuestLog + ChronicleBook + NoticeFeed
 ## Strictly MULTIPLAYER_READY (docs/MULTIPLAYER_READY.md): ZERO player singletons; every action keyed by `player_slot: int`.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _DataRoot = preload("res://core/data_root.gd")
 const _QuestData = preload("res://quests/quest_data.gd")
 const _QuestDirector = preload("res://quests/quest_director.gd")
@@ -790,6 +791,7 @@ func _current_chronicle_tick() -> int:
 func _adopt_wizard_chronicle(ch: Object, overrides: Dictionary, threads: int) -> void:
 	game_session.chronicle = ch
 	game_session.bus.chronicle = ch
+	CultureRegistry.begin(CultureRegistry.plan(overrides))
 	game_session.world_seed = int(ch.call(&"get_seed")) if ch.has_method(&"get_seed") else world_seed
 	game_session.preset_name = preset_name
 	game_session.config_overrides = overrides.duplicate(true)
@@ -2762,7 +2764,7 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 			"burn_granary": "Granary Put to the Torch",
 			"deliver_grain": "Grain Relief Delivered",
 			"kill_bandit_captain": "Bandit Captain Slain",
-			"clear_lair": "The Den Is Empty",
+			"clear_lair": ScreenWords.w("valley.session.the_den_is_empty"),
 			"raid_caravan": "Valley Caravan Raided",
 			"escort_caravan": "Caravan Escorted Safely",
 		}
@@ -2770,7 +2772,7 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 			"burn_granary": "Fire consumed the tithe granary at %s; grain prices surged across the square." % sname,
 			"deliver_grain": "Delivered sacks of grain into %s, easing hunger and steadying market prices." % sname,
 			"kill_bandit_captain": "Cleared the raider leader menacing %s and restored safety to the road." % sname,
-			"clear_lair": "The beasts that hunted round %s are dead. The herds can go out again." % sname,
+			"clear_lair": ScreenWords.w("valley.session.the_beasts_that_hunted_round", {"town": sname}),
 			"raid_caravan": "Plundered a valley trade caravan on the road; merchants brace for shortages.",
 			"escort_caravan": "Saw a trade caravan safely through to market in %s." % sname,
 		}
@@ -2936,12 +2938,7 @@ func build_dialogue_snapshot(player_slot: int = 0, settlement_id: int = 0) -> Di
 		var surfs: Dictionary = q.get("surfaces", {})
 		var clk: Dictionary = q.get("clock", {})
 		if qstate == "active":
-			lines.append("%s: %s (%dd left, %s)." % [
-				String(surfs.get("title", q.get("quest_kind", "Matter"))),
-				String(surfs.get("giver_offer", "")),
-				int(clk.get("days_remaining", 0)),
-				String(clk.get("stage", "simmer")),
-			])
+			lines.append(ScreenWords.w("valley.session.d_left", {"quest_kind": String(surfs.get("title", q.get("quest_kind", "Matter"))), "giver_offer": String(surfs.get("giver_offer", "")), "days_remaining": int(clk.get("days_remaining", 0)), "stage": String(clk.get("stage", "simmer"))}))
 		else:
 			lines.append("%s [%s]: %s" % [
 				String(surfs.get("title", q.get("quest_kind", "Matter"))),
@@ -3972,6 +3969,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			out["own_rules"] = _session.own_rules.duplicate(true)
 		if not _session.pack_preset.is_empty():
 			out["pack_preset"] = _session.pack_preset.duplicate(true)
+		if not CultureRegistry.record().is_empty():
+			out["pack_peoples"] = CultureRegistry.record()
 		if _session.weather_sim != null:
 			out["weather_state"] = _session.weather_sim.export_state_dict(true)
 		if _session.m9_world != null and not _session.m9_world.active_slots().is_empty():
@@ -4222,6 +4221,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			return "TRVL.own_rules must be a Dictionary"
 		if vs.has("pack_preset") and not (vs["pack_preset"] is Dictionary):
 			return "TRVL.pack_preset must be a Dictionary"
+		if vs.has("pack_peoples") and CultureRegistry.fault(vs["pack_peoples"]) != "":
+			return "TRVL.pack_peoples " + CultureRegistry.fault(vs["pack_peoples"])
 		if vs.has("kept_places") and not (vs["kept_places"] is Array):
 			return "TRVL.kept_places must be an Array"
 		if vs.has("journey") and not (vs["journey"] is Dictionary):

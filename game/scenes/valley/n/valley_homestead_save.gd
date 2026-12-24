@@ -21,7 +21,7 @@ class Adapter extends RefCounted:
 	var load_seq := 0                    # bumped by every load (begin_load)
 
 	func save_chunk_tag() -> String:
-		return "TRVL"
+		return "TRVL"  # l10n: ok (a save's fault, for the log)
 
 	func save_chunk_scope() -> String:
 		return "mixed"
@@ -91,31 +91,31 @@ static func validate(d: Dictionary) -> String:
 	if not _whole(d.get("schema_version", -1)) or int(d.get("schema_version", -1)) != SCHEMA_VERSION:
 		return "unsupported schema_version"
 	if not _whole(d.get("site", -1)) or int(d.get("site", -1)) < 0 or int(d.get("site", -1)) > 63:
-		return "site must be a whole number 0..63"
+		return "site must be a whole number 0..63"  # l10n: ok (a save's fault, for the log)
 	if not _whole(d.get("settlement", 0)) or int(d.get("settlement", 0)) < 0:
-		return "settlement must be a whole number >= 0"
+		return "settlement must be a whole number >= 0"  # l10n: ok (a save's fault, for the log)
 	if not (d.get("plan", "") is String) or not (d.get("shop", "") is String):
-		return "plan and shop must be strings"
+		return "plan and shop must be strings"  # l10n: ok (a save's fault, for the log)
 	var pile: Variant = d.get("pile", {})
 	if not (pile is Dictionary):
-		return "pile must be a Dictionary"
+		return "pile must be a Dictionary"  # l10n: ok (a save's fault, for the log)
 	for k: Variant in (pile as Dictionary).keys():
 		if not (String(k) in GOODS):
-			return "pile holds an unknown good %s" % String(k)
+			return "pile holds an unknown good %s" % String(k)  # l10n: ok (a save's fault, for the log)
 		var n: Variant = (pile as Dictionary)[k]
 		if not _whole(n) or int(n) < 0 or int(n) > 100000:
-			return "pile.%s must be a whole number >= 0" % String(k)
+			return "pile.%s must be a whole number >= 0" % String(k)  # l10n: ok (a save's fault, for the log)
 	for k2: String in ["paid_stage", "work_days"]:
 		if not _whole(d.get(k2, 0)) or int(d.get(k2, 0)) < -1 or int(d.get(k2, 0)) > 1000:
-			return "%s must be a whole number" % k2
+			return "%s must be a whole number" % k2  # l10n: ok (a save's fault, for the log)
 	var pl: Variant = d.get("places", {})
 	if not (pl is Dictionary):
-		return "places must be a Dictionary"
+		return "places must be a Dictionary"  # l10n: ok (a save's fault, for the log)
 	for k3: Variant in (pl as Dictionary).keys():
 		if not (String(k3) in PLACES):
-			return "places holds an unknown piece %s" % String(k3)
+			return "places holds an unknown piece %s" % String(k3)  # l10n: ok (a save's fault, for the log)
 		if not _whole((pl as Dictionary)[k3]) or int((pl as Dictionary)[k3]) != 1:
-			return "places.%s must be 1" % String(k3)
+			return "places.%s must be 1" % String(k3)  # l10n: ok (a save's fault, for the log)
 	return ""
 
 

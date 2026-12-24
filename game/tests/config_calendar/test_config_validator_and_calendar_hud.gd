@@ -82,7 +82,7 @@ func _run() -> void:
 	var hp_cnt := val.host_pref_count()
 	_gate(
 		"G01", "Live schema.json & client_prefs.json loaded cleanly via DataRoot",
-		val.is_ready() and val.schema_load_errors.is_empty() and w_cnt >= 250 and cp_cnt == 45 and pp_cnt == 39 and hp_cnt == 6 and val.known_biomes.size() >= 30,
+		val.is_ready() and val.schema_load_errors.is_empty() and w_cnt >= 250 and cp_cnt == 46 and pp_cnt == 40 and hp_cnt == 6 and val.known_biomes.size() >= 30,
 		"world_knobs=%d client_prefs=%d (per_player=%d host=%d) biomes=%d" % [w_cnt, cp_cnt, pp_cnt, hp_cnt, val.known_biomes.size()]
 	)
 

@@ -112,7 +112,7 @@ static func talk_card(sf: ValleySurfaces, slot: int, t: Dictionary, keeper_name:
 		choices.append({"id": "take", "text": String(c.get("take", "%s")) % VoiceWords.money(ask), "enabled": true})
 	else:
 		choices.append({"id": "turn", "text": String(c.get("turn_sell" if buying else "turn_buy", "")), "enabled": true})
-	choices.append({"id": "leave", "text": String(c.get("leave", "Leave it at that")), "enabled": true})
+	choices.append({"id": "leave", "text": String(c.get("leave", "leave")), "enabled": true})
 	var moods: Array = c.get("patience", [""])
 	return {"choices": choices, "body": "%s\n%s\n%s" % [said, String(c.get("ask_buy" if buying else "ask_sell", "%s %s %s")) % [keeper_name, VoiceWords.money(ask), ValleySurfaces.display_name(good).to_lower()],
 		String(moods[clampi(int(t.patience), 0, moods.size() - 1)])]}
@@ -130,7 +130,7 @@ static func row(sf: ValleySurfaces, slot: int, keeper: int, day: int, keeper_nam
 	if not d.is_empty():
 		var sour := int(d.bp) > BP if String(d.side) == "buy" else int(d.bp) < BP
 		hint = String(c.get("row_sour" if sour else "row_done", "%s")) % keeper_name
-	return {"id": "haggle", "text": String(c.get("row", "Haggle with %s")) % keeper_name, "enabled": d.is_empty(), "hint": hint}
+	return {"id": "haggle", "text": String(c.get("row", "%s")) % keeper_name, "enabled": d.is_empty(), "hint": hint}
 
 
 ## What was settled holds at this keeper's stall until the day is out. Returns the words for it ("" when nothing moved).

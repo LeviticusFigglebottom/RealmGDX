@@ -2,8 +2,9 @@ extends RefCounted
 ## The inn's quirk tells as prose, never as stage directions: the owner read "(Mags: stare)" as a script note, so a cue
 ## id is a sentence, "Mags watches you.". Barks are BarkLabel.spoken / BarkLabel.told. Static helpers, no state, no RNG.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 ## Quirk tell cues (people/data/quirks.json "tell.cue") as what the player sees the person do.
-const TELL_PROSE := {
+const TELL_PROSE := {  # l10n: ok (the cues SaidGestures plays by)
 	"count_coins": "counts coins under the table",
 	"dice_rattle": "rattles dice in a cup",
 	"fiddle": "fiddles with something in a pocket",

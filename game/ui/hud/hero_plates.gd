@@ -9,6 +9,7 @@ const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const Layout := preload("res://ui/kit/hud_layout.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
+const WORDS_REL := "combat/loadout_words.json"
 const VH := preload("res://scenes/valley/valley_hud.gd")
 
 var vitals: HBoxContainer
@@ -32,7 +33,7 @@ func mount(root: Control, text_scale := 1.0) -> void:
 	vitals.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vitals.add_theme_constant_override(&"separation", 6)
 	root.add_child(vitals)
-	_crest = VH._ArtPiece.new("hud_iron/crest", 0.9 * s, false)
+	_crest = VH._ArtPiece.new(Art.HUD + "/crest", 0.9 * s, false)
 	_crest.size_flags_vertical = Control.SIZE_SHRINK_END
 	vitals.add_child(_crest)
 	var bars := VBoxContainer.new()
@@ -40,12 +41,12 @@ func mount(root: Control, text_scale := 1.0) -> void:
 	bars.alignment = BoxContainer.ALIGNMENT_END
 	bars.add_theme_constant_override(&"separation", 2)
 	vitals.add_child(bars)
-	health = VH._VitalBar.new(VH.COL_HEALTH, "hud_iron/stud_heart", 250.0, 18.0)
+	health = VH._VitalBar.new(VH.COL_HEALTH, Art.HUD + "/stud_heart", 250.0, 18.0)
 	health.show_ghost = true
-	stamina = VH._VitalBar.new(VH.COL_STAMINA, "hud_iron/stud_chevron", 214.0, 16.0)
+	stamina = VH._VitalBar.new(VH.COL_STAMINA, Art.HUD + "/stud_chevron", 214.0, 16.0)
 	stamina.show_recover = true
 	stamina.low_below = VH.STAMINA_LOW
-	will = VH._VitalBar.new(VH.COL_FOCUS, "hud_iron/stud_star", 214.0, 16.0)
+	will = VH._VitalBar.new(VH.COL_FOCUS, Art.HUD + "/stud_star", 214.0, 16.0)
 	for b: Array in [[health, "Bar_hp"], [stamina, "Bar_st"], [will, "Bar_will"]]:
 		(b[0] as Control).name = b[1]
 		(b[0] as VH._VitalBar).set_bar_scale(s)
@@ -66,7 +67,7 @@ func mount(root: Control, text_scale := 1.0) -> void:
 	weapons.add_child(row)
 	for i in WeaponLoadoutController.SLOT_COUNT:
 		var w := VH._WeaponSlot.new()
-		w.apply(s, Art.ink("hud_iron"))
+		w.apply(s, Art.ink(Art.HUD))
 		row.add_child(w)
 		_slots.append(w)
 	VH.corner_ground(row)
@@ -81,7 +82,7 @@ func mount(root: Control, text_scale := 1.0) -> void:
 	if f != null:
 		weapon_name.add_theme_font_override(&"font", f)
 	weapon_name.add_theme_font_size_override(&"font_size", Metrics.font(18.0, s, Metrics.FLOOR_BODY))
-	weapon_name.add_theme_color_override(&"font_color", Art.ink("hud_iron"))
+	weapon_name.add_theme_color_override(&"font_color", Art.ink(Art.HUD))
 	Art.outline_label(weapon_name, 4)
 	weapons.add_child(weapon_name)
 	Layout.tag(weapons, Layout.WEAPONS)
@@ -169,26 +170,15 @@ func _apply_alpha() -> void:
 
 ## A weapon's name in a socket: the kind alone.
 static func short_name(archetype: String) -> String:
-	match archetype:
-		"arming_sword": return "Sword"
-		"bastard_longsword": return "Longsword"
-		"great_dane_axe": return "Dane Axe"
-		"flanged_mace": return "Mace"
-		"lucerne_warhammer": return "Hammer"
-		"ash_spear": return "Spear"
-		"rondel_dagger": return "Dagger"
-		"recurve_bow": return "Bow"
-		"spell_staff": return "Staff"
-		"unarmed": return "Fists"
-		_: return archetype.replace("_", " ").capitalize()
+	return String((ThemeData.table(WORDS_REL).get("short", {}) as Dictionary).get(archetype, archetype.replace("_", " ").capitalize()))
 
 
-## A socket's full name: "Arming Sword & Heater Shield".
+## A socket's full name: the weapon, and the shield with it.
 static func title_of(slot: Dictionary) -> String:
 	if String(slot.get("title", "")) != "":
 		return String(slot["title"])
 	if bool(slot.get("empty", false)):
-		return "Bare hands"
+		return String(ThemeData.table(WORDS_REL).get("bare", ""))
 	var shield := String(slot.get("shield_kind", ""))
-	var arch := String(slot.get("archetype", "arming_sword")).replace("_", " ").capitalize()
+	var arch := String(slot.get("archetype", ThemeData.table(WORDS_REL).get("default", ""))).replace("_", " ").capitalize()
 	return "%s & %s" % [arch, shield.replace("_", " ").capitalize()] if shield != "" else arch

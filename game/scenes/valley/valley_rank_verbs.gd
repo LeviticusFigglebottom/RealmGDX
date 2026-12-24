@@ -15,6 +15,7 @@ extends RefCounted
 ## A GameSession subsystem ("rank_verbs", PLYR chunk, per slot): cooldown days, shift and requisition counts.
 ## Strictly per player slot; no singletons; no RNG (the requisitioned weapon is LootRoller's deterministic roll).
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const SUB_NAME := "rank_verbs"
 const SCHEMA_VERSION := 1
 const CHOICE_PREFIX := "rank_"
@@ -89,7 +90,7 @@ func page_lines_for(slot: int, faction_id: String) -> Array[String]:
 	var home := faction_id == home_faction(slot)
 	var lines := RankPrivileges.page_lines(r, realm_name(faction_id), RankPrivileges.band_size_for_rank(int(r.get("rank_index", 0)), scale), home)
 	if not home:
-		lines.append("Rank verbs in %s follow %s." % [_place_name(place_of(slot)), realm_name(home_faction(slot))])
+		lines.append(ScreenWords.w("valley.rank_verbs.rank_verbs_in_follow", {"place_name": _place_name(place_of(slot)), "realm_name": realm_name(home_faction(slot))}))
 	return lines
 
 
@@ -130,7 +131,7 @@ func home_faction(slot: int) -> String:
 func realm_name(fid: String) -> String:
 	var fl := _ledger()
 	if fl == null or not fl.factions.has(fid):
-		return "the realm"
+		return ScreenWords.w("valley.activity_stations.the_realm_2")
 	return String((fl.factions[fid] as Dictionary).get("name", fid))
 
 
@@ -156,7 +157,7 @@ func max_band_size(slot: int) -> int:
 func gate(slot: int, verb_id: String) -> Dictionary:
 	var vd := RankPrivileges.verb(verb_id)
 	if vd.is_empty():
-		return {"ok": false, "reason": "unknown_verb", "reason_text": "There is no such privilege."}
+		return {"ok": false, "reason": "unknown_verb", "reason_text": ScreenWords.w("valley.rank_verbs.there_is_no_such_privilege")}
 	var fid := home_faction(slot)
 	var r := rep(slot)
 	if fid == "" or r.is_empty():
@@ -222,7 +223,7 @@ func perform(choice_or_verb: String, slot: int, minute: int = -1) -> Dictionary:
 			return _requisition_gear(slot, g)
 		"draw_rations":
 			return _draw_rations(slot, g)
-	return {"ok": false, "error": "not_a_card_verb", "reason_text": "That is done elsewhere."}
+	return {"ok": false, "error": "not_a_card_verb", "reason_text": ScreenWords.w("valley.rank_verbs.that_is_done_elsewhere")}
 
 
 func _st(slot: int) -> Dictionary:
@@ -397,12 +398,9 @@ func _watch_shift(slot: int, g: Dictionary) -> Dictionary:
 	_keep_promise(slot)
 	_owe(slot, SHIFT_MINUTES)
 	var wn := watch_notices(slot)
-	var detail := "%s for %s on the road%s. The watch counts %s near, %d under arms, and the town's unrest at %d in the hundred. %s Your purse holds %s." % [
-		VoiceWords.money(pay), VoiceWords.count(SHIFT_MINUTES / 60, "hour"),
-		", at war pay" if wars > 0 else "", VoiceWords.count(int(wn["hostile_parties"]), "hostile band"), int(wn["hostile_troops"]),
-		int(round(float(wn["unrest"]) * 100.0)), standing_words(slot, fid), VoiceWords.money(purse_after)]
-	return {"ok": true, "audio_cue": "ui_coin_clink", "badge": "Shift paid, %s" % VoiceWords.money(pay), "detail": detail,
-		"notice_line": "The watch of %s paid you %s for a shift on the road." % [realm_name(fid), VoiceWords.money(pay)],
+	var detail := ScreenWords.w("valley.rank_verbs.for_on_the_road_the_watch", {"money": VoiceWords.money(pay), "count": VoiceWords.count(SHIFT_MINUTES / 60, "hour"), "wars": ScreenWords.w("valley.rank_verbs.at_war_pay") if wars > 0 else "", "hostile_parties": VoiceWords.count(int(wn["hostile_parties"]), ScreenWords.w("valley.rank_verbs.hostile_band")), "hostile_troops": int(wn["hostile_troops"]), "unrest": int(round(float(wn["unrest"]) * 100.0)), "standing_words": standing_words(slot, fid), "money2": VoiceWords.money(purse_after)})
+	return {"ok": true, "audio_cue": "ui_coin_clink", "badge": ScreenWords.w("valley.rank_verbs.shift_paid", {"money": VoiceWords.money(pay)}), "detail": detail,
+		"notice_line": ScreenWords.w("valley.rank_verbs.the_watch_of_paid_you_for_a", {"realm_name": realm_name(fid), "money": VoiceWords.money(pay)}),
 		"sim_result": {"pay_cp": pay, "wars": wars, "notices": wn, "deed": deed, "purse": purse_after, "minutes": SHIFT_MINUTES}}
 
 
@@ -415,7 +413,7 @@ func _requisition_gear(slot: int, g: Dictionary) -> Dictionary:
 	var m9: Variant = session.get(&"m9_world")
 	var led: ItemLedger = (m9 as M9WorldState).item_ledger if m9 is M9WorldState else null
 	if led == null or not led.is_slot_active(slot):
-		return {"ok": false, "error": "no_ledger", "reason_text": "You have no pack to carry it in."}
+		return {"ok": false, "error": "no_ledger", "reason_text": ScreenWords.w("valley.rank_verbs.you_have_no_pack_to_carry_it_in")}
 	var biome := String(session.call(&"active_hamlet_biome")) if session.has_method(&"active_hamlet_biome") else ""
 	if not led.data.biome_profiles.has(biome):
 		var keys := led.data.biome_profiles.keys()
@@ -425,14 +423,14 @@ func _requisition_gear(slot: int, g: Dictionary) -> Dictionary:
 	var year := int(ch.call(&"get_year")) if ch != null and ch.has_method(&"get_year") else 100
 	var fid := String(g["faction"])
 	var sid := place_of(slot)
-	var place := String(session.call(&"recorded_name", sid)) if session.has_method(&"recorded_name") else "the yard"
+	var place := String(session.call(&"recorded_name", sid)) if session.has_method(&"recorded_name") else ScreenWords.w("valley.rank_verbs.the_yard")
 	var st := _st(slot)
 	var quartermaster := 0x51000000 + slot * 4096 + int(st["requisitions"])
 	var seed_v := int(session.get(&"world_seed"))
-	var rolled := LootRoller.roll_npc_weapon(led.data, biome, place, quartermaster, "Quartermaster",
+	var rolled := LootRoller.roll_npc_weapon(led.data, biome, place, quartermaster, ScreenWords.w("valley.rank_verbs.quartermaster"),
 		String(vd.get("quality", "middling")), seed_v, year, now_tick(), String(vd.get("weapon_base", "wpn.blade.arming")))
 	if not bool(rolled.get("ok", false)):
-		return {"ok": false, "error": "stores_empty", "reason_text": "The stores have nothing to give."}
+		return {"ok": false, "error": "stores_empty", "reason_text": ScreenWords.w("valley.rank_verbs.the_stores_have_nothing_to_give")}
 	var it: ItemModel = rolled["item"]
 	var gs: GameSession = session.get(&"game_session") as GameSession
 	var pid := int(gs.slots.person_of(slot)) if gs != null and gs.slots.is_active(slot) else 0
@@ -440,16 +438,16 @@ func _requisition_gear(slot: int, g: Dictionary) -> Dictionary:
 	it.owner_of_record = pid
 	var added := led.add_item(slot, it, "")
 	if not bool(added.get("ok", false)):
-		return {"ok": false, "error": "pack_full", "reason_text": String(added.get("error", "Your pack will not take it."))}
+		return {"ok": false, "error": "pack_full", "reason_text": String(added.get("error", ScreenWords.w("valley.rank_verbs.your_pack_will_not_take_it")))}
 	(st["last_day"] as Dictionary)["requisition_gear"] = today()
 	st["requisitions"] = int(st["requisitions"]) + 1
 	var purse: Variant = session.get(&"purse")
 	if purse is ValleyPurse:
 		(purse as ValleyPurse).reconcile(slot)
 	var nm := it.display_name if it.display_name != "" else String(vd.get("weapon_base", "a weapon"))
-	return {"ok": true, "audio_cue": "clang_metal", "badge": "Requisitioned",
-		"detail": "%s from the stores of %s. You may draw again %s." % [nm, realm_name(fid), "tomorrow" if every == 1 else "in %s" % VoiceWords.count(every, "day")],
-		"notice_line": "The realm's stores gave you %s." % nm,
+	return {"ok": true, "audio_cue": "clang_metal", "badge": ScreenWords.w("valley.rank_verbs.requisitioned"),
+		"detail": ScreenWords.w("valley.rank_verbs.from_the_stores_of_you_may_draw", {"nm": nm, "realm_name": realm_name(fid), "every": "tomorrow" if every == 1 else "in %s" % VoiceWords.count(every, "day")}),
+		"notice_line": ScreenWords.w("valley.rank_verbs.the_realms_stores_gave_you", {"nm": nm}),
 		"sim_result": {"item_id": int(added.get("item_id", 0)), "name": nm, "every_days": every}}
 
 
@@ -501,7 +499,7 @@ func _draw_rations(slot: int, g: Dictionary) -> Dictionary:
 	var led: ItemLedger = (m9 as M9WorldState).item_ledger if m9 is M9WorldState else null
 	var pg := PlayerGear.of(session, slot) if led != null and led.is_slot_active(slot) else null
 	if pg == null:
-		return {"ok": false, "error": "no_ledger", "reason_text": "You have no pack to carry it in."}
+		return {"ok": false, "error": "no_ledger", "reason_text": ScreenWords.w("valley.rank_verbs.you_have_no_pack_to_carry_it_in")}
 	var ration: Dictionary = ValleyRegard.rule("rations", {})
 	var n := 0
 	var nm := ""
@@ -512,10 +510,10 @@ func _draw_rations(slot: int, g: Dictionary) -> Dictionary:
 			n += 1
 			nm = it.display_name
 	if n == 0:
-		return {"ok": false, "error": "pack_full", "reason_text": "Your pack will not take it."}
+		return {"ok": false, "error": "pack_full", "reason_text": ScreenWords.w("valley.rank_verbs.your_pack_will_not_take_it")}
 	(_st(slot)["last_day"] as Dictionary)["draw_rations"] = today()
 	var line := RankPrivileges.word("rations_drawn", {"what": nm, "realm": realm_name(String(g["faction"]))})
-	return {"ok": true, "badge": "Rations drawn", "detail": line, "notice_line": line, "sim_result": {"count": n}}
+	return {"ok": true, "badge": ScreenWords.w("valley.rank_verbs.rations_drawn"), "detail": line, "notice_line": line, "sim_result": {"count": n}}
 
 
 ## The slot's row of what the town has already spoken of: {fid, rank, fallen (news), told (notice), day, told_day,
@@ -796,7 +794,7 @@ func _notify_home(fid: String, text: String) -> void:
 
 
 func _place_name(sid: int) -> String:
-	return String(session.call(&"settlement_name", sid)) if session != null and session.has_method(&"settlement_name") else "this place"
+	return String(session.call(&"settlement_name", sid)) if session != null and session.has_method(&"settlement_name") else ScreenWords.w("valley.rank_verbs.this_place")
 
 
 func _notice(slot: int, text: String) -> void:
@@ -810,7 +808,7 @@ func _notice(slot: int, text: String) -> void:
 # ------------------------------------------------------------------ GameSession subsystem (PLYR, per slot)
 
 func save_chunk_tag() -> String:
-	return "PLYR"
+	return "PLYR"  # l10n: ok (a tag of the save file)
 
 
 func save_chunk_scope() -> String:

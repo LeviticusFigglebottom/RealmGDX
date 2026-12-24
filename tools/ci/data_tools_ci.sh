@@ -364,6 +364,7 @@ gate "test_list_guard tests (planted faults)"                       pytest_suite
 gate "test_list_guard (every listed test can run and end)"           $PY -I -B tools/ci/test_list_guard/test_list_guard.py
 gate "l10n_lint check (G-35 en_ui & panel model keys)"            $PY -I -B tools/l10n_lint/l10n_lint.py --strict --json "$OUT/l10n_lint.json"
 gate "l10n key_usage (B9: every en_ui key used or allow-listed)"   $PY -I -B tools/l10n_lint/key_usage.py --json "$OUT/l10n_key_usage.json"
+gate "l10n literal_lint (A79: no new player words in code)"         $PY -I -B tools/l10n_lint/literal_lint.py check
 
 echo
 echo "== summary ($PASSED/$TOTAL passed, $((SECONDS - T0)) s, reports in $OUT)"

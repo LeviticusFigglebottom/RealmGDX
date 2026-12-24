@@ -14,6 +14,7 @@ extends Node
 
 signal deed_done(rec: Dictionary)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const OldDeeds := preload("res://people/old_deeds.gd")
 const People := preload("res://people/valley_people.gd")
 const DialogueCtx := preload("res://dialogue/dialogue_context.gd")
@@ -246,7 +247,7 @@ func stall_line_now(m: int) -> String:
 	if stalls_kept_at(m) and rw is RealmWatch:
 		var gone := (rw as RealmWatch).levied_keepers()      # AUDIT_2 R3-L8: a levied keeper's stall says so
 		if not gone.is_empty():
-			return "Nobody minds the stall. %s %s with the levy." % [" and ".join(PackedStringArray(gone)), "marches" if gone.size() == 1 else "march"]
+			return ScreenWords.w("valley.deeds_presenter.nobody_minds_the_stall_with_the", {"join": " and ".join(PackedStringArray(gone)), "gone": "marches" if gone.size() == 1 else "march"})
 	var we := WeWeatherLife.on(valley)
 	if stalls_kept_at(m) and we != null and we.shut_stall_line() != "":
 		return we.shut_stall_line()                          # cloud WE: covered and tied down against the storm
@@ -262,12 +263,12 @@ static func stalls_kept_at(minute: int) -> bool:
 static func stall_line_at(minute: int) -> String:
 	var h := posmod(minute, 1440) / 60.0
 	if h >= 22.0 or h < 6.0:
-		return "The stall is shuttered and its awning tied down. Its keeper has gone home to sleep."
+		return ScreenWords.w("valley.deeds_presenter.the_stall_is_shuttered_and_its")
 	if h < 7.5:
-		return "The stall is still shuttered. Its keeper opens it at half past seven."
+		return ScreenWords.w("valley.deeds_presenter.the_stall_is_still_shuttered")
 	if h >= 18.0:
-		return "The stall is shut for the day. Its keeper is at the Flagon; it opens again in the morning."
-	return "Nobody minds the stall just now. Its keeper is about the square; come back when someone stands behind the counter."
+		return ScreenWords.w("valley.deeds_presenter.the_stall_is_shut_for_the_day")
+	return ScreenWords.w("valley.deeds_presenter.nobody_minds_the_stall_just_now")
 
 
 ## Whose goods are sold here besides, on the card of a stall that is kept while others march. "" in peace.
@@ -289,31 +290,31 @@ func open_granary() -> Dictionary:
 	var st: Dictionary = s.get_structure_state(0)
 	var burned := bool(st.get("granary_burned", false))
 	var grain: int = dl.pack_grain(player_slot)
-	var body := ThemeData.word("granary.body", "Sheaves of the valley's tithe lie stacked to the rafters under dry thatch. Old Wendel Marsh keeps the key.")
+	var body := ThemeData.word("granary.body", ScreenWords.w("valley.deeds_presenter.sheaves_of_the_valleys_tithe"))
 	if AwayTown.is_away(valley):   # cloud Y: another town's granary has its own keeper
-		body = "Sheaves of the tithe of %s lie stacked to the rafters under dry thatch." % s.settlement_name()
+		body = ScreenWords.w("valley.deeds_presenter.sheaves_of_the_tithe_of_lie", {"s": s.settlement_name()})
 	if burned:
-		body = ThemeData.word("granary.burned", "Blackened posts stand over a floor of ash. The smell of scorched grain hangs over the yard.")
+		body = ThemeData.word("granary.burned", ScreenWords.w("valley.deeds_presenter.blackened_posts_stand_over_a"))
 	var mark := OldDeeds.granary(s.chronicle, s.active_settlement_id, player_slot)   # cloud PR: what somebody did here years ago
 	if not mark.is_empty():
 		body += "\n" + String(mark.line)
-	var facts: Array = [{"k": "Condition", "v": "Burnt out" if burned else ("Restocked" if bool(st.get("granary_resupplied", false)) else "Sound")}]
+	var facts: Array = [{"k": ScreenWords.w("valley.deeds_presenter.condition"), "v": ScreenWords.w("valley.deeds_presenter.burnt_out") if burned else (ScreenWords.w("valley.deeds_presenter.restocked") if bool(st.get("granary_resupplied", false)) else ScreenWords.w("valley.deeds_presenter.sound"))}]
 	# Cloud M part 4: an open shortage, in the Chronicle's numbers, and what giving grain would do.
 	var sh := ValleyDeedConsequences.shortage(s, s.active_settlement_id)
 	var need_txt := ""
 	if bool(sh.get("open", false)):
-		facts.append({"k": "Shortage", "v": "grain for %s days, %d days lift it" % [ValleyDeedConsequences._days(float(sh.days_of_grain)), int(sh.lift_days)]})
-		facts.append({"k": "Grain at market", "v": "%s a measure" % VoiceWords.money(int(sh.grain_cp))})
-		need_txt = " %s would lift the shortage." % VoiceWords.count(int(sh.measures), "measure")
+		facts.append({"k": ScreenWords.w("valley.deeds_presenter.shortage"), "v": ScreenWords.w("valley.deeds_presenter.grain_for_days_days_lift_it", {"days": ValleyDeedConsequences._days(float(sh.days_of_grain)), "sh": int(sh.lift_days)})})
+		facts.append({"k": ScreenWords.w("valley.deeds_presenter.grain_at_market"), "v": ScreenWords.w("valley.deeds_presenter.a_measure", {"money": VoiceWords.money(int(sh.grain_cp))})})
+		need_txt = ScreenWords.w("valley.deeds_presenter.would_lift_the_shortage", {"count": VoiceWords.count(int(sh.measures), "measure")})
 	var choices: Array = [
-		{"id": "deliver", "text": ThemeData.word("granary.deliver", "Give your grain to the granary"), "enabled": grain > 0,
-			"hint": ("You carry %s of grain." % VoiceWords.count(grain, "measure") if grain > 0 else "You carry no grain. The market sells it by the measure.") + need_txt},
-		{"id": "burn", "text": ThemeData.word("granary.burn", "Set the thatch alight"), "enabled": not burned, "harm": true,
+		{"id": "deliver", "text": ThemeData.word("granary.deliver", ScreenWords.w("valley.deeds_presenter.give_your_grain_to_the_granary")), "enabled": grain > 0,
+			"hint": (ScreenWords.w("valley.deeds_presenter.you_carry_of_grain", {"count": VoiceWords.count(grain, "measure")}) if grain > 0 else ScreenWords.w("valley.deeds_presenter.you_carry_no_grain_the_market")) + need_txt},
+		{"id": "burn", "text": ThemeData.word("granary.burn", ScreenWords.w("valley.deeds_presenter.set_the_thatch_alight")), "enabled": not burned, "harm": true,
 			"hint": burn_hint() + WeWeatherLife.cover_hint(valley, true)},
 	]
 	_card_kind = "granary"
 	_ensure_card()
-	return _card.present({"title": String(mark.get("title", ThemeData.word("granary.title", "The Tithe Granary"))), "subtitle": s.settlement_name(),
+	return _card.present({"title": String(mark.get("title", ThemeData.word("granary.title", ScreenWords.w("valley.deeds_presenter.the_tithe_granary")))), "subtitle": s.settlement_name(),
 		"body": body, "facts": facts,
 		"choices": choices, "show_hints": true, "realm_material": "forge_iron"})
 
@@ -322,14 +323,14 @@ func open_granary() -> Dictionary:
 func burn_hint() -> String:
 	match WeatherActs.thatch_refuses(_session()):
 		&"rain":
-			return ThemeData.word("granary.wet_rain", "The thatch runs with rain. Fire put to it now would smoke and go out, and whoever sees you will remember it all the same. Wait for a dry day.")
+			return ThemeData.word("granary.wet_rain", ScreenWords.w("valley.deeds_presenter.the_thatch_runs_with_rain"))
 		&"soaked":
-			return ThemeData.word("granary.wet_soaked", "The thatch is still soaked from the rains. Fire put to it now would smoke and go out. Give it a dry day or two.")
+			return ThemeData.word("granary.wet_soaked", ScreenWords.w("valley.deeds_presenter.the_thatch_is_still_soaked"))
 		&"snow":
-			return ThemeData.word("granary.wet_snow", "The thatch lies under snow. Fire put to it now would smoke and go out.")
-	var line := ThemeData.word("granary.burn_hint", "Fire is a deed. Whoever sees it will remember it, and so will the price of bread.")
+			return ThemeData.word("granary.wet_snow", ScreenWords.w("valley.deeds_presenter.the_thatch_lies_under_snow"))
+	var line := ThemeData.word("granary.burn_hint", ScreenWords.w("valley.deeds_presenter.fire_is_a_deed"))
 	if ValleyWeatherFire.of(valley).lee_roofs("granary") > 0:
-		line += " " + ThemeData.word("granary.wind", "The wind blows toward the next roof, and sparks go with it.")
+		line += " " + ThemeData.word("granary.wind", ScreenWords.w("valley.deeds_presenter.the_wind_blows_toward_the_next"))
 	return line
 
 
@@ -345,20 +346,20 @@ func open_board() -> Dictionary:
 			clock = clock.left(1).to_upper() + clock.substr(1) + ". "      # under the button with the offer: the button is the work's name
 		if bool(n.get("ready", false)):
 			# An errand whose goal the player carries is handed in here (ValleyErrands).
-			choices.append({"id": "turn_in:" + String(n.quest_id), "text": "Hand in: " + String(n.title), "enabled": true,
+			choices.append({"id": "turn_in:" + String(n.quest_id), "text": ScreenWords.w("valley.deeds_presenter.hand_in") + String(n.title), "enabled": true,
 				"hint": String(n.objective)})
 			continue
-		choices.append({"id": "accept:" + String(n.quest_id), "text": ("Accepted: " if bool(n.accepted) else "Take on: ") + String(n.title),
+		choices.append({"id": "accept:" + String(n.quest_id), "text": (ScreenWords.w("valley.deeds_presenter.accepted") if bool(n.accepted) else ScreenWords.w("valley.deeds_presenter.take_on")) + String(n.title),
 			"enabled": not bool(n.accepted), "hint": clock + (String(n.offer) if String(n.offer) != "" else String(n.objective))})
 	var notice := {}
 	if not bd.proclamations.is_empty():
 		var p: Dictionary = bd.proclamations[0]
-		notice = {"title": "Proclamation, %s" % String(p.date), "text": String(p.text)}
+		notice = {"title": ScreenWords.w("valley.deeds_presenter.proclamation", {"p": String(p.date)}), "text": String(p.text)}
 	var war := ValleyService.war_word_of(s)          # cloud U: a war within reach, and who calls for hands
 	if war != "":
 		facts.append({"k": ValleyService.W("near.fact"), "v": war})
 	for p2: Dictionary in bd.proclamations.slice(1, 3):
-		facts.append({"k": String(p2.date), "v": String(p2.title) + (" (settled by others)" if String(p2.kind) == "moot" else "")})
+		facts.append({"k": String(p2.date), "v": String(p2.title) + (ScreenWords.w("valley.deeds_presenter.settled_by_others") if String(p2.kind) == "moot" else "")})
 	var law_book := RealmLawBook.of(s)               # cloud U laws: what holds here, in plain words
 	if law_book != null and not law_book.board_choice().is_empty():
 		choices.append(law_book.board_choice())
@@ -369,12 +370,12 @@ func open_board() -> Dictionary:
 	if not fair.is_empty():
 		facts.push_front(fair)
 	for k: Dictionary in OldDeeds.customs(s.chronicle, s.active_settlement_id, player_slot):      # cloud PR: the days this town keeps
-		facts.append({"k": String(k.name), "v": "%s. Kept since %s, %s ago.%s" % [String(k.when), String(k.why), String(k.years),
-			" It is today." if int(k.days_to) == 0 else ""]})
-	var body := ThemeData.word("board.body", "Notices are nailed one over another, the newest still white.") if not rows.is_empty() else ThemeData.word("board.empty", "Old nail holes and a torn corner. Nobody is asking for help today.")
+		facts.append({"k": String(k.name), "v": ScreenWords.w("valley.deeds_presenter.kept_since", {"when": String(k.when), "why": String(k.why), "years": String(k.years),
+			"today": ScreenWords.w("valley.deeds_presenter.it_is_today") if int(k.days_to) == 0 else ""})})
+	var body := ThemeData.word("board.body", ScreenWords.w("valley.deeds_presenter.notices_are_nailed_one_over")) if not rows.is_empty() else ThemeData.word("board.empty", ScreenWords.w("valley.deeds_presenter.old_nail_holes_and_a_torn"))
 	_card_kind = "board"
 	_ensure_card()
-	return _card.present({"title": ThemeData.word("board.title", "The Notice Board"), "subtitle": s.settlement_name(), "body": body, "facts": facts,
+	return _card.present({"title": ThemeData.word("board.title", ScreenWords.w("valley.deeds_presenter.the_notice_board")), "subtitle": s.settlement_name(), "body": body, "facts": facts,
 		"notice": notice, "choices": choices, "show_hints": true, "realm_material": "manuscript"})
 
 
@@ -393,14 +394,14 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 	var sf: ValleySurfaces = s.surfaces
 	sf.stand_at_counter(player_slot, keeper, _haggle_day())
 	var choices: Array = [
-		{"id": "buy_grain", "text": ThemeData.word("stall.buy", "Buy a measure of grain"), "enabled": true, "hint": grain_offer()},
+		{"id": "buy_grain", "text": ThemeData.word("stall.buy", ScreenWords.w("valley.deeds_presenter.buy_a_measure_of_grain")), "enabled": true, "hint": grain_offer()},
 	]
 	var barter := sf.exchange != null
 	if not barter:      # what a measure costs now, and how many the stall has yet today (ValleyLand.day_stock_left)
 		var grain_left := int(sf.market.stock.get(&"grain", 0))
 		choices[0]["enabled"] = grain_left > 0
-		choices[0]["hint"] = String(stall_cfg().get("grain_hint", "%d copper a measure; %d left today.")) % [sf.buy_price_for(player_slot, &"grain"), grain_left] \
-			if grain_left > 0 else String(stall_cfg().get("grain_out", "Sold out. More comes at dawn."))
+		choices[0]["hint"] = ScreenWords.put(String(stall_cfg().get("grain_hint", ScreenWords.w("valley.deeds_presenter.d_copper_a_measure_d_left_today"))), [sf.buy_price_for(player_slot, &"grain"), grain_left]) \
+			if grain_left > 0 else String(stall_cfg().get("grain_out", ScreenWords.w("valley.deeds_presenter.sold_out_more_comes_at_dawn")))
 	for g: String in line:
 		if g == "grain":
 			continue
@@ -422,19 +423,19 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 			"enabled": barter or int(sf.market.merchant_coin) >= sp, "hint": SettlementServices.word("sell_hint") % sf.goods_of(player_slot, gk)})
 	if not barter:
 		choices.append(_haggle_row(keeper))
-	choices.append({"id": "steal", "text": "Lift something while %s looks away" % dl.store.first_name(keeper), "enabled": true, "harm": true,
-		"hint": "Theft is a deed. Eyes in the square may be on you." + WeWeatherLife.cover_hint(valley)})
+	choices.append({"id": "steal", "text": ScreenWords.w("valley.deeds_presenter.lift_something_while_looks_away", {"dl": dl.store.first_name(keeper)}), "enabled": true, "harm": true,
+		"hint": ScreenWords.w("valley.deeds_presenter.theft_is_a_deed_eyes_in_the") + WeWeatherLife.cover_hint(valley)})
 	# Silencing a witness (law.md): the one you robbed works behind this counter, so the word with them starts here.
 	var hush: Dictionary = ValleyLaw.of(s).silence_stake(player_slot, keeper) if ValleyLaw.of(s) != null else {}
 	if not hush.is_empty():
-		choices.append({"id": "word", "text": "Have a quiet word with %s about %s" % [dl.store.first_name(keeper), String((hush.values()[0] as Dictionary).what)],
-			"enabled": true, "hint": "Coin or fear may keep a mouth shut. An honest one goes to the watch."})
-	choices.append({"id": "wares", "text": "Look over the wares", "enabled": true, "hint": "Clothes, food, a knife or a bow: bought and sold."})
+		choices.append({"id": "word", "text": ScreenWords.w("valley.deeds_presenter.have_a_quiet_word_with_about", {"name": dl.store.first_name(keeper), "what": String((hush.values()[0] as Dictionary).what)}),
+			"enabled": true, "hint": ScreenWords.w("valley.deeds_presenter.coin_or_fear_may_keep_a_mouth")})
+	choices.append({"id": "wares", "text": ScreenWords.w("valley.deeds_presenter.look_over_the_wares"), "enabled": true, "hint": ScreenWords.w("valley.deeds_presenter.clothes_food_a_knife_or_a_bow")})
 	# Cloud X B2 law: goods in the pack can be offered; an honest stall will not buy what is marked stolen.
 	var law: ValleyLaw = ValleyLaw.of(_session())
 	if law != null and not law.pack_goods(player_slot).is_empty():
-		choices.append({"id": "offer_goods", "text": "Offer %s the goods in your pack" % dl.store.first_name(keeper), "enabled": true,
-			"hint": "An honest stall buys clean goods. Stolen wares are known by their marks."})
+		choices.append({"id": "offer_goods", "text": ScreenWords.w("valley.deeds_presenter.offer_the_goods_in_your_pack", {"dl": dl.store.first_name(keeper)}), "enabled": true,
+			"hint": ScreenWords.w("valley.deeds_presenter.an_honest_stall_buys_clean")})
 	choices.append_array(ValleyHuntingLaw.of(valley).stall_rows(valley, player_slot, keeper))   # cloud WE: game, and whether he will be asked for a licence
 	choices.append_array(ValleyRumours.stall_choices(valley))   # cloud U: the valley's map, as the innkeeper sells it
 	var deals: Array = []
@@ -450,9 +451,9 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 		dearth = _want_said(keeper, line)
 	var facts: Array = [{"k": SettlementServices.word("fact_purse"), "v": SettlementServices.word("money") % sf.coin_of(player_slot)},
 		{"k": SettlementServices.word("fact_stall_purse"), "v": SettlementServices.word("money") % int(sf.market.merchant_coin)}]
-	var spec := {"title": ThemeData.word("stall.title", "%s's Stall") % dl.store.first_name(keeper), "subtitle": ThemeData.word("stall.place", "The market square"),
-		"body": ThemeData.word("stall.body", "%s is busy with another customer. Coin and wares sit within easy reach.") % nm
-			+ "\n" + String(stall_cfg().get("deals_in", "Deals in %s.")) % ", ".join(deals) + _minds_line() + dearth,
+	var spec := {"title": ScreenWords.put(ThemeData.word("stall.title", ScreenWords.w("valley.deeds_presenter.ss_stall")), [dl.store.first_name(keeper)]), "subtitle": ThemeData.word("stall.place", ScreenWords.w("valley.deeds_presenter.the_market_square")),
+		"body": ScreenWords.put(ThemeData.word("stall.body", ScreenWords.w("valley.deeds_presenter.s_is_busy_with_another_customer")), [nm])
+			+ "\n" + ScreenWords.put(String(stall_cfg().get("deals_in", ScreenWords.w("valley.deeds_presenter.deals_in_s"))), [", ".join(deals)]) + _minds_line() + dearth,
 		"facts": facts, "choices": choices, "show_hints": true, "realm_material": "forge_iron"}
 	var law_book := RealmLawBook.of(s)
 	if law_book != null and not law_book.market_fact().is_empty():
@@ -551,11 +552,11 @@ func open_arrest() -> Dictionary:
 	var facts: Array = []
 	if String(r.get("charge_words", "")) != "":
 		# The one wanted record's charge sheet: every crime the town can put to you, named, and what it costs.
-		facts.append({"k": "Charged with", "v": String(r.charge_words)})
-		facts.append({"k": "Fine", "v": VoiceWords.money(int(r.get("fine", 0)))})
+		facts.append({"k": ScreenWords.w("valley.deeds_presenter.charged_with"), "v": String(r.charge_words)})
+		facts.append({"k": "Fine", "v": VoiceWords.money(int(r.get("fine", 0)))})  # l10n: ok (kinds of deeds, as the Chronicle files them)
 	facts.append_array(RealmLawLife.sheet_facts(_session(), r.get("charges", [])))   # cloud U laws: which law asks it
-	facts.append({"k": "Your purse", "v": VoiceWords.money(int(r.get("purse", 0)))})
-	return _card.present({"title": String(r.guard.guard_name), "subtitle": "The watch of %s" % _session().settlement_name(),
+	facts.append({"k": ScreenWords.w("valley.road_encounters.your_purse"), "v": VoiceWords.money(int(r.get("purse", 0)))})
+	return _card.present({"title": String(r.guard.guard_name), "subtitle": ScreenWords.w("valley.deeds_presenter.the_watch_of", {"session": _session().settlement_name()}),
 		"body": "\n".join(r.lines), "facts": facts,
 		"choices": choices, "show_hints": true, "realm_material": "forge_iron"})
 
@@ -567,13 +568,13 @@ static func _arrest_row(id: String, label: String, r: Dictionary) -> Dictionary:
 	match id:
 		"arrest:pay":
 			if bool(r.get("affordable", true)):
-				return {"id": id, "text": label, "enabled": true, "hint": "The watch takes %s from your purse, and the matter is closed." % VoiceWords.money(fine)}
+				return {"id": id, "text": label, "enabled": true, "hint": ScreenWords.w("valley.deeds_presenter.the_watch_takes_from_your_purse", {"money": VoiceWords.money(fine)})}
 			return {"id": id, "text": label, "enabled": false,
-				"hint": "Your purse holds %s, %d short of the fine. The watch does not take promises." % [VoiceWords.money(purse), fine - purse]}
+				"hint": ScreenWords.w("valley.deeds_presenter.your_purse_holds_short_of_the", {"money": VoiceWords.money(purse), "fine": int(fine - purse)})}
 		"arrest:jail":
-			return {"id": id, "text": label, "enabled": true, "hint": "A night in the cells, and the crime is answered."}
+			return {"id": id, "text": label, "enabled": true, "hint": ScreenWords.w("valley.deeds_presenter.a_night_in_the_cells_and_the")}
 		_:
-			return {"id": id, "text": label, "enabled": true, "harm": true, "hint": "Steel against the watch. The town will not forget it."}
+			return {"id": id, "text": label, "enabled": true, "harm": true, "hint": ScreenWords.w("valley.deeds_presenter.steel_against_the_watch_the")}
 
 
 func _on_choice(id: String) -> void:
@@ -597,11 +598,11 @@ func _on_choice(id: String) -> void:
 				RealmLawLife.open_page(valley)
 			elif id.begins_with("accept:"):
 				var res: Dictionary = _board().accept(player_slot, id.trim_prefix("accept:"))
-				_toast("The notice is yours. It is written in your journal." if bool(res.get("ok", false)) else "You cannot take that one.")
+				_toast(ScreenWords.w("valley.deeds_presenter.the_notice_is_yours_it_is") if bool(res.get("ok", false)) else ScreenWords.w("valley.deeds_presenter.you_cannot_take_that_one"))
 				open_board()
 			elif id.begins_with("turn_in:"):
 				var tr: Dictionary = _board().turn_in(player_slot, id.trim_prefix("turn_in:"))
-				_toast(String(tr.get("line", "")) if bool(tr.get("ok", false)) and String(tr.get("line", "")) != "" else "Done." if bool(tr.get("ok", false)) else "Not yet.")
+				_toast(String(tr.get("line", "")) if bool(tr.get("ok", false)) and String(tr.get("line", "")) != "" else "Done." if bool(tr.get("ok", false)) else ScreenWords.w("valley.deeds_presenter.not_yet"))
 				open_board()
 		"stall":
 			if id == "steal":
@@ -659,13 +660,13 @@ func _on_choice(id: String) -> void:
 				_toast(String(rs.get("line", "")))
 				_resist_grace = RESIST_GRACE_S
 			if bool(r.get("paid", false)):
-				_toast("You count %s into the guard's hand. Your purse holds %d." % [VoiceWords.money(int(r.fine)), int(r.purse)])
+				_toast(ScreenWords.w("valley.deeds_presenter.you_count_into_the_guards_hand", {"money": VoiceWords.money(int(r.fine)), "r": int(r.purse)}))
 
 
 ## What the stall says beside the offer: today's price and the purse, before he pays, so that no coin leaves it unasked.
 func grain_offer() -> String:
 	var s := _session()
-	return ThemeData.word("stall.buy_offer", "%s at today's price. Your purse holds %d.") % [VoiceWords.money(s.surfaces.buy_price_for(player_slot, &"grain")), int(s.surfaces.coin_of(player_slot))]
+	return ScreenWords.put(ThemeData.word("stall.buy_offer", ScreenWords.w("valley.deeds_presenter.s_at_todays_price_your_purse")), [VoiceWords.money(s.surfaces.buy_price_for(player_slot, &"grain")), int(s.surfaces.coin_of(player_slot))])
 
 
 ## A measure of grain from the stall, paid from the one purse (the bus's canonical buy), with the purse's mirrors
@@ -685,16 +686,16 @@ func buy_good(good: StringName) -> String:
 	var barter: bool = s.surfaces.exchange != null   # B5: the theme's exchange rule pays the stall in goods
 	if not s.surfaces.can_pay(player_slot, price):
 		if barter:
-			return ThemeSitesLedger.word("stall_cannot_pay", "You carry nothing the stall will take for it.")
+			return ThemeSitesLedger.word("stall_cannot_pay", ScreenWords.w("valley.deeds_presenter.you_carry_nothing_the_stall"))
 		if good == &"grain":
-			return "A measure of grain costs %s today, and your purse holds %d." % [VoiceWords.money(price), c0]
-		return "%s costs %s today, and your purse holds %d." % [ValleySurfaces.display_name(good), VoiceWords.money(price), c0]
+			return ScreenWords.w("valley.deeds_presenter.a_measure_of_grain_costs_today", {"money": VoiceWords.money(price), "c0": c0})
+		return ScreenWords.w("valley.deeds_presenter.costs_today_and_your_purse", {"display_name": ValleySurfaces.display_name(good), "money": VoiceWords.money(price), "c0": c0})
 	s.surfaces.submit(player_slot, &"buy", {source = &"market", good = good, qty = 1})
 	s.surfaces.flush()
 	if barter:
 		var ex: Dictionary = s.surfaces.last_exchange
 		if ex.is_empty():
-			return "The stall has no %s to spare today." % gname
+			return ScreenWords.w("valley.deeds_presenter.the_stall_has_no_to_spare_today", {"gname": gname})
 		return ThemeSitesLedger.word("stall_bought", "You trade {give_qty} {give} for a measure.").replace("{give_qty}", ValleySurfaces._qty_words(float(ex.qty))).replace("{give}", String(ex.name))
 	if s.get(&"purse") != null:
 		s.purse.reconcile(player_slot)
@@ -702,9 +703,9 @@ func buy_good(good: StringName) -> String:
 	if s.surfaces.goods_of(player_slot, good) == g0:
 		if s.surfaces.market_closed_reason != "":
 			return SettlementServices.word("no_trade_why") % s.surfaces.market_closed_reason
-		return "The stall has no %s to spare today." % gname
+		return ScreenWords.w("valley.deeds_presenter.the_stall_has_no_to_spare_today", {"gname": gname})
 	if good == &"grain":
-		return "You buy a measure of grain for %s." % VoiceWords.money(c0 - s.surfaces.coin_of(player_slot))
+		return ScreenWords.w("valley.deeds_presenter.you_buy_a_measure_of_grain_for", {"money": VoiceWords.money(c0 - s.surfaces.coin_of(player_slot))})
 	return SettlementServices.word("bought") % [gname, c0 - s.surfaces.coin_of(player_slot)]
 
 
@@ -715,16 +716,16 @@ func sell_good(good: StringName) -> String:
 	var c0: int = s.surfaces.coin_of(player_slot)
 	var g0: int = s.surfaces.goods_of(player_slot, good)
 	if g0 <= 0:
-		return "You carry no %s." % ValleySurfaces.display_name(good).to_lower()
+		return ScreenWords.w("valley.deeds_presenter.you_carry_no", {"display_name": ValleySurfaces.display_name(good).to_lower()})
 	s.surfaces.submit(player_slot, &"sell", {source = &"market", good = good, qty = 1})
 	s.surfaces.flush()
 	if s.get(&"purse") != null:
 		s.purse.reconcile(player_slot)
 	_deeds().reconcile_purse(player_slot)
 	if s.surfaces.goods_of(player_slot, good) == g0:
-		return SettlementServices.word("no_trade_why") % (s.surfaces.market_closed_reason if s.surfaces.market_closed_reason != "" else "the stall's purse is too thin")
+		return SettlementServices.word("no_trade_why") % (s.surfaces.market_closed_reason if s.surfaces.market_closed_reason != "" else ScreenWords.w("valley.deeds_presenter.the_stalls_purse_is_too_thin"))
 	if s.surfaces.exchange != null and not s.surfaces.last_exchange.is_empty():
-		return "You sell %s for %s %s." % [ValleySurfaces.display_name(good).to_lower(), ValleySurfaces._qty_words(float(s.surfaces.last_exchange.qty)), String(s.surfaces.last_exchange.name)]
+		return ScreenWords.w("valley.deeds_presenter.you_sell_for", {"display_name": ValleySurfaces.display_name(good).to_lower(), "qty_words": ValleySurfaces._qty_words(float(s.surfaces.last_exchange.qty)), "s": String(s.surfaces.last_exchange.name)})
 	return SettlementServices.word("sold") % [ValleySurfaces.display_name(good).to_lower(), s.surfaces.coin_of(player_slot) - c0]
 
 
@@ -755,7 +756,7 @@ func open_haggle(keeper: int, said := "haggle.open") -> Dictionary:
 	var buying := String(t.side) == "buy"
 	var ask := ValleyHaggle.sum_of(sf, player_slot, ValleyHaggle.good_of(sf, player_slot, stall_goods(keeper), buying), int(t.ask), buying)
 	var talk := ValleyHaggle.talk_card(sf, player_slot, t, nm, stall_goods(keeper), _haggle_words(keeper, said, ask))
-	return _card.present({"title": String(ValleyHaggle.cfg().get("title", "%s")) % nm, "subtitle": ThemeData.word("stall.place", "The market square"),
+	return _card.present({"title": String(ValleyHaggle.cfg().get("title", "%s")) % nm, "subtitle": ThemeData.word("stall.place", ScreenWords.w("valley.deeds_presenter.the_market_square")),
 		"body": talk["body"], "facts": [{"k": SettlementServices.word("fact_purse"), "v": SettlementServices.word("money") % sf.coin_of(player_slot)}],
 		"choices": talk["choices"], "show_hints": true, "realm_material": "forge_iron"})
 
@@ -814,7 +815,7 @@ func _reopen_stall() -> void:
 
 func _done(rec: Dictionary) -> void:
 	if not bool(rec.get("ok", false)):
-		var why := String(rec.get("error", "nothing happens"))
+		var why := String(rec.get("error", ScreenWords.w("valley.deeds_presenter.nothing_happens")))
 		_toast(why.left(1).to_upper() + why.substr(1) + ".")
 		return
 	var w: Array = rec.get("witnesses", [])
@@ -822,7 +823,7 @@ func _done(rec: Dictionary) -> void:
 	if stand != "":
 		_toast(stand)
 	elif not w.is_empty():
-		_toast("%s saw you." % _deeds().store.first_name(int(w[0])) + (" So did %s." % VoiceWords.count(w.size() - 1, "other") if w.size() > 1 else ""))
+		_toast(ScreenWords.w("valley.deeds_presenter.saw_you", {"deeds": _deeds().store.first_name(int(w[0]))}) + (ScreenWords.w("valley.deeds_presenter.so_did", {"count": VoiceWords.count(w.size() - 1, "other")}) if w.size() > 1 else ""))
 	var world: Variant = valley.get(&"world")
 	var ck := String(rec.get("chronicle", ""))
 	if ck != "" and world != null and is_instance_valid(world) and world.has_method(&"apply_deed_voxel_update"):
@@ -856,19 +857,19 @@ func where_you_stand(rec: Dictionary) -> String:
 	var dead := StringName(String(rec.get("kind", ""))) == &"Kill"      # the dead name nobody
 	var victim_knows := not dead and vname != "" and ev != 0 and bool(rec.get("identified", true)) and not (st.info_row(vic, ev) as Dictionary).is_empty()
 	if w.is_empty() and victim_knows:
-		out = "Nobody else saw you, but %s knows your face. Word will reach the watch through the town's talk." % vname
+		out = ScreenWords.w("valley.deeds_presenter.nobody_else_saw_you_but_knows", {"vname": vname})
 	elif w.is_empty():
-		out = "Nobody saw you. Nobody can name you to the watch."
+		out = ScreenWords.w("valley.deeds_presenter.nobody_saw_you_nobody_can_name")
 	elif not bool(rec.get("identified", true)):
-		out = "%s saw someone, but under the hood nobody knows your face." % st.first_name(int(w[0]))
+		out = ScreenWords.w("valley.deeds_presenter.saw_someone_but_under_the_hood", {"st": st.first_name(int(w[0]))})
 	else:
-		out = "%s saw you" % st.first_name(int(w[0])) + (", and %s" % VoiceWords.count(w.size() - 1, "other") if w.size() > 1 else "") + "."
+		out = ScreenWords.w("valley.deeds_presenter.saw_you_2", {"st": st.first_name(int(w[0]))}) + (ScreenWords.w("valley.deeds_presenter.and", {"count": VoiceWords.count(w.size() - 1, "other")}) if w.size() > 1 else "") + "."
 		var guard := String(rec.get("hue_and_cry", ""))
 		var gid := int(st.person_by_key(StringName(guard))) if guard != "" else 0
 		if gid != 0:
-			out += " The cry reaches %s of the watch, who will come for you." % st.display_name(gid)
+			out += ScreenWords.w("valley.deeds_presenter.the_cry_reaches_of_the_watch", {"st": st.display_name(gid)})
 		else:
-			out += " No guard was near enough to hear the cry; word will reach the watch through the town's talk."
+			out += ScreenWords.w("valley.deeds_presenter.no_guard_was_near_enough_to")
 	var law_book := RealmLawBook.of(_session())
 	var by_law := law_book.crime_line(String(rec.get("kind", ""))) if law_book != null and not w.is_empty() else ""
 	if by_law != "":
@@ -912,7 +913,7 @@ func _after_chronicle_deed(ck: String) -> void:
 	if valley.has_method(&"_refresh_orchestrator_context"):
 		valley.call(&"_refresh_orchestrator_context")
 	if s != null and valley.has_method(&"request_valley_autosave"):
-		valley.call(&"request_valley_autosave", AutosaveManager.TRIGGER_DEED_MAJOR, "Deed: %s @ %s" % [ck, s.settlement_name()], false)
+		valley.call(&"request_valley_autosave", AutosaveManager.TRIGGER_DEED_MAJOR, ScreenWords.w("valley.deeds_presenter.deed", {"ck": ck, "s": s.settlement_name()}), false)
 
 
 ## Whether the watch leaves the player be now (ValleyLaw.holds_watch): serving a sentence, standing trial, or wearing
@@ -981,7 +982,7 @@ func on_matter_deed(d: Dictionary) -> Dictionary:
 	var rec: Dictionary
 	if kind_name == "Arson" and near_granary:
 		rec = dl.burn_granary(player_slot, at, observers(true), _los, String(d.get("from_kind", "")) == "BuildingDamaged")
-	elif kind_name in ["Arson", "Vandalism", "Extinguish", "Assault", "Wound", "IllegalCasting"]:
+	elif kind_name in ["Arson", "Vandalism", "Extinguish", "Assault", "Wound", "IllegalCasting"]:  # l10n: ok (kinds of deeds, as the Chronicle files them)
 		rec = dl.record(player_slot, StringName(kind_name), {"pos": at, "observers": observers(kind_name == "Arson"), "los": _los,
 			"magnitude": clampf(float(d.get("magnitude", 1.0)), 0.1, 2.0), "subkind": String(d.get("subkind", "")),
 			"victim_key": "wendel_marsh" if near_granary else "", "place_key": "granary" if near_granary else "market"})
@@ -1071,7 +1072,7 @@ func tick(dt: float) -> void:
 		if head != _last_proclaim_head:
 			_last_proclaim_head = head
 			# Cloud Z first hour: news, not the player's act: through the pacing gate (held to the first morning).
-			ValleyFirstHour.tell(valley, "A proclamation is nailed to the notice board: %s" % String((bd.proclamations[0] as Dictionary).title), "proclamation")
+			ValleyFirstHour.tell(valley, ScreenWords.w("valley.deeds_presenter.a_proclamation_is_nailed_to_the", {"bd": String((bd.proclamations[0] as Dictionary).title)}), "proclamation")
 	var g: Dictionary = dl.arrest_goal(player_slot)
 	var res := _residents()
 	var agent: Object = res.call(&"agent", String(g.guard_key)) if res != null and not g.is_empty() else null
@@ -1085,7 +1086,7 @@ func tick(dt: float) -> void:
 		return
 	if _announced_arrest != int(g.cause):
 		_announced_arrest = int(g.cause)
-		_toast("%s of the watch is asking after you." % String(g.guard_name))
+		_toast(ScreenWords.w("valley.deeds_presenter.of_the_watch_is_asking_after", {"g": String(g.guard_name)}))
 	if is_card_open() or pos == Vector3.INF or law_hold or _resist_grace > 0.0 or _in_a_fight():
 		return
 	if agent != null and (agent.get(&"pos") as Vector3).distance_to(pos) <= GUARD_REACH_M:

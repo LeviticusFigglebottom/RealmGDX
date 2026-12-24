@@ -62,43 +62,43 @@ const EVENT_ORDER: Array[String] = [
 
 const EVENT_DEFS := {
 	"village_crier": {
-		"title": (RealmTravelSignpost.HAMLET_PLACE_NAME + "'s Crier"),
-		"short_label": "Town Crier",
-		"prompt_verb": "Hear Proclamation & Fair News",
-		"subtitle": "A bell, a box for the poor, and the loudest voice in the village.",
+		"title": "hamlet.living_events.s_crier",
+		"short_label": "hamlet.living_events.town_crier",
+		"prompt_verb": "hamlet.living_events.hear_proclamation_fair_news",
+		"subtitle": "hamlet.living_events.a_bell_a_box_for_the_poor_and",
 		"actions": [
-			{"id": "hear_proclamation", "label": "Hear the proclamation", "hint": "He has been practising"},
-			{"id": "ask_prices_rumours", "label": "Ask for news of the roads", "hint": "Prices, wagons, weather"},
-			{"id": "donate_charity", "label": "Put {money} in the poor box", "hint": "The village sees who gives"},
+			{"id": "hear_proclamation", "label": "hamlet.living_events.hear_the_proclamation", "hint": "hamlet.living_events.he_has_been_practising"},
+			{"id": "ask_prices_rumours", "label": "hamlet.living_events.ask_for_news_of_the_roads", "hint": "hamlet.living_events.prices_wagons_weather"},
+			{"id": "donate_charity", "label": "hamlet.living_events.put_in_the_poor_box", "hint": "hamlet.living_events.the_village_sees_who_gives"},
 		],
 	},
 	"archery_butts": {
-		"title": (RealmTravelSignpost.HAMLET_PLACE_NAME + " Butts"),
-		"short_label": "Archery Butts",
-		"prompt_verb": "Shoot at the Fair Butts",
-		"subtitle": "Three arrows, one straw target, and everybody watching.",
+		"title": "hamlet.living_events.butts",
+		"short_label": "hamlet.living_events.archery_butts",
+		"prompt_verb": "hamlet.living_events.shoot_at_the_fair_butts",
+		"subtitle": "hamlet.living_events.three_arrows_one_straw_target",
 		"actions": [
-			{"id": "enter_fair_shoot", "label": "Enter the shoot ({money})", "hint": "Three arrows, and mind the wind"},
-			{"id": "loose_steady_arrow", "label": "Loose, taking your time", "hint": "Close grouping"},
-			{"id": "loose_snap_arrow", "label": "Loose on the instant", "hint": "Riskier, and the crowd likes it"},
-			{"id": "claim_ribbon_purse", "label": "Claim your ribbon", "hint": "And the purse that goes with it"},
+			{"id": "enter_fair_shoot", "label": "hamlet.living_events.enter_the_shoot", "hint": "hamlet.living_events.three_arrows_and_mind_the_wind"},
+			{"id": "loose_steady_arrow", "label": "hamlet.living_events.loose_taking_your_time", "hint": "hamlet.living_events.close_grouping"},
+			{"id": "loose_snap_arrow", "label": "hamlet.living_events.loose_on_the_instant", "hint": "hamlet.living_events.riskier_and_the_crowd_likes_it"},
+			{"id": "claim_ribbon_purse", "label": "hamlet.living_events.claim_your_ribbon", "hint": "hamlet.living_events.and_the_purse_that_goes_with_it"},
 		],
 	},
 }
 
 const WIND_PROFILES: Array[Dictionary] = [
-	{"label": "Calm Upland Air", "dkts": 0},
-	{"label": "Gentle East Breeze", "dkts": 6},
-	{"label": "Shifting Ridge Draft", "dkts": -10},
-	{"label": "Brisk Pine Crosswind", "dkts": 14},
-	{"label": "Crisp Valley Gust", "dkts": -15},
+	{"label": "hamlet.living_events.calm_upland_air", "dkts": 0},
+	{"label": "hamlet.living_events.gentle_east_breeze", "dkts": 6},
+	{"label": "hamlet.living_events.shifting_ridge_draft", "dkts": -10},
+	{"label": "hamlet.living_events.brisk_pine_crosswind", "dkts": 14},
+	{"label": "hamlet.living_events.crisp_valley_gust", "dkts": -15},
 ]
 
 const GOODWILL_TIERS: Array[Dictionary] = [
-	{"min_pts": 90, "title": ("Patron of " + RealmTravelSignpost.HAMLET_PLACE_NAME)},
-	{"min_pts": 45, "title": "Hearthfolk Benefactor"},
-	{"min_pts": 15, "title": "Friend of the Green"},
-	{"min_pts": 0,  "title": "Passing Wayfarer"},
+	{"min_pts": 90, "title": "hamlet.living_events.patron_of"},
+	{"min_pts": 45, "title": "hamlet.living_events.hearthfolk_benefactor"},
+	{"min_pts": 15, "title": "hamlet.living_events.friend_of_the_green"},
+	{"min_pts": 0,  "title": "hamlet.living_events.passing_wayfarer"},
 ]
 
 var hamlet_seed: int = 1
@@ -246,7 +246,7 @@ func setup_for_hamlet(
 		_notice_feed = demo.get("notice_feed") as NoticeFeed
 		manage_mouse_mode = DisplayServer.get_name() != "headless" and not (demo.has_method(&"is_automated_mode") and bool(demo.call(&"is_automated_mode")))
 	else:
-		settlement_name = String(site.get("name", "Belorgard"))
+		settlement_name = String(site.get("name", ScreenWords.w("hamlet.activity_stations.belorgard")))
 		settlement_serial = int(site.get("settlement_serial", 4))
 		manage_mouse_mode = DisplayServer.get_name() != "headless"
 
@@ -260,7 +260,7 @@ func setup_for_hamlet(
 	if was_muted or DisplayServer.get_name() == "headless":
 		AudioServer.set_bus_mute(0, true)
 
-	register_slot(local_slot, {"display_name": "Wayfarer"})
+	register_slot(local_slot, {"display_name": ScreenWords.w("hamlet.activity_stations.wayfarer")})
 
 	# Place grounded fairground events, fauna loops & overhead bunting cleanly clear of Wave 7 stations
 	build_events(world, hamlet, build_visuals)
@@ -514,7 +514,7 @@ func register_slot(slot_id: int, config: Dictionary = {}) -> Dictionary:
 
 	var sess_id := EVENT_SESSION_TAG | _next_session_seq
 	_next_session_seq += 1
-	var dname := String(config.get("display_name", "Wayfarer %d" % sid))
+	var dname := String(config.get("display_name", ScreenWords.w("hamlet.activity_stations.wayfarer_2", {"sid": sid})))
 	var pid := int(config.get("person_id", 2000 + sid))
 
 	# Register slot inside live ArcheryMilitiaSim & issue a fairground selfbow + broadhead sheaf
@@ -545,7 +545,7 @@ func register_slot(slot_id: int, config: Dictionary = {}) -> Dictionary:
 		"charity_donations_count": 0,
 		"charity_donated_silver": 0,
 		"goodwill_points": 0,
-		"goodwill_tier": "Passing Wayfarer",
+		"goodwill_tier": ScreenWords.w("hamlet.living_events.passing_wayfarer"),
 		# Belorgard Archery Butts & Fairground Shoot state
 		"archery_round_seq": 0,
 		"archery_round_active": false,
@@ -556,7 +556,7 @@ func register_slot(slot_id: int, config: Dictionary = {}) -> Dictionary:
 		"archery_round_hits": 0,
 		"archery_round_bullseyes": 0,
 		"archery_wind_dkts": 0,
-		"archery_wind_label": "Calm Upland Air",
+		"archery_wind_label": ScreenWords.w("hamlet.living_events.calm_upland_air"),
 		"archery_round_shots": [],
 		"archery_arrows_shot_total": 0,
 		"archery_arrows_hit_total": 0,
@@ -565,12 +565,12 @@ func register_slot(slot_id: int, config: Dictionary = {}) -> Dictionary:
 		"archery_silver_won_total": 0,
 		"archery_rounds_completed": 0,
 		"archery_ribbons_won": [],
-		"archery_last_shot_summary": "Pay %s to shoot three arrows at the %s fair." % [VoiceWords.money(ARCHERY_ENTRY_SILVER), RealmTravelSignpost.HAMLET_PLACE_NAME],
+		"archery_last_shot_summary": ScreenWords.w("hamlet.living_events.pay_to_shoot_three_arrows_at", {"money": VoiceWords.money(ARCHERY_ENTRY_SILVER), "hamlet_place_name": RealmTravelSignpost.HAMLET_PLACE_NAME}),
 		# General telemetry
 		"actions_taken": 0,
 		"last_event_id": "",
 		"last_action_id": "",
-		"last_action_summary": (RealmTravelSignpost.HAMLET_PLACE_NAME + " Fairground rings with bell & bowstring."),
+		"last_action_summary": (RealmTravelSignpost.HAMLET_PLACE_NAME + ScreenWords.w("hamlet.living_events.fairground_rings_with_bell")),
 		"last_cue_id": "",
 		"audio_receipts": [],
 	}
@@ -696,7 +696,7 @@ func build_events(world: HamletWorld, hamlet: Dictionary, build_visuals: bool = 
 	}
 
 	for eid: String in EVENT_ORDER:
-		var def: Dictionary = EVENT_DEFS[eid]
+		var def: Dictionary = ScreenWords.said(EVENT_DEFS[eid])
 		var picked: Vector2i = placed_map[eid]
 		var gy := world.gh(picked.x, picked.y)
 		var vox_pt := Vector3i(picked.x, gy + 1, picked.y)
@@ -1229,7 +1229,7 @@ func _build_archery_butts_visual(rec: Dictionary) -> Node3D:
 	if DisplayServer.get_name() != "headless":
 		var lbl := Label3D.new()
 		lbl.name = "ArcheryButtsLabel3D"
-		InputPrompt.live(lbl, "Archery Butts\n[@interact] 3-Arrow Fair Shoot")
+		InputPrompt.live(lbl, ScreenWords.raw("hamlet.living_events.archery_butts_3_arrow_fair"))
 		lbl.font_size = 28
 		lbl.pixel_size = 0.0038
 		lbl.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
@@ -1364,7 +1364,7 @@ func _build_crier_actor_visual() -> Node3D:
 	if DisplayServer.get_name() != "headless":
 		var lbl := Label3D.new()
 		lbl.name = "TownCrierLabel3D"
-		InputPrompt.live(lbl, "Town Crier\n[@interact] Proclamations & Fair News")
+		InputPrompt.live(lbl, ScreenWords.raw("hamlet.living_events.town_crier_proclamations_fair"))
 		lbl.font_size = 28
 		lbl.pixel_size = 0.0038
 		lbl.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
@@ -1799,7 +1799,7 @@ func _build_ui() -> void:
 	for eid_k: String in EVENT_ORDER:
 		var cbtn := Button.new()
 		cbtn.name = "EventChip_%s" % eid_k
-		cbtn.text = String((EVENT_DEFS[eid_k] as Dictionary)["short_label"])
+		cbtn.text = String((ScreenWords.said(EVENT_DEFS[eid_k]) as Dictionary)["short_label"])
 		cbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cbtn.focus_mode = Control.FOCUS_NONE
 		cbtn.rotation = 0.0
@@ -1880,7 +1880,7 @@ func _build_ui() -> void:
 
 	var actions_hdr := Label.new()
 	actions_hdr.name = "FairEventActionsHeading"
-	actions_hdr.text = "What you can do here"
+	actions_hdr.text = ScreenWords.w("hamlet.activity_stations.what_you_can_do_here")
 	actions_hdr.theme_type_variation = &"SectionLabel"
 	actions_hdr.rotation = 0.0
 	col.add_child(actions_hdr)
@@ -1926,7 +1926,7 @@ func _build_ui() -> void:
 
 	_modal_close_btn = Button.new()
 	_modal_close_btn.name = "CloseFairEventButton"
-	_modal_close_btn.text = "Close" + (" [%s]" % _KeyCapKit.action_text(&"menu_back") if _KeyCapKit.action_text(&"menu_back") != "" else "")
+	_modal_close_btn.text = ScreenWords.w("hamlet.activity_stations.close") + (" [%s]" % _KeyCapKit.action_text(&"menu_back") if _KeyCapKit.action_text(&"menu_back") != "" else "")
 	_modal_close_btn.rotation = 0.0
 	_modal_close_btn.pressed.connect(func() -> void: close_modal(true))
 	footer.add_child(_modal_close_btn)
@@ -2153,22 +2153,18 @@ func perform_event_action(
 
 
 func _act_village_crier(sid: int, st: Dictionary, act: String) -> Dictionary:
-	var history_tag := "Post-Fire Rebuild Season" if ignite_year >= 0 else "Autumn Harvest Fair"
+	var history_tag := ScreenWords.w("hamlet.living_events.post_fire_rebuild_season") if ignite_year >= 0 else ScreenWords.w("hamlet.living_events.autumn_harvest_fair")
 	match act:
 		"hear_proclamation":
 			var count := int(st["proclamations_heard"]) + 1
 			st["proclamations_heard"] = count
 			var pid64 := PROCLAMATION_TAG | _next_proclamation_seq
 			_next_proclamation_seq += 1
-			var phase_txt := String(_demo.call(&"current_day_label")) if (_demo != null and _demo.has_method(&"current_day_label")) else "Market Green"
+			var phase_txt := String(_demo.call(&"current_day_label")) if (_demo != null and _demo.has_method(&"current_day_label")) else "Market Green"  # l10n: ok (ids of the hours of the day)
 			var decrees := [
-				"Oyez! %s, %s, %s: %d folk gather on the green, and the archery butts are open. Three arrows a shoot." % [
-					settlement_name, history_tag, phase_txt, resident_count
-				],
-				"Oyez! By the reeve's bell, across %d lots of %s: any yeoman or traveller may shoot against the upland wind for the marksman's ribbon." % [
-					building_count, settlement_name
-				],
-				"Oyez! The harvest alms are called in %s. What goes in the poor box fills the winter grain barns, and the village remembers who gave." % settlement_name,
+				ScreenWords.w("hamlet.living_events.oyez_folk_gather_on_the_green", {"settlement_name": settlement_name, "history_tag": history_tag, "phase_txt": phase_txt, "resident_count": resident_count}),
+				ScreenWords.w("hamlet.living_events.oyez_by_the_reeves_bell_across", {"building_count": building_count, "settlement_name": settlement_name}),
+				ScreenWords.w("hamlet.living_events.oyez_the_harvest_alms_are", {"settlement_name": settlement_name}),
 			]
 			var idx := RealmRng.draw_int_range(hamlet_seed, sid * 313 + count * 41, RealmRng.STREAM_TRV_NEWS, count, 1, 0, decrees.size() - 1)
 			var text := String(decrees[(count - 1 + idx) % decrees.size()])
@@ -2192,12 +2188,12 @@ func _act_village_crier(sid: int, st: Dictionary, act: String) -> Dictionary:
 			var rcount := int(st["rumours_asked"]) + 1
 			st["rumours_asked"] = rcount
 			var rumours := [
-				"Word in %s: upland barley holds its price, and the mule trains over the pass pay well for bog iron." % settlement_name,
-				"They say in %s that timber and fleeces sell fast under the square's awning before the lamps are lit." % settlement_name,
-				"Gossip at the %s fair: the hunters say the deer have come down off the pine rim, so venison and goose feathers are cheap." % settlement_name,
+				ScreenWords.w("hamlet.living_events.word_in_upland_barley_holds_its", {"settlement_name": settlement_name}),
+				ScreenWords.w("hamlet.living_events.they_say_in_that_timber_and", {"settlement_name": settlement_name}),
+				ScreenWords.w("hamlet.living_events.gossip_at_the_fair_the_hunters", {"settlement_name": settlement_name}),
 			]
 			if ignite_year >= 0:
-				rumours[0] = "Word in %s: since the fire, everyone is roofing again, so pine timber and iron nails are scarce and the merchants pay over the odds." % settlement_name
+				rumours[0] = ScreenWords.w("hamlet.living_events.word_in_since_the_fire_everyone", {"settlement_name": settlement_name})
 			var rline := String(rumours[(rcount - 1) % rumours.size()])
 			st["last_rumour_text"] = rline
 			var audio_rec := _dispatch_verified_audio(sid, "page_turn", "village_crier", rline, false)
@@ -2223,9 +2219,7 @@ func _act_village_crier(sid: int, st: Dictionary, act: String) -> Dictionary:
 			st["goodwill_points"] = gw
 			var tier := _resolve_goodwill_tier(gw)
 			st["goodwill_tier"] = tier
-			var summary := "You put %s in the %s harvest poor box. The village thinks well of you (%d, %s). Your purse holds %s." % [
-				VoiceWords.money(CHARITY_DONATION_SILVER), settlement_name, gw, tier.replace("_", " ").to_lower(), VoiceWords.money(int(st["silver_coins"]))
-			]
+			var summary := ScreenWords.w("hamlet.living_events.you_put_in_the_harvest_poor_box", {"money": VoiceWords.money(CHARITY_DONATION_SILVER), "settlement_name": settlement_name, "gw": gw, "tier": tier.replace("_", " ").to_lower(), "silver_coins": VoiceWords.money(int(st["silver_coins"]))})
 			var audio_rec := _dispatch_verified_audio(sid, "ui_coin_clink", "village_crier", summary, false)
 			return {
 				"ok": true,
@@ -2246,10 +2240,10 @@ func _act_village_crier(sid: int, st: Dictionary, act: String) -> Dictionary:
 
 
 static func _resolve_goodwill_tier(pts: int) -> String:
-	for row: Dictionary in GOODWILL_TIERS:
+	for row: Dictionary in ScreenWords.said(GOODWILL_TIERS):
 		if pts >= int(row["min_pts"]):
 			return String(row["title"])
-	return "Passing Wayfarer"
+	return ScreenWords.w("hamlet.living_events.passing_wayfarer")
 
 
 @warning_ignore("integer_division")
@@ -2273,7 +2267,7 @@ func _act_archery_butts(sid: int, st: Dictionary, act: String, params: Dictionar
 			var widx := RealmRng.draw_int_range(
 				hamlet_seed, sid * 977 + rseq * 31, RealmRng.STREAM_TRV_WEATHER, rseq, 1, 0, WIND_PROFILES.size() - 1
 			)
-			var wprof: Dictionary = WIND_PROFILES[widx]
+			var wprof: Dictionary = ScreenWords.said(WIND_PROFILES[widx])
 			st["archery_round_active"] = true
 			st["archery_round_complete"] = false
 			st["archery_reward_claimed"] = false
@@ -2284,9 +2278,9 @@ func _act_archery_butts(sid: int, st: Dictionary, act: String, params: Dictionar
 			st["archery_wind_dkts"] = int(wprof["dkts"])
 			st["archery_wind_label"] = String(wprof["label"])
 			st["archery_round_shots"] = []
-			var summary := ("You paid %s to shoot three arrows at the " + RealmTravelSignpost.HAMLET_PLACE_NAME + " fair. Your purse holds %s. The wind: %s.") % [
+			var summary := ScreenWords.put(ScreenWords.w("hamlet.living_events.you_paid_s_to_shoot_three") + RealmTravelSignpost.HAMLET_PLACE_NAME + ScreenWords.w("hamlet.living_events.fair_your_purse_holds_s_the"), [
 				VoiceWords.money(ARCHERY_ENTRY_SILVER), VoiceWords.money(int(st["silver_coins"])), String(wprof["label"]).to_lower()
-			]
+			])
 			st["archery_last_shot_summary"] = summary
 			var audio_rec := _dispatch_verified_audio(sid, "ui_coin_clink", "archery_butts", summary, false)
 			return {
@@ -2350,25 +2344,25 @@ func _act_archery_butts(sid: int, st: Dictionary, act: String, params: Dictionar
 			else:
 				spread_mm = maxi(4, ((1000 - draw_roll) * 34) / 100 + wind_abs * 5 - skill_trim)
 
-			var ring_name := "Straw Rim"
+			var ring_name := ScreenWords.w("hamlet.living_events.straw_rim")
 			var points := 1
 			var is_hit := false
 			var is_bullseye := false
 			if spread_mm <= 75:
-				ring_name = "Gold Bullseye"
+				ring_name = ScreenWords.w("hamlet.living_events.gold_bullseye")
 				points = 12 if style == "snap" else 10
 				is_hit = true
 				is_bullseye = true
 			elif spread_mm <= 145:
-				ring_name = "Inner Crimson"
+				ring_name = ScreenWords.w("hamlet.living_events.inner_crimson")
 				points = 8
 				is_hit = true
 			elif spread_mm <= 220:
-				ring_name = "Azure Ring"
+				ring_name = ScreenWords.w("hamlet.living_events.azure_ring")
 				points = 6
 				is_hit = true
 			elif spread_mm <= 300:
-				ring_name = "Outer Ring"
+				ring_name = ScreenWords.w("hamlet.living_events.outer_ring")
 				points = 4
 				is_hit = true
 
@@ -2402,14 +2396,7 @@ func _act_archery_butts(sid: int, st: Dictionary, act: String, params: Dictionar
 				st["archery_round_active"] = false
 				st["archery_round_complete"] = true
 
-			var summary := "Arrow %d of 3, %s: %s, %d points. %d points this round%s." % [
-				shot_idx,
-				"loosed on the instant" if style == "snap" else "loosed with care",
-				ring_name.to_lower(),
-				points,
-				int(st["archery_round_score"]),
-				"; claim your ribbon" if finished else "",
-			]
+			var summary := ScreenWords.w("hamlet.living_events.arrow_of_3_points_points_this", {"shot_idx": int(shot_idx), "style": ScreenWords.w("hamlet.living_events.loosed_on_the_instant") if style == "snap" else ScreenWords.w("hamlet.living_events.loosed_with_care"), "ring_name": ring_name.to_lower(), "points": int(points), "archery_round_score": int(st["archery_round_score"]), "finished": ScreenWords.w("hamlet.living_events.claim_your_ribbon_2") if finished else ""})
 			st["archery_last_shot_summary"] = summary
 			var audio_rec := _dispatch_verified_audio(sid, "wpn_ranged_release", "archery_butts", summary, false)
 			return {
@@ -2433,16 +2420,16 @@ func _act_archery_butts(sid: int, st: Dictionary, act: String, params: Dictionar
 
 			var rscore := int(st["archery_round_score"])
 			var rbulls := int(st["archery_round_bullseyes"])
-			var ribbon_name := "Fletcher's Token"
+			var ribbon_name := ScreenWords.w("hamlet.living_events.fletchers_token")
 			var purse_silver := 3
 			if rscore >= 24 or rbulls >= 2:
-				ribbon_name = "Gold Marksman Ribbon"
+				ribbon_name = ScreenWords.w("hamlet.living_events.gold_marksman_ribbon")
 				purse_silver = 18
 			elif rscore >= 16:
-				ribbon_name = "Silver Yeoman Ribbon"
+				ribbon_name = ScreenWords.w("hamlet.living_events.silver_yeoman_ribbon")
 				purse_silver = 12
 			elif rscore >= 9:
-				ribbon_name = "Crimson Fair Ribbon"
+				ribbon_name = ScreenWords.w("hamlet.living_events.crimson_fair_ribbon")
 				purse_silver = 7
 
 			var rid64 := RIBBON_ID_TAG | _next_ribbon_seq
@@ -2468,9 +2455,9 @@ func _act_archery_butts(sid: int, st: Dictionary, act: String, params: Dictionar
 				"shire_id": _archery_shire_id,
 				"action": "practice_butts",
 			})
-			var summary := ("You claimed the %s and its purse of %s for %d points. The " + RealmTravelSignpost.HAMLET_PLACE_NAME + " bowmen drilled beside you.") % [
+			var summary := ScreenWords.put(ScreenWords.w("hamlet.living_events.you_claimed_the_s_and_its_purse") + RealmTravelSignpost.HAMLET_PLACE_NAME + ScreenWords.w("hamlet.living_events.bowmen_drilled_beside_you"), [
 				ribbon_name, VoiceWords.money(purse_silver), rscore
-			]
+			])
 			st["archery_last_shot_summary"] = summary
 			var audio_rec := _dispatch_verified_audio(sid, "cheer", "archery_butts", summary, false)
 			return {
@@ -2497,7 +2484,7 @@ func _act_archery_butts(sid: int, st: Dictionary, act: String, params: Dictionar
 func _refresh_modal() -> void:
 	if _modal_panel == null or not is_instance_valid(_modal_panel) or _active_event_id == "":
 		return
-	var def: Dictionary = EVENT_DEFS[_active_event_id]
+	var def: Dictionary = ScreenWords.said(EVENT_DEFS[_active_event_id])
 	var st := _ensure_slot(_active_slot_id)
 
 	_modal_eyebrow.text = ScreenWords.w("screen.hamlet.fair_eyebrow", {"place": settlement_name, "amount": VoiceWords.money(int(st["silver_coins"]))})
@@ -2512,54 +2499,36 @@ func _refresh_modal() -> void:
 		"village_crier":
 			var proc_s := String(st["last_proclamation_text"])
 			if proc_s == "":
-				proc_s = ("Ring the bell below to hear today's " + RealmTravelSignpost.HAMLET_PLACE_NAME + " fairground proclamation.")
+				proc_s = (ScreenWords.w("hamlet.living_events.ring_the_bell_below_to_hear") + RealmTravelSignpost.HAMLET_PLACE_NAME + ScreenWords.w("hamlet.living_events.fairground_proclamation"))
 			var rum_s := String(st["last_rumour_text"])
 			if rum_s == "":
-				rum_s = "Ask the Crier for highland prices, caravan routes & village rumours."
-			_modal_telemetry_title.text = "The crier's bell and the poor box · goodwill %d (%s)" % [
-				int(st["goodwill_points"]), String(st["goodwill_tier"]).replace("_", " ").to_lower()
-			]
-			_modal_telemetry_body.text = "The cry: %s\nThe roads: %s" % [proc_s, rum_s]
-			_modal_slate_label.text = "Heard: %d · Rumours: %d · You gave: %s in %s" % [
-				int(st["proclamations_heard"]),
-				int(st["rumours_asked"]),
-				VoiceWords.money(int(st["charity_donated_silver"])),
-				VoiceWords.count(int(st["charity_donations_count"]), "gift"),
-			]
+				rum_s = ScreenWords.w("hamlet.living_events.ask_the_crier_for_highland")
+			_modal_telemetry_title.text = ScreenWords.w("hamlet.living_events.the_criers_bell_and_the_poor", {"goodwill_points": int(st["goodwill_points"]), "goodwill_tier": String(st["goodwill_tier"]).replace("_", " ").to_lower()})
+			_modal_telemetry_body.text = ScreenWords.w("hamlet.living_events.the_cry_the_roads", {"proc_s": proc_s, "rum_s": rum_s})
+			_modal_slate_label.text = ScreenWords.w("hamlet.living_events.heard_rumours_you_gave_in", {"proclamations_heard": int(st["proclamations_heard"]), "rumours_asked": int(st["rumours_asked"]), "charity_donated_silv": VoiceWords.money(int(st["charity_donated_silver"])), "charity_donations_co": VoiceWords.count(int(st["charity_donations_count"]), "gift")})
 
 		"archery_butts":
 			var shire_d := archery_sim.get_shire(_archery_shire_id) if archery_sim != null else {}
 			var levy_bp := int(shire_d.get("yeoman_levy_readiness_bp", 4600))
-			var round_state := "Ready to enter (%s)" % VoiceWords.money(ARCHERY_ENTRY_SILVER)
+			var round_state := ScreenWords.w("hamlet.living_events.ready_to_enter", {"money": VoiceWords.money(ARCHERY_ENTRY_SILVER)})
 			if bool(st["archery_round_active"]):
-				round_state = "Shooting · %s left" % VoiceWords.count(int(st["archery_arrows_remaining"]), "arrow")
+				round_state = ScreenWords.w("hamlet.living_events.shooting_left", {"archery_arrows_remai": VoiceWords.count(int(st["archery_arrows_remaining"]), "arrow")})
 			elif bool(st["archery_round_complete"]) and not bool(st["archery_reward_claimed"]):
-				round_state = "Round over · claim your ribbon"
+				round_state = ScreenWords.w("hamlet.living_events.round_over_claim_your_ribbon")
 			var shots_arr: Array = st["archery_round_shots"] as Array
 			var shot_parts: Array[String] = []
 			for sv: Variant in shots_arr:
 				var sd: Dictionary = sv
 				shot_parts.append("#%d %s (+%d)" % [int(sd["shot_num"]), String(sd["ring"]), int(sd["points"])])
-			var shots_line := "Arrows: " + (", ".join(shot_parts) if not shot_parts.is_empty() else "None loosed this round")
-			_modal_telemetry_title.text = "The archery butts · %s" % round_state
-			_modal_telemetry_body.text = (
-				"Wind: %s\nThis round: %d points\nYour best: %d points\n"
-				+ "%s"
-			) % [
+			var shots_line := ScreenWords.w("hamlet.living_events.arrows") + (", ".join(shot_parts) if not shot_parts.is_empty() else ScreenWords.w("hamlet.living_events.none_loosed_this_round"))
+			_modal_telemetry_title.text = ScreenWords.w("hamlet.living_events.the_archery_butts", {"round_state": round_state})
+			_modal_telemetry_body.text = ScreenWords.put(ScreenWords.w("hamlet.living_events.wind_s_this_round_d_points_your"), [
 				String(st["archery_wind_label"]),
 				int(st["archery_round_score"]),
 				int(st["archery_high_score"]),
-				shots_line,
-			]
+			]) + shots_line
 			var ribbons: Array = st["archery_ribbons_won"] as Array
-			_modal_slate_label.text = "Hits: %d of %d · Bullseyes: %d · Ribbons: %d · Won: %s · Village bowmen: %d%% ready" % [
-				int(st["archery_arrows_hit_total"]),
-				int(st["archery_arrows_shot_total"]),
-				int(st["archery_bullseyes_total"]),
-				ribbons.size(),
-				VoiceWords.money(int(st["archery_silver_won_total"])),
-				levy_bp / 100,
-			]
+			_modal_slate_label.text = ScreenWords.w("hamlet.living_events.hits_of_bullseyes_ribbons_won", {"archery_arrows_hit_t": int(st["archery_arrows_hit_total"]), "archery_arrows_shot_": int(st["archery_arrows_shot_total"]), "archery_bullseyes_to": int(st["archery_bullseyes_total"]), "ribbons": ribbons.size(), "archery_silver_won_t": VoiceWords.money(int(st["archery_silver_won_total"])), "levy_bp": int(levy_bp / 100)})
 
 	var last_sum := String(st.get("last_action_summary", ""))
 	_modal_feedback_label.text = last_sum
@@ -2590,7 +2559,7 @@ func _refresh_modal() -> void:
 			_modal_action_ids[i] = ""
 			abtn.visible = false
 
-	InputPrompt.live(_modal_footer_label, "Fair actions: %d · [@menu_back] Close" % int(st["actions_taken"]))
+	InputPrompt.live(_modal_footer_label, ScreenWords.raw("hamlet.living_events.fair_actions_close", {"actions_taken": int(st["actions_taken"])}))
 	if ModalCard.active():
 		var choices: Array = []
 		for i in mini(_modal_action_buttons.size(), acts.size()):
@@ -2598,7 +2567,7 @@ func _refresh_modal() -> void:
 				"enabled": not _modal_action_buttons[i].disabled})
 		var facts := ModalCard.facts_of(_modal_telemetry_body.text)
 		facts.append_array(ModalCard.facts_of("\n".join(_modal_slate_label.text.split(" · ", false))) if _modal_slate_label.text.count(": ") > 1 else ModalCard.facts_of(_modal_slate_label.text))
-		ModalCard.present(_modal_layer, _modal_panel, {"title": String(def["title"]), "subtitle": "%s, %s" % [settlement_name, "the fairground"], "body": String(def["subtitle"]),
+		ModalCard.present(_modal_layer, _modal_panel, {"title": String(def["title"]), "subtitle": "%s, %s" % [settlement_name, ScreenWords.w("hamlet.living_events.the_fairground")], "body": String(def["subtitle"]),
 			"facts": facts, "notice": {"title": "", "text": last_sum} if last_sum != "" and int(st["actions_taken"]) > 0 else {}, "choices": choices},
 			func(id: String) -> void: _on_action_button_pressed(int(id)), func() -> void: close_modal(true))
 
@@ -2606,10 +2575,7 @@ func _refresh_modal() -> void:
 func hud_status_summary(slot_id: int = -1) -> String:
 	var sid := local_slot if slot_id < 0 else clampi(slot_id, 0, MAX_SLOT_ID)
 	var st := _ensure_slot(sid)
-	return "Fair Best: %d | Goodwill: %d" % [
-		int(st["archery_high_score"]),
-		int(st["goodwill_points"]),
-	]
+	return ScreenWords.w("hamlet.living_events.fair_best_goodwill", {"archery_high_score": int(st["archery_high_score"]), "goodwill_points": int(st["goodwill_points"])})
 
 
 func _current_tick() -> int:

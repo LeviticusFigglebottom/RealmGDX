@@ -7,6 +7,7 @@ extends RefCounted
 ##   alley   the back alley, while the man who deals there is about.
 ## Each card is one step: what is here -> a school -> a shape -> plain or a flourish. Per player slot (lv.local_slot).
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _KeyCap := preload("res://ui/kit/ui_keycap.gd")
 const PROVIDER := "magic"
 const SEEN_M := 5.0
@@ -195,8 +196,8 @@ static func spell_name(recipe: Dictionary) -> String:
 
 static func _time_words(m: int) -> String:
 	if m < 60:
-		return "%d minutes" % m
-	return "an hour" if m == 60 else "%d hours" % int(round(m / 60.0))
+		return ScreenWords.w("valley.magic_life.minutes", {"n": m})
+	return ScreenWords.w("valley.craft_stations.an_hour") if m == 60 else ScreenWords.w("valley.magic_life.hours", {"n": int(round(m / 60.0))})
 
 
 static func refusal(c: SpellCraft, r: Dictionary) -> String:
@@ -319,12 +320,12 @@ func _open_step(lv: Node, which: String) -> void:
 				var rec := c.bridge().compose_for_slot(slot, _school, id, [], {"rank": SpellCraft.rank_of(id, []), "with_tutor": true}, false)
 				var ok := bool(rec.get("ok", false))
 				choices.append({"id": "form:" + id, "text": form_name(id), "enabled": ok,
-					"hint": "%s Will %d." % [c.word("forms", id), int(rec.get("will_cost", 0))] if ok else refusal(c, {"reason": String(rec.get("error", ""))})})
+					"hint": ScreenWords.w("valley.magic_life.form_and_will", {"form": c.word("forms", id), "cost": int(rec.get("will_cost", 0))}) if ok else refusal(c, {"reason": String(rec.get("error", ""))})})
 		"flourish":
 			choices.append({"id": "mod:", "text": c.word("plain", ""), "enabled": true, "hint": ""})
 			for id: String in c.flourishes(slot, _school, _form):
 				var rec := c.bridge().compose_for_slot(slot, _school, _form, [id], {"rank": SpellCraft.rank_of(_form, [id]), "with_tutor": true}, false)
-				choices.append({"id": "mod:" + id, "text": _names("modifiers", id, "name"), "enabled": true, "hint": "Will %d." % int(rec.get("will_cost", 0))})
+				choices.append({"id": "mod:" + id, "text": _names("modifiers", id, "name"), "enabled": true, "hint": ScreenWords.w("valley.magic_life.will", {"cost": int(rec.get("will_cost", 0))})})
 		"strike":
 			var i := 0
 			for r: Dictionary in c.bridge().spellbook_of(slot):
