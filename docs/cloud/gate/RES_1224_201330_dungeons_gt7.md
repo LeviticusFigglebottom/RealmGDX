@@ -1,9 +1,10 @@
 # RES 1224_201330_dungeons_gt7
-- **in work, 2 to go**, GT7, 2026-12-24 20:58 UTC. claude/prod-geode-blight a30b3cc97. **Taken by GT7, 20:15 UTC: test_site_dungeon_plan, test_site_dungeon_build, test_room_blueprints, test_site_kept, test_site_presets.** What is not named here is not mine.
+- **in work, 4 to go**, GT7, 2026-12-24 21:02 UTC. claude/prod-geode-blight a30b3cc97. **Taken by GT7, 20:15 UTC: test_site_dungeon_plan, test_site_dungeon_build, test_room_blueprints, test_site_kept, test_site_presets.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **1 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 - `test_site_kept` is on no path of a30b3cc97; it did not run.
+- `test_site_dungeon_build` was cut by this runner's 1800 s, not by a fault: 17 of its kinds were through, geode and blight among them, 68 rows, all PASS. The kinds left run as part2 and part3 (`--kinds`).
 
 ## Red
 - `test_site_dungeon_build` rc 124 (guard: cut for time), 1801 s, 0 SCRIPT ERROR, peak 3868 MB, 2 beside at start

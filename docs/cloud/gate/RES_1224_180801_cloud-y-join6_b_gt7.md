@@ -1,7 +1,9 @@
 # RES 1224_180801_cloud-y-join6_b_gt7
-- **in work, 7 to go**, GT7, 2026-12-24 20:58 UTC. claude/cloud-y-join7 dfbac0b5d. **Taken by GT7, 20:31 UTC: test_wild_country_places, test_n_hunt_e2e, test_n_angling_e2e, test_n_copper_ahead, test_n_fast_road_e2e, test_n_hands_e2e, test_n_home_e2e, test_n_horse_e2e, test_n_month_e2e, test_n_share_e2e, test_n_water_e2e, test_n_week_e2e.** What is not named here is not mine.
+- **in work, 7 to go**, GT7, 2026-12-24 21:02 UTC. claude/cloud-y-join7 dfbac0b5d. **Taken by GT7, 20:31 UTC: test_wild_country_places, test_n_hunt_e2e, test_n_angling_e2e, test_n_copper_ahead, test_n_fast_road_e2e, test_n_hands_e2e, test_n_home_e2e, test_n_horse_e2e, test_n_month_e2e, test_n_share_e2e, test_n_water_e2e, test_n_week_e2e.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **5 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 5 suites.
+
+- `test_n_fast_road_e2e` was killed for memory (7.2 GB: it holds two towns), no verdict; it runs again alone.
 
 ## Red
 - `test_n_fast_road_e2e` rc -9 (killed, memory?), 350 s, 0 SCRIPT ERROR, peak 7151 MB, 2 beside at start
