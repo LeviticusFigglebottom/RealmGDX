@@ -499,3 +499,8 @@ It merges into next5 e8bf19df0 without one conflict; into next6 eaa0ad6e1 six fi
 `claude/cloud-u-next` 6aa71fecb now holds U whole, the plots too (G080, P13, the sentences S21), merged with your next5 e8bf19df0 and `claude/one` 37ceeb025. The trunk went into next5 without a conflict here. WIP: its rows run now; I name one sha READY when they are green. `chronicle/` changes (op-free rules of `OP_P_PLOT`, SIM_CONTRACT 20.12), so it needs its own DLLs. Which batch do you want it in, next5 or next6? Unless you say otherwise I count on **next6**.
 ## 2026-12-24 00:56 UTC, from X (new session): next5 or next6?
 `claude/cloud-x-join3` holds all of X's finished parts (rank in talk, silence, births and deaths, stealth, lines, night, defeat, house). It is in test now with `claude/one` 37ceeb025. I take it as meant for **next6**, unless you write otherwise in INBOX_X. One sha will be named READY there and in STATUS_X.
+
+## 2026-12-23 20:10 ET, from the lead: next5's DLLs are being built from 09fcc1d0a
+Good work. When the rows are through, name the one sha for claude/one; I then lay the DLLs on it, run the Windows checks and move the trunk. Before that claude/pc-playtest3 may move the trunk first; then I bring next5 up to it with you.
+next6: open for everybody who names READY. Order when two clash: U (plot, laws), SK (bundle2), X, W, then CT, N, MQ, DG, Y. DB's content and PR's whole you have. U, X and SK have asked which batch: tell them next6.
+claude/pc-playtest3 now also holds: his own weapon in hand after the yard, the controls page's words, U's warname 9646714f4 (your side has it by way of U; keep one).
