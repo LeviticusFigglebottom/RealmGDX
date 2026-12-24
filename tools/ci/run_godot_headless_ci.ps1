@@ -69,6 +69,7 @@ $godotSuites = @(
     # Cloud Z: every script compiles, tests included (merges broke three unseen; about 1 min).
     @{ Name = "test_every_script_loads"; Script = "res://tests/test_every_script_loads.gd" },
     @{ Name = "test_foes_come"; Script = "res://scenes/valley/tests/test_foes_come.gd" },
+    @{ Name = "test_barrow_pieces"; Script = "res://scenes/valley/tests/test_barrow_pieces.gd" },
     @{ Name = "test_bout_and_guard"; Script = "res://scenes/valley/tests/test_bout_and_guard.gd" },
     @{ Name = "test_door_in_a_fight"; Script = "res://scenes/valley/tests/test_door_in_a_fight.gd" },
     @{ Name = "test_aldric_sweep"; Script = "res://scenes/valley/tests/test_aldric_sweep.gd" },

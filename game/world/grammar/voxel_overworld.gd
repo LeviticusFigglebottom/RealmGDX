@@ -207,6 +207,7 @@ func _build_terrain() -> void:
 			if not blocks.has(bk):
 				blocks[bk] = []
 			(blocks[bk] as Array).append(t)
+	_join_small(blocks, out)
 	# P1 perf: each block is merged and committed on a worker (was 0.4 s on the main thread).
 	var bkeys: Array = blocks.keys()
 	var bmesh: Array = []
@@ -231,6 +232,46 @@ func _build_terrain() -> void:
 	stats["terrain_meshes"] = block_n
 	stats["terrain_verts"] = verts
 	stats["terrain_tiles"] = n
+
+
+## A block of flat ground with few triangles goes into its smallest neighbour's mesh: the same ground, no shadow either way, one
+## draw call less. Near the relief tiles a block often holds a single tile.
+const SMALL_BLOCK_TRIS := 24000
+
+
+static func _join_small(blocks: Dictionary, out: Array) -> void:
+	var tris := {}
+	var cells := {}                     # block -> the 128 m cells it covers
+	for bk: Vector2i in blocks:
+		var n := 0
+		for t: int in blocks[bk]:
+			n += (out[t][Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+		tris[bk] = n
+		cells[bk] = [bk]
+	while true:
+		var least := Vector2i(-1, -1)
+		var to := Vector2i(-1, -1)
+		var keys: Array = blocks.keys()
+		keys.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return tris[a] < tris[b] if tris[a] != tris[b] else a < b)
+		for bk2: Vector2i in keys:
+			if int(tris[bk2]) >= SMALL_BLOCK_TRIS:
+				break
+			for other: Vector2i in keys:
+				if other != bk2 and (cells[bk2] as Array).any(func(p: Vector2i) -> bool: return (cells[other] as Array).any(func(q: Vector2i) -> bool: return absi(p.x - q.x) + absi(p.y - q.y) == 1)):
+					least = bk2
+					to = other
+					break
+			if to.x >= 0:
+				break
+		if to.x < 0:
+			return
+		(blocks[to] as Array).append_array(blocks[least])
+		(blocks[to] as Array).sort()
+		(cells[to] as Array).append_array(cells[least])
+		tris[to] = int(tris[to]) + int(tris[least])
+		blocks.erase(least)
+		tris.erase(least)
+		cells.erase(least)
 
 
 ## Meshes every tile on the workers (out[t]: mesh arrays, relief[t]: its height span).
