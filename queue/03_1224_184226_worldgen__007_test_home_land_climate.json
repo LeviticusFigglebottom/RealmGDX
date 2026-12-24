@@ -1,0 +1,1 @@
+{"req": "1224_184226_worldgen", "name": "test_home_land_climate", "wt": "/home/user/w/wcountry", "cmd": "exec $G --headless --path game --script res://tests/saves/test_home_land_climate.gd", "guard": 2700, "mem": 4.1}

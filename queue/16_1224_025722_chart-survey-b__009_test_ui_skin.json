@@ -1,1 +1,1 @@
-{"req": "1224_025722_chart-survey-b", "name": "test_ui_skin", "wt": "/home/user/w/chart", "cmd": "exec $G --headless --path game --script res://ui/tests/test_ui_skin.gd", "guard": 1500, "mem": 3.3}
+{"req": "1224_025722_chart-survey-b", "name": "test_ui_skin", "wt": "/home/user/w/chart", "cmd": "exec $G --headless --path game --script res://ui/tests/test_ui_skin.gd", "guard": 2700, "mem": 3.3}

@@ -1,1 +1,0 @@
-{"req": "1224_171704_worldgen", "name": "test_biome_looks.on_8436e257", "wt": "/home/user/w/mbase", "cmd": "exec $G --headless --path game --script res://world/region/tests/test_biome_looks.gd", "guard": 1500, "mem": 2.6}

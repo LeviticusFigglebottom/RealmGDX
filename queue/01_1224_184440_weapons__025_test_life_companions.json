@@ -1,0 +1,1 @@
+{"req": "1224_184440_weapons", "name": "test_life_companions", "wt": "/home/user/w/aim", "cmd": "exec $G --headless --path game --script res://tests/life/test_life_companions.gd", "guard": 2700, "mem": 3.9}

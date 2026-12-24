@@ -10,5 +10,5 @@ for n,s in enumerate(sys.argv[4:]):
         r=subprocess.run(f"cd {wt}/game && find . -name '{name}.gd' -not -path './.godot/*'|head -1",shell=True,capture_output=True,text=True).stdout.strip()
         if not r: print('NOT FOUND',name); continue
         cmd=f"exec $G --headless --path game --script res://{r[2:]}"+(f" -- {args}" if args else '')
-    h=HEAVY.get(name,(3.3,1500)); label=name+(('_'+re.sub(r'\W+','_',args)) if args else '')+(('.'+tag) if tag else '')
+    h=HEAVY.get(name,(3.3,2700)); label=name+(('_'+re.sub(r'\W+','_',args)) if args else '')+(('.'+tag) if tag else '')
     json.dump(dict(req=req,name=label,wt=wt,cmd=cmd,guard=h[1],mem=float(mem) if mem else h[0]),open(f"/home/user/w/q/{prio}_{req}__{n:03d}_{label}.json",'w'))

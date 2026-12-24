@@ -63,10 +63,6 @@
   "branch": "claude/pc-country",
   "commit": "163e5867d"
  },
- "1224_181613_worldgen": {
-  "branch": "claude/prod-worldgen-country",
-  "commit": "dc86b0668"
- },
  "1224_182037_worldgen": {
   "branch": "claude/prod-worldgen-home",
   "commit": "8436e2571"
@@ -82,5 +78,13 @@
  "1224_182215_worldgen": {
   "branch": "claude/one",
   "commit": "b7919ac0a"
+ },
+ "1224_184226_worldgen": {
+  "branch": "claude/prod-worldgen-country",
+  "commit": "86450d4bc"
+ },
+ "1224_184440_weapons": {
+  "branch": "claude/prod-weapons-aim",
+  "commit": "36c1defc0"
  }
 }

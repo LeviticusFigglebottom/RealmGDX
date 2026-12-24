@@ -1,0 +1,1 @@
+{"req": "1224_184440_weapons", "name": "test_windup_pose_face", "wt": "/home/user/w/aim", "cmd": "exec $G --headless --path game --script res://rig/tests/test_windup_pose_face.gd", "guard": 2700, "mem": 0.7}

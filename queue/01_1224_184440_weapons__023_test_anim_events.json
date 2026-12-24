@@ -1,0 +1,1 @@
+{"req": "1224_184440_weapons", "name": "test_anim_events", "wt": "/home/user/w/aim", "cmd": "exec $G --headless --path game --script res://rig/tests/test_anim_events.gd", "guard": 2700, "mem": 0.7}

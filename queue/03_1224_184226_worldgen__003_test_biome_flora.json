@@ -1,0 +1,1 @@
+{"req": "1224_184226_worldgen", "name": "test_biome_flora", "wt": "/home/user/w/wcountry", "cmd": "exec $G --headless --path game --script res://world/region/tests/test_biome_flora.gd", "guard": 2700, "mem": 3.4}

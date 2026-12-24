@@ -1,1 +1,1 @@
-{"req": "1224_171704_worldgen", "name": "test_land_of.on_8436e257", "wt": "/home/user/w/mbase", "cmd": "exec $G --headless --path game --script res://world/region/tests/test_land_of.gd", "guard": 1500, "mem": 2.6}
+{"req": "1224_171704_worldgen", "name": "test_land_of.on_86450d4b", "wt": "/home/user/w/wcountry", "cmd": "exec $G --headless --path game --script res://world/region/tests/test_land_of.gd", "guard": 2700, "mem": 2.6}

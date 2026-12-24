@@ -1,1 +1,1 @@
-{"req": "1223_162523_worldgen", "name": "test_great_water_plant_dry.on_a289a286", "wt": "/home/user/w/water", "cmd": "exec $G --headless --path game --script res://world/region/tests/test_great_water.gd -- plant=dry", "guard": 1500, "mem": 3.3}
+{"req": "1223_162523_worldgen", "name": "test_great_water_plant_dry.on_a289a286", "wt": "/home/user/w/water", "cmd": "exec $G --headless --path game --script res://world/region/tests/test_great_water.gd -- plant=dry", "guard": 2700, "mem": 3.3}

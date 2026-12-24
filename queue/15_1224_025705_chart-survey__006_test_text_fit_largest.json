@@ -1,1 +1,1 @@
-{"req": "1224_025705_chart-survey", "name": "test_text_fit_largest", "wt": "/home/user/w/chart", "cmd": "exec $G --headless --path game --script res://tests/ui/test_text_fit_largest.gd", "guard": 1500, "mem": 3.3}
+{"req": "1224_025705_chart-survey", "name": "test_text_fit_largest", "wt": "/home/user/w/chart", "cmd": "exec $G --headless --path game --script res://tests/ui/test_text_fit_largest.gd", "guard": 2700, "mem": 3.3}

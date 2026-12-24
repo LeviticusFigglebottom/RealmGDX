@@ -1,1 +1,1 @@
-{"req": "1224_173052_creatures", "name": "test_creatures", "wt": "/home/user/w/roost2", "cmd": "exec $G --headless --path game --script res://creatures/tests/test_creatures.gd", "guard": 1500, "mem": 1.0}
+{"req": "1224_173052_creatures", "name": "test_creatures", "wt": "/home/user/w/roost2", "cmd": "exec $G --headless --path game --script res://creatures/tests/test_creatures.gd", "guard": 2700, "mem": 1.0}

@@ -1,0 +1,1 @@
+{"req": "1224_184440_weapons", "name": "test_projectile_aim", "wt": "/home/user/w/aim", "cmd": "exec $G --headless --path game --script res://combat/tests/test_projectile_aim.gd", "guard": 2700, "mem": 0.7}
