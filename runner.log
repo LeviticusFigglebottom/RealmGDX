@@ -37,3 +37,12 @@
 01:29:47 1224_011458_one-playtest3_f {'name': 'test_enlist_absent', 'verdict': 'PASS', 'rc': 0, 'sec': 173, 'peak': 3.3, 'se': 0, 'leak': True, 'beside': 2, 'end': '01:29'}
 01:33:34 1224_011458_one-playtest3_f {'name': 'test_enlist_fell', 'verdict': 'PASS', 'rc': 0, 'sec': 226, 'peak': 3.3, 'se': 0, 'leak': True, 'beside': 2, 'end': '01:33'}
 01:35:08 1224_011458_one-playtest3_f {'name': 'data_tools', 'verdict': 'red', 'rc': 1, 'sec': 1055, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 3, 'end': '01:35'}
+01:39:33 1224_011458_one-playtest3_f {'name': 'test_enlist_journey', 'verdict': 'PASS', 'rc': 0, 'sec': 1363, 'peak': 3.7, 'se': 0, 'leak': True, 'beside': 2, 'end': '01:39'}
+01:41:12 1224_011458_one-playtest3_f {'name': 'test_war_brought', 'verdict': 'PASS', 'rc': 0, 'sec': 364, 'peak': 3.5, 'se': 0, 'leak': True, 'beside': 2, 'end': '01:41'}
+01:41:22 1224_011458_one-playtest3_f {'name': 'test_valley_deeds_live', 'verdict': 'PASS', 'rc': 0, 'sec': 108, 'peak': 3.2, 'se': 0, 'leak': True, 'beside': 2, 'end': '01:41'}
+01:43:24 1224_011458_one-playtest3_f {'name': 'test_accessibility_live_reach', 'verdict': 'PASS', 'rc': 0, 'sec': 131, 'peak': 3.1, 'se': 0, 'leak': True, 'beside': 2, 'end': '01:43'}
+01:44:21 1224_011458_one-playtest3_f {'name': 'test_items_valley_live', 'verdict': 'PASS', 'rc': 0, 'sec': 178, 'peak': 3.3, 'se': 0, 'leak': True, 'beside': 2, 'end': '01:44'}
+01:45:47 1223_155637_one-playtest3_b {'name': 'test_wild_country_data.on_5ab9c11b', 'verdict': 'PASS', 'rc': 0, 'sec': 142, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '01:45'}
+01:50:11 1223_155637_one-playtest3_b {'name': 'test_wild_country_places.on_5ab9c11b', 'verdict': 'PASS', 'rc': 0, 'sec': 349, 'peak': 3.3, 'se': 1, 'leak': True, 'beside': 2, 'end': '01:50'}
+01:50:54 1223_155637_one-playtest3_b {'name': 'test_wild_scenic.on_5ab9c11b', 'verdict': 'PASS', 'rc': 0, 'sec': 43, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '01:50'}
+01:52:55 1223_155637_one-playtest3_b {'name': 'test_wild_country_nests.on_5ab9c11b', 'verdict': 'PASS', 'rc': 0, 'sec': 426, 'peak': 3.4, 'se': 1, 'leak': True, 'beside': 2, 'end': '01:52'}
