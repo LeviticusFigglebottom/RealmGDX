@@ -1,0 +1,269 @@
+{
+ "id": "map_seller",
+ "doc": "Rolled maps in a quiver. Half of them are of places that are there.",
+ "types": [],
+ "frontage": false,
+ "tier_min": "village",
+ "rarity": 0.0,
+ "needs": {},
+ "why": "Someone has to tell {town} that there is more than {town}.",
+ "stand": [
+  "table",
+  "ledger",
+  "crate",
+  "banner_grey"
+ ],
+ "words": {
+  "noun": "map barrow",
+  "verb": "Unroll one of",
+  "names": [
+   "{owner}'s Known World",
+   "The Quiver of Maps",
+   "{owner}, Roads and Coasts"
+  ],
+  "greet": [
+   "\"The rivers I am sure of. The mountains I was told about.\"",
+   "\"Where I have written 'here be nothing', I was very bored there.\"",
+   "\"You are here. Everything else is a matter of opinion.\""
+  ],
+  "crisis": {
+   "famine": "\"This one shows where the grain was.\"",
+   "war": "\"The borders are in charcoal just now. I rub them out on the way home.\""
+  }
+ },
+ "staff": [
+  {
+   "role": "map seller",
+   "shift": "day",
+   "n": 1
+  }
+ ],
+ "hours": {
+  "open": 7,
+  "close": 17
+ },
+ "stock": [
+  {
+   "id": "road_map",
+   "words": "a map of the near roads",
+   "price": 9,
+   "qty": [
+    2,
+    6
+   ],
+   "use": {
+    "keep": "road_map"
+   }
+  },
+  {
+   "id": "star_wheel",
+   "words": "a paper star wheel that turns",
+   "price": 11,
+   "qty": [
+    1,
+    4
+   ],
+   "use": {
+    "keep": "star_wheel"
+   }
+  },
+  {
+   "id": "old_ballads",
+   "words": "a sheet of ballads from the coast",
+   "price": 3,
+   "qty": [
+    4,
+    12
+   ],
+   "use": {
+    "buff": {
+     "id": "humming",
+     "label": "A tune from the coast",
+     "hours": 18
+    }
+   }
+  },
+  {
+   "id": "travel_ink",
+   "words": "a cake of travelling ink",
+   "price": 5,
+   "qty": [
+    2,
+    6
+   ],
+   "use": {
+    "keep": "travel_ink"
+   }
+  }
+ ],
+ "buys": [],
+ "buy_bp": 9000,
+ "till": [
+  30,
+  70,
+  120,
+  200
+ ],
+ "acts": [
+  {
+   "id": "true_map",
+   "minutes": 15,
+   "label": "Pick the map that is not a lie (3 copper)",
+   "hint": "Three maps of the same valley. You have walked it. Which one has the seller walked?",
+   "once_per_day": true,
+   "chance": {
+    "p": 0.4,
+    "friend_bp": 20,
+    "win": [
+     {
+      "coin": 8
+     },
+     {
+      "fame": 1
+     }
+    ],
+    "lose": [],
+    "win_text": "\"The bend by the mill! Nobody ever notices the bend by the mill.\"",
+    "lose_text": "That one, it turns out, was drawn from a poem."
+   },
+   "cost": 3
+  },
+  {
+   "id": "mend_the_map",
+   "minutes": 30,
+   "label": "Show the seller what the map has wrong",
+   "hint": "You have been there and the seller has not.",
+   "once_per_day": true,
+   "effects": [
+    {
+     "coin": 3
+    },
+    {
+     "friend": 3
+    }
+   ],
+   "text": "A ford, two fences and a dog are put in, with your name beside the dog."
+  }
+ ],
+ "thief": {
+  "id": "draw_a_map",
+  "label": "Draw a map from the quiver as you pass",
+  "hint": "It is a quiver. It invites it.",
+  "chance": {
+   "p": 0.4,
+   "friend_bp": 0,
+   "busy_bp": 1500,
+   "win": [
+    {
+     "keep": "road_map"
+    }
+   ],
+   "lose": [
+    {
+     "friend": -50
+    },
+    {
+     "law": "Theft"
+    },
+    {
+     "fame": -3
+    }
+   ],
+   "win_text": "You are round the corner before you see that it is upside down.",
+   "lose_text": "\"That one is of the gaol,\" says the seller, and calls the watch."
+  }
+ },
+ "lord": {
+  "id": "stall_fee",
+  "label": "Ask for the lord's stall fee",
+  "hint": "A market pays for its ground.",
+  "minutes": 10,
+  "effects": [
+   {
+    "till_take": 0.15
+   },
+   {
+    "friend": -10
+   },
+   {
+    "standing": "Threaten"
+   }
+  ],
+  "text": "The seller pays, and draws a very small crown on the map, with a very open hand.",
+  "rank_min": 3,
+  "once_per_day": true
+ },
+ "friend": {
+  "id": "blank_corner",
+  "label": "Ask about the empty corner of the big map",
+  "hint": "The seller always folds it under.",
+  "minutes": 20,
+  "effects": [
+   {
+    "rumour": true
+   },
+   {
+    "fame": 1
+   }
+  ],
+  "text": "\"I went. I came back. I am not a good enough hand to draw it.\"",
+  "min_friend": 50,
+  "once_per_day": true
+ },
+ "wealth": [
+  {
+   "price_bp": 9500,
+   "stock_bp": 8000
+  },
+  {
+   "price_bp": 10000,
+   "stock_bp": 10000
+  },
+  {
+   "price_bp": 11500,
+   "stock_bp": 11500,
+   "add": [
+    {
+     "id": "sea_chart",
+     "words": "a sea chart with a coffee ring for an island",
+     "price": 38,
+     "qty": [
+      1,
+      1
+     ],
+     "use": {
+      "keep": "sea_chart"
+     }
+    }
+   ]
+  },
+  {
+   "price_bp": 13000,
+   "stock_bp": 12500,
+   "add": [
+    {
+     "id": "sea_chart",
+     "words": "a sea chart with a coffee ring for an island",
+     "price": 38,
+     "qty": [
+      1,
+      1
+     ],
+     "use": {
+      "keep": "sea_chart"
+     }
+    }
+   ]
+  }
+ ],
+ "culture": {},
+ "crisis": {
+  "famine": {
+   "price_bp": 12500
+  },
+  "war": {
+   "price_bp": 12500,
+   "stock_bp": 7000
+  }
+ }
+}

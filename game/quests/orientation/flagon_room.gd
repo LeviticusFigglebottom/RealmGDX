@@ -33,8 +33,8 @@ static func refusal(session: Object, slot: int, minute: int) -> String:
 
 
 ## Her answer to `choice` (ASK or NOT_NOW): `resp` with new lines and rows. `menu` is the talk's own, for the way back;
-## `why`: refusal()'s word, when she lets none.
-static func answer(resp: Dictionary, choice: String, menu: Array, rate: int, have: int, wake: String, why := "") -> Dictionary:
+## `why`: refusal()'s word, when she lets none; `terms`: what she says of a rank's price (ValleyRegard.room_words).
+static func answer(resp: Dictionary, choice: String, menu: Array, rate: int, have: int, wake: String, why := "", terms := "") -> Dictionary:
 	var out := resp.duplicate(true)
 	out["closed"] = false
 	out["outcome"] = ""
@@ -43,7 +43,7 @@ static func answer(resp: Dictionary, choice: String, menu: Array, rate: int, hav
 	if choice == ASK and why != "":
 		said = _words(why)
 	elif choice == ASK and have >= rate:
-		said = _words("offer", rate, have, wake)
+		said = _words("offer", rate, have, wake) + (" " + terms if terms != "" else "")
 		out["menu"] = [{"id": TAKE, "label": _words("take", rate, have, wake)}, {"id": NOT_NOW, "label": _words("not_now")}]
 	elif choice == ASK:
 		said = _words("too_poor", rate, have, wake)

@@ -87,6 +87,17 @@ struct ScheduleAnchor {
 
 bool schedule_of(const World& w, EntityId person_id, Tick t, ScheduleAnchor& out);
 
+// ---- The fates of realms a town still speaks of (§20.15) ----
+struct FateRow {
+    EventId event = 0; Tick tick = 0;
+    const char* what = "";     // heir (the throne by right) | coup | claim | fallen | plague
+    const char* how = "";      // of the old ruler: died | battle | gallows | driven_out; "" for fallen and plague
+    EntityId realm = 0, ruler = 0, old_ruler = 0, conqueror = 0, place = 0;
+    u32 holders = 0, holders_here = 0;   // living notables who hold it in mind: of the town or its realm; of the town
+};
+// Newest first; only what a living notable of the town or of the realm that holds it remembers, `max_age` ticks back.
+std::vector<FateRow> fates_remembered(const World& w, EntityId settlement, Tick max_age);
+
 // ---- Core token strings (§6.4, §6.8, §10.1, §11.4, §14.2) ----
 const char* good_core_token(u8 g);
 std::vector<const char*> good_tag_tokens(u8 g);

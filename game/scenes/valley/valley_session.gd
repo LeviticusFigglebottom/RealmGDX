@@ -146,6 +146,7 @@ var artisans_hub: Object = null
 var agrarian_hub: Object = null
 var court_spectacle_hub: Object = null
 var autosave_manager: AutosaveManager = null
+var before_save := Callable()              # set by the clock that runs this session
 var prefs_store: ClientPrefsStore = null
 var input_binder: InputBinder = null
 var telemetry: BalanceTelemetryLog = null
@@ -563,8 +564,7 @@ func sync_weather_to_world(biome_override: String = "", tick_override: int = -1,
 	if weather_sim.biome_id != target_biome:
 		weather_sim.set_biome(target_biome, true)
 	if preserve_override and weather_override_state != "":
-		weather_sim.current_tick = maxi(0, target_tick)
-		weather_sim._sync_calendar_from_tick()
+		weather_sim.hold_to_tick(target_tick)
 		weather_sim.set_weather_override(weather_override_state)
 		return weather_sim.get_snapshot()
 	return weather_sim.advance_to_tick(target_tick)
@@ -715,6 +715,7 @@ func _register_session_subsystems() -> void:
 	ValleyHomes.register(self)  # B2 property: furnishings, lodger, weekly reckoning of the walked town's houses (PLYR, valley_homes)
 	WildPlacesStore.register(self)  # cloud Y parts 3/4: wild places, nests and hunting grounds (LAIR, wild_places)
 	StationCraft.register_save(self)  # cloud W craft: the town stations' modes, practice and buyers (ECON, valley_craft)
+	RealmLawBook.register(self)  # cloud U laws: the realm's laws last cried, licences and leaves (NOTB, realm_laws)
 	RealmCollectors.register(self)  # lane M: tax collector, bridge toll, refugees in person (NOTB, realm_collectors)
 	VillagesLog.register(self)  # cloud Y: what each slot did in the towns away from home (PLYR, villages)
 	VillainRoll.register(self)  # cloud Y: villains with a life, shared and per-slot grudges (LAIR, villains)
@@ -825,6 +826,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	if weather_sim != null and not overrides.is_empty() and weather_sim.has_method(&"apply_knobs"):
 		weather_sim.call(&"apply_knobs", overrides)
 	_rebuild_m9_m11_m13(world_seed)
+	surfaces.apply_knobs(overrides)                        # economy.trade_terms
 	game_session.theme_id = theme_id
 	game_session.set_threads(threads)
 	if adopt_wizard:
@@ -950,12 +952,19 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	# purse and kit already rode `bg_in` (CreatorJourney.background_with_creator) into apply_background_start.
 	if opts.get("creator") is Dictionary and not (opts["creator"] as Dictionary).is_empty():
 		journey["creator"] = (opts["creator"] as Dictionary).duplicate(true)
+	if TownDuty.serves(String(bg_in.get("role", ""))) and bool(bg_in.get("takeover", false)):
+		journey["service"] = String(bg_in["role"])      # somebody gives him his day's work (TownDuty), from a fresh journey on
 	# VISION P2: the way the journey began ({id, road}); ValleyOrientation reads the road.
 	if opts.get("experience") is Dictionary and not (opts["experience"] as Dictionary).is_empty():
 		journey["experience"] = (opts["experience"] as Dictionary).duplicate(true)
 		journey["experience_goods"] = _give_experience_goods(int(join_slots[0]) if not join_slots.is_empty() else 0, String(journey["experience"].get("id", "")))
+		if not (JourneyExperiences.find(String(journey["experience"].get("id", ""))).get("own_business", []) as Array).is_empty():
+			journey["experience_business"] = ""      # a shop to be handed over (TownOwn.start_shop), once, on a fresh journey only
 
 	sync_weather_to_world("", _current_chronicle_tick(), false)
+	if overrides.has("time.start_season"):  # cloud WE: the season he chose holds for the day he begins on, not for the calendar's first
+		weather_sim.apply_knobs({"time.start_season": overrides["time.start_season"]})
+	weather_sim.prime_ground()             # cloud WE: a winter start opens on its snow, a wet spring on its mud
 	var req_weather := String(opts.get("weather", "")).strip_edges().to_lower()
 	if req_weather != "" and req_weather != "auto":
 		set_weather_mode(req_weather)
@@ -1136,14 +1145,23 @@ func _join_progression(player_slot: int, person_id: int, tick: int) -> void:
 
 ## A slot that steps into a person of station (Chronicle: the ruler, an heir, a noble or official sworn to the realm)
 ## is known at the realm's hall from the first hour: the ruler as Councillor, any other officer by birth as Elder
-## (FactionLedger.seat_by_station). Anyone else starts as an Outsider and earns the ladder.
+## (FactionLedger.seat_by_station). A guard or a soldier is Sworn. Anyone else starts as an Outsider and earns the ladder.
 func _seat_by_station(player_slot: int, person_id: int) -> void:
 	var fl: FactionLedger = progression.faction_ledger if progression != null else null
 	if fl == null or chronicle == null or person_id <= 0 or not chronicle.has_method(&"directive_check"):
 		return
 	var chk: Dictionary = chronicle.call(&"directive_check", person_id, 1, 0)
 	var rid := int(chk.get("faction", 0))
-	if rid == 0 or not bool(chk.get("station", false)):
+	if rid == 0:
+		return
+	if not bool(chk.get("station", false)):
+		# QA 2026-12-23: one who takes up the life of a guard has sworn already; a trader or a farmer of the place has not.
+		var who: Dictionary = _start_who.get(player_slot, {})
+		if StartGear.kind_of(who.get("creator", {}), who.get("background", {})) != "takeover" or not (_role_of(person_id) in ["guard", "soldier"]):
+			return
+		for r_v: Variant in chronicle.call(&"get_realms"):
+			if int((r_v as Dictionary).get("id", 0)) == rid:
+				fl.seat_by_station(player_slot, "chron_realm_%d" % int((r_v as Dictionary).get("serial", rid & 0xFFFF)), 2)
 		return
 	for r_v: Variant in chronicle.call(&"get_realms"):
 		var r: Dictionary = r_v
@@ -1276,8 +1294,10 @@ func slot_has_mount(player_slot: int) -> bool:
 		var mad: Variant = gs_v.call(&"get_subsystem", "valley_mounts")
 		if mad != null and mad.has_method(&"to_dict"):
 			var rec: Dictionary = mad.call(&"to_dict", player_slot)
-			if not (rec.get("horses", []) as Array).is_empty():
-				return true
+			var gone := String(((rec.get("goods", {}) as Dictionary).get("theft", {}) as Dictionary).get("horse", ""))
+			for h: Variant in (rec.get("horses", []) as Array):
+				if not (h is Dictionary) or gone == "" or String((h as Dictionary).get("id", "")) != gone:       # cloud WE: a stolen one carries nobody
+					return true
 	if hub_m8 != null and hub_m8.travel != null and hub_m8.travel.slots.has(player_slot):
 		var ts: Dictionary = hub_m8.travel.slots[player_slot]
 		if int(ts.get("mounted_id", 0)) > 0 or not (ts.get("mounts", []) as Array).is_empty():
@@ -1299,7 +1319,8 @@ func _settlement_record_by_id(sid: int) -> Dictionary:
 
 
 ## Pure deterministic route forecast between `player_slot`'s current settlement and `to_settlement_id`.
-func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: String = "trot") -> Dictionary:
+## `by`: "road", "guide" (a hired man over a shut pass) or "ferry" (no mud and no snow on the water).
+func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: String = "trot", by: String = "road") -> Dictionary:
 	if chronicle == null or not game_session.is_chronicle_ready():
 		return {"ok": false, "error": "Session not booted"}
 	var from_id := int(slot_locations.get(player_slot, active_settlement_id))
@@ -1311,17 +1332,30 @@ func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: Strin
 	var to_rec := _settlement_record_by_id(to_settlement_id)
 	if to_rec.is_empty():
 		return {"ok": false, "error": "unknown destination settlement %d" % to_settlement_id}
-	var dx := float(to_rec.get("x", 0.0)) - float(from_rec.get("x", 0.0))
-	var dz := float(to_rec.get("z", 0.0)) - float(from_rec.get("z", 0.0))
-	var raw_m := sqrt(dx * dx + dz * dz)
-	var dist_km := maxf(0.5, snappedf(raw_m / 1000.0 if raw_m > 10.0 else 1.8, 0.1))
+	var dist_km := _road_km(from_id, to_settlement_id)
+	# Cloud WE: the weather on the way. A shut pass sends him round, or nowhere without a guide (ValleyWeRoads.way).
+	var way: Dictionary = {"state": &"open", "round": 0, "km": dist_km} if by == "ferry" else ValleyWeRoads.way(self, from_id, to_settlement_id, _road_km)
+	var guided: bool = by == "guide" and way["state"] == &"shut"
+	if way["state"] == &"shut" and not guided:
+		var shut_why := ValleyRoadTravel.word("pass_shut", {"to": settlement_name(to_settlement_id)})
+		return {"ok": false, "error": shut_why, "why": shut_why, "pass": "shut", "distance_km": dist_km,
+			"from_id": from_id, "to_id": to_settlement_id}
+	dist_km = snappedf(float(way["km"]), 0.1)
 	var norm_gait := gait.strip_edges().to_lower()
 	if not (norm_gait in ["walk", "trot", "gallop"]):
 		norm_gait = "trot"
 	var mounted := slot_has_mount(player_slot)
 	var gait_mult := 1.0 if norm_gait == "walk" else (1.18 if norm_gait == "trot" else 1.40)
 	var speed_kph := (4.8 if not mounted else 9.6) * gait_mult
-	var hours := maxf(1.0, snappedf(dist_km / speed_kph, 0.5))
+	var dry_hours := maxf(1.0, snappedf(dist_km / speed_kph, 0.5))
+	var pr: Dictionary = WeatherActs.rules().get("pass", {})
+	var rider := WeatherActs.MOUNT if mounted else WeatherActs.FOOT
+	var ground := 1.0 if by == "ferry" else WeatherActs.pace(self, rider)
+	if way["state"] == &"hard":
+		ground *= float(pr.get("hard_pace", 0.75))
+	elif guided:
+		ground *= float(pr.get("guide_pace", 0.5))
+	var hours := maxf(1.0, snappedf(dry_hours / maxf(ground, 0.1), 0.5))
 	var days := clampi(int(ceil(hours / 10.0)), 1, 30)
 	var ov := _JourneyKnobs.overrides_of(self)
 	var ft_mode := String(ov.get("travel.fast_travel", "roads")).strip_edges().to_lower()
@@ -1345,10 +1379,19 @@ func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: Strin
 	if cargo_cp > 0 and int(cr.get("per_cp", 0)) > 0:
 		cargo_add = minf(float(cr.get("max", 0.25)), float(cargo_cp) / float(cr["per_cp"]) * float(cr.get("add", 0.05)))
 	danger += cargo_add
+	if way["state"] == &"hard":
+		danger += float(pr.get("hard_danger", 0.06))
+	elif guided:
+		danger += float(pr.get("guide_danger", 0.1))
 	var enc_chance := clampf(danger * rate * clampf(float(days) * 0.5, 0.5, 2.0), 0.0, 0.90)
 	return {
 		"cargo_cp": cargo_cp,
 		"cargo_danger": snappedf(cargo_add, 0.01),
+		"dry_hours": dry_hours,
+		"ground": snappedf(ground, 0.01),
+		"slow_why": "" if hours <= dry_hours and int(way["round"]) == 0 else ValleyRoadTravel.slow_words(self, way, hours, dry_hours, rider),
+		"pass": "guide" if guided else String(way["state"]),
+		"round_id": int(way["round"]),
 		"ok": true,
 		"from_id": from_id,
 		"to_id": to_settlement_id,
@@ -1367,11 +1410,19 @@ func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: Strin
 	}
 
 
+## The kilometres between two towns, as the crow flies over the Chronicle's own map.
+func _road_km(a: int, b: int) -> float:
+	var ra := _settlement_record_by_id(a)
+	var rb := _settlement_record_by_id(b)
+	var raw_m := Vector2(float(rb.get("x", 0.0)) - float(ra.get("x", 0.0)), float(rb.get("z", 0.0)) - float(ra.get("z", 0.0))).length()
+	return maxf(0.5, snappedf(raw_m / 1000.0 if raw_m > 10.0 else 1.8, 0.1))
+
+
 ## Executes deterministic multi-settlement fast travel with Chronicle time compression, road encounter roll
 ## (STREAM_TRV_ENCOUNTER obeying `travel.encounter_rate`), market sync, journal entry & News-on-Arrival digest.
 func travel_to_settlement(player_slot: int, to_settlement_id: int, opts: Dictionary = {}) -> Dictionary:
 	var gait := String(opts.get("gait", "trot"))
-	var plan := plan_settlement_travel(player_slot, to_settlement_id, gait)
+	var plan := plan_settlement_travel(player_slot, to_settlement_id, gait, String(opts.get("mode", "road")))
 	if not bool(plan.get("ok", false)):
 		return plan
 	var days := int(plan["travel_days"])
@@ -2485,6 +2536,9 @@ func _sync_market_prices_from_chronicle(settlement_id: int) -> void:
 		surfaces.market.price_mult_bp[tid] = mult_bp
 		var st_units := clampi(int(round(float(gd.get("stock", 40.0)) / 50.0)), 4, 250)
 		surfaces.market.stock[tid] = st_units
+	var law_book := RealmLawBook.of(self)
+	if law_book != null and settlement_id == active_settlement_id:
+		law_book.apply_market(surfaces.market)  # cloud U laws: an open market or a guild charter
 	ValleySiege.apply_market(self)  # a siege of the walked town: dearer food, thinner stock, a shut stall
 	TownMatters.apply_market(self)  # cloud MQ: how the town's last quarrels ended, in its prices
 	ValleyStories.apply_market(self)  # cloud MQ: what the great stories' endings left in the town's prices
@@ -2508,7 +2562,7 @@ func price_board(settlement_id: int = 0) -> Dictionary:
 		var base_cp := int(ValleySurfaces.BASE_PRICES.get(gsn, 12))
 		var mult_bp := clampi(int(round(ratio * float(ValleySurfaces.BP))), ValleySurfaces.MIN_PRICE_MULT_BP, ValleySurfaces.MAX_PRICE_MULT_BP)
 		var shop_buy := maxi(1, (base_cp * mult_bp) / ValleySurfaces.BP)
-		var shop_sell := maxi(1, (base_cp * mult_bp * ValleySurfaces.SELL_RATIO_BP) / (ValleySurfaces.BP * ValleySurfaces.BP))
+		var shop_sell := maxi(1, (base_cp * mult_bp * (surfaces.sell_ratio_bp if surfaces != null else ValleySurfaces.SELL_RATIO_BP)) / (ValleySurfaces.BP * ValleySurfaces.BP))
 		rows.append({
 			"theme_id": tid,
 			"label": ValleySurfaces.display_name(gsn),
@@ -2581,6 +2635,8 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 			res = quest_director.deed_kill_bandit_captain(chronicle, player_slot, sid, target_id, quest_log)
 			if bool(res.get("ok", false)):
 				get_structure_state(sid)["bandits_cleared"] = true
+		"clear_lair":
+			res = quest_director.deed_clear_lair(chronicle, player_slot, sid, quest_log)
 		"raid_caravan":
 			var cid := int(opts.get("caravan_id", _pick_active_caravan_id()))
 			var csnap: Dictionary = chronicle.call(&"view").call(&"party", cid) if cid != 0 else {}
@@ -2641,6 +2697,7 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 			"burn_granary": "Granary Put to the Torch",
 			"deliver_grain": "Grain Relief Delivered",
 			"kill_bandit_captain": "Bandit Captain Slain",
+			"clear_lair": "The Den Is Empty",
 			"raid_caravan": "Valley Caravan Raided",
 			"escort_caravan": "Caravan Escorted Safely",
 		}
@@ -2648,6 +2705,7 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 			"burn_granary": "Fire consumed the tithe granary at %s; grain prices surged across the square." % sname,
 			"deliver_grain": "Delivered sacks of grain into %s, easing hunger and steadying market prices." % sname,
 			"kill_bandit_captain": "Cleared the raider leader menacing %s and restored safety to the road." % sname,
+			"clear_lair": "The beasts that hunted round %s are dead. The herds can go out again." % sname,
 			"raid_caravan": "Plundered a valley trade caravan on the road; merchants brace for shortages.",
 			"escort_caravan": "Saw a trade caravan safely through to market in %s." % sname,
 		}
@@ -2991,6 +3049,8 @@ static func _stamp_envelope_theme_id(raw_bytes: PackedByteArray, target_theme: S
 func save_valley(path: String, voxel_summary: Dictionary = {}, opts: Dictionary = {}) -> Dictionary:
 	if chronicle == null or not game_session.is_chronicle_ready():
 		return {"ok": false, "error": "Session not booted"}
+	if before_save.is_valid():
+		before_save.call()          # the Chronicle has lived the hours the sky has (LivingClock.catch_up)
 	flush_p5_day()  # a P5 day still in its slices is finished before it is written
 	reconcile_purses()
 	var save_path := normalize_save_path(path)
@@ -3259,6 +3319,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	# The loaded journey's rules, before anything below reads them (Continue boots a session that never had them).
 	var rules_before := game_session.config_overrides
 	game_session.config_overrides = LiveCadence.with_live_knobs(_JourneyKnobs.world_rules(preset_name, own_rules) if rules_kept else {}, opts)
+	surfaces.apply_knobs(game_session.config_overrides)    # economy.trade_terms
 
 	# Restore exact per-slot PlayerSlots metadata (last_client_seq, focus_province, joined, flags)
 	# so ValleySurfaces.slot_hash() and monotonic client_seq continue bit-identically.
@@ -3437,7 +3498,10 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		weather_sim.world_seed = world_seed
 		sync_weather_to_world("", now_t_ld, false)
 	if not ld_ov.is_empty() and weather_sim != null and weather_sim.has_method(&"apply_knobs"):
-		weather_sim.call(&"apply_knobs", ld_ov)
+		var w_ov := ld_ov.duplicate()
+		if not _valley_adapter.restored_weather_state.is_empty():
+			w_ov.erase("time.start_season")     # cloud WE: the season a journey began in is no season to go back to on every load
+		weather_sim.call(&"apply_knobs", w_ov)
 
 	_econ_adapter.clear_staged_load()
 	_valley_adapter.clear_staged_load()

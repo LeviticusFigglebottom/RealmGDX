@@ -8,7 +8,8 @@
   },
   "perks": {
     "riding_2b": {
-      "name": "Deep Seat"
+      "name": "Ride Him Down",
+      "doc": "Shove from her back at a trot or faster and she goes shoulder first into whoever stands before you: he is down, she loses way and wind. A levelled spear turns her."
     },
     "riding_3a": {
       "name": "Bare Back"

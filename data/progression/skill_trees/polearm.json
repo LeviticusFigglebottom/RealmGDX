@@ -75,7 +75,8 @@
       ],
       "consumer": "game/scenes/valley/valley_combat_encounters.gd",
       "token": "\".guard_break\"",
-      "doc": "1 = a heavy attack breaks a raised guard (as an axe's does)"
+      "doc": "1 = a heavy attack breaks a raised guard (as an axe's does)",
+      "act": "heavy_attack"
     },
     "polearm.kill_stamina": {
       "op": "add",
@@ -111,7 +112,8 @@
       ],
       "consumer": "game/scenes/valley/valley_combat_encounters.gd",
       "token": "\".shove_m\"",
-      "doc": "metres a landed blow drives the foe back (nudge_target: walls still hold him)"
+      "doc": "metres a landed blow drives the foe back (nudge_target: walls still hold him)",
+      "act": "attack"
     },
     "polearm.stagger_add_s": {
       "op": "add",
@@ -124,6 +126,18 @@
       "consumer": "game/scenes/valley/valley_combat_encounters.gd",
       "token": "\".stagger_add_s\"",
       "doc": "seconds added to a stagger the hero's blow causes (guard broken or poise broken)"
+    },
+    "polearm.act_set_point": {
+      "op": "add",
+      "min": 0.0,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "act": "block",
+      "consumer": "game/scenes/valley/sk/sk_acts.gd",
+      "token": "polearm.act_set_point",
+      "doc": "guard held while standing still sets the point: a foe who walks onto it is struck and stopped, for stamina (SkActs._hold_point)"
     }
   },
   "perks": [
@@ -132,12 +146,14 @@
       "tier": 1,
       "side": "a",
       "legacy": "polearm_25",
+      "kind": "number",
       "effects": []
     },
     {
       "id": "polearm_1b",
       "tier": 1,
       "side": "b",
+      "kind": "act",
       "effects": [
         {
           "key": "polearm.shove_m",
@@ -151,12 +167,20 @@
       "tier": 2,
       "side": "a",
       "legacy": "polearm_50",
-      "effects": []
+      "kind": "act",
+      "effects": [
+        {
+          "key": "polearm.act_set_point",
+          "value": 1.0,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "polearm_2b",
       "tier": 2,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "polearm.close_add",
@@ -170,12 +194,14 @@
       "tier": 3,
       "side": "a",
       "legacy": "polearm_75",
+      "kind": "number",
       "effects": []
     },
     {
       "id": "polearm_3b",
       "tier": 3,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "polearm.reach_add_m",
@@ -189,12 +215,14 @@
       "tier": 4,
       "side": "a",
       "legacy": "polearm_100",
+      "kind": "number",
       "effects": []
     },
     {
       "id": "polearm_4b",
       "tier": 4,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "polearm.band_damage_mult",
@@ -207,6 +235,7 @@
       "id": "polearm_5a",
       "tier": 5,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "polearm.stamina_mult",
@@ -219,6 +248,7 @@
       "id": "polearm_5b",
       "tier": 5,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "polearm.damage_mult",
@@ -231,6 +261,7 @@
       "id": "polearm_6a",
       "tier": 6,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "polearm.stagger_add_s",
@@ -243,6 +274,7 @@
       "id": "polearm_6b",
       "tier": 6,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "polearm.riposte_window_add_s",
@@ -255,6 +287,7 @@
       "id": "polearm_7a",
       "tier": 7,
       "side": "a",
+      "kind": "act",
       "effects": [
         {
           "key": "polearm.shove_m",
@@ -272,6 +305,7 @@
       "id": "polearm_7b",
       "tier": 7,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "polearm.close_add",
@@ -289,6 +323,7 @@
       "id": "polearm_8a",
       "tier": 8,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "polearm.band_damage_mult",
@@ -301,6 +336,7 @@
       "id": "polearm_8b",
       "tier": 8,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "polearm.kill_stamina",
@@ -313,6 +349,7 @@
       "id": "polearm_9a",
       "tier": 9,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "polearm.pierce_add",
@@ -325,6 +362,7 @@
       "id": "polearm_9b",
       "tier": 9,
       "side": "b",
+      "kind": "act",
       "effects": [
         {
           "key": "polearm.guard_break",
@@ -337,6 +375,7 @@
       "id": "polearm_10a",
       "tier": 10,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "polearm.damage_mult",
@@ -354,6 +393,7 @@
       "id": "polearm_10b",
       "tier": 10,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "polearm.band_damage_mult",
