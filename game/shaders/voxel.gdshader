@@ -186,11 +186,16 @@ void fragment() {
 		float froth;
 		if (n_v.y > 0.5) {
 			vec2 q = world_pos.xz;
-			vec2 tilt = (bw_unrest(q, 0.020) + bw_touched(q) * 0.30) * (1.0 - step(0.6, built_water.y));
+			// From afar it is a still, bright sheet: none of its unrest is worked out where it could not be told.
+			float close = 1.0 - smoothstep(22.0, 34.0, length(VERTEX));
+			vec2 tilt = vec2(0.0);
+			if (close > 0.0 && built_water.y < 0.6) {
+				tilt = (bw_unrest(q, 0.020) + bw_touched(q) * 0.30) * close;
+			}
 			lean = normalize(vec3(-tilt.x, 1.0, -tilt.y));
 			// It is as deep as the eye makes it: light and dark drift on a bed a hand under the surface.
 			vec2 bed = q - eye.xz / max(eye.y, 0.25) * 0.11 + tilt * 0.5;
-			alb *= (0.62 + 0.30 * bw_n(bed * 7.0)) * (1.0 + 0.55 * bw_caustic(bed));
+			alb *= close > 0.0 ? mix(0.80, (0.62 + 0.30 * bw_n(bed * 7.0)) * (1.0 + 0.55 * bw_caustic(bed)), close) : 0.80;
 			froth = pale * smoothstep(0.38, 0.62, bw_n(q * 17.0 + vec2(TIME * 0.9, -TIME * 0.7)) * 0.6 + bw_n(q * 37.0 - TIME * 1.3) * 0.4);
 		} else {
 			// A standing face of it falls: streams that slide down, white threads among them.

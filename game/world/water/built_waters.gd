@@ -11,17 +11,18 @@ extends Node3D
 ##   drought             the Chronicle's own (ValleyWeRoads.drought_at): the basin stands lower, the jets thin out
 ## A record: {pos: the water's middle, r: its radius (m) or half: Vector2, bed: the floor's height, core: the pier's radius,
 ##   jets: [[from, way: Vector2, speed m/s, land: height it falls to]]}, all in the prefab's metres; `at_world` turns it.
-## Cost: drawn to SEEN_M, thought about to NEAR_M; nothing runs for a fountain nobody is near.
+## Cost: the bed is seen through it to FAR_M, beyond that it is a plain sheet; the jets to JETS_M, the drops and the wet stone to SPRAY_M.
 
-const SEEN_M := 70.0
-const JETS_M := 60.0
+const FAR_M := 34.0                    # from here on a still, bright sheet (built_far.gdshader)
+const SEEN_M := 500.0
+const JETS_M := 80.0
 const SPRAY_M := 22.0
-const NEAR_M := 40.0
 const TOUCHES := 4
 const TOUCH_S := 3.0
 const STEP_M := 0.24                   # a ring each so many metres of wading
 const LOW_M := 0.16                    # how far a drought lets a basin down
-const DROPS := 22                      # a jet's
+const DROPS := 22                      # a jet's, thrown up
+const FALLING := 12                    # and those it tears into
 const SOUND := "res://audio/amb/pl_fountain.ogg"
 const TICK_S := 0.5
 
@@ -265,7 +266,14 @@ func _draw_pool(rec: Dictionary) -> void:
 		lands.append(Vector4.ZERO)
 	mat.set_shader_parameter(&"land", lands)
 	mat.set_shader_parameter(&"land_n", n)
-	var sheet := _mesh("Sheet", pool_mesh(rec), mat, SEEN_M)
+	var pm := pool_mesh(rec)
+	var sheet := _mesh("Sheet", pm, mat, FAR_M)
+	var fm := ShaderMaterial.new()
+	fm.shader = load("res://world/water/built_far.gdshader")
+	var far := _mesh("Far", pm, fm, SEEN_M)
+	far.visibility_range_begin = FAR_M
+	remove_child(far)
+	sheet.add_child(far)                   # it goes up and down with it
 	sheet.position = rec["pos"]
 	sheet.rotation.y = float(rec.get("turn", 0.0))
 	rec["sheet"] = sheet
@@ -285,11 +293,20 @@ func _draw_pool(rec: Dictionary) -> void:
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
 	mm.mesh = box
-	mm.instance_count = jets.size() * DROPS
+	mm.instance_count = jets.size() * (DROPS + FALLING)
 	var all := AABB(landing(jets[0]), Vector3.ZERO)
 	for ji in jets.size():
 		var at := landing(jets[ji])
 		all = all.expand(at)
+		var j: Array = jets[ji]
+		var turned := Basis(Vector3.UP, -atan2((j[1] as Vector2).y, (j[1] as Vector2).x))
+		for k in FALLING:
+			var i := jets.size() * DROPS + ji * FALLING + k
+			mm.set_instance_transform(i, Transform3D(turned, at))
+			mm.set_instance_custom_data(i, Color(float(k) / float(FALLING), fposmod(float(k) * 0.618 + float(ji) * 0.3, 1.0), -1.0, 0.012 + 0.012 * fposmod(float(k) * 0.467, 1.0)))
+		if ji == 0:
+			sm.set_shader_parameter(&"land_v", sqrt(2.0 * 9.8 * maxf((j[0] as Vector3).y - float(j[3]), 0.0)))
+			sm.set_shader_parameter(&"out_v", float(j[2]))
 		for k in DROPS:
 			var i := ji * DROPS + k
 			mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, at))
@@ -302,6 +319,7 @@ func _draw_pool(rec: Dictionary) -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	rec["spray"] = mi
+	_wet_stone(rec, lands, n)
 	var v := AudioStreamPlayer3D.new()
 	v.name = "Voice"
 	v.stream = load(SOUND)
@@ -315,6 +333,42 @@ func _draw_pool(rec: Dictionary) -> void:
 	add_child(v)
 	v.play()
 	rec["voice"] = v
+
+
+## The coping and the step are dark with wet where the jets splash over: a patch by each, thin between.
+func _wet_stone(rec: Dictionary, lands: Array[Vector4], n: int) -> void:
+	const PX := 96
+	var c: Vector3 = rec["pos"]
+	var r := float(rec["r"]) if rec.has("r") else (rec["half"] as Vector2).length()
+	var wide := r + 0.75
+	var im := Image.create(PX, PX, false, Image.FORMAT_RGBA8)
+	var ns := FastNoiseLite.new()
+	ns.seed = 5
+	ns.frequency = 0.09
+	for y in PX:
+		for x in PX:
+			var q := (Vector2(x + 0.5, y + 0.5) / float(PX) * 2.0 - Vector2.ONE) * wide
+			var a := 0.0
+			var out := -from_rim(rec, c.x + q.x, c.z + q.y)
+			if out > -0.02:
+				for i in n:
+					var by := Vector2(lands[i].x - c.x, lands[i].y - c.z)
+					a = maxf(a, smoothstep(1.35, 0.55, q.distance_to(by)))
+				a = clampf(a + 0.25 * smoothstep(0.35, 0.0, out) + ns.get_noise_2d(x, y) * 0.7, 0.0, 1.0) * smoothstep(0.75, 0.45, out)
+				a = smoothstep(0.25, 0.6, a) * 0.52
+			im.set_pixel(x, y, Color(0.03, 0.035, 0.04, a))
+	var d := Decal.new()
+	d.name = "WetStone"
+	d.texture_albedo = ImageTexture.create_from_image(im)
+	d.size = Vector3(wide * 2.0, 1.1, wide * 2.0)
+	d.position = c - Vector3(0.0, 0.18, 0.0)
+	d.upper_fade = 0.05
+	d.lower_fade = 0.6
+	d.distance_fade_enabled = true
+	d.distance_fade_begin = SPRAY_M
+	d.distance_fade_length = 8.0
+	add_child(d)
+	rec["wet"] = d
 
 
 func _mesh(nm: String, m: Mesh, mat: Material, far: float) -> MeshInstance3D:

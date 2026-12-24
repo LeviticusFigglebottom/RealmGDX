@@ -21,6 +21,10 @@ enum Surface { MATTE, LEAF, STONE, WOOD, METAL, GLASS, SOIL, CLOTH, SKIN, MUD, G
 ## Every group called after water is living water (voxel.gdshader, WATER), whatever its builder asked for: painted still, it was the one
 ## dead thing in a square. Not these: a mark in paper, a stone gutter, a log.
 const NOT_WATER: Array[StringName] = [&"watermark_gold", &"water_gutter", &"ice_breakwater_log"]
+## And the waters that go by another name.
+const ALSO_WATER: Array[StringName] = [&"kitglint", &"baltic_surf", &"bath_foam", &"brine_clear", &"brine_jade", &"brine_rose", &"brine_turquoise", &"deep_river",
+	&"deepsea", &"foam", &"harbour_deep", &"river_dark", &"river_deep", &"river_foam", &"river_mid", &"river_night", &"sea_deep", &"sea_foam", &"sluice_foam",
+	&"storm_sea", &"stream", &"stream_glint", &"teal_caustic"]
 const HANG_SWAY := 0.95       # the sway every hanging strand group uses (voxel.gdshader: sway_hang_root)
 const SURFACE := {
 	&"grass": Surface.GRASS, &"tuft": Surface.GRASS, &"crop": Surface.GRASS, &"fern": Surface.LEAF,
@@ -316,7 +320,7 @@ func _add(name: StringName, hexes: Array, sway := 0.0, glow := false) -> void:
 
 ## Adds a custom group (for M4/M5 biome and culture palettes, staying within the 255-id volume cap).
 static func is_water(name: StringName) -> bool:
-	return (String(name).contains("water") or name == &"kitglint") and not name in NOT_WATER
+	return (String(name).contains("water") or name in ALSO_WATER) and not name in NOT_WATER
 
 
 func register_group(name: StringName, hexes: Array, sway := 0.0, glow := false, surface := -1) -> Array[int]:

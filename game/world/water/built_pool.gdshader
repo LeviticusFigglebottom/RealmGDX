@@ -38,11 +38,12 @@ void fragment() {
 		float s = land[i].z * flow;
 		float wob = (bw_n(q * 5.0 + TIME * 0.8 + float(i) * 9.0) - 0.5) * 1.6;
 		// A train of rings that never stops, closer and steeper at the jet's foot.
-		tilt += d / r * s * exp(-r * 2.6) * (0.20 * sin(r * 44.0 - TIME * 13.0 + land[i].w + wob) + 0.10 * sin(r * 71.0 - TIME * 19.0 + land[i].w * 2.0 - wob));
+		tilt += d / r * s * (exp(-r * 2.6) * (0.20 * sin(r * 44.0 - TIME * 13.0 + land[i].w + wob) + 0.10 * sin(r * 71.0 - TIME * 19.0 + land[i].w * 2.0 - wob))
+			+ exp(-r * 0.75) * 0.075 * smoothstep(0.05, 0.25, r) * sin(r * 34.0 - TIME * 10.0 + land[i].w * 3.0));      // the long rings that reach the other jets' and cross them
 		float boil = bw_n(q * 26.0 + vec2(TIME * 2.3, -TIME * 1.9) + land[i].w) * 0.6 + bw_n(q * 55.0 - TIME * 3.1) * 0.4;
 		foam = max(foam, s * smoothstep(0.30, 0.62, boil * 0.55 + 0.75 * exp(-r * r * 95.0)) * exp(-r * r * 26.0));
-		// Bubbles that ride out and burst.
-		float ride = bw_n(q * 34.0 - d / r * TIME * 1.3);
+		// Bubbles about it that come and burst. (Carried outward by the clock they were drawn out into white hairs.)
+		float ride = bw_n(q * 34.0 + vec2(TIME * 0.7, -TIME * 0.5) + land[i].w);
 		foam = max(foam, s * 0.55 * smoothstep(0.70, 0.80, ride) * exp(-r * r * 9.0));
 	}
 	tilt += bw_touched(q) * 0.30;
@@ -68,6 +69,10 @@ void fragment() {
 	float fres = 0.02 + 0.98 * pow(1.0 - ndv, 4.5);
 	vec3 rd = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, up_v), 0.0)).xyz;
 	vec3 sky = mix(sky_horizon, sky_zenith, sqrt(clamp(rd.y, 0.0, 1.0)));
+	// Low rays meet the basin's own wall, and past it the houses, not the open sky.
+	float over_rim = max(rim, 0.0) / max(length(rd.xz), 0.05) * rd.y;
+	sky *= mix(0.50, 1.0, smoothstep(0.04, 0.40, rd.y));
+	sky = mix(vec3(0.34, 0.31, 0.27) * dot(sky_horizon, vec3(0.33)), sky, smoothstep(0.10, 0.24, over_rim));
 	vec3 body = mix(shallow_color, deep_color, 1.0 - exp(-way * 1.6));
 	float line = smoothstep(0.022, 0.004, rim + tilt.x * 0.08) * 0.30;      // where it climbs the wall by a hair
 	foam = clamp(foam + line, 0.0, 1.0) * open;
@@ -76,7 +81,7 @@ void fragment() {
 	float thin = 1.0 - 0.30 * (1.0 - built_water.y);
 	vec3 col = body * (1.0 - left) * 0.55 * (1.0 - foam);
 	col = mix(col, foam_color * 0.75, foam);
-	ALBEDO = mix(col, plate * 0.62, ice.x * thin);
+	ALBEDO = mix(col, plate * 0.20, ice.x * thin);
 	EMISSION = (seen * left * (1.0 - fres) * (1.0 - foam * 0.9) + sky * fres * sky_gain * (1.0 - foam)) * mix(1.0, 0.12, ice.x * thin);
 	NORMAL = up_v;
 	ROUGHNESS = mix(mix(0.10, 0.75, foam), 0.38, ice.x);

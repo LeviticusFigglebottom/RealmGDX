@@ -33,7 +33,7 @@ void fragment() {
 	float ride = sqrt(max(down, 0.0001)) * 6.0 - TIME * 5.2 * (1.0 - froze);
 	float around = UV.x * 6.0;
 	float st = bw_n(vec2(around * 1.0, ride * 1.6 + beat)) * 0.6 + bw_n(vec2(around * 2.0 + 5.0, ride * 4.0 + beat)) * 0.4;
-	float tear = smoothstep(0.30, 1.0, down) * 0.72 + 0.25 * built_water.z;      // how much of it has come apart
+	float tear = smoothstep(0.35, 1.0, down) * 0.58 + 0.25 * built_water.z;      // how much of it has come apart
 	float whole = smoothstep(tear - 0.10, tear + 0.10, st + 0.12);
 	float ndv = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float edge = pow(1.0 - ndv, 2.2);
@@ -43,7 +43,7 @@ void fragment() {
 	vec3 col = mix(deep_color, foam_color, clamp(white + edge * 0.35, 0.0, 1.0));
 	float a = mix(0.30, 0.50, down) + white * 0.40 + edge * 0.35;
 	vec3 cold = mix(vec3(0.58, 0.72, 0.80), vec3(0.86, 0.92, 0.95), clamp(st * 0.8 + edge * 0.5, 0.0, 1.0));
-	ALBEDO = mix(col * 0.72, cold * 0.62, froze);
+	ALBEDO = mix(col * 0.72, cold * 0.36, froze);
 	EMISSION = sky * (0.10 + 0.32 * edge) * mix(1.0, 0.45, froze);
 	ALPHA = mix(clamp(a, 0.0, 0.94) * whole, 0.92, froze);
 	ROUGHNESS = mix(0.12, 0.28, froze);

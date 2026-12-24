@@ -52,7 +52,7 @@ vec2 bw_rain(vec2 q, float rain) {
 			vec2 d = g - c - 0.5 - (vec2(bw_h(c + turn * 3.0 + 1.0), bw_h(c + turn * 5.0 + 2.0)) - 0.5) * 0.4;
 			float r = max(length(d), 0.001);
 			float off = r - f * 0.42;
-			lean += d / r * exp(-off * off * 260.0) * sin(off * 60.0 + 1.5) * (1.0 - f) * 0.9;
+			lean += d / r * exp(-off * off * 260.0) * sin(off * 60.0 + 1.5) * (1.0 - f) * 2.4;
 		}
 	}
 	return lean;

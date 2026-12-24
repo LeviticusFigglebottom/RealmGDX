@@ -1053,7 +1053,8 @@ func _well(sd: int) -> Dictionary:
 	var p := Pen.new(pal, 80, 64, 64, sd)
 	p.drum(&"cobble", -10, 0, 0, 0, 15.0)
 	p.drum(&"ashlar", -10, 0, 1, 12, 10.0, 6.5)
-	p.drum(&"dark", -10, 0, 1, 6, 6.5)
+	p.drum(&"dark", -10, 0, 1, 5, 6.5)
+	p.disc(p.one(&"kitwater", 0), -10, 0, 6, 6, 6.5)          # it had a dark floor and no water
 	p.box(&"oak", -21, 0, -1, -20, 40, 0)
 	p.box(&"oak", 0, 0, -1, 1, 40, 0)
 	p.box(&"oak", -21, 30, -1, 1, 31, 0)
@@ -1064,7 +1065,7 @@ func _well(sd: int) -> Dictionary:
 	# Trough and a bucket beside it.
 	p.slab(&"plank", 10, 0, -8, 30, 6, 2, 3)
 	p.clear(12, 3, -6, 28, 6, 0)
-	p.box(&"lead", 12, 3, -6, 28, 4, 0)
+	p.fill(p.one(&"kitwater", 1), 12, 3, -6, 28, 4, 0)
 	p.drum(&"plank", 20, 9, 0, 5, 2.6)
 	p.tuft(30, 10, 4)
 	p.tuft(-26, -12, 5, &"tuft", &"flower")
@@ -1989,7 +1990,26 @@ func _fountain(sd: int) -> Dictionary:
 			p.fill(p.one(&"moss", k), px, 2, pz, px + 1, 2, pz + (k & 1))
 	var basin := p.water(0.0, 9.0, 0.0, 28.6, 3.0)
 	# The pier, the bowl and its water.
-	p.slab(&"ashlar", -5, 1, -5, 5, 26, 5, 4)
+	# The pier in courses of single blocks; wet and dark a hand over the water, lime run down it in pale streaks from under the bowl.
+	for y in range(1, 27):
+		var course := (y - 1) / 5
+		for x in range(-5, 6):
+			for z in range(-5, 6):
+				if maxi(absi(x), absi(z)) < 5:
+					p.fill(p.one(&"stone", 1), x, y, z, x, y, z)
+					continue
+				var along := (x + 5) if absi(z) == 5 else (z + 18)
+				var block := (along + (course & 1) * 3) / 6
+				var wet_to := 11 + int(p.r(500 + along) * 4.0)
+				var lime := p.r(540 + along * 3 + (7 if x + z > 0 else 0))
+				if lime > 0.86 and along % 3 != 0 and maxi(absi(x), absi(z)) != mini(absi(x), absi(z)) and y > 26 - int((lime - 0.82) * 105.0) and p.r(700 + along * 31 + y) > 0.16:
+					p.fill(p.one(&"ashlar", 3), x, y, z, x, y, z)
+				elif y < wet_to:
+					p.fill(p.one(&"moss" if p.r(560 + along * 5 + y) > 0.86 else &"dstone", course), x, y, z, x, y, z)
+				elif (y - 1) % 5 == 4:
+					p.fill(p.one(&"mortar", 0), x, y, z, x, y, z)
+				else:
+					p.fill(p.one(&"ashlar", int(p.r(600 + course * 11 + block * 3) * 4.0)), x, y, z, x, y, z)
 	p.drum(&"stone", 0, 0, 27, 28, 8.0)
 	p.drum(&"ashlar", 0, 0, 29, 32, 13.0, 9.5)
 	p.drum(&"stone", 0, 0, 29, 29, 9.5)
