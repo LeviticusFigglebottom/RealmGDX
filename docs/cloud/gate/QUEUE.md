@@ -32,3 +32,13 @@
 **15:00 ET: first after weapons:** the newest `country` request (`claude/pc-country-ground`), 1224_192911_look (38 suites: split it between at least three of you), 1224_192136_weapons-slopesL1 (3 suites).
 
 **17:20 ET, first now, in this order:** (1) whatever is left of 1224_213831_country-pt3, 1224_212243_nature, 1224_214954_nature, 1224_220525_perf-way4 and 1224_212745_look: tonight's open country waits for these; (2) the next `worldgen` request on `claude/prod-worldgen-country`, split between three of you the moment it comes; (3) Z's batch 2; (4) 1224_214914_chart-survey (22 suites, nobody has it yet); (5) bodies.
+
+## 17:40 ET, 24 December: THE OWNER'S WORD on tests. It binds lanes and runners, and wins over older rules here
+"Liberal and logical liberties": what a change cannot reach is not run again. `test_every_script_loads` has passed 36 times today, `test_site_puzzles_by_hand` 23 times: that is the waste meant.
+1. **Before asking or running: `python3 docs/cloud/gate/seen.py --repo <checkout> [--sha X] test_a test_b ...`** (about 15 seconds). SAME: do not run, name the green sha. LOOK: it lists what changed; run it only if that can reach what the suite tests. RUN: run it.
+2. **One row red: mend, then that suite alone (that part alone, if the suite can), not the list.** The others keep their green unless the cure touches them.
+3. **Red by the clock or by memory on a full box:** once more alone, nothing beside it. No second base run where the hub already has the base's row.
+4. **A merge of two green parents without a clash:** only every_script_loads, the first hour and the suites of the files where both sides meet.
+5. **`test_every_script_loads` once for a NAMED sha,** not for every step on the way there.
+6. **Runners:** apply 1 to what is waiting, also to requests already written, and write the row as `not run: green on <sha>, nothing that reaches it changed`. Never write such a row as pass.
+7. **Never skipped:** the red ones, tests of the changed files, saves of released builds when a save format moved, and ONE full list on the final sha before the switch, the trunk or a release.
