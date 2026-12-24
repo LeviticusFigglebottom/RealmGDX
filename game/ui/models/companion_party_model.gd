@@ -55,7 +55,7 @@ func party_cards() -> Array:
 	var perks_by_id := {}
 	for pk_v: Variant in cp.get_active_loyalty_perks(player_slot):
 		if pk_v is Dictionary:
-			perks_by_id[String((pk_v as Dictionary).get("companion_id", ""))] = String((pk_v as Dictionary).get("perk_name", ""))
+			perks_by_id[String((pk_v as Dictionary).get("companion_id", ""))] = String((pk_v as Dictionary).get("name", ""))
 	for m: Dictionary in cp.get_party(player_slot):
 		var cid := String(m.get("companion_id", ""))
 		var score := int(m.get("approval", 0))

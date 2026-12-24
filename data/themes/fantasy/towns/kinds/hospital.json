@@ -43,7 +43,7 @@
  "till": [100, 220, 450, 800],
  "acts": [
   {
-   "id": "dress_wounds",
+   "id": "dress_wounds", "minutes": 15,
    "label": "Have your wounds dressed (8 copper)",
    "hint": "The nurse cleans, stitches and binds. Most of your strength back in a quarter hour.",
    "cost": 8,
@@ -51,7 +51,7 @@
    "text": "Vinegar, a hooked needle, a clean bandage, and a nurse who does not look up from the work. It stings, then it holds."
   },
   {
-   "id": "physician",
+   "id": "physician", "minutes": 30,
    "label": "Consult the physician (15 copper)",
    "hint": "She feels your pulse, smells your breath and prescribes. Usually right. Not always.",
    "cost": 15,
@@ -63,7 +63,7 @@
     "lose_text": "She bleeds you, frowns, and bleeds you again. You leave pale and no wiser."}
   },
   {
-   "id": "ward_work",
+   "id": "ward_work", "minutes": 180,
    "label": "Work a shift on the wards",
    "hint": "Carry, wash, hold a hand. Hard and grim, a few coppers, and the matron's respect.",
    "once_per_day": true,
@@ -71,7 +71,7 @@
    "text": "Basins, linen, a man who will not stop calling for his mother. By the end you know every bed by name."
   },
   {
-   "id": "assist_surgery",
+   "id": "assist_surgery", "minutes": 90,
    "label": "Hold the lamp at a surgery",
    "hint": "The surgeon needs steady hands and a strong stomach. Faint and they will not ask again.",
    "once_per_day": true,
@@ -103,7 +103,7 @@
     "lose_text": "Coloured water with something bitter in it. Your belly gripes all afternoon, and the matron says nothing, loudly."}
   },
   {
-   "id": "fumigate",
+   "id": "fumigate", "minutes": 90,
    "label": "Burn juniper and sulphur in the ward braziers (5 copper for the fuel)",
    "hint": "Smoke the bedding and the corners clean, as the old rules of the pest-house say. Hard on the eyes; the matron counts it as nursing.",
    "cost": 5,
@@ -115,7 +115,7 @@
     "lose_text": "The wind turns the smoke back through the door. The patients cough, you cough, and the matron opens every window."}
   },
   {
-   "id": "cordon_watch",
+   "id": "cordon_watch", "from_hour": 18, "until_hour": 6,
    "label": "Keep the night watch at the plague cordon",
    "hint": "Only while the plague is in town. Nobody in or out of the shut streets without the physician's leave. The pay is good because the risk is real.",
    "crises": ["plague"],

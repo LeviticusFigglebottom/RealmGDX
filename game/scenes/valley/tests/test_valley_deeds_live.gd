@@ -24,9 +24,12 @@ func _settle(n := 3) -> void:
 		await process_frame
 
 
-func _stand(lv: LivingValley, x: float, z: float) -> void:
+## Stands him at (x, z) looking at `at`: the key takes what he looks at (InteractPick).
+func _stand(lv: LivingValley, x: float, z: float, at: Vector3) -> void:
 	var y := float(lv.world.landscape.ground_y_at(x, z)) + 0.1
 	lv.world.teleport_player(lv.player_actor, Vector3(x, y, z))
+	lv.player_actor.velocity = Vector3.ZERO
+	lv.player_actor.face_yaw = atan2(at.x - x, at.z - z)
 
 
 func _press(lv: LivingValley, id: String) -> bool:
@@ -60,7 +63,7 @@ func _run() -> void:
 	var s: ValleySession = lv.session
 	u.check(s != null and s.deeds != null and s.quest_board != null, "the live session carries the deeds and the notice board")
 	# ---- the granary, by the interact key ----
-	_stand(lv, ValleyDeeds.GRANARY_POS.x - 5.0, ValleyDeeds.GRANARY_POS.z + 1.0)
+	_stand(lv, ValleyDeeds.GRANARY_POS.x - 5.0, ValleyDeeds.GRANARY_POS.z + 1.0, ValleyDeeds.GRANARY_POS)
 	await _settle(2)
 	lv.action_context_interact()
 	await _settle(2)
@@ -78,7 +81,7 @@ func _run() -> void:
 	s.deeds.advance_days(1)
 	u.check(float(s.capture_four_surfaces(0).surface_1_prices.grain_price) > price_before, "a day on, grain costs more on the board")
 	# ---- the notice board, by the interact key ----
-	_stand(lv, ValleyDeeds.NOTICE_BOARD_POS.x, ValleyDeeds.NOTICE_BOARD_POS.z + 2.0)
+	_stand(lv, ValleyDeeds.NOTICE_BOARD_POS.x, ValleyDeeds.NOTICE_BOARD_POS.z + 2.0, ValleyDeeds.NOTICE_BOARD_POS)
 	await _settle(2)
 	lv.action_context_interact()
 	await _settle(2)

@@ -11,13 +11,14 @@ extends VoxelTerrainField
 ## The design grids come from RegionDesign.node, or from RegionDesignKernel doing the same arithmetic; the cells from
 ## `cells_of` here, or from RegionKernel. Both pairs are held bit for bit equal by the test.
 ##
-## The last APRON cells inside a border are never bump-fixed (that pass looks across tiles in a fixed order); every
+## The last BUMP_APRON cells inside a border are never bump-fixed (that pass looks across tiles in a fixed order); every
 ## other rule is local.
 
 const DESIGN_APRON := 6
+const BUMP_APRON := APRON                 # cells inside a border that are never bump-fixed: what a neighbour computes of this page
 const _Kernel := &"RegionKernel"          # the native cells and mesher (gdx/src/region); GDScript without it
 const D := preload("res://world/region/region_design.gd")
-const KERNEL_ABI := 9                     # RegionKernel::abi() of the kernel these scripts match (6: river banks)
+const KERNEL_ABI := 12                    # RegionKernel::abi() of the kernel these scripts match (6: river banks)
 const TERRACE_NEAR_M := 6.0               # terraces are cut as Belorgard cuts them this near its border,
 const TERRACE_FAR_M := 56.0               # ... and broken up in full from here on (`_cells_gd`)
 const TERRACE_WANDER := 0.11              # how far a step line's height wanders, m per cell of its step (0.25 m)
@@ -191,6 +192,9 @@ func build_page() -> void:
 	t0 = Time.get_ticks_usec()
 	_fix_bumps()
 	timings["bumps_ms"] = (Time.get_ticks_usec() - t0) / 1000
+	t0 = Time.get_ticks_usec()
+	make_bends()
+	timings["bends_ms"] = (Time.get_ticks_usec() - t0) / 1000
 
 
 ## Lets go of what only the build needed (the pager calls it once the page stands): the design grids the cells were
@@ -216,14 +220,14 @@ func _find_bumps(only: Array = []) -> Array:
 		var ids := PackedInt32Array(only)
 		if ids.is_empty():
 			ids = PackedInt32Array(range(TILES * TILES))
-		var flat: PackedInt32Array = native.call(&"find_bumps", tiles_h, ids, APRON)
+		var flat: PackedInt32Array = native.call(&"find_bumps", tiles_h, ids, BUMP_APRON)
 		var out: Array = []
 		out.resize(flat.size() / 3)
 		for k in out.size():
 			out[k] = Vector3i(flat[k * 3], flat[k * 3 + 1], flat[k * 3 + 2])
 		return out
 	return super._find_bumps(only).filter(func(b: Vector3i) -> bool:
-		return b.x >= APRON and b.y >= APRON and b.x < N - APRON and b.y < N - APRON)
+		return b.x >= BUMP_APRON and b.y >= BUMP_APRON and b.x < N - BUMP_APRON and b.y < N - BUMP_APRON)
 
 
 func _native_setup() -> void:
@@ -386,8 +390,104 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, _my_pads: Array) -> Array:
 		if pd.is_empty():
 			return native.call(&"cells", ci0, cj0, nw, nh)
 		if native_pads and kernel_pads_ok():
-			return native.call(&"cells_padded", ci0, cj0, nw, nh, pd)
-	return _cells_gd(ci0, cj0, nw, nh, pd)
+			return _ways(native.call(&"cells_padded", ci0, cj0, nw, nh, pd), ci0, cj0, nw, nh, pd)
+	return _ways(_cells_gd(ci0, cj0, nw, nh, pd), ci0, cj0, nw, nh, pd)
+
+
+## A pad laid as a way (a town's street: its material number and a half, WAY) is graded like a road: its cells carry the road
+## flag, and the mesher draws them as a slope instead of a stair (VoxelTerrainMesher._road_grade). The passes read the
+## material's whole part, so only this looks at the half.
+const WAY := 0.5
+
+
+static func is_way(pads: PackedFloat64Array, p: int) -> bool:
+	return pads[p + 4] >= 0.0 and pads[p + 4] - floorf(pads[p + 4]) > 0.25
+
+
+## How much a way pad's height counts at `d` metres from its middle: all of it there, none at its edge.
+static func way_weight(d: float, r: float) -> float:
+	var t := 1.0 - d / r
+	return t * t + 0.0001
+
+
+## The cells of the ways: they carry the road flag, and stand at the weighted mean of the way pads round them (RegionDesign.
+## pads_height has the same rule). Laid one over the other as flat discs, the last on top, a rise meant for ten metres came down to
+## the two or three where one disc ended. Worked on the pads' half-metre lattice; a road's own cells stay as they are, and
+## what is laid over a street later (a square) keeps its level.
+func _ways(c: Array, ci0: int, cj0: int, nw: int, nh: int, pd: PackedFloat64Array) -> Array:
+	var li0 := ci0 >> 1
+	var lj0 := cj0 >> 1
+	var lw := ((ci0 + nw - 1) >> 1) - li0 + 1
+	var lh := ((cj0 + nh - 1) >> 1) - lj0 + 1
+	var sw := PackedFloat32Array()
+	var sy := PackedFloat32Array()
+	var top := PackedByteArray()                        # 1: a way lies here, 3: and its road flag; 0: none, or something over it
+	for p in range(0, pd.size(), PAD_N):
+		var way := is_way(pd, p)
+		if sw.is_empty():
+			if not way:
+				continue
+			sw.resize(lw * lh)
+			sy.resize(lw * lh)
+			top.resize(lw * lh)
+		var r := pd[p + 2]
+		var hx := pd[p + 5]
+		var hz := pd[p + 6]
+		var cx := (pd[p] - x0) * 2.0 - float(li0) - 0.5   # in lattice steps, from the first node
+		var cz := (pd[p + 1] - z0) * 2.0 - float(lj0) - 0.5
+		var ex := (hx if hx > 0.0 else r) * 2.0
+		var ez := (hz if hx > 0.0 else r) * 2.0
+		var y := pd[p + 3]
+		for j in range(maxi(ceili(cz - ez), 0), mini(floori(cz + ez), lh - 1) + 1):
+			var dz := (float(j) - cz) * 0.5
+			var ix := ex
+			if hx <= 0.0:
+				var q := r * r - dz * dz
+				if q <= 0.0:
+					continue
+				ix = sqrt(q) * 2.0
+			for i in range(maxi(ceili(cx - ix), 0), mini(floori(cx + ix), lw - 1) + 1):
+				var k := j * lw + i
+				if not way:
+					top[k] = top[k] & 2                    # the flag stays, the height is the other's
+					continue
+				var dx := (float(i) - cx) * 0.5
+				var d := sqrt(dx * dx + dz * dz)
+				var w := way_weight(d, r)
+				sw[k] += w
+				sy[k] += w * y
+				top[k] = top[k] | (3 if d < r - 0.5 else 1)
+	if sw.is_empty():
+		return c
+	var hq: PackedInt32Array = c[0]
+	var mm: PackedByteArray = c[1]
+	var rr: PackedByteArray = c[2]
+	for lj in lh:
+		for li in lw:
+			var k := lj * lw + li
+			var t := top[k]
+			if t == 0:
+				continue
+			var q := roundi(sy[k] / sw[k] * INV_CELL)
+			for j in range(maxi((lj + lj0) * 2 - cj0, 0), mini((lj + lj0) * 2 - cj0 + 1, nh - 1) + 1):
+				for i in range(maxi((li + li0) * 2 - ci0, 0), mini((li + li0) * 2 - ci0 + 1, nw - 1) + 1):
+					var at := j * nw + i
+					if t & 2 and (mm[at] >> 2) == VERGE_M:
+						mm[at] = (DIRT_M << 2) | (mm[at] & 3)      # a road's cut end has a grass shoulder too: not across the way
+					if rr[at] == LIES_WAY:
+						continue                           # the region's own road
+					if t & 1:
+						hq[at] = q
+					if t & 2:
+						rr[at] = LIES_WAY
+	c[0] = hq
+	c[1] = mm
+	c[2] = rr
+	return c
+
+
+const VERGE_M: int = Mat.VERGE
+const DIRT_M: int = Mat.DIRT
 
 
 ## VoxelTerrainField.cells_of for a page: the same rules without Belorgard's hand-drawn places, with the water level
@@ -440,6 +540,7 @@ func _cells_gd(ci0: int, cj0: int, nw: int, nh: int, pd: PackedFloat64Array = Pa
 					unit = 2
 			var pad_mat := -1
 			var padded := false
+			var on_pad := false
 			for p in range(0, pd.size(), PAD_N):
 				# Distance on a 0.5 m lattice, so a pad's rim is square-stepped like everything else.
 				var pdx := (floorf(x * 2.0) + 0.5) * 0.5 - pd[p]
@@ -458,6 +559,7 @@ func _cells_gd(ci0: int, cj0: int, nw: int, nh: int, pd: PackedFloat64Array = Pa
 					padded = true
 					h = lerpf(pd[p + 3], h, _sstep(pr, pr + ap, dd))
 					if dd <= pr:
+						on_pad = true
 						unit = 1
 						if dd <= pr - 0.5 or pr == 0.0:
 							pad_mat = int(pd[p + 4])
@@ -498,13 +600,18 @@ func _cells_gd(ci0: int, cj0: int, nw: int, nh: int, pd: PackedFloat64Array = Pa
 				var dry := lerpf(lerpf(d_dry[r], d_dry[r + 1], tx), lerpf(d_dry[r + dg], d_dry[r + dg + 1], tx), tz)
 				var rock := lerpf(lerpf(d_rock[r], d_rock[r + 1], tx), lerpf(d_rock[r + dg], d_rock[r + dg + 1], tx), tz)
 				var moss := lerpf(lerpf(d_moss[r], d_moss[r + 1], tx), lerpf(d_moss[r + dg], d_moss[r + dg + 1], tx), tz)
-				var mb := _page_material(ci + cell_x, cj + cell_z, x, z, h, road, river, slope, unit, d_kind[nr], d_hw[nr], wl, forest, dry, rock, moss)
+				# How the land lies: the ground five metres off, all round, over this one (above 0 a hollow, under 0 a shoulder).
+				# The design's own ground, before pads; on a pad and its apron the land is level and nothing breaks through.
+				var cv := 0.0 if padded else (_bil(d_h, r + 5, tx, tz) + _bil(d_h, r - 5, tx, tz) + _bil(d_h, r + 5 * dg, tx, tz) + _bil(d_h, r - 5 * dg, tx, tz)) * 0.25 - _bil(d_h, r, tx, tz)
+				var mb := _page_material(ci + cell_x, cj + cell_z, x, z, h, road, river, 0.0 if padded else slope, unit, d_kind[nr], d_hw[nr], wl, forest, dry, 0.0 if padded else rock, moss, cv)
 				if pad_mat >= 0 and road > 0.4:
 					var paved := pad_mat == Mat.COBBLE or pad_mat == Mat.COBBLE_Z or pad_mat == Mat.FLAG or pad_mat == Mat.KERB
 					mb = pad_mat * 4 + (0 if paved else (mb & 3))
 				mm[(lj - MARGIN) * nw + (li - MARGIN)] = mb
 				if road < 1.5 and river > 2.0 and not padded:
-					rr[(lj - MARGIN) * nw + (li - MARGIN)] = 1
+					rr[(lj - MARGIN) * nw + (li - MARGIN)] = LIES_WAY
+				elif (river > 2.0 or (river > 0.6 and h > wl + 1.4)) and not on_pad:
+					rr[(lj - MARGIN) * nw + (li - MARGIN)] = bend_flag(mb >> 2)
 	# Neighbour passes (Jacobi, so the result does not depend on which tile computes a cell).
 	for _pass in MARGIN - 1:
 		var src := hq.duplicate()
@@ -543,14 +650,19 @@ func _cells_gd(ci0: int, cj0: int, nw: int, nh: int, pd: PackedFloat64Array = Pa
 	return [out, mm, rr]
 
 
-## A page cell's material and shade. Roads, banks and beds as Belorgard's; open ground from the biomes: outcrops
-## where the country is rocky, moss where it is mossy, woodland floor under the woods, lusher or drier turf.
-func _page_material(ci: int, cj: int, x: float, z: float, h: float, road: float, river: float, slope: float, unit: int, kind: int, hw: float, wl: float, forest: float, dry: float, rock: float, moss: float) -> int:
+func _bil(a: PackedFloat32Array, r: int, tx: float, tz: float) -> float:
+	return lerpf(lerpf(a[r], a[r + 1], tx), lerpf(a[r + dg], a[r + dg + 1], tx), tz)
+
+
+## A page cell's material and shade. Roads, banks and beds as Belorgard's. The open ground's cover follows the land: bare rock
+## where it is steep and on the shoulders of rocky country, a skirt of scree round it, lush grass and moss in hollows and by
+## water, dry turf on slopes and shoulders, woodland floor under the woods. `cv`: how far the ground round about lies over this
+## (m). Every edge is broken by the same three noises, down to tufts of half a metre, so two covers mix where they meet. (It was
+## one round noise patch a cover: with the steps gone, a hillside wore camouflage.)
+func _page_material(ci: int, cj: int, x: float, z: float, h: float, road: float, river: float, slope: float, unit: int, kind: int, hw: float, wl: float, forest: float, dry: float, rock: float, moss: float, cv: float) -> int:
 	var s := seed_val
-	var pi := ci >> 3
-	var pj := cj >> 3
 	var drift := ValleyLandscapeBuilder._vnoise(x * 0.035 + 11.0, z * 0.035 - 5.0, s + 401)
-	var blob := ValleyLandscapeBuilder._vnoise(float(pi) * 0.31 + 3.0, float(pj) * 0.31 - 7.0, s + 77)
+	var blob := ValleyLandscapeBuilder._vnoise(float(ci >> 1) * 0.0775 + 3.0, float(cj >> 1) * 0.0775 - 7.0, s + 77)
 	var pr := blob * 0.7 + drift * 0.3
 	var shade := clampi(int((pr - 0.2) * 6.6), 0, 3)
 	var mat := Mat.MEADOW
@@ -563,12 +675,14 @@ func _page_material(ci: int, cj: int, x: float, z: float, h: float, road: float,
 		var edge := ValleyLandscapeBuilder._vnoise(x * 0.33 + 2.0, z * 0.33 - 9.0, s + 61)
 		if kind == 1:
 			var worn := ValleyLandscapeBuilder._vnoise(x * 0.11, z * 0.11, s + 909)
-			if road > -0.25 - 0.7 * edge * edge:
-				mat = Mat.VERGE
-			elif absf(lat - 1.0) < 0.26:
-				mat = Mat.RUT
-			elif lat < 0.5 and worn > 0.40:
-				mat = Mat.VERGE
+			var fray := ValleyLandscapeBuilder._vnoise(x * 1.3 + 4.0, z * 1.3 - 7.0, s + 911)
+			var way := lat + (ValleyLandscapeBuilder._vnoise(x * 0.16 - 2.0, z * 0.16 + 5.0, s + 913) - 0.5) * 0.7 + (fray - 0.5) * 0.55
+			if road > -0.05 - 1.1 * edge * edge - 0.9 * fray * fray:
+				mat = Mat.VERGE                               # the grass eats into the road, never along a line
+			elif absf(way - 1.0) < 0.14 + 0.18 * worn:
+				mat = Mat.RUT                                 # ruts wander, widen and thin out
+			elif way < 0.30 + 0.5 * fray and worn > 0.30 and fray > 0.30:
+				mat = Mat.VERGE                               # tufts on the crown between them
 			else:
 				mat = Mat.DIRT
 				shade = 1 + (shade >> 1)
@@ -583,24 +697,47 @@ func _page_material(ci: int, cj: int, x: float, z: float, h: float, road: float,
 	elif wet or (river < 2.5 and h < wl + 0.6):
 		mat = Mat.SAND if (h > wl + 0.3 or blob > 0.5) else Mat.GRAVEL
 		shade = 1 + (shade >> 1)
-	elif unit >= 4 or slope > 0.95:
-		# Steep ground: rock, with moss in broad patches (Belorgard draws these per 4 m block; over a whole
-		# mountainside that reads as a chequer).
-		mat = Mat.ROCK if (unit >= 6 or ValleyLandscapeBuilder._vnoise(x * 0.083 + 5.0, z * 0.083 - 11.0, s + 9) > 0.44) else Mat.MOSS
-	elif road < 0.9 and river > 0.5:
+	elif road < 0.9 and river > 0.5 and unit < 4 and slope <= 0.95:
 		mat = Mat.VERGE
 	else:
+		var hol := clampf(cv / 0.35, -1.0, 1.0)
+		var sh := -hol if hol < 0.0 else 0.0
+		var hw2 := hol if hol > 0.0 else 0.0
+		var nw := 1.0 - _sstep(3.0, 14.0, river) if river < 14.0 and h < wl + 4.0 else 0.0
+		var e := (ValleyLandscapeBuilder._vnoise(x * 0.9 + 1.5, z * 0.9 - 4.5, s + 601) - 0.5) * 0.24 + (ValleyLandscapeBuilder._vnoise(x * 0.23 - 6.0, z * 0.23 + 2.0, s + 603) - 0.5) * 0.36 + (_h2(ci >> 1, cj >> 1, s + 607) - 0.5) * 0.12
+		if slope > 0.5:
+			# On a bank the map's noise runs down it in stripes: there its beds answer, level and uneven.
+			e += (ValleyLandscapeBuilder._vnoise(h * 1.3 + x * 0.25, z * 0.25 - 8.0, s + 621) - 0.5) * 0.7 * _sstep(0.5, 1.1, slope)
+		shade = clampi(int((pr + e * 0.25 - 0.2) * 6.6), 0, 3)     # the tones melt into each other as the covers do
+		var bare := _sstep(0.35, 0.95, slope) * 0.95 + rock * 0.55 + sh * (0.12 + rock * 0.3) - hw2 * 0.45 + e
+		var moist := hw2 * 0.55 + nw * 0.6 + (drift - 0.5) * 0.55 - dry * 0.25 - slope * 0.3 + e
+		var parched := sh * 0.45 + slope * 0.6 + dry * 0.42 - (drift - 0.5) * 0.7 - hw2 * 0.4 - nw * 0.5 + e
+		if unit >= 6:
+			mat = Mat.ROCK
+		elif slope > 1.0 + e * 0.8 or bare > 0.62:
+			# Rock breaks in ledges along its own beds, uneven, with scree, earth and grass lying on the treads between.
+			var warp := (ValleyLandscapeBuilder._vnoise(x * 0.07 + 4.0, z * 0.07 - 6.0, s + 615) - 0.5) * 5.0
+			var ledge := ValleyLandscapeBuilder._vnoise(h * 0.85 + warp, 7.5, s + 617) * 0.6 + ValleyLandscapeBuilder._vnoise(x * 0.31, z * 0.31, s + 619) * 0.4
+			var hold := 0.50 + 0.28 * _sstep(0.9, 1.9, slope) + rock * 0.12
+			if ledge < hold:
+				mat = Mat.ROCK
+			elif ledge < hold + 0.05:
+				mat = Mat.SCREE
+		elif bare > 0.52:
+			mat = Mat.SCREE
+		if mat == Mat.ROCK or mat == Mat.SCREE:
+			# Its greys lie in beds, one over the other, never in squares.
+			var bed := h * 0.31 + (ValleyLandscapeBuilder._vnoise(x * 0.021 + 7.0, z * 0.021 - 3.0, s + 611) - 0.5) * 4.0 + e * 0.6
+			return mat * 4 + mini(1 + int(ValleyLandscapeBuilder._vnoise(bed, 3.5, s + 613) * 2.99), 3)
 		var blotch := ValleyLandscapeBuilder._vnoise(x * 0.07 - 3.0, z * 0.07 + 8.0, s + 517)
-		if rock > 0.02 and ValleyLandscapeBuilder._vnoise(x * 0.09 + 21.0, z * 0.09 - 14.0, s + 531) > 1.0 - rock * 0.46:
-			mat = Mat.SCREE if _h2(pi, pj, s + 13) > 0.45 else Mat.ROCK
-		elif moss > 0.02 and ValleyLandscapeBuilder._vnoise(x * 0.06 - 9.0, z * 0.06 + 3.0, s + 547) > 1.0 - moss * 0.5:
+		if moss > 0.02 and moss * 0.55 + moist * 0.5 > 0.5:
 			mat = Mat.MOSS
-		elif forest > 0.3 + blotch * 0.45:
+		# Needles and litter lie where the wood stands level: on a cut bank they slide off, and grass and earth hold it. The
+		# edge between the two frays by a cell or two, so that no patch lies on a slope like a cut cloth.
+		elif forest * (1.0 - 0.7 * _sstep(0.35, 0.9, slope)) + e * 0.7 + (_h2(ci, cj, s + 623) - 0.5) * 0.09 > 0.3 + blotch * 0.45:
 			mat = Mat.FOREST
-		elif slope > 0.4:
-			mat = Mat.DRY
-		elif drift > 0.62 + dry * 0.3:
+		elif moist > 0.26:
 			mat = Mat.LUSH
-		elif drift < 0.3 + dry * 0.42:
+		elif parched > 0.3:
 			mat = Mat.DRY
 	return mat * 4 + shade

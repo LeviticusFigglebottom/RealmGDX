@@ -3,7 +3,7 @@ extends Node
 ## Lane N time and sleep (QA audit 1 item 8; docs/cloud/n/reach/fix_time.md). One node under LivingValley
 ## (`ValleyRest.of(valley)`, built by the lane-N hook in ValleyEconomyBinding.after_world_ready).
 ##   wait   the `rest_wait` key (N) opens a card anywhere in the walked valley out of a fight: wait an hour, or until
-##          the next of midday, dusk and first light (at most 12 hours a press). Waiting rests nobody: the needs of
+##          the next of midday, dusk and first light (at most 13 hours a press). Waiting rests nobody: the needs of
 ##          player.needs = full keep draining on the clock.
 ##   inn    the interact key at the Sunken Flagon (LivingValley.legacy_key_action &"rest") asks first: by night a room
 ##          until first light at the inn's rate; by day the rooms are not let (one sleep a night), and the card offers
@@ -13,8 +13,11 @@ extends Node
 ## Per player slot (the scene's local slot); no RNG; nothing to save (the clock and the purse save themselves).
 
 const NODE_NAME := "ValleyRest"
-const MAX_WAIT_MIN := 12 * 60
+const MAX_WAIT_MIN := 13 * 60          # from dusk (18:00) to first light (07:00): who has no bed can wait out the night
 const MIDDAY_HOUR := 12
+
+## Planted fault for the tests: the rule as it was, blind to an open battle.
+static var planted_no_battle_rule := false
 
 var host: Node = null
 var _card: InteractionCardPresenter = null
@@ -86,13 +89,24 @@ func wait_refusal() -> String:
 		return "no_world"
 	if bool(host.get("_in_dungeon")):
 		return word("no_wait_below")
-	var sl := _slot()
-	var ce: Variant = host.get(&"combat_encounters")
-	if ce is Object and is_instance_valid(ce) and (ce as Object).has_method(&"is_player_in_combat") and bool((ce as Object).call(&"is_player_in_combat", sl)):
+	return fight_refusal(host, _slot())
+
+
+## The one rule for passing time and for every bed while there is fighting ("" when there is none): the slot's own fight
+## (the valley's foes, the wild ones), or a battle open on the field (ValleyBattle: a war's hosts, a siege's assault),
+## wherever in the valley he stands: the lines are not left to fight on through an hour nobody sees (QA on dd651c6cb).
+static func fight_refusal(p_host: Node, slot: int) -> String:
+	if p_host == null:
+		return ""
+	var vb := p_host.get_node_or_null(ValleyBattle.NODE_NAME) as ValleyBattle
+	if vb != null and vb.is_active() and not planted_no_battle_rule:
+		return word("no_wait_battle")
+	var ce: Variant = p_host.get(&"combat_encounters")
+	if ce is Object and is_instance_valid(ce) and (ce as Object).has_method(&"is_player_in_combat") and bool((ce as Object).call(&"is_player_in_combat", slot)):
 		return word("no_wait_fight")
-	if host.has_method(&"_wild_foes"):
-		var wf: Variant = host.call(&"_wild_foes")
-		if wf is Object and is_instance_valid(wf) and bool((wf as Object).call(&"is_player_in_combat", sl)):
+	if p_host.has_method(&"_wild_foes"):
+		var wf: Variant = p_host.call(&"_wild_foes")
+		if wf is Object and is_instance_valid(wf) and bool((wf as Object).call(&"is_player_in_combat", slot)):
 			return word("no_wait_fight")
 	return ""
 
@@ -138,6 +152,10 @@ func open_wait() -> bool:
 ## The Flagon's question (the interact key on "Rest at the Tavern"): never sleeps without a click.
 func ask_inn() -> bool:
 	if host == null or _session() == null:
+		return false
+	var why := fight_refusal(host, _slot())
+	if why != "":
+		_toast(why)
 		return false
 	_mode = "inn"
 	_present()
@@ -216,6 +234,10 @@ func choose(id: String) -> Dictionary:
 	if id == "sleep":
 		if _mode != "inn" or not ValleyOrientation.may_sleep(host):
 			return {"ok": false, "error": "not_night"}
+		var why := fight_refusal(host, _slot())     # the card may have stood open when the fighting began
+		if why != "":
+			_toast(why)
+			return {"ok": false, "error": why}
 		var r: Variant = host.call(&"action_rest_tavern") if host.has_method(&"action_rest_tavern") else {}
 		return {"ok": r is Dictionary and bool((r as Dictionary).get("ok", true)), "id": "sleep"}
 	for c: Dictionary in card_choices:
@@ -228,16 +250,20 @@ func choose(id: String) -> Dictionary:
 func wait(minutes: int) -> Dictionary:
 	var why := wait_refusal()
 	if why != "":
+		_toast(why)
 		return {"ok": false, "error": why}
 	var m := clampi(minutes, 0, MAX_WAIT_MIN)
-	var res := ValleyOrientation.pass_minutes(host, m)
+	var res := ValleyOrientation.pass_then(host, m, ValleyOrientation.WAIT_TITLE, ValleyOrientation.WAIT_LINE, _waited.bind(m))
+	res["id"] = "wait"
+	return res
+
+
+func _waited(m: int) -> void:
 	var now := ValleyOrientation.visible_minute(host)
 	_toast(word("waited", {"h": m / 60, "m": m % 60, "now": clock_text(now)}) if m % 60 != 0 else word("waited_h", {"h": m / 60, "now": clock_text(now)}))
 	var hud: Variant = host.get(&"hud")
 	if hud is Object and is_instance_valid(hud) and (hud as Object).has_method(&"refresh") and host.has_method(&"current_camera_label"):
 		(hud as Object).call(&"refresh", _session(), host.get(&"world"), host.call(&"current_camera_label"), bool(host.get("_in_dungeon")))
-	res["id"] = "wait"
-	return res
 
 
 func _on_dismissed() -> void:

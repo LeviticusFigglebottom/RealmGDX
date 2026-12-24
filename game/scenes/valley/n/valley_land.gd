@@ -25,7 +25,9 @@ extends Node3D
 ##
 ## Every sale of a good at Belorgard's market (here or anywhere else that sells through the bus) gluts that good: its
 ## price falls by market.glut_step_bp a unit, never more than market.glut_max_bp below the Chronicle board's own price
-## and never outside economy.price_band; the glut halves each day, so the price comes back to the board's mean.
+## and never outside economy.price_band. It eases over days (glut_keep_per_day), so who brings the same goods day after day
+## gets less for them, down to about half, and who has a second trade does not; left alone, the price comes back.
+## At the buyer's stand a neighbour's order may wait too (ValleyOrders): a good wanted by name, for a reason, by a day.
 ## Numbers and words: data/ai/land.json. Saved with the journey: ValleyLandSave (ECON, `valley_land`).
 ##
 ## One node under LivingValley (`of()`), built from ValleyEconomyBinding.after_world_ready. The interact key reaches
@@ -59,6 +61,7 @@ var shared: Dictionary = {}
 var slots: Dictionary = {}
 var last_toast := ""
 var last_line := ""
+var last_thanks := ""
 var last_result: Dictionary = {}
 var restored_echo: Dictionary = {}
 var day_runs := 0
@@ -119,6 +122,14 @@ func _actor(slot: int) -> RigActor:
 
 # ------------------------------------------------------------------ building
 
+var _stale := false                   # the ground under it is another (ValleyWorld.ground_is_another)
+
+
+func _on_ground() -> void:
+	_stale = true
+	build.call_deferred(world, visuals)
+
+
 ## Places the land's places on `p_world` (idempotent per world), wires the save capture, the clock and the market
 ## listener, and puts back what the last load restored.
 func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "headless") -> void:
@@ -129,8 +140,11 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 	if ad != null:
 		ad.capture_slot = Callable(self, &"capture_slot")
 		ad.capture_shared = Callable(self, &"capture_shared")
-	if p_world != world or places.is_empty():
+	if not p_world.ground_is_another.is_connected(_on_ground):
+		p_world.ground_is_another.connect(_on_ground)
+	if p_world != world or places.is_empty() or _stale:
 		_clear()
+		_stale = false
 		world = p_world
 		visuals = p_visuals
 		for row_v: Variant in (data().get("places", []) as Array):
@@ -191,6 +205,7 @@ func _bind_surfaces() -> void:
 	_surfaces_bound = sf
 	if sf != null:
 		sf.command_applied.connect(_on_surface_command)
+		sf.lot_rule = lot_price
 
 
 ## Where a landmark (or "prop:<id>", a grounded prop's use point) stands, null when the valley has none.
@@ -454,7 +469,7 @@ func _one_day(d: int) -> void:
 	for town: Variant in (shared.get("glut_away", {}) as Dictionary).keys():
 		var tg: Dictionary = shared["glut_away"][town]
 		for tk: Variant in tg.keys():
-			var ta := glut_after_day(int(tg[tk]), float(m.get("decay_per_day", 0.5)))
+			var ta := glut_after_day(int(tg[tk]), keep_of(m, String(tk), int(tg[tk])), int(m.get("glut_ease_min_bp", 1)))
 			if ta == 0:
 				tg.erase(tk)
 			else:
@@ -464,7 +479,7 @@ func _one_day(d: int) -> void:
 	var glut: Dictionary = shared["glut"]
 	for g: Variant in glut.keys():
 		var before := int(glut[g])
-		var after := glut_after_day(before, float(m.get("decay_per_day", 0.5)))
+		var after := glut_after_day(before, keep_of(m, String(g), before), int(m.get("glut_ease_min_bp", 1)))
 		if after == 0:
 			glut.erase(g)
 		else:
@@ -484,6 +499,162 @@ func _one_day(d: int) -> void:
 			rec["milk"] = mini(int(rec["milk"]) + int(rec["goats"]) * int(pc.get("milk_per_goat", 1)), maxi(int(rec["goats"]) * keep, per if int(rec["goats"]) > 0 else 0))
 	for sk2: Variant in slots.keys():
 		_throw_out_spoilt(int(sk2), d * 1440)
+		_orders_day(int(sk2), d)
+
+
+# ------------------------------------------------------------------ a neighbour's order (ValleyOrders)
+
+## The day's turn of `slot`'s order: a promise not kept is told and remembered, a new wish is asked.
+func _orders_day(slot: int, d: int) -> void:
+	var rec := _ensure_slot(slot)
+	var o: Dictionary = rec.get("order", {})
+	var seed_v := _seed()
+	var s := _session()
+	var got := ValleyOrders.turn(rec, d, ValleyOrders.candidates(String(rec.get("order_last", "")), season(), _asker_lives, func(g: String) -> int: return glut_bp(StringName(g))),
+		func(salt: int, lo: int, hi: int) -> int: return RealmRng.draw_int_range(seed_v, 0x1A500 + slot, STREAM, d, salt, lo, hi),
+		func(g: String) -> int: return s.surfaces.sell_price_at(slot, StringName(g), base_bp(StringName(g))) if s != null and s.surfaces != null else 0)
+	match got:
+		"lapsed":
+			_regard(slot, String(ValleyOrders.kind(String(o["id"])).get("who", "")), int(ValleyOrders.cfg().get("opinion_broken", -60)), 0)
+			_order_news(slot, order_word("broken", o))
+		"asked":
+			_order_news(slot, order_word("news", rec["order"]))
+
+
+func _seed() -> int:
+	var s := _session()
+	return int(s.get(&"world_seed")) if (s != null and s.get(&"world_seed") != null) else 1
+
+
+func _order_news(slot: int, text: String) -> void:
+	if slot == _slot():
+		_toast(text)
+	var s := _session()
+	if s != null and s.surfaces != null and s.surfaces.has_player(slot):
+		s.surfaces.submit(slot, &"add_journal", {"kind": "orders", "title": String((ValleyOrders.cfg().get("words", {}) as Dictionary).get("fact", "")), "body": text})
+		s.surfaces.flush()
+
+
+func _asker_id(key: String) -> int:
+	var s := _session()
+	var dl: Variant = s.get(&"deeds") if s != null else null
+	return int((dl as ValleyDeeds).person_by_key(key)) if dl is ValleyDeeds else 0
+
+
+## Is the neighbour of that key among the living of the town?
+func _asker_lives(key: String) -> bool:
+	var res: ValleyResidents = _residents()
+	if res == null or _asker_id(key) == 0:
+		return false
+	return res.agents.any(func(a: ValleyResidents.Agent) -> bool: return a.key == key)
+
+
+func _residents() -> ValleyResidents:
+	var ai: Variant = host.get(&"ai_director") if host != null else null
+	if ai is AiDirector and (ai as AiDirector).residents != null and is_instance_valid((ai as AiDirector).residents):
+		return (ai as AiDirector).residents
+	return null
+
+
+func asker_name(key: String) -> String:
+	var s := _session()
+	var id := _asker_id(key)
+	return String((s.deeds.store as Object).call(&"display_name", id)) if id != 0 else key
+
+
+## A kept or broken promise in the neighbour's opinion of the player's person.
+func _regard(slot: int, key: String, opinion: int, familiarity: int) -> void:
+	var s := _session()
+	var id := _asker_id(key)
+	if s == null or id == 0:
+		return
+	(s.deeds.store as Object).call(&"nudge_rel", id, s.deeds.person_of(slot), opinion, familiarity)
+
+
+func order_word(key: String, o: Dictionary, more: Dictionary = {}) -> String:
+	var w: Dictionary = ValleyOrders.cfg().get("words", {})
+	var k := ValleyOrders.kind(String(o.get("id", "")))
+	var left := int(o.get("until", 0)) - _day()
+	var args := {"who": asker_name(String(k.get("who", ""))), "ask": String(k.get("ask", "")), "good": ValleySurfaces.display_name(StringName(String(k.get("good", "")))),
+		"qty": int(o.get("qty", 0)), "pay": VoiceWords.money(int(o.get("pay", 0))),
+		"when": String(w["today"]) if left <= 0 else (String(w["tomorrow"]) if left == 1 else String(w["days"]).format({"n": left}))}
+	args.merge(more, true)
+	return String(w.get(key, key)).format(args)
+
+
+## The order's lines on the buyer's card: {body, fact, choices}; {} when nobody wants anything.
+func order_rows(slot: int) -> Dictionary:
+	var o: Dictionary = _ensure_slot(slot).get("order", {})
+	if o.is_empty():
+		return {}
+	var have := _goods(slot, StringName(String(o["good"])))
+	var more := {"have": have}
+	if int(o["taken"]) == 0:
+		return {"body": order_word("ask", o), "choices": [{"id": "order:take", "text": order_word("take", o), "enabled": true, "hint": order_word("take_hint", o)}, {"id": "order:pass", "text": order_word("pass", o), "enabled": true, "hint": order_word("pass_hint", o)}],
+			"fact": order_word("fact_v", o)}
+	return {"body": order_word("taken", o, more), "fact": order_word("fact_v", o), "choices": [{"id": "order:give", "text": order_word("give", o),
+		"enabled": have >= int(o["qty"]), "hint": "" if have >= int(o["qty"]) else order_word("give_short", o, more)}]}
+
+
+func _order(slot: int, what: String) -> Dictionary:
+	var rec := _ensure_slot(slot)
+	var o: Dictionary = rec.get("order", {})
+	if o.is_empty():
+		return {"ok": false, "line": ""}
+	if what == "take":
+		if int(o["taken"]) == 1:
+			return {"ok": false, "line": ""}
+		o["taken"] = 1
+		return {"ok": true, "line": order_word("took", o)}
+	if what == "pass":
+		if int(o["taken"]) == 1:
+			return {"ok": false, "line": ""}
+		ValleyOrders.pass_by(rec, _day())
+		return {"ok": true, "line": order_word("passed", o)}
+	var good := StringName(String(o["good"]))
+	var have := _goods(slot, good)
+	if int(o["taken"]) != 1 or have < int(o["qty"]):
+		return {"ok": false, "line": order_word("give_short", o, {"have": have})}
+	var said := order_word("gave", o)
+	_give(slot, good, -int(o["qty"]))
+	_give_back(slot, int(o["pay"]))
+	_regard(slot, String(ValleyOrders.kind(String(o["id"])).get("who", "")), int(ValleyOrders.cfg().get("opinion", 90)), int(ValleyOrders.cfg().get("familiarity", 20)))
+	ValleyOrders.fulfil(rec, _day())
+	return {"ok": true, "line": said, "paid": int(o["pay"]), "qty": int(o["qty"]), "good": String(good)}
+
+
+## The neighbour he served, met in the street some days on, tells him what came of it. Once; forgotten after a while.
+func _try_thanks(slot: int) -> void:
+	var rec := _ensure_slot(slot)
+	var t: Dictionary = rec.get("thanks", {})
+	if t.is_empty() or _day() < int(t["day"]):
+		return
+	if _day() > int(t["day"]) + int(ValleyOrders.cfg().get("thanks_keep_days", 12)):
+		rec["thanks"] = {}
+		return
+	var a := _actor(slot)
+	var res := _residents()
+	var k := ValleyOrders.kind(String(t["id"]))
+	if a == null or res == null or res.gate == null:
+		return
+	for ag: ValleyResidents.Agent in res.agents:
+		if ag.key != String(k.get("who", "")) or (ag.phase != ValleyResidents.PH_AT and ag.phase != ValleyResidents.PH_WALK):
+			continue
+		if Vector2(ag.pos.x - a.global_position.x, ag.pos.z - a.global_position.z).length() > float(ValleyOrders.cfg().get("reach_m", 6.0)):
+			return
+		rec["thanks"] = {}
+		last_thanks = "%s: %s" % [ag.speaker, String(k["after"])]
+		res.gate.say(ag.speaker, String(k["after"]), {"speaker_pos": ag.pos, "listener_pos": a.global_position, "listener_forward": -a.global_transform.basis.z,
+			"priority": AmbientBarkGate.PRIORITY_BARK, "head_node": ag.rig if (ag.drawn and ag.rig != null) else null,
+			"head_height": ag.rig.height if ag.rig != null else 1.7})
+		_order_news_quiet(slot, last_thanks)
+		return
+
+
+func _order_news_quiet(slot: int, text: String) -> void:
+	var s := _session()
+	if s != null and s.surfaces != null and s.surfaces.has_player(slot):
+		s.surfaces.submit(slot, &"add_journal", {"kind": "orders", "title": String((ValleyOrders.cfg().get("words", {}) as Dictionary).get("fact", "")), "body": text})
 
 
 ## The creel of `slot` as the pages that count a catch see it (the K ledger's homestead card, the livelihood card):
@@ -738,13 +909,11 @@ static func purse_after_day(coin: int, mean: int, step: int) -> int:
 	return coin + clampi(mean - coin, -maxi(step, 0), maxi(step, 0))
 
 
-## The glut a day later: it eases by `decay` (a share kept), and always falls while there is any.
-static func glut_after_day(before: int, decay: float) -> int:
+## The glut a day later: it eases by `decay` (a share kept), by at least `least` bp, and always falls while there is any.
+static func glut_after_day(before: int, decay: float, least: int = 1) -> int:
 	if before < 0:   # a dearth eases the same way, towards the board's mean
-		return -glut_after_day(-before, decay)
-	if before == 0:
-		return 0
-	return mini(before - 1, int(floor(float(before) * clampf(decay, 0.0, 1.0))))
+		return -glut_after_day(-before, decay, least)
+	return maxi(0, mini(before - maxi(least, 1), int(floor(float(before) * clampf(decay, 0.0, 1.0)))))
 
 
 ## Cloud W (AUDIT_2 #3, the luxury run): the glut after the player buys `qty` units: the good grows dearer by
@@ -759,6 +928,40 @@ static func step_of(m: Dictionary, key: String, g: String, fallback: int) -> int
 	if by is Dictionary and (by as Dictionary).has(g):
 		return int((by as Dictionary)[g])
 	return int(m.get(key, fallback))
+
+
+## The share of `g`'s glut left a day later: `glut_keep_per_day` (by good) for a glut the player sold into the stalls,
+## `decay_per_day` for a dearth he bought them into (`glut` < 0).
+static func keep_of(m: Dictionary, g: String, glut: int) -> float:
+	var ease := float(m.get("decay_per_day", 0.5))
+	if glut < 0:
+		return ease
+	var by: Variant = m.get("glut_keep_per_day_by_good", {})
+	if by is Dictionary and (by as Dictionary).has(g):
+		return float((by as Dictionary)[g])
+	return float(m.get("glut_keep_per_day", ease))
+
+
+## Copper for `qty` units sold together when the first fetches `unit`: each unit gluts the good for the next one, by the
+## same step and floor as units sold one by one (ValleySurfaces.lot_rule).
+func lot_price(good: StringName, qty: int, unit: int) -> int:
+	if shared.is_empty() or not (good in GLUT_GOODS):
+		return unit * qty
+	var s := _session()
+	if s != null:
+		_glut_follow_town(s)
+	var m := cfg("market")
+	return lot_sum(unit, qty, base_bp(good), glut_bp(good), step_of(m, "glut_step_bp", String(good), 300), step_of(m, "glut_max_bp", String(good), 3000), _band())
+
+
+static func lot_sum(unit: int, qty: int, base: int, glut: int, step_bp: int, max_bp: int, band: float) -> int:
+	var first := maxi(1, glutted_bp(base, glut, band))
+	var total := 0
+	var g := glut
+	for _i in qty:
+		total += maxi(1, int(floor(float(unit) * float(glutted_bp(base, g, band)) / float(first))))
+		g = glut_after_sale(g, 1, step_bp, max_bp)
+	return total
 
 
 ## The market's multiplier for `good` with the glut taken off the board's own price, within the band.
@@ -782,6 +985,10 @@ func _apply_market() -> void:
 		var eff := glutted_bp(b, int(glut.get(String(g), 0)), band)
 		mult[g] = eff
 		_written_bp[g] = eff
+		var left := day_stock_left(String(g))
+		if left >= 0 and mk.get("stock") is Dictionary:
+			var stock: Dictionary = mk["stock"]
+			stock[g] = mini(int(stock.get(g, 0)), left)
 	shared["base_bp"] = base
 	mk["price_mult_bp"] = mult
 
@@ -827,12 +1034,18 @@ func _on_surface_command(rec: Dictionary) -> void:
 	var glut: Dictionary = shared["glut"]
 	var before := int(glut.get(g, 0))
 	if op == &"buy":
-		glut[g] = glut_after_buy(before, qty, step_of(m, "dearth_step_bp", g, 300), step_of(m, "dearth_max_bp", g, 3000))
+		var up := step_of(m, "dearth_step_bp", g, 300)
+		if before > 0:      # goods bought out of a glut clear it as fast as they made it: no buying back a cartload cheap
+			up = maxi(up, step_of(m, "glut_step_bp", g, 300))
+		glut[g] = glut_after_buy(before, qty, up, step_of(m, "dearth_max_bp", g, 3000))
 		if int(glut[g]) == 0:
 			glut.erase(g)
 		_apply_market()
 		return
-	glut[g] = glut_after_sale(before, qty, step_of(m, "glut_step_bp", g, 300), step_of(m, "glut_max_bp", g, 3000))
+	if in_want(g):      # a hungry town pays its price for the first measures only
+		glut[g] = glut_after_sale(before, qty, int(m.get("short_glut_step_bp", 1500)), int(m.get("short_glut_max_bp", 8000)))
+	else:
+		glut[g] = glut_after_sale(before, qty, step_of(m, "glut_step_bp", g, 300), step_of(m, "glut_max_bp", g, 3000))
 	var sold: Dictionary = _ensure_slot(slot)["sold"]
 	sold[g] = int(sold.get(g, 0)) + qty
 	_apply_market()     # a sold fish leaves the ledger through the purse (ValleyPurse.reconcile: the oldest first)
@@ -843,6 +1056,21 @@ func _on_surface_command(rec: Dictionary) -> void:
 
 func glut_bp(good: StringName) -> int:
 	return int((shared.get("glut", {}) as Dictionary).get(String(good), 0))
+
+
+## Is the town in want of `g`: does the Chronicle's own board ask market.short_at_bp of its base price or more? Asked of the
+## day_stock_goods alone (grain): cloth or luxury may stand that high in any good year.
+func in_want(g: String) -> bool:
+	return g in (cfg("market").get("day_stock_goods", []) as Array) and int((shared.get("base_bp", {}) as Dictionary).get(g, BP)) >= int(cfg("market").get("short_at_bp", 15000))
+
+
+## How many more of `g` the stalls sell today (market.day_stock_goods: until its dearth is full); -1: no such bound.
+func day_stock_left(g: String) -> int:
+	var m := cfg("market")
+	if in_want(g) or not (g in (m.get("day_stock_goods", []) as Array)):
+		return -1
+	var dearth := maxi(0, -int((shared.get("glut", {}) as Dictionary).get(g, 0)))
+	return maxi(0, step_of(m, "dearth_max_bp", g, 3000) - dearth) / maxi(1, step_of(m, "dearth_step_bp", g, 300))
 
 
 ## Cloud W (AUDIT_2 #3): the glut (negative: dearth) the player left on `good` in town `sid`: the market he stands in
@@ -952,7 +1180,7 @@ func keeper_back_hint(place_id: String) -> String:
 ## The player's own work at the place (till, water, cast, dig, hunt, feed from his grain, collect, eat) goes on.
 static func is_trade(choice_id: String) -> bool:
 	return choice_id.begins_with("buy:") or choice_id.begins_with("sow:") or choice_id.begins_with("sell:") \
-		or choice_id in ["rent", "fodder"]
+		or choice_id.begins_with("order:") or choice_id in ["rent", "fodder"]
 
 
 var _card_keeper_was := true
@@ -1079,9 +1307,10 @@ func _pay(slot: int, cp: int) -> bool:
 	return true
 
 
+## Puts `qty` of `good` in the slot's pack, or takes it out (`qty` < 0: a meal, an order handed over).
 func _give(slot: int, good: StringName, qty: int) -> void:
 	var s := _session()
-	if qty <= 0 or s == null or s.surfaces == null:
+	if qty == 0 or s == null or s.surfaces == null:
 		return
 	s.surfaces.credit_goods(slot, good, qty)
 	_reconcile(slot)
@@ -1321,7 +1550,13 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 				var unit := s.surfaces.sell_price_for(slot, g) if (s != null and s.surfaces != null) else 0
 				var gl := glut_bp(g)
 				facts.append({"k": ValleySurfaces.display_name(g), "v": "%d each%s" % [unit, " (glutted)" if gl >= int(cfg("market").get("notice_at_bp", 1200)) else ""]})
-				choices.append({"id": "sell:" + String(g), "text": "Sell %d %s at %d each" % [have, ValleySurfaces.display_name(g), unit], "enabled": unit > 0, "hint": ""})
+				choices.append({"id": "sell:" + String(g), "text": "Sell %d %s for %d" % [have, ValleySurfaces.display_name(g), s.surfaces.lot_payout(slot, g, have) if unit > 0 else 0],
+					"enabled": unit > 0, "hint": line("glut_hint") if gl >= int(cfg("market").get("notice_at_bp", 1200)) else ""})
+			var ord := order_rows(slot)
+			if not ord.is_empty():
+				facts.append({"k": String((ValleyOrders.cfg().get("words", {}) as Dictionary).get("fact", "")), "v": String(ord["fact"])})
+				choices = (ord["choices"] as Array) + choices
+				body = String(ord["body"])
 			if not keeper_here(place_id):
 				body = keeper_gone_line(place_id)
 			elif choices.is_empty():
@@ -1334,7 +1569,7 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 			c["enabled"] = false
 			c["hint"] = keeper_back_hint(place_id)
 	choices.append({"id": "leave", "text": "Leave", "enabled": true, "hint": ""})
-	return {"title": String(p.get("label", "")), "subtitle": "Belorgard", "body": body, "facts": facts, "choices": choices,
+	return {"title": String(p.get("label", "")), "subtitle": String(_session().settlement_name()), "body": body, "facts": facts, "choices": choices,
 		"show_hints": true, "realm_material": "forge_iron"}
 
 
@@ -1374,6 +1609,8 @@ func _choose(slot: int, place_id: String, choice_id: String) -> Dictionary:
 	var rec := _ensure_slot(slot)
 	if choice_id.begins_with("buy:"):
 		return _buy(slot, choice_id.substr(4))
+	if choice_id.begins_with("order:"):
+		return _order(slot, choice_id.substr(6))
 	match choice_id:
 		"rent":
 			var fc := cfg("field")
@@ -1640,10 +1877,14 @@ func _sell(slot: int, good: StringName) -> Dictionary:
 	if s == null or s.surfaces == null or have <= 0 or not (good in LAND_GOODS):
 		return {"ok": false, "line": "You have none to sell."}
 	var c0 := _purse(slot)
+	var glut0 := glut_bp(good)
 	var unit := s.surfaces.sell_price_for(slot, good)
 	var carried := have
 	if s.surfaces.exchange == null:          # a theme that barters pays in goods: no purse to run dry
-		have = mini(have, int(int(s.surfaces.market.get("merchant_coin", 0)) / maxi(1, unit)))     # as many as the purse stretches to
+		var coin := int(s.surfaces.market.get("merchant_coin", 0))
+		have = mini(have, coin)                                   # a unit is at least a copper
+		while have > 0 and s.surfaces.lot_payout(slot, good, have) > coin:     # as many as the purse stretches to
+			have -= 1
 	if have <= 0:
 		return {"ok": false, "line": line("buyer_broke")}
 	s.surfaces.submit(slot, &"sell", {source = &"market", good = good, qty = have})
@@ -1652,14 +1893,15 @@ func _sell(slot: int, good: StringName) -> Dictionary:
 	var got := s.surfaces.coin_of(slot) - c0
 	if got <= 0:
 		return {"ok": false, "line": line("buyer_broke")}
-	var said := "The buyer weighs it and counts out %d for %d %s (%d each)." % [got, have, ValleySurfaces.display_name(good), unit]
+	var said := "The buyer weighs it and counts out %d for %d %s (%s)." % [got, have, ValleySurfaces.display_name(good), ValleySurfaces.lot_words(unit, got, have)]
 	if have < carried:
 		said += " " + line("buyer_part") % [have, carried]
 	if glut_bp(good) >= int(cfg("market").get("notice_at_bp", 1200)):
 		said += " " + line("buyer_glut") % [ValleySurfaces.display_name(good), s.surfaces.sell_price_for(slot, good)]
-		s.surfaces.submit(slot, &"add_journal", {"kind": "prices", "title": "Prices: %s" % ValleySurfaces.display_name(good),
-			"body": line("glut") % ValleySurfaces.display_name(good)})
-		s.surfaces.flush()
+		if glut0 < int(cfg("market").get("notice_at_bp", 1200)):      # once a glut, not at every sale into it
+			s.surfaces.submit(slot, &"add_journal", {"kind": "prices", "title": "Prices: %s" % ValleySurfaces.display_name(good),
+				"body": line("glut") % ValleySurfaces.display_name(good)})
+			s.surfaces.flush()
 	return {"ok": true, "qty": have, "unit": unit, "paid": got, "line": said}
 
 
@@ -1685,6 +1927,8 @@ func _process(dt: float) -> void:
 		for id: String in _keeper_ids:
 			_keepers.set_person_shown(id, keeper_here(id))
 	_watch_keeper()
+	if slots.has(_slot()):
+		_try_thanks(_slot())
 
 
 # ------------------------------------------------------------------ saving

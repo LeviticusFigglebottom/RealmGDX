@@ -119,7 +119,7 @@
  ],
  "acts": [
   {
-   "id": "night_watch",
+   "id": "night_watch", "from_hour": 18, "until_hour": 6,
    "label": "Stand a night watch for pay",
    "hint": "Wrap up, stay awake, watch the dark. Eight copper by dawn, a long tired day after, and a chance to spot something nobody else did.",
    "once_per_day": true,
@@ -154,7 +154,7 @@
    }
   },
   {
-   "id": "climb_view",
+   "id": "climb_view", "minutes": 20,
    "label": "Climb to the top for the view",
    "hint": "From the top you can see the whole valley. Some folk say it clears the head.",
    "once_per_day": true,
@@ -176,7 +176,7 @@
    "text": "Wind in your face, the town small beneath you, the roads running off to places you haven't been yet."
   },
   {
-   "id": "spot_contest",
+   "id": "spot_contest", "minutes": 20,
    "label": "Play 'spot the rider' with the watchman (2 copper)",
    "hint": "First to name what's coming up the road wins the pot. The watchman has younger eyes than he looks.",
    "cost": 2,
@@ -254,7 +254,7 @@
   "text": "Fire on the tower top. One by one the hills answer. Your muster is sound; the farmers are furious."
  },
  "friend": {
-  "id": "watch_log",
+  "id": "watch_log", "minutes": 20,
   "label": "Read the watch log with the captain",
   "hint": "Friends of the watch see what the night men wrote down: who came, who left, what moved in the dark.",
   "min_friend": 50,

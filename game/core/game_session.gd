@@ -464,6 +464,45 @@ func _collect_game_chunks() -> Array:
 	return encode_game_plan(_collect_game_plan())
 
 
+## Cloud X: a save read ahead a part at a time while nothing moves (ValleyPassage, the tree paused behind the card): the
+## parts read so far by key, null when nobody reads ahead. The next take_for_save(own) uses them up.
+var _ahead: Variant = null
+var _ahead_until := 0
+var _ahead_short := false
+
+
+## Reads on for about `budget_usec` (one part at least). True when the whole session is read. The caller vouches that the
+## session does not change until the save is taken, or calls `drop_read_ahead`.
+func read_ahead(budget_usec: int) -> bool:
+	if _ahead == null:
+		_ahead = {}
+	_ahead_until = Time.get_ticks_usec() + budget_usec
+	_ahead_short = false
+	RealmRng.hold_encoding = true
+	_collect_game_plan()
+	RealmRng.hold_encoding = false
+	_ahead_until = 0
+	return not _ahead_short
+
+
+func drop_read_ahead() -> void:
+	_ahead = null
+
+
+func _read_part(sub: Object, method: StringName, args: Array = []) -> Variant:
+	if _ahead == null:
+		return sub.callv(method, args)
+	var key := "%d %s %s" % [sub.get_instance_id(), method, str(args)]
+	if (_ahead as Dictionary).has(key):
+		return _ahead[key]
+	if _ahead_short:
+		return {}
+	var part: Variant = sub.callv(method, args)
+	_ahead[key] = part
+	_ahead_short = _ahead_until > 0 and Time.get_ticks_usec() > _ahead_until
+	return part
+
+
 ## P1 perf: what the game layer puts in a save, as plain values: {tag, json: Dictionary} or {tag, slots | tags: [[key,
 ## Dictionary]]}. Taking it needs the main thread (every subsystem's to_dict); writing it as JSON (encode_game_plan) does not.
 func _collect_game_plan() -> Array:
@@ -483,12 +522,12 @@ func _collect_game_plan() -> Array:
 	for s: int in slot_list:
 		var slot_obj := {}
 		if notice_feed.has_slot(s):
-			slot_obj["notice_feed"] = notice_feed.to_dict(s)
+			slot_obj["notice_feed"] = _read_part(notice_feed, &"to_dict", [s])
 		for sub_name: String in _subsystem_order:
 			var sub: Object = _subsystems[sub_name]
 			if sub != null and sub.has_method(&"save_chunk_tag") and String(sub.call(&"save_chunk_tag")) == "PLYR":
 				if sub.has_method(&"to_dict"):
-					slot_obj[sub_name] = sub.call(&"to_dict", s)
+					slot_obj[sub_name] = _read_part(sub, &"to_dict", [s])
 		plyr_sections.append([s, slot_obj])
 	if not plyr_sections.is_empty():
 		chunks.append({"tag": "PLYR", "slots": plyr_sections})
@@ -519,7 +558,7 @@ func _collect_game_plan() -> Array:
 				var sub: Object = entry["sub"]
 				var stag := String(sub.call(&"save_section_tag")) if sub.has_method(&"save_section_tag") else String(entry["name"]).to_upper().substr(0, 4)
 				if sub.has_method(&"to_dict"):
-					bsecs.append([stag, sub.call(&"to_dict")])
+					bsecs.append([stag, _read_part(sub, &"to_dict")])
 			if not bsecs.is_empty():
 				chunks.append({"tag": tag, "tags": bsecs})
 		elif scope == "slot" or scope == "mixed":
@@ -529,7 +568,7 @@ func _collect_game_plan() -> Array:
 				for entry: Dictionary in subs:
 					var sub: Object = entry["sub"]
 					if sub.has_method(&"save_shared_dict"):
-						shared_obj[String(entry["name"])] = sub.call(&"save_shared_dict")
+						shared_obj[String(entry["name"])] = _read_part(sub, &"save_shared_dict")
 				if not shared_obj.is_empty():
 					secs.append([SaveGame.SHARED_SECTION, shared_obj])
 			for s: int in slot_list:
@@ -537,7 +576,7 @@ func _collect_game_plan() -> Array:
 				for entry: Dictionary in subs:
 					var sub: Object = entry["sub"]
 					if sub.has_method(&"to_dict"):
-						sobj[String(entry["name"])] = sub.call(&"to_dict", s)
+						sobj[String(entry["name"])] = _read_part(sub, &"to_dict", [s])
 				if not sobj.is_empty():
 					secs.append([s, sobj])
 			if not secs.is_empty():
@@ -547,7 +586,7 @@ func _collect_game_plan() -> Array:
 			for entry: Dictionary in subs:
 				var sub: Object = entry["sub"]
 				if sub.has_method(&"to_dict"):
-					wobj[String(entry["name"])] = sub.call(&"to_dict")
+					wobj[String(entry["name"])] = _read_part(sub, &"to_dict")
 			if not wobj.is_empty():
 				chunks.append({"tag": tag, "json": wobj})
 
@@ -752,8 +791,11 @@ func _settle_for_save() -> void:
 ## returns is a copy (with `own`), so write_taken can make and write the file on a worker while play goes on.
 func take_for_save(chron_tmp: String, opts: Dictionary = {}, own: bool = false) -> Dictionary:
 	_settle_for_save()
+	if not own:
+		drop_read_ahead()                       # read in the worker's form
 	RealmRng.hold_encoding = own                # their JSON-safe forms too are made by whoever writes it
 	var plan := _collect_game_plan()
+	drop_read_ahead()
 	RealmRng.hold_encoding = false
 	var taken := {"ok": true, "plan": plan.duplicate(true) if own else plan}
 	var header := {
@@ -767,10 +809,13 @@ func take_for_save(chron_tmp: String, opts: Dictionary = {}, own: bool = false) 
 	if opts.has("wallclock_unix"):
 		header["wallclock_unix"] = int(opts["wallclock_unix"])
 	if is_chronicle_ready():
-		var took := SaveGame.take_chronicle(chron_tmp, chronicle)
+		var took := SaveGame.take_chronicle(chron_tmp, chronicle, own)
 		if not bool(took["ok"]):
 			return took
-		taken["chronicle"] = took["bytes"]
+		if own:
+			taken["chronicle_file"] = took["file"]
+		else:
+			taken["chronicle"] = took["bytes"]
 	else:                                       # pure GDScript test or lightweight session
 		header.merge({
 			"world_seed": world_seed,
@@ -789,6 +834,8 @@ func take_for_save(chron_tmp: String, opts: Dictionary = {}, own: bool = false) 
 static func write_taken(path: String, taken: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	if not bool(taken["ok"]):
 		return taken
+	if taken.has("chronicle_file"):
+		taken["chronicle"] = SaveGame.chronicle_bytes(String(taken["chronicle_file"]))
 	var game_chunks: Array = []
 	var plan: Array = taken["plan"]
 	taken.erase("plan")                         # hundreds of megabytes in a long journey: each part goes once it is in words
