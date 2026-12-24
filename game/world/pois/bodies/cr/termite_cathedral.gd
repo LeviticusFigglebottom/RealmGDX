@@ -3,16 +3,16 @@ extends RefCounted
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
-	BeastBody.draw("termite_cathedral", c, spec)
+	BeastBody.draw(String(spec["kind"]), c, spec)
 
 
 static func skin(spec: Dictionary, visuals: bool) -> Dictionary:
-	return BeastBody.skin("termite_cathedral", spec, visuals)
+	return BeastBody.skin(String(spec["kind"]), spec, visuals)
 
 
 static func parts(spec: Dictionary) -> Array:
-	return BeastBody.parts("termite_cathedral", spec)
+	return BeastBody.parts(String(spec["kind"]), spec)
 
 
 static func node_part(_id: String, spec: Dictionary) -> Node3D:
-	return BeastBody.node_part("termite_cathedral", spec)
+	return BeastBody.node_part(String(spec["kind"]), spec)

@@ -1,4 +1,5 @@
 {
+ "lamp": "#ffb060",
  "doc": "Shades of the beasts' own places (world/wild/beasts): bones by age, the clay of a termites' hill, a den's earth. Over nature_palette.json and scenic_palette.json `pieces`.",
  "pieces": {
   "oldbone": ["#b9ae90", "#aba07f", "#c3b99c", "#9f9373"],

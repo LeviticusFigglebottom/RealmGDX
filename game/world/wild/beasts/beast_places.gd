@@ -4,12 +4,12 @@ extends "res://world/wild/beasts/beast_kit.gd"
 ## land and what has become of it. Pure of nodes: any thread. `grow` answers all a stand needs.
 
 const PALETTE_REL := "lands/beast_places_palette.json"
-const IDS := ["dragon_skeleton", "termite_cathedral", "wolf_den", "mammoth_graveyard", "fossil_bed", "monster_lair", "bone_pit"]
+const IDS := ["dragon_skeleton", "termite_cathedral", "wolf_den", "mammoth_graveyard", "fossil_bed", "monster_lair", "bone_pit"]      # theme-lint: ok (ids of data/surfacing/bodies/cr.json)
 ## How wide it lies round its spot (metres), how far off it is made out, how tall it stands, how steep the ground may be, and `use`:
 ## where in the form one stands to use it. What ground it keeps is its row's in data/surfacing/bodies/cr.json.
 const ASKS := {
-	"dragon_skeleton": {"radius": 15.0, "seen": 220.0, "tall": 6.5, "slope": 0.12},
-	"termite_cathedral": {"radius": 11.0, "seen": 200.0, "tall": 9.0, "slope": 0.16},
+	"dragon_skeleton": {"radius": 15.0, "seen": 220.0, "tall": 6.5, "slope": 0.12},      # theme-lint: ok (an id)
+	"termite_cathedral": {"radius": 11.0, "seen": 200.0, "tall": 9.0, "slope": 0.16},      # theme-lint: ok (an id)
 	"wolf_den": {"use": [0.0, 2.6], "radius": 9.0, "seen": 90.0, "tall": 3.4, "slope": 0.30},
 	"mammoth_graveyard": {"radius": 16.0, "seen": 160.0, "tall": 3.8, "slope": 0.14},
 	"fossil_bed": {"radius": 12.0, "seen": 120.0, "tall": 4.4, "slope": 0.24},
@@ -19,6 +19,7 @@ const ASKS := {
 
 static var _groups: Dictionary = {}
 static var _lock := Mutex.new()
+static var _lamp := Color.WHITE              # a flame's light, from the palette file
 
 var _ribs := {}                        # the dragon's whole ribs on the left hand: pair -> [points, radii]
 var rests := PackedVector3Array()       # where more of them lie, when there are more
@@ -34,6 +35,7 @@ static func groups() -> Dictionary:
 		var raw: Variant = ThemeData.load_json(PALETTE_REL)
 		g2.merge((raw as Dictionary).get("pieces", {}) if raw is Dictionary else {}, true)
 		_groups = g2
+		_lamp = Color.html(String((raw as Dictionary).get("lamp", "ffffff"))) if raw is Dictionary else Color.WHITE
 	_lock.unlock()
 	return _groups
 
@@ -233,7 +235,7 @@ func _done(dig: Vector3, pray: Vector3, sheet: Vector3, face: float, lean := 0.0
 			mass(on(dig.x + cos(a) * rr(0.8, 1.0), dig.z + sin(a) * rr(0.65, 0.85), 0.06), Vector3(rr(0.18, 0.34), rr(0.10, 0.20), rr(0.16, 0.30)), "soil", 0.45, 1.0, 0.0, 0.9, STONE)
 		var o := on(dig.x + 0.85, dig.z - 0.55, 0.12)
 		limb(PackedVector3Array([o, o + Vector3(0.12, 1.15, -0.18)]), PackedFloat32Array([0.022, 0.02]), "wood", 5)
-		box(o + Vector3(-0.01, 0.08, 0.01), Vector3(0.17, 0.26, 0.02), "iron", 0.3, 0.0, 0.15, 1.0, STONE)
+		box(o + Vector3(-0.01, 0.08, 0.01), Vector3(0.17, 0.26, 0.02), "iron", 0.3, 0.0, 0.15, 1.0, STONE)      # theme-lint: ok (a group of the palette file)
 	if bool(state.get("tended", false)):
 		for i in 6:
 			var a := TAU * float(i) / 6.0
@@ -246,7 +248,7 @@ func _done(dig: Vector3, pray: Vector3, sheet: Vector3, face: float, lean := 0.0
 			var q := on(pray.x + rr(-0.2, 0.2), pray.z + rr(-0.16, 0.16), 0.05)
 			for k in 4:
 				leaf(q, Vector3(cos(a + float(k) * 1.57), 0.35, sin(a + float(k) * 1.57)), 0.08, 0.07, Vector3.UP, col("ribbon", r(), 0.9), col("ribbon", r(), 1.2), 0.0)
-		lamps.append({"at": pray + Vector3(0, 0.5, 0), "color": Color("#ffb060"), "range": 5.0, "energy": 1.0})
+		lamps.append({"at": pray + Vector3(0, 0.5, 0), "color": _lamp, "range": 5.0, "energy": 1.0})
 	if bool(state.get("read", false)):
 		var out := Vector3(sin(face), 0.0, cos(face))
 		if face == 0.0:                                        # on a table: it lies
@@ -318,7 +320,7 @@ func _dragon_folk(spine: Callable, z0: float, z1: float, wide: float) -> void:
 				light(Vector3(x, 0.98 + h, zz), 0.028))
 	_solid(al + Vector3(0, 0.47, 0), Vector3(2.0, 0.94, 1.0))
 	if not robbed:
-		lamps.append({"at": al + Vector3(0, 1.4, 0.2), "color": Color("#ffb060"), "range": 6.0, "energy": 1.3})
+		lamps.append({"at": al + Vector3(0, 1.4, 0.2), "color": _lamp, "range": 6.0, "energy": 1.3})
 	for i in 5:                                         # strips of red cloth hung from the ribs
 		var z := z0 - 1.24 * float(posmod(i * 2 + 1, 9))
 		var b: Vector3 = spine.call(z)
@@ -642,7 +644,7 @@ func _ivory_camp(at_p: Vector3) -> void:
 			for e: float in [-1.0, 1.0]:
 				bough(q + Vector3(0.0, 0, 0.35 * e), q + Vector3(0.0, 0.8, -0.18 * e), 0.05, 0.045, "wood", 5)
 		curve(Vector3(1.35, 0.62, 0.05), Vector3(3.2, 0.72, 0.8), Vector3(0.0, 0.16, 0.1), 0.12, 0.05, "ivory", 7, 7)
-		box(Vector3(2.2, 0.86, 0.38), Vector3(0.02, 0.16, 0.9), "iron", 0.35, 0.0, 0.10, 1.0, STONE)
+		box(Vector3(2.2, 0.86, 0.38), Vector3(0.02, 0.16, 0.9), "iron", 0.35, 0.0, 0.10, 1.0, STONE)      # theme-lint: ok (a group of the palette file)
 		box(Vector3(2.35, 0.95, 0.82), Vector3(0.05, 0.10, 0.18), "wood", 0.35)
 		_solid(Vector3(2.2, 0.45, 0.4), Vector3(1.6, 0.9, 1.0), -0.4)
 		patch(0.4, 2.6, 0.55, 0.5, "ash", 0.04, 2, 12)
