@@ -106,6 +106,13 @@ build/linux/places_test: tests/places_test.cpp $(LIB_LOBJ) $(HDR)
 places_test: build/linux/places_test
 .PHONY: places_test
 
+# A player's place over the centuries (OP_P_PLACE, §20.19): durable properties, neighbours, safety, threads, save/delta (tests/places_centuries.sh)
+build/linux/places_centuries_test: tests/places_centuries_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/places_centuries_test.cpp $(LIB_LOBJ) -o $@ -pthread
+places_centuries_test: build/linux/places_centuries_test
+.PHONY: places_centuries_test
+
 # Plots against a ruler (OP_P_PLOT, §20.12): standing gates, coup, crushed, betrayed, a nobody's head, rising, save/load (tests/plots.sh)
 build/linux/plots_test: tests/plots_test.cpp $(LIB_LOBJ) $(HDR)
 	@mkdir -p build/linux

@@ -273,6 +273,9 @@ void release_plot_prisoners(World& w, Tick t);    // daily, serial, only with pl
 PlaceReject place_check(const World& w, EntityId actor, EntityId place, u8 action, const std::vector<i64>& a);
 void apply_player_place(World& w, EntityId actor, u8 slot, u32 seq, const std::vector<i64>& ext);
 void place_day(World& w, Tick t);                 // daily, serial, only with places: help, raids, one household comes or goes
+// A den's raid of `town`'s ground falls on a place there instead: the raid's event, 0 when the town is the victim.
+EventId place_takes_raid(World& w, EntityId lair, EntityId town, Tick t);
+bool empty_place(const World& w, const Settlement& s);   // a founded place nobody lives in: hosts pass it by
 u8 place_needs(const World& w, const Place& p);   // PlaceNeed bits: 0 = a household would come
 void attach_place_roads(World& w);                // routes of settlements beyond the generated ones (a pure function of SETL)
 std::vector<i64> pack_place_name(const std::string& name);
@@ -296,7 +299,6 @@ bool apply_animal_season(World& w, const Command& c);              // animals.cp
 u32 settlement_tier_for_pop(u32 pop);
 TagId role_of_good(u8 good);                                       // sys_people.cpp
 void site_resources(const World& w, i32 x, i32 z, fx* out);        // worldgen.cpp: the land around a spot (NUM_RES)
-bool raid_danger(const World& w, i32 x, i32 z, EntityId near, fx& danger, u8& hazard, EntityId& who);   // sys_economy.cpp: as on the road
 EntityId hostile_host_near(const World& w, EntityId owner, i32 x, i32 z, i64 range);                    // sys_economy.cpp
 void spawn_caravan(World& w, EntityId settlement);                 // worldgen.cpp (also on tier growth)
 
