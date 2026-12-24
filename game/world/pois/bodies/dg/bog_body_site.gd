@@ -51,7 +51,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var sg := c.ground_at(sx, sk)
 	c.fill("timber", sx, sg - 2, sk, sx, sg + 10, sk)
 	c.fill("timber", sx - 1, sg + 11, sk, sx + 1, sg + 11, sk)
-	c.fill("iron", sx - 1, sg - 2, sk, sx + 1, sg + 1, sk)
+	c.fill(D.IRON, sx - 1, sg - 2, sk, sx + 1, sg + 1, sk)
 	if D.used(spec, "robbed"):
 		for q3 in 3:
 			var h := at + Vector2(1.9 - float(q3) * 1.7, 1.5 + float(q3 % 2) * 0.5)

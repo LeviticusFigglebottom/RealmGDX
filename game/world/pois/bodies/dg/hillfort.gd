@@ -111,7 +111,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		D.roundhouse(c, homes[q3].x, homes[q3].y, radii[q3], (post - homes[q3]).angle(), keep)
 		if burnt:
 			D.patch(c, "ash", homes[q3].x, homes[q3].y, radii[q3], radii[q3])
-	var hs := -1.0 if homes[1].x > 0.3 else (1.0 if homes[1].x < -0.3 else -side)     # the hearth keeps off the way to that house
+	var hs := side                                          # the hearth keeps off the way up to the crest
 	if OS.get_environment("X") == "4houses": return
 	_middle(c, live, mid, hs)
 	# The way up the bank inside, for the view over it.

@@ -7,6 +7,7 @@ extends RefCounted
 ## player's own spade can open: nothing is ever drawn there.
 
 const GILT := "gold"            # theme-lint: ok (a palette role of PoiStyle, no coin)
+const IRON := "iron"            # theme-lint: ok (a palette role of PoiStyle)
 const WARM := Color(1.0, 0.76, 0.45)   # theme-lint: ok (the light of the role "lamp", as poi_symbols has it)
 const COLD := Color(0.6, 0.8, 1.0)   # theme-lint: ok (the light of the role "crystal", as poi_symbols has it)
 
@@ -661,7 +662,7 @@ static func fallen_man(c: PoiCanvas, x: float, z: float, fresh: bool) -> void:
 
 ## Spears, swords, shields and helms where they fell over a disc: standing thick, so that they show from far off.
 static func arms(c: PoiCanvas, x: float, z: float, r: float, n: int, old: bool, clear := PackedVector2Array()) -> void:
-	var role := "rust" if old else "iron"
+	var role := "rust" if old else IRON
 	for _q in n:
 		var a := c.rrange(0.0, TAU)
 		var d := r * sqrt(c.r01())

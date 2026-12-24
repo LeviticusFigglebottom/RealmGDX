@@ -41,7 +41,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		if robbed:
 			y = minf(y, maxf(Vector2(x - hand.x, z - hand.y + 0.8).length() - 0.9, 0.0) * 1.2)
 		if absf(z - zc) < 1.0 and (plan != 2 or u < 0.0):       # a way up from the feet and along him, one up for two along
-			y = minf(h, (u + 1.0) * ln * 0.45 + 0.1)
+			y = minf(h, (u + 1.0) * ln * 0.42)
 		return y if y > 0.1 else 0.0, "rubble", "rubble", "stone", [], 4, 2, func(x2: float, z2: float) -> bool: return x2 * side < ln * 0.3 and absf(z2 - zc) < 1.0)
 	# The kerb: slabs on edge along both sides.
 	for q in 40:
@@ -136,14 +136,14 @@ static func _sword(c: PoiCanvas, x: float, z: float, spec: Dictionary) -> void:
 	for t in range(-4, n):
 		var off := t / 9
 		var bite := 1 if c.h(t / 2, 6) < 0.3 else 0
-		c.fill("rust" if c.h(t / 5, 7) < 0.7 else "iron", i - 4 + bite + off, g + t, k - 1, i + 3 + off, g + t, k)
+		c.fill("rust" if c.h(t / 5, 7) < 0.7 else D.IRON, i - 4 + bite + off, g + t, k - 1, i + 3 + off, g + t, k)
 	var top := g + n
 	var o := n / 9
-	c.fill("iron", i - 13 + o, top, k - 2, i + 12 + o, top + 2, k + 1)
+	c.fill(D.IRON, i - 13 + o, top, k - 2, i + 12 + o, top + 2, k + 1)
 	c.fill("rust", i - 14 + o, top - 2, k - 2, i - 12 + o, top + 2, k + 1)
 	c.fill("rust", i + 11 + o, top - 2, k - 2, i + 13 + o, top + 2, k + 1)
 	c.fill("hide", i - 2 + o, top + 3, k - 2, i + 1 + o, top + 14, k + 1)
-	c.fill("iron", i - 3 + o, top + 15, k - 3, i + 2 + o, top + 19, k + 2)
+	c.fill(D.IRON, i - 3 + o, top + 15, k - 3, i + 2 + o, top + 19, k + 2)
 
 
 ## Where the breast has fallen in: his ribs, bowed over the hollow, some snapped.

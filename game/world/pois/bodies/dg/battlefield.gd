@@ -49,7 +49,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		_: _siege_tower(c, side)
 	# Kept clear: the ways from the trophy to all there is to do.
 	var gx := side * 8.6
-	var ways := PackedVector2Array([Vector2(0.0, 16.0), Vector2(0.0, 1.8), Vector2(side * 2.3, 7.4), Vector2(0.0, 1.8), Vector2(-side * 2.8, 9.5), Vector2(0.0, 1.8), Vector2(gx - side * 1.6, -1.0), Vector2(gx + side * 1.4, 1.3)])
+	var ways := PackedVector2Array([Vector2(0.0, 16.0), Vector2(0.0, 1.8), Vector2(side * 2.3, 7.4), Vector2(0.0, 1.8), Vector2(-side * 2.9, 8.2), Vector2(0.0, 1.8), Vector2(gx - side * 1.6, -1.0), Vector2(gx + side * 1.4, 1.3)])
 	D.arms(c, side * 5.0, 3.5, 5.5, 34, old, ways)
 	D.arms(c, -side * 5.5, 1.0, 5.5, 30, old, ways)
 	D.arms(c, kx, 8.0, 5.0, 14, old, ways)
@@ -68,13 +68,13 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	if laid:
 		D.posy(c, gx + side * 1.4, -2.6, 8)
 	_heap(c, side * 3.6, 7.4, old, looted)
-	_barrow(c, -side * 3.4, 8.2, gone, fresh)
+	_barrow(c, -side * 4.7, 8.2, gone, fresh)
 	D.crows(c, -side * 15.5, -4.0, 3, 1.5)
 	D.crows(c, 0.0, tz, 1, 0.5)
 	D.weather(c, spec, 0.3)
 	D.hook(c, "act:names", 0.0, 1.5, 0.0, PI)
 	D.hook(c, "act:search", side * 2.3, 7.4, 0.0, PI * 0.5 * side)
-	D.hook(c, "act:drive", -side * 2.8, 9.5, 0.0, PI)
+	D.hook(c, "act:drive", -side * 2.9, 8.2, 0.0, -PI * 0.5 * side)
 	D.hook(c, "act:bury", gx - side * 1.6, -1.0, 0.0, PI * 0.5 * side)
 	D.hook(c, "dig", gx - side * 1.7, 0.4)
 	D.hook(c, "person:seeker", gx + side * 1.4, 1.3, 0.0, PI)
@@ -85,7 +85,7 @@ static func _trophy(c: PoiCanvas, x: float, z: float, old: bool, named: bool) ->
 	var i := c.vi(x)
 	var k := c.vk(z)
 	var g := c.ground_at(i, k)
-	var metal := "rust" if old else "iron"
+	var metal := "rust" if old else D.IRON
 	c.fill("deadwood", i - 1, g - 3, k - 1, i, g + 22, k)
 	c.fill("deadwood", i - 8, g + 17, k - 1, i + 7, g + 18, k)
 	c.fill(metal, i - 4, g + 10, k - 2, i + 3, g + 19, k + 1)      # the coat of mail, its sleeves on the cross-piece
@@ -172,7 +172,7 @@ static func _heap(c: PoiCanvas, x: float, z: float, old: bool, looted: bool) -> 
 	var i := c.vi(x)
 	var k := c.vk(z)
 	var g := c.ground_at(i, k)
-	var metal := "rust" if old else "iron"
+	var metal := "rust" if old else D.IRON
 	if looted:
 		D.churn(c, "soil", x, z, 1.3, 1.1, 0.4)
 		for q in 5:
@@ -195,7 +195,7 @@ static func _barrow(c: PoiCanvas, x: float, z: float, gone: bool, fresh: bool) -
 		c.fill("plank", i - 5, g, k - 1, i + 4, g + 5, k)
 		D.wheel(c, Vector3(i + 7, g + 3, k), 3.0, true)
 		for q in 6:
-			c.fill("iron" if q % 2 == 0 else "canvas", i - 6 + q * 2, g, k + 3 + q % 3, i - 5 + q * 2, g, k + 6)
+			c.fill(D.IRON if q % 2 == 0 else "canvas", i - 6 + q * 2, g, k + 3 + q % 3, i - 5 + q * 2, g, k + 6)
 		return
 	c.fill("plank", i - 5, g + 3, k - 3, i + 4, g + 3, k + 2)
 	for s: int in [-3, 2]:
@@ -206,5 +206,5 @@ static func _barrow(c: PoiCanvas, x: float, z: float, gone: bool, fresh: bool) -
 	c.fill("timber", i + 4, g + 3, k, i + 6, g + 3, k)
 	c.fill("canvas", i - 4, g + 4, k - 2, i - 1, g + 7, k + 1)
 	c.fill("canvas" if fresh else "hide", i, g + 4, k - 2, i + 3, g + 6, k + 1)
-	D.line(c, "iron", Vector3(i, g + 6, k), Vector3(i + 5, g + 10, k - 2), 1)
+	D.line(c, D.IRON, Vector3(i, g + 6, k), Vector3(i + 5, g + 10, k - 2), 1)
 	c.take(x, z, 1.4, 0.8)

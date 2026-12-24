@@ -106,6 +106,7 @@ static func _houses(c: PoiCanvas, side: float, hw: float, worn: float, spec: Dic
 	for t in n:
 		var x := side * (11.4 - float(t) * 0.25)
 		D.box(c, "wall", minf(x, x - side * 0.25), 0.125, -3.0, maxf(x, x - side * 0.25), 0.25 + float(t) * 0.125, -1.9)
+	D.box(c, "wall", minf(side * 5.3, side * 5.95), 0.125, -3.0, maxf(side * 5.3, side * 5.95), 0.125 + UP, -1.9)      # its head: a place to stand
 	_ladder(c, side * 4.0, -3.0, 0.125, 3.4, true)
 	_ladder(c, side * 8.6, -4.75, UP + 0.125, 2.9, c.r01() < 0.5)
 	_ladder(c, -side * 5.0, -4.05, 0.125, 3.2, false)
@@ -113,7 +114,7 @@ static func _houses(c: PoiCanvas, side: float, hw: float, worn: float, spec: Dic
 	c.hook("act:view", Vector3(side * 4.2, roof, -3.4), 0.0)
 	c.hook("person:lookout", Vector3(side * 5.4, roof, -3.7), 0.0)
 	# Up the stair and into a room on the roofs.
-	for w: Vector3 in [Vector3(11.7, 0.125, -1.2), Vector3(11.1, 0.375, -2.45), Vector3(8.6, 1.625, -2.45), Vector3(5.6, roof, -2.6), Vector3(4.9, roof, -4.3)]:
+	for w: Vector3 in [Vector3(11.7, 0.125, -1.2), Vector3(11.1, 0.375, -2.45), Vector3(8.6, 1.625, -2.45), Vector3(5.65, roof, -2.45), Vector3(4.9, roof, -4.3)]:
 		c.hook("way", Vector3(side * w.x, w.y, w.z))
 	c.hook("inside", Vector3(side * 4.9, roof, -6.0))
 	# What is to be found: jars set down before the first door.
