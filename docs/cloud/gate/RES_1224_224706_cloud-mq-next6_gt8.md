@@ -1,4 +1,4 @@
-# Result 1224_224706_cloud-mq-next6_gt8 (part, 3 to come, 23:29 UTC, by GT8)
+# Result 1224_224706_cloud-mq-next6_gt8 (part, 2 to come, 23:35 UTC, by GT8)
 - branch: claude/cloud-mq-next6@6eaace0f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
