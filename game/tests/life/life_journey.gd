@@ -101,9 +101,17 @@ static func wait_to_night(tree: SceneTree, v: LivingValley) -> void:
 		if rq.card_open():
 			break
 		await tree.process_frame
-	for _n in 4:                           # until the room is let: dusk where it is offered, else the hour before it
-		if not rq.card_open() or rq.choice_ids().has("sleep"):
+	for _n in 7:                           # until the room is let: dusk where it is offered, else the hour before it
+		if rq.card_open() and rq.choice_ids().has("sleep"):
 			return
+		if not rq.card_open():
+			if _n == 0:
+				return
+			await stand_for_rest(tree, v)      # the key went to somebody who stood nearer: he steps up again, as a player does
+			await press(tree, v, &"interact")
+			for _f in 3:
+				await tree.process_frame
+			continue
 		var id := "wait_dusk" if rq.choice_ids().has("wait_dusk") else "wait_hour"
 		if not rq.choice_ids().has(id):
 			return

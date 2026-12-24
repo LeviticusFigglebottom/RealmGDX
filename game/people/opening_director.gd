@@ -353,17 +353,6 @@ func _record_quirk_event(slot: int, speaker_id: int, cue: String, text: String, 
 	return ev
 
 
-## One old acquaintance a journey (QA audit 6: Edyth in the valley and Odile in the Flagon had both taught him). The valley's
-## people hold the tie; here nobody claims a second one.
-func tie_is_elsewhere(slot: int) -> void:
-	if not _slots.has(slot):
-		return
-	var st: Dictionary = _slots[slot]
-	(st["tie"] as Dictionary)["partner"] = 0
-	st["tie_line_delivered"] = true
-	_refresh_horizon(slot)
-
-
 ## Enriches a DialogueService response with the Opening.apply personal-tie first line,
 ## and observes boiling situation hooks, price-cause phrases, next-day rumours, and Rusk's arrest flow.
 func enrich_dialogue_response(slot: int, person_id: int, resp: Dictionary) -> Dictionary:
