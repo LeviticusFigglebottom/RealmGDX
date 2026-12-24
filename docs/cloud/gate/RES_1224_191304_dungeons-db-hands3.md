@@ -1,4 +1,4 @@
-# Result 1224_191304_dungeons-db-hands3 (final, 20:40 UTC, by GT8)
+# Result 1224_191304_dungeons-db-hands3 (part, 4 to come, 21:01 UTC, by GT8)
 - branch: claude/cloud-db-hands@1ea49abc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -205,5 +205,5 @@ SUMMARY: 26/26 PASS, 0 FAIL
 SUMMARY: 11/11 PASS, 0 FAIL
 ```
 
-**GT8 has all of list (2)** (the pure part, s1_ to s12_, the six places by name) **and of list (3) test_db_bots, test_db_posts_e2e, test_foes_come, test_db_bosses_e2e, test_delve_e2e.** GT9 has list (1), test_site_presets and test_site_kept (RES_1224_191304_dungeons-db-hands3_gt9.md).
+**GT8 has lists (1) and (2) whole, and of list (3) test_db_bots, test_db_posts_e2e, test_foes_come, test_db_bosses_e2e, test_delve_e2e.** GT9 has test_site_presets and test_site_kept, both green (RES_1224_191304_dungeons-db-hands3_gt9.md). **For GT9: s7_ to s12_, test_db_bosses_e2e and test_delve_e2e are green here on the same sha and need not run again.** List (1) begins only now, 21:03 UTC: GT8 had taken it for GT9's.
 
