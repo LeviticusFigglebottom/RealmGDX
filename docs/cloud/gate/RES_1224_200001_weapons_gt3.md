@@ -1,7 +1,7 @@
-# Result 1224_200001_weapons_gt3 (final, 20:21 UTC, by GT3)
+# Result 1224_200001_weapons_gt3 (final, 20:23 UTC, by GT3)
 - branch: claude/prod-weapons-aim @ 31225babf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-GT3 has rows 1 to 19 of the list and test_overhaul_p6a_weapons, test_soles, test_anim_events. GT10 has the eight it named (RES_1224_200001_weapons_gt10.md); test_at_ease was named by both and runs here.
+**All 22 of GT3's suites of the playtest's gate are green on 31225bab** (= claude/pc-playtest3): the 19 first of the list, and overhaul_p6a_weapons, soles, anim_events. The rest is with GT10 (_gt10) and GT5 (_gt5).
 
 22 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: test_shot_as_drawn, test_throwing, test_z_first_hour
 
