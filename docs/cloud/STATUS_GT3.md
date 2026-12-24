@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 18:24 UTC, renewed by a script every quarter of an hour)
+(state of 18:39 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -50,14 +50,14 @@ Each RES file continued today has today's rows on top and the earlier sessions' 
 | 1224_030402_worldgen | claude/prod-worldgen-shapes 9715e9a1b | 9 green, 7 not | - | test_region_sweep, test_settlement_actors, test_settlement_build, test_settlement_people, test_settlement_reasons, test_settlement_services |
 | 1224_171704_worldgen | claude/prod-worldgen-home f9c0508bc | 1 green, 3 not | - | data_tools.on_8436e257, test_biome_flora.on_8436e257, test_biome_looks.on_8436e257, test_every_place_stands.on_8436e257, test_every_place_stands_b.on_8436e257, test_home_land.on_8436e257, test_home_land_climate.on_8436e257, test_kept_ground.on_8436e257, test_land_of.on_8436e257, test_region_far.on_8436e257, test_region_landforms.on_8436e257, test_region_pages.on_8436e257, test_region_plan.on_8436e257, test_region_sweep.on_8436e257, test_settlement_people.on_8436e257, test_ways_ridden_set_0.on_8436e257, test_ways_ridden_set_1.on_8436e257, test_ways_ridden_set_2.on_8436e257, test_ways_ridden_set_3.on_8436e257, test_ways_ridden_set_4.on_8436e257, test_ways_ridden_set_5.on_8436e257, test_ways_ridden_set_6.on_8436e257, test_z_belorgard_fit.on_8436e257 |
 | 1224_173052_creatures | claude/prod-roost-beast 63390e37b | 0 green, 3 not | - | test_barrow_halls, test_beast_hunt, test_beast_warns, test_biome_fauna, test_creatures, test_db_kinds, test_dungeon_roost, test_every_script_loads, test_fauna_life, test_lord_bodies, test_roost_beast, test_site_dungeon_build, test_site_dungeon_plan, test_wild_monsters |
-| 1224_173557_country | claude/pc-country 7b80328fc | 8 green, 1 not | test_home_land | test_overhaul_p4_valley_world.on_163e5867 |
-| 1224_180226_worldgen | claude/prod-worldgen-home 8436e2571 | 4 green, 0 not | - | test_every_script_loads, test_out_of_the_water, test_region_sites, test_settlement_build, test_settlement_doors, test_settlement_tiers |
-| 1224_180834_country | claude/pc-country 163e5867d | 2 green, 0 not | test_site_puzzles_by_hand, test_continue_there | test_journey_card |
+| 1224_173557_country | claude/pc-country 7b80328fc | 9 green, 1 not | - | test_overhaul_p4_valley_world.on_163e5867 |
+| 1224_180226_worldgen | claude/prod-worldgen-home 8436e2571 | 4 green, 0 not | test_settlement_tiers, test_region_sites | test_every_script_loads, test_out_of_the_water, test_settlement_build, test_settlement_doors |
+| 1224_180834_country | claude/pc-country 163e5867d | 4 green, 0 not | test_site_puzzles_by_hand | test_site_puzzles_by_hand_only_borrowed_supper, test_site_puzzles_by_hand_only_drowned_choir, test_site_puzzles_by_hand_only_house_that_counts, test_site_puzzles_by_hand_only_last_shift, test_site_puzzles_by_hand_only_s10_, test_site_puzzles_by_hand_only_s11_, test_site_puzzles_by_hand_only_s12_, test_site_puzzles_by_hand_only_s1_, test_site_puzzles_by_hand_only_s2_, test_site_puzzles_by_hand_only_s3_, test_site_puzzles_by_hand_only_s4_, test_site_puzzles_by_hand_only_s5_, test_site_puzzles_by_hand_only_s6_, test_site_puzzles_by_hand_only_s7_, test_site_puzzles_by_hand_only_s8_, test_site_puzzles_by_hand_only_s9_, test_site_puzzles_by_hand_only_tower_downward, test_site_puzzles_by_hand_only_widows_light |
 | 1224_181613_worldgen | claude/prod-worldgen-country dc86b0668 | 0 green, 0 not | - | test_hamlets_whole |
-| 1224_182037_worldgen | claude/prod-worldgen-home 8436e2571 | 0 green, 0 not | - | test_far_water, test_far_water.on_99cdb482 |
+| 1224_182037_worldgen | claude/prod-worldgen-home 8436e2571 | 1 green, 1 not | - | test_far_water.on_one_b7919ac0 |
 | 1224_182119_worldgen | claude/prod-worldgen-places c63762ad2 | 0 green, 0 not | - | test_place_ground, test_poi_setpieces, test_region_sites, test_settlement_placement, test_settlement_planner, test_wild_country_data, test_wild_country_encounters |
 | 1224_182130_worldgen | claude/prod-worldgen-home 8436e2571 | 0 green, 0 not | - | test_poi_setpieces, test_wild_country_encounters |
-| 1224_182215_worldgen | claude/one b7919ac0a | 0 green, 0 not | - | test_region_lands_medium_frozen_seeds_40.on_one.REPAIRED_COPY, test_region_lands_medium_frozen_seeds_8.on_one.REPAIRED_COPY, test_region_lands_seeds_40.on_home_8436e257 |
+| 1224_182215_worldgen | claude/one b7919ac0a | 0 green, 2 not | test_region_lands_seeds_40.on_home_8436e257 | - |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
