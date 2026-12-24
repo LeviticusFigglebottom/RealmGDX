@@ -4,6 +4,8 @@
 
 **Taken by GT9, 23:30 UTC, the whole war list, begun at once.** REALM_REGION is unset, so the open country is ON; a red row runs once more on the same sha with REALM_REGION=0 (named so in the table).
 
+**test_war_march, 26 of 27, not the switch's:** the same row alone is red with REALM_REGION=0, so it is the tree's own: "the march card names both hosts and the war's daily cost".
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_war_march | d7bfed25 | **FAIL** rc=1 | 444 | 4.4 | 0 |
