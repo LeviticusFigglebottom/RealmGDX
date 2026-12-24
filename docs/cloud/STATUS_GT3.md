@@ -469,3 +469,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 17:33 UTC: 1224_022847_creatures closed: its open rows are all in 1224_173052_creatures (63390e37).
 - 2026-12-24 17:37 UTC: **For motion and weapons, before the playtest: prod-weapons-aim 12bc8e49 has three red suites, test_hand_grip (19 of 818), test_arm_clear (2 of 604) and test_shoulder_attach (4 of 605), all brought by the shoulders' aba2d23e (its parent 3dbe4f01 has none of these rows).** The other nine of rows 1 to 12 are green. Table in RES_1224_171650_weapons. INBOX 12:35 ET read: country's branches next, then the rest.
 - 2026-12-24 17:37 UTC: 1224_023043_nature closed (22fed4fa): GT5 has the branch's newer 171436; 1224_173544 (73ed270c) replaces that in turn and has no RES yet, GT5 please.
+- 2026-12-24 17:37 UTC: GT3 takes 1224_173557_country (7b80328f).
