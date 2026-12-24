@@ -265,11 +265,13 @@ func _gate_pages() -> void:
 	_ok("PAGES", "no act is lost between the pages (the court's page: the three most willing of each kind)", lost.is_empty() and opts.size() == acts.size(), "options %d, on pages %d, lost %s" % [opts.size(), acts.size(), str(lost)])
 	# Back a claimant: the most willing first, until one agrees (bounded).
 	var backed := ""
+	var asked: Array[String] = []        # who would not is not asked again: pressed twice, she goes to the ruler with it
 	for _try in 4:
-		var row: Array = choices().filter(func(c: Dictionary) -> bool: return String(c.id).begins_with("plot_back:") and bool(c.on))
+		var row: Array = choices().filter(func(c: Dictionary) -> bool: return String(c.id).begins_with("plot_back:") and bool(c.on) and not asked.has(String(c.id)))
 		if row.is_empty():
 			break
-		await click(String((row[0] as Dictionary).id))
+		asked.append(String((row[0] as Dictionary).id))
+		await click(asked[-1])
 		var r := pd.last_result(v.local_slot)
 		print("    %s -> %s" % [String((row[0] as Dictionary).text), String(r.get("text", r.get("reason_text", "")))])
 		if String(r.get("outcome", "")) == "backed":
