@@ -78,6 +78,8 @@ public:
     Dictionary plot_check(int64_t actor_id, int64_t action, int64_t target_id, int64_t amount_cp) const;
     Dictionary plot_state(int64_t actor_id) const;
     Array plot_targets(int64_t actor_id, int64_t action, int64_t amount_cp) const;
+    Array plot_people(int64_t actor_id) const;
+    Array plot_friends(int64_t actor_id) const;
     Array plot_rejections(int64_t since_index) const;
     PackedStringArray plot_actions() const;
     // Succession by claim (OP_P_SEAT, SIM_CONTRACT §20.13; chronicle/src/players.cpp). Journaled like every player command.

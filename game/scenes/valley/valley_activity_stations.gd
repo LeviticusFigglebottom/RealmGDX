@@ -1527,15 +1527,27 @@ func _plot_desk() -> PlotDesk:
 	return _session.plot_desk()
 
 
+func _living_valley() -> LivingValley:
+	var n: Node = self
+	while n != null and not (n is LivingValley):
+		n = n.get_parent()
+	return n as LivingValley
+
+
 func _exec_plot(sid: int, slot_rec: Dictionary, option_id: String, opts: Dictionary) -> Dictionary:
 	var desk := _plot_desk()
 	if desk == null:
 		return {"ok": false, "error": "no_chronicle"}
-	var res := desk.issue(sid, option_id, opts)
+	var asks := option_id.get_slice(":", 0) in ["back", "win_persuade", "win_pay"]
+	var res := desk.refuse_abed(sid) if asks and PlotDesk.abed(int(_session.chronicle.call(&"get_tick"))) else desk.issue(sid, option_id, opts)
 	if not bool(res.get("ok", false)):
 		(slot_rec["last_badge_by_station"] as Dictionary)["war_council_table"] = "Not now"
 		(slot_rec["last_summary_by_station"] as Dictionary)["war_council_table"] = String(res.get("reason_text", res.get("reason", "")))
 		return {"ok": false, "error": String(res.get("reason", "refused")), "reason_text": String(res.get("reason_text", ""))}
+	if asks:                                             # QA: the whole court was asked in ten minutes. To find one and speak alone takes an hour
+		var lv := _living_valley()
+		if lv != null:
+			ValleyLawLife.pass_minutes(lv, PlotDesk.ASK_MIN)
 	var st: Dictionary = res.get("state", {}) as Dictionary
 	if not bool(st.get("in_plot", false)):
 		slot_rec["plot_mode"] = false
@@ -1993,6 +2005,8 @@ func _refresh_modal() -> void:
 			pages["claimant"].append({"id": PLOTS_PAGE + "stands", "text": pdesk.text("plot.page.claimant_stands", {"name": cn}),
 				"hint": pdesk.text("plot.page.claimant_stands.hint", {"name": cn}), "enabled": false})
 		var page := String(_plot_page.get(_active_slot_id, "claimant"))
+		if pdesk.is_ruler(_active_slot_id):                    # a ruler has no plot of his own: what there is to say of one against him, or that there is none
+			pages = {"claimant": pages["claimant"] + pages["court"] + pages["blow"], "court": [], "blow": []}
 		if not pages.has(page) or (pages[page] as Array).is_empty():
 			page = "claimant"
 		choices.append_array(pages[page])

@@ -133,6 +133,8 @@ std::string describe(const World& w, const Event& e) {
                                          person_name(w, A(2)).c_str(), realm_name(w, A(0)).c_str(), person_name(w, A(1)).c_str()); break;
         case PRV_CRUSHED: std::snprintf(b, sizeof b, "PLOT      the blow struck by %s against %s fails; the conspiracy of %s is crushed",
                                         person_name(w, A(2)).c_str(), realm_name(w, A(0)).c_str(), person_name(w, A(1)).c_str()); break;
+        case PRV_RULER: std::snprintf(b, sizeof b, "PLOT      %s, warned in time, has %s and the other plotters of %s taken",
+                                      person_name(w, A(2)).c_str(), person_name(w, A(1)).c_str(), realm_name(w, A(0)).c_str()); break;
         default: std::snprintf(b, sizeof b, "PLOT      %s uncovers the conspiracy of %s", realm_name(w, A(0)).c_str(), person_name(w, A(1)).c_str()); break;
         }
         break;

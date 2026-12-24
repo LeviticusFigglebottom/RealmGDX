@@ -733,6 +733,12 @@ $godotSuites = @(
     @{ Name = "test_war_preset_old"; Script = "res://tests/war/test_war_preset_old.gd" },
     @{ Name = "test_siege_host"; Script = "res://tests/war/test_siege_host.gd" },
     @{ Name = "test_siege_town"; Script = "res://tests/war/test_siege_town.gd" },
+    # Spec S27: who storms his own town with its besiegers is told so on the card, and a week, a save and a load later has lost standing, is
+    # remembered and is wanted; the town fallen, only the law lets go. A planted fault for each part.
+    # Cloud U: hours that pass at once take the sky's day with them (the road, the wild and the market's week read it).
+    @{ Name = "test_days_pass"; Script = "res://tests/war/test_days_pass.gd" },
+    @{ Name = "test_siege_own_town"; Script = "res://tests/war/test_siege_own_town.gd" },
+    @{ Name = "test_siege_own_town_faults"; Script = "res://tests/war/test_siege_own_town_faults.gd" },
     # Cloud U: Rule a Realm offers three crowns of the living world: the picker (5 seeds), the menu, a journey each.
     @{ Name = "test_three_crowns"; Script = "res://tests/war/test_three_crowns.gd" },
     # Cloud U enlist: the rules of serving in a realm's host and the slot's saved service (seconds); then war for one who
@@ -754,6 +760,17 @@ $godotSuites = @(
     # G075: the bridge-warden and the collector stop the player, name the law, wait for yes or no; walking on is a refusal.
     @{ Name = "test_stop_and_ask_toll"; Script = "res://tests/laws/test_stop_and_ask_toll.gd" },
     @{ Name = "test_stop_and_ask_tithe"; Script = "res://tests/laws/test_stop_and_ask_tithe.gd" },
+    # Cloud U plot (docs/cloud/u/PLOT.md): the rules and a real Chronicle's plots (half a minute); then the realm's plot met by keys from
+    # New Journey, never by its page: joined and struck, given up, kept quiet, a ruler warned, a notable who takes the seat.
+    @{ Name = "test_plot_thread"; Script = "res://tests/plot/test_plot_thread.gd" },
+    @{ Name = "test_plot_join"; Script = "res://tests/plot/test_plot_join.gd" },
+    @{ Name = "test_plot_won"; Script = "res://tests/plot/test_plot_won.gd" },
+    @{ Name = "test_plot_expose"; Script = "res://tests/plot/test_plot_expose.gd" },
+    @{ Name = "test_plot_silent"; Script = "res://tests/plot/test_plot_silent.gd" },
+    @{ Name = "test_plot_warned"; Script = "res://tests/plot/test_plot_warned.gd" },
+    @{ Name = "test_plot_crown"; Script = "res://tests/plot/test_plot_crown.gd" },
+    @{ Name = "test_plot_cell"; Script = "res://tests/plot/test_plot_cell.gd" },
+    @{ Name = "test_plot_rope"; Script = "res://tests/plot/test_plot_rope.gd" },
     # Cloud CT: town life, pure (catalogue, plan, hours, crises, the restock loop, prices in the band, acts, save; planted faults).
     @{ Name = "test_town_model"; Script = "res://world/townlife/tests/test_town_model.gd" },
     # Cloud CT days: what goes on in a town over days, pure (choice by the world, beats, endings, marks, the regular, the save; planted faults).

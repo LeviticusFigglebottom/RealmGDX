@@ -344,8 +344,11 @@ func _close_to_victim(npc: int, ev: Dictionary) -> bool:
 	return v == npc or (int(store.bonds(npc, v)) & (E.B_KIN | E.B_SPOUSE | E.B_LOVER)) != 0
 
 
-## Resolves the `deeds.what.*` symbol for a deed kind name, falling back to neutral `deeds.what._generic`.
-func deed_what_symbol(kind_name: String) -> String:
+## Resolves the `deeds.what.*` symbol for a deed kind name, falling back to neutral `deeds.what._generic`. A subkind with
+## words of its own (`deeds.what.<Kind>.<subkind>`) is told in those alone.
+func deed_what_symbol(kind_name: String, subkind: String = "") -> String:
+	if subkind != "" and grammar.has_symbol("deeds.what.%s.%s" % [kind_name, subkind]):
+		return "deeds.what.%s.%s" % [kind_name, subkind]
 	var sym := "deeds.what.%s" % kind_name
 	return sym if grammar.has_symbol(sym) else "deeds.what._generic"
 
@@ -376,7 +379,7 @@ func deed_line(player_id: int, npc: int, row: Dictionary, c: Dictionary) -> Stri
 		if grammar.eval_pred(String(step.when), c):
 			hedge = String(step.symbol)
 			break
-	var what_sym := deed_what_symbol(dk)
+	var what_sym := deed_what_symbol(dk, String(store.token(int(ev.get("subkind", 0)))))
 	var names: Array = Grammar._known_names(c)
 	var parts: Array = []
 	if rng.unit() < maxf(keep, 0.6):

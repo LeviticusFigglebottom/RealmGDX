@@ -188,6 +188,8 @@ func _campaign(s: ValleySession, name: String) -> Dictionary:
 			if best.is_empty():
 				break
 			res = desk.issue(0, "win_pay:%d" % int(best["person"]))
+		if String(res.get("reason", "")) == "asked_today":      # cloud U: one try a person a day; the next day he may be asked again
+			s.chronicle.call(&"run_to_tick", int(s.chronicle.call(&"get_tick")) + DAY)
 		log.append(String(res.get("outcome", res.get("reason", ""))))
 		if String(res.get("outcome", "")) in ["won", "backed"] and not reloaded and log.size() >= 2:
 			var re := _reload(s, name)

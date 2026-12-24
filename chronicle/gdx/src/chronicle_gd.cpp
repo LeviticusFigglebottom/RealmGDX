@@ -1722,6 +1722,18 @@ Dictionary Chronicle::plot_state(int64_t actor_id) const {
     d["standing"] = fxd(chr::player_standing(w, (chr::EntityId)actor_id));
     d["realm"] = (int64_t)fid;
     d["release_tick"] = (int64_t)-1;
+    {   // the sentence of a plotter found out, its end and its ways out (players.cpp plot_doom)
+        static const char* kDoom[] = {"", "prison", "gallows", "exile"};
+        const chr::PlotDoom q = chr::plot_doom(w, (chr::EntityId)actor_id);
+        d["sentence"] = String(kDoom[q.kind & 3]);
+        if (q.kind) {
+            d["sentence_since"] = (int64_t)q.since; d["sentence_due"] = (int64_t)q.due;
+            d["sentence_realm"] = (int64_t)q.realm; d["sentence_realm_name"] = S(theme::realm_name(w, q.realm));
+            d["sentence_ruler_name"] = q.by && w.person_exists(q.by) ? S(theme::person_name(w, q.by)) : String();
+            d["ransom_cp"] = (int64_t)q.ransom; d["pardon_cp"] = (int64_t)q.pardon; d["escape"] = fxd(q.escape); d["plea"] = fxd(q.plea);
+            d["tried_escape"] = q.tried_escape; d["tried_plea"] = q.tried_plea; d["friends_asked"] = (int64_t)q.friends;
+        }
+    }
     for (size_t i = w.situations.size(); i-- > 0;) {
         const chr::Situation& s = w.situations[i];
         if (s.kind == chr::SK_PLOT && s.state != chr::SS_OPEN && (s.subjects[1] == (chr::EntityId)actor_id || s.subjects[2] == (chr::EntityId)actor_id)) {
@@ -1743,7 +1755,83 @@ Dictionary Chronicle::plot_state(int64_t actor_id) const {
     d["members"] = (int64_t)o.members; d["officers"] = (int64_t)o.officers; d["officers_in"] = (int64_t)o.officers_in;
     d["share"] = fxd(o.share); d["court"] = fxd(o.court); d["might"] = fxd(o.might); d["guard"] = fxd(o.guard);
     d["strike"] = fxd(o.strike); d["revolt"] = fxd(o.revolt); d["lands"] = o.lands;
+    // What a word in the ear tells (cloud U plot): how old it is, what the actor would suffer and be paid, whether its leader dares.
+    static const char* kFate[] = {"gallows", "prison", "exile"};
+    d["fate"] = String(kFate[chr::plot_fate(w, (chr::EntityId)actor_id, fid, o.leader == (chr::EntityId)actor_id)]);
+    d["reward"] = (int64_t)chr::plot_reward(w, (chr::EntityId)actor_id, fid); d["cp_per_unit"] = (int64_t)w.P.tax_cp_per_coin;
+    if (o.plot) {
+        const chr::Situation& s = w.situation(o.plot);
+        d["formed_tick"] = (int64_t)s.created; d["formed_event"] = (int64_t)s.event;
+        d["leak"] = fxd(chr::plot_leak(w, s));
+        // To the ruler it plots against the odds are its leader's (his own standing is no help to them).
+        if (f.leader == (chr::EntityId)actor_id && w.person_exists(o.leader)) d["strike"] = fxd(chr::plot_odds(w, o.leader, fid).strike);
+        d["dares"] = chr::leader_dares(w, (chr::EntityId)actor_id, fid, s);
+    }
     return d;
+}
+// The people of the plot in the actor's realm, its leader first: {person, name, role, office, residence, age, leader, player, family,
+// ruler_opinion, my_opinion, traits, why}. `why`: what each holds against the ruler, heaviest first, from their own memory (the Facts
+// their opinion is made of): {event, tick, kind, place, text, weight}.
+Array Chronicle::plot_people(int64_t actor_id) const {
+    Array out;
+    if (!ok()) return out;
+    const chr::World& w = ch_->world();
+    const chr::Person* me = w.find_person((chr::EntityId)actor_id);
+    const chr::EntityId fid = me ? me->liege : 0;
+    if (!fid || chr::id_type(fid) != chr::T_FACTION || chr::id_index(fid) >= w.factions.size() || !(w.faction(fid).flags & chr::FF_ALIVE)) return out;
+    const chr::Faction& f = w.faction(fid);
+    if (!f.plot) return out;
+    const chr::EntityId lead = w.situation(f.plot).wanting[0];
+    auto row = [&](const chr::Person& p) {
+        Dictionary d;
+        d["person"] = (int64_t)p.id; d["name"] = S(theme::person_name(w, p.id)); d["role"] = String(theme::role_name(p.role));
+        d["office"] = (int64_t)p.office; d["residence"] = (int64_t)p.residence; d["age"] = (int64_t)w.age_years(p.birth_tick);
+        d["leader"] = p.id == lead; d["player"] = (p.flags & chr::PF_PLAYER) != 0;
+        d["family"] = f.leader && (p.spouse == f.leader || p.parent == f.leader || w.person(f.leader).parent == p.id);
+        d["ruler_opinion"] = (int64_t)w.opinion(p, f.leader); d["my_opinion"] = (int64_t)w.opinion(p, (chr::EntityId)actor_id);
+        PackedInt32Array t;
+        for (int i = 0; i < chr::NUM_TRAITS; ++i) t.push_back(p.traits[i]);
+        d["traits"] = t;
+        std::vector<const chr::Fact*> bad;
+        for (const auto& x : p.facts) if (x.subject == f.leader && x.valence < 0) bad.push_back(&x);
+        auto weight = [](const chr::Fact& x) { return (int64_t)-x.valence * x.salience / 255; };
+        std::sort(bad.begin(), bad.end(), [&](const chr::Fact* a, const chr::Fact* b) { return weight(*a) != weight(*b) ? weight(*a) > weight(*b) : a->event < b->event; });
+        Array why;
+        for (const chr::Fact* x : bad) {
+            const chr::Event& e = w.event(x->event);
+            Dictionary q;
+            q["event"] = (int64_t)e.id; q["tick"] = (int64_t)e.tick; q["kind"] = (int64_t)e.kind; q["place"] = (int64_t)e.place;
+            q["place_name"] = e.place && chr::id_type(e.place) == chr::T_SETTLEMENT ? S(theme::town(w, e.place)) : String();
+            q["text"] = S(theme::describe(w, e)); q["weight"] = weight(*x);
+            why.push_back(q);
+        }
+        d["why"] = why;
+        out.push_back(d);
+    };
+    if (w.person_exists(lead)) row(w.person(lead));
+    w.each_faction_living(fid, [&](const chr::Person& p) { if ((p.flags & chr::PF_ALIVE) && p.plot == f.plot && p.id != lead) row(p); });
+    return out;
+}
+// Who would speak for a sentenced actor, the likeliest to be heard first, at most 8: {person, name, role, heard (0..1)}.
+Array Chronicle::plot_friends(int64_t actor_id) const {
+    Array out;
+    if (!ok()) return out;
+    const chr::World& w = ch_->world();
+    const chr::PlotDoom q = chr::plot_doom(w, (chr::EntityId)actor_id);
+    if (!q.kind) return out;
+    std::vector<std::pair<chr::fx, chr::EntityId>> v;
+    w.each_faction_living(q.realm, [&](const chr::Person& n) {
+        const chr::fx a = chr::friend_heard(w, (chr::EntityId)actor_id, n.id);
+        if (a > 0) v.push_back({a, n.id});
+    });
+    std::sort(v.begin(), v.end(), [](const auto& x, const auto& y) { return x.first != y.first ? x.first > y.first : x.second < y.second; });
+    for (size_t i = 0; i < v.size() && i < 8; ++i) {
+        Dictionary d;
+        d["person"] = (int64_t)v[i].second; d["name"] = S(theme::person_name(w, v[i].second)); d["role"] = String(theme::role_name(w.person(v[i].second).role));
+        d["heard"] = fxd(v[i].first);
+        out.push_back(d);
+    }
+    return out;
 }
 // Who an act can name, with the odds a player reads before acting: action 3 (back) lists the claimants, 4/5 (win) the
 // officers and notables of the realm in no plot. One row each, most willing first (ties by id), at most 64:
@@ -1761,7 +1849,8 @@ Array Chronicle::plot_targets(int64_t actor_id, int64_t action, int64_t amount_c
     w.each_faction_living(fid, [&](const chr::Person& n) {
         if (a == chr::PA_BACK ? !chr::plot_claimant_ok(w, fid, n.id) : !chr::plot_win_target_ok(w, fid, (chr::EntityId)actor_id, n.id)) return;
         if (a != chr::PA_BACK && !(n.flags & chr::PF_NOTABLE) && !n.office) return;
-        rows.push_back({chr::plot_approach_odds(w, (chr::EntityId)actor_id, fid, n.id, a, amount_cp).accept, n.id});
+        const chr::PlotApproach o = chr::plot_approach_odds(w, (chr::EntityId)actor_id, fid, n.id, a, amount_cp);
+        rows.push_back({w.faction(fid).leader == (chr::EntityId)actor_id ? o.tell : o.accept, n.id});      // a ruler asks who would tell him
     });
     std::sort(rows.begin(), rows.end(), [](const auto& x, const auto& y) { return x.first != y.first ? x.first > y.first : x.second < y.second; });
     for (size_t i = 0; i < rows.size() && i < 64; ++i) {
@@ -1952,6 +2041,8 @@ void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("commoners", "settlement_id"), &Chronicle::commoners);
     ClassDB::bind_method(D_METHOD("household_people", "household_id"), &Chronicle::household_people);
     ClassDB::bind_method(D_METHOD("promote", "household_id", "member", "role"), &Chronicle::promote);
+    ClassDB::bind_method(D_METHOD("plot_people", "actor_id"), &Chronicle::plot_people);      // cloud U plot (appended)
+    ClassDB::bind_method(D_METHOD("plot_friends", "actor_id"), &Chronicle::plot_friends);
 }
 
 // ---- ChronicleView read-only facade (SIM_CONTRACT v0.4 §17.2) ----

@@ -312,7 +312,8 @@ struct Situation {
     EventId close_event = 0;             // SituationClosed event id (0 while open)
 };
 enum SituationState : u8 { SS_OPEN = 0, SS_CLOSED = 1, SS_RESOLVED = 2, SS_MOOT = 3, SS_FAILED = 4 };
-enum SituationFlag : u32 { SITF_BOIL_APPLIED = 1, SITF_CRISIS_APPLIED = 2 };
+enum SituationFlag : u32 { SITF_BOIL_APPLIED = 1, SITF_CRISIS_APPLIED = 2,
+                           SITF_TRIED = 16 };   // a closed plot's prisoners: << (subject slot - 1) * 8: escape, << 1 plea, << 2.. friends asked (3 bits)
 
 // §6.13 Animal (ANML v1, M4): 76 bytes fixed width (16 little-endian scalars, bare u32 name_seed).
 struct Animal {

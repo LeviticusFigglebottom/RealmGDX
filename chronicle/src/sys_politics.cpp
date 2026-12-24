@@ -460,11 +460,7 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
             if (ls != FX_ONE) ps = fx_mul(ps, ls);
             if (rk.chance(ps)) { c.emit(OP_STRIKE, f.id, rk.unit()); return; }
         }
-        i64 members = 0;
-        w.each_faction_living(f.id, [&](const Person& p) { if ((p.flags & PF_ALIVE) && p.plot == s.id) ++members; });
-        const Person& lead = w.person(s.wanting[0]);
-        fx p = fx_add(F(15, 1000), FXR(members, 160));          // monthly: bigger plots leak
-        p = fx_max(F(1, 100), fx_sub(p, fx_mul(F(2, 100), tr(lead, T_HONEST) < 0 ? -tr(lead, T_HONEST) : 0)));
+        fx p = plot_leak(w, s);
         if (ls != FX_ONE) p = fx_mul(p, ls);
         if (rj.chance(p)) {
             bool execute = ruler->traits[T_KIND] < -20 || rj.unit() < F(3, 10);
@@ -474,6 +470,15 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
 }
 
 } // namespace
+
+// The chance a month that the court finds the plot out by itself.
+fx plot_leak(const World& w, const Situation& s) {
+    i64 members = 0;
+    w.each_faction_living(s.subjects[0], [&](const Person& p) { if ((p.flags & PF_ALIVE) && p.plot == s.id) ++members; });
+    const Person& lead = w.person(s.wanting[0]);
+    const fx p = fx_add(F(15, 1000), FXR(members, 160));          // bigger plots leak
+    return fx_max(F(1, 100), fx_sub(p, fx_mul(F(2, 100), tr(lead, T_HONEST) < 0 ? -tr(lead, T_HONEST) : 0)));
+}
 
 // ---------------------------------------------------------------- P7 monthly: injectors (and live passes, §20.9)
 void intent_injector(Ctx& c) {

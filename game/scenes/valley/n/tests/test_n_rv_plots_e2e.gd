@@ -190,6 +190,30 @@ func _begin_as_lord(seed_val: int) -> Dictionary:
 	return {"ok": bool(cfg.get("ok", false)) and lv != null, "launcher": launcher, "v": lv, "journey": {"bg_id": title}, "error": String(cfg.get("error", ""))}
 
 
+## Whatever page or talk stands open: what it is, then the back key as a player closes it.
+func _hear() -> void:
+	var o: Node = v.hud_orchestrator
+	print("    stopped on the way at %s: card %s, talk %s, hud page %s, road %s; %s" % [str(v.player_actor.global_position), str(ids()), str(o.is_dialogue_open()), str(v.hud.is_any_overlay_open()), str(v.on_the_road), _words(o).left(400)])
+	for _i in 4:
+		if not v._is_any_modal_open():
+			return
+		await key(KEY_ESCAPE)
+		await frames(3)
+
+
+static func _words(n: Node) -> String:
+	if n is CanvasItem and not (n as CanvasItem).visible:
+		return ""
+	var out := ""
+	if n is Label or n is Button:
+		out = String(n.get(&"text")) + " / "
+	elif n is RichTextLabel:
+		out = (n as RichTextLabel).get_parsed_text() + " / "
+	for c: Node in n.get_children():
+		out += _words(c)
+	return out
+
+
 func _open_plots() -> bool:
 	# The map table stands in the town as a grounded prop (ValleyEconomyBinding's rehost, "Study the map table").
 	var at := Vector3.INF
@@ -199,6 +223,11 @@ func _open_plots() -> bool:
 	if at == Vector3.INF:
 		return false
 	var left := await walk_keys(at, 1.6)
+	for _k in 4:                             # somebody of the town may stop him on the way (a call, a runner): heard, and on he goes
+		if not v._is_any_modal_open():
+			break
+		await _hear()
+		left = await walk_keys(at, 1.6)
 	look_at(at)
 	await frames(3)
 	# The player walks round the table until the HUD offers it (a market stall's prompt is nearer on one side).
@@ -282,22 +311,26 @@ func _gate_pages() -> bool:
 		and (pages.get("court", []) as Array).any(func(c: Dictionary) -> bool: return String(c.id).begins_with("plot_win"))
 		and (pages.get("blow", []) as Array).any(func(c: Dictionary) -> bool: return String(c.id) == "plot_strike"), str(sizes))
 	_ok("PAGES", "no act is lost between the pages (the court's page: the three most willing of each kind)", lost.is_empty() and opts.size() == acts.size(), "options %d, on pages %d, lost %s" % [opts.size(), acts.size(), str(lost)])
-	# Back a claimant: the most willing first, until one agrees (bounded).
+	# Back a claimant: each may agree, refuse, or go straight to the ruler, as their nature is (which one agrees is the world's
+	# affair). So the hour before is saved, and when one refuses it is loaded and the next is asked.
+	var askable: Array = choices().filter(func(c: Dictionary) -> bool: return String(c.id).begins_with("plot_back:") and bool(c.on))
+	var saved := bool(v.action_quick_save(true).get("ok", false))
 	var backed := ""
-	var asked: Array[String] = []        # who would not is not asked again: pressed twice, she goes to the ruler with it
-	for _try in 4:
-		var row: Array = choices().filter(func(c: Dictionary) -> bool: return String(c.id).begins_with("plot_back:") and bool(c.on) and not asked.has(String(c.id)))
-		if row.is_empty():
-			break
-		asked.append(String((row[0] as Dictionary).id))
-		await click(asked[-1])
+	for i in askable.size():
+		if i > 0:
+			if not saved or not bool(v.action_quick_load(true).get("ok", false)):
+				break
+			await frames(10)
+			if not await _open_plots():
+				break
+			pd = v.session.plot_desk()
+		await click(String((askable[i] as Dictionary).id))
 		var r := pd.last_result(v.local_slot)
-		print("    %s -> %s" % [String((row[0] as Dictionary).text), String(r.get("text", r.get("reason_text", "")))])
+		print("    %s -> %s" % [String((askable[i] as Dictionary).text), String(r.get("text", r.get("reason_text", "")))])
 		if String(r.get("outcome", "")) == "backed":
 			backed = String((r.get("vars", {}) as Dictionary).get("name", ""))
 			break
-		if not ("plot_back:" in str(ids())) and ("plots_page:claimant" in ids()):
-			await click("plots_page:claimant")
+	_ok("BACKED", "a claimant agrees to stand (Back X for the seat)", backed != "", backed)
 	if backed == "":
 		return false
 	if "plots_page:claimant" in ids():

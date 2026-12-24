@@ -305,9 +305,26 @@ static var planted_day_stands := false     # a planted fault for test_n_waking_e
 ## each in yesterday's place, and no market day ever came to one who slept (ValleyClock follows this day). -1 without a sky.
 static func _sky_day_at(valley: Node, now: int, target: int) -> int:
 	var rig: Variant = valley.get(&"atmosphere_rig")
-	if not (rig is AtmosphereRig and is_instance_valid(rig)) or planted_day_stands:
+	if not (rig is AtmosphereRig and is_instance_valid(rig)) or planted_day_stands or planted_no_days:
 		return -1
-	return (rig as AtmosphereRig).get_day() + floori(float(target) / 1440.0) - floori(float(now) / 1440.0)
+	return day_base(valley, now) + floori(float(target) / 1440.0)
+
+
+## The sky's own count of days beside the game's (it counts from the journey's first): what it says now less the day of the
+## absolute minute `now`. Read before time passes and kept to the end, for `set_day_for` (cloud U: the Flagon's door, whose
+## hours pass in more than one piece).
+static func day_base(valley: Node, now: int) -> int:
+	var rig: Variant = valley.get(&"atmosphere_rig") if valley != null else null
+	return (rig as AtmosphereRig).get_day() - floori(float(now) / 1440.0) if rig is AtmosphereRig and is_instance_valid(rig) else 0
+
+
+## The sky stands at minute `target` with a count begun at `base`: its day goes with it.
+static func set_day_for(r: AtmosphereRig, target: int, base: int) -> void:
+	if not planted_no_days:
+		r.set_day(base + floori(float(target) / 1440.0))
+
+
+static var planted_no_days := false            # cloud U's planted fault (test_days_pass), the same as planted_day_stands
 
 
 ## The sky shows the minute `target` of its day `day`; what the Chronicle's whole steps did not take is owed on the clock. Returns the

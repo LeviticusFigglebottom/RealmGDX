@@ -101,6 +101,13 @@ static func dated(line: String) -> String:
 	return out
 
 
+## A day the realm counts from its founding, as people name it: "17 Ciderfall"; `with_year` adds ", Year 82" (a day more than some
+## weeks off, or in a year past). The raw count reads "day 28807" in a world with a long history.
+static func day_words(day: int, with_year := false) -> String:
+	var w := date_words(ChronicleFormat.format_tick_short(maxi(0, day) * 1440))
+	return w if with_year else w.get_slice(",", 0)
+
+
 static var _date_re: RegEx = null
 static var _re: RegEx = null
 
