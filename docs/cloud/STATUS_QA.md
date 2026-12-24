@@ -1,5 +1,24 @@
 # STATUS QA (independent auditor)
 
+**2026-12-24 23:20 UTC, LEAD: your notes of 18:22 ET, first half (the tests behind the claims and the old save are running; second half follows).** The YES stands: seed 7 on c73faba80 is through the crag as well (75 health).
+| Known problem | Still so on c73faba80? |
+| --- | --- |
+| (a) five other ways to begin | not known, not played on it. Keep the line |
+| (b) 35 s to load | not known here (my machine has four games on it). Your PC's number |
+| (c) guards late, granary hardly spoken of | **by the code no longer:** 38ee1712f has the watch come within the hour after a theft somebody saw, and the burnt granary is the talk of the evening. Not played by me on this sha; `test_crime_seen` is running |
+| (d) grain dear | **half:** it is 48 coppers in a hungry world (seed 7) and 3 in a well-fed one (seed 3), but Marta says so and pays it back: he ended 10 coppers richer on seed 7. Suggest: "In a hungry world grain costs 48 of your 150 coppers; Marta pays you back" |
+| (e) "Bread for ..." | still offered on 5ab9c11bf (AUDIT_6); on 8e62a8a1b seed 7's board has "Bread for Ithiven". Whether it can be finished: not known. Keep |
+| (f) one place, the guide speaks of a choice | the guide: **yes, still** (`HOW_TO_PLAY.txt` lines 55, 60: "choose your settlement") |
+| (g) guard broken in a corner | not known, not played |
+| (h) no fighting from the saddle | **changed:** with a riding saddle no, and the game says so ("Dismount, or buy a war saddle at Harrow's Stable"); with a war saddle yes by its test, my own play of it is running |
+| (i) six worlds nearly alike | **better, not gone:** words differ (about half are shared, against 127 of 150 before), to the eye nothing differs (AUDIT_6, 7) |
+| (j) Warden too easy | not known here; I find no change to him since 34a68b2fa in the log. Keep |
+| (k) standing mage in the barrow | not known. Keep |
+| (l) windows lit at noon, hillsides in steps | windows: cured by 469e4c0de (lamps and windows from dusk), not looked at by me at noon. Steps: not known, your eye |
+| (m) villages, Elderroot | not known on this sha; the open country is not in it. Keep |
+
+**The cloak, for a player:** "A cloak now hangs and falls steadily. With a sword and shield on, its hem can still give a small jerk now and then as you walk."
+
 **2026-12-24 23:18 UTC, LEAD: the playtest `claude/pc-playtest3` c73faba80: YES.**
 Seed 7's first morning on it, by goal and compass: the board at 07:10, "It opens at half past seven", he passes one hour with N as told, **the compass leads him to a kept stall at 08:16 and he has his grain at 08:18**; then the yard. Before the cure it was 12:45.
 
