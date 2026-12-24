@@ -26,7 +26,7 @@ The war band and the muster work as before: whoever follows the player fights be
 | The host reaches their town | Toast, board, and a card, "The siege of <town>": the road's hours, the war's cost a day. "Ride to the siege" or "Leave it to the captains" |
 | The ride | An ordinary journey by the road (`ValleyRoadTravel`): hours, encounters, news |
 | At the siege lines (`[@interact] Siege lines`) | The commander's card: our host, the men behind the walls, how much of the siege is done, breaches. One order a day |
-| Storm the walls by the ladders / the breach | Two fights: the line before the works, then the climb. A ladder stands free for 90 s; the player goes up with the interact key and fights on inside with the men he has left. Won: a third of the siege, and a breach. Nobody goes up: the storm has failed |
+| Storm the walls by the ladders / the breach | Two fights: the line before the works, then the climb. Ladders stand free for 90 s; the player climbs one hand over hand (walk at it, or the interact key at its foot), stands on the wall's walk 3.6 m up, goes down the stair behind it and fights on inside with the men he has left. Through a breach he goes by the interact key. Won: a third of the siege, and a breach. Nobody goes up: the storm has failed |
 | Keep the engines at work | A twelfth of the siege; a breach after two days of it. The town may come out the next day |
 | "They mean to come out at the engines today" | Said the day before. Stand and meet them, or the engines burn: two days without them and a third of the work lost |
 | Ask them to open the gates | From half the siege on; the gates open within the hour |
@@ -70,11 +70,23 @@ evening: two storms and two days of engines take a town.
     The test's player swings by keys, with no war band. In one run the first morning's sally won (three men by his own hand) and **raised the siege**; in
     others he held out three to five days and the peace was dictated. The journey accepts either end.
 
+- `game/tests/war/test_siege_ladder.gd`: the works alone under a body: up all three ladders and by the key, level and on slopes of 6 in 100, along
+  the walk, down the stair unhurt; a breached run has neither wall nor ladder; no ladder set, no way up. Planted: a wall without a body.
+- HOST climbs in the journey as well (21/21): on the ladder, 3.6 m up when the fight goes on.
+
+## The works, their numbers (2026-12-24)
+
+`works_rampart` (the lord's own building works) was used for the stormed wall until now: its walk is 1.7 m up and its parapet looked at the town.
+The storm has models of its own in `tools/ai_props/aip_places.py`: `siege_wall` (a run of 4.9 m, walk 58 voxels up and 24 deep, merlons with
+crenels a metre wide where a ladder leans) and `siege_stair` (14 steps of 25 cm). Their bodies are plain boxes in `ValleySiegeProps`, not PropSolids'
+(which would make steps of half a metre). `ValleySiegeProps.LADDERS` and the models' `LADDERS_AT` go together. Motion lane's file touched:
+`rig_actor.gd`, `take_line` (a key takes hold of a line) and `_onto`, split from `_seek_line`.
+
 ## Photograph (PC, GPU)
 
 1. New Journey, seed 11, "Rule a Realm", the great crown. Declare war on Corobrook at the map table, sleep, wait for the news, "Fight on", wait (about
    14:00): the card "The siege of Ulengard". Ride.
-2. The camp east of the notice board, 44 to 70 m out; the works between it and the town, 24 m out (five runs of rampart; those that would stand in a
+2. The camp east of the notice board, 44 to 70 m out; the works between it and the town, 24 m out (five runs of wall, 3.6 m to a walk with merlons on the field side, a stair behind one of them; those that would stand in a
    house are left out); the card at the banner.
 3. "Storm the walls by the ladders": the line at the works' foot, the three ladders against them, the prompt at the ladder, the fight inside.
 4. After the storm: the gap and its rubble. After a sally of theirs won: the charred engines.
@@ -83,7 +95,7 @@ evening: two storms and two days of engines take a town.
 
 ## Bodies and poses that do not exist yet
 
-- **Climbing a ladder:** the player is set down inside the works; men and player need a climb.
+- **Soldiers on the ladders:** the player climbs (motion lane, `ClimbLine`); his men still appear inside.
 - Carrying a ladder forward, men on the engines (they stand by them), a man with a torch at an engine, fire on the engines (they turn char-black).
 - Defenders on the walkway of the works: they stand before and behind it, never on top.
 - The keys carried out on a cushion: words only.
