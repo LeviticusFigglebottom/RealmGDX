@@ -1011,8 +1011,8 @@ static func _gen_rings(c: int, R: SiteRng) -> Dictionary:
 		v[i] = (int(v[i]) + 1) % s
 		if int(links[i]) >= 0:
 			v[int(links[i])] = (int(v[int(links[i])]) + 1) % s
-	if SitePuzzleModels.goal("rings", P, v):
-		v[0] = 1
+	if SitePuzzleModels.goal("rings", P, v):      # come out solved: one turn more, by hand, so that its linked ring goes too
+		v = SitePuzzleModels.step("rings", P, v, "turn:0").v   # (ring 0 alone may be a place no turning leads out of)
 	return {params = P, v = v, goal = {all_zero = true}, clues = [{slot = "goal", args = {}}], text_args = {n = r}}
 
 
