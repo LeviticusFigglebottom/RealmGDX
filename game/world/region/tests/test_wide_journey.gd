@@ -7,7 +7,7 @@ extends SceneTree
 ##   WJ3  the last KEYS_M to the city and through its gate by keys, never stopped, never held out of a city that is not there yet
 ##   WJ4  he stands in the city: its name, its prices' place, its people out of doors at eleven in the morning
 ##   WJ5  saved and loaded by keys: his place, the country's plan and the houses round him are the same
-##   WJ6  by keys out of the gate and on the road home
+##   WJ6  by keys out of the gate and on the road home (whole=1: the whole way there and the whole way back by keys, some 35 minutes)
 ##   WJ7  planted: the save read as one from before the wide country opens the near one
 ## The road between is ridden STEP_M a physics frame (as test_region_ride does), held where the ground is not up; `whole=1` rides all of
 ## it by keys. The horse is given and mounted by the harness (test_valley_mounts has the stable).
@@ -299,10 +299,10 @@ func _run() -> void:
 	why = await _mount(m)
 	LJ.stand(v, Vector3(spot.x, 0, spot.y), Vector3(way_in[-3].x, 0, way_in[-3].y))      # on the way he came by: the horse is brought beside a market stall
 	await _frames(40)
-	var back := way_in.duplicate()
+	var back := road.slice(first) if whole else way_in.duplicate()
 	back.reverse()
 	var out3 := await _by_keys(back)
-	_ok(m.is_mounted(0) and (out3["stopped"] as Array).is_empty() and _at().distance_to(c) > KEYS_M * 0.6, "WJ6 by keys out of the gate and on the road home", "%s, mounted %s %s" % [str(out3), str(m.is_mounted(0)), why])
+	_ok(m.is_mounted(0) and (out3["stopped"] as Array).is_empty() and (_at().distance_to(road[first]) < 30.0 if whole else _at().distance_to(c) > KEYS_M * 0.6), "WJ6 by keys out of the gate and %s" % ("all the way home" if whole else "on the road home"), "%s, mounted %s %s, %.0f m from where he set out" % [str(out3), str(m.is_mounted(0)), why, _at().distance_to(road[first])])
 	# ---- planted
 	var path := OS.get_user_data_dir().path_join("wide_journey_old.rlmsav")
 	var s2 := ValleySession.new()
