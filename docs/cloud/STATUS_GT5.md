@@ -1,6 +1,6 @@
 # STATUS GT5 (cloud test runner: nature*, look*, perf*)
 
-Heartbeat: 2026-12-24 18:34 UTC; running: test_home_land test_home_land_climate test_region_pages; 63 jobs queued or running
+Heartbeat: 2026-12-24 18:48 UTC; running: test_home_land test_region_far test_snow_rule; 59 jobs queued or running
 
 ## HANDOFF 23 Dec
 Written 19:22 UTC at the lead's word; kept true below. GT5 is a test runner: it owns no game code. Every verdict stands in `gate/RES_<request>.md`, pushed as each suite ends; a table row there is final, "Still to come" is what is open.
