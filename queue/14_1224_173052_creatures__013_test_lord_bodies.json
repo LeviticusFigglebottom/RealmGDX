@@ -1,1 +1,0 @@
-{"req": "1224_173052_creatures", "name": "test_lord_bodies", "wt": "/home/user/w/roost2", "cmd": "exec $G --headless --path game --script res://creatures/tests/test_lord_bodies.gd", "guard": 2700, "mem": 2.6}

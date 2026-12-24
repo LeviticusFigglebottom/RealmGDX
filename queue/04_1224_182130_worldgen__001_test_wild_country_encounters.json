@@ -1,1 +1,0 @@
-{"req": "1224_182130_worldgen", "name": "test_wild_country_encounters", "wt": "/home/user/w/mbase", "cmd": "exec $G --headless --path game --script res://tests/wild/test_wild_country_encounters.gd", "guard": 2700, "mem": 3.3}

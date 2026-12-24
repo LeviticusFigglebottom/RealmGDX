@@ -1,1 +1,0 @@
-{"req": "1224_222717_weapons_gt3", "name": "test_shot_as_drawn", "wt": "/home/user/w/cpt3", "cmd": "exec $G --headless --path game --script res://scenes/valley/tests/test_shot_as_drawn.gd", "guard": 2700, "mem": 3.8}

@@ -1,1 +1,0 @@
-{"req": "1224_214914_chart-survey_gt3", "name": "test_playable_wave4_wiring", "wt": "/home/user/w/chart2", "cmd": "exec $G --headless --path game --script res://tests/wave4/test_playable_wave4_wiring.gd", "guard": 2700, "mem": 3.6}
