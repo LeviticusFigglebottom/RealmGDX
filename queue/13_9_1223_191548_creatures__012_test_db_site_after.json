@@ -1,1 +1,0 @@
-{"req": "1223_191548_creatures", "name": "test_db_site_after", "wt": "/home/user/w/roost2", "cmd": "exec $G --headless --path game --script res://world/dungeons/db/tests/test_db_site_after.gd", "guard": 1500, "mem": 3.3}
