@@ -1,0 +1,8 @@
+{
+ "format": "realm-place-bodies",
+ "schema_version": 1,
+ "doc": "One row a kind of place with a body of its own (docs/cloud/PLACE_BODIES.md, docs/cloud/dg/BODIES_B.md). script: game/world/pois/bodies/dg/<script>.gd, `static func draw(c, spec)`. half: [x, z] m from the middle; height, footing m over and under its level. ground: the word asked of worldgen (data/world/place_ground.json); faces: where local +Z, the way in, looks. water: where its ground has water, in its own axes: dry from z = edge on, the bed `bed` m under the level over `shelf` m, the water's face at `level`. hooks: what the body always offers (kind -> what the card or the people do there). states: what is drawn of its state; used: what a card did here and is seen (spec.used). lands: [culture, biome] pairs the studio and the test draw it on.",
+ "bodies": {
+  "shipwreck": {"script": "shipwreck", "half": [17.5, 13.0], "height": 13.0, "tall": [6.5, 12.9], "footing": 2.0, "ground": "shore", "faces": "land", "water": {"edge": -1.5, "bed": 1.2, "shelf": 7.0, "level": -0.35}, "hooks": {"hold": "search", "loot": "search", "view": "view", "read": "read", "dig": "a grave for the player's spade"}, "states": ["occupied", "abandoned", "ruined"], "used": ["robbed", "tended", "burnt"], "lands": [["hearthfolk", "coastal_cliffs"], ["fenfolk", "salt_marsh"], ["canopy_kin", "archipelago"]]}
+ }
+}
