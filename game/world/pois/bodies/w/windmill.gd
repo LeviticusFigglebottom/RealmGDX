@@ -19,7 +19,7 @@ static func plan(spec: Dictionary) -> Dictionary:
 	var u := func(n: int) -> float: return VoxelVolume.hash3(s, n, 13)
 	return {"base": ["trestle", "round", "mound"][int(float(u.call(1)) * 2.999)],
 		"w": 1.875 + 0.25 * floorf(float(u.call(2)) * 2.0), "l": 2.125 + 0.125 * floorf(float(u.call(3)) * 4.0),
-		"h": 4.0 + 0.375 * floorf(float(u.call(4)) * 3.0), "side": 1.0 if float(u.call(5)) < 0.5 else -1.0,
+		"h": 4.0 + 0.5 * floorf(float(u.call(4)) * 4.999), "side": 1.0 if float(u.call(5)) < 0.5 else -1.0,
 		"sails": 4, "stock": R_SAIL - 0.25 * floorf(float(u.call(8)) * 6.0), "ang": float(u.call(7)) * 1.4 + 0.1}
 
 

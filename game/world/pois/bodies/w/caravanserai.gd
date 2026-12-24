@@ -11,7 +11,7 @@ const WALL_T := 0.75
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var hx := c.rrange(9.5, 12.0)
 	var hz := c.rrange(9.5, 11.75)
-	var wall_h := c.rrange(3.75, 4.5)
+	var wall_h := c.rrange(3.5, 5.4)
 	var round_towers := c.r01() < 0.5
 	var stable_side := 1.0 if c.r01() < 0.5 else -1.0
 	var gx := 0.0                      # the way in runs straight through it
