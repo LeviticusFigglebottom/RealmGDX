@@ -1,7 +1,9 @@
 # RES 1224_171055_perf-one-sha_gt7
-- **FINAL**, GT7, 2026-12-24 19:37 UTC. claude/prod-perf-arrive 118f6fbcc. **Taken by GT7, 19:10 UTC: test_region_far, test_region_sweep.** What is not named here is not mine.
+- **in work, 1 to go**, GT7, 2026-12-24 19:38 UTC. claude/prod-perf-arrive 118f6fbcc. **Taken by GT7, 19:10 UTC: test_region_far, test_region_sweep.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **1 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+
+- `test_region_sweep`, first run, two jobs beside: 37 of 450 looks found no ground 250 m ahead on the fast diagonal (never under the focus), and the third ride left 6.85 MB more than the second. The first of the two is a matter of threads and may be load; it runs again alone.
 
 ## Red
 - `test_region_sweep` rc 1, 704 s, 0 SCRIPT ERROR, peak 3262 MB, 2 beside at start
