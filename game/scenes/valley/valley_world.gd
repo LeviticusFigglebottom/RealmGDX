@@ -41,6 +41,7 @@ const PLANTS_FAR_M := 24.0              # a body moved farther than this waits f
 const HOUSES_WAIT_S := 90.0             # ... and this long for the houses of a place (a first visit may have to grow them)
 const PLANTS_WAIT_S := 6.0              # ... but no longer than this once its ground is live
 const ARRIVAL_LIFT := 0.05
+const PLANT_ASIDE_M := 6.0               # how far from a plant that stands where he is bound he may be set down
 const SWIM_COVE_RECT := Rect2i(92, 608, 168, 120)
 const SWIM_WATER_Y_VOX := 33.5
 const SWIM_BED_Y_VOX := 6
@@ -55,6 +56,7 @@ const _PropMatsT := preload("res://world/foliage/organic_prop_materials.gd")
 const _GraphicsQualityT := preload("res://polish/graphics_quality.gd")
 const _VoxelOverworldT := preload("res://world/grammar/voxel_overworld.gd")
 const _RegionPagerT := preload("res://world/region/region_pager.gd")
+const RegionWater := preload("res://world/region/region_water.gd")
 
 const SURFACE_STREAM_BIOMES := [
 	"temperate_meadow",
@@ -409,6 +411,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		if region != null:
 			region.focus_fn = _region_focus_points
 			region.priority_fn = held_points
+			region.view_fn = _player_view
 			_terrain_root.add_child(region)
 			region.start(self, overworld, build_visuals_enabled)
 		if build_visuals_enabled and GroundCarpet.on():
@@ -424,6 +427,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 			voice.flows.append(WaterFlow.belorgard(landscape))
 			if region != null and region.water_flow != null:
 				voice.flows.append(region.water_flow)
+				voice.river = region
 			voice.focus_fn = _overworld_focus_points
 			nature_voice = NatureVoice.new()
 			nature_voice.name = "NatureVoice"
@@ -502,6 +506,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	# Bind unified water query across BOTH Valley River/Millpond AND Flooded Reliquary dungeon basins!
 	if session != null and session.swim != null:
 		session.swim.water_query = query_water_y
+		session.swim.current_query = river_current
 	if build_visuals_enabled and DisplayServer.get_name() != "headless":
 		# The view from under the river: its murk, the shafts of light, silt drifting by the eye.
 		var under := Underwater.new()
@@ -1267,6 +1272,7 @@ func arrive(body: Node3D, world_p: Vector3, from_net := false) -> Dictionary:
 		corrected = true
 		_arrival_note("%s was bound for %s, where there is no ground; set down at %s instead" % [body.name, _FallNetT.pos_str(world_p), _FallNetT.pos_str(p)])
 	if in_dungeon(p) or (ground_live_at(p.x, p.z) and (from_net or body.global_position.distance_to(p) < PLANTS_FAR_M or (plants_stand(p) and houses_stand(p)))):
+		p = beside_plants(p, mount != null)
 		_set_down(body, mount, p, from_net)
 		if corrected:
 			arrival_released.emit(body, p, true)
@@ -1326,6 +1332,15 @@ func held_points() -> Array[Vector3]:
 	return out
 
 
+## [eye, direction, half the width of the picture in radians] of the player's camera, [] without one (RegionPager.view_fn).
+func _player_view() -> Array:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam == null or cam.projection != Camera3D.PROJECTION_PERSPECTIVE:
+		return []
+	var size := get_viewport().get_visible_rect().size
+	return [cam.global_position, -cam.global_basis.z, atan(tan(deg_to_rad(cam.fov) * 0.5) * size.x / maxf(size.y, 1.0))]
+
+
 func _hold_of(body: Node3D) -> ArrivalHold:
 	if body == null or _holds.is_empty():
 		return null
@@ -1344,6 +1359,44 @@ func _mount_of(body: Node3D) -> Node3D:
 	if c is Node3D and is_instance_valid(c) and c != _hold_pin and (c as Node3D).has_method(&"place"):
 		return c as Node3D
 	return null
+
+
+## The place beside `p` where a body set down has room, when a trunk or a bush of the country stands on `p` itself (a save
+## from before it grew, a rescue, a place reckoned from a map): inside it he could not take a step. `p` where it is free,
+## and where nothing within PLANT_ASIDE_M is.
+func beside_plants(p: Vector3, mounted := false) -> Vector3:
+	if region == null or in_dungeon(p) or not is_inside_tree():
+		return p
+	var space := get_world_3d().direct_space_state
+	var q := PhysicsShapeQueryParameters3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.7 if mounted else 0.4
+	cap.height = 1.5
+	q.shape = cap
+	q.collision_mask = 1
+	q.transform.origin = p + Vector3(0.0, 1.05, 0.0)
+	var in_plant := false
+	for hit: Dictionary in space.intersect_shape(q, 8):
+		var on := hit["collider"] as Node
+		in_plant = in_plant or (on != null and on.has_meta(SoundFacts.NO_ROOM))
+	if not in_plant:
+		return p
+	var r := 0.75
+	while r <= PLANT_ASIDE_M:
+		for k in 12:
+			var o := Vector2.from_angle(TAU * float(k) / 12.0) * r
+			var at := Vector3(p.x + o.x, 0.0, p.z + o.y)
+			if not ground_live_at(at.x, at.z):
+				continue
+			at.y = ground_y_at(at.x, at.z) + ARRIVAL_LIFT
+			if absf(at.y - p.y) > 1.0 + r * 0.5 or (at.y < water_level and p.y >= water_level):
+				continue
+			q.transform.origin = at + Vector3(0.0, 1.05, 0.0)
+			if space.intersect_shape(q, 1).is_empty():
+				_arrival_note("a plant stands at %s; set down beside it at %s" % [_FallNetT.pos_str(p), _FallNetT.pos_str(at)])
+				return at
+		r += 0.75
+	return p
 
 
 func _set_down(body: Node3D, mount: Node3D, p: Vector3, from_net: bool) -> void:
@@ -1404,6 +1457,7 @@ func _release(h: ArrivalHold, to: Vector3, corrected: bool) -> void:
 	_end_hold(h.body)
 	if not is_instance_valid(who):
 		return
+	to = beside_plants(to, h.rider != null)
 	_set_down(who, h.body if h.rider != null else null, to, h.net)
 	if who.has_method(&"reset_physics_interpolation"):
 		who.reset_physics_interpolation()
@@ -1776,6 +1830,27 @@ func query_water_y(w_pos: Vector3) -> float:
 	return -INF
 
 
+## How the water runs over the open country's river bed at a point (m/s, flat): what carries a swimmer and a horse. ZERO in
+## Belorgard, under the ground and in still water.
+func river_current(p: Vector3) -> Vector3:
+	if region == null or in_dungeon(p) or _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(p.x, p.z)):
+		return Vector3.ZERO
+	var fl := region.current(p.x, p.z)
+	return Vector3(fl.x, 0.0, fl.y)
+
+
+## Whether a ridden horse will swim the river here: &"" she will, &"wide" (or no river she knows) and &"flood" she will not.
+## The land's own rule (WeatherActs.river): she swims it only where it is narrow, and never when it is in flood.
+func horse_swims(p: Vector3) -> StringName:
+	if region == null or region.water_flow == null or _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(p.x, p.z)):
+		return &"deep"
+	if RegionWater.share(p.x, p.z, region.design) <= 0.0:
+		return &"deep"
+	if WeatherActs.river_state(session) == &"flood":
+		return &"flood"
+	return &"" if region.design._query_river_info(p.x, p.z).y <= WeatherActs.river_num("horse_half_m", 6.0) else &"wide"
+
+
 # ===================================================================== Villagers & Physical PBR Caravans
 
 func _build_villagers() -> void:
@@ -2115,9 +2190,11 @@ func _start_dungeon_prefetch() -> void:
 			if want_vis:
 				# in pieces, as the site levels are: what the lens cannot see is not drawn
 				var parts: Array = []
+				var glows := ValleySiteDungeons.MeshKit.Batch.new()
 				for cz in range(0, dsz.z, ValleySiteDungeons.VIS_CHUNK):
 					for cx in range(0, dsz.x, ValleySiteDungeons.VIS_CHUNK):
-						parts.append(ValleySiteDungeons.vis_mesh(dvol, Vector2i(cx, cz), d_off))
+						parts.append(ValleySiteDungeons.vis_mesh(dvol, Vector2i(cx, cz), d_off, glows))
+				parts.append(ValleySiteDungeons.glow_piece(glows))
 				mesh_out[1] = parts,
 			true, "valley dungeon geometry")
 		out[2] = DungeonWalkability.lint(built, {keep_reach = true})

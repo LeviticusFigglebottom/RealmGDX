@@ -1404,7 +1404,10 @@ static func _prefab(sites: Object, craft: Craft, type: String, sd: int, drawn :=
 	var pf: Dictionary = _prefabs.get(key, {})
 	_mutex.unlock()
 	if pf.is_empty():
+		craft.surfaces_only = true               # merged into its town, never drawn by itself: arrays, no mesh to be read back
 		pf = DressProps.build(craft, type, sd)
+		pf["arrays"] = pf["surfaces"]
+		pf.erase("surfaces")
 		_mutex.lock()
 		_prefabs[key] = pf
 		_mutex.unlock()
@@ -1452,16 +1455,10 @@ static func build(st: Dictionary, sites: Object, node: Node3D, faces: PackedVect
 		var cf: PackedVector3Array = pf.get("col", PackedVector3Array())
 		if not cf.is_empty():
 			faces.append_array(xf * cf)
-		if not visuals or not pf.has("mesh"):
+		if not visuals or not pf.has("arrays"):
 			continue
-		if pf.has("arrays"):
-			for sa: Array in pf["arrays"]:
-				batch.add_arrays(sa[0] as Array, xf, bool(sa[1]))
-		elif is_instance_valid(sites) and sites.has_method(&"mesh_arrays"):
-			for sf: Array in sites.call(&"mesh_arrays", pf["mesh"]):      # read from the renderer once a mesh, not once a prop
-				batch.add_arrays(sf[0] as Array, xf, bool(sf[1]))
-		else:
-			batch.add_mesh(pf["mesh"], xf)
+		for sa: Array in pf["arrays"]:
+			batch.add_arrays(sa[0] as Array, xf, bool(sa[1]))
 		if String(p.get("label", "")) != "":
 			_board_names(node, xf, String(p["label"]), int(p["seed"]))
 		for l: Dictionary in pf.get("lights", []):

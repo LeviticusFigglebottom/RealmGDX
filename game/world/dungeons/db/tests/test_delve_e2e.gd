@@ -314,6 +314,30 @@ func _section(lv: LivingValley, vw: ValleyWorld) -> void:
 			read_told = true
 			print("     town: %s" % String(r.get("text", "")))
 	_ok("FALL", "the same settlement says how dangerous the place is (its talk's news, %d new)" % seeded, read_told or near_id == 0)
+	# whoever struck him down does not wait by the door: hours have gone by, all are at their places
+	var away := not is_instance_valid(best)
+	_ok("FALL", "the level he fell in is put away while he lies outside", away)
+	for _try in 5:                          # (the grace after a fall, or a card still up, may take the first press)
+		await _press(&"interact")
+		var t_in := Time.get_ticks_msec()     # held at the door while the level is built anew
+		while SiteDescent.is_waiting(lv) and Time.get_ticks_msec() - t_in < 180000:
+			await physics_frame
+		await _wait_unheld(lv, 120.0)
+		await _frames(30)
+		if lv._in_dungeon:
+			break
+		print("     not in yet: %s" % String(lv.interact_prompt()).substr(0, 90))
+		await _frames(120)
+	var best2: DungeonBestiary = vw.site_dungeons.state(lv.site_dungeon_slot_here()).get("bestiary", null) if lv._in_dungeon else null
+	var astray: Array = []
+	if best2 != null:
+		for r: Dictionary in best2.occupants:
+			# (one who keeps the first room may have seen him in this half second, and be a step on his way)
+			if bool(r.alive) and Vector3(r.cell).distance_to(Vector3(r.home)) * DungeonBestiary.S > 3.0:
+				astray.append(String(r.id))
+	_ok("FALL", "gone in again by the key, he finds every one of them at its own place", best2 != null and astray.is_empty(), str(astray))
+	lv.action_toggle_dungeon(true)
+	await _frames(10)
 	# SAVE
 	var sv: Dictionary = lv.action_quick_save(true)
 	await _frames(2)

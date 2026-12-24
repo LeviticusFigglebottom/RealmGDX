@@ -1155,7 +1155,7 @@ func sync_soundscape_from_weather(
 	if weather_sim != null and _soundscape_biome_override == "" and (req_biome == "" or req_biome == weather_sim.biome_id):
 		res = acoustics_director.sync_from_weather(weather_sim, eff_preset, eff_hearth, player_slot, emit_captions)
 	else:
-		var wstate := weather_sim.weather_state if weather_sim != null else "clear"
+		var wstate := WeatherActs.state(weather_sim)
 		var snap := weather_sim.get_snapshot() if weather_sim != null else {}
 		var hr := int(snap.get("hour", 12))
 		var wind_kt := float(snap.get("wind_speed_dkts", 80)) / 10.0

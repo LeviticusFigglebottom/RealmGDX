@@ -1814,6 +1814,9 @@ func refresh(session: ValleySession, _world: ValleyWorld, _cam_label: String, in
 		cond_parts.append(ScreenWords.w("valley.hud.chilled"))
 	elif float(nst.get("wetness", 0.0)) >= 45.0:
 		cond_parts.append(ScreenWords.w("valley.hud.soaked"))
+	var heat_word := ValleyOpenSky.hud_word(nst)      # cloud WE
+	if heat_word != "":
+		cond_parts.append(heat_word)
 	cond_parts.append_array(ValleyNeeds.hud_parts(get_parent(), active_slot))  # lane N needs: hungry, thirsty, weary, fever
 	var blessing := TownBlessing.line_now(get_parent()) if get_parent() is LivingValley else ""   # cloud CT: what a prayer gave, and until when
 	if blessing != "":

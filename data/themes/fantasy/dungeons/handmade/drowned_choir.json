@@ -559,8 +559,7 @@
  ],
  "puzzles": [
   {
-   "id": "hymn",
-   "room": "sluices",
+   "id": "hymn", "hands": {"shape": "face", "things": ["the child", "the widow", "the ferryman", "the priest", "the dead"], "prompts": {"bell": "Turn the wheel under {what}"}, "told": {"tone": "The voice of {what} goes out of the pipes. {of} of the hymn is sung."}}, "room": "sluices",
    "family": "bell_chime",
    "params": {"pitch": [0, 1, 2, 3, 4], "melody": [4, 1, 3, 0, 2]},
    "start": [0],
@@ -576,8 +575,7 @@
    ]
   },
   {
-   "id": "lamps",
-   "room": "lamps",
+   "id": "lamps", "hands": {"prompts": {"fire.out": "Touch the dark lamp", "fire.torch": "Hold your torch to the dark lamp", "fire.lit": "Put out the lamp"}}, "room": "lamps",
    "family": "brazier_ring",
    "params": {"links": [[4, 0, 1], [0, 1, 2], [1, 2, 3], [2, 3, 4], [3, 4, 0]]},
    "start": [0, 0, 0, 0, 0],

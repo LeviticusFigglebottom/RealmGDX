@@ -11,6 +11,7 @@ render_mode diffuse_lambert, specular_schlick_ggx;
 
 #include "res://shaders/include/clouds.gdshaderinc"
 #include "res://shaders/include/corner_shade.gdshaderinc"
+#include "res://shaders/include/region_look.gdshaderinc"
 
 uniform float sway_scale = 1.0;
 uniform float sway_hang_root = 0.95; // VoxelPalette sway of hanging strands (their roots carry this weight)
@@ -18,6 +19,7 @@ uniform float sky_occlusion = 1.0;   // 0 = off: COLOR.a is the baked sky openne
 uniform float sky_floor = 0.28;      // fill left in fully enclosed spots (light scattered in from the sides)
 uniform float translucency = 1.0;    // light passing through leaves toward the viewer (0 = off)
 uniform float albedo_gain = 1.0;     // overworld: the valley rig lights far harder than the hamlet set, so its voxels sit darker
+uniform bool snowy = false;          // a land with snow is laid (RegionBiomeLook.dress_plants): it lies on roofs, walls and sills as on the ground
 uniform float conditions = 1.0;      // 0 = off: ignore the simulated wetness
 uniform sampler3D wetness_grid : filter_linear, repeat_disable;
 uniform vec3 grid_origin;            // world position of the grid's (0,0,0) corner
@@ -137,6 +139,18 @@ void fragment() {
 		alb = max(mix(vec3(dot(alb, vec3(0.3, 0.59, 0.11))), alb, 1.0 + r.y * damp), vec3(0.0));
 		rough = mix(rough, 0.55, r.z * film);
 		spec = mix(spec, 0.42, r.z * film);
+	}
+	if (snowy && foliage < 0.5 && openness > 0.45) {
+		vec3 n_s = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
+		// A thatch's steps are finer than its snow: their fronts are covered with their treads.
+		float holds = n_s.y > 0.5 ? 1.0 : (abs(kind - 7.0) < 0.5 && abs(n_s.y) < 0.5 ? 0.85 : 0.0);
+		if (holds > 0.0) {
+			vec3 vx = floor(world_pos * 16.0 + 0.01) / 16.0;
+			float lies = look_snow_on(world_pos, 0.35) * holds * smoothstep(0.45, 0.65, openness);
+			lies *= step(0.12, lk_n(vx.xz * 3.0 + vx.y) * 0.8 + 0.2 * lk_h(vx.xz + vx.y));        // here and there it has slid off
+			alb = mix(alb, vec3(0.80, 0.85, 0.92) * albedo_gain * (0.94 + 0.06 * lk_h(vx.xz + vx.y)), lies);
+			rough = mix(rough, 0.9, lies);
+		}
 	}
 	if (abs(kind - SEEP) < 0.5) {
 		// Water seeping down the stone: always dark and damp; a thin slick creeps downward in uneven
