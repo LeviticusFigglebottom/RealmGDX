@@ -140,6 +140,13 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		Kit.wet_feet(c, Vector2(0.0, 2.6), Vector2(-side * 0.6, 6.4))
 	Kit.seat(c, spec, Vector2(-side * 2.9, 4.4), Vector2(0.0, 0.6), PoiBody.did(spec, "rest"))
 	_green(c, spec, p)
+	for f: Dictionary in p["falls"]:                                                       # in frost the curtain has frozen at both edges
+		var froze := _frozen(spec, f)
+		for q in int(froze * PoiCanvas.INV):
+			for s: float in [-1.0, 1.0]:
+				var i := c.vi(float(f["x"]) + s * (float(f["w"]) - float(q) * S))
+				var k := c.vk(float(f["z"]) + 0.3)
+				c.fill("blue", i, c.vy(float(f["foot"])) + int(c.h(i, 81) * 5.0 * float(q)), k, i, c.vy(float(f["top"])) - 1, k + int(c.h(i, 83) * 2.0))
 	Kit.tread(c, "waterfall_grotto")
 	PoiBody.steps(c, spec, Vector2(0.0, 5.9), Vector2(0.0, 7.4), 1.4)
 
@@ -246,6 +253,11 @@ static func _green(c: PoiCanvas, spec: Dictionary, p: Dictionary) -> void:
 
 # ------------------------------------------------------------------ the water
 
+## How much of a fall's half width is ice at its edge now: the middle runs on, wide enough for a man (0 for a thin one).
+static func _frozen(spec: Dictionary, f: Dictionary) -> float:
+	return 0.45 if PoiSky.ice(spec) and float(f["w"]) >= 1.0 else 0.0
+
+
 static func parts(spec: Dictionary) -> Array:
 	var p := plan(spec)
 	var out: Array = [{"id": "pool", "at": Vector3(0.0, WATER - 0.14, 0.0), "axis": Vector3.UP, "half": Vector3(5.0, 0.4, 4.2), "motion": "bob", "rate": 1.7, "amp": 0.015}]
@@ -283,7 +295,7 @@ static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
 						c.fill("snow" if r2 < 1.5 else "blue", i, c.gy, k, i, c.gy, k)
 		return
 	var f2: Dictionary = p["falls"][int(id.right(1))]
-	var w := c.vn(float(f2["w"]))
+	var w := c.vn(float(f2["w"]) - _frozen(spec, f2))
 	var hv := c.vn(float(f2["top"]) - float(f2["foot"]))
 	if id.begins_with("churn"):
 		for q in 46:

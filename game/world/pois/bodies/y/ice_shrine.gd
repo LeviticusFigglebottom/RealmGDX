@@ -410,7 +410,7 @@ static func _candles(c: PoiCanvas, spec: Dictionary, k: int, kept: bool) -> void
 
 ## Two pairs of hollows knees have melted, one pair older and deeper.
 static func _hollows(c: PoiCanvas, spec: Dictionary) -> void:
-	var wet := PoiBody.did(spec, "pray")
+	var wet := PoiBody.did(spec, "pray") or bool(PoiSky.sky(spec)["thaw"])                # in a thaw meltwater stands in them by itself
 	for q in 2:
 		var i := c.cx + (-3 if q == 0 else 6)
 		var k := c.vk(1.7 if q == 0 else 2.2)
