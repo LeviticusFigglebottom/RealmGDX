@@ -1,0 +1,1 @@
+{"req": "1224_025722_chart-survey-b", "name": "test_mouse_capture_modals", "wt": "/home/user/w/chart", "cmd": "exec $G --headless --path game --script res://actors/player/tests/test_mouse_capture_modals.gd", "guard": 1500, "mem": 3.4}

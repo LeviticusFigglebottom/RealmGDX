@@ -1,0 +1,1 @@
+{"req": "1224_025705_chart-survey", "name": "test_ui_safe_zone", "wt": "/home/user/w/chart", "cmd": "exec $G --headless --path game --script res://ui/tests/test_ui_safe_zone.gd", "guard": 1500, "mem": 2.9}

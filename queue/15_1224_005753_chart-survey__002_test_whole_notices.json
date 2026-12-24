@@ -1,1 +1,0 @@
-{"req": "1224_005753_chart-survey", "name": "test_whole_notices", "wt": "/home/user/w/chart", "cmd": "exec $G --headless --path game --script res://ui/tests/test_whole_notices.gd", "guard": 1500, "mem": 3.3}

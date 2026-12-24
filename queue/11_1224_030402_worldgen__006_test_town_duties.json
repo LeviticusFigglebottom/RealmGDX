@@ -1,0 +1,1 @@
+{"req": "1224_030402_worldgen", "name": "test_town_duties", "wt": "/home/user/w/shapes", "cmd": "exec $G --headless --path game --script res://world/settlement/tests/test_town_duties.gd", "guard": 1500, "mem": 3.3}

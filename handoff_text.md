@@ -2,11 +2,11 @@
 
 **Branches of mine:** only `claude/cloud-gt3-runner`: the scripts I run with and the queue as it stood (README there; works as it is, no game code, nothing to merge). `claude/cloud-gt3-peoples` is an older session's.
 
-**Session of 24 December (since 00:20 UTC; runs in a fresh box, the only runner alive at its start). Next steps, in the lead's order (INBOX 23 Dec 19:20 ET):**
-1. New requests on claude/prod-motion-shoulders, claude/prod-weapons-aim, claude/prod-ui-player-words, claude/pc-playtest3 go first, whenever they come.
-2. test_region_pages on the trunk 5db69a54 (closes 1223_194009_worldgen); the 17 open rows of 1223_155637_one-playtest3_b on 5ab9c11bf; the open rows of 1223_182700_motion-swim (78f6c796) and 1223_191548_creatures (999af14f).
-3. 1224_001704_nature with 1223_195237_nature (2f2e7c5a), then the older leftovers in the table.
-Each RES file continued today has today's rows on top and the rows of the session before under a heading of their own.
+**Session of 24 December, second one (since 17:06 UTC, after the usage limit; a fresh box). Next steps, in the lead's order (INBOX 24 Dec 12:10 ET, 23 Dec 19:20 ET):**
+1. New requests on claude/pc-playtest3, claude/prod-motion-shoulders, claude/prod-weapons-aim, claude/prod-ui-player-words go first, whenever they come.
+2. 1224_030402_worldgen (prod-worldgen-shapes 9715e9a1), then the rest of 1224_015438_worldgen on 50d05687, 022847_creatures, 023043_nature, 023229_worldgen.
+3. 1224_025705_chart-survey and 025722_chart-survey-b (they replace 005753), then the leftovers of 23 December in the table.
+Each RES file continued today has today's rows on top and the earlier sessions' part below under a heading of its own.
 
 **Which tests prove what**
 - Ground and plants: home_land, kept_ground, z_belorgard_fit, every_place_stands(_b), out_of_the_water, region_sweep; biome_flora holds the digests of Belorgard's plants (646e12a8.../11263 and f01f36db.../6244 since the slopes join; the proof that only one birch and one hazel moved is RES_1223_plants_worldgen.md).
@@ -27,4 +27,4 @@ Each RES file continued today has today's rows on top and the rows of the sessio
 - "0 SCRIPT ERROR" in a suite's own green row is no error: count only lines that begin with `SCRIPT ERROR:`.
 - Many suites name --fixed-fps 60 in their header; the CI script does not use it and neither do I, unless the request says so (weapons' lanes do). A suite that steps by itself does not care.
 
-**What I wait for:** motion (the robe's crossbow row), worldgen (a new request for prod-worldgen-shapes). Requests that fit no runner's group (ui, key-looks, chart-survey ...) are taken by whoever has room: look whether a RES file is there. `1223_193617_chart-survey` had none at 19:38 UTC.
+**What I wait for:** motion (the robe's crossbow row). Requests that fit no runner's group (ui, key-looks, chart-survey ...) are taken by whoever has room: look whether a RES file is there.
