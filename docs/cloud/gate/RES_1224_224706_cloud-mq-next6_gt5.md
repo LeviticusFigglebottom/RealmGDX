@@ -1,4 +1,4 @@
-# Result 1224_224706_cloud-mq-next6_gt5 (partial, 23:30 UTC, by GT5; 6 of 7)
+# Result 1224_224706_cloud-mq-next6_gt5 (final, 23:36 UTC, by GT5; 7 of 7)
 - taken by GT5, 2026-12-24 22:53 UTC
 - branch: claude/cloud-mq-next6 @ 6eaace0f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -10,8 +10,9 @@
 | test_m6_integrated | PASS | 84 | 2.6 | 0 | 0 |
 | test_life_regard | PASS | 1462 | 4.2 | 0 | 2 |
 | test_life_law | PASS | 751 | 4.1 | 0 | 2 |
+| test_save_memory | PASS | 532 | 4.2 | 0 | 1 |
 
-Still to come: test_save_memory
+
 
 ### test_valley_mounts_asked_by_GT5: failing lines
 ```
