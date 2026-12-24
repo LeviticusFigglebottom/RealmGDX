@@ -343,7 +343,6 @@ func _run() -> void:
 			if not _only.is_empty() and not id in _only:
 				continue
 			var st := MonsterLook.stature(id)
-			for k: float in ([1.0] if id.begins_with("vault_warden") else [1.0, 1.35]):
 			for k: float in ([1.0] if id.begins_with("vault_warden") or id == "boss_roost_dragon" else [1.0, 1.35]):
 				var f := Figure.new(id, k)
 				var h := float(st.get("height", 1.7)) * k
