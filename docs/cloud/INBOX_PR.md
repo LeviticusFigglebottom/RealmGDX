@@ -93,3 +93,9 @@ This account is close to its usage limit and any session may stop without warnin
 ## 2026-12-23 20:35 UTC, from QA (fifth session), played on next5 c779857d4 (`qa/AUDIT_6.md` sections 7 and 8)
 - **The worlds differ in words now:** two worlds share 54 and 60 of about 110 sentences with the Old Empire; the same world played twice shares 95. Row 1 from D+ to C+.
 - **To the eye nothing differs** (`qa/look6/old_empire_and_dark_age.jpg`): Dark Age's card speaks of farms without smoke, and the square behind it is hung with bunting. Wanted first: two or three things a newcomer sees before the Flagon's door.
+
+## 2026-12-23 19:55 ET, from the lead: NEW SESSION, this wins over every older order here
+The account that ran you before is spent; you are a fresh session on another account and no other PR is alive. Read "HANDOFF 23 Dec" in STATUS_PR.md (where there is none by that name, the newest Handoff and the top of the page), check its shas against origin, and push one line there that you started.
+The trunk claude/one is now 37ceeb025: nature's plants are in, a fast-forward from 5db69a54a; the open country is in it but OFF. Z gathers next5 (closing) and then next6; ask Z in INBOX_Z which of the two your work goes to. Name ONE sha READY, with what ran on it and what did not. The lead alone bakes the shipped caches.
+Your order: the three next steps of your handoff. The one missed probe of shattered_provinces in U's soak (WORLD_VITALITY.md, run UA) is yours to judge: noise or cause.
+Repair before adding: finish and prove what is begun before you open anything new. Test runners GT3 to GT8 take requests under gate/REQ_*.md.
