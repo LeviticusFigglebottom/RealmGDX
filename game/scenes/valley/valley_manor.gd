@@ -579,7 +579,7 @@ func _week(eid: int) -> Dictionary:
 	if wages > 0:
 		if purse_move(owner, -wages):
 			est["treasury_cp"] = int(est["treasury_cp"]) + wages
-			wage_from = "paid from your purse"
+			wage_from = ScreenWords.w("valley.manor.paid_from_your_purse")
 		else:
 			wage_from = ScreenWords.w("valley.manor.your_purse_was_short_paid_from")
 	var net := int(rep.get("net_income_cp", 0)) + produce_cp + (wages if wage_from == "paid from your purse" else 0)

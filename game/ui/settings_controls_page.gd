@@ -481,7 +481,7 @@ func _begin_capture(aid: String, kind: String, btn: Button, index := 0) -> void:
 	_timer.start(CAPTURE_TIMEOUT_S)
 
 
-func cancel_capture(msg: String = "Binding kept.") -> void:
+func cancel_capture(msg: String = ScreenWords.w("settings.binding_kept")) -> void:
 	if not is_capturing():
 		return
 	var btn := _capture_btn

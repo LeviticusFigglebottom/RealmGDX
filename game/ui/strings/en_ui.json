@@ -10,6 +10,23 @@
   ],
   "doc": "Canonical English (en) table-ready UI chrome string catalog for RealmGDX (G-35). Uses explicit {named} placeholders and {one, other} plural objects so M14 translators never fight hardcoded English concatenation.",
   "strings": {
+    "dungeon.site.climb_to_level": "[@interact] Climb to level {level}",
+    "dungeon.site.go_down_to_level": "[@interact] Go down to level {level}",
+    "dungeon.site.make_it_safe": "[@interact] Make it safe",
+    "dungeon.site.open_it": "[@interact] Open it",
+    "dungeon.site.search_the_wall": "[@interact] Search the wall",
+    "dungeon.site.take_it": "[@interact] Take it",
+    "dungeon.site.try_the_lock": "[@interact] Try the lock",
+    "dungeon.site.use": "[@interact] Use",
+    "dungeon.site.work_the_door": "[@interact] Work the door",
+    "dungeon.vault_fight.bones_rattle": "Bones rattle and stir on the floor",
+    "dungeon.vault_journey.home_from_the_vault": "Home from the Sunken Vault",
+    "dungeon.vault_journey.home_hours": "Home from the Sunken Vault. You were gone {hours} hours; it is {hour}:{minute}.",
+    "hud.more_below": "More below  ▾",
+    "valley.flagon_door.barred": "The Flagon's door is barred for the night.",
+    "valley.flagon_door.enter": "[@interact] Enter the Sunken Flagon",
+    "valley.manor.paid_from_your_purse": "paid from your purse",
+    "valley.site_descent.first_step": "The stair goes down in the dark. You feel for the first step.",
     "atlas.arrival_news": {
       "one": "{count} piece of news on arrival",
       "other": "{count} pieces of news on arrival"

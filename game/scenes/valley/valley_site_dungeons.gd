@@ -20,6 +20,7 @@ extends RefCounted
 ## [NEEDS PC GPU REVIEW] the mesh, materials and lights of a site level were written blind (headless, llvmpipe at
 ## most); collision, walk lint, play and banners are checked headless (test_valley_site_dungeon_mount).
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const S := 1.0 / 16.0
 const CHUNK := 32               # one collision shape a chunk: its tree is built on the main thread, a chunk a step
 const VIS_CHUNK := 128             # voxels a side of a drawn piece of a level: what the lens cannot see is not drawn
@@ -893,15 +894,15 @@ func use_prompt(slot: int, u: Dictionary) -> String:
 		var own := SitePreset.link_prompt(slots[slot].plan, String(u.id), int(slots[slot].level))
 		if own != "":
 			return own
-		return "[@interact] %s to level %d" % ["Climb" if int(t.get("level", 0)) < int(slots[slot].level) else "Go down", int(t.get("level", 0)) + 1]
+		return ScreenWords.raw("dungeon.site.climb_to_level" if int(t.get("level", 0)) < int(slots[slot].level) else "dungeon.site.go_down_to_level", {"level": int(t.get("level", 0)) + 1})
 	match String(u.id).split(":", true, 1)[0]:
-		"key": return "[@interact] Take it"
-		"lock": return "[@interact] Try the lock"
-		"secret": return "[@interact] Search the wall"
-		"oneway": return "[@interact] Work the door"
-		"reward": return "[@interact] Open it"
-		"trap": return "[@interact] Make it safe"
-	return "[@interact] Use"
+		"key": return ScreenWords.raw("dungeon.site.take_it")
+		"lock": return ScreenWords.raw("dungeon.site.try_the_lock")
+		"secret": return ScreenWords.raw("dungeon.site.search_the_wall")
+		"oneway": return ScreenWords.raw("dungeon.site.work_the_door")
+		"reward": return ScreenWords.raw("dungeon.site.open_it")
+		"trap": return ScreenWords.raw("dungeon.site.make_it_safe")
+	return ScreenWords.raw("dungeon.site.use")
 
 
 # ------------------------------------------------------------------ play

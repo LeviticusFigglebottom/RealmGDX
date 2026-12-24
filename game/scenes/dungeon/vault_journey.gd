@@ -60,12 +60,13 @@ static func come_home(host: Node, road: Dictionary) -> Dictionary:
 		res["clock"] = FlagonDoor.of(host).pass_time(int(road.get("left_minute", -1)), gone)
 		_say_the_hour(host, int((res["clock"] as Dictionary).get("minute_of_day", 0)), gone)
 	if host.has_method(&"request_valley_autosave"):
-		host.call(&"request_valley_autosave", AutosaveManager.TRIGGER_TRAVEL, "Home from the Sunken Vault", true)
+		host.call(&"request_valley_autosave", AutosaveManager.TRIGGER_TRAVEL, ScreenWords.w("dungeon.vault_journey.home_from_the_vault"), true)
 	return res
 
 
 static func _say_the_hour(host: Node, minute: int, gone: int) -> void:
-	_toast(host, "Home from the Sunken Vault. You were gone %d hours; it is %02d:%02d." % [roundi(gone / 60.0), floori(minute / 60.0), posmod(minute, 60)])
+	_toast(host, ScreenWords.w("dungeon.vault_journey.home_hours", {"hours": roundi(gone / 60.0),
+		"hour": "%02d" % floori(minute / 60.0), "minute": "%02d" % posmod(minute, 60)}))
 
 
 static func _toast(host: Node, line: String) -> void:
