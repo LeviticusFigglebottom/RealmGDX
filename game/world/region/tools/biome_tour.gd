@@ -116,6 +116,11 @@ func _water_shots(d: RegionDesign, _n: int) -> Array:
 				out.append(up)
 			if _dry:
 				print("biome_tour: PLACE %s at %s look %s hour %.1f %s" % [row["name"], at, to, p[2], row["note"]])
+	if OS.get_cmdline_user_args().has("bank=1"):       # and on a bank of each, along its water
+		for id2: String in _group:
+			var b: Dictionary = by.get("%s|water" % id2, {})
+			if not b.is_empty() and (only.is_empty() or only.has(id2)):
+				out.append({"name": "%s_bank" % id2, "at": b["at"], "look": b["look"], "hour": PLACES[id2][2] if _hour < 0.0 else _hour, "h": EYE_WALK + 1.0, "lh": 0.2, "note": b["note"]})
 	if OS.get_cmdline_user_args().has("snowroad=1"):
 		out.append_array(_snow_roads(d))
 	return [] if _dry else out
