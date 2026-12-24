@@ -138,6 +138,7 @@ func _run() -> void:
 
 	# The granary, burnt in the afternoon with nobody by.
 	await _to_hour(16)
+	preload("res://tests/life/life_journey.gd").dry_sky(lv)      # wet thatch only smokes (cloud WE)
 	ValleyDeeds.planted_mute_fire = true
 	d.burn_granary(0, ValleyDeeds.GRANARY_POS + Vector3(-5.0, 0.0, 1.0), [])
 	await _to_hour(18)
