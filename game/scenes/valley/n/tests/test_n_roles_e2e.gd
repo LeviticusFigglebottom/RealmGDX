@@ -220,7 +220,7 @@ func _well() -> void:
 	n.last_toast = ""
 	var words: String = D.prompt()
 	await D.press(&"interact")
-	_ok("RO9", "a well on a square of the country, %.0f m off: E drinks" % well.distance_to(p), n.last_toast == ValleyNeeds.L["drank_well"], "'%s' / %s" % [n.last_toast, words])
+	_ok("RO9", "a well on a square of the country, %.0f m off: E drinks" % well.distance_to(p), n.last_toast == UiPanelModel.shared_strings().tr_key(ValleyNeeds.L["drank_well"]), "'%s' / %s" % [n.last_toast, words])
 
 
 func _live_disease(sim: FullNeedsDiseaseSim, id: String) -> Dictionary:
