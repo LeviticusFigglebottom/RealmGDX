@@ -877,40 +877,48 @@ func build_prop(kind: String, seed_v: int = 1) -> Dictionary:
 
 
 ## Boundary pieces on the 0.5 m lattice (8 x 8 voxels), greedy-meshed: {arrays}. Courses and clumps are whole
-## bands of one shade, so a piece is a few dozen quads. kind: wall | wall_cap | hedge | fence_post | fence_rail_x.
+## bands of one shade, so a piece is a few dozen quads. kind: wall | wall_cap | dry_wall | dry_wall_cap | thorn_hedge | hedge | fence_post | fence_rail_x.
 func boundary_piece(kind: String, variant: int) -> Array:
 	var key := "b|%s|%d" % [kind, variant]
 	if _cache.has(key):
 		return _cache[key]
-	if kind == "hedge" and Fine.on():
+	if (kind == "hedge" or kind == "thorn_hedge") and Fine.on():
+		var dry := kind == "thorn_hedge"            # cut thorn heaped along the field, as herders do
 		var cols := {}
 		for role: String in ["bush", "fern", "bark", "flower"]:
 			var cs: Array = []
 			for id: int in pal.groups[StringName(role)]:
 				cs.append(pal._entries[id][0])
 			cols[role] = cs
+		if dry:
+			for role2: String in ["deadwood", "thatch"]:
+				cols[role2] = (pal.groups[StringName(role2)] as Array).map(func(id2: int) -> Color: return pal._entries[id2][0])
+			_cache[key] = Fine.hedge(variant * 3 + 2, {"leaf": cols["deadwood"], "new": cols["thatch"], "bark": cols["deadwood"], "berry": cols["thatch"]})
+			return _cache[key]
 		_cache[key] = Fine.hedge(variant, {"leaf": cols["bush"], "new": cols["fern"], "bark": cols["bark"], "berry": cols["flower"]})
 		return _cache[key]
 	var p := Pen.new(pal, 8, 28, 8, 300 + variant * 17)
 	p.cx = 0
 	p.cz = 0
 	match kind:
-		"wall", "wall_cap":
+		"wall", "wall_cap", "dry_wall", "dry_wall_cap":      # dry: laid of the hill's own warm stone, nothing green on it
 			var y := 0
 			var c := 0
 			while y < 14:
 				var hh := 2 + int(p.r(c + 3) * 2.0)
 				var inset := 1 if p.r(c + 11) > 0.72 else 0
 				var ids: Array = pal.groups[&"cobble"]
+				if kind.begins_with("dry"):
+					ids = (pal.groups[&"strata"] as Array) + (pal.groups[&"found"] as Array)
 				var idv: int = ids[int(p.r(c + 20) * 97.0) % ids.size()]
 				p.vol.fill_box(Vector3i(inset, p.gy + y, inset), Vector3i(7 - inset, p.gy + mini(y + hh - 1, 13), 7 - inset), idv)
 				y += hh
 				c += 1
-			if kind == "wall_cap":
-				p.box(&"stone", 2, 14, 2, 5, 16, 5)
-			elif variant % 3 == 0:
+			if kind.ends_with("_cap"):
+				p.box(&"strata" if kind == "dry_wall_cap" else &"stone", 2, 14, 2, 5, 16, 5)
+			elif variant % 3 == 0 and kind == "wall":
 				p.box(&"moss", 0, 14, 0, 7, 14, 7)
-		"hedge":
+		"hedge", "thorn_hedge":
 			var top := 13 + (variant % 3) * 2
 			var ids2: Array = pal.groups[&"bush"]
 			var ids3: Array = pal.groups[&"fern"]
@@ -2727,6 +2735,8 @@ func _bridge(sd: int) -> Dictionary:
 		var face := -50 if (k & 1) == 0 else 49
 		if p.vol.get_voxel(p.cx + mx, p.gy - 20, p.cz + face) != 0:
 			for i in 5 + int(p.r(k + 40) * 6.0):                # a ragged beard, not a plate
+				if p.vol.get_voxel(p.cx + mx + i, p.gy - 27, p.cz + face) == 0:      # past the pier's edge it hung in the arch's mouth and shut it to a swimmer
+					break
 				var h := int((1.0 - absf(float(i) - 4.0) / 7.0) * (3.0 + p.r(k + 70) * 5.0) + p.r(k * 13 + i) * 3.0)
 				p.fill(moss[(k + i) % moss.size()], mx + i, -27, face, mx + i, -27 + h, face)
 	var off := Vector3(-float(p.cx) - 0.5, -float(p.gy), -float(p.cz) - 0.5) * S

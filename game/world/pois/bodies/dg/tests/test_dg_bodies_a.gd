@@ -87,8 +87,10 @@ static func extent(m: Dictionary) -> Dictionary:
 static func covered(m: Dictionary, p: Vector3) -> bool:
 	var c: PoiCanvas = m["canvas"]
 	var land: PackedInt32Array = m["land"]
-	for dk in range(-3, 4):
-		for di in range(-3, 4):
+	for dk in range(-7, 8):                              # as much as a spade needs: ValleyEarth digs no nearer to what stands
+		for di in range(-7, 8):
+			if di * di + dk * dk > 52:
+				continue
 			var i := c.vi(p.x) + di
 			var k := c.vk(p.z) + dk
 			if c.vol.get_column_top(i, k) >= (c.gy if land.is_empty() else land[i + k * c.sx]):
@@ -267,7 +269,9 @@ func _plants() -> void:
 	_ok("DA9", not enclosed(m3, Vector3(0.0, 0.0, 15.0), true), "planted: the open grass is no room")
 	var fine := over(m3) == ""
 	m3["faces"] = PackedVector3Array()
-	(m3["faces"] as PackedVector3Array).resize(3)
+	var few := PackedVector3Array()
+	few.resize(3)
+	m3["faces"] = few
 	var many := PackedVector3Array()
 	many.resize((WALLS + 1) * 3)
 	m3["faces"] = many

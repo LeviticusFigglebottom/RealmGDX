@@ -35,6 +35,9 @@ const CRISIS_SEED := 6
 var part := "fire"        # "fire", "unrest" or "over": the two files that extend this one set it
 
 
+var burning: Dictionary = {}            # the town whose fire is kept burning while its matter is lived
+
+
 func _entry_of(sid: String) -> Dictionary:
 	for e: Dictionary in tl.towns(v):
 		if String((e["town"] as Dictionary)["sid"]) == sid:
@@ -48,13 +51,27 @@ func _to_morning(inn: Dictionary) -> bool:
 	for _i in 4:
 		var n := 0
 		while tl.no_bed(v) != "" and n < 400:   # beds are let from dusk: until then the player waits about, no keys
-			await D.frames(120)
+			ValleyOrientation.pass_minutes(v, 30)
+			await D.frames(20)
 			n += 1
 		await _wait_open(inn)
 		await _sleep(inn)
 		if TownLife.now_min(v) > t0 + 60.0 and TownLife.hour_of(v) >= 5.5 and TownLife.hour_of(v) < 12.0:
 			return true
 	return false
+
+
+## Until the door is open, by the hour as "Pass the time" does it: a house may keep its rest day, and to stand a day out frame
+## by frame took this suite three quarters of an hour. The fire burns on meanwhile (_burns_on).
+func _wait_open(b: Dictionary) -> bool:
+	for _h in 40:
+		if tl.is_open_now(v, b):
+			break
+		ValleyOrientation.pass_minutes(v, 60)
+		await D.frames(20)
+	if not burning.is_empty():
+		_burns_on(String(burning["sid"]), burning["e"], burning["need"])
+	return tl.is_open_now(v, b)
 
 
 func _walk_to(e: Dictionary) -> void:
@@ -208,6 +225,20 @@ func _fire(quiet: Dictionary, hard: Dictionary) -> void:
 	await _live(quiet, inn, hard)
 
 
+## HARNESS: a small fire may be built up again before its matter has run its days (test_town_crisis_over lives that); here it
+## burns on, so that the matter is lived to its end: lit anew where the morning finds the town without it.
+func _burns_on(sid: String, e: Dictionary, need: Array) -> void:
+	if not ("fire" in need) or need.any(func(c: String) -> bool: return c in tl.crises_at(v, sid)):
+		return
+	var ch: Object = v.session.get(&"chronicle") as Object
+	ch.call(&"debug_ignite", int((e["town"] as Dictionary)["settlement_id"]), 60, 0)
+	for _h in 6:
+		if tl.crises_at(v, sid).has("fire"):
+			break
+		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 60)
+	print("  HARNESS the fire was out by the morning; lit again: %s" % str(tl.crises_at(v, sid)))
+
+
 ## The matter of town `e`'s crisis, over its days, with a bed at `inn`; `other` is a town without that crisis.
 func _live(e: Dictionary, inn: Dictionary, other: Dictionary) -> void:
 	var sid := String((e["town"] as Dictionary)["sid"])
@@ -236,6 +267,7 @@ func _live(e: Dictionary, inn: Dictionary, other: Dictionary) -> void:
 		await _save_and_load(sid)
 		await _crisis_over(_entry_of(sid), who, on_id)
 		return
+	burning = {"sid": sid, "e": e, "need": need}
 	var ok2 := await _to_morning(inn)
 	# ---- day 2: the choice that costs coin
 	var want := ""

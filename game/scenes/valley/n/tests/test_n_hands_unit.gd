@@ -113,6 +113,26 @@ func _run() -> void:
 	h3["since"] = 3
 	_ok("WAGE", "a week is the wage and what he laid out; three days are three sevenths; a cousin spoken for asks less", ValleyHands.owed(h7) == 79 and ValleyHands.owed(h3) == 63 * 3 / 7, "%d, %d" % [ValleyHands.owed(h7), ValleyHands.owed(h3)])
 
+	var autumn: Array = ["wheat", "turnip", "moonherb"]
+	var strip := ValleyHands.new_record()
+	strip["crop"] = "moonherb"
+	var bears: Array[String] = []
+	for wish: String in ["", "grain", "grain", "", ""]:      # a promise of grain stands through two sowings
+		var c := ValleyHands.crop_for(autumn, String(strip["crop"]), String(strip.get("usual", "")), wish)
+		ValleyHands.sown(strip, c, wish)
+		bears.append(c)
+	_ok("CROP", "the strip bears what his master promised a neighbour, the quickest that will do, and then what it bore before", bears == (["moonherb", "turnip", "turnip", "moonherb", "moonherb"] as Array[String]) and not strip.has("usual"), str(bears))
+	_ok("PLANTED", "a hand who hears of no promise is caught", ValleyHands.crop_for(autumn, "moonherb", "", "") != "turnip")
+	var half := ValleyHands.new_record()
+	half["crop"] = "turnip"
+	half["usual"] = "moonherb"
+	half["shed"] = {"grain": 1}
+	var bytes := {}
+	ValleyHands.put(bytes, {"hands": half})
+	var kept := {}
+	ValleyHands.take(kept, JSON.parse_string(JSON.stringify(bytes)))
+	_ok("CROP", "and a save in between keeps both", ValleyHands.validate(bytes) == "" and String((kept["hands"] as Dictionary)["usual"]) == "moonherb", str(bytes))
+
 	var ill := life("hand_tibb", 40, true, func(h: Dictionary, d: int) -> void:
 		if d % 3 == 0:
 			ValleyHands._mood(h, -10), live)

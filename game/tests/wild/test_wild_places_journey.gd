@@ -83,9 +83,9 @@ func _run() -> void:
 	var shrine := pl.pos_of(v, shrine_id)
 	await LJ.walk_to(self, v, shrine, 1.4)
 	await _frames(40)
-	_gate("WJ2", pl.is_discovered(v, shrine_id) and pl.toast_log.has("Found: The wayside shrine") and String(pl.last_found.get("id", "")) == shrine_id
-		and String(pl.last_found.get("journal", "x")) == "" and String(pl.last_found.get("pin", "x")) == "",
-		"walking out to the shrine finds it: a toast, a journal line and a map pin", "toasts %s found %s" % [str(pl.toast_log), str(pl.last_found)])
+	_gate("WJ2", pl.is_discovered(v, shrine_id) and pl.toast_log.has("Found: The wayside shrine") and String((pl.finds.get(shrine_id, {}) as Dictionary).get("id", "")) == shrine_id
+		and String((pl.finds.get(shrine_id, {}) as Dictionary).get("journal", "x")) == "" and String((pl.finds.get(shrine_id, {}) as Dictionary).get("pin", "x")) == "",
+		"walking out to the shrine finds it: a toast, a journal line and a map pin", "toasts %s found %s" % [str(pl.toast_log), str((pl.finds.get(shrine_id, {}) as Dictionary))])
 	var t := v.interact_target()
 	_gate("WJ3", String(t.get("provider", "")) == "places" and LJ.prompt(v) == "[@interact] Kneel at the wayside shrine", "the prompt names the shrine", LJ.prompt(v))
 	v.player_actor.vitals.hp = v.player_actor.vitals.max_hp * 0.5     # the road has hurt them (setup, not a command)
@@ -175,9 +175,20 @@ func _run() -> void:
 		"a swollen den sends beasts to the roads, and a beast killed there is one fewer", "%d hooks, den %.2f -> %.2f" % [hooks.size(), nd0, float(store.nests["deepwood_wolf_den"]["n"])])
 
 	# WJ11: the den itself: E, watch it, drive the pack off; its beasts leave the roads for days.
-	await LJ.walk_to(self, v, den, 1.4)
+	#   (In a fight a place is not offered, ValleyKeyGate: he creeps up to where its prompt begins, as its words say.)
+	Input.action_press(&"crouch")
+	await LJ.walk_to(self, v, den, pl.reach_of("deepwood_wolf_den") - 1.0)
 	await _frames(10)
+	var noticed := ValleyKeyGate.fight_on(v) != &""
+	print("  at the den's edge, crouched: noticed %s" % noticed)
+	if noticed:
+		v.combat_encounters.set_wolves_lie_low(true)
+		for i in 600:
+			if ValleyKeyGate.fight_on(v) == &"":
+				break
+			await _frames(1)
 	await LJ.press(self, v, &"interact")
+	Input.action_release(&"crouch")
 	ids = LJ.card_ids(v)
 	var scout_ok := LJ.press_card(v, "scout")
 	await _frames(3)

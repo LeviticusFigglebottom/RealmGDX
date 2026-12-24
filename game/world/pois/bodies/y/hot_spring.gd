@@ -203,6 +203,9 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			held.append(Vector3(v.x, v.y, 2.0))
 	c.hook("steam", Vector3(v.x, Kit.foot(c, spec, v.x, v.y) if p["form"] in ["terraces", "spout"] else float(q0["h"]), v.y))
 	c.hook("steam:2", Vector3(a0.x - r0.x * 0.3, float(q0["h"]), a0.y + 0.3))
+	if PoiSky.ice(spec):                                                                  # in frost it stands thick over the whole pool
+		for e: Vector2 in [Vector2(0.45, -0.35), Vector2(-0.2, -0.5), Vector2(0.3, 0.4)]:
+			c.hook("steam:%d" % (10 + int(e.x * 10.0)), Vector3(a0.x + r0.x * e.x, float(q0["h"]), a0.y + r0.y * e.y))
 	for n in range(1, (p["pools"] as Array).size()):
 		var q2: Dictionary = p["pools"][n]
 		if n < 4:

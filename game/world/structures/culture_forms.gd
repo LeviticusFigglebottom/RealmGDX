@@ -24,7 +24,7 @@ const LOT_SIZES := {
 	&"boat_longhouse": Vector3i(176, 98, 96), &"naust": Vector3i(84, 78, 116), &"stave_hall": Vector3i(132, 176, 144),
 	&"court_house": Vector3i(136, 80, 132), &"dome_house": Vector3i(104, 92, 104), &"wind_house": Vector3i(108, 142, 108), &"dome_temple": Vector3i(152, 176, 148),
 	&"stilt_house": Vector3i(124, 128, 128), &"stilt_long": Vector3i(148, 112, 124), &"eel_house": Vector3i(128, 184, 136),
-	&"tree_house": Vector3i(136, 176, 140), &"saddle_house": Vector3i(116, 146, 160), &"spirit_house": Vector3i(116, 168, 128),
+	&"tree_house": Vector3i(136, 176, 166), &"saddle_house": Vector3i(116, 146, 160), &"spirit_house": Vector3i(116, 168, 156),
 	&"hold_house": Vector3i(124, 76, 116), &"vent_house": Vector3i(128, 118, 120), &"hold_hall": Vector3i(160, 118, 140),
 	&"villa": Vector3i(188, 78, 148), &"insula": Vector3i(124, 140, 116), &"podium_temple": Vector3i(136, 118, 160),
 	&"roundhouse": Vector3i(136, 100, 136), &"blackhouse": Vector3i(152, 70, 84), &"broch": Vector3i(140, 170, 144),
@@ -324,13 +324,14 @@ func rug(x: int, y: int, z: int, a: int, b: int) -> void:
 
 
 func steps(x: int, z0: int, y: int, half_w: int, g: StringName) -> void:
-	# down from height y at z0 towards +Z, two voxels a step, four deep
+	# down from height y at z0 towards +Z, two voxels a step, four deep; three where the lot is too short to come down so
 	var yy := y - 2
 	var z := z0
-	while yy >= 0 and z + 3 < d:
-		box(x - half_w, maxi(yy - 3, 0), z, x + half_w, yy, z + 3, g)
+	var run := 4 if yy - 2 * ((d - z0) / 4) <= 2 else 3
+	while yy >= 0 and z + run - 1 < d:
+		box(x - half_w, maxi(yy - 3, 0), z, x + half_w, yy, z + run - 1, g)
 		yy -= 2
-		z += 4
+		z += run
 
 
 # ------------------------------------------------------------------ steppe riders
@@ -958,7 +959,7 @@ func _dormer(x: int, z: int, y: int, half: int) -> void:
 			for yy in range(top - 3, top + 1):
 				if iz < d:
 					shade(ix, yy, iz, &"reedthatch", yy / 4)
-			for y2 in range(y - 16, top - 3):
+			for y2 in range(y - 24, top - 3):                       # all of the eave before the door: its reeds hung at chest height
 				if iz > z:
 					gone(ix, y2, iz)
 
@@ -1055,7 +1056,7 @@ func _tree_house() -> void:
 	round_roof(tx, tz, 42.0, 4, &"straw", func(q: float) -> float: return float(y) + 72.0 - pow(q / 42.0, 0.85) * 39.0, 5)
 	vol.fill_taper(Vector3(tx, Y0 + y + 1, tz), Vector3(tx, Y0 + y + 70, tz), 9.5, 8.5, PackedInt32Array(pal.groups[&"trunk"]), sd)
 	doorway(tx, y + 1, tz + 28, tz + 33, 16, 30, &"rpaint")
-	# rail of rope, a stair along the front
+	# rail of rope, a landing before the door and a flight of steps down from it
 	for k3 in 40:
 		var a3 := float(k3) * TAU / 40.0
 		var p := Vector2(tx + cos(a3) * 46.5, tz + sin(a3) * 46.5)
@@ -1064,15 +1065,12 @@ func _tree_house() -> void:
 		post(int(p.x), y + 1, int(p.y), y + 12, 0, &"goak")
 		var a4 := float(k3 + 1) * TAU / 40.0
 		rod(Vector3(p.x, y + 12, p.y), Vector3(tx + cos(a4) * 46.5, y + 12, tz + sin(a4) * 46.5), 0.4, &"ligger")
-	box(tx - 9, y - 1, tz + 44, tx + 9, y, tz + 58, &"plank")
-	var sx := tx - 10
-	var yy2 := y - 2
-	while yy2 >= 0 and sx - 3 >= 0:                                       # down along the front to the left, then the last to the ground
-		box(sx - 2, maxi(yy2 - 2, 0), tz + 46, sx, yy2, tz + 58, &"plank")
-		yy2 -= 2
-		sx -= 3
-	for x: int in [tx - 9, tx + 9]:
-		post(x, 0, tz + 57, y + 12, 1, &"trunk")
+	box(tx - 9, y - 1, tz + 44, tx + 9, y, tz + 50, &"plank")
+	steps(tx, tz + 51, y + 1, 9, &"plank")
+	for x: int in [tx - 11, tx + 11]:
+		post(x, 0, tz + 49, y + 12, 1, &"trunk")
+		rod(Vector3(x, y + 12, tz + 49), Vector3(x, 14, tz + 106), 0.5, &"ligger")      # a rope down the steps
+		post(x, 0, tz + 106, 14, 1, &"trunk")
 	for lx: int in [tx - 26, tx + 26]:                                         # hanging lanterns
 		rod(Vector3(lx, y + 14, tz + 34), Vector3(lx, y + 24, tz + 34), 0.4, &"ligger")
 		box(lx - 1, y + 10, tz + 33, lx + 1, y + 13, tz + 35, &"lamp")
@@ -1102,7 +1100,7 @@ func _saddle_house() -> void:
 	for x: int in [cx - 26, cx, cx + 26]:
 		for z: int in [22, 50, 78, 106]:
 			post(x, -6, z, y - 1, 2, &"trunk")
-	box(cx - 34, y - 2, 14, cx + 34, y, zf, &"plank")
+	box(cx - 34, y - 2, 14, cx + 34, y, zf - 7, &"plank")                          # the roof's horns reach out over the head of the steps
 	for iz in range(20, 101):
 		for ix in range(cx - 28, cx + 29):
 			if mini(mini(ix - cx + 28, cx + 28 - ix), mini(iz - 20, 100 - iz)) < 3:
@@ -1119,7 +1117,7 @@ func _saddle_house() -> void:
 				shade(ix2, yy2, z2, &"rug", [0, 2, 1][posmod(absi(ix2 - cx) + yy2, 9) / 3])
 	clear(cx - 25, y + 1, 23, cx + 25, y + 34, 97)
 	doorway(cx, y + 1, 96, 101, 16, 30, &"rpaint")
-	steps(cx, zf + 1, y + 1, 8, &"trunk")
+	steps(cx, zf - 6, y + 1, 8, &"trunk")
 	furnish(cx, y + 1, 58, 22, &"rug")
 
 
@@ -1143,15 +1141,15 @@ func _spirit_house() -> void:
 	clear(cx - 22, y + 1, 30, cx + 22, y + 29, 74)
 	doorway(cx, y + 1, 72, 79, 16, 30, &"ochre")
 	box(cx - 9, y - 1, 96, cx + 9, y, 100, &"plank")
-	steps(cx, 99, y + 1, 9, &"trunk")
+	steps(cx, 101, y + 1, 9, &"trunk")
 	box(cx - 7, y + 1, 32, cx + 7, y + 10, 38, &"ochre")
 	put(cx, y + 11, 35, &"lamp")
 	for px: int in [cx - 40, cx + 40]:
-		post(px, 0, 98, y + 32, 1, &"trunk")
+		post(px, 0, 98, y + 46, 1, &"trunk")
 	for k in 9:
-		var p := Vector3(cx - 40 + k * 10, y + 28 + absi(k - 4), 98)
+		var p := Vector3(cx - 40 + k * 10, y + 42 + absi(k - 4), 98)      # the ribbons end over the heads of those who climb
 		if k < 8:
-			rod(p, Vector3(cx - 30 + k * 10, y + 28 + absi(k - 3), 98), 0.5, &"ligger")
+			rod(p, Vector3(cx - 30 + k * 10, y + 42 + absi(k - 3), 98), 0.5, &"ligger")
 		rod(p, p - Vector3(0, 9, 0), 0.5, [&"rpaint", &"ochre", &"tunic"][k % 3])
 
 

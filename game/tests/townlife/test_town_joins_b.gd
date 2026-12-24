@@ -329,11 +329,11 @@ func _run() -> void:
 		if all_done:
 			break
 		if day > 0:
-			var d0 := TownLife.today(v)
+			var to_bed := TownLife.now_min(v)      # hours, not a new day's number: he may go to bed after midnight
 			var slept := false
 			for _bed in 4:   # a bed taken by day wakes the player in the evening: to bed again until it is morning
 				slept = await _sleep_at(inn)
-				if not slept or (TownLife.today(v) > d0 and TownLife.hour_of(v) >= 5.5 and TownLife.hour_of(v) < 10.0):
+				if not slept or (TownLife.now_min(v) - to_bed >= 60.0 and TownLife.hour_of(v) >= 5.5 and TownLife.hour_of(v) < 10.0):
 					break
 			_gate("JB-night%d" % day, slept and TownLife.hour_of(v) >= 5.5 and TownLife.hour_of(v) < 10.0,
 				"a night at the inn: the player wakes at %.1f h" % TownLife.hour_of(v))

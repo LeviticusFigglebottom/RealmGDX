@@ -93,7 +93,7 @@ static func tile(f: RegionPageField, t: int, flow: WaterFlow = null) -> Array:
 	for j in side:
 		for i in side:
 			up[j * side + i] = brim(f, ti * L + i - G, tj * L + j - G, d) if tops[j * side + i] < -999.0 else DRY
-	return WaterSurface.mesh(f, tops, ti * L, tj * L, L, L, flow, Callable(), Callable(), Callable(), Callable(), Callable(), share.bind(d), up)
+	return WaterSurface.mesh(f, tops, ti * L, tj * L, L, L, flow, Callable(), Callable(), Callable(), Callable(), Callable(), Callable(), share.bind(d), up)
 
 
 ## The region's water in Belorgard's own upper channel (RegionDesign.bel_reach: from its border down to where its

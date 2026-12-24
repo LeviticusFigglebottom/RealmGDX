@@ -5,7 +5,7 @@ extends RefCounted
 ## water, for winter. Which it stands on is a pure function of the plan and the calendar: before light on a season's first day it
 ## strikes its tents. Where it stood lies a trodden ring with cold hearths, and the tracks there say where it went.
 ## `plan` is asked once a design (WildCountry's rows), `as_of` once a day (ValleyPlaces.ensure_plan). Worldgen's own grounds
-## (`grounds` in a planned row: [{pos, y, yaw, way, season}]) are taken before any found here.
+## (`grounds` in its row, PLACES_GROUND.md: [{pos, y, yaw, way, season: summer | between | winter}]) are taken before any found here.
 
 const KIND := "nomad_camp"
 const OLD := "site:camp_ground"           # a ground it is not on now (nature_acts.json)
@@ -23,7 +23,7 @@ static func plan(world_seed: int, t: WildCountry.CountryTerrain, wc: WildCountry
 	for r: Dictionary in list:
 		if String(r["poi"]) != KIND or r.has("rounds"):
 			continue
-		var given: Array = (r.get("ground", {}) as Dictionary).get("grounds", []) if r.get("ground") is Dictionary else []
+		var given: Array = r.get("grounds", [])
 		r["rounds"] = _given(given) if not given.is_empty() else _find(world_seed, t, wc, list, r)
 
 
@@ -32,8 +32,14 @@ static func _given(rows: Array) -> Array:
 	for g: Dictionary in rows:
 		var p: Variant = g["pos"]
 		var at := Vector3((p as Vector2).x, float(g.get("y", 0.0)), (p as Vector2).y) if p is Vector2 else p as Vector3
-		var se: Variant = g.get("season", "")
-		out.append({"pos": at, "ground": g, "seasons": se if se is Array else [String(se)]})
+		var se := String(g.get("season", ""))
+		out.append({"pos": at, "ground": g, "seasons": ["spring", "autumn"] if se == "between" else [se]})
+	# With no ground between the two, they come up to the summer's in spring and go down to the winter's in autumn.
+	for need: Array in [["spring", "summer"], ["autumn", "winter"]]:
+		if not out.any(func(o: Dictionary) -> bool: return String(need[0]) in (o["seasons"] as Array)):
+			for o: Dictionary in out:
+				if String(need[1]) in (o["seasons"] as Array):
+					(o["seasons"] as Array).append(String(need[0]))
 	return out
 
 

@@ -4,22 +4,29 @@ extends RefCounted
 ## cauldron over the fire inside. What hangs and what is in the cauldron follow content.gore. Differs by lean, roof, yard.
 
 const B := preload("res://world/pois/bodies/ct/ct_bodies.gd")
+const Y := preload("res://world/pois/bodies/ct/ct_yard.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
+	B.shifted(c, c.rint(-16, 16), c.rint(-14, 6), func() -> void: _house(c, spec))
+	_ring_bed(c, spec)
+	Y.about(c, spec, c.rint(3, 6), ["woodpile", "rack", "stump", "thorn", "boulder", "butt", "crowpole", "stones", "cairn", "shed", "privy", "pit", "hives"])
+
+
+static func _house(c: PoiCanvas, spec: Dictionary) -> void:
 	var lean := (-1.0 if c.r01() < 0.5 else 1.0) * c.rrange(0.16, 0.26)
-	var x0 := -20
-	var x1 := 20
-	var z0 := -34
+	var x1 := c.rint(15, 23)
+	var x0 := -x1
+	var z0 := -c.rint(32, 42)
 	var z1 := 0
-	var hv := 22
+	var hv := c.rint(20, 26)
 	# roots under it, out into the yard
 	for a in 11:
 		var ang := a * TAU / 11.0 + c.rrange(-0.2, 0.2)
 		if sin(ang) > 0.75:              # not across the door
 			continue
-		var from := Vector3(cos(ang) * 17.0, 4, -17 + sin(ang) * 14.0)
-		B.limb(c, "bark", from, Vector3(cos(ang) * c.rrange(30, 40), -2, -17 + sin(ang) * c.rrange(27, 36)), 3.0, 1.0)
+		var from := Vector3(cos(ang) * 17.0, 4, z0 / 2 + sin(ang) * 14.0)
+		B.limb(c, "bark", from, Vector3(cos(ang) * c.rrange(30, 40), -2, z0 / 2 + sin(ang) * c.rrange(27, 36)), 3.0, 1.0)
 	stones_floor(c, x0, z0, x1, z1)
 	for y in hv:
 		var o := int(roundf(float(y) * lean))
@@ -38,19 +45,27 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		B.box(c, "timber", o3 + 6, y3, z1, o3 + 6, y3, z1 + 1)
 	B.box(c, "door", -5, 1, z1 - 12, -5, 16, z1 - 3)
 	var ow := int(roundf(10.0 * lean))
-	for wx: int in [-14, 13]:            # two eyes for windows
+	for wx: int in [-x1 + 5, x1 - 7]:            # two eyes for windows
 		B.cut(c, ow + wx - 1, 9, z1 - 1, ow + wx + 2, 13, z1)
 		B.pane(c, ow + wx - 1, 9, z1 - 1, ow + wx + 2, 13, z1 - 1)
 		B.box(c, "timber", ow + wx - 2, 8, z1, ow + wx + 3, 8, z1 + 1)
+	if c.r01() < 0.55:                   # a turret grown out of its side
+		_turret(c, (x1 + 5) * (1 if lean < 0.0 else -1), z0 + c.rint(6, 20), c.rint(30, 44), lean)
 	_roof(c, x0, z0, x1, z1, hv, lean)
 	_inside(c, x0, z0, spec)
-	_yard(c, spec)
+	_charms(c)
 	B.way_in(c, [Vector3i(0, 0, 10), Vector3i(0, 1, -1), Vector3i(1, 1, -13)])
 	B.at(c, "enter", c.cx, c.gy + 1, c.cz - 1)
 	B.at(c, "stand:talk", c.cx, c.gy, c.cz + 9)
 	B.at(c, "person:night", c.cx + 1, c.gy + 1, c.cz - 15)
-	B.at(c, "person:day", c.cx - 15, c.gy, c.cz + 38)
 	c.add_struct(c.cx + x0 - 6, c.cz + z0 - 4, c.cx + x1 + 6, c.cz + z1 + 4, c.gy, c.gy + hv + 40, 0.8)
+
+
+static func _turret(c: PoiCanvas, x: int, z: int, hv: int, lean: float) -> void:
+	for y in range(0, hv, 2):
+		c.ring("wall" if y > 6 else "stone", c.cx + x - int(y * lean * 0.7), c.cz + z, 7.0 + (1.5 if y > hv - 12 else 0.0), 5.0, c.gy + y, c.gy + y + 1)
+	c.cone("roof", c.cx + x - int(hv * lean * 0.7), c.cz + z, c.gy + hv, c.rint(16, 24), 11.0, 0.8)
+	B.box(c, "lamp", x - int(hv * lean * 0.7) - 1, hv - 8, z + 8, x - int(hv * lean * 0.7) + 1, hv - 5, z + 8)
 
 
 static func stones_floor(c: PoiCanvas, x0: int, z0: int, x1: int, z1: int) -> void:
@@ -105,12 +120,15 @@ static func _inside(c: PoiCanvas, x0: int, z0: int, spec: Dictionary) -> void:
 		B.box(c, "timber", hx, 19, z0 + 14, hx, 21, z0 + 14)
 		B.box(c, "leaf" if q % 2 else "accent", hx - 1, 16, z0 + 13, hx + 1, 18, z0 + 15)
 	B.box(c, "timber", x0 + 2, 21, z0 + 14, 18, 21, z0 + 14)
-	B.at(c, "act:gift", c.cx + 6, c.gy + 1, c.cz + z0 + 21)
+	B.at(c, "act:gift", c.cx + 9, c.gy, c.cz + 9)
+	if B.done(spec, "gift"):               # on the doorstep
+		B.box(c, "straw", 9, 0, 3, 12, 1, 5)
+		B.box(c, "canvas", 10, 2, 4, 11, 2, 4)
 	if B.done(spec, "gift"):
 		B.box(c, "straw", 10, 7, z0 + 25, 12, 8, z0 + 26)
 
 
-static func _yard(c: PoiCanvas, spec: Dictionary) -> void:
+static func _charms(c: PoiCanvas) -> void:
 	# charms on poles either side of the way in; the strings move
 	for s: int in [-1, 1]:
 		var px := s * c.rint(17, 21)
@@ -124,22 +142,26 @@ static func _yard(c: PoiCanvas, spec: Dictionary) -> void:
 		m.fill(role, m.cx - 2, t - 4, m.cz, m.cx + 2, t - 4, m.cz)
 		m.fill(role, m.cx - 1, t - 7, m.cz, m.cx + 1, t - 6, m.cz)
 		m.fill("feather", m.cx, t - 11, m.cz, m.cx, t - 10, m.cz)
-	# her garden: nightshade in rings, a stump to work at
-	c.ring("rubble", c.cx - 34, c.cz + 30, 12.0, 10.5, c.gy, c.gy + 1)
-	c.disc("soil", c.cx - 34, c.cz + 30, 10.0, c.gy, c.gy, 1)
-	B.at(c, "act:pick", c.cx - 20, c.gy, c.cz + 37)
+
+
+## Her garden: nightshade in rings.
+static func _ring_bed(c: PoiCanvas, spec: Dictionary) -> void:
+	var at := Y.spot_for(c, spec, 14, 14, -20)
+	if at.x > 900:
+		at = Vector2i(-46, 46)
+	var x := at.x
+	var z := at.y
+	c.ring("rubble", c.cx + x, c.cz + z, 12.0, 10.5, c.gy, c.gy + 1)
+	c.disc("soil", c.cx + x, c.cz + z, 10.0, c.gy, c.gy, 1)
 	for q in 12:
-		var a := q * 2.4
 		if B.done(spec, "pick") and q % 2 == 0:
 			continue
-		B.lump(c, "leaf" if q % 3 else "accent", Vector3(-34 + cos(a) * (2.0 + q * 0.6), 2, 30 + sin(a) * (2.0 + q * 0.6)), Vector3(1.5, c.rrange(1.5, 4.0), 1.5), 0.2)
-	B.lump(c, "bark", Vector3(34, 2, 22), Vector3(5, 4, 5), 0.12)
-	B.box(c, PoiCanvas.METAL, 33, 6, 22, 36, 6, 22)
-	for q2 in 7:
-		var bx := 26 + c.rint(0, 14)
-		var bz := 32 + c.rint(0, 10)
-		c.disc("canvas" if q2 % 2 else "door", c.cx + bx, c.cz + bz, c.rrange(1.5, 2.6), c.gy + 2, c.gy + 3, 1)
-		B.box(c, "bone", bx, 0, bz, bx, 1, bz)
+		var a := q * 2.4
+		B.lump(c, "leaf" if q % 3 else "accent", Vector3(x + cos(a) * (2.0 + q * 0.6), 2, z + sin(a) * (2.0 + q * 0.6)), Vector3(1.5, c.rrange(1.5, 4.0), 1.5), 0.2)
+	var to := Y.beside(spec, at, 12, 12)
+	B.at(c, "act:pick", c.cx + to.x, c.gy, c.cz + to.y)
+	var by := Y.beside(spec, at, 12, 12, 5, 9)
+	B.at(c, "person:day", c.cx + by.x, c.gy, c.cz + by.y)
 
 
 static func parts(spec: Dictionary) -> Array:

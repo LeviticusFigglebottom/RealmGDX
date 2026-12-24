@@ -72,6 +72,7 @@ var last_outcome: Dictionary = {}
 var toast_log: Array[String] = []
 var plan_count := 0              # times the valley was planned (tests: once per world and day)
 var last_found: Dictionary = {}  # the last discovery: {id, journal, pin} (the surfaces' answers, "" = queued)
+var finds := {}                     # each of them by its id (two may come at one glance)
 
 var _lv: Node = null
 var _plan_key := ""
@@ -395,10 +396,11 @@ func _stand_bodies(lv: Node, w: ValleyWorld) -> void:
 		bodies.sky_of = func(id: String) -> Dictionary: return sky_of_place(lv, plan_row(id))
 	var ses := _session(lv)
 	var home := ses.settlement_culture(ses.active_settlement_id) if ses != null else ""
+	var home_land := LandOf.home(ses) if ses != null else LandOf.MEADOW
 	var vt := WildPlaces.ValleyTerrain.new(w.landscape)
 	bodies.set_rows((plan_list + nest_bodies(wn, nest_list)).filter(func(p: Dictionary) -> bool: return not bool(p.get("anchor", false)) and not _at_mouth(d, p["pos"])),
 		func(x: float, z: float) -> String: return PoiSetpiecePlan._culture(d as RegionDesign, Vector2(x, z), String(d.call(&"biome_at", x, z)), _seed(lv), hash(Vector2i(int(x), int(z)))) if d != null and not BASIN.has_point(Vector2(x, z)) else (home if home != "" else "hearthfolk"),
-		func(x: float, z: float) -> String: return String(d.call(&"biome_at", x, z)) if d != null and not BASIN.has_point(Vector2(x, z)) else _valley_biome(vt.district(x, z)))
+		func(x: float, z: float) -> String: return String(d.call(&"biome_at", x, z)) if d != null and not BASIN.has_point(Vector2(x, z)) else _valley_biome(vt.district(x, z), home_land))
 
 
 ## The dens and nests whose record names a kind of place (`poi`) that has a body, as rows of the plan.
@@ -422,8 +424,10 @@ static func _at_mouth(d: Object, at: Vector3) -> bool:
 	return false
 
 
-func _valley_biome(district: String) -> String:
-	return String((wp.valley.get("districts", {}) as Dictionary).get(district, "temperate_meadow"))
+## The land a place of the home basin is dressed for: its district's own where home is the meadow the districts are written for, else
+## home's (a journey that begins in the desert has no meadow shrine).
+func _valley_biome(district: String, home: String) -> String:
+	return String((wp.valley.get("districts", {}) as Dictionary).get(district, home)) if home == LandOf.MEADOW else home
 
 
 ## The ground bodies are laid on: the valley's own inside Belorgard's page, the country's design beyond it.
@@ -753,6 +757,8 @@ func place_beside(lv: Node, pos: Vector3) -> String:
 
 const ACT := "#act:"
 const AT_THING_M := 1.0
+const OWN_WALLS_M := 30.0          # the far wall of the largest body lies this far from its spot
+const LandOf := preload("res://world/region/land_of.gd")
 
 
 ## Is `choice` on the card of place `id` as things stand?
@@ -871,6 +877,11 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 
 # ------------------------------------------------------------------ found
 
+func _stands_at(me: Vector3, p: Dictionary) -> bool:
+	var at: Vector3 = p["pos"]
+	return absf(at.y - me.y) < 5.0 and Vector2(at.x - me.x, at.z - me.z).length() <= minf(reach_of(String(p["id"])), 10.0)
+
+
 func _discover(lv: Node) -> void:
 	var actor := lv.get(&"player_actor") as Node3D
 	var st := store(lv)
@@ -881,7 +892,9 @@ func _discover(lv: Node) -> void:
 	var we := WeWeatherLife.on(lv)
 	var air := we.eyes() if we != null else 1.0          # cloud WE: fog, rain and the dark shorten the player's sight too
 	for p: Dictionary in plan_list:
-		if not found.has(String(p["id"])) and bool(sees(lv, p["pos"], (sight_m_of(String(p["id"])) + keen) * air, maxf(maxf(ScenicStand.tall_m(String(p["poi"])), PoiBody.tall_m(String(p["poi"])) * 0.8 if PoiBody.has_body(String(p["poi"])) else 0.0), ValleyMemory.tall_m(p)))["seen"]):
+		if not found.has(String(p["id"])) and _stands_at(actor.global_position, p):      # where the key already offers it, it is found, whichever way he came
+			discover(lv, String(p["id"]))
+		elif not found.has(String(p["id"])) and bool(sees(lv, p["pos"], (sight_m_of(String(p["id"])) + keen) * air, maxf(maxf(ScenicStand.tall_m(String(p["poi"])), PoiBody.tall_m(String(p["poi"])) * 0.8 if PoiBody.has_body(String(p["poi"])) else 0.0), ValleyMemory.tall_m(p)))["seen"]):
 			discover(lv, String(p["id"]))
 	for n: Dictionary in nest_list:                     # a nest or a ground is found the same way (QA: the den's wolves
 		if not found.has(String(n["id"])) and bool(sees(lv, n["pos"], maxf(sight_m_of(String(n["id"])) * air, reach_of(String(n["id"])) + 2.0))["seen"]):   # bit first)
@@ -962,7 +975,8 @@ func _wall_ray(from: Vector3, to: Vector3, actor: Node3D) -> bool:
 			return false
 		var hp: Vector3 = hit["position"]
 		if Vector2(hp.x - to.x, hp.z - to.z).length() <= 2.5 or (is_instance_valid(scenic) and scenic.is_ancestor_of(hit["collider"] as Node)) \
-				or (is_instance_valid(memory.stand) and memory.stand.is_ancestor_of(hit["collider"] as Node)):
+				or (is_instance_valid(memory.stand) and memory.stand.is_ancestor_of(hit["collider"] as Node)) \
+				or (is_instance_valid(bodies) and Vector2(hp.x - to.x, hp.z - to.z).length() <= OWN_WALLS_M and bodies.is_ancestor_of(hit["collider"] as Node)):      # its own walls: who comes from behind sees the place, not what hides it
 			return false
 		if not _is_thin(hit, float(rules.get("thin_m", 0.0))):
 			return true
@@ -1016,6 +1030,7 @@ func discover(lv: Node, id: String, quiet := false) -> bool:
 		_toast(lv, WildPlaces.fill(warn, _nwords(id)["vars"]) if warn != "" else WildPlaces.fill(String(w.get("discovered_toast", "{Title}")), vars))
 	var s := _session(lv)
 	last_found = {"id": id, "journal": "no surfaces", "pin": "no surfaces"}
+	finds[id] = last_found
 	if s != null and s.surfaces != null:
 		last_found["journal"] = s.surfaces.submit(slot, &"add_journal", {"kind": &"discovery",
 			"title": WildPlaces.cap(WildPlaces.fill(String(w.get("discovered_journal_title", "{title}")), vars)),
@@ -1335,6 +1350,8 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 		choices.append({"id": String(c["id"]), "text": String(c["text"]), "hint": hint if barred == "" else barred, "enabled": barred == ""})
 	if String(e.get("template", "")) == "shrine":          # cloud SK magic: a vigil teaches one school
 		choices = choices.slice(0, choices.size() - 1) + ValleyMagicLife.shrine_choices(lv) + choices.slice(choices.size() - 1)
+	var trade := PlaceTrade.choices(lv, _slot(lv), p)      # cloud W: a load of what is made here, for the market
+	choices = choices.slice(0, choices.size() - 1) + trade + choices.slice(choices.size() - 1)
 	return {"title": WildPlaces.cap(String(e.get("title", poi))), "subtitle": "" if String(e.get("title", poi)).to_lower().trim_prefix("the ") == String(wp.registry_row(poi).get("name", "")).to_lower() else String(wp.registry_row(poi).get("name", "")),
 		"body": String(e.get("line", "")), "facts": facts, "notice": notice, "choices": choices, "show_hints": true}
 
@@ -1437,6 +1454,8 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 	var barred := PoiSky.shut(poi, choice_id, sky_of_place(lv, p))      # what the weather forbids is refused with its reason
 	if barred != "":
 		return {"ok": false, "text": barred, "weather": true}
+	if choice_id == PlaceTrade.LOAD:
+		return PlaceTrade.buy(lv, _slot(lv), p, ctx["st"], int(ctx["day"]), wp.in_hours("day", float(ctx["hour"])))
 	var r := wp.resolve(poi, choice_id, ctx)
 	if not bool(r.get("ok", false)) or bool(r.get("leave", false)):
 		return r
@@ -1455,6 +1474,8 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 	_pay(lv, int(r.get("pay_cp", 0)) - int(r.get("cost_cp", 0)))
 	if int(r.get("minutes", 0)) > 0 and int(s.surfaces.slots.count()) <= 1:       # cloud CT: an hour's work takes its hour (TownLife._pass_time's rule)
 		ValleyOrientation.pass_minutes(lv, int(r["minutes"]))
+	if choice_id == "help":                       # cloud W: what he made reaches the nearest town
+		r["text"] = (String(r["text"]) + " " + PlaceTrade.helped(lv, slot, p)).strip_edges()
 	if float(r.get("drink", 0.0)) > 0.0:
 		var vn := ValleyNeeds.of(lv)
 		if vn != null and vn.active():

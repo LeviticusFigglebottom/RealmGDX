@@ -3,7 +3,7 @@
  "doc": "Lane SK's kinds of place (docs/cloud/y/BODIES.md has every key).",
  "kinds": {
   "spore_shrine": {"half": [8.0, 7.0], "height": 15.5, "ground": "level", "spot": [0.0, 2.6], "seen": 260.0, "by_card": [], "people": [{"hook": "person:keeper", "look": {"role": "healer", "age_band": "elder"}, "holds": "staff", "does": "idle_look", "hours": [7.0, 20.0]}], "lay": "level", "passes": ["state"]},
-  "glass_garden": {"half": [10.0, 9.5], "height": 11.0, "ground": "level", "spot": [0.0, 8.2], "seen": 300.0, "by_card": ["look"], "lay": "level", "passes": ["state"]},
+  "glass_garden": {"half": [10.0, 9.5], "height": 13.5, "ground": "level", "spot": [0.0, 8.2], "seen": 300.0, "by_card": ["look"], "lay": "level", "passes": ["state"]},
   "resonance_spire": {"half": [8.5, 8.5], "height": 18.0, "ground": "level", "spot": [0.0, 6.6], "seen": 600.0, "by_card": ["look"], "people": [{"hook": "person:listener", "look": {"role": "commoner"}, "does": "idle_look", "hours": [8.0, 20.0]}], "lay": "level"},
   "skyshard_isle": {"half": [10.5, 10.5], "height": 17.5, "ground": "level", "spot": [0.0, 6.4], "seen": 600.0, "by_card": ["look"], "beasts": [{"hook": "beast:goat", "species": "goat", "clip": "stand"}], "lay": "level"},
   "inverted_waterfall": {"half": [8.0, 8.0], "height": 14.5, "ground": "level", "spot": [0.0, 6.0], "seen": 500.0, "by_card": ["look"], "beasts": [{"hook": "beast:deer", "species": "deer", "clip": "stand"}], "lay": "level"},

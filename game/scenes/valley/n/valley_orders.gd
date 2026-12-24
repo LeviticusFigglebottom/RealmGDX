@@ -8,7 +8,7 @@ extends RefCounted
 ##
 ## The rules here are pure (records and data in, records out); ValleyLand holds the slot's record, shows the choices on the
 ## buyer's card, takes the goods and pays. Data: data/ai/land.json `orders`. The record (saved by ValleyLandSave):
-##   order {id, good, qty, until, pay, taken}   order_next (day)   thanks {id, day}   order_last (the ids of the last few, "a,b,c")   orders_done
+##   order {id, good, qty, until, pay, taken, and in a country town sid, who}   order_next (day)   thanks {id, day, (sid, who)}   order_last (the ids of the last few, "a,b,c")   orders_done
 ## Bounded: one order at a time, a gap after each. Draws: RealmRng on ValleyLand's stream, by day and slot.
 
 static func cfg() -> Dictionary:
@@ -16,10 +16,30 @@ static func cfg() -> Dictionary:
 
 
 static func kind(id: String) -> Dictionary:
-	for k: Dictionary in cfg().get("kinds", []):
+	for k: Dictionary in (cfg().get("kinds", []) as Array) + (cfg().get("town_kinds", []) as Array):
 		if String(k["id"]) == id:
 			return k
 	return {}
+
+
+## How many of what kind `k` asks for make one measure: 1, or the field's bunches a measure when it counts bunches.
+static func per(k: Dictionary) -> int:
+	return ValleyLand.per_measure(String(k["good"])) if k.has("bunches") else 1
+
+
+## What he has of what `k` asks for: `goods` measures in the pack, for bunches with those hanging in the barn (`hung`).
+static func have(k: Dictionary, goods: int, hung: int) -> int:
+	return goods * per(k) + (hung if k.has("bunches") else 0)
+
+
+## Handing over `qty` for `k`: [measures out of the pack, bunches left hanging in the barn]. The loose ones go first; a
+## measure is opened only for what they lack.
+static func hand_over(k: Dictionary, qty: int, hung: int) -> Vector2i:
+	if not k.has("bunches"):
+		return Vector2i(qty, hung)
+	var lack := maxi(0, qty - hung)
+	var opened := ceili(float(lack) / float(per(k)))
+	return Vector2i(opened, hung + opened * per(k) - qty)
 
 
 ## The order kinds that may be asked now: none of the last few (`last`, "a,b,c"), in season, the asker alive (`lives`: Callable(key) ->
@@ -65,9 +85,34 @@ static func turn(rec: Dictionary, d: int, cands: Array, draw: Callable, worth: C
 	var k: Dictionary = cands[int(draw.call(1, 0, mini(cands.size(), maxi(3, cands.size() / 2)) - 1))]
 	var n: Array = k["n"]
 	var qty := int(draw.call(2, int(n[0]), int(n[1])))
-	var pay := int(round(float(worth.call(String(k["good"])) * qty) * (1.0 + float(c.get("pay_over_bp", 500)) / 10000.0)))
+	# A wish for bunches is worth its part of a measure.
+	var pay := int(round(float(worth.call(String(k["good"])) * qty) / float(per(k)) * (1.0 + float(c.get("pay_over_bp", 500)) / 10000.0)))
 	rec["order"] = {"id": String(k["id"]), "good": String(k["good"]), "qty": qty, "until": d + int(k.get("days", c.get("open_days", 5))), "pay": pay, "taken": 0}
 	return "asked"
+
+
+## A wish in a country town `sid` (ValleyTownHouse: asked at the house that buys there), on the day he asks: the same one
+## promise at a time and the same gaps as at home, but it waits for nobody to post it. `askers`: {kind id: who wants it},
+## the town's own tradesmen. A wish of another town he never promised gives way. "" | "asked".
+static func ask_in_town(rec: Dictionary, d: int, sid: int, askers: Dictionary, glut: Callable, draw: Callable, worth: Callable) -> String:
+	# The gap is one after an order; before his first nobody makes him wait.
+	if int((rec.get("order", {}) as Dictionary).get("taken", 0)) == 1 or (d < int(rec.get("order_next", -1)) and String(rec.get("order_last", "")) != ""):
+		return ""
+	var recent := String(rec.get("order_last", "")).split(",", false)
+	var cands := (cfg().get("town_kinds", []) as Array).filter(func(k: Dictionary) -> bool: return askers.has(String(k["id"])) and not String(k["id"]) in recent)
+	var fresh := cands.filter(func(k2: Dictionary) -> bool: return int(glut.call(String(k2["good"]))) < int(ValleyLand.cfg("market").get("notice_at_bp", 1200)))
+	if not fresh.is_empty():
+		cands = fresh
+	if cands.is_empty():
+		return ""
+	var was := int(rec.get("order_next", -1))
+	rec["order_next"] = d
+	rec["order"] = {}
+	var got := turn(rec, d, cands, draw, worth)
+	rec["order_next"] = was
+	if got == "asked":
+		(rec["order"] as Dictionary).merge({"sid": sid, "who": String(askers[String((rec["order"] as Dictionary)["id"])])})
+	return got
 
 
 static func _noted(rec: Dictionary, id: String) -> String:
@@ -89,6 +134,8 @@ static func fulfil(rec: Dictionary, d: int) -> void:
 	rec["order_last"] = _noted(rec, String(o["id"]))
 	rec["order_next"] = d + int(cfg().get("gap_days", 2))
 	rec["thanks"] = {"id": String(o["id"]), "day": d + int(cfg().get("thanks_after_days", 3))}
+	if o.has("sid"):
+		(rec["thanks"] as Dictionary).merge({"sid": int(o["sid"]), "who": String(o["who"])})
 	rec["orders_done"] = int(rec.get("orders_done", 0)) + 1
 	rec["order"] = {}
 
@@ -108,6 +155,8 @@ static func validate(d: Dictionary) -> String:
 		for k: String in (["qty", "until", "pay", "taken"] if m == "order" else ["day"]):
 			if not ValleyLandSave._whole(r.get(k)) or int(r[k]) < 0:
 				return "%s.%s must be a whole number" % [m, k]
+		if r.has("sid") and (not ValleyLandSave._whole(r["sid"]) or int(r["sid"]) <= 0 or not (r.get("who") is String)):
+			return "%s.sid and who must name a town and a person" % m
 	return ""
 
 
@@ -122,6 +171,9 @@ static func put(out: Dictionary, rec: Dictionary) -> void:
 			w["good"] = String(r["good"])
 		for k: String in (["qty", "until", "pay", "taken"] if m == "order" else ["day"]):
 			w[k] = int(r[k])
+		if r.has("sid"):        # a country town's wish: which town, and who
+			w["sid"] = int(r["sid"])
+			w["who"] = String(r["who"])
 		out[m] = w
 	for i: String in ["order_next", "orders_done"]:
 		if int(rec.get(i, -1 if i == "order_next" else 0)) > 0:

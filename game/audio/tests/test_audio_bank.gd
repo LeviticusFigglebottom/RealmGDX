@@ -49,6 +49,7 @@ func _initialize() -> void:
 	_test_pooling_and_crossfade(bank)
 	_test_material_bridge_and_captions(bank, prefs)
 	_test_negative_controls(bank)
+	_test_warm()
 	_test_static_hygiene()
 
 	# Clean teardown (0 orphan nodes, 0 leaked temp files)
@@ -600,6 +601,38 @@ func _test_negative_controls(bank: SoundBank) -> void:
 
 
 # ---- 10. Static Hygiene Scan (Zero Raw RNG, Zero Player Singletons, RealmRng Present) ----
+## After warm() no effect is read from the disk in the frame that needs it: neither one with a row nor an animal's voice without.
+func _test_warm() -> void:
+	var cues := {}
+	var todo: Array = [DataRoot.load_json("ai/animal_voices.json")]
+	while not todo.is_empty():
+		var v: Variant = todo.pop_back()
+		if v is Array:
+			todo.append_array(v as Array)
+		elif v is Dictionary:
+			var d := v as Dictionary
+			if d.get("cue") is String:
+				for k in range(1, int(d.get("n", 1)) + 1):
+					cues["%s_%d" % [d["cue"], k]] = true
+			todo.append_array(d.values())
+	var cold: Array[int] = []
+	for plant: bool in [false, true]:
+		var b := SoundBank.new()
+		root.add_child(b)
+		b.load_manifests()
+		b.warm_unlisted = not plant
+		b.warm()
+		b._take_warm(true)
+		var n := 0
+		for c: String in cues:
+			n += int(not bool(b.resolve_stream_info(StringName(c), 3)["cached"]))
+		cold.append(n)
+		root.remove_child(b)
+		b.free()
+	_check(cues.size() > 80 and cold[0] == 0, "warm.every_voice_is_read_before_it_is_needed", "%d of %d cold" % [cold[0], cues.size()])
+	_check(cold[1] > 50, "warm.planted_voices_without_a_row_left_out", "%d cold" % cold[1])
+
+
 func _test_static_hygiene() -> void:
 	var targets := ["res://audio/procedural_foley.gd", "res://audio/sound_bank.gd"]
 	var rng_re := RegEx.new()

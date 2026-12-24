@@ -41,6 +41,7 @@ var _ashore_dir := Vector3.ZERO
 var _ashore_t := 0.0
 var _bank_t := 0.0                   # so long yet she looks along the bank for a way up
 var _wet_at := Vector2.INF           # where she last stood in water
+static var water_between := true     # tests: false = as it was, one cell before her never asked about
 static var scramble := true          # tests: false = as it was, no way out of a river over its bank
 const BALL := 1.15                  # how far before his ankle the ball of the rider's foot is (voxels, his size 1)
 const FIST := Vector3(0.0, -RigPhysique.FIST, 0.0)    # the middle of his fist from the hand bone, where his hand has no socket
@@ -533,12 +534,22 @@ func _blocked_along(d: Vector3, reach: float, from_p := Vector3.INF) -> StringNa
 	var wy0 := terrain.water_y(Vector3(p.x, g0, p.z))
 	var swims := is_finite(wy0) and wy0 - g0 > MountData.rf("deep_m", 1.1)
 	if not swims and mode == &"ridden":
-		for q: Vector3 in [Vector3(b.x, gb, b.z), Vector3(a.x, ga, a.z)]:
+		# The ground lies in cells of half a metre, and between her chest and a stride on there is room for one: a single deep cell
+		# there took her in, and once afloat nobody asked her about the flood any more (119, -747 on seed 11). Asked where there is water.
+		var near_water := is_finite(wy0)
+		for n in 3:
+			var q := Vector3(b.x, gb, b.z) if n == 0 else Vector3(a.x, ga, a.z)
+			if n == 2:
+				if not near_water or not water_between:
+					break
+				q = (a + b) * 0.5
+				q.y = terrain.ground_y(q.x, q.z)
 			var wq := terrain.water_y(q)
+			near_water = near_water or is_finite(wq)
 			if is_finite(wq) and wq - q.y > MountData.rf("deep_m", 1.1):
 				balked = terrain.swims(q)
 				swims = balked == &""
-				if balked in [&"wide", &"flood"]:
+				if balked in [&"wide", &"flood"] or n == 2 and not swims:
 					return &"water"           # (a hole just before her too: once in it she would be swimming)
 				break
 	if swims:

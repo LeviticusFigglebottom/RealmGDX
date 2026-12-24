@@ -59,7 +59,7 @@ func set_rows(list: Array, culture_at := Callable(), biome_at := Callable()) -> 
 		var lie := lie_of(terrain, r)
 		var at: Vector3 = r["pos"]
 		now[id] = {"id": id, "kind": kind, "pos": at, "lie": lie, "seed": seed_of(key, id), "row": r,
-			"biome": String(biome_at.call(at.x, at.z)) if biome_at.is_valid() else "temperate_meadow",
+			"biome": String(biome_at.call(at.x, at.z)) if biome_at.is_valid() else "temperate_meadow",      # land: ok, only where nobody can be asked (a stand set up alone)
 			"culture": String(culture_at.call(at.x, at.z)) if culture_at.is_valid() else "hearthfolk"}
 	for id: String in _up.keys():
 		if not now.has(id) or now[id] != rows.get(id):
@@ -234,7 +234,34 @@ func _floor(r: Dictionary) -> float:
 
 
 func _ground_moved(r: Dictionary) -> bool:
-	return absf(_floor(r) - float(r.get("floor", INF))) > MOVED_M
+	if absf(_floor(r) - float(r.get("floor", INF))) > MOVED_M:
+		return true
+	# ... and the land round it: grown from afar its rim lay on a page still to come, read from the plan. Once all of it is there it is read
+	# again, a single time, and grown anew where it differs (CT: after a load the hermit's bank was another than before).
+	if bool(r.get("settled", false)) or not _all_live(r):
+		return false
+	r["settled"] = true
+	var lie: Dictionary = r["lie"]
+	var now := PoiBody.relief(String(r["kind"]), lie["mid"], float(lie["yaw"]), float(r["floor"]), _y)
+	var then: PackedFloat32Array = r.get("relief", PackedFloat32Array())
+	for i in now.size():
+		if i >= then.size() or absf(now[i] - then[i]) > 0.001:
+			return true
+	# Its colours too: from afar the woods' floor is not known yet, only that there is ground.
+	return visuals and _tints(r) != (r.get("tint", PackedColorArray()) as PackedColorArray)
+
+
+## Is the ground itself there under all of a body and its bank, not only its plan?
+func _all_live(r: Dictionary) -> bool:
+	if not is_instance_valid(world) or not world.has_method(&"ground_live_at"):
+		return true
+	var lie: Dictionary = r["lie"]
+	var h := PoiBody.half_of(String(r["kind"])) + Vector2.ONE * PoiBody.RELIEF_PAST_M
+	for q: Vector2 in [Vector2.ZERO, h, -h, Vector2(h.x, -h.y), Vector2(-h.x, h.y)]:
+		var w := (lie["mid"] as Vector2) + PoiBody.turn(q, float(lie["yaw"]))
+		if not bool(world.call(&"ground_live_at", w.x, w.y)):
+			return false
+	return true
 
 
 func _start(id: String, spec: Dictionary) -> void:
@@ -245,6 +272,9 @@ func _start(id: String, spec: Dictionary) -> void:
 	spec["relief"] = PoiBody.relief(String(r["kind"]), lie["mid"], float(lie["yaw"]), float(r["floor"]), _y)
 	if visuals:
 		spec["tint"] = _tints(r)
+	r["relief"] = spec["relief"]
+	r["tint"] = spec.get("tint", PackedColorArray())
+	r["settled"] = _all_live(r)
 	var out: Array = [{}]
 	_busy[id] = {"task": WorkerThreadPool.add_task(_grow.bind(spec, visuals, out), false, "place body"), "out": out, "sig": sig, "row": r}
 

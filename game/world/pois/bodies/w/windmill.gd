@@ -19,8 +19,8 @@ static func plan(spec: Dictionary) -> Dictionary:
 	var u := func(n: int) -> float: return VoxelVolume.hash3(s, n, 13)
 	return {"base": ["trestle", "round", "mound"][int(float(u.call(1)) * 2.999)],
 		"w": 1.875 + 0.25 * floorf(float(u.call(2)) * 2.0), "l": 2.125 + 0.125 * floorf(float(u.call(3)) * 4.0),
-		"h": 4.0 + 0.375 * floorf(float(u.call(4)) * 3.0), "side": 1.0 if float(u.call(5)) < 0.5 else -1.0,
-		"cloth": "cloth" if float(u.call(6)) < 0.4 else "canvas", "sails": 4, "stock": R_SAIL - 0.25 * floorf(float(u.call(8)) * 6.0), "ang": float(u.call(7)) * 1.4 + 0.1}
+		"h": 4.0 + 0.5 * floorf(float(u.call(4)) * 4.999), "side": 1.0 if float(u.call(5)) < 0.5 else -1.0,
+		"sails": 4, "stock": R_SAIL - 0.25 * floorf(float(u.call(8)) * 6.0), "ang": float(u.call(7)) * 1.4 + 0.1}
 
 
 static func _down(spec: Dictionary) -> bool:
@@ -65,8 +65,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 ## right, before or behind, and somewhere the thing travellers tell of.
 static func _beside(c: PoiCanvas, spec: Dictionary) -> void:
 	var s := 1.0 if D.of_seed(spec, 51) < 0.5 else -1.0
-	var x := s * 7.6
-	var z: float = [-3.6, 0.4, 3.4][int(D.of_seed(spec, 52) * 2.999)]
+	var x := s * lerpf(7.2, 7.9, D.of_seed(spec, 56))
+	var z: float = [-3.6, 0.4, 3.4][int(D.of_seed(spec, 52) * 2.999)] + lerpf(-0.6, 0.6, D.of_seed(spec, 57))
 	match int(D.of_seed(spec, 53) * 3.999):
 		0:
 			D.put(c, "hut", x, z, 0 if D.of_seed(spec, 54) < 0.5 else (3 if s > 0.0 else 1), {"w": c.rrange(3.2, 3.8), "d": c.rrange(3.2, 3.8), "h": c.rrange(2.1, 2.6), "walls": "stone" if c.r01() < 0.5 else "culture",
@@ -93,6 +93,13 @@ static func _beside(c: PoiCanvas, spec: Dictionary) -> void:
 				for i in range(c.vi(x - 1.0), c.vi(x + 1.0), 3):
 					c.fill("leaf", i, c.gy + 1, c.vk(z - 1.55 + float(r) * 1.0), i + 1, c.gy + 2 + int(c.h(i, r, 55) * 3.0), c.vk(z - 1.55 + float(r) * 1.0) + 1)
 			c.take(x, z, 1.8, 2.4)
+	# On the other side what his trade and his table ask: a rick, the carter's cart, a shed, a wood pile; one or two of them.
+	var first := int(D.of_seed(spec, 58) * 3.999)
+	for q in 1 + int(D.of_seed(spec, 59) * 1.999):
+		var ox := -s * lerpf(6.6, 8.0, D.of_seed(spec, 60 + q))
+		var oz := lerpf(-6.6, 6.0, D.of_seed(spec, 62 + q))
+		if c.is_free(ox, oz, 1.7, 1.7):
+			D.put(c, ["haystack", "lean_to", "logpile", D.CART][(first + q) % 4], ox, oz)
 	D.own_thing(c, spec, [Vector2(-s * 7.4, -4.6), Vector2(-s * 7.6, 4.8), Vector2(-s * 7.8, 0.6), Vector2(s * 7.6, -6.6)])
 
 
@@ -240,6 +247,7 @@ static func parts(spec: Dictionary) -> Array:
 static func draw_part(_id: String, c: PoiCanvas, spec: Dictionary) -> void:
 	var p := plan(spec)
 	var bare := String(spec["state"]) in ["abandoned", "ruined"] or bool(PoiSky.sky(spec)["storm"])      # in a storm the cloths are furled (cloud WE)
+	var striped := D.of_seed(spec, 66) < 0.4
 	c.disc("timber", c.cx, c.cz, 3.0, c.gy - 2, c.gy + 2, 2)
 	c.fill("timber", c.cx - 2, c.gy - 2, c.cz - 2, c.cx + 2, c.gy + 2, c.cz + 2)
 	for q in 4:
@@ -258,9 +266,10 @@ static func draw_part(_id: String, c: PoiCanvas, spec: Dictionary) -> void:
 			for t in range(1, 12):
 				var g := m + e * float(t)
 				var lath := int(out) % 6 == 0 or t == 11 or t == 6
-				var torn := bare or c.h(int(out) / 4, q, 7) < float(spec["wear"]) * 0.22
-				if not lath and torn:
-					continue
 				var gi := c.cx + int(roundf(g.x))
 				var gy2 := c.gy + int(roundf(g.y))
-				c.fill("timber" if lath else String(p["cloth"]), gi, gy2, c.cz + (0 if lath else 1), gi, gy2, c.cz + (0 if lath else 1))
+				if lath:
+					c.fill("timber", gi, gy2, c.cz, gi, gy2, c.cz)
+				# The cloth lies whole over its laths, plain or in broad stripes; what the wind took is gone by the yard.
+				if t < 11 and not bare and c.h(int(out) / 10, q, 7) >= float(spec["wear"]) * 0.22:
+					c.fill("cloth" if striped and int(out) / 10 % 2 == 1 else "canvas", gi, gy2, c.cz + 1, gi, gy2, c.cz + 1)

@@ -26,7 +26,7 @@
   "warp_m": 14.0,
   "warp_wavelength_m": 120.0,
   "clump_wavelength_m": 40.0,
-  "clump_gain": 0.45,
+  "clump_gain": 0.36,
   "sharpen": 0.52,
   "blur_m": 40.0,
   "belorgard_hold_m": 6.0,
@@ -955,16 +955,16 @@
      "#342e24"
     ],
     "rock": [
-     "#8a857a",
-     "#7a766c",
-     "#6a665e",
-     "#5a564e"
+     "#726d63",
+     "#66625a",
+     "#5a564f",
+     "#4e4a43"
     ],
     "scree": [
      "#96928a",
-     "#8a857a",
-     "#7a766c",
-     "#6e6a62"
+     "#726d63",
+     "#66625a",
+     "#5f5b54"
     ],
     "wet": [
      "#3e3c38",
@@ -977,11 +977,11 @@
     "mode": "hash",
     "band_m": 0.75,
     "hex": [
-     "#8a857a",
-     "#7a766c",
-     "#6a665e",
-     "#5a564e",
-     "#6e6a62"
+     "#726d63",
+     "#66625a",
+     "#5a564f",
+     "#4e4a43",
+     "#5f5b54"
     ],
     "earth": [
      "#4a3a2a",
@@ -2369,50 +2369,6 @@
      "#22281c",
      "#161614"
     ]
-   },
-   "snow": {
-    "line_y": 280.0,
-    "soft_m": 28.0,
-    "hex": [
-     "#eef0f4",
-     "#e2e6ee",
-     "#d4dae6"
-    ],
-    "on": [
-     "meadow",
-     "lush",
-     "dry",
-     "verge",
-     "forest",
-     "moss",
-     "rock",
-     "scree",
-     "gravel"
-    ],
-    "least": 0.0,
-    "most": 0.94
-   },
-   "snow": {
-    "line_y": 205.0,
-    "soft_m": 28.0,
-    "hex": [
-     "#eef0f4",
-     "#e2e6ee",
-     "#d4dae6"
-    ],
-    "on": [
-     "meadow",
-     "lush",
-     "dry",
-     "verge",
-     "forest",
-     "moss",
-     "rock",
-     "scree",
-     "gravel"
-    ],
-    "least": 0.0,
-    "most": 0.94
    },
    "snow": {
     "line_y": 210.0,

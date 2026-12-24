@@ -251,7 +251,7 @@ static func _own(c: PoiCanvas, spec: Dictionary, p: Dictionary, held: Array) -> 
 static func _shaft(c: PoiCanvas, spec: Dictionary, r: float, top: int, sides: int) -> void:
 	var gave := PoiBody.did(spec, "ritual")
 	var ri := int(ceilf(r))
-	var w := c.gy + 1                                                                 # the water's top layer
+	var w := c.gy + 1 + roundi(PoiSky.level(spec, 0.0) * PoiCanvas.INV)                # the water's top layer: high in a flood, low in a drought
 	for dk in range(-ri, ri + 1):
 		for di in range(-ri, ri + 1):
 			var d := c._dist(di, dk, sides)
@@ -274,6 +274,8 @@ static func _shaft(c: PoiCanvas, spec: Dictionary, r: float, top: int, sides: in
 	if gave:
 		c.fill("gleam", c.cx, w, c.cz, c.cx + 1, w, c.cz)
 		c.fill("lamp", c.cx, w, c.cz + 1, c.cx, w, c.cz + 1)
+	if PoiSky.ice(spec):                                                               # a skin of ice, the coins seen through it
+		PoiSky.freeze(c, w, c.cx - ri, c.cz - ri, c.cx + ri, c.cz + ri)
 	c.lamp_light("glow", Vector3(0.0, 0.5, 0.0), 0.5, 2.2)
 
 
