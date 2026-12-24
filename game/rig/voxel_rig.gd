@@ -220,6 +220,7 @@ func _notification(what: int) -> void:
 
 ## (Re)builds the drawn skin meshes from the hidden per-bone meshes, one per render-layer group.
 func _rebake() -> void:
+	_heads.clear()
 	for sk in skins:
 		if is_instance_valid(sk):
 			remove_child(sk)
@@ -757,7 +758,6 @@ func sync_skin(dt := 0.0) -> void:
 		var moved: int = _fb.call(&"sync", global_transform if inside else Transform3D.IDENTITY, inside, dt, away, _full, now_s if now_s >= 0.0 else Time.get_ticks_msec() * 0.001)
 		if figure != null:
 			_shoulders_step(moved, fresh)
-			_cloak_step()
 		return
 	_sync_script(dt)
 
@@ -823,34 +823,7 @@ func _sync_script(dt: float) -> void:
 				for i in fb.size():
 					_put_bone(_bone_list.size() + i, g[HEAD_I] * fb[i])
 			_sway_step(g, moved, dt)
-			_cloak_step()
 	_skin_dirty = false
-
-
-## A cloak falls from his shoulders behind his seat: when he leans back or to a side, its lower part is no more in his hips than
-## when he stands (it hung stiff from the back, and the tunic came through it).
-func _cloak_step() -> void:
-	if not (_full and _sway.has(CLOAK_LOW)):
-		return
-	var s: Dictionary = _sway[CLOAK_LOW]
-	var trunk := drawn_bone(ShoulderJoint.TRUNK)
-	var x: Transform3D = _fb.call(&"last_set", CLOAK_LOW) if _fb != null else trunk * (s.x as Transform3D)
-	var hips := drawn_bone(0)
-	var at := trunk * (s.at as Vector3)
-	var tip := x * (s.tip as Vector3)
-	var home := (rest[&"torso"] as Vector3) + (s.tip as Vector3)
-	var into := (hips.affine_inverse() * tip).z - home.z
-	if into > 0.0:
-		var down := tip - at
-		var to := down - hips.basis.z.normalized() * into
-		var turn := Basis(Quaternion(down.normalized(), to.normalized()))
-		x = Transform3D(turn, at - turn * at) * x
-	if into > 0.0 or _cloak_held:
-		_put_bone(CLOAK_LOW, x)
-	_cloak_held = into > 0.0
-
-
-var _cloak_held := false          # the cloak's lower bone was last set here
 
 
 ## An upper arm as it hangs from the trunk at rest, in the trunk's drawn space.
@@ -860,17 +833,20 @@ func _arm_home(i: int) -> Transform3D:
 	return Transform3D(trunk * (_bind_inv.get(b, Basis.IDENTITY) as Basis), rest[b])
 
 
-## The skin of the arms' roots goes with the trunk and the arm (ShoulderJoint).
+## The arms' skin goes from its socket in the trunk to the elbow (ShoulderJoint).
 func _shoulders_step(moved: int, fresh: bool) -> void:
+	if _heads.is_empty():
+		_heads = figure.sculpt.heads()
 	for side in 2:
 		var i := ShoulderJoint.ARMS[side]
 		if not (fresh or moved & (1 << i)):
 			continue
 		var trunk := drawn_bone(ShoulderJoint.TRUNK)
-		var home := _arm_home(i)
-		var first := ShoulderJoint.first(side)
-		_put_bone(first, trunk * home)
-		_put_bone(first + 1, trunk * ShoulderJoint.half(home, trunk.affine_inverse() * drawn_bone(i), side))
+		var head := _heads[side * 2]
+		_put_bone(i, trunk * ShoulderJoint.fit(trunk.affine_inverse() * drawn_bone(i), head, _heads[side * 2 + 1], _arm_home(i) * head))
+
+
+var _heads := PackedVector3Array()          # of the figure's arms: FigureSculpt.heads
 
 
 func hilt_at_left() -> bool:
@@ -1207,19 +1183,23 @@ static func _strap_band(tris: PackedVector3Array, joint: Vector3) -> PackedVecto
 		if absf(p.y - low.y) < 1.3 * S and p.z > -0.5 * S:
 			low.x = minf(low.x, p.x)
 	# A taut strap lies where a plane from that shoulder to the ribs of the other side cuts him, and goes straight over his
-	# hollows: the hull of the cut. Each of its edges has a cut of its own: laid flat over its breadth, the strap stood off the
+	# narrow hollows. Each of its edges has a cut of its own: laid flat over its breadth, the strap stood off the
 	# slope of the shoulder with one edge in the air (the owner, 23 December).
 	var way := (low - top).normalized()
 	var across := Vector3(-way.y, way.x, 0.0)
 	var from := Vector3(top.x, top.y, 0.0)
 	var along := Vector3(way.x, way.y, 0.0)
 	var most := (low - top).length() + 1.2 * S
-	var hulls: Array[PackedVector2Array] = []
 	var middle := Vector2((low - top).length() * 0.5, 0.0)
+	# round him in even steps: as far out as he reaches there, and over his hollows as leather goes, which bridges the narrow
+	# ones and follows the wide
+	var rings: Array[PackedVector2Array] = []
 	for e in STRAP_EDGES + 1:
 		var edge := (float(e) / STRAP_EDGES - 0.5) * S
-		var cut := PackedVector2Array()
+		var far := PackedFloat32Array()
+		far.resize(STRAP_ROUND)
 		for i in range(0, tris.size(), 3):
+			var cut := PackedVector2Array()
 			for k in 3:
 				var a := tris[i + k]
 				var b := tris[i + (k + 1) % 3]
@@ -1227,22 +1207,18 @@ static func _strap_band(tris: PackedVector3Array, joint: Vector3) -> PackedVecto
 				var y := (b - from).dot(across) - edge
 				if (x < 0.0) != (y < 0.0):
 					var q := a.lerp(b, x / (x - y))
-					cut.append(Vector2(minf((q - from).dot(along), most), q.z))
-		var hull := Geometry2D.convex_hull(cut)
-		if hull.size() < 4:
+					cut.append(Vector2(minf((q - from).dot(along), most), q.z) - middle)
+			if cut.size() == 2:
+				_reach_round(far, cut[0], cut[1])
+		if far.has(0.0):
 			return band
-		hulls.append(hull)
-	# round him in even steps, and the corners of the hull drawn over: leather does not break
-	var rings: Array[PackedVector2Array] = []
-	for hull in hulls:
+		for turn in STRAP_TAUT:
+			var was := far.duplicate()
+			for i in STRAP_ROUND:
+				far[i] = maxf(was[i], (was[posmod(i - 1, STRAP_ROUND)] + was[posmod(i + 1, STRAP_ROUND)]) * 0.5)
 		var ring := PackedVector2Array()
 		for i in STRAP_ROUND:
-			ring.append(_hull_at(hull, middle, TAU * i / STRAP_ROUND))
-		for turn in 2:
-			var was := ring.duplicate()
-			for i in STRAP_ROUND:
-				var soft := (was[(i + STRAP_ROUND - 1) % STRAP_ROUND] + was[i] * 2.0 + was[(i + 1) % STRAP_ROUND]) * 0.25
-				ring[i] = soft if soft.distance_to(middle) > was[i].distance_to(middle) else was[i].lerp(soft, 0.5)
+			ring.append(middle + Vector2.from_angle(TAU * i / STRAP_ROUND) * far[i])
 		rings.append(ring)
 	var under: Array[PackedVector3Array] = []
 	var over: Array[PackedVector3Array] = []
@@ -1271,16 +1247,22 @@ static func _strap_band(tris: PackedVector3Array, joint: Vector3) -> PackedVecto
 
 
 const STRAP_EDGES := 3
-const STRAP_ROUND := 40
+const STRAP_ROUND := 60
+const STRAP_TAUT := 1
 
 
-static func _hull_at(hull: PackedVector2Array, middle: Vector2, turn: float) -> Vector2:
-	var to := middle + Vector2.from_angle(turn) * 9.0
-	for i in hull.size() - 1:                            # (the last corner is the first)
-		var hit: Variant = Geometry2D.segment_intersects_segment(middle, to, hull[i], hull[i + 1])
-		if hit != null:
-			return hit
-	return middle
+## How far the line from a to b (about the middle) lies out, at each of the even steps round that it crosses.
+static func _reach_round(far: PackedFloat32Array, a: Vector2, b: Vector2) -> void:
+	var step := TAU / STRAP_ROUND
+	var from := a.angle()
+	var by := wrapf(b.angle() - from, -PI, PI)
+	var lo := from if by > 0.0 else from + by
+	for i in range(ceili(lo / step), floori((lo + absf(by)) / step) + 1):
+		var way := Vector2.from_angle(i * step)
+		var under := way.cross(b - a)
+		if absf(under) > 1e-9:
+			var k := posmod(i, STRAP_ROUND)
+			far[k] = maxf(far[k], a.cross(b - a) / under)
 
 
 ## Puts the held shield on the back (or the buckler on the belt) while the body's stance is one of SLING_STANCES,

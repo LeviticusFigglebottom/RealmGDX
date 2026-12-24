@@ -6,6 +6,9 @@ extends SceneTree
 ## far each upper arm's joint sits from its rest joint on the torso, every tick of: idle, walk, guard (block),
 ## a full bow draw, a staff cast, and every light and heavy swing in all four directions, for every weapon
 ## archetype (shields with the arming sword). Third person.
+## The joint alone was not enough: it stood on its shoulder while the DRAWN arm's round head, a hand's breadth further in,
+## swung up to 12 cm out of the trunk (the owner's gaps, 23 December, with this test green). So the head of the arm as it is
+## drawn is measured too, against where it sits at rest (test_shoulder_closed looks at the whole skin).
 ## Run: godot --headless --path game --script res://rig/tests/test_shoulder_attach.gd [-- only=<item>] [verbose=1]
 ## (exit = failed checks)
 
@@ -14,6 +17,7 @@ const DT := 1.0 / 60.0
 ## The most a shoulder joint may move off its rest place, in voxels (6 cm): about what a real shoulder girdle
 ## gives when it reaches or braces. The shield shoulder's deliberate brace is 1.4.
 const LIMIT_VOX := 1.6
+const HEAD_M := 0.01                # m the drawn arm's head may leave its socket in the trunk
 const DIRS: Array[StringName] = [&"right", &"left", &"overhead", &"thrust"]
 
 var fails := 0
@@ -41,11 +45,20 @@ func check(ok: bool, msg: String) -> void:
 
 
 func _run() -> void:
+	FigureModel.enabled = true
+	VoxelRig.by_hand = true
+	VoxelRig.use_bones = false
 	var stage := Node3D.new()
 	root.add_child(stage)
 	var actor: RigActor = RigWorld.spawn_actor(stage, Vector3.ZERO, 0.0, StandardMaterial3D.new(), StandardMaterial3D.new(),
 		GearLayers.hero_desc(&"soldier"))
 	actor.standalone = false
+	for i in 900:                     # (a figure is made in the background)
+		await process_frame
+		if actor.rig.figure != null and actor.rig._full:
+			break
+	check(actor.rig.figure != null, "he is drawn as a figure")
+	_heads = _heads_of(actor.rig)
 	for arch: String in WeaponKit.list_archetypes():
 		if _only != "" and arch != _only:
 			continue
@@ -64,6 +77,26 @@ func _run() -> void:
 	stage.free()
 	print("SHOULDER ATTACH: %d checks, %d failed (limit %.1f voxels)" % [checks, fails, LIMIT_VOX])
 	quit(fails)
+
+
+const ARM := {"r": 3, "l": 6}        # RigParts.BONES
+var _heads := {}
+
+
+## The middle of each drawn upper arm at the height of its joint, on the arm.
+func _heads_of(rig: VoxelRig) -> Dictionary:
+	var lo := {3: Vector3.INF, 6: Vector3.INF}
+	var hi := {3: -Vector3.INF, 6: -Vector3.INF}
+	for sk in rig.skins:
+		var a := sk.mesh.surface_get_arrays(0)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var on: PackedInt32Array = a[Mesh.ARRAY_BONES]
+		for i in v.size():
+			var b := on[i * 4]
+			if lo.has(b) and absf(v[i].y) < 0.012:
+				lo[b] = (lo[b] as Vector3).min(v[i])
+				hi[b] = (hi[b] as Vector3).max(v[i])
+	return {"r": ((lo[3] as Vector3) + (hi[3] as Vector3)) * 0.5, "l": ((lo[6] as Vector3) + (hi[6] as Vector3)) * 0.5}
 
 
 func _hold(actor: RigActor, item: Node3D, fam: StringName, st: StringName) -> void:
@@ -91,6 +124,8 @@ func _item(actor: RigActor, name: String, shield: bool) -> void:
 			var w: Array = worst[side]
 			check(float(w[0]) <= LIMIT_VOX, "%s %s: the %s upper arm sits %.2f voxels off its shoulder at tick %d (limit %.1f)" % [
 				name, sc, "left" if side == "l" else "right", float(w[0]), int(w[1]), LIMIT_VOX])
+			check(float(w[2]) <= HEAD_M, "%s %s: the %s upper arm as it is drawn has its head %.1f cm out of the trunk at tick %d (limit %.1f)" % [
+				name, sc, "left" if side == "l" else "right", float(w[2]) * 100.0, int(w[3]), HEAD_M * 100.0])
 
 
 func _scenario(actor: RigActor, sc: String, shield: bool) -> Dictionary:
@@ -123,15 +158,23 @@ func _scenario(actor: RigActor, sc: String, shield: bool) -> Dictionary:
 			var parts := sc.split(" ")
 			fsm.begin_attack(StringName(parts[1]), parts[0] == "heavy", parts[0] == "heavy")
 			ticks = 110
-	var worst := {"l": [0.0, -1], "r": [0.0, -1]}
+	var worst := {"l": [0.0, -1, 0.0, -1], "r": [0.0, -1, 0.0, -1]}
 	for i in ticks:
 		fsm.tick(DT)
 		actor._pose(anim.evaluate(DT))
+		actor.rig.sync_skin(0.0)
 		for side: String in ["l", "r"]:
 			var b := StringName("upper_arm_" + side)
 			var off := ((actor.rig.bones[b] as Node3D).position - (actor.rig.rest[b] as Vector3)).length() / S
 			if off > float(worst[side][0]):
-				worst[side] = [off, i]
+				worst[side][0] = off
+				worst[side][1] = i
+			var head: Vector3 = _heads.get(side, Vector3.ZERO)
+			var put: Dictionary = actor.rig._put
+			var out := (((put[1] as Transform3D).affine_inverse() * (put[ARM[side]] as Transform3D)) * head).distance_to((actor.rig.rest[b] as Vector3) + head)
+			if out > float(worst[side][2]):
+				worst[side][2] = out
+				worst[side][3] = i
 	fsm.set_block(false)
 	anim.speed = 0.0
 	anim.bow_draw_weight = 0.0
