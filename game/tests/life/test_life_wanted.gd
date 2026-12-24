@@ -59,9 +59,9 @@ func _run() -> void:
 
 	await _named_theft(st)
 	var t0 := Time.get_ticks_msec()
-	while not law().refuses_rest(slot) and Time.get_ticks_msec() - t0 < 240000:
+	while not law().wanted_here(slot) and Time.get_ticks_msec() - t0 < 240000:
 		await _frames(2)
-	_gate("WA1", law().refuses_rest(slot), "a theft is seen and the watch holds a warrant", "%.0f s" % (float(Time.get_ticks_msec() - t0) / 1000.0))
+	_gate("WA1", law().wanted_here(slot), "a theft is seen and the watch holds a warrant", "%.0f s" % (float(Time.get_ticks_msec() - t0) / 1000.0))
 	dp().close_card()
 
 	who = _keepers()
@@ -98,7 +98,7 @@ func _run() -> void:
 	dp().close_card()
 	price = v.session.surfaces.buy_price_for(slot, &"grain")
 	var again := who.map(_card_of)
-	_gate("WA5", law().refuses_rest(slot) and _answered(again, price), "quick load: still wanted, still so answered", str(again))
+	_gate("WA5", law().wanted_here(slot) and _answered(again, price), "quick load: still wanted, still so answered", str(again))
 
 	v.session.surfaces.credit_coin(slot, 400)      # days of work: the fine is not what this test checks
 	v.session.deeds.arrest_choice(slot, "open")
@@ -106,7 +106,7 @@ func _run() -> void:
 	await _frames(4)
 	price = v.session.surfaces.buy_price_for(slot, &"grain")
 	var after := who.map(_card_of)
-	_gate("WA6", not law().refuses_rest(slot) and after.all(func(c: Dictionary) -> bool: return bool(c["buys"]) and int(c["grain"]) == price),
+	_gate("WA6", not law().wanted_here(slot) and after.all(func(c: Dictionary) -> bool: return bool(c["buys"]) and int(c["grain"]) == price),
 		"the fine paid, every counter is open again", "%s %s" % [str(paid.get("paid", paid)), str(after)])
 	await _end(j, orphans)
 
