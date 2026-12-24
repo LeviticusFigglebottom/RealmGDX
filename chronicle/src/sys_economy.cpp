@@ -464,7 +464,7 @@ fx outlaw_danger(const World& w, const Settlement& s) {
 // (while a player is in the world and economy.caravan_raid_rate is on, like the hazards themselves).
 fx cart_nerve(fx from, fx to) { return fx_clamp(fx_sub(FX_ONE, fx_mul(F(5, 2), fx_max(from, to))), 0, FX_ONE); }
 
-void relief_came(World& w, Party& p, fxl grain);       // below
+void relief_came(World& w, Party& p, fxl load);       // below
 
 // ---------------------------------------------------------------- P5 daily: caravans (Parties)
 void run_caravan_chunk(World& w, const EcoPassCache::SettSnap* sett, const EntityId* ids, size_t n,
@@ -825,11 +825,11 @@ void relief_day(World& w, Tick t) {
     }
 }
 // The wagons are there: the grain is in the store already; the town knows whom to thank.
-void relief_came(World& w, Party& p, fxl grain) {
+void relief_came(World& w, Party& p, fxl load) {
     p.flags &= ~(u32)PTF_RELIEF;
     const EntityId owner = p.owner;
     const EventId ev = w.emit(EK_RELIEF, p.goal, {{p.goal, AR_BENEFICIARY}, {p.home, AR_AGENT}, {owner && (w.faction(owner).flags & FF_ALIVE) ? w.faction(owner).leader : 0, AR_AGENT}, {p.id, AR_INSTRUMENT}},
-                              p.cause, 0, FX_ONE, F(25, 100), fxl_floor(grain), (w.tick - p.depart + TICKS_PER_DAY - 1) / TICKS_PER_DAY);
+                              p.cause, 0, FX_ONE, F(25, 100), fxl_floor(load), (w.tick - p.depart + TICKS_PER_DAY - 1) / TICKS_PER_DAY);
     w.events.back().subkind = RELIEF_CAME;
     p.cause = 0;
     w.witness(ev);
