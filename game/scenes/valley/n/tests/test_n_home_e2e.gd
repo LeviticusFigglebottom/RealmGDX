@@ -418,12 +418,12 @@ func _section_play() -> void:
 	_ok("SHOP", "the table is the counter now", hs.prompt_for(slot).ends_with(ValleyHomestead.word("prompt_shop")))
 	await _press_interact()
 	c0 = _coin(lv)
-	var grain_each := lv.session.surfaces.buy_price(&"grain")
 	var grain_n := mini(10, hs.market_has("grain"))
+	var grain_cost := lv.session.surfaces.lot_cost(slot, &"grain", grain_n)      # each measure dearer than the last
 	await _pick(hs, "buy_stock")
 	var stock := int(hs.business(slot)["stock_units"])
 	_ok("SHOP", "grain bought at the market (what it has, up to 10) goes on the counter, 3 units a measure; the shop opens",
-		grain_n > 0 and stock == 3 * grain_n and bool(hs.business(slot)["open"]) and _coin(lv) == c0 - grain_each * grain_n,
+		grain_n > 0 and stock == 3 * grain_n and bool(hs.business(slot)["open"]) and _coin(lv) == c0 - grain_cost,
 		"grain=%d stock=%d purse %d->%d" % [grain_n, stock, c0, _coin(lv)])
 	var p0 := int(hs.business(slot)["unit_price_cp"])
 	await _pick(hs, "price_down")
@@ -433,6 +433,7 @@ func _section_play() -> void:
 	while bool(_choice(hs.table_choices(slot), "price_down").get("enabled", false)) and guard < 200:
 		await _pick(hs, "price_down")
 		guard += 1
+	band = hs.price_band(slot)          # his ten measures of grain have made the good dearer, and the band goes with the town's price
 	_ok("SHOP", "the price cannot go under the band", int(hs.business(slot)["unit_price_cp"]) == int(band["lo"]), str(hs.business(slot)["unit_price_cp"]))
 	while int(hs.business(slot)["unit_price_cp"]) < p0 - 2 and guard < 400:
 		await _pick(hs, "price_up")
