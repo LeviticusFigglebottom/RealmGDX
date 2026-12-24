@@ -90,7 +90,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 
 static func _magic_on(lv: Node) -> bool:
 	var c := craft(lv)
-	return c != null and c.bridge() != null and c.bridge().systems_magic_enabled and c.bridge().composer.spellmaking_mode != "off"
+	return c != null and not SpellCraft.silent(c.session) and c.bridge() != null and c.bridge().systems_magic_enabled and c.bridge().composer.spellmaking_mode != "off"
 
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:

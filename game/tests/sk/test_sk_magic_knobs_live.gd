@@ -4,7 +4,7 @@ extends SceneTree
 ## is test_sk_magic_knobs), and the hour is moved on until the teacher is out of doors.
 ##   KL1  "a spell only with a teacher": the table's writing row is shut and says who teaches and where
 ##   KL2  the teacher's card has the row instead, and the spell written there is in the book, for ink and half an hour
-##   KL3  "no magic about": the table teaches nothing and names nobody, and the teacher's talk has no lesson
+##   KL3  "no magic": the table is no station, the teacher has no lesson, and the spell he wrote before does not answer
 ##   KL4  back at the usual rules the table writes again
 ## Planted: SK_KNOB_FAULT=1 leaves the rules unset: KL1 to KL3 fail.
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_magic_knobs_live.gd
@@ -89,14 +89,17 @@ func _run() -> void:
 
 	_rule("magic.spellmaking", "free")
 	_rule("magic.prevalence", "none")
+	var sp := v._valley_spells()
+	sp.knobs["magic.prevalence"] = SpellCraft.knob(v.session, "magic.prevalence", "common")      # (the caster takes its rules when the world is built)
 	await J.open_place(self, v, "table")
-	var spec := _spec()
-	var rows: Array = (spec.get("choices", []) as Array).map(func(r: Dictionary) -> String: return String(r.id))
-	_gate("KL3", rows.has("write") and not rows.any(func(id: String) -> bool: return id.begins_with("learn:")) and ValleyMagicLife.tutor_of(v).is_empty()
-		and not teacher in str(spec.get("facts", [])), "where nobody works magic nobody teaches it", "%s %s" % [rows, spec.get("facts", [])])
+	var rows: Array = (_spec().get("choices", []) as Array).map(func(r: Dictionary) -> String: return String(r.id))
+	var res := sp.cast_composed(slot, v.player_actor.global_position + Vector3.UP, v.player_actor.global_position + Vector3(0, 1, 1), 0)
+	_gate("KL3", not rows.has("write") and ValleyMagicLife.tutor_of(v).is_empty() and not bool(res.ok) and String(res.why) == ValleySpellCaster.NO_MAGIC,
+		"where there is no magic nothing teaches it and nothing answers", "%s %s" % [rows, res])
 	ml.close_card()
 
 	_rule("magic.prevalence", "common")
+	sp.knobs["magic.prevalence"] = "common"
 	await J.open_place(self, v, "table")
 	_gate("KL4", bool(_row("write").get("enabled", false)) and not _row("learn:forms:cone").is_empty(), "at the usual rules the table writes and teaches again", _row("write"))
 	await _end(j)
