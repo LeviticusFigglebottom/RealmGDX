@@ -3962,6 +3962,11 @@
    "collections": []
   },
   {
+   "id": "themes.realm.plot_words",
+   "match": "themes/*/realm/plot_words.json",
+   "collections": []
+  },
+  {
    "id": "themes.realm.war_words",
    "match": "themes/*/realm/war_words.json",
    "collections": []

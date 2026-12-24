@@ -214,15 +214,29 @@ enum DirectiveReject : u8 {
 // subkind of the EK_PLOT_FORMED / EK_PLOT_JOINED events a player's plot emits.
 enum PlotAction : u8 {
     PA_NONE = 0, PA_START = 1, PA_JOIN = 2, PA_BACK = 3, PA_WIN_PERSUADE = 4, PA_WIN_PAY = 5, PA_STRIKE = 6,
-    PA_REVOLT = 7, PA_EXPOSE = 8, PA_LEAVE = 9, PA_COUNT
+    PA_REVOLT = 7, PA_EXPOSE = 8, PA_LEAVE = 9,
+    PA_HEAR = 10,         // somebody told the actor of the realm's plot (its own man, or one who warns a ruler): they know its leader from then on
+    PA_SERVED = 11,       // a prisoner of a plot has sat a day at least in the walked world's cell; what he owned bought him out
+    // A sentenced plotter's ways out (players.cpp sentence_*): the odds are read before (plot_state), each is drawn on POL_Plot.
+    PA_RANSOM = 12,       // prison: a2 copper pennies, a price by standing: free now
+    PA_FRIEND = 13,       // prison, gallows: a1 = somebody who thinks well of the actor speaks for them to the ruler
+    PA_ESCAPE = 14,       // prison, gallows: once; out, and banished with a price; caught, it costs
+    PA_PLEAD = 15,        // gallows: once, everything he owns; heard, it is prison instead
+    PA_PARDON = 16,       // banishment: a2 copper pennies: back in the realm
+    PA_COUNT
 };
 enum PlotReject : u8 {
     PR_OK = 0, PR_NO_ACTOR = 1, PR_BAD_ACTION = 2, PR_BAD_REALM = 3, PR_NOT_SWORN = 4, PR_IS_RULER = 5,
     PR_STANDING = 6, PR_NO_PLOT = 7, PR_PLOT_EXISTS = 8, PR_IN_PLOT = 9, PR_NOT_MEMBER = 10, PR_NOT_ORGANIZER = 11,
-    PR_BAD_TARGET = 12, PR_FUNDS = 13, PR_UNKNOWN_PLOT = 14, PR_NO_LANDS = 15, PR_COUNT
+    PR_BAD_TARGET = 12, PR_FUNDS = 13, PR_UNKNOWN_PLOT = 14, PR_NO_LANDS = 15,
+    PR_NOT_READY = 16,    // the plot's own leader will not strike yet (leader_dares)
+    PR_NOT_HELD = 17,     // served: no prisoner of a plot, or not yet a day
+    PR_TRIED = 18,        // a way out tried already
+    PR_COUNT
 };
 // How a plot came to light (EK_PLOT_REVEALED.subkind; 0 = the court found it, as before). APPEND-ONLY.
-enum PlotReveal : u8 { PRV_COURT = 0, PRV_INFORMER = 1, PRV_BETRAYED = 2, PRV_CRUSHED = 3, PRV_COUNT };
+enum PlotReveal : u8 { PRV_COURT = 0, PRV_INFORMER = 1, PRV_BETRAYED = 2, PRV_CRUSHED = 3,
+                            PRV_RULER = 4 /* the ruler, warned, took them first */, PRV_COUNT };
 // EK_SUCCESSION.subkind: 0 = by right or election (as before), 1 = a plot seated a new ruler by force. APPEND-ONLY.
 enum SuccessionHow : u8 { SH_RIGHT = 0, SH_COUP = 1, SH_CLAIM = 2 };   // SH_CLAIM: OP_P_SEAT seated a chosen claimant
 // OP_P_SEAT rejections (diagnostics reason = 500 + code). APPEND-ONLY.
@@ -231,7 +245,7 @@ enum SeatReject : u8 {
     SEATR_COUNT
 };
 // EK_VERDICT.subkind of a plotter's sentence (players.cpp). APPEND-ONLY.
-enum PlotSentence : u8 { PS_NONE = 0, PS_PRISON = 1 };
+enum PlotSentence : u8 { PS_NONE = 0, PS_PRISON = 1, PS_GALLOWS = 2, PS_EXILE = 3 };   // PS_EXILE is read off the EK_EXILE event
 // Reaction kinds (P1).
 enum ReactionKind : u16 { RK_SUCCESSION = 1, RK_RESPOND_REVOLT = 2 };
 // Journal kinds (§15.3). v0.3: PlayerJoin 6, PlayerLeave 7, RequestCompression 8.

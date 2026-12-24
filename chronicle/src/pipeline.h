@@ -214,7 +214,8 @@ void siege_lifted(World& w, EntityId town, u8 how);              // the lines ar
 void sieges_day(World& w);                                       // daily, serial: hosts that went away from a town they held
 void apply_strike(World& w, const Command& c);                  // OP_STRIKE
 bool plot_holds_land(const World& w, const Situation& s);        // a town outside the capital that would rise with it
-bool plot_may_strike(const World& w, EntityId faction);         // a plot old and strong enough, with no player in it
+bool plot_may_strike(const World& w, EntityId faction);         // a plot old and strong enough, led by no player
+bool leader_dares(const World& w, EntityId actor, EntityId faction, const Situation& s);   // its leader strikes on a player member's word
 EventId town_grievance(const World& w, EntityId town, EntityId crown);   // what a rising town holds against its crown (0: nothing)
 EventId war_grievance(const World& w, EntityId a, EntityId b);  // what a holds against b, from the history (0: nothing)
 void news_day(World& w, Tick t);                                // daily, serial: a player's deeds reach the towns they are told in
@@ -257,6 +258,19 @@ struct PlotOdds {
     bool lands = false;
 };
 PlotOdds plot_odds(const World& w, EntityId actor, EntityId faction);
+bool acclaimed(const World& w, EntityId actor, EntityId faction);   // most of the court has sworn: the organiser may sit himself below standing 3
+enum PlotFate : u8 { PFA_GALLOWS = 0, PFA_PRISON = 1, PFA_EXILE = 2 };
+PlotFate plot_fate(const World& w, EntityId actor, EntityId faction, bool leads);
+// The sentence that holds a player among a closed plot's people, and the odds and prices of its ways out (players.cpp).
+struct PlotDoom {
+    u8 kind = 0; EntityId row = 0, realm = 0, by = 0; int slot = 0; Tick since = 0, due = 0;     // kind: PlotSentence; by: the ruler who gave it
+    bool tried_escape = false, tried_plea = false; i32 friends = 0; i64 ransom = 0, pardon = 0;  // cp
+    fx escape = 0, plea = 0;
+};
+PlotDoom plot_doom(const World& w, EntityId person);
+fx friend_heard(const World& w, EntityId person, EntityId who);
+i64 plot_reward(const World& w, EntityId actor, EntityId faction);
+fx plot_leak(const World& w, const Situation& s);              // sys_politics.cpp: found out by the court, a month
 // Winning a person over (persuade, pay `amount` cp, or a claimant asked to stand): the chance they say yes, and the
 // chance they tell the ruler if they say no. `kin`: the ruler's own family, who keep faith.
 struct PlotApproach { fx accept = 0, tell = 0; bool kin = false; };
