@@ -498,3 +498,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 19:34 UTC: GT3 takes of 1224_192911_look (3144d7e6): test_region_plan test_far_water test_hub_bridge_ridden test_land_of test_land_haze test_biome_looks test_snow_rule test_region_lands. Results in RES_1224_192911_look_gt3.md.
 - 2026-12-24 19:34 UTC: GT3 takes of 1224_192911_look (3144d7e6): test_region_plan test_biome_looks test_snow_rule test_region_lands test_canopy_fade test_biome_flora test_hamlets_whole test_settlement_tiers. Results in RES_1224_192911_look_gt3.md.
 - 2026-12-24 19:36 UTC: heartbeat (running: 1224_173052_creatures test_creatures, 1224_193057_country_gt3 test_every_script_loads, 1224_193057_country_gt3 test_torch_at_brazier; 52 waiting)
+- 2026-12-24 19:37 UTC: GT3 takes of 1224_193655_weapons (295be02a): test_at_ease test_shot_as_drawn test_yard_lessons_near test_arms_worn. Results in RES_1224_193655_weapons_gt3.md.
