@@ -1,0 +1,1 @@
+{"req": "1224_205607_cloud-y-join8_gt3", "name": "test_opening_g32_scene_gate", "wt": "/home/user/w/yjoin8", "cmd": "exec $G --headless --path game --script res://people/tests/test_opening_g32_scene_gate.gd", "guard": 2700, "mem": 3.3}

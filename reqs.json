@@ -119,5 +119,17 @@
  "1224_204652_motion-ride_gt3": {
   "branch": "claude/prod-motion-ride",
   "commit": "dd6ae4374"
+ },
+ "1224_205607_cloud-y-join8_gt3": {
+  "branch": "claude/cloud-y-join8",
+  "commit": "2d5f2a343"
+ },
+ "1224_205625_weapons_gt3": {
+  "branch": "claude/prod-weapons-aim",
+  "commit": "dde271ad4"
+ },
+ "1224_210319_perf-way3_gt3": {
+  "branch": "claude/prod-perf-way",
+  "commit": "e1f196404"
  }
 }
