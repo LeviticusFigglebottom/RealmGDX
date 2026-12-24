@@ -146,6 +146,37 @@ func _fog_ok(mk: MapKnowledge) -> bool:
 		and mk.reveal(0, Vector3(0, 0, 0), 36.0) == 0 and mk.revealed_cells(0) == n
 
 
+func _country_line(mill: RumourMill) -> String:
+	var far := {"id": "far", "topic": "wonder", "level": 1, "name": "the giant tree", "pos": Vector3(1200, 0, -1200), "road": "road_3", "road_words": "the road to Halafell", "town": "Osundor", "source": "place"}
+	var c := mill.compose(11, {"kind": "pedlar", "id": "t", "pos": Vector3.ZERO, "country": true, "town": "Belorgard"}, [far], {}, 3, 0)
+	return String(c.get("line", ""))
+
+
+func _country_ok(mill: RumourMill) -> bool:
+	var l := _country_line(mill)
+	var far := {"id": "far", "topic": "wonder", "level": 1, "name": "the giant tree", "pos": Vector3(1200, 0, -1200), "road": "", "source": "place"}
+	return l.contains("A good mile north-east along the road to Halafell") and l.contains(", by Osundor") \
+		and mill.compose(11, {"kind": "child", "id": "t", "pos": Vector3.ZERO, "country": true}, [far], {}, 3, 0).is_empty() \
+		and mill.compose(11, {"kind": "pedlar", "id": "t", "pos": Vector3.ZERO}, [far], {}, 3, 0).is_empty()
+
+
+## The kinds of place nobody can say anything of.
+static func _mute_kinds(mill: RumourMill, kinds: Dictionary) -> Array:
+	var out: Array = []
+	var topics: Dictionary = (mill.data["topics"] as Dictionary)["template"]
+	for k: String in kinds:
+		var e: Dictionary = kinds[k]
+		var t := String(topics.get(String(e.get("template", "")), ""))
+		var c: Dictionary = (mill.data["claims"] as Dictionary).get(t, {}) if t != "" else {}
+		var tellers := 0
+		for tk: String in (mill.data["tellers"] as Dictionary):
+			if mill.data["tellers"][tk] is Dictionary and float(((mill.data["tellers"][tk] as Dictionary).get("topics", {}) as Dictionary).get(t, 0.0)) > 0.0:
+				tellers += 1
+		if String(e.get("title", "")) == "" or not c.has("1") or not (c.get("truth", {}) as Dictionary).has("0") or tellers < 2:
+			out.append(k)
+	return out
+
+
 func _run() -> void:
 	var mill := RumourMill.new()
 	_gate("RM0", not mill.data.is_empty() and mill.teller_row("guard").has("odds"), "rumours.json loads with its teller table")
@@ -249,6 +280,18 @@ func _run() -> void:
 	var bb := RumourBook.new()
 	_gate("MK5", refused == corrupt.size() and back.state_hash(0) == good and not bool(bb.from_dict(0, {"schema_version": 1, "rumours": {"r1": {"state": "rumoured?"}}, "told": {}, "heard": []}).ok),
 		"a corrupt save is refused whole; the slot keeps what it had", "refused %d/%d" % [refused, corrupt.size()])
+
+	# ---------------------------------------------------------------- the open country
+	_gate("RC1", _country_ok(mill), "in the open country a carter tells of a place a mile off by its road and the town it lies by; a child does not", _country_line(mill))
+	var sr := RumourMill.new()
+	sr.fault = "short_reach"
+	_gate("RC1p", not _country_ok(sr), "planted fault: nobody speaks of what lies past the last houses")
+	var place_kinds: Dictionary = DataRoot.load_json("surfacing/wild_places.json").get("places", {})
+	var mute := _mute_kinds(mill, place_kinds)
+	_gate("RC2", place_kinds.size() >= 88 and mute.is_empty(), "every kind of place has a name, something to be said of it, true and untrue, and two kinds of people who tell it", "%d kinds; %s" % [place_kinds.size(), str(mute)])
+	var odd := place_kinds.duplicate(true)
+	odd["planted"] = {"title": "the planted place", "template": "nobody_knows"}
+	_gate("RC2p", _mute_kinds(mill, odd) == ["planted"], "planted fault: a kind nobody can speak of is found")
 
 	# ---------------------------------------------------------------- planted faults
 	var liar := RumourMill.new()

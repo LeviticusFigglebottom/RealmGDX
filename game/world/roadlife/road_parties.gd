@@ -199,11 +199,21 @@ static func parties_on(d: Dictionary, road: Dictionary, ctx: Dictionary) -> Arra
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["id"]) < int(b["id"]))
 	for c_v: Variant in ctx.get("chronicle", []) as Array:
 		var c: Dictionary = (c_v as Dictionary).duplicate()
-		var cs := float(c.get("s_at", 0.0)) + float(c.get("heading", 1.0)) * RoadLifeMix.m_per_game_min(float(c.get("speed_mps", 1.0))) * maxf(0.0, T - float(c.get("t_at", T)) - float(halts.get(String(c.get("sid", "")), 0.0)))
-		if cs < s0 or cs > s1:
+		var held := float(halts.get(String(c.get("sid", "")), 0.0))
+		var on := maxf(0.0, T - float(c.get("t_at", T)) - held)
+		var whole := bool(c.get("whole", false))       # on a way of the country (RoadRoutes): it camps at night and walks the whole road
+		if whole:
+			on = moving_min(d, float(c.get("t_at", T)), T, true, false, pauses, held)
+		var cs := float(c.get("s_at", 0.0)) + float(c.get("heading", 1.0)) * RoadLifeMix.m_per_game_min(float(c.get("speed_mps", 1.0))) * on
+		if whole:
+			# On the crossroads itself it belongs to the road it goes on by, so it never stands there twice.
+			var last := cs >= len_m if float(c.get("heading", 1.0)) > 0.0 else cs <= 0.0
+			if cs < 0.0 or cs > len_m or last:
+				continue
+		elif cs < s0 or cs > s1:
 			continue
 		c["s"] = cs
-		c["state"] = "halt" if float(halts.get(String(c.get("sid", "")), 0.0)) > 0.0 and bool(c.get("halted_now", false)) else ("camp" if camp_now else "moving")
+		c["state"] = "halt" if bool(halts.get(String(c.get("sid", "")) + ":now", false)) else ("camp" if camp_now else "moving")
 		c["road"] = String(road.get("id", ""))
 		out.push_front(c)
 	# The hard bound: never more than cap_per_km on any km of the shown stretch (each km counted from the road's
@@ -355,11 +365,23 @@ static func chronicle_on_road(d: Dictionary, road: Dictionary, cp: Dictionary, h
 	var bearing: Vector2 = road.get("bearing", Vector2.ZERO)
 	if dist > 1.0 and bearing != Vector2.ZERO and rel.normalized().dot(bearing) < float((d.get("chronicle", {}) as Dictionary).get("bearing_dot_min", 0.3)):
 		return {}
-	var goal := int(cp.get("destination", cp.get("goal", 0)))
-	var origin := int(cp.get("origin", cp.get("home", 0)))
-	var heading := -1.0 if goal == home_sid else 1.0
-	var from := String(names.get(origin, names.get(0, "")))
-	var to := String(names.get(goal, names.get(0, "")))
+	var out := chronicle_rec(d, cp, t_at, names)
+	out["road"] = String(road.get("id", ""))
+	out["s_at"] = dist
+	out["dist_m"] = dist
+	out["heading"] = -1.0 if int(cp.get("destination", cp.get("goal", 0))) == home_sid else 1.0
+	return out
+
+
+## What is the same of a Chronicle party wherever it is drawn: who they are, whence, whither and what they carry. {} for a kind
+## the roads do not show.
+static func chronicle_rec(d: Dictionary, cp: Dictionary, t_at: float, names: Dictionary) -> Dictionary:
+	var kind := String(cp.get("kind", ""))
+	var cd: Dictionary = (d.get("chronicle", {}) as Dictionary).get(kind, {}) as Dictionary
+	if cd.is_empty():
+		return {}
+	var from := String(names.get(int(cp.get("origin", cp.get("home", 0))), names.get(0, "")))
+	var to := String(names.get(int(cp.get("destination", cp.get("goal", 0))), names.get(0, "")))
 	var id := int(cp.get("id", 0))
 	var people_r: Array = cd.get("people", [2, 4]) as Array
 	var people := clampi(int(cp.get("troops", people_r[0])), int(people_r[0]), int(people_r[1]))
@@ -367,8 +389,11 @@ static func chronicle_on_road(d: Dictionary, road: Dictionary, cp: Dictionary, h
 	var animals := 0
 	if not an.is_empty():
 		animals = int((an.get("count", [1, 1]) as Array)[0])
-	return {"id": -id, "sid": "c%d" % id, "kind": kind, "road": String(road.get("id", "")), "s_at": dist, "t_at": t_at, "heading": heading,
-		"from": from, "to": to, "place_tag": "settlement", "dist_m": dist, "people": people, "names": names_of(int(cp.get("id", 1)), id, people),
+	var out := {"id": -id, "sid": "c%d" % id, "kind": kind, "road": "", "s_at": 0.0, "t_at": t_at, "heading": 1.0,
+		"from": from, "to": to, "place_tag": "settlement", "dist_m": 0.0, "people": people, "names": names_of(int(cp.get("id", 1)), id, people),
 		"animals": animals, "species": String(an.get("species", "")), "outfit": String(an.get("outfit", "")), "dog": false, "rides": false,
 		"trades": bool(cd.get("trades", false)), "chronicle": true, "chronicle_id": id, "speed_mps": float(cd.get("speed_mps", 1.0)), "round_trip": false,
 		"role": String(cd.get("role", "merchant")), "prop": "", "teller": String(cd.get("teller", "traveller"))}
+	if kind == "army":
+		out["troops"] = int(cp.get("troops", people))   # as many as march; the road shows the head of the column
+	return out

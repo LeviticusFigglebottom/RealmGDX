@@ -784,6 +784,7 @@
     "fact_to": "Bound for",
     "fact_state": "Now",
     "fact_count": "Their number",
+    "fact_load": "Their load",
     "state_words": {
       "moving": "on the road",
       "camp": "camped for the night",

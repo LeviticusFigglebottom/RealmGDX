@@ -60,6 +60,8 @@ var _talk_mode := ""
 var _home_vox := Vector2.ZERO
 var _home_sid := 0
 var _names_by_sid: Dictionary = {}
+var _net: Dictionary = {}            # the country's roads as a net (RoadRoutes.graph); {} without the open country
+var _under_way: Dictionary = {}      # chronicle id -> its record on each road of its way
 var _world_names: Dictionary = {}    # WildWorldRead's words: realm, enemy, place, home
 
 
@@ -288,6 +290,9 @@ func _read_chronicle(lv: Node, T: float) -> void:
 				cps.append(p_v)
 	var bound := _bound_caravans(lv)
 	var d := RoadLifeMix.doc()
+	if not _net.is_empty():
+		_country_parties(ch, view_v as Object, bound, names, T)
+		return
 	for id: String in _roads.keys():
 		var r: Dictionary = _roads[id]
 		if bool(r.get("region", false)) and not bool(r.get("from_hub", false)):
@@ -301,6 +306,71 @@ func _read_chronicle(lv: Node, T: float) -> void:
 				list.append(rec)
 		if not list.is_empty():
 			_chron[id] = list
+
+
+## With the country open: every caravan and host of the Chronicle that travels this country's roads, on its own way (RoadRoutes).
+## One within sight of the player walks on by its own legs from where it was seen, whatever the Chronicle says of its place
+## since, to the end of its way; it is set right again once he has lost sight of it.
+func _country_parties(ch: Object, vw: Object, bound: Dictionary, names: Dictionary, T: float) -> void:
+	var d := RoadLifeMix.doc()
+	var seen := {}
+	for p: Dictionary in _near:
+		if bool(p.get("chronicle", false)):
+			seen[int(p.get("chronicle_id", 0))] = true
+	var vox := {}
+	for st_v: Variant in ch.call(&"get_settlements"):
+		if st_v is Dictionary:
+			vox[int((st_v as Dictionary)["id"])] = Vector2(float((st_v as Dictionary).get("x", 0)), float((st_v as Dictionary).get("z", 0)))
+	var cps: Array = []
+	if vw != null and vw.has_method(&"get_active_caravans"):
+		for c: Variant in vw.call(&"get_active_caravans"):
+			if c is Dictionary:
+				var cd: Dictionary = (c as Dictionary).duplicate()
+				cd["kind"] = "caravan"
+				cps.append(cd)
+	if ch.has_method(&"get_parties"):
+		for p_v: Variant in ch.call(&"get_parties"):
+			if p_v is Dictionary and String((p_v as Dictionary).get("kind", "")) == "army":
+				cps.append(p_v)
+	var kept := {}
+	for id: int in seen:
+		if _under_way.has(id):
+			kept[id] = _under_way[id]
+	for cp: Dictionary in cps:
+		var id := int(cp.get("id", 0))
+		if kept.has(id) or bound.has(id):
+			continue
+		var rt := RoadRoutes.route(_net, cp, vox)
+		if rt.is_empty():
+			continue
+		var rec := RoadParties.chronicle_rec(d, cp, T, names)
+		if not rec.is_empty():
+			_halts.erase(rec["sid"])                 # set down anew: what it was held up by before is in the Chronicle's place for it
+			rec["load"] = load_words(cp.get("cargo_manifest", {}))
+			kept[id] = RoadRoutes.on_roads(rt, rec)
+	_under_way = kept
+	var ids: Array = kept.keys()
+	ids.sort()
+	for id: int in ids:
+		for rec: Dictionary in kept[id]:
+			if not _chron.has(rec["road"]):
+				_chron[rec["road"]] = []
+			(_chron[rec["road"]] as Array).append(rec)
+
+
+## What a caravan carries, the most of it first: "grain, cloth and salt"; "" when it goes empty.
+static func load_words(man: Variant) -> String:
+	if not (man is Dictionary):
+		return ""
+	var ks: Array = (man as Dictionary).keys().filter(func(k: Variant) -> bool: return float(man[k]) > 0.0)
+	ks.sort_custom(func(a: Variant, b: Variant) -> bool: return float(man[a]) > float(man[b]) or (float(man[a]) == float(man[b]) and String(a) < String(b)))
+	var w: Array = ks.slice(0, 3).map(func(k: Variant) -> String: return String(k).replace("_", " "))
+	return "" if w.is_empty() else (String(w[0]) if w.size() == 1 else ", ".join(w.slice(0, -1)) + " and " + String(w[-1]))
+
+
+## Every Chronicle party on this country's ways now: {chronicle id: [its record on each road]} (tests, the map).
+func under_way() -> Dictionary:
+	return _under_way
 
 
 func _bound_caravans(lv: Node) -> Dictionary:
@@ -383,6 +453,11 @@ func _ensure_roads(lv: Node) -> void:
 		return
 	_roads_for = wid
 	_roads = build_roads(lv)
+	_net = {}
+	_under_way = {}
+	var reg: Variant = w.get(&"region") if w != null else null
+	if reg is Object and is_instance_valid(reg) and (reg as Object).get(&"design") is RegionDesign:
+		_net = RoadRoutes.graph(_roads, ((reg as Object).get(&"design") as RegionDesign).plan)
 	_facts_t = -INF                                  # another town's roads: the Chronicle's parties are read anew
 
 
@@ -719,8 +794,10 @@ func _present_talk(lv: Node, body: String) -> Dictionary:
 		{"k": String(td.get("fact_from", "")), "v": String(p.get("from", ""))},
 		{"k": String(td.get("fact_to", "")), "v": String(p.get("to", ""))},
 		{"k": String(td.get("fact_state", "")), "v": String(sw.get(String(p.get("state", "moving")), ""))},
-		{"k": String(td.get("fact_count", "")), "v": str(int(p.get("people", 1)))},
+		{"k": String(td.get("fact_count", "")), "v": str(int(p.get("troops", p.get("people", 1))))},
 	]
+	if String(p.get("load", "")) != "":
+		facts.append({"k": String(td.get("fact_load", "")), "v": String(p["load"])})
 	_ensure_card(lv, slot)
 	last_card = {"title": fill(String(td.get("title", "")), v), "subtitle": fill(String(td.get("subtitle", "")), v), "body": body,
 		"facts": facts, "choices": choices, "show_hints": true, "realm_material": "manuscript"}
@@ -901,6 +978,9 @@ func vars_of(p: Dictionary) -> Dictionary:
 	var r: Dictionary = _roads.get(String(p.get("road", "")), {})
 	var rn: Dictionary = WildEncounterDirector.doc().get("road_names", {}) as Dictionary
 	var left := absf(float(p.get("dist_m", 0.0)) - float(p.get("s", 0.0))) if float(p.get("heading", 1.0)) > 0.0 else float(p.get("s", 0.0)) + float(r.get("inner_dist_m", 0.0))
+	if p.has("ends_m"):                              # on a way over several roads: to the end of the way
+		var on_road := float(p.get("s", 0.0)) if float(p.get("heading", 1.0)) > 0.0 else float(r.get("len", 0.0)) - float(p.get("s", 0.0))
+		left = maxf(0.0, float((p["ends_m"] as Array)[1]) - float((p["ends_m"] as Array)[0]) - on_road)
 	var dw: Dictionary = td.get("distance_words", {}) as Dictionary
 	var dist := String(dw.get("near", "")) if left < 500.0 else fill(String(dw.get("far", "")), {"km": "%.1f" % (left / 1000.0)})
 	var greet := _greet_line(p)

@@ -12,7 +12,8 @@
     "heard_fade_days": 10,
     "told_keep": 64,
     "resolve_m": 22.0,
-    "teller_reach_m": 320.0
+    "teller_reach_m": 320.0,
+    "country_reach_m": {"": 700.0, "innkeeper": 1200.0, "guard": 1000.0, "hunter": 1600.0, "traveller": 2000.0, "pedlar": 2000.0, "pilgrim": 2000.0, "courier": 2000.0, "child": 320.0}
   },
   "tellers": {
     "doc": "The teller table. odds: the chance a told rumour is true / exaggerated / false; on a topic in `accurate` the `accurate_odds` hold instead (a guard is right about outlaws, a hunter about beasts). topics: what the teller likes to talk about (weights; 0 = never). heard_bonus: weight on something a traveller saw (an innkeeper repeats travellers). per_day: rumours one teller tells one slot a day. exaggerate_by: how many steps bigger an exaggeration is. false_topics: what a false rumour claims instead. voice: how they say it; mark: the map mark in their words. sells: the teller sells the valley's map and a traveller's book in talk (an innkeeper keeps a few for travellers; a trader out of their stall).",
@@ -113,7 +114,9 @@
   "way": {
     "doc": "The direction in words: a distance band, a bearing from where the teller stands, the road it lies along (or the landmark itself).",
     "near_m": 90.0, "far_m": 170.0,
-    "dist": {"near": "just past the last houses", "mid": "a short walk", "far": "a good walk"},
+    "dist": {"near": "just past the last houses", "mid": "a short walk", "far": "a good walk", "half": "half a mile", "mile": "a good mile", "miles": "two miles and more"},
+    "miles": [[500.0, "half"], [1150.0, "mile"], [2400.0, "miles"]],
+    "by": ", by {town}",
     "dir": ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"],
     "along": "{dist} {dir} along {road}",
     "off": "{dist} {dir}, off the road",
