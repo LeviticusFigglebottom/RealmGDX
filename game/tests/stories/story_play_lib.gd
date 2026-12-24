@@ -422,7 +422,8 @@ func _by_the_streets(to: Vector3, stop: float) -> float:
 			if v._is_any_modal_open() or _flat(pos(), from) > LOOK_M:
 				break
 	if _flat(pos(), to) > stop + 0.6:
-		print("  WALK stuck at (%.1f,%.1f,%.1f) on the way to (%.0f,%.0f); HUD '%s'; %d snags" % [pos().x, pos().y, pos().z, to.x, to.z, prompt(), _snags.size()])
+		print("  WALK stuck at (%.1f,%.1f,%.1f) on the way to (%.0f,%.0f); HUD '%s'; %d snags; %s" % [pos().x, pos().y, pos().z, to.x, to.z, prompt(), _snags.size(),
+			"held by '%s' %s" % [card_line().left(80), card_ids()] if v._is_any_modal_open() else "nothing open"])
 		_snags.clear()                                    # it led nowhere: what he took for walls is forgotten
 	return _flat(pos(), to)
 

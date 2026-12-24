@@ -71,6 +71,7 @@ func _before(at: Vector3, anchor: Vector3) -> String:
 		LJ.stand(p.v, Vector3(side.x, p.v.world.landscape.ground_y_at(side.x, side.z), side.z))
 		p.look_at(at)
 		await p.frames(6)
+		await LJ.answer_official(self, p.v)                  # the realm's man at the bridge has a card up till he is answered
 		p.look_at(at)
 		await p.frames(4)
 		pr = p.prompt()
@@ -156,7 +157,7 @@ func _run() -> void:
 				await p.press_card("close")
 				await p.close_all()
 			if not read.contains(String(m["title"])):
-				unseen.append("%s.%s at %s: HUD '%s'" % [lid, en, m["at"], pr])
+				unseen.append("%s.%s at %s: HUD '%s' card '%s'" % [lid, en, m["at"], pr, p.card_line().left(80)])
 	_gate("MK2", n >= 41 and unseen.is_empty(), "%d marks, each named by the HUD and read with E" % n, unseen)
 	var house := Vector3.INF
 	for i in 3600:                                           # the first walled ground from the green outward

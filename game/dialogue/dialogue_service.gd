@@ -1046,11 +1046,17 @@ func _stake(player_id: int, npc: int, verb: String, sess: Dictionary) -> Diction
 	return (stake_fn.call(player_id, npc) as Dictionary).get(verb, {})
 
 
+## Whoever is this honest is insulted by coin and takes none, whatever the luck and whatever it is for.
+const INSULTED := 60
+
+
 ## The chance that they agree to keep quiet. Coin: the asking price is already fair, so more of it than four days'
 ## living adds nothing; an honest one is hard to buy, harder over a grave crime or one done to them. Fear: Threaten's own.
 func silence_p(verb: String, player_id: int, npc: int, c: Dictionary, st: Dictionary) -> float:
 	if verb != "bribe":
 		return attitude_p(verb, player_id, npc, c)
+	if grammar.pole_value(c, "honest") >= INSULTED:           # not for silence either: he refused a purse, and a second one about the first
+		return 0.0
 	var income := maxf(float(store.persons[npc].wealth) / 65536.0 / 30.0, 0.5)
 	var add := -0.6 * float(maxi(grammar.pole_value(c, "honest"), 0)) - (20.0 if bool(st.get("grave", false)) else 0.0) - (10.0 if bool(st.get("victim", false)) else 0.0)
 	return attitude_p(verb, player_id, npc, c, {"r": minf(float(st.price) / income, 4.0), "add": add})
@@ -1122,7 +1128,7 @@ func _attitude(player_id: int, npc: int, verb: String, c: Dictionary, sess: Dict
 	var income := maxf(float(store.persons[npc].wealth) / 65536.0 / 30.0, 0.5)
 	var p := attitude_p(verb, player_id, npc, c, {"r": coin / income})
 	var ok := roll < p
-	if verb == "bribe" and grammar.pole_value(c, "honest") >= 60:
+	if verb == "bribe" and grammar.pole_value(c, "honest") >= INSULTED:
 		ok = false   # one whom the offer insults (below) does not take it, whatever the luck
 	attitude_seq += 1   # cloud SK: learning by doing reads the newest try
 	last_attitude = {"seq": attitude_seq, "verb": verb, "ok": ok, "npc": npc, "player": player_id, "p": p}
@@ -1148,9 +1154,9 @@ func _attitude(player_id: int, npc: int, verb: String, c: Dictionary, sess: Dict
 				store.submit_deed({"kind": "Bribe", "agent": player_id, "targets": [npc], "place": store.venue, "magnitude": 0.3,
 					"payload": [coin, 0], "witnesses": _witnesses(player_id, npc), "attribution": 0, "slot": store.slot_of(player_id)})
 			else:
-				var sym2 := "attitude.bribe.insulted" if pol.call("honest") >= 60 else "attitude.bribe.refused"
+				var sym2 := "attitude.bribe.insulted" if pol.call("honest") >= INSULTED else "attitude.bribe.refused"
 				_line(lines, npc, _say(c, sym2, _seed(npc, "bribe_fail", int(sess.turn)), player_id), "attitude", "angry" if sym2 == "attitude.bribe.insulted" else "stern")
-				if pol.call("honest") >= 60:
+				if pol.call("honest") >= INSULTED:
 					# The attempt becomes a witnessed Bribe Deed (no coin moves).
 					store.submit_deed({"kind": "Bribe", "subkind": "refused", "agent": player_id, "targets": [npc], "place": store.venue,
 						"magnitude": 0.3, "payload": [0, 0], "witnesses": _witnesses(player_id, npc) + [npc], "trace": 2,

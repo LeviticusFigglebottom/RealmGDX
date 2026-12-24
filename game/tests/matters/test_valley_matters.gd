@@ -352,6 +352,7 @@ func _run_two() -> void:
 	LJ.stand(v, Vector3(6.0, 0.0, 9.0))                     # by the well side of the green, away from the square's places
 	vm._cool = 0.0
 	var near := await _until(func() -> bool: return String(vm.state()["phase"]) == "linger", 150.0)
+	var state13 := str(vm.state()).left(300)
 	var at2: Array = vm.state()["spot"]
 	var off := Vector2(6.0, 9.0).distance_to((at2[0] + at2[1]) * 0.5) if at2.size() == 2 else -1.0
 	vm._let_go(v)
@@ -373,7 +374,7 @@ func _run_two() -> void:
 		var fl: Array = talk.last_response.get("lines", [])
 		folk = String((fl[0] as Dictionary)["text"]) if not fl.is_empty() else ""
 		talk.close()
-	_ok("VM13", near and off > 0.0 and off < 9.0 and open_line.to_lower().contains("the stall toll") and folk.contains("toll") and folk.contains("I hold with"), "they have it out near where he is; anyone he asks says who, over what, and whom they side with", ["%.1f m" % off, open_line, folk, others])
+	_ok("VM13", near and off > 0.0 and off < 9.0 and open_line.to_lower().contains("the stall toll") and folk.contains("toll") and folk.contains("I hold with"), "they have it out near where he is; anyone he asks says who, over what, and whom they side with", ["%.1f m" % off, near, state13, open_line, folk, others])
 	# VM38: where the paper is, and a second answer that goes further; the row has a number key
 	var hear := func(key: String, row: String) -> Array:
 		talk.talking_key = key

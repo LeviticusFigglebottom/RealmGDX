@@ -216,7 +216,7 @@ talk's Bribe and Threaten, the people's memories, the charge sheet and the assiz
 | To whom | only somebody the player **can know of**: the witness the notice named ("Tessa saw you"), the one it was done to, or whoever has said it to the player's face ("What do folk say of me?" finds the "2 others") |
 | The price | the crime's own fine, up to half more from the honest and up to half more from the greedy, half from one who only heard; a **victim wants what was taken (coin and ware) besides**, so a robbed keeper costs more than the theft gave. At least 10 a crime, 600 in all |
 | Coin taken | they say nothing of it **for good**: no gossip, no night's report, no word on the hour, no place at the assize. The Bribe itself is known to them alone |
-| Coin refused | an honest one (30 or more) or a guard tells the watch there and then: **offering a bribe** is a charge of its own, and they are its witness. Anyone else only says no. The answer is the same all day |
+| Coin refused | a very honest one (60 or more) always refuses; an honest one (30 or more) or a guard tells the watch there and then: **offering a bribe** is a charge of its own, and they are its witness. Anyone else only says no. The answer is the same all day |
 | A threat that works | the same silence, of the threat too, for **1 to 7 days**: two for most, up to seven for the timid, one for the bold (`PeopleSim.fear_days`). Then it all may come out: the crime and the threat, two charges. Coin can replace fear |
 | A threat that fails | always told: **making threats** |
 | Being seen at it | whoever stands within 6 m and looks (`ValleyDeeds.TALK_SEEN_M`, the witness rule's own sight) is a witness of the bribe or the threat |
