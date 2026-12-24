@@ -26,6 +26,8 @@ static func plan(spec: Dictionary) -> Dictionary:
 		r = minf(r, 2.9)
 	var room := 7.4 - r - (2.5 if form == "rath" else 0.6)
 	var at := Vector2((float(u.call(6)) * 2.0 - 1.0) * room, lerpf(-room, minf(5.6 - r - (1.4 if form == "rath" else 0.0), room), float(u.call(7))))
+	if form == "rath":                                                        # its door is beside the way, not in it
+		at.x *= 0.25
 	var to := (PoiBody.spot_of("fairy_ring") - at).normalized()
 	var rings: Array = [[at, r]]
 	if form == "twin":                                                       # the child lies on whichever side there is more room
@@ -58,7 +60,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var p := plan(spec)
 	var r: float = p["r"]
 	var at: Vector2 = p["at"]
-	var side: float = p["side"]                                    # which way what is not its front is turned
+	var side: float = p["side"]
 	var form := String(p["form"])
 	var sd := int(spec["seed"])
 	if form == "rath":
@@ -68,7 +70,6 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 				return t + PoiBody.land_at(spec, x, z) if t > 0.06 else Kit.NONE,
 			func(i: int, k: int, _y: int) -> String: return "rank" if Kit.noise(sd, float(i) * S, float(k) * S, 1.1) > 0.6 else "ground", "soil")
 		c.restand(0, 0, c.sx - 1, c.sz - 1)
-		_door(c, spec, p)
 	var front := atan2((p["to"] as Vector2).x, (p["to"] as Vector2).y)
 	for g: Array in p["rings"]:
 		_ground(c, spec, g[0], g[1])
@@ -102,9 +103,11 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var held: Array = []
 	for g: Array in p["rings"]:
 		held.append(Vector3((g[0] as Vector2).x, (g[0] as Vector2).y, float(g[1]) + (1.9 if form == "rath" else 0.85)))
-	if form == "rath":
-		held.append(_doorstep(p))
 	held.append(_log(c, spec, p, held))
+	if form == "rath":                                                       # its door on the side the log is not
+		p["side"] = 1.0 if (held.back() as Vector3).x < at.x else -1.0
+		_door(c, spec, p)
+		held.append(_doorstep(p))
 	if form == "thorn":
 		for t in 24:
 			var a := front + PI + (Kit.u(spec, 9) - 0.5) * 3.4 + 0.26 * float(t)
@@ -320,10 +323,10 @@ static func _crust(c: PoiCanvas, q: Vector2) -> void:
 		c.fill("crust", i + e.x, c.ground_at(i + e.x, k + e.y), k + e.y, i + e.x, c.ground_at(i + e.x, k + e.y), k + e.y)
 
 
-## Where its door is, and the room before it: to the side the way does not take.
+## Where its door is, and the room before it: its side is `p.side`.
 static func _doorstep(p: Dictionary) -> Vector3:
 	var at: Vector2 = p["at"]
-	return Vector3(at.x + (float(p["side"]) if absf(at.x) < 0.8 else signf(at.x)) * 1.9, at.y + sqrt(maxf(pow(float(p["r"]) + 1.6, 2.0) - 3.6, 0.5)), 1.0)
+	return Vector3(at.x + float(p["side"]) * 1.9, at.y + sqrt(maxf(pow(float(p["r"]) + 1.6, 2.0) - 3.6, 0.5)), 1.0)
 
 
 ## A door in the mound's foot: two stones and a lintel, knee high, and a light far in.

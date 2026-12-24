@@ -3,8 +3,8 @@
  "doc": "Lane Y's kinds of place (docs/cloud/y/BODIES.md has every key).",
  "kinds": {
   "hot_spring": {
-   "half": [7.5, 7.5], "height": 7.0, "lay": "level", "ground": "level",
-   "spot": [0.0, 6.2], "seen": 420.0,
+   "half": [9.0, 9.0], "height": 7.0, "lay": "level", "ground": "level",
+   "spot": [0.0, 8.0], "seen": 420.0,
    "by_card": ["gossip"], "passes": ["state"],
    "people": [
     {"hook": "person:carter", "look": {"role": "commoner", "sex": "m"}, "does": "talk", "hours": [9.0, 18.0]},
@@ -40,7 +40,7 @@
   "waterfall_grotto": {
    "half": [8.0, 7.5], "height": 11.0, "lay": "level", "ground": "cliff",
    "spot": [0.0, 5.8], "seen": 520.0,
-   "by_card": ["look"], "passes": ["state"],
+   "by_card": ["look"], "fray": false, "passes": ["state"],
    "beasts": [
     {"hook": "beast:dipper", "species": "songbird", "clip": "perch"}
    ]

@@ -5,6 +5,7 @@ extends RefCounted
 
 const S := PoiCanvas.S
 const NONE := -99.0
+const WAIN := "cart"                    # theme-lint: ok (the name of a symbol of PoiSymbols)
 
 
 static func u(spec: Dictionary, n: int, salt := 29) -> float:
@@ -456,7 +457,7 @@ static func about(c: PoiCanvas, spec: Dictionary, kind: String, of: Array, n: in
 
 ## How much room each takes (metres round its middle).
 const ROOM := {"wall": 1.5, "stones": 1.1, "boulders": 1.2, "thorn": 1.7, "dead": 1.3, "hedge": 1.3, "graves": 1.4, "cairn": 1.0, "logs": 1.2, "fence": 1.5, "way_post": 0.5,
-	"stump": 0.7, "pots": 0.8, "crag": 1.6}
+	"stump": 0.7, "wain": 1.9, "pots": 0.8, "crag": 1.6}
 
 
 ## What a land has standing about in it.
@@ -512,6 +513,8 @@ static func thing(c: PoiCanvas, spec: Dictionary, what: String, at: Vector2, n: 
 						var o := at + d * (float(s) - 8.0) * 0.125 + Vector2(-d.y, d.x) * (float(q) * 0.32 - 0.48 + float(row) * 0.16)
 						var y := vy_foot(c, spec, at) + row * 2
 						c.fill_id(c.shade("deadwood", q, row, n), c.vi(o.x), y - (2 if row == 0 else 0), c.vk(o.y), c.vi(o.x) + 1, y + 1, c.vk(o.y) + 1)
+		"wain":
+			PoiSetpieceGrammar._symbols().draw(WAIN, c, at.x, at.y, int(a), {})
 		"fence":
 			for q in 4:
 				_column(c, spec, "timber", at + d * (float(q) - 1.5) * 0.8, 1, 8 if q != 2 or big < 0.6 else 4, 1)
