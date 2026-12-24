@@ -1,4 +1,4 @@
-# Result 1224_191029_dungeons (part, 11 to come, 20:51 UTC, by GT8)
+# Result 1224_191029_dungeons (part, 10 to come, 20:54 UTC, by GT8)
 - branch: claude/prod-cave-walls@0f9df624; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -9,6 +9,7 @@
 | build_3 | 0 | 877 | 0 | 0 |
 | build_4 | 1 | 741 | 0 | 0 |
 | op_and_lambda_lint | 0 | 181 | 0 | 0 |
+| test_barrow_ways_round | 0 | 312 | 0 | 0 |
 
 **BASE_162dd335_build_beast_nest** (rc=0, 84 s)
 ```
@@ -48,6 +49,11 @@ SUMMARY: 23/24 PASS, 1 FAIL
 **op_and_lambda_lint** (rc=0, 181 s)
 ```
 78 passed in 20.35s
+```
+
+**test_barrow_ways_round** (rc=0, 312 s)
+```
+BARROW_WAYS_ROUND_SUMMARY: passed=3 failed=0
 ```
 
 test_site_dungeon_play runs with --seeds 2, in four parts by --kinds: its default of 8 seeds needs about two hours.
