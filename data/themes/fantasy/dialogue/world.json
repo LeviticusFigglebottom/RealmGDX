@@ -43,7 +43,15 @@
    "{place.faction} holds more towns than I could name. {place.ruler} will never see this one.",
    "One realm, nearly everywhere you can walk. People ask how long it'll hold.",
    "{place.ruler} rules from so far off that the orders arrive stale.",
-   "My grandfather said {place.faction} would last for ever. He said it less often towards the end."
+   "My grandfather said {place.faction} would last for ever. He said it less often towards the end.",
+   "The taxes find us from the far end of {place.faction}. Nothing else does.",
+   "A clerk came from the capital once. He asked us what we were called and wrote it down wrong.",
+   "I've sold wool to a man who'd walked forty days, and he'd never left {place.faction}.",
+   "They change the coins when {place.ruler}'s likeness gets old. That's how we get our news.",
+   "Big as it is, {place.faction} has never sent us a mason. The bridge we mended ourselves.",
+   "You can't fall out with {place.faction}. There's nowhere to go and sulk.",
+   "The soldiers pass through twice a year, and each time they ask the way.",
+   "There's a map of {place.faction} at the bench of justice. We're under the fold."
   ],
   "world.rule.feuding": [
    "{place.ruler} is our lord this year. There are {world.realms_said} realms, and every one wants its neighbour's mill.",
@@ -171,6 +179,54 @@
     "t": "The wild keeps its side of the fence, mostly.",
     "when": [
      "world.wild <= 1"
+    ]
+   },
+   {
+    "t": "Hedgehogs in the kindling. That's been this year's monster.",
+    "when": [
+     "world.wild <= 1"
+    ]
+   },
+   {
+    "t": "My aunt saw a bear. It was a stump, but it was a very good stump.",
+    "when": [
+     "world.wild <= 1"
+    ]
+   },
+   {
+    "t": "I lose more hens to my own dog than to anything in the woods.",
+    "when": [
+     "world.wild <= 1"
+    ]
+   },
+   {
+    "t": "The worst thing on our road is the hole by the second milestone.",
+    "when": [
+     "world.wild <= 1"
+    ]
+   },
+   {
+    "t": "Something howled at midwinter. By morning everyone had seen it, and no two alike.",
+    "when": [
+     "world.wild <= 2"
+    ]
+   },
+   {
+    "t": "Shut your gate at dusk and you'll hear nothing worse than the neighbours.",
+    "when": [
+     "world.wild <= 2"
+    ]
+   },
+   {
+    "t": "There's a wolf the shepherds blame. He'd need to be nine wolves.",
+    "when": [
+     "world.wild <= 2"
+    ]
+   },
+   {
+    "t": "Carry a stick, and look as if you'd use it. That does for most things here.",
+    "when": [
+     "world.wild <= 2"
     ]
    }
   ],

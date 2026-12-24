@@ -57,10 +57,10 @@
   "ask": "What will the weather do?",
   "knee": ["My knee's ached since I woke. ", "I've buried three weather-prophets. Listen. ", "Old bones don't lie. "],
   "answers": {
-    "clear": ["It'll clear {when}, {hours}.", "This won't last. Fair sky {when}, {hours}, if the wind keeps."],
-    "overcast": ["It'll cloud over {when}, {hours}. No worse than that, yet.", "Grey sky {when}, {hours}. Dry, though."],
+    "clear": ["It'll clear {when}, {hours}.", "This won't last. Fair sky {when}, {hours}, if the wind keeps.", "Clear sky {when}, {hours}. You'll see the hills again.", "It breaks up {when}, {hours}. I'd hang the bedding out after that."],
+    "overcast": ["It'll cloud over {when}, {hours}. No worse than that, yet.", "Grey sky {when}, {hours}. Dry, though.", "Cloud {when}, {hours}. It'll look worse than it is.", "It dulls over {when}, {hours}. Good weather for digging."],
     "fog": ["The wind's dying. Fog {when}, {hours}. Keep to the road then.", "Fog {when}, {hours}. You won't see the gate from the well."],
-    "rain": ["Rain {when}, {hours}. The swallows are down low already.", "It'll rain {when}, {hours}. Get your washing in."],
+    "rain": ["Rain {when}, {hours}. The swallows are down low already.", "It'll rain {when}, {hours}. Get your washing in.", "You'll want a hood {when}, {hours}. It's coming up from the river.", "Rain {when}, {hours}. The cows have lain down, and they're not often wrong.", "Wet {when}, {hours}. I've put the buckets under the thatch already.", "I make it rain {when}, {hours}. My hay's in, so I don't mind.", "There's rain in that wind. I'd say {when}, {hours}."],
     "storm": ["Storm {when}, {hours}. The rooks have gone home. Do the same.", "There's thunder in it. Storm {when}, {hours}. Don't be under a tree."],
     "snow": ["Snow {when}, {hours}. You can smell it.", "It'll snow {when}, {hours}. See to your boots."],
     "blizzard": ["A white wind {when}, {hours}. People die in those. Be indoors.", "Blizzard {when}, {hours}. If you must travel, go now or not at all."],
