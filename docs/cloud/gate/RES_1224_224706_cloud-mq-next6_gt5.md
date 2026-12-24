@@ -12,3 +12,6 @@ Still to come: test_story_anchor_reach_asked_by_GT5, test_life_regard, test_life
 ```
   [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 258.3 us, idle 17.8 us, live average 223.1 us
 ```
+
+## Notes
+- test_valley_mounts, asked by GT5 for a finding on batch 1: only the time row is red (258 us a ridden tick, under 100 asked, two games beside): a number, no verdict. The wall before the gallop that batch 1 had is gone.
