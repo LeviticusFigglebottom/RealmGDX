@@ -67,6 +67,8 @@ func _run() -> void:
 	root.size = Vector2i(1600, 900)
 	tmp = OS.get_user_data_dir().path_join("controls_remap_journey")
 	DirAccess.make_dir_recursive_absolute(tmp)
+	for f: String in ["bindings_0.cfg", "prefs_0.cfg"]:          # what an earlier run here has saved: every key already moved, no clash left
+		DirAccess.remove_absolute(tmp.path_join("remap_prefs").path_join(f))
 	launcher = FD.make_launcher(self, tmp, "remap")
 	prefs_dir = tmp.path_join("remap_prefs")
 	await u.frames(6)

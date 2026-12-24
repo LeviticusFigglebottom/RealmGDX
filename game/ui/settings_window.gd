@@ -174,6 +174,7 @@ const FALLBACK_DEFS: Array[Dictionary] = [
 	{"key": "accessibility.text_size", "type": "float", "default": 1.0, "range": [0.85, 1.75], "step": 0.05, "unit": "x",
 		"group": "accessibility"},
 ]
+const STATUS_LINE := "Changes are kept as you make them."
 const ControlsPage := preload("res://ui/settings_controls_page.gd")
 
 var prefs: ClientPrefsStore = null
@@ -260,7 +261,7 @@ func open(tab_id: String = "") -> void:
 		select_tab(tab_id)
 	else:
 		_show_page(active_tab())
-	_set_status("Changes are kept as you make them.")
+	_set_status(STATUS_LINE)
 	_disarm_defaults()
 	visible = true
 	_fit_tabs.call_deferred()
@@ -316,6 +317,7 @@ func set_text_scale(s: float) -> void:
 	_win.configure({"text_scale": _text_scale})
 	_apply_font_floors()
 	_fit_tabs.call_deferred()
+	_fit_status.call_deferred()
 
 
 ## The tab a pref key is shown in ("" when the key is unknown).
@@ -437,10 +439,14 @@ func _build() -> void:
 	_status.custom_minimum_size = Vector2(200, 0)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_win.footer_row.add_child(_status)
+	# The row has its width only once it is laid out: fitted before, the names stood too small until the next change.
+	(_win.tab_row.get_parent() as Control).resized.connect(func() -> void: _fit_tabs.call_deferred())
+	_status.resized.connect(func() -> void: _fit_status.call_deferred())
 	_btn_defaults = Button.new()
 	_btn_defaults.name = "RestoreDefaultsButton"
 	_btn_defaults.text = "Restore Defaults"
 	_btn_defaults.focus_mode = Control.FOCUS_ALL
+	_btn_defaults.size_flags_vertical = Control.SIZE_SHRINK_CENTER      # its own height, however much room the line keeps
 	_btn_defaults.visible = prefs != null
 	_btn_defaults.pressed.connect(_on_defaults_pressed)
 	_win.footer_row.add_child(_btn_defaults)
@@ -736,7 +742,7 @@ func _build_bindings(box: VBoxContainer) -> void:
 	_controls_page.setup(input_binder, player_slot, {
 		"persist": persist, "prefs": prefs,
 		"write_pref": _write_pref_from_page,
-		"set_status": _set_status,
+		"set_status": _set_status, "say": _say,
 	})
 
 
@@ -879,7 +885,7 @@ func _after_change(key: String, value: Variant) -> void:
 	if key == "accessibility.text_size" and not _dragging_text:
 		set_text_scale(float(value))
 	_disarm_defaults()
-	_set_status("Changes are kept as you make them.")
+	_set_status(STATUS_LINE)
 	if persist and prefs != null and _save_timer != null and _save_timer.is_inside_tree():
 		_save_timer.start(SAVE_DELAY_S)
 
@@ -1032,9 +1038,29 @@ func _set_status(text: String) -> void:
 		_status.text = text
 
 
+## What the player looks at on the Controls page, in the footer; nothing to say of it: the footer's own line.
+func _say(text: String) -> void:
+	_set_status(text if text != "" else STATUS_LINE)
+
+
+## Room in the footer for the longest line the open page may put there, so the page above does not jump from row to row.
+func _fit_status() -> void:
+	if _status == null or not is_inside_tree():
+		return
+	var h := 0.0
+	if active_tab() == "controls" and _controls_page != null and _status.size.x > 1.0:
+		var fs := _status.get_theme_font_size(&"font_size")
+		var font := _status.get_theme_font(&"font")
+		h = font.get_multiline_string_size(String(_controls_page.call(&"longest_line")), HORIZONTAL_ALIGNMENT_LEFT, _status.size.x, fs).y
+		h += float(roundi(h / font.get_height(fs)) - 1) * _status.get_theme_constant(&"line_spacing")
+	_status.custom_minimum_size.y = ceilf(h)
+
+
 # ------------------------------------------------------------------ presentation
 
 func _show_page(id: String) -> void:
+	_set_status(STATUS_LINE)
+	_fit_status.call_deferred()
 	for pid: String in _pages.keys():
 		(_pages[pid] as Control).visible = pid == id
 	# Keep keyboard focus on the open tab's pennant when focus was on the tab row.
@@ -1082,7 +1108,7 @@ func _fit_tabs() -> void:
 			tabs.append(ch as Button)
 	if tabs.is_empty():
 		return
-	var row_w: float = _win.tab_row.size.x
+	var row_w: float = (_win.tab_row.get_parent() as Control).size.x      # the room there is, not what the names take
 	if row_w <= 1.0:
 		row_w = _win.window_rect().size.x - 140.0
 	var sep := float(_win.tab_row.get_theme_constant(&"separation"))
