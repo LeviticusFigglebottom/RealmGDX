@@ -1,4 +1,4 @@
-# Result 1223_191516_perf-arrive (partial, 01:06 UTC, by GT5; 14 of 24)
+# Result 1223_191516_perf-arrive (partial, 01:12 UTC, by GT5; 15 of 24)
 - taken by GT5, 2026-12-23 19:17 UTC
 - branch: claude/prod-perf-arrive @ b5327e20; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -18,8 +18,9 @@
 | test_region_sweep | **red** (exit 1) | 706 | 3.3 | 0 | 0 |
 | test_region_line | PASS | 892 | 5.8 | 0 | 0 |
 | test_region_far | PASS | 283 | 4.6 | 0 | 0 |
+| test_ways_ridden_set_0 | PASS | 340 | 3.9 | 0 | 0 |
 
-Still to come: test_region_sweep_on_5db69a54, test_region_sweep_again, test_country_holds, test_ways_ridden_set_0, test_ways_ridden_set_1, test_ways_ridden_set_2, test_ways_ridden_set_3, test_ways_ridden_set_4, test_ways_ridden_set_5, test_ways_ridden_set_6
+Still to come: test_region_sweep_on_5db69a54, test_region_sweep_again, test_country_holds, test_ways_ridden_set_1, test_ways_ridden_set_2, test_ways_ridden_set_3, test_ways_ridden_set_4, test_ways_ridden_set_5, test_ways_ridden_set_6
 
 ### test_poi_setpieces: failing lines
 ```
