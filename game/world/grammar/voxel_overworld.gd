@@ -35,6 +35,7 @@ var vignette_root: Node3D
 var ground_layer: Array = []        # [variant name, Transform3D] of every undergrowth and cover instance (gate dumps)
 var _relief_tiles: Array = []       # [{mi, centre, half}] terrain tiles with real relief; shadows by distance
 var _craft_cells: Array = []        # [{mi, centre}] craft meshes per 64 m tile; shadows by distance
+var home_shrubs := {}               # FloraField.spot -> [kind, Transform3D] of Belorgard's shrubs, stones and dead wood (tree_stock.gd)
 var _tree_hash := {}                # species -> {Vector2i (32 m cell): [Transform3D]} of every tree, world space
 var _tree_shadow := {}              # species -> MultiMeshInstance3D (shadows only): the trees near the cameras
 var _shadow_focus: Array[Vector3] = []
@@ -953,6 +954,9 @@ func _build_flora() -> void:
 			var bl: Array = buckets[bk]
 			for i in bl.size():
 				bl[i] = FloraField.pose(bl[i], bt)
+				if not bt:
+					var bo := (bl[i] as Transform3D).origin
+					home_shrubs[FloraField.spot(bo.x, bo.z)] = [bk.get_slice("|", 2), bl[i]]
 	LoadTrace.add("flora.scan", lt)
 	if home_flora != null:
 		lt = Time.get_ticks_usec()
