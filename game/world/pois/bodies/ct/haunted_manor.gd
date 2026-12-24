@@ -154,12 +154,13 @@ static func _hall(c: PoiCanvas, z0: int, z1: int, s: int, spec: Dictionary, side
 static func _roof(c: PoiCanvas, x0: int, z0: int, x1: int, z1: int, y: int, s: int) -> void:
 	var mz := (z0 + z1) / 2
 	var hz := (z1 - z0) / 2 + 3
-	for t in range(0, 34, 2):
-		var h := int(hz * (1.0 - t / 34.0))
+	var rise := c.rint(11, 21) * 2
+	for t in range(0, rise, 2):
+		var h := int(hz * (1.0 - t / float(rise)))
 		for i in range(x0 - 2, x1 + 3):
 			var ruin := float(i * s) / float(maxi(x1, -x0)) + (c.h(i / 8, t / 6, 4) - 0.5) * 0.35       # -1 whole .. 1 gone
 			var rib := posmod(i, 13) < 2
-			if ruin > 0.12 and not (rib and t < 30 - int(ruin * 14.0)):
+			if ruin > 0.12 and not (rib and t < rise - 4 - int(ruin * 14.0)):
 				continue
 			if ruin <= 0.12:                 # whole: a ceiling under it, no loft to look into
 				B.box(c, "roof", i, y + t, mz - h, i, y + t + 1, mz + h)
@@ -178,23 +179,25 @@ static func _roof(c: PoiCanvas, x0: int, z0: int, x1: int, z1: int, y: int, s: i
 
 static func _tower(c: PoiCanvas, x: int, z: int, _s: int) -> void:
 	var r := 15
+	var th := c.rint(46, 78)
+	var cap := c.rint(22, 34)
 	for q: Array in [[-r, -r, r, -r + 3], [-r, r - 3, r, r], [-r, -r, -r + 3, r], [r - 3, -r, r, r]]:
-		B.stones(c, "stone", x + q[0], 0, z + q[1], x + q[2], 63, z + q[3])
-	for y: int in [20, 42]:
+		B.stones(c, "stone", x + q[0], 0, z + q[1], x + q[2], th - 1, z + q[3])
+	for y: int in [20, th - 20]:
 		for wz: int in [r]:
 			B.cut(c, x - 2, y, z + wz - 3, x + 2, y + 8, z + wz)
 			B.box(c, "stone2", x - 3, y - 1, z + wz, x + 3, y - 1, z + wz + 1)
-	B.box(c, "stone2", x - r - 1, 64, z - r - 1, x + r + 1, 65, z + r + 1)
+	B.box(c, "stone2", x - r - 1, th, z - r - 1, x + r + 1, th + 1, z + r + 1)
 	if c.r01() < 0.5:
-		for t in 36:
-			var h := int((r + 2) * (1.0 - t / 36.0))
-			B.box(c, "roof", x - h, 66 + t, z - h, x + h, 66 + t, z + h)
-		B.box(c, PoiCanvas.METAL, x, 102, z, x, 106, z)
+		for t in range(0, cap, 2):
+			var h := int((r + 2) * (1.0 - t / float(cap)))
+			B.box(c, "roof", x - h, th + 2 + t, z - h, x + h, th + 3 + t, z + h)
+		B.box(c, PoiCanvas.METAL, x, th + cap, z, x, th + cap + 5, z)
 	else:
 		for q2 in 4:
 			for e: int in [-r, r - 4]:
-				B.stones(c, "stone", x - r + q2 * 9, 66, z + e, x - r + q2 * 9 + 4, 70 - c.rint(0, 3), z + e + 4)
-	B.lit(c, c.at_m(c.cx + x, c.gy + 46, c.cz + z + r + 2), "candle2", 0.8, 5.0)       # the window that is lit
+				B.stones(c, "stone", x - r + q2 * 9, th + 2, z + e, x - r + q2 * 9 + 4, th + 6 - c.rint(0, 3), z + e + 4)
+	B.lit(c, c.at_m(c.cx + x, c.gy + th - 16, c.cz + z + r + 2), "candle2", 0.8, 5.0)       # the window that is lit
 
 
 static func _grounds(c: PoiCanvas, spec: Dictionary, s: int) -> void:

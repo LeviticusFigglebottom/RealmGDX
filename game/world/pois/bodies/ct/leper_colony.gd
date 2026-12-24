@@ -86,9 +86,13 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 
 
 static func _chapel(c: PoiCanvas, x: int, z: int) -> void:
-	var h := B.house(c, x, z, x + 28, z + 38, 23, {"walls": "stone", "roof": "gable", "gable": "stone", "windows": [["e", z + 14, 2], ["w", z + 14, 2]]})
+	var h := B.house(c, x, z, x + 28, z + 38, c.rint(21, 29), {"walls": "stone", "roof": "gable", "gable": "stone", "windows": [["e", z + 14, 2], ["w", z + 14, 2]]})
 	B.box(c, "timber", x + 14, int(h["top"]), z + 36, x + 14, int(h["top"]) + 8, z + 36)
 	B.box(c, "timber", x + 11, int(h["top"]) + 5, z + 36, x + 17, int(h["top"]) + 5, z + 36)
+	if c.r01() < 0.5:                    # a bell-cote over its back gable, as high as they could pay for
+		var ch := c.rint(4, 18)
+		B.stones(c, "stone", x + 9, 0, z - 4, x + 19, int(h["top"]) + ch, z)
+		B.cut(c, x + 12, int(h["top"]) + ch - 7, z - 4, x + 16, int(h["top"]) + ch - 2, z)
 	B.stones(c, "stone", x + 9, 1, z + 5, x + 19, 6, z + 9)
 	B.box(c, "canvas", x + 8, 7, z + 5, x + 20, 7, z + 9)
 	for q: int in [10, 14, 18]:

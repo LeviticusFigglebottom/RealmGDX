@@ -36,13 +36,15 @@ static func _hut(c: PoiCanvas, x: int, z: int, spec: Dictionary) -> void:
 	for az2: int in [z + 5, z1 - 6]:
 		B.box(c, "timber", x - w - 1, 4, az2, x + w + 1, 5, az2 + 1)
 	B.box(c, "timber", x - w, fy - 1, z, x + w, fy, z1)
-	var hv := fy + 19
+	var hv := fy + c.rint(17, 22)
+	var arch := float(c.rint(4, 13))
+	var pipe := c.rint(4, 14)
 	for r: Array in [[-w, z, w, z + 1], [-w, z1 - 1, w, z1], [-w, z, -w + 1, z1], [w - 1, z, w, z1]]:
 		B.bands(c, "plank", x + r[0], fy + 1, r[1], x + r[2], hv, r[3], 2)
 	B.box(c, "plank", x - w + 2, fy, z + 2, x + w - 2, fy, z1 - 2)
 	# a barrel roof, patched
 	for t in range(-w - 2, w + 3):
-		var up := int(roundf(sqrt(maxf(0.0, 1.0 - pow(float(t) / float(w + 3), 2.0))) * 8.0))
+		var up := int(roundf(sqrt(maxf(0.0, 1.0 - pow(float(t) / float(w + 3), 2.0))) * arch))
 		B.box(c, PoiCanvas.METAL if c.h(t / 7, 2) > 0.8 else "roof", x + t, hv + up, z - 2, x + t, hv + up + 1, z1 + 3)
 		if absi(t) <= w:
 			for ez: int in [z, z1]:
@@ -58,8 +60,8 @@ static func _hut(c: PoiCanvas, x: int, z: int, spec: Dictionary) -> void:
 	B.bed(c, x - w + 3, z + 3, "hide", fy)
 	# the stove and its crooked pipe
 	B.box(c, PoiCanvas.METAL, x + w - 8, fy + 1, z + 4, x + w - 3, fy + 7, z + 9)
-	B.box(c, PoiCanvas.METAL, x + w - 6, fy + 8, z + 6, x + w - 5, hv + 9, z + 7)
-	B.box(c, PoiCanvas.METAL, x + w - 5, hv + 9, z + 6, x + w - 3, hv + 13, z + 7)
+	B.box(c, PoiCanvas.METAL, x + w - 6, fy + 8, z + 6, x + w - 5, hv + 5 + pipe, z + 7)
+	B.box(c, PoiCanvas.METAL, x + w - 5, hv + 5 + pipe, z + 6, x + w - 3, hv + 9 + pipe, z + 7)
 	if B.lived_in(c):
 		B.box(c, "ember", x + w - 7, fy + 3, z + 10, x + w - 5, fy + 4, z + 10)
 		B.lit(c, c.at_m(c.cx + x + w - 8, c.gy + fy + 8, c.cz + z + 13), "fire4", 1.0, 5.0)

@@ -47,9 +47,10 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	if sd.x > 900:
 		sd = Vector2i(30, 44)
 	# the standard: a pole, a ring, three tails
-	B.box(c, "timber", sd.x, 0, sd.y, sd.x, 34, sd.y)
-	B.box(c, PoiCanvas.BRIGHT, sd.x - 2, 34, sd.y, sd.x + 2, 35, sd.y)
-	var m := B.mover(c, "tails", c.at_m(c.cx + sd.x, c.gy + 33, c.cz + sd.y + 1), Vector2(0.6, 0.6), 2.0, B.swing(c, 9.0))
+	var sh := c.rint(26, 50)
+	B.box(c, "timber", sd.x, 0, sd.y, sd.x, sh, sd.y)
+	B.box(c, PoiCanvas.BRIGHT, sd.x - 2, sh, sd.y, sd.x + 2, sh + 1, sd.y)
+	var m := B.mover(c, "tails", c.at_m(c.cx + sd.x, c.gy + sh - 1, c.cz + sd.y + 1), Vector2(0.6, 0.6), 2.0, B.swing(c, 9.0))
 	var t := B.hang_top(m)
 	m.fill("timber", m.cx - 3, t, m.cz, m.cx + 3, t, m.cz)
 	for q3: int in [-3, 0, 3]:

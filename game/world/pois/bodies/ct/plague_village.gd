@@ -18,6 +18,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	# houses face the lane: their gables to it, doors on their long front
 	var side := -1 if c.r01() < 0.5 else 1
 	var spots: Array = [[-76, -46], [30, -58], [-82, 24], [34, 16], [-22, -136]]
+	var tall := (opened + c.rint(1, 4)) % 5       # the reeve's house, a floor higher; or no better than the rest
 	for q in 5:
 		var w := c.rint(42, 50)
 		var d := c.rint(34, 40)
@@ -26,7 +27,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		if q == 4:
 			x0 = [-22, -80, 34][c.rint(0, 2)]
 		var leaf := "none" if q == opened else "barred"
-		var h := B.house(c, x0, z0, x0 + w, z0 + d, 20, {"walls": ["wall", "log", "stone", "wall", "wall"][(q + c.rint(0, 2)) % 5], "roof": "gable",
+		var h := B.house(c, x0, z0, x0 + w, z0 + d, 20 if q != tall else c.rint(26, 40), {"walls": ["wall", "log", "stone", "wall", "wall"][(q + c.rint(0, 2)) % 5], "roof": "gable",
 			"windows": [["s", x0 + 8, 2], ["s", x0 + w - 8, 2]], "leaf": leaf, "shut_up": leaf == "barred"})
 		var dx := x0 + w / 2
 		var z1 := z0 + d
