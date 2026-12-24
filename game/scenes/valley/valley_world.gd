@@ -243,8 +243,8 @@ func _init_materials() -> void:
 	_style = load("res://rig/styles/default.tres")
 
 
-## Whether a new valley gets the country round Belorgard (world/region) when `build` is not told: the REALM_REGION
-## switch build_valley reads. Static, so the menu (JourneyPlaces) can ask before any world exists.
+## Whether a valley gets the country round Belorgard (world/region) when `build` is not told: the journey being played has it, or at the
+## title the next one gets it (RegionSwitch). Static, so the menu (JourneyPlaces) can ask before any world exists.
 static func region_on() -> bool:
 	return DataRoot.country_on() and ThemeTown.country()   # B5: a theme's small world may stand alone
 
@@ -271,6 +271,8 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	var build_nav := bool(opts.get("build_nav", true))
 	var world_seed_val := int(opts.get("seed", 1))
 	var foliage_density := float(opts.get("foliage_density", 0.72))
+	if p_session != null:
+		RegionSwitch.play(p_session.country_rev)      # another journey may have been opened since this one was read
 	var want_region := bool(opts.get("region", region_on()))
 	_drop_holds()
 	if want_region:
@@ -334,7 +336,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	water_level = _LandscapeBuilderT.WATER_LEVEL
 	world_bounds = _LandscapeBuilderT.WORLD_BOUNDS
 	kill_y = landscape.min_height - 14.0
-	# B1 S0: the country beyond Belorgard, off unless asked for (opts.region or REALM_REGION=1).
+	# B1 S0: the country beyond Belorgard, by the journey's own number (RegionSwitch), or as opts.region says.
 	region = null
 	if landscape.voxel_field != null and want_region:
 		region = _RegionPagerT.new()

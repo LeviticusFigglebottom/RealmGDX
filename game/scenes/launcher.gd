@@ -40,7 +40,7 @@ const JourneyStartT := preload("res://scenes/valley/journey_start.gd")
 
 ## What realm travel carries between scenes (WS1): the journey's world and the player's choices.
 const JOURNEY_KEYS: Array[String] = [
-	"seed", "home_land_seed", "home_land_rev", "home_land", "preset", "overrides", "settlement_id", "settlement_name", "background", "adopt_person", "opening_preset",
+	"seed", "home_land_seed", "home_land_rev", "country_rev", "home_land", "preset", "overrides", "settlement_id", "settlement_name", "background", "adopt_person", "opening_preset",
 	"creator",   # P5: the character (appearance, lifepath, discipline), so every scene dresses the same body
 	"experience",   # VISION P2: the way the journey began ({id, road}), so the opening's road holds in every scene
 ]
@@ -614,6 +614,7 @@ var _title_notice := ""
 ## Shows MainMenu (mounting it on demand) and refreshes `.rlmsav` discovery.
 func enter_menu() -> Dictionary:
 	_ensure_hosts()
+	RegionSwitch.leave()                  # New Journey asks for the next journey's country, not the last one's
 	ensure_core_initialized()
 	var m := _ensure_menu_mounted()
 	if m == null:
