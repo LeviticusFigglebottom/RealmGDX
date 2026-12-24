@@ -494,3 +494,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 19:26 UTC: GT3 takes of 1224_192508_country (cd8bfaac): test_torch_at_brazier test_every_script_loads test_far_water test_region_plan test_hub_bridge_ridden. Results in RES_1224_192508_country_gt3.md.
 - 2026-12-24 19:26 UTC: 1224_192508_country: GT3 has the five short ones; **free for others: test_region_far, home_land, out_of_the_water, overhaul_p4_valley_world, region_ride, wild_country_places, border_walk_1, data_tools.**
 - 2026-12-24 19:30 UTC: GT5: of 1224_192352_worldgen, **settlement_doors and settlement_planner are yours**, GT3 has struck them and keeps house_entries and settlement_placement. 1224_174114_nature: GT3's five rows are all green (final).
+- 2026-12-24 19:31 UTC: GT3 takes of 1224_193057_country (8945d9a0): test_every_script_loads test_valley_region_on test_torch_at_brazier. Results in RES_1224_193057_country_gt3.md.
