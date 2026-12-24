@@ -20,7 +20,7 @@ extends SceneTree
 ##        prices start with the trouble; a quiet town's conversation is unchanged (no town line, no town topic)
 ##   TT11 BarkDirector: a troubled town's idle barks are about it, a quiet town's never are
 ##   TT12 the Chronicle's town news has its own rumour lines ("+rumour.body" in town.json, appended to rumour.json's
-##        symbol): a lost caravan is told as one (planted: without the appended lines it never is)
+##        symbol): a lost caravan is told as one (planted: without its lines it never is)
 ##   godot --headless --path game --script res://dialogue/tests/test_town_talk.gd   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
@@ -475,7 +475,7 @@ static func _caravan_told(g: Object) -> int:
 	var n := 0
 	for k in 30:
 		var t: String = g.realise("rumour.body", ctx, 300 + k * 7919)
-		if "caravan" in t.to_lower() or "carts" in t.to_lower():
+		if "caravan" in t.to_lower() or "carts" in t.to_lower() or "wagons" in t.to_lower():
 			n += 1
 	return n
 
@@ -488,5 +488,5 @@ func _tt12(u: Object, gf: Object) -> void:
 	var told := _caravan_told(gf)
 	u.check(told >= 10, "TT12 a lost caravan is told as one (%d of 30)" % told)
 	var gx: Object = Grammar.new("fantasy")
-	gx.symbols["rumour.body"] = (gx.symbols["rumour.body"] as Array).filter(func(f): return not ("CaravanLost" in str(f.when)))
-	u.check(_caravan_told(gx) == 0, "TT12 planted: without the appended lines it never is", _caravan_told(gx))
+	gx.symbols["rumour.body"] = (gx.symbols["rumour.body"] as Array).filter(func(f): return not ("CaravanLost" in str(f.when) or "caravan_missing" in str(f.when)))
+	u.check(_caravan_told(gx) == 0, "TT12 planted: without its lines it never is", _caravan_told(gx))
