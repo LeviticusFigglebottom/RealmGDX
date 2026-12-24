@@ -1,6 +1,6 @@
-# Result 1224_173320_dungeons (part, 4 to come, by GT6)
+# Result 1224_173320_dungeons (part, 3 to come, by GT6)
 - branch: claude/prod-puzzles-by-hand @ 6b6113f8; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 0 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **4 pass, 0 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 Taken by GT6 whole, 24 December 17:35 UTC. `pure` and s1_ run exactly as asked; s2_ to s6_ with REALM_PZ_QUICK=1 as well, which plays the same places in PH6 and only leaves out what `pure` does in full for all places.
 
@@ -9,4 +9,5 @@ Taken by GT6 whole, 24 December 17:35 UTC. `pure` and s1_ run exactly as asked; 
 | test_site_puzzles_by_hand (pure) | 6b6113f8 | pass | 883 | 2.9 | 0 |
 | test_site_puzzles_by_hand (only_s2_) | 6b6113f8 | pass | 356 | 2.9 | 0 |
 | test_site_puzzles_by_hand (only_s3_) | 6b6113f8 | pass | 263 | 2.8 | 0 |
+| test_site_puzzles_by_hand (only_s4_) | 6b6113f8 | pass | 299 | 2.9 | 0 |
 
