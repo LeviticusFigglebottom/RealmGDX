@@ -119,7 +119,7 @@ nothing reads that anchor yet, so in the country they glow but cast no light.
 - W: for 2 seeds per family and tier, a capsule (26 high, radius 4) floods from the front edge to `door_pos` with steps
   of 4 at most, and the centreline from the edge to the door is >= 20 wide x 40 high everywhere, with treads >= 6
   between height changes.
-- F, S (the places of the open country): nothing hangs in the air (no lump of more than 6 voxels that touches nothing
+- Z, F, S (the places of the open country): every size band from den to deep delve walks and keeps the budget; nothing hangs in the air (no lump of more than 6 voxels that touches nothing
   standing on the ground), and size, way, door, mouth and cut are the same in every family and culture.
 - P0: a real planner plan of every kind builds a walkable entrance.
 

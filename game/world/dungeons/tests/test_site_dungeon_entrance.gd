@@ -183,6 +183,22 @@ func _places(eid: String) -> void:
 					want = got
 				elif want != got:
 					differ.append("%s/%s t%d s%d: %s, not %s" % [v[0], v[1], tier, seed, got, want])
+	var bad: Array = []
+	var biggest := Vector3i.ZERO
+	for v: Array in [["den", 1], ["hold", 2], ["delve", 4], ["deep_delve", 6]]:
+		for s in 3:
+			var p := plan_for(eid, 311 + s * 6007, int(v[1]), "temperate")
+			p["size"] = v[0]
+			var b := SiteDungeonEntrance.build(p)
+			biggest = biggest.max(b.size)
+			var why := _shape_check(b)
+			if why == "":
+				why = _walk(b)
+			if why == "" and b.size.x * b.size.y * b.size.z > MAX_CELLS:
+				why = "too big: %s" % b.size
+			if why != "":
+				bad.append("%s t%d s%d: %s" % [v[0], v[1], s, why])
+	_ok("Z:%s" % eid, bad.is_empty(), "every size band from den to deep delve walks and keeps the budget", str(bad.slice(0, 4)) if not bad.is_empty() else "biggest %s" % biggest)
 	_ok("F:%s" % eid, loose.is_empty(), "nothing hangs in the air (2 seeds x 3 tiers x 2 families)", str(loose.slice(0, 4)) if not loose.is_empty() else "")
 	_ok("S:%s" % eid, differ.is_empty(), "size, door, mouth and cut do not depend on family or culture", str(differ.slice(0, 2)) if not differ.is_empty() else "")
 

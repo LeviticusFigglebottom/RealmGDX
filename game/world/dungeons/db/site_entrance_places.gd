@@ -555,6 +555,7 @@ static func _street(b: SiteDungeonEntrance._B) -> void:
 					if on_x and absi(absi(x - rx) - 11) < 3 and y > G + 10 and y < G + 19:
 						continue
 					V.set_voxel(x, y, z, b.mason(walls, x if on_x else z, y, z if on_x else x))
+		_sweep(b, G + 9, maxi(rx - ex, 4), maxi(rz - ez, 4), mini(rx + ex, b.W - 5), mini(rz + ez, b.Dz - 5))
 	# the street: paved steps, drifted at the sides
 	for z in range(z_d, z_s + 1):
 		var y := _fz(z, z_s, going, G, n)
@@ -727,7 +728,7 @@ static func _street(b: SiteDungeonEntrance._B) -> void:
 		for x in range(3, b.W - 3):
 			if absi(x - cx) < sw + 9 and z > z_d - 10:
 				continue
-			if V.get_voxel(x, G + hs[z * b.W + x], z) != 0:
+			if V.get_voxel(x, G + hs[z * b.W + x], z) != 0 or V.get_voxel(x, G + hs[z * b.W + x] - 1, z) == 0:
 				continue
 			for q in range(1, 11):
 				var xx := x + side * q
@@ -736,7 +737,8 @@ static func _street(b: SiteDungeonEntrance._B) -> void:
 					break
 				if stands[zz * b.W + xx] != 0:
 					var h0 := G + hs[z * b.W + x]
-					V.fill_column(x, z, h0, h0 + int((11 - q) * 0.9), int(sid[(x + z + q) % 2]))
+					var lie := b.fall(x, mini(z, b.Dz - 1 - z), int((11 - q) * 0.9) + 1, 26.0)
+					V.fill_column(x, z, h0, h0 + lie - 1, int(sid[(x + z + q) % 2]))
 					break
 	b.path_strip(z_s, sand)
 	b.scatter(int(26 * b.s), 4, 4, b.W - 5, b.Dz - 5, G + 20)
@@ -1027,10 +1029,10 @@ static func _geode(b: SiteDungeonEntrance._B) -> void:
 	for z in range(z_back, z_front + 8):
 		var y := _fz(z, z_s, going, G, n)
 		for x in range(cx - b.hw - 8, cx + b.hw + 8):
-			if y < G or b.h01(x, z, 5) < 0.5:
-				for yy in range(y - 5, y):
-					if x >= cx - b.hw - 3 and x < cx + b.hw + 3 or V.get_voxel(x, yy, z) == 0:
-						V.set_voxel(x, yy, z, b.pal.ppick(floor, x, yy, z))
+			var paved := (y < G or b.h01(x, z, 5) < 0.5) and x >= cx - b.hw - 3 and x < cx + b.hw + 3
+			for yy in range(y - 5, y):
+				if paved or V.get_voxel(x, yy, z) == 0:
+					V.set_voxel(x, yy, z, b.pal.ppick(floor, x, yy, z))
 		b.air(Vector3i(cx - b.hw, y, z), Vector3i(cx + b.hw - 1, y + b.wh - 1, z))
 		if y < G:
 			for x: int in range(cx - b.hw - 4, cx - b.hw) + range(cx + b.hw, cx + b.hw + 4):
@@ -1096,7 +1098,10 @@ static func _ossuary(b: SiteDungeonEntrance._B) -> void:
 	var bd := maxi(b.rr("d", [104, 116]), 104)
 	var hw2 := b.rr("h", [62, 68])
 	var n := b.desc / RISE
-	var roof_h := int(bw * 0.5) + 6
+	var steep := 0.86 + b.R.f() * 0.34
+	var ridge := int((bw * 0.5 + 5) * steep) + 1
+	var bells := b.R.chance(0.6)                          # a bell cote, or a spire of bone on the ridge
+	var roof_h := ridge
 	b.begin(bw + 84, b.desc + 8 + hw2 + roof_h + 40, bd + 78, b.desc + 8)
 	b.slab()
 	var V := b.vol
@@ -1124,7 +1129,7 @@ static func _ossuary(b: SiteDungeonEntrance._B) -> void:
 			V.set_voxel(x1, y, z, _lime(b, walls, z + 190, y))
 	# the roof and its gables
 	for x in range(x0 - 5, x1 + 6):
-		var ry := wt + 1 + int((bw * 0.5 + 5 - absf(x + 0.5 - cx)) * 0.98)
+		var ry := wt + 1 + int((bw * 0.5 + 5 - absf(x + 0.5 - cx)) * steep)
 		if x >= x0 and x <= x1:
 			for z in range(z0, z1 + 1):
 				V.fill_column(x, z, wt + 1, ry - 1, b.pal.pick(walls, x, 2, z))
@@ -1135,7 +1140,7 @@ static func _ossuary(b: SiteDungeonEntrance._B) -> void:
 			V.fill_column(x, z, ry - 1, ry + 2, b.pal.pick(roof, (z + row % 2 * 3) / 6, row, 1))
 			if absi(x - cx) % 5 == 0:
 				V.set_voxel(x, ry + 2, z, b.dark_id(roof))
-	b.box(Vector3i(cx - 2, wt + int(bw * 0.5) + 6, z0 - 4), Vector3i(cx + 1, wt + int(bw * 0.5) + 8, z1 + 4), trim)
+	b.box(Vector3i(cx - 2, wt + ridge, z0 - 4), Vector3i(cx + 1, wt + ridge + 3, z1 + 4), trim)
 	# corner piers of trim, a bone cornice under the eaves
 	for x: int in [x0 - 1, x1 - 5]:
 		b.box(Vector3i(x, G, z1 - 5), Vector3i(x + 6, wt, z1 + 2), trim)
@@ -1220,14 +1225,23 @@ static func _ossuary(b: SiteDungeonEntrance._B) -> void:
 	var z_back := _down(b, z_s, 6, G, n, 22, trim, trim, b.Dz)
 	b.air(Vector3i(cx - b.hw, G, z_s - 12), Vector3i(cx + b.hw - 1, G + b.wh - 1, z1))
 	b.keep_way(z_back)
-	# a bell cote on the front of the ridge
-	var ty := wt + int(bw * 0.5) + 6
-	b.box(Vector3i(cx - 9, ty - 4, z1 - 8), Vector3i(cx + 8, ty + 22, z1 - 2), walls)
-	b.air(Vector3i(cx - 5, ty + 4, z1 - 8), Vector3i(cx + 4, ty + 16, z1 - 2))
-	b.box(Vector3i(cx - 3, ty + 7, z1 - 6), Vector3i(cx + 2, ty + 13, z1 - 4), b.m("metal"))
-	b.box(Vector3i(cx - 1, ty + 14, z1 - 5), Vector3i(cx, ty + 17, z1 - 5), b.m("metal"))
-	for k in 11:
-		b.box(Vector3i(cx - 11 + k, ty + 23 + k, z1 - 10), Vector3i(cx + 10 - k, ty + 23 + k, z1), roof)
+	# on the front of the ridge a bell cote, or a spire of bone
+	var ty := wt + ridge
+	if bells:
+		b.box(Vector3i(cx - 9, ty - 4, z1 - 8), Vector3i(cx + 8, ty + 22, z1 - 2), walls)
+		b.air(Vector3i(cx - 5, ty + 4, z1 - 8), Vector3i(cx + 4, ty + 16, z1 - 2))
+		b.box(Vector3i(cx - 3, ty + 7, z1 - 6), Vector3i(cx + 2, ty + 13, z1 - 4), b.m("metal"))
+		b.box(Vector3i(cx - 1, ty + 14, z1 - 5), Vector3i(cx, ty + 17, z1 - 5), b.m("metal"))
+		for k in 11:
+			b.box(Vector3i(cx - 11 + k, ty + 23 + k, z1 - 10), Vector3i(cx + 10 - k, ty + 23 + k, z1), roof)
+	else:
+		for k in 3:                                      # one at each end of the ridge and one between
+			var z := int(lerpf(z1 - 2, z0 + 2, k / 2.0))
+			b.box(Vector3i(cx - 3, ty, z - 3), Vector3i(cx + 2, ty + 5, z + 2), trim)
+			var up := 26 - k * 4
+			_bone(b, Vector3(cx, ty + 5, z), Vector3(cx, ty + up, z), bone)
+			_bone(b, Vector3(cx - 6, ty + up - 8, z), Vector3(cx + 6, ty + up - 8, z), bone)
+			_bone(b, Vector3(cx - 4, ty + up - 14, z), Vector3(cx + 4, ty + up - 14, z), bone)
 	# the lantern of ribs on its post, a second lamp by the door
 	var sd2 := 1 if R.chance(0.5) else -1
 	var lx := cx + sd2 * (b.hw + 15)
@@ -1387,7 +1401,9 @@ static func _black_tower(b: SiteDungeonEntrance._B) -> void:
 				else:
 					id = b.mason(walls, along + 60, y, 1)
 				V.set_voxel(cx + x, G + y, zc + z, id)
-	# the ribs, and the claws they end in
+	# the ribs, and the claws they end in: how far these spread and curl is each tower's own
+	var spread := 5.0 + R.f() * 9.0
+	var curl := R.f() * 12.0 - 4.0
 	for k in 8:
 		var a := TAU * (k + 0.5) / 8.0
 		var d := Vector3(cos(a), 0, sin(a))
@@ -1400,9 +1416,9 @@ static func _black_tower(b: SiteDungeonEntrance._B) -> void:
 			last = p
 		var broken := b.h01(k, 77) < b.wear * 0.3
 		var up := Vector3.UP
-		var p1 := last + d * 9.0 + up * 12.0
-		var p2 := last + d * 11.0 + up * 26.0
-		var p3 := last + d * 2.0 + up * float(crown - 3)
+		var p1 := last + d * spread + up * 12.0
+		var p2 := last + d * (spread + 2.0) + up * 26.0
+		var p3 := last + d * curl + up * float(crown - 3)
 		_tap(b, last, p1, 3.4, 3.2, trim)
 		_tap(b, p1, p2, 3.2, 2.3, trim)
 		if not broken:
@@ -1413,6 +1429,17 @@ static func _black_tower(b: SiteDungeonEntrance._B) -> void:
 			var rr2: float = radius.call(ym)
 			var q := Vector3(cx + 0.5, G + ym, zc + 0.5) + d * (rr2 * 1.075)
 			_tap(b, q, q + d * 13.0 + up * 11.0, 2.6, 0.5, trim)
+	# a small turret hung on one flank, not on every tower
+	if R.chance(0.65):
+		var ty := G + int(h * (0.42 + R.f() * 0.18))
+		var a := (0.0 if R.chance(0.5) else PI) + PI / 4.0 * R.i(0, 1)
+		var rr3: float = radius.call(ty - G)
+		var tc := Vector3(cx + 0.5 + cos(a) * (rr3 + 5.0), ty, zc + 0.5 - absf(sin(a)) * (rr3 + 5.0))
+		V.fill_cone(tc - Vector3(0, 22, 0), 22.0, 1.0, 9.0, b.ids(trim), 0.0, 3)
+		V.fill_cone(tc, 30.0, 9.0, 8.4, b.ids(walls), 0.0, 3)
+		V.fill_cone(tc + Vector3(0, 30, 0), 3.0, 10.5, 10.5, b.ids(trim), 0.0, 3)
+		V.fill_cone(tc + Vector3(0, 33, 0), 27.0, 9.0, 0.6, b.ids(trim), 0.0, 3)
+		b.box(Vector3i(int(tc.x) - 1, ty + 9, int(tc.z) + 5), Vector3i(int(tc.x), ty + 20, int(tc.z) + 9), &"dark")
 	# the roof between the claws
 	V.fill_cone(Vector3(cx + 0.5, G + h - 1, zc + 0.5), 22.0, rm * 1.05, 1.0, b.ids(walls), 0.0, 3)
 	# slits up the shaft, and the one lit window
@@ -1836,11 +1863,10 @@ static func _lava_tube(b: SiteDungeonEntrance._B) -> void:
 	var z_m := b.Dz - 30                                # the walls' broken ends
 	var z_r := z_m - int(ln * 0.34)                     # where the roof still stands
 	var z_back := z_r - 62
-	var bend := R.f() * TAU
-	var amp := R.i(5, 10)
+	var amp := R.i(9, 20) * (1.0 if R.chance(0.5) else -1.0)
 	var mid := func(z: int) -> float:                   # straight along the way, winding behind it
 		var t := maxf(float(z_back - 4 - z), 0.0)
-		return cx + amp * sin(t * 0.045) * cos(bend) * 1.6
+		return cx + amp * sin(t * 0.032)
 	# the tube's back: solid lava, rounded, spreading into skirts, lower toward the far end
 	var bid: Array = b.pal.groups[rock]
 	var bid2: Array = b.pal.groups[rock2]
