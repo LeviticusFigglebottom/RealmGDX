@@ -1,0 +1,10 @@
+{
+ "format": "realm-place-bodies",
+ "schema_version": 1,
+ "doc": "Lane DG's bodies among the 88 kinds of place (docs/cloud/dg/BODIES_A.md): one row a kind, drawn by game/world/pois/bodies/dg/<kind>.gd. `half` (m), `height` (m) and `footing` size its canvas; `ground` is worldgen's word (docs/cloud/INBOX_Y.md); `state` is how it stands when nothing else is known; `used` are the words a card or the world sets on the place (spec.used) that the body shows; `hooks` are the names it promises, the card's own choices first; `dig` marks bare ground for the player's spade; `bounds` are the least and greatest height and the least breadth (m) that make it known from afar; `open_sky` says its room has lost its roof; `gore` are the settings of content.gore that change it; `lands` are the people and land pairs its test grows it in.",
+ "bodies": {
+  "kurgan": {"half": [18.0, 18.0], "height": 10.0, "bounds": [5.0, 9.5, 18.0], "gore": ["off"], "ground": "rise", "state": "abandoned", "used": ["robbed", "tended"], "hooks": ["respects", "read", "dig", "view"], "lands": [["steppe_riders", "steppe"], ["steppe_riders", "tundra"]]},
+  "hillfort": {"half": [23.0, 23.0], "height": 11.0, "bounds": [5.0, 10.5, 36.0], "open_sky": true, "gore": ["off"], "ground": "rise", "state": "abandoned", "used": ["robbed", "burnt"], "hooks": ["search", "view", "read", "dig", "inside"], "lands": [["clanfolk", "highland_moor"], ["hearthfolk", "chalk_downs"]]},
+  "ruined_tower": {"half": [12.0, 12.0], "height": 19.5, "bounds": [12.0, 19.0, 11.0], "open_sky": true, "ground": "rise", "state": "abandoned", "used": ["robbed"], "hooks": ["search", "view", "read", "dig", "inside", "crows"], "lands": [["imperial", "mixed_forest"], ["hearthfolk", "karst"]]}
+ }
+}
