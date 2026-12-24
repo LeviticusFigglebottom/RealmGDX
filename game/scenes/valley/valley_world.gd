@@ -416,6 +416,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 			region.focus_fn = _region_focus_points
 			region.priority_fn = held_points
 			region.view_fn = _player_view
+			region.bodies_fn = free_bodies
 			_terrain_root.add_child(region)
 			region.start(self, overworld, build_visuals_enabled)
 		if build_visuals_enabled and GroundCarpet.on():
@@ -1333,6 +1334,15 @@ func held_points() -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	for h: ArrivalHold in _holds.values():
 		out.append(h.at)
+	return out
+
+
+## Where the players' bodies are that nobody holds (RegionPager.bodies_fn).
+func free_bodies() -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for a in players:
+		if is_instance_valid(a) and a.is_inside_tree() and not is_held(a):
+			out.append(a.global_position)
 	return out
 
 
