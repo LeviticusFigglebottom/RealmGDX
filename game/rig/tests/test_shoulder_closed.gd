@@ -135,10 +135,16 @@ func _person(who: String, kit: String) -> RigActor:
 	w.arch = kit.get_slice("+", 0)
 	w.shield = kit.get_slice("+", 1) if kit.contains("+") else ""
 	var a := Sheet.dressed(root, w)
-	for i in 900:                     # (others than the hero are made in the background)
+	# Others than the hero are made in the background, and by the clock: counted in frames, a busy machine had the coarse body
+	# measured, the one drawn far away (its elbows are open by up to 3.8 cm).
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 60000 and (a.rig.figure == null or not a.rig._full):
 		await process_frame
-		if i > 1 and a.rig.figure != null and a.rig._full:
-			break
+		if a.rig.figure != null:
+			a.rig._use_full(true)
+	if not a.rig._full:
+		_bad += 1
+		print("  [FAIL] %s, %s: his near body has not come in a minute" % [who, kit])
 	return a
 
 
