@@ -18,6 +18,7 @@ const PEOPLE := {
 	"unarmed": {role = "healer", body = "fem", build = "average", height = "average", skin = "fair", hair = "tied", dress = "plain", arch = "", shield = ""},
 	"gown": {role = "commoner", look = {"gear_kit": "outlaw"}, body = "fem", build = "average", height = "average", skin = "fair", hair = "tied", dress = "plain", arch = "falchion", shield = ""},
 	"shirt": {body = "masc", build = "lean", height = "average", skin = "tan", hair = "tied", beard = "none", dress = "plain", arch = "arming_sword", shield = ""},
+	"smith": {role = "smith", body = "masc", build = "broad", height = "average", skin = "fair", hair = "short", dress = "plain", arch = "arming_sword", shield = ""},
 	"traveller": {body = "masc", build = "average", height = "average", skin = "fair", hair = "short", beard = "none", dress = "plain", arch = "rondel_dagger", shield = "", worn = ["cloak"]},
 }
 const WORN := {"mail": ["arm.hauberk", "arm.coif", "arm.boots"], "plate": ["arm.hauberk", "arm.cuirass", "arm.spaulders", "arm.vambraces", "arm.gauntlets", "arm.cuisses", "arm.greaves", "arm.sabatons"], "cloak": ["arm.cloak"]}
