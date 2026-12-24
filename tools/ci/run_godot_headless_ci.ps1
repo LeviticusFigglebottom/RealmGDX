@@ -352,9 +352,12 @@ $godotSuites = @(
     # Cloud S puzzles: site dungeon puzzles of every kind and tier proved solvable by the solver, replayed through act(),
     # skippable at a price, never on the main way without another way, clues before the puzzle; planted faults caught.
     @{ Name = "test_site_puzzles"; Script = "res://world/dungeons/tests/test_site_puzzles.gd" },
+    @{ Name = "test_site_content"; Script = "res://world/dungeons/tests/test_site_content.gd" },
+    @{ Name = "test_site_kept"; Script = "res://world/dungeons/tests/test_site_kept.gd" },
     # Cloud DB kinds and sizes: the twelve new kinds (text, species, programmes, region reach), dens and size bands,
     # the mouth line; planted faults caught (docs/cloud/db/KINDS.md).
     @{ Name = "test_db_kinds"; Script = "res://world/dungeons/db/tests/test_db_kinds.gd" },
+    @{ Name = "test_db_own"; Script = "res://world/dungeons/db/tests/test_db_own.gd" },
     @{ Name = "test_db_judge"; Script = "res://world/dungeons/db/tests/test_db_judge.gd" },
     @{ Name = "test_db_judge_live"; Script = "res://world/dungeons/db/tests/test_db_judge_live.gd" },
     @{ Name = "test_site_presets"; Script = "res://world/dungeons/tests/test_site_presets.gd" },
@@ -891,6 +894,15 @@ $godotSuites = @(
     @{ Name = "test_hamlet_people_names"; Script = "res://people/tests/test_hamlet_people_names.gd" },
     # Lane scenes: the Sunken Vault puts the player's created hero (body, weapon, controller) on its floor.
     @{ Name = "test_vault_hero"; Script = "res://scenes/dungeon/tests/test_vault_hero.gd" },
+    @{ Name = "test_vault_fight"; Script = "res://scenes/dungeon/tests/test_vault_fight.gd" },
+    @{ Name = "test_vault_lodgers"; Script = "res://scenes/dungeon/tests/test_vault_lodgers.gd" },
+    @{ Name = "test_vault_fire"; Script = "res://scenes/dungeon/tests/test_vault_fire.gd" },
+    # Cloud DB P43: the crypt's ice wight freezes real water, its storm eel charges it, each can be turned on the other;
+    # planted: a breath without cold, a charge on dry stone.
+    @{ Name = "test_vault_cold"; Script = "res://scenes/dungeon/tests/test_vault_cold.gd" },
+    # The same two met by keys: from where the Vault sets him down, through the crack, down to them, the wight's breath turned
+    # on the eel, and out again without a jump; plant=crack: the crack and the stair as the volume has them.
+    @{ Name = "test_vault_crypt_walk"; Script = "res://scenes/dungeon/tests/test_vault_crypt_walk.gd" },
     @{ Name = "test_vault_journey"; Script = "res://scenes/dungeon/tests/test_vault_journey.gd" },
     @{ Name = "test_vault_way_up"; Script = "res://scenes/dungeon/tests/test_vault_way_up.gd" },
     # b-review regressions (docs/slice/b-review/README.md).
@@ -939,6 +951,10 @@ $godotSuites = @(
     # Cloud DB kinds live: a new-kind mouth's prompt names kind and size, the key takes the player in, the entry
     # banner names them (region on, seed 1; planted faults; ~3 min).
     @{ Name = "test_db_kinds_e2e"; Script = "res://scenes/valley/tests/test_db_kinds_e2e.gd" },
+    # Cloud DB posts: a price, a held room, a fire, what a den asks: the deal over every kind, places, save (unit, ~3 min); then in the
+    # valley with the region on, by the interact key, the hours on both clocks (planted faults; ~5 min).
+    @{ Name = "test_db_posts"; Script = "res://world/dungeons/db/tests/test_db_posts.gd" },
+    @{ Name = "test_db_posts_e2e"; Script = "res://scenes/valley/tests/test_db_posts_e2e.gd" },
     # Whoever opens a hoard wakes its keeper: sound, turn, and two seconds before it may strike (barrow and site level).
     @{ Name = "test_hoard_wakes"; Script = "res://scenes/valley/tests/test_hoard_wakes.gd" },
     # No body stands or walks with its shoulders in the rock, and none is shut in by its width: every kind, every pack room.
@@ -957,13 +973,32 @@ $godotSuites = @(
     @{ Name = "test_db_boss_duels"; Script = "res://world/dungeons/db/tests/test_db_boss_duels.gd" },
     # Cloud DB: a low body (rat, leech, drake, crocodile) can be struck in third person by every weapon; planted: without the stoop none is.
     @{ Name = "test_db_low_foes"; Script = "res://world/dungeons/db/tests/test_db_low_foes.gd" },
+    # Cloud DB: a sheer pool can be left by W and Space at every depth; planted: as it was, a pool 1.33 m deep held him for ever.
+    @{ Name = "test_db_pool_exit"; Script = "res://world/dungeons/db/tests/test_db_pool_exit.gd" },
+    # Cloud DB: a boss's own body: each blow hurts as far as it is drawn, his face turns with the phase, the phase is in the save; planted.
+    @{ Name = "test_db_boss_bodies"; Script = "res://world/dungeons/db/tests/test_db_boss_bodies.gd" },
+    # Cloud DB: what is read at the mouth and the first room agree, all 25 kinds at tier 1; planted: venom left out, five in a hall.
+    @{ Name = "test_db_first_room"; Script = "res://world/dungeons/db/tests/test_db_first_room.gd" },
+    # Cloud DB: a boss shot at from where no way leads opens the door that is his and comes, or leaves the line; planted: without the rule both are shot where they stand.
+    @{ Name = "test_db_archer"; Script = "res://world/dungeons/db/tests/test_db_archer.gd" },
     @{ Name = "test_db_bosses_e2e"; Script = "res://scenes/valley/tests/test_db_bosses_e2e.gd" },
+    # Cloud DB: the great boss of the default game, in the barrow's last room: his seat, the faction's save untouched, beaten by parry, by
+    # dodge, by guard, his fall saved (planted faults); then from New Journey by keys to him, his hoard and Continue (~4 min).
+    @{ Name = "test_db_barrow_king"; Script = "res://world/dungeons/db/tests/test_db_barrow_king.gd" },
+    @{ Name = "test_db_barrow_e2e"; Script = "res://scenes/valley/tests/test_db_barrow_e2e.gd" },
+    # Cloud DB (A55, V55): the barrow's web and hanging spider, seen before they reach and got rid of by blade, hand, stone and fire; its secret.
+    @{ Name = "test_db_barrow_traps"; Script = "res://world/dungeons/db/tests/test_db_barrow_traps.gd" },
+    @{ Name = "test_db_barrow_traps_e2e"; Script = "res://scenes/valley/tests/test_db_barrow_traps_e2e.gd" },
+    # Cloud DB (V55): one who has only the HUD's words finds three secrets, the barrow's among them.
+    @{ Name = "test_db_secret_search"; Script = "res://world/dungeons/db/tests/test_db_secret_search.gd" },
     # Cloud DB part 3, loot worth the trip (docs/cloud/db/LOOT.md): rules and planted faults, the bounded manifest and the
     # ledger grant, and the live reach (reward rooms by the interact key into ItemLedger and the purse, a keepsake home; ~3 min).
     @{ Name = "test_db_loot_rules"; Script = "res://world/dungeons/db/tests/test_db_loot_rules.gd" },
     @{ Name = "test_db_loot_roller"; Script = "res://world/dungeons/db/tests/test_db_loot_roller.gd" },
     @{ Name = "test_db_loot_ten"; Script = "res://world/dungeons/db/tests/test_db_loot_ten.gd" },
+    @{ Name = "test_db_history"; Script = "res://world/dungeons/db/tests/test_db_history.gd" },
     @{ Name = "test_db_loot_reach"; Script = "res://world/dungeons/db/tests/test_db_loot_reach.gd" },
+    @{ Name = "test_db_trophy"; Script = "res://world/dungeons/db/tests/test_db_trophy.gd" },
     # Cloud DB proof bots, CI mode: novice, steady and expert bots clear a sample of kinds x sizes through the player's
     # commands on a sim clock; bands (steady clears tier 1, expert deaths, no untold deaths, dead ends, repeats, stuck,
     # time) each with a planted fault (~8 min). Full mode: world/dungeons/db/tools/run_db_bots.gd (docs/cloud/db/BOTS.md).
