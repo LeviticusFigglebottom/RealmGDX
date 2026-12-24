@@ -58,7 +58,7 @@ static var planted_blind := false
 ## him (or his hood hides him). By the keeper's nature: greed sells dear, honesty and fear shut the stall, the rest warn.
 static func keeper_manner(session: Object, slot: int, store: Object, person: int) -> String:
 	var law := ValleyLaw.of(session) if session != null else null
-	if planted_blind or law == null or store == null or not (store.get(&"persons") as Dictionary).has(person) or not law.refuses_rest(slot):
+	if planted_blind or law == null or store == null or not (store.get(&"persons") as Dictionary).has(person) or not law.wanted_here(slot):
 		return ""
 	return manner_of((store.get(&"persons") as Dictionary)[person].traits as Array)
 

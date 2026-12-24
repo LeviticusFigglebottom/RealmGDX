@@ -961,7 +961,14 @@ func refuses_rest(slot: int) -> bool:
 	var book := RealmLawBook.of(session)
 	if book != null and book.stands("guest_right"):
 		return false                              # cloud U laws: nobody is taken from under an inn's roof
-	return not (d.call(&"arrest_goal", slot) as Dictionary).is_empty() and not disguised(slot)
+	return wanted_here(slot)
+
+
+## Whether the watch where he stands holds a warrant for him and his hood does not hide him: what a keeper goes by
+## (ValleyRegard.keeper_manner), guest-right or none: that law keeps the watch from an inn's beds, not a tradesman from knowing him.
+func wanted_here(slot: int) -> bool:
+	var d := deeds()
+	return d != null and d.get(&"store") != null and not (d.call(&"arrest_goal", slot) as Dictionary).is_empty() and not disguised(slot)
 
 
 ## The road watch's patrol (ValleyRoadTravel) settles the whole record: after the road's own fines are paid, what
