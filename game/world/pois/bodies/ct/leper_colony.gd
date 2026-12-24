@@ -23,7 +23,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var bell := B.mover(c, "bell", c.at_m(c.cx, c.gy + 25, c.cz + 57), Vector2(0.7, 0.7), 1.4, B.swing(c, 3.0))
 	var bt := B.hang_top(bell)
 	bell.fill("rope", bell.cx, bt - 1, bell.cz, bell.cx, bt, bell.cz)
-	bell.cone("gold", bell.cx, bell.cz, bt - 5, 5, 2.6, 1.0)
+	bell.cone(PoiCanvas.BRIGHT, bell.cx, bell.cz, bt - 5, 5, 2.6, 1.0)
 	# the bread stone outside
 	B.stones(c, "stone", s * 26 - 6, 0, 74, s * 26 + 6, 5, 82)
 	B.box(c, "stone2", s * 26 - 7, 6, 73, s * 26 + 7, 6, 83)
@@ -48,7 +48,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			B.box(c, "timber", x0 + w - 12, 1, z0 + 4, x0 + w - 5, 6, z0 + 7)
 		if B.lived_in(c) and q == 0:
 			B.candle(c, x0 + w - 9, 7, z0 + 5)
-			c.light(c.at_m(c.cx + x0 + w - 9, c.gy + 12, c.cz + z0 + 10), Color(1.0, 0.72, 0.42), 0.9, 5.0)
+			B.lit(c, c.at_m(c.cx + x0 + w - 9, c.gy + 12, c.cz + z0 + 10), "candle3", 0.9, 5.0)
 		if q < 2:
 			B.at(c, "enter", c.cx + x0 + w - 10, c.gy + 1, c.cz + z0 + 27)
 			B.at(c, "person:night" if q == 0 else "person:night2", c.cx + x0 + w - 9, c.gy + 1, c.cz + z0 + 14)
@@ -87,7 +87,7 @@ static func _chapel(c: PoiCanvas, x: int, z: int) -> void:
 	for q: int in [10, 14, 18]:
 		B.candle(c, x + q, 8, z + 7, B.lived_in(c))
 	if B.lived_in(c):
-		c.light(c.at_m(c.cx + x + 14, c.gy + 14, c.cz + z + 13), Color(1.0, 0.78, 0.48), 1.0, 5.5)
+		B.lit(c, c.at_m(c.cx + x + 14, c.gy + 14, c.cz + z + 13), "candle4", 1.0, 5.5)
 	for q2 in 2:
 		B.box(c, "plank", x + 5, 3, z + 17 + q2 * 7, x + 9, 3, z + 19 + q2 * 7)
 		B.box(c, "plank", x + 20, 3, z + 17 + q2 * 7, x + 23, 3, z + 19 + q2 * 7)

@@ -61,12 +61,12 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 
 ## Chain and hoops alone, as the poor ones were hung.
 static func _hoops(m: PoiCanvas, t: int, gone: bool) -> void:
-	m.fill("iron", m.cx, t - 7, m.cz, m.cx, t, m.cz)
+	m.fill(PoiCanvas.METAL, m.cx, t - 7, m.cz, m.cx, t, m.cz)
 	for y: int in [8, 13, 18, 23]:
 		m.ring("rust", m.cx, m.cz, 2.8, 1.8, t - y, t - y)
 	for s: int in [-2, 2]:
-		m.fill("iron", m.cx + s, t - 23, m.cz, m.cx + s, t - 8, m.cz)
-	m.fill("iron", m.cx - 2, t - 8, m.cz, m.cx + 2, t - 8, m.cz)
+		m.fill(PoiCanvas.METAL, m.cx + s, t - 23, m.cz, m.cx + s, t - 8, m.cz)
+	m.fill(PoiCanvas.METAL, m.cx - 2, t - 8, m.cz, m.cx + 2, t - 8, m.cz)
 	if gone or m.gore == "off":
 		return
 	m.fill("bone", m.cx - 1, t - 12, m.cz, m.cx + 1, t - 9, m.cz)

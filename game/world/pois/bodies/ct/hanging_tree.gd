@@ -52,7 +52,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	B.box(c, "dark", -4, 1, 4, 4, 9, 4)
 	if not B.done(spec, "looted"):
 		B.box(c, "door", -2, 1, 8, 1, 2, 10)
-		B.box(c, "gold", 2, 1, 9, 2, 1, 9)
+		B.box(c, PoiCanvas.BRIGHT, 2, 1, 9, 2, 1, 9)
 	for q2 in 14:
 		var ny := 11 + (q2 % 5) * 2
 		var nx := -6 + (q2 * 5) % 12

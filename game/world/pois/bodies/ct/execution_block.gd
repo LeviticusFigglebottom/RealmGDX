@@ -35,7 +35,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	B.box(c, "bark", -6, FY + 1, -14, 6, FY + 6, -8)
 	B.cut(c, -2, FY + 5, -9, 2, FY + 6, -8)
 	B.cut(c, -2, FY + 6, -14, 2, FY + 6, -13)
-	B.box(c, "iron", 9, FY + 1, -11, 10, FY + 1, -10)
+	B.box(c, PoiCanvas.METAL, 9, FY + 1, -11, 10, FY + 1, -10)
 	c.disc("straw", c.cx, c.cz - 4, 3.6, c.gy + FY + 1, c.gy + FY + 3, 1)       # the basket
 	c.disc("canvas", c.cx, c.cz - 4, 2.6, c.gy + FY + 3, c.gy + FY + 3, 1)
 	if c.gore != "off" and not laid:
@@ -49,14 +49,14 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	B.box(c, "timber", ax + 3, FY + 1, z0 + 3, ax + 3, FY + 9, z0 + 3)
 	B.box(c, "timber", ax - 3, FY + 8, z0 + 3, ax + 3, FY + 8, z0 + 3)
 	B.box(c, "timber", ax, FY + 1, z0 + 4, ax, FY + 14, z0 + 4)
-	B.box(c, "iron", ax - 4, FY + 11, z0 + 4, ax - 1, FY + 15, z0 + 4)
+	B.box(c, PoiCanvas.METAL, ax - 4, FY + 11, z0 + 4, ax - 1, FY + 15, z0 + 4)
 	# spikes on a beam behind the rail
 	for px: int in [-14, 14]:
 		B.box(c, "timber", px, 0, z0 - 6, px + 1, 27, z0 - 5)
 	B.box(c, "timber", -18, 26, z0 - 6, 19, 27, z0 - 5)
 	for q2 in 5:
 		var x2 := -14 + q2 * 7
-		B.box(c, "iron", x2, 28, z0 - 6, x2, 33, z0 - 6)
+		B.box(c, PoiCanvas.METAL, x2, 28, z0 - 6, x2, 33, z0 - 6)
 		if c.gore == "full" and not laid and q2 % 2 == 0:       # sacked: no face
 			B.box(c, "canvas", x2 - 1, 31, z0 - 7, x2 + 1, 34, z0 - 5)
 			B.box(c, "rope", x2 - 1, 31, z0 - 7, x2 + 1, 31, z0 - 5)

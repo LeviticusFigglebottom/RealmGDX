@@ -20,13 +20,13 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	c.disc("soil", c.cx, c.cz + 8, 19.0, c.gy, c.gy, 1)
 	c.ring("rubble", c.cx, c.cz + 8, 6.4, 4.6, c.gy, c.gy + 1)
 	for a2 in 3:
-		B.rod(c, "iron", Vector3(cos(a2 * TAU / 3.0) * 6.0, 0, 8 + sin(a2 * TAU / 3.0) * 6.0), Vector3(0, 17, 8))
-	c.disc("iron", c.cx, c.cz + 8, 3.0, c.gy + 6, c.gy + 9, 1)
-	B.box(c, "iron", 0, 9, 8, 0, 17, 8)
+		B.rod(c, PoiCanvas.METAL, Vector3(cos(a2 * TAU / 3.0) * 6.0, 0, 8 + sin(a2 * TAU / 3.0) * 6.0), Vector3(0, 17, 8))
+	c.disc(PoiCanvas.METAL, c.cx, c.cz + 8, 3.0, c.gy + 6, c.gy + 9, 1)
+	B.box(c, PoiCanvas.METAL, 0, 9, 8, 0, 17, 8)
 	if B.lived_in(c):
 		c.disc("ember", c.cx, c.cz + 8, 3.0, c.gy, c.gy + 1, 1)
 		c.flame(c.at_m(c.cx, c.gy + 2, c.cz + 8), 0.8)
-		c.light(c.at_m(c.cx, c.gy + 8, c.cz + 8), Color(1.0, 0.62, 0.32), 1.8, 11.0)
+		B.lit(c, c.at_m(c.cx, c.gy + 8, c.cz + 8), "fire2", 1.8, 11.0)
 	else:
 		c.disc("ash", c.cx, c.cz + 8, 4.0, c.gy, c.gy, 1)
 	for q2 in 5:
@@ -40,7 +40,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	_cart(c, -s * c.rint(54, 66), 84)
 	# the standard: a pole, a ring, three tails
 	B.box(c, "timber", 30, 0, 44, 30, 34, 44)
-	B.box(c, "gold", 28, 34, 44, 32, 35, 44)
+	B.box(c, PoiCanvas.BRIGHT, 28, 34, 44, 32, 35, 44)
 	var m := B.mover(c, "tails", c.at_m(c.cx + 30, c.gy + 33, c.cz + 45), Vector2(0.6, 0.6), 2.0, B.swing(c, 9.0))
 	var t := B.hang_top(m)
 	m.fill("timber", m.cx - 3, t, m.cz, m.cx + 3, t, m.cz)
@@ -82,13 +82,13 @@ static func _tent(c: PoiCanvas, x: int, z: int, r: int, face: float, elder: bool
 	c.ring("rubble", ci, ck, 3.6, 2.0, c.gy + 1, c.gy + 1)
 	if B.lived_in(c):
 		c.disc("ember", ci, ck, 1.8, c.gy + 1, c.gy + 1, 1)
-		c.light(c.at_m(ci, c.gy + 7, ck), Color(1.0, 0.62, 0.34), 0.9, 4.5)
+		B.lit(c, c.at_m(ci, c.gy + 7, ck), "fire3", 0.9, 4.5)
 	for sd: float in [-1.0, 1.0]:
 		var p := side * sd * (r - 6.5) - out * 3.0
 		B.box(c, "cloth" if sd > 0 else "hide", x + int(p.x) - 4, 1, z + int(p.y) - 4, x + int(p.x) + 3, 2, z + int(p.y) + 4)
 	var back := -out * (r - 5.5)
 	B.box(c, "door", x + int(back.x) - 3, 1, z + int(back.y) - 2, x + int(back.x) + 3, 4, z + int(back.y) + 2)
-	B.box(c, "gold" if elder else "iron", x + int(back.x) - 3, 3, z + int(back.y) - 2, x + int(back.x) + 3, 3, z + int(back.y) + 2)
+	B.box(c, PoiCanvas.BRIGHT if elder else PoiCanvas.METAL, x + int(back.x) - 3, 3, z + int(back.y) - 2, x + int(back.x) + 3, 3, z + int(back.y) + 2)
 	B.at(c, "enter", ci + int(out.x * r), c.gy, ck + int(out.y * r))
 	if elder:
 		B.way_in(c, [Vector3i(x + int(out.x * (r + 9)), 0, z + int(out.y * (r + 9))), Vector3i(x + int(out.x * r), 0, z + int(out.y * r)), Vector3i(x + int(out.x * 8.0), 1, z + int(out.y * 8.0))])
@@ -105,7 +105,7 @@ static func _lines(c: PoiCanvas, x: int, z: int) -> void:
 		B.box(c, "timber", x - 24 + q * 16, 0, z, x - 23 + q * 16, 10, z + 1)
 	B.box(c, "rope", x - 24, 9, z, x + 24, 9, z)
 	for q2 in 3:
-		B.at(c, ["beast:horse", "beast:horse2", "beast:horse3"][q2], c.cx + x - 16 + q2 * 16, c.gy, c.cz + z + 9)
+		B.at(c, ["beast:horse", "beast:horse2", "beast:horse3"][q2], c.cx + x - 16 + q2 * 16, c.gy, c.cz + z + 9)      # theme-lint: ok (hook names of its row)
 		B.lump(c, "straw", Vector3(x - 16 + q2 * 16, 0, z - 4), Vector3(3, 2, 2), 0.3)
 
 

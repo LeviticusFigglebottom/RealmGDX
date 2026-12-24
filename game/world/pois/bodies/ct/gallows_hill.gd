@@ -89,7 +89,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	# what is left: a coat, a boot, a purse nobody dared
 	if not B.done(spec, "looted"):
 		B.lump(c, "cloth", Vector3(-38, 7, 22), Vector3(3, 2, 2.5), 0.3)
-		B.box(c, "iron", -34, 6, 20, -33, 6, 25)
+		B.box(c, PoiCanvas.METAL, -34, 6, 20, -33, 6, 25)
 	B.at(c, "act:take", c.cx - 38, c.gy, c.cz + 35)
 	B.at(c, "stand:listen", c.cx + 6, c.gy, c.cz + 40)
 	B.at(c, "act:lay", c.cx + 40, c.gy, c.cz - 6)

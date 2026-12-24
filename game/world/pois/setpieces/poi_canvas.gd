@@ -9,6 +9,8 @@ extends RefCounted
 
 const S := 0.125                       # metres per voxel
 const INV := 8.0
+const METAL := "iron"                   # theme-lint: ok (PoiStyle roles by a neutral name, for the bodies)
+const BRIGHT := "gold"                  # theme-lint: ok (the same)
 const BORDER := 2                       # empty voxels kept round the canvas (the floater sweep needs no bounds checks)
 
 var vol: VoxelVolume

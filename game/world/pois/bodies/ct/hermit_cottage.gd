@@ -30,7 +30,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	bx = clampi(bx, -48, 48)
 	B.lump(c, "bark", Vector3(bx, 1, 6), Vector3(3, 3, 3), 0.1)
 	B.rod(c, "timber", Vector3(bx, 4, 6), Vector3(bx + 6, 9, 8))
-	B.box(c, "iron", bx - 1, 4, 5, bx + 1, 6, 6)
+	B.box(c, PoiCanvas.METAL, bx - 1, 4, 5, bx + 1, 6, 6)
 	for q in 9:
 		B.box(c, "plank", bx - 9 + c.rint(0, 5), 0, 9 + c.rint(0, 6), bx - 8 + c.rint(0, 6), 0, 10 + c.rint(0, 6))
 	B.at(c, "person:day", c.cx + bx - 9, c.gy, c.cz + 3)
