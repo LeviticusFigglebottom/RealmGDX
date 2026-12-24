@@ -7,6 +7,8 @@ taken by GT6: suites test_overhaul_p4_valley_world, test_home_land_climate, test
 **test_overhaul_p4_valley_world P4-06:** the same numbers as at GT4 (186 mesh surfaces, 120 allowed; 45 small boxes, one MultiMesh without a range). GT4 has the cause in RES_1224_194741_country_gt4: the small barrow under the ground, which came with next6's first batch c1294f9b. Green on 02115305 with 91.
 **test_home_land and test_home_land_climate are green:** old saves keep their ground on the country's tree.
 
+**test_out_of_the_water:** only OW7, the known place 7 of the prod-worldgen-home ground, the same spot; still open on da4f449c. Every other row green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_overhaul_p4_valley_world | da4f449c | **FAIL** rc=1 | 132 | 6.0 | 0 |
