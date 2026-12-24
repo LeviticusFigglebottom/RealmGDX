@@ -1,1 +1,0 @@
-{"req": "1224_171650_weapons", "name": "test_shot_as_drawn", "wt": "/home/user/w/aim", "cmd": "exec $G --headless --path game --script res://scenes/valley/tests/test_shot_as_drawn.gd", "guard": 1500, "mem": 3.7}

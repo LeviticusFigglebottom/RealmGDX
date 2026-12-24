@@ -1,0 +1,1 @@
+{"req": "1224_030402_worldgen", "name": "test_town_model.on_one_37ceeb02", "wt": "/home/user/w/one", "cmd": "exec $G --headless --path game --script res://world/townlife/tests/test_town_model.gd", "guard": 1500, "mem": 3.3}

@@ -1,0 +1,1 @@
+{"req": "1224_173557_country", "name": "test_region_defeat_wake", "wt": "/home/user/w/country", "cmd": "exec $G --headless --path game --script res://tests/life/test_region_defeat_wake.gd", "guard": 1500, "mem": 3.3}

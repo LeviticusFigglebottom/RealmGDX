@@ -7,7 +7,7 @@ while true; do
   a=$(git rev-parse $H:docs/cloud/INBOX_GT3.md); [ "$a" != "$ih" ] && echo "INBOX_GT3 changed" && ih=$a
   a=$(git rev-parse $H:docs/cloud/gate/QUEUE.md); [ "$a" != "$qh" ] && echo "QUEUE.md changed" && qh=$a
   git ls-tree --name-only $H docs/cloud/gate/ | sed 's#.*/##' > /tmp/gate.l
-  for r in $(grep ^REQ_ /tmp/gate.l); do x=${r#REQ_}; grep -qx "RES_$x" /tmp/gate.l || { grep -qx "$x" $S || { echo $x >> $S; { [[ $x =~ _(motion|creatures|worldgen) ]] || git show $H:docs/cloud/gate/REQ_$x 2>/dev/null | grep -qE 'pc-playtest3|prod-motion-shoulders|prod-weapons-aim|prod-ui-player-words'; } && echo "OPEN $x"; }; }; done
+  for r in $(grep ^REQ_ /tmp/gate.l); do x=${r#REQ_}; grep -qx "RES_$x" /tmp/gate.l || { grep -qx "$x" $S || { echo $x >> $S; { [[ $x =~ _(motion|creatures|worldgen|country|bodies) ]] || git show $H:docs/cloud/gate/REQ_$x 2>/dev/null | grep -qE 'pc-playtest3|prod-motion-shoulders|prod-weapons-aim|prod-ui-player-words|pc-country'; } && echo "OPEN $x"; }; }; done
   if [ -f /home/user/w/runner.log ]; then
 tail -n +$((n+1)) /home/user/w/runner.log | grep -vE "'verdict': 'PASS'" | cut -c1-260; n=$(wc -l < /home/user/w/runner.log); echo $n > /home/user/w/watch.n
     pgrep -f w/runner.py >/dev/null || pgrep -f 'python3 runner.py' >/dev/null || echo "RUNNER DEAD"

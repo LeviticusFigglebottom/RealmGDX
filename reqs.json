@@ -1,14 +1,4 @@
 {
- "1224_022847_creatures": {
-  "branch": "claude/prod-roost-beast",
-  "commit": "d7c2d764b",
-  "keep": "/home/user/w/keep/1224_022847_creatures.md"
- },
- "1224_023043_nature": {
-  "branch": "claude/prod-nature-bodies",
-  "commit": "22fed4fa1",
-  "keep": "/home/user/w/keep/1224_023043_nature.md"
- },
  "1224_023229_worldgen": {
   "branch": "claude/prod-worldgen-water",
   "commit": "a289a2864"
@@ -56,5 +46,13 @@
  "1224_171704_worldgen": {
   "branch": "claude/prod-worldgen-home",
   "commit": "f9c0508bc"
+ },
+ "1224_173052_creatures": {
+  "branch": "claude/prod-roost-beast",
+  "commit": "63390e37b"
+ },
+ "1224_173557_country": {
+  "branch": "claude/pc-country",
+  "commit": "7b80328fc"
  }
 }

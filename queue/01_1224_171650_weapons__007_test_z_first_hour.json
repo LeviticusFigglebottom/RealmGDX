@@ -1,1 +1,0 @@
-{"req": "1224_171650_weapons", "name": "test_z_first_hour", "wt": "/home/user/w/aim", "cmd": "exec $G --headless --path game --script res://tests/z/test_z_first_hour.gd", "guard": 1500, "mem": 3.5}

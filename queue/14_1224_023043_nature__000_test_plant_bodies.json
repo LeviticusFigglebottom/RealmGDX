@@ -1,1 +1,0 @@
-{"req": "1224_023043_nature", "name": "test_plant_bodies", "wt": "/home/user/w/bodies", "cmd": "exec $G --headless --path game --script res://world/nature/tests/test_plant_bodies.gd", "guard": 1500, "mem": 2.5}

@@ -1,1 +1,0 @@
-{"req": "1224_171650_weapons", "name": "test_arm_clear", "wt": "/home/user/w/aim", "cmd": "exec $G --headless --path game --script res://rig/tests/test_arm_clear.gd", "guard": 1500, "mem": 0.7}

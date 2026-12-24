@@ -1,0 +1,1 @@
+{"req": "1224_173052_creatures", "name": "test_fauna_life", "wt": "/home/user/w/roost2", "cmd": "exec $G --headless --path game --script res://world/fauna/tests/test_fauna_life.gd", "guard": 1500, "mem": 3.3}
