@@ -1,0 +1,134 @@
+extends SceneTree
+## The open country's waters as test_horse_river asks the basin's: a brook on a hillside, a ford under a bank. From the water she
+## can stand in with the steepest ground about it she comes out again, on the country's own ground as it is built.
+##   CR0  the valley boots with the region on, and there is water of that sort in it
+##   CR1  wherever a rider can get in from the land there is a way out again; and mostly riding straight on finds it
+##   CR2  out of the water he can get down: beside her on the bank there is a place
+##   CR3  PLANTED: with the old rule (HorseBody.scramble off) she is caught at one spot or more
+##   godot --headless --path game --script res://mounts/tests/test_horse_river_country.gd
+
+const LJ := preload("res://tests/life/life_journey.gd")
+const River := preload("res://mounts/tests/test_horse_river.gd")
+const GRID_M := 8.0
+const APART_M := 70.0
+const SPOTS := 16
+const WAIT_MS := 240000
+
+var fails := 0
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	OS.set_environment("REALM_REGION", "1")
+	_run.call_deferred()
+
+
+func _gate(id: String, ok: bool, what: String, detail := "") -> bool:
+	if not ok:
+		fails += 1
+	print("%s %s %s  [%s]" % ["PASS" if ok else "FAIL", id, what, detail.left(900)])
+	return ok
+
+
+## [steepness (m of rise within 6 m), Vector2], the steepest first, no two nearer than APART_M.
+func _waters(v: LivingValley) -> Array:
+	var dz: RegionDesign = v.world.region.design
+	var b: Rect2 = v.world.world_bounds
+	var all: Array = []
+	var x := b.position.x + 40.0
+	while x < b.end.x - 40.0:
+		var z := b.position.y + 40.0
+		while z < b.end.y - 40.0:
+			if maxf(absf(x), absf(z)) > 290.0:              # (the basin's own water is the other test's)
+				var y := dz.sample_height(x, z)
+				var d := dz.water_at(x, z) - y
+				if d > MountData.rf("wade_m", 0.35) and d <= MountData.rf("deep_m", 1.1):
+					var hi := y
+					for k in 8:
+						hi = maxf(hi, dz.sample_height(x + sin(TAU * k / 8.0) * 6.0, z + cos(TAU * k / 8.0) * 6.0))
+					all.append([hi - y, Vector2(x, z)])
+			z += GRID_M
+		x += GRID_M
+	all.sort_custom(func(p: Array, q: Array) -> bool: return float(p[0]) > float(q[0]))
+	var out: Array = []
+	for r: Array in all:
+		if out.all(func(o: Array) -> bool: return (o[1] as Vector2).distance_to(r[1]) > APART_M):
+			out.append(r)
+			if out.size() == SPOTS:
+				break
+	print("  %d wadeable spots on an %.0f m grid in %s; the steepest: %s" % [all.size(), GRID_M, str(b), str(out)])
+	return out
+
+
+## The country's ground is built all over the window round `p`.
+func _come(v: LivingValley, p: Vector2) -> bool:
+	LJ.stand(v, Vector3(p.x, 0.0, p.y))
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < WAIT_MS:
+		await physics_frame
+		if v.world.is_held(v.player_actor):
+			continue
+		var up := true
+		for c: Vector2 in [Vector2(-24, -24), Vector2(24, -24), Vector2(-24, 24), Vector2(24, 24), Vector2.ZERO]:
+			up = up and v.world.region.page_field(p.x + c.x, p.y + c.y) != null
+		if up:
+			return true
+	return false
+
+
+func _run() -> void:
+	var j := await LJ.begin(self, "horse_river_country")
+	var v := j.get("v") as LivingValley
+	if not _gate("CR0", bool(j.get("ok", false)) and v.world.region != null and v.world.region.design != null, "the valley boots with the region on", String(j.get("error", ""))):
+		quit(1)
+		return
+	v.world.arrival_timeout_s = 300.0
+	var mo := ValleyMounts.of(v)
+	mo.grant_horse(0, "bramble", "earned")
+	var hb := mo.body(0)
+	hb.set_physics_process(false)
+	hb.mode = &"stabled"
+	var asks: Object = River.new()                       # (for its questions; it never runs)
+	var spots := _waters(v)
+	_gate("CR0", spots.size() >= 6, "there is water with steep ground about it", "%d spots" % spots.size())
+	var lost: Array[String] = []
+	var trap: Array[String] = []
+	var held: Array[String] = []
+	var up_there: Array[String] = []
+	var old := 0
+	var asked := 0
+	for r: Array in spots:
+		var p: Vector2 = r[1]
+		if not await _come(v, p):
+			lost.append(str(p))
+			continue
+		var d := float(asks.call(&"_depth", hb, p.x, p.y))
+		if d <= 0.1 or d > MountData.rf("deep_m", 1.1):
+			continue                                      # (built, it is dry here, or too deep)
+		var word := String(asks.call(&"_asked", hb, p))
+		print("  %s, %.1f m of bank within 6 m, %.2f deep: %s" % [str(p), float(r[0]), d, word])
+		if word == "closed":
+			continue
+		asked += 1
+		if word == "trap":
+			trap.append(str(p))
+		if not bool(asks.call(&"_rides_out", hb, p)):
+			held.append(str(p))
+		else:
+			mo.riding[0] = "bramble"
+			if mo.dismount_spot(0) == Vector3.INF:
+				up_there.append("%s at %s" % [str(p), str(hb.global_position.snapped(Vector3.ONE * 0.1))])
+			mo.riding.clear()
+			HorseBody.scramble = false
+			old += int(not bool(asks.call(&"_rides_out", hb, p)))
+			HorseBody.scramble = true
+	asks.free()
+	_gate("CR0", lost.is_empty() and asked >= 4, "the ground came at each, and riders can get into the water", "%d asked; no ground at %s" % [asked, str(lost)])
+	_gate("CR1", trap.is_empty(), "wherever she can get in there is a way out", "no way out %s" % str(trap))
+	_gate("CR1", held.size() * 4 <= asked, "and mostly riding straight on finds it", "%d of %d not: %s" % [held.size(), asked, str(held)])
+	_gate("CR2", up_there.is_empty(), "on the bank he can get down", str(up_there))
+	_gate("CR3", old > 0, "planted: with the old rule she is caught", "%d of %d" % [old, asked])
+	OS.set_environment("REALM_REGION", "")
+	await LJ.finish(self, j)
+	print("HORSE RIVER COUNTRY: %s" % ("PASS" if fails == 0 else "FAIL"))
+	quit(1 if fails > 0 else 0)
