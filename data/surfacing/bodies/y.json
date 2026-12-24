@@ -29,6 +29,14 @@
    "half": [9.0, 12.4], "height": 9.8, "lay": "open", "ground": "cliff",
    "spot": [0.0, 11.0], "seen": 700.0, "passes": ["state"],
    "by_card": ["look"]
+  },
+  "chalk_figure": {
+   "half": [15.3, 11.4], "height": 11.0, "lay": "open", "ground": "rise",
+   "spot": [0.0, 10.0], "seen": 1400.0, "passes": ["state"],
+   "by_card": ["look"],
+   "beasts": [
+    {"hook": "beast:sheep", "species": "sheep", "clip": "stand"}
+   ]
   }
  }
 }
