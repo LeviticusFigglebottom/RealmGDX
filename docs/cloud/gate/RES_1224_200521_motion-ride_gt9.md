@@ -1,10 +1,10 @@
-# Result 1224_200521_motion-ride_gt9 (part, 4 to come, by GT9)
+# Result 1224_200521_motion-ride_gt9 (part, 3 to come, by GT9)
 - branch: claude/prod-motion-ride @ 59508262; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 0 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 0 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 20:06 UTC: test_valley_saddle, test_directional_live, test_anim_events, test_we_horse_unit.** Free: test_creatures, test_we_horse_e2e, test_n_water_e2e, test_every_script_loads.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
-
+| test_directional_live [--fixed-fps 60] | 59508262 | pass | 6 | 0.3 | 0 |
 
