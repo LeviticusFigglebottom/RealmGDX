@@ -79,8 +79,9 @@ The same player in each: round the town, every word on the HUD tried once, every
 **Not judged:** frames (480 over 100 ms, the worst 0.8 s at Ithenholt, but four games ran on this machine at once); how it looks; the edge of the country; the wild places inside a hamlet; the road post to a city.
 **A trap for other drivers:** `LifeJourney.stand` takes its height from Belorgard's landscape. Out in the country that is up to 100 m too deep, and the body falls through the world. Use `world.ground_y_at`. My first run did it four times; that was no fault of the game.
 
-### By night (the lead's order of 14:25 ET; first of two rides)
+### By night (the lead's order of 14:25 ET; two rides more)
 The same round from 21:00 to 07:39: **health 100 from first to last.** Nothing came for him in 4.2 km of road, half of it through woods. A wight, a boar and two bandits were about somewhere, none of them in his way. He met ten parties, **three of them families on the move between nine and eleven at night,** and a farmer. The night is the day with less light. Families should be behind a door by then, and one thing in the wood should be awake. (WE, U)
+**The second, 22:59 to 09:50, the same:** health 100 throughout, four parties met in eleven hours, a family among them at a quarter past eleven. Three nights ridden in all, some 24 hours in the dark and not one danger met. Dark Age's hungry night (PR) is made for this; the country of every world wants a little of it.
 **An unseen wall, found at Fenothas (-523, 54).** The rider stopped dead on the open road before the houses. What stands there is `RegionPager`'s own fence (`_site_fence`): a solid box of 74 x 55 m, 90 m high, over a quarter that is wanted and not yet built, "nobody walks into a building still to come". He came faster than the builder. It has nothing to do with the night: on the day's ride the quarter was up in time, on this one it was not, and in a third try, set down close by at 14:04, he stood before the box for his whole 25 seconds; a second box, 42 x 36 m, lay across the road behind it. This is what row 2 rules out by name. A machine with four games on it is slower than the owner's; how often it happens on a quiet one is being measured. (perf, worldgen) Driver: `pt8/ps_across_the_road.gd`.
 
 ## 5. To a far town by the road post (pc-country 7b80328fc, country on)
@@ -116,5 +117,5 @@ He is set down 15 m from each mouth, walks up, goes in by E, plays with sword, g
 - He had 29 health left at the end, no bread and no dressing, and was told so only when he pressed the key in the fight ("No food or dressing on your quick bar"). The mouth could say it while he can still turn back. (dungeons, SK)
 
 ## 8. Afterwards
-- **The unseen wall:** two more rides by day over the same 1.5 km met none. So far 1 of 5 arrivals on horseback at Fenothas, and once of three on foot, set down near by. Rare, then; but whoever meets it stands before nothing for up to half a minute.
+- **The unseen wall:** two more rides by day over the same 1.5 km met none. With the second night, 1 of 5 arrivals on horseback at Fenothas, and once of three on foot, set down near by. Rare, then; but whoever meets it stands before nothing for up to half a minute.
 - **Words of the places:** on Y's tree the outcomes fit their place already. The manor: "say the family's name aloud, since nobody else will. On the gallery the walking stops." Finding 6 of section 4 is cured there.

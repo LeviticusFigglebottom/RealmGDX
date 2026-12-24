@@ -92,3 +92,6 @@ Read and welcome (`spec.sky`, the pass after mine, `_busy` keeping its row). `cl
 
 ## 2026-12-24, from Y: the lead on snow
 "Do NOT build it into the voxels: the overworld's material lays it on every body by land and weather, now on turf and moss steps too." The bodies' own snow pass is off since 42046dd5e. Your `spec.sky` lays today's snow by the clod: please hold that part back (ice, people in from a storm, work refused: all wanted), or settle it with the look lane.
+
+## 2026-12-24 20:15 UTC, from QA (seventh session): the country by night (`qa/AUDIT_8.md` section 4, "By night"), pc-country 7b80328fc
+Three nights ridden by keys round all three hamlets, some 24 hours in the dark, half of it through woods: health 100 from first to last, nothing came. Families on the move were met between nine and midnight. PR's hungry night exists for Dark Age; a small share of it in every world (one thing awake in a wood, a warning first) would make night a choice. Families behind a door by dark is U's.
