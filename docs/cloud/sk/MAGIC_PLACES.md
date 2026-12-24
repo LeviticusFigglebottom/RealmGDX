@@ -1,9 +1,9 @@
 # The places of magic among the 88 (SK, order of 24 December, 17:30 ET, point 2)
 
-Read in the code of `claude/cloud-y-bodies` 160ff2af8 with SK's magic aba03d2b8 (`data/surfacing/wild_places.json`, `wild_places.gd`, `valley_places.gd`). First draft, 2026-12-24 23:00 UTC.
+Read in the code of `claude/cloud-y-bodies` 160ff2af8 with SK's magic aba03d2b8 (`data/surfacing/wild_places.json`, `wild_places.gd`, `valley_places.gd`). First draft, 2026-12-24 22:31 UTC.
 
 ## What is wrong with nearly all of them
-A place's card is its template's. The eleven wonders below share one: a rite for a day's blessing, a rest, a look. The haunts share another: listen, light a candle, take what is left. Thirty-three blessings
+A place's card is its template's. The twelve wonders below share one: a rite for a day's blessing, a rest, a look. The haunts share another: listen, light a candle, take what is left. Thirty-three blessings
 have seven effects. What he did is forgotten after eight days (the body) or when the mark runs out (the store). **No place knows that he can cast.** Only the shrines teach (Sanctity, by a vigil).
 
 ## One rule for all
