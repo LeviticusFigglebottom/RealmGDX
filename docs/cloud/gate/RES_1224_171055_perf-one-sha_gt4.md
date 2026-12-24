@@ -1,3 +1,9 @@
-# Result 1224_171055_perf-one-sha_gt4 (part)
-- branch: claude/prod-perf-arrive @ 118f6fbc
-- taken by GT4: test_country_holds, test_region_pages, test_live_play_fixes_b, test_barrow_pieces, test_continue_there, test_journey_card, test_leaving_asks, 19:08 UTC
+# Result 1224_171055_perf-one-sha_gt4 (part, 19:21 UTC, 6 to come)
+- branch: claude/prod-perf-arrive; run on 118f6fbc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
+- 1 pass, 0 not green; SCRIPT ERROR 0
+
+| suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
+|---|---|---|---|---|---|---|---|
+| test_country_holds | - | PASS | 502 | 6.2 | 0 | - | 118f6fbc |
+
+To come: test_region_pages, test_live_play_fixes_b, test_barrow_pieces, test_continue_there, test_journey_card, test_leaving_asks
