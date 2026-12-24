@@ -1,5 +1,8 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**18:27 UTC. Bodies: `claude/cloud-y-bodies` fb900a776.** `test_place_bodies` 14/14; new: `test_place_bodies_walk` 9/9, the hero's own body in the real physics. It found that a riser of 0.25 m holds him, and that the first windmill could not be climbed; both mended, told to all lanes. Worldgen's ground is read (made-up row). The windmill is walked in the living country once more now.
+- join6 3ee70fcba: every_script_loads and `test_opening_g32_scene_gate` 28/28 green; the 37 with the runners are not taken yet.
+
 **18:12 UTC.**
 - **Bodies:** the lanes' wishes are in (SK's nodes and hours, W's bells, gates and bridges, the lead's `keep_rects` and `keep_clear` with a planted body that keeps none, no second body at DB's mouths). `test_place_bodies` 13/13. In the living country the windmill stands, is found and opens its card by keys; its acts, load, night and inside run now (`test_place_bodies_stand`). Two helpers draw Y's own twelve kinds.
 - **join6 is `3ee70fcba`** on next6 ef1aaf9ca, everything pushed. **NOT READY**: 37 suites are with the runners (requests 1224_180800 and 180801). All reds so far were tests older than two rules: the bridge's warden wants his toll (U), and in a fight no place is offered (Z). They answer to both now.
