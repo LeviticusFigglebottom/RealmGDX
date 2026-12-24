@@ -407,6 +407,8 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 	if scr.has_method(&"parts"):
 		for p0: Dictionary in scr.call(&"parts", spec):
 			var p := part_of(p0)
+			if not OldRitesMarks.keeps(spec, p):
+				continue
 			if bool(p.get("node", false)):                         # water, light, air: its script makes a node of it when it is set down
 				p.merge({"mesh": null, "far": null, "faces": PackedVector3Array(), "spec": spec, "script": scr})
 				(out["parts"] as Array).append(p)

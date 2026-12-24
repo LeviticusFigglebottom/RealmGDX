@@ -1,7 +1,7 @@
 {
  "format": "realm-old-rites",
  "schema_version": 1,
- "doc": "Cloud SK (docs/cloud/sk/MAGIC_PLACES.md): the one thing that can be done at a kind of place and nowhere else. `kinds` by the place's id in wild_places.json. said: what people tell of it, on the card while a rite is open. thing_home: [x, z] metres from the place's point to the thing itself where the valley's own landmark stands and no body has hooks. rites: each done once and for good, kept in the place's shared state (rite_<id>: the day). `cast`: the schools that do it, laid on the thing with the cast key; without it the rite is a choice on the card (`text`, `hint`). at: the body's hook where one stands to do it, at_m: how far before it the thing is, tall_m: how high it goes. hours: night | day | dusk | dawn. needs: a rite that must be done first. closes: rites this one shuts. shuts: choices of the card it ends. price: hurt (share of his health, never the last of it; in iron times `iron`), minutes, cost_cp, boon + boon_days (an ill omen). win: learn [schools | forms, id] (or, where he has it, practice), practice {skill, xp}, coin_cp, item + count, boon + boon_days, heal. result: what is told then; known: told instead of the learning when he had it already; after: what the card says of the place from then on; rumour: what goes round. deaf: a spell that is not the one, once a day; early: the right one at the wrong hour. All words of this file are the player's.",
+ "doc": "Cloud SK (docs/cloud/sk/MAGIC_PLACES.md): the one thing that can be done at a kind of place and nowhere else. `kinds` by the place's id in wild_places.json. said: what people tell of it, on the card while a rite is open. thing_home: [x, z, r] metres from the place's point to the thing itself, and how wide it is (a ring: any stone of it), where the valley's own landmark stands and no body has hooks. rites: each done once and for good, kept in the place's shared state (rite_<id>: the day). `cast`: the schools that do it, laid on the thing with the cast key; without it the rite is a choice on the card (`text`, `hint`). at: the body's hook where one stands to do it, at_m: how far before it the thing is (0: round about him), middle: true: the thing is the body's own middle, tall_m: how high it goes, low: true: it is ground or water, not a thing that stands. hours: night | day | dusk | dawn. sky: what the weather over it must be (a word of PoiSky: storm). band: true: only while its body is in one of its hours. needs: a rite that must be done first. closes: rites this one shuts. shuts: choices of the card it ends. price: hurt (share of his health, never the last of it; in iron times `iron`), minutes, cost_cp, boon + boon_days (an ill omen). win: learn [schools | forms, id] (or, where he has it, practice), practice {skill, xp}, coin_cp, item + count, boon + boon_days, heal, reveal (so many places he has not found), pouch (a school whose reagents fill his pouch). result: what is told then; known: told instead of the learning when he had it already; after: what the card says of the place from then on; rumour: what goes round. deaf: a spell that is not the one, once a day; early: the right one at the wrong hour. All words of this file are the player's.",
  "words": {
   "said": "People say",
   "learned": "You know the {name} now.",
@@ -13,12 +13,17 @@
  "kinds": {
   "standing_stones": {
    "said": "Lightning struck the tallest one evening, with the shadows long, and all of them rang. Nobody has been fool enough to call it down again.",
-   "thing_home": [0.0, 7.0],
+   "thing_home": [0.0, 7.0, 4.4],
    "deaf": "The stone takes it and gives nothing back.",
    "early": "The stone hums and is quiet again. The shadows are not long enough yet.",
    "rites": [
     {
-     "id": "wake", "cast": ["charge"], "at": "act:ritual", "at_m": 1.2, "tall_m": 4.0, "hours": "dusk",
+     "id": "wake",
+     "cast": ["charge"],
+     "at": "act:ritual",
+     "at_m": 1.2,
+     "tall_m": 4.0,
+     "hours": "dusk",
      "price": {"hurt": 0.35, "iron": 1.5},
      "win": {"learn": ["forms", "rune"], "practice": {"skill": "elements", "xp": 60}},
      "result": "The stroke goes in, round the ring from stone to stone, and comes back out through you. When you can see again there is a sign burning on every stone, and it is the same sign.",
@@ -33,23 +38,37 @@
    "deaf": "It goes down, and down, and there is no splash.",
    "rites": [
     {
-     "id": "raise", "cast": ["water"], "at": "act:ritual", "at_m": 1.5, "tall_m": 2.0,
-     "price": {}, "win": {},
+     "id": "raise",
+     "cast": ["water"],
+     "at": "act:ritual",
+     "at_m": 1.5,
+     "tall_m": 2.0,
+     "price": {},
+     "win": {},
      "result": "The water climbs the shaft to meet your hand and stands at the kerb, trembling. A hundred years of coppers turn in it, and a ring, and a child's tooth. It is waiting to see what you do.",
      "after": "The water stands at the kerb with everybody's wishes in it."
     },
     {
-     "id": "take", "needs": "raise", "closes": ["give"], "shuts": ["ritual"],
-     "text": "Take the coins out", "hint": "Thirty coppers or so. They were not given to you.",
-     "price": {"boon": "ill_omen", "boon_days": 3}, "win": {"coin_cp": 30},
+     "id": "take",
+     "needs": "raise",
+     "closes": ["give"],
+     "shuts": ["ritual"],
+     "text": "Take the coins out",
+     "hint": "Thirty coppers or so. They were not given to you.",
+     "price": {"boon": "ill_omen", "boon_days": 3},
+     "win": {"coin_cp": 30},
      "result": "You fill your fist twice. The water goes down as you do it, and goes on going down after you have stopped. {coin} coppers. You do not hear it reach the bottom.",
      "after": "The well is dry. Nobody has a wish to give it.",
      "rumour": "The wishing well has gone dry, and there is not one copper left at the bottom."
     },
     {
-     "id": "give", "needs": "raise", "closes": ["take"],
-     "text": "Put in one of your own, and let it sink", "hint": "A copper. The rest stays where it was given.",
-     "price": {"cost_cp": 1}, "win": {"boon": "small_wish", "boon_days": 7, "practice": {"skill": "mysteries", "xp": 60}},
+     "id": "give",
+     "needs": "raise",
+     "closes": ["take"],
+     "text": "Put in one of your own, and let it sink",
+     "hint": "A copper. The rest stays where it was given.",
+     "price": {"cost_cp": 1},
+     "win": {"boon": "small_wish", "boon_days": 7, "practice": {"skill": "mysteries", "xp": 60}},
      "result": "It turns over once among the others and is gone. The water stays where it is, brim-full, as if it had decided something about you. {boon_text}",
      "after": "The water stands brim-full at the kerb, in the driest summer too, and birds drink from it.",
      "rumour": "The wishing well has filled to the brim by itself."
@@ -60,9 +79,18 @@
    "said": "Go in by night and they will have you home by morning. They never say which morning.",
    "rites": [
     {
-     "id": "dance", "text": "Step inside the ring", "hint": "By night. You will be missed at supper, and the day after.", "hours": "night",
+     "id": "dance",
+     "text": "Step inside the ring",
+     "hint": "By night. You will be missed at supper, and the day after.",
+     "hours": "night",
      "refused_hours": "By day it is a ring of mushrooms, and you are standing in it. Come back after dark.",
-     "price": {"minutes": 1440}, "win": {"learn": ["forms", "aura"], "practice": {"skill": "mysteries", "xp": 60}, "boon": "fey_luck", "boon_days": 3},
+     "price": {"minutes": 1440},
+     "win": {
+      "learn": ["forms", "aura"],
+      "practice": {"skill": "mysteries", "xp": 60},
+      "boon": "fey_luck",
+      "boon_days": 3
+     },
      "result": "There is music, and it is your turn, and somebody small puts a coat of nothing round your shoulders and shows you how to keep it on. It is one dance. When you step out the moon is a night older and you are as hungry as a wolf. {boon_text}",
      "known": "The coat fits as the one you had.",
      "after": "A line of footprints goes round inside the ring, and the grass has come up green in them. They are your size.",
@@ -75,21 +103,255 @@
    "deaf": "Frost creeps back over the place before you have lowered your hand.",
    "rites": [
     {
-     "id": "free", "cast": ["heat"], "at": "act:offer", "at_m": 1.4, "tall_m": 3.0,
-     "closes": ["watch"], "shuts": ["offer", "pray", "vigil"],
-     "price": {"boon": "ill_omen", "boon_days": 3}, "win": {"item": "tomb_amulet", "count": 1},
+     "id": "free",
+     "cast": ["heat"],
+     "at": "act:offer",
+     "at_m": 1.4,
+     "tall_m": 3.0,
+     "closes": ["watch"],
+     "shuts": ["offer", "pray", "vigil"],
+     "price": {"boon": "ill_omen", "boon_days": 3},
+     "win": {"item": "tomb_amulet", "count": 1},
      "result": "The ice goes white, then clear, then it runs. For a moment she stands there with the water pouring off her and her eyes open. Then there is only water, and in the hollow where her hands were folded, {item_name}.",
      "after": "The ice is empty. Pilgrims come up the path, look, and go down again without a word.",
      "rumour": "Somebody has melted the saint out of the ice. There is nobody there to pray to now."
     },
     {
-     "id": "watch", "text": "Kneel beside her until the cold speaks", "hint": "By night. It will hurt.", "hours": "night", "closes": ["free"],
+     "id": "watch",
+     "text": "Kneel beside her until the cold speaks",
+     "hint": "By night. It will hurt.",
+     "hours": "night",
+     "closes": ["free"],
      "refused_hours": "In the sun it is only cold. Come back after dark.",
-     "price": {"minutes": 420, "hurt": 0.4}, "win": {"learn": ["schools", "cold"], "practice": {"skill": "elements", "xp": 60}},
+     "price": {"minutes": 420, "hurt": 0.4},
+     "win": {"learn": ["schools", "cold"], "practice": {"skill": "elements", "xp": 60}},
      "result": "First it is pain, then it is nothing, and in the nothing somebody is counting, very slowly. Before morning you have the number. You cannot feel your knees.",
      "known": "You had the number already. She had it before you.",
      "after": "There is a third pair of hollows in the floor beside the other two.",
      "rumour": "Somebody knelt a whole night at the ice shrine and walked down again."
+    }
+   ]
+  },
+  "glass_garden": {
+   "said": "The fire that made it is still in there, they say. Warm one of the broken fronds and it will want to be what it was.",
+   "deaf": "The glass rings, flat, and is still.",
+   "rites": [
+    {
+     "id": "heal",
+     "cast": ["heat"],
+     "at": "act:ritual",
+     "at_m": 0.0,
+     "tall_m": 4.0,
+     "price": {"hurt": 0.3},
+     "win": {"learn": ["forms", "cone"], "practice": {"skill": "elements", "xp": 60}},
+     "result": "The splinters run together, red, then white, and the frond goes up in one breath, spreading as it goes. It spits. You are bleeding from a dozen small cuts, and you have seen exactly how a fire opens its hand.",
+     "known": "You opened yours that way already.",
+     "after": "One frond stands whole and glows a dull red from within, winter and summer.",
+     "rumour": "There is a red light in the glass garden, and the snow does not lie near it."
+    }
+   ]
+  },
+  "resonance_spire": {
+   "said": "The missing rod is the storm's own note. When there is a storm on, call to it in its own voice, and leave your mail at home.",
+   "deaf": "The hum swallows it.",
+   "early": "The spire hums a little louder, and waits. There is no storm to answer it.",
+   "rites": [
+    {
+     "id": "answer",
+     "cast": ["charge"],
+     "at": "act:ritual",
+     "at_m": 1.4,
+     "tall_m": 5.0,
+     "sky": "storm",
+     "price": {"hurt": 0.35, "iron": 1.5},
+     "win": {"learn": ["forms", "wave"], "practice": {"skill": "elements", "xp": 60}},
+     "result": "The sky answers before you have finished. It comes down the spire and out along the ground, and the sand jumps up in one long line, there and back, through the soles of your feet. The sixth note goes on sounding when it is over.",
+     "known": "You knew the line. You had not heard it sung.",
+     "after": "The spire has all six of its notes now, and a light runs up it when the wind turns.",
+     "rumour": "The spire has a new note. Dogs lie down when they hear it."
+    }
+   ]
+  },
+  "skyshard_isle": {
+   "said": "It was torn out of the ground and it has not forgotten. If somebody would only take hold of the chain and pull.",
+   "rites": [
+    {
+     "id": "moor",
+     "text": "Take hold of the torn chain and pull",
+     "hint": "An hour of it, and your hands will not thank you.",
+     "price": {"minutes": 60, "hurt": 0.3},
+     "win": {"learn": ["schools", "earth"], "practice": {"skill": "mysteries", "xp": 60}},
+     "result": "Nothing. You pull. Nothing. You stop pulling with your arms, and pull with what you are standing on, and a stone the size of a cow rolls over in its sleep and takes the chain from you.",
+     "known": "You had pulled with it before. Never on so much.",
+     "after": "One of its chains goes down into the ground again, and the isle has stopped drifting.",
+     "rumour": "The isle in the sky is on a chain. Somebody has tied it up like a cow."
+    }
+   ]
+  },
+  "inverted_waterfall": {
+   "said": "There is something lying up there where the water goes. A boy saw it from the ridge. It shone.",
+   "deaf": "The water takes it up with it, out of sight.",
+   "rites": [
+    {
+     "id": "climb",
+     "cast": ["cold"],
+     "at": "act:ritual",
+     "at_m": 1.4,
+     "low": true,
+     "tall_m": 5.0,
+     "price": {"hurt": 0.3},
+     "win": {"item": "crystal_core", "count": 1, "practice": {"skill": "elements", "xp": 90}},
+     "result": "The rope of water goes stiff and white from the bottom up, and you are on it before you have thought. You have your hand round the shining thing when the ice lets go. It is a long way down for water that falls upward. You still have {item_name}.",
+     "after": "A collar of ice stays round the foot of the falls, and does not melt.",
+     "rumour": "Somebody climbed the upward falls. The way down was shorter."
+    }
+   ]
+  },
+  "mirage_pool": {
+   "said": "It is the lake's own ghost. Pour out water for the dead, the wells-folk say, and stand still, and do not be proud.",
+   "deaf": "The air shivers, and the lake is as far off as before.",
+   "rites": [
+    {
+     "id": "pour",
+     "cast": ["water"],
+     "at": "act:ritual",
+     "at_m": 1.4,
+     "low": true,
+     "tall_m": 1.5,
+     "price": {"minutes": 180},
+     "win": {"learn": ["forms", "ward"], "practice": {"skill": "mysteries", "xp": 60}},
+     "result": "The cracked clay drinks it, and the lake comes. It comes at a walk, all of it, and stops an arm's length from your face, and stands there like a wall. Three hours you look at it, and it looks at you. When it goes you know how it stood.",
+     "known": "You have stood one up yourself. Not so well.",
+     "after": "A rim of green has come up in the dry bed, and there are the tracks of small beasts in it.",
+     "rumour": "There is grass at the dry lake. Real grass; the goats have been at it."
+    }
+   ]
+  },
+  "mirage_shrine": {
+   "said": "Everybody goes out before it does. An old woman said she stayed in as a girl, and would not say where.",
+   "rites": [
+    {
+     "id": "stay",
+     "text": "Go in, and stay in when it goes",
+     "hint": "Only while it is there. Nobody will see you before the next day.",
+     "band": true,
+     "refused_hours": "There is nothing here to go into. It stands at dawn, and again at dusk.",
+     "price": {"minutes": 1440},
+     "win": {"learn": ["schools", "sanctity"], "practice": {"skill": "mysteries", "xp": 60}},
+     "result": "The desert goes, and the shrine does not. There is a floor, a bell and a lamp, and nobody, and you are not alone. You mind the lamp. It is all that is asked. When the desert comes back it is a day older, and the lamp is in you.",
+     "known": "You had the lamp already. It did not mind another to mind it.",
+     "after": "One of the jars by the door is yours. It is there at noon as well, when nothing else is.",
+     "rumour": "A traveller walked out of the shrine at sunset who had not walked in that day."
+    }
+   ]
+  },
+  "spore_shrine": {
+   "said": "A pinch is a vision. Those who want more than a vision lie down first.",
+   "rites": [
+    {
+     "id": "sleep",
+     "text": "Lie down and breathe it all in",
+     "hint": "You will not get up before it lets you: a third of a day, and a sore chest.",
+     "price": {"minutes": 480, "hurt": 0.2},
+     "win": {"reveal": 3, "practice": {"skill": "mysteries", "xp": 90}},
+     "result": "You have no edges. You are under the wood for miles, a thread at every root, and you feel each place that is heavy on the ground. Then you are a man with a mouth full of dust, and you remember where three of them were.",
+     "after": "A small new cap has come up in the hollow where you lay.",
+     "rumour": "Somebody slept at the spore shrine and got up again."
+    }
+   ]
+  },
+  "sulfur_vent": {
+   "said": "It breathes, and what breathes can be made to cough. Stand well back, says the scraper, who has one eyebrow.",
+   "deaf": "The vent goes on hissing.",
+   "rites": [
+    {
+     "id": "burst",
+     "cast": ["heat"],
+     "at": "act:ritual",
+     "at_m": 1.2,
+     "low": true,
+     "tall_m": 2.0,
+     "price": {"hurt": 0.45},
+     "win": {"pouch": "heat", "practice": {"skill": "elements", "xp": 90}},
+     "result": "The breath catches. For an instant there is a yellow tree, taller than a house, and you are lying some way from where you were. The crust has come off in cakes, dry and pure, better than anything they sell. You fill your pouch.",
+     "after": "The crust round the mouth is burnt black, and it breathes more quietly.",
+     "rumour": "The vent went up like a torch. They saw it from the road."
+    }
+   ]
+  },
+  "hanging_tree": {
+   "said": "Nobody will cut them down, because nobody will say whose they are. Fire does not ask for names. But by night they are not empty.",
+   "deaf": "The ropes sway, and turn, and all stop together.",
+   "early": "The dead wood will not take it. By day it is only a tree.",
+   "rites": [
+    {
+     "id": "burn",
+     "cast": ["heat"],
+     "at": "act:take",
+     "middle": true,
+     "tall_m": 5.0,
+     "hours": "night",
+     "shuts": ["listen", "take"],
+     "price": {"hurt": 0.3},
+     "win": {"boon": "quiet_dead", "boon_days": 7, "practice": {"skill": "elements", "xp": 90}},
+     "result": "It goes up the ropes first. One after another they come down, and what comes down with them walks through you on its way out, cold as a well, and every one of them says a name. You say them after them till the last is gone. {boon_text}",
+     "after": "The tree is burnt black and there is not a rope on it. Somebody has begun to cut names in the bark.",
+     "rumour": "The hanging tree has burned. They say it can be walked past at night."
+    }
+   ]
+  },
+  "haunted_manor": {
+   "said": "The last lord goes along the gallery with a light, looking for somebody to give the house to. He asks everyone. It is best to have an answer that is holy.",
+   "deaf": "Up on the gallery the light stops, looks down, and goes on.",
+   "early": "There is nobody on the gallery by day.",
+   "rites": [
+    {
+     "id": "rest",
+     "cast": ["sanctity"],
+     "at": "act:lay",
+     "at_m": 0.0,
+     "tall_m": 4.0,
+     "hours": "night",
+     "shuts": ["listen", "lay"],
+     "price": {"hurt": 0.3},
+     "win": {"item": "tomb_amulet", "count": 1, "practice": {"skill": "mysteries", "xp": 120}},
+     "result": "He comes down the stair, one step at a time, and every step takes the breath out of you. He asks. You say that nobody will have it, and that it is all right. He thinks about this. Then he puts {item_name} on the table, and blows out the light.",
+     "after": "No window is lit here any more. The house is only empty.",
+     "rumour": "There is no light in the manor now. Children have been seen in the garden."
+    }
+   ]
+  },
+  "sacrificial_altar": {
+   "said": "It was fed for a thousand years and it is still hungry. A clean hand could shut its mouth. A foolish one could feed it, and learn who was eating.",
+   "deaf": "The stain drinks it.",
+   "rites": [
+    {
+     "id": "cleanse",
+     "cast": ["sanctity"],
+     "at": "act:lay",
+     "at_m": 1.0,
+     "tall_m": 2.0,
+     "closes": ["feed"],
+     "shuts": ["take", "listen"],
+     "price": {"hurt": 0.25},
+     "win": {"boon": "quiet_dead", "boon_days": 7, "practice": {"skill": "mysteries", "xp": 120}},
+     "result": "The stain stands up out of the bowl like a dog that has been kicked. You keep your hand where it is. It takes what it can reach of you, and then there is less of it, and then there is a bowl of white stone with rain in it. {boon_text}",
+     "after": "The bowl is white, and birds drink from it.",
+     "rumour": "The old altar in the trees has been washed clean. The flowers beside it are only flowers."
+    },
+    {
+     "id": "feed",
+     "text": "Open your hand over the bowl",
+     "hint": "By night. Half your blood, and it will know you again.",
+     "hours": "night",
+     "closes": ["cleanse"],
+     "refused_hours": "By day it is a stone with a stain in it. Come back after dark.",
+     "price": {"hurt": 0.5, "boon": "ill_omen", "boon_days": 5},
+     "win": {"learn": ["schools", "rot"], "practice": {"skill": "mysteries", "xp": 60}},
+     "result": "It is warm. It is grateful. It shows you, because you asked so nicely, how everything comes apart, and how little it takes to help. When you can stand, the flowers beside the bowl are brown, and you know you did that.",
+     "known": "It had nothing to teach you. It took the blood all the same.",
+     "after": "The bowl is wet. Nothing grows now within a yard of the stone.",
+     "rumour": "Somebody has been feeding the stone in the wood."
     }
    ]
   }

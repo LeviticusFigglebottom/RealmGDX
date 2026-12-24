@@ -87,9 +87,9 @@ static func after(poi: String, pst: Dictionary) -> String:
 
 
 ## Does a spell that goes from `from` to `to` touch the thing that stands at `thing`, `tall` metres high?
-static func laid_on(from: Vector3, to: Vector3, thing: Vector3, tall: float) -> bool:
+static func laid_on(from: Vector3, to: Vector3, thing: Vector3, tall: float, wide := 0.0) -> bool:
 	var q := Geometry3D.get_closest_points_between_segments(from, to, thing + Vector3(0.0, -0.8, 0.0), thing + Vector3(0.0, tall, 0.0))
-	return q[0].distance_to(q[1]) <= OFF_M
+	return q[0].distance_to(q[1]) <= OFF_M + wide
 
 
 ## What is wrong with the data, for the test: [] when every row can be done.
@@ -117,7 +117,7 @@ static func check(d: Dictionary, wp: WildPlaces, schools: Array, forms: Array, s
 				errs.append("%s: no thing to lay it on (%s)" % [at, r.get("at", "")])
 			if not r.has("cast") and (String(r.get("text", "")) == "" or String(r.get("hint", "")) == ""):
 				errs.append(at + ": a choice without words")
-			if String(r.get("hours", "")) != "" and String(r.get("refused_hours", k.get("early", ""))) == "":
+			if (String(r.get("hours", "")) != "" or r.has("sky") or r.has("band")) and String(r.get("refused_hours", k.get("early", ""))) == "":
 				errs.append(at + ": the wrong hour is not explained")
 			for w: String in ["result", "after"]:
 				if String(r.get(w, "")) == "":
@@ -139,6 +139,10 @@ static func check(d: Dictionary, wp: WildPlaces, schools: Array, forms: Array, s
 					errs.append("%s: no blessing %s" % [at, b["boon"]])
 			if win.has("item") and not items.has(win["item"]):
 				errs.append("%s: no good %s" % [at, win["item"]])
+			if win.has("pouch") and win["pouch"] not in schools:
+				errs.append(at + ": no such stuff")
+			if r.has("sky") and not PoiSky.MILD.has(r["sky"]):
+				errs.append("%s: no such weather (%s)" % [at, r["sky"]])
 			if win.has("learn"):
 				var l: Array = win["learn"]
 				if l.size() != 2 or l[1] not in (schools if l[0] == "schools" else forms):
@@ -180,9 +184,18 @@ static func on_card(lv: Node, pl: ValleyPlaces, id: String, card: Dictionary) ->
 	for r: Dictionary in left:
 		if r.has("cast"):
 			continue
-		var awake := pl.wp.in_hours(String(r.get("hours", "")), ValleyPlaces.hour(lv))
+		var awake := _awake(lv, pl, id, r)
 		rows.insert(at, {"id": PRE + String(r["id"]), "text": String(r["text"]), "hint": String(r["hint"]) if awake else String(r["refused_hours"]), "enabled": awake})
 		at += 1
+
+
+## Is it its hour, its weather, and (a body that comes and goes) is it there?
+static func _awake(lv: Node, pl: ValleyPlaces, id: String, r: Dictionary) -> bool:
+	if not pl.wp.in_hours(String(r.get("hours", "")), ValleyPlaces.hour(lv)):
+		return false
+	if r.has("sky") and not bool(pl.sky_of_place(lv, pl.plan_row(id)).get(String(r["sky"]), false)):
+		return false
+	return not bool(r.get("band", false)) or PoiBody.band_at(String(pl.plan_row(id).get("poi", "")), ValleyPlaces.hour(lv)) >= 0
 
 
 ## Is there any magic in this journey to answer?
@@ -221,12 +234,12 @@ static func on_cast(lv: Node, slot: int, recipe: Dictionary, from: Vector3, to: 
 			if not r.has("cast"):
 				continue
 			var thing := thing_of(pl, id, r)
-			if not thing.is_finite() or not laid_on(from, to, thing, float(r.get("tall_m", 2.5))):
+			if not thing.is_finite() or not laid_on(from, to, thing, float(r.get("tall_m", 2.5)), _wide_of(p)):
 				continue
 			if school not in (r["cast"] as Array):
 				deaf = true
 				continue
-			if not pl.wp.in_hours(String(r.get("hours", "")), ValleyPlaces.hour(lv)):
+			if not _awake(lv, pl, id, r):
 				last = {"ok": false, "id": id, "rite": r["id"], "why": "hours"}
 				pl._toast(lv, String(r.get("refused_hours", kind(poi).get("early", ""))))
 				return false
@@ -249,14 +262,24 @@ static func on_cast(lv: Node, slot: int, recipe: Dictionary, from: Vector3, to: 
 ## no body, the data's `thing_home`. INF when neither.
 static func thing_of(pl: ValleyPlaces, id: String, r: Dictionary) -> Vector3:
 	if is_instance_valid(pl.bodies) and pl.bodies.is_up(id):
+		if bool(r.get("middle", false)):
+			return pl.bodies.node_of(id).global_position
 		for h: Dictionary in pl.bodies.hooks_of(id, String(r["at"])):
 			var yaw := float(h["yaw"])
 			return (h["pos"] as Vector3) + Vector3(sin(yaw), 0.0, cos(yaw)) * float(r.get("at_m", 1.0))
 	var p := pl.plan_row(id)
+	if not p.is_empty() and not PoiBody.has_body(String(p["poi"])):
+		return p["pos"]                                   # its body is still to come: what marks it stands on its point
 	var off: Array = kind(String(p.get("poi", ""))).get("thing_home", [])
-	if off.size() != 2 or not bool(p.get("anchor", false)):
+	if off.size() != 3 or not bool(p.get("anchor", false)):
 		return Vector3.INF
 	return (p["pos"] as Vector3) + Vector3(float(off[0]), 0.0, float(off[1]))
+
+
+## How wide the thing is about its foot: the landmark at home is a ring, a body's hook stands before one thing.
+static func _wide_of(p: Dictionary) -> float:
+	var off: Array = kind(String(p.get("poi", ""))).get("thing_home", [])
+	return float(off[2]) if off.size() == 3 and bool(p.get("anchor", false)) else 0.0
 
 
 ## The card opens once the spell has been seen to land; in a fight, or with another page open, only a line is told.
@@ -286,7 +309,7 @@ static func _do(lv: Node, pl: ValleyPlaces, id: String, r: Dictionary) -> Dictio
 	if not r.has("cast") and _fighting(lv):
 		out["text"] = word("fight")
 		return out
-	if not pl.wp.in_hours(String(r.get("hours", "")), ValleyPlaces.hour(lv)):      # the card may have stood open past its hour
+	if not _awake(lv, pl, id, r):                         # the card may have stood open past its hour
 		out["text"] = String(r.get("refused_hours", kind(poi).get("early", "")))
 		return out
 	if int(price.get("cost_cp", 0)) > pl._money(lv):
@@ -312,6 +335,13 @@ static func _do(lv: Node, pl: ValleyPlaces, id: String, r: Dictionary) -> Dictio
 	var text := WildPlaces.fill(String(r["result"]), fill).strip_edges()
 	if win.has("item") and not bool(pl.give(lv, [{"id": String(win["item"]), "count": int(win.get("count", 1))}]).get("ok", false)):
 		text += " " + String((pl.wp.data["words"] as Dictionary).get("no_pack", ""))
+	if win.has("pouch"):
+		ValleyMagicLife.craft(lv).gift_pouch(slot, String(win["pouch"]))
+	if win.has("reveal"):
+		var found := pl.reveal_near(lv, pl.place_by_id(id)["pos"], 100000.0, int(win["reveal"]))
+		out["revealed"] = found
+		if not found.is_empty():
+			text += " " + WildPlaces.fill(String((pl.wp.data["words"] as Dictionary)["boon_reveal"]), {"list": ValleyPlaces._titles(found)})
 	text += _teach(lv, slot, r, win, out)
 	out["text"] = text.strip_edges()
 	# what stays
@@ -365,7 +395,7 @@ static func shine(lv: Node) -> void:
 	for p: Dictionary in pl.plan_list:
 		var id := String(p["id"])
 		var off: Array = kind(String(p["poi"])).get("thing_home", [])
-		if off.size() != 2 or not bool(p.get("anchor", false)):
+		if off.size() != 3 or not bool(p.get("anchor", false)):
 			continue
 		var on := not done(String(p["poi"]), pl.store(lv).places.get(id, {})).is_empty()
 		var n: Variant = lit.get(id)

@@ -480,6 +480,11 @@ func check_pouch(slot: int, school: String) -> Dictionary:
 	return out
 
 
+## The pouch filled to the brim with a school's stuff, found and not bought (OldRites).
+func gift_pouch(slot: int, school: String) -> void:
+	(_st(slot)["pouch"] as Dictionary)[school] = maxi(pouch(slot, school), int(pouch_rules().get("most", 0)))
+
+
 func fill_pouch(slot: int, school: String) -> Dictionary:
 	var c := check_pouch(slot, school)
 	if not bool(c["ok"]):

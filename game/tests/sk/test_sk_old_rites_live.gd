@@ -53,6 +53,7 @@ func _until(hour: float) -> void:
 	var at := posmod(roundi(hour * 60.0) - roundi(ValleyPlaces.hour(v) * 60.0), 1440)
 	ValleyOrientation.pass_minutes(v, at)
 	await J.frames(self, 20)
+	_dress()                                 # a new day lays the valley's places anew
 
 
 func _dress() -> void:
@@ -239,6 +240,7 @@ func _run() -> void:
 	await _open_card(ring)
 	var danced := LJ.press_card(v, "rite:dance")
 	await J.frames(self, 20)
+	_dress()
 	_gate("OL4", there2 and not by_day.is_empty() and not bool(by_day["enabled"]) and danced and ValleyPlaces.today(v) == day + 1 and c.knows(slot, "forms", "aura") and _row(ring, "rite:dance").is_empty(),
 		"a dance in the ring is a day and a night, and the Mantle", "there %s by day %s danced %s days %d hour %.1f '%s'" % [there2, by_day.get("enabled"), danced, ValleyPlaces.today(v) - day, ValleyPlaces.hour(v), OldRites.last.get("text", "")])
 	await _shut_card()
