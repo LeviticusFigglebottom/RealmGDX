@@ -1,0 +1,5 @@
+# Request 1224_193223_worldgen
+- lane: worldgen
+- branch: claude/prod-worldgen-shapes
+- commit: c9a11d2f68b0d45e89f318ed87b4adb3bc8fcb8e
+- suites: test_house_entries test_settlement_doors test_settlement_placement test_settlement_planner test_settlement_build test_settlement_tiers test_settlement_looks test_street_net test_region_sites test_every_script_loads
