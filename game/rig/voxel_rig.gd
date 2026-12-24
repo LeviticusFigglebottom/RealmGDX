@@ -950,6 +950,7 @@ func _sway_step(g: Array[Transform3D], moved: int, dt: float) -> void:
 ## weight, not along his back, and behind his hips, which are broader than they are deep. Worked on what the sway has just set
 ## (the library's or the script's), so it is the same with either.
 const HIPS_HALF := Vector2(7.8, 6.2)       # voxels: a gown's half breadth and half depth at its hem, in a stride
+const GOWN_AT_REST := 4.2                    # ... and no deeper than this under a cloak while he only stands or goes
 const CLOAK_CLEAR := Vector2(2.4, 3.8)     # ... how far behind the trunk's middle the cloak's lining is by itself: at the shoulders, at its hem
 const CLOAK_ROUND := 1.8                   # ... less at its edges, where it comes round him
 const KNEE_GOWN := 4.6                     # ... the gown behind a thigh
@@ -1006,11 +1007,12 @@ func _cloak_hangs() -> void:
 func _cloak_needs(inv: Transform3D, hung: Transform3D, s: Dictionary, w: float) -> PackedVector2Array:
 	var at := PackedVector3Array()
 	var hips := inv * drawn_bone(0)
+	var fights := clampf(maxf(_aim.z, _blow), 0.0, 1.0)          # (a wide stance spreads the gown; a walker's legs are measured below)
 	if w > 0.001:
 		for i in 12:                    # round the gown, at its hem and half way up
 			var phi := TAU * i / 12.0
 			var c := HIPS_HALF.x * cos(phi)
-			var f := HIPS_HALF.y * sin(phi)
+			var f := lerpf(GOWN_AT_REST, HIPS_HALF.y, fights) * sin(phi)
 			at.append(hips * (Vector3(c, -7.0, f) * S))
 			at.append(hips * (Vector3(c * 0.8, -3.0, f * 0.8) * S))
 		for leg: StringName in [&"_r", &"_l"]:           # a leg set back carries the gown with it
@@ -1030,8 +1032,10 @@ func _cloak_needs(inv: Transform3D, hung: Transform3D, s: Dictionary, w: float) 
 					for it: Node3D in on.get_children():
 						var box := ArmsWorn.box_of(it)
 						var lies := from * it.global_transform
-						for i in 8:
-							at.append(lies * box.get_endpoint(i))
+						for i in 8:                      # (it lifts the cloth where it is under it, by its own thickness; it does not carry it)
+							var c := lies * box.get_endpoint(i)
+							if absf(c.x) < HUNG_UNDER.x * S:
+								at.append(Vector3(c.x, c.y, maxf(c.z, -lerpf(CLOAK_CLEAR.x, HUNG_UNDER.y, fights) * S)))
 	var his := at.size()
 	if astride:
 		for x: float in [-CANTLE.x, 0.0, CANTLE.x]:
@@ -1578,6 +1582,7 @@ func slack(w: float) -> void:
 		on.basis = VoxelGear.FOREARM_FRAME * Basis(Vector3.BACK, -STRAPS_GIVE * w)
 
 
+const HUNG_UNDER := Vector2(5.0, 5.0)          # voxels to the side of his middle, and behind it
 const HUNG_DOWN := 0.1            # rad behind the plumb line
 func _swing_hung() -> void:
 	_pinned = false
@@ -1587,7 +1592,7 @@ func _swing_hung() -> void:
 	var hips := bones[&"hips"] as Node3D
 	var g := Transform3D()
 	var known := false
-	var cloaked := _aim.z > 0.001 and _sway.has(CLOAK_LOW)
+	var cloaked := _sway.has(CLOAK_LOW)
 	var front := _body_space(hips).basis.orthonormalized().inverse() * _body_space(bones[&"torso"] as Node3D).basis.z if cloaked else Vector3.BACK
 	var twist := atan2(front.x, front.z)                              # his trunk to the left of his hips
 	for name in HUNG:
@@ -1605,8 +1610,8 @@ func _swing_hung() -> void:
 		var back := atan2(-foot.z, -foot.y)
 		var high := (g * (at.get_meta(&"seat", at.position) as Vector3)).y - HUNG_OFF_GROUND
 		var side := -1.0 if name == &"arms_hip_r" else 1.0
-		# Where he turns his back to it in a throw or a shot it comes round under his cloak: there it hangs down his leg.
-		var falls := lerpf(back, minf(back, HUNG_DOWN), smoothstep(0.3, 0.9, -side * twist) * _aim.z) if cloaked else back
+		# Where he turns his back to it, on guard or in a throw, it comes round under his cloak: there it hangs down his leg.
+		var falls := lerpf(back, minf(back, HUNG_DOWN), smoothstep(0.2, 0.8, -side * twist)) if cloaked else back
 		var want := maxf(falls, acos(clampf(high / long, 0.0, 1.0)))
 		var out := Vector3(side, 0.0, 0.0)
 		var seat: Vector3 = at.get_meta(&"seat", at.position)
