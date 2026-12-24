@@ -243,7 +243,7 @@
   "vantage_none": "From up here you see the roads, the smoke of the town, the dark of the woods, and nothing you have not found already.",
   "vantage_once": "You have looked out from here today.",
   "boon_reveal": "From what you learnt you mark {list} on your map.",
-  "does": {"reveal": "you know where to look: places near are on your map", "ward": "trouble on the road is less likely to find you", "luck": "hunting and fighting beasts go better", "omen": "trouble on the road is more likely to find you", "": ""},
+  "does": {"reveal": "you know where to look: places near are on your map", "ward": "trouble on the road is less likely to find you", "luck": "hunting and fighting beasts go better", "wind": "your breath comes back faster today, and your horse's", "warmth": "the cold and the wet bite less today", "price": "keepers ask you a little less today", "omen": "trouble on the road is more likely to find you", "": ""},
   "nobody": "nobody",
   "leave_title": "On your way"
  },
@@ -284,7 +284,7 @@
  "boons": {
   "wayfarers_grace": {
    "name": "Wayfarer's grace",
-   "does": "ward",
+   "does": "wind",
    "text": "The road feels shorter today."
   },
   "stone_calm": {
@@ -304,27 +304,27 @@
   },
   "small_wish": {
    "name": "A small wish",
-   "does": "luck",
+   "does": "price",
    "text": "The copper sinks out of sight. You feel lighter for it."
   },
   "clear_head": {
    "name": "Clear head",
-   "does": "luck",
+   "does": "wind",
    "text": "The cold water clears your head like a slap."
   },
   "warm_bones": {
    "name": "Warm bones",
-   "does": "ward",
+   "does": "warmth",
    "text": "You will not feel the cold today."
   },
   "frost_ward": {
    "name": "Frost ward",
-   "does": "ward",
+   "does": "warmth",
    "text": "The saint's calm is a coat against the cold."
   },
   "far_dream": {
    "name": "Far dream",
-   "does": "luck",
+   "does": "reveal",
    "text": "For a breath you see a far town burning, or feasting; then it is gone."
   },
   "mirage_sight": {
@@ -334,7 +334,7 @@
   },
   "downs_claim": {
    "name": "The downs' favour",
-   "does": "luck",
+   "does": "price",
    "text": "The figure is a little whiter for you. The shepherds will hear of it."
   },
   "far_sight": {
@@ -344,7 +344,7 @@
   },
   "fair_meeting": {
    "name": "Fair meeting",
-   "does": "luck",
+   "does": "price",
    "text": "The name echoes back, softer."
   },
   "careful_step": {
@@ -364,12 +364,12 @@
   },
   "storm_sense": {
    "name": "Storm sense",
-   "does": "luck",
+   "does": "wind",
    "text": "You feel the weather in your teeth now."
   },
   "light_feet": {
    "name": "Light feet",
-   "does": "luck",
+   "does": "wind",
    "text": "Your feet feel lighter for the rest of the day."
   },
   "patience": {
@@ -394,7 +394,7 @@
   },
   "true_answer": {
    "name": "A true answer",
-   "does": "luck",
+   "does": "reveal",
    "text": "The answer is not what you asked, but you know it is true."
   },
   "safe_harbour": {
@@ -414,7 +414,7 @@
   },
   "humble_heart": {
    "name": "Humble heart",
-   "does": "luck",
+   "does": "price",
    "text": "They thank you as if you had given more."
   },
   "witch_charm": {
@@ -439,7 +439,7 @@
   },
   "ancestors_nod": {
    "name": "Ancestors' nod",
-   "does": "luck",
+   "does": "ward",
    "text": "The stones are warm under your hand, though the day is cold."
   },
   "ill_omen": {

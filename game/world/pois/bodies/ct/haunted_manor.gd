@@ -89,7 +89,7 @@ static func _hall(c: PoiCanvas, z0: int, z1: int, s: int, spec: Dictionary) -> v
 		B.stool(c, tx + 2 + q * 8, -66)
 		if q != 2:
 			B.stool(c, tx + 2 + q * 8, -50)
-		B.box(c, "iron", tx + 3 + q * 8, 7, -58, tx + 4 + q * 8, 7, -57)
+		B.box(c, PoiCanvas.METAL, tx + 3 + q * 8, 7, -58, tx + 4 + q * 8, 7, -57)
 	for q2 in 3:
 		B.candle(c, tx + 8 + q2 * 12, 7, -56, B.done(spec, "laid"))
 	# the great hearth, cold, and the portrait over it, on the gallery's posts' wall
@@ -97,7 +97,7 @@ static func _hall(c: PoiCanvas, z0: int, z1: int, s: int, spec: Dictionary) -> v
 	B.stones(c, "stone", hx - 9, 1, z0 + 4, hx + 9, 16, z0 + 9)
 	B.cut(c, hx - 6, 1, z0 + 6, hx + 6, 11, z0 + 9)
 	B.box(c, "ash", hx - 4, 1, z0 + 6, hx + 4, 1, z0 + 8)
-	B.box(c, "gold", hx - 5, 17, z0 + 4, hx + 5, 24, z0 + 5)
+	B.box(c, PoiCanvas.BRIGHT, hx - 5, 17, z0 + 4, hx + 5, 24, z0 + 5)
 	B.box(c, "dark", hx - 4, 18, z0 + 6, hx + 4, 23, z0 + 6)
 	B.box(c, "cloth", hx - 2, 18, z0 + 7, hx + 2, 20, z0 + 7)
 	B.box(c, "bone", hx - 1, 21, z0 + 7, hx + 1, 22, z0 + 7)
@@ -108,7 +108,7 @@ static func _hall(c: PoiCanvas, z0: int, z1: int, s: int, spec: Dictionary) -> v
 	if B.done(spec, "laid"):
 		B.laid_out(c, s * 14, 1, -46)
 	else:
-		c.light(c.at_m(c.cx + s * 20, c.gy + F2 + 10, c.cz + z0 + 12), Color(0.62, 0.8, 1.0), 0.9, 6.5)
+		B.lit(c, c.at_m(c.cx + s * 20, c.gy + F2 + 10, c.cz + z0 + 12), "moon", 0.9, 6.5)
 
 
 ## A steep roof over the half that stands; ribs over the half that does not.
@@ -150,12 +150,12 @@ static func _tower(c: PoiCanvas, x: int, z: int, _s: int) -> void:
 		for t in 36:
 			var h := int((r + 2) * (1.0 - t / 36.0))
 			B.box(c, "roof", x - h, 74 + t, z - h, x + h, 74 + t, z + h)
-		B.box(c, "iron", x, 110, z, x, 114, z)
+		B.box(c, PoiCanvas.METAL, x, 110, z, x, 114, z)
 	else:
 		for q2 in 4:
 			for e: int in [-r, r - 4]:
 				B.stones(c, "stone", x - r + q2 * 9, 74, z + e, x - r + q2 * 9 + 4, 78 - c.rint(0, 3), z + e + 4)
-	c.light(c.at_m(c.cx + x, c.gy + 46, c.cz + z + r + 2), Color(1.0, 0.72, 0.4), 0.8, 5.0)       # the window that is lit
+	B.lit(c, c.at_m(c.cx + x, c.gy + 46, c.cz + z + r + 2), "candle2", 0.8, 5.0)       # the window that is lit
 
 
 static func _grounds(c: PoiCanvas, spec: Dictionary, s: int) -> void:
@@ -183,6 +183,6 @@ static func _grounds(c: PoiCanvas, spec: Dictionary, s: int) -> void:
 		c.disc("stone2", c.cx + sd2 * 17, c.cz + 112, 3.0, c.gy + 28, c.gy + 32, 2)
 		for q2 in 10:
 			if c.h(q2, sd2, 9) > 0.22:
-				B.box(c, "iron", sd2 * (24 + q2 * 8), 0, 112, sd2 * (24 + q2 * 8), 15, 112)
+				B.box(c, PoiCanvas.METAL, sd2 * (24 + q2 * 8), 0, 112, sd2 * (24 + q2 * 8), 15, 112)
 		for y: int in [3, 13]:
-			B.box(c, "iron", mini(sd2 * 22, sd2 * 108), y, 112, maxi(sd2 * 22, sd2 * 108), y, 112)
+			B.box(c, PoiCanvas.METAL, mini(sd2 * 22, sd2 * 108), y, 112, maxi(sd2 * 22, sd2 * 108), y, 112)

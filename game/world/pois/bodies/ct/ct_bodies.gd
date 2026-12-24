@@ -134,10 +134,10 @@ static func doorway(c: PoiCanvas, dx: int, z1: int, th: int, hv: int, leaf := "o
 	match leaf:
 		"open":
 			box(c, "door", dx - DOOR_W, 1, z1 - th - 9, dx - DOOR_W, dh, z1 - th)
-			box(c, "iron", dx - DOOR_W + 1, 8, z1 - th - 8, dx - DOOR_W + 1, 8, z1 - th - 7)
+			box(c, PoiCanvas.METAL, dx - DOOR_W + 1, 8, z1 - th - 8, dx - DOOR_W + 1, 8, z1 - th - 7)
 		"shut", "barred":
 			box(c, "door", dx - DOOR_W, 1, z1 - 1, dx + DOOR_W, dh, z1 - 1)
-			box(c, "iron", dx + DOOR_W - 2, 8, z1, dx + DOOR_W - 2, 9, z1)
+			box(c, PoiCanvas.METAL, dx + DOOR_W - 2, 8, z1, dx + DOOR_W - 2, 9, z1)
 			if leaf == "barred":
 				rod(c, "plank", Vector3(dx - DOOR_W - 2, 5, z1 + 2), Vector3(dx + DOOR_W + 2, 8, z1 + 2), 2)
 				rod(c, "plank", Vector3(dx - DOOR_W - 2, 13, z1 + 2), Vector3(dx + DOOR_W + 2, 10, z1 + 2), 2)
@@ -246,7 +246,7 @@ static func hearth(c: PoiCanvas, x: int, z: int, top: int) -> void:
 	if lived_in(c):
 		box(c, "ember", x - 2, 2, z + 2, x + 2, 2, z + 2)
 		c.flame(c.at_m(c.cx + x, c.gy + 3, c.cz + z + 2), 0.55)
-		c.light(c.at_m(c.cx + x, c.gy + 7, c.cz + z + 8), Color(1.0, 0.66, 0.36), 1.3, 6.5)
+		lit(c, c.at_m(c.cx + x, c.gy + 7, c.cz + z + 8), "fire", 1.3, 6.5)
 	else:
 		box(c, "ash", x - 2, 1, z + 3, x + 2, 1, z + 3)
 
@@ -284,8 +284,8 @@ static func shelf(c: PoiCanvas, x0: int, x1: int, y: int, z: int, things: Array,
 
 static func barrel(c: PoiCanvas, x: int, z: int, y := 0, hv := 7) -> void:
 	c.disc("plank", c.cx + x, c.cz + z, 2.6, c.gy + y, c.gy + y + hv - 1, hv)
-	c.ring("iron", c.cx + x, c.cz + z, 3.0, 2.2, c.gy + y + 1, c.gy + y + 1)
-	c.ring("iron", c.cx + x, c.cz + z, 3.0, 2.2, c.gy + y + hv - 2, c.gy + y + hv - 2)
+	c.ring(PoiCanvas.METAL, c.cx + x, c.cz + z, 3.0, 2.2, c.gy + y + 1, c.gy + y + 1)
+	c.ring(PoiCanvas.METAL, c.cx + x, c.cz + z, 3.0, 2.2, c.gy + y + hv - 2, c.gy + y + hv - 2)
 
 
 ## A spoked wheel standing on the ground plane of its rim: centre (x, y, z), radius r, `thick` voxels wide along its axle ("x" or "z").
@@ -314,20 +314,20 @@ static func laid_out(c: PoiCanvas, x: int, y: int, z: int) -> void:
 		candle(c, x + int(roundf(cos(a * TAU / 5.0) * 6.0)), y, z + int(roundf(sin(a * TAU / 5.0) * 6.0)))
 	box(c, "canvas", x - 3, y, z - 2, x + 3, y, z + 2)
 	box(c, "accent", x - 1, y + 1, z, x + 1, y + 1, z)
-	c.light(c.at_m(c.cx + x, c.gy + y + 6, c.cz + z), Color(1.0, 0.78, 0.5), 0.9, 5.0)
+	lit(c, c.at_m(c.cx + x, c.gy + y + 6, c.cz + z), "candle", 0.9, 5.0)
 
 
 ## A chest, or, once emptied, the same chest open.
 static func chest(c: PoiCanvas, x: int, z: int, empty: bool, y := 0) -> void:
 	box(c, "plank", x, y + 1, z, x + 8, y + 4, z + 4)
-	box(c, "iron", x + 4, y + 1, z + 5, x + 4, y + 4, z + 5)
+	box(c, PoiCanvas.METAL, x + 4, y + 1, z + 5, x + 4, y + 4, z + 5)
 	if empty:
 		cut(c, x + 1, y + 3, z + 1, x + 7, y + 4, z + 3)
 		box(c, "plank", x, y + 5, z - 1, x + 8, y + 9, z)
 	else:
 		box(c, "plank", x, y + 5, z, x + 8, y + 6, z + 4)
-		box(c, "iron", x + 1, y + 5, z, x + 1, y + 6, z + 5)
-		box(c, "iron", x + 7, y + 5, z, x + 7, y + 6, z + 5)
+		box(c, PoiCanvas.METAL, x + 1, y + 5, z, x + 1, y + 6, z + 5)
+		box(c, PoiCanvas.METAL, x + 7, y + 5, z, x + 7, y + 6, z + 5)
 
 
 ## Flat stones from the floor's edge at z0 out to z1, going down with the land (never steeper than a man walks), `w` voxels
@@ -452,19 +452,19 @@ static func hanged(mc: PoiCanvas, y: int) -> void:
 static func cage(mc: PoiCanvas, y: int, gone := false) -> void:
 	var x := mc.cx
 	var z := mc.cz
-	mc.fill("iron", x, y, z, x, hang_top(mc), z)
-	mc.fill("iron", x - 1, y - 1, z - 1, x + 1, y, z + 1)
+	mc.fill(PoiCanvas.METAL, x, y, z, x, hang_top(mc), z)
+	mc.fill(PoiCanvas.METAL, x - 1, y - 1, z - 1, x + 1, y, z + 1)
 	for ring_y: int in [y - 3, y - 8, y - 16]:
-		mc.ring("rust" if ring_y == y - 8 else "iron", x, z, 3.6, 2.6, ring_y, ring_y)
+		mc.ring("rust" if ring_y == y - 8 else PoiCanvas.METAL, x, z, 3.6, 2.6, ring_y, ring_y)
 	for a in 8:
 		var bx := x + int(roundf(cos(a * TAU / 8.0) * 3.0))
 		var bz := z + int(roundf(sin(a * TAU / 8.0) * 3.0))
 		if gone and a in [1, 2]:
 			continue
-		mc.fill("iron", bx, y - 16, bz, bx, y - 3, bz)
+		mc.fill(PoiCanvas.METAL, bx, y - 16, bz, bx, y - 3, bz)
 	for q: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-		mc.fill("iron", x + q.x * 2, y - 2, z + q.y * 2, x + q.x * 2, y - 2, z + q.y * 2)
-	mc.disc("iron", x, z, 3.0, y - 17, y - 17, 1)
+		mc.fill(PoiCanvas.METAL, x + q.x * 2, y - 2, z + q.y * 2, x + q.x * 2, y - 2, z + q.y * 2)
+	mc.disc(PoiCanvas.METAL, x, z, 3.0, y - 17, y - 17, 1)
 	if gone or mc.gore == "off":
 		return
 	mc.fill("bone", x - 1, y - 16, z, x + 1, y - 15, z + 1)
@@ -474,3 +474,8 @@ static func cage(mc: PoiCanvas, y: int, gone := false) -> void:
 
 static func swing(c: PoiCanvas, deg := 5.0) -> Dictionary:
 	return {"motion": "sway", "amp": deg_to_rad(deg * c.rrange(0.7, 1.3)), "rate": TAU / c.rrange(2.8, 4.2), "axis": Vector3(1, 0, 0) if c.r01() < 0.5 else Vector3(0, 0, 1), "when": "always"}
+
+
+## A light in one of this lane's colours (data/themes/<theme>/lands/pois/_ct_lights.json).
+static func lit(c: PoiCanvas, at: Vector3, tint: String, energy: float, reach: float) -> void:
+	c.light(at, Color.html(String((PoiStyle._json(PoiSetpieceGrammar.DIR + "_ct_lights.json").get("lights", {}) as Dictionary).get(tint, "ffffff"))), energy, reach)

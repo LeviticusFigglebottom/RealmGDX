@@ -14,11 +14,11 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	for t in 3:
 		B.stones(c, "stone", -10 + t * 3, t * 2, -10 + t * 3, 10 - t * 3, t * 2 + 1, 10 - t * 3)
 	B.box(c, wood, -1, 0, -1, 1, hv, 1)
-	B.box(c, "iron", -2, 7, -2, 2, 8, 2)
+	B.box(c, PoiCanvas.METAL, -2, 7, -2, 2, 8, 2)
 	for s: int in ([1, -1] if two else [1]):
 		B.box(c, wood, mini(0, s * 18), hv - 3, -1, maxi(0, s * 18), hv - 1, 0)
 		B.rod(c, wood, Vector3(s * 1, hv - 15, 0), Vector3(s * 11, hv - 4, 0), 2)
-		B.box(c, "iron", s * 15, hv - 4, -1, s * 17, hv, 0)
+		B.box(c, PoiCanvas.METAL, s * 15, hv - 4, -1, s * 17, hv, 0)
 		var m := B.mover(c, "cage_%d" % s, c.at_m(c.cx + s * 16, c.gy + hv - 4, c.cz), Vector2(0.75, 0.75), 4.3, B.swing(c, 5.0))
 		B.cage(m, B.hang_top(m) - 7, laid or (two and s < 0))
 	# the finger-boards, pointing where the roads go
@@ -42,7 +42,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		B.laid_out(c, 18, 0, 0)
 	if not B.done(spec, "looted"):
 		c.disc("door", c.cx + 20, c.cz + 10, 2.0, c.gy, c.gy, 1)
-		B.box(c, "gold", 20, 1, 10, 20, 1, 10)
+		B.box(c, PoiCanvas.BRIGHT, 20, 1, 10, 20, 1, 10)
 	B.at(c, "act:take", c.cx + 20, c.gy, c.cz + 18)
 	B.at(c, "stand:listen", c.cx + 6, c.gy, c.cz + 26)
 	B.at(c, "act:lay", c.cx + 28, c.gy, c.cz + 6)

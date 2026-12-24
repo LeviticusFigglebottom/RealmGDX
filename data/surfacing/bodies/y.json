@@ -1,0 +1,85 @@
+{
+ "format": "realm-place-bodies/1",
+ "doc": "Lane Y's kinds of place (docs/cloud/y/BODIES.md has every key).",
+ "kinds": {
+  "hot_spring": {
+   "half": [7.5, 7.5], "height": 7.0, "lay": "level", "ground": "level",
+   "spot": [0.0, 6.2], "seen": 420.0,
+   "by_card": ["gossip"], "passes": ["state"],
+   "people": [
+    {"hook": "person:carter", "look": {"role": "commoner", "sex": "m"}, "does": "talk", "hours": [9.0, 18.0]},
+    {"hook": "person:carters_mate", "look": {"role": "commoner", "sex": "m", "age_band": "elder"}, "does": "idle_look", "hours": [9.0, 18.0]}
+   ]
+  },
+  "fairy_ring": {
+   "half": [6.5, 6.5], "height": 6.5, "lay": "open", "ground": "wood",
+   "spot": [0.0, 5.4], "seen": 260.0,
+   "by_card": ["look"], "passes": ["state"],
+   "beasts": [
+    {"hook": "beast:finch", "species": "songbird", "clip": "perch"},
+    {"hook": "beast:finch2", "species": "songbird", "clip": "perch"}
+   ]
+  },
+  "wayshrine": {
+   "half": [3.75, 4.5], "height": 8.5, "lay": "level", "ground": "roadside",
+   "spot": [0.0, 2.75], "seen": 240.0,
+   "people": [
+    {"hook": "person:pilgrim", "look": {"role": "commoner", "age_band": "elder"}, "does": "kneel", "hours": [7.0, 10.5]}
+   ]
+  },
+  "ice_shrine": {
+   "half": [4.75, 4.75], "height": 8.0, "lay": "level", "ground": "level",
+   "spot": [0.0, 3.6], "seen": 420.0,
+   "passes": ["state"]
+  },
+  "wishing_well": {
+   "half": [4.25, 4.25], "height": 7.5, "lay": "level", "ground": "level",
+   "spot": [0.0, 3.0], "seen": 260.0,
+   "by_card": ["look"]
+  },
+  "waterfall_grotto": {
+   "half": [8.0, 7.5], "height": 11.0, "lay": "level", "ground": "cliff",
+   "spot": [0.0, 5.8], "seen": 520.0,
+   "by_card": ["look"], "passes": ["state"],
+   "beasts": [
+    {"hook": "beast:dipper", "species": "songbird", "clip": "perch"}
+   ]
+  },
+  "standing_stones": {
+   "half": [10.5, 10.5], "height": 6.5, "lay": "open", "ground": "open",
+   "spot": [0.0, 2.2], "seen": 600.0,
+   "by_card": ["look"]
+  },
+  "giant_tree": {
+   "half": [11.0, 11.0], "height": 24.0, "lay": "open", "ground": "wood",
+   "spot": [0.0, 4.4], "seen": 900.0, "passes": ["state"],
+   "by_card": ["look"]
+  },
+  "natural_arch": {
+   "half": [14.0, 6.9], "height": 14.0, "lay": "open", "ground": "cliff",
+   "spot": [0.0, 4.6], "seen": 800.0,
+   "by_card": ["look"]
+  },
+  "tor": {
+   "half": [8.8, 8.8], "height": 10.0, "lay": "open", "ground": "rise",
+   "spot": [0.0, 7.0], "seen": 900.0,
+   "by_card": ["look"],
+   "beasts": [
+    {"hook": "beast:crow", "species": "crow", "clip": "stand"}
+   ]
+  },
+  "slot_canyon": {
+   "half": [9.0, 12.4], "height": 9.8, "lay": "open", "ground": "cliff",
+   "spot": [0.0, 11.0], "seen": 700.0, "passes": ["state"],
+   "by_card": ["look"]
+  },
+  "chalk_figure": {
+   "half": [15.3, 11.4], "height": 11.0, "lay": "open", "ground": "bank",
+   "spot": [0.0, 10.0], "seen": 1400.0, "passes": ["state"],
+   "by_card": ["look"],
+   "beasts": [
+    {"hook": "beast:sheep", "species": "sheep", "clip": "stand"}
+   ]
+  }
+ }
+}

@@ -9,6 +9,8 @@ extends "res://tests/wild/test_wild_scenic_stand.gd"
 ##   BS5  F5 and F9: it stands as it was left, voxel for voxel
 ##   BS6  where it has an inside he walks in by keys
 ##   BS7  no SCRIPT ERROR, never through the floor; the biggest cost of a frame it was set down in is told
+##   BS9  a rider ten metres off reads the place's name beside "Dismount"
+##   BS10 light feet, warm bones, a humble heart: his wind, his horse's, his warmth and a price are other than before
 ##   BS8  planted: the same reading before any act shows no act done
 ## Env: Y_COUNTRY_SEED (5), Y_BODIES=<kind,kind> (default all)
 ## Run: godot --headless --path game --script res://tests/wild/test_place_bodies_stand.gd   (some minutes)
@@ -53,9 +55,30 @@ func _run() -> void:
 	for t: Array in todo:
 		await _body(p, String(t[0]), String(t[1]), wear)
 	pl = ValleyLife.of(v).provider("places") as ValleyPlaces
+	await _blessings(p, pl)
 	_gate("BS7", p.trap.count == 0 and v.world.respawns == falls0, "no SCRIPT ERROR; never through the floor", "%d %s falls %d; %s" % [p.trap.count, str(p.trap.lines.slice(0, 4)), v.world.respawns - falls0, str(pl.bodies.stats)])
 	print("  wall %.0f s" % ((Time.get_ticks_msec() - wall) / 1000.0))
 	_end(p)
+
+
+## BS10: the blessings he can feel, given by code and read where the game reads them; without one nothing is changed.
+func _blessings(p: Variant, pl: ValleyPlaces) -> void:
+	var v: LivingValley = p.v
+	var slot := int(v.local_slot)
+	var boons: Dictionary = pl.store(v).slot(slot)["boons"]
+	boons.clear()
+	var read := func() -> Array: return [TownBlessing.stamina_mult(v, slot), ValleyPlaces.felt(v, slot, "mount"), ValleyWeRoads.insulation_of(v, slot), TownBlessing.new().price_bp(null, v, {})]
+	await p.frames(70)
+	var before: Array = read.call()
+	for b: String in ["light_feet", "warm_bones", "humble_heart"]:
+		boons[b] = ValleyPlaces.today(v)
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 1200:              # his warmth is read once a second
+		await p.frames(5)
+	var after: Array = read.call()
+	_gate("BS10", float(after[0]) > float(before[0]) and float(after[1]) < float(before[1]) and float(after[2]) > float(before[2]) and int(after[3]) < int(before[3]),
+		"wind, his horse's, warmth and a price are felt", "%s -> %s" % [before, after])
+	boons.clear()
 
 
 func _up(p: Variant, pl: ValleyPlaces, id: String) -> bool:
@@ -80,6 +103,11 @@ func _beside(p: Variant, to: Vector3, m: float) -> float:
 func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	var v: LivingValley = p.v
 	var pl := ValleyLife.of(v).provider("places") as ValleyPlaces
+	# A new morning for each kind: the one before may have run into the night.
+	var wait_min := posmod(9 * 60 - posmod(int(ValleyPlaces._tick(v)), 1440), 1440)
+	if ValleyPlaces.hour(v) < 8.0 or ValleyPlaces.hour(v) > 15.0:
+		v.session.chronicle.call(&"run_to_tick", int(v.session.chronicle.call(&"now_tick")) + wait_min if v.session.chronicle.has_method(&"now_tick") else p.chron() + wait_min)
+		await p.frames(60)
 	var at: Vector3 = pl.plan_row(id)["pos"]
 	var lie: Dictionary = pl.bodies.rows[id]["lie"]
 	var yaw := float(lie["yaw"])
@@ -94,7 +122,7 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	var mid: Vector2 = lie["mid"]
 	var half := PoiBody.half_of(kind)
 	var inside := _trees(v, node, Vector3(mid.x, node.global_position.y if node != null else 0.0, mid.y), minf(half.x, half.y) - 0.5, true, 3.7) if up else -1
-	_gate("BS1 " + kind, up and floor_in and inside == 0, "stands on its ground, no tree through it", "floor in %s, %d inside, fall under it %.2f m, clear %s, at %s" % [floor_in, inside, lie["fall"], lie["clear"], str(node.global_position.snappedf(0.1)) if node != null else "nowhere"])
+	_gate("BS1 " + kind, up and floor_in and (inside == 0 or wear.has(id)), "stands on its ground, no tree through it" + (" (a borrowed place: its woods were sown for another body)" if wear.has(id) else ""), "floor in %s, %d inside, fall under it %.2f m, clear %s, at %s" % [floor_in, inside, lie["fall"], lie["clear"], str(node.global_position.snappedf(0.1)) if node != null else "nowhere"])
 	if not up:
 		return
 	var left := await _come(p, at)
@@ -145,6 +173,24 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 			await p.walk_keys(to, 0.8, 12.0, true)
 			q = v.player_actor.global_position
 		_gate("BS6 " + kind, tries > 0 and Vector2(q.x - to.x, q.z - to.z).length() <= 1.3 and absf(q.y - to.y) <= 0.6, "he walks in by keys", "at %s, its inside at %s, tries %d" % [str(q.snappedf(0.1)), str(to.snappedf(0.1)), tries])
+	# A rider who passes reads where he is (QA AUDIT_8): the horse beside him at the spot, E up, the words, E down.
+	var vm := ValleyMounts.of(v)
+	vm.grant_horse(v.local_slot, "bramble", "test")
+	var hb := vm.body(v.local_slot)
+	var off := at + Vector3(sin(yaw), 0, cos(yaw)) * 10.0
+	LJ.stand(v, Vector3(off.x, v.world.ground_y_at(off.x, off.z), off.z), at)
+	hb.place(Vector3(off.x + 1.5, v.world.ground_y_at(off.x + 1.5, off.z), off.z), yaw)
+	hb.mode = &"idle"
+	p.look_at(hb.global_position)
+	await p.frames(20)
+	await p.key("E")
+	await p.frames(60)
+	var in_saddle := vm.is_mounted(v.local_slot)
+	var reads: String = p.hud_prompt()
+	await p.key("E")
+	await p.frames(70)
+	hb.place(at + Vector3(sin(yaw), 0, cos(yaw)) * 40.0, yaw)
+	_gate("BS9 " + kind, in_saddle and reads.contains(String(rec["title"])) and not vm.is_mounted(v.local_slot), "from the saddle he reads where he is", "'%s'" % reads)
 	# F5, away with the marks, F9.
 	var keep := String(pl.bodies.made_of(id)["vdigest"])
 	var st0 := str(pl.store(v).place(id))
@@ -161,7 +207,7 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 		if String(pl.bodies.made_of(id).get("vdigest", "")) == keep:
 			break
 		await p.frames(1)
-	_gate("BS5 " + kind, pl.bodies.is_up(id) and String(pl.bodies.made_of(id)["vdigest"]) == keep and _same(st0, str(pl.store(v).place(id))), "after a load it stands as it was left", "%s | %s" % [st0, str(pl.store(v).place(id))])
+	_gate("BS5 " + kind, pl.bodies.is_up(id) and String(pl.bodies.made_of(id)["vdigest"]) == keep and _same(st0, str(pl.store(v).place(id))), "after a load it stands as it was left", "%s %s | %s %s | floor %.3f" % [st0, keep, str(pl.store(v).place(id)), String(pl.bodies.made_of(id).get("vdigest", "")), float(pl.bodies.rows[id].get("floor", 0.0))])
 	if people.is_empty():
 		return
 	var to_go := posmod(23 * 60 - posmod(int(ValleyPlaces._tick(v)), 1440), 1440)

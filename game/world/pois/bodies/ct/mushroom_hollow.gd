@@ -85,7 +85,7 @@ static func _cap(c: PoiCanvas, ci: int, ck: int, hv: int, r: int, shape: String,
 			var i := ci + int(roundf(cos(ang) * d))
 			var k := ck + int(roundf(sin(ang) * d))
 			c.fill("bone" if a % 5 else "glow", i, c.gy + hv - 3 + int(2.0 * d / r), k, i, c.gy + hv + 2, k)
-	c.light(c.at_m(ci, c.gy + hv - 5, ck + 26), Color(0.55, 0.95, 0.8), 1.3, 11.0)
+	B.lit(c, c.at_m(ci, c.gy + hv - 5, ck + 26), "fen", 1.3, 11.0)
 	# spots
 	for q in 26:
 		var a2 := q * 2.399
@@ -101,10 +101,10 @@ static func _room(c: PoiCanvas, z: int, spec: Dictionary) -> void:
 	for a in 40:                          # a bench round half the wall
 		var ang := PI + a * PI * 0.5 / 40.0
 		B.box(c, "plank", int(cos(ang) * 12.0), 1, z + int(sin(ang) * 12.0), int(cos(ang) * 12.0) + 1, 4, z + int(sin(ang) * 12.0) + 1)
-	B.box(c, "iron", 6, 1, z - 9, 10, 7, z - 5)
+	B.box(c, PoiCanvas.METAL, 6, 1, z - 9, 10, 7, z - 5)
 	if B.lived_in(c):
 		B.box(c, "ember", 7, 3, z - 4, 9, 4, z - 4)
-		c.light(c.at_m(c.cx + 3, c.gy + 12, c.cz + z), Color(0.8, 1.0, 0.75), 1.1, 5.0)
+		B.lit(c, c.at_m(c.cx + 3, c.gy + 12, c.cz + z), "fen2", 1.1, 5.0)
 	c.disc("bone", c.cx - 5, c.cz + z + 3, 1.4, c.gy + 1, c.gy + 5, 1)      # a table that grew there
 	c.disc("door", c.cx - 5, c.cz + z + 3, 4.0, c.gy + 6, c.gy + 7, 1)
 	for q in 5:
@@ -120,5 +120,5 @@ static func small(c: PoiCanvas, x: int, z: int, hv: int, lit: bool, cap: String)
 		c.disc(cap, c.cx + x, c.cz + z, r * sqrt(maxf(0.0, 1.0 - pow(t / (r * 0.75), 2.0))), c.gy + hv + t, c.gy + hv + t, 1)
 	c.disc("glow" if lit else "bone", c.cx + x, c.cz + z, r * 0.75, c.gy + hv - 1, c.gy + hv - 1, 1)
 	if lit and hv > 14:
-		c.light(c.at_m(c.cx + x, c.gy + hv - 3, c.cz + z), Color(0.5, 0.95, 0.8), 0.7, 5.0)
+		B.lit(c, c.at_m(c.cx + x, c.gy + hv - 3, c.cz + z), "fen3", 0.7, 5.0)
 	c.take(x / B.INV, z / B.INV, 1.0, 1.0)

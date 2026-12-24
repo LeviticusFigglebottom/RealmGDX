@@ -27,7 +27,7 @@ static func _hut(c: PoiCanvas, x: int, z: int, spec: Dictionary) -> void:
 	var fy := 6                          # its floor is a wheel's height up
 	var z1 := z + 26
 	for q: Array in [[-w - 2, z + 5], [w + 1, z + 5], [-w - 2, z1 - 6], [w + 1, z1 - 6]]:
-		B.wheel(c, "iron", x + int(q[0]), 5, int(q[1]), 5, "x")
+		B.wheel(c, PoiCanvas.METAL, x + int(q[0]), 5, int(q[1]), 5, "x")
 	for az2: int in [z + 5, z1 - 6]:
 		B.box(c, "timber", x - w - 1, 4, az2, x + w + 1, 5, az2 + 1)
 	B.box(c, "timber", x - w, fy - 1, z, x + w, fy, z1)
@@ -38,7 +38,7 @@ static func _hut(c: PoiCanvas, x: int, z: int, spec: Dictionary) -> void:
 	# a barrel roof, patched
 	for t in range(-w - 2, w + 3):
 		var up := int(roundf(sqrt(maxf(0.0, 1.0 - pow(float(t) / float(w + 3), 2.0))) * 8.0))
-		B.box(c, "iron" if c.h(t / 7, 2) > 0.8 else "roof", x + t, hv + up, z - 2, x + t, hv + up + 1, z1 + 3)
+		B.box(c, PoiCanvas.METAL if c.h(t / 7, 2) > 0.8 else "roof", x + t, hv + up, z - 2, x + t, hv + up + 1, z1 + 3)
 		if absi(t) <= w:
 			for ez: int in [z, z1]:
 				B.box(c, "plank", x + t, hv, ez, x + t, hv + up, ez)
@@ -51,19 +51,19 @@ static func _hut(c: PoiCanvas, x: int, z: int, spec: Dictionary) -> void:
 	B.box(c, "timber", x, fy + 9, z, x, fy + 14, z)
 	B.bed(c, x - w + 3, z + 3, "hide", fy)
 	# the stove and its crooked pipe
-	B.box(c, "iron", x + w - 8, fy + 1, z + 4, x + w - 3, fy + 7, z + 9)
-	B.box(c, "iron", x + w - 6, fy + 8, z + 6, x + w - 5, hv + 9, z + 7)
-	B.box(c, "iron", x + w - 5, hv + 9, z + 6, x + w - 3, hv + 13, z + 7)
+	B.box(c, PoiCanvas.METAL, x + w - 8, fy + 1, z + 4, x + w - 3, fy + 7, z + 9)
+	B.box(c, PoiCanvas.METAL, x + w - 6, fy + 8, z + 6, x + w - 5, hv + 9, z + 7)
+	B.box(c, PoiCanvas.METAL, x + w - 5, hv + 9, z + 6, x + w - 3, hv + 13, z + 7)
 	if B.lived_in(c):
 		B.box(c, "ember", x + w - 7, fy + 3, z + 10, x + w - 5, fy + 4, z + 10)
-		c.light(c.at_m(c.cx + x + w - 8, c.gy + fy + 8, c.cz + z + 13), Color(1.0, 0.68, 0.38), 1.0, 5.0)
+		B.lit(c, c.at_m(c.cx + x + w - 8, c.gy + fy + 8, c.cz + z + 13), "fire4", 1.0, 5.0)
 	# the crook, a fleece, a lantern by the door
 	B.rod(c, "timber", Vector3(x + w + 2, 0, z1 - 1), Vector3(x + w + 1, 14, z1 - 1))
 	B.box(c, "timber", x + w + 1, 15, z1 - 1, x + w + 3, 15, z1 - 1)
 	B.box(c, "canvas", x - w - 1, fy + 8, z + 12, x - w - 1, fy + 14, z + 17)
 	B.box(c, "lamp", x + 8, fy + 13, z1 + 1, x + 8, fy + 14, z1 + 1)
 	if B.lived_in(c):
-		c.light(c.at_m(c.cx + x + 8, c.gy + fy + 14, c.cz + z1 + 3), Color(1.0, 0.75, 0.45), 0.8, 5.0)
+		B.lit(c, c.at_m(c.cx + x + 8, c.gy + fy + 14, c.cz + z1 + 3), "candle7", 0.8, 5.0)
 	B.at(c, "enter", c.cx + x, c.gy + fy, c.cz + z1)
 	B.way_in(c, [Vector3i(x, 0, z1 + 20), Vector3i(x, fy + 1, z1 - 1), Vector3i(x + 2, fy + 1, z + 14)])
 	B.at(c, "act:gift", c.cx + x, c.gy, c.cz + z1 + 20)

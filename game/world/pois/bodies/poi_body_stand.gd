@@ -85,8 +85,7 @@ static func ground_held(t: WildPlaces.Terrain, list: Array) -> Array:
 		var half := PoiBody.half_of(kind)
 		var mid: Vector2 = lie["mid"]
 		circles.append_array(PoiBody.keep_of(kind, lie, Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z))["keep_clear"])
-		if String(PoiBody.row(kind).get("lay", "level")) == "level":
-			floors.append([mid, float(lie["yaw"]), half])
+		floors.append([mid, float(lie["yaw"]), half * (1.0 if String(PoiBody.row(kind).get("lay", "level")) == "level" else 0.85)])      # no blade stands in it, high grass begins at its edge
 	return [circles, floors]
 
 
@@ -317,11 +316,11 @@ static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Materi
 			om.light_energy = 0.0
 			om.visible = false
 			om.distance_fade_enabled = true
-			om.distance_fade_begin = LIGHT_M
+			om.distance_fade_begin = light_seen(float(l["range"]))
 			om.distance_fade_length = 15.0
 			node.add_child(om)
 			om.position = l["pos"]
-			(out["lights"] as Array).append({"light": om, "energy": float(l["energy"])})
+			(out["lights"] as Array).append({"light": om, "energy": float(l["energy"]), "seen": light_seen(float(l["range"]))})
 	for p: Dictionary in made["parts"]:
 		var hub := Node3D.new()
 		hub.name = "Part_" + String(p["id"])
@@ -338,6 +337,11 @@ static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Materi
 		_wall(body, p, part_rest(p))
 		(out["parts"] as Array).append({"node": spin, "id": String(p["id"]), "p": p, "ang": 0.0})
 	return out
+
+
+## How far off a lamp still lights what is round it: a candle LIGHT_M, a lighthouse's fire as far as its body is drawn near.
+static func light_seen(reach: float) -> float:
+	return clampf(reach * 9.0, LIGHT_M, 420.0)
 
 
 static func part_rest(p: Dictionary) -> Transform3D:
@@ -386,7 +390,7 @@ func _tend_one(id: String, d: float) -> void:
 		body.collision_layer = 1 if on else 0
 	for l: Dictionary in u["lights"]:
 		var om: OmniLight3D = l["light"]
-		om.visible = _night > 0.02 and d < LIGHT_M + 20.0
+		om.visible = _night > 0.02 and d < float(l["seen"]) + 20.0
 		om.light_energy = float(l["energy"]) * _night
 	_tend_people(id, u, d)
 
@@ -402,7 +406,8 @@ func _tend_people(id: String, u: Dictionary, d: float) -> void:
 	for w: Dictionary in PoiBody.row(String(r["kind"])).get("people", []):
 		var pid := "%s/%s" % [id, String(w["hook"])]
 		var hs: Array = w.get("hours", [6.0, 19.5])
-		var here := d < PEOPLE_M and hour_in(_hour, float(hs[0]), float(hs[1])) and String(made.get("state", "intact")) in (w.get("states", ["intact", "occupied"]) as Array)
+		var here := d < PEOPLE_M and hour_in(_hour, float(hs[0]), float(hs[1])) and String(made.get("state", "intact")) in (w.get("states", ["intact", "occupied"]) as Array) \
+				and (not w.has("mark") or bool((made.get("marks", {}) as Dictionary).get(String(w["mark"]), false)))
 		if here and not (u["people"] as Array).has(pid):
 			var at := hooks_of(id, String(w["hook"]))
 			if at.is_empty():
@@ -452,6 +457,8 @@ static func move_parts(parts: Array, dt: float, t: float, wind: float, hour: flo
 		var rate := float(p.get("rate", 1.0))
 		var n: Node3D = q["node"]
 		var axis: Vector3 = (p.get("axis", Vector3.UP) as Vector3).normalized()
+		if p.has("shown"):                                     # lights that are only there by night, steam only by day
+			n.visible = day if String(p["shown"]) == "day" else not day
 		match String(p.get("motion", "still")):
 			"wind":
 				q["speed"] = move_toward(float(q.get("speed", 0.0)), rate * wind if on else 0.0, dt * 0.35)       # heavy: it gathers and it runs down
@@ -468,6 +475,9 @@ static func move_parts(parts: Array, dt: float, t: float, wind: float, hour: flo
 				n.basis = Basis(axis, float(p.get("amp", 0.5)) * float(q["toll"]) * sin(t * rate * 2.6))
 			"gate":                                            # goes `travel` metres along its axis while `open`
 				q["ang"] = move_toward(float(q["ang"]), float(p.get("travel", 1.0)) if bool(p.get("open", false)) else 0.0, dt * 0.4 * maxf(rate, 0.1))
+				n.position = axis * float(q["ang"])
+			"flow":                                            # runs along its axis and begins again: `travel` is where its pattern repeats
+				q["ang"] = fposmod(float(q["ang"]) + (rate * dt if on else 0.0), maxf(float(p.get("travel", 1.0)), 0.01))
 				n.position = axis * float(q["ang"])
 			"bob":
 				n.position = axis * (float(p.get("amp", 0.1)) * sin(t * rate) if on else 0.0)

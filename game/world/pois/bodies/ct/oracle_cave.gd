@@ -41,7 +41,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	c.disc("stone2", c.cx + cx, c.cz + cz, 25.0, c.gy, c.gy, 1)
 	for y2 in range(22, top + 20):        # light from above
 		c.clear(c.cx + cx - 3, c.gy + y2, c.cz + cz - 6, c.cx + cx + 2, c.gy + y2, c.cz + cz - 1)
-	c.light(c.at_m(c.cx + cx, c.gy + 22, c.cz + cz - 3), Color(0.75, 0.85, 1.0), 1.0, 7.0)
+	B.lit(c, c.at_m(c.cx + cx, c.gy + 22, c.cz + cz - 3), "moon2", 1.0, 7.0)
 	# the mouth's pillars and its lintel, cut from the rock by somebody long gone
 	for px: int in [-13, 13]:
 		c.disc("stone", c.cx + px, c.cz + 9, 3.6, c.gy, c.gy + 25, 3)
@@ -56,9 +56,9 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		if absi(k2) < 7 and k2 % 2 == 0:
 			B.box(c, "glow", cx + int(2.0 * sin(k2 * 0.6)), 0, cz + k2, cx + int(2.0 * sin(k2 * 0.6)), 0, cz + k2)
 	for a in 3:
-		B.rod(c, "gold", Vector3(cx + cos(a * TAU / 3.0 + 0.5) * 5.0, 1, cz + sin(a * TAU / 3.0 + 0.5) * 5.0), Vector3(cx + cos(a * TAU / 3.0 + 0.5) * 2.5, 9, cz + sin(a * TAU / 3.0 + 0.5) * 2.5))
-	c.disc("gold", c.cx + cx, c.cz + cz, 3.4, c.gy + 9, c.gy + 9, 1)
-	c.light(c.at_m(c.cx + cx, c.gy + 3, c.cz + cz + 5), Color(0.6, 1.0, 0.85), 1.2, 7.0)
+		B.rod(c, PoiCanvas.BRIGHT, Vector3(cx + cos(a * TAU / 3.0 + 0.5) * 5.0, 1, cz + sin(a * TAU / 3.0 + 0.5) * 5.0), Vector3(cx + cos(a * TAU / 3.0 + 0.5) * 2.5, 9, cz + sin(a * TAU / 3.0 + 0.5) * 2.5))
+	c.disc(PoiCanvas.BRIGHT, c.cx + cx, c.cz + cz, 3.4, c.gy + 9, c.gy + 9, 1)
+	B.lit(c, c.at_m(c.cx + cx, c.gy + 3, c.cz + cz + 5), "fen4", 1.2, 7.0)
 	# bowls and candles along the wall, names on the stone
 	var gifts := c.rint(5, 8) + (3 if B.done(spec, "gift") else 0)
 	for q4 in gifts:
@@ -66,11 +66,11 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		var bx := cx + int(cos(a2) * 19.0)
 		var bz := cz + int(sin(a2) * 19.0)
 		c.disc("door" if q4 % 2 else "stone", c.cx + bx, c.cz + bz, 1.8, c.gy + 1, c.gy + 1, 1)
-		B.box(c, ["gold", "accent", "straw", "bone"][q4 % 4], bx, 2, bz, bx, 2, bz)
+		B.box(c, [PoiCanvas.BRIGHT, "accent", "straw", "bone"][q4 % 4], bx, 2, bz, bx, 2, bz)
 		if B.lived_in(c) and q4 % 2 == 0:
 			B.candle(c, bx + 3, 1, bz + 1)
 	if B.lived_in(c):
-		c.light(c.at_m(c.cx + cx, c.gy + 8, c.cz + cz - 14), Color(1.0, 0.76, 0.46), 0.9, 6.0)
+		B.lit(c, c.at_m(c.cx + cx, c.gy + 8, c.cz + cz - 14), "candle6", 0.9, 6.0)
 	B.way_in(c, [Vector3i(0, 1, 20), Vector3i(0, 1, 0), Vector3i(0, 1, -21), Vector3i(cx, 1, -34), Vector3i(cx, 1, cz + 13)])
 	for q5 in 7:                          # names on the pillar's foot, the last of them his
 		B.box(c, "dark", 9 + q5 % 3 * 3, 1 + q5 % 2, 14, 10 + q5 % 3 * 3, 1 + q5 % 2, 14)

@@ -62,8 +62,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var bell := B.mover(c, "bell", c.at_m(c.cx + bx - 4, c.gy + 20, c.cz + 34), Vector2(0.7, 0.7), 1.4, B.swing(c, 3.0))
 	var t := B.hang_top(bell)
 	bell.fill("rope", bell.cx, t - 1, bell.cz, bell.cx, t, bell.cz)
-	bell.cone("gold", bell.cx, bell.cz, t - 5, 5, 3.0, 1.2)
-	bell.fill("iron", bell.cx, t - 7, bell.cz, bell.cx, t - 5, bell.cz)
+	bell.cone(PoiCanvas.BRIGHT, bell.cx, bell.cz, t - 5, 5, 3.0, 1.2)
+	bell.fill(PoiCanvas.METAL, bell.cx, t - 7, bell.cz, bell.cx, t - 5, bell.cz)
 	B.at(c, "stand:bell", c.cx + bx - 4, c.gy, c.cz + 41)
 	c.add_struct(ci - 24, ck - 24, ci + 24, ck + 24, c.gy, c.gy + hv, 0.7)
 
@@ -101,9 +101,9 @@ static func _lamp(c: PoiCanvas, ci: int, ck: int, hv: int, sides: int, spec: Dic
 	for a in 16:                          # a rail round it
 		var pi_ := ci + int(roundf(cos(a * TAU / 16.0) * 24.0))
 		var pk := ck + int(roundf(sin(a * TAU / 16.0) * 24.0))
-		c.fill("iron", pi_, y, pk, pi_, y + 8, pk)
-	c.ring("iron", ci, ck, 24.6, 23.6, y + 8, y + 8)
-	c.ring("iron", ci, ck, 24.6, 23.6, y + 4, y + 4)
+		c.fill(PoiCanvas.METAL, pi_, y, pk, pi_, y + 8, pk)
+	c.ring(PoiCanvas.METAL, ci, ck, 24.6, 23.6, y + 8, y + 8)
+	c.ring(PoiCanvas.METAL, ci, ck, 24.6, 23.6, y + 4, y + 4)
 	# the lamp house: eight posts and a roof on them, open to the gallery all round
 	for a2 in 8:
 		var qi := ci + int(roundf(cos((a2 + 0.5) * TAU / 8.0) * 15.0))
@@ -112,21 +112,21 @@ static func _lamp(c: PoiCanvas, ci: int, ck: int, hv: int, sides: int, spec: Dic
 	c.ring("timber", ci, ck, 16.6, 13.5, y + 20, y + 21, sides)
 	c.cone("roof", ci, ck, y + 22, 15, 19.0, 1.5, sides)
 	c.disc("dark", ci, ck, 12.0, y + 22, y + 24, 1)
-	c.fill("gold", ci, y + 37, ck, ci, y + 41, ck)
+	c.fill(PoiCanvas.BRIGHT, ci, y + 37, ck, ci, y + 41, ck)
 	# the lamp on the newel
 	c.disc("stone2", ci, ck, 3.4, y, y + 5, 2)
-	c.disc("iron", ci, ck, 4.4, y + 6, y + 6, 1)
+	c.disc(PoiCanvas.METAL, ci, ck, 4.4, y + 6, y + 6, 1)
 	if B.lived_in(c):
 		c.disc("ember", ci, ck, 3.0, y + 7, y + 7, 1)
 		c.disc("lamp", ci, ck, 2.2, y + 8, y + 10, 1)
 		c.flame(c.at_m(ci, y + 9, ck), 1.5)
-		c.light(c.at_m(ci, y + 11, ck), Color(1.0, 0.8, 0.5), 3.2, 26.0)
+		B.lit(c, c.at_m(ci, y + 11, ck), "candle5", 3.2, 26.0)
 		var sh := B.mover(c, "shutter", c.at_m(ci, y + 20, ck), Vector2(1.2, 1.2), 2.2, {"motion": "turn", "rate": TAU / 14.0, "axis": Vector3.UP, "when": "night"})
 		var t := B.hang_top(sh)
-		sh.fill("iron", sh.cx, t - 1, sh.cz, sh.cx, t, sh.cz)
-		sh.fill("iron", sh.cx - 7, t - 2, sh.cz, sh.cx + 7, t - 2, sh.cz)
+		sh.fill(PoiCanvas.METAL, sh.cx, t - 1, sh.cz, sh.cx, t, sh.cz)
+		sh.fill(PoiCanvas.METAL, sh.cx - 7, t - 2, sh.cz, sh.cx + 7, t - 2, sh.cz)
 		for s: int in [-7, 7]:
-			sh.fill("iron", sh.cx + s, t - 14, sh.cz - 4, sh.cx + s, t - 2, sh.cz + 4)
+			sh.fill(PoiCanvas.METAL, sh.cx + s, t - 14, sh.cz - 4, sh.cx + s, t - 2, sh.cz + 4)
 	else:
 		c.disc("ash", ci, ck, 3.0, y + 7, y + 7, 1)
 	B.at(c, "stand:lamp", ci + 18, y, ck)
@@ -141,7 +141,7 @@ static func _house(c: PoiCanvas, side: int, spec: Dictionary) -> void:
 	B.bed(c, x0 + 4, -22)
 	B.table(c, x0 + 34, -8)
 	B.stool(c, x0 + 30, -6)
-	B.shelf(c, x0 + 4, x0 + 14, 14, -23, ["lamp", "bone", "cloth", "iron"])
+	B.shelf(c, x0 + 4, x0 + 14, 14, -23, ["lamp", "bone", "cloth", PoiCanvas.METAL])
 	B.box(c, "canvas", x0 + 35, 7, -7, x0 + 38, 7, -4)      # the log he keeps of ships
 	B.at(c, "stand:talk", c.cx + x0 + 24, c.gy + 1, c.cz - 4)
 	B.at(c, "person:day", c.cx + x0 + 32, c.gy + 1, c.cz - 12)

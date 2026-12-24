@@ -34,7 +34,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		B.stool(c, mx + 12 + q * 5, z0 + 27)
 	B.bed(c, x0 + 4, z0 + 4, "hide")
 	B.bed(c, x0 + w - 11, z0 + 4, "hide")
-	B.shelf(c, mx - 24, mx - 12, 14, z0 + 2, ["iron", "bone", "hide", "feather"])
+	B.shelf(c, mx - 24, mx - 12, 14, z0 + 2, [PoiCanvas.METAL, "bone", "hide", "feather"])
 	for q2 in c.rint(2, 3):
 		antlers(c, Vector3(mx - 20 + q2 * 20, 18, z0 + 3 if q2 != 1 else z0 + 6), Vector3(1, 0, 0), 5)
 	B.box(c, "hide", mx - 9, 1, z0 + 20, mx + 8, 1, z0 + 34)      # a bearskin

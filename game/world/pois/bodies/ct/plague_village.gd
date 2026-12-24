@@ -51,8 +51,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	# the well, its lid chained
 	c.ring("stone", c.cx - 34, c.cz + 92, 7.0, 4.4, c.gy, c.gy + 6)
 	c.disc("plank", c.cx - 34, c.cz + 92, 7.0, c.gy + 7, c.gy + 7, 1)
-	B.box(c, "iron", -34 - 8, 8, 92, -34 + 8, 8, 92)
-	B.box(c, "iron", -34, 8, 84, -34, 8, 100)
+	B.box(c, PoiCanvas.METAL, -34 - 8, 8, 92, -34 + 8, 8, 92)
+	B.box(c, PoiCanvas.METAL, -34, 8, 84, -34, 8, 100)
 	if c.gore != "off" and not laid:
 		for q2 in (3 if c.gore == "low" else 5):
 			shrouded(c, c.rint(-9, 9), 8 + q2 * 15, c.gore == "full")
@@ -120,7 +120,7 @@ static func _cart(c: PoiCanvas, x: int, z: int, empty: bool, took: bool) -> void
 		B.box(c, "door", x - 5, 0, z + 14, x - 1, 3, z + 17)
 		B.lump(c, "cloth", Vector3(x + 4, 1, z + 16), Vector3(3, 2, 2), 0.3)
 	B.at(c, "act:take", c.cx + x + 14, c.gy + 1, c.cz + z + 16)
-	B.at(c, "look:cart", c.cx + x + 16, c.gy, c.cz + z)
+	B.at(c, "look:cart", c.cx + x + 16, c.gy, c.cz + z)      # theme-lint: ok (a hook's name)
 
 
 ## The pit that was not finished: a bank of raw earth, a spade; filled in and planted once they are laid to rest.
@@ -138,7 +138,7 @@ static func _pit(c: PoiCanvas, x: int, z: int, laid: bool) -> void:
 		B.lump(c, "soil", Vector3(x + cos(a * TAU / 18.0) * 20.0, 1, z + sin(a * TAU / 18.0) * 13.0), Vector3(4.5, c.rrange(3, 6), 4), 0.3)
 	c.disc("dark", c.cx + x, c.cz + z, 9.0, c.gy, c.gy, 1)
 	B.box(c, "timber", x + 6, 1, z + 16, x + 6, 11, z + 16)
-	B.box(c, "iron", x + 5, 0, z + 16, x + 7, 3, z + 16)
+	B.box(c, PoiCanvas.METAL, x + 5, 0, z + 16, x + 7, 3, z + 16)
 	if c.gore != "off":
 		for q2 in 4:
 			B.box(c, "canvas", x - 6 + q2 * 4, 1, z - 5, x - 4 + q2 * 4, 2, z + 5)

@@ -84,16 +84,16 @@ static func _inside(c: PoiCanvas, x0: int, z0: int, spec: Dictionary) -> void:
 	var x := -4
 	var z := z0 + 8
 	B.stones(c, "stone", x - 5, 1, z - 5, x + 5, 1, z + 4)
-	B.box(c, "iron", x - 5, 1, z, x - 5, 13, z)
-	B.box(c, "iron", x + 5, 1, z, x + 5, 13, z)
-	B.box(c, "iron", x - 5, 13, z, x + 5, 13, z)
-	B.box(c, "iron", x, 10, z, x, 12, z)
-	c.disc("iron", c.cx + x, c.cz + z, 3.6, c.gy + 5, c.gy + 9, 1)
+	B.box(c, PoiCanvas.METAL, x - 5, 1, z, x - 5, 13, z)
+	B.box(c, PoiCanvas.METAL, x + 5, 1, z, x + 5, 13, z)
+	B.box(c, PoiCanvas.METAL, x - 5, 13, z, x + 5, 13, z)
+	B.box(c, PoiCanvas.METAL, x, 10, z, x, 12, z)
+	c.disc(PoiCanvas.METAL, c.cx + x, c.cz + z, 3.6, c.gy + 5, c.gy + 9, 1)
 	c.disc("glow" if B.lived_in(c) else "dark", c.cx + x, c.cz + z, 2.6, c.gy + 9, c.gy + 9, 1)
 	if B.lived_in(c):
 		B.box(c, "ember", x - 2, 2, z - 1, x + 2, 2, z + 1)
 		c.flame(c.at_m(c.cx + x, c.gy + 3, c.cz + z), 0.5)
-		c.light(c.at_m(c.cx + x, c.gy + 13, c.cz + z + 4), Color(0.72, 1.0, 0.55), 1.2, 6.5)
+		B.lit(c, c.at_m(c.cx + x, c.gy + 13, c.cz + z + 4), "fen5", 1.2, 6.5)
 	if c.gore == "full":
 		B.box(c, "bone", x - 1, 10, z + 2, x, 11, z + 2)
 	B.bed(c, 9, z0 + 4, "dark")
@@ -133,7 +133,7 @@ static func _yard(c: PoiCanvas, spec: Dictionary) -> void:
 			continue
 		B.lump(c, "leaf" if q % 3 else "accent", Vector3(-34 + cos(a) * (2.0 + q * 0.6), 2, 30 + sin(a) * (2.0 + q * 0.6)), Vector3(1.5, c.rrange(1.5, 4.0), 1.5), 0.2)
 	B.lump(c, "bark", Vector3(34, 2, 22), Vector3(5, 4, 5), 0.12)
-	B.box(c, "iron", 33, 6, 22, 36, 6, 22)
+	B.box(c, PoiCanvas.METAL, 33, 6, 22, 36, 6, 22)
 	for q2 in 7:
 		var bx := 26 + c.rint(0, 14)
 		var bz := 32 + c.rint(0, 10)

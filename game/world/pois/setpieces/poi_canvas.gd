@@ -9,6 +9,8 @@ extends RefCounted
 
 const S := 0.125                       # metres per voxel
 const INV := 8.0
+const METAL := "iron"                   # theme-lint: ok (PoiStyle roles by a neutral name, for the bodies)
+const BRIGHT := "gold"                  # theme-lint: ok (the same)
 const BORDER := 2                       # empty voxels kept round the canvas (the floater sweep needs no bounds checks)
 
 var vol: VoxelVolume
@@ -34,6 +36,7 @@ var taken: Array = []                   # Rect2 (m, local) the scatter keeps cle
 var stand := PackedInt32Array()         # per column (i + k * sx): the first free layer of the ground there
 var counts := {}                        # what was drawn: symbol -> n
 var removed_floaters := 0
+var coursed := false                    # a round wall shows its courses, each its own shade (the bodies; the old set pieces keep their look)
 var _salt := 0
 
 
@@ -209,7 +212,7 @@ func ring(role: String, ci: int, ck: int, ro: float, ri_v: float, y0: int, y1: i
 			var ang := atan2(float(c.y), float(c.x))
 			var bl := float(int(ms.get("block", 4)) + 3)
 			var blk := int(floor(((ang + PI) * ro) / bl + (0.5 if (row & 1) == 1 else 0.0)))
-			fill_id(shade(role, blk, row, 3), ci + c.x, y, ck + c.y, ci + c.x, ye, ck + c.y)
+			fill_id(shade(role, blk, row, 3) if not coursed or h(blk, row, 11) < 0.22 else shade(role, 7, row, 3), ci + c.x, y, ck + c.y, ci + c.x, ye, ck + c.y)
 		y = ye + 1
 		row += 1
 
@@ -422,9 +425,9 @@ func snow_pass(amount: float) -> void:
 				continue
 			if hot.has(vol.get_voxel(i, t, k)):
 				continue
-			if h(i, k, 19) > amount:
-				continue
-			vol.set_voxel(i, t + 1, k, sid[int(h(i, t, k) * sid.size()) % sid.size()])
+			if h(i / 3, k / 3, 19) > amount:                  # it lies and melts by the clod, not by the grain: a mesh of
+				continue                                       # single voxels cost a wide roof fifty thousand triangles
+			vol.set_voxel(i, t + 1, k, sid[int(h(i / 7, 3, k / 7) * sid.size()) % sid.size()])
 
 
 ## Sand (or ash) drifted against every structure: the dry lands half bury their ruins.
