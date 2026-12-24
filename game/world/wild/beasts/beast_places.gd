@@ -15,9 +15,9 @@ const ASKS := {
 	"wolf_den": {"radius": 9.0, "seen": 90.0, "tall": 3.4, "slope": 0.30,
 		"clear": [[0.0, -0.5, 4.5], [0.0, -5.0, 5.5], [3.0, -10.5, 4.0], [-3.0, -10.5, 4.0]], "rects": [[-5.4, -8.4, 10.8, 10.0]]},
 	"mammoth_graveyard": {"radius": 16.0, "seen": 160.0, "tall": 3.8, "slope": 0.14,
-		"clear": [[0.0, 0.0, 6.0], [0.0, -10.0, 7.0], [9.5, -4.0, 6.0], [-9.5, -4.0, 6.0], [7.5, 6.5, 4.5], [-7.5, 6.5, 4.5]], "rects": [[-9.0, -12.0, 18.0, 16.0]]},
+		"clear": [[0.0, 0.0, 6.0], [0.0, -10.0, 7.0], [9.5, -4.0, 6.0], [-9.5, -4.0, 6.0], [9.4, 6.8, 5.2], [-9.4, 6.8, 5.2]], "rects": [[-9.0, -12.0, 18.0, 16.0]]},
 	"fossil_bed": {"radius": 12.0, "seen": 120.0, "tall": 4.4, "slope": 0.24,
-		"clear": [[0.0, 0.0, 5.0], [5.5, -4.5, 5.5], [-5.5, -4.5, 5.5], [0.0, -7.0, 5.5], [6.5, 1.0, 3.5]], "rects": [[-9.6, -10.2, 19.2, 9.0]]},
+		"clear": [[0.0, 0.0, 5.0], [5.5, -4.5, 5.5], [-5.5, -4.5, 5.5], [0.0, -7.0, 5.5], [6.8, 0.8, 4.2], [-6.8, 0.8, 4.2]], "rects": [[-9.6, -10.2, 19.2, 9.0]]},
 	"monster_lair": {"radius": 11.0, "seen": 130.0, "tall": 5.2, "slope": 0.22,
 		"clear": [[0.0, 0.0, 5.0], [0.0, -6.0, 7.0], [6.0, 0.5, 4.0], [-6.0, 0.5, 4.0]], "rects": [[-6.2, -10.0, 12.4, 9.0]]},
 	"bone_pit": {"radius": 11.0, "seen": 110.0, "tall": 4.6, "slope": 0.18,
@@ -487,7 +487,7 @@ func _mammoth_graveyard() -> void:
 	path(on(3.0, -5.0), on(15.0, -14.0), 1.3, "trodden", 1.6, 0.42)
 	if not bool(state.get("cleared", false)) and bool(state.get("herd", true)):
 		beast("mammoth", Vector3(-4.6, 0, -6.6), 1.35, "stand", "old", 1.0)
-		beast("mammoth", Vector3(-8.2, 0, 1.4), 2.1, "feed", "old", 0.9)
+		beast("mammoth", Vector3(-8.2, 0, 1.4), 2.1, "graze", "old", 0.9)
 		beast("mammoth", Vector3(-6.2, 0, -1.2), 1.7, "stand", "young", 0.42)
 	hooks["use"] = Vector3.ZERO
 	hooks["dig"] = on(2.0, -3.6)
@@ -833,7 +833,7 @@ func _bone_pit() -> void:
 			var w := along(b, rr(0.4, 0.85))
 			curve(w, w + Vector3(rr(-0.6, 0.6), rr(0.1, 0.6), rr(-0.6, 0.6)), Vector3.ZERO, 0.035, 0.010, "dead", 4, 2)
 		if i < 4:
-			beast("crow", Vector3(e.x, e.y - gy(e.x, e.z), e.z), r() * TAU, "stand", "watch", rr(0.95, 1.15))
+			beast("crow", Vector3(e.x, e.y - gy(e.x, e.z), e.z), r() * TAU, "perch", "watch", rr(0.95, 1.15))
 	path(on(0.0, -1.0), on(2.5 * s, 10.5), 0.75, "trodden", 1.0, 0.13)
 	path(on(2.0, 1.0), on(-9.0 * s, 8.5), 0.5, "trodden", 1.4, 0.12)
 	litter(0.0, -0.8, 2.4, 2.6, 16, 0.5, "freshbone")

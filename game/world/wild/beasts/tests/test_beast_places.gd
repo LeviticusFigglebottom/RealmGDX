@@ -5,6 +5,9 @@ extends SceneTree
 ##   BP3  a grown man gets from the way in to where he uses it, and on to each of its hooks, on his own feet
 ##   BP4  what lives there stands on the ground or on what was raised over it, on a slope as well
 ##   BP5  what has become of it is seen: driven out, nobody is there; robbed, it is not what it was
+##   BP6  through a day and night they come and go: nobody leaps, all but the stay-at-homes are gone at some hour and all are back at
+##        another, each clip it asks for is one the beast has; no young where the season has none
+##   BP7  whoever goes out of sight does so at the end of a way
 ## Run: godot --headless --path game --script res://world/wild/beasts/tests/test_beast_places.gd
 
 const KEYS: Array[int] = [3, 7, 8, 21]
@@ -167,6 +170,80 @@ func _place(id: String) -> void:
 	var full := BeastPlaces.grow(id, 7, g)
 	var hunters := func(m: Dictionary) -> int: return (m["beasts"] as Array).filter(func(b: Dictionary) -> bool: return not (String(b["species"]) in ["crow", "wild_kite", "wild_lizard"])).size()
 	_gate("BP5 " + id, int(hunters.call(gone)) == 0 and (_print_of(gone) != _print_of(full) or int(hunters.call(full)) > 0), "what became of it is seen", "%d there, %d after" % [int(hunters.call(full)), int(hunters.call(gone))])
+	_day(id, full)
+
+
+const HOUR_S := 75.0                    # a day of thirty minutes
+
+
+## The longest step anyone in sight takes in a second of the player's own time, beside what his pace allows.
+static func _leap(id: String, made: Dictionary, skip := 1) -> float:
+	var worst := 0.0
+	var was: Array[Dictionary] = []
+	for s in range(0, int(24.0 * HOUR_S), skip):
+		var here := BeastLife.now(id, made, float(s) / HOUR_S, HOUR_S, "summer", float(s))
+		for i in was.size():
+			if bool(was[i]["shown"]) and bool(here[i]["shown"]):
+				worst = maxf(worst, (was[i]["at"] as Vector3).distance_to(here[i]["at"]))
+		was = here
+	return worst
+
+
+## Who is there one second and not the next must have been at the end of a way (or come out of the door it begins at).
+static func _vanished(made: Dictionary, id: String, planted := false) -> int:
+	var n := 0
+	var was: Array[Dictionary] = []
+	for s in int(24.0 * HOUR_S):
+		var here := BeastLife.now(id, made, float(s) / HOUR_S, HOUR_S, "summer", float(s))
+		if planted and s > 8 * int(HOUR_S):
+			for e in here:
+				e["shown"] = false
+		for i in was.size():
+			if bool(was[i]["shown"]) == bool(here[i]["shown"]):
+				continue
+			var p: Vector3 = was[i]["at"] if bool(was[i]["shown"]) else here[i]["at"]
+			var near := INF
+			for w: PackedVector3Array in made["paths"]:
+				near = minf(near, minf(p.distance_to(w[0]), p.distance_to(w[w.size() - 1])))
+			if near > 1.6:
+				n += 1
+		was = here
+	return n
+
+
+func _day(id: String, made: Dictionary) -> void:
+	var life: Dictionary = (BeastLife.data()["places"] as Dictionary).get(id, {})
+	if life.is_empty():
+		return
+	var least := 99
+	var most := 0
+	var no_clip: Array[String] = []
+	var young := 0
+	for s in range(0, int(24.0 * HOUR_S), 5):
+		for season: String in ["summer", "winter"]:
+			var here := BeastLife.now(id, made, float(s) / HOUR_S, HOUR_S, season, float(s))
+			var n := 0
+			for i in here.size():
+				var b: Dictionary = (made["beasts"] as Array)[i]
+				if not bool(here[i]["shown"]):
+					continue
+				n += 1
+				if season == "winter" and String(b["role"]) == "young" and not (life.get("young", []) as Array).has("winter"):
+					young += 1
+				var said := "%s:%s" % [b["species"], here[i]["clip"]]
+				if CreatureLibrary.has(String(b["species"])) and not no_clip.has(said) and not (CreatureLibrary.spec_of(String(b["species"]))["clips"] as Dictionary).has(String(here[i]["clip"])):
+					no_clip.append(said)
+			if season == "summer":
+				least = mini(least, n)
+				most = maxi(most, n)
+	var leap := _leap(id, made)
+	var pace := 0.0
+	for b: Dictionary in made["beasts"]:
+		pace = maxf(pace, float((BeastLife.data()["pace"] as Dictionary).get(String(b["species"]), 1.0)))
+	var lost := _vanished(made, id)
+	_gate("BP7 " + id, lost == 0 and _vanished(made, id, true) > 0, "nobody is there and then not, but at the end of a way (planted: one wiped out is seen)", "%d times" % lost)
+	_gate("BP6 " + id, leap <= pace * 1.05 + 0.01 and _leap(id, made, 6) > pace * 1.05 and most == (made["beasts"] as Array).size() and least < most and young == 0 and no_clip.is_empty(),
+		"they come and go by the hour, nobody leaps (planted: one look in six is seen as a leap)", "%d to %d there, longest step %.2f m a second of %.2f; clips they have not: %s" % [least, most, leap, pace, str(no_clip)])
 
 
 class BeastPlacesHill:
