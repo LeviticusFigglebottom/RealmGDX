@@ -42,6 +42,7 @@ Lanes: `y sk w ct dg db u`, `cr` (creatures). Nobody edits another lane's file, 
 |---|---|
 | `act:<choice>` | the choice of its card can be done here: within 1.7 m the key says the choice's own words, and E does it |
 | `person:<x>`, `beast:<x>` | where a row's person or beast stands |
+| `smoke`, `steam` (and `smoke:2` ...) | the game's own chimney smoke rises there, white and lower for `steam`; it leans with the wind. Never build either of blocks |
 | `inside`, `way` | the middle of a room, and the points that lead into it (foot of the stair, door): the journey test walks them by keys |
 | any other (`mouth`, `chest`, `fire`) | nothing by itself: ask `ValleyPlaces.bodies.hooks_of(place_id, "mouth")`, world position and yaw. DB: hang the dungeon's entrance on `mouth` |
 

@@ -309,6 +309,13 @@ static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Materi
 	_wall(body, made, Transform3D.IDENTITY)
 	if p_visuals:
 		_meshes(node, made, mat, glow, seen)
+		for what: String in AIR:
+			var at := PackedVector3Array()
+			for h: Dictionary in made["hooks"]:
+				if String(h["kind"]) == what or String(h["kind"]).begins_with(what + ":"):
+					at.append(h["pos"])
+			if not at.is_empty():
+				node.add_child(air(what, at, seen))
 		for l: Dictionary in made["lights"]:
 			var om := OmniLight3D.new()
 			om.light_color = l["color"]
@@ -337,6 +344,37 @@ static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Materi
 		_wall(body, p, part_rest(p))
 		(out["parts"] as Array).append({"node": spin, "id": String(p["id"]), "p": p, "ang": 0.0})
 	return out
+
+
+## What rises there, at the hooks of these names: how high (metres), its shade (less or more than the sky's own light).
+const AIR := {"smoke": [7.0, 0.66], "steam": [4.5, 0.93]}
+const PUFFS := 22
+
+## The game's own chimney smoke (voxel_smoke.gdshader: it leans with the wind, opens and thins) for all of one body's fires or vents.
+static func air(what: String, at: PackedVector3Array, seen: float) -> MultiMeshInstance3D:
+	var quad := QuadMesh.new()
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://world/grammar/voxel_smoke.gdshader")
+	var g := float(AIR[what][1])
+	sm.set_shader_parameter(&"rise", float(AIR[what][0]))
+	sm.set_shader_parameter(&"tint", Color(g, g, g))
+	quad.material = sm
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = quad
+	mm.instance_count = at.size() * PUFFS
+	for i in mm.instance_count:
+		var k := i % PUFFS
+		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, at[i / PUFFS]))
+		mm.set_instance_custom_data(i, Color(float(k) / float(PUFFS) + VoxelVolume.hash3(i, 5, 1) * 0.1, 0.8 + 0.4 * VoxelVolume.hash3(i, 9, 1), VoxelVolume.hash3(i, 13, 1), VoxelVolume.hash3(k, i, 17)))
+	var mi := MultiMeshInstance3D.new()
+	mi.name = what.capitalize()
+	mi.multimesh = mm
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.custom_aabb = AABB(Vector3(-30, -2, -30), Vector3(60, 30, 60))
+	mi.visibility_range_end = seen
+	return mi
 
 
 ## How far off a lamp still lights what is round it: a candle LIGHT_M, a lighthouse's fire as far as its body is drawn near.
