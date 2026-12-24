@@ -370,7 +370,19 @@ func _lost_him(rec: Dictionary, rows: Array) -> bool:
 
 
 const FROM_HERE_M := 0.8
+static var stands_back := true   # (a test plants false)
+const BACK_M := 3.4              # how far from him it waits when a shut door is between them: some two metres and a half from the door
 const STILL_S := 1.0             # awake, not in reach and on the same spot this long: something low is in the way
+
+## Is there a shut door on the line from `from` to `to` (cells)? Not rock, not a corner: those it goes round.
+func _shut_between(from: Vector3, to: Vector3) -> bool:
+	var n := maxi(1, int(ceil(from.distance_to(to) / 1.5)))
+	for i in n + 1:
+		var c := from.lerp(to, float(i) / float(n))
+		if paths.in_shut(roundi(c.x), roundi(maxf(from.y, to.y)) + 8, roundi(c.z)):
+			return true
+	return false
+
 
 func _go_round(rec: Dictionary, rows: Array) -> bool:
 	if paths == null or paths.graph.get_point_count() == 0 or bool(rec.get("lurk", false)) or (rec.ai as MonsterAI).state in [&"telegraph", &"flee"]:
@@ -422,6 +434,17 @@ func _go_round(rec: Dictionary, rows: Array) -> bool:
 	var pts: PackedVector3Array = w.way
 	if pts.is_empty():
 		return false
+	# The way ends at a shut door and he is on its other side: it waits a few steps back, looking that way, and is ready when
+	# the door opens. (It walked to the way's end and stood with its nose to the wood, to be struck at through it.)
+	# (`whole` says a way ends within two metres of him; with a shut door between, that is its end, not him.)
+	if stands_back and walled and not bool(w.get("later", false)) and me.distance_to(hero) * S < BACK_M + 0.4 and _shut_between(pts[-1], hero):
+		rec["round"] = false
+		_face(rec, hw)
+		if me.distance_to(hero) * S < BACK_M:
+			var off := Vector3(me.x - hero.x, 0.0, me.z - hero.z)
+			if off.length() > 0.1:
+				rec.cell = _move_clamped(rec, me, me + off.normalized() * (AI_WALK_MPS * 0.7 / AI_HZ / S))
+		return true
 	if not _along(rec, w, AI_WALK_MPS * maxf(float(rec.pace), 1.0) * (HURRY if float(w.len) > HURRY_M else 1.0)):
 		rec["round"] = false                 # as near as there is a way: he is over there
 		_face(rec, hw)
