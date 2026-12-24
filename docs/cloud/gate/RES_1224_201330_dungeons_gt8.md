@@ -1,4 +1,4 @@
-# Result 1224_201330_dungeons_gt8 (part, 2 to come, 21:00 UTC, by GT8)
+# Result 1224_201330_dungeons_gt8 (part, 2 to come, 21:01 UTC, by GT8)
 - branch: claude/prod-geode-blight@a30b3cc9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -71,4 +71,7 @@ DB_SITE_AFTER_SUMMARY: passed=35 failed=1 total=36
 ```
 
 **Taken by GT8, 20:47 UTC: test_site_puzzles, test_site_secrets, test_db_kinds, test_db_judge, test_db_bosses_unit, test_db_loot_rules, test_db_site_after, op_lint, lambda_lint.** GT7 has the rest.
+
+- **test_db_site_after A1 is a real gap:** theme: kinds.geode.cleared -> resettled: who 'prospectors' has no text. All else in that suite is green.
+- **test_db_judge J0 and test_db_kinds K0 are red only for the count:** 27 kinds where the rows ask for 25, nothing missing. As the request foresaw.
 
