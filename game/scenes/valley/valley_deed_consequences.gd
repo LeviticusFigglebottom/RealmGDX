@@ -188,8 +188,8 @@ static func effects_now(session: Object, d: Dictionary, slot: int = 0) -> Array[
 			else:
 				out.append({"surface": "road", "text": ScreenWords.w("valley.deed_consequences.the_watch_counts_the_crag_road")})
 		"clear_lair":
-			out.append({"surface": "road", "text": ("Nobody asks for help against the beasts round %s any more." if bool(b.get("threat", false)) and not bool(a.get("threat", false))
-				else "The herds of %s go out to grass again.") % town})
+			out.append({"surface": "road", "text": ScreenWords.w("valley.deed_consequences.nobody_asks_for_help_against_the", {"town": town}) if bool(b.get("threat", false)) and not bool(a.get("threat", false))
+				else ScreenWords.w("valley.deed_consequences.the_herds_go_out_to_grass_again", {"town": town})})
 	var heard := heard_count(session, slot, int(c.get("people_event", 0)))
 	if heard > 0:
 		out.append({"surface": "talk", "text": ScreenWords.w("valley.deed_consequences.in_heard_of_it", {"heard": int(heard), "heard2": "person" if heard == 1 else "people", "town": town, "heard3": "has" if heard == 1 else "have"})})

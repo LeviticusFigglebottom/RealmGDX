@@ -367,7 +367,7 @@ func _regard_choice(choice: String) -> Dictionary:
 				note = String(res.get("text", ""))
 			"watch":
 				res = rv.make_promise(player_slot, npc, _giver_name(npc))
-				note = "Written in your journal: %s" % String(res.get("title", ""))
+				note = ScreenWords.w("valley.talk.written_in_your_journal", {"title": String(res.get("title", ""))})
 	var good := yes and bool(res.get("ok", false))
 	if good or not yes:
 		rv.opinion_moves(player_slot, npc, int(ValleyRegard.rule("yes_opinion_pm" if good else "no_opinion_pm", 0)))

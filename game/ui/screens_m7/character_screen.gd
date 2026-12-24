@@ -40,7 +40,6 @@ const TIER_BADGES := {
 	"journeyman": "screen.character.tier_journeyman",
 	"apprentice": "screen.character.tier_apprentice",
 	"novice": "screen.character.tier_novice",
-	"ui.char.tab_growth": "Growth",
 }
 
 var player_slot: int = 0
@@ -926,7 +925,7 @@ func _trees() -> SkillTreeModel:
 func _render_growth_tab() -> void:
 	var m := _trees()
 	var cards := m.attribute_cards() if m != null else []
-	_left_sec_lbl.text = String((m.summary_card()["lines"] as Array)[1]) if not cards.is_empty() else tr_key("ui.char.tab_growth")
+	_left_sec_lbl.text = String((m.summary_card()["lines"] as Array)[1]) if not cards.is_empty() else tr_key("screen.character.tab_growth")
 	if cards.is_empty():
 		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.char.empty_world"), "SubtitleLabel")))
 		return

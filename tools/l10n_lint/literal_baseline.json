@@ -1,7 +1,7 @@
 {
  "format": "realm-l10n-literal-baseline/1",
  "doc": "Player-facing literals still in code, per file (literal_lint.py). A count can only fall: move the words to game/ui/strings/en_ui.json, then run shrink.",
- "total": 834,
+ "total": 832,
  "files": {
   "game/combat/chivalry/chivalric_order_sim.gd": 4,
   "game/combat/feel/combat_feel_director.gd": 4,
@@ -53,7 +53,7 @@
   "game/scenes/dungeon/procedural_dungeon_host.gd": 36,
   "game/scenes/dungeon/puzzles/dungeon_puzzle_engine.gd": 2,
   "game/scenes/dungeon/vault_fight.gd": 1,
-  "game/scenes/dungeon/vault_journey.gd": 5,
+  "game/scenes/dungeon/vault_journey.gd": 4,
   "game/scenes/hamlet/hamlet_demo.gd": 1,
   "game/scenes/hamlet/hamlet_talk.gd": 1,
   "game/scenes/inn/inn_evening.gd": 2,
@@ -121,7 +121,7 @@
   "game/ui/models/atlas_travel_model.gd": 1,
   "game/ui/models/depth_realm_model.gd": 2,
   "game/ui/models/institutions_realm_model.gd": 1,
-  "game/ui/models/journal_chronicle_model.gd": 2,
+  "game/ui/models/journal_chronicle_model.gd": 1,
   "game/ui/models/market_trade_model.gd": 1,
   "game/ui/models/realm_agrarian_model.gd": 1,
   "game/ui/models/realm_artisans_model.gd": 1,

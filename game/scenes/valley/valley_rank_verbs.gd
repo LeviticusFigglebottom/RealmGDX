@@ -499,7 +499,7 @@ func _draw_rations(slot: int, g: Dictionary) -> Dictionary:
 	var led: ItemLedger = (m9 as M9WorldState).item_ledger if m9 is M9WorldState else null
 	var pg := PlayerGear.of(session, slot) if led != null and led.is_slot_active(slot) else null
 	if pg == null:
-		return {"ok": false, "error": "no_ledger", "reason_text": "You have no pack to carry it in."}
+		return {"ok": false, "error": "no_ledger", "reason_text": ScreenWords.w("valley.rank_verbs.you_have_no_pack_to_carry_it_in")}
 	var ration: Dictionary = ValleyRegard.rule("rations", {})
 	var n := 0
 	var nm := ""
@@ -510,10 +510,10 @@ func _draw_rations(slot: int, g: Dictionary) -> Dictionary:
 			n += 1
 			nm = it.display_name
 	if n == 0:
-		return {"ok": false, "error": "pack_full", "reason_text": "Your pack will not take it."}
+		return {"ok": false, "error": "pack_full", "reason_text": ScreenWords.w("valley.rank_verbs.your_pack_will_not_take_it")}
 	(_st(slot)["last_day"] as Dictionary)["draw_rations"] = today()
 	var line := RankPrivileges.word("rations_drawn", {"what": nm, "realm": realm_name(String(g["faction"]))})
-	return {"ok": true, "badge": "Rations drawn", "detail": line, "notice_line": line, "sim_result": {"count": n}}
+	return {"ok": true, "badge": ScreenWords.w("valley.rank_verbs.rations_drawn"), "detail": line, "notice_line": line, "sim_result": {"count": n}}
 
 
 ## The slot's row of what the town has already spoken of: {fid, rank, fallen (news), told (notice), day, told_day,

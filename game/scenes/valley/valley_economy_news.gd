@@ -58,7 +58,7 @@ const HAZARD_SNOW := 6
 const HAZARD_STORM := 7
 const HAZARD_PASS_SHUT := 8
 ## The weather a hold-up FAR from any player is put down to, by season (nobody here saw that sky) (0 spring, 1 summer, 2 autumn, 3 winter; 90-day seasons).
-const SEASON_WEATHER := ["valley.economy_news.mud_on_the_road", "valley.economy_news.summer_storms", "valley.economy_news.autumn_rains", "snow"]
+const SEASON_WEATHER := ["valley.economy_news.mud_on_the_road", "valley.economy_news.summer_storms", "valley.economy_news.autumn_rains", "valley.economy_news.snow"]
 
 signal day_news(summary: Dictionary)
 
@@ -683,13 +683,13 @@ func hazard_words(hazard: int, tick: int, realm: int = 0) -> String:
 		HAZARD_BEASTS:
 			return ScreenWords.w("valley.economy_news.beasts_from_a_lair")
 		HAZARD_MUD:
-			return "mud on the road"
+			return ScreenWords.w("valley.economy_news.mud_on_the_road")
 		HAZARD_SNOW:
-			return "snow on the road"
+			return ScreenWords.w("valley.economy_news.snow_on_the_road")
 		HAZARD_STORM:
 			return "a storm"
 		HAZARD_PASS_SHUT:
-			return "snow on the pass"
+			return ScreenWords.w("valley.economy_news.snow_on_the_pass")
 	return ScreenWords.w("valley.economy_news.the_road")
 
 
@@ -837,10 +837,10 @@ func _bound_instead(sid: int) -> int:
 func feared_text(sid: int, feared: bool, instead: int) -> String:
 	var place := session.settlement_name(sid)
 	if not feared:
-		return "The carts are running to %s again. The road is quiet, they say." % place
+		return ScreenWords.w("valley.economy_news.the_carts_are_running_again", {"place": place})
 	if instead == 0:
-		return "No carter will take the road to %s now. Outlaws have it." % place
-	return "No carter will take the road to %s now. Outlaws have it, and the carts go to %s instead." % [place, session.settlement_name(instead)]
+		return ScreenWords.w("valley.economy_news.no_carter_will_take_the_road", {"place": place})
+	return ScreenWords.w("valley.economy_news.no_carter_and_the_carts_go_to", {"place": place, "instead": session.settlement_name(instead)})
 
 
 # ------------------------------------------------------------------ small economy news

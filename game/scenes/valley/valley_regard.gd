@@ -20,6 +20,7 @@ extends RefCounted
 ## a day. What must be remembered (the rank and the fall the town has already spoken of, the day's asks, a promised
 ## shift) is ValleyRankVerbs' per-slot row ("regard"). Strictly per slot; no singletons; draws by RealmRng.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const DATA_PATH := "progression/regard.json"
 const NOBODY := "nobody"
 const BY_RANK := ["nobody", "known", "sworn", "warden", "elder", "councillor"]
@@ -124,7 +125,7 @@ static func of(session: Object, slot: int) -> String:
 static func title(session: Object, slot: int) -> String:
 	var rg := of(session, slot)
 	if rg == "ruler":
-		return "my liege"
+		return ScreenWords.w("valley.regard.my_liege")
 	return RankPrivileges.rank_label(BY_RANK.find(rg)) if BY_RANK.find(rg) >= 2 else ""
 
 
@@ -175,7 +176,7 @@ static func opening(session: Object, slot: int, npc: int, kind: String, opinion:
 	if rg == NOBODY:
 		return {}
 	var sour := is_sour(opinion)
-	var place := {"place": String(session.call(&"settlement_name")) if session.has_method(&"settlement_name") else "the town"}
+	var place := {"place": String(session.call(&"settlement_name")) if session.has_method(&"settlement_name") else ScreenWords.w("valley.court.the_town")}
 	var rv := ValleyRankVerbs.of(session)
 	if kind != "child" and rg != "wanted" and rg != "ruler":
 		var news := rv.take_news(slot)

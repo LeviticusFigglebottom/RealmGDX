@@ -811,17 +811,17 @@ func pick_purse(slot: int, pos: Vector3, facing: Vector3, observers: Array, los:
 	var rec := record(slot, &"Theft", {"victim": vid, "pos": pos, "observers": observers, "los": los, "magnitude": 0.5, "coin": take,
 		"subkind": "purse", "place_key": "market", "flags": E.DF_UNSEEN_BY_VICTIM})
 	var named := bool(rec.get("identified", true))
-	_pack_adjust(slot, 0 if named else take, 0, "Lifted a purse", "You took %s from %s's purse." % [VoiceWords.money(take), store.first_name(vid)])
+	_pack_adjust(slot, 0 if named else take, 0, ScreenWords.w("valley.deeds.lifted_a_purse"), ScreenWords.w("valley.deeds.you_took_from_purse", {"money": VoiceWords.money(take), "name": store.first_name(vid)}))
 	rec["coin"] = take
-	caption.emit("You lift %s from %s's purse." % [VoiceWords.money(take), store.first_name(vid)], "deed")
+	caption.emit(ScreenWords.w("valley.deeds.you_lift_from_purse", {"money": VoiceWords.money(take), "name": store.first_name(vid)}), "deed")
 	return rec
 
 
 ## What becomes of fire put to a wet thatch, by what wetted it (cloud WE).
 const SMOULDER := {
-	&"rain": "Rain runs off the thatch. Your fire smokes, hisses and goes out. The tithe granary stands.",
-	&"soaked": "The thatch is still soaked from the rains. Your fire smokes, sulks and goes out. The tithe granary stands.",
-	&"snow": "Snow slides off the thatch onto your fire and puts it out. The tithe granary stands.",
+	&"rain": "valley.deeds.rain_runs_off_the_thatch",
+	&"soaked": "valley.deeds.the_thatch_is_still_soaked",
+	&"snow": "valley.deeds.snow_slides_off_the_thatch",
 }
 
 
@@ -839,7 +839,7 @@ func burn_granary(slot: int, pos: Vector3, observers: Array, los: Callable = Cal
 		var tried := record(slot, &"Vandalism", {"victim_key": "wendel_marsh", "pos": pos, "observers": observers, "los": los,
 			"magnitude": 0.5, "subkind": "smoulder", "place_key": "granary"})
 		tried["smoulder"] = true
-		caption.emit(ThemeData.word("granary.smoulder_" + String(why), String(SMOULDER[why])), "deed")
+		caption.emit(ThemeData.word("granary.smoulder_" + String(why), ScreenWords.w(SMOULDER[why])), "deed")
 		return tried
 	var rec := record(slot, &"Arson", {"victim_key": "wendel_marsh", "pos": pos, "observers": observers, "los": los,
 		"magnitude": 1.6, "subkind": "granary", "place_key": "granary", "chronicle": "burn_granary", "pct": 90})

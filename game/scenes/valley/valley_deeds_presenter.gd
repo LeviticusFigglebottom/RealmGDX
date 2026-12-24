@@ -312,14 +312,14 @@ func open_granary() -> Dictionary:
 func burn_hint() -> String:
 	match WeatherActs.thatch_refuses(_session()):
 		&"rain":
-			return ThemeData.word("granary.wet_rain", "The thatch runs with rain. Fire put to it now would smoke and go out, and whoever sees you will remember it all the same. Wait for a dry day.")
+			return ThemeData.word("granary.wet_rain", ScreenWords.w("valley.deeds_presenter.the_thatch_runs_with_rain"))
 		&"soaked":
-			return ThemeData.word("granary.wet_soaked", "The thatch is still soaked from the rains. Fire put to it now would smoke and go out. Give it a dry day or two.")
+			return ThemeData.word("granary.wet_soaked", ScreenWords.w("valley.deeds_presenter.the_thatch_is_still_soaked"))
 		&"snow":
-			return ThemeData.word("granary.wet_snow", "The thatch lies under snow. Fire put to it now would smoke and go out.")
-	var line := ThemeData.word("granary.burn_hint", "Fire is a deed. Whoever sees it will remember it, and so will the price of bread.")
+			return ThemeData.word("granary.wet_snow", ScreenWords.w("valley.deeds_presenter.the_thatch_lies_under_snow"))
+	var line := ThemeData.word("granary.burn_hint", ScreenWords.w("valley.deeds_presenter.fire_is_a_deed"))
 	if ValleyWeatherFire.of(valley).lee_roofs("granary") > 0:
-		line += " " + ThemeData.word("granary.wind", "The wind blows toward the next roof, and sparks go with it.")
+		line += " " + ThemeData.word("granary.wind", ScreenWords.w("valley.deeds_presenter.the_wind_blows_toward_the_next"))
 	return line
 
 
@@ -356,8 +356,8 @@ func open_board() -> Dictionary:
 	if not feast.is_empty():
 		facts.push_front(feast)
 	for k: Dictionary in OldDeeds.customs(s.chronicle, s.active_settlement_id, player_slot):      # cloud PR: the days this town keeps
-		facts.append({"k": String(k.name), "v": "%s. Kept since %s, %s ago.%s" % [String(k.when), String(k.why), String(k.years),
-			" It is today." if int(k.days_to) == 0 else ""]})
+		facts.append({"k": String(k.name), "v": ScreenWords.w("valley.deeds_presenter.kept_since", {"when": String(k.when), "why": String(k.why), "years": String(k.years),
+			"today": ScreenWords.w("valley.deeds_presenter.it_is_today") if int(k.days_to) == 0 else ""})})
 	var body := ThemeData.word("board.body", ScreenWords.w("valley.deeds_presenter.notices_are_nailed_one_over")) if not rows.is_empty() else ThemeData.word("board.empty", ScreenWords.w("valley.deeds_presenter.old_nail_holes_and_a_torn"))
 	_card_kind = "board"
 	_ensure_card()
@@ -411,8 +411,8 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 	# Silencing a witness (law.md): the one you robbed works behind this counter, so the word with them starts here.
 	var hush: Dictionary = ValleyLaw.of(s).silence_stake(player_slot, keeper) if ValleyLaw.of(s) != null else {}
 	if not hush.is_empty():
-		choices.append({"id": "word", "text": "Have a quiet word with %s about %s" % [dl.store.first_name(keeper), String((hush.values()[0] as Dictionary).what)],
-			"enabled": true, "hint": "Coin or fear may keep a mouth shut. An honest one goes to the watch."})
+		choices.append({"id": "word", "text": ScreenWords.w("valley.deeds_presenter.have_a_quiet_word_with_about", {"name": dl.store.first_name(keeper), "what": String((hush.values()[0] as Dictionary).what)}),
+			"enabled": true, "hint": ScreenWords.w("valley.deeds_presenter.coin_or_fear_may_keep_a_mouth")})
 	choices.append({"id": "wares", "text": ScreenWords.w("valley.deeds_presenter.look_over_the_wares"), "enabled": true, "hint": ScreenWords.w("valley.deeds_presenter.clothes_food_a_knife_or_a_bow")})
 	# Cloud X B2 law: goods in the pack can be offered; an honest stall will not buy what is marked stolen.
 	var law: ValleyLaw = ValleyLaw.of(_session())

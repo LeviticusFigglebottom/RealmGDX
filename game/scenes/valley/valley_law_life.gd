@@ -272,7 +272,7 @@ func open_court(lv: Node) -> Dictionary:
 		facts.append({"k": ScreenWords.w("valley.law_life.witnesses"), "v": ScreenWords.w("valley.law_life.saw_it_heard_it_said", {"saw": int(saw), "wit": int(wit.size() - saw)})})
 		var quiet := lw.silent_witnesses(slot)
 		if quiet > 0:
-			facts.append({"k": "Will not speak", "v": "%s who know%s" % [VoiceWords.count(quiet, "other"), "s" if quiet == 1 else ""]})
+			facts.append({"k": ScreenWords.w("valley.law_life.will_not_speak"), "v": ScreenWords.wp("valley.law_life.who_know", quiet, {"others": VoiceWords.count(quiet, "other")})})
 		choices += [
 			{"id": "plead_guilty", "text": ScreenWords.w("valley.law_life.plead_guilty"), "enabled": true, "hint": ScreenWords.w("valley.law_life.the_court_is_gentler_with_the")},
 			{"id": "plead_not_guilty", "text": ScreenWords.w("valley.law_life.plead_not_guilty"), "enabled": true, "hint": ScreenWords.w("valley.law_life.the_witnesses_are_heard_if_they")},
@@ -393,7 +393,7 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 			if id == "plead_hunger":
 				var hl := ValleyHuntingLaw.of(lv).plead_hunger(lv, slot)      # cloud WE
 				_say(lv, hl)
-				open_verdict(lv, "The verdict", hl, false)
+				open_verdict(lv, ScreenWords.w("valley.law_life.the_verdict"), hl, false)
 				return
 			var r := lw.stand_trial(slot, id == "plead_guilty")
 			_say(lv, String(r.get("line", "")))

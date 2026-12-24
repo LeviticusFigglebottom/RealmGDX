@@ -33,7 +33,7 @@ var watched_days: int = 0
 var _owed := 0.0                       # days due and not yet lived, under one speed-second
 
 const SPEEDS: Array[int] = [1, 7, 30, 360, 0]
-const SPEED_LABELS := {1: "A day a second", 7: "A week a second", 30: "A month a second", 360: "A year a second", 0: "As fast as it goes"}
+const SPEED_LABELS := {1: "new_game.a_day_a_second", 7: "new_game.a_week_a_second", 30: "new_game.a_month_a_second", 360: "new_game.a_year_a_second", 0: "new_game.as_fast_as_it_goes"}
 ## Time the clock may take out of one frame, ms. A single day can take longer than this (a month's end); no second one
 ## is begun then.
 const CLOCK_BUDGET_MS := 6.0
@@ -740,8 +740,8 @@ func build_watch_ui(parent: Control, comparison := {}, opts := {}) -> Dictionary
 
 	var speed_btn := Button.new()
 	speed_btn.name = "WatchSpeedButton"
-	speed_btn.text = String(SPEED_LABELS[speed_days])
-	speed_btn.tooltip_text = "How fast the history runs while time is running."
+	speed_btn.text = ScreenWords.w(SPEED_LABELS[speed_days])
+	speed_btn.tooltip_text = ScreenWords.w("new_game.how_fast_the_history_runs")
 	speed_btn.add_theme_font_size_override(&"font_size", 14)
 	ctrl_row.add_child(speed_btn)
 	pause_btn.name = "WatchPauseButton"
@@ -876,7 +876,7 @@ func build_watch_ui(parent: Control, comparison := {}, opts := {}) -> Dictionary
 			refresh_watch_ui(handle)      # stopped: everything on the page is of this very day
 	)
 	speed_btn.pressed.connect(func() -> void:
-		speed_btn.text = String(SPEED_LABELS[cycle_speed()])
+		speed_btn.text = ScreenWords.w(SPEED_LABELS[cycle_speed()])
 	)
 	var clock := WatchClock.new()
 	clock.name = "WatchClock"
@@ -945,8 +945,8 @@ func refresh_map(handle: Dictionary) -> void:
 
 
 func refresh_head(handle: Dictionary) -> void:
-	(handle["year_label"] as Label).text = "The realm in year %d" % int(ch.get_year()) if paused \
-		else "The realm, %s" % ChronicleFormat.format_calendar_tick(int(ch.get_tick()))
+	(handle["year_label"] as Label).text = ScreenWords.w("new_game.the_realm_in_year", {"year": int(ch.get_year())}) if paused \
+		else ScreenWords.w("new_game.the_realm_on", {"date": ChronicleFormat.format_calendar_tick(int(ch.get_tick()))})
 
 
 func refresh_realms(handle: Dictionary) -> void:

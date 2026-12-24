@@ -2704,7 +2704,7 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 			"burn_granary": "Granary Put to the Torch",
 			"deliver_grain": "Grain Relief Delivered",
 			"kill_bandit_captain": "Bandit Captain Slain",
-			"clear_lair": "The Den Is Empty",
+			"clear_lair": ScreenWords.w("valley.session.the_den_is_empty"),
 			"raid_caravan": "Valley Caravan Raided",
 			"escort_caravan": "Caravan Escorted Safely",
 		}
@@ -2712,7 +2712,7 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 			"burn_granary": "Fire consumed the tithe granary at %s; grain prices surged across the square." % sname,
 			"deliver_grain": "Delivered sacks of grain into %s, easing hunger and steadying market prices." % sname,
 			"kill_bandit_captain": "Cleared the raider leader menacing %s and restored safety to the road." % sname,
-			"clear_lair": "The beasts that hunted round %s are dead. The herds can go out again." % sname,
+			"clear_lair": ScreenWords.w("valley.session.the_beasts_that_hunted_round", {"town": sname}),
 			"raid_caravan": "Plundered a valley trade caravan on the road; merchants brace for shortages.",
 			"escort_caravan": "Saw a trade caravan safely through to market in %s." % sname,
 		}

@@ -8,7 +8,7 @@ const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const Page := preload("res://ui/screens/hub_page.gd")
 const PlayerWords := preload("res://ui/kit/player_words.gd")
 const STATE_WORDS := {"sound": "items.item_card.in_good_order", "worn": "worn", "damaged": "items.item_card.badly_worn", "broken": "items.item_card.broken_a_smith_must_remake_it"}
-const EATEN_WORDS: Array[String] = ["Spotted", "Pitted", "Deeply pitted", "Eaten", "Eaten through"]      # by corrosion step
+const EATEN_WORDS: Array[String] = ["items.item_card.eaten.spotted", "items.item_card.eaten.pitted", "items.item_card.eaten.deeply_pitted", "items.item_card.eaten.eaten", "items.item_card.eaten.eaten_through"]      # by corrosion step
 const BY_HAND := {"sew": "items.item_card.sewn_by_hand", "carve": "items.item_card.carved_by_hand", "lace": "items.item_card.laced_by_hand", "knap": "items.item_card.knapped_from_the_stone", "grind": "items.item_card.ground_on_a_wheel", "tan": "items.item_card.tanned_and_shaped"}
 const BAND_WORDS := {"crude": "items.item_card.rough_work", "common": "items.item_card.plain_work", "fine": "items.item_card.fine_work", "masterwork": "items.item_card.a_masters_work"}
 
@@ -98,7 +98,7 @@ static func warnings(it: ItemModel) -> Array[String]:
 		out.append(ScreenWords.w(STATE_WORDS.get(st, st)).capitalize() if st != "broken" else ScreenWords.w("items.item_card.broken_a_smith_must_remake_it_2"))
 	var eaten := int(it.condition.get("corrosion_steps", 0))       # cloud DB (P42): what an ooze has done to it
 	if eaten > 0:
-		out.append("%s with %s: a smith can clean it" % [EATEN_WORDS[clampi(eaten, 1, EATEN_WORDS.size()) - 1], String(it.condition.get("corrosion_material", "rust"))])
+		out.append(ScreenWords.w("items.item_card.a_smith_can_clean_it", {"eaten": ScreenWords.w(EATEN_WORDS[clampi(eaten, 1, EATEN_WORDS.size()) - 1]), "material": String(it.condition.get("corrosion_material", "rust"))}))
 	if it.craft_spec.has(ValleyGear.LOAN_KEY):
 		out.append(GearCatalog.word("borrowed") % String(it.craft_spec[ValleyGear.LOAN_KEY]))
 	if it.is_stolen():

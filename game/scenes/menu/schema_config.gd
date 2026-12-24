@@ -353,13 +353,13 @@ func waiting_text(key: String) -> String:
 	if v is Dictionary:
 		var more: Array = (v as Dictionary).keys().filter(func(b: Variant) -> bool: return float((v as Dictionary)[b]) > 1.0)
 		more.sort()
-		said = "more " + ", ".join(more.map(func(b: Variant) -> String: return String(b).replace("_", " "))) if not more.is_empty() else "as usual"
+		said = ScreenWords.w("new_game.more_of", {"kinds": ", ".join(more.map(func(b: Variant) -> String: return String(b).replace("_", " ")))}) if not more.is_empty() else ScreenWords.w("new_game.as_usual")
 	elif v is String:
 		said = option_label(String(v)).to_lower()
 	else:
 		var usual := float((knobs_by_key[key] as Dictionary).get("default", 0.0))
-		said = "as usual" if is_equal_approx(float(v), usual) else ("more than usual" if float(v) > usual else "less than usual")
-	return "%s: %s. %s" % [rule_label(key), said, String(RULE_DOCS.get(key, ""))]
+		said = ScreenWords.w("new_game.as_usual") if is_equal_approx(float(v), usual) else (ScreenWords.w("new_game.more_than_usual") if float(v) > usual else ScreenWords.w("new_game.less_than_usual"))
+	return "%s: %s. %s" % [rule_label(key), said, ScreenWords.w(RULE_DOCS[key]) if RULE_DOCS.has(key) else ""]
 
 
 ## Keys of every rule the menu offers, in schema order.
@@ -1305,10 +1305,10 @@ func build_ui(parent: Control, opts := {}) -> Dictionary:
 	if not waiting.is_empty():
 		var wide := VBoxContainer.new()
 		wide.name = "WideCountryRules"
-		var wide_lbl := _make_label("The wide country", 17, Color("#e9c77e"))
+		var wide_lbl := _make_label(ScreenWords.w("screen.known_land.tab_far"), 17, Color("#e9c77e"))
 		wide_lbl.theme_type_variation = &"SectionLabel"
 		wide.add_child(wide_lbl)
-		wide.add_child(_make_label("The roads out of the valley are still closed. These rules come with the world you chose and shape the country beyond, once it opens.", 14, Color("#bfb4a0"), true))
+		wide.add_child(_make_label(ScreenWords.w("new_game.the_roads_out_of_the_valley_are"), 14, Color("#bfb4a0"), true))
 		var wide_rows := {}
 		for key: String in waiting:
 			var l := _make_label("", 14, Color("#d8cdb8"), true)
@@ -1793,9 +1793,9 @@ const RULE_LABELS: Dictionary = {
 	"world.climate_spread": "new_game.range_of_climates",
 	"world.dungeon_density": "new_game.ruins_and_deep_places",
 	"biomes.target_count": "new_game.kinds_of_country",
-	"biomes.weights": "Kinds of land",
-	"biomes.overlay_rate": "Blighted and haunted land",
-	"content.age_bias": "Age of the ruins",
+	"biomes.weights": "new_game.kinds_of_land",
+	"biomes.overlay_rate": "new_game.blighted_and_haunted_land",
+	"content.age_bias": "new_game.age_of_the_ruins",
 	"settlement.density": "new_game.how_settled_the_land_is",
 	"politics.realm_structure": "new_game.one_crown_or_many",
 	"history.epoch_years": "new_game.years_of_history_before_you",
@@ -1809,8 +1809,8 @@ const RULE_LABELS: Dictionary = {
 	"magic.prevalence": "new_game.how_common_magic_is",
 	"combat.style": "new_game.way_of_fighting",
 	"combat.difficulty": "new_game.how_hard_a_fight_is",
-	"economy.trade_terms": "What a shop pays you",
-	"quests.clock_speed": "How fast deadlines run",
+	"economy.trade_terms": "new_game.what_a_shop_pays_you",
+	"quests.clock_speed": "new_game.how_fast_deadlines_run",
 	"dungeon.delve_setting": "new_game.the_places_below",
 	"combat.permadeath": "new_game.ironman_saves",
 	"content.gore": "new_game.blood_and_wounds",
@@ -1832,9 +1832,9 @@ const RULE_DOCS: Dictionary = {
 	"world.climate": "new_game.how_warm_the_realm_is_on_the",
 	"world.climate_spread": "new_game.how_much_the_weather_differs",
 	"world.dungeon_density": "new_game.how_many_ruins_lairs_and_deep",
-	"biomes.weights": "Which kinds of land there is most of.",
-	"biomes.overlay_rate": "How much of the land lies under a blight, a curse or old magic.",
-	"content.age_bias": "Whether what stands there is old and worn or newly built.",
+	"biomes.weights": "new_game.which_kinds_of_land_there_is",
+	"biomes.overlay_rate": "new_game.how_much_of_the_land_lies_under",
+	"content.age_bias": "new_game.whether_what_stands_there_is_old",
 	"biomes.target_count": "new_game.how_many_different_kinds_of",
 	"settlement.density": "new_game.how_many_villages_and_towns_are",
 	"politics.realm_structure": "new_game.from_many_small_lordships_at",
@@ -1849,8 +1849,8 @@ const RULE_DOCS: Dictionary = {
 	"magic.prevalence": "new_game.how_common_those_who_work_magic",
 	"combat.style": "new_game.simple_light_and_heavy_blows",
 	"combat.difficulty": "new_game.how_hard_enemies_hit_and_how",
-	"economy.trade_terms": "A shop always pays less than it asks. Usual is three quarters of its price, generous a little more, hard only half.",
-	"quests.clock_speed": "How soon a trouble on the notice board comes to a head. 0.5 gives you twice the days, 2.0 half of them.",
+	"economy.trade_terms": "new_game.a_shop_always_pays_less_than_it",
+	"quests.clock_speed": "new_game.how_soon_a_trouble_on_the_notice",
 	"dungeon.delve_setting": "new_game.how_the_dwellers_of_the_places",
 	"combat.permadeath": "new_game.on_your_journey_keeps_a_single",
 	"content.whimsy": "new_game.how_often_folk_let_a_playful",

@@ -9,6 +9,7 @@ extends Node
 ## Home (FlagonDoor.after_world_ready): `come_home(host, road)` puts purse, pack, mark and hours into the valley.
 ## Per player slot; no RNG.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const MARK := "vault"                         # session.journey[MARK]: {"taken": true}; saved with the valley
 const MINUTES_PER_SECOND := 0.8               # 30 real minutes are a day (AtmosphereRig's default)
 const SAINT := "Saint Aldric"
@@ -162,7 +163,7 @@ func _on_unsealed(_record: Dictionary) -> void:
 		if not bool(r.get("ok", false)):
 			push_error("VaultJourney: %s did not come into the pack: %s" % [it.display_name, String(r.get("error", ""))])
 	if not history.is_empty():
-		var h := SiteHistory.put(ledger, slot, history, SiteHistory.VAULT, "the Sunken Vault")
+		var h := SiteHistory.put(ledger, slot, history, SiteHistory.VAULT, ScreenWords.w("dungeon.vault_journey.the_sunken_vault"))
 		if bool(h.get("ok", false)):
 			_tell(SiteLootCatalog.get_default().text("vault_history").replace("{name}", String((h["names"] as Array)[0])))
 
@@ -180,7 +181,7 @@ static func relics(data: CraftingData) -> Array[ItemModel]:
 	var out: Array[ItemModel] = []
 	for i in DungeonPuzzleEngine.VAULT_TREASURE_TABLE.size():
 		var row: Dictionary = DungeonPuzzleEngine.VAULT_TREASURE_TABLE[i]
-		var it := GearMaker.make(data, String(row["item_id"]), {"seed": 1, "person": 0, "salt": i, "place": "the Sunken Vault", "wealth": "middling"})
+		var it := GearMaker.make(data, String(row["item_id"]), {"seed": 1, "person": 0, "salt": i, "place": ScreenWords.w("dungeon.vault_journey.the_sunken_vault"), "wealth": "middling"})
 		if it == null:
 			push_error("VaultJourney: items.json does not know %s" % String(row["item_id"]))
 			continue

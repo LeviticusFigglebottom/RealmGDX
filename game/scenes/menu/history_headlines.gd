@@ -2,6 +2,7 @@ extends RefCounted
 ## Headlines of a world's own history for the card a new journey loads behind (cloud PR; GAME_PLAN 2.3, ledger P91).
 ## Read from the Chronicle's log alone: every headline is one event that happened there. No draws, nothing written.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const WatchT := preload("res://scenes/menu/watch_mode.gd")
 const COUNT := 5
 const MIN_IMPORTANCE := 0.45
@@ -47,7 +48,7 @@ static func pick(ch: Object, count: int = COUNT) -> Array[Dictionary]:
 static func lines(ch: Object, count: int = COUNT) -> PackedStringArray:
 	var out := PackedStringArray()
 	for h: Dictionary in pick(ch, count):
-		out.append("Year %d. %s" % [int(h["year"]), String(h["text"])])
+		out.append(ScreenWords.w("menu.history_headlines.year", {"year": int(h["year"]), "text": String(h["text"])}))
 	return out
 
 
@@ -62,7 +63,9 @@ static func _line(e: Dictionary) -> String:
 
 ## The log's shorthand in words; what happened, to whom and where stays as it is.
 static func _said(s: String) -> String:
-	for r: Array in [["\\s*\\(taken by ([^)]+)\\)", ", taken by $1"], ["\\s*\\(ruler\\) dies", ", who ruled, dies"], ["\\s*\\([^)]*\\)", ""],
-			["\\b1 settlements? breaks? away", "one town breaks away"], ["\\b(\\d+) settlements\\b", "$1 towns"]]:
+	for r: Array in [["\\s*\\(taken by ([^)]+)\\)", ScreenWords.w("menu.history_headlines.taken_by", {"who": "$1"})],  # l10n: ok (patterns over the log's shorthand)
+			["\\s*\\(ruler\\) dies", ScreenWords.w("menu.history_headlines.who_ruled_dies")], ["\\s*\\([^)]*\\)", ""],
+			["\\b1 settlements? breaks? away", ScreenWords.w("menu.history_headlines.one_town_breaks_away")],
+			["\\b(\\d+) settlements\\b", ScreenWords.w("menu.history_headlines.towns", {"n": "$1"})]]:
 		s = RegEx.create_from_string(String(r[0])).sub(s, String(r[1]), true)
 	return "" if s == "" else (s if s.right(1) in [".", "!", "?"] else s + ".")

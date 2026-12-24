@@ -205,16 +205,16 @@ static func start_hour_from_config(cfg: Dictionary) -> float:
 ## and the curtain rose on a sunny afternoon). The bounds are the light's own: AtmosphereRig.night_factor_for_hour.
 static func opening_line(hour: float) -> String:
 	if hour < 4.5 or hour >= 20.5:
-		return "The road ends in the dark, at a village with one lamp still lit."
+		return ScreenWords.w("valley.journey_start.the_road_ends_in_the_dark")
 	if hour < 6.5:
-		return "The road ends at first light, at a village with its lamps going out."
+		return ScreenWords.w("valley.journey_start.the_road_ends_at_first_light")
 	if hour < 11.5:
-		return "The road ends in the morning, at a village already at work."
+		return ScreenWords.w("valley.journey_start.the_road_ends_in_the_morning")
 	if hour < 14.0:
-		return "The road ends at midday, at a village sitting down to eat."
+		return ScreenWords.w("valley.journey_start.the_road_ends_at_midday")
 	if hour < 18.5:
-		return "The road ends in the afternoon, at a village with its market still open."
-	return "The road ends at dusk, at a village with its lamps already lit."
+		return ScreenWords.w("valley.journey_start.the_road_ends_in_the_afternoon")
+	return ScreenWords.w("valley.journey_start.the_road_ends_at_dusk")
 
 
 ## The OPENING start moment at or after `now_tick`: `start_hour` (default START_HOUR) on the day `near_days` before the
