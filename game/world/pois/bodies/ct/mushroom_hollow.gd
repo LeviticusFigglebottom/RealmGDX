@@ -52,7 +52,10 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	B.at(c, "act:caps", c.cx - 22, c.gy, c.cz + 48)
 	B.at(c, "enter", c.cx, c.gy + 1, c.cz + z + 23)
 	B.at(c, "stand:talk", c.cx, c.gy, c.cz + 22)
-	B.at(c, "act:gift", c.cx, c.gy + 1, c.cz + z + 8)
+	B.at(c, "act:gift", c.cx + 8, c.gy, c.cz + z + 37)
+	if B.done(spec, "gift"):               # on the doorstep
+		B.box(c, "straw", 7, 0, z + 28, 10, 1, z + 30)
+		B.box(c, "canvas", 8, 2, z + 29, 9, 2, z + 29)
 	B.at(c, "person:night", c.cx + 3, c.gy + 1, c.cz + z)
 	# baskets of caps, where there is room
 	var k := Y.spot_for(c, spec, 13, 6, 0)
