@@ -141,6 +141,30 @@ func _actor(slot: int) -> RigActor:
 var _stale := false                   # the ground under it is another (ValleyWorld.ground_is_another)
 
 
+## Where the strip he works and the pen of his animals lie, as his save has it: they stay there, whatever the finder would say today.
+const HIS := ["field", "pen"]
+var kept_stands := {}                  # settlement id (text) -> {place id: [x, z in mm]}
+var _seen_stands := -1
+
+
+## Does he have the strip, or animals in the pen?
+func _holds(slot: int) -> bool:
+	var rec: Dictionary = slots.get(slot, {})
+	return int(rec.get("rent_until", -1)) >= 0 or int(rec.get("hens", 0)) + int(rec.get("goats", 0)) > 0
+
+
+func _stands() -> Dictionary:
+	var out := kept_stands.duplicate(true)
+	if world != null and is_instance_valid(world) and not places.is_empty():
+		var here := {}
+		for id: String in HIS:
+			if places.has(id):
+				var p: Vector3 = places[id]["pos"]
+				here[id] = [roundi(p.x * 1000.0), roundi(p.z * 1000.0)]
+		out[str(world.settlement_id)] = here
+	return out
+
+
 func _on_ground() -> void:
 	_stale = true
 	build.call_deferred(world, visuals)
@@ -158,6 +182,18 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 		ad.capture_shared = Callable(self, &"capture_shared")
 	if not p_world.ground_is_another.is_connected(_on_ground):
 		p_world.ground_is_another.connect(_on_ground)
+	if ad != null and ad.load_seq != _seen_stands:
+		_seen_stands = ad.load_seq
+		var had := not kept_stands.is_empty()
+		kept_stands = {}
+		for d: Dictionary in ad.restored.values():
+			for town: String in d.get("stands", {}):
+				kept_stands[town] = {}
+				for id: String in d["stands"][town]:
+					kept_stands[town][id] = [int(d["stands"][town][id][0]), int(d["stands"][town][id][1])]
+		_stale = _stale or had or not kept_stands.is_empty()
+	elif _holds(_slot()):
+		kept_stands = _stands()
 	if p_world != world or places.is_empty() or _stale:
 		_clear()
 		_stale = false
@@ -257,8 +293,11 @@ func _place(row: Dictionary) -> void:
 	var off: Array = row.get("offset", [0, 0])
 	var want := Vector2((at as Vector3).x + float(off[0]), (at as Vector3).z + float(off[1]))
 	var p2 := _find_ground(want, bool(row.get("water", false)))
-	var pos := Vector3(p2.x, world.ground_y_at(p2.x, p2.y), p2.y)
 	var id := String(row["id"])
+	var kept: Dictionary = kept_stands.get(str(world.settlement_id), {})
+	if kept.has(id):
+		p2 = Vector2(float(kept[id][0]), float(kept[id][1])) / 1000.0
+	var pos := Vector3(p2.x, world.ground_y_at(p2.x, p2.y), p2.y)
 	places[id] = {"id": id, "kind": String(row.get("kind", id)), "label": String(row.get("label", id)), "pos": pos,
 		"reach": float(row.get("reach_m", 2.6)), "row": row}
 	var gp := ValleyGroundedProps.of(host)
@@ -2387,7 +2426,10 @@ func _process(dt: float) -> void:
 func capture_slot(slot: int) -> Dictionary:
 	if not slots.has(slot):
 		return {}
-	return ValleyLandSave.make_slot(slots[slot] as Dictionary)
+	var out := ValleyLandSave.make_slot(slots[slot] as Dictionary)
+	if _holds(slot):
+		out["stands"] = _stands()
+	return out
 
 
 func capture_shared() -> Dictionary:
