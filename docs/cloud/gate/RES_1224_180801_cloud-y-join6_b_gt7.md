@@ -1,9 +1,12 @@
 # RES 1224_180801_cloud-y-join6_b_gt7
-- **in work, 5 to go**, GT7, 2026-12-24 21:25 UTC. claude/cloud-y-join7 dfbac0b5d. **Taken by GT7, 20:31 UTC: test_wild_country_places, test_n_hunt_e2e, test_n_angling_e2e, test_n_copper_ahead, test_n_fast_road_e2e, test_n_hands_e2e, test_n_home_e2e, test_n_horse_e2e, test_n_month_e2e, test_n_share_e2e, test_n_water_e2e, test_n_week_e2e.** What is not named here is not mine.
+- **in work, 4 to go**, GT7, 2026-12-24 21:27 UTC. claude/cloud-y-join7 dfbac0b5d. **Taken by GT7, 20:31 UTC: test_wild_country_places, test_n_hunt_e2e, test_n_angling_e2e, test_n_copper_ahead, test_n_fast_road_e2e, test_n_hands_e2e, test_n_home_e2e, test_n_horse_e2e, test_n_month_e2e, test_n_share_e2e, test_n_water_e2e, test_n_week_e2e.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **5 green, 4 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 6 suites.
+- **6 green, 5 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 8 suites.
 
 - `test_n_fast_road_e2e` was killed for memory (7.2 GB: it holds two towns), no verdict; it runs again alone.
+- `test_n_home_e2e` SHOP "the price cannot go under the band": red on next6 too. The other SHOP row (stock 30 of 10 grain, "the shop opens") is red on join7 only, once.
+- `test_n_month_e2e` MO01 (fatigue 100) and MO04 are red on next6 too; MO06 (2 promises kept) is red on join7 only, once.
+- `test_n_horse_e2e` was killed for memory after HK07 had failed (the farrier's button: "paid 0", the card open was the plot's for sale); it runs again.
 
 ## Red
 - `test_n_fast_road_e2e` rc -9 (killed, memory?), 350 s, 0 SCRIPT ERROR, peak 7151 MB, 2 beside at start
@@ -27,6 +30,9 @@
     - [FAIL] MO04 :: the work neither dries up nor runs away -- first ten days 1041, last ten 1620 (wages of 149 taken off)
     - [FAIL] MO06 :: neighbours ask, and most promises are kept -- 2 kept
     - claude/cloud-z-next6 c1294f9b5, which it holds: RED too (rc 2): [FAIL] MO01 :: fed, watered and rested all month -- { "hunger": 28.1103333333333, "thirst": 12.5913333333333, "fatigue": 100.0 } // [FAIL] MO04 :: the work neither dries up nor runs away -- first ten days 981, last ten 1297 275 s
+- `test_n_water_e2e` rc 1, 399 s, 0 SCRIPT ERROR, peak 4248 MB, 2 beside at start
+    - [FAIL] SADDLE :: and the steel is in him -- 0.42 m from his body
+    - claude/cloud-z-next6 c1294f9b5, which it holds: still to run
 
 ## Green (seconds)
-test_wild_country_places 520 (orphans/leak lines), test_n_hunt_e2e 229 (orphans/leak lines), test_n_copper_ahead 62, test_n_angling_e2e 355 (orphans/leak lines), test_n_hands_e2e 280 (orphans/leak lines)
+test_wild_country_places 520 (orphans/leak lines), test_n_hunt_e2e 229 (orphans/leak lines), test_n_copper_ahead 62, test_n_angling_e2e 355 (orphans/leak lines), test_n_hands_e2e 280 (orphans/leak lines), test_n_share_e2e 413 (orphans/leak lines)
