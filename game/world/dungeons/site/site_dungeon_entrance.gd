@@ -56,7 +56,7 @@ static func culture_architecture(culture: String) -> Dictionary:
 ## The generator styles this code builds.
 static func styles() -> Array:
 	return ["mound", "crypt_house", "outcrop", "adit", "ruin_stair", "steps", "rock_gate", "tower_base", "grate",
-		"burrow", "well_head", "cone", "maw"] + SiteEntranceKinds.STYLES      # cloud DB: the twelve new kinds' pieces
+		"burrow", "well_head", "cone", "maw"] + SiteEntranceKinds.STYLES + SiteEntrancePlaces.STYLES      # cloud DB: the new kinds' pieces, the open country's
 
 
 ## The builder culture of a plan ("" for a natural place).
@@ -91,7 +91,7 @@ static func build(plan: Dictionary, p_data: Dictionary = {}) -> Dictionary:
 		"well_head": b.well_head()
 		"cone": b.cone()
 		"maw": b.maw()
-		_: SiteEntranceKinds.build(b, String(rec.style))
+		_: SiteEntranceKinds.build(b, String(rec.style)) or SiteEntrancePlaces.build(b, String(rec.style))
 	SiteEntranceKinds.marks(b, SiteSize.entrance_marks(plan, D))      # cloud DB: the size band read from outside
 	var out := b.result()
 	out["build_ms"] = (Time.get_ticks_usec() - t0) / 1000.0
