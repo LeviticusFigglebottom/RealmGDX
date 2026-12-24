@@ -198,6 +198,8 @@ Array Chronicle::get_settlements() const {
         d["walls"] = (int64_t)s.walls; d["garrison"] = (int64_t)s.garrison;
         d["plague"] = chr::id_index(s.province) < w.provinces.size() && w.province(s.province).plague_until > w.tick;
         d["road_danger"] = fxd(chr::outlaw_danger(w, s));      // 0..1, what the carters reckon with (§20.11)
+        const bool dry = chr::id_index(s.province) < w.provinces.size() && w.province(s.province).drought_until > w.tick;
+        d["drought"] = dry; d["drought_days"] = dry ? (int64_t)((w.province(s.province).drought_until - w.tick) / 1440 + 1) : (int64_t)0;
         out.push_back(d);
     }
     return out;

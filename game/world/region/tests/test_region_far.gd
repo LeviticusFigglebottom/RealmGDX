@@ -447,6 +447,20 @@ func _run() -> void:
 		t_native += (Time.get_ticks_usec() - t) / 1000.0
 		same = same and _sha(arrays[p]) == _sha(RegionPager.far_ground_arrays(design, p, rg._ring_cols))
 	_ok(same, "a page's far ground is the same made twice (%d pages, %.0f ms each)" % [pages.size(), t_native / float(pages.size())])
+	# Belorgard's own, told to the ground shader as the pages' is: its river lies where the field has it.
+	if rg.look != null and rg.home_far != null:
+		var ha: Array = (rg.home_far.mesh as ArrayMesh).surface_get_arrays(0)
+		var hv: PackedVector3Array = ha[Mesh.ARRAY_VERTEX]
+		var hu: PackedVector2Array = ha[Mesh.ARRAY_TEX_UV]
+		var hw: PackedVector2Array = ha[Mesh.ARRAY_TEX_UV2] if ha[Mesh.ARRAY_TEX_UV2] != null else PackedVector2Array()
+		var wet := 0
+		var astray := 0
+		for q0 in hw.size():
+			if hw[q0].x > 0.0:
+				wet += 1
+				astray += 0 if rg.bel.voxel_field.river_edge_at(hv[q0].x, hv[q0].z) < 0.01 else 1
+			astray += 0 if hu[q0].y > 19.5 else 1
+		_ok(hw.size() == hv.size() and wet > 100 and astray == 0, "Belorgard's far ground is laid by the ground shader: %d of its %d corners stand in the river, %d astray" % [wet, hv.size(), astray])
 	if design.native != null:
 		var keep := design.native
 		design.native = null

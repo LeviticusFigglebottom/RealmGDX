@@ -59,6 +59,7 @@ func _run() -> void:
 	var vias := {}
 	var n_pz := 0
 	var n_plans := 0
+	var ms_plans := 0
 	var n_main := 0
 	var bad: Array[String] = []
 	var nondet := ""
@@ -75,7 +76,9 @@ func _run() -> void:
 		for tier in range(1, 7):
 			for s in SEEDS:
 				var seed := 5000 + s * 7919 + tier * 131
+				var t_plan := Time.get_ticks_msec()
 				var p := SiteDungeonPlanner.plan(_rec(kind, seed, tier), knobs, RU, TH)
+				ms_plans += Time.get_ticks_msec() - t_plan
 				if s % 2 == 0:                 # half as a plan of today (its mark, SitePuzzles.REV), half as one of before
 					p["rev"] = SitePuzzles.REV
 					p.digest = SiteDungeonPlanner.digest(p)
@@ -228,9 +231,39 @@ func _run() -> void:
 	var c4 := SitePuzzleSolver.check(P, {puzzles = [f4]})
 	_ok("F4", _has(c4.violations, "NO_SKIP:"), "planted: a puzzle whose only skips need an item is rejected", str(c4.violations))
 
+	var ms_total := Time.get_ticks_msec() - t0 - ms_plans            # (T1: the riddles alone; neither the plans nor the 3320 throws below are in it)
+	# S12: whatever a model's dice throw, its start has a way by thought. One spire in seeds 1 to 12 had dials no turning could
+	# bring home: the throw had come out solved, and one ring was then moved without the ring it is linked to.
+	var no_way: Array = []
+	var throws := 0
+	var tight := 0
+	for mo: String in ["rings", "flip_ring", "balance", "beam", "tones", "lineage", "seal", "plates", "levers", "pipes", "push", "pools"]:
+		for c5 in range(1, 6):
+			for t5 in (400 if mo == "rings" else 24):
+				var g5 := SitePuzzles._gen(mo, P, c5, SiteRng.new(9100 + t5, c5), PT)
+				throws += 1
+				var one := {model = mo, params = g5.params, state = {v = g5.v}}
+				if mo == "rings" and (g5.v as Array).count(1) > 0:
+					var alone: Array = (g5.v as Array).map(func(_x: Variant) -> int: return 0)
+					alone[0] = 1
+					tight += int(not bool(SitePuzzleSolver.solve({model = mo, params = g5.params, state = {v = alone}}).ok))
+				if not bool(SitePuzzleSolver.solve(one).ok) or SitePuzzleModels.goal(mo, g5.params, g5.v):
+					no_way.append("%s c%d t%d" % [mo, c5, t5])
+	_ok("S12", no_way.is_empty(), "%d throws of 12 models: each starts unsolved and has a way" % throws, str(no_way.slice(0, 8)))
+	var f12 := SitePuzzles.build(SP, f2room, "star_dials", "t_dials", R.fork(5), PR, PT)
+	var c12ok := SitePuzzleSolver.check(SP, {puzzles = [f12]})
+	f12.params = {positions = 4, links = [1, 0]}
+	f12.state.v = [1, 0]
+	f12.start = [1, 0]
+	f12.solutions = (f12.solutions as Array).filter(func(x: Dictionary) -> bool: return String(x.via) != "logic")
+	var c12 := SitePuzzleSolver.check(SP, {puzzles = [f12]})
+	_ok("F12", bool(c12ok.ok) and _has(c12.violations, "NO_LOGIC_WAY:") and tight > 0,
+		"planted: two linked rings, one of them moved alone, are rejected (%d of the throws would be so)" % tight, str(c12.violations))
+
 	print("  sample: %s" % _sample(P))
-	var ms_total := Time.get_ticks_msec() - t0
-	_ok("T1", ms_total < 90000, "runtime under 90 s", "%d ms" % ms_total)
+	# The riddles' own time. The plans they are dealt into are another suite's (test_site_dungeon_plan): since the floor of
+	# content (23 December) a site is drawn up to 36 times over, and that was two thirds of what this row then counted.
+	_ok("T1", ms_total < 90000, "the riddles' own runtime under 90 s", "%d ms, beside %d ms for the plans" % [ms_total, ms_plans])
 	print("=== %d passed, %d failed ===" % [_pass, _fail])
 	quit(0 if _fail == 0 else 1)
 
