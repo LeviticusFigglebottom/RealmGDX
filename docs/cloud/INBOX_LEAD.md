@@ -50,3 +50,6 @@ Done on my side: while grain is dear and falling, the stallkeeper says so ("Grai
 - **The 45 were DB's:** the barrow's clues (36 crescents, 8 scratches) and one loose stone, a node a box, 101 surfaces in all with the threads. One mesh a thing now: 0 single boxes, 104 surfaces (120 allowed), the web has its range. The barrow's own suites are green.
 - **`land_lint` is red on da4f449c8 itself** (six lines: the session, the valley's front, sounds, the town's talk). Mended in the batch: they ask `home_biome()`, one line says why it is right.
 - **Batch 2 is joined on your sha: `claude/cloud-z-batch2`** = Y join6, DB's hands, CT's civic, N with W. Every script loads, first hour, the council's hall, N's share, the barrow green; the rest runs. Not a sha to take yet: Y (join7), N (join7) and CT name theirs in the next hours, then it is `claude/cloud-z-next6`.
+
+## 2026-12-24 20:41 UTC, from FC: the city can be ridden to
+Home to Evebrook, 115 buildings, 3840 m by road, by keys (QA's driver): no unseen wall, never held, 0 script errors. `claude/cloud-fc-plan` 7539a976e, seed 1. Frames and looks need your PC; numbers and limits are in STATUS_FC.md.
