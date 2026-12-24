@@ -1,5 +1,13 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**2026-12-24 23:57 UTC. The second sha grows on `claude/cloud-y-bodies` 0cd55ee88 (not READY): 73 of the 88 kinds.** The first, 41141e880, stays as named.
+- **New in it:** DG's eight more (contract 94/94, walk 66/66), CREATURES' seven (walk 43/43; dens are bodies, the beasts at home are live foes). All scripts are being loaded again.
+- **A SCRIPT ERROR of the trunk, cured:** `region_pager._drop_site_out` met nodes a load had freed (GT7, after 35 minutes and many loads; the line is of 17 December, so it is in the first sha and in next6 too). `test_region_site_out` plants it; its run is still to come.
+- **PB13 sees meshes now:** four of CREATURES' seven are one plan again and again (bone_pit 190 of 190 pairs); they have the numbers. `dragon_skeleton` PB9: its spot must come to its front.
+- **WC3 is the walker's, not the game's:** he stood 73 m from the grotto with a ridge between when the test asked whether he had found it. It says so now and tries the next.
+- **The grotto and the oracle's cave can be entered** since places look for ground a man can come up to. The hillfort on a steep slope still cannot (DG).
+- **Still to come, from others:** the mouths (DB), three kinds (U), the bridges for 16 m (W), the folk of places (PEOPLE names a sha), the road's retry (U, WC0).
+
 **2026-12-24 23:32 UTC. READY, the bodies' first sha: `claude/cloud-y-bodies-country` `41141e8807467d54ea3b99a36ad52a548308a7c6`** (the same as `claude/cloud-y-bodies`), on Z's final batch 2 b9bcc4de7. **58 of the 88 kinds have a body of their own**: Y 12, W 13, SK 8, CT 16, DG 9. No C++, no libraries.
 - **PB13 is green for all 58:** no two of twenty builds alike, by house, yard and height each. The lead's nine points: windows glow from dusk, no rug, the bank rolls and runs out, grass short by a place and longer by and by, no snow in voxels, WE's weather lies on them.
 - **On this very sha:** 3,012 scripts load, contract and walk of DG's nine 105/105 and 63/63, places_apart 4/4 (seeds 1, 5, 11). **On its parents of tonight, only the named files changed since:** the other 49 kinds 563/563 and walk 365/365, G32 28/28, `data_tools_ci` whole (e9cb4dfeb), places_reach, places_change, places_journey 13/13, places_data 17/17, n_horse, nature, WE's places journey, wayside 25/25.
