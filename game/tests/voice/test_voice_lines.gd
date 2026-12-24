@@ -70,7 +70,6 @@ static func thin_pools(ambient: Dictionary, comp: Dictionary, grammar: Dictionar
 		var talk := k.begins_with("town.") and not k.begins_with("town.notice") and not k.begins_with("town.bark.")
 		if not (spoken or talk):
 			continue
-		var n := 0
 		var dispatch := true                 # a pool of "#sub.symbol#" by role or quirk: its variety lives below
 		for f: Variant in grammar[k]:
 			var ft := String(f) if f is String else String((f as Dictionary).get("t", ""))
@@ -78,9 +77,13 @@ static func thin_pools(ambient: Dictionary, comp: Dictionary, grammar: Dictionar
 				dispatch = false
 		if dispatch:
 			continue
-		for f: Variant in grammar[k]:
-			if f is String or ((f as Dictionary).get("when", []) as Array).is_empty() or k == "bark.quirk":
-				n += 1
+		var n := 1 << 20                     # the fewest in any kind of world: a line for hungry nights only is none elsewhere
+		for kind: String in ["world.hungry", "!world.hungry"]:
+			var here := 0
+			for f: Variant in grammar[k]:
+				if f is String or ((f as Dictionary).get("when", []) as Array).all(func(w: Variant) -> bool: return String(w) == kind) or k == "bark.quirk":
+					here += 1
+			n = mini(n, here)
 		if n < 4:
 			thin["grammar." + k] = n
 	return thin
