@@ -914,6 +914,8 @@ $godotSuites = @(
     @{ Name = "test_w_mend_live"; Script = "res://tests/w_travel/test_w_mend_live.gd" },
     @{ Name = "test_w_ledger_goods"; Script = "res://tests/w_ledger/test_w_ledger_goods.gd" },
     @{ Name = "test_w_item_caps"; Script = "res://tests/w_ledger/test_w_item_caps.gd" },
+    @{ Name = "test_w_place_trade"; Script = "res://tests/w_travel/test_w_place_trade.gd" },
+    @{ Name = "test_w_place_trade_live"; Script = "res://tests/w_travel/test_w_place_trade_live.gd" },
     # Audit 1 round 2 (cloud W): the forge's honest worth, its hours and its day bound, played from New Journey.
     @{ Name = "test_w_fix_forge_live"; Script = "res://tests/w_travel/test_w_fix_forge_live.gd" },
     # Cloud W ledger: the craft lane's gathered herbs and mushrooms are ItemLedger goods (glade + forage -> ledger, bench takes them, F5/F9, old-save migration).

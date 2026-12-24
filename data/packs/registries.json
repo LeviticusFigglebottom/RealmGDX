@@ -3692,6 +3692,11 @@
    "collections": []
   },
   {
+   "id": "surfacing.place_trade",
+   "match": "surfacing/place_trade.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.wild_places",
    "match": "surfacing/wild_places.json",
    "collections": []
