@@ -297,6 +297,8 @@ func _run() -> void:
 	# ---- and home
 	m = ValleyMounts.of(v)
 	why = await _mount(m)
+	LJ.stand(v, Vector3(spot.x, 0, spot.y), Vector3(way_in[-3].x, 0, way_in[-3].y))      # on the way he came by: the horse is brought beside a market stall
+	await _frames(40)
 	var back := way_in.duplicate()
 	back.reverse()
 	var out3 := await _by_keys(back)

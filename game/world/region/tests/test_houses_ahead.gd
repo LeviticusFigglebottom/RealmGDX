@@ -5,8 +5,8 @@ extends SceneTree
 ##   HA3  planted: with `ahead` off, nothing of it has grown after as long
 ## godot --headless --path game --script res://world/region/tests/test_houses_ahead.gd [-- seed=1]
 
-const AT_M := 900.0                    # from the nearest of its sites: beyond the hold (566 m), within AHEAD_M of it
-const MOST_MS := 600000
+const AT_M := 800.0                    # from the nearest of its sites: beyond the hold (566 m), and all of the city within AHEAD_M of that
+const MOST_MS := 240000
 
 var fails := 0
 
@@ -62,11 +62,12 @@ func _run() -> void:
 		await process_frame
 	var near_ms := Time.get_ticks_msec() - t0
 	var had: int = grown.call()
+	print("  what is nearer: %d kinds, %.1f s, all there: %s" % [near.size(), near_ms / 1000.0, rg.site_prefabs_ready()])
 	t0 = Time.get_ticks_msec()
 	while int(grown.call()) < own.size() and Time.get_ticks_msec() - t0 < MOST_MS:
 		await process_frame
 	var ms := Time.get_ticks_msec() - t0
-	_ok(own.size() > 40 and grown.call() == own.size(), "HA1 the city's houses grow while he is still %d m off" % int(_off(its, p)), "%d kinds in %.1f s, %d ms a kind; what is nearer took %.1f s" % [grown.call(), ms / 1000.0, ms / maxi(own.size() - had, 1), near_ms / 1000.0])
+	_ok(own.size() > 40 and grown.call() == own.size(), "HA1 the city's houses grow while he is still %d m off" % int(_off(its, p)), "%d of %d kinds in %.1f s, %d ms a kind; what is nearer took %.1f s" % [grown.call(), own.size(), ms / 1000.0, ms / maxi(own.size() - had, 1), near_ms / 1000.0])
 	var last_near := 0
 	var first_own := 1 << 60
 	for k3: String in rg._key_t0:
