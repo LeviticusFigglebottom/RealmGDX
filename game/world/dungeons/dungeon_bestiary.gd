@@ -3310,7 +3310,7 @@ func _sync_crowds(dt: float) -> void:
 			phase = clampf((float(rec.rouse_t) - ROUSE_TURN_S) / (ROUSE_S - ROUSE_TURN_S), 0.0, 1.0)
 		elif metres > 0.0015:
 			clip = "run" if kit and float(rec.gait_mps) > RUN_MPS and crowd.has_clip("run") else "walk"
-		elif kit and not bool(rec.awake) and float(rec.get("rouse_t", -1.0)) < ROUSE_TURN_S:
+		elif (kit or bool(rec.get("own_day", false))) and not bool(rec.awake) and float(rec.get("rouse_t", -1.0)) < ROUSE_TURN_S:
 			clip = String(rec.get("doing", "rest" if posmod(int(rec.uid), 3) != 1 else "feed"))
 		# A blow from a side (OccupantBody.side_of): wound up with the body turned and tipped to that side, square to him as it
 		# lands, and carried on past him.

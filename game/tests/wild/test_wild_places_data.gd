@@ -177,6 +177,34 @@ func _run() -> void:
 	var t1 := ValleyPlaces.told("SITUATION threat opens in Pellaemund")
 	var t2 := ValleyPlaces.told("ARMY      the Empire of Caeliabrook raises a host of 174 at Pellaemund")
 	_gate("WD13", t1 == "A threat troubles Pellaemund." and t2 == "The Empire of Caeliabrook raises a host of 174 at Pellaemund.", "a Chronicle line is told as a sentence", "%s | %s" % [t1, t2])
+	# WD16: news is told once: six places in a week tell six things or say that the roads are quiet; planted: with nothing remembered all tell one.
+	var evs: Array = []
+	for i in 5:
+		evs.append({"text": "Host %d is raised at Pellaemund" % i})
+	var used := {"wayshrine|offer": 3}
+	var heard := {}
+	var none := {}
+	for i in 6:
+		var line := ValleyPlaces.fresh_news(evs, used, 10)
+		heard[line] = true
+		none[ValleyPlaces.fresh_news(evs, {}, 10)] = true
+		if line != "":
+			ValleyPlaces.hear(used, line, 10)
+	var later := ValleyPlaces.fresh_news(evs, used, 10 + ValleyPlaces.NEWS_DAYS)
+	_gate("WD16", heard.size() == 6 and heard.has("") and none.size() == 1 and later != "" and used.has("wayshrine|offer"), "nobody tells him the same news twice in a week", str(heard.keys()))
+	# WD17: a blessing does one of the things it can do, and no one thing is most of them
+	var kinds := {}
+	for bn: String in wp.data["boons"]:
+		var does := String((wp.data["boons"][bn] as Dictionary)["does"])
+		kinds[does] = int(kinds.get(does, 0)) + 1
+	_gate("WD17", kinds.size() == 7 and kinds.values().max() * 3 <= (wp.data["boons"] as Dictionary).size() and kinds.keys().all(func(k: String) -> bool: return String((wp.data["words"]["does"] as Dictionary).get(k, "")) != ""),
+		"seven things a blessing can do, each said in words, none more than a third of them", str(kinds))
+	# WD15: what an act brings is told in the place's own words, never another's (QA audit 8: rope in the manor, sand on the moor).
+	var shared := _shared_words(wp)
+	var plant := WildPlaces.new(wp.data.duplicate(true))
+	(plant.places["haunted_manor"] as Dictionary).erase("says")
+	var shared2 := _shared_words(plant)
+	_gate("WD15", shared.is_empty() and not shared2.is_empty(), "ruins, graves, haunts and working places answer an act in words of their own; planted: a manor without them is told", "%s / %s" % [str(shared.slice(0, 4)), str(shared2.slice(0, 2))])
 
 
 ## Every act's result text of every place that reads "the a ..." or keeps a brace: ["poi/choice: text"].
@@ -203,3 +231,25 @@ func _spacing_ok(wp: WildPlaces, ps: Array) -> bool:
 			if Vector2((a.pos as Vector3).x, (a.pos as Vector3).z).distance_to(Vector2((b.pos as Vector3).x, (b.pos as Vector3).z)) < need:
 				return false
 	return true
+
+
+## Acts whose words two places share, or that speak their template's.
+static func _shared_words(w: WildPlaces) -> Array[String]:
+	var out: Array[String] = []
+	var seen := {}
+	for poi: String in w.places:
+		var tpl := String((w.places[poi] as Dictionary).get("template", ""))
+		if poi.contains(":") or not {"ruin": 1, "grave": 1, "haunt": 1, "work": 1}.has(tpl):
+			continue
+		for c: Dictionary in w.choices_of(poi, ["night"] as Array[String]):
+			var id := String(c["id"])
+			if id not in ["search", "rob", "respects", "take", "lay", "listen", "help"]:
+				continue
+			var line := String(c.get("refused_hours" if id == "listen" else "result", ""))
+			if line == "" or seen.has(id + line):
+				out.append("%s and %s: %s" % [poi, seen.get(id + line, "nobody"), id])
+			seen[id + line] = poi
+			for t: Dictionary in (w.templates[tpl] as Dictionary)["choices"]:
+				if String(t["id"]) == id and String(t.get("refused_hours" if id == "listen" else "result", "")) == line:
+					out.append("%s speaks its template's %s" % [poi, id])
+	return out

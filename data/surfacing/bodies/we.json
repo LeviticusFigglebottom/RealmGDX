@@ -1,0 +1,10 @@
+{
+ "format": "realm-place-bodies/1",
+ "doc": "Cloud WE: what a camp that moves with the season leaves behind (CampRounds). No kind of the 88.",
+ "kinds": {
+  "site:camp_ground": {
+   "script": "res://world/pois/bodies/we/camp_ground.gd", "half": [14.5, 13.5], "height": 1.5, "lay": "open", "ground": "level",
+   "spot": [0, 9], "seen": 160.0, "found": 40.0, "by_card": []
+  }
+ }
+}
