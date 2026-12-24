@@ -9,7 +9,7 @@ extends "res://tests/roadlife/test_region_ride.gd"
 ## Run: godot --headless --path game --script res://tests/war/test_country_war.gd
 
 const WW := preload("res://tests/war/war_worlds.gd")
-const MEN := 4000
+const MEN := 1500
 const PRESET := "shattered_provinces"
 
 var pl: ValleyPlaces = null
@@ -47,7 +47,7 @@ func _run() -> void:
 		if days >= 0:
 			break
 	v.session.sync_all()
-	await _day()
+	await _anew()
 	var lines := _of("siege_lines")
 	_gate("CW1", days >= 0 and before == 0 and lines.size() >= 1, "SETUP: a town of the country is besieged, and the lines lie before it", "%s after %d days: %s" % [v.session.settlement_name(town), days, str(lines)])
 	if lines.is_empty():
@@ -118,6 +118,16 @@ func _war_rows() -> Array:
 
 func _of(poi: String) -> Array:
 	return _war_rows().filter(func(r: Dictionary) -> bool: return r["poi"] == poi)
+
+
+## The day's plan made again now (it is made once a day; the siege was laid by hand within one).
+func _anew() -> void:
+	ValleyOrientation.pass_minutes(v, 5)
+	pl._plan_key = ""
+	rl._facts_t = -INF
+	for _i in 4:
+		await physics_frame
+	pl.ensure_plan(v)
 
 
 func _day() -> void:

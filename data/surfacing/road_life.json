@@ -862,7 +862,7 @@
       "\"Good to hear a friendly word. It is a long road from {from}.\"",
       "\"To {to}, and glad of anybody who only wants to talk.\""
     ],
-    "reply_way": "\"This is {road}. Back that way lies {from}; on ahead, {to}, some {dist} on.\"",
+    "reply_way": "\"This is {road}. Back that way lies {from}; on ahead, {to}, {dist} on.\"",
     "reply_news_none": "\"Nothing worth the telling. The road's been quiet.\"",
     "news_war": "\"There's fighting: {realm} against {enemy}. The roads empty when the levy's called.\"",
     "news_famine": "\"They're hungry in {place}. Families on the road with all they own.\"",
@@ -888,7 +888,7 @@
     },
     "distance_words": {
       "near": "a short walk",
-      "far": "{km} km"
+      "far": "some {km} km"
     },
     "count_one": "one"
   },

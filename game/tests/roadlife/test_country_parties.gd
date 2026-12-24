@@ -141,7 +141,7 @@ func _before_crossing(recs: Array) -> Dictionary:
 	for i in recs.size() - 1:
 		var r: Dictionary = recs[i]
 		var L := float((rl.roads(v)[r.road] as Dictionary)["len"])
-		var s := float(r.s_at)
+		var s := float(r.s_at) + float(r.heading) * RoadLifeMix.m_per_game_min(float(r.speed_mps)) * RoadParties.moving_min(RoadLifeMix.doc(), float(r.t_at), rl.now_min(v), true, false, [], 0.0)
 		if s < 0.0 or s > L:
 			continue
 		var left := L - s if float(r.heading) > 0.0 else s
@@ -153,7 +153,9 @@ func _before_crossing(recs: Array) -> Dictionary:
 func _meet(cid: int) -> void:
 	var recs: Array = rl.under_way()[cid]
 	var r: Dictionary = recs[int(_before_crossing(recs).i)]
-	var at: Vector2 = rl.road_point(rl.roads(v)[r.road], float(r.s_at)).p
+	var here := _before_crossing(recs)
+	var L := float((rl.roads(v)[r.road] as Dictionary)["len"])
+	var at: Vector2 = rl.road_point(rl.roads(v)[r.road], L - float(here.left) if float(r.heading) > 0.0 else float(here.left)).p
 	await _stand(at + Vector2(12.0, 0.0), at)
 	rl._t_acc = 1.0
 	for _i in 6:
