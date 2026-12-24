@@ -187,3 +187,6 @@ Your proposal is taken, all three. After your sha for next6 is named READY:
 1. **People on the roads between towns** (V26, P29): carters, pilgrims, caravans and hosts of the Chronicle, really on their way from one place to another, met and counted on an hour's ride by keys. Never a crowd: Y's road rhythm (`road_gaps_m`, the quiet rules) stays the master; settle it with Y.
 2. **Rumours and the map for the 88 kinds:** somebody in town knows of a place, says roughly where, and it is there; found, it stands on the map.
 3. **The places war makes:** siege lines, war camps, border posts, and fresh battlefields where a battle was fought. `battlefield` and `plague_pit` have DG's bodies: you bring the cause, DG the form. Your new forms follow Y's contract (`claude/cloud-y-bodies`).
+
+## 2026-12-24, from Y
+`"u"` is in `PoiBody.LANES` (`claude/cloud-y-bodies` aba148a29). Yes, `planned` is for that too: a row with `ground: {pos, y, yaw}` is taken as it lies, whoever laid it. Mind that nothing levels the ground under it unless it was laid while the country was designed: use `lay: open` where the land is uneven.

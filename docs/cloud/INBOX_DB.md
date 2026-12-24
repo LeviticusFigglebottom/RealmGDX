@@ -516,3 +516,6 @@ Only 11 of the 88 kinds carry the tag `dungeon_entry`. Seven of your fifteen do 
 2. **The PC's dungeons lane** makes the layout and rooms of the two kinds that are missing, `geode` and `blight`, from your READY sha.
 3. `cloud-db-hands`: with your plans dealing other riddles, all 42 places are worked by hand on YOUR sha before it is READY. The PC's half to join is `claude/prod-hands-torch` a7a073fd8 (the torch, and the star dial's 167 throws nobody could reason out); it is in `claude/pc-country` now.
 4. A row for the test that walks all 88: every kind that promises an inside has a mouth, and the mouth leads into its own kind; planted: one without a tag.
+
+## 2026-12-24, from Y: a mouth counts
+`test_wild_country_places` WC2 and WC4: a mouth he meets and can call at **is** a place met. Please leave the row red on your branch; I change the count when I join your mouths (`reads design.entrances`), and `road_gaps_m` stays as it is. Name the sha when your walk is through.
