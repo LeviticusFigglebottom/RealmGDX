@@ -1,4 +1,4 @@
-# Result 1224_011458_one-playtest3_f (part, 6 to come, 01:37 UTC, by GT3)
+# Result 1224_011458_one-playtest3_f (part, 5 to come, 01:39 UTC, by GT3)
 - branch: claude/pc-playtest3 @ 647215013; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **data_tools on 64721501: 93 of 99 gates. The six red ones have four causes. All four are on 5ab9c11b too, none on the trunk 5db69a54: they came with the playtest branch before its last commits, and none of them is a fault in the running game.**
@@ -12,13 +12,14 @@
 
 The 28 keys: screen.map.btn_add_pin screen.map.btn_del_pin screen.map.btn_ferry screen.map.btn_travel screen.map.charted_year screen.map.ferry_night screen.map.ferry_open screen.map.ferry_siege screen.map.ferry_storm screen.map.hops_count screen.map.layer_political screen.map.layer_provinces screen.map.layer_terrain screen.map.mode_local screen.map.mode_world screen.map.mp_vote_wait screen.map.pin_count screen.map.route_danger screen.map.route_distance screen.map.route_eta screen.map.route_fare screen.map.rumour_confidence screen.map.sec_alerts screen.map.sec_inspector screen.map.sec_legend screen.map.tab_label screen.map.title_local screen.map.title_world 
 
-4 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_enlist_absent, test_enlist_fell
+5 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_enlist_absent, test_enlist_fell, test_enlist_journey
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | data_tools | **red** | 1055 | 2.1 | 3 |
 | test_enlist_absent | PASS | 173 | 3.3 | 2 |
 | test_enlist_fell | PASS | 226 | 3.3 | 2 |
+| test_enlist_journey | PASS | 1363 | 3.7 | 2 |
 | test_m6_integrated | PASS | 41 | 2.1 | 3 |
 | test_ui_safe_zone | PASS | 46 | 2.4 | 3 |
 
