@@ -98,6 +98,8 @@ class Agent extends RefCounted:
 	var bark_t := 0.0
 	var draws := 0
 	var hidden_as_duelist := false
+	## Called away from their day (a court, the watch, an errand by night), held in external_hold: no plan, no passing word.
+	var summoned := false
 
 
 var clock: ValleyClock = null
@@ -315,6 +317,8 @@ func _goods_list() -> Array:
 func settle() -> void:
 	_slots.clear()
 	for a: Agent in agents:
+		if a.summoned:
+			continue
 		places.release_seat(a.key)
 		a.seat_id = ""
 		a.zone = ""
@@ -322,6 +326,8 @@ func settle() -> void:
 	var minute := clock.minute_of_day()
 	var market := clock.is_market_day()
 	for a: Agent in agents:
+		if a.summoned:
+			continue
 		var plan := table.at_person(a.person, minute, market)
 		_begin(a, plan, true)
 	_last_minute = minute
@@ -607,6 +613,8 @@ func tick(dt: float, players: Array = []) -> void:
 		var market := clock.is_market_day()
 		hurry = SIEGE_HURRY if "siege" in table.current_town_reasons() else (FOUL_HURRY if table.sky_hard() else 1.0)
 		for a: Agent in agents:
+			if a.summoned:
+				continue
 			var plan := table.at_person(a.person, minute, market)
 			if String(plan.get("zone", "")) != a.zone or String(plan.get("activity", "")) != a.activity:
 				_fs["begin"] = int(_fs.get("begin", 0)) + 1
@@ -715,7 +723,7 @@ static func pose_step(dist: float, walking: bool) -> float:
 ## The same for a figure that glides from pose to pose (VoxelRig.glide): drawn on its way in every frame, so it need not
 ## be posed in every one but where a hand's breadth is seen. A crowd's bodies are most of what a square costs.
 const GLIDE_FULL_M := 6.0
-const GLIDE_LEGS_S := 0.1            # gliding walkers this side of sixty metres have their feet set down in every frame
+const GLIDE_LEGS_S := 0.14           # gliding walkers have their feet set down in every frame, also past sixty metres (posed every 0.13 s)
 const OVERLOOKED_S := 0.4            # nobody sees them (CrowdRig): the walk's clock goes on, no more
 
 static func pose_step_gliding(dist: float, walking: bool) -> float:
@@ -1190,7 +1198,7 @@ func tick_barks(dt: float, listener_pos: Vector3, listener_forward: Vector3) -> 
 	var idle_r: Dictionary = rules.get("idle_role", {}) as Dictionary
 	var minute := clock.minute_of_day()
 	for a: Agent in agents:
-		if a.phase != PH_AT and a.phase != PH_WALK:
+		if a.summoned or a.phase != PH_AT and a.phase != PH_WALK:
 			a.near_last = false
 			continue
 		var d := Vector2(a.pos.x - listener_pos.x, a.pos.z - listener_pos.z).length()

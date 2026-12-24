@@ -1029,11 +1029,42 @@ func on_arrest(slot: int, r: Dictionary) -> Dictionary:
 			return {"ok": true, "fined": int(r.get("fine", 0))}
 		"jailed":
 			# Going quietly answers every charge the watch holds: each crime of the player Belorgard remembers is
-			# dealt with (no guard takes a warrant for it after) and every open bounty is lifted.
+			# dealt with (no guard takes a warrant for it after) and every open bounty is lifted. The bread a fire burnt is
+			# paid for behind bars as it is at the guard's hand.
+			var owed := mini(_fires_cp(open_charges(slot)), GRANARY_MAX_CP)
 			answer_all(slot)
+			hold_back_bread(slot, owed)
 			var hours := sentence_hours(slot, int(r.get("fine", 20)))
 			return start_sentence(slot, hours, "taken by %s of the watch" % String(g.get("guard_name", "the watch")), cause)
 	return {"ok": false}
+
+
+## Cloud X (G053's neighbour): the watch keeps back `owed` for the bread somebody burnt, out of the purse and, for what the
+## purse has not, out of the grain in the pack at what the town pays for it now. Going quietly into the cell used to leave
+## him all that the fire had earned (+203 against -97 for the fine, lane W). What he has not got is not asked twice.
+## Returns {paid, grain}: coin taken, measures taken.
+func hold_back_bread(slot: int, owed: int) -> Dictionary:
+	var paid := clampi(owed, 0, maxi(0, purse(slot)))
+	var left := maxi(0, owed) - paid
+	if paid > 0:
+		pay(slot, -paid)
+	var taken := 0
+	var surf: Variant = session.get(&"surfaces") if session != null else null
+	if left > 0 and surf is ValleySurfaces and (surf as ValleySurfaces).has_player(slot):
+		var have := (surf as ValleySurfaces).goods_of(slot, &"grain")
+		var worth := maxi(1, int(ValleyDeedConsequences.shortage(session, int(session.get(&"active_settlement_id"))).get("grain_cp", 1)))
+		taken = mini(have, ceili(float(left) / float(worth)))
+		if taken > 0:
+			(surf as ValleySurfaces).credit_goods(slot, &"grain", -taken)
+			reconcile(slot)
+	if paid > 0 or taken > 0:
+		var what: Array[String] = []
+		if paid > 0:
+			what.append(VoiceWords.money(paid))
+		if taken > 0:
+			what.append(VoiceWords.count(taken, "measure") + " of grain")
+		_journal(slot, "Bread for the town", "The watch keeps back %s for the bread that burnt." % " and ".join(what))
+	return {"paid": paid, "grain": taken}
 
 
 ## The lock-up's hours for going quietly on a fine of `fine` (fine / 2, bounded; cloud SK: x roguery.sentence_mult).
@@ -1691,11 +1722,8 @@ func stand_trial(slot: int, guilty: bool) -> Dictionary:
 		fine = cap
 	# Bread is owed in full whatever the plea earns: the stocks halve a fine for theft, not for a burnt granary. What
 	# the purse cannot pay is not asked twice.
-	if verdict in ["fined", "stocks_pillory"] and fine < fires:
-		var more := mini(fires - fine, maxi(0, purse(slot)))
-		if more > 0:
-			pay(slot, -more)
-			fine += more
+	if verdict in ["fined", "stocks_pillory", "gaol_sentence"]:
+		fine += int(hold_back_bread(slot, fires - fine).paid)
 	fine = maxi(0, fine)
 	# The court answered these crimes: the watch's warrants for them close (every guard counts them dealt with).
 	var s: Object = store()
@@ -1745,6 +1773,81 @@ static func verdict_words(v: String) -> String:
 		"exiled_outlaw":
 			return "outlawed, the bounty stands"
 	return v
+
+
+# ------------------------------------------------------------------ the town's people under a sentence (docs/cloud/x/night.md)
+
+## The one record of the law carries a townsman's sentence as it carries the player's: who, to what, from when until
+## when, who judged. ValleyCourt's bench and the watch write it here; the bench's `stocks` and `gaol` are read from it
+## (ValleyCourt.town), and so whatever keeps the body there and speaks at the empty post (the people lane's court day).
+## Shared by all players of the session (the town's), saved with the court (CRIM, valley_court "sentences").
+const HELD := "held"            # in the lock-up until the bench sits: no sentence yet
+const STOCKS := "stocks"
+const GAOL := "gaol"
+const KINDS := [HELD, STOCKS, GAOL]
+
+
+func _people() -> Array:
+	return ValleyCourt.state_of(session).get_or_add("sentences", []) as Array
+
+
+## Sentences the townsman `person` (an id of Belorgard's store) to `what` (HELD, STOCKS, GAOL) for `minutes` from now.
+## `opts`: judge (Person id, 0 none), judge_slot (the player slot that judged, -1 none), charge (words), from (tick).
+## A new sentence replaces one still running. Returns the record.
+func sentence_person(person: int, what: String, minutes: int, opts: Dictionary = {}) -> Dictionary:
+	var s: Object = store()
+	if s == null or not s.persons.has(person) or not (what in KINDS) or minutes <= 0:
+		return {}
+	var rows := _people()
+	for i in range(rows.size() - 1, -1, -1):
+		if int(rows[i].person) == person or int(rows[i].until) <= now_tick():      # (and whose time has run)
+			rows.remove_at(i)
+	var judge := int(opts.get("judge", 0))
+	var from := int(opts.get("from", now_tick()))
+	var rec := {"person": person, "key": String((s.extra.get(person, {}) as Dictionary).get("key", "")), "name": String(s.display_name(person)),
+		"what": what, "charge": String(opts.get("charge", "")), "from": from, "until": from + minutes, "judge": judge,
+		"judge_name": String(s.display_name(judge)) if judge != 0 and s.persons.has(judge) else "", "judge_slot": int(opts.get("judge_slot", -1)),
+		"sid": int(session.get(&"active_settlement_id"))}
+	rows.append(rec)
+	return rec.duplicate()
+
+
+## Everybody whose sentence runs now, the oldest first: [{person, key, name, what, charge, from, until (ticks), judge,
+## judge_name, judge_slot, sid}]. `sid` 0: every town.
+func sentenced(sid: int = 0) -> Array:
+	var now := now_tick()
+	var out: Array = []
+	for r: Dictionary in _people():
+		if int(r.until) > now and (sid == 0 or int(r.sid) == sid):
+			out.append(r.duplicate())
+	return out
+
+
+## The sentence of `person` that runs now, {} when they are free.
+func sentence_of(person: int) -> Dictionary:
+	for r: Dictionary in sentenced():
+		if int(r.person) == person:
+			return r
+	return {}
+
+
+## The same by a resident's key (ValleyResidents.Agent.key).
+func sentence_of_key(key: String) -> Dictionary:
+	for r: Dictionary in sentenced():
+		if key != "" and String(r.key) == key:
+			return r
+	return {}
+
+
+## Ends the sentence of `person` before its time (let out, pardoned). Returns the record, {} when there was none.
+func end_sentence_of(person: int) -> Dictionary:
+	var rows := _people()
+	for i in rows.size():
+		if int(rows[i].person) == person:
+			var r: Dictionary = rows[i]
+			rows.remove_at(i)
+			return r
+	return {}
 
 
 # ------------------------------------------------------------------ the loop back to the mean

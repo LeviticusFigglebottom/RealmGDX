@@ -110,7 +110,7 @@ func _use_points() -> Dictionary:
 	var w := v.world
 	var rest := FlagonDoor.of(v).rest_point(w.world_pos(Vector3(w.anchors.tavern_door)))
 	var forge: Vector3 = w.smithy_pos if w.smithy_pos != Vector3.ZERO else w.world_pos(Vector3(w.anchors.smithy_yard))
-	return {"rest": rest, "barrow": w.world_pos(Vector3(w.anchors.dungeon_portal)), "forge": forge}
+	return {"rest": rest, "barrow": w.world_pos(Vector3(w.anchors.barrow_mouth)), "forge": forge}
 
 
 ## Spots in `act`'s old silent band where nothing is picked, no words would show and no system reading the key

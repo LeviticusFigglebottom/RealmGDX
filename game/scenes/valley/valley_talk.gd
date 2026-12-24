@@ -3,7 +3,7 @@ extends ResidentTalk
 ## WS3: talk in the valley. The interact key in front of a Belorgard resident opens the S09 DialoguePanel on WS5's
 ## people (`session.deeds.dialogue`, a DialogueService on Belorgard's PersonStore), so what the town says carries the
 ## deeds (first- and second-hand lines with their source), rumours, prices and the watch's arrest flow:
-##   - WS2's OPENING tie first: every response goes through `ValleyOpening.enrich` (Marta's twelve crowns);
+##   - WS2's OPENING tie first: every response goes through `ValleyOpening.enrich` (Marta's hundred and twenty coppers);
 ##   - a quest giver (someone with a Situation of their own, or one of the people who post the town's work) adds a
 ##     request hook naming the work, and "I'll take it on" accepts it through
 ##     `session.quest_board.accept_from_hook(slot, giver, giver_name)`, into the journal;
@@ -109,12 +109,26 @@ func _candidates() -> Array:
 	for a: ValleyResidents.Agent in r.agents:
 		if a.phase != ValleyResidents.PH_AT and a.phase != ValleyResidents.PH_WALK:
 			continue
+		if a.summoned:
+			continue                   # led by the watch, or out on business nobody is to see: not now
 		# A keeper at their stall deals through the stall's card (WS5: buy, and the grain the granary needs).
 		if a.activity == "stall_front" and a.phase == ValleyResidents.PH_AT:
 			continue
-		out.append({"key": a.key, "name": a.speaker, "pos": a.pos, "role": String(a.person.get("role", "")),
+		out.append({"key": a.key, "name": a.speaker, "pos": _stands_at(a), "role": String(a.person.get("role", "")),
 			"age": a.age, "activity": a.activity})
 	return out
+
+
+## Where he is to be spoken to: where his body stands. Ser Aldric in the yard is the encounters' duelist, and a bout moves
+## him: measured to his post he could not be spoken to from beside him.
+func _stands_at(a: ValleyResidents.Agent) -> Vector3:
+	if a.phase == ValleyResidents.PH_AT and bool(a.act.get("duelist", false)):      # (with or without a screen)
+		var ce: Variant = host.get(&"combat_encounters") if host != null else null
+		if ce is ValleyCombatEncounters and is_instance_valid(ce):
+			var st := (ce as ValleyCombatEncounters).get_target_status("duelist_ser_aldric")
+			if bool(st.get("present", false)) and st.get("pos", null) is Vector3:
+				return st.pos
+	return a.pos
 
 
 func _person_for(cand: Dictionary) -> int:

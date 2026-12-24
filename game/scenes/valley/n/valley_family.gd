@@ -219,8 +219,6 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 	var a := _actor(_slot())
 	if a != null and not a.died.is_connected(_on_player_died):
 		a.died.connect(_on_player_died)
-	if a != null and not a.downed.is_connected(_on_player_downed):
-		a.downed.connect(_on_player_downed)
 
 
 static func _off(door: Vector3, out: Vector3, side: Vector3, o: Variant) -> Vector3:
@@ -321,7 +319,7 @@ func _physics_process(dt: float) -> void:
 		_death_pending += dt
 		if _death_pending >= 2.7:   # after LivingValley's own 2.5 s get-up, so the heir stands whole at home
 			_death_pending = -1.0
-			_succeed_on_death(slot)
+			succeed_on_death(slot)
 	_accum += dt
 	if _accum < TICK_S:
 		return
@@ -587,6 +585,19 @@ func _ensure_suitor(slot: int, npc: int) -> Dictionary:
 	return live.duplicate(true)
 
 
+## Tests only: "Court" stands in the first talk, as before (the family's own journeys, which are not about this).
+static var court_at_first_sight := false
+
+
+## QA audit 6: courting stood in every first talk. It is offered from another day on, or once it has begun.
+func acquainted(talk: ResidentTalk, npc: int) -> bool:
+	if court_at_first_sight or not _suitor(talk.player_slot, npc).is_empty():
+		return true
+	var d: Variant = talk.call(&"_service") if talk.has_method(&"_service") else null
+	var m: Object = (d as Object).call(&"memory", _player_person(talk.player_slot)) if d is Object else null
+	return m != null and bool(m.call(&"met_before", npc, int(m.get(&"last_talk").get(npc, 0))))
+
+
 ## ValleyTalk._decorate's hook: the "Court" row (or the spouse's "Our family"), and one remembrance line per resident
 ## after a succession. Returns `resp` changed in place.
 func decorate_talk(talk: ResidentTalk, resp: Dictionary, npc: int, opening: bool) -> Dictionary:
@@ -603,7 +614,7 @@ func decorate_talk(talk: ResidentTalk, resp: Dictionary, npc: int, opening: bool
 	var first := _first(npc)
 	if is_spouse(slot, npc):
 		row = {"id": "family:household", "label": word("household_row")}
-	elif not AwayTown.is_away(host) and court_status(slot, npc)["ok"]:   # cloud Y: he courts where he can wed
+	elif not AwayTown.is_away(host) and court_status(slot, npc)["ok"] and acquainted(talk, npc):   # cloud Y: he courts where he can wed
 		row = {"id": "family:court", "label": word("court_row") % first}
 	if row.is_empty():
 		return resp
@@ -924,19 +935,9 @@ func _on_player_died() -> void:
 		_death_pending = 0.0
 
 
-## combat.permadeath (an ironman journey): "death ends the character". The valley's hero is downed rather than killed
-## (RigActor reads the combat defaults), so under permadeath a fall with an heir to follow is that death; without an
-## heir, or without permadeath, the hero gets up as before.
-func _on_player_downed(_info: Variant = null) -> void:
-	var s := _session()
-	if s == null or s.game_session == null or not AutosaveManager.is_ironman_session(s.game_session):
-		return
-	if not (state(_slot()).get("children", []) as Array).is_empty():
-		_death_pending = 0.0
-
-
-## Death with an heir: the heir takes up the road at home (the Flagon's door), on their feet.
-func _succeed_on_death(slot: int) -> void:
+## Death with an heir: the heir takes up the road at home (the Flagon's door), on their feet. Under combat.permadeath every
+## fall comes here from the valley's one defeat path (ValleyJourneysEnd); without it the hero gets up as before.
+func succeed_on_death(slot: int) -> void:
 	var r := hand_on(slot, "permadeath")
 	if not bool(r.get("ok", false)):
 		return

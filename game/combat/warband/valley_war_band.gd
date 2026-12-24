@@ -1059,6 +1059,7 @@ func _member_fell(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, how: Str
 	if slot == local_slot():
 		_toast(WarBandData.caption("fallen") % String(m["name"]))
 	bd["corpse_t"] = CORPSE_S
+	var estate := Callable()
 	if String(m["source"]) == "companion":
 		# B2 companions: a companion who falls in the field is gone (CompanionParty's defeat: dead under the
 		# player.companion_death knob, else downed and recovering); the valley's companion life voices it.
@@ -1072,8 +1073,10 @@ func _member_fell(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, how: Str
 			if not bool(fell.get("ok", false)):
 				cpp.dismiss_companion(slot, String(m["companion_id"]), "fell_in_battle")
 			elif bool(fell.get("died", false)) and estate_fn.is_valid():
-				estate_fn.call(s, slot, String(m["companion_id"]), tk)      # cloud X: the house they leave behind
+				estate = estate_fn.bind(s, slot, String(m["companion_id"]), tk)      # cloud X: the house they leave behind
 	b.member_died(slot, mid)
+	if estate.is_valid():
+		estate.call()                     # after the death stands written, not before it
 
 
 ## The body goes on the next tick (dead ones after CORPSE_S). A departure the player did not order at the card is

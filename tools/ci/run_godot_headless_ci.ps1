@@ -74,6 +74,9 @@ $godotSuites = @(
     @{ Name = "test_we_sight"; Script = "res://scenes/valley/tests/test_we_sight.gd" },
     @{ Name = "test_foes_come"; Script = "res://scenes/valley/tests/test_foes_come.gd" },
     @{ Name = "test_bout_and_guard"; Script = "res://scenes/valley/tests/test_bout_and_guard.gd" },
+    @{ Name = "test_door_in_a_fight"; Script = "res://scenes/valley/tests/test_door_in_a_fight.gd" },
+    @{ Name = "test_aldric_sweep"; Script = "res://scenes/valley/tests/test_aldric_sweep.gd" },
+    @{ Name = "test_pressed_home"; Script = "res://combat/tests/test_pressed_home.gd" },
     @{ Name = "test_yard_lessons_near"; Script = "res://scenes/valley/tests/test_yard_lessons_near.gd" },
     @{ Name = "test_every_foe_hurts"; Script = "res://scenes/valley/tests/test_every_foe_hurts.gd" },
     @{ Name = "test_bare_foes_aim"; Script = "res://scenes/valley/tests/test_bare_foes_aim.gd" },
@@ -110,6 +113,9 @@ $godotSuites = @(
     # ci3: a building read back from the craft volume cache and the finished-prefab cache equals the one grown fresh
     # (per key: collision, metadata, merged surfaces), with planted faults (about 15 s).
     @{ Name = "test_craft_cache_roundtrip"; Script = "res://tests/world/test_craft_cache_roundtrip.gd" },
+    # The walked town's named houses, furnished for who lives there: people, pieces, a walk to each, the same outside (about 40 s); then the player's body through all four doors.
+    @{ Name = "test_homes_inside"; Script = "res://world/grammar/tests/test_homes_inside.gd" },
+    @{ Name = "test_homes_enter"; Script = "res://tests/townlife/test_homes_enter.gd" },
     @{ Name = "test_day_clock"; Script = "res://tests/world/test_day_clock.gd" },
     # World track round three: road grade, Belorgard density, falls, field determinism; the walkable Flagon and its door contract; dry landmarks.
     @{ Name = "test_valley_ground"; Script = "res://tests/world/test_valley_ground.gd" },
@@ -242,6 +248,7 @@ $godotSuites = @(
     @{ Name = "test_ai_round_three"; Script = "res://ai/tests/test_ai_round_three.gd" },
     # Rig, swing contact and the reference village (WS10): deterministic, about 2 min, 3 min and 1.5 min.
     @{ Name = "test_rig"; Script = "res://actors/player/tests/test_rig.gd" },
+    @{ Name = "test_guard_held"; Script = "res://combat/tests/test_guard_held.gd" },
     @{ Name = "test_swing_contact"; Script = "res://rig/tests/test_swing_contact.gd" },
     @{ Name = "test_village"; Script = "res://actors/player/tests/test_village.gd" },
     # Bow draw pose and NPC / inn-patron kits (WS10).
@@ -366,6 +373,8 @@ $godotSuites = @(
     @{ Name = "test_esc_takes_the_top"; Script = "res://tests/ui/test_esc_takes_the_top.gd" },
     # P1 perf: the Flagon's door parks the valley and keeps the inn warm (no rebuild either way), 0 orphans.
     @{ Name = "test_door_parking"; Script = "res://tests/prod_perf/test_door_parking.gd" },
+    @{ Name = "test_journey_card"; Script = "res://tests/prod_perf/test_journey_card.gd" },
+    @{ Name = "test_continue_there"; Script = "res://tests/prod_perf/test_continue_there.gd" },
     # P1 perf: the caches shipped in the package (manifest, hashes, export filter, lookups, a mod misses), and a
     # rebake in process that fails when any shipped byte is stale (about 50 s).
     @{ Name = "test_shipped_cache"; Script = "res://tests/prod_perf/test_shipped_cache.gd" },
@@ -386,6 +395,8 @@ $godotSuites = @(
     @{ Name = "test_voice_lines"; Script = "res://tests/voice/test_voice_lines.gd" },
     # B2 cloud X part 4 (property): buy a house in the walked town at its door, sleep, chest, furnish, lodger, upkeep.
     @{ Name = "test_life_property"; Script = "res://tests/life/test_life_property.gd" },
+    # Cloud X A39: the bought house is gone into; furniture placed, moved and put by; bed, chest, F5/F9 inside; the will at the hearth.
+    @{ Name = "test_life_house_inside"; Script = "res://tests/life/test_life_house_inside.gd" },
     # B2 cloud X (LIFE_GAPS plan 2): wed, the family lives in the house bought in town; repossession and return; page P's two buttons gone.
     @{ Name = "test_life_family_home"; Script = "res://tests/life/test_life_family_home.gd" },
     # Cloud X LIFE_GAPS plan 3: a loyal companion killed at the crag leaves you their house (will, tenth, bed, F5/F9, upkeep); at 25 it is sold; faults.
@@ -446,6 +457,10 @@ $godotSuites = @(
     @{ Name = "test_life_regard_station"; Script = "res://tests/life/test_life_regard_station.gd" },
     # B2 cloud X part 5 (docs/cloud/x/law.md): a theft, the watch, a cell and time served, the fence, a disguise, the assize.
     @{ Name = "test_life_law"; Script = "res://tests/life/test_life_law.gd" },
+    # Cloud X night (docs/cloud/x/night.md): a curfew that is kept (word, coin, heels), a thief met in the dark; F5/F9; planted faults (about 8 min).
+    @{ Name = "test_life_curfew"; Script = "res://tests/life/test_life_curfew.gd" },
+    # Cloud X night: a thief reported, held, judged by the reeve, in the stocks and away from the stall, back after; F5/F9; planted faults (about 6 min).
+    @{ Name = "test_life_sentence"; Script = "res://tests/life/test_life_sentence.gd" },
     # Cloud W ledger, law lane: stolen wares are ItemLedger goods with the stolen mark; stall refuses, fence buys, F5/F9 keep it.
     @{ Name = "test_w_ledger_law"; Script = "res://tests/w_ledger/test_w_ledger_law.gd" },
     # AUDIT_1 item 4 (cloud X fix-forge): five E presses at the forge, grooming twice at the stables, a night, the forge again.
@@ -458,6 +473,8 @@ $godotSuites = @(
     @{ Name = "test_fix_crime"; Script = "res://tests/life/test_fix_crime.gd" },
     # Cloud X: a crime is charged when it is seen, at what a hungry town asks; the watch catches a walking player (QA audit 2 #4).
     @{ Name = "test_crime_seen"; Script = "res://tests/life/test_crime_seen.gd" },
+    # Being wanted shuts doors: keepers refuse, sell dear or warn by nature; the smith has no work; planted fault (SP S26).
+    @{ Name = "test_life_wanted"; Script = "res://tests/life/test_life_wanted.gd" },
     # Six thefts and nobody saw (law.md): the notice die per deed, the sight line over a counter, planted faults. Seconds.
     # What a witness, a gossip and a keeper say, checked for slips of grammar and for lines no person would say (seconds).
     @{ Name = "test_grammar_fixes"; Script = "res://dialogue/tests/test_grammar_fixes.gd" },
@@ -475,8 +492,19 @@ $godotSuites = @(
     # Cloud X fix (QA audit 1 round 2 #2, #3, #10): downed at the bandits' camp, the wolf den and the barrow by keys:
     # one defeat, one consequence, woken clear of the foes; the Ironman hint says what the code does (about 8 min).
     @{ Name = "test_fix_defeat"; Script = "res://tests/life/test_fix_defeat.gd" },
+    # Cloud X V85: standing still in the barrow and the Sunken Vault: one defeat, one price, clear of the foes, F5/F9, planted faults (about 8 min).
+    @{ Name = "test_life_dungeon_defeat"; Script = "res://tests/life/test_life_dungeon_defeat.gd" },
+    # Cloud X G107: Ironman: a death ends the journey or hands it to the heir; no save brings the dead back (about 8 min).
+    @{ Name = "test_life_permadeath"; Script = "res://tests/life/test_life_permadeath.gd" },
+    # Cloud X G106: taken by the outlaws: held at their camp, every way out with its price, F5/F9, planted faults (about 4 min).
+    @{ Name = "test_life_captive"; Script = "res://tests/life/test_life_captive.gd" },
     # Cloud CT: beaten out in the country he wakes on the ground there, not under it (about 3 min).
     @{ Name = "test_region_defeat_wake"; Script = "res://tests/life/test_region_defeat_wake.gd" },
+    # Cloud CT, P50: the ordinary homes: who is in, the words (pure); knocked at, walked into and looked at from New Journey (about 4 min).
+    @{ Name = "test_town_home_visits"; Script = "res://world/townlife/tests/test_town_home_visits.gd" },
+    @{ Name = "test_town_home_journey"; Script = "res://tests/townlife/test_town_home_journey.gd" },
+    # Cloud CT, V45: the rooms behind the trade houses, the keeper at work, one job done in each (about 5 min).
+    @{ Name = "test_town_trade_rooms"; Script = "res://tests/townlife/test_town_trade_rooms.gd" },
     # Cloud X defeat frame: the lost hours behind the card: the same hash as in one call, no frame over 0.1 s, and a second
     # blow, a save, a load and leaving in the middle (about 2 min).
     @{ Name = "test_defeat_frame"; Script = "res://tests/life/test_defeat_frame.gd" },
@@ -710,6 +738,7 @@ $godotSuites = @(
     # Lane c-region (B1): the region plan for the 2 x 2 km valley: format, validator, the untouched basin, golden
     # digests (Linux-measured), every honoured knob, real Chronicle settlements (docs/slice/region/README.md).
     @{ Name = "test_region_plan"; Script = "res://world/region/tests/test_region_plan.gd" },
+    @{ Name = "test_hub_bridge_ridden"; Script = "res://world/region/tests/test_hub_bridge_ridden.gd" },
     # Chronicle read-only POI/dungeon site & positioned event views (RECORDS.md §4; unblocks Cloud K & L).
     @{ Name = "test_chronicle_sites_and_poi_events"; Script = "res://tests/world/test_chronicle_sites_and_poi_events.gd" },
     # Cloud M treasury/collectors, caravan road hazards & realm watch + Cloud D draw-call census.
@@ -760,6 +789,8 @@ $godotSuites = @(
     @{ Name = "test_db_bosses_unit"; Script = "res://world/dungeons/db/tests/test_db_bosses_unit.gd" },
     # Cloud DB play item 3: every boss beaten by a reader who parries, one who dodges and one who guards, and lost by a stranger who reads nothing (~6 min).
     @{ Name = "test_db_boss_duels"; Script = "res://world/dungeons/db/tests/test_db_boss_duels.gd" },
+    # Cloud DB: a low body (rat, leech, drake, crocodile) can be struck in third person by every weapon; planted: without the stoop none is.
+    @{ Name = "test_db_low_foes"; Script = "res://world/dungeons/db/tests/test_db_low_foes.gd" },
     @{ Name = "test_db_bosses_e2e"; Script = "res://scenes/valley/tests/test_db_bosses_e2e.gd" },
     # Cloud DB part 3, loot worth the trip (docs/cloud/db/LOOT.md): rules and planted faults, the bounded manifest and the
     # ledger grant, and the live reach (reward rooms by the interact key into ItemLedger and the purse, a keepsake home; ~3 min).
@@ -869,6 +900,7 @@ if ($Profile -eq "full") {
         # Cloud CT towns (INBOX 11:05 ET): from New Journey with the country on (the suite sets REALM_REGION=1 and two rules), two towns and a village of other cultures by player commands: own keepers, told apart, quiet arrival, sleep, next day, quick save/load (about 12 min).
         @{ Name = "test_town_towns_journey"; Script = "res://tests/townlife/test_town_towns_journey.gd" },
         # Cloud CT: three towns of three peoples, a day each: every house of a trade has its keeper, its words and one thing to do (long: --timeout 5400).
+        @{ Name = "test_town_home_country"; Script = "res://tests/townlife/test_town_home_country.gd" },
         @{ Name = "test_town_every_house"; Script = "res://tests/townlife/test_town_every_house.gd" },
         # Cloud CT days: a stranger lives three days in a country town by player commands; day 3 has what day 1 had not (about 15 to 25 minutes: run it with --timeout 2400).
         @{ Name = "test_town_three_days"; Script = "res://tests/townlife/test_town_three_days.gd" },

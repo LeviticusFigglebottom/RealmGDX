@@ -139,7 +139,11 @@ func _ensure_card() -> void:
 	add_child(_card)
 	_card.bind(_orchestrator(), player_slot)
 	_card.choice_selected.connect(_on_choice)
-	_card.dismissed.connect(func() -> void: _card_kind = "")
+	_card.dismissed.connect(func() -> void:
+		_card_kind = ""
+		var s := _session()
+		if s != null and s.surfaces != null:
+			s.surfaces.risk_bp.erase(player_slot))
 
 
 func close_card() -> void:
@@ -323,6 +327,10 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 	# board (ValleyLand's glut, every good), so what a merchant sells moves the price the next buyer gets.
 	var line := stall_goods(keeper)
 	var sf: ValleySurfaces = s.surfaces
+	var manner := ValleyRegard.keeper_manner(s, player_slot, dl.store, keeper)      # a warrant shuts doors (SP S26)
+	sf.risk_bp.erase(player_slot)
+	if manner == "dear":
+		sf.risk_bp[player_slot] = int((ValleyRegard.data().get("keepers", {}) as Dictionary).get("dear_bp", 15000))
 	var choices: Array = [
 		{"id": "buy_grain", "text": ThemeData.word("stall.buy", "Buy a measure of grain"), "enabled": true, "hint": grain_offer()},
 	]
@@ -365,6 +373,8 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 		choices.append({"id": "offer_goods", "text": "Offer %s the goods in your pack" % dl.store.first_name(keeper), "enabled": true,
 			"hint": "An honest stall buys clean goods. Stolen wares are known by their marks."})
 	choices.append_array(ValleyRumours.stall_choices(valley))   # cloud U: the valley's map, as the innkeeper sells it
+	if manner == "refuse":      # nothing is sold or bought over this counter; a hand or a word may still cross it
+		choices = choices.filter(func(c: Dictionary) -> bool: return String(c["id"]) in ["steal", "word"])
 	var deals: Array = []
 	for g2: String in line:
 		deals.append(ValleySurfaces.display_name(StringName(g2)).to_lower())
@@ -376,7 +386,8 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 		{"k": SettlementServices.word("fact_stall_purse"), "v": SettlementServices.word("money") % int(sf.market.merchant_coin)}]
 	var spec := {"title": ThemeData.word("stall.title", "%s's Stall") % dl.store.first_name(keeper), "subtitle": ThemeData.word("stall.place", "The market square"),
 		"body": ThemeData.word("stall.body", "%s is busy with another customer. Coin and wares sit within easy reach.") % nm
-			+ "\n" + String(stall_cfg().get("deals_in", "Deals in %s.")) % ", ".join(deals) + dearth,
+			+ "\n" + String(stall_cfg().get("deals_in", "Deals in %s.")) % ", ".join(deals) + dearth
+			if manner == "" else ValleyRegard.keeper_line(manner, dl.store.first_name(keeper)) + ("" if manner == "refuse" else dearth),
 		"facts": facts, "choices": choices, "show_hints": true, "realm_material": "forge_iron"}
 	if not notice.is_empty():
 		spec["notice"] = notice

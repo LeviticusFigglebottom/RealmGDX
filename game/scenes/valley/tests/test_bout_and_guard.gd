@@ -79,6 +79,25 @@ func _bouts() -> void:
 	await _stand()
 	lv.action_context_interact()
 	_ok("BT1", bool(_aldric()["spar_active"]), "he asks for the bout with the interact key")
+	# ---- one rule for every fight: nothing is offered while it runs, everything again after it
+	var said := 0
+	var acted := false
+	for i in 90:
+		await physics_frame
+		await process_frame
+		if not bool(_aldric()["spar_active"]):
+			break
+		if i >= 6:            # the screen follows the fight by a frame or two
+			said += int(lv.interact_prompt() != "" or lv.hud.prompt_text() != "")
+	lv.action_context_interact()
+	acted = ValleyTalk.of(lv).is_open()
+	ValleyKeyGate.planted_fight_talks = true
+	await process_frame
+	var planted := lv.interact_prompt()
+	ValleyKeyGate.planted_fight_talks = false
+	await process_frame
+	_ok("BT4", said == 0 and not acted and ValleyKeyGate.fight_on(lv) == &"bout", "all through the bout no words for the key, and the key does nothing (%d frames with words)" % said)
+	_ok("BT4", planted != "" and lv.interact_prompt() == "", "planted, the old way: \"%s\" stands there" % planted)
 	var n := 0
 	while not a.is_down() and n < 60 * 90:
 		await physics_frame
@@ -87,7 +106,13 @@ func _bouts() -> void:
 	var gap := ce._flat_dist(_aldric()["pos"], a.global_position)
 	await _phys(20)                       # (the beat of the last blow holds both of them first)
 	_ok("BT1", not bool(_aldric()["spar_active"]) and String(_aldric()["state"]) == "parted", "the bout is over with him on the ground (Aldric: %s)" % _aldric()["state"])
-	_ok("BT1", lv.interact_prompt() != "" and lv.hud.prompt_text() == "", "no prompt on the screen while he lies there (standing it were: %s)" % lv.interact_prompt())
+	# (the last blow may throw him out of earshot: he is laid beside him, so that the prompt is wanting for the right reason)
+	print("     the last blow left them %.1f m apart" % ce._flat_dist(_aldric()["pos"], a.global_position))
+	var lay := a.global_position
+	lv.world.teleport_player(a, (_aldric()["pos"] as Vector3) + Vector3(0.0, 0.2, 1.7))
+	await _phys(5)
+	_ok("BT1", a.is_down() and lv.interact_prompt() != "" and lv.hud.prompt_text() == "", "no prompt on the screen while he lies there (standing it were: %s; %.1f m off)" % [lv.interact_prompt(), ce._flat_dist(_aldric()["pos"], a.global_position)])
+	lv.world.teleport_player(a, lay)
 	lv.action_context_interact()
 	ce.start_sparring_duel()
 	_ok("BT1", not bool(_aldric()["spar_active"]) and not (_aldric()["actor"] as RigActor).anim.ready, "no new bout can be asked for from the ground, and his blade hangs")
@@ -95,9 +120,58 @@ func _bouts() -> void:
 	var gap2 := ce._flat_dist(_aldric()["pos"], a.global_position)
 	_ok("BT1", gap2 > gap + 0.8, "Aldric steps back from him, %.1f m to %.1f" % [gap, gap2])
 	await _phys(90)
-	_ok("BT1", lv.hud.prompt_text() != "", "and up again he reads it (%s)" % lv.hud.prompt_text())
 	_ok("BT1", not a.is_down() and a.vitals.hp >= a.vitals.max_hp - 0.5, "he is up again, health %.0f" % a.vitals.hp)
 	lv.world.teleport_player(a, (_aldric()["pos"] as Vector3) + Vector3(0.0, 0.2, 1.7))
+	await _phys(30)
+	_ok("BT1", lv.hud.prompt_text() != "", "and up again beside him he reads it (%s)" % lv.hud.prompt_text())
+	# a foe of any other kind, by the row the lock and the lens know him by
+	var foe := {"id": "test_foe", "valid": true, "aggro": true, "hostile": true, "height": 1.7, "radius": 0.35}
+	var here := {"on": true}
+	lv.player_ctrl.lock.providers.append(func(_slot: int) -> Array: return [foe] if here.on else [])
+	var by := {}
+	for at: float in [3.0, 9.0]:
+		for boss: bool in [false, true]:
+			foe["boss"] = boss
+			foe["feet"] = a.global_position + Vector3(at, 0.0, 0.0)
+			foe["point"] = foe["feet"] + Vector3.UP
+			await process_frame
+			await process_frame
+			by["%s %d m" % ["boss" if boss else "foe", int(at)]] = [String(ValleyKeyGate.fight_on(lv)), lv.interact_prompt() == ""]
+	foe["boss"] = false
+	foe["feet"] = a.global_position + Vector3(3.0, 0.0, 0.0)
+	foe["point"] = (foe["feet"] as Vector3) + Vector3.UP
+	var wall := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	cs.shape = BoxShape3D.new()
+	(cs.shape as BoxShape3D).size = Vector3(0.2, 6.0, 8.0)
+	wall.add_child(cs)
+	lv.add_child(wall)
+	wall.global_position = a.global_position + Vector3(1.4, 0.0, 0.0)
+	await _phys(3)
+	await process_frame
+	_ok("BT4", ValleyKeyGate.fight_on(lv) == &"", "a foe awake behind a wall is no fight")
+	wall.queue_free()
+	await _phys(3)
+	# the Flagon's door, with the same foe two metres behind him
+	var stood := a.global_position
+	var fd := FlagonDoor.of(lv).entry()
+	a.global_position = fd["outside"]
+	foe["boss"] = false
+	foe["feet"] = a.global_position + (fd.get("out_dir", Vector3.FORWARD) as Vector3) * 2.0
+	foe["point"] = (foe["feet"] as Vector3) + Vector3.UP
+	await _phys(3)
+	await process_frame
+	var pick: Dictionary = lv.key_use().get("pick", {})
+	_ok("BT4", ValleyKeyGate.fight_on(lv) == &"foes" and String(pick.get("kind", "")) == "flagon_door" and lv.interact_prompt() != "", "with a foe two metres behind him the Flagon's door is no less a door (%s)" % lv.interact_prompt())
+	_ok("BT4", ValleyKeyGate.fight_keeps(lv, {"kind": "gear_heap"}) and not ValleyKeyGate.fight_keeps(lv, {"kind": "talk"}), "a weapon at his feet may be taken up, a neighbour is left alone")
+	a.global_position = stood
+	await _phys(3)
+	here.on = false
+	await process_frame
+	await process_frame
+	_ok("BT4", by == {"foe 3 m": ["foes", true], "boss 3 m": ["boss", true], "foe 9 m": ["", false], "boss 9 m": ["boss", true]} and lv.interact_prompt() != "",
+		"a foe at him and a boss across the hall silence the key, a foe far off does not, and gone it speaks again (%s)" % str(by))
+	_ok("BT4", ValleyKeyGate.fight_keeps(lv, {"kind": "talk"}) and not ValleyKeyGate.yields(lv, 0.0), "out of a fight the key is anybody's")
 	var least := a.vitals.hp
 	var swung := false
 	for i in 60 * 30:
@@ -197,7 +271,9 @@ func _guards() -> void:
 	var bare := _take("shd.heater", false)
 	_ok("GD2", float(bare.lost) > 200.0, "planted: no guard, %.1f" % bare.lost)
 	var tired := _take("shd.heater", true, 5.0)
-	_ok("GD3", int((tired.how as Dictionary).get(&"guard_break", 0)) == BLOWS, "without stamina the guard breaks: %s" % tired.how)
+	var home := floori(BLOWS / 3.0)       # each third in a row comes through (vitals.json guard.press_home)
+	_ok("GD3", int((tired.how as Dictionary).get(&"guard_break", 0)) == int(BLOWS) - home and int((tired.how as Dictionary).get(&"hit", 0)) == home,
+		"without stamina the guard breaks, and each third blow comes through: %s" % tired.how)
 	a.rig.hold(&"weapon_l", WeaponMeshFactory.build_shield_item("shd.heater", "heater_shield"))
 	var on_arm := a.arm_shield()
 	a.rig.sling(&"bow_draw")

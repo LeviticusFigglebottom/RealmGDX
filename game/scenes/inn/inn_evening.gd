@@ -1722,6 +1722,8 @@ func _blp_join_body() -> void:
 	var pv: Variant = kv.get(&"_parked_valley") if kv != null else null
 	if pv is LivingValley and is_instance_valid(pv):
 		ValleyRegard.mark((pv as LivingValley).session, local_slot, bubble.store, int(p.person))
+		if bubble.arrival_director != null and ValleyOpening.of(pv as LivingValley).partner_of(local_slot) != 0:
+			bubble.arrival_director.tie_is_elsewhere(local_slot)
 	var a: RigActor = p.actor
 	a.rotation.y = OLD_SPAWN_YAW if control_oldspawn else SPAWN_YAW
 	a.face_yaw = a.rotation.y

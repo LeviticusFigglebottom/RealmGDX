@@ -1,5 +1,5 @@
 {
- "id": "temple",
+ "id": "temple", "look_role": "priest",
  "doc": "The town's house of the gods: a village chapel or a city's great temple. Candles and blessings, the infirmarian's simples, the bread dole, a night vigil for those who cannot sleep. The priest buys grain for the dole and cloth for the poor.",
  "types": ["chapel", "temple", "cathedral", "monastery", "twin_temple", "grove_sanctuary", "ancestor_hall", "sky_altar", "stone_circle", "holy_well", "temple_citadel"],
  "frontage": true,
