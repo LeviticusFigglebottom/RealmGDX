@@ -321,6 +321,9 @@ func _place_level(lv: Node, pl: Object, p: Dictionary, e: Dictionary, topic: Str
 			return 2 if String(e.get("ritual", "")) != "" else 1
 		"work", "dweller":
 			return 2
+		"host":                                        # as many as really lie there
+			var men := int((p.get("site", {}) as Dictionary).get("men", 0))
+			return 3 if men >= 800 else (2 if men >= 200 else 1)
 	return 1
 
 
