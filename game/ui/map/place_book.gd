@@ -43,14 +43,14 @@ static func provider(lv: Node) -> ValleyPlaces:
 
 ## place id -> {poi, family, title, line, at} of every place, nest and hunting ground of this plan. Read once a plan.
 static func _all(pl: ValleyPlaces) -> Dictionary:
-	if not pl.has_meta(&"place_book") or int(pl.get_meta(&"place_book")[0]) != pl.plan_count:
+	if not pl.has_meta(&"places_told") or int(pl.get_meta(&"places_told")[0]) != pl.plan_count:
 		var all := {}
 		for p: Dictionary in pl.plan_list:
 			all[String(p["id"])] = _about(pl, p, {})
 		for n: Dictionary in pl.nest_list:
 			all[String(n["id"])] = _about(pl, {}, n)
-		pl.set_meta(&"place_book", [pl.plan_count, all])
-	return pl.get_meta(&"place_book")[1]
+		pl.set_meta(&"places_told", [pl.plan_count, all])
+	return pl.get_meta(&"places_told")[1]
 
 
 static func _about(pl: ValleyPlaces, p: Dictionary, n: Dictionary) -> Dictionary:
