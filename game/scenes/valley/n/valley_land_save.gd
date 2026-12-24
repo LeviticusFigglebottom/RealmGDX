@@ -186,6 +186,11 @@ static func validate_slot(d: Dictionary) -> String:
 			for v: Variant in (d[m] as Dictionary).values():
 				if not _whole(v):
 					return "%s holds a value that is not a whole number" % m
+	if not (d.get("stands", {}) is Dictionary):         # settlement id -> {place id: [x, z in mm]}: his strip and pen (not in older saves)
+		return "stands must be a Dictionary"
+	for town: Variant in (d.get("stands", {}) as Dictionary).values():
+		if not (town is Dictionary) or not (town as Dictionary).values().all(func(a: Variant) -> bool: return a is Array and (a as Array).size() == 2 and (a as Array).all(_whole)):
+			return "stands must name places of two whole numbers"
 	return ValleyOrders.validate(d)
 
 

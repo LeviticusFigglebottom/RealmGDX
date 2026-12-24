@@ -86,6 +86,8 @@ static func validate(d: Dictionary) -> String:
 		return "site must be a whole number 0..63"
 	if not _whole(d.get("settlement", 0)) or int(d.get("settlement", 0)) < 0:
 		return "settlement must be a whole number >= 0"
+	if d.has("at") and not ValleyMountSave.whole_place(d["at"]):       # where the plot lies (not in older saves)
+		return "at must be four whole numbers"
 	if not (d.get("plan", "") is String) or not (d.get("shop", "") is String):
 		return "plan and shop must be strings"
 	var pile: Variant = d.get("pile", {})
