@@ -573,3 +573,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 23:49 UTC: 1224_230216_creatures: superseded by 1224_234621 (50009aed), GT3 runs no more of it; 234621 is free. The switch: camp_mod_e2e's red is the tree's own (K4, red with REALM_REGION=0 too).
 - 2026-12-24 23:54 UTC: heartbeat (running: 1224_234417_worldgen_gt3 test_n_home_e2e, 1224_234836_worldgen_gt3 test_biome_flora, 1224_233500_switch-first-a_gt3 test_pad_first_hour; 6 waiting)
 - 2026-12-24 23:57 UTC: GT3 takes of 1224_235524_joinec5 (ec5216f1): data_tools test_card_keeps_keys test_owned_places test_journey_card. Results in RES_1224_235524_joinec5_gt3.md.
+- 2026-12-24 23:57 UTC: GT3 takes the last five of 1224_233500_switch-first-a too: we_horse_keys, save_memory, valley_save_behind_play, barrow_end, ws8b_valley_barrow. So first-a is named whole (GT3, GT7, T). Of 1224_235524_joinec5 GT3 has data_tools, card_keeps_keys, owned_places, journey_card.
