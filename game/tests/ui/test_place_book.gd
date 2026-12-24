@@ -8,6 +8,7 @@ extends SceneTree
 ##   PB5  the quick save and load, a defeat and the waking, and a journey by card keep all of it, and his pin and marks
 ##   PB6  a pin on a rumour stands in the round's middle, not on the place
 ##   PB7  the compass shows the few nearest he knows, none he has not heard of, none whose round he stands in, no two on one bearing
+##   PB9  a story's own mark is a place of note in the story's words, never a place he heard of
 ##   PB8  a fingerpost of the country says the way and the place of each arm in its own words, and lays its roads and what it names on his chart
 ##   godot --headless --path game --script res://tests/ui/test_place_book.gd   (exit = failures)
 
@@ -151,6 +152,11 @@ func _go() -> void:
 		u.check(near_it.size() >= 1 and not arms.is_empty() and arms.all(func(a: Dictionary) -> bool: return line_all.contains(String(a["text"]))), "PB8: read, it says what each arm says", [line_all, arms])
 		var rd := v.world.region.roadside.road_poly[String(arms[0]["road"])] as PackedVector2Array
 		u.check(mk.is_revealed(0, rd[rd.size() / 2].x, rd[rd.size() / 2].y), "PB8: and its road is on his chart")
+
+	# PB9
+	mk.mark(0, {"id": "story:test", "kind": "story", "pos": Vector3(40, 0, 40), "words": "Marta waits", "source": "stories", "state": "known", "tick": 3})
+	var calls := Book.calls(v, 0).filter(func(r: Dictionary) -> bool: return r["name"] == "Marta waits")
+	u.check(calls.size() == 1 and calls[0]["kind"] == "landmark" and not Book.rows(v, 0).any(func(r: Dictionary) -> bool: return String(r["name"]) == "Marta waits"), "PB9: a story's mark is a place of note in its own words", calls)
 
 	# PB5
 	Source.set_mark(v, 0, "cache")

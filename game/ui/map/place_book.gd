@@ -104,7 +104,7 @@ static func rows(lv: Node, slot: int) -> Array[Dictionary]:
 	for id: String in said:                         # what is spoken of and has no card: a lair, a thing that happened on a road
 		var talk: Array = said[id]
 		if talk.any(func(t: Dictionary) -> bool: return bool(t["open"])):
-			var row := {"id": id_of(id), "key": id, "kind": "wild", "poi": "", "family": "camp" if id.begins_with("villain") else ("battle" if id.begins_with("heard") else "work"), "at": talk[0]["at"], "area": 0.0,
+			var row := {"id": id_of(id), "key": id, "kind": "wild", "poi": "", "family": "camp" if id.begins_with("villain") else ("battle" if id.begins_with("heard") else ("entrance" if id.begins_with("chart:") else "work")), "at": talk[0]["at"], "area": 0.0,
 				"name": WildPlaces.cap(String(talk[0]["name"])), "known": true, "rank": 3, "crisis": false, "peril": false, "said": talk, "line": ""}
 			_heard(row, talk, _seed(lv), id)
 			out.append(row)
@@ -145,6 +145,15 @@ static func _seed(lv: Node) -> int:
 	return ValleyRumours._seed(lv)
 
 
+## Where a story waits for him, as the story itself words it (StoryEngine's marks): rows like a landmark's.
+static func calls(lv: Node, slot: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for m: Dictionary in (MapKnowledge.of(lv.get(&"session")).slot(slot)["marks"] as Dictionary).values():
+		if String(m["kind"]) == "story" and String(m["state"]) == "known":
+			out.append({"id": id_of(String(m["id"])), "name": String(m["words"]), "at": Vector2(float(m["pos"][0]), float(m["pos"][1])), "kind": "landmark", "sign": "", "rank": 1, "known": true, "crisis": false})
+	return out
+
+
 ## place id -> what was said of it: [{words, who, open, spot, at, peril, name}], the newest first.
 static func _said(lv: Node, slot: int, mk: MapKnowledge) -> Dictionary:
 	var out := {}
@@ -154,6 +163,8 @@ static func _said(lv: Node, slot: int, mk: MapKnowledge) -> Dictionary:
 		var id := String(m["id"])
 		var subject := ""
 		var r := {}
+		if String(m["kind"]) == "story":
+			continue                                # somebody waits there: calls()
 		if String(m["kind"]) == "rumour":
 			r = b.rumour(slot, id) if b != null else {}
 			subject = String(r.get("subject", ""))

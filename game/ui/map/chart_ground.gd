@@ -3,7 +3,7 @@ extends RefCounted
 ## A sheet is a square of country. "valley": Belorgard's 512 m. "country": the whole plan, region on only. "land:<side>:<x>:<z>":
 ## a part of the country in a finer hand, made where he looks closely (finer()) and let go again: the chart is one map, its
 ## sheets lie on one another like a surveyor's.
-## Workers read heights, the water's edge and the woods into two small images, and makes the penman's strokes
+## Workers read heights, the water's edge and the woods into two small images, and one of them makes the penman's strokes
 ## (hachures, trees, walls, roads, bridges, houses) as one coloured mesh in sheet metres. The main thread only hands
 ## both over; chart_ground.gdshader lays paper, relief, water and fields under the strokes in a SubViewport.
 ## Names, the hero, the goal and what he has not seen are drawn live over it (chart_canvas.gd).
