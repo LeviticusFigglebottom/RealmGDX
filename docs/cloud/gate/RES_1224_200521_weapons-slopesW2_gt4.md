@@ -1,10 +1,16 @@
-# Result 1224_200521_weapons-slopesW2_gt4 (part, 20:26 UTC, 3 to come)
+# Result 1224_200521_weapons-slopesW2_gt4 (part, 20:27 UTC, 2 to come)
 - branch: claude/prod-slopes-water2; run on 34bdca2a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 2 pass, 0 not green; SCRIPT ERROR 0
+- 2 pass, 1 not green; SCRIPT ERROR 0
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_dry_after_water | - | PASS | 135 | 3.2 | 0 | 122 | 34bdca2a |
 | test_landmarks_dry | - | PASS | 83 | 2.8 | 0 | - | 34bdca2a |
+| test_water | - | RED (exit 1) | 77 | 2.7 | 0 | - | 34bdca2a |
 
-To come: test_water, test_home_roads_ridden, test_out_of_the_water
+test_water, the failing lines:
+```
+FAIL the millrace is wet from the river to the pond and runs that way (21 dry [(-88.2, 18.4), (-88.6, 18.5), (-89.0, 18.5), (-89.3, 18.6), (-89.6, 18.7), (-89.9, 18.8)], 0 against)
+```
+
+To come: test_home_roads_ridden, test_out_of_the_water
