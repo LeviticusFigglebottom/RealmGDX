@@ -1,13 +1,13 @@
-# Result 1223_155637_one-playtest3_b (part, 5 to come, 01:23 UTC, by GT3)
+# Result 1223_155637_one-playtest3_b (part, 4 to come, 01:27 UTC, by GT3)
 - branch: claude/pc-playtest3 @ 5ab9c11bf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **The red rows of 24 December:**
 
 - **test_wild_places_reach**: 7 of 9 in the first run on 5ab9c11b (the standing stones: the prompt is up, E opens no card), **9 of 9 in the second**. On the trunk 5db69a54 8 of 9, and another row (the wolf den: no prompt 13 m off). So it turns from run to run; nothing of the playtest's.
 - **test_wild_places_change, WC6**: red on the trunk too, and it is the test: among the places of Belorgard's plan it finds none whose act by day tells "history" (`grave` stays ""), `pos_of("")` answers Vector3.INF, and the walk there puts the player at NaN (110 000 warnings). On 5ab9c11b the run never came out of that and was cut at 1800 s; **WC0 to WC5 were green there**. On the trunk it ended: 6 of 10, WC2 and WC3 (the den's card) red as in the row above, WC8 red from the NaN. Wanted: the test says "no such place" and stops, or a place that tells history stands in the valley again. In the data (wild_places.json) the kinds that tell history are oracle_cave, plague_pit, crypt, barrow, sacrificial_altar, plague_village and blight_heart.
-- **test_wild_road_party, RP4** ("a walk-in is drawn and seen on the walk on"): red on 5ab9c11b and **the same on the trunk 5db69a54** (1629 and 1639 m walked, last_draw=drawn): one is drawn, but never seen within the 1600 m. Not the playtest's. A second run on 5ab9c11b is under way.
+- **test_wild_road_party, RP4** ("a walk-in is drawn and seen on the walk on"): red on 5ab9c11b and **the same on the trunk 5db69a54** (1629 and 1639 m walked, last_draw=drawn): one is drawn, but never seen within the 1600 m. Not the playtest's. The second run on 5ab9c11b has the same row red.
 
-11 pass, 6 not; SCRIPT ERROR lines 0; leaks at exit: test_ledger_as_player.on_5ab9c11b, test_town_credit.on_5ab9c11b, test_town_life_journey.on_5ab9c11b, test_town_work_time.on_5ab9c11b, test_wild_country_encounters.on_5ab9c11b, test_wild_encounter_save.on_5ab9c11b, test_wild_places_change.on_trunk_5db69a54, test_wild_places_journey.on_5ab9c11b, test_wild_places_reach.on_5ab9c11b, test_wild_places_reach.on_5ab9c11b_run2, test_wild_places_reach.on_trunk_5db69a54, test_wild_road_party.on_5ab9c11b, test_wild_road_party.on_trunk_5db69a54
+11 pass, 7 not; SCRIPT ERROR lines 0; leaks at exit: test_ledger_as_player.on_5ab9c11b, test_town_credit.on_5ab9c11b, test_town_life_journey.on_5ab9c11b, test_town_work_time.on_5ab9c11b, test_wild_country_encounters.on_5ab9c11b, test_wild_encounter_save.on_5ab9c11b, test_wild_places_change.on_trunk_5db69a54, test_wild_places_journey.on_5ab9c11b, test_wild_places_reach.on_5ab9c11b, test_wild_places_reach.on_5ab9c11b_run2, test_wild_places_reach.on_trunk_5db69a54, test_wild_road_party.on_5ab9c11b, test_wild_road_party.on_5ab9c11b_run2, test_wild_road_party.on_trunk_5db69a54
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -27,6 +27,7 @@
 | test_wild_places_reach.on_5ab9c11b_run2 | PASS | 209 | 3.1 | 2 |
 | test_wild_places_reach.on_trunk_5db69a54 | **red** | 198 | 3.1 | 2 |
 | test_wild_road_party.on_5ab9c11b | **red** | 1021 | 3.3 | 3 |
+| test_wild_road_party.on_5ab9c11b_run2 | **red** | 961 | 3.2 | 2 |
 | test_wild_road_party.on_trunk_5db69a54 | **red** | 967 | 3.4 | 2 |
 
 test_wild_places_change.on_5ab9c11b:
@@ -69,6 +70,12 @@ PASS WR8 no SCRIPT ERROR on the walk  [[]]
 test_wild_road_party.on_5ab9c11b:
 ```
 FAIL RP4 a walk-in is drawn and seen on the walk on  [walked 1629 m, last_draw=drawn]
+PASS RP5 no SCRIPT ERROR on the walk  [[]]
+```
+
+test_wild_road_party.on_5ab9c11b_run2:
+```
+FAIL RP4 a walk-in is drawn and seen on the walk on  [walked 1629 m, last_draw=no_roll]
 PASS RP5 no SCRIPT ERROR on the walk  [[]]
 ```
 
