@@ -3,8 +3,9 @@ extends SceneTree
 ## has a recipe and builds for SEEDS seeds x tiers 1/3/5 x 4 biome families inside the voxel budget; the same plan
 ## gives the same voxels, a different seed different voxels; a capsule walks from the volume's front edge to door_pos
 ## (WALK seeds per family and tier), the centreline from the edge to the door stays >= 20 wide x 40 high with steps of
-## rise <= 4 and treads >= 6, the door and trigger lie inside the volume; and real planner plans build.
-## godot --headless --path game --script res://world/dungeons/tests/test_site_dungeon_entrance.gd [-- --seeds N --walk N --id x]
+## rise <= 4 and treads >= 6, the door and trigger lie inside the volume; the pieces of the open country's places leave
+## nothing in the air and are as big in every family and culture; and real planner plans build.
+## godot --headless --path game --script res://world/dungeons/tests/test_site_dungeon_entrance.gd [-- --seeds N --walk N --id x,y]
 
 const CAP_H := 26
 const STEP := 4
@@ -13,6 +14,7 @@ const TIERS := [1, 3, 5]
 const MAX_CELLS := 16000000
 const MAX_SOLID := 6000000
 const MAX_MS := 4000.0
+const LOOSE_MAX := 6              # voxels: a blade of grass whose root a later stroke took
 
 var _pass := 0
 var _fail := 0
@@ -70,7 +72,7 @@ func _run() -> void:
 	var ids: Array = ents.keys()
 	ids.sort()
 	for eid: String in ids:
-		if ONLY != "" and eid != ONLY:
+		if ONLY != "" and not eid in ONLY.split(","):
 			continue
 		var cults: Array = culture_of.get(eid, [""])
 		var built := 0
@@ -123,6 +125,8 @@ func _run() -> void:
 		_ok("D:%s" % eid, String(a.voxel_hash) == String(a2.voxel_hash) and a.door_pos == a2.door_pos, "same plan, same voxels", String(a.voxel_hash))
 		_ok("W:%s" % eid, walk_bad.is_empty(), "%d walks: capsule from the front edge to door_pos; centreline >= 20 x 40, rise <= 4, going >= 6" % walks,
 			str(walk_bad.slice(0, 3)) if not walk_bad.is_empty() else "")
+		if String((ents[eid] as Dictionary).style) in SiteEntrancePlaces.STYLES:
+			_places(eid)
 	# real plans from the planner
 	var knobs := DungeonRoster.resolve_knobs({"dungeon.depth": [1, 6]})
 	var RU := SiteDungeonPlanner.rules()
@@ -157,6 +161,88 @@ func _run() -> void:
 	_ok("P1", dn > 0 and dbad.is_empty(), "every kind with dens builds a smaller den mouth, walkable, door and trigger inside (%d)" % dn, str(dbad.slice(0, 40)))
 	print("SUMMARY: %d passed, %d failed (%d ms)" % [_pass, _fail, Time.get_ticks_msec() - t0])
 	quit(0 if _fail == 0 else 1)
+
+
+## The pieces of the open country's places: nothing hangs in the air, and size, way, door and cut are the same in every
+## family and culture (dungeons/mouth_pieces.json is baked for one of them).
+func _places(eid: String) -> void:
+	var loose: Array = []
+	var differ: Array = []
+	for tier: int in TIERS:
+		for s in 2:
+			var seed := 9007 + s * 7919 + tier * 101
+			var want := {}
+			for v: Array in [["temperate", ""], ["volcanic", ""], ["tropical", "imperial"], ["hot", "wellfolk"]]:
+				var b := SiteDungeonEntrance.build(plan_for(eid, seed, tier, v[0], v[1]))
+				var l := _loose(b) if v[0] in ["temperate", "tropical"] else 0
+				if l > LOOSE_MAX:
+					loose.append("%s t%d s%d: %d" % [v[0], tier, seed, l])
+				var m := SiteMouths.measure(b)
+				var got := {size = b.size, ground = b.ground_y, door = b.door_pos, way = [b.way_w, b.way_h], mouth = m.mouth, dug = m.dug}
+				if want.is_empty():
+					want = got
+				elif want != got:
+					differ.append("%s/%s t%d s%d: %s, not %s" % [v[0], v[1], tier, seed, got, want])
+	_ok("F:%s" % eid, loose.is_empty(), "nothing hangs in the air (2 seeds x 3 tiers x 2 families)", str(loose.slice(0, 4)) if not loose.is_empty() else "")
+	_ok("S:%s" % eid, differ.is_empty(), "size, door, mouth and cut do not depend on family or culture", str(differ.slice(0, 2)) if not differ.is_empty() else "")
+
+
+## The most voxels in one lump that touches nothing which stands on the volume's bottom, not even by a corner.
+func _loose(b: Dictionary) -> int:
+	var data := (b.volume as VoxelVolume).get_data()
+	var sz: Vector3i = b.size
+	var plane := sz.x * sz.z
+	var lo := PackedInt32Array()                 # the solid runs of every column
+	var hi := PackedInt32Array()
+	var up := PackedInt32Array()
+	var from := PackedInt32Array()
+	from.resize(plane + 1)
+	for c in plane:
+		from[c] = lo.size()
+		var top := (b.volume as VoxelVolume).get_column_top(c % sz.x, c / sz.x)
+		var y := 0
+		while y <= top:
+			if data[c + y * plane] == 0:
+				y += 1
+				continue
+			var y0 := y
+			while y <= top and data[c + y * plane] != 0:
+				y += 1
+			lo.append(y0)
+			hi.append(y - 1)
+			up.append(up.size())
+	from[plane] = lo.size()
+	var root := func(i: int) -> int:
+		while up[i] != i:
+			up[i] = up[up[i]]
+			i = up[i]
+		return i
+	for z in sz.z:
+		for x in sz.x:
+			var c := z * sz.x + x
+			for o: Vector2i in [Vector2i(-1, 0), Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1)]:
+				if x + o.x < 0 or x + o.x >= sz.x or z + o.y < 0:
+					continue
+				var d := c + o.x + o.y * sz.x
+				for i in range(from[c], from[c + 1]):
+					for j in range(from[d], from[d + 1]):
+						if lo[i] <= hi[j] + 1 and lo[j] <= hi[i] + 1:
+							var ra: int = root.call(i)
+							var rb: int = root.call(j)
+							if ra != rb:
+								up[maxi(ra, rb)] = mini(ra, rb)
+	var stands := {}
+	var count := {}
+	for i in lo.size():
+		var r: int = root.call(i)
+		count[r] = int(count.get(r, 0)) + hi[i] - lo[i] + 1
+		if lo[i] == 0:
+			stands[r] = true
+	var most := 0
+	for r: int in count:
+		if not stands.has(r):
+			most = maxi(most, int(count[r]))
+	return most
 
 
 func _shape_check(b: Dictionary) -> String:

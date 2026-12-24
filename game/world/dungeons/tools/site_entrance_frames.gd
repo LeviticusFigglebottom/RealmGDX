@@ -44,6 +44,8 @@ static func variants(eid: String) -> Array:
 	for f: String in ["temperate", "highland", "cold", "arid"]:
 		if not f in fams:
 			fams.append(f)
+	var rec: Dictionary = (SiteDungeonEntrance.data().get("entrances", {}) as Dictionary).get(eid, {})
+	fams = rec.get("found_in", fams)              # a place of the open country says itself where it is found
 	var cults: Array = ((kinds.get(kind, {}) as Dictionary).get("builder_cultures", {"": 1}) as Dictionary).keys()
 	cults.sort()
 	var out: Array = []
