@@ -91,13 +91,19 @@ static func _ferry_lands(lv: Node, biz: Dictionary) -> bool:
 
 func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Array:
 	var t := tl as TownLife
-	if _in_valley(biz) or t.banned(st) or not t.is_open_now(lv, biz):
+	if _in_valley(biz) or t.banned(st):
 		return []
+	var open := t.is_open_now(lv, biz)
 	var out: Array = []
 	var v := t.vars_of(lv, biz)
 	for r: Dictionary in rows():
+		# Of the boat he may ask at a shut door too: who came over by the morning ferry found the alehouse not yet open, and
+		# nobody to ask. The ferryman keeps his own hours.
+		var ferry := String(r.get("opens", "")) == "ferry"
+		if not open and not ferry:
+			continue
 		# A duty without a station or a card is only looked up (its lane has a card of its own).
-		var key := ("row" if _ferry_lands(lv, biz) else "") if String(r.get("opens", "")) == "ferry" else ValleyTownHouse.row_key(r, biz)
+		var key := ("row" if _ferry_lands(lv, biz) else "") if ferry else ValleyTownHouse.row_key(r, biz)
 		if key != "" and String(house_of(t, lv, String(biz["sid"]), String(r["id"])).get("bid", "")) == String(biz["bid"]):
 			out.append({"id": "%s:%s" % [PART, String(r["id"])], "text": TownModel.fill(String(r[key]), v), "enabled": true, "hint": TownModel.fill(String(r["hint"]), v)})
 	return out

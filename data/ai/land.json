@@ -48,7 +48,7 @@
     "doc": "Fishing with the rod in hand (ValleyAngling), in real seconds: the bite comes within wait_ms; before it the float may tremble (up to trembles_max times, each tremble_s): that is no bite. Once it goes under the hand has window_s to strike (window_skill_s more for each level of fishing, at most window_max_s). Without a bite the line is drawn in after give_up_s. A strike in time lands the fish for certain; a line laid by the card (cast) lands what FarmingFishingSim.cast_fishing gives: about three in five of the same bites."
   },
   "quarry": {
-    "dig_min": 60, "dig_stamina": 30, "stock_max": 8, "regen_per_day": 6, "stone": [1, 2], "iron_chance": 0.15,
+    "dig_min": 60, "dig_stamina": 30, "stock_max": 8, "regen_per_day": 6, "stone": [1, 2], "iron_chance": 0.1,
     "doc": "A shift at the face: stone (1-2) and sometimes a lump of iron ore, while the face's loose stock lasts; it is worked back over the days. Six blocks a day are four or five hours at the face: at a fair price they feed a man and leave a little (test_n_week_e2e); where stone is dear, market.want_goods keeps them from printing money."
   },
   "hunt": {

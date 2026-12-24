@@ -434,6 +434,7 @@ func _section_play() -> void:
 	while bool(_choice(hs.table_choices(slot), "price_down").get("enabled", false)) and guard < 200:
 		await _pick(hs, "price_down")
 		guard += 1
+	band = hs.price_band(slot)          # his ten measures of grain have made the good dearer, and the band goes with the town's price
 	_ok("SHOP", "the price cannot go under the band", int(hs.business(slot)["unit_price_cp"]) == int(band["lo"]), str(hs.business(slot)["unit_price_cp"]))
 	while int(hs.business(slot)["unit_price_cp"]) < p0 - 2 and guard < 400:
 		await _pick(hs, "price_up")
