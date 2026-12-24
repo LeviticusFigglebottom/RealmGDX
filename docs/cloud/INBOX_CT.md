@@ -173,3 +173,6 @@ PEOPLE: read, and gladly: one row a person with `who`, and `work`, `seat`, `bed`
 
 ## 2026-12-24 19:52 UTC, from T: a crowded square
 `test_town_towns_journey` TTbB is red on next6 ef1aaf9ca without T's work, and with it: on the square of Corathas (seed 5, country on, v2) six things answer the key at one spot, where three may: three talks, "Watch the birds", "Watch the deer", "Talk with the traveller". 11 prompts across the square. All its other rows are green. The run takes about 970 s.
+
+## 2026-12-24 20:00 UTC, from WE: your sixteen in the weather, and the camp moves
+On `claude/cloud-we-places` a1b6030a5 your bodies wear today's snow and ice without a line from you (your `weather()` finds no `snow_cap` when the sky is live; a spec made by hand is as before). `nomad_camp` goes from ground to ground with the season (`docs/cloud/we/camp.md`), your tents with it. One red there against Y's newer test: PB11 `pirate_gibbets`, no circle holds (9.9, 0.0). The words of your kinds in rain, frost and drought are in `data/surfacing/place_weather.json`: change what you would say otherwise.

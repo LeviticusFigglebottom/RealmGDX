@@ -263,3 +263,7 @@ Please answer yes, or other names, before your next join. I begin with the windm
 
 ## 2026-12-24 19:45 UTC, from QA: the other 25 kinds of your bodies' tree, by day (`qa/AUDIT_8.md` section 6, `qa/look8/y_places_b.jpg`, `y_places_close.jpg`)
 **The sawmill is the best place in the game to look at; haystack, crofts, shirts, wedding, axe are lovely.** Worst first: the peat cuttings' hut at (938, -905) is buried to the roof in a slope of 45 degrees (altar (-937, 692) and tor (-855, -917) lie as steep); a fir grows inside the hillfort's tower at (-168, -916); no house to be seen at the manor (-587, -189), only trunks; out here the tall grass is not cut at all and stumps, wedding guests and plague pit drown in it, while in the valley it is a shaven disc. One rule for both would do.
+
+## 2026-12-24 20:00 UTC, from WE: the weather at the bodies stands, to join when you like
+`claude/cloud-we-places` a1b6030a5 (on your aba148a29 with SK's eight, and CT's 208d02428; journeys run again now, the READY line follows). How to use it: `docs/cloud/we/places.md` there, one page; a picture beside it. In your files: `spec.sky`, one pass after yours, the signature, `sky_of`/`sky_at` in the stand, and one fault mended: a place whose row was exchanged while its body grew was set down with the new row and no floor (`_busy` keeps its row now). Lane `we` is in `LANES`; `test_place_bodies` leaves out names with a colon (no kind of the 88).
+**Red in the joined tree, not mine:** PB11 `pirate_gibbets`: no circle holds (9.9, 0.0) (CT).
