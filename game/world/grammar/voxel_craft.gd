@@ -26,7 +26,7 @@ func _init() -> void:
 	pal = VoxelPalette.new()
 	pal.register_group(&"ember", ["#e8540f", "#c2400e", "#8e2c0a"], 0.0, true)        # coals: the flame over them is the bright part
 	# The pen kit (_kit_*): water a voxel under a trough's rim, the sky caught on it, weathered and shadowed boards.
-	pal.register_group(&"kitwater", ["#2c4650", "#35525a", "#3e5d63"], 0.0, false, VoxelPalette.Surface.GLASS)
+	pal.register_group(&"kitwater", ["#24403f", "#2a4a48", "#335450"], 0.0, false, VoxelPalette.Surface.GLASS)
 	pal.register_group(&"kitglint", ["#8fb0b4", "#a9c4c4"], 0.0, false, VoxelPalette.Surface.GLASS)
 	pal.register_group(&"kitpale", ["#a08a6a", "#8e7a5e", "#ae9a7c"], 0.0, false, VoxelPalette.Surface.WOOD)
 	pal.register_group(&"kitdark", ["#3a2716", "#2e1f12"], 0.0, false, VoxelPalette.Surface.WOOD)
@@ -886,6 +886,7 @@ func build_prop(kind: String, seed_v: int = 1) -> Dictionary:
 		"barrow_arch": out = _barrow_arch(seed_v)
 		"jetty": out = _jetty(seed_v)
 		"stone_bridge": out = _bridge(seed_v)
+		"sunk_stone": out = _sunk_stone(seed_v)
 		"tavern_hall": out = _tavern_hall(seed_v)
 		"washing_line": out = _washing_line(seed_v)
 		"hay_wagon": out = _hay_wagon(seed_v)
@@ -2166,10 +2167,10 @@ func _water_trough(sd: int) -> Dictionary:
 func _kit_water(p: Pen, x0: int, x1: int, z0: int, z1: int, y: int) -> void:
 	p.fill(p.one(&"kitwater", 0), x0, y - 2, z0, x1, y - 1, z1)
 	p.box(&"kitwater", x0, y, z0, x1, y, z1)
-	for i in 6:                                     # the sky caught on the water, and a straw or two afloat
+	for i in 2:                                     # a straw or two afloat; the sky on it is the shader's own (Surface.WATER)
 		var gx := x0 + int(p.r(40 + i) * float(x1 - x0 + 1))
 		var gz := z0 + int(p.r(60 + i) * float(z1 - z0 + 1))
-		p.fill(p.one(&"kitglint" if i < 4 else &"straw", i), gx, y, gz, mini(gx + (1 if i & 1 else 0), x1), y, gz)
+		p.fill(p.one(&"straw", i), gx, y, gz, mini(gx + (1 if i & 1 else 0), x1), y, gz)
 
 
 ## A trough from x0 to x1 and z0 to z1, the water a voxel under its rim.
@@ -2659,6 +2660,21 @@ func _orthostat(p: Pen, x: int, z: int, hw: int, hd: int, h: int, k: int) -> voi
 
 ## The fishing jetty: a plank walk from the east bank (+X) to a broad head over the pond, on oak piles, with mooring
 ## posts, a lantern, a net rack and a skiff tied alongside. The origin is the deck top.
+## A flat stone lying in the river, 2.25 x 2.5 m and a metre high: what a swimmer finds under his feet by the jetty of an old
+## journey, whose bed is not made anew (ValleySitePlan).
+func _sunk_stone(sd: int) -> Dictionary:
+	var p := Pen.new(pal, 48, 32, 48, sd)
+	p.gy = 8
+	for y in 16:
+		for z in range(-20, 20):
+			for x in range(-18, 18):
+				var edge := mini(mini(x + 18, 17 - x), mini(z + 20, 19 - z))      # its foot spreads, its corners are worn
+				if float(edge) < p.r((x + z * 40) * 3 + y / 4) * 2.4 or mini(x + 18, 17 - x) + mini(z + 20, 19 - z) < 4:
+					continue
+				p.set_v(&"dstone" if y < 12 else &"stone", x, y, z)
+	return _finish(p)
+
+
 func _jetty(sd: int) -> Dictionary:
 	var p := Pen.new(pal, 208, 104, 120, sd)
 	p.gy = 56

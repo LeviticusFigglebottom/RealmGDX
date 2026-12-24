@@ -71,11 +71,11 @@ func _story() -> void:
 	sim.apply_knobs({"time.start_season": "winter"})
 	await _days("snow", 12)
 	_gate("W2", bw.frost >= 1.0, "weeks of frost and it is ice", "ground ice %d bps, frost %.2f" % [sim.ground_ice_bps, bw.frost])
-	var on := Vector3(c.x + 1.2, c.y + 0.1, c.z + 0.9)
+	var on := Vector3(c.x + 1.2, c.y + 0.1, c.z)      # a stride from the rim: at its foot his boot rests on the coping
 	v.world.teleport_player(a, on)
 	a.velocity = Vector3.ZERO
 	await _frames(60)
-	_gate("W2", a.is_on_floor() and absf(a.global_position.y - c.y) < 0.1 and not a.in_water, "it bears him, dry", "%.2f over the ice" % (a.global_position.y - c.y))
+	_gate("W2", a.is_on_floor() and absf(a.global_position.y - c.y) < 0.1 and not a.in_water, "it bears him, dry", "%.2f over the ice, at %s of %s, wet %s" % [a.global_position.y - c.y, a.global_position, c, a.in_water])
 	var asks: Callable = bw.session_fn
 	bw.session_fn = Callable()
 	bw.set_weather(0.0, 0.0, 0.0)
@@ -105,7 +105,7 @@ func _story() -> void:
 	_gate("W3", a.is_on_floor() and absf(a.global_position.y - c.y) < 0.1 and Vector2(a.global_position.x - on.x, a.global_position.z - on.z).length() < 0.6, "and he stands on it where he was", "%s, ice at %.2f" % [str(a.global_position), c.y])
 	(v.session.weather_sim as WeatherClimateSim).apply_knobs({"time.start_season": "summer"})
 	await _days("clear", 20)
-	v.world.teleport_player(a, Vector3(c.x + 1.2, c.y + 0.1, c.z + 0.9))
+	v.world.teleport_player(a, Vector3(c.x + 1.2, c.y + 0.1, c.z))
 	await _frames(60)
 	_gate("W4", bw.frost == 0.0 and a.in_water and a.global_position.y < c.y - 0.2, "the thaw gives the water back", "frost %.2f, he stands %.2f under it" % [bw.frost, c.y - a.global_position.y])
 	# out over the rim: W held away from the pillar, and jump, as a player does it

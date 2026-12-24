@@ -215,7 +215,7 @@ void fragment() {
 		alb = mix(alb, mix(vec3(0.60, 0.72, 0.79), vec3(0.24, 0.36, 0.42), ice.y * 0.6) * albedo_gain, ice.x * 0.85);
 		EMISSION = sky * fres * 0.42 * open_sky * (1.0 - froth) * (1.0 - 0.8 * ice.x);
 		rough = mix(mix(0.12, 0.8, froth), 0.38, ice.x);
-		spec = mix(1.4, 0.2, froth) * (1.0 - 0.5 * ice.x);
+		spec = mix(0.5, 0.2, froth) * (1.0 - 0.4 * ice.x);
 		NORMAL = normalize((VIEW_MATRIX * vec4(lean, 0.0)).xyz);
 	}
 	ALBEDO = alb;

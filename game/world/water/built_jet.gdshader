@@ -23,7 +23,7 @@ void vertex() {
 	float twist = bw_n(vec2(ride * 3.1 + UV.x * 2.0, beat + 7.0)) - 0.5;
 	float fat = neck * mix(0.004, 0.028, down) + twist * mix(0.002, 0.014, down);
 	fat -= 0.010 * built_water.z;
-	fat = mix(fat, 0.022 * (1.0 - down * 0.8) + (bw_n(vec2(UV.x * 6.0, down * 9.0 + beat)) - 0.5) * 0.020, froze);
+	fat = mix(fat, 0.026 * (1.0 - down) - 0.012 * down + (bw_n(vec2(UV.x * 6.0, down * 9.0 + beat)) - 0.5) * 0.024 + (bw_n(vec2(UV.x * 3.0 + 9.0, down * 26.0 - beat)) - 0.5) * 0.016, froze);   // knuckled, thinner toward the foot
 	VERTEX += NORMAL * fat;
 	VERTEX.xz += UV2 * sin(ride * 1.7 + beat) * 0.012 * down * (1.0 - froze);
 }

@@ -2856,7 +2856,7 @@ func _mill_works(axle: Vector3, rad: float) -> void:
 			var qa: Vector2 = SitePlan.MILL_QUAY[k]
 			var qb: Vector2 = SitePlan.MILL_QUAY[k + 1]
 			if k == SitePlan.MILL_QUAY.size() - 2:
-				qb += (qb - qa).normalized()                  # a metre into the bank: the turf's edge ended in a zigzag beside the wall
+				qb += (qb - qa).normalized() * 2.0            # two metres into the bank: the turf's edge ended in a zigzag beside the wall
 			var steps := int(ceil(qa.distance_to(qb) / 1.0))
 			var ang := atan2(-(qb - qa).y, (qb - qa).x)
 			for q in steps:
