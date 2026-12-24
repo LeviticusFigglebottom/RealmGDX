@@ -1,11 +1,13 @@
 extends RefCounted
 ## The sulphur vent: a mouth in the ground crusted yellow, fire deep in it, the trees near it dead, and the basket of whoever
-## scrapes the crust for the healers. Its breath is a part that turns. Plans: a crack, three chimneys, a crater.
+## scrapes the crust for the healers. Its breath is a part of its own. Plans: a crack, three chimneys, a crater.
 
 const K := preload("res://world/pois/bodies/sk/shapes.gd")
+const Live := preload("res://world/pois/bodies/sk/live.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
+	K.begin(c, spec)
 	K.role(c, "sulfur", ["sulfur"])
 	K.role(c, "crust", ["tuff"])
 	var plan := plan_of(spec)
@@ -85,19 +87,21 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	if PoiBody.did(spec, "rest"):
 		K.on_seat(c, "canvas", -3.6, 4.6)
 	c.hook("person:scraper", Vector3(1.7, 0, 4.4), PI + 0.4)
+	K.oddity(c, ["cage", "wheel", "dog", "ladder", "chair"], Vector2(7.5, 7.0))
+	K.finish(c, spec)
 
 
 static func plan_of(spec: Dictionary) -> int:
-	return mini(int(VoxelVolume.hash3(int(spec["seed"]), 3, 461) * 3.0), 2)
+	return mini(int(VoxelVolume.hash3(K.key(spec), 3, 461) * 3.0), 2)
 
 
 static func big_of(spec: Dictionary) -> float:
-	return lerpf(0.88, 1.15, VoxelVolume.hash3(int(spec["seed"]), 5, 461))
+	return lerpf(0.88, 1.15, VoxelVolume.hash3(K.key(spec), 5, 461))
 
 
 ## Where it opens: x, z and the size of each mouth.
 static func mouths_of(spec: Dictionary) -> Array[Vector3]:
-	var s := int(spec["seed"])
+	var s := K.key(spec)
 	var big := big_of(spec)
 	var out: Array[Vector3] = []
 	match plan_of(spec):
@@ -115,24 +119,18 @@ static func mouths_of(spec: Dictionary) -> Array[Vector3]:
 	return out
 
 
-static func parts(spec: Dictionary) -> Array:
-	var out: Array = []
+static func parts(_spec: Dictionary) -> Array:
+	return [{"id": "breath", "at": Vector3.ZERO, "node": true}]
+
+
+## Its breath: puffs that open, lean with the wind and thin away, as the valley's chimneys have them (live.gd).
+static func node_part(_id: String, spec: Dictionary) -> Node3D:
+	var n := Node3D.new()
 	var ms := mouths_of(spec)
 	for k in ms.size():
 		if ms.size() > 3 and posmod(k, 2) == 0:                          # a crack breathes at every other mouth
 			continue
-		out.append({"id": "breath%d" % k, "at": Vector3(ms[k].x, 3.6, ms[k].y), "axis": Vector3.UP, "half": Vector3(1.6, 2.9, 1.6), "motion": "turn", "rate": 0.5 + 0.17 * float(k)})
-	return out
-
-
-## Its breath: shreds of steam on a screw, wide and thin to the top; turning, they climb.
-static func draw_part(_id: String, c: PoiCanvas, _spec: Dictionary) -> void:
-	K.role(c, "steam", [])
-	for i in 34:
-		var t := float(i) / 34.0
-		var a := t * TAU * 1.7 + c.rrange(-0.3, 0.3)
-		var d := (0.15 + 0.85 * t) * 8.0
-		var o := Vector3(float(c.cx) + cos(a) * d, 3.0 + t * float(c.sy - 10), float(c.cz) + sin(a) * d)
-		var r := lerpf(1.6, 3.4, sin(PI * minf(t * 1.2 + 0.1, 1.0)))
-		if VoxelVolume.hash3(c.seed_v, i, 5) > 0.25 + 0.5 * t:
-			c.blob("steam", o, Vector3(r, r * 0.55, r), 0.55)
+		var p := Live.steam(5.0 + 2.0 * ms[k].z, 0.5 + 0.5 * ms[k].z, "sulfur")
+		p.position = Vector3(ms[k].x * K.side(spec), 0.5 * ms[k].z, ms[k].y)
+		n.add_child(p)
+	return n

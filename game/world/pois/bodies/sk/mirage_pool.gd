@@ -7,6 +7,7 @@ const K := preload("res://world/pois/bodies/sk/shapes.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
+	K.begin(c, spec)
 	K.role(c, "clay", [])
 	K.role(c, "salt", ["snow"])
 	K.role(c, "tile", ["tilework"])
@@ -22,7 +23,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		for i in range(-wi, wi + 1):
 			var ang := atan2(float(k), float(i))
 			var d := sqrt(pow(float(i) / float(wi), 2.0) + pow(float(k) / float(wk), 2.0)) / (1.0 - 0.05 + 0.04 * sin(ang * 5.0 + float(c.seed_v & 7)) + 0.03 * sin(ang * 3.0))
-			if d > 1.0:
+			if d > 1.0 - 0.28 * VoxelVolume.value_noise(float(i >> 1) / 2.6 + 9.0, float(k >> 1) / 2.6 + 9.0, c.seed_v + 5):      # it frays into the sand
 				continue
 			var best := 1.0e9
 			var next := 1.0e9
@@ -44,13 +45,13 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 				continue
 			var shore := absf(fposmod(d * 5.0, 1.0) - 0.5) < 0.07 and d > 0.45
 			var id := salt[0] if shore else clay[posmod(int(c.h(who.x, who.y, 7) * 53.0), clay.size())]
-			c.vol.set_voxel(c.cx + i, c.gy, c.cz + k, id)
+			c.vol.set_voxel(c.cx + i, c.gy - 1, c.cz + k, id)
 			if next - best < 2.6 and c.h(who.x, who.y, 9) < 0.14:          # curled at its edge
-				c.vol.set_voxel(c.cx + i, c.gy + 1, c.cz + k, id)
+				c.vol.set_voxel(c.cx + i, c.gy, c.cz + k, id)
 	K.front(c, spec, 0.0, 6.9)
 	if PoiBody.did(spec, "ritual"):                                     # it came while he sat: the plates before him are wet
-		c.disc("stone2", c.cx, c.cz, 11.0, c.gy, c.gy, 1)
-		c.disc("water", c.cx, c.cz, 9.0, c.gy, c.gy, 1)
+		c.disc("stone2", c.cx, c.cz, 11.0, c.gy - 1, c.gy - 1, 1)
+		c.disc("water", c.cx, c.cz, 9.0, c.gy - 1, c.gy - 1, 1)
 	match plan:
 		0:
 			_boat(c, Vector3(c.rrange(-3.5, -1.5), 0, c.rrange(-2.0, 0.5)))
@@ -87,6 +88,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	c.hook("act:rest", Vector3(-1.5, 0, 5.4), PI)
 	c.hook("act:ritual", Vector3(0.9, 0, 5.4), PI)
 	c.hook("person:waiting", Vector3(3.3, 0, 6.7), PI + 0.3)
+	K.oddity(c, ["door", "bell", "head", "chair", "ladder"], Vector2(10.5, 9.0))
+	K.finish(c, spec)
 
 
 static func parts(spec: Dictionary) -> Array:
