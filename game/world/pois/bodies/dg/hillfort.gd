@@ -123,7 +123,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		D.roundhouse(c, homes[q3].x, homes[q3].y, radii[q3], (post - homes[q3]).angle(), keep)
 		if burnt:
 			D.patch(c, "ash", homes[q3].x, homes[q3].y, radii[q3], radii[q3])
-	var hs := side                                          # the hearth keeps off the way up to the crest
+	var hs := -side                                         # the hearth keeps off the way up to the crest
 	_middle(c, mid, hs, cr.x)
 	# The way up the bank inside, for the view over it.
 	var vp := way_b
@@ -245,4 +245,4 @@ static func _middle(c: PoiCanvas, m: Vector2, s: float, wide: float) -> void:
 	D.put(c, "fire", m.x + s * 3.0, m.y + 1.6, 0, {"r": 0.7})
 	D.stone(c, m.x + s * 4.4, m.y + 1.2, 0.45, 0.4)
 	D.stone(c, m.x + s * 3.2, m.y + 3.0, 0.4, 0.4)
-	Own.pick(c, ["bell", "chair", "pyre", "ring", "well", "masks", "head", "wheel"], m.x - s * (wide - 2.8), m.y + 1.4)
+	Own.pick(c, ["bell", "chair", "pyre", "ring", "well", "masks", "head", "wheel"], m.x + s * (wide - 2.8), m.y + 1.4)

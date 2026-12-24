@@ -23,7 +23,7 @@ static func _all(c: PoiCanvas, spec: Dictionary) -> void:
 	var hw := c.rrange(12.9, 14.5)
 	var top := c.rrange(6.9, 11.0)
 	D.on(c, y, func() -> void:
-		_rock(c, hw, top, Vector3(c.rrange(-9.0, 9.0), c.rrange(0.0, 0.5), c.rrange(-1.2, 2.0)), Vector4(minf(hw + c.rrange(1.0, 3.6), 15.7), minf(hw + c.rrange(1.0, 3.6), 15.7), 0.0, c.rrange(1.2, 3.4)))
+		_rock(c, hw, top, Vector3(c.rrange(-9.0, 9.0), c.rrange(0.0, 0.5), c.rrange(-1.2, 2.0)), Vector4(minf(hw + c.rrange(1.0, 3.6), 15.7), minf(hw + c.rrange(1.0, 3.6), 15.7), c.rrange(-3.5, 7.0), c.rrange(-3.5, 7.0)))
 		_gate(c)
 		_houses(c, side, hw, worn, spec)
 		_kiva(c, -side * 5.4, -1.2, D.used(spec, "robbed"))
@@ -36,6 +36,16 @@ static func _all(c: PoiCanvas, spec: Dictionary) -> void:
 			continue                                            # the bare spot for a spade
 		D.stone(c, (float(q) - 5.5) * 2.4 + c.rrange(-0.6, 0.6), c.rrange(4.6, 6.8) + absf(float(q) - 5.5) * 0.1 + (1.2 if absf(float(q) - 5.5) < 1.6 else 0.0), c.rrange(0.35, 0.8), c.rrange(0.3, 0.7), "rubble") if absf(float(q) - 5.5) > 1.2 else null
 	Own.pick(c, ["ring", "masks", "pyre", "well", "wheel", "head", "lamp", "bell"], (side if c.r01() < 0.5 else -side) * c.rrange(7.0, 12.5), c.rrange(8.6, 11.0))
+	# A piece of the brow that came down once, and lies where it lay.
+	if c.h(9, 71) < 0.65:
+		var bx := -side * c.rrange(3.4, 8.4)
+		var bz := c.rrange(6.4, 10.0)
+		var br := c.rrange(0.75, 1.5)
+		if c.is_free(bx, bz, br, br):
+			for t in 3:
+				var w := snappedf(br - float(t) * 0.35, 0.25)
+				D.on(c, c.ground_m(bx, bz), func() -> void: D.box(c, "rubble", snappedf(bx, 0.5) - w, 0.0 if t > 0 else -0.5, snappedf(bz, 0.5) - w, snappedf(bx, 0.5) + w, float(t + 1) * br * 0.55, snappedf(bz, 0.5) + w * 0.8))
+			c.take(bx, bz, br, br)
 	Own.about(c, Vector2(0.0, 7.0), Vector2(5.0, 1.5), Vector2(14.0, 5.0), c.rint(1, 2), PackedVector2Array([Vector2(0.0, 14.0), Vector2(0.0, 0.0), Vector2(-side * (hw - 1.6), 4.0), Vector2(0.0, 3.0), Vector2(side * 5.2, 6.0)]), 1.7)
 	D.weather(c, spec, 0.3)
 	D.hook(c, "dig", side * 5.2, 6.0)
@@ -46,7 +56,7 @@ static func _rock(c: PoiCanvas, hw: float, top: float, lie: Vector3, ends: Vecto
 	const G := 4
 	var sd := c.seed_v
 	var i0 := c.vi(-15.7) & ~3
-	for k in range(c.vk(-7.9) & ~3, c.vk(3.9), G):
+	for k in range(c.vk(-7.9) & ~3, c.vk(7.4), G):
 		for i in range(i0, c.vi(15.7), G):
 			var x := float(i + 2 - c.cx) * 0.125
 			var z := float(k + 2 - c.cz) * 0.125
@@ -64,7 +74,7 @@ static func _rock(c: PoiCanvas, hw: float, top: float, lie: Vector3, ends: Vecto
 				lo = 4.6 + (top - 4.6) * clampf(arch, 0.0, 1.0) * clampf((z - DEEP) / 3.0 + 0.55, 0.0, 1.0)
 				if z > 0.8 + lie.z + n2 * 1.1:
 					continue                                  # past the brow: open sky
-			elif z > ends.w - n2 * 1.4 - maxf(absf(x) - hw, 0.0) * 0.4:
+			elif z > (ends.z if x < 0.0 else ends.w) - n2 * 1.4 - maxf(absf(x) - hw, 0.0) * 0.4:
 				continue
 			var y0 := c.gy if not inside else c.vy(floorf(lo))
 			var y1 := c.vy(floorf(hi * 2.0) * 0.5)
@@ -76,7 +86,7 @@ static func _rock(c: PoiCanvas, hw: float, top: float, lie: Vector3, ends: Vecto
 				y = e + 1
 	# Its floor, trodden.
 	var pid := c.shade("path", 2)
-	for b in range(c.vk(DEEP), c.vk(5.0) + 1):                # whole under the houses, and frayed out over the forecourt
+	for b in range(c.vk(DEEP), c.vk(4.8) + 1):                # whole under the houses, and frayed out over the forecourt
 		var z := float(b - c.cz) * 0.125
 		var out := (z - 1.6) / 2.2
 		for a in range(c.vi(-hw), c.vi(hw) + 1):

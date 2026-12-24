@@ -95,11 +95,11 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	Own.pick(c, ["tree", "bell", "chair", "pyre", "lamp", "cage", "masks", "well", "head"], -turn * c.rrange(6.4, 9.6), c.rrange(4.6, 9.4))
 	Own.about(c, Vector2(ox, oz), Vector2(6.6, 6.6), Vector2(10.4, 12.0), c.rint(3, 7), ways)
 	var spots: Array[Vector2] = []
-	for q in 24:
+	for q in 60:
 		var a6 := a_low + turn * 0.7 + float(q) * 2.4
-		spots.append(Vector2(ox, oz) + Vector2(cos(a6), sin(a6)) * (ro * PoiCanvas.S + 1.9 + float(q % 4) * 1.1))
+		spots.append(Vector2(ox, oz) + Vector2(cos(a6), sin(a6)) * (ro * PoiCanvas.S + (5.4 if by == 0 else 2.1) + float(q % 5) * 0.8))      # off the motte: a mound is not dug into
 	var dp := D.bare(c, spots)
-	D.tufts(c, ox, oz, 10.0, 50, "ground", 3)
+	D.tufts(c, ox, oz, 10.0, 50, "ground", 3, PackedVector2Array([dp, dp]))
 	D.weather(c, spec, 0.45)
 	var vp := Vector2(ox, oz) + see * PoiCanvas.S
 	if D.used(spec, "view"):

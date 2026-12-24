@@ -42,7 +42,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		return y if y > 0.06 else 0.0, "ground", "soil", "", [], 4, 1, func(x2: float, z2: float) -> bool: return Vector2(x2 / 4.6, (z2 - tz) / 3.8).length() < 1.0)
 	for cr2 in craters:
 		D.churn(c, "char", cr2.x, cr2.y, cr2.z, cr2.z, 0.3)
-	D.churn(c, "soil", side * 6.0, 5.2, 5.2, 3.0)
+	D.churn(c, "soil", side * 6.0, 5.5, 5.2, 3.0)
 	D.churn(c, "path", -side * 6.5, 1.5, 3.8, 4.5)
 	_trophy(c, 0.0, tz, old, D.used(spec, "names"))
 	match plan:

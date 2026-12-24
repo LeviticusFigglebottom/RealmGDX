@@ -68,7 +68,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			for w: float in [1.4, 0.0]:
 				c.hook("way", Vector3(0.0, 0.0, z0 + w)))
 	if robbed:
-		var heap := Vector2(-side * 2.7, zf + 2.6)
+		var heap := Vector2(-side * 3.7, zf + 3.0)
 		var hg := c.ground_m(heap.x, heap.y)
 		c.blob("soil", Vector3(c.vi(heap.x), hg, c.vk(heap.y)), Vector3(12.0, 7.0, 10.0), 0.1, true)
 		c.blob("soil", Vector3(c.vi(heap.x - side * 0.9), hg, c.vk(heap.y + 1.1)), Vector3(8.0, 4.0, 7.0), 0.1, true)
@@ -90,14 +90,14 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		D.candle(c, gp.x, gp.y + 0.95)
 		c.disc(D.GILT, c.vi(gp.x + 0.15), c.vk(gp.y + 1.35), 1.5, c.ground_m(gp.x + 0.15, gp.y + 1.35), c.ground_m(gp.x + 0.15, gp.y + 1.35), 1)
 	# Its own thing by the foot, on the side away from the guardian or behind her; and what lies about on the grass.
-	var ways := PackedVector2Array([Vector2(0.0, 18.0), Vector2(0.0, 10.4), Vector2(gp.x, gp.y + 1.5), Vector2(gp.x + side * 1.2, gp.y + 2.9), up[0]])
+	var ways := PackedVector2Array([Vector2(0.0, 18.0), Vector2(0.0, 10.4), Vector2(gp.x, gp.y + 1.5), Vector2(gp.x + side * 1.2, gp.y + 2.9), up[0], Vector2(-side * 0.5, zf + 1.8)])
 	Own.pick(c, ["tree", "wheel", "ring", "lamp", "masks", "head", "helm", "pyre"], (-side if c.r01() < 0.5 else side) * c.rrange(7.5, 14.0), c.rrange(10.5, 15.5))
 	Own.about(c, Vector2.ZERO, Vector2(12.5, 12.5), Vector2(16.5, 16.5), c.rint(2, 7), ways, 2.0)
 	D.weather(c, spec, 0.35)
 	D.hook(c, "act:respects", gp.x - side * 0.6, gp.y + 1.5, 0.0, PI)
 	D.hook(c, "act:read", gp.x + side * 1.2, gp.y + 2.9, 0.0, PI)
 	D.hook(c, "act:rob", 0.0, z0 + 1.6, 0.0, PI)
-	D.hook(c, "dig", 0.0, z0 + 1.6)
+	D.hook(c, "dig", -side * 0.5, zf + 1.8)                 # before the mouth of the sunk way: in it there is no room for a spade
 	D.hook(c, "view", side * 0.9, mc.y - 1.2)
 	D.crows(c, mc.x, mc.y - 0.6, 2, 1.5)
 
