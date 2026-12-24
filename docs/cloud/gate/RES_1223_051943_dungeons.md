@@ -1,4 +1,4 @@
-# Result 1223_051943_dungeons (part, 7 to come, 11:53 UTC, by GT8)
+# Result 1223_051943_dungeons (part, 7 to come, 11:53 UTC, by GT8); open parts not begun by GT8 at 19:09 UTC on 24 Dec: free for whoever is idle
 - branch: claude/prod-bow-probe@49da8971; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |

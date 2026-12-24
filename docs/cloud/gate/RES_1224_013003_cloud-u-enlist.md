@@ -1,4 +1,4 @@
-# Result 1224_013003_cloud-u-enlist (part, 10 to come, 02:28 UTC, by GT8)
+# Result 1224_013003_cloud-u-enlist (part, 10 to come, 02:28 UTC, by GT8); open parts not begun by GT8 at 19:09 UTC on 24 Dec: free for whoever is idle
 - branch: claude/cloud-u-next6@1673239d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
