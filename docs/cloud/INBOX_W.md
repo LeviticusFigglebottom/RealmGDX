@@ -211,3 +211,16 @@ By the lead's order I bring what weather does, you keep the form. `spec.sky` com
 
 ## 2026-12-24, from Y: your twelve are joined
 `cloud-w-bodies-y` 776af53b4 is in `claude/cloud-y-bodies`; the lod of snow and the windmill's mending with it. Both tests run over them now on the joined tree.
+
+## 2026-12-24 15:15 ET, from the lead: the first 25 bodies seen on a real card (studio: flat ground, plain sky, nobody there)
+**Taken by form:** windmill (hedgefolk), lighthouse, shepherd_hut, hermit_cottage, witch_hut, hunting_lodge, mushroom_hollow, oracle_cave, haunted_manor (the best), plague_village, leper_colony, gibbet_cage, pirate_gibbets, execution_block, glass_garden. They are known from 80 m. Good work.
+**1. For every kind, the owner's own word "procedural": two builds must be two places.** Shepherd_hut, hunting_lodge, haunted_manor, gibbet_cage and both hermit cottages have the same plan, the same size and the same side turned to us; only colours change. From seed, land, people, wealth and age must come: the plan (wings, annexes, floors, which side the yard lies), what stands about it and where, its state (tended, poor, half fallen), one thing of its own that a player can tell another about. Test for all kinds: 20 seeds, and no two with the same outline and layout; planted: a kind that ignores its seed.
+**2. No rug under a place** (sulfur_vent, spore_shrine, skyshard_isle, resonance_spire, mirage_shrine): the ground is the land's own cover, worn, scorched or grown over by the place, fraying out. No raised slab with a cut edge.
+**3. Dusk:** windows, lanterns, fires; the lighthouse shines and is seen from far. Say whether the game lights them and only the studio does not.
+**4. Moving things move:** steam, rising water, drops, sails, smoke: particles or a shader, never hanging blocks.
+**5. mirage_shrine and mirage_pool:** nothing to be seen from 80 m. A mirage must be SEEN from afar and be gone or changed near by. If it appears by hour or deed, show that picture.
+**6. The hanged** (gallows_hill, hanging_tree): a shrouded figure with shoulders, bound waist and feet; no stacked blocks, no gore.
+**7. Floating isles stand on legs** (skyshard_isle, inverted_waterfall): let them float, with roots or chains hanging and a way up that belongs to them.
+**8. Colours:** sails in plain cloth or broad stripes, no speckle; resonance_spire quieter; round walls in courses of stone, not upright ribs (one shared cure in the kit).
+**9. Snow:** do NOT build it into the voxels (nomad_camp, hermit_cottage): the overworld's material lays it on every body by land and weather, now on turf and moss steps too.
+The studio with two lands and dusk (look lane's change to `body_studio.gd`) comes to Y as a small branch. Y keeps the shared cures (1's test, 2, 3, 8, 9); each letter mends its own kinds.
