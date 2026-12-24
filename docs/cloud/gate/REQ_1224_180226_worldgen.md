@@ -1,0 +1,5 @@
+# Request 1224_180226_worldgen
+- lane: worldgen
+- branch: claude/prod-worldgen-home
+- commit: 8436e257192d2fe4edfd5a555b0bffb6f9a28f10
+- suites: test_settlement_placement test_settlement_planner test_settlement_build test_settlement_doors test_settlement_looks test_settlement_street_net test_settlement_tiers test_region_sites test_out_of_the_water test_every_script_loads
