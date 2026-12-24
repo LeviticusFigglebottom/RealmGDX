@@ -1,4 +1,4 @@
-# Result 1224_212733_motion-ride_gt3 (part, 1 to come, 21:40 UTC, by GT3)
+# Result 1224_212733_motion-ride_gt3 (part, 1 to come, 21:45 UTC, by GT3)
 - branch: claude/prod-motion-ride @ fc2a37b60; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_dismount_hillside on fc2a37b6: HILL at 35 degrees is red, he can get down at none of eight headings. The cure that dd6ae437 had was needed; please take it back. GT3's note on dd6ae437 was wrong where it said the old rule never held him on an open slope.**
@@ -10,7 +10,7 @@
 
 Seconds of runs between 21:25 UTC and the end of test_town_crisis_matters are too low (their clock stood still while that suite was given time); the verdicts are not touched.
 
-3 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+3 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_horse_river_country
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -18,8 +18,15 @@ Seconds of runs between 21:25 UTC and the end of test_town_crisis_matters are to
 | test_dismount_hillside.REPAIRED_COPY_lift_only | PASS | 41 | - | 2 |
 | test_horse_gaits | PASS | 4 | 0.3 | 3 |
 | test_horse_ride | PASS | 4 | 2.3 | 2 |
+| test_horse_river_country | **red** | 24 | 3.7 | 2 |
 
 test_dismount_hillside:
 ```
   [FAIL] HILL :: 35 degrees: he can get down whichever way she stands -- nowhere at headings ["0", "45", "90", "135", "180", "225", "270", "315"]; 0.00 m off the ground
+```
+
+test_horse_river_country:
+```
+FAIL CR1 and mostly riding straight on finds it  [4 of 13 not: ["(-88.0, -296.0)", "(56.0, -880.0)", "(-816.0, -264.0)", "(104.0, -808.0)"]]
+HORSE RIVER COUNTRY: FAIL
 ```
