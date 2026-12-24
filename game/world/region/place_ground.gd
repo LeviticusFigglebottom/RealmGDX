@@ -85,11 +85,31 @@ func fit(kind: String, near: Vector2, reach := 0.0, over := {}) -> Dictionary:
 		return pa.x < pb.x if pa.x != pb.x else pa.y < pb.y)
 	if spots.is_empty():
 		return _no(g + ":none")
+	var best := {}
 	for i in mini(spots.size(), TRIED):
 		var out := _look(kind, row, spots[i][1], float(spots[i][2]), spots[i][3])
-		if not out.is_empty():
+		if out.is_empty():
+			continue
+		if not row.has("flat_behind"):
 			return out
-	return {}
+		out["behind_m"] = _flat_behind(out, float(row["flat_behind"]))      # wished for, not asked: else the longest there is
+		if best.is_empty() or float(out["behind_m"]) > float(best["behind_m"]):
+			best = out
+		if float(best["behind_m"]) >= float(row["flat_behind"]):
+			break
+	return best
+
+
+## How far the ground behind a place runs on open, dry and within a metre and a half of its own level, `most` at the most.
+func _flat_behind(g: Dictionary, most: float) -> float:
+	var lh: Vector2 = g["half"]
+	for m in range(5, int(most) + 1, 5):
+		for sd: float in [-1.0, 0.0, 1.0]:
+			var p := (g["pos"] as Vector2) + Poi.turn_yaw(float(g["yaw"]), Vector2(sd * lh.x, -lh.y - m))
+			if Poi.wet(design, p.x, p.y) or absf(design.design_height(p.x, p.y) - float(g["y"])) > 1.5 or RegionSites._road_at(design, p.x, p.y).x < 0.5 \
+					or design.woods(p.x, p.y) > 0.5:
+				return m - 5.0
+	return most
 
 
 ## The place stands there: nothing else is put on it.
