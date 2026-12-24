@@ -1,6 +1,6 @@
-# Result 1224_210459_cloud-y-bodies-country_gt10 (part, 8 to come, by GT10)
+# Result 1224_210459_cloud-y-bodies-country_gt10 (part, 1 to come, by GT10)
 - branch: claude/cloud-y-bodies-country @ 61661e52; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 5 red, 8 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 5
+- **4 pass, 5 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 5
 
 **Taken by GT10, 21:06 UTC: test_place_bodies_stand part 3 and part 4, test_places_apart (Y_SEEDS=1,5,11), test_wild_places_data, test_sk_bodies, test_ct_bodies.** What is not named here is not mine.
 
@@ -18,6 +18,8 @@ The pairs (both kinds placed in each):
 "both_reds":
 - **standing_stones: red again, the same words at dusk and after dark. No chance.**
 - **mushroom_hollow is green this time:** the same digest before (fb65955a) and after the load. In part 4 the digest after the load was another one (4f7a5e00), so it comes and goes; 1 of 2 runs, both under load. The body may not have been laid whole yet when it was read, a guess.
+
+**21:54 UTC: superseded by ecd31571 (1224_215243). The pairs not begun are dropped;** the test there lets any place wear a missing kind, so all fourteen of a part are walked. glass_garden and mirage_pool were running and still end here.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
