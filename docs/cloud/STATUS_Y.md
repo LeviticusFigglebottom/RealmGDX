@@ -1,5 +1,12 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**2026-12-24 20:55 UTC.**
+- **join, expected 22:00 UTC:** the sha will be `claude/cloud-y-join8` (join7 + `claude/pc-country-ground` da4f449c8, so on next6's new base): all 2,836 scripts load. Green on join7 so far: G32 28/28, country_nests 8/8, country_places (GT7), scenic_reach 6/6, z_one_on_the_way, z_first_hour, save_released_formats, grounded_props, ws7. Running: onward_villages here, 16 more with GT3, GT6, GT7.
+- **Red, being looked at:** `n_week_e2e` 25/28 (quarry and farm earn too little, the hunter finds "no room"); GT3 runs it on next6 c1294f9b5 too, that says whose it is. `scenic_stand` ST7 (stump_school): the game is right, WE's fog and rain shorten the sight and the test did not know it; the test now asks in clear air.
+- **bodies' first sha, expected 23:00 UTC:** `claude/cloud-y-bodies-country`. On the country's tree four kinds were walked, all green but two lines of my own test (stars are read after dark; a shrine's keeper comes when it is tended), and nature's shrine stood in a corner of the necromancer's tower on seed 5: the corners are kept free now.
+- **New on `claude/cloud-y-bodies`:** grass short by a place and longer by and by (no disc, no edge); at a trot the rider's key reins in and asks, the next one sets him down; a battlefield knows how many years ago it was; **windows glow from dusk where somebody lives** (`PoiCanvas.pane`, the towns' leaded glass; in `B.window`, the huts, the windmill, the witch's hut, the toll bridge). The lead's studio, W's second drawing (each build another place), CT's work at the dwellers' places and SK's straight ways are in.
+- **The windmill was never among the green of PB13** (61 of 190 pairs alike); with W's new drawing 10 of 190. The test will ask for plan, height and yard each.
+
 **20:37 UTC. The bodies on the open country:** `claude/cloud-y-bodies-country` 9926fe4c3 = the bodies + join7 (next6 c1294f9b5) + `claude/pc-country-ground` da4f449c8. One conflict (N's angling and the water's own land, both kept). **2,914 scripts load**, theme, op, data, saves, fork lints clean. Its country tests run now. NOT READY.
 - The chalk figure: five downs, five horses (`y/bodies/chalk_five.jpg`, llvmpipe / NOT GPU-verified); PB13 1 of 190, and 0 and 0 on two other sets of twenty seeds.
 
