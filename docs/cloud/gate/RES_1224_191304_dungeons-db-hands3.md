@@ -1,12 +1,21 @@
-# Result 1224_191304_dungeons-db-hands3 (part, 22 to come, 19:33 UTC, by GT8)
+# Result 1224_191304_dungeons-db-hands3 (part, 21 to come, 19:34 UTC, by GT8)
 - branch: claude/cloud-db-hands@1ea49abc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | byhand_borrowed_supper | 0 | 294 | 0 | 0 |
+| byhand_house_that_counts | 0 | 254 | 0 | 0 |
 | byhand_pure | 0 | 859 | 0 | 0 |
 
 **byhand_borrowed_supper** (rc=0, 294 s)
+```
+PASS lines: 23
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+=== PUZZLES BY HAND ===
+SUMMARY: 23/23 PASS, 0 FAIL
+```
+
+**byhand_house_that_counts** (rc=0, 254 s)
 ```
 PASS lines: 23
 Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
