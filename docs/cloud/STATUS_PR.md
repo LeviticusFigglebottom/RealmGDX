@@ -2,15 +2,18 @@
 
 **2026-12-24 00:58 UTC: new session started (fresh account).** Carrying on from HANDOFF 23 Dec: `dark` and `wide` to be run and proved, on `cloud-pr-join5` (past + next5); then the gate, then the second blind reading.
 
-## 24 December, 02:25 UTC
-**One branch holds everything of this lane now: `claude/cloud-pr-six`** = past (kin, take over anyone, Free Cities) + `dark` + `wide` + `blind`, on Z's next6 2f63e23b4 (Z's word: it goes into next6). In work, NOT READY.
-- **The missed probe of shattered_provinces in U's soak (run UA): noise, no cause.** Seeds 1 to 100, year 100: the fire's shift of effective realms is +2.03 standard errors on seeds 1 to 10 (as U had it) and +0.74 on all hundred (paired by seed t = 0.89); of ten blocks of ten seeds only the first misses anything. The player's shift of the top share: +1.24. Row UB in `docs/WORLD_VITALITY.md` on the branch. Nothing changed for it.
-- **`dark` and `wide` had never been run, and `wide` did not load.** They run now. What playing them showed, mended on the branch:
-  - the arrow to the Vault led nowhere: he is sent to the signpost, and E there only drew roads on the map; the road itself opened with F7, which nobody tells him. The post opens the travel page now for him who knows of a way down along these roads;
-  - the torch could not be lit when the hounds were on him: in a fight the key offered nothing. It offers the torch now;
+## 24 December, 02:45 UTC
+**One branch holds everything of this lane: `claude/cloud-pr-six` b4aa142c7** = past (kin, take over anyone, Free Cities) + `dark` + `wide` + `blind`, on Z's next6 2f63e23b4 (Z's word: it goes into next6). **Its new suites are green; NOT READY until the lane's gate has run** (asked of GT7, `gate/REQ_*_cloud-pr-six.md`).
+- **Green on it:** every script loads; `test_hungry_night` 13 of 13, `test_wide_country_down` 12 of 12, `test_any_sword` 10 of 10, `test_we_sight_journey` (WE's); `chronicle_ci` with goldens but for one gate (below); `data_tools_ci` first half (one generated document written anew), second half running.
+- **`dark` and `wide` had never been run, and `wide` did not load.** What playing them showed, mended on the branch:
+  - **the road to the Vault led nowhere:** he is sent to the signpost, and E there only drew roads on the map; the road itself opened with F7, which nobody tells him. The post opens the travel page now for him who knows of a way down along these roads;
+  - **the torch could not be lit when the hounds were on him:** in a fight the key offered nothing. Then it failed with a raw word, for WE has built a hand light meanwhile. One light now, WE's: the night asks it whether it burns; a torch lasts 75 minutes where the nights are hungry and is used up; it burns on after a load; in rain it does not catch, the warning says so, and the market has a lantern;
   - a notice with a number in it (the pay) broke the sentence filler of the stories.
-- **Dark Age begins in a small town at last** (seed 11: 369 people where the largest has 2,852), three of five stalls bare, two measures of grain to a stranger, and after dark two hounds come from 61 m off, after a warning.
-- `chronicle_ci` on the branch: every gate but one passes, goldens too; the one (`config_fuzz`, a scratch folder test) is red on next6 without my work and told to Z.
+- **Dark Age begins in a small town at last** (seed 11: 369 people where the largest has 2,852): three of five stalls bare, no bunting, two measures of grain to a stranger, and after dark two hounds come from 61 m off, after a warning, and bite.
+- **The missed probe of shattered_provinces in U's soak (run UA): noise, no cause.** Seeds 1 to 100, year 100: the fire's shift of effective realms is +2.03 standard errors on seeds 1 to 10 (as U had it) and +0.74 on all hundred (paired by seed t = 0.89); of ten blocks of ten seeds only the first misses anything. The player's shift of the top share: +1.24. Row UB in `docs/WORLD_VITALITY.md`. Nothing changed for it.
+- **Red without my work, told to Z:** `config_fuzz`, a scratch folder test, on next6 itself.
+- **Running now:** the second blind playing, six worlds, seed 23; the soak of Free Cities; then `breadth.py --quick`.
+- **Trap:** the Vault needs more memory: two engines at most while a suite goes there. next6's shipped ground cache is stale until the lead bakes: a New Journey takes a minute longer.
 
 ## HANDOFF 23 Dec
 
