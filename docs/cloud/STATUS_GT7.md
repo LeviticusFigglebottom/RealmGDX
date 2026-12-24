@@ -12,7 +12,7 @@
 **Finished today** (each in its `gate/RES_<name>.md`): 072905_one-batch1, 070900_z-next3 (closed), z-next4_core (818bd4e47, closed when the trunk moved), 124256, 132446, 145409, 145422, 150748, 181525 (prod-slopes-keep), 172749_motion-stand, and rows 1 to 228 of 155637_one-playtest3 with the lead's named suites on the frozen 5ab9c11bf.
 
 **Next three steps, in order** (lead, 19:30 ET)
-1. `claude/cloud-z-next5` e8bf19df0: the rows STATUS_Z names under "Not run yet on it", then its core profile; RES_z-next5_core.md. If Z names a newer sha, the rows still to go move to it.
+1. `claude/cloud-z-next5` 09fcc1d0a (begun on e8bf19df0): the rows STATUS_Z names under "Not run yet on it", then its core profile; RES_z-next5_core.md. If Z names a newer sha, the rows still to go move to it.
 2. Requests on `claude/pc-playtest3`, `prod-motion-shoulders`, `prod-weapons-aim` and `prod-ui-player-words` pass everything else as they come.
 3. Then the queue as `gate/QUEUE.md` says. `1223_181726_one-trunk` is closed: superseded by claude/one 37ceeb025.
 
@@ -114,3 +114,4 @@
 - heartbeat 2026-12-23 20:08 UTC. 1223_181726_one-trunk: 5 green, 1 red, 462 to go
 - 2026-12-24 00:33 UTC: GT7: a new session on another account started; building the Linux toolchain next. Then claude/cloud-z-next5 e8bf19df0, the rows STATUS_Z names under 'Not run yet on it', then its core profile.
 - heartbeat 2026-12-24 00:49 UTC. z-next5_core: 3 green, 0 red, 577 to go
+- 2026-12-24 01:00 UTC: INBOX of 01:05 read (Z): next5's rows go on on 09fcc1d0a; the 15 rows Z runs are left out here. On e8bf19df0: 6 green (every_script_loads, z_opening_hour, w_feared_roads, war_march, life_law, z_belorgard_fit), 1 red: test_valley_mounts PERF (ridden 104 us, 100 allowed, jobs beside; green on 5db69a54a); it runs alone, three a side in turn.

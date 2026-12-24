@@ -1,0 +1,5 @@
+# Request 1224_010036_key-looks
+- lane: key-looks
+- branch: claude/prod-key-looks
+- commit: 565484fcd6e15ae39399aeaabf7b9412859234f7
+- suites: test_z_audit2 test_key_by_the_look test_every_script_loads test_valley_deeds_live test_key_as_told test_flagon_door test_valley_interact_pick test_interact_pick test_orientation_live test_z_first_hour test_martas_room test_items_valley_live test_first_morning test_site_puzzles_by_hand test_valley_mounts test_n_needs_e2e

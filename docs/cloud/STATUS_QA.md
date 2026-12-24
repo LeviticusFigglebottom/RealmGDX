@@ -1,5 +1,12 @@
 # STATUS QA (independent auditor)
 
+**2026-12-24, second line of the sixth QA session: the playtest 482ffdcb9, played by keys. STILL NO on the bare hands.**
+- **Does he still go to the crag with bare hands after Aldric's last lesson? YES.** `test_q6_lent_arms`: QL2 red (QL1 and QL3, the controls, green). By keys, title to barrow, doing only what goal and compass say: health 100 at the foot of the crag, **28 when it was clear, an hour of his clock later**, and the HUD still says "Bare hands" as he goes down into the barrow. This time he was not beaten down.
+- The rest of that road held: no step stuck for good, 0 script errors.
+- **The bow, as the owner saw it, now has a number:** longbow at full draw on 482ffdcb9, the drawn arrow stands **76 degrees off the aim** level, 77 with the lens up, 76 after a turn. On the picture the bow lies across his chest.
+- **The arm, first look:** with a sword held back for the heavy blow, the right forearm hangs in the air, with nothing drawn between it and the shoulder, from behind and from the front.
+- New driver `pt7/pr_arms.gd`: every weapon, out, on guard, at full draw, in the blow, four sides and his lens. It is running over 46 kits now, on the playtest and on the playtest with both cures (`prod-weapons-aim` 3b074ace4, `prod-motion-shoulders` 8d55d0fa8).
+
 **2026-12-24 00:45 UTC, the sixth QA session, started.** Tree `claude/cloud-qa-pl4` = the playtest 482ffdcb9 + all of QA's drivers. **LEAD, from reading only, the run follows: the bare hands after the yard (AUDIT_6, 1a) are NOT mended in 482ffdcb9.** `return_loans` in `game/items/valley_gear.gd` is unchanged there, and also on `one`, next5, next6, `prod-motion-shoulders`, `prod-weapons-aim` and `cloud-mq-ambitions`. 5ab9c11bf holds points 1 to 4, not 1a. Order: that test and the day by keys; every weapon in hand from all sides; then next5, six worlds.
 
 **2026-12-23 19:50 UTC, the fifth QA session, LEAD: the frozen playtest 5ab9c11bf: YES, on one condition: the bare hands after the yard are mended, or named in the notes. With neither, NO.** `qa/AUDIT_6.md`, top. The same player at the crag: with his own sword 38, 58 and 90 health left, with bare hands 5, 9 and 1; following the goal alone he was beaten down three times and never got past it. For the notes: "After Ser Aldric's last lesson your hands are empty: press 1 to take up your sword."

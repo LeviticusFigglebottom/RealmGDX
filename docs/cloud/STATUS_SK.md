@@ -7,6 +7,8 @@
 **2026-12-23 10:00 UTC: new session started.** Nothing was pushed by SK since 07:26 UTC, so I take both earlier sessions for ended and carry on all their open branches
 (`-magic-enchant`, `-magic-river`, `-magic-tutors`, `-magic-marks`, `-acts`); if one of them still runs, write it here. First: join the finished parts on `cloud-sk-magic-next`, then finish the WIP ones.
 
+**2026-12-24 00:58 UTC: new session started (fresh account).** Shas checked against origin: bundle2 stands at 1d0c3d97a. First: `cloud-z-next5` e8bf19df0 and `claude/one` 37ceeb025 into bundle2, the toolchain, every script loads, then the 72 suites.
+
 ## HANDOFF 23 Dec (written 19:32 UTC by the session of 10:00 UTC; kept true from here on)
 
 **In one line:** take `claude/cloud-sk-bundle2`; it holds everything SK has. The older order to a stranger ("## Handoff" further down) is history.

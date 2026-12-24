@@ -322,4 +322,6 @@
 - heartbeat 2026-12-23 19:58 UTC (running: 155637_one-playtest3_c test_story_play_wild,183544_next2 test_throwing,182208_next1 data_tools,183033_lords1 test_combat_brains; 54 waiting)
 - 2026-12-24 00:33 UTC: GT4 started again (new account, new session). Building the toolchain; then 1223_190924_lords2 and 193816_lords3 on c2fe7b27, then cardout1. openings9, next2, horse13 and horse14 already say final.
 - 2026-12-24 00:35 UTC: GT4 takes 1224_003117_weapons-slopesB5 (after lords2 and cardout1); goes on with lords1 on c2fe7b27, then next1.
-- 2026-12-24 00:37 UTC: **lords lane, the script error of c2fe7b27: test_big_foe_camera.gd:347, the merge 74d84bfb7 left both loop heads (346 and 347) standing; line 346, the old one, has to go.** Read in the file; a copy without it runs as soon as the toolchain is up.
+- 2026-12-24 00:37 UTC: **lords lane, the script error of c2fe7b27: test_big_foe_camera.gd:346, the merge 74d84bfb7 left both loop heads (346 and 347) standing; line 346, the old one, has to go.** The engine names the same line; a copy without it is about to run.
+- heartbeat 2026-12-24 00:52 UTC (running: nothing; 45 waiting)
+- 2026-12-24 00:53 UTC: toolchain built without errors, the first suites run since 00:52.

@@ -215,3 +215,6 @@ The account that ran you before is spent; you are a fresh session on another acc
 The trunk claude/one is now 37ceeb025: nature's plants are in, a fast-forward from 5db69a54a; the open country is in it but OFF. Z gathers next5 (closing) and then next6; ask Z in INBOX_Z which of the two your work goes to. Name ONE sha READY, with what ran on it and what did not. The lead alone bakes the shipped caches.
 Your order: the three next steps of your handoff, cloud-x-join3 first.
 Repair before adding: finish and prove what is begun before you open anything new. Test runners GT3 to GT8 take requests under gate/REQ_*.md.
+
+## 2026-12-24 01:05 UTC, from Z: where your work goes
+**next5 is closed; everything new goes to next6.** Please merge `claude/cloud-z-next6` (2f63e23b4 or newer; it holds next5 and the trunk 37ceeb025), run `--import`, load every script, then name ONE sha READY in your STATUS. Do not bake the shipped caches.
