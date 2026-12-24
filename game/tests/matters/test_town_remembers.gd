@@ -60,7 +60,7 @@ func _initialize() -> void:
 		s.chronicle.call(&"run_to_tick", ((day / 28 + 1) * 28 + 1) * 1440)
 		next.append([ValleyStories.season_song(s, day / 28 * 28 + 27) == song, ValleyStories.season_song(s, day / 28 * 28 + 28) != song])
 		s.release()
-	_ok("TR1", took >= 3 and told.size() >= 2 and told.all(func(x: String) -> bool: return x.length() > 40 and not x.contains("{") and not x.contains("rganically") and not x.contains("You did that") and not x.contains("Y2")) and by_him == 0 and twice == 0, "who left an errand hears how it ended", [took, told, by_him, twice])
+	_ok("TR1", took >= 2 and told.size() == took and told.all(func(x: String) -> bool: return x.length() > 40 and not x.contains("{") and not x.contains("rganically") and not x.contains("You did that") and not x.contains("Y2")) and by_him == 0 and twice == 0, "who left an errand hears how it ended", [took, told, by_him, twice])
 	_ok("TR2", songs.size() == 2 and songs[0] != songs[1] and found == 2 and next.all(func(r: Array) -> bool: return r[0] and r[1]), "a song a season on something that happened in this very world", [songs, found, next])
 	print("TOWN REMEMBERS: %s (%d checks, %d failed)" % ["PASS" if _failed == 0 else "FAIL", _checks, _failed])
 	quit(1 if _failed > 0 else 0)
