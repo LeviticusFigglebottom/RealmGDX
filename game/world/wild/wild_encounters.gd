@@ -10,7 +10,7 @@ extends RefCounted
 ##                    him in the wild), with placeholder bodies when the valley draws (never headless).
 ##   interact         "[E] Speak with the toll-takers" (the kind's prompt) opens the card: the scene, the facts
 ##                    (money carried, their number, the hour), 3-5 choices with their price and risk in the hint.
-##   a choice         money (the one ledger of it), time (the Chronicle runs on: ValleyDeeds.advance_minutes), wounds,
+##   a choice         money (the one ledger of it), time (the clock runs on: ValleyOrientation.pass_minutes), wounds,
 ##                    goods, standing with the realm that holds the place (FactionLedger via
 ##                    ProgressionWorld.dispatch_deed), a deed in Belorgard's PersonStore (ValleyDeeds.record, told to
 ##                    the watch captain, the innkeeper or the priest, so the law and the town's talk answer), a
@@ -202,6 +202,45 @@ func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
 	_live[slot] = e
 	_build_bodies(lv, e)
 	return last_draw
+
+
+## Lane N waking (docs/cloud/n/reach/waking.md): a party another system knows to be at `at` (the outlaw chief's men, the
+## watch on its round) stands there as the slot's encounter, met already: `kind`, the `hook` whose source hears the
+## outcome, `count` of them (0: as the kind casts). One at a time: {} while another stands.
+func stand_at(lv: Node, kind: String, hook: Dictionary, at: Vector3, count := 0) -> Dictionary:
+	var slot := _slot(lv)
+	var pa: Variant = lv.get(&"player_actor")
+	if _live.has(slot) or not (pa is Node3D) or not road_party_of(lv, slot).is_empty():
+		return {}
+	var log := WildEncounterLog.of(lv.get(&"session"))
+	var st := log.slot(slot)
+	var place := place_info(lv, (pa as Node3D).global_position)
+	var n := int(st["checks"])
+	st["checks"] = n + 1
+	var e := _make(lv, kind, read_world(lv, place), place, hook, n, now_min(lv), at)
+	if e.is_empty():
+		return {}
+	if count > 0:
+		(e["cast"] as Dictionary)["count"] = count
+		(e["vars"] as Dictionary)["count"] = count
+		(e["vars"] as Dictionary)["count_word"] = _count_word(count)
+	e["met"] = true
+	e["ground"] = ground_of(place, at, (pa as Node3D).global_position)
+	log.remember(slot, kind, _pacing())
+	st["last_m"] = st["walked_m"]
+	st["last_min"] = now_min(lv)
+	st["last_play_s"] = float(st.get("play_s", 0.0))
+	_live[slot] = e
+	_build_bodies(lv, e)
+	return e
+
+
+## Lane N waking: the party that stood here never saw him and goes on: traced as passed.
+func pass_by(lv: Node) -> void:
+	var slot := _slot(lv)
+	var e: Dictionary = _live.get(slot, {})
+	if not e.is_empty() and String(e["state"]) == "waiting":
+		_leave_behind(lv, slot, e)
 
 
 ## The facts at `place` for the local slot.

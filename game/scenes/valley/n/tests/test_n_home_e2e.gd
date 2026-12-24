@@ -19,6 +19,7 @@ extends SceneTree
 ##   ORPHANS none at teardown
 ## Exit code = failures. Run: godot --headless --path game --script res://scenes/valley/n/tests/test_n_home_e2e.gd
 
+const LJ := preload("res://tests/life/life_journey.gd")
 const SCENE_LAUNCHER := "res://scenes/launcher.tscn"
 const PLAN := "plot_shopfront"
 const SHOP := "bakery"  # theme-lint: ok (HomesteadBusinessSim business kind id)
@@ -216,6 +217,7 @@ func _camp_until_day(lv: LivingValley, hs: ValleyHomestead, slot: int) -> int:
 		if not hs.card_open():
 			break
 		await _pick(hs, "camp")
+		await LJ.through_night(self, lv)       # now and then somebody wakes him (test_n_waking_e2e)
 		await _frames(4)
 		n += 1
 	return n
@@ -320,6 +322,8 @@ func _section_play() -> void:
 			for g: String in need.keys():
 				var each := lv.session.surfaces.buy_price(StringName(g))
 				var market0 := hs.market_has(g)
+				var asked := func(n: int) -> int: return lv.session.surfaces.lot_cost(slot, StringName(g), n)     # each unit dearer than the last
+				var sums: Array = range(0, int(need[g]) + 1).map(asked)
 				if _coin(lv) < each * mini(int(need[g]), market0) + 200:
 					await _pick(hs, "leave")
 					await _earn(lv, each * mini(int(need[g]), market0) + 400)
@@ -332,7 +336,7 @@ func _section_play() -> void:
 				if market0 > 0 and not _market_checked:
 					_market_checked = true
 					_ok("BUILD", "%s sent for at the market: the market's stock falls, the purse pays its price, the site gets it" % g,
-						got > 0 and hs.market_has(g) == market0 - got and _coin(lv) == c0 - each * got and _readings_agree(lv),
+						got > 0 and hs.market_has(g) == market0 - got and _coin(lv) == c0 - int(sums[got]) and _readings_agree(lv),
 						"each=%d got=%d market %d->%d purse %d->%d" % [each, got, market0, hs.market_has(g), c0, _coin(lv)])
 			if not hs.missing(slot).is_empty():
 				if not _short_checked:

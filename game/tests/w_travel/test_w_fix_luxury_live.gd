@@ -22,7 +22,7 @@ extends SceneTree
 const QP := preload("res://tests/qa/qa_play_common.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
 const HONEST_DAY_CP := 75     # QA audit 2 (PLAY_2 R3-T8): a forge shift and three stews, once the start stock is gone
-const SOURCE := "Wilimere"
+const RAW := "Wilimere"
 
 var p: QP
 var _passed := 0
@@ -45,6 +45,12 @@ func _gate(gid: String, cond: bool, title: String, detail: Variant = "") -> void
 	else:
 		_failed += 1
 		print("  [FAIL] " + line)
+
+
+## Wilimere as a player reads it: with the wide country off the roster's upland town goes by Halungard (ValleyMap.UPLAND_NAME).
+static func _source() -> String:
+	var up: PackedStringArray = ChronicleFormat.upland_town
+	return String(up[1]) if up.size() == 2 and String(up[0]) == RAW else RAW
 
 
 func _dp() -> ValleyDeedsPresenter:
@@ -187,7 +193,7 @@ func _run() -> void:
 
 	# L2/L3 at the waystone: the line to Wilimere with the pack's goods.
 	var wc := await _waystone_card()
-	var row := _trip_row(wc, SOURCE)
+	var row := _trip_row(wc, _source())
 	var hint := String(row.get("hint", ""))
 	var rx := RegEx.create_from_string("Word from there: (.+) fetches (\\d+) coppers? a unit \\(here (\\d+) coppers?\\)")
 	var mm := rx.search(hint)
@@ -201,7 +207,7 @@ func _run() -> void:
 	_gate("L2", here_ok, "HERE: the waystone's 'here' is the stall's price now", here_detail)
 	var plan: Dictionary = {}
 	for d: Dictionary in ValleyRoadTravel.find(p.v).destinations(p.v.local_slot):
-		if String(d["name"]) == SOURCE:
+		if String(d["name"]) == _source():
 
 			plan = d["plan"]
 	var rxr := RegEx.create_from_string("road risk (\\d+)%")
@@ -221,8 +227,8 @@ func _run() -> void:
 	for day in 3:
 		var purse0 := p.purse()
 		var told := 0
-		var go := await _trip(SOURCE)
-		print("  day %d: to %s at %s, road '%s'" % [day + 1, SOURCE, p.clock(), String(go.get("met", ""))])
+		var go := await _trip(_source())
+		print("  day %d: to %s at %s, road '%s'" % [day + 1, _source(), p.clock(), String(go.get("met", ""))])
 		# What Belorgard pays, as Wilimere's waystone tells it (the trader's knowledge).
 		var bc := await _waystone_card()
 		var brow := _trip_row(bc, "Belorgard")
@@ -272,7 +278,7 @@ func _run() -> void:
 	var rising := buys_d1.size() >= 2
 	for i in range(1, buys_d1.size()):
 		rising = rising and int(buys_d1[i]) > int(buys_d1[i - 1])
-	_gate("L4", rising, "DEARTH: each luxury bought in %s costs more than the one before" % SOURCE, str(buys_d1))
+	_gate("L4", rising, "DEARTH: each luxury bought in %s costs more than the one before" % _source(), str(buys_d1))
 	if sells_d1.size() < 2:
 		sells_d1 = start_sold + sells_d1
 	var thin := sells_d1.size() >= 2

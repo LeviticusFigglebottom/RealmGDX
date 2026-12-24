@@ -3833,6 +3833,26 @@
    "collections": []
   },
   {
+   "id": "ai.valley_hands",
+   "match": "ai/valley_hands.json",
+   "collections": []
+  },
+  {
+   "id": "ai.valley_upland",
+   "match": "ai/valley_upland.json",
+   "collections": []
+  },
+  {
+   "id": "ai.cart_share",
+   "match": "ai/cart_share.json",
+   "collections": []
+  },
+  {
+   "id": "ai.night_waking",
+   "match": "ai/night_waking.json",
+   "collections": []
+  },
+  {
    "id": "themes.theme",
    "match": "themes/*/theme.json",
    "collections": []

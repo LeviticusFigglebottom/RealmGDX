@@ -532,6 +532,7 @@ func _gate_child(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 func _gate_death(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 	var st0 := vf.state(slot)
 	var parent := String(st0.get("full_name", ""))
+	(vf._live_state(slot)["children"] as Array)[0]["born_day"] = vf.day() - int(ValleyFamily.sec("children")["grown_after_days"])   # the days a child takes to grow are not waited out here
 	var heir := vf.heir_of(slot)
 	var coin0 := vf.coin(slot)
 	var camp: Vector3 = lv.combat_encounters.get(&"_bandit_home")

@@ -927,8 +927,39 @@ static func _noun(kind_id: String) -> String:
 	return String((TownCatalog.kind(kind_id).get("words", {}) as Dictionary).get("noun", ""))
 
 
-## The few lines of how the weeks went (newest first), the rival, a buyer's offer.
-static func summary(e: Dictionary, town_name: String, running := "") -> String:
+## What the house did yesterday, one line a day (QA ROWS_3 V109: the page said the same sentence for six days). Built
+## from the entry as it stands: who works there, its prices, its rival. The lines are walked through day by day, so none
+## comes twice in a week. "" on the day it became his, and in a theme without the words.
+static func day_line(e: Dictionary, day: int) -> String:
+	var since := int(e.get("since", 0))
+	if day <= since:
+		return ""
+	var own: Dictionary = doc().get("words", {}) as Dictionary
+	var src: Dictionary = own.get("day_lines", {}) as Dictionary
+	var pool: Array = []
+	pool.append_array(src.get("any", []) as Array)
+	pool.append_array(src.get(String(e.get("markup", "fair")), []) as Array)
+	var staff: Array = e.get("staff", []) as Array
+	if staff.is_empty():
+		pool.append_array(src.get("alone", []) as Array)
+	for w_v: Variant in staff:
+		var w := w_v as Dictionary
+		for t: String in (src.get(String(w.get("trait", "")), []) as Array):
+			pool.append(t.replace("{who}", String(w.get("name", ""))))
+	var rv: Dictionary = e.get("rival", {}) as Dictionary
+	if not rv.is_empty() and not bool(rv.get("gone", false)):
+		for t2: String in (src.get("rival_" + String(rv.get("markup", "fair")), []) as Array):
+			pool.append(t2.replace("{rival}", String(rv.get("name", ""))))
+	if pool.is_empty():
+		return ""
+	# Three steps at a time through a list whose length three does not divide: what is his own comes in among the rest.
+	var n := pool.size()
+	var stride := 3 if n % 3 != 0 else (1 if n % 2 == 0 else 2)
+	return String(pool[posmod(_ent(0, String(e.get("bid", ""))) + (day - since) * stride, n)])
+
+
+## The few lines of how the weeks went (newest first), the week that runs or (`day`) what yesterday brought, the rival, a buyer's offer.
+static func summary(e: Dictionary, town_name: String, running := "", day := -1) -> String:
 	var mw := _money_word()
 	var lines: Array[String] = []
 	if running != "":
@@ -948,6 +979,9 @@ static func summary(e: Dictionary, town_name: String, running := "") -> String:
 		lines.append(line)
 	if led.is_empty():
 		lines.append(word("page_body_new"))
+	var yesterday := day_line(e, day) if running == "" else ""          # the running week tells of yesterday itself (day_note)
+	if yesterday != "":
+		lines.append(yesterday)
 	var r: Dictionary = e.get("rival", {}) as Dictionary
 	if r.is_empty():
 		lines.append(TownModel.fill(word("no_rival"), {"town": town_name}))
@@ -1014,7 +1048,7 @@ func page(tl: Object, lv: Node, bid: String, extra: String, out: Dictionary) -> 
 	var e := entry(rec, bid)
 	var mw := _money_word()
 	var town: Dictionary = tl.call(&"town_of", lv, String(e["sid"])) as Dictionary
-	var body := summary(e, String(town.get("name", "")), running_line(e, TownLife.today(lv), _ctx(tl, lv, e)))
+	var body := summary(e, String(town.get("name", "")), running_line(e, TownLife.today(lv), _ctx(tl, lv, e)), TownLife.today(lv))
 	if extra != "":
 		body = extra + "\n\n" + body
 	var choices: Array = []
