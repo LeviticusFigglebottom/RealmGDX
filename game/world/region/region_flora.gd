@@ -23,6 +23,7 @@ var nature: NatureDesign = null       # deer paths, glades, gloom and age of the
 var _climb_on := OS.get_environment("REALM_CLIMB") != "0"      # 0: the slopes as they were, for pictures beside each other
 var moods := {}                       # ground_plants.json `moods`: the biomes where fey and stark patches may lie
 var home := {}                       # tree species of Belorgard's design -> entry ("" for any other); empty without fine flora
+var _dead_as := {}                    # a dead tree of the pages -> the shapes it takes there (data `dead_as`), as _draw wants them
 var _home_as := {}                    # what stands in Belorgard where another climate lies on it: temperate kind -> kinds (data `home_as`)
 var _snow := PackedVector2Array()     # per biome: its snow line and how soft it is (biome_looks.json); INF: no snow
 var _snow_from := INF                 # no snow lies lower than this
@@ -110,6 +111,12 @@ func _init(p_design: RegionDesign, p_data: Dictionary, p_seed := 0, home_land :=
 			if (moods.get("stark_in", []) as Array).has(String(id2)):
 				seen["oak_dead"] = true
 				seen["charred_snag"] = true
+	if is_instance_valid(nature):
+		for dead: String in data.get("dead_as", {}):
+			if seen.has(dead):
+				_dead_as[dead] = _tally(data["dead_as"][dead])
+				for kind2: String in data["dead_as"][dead]:
+					seen[kind2] = true
 		_read_snow(ids, seen)
 	names = seen.keys()
 	names.sort()
@@ -195,16 +202,20 @@ static func _prepare(e: Dictionary) -> Dictionary:
 		e = e.duplicate()
 		e["shore"] = SHORE
 	for key in ["trees", "under", "rocks", "waterside", "shore", "far_trees"]:
-		var src: Dictionary = e.get(key, {})
-		var ks: Array = src.keys()
-		ks.sort()
-		var cum := PackedFloat32Array()
-		var acc := 0.0
-		for k: String in ks:
-			acc += float(src[k])
-			cum.append(acc)
-		out[key] = [ks, cum]
+		out[key] = _tally(e.get(key, {}))
 	return out
+
+
+## {kind: weight} as _draw wants it: [the kinds in order, their weights summed up].
+static func _tally(src: Dictionary) -> Array:
+	var ks: Array = src.keys()
+	ks.sort()
+	var cum := PackedFloat32Array()
+	var acc := 0.0
+	for k: String in ks:
+		acc += float(src[k])
+		cum.append(acc)
+	return [ks, cum]
 
 
 static func _draw(list: Array, u: float) -> String:
@@ -435,7 +446,12 @@ func _choose_of(e: Dictionary, bi: int, bid: String, x: float, z: float, gi: int
 			if mu < md.x * 0.55 and (moods.get("fey_in", []) as Array).has(bid):
 				v = String(e.get("fey_tree", "blossom")) if mu < md.x * 0.47 else "giant_cap_teal"
 			elif mu < md.y * 0.48 and (moods.get("stark_in", []) as Array).has(bid):
-				v = "oak_dead" if mu < md.y * 0.42 else "charred_snag"
+				# A wood that has lost heart: one tree in fifteen is dead, not every third one, and some of those lie.
+				v = "oak_dead" if mu < md.y * 0.07 else ("charred_snag" if mu < md.y * 0.08 else v)
+				if mu >= md.y * 0.08 and mu < md.y * 0.12:
+					return ["deadfall", false]
+			if bid != "home" and _dead_as.has(v):
+				v = _draw(_dead_as[v], _h2(gi, gj, s + 511))       # no two dead trunks beside each other are one shape
 		return [v, true] if v != "" else [""]
 	var p_under := (fw * 0.30 + (0.10 if copse > 0.7 else 0.012) + rw * 0.05) * float(e.get("under_mul", 1.0)) + float(e.get("under_add", 0.0))
 	if float(b.get("reed_weight", 0.0)) > 0.25:
