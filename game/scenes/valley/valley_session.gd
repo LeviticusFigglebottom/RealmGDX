@@ -533,8 +533,13 @@ func m9_m11_m13_status(player_slot: int = 0) -> Dictionary:
 func surface_biome(world_biome: String) -> String:
 	if lands_told or home_land != "":      # Belorgard wears a land of this climate; round it every land has its own weather
 		return LandOf.home(self) if world_biome in ["", LandOf.MEADOW] else world_biome
-	var climate := _JourneyKnobs.weather_biome(_JourneyKnobs.overrides_of(self))
+	var climate := _climate_land()
 	return climate if climate != "" else world_biome
+
+
+## The land the realm's rules set for the journey's weather (world.climate), "" when they set none.
+func _climate_land() -> String:
+	return _JourneyKnobs.weather_biome(_JourneyKnobs.overrides_of(self))
 
 
 ## The biome the active hamlet lives under: the journey's world.climate when the realm's rules set one (lane
@@ -544,7 +549,7 @@ func active_hamlet_biome() -> String:
 		return LandOf.here(self)
 	if home_land != "":
 		return home_land
-	var climate := _JourneyKnobs.weather_biome(_JourneyKnobs.overrides_of(self))
+	var climate := _climate_land()
 	if climate != "":
 		return climate
 	if valley_map != null:
@@ -560,11 +565,11 @@ func active_hamlet_biome() -> String:
 func home_biome() -> String:
 	if lands_told or home_land != "":
 		return LandOf.home(self)
-	var climate := _JourneyKnobs.weather_biome(_JourneyKnobs.overrides_of(self))
+	var climate := _climate_land()
 	if climate != "":
 		return climate
 	var b := String(valley_map.hub_hamlet().get("biome", "")).strip_edges().to_lower() if valley_map != null else ""
-	return b if b != "" else "temperate_meadow"
+	return b if b != "" else LandOf.MEADOW
 
 
 ## Synchronizes authoritative WeatherClimateSim to the active hamlet biome & Chronicle tick.

@@ -801,6 +801,7 @@ func _string(d: Dictionary) -> void:
 		var m := T.box(n, Vector3.ZERO, Vector3(5.0 - float(k % 3), 1.0, 1.2), "bone")
 		m.global_position = p + Vector3(cos(ang), 0.02, sin(ang)) * (0.35 + 0.12 * float(k))
 		m.rotation.y = ang * 2.0
+	DbBarrowThings.joined(n)
 
 
 ## Metres of air over a stand cell.
@@ -825,3 +826,4 @@ func _draw_stones() -> void:
 	n.global_position = stones - Vector3(0.0, 0.3 * S, 0.0)
 	for r: Array in [[-3.0, 0.0, 3.0], [1.0, 2.0, 3.5], [2.0, -3.0, 2.5], [-2.0, 4.0, 2.5], [5.0, 0.0, 2.0], [0.0, 0.0, 2.5]]:
 		site.things.box(n, Vector3(float(r[0]), 0.0 if float(r[0]) != 0.0 else 2.5, float(r[1])), Vector3(float(r[2]), float(r[2]) * 0.8, float(r[2]) * 0.9), "stone", float(r[0]))
+	DbBarrowThings.joined(n)

@@ -1064,9 +1064,7 @@ func _carry_weather_biome(rlook: RegionBiomeLook, at: Vector3, dominant: String)
 		_weather_carry.adopt(ws.surface_land())            # a journey opened (or begun): the land its weather had come to
 	var share := float(rlook.weights_at(at).get(dominant, 1.0))
 	if world != null and dominant == String(world.biome_id):       # home lives under the journey's climate, as it does without the country
-		var jk := preload("res://core/journey_knobs.gd")
-		var climate := jk.weather_biome(jk.overrides_of(session))
-		dominant = climate if climate != "" else dominant
+		dominant = session.home_biome()
 	var allowed := func(b: String, st: String) -> bool:
 		return ws == null or int((ws.get_biome_seasonal_profile(b, ws.season_index)["state_weights_bps"] as Dictionary).get(st, 0)) > 0
 	var was_at := _carry_at
