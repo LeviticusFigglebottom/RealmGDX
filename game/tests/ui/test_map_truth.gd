@@ -352,6 +352,12 @@ func _go() -> void:
 		await _frames(3)
 	var width_marked: Array = await wide_at.call()
 	u.check(width_marked == width, "MT11: the column keeps its width when he has looked about and marked, so the map does not jump", [width, width_marked])
+	var chosen := {}
+	for p: Dictionary in (mp.get(&"_chart") as Dictionary)["places"]:
+		if bool(p["known"]) and not chosen.has(p["kind"]):
+			mp.select_site(int(p["id"]))
+			chosen[p["kind"]] = await wide_at.call()
+	u.check(chosen.size() > 1 and chosen.values().all(func(w: Array) -> bool: return w == width), "MT11: nor does it change with the place he chooses", [width, chosen])
 	var laid: Array = atlas.slot(0)["notes"]
 	u.check(laid.size() == 2 and laid.all(func(n: Dictionary) -> bool: return Vector2(float(n["pos"][0]) - foot.x, float(n["pos"][1]) - foot.z).length() < 1.5),
 		"MT11: two kinds of mark where he stands, the same one laid once", laid)

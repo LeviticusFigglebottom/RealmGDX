@@ -333,7 +333,7 @@ func _lay_out() -> Array[Dictionary]:
 			var by: Array[Rect2] = taken.duplicate()
 			if not want.is_empty():
 				by.append(Rect2((want[0]["at"] as Vector2) - Vector2.ONE * 19.0 * k, Vector2.ONE * 38.0 * k))
-			pin_at = _clear_of(pin_at - Vector2(0, 14) * k, 16.0 * k, by) + Vector2(0, 14) * k
+			pin_at = _clear_of(pin_at - Vector2(0, 13) * k, 18.0 * k, by) + Vector2(0, 13) * k
 		want.append({"what": "goal", "at": pin_at, "h": 27.0 * k,
 			"text": String(goal.get("title", "")), "id": 0, "rank": -2, "off": not inside.has_point(g), "dir": (g - inside.get_center()).normalized()})
 	for p: Dictionary in pins:

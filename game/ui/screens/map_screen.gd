@@ -34,7 +34,7 @@ const GoalMark := preload("res://ui/kit/goal_mark.gd")
 const MARK_KINDS: Array[String] = ["danger", "harvest", "shelter", "cache", "errand"]      # chart_source.gd's
 const ZOOM_LOCAL := &"local"
 const ZOOM_WORLD := &"world"
-const COLUMN_DU := 225.0                 # the column beside the chart, no wider than its words need
+const COLUMN_DU := 264.0                 # the column beside the chart: its words and buttons go on to a second line, they never widen it
 const TOWN_M := 85.0                     # within so much of its green he is in the town
 
 const STRINGS := {
@@ -1073,7 +1073,7 @@ func _render_inspector() -> void:
 
 
 func _write_inspector() -> void:
-	_inspector_panel.custom_minimum_size.x = COLUMN_DU * lerpf(1.0, text_scale, 0.6)
+	_inspector_panel.custom_minimum_size.x = COLUMN_DU * lerpf(1.0, text_scale, 0.22)
 	_say_where()
 	_offer_survey()
 
@@ -1265,6 +1265,7 @@ func _offer_survey() -> void:
 		_said("SightWords")
 		var look := Button.new()
 		look.name = "SurveyButton"
+		look.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		look.pressed.connect(func() -> void:
 			land_surveyed.emit(player_slot)
 			_read_chart())
@@ -1417,6 +1418,7 @@ func _pin_button(at: Vector2, label: String) -> Button:
 		on = on or (p["at"] as Vector2).distance_to(at) < 2.0
 	var btn := Button.new()
 	btn.name = "PinButton"
+	btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	btn.text = _words("btn_del_pin" if on else "btn_add_pin")
 	btn.pressed.connect(func() -> void:
 		if on:
