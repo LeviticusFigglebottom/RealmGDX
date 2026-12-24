@@ -4,8 +4,8 @@ extends SceneTree
 ##        fence, the seam of two bodies, a slope of 50 degrees and a wall at the top of a slope of 40, he ends on the side he began
 ##   SO2  planted: the same step taken without asking whether the way is free brings men through
 ##   SO3  it is asked for only by one who wants to go and gets nowhere: not by one who stands, nor by one who walks in the open
-## `-- cost` measures a crowd of 24 at a wall with it and without.
-## godot --headless --fixed-fps 60 --path game --script res://actors/player/tests/test_slip_out.gd [-- cost]
+## `-- cost` measures what it takes a crowd of 24 at a wall; `-- planted` runs SO2 and SO3 alone.
+## godot --headless --fixed-fps 60 --path game --script res://actors/player/tests/test_slip_out.gd [-- cost|planted]
 
 const LANE_M := 12.0
 const ASLANT := [0.0, 0.6, -0.6]
@@ -133,14 +133,15 @@ func _run() -> void:
 		await _cost()
 		quit(0)
 		return
-	for run: bool in [false, true]:
+	for run: bool in ([] if "planted" in OS.get_cmdline_user_args() else [false, true]):
 		var got := await _press(run, 0.0)
 		var bare := await _press(run, 0.0, false)          # a slope of 50 degrees some climb by their step alone: that is not judged here
 		var more: Array = (got[0] as Array).filter(func(w: String) -> bool: return not w in (bare[0] as Array) or not w.begins_with("slope"))
 		_ok(more.is_empty() and int(got[1]) == THINGS.size() * ASLANT.size(), "SO1 %s ten seconds against %d things from three sides, all %d reached them, none is through: %s (up the slope with it: %d, without: %d)" % ["running" if run else "walking", THINGS.size(), got[1], more, (got[0] as Array).size() - more.size(), (bare[0] as Array).size()])
 	# (A blind step of one tick's length the engine pushes out again by itself; one as long as he is wide it does not.)
-	var blind := await _press(false, 0.6)
-	_ok((blind[0] as Array).size() > 3, "SO2 planted: with the way not asked for %d are through: %s" % [(blind[0] as Array).size(), blind[0]])
+	var blind := await _press(false, 0.7)
+	var held := THINGS.filter(func(t: String) -> bool: return not (blind[0] as Array).any(func(w: String) -> bool: return w.begins_with(t + ",")))
+	_ok(held.is_empty(), "SO2 planted: with the way not asked for %d are through, some at every kind of thing; not at: %s" % [(blind[0] as Array).size(), held])
 	# SO3: who stands and who walks freely never takes the finer step.
 	var a := Asker.new()
 	_host.add_child(a)
