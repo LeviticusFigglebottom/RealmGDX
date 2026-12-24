@@ -1,4 +1,4 @@
-# Result 1224_190919_dungeons (part, 1 to come, 23:02 UTC, by GT8)
+# Result 1224_190919_dungeons (part, 1 to come, 23:03 UTC, by GT8)
 - branch: claude/prod-words-whole@5f76546d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -141,7 +141,7 @@ WARNING: 300 ObjectDB instances were leaked at exit (run with `--verbose` for de
 
 test_site_puzzles_alone ran with every other game on the box suspended: **T1 green, 56679 ms** (the plans 16029, their riddles 15824, the proofs 9061).
 
-**Red: test_text_fit_in_world TW2 (the map, text at 1.75 on 1280x720: 8 cut words where 5 are allowed, all of the legend) and test_valley_player_words W2 (the smithy gives an empty toast).** Both run once more on 147930b4, the commit this branch stands on (BASE_147930b4_*).
+**Red: test_text_fit_in_world TW2 (the map, text at 1.75 on 1280x720: 8 cut words where 5 are allowed, all of the legend) and test_valley_player_words W2 (the smithy gives an empty toast).** **Neither is this branch's: 147930b4, the commit it stands on, has the same two rows red** (BASE_147930b4_*: 8 cut words of 5; the smithy's empty toast).
 
 **test_z_long_play LP4: one band of 14 is missed, S16, memory over 30 days:** static memory 1563.1 -> 1568.1 MB, 777 KB a day late in the run. All other rows are green. It runs once more on the base commit 147930b4 when there is room (19 minutes).
 
