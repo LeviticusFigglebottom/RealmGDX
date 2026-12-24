@@ -1,4 +1,4 @@
-# Result 1224_013644_dungeons (part, 1 to come, 02:31 UTC, by GT8)
+# Result 1224_013644_dungeons (final, 02:34 UTC, by GT8)
 - branch: claude/prod-puzzles-by-hand@dabb18cb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,7 @@
 | byhand_drowned_choir | 0 | 277 | 0 | 0 |
 | byhand_house_that_counts | 0 | 192 | 0 | 0 |
 | byhand_s1_ | 0 | 188 | 0 | 0 |
+| byhand_s4_ | 0 | 303 | 0 | 0 |
 | test_near_things | 0 | 125 | 0 | 0 |
 | test_site_presets | 0 | 282 | 0 | 0 |
 | test_site_puzzles | 0 | 110 | 0 | 0 |
@@ -42,6 +43,14 @@ PASS lines: 21
 Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 === PUZZLES BY HAND ===
 SUMMARY: 21/21 PASS, 0 FAIL
+```
+
+**byhand_s4_** (rc=0, 303 s)
+```
+PASS lines: 22
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+=== PUZZLES BY HAND ===
+SUMMARY: 22/22 PASS, 0 FAIL
 ```
 
 **test_near_things** (rc=0, 125 s)
