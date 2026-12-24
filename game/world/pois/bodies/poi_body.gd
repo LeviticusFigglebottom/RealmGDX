@@ -20,7 +20,7 @@ const DEEP_MIN_M := 1.0                  # foundations go this far under the flo
 const DEEP_MAX_M := 6.0
 const DID_DAYS := 8                      # what was done here is seen for so many days
 const LAYS: Array[String] = ["level", "open"]
-const MOTIONS: Array[String] = ["still", "wind", "turn", "sway", "bob", "toll", "gate"]
+const MOTIONS: Array[String] = ["still", "wind", "turn", "sway", "bob", "toll", "gate", "flow"]
 const WHENS: Array[String] = ["always", "day", "night", "work"]
 
 static var _rows: Dictionary = {}
@@ -336,7 +336,7 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 	c.clear_border()
 	c.sweep_floaters(land)
 	var out := _shape(c, visuals, Vector3(-c.cx, -c.gy, -c.cz))
-	out.merge({"kind": kind, "state": String(spec["state"]), "band": int(spec["band"]), "lights": c.lights, "flames": c.flames, "hooks": c.hooks, "floaters": c.removed_floaters, "counts": c.counts,
+	out.merge({"kind": kind, "state": String(spec["state"]), "band": int(spec["band"]), "marks": spec["marks"], "lights": c.lights, "flames": c.flames, "hooks": c.hooks, "floaters": c.removed_floaters, "counts": c.counts,
 		"sdigest": c.structure_digest(), "vdigest": c.voxel_digest(), "tall": float(c.sy - c.gy) * S, "size": Vector3(c.sx, c.sy, c.sz) * S, "parts": []})
 	if scr.has_method(&"parts"):
 		for p0: Dictionary in scr.call(&"parts", spec):

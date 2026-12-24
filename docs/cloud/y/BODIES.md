@@ -9,7 +9,7 @@ Lanes: `y sk w ct dg db u`, `cr` (creatures). Nobody edits another lane's file, 
    - `static func draw(c: PoiCanvas, spec: Dictionary) -> void`: the thing itself, in 1/8 m voxels. +Z is its front, `c.gy` the first layer over its floor. `c.vi(x) c.vk(z) c.vy(y)` turn metres into voxels; the primitives are PoiCanvas's (`fill, bands, courses, disc, ring, cone, blob, beam, post`), the ready things PoiSymbols' (`PoiSetpieceGrammar._symbols().draw("tent", c, x, z, rot, {...})`: 70 of them).
    - Shades by role, never by colour: `stone timber plank wall roof door cloth ground path sand snow bone lamp ...` (`data/themes/fantasy/lands/pois/_style.json`). The land and the people choose what a role is: that is how it belongs where it stands.
    - `static func parts(spec) -> Array` and `static func draw_part(id, c, spec) -> void`: what moves, each on its own canvas round its pivot. A part: `{id, at: Vector3 (pivot, metres), axis, half: Vector3, motion: "wind" | "turn" | "sway" | "bob" | "still", rate, amp, when: "always" | "day" | "night" | "work", yaw, solid}`. Sails gather and run down with the wind of the weather.
-     Also `toll` (`on: "<choice>"`, `swing_deg`: swings when that act is done and dies away) and `gate` (`travel` metres along its axis while `open`: set `open` from `spec`). A canvas that is not even about its pivot: `half: Vector2` (x, z), `height` over it, `footing` under it. `name` and `drive` are read as `id` and `motion`.
+     Also `flow` (runs along its axis and begins again after `travel` metres: falling water, steam; let its pattern repeat at that length), `toll` (`on: "<choice>"`, `swing_deg`: swings when that act is done and dies away) and `gate` (`travel` metres along its axis while `open`: set `open` from `spec`). A canvas that is not even about its pivot: `half: Vector2` (x, z), `height` over it, `footing` under it. `shown: "night"` or `"day"`: drawn only then. `name` and `drive` are read as `id` and `motion`.
    - What is no voxel (rising water, a mirage's lake): a part `{id, at, node: true, ...}` and `static func node_part(id, spec) -> Node3D`, called on the main thread when it is set down with a display. It must be cheap and bar nobody.
    - A shade no role has: `c.pal.register_group(&"tilework", ["#..."])` in `draw`, then `c.roles["tilework"] = &"tilework"`; 96 shades in all.
    - It runs on a worker: read `spec` and data only, no nodes, no RNG but `c.h c.r01 c.rrange c.rint` or `VoxelVolume.hash3(seed, ...)`.
@@ -23,7 +23,7 @@ Lanes: `y sk w ct dg db u`, `cr` (creatures). Nobody edits another lane's file, 
 | `ground` | worldgen's word (`rise bank shore cliff roadside ...`); keep it the same as in `data/world/place_ground.json` |
 | `spot` | [x, z] where one stands to use it: the place's own point. Keep the way to it from the front open |
 | `seen`, `found` | how far off it is drawn, and how far off it counts as found (default: half of `seen`, 160 at most) |
-| `people` | `[{hook: "person:miller", look: {role, sex, age_band}, holds, does, hours: [from, to], states}]` |
+| `people` | `[{hook: "person:miller", look: {role, sex, age_band}, holds, does, hours: [from, to], states, mark}]`; `mark: "tended"`: only while that holds |
 | `beasts` | `[{hook: "beast:hen", species, clip}]` |
 | `by_card` | choices of its card that are only talk or thought, with no thing to do them at |
 | `passes` | default `["state", "land"]`: the ruin cut, moss, snow, drifts laid over what you drew; `[]` if you do it yourself |

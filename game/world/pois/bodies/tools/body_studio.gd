@@ -2,7 +2,7 @@ extends SceneTree
 ## Draws any kind's body on any land, by itself, to judge its outline before it is walked to. Needs a display.
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 --path game \
 ##     --script res://world/pois/bodies/tools/body_studio.gd -- kinds=windmill [out=<dir>] [n=3] [lands=temperate_meadow:hearthfolk,taiga:fjordfolk]
-##     [state=intact|occupied|abandoned|ruined] [did=help,buy] [marks=tended] [hour=day|dusk|night] [slope=0.08] [far=1] [size=1280x720]
+##     [state=intact|occupied|abandoned|ruined] [did=help,buy] [marks=tended] [hour=day|dusk|night] [slope=0.08] [prosperity=0.1] [far=1] [size=1280x720]
 ## Each kind: `n` seeds (each on the next of `lands`) from three quarters, from a man's eyes at its spot, and from 80 m (as the
 ## player sees it there: what must tell him what it is); far=1 also draws the half-metre body that stands beyond 110 m, near by.
 ## A picture from Mesa's llvmpipe is NOT GPU-verified: say so where you show it.
@@ -60,7 +60,7 @@ func _run() -> void:
 				marks["did"][d] = 0
 			for m: String in String(_a.get("marks", "")).split(",", false):
 				marks[m] = true
-			var spec := PoiBody.spec_of(kind, 101 + i * 37, land.get_slice(":", 0), land.get_slice(":", 1), {"state": String(_a.get("state", "intact")), "marks": marks})
+			var spec := PoiBody.spec_of(kind, 101 + i * 37, land.get_slice(":", 0), land.get_slice(":", 1), {"state": String(_a.get("state", "intact")), "marks": marks, "facts": {"war": false, "famine": false, "prosperity": float(_a.get("prosperity", "1.0")), "years": -1}})
 			var slope := float(_a.get("slope", "0.0"))
 			var half := PoiBody.half_of(kind)
 			spec["relief"] = PoiBody.relief(kind, Vector2.ZERO, 0.0, 0.0, func(x: float, _z: float) -> float: return minf(0.0, (x - half.x) * slope))
@@ -68,6 +68,7 @@ func _run() -> void:
 			var u := PoiBodyStand.build(made, true, ow.material(), ow.glow_material(), PoiBody.seen_m(kind))
 			var node: Node3D = u["node"]
 			root.add_child(node)
+			node.position.y = PoiBodyStand.LIFT_M
 			_ground(node, spec, slope, half)
 			for l: Dictionary in u["lights"]:
 				(l["light"] as OmniLight3D).visible = night > 0.0
@@ -115,7 +116,7 @@ func _ground(node: Node3D, spec: Dictionary, slope: float, half: Vector2) -> voi
 	mi.material_override = fm
 	node.add_child(mi)
 	mi.rotation.z = atan(slope)
-	mi.position.y = -half.x * slope
+	mi.position.y = -half.x * slope - PoiBodyStand.LIFT_M
 
 
 func _shot(cam: Camera3D, fov: float, at: Vector3, to: Vector3, path: String) -> void:

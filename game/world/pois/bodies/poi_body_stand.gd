@@ -402,7 +402,8 @@ func _tend_people(id: String, u: Dictionary, d: float) -> void:
 	for w: Dictionary in PoiBody.row(String(r["kind"])).get("people", []):
 		var pid := "%s/%s" % [id, String(w["hook"])]
 		var hs: Array = w.get("hours", [6.0, 19.5])
-		var here := d < PEOPLE_M and hour_in(_hour, float(hs[0]), float(hs[1])) and String(made.get("state", "intact")) in (w.get("states", ["intact", "occupied"]) as Array)
+		var here := d < PEOPLE_M and hour_in(_hour, float(hs[0]), float(hs[1])) and String(made.get("state", "intact")) in (w.get("states", ["intact", "occupied"]) as Array) \
+				and (not w.has("mark") or bool((made.get("marks", {}) as Dictionary).get(String(w["mark"]), false)))
 		if here and not (u["people"] as Array).has(pid):
 			var at := hooks_of(id, String(w["hook"]))
 			if at.is_empty():
@@ -452,6 +453,8 @@ static func move_parts(parts: Array, dt: float, t: float, wind: float, hour: flo
 		var rate := float(p.get("rate", 1.0))
 		var n: Node3D = q["node"]
 		var axis: Vector3 = (p.get("axis", Vector3.UP) as Vector3).normalized()
+		if p.has("shown"):                                     # lights that are only there by night, steam only by day
+			n.visible = day if String(p["shown"]) == "day" else not day
 		match String(p.get("motion", "still")):
 			"wind":
 				q["speed"] = move_toward(float(q.get("speed", 0.0)), rate * wind if on else 0.0, dt * 0.35)       # heavy: it gathers and it runs down
@@ -468,6 +471,9 @@ static func move_parts(parts: Array, dt: float, t: float, wind: float, hour: flo
 				n.basis = Basis(axis, float(p.get("amp", 0.5)) * float(q["toll"]) * sin(t * rate * 2.6))
 			"gate":                                            # goes `travel` metres along its axis while `open`
 				q["ang"] = move_toward(float(q["ang"]), float(p.get("travel", 1.0)) if bool(p.get("open", false)) else 0.0, dt * 0.4 * maxf(rate, 0.1))
+				n.position = axis * float(q["ang"])
+			"flow":                                            # runs along its axis and begins again: `travel` is where its pattern repeats
+				q["ang"] = fposmod(float(q["ang"]) + (rate * dt if on else 0.0), maxf(float(p.get("travel", 1.0)), 0.01))
 				n.position = axis * float(q["ang"])
 			"bob":
 				n.position = axis * (float(p.get("amp", 0.1)) * sin(t * rate) if on else 0.0)

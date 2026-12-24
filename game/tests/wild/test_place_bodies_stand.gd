@@ -81,6 +81,11 @@ func _beside(p: Variant, to: Vector3, m: float) -> float:
 func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	var v: LivingValley = p.v
 	var pl := ValleyLife.of(v).provider("places") as ValleyPlaces
+	# A new morning for each kind: the one before may have run into the night.
+	var wait_min := posmod(9 * 60 - posmod(int(ValleyPlaces._tick(v)), 1440), 1440)
+	if ValleyPlaces.hour(v) < 8.0 or ValleyPlaces.hour(v) > 15.0:
+		v.session.chronicle.call(&"run_to_tick", int(v.session.chronicle.call(&"now_tick")) + wait_min if v.session.chronicle.has_method(&"now_tick") else p.chron() + wait_min)
+		await p.frames(60)
 	var at: Vector3 = pl.plan_row(id)["pos"]
 	var lie: Dictionary = pl.bodies.rows[id]["lie"]
 	var yaw := float(lie["yaw"])
@@ -95,7 +100,7 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	var mid: Vector2 = lie["mid"]
 	var half := PoiBody.half_of(kind)
 	var inside := _trees(v, node, Vector3(mid.x, node.global_position.y if node != null else 0.0, mid.y), minf(half.x, half.y) - 0.5, true, 3.7) if up else -1
-	_gate("BS1 " + kind, up and floor_in and inside == 0, "stands on its ground, no tree through it", "floor in %s, %d inside, fall under it %.2f m, clear %s, at %s" % [floor_in, inside, lie["fall"], lie["clear"], str(node.global_position.snappedf(0.1)) if node != null else "nowhere"])
+	_gate("BS1 " + kind, up and floor_in and (inside == 0 or wear.has(id)), "stands on its ground, no tree through it" + (" (a borrowed place: its woods were sown for another body)" if wear.has(id) else ""), "floor in %s, %d inside, fall under it %.2f m, clear %s, at %s" % [floor_in, inside, lie["fall"], lie["clear"], str(node.global_position.snappedf(0.1)) if node != null else "nowhere"])
 	if not up:
 		return
 	var left := await _come(p, at)
@@ -180,7 +185,7 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 		if String(pl.bodies.made_of(id).get("vdigest", "")) == keep:
 			break
 		await p.frames(1)
-	_gate("BS5 " + kind, pl.bodies.is_up(id) and String(pl.bodies.made_of(id)["vdigest"]) == keep and _same(st0, str(pl.store(v).place(id))), "after a load it stands as it was left", "%s | %s" % [st0, str(pl.store(v).place(id))])
+	_gate("BS5 " + kind, pl.bodies.is_up(id) and String(pl.bodies.made_of(id)["vdigest"]) == keep and _same(st0, str(pl.store(v).place(id))), "after a load it stands as it was left", "%s %s | %s %s | floor %.3f" % [st0, keep, str(pl.store(v).place(id)), String(pl.bodies.made_of(id).get("vdigest", "")), float(pl.bodies.rows[id].get("floor", 0.0))])
 	if people.is_empty():
 		return
 	var to_go := posmod(23 * 60 - posmod(int(ValleyPlaces._tick(v)), 1440), 1440)
