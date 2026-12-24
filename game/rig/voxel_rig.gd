@@ -949,44 +949,100 @@ func _sway_step(g: Array[Transform3D], moved: int, dt: float) -> void:
 ## The cloak of somebody who aims. His trunk is bent and side-on over his hips: the cloth hangs from the shoulders by its own
 ## weight, not along his back, and behind his hips, which are broader than they are deep. Worked on what the sway has just set
 ## (the library's or the script's), so it is the same with either.
-const HIPS_HALF := Vector2(7.6, 4.8)       # voxels: a gown's half breadth and half depth at its hem, in a stride
-const CLOAK_CLEAR := 3.7                   # ... and how far behind the trunk's middle the cloak hangs there by itself
-const KNEE_GOWN := 3.4                     # ... the gown behind a knee
-const CLOAK_OUT := 9.0                     # ... and no further out than this at its hem
+const HIPS_HALF := Vector2(7.8, 6.2)       # voxels: a gown's half breadth and half depth at its hem, in a stride
+const CLOAK_CLEAR := Vector2(2.4, 3.8)     # ... how far behind the trunk's middle the cloak's lining is by itself: at the shoulders, at its hem
+const CLOAK_ROUND := 1.8                   # ... less at its edges, where it comes round him
+const KNEE_GOWN := 4.6                     # ... the gown behind a thigh
+const CALF := 2.6                          # ... a leg below it
+const CANTLE := Vector3(3.2, 0.8, -7.2)    # ... from a rider's hips: the upper edge of the saddle behind him
+const CLOAK_HEM := 11.0                    # ... no further out than this at its hem
+const CLOAK_OUT := 18.0                    # ... and its lower bone no further than this
+var astride := false                       # he sits a horse (RigAnimator)
 var _cloak_laid := false
 func _cloak_hangs() -> void:
 	var w := clampf(_aim.z, 0.0, 1.0)
-	if w <= 0.001 and not _cloak_laid or not bind.is_empty() or not _sway.has(CLOAK_LOW) or not _skeleton.is_valid():
+	if w <= 0.001 and not astride and not _cloak_laid or not bind.is_empty() or not _sway.has(CLOAK_LOW) or not _skeleton.is_valid():
 		return
-	_cloak_laid = w > 0.001
+	_cloak_laid = w > 0.001 or astride
 	var s: Dictionary = _sway[CLOAK_LOW]
 	var trunk := drawn_bone(int(s.on))
 	var now: Transform3D = _fb.call(&"last_set", CLOAK_LOW) if _fb != null else trunk * (s.x as Transform3D)
-	if w > 0.001:
+	if _cloak_laid:
 		var at: Vector3 = s.at
 		var rest_d := (s.tip as Vector3) - at
 		var here := trunk.affine_inverse() * now
 		var d := here.basis * rest_d
 		var up := ((global_transform.basis if is_inside_tree() else Basis.IDENTITY) * trunk.basis).orthonormalized().inverse() * Vector3.UP
 		var want := d.lerp(Quaternion(Vector3.UP, up) * d, w)
-		var inv := trunk.affine_inverse()
-		var push := _cloak_push(inv * drawn_bone(0), s) + absf(sin(_aim.y)) * 3.0 * S
-		for leg: StringName in [&"lower_leg_r", &"lower_leg_l"]:            # a leg set back carries the gown with it
-			var knee := inv * drawn_bone(FigureOps.bone_index(leg)).origin
-			push = maxf(push, (KNEE_GOWN - CLOAK_CLEAR) * S - knee.z)
-		want += (s.free as Vector3) * maxf(0.0, minf(push, CLOAK_OUT * S) - want.dot(s.free) + rest_d.dot(s.free)) * w
+		want += (s.free as Vector3) * maxf(0.0, rest_d.dot(s.free) - want.dot(s.free)) * w
 		var turn := Basis(Quaternion(d.normalized(), want.normalized()))
-		now = trunk * Transform3D(turn, at - turn * at) * here
+		var hung := Transform3D(turn, at - turn * at) * here
+		# It has to stand off by so much at each height, and goes with this bone the less the higher up: so the bone is carried out
+		# far enough for the uppermost, and turned in again until the hem hangs as far out as the furthest thing under it.
+		var hem := 0.0
+		var needs := _cloak_needs(trunk.affine_inverse(), hung, s, w)
+		for n in needs:
+			hem = maxf(hem, n.y)
+		hem = minf(hem, CLOAK_HEM * S)
+		var out := hem
+		for n in needs:
+			out = maxf(out, (n.y / maxf(smoothstep(0.0, 1.0, n.x), 0.2) - hem * n.x) / maxf(1.0 - n.x, 0.25))
+		out = minf(out, CLOAK_OUT * S)
+		var hangs := hung.basis * rest_d
+		var turn_in := Basis(Quaternion(hangs.normalized(), (hangs + (s.free as Vector3) * (hem - out)).normalized()))
+		var set_out := Transform3D(turn_in, at - turn_in * at) * hung
+		now = trunk * Transform3D(set_out.basis, set_out.origin + (s.free as Vector3) * out)
 	RenderingServer.skeleton_bone_set_transform(_skeleton, CLOAK_LOW, now)
 
 
-## How far (m, at its hem) the cloak must stand off the trunk's back for the hips (seen from the trunk) to be before it.
-static func _cloak_push(hips: Transform3D, s: Dictionary) -> float:
-	var at: Vector3 = s.at
-	var mid := hips * Vector3(0.0, -7.0 * S, 0.0)
-	var deep := Vector2(HIPS_HALF.x * hips.basis.x.z, HIPS_HALF.y * hips.basis.z.z).length() - CLOAK_CLEAR
-	var k := clampf(((s.tip as Vector3).y - at.y) / minf(mid.y - at.y, -0.1), 0.5, 2.1)
-	return maxf(deep * S - mid.z, 0.0) * k * k                      # (the cloth follows its hem the less the higher up)
+## What is under the cloak: the gown round his hips and thighs, his legs, what hangs on his belt, the saddle behind him. For each
+## point the cloth has to stand off for, x = how far down the cloak it is (0..1), y = by how much (m).
+func _cloak_needs(inv: Transform3D, hung: Transform3D, s: Dictionary, w: float) -> PackedVector2Array:
+	var at := PackedVector3Array()
+	var hips := inv * drawn_bone(0)
+	if w > 0.001:
+		for i in 12:                    # round the gown, at its hem and half way up
+			var phi := TAU * i / 12.0
+			var c := HIPS_HALF.x * cos(phi)
+			var f := HIPS_HALF.y * sin(phi)
+			at.append(hips * (Vector3(c, -7.0, f) * S))
+			at.append(hips * (Vector3(c * 0.8, -3.0, f * 0.8) * S))
+		for leg: StringName in [&"_r", &"_l"]:           # a leg set back carries the gown with it
+			var hip := inv * drawn_bone(FigureOps.bone_index(StringName("upper_leg" + leg))).origin
+			var knee := inv * drawn_bone(FigureOps.bone_index(StringName("lower_leg" + leg))).origin
+			var foot := inv * drawn_bone(FigureOps.bone_index(StringName("foot" + leg))).origin
+			for along: float in [0.4, 0.7, 1.0]:
+				for x: float in [-3.0, 0.0, 3.0]:
+					at.append(hip.lerp(knee, along) + Vector3(x, 0.0, -KNEE_GOWN) * S)
+			for along: float in [0.5, 1.0]:
+				at.append(knee.lerp(foot, along) - Vector3(0.0, 0.0, CALF * S))
+		if is_inside_tree():
+			var from := inv * global_transform.affine_inverse()
+			for place: StringName in [&"arms_hip", &"stow_hip"]:
+				var on := sockets.get(place) as Node3D
+				if on != null:
+					for it: Node3D in on.get_children():
+						at.append(from * it.global_position - Vector3(0.0, 0.0, 2.0 * S))
+	var his := at.size()
+	if astride:
+		for x: float in [-CANTLE.x, 0.0, CANTLE.x]:
+			for down: float in [0.0, 2.0]:
+				at.append(hips * (Vector3(x, CANTLE.y - down, CANTLE.z) * S))
+	# (FigureBody._cloak: the cloth goes with the lower bone from two voxels under the hinge to the hem, smoothly)
+	var out := PackedVector2Array()
+	var top := (s.at as Vector3).y - 2.0 * S
+	var low := (s.tip as Vector3).y
+	for i in at.size():
+		var p := at[i]
+		var down := clampf((top - p.y) / maxf(top - low, 0.01), 0.0, 1.0)
+		var goes := smoothstep(0.0, 1.0, down)
+		if goes < 0.04:
+			continue
+		var cloth := Vector3(p.x, p.y, -(lerpf(CLOAK_CLEAR.x, CLOAK_CLEAR.y, down) - CLOAK_ROUND * minf(1.0, pow(p.x / (7.0 * S), 2.0))) * S)
+		var by := cloth.lerp(hung * cloth, goes).z - p.z
+		if by > 0.0:
+			out.append(Vector2(down, by * (w if i < his else 1.0)))
+	return out
 
 
 ## A pose's hips_offset (metres, written for the builders' short legs) on legs `k` times as long whose hips rest at `at`.
@@ -1046,6 +1102,7 @@ func set_pose(pose: Dictionary, far := false) -> void:
 	_hands_due = true
 	# A pose that carries gear_ik decides what the hands do with the gear; without it nothing changes.
 	reins = pose.has(&"reins")
+	astride = pose.has(&"astride")
 	_soft = pose.has(&"soft_hands")
 	_hands_posed = pose.has(&"gear_ik")
 	_grip_l = _hands_posed and (pose[&"gear_ik"] as Vector3).x > 0.4
@@ -2038,6 +2095,15 @@ func _gear_ik(g: Vector3) -> void:
 					and g.x > 0.999 and grip.position.y > least + 0.001:
 				grip.position.y = maxf(grip.position.y - 0.4 * S, least)
 				target = grip.global_position
+	if _aim.z > 0.01 and bow == null:
+		var stock := held(&"weapon_r")
+		var fore := stock.get_node_or_null(^"Fore") as Node3D if stock != null and not stock.has_meta(&"in_hand") else null
+		if fore != null:                                  # the shouldered crossbow lies in his other hand, the elbow under it
+			var groove := (stock.get_node(^"Base") as Node3D).global_position
+			var up_to := groove + (fore.global_position - groove).project(RigAim.tiller(stock)) - fore.global_position
+			var at_fore := fore.global_position + up_to * 0.3       # (the middle of the wood)
+			_take(&"_l", at_fore, RigAim.tiller(stock), at_fore + (Vector3.DOWN * 0.4 - torso.global_basis.z.normalized() * 0.1), _aim.z,
+				Vector3(0.0, -FIST_DROP * S, 0.0), true)
 	if bow != null:
 		var nock := bow.get_node_or_null("StringNock") as Node3D
 		if nock != null and g.y > 0.02:

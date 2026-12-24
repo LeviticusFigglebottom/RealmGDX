@@ -380,7 +380,7 @@ static func travel(side: int, from: Dictionary, to: Dictionary, via: Vector3, w:
 	var ub := _hang(upper, axis)
 	var fb := _hang((dir * d - upper * UPPER).normalized(), hand.x)
 	var out := {rolls: roll}
-	var near := smoothstep(0.0, 0.2, w)      # it leaves the one as its joints are turned; the other end is solved as this is
+	var near := smoothstep(0.0, 0.3, w)      # it leaves the one as its joints are turned; the other end is solved as this is
 	for i in 3:
 		var turned: Basis = [ub, ub.inverse() * fb, fb.inverse() * hand][i]
 		out[keys[i]] = _deg(_of_deg(from.get(keys[i], Vector3.ZERO)).slerp(turned.orthonormalized(), near).get_euler())

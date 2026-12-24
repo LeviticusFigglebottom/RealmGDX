@@ -709,6 +709,7 @@ func _base(dt: float) -> Dictionary:
 			sp = _lerp_pose(sp, _ride_pose(dt), ride_w if not ride else maxf(ride_w, sit_w))
 		_blend_into(p, sp, sit_w, false)
 		if ride_w > 0.5:
+			p[&"astride"] = Vector3.ONE
 			p[&"gear_ik"] = Vector3(0.0, _ride_string, 0.0)      # in the saddle the off hand has the reins, not a haft
 			if not _ride_loose:
 				p[&"reins"] = Vector3.ONE              # and an empty hand closes on them (VoxelRig)
@@ -1791,7 +1792,7 @@ func begin_mount(kind: StringName, from: Vector3, armed := false, turn := 0.0) -
 ## The hand goes for the weapon at the belt, or over the right shoulder, and comes back (RigActor._put_away): `reach_t`
 ## seconds into it, below 0 when it is not. Half way the weapon changes places.
 const REACH_S := 0.42
-const REACH_BACK_S := 0.6           # over the shoulder is twice as far
+const REACH_BACK_S := 0.66          # over the shoulder is twice as far
 const REACH_VIA := {false: Vector3(-3.0, -0.5, 6.0), true: Vector3(-9.0, 5.5, 5.5)}      # voxels: before the belt; out and up at his side
 var reach_t := -1.0
 var reach_back := false
