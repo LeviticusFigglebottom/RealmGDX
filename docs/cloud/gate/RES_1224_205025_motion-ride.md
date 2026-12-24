@@ -6,6 +6,8 @@
 
 **One row red of five, and it is about comfort, not about being caught: CR1 "mostly riding straight on finds it".** Riding straight on does not get her out at 5 of the 13 waters; a way out exists at every one, he can get down everywhere, and the planted old rule is caught (3 of 13). The five: (-88, -296), (56, -880), (-816, -264), (104, -808), (96, -672). The test is new in this commit, so there is no base to compare with. It runs a second time (row "again") to show whether the five are always the same.
 
+**The second run gives the same five places and the same row, so it is no chance.** 5 of 13; the row allows a quarter, that is 3.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_horse_river_country | 8e5418ff | **FAIL** rc=1 | 354 | 4.0 | 0 |
