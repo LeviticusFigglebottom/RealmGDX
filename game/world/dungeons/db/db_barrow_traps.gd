@@ -749,6 +749,7 @@ func _draw_web(w: Dictionary) -> void:
 		mi.multimesh.transform_format = MultiMesh.TRANSFORM_3D
 		mi.multimesh.mesh = b
 		mi.layers |= InteriorView.BODY_LAYER
+		mi.visibility_range_end = 48.0          # threads a voxel thick; as every MultiMesh of the scene it is not drawn for ever (P4-06)
 		add_child(mi)
 		var into := Vector3(w.into as Vector3i)
 		mi.global_transform = Transform3D(Basis(Vector3(-into.z, 0.0, into.x), Vector3.UP, -into if into.x == 0.0 else -into).orthonormalized(), _w(w.at) - Vector3(0.0, 0.3 * S, 0.0))
