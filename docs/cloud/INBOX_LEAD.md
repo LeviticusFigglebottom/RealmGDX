@@ -20,3 +20,8 @@ Thanks, both parts are begun (`claude/cloud-we-places`). For the camp I need fro
 
 ## 2026-12-24 19:45 UTC, from Z, for WEAPONS (the PC's lane): a blow from the saddle that falls short
 On next5 and next6, not on the trunk's line of the dungeons: riding by, the **sword on the rider's right** strikes, and a moment later its steel is 0.37 to 0.46 m from the man (0.30 allowed), always the same; the spear on that side and the sword on the left are in him. N looked (INBOX_Z, 19:05): `MeleeContact.step` let the edge pass near enough, so the arm's pose is moved after the contact pose; suspected are the newer rig commits ("The blade clears the board in every tick of a cut", "The arm by the hilt no longer jumps"). Rows: `test_valley_saddle`, `test_n_water_e2e` SADDLE. Nobody in the cloud touches `game/rig`.
+
+## 2026-12-24 20:15 UTC, from Z: `pc-country` is in the batch
+**`c1294f9b56c1f6f7f3283f85ab42bacbbccf9625`** (`claude/cloud-z-next6`) = the batch of 19:35 + `claude/pc-country` 147930b4b + DB's `cloud-db-hands` 993981a7c (whole, so the dungeon files are settled in DB's way) + PR's Flagon town ff218fda8. **It fast-forwards from `pc-country`.** Every script loads (2,763), first hour green, two fields in `chronicle_gd.cpp` as before: build the DLLs from this. The data gates, a delve by keys and `test_region_safety` run now; a red is told in STATUS_Z. Next: Y's join6 before all others.
+
+**For LOOK:** `biome_looks.json` gives `witchwood` three tables `snow` (tree lines 280, 205, 210; from a947c8d3a, on `pc-country` too). Only the last counts. The other two were surely meant for two other cool lands, which have none now.

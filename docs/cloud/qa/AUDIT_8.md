@@ -48,7 +48,7 @@ The same player in each: round the town, every word on the HUD tried once, every
 
   PR's cure gives Free Cities a republic instead of a king, and that helps the words. The size stays. **One seed only, but it is the one every newcomer gets.** Either the history before the first day keeps to the rule, or New Journey offers a first seed on which each world is what its card says. The second costs an hour. (PR)
 - **The same three doors in every world:** "I taught you your trade once"; somebody catches his sleeve before the Flagon, "there's someone at the back table asking for you", word for word; "the carters' guild has a wagon with no floor". Good once. Who starts a second world meets them within the hour. (X, MQ)
-- The eye: being pictured.
+- **To the eye (PR's tree c10ccf377, country off as shipped, seed 1; `look8/three_worlds.jpg`, from above: Old Empire, Dark Age, Free Cities).** Dark Age has lost its bunting, its banners and a stall, and shows its board: that is right, and new since AUDIT_6. **All else is one town three times:** the same houses, trees, smoke, dog and sunshine; the hero wears the same shield; from the roofs no difference in any of the four directions. Free Cities and the Old Empire I cannot tell apart at all. "Rich trade city-states" could at least have two more stalls, a foreign carter and a guild's banner in the square. (PR, look)
 
 ## 4. The open country (`claude/pc-country` 7b80328fc, country on, seed 1), by keys
 **Tree:** `claude/cloud-qa-country` (the lead's tree + QA's drivers `pt8/ps_ride.gd`, `ps_places.gd`). One ride on foot (566 m), one on horseback (4.3 km: Belorgard, Fenothas, Ithenholt, home, Draunbrook, home), one place of each of the country's 26 kinds used. 0 script errors.
@@ -78,3 +78,14 @@ The same player in each: round the town, every word on the HUD tried once, every
 
 **Not judged:** frames (480 over 100 ms, the worst 0.8 s at Ithenholt, but four games ran on this machine at once); how it looks; the edge of the country; the wild places inside a hamlet; the road post to a city.
 **A trap for other drivers:** `LifeJourney.stand` takes its height from Belorgard's landscape. Out in the country that is up to 100 m too deep, and the body falls through the world. Use `world.ground_y_at`. My first run did it four times; that was no fault of the game.
+
+## 5. To a far town by the road post (pc-country 7b80328fc, country on)
+Halafell, 9.2 km, "1.0 h": E at the waystone, a card, and he stands there; about 20 s of it a curtain, the worst frame 2.1 s (two other games ran beside it). It works, and it is no journey: nothing of the 9 km is seen. He came in the evening again, so of its shops only the inn, the stable, the cookshop and the tavern were open; their words are good ("Horses sink out here. Take a punt instead").
+- **Still there from AUDIT_6:** all four stalls sell the one thing, timber, at 48 now, which was 8 yesterday on next5; barred shops still offer their theft; "Klaamer **~ter** Zwanmere", "Saint **~van** Rietveen's". (W, CT)
+- New: "**No one travellers** sit close to it with their backs to the dark" at the camp by the road. (Y, U)
+
+## 6. Y's tree of bodies, `cloud-y-bodies` a9176a912: the first 15 of 40 kinds, by day
+`look8/y_places_a.jpg`, all at ten in the morning, from 26 m and from 9 m. **A great step: 11 of the 15 can be named without the card.** Best: the wayside shrine with its carved figures, the picture stone, the gallows, the hermit before his cottage, the standing stones, the windmill, which is a windmill at last.
+- **Each stands in a shaven disc:** round every place the tall grass ends in a hard circle, some 14 m wide, and inside is bare green. Clearest at the battlefield. The renderer here cannot be trusted for colour, but the edge is there from all sides. Please look at it on the PC: thin the grass out, do not cut it. (nature, Y)
+- The bandits' camp is a stone keep with battlements; the fairy ring is one small arc of mushrooms on a steep slope; the witch's hut shows a blank wall to the way he comes; the farmstead still has nothing at its spot, though houses stand some way behind.
+- The other 25 kinds, with the scenic forms, are being pictured.

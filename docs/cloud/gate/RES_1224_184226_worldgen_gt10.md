@@ -4,6 +4,8 @@
 
 **Taken by GT10, 19:14 UTC: test_ways_ridden (sets 0 to 6) and test_biome_flora**, the rows GT5 named as free. What is not named here is not mine. The toolchain is still building; the first suite begins right after it.
 
+The branch moved to 0ba9f26c at 19:22 UTC (doors, culture_forms, settlement_rules.json) before any way was ridden, so test_ways_ridden runs there. test_biome_flora stays on 86450d4b: 0ba9f26c changes nothing about plants.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 

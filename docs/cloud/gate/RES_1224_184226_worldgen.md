@@ -1,1 +1,1 @@
-# Result 1224_184226_worldgen (taken by GT3, 18:43 UTC)
+# Result 1224_184226_worldgen (closed here, 19:24 UTC, by GT3; 0 of 9): all of it runs in parts: GT5 test_region_pages, region_plan, region_sites, biome_looks (_gt5); GT10 test_biome_flora and the seven sets of test_ways_ridden (_gt10); GT6 test_far_water, hamlets_whole, home_land_climate (_gt6, complete)
