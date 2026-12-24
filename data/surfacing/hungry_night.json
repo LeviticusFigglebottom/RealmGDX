@@ -9,7 +9,8 @@
     "wake_m": 24.0, "leash_m": 46.0, "stand_off_m": 7.5, "bored_min": 40, "lose_m": 62.0, "gone_m": 42.0, "tick_s": 0.25
   },
   "lights": {
-    "doc": "Things a hand lights (game/items/data/items.json `use`: light): how long they burn in game minutes, 0 is until dawn.",
+    "doc": "Things a hand lights (game/items/data/items.json `use`: light): how long they burn in game minutes, 0 is until dawn. colour: of either flame.",
+    "colour": "#ffb861",
     "torch": {"burns_min": 75, "lit": "You light a torch. The road comes back out of the dark, forty paces of it.", "out": "The torch gutters and goes out."},
     "lantern": {"burns_min": 0, "lit": "You light the horn lantern and hang it at your belt.", "out": "You shutter the lantern."}
   },

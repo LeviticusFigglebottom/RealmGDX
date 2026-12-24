@@ -456,7 +456,7 @@ func _tick_light(lv: Node, pa: RigActor, n: Dictionary, now: int) -> void:
 	if on and _lamp == null:
 		_lamp = OmniLight3D.new()
 		_lamp.name = "HandLight"
-		_lamp.light_color = Color(1.0, 0.72, 0.38)
+		_lamp.light_color = Color(String((doc()["lights"] as Dictionary)["colour"]))
 		_lamp.light_energy = 1.7
 		_lamp.omni_range = 11.0
 		_lamp.shadow_enabled = false

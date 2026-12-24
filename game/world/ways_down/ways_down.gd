@@ -86,7 +86,7 @@ static func job_state(session: Object, slot: int, id: String) -> String:
 	return String(run_of(session, slot, id).get("state", ""))
 
 
-static func _set(session: Object, slot: int, id: String, to: String) -> Dictionary:
+static func _turn(session: Object, slot: int, id: String, to: String) -> Dictionary:
 	var js: Dictionary = state(session, slot)["jobs"]
 	if not js.has(id):
 		js[id] = {"state": "", "day": 0, "end": ""}
@@ -116,7 +116,7 @@ static func out(session: Object, slot: int, deep: int) -> Array[String]:
 			begun += 1
 		elif s == "" and deep >= int(j["deep"]) and since >= int(j.get("from_day", 0)):
 			if since - int(j.get("from_day", 0)) >= stands:
-				_set(session, slot, id, "lapsed")
+				_turn(session, slot, id, "lapsed")
 			else:
 				hanging.append(id)
 	for id: String in hanging.slice(0, maxi(0, int(doc().get("out_max", 2)) - begun)):
@@ -151,7 +151,7 @@ static func say(session: Object, id: String, text: String) -> String:
 static func hear(session: Object, slot: int, id: String) -> bool:
 	if job(id).is_empty() or state(session, slot).is_empty() or job_state(session, slot, id) != "":
 		return false
-	_set(session, slot, id, "heard")
+	_turn(session, slot, id, "heard")
 	return true
 
 
@@ -161,7 +161,7 @@ static func answer(session: Object, slot: int, id: String, choice: String) -> Di
 		return {"ok": false}
 	for c: Dictionary in (job(id).get("start", {}) as Dictionary).get("choices", []):
 		if String(c["id"]) == choice:
-			_set(session, slot, id, "refused" if choice == "no" else ("found" if (state(session, slot)["been"] as Dictionary).has(_seen_key(job(id))) else "taken"))
+			_turn(session, slot, id, "refused" if choice == "no" else ("found" if (state(session, slot)["been"] as Dictionary).has(_seen_key(job(id))) else "taken"))
 			if choice != "no":
 				know(session, slot, String(job(id)["door"]))
 			return {"ok": true, "text": say(session, id, String(c.get("result", ""))), "state": job_state(session, slot, id)}
@@ -188,7 +188,7 @@ static func been(session: Object, slot: int, what: String) -> Array[String]:
 		know(session, slot, what)
 	for j: Dictionary in jobs():
 		if _seen_key(j) == what and job_state(session, slot, String(j["id"])) == "taken":
-			_set(session, slot, String(j["id"]), "found")
+			_turn(session, slot, String(j["id"]), "found")
 			out_.append(String(j["id"]))
 	return out_
 
@@ -197,7 +197,7 @@ static func been(session: Object, slot: int, what: String) -> Array[String]:
 static func take_up(session: Object, slot: int, id: String) -> String:
 	if job_state(session, slot, id) != "taken" or String(job(id).get("goal", "")) != "lamp":
 		return ""
-	_set(session, slot, id, "found")
+	_turn(session, slot, id, "found")
 	return say(session, id, String((job(id)["below"] as Dictionary)["text"]))
 
 
@@ -208,7 +208,7 @@ static func settle(session: Object, slot: int, id: String, choice: String) -> Di
 	var j := job(id)
 	for c: Dictionary in (j.get("back", {}) as Dictionary).get("choices", []):
 		if String(c["id"]) == choice:
-			var r := _set(session, slot, id, "done")
+			var r := _turn(session, slot, id, "done")
 			r["end"] = String(c["end"])
 			return {"ok": true, "text": say(session, id, String(c.get("result", ""))), "pay": int(c.get("pay", j.get("pay", 0))), "standing": float(c.get("standing", 0.0)),
 				"end": String(c["end"]), "told": word("proclaim", {"home": args_of(session, id)["home"], "told": String(((j["ends"] as Dictionary)[String(c["end"])] as Dictionary)["told"])})}

@@ -85,8 +85,9 @@ func spots(lv: Node) -> Array:
 
 ## Where a door is above ground: the barrow's arch, or the signpost that shows the Vault's road.
 static func door_pos(lv: Node, id: String) -> Vector3:
-	if id == "barrow":
-		return lv.get(&"world").get(&"barrow_pos")
+	var known := String(WaysDown.door(id).get("spot", ""))      # a place the walked world knows by name
+	if known != "":
+		return lv.get(&"world").get(StringName(known))
 	return Vector3(RealmTravelWaypost3D.VALLEY_POST_XZ.x, 0.0, RealmTravelWaypost3D.VALLEY_POST_XZ.y)
 
 
@@ -283,8 +284,9 @@ static func below_prompt(lv: LivingValley) -> String:
 	var s := _session(lv)
 	if self_w == null or WaysDown.state(s, _slot(lv)).is_empty() or lv.site_dungeon_slot_here() >= 0:
 		return ""
-	if not (WaysDown.state(s, _slot(lv))["been"] as Dictionary).has("barrow"):
-		WaysDown.been(s, _slot(lv), "barrow")
+	var here := String(WaysDown.job("lamp")["door"])
+	if not (WaysDown.state(s, _slot(lv))["been"] as Dictionary).has(here):
+		WaysDown.been(s, _slot(lv), here)
 	if WaysDown.job_state(s, _slot(lv), "lamp") != "taken":
 		self_w._show_lamp(lv, false)
 		return ""

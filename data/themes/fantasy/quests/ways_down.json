@@ -33,6 +33,7 @@
  "doors": {
   "barrow": {
    "place": "Hollowbone Barrow",
+   "spot": "barrow_pos",
    "way": "Out by the south road, under the crag with the watchtower. There is an arch in the hill, and a stair behind it.",
    "said": [
     "There's Hollowbone, up the south road, under the crag. A lord lies at the bottom of it with his sword in his hands. Goblins have the upper rooms, and they don't pay him any rent.",

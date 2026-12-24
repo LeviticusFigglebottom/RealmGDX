@@ -9,6 +9,7 @@ extends RefCounted
 ## Keeps nothing of its own: the notice follows the Chronicle's war, ServiceLog and the player's journal. A ValleyLife
 ## provider without stations, for the frame alone. Per player slot; no draws.
 
+const OldDeeds := preload("res://people/old_deeds.gd")
 const SUB := "realm/muster_words.json"
 const PREFIX := "muster:"
 const POLL_S := 1.0
