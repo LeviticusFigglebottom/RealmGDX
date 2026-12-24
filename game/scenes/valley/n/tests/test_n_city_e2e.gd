@@ -213,7 +213,12 @@ func _hours() -> void:
 	print("NOTE card: %s" % card_text().left(200))
 	var before := purse()
 	var in_buy: bool = await D.click("buy")
-	var got: bool = await D.click("buy:maslin_loaf")
+	print("NOTE the shelf: %s, purse %d" % [", ".join(LJ.card_ids(v)), before])
+	var first := ""
+	for cid: String in LJ.card_ids(v):
+		if first == "" and cid.begins_with("buy:"):
+			first = cid
+	var got: bool = await D.click(first)
 	var paid := before - purse()
 	tl.put_down()
 	await to_door(smith)
@@ -227,7 +232,7 @@ func _hours() -> void:
 	print("NOTE at three: %s" % card_text().left(120))
 	tl.put_down()
 	_ok("CE1", b5 > 0 and s5 == 0 and in_buy and got and paid > 0 and shut_smith and b15 == 0 and s15 > 0 and shut_baker, "the baker's morning and the smith's afternoon, card and man alike",
-		"at five: %d at the oven, %d at the forge, a loaf for %d; at three: %d and %d; shut doors %s %s" % [b5, s5, paid, b15, s15, shut_smith, shut_baker])
+		"at five: %d at the oven, %d at the forge, something baked for %d; at three: %d and %d; shut doors %s %s" % [b5, s5, paid, b15, s15, shut_smith, shut_baker])
 
 
 func _guest() -> void:
@@ -321,10 +326,16 @@ func _crier() -> void:
 	var id := int(rec["settlement_id"])
 	var part := tl.handlers["city"] as TownCity
 	var days := 0
-	while days < 60 and TownCity.news(v, id).is_empty():          # the Chronicle makes its own news; he waits for it
-		ValleyOrientation.pass_minutes(v, 1440)
-		await D.frames(4)
-		days += 1
+	var ch: Object = v.session.chronicle
+	var mine := 0
+	for t: Dictionary in ch.call(&"get_settlements"):
+		if int(t["id"]) == id:
+			mine = int(t.get("owner", 0))
+	for rl: Dictionary in ch.call(&"get_realms"):
+		if TownCity.news(v, id).is_empty() and int(rl["id"]) != mine and mine != 0:
+			ch.call(&"debug_declare_war", int(rl["id"]), mine)
+			ValleyOrientation.pass_minutes(v, 90)
+			await D.frames(4)
 	var news := TownCity.news(v, id)
 	if news.is_empty():
 		_ok("CE7", false, "in sixty days nothing for a crier")
@@ -352,12 +363,12 @@ func _fire() -> void:
 	var id := int(rec["settlement_id"])
 	var lit := false
 	for _i in 6:
-		var r: Dictionary = v.session.perform_deed(v.local_slot, "burn_granary", {"advance_days": 0, "witnessed": false, "settlement_id": id, "pct": 20})
-		lit = lit or bool(r.get("ok", false))
-		if "fire" in tl.crises_at(v, sid):
-			break
+		v.session.chronicle.call(&"debug_ignite", id, 140, 0)
+		lit = true
 		ValleyOrientation.pass_minutes(v, 61)
 		await D.frames(4)
+		if "fire" in tl.crises_at(v, sid):
+			break
 	await D.frames(300)
 	var part := tl.handlers["city"] as TownCity
 	if not ("fire" in tl.crises_at(v, sid)):

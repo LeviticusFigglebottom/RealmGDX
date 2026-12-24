@@ -35,6 +35,7 @@ const SHADOW_CASTERS := 3
 const SCAN_PER_FRAME := 16
 ## Lane N: residents a frame who take up their town's new day (CityDay; it is laid out for all of them on a worker, _lay_town).
 const DAYS_PER_FRAME := 8
+const SETTLE_S := 4.0
 ## Main-thread microseconds a frame for the residents of a town that is waking (_wake_some).
 const WAKE_US := 800
 ## Street graph searches the scan may start in one frame (each is one Dijkstra over a few hundred nodes, then cached).
@@ -171,6 +172,7 @@ var _torn_down := false
 var _design: Object = null
 var guests := {}              # lane N: town index -> {village record id: {resident id: true}} who go to its market
 var _day_budget := 0
+var _settling := SETTLE_S     # so long after a leap of the clock (a sleep, a load) a new day finds people where they are due
 ## Cloud WE: what the weather asks of whoever is out of doors (WeatherActs.shelter), what it asked before, and the clock
 ## minute it turned (-1: as it is now since long ago). WeWeatherLife tells it (sky); nothing of it is saved.
 var sky_asks: StringName = &""
@@ -360,6 +362,8 @@ func _lay_day(a: Agent, minute: float, lived: bool) -> void:
 	a.hour_at = -1
 	a.turn = -1.0
 	if not lived:
+		a.synced = false                       # put there, not walked there
+		a.walk = null
 		return
 	var due := a.hours[int(fposmod(minute, 1440.0) / 60.0)]
 	if String((a.spots[due] as Dictionary)["anchor"]) == String(was["anchor"]) and (a.spots[due]["pt"] as Vector2).distance_to(was["pt"]) < 0.05:
@@ -426,6 +430,7 @@ func tick(dt: float, viewers: Array) -> void:
 	var minute := clock.minute_f()
 	var moved := fposmod(minute - _was_minute + 720.0, 1440.0) - 720.0
 	_jumped = absf(moved) > 3.0 + clock.time_scale / 60.0 * dt * 3.0      # the time was set, not lived through
+	_settling = SETTLE_S if _jumped else maxf(0.0, _settling - dt)
 	_was_minute = minute
 	if sky_since >= 0.0:
 		_sky_left -= maxf(0.0, moved)
@@ -447,7 +452,7 @@ func tick(dt: float, viewers: Array) -> void:
 		var a: Agent = _all[_scan_i]
 		if a.day_rev != a.town.day_rev and _day_budget > 0:
 			_day_budget -= 1
-			_lay_day(a, minute, not _jumped)
+			_lay_day(a, minute, _settling <= 0.0)
 		if not a.drawn and not _going.has(a):
 			_eval(a, minute, true)
 		a.dist = _dist(a, viewers)
@@ -461,7 +466,7 @@ func tick(dt: float, viewers: Array) -> void:
 	for a: Agent in _drawn:
 		if a.day_rev != a.town.day_rev and _day_budget > 0:
 			_day_budget -= 1
-			_lay_day(a, minute, not _jumped)
+			_lay_day(a, minute, _settling <= 0.0)
 		_tick_drawn(a, dt, minute, viewers)
 	for i in range(_going.size() - 1, -1, -1):      # out of the picture, at a doorway or the far edge
 		var g: Agent = _going[i]

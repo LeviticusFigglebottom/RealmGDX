@@ -426,9 +426,14 @@ static func in_line(tl: TownLife, lv: Node, biz: Dictionary) -> bool:
 	return String(biz["kind"]) == String((q["kinds"] as Array)[0]) and not String(biz["bid"]).get_slice(":", 2).is_valid_int()
 
 
+## What is to be had in the line: the plain loaf, or what this people bakes in its stead (the cheapest thing to eat).
 func _loaf(tl: TownLife, lv: Node, biz: Dictionary, st: Dictionary) -> Dictionary:
 	var crises := tl.crises_at(lv, String(biz["sid"]))
 	var r := TownModel.row_of(biz, String((doc()["line"] as Dictionary)["row"]), crises)
+	if r.is_empty():
+		for o: Dictionary in TownModel.rows_of(biz, crises):
+			if (o.get("use", {}) as Dictionary).has("eat") and (r.is_empty() or int(o["price"]) < int(r["price"])):
+				r = o
 	return {} if r.is_empty() else {"row": r, "price": tl.row_price(lv, biz, r, crises, int(st.get("friend", 0)), [])}
 
 
