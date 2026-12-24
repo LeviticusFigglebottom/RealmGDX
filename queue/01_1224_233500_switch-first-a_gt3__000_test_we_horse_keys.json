@@ -1,0 +1,1 @@
+{"req": "1224_233500_switch-first-a_gt3", "name": "test_we_horse_keys", "wt": "/home/user/w/switch", "cmd": "exec $G --headless --path game --script res://scenes/valley/we/tests/test_we_horse_keys.gd", "guard": 2700, "mem": 3.3}

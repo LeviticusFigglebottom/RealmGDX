@@ -4,7 +4,7 @@
 
 **Session of 24 December, second one (since 17:06 UTC, after the usage limit; a fresh box). Next steps, in the lead's order (INBOX 24 Dec 12:10 ET, 23 Dec 19:20 ET):**
 1. The order is `gate/QUEUE.md` of 24 December 14:20 ET (one list for all runners, taken in PARTS; struck requests are named there). Parts of others' requests are answered in RES files ending in `_gt3`.
-2. In hand at 23:18 UTC (parts, RES files ending in _gt3), in this order: 1224_230437_weapons, 1224_230450 and 230612_motion-ride, 1224_230801_worldgen, 1224_231224_look, 1224_230216_creatures. By the owner's word of 17:40 ET every suite goes through `gate/seen.py` first (partreq.sh prints it).
+2. In hand since 23:28 UTC: the switch's rehearsal, 1224_233500_switch-first-a (d7bfed25, the country ON; REALM_REGION unset; a red runs again with REALM_REGION=0 by basered.py), then its other lists; beside it 1224_231224_look and what is left of 1224_230216_creatures (free for others).
 3. Before data_tools of a tree with next6 in it: `pip install scipy`. `partreq.sh <req> <tree> <prio> suite...` claims a part and skips what others have named. Weapons', motion's and pt3's suites run with --fixed-fps 60 where their head says so.
 Each RES file continued today has today's rows on top and the earlier sessions' part below under a heading of its own.
 
