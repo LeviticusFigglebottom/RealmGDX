@@ -234,4 +234,13 @@ func _wide(gathers: bool) -> Array:
 func _bends() -> void:
 	var now := _wide(not _plant)
 	var was := _wide(false)
+	for from: float in [MountData.gait_speed(&"trot"), MountData.gait_speed(&"gallop")]:
+		var hb := _horse(0.0, "bramble", false)
+		hb.speed = from
+		var out := 0.0
+		for i in 360:
+			hb._step(Vector3.LEFT, false, false, DT, true, true)
+			out = maxf(out, hb.global_position.x)
+		_ok("BEND", "asked right round at %.1f m/s she comes about in a lane's room" % from, out < 3.0 + from * from / 8.0 and hb.forward().dot(Vector3.LEFT) > 0.98, "%.1f m on before she turned" % out)
+		hb.queue_free()
 	_ok("BEND", "in a road's bends with sprint held she keeps within 4 m of it", float(now[0]) < 4.0, "%.1f m in %.0f s; as it was %.1f m in %.0f s" % [now[0], now[1], was[0], was[1]])

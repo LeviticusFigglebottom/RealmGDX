@@ -1,0 +1,108 @@
+extends "res://tools/creatures/creature_frames.gd"
+## The ridden gaits at their speeds, in the real valley: trot, canter and gallop on the level, up a hill and down it. For each eight
+## frames from her side, a thirtieth of a second apart, and one as the player's own camera shows it.
+##   godot --path game --fixed-fps 30 --script res://tools/motion/ride_film.gd -- out=<dir> only=gaits
+
+const RUN_M := 40.0
+
+
+## [from, heading] of the straightest run of RUN_M metres whose rise per metre stays near `grade`, with nothing standing in it.
+func _run_of(grade: float) -> Array:
+	var space := lv.get_world_3d().direct_space_state
+	var trunks: Array[Vector2] = []
+	for cells: Dictionary in (lv.world.overworld.get(&"_tree_hash") as Dictionary).values():
+		for list: Array in cells.values():
+			for xf: Transform3D in list:
+				trunks.append(Vector2(xf.origin.x, xf.origin.z))
+	var best := []
+	var best_c := INF
+	for xi in range(-18, 19):
+		for zi in range(-18, 19):
+			var a := Vector2(xi * 12.0, zi * 12.0)
+			for h in 8:
+				var d := Vector2.from_angle(TAU * h / 8.0)
+				var b := a + d * RUN_M
+				if maxf(absf(b.x), absf(b.y)) > 225.0:
+					continue
+				var c := 0.0
+				var y0 := lv.world.ground_y_at(a.x, a.y)
+				for k in range(1, 11):
+					var q := a + d * RUN_M * k / 10.0
+					var y1 := lv.world.ground_y_at(q.x, q.y)
+					c = maxf(c, absf((y1 - y0) / (RUN_M / 10.0) - grade))
+					if is_finite(lv.world.query_water_y(Vector3(q.x, y1, q.y))):
+						c = INF
+					y0 = y1
+				if c >= best_c:
+					continue
+				var from := Vector3(a.x, lv.world.ground_y_at(a.x, a.y) + 1.2, a.y)
+				var to := Vector3(b.x, lv.world.ground_y_at(b.x, b.y) + 1.2, b.y)
+				if absf(grade) < 0.05 and not space.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1)).is_empty():
+					continue
+				var hb := ValleyMounts.of(lv).body(lv.local_slot)      # (by her own word: a cart, a fence, a ledge)
+				var free := true
+				for k in 21:
+					var q := a + d * RUN_M * k / 20.0
+					free = free and hb._blocked_along(Vector3(d.x, 0.0, d.y), 1.0, Vector3(q.x, lv.world.ground_y_at(q.x, q.y), q.y)) == &""
+				if not free:
+					continue
+				if trunks.any(func(t: Vector2) -> bool: return t.distance_to(Geometry2D.get_closest_point_to_segment(t, a, b)) < 2.2):
+					continue
+				best_c = c
+				best = [a, atan2(d.x, d.y), c]
+	return best
+
+
+## Her standing hooves over the ground (cm): as the game reckons it, and as a ray finds it.
+func _hooves(hb: HorseBody) -> String:
+	var clip: CreatureMotion.Clip = hb.rig.motion.clips[String(HorseBody.CLIP_OF[hb.gait])]
+	var space := lv.get_world_3d().direct_space_state
+	var out: Array[String] = []
+	for l in hb.rig.motion.legs.size():
+		var s := fposmod(hb.stride_phase() - clip.contact[l], 1.0)
+		if s > clip.duty * pow(hb.rig.stretch, -0.7) * 0.7:
+			continue
+		var at := hb.global_transform * hb.rig.motion.sole_at(l)
+		var q := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.8, at + Vector3.DOWN * 1.5, 1)
+		q.exclude = hb.exclude
+		var hit := space.intersect_ray(q)
+		out.append("%d: %+.1f / %s" % [l, (at.y - lv.world.ground_y_at(at.x, at.z)) * 100.0, "%+.1f" % ((at.y - (hit.position as Vector3).y) * 100.0) if not hit.is_empty() else "-"])
+	return ", ".join(out)
+
+
+func _gaits() -> void:
+	var vm := ValleyMounts.of(lv)
+	var hb := _bramble()
+	await _mount(hb)
+	for ground: Array in [["level", 0.0], ["up", 0.27], ["down", -0.27]]:
+		var way := _run_of(float(ground[1]))
+		print("%s: %s" % [ground[0], str(way)])
+		if way.is_empty():
+			continue
+		for g: String in ["trot", "canter", "gallop"]:
+			var a: Vector2 = way[0]
+			hb.stamina = 60.0 if g == "gallop" else 100.0
+			hb.winded = g == "canter"                        # (so that she canters on for as long as the key is held)
+			if g == "canter":
+				hb.stamina = 45.0
+			hb.place(_ground(a.x, a.y), float(way[1]))
+			hb.speed = MountData.gait_speed(StringName(g))
+			_keys([&"move_forward"] if g == "trot" else [&"move_forward", &"sprint"])
+			hb.sprint_t = 5.0
+			for i in 34:
+				lv.player_ctrl.cam_yaw = float(way[1]) + PI
+				await process_frame
+			var side := _clear(hb.global_position + hb.forward() * 5.0 + Vector3(0, 1.3, 0), hb.heading + PI * 0.5 - 0.15, 5.6, 0.2)
+			for i in 8:
+				lv.player_ctrl.cam_yaw = float(way[1]) + PI
+				_look(hb.global_position + Vector3(0, 1.3, 0), side, 5.6, 0.2, 45.0)
+				await process_frame
+				await _shot("ride_%s_%s_%d" % [ground[0], g, i])
+				print("    %d hooves over the ground, cm (reckoned / met): %s; she herself %+.1f" % [i, _hooves(hb), (hb.global_position.y - lv.world.ground_y_at(hb.global_position.x, hb.global_position.z)) * 100.0])
+			print("  %s %s: %s %.1f m/s, stretch %.2f, pitch %.1f deg, at %s" % [ground[0], g, hb.gait, hb.speed, hb.rig.stretch, rad_to_deg(hb._pitch), str(hb.global_position.snapped(Vector3.ONE * 0.1))])
+			lv.player_ctrl.cam.make_current()
+			await process_frame
+			await _shot("ride_%s_%s_player" % [ground[0], g])
+	_keys([])
+	vm.dismount(lv.local_slot, true)
+	await _frames(10)

@@ -697,6 +697,9 @@ func dismount_spot(slot: int, toward := Vector3.ZERO) -> Vector3:
 	return Vector3.INF
 
 
+static var hillside := true           # (a test sets it to false to show what it was: the hill itself took the room)
+
+
 func _room_at(q: Vector3, hb: HorseBody) -> bool:
 	if not is_inside_tree():
 		return true
@@ -709,7 +712,11 @@ func _room_at(q: Vector3, hb: HorseBody) -> bool:
 	var qp := PhysicsShapeQueryParameters3D.new()
 	qp.shape = cap
 	qp.collision_mask = 1
-	qp.transform = Transform3D(Basis.IDENTITY, q + Vector3(0.0, RigActor.HEIGHT * 0.5 + 0.05, 0.0))
+	# On a slope a round foot touches uphill of its middle: lifted by that much, or on a hill of 35 degrees there was room nowhere.
+	var e := RigActor.RADIUS
+	var rise := Vector2(terrain.ground_y(q.x + e, q.z) - terrain.ground_y(q.x - e, q.z), terrain.ground_y(q.x, q.z + e) - terrain.ground_y(q.x, q.z - e)).length() / (2.0 * e)
+	var lift := e * (sqrt(1.0 + minf(rise, 1.0) * minf(rise, 1.0)) - 1.0) if hillside else 0.0
+	qp.transform = Transform3D(Basis.IDENTITY, q + Vector3(0.0, RigActor.HEIGHT * 0.5 + 0.05 + lift, 0.0))
 	qp.exclude = hb.exclude
 	return space.intersect_shape(qp, 1).is_empty()
 

@@ -36,7 +36,8 @@ const SCRAMBLE_M := 8.0
 
 var _wet_at := Vector2.INF           # where she last stood in water
 const BEND_FROM := 0.30              # rad between her way and the way asked: from here she gathers herself for the bend ...
-const BEND_FULL := 0.90              # ... and here she is down to a trot
+const BEND_FULL := 0.90              # ... and here she is down to BEND_PACE
+const BEND_PACE := 3.9               # m/s, a short trot: her circle is two and a half metres then, and she can turn in a yard
 const BEND_BRAKE := 4.0              # m/s per second while she does
 static var hill := true              # tests: false = her height eased onto the ground alone
 static var gathers := true           # tests: false = as it was, she slows for a bend only past 74 degrees
@@ -363,12 +364,13 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 			else:
 				sprint_t = 0.0
 			want = MountData.gait_speed(g) * gear_speed * rider_speed * breed_speed
-			if absf(err) > 1.3:
-				want = minf(want, MountData.gait_speed(&"trot"))     # a hard turn is taken gathered, not flat out
-			elif gathers and ridden and absf(err) > BEND_FROM:
-				# The tighter the bend asked of her, the more she gathers herself: at full speed her circle is wider than a road's bends.
-				want = lerpf(want, minf(want, MountData.gait_speed(&"trot")), smoothstep(BEND_FROM, BEND_FULL, absf(err)))
+			if gathers and ridden and comes == null and absf(err) > BEND_FROM:
+				# The tighter the bend asked of her, the more she gathers herself: at full speed her circle is wider than a road's bends,
+				# and at the trot wider than a lane.
+				want = lerpf(want, minf(want, BEND_PACE), smoothstep(BEND_FROM, BEND_FULL, absf(err)))
 				bending = true
+			elif absf(err) > 1.3:
+				want = minf(want, MountData.gait_speed(&"trot"))     # a hard turn is taken gathered, not flat out
 			want_rate = clampf(err * 2.5, -max_turn, max_turn)
 			if comes != null:
 				want = minf(comes.speed, MountData.gait_speed(&"trot")) if blown or absf(err) > 1.3 else comes.speed

@@ -21,6 +21,7 @@ const PASSED_M := 0.04          # the edge has drawn this much away from its clo
 const MISS_M := 0.30            # a strike whose edge never came nearer than this is a miss, whatever the reach rule says
 const STOOP_M := 1.05           # a fighter bends to what lies low: a body is met by the edge as if it stood this tall
 static var stoop_m := STOOP_M   # (tests set it to 0 to show what it was: every swing passed over a rat, a leech, a drake)
+static var looks_on := true     # (tests set it false to show what it was: a rider's raised sword struck the man as it passed over his head)
 const FP_MID := 0.5             # share of the strike's arc (RigCombatMotion.key_at) at the middle key
 const FP_THRUST := 0.8          # ... a thrust lands near full extension
 
@@ -111,6 +112,8 @@ static func step(actor: RigActor, rec: Dictionary, row: Dictionary, t0: float, t
 			rec.point = g[1]
 			best_ct = ct
 		elif d > float(rec.gap) + PASSED_M:
+			if looks_on and actor.saddle != null and _comes_nearer(actor, row, boxes, ct, a1, float(rec.gap)):
+				continue                      # (from the saddle the blade goes up over him before it comes down)
 			last = true                       # gone by: the blow lands where it passed closest
 			break
 	if not last:
@@ -125,6 +128,20 @@ static func step(actor: RigActor, rec: Dictionary, row: Dictionary, t0: float, t
 	rec.point = _on_body(row, rec.point)
 	rec.landed = true
 	return true
+
+
+## Whether a rider's stroke, from clip time `ct` to its end, still brings the edge nearer than `gap`, she going on as she goes.
+static func _comes_nearer(actor: RigActor, row: Dictionary, boxes: Array, ct: float, a1: float, gap: float) -> bool:
+	var hb := actor.saddle.hb
+	var on := hb.forward() * hb.speed if hb != null and is_instance_valid(hb) else Vector3.ZERO
+	for i in range(1, SAMPLES + 1):
+		var t := lerpf(ct, a1, float(i) / SAMPLES)
+		actor._pose_at(t)
+		var seg := actor.weapon_segment()
+		var by := on * (t - ct)
+		if float(blade_gap([(seg[0] as Vector3) + by, (seg[1] as Vector3) + by], row, boxes)[0]) < gap - 0.02:
+			return true
+	return false
 
 
 ## Where the sparks go: the edge's point, brought to the near side of the target's body when the edge only passed by.

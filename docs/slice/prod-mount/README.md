@@ -20,10 +20,11 @@ one purse) and then `190c29a` (ws7b, WS3 talk, polish-r4 waystones, docs-sync) m
 - **Reins are the rider's commands.** `HorseBody` reads the carried `RigActor`'s `move_dir`, `sprint` and
   `want_crouch` (what `PlayerController` sends anyway), so it is command-driven and per slot. Steering is
   camera-relative: she turns toward the asked direction.
-- **Gaits:** forward = trot 3.9 m/s; sprint = canter 6.4 m/s, held 1.2 s = gallop 9.6 m/s; crouch = walk 1.7 m/s;
-  back = rein in, then back 0.8 m/s. A hard turn (more than 75 deg off the nose) is taken at no more than a trot.
-- **Stamina** (100): canter drains 2.5/s, gallop 8/s; trot recovers 1/s, walk 7/s, halt 12/s. At 0 she is *blown*:
-  canter/gallop give a trot until stamina is back to 35. A full gallop from fresh lasts about 12 s (115 m).
+- **Gaits** (since 24 December; a man runs 5.0): forward = trot 6.4 m/s; sprint = canter 8.2 m/s, held 1.2 s = gallop 10.8 m/s;
+  crouch = walk 1.7 m/s; back = rein in, then back 0.8 m/s. The tighter the bend asked of her the more she gathers herself, down
+  to a short trot of 3.9 m/s (`BEND_PACE`). Strides lengthen with the pace, so the hooves neither slide nor patter.
+- **Stamina** (100): gallop drains 2/s, canter 0.3/s; trot recovers 2.5/s, walk 7/s, halt 12/s. A gallop from fresh lasts about
+  36 s; at 30 she is *winded* and canters on, for minutes, until she is back to 50. At 0 she is *blown*: only a trot, to 20.
 - **Weighty turning:** the turn rate allowed falls with speed (1.9 rad/s walking, 1.45 trot, 1.05 canter,
   0.72 gallop), the turn rate itself eases in at 4 rad/s^2, and the travel direction lags the heading (slide 5/s),
   so she carries momentum through a bend. A released gallop runs on about 19 m before she stops.

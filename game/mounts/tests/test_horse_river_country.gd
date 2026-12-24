@@ -26,7 +26,7 @@ func _initialize() -> void:
 func _gate(id: String, ok: bool, what: String, detail := "") -> bool:
 	if not ok:
 		fails += 1
-	print("%s %s %s  [%s]" % ["PASS" if ok else "FAIL", id, what, detail.left(900)])
+	print("%s %s %s  [%s]" % ["PASS" if ok else "FAIL", id, what, detail.left(1600)])
 	return ok
 
 
@@ -91,6 +91,26 @@ func _why(mo: ValleyMounts, hb: HorseBody) -> String:
 	return ", ".join(out)
 
 
+## Ridden straight on from `p` twelve ways: how far she comes, how high the ground there, and what stops her.
+func _stops(hb: HorseBody, p: Vector2) -> String:
+	var out: Array[String] = []
+	for k in 12:
+		var a := TAU * k / 12.0
+		var y0 := hb.terrain.ground_y(p.x, p.y)
+		hb.global_position = Vector3(p.x, y0, p.y)
+		hb.heading = a
+		hb.speed = 0.0
+		hb.yaw_rate = 0.0
+		hb._wet_at = p
+		var t := 0.0
+		while t < 20.0 and not (hb.speed == 0.0 and hb.refusal != &"" and t > 0.3):
+			hb._step(Vector3(sin(a), 0.0, cos(a)), false, false, 1.0 / 30.0, true, true)
+			t += 1.0 / 30.0
+		var at := hb.global_position
+		out.append("%.0fm%+.1f%s%s" % [Vector2(at.x, at.z).distance_to(p), at.y - y0, String(hb.refusal).left(2) if hb.refusal != &"" else "t", "~" if hb.water_depth >= 0.1 else ""])
+	return " ".join(out)
+
+
 func _run() -> void:
 	var j := await LJ.begin(self, "horse_river_country")
 	var v := j.get("v") as LivingValley
@@ -131,7 +151,7 @@ func _run() -> void:
 		if word == "trap":
 			trap.append(str(p))
 		if not bool(asks.call(&"_rides_out", hb, p)):
-			held.append(str(p))
+			held.append("%s %s" % [str(p), _stops(hb, p)])
 		else:
 			mo.riding[0] = "bramble"
 			if mo.dismount_spot(0) == Vector3.INF:
