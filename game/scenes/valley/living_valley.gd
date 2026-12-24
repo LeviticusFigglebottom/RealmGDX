@@ -4990,6 +4990,7 @@ func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcan
 		"speed_mps": speed,
 		"damage": dmg,
 		"projectile": proj,
+		"velocity": shot["velocity"],
 		"aim_point": shot["aim_point"],
 		"muzzle": shot["muzzle"],
 	}
@@ -5045,7 +5046,7 @@ func action_throw(hard: bool) -> Dictionary:
 			w.visible = false                         # the hand is empty through the follow-through
 	if audio_bridge != null and is_instance_valid(audio_bridge):
 		audio_bridge.on_weapon_swing(&"ranged", player_actor.global_position, hard, local_slot, player_actor.actor_id)
-	last_projectile_fired = {"ok": true, "variant": name, "speed_mps": vel.length(), "damage": proj.base_damage, "projectile": proj,
+	last_projectile_fired = {"ok": true, "variant": name, "speed_mps": vel.length(), "damage": proj.base_damage, "projectile": proj, "velocity": vel,
 		"aim_point": shot["aim_point"], "muzzle": shot["muzzle"], "hard": hard}
 	return last_projectile_fired
 
@@ -5146,7 +5147,7 @@ func _tick_live_combat(dt: float) -> void:
 		if player_actor.throwing == fsm.swing_id and fsm.is_attack():
 			if fsm.state == ActionFSM.State.WINDUP:
 				drawing = true
-			elif fsm.swing_id != _last_swing_id_resolved:
+			elif fsm.swing_id != _last_swing_id_resolved and player_actor.anim.let_go():
 				_last_swing_id_resolved = fsm.swing_id
 				action_throw(fsm.heavy)
 		if ranged and fsm.state == ActionFSM.State.ACTIVE and fsm.swing_id != _last_swing_id_resolved:

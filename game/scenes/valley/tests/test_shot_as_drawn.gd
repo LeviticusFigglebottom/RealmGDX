@@ -10,11 +10,19 @@ extends SceneTree
 ##   AS4  from the saddle, to every side a bow can be brought round to
 ##   AS5  the limbs stand upright across it, the eyes are on the mark
 ##   AS6  a crossbow's tiller the same; a foe's archer the same, against the arrow he looses
+##   AS8  a spell and a throw have no arrow: when they leave, the hand that sends them is before him on the line of the shot,
+##        seen from above, his eyes on the mark; standing, up, down, walking, crouched
+##   AS7  at every full draw above: shoulder, elbow, hand and arrow in one line as an archer has them. The forearm against the
+##        arrow from above and from the side, and the elbow behind the shoulder
+##   ASQ  planted: the elbow thrown forward (the pose of the first repair) fails AS7
 ##   ASP  planted: the pose of the published build (RigAim off) is far off with the lens up
 ##   godot --headless --path game --script res://scenes/valley/tests/test_shot_as_drawn.gd
 
 const OFF := 3.0              # degrees
 const TURN_S := 0.45
+const SENT_OFF := 30.0          # degrees, seen from above: it leaves the right hand, and he is two hands broad
+const ARM_ABOVE := 13.0        # degrees the forearm may stand off the arrow, seen from above
+const ARM_SIDE := Vector2(-10.0, 18.0)       # and from the side: the elbow a little under the arrow .. a hand over it
 const RAISED := 8              # ticks to the shoulder; the earliest shot leaves in the twelfth
 
 var lv: LivingValley
@@ -23,6 +31,7 @@ var yaw := 0.0
 var pitch := 0.0
 var fails := 0
 var checks := 0
+var want := ""                 # only=foot|crossbow|cast|saddle|foe: a part of it, for whoever works on it
 
 
 func _initialize() -> void:
@@ -52,11 +61,40 @@ static func _drawn(w: Node3D) -> Vector3:
 	var arrow: Variant = w.get(&"arrow_node")
 	if arrow is Node3D:
 		return (arrow as Node3D).global_basis.z.normalized() if (arrow as Node3D).visible else Vector3.ZERO
-	return w.global_basis.y.normalized()                 # a crossbow's tiller
+	var from := w.get_node(^"Base") as Node3D              # a crossbow's groove
+	return ((w.get_node(^"Tip") as Node3D).global_position - from.global_position).normalized()
 
 
 func _weapon() -> Node3D:
 	return lv.get(&"_equipped_world_weapon") as Node3D
+
+
+## The arm on the string, at full draw: {above, side: degrees of the forearm off the arrow; fore: metres the elbow is forward
+## of its shoulder along the arrow}.
+func _string_arm(r: Dictionary, line: Vector3) -> void:
+	var nock := (_weapon().get(&"nock") as Node3D).global_position
+	var elbow := (a.rig.bones[&"lower_arm_r"] as Node3D).global_position
+	var shoulder := (a.rig.bones[&"upper_arm_r"] as Node3D).global_position
+	var fore := (nock - elbow).normalized()
+	var flat := Vector3(line.x, 0.0, line.z).normalized()
+	r.above = maxf(float(r.get("above", 0.0)), rad_to_deg(absf(Vector2(fore.x, fore.z).angle_to(Vector2(line.x, line.z)))))
+	var side := rad_to_deg(asin(clampf(line.y, -1.0, 1.0)) - asin(clampf(fore.y, -1.0, 1.0)))      # + the elbow over the arrow's line
+	r.down = maxf(float(r.get("down", 0.0)), -rad_to_deg(asin(clampf(line.y, -1.0, 1.0))))      # (nearly at his feet the elbow stays under the ear)
+	r.low = minf(float(r.get("low", INF)), side)
+	r.high = maxf(float(r.get("high", -INF)), side)
+	r.fore = maxf(float(r.get("fore", -INF)), (elbow - shoulder).dot(flat))
+	var t0 := a.rig.bones[&"torso"] as Node3D
+	var gg := a.global_basis.orthonormalized().inverse()
+	r.dbg = "above %.0f side %.0f | draw %.2f | line in body %s | trunk yaw %.0f up %s | sh %s el %s nock %s | hips yaw %.0f | gait %.2f sneak %.2f" % [rad_to_deg(Vector2(fore.x, fore.z).angle_to(Vector2(line.x, line.z))), side, a.anim.bow_draw_weight, (gg * line).snappedf(0.01),
+		rad_to_deg((gg * t0.global_basis.orthonormalized()).get_euler().y), (gg * t0.global_basis.y.normalized()).snappedf(0.01), (gg * (shoulder - t0.global_position) * 16).snappedf(0.1), (gg * (elbow - t0.global_position) * 16).snappedf(0.1), (gg * (nock - t0.global_position) * 16).snappedf(0.1), rad_to_deg((gg * (a.rig.bones[&"hips"] as Node3D).global_basis.orthonormalized()).get_euler().y), a.anim.gait_w, a.anim.crouch_w]
+
+
+static func _arm_ok(r: Dictionary) -> bool:
+	return r.has("above") and float(r.above) <= ARM_ABOVE and float(r.low) >= ARM_SIDE.x - maxf(0.0, float(r.get("down", 0.0)) - 30.0) and float(r.high) <= ARM_SIDE.y and (float(r.fore) <= 0.0 or float(r.down) > 45.0)      # (at his own feet the arm comes down from over the shoulder)
+
+
+static func _arm_say(r: Dictionary) -> String:
+	return "no full draw" if not r.has("above") else "the forearm is %.0f degrees off the arrow from above, %.0f to %.0f from the side, the elbow %.0f cm behind its shoulder" % [r.above, r.low, r.high, float(r.fore) * -100.0]
 
 
 ## One shot: {most: the worst tick of the draw, loose: at the loose, cant, eyes, ticks}. `mid` is called half a second in.
@@ -100,6 +138,8 @@ func _shoot(hold_ticks: int, mid := Callable()) -> Dictionary:
 			continue
 		r.most = maxf(float(r.most), off)
 		r.ticks = int(r.ticks) + 1
+		if a.anim.bow_draw_weight > 0.98 and not bolt:
+			_string_arm(r, d)
 		if a.anim.bow_draw_weight > 0.9:
 			var up := _weapon().global_basis.y.normalized()
 			var side := way.cross(Vector3.UP).normalized()
@@ -115,7 +155,16 @@ func _row(id: String, what: String, r: Dictionary) -> void:
 		"%s: the arrow is at most %.1f degrees off its way in %d ticks of the draw, %.1f at the loose" % [what, r.most, r.ticks, r.loose])
 
 
+func _bow_row(id: String, what: String, r: Dictionary) -> void:
+	_row(id, what, r)
+	_ok("AS7", _arm_ok(r), "%s: %s" % [what, _arm_say(r)])
+	print("DBG ", r.get("dbg"))
+
+
 func _run() -> void:
+	for s: String in OS.get_cmdline_user_args():
+		if s.begins_with("only="):
+			want = s.trim_prefix("only=")
 	OS.set_environment("REALM_REGION", "1")
 	lv = (load("res://scenes/valley/living_valley.tscn") as PackedScene).instantiate() as LivingValley
 	var tmp := OS.get_user_data_dir().path_join("shot_as_drawn")
@@ -133,34 +182,63 @@ func _run() -> void:
 	lv.action_select_weapon_slot(1)
 	lv.player_ctrl.set_view(&"tp")
 	await _open()
+	if want == "" or want == "foot":
+		await _on_foot()
+	if want == "" or want == "crossbow":
+		await _crossbow()
+	pitch = 0.0
+	if want == "" or want == "cast":
+		await _casts()
+		lv.action_equip_weapon_in_slot(1, "wpn.ranged.longbow", "steel")
+		await _go(40)
+	if want == "" or want == "saddle":
+		await _saddle()
+	if want == "" or want == "foe":
+		await _foe()
+	print("SHOT AS DRAWN: %d of %d" % [checks - fails, checks])
+	quit(mini(fails, 100))
+
+
+func _on_foot() -> void:
 	for p: Array in [["level", 0.0], ["as high as the lens goes", PlayerController.TP_PITCH_MAX], ["down", -0.52], ["as low as the lens goes", PlayerController.TP_PITCH_MIN]]:
 		pitch = float(p[1])
 		await _go(20)
 		var r := await _shoot(70)
-		_row("AS1", "standing, %s" % p[0], r)
+		_bow_row("AS1", "standing, %s" % p[0], r)
 		if String(p[0]) != "as low as the lens goes":
 			_ok("AS5", float(r.cant) <= 25.0 and float(r.eyes) <= 14.0, "standing, %s: the limbs lean %.0f degrees, his eyes are %.0f off the mark" % [p[0], r.cant, r.eyes])
 	pitch = 0.0
 	for w: Array in [["ahead", &"move_forward"], ["to his left", &"move_left"], ["to his right", &"move_right"], ["back", &"move_back"]]:
 		Input.action_press(w[1])
 		await _go(20)
-		var r := await _shoot(50)
+		var r := await _shoot(66)
 		Input.action_release(w[1])
-		_row("AS2", "walking %s" % w[0], r)
+		_bow_row("AS2", "walking %s" % w[0], r)
 	a.command(&"crouch", {"on": true})
 	await _go(20)
-	_row("AS2", "crouched", await _shoot(60))
+	_bow_row("AS2", "crouched", await _shoot(60))
 	a.command(&"crouch", {"on": false})
 	for by: float in [150.0, -150.0]:
 		var t := await _shoot(110, func() -> void: yaw += deg_to_rad(by))
 		_ok("AS3", int(t.back) >= 0 and float(t.back) / 60.0 <= TURN_S and float(t.loose) >= 0.0 and float(t.loose) <= OFF,
 			"the lens swung %.0f degrees: on the mark again after %.2f s, %.1f off at the loose" % [by, float(t.back) / 60.0, t.loose])
+	var rise := VoxelRig.STRING_RISE
+	var blade := VoxelRig.STRING_BLADE
+	VoxelRig.STRING_RISE = 1.2
+	VoxelRig.STRING_BLADE = 0.0
+	var out_there := await _shoot(70)
+	VoxelRig.STRING_RISE = rise
+	VoxelRig.STRING_BLADE = blade
+	_ok("ASQ", out_there.has("above") and not _arm_ok(out_there), "the elbow as it was: %s" % _arm_say(out_there))
 	pitch = PlayerController.TP_PITCH_MAX
 	await _go(20)
 	RigAim.off = true
 	var old := await _shoot(70)
 	RigAim.off = false
 	_ok("ASP", float(old.most) > 8.0, "as it was, the lens up: %.1f degrees off" % old.most)
+
+
+func _crossbow() -> void:
 	pitch = 0.0
 	lv.action_equip_weapon_in_slot(1, "wpn.ranged.crossbow", "steel")
 	await _go(30)
@@ -170,11 +248,7 @@ func _run() -> void:
 		_row("AS6", "a crossbow, the lens %.0f degrees up" % rad_to_deg(p2), await _shoot(70))
 		await _go(330)                                 # wound again
 	lv.action_equip_weapon_in_slot(1, "wpn.ranged.longbow", "steel")
-	pitch = 0.0
-	await _saddle()
-	await _foe()
-	print("SHOT AS DRAWN: %d of %d" % [checks - fails, checks])
-	quit(mini(fails, 100))
+	await _go(30)
 
 
 func _saddle() -> void:
@@ -199,7 +273,22 @@ func _saddle() -> void:
 			yaw = hb.heading + PI + off
 			pitch = up
 			await _go(20)
-			_row("AS4", "from the saddle, %.0f degrees to her %s, %.0f up" % [rad_to_deg(absf(off)), "left" if off > 0.0 else "right", rad_to_deg(up)], await _shoot(70))
+			_bow_row("AS4", "from the saddle, %.0f degrees to her %s, %.0f up" % [rad_to_deg(absf(off)), "left" if off > 0.0 else "right", rad_to_deg(up)], await _shoot(70))
+	await _no_draw(hb, arc)
+
+
+## Behind her on the off side no bow comes round: he does not sit there with an arrow drawn across himself.
+func _no_draw(hb: HorseBody, arc: Vector2) -> void:
+	yaw = hb.heading + PI + arc.x - 0.9
+	pitch = 0.0
+	await _go(20)
+	lv.set(&"last_projectile_fired", {})
+	a.command(&"attack_press", {"dir": &"auto"})
+	await _go(70)
+	var most := float(_weapon().get(&"draw_amount"))
+	a.command(&"attack_release", {})
+	await _go(50)
+	_ok("AS4", most < 0.05 and not (lv.get(&"last_projectile_fired") as Dictionary).has("projectile"), "where he cannot turn the bow he does not draw it (%.2f) and nothing flies" % most)
 
 
 ## The camp's marksman, from the moment his arrow lies on the string to its flight.
@@ -236,6 +325,65 @@ func _foe() -> void:
 				ticks += 1
 				most = maxf(most, rad_to_deg(last.angle_to(actor.shot_dir)))
 	_ok("AS6", ticks > 10 and most <= OFF and loose >= 0.0 and loose <= OFF, "the camp's marksman: at most %.1f degrees off in %d ticks, %.1f at the loose" % [most, ticks, loose])
+
+
+## A cast or a throw: the staff's head, or the hand that throws, stands out from the shoulders along the shot when it leaves.
+func _sent(id: String, what: String, arm: Array) -> void:
+	lv.action_equip_weapon_in_slot(1, arm[1], arm[2])       # (what was thrown lies out there)
+	await _go(30)
+	lv.set(&"last_projectile_fired", {})
+	a.command(&"attack_press", {"dir": &"auto"})
+	await _go(45)
+	a.command(&"attack_release", {})
+	var off := -1.0
+	var up := 0.0
+	var eyes := 0.0
+	var fired0 := {}
+	var waited := 0
+	for i in 60:
+		_hold()
+		await physics_frame
+		var fired: Dictionary = lv.get(&"last_projectile_fired")
+		if not fired.has("velocity"):
+			continue
+		fired0 = fired
+		waited = i
+		var v: Vector3 = (fired["velocity"] as Vector3).normalized()
+		var tip := _weapon().get_node_or_null(^"Tip") as Node3D if String(fired.get("variant", "")) == "spell_bolt" else null
+		var hand := tip.global_position if tip != null else (a.rig.bones[&"hand_r"] as Node3D).global_position
+		var neck := (a.rig.bones[&"upper_arm_r"] as Node3D).global_position if tip == null else ((a.rig.bones[&"upper_arm_r"] as Node3D).global_position + (a.rig.bones[&"upper_arm_l"] as Node3D).global_position) * 0.5
+		var d := (hand - neck).normalized()
+		off = rad_to_deg(absf(Vector2(d.x, d.z).angle_to(Vector2(v.x, v.z))))
+		up = rad_to_deg(asin(d.y) - asin(v.y))
+		eyes = rad_to_deg(((a.rig.bones[&"head"] as Node3D).global_basis.orthonormalized() * a.rig.bind_front(&"head")).angle_to(v))
+		break
+	await _go(60)
+	print("DBG shot ", (fired0.get("velocity", Vector3.ZERO) as Vector3).normalized(), " lens ", -lv.player_ctrl.cam.global_basis.z, " at ", (fired0.get("aim_point", Vector3.ZERO) as Vector3) - a.global_position, " ticks ", waited, " state ", a.fsm.state)
+	var good := off >= 0.0 and off <= SENT_OFF and eyes <= 14.0
+	_ok(id, good, "%s: it leaves from %.0f degrees beside the shot seen from above, %.0f over it, his eyes %.0f off" % [what, off, up, eyes])
+
+
+func _casts() -> void:
+	for arm: Array in [["a spell", "spell_staff", "masterwork_gilt"], ["a javelin", "wpn.thrown.javelin", "steel"], ["a knife", "wpn.thrown.knife", "steel"]]:
+		lv.action_equip_weapon_in_slot(1, arm[1], arm[2])
+		pitch = 0.0
+		await _go(40)
+		for p: Array in [["level", 0.0], ["up", PlayerController.TP_PITCH_MAX], ["down", -0.25]]:          # (steeper it is a touch of the staff on the ground before him, no bolt)
+			pitch = float(p[1])
+			await _go(20)
+			await _sent("AS8", "%s, %s" % [arm[0], p[0]], arm)
+		pitch = 0.0
+		for w: Array in [["walking to his left", &"move_left"], ["walking back", &"move_back"]]:
+			Input.action_press(w[1])
+			await _go(20)
+			await _sent("AS8", "%s, %s" % [arm[0], w[0]], arm)
+			Input.action_release(w[1])
+			await _go(20)
+		a.command(&"crouch", {"on": true})
+		await _go(20)
+		await _sent("AS8", "%s, crouched" % arm[0], arm)
+		a.command(&"crouch", {"on": false})
+		await _go(20)
 
 
 ## Open, level ground.

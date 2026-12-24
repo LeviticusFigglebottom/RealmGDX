@@ -30,14 +30,14 @@ func _bow() -> Node3D:
 ## Degrees between the drawn arrow and the way the shot would go; x whole, y up/down only, z sideways only.
 func _off() -> Vector3:
 	var b := _bow()
-	var way: Vector3 = (lv.call(&"_solve_shot", 58.0, 9.81) as Dictionary)["velocity"]
+	var way: Vector3 = lv.call(&"_hero_shot_way")
 	way = way.normalized()
 	var d := way
 	var an: Variant = b.get(&"arrow_node") if b != null else null
 	if an is Node3D and (an as Node3D).is_inside_tree():
 		d = (an as Node3D).global_basis.z.normalized()
 	elif b != null:
-		d = b.global_basis.y.normalized()
+		d = RigAim.tiller(b) if GearHolds.model(b) == "crossbow" else b.global_basis.y.normalized()
 	var up := rad_to_deg(asin(clampf(d.y, -1.0, 1.0)) - asin(clampf(way.y, -1.0, 1.0)))
 	var side := rad_to_deg(angle_difference(atan2(way.x, way.z), atan2(d.x, d.z)))
 	return Vector3(rad_to_deg(d.angle_to(way)), up, side)
@@ -69,12 +69,23 @@ func _go(n: int) -> void:
 
 
 func _press() -> void:
+	if arm.contains("thrown"):                     # (the last one lies out there)
+		lv.action_equip_weapon_in_slot(1, arm, "steel")
+		await _go(20)
 	a.command(&"attack_press", {"dir": &"auto"})
 
 
-func _loose() -> void:
+## Lets go. `nm`: a picture of the moment the thing leaves the hand, for what is cast and thrown.
+func _loose(nm := "") -> void:
 	a.command(&"attack_release", {})
-	await _go(55)
+	if nm != "" and not arm.contains("ranged"):
+		for i in 40:
+			await _go(1)
+			if a.fsm.state == ActionFSM.State.ACTIVE:
+				break
+		await _go(2)
+		await _shot(nm + "_loose")
+	await _go(55 if not arm.contains("crossbow") else 340)            # (wound again)
 
 
 func _run() -> void:
@@ -112,7 +123,7 @@ func _run() -> void:
 	eye.current = true
 	await _open()
 	if arm.contains("staff"):
-		lv.action_equip_weapon_in_slot(1, arm, "steel")
+		lv.action_equip_weapon_in_slot(1, "spell_staff", "masterwork_gilt")
 	else:
 		lv.action_equip_weapon_in_slot(1, arm, "steel")
 	lv.action_select_weapon_slot(1)
@@ -123,13 +134,27 @@ func _run() -> void:
 		for p: Array in [["level", 0.0], ["up40", 40.0], ["down30", -30.0]]:
 			pitch = clampf(deg_to_rad(float(p[1])), PlayerController.TP_PITCH_MIN, PlayerController.TP_PITCH_MAX)
 			await _go(20)
-			_press()
+			await _press()
 			await _go(70)
 			await _shot("stand_%s" % p[0])
-			await _loose()
+			await _loose("stand_%s" % p[0])
 		pitch = 0.0
+	if _want("fp"):
+		lv.player_ctrl.set_view(&"fp")
+		await _go(40)
+		await _shot("fp_carried")
+		for p: Array in [["level", 0.0], ["up40", 40.0], ["down30", -30.0]]:
+			pitch = deg_to_rad(float(p[1]))
+			await _go(20)
+			await _press()
+			await _go(70)
+			await _shot("fp_%s" % p[0])
+			await _loose("fp_%s" % p[0])
+		pitch = 0.0
+		lv.player_ctrl.set_view(&"tp")
+		await _go(40)
 	if _want("early"):
-		_press()
+		await _press()
 		for k in 4:
 			await _go(3)
 			await _shot("early_%02d" % ((k + 1) * 3))
@@ -137,7 +162,7 @@ func _run() -> void:
 		await _shot("early_24")
 		await _loose()
 	if _want("turn"):
-		_press()
+		await _press()
 		await _go(50)
 		yaw += deg_to_rad(150.0)
 		for k: int in [2, 4, 6, 12, 24]:
@@ -150,18 +175,18 @@ func _run() -> void:
 		for w: Array in [["ahead", &"move_forward"], ["left", &"move_left"], ["right", &"move_right"], ["back", &"move_back"]]:
 			Input.action_press(w[1])
 			await _go(20)
-			_press()
+			await _press()
 			await _go(45)
 			await _shot("walk_%s" % w[0])
+			await _loose("walk_%s" % w[0])
 			Input.action_release(w[1])
-			await _loose()
 	if _want("crouch"):
 		a.command(&"crouch", {"on": true})
 		await _go(20)
-		_press()
+		await _press()
 		await _go(60)
 		await _shot("crouch_level")
-		await _loose()
+		await _loose("crouch_level")
 		a.command(&"crouch", {"on": false})
 	if _want("ride"):
 		var vm := ValleyMounts.of(lv)
@@ -180,7 +205,7 @@ func _run() -> void:
 			yaw = h0 + PI + deg_to_rad(float(r[1]))
 			pitch = minf(deg_to_rad(float(r[2])), PlayerController.TP_PITCH_MAX)
 			await _go(30)
-			_press()
+			await _press()
 			await _go(70)
 			await _shot("ride_%s" % r[0])
 			await _loose()

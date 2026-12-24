@@ -455,12 +455,37 @@ func evaluate(dt: float) -> Dictionary:
 	_aim_on(dt, dead or yield_w > 0.5)
 	if aim_w > 0.001:
 		out[&"aim"] = Vector3(aim_off.x, aim_off.y, aim_w)
+		_aim_from_the_hips(out)
 	return out
+
+
+## A shot up or down is bent for from the ground up: the hips take the first share and move under it, so the front knee gives;
+## the waist and the arms have the rest (RigAim).
+const AIM_HIPS := 0.24
+const AIM_PELVIS := Vector2(1.6, 1.9)       # voxels at a right angle: toward the mark, and down
+func _aim_from_the_hips(out: Dictionary) -> void:
+	var up := aim_off.y * aim_w * (1.0 - ride_w) * (1.0 - sit_w)
+	if absf(up) < 0.01:
+		return
+	var face := Basis(Vector3.UP, aim_off.x)
+	out[&"hips"] = (Basis(face * Vector3.RIGHT, -up * AIM_HIPS) * Basis.from_euler(out.get(&"hips", Vector3.ZERO))).get_euler()
+	out[&"hips_offset"] = (out.get(&"hips_offset", Vector3.ZERO) as Vector3) \
+			+ (face * Vector3.BACK * sin(up) * AIM_PELVIS.x + Vector3.DOWN * absf(sin(up)) * AIM_PELVIS.y) * S
+
+
+## Whether what is thrown or cast has come to where it leaves him: the middle of the arm's way (the keys' `mid`), not the
+## first tick the arm starts forward, when the hand is still behind his head. Past the live frames it has gone in any case.
+func let_go() -> bool:
+	if fsm == null or fsm.state != ActionFSM.State.ACTIVE:
+		return true
+	var seg := RigCombatMotion.key_at(style.clip(fsm.clip), fsm.clip_t, fsm.heavy)
+	return seg.is_empty() or int(seg[0]) >= 2 or int(seg[0]) == 1 and float(seg[1]) > 0.8
 
 
 ## The body goes along the shot from the moment the bow comes up until the follow-through is over; a crossbow while it is
 ## shouldered; a staff while it is charged and thrust; a throw from the arm going back to its following through.
 const AIM_UP_S := 0.11
+const HIPS_ALONG := 0.75          # of a side-on draw's turn is in the hips of an archer who walks
 func _aim_on(dt: float, helpless: bool) -> void:
 	var want := 0.0
 	if not helpless and fsm != null and _mclip == &"" and (saddle == null or not saddle.shoots() or saddle.bears()):
@@ -767,7 +792,10 @@ func _stance(p: Dictionary, dt: float) -> void:
 	# only, so every blow began and ended with the body turned square (a spearman side-on at 60 degrees swung his
 	# levelled spear out to the left at the end of each recovery, then snapped side-on again).
 	var keyed := attacking and _keyed_swing()
-	_soft_attack_w = lerpf(_soft_attack_w, 1.0 if (attacking and not keyed) else 0.0, 1.0 - exp(-18.0 * dt) if dt > 0.0 else 1.0)
+	# A shot has no clip and is all stance (_bow_spec): its side-on body belongs to it. (The game dropped that turn the moment
+	# the draw began: arms drawn for a body side-on to the mark, on one that stood square, laid the bow across him.)
+	var bodiless := attacking and not keyed and (ws != &"bow_draw" or ride_w > 0.5)
+	_soft_attack_w = lerpf(_soft_attack_w, 1.0 if bodiless else 0.0, 1.0 - exp(-18.0 * dt) if dt > 0.0 else 1.0)
 	# Block: the FSM's block state, or a shield held raised (PR3: the shield pose only with a shield stance).
 	var blocking := (fsm != null and fsm.state == ActionFSM.State.BLOCK) or (shield_raised and ws == &"shield_guard")
 	block_w = _settle(lerpf(block_w, 1.0 if blocking else 0.0, 1.0 - exp(-22.0 * dt) if dt > 0.0 else 1.0), 1.0 if blocking else 0.0)
@@ -824,9 +852,11 @@ func _stance(p: Dictionary, dt: float) -> void:
 				p[b] = (p.get(b, Vector3.ZERO) as Vector3).lerp(v, free_w)
 		elif b == &"hips":
 			# A side-on stance turns the hips while standing; walking, the legs face the way they go and the
-			# torso takes the whole turn instead.
-			_add(p, &"hips", v * body_w * (1.0 - gait_w))
-			_add(p, &"torso", v * body_w * gait_w)
+			# torso takes the whole turn instead. Drawing a bow the hips come round with it all the same (the legs step on
+			# their own, VoxelRig.walk_legs): the waist alone would be wrung half round.
+			var up := gait_w * (1.0 - (HIPS_ALONG * aim_w if _last_weapon_stance == &"bow_draw" else 0.0))
+			_add(p, &"hips", v * body_w * (1.0 - up))
+			_add(p, &"torso", v * body_w * up)
 		elif b == &"hips_offset":
 			_add(p, b, v * S * body_w)
 		elif b == &"feet":
@@ -1637,7 +1667,7 @@ func _ride_fight(reins: Dictionary, sp: Dictionary, dt: float) -> Dictionary:
 			if fsm.heavy or fsm.charge() > 0.0:
 				# (a held cut rises further out of the saddle and comes down with more of him behind it)
 				out["torso"] = (out.get("torso", Vector3.ZERO) as Vector3) * (1.0 + 0.3 * (1.0 if fsm.heavy else fsm.charge()))
-	elif shooting and (bow_draw_weight > 0.01 or _bow_rel_t >= 0.0 or wind_w > 0.0 or (fsm != null and fsm.state == ActionFSM.State.WINDUP)):
+	elif shooting and f.bears() and (bow_draw_weight > 0.01 or _bow_rel_t >= 0.0 or wind_w > 0.0 or (fsm != null and fsm.state == ActionFSM.State.WINDUP)):
 		act = &"shoot"
 		_ride_loose = true
 		out = _ride_shot()

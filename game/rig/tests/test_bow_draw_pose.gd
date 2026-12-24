@@ -3,12 +3,13 @@ extends SceneTree
 ## the valley equips it (RigActor family + stance from the loadout spec, the bow in weapon_r, which the rig's
 ## gear IK hands to the bow hand). At rest the string hand hangs low; at full draw (bow_draw_weight 1, what
 ## the valley sets while the attack button is held) the string is pulled back from the bow hand, the string
-## hand is up at the shoulder by the face, the arrow points where the hero faces, the bow shows its
+## hand is up at the shoulder by the face, the arrow points where he aims (level, up and down), the bow shows its
 ## full-draw frame and the arrow is nocked (feel/after/06f).
 ## Negative control: the same checks on the rest pose must fail (the held bow is not a drawn bow).
 ## Run: godot --headless --path game --script res://rig/tests/test_bow_draw_pose.gd
 
 const DT := 1.0 / 60.0
+const AIM_OFF := 3.0          # degrees
 const DRAW_M := 0.30          # nock to bow hand: a drawn recurve, not a braced one
 
 var fails := 0
@@ -43,6 +44,16 @@ func _measure(actor: RigActor, bow: Node3D) -> Dictionary:
 		line = (hl - nock).normalized().dot(fwd)}
 
 
+## Degrees between the drawn arrow and the way he aims, straight before him and `up` degrees over the level.
+func _aimed(actor: RigActor, bow: Node3D, up: float) -> float:
+	for i in 20:
+		actor.anim.aim_off = Vector2(0.0, deg_to_rad(up))
+		actor.anim.aim_w = 1.0
+		actor._pose(actor.anim.evaluate(DT))
+	var way := actor.global_transform.basis.orthonormalized() * RigAim.way(0.0, deg_to_rad(up))
+	return rad_to_deg((bow.get("arrow_node") as Node3D).global_basis.z.angle_to(way))
+
+
 func _run() -> void:
 	var stage := Node3D.new()
 	root.add_child(stage)
@@ -75,7 +86,14 @@ func _run() -> void:
 	print("    drawn: draw %.3f m, string hand %+.3f m over its shoulder, shot line . facing %.2f" % [drawn.draw, drawn.lift, drawn.line])
 	check(float(drawn.draw) >= DRAW_M, "full draw: the string is pulled %.3f m back from the bow hand (at least %.2f)" % [drawn.draw, DRAW_M])
 	check(float(drawn.lift) >= 0.0, "full draw: the string hand is up at the shoulder, not at the hip (%+.3f m)" % drawn.lift)
-	check(float(drawn.line) >= 0.6, "full draw: the arrow points where the hero faces (%.2f)" % drawn.line)
+	# (it asked for 53 degrees or better, and the bow of build 34a68b2fa, held across him, went through)
+	for up: float in [0.0, 30.0, -30.0]:
+		var off := _aimed(actor, bow, up)
+		check(off <= AIM_OFF, "full draw, aimed %.0f degrees up: the arrow lies %.1f degrees off the way it is aimed" % [up, off])
+	RigAim.off = true
+	var fault := _aimed(actor, bow, 30.0)
+	RigAim.off = false
+	check(fault > AIM_OFF * 2.0, "planted fault: without the aim it lies %.1f degrees off" % fault)
 	check(float(rest.draw) < DRAW_M and float(rest.lift) < 0.0, "negative control: the bow at rest is held, not drawn (draw %.3f m, string hand %+.3f m)" % [rest.draw, rest.lift])
 	check(float(bow.get("draw_amount")) >= 0.99, "the bow shows its full-draw frame (draw_amount %.2f)" % float(bow.get("draw_amount")))
 	var arrow: Node3D = bow.get("arrow_node")
