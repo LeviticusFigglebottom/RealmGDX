@@ -325,3 +325,4 @@
 - 2026-12-24 00:37 UTC: **lords lane, the script error of c2fe7b27: test_big_foe_camera.gd:346, the merge 74d84bfb7 left both loop heads (346 and 347) standing; line 346, the old one, has to go.** The engine names the same line; a copy without it is about to run.
 - heartbeat 2026-12-24 00:52 UTC (running: nothing; 45 waiting)
 - 2026-12-24 00:53 UTC: toolchain built without errors, the first suites run since 00:52.
+- 2026-12-24 01:05 UTC: INBOX 20:05 ET read: the open rows of lords2 and lords1 run on e08aa743 (one line of a test apart from c2fe7b27); lords3 is final, 18 of 18. test_lord_roofs: only the known LR2 and LR3 red.
