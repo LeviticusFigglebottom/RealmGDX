@@ -1,5 +1,18 @@
-# Result 1224_230437_weapons_gt3 (part, 1 to come, 23:11 UTC, by GT3)
+# Result 1224_230437_weapons_gt3 (part, 1 to come, 23:12 UTC, by GT3)
 - branch: claude/prod-weapons-throw @ 747608336; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**test_throwing on 74760833: 26 of 29, no script error any more (the hint is asked for by its right name).**
+
+**FAR, both rows: nearer, and wrong the other way now.** Where it comes down is the same to the centimetre as on ae00c249 (GT4); the feather has moved from short of it to beyond it:
+
+| | comes down at z | feather on ae00c249 | feather on 74760833 | off now (1.2 m allowed) |
+|---|---|---|---|---|
+| knife | 47.84 | 40.28 (7.6 m short) | 52.70 | 4.9 m too far |
+| javelin | 70.57 | 50.30 (20.3 m short) | 73.68 | 3.1 m too far |
+
+So reckoning with the hard throw was right, and something the flight loses is still left out of `falls_short`: more for the light knife than for the javelin, which looks like the air's drag, or a send-off a little under the hard throw's speed. That is read from the figures, not tried. The angles are right (11 and 28 degrees).
+
+REST "he can take it up" is the known one, the test's own (GT10: the tied horse wins the key, 1224_213831_country-pt3_gt10).
 
 0 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_throwing
 
