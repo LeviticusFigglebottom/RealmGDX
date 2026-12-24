@@ -1,6 +1,6 @@
-# Result 1224_180801_cloud-y-join6_b_gt6 (part, 1 to come, by GT6)
+# Result 1224_180801_cloud-y-join6_b_gt6 (complete, by GT6)
 - branch: claude/cloud-y-join7 @ dfbac0b5; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **7 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 5
+- **7 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 5
 
 taken by GT6: suites test_home_land, test_region_sweep, test_z_belorgard_fit, test_out_of_the_water, test_z_one_on_the_way, test_z_first_hour, test_save_released_formats, 20:32 UTC. **What is not named here is free.**
 
@@ -16,9 +16,16 @@ taken by GT6: suites test_home_land, test_region_sweep, test_z_belorgard_fit, te
 | test_z_first_hour | dfbac0b5 | pass | 241 | 3.9 | 0 |
 | test_save_released_formats | dfbac0b5 | pass | 52 | 2.6 | 0 |
 | test_region_sweep (again) | dfbac0b5 | pass | 767 | 3.8 | 0 |
+| test_region_sweep (base_next6) | c1294f9b | **FAIL** rc=1 | 767 | 3.8 | 0 |
 
 **test_region_sweep** @ dfbac0b5 (rc=1, 761 s)
 ```
 FAIL three rides leave 1735.0, 1735.5 and 1742.0 MB: the third +6.42 MB over the second
+REGION SWEEP: 1 FAILED
+```
+
+**test_region_sweep (base_next6)** @ c1294f9b (rc=1, 767 s)
+```
+FAIL three rides leave 1674.8, 1675.2 and 1681.7 MB: the third +6.44 MB over the second
 REGION SWEEP: 1 FAILED
 ```
