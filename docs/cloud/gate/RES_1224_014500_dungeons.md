@@ -1,12 +1,18 @@
-# Result 1224_014500_dungeons (part, 2 to come, 02:00 UTC, by GT8)
+# Result 1224_014500_dungeons (part, 1 to come, 02:03 UTC, by GT8)
 - branch: claude/prod-lord-probe2@ea15457d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
+| op_lint | 0 | 94 | 0 | 0 |
 | test_dungeon_roost | 1 | 58 | 0 | 0 |
 | test_lord_halls | 1 | 449 | 0 | 0 |
 | test_lord_roofs | 1 | 325 | 0 | 0 |
 | test_roost_beast | 0 | 69 | 0 | 0 |
+
+**op_lint** (rc=0, 94 s)
+```
+78 passed in 19.33s
+```
 
 **test_dungeon_roost** (rc=1, 58 s)
 ```
@@ -98,4 +104,6 @@ SUMMARY: 24/24 PASS, 0 FAIL
 **test_lord_roofs is NOT at 0 red:** the whole red list stands above, every FAIL line. No lord strikes through a roof (LR1 is 100 of a hundred everywhere); what falls short is the room to raise a blow (LR2, 92 to 95 of a hundred) and one plain blow (LR3).
 
 **test_dungeon_roost RO2, seed 0 only:** 24.2 m of clear floor where 26 are wanted, and "FIGHT_ROOM_TIGHT:L2R03:194<208"; seeds 1, 2 and 3 have 26.4, 27.5 and 26.8 m. On claude/prod-roost-beast the suite was green on 23 December (c2fe7b27, by GT3), so by that it comes with the join of the raised halls. Neither parent of this commit was run again here.
+
+**test_lord_halls LH3** is the same red as on claude/prod-content 98de7669 (RES_1224_013708_dungeons.md), the same four halls; it is that branch's and not the join's.
 
