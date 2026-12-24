@@ -257,8 +257,8 @@
    }
   },
   "cave": {
-   "boss_clear": 72,
-   "boss_ceil": 124,
+   "boss_clear": 78,
+   "boss_ceil": 126,
    "origin_story": "cave",
    "style": "organic",
    "entrance": "cave_mouth",
@@ -382,8 +382,8 @@
    }
   },
   "mine": {
-   "boss_clear": 70,
-   "boss_ceil": 94,
+   "boss_clear": 76,
+   "boss_ceil": 100,
    "origin_story": "mine",
    "style": "drift",
    "entrance": "mine_adit",
@@ -1149,8 +1149,8 @@
    "links": "ladder"
   },
   "warren": {
-   "boss_clear": 56,
-   "boss_ceil": 84,
+   "boss_clear": 62,
+   "boss_ceil": 90,
    "origin_story": "cave",
    "style": "burrow",
    "entrance": "warren_hole",
@@ -2027,8 +2027,8 @@
    "merge": 0.4
   },
   "insect_hive": {
-   "boss_clear": 70,
-   "boss_ceil": 96,
+   "boss_clear": 78,
+   "boss_ceil": 102,
    "origin_story": "cave",
    "style": "burrow",
    "entrance": "hive_mound",
