@@ -6,6 +6,8 @@ taken by GT6: suites test_save_released_formats, test_kept_ground, test_home_pla
 
 Besides, unasked: test_every_place_stands on the three lands where it was red (7, 55120011, 7001; 1224_192911_look), since this commit says that no finder stands a thing down on unclear ground.
 
+**All six rows are green, and so are the three lands** (row "lands_7_55120011_7001"): the stable of land 7 and plot 2 of the homestead find clear ground now. The mend holds; plot 2 had been red on the trunk b7919ac0 as well.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_save_released_formats | 85cb80fd | pass | 54 | 2.6 | 0 |
