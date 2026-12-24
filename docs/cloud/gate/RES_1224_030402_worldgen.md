@@ -3,6 +3,8 @@
 
 **test_settlement_placement is red, 6 faults, as on claude/prod-worldgen-home since cc6e5360 (RES_1224_015438_worldgen.md); that commit is in this branch, and the trunk 5db69a54 is green.** The kinds are the same (gate, way, wall) but not every place is: at seed 1, hamlet_1 as a hearthfolk town (gate 13.0 m off its road; none through (136, -657)) stands on both branches; hamlet_3 as a hedgefolk village (the gate's floor 0.23 m off its road at (-210, 459)) and hamlet_1 as a fenfolk city (wall gaps of 8.0 m at (164, -672) and (163, -680), no paving inside the gate at (-93, -662)) are not in the other list. Seed 2 has none here. So this is the older gate and wall matter meeting other towns; mending it for seeds one by one will not hold.
 
+**test_settlement_doors is red on 9715e9a1: at seed 2 only 29 of 53 houses of hamlet_1 have an open doorway and a clear way from the step to the street** ("the doorway is shut", b8 to b13 and on), and the player's body walks in through the same 29; seed 1 is whole, 53 of 53. The home branch 50d05687 is green (RES_1224_015438_worldgen.md), so this looks like the village shapes' own; a second run and the home branch's newest commit f9c0508b are on their way.
+
 5 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
