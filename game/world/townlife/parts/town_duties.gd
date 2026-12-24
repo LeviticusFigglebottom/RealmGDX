@@ -74,11 +74,16 @@ static func _ferry_lands(lv: Node, biz: Dictionary) -> bool:
 
 func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Array:
 	var t := tl as TownLife
-	if _in_valley(biz) or t.banned(st) or not t.is_open_now(lv, biz):
+	if _in_valley(biz) or t.banned(st):
 		return []
+	var open := t.is_open_now(lv, biz)
 	var out: Array = []
 	var v := t.vars_of(lv, biz)
 	for r: Dictionary in rows():
+		if r.has("station") and not open:
+			continue
+		# Of the boat he may ask at a shut door too: who came over by the morning ferry found the alehouse not yet open, and
+		# nobody to ask. The ferryman keeps his own hours.
 		if not r.has("station") and not (String(r.get("opens", "")) == "ferry" and _ferry_lands(lv, biz)):      # only looked up: its lane has a card of its own
 			continue
 		if String(house_of(t, lv, String(biz["sid"]), String(r["id"])).get("bid", "")) == String(biz["bid"]):
