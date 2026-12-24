@@ -4,7 +4,7 @@
 
 **Taken by GT9, 21:40 UTC: test_shot_as_drawn, test_compass_goal, test_enlist_journey, test_war_is_named.** (test_projectile_aim, test_cloak_falls, test_throwing, test_hand_grip are GT10's.) What is not named here is free.
 
-**test_shot_as_drawn, one row red (AS1, standing, as low as the lens goes: 6.4 degrees off at the most during the draw, 0.0 at the loose).** It runs once more here (row "again") and on 8e62a8a1, the playtest tree merged in (row "base"), to say whether it is the country, chance or the bows' own.
+**test_shot_as_drawn, one row red, not the country's:** AS1, standing, as low as the lens goes: 6.4 degrees off at the most during the draw, 0.0 at the loose. 8e62a8a1, the playtest tree merged in, has the same row alone, at 6.5 degrees (row "base"). So it comes with claude/pc-playtest3 (weapons lane).
 
 **test_compass_goal, one row red, CG11:** the forge he has found gets no sign (the list is empty). It runs on both parents of the merge too: 8e62a8a1, the playtest (row "base"), and f78f5492, the country (row "base2").
 
