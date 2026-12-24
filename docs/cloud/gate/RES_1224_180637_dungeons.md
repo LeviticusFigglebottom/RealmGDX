@@ -1,25 +1,25 @@
-# Result 1224_180637_dungeons (final, 18:45 UTC, by GT8)
+# Result 1224_180637_dungeons (final, 22:49 UTC, by GT8)
 - branch: claude/prod-puzzles-by-hand@162dd335; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
-| part | rc | s | SCRIPT ERROR | leak lines |
-|---|---|---|---|---|
-| byhand_borrowed_supper | 0 | 141 | 0 | 0 |
-| byhand_drowned_choir | 0 | 251 | 0 | 0 |
-| byhand_house_that_counts | 0 | 152 | 0 | 0 |
-| byhand_last_shift | 0 | 187 | 0 | 0 |
-| byhand_tower_downward | 0 | 205 | 0 | 0 |
-| byhand_widows_light | 0 | 195 | 0 | 0 |
-| lambda_lint | 0 | 8 | 0 | 0 |
-| op_lint | 0 | 103 | 0 | 0 |
-| test_db_bots | 0 | 678 | 0 | 0 |
-| test_db_loot_reach | 0 | 201 | 0 | 1 |
-| test_door_in_a_fight | 0 | 173 | 0 | 1 |
-| test_near_things | 0 | 155 | 0 | 0 |
-| test_s_site_dungeon_reach | 0 | 140 | 0 | 1 |
-| test_site_presets | 0 | 340 | 0 | 0 |
-| test_tight_camera | 0 | 68 | 0 | 0 |
-| test_valley_site_dungeon_mount | 0 | 276 | 0 | 3 |
-| test_vault_interior_cut | 0 | 46 | 0 | 0 |
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| byhand_borrowed_supper | PASS | 0 | 141 | 0 | 0 |
+| byhand_drowned_choir | PASS | 0 | 251 | 0 | 0 |
+| byhand_house_that_counts | PASS | 0 | 152 | 0 | 0 |
+| byhand_last_shift | PASS | 0 | 187 | 0 | 0 |
+| byhand_tower_downward | PASS | 0 | 205 | 0 | 0 |
+| byhand_widows_light | PASS | 0 | 195 | 0 | 0 |
+| lambda_lint | PASS | 0 | 8 | 0 | 0 |
+| op_lint | PASS | 0 | 103 | 0 | 0 |
+| test_db_bots | PASS | 0 | 678 | 0 | 0 |
+| test_db_loot_reach | PASS | 0 | 201 | 0 | 1 |
+| test_door_in_a_fight | PASS | 0 | 173 | 0 | 1 |
+| test_near_things | PASS | 0 | 155 | 0 | 0 |
+| test_s_site_dungeon_reach | PASS | 0 | 140 | 0 | 1 |
+| test_site_presets | PASS | 0 | 340 | 0 | 0 |
+| test_tight_camera | PASS | 0 | 68 | 0 | 0 |
+| test_valley_site_dungeon_mount | PASS | 0 | 276 | 0 | 3 |
+| test_vault_interior_cut | PASS | 0 | 46 | 0 | 0 |
 
 **byhand_borrowed_supper** (rc=0, 141 s)
 ```
