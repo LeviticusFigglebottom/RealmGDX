@@ -1408,10 +1408,11 @@ static func _covers(w: Dictionary, point: Vector3, from: Vector3) -> bool:
 
 # ------------------------------------------------------------------ seen and said
 
+## Drawn on a body, in the air: nothing of it lies on the ground (each tick of a burn left a scorch hanging at his chest for 14 seconds).
 func _show(school: String, form: String, from: Vector3, to: Vector3) -> void:
 	var host := lv()
 	if host != null and host.has_method(&"spell_form_vfx"):
-		(host.call(&"spell_form_vfx") as SpellFormVfx).play(school, form, from, to, {"quiet": true, "speed": 60.0, "scale": 0.7})
+		(host.call(&"spell_form_vfx") as SpellFormVfx).play(school, form, from, to, {"quiet": true, "speed": 60.0, "scale": 0.7, "marks": false})
 
 
 static func _word(id: String, section := "") -> String:

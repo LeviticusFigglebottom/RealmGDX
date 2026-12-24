@@ -206,7 +206,7 @@ static func refusal(c: SpellCraft, r: Dictionary) -> String:
 	var line := c.word("refuse", why, {"skill": b.word("skills", sk) if b != null and sk != "" else sk.capitalize(),
 		"level": int(r.get("level", SpellCraft.rules().get("flourish_level", 0))), "price": int(r.get("price_cp", 0)),
 		"coin": c.word("coin", ""), "max": c.book_max()})
-	return line if line != "" else UiStrings.new().t("error.spell." + why)
+	return line if line != "" else UiStrings.new().tr_key("error.spell." + why)
 
 
 # ------------------------------------------------------------------ the cards
