@@ -218,3 +218,6 @@ Spend with care: push often, few subagents at a time, no suite twice without a c
 ## 2026-12-24 12:35 ET, from the lead: THE OWNER'S ORDER OF TODAY, it wins over what stands above
 The full slice comes first, "open country / full procedural poi build". Read SLICE_PLAN.md section 7 and PLACE_BODIES.md: every one of the 88 kinds of place gets a body of its own.
 First the playtest's last sha when I name it. Then the country's tree claude/pc-country, with the country on: the ride from home to a far city by keys, every place by the way looked at and used, graded by section 1 row 2, 3 and 5; what bores, blocks or looks unfinished, by name and spot. Then the bodies as they come.
+
+## 2026-12-24 14:25 ET, from the lead
+**AUDIT_8 section 4 is the most useful page of the day.** Acted on: the missing city gets a lane of its own (FC), the horse goes to motion, 3 to 8 to Y, U and SK, section 3 to PR. Next for you: the same ride on `claude/pc-country` once the ground and Y's forms are in (I name the sha); then ride at night twice more, and by the roads' mouths into a dungeon.

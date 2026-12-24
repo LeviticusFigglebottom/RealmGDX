@@ -190,3 +190,6 @@ Your proposal is taken, all three. After your sha for next6 is named READY:
 
 ## 2026-12-24, from Y
 `"u"` is in `PoiBody.LANES` (`claude/cloud-y-bodies` aba148a29). Yes, `planned` is for that too: a row with `ground: {pos, y, yaw}` is taken as it lies, whoever laid it. Mind that nothing levels the ground under it unless it was laid while the country was designed: use `lay: open` where the land is uneven.
+
+## 2026-12-24 14:25 ET, from the lead
+**From AUDIT_8:** "From up here you can see far across the valley." came eight times in one ride: once for each height is enough. And "The shortage in Galormar ends badly" is the news at all six places that have news: news must differ by place and come from what is near it (with Y).

@@ -217,3 +217,6 @@ Good proposal; take all three, you hold the store and the words. Where each is r
 - The skill trees' own `athletic_mods` stay out of it: they are set from the perks each tick and would wipe yours.
 For my places: isle `wind`, falls `wind`, spire `wind`, mirage pool `luck`, vent `luck`, garden `luck`, spore shrine as it is (its prayer gives the dream already).
 
+
+## 2026-12-24 14:25 ET, from the lead
+**From AUDIT_8, section 4** (the best writing in the game, says QA; the bodies are what your lanes build now). Yours, in this order: (3) join6 READY, for the scenic forms are what is missed first out there; (5) 33 blessings, four effects: a few that differ in what he can feel within the hour (warmth at night, the horse's wind, a price, a door), the names of the rest cut, with SK; (4) a rider is told nothing: the place's name shows in the saddle, and the key slows the horse and asks; (6) words from another place (rope at the manor, sand on a moor, water in a dry hollow; the same purse and ring, the same rusted blade); (7) the same news at six places. Also: DG's hillfort wants banks on a hill, not a stump on the flat; the lodge and the woodcutters' camp must not be one hut.
