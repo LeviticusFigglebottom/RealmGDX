@@ -5,6 +5,8 @@
 **17:30 UTC:** `cloud-ct-civic` = `8c0bb6444`: it holds next6 0515da930 (no conflict). **GT4: 1224_021700_cloud-ct-civic and 1224_030000_cloud-ct-civic2 are withdrawn**, with thanks for the row that ran: CT runs the whole list here, so that the playtest has your boxes.
 `cloud-ct-cards2` holds that civic. **For Z and X:** `cloud-ct-penance` holds both `cloud-ct-cards2` and `cloud-x-join4` 9e8253664, the six files settled (a house one walks into keeps X's rooms, and every button that would refuse is still shut with its reason). Not loaded yet; it is there to take the settling from, if Z joins the two himself.
 
+**17:45 UTC:** the owner's order of today (16 bodies for places) is read and taken: `claude/cloud-ct-bodies`, on Y's contract as soon as it is pushed; until then CT draws up its kinds. Civic's list runs beside it. `cloud-ct-civic` is `98760ac96` now: one line of words more (next6's own red in `test_panel_models`: a pact refused by a cold ruler had none). `cloud-ct-penance` loads every script with X's join4 in it.
+
 ## HANDOFF, kept true (24 December, 02:55 UTC, session of 02:10 UTC)
 | Branch | State |
 | --- | --- |
