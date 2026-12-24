@@ -11,6 +11,7 @@ const FOOT_M := 2.4                   # the ring about a barrow where the dead a
 
 ## The fields that touch `r`, or none where the design knows no burial plains.
 static func fields(design: RegionDesign, r: Rect2) -> Array:
+	# signal_fit: ok the burial plains' graves come with the worldgen branch prod-worldgen-forms; till then there are none
 	return design.call(&"necropolis_in", r) if is_instance_valid(design) and design.has_method(&"necropolis_in") else []
 
 

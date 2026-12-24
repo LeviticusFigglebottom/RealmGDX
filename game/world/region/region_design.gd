@@ -31,6 +31,8 @@ const BLEND_MAX_M := 160.0            # the blend from Belorgard's border never 
 const BANK_M := 3.0                   # the bank eases into the channel over this distance past the nominal edge
 const FOOT_MAX_M := 300.0             # a shoulder of the mountains reaches at most this far in from the bounds
 const FOOT_CELL_M := 40.0             # the lattice of `_foot`
+const FOOT_RUN := 1.0                 # how fast the line the mountains' climb runs along may come in, a metre of ground
+const MIRE_RISE_M := 1.5              # the climb may come in over a mire's shore by this much, no more
 const GAP_STEP_M := 16.0              # a pass's or gorge's table: an entry every 16 m along it,
 const GAP_NT := 128                   # ... out past the far ring's corners
 const COVER_NEAR_M := 36.0            # Belorgard's ground cover and woods run on outside its border at least this far,
@@ -179,6 +181,7 @@ var variant_of := Callable()
 var great_water := {}
 var _gw := PackedFloat32Array()         # its numbers (GreatWater.G_*), empty without one
 var _gwt := PackedFloat32Array()        # its grid of distances and kinds (GreatWater.field)
+static var tool_sheer_foot := false    # for the test that plants the fault: shoulders that stop short as walls
 var home_land := ""                    # the land Belorgard's basin wears in this world's climate (HomeLand), "" its own meadow
 
 
@@ -245,6 +248,7 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	setup_split["roads"] = (Time.get_ticks_usec() - t1) / 1000.0
 	t1 = Time.get_ticks_usec()
 	_lfk[K_LF_ON] = 1.0
+	_clear_mires()
 	_setup_lakes()
 	_setup_falls()
 	setup_split["lakes"] = (Time.get_ticks_usec() - t1) / 1000.0
@@ -940,6 +944,8 @@ func _setup_foot() -> void:
 				if dd < cl:
 					cl = dd
 			_foot[j * _fn + i] = clampf(minf(want, inside - 110.0 + 1.5 * maxf(cl - 60.0, 0.0)), 0.0, FOOT_MAX_M)
+	if not tool_sheer_foot:
+		_ease_foot()
 	var src2 := _foot.duplicate()
 	var n := _fn
 	for j in n:
@@ -950,6 +956,90 @@ func _setup_foot() -> void:
 			var i1 := mini(i + 1, n - 1)
 			_foot[j * n + i] = (float(src2[j0 * n + i0]) + float(src2[j0 * n + i1]) + float(src2[j1 * n + i0]) + float(src2[j1 * n + i1])) * 0.0625 \
 				+ (float(src2[j0 * n + i]) + float(src2[j1 * n + i]) + float(src2[j * n + i0]) + float(src2[j * n + i1])) * 0.125 + float(src2[j * n + i]) * 0.25
+
+
+## A shoulder that stops short of a road or a hamlet went from nothing to its full reach within some 100 m, and the climb that
+## follows it stood there as a wall: 9 m up in 2 m. The way in from the bounds and the reach together (what the climb runs along)
+## may change by FOOT_RUN a metre at most; a shoulder is only ever held back for it, so it still keeps off all the plan put there.
+func _ease_foot() -> void:
+	var n := _fn
+	var near := FOOT_RUN * FOOT_CELL_M
+	var aslant := near * 1.41421356
+	var u := PackedFloat64Array()
+	u.resize(n * n)
+	for j in n:
+		for i in n:
+			u[j * n + i] = float(_foot[j * n + i]) + _out(_forg + float(i) * FOOT_CELL_M, _forg + float(j) * FOOT_CELL_M)
+	for back in 2:
+		for j1 in n:
+			var j := n - 1 - j1 if back == 1 else j1
+			var pj := j + 1 if back == 1 else j - 1
+			for i1 in n:
+				var i := n - 1 - i1 if back == 1 else i1
+				var pi := i + 1 if back == 1 else i - 1
+				var v := u[j * n + i]
+				if pi >= 0 and pi < n:
+					v = minf(v, u[j * n + pi] + near)
+				if pj >= 0 and pj < n:
+					v = minf(v, u[pj * n + i] + near)
+					if i > 0:
+						v = minf(v, u[pj * n + i - 1] + aslant)
+					if i < n - 1:
+						v = minf(v, u[pj * n + i + 1] + aslant)
+				u[j * n + i] = v
+	for j in n:
+		for i in n:
+			_foot[j * n + i] = maxf(u[j * n + i] - _out(_forg + float(i) * FOOT_CELL_M, _forg + float(j) * FOOT_CELL_M), 0.0)
+
+
+## A mire lies where its middle is clear of the climb, but it is up to 39 m wide on every side: where the climb came in over its
+## far shore the level water was cut into it and the climb stood behind as a wall of 17 m. The climb is held back there until
+## the whole mire is clear of it. Ground that is freed so may hold the next mire: asked again, three times over.
+func _clear_mires() -> void:
+	if _lfk[K_LF_ON] <= 0.0 or _lfk[K_MIRE_MAX] <= 0.0:
+		return
+	var mc := _lfk[K_MIRE_CELL]
+	var last := int(half / mc) + 1
+	for _again in 3:
+		var held := false
+		for mj in range(-last, last):
+			for mi in range(-last, last):
+				var mg := _hash2(mi, mj, seed_val + 511)
+				if mg >= _lfk[K_MIRE_MAX]:
+					continue
+				var mx := (float(mi) + 0.3 + 0.4 * _hash2(mi, mj, seed_val + 513)) * mc
+				var mz := (float(mj) + 0.3 + 0.4 * _hash2(mi, mj, seed_val + 515)) * mc
+				var from_edge := _out(mx, mz)
+				if absf(mx) > half - 160.0 or absf(mz) > half - 160.0 or from_edge < -(FOOT_MAX_M + 140.0):
+					continue
+				if _pool_centre(mx, mz)[3] <= mg:
+					continue
+				for _back in 12:
+					var most := 0.0
+					for q in 8:
+						var a := TAU * float(q) / 8.0
+						most = maxf(most, _rise(mx + cos(a) * mc * 0.3, mz + sin(a) * mc * 0.3))
+					if most <= MIRE_RISE_M:
+						break
+					if not _hold_foot(mx, mz, mc * 0.3 + FOOT_CELL_M, 25.0):
+						break
+					held = true
+		if not held:
+			return
+		if not tool_sheer_foot:
+			_ease_foot()
+
+
+## The climb's line held `by` metres further back at every node within `r` of a place; false when none was left to hold.
+func _hold_foot(x: float, z: float, r: float, by: float) -> bool:
+	var any := false
+	for j in range(maxi(int((z - r - _forg) / FOOT_CELL_M), 0), mini(int((z + r - _forg) / FOOT_CELL_M) + 2, _fn)):
+		for i in range(maxi(int((x - r - _forg) / FOOT_CELL_M), 0), mini(int((x + r - _forg) / FOOT_CELL_M) + 2, _fn)):
+			var was := float(_foot[j * _fn + i])
+			if was > 0.0 and Vector2(_forg + float(i) * FOOT_CELL_M - x, _forg + float(j) * FOOT_CELL_M - z).length() < r + FOOT_CELL_M:
+				_foot[j * _fn + i] = maxf(was - by, 0.0)
+				any = true
+	return any
 
 
 ## Region roads from the plan, Belorgard's own roads as Belorgard built them (their beds too), and each highroad

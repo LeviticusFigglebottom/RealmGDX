@@ -382,6 +382,27 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 			overworld.ring_look = region.look          # cloud L looks: the far ring in the biomes' hue
 			overworld.ring_holes.append(region.design.extent())
 		place_clearings = ValleySight.clear_for_places(overworld, landscape, session)   # lane N review: wild places in a clearing, seen from the road
+		if session != null and hamlet_idx == 0:
+			KeptPlaces.take_up(session, self)
+			overworld.kept = session.kept_places
+		var built: RefCounted = (load("res://world/nature/built_ground.gd") as GDScript).new()
+		built.call(&"setup", landscape.site_plan, landscape.voxel_field)
+		if hamlet_idx == 0:
+			built.call(&"add_pens", AiData.load_doc("yard_animals").get("pens", []), landscape.landmarks)
+			for spec: Dictionary in ValleyGroundedProps.SPECS + ValleyTravelPlaces.PLACE_SPECS + ValleyLordPlaces.LORD_SPECS:
+				var spot: Vector2 = spec["want"]
+				var wide := ValleyGroundedProps.footprint_of(String(spec["id"])).size.length()
+				built.call(&"add_thing", Transform3D(Basis.IDENTITY, Vector3(spot.x, 0.0, spot.y)), Vector2(wide, wide))
+			# The sellswords' camp by the training yard (ValleySellswords): its row of tents, the banner and the captain's place.
+			var yard: Variant = (landscape.combat_anchors.get("village_training_yard", {}) as Dictionary).get("center")
+			if yard is Vector3:
+				var hire: Dictionary = SellswordContract.doc().get("camp", {})
+				var o3: Array = hire.get("offset_from_yard", [-9.0, 0.0, 7.5])
+				var off := Vector3(float(o3[0]), 0.0, float(o3[2]))
+				var turned := Basis(Vector3.UP, atan2(-off.x, -off.z))
+				var row := float(clampi(int(hire.get("tents", 3)), 0, 6)) * 4.2
+				built.call(&"add_thing", Transform3D(turned, yard as Vector3 + off - turned.z * 3.2), Vector2(maxf(row, 5.0), 8.5))
+		overworld.built_ground = built
 		var ow_stats := overworld.build(landscape, landscape.voxel_field, {"seed": ground_seed, "visuals": build_visuals_enabled})
 		mill_wheel = overworld.mill_wheel
 		if region != null:

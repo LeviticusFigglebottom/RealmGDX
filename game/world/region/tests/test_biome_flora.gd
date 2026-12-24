@@ -20,19 +20,18 @@ const ALLOWED_SWAY := [0.0, 0.35, 0.4, 0.5, 0.95, 1.0]
 # barn stands now (111, 9) and (120, 12), and three birches and six oaks in the trough west of the stone bridge that was filled to the road's level.
 # Then the wild places got clearings and lanes to the road (ValleySight): 546 plants fewer; without them it is 11634 again. Then no
 # shrub stood in a tree's foot any more: 3 fewer.
-# It was 7f492a19a507ede5/11085: read on nature's branch before the natural slopes were under it; joined with them 178 plants more find a hold
-# (43b1a745af026ff2/11263). Then the slopes' last cures came in (ground number 3: stands, the watering place, the mill race): the same number
-# of plants, some of them a little otherwise on the mended ground.
-const BEL_DIGEST := "646e12a82cf9529d/11263"
+# Then the Chronicle's kernel told seed 1 another past: five of the wild places that keep clear of its battles stand elsewhere, 91
+# plants went and 109 came round them, no other changed (11199). Then the ground sloped by itself (11263).
+# Then no plant stood in or within a metre of anything solid, a pen, a prop's place or the sellswords' tents any more (BuiltGround): 137 fewer.
+const BEL_DIGEST := "ba7fc91e1d7def84/11126"
 ## The woods the game plants there now (RegionFlora.choose_home, fine flora): which tree stands where, no meshes. BEL_DIGEST above
 ## guards the voxel plants, which only REALM_FINE_FLORA=0 still draws (before-and-after pictures); it goes when that does.
 ## It was 4533 plants: the same clearings took 192, the trees' feet 4, and 1948 came with the slopes, where each kind now climbs
 ## as steep as it can (biome_flora.json `climbs`; REALM_CLIMB=0 leaves them out: 4337).
 ## Then hawthorn and briar went off the slopes, for what grows where feet and arrows go may not be thorns: 225 fewer; and the oaks and
 ## beeches of a wood's edge are kinds of their own (`rim`): the same trees in the same places by other names.
-## It was 95c874e9e4693f04/6060, read before the natural slopes were under it (see above): 184 plants more
-## (829c40999256fe37/6244); then the same number again on the ground of number 3.
-const LIVE_DIGEST := "f01f36db5515c65d/6244"
+## The other past made it 6078, the natural slopes 6244. Clear ground round everything built (BuiltGround) took 46.
+const LIVE_DIGEST := "707b5885e203055b/6198"
 
 var fails := 0
 
@@ -109,14 +108,15 @@ func _run() -> void:
 	var dg := bel_digest(vw.overworld)
 	print("     Belorgard flora digest %s (%d ms)" % [dg, Time.get_ticks_msec() - t0])
 	OS.set_environment("REALM_FINE_FLORA", "")
-	if digest_only:
-		quit(0)
-		return
 	_ok(BEL_DIGEST == "" or dg == BEL_DIGEST, "A Belorgard's flora scatter and shared variants unchanged (%s, expected %s)" % [dg, BEL_DIGEST])
 	var live := ValleyWorld.new()
 	root.add_child(live)
 	live.build_valley(null, 0, {"region": false, "build_visuals": false, "build_dungeon": false, "build_nav": false})
 	var ld := bel_digest(live.overworld, false)
+	print("     Belorgard live digest %s" % ld)
+	if digest_only:
+		quit(0)
+		return
 	_ok(ld == LIVE_DIGEST, "A the woods the game plants in Belorgard unchanged (%s, expected %s)" % [ld, LIVE_DIGEST])
 	_climates(live.overworld)
 	live.free()
@@ -144,64 +144,65 @@ func _climates(ow: VoxelOverworld) -> void:
 		var buckets := {}
 		ow._scatter_flora(buckets, Rect2i(0, 0, int(512.0 / VoxelOverworld.SCATTER_M), int(512.0 / VoxelOverworld.SCATTER_M)), Rect2(-253.0, -253.0, 506.0, 506.0))
 		var at := {}
-		var what := {}
 		var kinds := {}
 		for key: String in buckets:
 			var v := key.get_slice("|", 2)
 			kinds[v] = int(kinds.get(v, 0)) + (buckets[key] as Array).size()
 			for xf: Transform3D in buckets[key]:
-				at[Vector2i(int(floor((xf.origin.x + 256.0) / VoxelOverworld.SCATTER_M)), int(floor((xf.origin.z + 256.0) / VoxelOverworld.SCATTER_M)))] = Vector2(xf.origin.x, xf.origin.z)
-				what[Vector2i(int(floor((xf.origin.x + 256.0) / VoxelOverworld.SCATTER_M)), int(floor((xf.origin.z + 256.0) / VoxelOverworld.SCATTER_M)))] = v
-		return [at, kinds, what]
+				at[xf.origin] = ow.bank.is_tree(v)
+		return [at, kinds]
 	var mild: Array = stand.call("", "")
+	# How many low plants stand in the foot of a tree of their own land: none may.
+	var trampled := func(at: Dictionary) -> int:
+		var feet := {}
+		for q: Vector3 in at:
+			if bool(at[q]):
+				feet[Vector2i(int(floor(q.x / 2.0)), int(floor(q.z / 2.0)))] = feet.get(Vector2i(int(floor(q.x / 2.0)), int(floor(q.z / 2.0))), []) + [q]
+		var n0 := 0
+		for q: Vector3 in at:
+			if bool(at[q]):
+				continue
+			for i in 9:
+				var near: Array = feet.get(Vector2i(int(floor(q.x / 2.0)) + i % 3 - 1, int(floor(q.z / 2.0)) + i / 3 - 1), [])
+				if near.any(func(t: Vector3) -> bool: return Vector2(t.x - q.x, t.z - q.z).length() < VoxelOverworld.FOOT_M - 0.1):
+					n0 += 1
+					break
+		return n0
+	var spoilt: Dictionary = (mild[0] as Dictionary).duplicate()
+	for q0: Vector3 in mild[0]:
+		if bool(mild[0][q0]):
+			spoilt[q0 + Vector3(0.5, 0.0, 0.0)] = false
+			break
+	_ok(int(trampled.call(mild[0])) == 0 and int(trampled.call(spoilt)) == 1, "A2 no low plant in a tree's foot (%d), and one set there is found (%d)" % [trampled.call(mild[0]), trampled.call(spoilt)])
 	var table: Dictionary = data.get("home_as", {})
 	_ok(table.size() == 9 and (mild[0] as Dictionary).size() > 5000, "A2 nine lands over %d plants" % [(mild[0] as Dictionary).size()])
 	for land: String in table:
 		var got: Array = stand.call(land, "")
 		var left: Array = (got[1] as Dictionary).keys().filter(func(k: String) -> bool: return (mild[1] as Dictionary).has(k) and k != "deadfall" and k != "reed_clump")
-		# An open land leaves places empty; a shrub may then stand where a tree's foot was in the way. An old forest (home_wear
-		# `woods`) closes in from outside, but not on the village nor on the pens it is told to leave open.
+		# An open land leaves places empty; a shrub may then stand where a tree's foot was in the way.
 		var gaps: bool = (table[land] as Dictionary).values().any(func(to: Array) -> bool: return to.any(func(k: String) -> bool: return k == "" or k.begins_with(".")))
 		var now: Dictionary = got[0]
 		var then: Dictionary = mild[0]
-		var other: Array = now.keys().filter(func(at: Vector2i) -> bool: return not then.has(at))
-		var gone: Array = then.keys().filter(func(at: Vector2i) -> bool: return not now.has(at))
+		var other: Array = now.keys().filter(func(at: Vector3) -> bool: return not then.has(at))
 		var wear: Dictionary = preload("res://world/region/home_land.gd").wear(land)
 		if wear.has("woods"):
+			# An old forest (home_wear `woods`) closes in from outside, but not on the village nor on the pens it is told to leave open.
 			var open: Array = [[0.0, 0.0, 50.0]] + (wear.get("woods_open", []) as Array)
-			var inside := func(at: Vector2i) -> bool:
-				var p := (Vector2(at) + Vector2(0.5, 0.5)) * VoxelOverworld.SCATTER_M - Vector2(256.0, 256.0)
-				return open.any(func(o: Array) -> bool: return p.distance_to(Vector2(float(o[0]), float(o[1]))) < float(o[2]) - VoxelOverworld.SCATTER_M)
+			var inside := func(at: Vector3) -> bool:
+				return open.any(func(o: Array) -> bool: return Vector2(at.x, at.z).distance_to(Vector2(float(o[0]), float(o[1]))) < float(o[2]) - VoxelOverworld.SCATTER_M)
 			var closed: Array = other.filter(inside)
+			var gone: Array = then.keys().filter(func(at: Vector3) -> bool: return not now.has(at))
 			_ok(now.size() > then.size() and closed.size() < 12, "A2 %s: the forest closes in (%d plants for %d), not on the village and the pens (%d there)" % [land, now.size(), then.size(), closed.size()])
-			_ok((other + gone).any(func(at: Vector2i) -> bool: return not inside.call(at)) and gone.size() * 5 < then.size(), "A2 %s: and most of the temperate places stay (%d gone)" % [land, gone.size()])
-		elif gaps:
-			# (a foot is 1.4 m, a place 3 m: the tree that made way was in the same place or one beside it)
-			var gone_at := {}
-			for g0: Vector2i in gone:
-				gone_at[g0] = true
-			for g1: Vector2i in then:             # or it stands there as another plant now, with another foot
-				if now.has(g1) and (got[2] as Dictionary)[g1] != (mild[2] as Dictionary)[g1]:
-					gone_at[g1] = true
-			var stepped := [0]
-			var stray: Array = other.filter(func(at: Vector2i) -> bool:
-				for i0 in range(-1, 2):
-					for j0 in range(-1, 2):
-						if gone_at.has(at + Vector2i(i0, j0)):
-							return false
-				# or on a step, which a tree may straddle and the shrub that would stand there in the temperate land may not; or so near
-				# a wall as a shrub may stand and a tree may not
-				if not ow.field.is_flat(now[at].x, now[at].y, 1.5, 1.5) or not ow._clear_of_keepouts(now[at].x, now[at].y, 3.5):
-					stepped[0] += 1
-					return false
-				return true)
-			_ok(now.size() < then.size() and stray.is_empty(), "A2 %s: every plant stands where the temperate one does (%d of %d), or where a tree made way (%d), or a tree on a step, a shrub by a wall (%d); %d elsewhere %s" % [land, now.size(), then.size(), other.size() - stray.size() - int(stepped[0]), stepped[0], stray.size(), stray.map(func(at: Vector2i) -> String: return "%s %s" % [now[at], (got[2] as Dictionary)[at]])])
+			_ok((other + gone).any(func(at: Vector3) -> bool: return not inside.call(at)) and gone.size() * 5 < then.size(), "A2 %s: and most of the temperate places stay (%d gone)" % [land, gone.size()])
 		else:
-			_ok(now == then, "A2 %s: every plant stands where the temperate one does (%d of %d, %d elsewhere)" % [land, now.size(), then.size(), other.size()])
+			var strange := other.filter(func(at: Vector3) -> bool: return not then.keys().any(func(m: Vector3) -> bool: return Vector2(m.x - at.x, m.z - at.z).length() < VoxelOverworld.FOOT_M + 0.1))      # both are set on the 1/16 m lattice after they are drawn
+			var same: bool = now.size() == then.size() and other.is_empty()       # (what is a tree there may be none here)
+			_ok(same if not gaps else (now.size() < then.size() and strange.is_empty()), "A2 %s: nothing stands where the temperate land has no room (%d plants for %d; %d took the room of a tree that is not there, %d without a reason)" % [land, now.size(), then.size(), other.size() - strange.size(), strange.size()])
+		_ok(int(trampled.call(now)) == 0, "A2 %s: no low plant in a tree's foot (%d)" % [land, trampled.call(now)])
 		print("     %s %s; also temperate: %s" % [land, got[1], left])
 		for v3: String in got[1]:
 			_ok(data["variants"].has(v3) or v3 in ["pine_a", "pine_b", "birch_a", "oak_a", "oak_b", "rocks", "thicket", "deadfall"], "A2 %s is grown" % v3)
-	_ok((stand.call("savanna", "oak_a")[0] as Dictionary) != (mild[0] as Dictionary), "A2 ... and a climate that forgets the oak is caught")
+	_ok((stand.call("savanna", "oak_a")[0] as Dictionary).size() != (stand.call("savanna", "")[0] as Dictionary).size(), "A2 ... and a climate that forgets the oak is caught")
 	ow.home_flora = was
 
 
