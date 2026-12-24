@@ -9,6 +9,7 @@ extends SceneTree
 ##   7. sentence-ending ".", "?", "!" never lower the following clause ("Is that you? The crows...", "Gods? Pfah...")
 ##   8. deed_line() fallback uses neutral deeds.what._generic (>=8 forms, never Assault), and every judged DeedKind resolves to its own symbol
 ##  10. a grievance brings its own article: no line sets another word of that kind before it, whatever the grievance
+##  11. a gift is told as what was given: no coin where an errand was run or grain was brought (coin itself is the control)
 ##   9. first-person retelling for non-harmful deeds when target_id == npc ("you healed me", never "you healed Mags"), with 3rd-party negative control.
 ## Run: godot --headless --path game --script res://dialogue/tests/test_grammar_fixes.gd
 
@@ -39,6 +40,7 @@ func _init() -> void:
 	_check_deed_fallback(u)
 	_check_first_person_helpful(u)
 	_check_grievances(u)
+	_check_gifts(u)
 	quit(u.finish())
 
 
@@ -113,6 +115,27 @@ func _check_text_shaping(u: Object) -> void:
 	m1.note_fragment("greet.generic", 0)
 	u.check(float(m1.penalty("greet.generic", 0, {})) < 0.05 and is_equal_approx(float(m2.penalty("greet.generic", 0, {})), 1.0),
 		"adv. repeat suppression penalises player 1 while isolating player 2")
+
+
+func _check_gifts(u: Object) -> void:
+	var s = Seed.build()
+	var player: int = s.player_join(0, "Aaron Wayfarer", {"location": s.venue})
+	var mags: int = s.person_by_key(&"mags")
+	var svc = Svc.new(s)
+	var coin_said := {}
+	for sub: String in ["errand", "grain", ""]:
+		var said := []
+		for n in 40:
+			var ev_id: int = s.emit_event(&"Deed", [[player, E.R_AGENT], [mags, E.R_TARGET]], s.venue, E.FX_ONE, StringName(sub), [0, 0], [0, 0], E.E_DEED | E.E_WITNESSED, E.O_BUBBLE_DEED, E.deed_kind(&"Gift"))
+			s.add_info(mags, ev_id, 0, 255, 0, 0, 200)
+			var c: Dictionary = Ctx.build(s, mags, player, svc.memory(player))
+			c.listener.address = "friend"
+			var line: String = svc.deed_line(player, mags, s.info_row(mags, ev_id), c)
+			if line.to_lower().contains("coin") or line.to_lower().contains("gave a gift"):
+				said.append(line)
+		coin_said[sub] = said
+	u.check((coin_said["errand"] as Array).is_empty() and (coin_said["grain"] as Array).is_empty(), "11. an errand run or grain brought is not told as coin given", coin_said)
+	u.check(not (coin_said[""] as Array).is_empty(), "11. control: coin given is told as coin given")
 
 
 func _check_deed_fallback(u: Object) -> void:
