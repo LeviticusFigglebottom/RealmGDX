@@ -108,13 +108,13 @@ Not claimed: GAME_PLAN M4's 2 × 2 km with 3-5 hamlets (Q11, §0.3 item 5) stays
   ```
 - **Direct world boot or fast boot diagnostics:**
   ```powershell
-  # Headless startup health check (DataRoot, Chronicle, realm_voxel, 126 actions, 44 prefs, MainMenu).
-  # 2026-12-16 (docs-sync f82d09c, then b-pad): PASS needs exactly 126 InputMap actions and as many prefs as the data holds (44)
+  # Headless startup health check (DataRoot, Chronicle, realm_voxel, 126 actions, 45 prefs, MainMenu).
+  # 2026-12-16 (docs-sync f82d09c, then b-pad): PASS needs exactly 126 InputMap actions and as many prefs as the data holds (45)
   # (game/scenes/launcher.gd `_check_boot`), and data/input/actions.json has 126 actions (122 before WS4 added
   # open_chronicle_book and open_worldline, 124 before b-pad added menu_scroll_up / menu_scroll_down) and
-  # data/config/client_prefs.json 44 prefs (38 per player, 6 host; camera.fp_weapon_distance, gameplay.always_on_guard and
+  # data/config/client_prefs.json 45 prefs (39 per player, 6 host; camera.fp_weapon_distance, gameplay.always_on_guard and
   # gameplay.guard_linger_s joined the 40). Expected line: "REALM_LAUNCHER_BOOT_CHECK PASS ...
-  # input=126/126 prefs=44 menu=ok ...". Re-confirm with the exported EXE on the merged head (exe_check_boot in section 4).
+  # input=126/126 prefs=45 menu=ok ...". Re-confirm with the exported EXE on the merged head (exe_check_boot in section 4).
   & $GODOT --headless --path game res://scenes/launcher.tscn -- --check-boot
 
   # Jump straight into a specific playable scene (valley | hamlet | inn | dungeon | menu)

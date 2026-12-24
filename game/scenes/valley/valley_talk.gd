@@ -246,11 +246,14 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	out = _weather_row(out)                       # cloud WE: a plain question about the weather
 	out = SiteLoot.talk_decorate(self, out, npc)  # cloud DB loot: a keepsake's owner asks for it back
 	out = ValleyOnward.talk_decorate(self, out, npc, opening)  # cloud Y: what the town says of a thread on the road
+	out = ValleyVillains.talk_decorate(self, out, npc, opening)  # cloud Y: how the player answered a villain's messenger
+	out = ValleyMemory.talk_decorate(self, out, npc, opening)  # cloud Y: word carried from the dark place, and what is said of it
 	out = ValleyHorseDealings.of(host).decorate_talk(host, player_slot, _resident_key(npc), npc, out, opening)  # cloud WE: a horse and whose she is
 	out = ValleyHuntingLaw.of(host).decorate_talk(host, player_slot, _resident_key(npc), out)  # cloud WE: the clerk writes a licence
 	out = ValleyRumours.talk_decorate(self, out, npc)  # cloud U part 4: a trader sells the valley's map and a book
 	out = ValleyStories.talk_decorate(self, out, npc)  # cloud MQ: "Anyone need a hand?" at the innkeeper (the first hour's way in)
 	out = ValleyMatters.talk_decorate(self, out, npc, opening)  # cloud MQ: the town's quarrel, the paper for names, a week later
+	out = ValleyWaysDown.talk_decorate(self, out, npc, opening)  # cloud PR: old places under the hills, asked about and told of
 	out = ValleyFamily.of(host).decorate_talk(self, out, npc, opening)  # lane N family: the Court row, the household, remembrance
 	out = _hamlet_talk(out, npc, opening)  # lane DG: the people of the player's place
 	if opening:
@@ -288,6 +291,13 @@ func _regard_opening(resp: Dictionary, npc: int) -> void:
 	var op := _opinion_of(npc)
 	if at < 0 or op <= -70 or _is_family(npc):
 		return
+	# Who took up a life of this town hears his own name from each of them once (KnownHere: a lord as a lord, a beggar as
+	# one); after that, and for a ruler or a man in disgrace at once, the words go by his regard.
+	if bool((lines[at] as Dictionary).get("by_name", false)):
+		var rg := ValleyRegard.of(_session(), player_slot)
+		if not (rg in ["ruler", "fallen", "wanted", ValleyRegard.NOBODY]):
+			(lines[at] as Dictionary)["regard"] = rg
+			return
 	var said := ValleyRegard.opening(_session(), player_slot, npc, _kind_of_speaker(npc), op, LineMemory.moment_of(host))
 	if said.is_empty():
 		return
@@ -582,7 +592,9 @@ func _scene_choice(choice: String) -> Dictionary:
 	if choice.begins_with(ValleyUpbringing.PREFIX): return ValleyUpbringing.talk_choice(self, choice)  # cloud WE
 	if choice.begins_with("needs:"): return ValleyNeeds.of(host).talk_choice(self, choice)  # lane N (QA audit 2): the healer's rows
 	if choice.begins_with(ValleyMatters.PREFIX): return ValleyMatters.talk_choice(self, choice)  # cloud MQ: the town's quarrel
+	if choice == ValleyWaysDown.ASK: return ValleyWaysDown.talk_choice(self, choice)  # cloud PR: one way down from each person
 	if choice == "stories:ask": return ValleyStories.talk_choice(self, choice)  # cloud MQ: asking for work ends the first hour's quiet
+	if choice == ValleyMemory.GIVE: return ValleyMemory.talk_choice(self, choice)  # cloud Y: the word carried in is given
 	if choice.begins_with("hamlet:"): return _hamlet_answer(choice)  # lane DG: why they came, how they live
 	if choice.begins_with(SiteLoot.MENU_PREFIX): return SiteLoot.talk_choice(self, choice)  # cloud DB loot: a keepsake goes home
 	if choice == "hunt:licence": return _we_answer(String(ValleyHuntingLaw.of(host).buy_licence(host, player_slot).get("line", "")), "licence")  # cloud WE

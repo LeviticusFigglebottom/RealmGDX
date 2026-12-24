@@ -26,12 +26,6 @@ func water_y(p: Vector3) -> float:
 	return -INF
 
 
-## lane DG: true where hands have dug the ground away: she gets out over a ledge there, as out of water.
-func dug(x: float, z: float) -> bool:
-	var e: Variant = world.get(&"earth") if world != null else null
-	return e is ValleyEarth and is_instance_valid(e) and (e as ValleyEarth).dug_depth(x, z) > 0.2
-
-
 ## How the water runs at `p` (m/s, flat); ZERO where it stands.
 func current(p: Vector3) -> Vector3:
 	return world.call(&"river_current", p) as Vector3 if world != null and world.has_method(&"river_current") else Vector3.ZERO
@@ -41,6 +35,12 @@ func current(p: Vector3) -> Vector3:
 ## or &"flood"; &"" she will.
 func swims(p: Vector3) -> StringName:
 	return world.call(&"horse_swims", p) as StringName if world != null and world.has_method(&"horse_swims") else &"deep"
+
+
+## lane DG: true where hands have dug the ground away: she gets out over a ledge there, as out of water.
+func dug(x: float, z: float) -> bool:
+	var e: Variant = world.get(&"earth") if world != null else null
+	return e is ValleyEarth and is_instance_valid(e) and (e as ValleyEarth).dug_depth(x, z) > 0.2
 
 
 ## True on a road bed (VoxelTerrainField.road_edge_at <= 0: inside the road's edge).

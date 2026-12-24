@@ -1,0 +1,391 @@
+{
+  "schema": "realm-ai/1",
+  "id": "valley_hands",
+  "version": 1,
+  "doc": "Lane N, hired hands (docs/cloud/n/reach/hands.md). Neighbours of Belorgard who will work for a wage on the player's strip and pen, or at his own stall. Read by game/scenes/valley/n/valley_hands.gd (ValleyHands), through ValleyLand's places, cards and save. Each of `people` becomes a person of the town's store (PersonStore) the first time he is met, kin to somebody the player may know; what he is like at work comes from his traits (order: bold, kind, honest, greedy, pious, ambitious, loyal, hot; -100..100). Prices in copper; mood, pace and chances as the rules in ValleyHands say.",
+  "place": {
+    "id": "hiring",
+    "kind": "hiring",
+    "near": "farmland_barn",
+    "offset": [
+      -7,
+      -7
+    ],
+    "reach_m": 2.8,
+    "label": "The hiring bench",
+    "prompt": {
+      "own": "Ask after your hands at the bench",
+      "trade": "Speak with those who want work",
+      "shut": "Look over the hiring bench"
+    },
+    "keeper": {
+      "who": "Whoever wants work",
+      "hours": [
+        6,
+        11
+      ],
+      "at": [
+        0.0,
+        -1.2
+      ]
+    },
+    "props": [
+      [
+        "crate",
+        0.7,
+        0.0,
+        0
+      ],
+      [
+        "basket",
+        -0.7,
+        0.2,
+        1
+      ]
+    ],
+    "doc": "A bench by the barn. Who wants a week's work sits here in the morning."
+  },
+  "at": {
+    "field": {
+      "offset": [
+        2.6,
+        2.4
+      ],
+      "hours": [
+        7,
+        12
+      ],
+      "pose": "hoe",
+      "holds": "hoe"
+    },
+    "pen": {
+      "offset": [
+        -2.4,
+        1.8
+      ],
+      "hours": [
+        13,
+        17
+      ],
+      "pose": "tend",
+      "holds": "pail"
+    },
+    "stall": {
+      "offset": [
+        1.8,
+        0.8
+      ],
+      "hours": [
+        8,
+        18
+      ],
+      "pose": "hawk",
+      "holds": ""
+    },
+    "reach_m": 2.0
+  },
+  "rules": {
+    "look_every_days": 7,
+    "seeking": 3,
+    "max_land": 2,
+    "max_stall": 1,
+    "day_min": 480,
+    "tasks_min": {
+      "harvest": 170,
+      "till": 200,
+      "sow": 80,
+      "water": 90,
+      "feed": 70,
+      "collect": 50
+    },
+    "shed_max": 24,
+    "stall_goods": 8,
+    "late_after_days": 2,
+    "late_mood": 7,
+    "warn_late_days": 5,
+    "leave_late_days": 8,
+    "mood_warn": 22,
+    "mood_leave_after": 3,
+    "mood_start": 50,
+    "bonus_mood": 10,
+    "bonus_share": 0.25,
+    "praise_mood": 3,
+    "praise_every_days": 3,
+    "scold_mood": -7,
+    "scold_days": 3,
+    "scold_pace": 0.12,
+    "kept_in_mood": 3,
+    "tended_mood": 14,
+    "tend_cp": 12,
+    "wage_kept_mood": 4,
+    "wage_stopped_mood": -16,
+    "steal_max_untold": 4,
+    "steal_top": 0.4,
+    "steal_quiet_days": 14,
+    "count_min": 10,
+    "pass_mood": 6,
+    "dock_mood": -12,
+    "raid_hurt": 0.3,
+    "raid_shed_share": 0.5,
+    "hurt_days": [
+      4,
+      9
+    ],
+    "cousin_mood": 72,
+    "cousin_after_days": 9,
+    "cousin_wage_share": 0.9,
+    "cousin_mood_start": 62,
+    "gone_days": 28,
+    "opinion": {
+      "paid": 20,
+      "bonus": 45,
+      "tended": 160,
+      "docked": -40,
+      "sent_off": -60,
+      "unpaid": -140,
+      "stopped": -120,
+      "kin_share": 0.4
+    },
+    "steal_coin": 6,
+    "dock_measure_cp": 14,
+    "raid_chance": 0.6,
+    "outlaws_chance": 0.03,
+    "outlaws_days": 3,
+    "doc": "A week is seven days from the day he was taken on. mood 0..100 moves toward 50 + loyal/5 by one a day. Late wages: from late_after_days each day costs late_mood; at warn_late_days he says so; at leave_late_days he goes, and his kin hear of it. pace = 0.72 + ambitious/220 + (mood-50)/250, within 0.4..1.15, times day_min = the minutes of work he gets through; each of tasks_min is taken in order while the minutes last. A light-fingered hand (greedy over honest) takes a measure now and then, likelier the worse he is treated; counting shows it. raid_chance: that raiders come on a day after the first of a siege, or of the outlaws' lurking (outlaws_chance a day while the captain of the crag lives, for outlaws_days); raid_hurt: that a hand out in the fields that day is hurt (x bold), unless he was told to stay in; they take raid_shed_share of what is put by. steal_coin: coppers a stall hand keeps at a time. dock_measure_cp: what a missing measure is docked at."
+  },
+  "people": [
+    {
+      "key": "hand_wat",
+      "name": "Wat Marsh",
+      "first": "Wat",
+      "sex": "m",
+      "age_band": "adult",
+      "traits": [
+        -10,
+        30,
+        75,
+        -30,
+        20,
+        -45,
+        55,
+        -40
+      ],
+      "wage_week": 56,
+      "kin": "wendel_marsh",
+      "kin_word": "Old Wendel's nephew",
+      "cousin": "hand_joan",
+      "says": "I do not hurry, master. But I have never yet lost a hen, nor a spade.",
+      "folk": "Slow as a wet week, they say, and you could leave your purse with him."
+    },
+    {
+      "key": "hand_pell",
+      "name": "Pell Crake",
+      "first": "Pell",
+      "sex": "m",
+      "age_band": "youth",
+      "traits": [
+        40,
+        0,
+        -50,
+        60,
+        -20,
+        60,
+        -20,
+        20
+      ],
+      "wage_week": 60,
+      "kin": "dain_copper",
+      "kin_word": "runs errands for Broker Dain",
+      "cousin": "",
+      "says": "Two men's work in one man's day, and that is a promise. Try me.",
+      "folk": "Quick, they say. They also say to count the sacks."
+    },
+    {
+      "key": "hand_joan",
+      "name": "Joan Marsh",
+      "first": "Joan",
+      "sex": "f",
+      "age_band": "adult",
+      "traits": [
+        30,
+        40,
+        55,
+        -10,
+        20,
+        35,
+        50,
+        10
+      ],
+      "wage_week": 70,
+      "kin": "edyth_barrow",
+      "kin_word": "Matron Edyth's niece",
+      "cousin": "hand_wat",
+      "says": "I have my own boots and my own hoe. I like to be paid on the day.",
+      "folk": "A good worker, they say, who knows what she is worth."
+    },
+    {
+      "key": "hand_tibb",
+      "name": "Tibb Tenpenny",
+      "first": "Tibb",
+      "sex": "m",
+      "age_band": "youth",
+      "traits": [
+        -40,
+        50,
+        40,
+        0,
+        10,
+        10,
+        60,
+        -30
+      ],
+      "wage_week": 52,
+      "kin": "harl_tenpenny",
+      "kin_word": "Harl Tenpenny's youngest",
+      "cousin": "hand_nan",
+      "says": "I am not afraid of work. Of geese, a little.",
+      "folk": "Willing and jumpy, they say. A kind word goes a long way with him."
+    },
+    {
+      "key": "hand_nan",
+      "name": "Nan Tenpenny",
+      "first": "Nan",
+      "sex": "f",
+      "age_band": "adult",
+      "traits": [
+        20,
+        20,
+        10,
+        40,
+        0,
+        45,
+        30,
+        40
+      ],
+      "wage_week": 64,
+      "kin": "harl_tenpenny",
+      "kin_word": "Harl Tenpenny's eldest",
+      "cousin": "hand_tibb",
+      "says": "I can sell a wet fish to a drowning man. Put me behind a counter.",
+      "folk": "A tongue and a temper, they say, and a good head for coin."
+    },
+    {
+      "key": "hand_osk",
+      "name": "Osk Reed",
+      "first": "Osk",
+      "sex": "m",
+      "age_band": "adult",
+      "traits": [
+        70,
+        10,
+        30,
+        10,
+        -30,
+        0,
+        40,
+        60
+      ],
+      "wage_week": 62,
+      "kin": "torwald_reed",
+      "kin_word": "the captain's brother",
+      "cousin": "",
+      "says": "I stood on the wall with the captain once. I would sooner dig.",
+      "folk": "Not one to run from anything, they say. That is not always a comfort."
+    }
+  ],
+  "words": {
+    "title": "The hiring bench",
+    "nobody": "The bench is empty this week. Folk have work, or say they have.",
+    "seeking": "On the bench this morning: {list}.",
+    "seeking_one": "{name}, {kin_word}: \"{says}\" {folk}",
+    "need_place": "You have no strip, no animals and no stall of your own. There is nothing here for a hand to do.",
+    "vouched": "{by} has spoken for {name}: the wage is less, and the heart is warmer.",
+    "hire_land": "Take on {name} for the strip and the pen ({wage} a week)",
+    "hire_stall": "Take on {name} for your stall ({wage} a week)",
+    "hire_hint": "The wage falls due every seventh day. Nothing is paid in advance.",
+    "full_hint": "You have hands enough for that.",
+    "hired": "{name} shakes on it. \"First light tomorrow, then.\"",
+    "will_not": "{name} looks past you. \"{kin} told me how it went. No, thank you.\"",
+    "fact_hand": "{first}",
+    "fact_land": "strip and pen",
+    "fact_stall": "the stall",
+    "fact_owed": "owed {owed}",
+    "fact_due": "wage due",
+    "fact_hurt": "laid up {left|day}",
+    "fact_in": "staying in",
+    "talk": "Talk to {name}",
+    "greet_high": "{first} straightens up and grins. \"Good morning! It is coming on, is it not?\"",
+    "greet_mid": "{first} nods and goes on working. \"Morning, master.\"",
+    "greet_low": "{first} does not stop working, and does not look up either.",
+    "greet_due": "\"It is a week and more, master,\" says {first}. \"I have not liked to ask.\"",
+    "greet_warned": "\"I will say it once,\" says {first}. \"If it goes on like this, I shall look elsewhere.\"",
+    "greet_hurt": "{first} lies on a pallet with an arm bound up, and tries to rise.",
+    "did": "Yesterday: {did}.",
+    "did_none": "nothing that could be done",
+    "did_harvest": "brought in the crop",
+    "did_till": "turned the strip",
+    "did_sow": "sowed {crop}",
+    "did_water": "carried water to the rows",
+    "did_feed": "fed the animals",
+    "did_collect": "gathered from the pen",
+    "did_stock": "filled your counter",
+    "did_short": "ran out of daylight",
+    "shed": "Put by for you: {list}.",
+    "take_shed": "Take what is put by ({list})",
+    "took_shed": "You load up {list}.",
+    "pay": "Pay the wage ({owed})",
+    "pay_hint_due": "A week's work, and what was laid out for seed and fodder",
+    "pay_hint_early": "Up to today; it need not wait for the seventh day",
+    "paid": "You count {owed} into {first}'s palm.",
+    "bonus": "Give {first} something over ({sum})",
+    "bonus_hint": "Once a week. It is remembered.",
+    "bonus_done": "{first} turns the coins over. \"That is handsome, master.\"",
+    "praise": "Tell {first} it is good work",
+    "praise_done": "{first} goes a little red and works on with a will.",
+    "scold": "Tell {first} to put more back into it",
+    "scold_done": "{first} says nothing, and works faster, and says nothing.",
+    "keep_in": "Tell {first} to stay in until the danger is past",
+    "keep_in_hint": "No work gets done. Nobody gets hurt.",
+    "keep_in_done": "\"I will not say no to that,\" says {first}, and puts the tools away.",
+    "send_out": "Tell {first} to go out to work again",
+    "send_out_done": "{first} looks at the road, and picks up the tools.",
+    "tend": "Send Matron Edyth to {first} ({sum})",
+    "tend_hint": "The wound heals in half the time",
+    "tend_done": "The matron is with {first} within the hour. The wound will heal in half the time.",
+    "keep_wage": "Tell {first} the wage runs on",
+    "keep_wage_done": "\"I will make it good, master,\" says {first}, and has to look away.",
+    "stop_wage": "Tell {first}: no work, no wage",
+    "stop_wage_done": "{first} looks at the wall. \"As you say.\"",
+    "count": "Count what is put by",
+    "count_ok": "You count it all twice. It is what {first} said it was, to the last measure.",
+    "count_short": "The count is out by {n}. {first} looks at the wall.",
+    "pass": "Say you may have miscounted, and look {first} in the eye",
+    "pass_done": "{first} goes white, then red. \"It will not happen again.\"",
+    "dock": "Take it out of the wage ({sum})",
+    "dock_done": "\"Have it your way,\" says {first}. The hoe goes down rather hard.",
+    "send_off": "Send {first} away",
+    "send_off_hint": "The wage up to today is paid ({owed})",
+    "send_off_done": "{first} takes the coins and the hat, and is gone before noon.",
+    "news_due": "{name}'s wage is due: {owed}.",
+    "news_late": "{name} is still waiting for the wage: {owed}.",
+    "news_warn": "{name} says it plainly: if it goes on like this, somebody else will have the work.",
+    "news_left_unpaid": "{name} has left you, unpaid. The town will hear of it.",
+    "news_left": "{name} has gone to work for somebody else.",
+    "news_threat": "There are armed men about the fields. {name} asks whether to go out at all.",
+    "news_hurt": "Raiders came through the fields. {name} is hurt.",
+    "news_raided": "Raiders broke into the shed by your strip and took {n|measure}.",
+    "news_well": "{name} is on both feet again and back at work.",
+    "news_cousin": "{name} has spoken for you: {cousin} is at the hiring bench and would like to work for you.",
+    "news_tell": "A neighbour takes you aside. \"I would count what is put by, if I were you. I say no more.\"",
+    "news_shed_full": "The shed by your strip is full. {name} has nowhere to put more.",
+    "journal": "Your hands",
+    "seed_none": "the crop",
+    "count_till": "Go over the till with {first}",
+    "fact_work": "At work",
+    "news_outlaws": "Men from the crag were seen looking over the fields. {name} asks whether to go out tomorrow.",
+    "news_safe": "The danger is past. {name} goes back to work.",
+    "fact_brought": "Since the last wage",
+    "brought_land": "{n|measure} brought in",
+    "brought_stall": "{n|measure} on the counter"
+  }
+}

@@ -14,8 +14,15 @@ const _ThemeData = preload("res://themes/theme_data.gd")
 static var twin_town: PackedStringArray = []
 
 
-## Raw Chronicle text (never the game's own sentences) with the far twin of the home town told apart.
-static func tell_twin(raw: String) -> String:
+## The upland town, told by the name its village goes by (ValleyMap.UPLAND_NAME): [the Chronicle's name, ours], or empty.
+static var upland_town: PackedStringArray = []
+
+
+## Raw Chronicle text (never the game's own sentences) with the far twin of the home town told apart, and Halungard by its name.
+static func tell_twin(raw_in: String) -> String:
+	var raw := raw_in
+	if upland_town.size() == 2 and upland_town[0] != upland_town[1] and raw.contains(upland_town[0]):
+		raw = raw.replace(upland_town[0], upland_town[1])
 	if twin_town.size() < 2 or not raw.contains(twin_town[0]) or raw.contains(twin_town[1]):
 		return raw
 	return raw.replace(twin_town[0], twin_town[1])

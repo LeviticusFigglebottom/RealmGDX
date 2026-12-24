@@ -17,6 +17,7 @@ const _JourneyKnobs := preload("res://core/journey_knobs.gd")
 
 const TICKS_PER_DAY := 1440
 const MAX_PROCLAMATIONS := 12
+const STORY_PREFIX := "story:"
 
 ## The ValleySession, held weakly (the session owns this object; a strong ref back would be a leaked cycle).
 var session: Object:
@@ -76,6 +77,7 @@ func on_sync(q_sync: Dictionary) -> void:
 	ensure_density()
 	if density != null:
 		density.kind_lean = TownWorld.board_lean(TownWorld.of_session(session))
+		density.keeper = EnteringLog.of(session).holds     # cloud Y: a town's real trouble is not this clock's to settle
 		for slot: int in session.quest_log.slot_ids():
 			_ensure_density_slot(slot)
 		var guard := 0
@@ -186,6 +188,14 @@ func notices(slot: int, settlement_id: int = 0) -> Array:
 		var n3 := _notice(q3, "errand", bool(q3.accepted), sid)
 		n3["ready"] = bool(q3.ready)
 		out.append(n3)
+	var st := StoryEngine.of(session)                    # cloud PR: a matter of the town itself (StoryEngine.board), above the realm's work
+	for m: Dictionary in st.board(slot) if st != null and not AwayTown.is_away(session) else []:
+		out.append({"quest_id": STORY_PREFIX + String(m.line), "source": "story", "title": String(m.title), "offer": String(m.offer), "objective": String(m.objective),
+			"clock": StoryEngine.word("board_clock.%s" % ("one" if int(m.days) == 1 else ("many" if int(m.days) > 1 else "none")), {"days": int(m.days)}), "days_remaining": int(m.days),
+			"stage": "simmer", "settlement_id": sid, "settlement_name": session.settlement_name(sid), "local": true, "accepted": bool(m.taken)})
+	if not AwayTown.is_away(session):                    # cloud PR: work below, and the levy's notice, as this world's rules bring them
+		out.append_array(WaysDown.notices(session, slot))
+		out.append_array(AnySword.notices(session, slot))
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if bool(a.local) != bool(b.local):
 			return bool(a.local)
@@ -222,6 +232,13 @@ func accept(slot: int, quest_id: String) -> Dictionary:
 			_pin(slot, String(row.get("title", quest_id)), int(errand_book().quest_of(row).get("settlement_id", 0)))
 		r3["source"] = "errand"
 		return r3
+	if quest_id.begins_with(STORY_PREFIX):               # the one who posted it tells the rest: the journal and the map say where
+		return {"ok": StoryEngine.of(session).take_up(slot, quest_id.trim_prefix(STORY_PREFIX)), "quest_id": quest_id, "source": "story"}
+	if quest_id.begins_with(WaysDown.PREFIX):            # cloud PR: the journal says whom to hear out
+		var heard := WaysDown.hear(session, slot, quest_id.trim_prefix(WaysDown.PREFIX)) and WaysDown.write_journal(session, slot)
+		return {"ok": heard, "quest_id": quest_id, "source": "below", "error": "" if heard else "no such notice"}
+	if quest_id.begins_with(AnySword.PREFIX):
+		return {"ok": AnySword.accept(session, slot, quest_id), "quest_id": quest_id, "source": "muster"}
 	if quest_id.begins_with("q_") and not session.quest_director.get_quest(quest_id).is_empty():
 		var res: Dictionary = session.accept_quest_via_bus(slot, quest_id)
 		if bool(res.get("ok", false)):

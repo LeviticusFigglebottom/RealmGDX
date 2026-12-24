@@ -233,12 +233,16 @@ func _open(player_id: int, npc: int) -> Dictionary:
 	var goal: Dictionary = store.goals_of(npc)
 	if StringName(goal.get("goal", "")) == &"arrest" and int(goal.target) == player_id:
 		return _arrest_open(player_id, npc, sess, goal)
-	_line(lines, npc, _say(c, "greet.open", _seed(npc, "greet", player_id), player_id, {"address": false, "quirk_tics": not first_meeting}), "greet")
 	var hostile := int(c.rel.opinion) <= -70
+	# Someone who has always lived here (KnownHere) is met by name the first time the player speaks with each of them.
+	var home := KnownHere.greeting(store, player_id) if mem.days_since_talk(npc, store.day_of(store.tick)) >= 999 and not hostile and not bool(c.settlement.get("fire.active", false)) else ""
+	_line(lines, npc, _say(c, home if home != "" else "greet.open", _seed(npc, "greet", player_id), player_id, {"address": false, "quirk_tics": not first_meeting and home == ""}), "greet")
+	if home != "" and not lines.is_empty():
+		(lines[-1] as Dictionary)["by_name"] = true          # ValleyTalk's greeting by rank leaves this one be
 	# The town's trouble, or what the player did about it, when the town has one (TownTalk; a quiet town adds nothing).
 	# A good or a lean season does not outrank what marks this world, for a stranger and half the townsfolk (cloud PR).
 	var world_first := first_meeting and not hostile and not (c.get("world", {}) as Dictionary).is_empty() \
-		and (not _town_in_trouble() or (sessions.size() == 1 and String((c["world"] as Dictionary).get("rule", "")) == "vast")) \
+		and (not _town_in_trouble() or (sessions.size() == 1 and (String((c["world"] as Dictionary).get("rule", "")) == "vast" or int((c["world"] as Dictionary).get("deep", 0)) >= 3 or (c["world"] as Dictionary).has("muster")))) \
 		and (sessions.size() == 1 or (_seed(npc, "world_hello") & 1) == 0)
 	# A ruler fallen or a realm gone is news for a season: a few of the townsfolk bring it up, each of them once.
 	# The first person he ever talks to here says what marks this world instead.
@@ -270,7 +274,7 @@ func _open(player_id: int, npc: int) -> Dictionary:
 			_line(lines, npc, hook.text, "deed", String(hook.get("feel", "")))
 			mem.mark_told(npc, int(hook.event))
 	# First-meeting quirk tic, guaranteed for notables (P4: visible within 30 s).
-	if first_meeting and (int(store.persons[npc].flags) & E.P_NOTABLE):
+	if (first_meeting or home != "") and (int(store.persons[npc].flags) & E.P_NOTABLE):
 		var tic: String = grammar.realise("quirk.tic", c, _seed(npc, "tic"), {"transforms": false})
 		if tic != "":
 			_line(lines, npc, tic, "tic")
@@ -340,8 +344,11 @@ func _close_to_victim(npc: int, ev: Dictionary) -> bool:
 	return v == npc or (int(store.bonds(npc, v)) & (E.B_KIN | E.B_SPOUSE | E.B_LOVER)) != 0
 
 
-## Resolves the `deeds.what.*` symbol for a deed kind name, falling back to neutral `deeds.what._generic`.
-func deed_what_symbol(kind_name: String) -> String:
+## Resolves the `deeds.what.*` symbol for a deed kind name, falling back to neutral `deeds.what._generic`. A subkind with
+## words of its own (`deeds.what.<Kind>.<subkind>`) is told in those alone.
+func deed_what_symbol(kind_name: String, subkind: String = "") -> String:
+	if subkind != "" and grammar.has_symbol("deeds.what.%s.%s" % [kind_name, subkind]):
+		return "deeds.what.%s.%s" % [kind_name, subkind]
 	var sym := "deeds.what.%s" % kind_name
 	return sym if grammar.has_symbol(sym) else "deeds.what._generic"
 
@@ -372,7 +379,7 @@ func deed_line(player_id: int, npc: int, row: Dictionary, c: Dictionary) -> Stri
 		if grammar.eval_pred(String(step.when), c):
 			hedge = String(step.symbol)
 			break
-	var what_sym := deed_what_symbol(dk)
+	var what_sym := deed_what_symbol(dk, String(store.token(int(ev.get("subkind", 0)))))
 	var names: Array = Grammar._known_names(c)
 	var parts: Array = []
 	if rng.unit() < maxf(keep, 0.6):

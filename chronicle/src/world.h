@@ -171,7 +171,8 @@ struct Settlement {
     Tick next_worker_tick = 0;           // [derived] earliest tick any member crosses age 15 or 60 (0 = unknown)
 };
 // SF_FAMINE_YEAR, _LONG (economy.model=living): the famine has seen one turn of the year, two (Chronicle::step). APPEND-ONLY.
-enum SettlementFlag : u32 { SF_FAMINE = 1, SF_FAMINE_YEAR = 2, SF_FAMINE_LONG = 4 };
+enum SettlementFlag : u32 { SF_FAMINE = 1, SF_FAMINE_YEAR = 2, SF_FAMINE_LONG = 4,
+                           SF_RELIEF = 8 };   // its ruler has been asked for grain, and it has not four weeks' bread yet (relief_day)
 enum FireFlag : u8 { FIRE_FOUGHT = 1, FIRE_BREAK = 2 };
 
 // §6.5 Building history row. The contract field is `history: EventId list`; M3 proposes typed rows
@@ -286,7 +287,8 @@ struct Party {
 };
 // PTF_IN_BUBBLE (OP_P_BATTLE open..close): the army is fighting an instanced battle around a player; the hourly army
 // intent holds it (no move, no siege, no auto-battle) until the slice's result comes back.
-enum PartyFlag : u32 { PTF_ALIVE = 1, PTF_IN_BUBBLE = 2 };
+// PTF_RELIEF: a caravan under its ruler's orders, with grain for a hungry town (relief_day); cleared when it comes, or is lost.
+enum PartyFlag : u32 { PTF_ALIVE = 1, PTF_IN_BUBBLE = 2, PTF_RELIEF = 4 };
 
 // §6.11 Situation goal predicate (M4, SITU v3).
 struct SituationPredicate {
@@ -310,7 +312,8 @@ struct Situation {
     EventId close_event = 0;             // SituationClosed event id (0 while open)
 };
 enum SituationState : u8 { SS_OPEN = 0, SS_CLOSED = 1, SS_RESOLVED = 2, SS_MOOT = 3, SS_FAILED = 4 };
-enum SituationFlag : u32 { SITF_BOIL_APPLIED = 1, SITF_CRISIS_APPLIED = 2 };
+enum SituationFlag : u32 { SITF_BOIL_APPLIED = 1, SITF_CRISIS_APPLIED = 2,
+                           SITF_TRIED = 16 };   // a closed plot's prisoners: << (subject slot - 1) * 8: escape, << 1 plea, << 2.. friends asked (3 bits)
 
 // §6.13 Animal (ANML v1, M4): 76 bytes fixed width (16 little-endian scalars, bare u32 name_seed).
 struct Animal {
@@ -433,6 +436,9 @@ struct Params {
        dir_peace_bonus = 0, dir_muster_levy = FX_ONE, dir_min_fame = FX_ONE;
     fxl dir_wall_cost = 0;
     // A ruler's war (politics.war_*, staged like the directive knobs; players.cpp "a ruler's war").
+    fx fear_share = FXR(40, 100);        // a realm holding this share of the world's towns is feared (sys_politics.cpp); under politics.model=living never
+                                         // over max_realm_share
+    bool bounded = false;                // no realm may keep more than max_realm_share of the towns (living politics; not where one vast realm is the premise)
     fx war_upkeep = FX_ONE, war_tribute = FXR(1, 10), war_fear = FXR(3, 2), war_floor = 0;
     i32 war_feed_days = 90, war_white_days = 7, war_march_hour = 8, war_answer_max = 2, war_siege_days = 6, war_league_max = 3;
     fx court_initiative = FX_ONE;                                 // how often a neighbour's court turns to a player's by itself
@@ -736,6 +742,7 @@ struct World {
         return false;
     }
     u32 realm_population(EntityId f) const;
+    i32 towns_allowed() const;           // the most towns one realm may keep (Params::bounded: politics.max_realm_share of the peopled towns, at least one)
     u32 province_population(EntityId prov, EntityId owner) const;
     i64 age_years(Tick birth) const { return (tick - birth) / TICKS_PER_YEAR; }
     i32 province_index_of(EntityId e) const;       // intent partition (§8.1 home province); -1 = none
@@ -748,6 +755,8 @@ struct World {
                  fx magnitude, fx importance, i64 p0 = 0, i64 p1 = 0, u16 flags = 0, u8 origin = EO_CHRONICLE);
     EntityId spawn_person(EntityId residence, EntityId liege, TagId role, EntityId parent, Tick birth, EntityId parent2 = 0);
     EntityId promote_member(EntityId household, u32 member_index, TagId role, EntityId liege, EventId cause);
+    // The person a household member would be if promoted now (id 0: none, or promoted already). Reads only.
+    Person member_person(EntityId household, u32 member_index) const;
     EntityId promote_from(EntityId settlement, TagId role, EntityId liege, EventId cause);   // eldest free adult
     EntityId spawn_household(EntityId settlement, TagId role, u8 good);
     void rebuild_settlement_cache(Settlement& s, bool workers = true);

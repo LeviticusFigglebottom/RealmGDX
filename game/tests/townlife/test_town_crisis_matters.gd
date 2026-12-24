@@ -7,8 +7,9 @@ extends "res://tests/townlife/test_town_three_days.gd"
 ##   this file                      the burnt row: fire, in the quiet town. THE TEST LIGHTS IT, with the Chronicle's own
 ##                                  debug_ignite: no player command burns a town at a given hour. From there on it is the
 ##                                  Chronicle's fire and the Chronicle's rebuilding.
-##   test_town_crisis_unrest.gd     the torn notice: unrest. Nobody writes it in: the Chronicle has it there on the day the
-##                                  journey begins. That town has no inn: the stranger sleeps at Belorgard's and walks out.
+##   test_town_crisis_unrest.gd     the Chronicle's own: nobody writes it in, it is there on the day the journey begins
+##                                  (the name on the roll: war; the torn notice, unrest, on the older worlds). The stranger
+##                                  sleeps at Belorgard's and walks out.
 ##   test_town_crisis_over.gd       the fire's matter again, saved and loaded in the middle, its crisis over before its time
 ## Time passes by the inn's bed. The Chronicle is advanced directly twice and nowhere else: hour by hour after the fire is
 ## lit until the town has it (at most six), and in CM8 day by day until the town is built up again.
@@ -26,6 +27,10 @@ extends "res://tests/townlife/test_town_three_days.gd"
 ##        nothing, and the matter ends there
 ##
 ## Run: godot --headless --path game --script res://tests/townlife/test_town_crisis_matters.gd   (full profile; keep 5 GB free)
+
+## The Shattered Provinces open on a war of his own realm now (cloud PR), so on most seeds every town near him has it. Of seeds 1 to 9
+## (probe_crises.gd, days=0) this one has a town at war beside a calm one with an inn; 5, which it was, has war in all three.
+const CRISIS_SEED := 6
 
 var part := "fire"        # "fire", "unrest" or "over": the two files that extend this one set it
 
@@ -149,7 +154,7 @@ func _said_of(b: Dictionary) -> Array:
 
 func _run() -> void:
 	D = TD.new(self, "town_crisis_matters")
-	var j: Dictionary = await D.boot("", SEED, {"preset": "shattered_provinces"}.merged(TD.COUNTRY))
+	var j: Dictionary = await D.boot("", CRISIS_SEED, {"preset": "shattered_provinces"}.merged(TD.COUNTRY))
 	v = D.v
 	var quiet: Dictionary = {}
 	var hard: Dictionary = {}
@@ -203,6 +208,20 @@ func _fire(quiet: Dictionary, hard: Dictionary) -> void:
 	await _live(quiet, inn, hard)
 
 
+## HARNESS: a small fire may be built up again before its matter has run its days (test_town_crisis_over lives that); here it
+## burns on, so that the matter is lived to its end: lit anew where the morning finds the town without it.
+func _burns_on(sid: String, e: Dictionary, need: Array) -> void:
+	if not ("fire" in need) or need.any(func(c: String) -> bool: return c in tl.crises_at(v, sid)):
+		return
+	var ch: Object = v.session.get(&"chronicle") as Object
+	ch.call(&"debug_ignite", int((e["town"] as Dictionary)["settlement_id"]), 60, 0)
+	for _h in 6:
+		if tl.crises_at(v, sid).has("fire"):
+			break
+		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 60)
+	print("  HARNESS the fire was out by the morning; lit again: %s" % str(tl.crises_at(v, sid)))
+
+
 ## The matter of town `e`'s crisis, over its days, with a bed at `inn`; `other` is a town without that crisis.
 func _live(e: Dictionary, inn: Dictionary, other: Dictionary) -> void:
 	var sid := String((e["town"] as Dictionary)["sid"])
@@ -232,6 +251,7 @@ func _live(e: Dictionary, inn: Dictionary, other: Dictionary) -> void:
 		await _crisis_over(_entry_of(sid), who, on_id)
 		return
 	var ok2 := await _to_morning(inn)
+	_burns_on(sid, e, need)
 	# ---- day 2: the choice that costs coin
 	var want := ""
 	for c: Dictionary in ((TownMatter.matter(on_id)["step"] as Dictionary)["choices"] as Array):
@@ -242,6 +262,7 @@ func _live(e: Dictionary, inn: Dictionary, other: Dictionary) -> void:
 	_gate("CM5", ok2 and bool(c1["ok"]) and int(c1["cost"]) > 0, "day %d: %s asks something, and it costs the %d it says" % [TownLife.today(v), who["stepper"]["name"], c1["cost"]],
 		"paid %d; %s" % [c1["paid"], String(c1["asked"]).left(120)])
 	var ok3 := await _to_morning(inn)
+	_burns_on(sid, e, need)
 	# ---- day 3
 	await _walk_to(e)
 	var f1 := await _finish(e, who, want)

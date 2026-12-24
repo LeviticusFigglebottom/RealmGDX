@@ -116,6 +116,7 @@ static var _knob_aliases_cache: Dictionary = {}
 static var _head_aabb_cache: Dictionary = {}     # VoxelVolume instance_id -> tight occupied AABB (in part-local metres)
 var local_name := "Wayfarer"
 var local_preset := ""
+var local_journey := {}          # cloud PR: {background, adopt_person} of the journey that came in by the door (KnownHere)
 var region: MatterRegion
 var registry: MatterRegistry
 var mview
@@ -163,6 +164,7 @@ var _torn_down := false
 ## {interior, minute (the valley's minute of the day), place (the settlement's name)}. Empty for `--scene inn` and F7.
 var interior_entry: Dictionary = {}
 var _interior_start_tick := -1
+var road_minute := -1                 # lane N: the minute of the day a traveller by the signpost's road comes in (-1: none)
 ## inn-purse: on a door entry, the journey's purse and satchel (JourneyPurse.capture: {slot, coin_cp, ledger}); the
 ## scene's ledger slot and the player's Person take them in (InnJourneyPurse). Empty for `--scene inn` and F7.
 var interior_purse: Dictionary = {}
@@ -649,6 +651,7 @@ func prepare_for_teardown() -> void:
 
 ## Optional launcher hook to apply session configuration (e.g. saves_root / world_id) before _ready().
 func apply_session_config(cfg: Dictionary) -> void:
+	road_minute = int(cfg.get("road_minute", -1))
 	if cfg.has("saves_root") and String(cfg["saves_root"]).strip_edges() != "":
 		saves_root = String(cfg["saves_root"]).strip_edges()
 	if cfg.has("world_id"):
@@ -1718,7 +1721,7 @@ func _blp_join_body() -> void:
 	input_binder.apply_slot_to_input_map(local_slot)
 	_ensure_screen_actions()
 	var lt := Time.get_ticks_usec()
-	var p: Dictionary = bubble.join_player(local_slot, local_name, "a road-stained cloak and a short sword", _mat_voxel, _mat_glow, Vector3.INF, local_preset, String(interior_purse.get("tie_partner", "*")))
+	var p: Dictionary = bubble.join_player(local_slot, local_name, "a road-stained cloak and a short sword", _mat_voxel, _mat_glow, Vector3.INF, local_preset, local_journey, String(interior_purse.get("tie_partner", "*")))
 	LoadTrace.add("inn.people_join_player", lt)
 	var kv: Node = FlagonDoor.launcher_of(self) if is_interior() else null      # cloud X rank: the Flagon's people know who he is
 	var pv: Variant = kv.get(&"_parked_valley") if kv != null else null
@@ -3163,8 +3166,8 @@ func _lodge_in_the_town() -> void:
 func _sync_interior_clock() -> void:
 	if bubble == null or bubble.store == null:
 		return
-	if is_interior():
-		var want := int(interior_entry.get("minute", -1))
+	if is_interior() or road_minute >= 0:
+		var want := int(interior_entry.get("minute", -1)) if is_interior() else road_minute
 		if want >= 0:
 			var delta := posmod(want - posmod(int(bubble.store.tick), 1440), 1440)
 			if delta > 0:

@@ -57,6 +57,8 @@ void resolve_params(World& w, const Knobs& k, u64 seed) {
     P.price_band = k.fixed(KnobId::economy_price_band, fx_from_int(4));
     P.caravan_density = k.fixed(KnobId::economy_caravan_density, FX_ONE);
     P.max_realm_share = k.fixed(KnobId::politics_max_realm_share, FXR(85, 100));
+    P.bounded = P.politics_living && P.max_realm_share < FXR(75, 100);
+    if (P.politics_living) P.fear_share = fx_min(P.fear_share, fx_max(FXR(10, 100), P.max_realm_share));
     P.admin_mult = k.fixed(KnobId::politics_admin_capacity_mult, FXR(6, 10));
     P.plot_rate = k.fixed(KnobId::politics_plot_rate, FX_ONE);
     P.war_frequency = k.fixed(KnobId::politics_war_frequency, FX_ONE);
@@ -696,6 +698,23 @@ void generate_world(World& w) {
                 if (d < bestd) { bestd = d; bestp = p; }
             }
             if (bestp != 0xFFFFFFFF) { owner[bestp] = r; held[(size_t)r] += (u32)w.provinces[bestp].settlements.size(); grew = true; }
+        }
+    }
+    if (P.bounded) {
+        // Land left over when every great realm is full goes to the realm beside it that holds least, and a step at a time, so
+        // that no lord begins over the world's own rule while a smaller one stands next to the same valley (cloud PR,
+        // 2026-12-24: free_cities began with a realm of 0.43 where 0.30 is the most).
+        for (bool grew = NR > 0; grew;) {
+            grew = false;
+            u32 bp = 0; i32 br = -1;
+            for (u32 p = 0; p < NP; ++p) {
+                if (owner[p] >= 0) continue;
+                for (EntityId nb : w.provinces[p].neighbours) {
+                    const i32 r = owner[id_index(nb)];
+                    if (r >= 0 && (br < 0 || held[(size_t)r] < held[(size_t)br])) { br = r; bp = p; }
+                }
+            }
+            if (br >= 0) { owner[bp] = br; held[(size_t)br] += (u32)w.provinces[bp].settlements.size(); grew = true; }
         }
     }
     for (u32 p = 0; p < NP; ++p) if (owner[p] < 0 && NR > 0) {

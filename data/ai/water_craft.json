@@ -40,11 +40,12 @@
     "seat_m": 0.25
   },
   "swim": {
-    "doc": "Swimming is SwimController's (buoyancy, diving, breath). The valley adds: swimming costs stamina (stroke_cost per second moving, tread_cost treading water); at no stamina the swimmer is warned to make for the bank. Nobody drowns: when breath runs out the swimmer is forced to the surface gasping and loses gasp_hp health (never below 1). warn_breath: below this breath under water the HUD warns.",
+    "doc": "Swimming is SwimController's (buoyancy, diving, breath). The valley adds: swimming costs stamina (stroke_cost per second moving, tread_cost treading water); at no stamina the swimmer is warned to make for the bank. When breath runs out under water he chokes: choke_hp_s of health a second until his head is up again. At none left he is defeated by the water (combat/defeat.json: never dead, but in a permadeath journey): somebody pulls him out, rescue_hours pass, he wakes with rescue_hp of his health, and it costs him rescue_cp and rescue_share of his purse, at most rescue_max_cp. Within rescue_reach_m of Wade's post it is Osric Wade, and he wakes there. warn_breath: below this breath under water the HUD warns.",
     "stroke_cost": 3.0,
     "tread_cost": 0.6,
     "warn_breath": 35.0,
-    "gasp_hp": 8.0
+    "choke_hp_s": 14.0,
+    "rescue_hours": 3, "rescue_hp": 0.3, "rescue_cp": 12, "rescue_share": 0.05, "rescue_max_cp": 60, "rescue_reach_m": 160.0
   },
   "prompts": {
     "post": "Hire a boat at Wade's Boats",
@@ -53,7 +54,11 @@
     "moor": "Tie up at the jetty",
     "no_bank": "No bank within reach. Row closer to the shore.",
     "breath": "Your lungs burn. Swim up!",
-    "gasp": "Gasping, you fight your way to the surface.",
+    "choke": "Water is in your lungs. Up, up!",
+    "gasp": "Your head breaks the surface and you cough up half the pond.",
+    "rescue_wade": "Osric Wade saw you go under and had you out with a boathook. He sat by you until you could breathe, and he asks {paid} for the wet night.",
+    "rescue_far": "Somebody on the bank saw you go under. You wake in the town, wrapped in a borrowed blanket, {paid} the poorer.",
+    "rescue_poor": "Somebody saw you go under and pulled you out. You had nothing to give for it, and nobody asked.",
     "tired": "Your arms are heavy. Make for the bank.",
     "sunk": "Your boat has swamped. Swim for it!"
   },

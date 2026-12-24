@@ -172,7 +172,7 @@ func settle(lv: Node, vm: ValleyMounts, slot: int) -> void:
 			continue
 		var hb := vm.body(slot, hid)
 		var home := String(b.other(slot, hid)["st"]) != "sold"
-		vm.show_horse(hb, home)
+		vm.show_horse(hb, home and not (AwayTown.is_away(lv) and String(b.other(slot, hid)["st"]) == "home"))
 		if home:
 			_at_rail(vm, hid, hb)
 		else:
@@ -204,7 +204,7 @@ func _at_den(vm: ValleyMounts, slot: int, t: Dictionary) -> void:
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var vm := mounts(lv)
 	var b := book(lv)
-	if vm == null or b == null or vm.terrain == null:
+	if vm == null or b == null or vm.terrain == null or AwayTown.is_away(lv):      # the home town's horses stand there, not on another town's ground
 		return []
 	var slot := _slot(lv)
 	if vm.is_mounted(slot):
@@ -725,9 +725,25 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	if vm == null or vm.terrain == null or a == null or not is_instance_valid(a) or book(lv) == null or bool(lv.get(&"_in_dungeon")):
 		return
 	var slot := _slot(lv)
+	if AwayTown.is_away(lv) != _away:
+		_away = AwayTown.is_away(lv)
+		_town_changed(vm, book(lv), slot)
 	_tick_others(lv, vm, slot, a)
 	_tick_own(lv, vm, slot, a)
 	_tick_den(lv, vm, slot, a)
+
+
+var _away := false                    # he is in another town (AwayTown), as the rails were last told
+
+
+## With the wide country off every town is walked on the home valley's ground: the horses at the home town's rails belong to people
+## who are not there, so they are out of sight until he is back. One he has taken stays with him.
+func _town_changed(vm: ValleyMounts, b: HorseBook, slot: int) -> void:
+	for hid: String in vm.rails:
+		if not (vm.owned.get(slot, {}) as Dictionary).has(hid) and String(b.other(slot, hid)["st"]) == "home":
+			vm.show_horse(vm.body(slot, hid), not _away)
+			if not _away:
+				_at_rail(vm, hid, vm.body(slot, hid))
 
 
 func _tick_others(lv: Node, vm: ValleyMounts, slot: int, a: RigActor) -> void:
@@ -735,7 +751,7 @@ func _tick_others(lv: Node, vm: ValleyMounts, slot: int, a: RigActor) -> void:
 	var now := _now(lv)
 	for hid: Variant in (b.st(slot)["others"] as Dictionary).keys():
 		var o: Dictionary = b.other(slot, String(hid))
-		if String(o["st"]) == "sold" and now - int(o["tick"]) >= int(HorseStock.rule("taking", "back_days", 14)) * 1440 and vm.rails.has(hid):
+		if String(o["st"]) == "sold" and now - int(o["tick"]) >= int(HorseStock.rule("taking", "back_days", 14)) * 1440 and vm.rails.has(hid) and not _away:
 			o["st"] = "home"
 			o["known"] = false
 			vm.show_horse(vm.body(slot, String(hid)), true)

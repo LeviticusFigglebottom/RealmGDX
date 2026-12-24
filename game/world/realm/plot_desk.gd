@@ -23,13 +23,17 @@ extends RefCounted
 
 const OP := &"realm_plot"
 ## PlotAction tokens in Chronicle order (index = PlotAction).
-const ACTIONS: Array[String] = ["none", "start", "join", "back", "win_persuade", "win_pay", "strike", "revolt", "expose", "leave"]
+const ACTIONS: Array[String] = ["none", "start", "join", "back", "win_persuade", "win_pay", "strike", "revolt", "expose", "leave", "hear", "served", "ransom", "friend", "escape", "plead", "pardon"]
 ## A gift offered from the purse when none is named (copper pennies).
 const GIFT_CP := 500
 ## How many people each "win" or "back" act lists (the most willing first).
 const TARGETS_SHOWN := 4
+## Winning somebody over at the map table: how long it takes to find them and speak alone, and the hours nobody can be spoken to.
+const ASK_MIN := 60
+const ABED_FROM_H := 23
+const ABED_TO_H := 6
 ## Kinds whose people are named in the realm's talk once the plot is out (a rumour for every slot in the realm).
-const PUBLIC_OUTCOMES: Array[String] = ["coup", "crushed", "betrayed", "exposed", "revolt"]
+const PUBLIC_OUTCOMES: Array[String] = ["coup", "crushed", "betrayed", "exposed", "taken", "revolt"]
 
 var session: Object = null              # ValleySession (duck-typed: chronicle, game_session, notice_feed, quest_log)
 var _routed: int = 0                    # bus commands the session's router handed to route_to_chronicle
@@ -137,7 +141,7 @@ func options(player_slot: int) -> Array[Dictionary]:
 	var in_plot := bool(st.get("in_plot", false))
 	if is_ruler(player_slot):
 		# The ruler is offered no plot against their own seat and no claimant for it: only word of a plot against them.
-		if int(st.get("plot", 0)) != 0:
+		if int(st.get("plot", 0)) != 0 and PlotThread.of(session).knows(player_slot, int(st.plot)):      # somebody has warned him (PlotLife)
 			var chk: Dictionary = ch.call(&"plot_check", pid, ACTIONS.find("expose"), 0, 0)
 			out.append(_row("expose", text("plot.opt.expose", names), text("plot.opt.expose.hint", names),
 				"" if bool(chk.get("ok", false)) else String(chk.get("reason", "bad_action"))))
@@ -147,10 +151,11 @@ func options(player_slot: int) -> Array[Dictionary]:
 	var simple := func(action: String, target: int = 0, amount: int = 0) -> String:
 		var chk: Dictionary = ch.call(&"plot_check", pid, ACTIONS.find(action), target, amount)
 		return "" if bool(chk.get("ok", false)) else String(chk.get("reason", "bad_action"))
+	var risk := text("plot.risk." + String(st.get("fate", "gallows")))
 	if not in_plot:
-		out.append(_row("start", text("plot.opt.start", names), text("plot.opt.start.hint", names), simple.call("start")))
+		out.append(_row("start", text("plot.opt.start", names), text("plot.opt.start.hint", names) + " " + risk, simple.call("start")))
 		if int(st.get("plot", 0)) != 0:
-			out.append(_row("join", text("plot.opt.join", names), text("plot.opt.join.hint", names), simple.call("join")))
+			out.append(_row("join", text("plot.opt.join", names), text("plot.opt.join.hint", names) + " " + risk, simple.call("join")))
 	for t: Dictionary in _targets(pid, 3, 0, TARGETS_SHOWN):
 		var nm := {"name": String(t.get("name", "")), "role": String(t.get("role", "")), "accept": _pct(float(t.get("accept", 0.0))),
 			"tell": _pct(float(t.get("tell", 0.0)))}
@@ -170,10 +175,10 @@ func options(player_slot: int) -> Array[Dictionary]:
 					{"target": int(t["person"]), "accept": float(t.get("accept", 0.0)), "tell": float(t.get("tell", 0.0))}))
 		var so := names.duplicate()
 		so["odds"] = _pct(float(st.get("strike", 0.0)))
-		out.append(_row("strike", text("plot.opt.strike", so), text("plot.opt.strike.hint", so), simple.call("strike"), {"odds": float(st.get("strike", 0.0))}))
+		out.append(_row("strike", text("plot.opt.strike", so), text("plot.opt.strike.hint", so) + " " + risk, simple.call("strike"), {"odds": float(st.get("strike", 0.0))}))
 		var ro := names.duplicate()
 		ro["odds"] = _pct(float(st.get("revolt", 0.0)))
-		out.append(_row("revolt", text("plot.opt.revolt", ro), text("plot.opt.revolt.hint", ro), simple.call("revolt"), {"odds": float(st.get("revolt", 0.0))}))
+		out.append(_row("revolt", text("plot.opt.revolt", ro), text("plot.opt.revolt.hint", ro) + " " + risk, simple.call("revolt"), {"odds": float(st.get("revolt", 0.0))}))
 		out.append(_row("leave", text("plot.opt.leave", names), text("plot.opt.leave.hint", names), simple.call("leave")))
 	if int(st.get("plot", 0)) != 0:
 		out.append(_row("expose", text("plot.opt.expose", names), text("plot.opt.expose.hint", names), simple.call("expose")))
@@ -189,12 +194,25 @@ func is_ruler(player_slot: int) -> bool:
 func _targets(pid: int, action: int, amount: int, limit: int) -> Array:
 	var rows: Array = _chronicle().call(&"plot_targets", pid, action, amount)
 	var out: Array = []
+	var s := _slot_of(pid)
+	for r0: Dictionary in rows:
+		if bool(r0.get("ok", false)) and PlotThread.of(session).tried_today(s, int(r0.person), int(_chronicle().call(&"get_tick"))):
+			r0["ok"] = false
+			r0["reason"] = "asked_today"
+	rows = rows.filter(func(r: Dictionary) -> bool: return String(r.get("reason", "")) != "asked_today") + rows.filter(func(r: Dictionary) -> bool: return String(r.get("reason", "")) == "asked_today")
 	for r_v: Variant in rows:
 		var r: Dictionary = r_v
 		_names[int(r.get("person", 0))] = String(r.get("name", ""))
 		if out.size() < limit:
 			out.append(r)
 	return out
+
+
+func _slot_of(pid: int) -> int:
+	for row: Dictionary in _chronicle().call(&"players"):
+		if int(row.get("person", 0)) == pid:
+			return int(row.get("slot", 0))
+	return 0
 
 
 func _purse(player_slot: int) -> int:
@@ -224,15 +242,20 @@ func issue(player_slot: int, option_id: String, opts: Dictionary = {}) -> Dictio
 	if pid == 0:
 		return _fail(player_slot, "no_slot")
 	var ch := _chronicle()
-	var amount := int(opts.get("amount_cp", GIFT_CP)) if action == "win_pay" else 0
+	var amount := int(opts.get("amount_cp", GIFT_CP)) if action == "win_pay" else (1 if action == "expose" and bool(opts.get("hang", false)) else 0)
 	var chk: Dictionary = ch.call(&"plot_check", pid, a, target, amount)
 	if not bool(chk.get("ok", false)):
 		return _fail(player_slot, String(chk.get("reason", "bad_action")))
+	if action in ["back", "win_persuade", "win_pay"]:
+		if PlotThread.of(session).tried_today(player_slot, target, int(ch.call(&"get_tick"))):
+			return _fail(player_slot, "asked_today")
 	if action == "win_pay" and not _purse_move(player_slot, -amount):
 		return _fail(player_slot, "funds")
 	var before := state(player_slot)
 	if target != 0 and not _names.has(target):
 		_targets(pid, a if a in [3, 4, 5] else 4, amount, 64)
+	if action in ["back", "win_persuade", "win_pay"]:
+		PlotThread.of(session).note_try(player_slot, target, int(ch.call(&"get_tick")))
 	var ev_before := int(ch.call(&"event_count"))
 	var rej_before: int = (ch.call(&"plot_rejections", 0) as Array).size()
 	var gs: Object = session.get(&"game_session") as Object
@@ -244,7 +267,7 @@ func issue(player_slot: int, option_id: String, opts: Dictionary = {}) -> Dictio
 		var cmd := GameCommand.make(bus_slots.person_of(player_slot), OP, {"action": a, "target": target, "amount": amount}, player_slot, seq)
 		var err := bus.submit(cmd)
 		if err != "":
-			if amount > 0:
+			if action == "win_pay":
 				_purse_move(player_slot, amount)
 			return _fail(player_slot, err)
 		bus.flush()
@@ -263,14 +286,78 @@ func issue(player_slot: int, option_id: String, opts: Dictionary = {}) -> Dictio
 		var rej: Array = ch.call(&"plot_rejections", 0)
 		if rej.size() > rej_before:
 			var why := String((rej.back() as Dictionary).get("reason", "pending"))
-			if amount > 0:
+			if action == "win_pay":
 				_purse_move(player_slot, amount)
 			return _fail(player_slot, why)
-	if amount > 0 and String(res.get("outcome", "")) in ["refused", "betrayed"]:
+	if action == "win_pay" and String(res.get("outcome", "")) in ["refused", "betrayed"]:
 		_purse_move(player_slot, amount)               # a gift refused stays in the purse
-	_surface(player_slot, res)
+	res["quiet"] = bool(opts.get("quiet", false))
+	if not bool(res.quiet):                            # quiet: somebody will come and tell him, and bring his reward (PlotLife)
+		if String(res.get("outcome", "")) == "exposed":    # what the Chronicle's treasury paid him is in his purse
+			res["paid_cp"] = pay(player_slot, reward_cp(before))
+		_surface(player_slot, res)
 	_results[player_slot] = res
 	return res
+
+
+## The reward `st` (state()) promises, in copper pennies.
+static func reward_cp(st: Dictionary) -> int:
+	return int(st.get("reward", 0)) * int(st.get("cp_per_unit", 10))
+
+
+func pay(player_slot: int, cp: int) -> int:
+	return cp if cp != 0 and _purse_move(player_slot, cp) else 0
+
+
+## Somebody told the slot of the realm's plot (PA_HEAR): it may join or expose it from now on. Nothing is said about it.
+func hear(player_slot: int) -> bool:
+	return _quiet_act(player_slot, "hear")
+
+
+static func abed(tick: int) -> bool:
+	return PlotThread.in_hours(tick, ABED_FROM_H, ABED_TO_H)
+
+
+func refuse_abed(player_slot: int) -> Dictionary:
+	return _fail(player_slot, "abed")
+
+
+## The slot has sat out the walked world's cell (PA_SERVED): the Chronicle holds its person no longer.
+func served(player_slot: int) -> bool:
+	return _quiet_act(player_slot, "served") and not bool(state(player_slot).get("captive", false))
+
+
+## One of a sentenced plotter's ways out (ransom | friend | escape | plead | pardon), at the Chronicle's odds; `cp` is paid from the purse.
+## {ok, before, after}: state() on either side of it; what came of it is the difference.
+func way_out(player_slot: int, act: String, target := 0, cp := 0) -> Dictionary:
+	var before := state(player_slot)
+	if cp > 0 and not _purse_move(player_slot, -cp):
+		return {"ok": false, "before": before, "after": before}
+	var done := _quiet_act(player_slot, act, target, cp)
+	if not done and cp > 0:
+		_purse_move(player_slot, cp)
+	return {"ok": done, "before": before, "after": state(player_slot)}
+
+
+func _quiet_act(player_slot: int, act: String, target := 0, amount := 0) -> bool:
+	var ch := _chronicle()
+	var pid := person_of(player_slot)
+	if not _bound() or pid == 0 or not bool((ch.call(&"plot_check", pid, ACTIONS.find(act), target, amount) as Dictionary).get("ok", false)):
+		return false
+	var want := _chronicle_seq(player_slot)
+	_to_chronicle(player_slot, ACTIONS.find(act), target, amount)
+	var t0 := int(ch.call(&"get_tick"))
+	for step: int in [1, 60]:
+		ch.call(&"run_to_tick", t0 + step)
+		if _chronicle_seq(player_slot) > want:
+			break
+	return true
+
+
+## The price on the slot's head reaches the walked town's watch as a bounty.
+func post_price(player_slot: int, price: int, now: int) -> Dictionary:
+	return ValleyCausalRipples._record_trial_crime(session, player_slot, {"deed_kind": "Betray", "subtype": "plot",
+		"bounty_delta": price * 10, "confidence": 255, "traced": true, "witness_ids": [], "tick": now})
 
 
 func last_result(player_slot: int) -> Dictionary:
@@ -321,7 +408,7 @@ func _read_outcome(player_slot: int, pid: int, action: String, target: int, befo
 					res["outcome"] = "refused"
 					res["event_id"] = int(e.get("id", 0))
 			"PlotRevealed":   # PlotReveal: 1 a member told (exposed), 2 an approached person told (betrayed), else crushed
-				res["outcome"] = "exposed" if sub == 1 else ("betrayed" if sub == 2 else "crushed")
+				res["outcome"] = "exposed" if sub == 1 else ("betrayed" if sub == 2 else ("taken" if sub == 4 else "crushed"))
 				res["event_id"] = int(e.get("id", 0))
 			"Succession":
 				if sub == 1:
@@ -336,7 +423,7 @@ func _read_outcome(player_slot: int, pid: int, action: String, target: int, befo
 				res["outcome"] = "left"
 			"Verdict":
 				if _actor(e, 0) == pid:
-					res["fate"] = "prison"
+					res["fate"] = "executed" if sub == 2 else "prison"       # PlotSentence: condemned, or a year
 			"Exile":
 				if _actor(e, 0) == pid:
 					res["fate"] = "exile"
@@ -382,7 +469,7 @@ func _surface(player_slot: int, res: Dictionary) -> void:
 		line = "%s %s" % [line, String(res["fate_text"])]
 	res["notice_text"] = line
 	var o := String(res.get("outcome", ""))
-	var key := "event.PlotRevealed" if o in ["crushed", "betrayed", "exposed"] else ("event.Succession" if o == "coup" else ("event.Revolt" if o == "revolt" else "event.PlotJoined"))
+	var key := "event.PlotRevealed" if o in ["crushed", "betrayed", "exposed", "taken"] else ("event.Succession" if o == "coup" else ("event.Revolt" if o == "revolt" else "event.PlotJoined"))
 	var sid := int(session.get(&"active_settlement_id")) if session != null else 0
 	var nf: Object = session.get(&"notice_feed") if session != null else null
 	if nf != null and nf.has_method(&"push_notice") and line != "":
@@ -400,8 +487,7 @@ func _surface(player_slot: int, res: Dictionary) -> void:
 				if s >= 0 and s != player_slot and bool(row.get("active", false)):
 					ql.call(&"record_rumor", s, {"rumor_id": "plot_talk_%d_%d" % [now, s], "settlement_id": sid, "tick": now, "text": talk})
 	if int(res.get("price", 0)) > 0:
-		res["bounty"] = ValleyCausalRipples._record_trial_crime(session, player_slot, {"deed_kind": "Betray", "subtype": "plot",
-			"bounty_delta": int(res["price"]) * 10, "confidence": 255, "traced": true, "witness_ids": [], "tick": now})
+		res["bounty"] = post_price(player_slot, int(res["price"]), now)
 
 
 ## The session's command router (ValleySimCommandRouter, `realm_plot`) hands the desk's bus command here; it goes on

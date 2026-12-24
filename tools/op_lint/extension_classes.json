@@ -1408,6 +1408,74 @@
      "return_value": {
       "type": "Array"
      }
+    },
+    {
+     "arguments": [
+      {
+       "name": "settlement_id",
+       "type": "int"
+      }
+     ],
+     "name": "commoners",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "household_id",
+       "type": "int"
+      }
+     ],
+     "name": "household_people",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "household_id",
+       "type": "int"
+      },
+      {
+       "name": "member",
+       "type": "int"
+      },
+      {
+       "name": "role",
+       "type": "String"
+      }
+     ],
+     "name": "promote",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      }
+     ],
+     "name": "plot_people",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      }
+     ],
+     "name": "plot_friends",
+     "return_value": {
+      "type": "Array"
+     }
     }
    ],
    "name": "Chronicle",

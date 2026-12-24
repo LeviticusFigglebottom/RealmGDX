@@ -103,7 +103,7 @@ func ensure() -> Object:
 	dialogue.price_board_fn = Callable(self, &"dialogue_prices")   # lane M: the Prices topic reads the live board
 	dialogue.reasons_fn = Callable(self, &"dialogue_reasons")    # cloud U: why the carts have stopped
 	dialogue.feast_fn = func() -> Dictionary: return TownFeast.at(session)      # cloud PR: a feast kept or looked forward to
-	dialogue.fates_fn = func() -> Array: return TownFates.of(session)           # cloud PR: thrones and realms still remembered
+	dialogue.fates_fn = func() -> Array: return TownFates.of(session) + TownFalls.of(session)           # cloud PR: thrones, realms and towns still remembered
 	dialogue.weather_fn = func() -> String:
 		var ws: Variant = session.get(&"weather_sim") if session != null else null
 		return String((ws as Object).call(&"get_snapshot").get("weather_state", "")) if ws is Object and ws != null else ""
@@ -358,17 +358,9 @@ func update_town_pressure() -> Dictionary:
 	return tp
 
 
-## The town's story (TownStory: each matter's stage) and the Chronicle names its talk uses (TownTalk): the
-## settlement, its realm and ruler, the realm it is at war with, the building a fire took. A player slot that is
-## not in this settlement while a hard matter is here is remembered as having left (a town it leaves is noted too).
-func _update_town_story(sid: int, row: Dictionary, at_war: bool, tp: Dictionary) -> void:
-	var st: Dictionary = store.town_story
-	var old := int(st.get("sid", 0))
-	if old != 0 and old != sid:
-		Story.note_left(st, old, _players_away_from(old))
-	var began: Array = Story.step(st, sid, tp.reasons, TownPressure.looming(row, at_war), int(store.tick), _players_away_from(sid))
-	var names := {"settlement": String(row.get("name", ""))}
-	var owner := int(row.get("owner", 0))
+## What the talk and the songs of a town under realm `owner` name: {realm, ruler, enemy (while at war)}.
+func realm_names(owner: int) -> Dictionary:
+	var names := {}
 	if owner != 0 and session.chronicle.has_method(&"get_realms"):
 		var by_id := {}
 		for r_v: Variant in session.chronicle.call(&"get_realms"):
@@ -383,6 +375,20 @@ func _update_town_story(sid: int, row: Dictionary, at_war: bool, tp: Dictionary)
 				if not foe.is_empty() and String(foe.get("name", "")) != "":
 					names["enemy"] = String(foe.get("name", ""))
 					break
+	return names
+
+
+## The town's story (TownStory: each matter's stage) and the Chronicle names its talk uses (TownTalk): the
+## settlement, its realm and ruler, the realm it is at war with, the building a fire took. A player slot that is
+## not in this settlement while a hard matter is here is remembered as having left (a town it leaves is noted too).
+func _update_town_story(sid: int, row: Dictionary, at_war: bool, tp: Dictionary) -> void:
+	var st: Dictionary = store.town_story
+	var old := int(st.get("sid", 0))
+	if old != 0 and old != sid:
+		Story.note_left(st, old, _players_away_from(old))
+	var began: Array = Story.step(st, sid, tp.reasons, TownPressure.looming(row, at_war), int(store.tick), _players_away_from(sid))
+	var names := {"settlement": String(row.get("name", ""))}
+	names.merge(realm_names(int(row.get("owner", 0))))
 	var ss: Dictionary = session.get_structure_state(sid) if session.has_method(&"get_structure_state") else {}
 	if bool(ss.get("granary_burned", false)):
 		var gp: Dictionary = store.places.get(int(store.place_by_key(&"granary")), {})
@@ -576,7 +582,7 @@ func record(slot: int, kind: StringName, opts: Dictionary = {}) -> Dictionary:
 	# Cloud X B2 law (ValleyLaw): a disguised agent is seen, but only someone close knows the face under the hood; a
 	# deed nobody can put a name to is journaled with no agent (witnessed, not identified).
 	var law: ValleyLaw = ValleyLaw.of(session) if session != null else null
-	var ident: Dictionary = law.identify(slot, kind, pos, observers, wit) if law != null else {"identified": true, "by": wit}
+	var ident: Dictionary = law.identify(slot, kind, pos, observers, wit, StringName(String(opts.get("subkind", "")))) if law != null else {"identified": true, "by": wit}
 	var named := agent if bool(ident.get("identified", true)) else 0
 	var place := int(store.place_by_key(StringName(String(opts.get("place_key", "")))))
 	if place == 0:

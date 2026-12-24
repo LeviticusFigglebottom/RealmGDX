@@ -1012,6 +1012,7 @@ func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
 		"volume_height": float(opts.get("volume_height", 13.0)),
 		"apply_shader_globals": DisplayServer.get_name() != "headless",
 		"precip_density_scale": float(opts.get("precip_density_scale", 1.0)),
+		"shelter_aabb": ValleyHouseInside.roof_box(self),     # lane N V118: it does not rain in his house
 	}
 	for k in opts.keys():
 		if not rig_opts.has(k):
@@ -1063,9 +1064,7 @@ func _carry_weather_biome(rlook: RegionBiomeLook, at: Vector3, dominant: String)
 		_weather_carry.adopt(ws.surface_land())            # a journey opened (or begun): the land its weather had come to
 	var share := float(rlook.weights_at(at).get(dominant, 1.0))
 	if world != null and dominant == String(world.biome_id):       # home lives under the journey's climate, as it does without the country
-		var jk := preload("res://core/journey_knobs.gd")
-		var climate := jk.weather_biome(jk.overrides_of(session))
-		dominant = climate if climate != "" else dominant
+		dominant = session.surface_biome(dominant)          # its own land where lands are told, else the realm's climate
 	var allowed := func(b: String, st: String) -> bool:
 		return ws == null or int((ws.get_biome_seasonal_profile(b, ws.season_index)["state_weights_bps"] as Dictionary).get(st, 0)) > 0
 	var was_at := _carry_at
@@ -1871,6 +1870,8 @@ func _wake_from_defeat() -> void:
 	var fall := DelveLive.fall_story(self, defeat_plan)   # cloud DB: a fall in a site dungeon becomes the place's story
 	if not fall.is_empty():
 		defeat_plan = fall
+	elif not _in_dungeon:
+		defeat_plan = ValleyWater.rescue(self, defeat_plan)   # lane N: beaten by the water: pulled out, at a price
 	var plan := defeat_plan
 	_ValleyDefeat.pay(plan, session, local_slot)
 	var minutes := int(plan.get("hours", 0)) * 60
@@ -1929,7 +1930,10 @@ func _wake_clear_of_foes() -> void:
 		var delve := not (last_defeat.get("delve", {}) as Dictionary).is_empty()
 		if delve:
 			woke = "site_mouth"
-		if String(last_defeat.get("outcome", "")) in ["rescued", "debt"] and not delve:
+		if last_defeat.get("wake_at") is Vector3:                # lane N: where his rescuer laid him down
+			to = last_defeat["wake_at"]
+			woke = "bank"
+		elif String(last_defeat.get("outcome", "")) in ["rescued", "debt"] and not delve:
 			to = town
 			woke = "town"
 		elif not foe_at.is_empty():
@@ -2099,16 +2103,20 @@ func _process(dt: float) -> void:
 		var rain_lvl := 0.0
 		if (not _in_dungeon) and session.weather_sim != null and (session.weather_sim.weather_state in ["rain", "storm"]):
 			rain_lvl = clampf(float(session.weather_sim.precipitation_bps) / 10000.0, 0.0, 1.0)
-		session.needs.tick_slot(local_slot, dt, {
+		if ValleyHouseInside.sheltered(self):       # lane N V118: under his own roof
+			rain_lvl = 0.0
+			near_h = near_h or ValleyHouseInside.by_fire(self)
+			amb_temp = maxf(amb_temp, 13.0)      # walls keep the frost out; the fire does the rest
+		session.needs.tick_slot(local_slot, dt, ValleyNeeds.body_env(self, local_slot, {      # lane N cold: at the body's pace
 			in_water = bool(sst.get("in_water", false)),
 			submersion = float(sst.get("submersion", 0.0)),
 			rain = rain_lvl,
 			ambient_temp_c = amb_temp,
-			insulation = ValleyWeRoads.insulation_of(self, local_slot),      # cloud WE
+			insulation = ValleyWeRoads.insulation_of(self, local_slot) + ValleyNeeds.of(self).meal_warmth,      # cloud WE: what he wears; cloud W: a hot meal
 			near_hearth = near_h,
 			hearth_strength = 1.5 if near_h else 0.0,
 			heat_load = ValleyOpenSky.load_of(self),      # cloud WE: the open country's sun
-		})
+		}))
 		# lane N needs: player.needs = full drains on the game clock in ValleyNeeds (scenes/valley/n/valley_needs.gd)
 		if near_h != _last_near_hearth:
 			_last_near_hearth = near_h
@@ -2196,14 +2204,14 @@ func _is_any_modal_open() -> bool:
 	var e_open := is_road_encounter_open()
 	var w_open := is_wilderness_site_open()
 	var o_open := hud_orchestrator != null and hud_orchestrator.is_any_modal_open()
-	return p_open or h_open or s_open or e_open or w_open or o_open or _exchange_open() or ValleyOrientation.is_asking(self) or on_the_road
+	return p_open or h_open or s_open or e_open or w_open or o_open or _exchange_open() or ValleyOrientation.is_asking(self) or on_the_road or ValleyAnvil.is_on(self)
 
 
 ## True while something open closes itself on the back key: a talk, a card, a station, an encounter, a trade window,
 ## the road's question. The pause menu asks this before it opens, so it never comes up over them, whatever the order
 ## of the nodes in the tree.
 func back_is_taken() -> bool:
-	return is_road_encounter_open() or is_wilderness_site_open() or _exchange_open() or ValleyOrientation.is_asking(self) \
+	return is_road_encounter_open() or is_wilderness_site_open() or _exchange_open() or ValleyOrientation.is_asking(self) or ValleyAnvil.is_on(self) \
 		or (activity_stations != null and is_instance_valid(activity_stations) and activity_stations.is_modal_open()) \
 		or (pillar_hub != null and is_instance_valid(pillar_hub) and pillar_hub.is_card_open()) \
 		or (hud_orchestrator != null and (hud_orchestrator.is_dialogue_open() or hud_orchestrator.is_interaction_card_open()))
@@ -2214,7 +2222,7 @@ func back_is_taken() -> bool:
 ## blow already in the air passes through (ValleyCombatEncounters row "held"; a lair's beasts take him as untouchable).
 func card_hold() -> bool:
 	return (hud_orchestrator != null and (hud_orchestrator.is_interaction_card_open() or hud_orchestrator.is_dialogue_open())) \
-		or is_road_encounter_open() or is_wilderness_site_open() or ValleyOrientation.is_asking(self)
+		or is_road_encounter_open() or is_wilderness_site_open() or ValleyOrientation.is_asking(self) or ValleyAnvil.is_on(self)
 
 
 ## Items lane: a body, a chest or a keeper's boards are open.
@@ -2240,10 +2248,11 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 	var talk_open := hud_orchestrator != null and hud_orchestrator.is_dialogue_open()  # WS3: the talk panel
 	var choice_open := ValleyOrientation.is_asking(self)  # prod-first-look: the start choice
 	var exchange_open := _exchange_open()
-	var any_modal := on_the_road or exchange_open or pause_open or valley_overlay_open or station_open or encounter_open or wild_open or orch_modal_open or talk_open or choice_open
+	var anvil_on := ValleyAnvil.is_on(self)               # cloud W: at the anvil his keys are the work's
+	var any_modal := anvil_on or on_the_road or exchange_open or pause_open or valley_overlay_open or station_open or encounter_open or wild_open or orch_modal_open or talk_open or choice_open
 
 	if hud != null:
-		hud.set_suppressed(exchange_open or pause_open or orch_modal_open or station_open or encounter_open or wild_open or choice_open)
+		hud.set_suppressed(anvil_on or exchange_open or pause_open or orch_modal_open or station_open or encounter_open or wild_open or choice_open)
 		hud.set_dialogue_open(talk_open)   # P4: the talk panel takes the layout's dialogue region
 
 	if hud_orchestrator != null:
@@ -2253,7 +2262,7 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 			hud_orchestrator.notice_toast_bar.set_suppressed(valley_overlay_open or hud_orchestrator.is_hud_suppressed())
 		if hud_orchestrator.screens_host != null:
 			hud_orchestrator.screens_host.input_enabled = (
-				(not pause_open) and (not valley_overlay_open) and (not station_open) and (not encounter_open) and (not wild_open)
+				(not anvil_on) and (not pause_open) and (not valley_overlay_open) and (not station_open) and (not encounter_open) and (not wild_open)
 				and (not hud_orchestrator.is_dev_console_open())
 				and (not photo_open) and (not codex_open) and (not notice_open) and (not atlas_open) and (not choice_open) and (not exchange_open)
 			)
@@ -2952,6 +2961,9 @@ func site_dungeon_prompt() -> String:
 	if slot < 0:                    # the barrow is no roster site: its lord's things first (cloud DB), then its end and its way out
 		if not _in_dungeon or world == null or player_actor == null:
 			return ""
+		var below := ValleyWaysDown.below_prompt(self)      # cloud PR: what somebody above asked him to bring
+		if below != "":
+			return below
 		var lords: String = world.barrow.words_at(player_actor.global_position) if world.barrow != null else ""
 		return lords if lords != "" or world.barrow_end == null else world.barrow_end.prompt(player_actor.global_position)
 	if world.site_dungeons.at_mouth(slot, player_actor.global_position):
@@ -2971,6 +2983,8 @@ func at_way_out(pos: Vector3) -> bool:
 ## True when something was in reach.
 func site_dungeon_interact() -> bool:
 	var slot := site_dungeon_slot_here()
+	if slot < 0 and ValleyWaysDown.below_use(self):
+		return true
 	if slot < 0:
 		if world.barrow != null and world.barrow.interact(self, player_actor.global_position, local_slot):
 			return true                # cloud DB: the lord's things
@@ -3370,6 +3384,8 @@ func interact_candidates() -> Array:
 		return out
 	var pos := player_actor.global_position
 	var fwd := interact_forward()
+	if ValleyLife.of(self).room_of(self, pos) != "":        # cloud CT: in a room under the town only what is in it answers
+		return ValleyLife.of(self).candidates(self, pos, fwd)
 	if combat_encounters != null and is_instance_valid(combat_encounters):
 		var ce := combat_encounters.get_nearest_interactable(pos, fwd, 3.2)
 		if not ce.is_empty():
@@ -3380,7 +3396,7 @@ func interact_candidates() -> Array:
 		if eco.caravans != null:
 			var cv := eco.caravans.nearest(pos, ValleyCaravanParties.MEET_RADIUS_M)
 			if not cv.is_empty():
-				out.append({"id": "caravan:%d" % int(cv["traffic_id"]), "kind": "caravan", "ref": int(cv["traffic_id"]),
+				ValleyLife.of(self).quiet.also({"id": "caravan:%d" % int(cv["traffic_id"]), "kind": "caravan", "ref": int(cv["traffic_id"]),   # cloud Y: the road's everyday life
 					"pos": _flat_at(cv.get("pos", pos), pos), "reach": ValleyCaravanParties.MEET_RADIUS_M, "fixed": false})
 		for rh: Dictionary in eco.rehost_points(pos):
 			out.append({"id": "rehost:" + String(rh.get("anchor", "")), "kind": "rehost", "rec": rh, "pos": _flat_at(rh["pos"], pos),
@@ -3588,7 +3604,7 @@ func pick_words(t: Dictionary) -> String:
 		"earth_out":                                # lane DG
 			return ValleyEarth.of(self).prompt_for(t)
 		"needs":  # lane N needs
-			return ValleyNeeds.prompt_of(String(t.get("ref", ""))) + (RealmLawLife.well_suffix(self) if String(t.get("ref", "")) == "well" else "")
+			return ValleyNeeds.of(self).prompt_of(String(t.get("ref", ""))) + (RealmLawLife.well_suffix(self) if String(t.get("ref", "")) == "well" else "")
 		ValleyHamlet.KIND:  # lane DG
 			return ValleyHamlet.of(self).prompt()
 		"theme_site":
@@ -3952,6 +3968,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if pause_menu != null and pause_menu.visible:
 		return
 	if _quick_key_over_a_page(event) or _exchange_open():
+		return
+	if ValleyAnvil.is_on(self):
 		return
 	# A station, road encounter, wilderness site or waystone is on the interaction card: the back keys leave it.
 	# (These come before the orchestrator check below because the card counts as one of its modals.)
@@ -4489,10 +4507,10 @@ func _hand_turn() -> Vector2:
 
 ## Where a shot should leave from and how fast, so that it lands under the crosshair (AimSolver, spec 5.2):
 ## {muzzle, velocity, aim_point, aim_hit, soft_locked, on_body}.
-func _solve_shot(speed: float, gravity: float, muzzle_forward := 0.55) -> Dictionary:
+func _solve_shot(speed: float, gravity: float, muzzle_forward := 0.55, hasty := true) -> Dictionary:
 	var aim := _player_aim_ray()
 	var shot := _solve_shot_from(aim, speed, gravity, muzzle_forward)
-	if not bool(shot["on_body"]) and _quick_shot():
+	if hasty and not bool(shot["on_body"]) and _quick_shot():
 		var turn := _hand_turn() - _press_hand           # (the little he did turn counts)
 		var fwd := _press_fwd.rotated(Vector3.UP, turn.x)
 		aim["origin"] = player_actor.global_position + _press_lens
@@ -4532,17 +4550,33 @@ func _solve_shot_from(aim: Dictionary, speed: float, gravity: float, muzzle_forw
 	# wall stands between.
 	var faces := player_actor.face_yaw if player_actor.saddle == null else player_actor.saddle.look_yaw      # (a rider looks one way and is carried another)
 	var face := Vector3(sin(faces), 0.0, cos(faces))
+	var on_body := soft or not bare.is_empty() or _is_body(ap["collider"])
+	# Something at his very breast: the lens over his shoulder looks across him there (54 degrees at 0.8 m), and a hand held out
+	# that way stood beside the foe and shot past him. It goes straight at him, from as far out as there is room.
+	var there := Vector3(aim_pt.x - chest.x, 0.0, aim_pt.z - chest.z)
+	# (his post or his shield may be what the crosshair is on: the same, but a corner abreast of him is looked round)
+	var before := there.normalized().dot(Vector3(fwd.x, 0.0, fwd.z).normalized())
+	var close := there.length() < BODY_CLOSE_M and there.length() > 0.05 and before > (0.0 if on_body else 0.25)
+	if close:
+		face = there.normalized()
+		muzzle_forward = clampf(there.length() - 0.3, 0.0, muzzle_forward)
 	var wanted := chest + face * muzzle_forward + Vector3(0.0, 0.12, 0.0)
 	var muzzle := AimSolver.clear_muzzle(space, chest, wanted, exclude)
-	var vel := AimSolver.launch_velocity(muzzle, aim_pt, speed, gravity)
+	# What lies under the crosshair may stand abreast of his hand or behind it (the corner he looks round): the shot goes out
+	# before him through the crosshair's line, never sideways or back.
+	var ahead := (aim_pt - muzzle).dot(fwd) if not close else INF
+	var vel := AimSolver.launch_velocity(muzzle, aim_pt + fwd * maxf(0.0, (BODY_AHEAD_M if on_body else WALL_AHEAD_M) - ahead), speed, gravity)
 	return {"muzzle": muzzle, "velocity": vel, "aim_point": aim_pt, "aim_hit": bool(ap["hit"]), "soft_locked": soft,
-		"on_body": soft or not bare.is_empty() or _is_body(ap["collider"]), "on_ground": not soft and bare.is_empty() and not _is_body(ap["collider"]) and (ap.get("normal", Vector3.ZERO) as Vector3).y >= 0.7}
+		"on_body": on_body, "on_ground": not soft and bare.is_empty() and not _is_body(ap["collider"]) and (ap.get("normal", Vector3.ZERO) as Vector3).y >= 0.7}
 
 
 ## The barrow's and the wild's foes have no collider (a missile is told of them by projectile_sweep, WS8b), so the
 ## crosshair passed through them onto the wall behind: a cast at one before a wall was the harmless touch, and in third
 ## person a shot at one near by went past him. The first of them on the crosshair's way, or {}. One whose body the way
 ## begins in counts when he is before the hero, not when he is at his back.
+const WALL_AHEAD_M := 1.2
+const BODY_AHEAD_M := 0.5
+const BODY_CLOSE_M := 0.85
 const BARE_NEAR_M := 1.2
 const BARE_IN_M := 0.4
 func _bare_body_on(from: Vector3, to: Vector3) -> Dictionary:
@@ -4701,6 +4735,27 @@ func _shot_in_hand(drawing: bool, arch: String) -> Dictionary:
 	return {}
 
 
+## How fast what he shoots with sends its shot at this draw (m/s).
+func _bow_speed(draw: float) -> float:
+	return float(_bow_shot(clampf(draw, 0.25, 1.0))["speed"])
+
+
+const LET_DOWN := 4.0             # draws a second
+
+## The way his shot, his cast or his throw would leave now: his body draws, casts and throws along it (RigActor.shot_way, RigAim).
+func _hero_shot_way() -> Vector3:
+	var speed := 34.0
+	var grav := 1.2
+	if player_actor.throwing == player_actor.fsm.swing_id and player_actor.fsm.is_attack():
+		speed = float(Throwing.force(player_actor.fsm.heavy).get("speed_mps", 20.0))
+		grav = RangedArrowProjectile.GRAVITY
+	elif _active_archetype() == "recurve_bow":
+		speed = _bow_speed(maxf(0.45, _bow_draw_t))
+		grav = RangedArrowProjectile.GRAVITY
+	# (while the button is down he follows the lens; let go at once, the shot goes where he looked at the press)
+	return _solve_shot(speed, grav, 0.55, not player_actor.fsm.charging)["velocity"]
+
+
 ## Looses an arrow that lands under the crosshair in still air (ballistic solve from the bow hand); the wind carries it
 ## from there.
 func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "arrow") -> Dictionary:
@@ -4775,6 +4830,7 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 		"ok": true,
 		"variant": arrow_variant,
 		"speed_mps": speed,
+		"velocity": shot["velocity"],
 		"damage": dmg,
 		"armor_pierce": ap,
 		"draw": clamped_draw,
@@ -5186,6 +5242,7 @@ func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcan
 		"speed_mps": speed,
 		"damage": dmg,
 		"projectile": proj,
+		"velocity": shot["velocity"],
 		"aim_point": shot["aim_point"],
 		"muzzle": shot["muzzle"],
 	}
@@ -5242,15 +5299,17 @@ func action_throw(hard: bool) -> Dictionary:
 			w.visible = false                         # the hand is empty through the follow-through
 	if audio_bridge != null and is_instance_valid(audio_bridge):
 		audio_bridge.on_weapon_swing(&"ranged", player_actor.global_position, hard, local_slot, player_actor.actor_id)
-	last_projectile_fired = {"ok": true, "variant": name, "speed_mps": vel.length(), "damage": proj.base_damage, "projectile": proj,
+	last_projectile_fired = {"ok": true, "variant": name, "speed_mps": vel.length(), "damage": proj.base_damage, "projectile": proj, "velocity": vel,
 		"aim_point": shot["aim_point"], "muzzle": shot["muzzle"], "hard": hard}
 	return last_projectile_fired
 
 
+## The bow in his own view. The one others see is drawn by the hand that draws it (VoxelRig._gear_ik): told the draw from
+## here as well, it showed an arrow lying across him while the hand was still at the quiver.
 func _set_bow_rig_draw(amount: float) -> void:
-	for w: Node3D in [_equipped_world_weapon, _equipped_vm_weapon]:
-		if w != null and is_instance_valid(w) and w.has_method(&"set_draw_amount"):
-			w.call(&"set_draw_amount", amount)
+	var w := _equipped_vm_weapon
+	if w != null and is_instance_valid(w) and w.has_method(&"set_draw_amount"):
+		w.call(&"set_draw_amount", amount)
 
 
 const SPELL_GESTURES := {"fire": &"flame", "water": &"tide", "charge": &"storm"}
@@ -5307,6 +5366,9 @@ func _tick_live_combat(dt: float) -> void:
 	player_actor.parry_judge = _player_parry_open if combat_sys != null else Callable()
 	player_actor.strike_host = _on_hero_strike
 	player_actor.throw_judge = _throw_wanted
+	player_actor.shot_way = _hero_shot_way
+	if player_actor.anim != null and fsm != null:
+		player_actor.anim.casting = active_arch == "spell_staff" and fsm.is_attack() and not _staff_strikes(fsm)
 	if not player_actor.anim_event.is_connected(_on_hero_beat):
 		player_actor.anim_event.connect(_on_hero_beat)
 	_was_blocking = is_blocking
@@ -5329,7 +5391,12 @@ func _tick_live_combat(dt: float) -> void:
 		_note_press(fsm, dt)             # (a thrown thing is aimed the same way)
 		if active_arch == "recurve_bow" and fsm.state == ActionFSM.State.WINDUP:
 			drawing = true
-			_bow_draw_t = fsm.draw_amount() if not fsm.tuning.is_empty() else clampf(_bow_draw_t + dt * 1.4, 0.0, 1.0)
+			var drawn := fsm.draw_amount() if not fsm.tuning.is_empty() else clampf(_bow_draw_t + dt * 1.4, 0.0, 1.0)
+			if player_actor.saddle != null and not player_actor.saddle.bears():
+				drawn = move_toward(_bow_draw_t, 0.0, dt * LET_DOWN)      # where no rider can bring it round he lets it down
+			elif drawn > _bow_draw_t and player_actor.saddle != null:
+				drawn = minf(drawn, _bow_draw_t + dt * LET_DOWN)
+			_bow_draw_t = drawn
 			_set_bow_rig_draw(_bow_draw_t)
 			if player_actor.anim != null:
 				player_actor.anim.bow_draw_weight = _bow_draw_t
@@ -5341,10 +5408,11 @@ func _tick_live_combat(dt: float) -> void:
 		if player_actor.throwing == fsm.swing_id and fsm.is_attack():
 			if fsm.state == ActionFSM.State.WINDUP:
 				drawing = true
-			elif fsm.swing_id != _last_swing_id_resolved:
+			elif fsm.swing_id != _last_swing_id_resolved and player_actor.anim.let_go():
 				_last_swing_id_resolved = fsm.swing_id
 				action_throw(fsm.heavy)
-		if ranged and fsm.state == ActionFSM.State.ACTIVE and fsm.swing_id != _last_swing_id_resolved:
+		# (a slow frame may step over the whole of the loose: what he let go flies all the same)
+		if ranged and fsm.state in [ActionFSM.State.ACTIVE, ActionFSM.State.RECOVER] and fsm.swing_id != _last_swing_id_resolved:
 			# (a melee strike is the body's own physics ticks': _on_hero_strike)
 			if active_arch == "recurve_bow":
 				_last_swing_id_resolved = fsm.swing_id

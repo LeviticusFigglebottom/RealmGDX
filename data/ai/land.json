@@ -10,27 +10,31 @@
      "props": [["pail", 0.4, 0.0, 0]], "doc": "The gate of the farm's goat pen. A hen coop leans on the rails."},
     {"id": "fishing", "keeper": {"who": "The miller's boy", "hours": [6, 20], "look": {"role": "commoner", "age_band": "youth", "sex": "m"}, "holds": "pail", "at": [1.5, 0.5]}, "kind": "fishing", "near": "watermill", "offset": [0, 0], "water": true, "reach_m": 2.6, "label": "The mill race", "prompt": {"own": "Fish the mill race", "trade": "Buy a rod at the mill race", "shut": "Look over the mill race"},
      "props": [["pail", 0.5, 0.0, 0], ["basket", -0.5, 0.2, 1]], "doc": "The bank below the mill wheel. The water runs hard here and never ices over."},
+    {"id": "pond", "kind": "fishing", "stock": "pond", "water_body": "lake", "freezes": true, "near": "millpond_water", "offset": [14, 18], "water": true, "reach_m": 2.6, "label": "The millpond's bank", "prompt": {"own": "Fish the millpond", "shut": "Look over the millpond"},
+     "props": [["basket", -0.5, 0.2, 1]], "doc": "Still water, deep and brown. Pike lie under the lilies, and it freezes hard."},
     {"id": "quarry", "keeper": {"who": "The foreman", "hours": [6, 20], "look": {"role": "miner", "sex": "m"}, "holds": "hammer", "at": [-0.1, -1.4]}, "kind": "quarry", "near": "old_quarry", "offset": [3.5, 3.5], "reach_m": 2.8, "label": "The quarry face", "prompt": {"own": "Work the quarry face", "trade": "Buy a pick from the foreman", "shut": "Look over the quarry face"},
      "props": [["hammer", 0.4, 0.0, 0], ["crate", -0.8, 0.3, 1]], "doc": "A working face of the old quarry. Loose stone lies along its foot."},
     {"id": "hunt", "keeper": {"who": "The warden", "hours": [6, 20], "look": {"role": "hunter", "sex": "f"}, "holds": "spear", "at": [1.0, -0.6]}, "kind": "hunt", "near": "prop:hunters_trailhead", "offset": [2.0, 1.5], "reach_m": 2.6, "label": "The hunting ground", "prompt": {"own": "Hunt the wood", "trade": "Buy a bow from the warden", "shut": "Look over the hunting ground"},
      "props": [["spear", 0.3, 0.0, 0]], "doc": "The edge of the wood the spoor post watches."},
     {"id": "buyer", "keeper": {"who": "The buyer", "hours": [6, 20], "look": {"role": "merchant", "wealth": "wealthy", "sex": "f"}, "holds": "ledger", "at": [0.1, -1.35]}, "kind": "buyer", "near": "market_cross", "offset": [2.5, 2.5], "reach_m": 2.6, "label": "The produce buyer", "prompt": {"trade": "Sell your produce", "shut": "Look over the buyer's empty stand"},
-     "props": [["crate", 0.0, -0.5, 0], ["basket_goods", 0.6, 0.0, 1]], "doc": "The buyer at the market cross takes what the land gives, at the market's price."}
+     "props": [["crate", 0.0, -0.5, 0], ["basket_goods", 0.6, 0.0, 1]], "doc": "The buyer at the market cross takes what the land gives, at the market's price."},
+    {"id": "carter", "keeper": {"who": "Tessa's loader", "hours": [6, 20], "look": {"role": "commoner", "sex": "m"}, "holds": "ledger", "at": [0.1, -1.35]}, "kind": "share", "near": "village_center", "offset": [35, 6], "reach_m": 2.6, "label": "The loader's stand", "prompt": {"own": "Ask after your load", "trade": "Send goods with the cart", "shut": "Look over the loader's stand"},
+     "props": [["crate", -0.6, 0.0, 0], ["sack", 0.6, 0.3, 1], ["barrel", 0.0, 0.7, 0]], "doc": "Where the carts for the other towns are loaded, by the east highroad (ValleyShare, data/ai/cart_share.json)."}
   ],
   "tools": {
     "doc": "What each work needs, who sells it, and its price. A bought tool is a thing in the pack (ItemLedger item `kit.<thing>`, items.json things): carried, it does the work; sold, lost or left in a chest, it does not.",
     "rod": {"name": "a hazel rod and a tin of worms", "price_cp": 12, "seller": "The miller's boy", "gear": "rod_worm", "thing": "fishing_rod"},
     "pick": {"name": "a quarry pick", "price_cp": 30, "seller": "The quarry's foreman", "thing": "quarry_pick"},
     "spade": {"name": "a long-handled spade", "price_cp": 14, "seller": "The quarry's foreman", "thing": "spade"},
-    "bow": {"name": "a hunting bow and arrows", "price_cp": 45, "seller": "The warden at the spoor post", "thing": "hunting_bow"},
+    "bow": {"name": "a hunting bow and arrows", "price_cp": 45, "seller": "The warden at the spoor post", "thing": "hunting_bow", "mark": "the warden", "weapon": {"base": "wpn.ranged.shortbow", "name": "hunting bow", "tier": "iron"}},
     "hoe": {"name": "a hoe", "price_cp": 0, "seller": "The barn's farmer", "doc": "Comes with the strip."}
   },
   "field": {
     "rent_cp": 20, "rent_days": 90,
     "till_min": 60, "till_stamina": 25, "plant_min": 30, "water_min": 15, "harvest_min": 45, "harvest_stamina": 15,
     "seed_cp": {"wheat": 4, "turnip": 3, "barley": 4, "flax": 6, "winter_rye": 4, "moonherb": 10},
-    "goods": {"grain": "grain", "food": "grain", "cloth": "cloth", "reagent": "luxury"}, "per_measure": {"luxury": 5},
-    "doc": "Crops, their seasons, growth and yield are FarmingFishingSim's (game/livelihoods/farming_fishing.gd); the strip is the slot's plot `strip`. A harvest goes into the purse's goods as the crop's market good (goods); a luxury's measure is several bunches (per_measure), at least one a harvest."
+    "goods": {"grain": "grain", "food": "grain", "cloth": "cloth", "reagent": "luxury"}, "per_measure": {"luxury": 12, "cloth": 5},
+    "doc": "Crops, their seasons, growth and yield are FarmingFishingSim's (game/livelihoods/farming_fishing.gd); the strip is the slot's plot `strip`. A harvest goes into the purse's goods as the crop's market good (goods); a measure of luxury or a bolt of cloth is several bunches (per_measure); what is over is kept in the barn for the next harvest (the slot's `bunches`), so ten days of the strip never pay twice ten shifts at the forge (test_w_no_money_loop NL12)."
   },
   "fishing": {
     "cast_min": 20, "cast_stamina": 6, "water_body": "river",
@@ -39,13 +43,27 @@
     "good": "meat_fish", "spoil_days": 2.0, "salted_spoil_days": 12.0, "ambient_c": 15.0,
     "doc": "A cast is FarmingFishingSim.cast_fishing (river table, seasons) gated by the hour (bite_by_hour: dawn and dusk bite best) and by the pool's own stock: every fish landed takes one; under thin_below fewer bite; at 0 nothing does until it has had a day or more. Landed fish are Meat & Fish stacks in the ItemLedger marked with the tick they were caught (the creel); their freshness is ItemLedger.compute_item_freshness over spoil_days (salted_spoil_days once salted) at ambient_c; the oldest are sold first, and a stack that has spoilt is thrown out at the day's turn."
   },
+  "pond": {"stock_max": 3, "regen_per_day": 1, "doc": "The millpond's fish: fewer than the race's, and larger."},
+  "angling": {
+    "wait_ms": [2200, 8500], "give_up_s": 11.0, "trembles_max": 3, "tremble_s": 0.45, "window_s": 0.95, "window_skill_s": 0.03, "window_max_s": 1.6, "leave_m": 4.0, "float_m": 2.6,
+    "doc": "Fishing with the rod in hand (ValleyAngling), in real seconds: the bite comes within wait_ms; before it the float may tremble (up to trembles_max times, each tremble_s): that is no bite. Once it goes under the hand has window_s to strike (window_skill_s more for each level of fishing, at most window_max_s). Without a bite the line is drawn in after give_up_s. A strike in time lands the fish for certain; a line laid by the card (cast) lands what FarmingFishingSim.cast_fishing gives: about three in five of the same bites."
+  },
   "quarry": {
-    "dig_min": 60, "dig_stamina": 30, "stock_max": 3, "regen_per_day": 2, "stone": [1, 2], "iron_chance": 0.15,
-    "doc": "A shift at the face: stone (1-2) and sometimes a lump of iron ore, while the face's loose stock lasts; it is worked back over the days."
+    "dig_min": 60, "dig_stamina": 30, "stock_max": 8, "regen_per_day": 6, "stone": [1, 2], "iron_chance": 0.1,
+    "doc": "A shift at the face: stone (1-2) and sometimes a lump of iron ore, while the face's loose stock lasts; it is worked back over the days. Six blocks a day are four or five hours at the face: at a fair price they feed a man and leave a little (test_n_week_e2e); where stone is dear, market.want_goods keeps them from printing money."
   },
   "hunt": {
     "hunt_min": 120, "hunt_stamina": 35, "stock_max": 3, "regen_per_day": 1, "hit_chance": 0.55, "meat": [1, 2],
     "night_mult": 0.5, "doc": "Two hours in the wood with a bow: a deer brings 1-2 of meat while the wood has game; every kill takes one, and the wood gets one back a day."
+  },
+  "stalk": {
+    "unseen_mult": 2.0, "wary_mult": 1.3, "bleed_s": 24.0, "bleed_hp_s": 1.4, "noise_m": 14.0, "reach_m": 2.4, "gone_days": 24, "parts_per_measure": 3,
+    "beasts": {
+      "deer": {"name": "deer", "model": "deer", "hp": 36, "r": 0.42, "tall": 1.25, "meat": [6, 9], "hide": 1, "dress_min": 40, "game": true},
+      "boar": {"name": "boar", "model": "boar", "hp": 52, "r": 0.42, "tall": 0.85, "meat": [6, 9], "hide": 1, "dress_min": 40, "game": true},
+      "rabbit": {"name": "rabbit", "model": "rabbit", "hp": 5, "r": 0.24, "tall": 0.4, "meat": [1, 1], "dress_min": 10, "game": false}
+    },
+    "doc": "Hunting the valley's own beasts (ValleyHunt; the beasts and how they take fright are data/ai/wildlife.json). hp against a shot's damage (an arrow about 22), times unseen_mult while the beast grazes, wary_mult while it only has its head up. A beast that is hurt runs, loses bleed_hp_s a second for bleed_s seconds and falls where its flight ends. meat: parts by the beast, parts_per_measure to one of the market's measures; the rest is kept. gone_days: so long the herd is short of it. game: it comes off the hunting ground's stock too."
   },
   "pen": {
     "hen_cp": 15, "goat_cp": 60, "max_hens": 4, "max_goats": 2, "feed_grain": 1, "fodder_cp": 3, "keep_days": 3,
@@ -58,23 +76,59 @@
     "doc": "Lane N weave: eating from your own goods through the land's eat path (the livelihoods' eat op, which player.needs = full takes off hunger): a measure of grain at the field, eggs, milk or meat at the pen."
   },
   "market": {
-    "glut_step_bp": 500, "glut_max_bp": 5000, "glut_keep_per_day": 0.8, "glut_ease_min_bp": 150, "decay_per_day": 0.5, "notice_at_bp": 1200, "purse_mean_cp": 2000, "purse_step_cp": 160,
-    "glut_step_bp_by_good": {"luxury": 1500},
-    "glut_max_bp_by_good": {"luxury": 6000},
-    "glut_keep_per_day_by_good": {"luxury": 0.5},
+    "glut_step_bp": 500, "glut_max_bp": 5000, "glut_keep_per_day": 0.8, "glut_ease_min_bp": 150, "decay_per_day": 0.5, "notice_at_bp": 1200, "purse_mean_cp": 1000, "purse_step_cp": 160,
+    "glut_step_bp_by_good": {"luxury": 2400, "tools_weapons": 1700, "iron": 1000, "cloth": 900, "meat_fish": 600, "stone": 600, "timber": 450},
+    "glut_max_bp_by_good": {"luxury": 9000, "tools_weapons": 9000, "iron": 9000, "cloth": 9000, "timber": 9000},
+    "glut_keep_per_day_by_good": {"luxury": 0.5, "tools_weapons": 0.5, "iron": 0.5, "cloth": 0.5, "timber": 0.5},
     "dearth_step_bp": 300,
     "dearth_max_bp": 3000,
-    "dearth_step_bp_by_good": {"luxury": 1800,
-      "grain": 500},
-    "dearth_max_bp_by_good": {"luxury": 6000,
-      "grain": 10000},
+    "dearth_step_bp_by_good": {"luxury": 1800, "tools_weapons": 1000,
+      "grain": 500, "meat_fish": 500},
+    "dearth_max_bp_by_good": {"luxury": 6000, "tools_weapons": 6000,
+      "grain": 10000, "meat_fish": 6000},
     "day_stock_goods": ["grain"],
+    "want_goods": ["stone"],
     "short_at_bp": 15000,
     "short_glut_step_bp": 1500,
     "short_glut_max_bp": 8000,
+    "chronicle_units": {"grain": 50, "meat_fish": 50, "timber": 40, "stone": 12, "iron": 4, "tools_weapons": 6, "cloth": 20, "luxury": 2},
+    "own_trade": {"sold": "cheaper since you sold yours here", "bought": "dearer since you bought it up"},
+    "doc_chronicle_units": "Cloud W: how much of the Chronicle's own stock one measure at a market is (ValleyTradeFlow sends every trade there as the player's command). Wares: about a fiftieth of what a town of two thousand uses in a month, so a load of sixteen is felt in a small town's own price for weeks and hardly in a city's. Food: the fiftieth of a stock the stalls show.",
+    "doc_want": "Cloud W: goods beside the day_stock_goods whose want is soon stilled: a town that asks short_at_bp of the base or more pays its price for the first measures only (short_glut_step_bp each). Stone, since the quarry face gives a full day's work.",
     "doc_day_stock": "Cloud W (QA 2026-12-23, the burnt granary): a stall sells a day_stock good until its dearth is full (grain: 10000 / 500 = 20 measures), then no more that day; half comes back each dawn with the dearth. A town in want (the board's price at short_at_bp of the base or more) pays its price for the first measures only: each one sold there lowers it by short_glut_step_bp, down to short_glut_max_bp under it. Buying grain for a town in want is not limited (the relief of a famine).",
     "doc_dearth": "Cloud W (AUDIT_2 #3, the luxury run): each unit the player buys makes the good dearer at that town's stalls by dearth_step_bp (a negative glut, at most dearth_max_bp above the board's mean); it eases by decay_per_day like a glut. Luxury is a thin market: its steps are larger, so carrying it between towns pays about twice a day's work, not five times.",
-    "doc": "Each unit the player sells of a good lowers that good's price at Belorgard's market by glut_step_bp (never more than glut_max_bp below the price the Chronicle's board gives, and never outside economy.price_band). Units sold together each lower the price for the next. Of a glut, glut_keep_per_day is left the next day (it falls by at least glut_ease_min_bp), so the same goods brought day after day pay less and less, down to about half, while another trade's goods still fetch their price; left alone, the price comes back to the board's mean over a week or two (luxury, a trader's thin market, halves each day: glut_keep_per_day_by_good). The market's purse (ValleySurfaces market.merchant_coin, which pays for every sale) comes back too: each day it moves at most purse_step_cp toward purse_mean_cp, so what the town can pay a seller is bounded and never runs dry for good."
+    "doc_lots": "Cloud W (docs/cloud/w/MONEY_IN.md): each unit of a lot goes at its own price: a buyer pays the price before his unit is gone, a seller gets the one it leaves, at the country's stalls too (ValleyLand.unit_bp). A dear good's glut steps are large, so that one cart of any good brings at most about two honest days; the town's own prices still differ as they did. Loosen a step or the purse and test_w_no_money_loop says so.",
+    "doc": "Each unit the player sells of a good lowers that good's price at Belorgard's market by glut_step_bp (never more than glut_max_bp below the price the Chronicle's board gives, and never outside economy.price_band). Units sold together each lower the price for the next (doc_lots). Of a glut, glut_keep_per_day is left the next day (it falls by at least glut_ease_min_bp), so the same goods brought day after day pay less and less, down to about half, while another trade's goods still fetch their price; left alone, the price comes back to the board's mean over a week or two (a trader's thin wares, luxury, tools, iron, cloth and carted timber, halve each day: glut_keep_per_day_by_good). The market's purse (ValleySurfaces market.merchant_coin, which pays for every sale) comes back too: each day it moves at most purse_step_cp toward purse_mean_cp, so what the town can pay a seller is bounded and never runs dry for good."
+  },
+  "seasons": {
+    "doc": "Lane N (docs/cloud/n/reach/horse_keep.md, the seasons): how fast each place comes back in a season, in basis points of its regen_per_day (over the year each averages 10000), and what the keepers and the buyer say of it. good_from / poor_to: from which share a season counts as a trade's good or poor time. No trade is the best all year: the race in spring, the face in summer, the wood in autumn and winter. The strip has its own seasons (the crops').",
+    "good_from": 11500, "poor_to": 8500,
+    "regen_bp": {
+      "fishing": {"spring": 14000, "summer": 10000, "autumn": 9500, "winter": 6500},
+      "quarry": {"spring": 9500, "summer": 14000, "autumn": 9500, "winter": 7000},
+      "hunt": {"spring": 7000, "summer": 8000, "autumn": 13000, "winter": 12000}
+    },
+    "words": {
+      "good": "{season}, the good time for it",
+      "poor": "{season}, a poor time for it",
+      "now": {
+        "spring": "\"The race is full of fish running up, and the does are left alone with their young. Fish is what I see most of.\"",
+        "summer": "\"Dry weather: they are bringing good stone down from the face. The race is as it is, and the wood keeps to its shade.\"",
+        "autumn": "\"The deer are fat now, and the whole town wants something hanging before the cold.\"",
+        "winter": "\"The race is slow under the cold and the face is frozen hard. Who eats fresh meat now has a bow to thank.\""
+      },
+      "next": {
+        "spring": "\"When summer dries the face, a pick will earn more than a rod.\"",
+        "summer": "\"Come autumn the deer are fat. A bow will be worth having.\"",
+        "autumn": "\"In winter the race and the face give little. Keep the bow, or sow rye while the ground lets you.\"",
+        "winter": "\"Wait for the thaw: in spring the race fills, and a rod is worth more than a bow.\""
+      },
+      "soon": "\"{next} is {days} off.\"",
+      "ask": "Ask what is worth bringing",
+      "ask_hint": "What the stalls want, and what the season is good for",
+      "full": "\"Of {good} I have more than I can sell.\"",
+      "want": "\"Bring me {good}: the stalls are bare of it, and it makes {price}.\""
+    }
   },
   "orders": {
     "first_after_days": 2, "gap_days": 2, "recent": 5, "open_days": 6, "pay_over_bp": 500, "thanks_after_days": 3, "thanks_keep_days": 12, "reach_m": 6.0,
@@ -83,13 +137,27 @@
       {"id": "wedding", "who": "marta_quillfeather", "good": "meat_fish", "n": [4, 6], "days": 5, "ask": "There is a wedding party in the common room at the week's end, and I have promised them a table that groans.", "after": "The wedding? They danced till the cocks crew, and not a bone was left. They drank your health, too."},
       {"id": "chimney", "who": "orin_forge", "good": "stone", "n": [3, 5], "days": 6, "ask": "The forge chimney has a crack a cat could walk through. Good stone, and I will mend it myself.", "after": "She draws like new, that chimney. I look at your stone every time I light the fire."},
       {"id": "winter_grain", "who": "odile_vane", "good": "grain", "n": [4, 7], "days": 7, "ask": "The chapel feeds whoever knocks, and the bin is nearly swept. Grain, if any can be had.", "after": "Eleven at the chapel door last night, and every one of them ate. That was your grain."},
-      {"id": "poultice", "who": "edyth_barrow", "good": "luxury", "n": [1, 1], "days": 8, "ask": "I have a child with a fever and no moonleaf left to bring it down. One good bunch would do.", "after": "The little one is up and running about, and wants to know who picked the leaves."},
+      {"id": "poultice", "who": "edyth_barrow", "good": "luxury", "n": [2, 3], "bunches": "bunches of moonleaf", "days": 8, "ask": "I have a child with a fever and no moonleaf left to bring it down. Two or three good bunches would do.", "after": "The little one is up and running about, and wants to know who picked the leaves."},
       {"id": "old_wall", "who": "wendel_marsh", "good": "stone", "n": [3, 4], "days": 6, "ask": "My sheep have found the gap in the wall before I have mended it. A few stones, no more.", "after": "Not a sheep out since. They stand at your bit of wall and look at it, very put out."},
       {"id": "watch_stew", "who": "torwald_reed", "good": "meat_fish", "n": [3, 5], "days": 5, "ask": "The night watch has had turnips for a week and is close to mutiny. Bring me meat.", "after": "The night watch has stopped grumbling. I had almost forgotten how quiet it can be."},
       {"id": "harness_iron", "who": "tessa_road", "good": "iron", "n": [1, 2], "days": 8, "ask": "I will not take the wagon out on that axle again. Iron, a bar or two, before I go.", "after": "That axle has carried me out and back with never a groan. I thought of you at every ford."},
       {"id": "sails", "who": "vela_loom", "good": "cloth", "n": [2, 3], "days": 9, "ask": "I have more orders than cloth. Flax from the strip will do very well.", "after": "I cut a coat from that cloth, and it has gone to a better house than either of ours."},
       {"id": "feast_day", "who": "ser_aldric", "good": "meat_fish", "n": [5, 7], "days": 6, "ask": "I am to have guests of some rank, and my larder would shame a hermit.", "after": "My guests asked twice where the meat came from. I told them, naturally."},
       {"id": "clerk_store", "who": "rowan_ash", "good": "grain", "n": [3, 5], "days": 7, "ask": "By my count the granary is short, and my count is never wrong. A few measures will spare me a very long letter.", "after": "The granary's count came out even, for once. I framed the page. I am not joking."}
+    ],
+    "town_kinds": [
+      {"id": "t_hearth", "of": ["inn", "tavern", "cookshop"], "good": "meat_fish", "n": [3, 5], "days": 5, "ask": "The house is full to the rafters this week and the spit is bare. Meat or fish, whichever you come by.",
+       "after": "They ate like wolves and paid like lords. I kept you back a plate, and then the cook ate it."},
+      {"id": "t_shoes", "of": ["smith", "stable", "armourer"], "good": "iron", "n": [1, 2], "days": 8, "ask": "Half the horses in the place want shoeing and I am down to bent nails. A bar or two of iron.",
+       "after": "Every beast shod, and the ring of it all down the street. That was your iron."},
+      {"id": "t_alms", "of": ["temple", "hospital", "churchyard"], "good": "grain", "n": [3, 6], "days": 7, "ask": "There are more hands held out at the door than I have bread to put in them. Grain, if you can.",
+       "after": "Nobody went from the door with nothing. I said your name when I shared it out."},
+      {"id": "t_wall", "of": ["mill", "quarry", "guard_tower", "stable", "smith", "general_shop", "cookshop"], "good": "stone", "n": [3, 4], "days": 6, "ask": "The back wall has slumped and the wind walks in as it likes. A few good stones would stop it.",
+       "after": "The wind has had to find another house. I sleep on the warm side now."},
+      {"id": "t_linen", "of": ["apothecary", "hospital", "tailor", "inn"], "good": "cloth", "n": [2, 3], "days": 9, "ask": "I have torn up my last clean sheet. Cloth, plain will do, as long as it is whole.",
+       "after": "White as you like, and folded in the press. I count them for pleasure."},
+      {"id": "t_oven", "of": ["bakery", "tavern", "mill", "general_shop", "temple", "smith", "inn"], "good": "grain", "n": [3, 5], "days": 7, "ask": "The bin sounds hollow and the next cart is a week off, if it comes at all. Grain, and I will not quibble.",
+       "after": "The cart never did come. Without your grain it would have been a quiet week here."}
     ],
     "words": {
       "fact": "Wanted",
@@ -109,7 +177,7 @@
       "broken": "{who} waited for the {good} you promised, and it did not come.",
       "today": "tonight at the latest", "tomorrow": "by tomorrow", "days": "within {n} days"
     },
-    "doc": "ValleyOrders (docs/cloud/n/reach/month.md): a neighbour's order at the produce buyer. who: the resident's key (belorgard_residents.json); good, n: what and how much; days: how long it stands; ask / after: what they say when they want it, and to the player's face thanks_after_days after it was brought (kept thanks_keep_days). recent: so many wishes pass before the same one is asked again. pay_over_bp: over the good's worth with the stalls empty. opinion, familiarity, opinion_broken: what a kept or broken promise does to their opinion of the player (thousandths)."
+    "doc": "ValleyOrders (docs/cloud/n/reach/month.md): a neighbour's order at the produce buyer. town_kinds: the same at any country town's buyer (docs/cloud/n/reach/roles.md): `of`, whose keeper asks (kinds of house, the first the town has). who: the resident's key (belorgard_residents.json); good, n: what and how much; days: how long it stands; ask / after: what they say when they want it, and to the player's face thanks_after_days after it was brought (kept thanks_keep_days). bunches: the wish counts bunches, not measures (field.per_measure of them make one), and this is what they are called; paid by the bunch. recent: so many wishes pass before the same one is asked again. pay_over_bp: over the good's worth with the stalls empty. opinion, familiarity, opinion_broken: what a kept or broken promise does to their opinion of the player (thousandths)."
   },
   "lines": {
     "buyer_broke": "The buyer turns her purse out. \"Not a copper left till the carts are in. Come back in the morning.\"",
@@ -130,10 +198,33 @@
     "field_dead": "Your %s has died off in the strip.",
     "fish_need_rod": "The miller's boy sells rods and worms by the race.",
     "fish_none": "Nothing bites. A nibble at the worm, then nothing.",
+    "rod": "Fish with the rod in hand",
+    "rod_hint": "Watch the float, and strike when it goes under",
+    "lay": "Lay a line and wait",
+    "lay_hint": "Dawn and dusk bite best",
+    "fish_frozen": "The pond is frozen from bank to bank. Try the race, which never ices over.",
+    "fish_no_rod": "You have no rod. The miller's boy sells them by the race.",
+    "angle_out": "The line goes out and the float settles.",
+    "angle_wait": "Draw the line in",
+    "angle_tremble": "Draw the line in (the float trembles)",
+    "angle_strike": "Strike!",
+    "angle_caught": "You have it!",
+    "angle_early": "Too soon. A swirl, and it is gone.",
+    "angle_late": "Too late. It has taken the worm and left you the hook.",
+    "angle_none": "You draw the line in. Nothing was near it.",
+    "angle_left": "You leave the bank, and the line comes in empty.",
+    "angle_landed": "You strike, and it is on. You land %s.",
+    "angle_best": "It is the biggest you have ever taken here.",
     "fish_out": "Nothing bites. The race is fished out for now; give it a day or two.",
     "fish_thin": "The fish are wary here today.",
     "quarry_need_pick": "The foreman sells picks to anyone who will work the face.",
     "quarry_out": "The loose stone is all taken. The face wants a day or two of weather before it gives more.",
+    "stalk_hit": "The %s is hard hit. Follow it.",
+    "stalk_down": "The %s is down.",
+    "stalk_dress": "Dress the %s",
+    "stalk_dressed": "You dress the %s and pack %d of meat.",
+    "stalk_dressed_hide": "You dress the %s and pack %d of meat and the hide.",
+    "stalk_scraps": "You dress the %s. It is little more than a mouthful; you keep it by.",
     "hunt_need_bow": "The warden sells a bow to anyone who will hunt with care.",
     "hunt_none": "You stalk the wood for two hours. The deer are always one thicket ahead.",
     "hunt_out": "The wood is quiet. The deer have moved off; leave it be a while.",
@@ -144,6 +235,8 @@
     "short": "Your purse holds %d copper; that costs %d.",
     "spoilt": "A fish in your creel has gone off. You throw it out.",
     "glut": "%s is cheap at Belorgard's market today: the stalls are full of it.",
+    "field_kept": "You bring in %d of %s and hang it in the barn. A measure for the market takes %d; you have %d.",
+    "field_over": " %d bunches hang over in the barn for the next time.",
     "glut_hint": "The stalls are full of it. It fetches more if you leave it be some days, or bring something else.",
     "buyer_glut": "\"%s again? Half the square is selling it today. It is %d each now, and I will not go higher until the stalls clear.\"",
     "recovered": "The market has taken up the slack: %s fetches its price again."

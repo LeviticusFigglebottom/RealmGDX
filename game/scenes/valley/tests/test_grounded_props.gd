@@ -16,7 +16,8 @@ extends SceneTree
 
 const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
 const PROPS := ["sparring_ring", "guild_strongbox", "war_council_table", "hunters_trailhead", "herbalist_glade",
-	"hunters_blind", "road_patrol", "wandering_minstrel", "flagon_kitchen", "wise_bench"]   # cloud W craft: + kitchen, bench
+	"hunters_blind", "road_patrol", "wandering_minstrel", "flagon_kitchen", "wise_bench",   # cloud W craft: + kitchen, bench
+	"weavers_loom", "potters_yard"]   # W crafts two
 
 var _passed := 0
 var _failed := 0
@@ -195,6 +196,8 @@ func _gate_open(sc: LivingValley, gp: ValleyGroundedProps) -> void:
 		sc.player_actor.face_yaw = atan2(-out.x, -out.z)   # looking at it: the interact key uses what the player looks at (InteractPick)
 		await _frames(1)
 		var reach := Vector2(stand.x - use.x, stand.z - use.z).length()
+		var hunt := WildHunt.of(sc)
+		hunt.last_line = ""
 		sc.action_context_interact()
 		await _frames(1)
 		var mech := String(rec["mech"])
@@ -210,6 +213,9 @@ func _gate_open(sc: LivingValley, gp: ValleyGroundedProps) -> void:
 				is_open = sc.is_road_encounter_open()
 			"craft":   # cloud W craft: the crafting card
 				is_open = ValleyCraftStations.of(sc).is_open() and ValleyCraftStations.of(sc).open_station == mech
+		if WildHunt.LED.has(mech):        # cloud Y, the hunt: these two say where the game stands, and open no card
+			is_open = not is_open and hunt.last_line != ""
+			what = hunt.last_line
 		var rh := ValleyEconomyBinding.of(sc).nearest_rehost(stand)
 		var right := String(rh.get("id", "")) == mech
 		if is_open and right:
@@ -237,7 +243,8 @@ func _gate_draw(sc: LivingValley) -> void:
 			surfaces += (c as MeshInstance3D).mesh.get_surface_count()
 			if (c as MeshInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 				shadows += 1
-	_ok("DRAW", "10 props = 10 meshes, 10 surfaces, no shadow casters (10 draw calls in all)", meshes == 10 and surfaces == 10 and shadows == 0,
+	var n := PROPS.size()
+	_ok("DRAW", "%d props = as many meshes and surfaces, no shadow casters (one draw call each)" % n, meshes == n and surfaces == n and shadows == 0,
 		"meshes=%d surfaces=%d shadows=%d" % [meshes, surfaces, shadows])
 	gp2._add_wreck(999, {"x_mm": 0, "y_mm": 0, "z_mm": 0, "yaw_mrad": 0})
 	var wn: Variant = (gp2.wrecks[999] as Dictionary)["node"]

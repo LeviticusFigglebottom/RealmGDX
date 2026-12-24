@@ -402,7 +402,7 @@ func _hours_and_facts() -> void:
 	await open_land("fishing")
 	await press("buy:rod")
 	var cast := choice("cast")
-	_ok("CD03", "the cast button says how long", String(cast.get("text", "")) == "Cast a line (%s)" % _span(_min("cast")), String(cast.get("text", offered())))
+	_ok("CD03", "the cast button says how long", String(cast.get("text", "")) == "Lay a line and wait (%s)" % _span(_min("cast")), String(cast.get("text", offered())))
 	var caught := 0
 	var casts := 0
 	while caught < 1 and casts < 12:
@@ -508,6 +508,7 @@ func _night() -> void:
 	await close_all()
 	# A whole night on, the buyer is back.
 	await wait_by_key("wait_dawn")
+	await LJ.through_night(self, v)
 	var guard := 0
 	while (hour() < 6.0 or hour() >= 20.0) and guard < 4:
 		guard += 1

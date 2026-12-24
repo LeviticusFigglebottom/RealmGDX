@@ -47,6 +47,9 @@ public:
     Array get_settlements() const;
     Array get_provinces() const;
     Array get_notables(int64_t limit) const;
+    Array commoners(int64_t settlement_id) const;
+    Array household_people(int64_t household_id) const;
+    bool promote(int64_t household_id, int64_t member, const String& role);
     Array get_parties() const;
     // Players (SIM_CONTRACT §20; the M1 binding of MULTIPLAYER_READY's API).
     bool player_join(int64_t slot, int64_t settlement_id, int64_t adopt_person);
@@ -81,6 +84,8 @@ public:
     Dictionary plot_check(int64_t actor_id, int64_t action, int64_t target_id, int64_t amount_cp) const;
     Dictionary plot_state(int64_t actor_id) const;
     Array plot_targets(int64_t actor_id, int64_t action, int64_t amount_cp) const;
+    Array plot_people(int64_t actor_id) const;
+    Array plot_friends(int64_t actor_id) const;
     Array plot_rejections(int64_t since_index) const;
     PackedStringArray plot_actions() const;
     // Succession by claim (OP_P_SEAT, SIM_CONTRACT §20.13; chronicle/src/players.cpp). Journaled like every player command.
