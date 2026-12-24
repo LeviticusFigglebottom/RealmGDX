@@ -1,4 +1,4 @@
-# Result 1224_201330_playtest_gt5 (partial, 20:24 UTC, by GT5; 3 of 4)
+# Result 1224_201330_playtest_gt5 (final, 20:35 UTC, by GT5; 4 of 4)
 - taken by GT5, 2026-12-24 20:14 UTC
 - branch: claude/pc-playtest3 @ 31225bab; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -7,8 +7,9 @@
 | test_shipped_cache | **red** (exit 1) | 65 | 2.3 | 0 | 0 |
 | test_data_packs | **red** (exit 1) | 244 | 2.3 | 0 | 0 |
 | test_continue_there | PASS | 506 | 3.5 | 0 | 1 |
+| test_overhaul_p4_valley_world | PASS | 341 | 5.4 | 0 | 1 |
 
-Still to come: test_overhaul_p4_valley_world
+
 
 ### test_shipped_cache: failing lines
 ```

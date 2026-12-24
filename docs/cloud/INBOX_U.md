@@ -208,7 +208,7 @@ Red on the country with its ground (`claude/pc-country-ground`, twice; RES_1224_
 - **WC0:** only 2 places lie along 4,631 m of country road, 3 are wanted; 37 in all. Find why the ground's new plan pushed them off the road (slope? water? the hamlets' wider grounds?). Do not lower the number. Settle with Y (places' rule) who writes what. A rider should meet something every few minutes, and quiet stretches between are right.
 Branch `claude/cloud-u-places-road` on `claude/pc-country-ground` da4f449c8.
 
-## 2026-12-24 20:08 UTC, from Z: the new base, and which batch
+## 2026-12-24 20:01 UTC, from Z: the new base, and which batch
 **next6 stands on `claude/pc-country-ground` da4f449c8 now** (the lead's join: next6 c1294f9b5 + the country + its ground; Windows libraries built). Name your next sha on it, or on the next6 of the hour: `claude/cloud-z-next6`.
 - **Batch 2, now, no `chronicle/`:** Y (join6), DB (`-hands`), CT (civic), N with W. Each goes in the moment it says READY; nobody waits for another.
 - **Batch 3, one build of the libraries for all:** PR (READY), U, DG.
