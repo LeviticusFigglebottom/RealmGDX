@@ -156,7 +156,7 @@ func tend(eyes: Array[Vector3], hour: float, night: float) -> void:
 			if rows.has(id) and _would_shut_in(id, (b["out"] as Array)[0], eyes):
 				continue                                 # when he has stepped out of it
 			_busy.erase(id)
-			if rows.has(id):
+			if rows.has(id) and (rows[id] as Dictionary).has("floor"):      # DG: else its row was planned anew while it grew: what it grew from is no more
 				_set_down(id, (b["out"] as Array)[0], int(b["sig"]))
 			break                                     # one a call
 
@@ -203,6 +203,8 @@ static func _sig(spec: Dictionary) -> int:
 
 
 func _y(x: float, z: float) -> float:
+	if is_instance_valid(world) and world.has_method(&"natural_y_at"):       # DG: as the land was made: a body does not sink into the hole somebody dug beside it
+		return float(world.call(&"natural_y_at", x, z))
 	return float(world.call(&"ground_y_at", x, z)) if is_instance_valid(world) and world.has_method(&"ground_y_at") else terrain.height(x, z)
 
 

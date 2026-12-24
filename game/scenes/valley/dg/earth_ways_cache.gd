@@ -100,9 +100,11 @@ func candidates(lv: Node, pos: Vector3) -> Array:
 	return out
 
 
-## The holes the other ways speak for: the burying ground, the lock-up, the sap.
+## The holes the other ways speak for: the burying ground, the lock-up, the sap, an old place's own.
 func _others_ground(lv: Node, pos: Vector3) -> bool:
 	var ew := EarthWays.of(lv)
+	if not ew.places.candidates(lv, pos).is_empty():
+		return true
 	var pts: Array = []
 	var g := ew.grave.places(lv)
 	if not g.is_empty():
