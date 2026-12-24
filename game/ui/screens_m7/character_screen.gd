@@ -751,6 +751,7 @@ func _ensure_ui() -> void:
 
 	_right_scroll = ScrollContainer.new()
 	_right_scroll.name = "RightScroll"
+	_right_scroll.add_to_group(&"pad_text_scroll")      # the list on the left is walked with the arrows
 	_right_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_right_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_right_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
