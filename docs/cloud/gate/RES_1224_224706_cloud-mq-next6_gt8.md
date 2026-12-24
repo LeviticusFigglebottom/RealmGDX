@@ -1,4 +1,4 @@
-# Result 1224_224706_cloud-mq-next6_gt8 (part, 5 to come, 23:28 UTC, by GT8)
+# Result 1224_224706_cloud-mq-next6_gt8 (part, 3 to come, 23:29 UTC, by GT8)
 - branch: claude/cloud-mq-next6@6eaace0f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -45,4 +45,6 @@ PASS MK4 0 SCRIPT ERROR  [[]]
 
 **Taken by GT8, 22:51 UTC: test_plea_book, test_stories_journey, test_story_claim, test_story_marks, test_story_town, test_carters, test_chroniclers.** What is not named here is not mine.
 **And taken by GT8, 22:59 UTC: test_town_life_journey, test_w_travel_live, test_war_brought, test_z_one_on_the_way.**
+
+test_w_travel_live and test_z_one_on_the_way: not run here, GT9 has their rows in this same request.
 
