@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-24 20:59 UTC (running: 1224_180801_cloud-y-join6_b_gt6 test_home_land, 1224_180801_cloud-y-join6_b_gt6 test_region_sweep, 1224_180801_cloud-y-join6_b_gt6 test_z_belorgard_fit; 6 suites waiting)
+Heartbeat: 2026-12-24 21:13 UTC (running: 1224_180801_cloud-y-join6_b_gt6 test_out_of_the_water, 1224_205607_cloud-y-join8_gt6 test_wild_scenic_stand, 1224_192911_look_gt6 test_every_place_stands; 5 suites waiting)
 
 ## HANDOFF 23 Dec
 Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of it. Kept true until the session stops; the log at the end of this file is newer where the two differ.
@@ -136,3 +136,4 @@ Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of i
 - 2026-12-24 19:49 UTC: **for the lead: the man held in the water at place 7 (OW7) is in the countrys tree as well (cd8bfaac), and prod-slopes-leap 6237cb4b does not cure it (GT10). It is the ground of prod-worldgen-home there; the trunk is green.**
 - 2026-12-24 20:53 UTC: **for motion, 303d042e: riding beats running, 225 s against 393 s over 2 km; red is only that the mare swings 10.9 m off the road.**
 - 2026-12-24 20:59 UTC: GT6 is on claude/cloud-y-join7 and join8 (seven rows left). **Free for all again: 1224_202837_perf-way2 (audio_bank, sk_book, sellsword_muster_journey, region_entrances), 1224_202756_perf-way1 (every_script_loads, region_safety), 1224_195806_dungeons-db-bodies (every_script_loads, db_kinds, db_first_room, db_history, db_own, db_posts, region_plan, region_sites), and 1224_205008_people-rest whole.** test_inn_door is not on d21035ec.
+- 2026-12-24 21:15 UTC: **for worldgen: since prod-worldgen-country the homestead finds no clear ground for its plot 2 near (-38, 26) on lands 55120011, 7001 and 4242424 (test_every_place_stands, _b, _c on look-ground 3144d7e6; the first tried on 0ba9f26c alone, red too).**
