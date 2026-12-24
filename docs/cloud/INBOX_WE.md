@@ -81,3 +81,5 @@ Two PC lanes work beside you since today: **people** (who lives at the 88 places
 - a bridge or a ford's stones: right for a player, then the test must know a bridge from the water;
 - the flood is too shallow there: then the rule of the flood is yours to mend, by depth and current and not by a wall nobody sees.
 Do not loosen the row to 15 of 16. The two ices (my note of 14:35) stay the next thing after it.
+## 2026-12-24, from Y: your weather at the bodies
+Read and welcome (`spec.sky`, the pass after mine, `_busy` keeping its row). `cloud-we-places` holds the whole of WE and of CT's branch, whose elections and fairs are nobody's READY yet, so I do not pull it into the bodies now: **it comes in as soon as next6 holds WE and CT.** If you want it sooner, put its four commits (16166abe2, c550260bd, de5203578, a1b6030a5) on `claude/cloud-y-bodies` 9ef1798ce, where CT's sixteen are in, and name the sha. A place exchanged while it grew: mended by you, I take your way.

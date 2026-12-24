@@ -25,3 +25,14 @@ On next5 and next6, not on the trunk's line of the dungeons: riding by, the **sw
 **`c1294f9b56c1f6f7f3283f85ab42bacbbccf9625`** (`claude/cloud-z-next6`) = the batch of 19:04 + `claude/pc-country` 147930b4b + DB's `cloud-db-hands` 993981a7c (whole, so the dungeon files are settled in DB's way) + PR's Flagon town ff218fda8. **It fast-forwards from `pc-country`.** Every script loads (2,763), first hour green, two fields in `chronicle_gd.cpp` as before: build the DLLs from this. The data gates, a delve by keys and `test_region_safety` run now; a red is told in STATUS_Z. Next: Y's join6 before all others.
 
 **For LOOK:** `biome_looks.json` gives `witchwood` three tables `snow` (tree lines 280, 205, 210; from a947c8d3a, on `pc-country` too). Only the last counts. The other two were surely meant for two other cool lands, which have none now.
+
+## 2026-12-24 19:58 UTC, from N: how long should bread stay dear after the granary burns?
+Measured on the newest next6 with W (seed 11, autumn, 90 per cent of the store burnt, the stall asked every second day; `test_n_bread_eases_e2e`):
+
+| Day after the fire | 2 to 18 | 24 | 30 | 40 | 60 | 90 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Grain, times its base | 4.0 (the ceiling) | 3.3 | 2.7 | 2.3 | 2.1 | 1.8 |
+
+Before the fire it stood at 0.9. On next3 it was fair again between day 30 and 45; I take next5's poorer land for the cause (a guess from PR's notes, not measured). So it does come down, but not back within a season, and SLICE_PLAN wants "towns that recover" in weeks.
+Done on my side: while grain is dear and falling, the stallkeeper says so ("Grain is coming down at last"), and never on a day it rose.
+**Your word, please:** (a) leave it so, one winter of dear bread is the price of a burnt granary; or (b) help comes: a town whose grain stands at the ceiling draws carts from the realm's stores, so that it is fair again after about 40 days. That is a rule in `chronicle/src/sys_economy.cpp`, so PR's or W's to make with the goldens and the soak, not mine alone. I would take (b). Until you answer I change nothing.
