@@ -55,7 +55,7 @@ static func grow(id: String, key: int, p_ground := Callable(), p_state := {}, p_
 	return out
 
 
-## The den's own count of grown ones (-1: nobody counted): no more bodies than there are beasts, and up to four more than the
+## The den's own count of grown ones (-1: nobody counted): no more bodies than there are beasts, and more than the
 ## form draws by itself, lying where there is room for them.
 func _count(left: int) -> void:
 	if left < 0:
@@ -65,7 +65,7 @@ func _count(left: int) -> void:
 		return
 	for i in range(left, grown.size()):
 		beasts.erase(grown[i])
-	for i in mini(mini(left - grown.size(), 4), rests.size()):
+	for i in mini(left - grown.size(), rests.size()):
 		var like: Dictionary = grown[0]
 		beast(String(like["species"]), rests[i], r() * TAU, "crouch" if String(like["species"]) == "wolf" else "rest", "old", rr(0.88, 1.0))
 
@@ -819,7 +819,7 @@ func _monster_lair() -> void:
 		if bool(state.get("young", true)):
 			for i in 4:
 				beast(sp, Vector3((1.6 + 0.55 * float(i)) * s, 0, -0.5 + 0.35 * float(posmod(i, 3))), 0.6 * s + 0.4 * float(i), ["feed", "walk", "stand", "feed"][i], "young", rr(0.26, 0.32))
-	rests = PackedVector3Array([Vector3(-1.9 * s, 0, -1.4), Vector3(3.4 * s, 0, -1.8), Vector3(-1.2 * s, 0, 2.2)])
+	rests = PackedVector3Array([Vector3(-1.9 * s, 0, -1.4), Vector3(3.4 * s, 0, -1.8), Vector3(-1.2 * s, 0, 2.2), Vector3(3.0 * s, 0, 0.6), Vector3(0.9 * s, 0, 3.4)])
 	hooks["use"] = Vector3(0, 0, 2.4)
 	hooks["mouth"] = on(0, end_z + 0.9)
 

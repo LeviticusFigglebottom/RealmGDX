@@ -5,7 +5,7 @@
   "dragon_skeleton": {"half": [16, 20], "height": 8.0, "lay": "open", "ground": "open", "spot": [0, 4], "seen": 320.0, "passes": [], "relief": 41},
   "termite_cathedral": {"half": [10, 11.5], "height": 11.0, "lay": "open", "ground": "open", "spot": [0, 5.2], "seen": 260.0, "passes": [], "relief": 31},
   "wolf_den": {"half": [8, 10], "height": 5.0, "lay": "open", "ground": "wood", "spot": [0, 6.6], "seen": 110.0, "passes": [], "relief": 31},
-  "mammoth_graveyard": {"half": [15, 14], "height": 5.5, "lay": "open", "ground": "open", "spot": [0, 4], "seen": 180.0, "passes": [], "relief": 41},
+  "mammoth_graveyard": {"half": [16.5, 15], "height": 5.5, "lay": "open", "ground": "open", "spot": [0, 4], "seen": 180.0, "passes": [], "relief": 41},
   "fossil_bed": {"half": [12, 11], "height": 6.0, "lay": "open", "ground": "open", "spot": [0, 4], "seen": 150.0, "passes": [], "relief": 33},
   "monster_lair": {"half": [10, 10], "height": 7.0, "lay": "open", "ground": "wood", "spot": [0, 6], "seen": 150.0, "passes": [], "relief": 31},
   "bone_pit": {"half": [8, 9], "height": 7.0, "lay": "open", "ground": "bank", "spot": [0, 3], "seen": 120.0, "passes": [], "relief": 31}
