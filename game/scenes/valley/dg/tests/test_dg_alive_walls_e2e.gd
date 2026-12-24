@@ -236,15 +236,30 @@ func _shut_in() -> void:
 	a.final_phase = ValleyResidents.PH_AT
 	a.target = mid
 	var ids: Array[int] = []
+	var open3 := false
 	for side: Array in [[Vector3(-3.0, 0.0, 0.0), 2], [Vector3(-3.0, 0.0, 2.0), 0], [Vector3(-4.0, 0.0, 1.0), 3], [Vector3(-2.0, 0.0, 1.0), 1]]:
 		if ids.size() == 3:
-			ok("SHUT", "with one side open he is not shut in", not HandBars.shut_in(mid), HandBars.shut_in(_c(2.0, 2.0)), "%s" % str(ids))
+			open3 = not HandBars.shut_in(mid)
 		ids.append(put("wall_stone", o + (side[0] as Vector3), int(side[1])))
+	ok("SHUT", "with one side open he is not shut in", open3, not HandBars.shut_in(mid), "%s" % str(ids))
 	var goal := _c(-3.0, 9.0)
-	ai.residents._route(a, goal)
-	a.final_phase = ValleyResidents.PH_INDOORS                     # his evening: bound for home
-	for _k in 200:
-		ai.residents._tick_agent(a, DT)
+	var homeward := func(ticks: int) -> void:
+		ai.residents._route(a, goal)
+		a.final_phase = ValleyResidents.PH_INDOORS                     # his evening: bound for home
+		for _k in ticks:
+			ai.residents._tick_agent(a, DT)
+	HandBars.on = false                              # planted: as it was, he goes home through the wall
+	homeward.call(600)
+	var through := a.phase == ValleyResidents.PH_INDOORS
+	HandBars.on = true
+	a.pos = ai.places.ground(mid)
+	a.put = a.pos
+	a.base = mid
+	a.walk = null
+	a.short_v = -1
+	a.phase = ValleyResidents.PH_AT
+	homeward.call(200)
+	var early := a.phase == ValleyResidents.PH_INDOORS
 	var gate := ai.residents.gate
 	var had := gate.log.size()
 	gate.now_s += 60.0
@@ -255,7 +270,7 @@ func _shut_in() -> void:
 	var calls: Array = ValleyWorks.cfg()["words"]["shut_call"]
 	var said := func(from: int) -> bool: return gate.log.slice(from).any(func(r: Dictionary) -> bool: return String(r["speaker"]) == a.speaker and calls.has(r["text"]))
 	ok("SHUT", "walled in with no door he stays there and calls to be let out", not ids.has(0) and a.phase == ValleyResidents.PH_AT and Vector2(a.pos.x, a.pos.z).distance_to(mid) < 1.0 and said.call(had),
-		a.phase == ValleyResidents.PH_INDOORS, "phase %s, shut in %s: %s" % [a.phase, a.shut_in, str(gate.log.slice(had).map(func(r: Dictionary) -> String: return String(r["text"])))])
+		not through, "phase %s, shut in %s: %s" % [a.phase, a.shut_in, str(gate.log.slice(had).map(func(r: Dictionary) -> String: return String(r["text"])))])
 	# spoken to
 	var talk := ValleyTalk.of(lv)
 	var npc := talk._person_for({"key": a.key, "name": a.speaker, "pos": a.pos, "role": String(a.person.get("role", "")), "age": a.age, "activity": a.activity})
@@ -271,7 +286,7 @@ func _shut_in() -> void:
 	ok("SHUT", "spoken to, that is what he says; with a wall down he does not", npc != 0 and told and not told2, told == told2)
 	for _k in 600:
 		ai.residents._tick_agent(a, DT)
-	ok("SHUT", "and he goes home", a.phase == ValleyResidents.PH_INDOORS and Vector2(a.base.x, a.base.y).distance_to(goal) < 1.0, a.base.distance_to(mid) < 1.0, "%.1f m from where he was bound" % a.base.distance_to(goal))
+	ok("SHUT", "and he goes home", a.phase == ValleyResidents.PH_INDOORS and Vector2(a.base.x, a.base.y).distance_to(goal) < 1.0, early, "%.1f m from where he was bound" % a.base.distance_to(goal))
 	for id in ids:
 		if not w.piece(slot, id).is_empty():
 			w.take_down(slot, id)

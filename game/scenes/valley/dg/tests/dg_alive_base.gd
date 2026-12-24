@@ -131,7 +131,10 @@ func _main() -> void:
 	await frames(10)
 	rm_tree(temp_root)
 	var left := orphans() - base
-	ok("ORPHANS", "the whole of it leaves no orphan nodes", left == 0, false, "orphans=%d" % left)
+	var stray := Node.new()                       # planted: a node nobody frees
+	var caught := orphans() - base != left
+	stray.free()
+	ok("ORPHANS", "the whole of it leaves no orphan nodes", left == 0, not caught, "orphans=%d" % left)
 	print("%s_SUMMARY: passed=%d failed=%d total=%d" % [suite_name(), passed, failed, passed + failed])
 	quit(0 if failed == 0 else 1)
 

@@ -238,6 +238,14 @@ func _save() -> void:
 	ok("SAVE", "what burnt is gone after save, title and Continue, and the rest stands", JSON.stringify(w.capture_slot(slot)) == cap and w.here(slot).size() == n, w.here(slot).size() == n + lost.size(), "%d pieces" % n)
 
 
+## The fault: an ember nobody lit in the works' own list. Whether the save would leave it out.
+func _unwritten_with_ember(id: int) -> bool:
+	w.fire._embers[slot] = [id]
+	var none := not w.capture_slot(slot).has("alight")
+	w.fire.forget_embers()
+	return none
+
+
 ## Saved while his second house burns: after Continue it burns on, from the same pieces, and takes what fire takes.
 func _save_alight() -> void:
 	lv.set_process(false)
@@ -250,7 +258,7 @@ func _save_alight() -> void:
 	w.work_removed.connect(func(_s: int, r: Dictionary) -> void: lost.append(r))
 	lv.player_actor.global_position = o2 + Vector3(9.0, 0.1, 2.0)
 	var wall := _id_of("wall", "timber", o2 + Vector3(4.0, 1.0, 1.0))
-	ok("EMBERS", "nothing burns: nothing is written of a fire", not w.capture_slot(slot).has("alight"), w.here(slot).is_empty())
+	ok("EMBERS", "nothing burns: nothing is written of a fire", not w.capture_slot(slot).has("alight"), _unwritten_with_ember(wall))
 	w.fire.set_alight(slot, wall)
 	var k := 0
 	while k < 1500 and w.fire.alight(slot).is_empty():
@@ -267,7 +275,16 @@ func _save_alight() -> void:
 	lv.set_process(false)
 	lv.set_physics_process(false)
 	var after := w.fire.alight(slot)
-	ok("EMBERS", "the save knows which pieces burn", not before.is_empty() and w.here(slot).size() == n and after.size() > 0, after.has(-1), "%s, and after Continue %s" % [str(before), str(after)])
+	ValleyWorksFire.planted = &"no_embers"
+	var kept0: Dictionary = w.fire._embers.duplicate(true)
+	var held0: Array = w.fire._torches.duplicate(true)
+	w.fire.forget_embers()
+	w.fire.relight(slot, before)
+	var unread := w.fire.alight(slot)
+	ValleyWorksFire.planted = &""
+	w.fire._embers = kept0
+	w.fire._torches.assign(held0)
+	ok("EMBERS", "the save knows which pieces burn", not before.is_empty() and w.here(slot).size() == n and after.size() > 0, unread.size() > 0, "%s, and after Continue %s" % [str(before), str(after)])
 	lv.player_actor.global_position = o2 + Vector3(9.0, 0.1, 2.0)
 	sp = lv._valley_spells()
 	sp.set_physics_process(false)
@@ -291,4 +308,4 @@ func _save_alight() -> void:
 	w.fire._torches.assign(held)
 	var r := await _run(9000)
 	ok("EMBERS", "it burns on after Continue, and takes what fire takes", int(r["fires"]) > 0 and lost.size() > 0 and bool(r["out"]), dark, "%s, %d pieces went" % [str(r), lost.size()])
-	ok("EMBERS", "and when it is out nothing is written of it", not w.capture_slot(slot).has("alight"), not before.is_empty() and before == w.fire.alight(slot))
+	ok("EMBERS", "and when it is out nothing is written of it", not w.capture_slot(slot).has("alight"), _unwritten_with_ember(int(w.here(slot)[0]["id"])))

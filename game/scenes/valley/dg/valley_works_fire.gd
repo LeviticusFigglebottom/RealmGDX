@@ -226,6 +226,9 @@ func alight(slot: int) -> Array[int]:
 	var out: Array[int] = []
 	for id: int in _embers.get(slot, []):
 		out.append(id)
+	for t: Dictionary in _torches:                  # being lit again just now
+		if t.has("again") and int(t["slot"]) == slot and not out.has(int(t["id"])) and not works.piece(slot, int(t["id"])).is_empty():
+			out.append(int(t["id"]))
 	for site: ValleyMatterSite in (caster.sites if is_instance_valid(caster) else ([] as Array[ValleyMatterSite])):
 		var l: Dictionary = _live.get(site.site_id, {})
 		if l.is_empty() or int(l["slot"]) != slot:
@@ -273,6 +276,8 @@ func _blow_on_embers() -> void:
 	for slot: int in _embers.keys():
 		for id: int in (_embers[slot] as Array).duplicate():
 			var r := works.piece(slot, id)
+			if not r.is_empty() and not works.here(slot).has(r):
+				continue                        # in another town's valley: it waits
 			if r.is_empty() or WorksMatter.box_of(r).get_center().distance_to((a as Node3D).global_position) < EMBER_WAKE_M:
 				(_embers[slot] as Array).erase(id)
 				if not r.is_empty() and set_alight(slot, id):

@@ -43,6 +43,18 @@ func as_two(what: Callable) -> Variant:
 	return r
 
 
+## `ask` asked while slot 1 has slot 0's records for his own: the fault of "per player slot".
+func _one_for_both(ask: Callable) -> Variant:
+	var own: Variant = w.state.get(TWO)
+	w.state[TWO] = w.state[0]
+	var r: Variant = ask.call()
+	if own == null:
+		w.state.erase(TWO)
+	else:
+		w.state[TWO] = own
+	return r
+
+
 func _one(kind: String, s := 0) -> Dictionary:
 	for r: Dictionary in w.here(s):
 		if String(r["kind"]) == kind:
@@ -75,8 +87,12 @@ func _join() -> void:
 		w._credit(TWO, {g: 300}, 1)
 	var had := w.goods_of(0, "timber")
 	w._credit(TWO, {"timber": 1}, -1)
+	var had1 := w.goods_of(0, "timber")
+	w._credit(0, {"timber": 1}, -1)                  # planted: it is taken from slot 0
+	var leaks := w.goods_of(0, "timber") == had1
+	w._credit(0, {"timber": 1}, 1)
 	ok("JOIN", "slot 1 has a purse, goods and a mallet of his own", bool(j["ok"]) and bare and bool(got["ok"]) and w.has_tool(TWO) and w.goods_of(TWO, "timber") == 299
-		and w.goods_of(0, "timber") == had, int(lv.session.slot_locations.get(2, 0)) != 0, "%s; %s" % [str(j), str(got.get("line", ""))])
+		and had1 == had, leaks, "%s; %s" % [str(j), str(got.get("line", ""))])
 
 
 func _place_ground() -> Vector2:
@@ -106,7 +122,8 @@ func _house_ground() -> Vector3:
 
 func _walls() -> void:
 	var whole := raise(o, 2, "wall", true)
-	ok("WALLS", "slot 0's house is slot 0's alone", whole and w.buildings(0).size() == 1 and w.buildings(TWO).is_empty() and w.here(TWO).is_empty(), w.buildings(0).is_empty())
+	var alone := func() -> bool: return w.buildings(0).size() == 1 and w.buildings(TWO).is_empty() and w.here(TWO).is_empty()
+	ok("WALLS", "slot 0's house is slot 0's alone", whole and alone.call(), _one_for_both(alone))
 	# against it
 	var rec := w.record_for(TWO, "wall", 0, o + Vector3(1.0, 0.0, 4.5))
 	var v := w.may_set(TWO, rec)
@@ -119,7 +136,7 @@ func _walls() -> void:
 	var id0 := int(_one("wall")["id"])
 	var n0 := w.here(0).size()
 	var r := w.take_down(TWO, id0)
-	ok("WALLS", "nor take a wall of it down", not bool(r["ok"]) and w.here(0).size() == n0 and not w.piece(0, id0).is_empty(), not w.piece(TWO, id0).is_empty(), String(r["line"]))
+	ok("WALLS", "nor take a wall of it down", not bool(r["ok"]) and w.here(0).size() == n0 and not w.piece(0, id0).is_empty(), _one_for_both(func() -> bool: return w.piece(TWO, id0).is_empty()), String(r["line"]))
 	# dug out from under
 	var wall := _one("wall")
 	var x := floori(float(int(wall["x"])))
@@ -137,7 +154,8 @@ func _walls() -> void:
 	await frames(2)
 	var bed := _one("bed")
 	var s := w.sleep(TWO, 0, bed)
-	ok("WALLS", "nor sleep in its bed", not bool(s["ok"]) and String(s.get("why", "")) == "other", false, String(s["line"]))
+	var s2 := w.sleep(TWO, TWO, bed)                 # planted: whose bed it is goes unasked (his own records have no house there)
+	ok("WALLS", "nor sleep in its bed", not bool(s["ok"]) and String(s.get("why", "")) == "other", String(s2.get("why", "")) == "other", String(s["line"]))
 	var door := w.door_of(0, int(_one("door")["id"]))
 	var shut := door.is_open
 	as_two(func() -> bool: return w.interact({"slot": 0, "ref": int(_one("door")["id"])}))
@@ -166,8 +184,12 @@ func _hole() -> void:
 	c0.y = e.ledger.base_top(c0.x, c0.z) - 1
 	var res := e.dig(TWO, [c0] as Array[Vector3i], &"spade")
 	var deeper := e.dig(0, [c0 + Vector3i.DOWN] as Array[Vector3i], &"spade")
+	var strokes := heard.duplicate()
+	heard.clear()
+	e.dig(0, [c0 + Vector3i.DOWN * 2] as Array[Vector3i], &"spade")       # planted: both strokes slot 0's
+	e.dig(0, [c0 + Vector3i.DOWN * 3] as Array[Vector3i], &"spade")
 	e.earth_changed.disconnect(on)
-	ok("HOLE", "the hole is one for both, each stroke its digger's", bool(res["ok"]) and bool(deeper["ok"]) and heard == [TWO, 0] and e.dug_depth(p.x, p.y) > 0.4, heard == [0, 0], str(heard))
+	ok("HOLE", "the hole is one for both, each stroke its digger's", bool(res["ok"]) and bool(deeper["ok"]) and strokes == [TWO, 0] and e.dug_depth(p.x, p.y) > 0.4, heard == [TWO, 0] or heard.size() != 2, "%s, planted %s" % [str(strokes), str(heard)])
 	# his hand: made for him as the first player's is
 	var h := ValleyEarthHand.new()
 	h.slot = TWO
@@ -179,12 +201,27 @@ func _hole() -> void:
 	h.set_physics_process(false)
 	var deeds := lv.session.deeds
 	deeds.ensure()
-	var n := deeds.log.size()
-	h._deed(res, Vector3(p.x, lv.world.ground_y_at(p.x, p.y), p.y))
-	var last: Dictionary = deeds.log[-1] if deeds.log.size() > n else {}
-	ok("HOLE", "digging the town's ground is slot 1's deed, not slot 0's", int(last.get("slot", -1)) == TWO and int(last.get("agent", 0)) == deeds.join_slot(TWO), int(last.get("agent", 0)) == deeds.join_slot(0),
+	var deed_of := func(sl: int) -> Dictionary:
+		var n := deeds.log.size()
+		h.slot = sl
+		h._deed(res, Vector3(p.x, lv.world.ground_y_at(p.x, p.y), p.y))
+		h.slot = TWO
+		return deeds.log[-1] if deeds.log.size() > n else {}
+	var last: Dictionary = deed_of.call(TWO)
+	var wrong: Dictionary = deed_of.call(0)
+	var laid := func(d: Dictionary) -> bool: return int(d.get("slot", -1)) == TWO and int(d.get("agent", 0)) == deeds.join_slot(TWO)
+	ok("HOLE", "digging the town's ground is slot 1's deed, not slot 0's", laid.call(last), wrong.is_empty() or laid.call(wrong),
 		"%s by slot %s" % [last.get("kind", "none"), last.get("slot", "none")])
-	ok("HOLE", "his clods are his", e.capture_slot(TWO)["spoil"] == 7 and int(e.capture_slot(0).get("spoil", 0)) != 7, int(e.capture_slot(0).get("spoil", 0)) == 7)
+	var his := func() -> bool: return int(e.capture_slot(TWO).get("spoil", 0)) == 7 and int(e.capture_slot(0).get("spoil", 0)) != 7
+	var good: bool = his.call()
+	var first: Variant = e.hands.get(0)
+	e.hands[0] = h                                   # planted: one pair of hands for both
+	var one: bool = his.call()
+	if first == null:
+		e.hands.erase(0)
+	else:
+		e.hands[0] = first
+	ok("HOLE", "his clods are his", good, one)
 
 
 func _cache() -> void:
@@ -203,7 +240,9 @@ func _cache() -> void:
 	var hole := Vector3(at.x, e.ground_y(at.x, at.y), at.y)
 	var line := ew.cache.bury(lv, 0, hole, 20, {})
 	var mine: Array = ew.cache._caches(lv, 0)
-	ok("CACHE", "slot 0 buries twenty coppers of his own", line != "" and mine.size() == 1 and EarthWays.purse(lv, 0) == purse0 - 20 and EarthWays.purse(lv, TWO) == purse1, ew.cache._caches(lv, TWO).size() == 1)
+	var by := func(who: int, had: int, other: int, had2: int) -> bool:
+		return ew.cache._caches(lv, who).size() == 1 and EarthWays.purse(lv, who) == had - 20 and ew.cache._caches(lv, other).is_empty() and EarthWays.purse(lv, other) == had2
+	ok("CACHE", "slot 0 buries twenty coppers of his own", line != "" and by.call(0, purse0, TWO, purse1), by.call(TWO, purse1, 0, purse0))
 	if mine.is_empty():
 		return
 	var id := int((mine[0] as Dictionary)["id"])
@@ -215,7 +254,7 @@ func _cache() -> void:
 	lv.local_slot = 0
 	var has := func(l: Array) -> bool: return l.any(func(r: Dictionary) -> bool: return String(r["ref"]) == ref)
 	var took := ew.cache.take(lv, TWO, id)
-	ok("CACHE", "it is neither offered to slot 1 nor given to him", has.call(shown) and not has.call(shown1) and took == "" and ew.cache._caches(lv, 0).size() == 1 and EarthWays.purse(lv, TWO) == purse1, has.call(shown1))
+	ok("CACHE", "it is neither offered to slot 1 nor given to him", has.call(shown) and not has.call(shown1) and took == "" and ew.cache._caches(lv, 0).size() == 1 and EarthWays.purse(lv, TWO) == purse1, has.call(shown1) or not has.call(shown), took)
 
 
 func _place() -> void:
@@ -227,7 +266,7 @@ func _place() -> void:
 			good = good and raise(at) and put("bed", at + Vector3(1.0, 0.0, 1.0), 0) != 0
 		return good)
 	await frames(3)
-	ok("PLACE", "slot 1 raises three houses and a hearth", up and w.buildings(TWO).size() == 3 and w.buildings(0).size() == 1, w.buildings(0).size() == 3)
+	ok("PLACE", "slot 1 raises three houses and a hearth", up and w.buildings(TWO).size() == 3 and w.buildings(0).size() == 1, _one_for_both(func() -> bool: return w.buildings(TWO).size() == 3 and w.buildings(0).size() == 1))
 	if not up:
 		return
 	var none := hm.found(0, "Otherham")
@@ -241,7 +280,7 @@ func _place() -> void:
 	var told1 := String(ch.call(&"place_check", hm._person(TWO), int(p1["id"]), ValleyHamlet.ACT_RENAME, PackedInt64Array(), "Thirdham"))
 	ok("PLACE", "the Chronicle lets nobody else rename it", told0 != "ok" and told1 == "ok", told0 == told1, "slot 0: %s, slot 1: %s" % [told0, told1])
 	(hm.state[TWO] as Dictionary)["rent_tick"] = hm._now() - ValleyHamlet.TICKS_PER_MONTH
-	ok("PLACE", "nor take its rent", hm.rent_due(0) == 0 and not bool(hm.take_rent(0)["ok"]), hm.place(TWO).is_empty())
+	ok("PLACE", "nor take its rent", hm.rent_due(0) == 0 and not bool(hm.take_rent(0)["ok"]) and hm.rent_due(TWO) > 0, hm.rent_due(TWO) == 0, "%d are due to slot 1" % hm.rent_due(TWO))
 
 
 func _records(s: int) -> String:
@@ -259,7 +298,11 @@ func _save() -> void:
 	ok("SAVE", "slot 0 has what he had", now[0] == was[0] and w.buildings(0).size() == 1, now[0] == was[1])
 	ok("SAVE", "slot 1 has what he had: walls, place, clods, purse", now[1] == was[1] and w.buildings(TWO).size() == 3 and String(hm.place(TWO).get("name", "")) == "Secondham" and EarthWays.purse(lv, TWO) == purse1, now[1] == was[0],
 		"%s" % ["" if now[1] == was[1] else "\n    was %s\n    now %s" % [String(was[1]).right(400), String(now[1]).right(400)]])
-	ok("SAVE", "and the ground is as they left it", JSON.stringify(e.ledger.to_dict()) == holes, e.ledger.count == 0)
+	var same := JSON.stringify(e.ledger.to_dict()) == holes
+	var x := floori(c.x * 4.0)
+	var z := floori((c.y + 9.0) * 4.0)
+	e.dig(-1, [Vector3i(x, e.ledger.base_top(x, z) - 1, z)] as Array[Vector3i], &"spade")      # planted: one clod more
+	ok("SAVE", "and the ground is as they left it", same and holes.length() > 40, JSON.stringify(e.ledger.to_dict()) == holes)
 	# saved a second time, with nobody at slot 1's hands
 	var again: Dictionary = e.capture_slot(TWO)
 	ValleyEarth.planted = &"no_other_hands"
