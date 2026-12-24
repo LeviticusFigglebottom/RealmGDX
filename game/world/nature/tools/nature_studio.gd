@@ -1,7 +1,7 @@
 extends SceneTree
 ## The plants, trees and set pieces by themselves under the valley's kind of sun, for judging shapes and colours before
 ## walking to them. Needs a window.
-##   godot --path game --script res://world/nature/tools/nature_studio.gd -- out=<dir> [rows=plants,trees,under,pieces,cave]
+##   godot --path game --script res://world/nature/tools/nature_studio.gd -- out=<dir> [rows=plants,trees,under,pieces,cave] [dress=sand|red|ash|white]
 ##     [only=a,b] [season=0..4, its fraction how far through it] [hour=low] [snow=0..1, as much as lies at their feet]
 
 const Plants := preload("res://world/nature/plant_meshes.gd")
@@ -11,6 +11,7 @@ const FloraSet := preload("res://world/foliage/biome_flora_set.gd")
 const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
 
 var _out := ""
+var _dress := ""                       # pieces as a land wears them: dress=sand|red|ash|white
 var _rows: PackedStringArray = ["plants", "under", "trees", "pieces"]
 var _only: PackedStringArray = []
 var _season := 0.0
@@ -25,6 +26,7 @@ func _initialize() -> void:
 			"out": _out = a.substr(4)
 			"rows": _rows = v.split(",", false)
 			"only": _only = v.split(",", false)
+			"dress": _dress = v
 			"season": _season = float(v)
 			"hour": _low = v == "low"
 			"snow": _snow = float(v)
@@ -147,7 +149,7 @@ func _run() -> void:
 				elif row == "cave":
 					_cave(holder, nm, Vector3(x, 0, 0))
 				elif row == "pieces":
-					var r := Pieces.make(nm, 77 + i)
+					var r := Pieces.make(nm, 77 + i, Pieces.NEAR, _dress)
 					_mesh(holder, r, tmat, gmat, Vector3(x, 0, 0), 1.0, 2.0)
 				else:
 					var sc := 1.36 if row == "trees" else 1.0
