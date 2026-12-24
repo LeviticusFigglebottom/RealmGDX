@@ -1,5 +1,7 @@
-# Result 1224_015438_worldgen (part, 12 to come, 02:30 UTC, by GT3)
+# Result 1224_015438_worldgen (part, 12 to come, 02:33 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 43c67ffa8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**From 02:35 UTC the rest of this list runs on 50d05687**, the next commit of the branch (the mountains' climb as a slope; region_design.gd only): those rows name it.
 
 **test_settlement_planner is green on 43c67ffa: the four red rows of 3229fadb (hamlet of 3 buildings, landmarks, fisheries, rural_spread) are mended.** Green too: tiers, actors, biome_looks.
 
