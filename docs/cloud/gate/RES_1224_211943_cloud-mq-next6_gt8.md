@@ -1,4 +1,4 @@
-# Result 1224_211943_cloud-mq-next6_gt8 (part, 7 to come, 22:17 UTC, by GT8)
+# Result 1224_211943_cloud-mq-next6_gt8 (part, 7 to come, 22:18 UTC, by GT8)
 - branch: claude/cloud-mq-next6@8b537e29; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -41,4 +41,6 @@ ERRANDS: 5/5 passed
 ```
 
 **Taken by GT8, 22:00 UTC: test_data_packs, test_stories_journey, test_story_claim, test_story_marks, test_story_town, test_chroniclers, test_errands, test_carters, test_laws_journey, test_plea_book, test_pleas_live.** What is not named here is not mine.
+
+**test_data_packs, one row red, `cache.no_pack_still_hits_the_shipped_files`:** no inn is found in the shipped cache under the key of this tree (ea4f5e86). The same suite is red on other branches of today that are not baked (d21035ec and its parent da4f449c, 5c76c3f2) and green on the baked playtest: it wants the bake, which the lead makes once a join.
 
