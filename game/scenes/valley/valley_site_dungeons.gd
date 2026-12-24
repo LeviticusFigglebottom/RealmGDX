@@ -267,9 +267,9 @@ func prefetch(slot: int, level := -1) -> bool:
 	var slain: Array = (save.site_state(String(site.site_id)).get("packs_slain", []) as Array).duplicate() if save != null else []
 	var jobs: Dictionary = _pending.get_or_add(slot, {})
 	if jobs.has(lv):
-		if (jobs[lv].slain as Array) == slain:
+		if (jobs[lv].slain as Array) == slain and is_same(jobs[lv].plan, site.plan):
 			return true
-		_drop_job(slot, lv)                    # packs fell since: they must not stand up again
+		_drop_job(slot, lv)                    # packs fell since: they must not stand up again; or the place has another plan now
 		jobs = _pending.get_or_add(slot, {})   # (dropping the last job lets go of the slot's list: a new one, or the job is lost)
 	var plan: Dictionary = site.plan
 	var opened := open_ids(save, String(site.site_id))
@@ -279,7 +279,7 @@ func prefetch(slot: int, level := -1) -> bool:
 	var task := WorkerThreadPool.add_task(func() -> void:
 		out[0] = ValleySiteDungeons.prepare(plan, lv, opened, want_vis, slain, delve),
 		true, "site dungeon level")
-	jobs[lv] = {level = lv, task = task, out = out, slain = slain, steps = null, ctx = {}, ready = false}
+	jobs[lv] = {level = lv, plan = plan, task = task, out = out, slain = slain, steps = null, ctx = {}, ready = false}
 	return true
 
 

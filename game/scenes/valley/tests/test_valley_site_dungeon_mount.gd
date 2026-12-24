@@ -18,6 +18,7 @@ extends SceneTree
 ##   SM10 the site's own occupants: fielded as a bestiary in its slot, the player's foes there (not the barrow's), loot
 ##        wired to the valley economy; putting down a whole pack submits a slay and the pack is not fielded again
 ##   SM11 a site level's pools have a water field of their own, wet edge to edge (centre row too); past the rim is dry
+##   SM15 a level built ahead from a plan the place no longer has is dropped and built again
 ## [NEEDS PC GPU REVIEW] the look of a site level (mesh, materials, lights) is not judged here.
 ## godot --headless --path game --script res://scenes/valley/tests/test_valley_site_dungeon_mount.gd
 
@@ -439,6 +440,23 @@ func _region_on() -> void:
 		var took := Time.get_ticks_msec() - t0
 		_ok(ready and bool(r.ok) and int(r.level) == next, "SM14 the level behind the stair was built ahead of him; going down took %d ms on the main thread" % took)
 		sd.take_link(lslot, by)
+
+		# SM15: a place that is given another plan meanwhile (SiteAfterLive, a load) is not entered as it was before; one
+		# whose plan is the same keeps the level that waits
+		var sid15 := String(sts.site_id)
+		var plans15: Dictionary = sd.roster().plans_by_site_id
+		var was15: Dictionary = plans15[sid15]
+		sd.prefetch(lslot, next)
+		var one: Dictionary = (sd._pending[lslot] as Dictionary)[next]
+		sd.prefetch(lslot, next)
+		var stays := is_same((sd._pending[lslot] as Dictionary)[next], one)
+		var other15 := was15.duplicate(true)
+		plans15[sid15] = other15
+		sd.prefetch(lslot, next)
+		var now15: Dictionary = (sd._pending[lslot] as Dictionary)[next]
+		_ok(stays and not is_same(now15, one) and is_same(now15.plan, other15), "SM15 a level that waits is the one of the plan the place has now (same plan: kept %s)" % stays)
+		plans15[sid15] = was15
+		sd._drain(lslot)
 
 	# SM13: a save from before a level changed its shape: where he stood there is rock now, so he stands at its entrance;
 	# where there is still floor he stays (the barrow's slot and a site's)
