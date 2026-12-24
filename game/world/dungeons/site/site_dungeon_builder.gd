@@ -684,6 +684,9 @@ class _B extends RefCounted:
 	## The cavern a lord has made his: clear_h clear at the rim of his fight and beyond it, the room's own height over
 	## its middle, and swells between, wide ones and small. From floor to roof every column of the room is open in one piece, so no
 	## crumb of rock is left hanging in the air.
+	## As far before him as a lord's blow comes, in voxels: from the edge of his ring it still wants its height there.
+	const LORD_REACH := 30
+
 	func _lord_dome(rm: Dictionary) -> void:
 		var lo: Vector3i = rm.lo
 		var hi: Vector3i = rm.hi
@@ -717,7 +720,9 @@ class _B extends RefCounted:
 					while w < t and d[lay * w + i] != 0:
 						w += 1
 					vol.set_voxel(x, fy, z, rock_id)
-					if w - fy > 30:                       # higher than a way is cut: rock to the roof, or the way leaves its top in the air
+					# higher than a way is cut: rock to the roof, or the way leaves its top in the air; and no low roof over a
+					# foot of rock where his blow comes
+					if w - fy > 30 or (far <= cr + LORD_REACH and t + 1 - fy < low):
 						vol.fill_column(x, z, w, t + 1, rock_id)
 					else:
 						vol.fill_column(x, z, w, t + 1, 0)
@@ -728,7 +733,9 @@ class _B extends RefCounted:
 				var over := y + 1                     # the roof as the rock swells over the room
 				if up == 0:                           # beyond the fight: no higher than its rim
 					var roll := 9.0 * VoxelVolume.value_noise(x / 21.0, z / 21.0, 31) + 3.0 * VoxelVolume.value_noise(x / 6.0, z / 6.0, 29)
-					up = mini(over, fy + low + 1 + int(roll * 0.4))
+					up = fy + low + 1 + int(roll * 0.4)
+					if far > cr + LORD_REACH:
+						up = mini(over, up)
 				up = mini(up, y1)
 				vol.fill_column(x, z, fy, up, 0)
 				if over > up:
@@ -740,9 +747,9 @@ class _B extends RefCounted:
 
 	## On the floor a room is fought on (rm.clear about its middle).
 	func _on_fight(rm: Dictionary, x: int, z: int) -> bool:
-		var cr := int(rm.clear)
+		var cr := int(rm.clear) + (LORD_REACH if int(rm.clear_h) > 0 else 0)
 		var c: Vector2i = rm.c
-		return cr > 0 and (x - c.x) * (x - c.x) + (z - c.y) * (z - c.y) < cr * cr
+		return int(rm.clear) > 0 and (x - c.x) * (x - c.x) + (z - c.y) * (z - c.y) < cr * cr
 
 	## The onion-shell stones of a blob room: the wall rock with flowstone, a second rock and the room's own tint
 	## mixed in (fill_blob picks by noise along the list, so the mix reads as patches and bands).
@@ -1246,7 +1253,9 @@ class _B extends RefCounted:
 			return
 		var top := int(hi.y)
 		var cg := ceil_g if natural else wg
-		var ways: Array[PackedFloat32Array] = _arc_of(rm) if String(rm.shape) in ["round", "tower", "octagon"] else []
+		var ways: Array[PackedFloat32Array] = []
+		if String(rm.shape) in ["round", "tower", "octagon"]:
+			ways = _arc_of(rm)
 		for x in range(lo.x - 1, hi.x + 1):
 			for z in range(lo.z - 1, hi.z + 1):
 				if inside(rm, x, z) and air(x, fy, z):
