@@ -148,6 +148,7 @@ var hits_log: Array = []      # every hit this actor dealt [{target, zone, dir, 
 var slip_look_m := 0.05       # _slip_out: so far the way must be free, more than the margin, or he would creep into every wall; 0: off (tests)
 var _nowhere := 0              # ticks in which he wanted to go and got nowhere
 const SLIP_AFTER := 10
+static var steps_ask := true  # _step_up takes only ground he can stand on (tests set it false to show what it was: he stepped his way up any hillside)
 var ground_steps := 0         # how many times _step_up climbed from the floor (MAX_STEP branch)
 var wall_steps := 0           # cloud SK act: of those, how many only the climber could make
 var air_steps := 0            # how many times it mantled from the air (AIR_STEP branch)
@@ -963,6 +964,9 @@ func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> voi
 		if player and (not landed or (was_floor and rise < 0.25 * S) or (slid and not _floor_under_centre())):
 			global_position = was
 			continue
+		if player and landed and steps_ask and not _could_stand(kc, flat.normalized()):
+			global_position = was
+			continue
 		if rise > 0.0:
 			step_smooth -= rise
 		if velocity.y < 0.0:
@@ -1009,6 +1013,18 @@ func _step_over(from: Transform3D, flat: Vector3, dt: float, slide_ok: bool) -> 
 			_slid = true
 			return slide
 	return Vector3.INF
+
+
+## Whether the ground a step came down on is no steeper than he can stand on. The touch itself does not tell: on a stair's edge
+## the round foot meets it as steeply as on a hillside. The face just past it does: a tread is level, a hillside is not.
+func _could_stand(kc: KinematicCollision3D, dir: Vector3) -> bool:
+	var least := cos(floor_max_angle + 0.01)
+	if kc.get_normal().y >= least:
+		return true
+	var at := kc.get_position() + dir * 0.04
+	var q := PhysicsRayQueryParameters3D.create(at + Vector3(0, 0.3, 0), at - Vector3(0, 0.2, 0), 1, [get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	return hit.is_empty() or (hit["normal"] as Vector3).y >= least
 
 
 ## A walkable surface under the capsule's centre within a step and a bit below the feet (a stair tread
