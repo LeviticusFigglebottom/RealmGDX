@@ -165,6 +165,8 @@ static func points_of(design: RegionDesign, kit: Object = null) -> Array:
 		var wares := wares_of(rec, c)
 		for si in (c["stalls"] as Array).size():
 			var st: Dictionary = ((c["stalls"] as Array)[si] as Dictionary).duplicate()
+			if (wares[si] as Array).is_empty():
+				continue
 			st["goods"] = wares[si]
 			var at := Vector3.INF
 			if st.has("piece_index"):
@@ -218,7 +220,8 @@ static func nearest(points: Array, pos: Vector3, reach_m: float) -> Dictionary:
 	return best
 
 
-## What each stall of the cast `c` lays out, in the order of c["stalls"] (settlement_people.json "stall_row"). The cast
+## What each stall of the cast `c` lays out, in the order of c["stalls"], [] where nobody trades (settlement_people.json
+## "stall_row"). The cast
 ## gives every stall the place's own goods, and a timber town's twenty stalls sold timber twenty times (QA AUDIT_6).
 static func wares_of(rec: Dictionary, c: Dictionary) -> Array:
 	var cf: Dictionary = SettlementPeople._data(SettlementPeople.PEOPLE_REL).get("stall_row", {})
@@ -231,29 +234,39 @@ static func wares_of(rec: Dictionary, c: Dictionary) -> Array:
 	var work := {}
 	for r: Dictionary in c["residents"]:
 		work[String(r["id"])] = String(types.get(String(r["work"]), ""))
-	var row := (c["stalls"] as Array).filter(func(s: Dictionary) -> bool: return s.has("piece_index")).size()
-	var a_row := row >= int(cf.get("row_from", 4)) and not rounds.is_empty()
+	var a_row := (c["stalls"] as Array).size() >= int(cf.get("row_from", 4)) and not rounds.is_empty()
+	var no_trade: Array = cf.get("no_trade", []) if a_row else []
+	# A square of one or two stalls has no room for a stall a ware: its keeper lays out two of the rounds side by side.
+	var each := 2 if (c["stalls"] as Array).filter(func(s: Dictionary) -> bool: return s.has("piece_index")).size() <= 2 else 1
+	var laid := {}        # what the place's stalls have already
 	var out: Array = []
-	var at := 0           # which stall of the row
+	var at := 0           # which stall of the place
 	var turn := 0         # which of the rounds comes next
 	for s: Dictionary in c["stalls"]:
 		var goods: Array = s.get("goods", [])
-		if s.has("building"):
-			goods = by_work.get(String(types.get(String(s["building"]), "")), goods)
+		if s.has("building") and String(types.get(String(s["building"]), "")) in no_trade:
+			out.append([])
+			continue
+		var own: Variant = by_work.get(String(types.get(String(s["building"]), "")) if s.has("building") else String(work.get(String(s["seller"]), "")))
+		if own is Array and (s.has("building") or (a_row and at > 0 and not laid.has_all(own as Array))):
+			goods = own
 		elif a_row:
-			var own: Variant = by_work.get(String(work.get(String(s["seller"]), "")))
 			if at == 0:
 				goods = rec.get("goods", goods)
-			elif own is Array:
-				goods = own
 			else:
 				turn += 1
 				var of_people: Variant = by_people.get(String(rec.get("culture", "")))
 				if of_people is Array and turn % maxi(2, int(cf.get("people_every", 4))) == 0:
 					goods = of_people
 				else:
-					goods = rounds[(turn - 1) % rounds.size()]
+					goods = []
+					for k in each:
+						for g: Variant in rounds[(turn - 1 + k) % rounds.size()]:
+							if not goods.has(g):
+								goods.append(g)
 			at += 1
+		for g2: Variant in goods:
+			laid[g2] = true
 		out.append(goods.duplicate())
 	return out
 

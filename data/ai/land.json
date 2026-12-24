@@ -39,8 +39,8 @@
     "doc": "A cast is FarmingFishingSim.cast_fishing (river table, seasons) gated by the hour (bite_by_hour: dawn and dusk bite best) and by the pool's own stock: every fish landed takes one; under thin_below fewer bite; at 0 nothing does until it has had a day or more. Landed fish are Meat & Fish stacks in the ItemLedger marked with the tick they were caught (the creel); their freshness is ItemLedger.compute_item_freshness over spoil_days (salted_spoil_days once salted) at ambient_c; the oldest are sold first, and a stack that has spoilt is thrown out at the day's turn."
   },
   "quarry": {
-    "dig_min": 60, "dig_stamina": 30, "stock_max": 3, "regen_per_day": 2, "stone": [1, 2], "iron_chance": 0.15,
-    "doc": "A shift at the face: stone (1-2) and sometimes a lump of iron ore, while the face's loose stock lasts; it is worked back over the days."
+    "dig_min": 60, "dig_stamina": 30, "stock_max": 8, "regen_per_day": 6, "stone": [1, 2], "iron_chance": 0.15,
+    "doc": "A shift at the face: stone (1-2) and sometimes a lump of iron ore, while the face's loose stock lasts; it is worked back over the days. Six blocks a day are four or five hours at the face: at a fair price they feed a man and leave a little (test_n_week_e2e); where stone is dear, market.want_goods keeps them from printing money."
   },
   "hunt": {
     "hunt_min": 120, "hunt_stamina": 35, "stock_max": 3, "regen_per_day": 1, "hit_chance": 0.55, "meat": [1, 2],
@@ -68,12 +68,14 @@
     "dearth_max_bp_by_good": {"luxury": 6000, "tools_weapons": 6000,
       "grain": 10000, "meat_fish": 6000},
     "day_stock_goods": ["grain"],
+    "want_goods": ["stone"],
     "short_at_bp": 15000,
     "short_glut_step_bp": 1500,
     "short_glut_max_bp": 8000,
     "chronicle_units": {"grain": 50, "meat_fish": 50, "timber": 40, "stone": 12, "iron": 4, "tools_weapons": 6, "cloth": 20, "luxury": 2},
     "own_trade": {"sold": "cheaper since you sold yours here", "bought": "dearer since you bought it up"},
     "doc_chronicle_units": "Cloud W: how much of the Chronicle's own stock one measure at a market is (ValleyTradeFlow sends every trade there as the player's command). Wares: about a fiftieth of what a town of two thousand uses in a month, so a load of sixteen is felt in a small town's own price for weeks and hardly in a city's. Food: the fiftieth of a stock the stalls show.",
+    "doc_want": "Cloud W: goods beside the day_stock_goods whose want is soon stilled: a town that asks short_at_bp of the base or more pays its price for the first measures only (short_glut_step_bp each). Stone, since the quarry face gives a full day's work.",
     "doc_day_stock": "Cloud W (QA 2026-12-23, the burnt granary): a stall sells a day_stock good until its dearth is full (grain: 10000 / 500 = 20 measures), then no more that day; half comes back each dawn with the dearth. A town in want (the board's price at short_at_bp of the base or more) pays its price for the first measures only: each one sold there lowers it by short_glut_step_bp, down to short_glut_max_bp under it. Buying grain for a town in want is not limited (the relief of a famine).",
     "doc_dearth": "Cloud W (AUDIT_2 #3, the luxury run): each unit the player buys makes the good dearer at that town's stalls by dearth_step_bp (a negative glut, at most dearth_max_bp above the board's mean); it eases by decay_per_day like a glut. Luxury is a thin market: its steps are larger, so carrying it between towns pays about twice a day's work, not five times.",
     "doc_lots": "Cloud W (docs/cloud/w/MONEY_IN.md): each unit of a lot goes at its own price: a buyer pays the price before his unit is gone, a seller gets the one it leaves, at the country's stalls too (ValleyLand.unit_bp). A dear good's glut steps are large, so that one cart of any good brings at most about two honest days; the town's own prices still differ as they did. Loosen a step or the purse and test_w_no_money_loop says so.",

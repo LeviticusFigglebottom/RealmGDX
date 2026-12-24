@@ -1090,10 +1090,11 @@ func glut_bp(good: StringName) -> int:
 
 
 ## Is the town in want of `g`: does the Chronicle's own board ask market.short_at_bp of its base price or more? Asked of the
-## day_stock_goods alone (grain): cloth or luxury may stand that high in any good year.
+## day_stock_goods (grain) and want_goods (stone) alone: cloth or luxury may stand that high in any good year.
 func in_want(g: String, board_bp := -1) -> bool:
 	var asks := board_bp if board_bp >= 0 else int((shared.get("base_bp", {}) as Dictionary).get(g, BP))
-	return g in (cfg("market").get("day_stock_goods", []) as Array) and asks >= int(cfg("market").get("short_at_bp", 15000))
+	var m := cfg("market")
+	return (g in (m.get("day_stock_goods", []) as Array) or g in (m.get("want_goods", []) as Array)) and asks >= int(cfg("market").get("short_at_bp", 15000))
 
 
 ## How many more of `g` the stalls sell today (market.day_stock_goods: until its dearth is full); -1: no such bound.

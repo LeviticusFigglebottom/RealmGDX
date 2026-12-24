@@ -144,7 +144,7 @@ func _far() -> void:
 
 ## FH7: a town's row of stalls lays out several kinds, each at its own keeper's (QA AUDIT_6: twenty times timber).
 func _row_of_wares(stalls: Array) -> void:
-	var row := stalls.filter(func(pt: Dictionary) -> bool: return (pt["stall"] as Dictionary).has("piece_index"))
+	var row := stalls
 	var kinds := func(cards: Array) -> int:
 		var seen := {}
 		for goods: Array in cards:
@@ -158,7 +158,7 @@ func _row_of_wares(stalls: Array) -> void:
 			cards.append(goods)
 		await _shut()
 	var want := 3 if row.size() >= int(SettlementPeople._data(SettlementPeople.PEOPLE_REL)["stall_row"]["row_from"]) else 1
-	_gate("FH7", cards.size() >= mini(want, row.size()) and int(kinds.call(cards)) >= want, "the row lays out %d kinds of ware or more (%d stalls in the row, %d in the town)" % [want, row.size(), stalls.size()], str(cards))
+	_gate("FH7", cards.size() >= want and int(kinds.call(cards)) >= want, "the town's stalls lay out %d kinds of ware or more (%d stalls)" % [want, row.size()], str(cards))
 	# planted: the cast's own goods, as every stall sold them before
 	var raw := row.map(func(pt: Dictionary) -> Array: return SettlementServices.tradable((SettlementServices.cast_of(pt["rec"], SettlementServices.design_of(v).seed_val)["stalls"] as Array).filter(
 		func(s: Dictionary) -> bool: return s["id"] == pt["id"])[0]["goods"], pt["rec"]))
