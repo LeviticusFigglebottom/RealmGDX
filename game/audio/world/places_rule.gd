@@ -133,7 +133,7 @@ func recipe(place: String) -> Dictionary:
 		var ds: Dictionary = doc.get("dungeons", {})
 		return ds.get(place, ds.get("under:cave", {}))
 	var bs: Dictionary = doc.get("biomes", {})
-	return bs.get(place, bs.get("temperate_meadow", {}))      # land: ok, the sounds a land without a row of its own borrows
+	return bs.get(place, bs.get("temperate_meadow", {}))    # land: ok, the sounds of a land that has none of its own
 
 
 func is_under(place: String) -> bool:

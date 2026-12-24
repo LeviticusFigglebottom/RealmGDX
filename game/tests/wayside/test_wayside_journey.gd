@@ -188,7 +188,12 @@ func _talk_and_rest(v: LivingValley, ws: WaysideLife, rum: FakeRumours) -> void:
 	vt.hp = vt.max_hp * 0.4
 	var hour0 := v.atmosphere_rig.get_hour() if v.atmosphere_rig != null else -1.0
 	var tick0 := int(v.session.chronicle.get_tick())
+	var offered := LJ.prompt(v)
+	var fight := ValleyKeyGate.fight_on(v)
+	var gone := ws.scene_by_id(v, String(camp["id"])).is_empty()
+	print("INFO at the fire: %s | all E could take: %s | quiet %s" % [ws.scenes_now(v).map(func(x: Dictionary) -> String: return "%s %s %.1f" % [x["id"], x["kind"], (x["pos"] as Vector2).distance_to(camp["pos"])]).slice(0, 5), str(v.interact_candidates()).left(400), str(ValleyLife.of(v).quiet.standing())])
 	await LJ.press(self, v, &"interact")
+	var there := LJ.card_ids(v)
 	var ok := LJ.press_card(v, "rest")
 	for _i in 3:
 		await process_frame
@@ -196,7 +201,8 @@ func _talk_and_rest(v: LivingValley, ws: WaysideLife, rum: FakeRumours) -> void:
 	var hour1 := v.atmosphere_rig.get_hour() if v.atmosphere_rig != null else -1.0
 	_gate("WJ7", ok and int(out.get("minutes", 0)) == 60 and vt.hp > vt.max_hp * 0.55 and int(v.session.chronicle.get_tick()) >= tick0 + 60
 		and absf(fposmod(hour1 - hour0, 24.0) - 1.0) < 0.1, "resting at the camp: an hour passes (the sky with it) and hurts mend",
-		"%d min, hp %.0f/%.0f, sky %.2f -> %.2f" % [int(out.get("minutes", 0)), vt.hp, vt.max_hp, hour0, hour1])
+		"%d min, hp %.0f/%.0f, sky %.2f -> %.2f; the HUD '%s', the card %s, he %.1f m off, a fight %s" % [int(out.get("minutes", 0)), vt.hp, vt.max_hp, hour0, hour1, offered, str(there),
+			Vector2(v.player_actor.global_position.x, v.player_actor.global_position.z).distance_to(camp["pos"]), "no" if fight == &"" else "with " + String(fight)] + (", the scene is gone" if gone else ""))
 	await LJ.press(self, v, &"interact")
 	var camp2 := ws.scene_by_id(v, String(camp["id"]))
 	if not camp2.is_empty() and "rest" in Array(LJ.card_ids(v)):

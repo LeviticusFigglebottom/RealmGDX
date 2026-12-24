@@ -120,7 +120,7 @@ static func facts(realms: int, realm: Dictionary, held: int, ov: Dictionary, all
 		rule = "wide" if int(SIZES.get(String(ov.get("world.size", "medium")), 2)) >= WIDE and _level(ov, "politics.war_frequency", 1) < HABIT else "feuding"
 	var out := {"rule": rule, "hold": "" if realm.is_empty() else ("shaky" if minf(float(realm.get("legitimacy", 1.0)), float(realm.get("cohesion", 1.0))) < SHAKY else "firm"),
 		"realms": realms, "realms_said": NUMBERS[realms] if realms < NUMBERS.size() else "a score of", "share": snappedf(share, 0.01), "wars": int(realm.get("wars", 0)),
-		"magic": String(ov.get("magic.legality", "culture")), "climate": String(ov.get("world.climate", "temperate"))}      # land: ok, the world's rule as people speak of it, no land
+		"magic": String(ov.get("magic.legality", "culture")), "climate": String(ov.get("world.climate", "temperate"))}    # land: ok, the rule the realm was made with, no place
 	out.merge(levels(ov))
 	out["deep"] = deep_level(ov)
 	out["borders"] = rule == "feuding" or _level(ov, "politics.war_frequency", 1) >= HABIT
