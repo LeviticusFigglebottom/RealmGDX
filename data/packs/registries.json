@@ -4480,11 +4480,16 @@
    "collections": []
   },
   {
+   "id": "themes.towns.council_hall",
+   "match": "themes/*/towns/council_hall.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.duty",
    "match": "themes/*/towns/duty.json",
-    "collections": []
-   },
-   {
+   "collections": []
+  },
+  {
    "id": "themes.towns.homes",
    "match": "themes/*/towns/homes.json",
    "collections": []
@@ -4495,8 +4500,18 @@
    "collections": []
   },
   {
+   "id": "themes.towns.election",
+   "match": "themes/*/towns/election.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.blessings",
    "match": "themes/*/towns/blessings.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.fair",
+   "match": "themes/*/towns/fair.json",
    "collections": []
   },
   {

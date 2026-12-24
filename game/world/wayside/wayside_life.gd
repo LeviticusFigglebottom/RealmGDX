@@ -40,6 +40,7 @@ var recomputes := 0
 var _sites: Array = []
 var _roads: Dictionary = {}
 var _junctions: Array = []
+var _others: Array = []         # the country's other settlements, Vector3(x, z, radius)
 var _for_world := 0
 var _res: Dictionary = {}
 var _res_key := ""
@@ -133,7 +134,20 @@ func _ensure_sites(lv: Node) -> void:
 	var water := Callable()
 	if ls != null and ls.has_method(&"_query_river_info"):
 		water = func(x: float, z: float) -> float: return float((ls.call(&"_query_river_info", x, z) as Vector2).x)
-	_sites = WaysideModel.sites_for(d, _roads, anchors, water, _junctions, Vector2.ZERO)
+	_others = _other_towns(w)
+	_sites = WaysideModel.sites_for(d, _roads, anchors, water, _junctions, Vector2.ZERO, _others)
+
+
+## The country's settlements besides the walked one, Vector3(x, z, radius); [] with the country off.
+static func _other_towns(w: Object) -> Array:
+	var reg: Variant = w.get(&"region") if w != null else null
+	var design: Variant = (reg as Object).get(&"design") if reg is Object and is_instance_valid(reg) else null
+	var out: Array = []
+	if design is Object:
+		for rec: Dictionary in ((design as Object).get(&"settlement_recs") as Array):
+			var c: Vector2 = rec["pos"]
+			out.append(Vector3(c.x, c.y, float(rec.get("radius", 54.0))))
+	return out
 
 
 ## The facts the scenes are drawn from: the day, the hour block, the season, war, a fair, deaths, executions, traces.
@@ -801,7 +815,7 @@ func _tick_animals(lv: Node, pos: Vector3, dt: float) -> void:
 	var st := lg.slot(slot)
 	var prev: Vector3 = _last_pos.get(slot, Vector3.INF)
 	_last_pos[slot] = pos
-	var in_town := Vector2(pos.x, pos.z).length() < float(a.get("town_clear_m", 85.0))
+	var in_town := Vector2(pos.x, pos.z).length() < float(a.get("town_clear_m", 85.0)) or WaysideModel.in_other_town(Vector2(pos.x, pos.z), _others)
 	if prev.is_finite() and not in_town:
 		var step := Vector2(pos.x - prev.x, pos.z - prev.z).length()
 		if step < TELEPORT_M:
