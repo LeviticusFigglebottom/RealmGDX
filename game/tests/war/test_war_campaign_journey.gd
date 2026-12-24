@@ -162,7 +162,10 @@ func _close_cards() -> void:
 	for _i in 4:
 		if not v._is_any_modal_open():
 			return
-		await _press(&"ui_cancel")
+		# A talk (somebody took the key at the Flagon's door) is left by the back key's own action, as Esc and the pad's B
+		# send it: `ui_cancel` alone, which no real key sends by itself, says nothing to it.
+		var talking := v.hud_orchestrator != null and v.hud_orchestrator.is_dialogue_open()
+		await _press(&"menu_back" if talking else &"ui_cancel")
 		await _frames(2)
 	if v._is_any_modal_open():
 		print("  STILL OPEN after four cancels: %s; card %s %s" % [_open_things(), str(_card_ids()), _card_text().left(200)])

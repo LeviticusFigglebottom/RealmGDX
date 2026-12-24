@@ -411,7 +411,19 @@ func _test_live_inn_scene_and_first_10_minutes() -> void:
 	var second_hand_speaker := ""
 	var second_hand_line := ""
 	var second_hand_hops := 0
-	for cand_actor: RigActor in [wendel, mags, marta, brannoc]:
+	# Whoever of the house did not see it: which regulars sit there that evening, and who of them saw, is the world's own draw.
+	var asked: Array[RigActor] = [wendel, mags, marta, brannoc]
+	for nid: int in b.npcs:
+		if not (b.npcs[nid] in asked):
+			asked.append(b.npcs[nid])
+	for na: RigActor in asked:
+		var top := 0
+		for ir2 in b.store.info_of(na.actor_id):
+			var ev2: Dictionary = b.store.events.get(int(ir2.event), {})
+			if not (ev2.get("actors", []) as Array).is_empty() and int(ev2.actors[0][0]) == pid:
+				top = maxi(top, int(ir2.hops))
+		print("      %s: saw it %s, in the room %s, heard at %d removes" % [b.store.first_name(na.actor_id), na.actor_id in tobble_witnesses, na.is_present(), top])
+	for cand_actor: RigActor in asked:
 		if cand_actor.actor_id in tobble_witnesses or not cand_actor.is_present():
 			continue
 		var hops_c := 0
