@@ -1,6 +1,8 @@
-# Result 1224_011500_cloud-x-join4 (part, 10 to come, by GT6)
+# Result 1224_011500_cloud-x-join4 (part, 9 to come, by GT6)
 - branch: claude/cloud-x-join4 @ 41145e8b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **8 pass, 5 red, 10 to come**; SCRIPT ERROR lines: 12; leak or orphan lines: 18
+- **8 pass, 5 red, 9 to come**; SCRIPT ERROR lines: 12; leak or orphan lines: 18
+
+1 name(s) not on the branch, not run.
 
 Taken by GT6, 24 December 01:14 UTC, since GT7 has more than 500 rows of next5 before it; it comes after key-looks and chart-survey-b.
 
@@ -25,6 +27,7 @@ Taken by GT6, 24 December 01:14 UTC, since GT7 has more than 500 rows of next5 b
 | test_we_poaching_e2e | 41145e8b | pass | 171 | 4.0 | 0 |
 | test_we_horse_e2e | 41145e8b | pass | 189 | 4.1 | 0 |
 | test_w_watch_comes | 41145e8b | **FAIL** rc=2 | 132 | 3.8 | 0 |
+| test_people_save | 41145e8b | **NOT RUN** | 0 |  | 0 |
 
 **test_first_ten_minutes** @ 41145e8b (rc=1, 526 s)
 ```
@@ -84,4 +87,9 @@ SUMMARY 111/112
 ```
   [FAIL] [WF2] the same evening the town speaks of the fire  -- 0 of 8; ""; reasons ["plenty"], fire 
   [FAIL] [WF3] two days on it is past, and still spoken of  -- 0 of 8; ""
+```
+
+**test_people_save** @ 41145e8b (rc=-2, 0 s)
+```
+no such suite on this commit
 ```
