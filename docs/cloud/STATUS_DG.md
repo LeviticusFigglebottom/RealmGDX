@@ -4,7 +4,14 @@ Linux headless only; any render is `llvmpipe / NOT GPU-verified`. How the parts 
 
 **2026-12-24 17:15 UTC: new session started** (fifth, after the usage limit). Found on origin after the last line: `claude/cloud-dg-join6` 4a3b065f9 = `cloud-dg-next6` + centuries + `cloud-z-next6` 0515da930. I go on from that: toolchain, keep and perils proved and joined, then one sha.
 
-## Now, 24 December 03:00 UTC (fourth session, fresh account; read this before the handoff below)
+## Now, 24 December 18:00 UTC (fifth session)
+| Branch | State |
+|---|---|
+| `claude/cloud-dg-join7` | **the next READY, not yet**: the whole joined tree on `cloud-z-next6` 0515da930 with centuries, keep (country, second player, fire over a save, carts) and perils (fire, beasts, the dead, settlers who stand) in it. The new suites have run for the first time; most rows green, the reds so far were faults of the suites themselves, mended and running again |
+| `claude/cloud-dg-bodies-a` | the owner's order: kurgan, hillfort, ruined_tower, then battlefield, plague_pit, mausoleum_row, giant_grave, bog_body_site, cliff_dwellings (one worker) |
+| `claude/cloud-dg-bodies-b` | shipwreck, drowned_village, bandit_camp, then frozen_ship, stilt_village_ruin, sand_swallowed_caravan, smugglers_cove, wreckers_light (one worker) |
+
+## Now, 24 December 03:00 UTC (fourth session; older)
 | Branch | Commit | State |
 |---|---|---|
 | `claude/cloud-dg-next6` | 425575587 | our whole joined tree with `cloud-z-next6` 9431500c1 merged in (5 files settled). Every script loads; data tools: all gates pass, overhaul checks pass; `test_earth_ground`, `test_hand_bars` green. **Lane's Godot suites running here and asked of the runners (`REQ_1224_030000`, `_030001`): not READY yet** |
