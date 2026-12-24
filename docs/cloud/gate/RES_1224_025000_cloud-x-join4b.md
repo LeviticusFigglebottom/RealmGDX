@@ -1,6 +1,6 @@
-# Result 1224_025000_cloud-x-join4b (part, 18 to come, by GT6)
+# Result 1224_025000_cloud-x-join4b (part, 17 to come, by GT6)
 - branch: claude/cloud-x-join4 @ 6062716f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **5 pass, 0 red, 18 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
+- **6 pass, 0 red, 17 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 6
 
 1 name(s) not on the branch, not run.
 
@@ -15,6 +15,7 @@ Names that are not on the commit, and what runs in their place: test_db_delve_bo
 | test_barrow_mouth | 6062716f | pass | 251 | 4.2 | 0 |
 | test_town_reasons | 6062716f | pass | 191 | 2.5 | 0 |
 | test_rumours_journey | 6062716f | pass | 249 | 3.9 | 0 |
+| test_life_factions | 6062716f | pass | 1149 | 3.9 | 0 |
 
 **test_db_delve_bots** @ 6062716f (rc=-2, 0 s)
 ```
