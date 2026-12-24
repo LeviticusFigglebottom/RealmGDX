@@ -201,6 +201,50 @@ Tests: `test_wild_places_change` (New Journey by clicks, keys and card buttons o
 with planted faults. PC-lane edit, function-scoped: `game/scenes/valley/valley_combat_encounters.gd` (`wolves_lie_low`,
 `set_wolves_lie_low`, one term in `_tick_wolf`).
 
+## Two places the past has left (SP orders A96 and G143, 2026-12-23)
+
+Two places near home, 84 to 215 m from the middle of the town and 9 to 38 m off a road, that this world's own history puts there. Which event,
+and so what stands there, is read from the Chronicle; no two worlds need have the same.
+
+**The picture stone.** A slab in what is left of a wall. Its face is one low relief of the event that touched this town most: twenty kinds of
+event, twenty pictures, put together from marks (figures, towers, flames, the realms' own arms), with the season in its sky, more dead where
+more fell, and the year in strokes. E: kneel and read it (picture, year, the Chronicle's own sentence); find the year in the Chronicle (the
+book opens at the leaf where the same event stands); scrape the moss off (45 minutes, the old red shows, candles stand there from the next
+day); or prise the bronze out (9 copper, a face goes with it, a theft by day). A stone never changes its mind: its event is kept with the save.
+
+**The dark place.** One of four, by what happened here lately:
+
+| What happened | What stands there | Who is there | Who in town takes the word |
+| --- | --- | --- | --- |
+| a battle or a taking in a war not yet over | a field, its dead under cloaks | a sister who looks for her brother | Sister Odile Vane |
+| a hanging | a gibbet and its board | somebody who brings flowers at dusk | Captain Torwald Reed |
+| hunger or sickness | a lime pit, a bell on a post | the man with the cart | Matron Edyth Barrow |
+| a sack, raiders or a fire | a burnt farm | the farmer and a chest | Old Wendel Marsh |
+
+He puts it right with his own hands (hours, by day the law may see him at the gibbet), carries word to the one person who can (they go out that night),
+robs it (some copper, a theft, an ill omen, and it shows), or goes by. Each end leaves another form, another card and other talk in town for five days.
+
+| Rule | Mean | What disturbs it | Bound |
+| --- | --- | --- | --- |
+| The cause | the heaviest fresh event, by kind, nearness and age | a peace, a newer event, an end | one place; none without a cause |
+| How long | until put right; 14 days after that the next cause may take it | the player's hand, word carried | left alone it is put right after 45 days, a field 3 days after the peace |
+| The road beside an uncleared field | looters at weight 1.2 | beaten there, they stay away | the encounter director's own pace |
+
+Nothing gratuitous: no face, no wound, no blood; the dead are cloaks, a coat and hood, stakes with ribbons.
+
+Files: `data/surfacing/dark_places.json` (every word, number and mark), `game/world/wild/memory/`, `game/world/wild/places/scenic_forms_dark.gd` (the five forms,
+shades in the theme's `scenic_palette.json`). Tests: `test_valley_memory_data`, `test_valley_memory_journey` (`-- preset=x seed=n short=1` for another world).
+Pictures: `docs/cloud/y/scenic/dark_forms.jpg`, `dark_stone.jpg` (llvmpipe / NOT GPU-verified; the crows are white pegs there, the ground is a plain sheet).
+
+### Photo list (PC; valley x, z in metres; an "act" is done at the card)
+
+1. old_empire seed 11, the picture stone at (48, 72), a peace of year 2: at 10:00 from 6 m, moss on; again after "Scrape the moss off it"; again the next day (candles).
+   Does the relief read at eye height, and does the red show from the road?
+2. old_empire seed 11, the burnt farm at (-24, 84), raiders in year 5: 16:00; again after "Rake it out with him, and stand a post" (new posts).
+3. old_empire seed 1, the gibbet at (-120, 12): 18:30 (whoever brings the flowers is there from 17:00 to 21:00), against the evening sky; does the chain swing?
+4. old_empire seed 1, the picture stone at (12, 96), hunger in year 4: 10:00.
+5. free_cities seed 5: the gibbet at (72, 84), 18:30; the picture stone at (-24, 108) tells a peace of the year 0 (a ring instead of strokes).
+
 ## Country (REALM_REGION=1) (owner's order 2026-12-22 07:05 ET, item 2)
 
 Branch `claude/cloud-y-country-places`. Every place has an act with a consequence where the player stands; with the

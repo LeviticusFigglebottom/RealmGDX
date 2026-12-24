@@ -75,3 +75,7 @@ and more, and she does not.
 - **Cost.** A page of river has 11 % more water corners and takes some 10 to 25 % longer to mesh, on a worker (measured on a busy box). No frame
   time was measured in the country.
 - The horse's swim is her walking clip with her back at the water; there is no swimming clip.
+
+## The hole in the flood (24 December)
+On the country's new ground she came over a river in flood at 1 of 16 places. She looks at two points before her, 0.9 and 1.6 m on; the ground lies in cells of half a metre, and one deep cell between the two was never
+asked about. She stepped in, was afloat, and whoever is afloat is let on, so that nobody is caught. She asks the point between as well now (`HorseBody.water_between`; planted in `test_we_water_unit` H).

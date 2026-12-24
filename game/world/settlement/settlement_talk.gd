@@ -196,6 +196,7 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	var said: Dictionary = b["said"]
 	var lines: Array = resp.get("lines", [])
 	if opening:
+		lines.append_array(_trouble(npc))
 		lines.append_array(_news(npc, b))
 	var start := RealmRng.draw_int_range(crowd().seed_val, AiData.key_id(talking_key), RealmRng.STREAM_CNT_TEXT, said.size(), 0, 0, pool.size() - 1)
 	for k in pool.size():
@@ -209,6 +210,17 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 		want -= 1
 	resp["lines"] = lines
 	return resp
+
+
+## Cloud Y (G128): what is wrong in the town he has just come into, from the first person he talks to there.
+func _trouble(npc: int) -> Array:
+	var out: Array = []
+	var sc := crowd()
+	for t: SettlementCrowd.Town in (sc.towns if sc != null else []):
+		if String(t.rec["id"]) == _cur:
+			for line: String in PlaceTroubles.talk_lines(host, player_slot, int(t.rec.get("settlement_id", 0))):
+				out.append({"who": npc, "text": line, "kind": "news", "place": _cur, "feel": "sad"})
+	return out
 
 
 func _scene_choice(choice: String) -> Dictionary:

@@ -203,7 +203,7 @@ func _test_placeholder_interpolation_and_lint(ui: StringsT) -> void:
 	_check(date_txt == "Day 14 of Firstthaw, Year 214", "interp.calendar_date_full", date_txt)
 
 	var fare_txt := ui.tr_key("error.map_fare_short", {"needed_cp": 25, "purse_cp": 9})
-	_check(fare_txt == "Need 25 copper for ferry fares (purse: 9).", "interp.error_map_fare", fare_txt)
+	_check(fare_txt == "Need 25 coppers for ferry fares (purse: 9).", "interp.error_map_fare", fare_txt)
 
 	var prompt_txt := ui.tr_key("hud.prompt_interact", {"key": "E", "verb": "Open", "target": "Oak Chest"})
 	_check(prompt_txt == "[E] Open Oak Chest", "interp.hud_prompt", prompt_txt)
