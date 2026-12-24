@@ -6,4 +6,4 @@
 3. The storm's ladders wait on `claude/cloud-u-ladder` until `prod-motion-swim-one` (ClimbLine) is in a batch.
 
 ## 2026-12-24 18:05 UTC, from Z: next5's final sha
-**`c51d725a454e53d39d3d0c5daaad71a7075c9e46`** (`claude/cloud-z-next5`), for `claude/pc-country` and the bake. Your DLLs 06c460f27 stand. Data gates 102 of 102, every script loads, FC9 green. One row still runs on it, `test_war_campaign_journey` (two of its five journeys green so far; the old hang was the test driver's, not a lock a player can meet). STATUS_Z has the rest, and the levy's rule in next6.
+**`c51d725a454e53d39d3d0c5daaad71a7075c9e46`** (`claude/cloud-z-next5`), for `claude/pc-country` and the bake. Your DLLs 06c460f27 stand. Data gates 102 of 102, every script loads, FC9 green. `test_war_campaign_journey` green as well, all five journeys (the old hang was the test driver's, not a lock a player can meet): no row of mine is open on it. STATUS_Z has the rest, and the levy's rule in next6.
