@@ -2,6 +2,11 @@
 
 **2026-12-24 02:16 UTC: new session started (session 8).** Shas of the handoff agree with origin; gauge2 stands at b8715db23. Now: `cloud-y-join` d3403174a + gauge2 onto `cloud-z-next6` 9431500c1.
 
+**03:05 UTC. `test_place_troubles_journey_2` is green, 10/10, ET6b with it**, and `_journey` 9/9, on `cloud-y-join6` 3248d129f (seed 6: Bramilwick at war, Evundor calm; the seed is one constant, `CRISIS_SEED`). A war's matter lived to its end in a walked town for the first time.
+- **`test_wild_country_encounters` 8/8** (was 5/8): CE2 to CE6 want two meetings; the quiet rules leave a run of 190 s room for one or two, so the walk goes home again by the same road: 3 met, of 3 kinds. The rule asked is the same, the walk is longer.
+- Mended on next6: the scenic planner's own ground contract lacked `beside_road` (two light suites hung on it).
+- **Green on next6 so far:** every_script_loads, road_quiet 7/7, scenic 7/7, forms 7/7, forms_d 4/4, evenings 25/25, villain_ears 51/51, villain_roll 18/18, director 59/59, onward_data 8/8, places_data 14/14, nests 12/12, hunt 8/8, valley_memory_data 9/9, place_troubles 13/13, country_data 12/12, z_e_rule 8/8, encounters_journey 22/22. 30 journeys run now. **NOT READY yet.**
+
 **02:45 UTC.** `claude/cloud-y-join6` = `cloud-y-join` d3403174a + gauge2 b8715db23 + `cloud-z-next6` 9431500c1. 2,781 scripts load, ten lints clean, no `chronicle/` change by Y. **NOT READY**, its rows run.
 - Settled by hand: next6's grave choices (`harm`) and Y's "tell on the rival" on the lair's card; the road home names where he comes from (N) and what DB's site has to tell; N's share in a cart stands under the theme's "land".
 - Mended: a road post read no longer ends the wait for something worth acting on (G137, the 10.1 minutes of seed 13).
