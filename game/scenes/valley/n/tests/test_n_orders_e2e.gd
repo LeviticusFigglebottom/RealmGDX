@@ -92,7 +92,7 @@ func _run() -> void:
 	var op0 := _opinion(who)
 	var p0 := purse()
 	var m0 := int(v.session.surfaces.market["merchant_coin"])
-	var glutted := v.session.surfaces.lot_payout(sl, good, int(o["qty"]))
+	var glutted := v.session.surfaces.trade_total(sl, &"sell", good, int(o["qty"]))
 	await open("buyer")
 	var give := await pick("order:give")
 	await leave()

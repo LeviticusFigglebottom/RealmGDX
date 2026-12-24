@@ -252,6 +252,19 @@ const STATION_SPECS: Array[Dictionary] = [
 ## so there is nothing real to sell. The simulator keeps them for the node on its own.
 const NOT_IN_A_JOURNEY: Array[String] = ["fit_winter_calkins"]
 
+## What practice at a station takes and teaches in a journey (S12: the cards said so, and nothing changed). minutes: on
+## the one clock, through ValleySkillLessons (the path a shift and a grooming take). use: a blow at the post, recorded by
+## WeaponSkills as one on a training dummy, whose own limits hold. source: a use of the skill book, once a day per bound.
+const PRACTICE: Dictionary = {
+	"perfect_parry": {"minutes": 20, "use": "parry"},
+	"riposte_strike": {"minutes": 20, "use": "riposte"},
+	"directional_drill": {"minutes": 20, "use": "light_hit"},
+	"pick_wardlock_pin": {"minutes": 10, "bound": "pin", "source": "practice:pin"},
+	"test_spool_tension": {"minutes": 10, "bound": "feel", "source": "practice:feel"},
+	"disarm_crossbow_trap": {"minutes": 20, "bound": "trap", "source": "practice:trap"},
+	"test_charge_gait": {"minutes": 30, "bound": "ring", "source": "riding:ring"},
+}
+
 const FORMATION_CYCLE: Array[String] = ["shield_wall", "wedge_charge", "ambush_crescent"]
 const SPARRING_ARCS: Array[String] = ["HIGH", "LEFT", "RIGHT", "THRUST"]
 const SPARRING_WEAPONS: Array[String] = ["blade", "polearm", "blunt"]
@@ -951,6 +964,7 @@ func perform_station_action(station_id: String, action_id: String, slot_id: int 
 	if _session != null and act_id in NOT_IN_A_JOURNEY:
 		return {"ok": false, "error": "not_offered", "reason_text": "The farrier shoes the horses of the coach road, and has none of yours in hand."}
 
+	var arm := _practice_arm(sid, slot_rec, act_id)       # before the drill takes the next weapon off the rack
 	var hush := _session != null and _sound_bank != null and is_instance_valid(_sound_bank)
 	if hush:
 		_sound_bank.captions_hushed = true
@@ -977,6 +991,9 @@ func perform_station_action(station_id: String, action_id: String, slot_id: int 
 			AudioServer.set_bus_mute(0, true)
 		return result
 
+	var learned := _practise(sid, act_id, arm)
+	if learned != "":
+		result["detail"] = "%s %s" % [String(result.get("detail", "")), learned]
 	primary_cue = String(result.get("audio_cue", "ui_notice_chime"))
 	badge_text = String(result.get("badge", st_id.to_upper()))
 	detail_text = String(result.get("detail", ""))
@@ -1019,6 +1036,56 @@ func perform_station_action(station_id: String, action_id: String, slot_id: int 
 		_refresh_modal()
 
 	return receipt
+
+
+## The weapon family a blow at the post trains: the drill's is the next waster off the rack (the one it names); the parry's
+## and the answer's is the weapon in the player's hand, or the last waster when the hand holds none that fences.
+func _practice_arm(sid: int, slot_rec: Dictionary, act_id: String) -> String:
+	if _session == null or String((PRACTICE.get(act_id, {}) as Dictionary).get("use", "")) == "" or _session.progression == null:
+		return ""
+	var ws := _session.progression.weapon_skills
+	var rack := int(slot_rec["sparring_weapon_idx"])
+	if act_id == "directional_drill":
+		return ws.resolve_skill_family(SPARRING_WEAPONS[(rack + 1) % SPARRING_WEAPONS.size()])
+	var lv := get_parent()
+	if lv is LivingValley and (lv as LivingValley).local_slot == sid:
+		var held := ws.resolve_skill_family(ValleySkillsLife.weapon_key(lv))
+		if held != "" and held != "ranged":
+			return held
+	return ws.resolve_skill_family(SPARRING_WEAPONS[rack % SPARRING_WEAPONS.size()])
+
+
+## Practice done: its minutes are owed to the clock and what it teaches goes to the skill's owner. Returns the line that
+## says what was learned ("" when nothing was, or outside a journey).
+func _practise(sid: int, act_id: String, arm: String) -> String:
+	var pr: Dictionary = PRACTICE.get(act_id, {})
+	var bl := ValleySkillLessons.of(_session) if _session != null and not pr.is_empty() else null
+	if bl == null:
+		return ""
+	var skill := ""
+	if pr.has("use"):
+		bl.owe_minutes(sid, int(pr["minutes"]))
+		var got := _session.progression.weapon_skills.record_combat_use(sid, arm, String(pr["use"]), {"target_kind": "training_dummy"})
+		skill = arm if int(got.get("xp_gained", 0)) > 0 else ""
+	var book := LoreSk.book(_session)
+	if pr.has("source") and bl.practise(sid, String(pr["bound"]), int(pr["minutes"])) and book != null:
+		var did := book.use(sid, String(pr["source"]))
+		skill = String(did.get("skill", "")) if float(did.get("gained", 0.0)) > 0.0 else ""
+	var word := book.word("skills", skill, "work") if book != null and skill != "" else ""
+	return ScreenWords.w("screen.practice.learned", {"skill": word}) if word != "" else ""
+
+
+## A practice button's hint: how long it takes, and that it teaches nothing (more today) where that is so.
+func _practice_hint(sid: int, act_id: String, hint: String) -> String:
+	var pr: Dictionary = PRACTICE.get(act_id, {})
+	if _session == null or pr.is_empty():
+		return hint
+	var out := "%s. %s" % [hint, ScreenWords.w("screen.practice.takes", {"n": int(pr["minutes"])})]
+	if pr.has("use") and not _session.progression.weapon_skills.post_teaches(sid, _practice_arm(sid, ensure_slot_initialized(sid), act_id), String(pr["use"])):
+		out += " " + ScreenWords.w("screen.practice.post_spent")
+	if pr.has("bound") and not bool(ValleySkillLessons.of(_session).bound_check(sid, String(pr["bound"]))["ok"]):
+		out += " " + ScreenWords.w("screen.practice.day_spent")
+	return out
 
 
 func _calm_combat_pair(sid: int, dummy_sid: int) -> void:
@@ -1959,7 +2026,7 @@ func _refresh_modal() -> void:
 			var a_id := String(ad.get("id", ""))
 			if _session != null and a_id in NOT_IN_A_JOURNEY:
 				continue
-			var a_hint := String(ad.get("hint", ""))
+			var a_hint := _practice_hint(_active_slot_id, a_id, String(ad.get("hint", "")))
 			var a_on := true
 			if a_id == "groom_destrier" and _groom_bound() != null and not bool(_groom_bound().bound_check(_active_slot_id, "groom")["ok"]):
 				a_on = false            # groomed today: the button says when it can be done again
