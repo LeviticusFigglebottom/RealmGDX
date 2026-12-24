@@ -1,3 +1,16 @@
-# Result 1224_232142_worldgen_gt8 (taken by GT8, 23:22 UTC)
+# Result 1224_232142_worldgen_gt8 (part, 5 to come, 23:32 UTC, by GT8)
+- branch: claude/prod-worldgen-places@e836d2c9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
+
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| test_culture_forms | PASS | 0 | 68 | 0 | 0 |
+
+**test_culture_forms** (rc=0, 68 s)
+```
+SUMMARY PASS
+```
 
 **Taken by GT8, 23:22 UTC: test_place_ground, test_place_room, test_region_plan, test_region_sites, test_culture_forms, test_wild_country_places.** What is not named here is not mine.
+
+test_culture_forms: GT10 has it in 1224_232314, the same request over again on the same commit.
+
