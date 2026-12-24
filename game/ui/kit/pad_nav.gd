@@ -23,6 +23,8 @@ const SCROLL_STEP := 96.0
 ## A held stick repeats a page turn no faster than this.
 const STEP_REPEAT_MS := 220
 const GROUP := &"pad_nav"
+## A page of two columns puts the one that is read in this group: the scroll keys move it, the arrows walk the other.
+const TEXT_SCROLL := &"pad_text_scroll"
 
 ## The control that shows and hides (the window); focus and input only count while it is visible in the tree.
 var page: Control = null
@@ -254,6 +256,9 @@ static func first_focusable(root: Control) -> Control:
 static func find_scroll(root: Control) -> ScrollContainer:
 	if root == null:
 		return null
+	for n: Node in root.get_tree().get_nodes_in_group(TEXT_SCROLL) if root.is_inside_tree() else []:
+		if n is ScrollContainer and root.is_ancestor_of(n) and (n as ScrollContainer).is_visible_in_tree():
+			return n
 	var stack: Array[Node] = [root]
 	while not stack.is_empty():
 		var n: Node = stack.pop_front()

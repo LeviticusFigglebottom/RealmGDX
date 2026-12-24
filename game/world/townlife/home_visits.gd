@@ -243,6 +243,8 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 		return (ValleyLife.of(lv).provider("townlife") as TownLife).interact_prompt(lv, {"id": TownLife.ID_PREFIX + String(b.get("bid", ""))})
 	if id.begins_with(ID_LOOK):
 		var kind := plain_kind(String(_look_of(lv, id).get("kind", "")))
+		if _to_read(lv, id) != "":
+			return ValleyTeachers.shelf_prompt(_to_read(lv, id))
 		return word("prompt_look", {"piece": String((doc().get("pieces", {}) as Dictionary).get(kind, kind.replace("_", " ")))})
 	if id.begins_with(ID_TOWN):
 		return word("prompt_knock", _town_vars(lv, town_house(lv, id.trim_prefix(ID_TOWN))))
@@ -256,6 +258,8 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 	_lv = lv
 	if id.begins_with(ID_KNOCK):
 		knock(lv, id.trim_prefix(ID_KNOCK))
+	elif id.begins_with(ID_LOOK) and _to_read(lv, id) != "":
+		ValleyTeachers.open_book(lv, _to_read(lv, id), true)
 	elif id.begins_with(ID_LOOK):
 		look(lv, id.trim_prefix(ID_LOOK).get_slice(":", 0), plain_kind(String(_look_of(lv, id).get("kind", ""))))
 	elif id.begins_with(ID_KEEPER):
@@ -278,6 +282,13 @@ func _look_of(lv: Node, id: String) -> Dictionary:
 	var looks: Array = (homes(lv).get(rest.get_slice(":", 0), {}) as Dictionary).get("looks", []) as Array
 	var i := int(rest.get_slice(":", 1))
 	return looks[i] if i >= 0 and i < looks.size() else {}
+
+
+## Cloud SK: what on this piece he can read where it stands, once he has looked at it and until he has read it; "".
+func _to_read(lv: Node, id: String) -> String:
+	var site := id.trim_prefix(ID_LOOK).get_slice(":", 0)
+	var kind := plain_kind(String(_look_of(lv, id).get("kind", "")))
+	return ValleyTeachers.shelf_book(lv, site + ":" + kind) if kind in (_seen(lv).get(site, []) as Array) else ""
 
 
 # ------------------------------------------------------------------ the door

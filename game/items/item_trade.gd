@@ -77,7 +77,7 @@ func _lay_out() -> void:
 	var ctx := GearMaker.context(session, place & 0x7FFFFFFF, {"hamlet": "middling", "town": "middling", "city": "rich"}[ItemSources.size_of(population())], _week())
 	ctx["place"] = session.recorded_name(place)
 	ctx["person"] = place & 0x7FFFFFFF
-	var plan := ItemSources.shop_plan(keeper, place & 0x7FFFFFFF, _week(), session.world_seed, population(), String(ctx["biome"]), String(ctx["culture"]))
+	var plan := ItemSources.shop_plan(keeper, place & 0x7FFFFFFF, _week(), session.world_seed, population(), String(ctx["biome"]), String(ctx["culture"]), float(ctx["lore"]))
 	var rec := _record()
 	var gone := {}
 	for n: Variant in rec["sold"]:

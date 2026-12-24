@@ -149,10 +149,8 @@ func _cast(b: WildBestiary, r: Dictionary, spell: String, lo: float, hi: float) 
 		while Time.get_ticks_msec() < end:
 			for h: Dictionary in hits:
 				if String(h.target_id) == String(r.id) and String(h.source) in [SpellField.SRC_HIT, SpellField.SRC_SPREAD]:
-					# A known bolt to the head hurts half as much again (RangedArrowProjectile): said here, so two bolts compare.
-					var shot_now: Variant = v.last_projectile_fired.get("projectile")
-					var info: Dictionary = (shot_now as RangedArrowProjectile).last_hit_info if spell == "Flame" and is_instance_valid(shot_now) else {}
-					h["body_raw"] = float(h.raw_damage) / (float((shot_now as RangedArrowProjectile).headshot_mult) if bool(info.get("is_headshot", false)) else 1.0)
+					# Of a known bolt: how much of its own strength the body took (how long the staff was charged is in that).
+					h["took"] = float(h.raw_damage) / maxf(0.1, float(v.last_projectile_fired.get("damage", 0.0)))
 					return h
 			await process_frame
 		var shot := v._solve_shot(34.0, 0.0, 0.4)
@@ -278,8 +276,8 @@ func _rot(b: WildBestiary) -> void:
 	_whole(r)
 	var again := await _cast(b, r, "Flame", 7.0, 12.0) if bool(r.alive) else {}
 	print("INFO MW3 the sky: %s %d" % [v.session.weather_sim.weather_state, v.session.weather_sim.precipitation_bps])
-	_gate("MW3", not rot.is_empty() and eaten and deal < 1.0 and float(again.get("body_raw", 0.0)) > float(bare.get("body_raw", 999.0)) * 1.15, "rot eats its hide and weakens its arm",
-		"%s: Flame %s before, %s after; rot %s, arm x%.2f" % [r.id, bare.get("raw_damage", "-"), again.get("raw_damage", "-"), rot.get("damage", "-"), deal])
+	_gate("MW3", not rot.is_empty() and eaten and deal < 1.0 and _is(float(bare.get("took", 0.0)), 1.0) and _is(float(again.get("took", 0.0)), float(SpellField.status_rule("rotted").taken)), "rot eats its hide and weakens its arm",
+		"%s: of a Flame it took x%.2f before, x%.2f after; rot %s, arm x%.2f" % [r.id, bare.get("took", 0.0), again.get("took", 0.0), rot.get("damage", "-"), deal])
 
 
 func _kill(b: WildBestiary, wm: WildMonsters, id: int, home: Vector2) -> void:
@@ -319,3 +317,8 @@ func _kill(b: WildBestiary, wm: WildMonsters, id: int, home: Vector2) -> void:
 	_gate("MW4", dead and kills >= 1 and no_one and not worth.is_empty() and got and gone and still, "the kill is his, what it carried too, and the lair keeps its dead",
 		"%s down after %d casts, %d fallen, kills of slot %d: %d; it carried %s; pack %s -> %s; let go %s, remembered %s" % [r.id, n, dead_now, slot, kills,
 			"%d cp, %d goods, %d things" % [int(worth.get("coin_cp", 0)), (worth.get("commodities", []) as Array).size(), (worth.get("items", []) as Array).size()], pack0, pack1, gone, still])
+
+
+## `took` is `want` of the bolt's strength, or that to the head (half as much again).
+func _is(took: float, want: float) -> bool:
+	return absf(took - want) < 0.04 or absf(took - want * 1.5) < 0.05

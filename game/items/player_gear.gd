@@ -281,7 +281,7 @@ func use_item(iid: int) -> Dictionary:
 	if how == "":
 		return {"ok": false, "error": "There is nothing to do with it here.", "why": "no_use"}
 	var row := GearCatalog.thing_row(it.base_id)
-	var out := {"ok": true, "use": how, "food": GearCatalog.food_of(it), "heal": float(row.get("heal", 0.0)), "title": GearCatalog.title(it), "spent": false, "item_id": iid}
+	var out := {"ok": true, "use": how, "food": GearCatalog.food_of(it), "heal": float(row.get("heal", 0.0)), "title": GearCatalog.title(it), "base_id": it.base_id, "spent": false, "item_id": iid}
 	if how == "whet":
 		var w := in_hand()
 		if w == null or not GearCatalog.kind(w) == &"weapon":

@@ -4484,6 +4484,11 @@
    "collections": []
   },
   {
+   "id": "themes.progression.sheet",
+   "match": "themes/*/progression/sheet.json",
+   "collections": []
+  },
+  {
    "id": "themes.magic.walked",
    "match": "themes/*/magic/walked.json",
    "collections": []
@@ -4497,6 +4502,38 @@
    "id": "combat.service",
    "match": "combat/service.json",
    "collections": []
+  },
+  {
+   "id": "progression.skill_teachers",
+   "match": "progression/skill_teachers.json",
+   "collections": [
+    {
+     "path": "lessons",
+     "kind": "list",
+     "key": "skill",
+     "required": [
+      "skill",
+      "who",
+      "price_cp",
+      "minutes",
+      "xp"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.progression.skill_teachers",
+   "match": "themes/*/progression/skill_teachers.json",
+   "collections": [
+    {
+     "path": "skills",
+     "kind": "map",
+     "required": [
+      "ask",
+      "says"
+     ]
+    }
+   ]
   },
   {
    "id": "themes.realm.service_words",
