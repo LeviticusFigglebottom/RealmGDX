@@ -1478,7 +1478,7 @@ func farrier_hot_shoe(slot_id: int, mount_id: int, shoe_type: String) -> Diction
 		sid,
 		ScreenWords.w("horsemanship.horsemanship_stables_sim.master_farrier"),
 		String(shspec["forge_cue"]),
-		ScreenWords.w("horsemanship.horsemanship_stables_sim.hammer_rings_on_the_anvil", {"name": String(m["name"]), "label": String(shspec["label"]), "cost": cost}),
+		ScreenWords.w("horsemanship.horsemanship_stables_sim.hammer_rings_on_the_anvil", {"name": String(m["name"]), "label": String(shspec["label"]), "cost": VoiceWords.money(cost)}),
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -1661,7 +1661,7 @@ func issue_courier_voucher(slot_id: int, station_name: String, relay_breed: Stri
 		sid,
 		String(st["rider_name"]),
 		"ui_coin_clink",
-		ScreenWords.w("horsemanship.horsemanship_stables_sim.silver_paid_to_the_royal_post", {"fee": fee}),
+		ScreenWords.w("horsemanship.horsemanship_stables_sim.silver_paid_to_the_royal_post", {"fee": VoiceWords.money(fee)}),
 		"info",
 		SoundBank.BUS_SFX
 	)

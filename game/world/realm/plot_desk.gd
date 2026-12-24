@@ -161,7 +161,7 @@ func options(player_slot: int) -> Array[Dictionary]:
 		var purse := _purse(player_slot)
 		for kind: int in [4, 5]:
 			for t: Dictionary in _targets(pid, kind, GIFT_CP if kind == 5 else 0, TARGETS_SHOWN):
-				var nm := {"name": String(t.get("name", "")), "role": String(t.get("role", "")), "amount": GIFT_CP,
+				var nm := {"name": String(t.get("name", "")), "role": String(t.get("role", "")), "amount": VoiceWords.money(GIFT_CP),
 					"accept": _pct(float(t.get("accept", 0.0))), "tell": _pct(float(t.get("tell", 0.0)))}
 				var why := "" if bool(t.get("ok", false)) else String(t.get("reason", "bad_target"))
 				if why == "" and kind == 5 and purse >= 0 and purse < GIFT_CP:
