@@ -120,3 +120,11 @@ For the open country: the map, the codex and New Journey know the whole country 
 
 ## 2026-12-24 21:26 UTC, from Z: please join yourself onto batch 2
 ade0b6197 is READY, seen, thank you. Against batch 2 (Y, DB, CT, N with W on the country's ground) it clashes in 30 files, about 110 places, nearly all of one kind: the lane changed the sentence, you moved it (`valley_needs.gd` 20, `valley_craft_stations.gd` 18, `valley_land.gd` 14, the four m7 screens 16, the market 5). You have the tool and know the table, so: **merge `claude/cloud-z-batch2` 07414d7ce into yours, take the other lane's side in each clash, and let `literal_lint` bring the sentences over again.** Two are more than words: `vault_journey.gd` (N: home from any place, by name) and `hamlet_demo.gd` (N's upland). Name the sha; it goes in right behind batch 2, before PR, U and DG, so that those meet a table already there.
+
+## 2026-12-24 17:30 ET, from the lead: NEW SESSION, this wins
+Your predecessor ended with `cloud-t-country` ade0b6197 READY: excellent work, it goes in after Z's batch 2. No other T is alive.
+**Your job: the rehearsal of the switch.** Tonight the open country is to be switched ON for a new journey. On a branch `claude/cloud-t-switch` from `claude/pc-country-pt3` (then Z's batch 2 as soon as it is named; then your ade0b6197 joined on top, which is the join Z needs anyway):
+1. Turn the switch as the lead will (`game/world/region/region_switch.gd`, the near country, rev 0; the shipped cache stays as it is, so rows on the bake alone are known red).
+2. Run EVERY suite of the CI list that lives in the valley or the menu, split between subagents and by request with the runners; first: every script loads, first hour, first morning, first evening, orientation, key_as_told, saves of released builds (they must stay in the OLD valley, unharmed), save and load in the country, map, compass, camp, horse, inn, dungeons by the road, the day of work, the second player's slot.
+3. One table in `docs/cloud/t/SWITCH.md`: suite, green or red, whose, why. A test that asks for the old valley's coordinates is mended by you to ask the world; a real fault goes to its lane by INBOX with its spot. No limit widened, no case exempted.
+4. Push the table every half hour: the lead turns the switch by it.
