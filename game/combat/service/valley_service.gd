@@ -337,7 +337,7 @@ func poll() -> void:
 			desert(slot, "absent")
 			return
 		if unseen > int(ServiceTerms.doc().get("roll_every_days", 3)):
-			_tell_once(slot, st, "roll|%d" % int(st.roll), "roll_warn", W("roll_warn") % (int(st.roll) + lim))
+			_tell_once(slot, st, "roll|%d" % int(st.roll), "roll_warn", W("roll_warn") % PlayerWords.day_words(int(st.roll) + lim))
 	_maybe_call(slot, st, war)
 
 
@@ -741,7 +741,7 @@ func enlist(slot: int, rid: int, days: int) -> Dictionary:
 		st[k] = 0
 	st.merge({"status": ServiceTerms.SERVING, "realm": rid, "realm_name": String(row.name), "start": day, "end": day + days, "bounty": cp,
 		"accrued": day, "roll": day, "late": false, "spoke": false, "call": {}, "called": {}, "march": {}, "notice": {}, "told": {}, "record": rec}, true)
-	var line := W("signed") % [String(row.name), days, cp, ServiceTerms.wage(0, mult), day + int(ServiceTerms.doc().get("roll_every_days", 3))]
+	var line := W("signed") % [String(row.name), days, cp, ServiceTerms.wage(0, mult), PlayerWords.day_words(day + int(ServiceTerms.doc().get("roll_every_days", 3)))]
 	_tell(slot, "signed", line)
 	_journal(slot, W("journal") % String(row.name), line)
 	_last_tick = -1                                  # the drum may already be due
@@ -1158,7 +1158,7 @@ func _spec_serving(slot: int, st: Dictionary, name: String) -> Dictionary:
 	var mult := _mult()
 	if _page == "desert":
 		return {"title": W("desert_title"), "subtitle": String(st.realm_name),
-			"body": W("desert_body") % [int(st.end), maxi(0, int(st.owed)), _desert_fine(int(st.realm), int(st.bounty), mult), String(st.realm_name)], "facts": [],
+			"body": W("desert_body") % [PlayerWords.day_words(int(st.end)), maxi(0, int(st.owed)), _desert_fine(int(st.realm), int(st.bounty), mult), String(st.realm_name)], "facts": [],
 			"choices": [_row("desert_no", W("desert_no")), _row("desert_yes", W("desert_yes"), W("desert_hint") % [maxi(0, int(st.owed)), _desert_fine(int(st.realm), int(st.bounty), mult)])]}
 	var day := today()
 	var rank := int(st.rank)
@@ -1169,7 +1169,7 @@ func _spec_serving(slot: int, st: Dictionary, name: String) -> Dictionary:
 		nxt = W("fact.marks_next") % [ServiceTerms.rank_word(rank + 1), int(nr.get("marks", 0)), int(nr.get("battles", 0))]
 	var every := int(ServiceTerms.doc().get("roll_every_days", 3))
 	var facts: Array = [_fact("rank", _cap(ServiceTerms.rank_word(rank))), _fact("wage", W("fact.wage_v") % ServiceTerms.wage(rank, mult)),
-		_fact("owed", W("fact.owed_v") % int(st.owed)), _fact("next", W("fact.next_v") % [int(st.roll) + every, day]),
+		_fact("owed", W("fact.owed_v") % int(st.owed)), _fact("next", W("fact.next_v") % [PlayerWords.day_words(int(st.roll) + every), PlayerWords.day_words(day)]),
 		_fact("marks", W("fact.marks_v") % [int(st.battles), int(st.marks), nxt])]
 	if int(st.missed) > 0:
 		facts.append(_fact("missed", W("fact.missed_v") % int(st.missed)))
@@ -1178,7 +1178,7 @@ func _spec_serving(slot: int, st: Dictionary, name: String) -> Dictionary:
 		choices.append(_row("discharge", W("discharge") % [int(st.owed), discharge_sum(slot)], W("discharge_hint") % String(st.realm_name)))
 	else:
 		if int(st.owed) > 0:
-			choices.append(_row("roll", W("roll") % int(st.owed), W("roll_hint") % (day + every)))
+			choices.append(_row("roll", W("roll") % int(st.owed), W("roll_hint") % PlayerWords.day_words(day + every)))
 		else:
 			choices.append(_row("roll", W("roll_off"), W("roll_off_hint")))
 		if bool(st.late) and not bool(st.spoke) and bool(ServiceTerms.rank_row(rank).get("voice", false)) and int(st.owed) > 1:
@@ -1187,7 +1187,7 @@ func _spec_serving(slot: int, st: Dictionary, name: String) -> Dictionary:
 	choices.append(_row("stands", ValleyWarCampaign.words("stands.choice")))
 	choices.append(_row("leave", W("leave")))
 	return {"title": W("title"), "subtitle": W("subtitle") % [name, String(st.realm_name)],
-		"body": W("serving_body") % [_cap(ServiceTerms.rank_word(rank)), String(st.realm_name), int(st.end), name] + W("serving_war") % _war_line(war),
+		"body": W("serving_body") % [_cap(ServiceTerms.rank_word(rank)), String(st.realm_name), PlayerWords.day_words(int(st.end)), name] + W("serving_war") % _war_line(war),
 		"facts": facts, "choices": choices}
 
 

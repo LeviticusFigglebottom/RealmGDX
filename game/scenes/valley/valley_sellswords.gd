@@ -275,7 +275,7 @@ func open_card(slot: int, notice: Dictionary = {}) -> void:
 	var ct := SellswordContract.contract(b, slot)
 	var facts: Array = [{"k": "Band", "v": "%d of %d" % [b.living(slot).size(), b.cap_for(slot)]}, {"k": "Purse", "v": VoiceWords.money(_coin(slot))}]
 	if not ct.is_empty():
-		facts.append({"k": "Contract", "v": "until day %d" % int(ct.end_day)})
+		facts.append({"k": "Contract", "v": "until %s" % PlayerWords.day_words(int(ct.end_day))})
 	var debt := int(SellswordContract.merc_row(b, slot, String(co.get("id", ""))).debt_cp)
 	if debt > 0:
 		facts.append({"k": "Owed them", "v": VoiceWords.money(debt)})

@@ -24,6 +24,7 @@ extends SceneTree
 
 const LJ := preload("res://tests/life/life_journey.gd")
 const QP := preload("res://tests/qa/qa_play_common.gd")
+const STUCK_MAX := 12                      # tries at the inn with no hour gone by before _wait gives up
 const WAR_SEED := 7                   # the town's own realm besieges an enemy town
 const WW := preload("res://tests/war/war_worlds.gd")
 const CAP_DAYS := 40                 # how long he waits for the drum
@@ -32,6 +33,7 @@ var _fails := 0
 var _checks := 0
 var v: LivingValley = null
 var p: QP = null
+var _last_held := ""
 var _last_why := ""
 
 
@@ -196,7 +198,23 @@ func _flagon(choice: String) -> bool:
 	var od: Vector3 = e["out_dir"]
 	await p.run_to(door + od * 2.0)
 	LJ.face(v, door + od * 6.0)
-	await _frames(3)
+	# Whoever stands by him may hold the key (a passer-by, his own file), and a step nearer the words are "Enter": the key is
+	# pressed only while they offer the room, else he would walk into the Flagon and the valley would stand still behind him.
+	var held := ""
+	for i in 240:
+		await _frames(1)
+		held = v.interact_prompt()
+		if held.to_lower().contains("rest at the tavern"):
+			break
+		if i % 60 == 59:
+			await _close_cards()
+			LJ.stand(v, door + od * (2.2 + 0.4 * (i / 60)))
+			LJ.face(v, door + od * 6.0)
+	if not held.to_lower().contains("rest at the tavern"):
+		if held != _last_held:
+			_last_held = held
+			print("  .. the inn's door has not the key (%s): '%s'" % [p.clock(), held])
+		return false
 	await p.press(&"interact")
 	await _frames(3)
 	var rq := ValleyRest.of(v)
@@ -219,6 +237,7 @@ func _flagon(choice: String) -> bool:
 ## Hours at the inn until `pred` holds or `cap_h` hours have gone. A long wait takes the night's bed when it is offered.
 func _wait(pred: Callable, cap_h: int, by_the_hour := false) -> int:
 	var t0 := p.tick()
+	var stuck := 0
 	while (p.tick() - t0) / 60 < cap_h:
 		if bool(pred.call()):
 			break
@@ -237,6 +256,11 @@ func _wait(pred: Callable, cap_h: int, by_the_hour := false) -> int:
 			await _flagon("wait_hour")
 		if p.tick() == before:
 			await p.idle(1.0)
+		stuck = stuck + 1 if p.tick() / 60 == before / 60 else 0
+		if stuck >= STUCK_MAX or not v.is_inside_tree():      # never for ever: say how he stands, and let the row be red
+			_ok("WAIT", "time passes when he waits", false, "%s, %d tries: words '%s', a page open %s, a card '%s', at %s, valley in the tree %s, inn %s" % [p.clock(), stuck, v.interact_prompt(),
+				str(v._is_any_modal_open()), _card_text().left(200), str(v.player_actor.global_position), str(v.is_inside_tree()), str(ValleyRest.of(v).last_result)])
+			break
 	return (p.tick() - t0) / 60
 
 
@@ -462,6 +486,7 @@ func _journey_serve() -> void:
 	await _to_post()
 	var tt := _card_text()
 	_ok("RISE", "the serjeant's roll has him so", tt.contains("File-leader") and tt.contains("15 copper a day"), tt.left(600))
+	_ok("RISE", "the roll names its days by the calendar, not by a count of thousands", tt.contains("until " + PlayerWords.day_words(int(_st().end))) and RegEx.create_from_string("day \\d{3,}").search(tt) == null, tt.left(300))
 	await _close_cards()
 	if await _await_drum("SERVE"):
 		_ok("RISE", "the next drum's card promises two men beside him", _card_text().contains("2 men, yours to shout to"), _card_text().left(500))
