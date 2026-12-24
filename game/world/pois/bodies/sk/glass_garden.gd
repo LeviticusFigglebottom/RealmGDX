@@ -56,6 +56,10 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			if absf(p.x - _way(p.z, amp, ph)) > 1.0:
 				K.taper(c, "cinder", last, p, 0.15, 0.13)
 			last = p
+	var gz := c.rrange(-1.2, 0.8)
+	var gs := 1.0 if c.r01() < 0.5 else -1.0
+	var sing := Vector3(_way(gz + 1.0, amp, ph), 0, gz + 1.0)
+	var spot := PoiBody.spot_of("glass_garden")  # theme-lint: ok (its own kind id)
 	K.front(c, spec, 0.0, 7.2)
 	var big := 0
 	var seat := Vector2(-2.3 if c.r01() < 0.5 else 2.3, 6.2)
@@ -71,7 +75,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		if plan == 0:
 			z = roundf(z / 1.9) * 1.9 + c.rrange(-0.15, 0.15)
 		var off := absf(x - _way(z, amp, ph))
-		if off < 1.35 + 0.35 * float(z > 6.0) or Vector2(x - seat.x, z - seat.y).length() < 1.5:
+		var straight := Geometry2D.get_closest_point_to_segment(Vector2(x, z), spot, Vector2(sing.x, sing.z)).distance_to(Vector2(x, z)) < 1.3
+		if straight or off < 1.35 + 0.35 * float(z > 6.0) or Vector2(x - seat.x, z - seat.y).length() < 1.5:
 			continue
 		var w := wind
 		if plan == 1:
@@ -89,8 +94,6 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			continue
 		frond(c, x, z, high, w + c.rrange(-0.2, 0.2), 0.35 + high * 0.17, c.rrange(0.75, 1.15) + high * 0.09)
 	# the great two, laid over the way: he passes under them
-	var gz := c.rrange(-1.2, 0.8)
-	var gs := 1.0 if c.r01() < 0.5 else -1.0
 	frond(c, _way(gz, amp, ph) - 2.6 * gs, gz, c.rrange(7.4, 8.8), 0.0 if gs > 0.0 else PI, 1.75, 1.7)
 	frond(c, _way(gz - 1.4, amp, ph) - 3.3 * gs, gz - 1.5, c.rrange(5.6, 6.6), 0.15 if gs > 0.0 else PI - 0.15, 1.5, 1.3)
 	for i in 22:                                              # splinters on the ground
@@ -98,7 +101,6 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		var z2 := c.vk(c.rrange(-7.4, 7.4))
 		if c.vol.get_voxel(x2, c.gy + 1, z2) == 0:
 			c.fill("thin" if posmod(i, 3) == 0 else "glass", x2, c.gy, z2, x2 + posmod(i, 2), c.gy, z2)
-	var sing := Vector3(_way(gz + 1.0, amp, ph), 0, gz + 1.0)
 	for k in range(-6, 7):                                       # room to stand, whatever leans there
 		for i in range(-6, 7):
 			if i * i + k * k <= 38:

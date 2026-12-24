@@ -22,8 +22,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	# three chains hold it; the fourth lost its ring and hangs within reach
 	for k in 3:
 		var a2 := PI * 0.5 + TAU * float(k + 1) / 4.0 + c.rrange(-0.15, 0.15)
-		var foot := Vector3(cos(a2) * (rad + 3.6), 0.45, sin(a2) * (rad + 3.6))
-		K.chain(c, Vector3(cos(a2) * rad * 0.8, high - 0.7, sin(a2) * rad * 0.8), foot, 0.35)
+		var foot := Vector3(cos(a2) * rad * 0.70, 0.45, sin(a2) * rad * 0.70)      # inside the stair's round
+		K.chain(c, Vector3(cos(a2) * rad * 0.86, high - 0.7, sin(a2) * rad * 0.86), foot, 0.0)
 		K.blob(c, "stone", foot - Vector3(0, 0.25, 0), Vector3(0.75, 0.6, 0.7), 0.25)
 	var hang := Vector3(c.rrange(-0.7, 0.7), 0, rad * 0.62)
 	K.chain(c, hang + Vector3(0, high - 0.9, 0), hang + Vector3(0, 1.5, 0))
@@ -42,17 +42,18 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var r0 := rad + 1.9
 	var n := ceili(high / 0.125)
 	var a0 := PI * 0.5 - turn * 0.5
-	for k in n:
-		var t := float(k + 1) / float(n)
-		var a3 := a0 - turn * float(k) * 0.37 / r0
-		var d := lerpf(r0, rad - 0.3, smoothstep(0.80, 1.0, t))
+	const LANDING := 6                                                    # level stones from the round in over the rim
+	for k in n + LANDING:
+		var t := minf(float(k + 1) / float(n), 1.0)
+		var a3 := a0 - turn * float(mini(k, n)) * 0.37 / r0
+		var d := lerpf(r0, rad - 1.0, maxf(float(k + 1 - n) / float(LANDING), 0.0))
 		var o := K.at(c, cos(a3) * d, high * t, sin(a3) * d)
 		var under := c.rrange(3.0, 7.0)
 		var r := c.rrange(5.4, 6.6)
 		if posmod(k, 2) == 0:                                      # the body of every other one hangs lower
 			c.disc("under", int(o.x), int(o.z), r * 0.4, int(o.y - 1.0 - under), int(o.y) - 4, 9)
 			c.disc("under", int(o.x), int(o.z), r * 0.8, int(o.y) - 3, int(o.y) - 2, 2)
-		if posmod(k, 9) == 0:
+		if posmod(k, 9) == 0 or k == n - 1 or k == n + LANDING - 1:
 			c.hook("way", Vector3(cos(a3) * d, high * t, sin(a3) * d))
 		c.disc("stone" if posmod(k >> 1, 5) != 0 else "moss", int(o.x), int(o.z), r, int(o.y) - 1, int(o.y) - 1, 1)
 	c.clear(int(K.at(c, -9.0, 0, 0).x), c.vy(high), 2, int(K.at(c, 9.0, 0, 0).x), c.sy - 2, c.sz - 3)       # nothing of the stair stands over the turf
@@ -75,7 +76,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 					K.taper(c, "stone2", p + Vector3(0, hh, 0), Vector3(cos(a6) * 2.5, high + hh, -0.3 + sin(a6) * 2.5), 0.28, 0.24)
 			K.box(c, "stone2", Vector3(0.9, high, 0.9), Vector3(1.7, 0.4, 0.6))
 	K.chest(c, -1.9 if plan != 1 else 2.6, high, 1.6, PoiBody.marked(spec, "looted"))
-	for i in int(rad * 9.0):                                       # grass and flowers of its own
+	for i in int(rad * 7.0):                                       # grass and flowers of its own
 		var a7 := c.rrange(0.0, TAU)
 		var d7 := rad * 0.86 * sqrt(c.r01())
 		var i7 := c.vi(cos(a7) * d7)
