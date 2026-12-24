@@ -1,1 +1,0 @@
-{"req": "1224_212733_motion-ride_gt3", "name": "test_horse_river_country.run2", "wt": "/home/user/w/ride2", "cmd": "exec $G --headless --path game --script res://mounts/tests/test_horse_river_country.gd", "guard": 2700, "mem": 4.1}

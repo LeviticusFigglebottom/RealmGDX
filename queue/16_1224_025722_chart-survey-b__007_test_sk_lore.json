@@ -1,1 +1,0 @@
-{"req": "1224_025722_chart-survey-b", "name": "test_sk_lore", "wt": "/home/user/w/chart", "cmd": "exec $G --headless --path game --script res://tests/sk/test_sk_lore.gd", "guard": 2700, "mem": 3.3}

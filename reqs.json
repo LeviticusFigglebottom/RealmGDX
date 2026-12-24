@@ -159,5 +159,13 @@
  "1224_220750_country-map_gt3": {
   "branch": "claude/prod-ui-country-map",
   "commit": "b29f773c6"
+ },
+ "1224_214914_chart-survey_gt3": {
+  "branch": "claude/prod-ui-chart-survey",
+  "commit": "5469db97e"
+ },
+ "1224_222450_motion-ride_gt3": {
+  "branch": "claude/prod-motion-ride",
+  "commit": "67e29b015"
  }
 }

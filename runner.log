@@ -209,3 +209,16 @@
 22:06:55 1224_182119_worldgen {'name': 'test_settlement_placement', 'verdict': 'PASS', 'rc': 0, 'sec': 193, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 3, 'end': '22:06'}
 22:07:42 1224_205607_cloud-y-join8_gt3 {'name': 'test_opening_g32_scene_gate', 'verdict': 'PASS', 'rc': 0, 'sec': 151, 'peak': 5.1, 'se': 0, 'leak': True, 'beside': 3, 'end': '22:07'}
 22:08:57 1224_173052_creatures {'name': 'test_wild_monsters', 'verdict': 'PASS', 'rc': 0, 'sec': 121, 'peak': 2.2, 'se': 0, 'leak': False, 'beside': 3, 'end': '22:08'}
+22:12:46 1224_182119_worldgen {'name': 'test_settlement_planner', 'verdict': 'PASS', 'rc': 0, 'sec': 362, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 3, 'end': '22:12'}
+22:13:33 1224_173052_creatures {'name': 'test_beast_warns', 'verdict': 'PASS', 'rc': 0, 'sec': 46, 'peak': 2.2, 'se': 0, 'leak': False, 'beside': 3, 'end': '22:13'}
+22:15:25 1224_215813_weapons_gt3 {'name': 'test_shot_as_drawn', 'verdict': 'red', 'rc': 8, 'sec': 463, 'peak': 3.3, 'se': 0, 'leak': True, 'beside': 3, 'end': '22:15'}
+22:17:17 1224_213831_country-pt3_gt3 {'name': 'test_text_fit_largest', 'verdict': 'PASS', 'rc': 0, 'sec': 111, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 3, 'end': '22:17'}
+22:17:24 1224_173052_creatures {'name': 'test_site_dungeon_plan', 'verdict': 'PASS', 'rc': 0, 'sec': 230, 'peak': 2.2, 'se': 0, 'leak': False, 'beside': 3, 'end': '22:17'}
+22:17:32 1224_173052_creatures {'name': 'test_barrow_halls', 'verdict': 'PASS', 'rc': 0, 'sec': 514, 'peak': 2.7, 'se': 0, 'leak': False, 'beside': 3, 'end': '22:17'}
+22:17:37 1224_220750_country-map_gt3 {'name': 'test_map_wide', 'verdict': 'PASS', 'rc': 0, 'sec': 4, 'peak': 0.2, 'se': 0, 'leak': False, 'beside': 3, 'end': '22:17'}
+22:18:28 1224_220750_country-map_gt3 {'name': 'test_place_signs', 'verdict': 'PASS', 'rc': 0, 'sec': 50, 'peak': 2.4, 'se': 0, 'leak': False, 'beside': 3, 'end': '22:18'}
+22:20:49 1224_173052_creatures {'name': 'test_every_script_loads', 'verdict': 'PASS', 'rc': 0, 'sec': 204, 'peak': 2.2, 'se': 0, 'leak': False, 'beside': 3, 'end': '22:20'}
+22:21:50 1224_214914_chart-survey_gt3 {'name': 'test_player_screens', 'verdict': 'PASS', 'rc': 0, 'sec': 59, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 3, 'end': '22:21'}
+22:23:46 1224_220750_country-map_gt3 {'name': 'test_map_country', 'verdict': 'red', 'rc': 1, 'sec': 388, 'peak': 4.0, 'se': 0, 'leak': True, 'beside': 3, 'end': '22:23'}
+22:25:53 1224_222450_motion-ride_gt3 {'name': 'test_horse_gaits', 'verdict': 'PASS', 'rc': 0, 'sec': 8, 'peak': 0.3, 'se': 0, 'leak': False, 'beside': 3, 'end': '22:25'}
+22:25:56 1224_220750_country-map_gt3 {'name': 'test_place_book', 'verdict': 'PASS', 'rc': 0, 'sec': 446, 'peak': 4.0, 'se': 0, 'leak': True, 'beside': 3, 'end': '22:25'}

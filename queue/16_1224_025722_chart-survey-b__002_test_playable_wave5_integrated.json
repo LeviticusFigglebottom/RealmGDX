@@ -1,1 +1,0 @@
-{"req": "1224_025722_chart-survey-b", "name": "test_playable_wave5_integrated", "wt": "/home/user/w/chart", "cmd": "exec $G --headless --path game --script res://tests/wave5/test_playable_wave5_integrated.gd", "guard": 2700, "mem": 4.6}

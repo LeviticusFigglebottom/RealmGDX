@@ -1,1 +1,0 @@
-{"req": "1224_025722_chart-survey-b", "name": "test_z_long_play", "wt": "/home/user/w/chart", "cmd": "exec $G --headless --path game --script res://tests/z/test_z_long_play.gd", "guard": 2700, "mem": 3.3}
