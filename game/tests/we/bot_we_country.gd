@@ -76,11 +76,12 @@ func _look_at_screen(day: int) -> void:
 	_texts(v.hud, out)
 	_texts(v.hud_orchestrator, out)
 	for t: String in out:
-		var k := t.left(200).replace("\n", " / ")
-		if k.length() > 14 and not k.is_valid_float() and not mute:
-			if not _read.has(k):
-				_fresh.append(k)
-			_read[k] = day                      # read again is read anew
+		for line: String in t.split("\n", false):    # lines told at once stand one under another
+			var k := line.strip_edges().left(200)
+			if k.length() > 14 and not k.is_valid_float() and not mute:
+				if not _read.has(k):
+					_fresh.append(k)
+				_read[k] = day                  # read again is read anew
 
 
 ## `s` seconds of the game's own time, the screen read four times a second.
@@ -215,7 +216,7 @@ func _line(day: int, when: String) -> void:
 	_tell("Day %d, %s, %s. %s, %.0f degrees. %s" % [day, when, ValleyOpenSky.land_name(ws, ws.surface_land()), st, WeatherActs.air_c(v.session),
 		"On the screen: " + " | ".join(_fresh.slice(0, 6)) if not _fresh.is_empty() else "Nothing new to read."])
 	_fresh.clear()
-	print("TRACE tick %d mud %d snow %d river %d turn %d %s" % [ws.current_tick, ws.ground_soak_bps, ws.ground_snow_bps, ws.ground_river_bps, ws.land_turn_tick, ws.land_grounds])
+	print("TRACE tick %d mud %d snow %d river %d turn %d told %s %s" % [ws.current_tick, ws.ground_soak_bps, ws.ground_snow_bps, ws.ground_river_bps, ws.land_turn_tick, ValleyWeRoads.of(v).said_day, ws.land_grounds.keys()])
 
 
 func _story() -> void:
