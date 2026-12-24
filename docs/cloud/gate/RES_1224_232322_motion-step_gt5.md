@@ -1,4 +1,4 @@
-# Result 1224_232322_motion-step_gt5 (partial, 23:35 UTC, by GT5; 2 of 3)
+# Result 1224_232322_motion-step_gt5 (final, 23:39 UTC, by GT5; 3 of 3)
 - taken by GT5, 2026-12-24 23:24 UTC
 - branch: claude/prod-motion-step @ 23995eeb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -6,8 +6,9 @@
 |---|---|---|---|---|---|
 | test_step_slopes | **red** (exit 1) | 330 | 2.4 | 0 | 0 |
 | test_house_back | PASS | 110 | 2.4 | 0 | 0 |
+| test_slip_out | PASS | 497 | 2.4 | 0 | 0 |
 
-Still to come: test_slip_out
+
 
 ### test_step_slopes: failing lines
 ```
