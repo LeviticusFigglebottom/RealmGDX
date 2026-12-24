@@ -803,7 +803,6 @@
     "puzzle.far.elsewhere": "Nothing here says how it is done. The answer was written down in another room: look in the {room}.",
     "puzzle.far.key": "There is no key here. It hangs in another room: look in the {room}.",
     "puzzle.far.read": "You remember what you read.",
-    "puzzle.worked": "You do as the sign said. It moves ({i} of {n}).",
     "puzzle.skip.opens": "You force a way through.",
     "puzzle.skip.opens_reward_lost": "You force a way through, and something of worth breaks in the doing.",
     "puzzle.skip.opens_alarm": "You force a way through. The whole place heard it.",

@@ -169,6 +169,8 @@ static func puzzle_of(plan: Dictionary, pid: String) -> Dictionary:
 
 ## Using point `p` with `action` ("" = look; for a puzzle a verb of its `actions`, "force", "skill:<total>",
 ## "cast:<tag>", "reset", or "skip[:<method>]"). `puzzle_state` is the caller's live copy of the puzzle ({} = fresh).
+## No key of the player's sends a riddle's verbs: he works it at its own things (SitePuzzleStage). They are here for the
+## tests that prove a riddle's rules and its other ways, and are not a second way to play it.
 ## `read`: the clue refs this player has read (null: not asked): a riddle whose answer lies in another room says so.
 ## Returns {ok, text, steps: [[action, arg]], puzzle (the updated copy, puzzles only), solved, events, verbs}.
 static func use(plan: Dictionary, p: Dictionary, action: String, puzzle_state: Dictionary = {}, items: Array = [], read: Variant = null) -> Dictionary:

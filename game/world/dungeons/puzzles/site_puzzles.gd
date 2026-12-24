@@ -544,7 +544,7 @@ static func guard_of(plan: Dictionary, doc: Dictionary, kind: String, id: String
 
 ## Every text key a doc uses (name, intro, solved, clues, skip effects): the theme must have each.
 static func text_keys(doc: Dictionary) -> Array[String]:
-	var out: Array[String] = ["puzzle.far.elsewhere", "puzzle.far.key", "puzzle.far.read", "puzzle.worked"]
+	var out: Array[String] = ["puzzle.far.elsewhere", "puzzle.far.key", "puzzle.far.read"]
 	for pz: Dictionary in doc.get("puzzles", []):
 		out.append(String(pz.text.name))
 		out.append(String(pz.text.intro))
