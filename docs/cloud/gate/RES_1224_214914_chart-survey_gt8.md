@@ -1,10 +1,15 @@
-# Result 1224_214914_chart-survey_gt8 (part, 7 to come, 22:52 UTC, by GT8)
+# Result 1224_214914_chart-survey_gt8 (part, 2 to come, 22:59 UTC, by GT8)
 - branch: claude/prod-ui-chart-survey@5469db97; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_compass_goal | PASS | 0 | 105 | 0 | 1 |
 | test_hud_layout | PASS | 0 | 39 | 0 | 0 |
+| test_pad_reach_all_screens | PASS | 0 | 95 | 0 | 0 |
+| test_playable_wave4_wiring | PASS | 0 | 117 | 0 | 4 |
+| test_player_words | **FAIL** | 1 | 104 | 0 | 1 |
+| test_text_fit_largest | PASS | 0 | 51 | 0 | 0 |
+| test_whole_notices | **FAIL** | 1 | 40 | 0 | 0 |
 
 **test_compass_goal** (rc=0, 105 s)
 ```
@@ -12,6 +17,51 @@
 
 **test_hud_layout** (rc=0, 39 s)
 ```
+```
+
+**test_pad_reach_all_screens** (rc=0, 95 s)
+```
+PAD_REACH_ALL_SCREENS_SUMMARY: passed=76 failed=0
+```
+
+**test_playable_wave4_wiring** (rc=0, 117 s)
+```
+=== Wave 4 Summary: 29 passed, 0 failed (orphan_delta=0) ===
+```
+
+**test_player_words** (rc=1, 104 s)
+```
+  [FAIL] [PW3] the title's pages are in plain words -- 20 pages, 81 words
+PLAYER WORDS SUMMARY: passed=10 failed=1
+(tail)
+    ["settings controls", "ActionName", "QuickBar", "Quick bar cell 4 (QuickBar, PlayerGear.press): whatever the player put there. A weapon com"]
+    ["settings controls", "ActionName", "Slot 5", "Quick Slot 5"]
+  [FAIL] [PW3] the title's pages are in plain words -- 20 pages, 81 words
+  [PASS] [PW4] the valley's pages are in plain words -- 24 pages, 0 words
+  [PASS] [PW5] one year on every page -- the Chronicle 5, the almanac YEAR 5, the pause menu Ciderfall, Year 5 · Afternoon
+PLAYER WORDS SUMMARY: passed=10 failed=1
+WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_text_fit_largest** (rc=0, 51 s)
+```
+TEXT_FIT_LARGEST_SUMMARY: passed=33 failed=0 cut=0
+```
+
+**test_whole_notices** (rc=1, 40 s)
+```
+CHECK FAIL WN1 1.0: every word of a long notice [3, 3]
+TEST whole_notices FAIL (10 checks, 1 failed)
+(tail)
+CHECK ok   WN1 1.5: every word of a long notice [5, 5]
+CHECK ok   WN1 1.5: and time to read it 12.4833333333333
+CHECK ok   WN2 1.5: of three long ones the newest is whole and the oldest gone whole [1, 5]
+CHECK ok   WN2 1.5: and no more lines than there is room for 5
+CHECK ok   WN3 1.5: three short ones all stand Rain by evening.
+A cart comes in.
+The bell rings.
+TEST whole_notices FAIL (10 checks, 1 failed)
 ```
 
 **Taken by GT8, 22:18 UTC: test_map_truth, test_whole_notices, test_compass_goal, test_told_spell_keys, test_playable_wave4_wiring, test_player_screens, test_text_fit_largest, test_pad_reach_all_screens, test_ui_safe_zone, test_player_words, test_hud_layout.** What is not named here is not mine.
