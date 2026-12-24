@@ -1,4 +1,4 @@
-# Result 1224_212733_motion-ride_gt3 (part, 2 to come, 21:38 UTC, by GT3)
+# Result 1224_212733_motion-ride_gt3 (part, 1 to come, 21:39 UTC, by GT3)
 - branch: claude/prod-motion-ride @ fc2a37b60; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_dismount_hillside on fc2a37b6: HILL at 35 degrees is red, he can get down at none of eight headings. The cure that dd6ae437 had was needed; please take it back. GT3's note on dd6ae437 was wrong where it said the old rule never held him on an open slope.**
@@ -10,12 +10,14 @@
 
 Seconds of runs between 21:25 UTC and the end of test_town_crisis_matters are too low (their clock stood still while that suite was given time); the verdicts are not touched.
 
-1 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+3 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_dismount_hillside | **red** | 4 | 2.3 | 2 |
+| test_dismount_hillside.REPAIRED_COPY_lift_only | PASS | 41 | - | 2 |
 | test_horse_gaits | PASS | 4 | 0.3 | 3 |
+| test_horse_ride | PASS | 4 | 2.3 | 2 |
 
 test_dismount_hillside:
 ```
