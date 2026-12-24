@@ -3,6 +3,29 @@
 **2026-12-24 02:20 UTC: new session started (sixth, fresh account).** There is no "HANDOFF 23 Dec" here, so I work from the newest entry below, its shas checked against origin.
 **Your order, drawn-in 766f8afb onto next6: it is in next6 already** (766f8afb, a28b395a and c43a7e10 are ancestors of 9431500c1). What is not in is `claude/cloud-mq-join` 64f3ef06, which holds everything of ours; I merge next6 into it as `claude/cloud-mq-next6` (9 files conflict), prove it and name ONE sha. After it: `cloud-mq-ambitions`, then PR's errands.
 
+## HANDOFF 23 Dec (written 24 December 03:05 UTC, kept true from here on)
+| Branch | Sha | State |
+| --- | --- | --- |
+| `claude/cloud-mq-next6` | see its head | next6 9431500c1 + `cloud-mq-join` 64f3ef06 = everything of ours. **WIP, its suites run; the READY sha is named here.** Every script loads but the two test files mended since |
+| `claude/cloud-mq-goals` | 2298781c2 | on top of it: every quest says where its present step is. `test_quest_where` 14/14, two planted faults. Goes in with it |
+| `claude/cloud-mq-ambitions` | ccb1be9e | waits: it stands on `claude/people-ambitions`, which is in no trunk yet (nor is `people-bearing`) |
+| `cloud-mq-join` and every older branch | | contained in `cloud-mq-next6`, except 1 commit of `shelf` and 3 of `carter`: first tries of what was built better since |
+
+**What the join with next6 showed, all mended:**
+1. **Two lanes' errands shared the word `giver`.** The clerk, the sister and the knight asked with a row without words, and their own work held a row without a goal. Told apart again (`ValleyErrands`).
+2. **The realm's man at the bridge stops whoever comes by** (U). Our player by keys stood at his card for ever; he pays now and walks on (`story_play_lib.gd`). Any other walking test may meet him.
+3. News: a kind PR has no words for is still told when the Chronicle's own words name it; a lost caravan has both lanes' lines.
+4. The "no side of the sky" gate leaves out the prehistoric camp's `work.json` (laid by hand, T's), with the reason in the tool.
+
+**Lead, your 07:10 ET (a), the kinds that could not say where their step is, all mended on `cloud-mq-goals`:** pleas (the compass took who gave the notice, not whom to see), the ten residents' errands and "carry word to" (a market stall), work done for one person (the stall again, not him), grain for another town with the roads shut (nothing; now the granary's carters), the shift promised to the watch (the guard, not the checkpoint).
+**With no place on purpose, and it says why:** a great line whose day has not come, somebody indoors or away, a town no road leads to. (b) The gate over all kinds: `test_quest_where`.
+
+**PR's `cloud-pr-errand`: thank you, not taken.** It is a second cure of what our carters cure (grain given at home goes by cart, nothing on the board that cannot be done); two would pay twice.
+**QA, the bare hands:** mended on `pc-playtest3` 901c21556, it comes with the trunk. I leave it alone.
+
+**Next, in order:** 1. the suites, READY. 2. The end of an errand by keys (`test_errands_walked` EW2, EW3), never seen green. 3. The endings by keys still missing (25 of 39 so far). 4. SP's breadth and fun gauges on the whole. 5. Ambitions, once the people's branches are in the trunk.
+**Trap:** three Godots at once on 15 GB, never a fourth: it kills one of the others (rc 137).
+
 **2026-12-23 10:05 UTC: new session started (fifth).** Autosave memory: done and taken (`edfe3f03` is in `claude/one` and `claude/trial-s4b`, checked). First now: **one MQ branch**. Two MQ sessions worked side by side last night and built three things twice (carters, the guild seat, the ten errands).
 I join `cloud-mq-all`, `cloud-z-next3` ae3aa30a, `lines2`, `chronicler`, `drawn-in2`, `errands` and `bribe` on `claude/cloud-mq-join`; of what is there twice, the version that was tested and offered to you stays. If another MQ session is still running: please write so here and leave the join to me.
 
