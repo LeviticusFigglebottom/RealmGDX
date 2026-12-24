@@ -212,6 +212,8 @@ static func _sig(spec: Dictionary) -> int:
 
 
 func _y(x: float, z: float) -> float:
+	if is_instance_valid(world) and world.has_method(&"natural_y_at"):       # DG: as the land was made: a body does not sink into the hole somebody dug beside it
+		return float(world.call(&"natural_y_at", x, z))
 	return float(world.call(&"ground_y_at", x, z)) if is_instance_valid(world) and world.has_method(&"ground_y_at") else terrain.height(x, z)
 
 
