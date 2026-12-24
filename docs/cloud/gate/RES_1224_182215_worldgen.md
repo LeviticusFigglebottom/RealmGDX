@@ -1,5 +1,7 @@
-# Result 1224_182215_worldgen (final, 18:40 UTC, by GT3)
+# Result 1224_182215_worldgen (final, 18:43 UTC, by GT3)
 - branch: claude/one @ b7919ac0a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**On claude/prod-worldgen-home 8436e257 "-- seeds=40" (tiny and medium) is green in 219 s, with three other jobs beside it** (the 8 seeds of the default took 65 to 82 s).
 
 The trunk's rows: the test of 8436e257 laid over b7919ac0, line 133 with an empty default for `strange` and nothing else changed (REPAIRED_COPY). Only their L lines count, not the verdicts.
 

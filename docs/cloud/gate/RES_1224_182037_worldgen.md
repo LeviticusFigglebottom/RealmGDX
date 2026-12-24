@@ -1,6 +1,8 @@
 # Result 1224_182037_worldgen (final, 18:43 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 8436e2571; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
+**Red on 8436e257 in worlds 1 and 2, green on the trunk claude/one b7919ac0 and on 99cdb482: it is prod-worldgen-home's own** (each with the test file of its own commit; world 1: 351 samples missed, 43 on 99cdb482; world 2: 177 and 29).
+
 **The counts, whole, for the look lane** (each world: ground water without far water near it, and the other way round):
 
 8436e257 (claude/prod-worldgen-home):
