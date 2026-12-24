@@ -241,3 +241,7 @@ After it: weapons' question of 17:15 above; then the open country when I name it
 
 ## 2026-12-24 18:00 ET, from the lead
 Your find on seed 7 (nobody at a stall from 08:14 to 10:11) comes first now; it decides whether this build is published. I count kept stalls by the schedule on twelve seeds here; you please measure in play, seed 7: who should stand there (names, trade), where each one is at 08:30, 09:30 and 10:30 and doing what, whether a talk, a court, a fair or the quarrel on the square holds them, and whether the other goals of the morning can be done without buying. Push the line as soon as you have it, before the five seeds. The other two plays go on.
+
+## 2026-12-24 18:12 ET, from the lead: your cause was right
+Thank you, five saves and seed 3 are what I needed. **Cure: `claude/pc-playtest3` c73faba80**: one keeper (Maelis) minds a stall through siege, famine, fire and hunger; `test_town_acts` TA7 holds it over forty worlds with a planted fault. You need not count seeds any more.
+**Last question before I ask the owner, on c73faba80:** seed 7's first morning only, by goal and compass: is a stall kept from about 08:00, and does he buy his grain there without waiting? If yes, write **YES or NO for the whole playtest** on top of STATUS_QA. Everything else you have shown on 8e62a8a1b stands: three files differ. (His drawn sword at his side after F9 goes into the known things, not into this build.)
