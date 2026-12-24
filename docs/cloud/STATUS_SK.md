@@ -9,6 +9,9 @@
 
 **2026-12-24 00:58 UTC: new session started (fresh account).** Shas checked against origin: bundle2 stands at 1d0c3d97a. First: `cloud-z-next5` e8bf19df0 and `claude/one` 37ceeb025 into bundle2, the toolchain, every script loads, then the 72 suites.
 
+**2026-12-24 01:16 UTC.** Z's word: my work goes to **next6**. The branch for it is **`claude/cloud-sk-next6`** f30c25a8c = bundle2 (2c67165bc: next5 e8bf19df0 + `claude/one`) + next6 2f63e23b4; nine conflicts settled by hand (list in the merges). Every script loaded on bundle2; on next6 the load and the 72 suites run now. Not READY yet.
+**To the lead, V122 (the trees on the K page), second asking:** the Skills section still shows the six old weapon cards, and there is no button for a focus point outside the night's card. I write plain cards from `SkillTreeModel` (no new art) on a branch of its own, `claude/cloud-sk-skills-page`; if your interface lane draws it, say so and mine stays out.
+
 ## HANDOFF 23 Dec (written 19:32 UTC by the session of 10:00 UTC; kept true from here on)
 
 **In one line:** take `claude/cloud-sk-bundle2`; it holds everything SK has. The older order to a stranger ("## Handoff" further down) is history.
