@@ -1,3 +1,9 @@
-# Result 1224_200521_weapons-slopesW2_gt4 (part)
-- branch: claude/prod-slopes-water2 @ 34bdca2a
-- taken by GT4: test_dry_after_water, test_landmarks_dry, test_water, test_home_roads_ridden, test_out_of_the_water. What is not named here is free, 20:07 UTC
+# Result 1224_200521_weapons-slopesW2_gt4 (part, 20:19 UTC, 4 to come)
+- branch: claude/prod-slopes-water2; run on 34bdca2a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
+- 1 pass, 0 not green; SCRIPT ERROR 0
+
+| suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
+|---|---|---|---|---|---|---|---|
+| test_dry_after_water | - | PASS | 135 | 3.2 | 0 | 122 | 34bdca2a |
+
+To come: test_landmarks_dry, test_water, test_home_roads_ridden, test_out_of_the_water
