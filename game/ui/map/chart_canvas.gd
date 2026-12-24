@@ -12,6 +12,7 @@ const GoalMark := preload("res://ui/kit/goal_mark.gd")
 const PlaceSign := preload("res://ui/map/place_sign.gd")
 const WILD: Array[String] = ["heard", "seen", "been"]      # how well he knows a wild place (place_book.gd)
 const FAMILIES_FROM_M := 1100.0        # so much land down the canvas: families' signs, one for several that lie together
+const LANDS_M := [420.0, 4200.0]       # so much land down the canvas: the lands and highroads say their names
 const WILD_NAMES_M := 800.0            # and names only nearer than this
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const FOG := preload("res://ui/map/chart_fog.gdshader")
@@ -49,6 +50,8 @@ var selected_id := 0
 var text_scale := 1.0
 var name_font: Font = null
 var small_font: Font = null
+var lands: Array[Dictionary] = []      # {at, name, road}: the names of the country he has seen something of
+var _land_rows: Array[Dictionary] = []
 var words := {}                        # {scale: "{n} paces"}
 var _sheet: Control
 var _fog: ColorRect
@@ -410,7 +413,31 @@ func _lay_out() -> Array[Dictionary]:
 			taken.append(w["label"])
 			names.append(w["label"])
 			leads.append(lead_of(w))
+	_lay_lands(taken, page)
 	return out
+
+
+## The names of the land lie where nothing else does, and give way to everything.
+func _lay_lands(taken: Array[Rect2], page: Rect2) -> void:
+	_land_rows.clear()
+	var wide := view().size.y
+	if name_font == null or wide < LANDS_M[0] or wide > LANDS_M[1]:
+		return
+	for l: Dictionary in lands:
+		var px := _px(15.0 if bool(l["road"]) else 18.0, 13.0)
+		var ts := name_font.get_string_size(String(l["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, px)
+		var c := to_canvas(l["at"])
+		for dy: float in [0.0, -1.0, 1.0, -2.0, 2.0]:
+			var r := Rect2(c + Vector2(-ts.x * 0.5, ts.y * (dy - 0.5)), ts).grow(4.0)
+			if page.encloses(r) and not taken.any(func(q: Rect2) -> bool: return q.intersects(r)):
+				taken.append(r)
+				_land_rows.append({"name": l["name"], "label": r, "px": px, "road": l["road"]})
+				break
+
+
+func land_rows() -> Array[Dictionary]:
+	layout()
+	return _land_rows
 
 
 ## A wild place as he knows it (place_book.gd): near by its kind's own sign, far off by its family's.
@@ -441,6 +468,8 @@ func _joined(w: Dictionary, out: Array[Dictionary]) -> bool:
 			o["peril"] = bool(o["peril"]) or bool(w["peril"])
 			if String(o["family"]) != String(w["family"]):
 				o["family"] = "wonder"                # places of several families: the star that stands for any
+				o["poi"] = ""
+			if String(o["poi"]) != String(w["poi"]):
 				o["poi"] = ""
 			o["what"] = o["what"] if WILD.find(o["what"]) > WILD.find(w["what"]) else w["what"]
 			o["text"] = ""
@@ -682,6 +711,9 @@ func _draw_pen() -> void:
 		_draw_ways_out(Rect2(a, b - a))
 	for q: Array in [[3.0, 2.4], [7.5, 1.0]]:
 		_pen.draw_rect(neat.grow(float(q[0])), Color(INK, 0.85), false, float(q[1]))
+	for l: Dictionary in land_rows():
+		var r: Rect2 = l["label"]
+		_write(_pen, name_font, Vector2(r.position.x + 4.0, r.position.y + 4.0 + name_font.get_ascent(int(l["px"]))), String(l["name"]), int(l["px"]), Color(INK, 0.62))
 	for w: Dictionary in layout():
 		if float(w.get("round", 0.0)) > float(w["h"]) * 0.7:
 			_draw_round(w["at"], float(w["round"]), RUBRIC if bool(w.get("peril", false)) else INK)

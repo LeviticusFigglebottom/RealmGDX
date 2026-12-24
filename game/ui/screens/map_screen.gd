@@ -992,6 +992,7 @@ func _sync_canvas() -> void:
 	_map_canvas.ground = _chart.get("ground", null)
 	_map_canvas.finer = _chart.get("finer", Callable())
 	_map_canvas.places = _chart_places()
+	_map_canvas.lands.assign(_chart.get("lands", []))
 	_map_canvas.hero = _chart.get("hero", {})
 	_map_canvas.goal = _chart.get("goal", {})
 	_map_canvas.pins = pins
@@ -1342,11 +1343,13 @@ static func where_of(chart: Dictionary) -> String:
 		var m := (p["at"] as Vector2).distance_to(hero["at"])
 		if String(p["kind"]) == "town" and m < TOWN_M:
 			town = String(p["name"])
-		elif bool(p["known"]) and m < best_m:
+		elif bool(p["known"]) and float(p.get("area", 0.0)) == 0.0 and m < best_m:            # of a place he only heard of he does not know how far it is
 			best_m = m
 			best = p
+	if town == "":
+		town = String(chart.get("land", ""))
 	if best.is_empty():
-		return ""
+		return town
 	var key := "stand_below" if bool(hero.get("below", false)) else ("stand_by" if best_m < 14.0 else "stand_from")
 	var d: Vector2 = (hero["at"] as Vector2) - (best["at"] as Vector2)
 	var way := posmod(roundi(atan2(d.x, -d.y) / (TAU / 8.0)), 8)

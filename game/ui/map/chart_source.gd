@@ -6,6 +6,8 @@ extends RefCounted
 const Ground := preload("res://ui/map/chart_ground.gd")
 const QuestGoal := preload("res://quests/quest_goal.gd")
 const PlaceBook := preload("res://ui/map/place_book.gd")
+const LANDS_STEP_M := 80.0
+const LANDS_FROM_M := 256.0              # Belorgard's own square has its own names
 const LANDMARK_ID0 := 8001
 const SAME_SPOT_M := 15.0                # a landmark and the wild place that is it
 const MARK_KINDS: Array[String] = ["danger", "harvest", "shelter", "cache", "errand"]      # his own marks
@@ -44,6 +46,12 @@ static func read(lv: Node, slot: int, sites: Array) -> Dictionary:
 	var pin := QuestGoal.pin(lv, slot)
 	if not pin.is_empty():
 		out["pins"] = [{"id": pin["id"], "at": Vector2(pin["pos"].x, pin["pos"].z), "label": String(pin["title"]), "kind": "waypoint"}]
+	if w.region != null:
+		out["lands"] = lands(w, mk, slot)
+		if not (out["hero"] as Dictionary).is_empty():
+			var stands: Vector2 = out["hero"]["at"]
+			if maxf(absf(stands.x), absf(stands.y)) > LANDS_FROM_M:
+				out["land"] = w.get_district_at(Vector3(stands.x, 0.0, stands.y))
 	out["marks"] = []
 	for n: Dictionary in mk.slot(slot)["notes"]:
 		out["marks"].append({"id": int(n["id"]), "at": Vector2(float(n["pos"][0]), float(n["pos"][1])), "label": String(n["text"]), "kind": "mark", "sign": String(n.get("kind", ""))})
@@ -162,6 +170,50 @@ static func places(lv: Node, slot: int, sites: Array) -> Array[Dictionary]:
 				"known": mk.is_revealed(slot, p.x, p.z), "crisis": false})
 	out.append_array(wild)
 	return out
+
+
+## The names of the stretches of country and of the highroads (RegionNames, as the banner says them) of which he has seen
+## something, each once, about the middle of what he has seen of it.
+static func lands(w: ValleyWorld, mk: MapKnowledge, slot: int) -> Array[Dictionary]:
+	var d := w.region.design
+	if not d.has_meta(&"chart_land_names"):
+		w.get_district_at(Vector3(LANDS_FROM_M * 2.0, 0.0, 0.0))        # the names are made on the first asking
+		var nm: RegionNames = w._region_names
+		var by := {}                                    # name -> {road, spots}
+		var n := floori(d.half / LANDS_STEP_M)
+		for j in range(-n, n + 1):
+			for i in range(-n, n + 1):
+				var p := Vector2(i, j) * LANDS_STEP_M
+				if maxf(absf(p.x), absf(p.y)) > LANDS_FROM_M:
+					_land_spot(by, nm, p, false)
+		var rs := w.region.roadside
+		for id: String in (rs.road_poly if rs != null else {}):
+			for p: Vector2 in rs.road_poly[id]:
+				if maxf(absf(p.x), absf(p.y)) > LANDS_FROM_M:
+					_land_spot(by, nm, p, true)
+		var towns: Array = nm.places.map(func(h: Dictionary) -> String: return String(h["name"]))
+		for t: String in towns:
+			by.erase(t)
+		d.set_meta(&"chart_land_names", by)
+	var out: Array[Dictionary] = []
+	var by2: Dictionary = d.get_meta(&"chart_land_names")
+	for name: String in by2:
+		var seen: Array = (by2[name]["spots"] as Array).filter(func(p: Vector2) -> bool: return mk.is_revealed(slot, p.x, p.y))
+		if seen.is_empty():
+			continue
+		var mid: Vector2 = seen.reduce(func(a: Vector2, b: Vector2) -> Vector2: return a + b, Vector2.ZERO) / seen.size()
+		seen.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_squared_to(mid) < b.distance_squared_to(mid))
+		out.append({"at": seen[0], "name": name, "road": by2[name]["road"]})
+	return out
+
+
+static func _land_spot(by: Dictionary, nm: RegionNames, p: Vector2, road: bool) -> void:
+	var name := nm.name_at(p.x, p.y)
+	if road != nm._list("highroad").has(name):
+		return
+	if not by.has(name):
+		by[name] = {"road": road, "spots": []}
+	by[name]["spots"].append(p)
 
 
 static func fog(mk: MapKnowledge, slot: int) -> Texture2D:
