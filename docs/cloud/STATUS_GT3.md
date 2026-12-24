@@ -501,3 +501,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 19:37 UTC: GT3 takes of 1224_193655_weapons (295be02a): test_at_ease test_shot_as_drawn test_yard_lessons_near test_arms_worn. Results in RES_1224_193655_weapons_gt3.md.
 - 2026-12-24 19:48 UTC: GT3 takes of 1224_194741_country (da4f449c): test_we_water_unit test_we_start_season test_hub_bridge_ridden test_inn_town test_inn_hour test_region_safety data_tools. Results in RES_1224_194741_country_gt3.md.
 - 2026-12-24 19:54 UTC: heartbeat (running: 1224_192911_look_gt3 test_biome_flora, 1224_192911_look_gt3 test_hamlets_whole, 1224_194741_country_gt3 test_we_water_unit; 47 waiting)
+- 2026-12-24 19:58 UTC: GT3 takes of 1224_195612_worldgen (3ff09c79): test_great_water test_great_water_word test_far_water test_region_sites. Results in RES_1224_195612_worldgen_gt3.md.
