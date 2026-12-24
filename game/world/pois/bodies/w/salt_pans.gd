@@ -131,14 +131,14 @@ static func _house(c: PoiCanvas, _spec: Dictionary, x: float, z: float) -> void:
 	# The hearth and the pan.
 	D.box(c, "stone", x - 1.4, 0.0, z - 1.4, x + 1.4, 0.75, z + 0.9, "courses")
 	D.cut(c, x - 0.75, 0.0, z + 0.3, x + 0.75, 0.5, z + 0.95)
-	D.box(c, "iron", x - 1.5, 0.75, z - 1.5, x + 1.5, 1.125, z + 1.0)
+	D.box(c, D.METAL, x - 1.5, 0.75, z - 1.5, x + 1.5, 1.125, z + 1.0)
 	D.cut(c, x - 1.375, 0.875, z - 1.375, x + 1.375, 1.125, z + 0.875)
 	if D.alive(c):
 		D.box(c, "water", x - 1.375, 0.875, z - 1.375, x + 1.375, 1.0, z + 0.875)
 		D.patch(c, "snow", x + 0.5, z - 0.6, 0.7, 0.5, 0.875)
 		D.box(c, "ember", x - 0.5, 0.0, z + 0.4, x + 0.5, 0.125, z + 0.8)
 		c.flame(Vector3(x, 0.2, z + 0.6), 0.7)
-		c.light(Vector3(x, 0.9, z + 1.4), Color(1.0, 0.56, 0.25), 1.6, 8.0)
+		D.glow(c, Vector3(x, 0.9, z + 1.4), "ember", 1.6, 8.0)
 		c.hook("steam", Vector3(x, 5.0, z))
 	else:
 		D.box(c, "ash", x - 0.5, 0.0, z + 0.4, x + 0.5, 0.125, z + 0.8)

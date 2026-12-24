@@ -89,7 +89,7 @@ static func _windlass(c: PoiCanvas, x: float, w: float) -> void:
 	for q in 6:
 		var a := a0 + float(q) * TAU / 6.0
 		D.rod(c, "timber", Vector3(x + w * 0.32, y, -0.3), Vector3(x + w * 0.32, y + sin(a) * 0.75, -0.3 + cos(a) * 0.75), 1)
-	D.rod(c, "iron", Vector3(x, y, 0.0), Vector3(x, FRAME, 0.0), 1)
+	D.rod(c, D.METAL, Vector3(x, y, 0.0), Vector3(x, FRAME, 0.0), 1)
 
 
 ## The keeper's house on the bank, a step from his wheel; the iron key hangs over the door.
@@ -102,9 +102,9 @@ static func _house(c: PoiCanvas, spec: Dictionary, span: float) -> void:
 	var i := c.vi(x)
 	if c.state != "ruined":
 		c.fill("timber", i + 8, c.vy(2.25), kz - 2, i + 8, c.vy(2.25), kz + 5)
-		c.fill("iron", i + 8, c.vy(1.25), kz + 4, i + 8, c.vy(2.25), kz + 4)
-		c.ring("iron", i + 8, kz + 4, 2.4, 1.0, c.vy(1.75), c.vy(1.75))
-		c.fill("iron", i + 8, c.vy(1.25), kz + 4, i + 8, c.vy(1.25), kz + 6)
+		c.fill(D.METAL, i + 8, c.vy(1.25), kz + 4, i + 8, c.vy(2.25), kz + 4)
+		c.ring(D.METAL, i + 8, kz + 4, 2.4, 1.0, c.vy(1.75), c.vy(1.75))
+		c.fill(D.METAL, i + 8, c.vy(1.25), kz + 4, i + 8, c.vy(1.25), kz + 6)
 	D.lamp_post(c, side * (span + 1.9), 2.2)
 	D.put(c, "barrels", -side * (span + 3.0), -1.5, 0, {"n": 2})
 	D.put(c, "plankstack", -side * (span + 3.4), 1.8)
@@ -130,6 +130,6 @@ static func draw_part(_name: String, c: PoiCanvas, spec: Dictionary) -> void:
 	for x: float in [-hw * 0.6, hw * 0.6]:
 		D.box(c, "timber", x - 0.125, 0.0, -0.25, x + 0.125, top, 0.25)
 	for y: float in [0.25, top * 0.5, top - 0.375]:
-		D.box(c, "iron", -hw, y, 0.125, hw, y + 0.125, 0.25)
-	D.box(c, "iron", -0.125, top, -0.125, 0.125, top + 1.0, 0.125)
+		D.box(c, D.METAL, -hw, y, 0.125, hw, y + 0.125, 0.25)
+	D.box(c, D.METAL, -0.125, top, -0.125, 0.125, top + 1.0, 0.125)
 	D.box(c, "moss", -hw, 0.0, 0.125, hw, top * 0.3, 0.25)

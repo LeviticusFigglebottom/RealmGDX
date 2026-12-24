@@ -8,6 +8,10 @@ extends RefCounted
 ## Every number is a draw of the canvas (c.rrange, c.rint, c.h): the same spec gives the same voxels.
 ## `spec.used` says what a card did here: {robbed, tended, burnt, ...}; a body shows it.
 
+const METAL := "iron"          # theme-lint: ok (PoiStyle role)
+const BRIGHT := "gold"         # theme-lint: ok (PoiStyle role)
+const CART := "cart"           # theme-lint: ok (PoiSymbols symbol)
+
 static var _s: PoiSymbols = null
 static var _lock := Mutex.new()
 
@@ -23,6 +27,12 @@ static func sym() -> PoiSymbols:
 
 static func put(c: PoiCanvas, name: String, x: float, z: float, rot := 0, p := {}) -> void:
 	sym().draw(name, c, x, z, rot, p)
+
+
+## A light of the shade the place's own palette gives `role` (lamp, ember).
+static func glow(c: PoiCanvas, at: Vector3, role: String, energy: float, rng: float) -> void:
+	var col := c.pal.color_of(c.shade(role, 0))
+	c.light(at, col.lerp(Color.WHITE, 0.15), energy, rng)
 
 
 ## Is somebody at work here?
@@ -120,7 +130,7 @@ static func barrow(c: PoiCanvas, x: float, z: float, load := "") -> void:
 
 
 ## A tool left leaning or standing: a long handle and a head.
-static func tool(c: PoiCanvas, x: float, z: float, head := "iron", hv := 1.5, y := 0.0) -> void:
+static func tool(c: PoiCanvas, x: float, z: float, head := METAL, hv := 1.5, y := 0.0) -> void:
 	var i := c.vi(x)
 	var k := c.vk(z)
 	var y0 := c.vy(y)
@@ -135,11 +145,11 @@ static func lamp_post(c: PoiCanvas, x: float, z: float, hv := 2.25) -> void:
 	var k := c.vk(z)
 	var t := c.vy(hv)
 	c.fill("timber", i, t, k, i + 3, t, k)
-	c.fill("iron", i + 2, t - 3, k - 1, i + 4, t - 1, k + 1)
+	c.fill(METAL, i + 2, t - 3, k - 1, i + 4, t - 1, k + 1)
 	c.fill("lamp" if alive(c) else "dark", i + 3, t - 2, k - 1, i + 3, t - 2, k + 1)
-	c.fill("iron", i + 3, t - 1, k, i + 3, t, k)
+	c.fill(METAL, i + 3, t - 1, k, i + 3, t, k)
 	if alive(c):
-		c.light(c.at_m(i + 3, t - 2, k), Color(1.0, 0.72, 0.4), 1.3, 8.0)
+		glow(c, c.at_m(i + 3, t - 2, k), "lamp", 1.3, 8.0)
 
 
 ## A wattle panel: stakes and woven withies, from a to b (m, ground), `hv` high, standing at height `y`.

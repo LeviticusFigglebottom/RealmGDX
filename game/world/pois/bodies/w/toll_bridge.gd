@@ -75,10 +75,10 @@ static func _tower(c: PoiCanvas, lane: float, z: float, side: float) -> void:
 		D.box(c, "stone", side * (hw + 0.6) - 0.45, 0.0, z + 1.6 - float(q + 1) * 0.25, side * (hw + 0.6) + 0.45, float(q + 1) * 0.25, z + 1.6 - float(q) * 0.25)
 	# The lord's arms over the arch, a lantern in the passage.
 	D.box(c, "cloth", -0.5, 3.75, z + hd, 0.5, 4.0 + 0.125, z + hd + 0.125)
-	D.box(c, "gold", -0.25, 3.75, z + hd, 0.25, 4.0, z + hd + 0.25)
+	D.box(c, D.BRIGHT, -0.25, 3.75, z + hd, 0.25, 4.0, z + hd + 0.25)
 	if D.alive(c):
-		c.light(Vector3(0.0, 2.9, z), Color(1.0, 0.72, 0.4), 1.4, 7.0)
-		c.light(Vector3(0.0, top + 0.1, z + hd + 0.5), Color(1.0, 0.76, 0.45), 1.0, 7.0)
+		D.glow(c, Vector3(0.0, 2.9, z), "lamp", 1.4, 7.0)
+		D.glow(c, Vector3(0.0, top + 0.1, z + hd + 0.5), "lamp", 1.0, 7.0)
 	c.add_struct(c.vi(-hw), c.vk(z - hd), c.vi(hw), c.vk(z + hd), c.gy, c.vy(top + 3.0), 0.45)
 	c.take(0.0, z, hw + 1.1, hd + 0.4)
 
@@ -102,11 +102,11 @@ static func _booth(c: PoiCanvas, spec: Dictionary, x: float, z: float, side: flo
 		D.box(c, "plank", minf(fx - side * 0.75, fx), 2.0, z - 0.75, maxf(fx - side * 0.75, fx), 2.125, z + 0.75)
 	var full := D.alive(c) and not D.used(spec, "robbed")
 	D.box(c, "timber", x + side * 0.5 - 0.375, 0.125, z - 1.1, x + side * 0.5 + 0.375, 0.625, z - 0.6)
-	D.box(c, "iron", x + side * 0.5 - 0.375, 0.625, z - 1.1, x + side * 0.5 + 0.375, 0.75 if full else 0.625 + 0.125, z - 0.6)
+	D.box(c, D.METAL, x + side * 0.5 - 0.375, 0.625, z - 1.1, x + side * 0.5 + 0.375, 0.75 if full else 0.625 + 0.125, z - 0.6)
 	if full:
 		for q in 3:
-			D.box(c, "gold", fx + side * 0.05 - 0.0625, 1.0, z - 0.5 + float(q) * 0.3, fx + side * 0.05 + 0.0625, 1.125 + 0.125 * float(q % 2), z - 0.375 + float(q) * 0.3)
-		c.light(Vector3(x, 1.8, z), Color(1.0, 0.72, 0.4), 1.0, 5.0)
+			D.box(c, D.BRIGHT, fx + side * 0.05 - 0.0625, 1.0, z - 0.5 + float(q) * 0.3, fx + side * 0.05 + 0.0625, 1.125 + 0.125 * float(q % 2), z - 0.375 + float(q) * 0.3)
+		D.glow(c, Vector3(x, 1.8, z), "lamp", 1.0, 5.0)
 	c.add_struct(c.vi(x - hw), c.vk(z - hw), c.vi(x + hw), c.vk(z + hw), c.gy, c.vy(3.8), 0.9)
 	c.take(x, z, hw + 0.4, hw + 0.4)
 
@@ -122,7 +122,7 @@ static func _board(c: PoiCanvas, x: float, z: float) -> void:
 		var y := 1.875 - float(q) * 0.375
 		D.box(c, "bone", x - 0.6, y, z + 0.125, x - 0.6 + 0.125 * float(q + 1), y + 0.25, z + 0.25)
 		for g in q + 1:
-			D.box(c, "gold", x + 0.1 + float(g) * 0.2, y, z + 0.125, x + 0.2 + float(g) * 0.2, y + 0.125, z + 0.25)
+			D.box(c, D.BRIGHT, x + 0.1 + float(g) * 0.2, y, z + 0.125, x + 0.2 + float(g) * 0.2, y + 0.125, z + 0.25)
 	c.hook("notice", Vector3(x, 0.0, z + 0.8))
 	c.take(x, z, 0.9, 0.3)
 

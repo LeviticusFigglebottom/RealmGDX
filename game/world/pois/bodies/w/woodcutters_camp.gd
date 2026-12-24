@@ -33,7 +33,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		var x := c.rrange(-9.0, 9.0)
 		var z := c.rrange(3.0, 8.5)
 		if absf(x) > 3.2 and c.is_free(x, z, 2.9, 1.2):
-			D.put(c, "cart", x, z)
+			D.put(c, D.CART, x, z)
 			break
 	var n := 9 + int((spec.get("used", {}) as Dictionary).get("felled", 0)) * 2
 	for q2 in n:
@@ -63,7 +63,7 @@ static func _sawpit(c: PoiCanvas, x: float, z: float) -> void:
 	D.box(c, "plank", x - 0.1, 1.875, z - 0.3, x + 2.9, 2.0, z + 0.3)
 	D.cut(c, x + 0.1, 1.25, z, x + 3.1, 2.375, z + 0.125)
 	if c.state != "ruined":
-		D.box(c, "iron", x + 0.1, 0.5, z, x + 0.35, 3.0, z + 0.125)
+		D.box(c, D.METAL, x + 0.1, 0.5, z, x + 0.35, 3.0, z + 0.125)
 		for y: float in [0.375, 3.0]:
 			D.box(c, "timber", x + 0.1, y, z - 0.375, x + 0.35, y + 0.125, z + 0.5)
 	for sx2: float in [-3.1, 3.0]:
@@ -87,7 +87,7 @@ static func _sheers(c: PoiCanvas, x: float, z: float, side: float) -> void:
 	for s: float in [-1.0, 1.0]:
 		D.rod(c, "timber", Vector3(x, 0.0, z + s * 2.2), head, 2)
 	D.rod(c, "rope", head, Vector3(x + side * 3.4, 0.0, z), 1)
-	D.box(c, "iron", x - 0.125, 5.4, z - 0.125, x + 0.25, 5.875, z + 0.25)
+	D.box(c, D.METAL, x - 0.125, 5.4, z - 0.125, x + 0.25, 5.875, z + 0.25)
 	D.rod(c, "rope", Vector3(x, 2.4, z), Vector3(x, 5.5, z), 1)
 	c.taper("bark", Vector3(c.vi(x), c.vy(2.1), c.vk(z - 1.9)), Vector3(c.vi(x), c.vy(2.1), c.vk(z + 1.9)), 2.4, 2.0)
 	for q in 2:
@@ -130,7 +130,7 @@ static func _block(c: PoiCanvas, x: float, z: float) -> void:
 	var k := c.vk(z)
 	c.disc("bark", i, k, 3.2, c.gy, c.gy + 3, 1)
 	c.disc("plank", i, k, 2.4, c.gy + 4, c.gy + 4, 1)
-	c.fill("iron", i - 1, c.gy + 5, k, i + 1, c.gy + 6, k)
+	c.fill(D.METAL, i - 1, c.gy + 5, k, i + 1, c.gy + 6, k)
 	c.beam("timber", Vector3(i, c.gy + 6, k), Vector3(i + 5, c.gy + 10, k), 1)
 	for q in 9:
 		D.box(c, "plank" if q % 2 == 0 else "straw", x + c.rrange(-1.1, 1.0), 0.0, z + c.rrange(-1.0, 1.0), x + 0.25 + c.rrange(-1.1, 1.0), 0.125, z + 0.125 + c.rrange(-1.0, 1.0))

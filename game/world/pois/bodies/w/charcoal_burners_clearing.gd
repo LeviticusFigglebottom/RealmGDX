@@ -104,7 +104,7 @@ static func _burning(c: PoiCanvas, at: Vector2, r: float, flared: bool) -> void:
 		var vk2 := k + int(sin(a) * r * 6.2)
 		var ty := c.vol.get_column_top(vi2, vk2)
 		c.fill("ember" if q % 2 == 0 else "char", vi2, ty, vk2, vi2, ty, vk2)
-	c.light(Vector3(at.x, hv + 0.4, at.y), Color(1.0, 0.45, 0.2), 1.0, 6.0)
+	D.glow(c, Vector3(at.x, hv + 0.4, at.y), "ember", 1.0, 6.0)
 	c.hook("smoke", Vector3(at.x, hv + 0.2, at.y))
 	# The burner's ladder: a notched trunk against the slope.
 	var la := c.rrange(0.0, TAU)
@@ -136,7 +136,7 @@ static func _open(c: PoiCanvas, at: Vector2, r: float, spec: Dictionary) -> void
 		var p := Vector3(at.x + cos(a2) * d, 0.0, at.y + sin(a2) * d)
 		var t := float(c.vol.get_column_top(c.vi(p.x), c.vk(p.z)) - c.gy) * PoiCanvas.S
 		D.rod(c, "dark", Vector3(p.x, maxf(t, 0.0), p.z), Vector3(p.x + c.rrange(-0.6, 0.6), maxf(t, 0.0) + 0.1, p.z + c.rrange(-0.6, 0.6)), 1)
-	D.tool(c, at.x + 0.7, at.y + 0.6, "iron", 1.7, 0.25)
+	D.tool(c, at.x + 0.7, at.y + 0.6, D.METAL, 1.7, 0.25)
 	if D.alive(c) and not D.used(spec, "robbed"):
 		for q3 in 5:
 			var x := at.x - 1.2 + float(q3 % 3) * 0.7

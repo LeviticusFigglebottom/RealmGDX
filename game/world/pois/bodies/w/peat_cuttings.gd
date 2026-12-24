@@ -68,7 +68,7 @@ static func _face(c: PoiCanvas, steps: int) -> void:
 				if c.h(i, k, 71) < 0.12:
 					c.fill("straw", i, c.gy + top + 1, k, i, c.gy + top + 1 + int(c.h(i, k, 72) * 4.0), k)
 	# The spade with its wing, left in the second step.
-	D.tool(c, 1.0, -4.9, "iron", 1.4, 0.75)
+	D.tool(c, 1.0, -4.9, D.METAL, 1.4, 0.75)
 
 
 ## Three or four turfs on end, leaning together with one across.
@@ -136,7 +136,7 @@ static func _shelter(c: PoiCanvas, x: float, z: float, open_to: float) -> void:
 	if D.alive(c):
 		D.box(c, "stone", x + open_to * 0.4 - 0.375, 0.0, z - 0.375, x + open_to * 0.4 + 0.375, 0.125, z + 0.375)
 		D.box(c, "ember", x + open_to * 0.4 - 0.125, 0.125, z - 0.125, x + open_to * 0.4 + 0.125, 0.25, z + 0.125)
-		c.light(Vector3(x + open_to * 0.4, 0.7, z), Color(1.0, 0.5, 0.24), 1.0, 5.0)
+		D.glow(c, Vector3(x + open_to * 0.4, 0.7, z), "ember", 1.0, 5.0)
 		c.hook("smoke", Vector3(x + open_to * 0.4, 1.0, z))
 	c.add_struct(c.vi(x - 1.9), c.vk(z - 1.9), c.vi(x + 1.9), c.vk(z + 1.9), c.gy, c.vy(3.0), 0.7)
 	c.take(x, z, 2.2, 2.1)

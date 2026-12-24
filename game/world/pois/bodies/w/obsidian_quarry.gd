@@ -25,7 +25,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			_block(c, x, z, c.rrange(0.4, 0.8))
 	D.put(c, "hut", side * 8.2, 7.6, 0, {"w": 3.8, "d": 3.2, "h": 2.2, "walls": "stone", "windows": 1})
 	D.barrow(c, side * 2.4, 2.4, "dark" if D.alive(c) else "")
-	D.tool(c, side * 3.8, -1.6, "iron", 1.25)
+	D.tool(c, side * 3.8, -1.6, D.METAL, 1.25)
 	D.lamp_post(c, -side * 1.6, 8.8)
 	c.hook("work", Vector3(-side * 1.6, 0.0, -1.2))
 	c.hook("keeper", Vector3(-side * 3.4, 0.0, 5.4))
@@ -59,7 +59,7 @@ static func _face(c: PoiCanvas, benches: int) -> void:
 				var y := 0
 				while y < top:
 					var shine := c.h(col * 5 + y / 7, cell, 93)
-					c.fill("rubble" if shine < 0.62 else ("stone2" if shine < 0.88 else "iron"), i, c.gy + y, k, i, c.gy + mini(y + 7, top) - 1, k)
+					c.fill("rubble" if shine < 0.62 else ("stone2" if shine < 0.88 else D.METAL), i, c.gy + y, k, i, c.gy + mini(y + 7, top) - 1, k)
 					y += 7
 			if bench == benches and rim > 0.7 and c.h(i / 3, k / 3, 94) < 0.5:
 				c.fill("ground", i, c.gy + top, k, i, c.gy + top, k)
@@ -88,7 +88,7 @@ static func _derrick(c: PoiCanvas, x: float, z: float) -> void:
 
 static func _block(c: PoiCanvas, x: float, z: float, r: float) -> void:
 	c.blob("rubble", Vector3(c.vi(x), c.gy + 1, c.vk(z)), Vector3(r * 8.0, r * 6.0, r * 7.0), 0.5)
-	c.fill("iron", c.vi(x), c.gy + int(r * 5.0), c.vk(z), c.vi(x) + 1, c.gy + int(r * 5.0), c.vk(z) + 1)
+	c.fill(D.METAL, c.vi(x), c.gy + int(r * 5.0), c.vk(z), c.vi(x) + 1, c.gy + int(r * 5.0), c.vk(z) + 1)
 	c.take(x, z, r, r)
 
 
@@ -98,7 +98,7 @@ static func _floor(c: PoiCanvas, x: float, z: float, spec: Dictionary) -> void:
 		for k in range(c.vk(z - 2.8), c.vk(z + 3.0)):
 			var d := Vector2(float(i - c.vi(x)) / 28.0, float(k - c.vk(z)) / 22.0).length()
 			if d < 1.0 and c.h(i, k, 95) > d * 1.1:
-				c.fill("dark" if c.h(i, k, 96) < 0.8 else "iron", i, c.gy, k, i, c.gy, k)
+				c.fill("dark" if c.h(i, k, 96) < 0.8 else D.METAL, i, c.gy, k, i, c.gy, k)
 	for s: Vector2 in [Vector2(-1.3, -0.7), Vector2(0.9, -1.0), Vector2(0.1, 1.0)]:
 		D.box(c, "stone", x + s.x - 0.3, 0.0, z + s.y - 0.3, x + s.x + 0.3, 0.5, z + s.y + 0.3)
 		D.box(c, "hide", x + s.x - 0.9, 0.125, z + s.y - 0.3, x + s.x - 0.4, 0.375, z + s.y + 0.3)

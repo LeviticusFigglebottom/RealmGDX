@@ -109,14 +109,14 @@ static func _gate(c: PoiCanvas, gx: float, hz: float, wall_h: float) -> void:
 	if c.state != "ruined":
 		for s: float in [-1.0, 1.0]:
 			D.box(c, "door", gx + s * 1.375 - (0.125 if s > 0.0 else 0.0), 0.0, z0 - 1.25, gx + s * 1.375 + (0.0 if s > 0.0 else 0.125), 2.5, z0, "bands")
-			D.box(c, "iron", gx + s * 1.375 - (0.125 if s > 0.0 else 0.0), 1.75, z0 - 1.25, gx + s * 1.375 + (0.0 if s > 0.0 else 0.125), 1.875, z0)
+			D.box(c, D.METAL, gx + s * 1.375 - (0.125 if s > 0.0 else 0.0), 1.75, z0 - 1.25, gx + s * 1.375 + (0.0 if s > 0.0 else 0.125), 1.875, z0)
 	for s2: float in [-1.0, 1.0]:
 		var i := c.vi(gx + s2 * 2.1)
 		var y := c.vy(2.5)
-		c.fill("iron", i, y, c.vk(z1), i, y, c.vk(z1) + 1)
+		c.fill(D.METAL, i, y, c.vk(z1), i, y, c.vk(z1) + 1)
 		c.fill("lamp" if D.alive(c) else "dark", i, y - 2, c.vk(z1) + 1, i, y - 1, c.vk(z1) + 1)
 		if D.alive(c):
-			c.light(Vector3(gx + s2 * 2.1, 2.4, z1 + 0.4), Color(1.0, 0.72, 0.4), 1.5, 9.0)
+			D.glow(c, Vector3(gx + s2 * 2.1, 2.4, z1 + 0.4), "lamp", 1.5, 9.0)
 		# A banner either side of the arch.
 		if c.state != "ruined":
 			D.box(c, "cloth", gx + s2 * 2.1 - 0.25, 2.75, z1, gx + s2 * 2.1 + 0.25, top - 0.75, z1 + 0.125)
@@ -133,7 +133,7 @@ static func _room(c: PoiCanvas, x0: float, x1: float, z0: float, z1: float, hv: 
 	D.box(c, "timber", bx, 0.125, z0 + 0.125, bx + 0.875, 0.375, z0 + 2.0)
 	D.box(c, "straw" if n % 2 == 0 else "cloth", bx, 0.375, z0 + 0.125, bx + 0.875, 0.5, z0 + 2.0)
 	if D.alive(c) and n % 2 == 0:
-		c.light(Vector3((x0 + x1) * 0.5, 1.5, z0 + 0.6), Color(1.0, 0.7, 0.4), 0.7, 4.5)
+		D.glow(c, Vector3((x0 + x1) * 0.5, 1.5, z0 + 0.6), "lamp", 0.7, 4.5)
 
 
 static func _cells(c: PoiCanvas, x0: float, x1: float, z: float, hv: float, _spec: Dictionary) -> void:
@@ -252,10 +252,10 @@ static func _guests(c: PoiCanvas, spec: Dictionary, hx: float, hz: float, gx: fl
 				var x := c.rrange(-hx + 4.5, hx - 5.5)
 				var z := c.rrange(-1.5, hz - 4.0)
 				if c.is_free(x, z, 2.8, 1.2):
-					D.put(c, "cart", x, z)
+					D.put(c, D.CART, x, z)
 					break
 	else:
-		D.put(c, "cart", -stable_side * 4.0, 3.2, 0, {"broken": true})
+		D.put(c, D.CART, -stable_side * 4.0, 3.2, 0, {"broken": true})
 	# Without the wall: a hitching rail and a trough for who does not come in.
 	D.hitch(c, gx + 6.0, hz + 1.6, 3.0)
 	D.trough(c, gx + 6.0, hz + 2.4, 2.5)

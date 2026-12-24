@@ -62,7 +62,7 @@ static func _gate(c: PoiCanvas, lane: float, z: float, near: bool, spec: Diction
 				c.fill("dark", i - 1, y1 - ln - 2, k + 1, i - 1, y1 - ln - 2, k + 1)
 				c.fill("dark", i + 1, y1 - ln - 2, k + 1, i + 1, y1 - ln - 2, k + 1)
 			1:
-				c.fill("iron", i - 1, y1 - ln - 3, k - 1, i + 1, y1 - ln - 1, k + 1)
+				c.fill(D.METAL, i - 1, y1 - ln - 3, k - 1, i + 1, y1 - ln - 1, k + 1)
 			2:
 				c.fill("cloth", i, y1 - ln - 4, k, i + 2, y1 - ln - 1, k)
 			_:
@@ -95,12 +95,12 @@ static func _den(c: PoiCanvas, spec: Dictionary, x: float, z: float, side: float
 	var pi := c.vi(x + 1.3)
 	var pk := c.vk(z - 0.3)
 	c.disc("char", pi, pk, 6.0, c.vy(y), c.vy(y), 1)
-	c.ring("iron", pi, pk, 4.6, 3.2, c.vy(y) + 2, c.vy(y) + 7)
-	c.disc("iron", pi, pk, 4.0, c.vy(y) + 1, c.vy(y) + 1, 1)
+	c.ring(D.METAL, pi, pk, 4.6, 3.2, c.vy(y) + 2, c.vy(y) + 7)
+	c.disc(D.METAL, pi, pk, 4.0, c.vy(y) + 1, c.vy(y) + 1, 1)
 	c.disc("moss", pi, pk, 3.3, c.vy(y) + 5, c.vy(y) + 5, 1)
 	if D.alive(c) and not D.used(spec, "slain"):
 		c.fill("ember", pi - 1, c.vy(y), pk + 5, pi + 1, c.vy(y), pk + 5)
-		c.light(Vector3(x + 1.3, y + 0.8, z + 0.5), Color(0.9, 0.62, 0.3), 1.3, 6.5)
+		D.glow(c, Vector3(x + 1.3, y + 0.8, z + 0.5), "ember", 1.3, 6.5)
 		c.hook("smoke", Vector3(x + 1.3, y + 1.4, z - 0.3))
 	for q2 in 9:
 		D.rod(c, "bone", Vector3(x - 2.0 + float(q2 % 3) * 0.2, y + float(q2 / 3) * 0.125, z - 0.9), Vector3(x - 2.0 + float(q2 % 3) * 0.2, y + float(q2 / 3) * 0.125, z), 1)
@@ -109,7 +109,7 @@ static func _den(c: PoiCanvas, spec: Dictionary, x: float, z: float, side: float
 			var a2 := float(t) * TAU / 8.0
 			D.box(c, "plank", x - side * 1.9 + cos(a2) * 0.45, y + 0.5 + sin(a2) * 0.45, z + 0.3, x - side * 1.9 + cos(a2) * 0.45 + 0.125, y + 0.625 + sin(a2) * 0.45, z + 0.425)
 		D.box(c, "timber", x - side * 1.9, y, z + 0.3, x - side * 1.9 + 0.125, y + 1.0, z + 0.425)
-		D.box(c, "gold", x - 0.4, y, z - 0.8, x + 0.1, y + 0.125, z - 0.4)
+		D.box(c, D.BRIGHT, x - 0.4, y, z - 0.8, x + 0.1, y + 0.125, z - 0.4)
 		c.hook("hoard", Vector3(x - 0.2, y, z - 0.6))
 	c.hook("den", Vector3(x, y, z - 1.8))
 	c.take(x, z + 1.6, 4.0, 3.4)

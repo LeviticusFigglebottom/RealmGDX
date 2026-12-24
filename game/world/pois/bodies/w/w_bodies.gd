@@ -4,12 +4,25 @@ extends RefCounted
 ## piece (the ruin cut, the land's weather, the footing, the floater sweep). Pure; any thread.
 
 const DIR := "res://world/pois/bodies/w/"
-const KINDS: Array[String] = ["beehive_garden", "caravanserai", "charcoal_burners_clearing", "fishing_weir", "floodgate",
-	"obsidian_quarry", "peat_cuttings", "salt_pans", "toll_bridge", "troll_bridge", "waterhole", "woodcutters_camp"]
+const REL := "surfacing/bodies/w.json"
+
+static var _kinds: Array[String] = []
+
+
+## The kinds of this lane, sorted (data/surfacing/bodies/w.json).
+static func kinds() -> Array[String]:
+	if _kinds.is_empty():
+		var v: Variant = DataRoot.load_json(REL)
+		var got: Array[String] = []
+		for k: Variant in ((v as Dictionary).get("kinds", {}) as Dictionary) if v is Dictionary else {}:
+			got.append(String(k))
+		got.sort()
+		_kinds = got
+	return _kinds
 
 
 static func script_of(kind: String) -> GDScript:
-	return load(DIR + kind + ".gd") as GDScript if kind in KINDS else null
+	return load(DIR + kind + ".gd") as GDScript if kind in kinds() else null
 
 
 ## {canvas, parts: [{... of parts(), canvas}], floaters, solid}: solid counts the voxels before the sweep.

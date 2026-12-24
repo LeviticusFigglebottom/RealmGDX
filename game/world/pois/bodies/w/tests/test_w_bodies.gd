@@ -134,7 +134,7 @@ func _out_of_reach(c: PoiCanvas, seen: Dictionary) -> Array:
 
 func _run() -> void:
 	await process_frame
-	for kind: String in (OS.get_environment("KINDS").split(",") if OS.get_environment("KINDS") != "" else PackedStringArray(WBodies.KINDS)):
+	for kind: String in (OS.get_environment("KINDS").split(",") if OS.get_environment("KINDS") != "" else PackedStringArray(WBodies.kinds())):
 		var digs: Array = []
 		var bad: Array = []
 		var share := 0.0

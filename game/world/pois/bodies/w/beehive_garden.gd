@@ -81,7 +81,7 @@ static func _bed(c: PoiCanvas, x: float, z: float, w: float, idx: int) -> void:
 	D.box(c, "soil", x - w * 0.5, -0.125, z - 0.7, x + w * 0.5, 0.125, z + 0.7)
 	if c.state == "ruined":
 		return
-	var heads: Array = ["accent", "gold", "cloth", "bone"]
+	var heads: Array = ["accent", D.BRIGHT, "cloth", "bone"]
 	for i in range(c.vi(x - w * 0.5) + 1, c.vi(x + w * 0.5) - 1):
 		for k in range(c.vk(z - 0.7) + 1, c.vk(z + 0.7) - 1):
 			if c.h(i, k, 31) > 0.42:
@@ -135,12 +135,12 @@ static func _shed(c: PoiCanvas, x: float, z: float, open_to: float) -> void:
 	for s: float in [-0.625, 0.5]:
 		D.box(c, "timber", px + s, 0.5, z + 0.8, px + s + 0.125, 1.75, z + 1.0)
 	D.box(c, "timber", px - 0.625, 1.75, z + 0.75, px + 0.625, 2.0, z + 1.05)
-	D.box(c, "iron", px - 0.0625, 1.0, z + 0.85, px + 0.0625, 1.75, z + 0.95)
+	D.box(c, D.METAL, px - 0.0625, 1.0, z + 0.85, px + 0.0625, 1.75, z + 0.95)
 	c.disc("plank", c.vi(px), c.vk(z + 0.9), 3.0, c.vy(0.5), c.vy(0.9), 1)
 	if D.alive(c):
-		c.disc("gold", c.vi(px), c.vk(z + 0.9), 2.0, c.vy(0.9) + 1, c.vy(0.9) + 1, 1)
+		c.disc(D.BRIGHT, c.vi(px), c.vk(z + 0.9), 2.0, c.vy(0.9) + 1, c.vy(0.9) + 1, 1)
 		for q in 5:
-			D.box(c, "bone" if q % 2 == 0 else "gold", x + open_to * 0.4 + float(q) * 0.25 - 0.4, 1.0, z - hd - 0.05, x + open_to * 0.4 + float(q) * 0.25 - 0.2, 1.25, z - hd + 0.2)
+			D.box(c, "bone" if q % 2 == 0 else D.BRIGHT, x + open_to * 0.4 + float(q) * 0.25 - 0.4, 1.0, z - hd - 0.05, x + open_to * 0.4 + float(q) * 0.25 - 0.2, 1.25, z - hd + 0.2)
 	c.add_struct(c.vi(x - hw), c.vk(z - hd), c.vi(x + hw), c.vk(z + hd), c.gy, c.vy(4.2), 0.9)
 	c.take(x, z, hw + 0.3, hd + 0.3)
 

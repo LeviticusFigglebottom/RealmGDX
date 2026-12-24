@@ -125,7 +125,7 @@ static func _smoke_rack(c: PoiCanvas, x: float, z: float, spec: Dictionary) -> v
 	if D.alive(c) and not D.used(spec, "robbed"):
 		for q in 7:
 			var i := c.vi(x - 0.9 + float(q) * 0.3)
-			c.fill("iron" if q % 2 == 0 else "bone", i, c.vy(1.4) - 3, c.vk(z), i, c.vy(1.4) - 1, c.vk(z))
+			c.fill(D.METAL if q % 2 == 0 else "bone", i, c.vy(1.4) - 3, c.vk(z), i, c.vy(1.4) - 1, c.vk(z))
 		c.hook("smoke", Vector3(x, 1.2, z))
 
 
