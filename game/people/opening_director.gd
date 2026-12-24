@@ -44,6 +44,9 @@ signal horizon_changed(slot: int, prompt: Dictionary)
 var store: Object = null
 var world_seed: int = 0x5EED
 var _slots: Dictionary = {}   # slot (int) -> Dictionary
+var place := ""               # the journey's town, set by the inn (empty: the people's own)
+const FULL_HEADS := 7          # so many in the room, and it is full
+const FEW_HEADS := 3
 
 
 func _init(p_store: Object = null, p_world_seed: int = 0x5EED) -> void:
@@ -451,7 +454,7 @@ func build_personal_tie_line(st: Dictionary) -> String:
 		"kin":
 			if pkey == "wendel":
 				return "Well now — kin at my door after all these years! Mags was asking after you not three nights back; pull up a stool by the hearth."
-			return "By the hearth — my own kin, walked in out of the dusk! I've not seen your face since you were small; sit and tell me where the road took you."
+			return "By the hearth — my own kin, walked in off the road! I've not seen your face since you were small; sit and tell me where the road took you."
 		"mentor":
 			if pkey == "odile":
 				return "Bless the road that brought you here. I still remember teaching you your letters by candlelight — come sit and tell me what you made of them."
@@ -597,17 +600,12 @@ func _refresh_horizon(slot: int) -> void:
 		horizon_changed.emit(slot, next_p.duplicate(true))
 
 
-## The town these people live in, as they say it.
-func _town() -> String:
-	return String((store.settlement_info as Dictionary).get("name", "the town")) if store != null else "the town"
-
-
 func _build_horizon_prompt(st: Dictionary) -> Dictionary:
 	if not bool(st.get("arrival_active", false)):
 		return {
 			"visible": false,
 			"pillar_id": "complete",
-			"eyebrow": "%s · OPEN ROAD" % _town().to_upper(),
+			"eyebrow": town().to_upper() + " · OPEN ROAD",
 			"title": "The Evening Belongs to You",
 			"text": "",
 			"completed_count": 5,
@@ -626,8 +624,8 @@ func _build_horizon_prompt(st: Dictionary) -> Dictionary:
 		return {
 			"visible": true,
 			"pillar_id": "showcase_notable",
-			"eyebrow": "DUSK AT THE SUNKEN FLAGON · I",
-			"title": "A Loud Room Before the Holiday",
+			"eyebrow": _eyebrow("I"),
+			"title": "A Loud Room Before the Holiday" if _heads() >= FEW_HEADS else "A Quiet Room Before the Holiday",
 			"text": "Step past the threshold and listen — the regulars show their hands before you ask.",
 			"completed_count": done_n,
 			"total_count": 5,
@@ -636,7 +634,7 @@ func _build_horizon_prompt(st: Dictionary) -> Dictionary:
 		return {
 			"visible": true,
 			"pillar_id": "personal_tie",
-			"eyebrow": "DUSK AT THE SUNKEN FLAGON · II",
+			"eyebrow": _eyebrow("II"),
 			"title": "%s Knows Your Face" % pname,
 			"text": String(st.get("hook", "Someone in this room carries a thread from your past.")),
 			"completed_count": done_n,
@@ -646,7 +644,7 @@ func _build_horizon_prompt(st: Dictionary) -> Dictionary:
 		return {
 			"visible": true,
 			"pillar_id": "boiling_situation",
-			"eyebrow": "DUSK AT THE SUNKEN FLAGON · III",
+			"eyebrow": _eyebrow("III"),
 			"title": "Dear Ale & an Overdue Caravan",
 			"text": "Ask Harl by the bar about the East Road, or ask Marta why the price of drink has climbed.",
 			"completed_count": done_n,
@@ -656,8 +654,8 @@ func _build_horizon_prompt(st: Dictionary) -> Dictionary:
 		return {
 			"visible": true,
 			"pillar_id": "first_deed",
-			"eyebrow": "DUSK AT THE SUNKEN FLAGON · IV",
-			"title": "Tomorrow's Talk Begins Tonight",
+			"eyebrow": _eyebrow("IV"),
+			"title": "Tomorrow's Talk Begins Here",
 			"text": "Answer Harl's errand, test an unguarded purse, or try flame and water on thatch and hearth — eyes are watching.",
 			"completed_count": done_n,
 			"total_count": 5,
@@ -666,16 +664,16 @@ func _build_horizon_prompt(st: Dictionary) -> Dictionary:
 		return {
 			"visible": true,
 			"pillar_id": "next_day",
-			"eyebrow": "DUSK AT THE SUNKEN FLAGON · V",
+			"eyebrow": _eyebrow("V"),
 			"title": "Word Travels by Morning",
-			"text": "Rest until tomorrow evening and speak with Mags or Watchman Rusk to hear what %s says of your deed." % _town(),
+			"text": "Rest until tomorrow evening and speak with Mags or Watchman Rusk to hear what %s says of your deed." % town(),
 			"completed_count": done_n,
 			"total_count": 5,
 		}
 	return {
 		"visible": true,
 		"pillar_id": "consequence",
-		"eyebrow": "%s · RECKONING" % _town().to_upper(),
+		"eyebrow": town().to_upper() + " · RECKONING",
 		"title": "Answer the Watch or Settle the Road",
 		"text": "The tavern remembers what passed between dusk and dusk. Resolve a Situation to leave Arrival behind.",
 		"completed_count": done_n,
@@ -683,9 +681,40 @@ func _build_horizon_prompt(st: Dictionary) -> Dictionary:
 	}
 
 
+## The town the inn stands in: the journey's (`place`, by the door's config), else the people's own.
+func town() -> String:
+	if place != "":
+		return place
+	var info: Variant = store.get("settlement_info") if store != null else null
+	return String((info as Dictionary).get("name", "The town")) if info is Dictionary else "The town"
+
+
+func _heads() -> int:
+	return Array(store.people_at(store.venue)).filter(func(i): return not store.is_player(int(i))).size() if store != null else FULL_HEADS
+
+
+## The card's top line says the hour it is, not always dusk (QA AUDIT_8): he may come in at three in the afternoon.
+func _eyebrow(numeral: String) -> String:
+	return "%s AT THE SUNKEN FLAGON · %s" % [hour_word(int(store.tick) if store != null else 18 * 60).to_upper(), numeral]
+
+
+static func hour_word(tick: int) -> String:
+	var w := DialogueContext.time_word(posmod(tick, 1440) / 60)
+	return "night" if w == "small_hours" else w
+
+
+## The line pinned beside the hook on the way in: the hour, the date, and how full the room is (`heads`: who is in it now).
+static func arrival_line(tick: int, date: String, heads: int) -> String:
+	var room := "The Sunken Flagon is full."
+	if heads < FULL_HEADS:
+		room = "The Sunken Flagon is half empty." if heads >= FEW_HEADS else "Hardly anybody is in the Sunken Flagon."
+	return "%s, %s. %s" % [hour_word(tick).capitalize(), date, room]
+
+
 func horizon_prompt_for(slot: int) -> Dictionary:
 	if not _slots.has(slot):
 		return {"visible": false, "pillar_id": "", "eyebrow": "", "title": "", "text": "", "completed_count": 0, "total_count": 5}
+	_slots[slot]["horizon_prompt"] = _build_horizon_prompt(_slots[slot])      # the hour has moved on since it was built
 	return (_slots[slot]["horizon_prompt"] as Dictionary).duplicate(true)
 
 
