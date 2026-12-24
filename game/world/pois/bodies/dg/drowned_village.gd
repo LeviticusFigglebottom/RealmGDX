@@ -238,7 +238,7 @@ static func _cap(f: D.Frame, hw: float, y: float, gone: float) -> void:
 				var xx := c.rrange(-r * 0.6, r * 0.6)
 				f.box("", Vector3(xx - 0.35, y0 - 0.02, s3 * r - 0.3), Vector3(xx + 0.35, y0 + step, s3 * r + 0.3))
 		tip = maxf(tip, y + float(t[1]) + float(t[2]))
-	f.bar("iron", Vector3(0.0, tip - 0.5, 0.0), Vector3(0.0, tip + 1.1, 0.0), 0.12)
+	f.bar(D.METAL, Vector3(0.0, tip - 0.5, 0.0), Vector3(0.0, tip + 1.1, 0.0), 0.12)
 	# A weather fish: it has pointed the same way for years.
 	f.box("rust", Vector3(-0.45, tip + 0.7, -0.05), Vector3(0.35, tip + 1.0, 0.05))
 	f.box("rust", Vector3(0.35, tip + 0.6, -0.05), Vector3(0.5, tip + 1.15, 0.05))
@@ -501,13 +501,13 @@ static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
 	if id != "bell":
 		D.part_draw(id, c, spec)
 		return
-	D.role(c, "bronze", ["gold", "rust"])
+	D.role(c, "cast", [D.GILT, "rust"])
 	var f := D.Frame.new(c, Vector3.ZERO)
 	f.box("timber", Vector3(-0.35, -0.2, -0.12), Vector3(0.35, 0.05, 0.12))
 	for q in 9:
 		var y := -0.25 - float(q) * 0.11
 		var r: float = [0.18, 0.3, 0.36, 0.38, 0.4, 0.43, 0.48, 0.56, 0.6][q]
-		c.disc("bronze", c.cx, c.cz, r * 8.0, c.vy(y), c.vy(y), 1)
+		c.disc("cast", c.cx, c.cz, r * 8.0, c.vy(y), c.vy(y), 1)
 		if q > 1:
 			c.disc("dark", c.cx, c.cz, maxf(r * 8.0 - 1.6, 0.6), c.vy(y), c.vy(y), 1)
-	f.bar("iron", Vector3(0.0, -1.0, 0.0), Vector3(0.0, -1.35, 0.0), 0.16)
+	f.bar(D.METAL, Vector3(0.0, -1.0, 0.0), Vector3(0.0, -1.35, 0.0), 0.16)

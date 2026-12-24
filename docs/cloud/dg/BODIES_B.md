@@ -1,0 +1,46 @@
+# DG's bodies, part B: the wrecks, the drowned and the hidden
+
+Eight kinds, `game/world/pois/bodies/dg/<kind>.gd`, rows in `data/surfacing/bodies/dg.json`, strokes in `dg_draw_b.gd`, own suite `tests/test_dg_bodies_b.gd`. Pictures: `bodies_b_1.jpg`, `bodies_b_2.jpg` (three seeds and the view from 80 m), `bodies_b_3.jpg` (what befell them, night, close by). **They are a software raycast of the voxels, NOT GPU-verified.** No body has been set down in a living country yet.
+
+| kind | what it is | by the seed | what is seen of deeds and states |
+|---|---|---|---|
+| shipwreck | a trader with her back broken; one walks into the hold through the break, and up a gangplank to the deck | three ways of lying, where she broke, which way she looks, masts, planks gone | searched, read (name board), looked out; the drowned buried in a row; burnt; salvagers' camp; ribs. `dig`: a sailor's grave |
+| drowned_village | roofs in the water, a leaning bell tower one climbs by three flights, a dry loft, church walls, a boat on a roof | tower's side, place, lean and height; roofs and how far gone | bell and chest gone, the bell's rope left; lamps along the boards; burnt; an eel fisher in the loft. The bell sways |
+| bandit_camp | shelters round a fire under a crag, a worn path to the look-out, a hollow for the takings | the crag, the path's side, stakes or stolen carts or logs in front, shelters | raided (tents down, chest open, the dead), paid (coin on the board), scouted; cold; burnt over. The black rag moves |
+| frozen_ship | a longship in the ice, the crew at their oars, a slab with hacked steps | length, heel, which way, how many row, mast and sail | chest and shields gone; faces covered and a light for each; runes cleared; burnt. `dig`: a shaft somebody left |
+| stilt_village_ruin | a hall whose hearth hangs over open water, huts of which one has knelt into the marsh, a watch with its own stair | which plots were built on, hall, watch, how many boards are gone | the pot gone, jars smashed; lamps; the post wiped clean; a fisher in the hall |
+| sand_swallowed_caravan | wagons between two horned dunes, one on end with its pole up | the dunes, one to four wagons, `bury` 0 to 1 | the older builder's three chests, fewer the deeper it lies (`BacklogPoisBuilder.CARAVAN_CHESTS`); searched; the dead under a cairn. `dig`: each chest still under the sand |
+| smugglers_cove | a cleft in a crag by the water, inside it a landing, goods, a table, a barred door | crag, crest, a stack beside it, what stands on top | raided (door open, goods gone, lamps dark), paid, scouted, burnt. `mouth`: the door of the tunnel to an inn's cellar |
+| wreckers_light | a ship's mast with a lantern, a hut that was a ship's poop, the figureheads of the wrecks in a row | mast, rock, three huts, three to seven figureheads | raided: the lantern lies burst; paid; scouted; the drowned buried. The lantern sways |
+
+The measure of blood is the player's: off (things only), low (bones, shrouds), full. The village, the stilts and the cove show none.
+
+**Dress.** What one sees and does not touch (rigging, rags, reeds, litter) is drawn on a second canvas and set down as a still part without walls (`D.dress`): walls stay plain for the feet. What holds by nothing is taken away at the end (`D.settle`).
+
+## Proved, headless on Linux
+- `test_place_bodies.gd`, `test_place_bodies_walk.gd` and the own suite: numbers in the last line of this page.
+- The own suite asks what the contract's does not: each kind on two to four lands of its own, seeds 5, 8 and 23, in every state: all hooks reached on foot, nowhere he is held; nothing hangs, where water stands down to its bed; the contract's limits of triangles and time there too; each deed, state and measure of blood is seen. Planted faults for each.
+
+## Not proved
+- No frame from a card, no body in a real country, no save and load of one. No fire on them is drawn as a flame (the contract's own gap). The `mouth` of the cove leads nowhere until DB hangs a tunnel on it.
+- `dig` is a hook with a name: the earth lane's shovel does not ask for it yet (`ValleyPlaces.bodies.hooks_of(id, "dig")`).
+- How deep the caravan lies follows wear and state; the 90-day wandering of the dunes needs the day in `spec`.
+
+## Ground (worldgen's `place_ground.json`, `claude/prod-worldgen-places` c63762ad2)
+Five kinds stand in or by water and are `lay: open`, so that the contract's bank of earth does not fill the water; what stands at the floor goes down to the bed by itself. Each script's `WATER` says what it reckons with: dry from `edge` on (its own +Z), the bed `bed` m down, the water's face at `level`.
+
+| kind | `half` there | needed | `faces` | water in its own axes |
+|---|---|---|---|---|
+| shipwreck | 7, 11 | 15, 12.5 | land | from z = -1.5 back, 1.2 deep |
+| frozen_ship | 7, 11 | 14, 11.5 | land | ice may lie behind it; level where it stands |
+| drowned_village | 14, 12 | 15, 15.5 | land | from z = 9.7 back, 1.25 deep |
+| stilt_village_ruin | 12, 10 | 14.5, 14.5 | land | from z = 8.4 back, 0.7 deep |
+| smugglers_cove | 7, 6 | 12, 13 | land | from z = -4.6 back, 1.2 deep |
+| wreckers_light | 4, 4 | 11, 11 | land | from z = -6.6 back, 1.6 deep |
+| bandit_camp | 9, 8 | 14, 14.5 | - | - |
+| sand_swallowed_caravan | 12, 8 | 14, 12 | - | - |
+
+For Y: `_bank` raises earth in standing water round a `level` body (a ship became an island, 80 000 triangles more). It could stop where the land lies under `spec.water`; then these five could be `level` again.
+
+## Owed by the PC
+Frames of each kind by day and by dusk at 5 m and 80 m on its own land; the lantern, the bell, the flag and the sail in motion; smoke over the lived-in ones.

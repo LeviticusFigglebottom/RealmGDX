@@ -107,7 +107,7 @@ static func _mast(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, p: Dictionary, r
 		f.bar("timber", Vector3.ZERO, head, 0.36)
 		var arm := head * 0.9
 		o.bar("timber", arm + Vector3(-float(p["side"]) * 1.4, -0.9, 0.7), arm + Vector3(float(p["side"]) * 2.3, 0.3, -1.15), 0.22)
-		o.bar("iron", arm + Vector3(0.0, -0.1, -0.3), arm + Vector3(0.0, 0.1, 0.3), 0.42)
+		o.bar(D.METAL, arm + Vector3(0.0, -0.1, -0.3), arm + Vector3(0.0, 0.1, 0.3), 0.42)
 		# The little top, where he sat who first showed the light. One sees it is a ship's, and that there is no ship.
 		var t := D.Frame.new(e, at + head * 0.66)
 		t.box("plank", Vector3(-0.7, 0.0, -0.7), Vector3(0.7, 0.13, 0.7))
@@ -122,7 +122,7 @@ static func _mast(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, p: Dictionary, r
 			var foot := Vector3(at.x + q.x, 0.0, at.z + q.z)
 			foot.y = float(c.ground_m(foot.x, foot.z) - c.gy) * D.S
 			D.rope(e, o.w(head * 0.95), foot, 0.05)
-			D.Frame.new(e, foot).bar("iron", Vector3(0.0, -0.2, 0.0), Vector3(signf(q.x) * 0.1, 0.35, 0.0), 0.14)
+			D.Frame.new(e, foot).bar(D.METAL, Vector3(0.0, -0.2, 0.0), Vector3(signf(q.x) * 0.1, 0.35, 0.0), 0.14)
 		for r in range(2, 9):
 			for s3: float in [-1.0, 1.0]:
 				var u := float(r) * 0.075
@@ -141,9 +141,9 @@ static func _mast(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, p: Dictionary, r
 	if raided or _down(spec):
 		# Let go by the run: it burst where it fell.
 		var k := D.Frame.new(e, at + Vector3(-0.7, 0.3, 0.4), Basis(Vector3.BACK, 0.9))
-		k.box("iron", Vector3(-0.35, 0.0, -0.35), Vector3(0.35, 0.12, 0.35))
-		k.bar("iron", Vector3(-0.3, 0.1, -0.3), Vector3(-0.3, 0.8, -0.3), 0.12)
-		k.bar("iron", Vector3(0.3, 0.1, 0.3), Vector3(0.3, 0.6, 0.3), 0.12)
+		k.box(D.METAL, Vector3(-0.35, 0.0, -0.35), Vector3(0.35, 0.12, 0.35))
+		k.bar(D.METAL, Vector3(-0.3, 0.1, -0.3), Vector3(-0.3, 0.8, -0.3), 0.12)
+		k.bar(D.METAL, Vector3(0.3, 0.1, 0.3), Vector3(0.3, 0.6, 0.3), 0.12)
 
 
 ## The hut: a ship's poop set down on the grass, stern windows to the land, a half door in its side.
@@ -164,7 +164,7 @@ static func _hut(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, p: Dictionary, li
 		for s: float in [-1.0, 1.0]:
 			f.box("plank", Vector3(s * (w * 0.5 + out) - 0.09, y, -d * 0.5), Vector3(s * (w * 0.5 + out) + 0.09, y + hv / 5.0, d * 0.5))
 			f.box("plank", Vector3(-w * 0.5 - out, y, s * d * 0.5 - 0.09), Vector3(w * 0.5 + out, y + hv / 5.0, s * d * 0.5 + 0.09))
-	D.role(c, "trim", ["gold", "saffron"])
+	D.role(c, "trim", [D.GILT, "saffron"])
 	f.box("timber", Vector3(-w * 0.5 - 0.5, hv, -d * 0.5 - 0.2), Vector3(w * 0.5 + 0.5, hv + 0.2, d * 0.5 + 0.2))
 	f.box("plank", Vector3(-w * 0.5 - 0.1, hv + 0.2, -d * 0.5), Vector3(w * 0.5 + 0.1, hv + 0.33, d * 0.5))
 	_hut_top(c, e, f, int(p["hut"]), w, d, hv, gone)
@@ -197,13 +197,13 @@ static func _hut(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, p: Dictionary, li
 	t.box("door", Vector3(-0.4, 0.8, -0.8), Vector3(0.4, 0.93, 0.8))
 	if D.used(spec, "pay"):
 		for q4 in 5:
-			t.box("gold", Vector3(-0.2 + 0.1 * float(q4), 0.93, -0.3 + 0.15 * float(q4)), Vector3(-0.06 + 0.1 * float(q4), 1.06 + 0.12 * float(q4 % 2), -0.16 + 0.15 * float(q4)))
+			t.box(D.GILT, Vector3(-0.2 + 0.1 * float(q4), 0.93, -0.3 + 0.15 * float(q4)), Vector3(-0.06 + 0.1 * float(q4), 1.06 + 0.12 * float(q4 % 2), -0.16 + 0.15 * float(q4)))
 	c.hook("act:pay", t.w(Vector3(side * 0.85, 0.0, 0.3)), -side * PI * 0.5)
 	c.take(t.at.x, t.at.z, 0.6, 1.0)
 	_chests(c, e, p, raided)
 	if lived:
 		c.hook("smoke", f.w(Vector3(-0.8, hv + 1.4, -0.8)))
-	o.box("iron", Vector3(-0.95, hv + 0.3, -0.95), Vector3(-0.65, hv + 1.3, -0.65))
+	o.box(D.METAL, Vector3(-0.95, hv + 0.3, -0.95), Vector3(-0.65, hv + 1.3, -0.65))
 
 
 ## What is over the hut: her own deck with its rail; a boat's hull, keel up; or the upper cabin with the lantern room.
@@ -265,7 +265,7 @@ static func _figures(c: PoiCanvas, e: PoiCanvas, p: Dictionary, gone: float) -> 
 			continue
 		var f := D.Frame.new(c, Vector3(x, 0.0, z), Basis(Vector3.RIGHT, 0.12 + 0.05 * float(q % 3)))
 		var o := D.Frame.new(e, f.at, f.b)
-		var robe: String = ["cloth", "door", "bone", "canvas", "timber", "gold"][(q + c.seed_v) % 6]
+		var robe: String = ["cloth", "door", "bone", "canvas", "timber", D.GILT][(q + c.seed_v) % 6]
 		f.box("timber", Vector3(-0.16, -0.5, -0.22), Vector3(0.16, 0.8, 0.1))
 		f.box(robe, Vector3(-0.27, 0.6, -0.2), Vector3(0.27, 1.45, 0.2))
 		if gone > 0.6 and q % 3 == 1:
@@ -273,7 +273,7 @@ static func _figures(c: PoiCanvas, e: PoiCanvas, p: Dictionary, gone: float) -> 
 		o.box("bone", Vector3(-0.15, 1.45, -0.12), Vector3(0.15, 1.85, 0.18))
 		match (q + c.seed_v) % 3:
 			0:
-				o.box("gold", Vector3(-0.2, 1.75, -0.2), Vector3(0.2, 1.98, 0.14))         # a crowned lady
+				o.box(D.GILT, Vector3(-0.2, 1.75, -0.2), Vector3(0.2, 1.98, 0.14))         # a crowned lady
 			1:
 				o.bar("bone", Vector3(0.0, 1.6, 0.15), Vector3(0.0, 1.5, 0.6), 0.14)        # a swan, or a horse
 				o.box("bark", Vector3(-0.12, 1.6, -0.3), Vector3(0.12, 1.95, -0.08))
@@ -357,9 +357,9 @@ static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
 	var f := D.Frame.new(c, Vector3.ZERO)
 	var lit := c.state in ["occupied", "intact"]
 	f.box("rope", Vector3(-0.06, -0.6, -0.06), Vector3(0.06, 0.2, 0.06))
-	f.box("iron", Vector3(-0.2, -0.72, -0.2), Vector3(0.2, -0.6, 0.2))
-	f.box("iron", Vector3(-0.38, -0.85, -0.38), Vector3(0.38, -0.72, 0.38))
+	f.box(D.METAL, Vector3(-0.2, -0.72, -0.2), Vector3(0.2, -0.6, 0.2))
+	f.box(D.METAL, Vector3(-0.38, -0.85, -0.38), Vector3(0.38, -0.72, 0.38))
 	f.box("lamp" if lit else "dark", Vector3(-0.26, -1.6, -0.26), Vector3(0.26, -0.85, 0.26))
 	for s: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
-		f.box("iron", Vector3(s.x * 0.32 - 0.06, -1.6, s.y * 0.32 - 0.06), Vector3(s.x * 0.32 + 0.06, -0.85, s.y * 0.32 + 0.06))
-	f.box("iron", Vector3(-0.38, -1.75, -0.38), Vector3(0.38, -1.6, 0.38))
+		f.box(D.METAL, Vector3(s.x * 0.32 - 0.06, -1.6, s.y * 0.32 - 0.06), Vector3(s.x * 0.32 + 0.06, -0.85, s.y * 0.32 + 0.06))
+	f.box(D.METAL, Vector3(-0.38, -1.75, -0.38), Vector3(0.38, -1.6, 0.38))

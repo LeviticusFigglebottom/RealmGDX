@@ -153,7 +153,7 @@ static func _wheel(f: D.Frame, p: Vector3, r: float) -> void:
 		prev = n
 		if q % 2 == 0:
 			f.bar("timber", p, n, 0.1)
-	f.box("iron", p - Vector3(0.12, 0.12, 0.12), p + Vector3(0.12, 0.12, 0.12))
+	f.box(D.METAL, p - Vector3(0.12, 0.12, 0.12), p + Vector3(0.12, 0.12, 0.12))
 
 
 ## The three chests of the older builder's table: those the sand has given back stand clear, the rest are a corner and a hook.

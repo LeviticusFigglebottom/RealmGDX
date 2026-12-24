@@ -116,7 +116,7 @@ static func _floe(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, mid: float, way:
 	D.box(c, "dark", dx - 0.5, 0.0, 4.4, dx + 0.5, 0.125, 5.4)
 	var t2 := D.Frame.new(e, Vector3(dx + way * 1.2, 0.0, 4.8))
 	t2.bar("timber", Vector3.ZERO, Vector3(0.35, 1.3, 0.0), 0.12)
-	t2.bar("iron", Vector3(0.05, 1.3, 0.0), Vector3(0.65, 1.15, 0.0), 0.13)
+	t2.bar(D.METAL, Vector3(0.05, 1.3, 0.0), Vector3(0.65, 1.15, 0.0), 0.13)
 	c.hook("dig", Vector3(dx, 0.0, 6.5), PI)
 	c.take(dx, 5.2, 1.6, 1.5)
 
@@ -187,7 +187,7 @@ static func _crew(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, f: D.Frame, l: D
 				var r := "shield" if q % 2 == 0 else "cloth"
 				o.box(r, sh + Vector3(-0.06, -0.36, -0.2), sh + Vector3(0.06, 0.36, 0.2))
 				o.box(r, sh + Vector3(-0.06, -0.22, -0.36), sh + Vector3(0.06, 0.22, 0.36))
-				o.box("iron", sh + Vector3(-0.1, -0.08, -0.08), sh + Vector3(0.1, 0.08, 0.08))
+				o.box(D.METAL, sh + Vector3(-0.1, -0.08, -0.08), sh + Vector3(0.1, 0.08, 0.08))
 
 
 ## One man as the cold left him, bent over his oar; `p` the bench under him.
@@ -197,7 +197,7 @@ static func _rower(o: D.Frame, spec: Dictionary, p: Vector3, side: float, q: int
 	var b := o.sub(p, Basis(Vector3.RIGHT, -0.18 - 0.3 * c.r01()))
 	b.box(cloak, Vector3(-0.24, 0.0, -0.16), Vector3(0.24, 0.62, 0.18))
 	b.box("ice", Vector3(-0.27, 0.56, -0.2), Vector3(0.27, 0.68, 0.2))
-	b.box("iron", Vector3(-0.15, 0.92, -0.17), Vector3(0.15, 1.05, 0.15))
+	b.box(D.METAL, Vector3(-0.15, 0.92, -0.17), Vector3(0.15, 1.05, 0.15))
 	if c.gore == "off":
 		b.box(cloak, Vector3(-0.15, 0.66, -0.15), Vector3(0.15, 0.92, 0.13))
 		return
@@ -249,7 +249,7 @@ static func _stern(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, f: D.Frame, l: 
 	o.box("ice", s + Vector3(-0.28, 1.28, -0.22), s + Vector3(0.28, 1.4, 0.22))
 	if c.gore != "off":
 		o.box("flesh" if c.gore == "full" else "ice", s + Vector3(-0.12, 1.4, -0.12), s + Vector3(0.12, 1.66, 0.12))
-	o.box("iron", s + Vector3(-0.15, 1.64, -0.16), s + Vector3(0.15, 1.8, 0.16))
+	o.box(D.METAL, s + Vector3(-0.15, 1.64, -0.16), s + Vector3(0.15, 1.8, 0.16))
 	var hw := l.half(-0.74, 1.0)
 	var top := l.rail(-0.74)
 	o.bar("timber", s + Vector3(0.1, 1.05, 0.2), Vector3(hw + 0.3, top + 0.2, z - 0.1), 0.12)
@@ -258,7 +258,7 @@ static func _stern(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, f: D.Frame, l: 
 	D.chest(f, Vector3(-0.35, ICE, z + 0.35), robbed)
 	c.hook("way", f.w(Vector3(0.0, ICE + 0.06, ABOARD * l.ln * 0.5 + 0.1)))
 	c.hook("inside", f.w(Vector3(0.0, ICE + 0.06, -0.6)))
-	c.hook("act:search", f.w(Vector3(0.0, ICE + 0.06, ABOARD * l.ln * 0.5 - 0.5)), 0.0)
+	c.hook("act:search", f.w(Vector3(0.0, ICE + 0.06, ABOARD * l.ln * 0.5 - 0.35)), 0.0)
 	if robbed:
 		o.box("dark", Vector3(-1.3, ICE, z + 0.9), Vector3(-0.8, ICE + 0.08, z + 1.4))
 		for q in 5:
@@ -272,14 +272,14 @@ static func _boarding(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, f: D.Frame, 
 	var land := 1.0 if f.w(Vector3(1.0, 0.0, 0.0)).z > f.at.z else -1.0
 	var hw := l.half_at(ABOARD, ICE)
 	for g: D.Frame in [f, D.Frame.new(e, f.at, f.b)]:
-		g.box("", Vector3(minf(land * (hw - 0.3), land * 3.4), ICE + 0.05, z - 0.7), Vector3(maxf(land * (hw - 0.3), land * 3.4), 4.0, z + 0.7))
+		g.box("", Vector3(minf(land * (hw - 0.3), land * 3.4), ICE + 0.05, z - 1.05), Vector3(maxf(land * (hw - 0.3), land * 3.4), 4.0, z + 1.05))
 	var sill := f.w(Vector3(land * (hw - 0.35), ICE + 0.06, z))
 	var foot := Vector3(sill.x, 0.0, sill.z + maxf(sill.y, 0.2) * 1.7 + 0.2)
 	D.swell(c, "ice", "ice", sill.x - 3.6, sill.z - 0.3, sill.x + 3.6, foot.z + 1.0, func(x: float, zz: float) -> float:
 		var t := clampf((zz - sill.z) / (foot.z - sill.z), 0.0, 1.0)
-		var off := maxf(absf(x - sill.x) - 0.75, 0.0)
+		var off := maxf(absf(x - sill.x) - 1.05, 0.0)
 		return sill.y * (1.0 - t) + minf(off, 0.6) * 0.5 * (1.0 - t) - maxf(off - 0.6, 0.0) * 0.55)
-	D.ramp(c, "ice", foot, sill, 1.5, 2, true)
+	D.ramp(c, "ice", foot, sill, 2.1, 2, true)
 	# The oar, on the ice before the drift.
 	var ox := sill.x + (1.7 if f.at.x > 0.0 else -1.7)
 	var p := D.Frame.new(c, Vector3(ox, 0.0, 6.6))

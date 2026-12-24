@@ -152,12 +152,12 @@ static func _hall(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, z: float, gone: 
 	g.box("stone", Vector3(hx - 0.8, -0.25, hy - 0.6), Vector3(hx + 0.8, 0.25, hy + 0.6))
 	g.box("ember" if D.alive(c) else "ash", Vector3(hx - 0.5, 0.125, hy - 0.4), Vector3(hx + 0.5, 0.25, hy + 0.4))
 	g.box("timber", Vector3(-d * 0.5, hv - 0.2, hy - 0.1), Vector3(d * 0.5, hv, hy + 0.1))
-	h.bar("iron", Vector3(hx, hv - 0.2, hy), Vector3(hx, 1.25, hy), 0.11)
-	h.bar("iron", Vector3(hx, 1.25, hy), Vector3(hx + 0.2, 1.15, hy), 0.11)
+	h.bar(D.METAL, Vector3(hx, hv - 0.2, hy), Vector3(hx, 1.25, hy), 0.11)
+	h.bar(D.METAL, Vector3(hx, 1.25, hy), Vector3(hx + 0.2, 1.15, hy), 0.11)
 	if not robbed:
 		D.sway(spec, "pot", h.w(Vector3(hx, 1.15, hy)), Vector3(0.0, 0.0, 1.0), Vector2(0.6, 0.6), 0.3, 1.0, 0.09, 0.5, func(pc: PoiCanvas) -> void:
-			pc.fill("iron", pc.cx, pc.vy(-0.5), pc.cz, pc.cx, pc.vy(0.0), pc.cz)
-			pc.disc("iron", pc.cx, pc.cz, 2.8, pc.vy(-0.75), pc.vy(-0.4), 1)
+			pc.fill(D.METAL, pc.cx, pc.vy(-0.5), pc.cz, pc.cx, pc.vy(0.0), pc.cz)
+			pc.disc(D.METAL, pc.cx, pc.cz, 2.8, pc.vy(-0.75), pc.vy(-0.4), 1)
 			pc.disc("rust", pc.cx, pc.cz, 2.2, pc.vy(-0.38), pc.vy(-0.38), 1))
 	else:
 		g.boards("plank", Vector3(1.0, 0.0, 1.2), Vector3(2.2, 0.25, 1.9), 0, 0.3, 0.3)

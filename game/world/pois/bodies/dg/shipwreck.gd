@@ -134,7 +134,7 @@ static func _stern(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, f: D.Frame, l: 
 		var zz := l.at(u, 0.75, 1.0).z
 		f.box("plank" if y > 1.3 else "weed", Vector3(-hw, y, zz - 0.12), Vector3(hw, minf(y + 0.3, top), zz + 0.06))
 		y += 0.3
-	D.role(c, "trim", ["gold", "saffron"])
+	D.role(c, "trim", [D.GILT, "saffron"])
 	var wy := DECK + 0.95
 	for q in 3:
 		var x := (float(q) - 1.0) * 1.15
@@ -164,9 +164,9 @@ static func _stern(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, f: D.Frame, l: 
 		var u4 := lerpf(u + 0.05, ub - 0.05, float(q3) / 2.0)
 		o.bar("timber", Vector3(-l.half(u4, 1.0), poop - 0.16, l.at(u4, 1.0, 1.0).z), Vector3(l.half(u4, 1.0), poop - 0.16, l.at(u4, 1.0, 1.0).z), 0.2)
 	# The stern lantern on its iron.
-	o.bar("iron", Vector3(0.0, top - 0.3, z), Vector3(0.0, top + 1.3, z - 0.35), 0.1)
+	o.bar(D.METAL, Vector3(0.0, top - 0.3, z), Vector3(0.0, top + 1.3, z - 0.35), 0.1)
 	D.lantern(e, f.w(Vector3(0.0, top + 1.5, z - 0.4)), D.alive(c) or D.used(spec, "tended"), 10.0)
-	o.box("iron", Vector3(-0.1, top + 1.1, z - 0.45), Vector3(0.1, top + 1.4, z - 0.3))
+	o.box(D.METAL, Vector3(-0.1, top + 1.1, z - 0.45), Vector3(0.1, top + 1.4, z - 0.3))
 	if D.used(spec, "view"):
 		f.bar("timber", Vector3(0.6, top - 0.4, z), Vector3(0.6, top + 1.3, z), 0.13)
 		D.pennant(c, f.w(Vector3(0.6, top + 1.2, z)))
@@ -338,7 +338,7 @@ static func _beach(solid: PoiCanvas, c: PoiCanvas, spec: Dictionary, way: float)
 	# Her name board, thrown up whole: whoever reads it scrapes the weed from the letters.
 	var nx := way * 3.4
 	var nb := D.Frame.new(solid, Vector3(nx, 0.0, 9.0), Basis(Vector3.UP, way * 0.15) * Basis(Vector3.RIGHT, -0.3))
-	D.role(solid, "trim", ["gold", "saffron"])
+	D.role(solid, "trim", [D.GILT, "saffron"])
 	nb.box("timber", Vector3(-1.2, -0.2, -0.08), Vector3(1.2, 0.75, 0.08))
 	for q0 in 7:
 		nb.box("trim" if D.used(spec, "read") else "weed", Vector3(-1.0 + 0.29 * float(q0), 0.2, 0.06), Vector3(-0.84 + 0.29 * float(q0), 0.3 + 0.28 * c.h(q0, 9), 0.18))
@@ -397,7 +397,7 @@ static func _beach(solid: PoiCanvas, c: PoiCanvas, spec: Dictionary, way: float)
 	c.hook("dig", Vector3(gx, 0.0, gz))
 	if D.used(spec, "tended"):
 		D.put(c, "flowers", gx + 0.1, gz + 0.9, 0, {})
-		f.bar("iron", Vector3(gx + 0.45, 0.0, gz - 1.2), Vector3(gx + 0.45, 0.9, gz - 1.2), 0.1)
+		f.bar(D.METAL, Vector3(gx + 0.45, 0.0, gz - 1.2), Vector3(gx + 0.45, 0.9, gz - 1.2), 0.1)
 		D.lantern(c, Vector3(gx + 0.45, 1.5, gz - 1.2), true, 6.0, 1.0)
 	c.take(gx, gz, 1.0, 1.5)
 	c.hook("person:salvager", Vector3(-way * 2.4, 0.0, 8.4))

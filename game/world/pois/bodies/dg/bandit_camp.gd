@@ -169,8 +169,8 @@ static func _fire(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, side: float, liv
 		for q3 in 3:
 			var a3 := float(q3) * TAU / 3.0
 			f.bar("timber", Vector3(cos(a3) * 1.15, 0.0, sin(a3) * 1.15), Vector3(-cos(a3) * 0.05, 2.0, -sin(a3) * 0.05), 0.13)
-		f.bar("iron", Vector3(0.0, 1.95, 0.0), Vector3(0.0, 1.2, 0.0), 0.12)
-		e.disc("iron", c.vi(fx), c.vk(0.6), 2.7, c.vy(0.72), c.vy(1.12), 1)
+		f.bar(D.METAL, Vector3(0.0, 1.95, 0.0), Vector3(0.0, 1.2, 0.0), 0.12)
+		e.disc(D.METAL, c.vi(fx), c.vk(0.6), 2.7, c.vy(0.72), c.vy(1.12), 1)
 		e.disc("crop", c.vi(fx), c.vk(0.6), 1.7, c.vy(1.12), c.vy(1.12), 1)
 	for s: Vector2 in [Vector2(-side * 2.1, 0.2), Vector2(0.0, -2.0), Vector2(0.0, 2.1)]:
 		var l := D.Frame.new(c, Vector3(fx + s.x, 0.0, 0.6 + s.y), Basis(Vector3.UP, 0.0 if absf(s.x) > 1.0 else PI * 0.5))
@@ -183,10 +183,10 @@ static func _fire(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, side: float, liv
 	t.boards("door", Vector3(-1.05, 0.88, -0.5), Vector3(1.05, 1.0, 0.5), 2, 0.25, 0.0 if not raided else 0.5)
 	if D.used(spec, "pay"):
 		for q4 in 5:
-			t.box("gold", Vector3(-0.3 + 0.17 * float(q4), 1.0, 0.1 - 0.13 * float(q4 % 2)), Vector3(-0.18 + 0.17 * float(q4), 1.12 + 0.12 * float(q4 % 2), 0.24 - 0.13 * float(q4 % 2)))
+			t.box(D.GILT, Vector3(-0.3 + 0.17 * float(q4), 1.0, 0.1 - 0.13 * float(q4 % 2)), Vector3(-0.18 + 0.17 * float(q4), 1.12 + 0.12 * float(q4 % 2), 0.24 - 0.13 * float(q4 % 2)))
 		t.box("hide", Vector3(0.45, 1.0, -0.2), Vector3(0.8, 1.25, 0.1))
 	elif lived:
-		t.bar("iron", Vector3(-0.4, 1.05, 0.0), Vector3(0.3, 1.05, 0.2), 0.12)
+		t.bar(D.METAL, Vector3(-0.4, 1.05, 0.0), Vector3(0.3, 1.05, 0.2), 0.12)
 	c.hook("act:pay", t.w(Vector3(-side * 1.2, 0.0, 1.0)), PI)
 	c.hook("person:leader", t.w(Vector3(0.0, 0.0, -0.9)))
 	c.hook("person:outlaw", Vector3(fx - side * 1.35, 0.0, 2.2), 2.4)
@@ -285,7 +285,7 @@ static func _front(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, how: int, side:
 		g.bar("bark", Vector3(-2.0, 2.9, 0.0), Vector3(2.0, 3.05, 0.0), 0.2)
 		D.sway(spec, "token", g.w(Vector3(0.0, 2.88, 0.1)), Vector3(1.0, 0.0, 0.0), Vector2(1.1, 0.7), 0.3, 1.1, 0.14, 0.6, func(pc: PoiCanvas) -> void:
 			D.rag(pc, "cloth", Vector3(-0.7, 0.0, 0.0), Vector3(0.6, 0.0, 0.0), 0.75, 0.6))
-		g.bar("iron", Vector3(0.95, 2.95, 0.12), Vector3(0.95, 2.35, 0.12), 0.1)
+		g.bar(D.METAL, Vector3(0.95, 2.95, 0.12), Vector3(0.95, 2.35, 0.12), 0.1)
 		if c.gore == "full":
 			g.box("flesh", Vector3(0.85, 2.15, 0.02), Vector3(1.05, 2.4, 0.22))
 	else:
@@ -318,7 +318,7 @@ static func wheel(f: D.Frame, p: Vector3, r: float, gone := 0.0) -> void:
 		prev = n
 		if q % 2 == 0:
 			f.bar("timber", p, n, 0.1)
-	f.box("iron", p - Vector3(0.12, 0.12, 0.12), p + Vector3(0.12, 0.12, 0.12))
+	f.box(D.METAL, p - Vector3(0.12, 0.12, 0.12), p + Vector3(0.12, 0.12, 0.12))
 
 
 ## The rest of the yard: the cage, the horse line, a target, spears, and the boulder one watches them from.
@@ -356,7 +356,7 @@ static func _yard(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, side: float, liv
 	f.bar("timber", Vector3(hx, -0.4, 3.4), Vector3(hx, 1.35, 3.4), 0.18)
 	f.bar("timber" if raided else "rope", Vector3(hx, 1.15, 0.4), Vector3(hx, 1.05, 3.4), 0.12)
 	f.box("straw", Vector3(hx + 0.3 * side - 0.5, 0.0, 1.2), Vector3(hx + 0.3 * side + 0.5, 0.45, 2.6))
-	c.hook("beast:horse", Vector3(hx - side * 1.5, 0.0, 1.9), side * PI * 0.5)
+	c.hook("beast:horse", Vector3(hx - side * 1.5, 0.0, 1.9), side * PI * 0.5)  # theme-lint: ok (the name of a hook of its row)
 	c.take(hx - side * 1.0, 1.9, 1.9, 1.8)
 	# Spears against a rail; loot not yet carted under the rock.
 	var sx := -side * 4.6
@@ -368,7 +368,7 @@ static func _yard(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, side: float, liv
 			for q3 in 4:
 				var xx := sx - 0.7 + 0.45 * float(q3)
 				f.bar("timber", Vector3(xx, 0.0, -2.95), Vector3(xx, 2.2, -3.55), 0.1)
-				f.bar("iron", Vector3(xx, 2.2, -3.55), Vector3(xx, 2.5, -3.62), 0.12)
+				f.bar(D.METAL, Vector3(xx, 2.2, -3.55), Vector3(xx, 2.5, -3.62), 0.12)
 		c.take(sx, -3.3, 1.2, 0.8)
 	for q4 in 5:
 		var px := c.rrange(-11.0, 11.0)

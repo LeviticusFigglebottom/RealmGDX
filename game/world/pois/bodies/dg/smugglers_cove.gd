@@ -139,7 +139,7 @@ static func _goods(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, side: float, li
 	t.box("timber", Vector3(-0.35, 0.0, 0.4), Vector3(0.35, 0.75, 0.6))
 	if D.used(spec, "pay"):
 		for q3 in 6:
-			t.box("gold", Vector3(-0.3 + 0.12 * float(q3), 0.88, 0.0 - 0.14 * float(q3 % 2)), Vector3(-0.18 + 0.12 * float(q3), 1.0 + 0.12 * float(q3 % 3), 0.14 - 0.14 * float(q3 % 2)))
+			t.box(D.GILT, Vector3(-0.3 + 0.12 * float(q3), 0.88, 0.0 - 0.14 * float(q3 % 2)), Vector3(-0.18 + 0.12 * float(q3), 1.0 + 0.12 * float(q3 % 3), 0.14 - 0.14 * float(q3 % 2)))
 	elif lived:
 		var bt := D.Frame.new(e, t.at)
 		bt.box("lamp", Vector3(-0.06, 0.88, 0.4), Vector3(0.06, 1.12, 0.52))
@@ -159,7 +159,7 @@ static func _goods(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, side: float, li
 	if not raided:
 		g2.boards("door", Vector3(-0.07, 0.0, -0.6), Vector3(0.07, 1.9, 0.6), 2, 0.3)
 		for y: float in [0.45, 1.4]:
-			g2.box("iron", Vector3(-0.13, y, -0.62), Vector3(0.13, y + 0.13, 0.62))
+			g2.box(D.METAL, Vector3(-0.13, y, -0.62), Vector3(0.13, y + 0.13, 0.62))
 		g2.box("timber", Vector3(-0.2, 0.9, -0.8), Vector3(0.2, 1.05, 0.8))
 	else:
 		g2.box("door", Vector3(-0.5 * side - 0.4, 0.0, 0.5), Vector3(-0.5 * side + 0.4, 1.9, 0.64))

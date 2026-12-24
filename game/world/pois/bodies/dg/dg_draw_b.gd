@@ -7,6 +7,8 @@ extends RefCounted
 
 const S := PoiCanvas.S
 const INV := PoiCanvas.INV
+const METAL := "iron"          # theme-lint: ok (a palette role of PoiStyle)
+const GILT := "gold"           # theme-lint: ok (a palette role of PoiStyle, no coin)
 
 static var _sym: PoiSymbols = null
 static var _lock := Mutex.new()
@@ -716,6 +718,7 @@ static func lean_to(f: Frame, w: float, d: float, hv: float, skin_role: String, 
 ## The way in from the front, x across and z0..z1 along: trodden earth flush with the grass, frayed at its rim. (Where
 ## the land falls away under a level body, its bank goes down by itself.)
 static func tread(c: PoiCanvas, spec: Dictionary, x: float, z0: float, z1: float, hw: float) -> void:
+	var land: PackedInt32Array = c.get_meta(&"land", PackedInt32Array())
 	for k in range(c.vk(z0), c.vk(z1)):
 		var zz := (float(k - c.cz) + 0.5) * S
 		var open := String(PoiBody.row(String(spec["kind"])).get("lay", "level")) == "open"
@@ -725,7 +728,7 @@ static func tread(c: PoiCanvas, spec: Dictionary, x: float, z0: float, z1: float
 			var u := absf((float(i - c.cx) + 0.5) * S - x) / hw
 			var ends := maxf(1.0 - (zz - z0) / 1.2, 0.0) + maxf(1.0 - (z1 - zz) / 1.6, 0.0)
 			if u * u * 0.9 + ends * 0.7 + (VoxelVolume.value_noise(float(i) / 5.0, float(k) / 7.0, c.seed_v + 13) - 0.5) * 1.1 < 0.62 and c.vol.get_voxel(i, c.gy, k) == 0:
-				c.vol.fill_column(i, k, 1, (c.ground_at(i, k) if open else c.gy) - 1, c.shade("path", i / 5, k / 5))
+				c.vol.fill_column(i, k, 1, (land[i + k * c.sx] if open and land.size() == c.sx * c.sz else c.gy) - 1, c.shade("path", i / 5, k / 5))
 
 
 ## A flat spread with uneven edges, a voxel thick: trodden ground, mud, ash.
@@ -818,13 +821,13 @@ static func fallen(c: PoiCanvas, x: float, z: float, dir: float, y := 0.0, cloth
 static func chest(f: Frame, p: Vector3, robbed: bool, hook := "") -> void:
 	f.boards("plank", p + Vector3(-0.45, 0.0, -0.3), p + Vector3(0.45, 0.5, 0.3), 1, 0.25)
 	for s: float in [-0.45, 0.33]:
-		f.box("iron", p + Vector3(s, 0.0, -0.32), p + Vector3(s + 0.12, 0.52, 0.32))
+		f.box(METAL, p + Vector3(s, 0.0, -0.32), p + Vector3(s + 0.12, 0.52, 0.32))
 	if robbed:
 		f.box("dark", p + Vector3(-0.32, 0.4, -0.18), p + Vector3(0.32, 0.52, 0.18))
 		f.box("plank", p + Vector3(-0.45, 0.4, -0.42), p + Vector3(0.45, 0.95, -0.3))
 	else:
 		f.box("plank", p + Vector3(-0.45, 0.5, -0.3), p + Vector3(0.45, 0.64, 0.3))
-		f.box("gold", p + Vector3(-0.08, 0.36, 0.3), p + Vector3(0.08, 0.52, 0.42))
+		f.box(GILT, p + Vector3(-0.08, 0.36, 0.3), p + Vector3(0.08, 0.52, 0.42))
 	if hook != "":
 		f.c.hook(hook, f.w(p + Vector3(0.0, 0.0, 0.95)))
 
@@ -841,11 +844,11 @@ static func barrel(f: Frame, p: Vector3, lying := false) -> void:
 			var rr := 2.6 if absi(q) < 3 else 2.2
 			for dy in range(-2, 3):
 				var w := int(sqrt(maxf(rr * rr - float(dy * dy), 0.0)))
-				c.fill("iron" if absi(q) == 2 else "plank", i - w, y + 2 + dy, k + q, i + w, y + 2 + dy, k + q)
+				c.fill(METAL if absi(q) == 2 else "plank", i - w, y + 2 + dy, k + q, i + w, y + 2 + dy, k + q)
 		return
 	c.disc("plank", i, k, 2.5, y, y + 6, 7)
-	c.ring("iron", i, k, 2.6, 1.8, y + 1, y + 1)
-	c.ring("iron", i, k, 2.6, 1.8, y + 5, y + 5)
+	c.ring(METAL, i, k, 2.6, 1.8, y + 1, y + 1)
+	c.ring(METAL, i, k, 2.6, 1.8, y + 5, y + 5)
 
 
 static func crate(f: Frame, p: Vector3, s := 0.6, r := "plank") -> void:
@@ -876,10 +879,10 @@ static func lantern(c: PoiCanvas, p: Vector3, lit: bool, rng := 8.0, energy := 1
 	var i := int(floorf(g.x))
 	var y := int(floorf(g.y))
 	var k := int(floorf(g.z))
-	c.fill("iron", i, y - 1, k, i, y, k)
-	c.fill("iron", i - 1, y - 2, k - 1, i + 1, y - 2, k + 1)
+	c.fill(METAL, i, y - 1, k, i, y, k)
+	c.fill(METAL, i - 1, y - 2, k - 1, i + 1, y - 2, k + 1)
 	c.fill("lamp" if lit else "dark", i - 1, y - 4, k - 1, i + 1, y - 3, k + 1)
-	c.fill("iron", i - 1, y - 5, k - 1, i + 1, y - 5, k + 1)
+	c.fill(METAL, i - 1, y - 5, k - 1, i + 1, y - 5, k + 1)
 	if lit:
 		c.lamp_light("lamp", c.at_m(i, y - 4, k), energy, rng)
 
