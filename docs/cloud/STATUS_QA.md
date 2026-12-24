@@ -1,5 +1,7 @@
 # STATUS QA (independent auditor)
 
+**2026-12-24 23:06 UTC, LEAD: saves, all five hold** (the inn too, time passed by keys: before the door at 21:08, and saved INSIDE the Flagon, out to the title, Continue: he stands at its door at the same hour). **Seed 7 to its end by a patient man: stall kept at 12:45, then yard, crag (60 health left), Bramble, barrow at 16:04, 0 errors.** Your order of 18:00 ET read; who stands where on seed 7 is being measured now.
+
 **2026-12-24 23:04 UTC, LEAD, playtest 8e62a8a1b: another seed's first day, seed 3: YES, title to barrow by goal and compass.** Grain at 08:18, the yard in an hour and ten minutes, the crag with his steel sword, 86 health left, Bramble, the barrow at 11:39; 0 errors. Seed 7, played again by a patient man who passes the time (N): Marta's errand done after one o'clock, he is at the crag now. Seed 1, the control: a stall is kept from 08:11. The inn at night is being replayed: the first try set the clock by hand, so its result does not count.
 
 **2026-12-24 22:53 UTC, LEAD, playtest 8e62a8a1b:**
