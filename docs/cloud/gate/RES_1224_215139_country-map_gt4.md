@@ -1,6 +1,8 @@
-# Result 1224_215139_country-map_gt4 (part, 22:00 UTC, 2 to come)
+# Result 1224_215139_country-map_gt4 (part, 22:00 UTC, 1 to come)
 - branch: claude/prod-ui-country-map; run on 1a506f24; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
 - 2 pass, 1 not green; SCRIPT ERROR 0
+
+**test_wild_places_journey WJ11 (the den) is not this branch: GT7 found it red on the trunk too (24 Dec, 18:11 UTC), and Y has mended it on its own branch. Everything else of it is green.**
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -14,4 +16,4 @@ FAIL WJ11 at the den: scout it, drive the pack off, and the roads are quiet of i
 WILD PLACES JOURNEY: 12/13 passed
 ```
 
-To come: test_rumours_journey, wild_places_journey_on_da4f449c
+To come: test_rumours_journey
