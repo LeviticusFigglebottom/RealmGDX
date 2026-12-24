@@ -93,6 +93,8 @@ func _go(pts: PackedVector2Array, hb: HorseBody) -> Dictionary:
 	var r := {"s": 0.0, "held_s": 0.0, "m": 0.0, "off": 0.0, "end": false, "stuck": "", "gaits": {}, "float_m": 0.0}
 	var i := 1
 	var since := 0.0
+	var track: Array[String] = []        # his last four seconds, for the worst place
+	var near_it := 0
 	var last := Vector2(a.global_position.x, a.global_position.z)
 	Input.action_press(&"move_forward")
 	Input.action_press(&"sprint")
@@ -124,6 +126,18 @@ func _go(pts: PackedVector2Array, hb: HorseBody) -> Dictionary:
 		if off > float(r["off"]):
 			r["off"] = off
 			r["off_at"] = "at (%.0f, %.0f), %.1f m/s" % [at.x, at.y, hb.speed if hb != null else 0.0]
+			if off > OFF_ROAD_M * 0.6:
+				near_it = 90
+		if Engine.get_physics_frames() % 12 == 0:
+			track.append("%.1f,%.1f v%.1f %.0f>%.0f y%.1f%s%s" % [at.x, at.y, hb.speed if hb != null else 0.0, rad_to_deg(hb.heading if hb != null else a.face_yaw), rad_to_deg(a.face_yaw),
+				a.global_position.y, (" " + String(hb.refusal)) if hb != null else "", " wet" if hb != null and hb.water_depth > 0.1 else ""])
+			if track.size() > 20:
+				track.pop_front()
+		if near_it > 0:
+			near_it -= 1
+			if near_it == 0:
+				r["track"] = track.duplicate()
+				r["pts"] = Array(pts.slice(maxi(0, i - 14), mini(pts.size(), i + 4))).map(func(q: Vector2) -> String: return "%.0f,%.0f" % [q.x, q.y])
 		if hb != null:
 			var g := String(hb.gait)
 			(r["gaits"] as Dictionary)[g] = float((r["gaits"] as Dictionary).get(g, 0.0)) + dt
@@ -134,6 +148,14 @@ func _go(pts: PackedVector2Array, hb: HorseBody) -> Dictionary:
 	Input.action_release(&"move_forward")
 	Input.action_release(&"sprint")
 	return r
+
+
+## His track and the road's points about the place he left it furthest.
+func _tell_track(who: String, r: Dictionary) -> void:
+	if r.has("track") and float(r["off"]) >= OFF_ROAD_M:
+		print("  [FAIL] TRACK %s: the road %s" % [who, " ".join(r["pts"])])
+		for q in range(0, (r["track"] as Array).size(), 7):
+			print("  [FAIL] TRACK %s: %s" % [who, " | ".join((r["track"] as Array).slice(q, q + 7))])
 
 
 func _say(r: Dictionary) -> String:
@@ -192,6 +214,7 @@ func _run() -> void:
 				MountData.gait(g)["speed"] = 1.7
 		var mare := await _go(pts, hb)
 		_ok("MARE", "she carries him to the end of it", bool(mare["end"]), "%s; gaits %s; wind %.0f at the end" % [_say(mare), str(mare["gaits"]), hb.stamina])
+		_tell_track("mare", mare)
 		_ok("ROAD", "she keeps to the road", float(mare["off"]) < OFF_ROAD_M, "%.1f m %s" % [float(mare["off"]), str(mare.get("off_at", ""))])
 		_ok("MARE", "she stands on the ground all the way", float(mare["float_m"]) < 0.6, "%.2f m at the worst" % float(mare["float_m"]))
 		_ok("WINS", "she needs less than %.0f %% of his time" % (WIN * 100.0), bool(mare["end"]) and bool(foot["end"]) and float(mare["s"]) < float(foot["s"]) * WIN,
