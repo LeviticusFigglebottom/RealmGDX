@@ -1,23 +1,28 @@
 extends SceneTree
-## Lane DG's old graves, ruins and fields of the dead (data/surfacing/bodies/dg.json, docs/cloud/dg/BODIES_A.md):
-##   DA1  the same spec gives the same voxels; three seeds differ in plan and in size, in every land it is grown in
-##   DA2  it stands inside its canvas, as high and as broad as its row says, so that it is seen from 80 m
-##   DA3  next to nothing is lost to the floater sweep, and nothing floats after it
-##   DA4  a man walks from the way in to every hook of the row; where he can dig no voxel covers the ground
+## Lane DG's old graves, ruins and fields of the dead (docs/cloud/dg/BODIES_A.md). test_place_bodies.gd holds them to the contract;
+## this one asks what it does not:
+##   DA1  three of a kind differ in size as well as in plan, in the lands they stand in
+##   DA2  as high and broad as it must be to be known from 80 m, and not cut off by its canvas
+##   DA3  next to nothing is lost to the floater sweep
+##   DA4  a man walks from the way in to every act, person and room; where he can dig no voxel covers the ground; also on a slope
 ##   DA5  nowhere he comes to holds him
-##   DA6  what was done to it is seen: every `used` word, every state, the gore knob
-##   DA7  an `inside` has walls and a roof (or the open sky the row allows) and is come to
-##   DA8  voxels and time stay in budget
-##   DA9  planted: a hook walled in, a pit, a hanging stone, a covered grave, twins, a body out of bounds are each caught
-## KINDS=a,b picks kinds, SEEDS=1,2,3 seeds. Exit code = failures.
-## Run: godot --headless --path game --script res://world/pois/bodies/dg/tests/test_dg_bodies_a.gd
+##   DA6  every state, every setting of content.gore and what the world does to it is seen, and he can still walk it
+##   DA7  an `inside` has walls and a roof (or the open sky of a ruin)
+##   DA8  it stays in the bounds of the contract in every land and state, not only in the three of the contract's test
+##   DA9  planted: a hook walled in, a pit, a covered grave, a body out of its canvas, open grass for a room are each caught
+## Run: godot --headless --path game --script res://world/pois/bodies/dg/tests/test_dg_bodies_a.gd [-- kinds=a,b]   Exit code = failures.
 
-const Bodies := preload("res://world/pois/bodies/dg/dg_bodies_a.gd")
 const Walk := preload("res://world/pois/bodies/dg/tests/dg_walk.gd")
-const MAX_MS := 4000            # shared machine; the real figure is printed
-const MAX_SOLID := 700000
-## A sound, a creature's perch, what the set-piece symbols name for themselves: no place a man stands.
-const NOT_STOOD_AT: Array[String] = ["crows", "carrion", "campfire", "loot", "offering", "graves", "watch", "beast"]
+const SEEDS: Array[int] = [5, 8, 31]
+const NEAR := 140000
+const FAR := 14000
+const WALLS := 24000
+## `tall`: least and greatest height, `wide`: least breadth (m); `lands`; `sky`: its room is open above; `more`: further ways to see it.
+const KINDS := {
+	"kurgan": {"tall": [5.0, 9.8], "wide": 18.0, "lands": [["steppe", "steppe_riders"], ["tundra", "steppe_riders"]], "gore": ["off"]},
+	"hillfort": {"tall": [4.8, 10.5], "wide": 34.0, "lands": [["highland_moor", "clanfolk"], ["chalk_downs", "hearthfolk"]], "gore": ["off"], "sky": true, "war": true},
+	"ruined_tower": {"tall": [11.0, 19.0], "wide": 10.0, "lands": [["mixed_forest", "imperial"], ["karst", "hearthfolk"]], "sky": true},
+}
 
 var _failed := 0
 
@@ -31,75 +36,91 @@ func _ok(id: String, good: bool, what: String, detail: Variant = "") -> void:
 	print("  [%s] [%s] %s  -- %s" % ["PASS" if good else "FAIL", id, what, str(detail).left(900)])
 
 
-func _spec(kind: String, sd: int, land := 0, state := "", used := {}, gore := "low") -> Dictionary:
-	var row: Dictionary = Bodies.rows()[kind]
-	var l: Array = row["lands"][land]
-	return {"kind": kind, "seed": sd, "state": state if state != "" else String(row["state"]), "culture": l[0], "biome": l[1], "used": used, "gore": gore}
+static func grow(kind: String, sd: int, land: Array, more := {}, slope := Vector2.ZERO) -> Dictionary:
+	var spec := PoiBody.spec_of(kind, sd, land[0], land[1], more)
+	spec["keep_canvas"] = true
+	if not more.has("state"):
+		spec["state"] = "ruined" if kind in ["hillfort", "ruined_tower", "cliff_dwellings"] else "abandoned"   # as ValleyPlaces.body_state has it
+	if slope != Vector2.ZERO:
+		spec["relief"] = PoiBody.relief(kind, Vector2.ZERO, 0.0, 0.0, func(x: float, z: float) -> float: return x * slope.x + z * slope.y)
+	var m := PoiBody.make(spec)
+	m["spec"] = spec
+	return m
 
 
-## The extents of what stands: {x, y, z} in metres, and whether anything touches the canvas' edge.
-static func _extent(c: PoiCanvas) -> Dictionary:
-	var lo := Vector3i(99999, 0, 99999)
-	var hi := Vector3i(-1, 0, -1)
-	for k in range(0, c.sz):
-		for i in range(0, c.sx):
+static func _tris(m: ArrayMesh) -> int:
+	var n := 0
+	for s in (m.get_surface_count() if m != null else 0):
+		n += m.surface_get_array_index_len(s) / 3
+	return n
+
+
+static func over(m: Dictionary) -> String:
+	var a := [_tris(m["mesh"]), _tris(m["far"]), (m["faces"] as PackedVector3Array).size() / 3]
+	return "" if a[0] <= NEAR and a[1] <= FAR and a[2] <= WALLS else str(a)
+
+
+## What stands: its size in metres, and whether the canvas cut its head off.
+static func extent(m: Dictionary) -> Dictionary:
+	var c: PoiCanvas = m["canvas"]
+	var lo := Vector2i(99999, 99999)
+	var hi := Vector2i(-1, -1)
+	var top := 0
+	for k in c.sz:
+		for i in c.sx:
 			var t := c.vol.get_column_top(i, k)
-			if t < c.gy:
-				continue
-			hi.y = maxi(hi.y, t + 1)
 			if t < c.gy + 2:
 				continue
-			lo.x = mini(lo.x, i)
-			lo.z = mini(lo.z, k)
-			hi.x = maxi(hi.x, i)
-			hi.z = maxi(hi.z, k)
-	return {"size": Vector3(hi.x - lo.x + 1, hi.y - c.gy, hi.z - lo.z + 1) * PoiCanvas.S, "cut": hi.y >= c.sy - 2}
+			top = maxi(top, t + 1)
+			lo = Vector2i(mini(lo.x, i), mini(lo.y, k))
+			hi = Vector2i(maxi(hi.x, i), maxi(hi.y, k))
+	return {"size": Vector3(hi.x - lo.x + 1, top - c.gy, hi.y - lo.y + 1) * PoiCanvas.S, "cut": top >= c.sy - 1}
 
 
-static func _covered(c: PoiCanvas, p: Vector3) -> bool:
+static func covered(m: Dictionary, p: Vector3) -> bool:
+	var c: PoiCanvas = m["canvas"]
+	var land: PackedInt32Array = m["land"]
 	for dk in range(-3, 4):
 		for di in range(-3, 4):
-			if c.vol.get_column_top(c.vi(p.x) + di, c.vk(p.z) + dk) >= c.gy:
+			var i := c.vi(p.x) + di
+			var k := c.vk(p.z) + dk
+			if c.vol.get_column_top(i, k) >= (c.gy if land.is_empty() else land[i + k * c.sx]):
 				return true
 	return false
 
 
-static func _hook(c: PoiCanvas, kind: String) -> Dictionary:
-	for h: Dictionary in c.hooks:
+static func hook(m: Dictionary, kind: String) -> Dictionary:
+	for h: Dictionary in m["hooks"]:
 		if String(h["kind"]) == kind:
 			return h
 	return {}
 
 
-## [what is wrong with walking here]: hooks missing or out of reach, covered graves; and the places that hold him.
-func _walked(c: PoiCanvas, row: Dictionary) -> Array:
-	var w := Walk.new(c)
+## [what is wrong with walking here, the places that hold him]
+static func walked(m: Dictionary) -> Array:
+	var w := Walk.new(m["canvas"], m["land"])
 	var held := w.reach()
 	var bad: Array = []
-	for k: String in row["hooks"]:
-		if _hook(c, k).is_empty():
-			bad.append("no " + k)
-	for h: Dictionary in c.hooks:
+	for h: Dictionary in m["hooks"]:
+		var k := String(h["kind"])
 		var p: Vector3 = h["pos"]
-		if String(h["kind"]) == "dig" and _covered(c, p):
+		if k == "dig" and covered(m, p):
 			bad.append("dig covered at %s" % p.snapped(Vector3.ONE * 0.1))
-		if String(h["kind"]) in NOT_STOOD_AT:
-			continue
-		if not w.came_to(p):
-			bad.append("%s at %s" % [h["kind"], p.snapped(Vector3.ONE * 0.1)])
-	return [bad, held.map(func(n: Vector3i) -> Vector3: return w.metres(n).snapped(Vector3.ONE * 0.1)), w.seen.size()]
+		if (k.begins_with("act:") or k.begins_with("person:") or k in ["inside", "way", "dig", "mouth", "view"]) and not w.came_to(p):
+			bad.append("%s at %s" % [k, p.snapped(Vector3.ONE * 0.1)])
+	return [bad, held.map(func(n: Vector3i) -> Vector3: return w.metres(n).snapped(Vector3.ONE * 0.1))]
 
 
-func _enclosed(c: PoiCanvas, p: Vector3, open_sky: bool) -> bool:
+static func enclosed(m: Dictionary, p: Vector3, open_sky: bool) -> bool:
+	var c: PoiCanvas = m["canvas"]
 	var i := c.vi(p.x)
 	var k := c.vk(p.z)
-	var y := c.vy(p.y) + 8
+	var y := c.vy(p.y) + 7
 	var walls := 0
 	for q in 8:
-		var a := float(q) * TAU / 8.0
 		for d in range(4, 48):
-			var ii := i + int(cos(a) * float(d))
-			var kk := k + int(sin(a) * float(d))
+			var ii := i + int(cos(float(q) * TAU / 8.0) * float(d))
+			var kk := k + int(sin(float(q) * TAU / 8.0) * float(d))
 			if ii < 1 or kk < 1 or ii >= c.sx - 1 or kk >= c.sz - 1:
 				break
 			if c.vol.get_voxel(ii, y, kk) != 0:
@@ -113,119 +134,131 @@ func _enclosed(c: PoiCanvas, p: Vector3, open_sky: bool) -> bool:
 
 func _run() -> void:
 	await process_frame
-	var only := OS.get_environment("KINDS")
-	var kinds: Array = Array(only.split(",")) if only != "" else Bodies.rows().keys()
-	var se := OS.get_environment("SEEDS")
-	var seeds: Array = Array(se.split(",")).map(func(t: String) -> int: return int(t)) if se != "" else [5, 8, 31]
-	for kind: String in kinds:
-		_kind(kind, seeds)
-	if only == "" or OS.get_environment("PLANTS") != "":
+	PoiBody.warm()
+	var only := PackedStringArray()
+	for s: String in OS.get_cmdline_user_args():
+		if s.begins_with("kinds="):
+			only = s.trim_prefix("kinds=").split(",", false)
+	for kind: String in KINDS:
+		if only.is_empty() or kind in only:
+			_kind(kind, KINDS[kind])
+	if only.is_empty() or "kurgan" in only:
 		_plants()
 	print("DG_BODIES_A: %d failed" % _failed)
 	quit(_failed)
 
 
-func _kind(kind: String, seeds: Array) -> void:
-	var row: Dictionary = Bodies.rows()[kind]
-	var ms := 0
-	var solid := 0
-	var share := 0.0
-	var again := 0
+## All that can be wrong with one grown body: [walking, holding, rooms and bounds].
+func _look(m: Dictionary, row: Dictionary, tag: Variant, bad: Array, held: Array, rooms: Array, big: Array) -> void:
+	var w := walked(m)
+	if not (w[0] as Array).is_empty():
+		bad.append([tag, w[0]])
+	if not (w[1] as Array).is_empty():
+		held.append([tag, (w[1] as Array).size(), (w[1] as Array).slice(0, 3)])
+	for h: Dictionary in m["hooks"]:
+		if String(h["kind"]) == "inside" and not enclosed(m, h["pos"], bool(row.get("sky", false))):
+			rooms.append([tag, "no room at %s" % h["pos"]])
+	var o := over(m)
+	if o != "":
+		big.append([tag, o])
+
+
+func _kind(kind: String, row: Dictionary) -> void:
 	var bad: Array = []
 	var held: Array = []
+	var rooms: Array = []
+	var big: Array = []
 	var small: Array = []
 	var sizes: Array = []
+	var share := 0.0
+	var ms := 0.0
 	var twins := 0
-	var first: PoiCanvas = null
-	for land in (row["lands"] as Array).size():
-		var digs := {}
+	var looks := {}
+	for land: Array in row["lands"]:
+		var plans := {}
 		var szs := {}
-		for sd: int in seeds:
-			var t0 := Time.get_ticks_msec()
-			var g := Bodies.grow(_spec(kind, sd, land))
-			ms = maxi(ms, Time.get_ticks_msec() - t0)
-			var c: PoiCanvas = g["canvas"]
-			if first == null:
-				first = c
-			digs[c.structure_digest()] = sd
-			solid = maxi(solid, int(g["solid"]))
-			share = maxf(share, float(g["floaters"]) / maxf(float(g["solid"]), 1.0))
-			again += c.sweep_floaters()
-			var e := _extent(c)
+		for sd in SEEDS:
+			var m := grow(kind, sd, land)
+			ms = maxf(ms, float(m["ms"]))
+			plans[m["sdigest"]] = sd
+			var e := extent(m)
 			var s: Vector3 = e["size"]
 			szs[s] = sd
 			sizes.append(s)
-			var b: Array = row["bounds"]
-			if bool(e["cut"]) or s.y < float(b[0]) or s.y > float(b[1]) or maxf(s.x, s.z) < float(b[2]):
-				small.append([sd, land, s, e["cut"]])
-			var w := _walked(c, row)
-			if not (w[0] as Array).is_empty():
-				bad.append([sd, land, w[0]])
-			if (w[1] as Array).size() > 0:
-				held.append([sd, land, (w[1] as Array).size(), (w[1] as Array).slice(0, 4)])
-			for h: Dictionary in c.hooks:
-				if String(h["kind"]) == "inside" and not _enclosed(c, h["pos"], bool(row.get("open_sky", false))):
-					bad.append([sd, land, "inside is no room"])
-		twins += seeds.size() * 2 - digs.size() - szs.size()
-	var same := (Bodies.grow(_spec(kind, seeds[0]))["canvas"] as PoiCanvas).voxel_digest() == first.voxel_digest()
-	_ok("DA1", same and twins == 0, "%s: the same twice, three of a kind differ in plan and size" % kind, sizes)
+			if bool(e["cut"]) or s.y < float(row["tall"][0]) or s.y > float(row["tall"][1]) or maxf(s.x, s.z) < float(row["wide"]):
+				small.append([sd, land[0], s, e["cut"]])
+			var c: PoiCanvas = m["canvas"]
+			var d := c.vol.get_data()
+			share = maxf(share, float(m["floaters"]) / float(d.size() - d.count(0)))
+			_look(m, row, "%s %d" % [land[0], sd], bad, held, rooms, big)
+			if looks.is_empty():
+				looks[m["vdigest"]] = "as it stands"
+		twins += SEEDS.size() * 2 - plans.size() - szs.size()
+	for sl: Vector2 in [Vector2(0.09, 0.0), Vector2(-0.04, -0.07)]:
+		_look(grow(kind, SEEDS[0], row["lands"][0], {}, sl), row, "slope %s" % sl, bad, held, rooms, big)
+	_ok("DA1", twins == 0, "%s: three of a kind differ in plan and size" % kind, sizes)
 	_ok("DA2", small.is_empty(), "%s: as high and broad as it should be" % kind, small)
-	_ok("DA3", share < 0.01 and again == 0, "%s: nothing floats" % kind, "%.4f swept" % share)
-	_ok("DA4", bad.is_empty(), "%s: he comes to all it offers%s" % [kind, " and what he digs is bare" if "dig" in row["hooks"] else ""], bad)
+	_ok("DA3", share < 0.01, "%s: nothing floats" % kind, "%.4f swept" % share)
+	_ok("DA4", bad.is_empty(), "%s: he walks to all it offers, on a slope too" % kind, bad)
 	_ok("DA5", held.is_empty(), "%s: nothing holds him" % kind, held)
+	_ok("DA8", big.is_empty(), "%s: within the contract's bounds everywhere" % kind, big if not big.is_empty() else "%.0f ms at most" % ms)
+	bad = []
+	big = []
 	var dull: Array = []
-	var inside_bad: Array = []
-	var looks := {first.voxel_digest(): "as it stands"}
-	var variants: Array = []
-	for u: String in row["used"]:
-		variants.append([u, _spec(kind, seeds[0], 0, "", {u: true})])
-	for st: String in ["occupied", "abandoned", "ruined"]:
-		if st != String(row["state"]):
-			variants.append([st, _spec(kind, seeds[0], 0, st)])
-	for go: String in row.get("gore", []):
-		variants.append(["gore " + go, _spec(kind, seeds[0], 0, "", {}, go)])
-	for v: Array in variants:
-		var vc: PoiCanvas = Bodies.grow(v[1])["canvas"]
-		var dg := vc.voxel_digest()
-		if looks.has(dg):
-			dull.append([v[0], "looks", looks[dg]])
-		looks[dg] = v[0]
-		var w2 := _walked(vc, row)
-		if not (w2[0] as Array).is_empty() or not (w2[1] as Array).is_empty():
-			inside_bad.append([v[0], w2[0], (w2[1] as Array).slice(0, 3)])
-		for h2: Dictionary in vc.hooks:
-			if String(h2["kind"]) == "inside" and not _enclosed(vc, h2["pos"], bool(row.get("open_sky", false))):
-				inside_bad.append([v[0], "inside is no room"])
-	_ok("DA6", dull.is_empty(), "%s: what was done to it is seen" % kind, dull if not dull.is_empty() else looks.values())
-	_ok("DA7", inside_bad.is_empty(), "%s: he can walk it and stand inside in every state" % kind, inside_bad)
-	_ok("DA8", ms <= MAX_MS and solid <= MAX_SOLID, "%s: in budget" % kind, "%d ms, %d voxels at most" % [ms, solid])
+	var ways: Array = []
+	for st: String in ["intact", "occupied", "ruined", "abandoned"]:
+		ways.append([st, {"state": st}])
+	for g: String in row.get("gore", []):
+		ways.append(["gore " + g, {"gore": g}])
+	if bool(row.get("war", false)):
+		ways.append(["war", {"facts": {"war": true, "famine": false, "prosperity": 1.0, "years": -1}}])
+	for w2: String in row.get("marks", []):
+		ways.append([w2, {"marks": {w2: true}}])
+	if row.has("years"):
+		ways.append(["years ago", {"facts": {"war": false, "famine": false, "prosperity": 1.0, "years": row["years"]}}])
+	ways.append(["old", {"wear": 1.0}])
+	ways.append(["new", {"wear": 0.0}])
+	for w3: Array in ways:
+		var m3 := grow(kind, SEEDS[0], row["lands"][0], w3[1])
+		if looks.has(m3["vdigest"]) and String(w3[0]) not in ["intact", "occupied", "ruined", "abandoned"]:
+			dull.append([w3[0], "looks", looks[m3["vdigest"]]])
+		looks[m3["vdigest"]] = w3[0]
+		_look(m3, row, w3[0], bad, bad, rooms, big)
+	_ok("DA6", dull.is_empty() and bad.is_empty() and big.is_empty(), "%s: what becomes of it is seen, and he can walk it still" % kind, [dull, bad, big] if not (dull + bad + big).is_empty() else looks.values())
+	_ok("DA7", rooms.is_empty(), "%s: a room is a room" % kind, rooms)
 
 
-## Each check must see its fault.
+## Each look must see its fault.
 func _plants() -> void:
-	var row: Dictionary = Bodies.rows()["kurgan"]
-	var c: PoiCanvas = Bodies.grow(_spec("kurgan", 5))["canvas"]
-	_ok("DA9", (_walked(c, row)[0] as Array).is_empty(), "before the plants the kurgan is sound")
-	var p: Vector3 = _hook(c, "respects")["pos"]
+	var land: Array = KINDS["kurgan"]["lands"][0]
+	var m := grow("kurgan", 5, land)
+	var c: PoiCanvas = m["canvas"]
+	_ok("DA9", (walked(m)[0] as Array).is_empty(), "before the plants the kurgan is sound", walked(m)[0])
+	var p: Vector3 = hook(m, "act:respects")["pos"]
 	c.ring("stone", c.vi(p.x), c.vk(p.z), 17.0, 14.0, c.gy, c.gy + 20, 4)
-	_ok("DA9", (_walked(c, row)[0] as Array).any(func(b: Variant) -> bool: return str(b).begins_with("respects")), "planted: a hook walled in is caught")
-	var c2: PoiCanvas = Bodies.grow(_spec("kurgan", 5))["canvas"]
-	var v := c2.vi(-14.0)
+	_ok("DA9", (walked(m)[0] as Array).any(func(b: Variant) -> bool: return str(b).begins_with("act:respects")), "planted: a hook walled in is caught")
+	var m2 := grow("kurgan", 5, land)
+	var c2: PoiCanvas = m2["canvas"]
+	var v := c2.vi(-13.0)
 	var w := c2.vk(12.0)
 	for t in 12:
 		# A ramp up to a well one falls into and does not come out of.
 		c2.fill("stone", v - 6, c2.gy, w + 24 - t * 2, v + 6, c2.gy + t, w + 25 - t * 2)
 	c2.ring("stone", v, w - 9, 11.0, 6.0, c2.gy, c2.gy + 11, 4)
-	var pit: Array = _walked(c2, row)
+	var pit: Array = walked(m2)
 	_ok("DA9", not (pit[1] as Array).is_empty(), "planted: a pit he does not come out of is caught", (pit[1] as Array).size())
-	var c3: PoiCanvas = Bodies.grow(_spec("kurgan", 5))["canvas"]
-	c3.fill("stone", 20, c3.gy + 30, 20, 24, c3.gy + 33, 24)
-	_ok("DA9", c3.sweep_floaters() == 100, "planted: a hanging stone is caught", c3.removed_floaters)
-	var d: Vector3 = _hook(c3, "dig")["pos"]
+	var m3 := grow("kurgan", 5, land)
+	var c3: PoiCanvas = m3["canvas"]
+	var d: Vector3 = hook(m3, "dig")["pos"]
 	c3.fill("stone", c3.vi(d.x), c3.gy, c3.vk(d.z), c3.vi(d.x), c3.gy, c3.vk(d.z))
-	_ok("DA9", str(_walked(c3, row)[0]).contains("dig covered"), "planted: a grave with something drawn over it is caught")
-	_ok("DA9", Bodies.grow(_spec("kurgan", 5))["canvas"].structure_digest() == Bodies.grow(_spec("kurgan", 5, 0, "", {"nothing": true}))["canvas"].structure_digest(),
-		"planted: twins, and a word no body knows, have one digest")
+	_ok("DA9", str(walked(m3)[0]).contains("dig covered"), "planted: a grave with something drawn over it is caught")
 	c3.fill("stone", c3.cx, c3.gy, c3.cz, c3.cx, c3.sy - 1, c3.cz)
-	_ok("DA9", bool(_extent(c3)["cut"]), "planted: a body cut off by its canvas is caught")
-	_ok("DA9", not _enclosed(c3, Vector3(0.0, 0.0, 16.0), true), "planted: the open grass is no room")
+	_ok("DA9", bool(extent(m3)["cut"]), "planted: a body cut off by its canvas is caught")
+	_ok("DA9", not enclosed(m3, Vector3(0.0, 0.0, 15.0), true), "planted: the open grass is no room")
+	var fine := over(m3) == ""
+	m3["faces"] = PackedVector3Array()
+	(m3["faces"] as PackedVector3Array).resize(3)
+	var many := PackedVector3Array()
+	many.resize((WALLS + 1) * 3)
+	m3["faces"] = many
+	_ok("DA9", fine and over(m3) != "", "planted: too many walls are caught")

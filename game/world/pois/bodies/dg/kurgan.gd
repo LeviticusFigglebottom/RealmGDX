@@ -9,67 +9,77 @@ extends RefCounted
 const D := preload("res://world/pois/bodies/dg/dg_draw_a.gd")
 
 
+const FOOT := 8.0                # where the mound's foot meets the way in
+
+
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
-	var robbed := D.used(spec, "robbed") or c.state == "ruined"
+	var robbed := D.used(spec, "robbed")
 	var plan := c.rint(0, 2)
-	var r := c.rrange(10.4, 13.0) if plan != 1 else c.rrange(9.6, 11.2)
-	var hv := r * c.rrange(0.37, 0.45)
+	var r := c.rrange(10.2, 12.2) if plan != 1 else c.rrange(9.2, 10.4)
+	var hv := r * c.rrange(0.36, 0.42)
 	var side := 1.0 if c.r01() < 0.5 else -1.0
-	var sunk := c.rrange(0.5, 1.4) if c.state == "ruined" or c.r01() < 0.4 else 0.0
-	var mc := Vector2(0.0, -3.0)
-	var zf := mc.y + r                                     # the foot of the mound on the way in
+	var sunk := c.rrange(0.5, 1.4) if D.wear(spec) > 0.6 else 0.0
+	var zf := FOOT
+	var mc := Vector2(0.0, zf - r)
 	var z0 := zf - c.rrange(4.0, 4.8)                      # where the sunk way ends at the slab
 	var small := Vector2(-side * (r * 0.86 + 1.2), mc.y - r * 0.42)
-	var sr := c.rrange(4.4, 5.6)
+	var sr := c.rrange(4.0, 5.0)
 	var sd := c.seed_v
 	var rule := func(x: float, z: float) -> float:
 		var e := Vector2(x - mc.x, z - mc.y)
 		if plan == 2:
 			e.x = signf(e.x) * maxf(absf(e.x) - 3.0, 0.0) * 1.12
 		var n := VoxelVolume.value_noise(x * 0.35 + 40.0, z * 0.35 + 40.0, sd + 3) - 0.5
-		var y := _dome(e.length() / (r + n * 1.4), hv)
-		y += n * 0.25 * minf(y, 1.0)
+		var y := _dome(e.length() / (r + n * 1.2), hv)
 		y -= sunk * exp(-e.length_squared() / 5.0)
 		if plan == 1:
 			y = maxf(y, _dome((Vector2(x, z) - small).length() / (sr + n), sr * 0.42))
 		if z > z0 and absf(x) < 0.75:
 			return 0.0
 		return y if y > 0.06 else 0.0
-	D.land(c, Rect2(-c.half.x, -c.half.y, c.half.x * 2.0, c.half.y * 2.0), rule, "ground", "soil")
-	_kerb(c, mc, r, plan, z0)
+	var up := PackedVector2Array([Vector2(side * 2.2, zf + 1.6), Vector2(side * 6.4, zf - 2.6), Vector2(side * 5.6, mc.y + 1.0), Vector2(side * 1.0, mc.y - 0.2)])
+	D.land(c, Rect2(-c.half.x, -c.half.y, c.half.x * 2.0, c.half.y * 2.0), rule, "ground", "soil", "", [], 4, 2, func(x: float, z: float) -> bool: return D.near_way(up, Vector2(x, z)) < 0.8)
+	_kerb(c, mc, r, plan, z0, D.wear(spec))
 	if plan == 1:
 		for q in 14:
 			var a := float(q) * TAU / 14.0
 			if c.r01() < 0.7:
 				D.stone(c, small.x + cos(a) * sr, small.y + sin(a) * sr, 0.3, 0.3)
-	_way_in(c, z0, zf, robbed)
+	D.on(c, c.ground_m(0.0, z0 + 0.8), func() -> void:
+		_way_in(c, z0, zf, robbed)
+		if robbed:
+			_chamber(c, z0, spec)
+			c.hook("inside", Vector3(0.0, 0.125, z0 - 1.6))
+			for w: float in [1.4, 0.0]:
+				c.hook("way", Vector3(0.0, 0.0, z0 + w)))
 	if robbed:
-		_chamber(c, z0)
 		var heap := Vector2(-side * 2.7, zf + 2.6)
-		c.blob("soil", Vector3(c.vi(heap.x), c.gy, c.vk(heap.y)), Vector3(12.0, 7.0, 10.0), 0.25, true)
-		c.blob("soil", Vector3(c.vi(heap.x - side * 0.9), c.gy, c.vk(heap.y + 1.1)), Vector3(8.0, 4.0, 7.0), 0.25, true)
-		c.fill("timber", c.vi(heap.x), c.gy + 6, c.vk(heap.y), c.vi(heap.x), c.gy + 17, c.vk(heap.y))
-		c.fill("timber", c.vi(heap.x) - 1, c.gy + 17, c.vk(heap.y), c.vi(heap.x) + 1, c.gy + 17, c.vk(heap.y))
+		var hg := c.ground_m(heap.x, heap.y)
+		c.blob("soil", Vector3(c.vi(heap.x), hg, c.vk(heap.y)), Vector3(12.0, 7.0, 10.0), 0.1, true)
+		c.blob("soil", Vector3(c.vi(heap.x - side * 0.9), hg, c.vk(heap.y + 1.1)), Vector3(8.0, 4.0, 7.0), 0.1, true)
+		c.fill("timber", c.vi(heap.x), hg + 6, c.vk(heap.y), c.vi(heap.x), hg + 17, c.vk(heap.y))
+		c.fill("timber", c.vi(heap.x) - 1, hg + 17, c.vk(heap.y), c.vi(heap.x) + 1, hg + 17, c.vk(heap.y))
 	# The worn way up, round the flank and over the shoulder to the crown.
-	D.trail(c, PackedVector2Array([Vector2(side * 2.0, zf + 0.5), Vector2(side * 5.2, zf - 3.2), Vector2(side * 4.4, mc.y + r * 0.35), Vector2(0.0, mc.y + 0.6)]), 0.9)
-	D.tufts(c, mc.x, mc.y, r * 1.05, 420, "ground", 3)
+	D.trail(c, up, 0.9)
+	D.tufts(c, mc.x, mc.y, r * 1.05, 90, "ground", 3)
 	_crown(c, mc, spec)
-	var gp := Vector2(side * 2.35, zf + 1.5)
-	guardian(c, gp.x, gp.y, c.rrange(2.75, 3.3))
-	_file(c, side, zf)
+	var gp := Vector2(side * 1.9, zf + 1.5)
+	guardian(c, gp.x, gp.y, c.rrange(2.75, 3.3), D.used(spec, "read"))
+	_file(c, side, zf, D.wear(spec), D.used(spec, "read"))
 	for q2 in c.rint(2, 3):
-		_horse_post(c, side * -(3.4 + float(q2) * 2.3), zf + 0.9 - float(q2) * 0.9, q2)
+		_horse_post(c, side * -(3.4 + float(q2) * 2.3), zf + 0.9 - float(q2) * 0.9, q2, D.wear(spec))
 	if D.used(spec, "tended"):
 		D.posy(c, gp.x - 0.4, gp.y + 0.8, 7)
 		D.posy(c, gp.x + 0.5, gp.y + 0.85, 5)
 		D.candle(c, gp.x, gp.y + 0.95)
-		c.disc(D.GILT, c.vi(gp.x + 0.15), c.vk(gp.y + 1.35), 1.5, c.gy, c.gy, 1)
-	c.hook("respects", Vector3(gp.x, 0.0, gp.y + 1.3))
-	c.hook("read", Vector3(gp.x + side * 1.6, 0.0, gp.y + 2.6))
-	c.hook("dig", Vector3(0.0, 0.0, z0 + 1.6))
-	c.hook("view", Vector3(0.0, D.top_m(c, 0.0, mc.y + 0.9), mc.y + 0.9))
-	if robbed:
-		c.hook("inside", Vector3(0.0, 0.125, z0 - 1.6))
+		c.disc(D.GILT, c.vi(gp.x + 0.15), c.vk(gp.y + 1.35), 1.5, c.ground_m(gp.x + 0.15, gp.y + 1.35), c.ground_m(gp.x + 0.15, gp.y + 1.35), 1)
+	D.weather(c, spec, 0.35)
+	D.hook(c, "act:respects", gp.x - side * 0.6, gp.y + 1.5, 0.0, PI)
+	D.hook(c, "act:read", gp.x + side * 1.2, gp.y + 2.9, 0.0, PI)
+	D.hook(c, "act:rob", 0.0, z0 + 1.6, 0.0, PI)
+	D.hook(c, "dig", 0.0, z0 + 1.6)
+	D.hook(c, "view", side * 1.0, mc.y - 0.2)
+	D.crows(c, mc.x, mc.y - 0.6, 2, 1.5)
 
 
 static func _dome(d: float, hv: float) -> float:
@@ -79,9 +89,9 @@ static func _dome(d: float, hv: float) -> float:
 	return hv * (0.45 * s + 0.55 * s * s * (3.0 - 2.0 * s))
 
 
-static func _kerb(c: PoiCanvas, mc: Vector2, r: float, plan: int, z0: float) -> void:
+static func _kerb(c: PoiCanvas, mc: Vector2, r: float, plan: int, z0: float, worn: float) -> void:
 	var n := int(r * TAU / 1.5)
-	var gone := 0.12 if D.lived(c) else (0.3 if c.state == "abandoned" else 0.5)
+	var gone := 0.1 + worn * 0.4
 	for q in n:
 		var a := float(q) * TAU / float(n)
 		var p := mc + Vector2(cos(a), sin(a)) * (r - 0.1)
@@ -98,7 +108,7 @@ static func _way_in(c: PoiCanvas, z0: float, zf: float, robbed: bool) -> void:
 	for k in range(c.vk(z0) - 1, c.vk(zf - 0.4)):
 		for s: int in [-1, 1]:
 			var i := c.vi(float(s) * 0.75) + (0 if s > 0 else -1)
-			var t := maxi(c.ground_at(i + s, k) - c.gy, 3)
+			var t := maxi(c.ground_at(i + s, k) - c.gy, 3) if c.ground_at(i + s, k) > c.gy else 3
 			for y in range(0, t, 2):
 				c.fill_id(c.shade("stone", y, (k + (y & 2) * 2) / 5, s), i, c.gy + y, k, i + s, c.gy + mini(y + 1, t - 1), k)
 	for s2: int in [-1, 1]:
@@ -120,7 +130,7 @@ static func _way_in(c: PoiCanvas, z0: float, zf: float, robbed: bool) -> void:
 
 
 ## The log chamber behind the slab, seen only when somebody has broken in: the lord on his bier, his horse beside him.
-static func _chamber(c: PoiCanvas, z0: float) -> void:
+static func _chamber(c: PoiCanvas, z0: float, spec: Dictionary) -> void:
 	var z1 := z0 - 0.75
 	D.box(c, "logwall", -2.1, 0.0, z1 - 4.2, 2.1, 2.5, z1, "bands")
 	D.cut(c, -1.75, 0.125, z1 - 3.9, 1.75, 2.125, z1 - 0.25)
@@ -137,12 +147,13 @@ static func _chamber(c: PoiCanvas, z0: float) -> void:
 			c.fill("bone", i + s, c.gy + 1, k - 2, i + s, c.gy + 3, k + 1)
 		c.fill("bone", i - 4, c.gy + 3, k, i + 4, c.gy + 3, k)
 		c.fill("bone", i + 5, c.gy + 1, k + 2, i + 6, c.gy + 2, k + 6)
-	c.fill(D.GILT, c.vi(-0.2), c.gy + 1, c.vk(z1 - 1.0), c.vi(-0.1), c.gy + 1, c.vk(z1 - 1.0))
+	if not D.did(spec, "rob"):
+		c.fill(D.GILT, c.vi(-0.2), c.gy + 1, c.vk(z1 - 1.0), c.vi(-0.1), c.gy + 1, c.vk(z1 - 1.0))
 
 
 ## What stands on the crown, seen from far over the grass: standards of horse tails, or a cairn of offerings with poles.
 static func _crown(c: PoiCanvas, mc: Vector2, spec: Dictionary) -> void:
-	var tended := D.used(spec, "tended") or D.lived(c)
+	var tended := D.used(spec, "tended") or D.wear(spec) < 0.25
 	var x0 := mc.x
 	var z0 := mc.y - 0.6
 	var i := c.vi(x0)
@@ -160,7 +171,7 @@ static func _crown(c: PoiCanvas, mc: Vector2, spec: Dictionary) -> void:
 			if tended or c.r01() < 0.5:
 				_strip(c, tip, 5 if tended else 3, "cloth" if q2 % 2 == 0 else "canvas")
 	else:
-		for q3 in (3 if c.state != "ruined" else 1):
+		for q3 in (3 if D.wear(spec) < 0.85 else 1):
 			var px := i + (q3 - 1) * 9
 			var pk := k - absi(q3 - 1) * 3
 			var hv := 26 if q3 == 1 else 20
@@ -185,7 +196,7 @@ static func _strip(c: PoiCanvas, at: Vector3, ln: int, role: String) -> void:
 
 ## The stone guardian: a broad figure on a sunk plinth, both hands at a cup before its belly, a belt with a long knife, a
 ## braid down its back, and a face the weather has taken.
-static func guardian(c: PoiCanvas, x: float, z: float, hv: float) -> void:
+static func guardian(c: PoiCanvas, x: float, z: float, hv: float, clean := false) -> void:
 	var i := c.vi(x)
 	var k := c.vk(z)
 	var g := c.ground_at(i, k)
@@ -220,37 +231,40 @@ static func guardian(c: PoiCanvas, x: float, z: float, hv: float) -> void:
 	c.fill("stone2", i - 4, yb, k + 2, i + 3, yb, k + 2)
 	c.fill("stone2", i + 2, yb - 4, k + 2, i + 2, yb - 1, k + 2)
 	c.fill("stone2", i - 1, g + int(float(sh) * 0.5), k - 3, i, g + sh + 2, k - 3)
-	c.fill("moss", i - 5, g + 2, k + 2, i - 3, g + 2, k + 2)
+	c.fill("stone2", i - 4, g - 5, k - 3, i + 3, g - 1, k + 3)
+	D.letters(c, i - 3, g + yb - g - 3, k + 1, 5, 2, clean)
 	c.take(x, z, 0.8, 0.7)
 
 
 ## The file of small stones out over the grass, one for each enemy killed.
-static func _file(c: PoiCanvas, side: float, zf: float) -> void:
+static func _file(c: PoiCanvas, side: float, zf: float, worn: float, clean: bool) -> void:
 	var n := c.rint(5, 9)
 	for q in n:
 		var z := zf + 2.6 + float(q) * 0.95
 		if z > c.half.y - 0.6:
 			break
-		if c.h(q, 71) < (0.1 if D.lived(c) else 0.25):
+		if c.h(q, 71) < 0.05 + worn * 0.25:
 			continue
 		var i := c.vi(side * (3.9 + float(q) * 0.22))
 		var k := c.vk(z)
 		var t := c.rint(5, 9)
 		var lean := c.rint(-1, 1)
-		c.fill("stone", i - 1, c.gy, k - 1, i + 1, c.gy + t - 3, k)
-		c.fill("stone", i - 1 + lean, c.gy + t - 2, k - 1, i + lean, c.gy + t, k)
+		var g := c.ground_at(i, k)
+		c.fill("stone", i - 1, g - 3, k - 1, i + 1, g + t - 3, k)
+		c.fill("stone", i - 1 + lean, g + t - 2, k - 1, i + lean, g + t, k)
+		D.letters(c, i - 1, g + t - 3, k, 3, 1, clean)
 
 
 ## A post carved to a horse's head, its mane of hide; the skull of the real one hung below where the tone allows.
-static func _horse_post(c: PoiCanvas, x: float, z: float, q: int) -> void:
+static func _horse_post(c: PoiCanvas, x: float, z: float, q: int, worn: float) -> void:
 	var i := c.vi(x)
 	var k := c.vk(z)
 	var g := c.ground_at(i, k)
-	if c.state == "ruined" and c.h(q, 91) < 0.5:
+	if worn > 0.7 and c.h(q, 91) < 0.4:
 		c.fill("deadwood", i, g, k - 6, i + 1, g + 1, k + 6)
 		return
 	var hv := 13 + c.rint(0, 4)
-	var role := "timber" if D.lived(c) else "deadwood"
+	var role := "timber" if worn < 0.3 else "deadwood"
 	c.fill(role, i, g - 1, k, i + 1, g + hv, k + 1)
 	c.fill(role, i, g + hv, k, i + 1, g + hv + 3, k + 2)
 	c.fill(role, i, g + hv + 1, k + 3, i + 1, g + hv + 2, k + 6)

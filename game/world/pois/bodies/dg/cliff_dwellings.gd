@@ -1,0 +1,207 @@
+extends RefCounted
+## The cliff dwellings: a brow of rock and under it, dry and golden, a village: rooms one on the roofs of another in two and
+## three storeys, a round tower, beam ends in rows, doors shaped like a T, and a kiva sunk in the terrace with its ladder poles
+## sticking out. In the back wall between the houses a tall gate goes into the rock (hook `mouth`; the hold behind it is the
+## dungeons'). By seed which side is higher, where the tower stands, how many rooms have lost their front. Some of the ladders
+## are new: somebody keeps a lookout on the upper terrace in the evening. Every way up is a stair of single courses beside its
+## ladder, for a ladder is not climbed.
+
+const D := preload("res://world/pois/bodies/dg/dg_draw_a.gd")
+const DEEP := -7.4              # the back wall of the hollow
+const UP := 2.625               # from floor to floor
+
+
+static func draw(c: PoiCanvas, spec: Dictionary) -> void:
+	var side := 1.0 if c.r01() < 0.5 else -1.0              # the higher houses
+	var worn := D.wear(spec)
+	var y := D.high(c, 0.0, -3.0, 6.0)
+	var hw := c.rrange(12.6, 14.6)
+	var top := c.rrange(9.0, 10.2)
+	D.on(c, y, func() -> void:
+		_rock(c, hw, top)
+		_gate(c)
+		_houses(c, side, hw, worn, spec)
+		_kiva(c, -side * 5.4, 0.7, D.used(spec, "robbed"))
+		_signs(c, side * -(hw - 1.6), D.used(spec, "read")))
+	D.sink(c, -16.0, -8.0, 16.0, 7.0, y, "rubble")
+	# The lip of the terrace, and the steps to it from the land.
+	D.steps(c, Vector2(0.0, 3.5), Vector2(0.0, 1.0), y + 1, 2.4)
+	for q in 12:
+		D.stone(c, (float(q) - 5.5) * 2.4 + c.rrange(-0.6, 0.6), c.rrange(4.6, 6.8) + absf(float(q) - 5.5) * 0.1 + (1.2 if absf(float(q) - 5.5) < 1.6 else 0.0), c.rrange(0.35, 0.8), c.rrange(0.3, 0.7), "rubble") if absf(float(q) - 5.5) > 1.2 else null
+	D.weather(c, spec, 0.3)
+	D.hook(c, "dig", side * 5.2, 6.0)
+
+
+## The rock: a back, two shoulders and the brow over all, in ledges of half a metre, darker where the water runs down.
+static func _rock(c: PoiCanvas, hw: float, top: float) -> void:
+	const G := 4
+	var sd := c.seed_v
+	var i0 := c.vi(-15.7) & ~3
+	for k in range(c.vk(-7.9) & ~3, c.vk(3.9), G):
+		for i in range(i0, c.vi(15.7), G):
+			var x := float(i + 2 - c.cx) * 0.125
+			var z := float(k + 2 - c.cz) * 0.125
+			var n := VoxelVolume.value_noise(x * 0.33 + 30.0, z * 0.33 + 30.0, sd)
+			var n2 := VoxelVolume.value_noise(x * 0.9 + 30.0, 5.0, sd + 4)
+			var hi := top + 2.4 + n * 1.6 - maxf(absf(x) - 9.0, 0.0) * 0.55 - maxf(z + 2.0, 0.0) * 0.5
+			var lo := 0.0
+			var inside := absf(x) < hw - 1.6 * n and z > DEEP
+			if inside:
+				# The roof of the hollow comes down to the back and to the sides in steps.
+				var arch := 1.0 - pow(absf(x) / hw, 2.4)
+				lo = 4.6 + (top - 4.6) * clampf(arch, 0.0, 1.0) * clampf((z - DEEP) / 3.0 + 0.55, 0.0, 1.0)
+				if z > 0.9 + n2 * 1.7:
+					continue                                  # past the brow: open sky
+			elif z > 2.4 - n2 * 1.4 - maxf(absf(x) - hw, 0.0) * 0.4:
+				continue
+			var y0 := c.gy if not inside else c.vy(floorf(lo * 2.0) * 0.5)
+			var y1 := c.vy(floorf(hi * 2.0) * 0.5)
+			var y := y0
+			while y < y1:
+				var row := (y - c.gy + 400) / 8
+				var e := mini((y - c.gy + 400) / 8 * 8 + 7 - 400 + c.gy, y1 - 1)
+				c.fill_id(c.shade("rubble", row, 1), i, y, k, i + G - 1, e, k + G - 1)
+				y = e + 1
+	# Its floor, trodden.
+	c.fill_id(c.shade("path", 2), c.vi(-hw), c.gy, c.vk(DEEP), c.vi(hw), c.gy, c.vk(3.4))
+	for a in range(c.vi(-hw), c.vi(hw) + 1):
+		for b in range(c.vk(DEEP), c.vk(3.4) + 1):
+			c.raise(a, b, c.gy + 1)
+
+
+## The gate in the back wall: pillars left standing in the rock, a lintel of three stones, the dark. The hold's own gate goes here.
+static func _gate(c: PoiCanvas) -> void:
+	D.box(c, "stone", -2.25, 0.125, DEEP - 0.1, 2.25, 5.5, DEEP + 0.6)
+	D.cut(c, -1.375, 0.125, DEEP, 1.375, 4.5, DEEP + 0.7)
+	D.box(c, "dark", -1.375, 0.125, DEEP - 0.2, 1.375, 4.5, DEEP)
+	for s: float in [-2.25, 1.5]:
+		D.box(c, "stone2", s, 0.125, DEEP + 0.6, s + 0.75, 4.5, DEEP + 0.85)
+	D.box(c, "stone2", -2.5, 4.5, DEEP + 0.5, 2.5, 5.0, DEEP + 0.95)
+	for q in 5:
+		D.box(c, "dark", -1.75 + float(q) * 0.75, 4.625, DEEP + 0.95, -1.5 + float(q) * 0.75, 4.875, DEEP + 1.0)
+	c.hook("mouth", Vector3(0.0, 0.125, DEEP + 1.2), 0.0)
+
+
+## Rooms: `x0, x1` across, `z1` their front, `f` the floor they stand on, one storey each.
+static func _houses(c: PoiCanvas, side: float, hw: float, worn: float, spec: Dictionary) -> void:
+	var a := side * 3.0
+	# The higher side: a row at the back, a row on its roofs, and one more by the wall.
+	_room(c, a, side * 6.2, DEEP + 0.1, -3.1, 0, 1, worn, side)
+	_room(c, side * 6.2, side * 9.4, DEEP + 0.1, -3.1, 0, 2, worn, side)
+	_room(c, side * 9.4, side * (hw - 0.6), DEEP + 0.1, -4.0, 0, 3, worn, side)
+	_room(c, side * 6.2, side * 9.4, DEEP + 0.1, -4.9, 1, 4, worn, side)
+	_room(c, side * 3.6, side * 6.2, DEEP + 0.1, -5.1, 1, 5, worn, side)
+	# The lower side: one row, and the tower.
+	_room(c, -a, -side * 6.6, DEEP + 0.1, -4.2, 0, 6, worn, -side)
+	_room(c, -side * 6.6, -side * 9.6, DEEP + 0.1, -4.4, 0, 7, worn, -side)
+	_tower(c, -side * (hw - 2.6), -4.4, worn)
+	# The stair of single courses to the first roofs, along the front, its ladder beside it: new wood.
+	var n := c.vn(UP) + 1
+	for t in n:
+		var x := side * (9.0 - float(t) * 0.25)
+		D.box(c, "wall", minf(x, x - side * 0.25), 0.125, -3.1, maxf(x, x - side * 0.25), 0.25 + float(t) * 0.125, -2.0)
+	_ladder(c, side * 8.2, -1.9, 0.125, 3.4, true)
+	_ladder(c, side * 7.4, -4.75, UP + 0.125, 2.9, c.r01() < 0.5)
+	_ladder(c, -side * 5.0, -4.05, 0.125, 3.2, false)
+	var roof := UP + 0.25
+	c.hook("act:view", Vector3(side * 4.4, roof, -4.0), 0.0)
+	c.hook("person:lookout", Vector3(side * 5.6, roof, -3.7), 0.0)
+	c.hook("way", Vector3(side * 9.4, 0.125, -2.5))
+	c.hook("way", Vector3(side * 7.4, 0.125 + 1.0, -2.5))
+	c.hook("way", Vector3(side * 3.4, roof, -3.6))
+	# What is to be found: jars in the first room.
+	var mx := side * 4.6
+	c.hook("inside", Vector3(mx, 0.125, -5.0))
+	c.hook("way", Vector3(mx, 0.125, -2.4))
+	c.hook("act:search", Vector3(mx, 0.125, -4.6), PI)
+	for q in 4:
+		D.pot(c, mx + side * (0.9 - float(q) * 0.55), DEEP + 0.9 + float(q % 2) * 0.4, "rust", not D.used(spec, "robbed") or q == 3, 0.125)
+	if D.used(spec, "robbed"):
+		D.box(c, "hide", mx - 0.5, 0.125, -5.9, mx + 0.4, 0.25, -5.2)
+	if D.used(spec, "view"):
+		D.box(c, "stone", side * 3.6 - 0.2, roof - 0.125, -3.5, side * 3.6 + 0.2, roof + 0.125, -3.3)
+
+
+static func _room(c: PoiCanvas, xa: float, xb: float, z0: float, z1: float, f: int, q: int, worn: float, s: float) -> void:
+	var x0 := minf(xa, xb)
+	var x1 := maxf(xa, xb)
+	var y := 0.125 + float(f) * UP
+	var h := UP
+	var broken := q not in [1, 2] and c.h(q, 61) < 0.2 + worn * 0.35
+	c.fill_id(c.shade("wall", q, 1), c.vi(x0), c.vy(y), c.vk(z0), c.vi(x1) - 1, c.vy(y + h) - 1, c.vk(z1) - 1)
+	D.cut(c, x0 + 0.375, y, z0, x1 - 0.375, y + h - 0.25, z1 - 0.375)
+	D.box(c, "path", x0 + 0.25, y + h - 0.125, z0, x1 - 0.25, y + h, z1 - 0.25)
+	# Beam ends in a row, the door like a T, a small window.
+	var n := int((x1 - x0) / 0.5)
+	for b in range(1, n):
+		D.box(c, "deadwood", x0 + float(b) * 0.5, y + h - 0.375, z1, x0 + float(b) * 0.5 + 0.125, y + h - 0.25, z1 + 0.25)
+	var dx := (x0 + x1) * 0.5
+	D.cut(c, dx - 0.5, y, z1 - 0.4, dx + 0.5, y + 2.0, z1 + 0.05)
+	D.cut(c, dx - 0.75, y + 1.125, z1 - 0.4, dx + 0.75, y + 2.0, z1 + 0.05)
+	if x1 - x0 > 2.8:
+		D.cut(c, x0 + 0.6, y + 1.25, z1 - 0.4, x0 + 0.9, y + 1.625, z1 + 0.05)
+	if broken:
+		for t in 5:
+			var u := c.rrange(0.0, 0.8)
+			D.cut(c, lerpf(x0, x1, u), y + h - c.rrange(0.5, 1.6), z1 - 0.5, lerpf(x0, x1, u) + 0.9, y + h + 0.1, z1 + 0.3)
+		D.cut(c, x0 + 0.5, y + h - 0.3, z1 - 1.8, x1 - 0.5, y + h, z1 - 0.3)
+		c.blob("rubble", Vector3(c.vi(dx + s), c.vy(y) - 1, c.vk(z1 + 0.2)), Vector3(6.0, 4.0, 3.0), 0.3, true)
+
+
+static func _tower(c: PoiCanvas, x: float, z: float, worn: float) -> void:
+	var ci := c.vi(x)
+	var ck := c.vk(z)
+	var id_v := c.shade("wall", 9, 2)
+	var hv := 5.6 + c.r01() * 0.9 - worn * 0.8
+	c.vol.fill_cone(Vector3(ci, c.vy(0.125), ck), hv * 8.0, 15.0, 12.5, PackedInt32Array([id_v]), 0.0, 1, false)
+	c.vol.fill_cone(Vector3(ci, c.vy(hv - 1.0), ck), 12.0, 10.0, 10.0, PackedInt32Array([0]), 0.0, 1, false)
+	D.box(c, "dark", x - 0.375, 1.25, z + 1.6, x + 0.375, 2.5, z + 1.95)
+	for q in 3:
+		D.box(c, "dark", x - 0.6 + float(q) * 0.55, 3.75 + float(q % 2) * 0.6, z + 1.35, x - 0.35 + float(q) * 0.55, 4.1 + float(q % 2) * 0.6, z + 1.75)
+	for b in 5:
+		D.box(c, "deadwood", x - 1.0 + float(b) * 0.5, 3.125, z + 1.2, x - 0.875 + float(b) * 0.5, 3.25, z + 2.0)
+
+
+## Two poles and their rungs leaning on a wall; an old one has lost most of them.
+static func _ladder(c: PoiCanvas, x: float, z: float, y: float, hv: float, fresh: bool) -> void:
+	var role := "plank" if fresh else "deadwood"
+	for s: float in [-0.25, 0.25]:
+		D.rod(c, role, Vector3(x + s, y, z + 0.55), Vector3(x + s, y + hv, z), 1)
+	for q in range(1, int(hv / 0.375)):
+		if not fresh and c.h(q, int(x * 8.0), 9) < 0.55:
+			continue
+		var t := float(q) * 0.375 / hv
+		D.box(c, role, x - 0.25, y + float(q) * 0.375, z + 0.55 * (1.0 - t), x + 0.375, y + float(q) * 0.375 + 0.125, z + 0.55 * (1.0 - t) + 0.125)
+
+
+## A kiva: the round roof of a room below, a hole in it, and the ladder's poles standing out against the sky.
+static func _kiva(c: PoiCanvas, x: float, z: float, opened: bool) -> void:
+	var ci := c.vi(x)
+	var ck := c.vk(z)
+	c.vol.fill_cone(Vector3(ci, c.vy(0.125), ck), 2.0, 15.0, 15.0, PackedInt32Array([c.shade("wall", 4)]), 0.0, 1, false)
+	c.vol.fill_cone(Vector3(ci, c.vy(0.25), ck), 1.0, 12.0, 12.0, PackedInt32Array([c.shade("path", 1)]), 0.0, 1, false)
+	c.fill("dark", ci - 3, c.vy(0.25), ck - 3, ci + 2, c.vy(0.25), ck + 2)
+	for s: int in [-2, 1]:
+		c.beam("plank", Vector3(ci + s, c.vy(0.25), ck), Vector3(ci + s, c.vy(3.2), ck - 5), 1)
+	for q in 5:
+		c.fill("plank", ci - 2, c.vy(0.7 + float(q) * 0.45), ck - int((0.45 + float(q) * 0.45) * 1.7), ci + 1, c.vy(0.7 + float(q) * 0.45), ck - int((0.45 + float(q) * 0.45) * 1.7))
+
+
+## Hands and beasts painted on the shoulder of the rock, dulled by smoke until somebody wipes them.
+static func _signs(c: PoiCanvas, x: float, clean: bool) -> void:
+	var role := "bone" if clean else "rust"
+	var z := 3.05
+	D.box(c, "stone", x - 1.4, 0.0, z - 1.2, x + 1.4, 3.0, z)
+	var i := c.vi(x)
+	var k := c.vk(z)
+	var y := c.vy(1.5)
+	for h: int in [-8, -2, 5]:                                  # three hands
+		c.fill(role, i + h, y, k, i + h + 2, y + 2, k)
+		for f in 3:
+			c.fill(role, i + h + f, y + 3, k, i + h + f, y + 4 + f % 2, k)
+	c.fill(role, i - 7, y + 9, k, i + 1, y + 10, k)              # a long-horned beast
+	for l: int in [-7, -5, -1, 1]:
+		c.fill(role, i + l, y + 7, k, i + l, y + 8, k)
+	c.beam(role, Vector3(i + 2, y + 11, k), Vector3(i + 5, y + 13, k), 1)
+	c.beam(role, Vector3(i + 2, y + 10, k), Vector3(i + 6, y + 11, k), 1)
+	c.hook("act:read", Vector3(x, 0.0, z + 1.0), PI)

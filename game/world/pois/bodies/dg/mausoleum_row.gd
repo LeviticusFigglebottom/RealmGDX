@@ -1,0 +1,259 @@
+extends RefCounted
+## The mausoleum row: a flagged street between family tombs, each with a face of its own (a pediment on piers, a dome, a
+## pyramid, a stepped roof under an obelisk), black dressed trees between them, and at the end of the street the oldest house,
+## higher than the rest, with a table for offerings before it. Iron gates; some stand open, and behind one the chamber can be
+## entered: shelves for the dead, the chest of stone in the middle. By seed three or four to a side, which are open, which have
+## lost their roof. Robbed: that lid lies on the floor. Tended: lamps lit along the street.
+
+const D := preload("res://world/pois/bodies/dg/dg_draw_a.gd")
+const LANE := 2.0               # half the street
+
+
+static func draw(c: PoiCanvas, spec: Dictionary) -> void:
+	var tended := D.used(spec, "tended")
+	var robbed := D.used(spec, "robbed")
+	var clean := D.used(spec, "read")
+	var side := 1.0 if c.r01() < 0.5 else -1.0
+	var per := c.rint(3, 4)
+	var step := 27.0 / float(per)
+	_street(c)
+	var open_at := c.rint(0, per - 2)
+	for s: float in [-1.0, 1.0]:
+		for q in per:
+			var z := 13.2 - (float(q) + 0.5) * step + 0.6
+			var w := minf(c.rrange(4.0, 5.2), step - 2.2)
+			var dp := c.rrange(4.0, 4.9)
+			var hv := c.rrange(2.9, 3.7)
+			var is_open := s == side and q == open_at
+			var ajar := is_open or c.h(q, int(s) + 2, 41) < 0.25
+			var fallen := not is_open and c.h(q, int(s) + 2, 42) < 0.08 + D.wear(spec) * 0.28
+			var kind := int(c.h(q, int(s) + 2, 43) * 4.0)
+			_tomb(c, Vector2(s * (LANE + 1.1), z), s, w, dp, hv, kind, ajar, is_open, fallen, robbed, clean and is_open)
+			if q < per - 1:
+				_tree(c, s * (LANE + 2.4), z - step * 0.5, c.rrange(5.0, 7.2))
+	_great(c, tended)
+	for s2: float in [-1.0, 1.0]:
+		for z2: float in [9.4, 0.4, -8.6]:
+			_lamp(c, s2 * (LANE + 0.35), z2, tended)
+	# The plot of those who had no house: small stones, and one place left bare between them.
+	var pz := 15.6
+	for q2 in 4:
+		D.grave(c, side * (5.6 + float(q2) * 1.5), pz + 0.6, false, 1)
+	var oz := 13.2 - (float(open_at) + 0.5) * step + 0.6
+	D.crows(c, 0.0, -15.5, 2, 1.8)
+	D.weather(c, spec, 0.5)
+	D.hook(c, "act:respects", 0.0, -11.0, 0.0, PI)
+	D.hook(c, "act:read", side * (LANE + 0.4), oz + 1.5, 0.0, PI * 0.5 * side)
+	D.hook(c, "act:rob", side * (LANE + 2.9), oz, 0.375, PI * 0.5 * side)
+	D.hook(c, "inside", side * (LANE + 2.9), oz, 0.375)
+	D.hook(c, "way", side * (LANE - 0.4), oz)
+	D.hook(c, "way", side * (LANE + 1.4), oz, 0.375)
+	D.hook(c, "dig", side * 3.9, pz + 0.2)
+	D.hook(c, "person:sexton", -side * (LANE - 0.7), 5.0, 0.0, 0.0)
+	D.hook(c, "beast:cat", side * 0.9, -7.0, 0.0, 0.6)
+
+
+## Flags of a pace and a half, some gone to grass, each at its own ground.
+static func _street(c: PoiCanvas) -> void:
+	for q in 24:
+		for p in 3:
+			if c.h(q, p, 51) < 0.12:
+				continue
+			var i := c.cx - 18 + p * 12
+			var k := c.vk(-11.4) + q * 10
+			if k + 9 > c.sz - 8:
+				continue
+			var g := c.ground_at(i + 6, k + 5)
+			c.fill_id(c.shade("stone", q, p, 5), i, g - 4, k, i + 10, g - 1, k + 8)
+			c.fill_id(c.shade("stone", q, p, 5), i, g, k, i + 10, g, k + 8)
+			for a in range(i, i + 11):
+				for b in range(k, k + 9):
+					c.raise(a, b, g + 1)
+
+
+## One family's house. `at` is the middle of its front, `s` the side of the street: it stretches away from the lane.
+static func _tomb(c: PoiCanvas, at: Vector2, s: float, w: float, dp: float, hv: float, kind: int, ajar: bool, is_open: bool, fallen: bool, robbed: bool, clean: bool) -> void:
+	var x0 := at.x if s > 0.0 else at.x - dp
+	var x1 := x0 + dp
+	var z0 := at.y - w * 0.5
+	var z1 := at.y + w * 0.5
+	var y := D.high(c, (x0 + x1) * 0.5, at.y, maxf(dp, w) * 0.5)
+	D.on(c, y, func() -> void:
+		D.ashlar(c, x0 - 0.25, 0.0, z0 - 0.25, x1 + 0.25, 0.25, z1 + 0.25, "stone2")
+		D.ashlar(c, x0, 0.25, z0, x1, hv, z1, "stone", 7)
+		var fx := x0 if s > 0.0 else x1                         # the face to the street
+		for e: float in [z0, z1 - 0.5]:
+			D.box(c, "stone2", fx - 0.125 - (0.0 if s > 0.0 else 0.125), 0.25, e, fx + 0.25, hv, e + 0.5)
+		D.box(c, "stone2", x0 - 0.25, hv, z0 - 0.25, x1 + 0.25, hv + 0.25, z1 + 0.25)
+		if fallen:
+			D.cut(c, x0 + 0.5, 0.25, z0 + 0.5, x1 - 0.5, hv + 0.25, z1 - 0.5)
+			for q in 5:
+				var u := c.rrange(0.0, 1.0)
+				D.cut(c, lerpf(x0, x1, u) - 0.4, hv - c.rrange(0.3, 1.4), z0 - 0.3, lerpf(x0, x1, u) + 0.6, hv + 0.3, z0 + 0.5 if q % 2 == 0 else z1 + 0.3)
+			c.blob("rubble", Vector3(c.vi((x0 + x1) * 0.5), c.gy + 2, c.vk(at.y)), Vector3(dp * 3.2, 9.0, w * 3.0), 0.25, true)
+		else:
+			_roof(c, x0, z0, x1, z1, hv + 0.25, kind, s)
+		_door(c, fx, at.y, s, ajar)
+		if is_open:
+			_chamber(c, x0, z0, x1, z1, hv, at.y, s, robbed)
+		# The name over the door.
+		var k := c.vk(at.y)
+		var i := c.vi(fx) - (1 if s > 0.0 else 0)
+		for q2 in range(-5, 6, 2):
+			c.fill("dark" if clean else "stone2", i, c.vy(2.75), k + q2, i, c.vy(2.75) + 1, k + q2))
+	D.sink(c, x0 - 0.25, z0 - 0.25, x1 + 0.25, z1 + 0.25, y, "stone2")
+	c.take((x0 + x1) * 0.5, at.y, dp * 0.5 + 0.3, w * 0.5 + 0.3)
+
+
+static func _roof(c: PoiCanvas, x0: float, z0: float, x1: float, z1: float, y: float, kind: int, s: float) -> void:
+	var cx := (x0 + x1) * 0.5
+	var cz := (z0 + z1) * 0.5
+	var hw := (z1 - z0) * 0.5
+	var hd := (x1 - x0) * 0.5
+	match kind:
+		0:      # a pediment: the ridge runs back from the street
+			var n := int(hw / 0.375)
+			for t in n:
+				var r := hw + 0.25 - float(t) * 0.375
+				D.box(c, "stone", x0 - 0.25, y + float(t) * 0.25, cz - r, x1 + 0.25, y + float(t + 1) * 0.25, cz + r)
+			var fx := x0 - 0.375 if s > 0.0 else x1 + 0.25
+			D.box(c, "stone2", fx, y + 0.375, cz - 0.375, fx + 0.125, y + 0.875, cz + 0.375)
+		1:      # a dome on a drum, in quarter-metre rings
+			var r2 := minf(hw, hd)
+			D.box(c, "stone", cx - r2, y, cz - r2, cx + r2, y + 0.25, cz + r2)
+			for t2 in 9:
+				var u := float(t2) / 9.0
+				c.vol.fill_cone(Vector3(c.vi(cx), c.vy(y + 0.25 + float(t2) * 0.25), c.vk(cz)), 2.0, r2 * 8.0 * sqrt(1.0 - u * u), r2 * 8.0 * sqrt(1.0 - u * u), PackedInt32Array([c.shade("stone2", t2 / 3)]), 0.0, 1, false)
+			D.box(c, "iron", cx, y + 2.25, cz, cx + 0.125, y + 3.25, cz + 0.125)
+			D.box(c, "iron", cx, y + 2.75, cz - 0.25, cx + 0.125, y + 2.875, cz + 0.375)
+		2:      # a steep pyramid
+			for t3 in 11:
+				var f := 1.0 - float(t3) / 11.0
+				D.box(c, "stone", cx - hd * f, y + float(t3) * 0.25, cz - hw * f, cx + hd * f, y + float(t3 + 1) * 0.25, cz + hw * f)
+		_:      # steps, and an obelisk on them
+			for t4 in 3:
+				var f2 := 1.0 - float(t4 + 1) * 0.22
+				D.box(c, "stone2", cx - hd * f2, y + float(t4) * 0.25, cz - hw * f2, cx + hd * f2, y + float(t4 + 1) * 0.25, cz + hw * f2)
+			D.box(c, "stone", cx - 0.375, y + 0.75, cz - 0.375, cx + 0.375, y + 2.0, cz + 0.375)
+			D.box(c, "stone", cx - 0.25, y + 2.0, cz - 0.25, cx + 0.25, y + 3.25, cz + 0.25)
+			D.box(c, "stone", cx - 0.125, y + 3.25, cz - 0.125, cx + 0.125, y + 3.5, cz + 0.125)
+
+
+## The doorway: a dark recess behind bars, or the bars swung out against the wall.
+static func _door(c: PoiCanvas, fx: float, z: float, s: float, ajar: bool) -> void:
+	var a := fx if s > 0.0 else fx - 0.5
+	D.cut(c, a, 0.25, z - 0.625, a + 0.5, 2.5, z + 0.625)
+	var back := fx + 0.5 if s > 0.0 else fx - 0.625
+	D.box(c, "dark", back, 0.25, z - 0.625, back + 0.125, 2.5, z + 0.625)
+	for t in 2:                    # two steps of a voxel to the sill
+		var out := 0.625 - float(t) * 0.25
+		D.box(c, "stone2", fx - (out if s > 0.0 else 0.0), 0.0, z - 0.75, fx + (0.0 if s > 0.0 else out), 0.125 * float(t + 1), z + 0.75)
+	if ajar:
+		var g := fx - 0.125 if s > 0.0 else fx
+		for q in 5:
+			D.box(c, "iron", g - s * float(q) * 0.25, 0.25, z + 0.75, g - s * float(q) * 0.25 + 0.125, 2.25, z + 0.875)
+		var e := g - s
+		D.box(c, "iron", minf(g, e), 1.75, z + 0.75, maxf(g, e) + 0.125, 1.875, z + 0.875)
+		D.box(c, "iron", minf(g, e), 0.5, z + 0.75, maxf(g, e) + 0.125, 0.625, z + 0.875)
+	else:
+		var m := fx + 0.125 if s > 0.0 else fx - 0.25
+		for q2 in 5:
+			D.box(c, "iron", m, 0.25, z - 0.625 + float(q2) * 0.25 + 0.125, m + 0.125, 2.5, z - 0.5 + float(q2) * 0.25 + 0.125)
+		D.box(c, "iron", m, 1.75, z - 0.625, m + 0.125, 1.875, z + 0.625)
+
+
+static func _chamber(c: PoiCanvas, x0: float, z0: float, x1: float, z1: float, hv: float, z: float, s: float, robbed: bool) -> void:
+	var a := x0 + (0.0 if s > 0.0 else 0.5)
+	var b := x1 - (0.5 if s > 0.0 else 0.0)
+	D.cut(c, x0 + 0.5, 0.375, z0 + 0.5, x1 - 0.5, hv - 0.25, z1 - 0.5)
+	D.cut(c, a if s > 0.0 else b - 0.5, 0.375, z - 0.625, a + 0.75 if s > 0.0 else b + 0.25, 2.5, z + 0.625)
+	D.box(c, "stone2", x0 + 0.5, 0.25, z0 + 0.5, x1 - 0.5, 0.375, z1 - 0.5)
+	D.box(c, "stone2", a if s > 0.0 else b - 0.25, 0.25, z - 0.625, a + 0.75 if s > 0.0 else b + 0.25, 0.375, z + 0.625)
+	var bx := x1 - 1.5 if s > 0.0 else x0 + 0.5               # against the back wall: the chest of stone
+	D.box(c, "stone", bx, 0.375, z - 0.75, bx + 1.0, 1.125, z + 0.75)
+	D.cut(c, bx + 0.125, 0.625, z - 0.625, bx + 0.875, 1.125, z + 0.625)
+	D.skeleton(c, bx + 0.5, z, 0.625) if c.gore != "off" else D.shroud(c, bx + 0.5, z, false, 0.625)
+	if robbed:
+		D.box(c, "stone", bx - s * 0.5, 0.375, z - 1.0, bx - s * 0.5 + 1.0, 0.5, z - 0.75)
+		D.cut(c, bx - s * 0.6, 0.5, z - 0.6, bx - s * 0.1, 1.0, z + 0.6) if false else D.pot(c, bx + 0.5, z + 1.05, "rust", false, 0.375)
+	else:
+		D.box(c, "stone2", bx - 0.125, 1.125, z - 0.875, bx + 1.125, 1.375, z + 0.875)
+	# Shelves with those who came later.
+	for e: float in [z0 + 0.5, z1 - 1.0]:
+		var sx := x0 + 1.3 if s > 0.0 else x0 + 1.0
+		if e > z and s > 0.0 or e < z and s < 0.0:
+			for q in 2:
+				D.box(c, "stone2", sx, 1.0 + float(q), e, sx + 1.4, 1.125 + float(q), e + 0.5)
+				for u in 3:
+					D.box(c, "bone" if c.gore != "off" else "rust", sx + 0.1 + float(u) * 0.45, 1.125 + float(q), e + 0.125, sx + 0.35 + float(u) * 0.45, 1.375 + float(q), e + 0.375)
+
+
+## The oldest house across the end of the street: steps, two piers, a deep porch, a high roof with a broken wing on it.
+static func _great(c: PoiCanvas, tended: bool) -> void:
+	var y := D.high(c, 0.0, -15.6, 3.2)
+	D.on(c, y, func() -> void:
+		D.ashlar(c, -3.9, 0.0, -18.9, 3.9, 0.25, -12.4, "stone2")
+		D.ashlar(c, -3.5, 0.25, -18.6, 3.5, 5.0, -14.2, "stone", 8)
+		for x: float in [-3.3, -1.5, 0.75, 2.55]:
+			D.box(c, "stone", x, 0.25, -13.4, x + 0.75, 4.5, -12.65)
+			D.box(c, "stone2", x - 0.125, 0.25, -13.5, x + 0.875, 0.625, -12.55)
+			D.box(c, "stone2", x - 0.125, 4.25, -13.5, x + 0.875, 4.5, -12.55)
+		D.box(c, "stone2", -3.9, 4.5, -18.9, 3.9, 5.0, -12.4)
+		for t in 10:
+			D.box(c, "stone", -3.9 + float(t) * 0.375, 5.0 + float(t) * 0.25, -18.9, 3.9 - float(t) * 0.375, 5.25 + float(t) * 0.25, -12.4)
+		D.box(c, "stone2", -0.75, 5.375, -12.375, 0.75, 6.375, -12.25)
+		# A winged stone on the gable, one wing gone.
+		D.box(c, "stone2", -0.25, 7.5, -12.9, 0.25, 8.75, -12.5)
+		D.box(c, "stone2", -0.125, 8.75, -12.9, 0.25, 9.125, -12.5)
+		for w in 6:
+			D.box(c, "stone2", 0.25 + float(w) * 0.125, 8.0 + float(w) * 0.125, -12.8, 0.375 + float(w) * 0.125, 8.75 + float(w) * 0.125, -12.625)
+		D.cut(c, -0.75, 0.25, -14.7, 0.75, 3.25, -14.2)
+		D.box(c, "dark", -0.75, 0.25, -14.85, 0.75, 3.25, -14.7)
+		for q in 6:
+			D.box(c, "iron", -0.625 + float(q) * 0.25, 0.25, -14.5, -0.5 + float(q) * 0.25, 3.25, -14.375)
+		for y2: float in [0.75, 2.25]:
+			D.box(c, "iron", -0.75, y2, -14.5, 0.75, y2 + 0.125, -14.375))
+	D.sink(c, -3.9, -18.9, 3.9, -12.4, y, "stone2")
+	D.steps(c, Vector2(0.0, -12.45), Vector2(0.0, 1.0), y + 2, 2.4)
+	# The table for offerings.
+	var g := c.ground_m(0.0, -11.9)
+	var i := c.cx
+	var k := c.vk(-11.95) - 1
+	c.fill("stone", i - 6, g - 3, k - 2, i + 5, g + 5, k + 1)
+	c.fill("stone2", i - 7, g + 6, k - 3, i + 6, g + 6, k + 2)
+	if tended:
+		var ty := float(g + 7 - c.gy) / 8.0
+		D.posy(c, -0.4, -12.05, 7, ty)
+		D.candle(c, 0.35, -12.0, ty)
+		D.candle(c, 0.6, -11.95, ty)
+
+
+## A dressed yew, black and narrow, in half-metre clumps.
+static func _tree(c: PoiCanvas, x: float, z: float, hv: float) -> void:
+	var i := c.vi(x)
+	var k := c.vk(z)
+	var g := c.ground_at(i, k)
+	c.fill("bark", i - 1, g - 3, k - 1, i, g + 7, k)
+	var n := int(hv * 2.0)
+	for t in range(1, n):
+		var u := float(t) / float(n)
+		var r := int(clampf(sin(minf(u * 2.2 + 0.35, PI - 0.05)) * 6.0, 1.0, 6.0))
+		if u > 0.5:
+			r = int(lerpf(6.0, 1.0, (u - 0.5) * 2.0))
+		c.fill_id(c.shade("leaf", t / 3, i), i - r - 1, g + t * 4, k - r + 1, i + r, g + t * 4 + 3, k + r - 2)
+		c.fill_id(c.shade("leaf", t / 3, i), i - r + 1, g + t * 4, k - r - 1, i + r - 2, g + t * 4 + 3, k + r)
+	c.take(x, z, 0.8, 0.8)
+
+
+static func _lamp(c: PoiCanvas, x: float, z: float, lit: bool) -> void:
+	var i := c.vi(x)
+	var k := c.vk(z)
+	var g := c.ground_at(i, k)
+	c.fill("stone2", i - 2, g - 3, k - 2, i + 1, g + 1, k + 1)
+	c.fill("stone", i - 1, g + 2, k - 1, i, g + 8, k)
+	c.fill("stone2", i - 2, g + 9, k - 2, i + 1, g + 9, k + 1)
+	c.fill("lamp" if lit else "dark", i - 1, g + 10, k - 1, i, g + 11, k)
+	c.fill("iron", i - 2, g + 12, k - 2, i + 1, g + 12, k + 1)
+	c.fill("iron", i - 1, g + 13, k - 1, i, g + 14, k)
+	if lit:
+		c.light(c.at_m(i, g + 11, k), D.WARM, 0.9, 7.0)

@@ -1,13 +1,14 @@
 extends RefCounted
 ## A man's body walked over a grown body (docs/cloud/PLACE_BODIES.md, point 6): he is half a metre broad and a metre and
-## three quarters high, steps up three voxels of an eighth, falls as far as he falls. `reach` gives every place he comes to from the way in
+## three quarters high, steps up one voxel of an eighth (a riser of two holds him), falls as far as he falls. `reach` gives every place he comes to from the way in
 ## and those of them he can not come back from.
 
 const CELL := 2                 # voxels
 const TALL := 14
-const STEP := 3
+const STEP := 1
 
 var c: PoiCanvas
+var land := PackedInt32Array()
 var nx := 0
 var nz := 0
 var gaps: Array = []            # per cell: [floor0, ceiling0, floor1, ceiling1, ...] from the ground up
@@ -15,8 +16,10 @@ var seen := {}                  # node (Vector3i: cell, layer, cell) -> true
 var back := {}                  # node -> Array of the nodes that lead to it
 
 
-func _init(canvas: PoiCanvas) -> void:
+## `ground`: the first free layer of the land a column (PoiBody's `land`), empty where it is flat.
+func _init(canvas: PoiCanvas, ground := PackedInt32Array()) -> void:
 	c = canvas
+	land = ground
 	nx = c.sx / CELL
 	nz = c.sz / CELL
 	gaps.resize(nx * nz)
@@ -25,12 +28,12 @@ func _init(canvas: PoiCanvas) -> void:
 	for q in nz:
 		for p in nx:
 			var a := p * CELL + q * CELL * c.sx
-			var top := c.gy - 1
+			var fl := c.gy if land.is_empty() else maxi(maxi(land[a], land[a + 1]), maxi(land[a + c.sx], land[a + c.sx + 1]))
+			var top := fl - 1
 			for d: int in [0, 1, c.sx, c.sx + 1]:
 				top = maxi(top, c.vol.get_column_top((a + d) % c.sx, (a + d) / c.sx))
 			var out := PackedInt32Array()
-			var fl := c.gy
-			for y in range(c.gy, top + 1):
+			for y in range(fl, top + 1):
 				var at := a + y * lay
 				if (data[at] | data[at + 1] | data[at + c.sx] | data[at + c.sx + 1]) != 0:
 					if y - fl >= TALL:
@@ -64,7 +67,7 @@ func _at(p: int, q: int, y: int) -> int:
 func reach() -> Array:
 	var open: Array[Vector3i] = []
 	for p in range(nx / 2 - 6, nx / 2 + 7):
-		var y := _at(p, nz - 4, c.gy)
+		var y := _at(p, nz - 4, c.gy if land.is_empty() else land[p * CELL + (nz - 4) * CELL * c.sx])
 		if y >= 0:
 			open.append(Vector3i(p, y, nz - 4))
 	var starts := open.duplicate()
