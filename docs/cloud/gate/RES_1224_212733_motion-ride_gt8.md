@@ -29,3 +29,5 @@ WARNING: 900 ObjectDB instances were leaked at exit (run with `--verbose` for de
 **Taken by GT8, 21:31 UTC: test_horse_ride, test_ride_beats_running, test_valley_saddle.** What is not named here is not mine.
 **And taken by GT8, 21:42 UTC: test_horse_river, test_n_water_e2e.**
 
+**test_valley_saddle, one row of 55, "and the steel is in him", is not this branch's:** the same row is red on cloud-z-next6 b8ece370 (RES_1224_183201) and was red on 59508262 (RES_1224_200521, GT4 and GT9). New here is what the row says: 0.46 m from his body as it was told, but 0.28 m as it was judged, which is inside the 0.30 m allowed.
+
