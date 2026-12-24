@@ -1739,9 +1739,6 @@ func _run_boot_check() -> void:
 	get_tree().quit(0 if ok else 1)
 
 
-var _ice_said := false                  # once a session: the first step onto ice that bears
-
-
 func _resolve_valley_surface(actor: RigActor, at: Vector3) -> int:
 	if actor != null and actor.in_water:
 		return VoxelPalette.Surface.SEEP
@@ -1752,12 +1749,6 @@ func _resolve_valley_surface(actor: RigActor, at: Vector3) -> int:
 	if ice != null and ice.carries(at):
 		return VoxelPalette.Surface.GLASS
 	var under := ValleyGround.surface_at(world, at)
-	if under == VoxelPalette.Surface.GLASS and not _ice_said and actor == player_actor and world.overworld != null and world.overworld.on_ice(at):
-		_ice_said = true
-		if hud != null:
-			hud.show_toast(String(world.overworld.home_look().wear.get("ice_line", "")))
-		if audio_bridge != null and audio_bridge.bank != null:
-			audio_bridge.bank.play_3d(&"matter_freeze", at, SoundBank.BUS_SFX, 1, 0, 0.7, -9.0)
 	if under in [int(VoxelPalette.Surface.SOIL), int(VoxelPalette.Surface.GRASS)]:      # cloud WE: what the weather left on it
 		if WeatherActs.snow01(session) >= ValleyWeRoads.SNOW_FELT:
 			return VoxelPalette.Surface.GRASS

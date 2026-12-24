@@ -77,7 +77,7 @@
     "trip_arrive": " You would be there about {clock}.",
     "trip_arrive_shut": " You would be there about {clock}, when the stalls are shut.",
     "trip_price_word": " Word from there: {good} fetches {there|money} a unit (here {here|money}).",
-    "ice_holds": "The pond is frozen. The ice bears you, though it would not bear a horse.",
+    "ice_holds": "The ice is white and thick here. It bears you, though it would not bear a horse.",
     "ice_thin": "The ice cracks and dips under you. It is too thin: get off it!",
     "ice_breaks": "The ice goes. The water is so cold that it takes your breath. Swim for the bank and find a fire.",
     "ice_boat": "The boat is frozen fast at the jetty.",
