@@ -4,6 +4,8 @@
 
 **Taken by GT9, 22:11 UTC: test_rumours_model, test_player_screens, test_hud_layout, test_ui_safe_zone, test_text_fit_largest, test_controls_remap_page, test_compass_goal.** What is not named here is free.
 
+**test_compass_goal, one row red, CG11, the known one of the country:** the test wants the forge's sign; the list holds a "wild" place instead (the same as on 1a506f24, GT8). claude/pc-country-pt3 has mended the test since: 7d85edf5 ("asks for the forge's sign with no banner beside the forge"). This branch does not have that commit; merge it and run this suite alone. The other six are green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_rumours_model | b29f773c | pass | 2 | 0.0 | 0 |
