@@ -15,8 +15,14 @@ taken by GT6: test_place_bodies_stand **parts 3 and 4**, test_place_bodies, test
 
 **test_place_bodies_stand part 3, 114 of 119;** no SCRIPT ERROR, never through the floor:
 - `mausoleum_row` has no place in this country, not even a borrowed one (BS0, 13 of 14), so it is **not tried**;
-- `shepherd_hut` (BS2, BS3 twice): on foot by day he stops 29.1 m short, and 33 and 37 m short of its two acts. It wears the place of the mushroom_hollow at (819.6, 541.1), 67 m up. All that starts beside it is green (inside, the saddle, the load), so it is the way up to this borrowed spot and may say nothing of the hut itself;
+- `shepherd_hut` (BS2, BS3 twice): on foot by day he stops 29.1 m short, and 33 and 37 m short of its two acts. It wears the place of the mushroom_hollow at (819.6, 541.1), 67 m up. All that starts beside it is green (inside, the saddle, the load), but **the same spot is reached on foot in part 4, where it wears its own mushroom_hollow**, so look at the hut's own body and fold, or at the side he is set down on;
 - `hillfort` BS4: 0 of 2 of its people by day and 0 of 1 at 23:00; everything else there is green. Its body is the ruined one here (`spec ruined`), so ask whether a ruin should have people at all.
+The other eleven kinds are green.
+
+**test_place_bodies_stand part 4, 114 of 119;** no SCRIPT ERROR, never through the floor:
+- `giant_grave` has no place in this country (BS0, 13 of 14): **not tried**;
+- `ruined_tower` BS3, three rows, one cause: at the thing for the view the key offers "Search the ruin", so he searches where he meant to climb; after that the search is "Picked clean", and at "Read what is left" he stands 4.9 m off with the climb on the key. The things of its three acts stand too near each other;
+- `mushroom_hollow` BS3: `caps` is asked for twice; the first time it is done and seen, the second it says "You have done that here today". Two of its things carry the same act: the test's matter, or the body's.
 The other eleven kinds are green.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
