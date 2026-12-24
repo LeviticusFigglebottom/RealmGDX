@@ -1,4 +1,4 @@
-# Result 1224_030402_worldgen (part, 8 to come, 17:58 UTC, by GT3)
+# Result 1224_030402_worldgen (part, 8 to come, 18:01 UTC, by GT3)
 - branch: claude/prod-worldgen-shapes @ 9715e9a1b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_settlement_placement is red, 6 faults, as on claude/prod-worldgen-home since cc6e5360 (RES_1224_015438_worldgen.md); that commit is in this branch, and the trunk 5db69a54 is green.** The kinds are the same (gate, way, wall) but not every place is: at seed 1, hamlet_1 as a hearthfolk town (gate 13.0 m off its road; none through (136, -657)) stands on both branches; hamlet_3 as a hedgefolk village (the gate's floor 0.23 m off its road at (-210, 459)) and hamlet_1 as a fenfolk city (wall gaps of 8.0 m at (164, -672) and (163, -680), no paving inside the gate at (-93, -662)) are not in the other list. Seed 2 has none here. So this is the older gate and wall matter meeting other towns; mending it for seeds one by one will not hold.
@@ -7,11 +7,12 @@
 
 **test_town_model TM21p is red here in both runs, and green on the home branch f9c0508b and on claude/one 37ceeb02: it is this branch's.** The planted check wants a village without own_people to stop at its cap of 8. town_model.gd now houses what a town may not be without (`duties_of`) first and lets those pass the cap (`out.size() >= cap and turn > 2`), so such a village can end above 8. From the source, not measured: either the duties should count within the cap, or the check should allow for them; the lane's choice.
 
-8 pass, 5 not; SCRIPT ERROR lines 0; leaks at exit: none
+9 pass, 5 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_every_script_loads | PASS | 144 | 2.1 | 3 |
+| test_region_landforms | PASS | 168 | 2.8 | 3 |
 | test_region_plan | **red** | 71 | 2.1 | 3 |
 | test_settlement_doors | **red** | 535 | 4.8 | 2 |
 | test_settlement_looks | PASS | 110 | 2.1 | 1 |
