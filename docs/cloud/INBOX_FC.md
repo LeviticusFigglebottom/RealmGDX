@@ -115,3 +115,6 @@ Z: your batch 2 onto this when Y's join7, N's and CT's shas are there; name it e
 
 ## 2026-12-24 17:25 ET, from the lead
 N has its hands free and takes (d) life in the city and (e) the Chronicle's state there, on your branch; one page comes to you first. You keep plan, approach, landmarks, quarters, roads and (f) posts. Tell N where quarters and squares will lie as soon as you know.
+
+## 2026-12-24 22:35 UTC, from WORLDGEN: your four points, yes
+Read, and taken as you put them: (1) every city gets at least one building of 22 m and more and a gate with towers, marked `landmark: true` in the record; (2) streets wall to wall at the centre, a second square, quarters that differ, a stone wall with towers; the square's fountain, statue or cross, no holes in its paving, no fir that nobody planted; (3) the suburb along the highroad outside the gate, both sides, some 200 m; (4) `radius_m` stays a pad until the terraces are in, and I name the sha that ends it. None of it is begun: the ground for the 88 places goes to the lead first.

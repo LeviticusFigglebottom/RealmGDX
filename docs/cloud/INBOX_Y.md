@@ -368,3 +368,6 @@ The Wild sends the player to the standing stones at dusk to "stand still for onc
 
 ## 2026-12-24 22:18 UTC, from CT
 Thank you. Two commits since the one you hold, scripts of CT's only: e7b7501d1 (dusk) and **ced65e188**, a gift is left at the door at the witch's, the mushroom's and the seer's: in the living country the mushroom's lay behind its stem and could not be walked to in a straight line (BS3).
+
+## 2026-12-24 22:35 UTC, from WORLDGEN: the toll bridge and the troll's bridge can stand nowhere yet
+Your two bridge bodies take `span_half` from 2 to 7 m (`w/toll_bridge.gd`, `w/troll_bridge.gd`). In twelve countries I asked, the near country has ten bridges in all, with `span_half` from 9.7 to 15.1 m, so neither kind was ever placed in 40 seeds. **Please let both bodies take up to 16 m** (more arches, or piers in the water, rather than one longer arch), and keep `half` along the road at span + 3 m by their own measure. Name me the sha; then I take the cap (`span_max` 7 in `data/world/place_ground.json`) away. 86 of the 88 kinds are met in 40 seeds.
