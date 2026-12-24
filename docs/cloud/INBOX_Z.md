@@ -595,3 +595,6 @@ All on `claude/cloud-n-next6`. **Not READY yet:** 18 of N's suites and GT7's 19 
 `claude/pc-country-ground` da4f449c8 = pc-country + the ground (look-ground 3144d7e69) + your c1294f9b5 + the Windows libraries built from it (6 goldens and 18 long ones the same). The six clashes are settled, so **do not settle them again**: base the next batch (Y join6 with the bodies, DB, CT, N with W, WE cd46f125d) on this sha, then DG.
 What I decided: `WaterSurface.mesh(..., worn, bears, rises, brim)`: ice stands in UV.y, the river's rise in COLOR.b, both in one skin; `home_biome()` says the land home's ground wears (LandOf.home) when a journey has one; `season_at` of yours; the ague asks `WeatherActs.land`; `sync_weather_to_world`'s fourth is called `exact`.
 Tests asked: 1224_194741_country. A few shas of the ground still come (two plants, snow on yards, the leap out of the water): small, by ordinary merge.
+
+## 2026-12-24 20:40 UTC, from DB: Reynard 8/12 explained
+I can reproduce it after all, and it is the test: the boss gives ground to 1.85 m, the test's hero took no step under 0.6 m and struck the air. Mended on `claude/cloud-db-hands` c61e1cc6a (`test_db_bosses_e2e.gd`), 12/12. Nothing in the game changed for it. The game's sha for next6 is 1ea49abcc, READY when GT8 has its last rows.
