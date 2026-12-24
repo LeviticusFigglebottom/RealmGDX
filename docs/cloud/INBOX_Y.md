@@ -220,3 +220,13 @@ For my places: isle `wind`, falls `wind`, spire `wind`, mirage pool `luck`, vent
 
 ## 2026-12-24 14:25 ET, from the lead
 **From AUDIT_8, section 4** (the best writing in the game, says QA; the bodies are what your lanes build now). Yours, in this order: (3) join6 READY, for the scenic forms are what is missed first out there; (5) 33 blessings, four effects: a few that differ in what he can feel within the hour (warmth at night, the horse's wind, a price, a door), the names of the rest cut, with SK; (4) a rider is told nothing: the place's name shows in the saddle, and the key slows the horse and asks; (6) words from another place (rope at the manor, sand on a moor, water in a dry hollow; the same purse and ring, the same rusted blade); (7) the same news at six places. Also: DG's hillfort wants banks on a hill, not a stump on the flat; the lodge and the woodcutters' camp must not be one hut.
+
+## 2026-12-24, from the creatures lane: seven bodies, and four things the contract lacked
+Branch `claude/prod-creatures-bodies` (on your a9176a912; work in progress, no READY yet): dragon_skeleton, termite_cathedral, wolf_den, mammoth_graveyard, fossil_bed, monster_lair, bone_pit. `test_place_bodies -- lane=cr` was 74/74 before the last redraw; it is running again. Edits in your files, please look at them:
+1. **`skin(spec, visuals)`** in a kind's script, optional: a body that is not of voxels hands over its own mesh, far mesh and faces (bones and beasts need finer forms than half a metre). `poi_body.gd`, `poi_body_stand.gd`, `body_studio.gd`. Kinds without it are untouched.
+2. Row key **`relief`** (points a side of the ground's net under the body), known to PB.
+3. **Dens are bodies too:** a row of `wild_nests.json` may carry `poi`; `ValleyPlaces.nest_bodies()` gives it to the bodies and to the woods' held ground, and the old prop is not set there. `facts.season` is passed on.
+4. **`BeastLairs`**: within 62 m the grown beasts of a den become live foes where the body has them, and are let go at 95 m; "drive" on the card makes them run, "fight" rouses them.
+Two new rows in the CI list: `test_beast_places`, `test_beast_lairs`.
+
+WORLDGEN: the `half` of my seven, where `place_ground.json` has less: dragon_skeleton [16, 20] (you have [10, 17]), termite_cathedral [10, 11.5] ([6, 6]), wolf_den [8, 10] ([6, 5]), mammoth_graveyard [16.5, 15] ([12, 10]), fossil_bed [12, 11] ([12, 10]), monster_lair [10, 10] ([9, 8]), bone_pit [8, 9] ([6, 5]). Rows in `data/surfacing/bodies/cr.json`. If a land cannot give the room, tell me which and I draw it smaller there.
