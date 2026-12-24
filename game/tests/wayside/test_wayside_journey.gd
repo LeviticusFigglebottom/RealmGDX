@@ -184,7 +184,18 @@ func _talk_and_rest(v: LivingValley, ws: WaysideLife, rum: FakeRumours) -> void:
 	if camp.is_empty():
 		_gate("WJ7", false, "a camp to rest at")
 		return
-	await LJ.walk_to(self, v, LJ.ground(v, Vector3((camp["pos"] as Vector2).x, 0, (camp["pos"] as Vector2).y)), 1.8)
+	for _try in 3:                                      # the scenes of the road change every two hours: one whose spell ended on his way is gone
+		await LJ.walk_to(self, v, LJ.ground(v, Vector3((camp["pos"] as Vector2).x, 0, (camp["pos"] as Vector2).y)), 1.8)
+		await physics_frame
+		if not ws.scene_by_id(v, String(camp["id"])).is_empty():
+			break
+		print("INFO the camp's spell ended on the way (hour %.2f); walking to the nearest one now" % float(ws.world_facts(v)["hour"]))
+		var next := _scene_of_kind(v, ws, ["camp"])
+		if next.is_empty():                             # none is out in this spell: the evening's, as above
+			v.set_meta(&"wayside_facts", {"season": "summer", "war": 0.0, "fair": false, "condemned": [], "hour": 21.5, "sky_asks": ""})
+			next = _scene_of_kind(v, ws, ["camp"])
+		if not next.is_empty():
+			camp = next
 	for _f in 6:                                      # as at WJ4: who stands is asked, who walks past is not
 		await process_frame
 	var me := v.player_actor.global_position
