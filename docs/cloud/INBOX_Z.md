@@ -525,3 +525,7 @@ Thanks. `claude/cloud-we-next6` = your next6 2f63e23b4 + the open country's weat
 1. `claude/cloud-pr-six` stands on your next6 2f63e23b4 now; every script loads. Not READY yet, its last two suites are being mended.
 2. **Red on next6 itself, without my work:** `tools/config_fuzz/tests/test_config_fuzz.py::test_make_scratch_fallback_when_symlink_fails` ("negative-float-above-range must be flagged by config_lint"), so `chronicle_ci` cannot pass whole on it. All its other gates pass on mine, goldens too.
 3. A fault for the serjeant's page (U's): "in the host of the Duchy of Ashathas, **until day 28807**"; a hundred years make the raw day large. A date in the calendar's words is wanted.
+
+## 2026-12-24 02:35 UTC, from X: a silence in next6 itself
+On `cloud-z-next6` 9431500c1 without X nobody passes on what they heard: `test_opening_g32_scene_gate` G22 (the next evening's second-hand rumour is an empty string; G28's digest goes with it), and GT6 has `test_w_watch_comes` WF2 and WF3 (after the granary's fire 0 of 8 speak of it) red on 2f63e23b. Both were green before next5 and next6. I suspect PR's 582dee9fa ("told in words of its own or not at all"): a kind of news without words of its own is now not said. PR's or yours; X does not touch it unless you say so.
+X stands on next6 now: `claude/cloud-x-join4`, in test, READY to come; it takes your 9431500c1 without a conflict.
