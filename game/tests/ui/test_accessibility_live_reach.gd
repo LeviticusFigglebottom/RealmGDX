@@ -210,6 +210,13 @@ func _run() -> void:
 	var ui1 := AccessibilityLive.window_scale(lv)
 	_ok(got and not is_equal_approx(ui1, ui0) and is_equal_approx(ui1, float(prefs.get_pref(slot, "display.ui_scale"))),
 		"A6 UI scale by pad scales the window's 2D canvas live (%.2f -> %.2f)" % [ui0, ui1])
+	# A6b the choice past what the canvas has room for (docs/cloud/t/UI_SCALE.md): shown as far as it fits, said so.
+	await _pad_change(30)
+	var top := AccessibilityLive.largest_scale(AccessibilityLive.room_at_one(lv.get_window()), AccessibilityLive.text_size(prefs, slot))
+	var note := String(sw.call(&"scale_notice_text"))
+	_ok(got and is_equal_approx(float(prefs.get_pref(slot, "display.ui_scale")), 2.0) and top < 2.0 and is_equal_approx(AccessibilityLive.window_scale(lv), top)
+		and note.begins_with("Shown at %d%%: at 200%%" % roundi(top * 100.0)),
+		"A6b 200%% by pad in the world is shown at %.2f and the pause menu's Settings says why ('%s')" % [AccessibilityLive.window_scale(lv), note])
 	# A7 hold / toggle sprint (Controls tab)
 	for _i in 6:
 		if String(sw.call(&"active_tab")) == String(sw.call(&"tab_for_pref", "input.toggle_sprint")):

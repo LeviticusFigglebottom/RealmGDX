@@ -109,6 +109,21 @@ static func build_live_report(session: ValleySession, player_slot: int = 0, scan
 	return out
 
 
+## The player's text size (accessibility.text_size): the page is written again in it.
+var text_scale := 1.0
+
+
+func set_text_scale(v: float) -> void:
+	if is_equal_approx(v, text_scale):
+		return
+	text_scale = v
+	_render()
+
+
+func _px(base: int) -> int:
+	return roundi(base * text_scale)
+
+
 func display_report(p_report: Dictionary) -> void:
 	report = p_report
 	if is_inside_tree():
@@ -174,24 +189,24 @@ func _render() -> void:
 		said.text = empty_line()
 		_body.add_child(HubPage.empty_state(said))
 		return
-	_body.add_child(_ChronicleBook._ink_label("Your deeds", 19, INK))
+	_body.add_child(_ChronicleBook._ink_label("Your deeds", _px(19), INK))
 	for d: Dictionary in deeds:
-		_body.add_child(_ChronicleBook._ink_label("%s, at %s. %s" % [String(d["line"]), String(d["place_name"]), String(d["date"])], 17, INK, true))
+		_body.add_child(_ChronicleBook._ink_label("%s, at %s. %s" % [String(d["line"]), String(d["place_name"]), String(d["date"])], _px(17), INK, true))
 		for fx: Dictionary in d.get("effects", []):
-			_body.add_child(_ChronicleBook._ink_label("    " + String(fx["text"]), 15, INK_SOFT, true))
+			_body.add_child(_ChronicleBook._ink_label("    " + String(fx["text"]), _px(15), INK_SOFT, true))
 	_body.add_child(HSeparator.new())
-	_body.add_child(_ChronicleBook._ink_label("What followed", 19, INK))
+	_body.add_child(_ChronicleBook._ink_label("What followed", _px(19), INK))
 	var evs: Array = report.get("events", [])
 	if evs.is_empty():
-		_body.add_child(_ChronicleBook._ink_label(quiet_line(), 17, INK_SOFT, true))
+		_body.add_child(_ChronicleBook._ink_label(quiet_line(), _px(17), INK_SOFT, true))
 	for e: Dictionary in evs:
 		var card := _ChronicleBook._parchment_card(Color("#fcf0cb"), INK_RED)
 		var vb := VBoxContainer.new()
 		vb.add_theme_constant_override(&"separation", 3)
 		card.add_child(vb)
 		var place := String(e.get("place_name", ""))
-		vb.add_child(_ChronicleBook._ink_label("%s%s" % [String(e["date"]), ("  ·  " + place) if place != "" else ""], 15, INK_RED))
-		vb.add_child(_ChronicleBook._ink_label(String(e["text"]), 17, INK, true))
+		vb.add_child(_ChronicleBook._ink_label("%s%s" % [String(e["date"]), ("  ·  " + place) if place != "" else ""], _px(15), INK_RED, true))
+		vb.add_child(_ChronicleBook._ink_label(String(e["text"]), _px(17), INK, true))
 		for w: String in e.get("why", []):
-			vb.add_child(_ChronicleBook._ink_label("because " + w, 15, INK_SOFT, true))
+			vb.add_child(_ChronicleBook._ink_label("because " + w, _px(15), INK_SOFT, true))
 		_body.add_child(card)

@@ -1,0 +1,124 @@
+"""Rows that name something that is not there, errands that lose the player money, and what needs the wide country."""
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TOOL = os.path.join(os.path.dirname(HERE), "mod_lint.py")
+EXAMPLES = os.path.join(os.path.dirname(HERE), "examples")
+sys.path.insert(0, os.path.dirname(HERE))
+
+from packlib import refs  # noqa: E402
+from packlib.spec import Spec  # noqa: E402
+
+DATA = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), "data")
+
+
+def pack(tmp_path, files, pid="unicorns", **manifest):
+    root = tmp_path / pid
+    for rel, doc in files.items():
+        p = root / "data" / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(doc), encoding="utf-8")
+    (root / "pack.json").write_text(json.dumps({"format": "realm-pack/1", "id": pid, "name": "Unicorns", "version": "1.0.0",
+                                                **manifest}), encoding="utf-8")
+    return str(root)
+
+
+def lint(*args):
+    p = subprocess.run([sys.executable, "-I", "-B", TOOL, "--no-datalint", *args], capture_output=True, text=True, encoding="utf-8")
+    return p.returncode, p.stdout + p.stderr
+
+
+def errand(good="timber", count=2, pay=100, **reward):
+    return {"errands": [{"id": "e1", "title": "T", "objective": "O", "goal": {"good": good, "count": count},
+                         "reward": {"pay": pay, **reward}}]}
+
+
+def test_an_errand_for_a_good_that_is_not_there_is_refused(tmp_path):
+    code, text = lint(pack(tmp_path, {"quests/errands.json": errand("unicorn")}))
+    assert code == 1, text
+    assert "there is no good 'unicorn' (goal.good); there are: grain, meat_fish, timber" in text
+
+
+def test_so_are_a_hoard_a_spell_and_an_item(tmp_path):
+    code, text = lint(pack(tmp_path, {"quests/errands.json": errand(hoard="horn_hoard")}))
+    assert code == 1 and "there is no hoard 'horn_hoard'" in text, text
+    code, text = lint(pack(tmp_path, {"quests/errands.json": errand(spell="horn_light")}, "spells"))
+    assert code == 1 and "there is no spell 'horn_light'" in text, text
+    loot = {"hoards": {"horns": {"rolls": [1, 1], "table": [{"item": "unicorn", "weight": 1, "count": [1, 1]}], "doc": "d"}}}
+    code, text = lint(pack(tmp_path, {"monsters/loot.json": loot}, "loot"))
+    assert code == 1 and "there is no item 'unicorn' (table[].item)" in text, text
+
+
+def test_what_the_pack_itself_brings_is_there(tmp_path):
+    loot = {"items": {"unicorn_hair": {"tags": ["luxury"], "value": 3.0, "uses": ["trophy"], "doc": "d", "stack": 1, "unique": True}},
+            "hoards": {"horns": {"rolls": [1, 1], "table": [{"item": "unicorn_hair", "weight": 1, "count": [1, 1]}], "doc": "d"}}}
+    code, text = lint(pack(tmp_path, {"monsters/loot.json": loot, "quests/errands.json": errand(hoard="horns")}), "--strict")
+    assert code == 0, text
+
+
+def test_a_story_of_the_second_setting_is_held_to_its_goods(tmp_path):
+    work = {"works": [{"id": "horn", "giver": "bone_lodge", "title": "A Horn", "need": {"good": "unicorn", "count": 1}, "objective": "o",
+                       "ends": [{"id": "horn_in", "at": "bone_lodge", "text": "t", "take": {"unicorn": 1}, "line": "l"}]}]}
+    code, text = lint(pack(tmp_path, {"themes/prehistoric/quests/work.json": work}, themes=["prehistoric"]), "--theme", "prehistoric")
+    assert code == 1 and "there is no good 'unicorn' (need.good); there are: smoked_meat" in text, text
+    offer = {"offers": [{"id": "o1", "give": "flint", "qty": 1, "take": "unicorn"}]}
+    code, text = lint(pack(tmp_path, {"themes/prehistoric/economy/exchange.json": offer}, "offers", themes=["prehistoric"]), "--theme", "prehistoric")
+    assert code == 1 and "there is no good 'unicorn' (take)" in text, text
+
+
+def test_an_errand_that_loses_money_is_warned_of(tmp_path):
+    code, text = lint(pack(tmp_path, {"quests/errands.json": errand(pay=12)}))
+    assert code == 0 and "pays 12, and 2 timber cost 24 at the base price" in text, text
+    code, text = lint(pack(tmp_path, {"quests/errands.json": errand(pay=24)}, "fair"))
+    assert code == 0 and "loses money" not in text, text
+
+
+def test_the_kit_pays_and_says_what_waits_for_the_wide_country(tmp_path):
+    code, text = lint(os.path.join(EXAMPLES, "heathland_kit"), "--strict")
+    assert code == 0 and "loses money" not in text, text
+    assert "Good to know (1)" in text and "met only in the wide country" in text and "land, people, buildings" in text, text
+    code, text = lint(pack(tmp_path, {"quests/errands.json": errand()}))
+    assert "wide country" not in text, text
+
+
+def test_a_row_of_the_games_goes_back_to_what_it_was(tmp_path):
+    root = tmp_path / "over"
+    shutil.copytree(os.path.join(EXAMPLES, "heathland_kit"), root)
+    with open(os.path.join(DATA, "monsters", "loot.json"), encoding="utf-8") as f:
+        core = json.load(f)["hoards"]["camp_loot"]
+    p = pack(tmp_path, {"monsters/loot.json": {"hoards": {"camp_loot": {"table": [{"item": "unicorn", "weight": 1, "count": [1, 1]}]}}}})
+    from packlib import resolve
+    r = resolve.Resolver(DATA, None, None, [p])
+    assert r.load("monsters/loot.json")["hoards"]["camp_loot"] == core
+
+
+def test_planted_without_the_rule_the_unicorn_passes(tmp_path, monkeypatch):
+    from packlib import resolve
+    p = pack(tmp_path, {"quests/errands.json": errand("unicorn")})
+    assert resolve.Resolver(DATA, None, None, [p]).report().count("error") == 1
+    monkeypatch.setattr(refs, "refuse_unknown", lambda doc, *a: doc)
+    assert resolve.Resolver(DATA, None, None, [p]).report().count("error") == 0
+
+
+def test_the_game_itself_names_only_what_is_there():
+    spec = Spec.load(DATA)
+
+    def load(rel):
+        with open(os.path.join(DATA, rel), encoding="utf-8") as f:
+            return json.load(f)
+    seen = 0
+    for reg in spec.registries:
+        for col in reg.get("collections") or []:
+            if not col.get("refs"):
+                continue
+            for rel in ([reg["match"]] if "*" not in reg["match"] else [reg["match"].replace("*", "prehistoric")]):
+                doc = load(rel)
+                rows = doc.get(col["path"], [])
+                for row in (rows.values() if isinstance(rows, dict) else rows):
+                    seen += 1
+                    assert refs.problem(row, col, rel, doc, spec, load, {}) == "", (rel, row.get("id"))
+    assert seen > 40

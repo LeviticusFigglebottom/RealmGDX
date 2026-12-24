@@ -44,6 +44,7 @@ func _initialize() -> void:
 	_test_all_75_batch1_procedural_and_hygiene(bank)
 	_test_extra_cues_and_bark_synth()
 	_test_disk_drop_auto_upgrade(bank, scratch_dir)
+	_test_cleared_while_it_reads()
 	_test_five_bus_and_client_prefs(bank, prefs)
 	_test_pooling_and_crossfade(bank)
 	_test_material_bridge_and_captions(bank, prefs)
@@ -311,6 +312,20 @@ func _test_disk_drop_auto_upgrade(bank: SoundBank, scratch_dir: String) -> void:
 
 	bank.override_asset_dir = ""
 	bank.clear_cache()
+
+
+## A bank outside the tree (no _exit_tree) that is cleared and let go while warm() still reads: freed under the worker's feet
+## it hung or fell over (test_audio_pack_146 did, one run in one). Planted: clear_cache() that does not wait fails the second row.
+func _test_cleared_while_it_reads() -> void:
+	var b := SoundBank.new()
+	b.setup(SoundBank.DEFAULT_SOUNDS_JSON, SoundBank.DEFAULT_REQUESTS_REL, null, 0)
+	b.add_manifest("res://audio/deed_sounds.json")
+	b.warm("deed_sounds.json")
+	_check(not b.is_warm(), "warm.a_reader_is_at_work")
+	b.clear_cache()
+	_check(b.is_warm() and b.cache_size() == 0, "warm.cleared_only_when_the_reader_is_done", "warm=%s cache=%d" % [b.is_warm(), b.cache_size()])
+	if b.is_warm():
+		b.free()
 
 
 static func _write_riff_wav(path: String, wav: AudioStreamWAV) -> void:

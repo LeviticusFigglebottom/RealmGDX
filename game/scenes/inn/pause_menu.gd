@@ -101,6 +101,7 @@ var _arch_title: Label
 var _arch_status: Label
 var _arch_feedback: Label
 var _arch_buttons: Array[Button] = []
+var _arch_list: VBoxContainer
 var _arch_seps: Array[HSeparator] = []
 var _settings: SettingsWindow = null
 
@@ -511,7 +512,19 @@ func _build_arch() -> void:
 	var btns := VBoxContainer.new()
 	btns.name = "PauseArchButtons"
 	btns.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_arch_col.add_child(btns)
+	# On a canvas too low for the column at its tightest (text 1.75) the buttons scroll; else this fills the arch.
+	var scroll := ScrollContainer.new()
+	scroll.name = "PauseArchScroll"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_arch_col.add_child(scroll)
+	_arch_list = VBoxContainer.new()
+	_arch_list.name = "PauseArchList"
+	_arch_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(_arch_list)
+	_arch_list.add_child(btns)
 	btns.add_child(_arch_button("Resume", "ArchResume", close, true))
 	btns.add_child(_arch_button("Journal & Map", "ArchJournal", func() -> void:
 		close()
@@ -537,11 +550,7 @@ func _build_arch() -> void:
 		get_tree().quit(0))))
 	_leave_q = LeaveQuestion.new()
 	_leave_q.build(_arch_button)
-	_arch_col.add_child(_leave_q)
-	var gap := Control.new()
-	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_arch_col.add_child(gap)
+	_arch_list.add_child(_leave_q)
 	_arch_feedback = Label.new()
 	_arch_feedback.name = "PauseArchFeedback"
 	_arch_feedback.theme_type_variation = &"SubtitleLabel"
@@ -582,7 +591,7 @@ func _layout_arch() -> void:
 		var bp := _arch_buttons[0].get_parent() as VBoxContainer
 		bp.add_theme_constant_override(&"separation", 4 if tight else 8)
 		_arch_title.add_theme_font_size_override(&"font_size", Metrics.font(30, eff))
-		var need := _arch_col.get_combined_minimum_size()
+		var need := _arch_col.get_combined_minimum_size() + Vector2(0.0, _arch_list.get_combined_minimum_size().y)
 		if (need.y <= inner.y + 0.5 and need.x <= inner.x + 0.5) or (tight and eff <= 0.85):
 			break
 		if not tight:
@@ -826,6 +835,7 @@ func _after_pref(ckey: String, value: Variant) -> void:
 	if ckey == "accessibility.text_size":
 		text_scale = clampf(float(value), 0.85, 1.75)
 		_apply_theme()
+		AccessibilityLive.apply_ui_scale(self, st, player_slot)   # the text size moves the limit on the scale
 	elif ckey == "accessibility.motion_reduction":
 		var mot_on := bool(value)
 		if _head_bob != null:

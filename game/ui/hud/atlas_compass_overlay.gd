@@ -947,6 +947,9 @@ func _ensure_ui() -> void:
 	pins_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	pins_scroll.rotation = 0.0
 	side_col.add_child(pins_scroll)
+	# The list asks for its whole height and the atlas itself scrolls (by the right stick too): on a low screen this list
+	# got no height at all, and by pad nothing could move it.
+	pins_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 
 	_pins_vbox = VBoxContainer.new()
 	_pins_vbox.name = "PinsVBox"

@@ -34,6 +34,7 @@ const HomeDwellers := preload("res://world/grammar/home_dwellers.gd")
 
 ## Patches in flight: overworld instance id -> Array[CraftCellPatch].
 static var _queue := {}
+static var planted_let_go := false      # the planted fault of test_ws5b_granary_mesh
 
 var ow: Node = null
 var site_id := ""
@@ -330,6 +331,17 @@ func cancel() -> void:
 	_wait_task()
 	_drop()
 	_finish_stage()
+
+
+## The overworld is going away (its own PREDELETE): every patch still waiting or in flight on it is abandoned, whoever
+## started it. Without this a siege's or a raid's patch whose holder went first left its body behind, off the tree.
+static func cancel_all(p_ow: Object) -> int:
+	if p_ow == null or planted_let_go:
+		return 0
+	var q: Array = (_queue.get(p_ow.get_instance_id(), []) as Array).duplicate()
+	for p: CraftCellPatch in q:
+		p.cancel()
+	return q.size()
 
 
 func _wait_task() -> void:
