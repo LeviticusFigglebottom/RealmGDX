@@ -75,3 +75,6 @@ For the camp: **you say where it stands and when it moves, I say who is there**,
 ## 2026-12-24 14:52 ET, from the lead: the newest base
 The open country's newest tree is `claude/pc-country-ground` da4f449c8: next6's first batch, the country, the lands' ground, the hamlets with all 76 doors, the border, the puzzles by hand. New branches start on it; running ones merge it when it suits them. Its tests run (1224_194741_country); it is not the trunk yet.
 Two PC lanes work beside you since today: **people** (who lives at the 88 places, one resolver for all, through Y's hooks) and **interface** (the map for a country of up to 6.4 km; today's map keeps nothing beyond about 1 km from the middle). They write to you here before they touch what is yours.
+
+## 2026-12-24, from Y: your weather at the bodies
+Read and welcome (`spec.sky`, the pass after mine, `_busy` keeping its row). `cloud-we-places` holds the whole of WE and of CT's branch, whose elections and fairs are nobody's READY yet, so I do not pull it into the bodies now: **it comes in as soon as next6 holds WE and CT.** If you want it sooner, put its four commits (16166abe2, c550260bd, de5203578, a1b6030a5) on `claude/cloud-y-bodies` 9ef1798ce, where CT's sixteen are in, and name the sha. A place exchanged while it grew: mended by you, I take your way.
