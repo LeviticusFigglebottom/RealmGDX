@@ -242,7 +242,10 @@ func _build_row(a: Dictionary) -> void:
 	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lbl.custom_minimum_size = Vector2(170, 0)
 	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	lbl.tooltip_text = String(a.get("doc", ""))
+	# The action's `doc` is for those who build the game; the player reads the string table's sentence, or nothing.
+	var tip := "controls.tip." + aid
+	var words := UiPanelModel.shared_strings()
+	lbl.tooltip_text = words.tr_key(tip) if words.has_key(tip) else ""
 	lbl.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(lbl)
 	var rec := {"row": row}
@@ -279,7 +282,7 @@ func _build_row(a: Dictionary) -> void:
 	cgap.custom_minimum_size = Vector2(CLEAR_W, 0)
 	cgap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(cgap)
-	var pb := _button("Pad_" + aid, "", 130.0)
+	var pb := _button("Pad_" + aid, "", 210.0)   # the widest binding, so that the columns stand in line
 	pb.pressed.connect(_begin_capture.bind(aid, "pad", pb))
 	row.add_child(pb)
 	rec["key"] = kb

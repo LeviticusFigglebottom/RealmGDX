@@ -13,6 +13,7 @@ render_mode diffuse_lambert, specular_schlick_ggx;
 
 uniform float albedo_gain = 0.5;
 global uniform vec3 sky_zenith;
+global uniform vec3 sun_dir;          // toward the sun
 global uniform vec3 sky_horizon;
 uniform sampler2D shown_map : filter_nearest, repeat_disable, hint_default_white;    // RegionPager._shown_start: which blocks are shown
 uniform sampler2DArray cover_map : filter_nearest, repeat_disable;   // the shown blocks' covers, 4 x 4 bytes a metre; shown_map.g = layer + 1
@@ -26,6 +27,7 @@ varying flat float mat_state;          // flat: a whole number a face. Interpola
 varying flat float face_kind;          // and far terraces were speckled with black and blue from other materials' rows.
 varying flat vec3 corner;              // one corner's COLOR, for corner_shade
 varying float sunk;                    // 1 where far ground lies folded away under a block that is shown
+varying float v_gap;
 varying float v_spec;
 varying float v_rough;
 
@@ -556,6 +558,10 @@ void fragment() {
 	if (region_look) {
 		float trodden = world_nrm.y > 0.04 && !far_ground ? worn(world_pos.xz, mat, px) : lk_trodden(mat);
 		alb = look_ground(alb, ms, look_pos, world_nrm, face_kind, px, trodden, white) * under_lip;   // region pages only (RegionBiomeLook)
+		// A snowbank that faces a high sun got a third more light than the level snow and burnt out to one white patch without a shape:
+		// an eye that is used to the level snow holds it back.
+		float over = max(dot(world_nrm, sun_dir), 0.0) / max(sun_dir.y, 0.2) - 1.0;
+		alb *= 1.0 - white * smoothstep(0.3, 0.6, sun_dir.y) * (1.0 - 1.0 / (1.0 + 0.9 * max(over, 0.0)));
 		if (far_ground) {
 			// Snow in a hill's folds sees half the sky and lies blue; without it a white mountain is one flat sheet.
 			alb *= mix(vec3(1.0), vec3(0.66, 0.79, 0.98), white * smoothstep(0.02, 0.45, UV.x) * 0.8);
@@ -725,7 +731,7 @@ void fragment() {
 			d = mix(d, alb * vec3(0.80, 0.90, 0.78), pieces(v, 11.0, vec2(3.0, 2.0), 0.16, 77.0) * turf);
 			alb = mix(alb, d, fade);
 		}
-		if (region_look && (mat < 7 || mat == M_SAND || mat == M_GRAVEL || mat == M_SCREE || mat == M_MOSS)) {
+		if (region_look && (mat < 7 || mat == M_SAND || mat == M_GRAVEL || mat == M_SCREE || mat == M_MOSS || (mat == M_YARD && white > 0.02))) {
 			if (mat == 3) {
 				// The floor of a wood is no one brown: dark humus, rust where the needles lie thick, single straws on top.
 				float bare = (1.0 - white) * (1.0 - smoothstep(0.15, 0.7, px));
@@ -815,7 +821,10 @@ void fragment() {
 	}
 	// Between two pieces of near ground a pixel falls through now and then. Under a wood's dark floor what lies below is dark, not
 	// a white row of dots; under snow or chalk it has the ground's own tone, where a dark one drew dotted lines.
-	alb *= 1.0 - 0.75 * smoothstep(0.98, 1.0, sunk) * (1.0 - smoothstep(0.20, 0.42, dot(alb, vec3(0.2126, 0.7152, 0.0722))));
+	float under = smoothstep(0.98, 1.0, sunk);
+	float pale = smoothstep(0.20, 0.42, dot(alb, vec3(0.2126, 0.7152, 0.0722)));
+	alb *= 1.0 - 0.75 * under * (1.0 - pale);
+	v_gap = under * pale;
 	ALBEDO = alb * albedo_gain;
 	ROUGHNESS = rough;
 	SPECULAR = spec;
@@ -829,12 +838,14 @@ void light() {
 		shade = cloud_shadow(world_pos, normalize((INV_VIEW_MATRIX * vec4(LIGHT, 0.0)).xyz));
 	}
 	float ndl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
+	// What shows through a gap in snow or chalk lies under the ground that shades it: it takes the light of the ground beside it.
+	float lit = mix(ATTENUATION, 1.0, v_gap);
 	// A riser the sun only grazes is drawn by the shadow map as rows of saw teeth: its light goes out softly before that.
 	if (LIGHT_IS_DIRECTIONAL) {
 		ndl *= smoothstep(0.0, 0.30, ndl);
 	}
-	DIFFUSE_LIGHT += ndl * ATTENUATION * LIGHT_COLOR / PI * shade;
+	DIFFUSE_LIGHT += ndl * lit * LIGHT_COLOR / PI * shade;
 	vec3 h = normalize(VIEW + LIGHT);
 	float sp = pow(clamp(dot(NORMAL, h), 0.0, 1.0), mix(8.0, 96.0, 1.0 - v_rough)) * v_spec * 0.35;
-	SPECULAR_LIGHT += sp * ndl * ATTENUATION * LIGHT_COLOR / PI * shade;
+	SPECULAR_LIGHT += sp * ndl * lit * LIGHT_COLOR / PI * shade;
 }
