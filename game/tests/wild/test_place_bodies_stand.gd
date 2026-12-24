@@ -104,6 +104,7 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	var body: String = p.card_text()
 	await p.close_all()
 	_gate("BS2 " + kind, left <= 4.0 and prompt.ends_with("] " + String(rec["prompt"])) and body.contains(String(rec["line"]).left(30)), "on foot by day", "%.1f m short, '%s'" % [left, prompt])
+	var by_day := pl.bodies.people_of(id).size()                  # now: a day's work may last into the evening
 	var look0 := String(pl.bodies.made_of(id)["vdigest"])
 	var none: bool = not (pl.store(v).place(id) as Dictionary).keys().any(func(k: String) -> bool: return k.begins_with(ValleyPlaces.DID))
 	_gate("BS8 " + kind, none and (pl.body_state(id, v)["marks"]["did"] as Dictionary).is_empty(), "planted: before any act none is told", look0)
@@ -131,7 +132,6 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 		_gate("BS3 %s %s" % [kind, choice], pr.ends_with("] " + words) and done and String(pl.bodies.made_of(id)["vdigest"]) != was, "done at the thing, and seen",
 			"%.1f m short, '%s' (his words: '%s') | %s | changed %s" % [gone, pr, words, said, String(pl.bodies.made_of(id)["vdigest"]) != was])
 	var people: Array = PoiBody.row(kind).get("people", [])
-	var by_day := pl.bodies.people_of(id).size()
 	var ins := pl.bodies.hooks_of(id, "inside")
 	if not ins.is_empty():
 		var to: Vector3 = ins[0]["pos"]

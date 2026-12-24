@@ -3,7 +3,7 @@
 Branch `claude/cloud-y-bodies`. Worked example: the windmill (`game/world/pois/bodies/w/windmill.gd`, W's from now on).
 
 ## One kind is one script and one row, both in your lane's own files
-Lanes: `y sk w ct dg db cr` (creatures). Nobody edits another lane's file, so nothing collides.
+Lanes: `y sk w ct dg db u`, `cr` (creatures). Nobody edits another lane's file, so nothing collides.
 
 1. `game/world/pois/bodies/<lane>/<kind>.gd` (`extends RefCounted`, no class_name):
    - `static func draw(c: PoiCanvas, spec: Dictionary) -> void`: the thing itself, in 1/8 m voxels. +Z is its front, `c.gy` the first layer over its floor. `c.vi(x) c.vk(z) c.vy(y)` turn metres into voxels; the primitives are PoiCanvas's (`fill, bands, courses, disc, ring, cone, blob, beam, post`), the ready things PoiSymbols' (`PoiSetpieceGrammar._symbols().draw("tent", c, x, z, rot, {...})`: 70 of them).
@@ -27,7 +27,7 @@ Lanes: `y sk w ct dg db cr` (creatures). Nobody edits another lane's file, so no
 | `beasts` | `[{hook: "beast:hen", species, clip}]` |
 | `by_card` | choices of its card that are only talk or thought, with no thing to do them at |
 | `passes` | default `["state", "land"]`: the ruin cut, moss, snow, drifts laid over what you drew; `[]` if you do it yourself |
-| `bands` | hours in which it is another: `[[6, 7], [18, 19]]`; `spec.band` is which one it is, -1 none, and it is grown again when that changes |
+| `bands` | hours in which it is another: `[[6, 7], [18, 19]]`; `spec.band` is which one it is, -1 none, and it is grown again when that changes, but never round somebody who stands in it |
 | `deep` | foundations deeper than 1 m, for a pit or a cellar |
 
 ## What you are told (`spec`)
@@ -35,7 +35,7 @@ Lanes: `y sk w ct dg db cr` (creatures). Nobody edits another lane's file, so no
 - `state`: intact, occupied, abandoned, ruined. `wear`: 0 new to 1 old, by the seed.
 - `marks`: `tended laid looted cleared` (true while they last) and `did`. `PoiBody.did(spec, "help")`: that choice of its card was taken here in the last eight days. **Draw it:** more sacks, an open chest, a filled grave. When a mark changes, the body is grown again and exchanged.
 - `facts`: `war famine prosperity`. `PoiBody.land_at(spec, x, z)`: the land over or under the floor there. `PoiBody.steps(c, spec, from, to, wide)`: steps where the ground falls away.
-- `water` (its height over the floor), `back_m`, `way`: worldgen's, once its branch is in; until then NAN, 0, empty.
+- `water` (its height over the floor), `back_m`, `way`: worldgen's, once its branch is joined; until then NAN, 0, empty.
 
 ## Hooks: `c.hook(name, pos, yaw)`
 | name | what it does |
@@ -45,7 +45,7 @@ Lanes: `y sk w ct dg db cr` (creatures). Nobody edits another lane's file, so no
 | `inside`, `way` | the middle of a room, and the points that lead into it (foot of the stair, door): the journey test walks them by keys |
 | any other (`mouth`, `chest`, `fire`) | nothing by itself: ask `ValleyPlaces.bodies.hooks_of(place_id, "mouth")`, world position and yaw. DB: hang the dungeon's entrance on `mouth` |
 
-Lamps: `c.light(pos, colour, energy, range)`: they burn by night.
+Lamps: `c.lamp_light(role, pos, energy, range)`, role `lamp`, `ember`, `glow` or `crystal`: they burn by night. No colour literal in a script (`theme_lint` counts them).
 
 ## Steps
 A riser is **one voxel (0.125 m)**, at least one voxel deep, better 1.5. Two voxels (0.25 m) are his limit on paper and hold him in the living physics. A gap to walk through is 0.75 m wide and 1.75 m high.
@@ -62,8 +62,8 @@ The studio draws three quarters, a man's eyes at the spot, and 80 m off (can one
 
 ## How it stands in the world
 `PoiBody.site` lays it on the ground (sixteen ways tried, the evenest, its back to the wild), `PoiBodyStand` grows it on a worker as a player comes near: its own mesh to 110 m, half-metre cells beyond, solid within 160 m, the same with no display. It tells the ground it holds as the design's sites do (`PoiBody.keep_of`: `keep_rects`, `keep_clear`), and the woods and nature's set pieces keep off it. A place within 20 m of a dungeon's mouth (`design.entrances`) gets none: DB's mouth is its body. Kept by a save through what it is grown from: the seed, the store's marks, the days.
-**When worldgen's `design.places` is there** a row that carries `ground` and `y` is taken as it lies: middle, floor and yaw are worldgen's.
+**On worldgen's ground** (`claude/prod-worldgen-places`, PLACES_GROUND.md) a row of `RegionDesign.places` is taken as it lies: middle, floor and yaw are worldgen's, and `spec` tells `ground`, `water`, `back_m`, `way` and in `extras` `span_half lane_half drop_m deck_y edge_z` (heights over your floor). Read, tested on a made-up row, not run on a real country yet.
 The four landmarks of Belorgard's own valley (shrine, stones, falls, crag camp) stay what they are.
 
 ## Not done yet
-`design.places` is not read (worldgen's branch is not out). `c.flame` is kept but nobody draws a flame yet: use lamps. No body has been seen on a GPU.
+`c.flame` is kept but nobody draws a flame yet: use lamps. No body has been seen on a GPU.

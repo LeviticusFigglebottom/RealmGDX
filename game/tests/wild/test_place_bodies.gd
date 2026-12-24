@@ -11,6 +11,7 @@ extends SceneTree
 ##   PB8  on falling ground nothing hangs: what stands on its floor goes down into the land
 ##   PB9  it lies with its front to its visitor, off the road (PoiBody.site)
 ##   PB11 it tells the ground it holds as the design's sites do (keep_rects, keep_clear): nature's set pieces and the woods keep off it
+##   PB12 a ground laid by worldgen (RegionDesign.places) is read as it is
 ##   PB10 the same looks catch planted faults: a stone on the spot, a floor with no foundation, an act of no card, an act nobody sees
 ## Run: godot --headless --path game --script res://tests/wild/test_place_bodies.gd [-- kinds=windmill,crypt lane=w]
 
@@ -158,6 +159,7 @@ func _run() -> void:
 			continue
 		n += 1
 		_one(kind, wp)
+	_laid()
 	_gate("PB0", n > 0, "bodies looked at", str(n))
 	_planted(wp)
 
@@ -263,6 +265,19 @@ static func keeps_nothing(kind: String, keep: Dictionary, lie: Dictionary) -> St
 		if not (keep["keep_clear"] as Array).any(func(k: Vector3) -> bool: return Vector2(k.x, k.y).distance_to(w) <= k.z):
 			return "no circle holds %s" % q
 	return ""
+
+
+## A row as worldgen lays it (PLACES_GROUND.md) is taken as it lies.
+func _laid() -> void:
+	var g := {"kind": "windmill", "ground": "rise", "pos": Vector2(300, -40), "y": 12.5, "yaw": PI * 0.5, "back_m": 1.5, "water": "river", "water_y": 11.0, "water_at": Vector2(290, -40),
+		"way": PackedVector2Array([Vector2(310, -40), Vector2(330, -40)]), "span_half": 6.0}
+	var row := {"id": "wc:windmill:1_1", "poi": "windmill", "pos": Vector3(309, 12.5, -40), "ground": g}
+	var lie := PoiBody.site(SlopeGround.new(), "windmill", row)
+	var t := PoiBody.told(PoiBody.planned(row))
+	var plain := PoiBody.told(PoiBody.planned({"pos": Vector3.ZERO, "ground": "rise"}))
+	_gate("PB12", lie["mid"] == g["pos"] and float(lie["y"]) == 12.5 and float(lie["yaw"]) == PI * 0.5 and is_equal_approx(float(t["water"]), -1.5)
+		and float(t["extras"]["span_half"]) == 6.0 and (t["way"][0] as Vector2).is_equal_approx(Vector2(0, 10)) and plain.is_empty(),
+		"a ground worldgen laid is taken as it lies, its way in front; a row without one is not", "%s %s" % [lie, t])
 
 
 static func act_seen(kind: String, choice: String, before: Dictionary, plant := false) -> bool:

@@ -148,12 +148,30 @@ func tend(eyes: Array[Vector3], hour: float, night: float) -> void:
 			_tend_one(id, d)
 	for id: String in _busy.keys():
 		var b: Dictionary = _busy[id]
-		if WorkerThreadPool.is_task_completed(int(b["task"])):
-			WorkerThreadPool.wait_for_task_completion(int(b["task"]))
+		if bool(b.get("done", false)) or WorkerThreadPool.is_task_completed(int(b["task"])):
+			if not bool(b.get("done", false)):
+				WorkerThreadPool.wait_for_task_completion(int(b["task"]))
+				b["done"] = true
+			if rows.has(id) and _would_shut_in(id, (b["out"] as Array)[0], eyes):
+				continue                                 # when he has stepped out of it
 			_busy.erase(id)
 			if rows.has(id):
 				_set_down(id, (b["out"] as Array)[0], int(b["sig"]))
 			break                                     # one a call
+
+
+## A body that comes and goes with the hour (row `bands`) is not exchanged round somebody who stands in it: its walls would close on him.
+## (What an act changes is exchanged under his eyes: it is drawn so that he has room at the thing, PB4.)
+func _would_shut_in(id: String, made: Dictionary, eyes: Array[Vector3]) -> bool:
+	if not _up.has(id) or int((_up[id]["made"] as Dictionary).get("band", -1)) == int(made.get("band", -1)):
+		return false
+	var lie: Dictionary = rows[id]["lie"]
+	var half := PoiBody.half_of(String(rows[id]["kind"]))
+	for e in eyes:
+		var q := PoiBody.turn(Vector2(e.x, e.z) - (lie["mid"] as Vector2), -float(lie["yaw"]))
+		if absf(q.x) <= half.x and absf(q.y) <= half.y:
+			return true
+	return false
 
 
 static func _far_from(eyes: Array[Vector3], at: Vector3) -> float:
@@ -173,9 +191,7 @@ func spec_for(id: String) -> Dictionary:
 	var r: Dictionary = rows[id]
 	var more: Dictionary = state_of.call(id) if state_of.is_valid() else {}
 	more["band"] = PoiBody.band_at(String(r["kind"]), _hour)
-	for k: String in ["water", "back_m", "way", "ground", "extras"]:
-		if (r["row"] as Dictionary).has(k):
-			more[k] = r["row"][k]
+	more.merge(PoiBody.told(PoiBody.planned(r["row"])), true)
 	return PoiBody.spec_of(String(r["kind"]), int(r["seed"]), String(r["biome"]), String(r["culture"]), more)
 
 
@@ -193,8 +209,8 @@ func _y(x: float, z: float) -> float:
 func _floor(r: Dictionary) -> float:
 	var lie: Dictionary = r["lie"]
 	var row: Dictionary = r["row"]
-	if row.has("ground") and row.has("y"):
-		return float(row["y"])
+	if not PoiBody.planned(row).is_empty():
+		return float(PoiBody.planned(row)["y"])
 	var mid: Vector2 = lie["mid"]
 	if String(PoiBody.row(String(r["kind"])).get("lay", "level")) != "level":
 		return _y(mid.x, mid.y)
@@ -468,5 +484,6 @@ func _drop(id: String) -> void:
 
 func _exit_tree() -> void:
 	for id: String in _busy:
-		WorkerThreadPool.wait_for_task_completion(int((_busy[id] as Dictionary)["task"]))
+		if not bool((_busy[id] as Dictionary).get("done", false)):
+			WorkerThreadPool.wait_for_task_completion(int((_busy[id] as Dictionary)["task"]))
 	_busy.clear()
