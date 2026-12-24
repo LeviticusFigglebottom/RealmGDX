@@ -1,5 +1,7 @@
-# Result 1224_171704_worldgen (part, 11 to come, 18:43 UTC, by GT3)
+# Result 1224_171704_worldgen (final, 19:09 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ f9c0508bc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**Struck by the lead (QUEUE.md, 24 December 14:20 ET): what has no row here is not run.**
 
 **test_region_lands: red only by the size of its sample.** As asked (its default, 8 seeds of tiny and medium) one row is red in both runs, and the same on the shapes 9715e9a1: medium frozen, 3.9 lands on the mean, 4 wanted. With seeds=40 sizes=medium, the way the lane asked before, it is green: 4.0 on the mean, 200 worlds. region_planner.gd and this test have not changed since 5e8b9611, so no commit of this request brings it. The country sits on its limit there; a default of 40 seeds or a limit fit for 8 would end it.
 

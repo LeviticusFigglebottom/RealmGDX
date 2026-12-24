@@ -1,5 +1,7 @@
-# Result 1224_180226_worldgen (part, 2 to come, 19:07 UTC, by GT3)
+# Result 1224_180226_worldgen (part, 1 to come, 19:09 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 8436e2571; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**Struck by the lead (QUEUE.md, 24 December 14:20 ET): what has no row here is not run.**
 
 test_settlement_street_net is no suite; test_street_net is run in its place. The suites this list shares with 1224_171704_worldgen run once, here.
 
