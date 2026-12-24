@@ -28,7 +28,7 @@ no such suite on this commit
 
 ## Carried on by the new GT6 session, 2026-12-24 17:10 UTC
 - branch: claude/cloud-x-join4 @ 6062716f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **10 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 11
+- **10 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 12
 
 Suites that had no result when the usage limit struck run again here. The branch's newest commit 9e825366 changes one page of docs only, so 6062716f stands for it. test_fight_prompts is not on this branch.
 
@@ -46,7 +46,15 @@ Suites that had no result when the usage limit struck run again here. The branch
 | test_we_fire_weather | 6062716f | pass | 117 | 2.9 | 0 |
 | test_weather_acts | 6062716f | pass | 40 | 2.5 | 0 |
 | test_town_trade_rooms | 6062716f | pass | 312 | 3.7 | 0 |
+| test_z_audit2 | 6062716f | **FAIL** rc=1 | 469 | 4.9 | 0 |
 | test_settlement_actors | 6062716f | **FAIL** rc=1 | 84 | 2.8 | 0 |
+
+**test_z_audit2** @ 6062716f (rc=1, 469 s)
+```
+FAIL ZA1 the journey begins at 15:00, the stalls kept, the court sitting  [15:00, 2 of 5 stalls, court '']
+FAIL ZB1 the waystone offers no trip and says why  [{ "title": "Bridge-warden Edwin", "body": "\"Hold there.\" Bridge-warden Edwin stands in your way. \"By the Bridge Penny of the Empire of Osuric, 4 copper to cross. Hard: Fulk says a road is not a gift. Do you pay?\"", "notice": ": ", "choices": [{ "id": "pay", "text": "Pay 4 copper", "on": true, "hint": "Your purse holds 225 copper" }, { "id": "refuse", "text": "Refuse", "on": true, "hint": "4 copper goes on the roll, and the Empire of Osuric remembers it" }, { "id": "leave", "text": "Say nothing", "on": true, "hint": "Turn round and nothing
+FAIL ZB1 reading it gives one short line, no list of names  ['' | '"Hold there." Bridge-warden Edwin stands in your way. "By the Bridge Penny of the Empire of Osuric, 4 copper to cross. Hard: Fulk says a road is not a gift. Do you pay?"']
+```
 
 **test_settlement_actors** @ 6062716f (rc=1, 84 s)
 ```
