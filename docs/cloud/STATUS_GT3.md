@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 17:08 UTC, renewed by a script every quarter of an hour)
+(state of 17:23 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -44,14 +44,14 @@ Each RES file continued today has today's rows on top and the earlier sessions' 
 | 1223_163937_motion | claude/prod-motion-swim-one 08002f070 | 0 green, 0 not | - | test_n_water_rules.on_78f6c796 |
 | 1223_174337_worldgen | claude/prod-worldgen-water 43174f3a8 | 0 green, 0 not | - | test_great_water_word.on_a289a286, test_great_water_word_plant_forget.on_a289a286.MUST_FAIL, test_great_water_word_plant_old.on_a289a286.MUST_FAIL |
 | 1223_180636_creatures | claude/prod-roost-beast 2e38a2e42 | 0 green, 0 not | - | test_creature_voices.on_d7c2d764 |
-| 1223_181215_worldgen | claude/prod-worldgen-home 200a955b7 | 0 green, 0 not | - | test_region_far.on_50d05687, test_region_sweep.on_50d05687 |
-| 1224_015438_worldgen | claude/prod-worldgen-home 43c67ffa8 | 0 green, 0 not | - | test_biome_flora.on_50d05687, test_every_place_stands.on_50d05687, test_every_place_stands_b.on_50d05687, test_home_land.on_50d05687, test_kept_ground.on_50d05687 |
 | 1224_022847_creatures | claude/prod-roost-beast d7c2d764b | 0 green, 0 not | - | test_barrow_halls, test_beast_warns, test_biome_fauna, test_db_kinds, test_dungeon_roost, test_dungeon_space, test_every_script_loads, test_roost_beast, test_site_dungeon_build, test_site_dungeon_plan, test_wild_monsters |
 | 1224_023043_nature | claude/prod-nature-bodies 22fed4fa1 | 0 green, 0 not | - | test_biome_flora, test_boles, test_home_land, test_home_plants, test_nature, test_out_of_the_water, test_plant_bodies, test_shots_and_shrubs, test_shots_fly_through |
 | 1224_023229_worldgen | claude/prod-worldgen-water a289a2864 | 0 green, 0 not | - | test_every_script_loads, test_great_water, test_out_of_the_water, test_region_pages, test_region_plan, test_region_sweep |
 | 1224_025705_chart-survey | claude/prod-ui-chart-survey 16d80cc18 | 0 green, 0 not | - | test_compass_goal, test_every_script_loads, test_hud_layout, test_map_truth, test_pad_reach_all_screens, test_playable_wave4_wiring, test_player_screens, test_player_words, test_text_fit_largest, test_told_spell_keys, test_ui_safe_zone, test_whole_notices |
 | 1224_025722_chart-survey-b | claude/prod-ui-chart-survey 16d80cc18 | 0 green, 0 not | - | test_map_old_save, test_mouse_capture_modals, test_pages_ahead, test_playable_wave5_integrated, test_sk_lore, test_ui_skin, test_z_long_play |
-| 1224_030402_worldgen | claude/prod-worldgen-shapes 9715e9a1b | 0 green, 0 not | - | test_every_script_loads, test_region_landforms, test_region_plan, test_region_sweep, test_settlement_actors, test_settlement_build, test_settlement_doors, test_settlement_looks, test_settlement_people, test_settlement_placement, test_settlement_planner, test_settlement_reasons, test_settlement_services, test_settlement_tiers, test_street_net, test_town_duties, test_town_model |
+| 1224_030402_worldgen | claude/prod-worldgen-shapes 9715e9a1b | 0 green, 0 not | test_settlement_planner, test_settlement_looks, test_settlement_tiers | test_every_script_loads, test_region_landforms, test_region_plan, test_region_sweep, test_settlement_actors, test_settlement_build, test_settlement_doors, test_settlement_people, test_settlement_placement, test_settlement_reasons, test_settlement_services, test_street_net, test_town_duties, test_town_model |
+| 1224_171650_weapons | claude/prod-weapons-aim 12bc8e491 | 0 green, 0 not | - | test_arm_clear, test_bow_draw_pose, test_every_script_loads, test_hand_grip, test_projectile_aim, test_saddle_fight, test_shot_as_drawn, test_shoulder_attach, test_throwing, test_weapon_fit, test_windup_pose_face, test_z_first_hour |
+| 1224_171704_worldgen | claude/prod-worldgen-home f9c0508bc | 0 green, 0 not | - | data_tools, test_biome_flora, test_biome_looks, test_every_place_stands, test_every_place_stands_b, test_every_script_loads, test_home_land, test_home_land_climate, test_kept_ground, test_land_of, test_out_of_the_water, test_region_far, test_region_landforms, test_region_lands, test_region_pages, test_region_plan, test_region_sweep, test_settlement_build, test_settlement_doors, test_settlement_looks, test_settlement_people, test_settlement_placement, test_settlement_planner, test_settlement_tiers, test_ways_ridden_set_0, test_ways_ridden_set_1, test_ways_ridden_set_2, test_ways_ridden_set_3, test_ways_ridden_set_4, test_ways_ridden_set_5, test_ways_ridden_set_6, test_z_belorgard_fit |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
