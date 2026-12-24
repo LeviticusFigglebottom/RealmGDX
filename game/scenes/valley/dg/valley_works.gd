@@ -39,6 +39,11 @@ static var _cfg: Dictionary = {}
 ## Tests only: the rule of this name does not hold (&"" none): the planted faults of test_dg_works_e2e.
 static var planted: StringName = &""
 
+const LOT_M := 16.0                    # the squares the towns' houses are looked up by
+const LOT_RIM_M := 0.5
+
+var _lots := {}                        # Vector2i -> Array[Rect2]: the country's town houses, by square
+var _lots_of := 0                      # the design they are of
 var host: Node = null
 var world: ValleyWorld = null
 var visuals := true
@@ -954,7 +959,7 @@ func land_why(slot: int, p: Vector2) -> String:
 		return g
 	if home and not world.landscape._is_building_clear(p.x, p.y):
 		return "lot"
-	if not home and world.region != null and world.region.design != null and world.region.design.pads_mat(p.x, p.y) >= 0:
+	if not home and world.region != null and world.region.design != null and (world.region.design.pads_mat(p.x, p.y) >= 0 or _in_town_house(p)):
 		return "lot"
 	for k in _keep_near:
 		if Vector2(p.x - k.x, p.y - k.y).length_squared() < k.z * k.z:
@@ -963,6 +968,29 @@ func land_why(slot: int, p: Vector2) -> String:
 		if Geometry2D.get_closest_point_to_segment(p, leg[0], leg[1]).distance_to(p) < 1.4:
 			return "use"
 	return ""
+
+
+## Whether a house of one of the country's towns stands there. The towns' ground (pads_mat) has gaps within the longer
+## houses, so the houses are asked themselves: by squares of LOT_M, laid out once for a country.
+func _in_town_house(p: Vector2) -> bool:
+	var d: Object = world.region.design
+	if _lots_of != d.get_instance_id():
+		_lots_of = d.get_instance_id()
+		_lots.clear()
+		for rec: Dictionary in world.region.design.settlement_recs:
+			for b: Dictionary in rec["buildings"]:
+				var half: Vector2 = b["half"]
+				var r := Rect2((b["pos"] as Vector2) - half, half * 2.0).grow(LOT_RIM_M)
+				for x in range(floori(r.position.x / LOT_M), floori(r.end.x / LOT_M) + 1):
+					for z in range(floori(r.position.y / LOT_M), floori(r.end.y / LOT_M) + 1):
+						var k := Vector2i(x, z)
+						if not _lots.has(k):
+							_lots[k] = [] as Array[Rect2]
+						(_lots[k] as Array[Rect2]).append(r)
+	for r2: Rect2 in _lots.get(Vector2i(floori(p.x / LOT_M), floori(p.y / LOT_M)), []):
+		if r2.has_point(p):
+			return true
+	return false
 
 
 static func _is_grave(type: String) -> bool:
