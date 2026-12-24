@@ -1,6 +1,6 @@
-# Result 1224_010036_key-looks (part, 32 to come, by GT6)
+# Result 1224_010036_key-looks (part, 31 to come, by GT6)
 - branch: claude/prod-key-looks @ 565484fc; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 32 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **2 pass, 1 red, 31 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 Taken by GT6, 24 December 01:07 UTC. The long suite test_site_puzzles_by_hand runs in parts: once over all places without PH6, then PH6 place by place (REALM_PZ_QUICK=1 with REALM_PZ_ONLY).
 
@@ -10,6 +10,7 @@ Taken by GT6, 24 December 01:07 UTC. The long suite test_site_puzzles_by_hand ru
 |---|---|---|---|---|---|
 | test_z_audit2 | 565484fc | **FAIL** rc=1 | 257 | 4.3 | 0 |
 | test_key_by_the_look | 565484fc | pass | 165 | 3.3 | 0 |
+| test_every_script_loads | 565484fc | pass | 121 | 2.2 | 0 |
 
 **test_z_audit2** @ 565484fc (rc=1, 257 s)
 ```
