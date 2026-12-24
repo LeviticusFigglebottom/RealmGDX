@@ -5,7 +5,7 @@ What a player does, how it works, what is proved and what is not. Code: `game/wo
 ## What he does
 - The foreman at the old quarry sells a pick (30) and a spade (14). `[` (pad LB + L3) takes one in hand, again the other, again none.
 - Attack is a stroke at the cell he looks at, within 2.6 m. Turf and earth go fast with a spade; stone wants the pick and three blows a cell. A heavy blow takes up to three cells of loose ground.
-- Earth is carried as clods (at most 60) and Block puts one back. Twenty-eight cells of stone are a measure of stone, twelve of iron ore one of iron, twenty of silver ore one of luxury goods, straight into the one pack; the line on the HUD counts them ("Pick: iron ore (7 of 12)"). A cell takes a minute of the world's time in earth, eight in rock, fourteen in iron ore, twenty-two in silver.
+- Earth is carried as clods (at most 60) and Block puts one back. Twenty-eight cells of stone are a measure of stone, five of iron ore one of iron, thirteen of silver ore one of luxury goods, straight into the one pack; the line on the HUD counts them ("Pick: iron ore (3 of 5)"). A cell takes a minute of the world's time in earth, eight in rock, fourteen in iron ore, twenty-two in silver.
 - Ore lies in veins through the stone. The stone beside a vein is stained red, so it can be found and followed.
 - Roads, water, a building's ground, anything a wall or trunk stands on, and the story's places are refused in words. The town's ground and the farmer's fields can be dug and are a deed (`Dig`) with whoever saw it, once for every dozen cells.
 - In a hole he cannot climb out of, [E] helps him out.

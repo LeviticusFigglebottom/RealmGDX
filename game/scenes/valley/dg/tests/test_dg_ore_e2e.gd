@@ -8,7 +8,7 @@ extends "res://scenes/valley/dg/tests/test_dg_earth_e2e.gd"
 ##          ground: under twice honest mixed work (166 copper a day, lane N). Planted: at a measure a cell it is far over
 ## Exit code = failures. Run: godot --headless --path game --script res://scenes/valley/dg/tests/test_dg_ore_e2e.gd
 
-const HONEST_CP := 166.0               # a day of mixed work (docs/cloud/STATUS_N.md, test_n_mixed_week_e2e)
+const HONEST_CP := 98.0                # a day of mixed work (test_n_mixed_week_e2e on 24 December's market; 166 while the board opened at four times base)
 const DAY_MIN := 600                   # ten hours at the face
 const DAYS := 5
 
