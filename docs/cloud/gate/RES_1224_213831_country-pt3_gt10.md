@@ -1,6 +1,6 @@
-# Result 1224_213831_country-pt3_gt10 (part, 2 to come, by GT10)
+# Result 1224_213831_country-pt3_gt10 (part, 1 to come, by GT10)
 - branch: claude/pc-country-pt3 @ bff5aa4f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **5 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **5 pass, 3 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 **Taken by GT10, 21:40 UTC: test_projectile_aim, test_cloak_falls, test_shoulder_closed, test_hand_grip, test_saddle_fight, test_throwing.** What is not named here is free.
 
@@ -13,6 +13,7 @@
 | test_cloak_falls [--fixed-fps 60] | bff5aa4f | pass | 57 | 2.6 | 0 |
 | test_shoulder_closed | bff5aa4f | pass | 530 | 2.7 | 0 |
 | test_throwing (again) [--fixed-fps 60] | bff5aa4f | **FAIL** rc=1 | 183 | 3.9 | 0 |
+| trace_gt10_throwing (copy_that_prints_the_target) [--fixed-fps 60] | bff5aa4f | **FAIL** rc=1 | 191 | 3.8 | 0 |
 
 **test_throwing [--fixed-fps 60]** @ bff5aa4f (rc=1, 246 s)
 ```
@@ -24,4 +25,15 @@ TEST throwing FAIL (21 checks, 1 failed)
 ```
 CHECK FAIL REST he can take it up life
 TEST throwing FAIL (21 checks, 1 failed)
+```
+
+**trace_gt10_throwing (copy_that_prints_the_target) [--fixed-fps 60]** @ bff5aa4f (rc=1, 191 s)
+```
+CHECK FAIL REST he can take it up life
+TEST throwing FAIL (21 checks, 1 failed)
+```
+
+trace_gt10_throwing (copy_that_prints_the_target) [--fixed-fps 60] @ bff5aa4f, lines asked for:
+```
+TRACE target { "id": "horses:own_knight", "pos": (30.60004, 2.430027, 27.00596), "reach": 1.9, "fixed": true, "what": "untie", "horse": "own_knight", "kind": "life", "provider": "horses", "distance_m": 1.13716053962708, "angle_deg": 139.604870711943, "score": 138.427833949705 } heap at (31.337, 2.452, 27.272) he (31.337, 2.430027, 27.872)
 ```
