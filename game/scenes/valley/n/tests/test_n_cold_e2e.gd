@@ -80,9 +80,9 @@ func _run() -> void:
 	v.player_actor.sprint = true
 	v.player_actor.velocity = Vector3(4.0, 0.0, 0.0)
 	var run: Dictionary = ValleyNeeds.body_env(v, v.local_slot, {})
+	var furs: Dictionary = ValleyNeeds.body_env(v, v.local_slot, {"insulation": 0.4})
 	v.player_actor.sprint = false
 	v.player_actor.velocity = Vector3.ZERO
-	var furs: Dictionary = ValleyNeeds.body_env(v, v.local_slot, {"insulation": 0.4})
 	_ok("CO04", "warm clothes and a hot meal count on top of moving, they are not lost", float(furs["insulation"]) > float(run["insulation"]) + 0.2, "%.2f bare, %.2f in furs" % [run["insulation"], furs["insulation"]])
 	_ok("CO04", "moving keeps more of the cold off than standing", float(run["insulation"]) > float(still["insulation"]))
 
