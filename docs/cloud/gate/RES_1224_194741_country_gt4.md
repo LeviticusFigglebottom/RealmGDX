@@ -4,7 +4,7 @@
 
 **test_out_of_the_water OW7 (45 kg, from (-76, 22) toward (-97, 2)) is the known deep spot, red on cd8bfaac and look's 02115305 as well; green on slopes' water 3894df29, whose newer 34bdca2a (1224_200521_weapons-slopesW2) is being run now.**
 
-**test_overhaul_p4_valley_world P4-06 came with next6's first batch (c1294f9b): green on 8945d9a0 just before the join (85 mesh surfaces, 0 confetti, every MultiMesh ranged), here 186 surfaces (limit 120), 45 boxes under 15 cm drawn one by one, and one MultiMesh without a range.** A local copy of the test that names the meshes is waiting to run (gt4_p4_names).
+**test_overhaul_p4_valley_world P4-06 came with next6's first batch (c1294f9b): green on 8945d9a0 just before the join (85 mesh surfaces, 0 confetti, every MultiMesh ranged), here 186 surfaces (limit 120), 45 boxes under 15 cm drawn one by one, and one MultiMesh without a range.** Green on look-ground 3144d7e6 too. **All of the added ones belong to the small barrow under the ground** (`ValleySmallDungeon`, counted while he stands in the valley, by a local copy of the test that names each mesh, row gt4_p4_names): BarrowSecret/Crescents 36 boxes, Scratches 24, TheNinth 7, its two false walls; BarrowTraps/Thread 12, 12 more, LooseStones 6, and Web, the MultiMesh of 704 without a range; BarrowEnd's hero, shield and chest; BarrowThings/Record 2. So the cure is DB's: hide those four nodes until he is at the barrow (the test does not count what is hidden) or give them a range, and lay the crescents and scratches as one mesh each.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
