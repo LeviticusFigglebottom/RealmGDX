@@ -412,6 +412,9 @@ func _steal(st: Dictionary, quiet := false) -> Dictionary:
 	await frames(4)
 	if not ("steal" in LJ.card_ids(v)):
 		print("    stall card: %s, prompt '%s'" % [str(LJ.card_ids(v)), LJ.prompt(v)])
+		if "arrest:pay" in LJ.card_ids(v):      # the watch was quicker than his second go: he settles for the first, and comes again
+			await press_card("arrest:pay")
+			await frames(30)
 		await close_all()
 		return {}
 	var n0 := _recs.size()
