@@ -445,14 +445,7 @@ func _slot_top(s: int, ms: int, x: float, y: float, z: float, mottle := true) ->
 	if p2.a > 0.5:
 		c = c.lerp(Color(p2.r, p2.g, p2.b, c.a), smoothstep(0.38, 0.14, m2) * 0.45)
 	var k := 1.0 + (m2 - 0.5) * pb.g
-	var snow_able := c.a > 1.5
-	c = Color(c.r * k, c.g * k, c.b * k, 1.0)
-	if snow_able and pb.a > 0.5:
-		var pa := _pc(s, C_PARAM_A)
-		var f := _snow_lies(s, x, y, z, pa)
-		c = c.lerp(_pc(s, C_SNOW) * (0.94 + 0.06 * float(3 - ms % 4) / 3.0), f)
-		c.a = 1.0
-	return c
+	return Color(c.r * k, c.g * k, c.b * k, 1.0)
 
 
 ## The bed of layered rock at a point (lk_bed in region_look.gdshaderinc, without its dirt lines and weather).
@@ -485,11 +478,17 @@ static func lowest_snow(fall: PackedFloat64Array) -> float:
 	return -INF if fall[0] < INF and fall[2] * 1.3 - 0.15 - DRIFT_LEAST > -0.05 else fall[0] - fall[1]
 
 
-## How much of the ground such a snow covers at a place, 0..1: level, open, untrodden (_snow_lies, and lk_slot in the shader).
-static func snow_covers(fall: PackedFloat64Array, x: float, y: float, z: float) -> float:
+## How deep such a snow lies at a height, 0..1: on level, open, untrodden ground (_snow_much, and lk_snow_much in the shader).
+static func snow_much(fall: PackedFloat64Array, y: float) -> float:
 	if fall[0] == INF:
 		return 0.0
-	return smoothstep(-0.05, 0.05, lerpf(fall[2], fall[3], smoothstep(fall[0] - fall[1], fall[0] + fall[1], y)) * 1.3 - 0.15 - drift_at(x, z))
+	return lerpf(fall[2], fall[3], smoothstep(fall[0] - fall[1], fall[0] + fall[1], y))
+
+
+## How much of the ground snow so deep covers at a place, 0..1 (lk_snow_edge in the shader). Where lands meet, their depths are added
+## by their shares of the place, and one edge is drawn through the sum.
+static func snow_edge(much: float, x: float, z: float) -> float:
+	return smoothstep(-0.05, 0.05, much * 1.3 - 0.15 - drift_at(x, z)) * smoothstep(0.0, 0.05, much)
 
 
 const DRIFT_LEAST := -0.02             # drift_at's lowest: 0.5 less its three waves
@@ -504,10 +503,15 @@ static func drift_at(x: float, z: float) -> float:
 const TRODDEN := {F.Mat.VERGE: 0.3, F.Mat.DIRT: 0.5, F.Mat.RUT: 0.75}
 
 
-func _snow_lies(s: int, x: float, y: float, z: float, pa: Color, trodden := 0.0) -> float:
+## How deep land s's snow lies on a top cell of `ms`, 0..1.
+func _snow_much(s: int, y: float, ms: int) -> float:
+	var mat := ms / 4
+	var told := F.Mat.VERGE * 4 if mat in [F.Mat.DIRT, F.Mat.RUT, F.Mat.SOIL, F.Mat.STUBBLE] else ms
+	if _pc(s, told).a <= 1.5 or _pc(s, C_PARAM_B).a <= 0.5:
+		return 0.0
+	var pa := _pc(s, C_PARAM_A)
 	var how := _pc(s, C_SNOW_HOW)
-	var much := lerpf(how.r, how.g, smoothstep(pa.r - pa.g, pa.r + pa.g, y)) * (1.0 - trodden)
-	return smoothstep(-0.05, 0.05, much * 1.3 - 0.15 - drift_at(x, z))
+	return lerpf(how.r, how.g, smoothstep(pa.r - pa.g, pa.r + pa.g, y)) * (1.0 - float(TRODDEN.get(mat, 0.0)))
 
 
 ## How much snow lies on a top cell of `ms` (material * 4 + shade) at a point, 0..1, as the ground draws it: for whoever
@@ -520,18 +524,14 @@ func snow_at(x: float, y: float, z: float, ms: int) -> float:
 	var fx := g.x - float(i0)
 	var fz := g.y - float(j0)
 	var out := 0.0
-	var mat := ms / 4
-	var trodden: float = TRODDEN.get(mat, 0.0)
-	var told := F.Mat.VERGE * 4 if mat in [F.Mat.DIRT, F.Mat.RUT, F.Mat.SOIL, F.Mat.STUBBLE] else ms
 	for c4 in 4:
 		var tx := _texel(i0 + (c4 & 1), j0 + (c4 >> 1))
 		var wgt := (fx if (c4 & 1) else 1.0 - fx) * (fz if (c4 >> 1) else 1.0 - fz) * (1.0 - float(tx[3]))
 		for side in 2:
-			var s := int(tx[side])
-			if _pc(s, told).a > 1.5 and _pc(s, C_PARAM_B).a > 0.5:
-				var pa := _pc(s, C_PARAM_A)
-				out += wgt * (float(tx[2]) if side == 1 else 1.0 - float(tx[2])) * _snow_lies(s, x, y, z, pa, trodden)
-	return clampf(out, 0.0, 1.0)
+			var share := wgt * (float(tx[2]) if side == 1 else 1.0 - float(tx[2]))
+			if share > 0.0:
+				out += share * _snow_much(int(tx[side]), y, ms)
+	return snow_edge(out, x, z)
 
 
 ## The mottle at a point, 0..1: a warped swell `scale` across with a finer octave, so patches have ragged, organic
@@ -557,16 +557,26 @@ func ground_colour(x: float, y: float, z: float, ms: int, grain := true, mottle 
 		+ VLB._hash2(int(floor(x * 2.0)), int(floor(z * 2.0)), 923) * 0.3
 	var dith := float(blend.get("shader_dither", 0.55)) if grain else 0.0
 	var out := Color(0, 0, 0)
+	var much := 0.0
+	var snow := Color(0, 0, 0, 0)
 	for c4 in 4:
 		var tx := _texel(i0 + (c4 & 1), j0 + (c4 >> 1))
 		var wgt := (fx if (c4 & 1) else 1.0 - fx) * (fz if (c4 >> 1) else 1.0 - fz)
 		var t: float = tx[2]
+		for side in 2:
+			var share := wgt * (t if side == 1 else 1.0 - t) * (1.0 - float(tx[3]))
+			var deep := share * _snow_much(int(tx[side]), y, ms) if share > 0.0 else 0.0
+			if deep > 0.0:
+				much += deep
+				snow += _pc(int(tx[side]), C_SNOW) * deep
 		var td := clampf(t + (gn - 0.5) * dith * minf(1.0, 4.0 * t * (1.0 - t) * 2.0), 0.0, 1.0)
 		td = smoothstep(0.25, 0.75, td)
 		var ca := _slot_top(int(tx[0]), ms, x, y, z, mottle)
 		var cb := _slot_top(int(tx[1]), ms, x, y, z, mottle)
 		var c := ca.lerp(cb, td).lerp(base, float(tx[3]))
 		out += c * wgt
+	if much > 0.0:
+		out = out.lerp(snow / much * (0.94 + 0.06 * float(3 - ms % 4) / 3.0), snow_edge(much, x, z))
 	out.a = 1.0
 	return out
 

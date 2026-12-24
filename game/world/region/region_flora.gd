@@ -161,7 +161,7 @@ func _read_snow(ids: Array, seen: Dictionary) -> void:
 				seen[v2] = true
 
 
-## How much of the ground at (x, z), y high, is snow, 0..1: the sum the ground's look draws (RegionBiomeLook.snow_at), from the design
+## How much of the ground at (x, z), y high, is snow, 0..1: the edge the ground's look draws (RegionBiomeLook.snow_at), from the design
 ## itself, not from the look's map: workers make that, and what grows must not hang on who is first.
 func snow_share(x: float, z: float, y: float) -> float:
 	if y < _snow_from:
@@ -171,8 +171,8 @@ func snow_share(x: float, z: float, y: float) -> float:
 	var out := 0.0
 	for i in w.size():
 		tot += w[i]
-		out += w[i] * RegionBiomeLook.snow_covers(_snow[i], x, y, z)
-	return out / maxf(tot, 0.0001)
+		out += w[i] * RegionBiomeLook.snow_much(_snow[i], y)
+	return RegionBiomeLook.snow_edge(out / maxf(tot, 0.0001), x, z)
 
 
 const SNOW_FROM := Vector2(0.25, 0.5)      # share of snow in which the first leafy kind gives way, and the last
