@@ -154,7 +154,7 @@ func _run() -> void:
 			seen[k] = lane
 	_gate("PB1", twice.is_empty(), "no kind has two bodies", ", ".join(twice))
 	var n := 0
-	for kind: String in PoiBody.rows():
+	for kind: String in PoiBody.rows().keys().filter(func(q: String) -> bool: return not q.contains(":")):       # "site:" is no kind of the 88 (what the camp leaves, cloud WE)
 		if (not only.is_empty() and kind not in only) or (a.has("lane") and String(a["lane"]) != String(PoiBody.row(kind)["lane"])):
 			continue
 		n += 1

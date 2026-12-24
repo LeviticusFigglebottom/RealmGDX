@@ -5,7 +5,7 @@
  "camp": {
   "tracks": "Many hooves and four cart wheels, all going one way: {dir}, a walk of some {dist} paces. The dung is dry on this side and green on that.",
   "next": "\"When {season} comes we strike the tents and go {dir}, {dist} paces or so. The horses know the way better than we do.\"",
-  "heard": "\"The felt tents? They have moved with the season. {dir} of here now, {dist} paces.\"",
+  "heard": "\"The felt tents? They have moved with the season, and stand {dir} of here now, {dist} paces.\"",
   "moved": "Before light they struck the tents and went. The ashes are still warm."
  },
  "words": {

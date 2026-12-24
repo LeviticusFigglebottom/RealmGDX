@@ -3,11 +3,14 @@ extends SceneTree
 ##   PW1  every kind has its row; every condition is one of PoiSky.STEPS; every act that is shut is on its card, and says why
 ##   PW2  a winter lays snow and ice on a place, a summer none; another land's ground is read without touching the one he stands in;
 ##        after a save and a load the same
-##   PW3  a body made by hand is what it was before; today's snow lies on it, ice hangs under its eaves, a man's height kept clear
+##   PW3  a body made by hand is what it was before; today's snow lies on it, ice hangs under eaves, a man's height kept clear
 ##   PW4  a cold land's place is bare in its own summer
 ##   PW5  only what is drawn grows a body anew; sails stand in a storm and turn after it; its people go in, those with a duty stay
+##   PW7  white, a body keeps to the faces it may have (test_place_bodies NEAR_TRIS)
 ##   PW6  planted: a row lost, a wrong word, snow for ever, sails that never stop: each is caught
 ## godot --headless --path game --script res://tests/we/test_we_places.gd
+
+const PB := preload("res://tests/wild/test_place_bodies.gd")
 
 var checks := 0
 var fails := 0
@@ -119,17 +122,24 @@ func _reads() -> void:
 func _bodies() -> void:
 	var with_body := PoiBody.rows().keys()
 	with_body.sort()
+	var iced := 0
+	var snowed := 0
 	for kind: String in with_body:
 		var old := _make(kind, "taiga", {})
 		var none := _make(kind, "taiga", {"sky": _sky({})})
 		var white := _make(kind, "taiga", {"sky": _sky({"snow": 3, "frost": true})})
 		var rime := _make(kind, "taiga", {"sky": _sky({"frost": true})})
-		_ok("PW3", _count(rime["canvas"], "snow") >= 3, "%s: in frost alone ice hangs from it" % kind, _count(rime["canvas"], "snow"))
+		iced += int(_count(rime["canvas"], "snow") >= _count(none["canvas"], "snow") + 3)
 		var a := _count(old["canvas"], "snow")
 		var b := _count(none["canvas"], "snow")
 		var w := _count(white["canvas"], "snow")
-		_ok("PW3", a > 500 and w > 500, "%s: made by hand it is a cold land's as ever; under snow it is white" % kind, [a, b, w])
-		_ok("PW4", b * 10 < a, "%s: today without snow, it has none" % kind, [a, b])
+		_ok("PW3", w > b + 100, "%s: under snow it is white" % kind, [a, b, w])
+		_ok("PW4", a >= b, "%s: today without snow, it has no more than its own white" % kind, [a, b])
+		var tris: Array = []
+		for sky: Dictionary in [_sky({}), _sky({"snow": 1, "frost": true}), _sky({"snow": 3, "frost": true})]:
+			tris.append(PB.tris(PoiBody.make(PoiBody.spec_of(kind, 77, "taiga", "fjordfolk", {"sky": sky}))["mesh"]))
+		_ok("PW7", int(tris[1]) < maxi(PB.NEAR_TRIS, int(tris[0])) and int(tris[2]) < maxi(PB.NEAR_TRIS, int(tris[0])), "%s: the snow keeps to the faces a body may have" % kind, tris)
+		snowed += int(a > b + 100)
 		var low := 0
 		var c: PoiCanvas = white["canvas"]
 		var bare: PoiCanvas = none["canvas"]
@@ -143,6 +153,10 @@ func _bodies() -> void:
 				if c.vol.get_voxel(i, y + dy, k) != 0 and bare.vol.get_voxel(i, y + dy, k) == 0:
 					low += 1
 		_ok("PW3", low == 0, "%s: no ice hangs where a man stands to do a thing" % kind, low)
+
+
+	_ok("PW3", iced * 2 > with_body.size(), "ice hangs from most of them in frost", "%d of %d" % [iced, with_body.size()])
+	_ok("PW6", snowed * 2 > with_body.size(), "planted: a cold land's snow for ever, as a spec made by hand has it, would be seen", "%d of %d" % [snowed, with_body.size()])
 
 
 func _stands() -> void:

@@ -327,16 +327,16 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 				land[i + k * c.sx] = clampi(c.gy + int(roundf(land_at(spec, float(i - c.cx) * S, float(k - c.cz) * S) * PoiCanvas.INV)), 2, c.sy - 4)
 		if open:
 			c.stand = land.duplicate()
+	if bool((spec["sky"] as Dictionary)["live"]):                  # today's snow lies on it (PoiSky.lay), not a cold land's snow for ever
+		c.traits = c.traits.duplicate()
+		c.traits["snow_cap"] = 0.0
 	scr.call(&"draw", c, spec)
 	var passes: Array = r.get("passes", ["state", "land"])
 	if "state" in passes:
 		PoiSetpieceGrammar._state_pass(c, spec)
 	if "land" in passes:
-		if bool((spec["sky"] as Dictionary)["live"]):              # today's snow lies on it, not a cold land's snow for ever
-			c.traits = c.traits.duplicate()
-			c.traits["snow_cap"] = 0.0
 		PoiSetpieceGrammar._biome_pass(c, spec)
-		PoiSky.lay(c, spec)
+	PoiSky.lay(c, spec)
 	_found(c, land, open)
 	c.clear_border()
 	c.sweep_floaters(land)

@@ -165,7 +165,29 @@ static func lay(c: PoiCanvas, spec: Dictionary) -> void:
 	if bool(s["frost"]):
 		_icicles(c, 0.10 + 0.06 * float(int(s["snow"])))
 	if int(s["snow"]) > 0:
-		c.snow_pass(SNOW_AMOUNT[int(s["snow"])])
+		_snow(c, SNOW_AMOUNT[int(s["snow"])])
+
+
+## Snow on every top, one voxel, by the clod: whole patches of one shade, so that a wide roof is a few faces and not thousands.
+static func _snow(c: PoiCanvas, share: float) -> void:
+	var shades := c.ids("snow")
+	if shades.is_empty():
+		return
+	var hot := {}
+	for r: String in ["ember", "lamp", "glow", "crystal", "water"]:
+		for v: int in c.ids(r):
+			hot[v] = true
+	var b := PoiCanvas.BORDER
+	for k in range(b, c.sz - b):
+		for i in range(b, c.sx - b):
+			var t := c.vol.get_column_top(i, k)
+			if t < c.gy or t >= c.sy - 3 or hot.has(c.vol.get_voxel(i, t, k)):
+				continue
+			@warning_ignore("integer_division")
+			if share < 1.0 and c.h((i + (k / 7) % 3) / 5, (k + (i / 9) % 2) / 5, 19) > share:
+				continue
+			@warning_ignore("integer_division")
+			c.vol.set_voxel(i, t + 1, k, shades[int(c.h(i / 14, k / 14, 23) * shades.size()) % shades.size()])
 
 
 ## Trodden earth and paths in patches the shade of wet soil.

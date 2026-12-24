@@ -6,6 +6,7 @@ extends SceneTree
 ##   CR3  in each season the camp stands on that one, under its own id, and the others are what it left, which name it
 ##   CR4  the tracks, its people and a traveller name the way and the distance, and it is true
 ##   CR5  worldgen's own grounds are taken as they are
+##   CR7  the ground it has left: drawn, nothing hanging, the acts of its card at their things
 ##   CR6  planted: a camp that stays the year round, a way told wrong: caught
 ## godot --headless --path game --script res://tests/we/test_we_camp.gd
 
@@ -99,6 +100,12 @@ func _run() -> void:
 	var given := [WildCountry._row("nomad_camp", Vector3(300, 0, 420), "page", {"ground": {"grounds": [{"pos": Vector2(1, 2), "y": 3.0, "season": ["spring", "summer"]}, {"pos": Vector2(500, 2), "y": 5.0, "season": ["autumn", "winter"]}]}})]
 	CampRounds.plan(1, t, wc, given)
 	_ok("CR5", (given[0]["rounds"][1]["pos"] as Vector3) == Vector3(500, 5, 2) and CampRounds.at_in(given[0], "winter") == 1 and CampRounds.at_in(given[0], "summer") == 0, "worldgen's own grounds", given[0]["rounds"])
+	for sl: float in [0.0, 0.08]:
+		var rel := PoiBody.relief(CampRounds.OLD, Vector2.ZERO, 0.0, 0.0, func(x: float, _z: float) -> float: return -x * sl)
+		var left := PoiBody.make(PoiBody.spec_of(CampRounds.OLD, 9, "steppe", "hearthfolk", {"relief": rel, "keep_canvas": true}), false)
+		var on_card := wc.wp.choices_of(CampRounds.OLD, ["day"] as Array[String]).map(func(c: Dictionary) -> String: return "act:" + String(c["id"]))
+		var hooks: Array = (left["hooks"] as Array).map(func(h: Dictionary) -> String: return String(h["kind"]))
+		_ok("CR7", (left["faces"] as PackedVector3Array).size() > 100 and hooks.size() == 2 and hooks.all(func(h: String) -> bool: return h in on_card) and int(left["floaters"]) == 0, "what it leaves is drawn on a slope of %.2f, each act of its card at its thing" % sl, [hooks, left["floaters"], left["tall"]])
 	var stays := _rows()
 	stays[0]["rounds"] = [{"pos": stays[0]["pos"], "seasons": CampRounds.SEASONS}]
 	var lie := CampRounds.tracks(camp, old, dirs)

@@ -141,6 +141,23 @@ func _storm(p: Variant, at: Vector3) -> void:
 	v.set_live_weather("auto")
 
 
+var _white := ""
+
+
+## The body a spec grows on even ground: the ground under the real one is read to the centimetre and comes in finer once its page is built.
+static func _grown(spec: Dictionary) -> String:
+	return String(PoiBody.make(spec, false)["vdigest"])
+
+
+## What a body was grown from then and now, where the two are not alike.
+func _unlike(a: Dictionary, b: Dictionary) -> String:
+	var out: Array[String] = []
+	for k: String in a:
+		if str(a[k]) != str(b.get(k)):
+			out.append("%s: %s, now %s" % [k, a[k], b.get(k)])
+	return "; ".join(PackedStringArray(out))
+
+
 func _seasons(p: Variant, at: Vector3) -> void:
 	var v: LivingValley = p.v
 	var noon := posmod(12 * 60 - posmod(p.tick(), 1440), 1440)
@@ -149,10 +166,15 @@ func _seasons(p: Variant, at: Vector3) -> void:
 	v.apply_live_weather_to_scene()                            # the sky's own look comes every two seconds
 	await _settled(p)
 	var pl := _pl(v)
-	var autumn := _dig(pl)
-	var sky0 := pl.sky_of_place(v, pl.plan_row(_id))
+	await p.frames(300)                                        # until the land he stands in has settled over him
+	v.apply_live_weather_to_scene()
 	await p.key("F5")
 	await p.frames(20)
+	await _settled(p)
+	var autumn := _dig(pl)
+	var sky0 := pl.sky_of_place(v, pl.plan_row(_id))
+	var spec0 := pl.bodies.spec_for(_id)
+	print("  F5 under %s, %s" % [v.session.weather_sim.surface_land(), pl.sky_of_place(v, pl.plan_row(_id))])
 	var sky := sky0
 	var days := 0
 	while days < 60 and not (int(sky["snow"]) >= 2 and String(sky["season"]) == "winter" and not bool(sky["storm"]) and String(sky["state"]) != "snow"):
@@ -163,6 +185,7 @@ func _seasons(p: Variant, at: Vector3) -> void:
 		sky = pl.sky_of_place(v, pl.plan_row(_id))
 	await _settled(p)
 	var white := _dig(pl)
+	_white = _grown(pl.bodies.spec_for(_id))
 	_gate("WJ3", String(sky0["season"]) != "winter" and int(sky0["snow"]) < 2 and int(sky["snow"]) >= 2 and white != autumn, "from autumn into winter: snow lies on the mill", "%d days on: %s; it was %s" % [days, sky, sky0])
 	var card := await _card(p, at)
 	var led := PoiSky.leads(KIND, pl.sky_of_place(v, pl.plan_row(_id)))
@@ -174,8 +197,8 @@ func _seasons(p: Variant, at: Vector3) -> void:
 	var sig := PoiSky.sig(KIND, pl.sky_of_place(v, pl.plan_row(_id)))
 	await _load(p)
 	pl = _pl(v)
-	_gate("WJ4", _dig(pl) == autumn, "F9 over the change of season: the autumn's mill, voxel for voxel", "%s, %s" % [_dig(pl), autumn])
-	_gate("WJ4", str(pl.sky_of_place(v, pl.plan_row(_id))) == str(sky0), "under the autumn's sky", str(pl.sky_of_place(v, pl.plan_row(_id))))
+	_gate("WJ4", _grown(spec0) == _grown(pl.bodies.spec_for(_id)) and _grown(spec0) != _white, "F9 over the change of season: the autumn's mill, voxel for voxel", _unlike(spec0, pl.bodies.spec_for(_id)))
+	_gate("WJ4", str(pl.sky_of_place(v, pl.plan_row(_id))) == str(sky0), "under the autumn's sky", "%s, it was %s; over him %s" % [pl.sky_of_place(v, pl.plan_row(_id)), sky0, v.session.weather_sim.surface_land()])
 	ValleyOrientation.pass_minutes(v, 1440 * days)
 	v.apply_live_weather_to_scene()
 	await _settled(p)
