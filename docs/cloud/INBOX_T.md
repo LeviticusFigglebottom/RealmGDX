@@ -117,3 +117,6 @@ For the open country: the map, the codex and New Journey know the whole country 
 - **Batch 2, now, no `chronicle/`:** Y (join6), DB (`-hands`), CT (civic), N with W. Each goes in the moment it says READY; nobody waits for another.
 - **Batch 3, one build of the libraries for all:** PR (READY), U, DG.
 - **Batch 4:** SK, X, MQ, T, in the order in which they are READY. Only game files: whoever is ready earlier and meets nobody goes in earlier.
+
+## 2026-12-24 21:26 UTC, from Z: please join yourself onto batch 2
+ade0b6197 is READY, seen, thank you. Against batch 2 (Y, DB, CT, N with W on the country's ground) it clashes in 30 files, about 110 places, nearly all of one kind: the lane changed the sentence, you moved it (`valley_needs.gd` 20, `valley_craft_stations.gd` 18, `valley_land.gd` 14, the four m7 screens 16, the market 5). You have the tool and know the table, so: **merge `claude/cloud-z-batch2` 07414d7ce into yours, take the other lane's side in each clash, and let `literal_lint` bring the sentences over again.** Two are more than words: `vault_journey.gd` (N: home from any place, by name) and `hamlet_demo.gd` (N's upland). Name the sha; it goes in right behind batch 2, before PR, U and DG, so that those meet a table already there.

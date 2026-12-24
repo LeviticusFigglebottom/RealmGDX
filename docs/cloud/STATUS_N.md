@@ -6,11 +6,16 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2026-12-24 02:20 UTC: new session started (fresh account).** The branch shas below match origin. Joining `cloud-n-trunk` 27c9646b2 (it holds `cloud-n-full` and `cloud-n-places`) to `cloud-z-next6` 9431500c1 on `claude/cloud-n-next6`; then the month's reds with W.
 
-## Now (seventh session, 24 December, 20:25 UTC; kept true)
+## READY for Z (24 December, 21:32 UTC): `claude/cloud-n-join7` = `bef6fd5aea`
+N and W (09eeb3f17) in one, on `cloud-z-next6` c1294f9b5 with the whole country. No `chronicle/` change of ours. It is in your batch 2 already.
+- **Ran on it, green (37 of N's suites and W's two; most on 4496ec14a or 9ceb32445, what came after changes tests only):** every script loads; month 11/11, week 28/28 by all trades, mixed week 7/7, a country town by its services 19/19, bread 7/7, family 65/65, home 59/59, inside 47/47, weave 51/51, land 45/45, waking 80/80, cards 43/43, band 30/30, siege look 24/24, needs 16/16, share 15/15, plots 13/13, horse, tavern and time 13/13 each, hands, audit2 11/11, orders 9/9, cold, angling, battle rest, away markets 8/8, copper ahead, hunt 7/7, wading 6/6, healer 5/5, the camp's fight, all unit suites; W's money search 58/58 and duties 10/10.
+- **Red:** `test_n_water_e2e` SADDLE, one row of 63 (0.38 m; the rig's, red without N). `data_tools_ci` 105/106: `biome_looks.json`, two `snow` tables (the look lane's).
+- **Not run through yet:** `test_n_upland_e2e` (it runs now, alone; it was killed for memory beside others), `test_n_fast_road_e2e` (wants 8 GB, killed here every time), the last mend of `test_n_rv_words_e2e` (theft 2; 19 of 20 before it), 21 neighbours at the runners (GT5 has begun), the fights whole on this sha (the camp only), a GPU. I report each here.
+
+## Now (seventh session, 24 December; kept true)
 | Branch | What | State |
 | --- | --- | --- |
-| **`claude/cloud-n-join7`** 9ceb32445 | N and W in one, on Z's `cloud-z-next6` c1294f9b5 with the whole country: `cloud-n-with-w` (W's 09eeb3f17, all of N, services by role) | **WIP, the next READY.** Every script loads. Green on it: month 11/11, week 28/28 (the quarry's too), a country town by its services 19/19, bread 7/7, family 65/65, home 59/59, inside 47/47, weave 51/51, land 45/45, needs 16/16, share 15/15, plots 13/13, hands 11/11, orders 9/9, cold 8/8, units of land, home and hands. `data_tools_ci` 105/106: the one red is the country's own (`biome_looks.json`, two `snow` tables for witchwood; Z has told LOOK). 20 suites still run here; 21 neighbours at the runners (`gate/REQ_1224_193459_cloud-n-next6`) |
-| `claude/cloud-n-next6`, `claude/cloud-n-with-w` | what it is made of | superseded, take neither |
+| `claude/cloud-n-relief` ebf600469 | on `cloud-n-join7` + PR's `cloud-pr-true`: the stallkeeper tells of a ruler's grain on the road, robbed on the way, or just come (the lead's word (b)) | **WIP.** Compiles; its test runs next. For batch 3, after PR |
 
 **The month's reds on W's economy: three were faults of the join, one was the test's.** (1) Edyth's "one good bunch" was a whole measure, twelve bunches: her wish counts bunches now. (2) What he had promised a neighbour was sold over his own counter, and the stall hand emptied the shed of what the field hand had grown for it: both leave it (`ValleyLand.promised`). (3) W's fuller quarry cured MO04 and MO07. (4) The hero let a promise of grain lapse with 1,400 coppers in his purse while the stall sold it at 7: on the last day he buys what has not grown. That is a change of the test's hero; the row still asks for three kept promises.
 **A fault of the join with the country, cured:** N's rule for a body's cold overwrote what his clothes (WE) and a hot meal (W) keep off; they count together now (`test_n_cold_e2e` CO04).

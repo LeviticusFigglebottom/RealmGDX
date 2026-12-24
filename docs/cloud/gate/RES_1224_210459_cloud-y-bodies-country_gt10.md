@@ -1,6 +1,6 @@
-# Result 1224_210459_cloud-y-bodies-country_gt10 (part, 12 to come, by GT10)
+# Result 1224_210459_cloud-y-bodies-country_gt10 (part, 11 to come, by GT10)
 - branch: claude/cloud-y-bodies-country @ 61661e52; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 3 red, 12 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **3 pass, 3 red, 11 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 **Taken by GT10, 21:06 UTC: test_place_bodies_stand part 3 and part 4, test_places_apart (Y_SEEDS=1,5,11), test_wild_places_data, test_sk_bodies, test_ct_bodies.** What is not named here is not mine.
 
@@ -19,6 +19,7 @@ Part 4, the one real red: **mushroom_hollow is not the same after F5 and F9** (B
 | test_wild_places_data | 61661e52 | pass | 40 | 2.6 | 0 |
 | test_places_apart | 61661e52 | **FAIL** rc=1 | 213 | 2.7 | 0 |
 | test_sk_bodies | 61661e52 | pass | 145 | 2.7 | 0 |
+| test_ct_bodies | 61661e52 | pass | 243 | 2.6 | 0 |
 
 **test_place_bodies_stand (part_3)** @ 61661e52 (rc=1, 723 s)
 ```

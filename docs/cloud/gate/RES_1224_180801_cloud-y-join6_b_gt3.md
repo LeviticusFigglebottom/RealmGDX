@@ -1,4 +1,4 @@
-# Result 1224_180801_cloud-y-join6_b_gt3 (part, 4 to come, 20:46 UTC, by GT3)
+# Result 1224_180801_cloud-y-join6_b_gt3 (part, 3 to come, 21:26 UTC, by GT3)
 - branch: claude/cloud-y-join7 @ dfbac0b5d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 Rows 12 to 16 of the list (n_week_e2e, grounded_props, ws7_economy, town_crisis_matters, town_crisis_unrest).
@@ -8,12 +8,13 @@ Rows 12 to 16 of the list (n_week_e2e, grounded_props, ws7_economy, town_crisis_
 - **farm, 150 -> 90:** he earns 46 a day from the second day on, but the first day costs 106 (138 -> 32, "sow the strip with Moonleaf Herb") and the fifth and seventh are dear too.
 - **hunt, a need at its worst (fatigue 100):** he comes home at 18.0 h and is refused, "no room", four nights of seven, and does not sleep. He earns well (150 -> 640).
 
-2 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_grounded_props, test_n_week_e2e, test_ws7_economy
+3 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_grounded_props, test_n_week_e2e, test_town_crisis_unrest, test_ws7_economy
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_grounded_props | PASS | 165 | 3.7 | 2 |
 | test_n_week_e2e | **red** | 629 | 4.2 | 1 |
+| test_town_crisis_unrest | PASS | 2449 | 4.6 | 2 |
 | test_ws7_economy | PASS | 214 | 3.9 | 2 |
 
 test_n_week_e2e:
