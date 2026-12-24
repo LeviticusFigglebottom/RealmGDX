@@ -13,7 +13,7 @@ extends SceneTree
 ##   SADDLE   in the valley (LivingValley spawned directly): in Bramble's riding saddle the attack is refused as before
 ##            and a heavy blow does not throw the rider; in a war saddle a heavy blow throws him beside her, his health
 ##            never below 1, a light one does not
-##   GASP     the drowning rule: a gasp at 3 health leaves 1, never 0
+##   CHOKE    without breath the water takes health; at none left a defeat (down, not dead), a rescue and its bounded price
 ## Exit code = failures. Run: godot --headless --path game --script res://scenes/valley/n/tests/test_n_water_rules.gd
 
 const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
@@ -213,10 +213,18 @@ func _valley() -> void:
 	await _frames(4)
 	_ok("SADDLE", "a heavy blow throws him beside her, health never below 1", not vm.is_mounted(slot) and vs.falls == 1 and a.vitals.hp >= 1.0 and not a.is_riding()
 		and a.global_position.distance_to(hb.global_position) < 4.0, "hp %.1f %s" % [a.vitals.hp, str(vs.last_fall)])
-	# GASP: the drowning rule never kills.
+	# CHOKE: without breath the water takes his health; at none left it has beaten him, a defeat with rescue and price
+	# (lead's order 2026-12-23: "nobody drowns" gives way). Without permadeath he is down, not dead.
+	a.vitals.hp = 40.0
+	vw._choke(slot, a, sc.world.water_level, 1.0)
+	_ok("CHOKE", "a second without breath costs health and does not yet beat him", a.vitals.hp < 40.0 and a.vitals.hp > 0.0 and not a.is_down() and vw.drowned.is_empty(), "hp %.1f" % a.vitals.hp)
 	a.vitals.hp = 3.0
-	vw._gasp(slot, a, sc.world.water_level)
-	_ok("GASP", "a gasp at 3 health leaves 1, never 0", is_equal_approx(a.vitals.hp, 1.0) and not a.dead and vw.gasps == 1)
+	vw._choke(slot, a, sc.world.water_level, 1.0)
+	_ok("CHOKE", "at no health left the water has beaten him: down, not dead", a.is_down() and not a.dead and vw.drowned.has(slot))
+	var own := {"outcome": &"robbed"}
+	var plan := ValleyWater.rescue(sc, own)
+	_ok("CHOKE", "somebody pulls him out, and takes no more than he has", plan.get("outcome") == &"rescued" and int(plan.get("coin_taken", -1)) >= 0
+		and ValleyWater.rescue_price(5) <= 5 and ValleyWater.rescue_price(100000) <= 60 and ValleyWater.rescue(sc, own) == own, str(plan.get("coin_taken")))
 	sc.prepare_for_teardown()
 	sc.queue_free()
 	await _frames(6)

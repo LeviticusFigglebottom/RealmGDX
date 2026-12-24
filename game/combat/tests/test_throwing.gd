@@ -159,7 +159,7 @@ func _run() -> void:
 	u.check(g.ledger.list_items(0).size() == n0 - 1, "REST it is out of his pack")
 	if not stuck.is_empty():
 		var at := ValleyGear._heap_at(stuck[-1])
-		lv.world.teleport_player(a, at + Vector3(0.0, 0.3, 0.6))
+		lv.world.teleport_player(a, at + Vector3(0.0, 0.3, -0.6))      # before it, his eyes on it (with his back to it a tied horse beside him came first)
 		await _settle(3)
 		var t := lv.interact_target()
 		u.check(String(t.get("kind", "")) == "gear_heap", "REST he can take it up", t.get("kind", ""))

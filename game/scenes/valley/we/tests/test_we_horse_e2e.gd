@@ -2,6 +2,7 @@ extends SceneTree
 ## Cloud WE, horses as goods (docs/cloud/we/horse.md), from New Journey in the walked valley, by the player's own key and
 ## the cards' own buttons. The body is walked and set down as life_journey.gd does; time passes on the living clock.
 ##   RAILS  three horses stand at three rails, each a named person's; the words on the key say whose
+##   AWAY   in another town (the wide country off: the same ground) none of them stands there and no key names one; home again, they do
 ##   TAKE   leaving her be is no deed (planted: the check would see one); riding off is a Theft on the town's own law
 ##   HOME   the stable will not have her; tied up again at her rail nothing stands against him
 ##   KNOWN  her owner knows her under him; the watch's sheet names horse theft; giving her back in talk clears it
@@ -100,6 +101,7 @@ func _run() -> void:
 	hd = ValleyHorseDealings.of(v)
 	await _frames(30)
 	await _rails()
+	await _other_town()
 	await _take_and_tie()
 	await _known()
 	await _hooded()
@@ -130,6 +132,28 @@ func _rails() -> void:
 
 func _deeds() -> int:
 	return (v.session.deeds.log as Array).size()
+
+
+func _other_town() -> void:
+	var home := v.session.active_settlement_id
+	var far := 0
+	for h: Dictionary in v.session.valley_map.hamlets:
+		if int(h["settlement_id"]) != home:
+			far = int(h["settlement_id"])
+	var hid := String(vm.rails.keys()[0])
+	var seen := func() -> int: return vm.rails.keys().filter(func(h: String) -> bool: return vm.body(slot, h).visible).size()
+	var asked := func() -> int: return hd.interact_candidates(v, vm.body(slot, hid).global_position, Vector3.FORWARD).size()
+	var n0: Array = [seen.call(), asked.call()]
+	v.session.active_settlement_id = far
+	await _frames(60)
+	_ok("AWAY", "in another town nobody of home has a horse at a rail", far != 0 and int(n0[0]) == vm.rails.size() and int(n0[1]) >= 1 and seen.call() == 0 and asked.call() == 0, "%s, then %s" % [n0, [seen.call(), asked.call()]])
+	AwayTown.planted_off = true
+	await _frames(60)
+	_ok("PLANTED", "by the old rule they stood there", seen.call() == vm.rails.size() and asked.call() >= 1)
+	AwayTown.planted_off = false
+	v.session.active_settlement_id = home
+	await _frames(60)
+	_ok("AWAY", "home again, each stands at her rail", seen.call() == vm.rails.size() and vm.body(slot, hid).global_position.distance_to(vm.rails[hid]["stand"]) < 0.6)
 
 
 func _take_and_tie() -> void:

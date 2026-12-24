@@ -35,7 +35,8 @@ const C_SKIN := 151                   # how much of the ground's tint is turf's,
 const C_BEDS := 152                   # how the rock's beds lie: tilt (rise over run), warp m, uneven 0..0.75, share with a dirt line
 const C_SNOW_HOW := 153               # least and most of the ground snow covers, under and over its line; wet hollows; rock scars in the turf
 const C_DIRT_LINE := 154              # (alpha: how far open ground takes the colour of the bed under it)
-const PAL_W := 155
+const C_WEATHER := 155                # what the weather has laid on the land now (WeLandSnow): snow 0..1, wet 0..1, river 0..1, told (0: nothing is)
+const PAL_W := 156
 const MAX_SLOTS := 32
 
 ## Look class name (data) -> material ids it colours.
@@ -60,6 +61,21 @@ var _map_bytes := PackedByteArray()
 var _grp := -1
 var _t0 := 0
 var _pal_tex: ImageTexture = null
+var weather := {}                      # slot -> what C_WEATHER holds (main thread; no worker reads it)
+
+
+## Cloud WE (WeLandSnow): what lies on the lands now, {slot: Color(snow, wet, river, 1)}. One small texture is sent once, and every
+## material that has the looks reads it: lk_pal(slot, 155). Belorgard's default row takes the home land's (`home` slot, -1 none).
+func set_weather(rows: Dictionary, home := -1) -> void:
+	if pal == null or pal.get_width() <= C_WEATHER:
+		return
+	for s: int in rows:
+		weather[s] = rows[s]
+		pal.set_pixel(C_WEATHER, s, rows[s])
+		if s == home:
+			pal.set_pixel(C_WEATHER, pal.get_height() - 1, rows[s])
+	if _pal_tex != null:
+		_pal_tex.update(pal)
 var _map_tex: ImageTexture = null
 var blend := {}
 var snow_from := INF                     # no snow lies on the ground lower than this (m), whichever the biome
@@ -466,7 +482,7 @@ static func snow_of(snow: Dictionary, is_worn: bool, mean_c: float, deep_winter:
 	var line := float(snow.get("line_y", 9999.0)) - maxf(FROZEN_C - mean_c, 0.0) * SNOW_DROP_M
 	var least := float(snow.get("least", 0.0))
 	var most := float(snow.get("most", 1.0))
-	if is_worn:
+	if is_worn and (least > 0.0 or deep_winter):      # a land that is white on its heights alone is green in the valley
 		# Deep winter covers the wood's floor as well: `most` counts as much as `least`, for in a frozen world the snowline lies under the valley.
 		least = maxf(least, WHITE_SNOW if deep_winter else WORN_SNOW)
 		most = maxf(most, WHITE_SNOW if deep_winter else 0.0)

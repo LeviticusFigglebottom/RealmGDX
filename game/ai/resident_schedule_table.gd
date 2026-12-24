@@ -17,6 +17,9 @@ var people: Array[Dictionary] = []
 ## Lane M: residents away from the valley (store key -> reason, e.g. "levy"): they take the road out and stay away.
 ## Held by reference from RealmWatch.absent_keys (AiDirector.setup), which only ever changes it in place.
 var absent: Dictionary = {}
+## Residents asked to stand elsewhere for some hours (store key -> {zone, activity}): the hustings and its crowd on an election
+## day (TownElection sets it, and clears it when the town has other cares). Those away with the levy stay away.
+var posted: Dictionary = {}
 ## Cloud WE: who is sick today (key -> the day they are well again). Held by reference from ValleySickness, like `absent`:
 ## the town_acts rules of the reason "sick" send them home for the worse part of the day; nobody else ever sees them.
 var sick: Dictionary = {}
@@ -192,6 +195,10 @@ func at_person(person: Dictionary, minute: int, market_day: bool = false) -> Dic
 		return {"zone": "crossroads", "activity": "road_traffic", "source": "absent",
 			"brain_state": String(absent[String(person["key"])]), "brain_zone": ""}
 	var res := at(String(person["row_key"]), minute, market_day, int(person.get("shift_min", 0)))
+	if posted.has(String(person.get("key", ""))):
+		res.merge(posted[String(person["key"])] as Dictionary, true)
+		res["source"] = "posted"
+		return res
 	if _town_rules.is_empty():
 		return res
 	var reasons := current_town_reasons()
@@ -225,7 +232,7 @@ func current_town_reasons() -> Array:
 ## The crisis layer (town_acts in belorgard_residents.json): for each reason the town feels, worst first, the first rule
 ## of that reason whose window holds `m` and whose `when` lists the person's planned activity takes a fixed share of the
 ## people (share_pm per mille, one counter draw per person and rule: the same people every day, no state) to the rule's
-## zone and activity; a rule's `not_roles` (the watch, children) are never taken. The ruin rules (`at_ruin`) carry
+## zone and activity; a rule's `not_roles` (the watch, children) and `not_keys` (one stall keeper) are never taken. The ruin rules (`at_ruin`) carry
 ## `lot`, the burned home they gather at. Away residents (the levy) never reach here.
 func _town_act(person: Dictionary, res: Dictionary, reasons: Array, m: int) -> Dictionary:
 	var act := String(res.get("activity", ""))
@@ -238,6 +245,8 @@ func _town_act(person: Dictionary, res: Dictionary, reasons: Array, m: int) -> D
 			if String(person.get("role", "")) in (rule.get("not_roles", []) as Array):
 				continue
 			if rule.has("who") and not String(person.get("key", "")) in (rule["who"] as Array):
+				continue
+			if String(person.get("key", "")) in (rule.get("not_keys", []) as Array):
 				continue
 			if not AiData.in_window(m, AiData.parse_hm(String(rule["from"])), AiData.parse_hm(String(rule["to"]))):
 				continue

@@ -67,9 +67,11 @@ func _init(p_tree: SceneTree, p_tag: String) -> void:
 	OS.add_logger(trap)
 
 
-func boot(all_rules := false, preset := "old_empire", seed_val := 11) -> bool:
-	if all_rules:
-		j = await ZJ.begin(tree, "qa_" + tag, preset, seed_val)
+func boot(all_rules := false, preset := "old_empire", seed_val := 11, more_knobs := {}) -> bool:
+	if all_rules or not more_knobs.is_empty():
+		var knobs := ZJ.ALL_ON.duplicate() if all_rules else {}
+		knobs.merge(more_knobs, true)                    # picked in the wizard's own options
+		j = await ZJ.begin(tree, "qa_" + tag, preset, seed_val, "market_craft", knobs)
 	else:
 		j = await LJ.begin(tree, "qa_" + tag, preset, seed_val)
 	v = j.get("v")
