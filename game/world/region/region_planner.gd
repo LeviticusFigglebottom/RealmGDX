@@ -874,6 +874,105 @@ func _beside(o: int) -> Array[int]:
 	return out
 
 
+## Which of five heats a land is of (rules biomes.heat_steps: cold, cool, mild, warm, hot), by the middle of its own temperatures; -1 for
+## one that stands in any (a strange one, or laid over others).
+static func heat_of(d: Dictionary, steps: Array) -> int:
+	var tr: Variant = d.get("temperature_c")
+	if not (tr is Array) or float(tr[1]) - float(tr[0]) > 26.0:
+		return -1
+	var mid := (float(tr[0]) + float(tr[1])) * 0.5
+	var out := 0
+	for s: Variant in steps:
+		out += 1 if mid >= float(s) else 0
+	return out
+
+
+## Whether two lands may lie side by side: at most one step apart in heat, and no bog beside a desert.
+static func lands_agree(a: Dictionary, b: Dictionary, rb: Dictionary) -> bool:
+	var ha := heat_of(a, rb["heat_steps"])
+	var hb := heat_of(b, rb["heat_steps"])
+	if ha >= 0 and hb >= 0 and absi(ha - hb) > 1:
+		return false
+	var ra: Variant = a.get("rainfall")
+	var rn: Variant = b.get("rainfall")
+	return not (ra is Array and rn is Array) or maxf(float(ra[0]) - float(rn[1]), float(rn[0]) - float(ra[1])) <= float(rb["rain_apart"])
+
+
+## The wide country: where two lands meet that do not agree, a third that agrees with both lies between them, `between_m` wide: the one
+## of this world that suits the ground there best. Where this world has none, they stay (stats.lands_at_odds, in nodes).
+func _neighbours_agree(win: PackedInt32Array, k: int, hold: PackedByteArray, odd_ones: PackedByteArray) -> void:
+	var rb: Dictionary = rules["biomes"]
+	var ok := []
+	for a in k:
+		var row := PackedByteArray()
+		for b in k:
+			row.append(1 if a == b or odd_ones[a] == 2 or odd_ones[b] == 2 or lands_agree(sel_defs[a], sel_defs[b], rb) else 0)
+		ok.append(row)
+	var steps := int(ceilf(float(rb["between_m"]) * 0.5 / cell))
+	var at_odds := 0
+	for turn in 3:                         # a third land's own far side may meet a fourth
+		var links := {}                    # pair -> the nodes on both sides of where they meet
+		for o in n * n:
+			for e: int in [o + 1 if o % n < n - 1 else -1, o + n if o < n * n - n else -1]:
+				if e >= 0 and (ok[win[o]] as PackedByteArray)[win[e]] == 0:
+					var pair := mini(win[o], win[e]) * k + maxi(win[o], win[e])
+					var list: Array = links.get_or_add(pair, [])
+					list.append(o)
+					list.append(e)
+		at_odds = 0
+		if links.is_empty():
+			break
+		var pairs: Array = links.keys()
+		pairs.sort()
+		var src := win.duplicate()
+		for pair2: int in pairs:
+			var a2 := pair2 / k
+			var b2 := pair2 % k
+			var seeds: Array = links[pair2]
+			var best := -1
+			var best_s := -1.0
+			for m in k:
+				if m == a2 or m == b2 or odd_ones[m] != 0 or (ok[a2] as PackedByteArray)[m] == 0 or (ok[b2] as PackedByteArray)[m] == 0:
+					continue
+				var s := 0.0
+				for o2: int in seeds:
+					s += _own_fit(sel_defs[m], o2)
+				if s > best_s:
+					best_s = s
+					best = m
+			if best < 0:
+				at_odds += seeds.size() / 2
+				continue
+			var seen := {}
+			var open: Array = []
+			for o3: int in seeds:
+				if not seen.has(o3):
+					seen[o3] = 0
+					open.append(o3)
+			var head := 0
+			while head < open.size():
+				var c: int = open[head]
+				head += 1
+				if hold[c] == 0 and (src[c] == a2 or src[c] == b2):
+					win[c] = best
+				if int(seen[c]) >= steps:
+					continue
+				for e2: int in _beside(c):
+					if not seen.has(e2) and (src[e2] == a2 or src[e2] == b2):
+						seen[e2] = int(seen[c]) + 1
+						open.append(e2)
+	stats["lands_at_odds"] = at_odds
+
+
+## How near a node's climate is to the middle of a land's own, 0..1: which land lies best between two others.
+func _own_fit(d: Dictionary, o: int) -> float:
+	var tr: Array = d["temperature_c"]
+	var rr: Array = d["rainfall"]
+	var dt := absf(g_t[o] - (float(tr[0]) + float(tr[1])) * 0.5) / maxf(float(tr[1]) - float(tr[0]), 1.0)
+	var dr := absf(g_r[o] - (float(rr[0]) + float(rr[1])) * 0.5) / maxf(float(rr[1]) - float(rr[0]), 0.1)
+	return 1.0 / (1.0 + dt * dt + dr * dr)
+
+
 ## The wide country: a piece of a land smaller than this goes to the land it touches most, unless it is the largest of its kind or was
 ## laid over the land on purpose (an oasis). So a rider crosses a few wide lands and not a quilt.
 func _no_scraps(win: PackedInt32Array, k: int, hold: PackedByteArray, odd_ones: PackedByteArray, km2: float) -> void:
@@ -1200,6 +1299,8 @@ func _build_biomes() -> Dictionary:
 	if rb.has("scrap_km2"):
 		_no_scraps(win, k, hold, odd_ones, float(rb["scrap_km2"]))
 	_whole_pieces(win, k, basin_idx, hold, odd_ones, 3.0)
+	if rb.has("between_m"):
+		_neighbours_agree(win, k, hold, odd_ones)
 	_whole_pieces(win, k, basin_idx, hold, odd_ones, 1.6)   # what is still cut short may ask of the smaller lands too
 
 	# Blend: box blur of the one-hot field over biomes.edge_blend_m, then bytes that add up to 255. Ragged small lands lose ground
@@ -1512,13 +1613,12 @@ func _choose_far(km: float) -> float:
 	var fz := int(focus.get("z", 0))
 	var town_tier := int(fr["town_tier"])
 	var ends: Array = [{}, {}]                # the town, the city
-	for r: Dictionary in others:
-		var t := int(r.get("tier", 0))
-		var part := 1 if t > town_tier else (0 if t == town_tier else -1)
-		if part >= 0 and (ends[part] as Dictionary).is_empty():
-			ends[part] = r
 	var roles: Array = ["town", "city"]
-	for part2: int in [1, 0]:
+	for part2: int in [1, 0]:                # the city first: in a world without one its greatest town takes that part, and is not the town too
+		for r: Dictionary in others:
+			var t := int(r.get("tier", 0))
+			if (ends[part2] as Dictionary).is_empty() and r != ends[1 - part2] and (t > town_tier if part2 == 1 else t == town_tier):
+				ends[part2] = r
 		if not (ends[part2] as Dictionary).is_empty():
 			continue
 		var great := {}                      # the greatest of what is left: by tier, then people, then nearness
@@ -1627,6 +1727,9 @@ func _place_far(out: Array, placed: Array[Vector2], ids: Array) -> void:
 		var rec: Dictionary = fp["rec"]
 		var tier := int(rec.get("tier", 0))
 		var most: Array = fr["radius_max_by_tier"]
+		var t_i := mini(tier, most.size() - 1)
+		var outline := float(fr["outline_by_tier"][t_i])      # how far its houses and wall may reach, and how much the land may rise and fall in there
+		var relief := float(fr["relief_by_tier"][t_i])
 		var radius := P.q16(clampf(float(hr["radius_base_m"]) + float(fr["radius_per_tier_m"]) * float(tier)
 				+ sqrt(float(maxi(int(rec.get("population", 0)), 0))) * 0.5, float(hr["radius_base_m"]), float(most[mini(tier, most.size() - 1)])))
 		var at: Vector2 = fp["at"]
@@ -1650,13 +1753,13 @@ func _place_far(out: Array, placed: Array[Vector2], ids: Array) -> void:
 					if away > window:
 						continue
 					var cheb := maxf(absf(x), absf(z))
-					if cheb + radius + float(hr["edge_margin_m"]) > half or cheb - radius < clear:
+					if cheb + outline + float(hr["edge_margin_m"]) > half or cheb - outline < clear:
 						continue
 					var r := sqrt(x * x + z * z)
 					if r < float(fp["lo"]) or r > float(fp["hi"]):
 						continue
 					var o := j * n + i
-					if g_redge[o] < radius + river_clear:
+					if g_redge[o] < outline + river_clear:
 						continue
 					if not last and _slope(i, j) > max_slope * relax:
 						continue
@@ -1667,12 +1770,12 @@ func _place_far(out: Array, placed: Array[Vector2], ids: Array) -> void:
 							break
 					if near:
 						continue
-					var rough := _pad_range(i, j, radius) / (2.0 * radius)
-					if not last and rough > max_slope * relax:
+					var rough := _pad_range(i, j, outline) / relief      # 1 = as much as a town of this size can be built on, in terraces
+					if not last and rough > relax:
 						continue
-					var wet := g_redge[o] - radius - river_clear
+					var wet := g_redge[o] - outline - river_clear
 					var water := 1.0 if wet <= 200.0 else 1.0 / (1.0 + ((wet - 200.0) / 200.0) * ((wet - 200.0) / 200.0))
-					var s := -2.0 * away / window - (8.0 if last else 0.8) * rough / max_slope + 0.5 * water \
+					var s := -2.0 * away / window - (8.0 if last else 0.8) * rough + 0.5 * water \
 							+ 0.6 * float((sel_defs[g_dom[o]] as Dictionary).get("habitability", 0.5)) \
 							+ 0.15 * _f01(RealmRng.STREAM_WG_SITE_FOUNDING, 100 + fk, 100 + o)
 					if s > best_s:

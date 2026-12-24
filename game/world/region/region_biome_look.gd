@@ -100,7 +100,7 @@ func start(p_design: RegionDesign, wait_now := false, remap := {}) -> void:
 	_map_bytes = PackedByteArray()
 	_map_bytes.resize(map_n * map_n * 4)
 	_t0 = Time.get_ticks_usec()
-	_grp = WorkerThreadPool.add_group_task(_map_row, map_n, -1, false, "region biome look map")
+	_grp = WorkerThreadPool.add_group_task(_map_rows, (map_n + BLOCK - 1) / BLOCK, -1, false, "region biome look map")
 	if wait_now:
 		wait()
 
@@ -343,17 +343,85 @@ func texel_at(x: float, z: float) -> Array:
 	return [a, b, tt, belorgard_weight(x, z)]
 
 
-func _map_row(j: int) -> void:
-	var z := map_origin.y + (float(j) + 0.5) * map_cell
-	var o := j * map_n * 4
-	for i in map_n:
-		var x := map_origin.x + (float(i) + 0.5) * map_cell
-		var tx := texel_at(x, z)
-		_map_bytes[o] = int(tx[0])
-		_map_bytes[o + 1] = int(tx[1])
-		_map_bytes[o + 2] = int(round(float(tx[2]) * 255.0))
-		_map_bytes[o + 3] = int(round(float(tx[3]) * 255.0))
-		o += 4
+const BLOCK := 8                       # texels a side: the map is made by squares of so many
+
+
+## A strip of BLOCK rows. A square well inside one land is that land and no other, whatever way the warps and the blur lead its
+## samples (`_one_land`): it is written down at once. That is most of a country, and the answer is texel_at's to the byte.
+func _map_rows(strip: int) -> void:
+	var j0 := strip * BLOCK
+	var j1 := mini(j0 + BLOCK, map_n)
+	for bi in range(0, map_n, BLOCK):
+		var i1 := mini(bi + BLOCK, map_n)
+		var r := Rect2(map_origin + Vector2(bi, j0) * map_cell, Vector2(i1 - bi, j1 - j0) * map_cell)
+		var one := _one_land(r)
+		if one >= 0 and _far_from_belorgard(r):
+			for j in range(j0, j1):
+				var o0 := (j * map_n + bi) * 4
+				for i in range(bi, i1):
+					_map_bytes[o0] = one
+					_map_bytes[o0 + 1] = one
+					o0 += 4                        # the other two are 0 there, as the array was made
+			continue
+		for j in range(j0, j1):
+			var z := map_origin.y + (float(j) + 0.5) * map_cell
+			var o := (j * map_n + bi) * 4
+			for i in range(bi, i1):
+				var x := map_origin.x + (float(i) + 0.5) * map_cell
+				if one >= 0:
+					_map_bytes[o] = one
+					_map_bytes[o + 1] = one
+					_map_bytes[o + 2] = 0
+					_map_bytes[o + 3] = int(round(belorgard_weight(x, z) * 255.0))
+				else:
+					var tx := texel_at(x, z)
+					_map_bytes[o] = int(tx[0])
+					_map_bytes[o + 1] = int(tx[1])
+					_map_bytes[o + 2] = int(round(float(tx[2]) * 255.0))
+					_map_bytes[o + 3] = int(round(float(tx[3]) * 255.0))
+				o += 4
+
+
+## Whether belorgard_weight is 0 all over `r`, however ragged its edge.
+func _far_from_belorgard(r: Rect2) -> bool:
+	var dx := maxf(maxf(r.position.x, -r.end.x), 0.0)
+	var dz := maxf(maxf(r.position.y, -r.end.y), 0.0)
+	return worn != "" or maxf(dx, dz) - RegionDesign.HALF_B >= float(blend.get("belorgard_hold_m", 6.0)) + float(blend.get("belorgard_ragged_m", 40.0)) + float(blend.get("belorgard_fade_m", 120.0)) + 1.0
+
+
+## The one land every sample of texel_at can meet in `r`, or -1 where there may be two. The samples wander: by texel_at's own warp, and
+## by RegionDesign.biome_weights' (36 m wide, and more by 0.9 a metre past the bounds); the lattice's next nodes lie a cell beyond.
+func _one_land(r: Rect2) -> int:
+	var wm := float(blend.get("warp_m", 22.0))
+	var far := maxf(maxf(absf(r.position.x), absf(r.end.x)), maxf(absf(r.position.y), absf(r.end.y)))
+	var near_x := 0.0 if r.position.x <= 0.0 and r.end.x >= 0.0 else minf(absf(r.position.x), absf(r.end.x))
+	var near_z := 0.0 if r.position.y <= 0.0 and r.end.y >= 0.0 else minf(absf(r.position.y), absf(r.end.y))
+	var own := wm * 1.3 + 1.0
+	if maxf(near_x, near_z) <= RegionDesign.HALF_B + own:
+		return -1                          # Belorgard's square, which answers for itself
+	var m := own + 18.0 + maxf(far + own - design.half, 0.0) * 0.45 + 1.0
+	var n := design._bn
+	var c := design._bcell
+	var k := design._bk
+	var bio := design._bio
+	var i0 := clampi(int(floor((r.position.x - m - design._borg) / c)), 0, n - 1)
+	var i1 := clampi(int(floor((r.end.x + m - design._borg) / c)) + 1, 0, n - 1)
+	var j0 := clampi(int(floor((r.position.y - m - design._borg) / c)), 0, n - 1)
+	var j1 := clampi(int(floor((r.end.y + m - design._borg) / c)) + 1, 0, n - 1)
+	i0 = mini(i0, n - 2)
+	j0 = mini(j0, n - 2)
+	var one := -1
+	var first := (j0 * n + i0) * k
+	for b in k:
+		if bio[first + b] == 255:
+			one = b
+	if one < 0 or one >= slot_ids.size():
+		return -1
+	for j in range(j0, j1 + 1):
+		for i in range(i0, i1 + 1):
+			if bio[(j * n + i) * k + one] != 255:
+				return -1
+	return one
 
 
 # ------------------------------------------------------------------ materials

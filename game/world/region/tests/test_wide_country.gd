@@ -54,7 +54,7 @@ static func faults(plan: Dictionary, inputs: Dictionary) -> PackedStringArray:
 	var city_there := false
 	var town_there := false
 	for s2: Dictionary in inputs["settlements"]:
-		if int(s2["id"]) != int(home["id"]):
+		if int(s2["id"]) != int(home["id"]) and not (ends.has("city") and int(ends["city"]["settlement_id"]) == int(s2["id"]) and int(s2["tier"]) <= int(far["town_tier"])):
 			city_there = city_there or int(s2["tier"]) > int(far["town_tier"])
 			town_there = town_there or int(s2["tier"]) == int(far["town_tier"])
 	for part: String in ["town", "city"]:
@@ -120,9 +120,9 @@ static func single_way(plan: Dictionary) -> float:
 	return alone / float(all[city])
 
 
-## How the lands lie beside each other: [the share of all border between lands whose own temperatures lie more than `off_c` apart, the
+## How the lands lie beside each other: [the share of all border between lands that do not agree (RegionPlanner.lands_agree), the
 ## count of whole pieces of land, the median piece in km2].
-static func lands(plan: Dictionary, inputs: Dictionary, off_c := 3.0) -> Array:
+static func lands(plan: Dictionary, inputs: Dictionary) -> Array:
 	var b: Dictionary = plan["biomes"]
 	var n := int(b["n"])
 	var k: int = (b["ids"] as Array).size()
@@ -131,9 +131,9 @@ static func lands(plan: Dictionary, inputs: Dictionary, off_c := 3.0) -> Array:
 	for id: String in b["ids"]:
 		for d: Dictionary in inputs["biomes"]:
 			if String(d["id"]) == id:
-				heat.append(d["temperature_c"])
+				heat.append(d)
 		if heat.size() <= (b["ids"] as Array).find(id):
-			heat.append([-99.0, 99.0])             # laid over a land (an oasis, a blight): of its climate
+			heat.append({})                        # laid over a land (an oasis, a blight): of its climate
 	var top := PackedInt32Array()
 	top.resize(n * n)
 	for o in n * n:
@@ -151,7 +151,7 @@ static func lands(plan: Dictionary, inputs: Dictionary, off_c := 3.0) -> Array:
 				var c := top[e]
 				if a != c:
 					border += 1
-					if maxf(float(heat[a][0]) - float(heat[c][1]), float(heat[c][0]) - float(heat[a][1])) > off_c:
+					if not Planner.lands_agree(heat[a], heat[c], inputs["rules"]["biomes"]):
 						wrong += 1
 	var seen := PackedByteArray()
 	seen.resize(n * n)
@@ -251,6 +251,7 @@ func _one(pn: String, s: int, rows: Array, over: Dictionary, cl: String) -> void
 			errs = errs.filter(func(e: String) -> bool: return not e.contains("an automatic count wants"))
 	_ok(errs.is_empty(), "%s: the plan is valid" % where, "; ".join(PackedStringArray(errs.slice(0, 6))))
 	var ln := lands(plan, inputs)
+	_ok(float(ln[0]) < 0.04, "%s: lands that lie side by side agree in heat and rain" % where, "%.1f%% of the borders do not" % (float(ln[0]) * 100.0))
 	print("    lands: %d of them in %d pieces, the middle one %.2f km2; %.1f%% of their borders between lands of another climate; %s" % [(plan["biomes"]["ids"] as Array).size(), ln[1], ln[2], float(ln[0]) * 100.0, str(plan["biomes"]["ids"])])
 	print("    %.1f km, single way %.2f, %d ms %s, %s |%s | %s" % [float(plan["bounds"]["size_m"]) / 1000.0, single_way(plan), ms, str(planner.split), String(plan["digest"]).left(8), said, str(plan["stats"])])
 
