@@ -76,6 +76,15 @@ func _wait_for_night(v: LivingValley) -> void:
 		await _card(v, "wait_dusk" if ids.has("wait_dusk") else "wait_hour")
 
 
+## The reason or words under the open card's button.
+func _hint(v: LivingValley, id: String) -> String:
+	var spec: Dictionary = v.hud_orchestrator.interaction_card.get(&"_spec")
+	for c: Dictionary in spec.get("choices", []):
+		if String(c["id"]) == id:
+			return String(c.get("hint", ""))
+	return ""
+
+
 func _card(v: LivingValley, id: String) -> bool:
 	var ok := LJ.press_card(v, id)
 	await _frames(2)
@@ -116,17 +125,24 @@ func _run() -> void:
 	var purse0 := homes.purse_of(slot)
 	await _use(v)
 	var ids := LJ.card_ids(v)
+	# S12: a sale the town would refuse is a shut button with its reason; the deed book refuses it past the button too.
+	var why := _hint(v, "home_buy")
 	var pressed := await _card(v, "home_buy")
-	_gate("PR2", ids.has("home_buy") and pressed and homes.owner_of(bid) < 0 and homes.purse_of(slot) == purse0
-		and life.last_text.contains("cannot pay"), "planted fault: too poor, the sale is refused with its reason",
-		"purse=%d text=%s" % [purse0, life.last_text])
+	var forced := homes.buy(slot, bid)
+	await _card(v, "home_leave")        # a shut button leaves the card open; he puts it down himself
+	_gate("PR2", ids.has("home_buy") and not pressed and not bool(forced["ok"]) and homes.owner_of(bid) < 0 and homes.purse_of(slot) == purse0
+		and why.contains("cannot pay") and why == String(forced["text"]), "planted fault: too poor, the button is shut with the sale's own refusal",
+		"purse=%d hint=%s" % [purse0, why])
 
 	# PR3: the second house asks a standing.
 	await _go_door(v, orchard)
 	await _use(v)
-	await _card(v, "home_buy")
-	_gate("PR3", homes.owner_of(int(orchard["bid"])) < 0 and String(life.last_result.get("error", "")) == "standing_too_low"
-		and life.last_text.contains("standing"), "Orchard End refuses a newcomer for standing", life.last_text)
+	why = _hint(v, "home_buy")
+	pressed = await _card(v, "home_buy")
+	forced = homes.buy(slot, int(orchard["bid"]))
+	await _card(v, "home_leave")
+	_gate("PR3", not pressed and homes.owner_of(int(orchard["bid"])) < 0 and String(forced.get("error", "")) == "standing_too_low"
+		and why.contains("standing") and why == String(forced["text"]), "Orchard End's button is shut to a newcomer, for standing", why)
 
 	# PR4: earn it at the forge. A shift is once a day now (AUDIT_1 item 4, test_fix_forge): the first shift is worked
 	# here by the interact key, a second press the same day pays nothing; the rest of the price stands for the days

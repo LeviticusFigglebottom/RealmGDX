@@ -290,11 +290,14 @@ func execute_command(cmd: GameCommand) -> Dictionary:
 			if bool(res.get("ok", false)):
 				_play_cue(s, &"ui_click", "Pet fed")
 		&"tavern_gamble":
-			res = family.play_bone_dice(s, int(args["wager_cp"]), String(args["target_call"]), int(args["round_id"]), int(args.get("opponent_id", 101)), args.get("table_rules", {}))
+			if String(args["target_call"]) == "cards":     # lane N: one-and-twenty at the same table
+				res = family.play_cards(s, int(args["wager_cp"]), int(args["round_id"]), int(args.get("draws", 2)), int(args.get("opponent_id", 101)), args.get("table_rules", {}))
+			else:
+				res = family.play_bone_dice(s, int(args["wager_cp"]), String(args["target_call"]), int(args["round_id"]), int(args.get("opponent_id", 101)), args.get("table_rules", {}))
 			if bool(res.get("ok", false)):
 				var rnd: Dictionary = res["round"]
 				if String(rnd["outcome"]) == "win":
-					_surface_event(s, "event.ContestWon", "Won %d cp at bone-dice (%s)." % [int(rnd["net_cp"]), str(rnd["dice"])])
+					_surface_event(s, "event.ContestWon", "Won %d cp at %s (%s)." % [int(rnd["net_cp"]), "one-and-twenty" if String(rnd["call"]) == "cards" else "bone-dice", str(rnd["dice"])])
 					_play_cue(s, &"ui_coin_clink", "Dice wager won")
 		&"perform_act":
 			var venue_k := String(args["venue_kind"])

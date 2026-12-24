@@ -126,7 +126,8 @@ static func order_days(keeps: bool, glut: Callable) -> Array:
 				bad.append("%s asked again so soon" % String(o["id"]))
 			if d - last_end < int(ValleyOrders.cfg()["gap_days"]):
 				bad.append("no gap before day %d" % d)
-			if int(o["pay"]) < 40 * int(o["qty"]) or int(o["pay"]) > 50 * int(o["qty"]):
+			var each := 40.0 / float(ValleyOrders.per(ValleyOrders.kind(String(o["id"]))))
+			if float(o["pay"]) < floorf(each * float(o["qty"])) or float(o["pay"]) > 1.25 * each * float(o["qty"]):
 				bad.append("%d for %d" % [int(o["pay"]), int(o["qty"])])
 			kinds.append(String(o["id"]))
 			goods.append(String(o["good"]))
@@ -143,6 +144,11 @@ static func order_days(keeps: bool, glut: Callable) -> Array:
 
 
 func _run_orders() -> void:
+	var pou := ValleyOrders.kind("poultice")
+	var per := ValleyLand.per_measure("luxury")
+	_ok("ORDERS", "a wish for bunches is met from the barn first, else by opening one measure, and nothing is lost", ValleyOrders.have(pou, 0, 3) == 3 and ValleyOrders.hand_over(pou, 3, 4) == Vector2i(0, 1)
+		and ValleyOrders.have(pou, 1, 1) == per + 1 and ValleyOrders.hand_over(pou, 3, 1) == Vector2i(1, per - 2) and ValleyOrders.hand_over(ValleyOrders.kind("chimney"), 4, 9) == Vector2i(4, 9), "%d a measure" % per)
+	_ok("ORDERS", "one cut of moonleaf fills it (as whole measures it took four)", int((pou["n"] as Array)[1]) <= int(FarmingFishingSim.CROPS["moonherb"]["base_yield"]) and per > int(FarmingFishingSim.CROPS["moonherb"]["base_yield"]), "")
 	var free := func(_g: String) -> int: return 0
 	var r := order_days(true, free)
 	_ok("ORDERS", "sixty days of kept promises: a wish every few days, never one of the last five, at the good's worth", (r[3] as Array).is_empty() and (r[1] as Array).size() >= 10 and (r[1] as Array).size() <= 16
@@ -172,8 +178,8 @@ func _run_habit(m: Dictionary) -> void:
 	var keep := ValleyLand.keep_of(m, "stone", 1)
 	var sf := ValleySurfaces.new()
 	var lot := func(good: String, qty: int, path: PackedInt32Array) -> int:
-		sf.path_rule = func(_g: StringName, _q: int, _b: bool) -> PackedInt32Array: return path
-		return sf.lot_payout(0, StringName(good), qty)
+		sf.unit_mult = func(_op: StringName, _g: StringName, _m: StringName, _bp: int, k: int) -> int: return path[k]
+		return sf.trade_total(0, &"sell", StringName(good), qty)
 	var f := habit_faults(m, keep, lot)
 	_ok("HABIT", "the same goods day after day pay less, down to about half; a cartload is not paid at the first unit's price", f.is_empty(),
 		"%s | three a day %s" % [str(f), str(habit(m, "stone", 3, 7, keep, lot).map(func(x: float) -> String: return "%.2f" % x))])

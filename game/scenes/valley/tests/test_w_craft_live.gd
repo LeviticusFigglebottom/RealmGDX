@@ -9,7 +9,10 @@ extends SceneTree
 ##            knob set to deep makes deep the default
 ##   SIMPLE   one choice forges a knife: 1 iron and 1 timber leave the purse's goods, a knife with its quality lands
 ##            in the ledger; short of iron the choice is off and the command is refused with nothing moved
-##   STANDARD the material and the quench chosen on the card change the piece (silver vs plain iron: value)
+##   STANDARD the material and the quench chosen on the card change the piece (silver vs plain iron: value). Since the
+##            forge game (spec A112) the standard way at the forge has no button that makes the piece: it is worked at
+##            the anvil by his own keys, so these pieces are hammered here, all in good time (the game itself and its
+##            misses are test_w_forge_game_live's)
 ##   DEEP     the forge's hammer loop (bellows, strikes on the swing, quench): good hammering beats cold, mistimed
 ##            hammering; the kitchen's pot loop; the bench's still (herbs bought at the bench, warm, stir, decant;
 ##            a cold still refuses)
@@ -310,6 +313,42 @@ func _gate_simple(lv: LivingValley) -> void:
 	_ok("SIMPLE", "the ledger has one more piece", lv.session.m9_world.item_ledger.list_items(slot).size() == n_items + 1)
 
 
+## The standard forge as he plays it: the bellows' key held till the iron glows, five blows in time, the quench.
+func _by_hand(lv: LivingValley) -> Dictionary:
+	var begun := await _choose(lv, "anvil:begin")
+	if ValleyAnvil.of(lv) == null:
+		return begun
+	var guard := 0
+	while ValleyAnvil.of(lv) != null and guard < 6000:
+		guard += 1
+		var a := ValleyAnvil.of(lv)
+		var hot := a.heat_c()
+		if a.at == "trough" or a.walking_to == "trough":
+			pass
+		elif a.shaped():
+			_act(&"interact", true)
+			_act(&"interact", false)
+		elif hot < float(a.tel["lo_c"]) + (300.0 if a._pump else 40.0):
+			if not a._pump:
+				_act(&"block", true)
+		elif a._pump:
+			_act(&"block", false)
+		elif a.can_strike() and absf(a.swing() - 0.5) < 0.05:
+			_act(&"attack", true)
+			_act(&"attack", false)
+		await physics_frame
+	await _frames(2)
+	return ValleyCraftStations.of(lv).last_result
+
+
+func _act(action: StringName, down: bool) -> void:
+	var ev := InputEventAction.new()
+	ev.action = action
+	ev.pressed = down
+	Input.parse_input_event(ev)
+	Input.flush_buffered_events()
+
+
 func _gate_standard(lv: LivingValley) -> void:
 	var slot := lv.local_slot
 	_buy(lv, "luxury", 2)
@@ -320,13 +359,13 @@ func _gate_standard(lv: LivingValley) -> void:
 	_ok("STANDARD", "the smith sells at most %d lots a day" % int(StationCraft.SUPPLY["forge"]["per_day"]), not bool(over.get("ok", true)), str(over))
 	var m := await _choose(lv, "mode:standard")
 	var ids := _ids(lv)
-	_ok("STANDARD", "the card switches to standard: recipe, material and process to choose", bool(m.get("ok", false)) and ids.has("cycle:recipe") and ids.has("cycle:material") and ids.has("cycle:process"), str(ids))
-	var plain := await _choose(lv, "make")
+	_ok("STANDARD", "the card switches to standard: recipe, material and process to choose, and the anvil to work it at", bool(m.get("ok", false)) and ids.has("anvil:begin") and not ids.has("make") and ids.has("cycle:recipe") and ids.has("cycle:material") and ids.has("cycle:process"), str(ids))
+	var plain := await _by_hand(lv)
 	await _choose(lv, "cycle:material")   # bloom -> carbon
 	await _choose(lv, "cycle:material")   # carbon -> silver
 	var pk := ValleyCraftStations.of(lv).pick("forge")
 	var lux0 := lv.session.surfaces.goods_of(slot, &"luxury")
-	var silver := await _choose(lv, "make")
+	var silver := await _by_hand(lv)
 	_ok("STANDARD", "the silvered knife takes a luxury too", String(pk["material"]) == "silver" and lv.session.surfaces.goods_of(slot, &"luxury") == lux0 - 1)
 	var ip := _item(lv, int(plain.get("item_id", 0)))
 	var isv := _item(lv, int(silver.get("item_id", 0)))
@@ -336,7 +375,7 @@ func _gate_standard(lv: LivingValley) -> void:
 		and int(silver.get("fair_cp", 0)) > int(plain.get("fair_cp", 0)), "value_mult %.3f vs %.3f, worth %d vs %d" % [vp, vs, int(plain.get("fair_cp", 0)), int(silver.get("fair_cp", 0))])
 	await _choose(lv, "cycle:material")   # back to bloom
 	await _choose(lv, "cycle:process")    # oil -> water
-	var water := await _choose(lv, "make")
+	var water := await _by_hand(lv)
 	var iw := _item(lv, int(water.get("item_id", 0)))
 	var hp := float((ip.craft_profile.get("property_table", ip.craft_profile.get("props", {})) as Dictionary).get("hardness", -1.0)) if ip != null else -1.0
 	var hw := float((iw.craft_profile.get("property_table", iw.craft_profile.get("props", {})) as Dictionary).get("hardness", -1.0)) if iw != null else -1.0
@@ -476,20 +515,29 @@ func _gate_sell(lv: LivingValley) -> void:
 		prices.append(int(r["price_cp"]))
 		quotes.append(r["quote"])
 		coin_ok = coin_ok and surf.coin_of(slot) == c0 + int(r["price_cp"])
-	_ok("SELL", "the smith buys your best pieces and pays into the one purse", prices.size() == StationCraft.SALES_PER_DAY and coin_ok, str(prices))
+	# His day's purse (test_w_no_money_loop NL5) may go on one fine piece: then he offers all he has, and that ends his day.
+	var spent := 0
+	for pc: int in prices:
+		spent += pc
+	var full := prices.size() == StationCraft.SALES_PER_DAY or sc.buyer_full(lv.session, slot, "forge")
+	_ok("SELL", "the smith buys your best pieces and pays into the one purse, no more than his day's coin", not prices.is_empty() and full and coin_ok
+		and spent <= sc.buyer_purse(lv.session, "forge"), "%s of %d" % [str(prices), sc.buyer_purse(lv.session, "forge")])
+	var next := sc.best_piece(lv.session, slot, "forge")
+	if next != null:
+		quotes.append(sc.quote(lv.session, slot, "forge", next))
 	var band_ok := true
 	var sagging := true
 	for i in quotes.size():
 		var q: Dictionary = quotes[i]
 		var p := int(q["price"])
-		band_ok = band_ok and p <= int(ceil(float(q["fair"]) * StationCraft.TOWN_BAND.y)) and p >= int(floor(float(q["fair"]) * StationCraft.TOWN_BAND.x * StationCraft.GLUT_FLOOR))
+		band_ok = band_ok and p <= int(ceil(float(q["fair"]) * StationCraft.TOWN_BAND.y)) and (bool(q["short"]) or p >= int(floor(float(q["fair"]) * StationCraft.TOWN_BAND.x * StationCraft.GLUT_FLOOR)))
 		if i > 0:
 			sagging = sagging and float(q["glut_factor"]) < float((quotes[i - 1] as Dictionary)["glut_factor"])
-	_ok("SELL", "each sale eases the smith's bid (glut) and every price stays within the town's band", band_ok and sagging and quotes.size() == 3, str(quotes.map(func(q: Dictionary) -> String: return "%d/%d x%.2f" % [int(q["price"]), int(q["fair"]), float(q["glut_factor"])])))
+	_ok("SELL", "each sale eases the smith's bid (glut) and every price stays within the town's band", band_ok and sagging and quotes.size() >= 2, str(quotes.map(func(q: Dictionary) -> String: return "%d/%d x%.2f" % [int(q["price"]), int(q["fair"]), float(q["glut_factor"])])))
 	var b := _button(lv, "sell")
 	var capped := lv.session.submit_sim_command(slot, &"station_sell", {"station": "forge"})
-	_ok("SELL", "a fourth sale the same day is refused (the card's choice is off)", (b == null or b.disabled)
-		and String((capped.get("result", {}) as Dictionary).get("error", "")) in ["day cap", "nothing to sell"], str(capped.get("result", {})))
+	_ok("SELL", "another sale the same day is refused (the card's choice is off)", (b == null or b.disabled)
+		and String((capped.get("result", {}) as Dictionary).get("error", "")) in ["day cap", "buyer purse", "nothing to sell"], str(capped.get("result", {})))
 	var g0 := int(sc.buyer_state(lv.session, slot, "forge")["glut"])
 	var clock: Variant = lv.living_clock
 	if clock != null:
@@ -522,8 +570,8 @@ func _gate_sell(lv: LivingValley) -> void:
 		else:
 			page_err = String(pres.get("error", ""))
 			break
-	_ok("SELL", "the Crafting page's sale meets the same buyer's day cap (%d sold, then refused)" % page_sold,
-		page_sold == StationCraft.SALES_PER_DAY and page_err == "day cap", "sold %d, then %s" % [page_sold, page_err])
+	_ok("SELL", "the Crafting page's sale meets the same buyer's bounds (%d sold, then refused)" % page_sold,
+		page_sold >= 1 and page_sold <= StationCraft.SALES_PER_DAY and page_err in ["day cap", "buyer purse"], "sold %d, then %s" % [page_sold, page_err])
 	# Planted fault: wipe the day's count and the smith's spent purse behind the bounds' back and keep selling: the
 	# same bound (sales per day per buyer) catches it.
 	if clock != null:   # a fresh day's lots for the fault's pieces (the page's sales above used the day's)
@@ -572,7 +620,7 @@ func _gate_save(lv: LivingValley) -> void:
 	_ok("SAVE", "the quick save writes", bool(qs.get("ok", false)), String(qs.get("error", "")))
 	await _goto(lv, "forge")
 	await _choose(lv, "mode:standard")
-	await _choose(lv, "make")
+	await _by_hand(lv)
 	var changed := RealmRng.canonical_json(sc.slot_to_dict(slot)) != before_slot
 	ValleyCraftStations.of(lv).close()
 	await _frames(1)

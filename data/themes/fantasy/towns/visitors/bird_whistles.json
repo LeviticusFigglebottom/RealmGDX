@@ -269,5 +269,22 @@
    "price_bp": 12500,
    "stock_bp": 7000
   }
+ },
+ "rare": {
+  "id": "market_bird",
+  "words": "the clay bird every keeper knows",
+  "price": 36,
+  "qty": [
+   1,
+   1
+  ],
+  "use": {
+   "keep": "market_bird",
+   "buff": {
+    "id": "haggled",
+    "label": "Keepers hear the bird and smile",
+    "hours": 48
+   }
+  }
  }
 }

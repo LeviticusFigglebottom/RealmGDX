@@ -23,10 +23,12 @@ signal morale_changed(slot: int, state: String, milli: int)
 ## A sellsword contract was signed, served, broken or paid off (SellswordContract): rec {event, company, line, ...}.
 signal contract_event(slot: int, rec: Dictionary)
 
+const ValleyNames := preload("res://people/valley_names.gd")
 const SCHEMA_VERSION := 1
 const HARD_CAP := 20
 const KNOB := "player.warband_cap"
 const ROW_BASE := 100000          # ValleyCombatEncounters target-row slot of a member: ROW_BASE + slot * 1000 + num
+const OFFER_STEP := 331            # how far apart the draws of the men at the rail lie (offers)
 const STREAM := RealmRng.STREAM_CNT_TEXT
 const STREAM_FIGHT := RealmRng.STREAM_MON_RESPONSE
 const OPS := [&"warband_order", &"warband_hire", &"warband_muster", &"warband_dismiss", &"warband_pay", &"warband_contract",
@@ -121,7 +123,7 @@ func max_size() -> int:
 func _new_state(slot: int) -> Dictionary:
 	return {"slot": slot, "order": "follow", "hold": [0, 0, 0], "hold_yaw_mrad": 0, "next_num": 1, "members": [],
 		"shouts": 0, "hires": 0, "kills": 0, "losses": 0, "rally_t": -1000.0, "wage_day": -1, "wages_paid": 0, "deserted": 0,
-		"paid_ahead_cp": 0, "contract": {}, "merc": {}, "march_army": 0}
+		"paid_ahead_cp": 0, "contract": {}, "merc": {}, "march_army": 0, "offers": {}}
 
 
 func ensure_slot(slot: int) -> Dictionary:
@@ -333,6 +335,36 @@ func _make_member(slot: int, src: String, kit: Dictionary, extra: Dictionary) ->
 	return m
 
 
+## Who waits at the rail: {retainer kind: name}, a man of his own under each weapon, and each waits there until he is
+## hired. (One name stood under every weapon, the next one drawn: with the first man hired, the button that had offered
+## him with an axe brought somebody else.) Reading draws nothing down: `offers` in the state is written by a hire only.
+func offers(slot: int) -> Dictionary:
+	var st := ensure_slot(slot)
+	var out := {}
+	if st.is_empty():
+		return out
+	var taken: Array = []
+	for lm: Dictionary in living(slot):
+		taken.append(String(lm["name"]))
+	var firsts := {}
+	for nm_v: Variant in taken:
+		firsts[ValleyNames.first_of(String(nm_v))] = true
+	var kept: Dictionary = st.get("offers", {})
+	for k: Dictionary in WarBandData.retainer_kinds():
+		var was := String(kept.get(String(k["id"]), ""))
+		if was != "" and not firsts.has(ValleyNames.first_of(was)):
+			out[String(k["id"])] = was
+			taken.append(was)
+	var i := 0
+	for k: Dictionary in WarBandData.retainer_kinds():
+		if not out.has(String(k["id"])):
+			var nm := WarBandData.retainer_name(world_seed, slot, int(st["next_num"]) + i * OFFER_STEP, taken)
+			out[String(k["id"])] = nm
+			taken.append(nm)
+		i += 1
+	return out
+
+
 func _hire(slot: int, kind: String) -> Dictionary:
 	var kd := WarBandData.retainer_kind(kind)
 	if kd.is_empty():
@@ -347,11 +379,8 @@ func _hire(slot: int, kind: String) -> Dictionary:
 		return {"ok": false, "error": "short", "cost": cost, "purse": have}
 	if not purse_debit_fn.is_valid() or not bool(purse_debit_fn.call(slot, cost)):
 		return {"ok": false, "error": "purse refused", "cost": cost, "purse": have}
-	var num := int(st["next_num"])
-	var in_use: Array = []
-	for lm: Dictionary in living(slot):
-		in_use.append(String(lm["name"]))
-	var nm := WarBandData.retainer_name(world_seed, slot, num, in_use)
+	var rail := offers(slot)
+	var nm := String(rail[kind])
 	var m := _make_member(slot, "retainer", kd, {"name": nm, "kind": kind})
 	m["wage_cp"] = wage_for_kind(kd, slot)
 	m["owed_cp"] = 0
@@ -359,6 +388,9 @@ func _hire(slot: int, kind: String) -> Dictionary:
 	if int(st.get("wage_day", -1)) < 0 and today_fn.is_valid():
 		st["wage_day"] = int(today_fn.call())     # the first wage falls due at the next dawn
 	(st["members"] as Array).append(m)
+	rail.erase(kind)
+	st["offers"] = rail           # the others wait on
+	st["offers"] = offers(slot)   # and another man takes his place
 	st["hires"] = int(st["hires"]) + 1
 	member_joined.emit(slot, m)
 	return {"ok": true, "member": m, "cost": cost, "purse": int(purse_coin_fn.call(slot)) if purse_coin_fn.is_valid() else -1,
@@ -653,12 +685,15 @@ func slot_to_dict(slot: int) -> Dictionary:
 		for k: String in ["hp", "max_hp", "attack_damage", "armor_pierce", "poise_damage", "move_speed"]:
 			r.erase(k)
 		ms.append(r)
-	return {"schema_version": SCHEMA_VERSION, "order": String(st["order"]), "hold": (st["hold"] as Array).duplicate(),
+	var out := {"schema_version": SCHEMA_VERSION, "order": String(st["order"]), "hold": (st["hold"] as Array).duplicate(),
 		"hold_yaw_mrad": int(st["hold_yaw_mrad"]), "next_num": int(st["next_num"]), "members": ms,
 		"shouts": int(st["shouts"]), "hires": int(st["hires"]), "kills": int(st.get("kills", 0)), "losses": int(st.get("losses", 0)),
 		"morale_milli": morale_milli(slot), "wage_day": int(st.get("wage_day", -1)), "wages_paid": int(st.get("wages_paid", 0)),
 		"paid_ahead_cp": int(st.get("paid_ahead_cp", 0)), "deserted": int(st.get("deserted", 0)), "contract": SellswordContract.to_save(st.get("contract", {}) as Dictionary),
 		"merc": (st.get("merc", {}) as Dictionary).duplicate(true), "march_army": int(st.get("march_army", 0))}
+	if not (st.get("offers", {}) as Dictionary).is_empty():      # only once somebody was hired: other slots keep their bytes
+		out["offers"] = (st["offers"] as Dictionary).duplicate()
+	return out
 
 
 static func validate(d: Dictionary) -> String:
@@ -694,6 +729,9 @@ static func validate(d: Dictionary) -> String:
 	var pa: Variant = d.get("paid_ahead_cp", 0)
 	if not (pa is int or (pa is float and float(pa) == floorf(float(pa)))) or int(pa) < 0:
 		return "paid_ahead_cp must be a whole number >= 0"
+	var of: Variant = d.get("offers", {})
+	if not (of is Dictionary) or not (of as Dictionary).values().all(func(n: Variant) -> bool: return n is String):
+		return "offers must name a man for each kind"
 	var cv := SellswordContract.validate(d.get("contract", {}), d.get("merc", {}))
 	if cv != "":
 		return cv
@@ -726,6 +764,7 @@ func slot_from_dict(slot: int, d: Dictionary) -> Dictionary:
 	st["contract"] = SellswordContract.from_save(d.get("contract", {}))
 	st["merc"] = SellswordContract.merc_from_save(d.get("merc", {}))
 	st["march_army"] = int(d.get("march_army", 0))
+	st["offers"] = (d.get("offers", {}) as Dictionary).duplicate()
 	var ms: Array = []
 	for m_v: Variant in (d["members"] as Array):
 		var r: Dictionary = (m_v as Dictionary).duplicate(true)
