@@ -1,7 +1,7 @@
-# Result 1223_155637_one-playtest3_b (part, 9 to come, 01:07 UTC, by GT3)
+# Result 1223_155637_one-playtest3_b (part, 8 to come, 01:11 UTC, by GT3)
 - branch: claude/pc-playtest3 @ 5ab9c11bf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-9 pass, 4 not; SCRIPT ERROR lines 0; leaks at exit: test_ledger_as_player.on_5ab9c11b, test_town_credit.on_5ab9c11b, test_town_life_journey.on_5ab9c11b, test_town_work_time.on_5ab9c11b, test_wild_country_encounters.on_5ab9c11b, test_wild_places_change.on_trunk_5db69a54, test_wild_places_journey.on_5ab9c11b, test_wild_places_reach.on_5ab9c11b, test_wild_places_reach.on_trunk_5db69a54, test_wild_road_party.on_5ab9c11b
+9 pass, 5 not; SCRIPT ERROR lines 0; leaks at exit: test_ledger_as_player.on_5ab9c11b, test_town_credit.on_5ab9c11b, test_town_life_journey.on_5ab9c11b, test_town_work_time.on_5ab9c11b, test_wild_country_encounters.on_5ab9c11b, test_wild_places_change.on_trunk_5db69a54, test_wild_places_journey.on_5ab9c11b, test_wild_places_reach.on_5ab9c11b, test_wild_places_reach.on_trunk_5db69a54, test_wild_road_party.on_5ab9c11b
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -12,12 +12,29 @@
 | test_town_work_time.on_5ab9c11b | PASS | 115 | 3.1 | 2 |
 | test_wild_country_encounters.on_5ab9c11b | PASS | 351 | 3.3 | 2 |
 | test_wild_nests.on_5ab9c11b | PASS | 6 | 0.3 | 1 |
+| test_wild_places_change.on_5ab9c11b | **guard** | 1801 | 3.2 | 2 |
 | test_wild_places_change.on_trunk_5db69a54 | **red** | 321 | 3.1 | 3 |
 | test_wild_places_data.on_5ab9c11b | PASS | 38 | 2.1 | 2 |
 | test_wild_places_journey.on_5ab9c11b | PASS | 195 | 3.3 | 1 |
 | test_wild_places_reach.on_5ab9c11b | **red** | 207 | 3.1 | 1 |
 | test_wild_places_reach.on_trunk_5db69a54 | **red** | 198 | 3.1 | 2 |
 | test_wild_road_party.on_5ab9c11b | **red** | 1021 | 3.3 | 3 |
+
+test_wild_places_change.on_5ab9c11b:
+```
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:548)
+     GDScript backtrace (most recent call first):
+         [0] _sync_goal (res://scenes/valley/valley_hud.gd:838)
+         [1] _sync_compass_and_prompt_from_parent (res://scenes/valley/valley_hud.gd:1097)
+         [2] _process (res://scenes/valley/valley_hud.gd:1068)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:548)
+     GDScript backtrace (most recent call first):
+         [0] _sync_goal (res://scenes/valley/valley_hud.gd:838)
+         [1] _sync_compass_and_prompt_from_parent (res://scenes/valley/valley_hud.gd:1097)
+         [2] _process (res://scenes/valley/valley_hud.gd:1068)
+```
 
 test_wild_places_change.on_trunk_5db69a54:
 ```
