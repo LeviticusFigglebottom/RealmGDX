@@ -15,6 +15,7 @@ extends Node3D
 
 const Plants := preload("res://world/nature/plant_meshes.gd")
 const BloomMap := preload("res://world/nature/bloom_map.gd")
+const Burial := preload("res://world/nature/burial_ground.gd")
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const M := preload("res://world/grammar/voxel_terrain_mesher.gd")
 const VLB := preload("res://scenes/valley/valley_landscape_builder.gd")
@@ -83,6 +84,7 @@ var _q := -1.0
 var _rk := 1.0                                # REACH of the preset in force
 var _nature: NatureDesign = null
 var _basin := "temperate_meadow"
+var _climate := false                 # Belorgard has another climate's ground: its colours come from the look's table too
 var bloom: BloomMap = null                      # the flowers beyond the reach of the plants, in the tint of the ground
 var _build_task := -1
 var _built := {}
@@ -100,6 +102,9 @@ func setup(p_overworld: VoxelOverworld, p_region: RegionPager, p_seed: int, basi
 	seed_val = p_seed
 	flora_k = k
 	_basin = basin
+	if &"home_land" in p_overworld and String(p_overworld.get(&"home_land")) != "":
+		_basin = String(p_overworld.get(&"home_land"))          # another climate lies on Belorgard
+		_climate = true
 	_nature = NatureDesign.new(p_seed)
 	var raw: Variant = ThemeData.load_json(REL)
 	_data = raw if raw is Dictionary else {}
@@ -121,9 +126,11 @@ func setup(p_overworld: VoxelOverworld, p_region: RegionPager, p_seed: int, basi
 
 
 static func _prepare(def: Dictionary, own: Dictionary) -> Dictionary:
-	var out := {}
+	var out := {"hollows": bool(own.get("hollows", false))}      # its plants keep to the hollows, the crests are bare
 	for hab: String in def:
 		var src: Dictionary = own.get(hab, def[hab])
+		if not own.has(hab) and own.has("else") and hab in ["lush", "dry", "verge"]:
+			src = own[String(own["else"])]           # no poppies in the verges of a land that has no meadows
 		if hab == "grass" or hab == "air":
 			out[hab] = src
 			continue
@@ -217,7 +224,8 @@ func _process(dt: float) -> void:
 	if not is_visible_in_tree():
 		return
 	if bloom != null and overworld != null:
-		bloom.tick(dt, [overworld.terrain_material(), region.get(&"_page_mat") if is_instance_valid(region) else null])
+		# signal_fit: ok home_ground_material comes with worldgen's join; till then the ground has one material
+		bloom.tick(dt, [(overworld.call(&"home_ground_material") if overworld.has_method(&"home_ground_material") else overworld.terrain_material()), region.get(&"_page_mat") if is_instance_valid(region) else null])
 	var focus: Array[Vector3] = focus_fn.call() if focus_fn.is_valid() else ([] as Array[Vector3])
 	if focus.is_empty():
 		return
@@ -675,6 +683,13 @@ const PIECE_AIR := {"hives": {1: 7.0, 0: 1.0}, "orchard": {1: 2.0, 0: 1.5, 6: 0.
 	"glow_ring": {8: 1.8, 4: 3.0, 3: 1.0}, "standing_stones": {8: 0.7, 4: 1.2}, "burnt": {9: 1.4}, "shrine": {4: 1.0, 0: 1.0}, "old_tree": {4: 1.6, 7: 1.2, 0: 0.8}, "mushroom_ring": {4: 1.6, 5: 0.8}, "dolmen": {8: 0.6}}
 
 
+## How much grows at (x, z) in a land of dunes: all of it where the ground lies lower than round about, nothing on a crest.
+static func _hollow(design: RegionDesign, x: float, z: float) -> float:
+	const R := 16.0
+	var hs := design.design_heights(PackedFloat64Array([x, x + R, x - R, x, x]), PackedFloat64Array([z, z, z, z + R, z - R]))
+	return clampf(((hs[1] + hs[2] + hs[3] + hs[4]) * 0.25 - hs[0]) / 0.5 + 0.25, 0.02, 1.0)
+
+
 ## The plants of one cell for one ring: {kind: buffer}. `home`: the ground is Belorgard's own.
 func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dictionary:
 	var out := {}
@@ -705,8 +720,12 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 	var n := int(ceil(CELL / step))
 	step = CELL / float(n)
 	var design: RegionDesign = region.design if is_instance_valid(region) else null
-	var look: RegionBiomeLook = region.look if is_instance_valid(region) and not home else null
+	var look: RegionBiomeLook = region.look if is_instance_valid(region) and (not home or _climate) else null
+	# signal_fit: ok home_look comes with worldgen's join; till then home has the temperate look
+	if home and _climate and not is_instance_valid(look) and overworld.has_method(&"home_look"):
+		look = overworld.call(&"home_look")              # the country is closed: Belorgard's climate has a table of its own
 	var ringed := 1 if ring == "near" else (2 if ring == "mid" else 3)
+	var graves: Array = Burial.fields(design, rect.grow(4.0)) if not home else []
 	var subs: Array = []                               # per 2 m square: [habitats of its biome, height wave, path, tints by material]
 	subs.resize(16)
 	for sj in 4:
@@ -730,7 +749,9 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			var wild := not home or (is_instance_valid(overworld.home_flora) and Vector2(sx, sz).length() > F.TOWN_R + 24.0)
 			var path := _nature.path_dist(sx, sz) if wild else 99.0
 			var glade := clampf(1.0 - _nature.glade_edge(sx, sz) / 3.0, 0.0, 1.0) if wild else 0.0
-			subs[sj * 4 + si] = [hb, wave, path, {}, {}, VLB._vnoise(sx * 0.03 - 7.0, sz * 0.03 + 9.0, s + 9003), glade, _nature.stand(sx, sz) if wild else 0.0]
+			subs[sj * 4 + si] = [hb, wave, path, {}, {}, VLB._vnoise(sx * 0.03 - 7.0, sz * 0.03 + 9.0, s + 9003), glade, _nature.stand(sx, sz) if wild else 0.0,
+				_hollow(design, sx, sz) if bool(hb.get("hollows", false)) and is_instance_valid(design) else 1.0,
+				Burial.at(graves, Vector2(sx, sz)) if not graves.is_empty() else Vector2(INF, 0.0)]
 	# Round houses the geese and the goats keep the grass down, and only what thrives there flowers: a village is where a
 	# view has the most to draw already, and each kind of plant is a draw.
 	var grazed := false
@@ -774,6 +795,8 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			if home and fld.height_at(x, z) < fld.water_level + 0.04:
 				continue
 			var sub: Array = subs[mini(int((z - oz) * 0.5), 3) * 4 + mini(int((x - ox) * 0.5), 3)]
+			if float(sub[8]) < 1.0 and hab != "shore" and NatureDesign.h2(gi, gj, sal + 9) > float(sub[8]):
+				continue
 			var hb2: Dictionary = sub[0]
 			var g: Dictionary = hb2["grass"]
 			var rnd := NatureDesign.h2(gi, gj, sal + 2)
@@ -786,7 +809,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			if hab == "wheat" or hab == "crop":
 				if ring != "mid" or roll > 0.93:
 					continue
-				kind = hab
+				kind = String(((_data.get("fields", {}) as Dictionary).get(_basin, {}) as Dictionary).get(hab, hab)) if home else hab
 			elif ring == "mid":
 				var list: Array = hb2[hab]
 				# Each plant grows in drifts of its own; where drifts meet they mingle.
@@ -806,6 +829,11 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 					if roll < acc:
 						kind = list[q][0]
 						break
+				var tomb: Vector2 = sub[9]
+				if tomb.x < 0.6:                                      # the way of the dead is walked and ridden
+					continue
+				if tomb.y > 0.0 and hab != "shore" and NatureDesign.h2(gi, gj, sal + 11) < 0.55 * tomb.y:
+					kind = "asphodel"
 				if kind == "":
 					continue
 				if path2 < 0.9 and hab == "forest":
@@ -830,6 +858,13 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 				if path2 < 1.3:
 					high *= 0.55
 					fill *= 0.45 if path2 > 0.5 else 0.18
+				var tomb2: Vector2 = sub[9]
+				if tomb2.x < 1.0:
+					fill *= 0.22 if tomb2.x < 0.0 else 0.6
+					high *= 0.45
+				elif tomb2.y > 0.0:                                  # it comes up between the stones, and is kept low
+					fill = maxf(fill, 0.75)
+					high *= 0.7
 				if road < 1.4:
 					high *= 0.80 if road > 0.25 else 0.45
 				if hab == "verge":
@@ -897,6 +932,9 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			if kind.begins_with("grass") or kind.begins_with("tall"):
 				if hab == "forest" or hab == "bare" or hab == "shore" or hab == "rock":
 					tint = tint.lerp(Plants.pc("mould", 0), 0.55)       # green over brown leaf mould, not brown grass
+				# No sward is of one green: whole reaches run to straw or to sap, and tuft beside tuft (data `spread`).
+				var dryer := float(g.get("spread", 0.16)) * ((float(sub[5]) - 0.5) * 1.6 + (float(sub[1]) - 0.5) * 0.7 + (NatureDesign.h2(gi, gj, sal + 10) - 0.5) * 0.9)
+				tint = Color(tint.r * (1.0 + dryer * 1.1), tint.g * (1.0 + dryer * 0.2), tint.b * (1.0 - dryer * 0.7))
 			if hab == "forest":                                      # the floor of a shut stand lies in deep shade
 				var dim := lerpf(1.0, 0.62, float(sub[7]))
 				tint = Color(tint.r * dim, tint.g * dim, tint.b * dim)
