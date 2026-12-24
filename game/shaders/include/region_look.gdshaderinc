@@ -47,12 +47,35 @@ float lk_drift(vec2 p) {
 		+ 0.11 * sin((p.x + p.y) * 0.33 + 1.3 * sin(p.x * 0.21 - p.y * 0.17));
 }
 
+// Snow that no summer takes, low down as well: a land of ice, and a home in deep winter.
+bool lk_snow_stays(int s) {
+	return lk_pal(s, 151).w > 0.3 || lk_pal(s, 147).w > 1.5;
+}
+
+// How far the weather's snow `r` (0..1, WeatherActs.snow01: feet feel it from 0.12, at 0.75 it is deep) covers the ground at height
+// y, 0..1: the heights under the land's true line get theirs first and lose it last (RegionBiomeLook.snow_laid).
+float lk_snow_laid(float r, float y, float line) {
+	return smoothstep(0.05, 0.75, r + 0.3 * smoothstep(line - 160.0, line, y) * smoothstep(0.0, 0.15, r));
+}
+
+// Whether slot s's snow lies anywhere now: the land has a line of its own, or the weather has laid some.
+bool lk_snowed(int s) {
+	vec4 now = lk_pal(s, 155);
+	return lk_pal(s, 147).w > 0.5 || (now.a > 0.5 && now.r > 0.04);
+}
+
 // How much of slot s's ground snow covers at p, before drifts: more the higher the land, less on a steep bank. Not by
 // the cover: a cell of litter beside a cell of turf cut the drift off along its own square edge.
 float lk_snow_much(int s, float y, float steep) {
 	vec4 pa = lk_pal(s, 146);
 	vec2 sw = lk_pal(s, 153).rg;
-	return mix(sw.x, sw.y, smoothstep(pa.x - pa.y, pa.x + pa.y, y)) - 1.1 * smoothstep(0.55, 1.25, steep);      // no winter is so deep that a steep face holds it
+	float high = smoothstep(pa.x - pa.y, pa.x + pa.y, y);
+	float much = mix(sw.x, sw.y, high);
+	vec4 now = lk_pal(s, 155);                 // what the weather has laid there (WeLandSnow): snow, wet, river, told
+	if (now.a > 0.5) {
+		much = max(lk_snow_stays(s) ? much : sw.y * high, sw.y * lk_snow_laid(now.r, y, pa.x));
+	}
+	return much - 1.1 * smoothstep(0.55, 1.25, steep);      // no winter is so deep that a steep face holds it
 }
 
 // ... and on something standing there: only where the ground has some, so no roof is white in a green valley.
@@ -71,7 +94,7 @@ float lk_snow_edge(float much, vec2 xz, float fray, float rim) {
 // `more` = how much more of it stays there than on the ground (a roof: no one treads it, nothing thaws it from below).
 float look_snow_on(vec3 wp, float more) {
 	float home = 0.0;
-	if (look_home_row >= 0 && lk_pal(look_home_row, 1).a > 1.5 && lk_pal(look_home_row, 147).w > 0.5) {
+	if (look_home_row >= 0 && lk_pal(look_home_row, 1).a > 1.5 && lk_snowed(look_home_row)) {
 		home = lk_snow_on(look_home_row, wp.y, more);
 	}
 	if (look_home_only) {
@@ -81,7 +104,7 @@ float look_snow_on(vec3 wp, float more) {
 	float acc = 0.0;
 	for (int k = 0; k < 2; k++) {
 		int s = int((k == 0 ? tx.r : tx.g) * 255.0 + 0.5);
-		if (lk_pal(s, 1).a > 1.5 && lk_pal(s, 147).w > 0.5) {
+		if (lk_pal(s, 1).a > 1.5 && lk_snowed(s)) {
 			acc += (k == 0 ? 1.0 - tx.b : tx.b) * lk_snow_on(s, wp.y, more);
 		}
 	}
@@ -143,11 +166,12 @@ bool lk_cold(vec2 xz) {
 vec3 lk_slot(int s, int ms, int face, vec3 wp, float steep, float px, float trodden, out float much) {
 	much = 0.0;
 	vec4 pb = lk_pal(s, 147);
+	bool snowed = lk_snowed(s);
 	if (face == 1) {
 		vec4 pa = lk_pal(s, 146);
 		int cnt = max(int(pb.z + 0.5), 1);
 		vec3 bed = lk_bed(s, wp, pa.z, cnt, pa.w > 0.5);
-		if (pb.w > 0.5) {
+		if (snowed) {
 			// A steep face holds no cover, but its ledges do: broken rows of snow a block high, the more the deeper the winter.
 			float deep = smoothstep(0.3, 1.0, lk_snow_much(s, wp.y, 0.0));
 			float n = lk_n(vec2(floor((wp.x + wp.z) * 4.0 + 0.002) * 0.11, floor(wp.y * 4.0 + 0.002) * 0.83 + 17.0));
@@ -160,13 +184,13 @@ vec3 lk_slot(int s, int ms, int face, vec3 wp, float steep, float px, float trod
 	}
 	if (face == 3) {
 		vec4 lip = lk_pal(s, ms);
-		if (lip.a > 1.5 && pb.w > 0.5) {
+		if (lip.a > 1.5 && snowed) {
 			much = max(lk_snow_much(s, wp.y, 0.0) * (1.0 - trodden), 0.0);      // the snow of the step above hangs over its edge
 		}
 		return lip.rgb * 0.74;         // its own top, darker, as the mesher's lip
 	}
 	if (ms / 4 == 17) {
-		much = lk_pal(s, 24).a > 1.5 && pb.w > 0.5 ? max(lk_snow_much(s, wp.y, steep) * (1.0 - trodden), 0.0) : 0.0;
+		much = lk_pal(s, 24).a > 1.5 && snowed ? max(lk_snow_much(s, wp.y, steep) * (1.0 - trodden), 0.0) : 0.0;
 		return lk_pal(look_def_row, ms).rgb;
 	}
 	vec4 c = lk_pal(s, ms);
@@ -206,7 +230,7 @@ vec3 lk_slot(int s, int ms, int face, vec3 wp, float steep, float px, float trod
 	}
 	vec3 col = c.rgb * (1.0 + (m2 - 0.5) * pb.y);
 	bool road = mat == 4 || mat == 5 || mat == 14 || mat == 15;      // a way, and earth laid open on a bank, take snow where the verge does
-	if ((road ? lk_pal(s, 24).a : c.a) > 1.5 && pb.w > 0.5) {
+	if ((road ? lk_pal(s, 24).a : c.a) > 1.5 && snowed) {
 		// Feet and wheels wear it, and the one drift runs over turf, verge, way and rut alike, else the snow stood on their cells in
 		// hard white planks.
 		much = max(lk_snow_much(s, wp.y, steep) * (1.0 - trodden), 0.0);

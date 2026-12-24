@@ -61,7 +61,17 @@ var _map_bytes := PackedByteArray()
 var _grp := -1
 var _t0 := 0
 var _pal_tex: ImageTexture = null
+var _dressed: Array[WeakRef] = []      # the materials dress_plants has dressed: told when the first snow falls
 var weather := {}                      # slot -> what C_WEATHER holds (main thread; no worker reads it)
+
+
+## Whether snow lies on any land now: where there is none, plants and roofs need not ask.
+func _snow_about() -> bool:
+	for s in slot_ids.size():
+		var now := _pc(s, C_WEATHER)
+		if _pc(s, C_PARAM_B).a > 0.5 or (now.a > 0.5 and now.r > 0.04):
+			return true
+	return false
 
 
 ## Cloud WE (WeLandSnow): what lies on the lands now, {slot: Color(snow, wet, river, 1)}. One small texture is sent once, and every
@@ -72,12 +82,28 @@ func set_weather(rows: Dictionary, home := -1) -> void:
 	for s: int in rows:
 		weather[s] = rows[s]
 		pal.set_pixel(C_WEATHER, s, rows[s])
+		if not _pal_f.is_empty():
+			_pal_f[s * PAL_W + C_WEATHER] = rows[s]      # in place: the mirror has its own copy of the palette
 		if s == home:
 			pal.set_pixel(C_WEATHER, pal.get_height() - 1, rows[s])
+			if not _pal_f.is_empty():
+				_pal_f[(pal.get_height() - 1) * PAL_W + C_WEATHER] = rows[s]
+	snow_from = _snow_from
+	for w: Color in weather.values():
+		if w.a > 0.5 and w.r > 0.04:
+			snow_from = -INF               # snow may lie anywhere: ask the place
 	if _pal_tex != null:
 		_pal_tex.update(pal)
+	if _pal_f.is_empty():
+		return
+	var about := _snow_about()
+	for w2: WeakRef in _dressed:
+		var m := w2.get_ref() as ShaderMaterial
+		if m != null and m.get_shader_parameter(&"snowy") != about:
+			m.set_shader_parameter(&"snowy", about)
 var _map_tex: ImageTexture = null
 var blend := {}
+var _snow_from := INF                    # ... by the lands' own lines alone, whatever the weather
 var snow_from := INF                     # no snow lies on the ground lower than this (m), whichever the biome
 var _pal_f := PackedColorArray()       # the palette as colours, read by the CPU mirror
 var wear := {}                         # what else follows it (HomeLand.wear): hedge, graze, leaf, peaks_y, haze, winter
@@ -220,8 +246,8 @@ func _build_palette() -> void:
 			pal.set_pixel(C_EARTH + k, s, M._earth[k])
 		var g: Dictionary = e.get("ground", {})
 		var snow: Dictionary = e.get("snow", {})
-		var snow_on: Array = snow.get("on", [])
-		if worn != "" and id == worn and not snow.is_empty():
+		var snow_on: Array = snow.get("on", SNOW_ON)      # a land without a line of its own: what a hard winter covers
+		if worn != "" and id == worn:
 			snow_on = snow_on + ["soil", "stubble"]      # the basin is farmed: snow lies on its ploughland as on the meadow beside it
 		for cls: String in CLASS_MATS:
 			if not g.has(cls):
@@ -273,6 +299,7 @@ func _build_palette() -> void:
 		pal.set_pixel(C_PARAM_B, s, Color(float(mo.get("scale_m", 9.0)), float(mo.get("contrast", 0.0)),
 			float(maxi(sh_hex.size(), 1) if not sh_hex.is_empty() else M._strata.size()), (2.0 if id == worn and bool(wear.get("winter", false)) else 1.0) if not snow.is_empty() else 0.0))
 		snow_from = minf(snow_from, lowest_snow(fall)) if s > 0 else lowest_snow(fall)
+	_snow_from = snow_from
 	_pal_f = PackedColorArray()
 	_pal_f.resize(PAL_W * rows)
 	for r in rows:
@@ -418,10 +445,8 @@ func dress_water(m: ShaderMaterial) -> void:
 ## The plants' material: the snow that lies at a tree's foot lies on its boughs too (nature_tree.gdshader `snow_here`).
 func dress_plants(m: ShaderMaterial) -> void:
 	_set_common(m)
-	var any := false
-	for s in slot_ids.size():
-		any = any or _pc(s, C_PARAM_B).a > 0.5
-	m.set_shader_parameter(&"snowy", any)
+	m.set_shader_parameter(&"snowy", _snow_about())
+	_dressed.append(weakref(m))
 	var leaf: Array = wear.get("leaf", [])
 	if leaf.size() == 4:
 		m.set_shader_parameter(&"leaf_hue", Vector4(float(leaf[0]), float(leaf[1]), float(leaf[2]), float(leaf[3])))
@@ -507,6 +532,7 @@ static func snow_edge(much: float, x: float, z: float) -> float:
 	return smoothstep(-0.05, 0.05, much * 1.3 - 0.15 - drift_at(x, z)) * smoothstep(0.0, 0.05, much)
 
 
+const SNOW_ON := ["meadow", "lush", "dry", "verge", "forest", "moss", "rock", "scree", "gravel", "sand"]
 const DRIFT_LEAST := -0.02             # drift_at's lowest: 0.5 less its three waves
 
 
@@ -523,11 +549,24 @@ const TRODDEN := {F.Mat.VERGE: 0.3, F.Mat.YARD: 0.35, F.Mat.DIRT: 0.5, F.Mat.RUT
 func _snow_much(s: int, y: float, ms: int) -> float:
 	var mat := ms / 4
 	var told := F.Mat.VERGE * 4 if mat in [F.Mat.DIRT, F.Mat.RUT, F.Mat.SOIL, F.Mat.STUBBLE, F.Mat.YARD] else ms
-	if _pc(s, told).a <= 1.5 or _pc(s, C_PARAM_B).a <= 0.5:
+	var now := _pc(s, C_WEATHER)
+	var own := _pc(s, C_PARAM_B).a
+	if _pc(s, told).a <= 1.5 or (own <= 0.5 and not (now.a > 0.5 and now.r > 0.04)):
 		return 0.0
 	var pa := _pc(s, C_PARAM_A)
 	var how := _pc(s, C_SNOW_HOW)
-	return lerpf(how.r, how.g, smoothstep(pa.r - pa.g, pa.r + pa.g, y)) * (1.0 - float(TRODDEN.get(mat, 0.0)))
+	var high := smoothstep(pa.r - pa.g, pa.r + pa.g, y)
+	var much := lerpf(how.r, how.g, high)
+	if now.a > 0.5:
+		var stays := own > 1.5 or _pc(s, C_SKIN).a > 0.3      # lk_snow_stays
+		much = maxf(much if stays else how.g * high, how.g * snow_laid(now.r, y, pa.r))
+	return much * (1.0 - float(TRODDEN.get(mat, 0.0)))
+
+
+## How far the weather's snow `r` covers the ground at height y, 0..1 (lk_snow_laid in the shader): the heights under the land's own
+## line `line` get theirs first and lose it last.
+static func snow_laid(r: float, y: float, line: float) -> float:
+	return smoothstep(0.05, 0.75, r + 0.3 * smoothstep(line - 160.0, line, y) * smoothstep(0.0, 0.15, r))
 
 
 ## How much snow lies on a top cell of `ms` (material * 4 + shade) at a point, 0..1, as the ground draws it: for whoever
