@@ -11,6 +11,7 @@
 - `test_n_water_e2e` SADDLE is red on next6 too (0.42 m here, 0.39 m there; known since 5f029402e).
 - `test_n_week_e2e` was killed for memory after WK01 had failed (a week at the quarry: 150 -> 86); it runs again.
 - `test_n_horse_e2e` HK07, twice the same: the farrier's button is asked while the card of the plot for sale stands open.
+- `test_n_week_e2e` WK01 and WK04 (farm, quarry): red on next6 too, same rows. `test_n_horse_e2e` HK07 has no next6 row: the suite is not there.
 
 ## Red
 - `test_n_home_e2e` rc 1, 272 s, 0 SCRIPT ERROR, peak 4122 MB, 2 beside at start
