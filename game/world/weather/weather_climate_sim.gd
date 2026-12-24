@@ -288,6 +288,17 @@ func _sync_calendar_from_tick() -> void:
 		season = SEASONS[season_index]
 
 
+## Lane N: the journey begins on day `p_tick`: the season he chose is the season of that day. The knob alone is counted from
+## the day the sim was made on (day 0), so a journey begun in the realm's year five stood two seasons off his choice.
+func begin_at(p_tick: int) -> void:
+	if knob_start_season == "random":
+		return
+	@warning_ignore("integer_division")
+	var base_s := clampi(posmod(maxi(0, p_tick) / TICKS_PER_DAY, DAYS_PER_YEAR) / DAYS_PER_SEASON, 0, 3)
+	_season_offset = posmod(normalize_season_index(knob_start_season) - base_s, 4)
+	_sync_calendar_from_tick()
+
+
 func apply_knobs(overrides: Dictionary) -> void:
 	if overrides.is_empty():
 		return

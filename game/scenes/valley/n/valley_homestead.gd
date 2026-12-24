@@ -700,8 +700,9 @@ func table_choices(slot: int) -> Array:
 					"hint": word("carry_hint", {"have": carry, "want": want})})
 				var each := s.surfaces.buy_price_for(slot, StringName(g)) if s != null else 99
 				var avail := market_has(g)
-				var afford := can_buy(have, each, mini(want, avail), night_cp(s))
-				out.append({"id": "buy:" + g, "text": word("buy_good", {"good": word(g), "n": maxi(afford, 0), "cost": afford * each}),
+				var afford := can_buy(s.surfaces, slot, g, have, mini(want, avail), night_cp(s)) if s != null else 0
+				var lot := s.surfaces.lot_cost(slot, StringName(g), afford) if s != null else 0
+				out.append({"id": "buy:" + g, "text": word("buy_good", {"good": word(g), "n": afford, "cost": lot}),
 					"enabled": afford > 0, "hint": word("buy_good_hint", {"each": each}) if avail > 0 else word("market_out", {"good": word(g)})})
 			if int(st.get("paid_stage", -1)) != stg:
 				var wage := build_wage(s, slot, plan_id, stg)
@@ -722,8 +723,10 @@ func table_choices(slot: int) -> Array:
 					"hint": word("stock_hint", {"units": units})})
 				var s2 := _session()
 				var each := s2.surfaces.buy_price_for(slot, StringName(good)) if s2 != null else 99
-				var nb := mini(mini(int((cfg().get("shop", {}) as Dictionary).get("stock_max_per_visit", 10)), market_has(good)), have / maxi(1, each))
-				out.append({"id": "buy_stock", "text": word("buy_stock", {"good": word(good), "n": nb, "cost": nb * each}), "enabled": nb > 0,
+				var nb := mini(int((cfg().get("shop", {}) as Dictionary).get("stock_max_per_visit", 10)), market_has(good))
+				nb = s2.surfaces.lot_within(slot, StringName(good), nb, have, true) if s2 != null else 0
+				var lot2 := s2.surfaces.lot_cost(slot, StringName(good), nb) if s2 != null else 0
+				out.append({"id": "buy_stock", "text": word("buy_stock", {"good": word(good), "n": nb, "cost": lot2}), "enabled": nb > 0,
 					"hint": word("buy_good_hint", {"each": each})})
 				var band := price_band(slot)
 				var price := int(biz.get("unit_price_cp", 0))
@@ -852,8 +855,7 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 			var want2 := int(missing(slot).get(arg, 0))
 			if phase(slot) != "building" or want2 <= 0:
 				return {"ok": false, "error": "nothing"}
-			var each := s.surfaces.buy_price_for(slot, StringName(arg))
-			var n2 := can_buy(_coin(slot), each, mini(want2, market_has(arg)), night_cp(s))
+			var n2 := can_buy(s.surfaces, slot, arg, _coin(slot), mini(want2, market_has(arg)), night_cp(s))
 			if n2 <= 0:
 				return {"ok": false, "error": "short", "line": word("short")}
 			var g0 := _goods(slot, arg)
@@ -913,8 +915,7 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 			if biz3.is_empty():
 				return {"ok": false, "error": "no_shop"}
 			var good3 := shop_good(String(biz3["kind"]))
-			var each3 := s.surfaces.buy_price_for(slot, StringName(good3))
-			var n4 := mini(mini(int((cfg().get("shop", {}) as Dictionary).get("stock_max_per_visit", 10)), market_has(good3)), _coin(slot) / maxi(1, each3))
+			var n4 := s.surfaces.lot_within(slot, StringName(good3), mini(int((cfg().get("shop", {}) as Dictionary).get("stock_max_per_visit", 10)), market_has(good3)), _coin(slot), true)
 			if n4 <= 0:
 				return {"ok": false, "error": "short", "line": word("short")}
 			s.surfaces.submit(slot, &"buy", {source = &"market", good = StringName(good3), qty = n4})
@@ -976,14 +977,13 @@ static func night_cp(s: ValleySession) -> int:
 	return (s.surfaces.room_rate(&"sunken_flagon") if s != null and s.surfaces != null else 0) + ValleyNeeds.MEAL_PRICE
 
 
-## How many of `most` units at `each` the site's buy button takes from `have` copper: it leaves `keep` for the night (it
+## How many of `most` units of `good` the site's buy button takes from `have` copper: it leaves `keep` for the night (it
 ## used to take the last copper, and he slept on the road); when that leaves none, one is still to be had if he can pay it.
-static func can_buy(have: int, each: int, most: int, keep: int) -> int:
-	var e := maxi(1, each)
-	var n := maxi(0, have - keep) / e
-	if n < 1 and have >= e:
-		n = 1
-	return maxi(0, mini(most, n))
+static func can_buy(sf: ValleySurfaces, slot: int, good: String, have: int, most: int, keep: int) -> int:
+	if sf == null or most <= 0:
+		return 0
+	var n := sf.lot_within(slot, StringName(good), most, maxi(0, have - keep), true)
+	return n if n > 0 else sf.lot_within(slot, StringName(good), 1, have, true)
 
 
 ## Lane N time (QA audit 1 item 8): beds are for the night (ValleyOrientation.may_sleep); true without a valley.

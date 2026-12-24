@@ -16,6 +16,7 @@ extends RefCounted
 
 const META := &"settlement_reasons_world"
 const NEWS_MAX := 3
+const OWN_NEWS_TICKS := 6 * 1440      # so long a closed affair of his own goes before other news
 const TICKS_PER_DAY := 1440
 
 
@@ -134,18 +135,30 @@ static func news_for(session: Object, slot: int, settlement_id: int) -> Array[St
 	var out: Array[String] = []
 	if region_settlement(session, settlement_id) == 0:
 		return out
-	var rows: Array = []     # [tick, text]
+	var rows: Array = []     # [tick, text, his own: he took it up himself]
 	var board: Object = session.get(&"quest_board")
+	var mine := {}
+	var density: Variant = board.get(&"density") if board != null else null
+	if density is Object:
+		mine = ((density as Object).call(&"get_slot_state", slot) as Dictionary).get("accepted_quests", {})
 	if board != null:
 		for p: Dictionary in board.get(&"proclamations"):
 			if int(p.get("settlement_id", 0)) == settlement_id and String(p.get("text", "")) != "":
-				rows.append([int(p.get("tick", 0)), String(p["text"])])
+				rows.append([int(p.get("tick", 0)), String(p["text"]), mine.has(String(p.get("quest_id", "-")))])
 	var log: Object = session.get(&"quest_log")
 	if log != null:
 		for r: Dictionary in log.call(&"get_rumors", slot):
 			if int(r.get("settlement_id", 0)) == settlement_id and String(r.get("text", "")) != "":
-				rows.append([int(r.get("tick", 0)), String(r["text"])])
-	rows.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) > int(b[0]))
+				rows.append([int(r.get("tick", 0)), String(r["text"]), false])
+	# The realm's wars and tolls fill a town's three pieces of news by themselves: what he had a hand in lately is told him first.
+	var newest := 0
+	for r: Array in rows:
+		newest = maxi(newest, int(r[0]))
+	var first := func(r: Array) -> bool: return bool(r[2]) and newest - int(r[0]) <= OWN_NEWS_TICKS
+	rows.sort_custom(func(a: Array, b: Array) -> bool:
+		if bool(first.call(a)) != bool(first.call(b)):
+			return bool(first.call(a))
+		return int(a[0]) > int(b[0]))
 	for r: Array in rows:
 		if not out.has(String(r[1])):
 			out.append(String(r[1]))
