@@ -227,7 +227,7 @@ func _rib_face(i: int, h: float) -> Vector3:
 ## a ring of candles with flowers laid in it, `read` a sheet with the rubbing of the marks and the chalk that made it.
 func _done(dig: Vector3, pray: Vector3, sheet: Vector3, face: float, lean := 0.0) -> void:
 	if bool(state.get("looted", false)):
-		patch(dig.x, dig.z, 0.75, 0.6, "hollow", 0.045, 2, 14, 0.25)
+		patch(dig.x, dig.z, 0.75, 0.6, "hollow", 0.045, 2, 14, 0.25, 1.0, "soil")
 		for i in 9:
 			var a := TAU * float(i) / 9.0 + r() * 0.4
 			mass(on(dig.x + cos(a) * rr(0.8, 1.0), dig.z + sin(a) * rr(0.65, 0.85), 0.06), Vector3(rr(0.18, 0.34), rr(0.10, 0.20), rr(0.16, 0.30)), "soil", 0.45, 1.0, 0.0, 0.9, STONE)
@@ -329,7 +329,7 @@ func _dragon_folk(spine: Callable, z0: float, z1: float, wide: float) -> void:
 		for k in 8:
 			var a := TAU * float(k) / 8.0
 			mass(Vector3(cos(a) * 0.5, 0.08, sin(a) * 0.5), Vector3(0.16, 0.13, 0.15), "stone", 0.4, 0.9, 0.0, 0.9, STONE)
-		patch(0, 0, 0.45, 0.45, "ash", 0.04, 2, 10)
+		patch(0, 0, 0.45, 0.45, "ash", 0.04, 2, 10, 0.16, 1.0, "trodden")
 		for k in 3:
 			var a := float(k) * 2.1
 			bough(Vector3(cos(a), 0.12, sin(a)) * Vector3(0.4, 1, 0.4), Vector3(-cos(a) * 0.35, 0.20, -sin(a) * 0.35), 0.05, 0.04, "char", 5))
@@ -435,8 +435,11 @@ func _wolf_den() -> void:
 			y *= k
 		return y
 	bank(-hw - 0.4, cz - 3.7, hw + 0.4, cz + 3.4, 0.42 if lod == NEAR else 0.9, h, _top(), "soil", 0.80)
-	mouth(on(0, end_z - 0.02, 0.0), 0.0, 1.35, 0.98, "soil", 0.16, 0.8)
-	_solid(on(0, end_z - 0.35, 0.55), Vector3(1.5, 1.1, 0.5))
+	# before the hill's own front, which would hide it; earth and turf lie over it
+	var front := end_z + 0.90
+	mouth(on(0, front, 0.0), 0.0, 1.40, 1.02, "soil", 0.16, 0.34)
+	mass(on(0, front - 0.42, 1.22), Vector3(1.15, 0.34, 0.52), "soil", 0.30, 0.95, 0.0, 0.85, STONE, -0.8, _top(), 0.70)
+	_solid(on(0, front - 0.50, 0.55), Vector3(1.5, 1.1, 0.5))
 	# the root plate, over and behind the mouth, and the trunk going away from it
 	var pc := on(0.0, end_z - 0.75, 1.75)
 	mass(pc + Vector3(0, 0.15, -0.1), Vector3(2.05, 1.75, 0.42), "soil", 0.42, 0.92, 0.0, 0.75, STONE)
@@ -499,7 +502,7 @@ func _wolf_den() -> void:
 			curve(o, o + Vector3(0.05, rr(0.28, 0.36), 0.20), Vector3(0, 0.02, 0.14), 0.020, 0.012, "freshbone", 4, 4)
 			curve(o, o + Vector3(0.03, -0.10, 0.36), Vector3(0, 0.05, 0.05), 0.020, 0.012, "gnawed", 4, 3)
 		mass(Vector3(-0.1, 0.10, 0.10), Vector3(0.42, 0.10, 0.20), "gnawed", 0.5, 0.9, 0.0, 0.8, STONE)
-		patch(0, 0.1, 0.8, 0.5, "gnawed", 0.035, 2, 12, 0.4, 0.8))
+		patch(0, 0.1, 0.8, 0.5, "gnawed", 0.035, 2, 12, 0.25, 0.8, "trodden"))
 	if land == "cold":
 		tufts(0, -2, 9, 8, 60, "heath", 0.3, "", 3.4)
 	else:
@@ -515,7 +518,7 @@ func _wolf_den() -> void:
 			beast("wolf", Vector3(-0.5 * s, 0, -2.3), 0.1, "stand", "young", 0.40)
 	rests = PackedVector3Array([Vector3(-3.1 * s, 0, 0.6), Vector3(3.0 * s, 0, -0.9), Vector3(-2.6 * s, 0, 2.0), Vector3(2.7 * s, 0, 1.7)])
 	hooks["use"] = Vector3(0, 0, 2.6)
-	hooks["mouth"] = on(0, end_z + 0.6)
+	hooks["mouth"] = on(0, front + 0.35)
 
 
 # ------------------------------------------------------------------ the mammoth graveyard
@@ -791,13 +794,15 @@ func _monster_lair() -> void:
 			y *= smoothstep(1.35, 2.15, absf(x))
 		return y
 	bank(-hw - 0.4, cz - 3.7, hw + 0.4, cz + 4.0, 0.5 if lod == NEAR else 1.0, h, _top(), "soil", 0.80)
-	mouth(on(0, end_z - 0.02), 0.0, 2.9, 2.05, "stone", 0.22, 1.5)
-	_solid(on(0, end_z - 0.6, 1.1), Vector3(3.0, 2.2, 0.6))
+	var front := end_z + 1.05
+	mouth(on(0, front), 0.0, 2.9, 2.05, "stone", 0.22, 0.40)
+	mass(on(0, front - 0.75, 2.30), Vector3(2.3, 0.62, 0.95), "soil", 0.25, 0.95, 0.0, 0.85, STONE, -0.8, _top(), 0.70)
+	_solid(on(0, front - 0.65, 1.1), Vector3(3.0, 2.2, 0.6))
 	# the slab that makes the roof, on two that hold it
 	for e: float in [-1.0, 1.0]:
-		mass(on(e * rr(1.95, 2.2), end_z + 0.35, 1.05), Vector3(0.62, 1.5, 0.85), "stone", 0.34, 0.95, 0.0, 0.9, STONE, -0.9, "moss", 0.62)
+		mass(on(e * rr(1.95, 2.2), end_z + 0.55, 1.15), Vector3(0.66, 1.75, 0.95), "stone", 0.34, 0.95, 0.0, 0.9, STONE, -0.9, "moss", 0.62)
 		_solid(on(e * 2.05, end_z + 0.35, 1.0), Vector3(1.0, 2.2, 1.4))
-	_put(on(0.1 * s, end_z + 0.25, 2.65), 0.06 * s, func() -> void:
+	_put(on(0.1 * s, end_z + 0.35, 2.62), 0.06 * s, func() -> void:
 		mass(Vector3(0, 0.05, 0), Vector3(3.0, 0.66, 1.75), "stone", 0.30, 0.95, 0.0, 0.95, STONE, -0.5, "moss", 0.80)
 		mass(Vector3(-1.5 * s, -0.12, 0.5), Vector3(1.3, 0.46, 1.1), "stone", 0.34, 0.88, 0.0, 0.9, STONE, -0.6, "moss", 0.85))
 	for i in 9:
@@ -806,7 +811,7 @@ func _monster_lair() -> void:
 		mass(on(q.x, q.z, float(h.call(q.x, q.z)) + 0.15), Vector3(rr(0.35, 0.8), rr(0.3, 0.65), rr(0.35, 0.7)), "stone", 0.4, 0.95, 0.0, 0.9, STONE, -0.6, "moss", 0.6)
 	# the yard, the wallow
 	patch(0.0, 0.2, 5.6, 4.6, "trodden", 0.03, 5, 34, 0.25)
-	patch(-3.6 * s, 1.3, 1.9, 1.4, "mud", 0.045, 4, 24, 0.2)
+	patch(-3.6 * s, 1.3, 1.9, 1.4, "mud", 0.045, 4, 24, 0.2, 1.0, "trodden")
 	pool(on(-3.6 * s, 1.35, 0.062), 1.05, 0.70, 0.2, 18)
 	for i in 10:
 		var a := TAU * float(i) / 10.0
@@ -878,7 +883,7 @@ func _monster_lair() -> void:
 				beast(sp, Vector3((1.6 + 0.55 * float(i)) * s, 0, -0.5 + 0.35 * float(posmod(i, 3))), 0.6 * s + 0.4 * float(i), ["feed", "walk", "stand", "feed"][i], "young", rr(0.26, 0.32))
 	rests = PackedVector3Array([Vector3(-1.9 * s, 0, -1.4), Vector3(3.4 * s, 0, -1.8), Vector3(-1.2 * s, 0, 2.2), Vector3(3.0 * s, 0, 0.6), Vector3(0.9 * s, 0, 3.4)])
 	hooks["use"] = Vector3(0, 0, 2.4)
-	hooks["mouth"] = on(0, end_z + 0.9)
+	hooks["mouth"] = on(0, front + 0.35)
 
 
 # ------------------------------------------------------------------ the bone pit
@@ -897,7 +902,7 @@ func _bone_pit() -> void:
 		return y if y > 0.04 else 0.0
 	bank(-9.0, -12.4, 9.0, 3.4, 0.5 if lod == NEAR else 1.0, h, _top(), "soil", 0.84)
 	patch(0.0, -3.6, 3.7, 3.9, "trodden", 0.03, 5, 30, 0.2)
-	patch(0.0, -5.2, 2.5, 2.0, "soil", 0.045, 4, 24, 0.35, 0.7)
+	patch(0.0, -5.2, 2.5, 2.0, "soil", 0.045, 4, 24, 0.25, 0.7, "trodden")
 	# the heap: three ages of it
 	for ring: Array in [["bonedeep", 34, 2.7, 0.05, 0.9], ["oldbone", 40, 2.0, 0.30, 0.8], ["freshbone", 26, 1.2, 0.58, 0.7]]:
 		for i in int(ring[1]):

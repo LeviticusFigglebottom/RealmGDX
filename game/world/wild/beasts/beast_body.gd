@@ -91,6 +91,8 @@ static func skin(kind: String, spec: Dictionary, visuals: bool) -> Dictionary:
 	if visuals:
 		out["mesh"] = _mesh(made, off)
 		out["far"] = _mesh(grown(kind, spec, 1), off)
+	if not bool(spec.get("keep_canvas", false)):             # the canvas is empty then: the digest is of what is drawn
+		out["vdigest"] = _digest(made)
 	made.erase("arrays")
 	made.erase("glow")
 	made.erase("solids")
@@ -99,6 +101,16 @@ static func skin(kind: String, spec: Dictionary, visuals: bool) -> Dictionary:
 	made["off"] = off
 	out["form"] = made
 	return out
+
+
+static func _digest(made: Dictionary) -> String:
+	var c := HashingContext.new()
+	c.start(HashingContext.HASH_SHA256)
+	for part: String in ["arrays", "glow"]:
+		if made.has(part) and not ((made[part] as Array)[Mesh.ARRAY_VERTEX] as PackedVector3Array).is_empty():
+			c.update(((made[part] as Array)[Mesh.ARRAY_VERTEX] as PackedVector3Array).to_byte_array())
+			c.update(((made[part] as Array)[Mesh.ARRAY_COLOR] as PackedColorArray).to_byte_array())
+	return c.finish().hex_encode().substr(0, 16)
 
 
 static func _mesh(made: Dictionary, off: Vector3) -> ArrayMesh:

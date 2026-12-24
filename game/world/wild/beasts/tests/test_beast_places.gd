@@ -5,6 +5,7 @@ extends SceneTree
 ##   BP3  a grown man gets from the way in to where he uses it, and on to each of its hooks, on his own feet
 ##   BP4  what lives there stands on the ground or on what was raised over it, on a slope as well
 ##   BP5  what has become of it is seen: driven out, nobody is there; robbed, it is not what it was
+##   BP8  the body made as the game makes it says by its digest that an act changed it, and is the same when nothing did
 ##   BP6  through a day and night they come and go: nobody leaps, all but the stay-at-homes are gone at some hour and all are back at
 ##        another, each clip it asks for is one the beast has; no young where the season has none
 ##   BP7  whoever goes out of sight does so at the end of a way
@@ -164,6 +165,15 @@ func _place(id: String) -> void:
 	var full := BeastPlaces.grow(id, 7, g)
 	var hunters := func(m: Dictionary) -> int: return (m["beasts"] as Array).filter(func(b: Dictionary) -> bool: return not (String(b["species"]) in ["crow", "wild_kite", "wild_lizard"])).size()
 	_gate("BP5 " + id, int(hunters.call(gone)) == 0 and (_print_of(gone) != _print_of(full) or int(hunters.call(full)) > 0), "what became of it is seen", "%d there, %d after" % [int(hunters.call(full)), int(hunters.call(gone))])
+	# as the game makes it, with no canvas for the tests
+	var digest := func(did: Dictionary) -> String: return String(PoiBody.make(PoiBody.spec_of(id, 7, "temperate_meadow", "hearthfolk", {"marks": {"did": did}}))["vdigest"])
+	var told: Array[String] = []
+	var first: String = digest.call({})
+	for h: String in full["hooks"]:
+		var act := String(BeastBody.ACTS.get(h, "")).trim_prefix("act:")
+		if act != "" and String(digest.call({act: 0})) == first:
+			told.append(act)
+	_gate("BP8 " + id, told.is_empty() and String(digest.call({})) == first and String(digest.call({"no_such_act": 0})) == first, "the digest of the drawn body tells each act (planted: an act it does not know changes nothing)", "silent: " + str(told))
 	_day(id, full)
 
 

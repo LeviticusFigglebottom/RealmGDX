@@ -122,7 +122,7 @@ func bank(x0: float, z0: float, x1: float, z1: float, cell: float, h: Callable, 
 					nm = -nm
 				var hh := VoxelVolume.hash3(i * 2 + int(t[0]), j * 3 + int(t[2]), sd + 13)
 				var level := nm.y > steep + (hh - 0.5) * 0.12
-				var cc := col(top if level else side, hh, 0.93 + 0.13 * hh)
+				var cc := col(top if level else side, hh, 0.96 + 0.08 * hh).lerp(col(top if level else side, 0.5), 0.6)      # one earth, not a harlequin's coat
 				var ca := cc
 				var cb := cc
 				var cd := cc
@@ -208,7 +208,7 @@ func clay(o: Vector3, prof: PackedVector2Array, flutes: int, cut: float, lean: V
 				var out_k := Vector2(mid.x - axis.x, mid.z - axis.z).length() / maxf((prof[i].x + prof[i + 1].x) * 0.5, 0.01)
 				var hh := VoxelVolume.hash3(s, i, sd + 33)
 				var r_use := role + "dark" if out_k < 1.0 - cut * 0.45 and has(role + "dark") else (role + "dry" if out_k > 1.0 + cut * 0.40 and hh > 0.45 and has(role + "dry") else role)
-				var cc := col(r_use, hh, tone * (0.90 + 0.2 * VoxelVolume.hash3(s + 3, i, sd + 34)))
+				var cc := col(r_use, hh, tone * (0.95 + 0.1 * VoxelVolume.hash3(s + 3, i, sd + 34))).lerp(col(role, 0.5, tone), 0.5)
 				cc.a = clampf(0.62 + 0.38 * (out_k - 0.6), 0.45, 1.0)
 				tri(f[0], f[1], f[2], nm, cc, cc, cc, Vector3.ZERO, STONE, Vector2(o.x, o.z))
 
@@ -219,8 +219,8 @@ func _land_c(h: float, k := 1.0) -> Color:
 
 
 ## Ground worn or laid bare: its rim wanders in and out in bays, the bare shade gives way to the land's own over the last third, and
-## the edge itself goes under the grass. No hard line anywhere. (ScenicKit's own ends in a star.)
-func patch(x: float, z: float, rx: float, rz: float, role: String, lift := 0.03, rings := 4, sides := 30, rough := 0.16, tone := 1.0) -> void:
+## the edge itself goes under the grass. `bed`: what it lies in when that is no grass but bare ground already. (ScenicKit's own ends in a star.)
+func patch(x: float, z: float, rx: float, rz: float, role: String, lift := 0.03, rings := 4, sides := 30, rough := 0.16, tone := 1.0, bed := "") -> void:
 	rings = maxi(rings, 3) + 2
 	sides = maxi(sides, 16) if maxf(rx, rz) < 1.2 else maxi(sides, 36)
 	if lod != NEAR:
@@ -236,12 +236,13 @@ func patch(x: float, z: float, rx: float, rz: float, role: String, lift := 0.03,
 			var a := TAU * float(i) / float(sides)
 			var bay := 1.0 + rough * (0.95 * sin(a * 2.0 + p1) + 0.65 * sin(a * 3.0 + p2) + 0.45 * sin(a * 7.0 + p3))
 			var q := on(x + cos(a) * rx * d * bay, z + sin(a) * rz * d * bay, lift)
-			var h := VoxelVolume.hash3(i if k > 0 else 0, k, sd + 29)
+			var h := lerpf(0.5, VoxelVolume.hash3(i, k, sd + 29), smoothstep(0.25, 0.7, d))      # an even middle: no spokes run out of it
 			var bare := clampf((1.0 - d) / 0.36 + 0.30 + (h - 0.5) * 0.7, 0.0, 1.0)
 			if k == rings:
 				q.y = gy(q.x, q.z) - 0.03
 				bare = 0.0
-			var cc := _land_c(h, 0.96 + 0.08 * h).lerp(col(role, h, tone * (0.92 + 0.14 * VoxelVolume.hash3(i, k + 3, sd))).lerp(col(role, 0.5, tone), 0.4), bare)
+			var under := _land_c(h, 0.96 + 0.08 * h) if bed == "" else col(bed, 0.5)
+			var cc := under.lerp(col(role, h, tone * (0.95 + 0.10 * h)).lerp(col(role, 0.5, tone), 0.5), bare)
 			cc.a = 1.0
 			pts.append(q)
 			cs.append(cc)
