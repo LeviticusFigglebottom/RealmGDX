@@ -1,6 +1,6 @@
-# Result 1224_193057_country_gt6 (part, 1 to come, by GT6)
+# Result 1224_193057_country_gt6 (complete, by GT6)
 - branch: claude/pc-country-ground @ 8945d9a0; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **1 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 taken by GT6: suites test_overhaul_p4_valley_world, test_region_ride, test_wild_country_places, 19:32 UTC. **What is not named here is free.**
 
@@ -9,6 +9,8 @@ taken by GT6: suites test_overhaul_p4_valley_world, test_region_ride, test_wild_
 - WC4: at `gallows_hill` (352, 10) the prompt is "Rest at the camp", of the wayside camp `wayside:o:road_2:180:camp` beside it: two things stand on one spot, the camp takes the key and the gallows cannot be used. The farmstead is fine.
 - WC6: he does not get to the nature lane's `cairn`: he ends 82 m from it, no prompt.
 It was green before the joined ground (GT3, on 5ab9c11b with the country of that day). No SCRIPT ERROR, nobody fell through. test_region_ride is green.
+
+**overhaul_p4_valley_world runs on the newer da4f449c (1224_194741_country) instead.**
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
