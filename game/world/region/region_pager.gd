@@ -180,6 +180,9 @@ var _shapes := {}                     # "variant|k" -> BoxShape3D, or a prism of
 var _tables := {}
 var _water_mat: ShaderMaterial = null
 var water_flow: WaterFlow = null      # the river's current (RegionWater.flow_of), read by the water's mesh and voice
+var river_rise := 0.0                 # how the country's river runs now (set_river): metres over its level as drawn,
+var river_quick := 1.0                # its current against the one drawn,
+var river_silt := 0.0                 # and how brown it is, 0..1
 var look: RegionBiomeLook = null      # each biome's ground, water and air (cloud L looks, docs/cloud/l/LOOKS.md)
 var _page_mat: ShaderMaterial = null  # the overworld's terrain material with the look path on (pages only)
 var _ring_cols := PackedColorArray()
@@ -380,7 +383,36 @@ func water_y(x: float, z: float) -> float:
 	var w := f.water_at(x, z) if f != null else design.water_at(x, z)
 	if w < -999.0:
 		return -INF
+	w += river_up(x, z)
 	return w if (f.surface_at(x, z) if f != null else design.sample_height(x, z)) < w - 0.08 else -INF
+
+
+## The river as the weather has it (WeatherActs.river_*, by ValleyWeWater): the one place where it is set, for the water that is
+## drawn and for whoever asks how deep it is or how it pulls. No page is built again: the drawn sheet is lifted as it is.
+func set_river(rise: float, quick: float, silt: float) -> void:
+	river_rise = clampf(rise, 0.0, Water.RISE_M)
+	river_quick = maxf(quick, 0.0)
+	river_silt = clampf(silt, 0.0, 1.0)
+	if _water_mat != null:
+		_water_mat.set_shader_parameter(&"rise", river_rise)
+		_water_mat.set_shader_parameter(&"quicker", river_quick)
+		_water_mat.set_shader_parameter(&"silt", river_silt)
+
+
+## How far over its level as drawn the water stands at a point now.
+func river_up(x: float, z: float) -> float:
+	return river_rise * Water.share(x, z, design) if river_rise > 0.0 else 0.0
+
+
+## The country's current at a point now (m/s, x and z): what the drawn water does. None in still water or in Belorgard.
+func current(x: float, z: float) -> Vector2:
+	if water_flow == null:
+		return Vector2.ZERO
+	var fl := water_flow.at(x, z)
+	if fl == Vector2.ZERO:
+		return fl
+	var s := Water.share(x, z, design)
+	return fl * lerpf(1.0, river_quick, s) * s
 
 
 func is_walkable(x: float, z: float) -> bool:
@@ -389,7 +421,7 @@ func is_walkable(x: float, z: float) -> bool:
 		return false
 	if design.deck_y_at(x, z) > -INF:
 		return true
-	if f.surface_at(x, z) < f.water_at(x, z) - 0.85:
+	if f.surface_at(x, z) < f.water_at(x, z) + river_up(x, z) - 0.85:
 		return false
 	var hr := f.height_range(x, z, 0.5, 0.5)
 	return hr.y - hr.x <= 1.0

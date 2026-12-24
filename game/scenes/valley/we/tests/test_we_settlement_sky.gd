@@ -8,9 +8,10 @@ extends SceneTree
 ##   SS5  a storm that was there before the place woke: nobody walks for it, they are in already
 ##   SS6  the drawn ones walk in: no step longer than a hurried walk through the whole turn
 ##   SS7  the turn wears off: a day later the same minute shows no second walk
+##   SS11 a plague on it: the sick and the idle keep in, the sick walk slowly; over, all is as it was
 ##   SS10 asked, one of them says what the weather will do, in the same words as in Belorgard
 ##   SS8  WeWeatherLife tells them: a storm of the live sim reaches the crowd
-## WE_SKY_PLANT=deaf  PLANTED: nobody knows a roof; SS2, SS3 and SS5 must fail
+## WE_SKY_PLANT=deaf  PLANTED: nobody knows a roof; SS2, SS3, SS5 and SS11 must fail
 ## Run: godot --headless --path game --script res://scenes/valley/we/tests/test_we_settlement_sky.gd
 
 const D := preload("res://world/region/region_design.gd")
@@ -144,6 +145,22 @@ func _run() -> void:
 		_ok("SS3", idle_out.is_empty() and not wet_out.is_empty(), "seed %d: rain: the idle and the children are in, whoever works is out" % s,
 			"%d out, %d of them idle" % [wet_out.size(), idle_out.size()])
 		sc.sky(&"", 11.0 * 60.0)
+
+		# the Chronicle's plague on it (ValleySickness.take_in): three of those who are out lie sick
+		var ill := {}
+		var about := _out(sc.roster_at(10.0 * 60.0 + 30.0))
+		for i in range(0, about.size(), 2):
+			if ill.size() < 3 and not sc.agent(about[i]).on_duty:
+				ill[about[i]] = 2000
+		sc.ail(tw.idx, true, ill)
+		var morning := _out(sc.roster_at(10.0 * 60.0 + 30.0))
+		var noon := sc.roster_at(12.0 * 60.0 + 59.0)
+		var kept := morning.filter(func(k: String) -> bool: return ill.has(k) or (sc.agent(k).idle and not sc.agent(k).on_duty))
+		_ok("SS11", not ill.is_empty() and morning.size() < about.size() and kept.is_empty() and not morning.is_empty() and not _out(noon).is_empty(), "seed %d: a plague: the sick, the idle and the children keep in, the rest go on" % s,
+			"%d out of %d, %d sick, %d out who should not be; %d at noon" % [morning.size(), about.size(), ill.size(), kept.size(), _out(noon).size()])
+		_ok("SS11", sc._pace(sc.agent(ill.keys()[0])) < 0.8 * float(SettlementCrowd.WALK_SPEED.get(sc.agent(ill.keys()[0]).age, 1.44)), "seed %d: and the sick walk like it" % s)
+		sc.ail(tw.idx, false, {})
+		_ok("SS11", _where(sc.roster_at(17.0 * 60.0 + 59.0)) == late, "seed %d: it is over: everybody by their own day" % s)
 
 		# a storm at 11
 		sc.sky(&"hard", 11.0 * 60.0)

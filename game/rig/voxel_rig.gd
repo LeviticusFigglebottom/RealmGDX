@@ -267,6 +267,8 @@ func _add_skin(sk: MeshInstance3D, layers: int) -> void:
 		sk.set_instance_shader_parameter(&"fade", fade)
 	if marks != Vector4.ZERO:
 		sk.set_instance_shader_parameter(&"body_marks", marks)
+	if pallor > 0.0:
+		sk.set_instance_shader_parameter(&"pallor", pallor)
 
 
 # ---------- the sculpted figure ----------
@@ -1987,6 +1989,20 @@ func set_marks(to: Vector4) -> void:
 	for sk in skins:
 		if is_instance_valid(sk):
 			sk.set_instance_shader_parameter(&"body_marks", marks)
+
+
+## How far the blood has gone out of the skin (0 hale .. 1; cloud WE: the sick). No extra draw.
+var pallor := 0.0
+
+
+func set_pallor(amount: float) -> void:
+	amount = clampf(amount, 0.0, 1.0)
+	if is_equal_approx(amount, pallor):
+		return
+	pallor = amount
+	for sk in skins:
+		if is_instance_valid(sk):
+			sk.set_instance_shader_parameter(&"pallor", pallor)
 
 
 static func _fade_tree(n: Node, amount: float) -> void:
