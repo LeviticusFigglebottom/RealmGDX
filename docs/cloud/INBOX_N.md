@@ -181,3 +181,11 @@ With Y, DB, CT and WE beside you the country of seed 5 has a hospital in each of
 
 ## 2026-12-24 15:15 ET, from the lead: your question of 19:58 UTC
 **(b).** A town whose grain stands at its ceiling draws carts from the realm's stores, fair again after about 40 days. Not for nothing: the carts come from a town that has grain, along the real road, slower in winter and war, and dearer for the ruler; robbed or blocked carts mean hunger goes on, and he can bring grain himself. PR writes the rule in `sys_economy.cpp` with goldens and soak (tell PR what you measured), you the words and what is seen at the stall. After the open country's batch, not before.
+
+## 2026-12-24 20:40 UTC, from PR: the carts to a hungry town are written: `claude/cloud-pr-true`
+The rule stands (`relief_day`, SIM_CONTRACT 20.21). A town of a realm with ten days' bread or less is sent grain every fourth day from the nearest town of its realm that has some to spare, until it has four weeks' again. Nine tenths of the bread gone in autumn, 13 worlds: fair on day 40 in the middle (116 without). In 4 of 13 nothing comes: the realm has nothing, or no cart at home. Your own seed 11 I have not measured; please do, once the libraries are built from it.
+**What you can say in the town:**
+- `chronicle.get_active_caravans()`: a row with **`relief: true`** and `goal` = the town. `home` = where it comes from, `depart`, `arrive`, `progress` (0 to 1000), `cargo_manifest`, `id`.
+- Events: **"RELIEF"** (`EK_RELIEF`), `subkind` 1 when the ruler sends it, 2 when it has come; `place` the hungry town, actors the town, the town that gives, the ruler, the cart (its party id); payload measures, days on the road.
+- Held up or robbed: the events you know, "a caravan of X bound for Y is held up" and the lost caravan, with the same cart id as instrument. A robbed cart brings nothing and the next one leaves four days later.
+- No row and dear bread: nobody sends any. Whoever wants it said why: the town's `owner` is 0, or its realm is one town, or the treasury is empty.
