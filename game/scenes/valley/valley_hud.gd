@@ -151,6 +151,7 @@ var _goal_text := ""
 ## Cloud MQ play: where the goal line's next meeting is (world metres), drawn on the compass ribbon as a larger gilt
 ## mark; Vector3.INF for none. ValleyStories writes it (docs/cloud/mq/PLAY.md).
 var goal_point := Vector3.INF
+var awareness_eye: AwarenessEye
 ## Called with each new line the feedback line shows (ValleyFirstHour counts what reaches the screen).
 var shown_hook: Callable = Callable()
 
@@ -159,6 +160,9 @@ var _crosshair_style: StringName = CROSSHAIR_NONE
 var _side_mark: _SideMark
 var _lock_marker: _ArtPiece
 var _goal_sign: _GoalSign
+var _wind_mark: _WindMark                      # cloud WE: where the wind will put the shot in hand
+var _wind_on := false
+var _wind_world := Vector3.ZERO
 var _lock_active: bool = false
 var _lock_world: Vector3 = Vector3.ZERO
 var _lock_use_world: bool = false
@@ -211,6 +215,7 @@ func _viewport_size() -> Vector2:
 
 func _on_viewport_resized() -> void:
 	_layout()
+	_size_windows()
 
 
 func _hud_scale() -> float:
@@ -226,6 +231,7 @@ func set_text_scale(v: float) -> void:
 	if _root != null:
 		_apply_skins()
 		_layout()
+	_size_windows()
 
 
 func set_hud_frame_mode(mode: String) -> void:
@@ -318,6 +324,12 @@ func goal_text() -> String:
 	return _goal_text
 
 
+## What the awareness eye shows (ValleyAwareness.read's row); {} puts it away.
+func set_awareness(row: Dictionary) -> void:
+	if awareness_eye != null and awareness_eye.show_row(row):
+		_sync_ambient_visibility()
+
+
 func is_goal_visible() -> bool:
 	return _goal_panel != null and _goal_panel.is_visible_in_tree() and _goal_text != ""
 
@@ -379,6 +391,9 @@ func _sync_ambient_visibility() -> void:
 		_location_banner.visible = (not hide_talk) and (not _almanac_open) and (_location_timer > 0.0) and not target_on and not _vitals_in_combat
 	if _status_toast_panel != null:
 		_status_toast_panel.visible = (not hide_talk) and (_status_toast_timer > 0.0)
+	if awareness_eye != null:
+		# it also stands beside a card that offers a wrong (a stall, the granary): that is when it is wanted most
+		awareness_eye.visible = awareness_eye.on and not _dialogue_open and not is_any_overlay_open() and (not _external_suppressed or awareness_eye.over_card)
 	if _goal_panel != null:
 		_goal_panel.visible = (not hide_talk) and _goal_text != "" and not _goal_on_card
 	if _crosshair != null:
@@ -387,6 +402,8 @@ func _sync_ambient_visibility() -> void:
 		_side_mark.visible = (not hide_talk) and _side_mark.on
 	if _lock_marker != null:
 		_lock_marker.visible = (not hide_talk) and _lock_active
+	if _wind_mark != null:
+		_wind_mark.visible = (not hide_talk) and _wind_on
 	if toast_bar != null:
 		toast_bar.set_suppressed(external_orchestrator_active or hide_ambient)
 	if controls_help != null:
@@ -667,6 +684,26 @@ func is_lock_on_visible() -> bool:
 	return _lock_marker != null and _lock_marker.visible
 
 
+## Cloud WE: the feather by the crosshair, on the world point where the wind will bring the drawn shot down
+## (ValleyWindAim). Projected every frame like the lock marker; off when nothing is drawn or the air is still.
+func set_wind_mark(on: bool, world_pos := Vector3.ZERO) -> void:
+	var was := _wind_on
+	_wind_on = on
+	_wind_world = world_pos
+	_update_wind_mark()
+	if was != on:
+		_sync_ambient_visibility()
+
+
+func is_wind_mark_visible() -> bool:
+	return _wind_mark != null and _wind_mark.visible and _wind_mark.modulate.a > 0.0
+
+
+## Where the feather stands against the screen's centre, in the HUD's own units (tests).
+func wind_mark_offset() -> Vector2:
+	return _wind_mark.off if _wind_mark != null else Vector2.ZERO
+
+
 ## Holds the target bar while a target is locked (no timeout). Pass locked = false to let it fade.
 func set_lock_target(locked: bool, target_name: String = "", hp_ratio: float = 1.0, poise_ratio: float = -1.0, subtitle: String = "") -> void:
 	_target_locked = locked
@@ -873,6 +910,21 @@ func _update_goal_sign() -> void:
 	_goal_sign.visible = _goal_sign.modulate.a > 0.01
 
 
+func _update_wind_mark() -> void:
+	if _wind_mark == null or not _wind_on:
+		return
+	var vp := get_viewport()
+	var cam := vp.get_camera_3d() if vp != null else null
+	if cam == null or cam.is_position_behind(_wind_world):
+		_wind_mark.modulate.a = 0.0
+		return
+	_wind_mark.modulate.a = 1.0
+	var to_px := vp.get_final_transform() if vp is Window else Transform2D.IDENTITY
+	var xf := to_px.affine_inverse() if to_px.is_finite() and absf(to_px.determinant()) > 1e-9 else Transform2D.IDENTITY      # a window without a size
+	# Against what the lens looks at, projected the same way, so no window size or stretch comes between the two.
+	_wind_mark.set_off(xf * cam.unproject_position(_wind_world) - xf * cam.unproject_position(cam.global_position - cam.global_basis.z * 10.0))
+
+
 func _update_lock_marker() -> void:
 	if _lock_marker == null or not _lock_active or not _lock_use_world:
 		return
@@ -1065,8 +1117,45 @@ func _process(dt: float) -> void:
 	# A remap or a pad press while a prompt is up: its key cap and words follow at once (InputPrompt.epoch).
 	if _prompt_text != "" and InputPrompt.epoch() != _prompt_epoch:
 		_apply_prompt(_prompt_text)
-	_sync_compass_and_prompt_from_parent()
+	_sync_heading()
+	_ask_t += dt
+	var now := _prompt_state()
+	if _ask_t >= ASK_EVERY_S or now != _ask_state or _moved_since_asked():
+		_ask_state = now
+		_sync_prompt()
 	_update_lock_marker()
+	_update_wind_mark()
+
+
+## The heading follows the lens every frame; what is in reach is asked of the world ten times a second, and at once when he has
+## gone ASK_STEP_M or turned ASK_TURN, goes below or up, falls or gets up, or a prompt set on purpose comes or goes. The key asks for itself before it acts
+## (LivingValley.action_context_interact), so the words on the screen are always those of the act. It was asked twice a frame,
+## 1.2 ms of every one at a village's square and up to 7 in the slowest.
+const ASK_EVERY_S := 0.1
+const ASK_STEP_M := 0.5
+const ASK_TURN := 0.2
+var asked := 0                         # how often the world was asked (test_key_as_told KT8)
+var _ask_t := ASK_EVERY_S
+var _ask_state := -1
+var _ask_at := Vector3.INF
+var _ask_yaw := 0.0
+
+
+func _moved_since_asked() -> bool:
+	var a: Variant = get_parent().get("player_actor") if get_parent() != null else null
+	if not (a is Node3D) or not is_instance_valid(a):
+		return false
+	var yaw: Variant = (a as Node3D).get("face_yaw")
+	return (a as Node3D).global_position.distance_squared_to(_ask_at) > ASK_STEP_M * ASK_STEP_M \
+		or (yaw is float and absf(angle_difference(float(yaw), _ask_yaw)) > ASK_TURN)
+
+
+## What changes the prompt's rule itself.
+func _prompt_state() -> int:
+	var p := get_parent()
+	var a: Variant = p.get("player_actor") if p != null else null
+	var down := a is Node3D and is_instance_valid(a) and (a as Node3D).has_method(&"is_down") and bool((a as Node3D).call(&"is_down"))
+	return int(_in_dungeon) + 2 * int(down) + 4 * int(_manual_prompt_active)
 
 
 ## Clockwise bearing in radians (0 north, PI/2 east) of something `delta` metres away.
@@ -1075,6 +1164,16 @@ static func compass_bearing(delta: Vector3) -> float:
 
 
 func _sync_compass_and_prompt_from_parent() -> void:
+	_sync_heading()
+	_sync_prompt()
+
+
+## The prompt as the world stands now, without waiting for the next asking.
+func ask_prompt_now() -> void:
+	_sync_prompt()
+
+
+func _sync_heading() -> void:
 	var p := get_parent()
 	if p == null or not is_instance_valid(p):
 		return
@@ -1120,6 +1219,20 @@ func _sync_compass_and_prompt_from_parent() -> void:
 		_compass_ribbon.no_distance = _target_panel != null and _target_panel.visible       # a foe's bar has that place
 		_compass_ribbon.set_heading(yaw, landmarks)
 
+
+func _sync_prompt() -> void:
+	_ask_t = 0.0
+	var p := get_parent()
+	if p == null or not is_instance_valid(p):
+		return
+	var actor_v: Variant = p.get("player_actor")
+	if not (actor_v is Node3D) or not is_instance_valid(actor_v):
+		return
+	var actor := actor_v as Node3D
+	asked += 1
+	_ask_at = actor.global_position
+	var yaw_v: Variant = actor.get("face_yaw")
+	_ask_yaw = float(yaw_v) if yaw_v is float else 0.0
 	# Auto proximity prompt (<= 3.0 m) when no explicit manual prompt override is set
 	if actor.has_method(&"is_down") and bool(actor.call(&"is_down")):
 		if _prompt_text != "":
@@ -1144,7 +1257,9 @@ func _prompt_to_target_side(parent_scene: Node, player_pos: Vector3) -> void:
 		return
 	var at: Variant = null
 	if parent_scene.has_method(&"interact_target"):
-		var t: Variant = parent_scene.call(&"interact_target")
+		var t: Variant = parent_scene.get(&"last_interact_target")       # the one the words were just made from
+		if t == null:
+			t = parent_scene.call(&"interact_target")
 		if t is Dictionary and not (t as Dictionary).is_empty():
 			at = (t as Dictionary).get("pos")
 	if at == null:
@@ -1525,6 +1640,11 @@ func _build_hud() -> void:
 	_goal_lbl.max_lines_visible = 2
 	_goal_panel.add_child(_goal_lbl)
 
+	# 8c. The awareness eye (ValleyAwareness feeds it): who sees the player while he sneaks or does wrong
+	awareness_eye = AwarenessEye.new()
+	_holder(_Layout.AWARENESS).add_child(awareness_eye)
+	_pin(awareness_eye, 0.5, 0.5, Vector2.ZERO)
+
 	# 9. Crosshair (screen centre) and lock-on marker (projected); both hidden until the camera track asks
 	_crosshair = _Crosshair.new()
 	_crosshair.name = "Crosshair"
@@ -1536,6 +1656,11 @@ func _build_hud() -> void:
 	_side_mark.visible = false
 	_root.add_child(_side_mark)
 	_pin(_side_mark, 0.5, 0.5, Vector2.ZERO)
+	_wind_mark = _WindMark.new()
+	_wind_mark.name = "WindMark"
+	_wind_mark.visible = false
+	_root.add_child(_wind_mark)
+	_pin(_wind_mark, 0.5, 0.5, Vector2.ZERO)
 	_lock_marker = _ArtPiece.new("hud_iron/lock_on", 1.0, false)
 	_lock_marker.name = "LockOnMarker"
 	_lock_marker.visible = false
@@ -1555,6 +1680,7 @@ func _build_hud() -> void:
 	_Layout.tag(_prompt_panel, _Layout.PROMPT)
 	_Layout.tag(_status_toast_panel, _Layout.FEEDBACK)
 	_Layout.tag(_goal_panel, _Layout.STORY_CARD)
+	_Layout.tag(awareness_eye, _Layout.AWARENESS)
 
 
 func _apply_skins() -> void:
@@ -1597,8 +1723,10 @@ func _apply_skins() -> void:
 		ws.apply(s, ink)
 	_weapon_lbl.custom_minimum_size = Vector2(320.0 * s, 0.0)
 	_prompt_key.apply(full, ink)
+	awareness_eye.apply(s, ink, gilt, wash_mod)
 	_crosshair.apply(s)
 	_side_mark.apply(s)
+	_wind_mark.apply(s)
 
 
 ## The one place that writes a position: the HUD frame follows the canvas (safe rect, 16:9 on wide screens).
@@ -1754,7 +1882,7 @@ func _ensure_windows() -> void:
 		preferred = _book_ctrl.focus_target,
 		on_close = _close_windows_from_ui,
 		on_tab = func(d: int) -> void: _book_ctrl.step_chapter(d, active_slot),
-		on_scroll = func(d: int) -> void: _book_ctrl.step_page(d, active_slot),
+		on_scroll = func(d: int) -> void: _book_ctrl.read_on(d, active_slot),
 	})
 
 	# The player's Worldline: a parchment page in the book's material, scrolling inside the frame
@@ -1831,6 +1959,20 @@ func _ensure_windows() -> void:
 	_map_journal_lbl = _map_section(rv, "Traveller's journal")
 	_map_modal = mp
 	_PadNav.attach(mp, {focus_root = scroll, scroll = scroll, on_close = _close_windows_from_ui})
+	_size_windows()
+
+
+## The HUD's own windows (the Chronicle Book, the Worldline, the valley map) follow the player's text size too.
+func _size_windows() -> void:
+	if _book_modal == null:
+		return
+	# The sketch gives way on a small canvas; the words beside it scroll.
+	var canvas := _Metrics.canvas_size(get_viewport())
+	_map_canvas.custom_minimum_size = Vector2(minf(500.0, canvas.x * 0.42), clampf(canvas.y - 300.0, 160.0, 520.0) if canvas.y < 820.0 else 520.0)
+	for w: Control in [_book_modal, _ledger_modal, _wl_modal, _map_modal]:
+		w.call(&"configure", {text_scale = text_scale})
+	_book_ctrl.set_text_scale(text_scale)
+	_ledger_ctrl.set_text_scale(text_scale)
 
 
 func _map_section(parent: Control, title: String) -> Label:
@@ -1859,7 +2001,7 @@ func toggle_chronicle_book(session: ValleySession) -> bool:
 	var next_vis := not _book_modal.visible
 	close_all_overlays()
 	if next_vis and session != null:
-		_book_ctrl.open_for_settlement(session.chronicle, session.active_settlement_id, active_slot, session.quest_log)
+		_book_ctrl.open_for_settlement(session.chronicle, session.active_settlement_id, active_slot, session.quest_log, JourneyRules.of_session(session))
 		_book_modal.visible = true
 		_sync_ambient_visibility()
 	return _book_modal.visible
@@ -2643,6 +2785,48 @@ class _SideMark extends Control:
 				_barb(d, R_IN, 8.0, 14.0, GILT if k == mine else IRON)
 			if k == theirs:
 				_barb(-d, -(R_IN + 40.0), 12.0, 20.0, Color("#d0483a"))
+
+
+## A feather's vane, ivory on a dark edge, its quill toward the crosshair and a thin thread between: the shot in hand
+## comes down at the vane's root.
+class _WindMark extends Control:
+	const IVORY := Color(0.93, 0.89, 0.78, 0.95)
+	const DARK := Color(0.04, 0.04, 0.05, 0.75)
+	var off := Vector2.ZERO
+	var _s := 1.0
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		apply(1.0)
+
+	func apply(s: float) -> void:
+		_s = s
+		custom_minimum_size = Vector2(40.0, 40.0) * s
+		size = custom_minimum_size
+		pivot_offset = size * 0.5
+		queue_redraw()
+
+	func set_off(o: Vector2) -> void:
+		if o.distance_squared_to(off) > 0.25:
+			off = o
+			queue_redraw()
+
+	func _draw() -> void:
+		var c := size * 0.5
+		var at := c + off
+		var d := off.normalized() if off.length() > 1.0 else Vector2.RIGHT
+		var n := Vector2(-d.y, d.x)
+		if off.length() > 16.0 * _s:
+			draw_line(c + d * 9.0 * _s, at, Color(IVORY, 0.35), 1.2 * _s, true)
+		var pts := PackedVector2Array([at, at + (d * 5.0 + n * 4.0) * _s, at + (d * 14.0 + n * 3.2) * _s, at + d * 19.0 * _s,
+			at + (d * 12.0 - n * 2.6) * _s, at + (d * 5.0 - n * 3.0) * _s])
+		var back := PackedVector2Array()
+		var mid := at + d * 9.0 * _s
+		for p: Vector2 in pts:
+			back.append(p + (p - mid).normalized() * 1.5 * _s)
+		draw_colored_polygon(back, DARK)
+		draw_colored_polygon(pts, IVORY)
+		draw_line(at, at + d * 17.0 * _s, DARK, 1.0 * _s, true)
 
 
 class _Crosshair extends Control:

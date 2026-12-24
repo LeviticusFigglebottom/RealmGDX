@@ -216,12 +216,18 @@ func _label(c: Dictionary, symbol: String, fallback: String) -> String:
 
 # ---------------------------------------------------------------- open
 
+## Whether the talk now going on is the first these two ever had (courting is offered from the second on, cloud Z).
+func is_first_meeting(player_id: int, npc: int) -> bool:
+	return bool((sessions.get(_key(player_id, npc), {}) as Dictionary).get("first_meeting", false))
+
+
 func _open(player_id: int, npc: int) -> Dictionary:
 	var sess := {"player": player_id, "npc": npc, "turn": 0, "strikes": 0, "topic": "greet", "last_fact": {}}
 	sessions[_key(player_id, npc)] = sess
 	var lines: Array = []
 	var c := _ctx(player_id, npc, sess)
 	var first_meeting := not bool(c.rel.met_before)
+	sess["first_meeting"] = first_meeting
 	var mem := memory(player_id)
 	# A guard with an arrest goal on this player skips the chat (deed_surfacing mention_rules guard_exception).
 	var goal: Dictionary = store.goals_of(npc)
@@ -603,6 +609,8 @@ func _topic_rumours(player_id: int, npc: int, c: Dictionary, sess: Dictionary, l
 			continue
 		var cc := c.duplicate(true)
 		cc.fact = Ctx.fact(store, npc, r, player_id, grammar)
+		if not bool(cc.fact.get("told", true)):
+			continue                                  # nobody has words for it (names_kind)
 		if told == 0:
 			_line(lines, npc, _say(cc, "rumour.intro", _seed(npc, "rumour_intro"), player_id, {"transforms": false}), "topic")
 		_line(lines, npc, _say(cc, "rumour.line", _seed(npc, "rumours", int(r.event), told), player_id), "rumour", _feel_of_news(npc, ev, cc))

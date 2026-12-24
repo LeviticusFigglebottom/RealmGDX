@@ -39,6 +39,8 @@ func register_all(_lv: Node) -> void:
 	add_provider("council_hall", TownCouncilHall.new())  # cloud CT, V91: the council's chamber under its hall (game/world/townlife/council_hall.gd)
 	add_provider("factions", ValleyFactionHall.new())  # the realm's hall: join, rank, council, members' door
 	add_provider("home_visits", HomeVisits.new())  # cloud CT, P50: the ordinary homes, knocked at and walked into (game/world/townlife/home_visits.gd)
+	add_provider("horses", ValleyHorseDealings.new())  # cloud WE: other people's horses, his own stolen, saddlebags (scenes/valley/we)
+	add_provider("hunting", ValleyHuntingLaw.new())  # cloud WE: the kept hunting, its forester, licence and post (scenes/valley/we)
 	add_provider("law", ValleyLawLife.new())  # cloud X B2 part 5: lock-up, assize, fence (valley_law_life.gd)
 	add_provider("magic", ValleyMagicLife.new())  # cloud SK: where magic is learned and spells are written (game/scenes/valley/sk/valley_magic_life.gd)
 	add_provider("onward", ValleyOnward.new())  # cloud Y: short threads for days two to four (game/world/onward)
@@ -61,7 +63,7 @@ func register_all(_lv: Node) -> void:
 func add_provider(name: String, p: Object) -> void:
 	if p == null or name == "":
 		return
-	if not _providers.has(name):
+	if not _providers.has(name) and ThemeTown.runs("life:" + name):   # B5: a theme's own town runs the systems it names
 		_order.append(name)
 	_providers[name] = p
 
@@ -111,6 +113,14 @@ func use(lv: Node, t: Dictionary) -> bool:
 	if p == null or not p.has_method(&"use_interact_target"):
 		return false
 	return bool(p.call(&"use_interact_target", lv, t))
+
+
+## A journey stands (boot, Continue, quick load): a provider with on_loaded(lv) lets go of what belonged to the last one.
+func loaded(lv: Node) -> void:
+	for n: String in _order:
+		var p: Object = _providers[n]
+		if p != null and p.has_method(&"on_loaded"):
+			p.call(&"on_loaded", lv)
 
 
 func tick(lv: Node, dt: float) -> void:

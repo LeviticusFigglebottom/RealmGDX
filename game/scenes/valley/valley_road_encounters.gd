@@ -2303,7 +2303,7 @@ func export_state_dict() -> Dictionary:
 		"sub_sims": {
 			"caravan": caravan_sim.export_state_dict(true),
 			"rumour": rumour_sim.export_state_dict(true),
-			"wildlife": RealmRng.decode_json_safe(wildlife_sim.export_state_dict()),
+			"wildlife": RealmRng.plain(wildlife_sim.export_state_dict()),
 			"mercenary": mercenary_sim.export_state_dict(true),
 			"festival": festival_sim.export_state_dict(true),
 		},

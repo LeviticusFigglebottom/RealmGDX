@@ -70,8 +70,12 @@ var knobs := {
 	"magic.cell_cap": 20000, "magic.cells_per_second": 60000, "magic.burning_cells_cap": 6000,
 	"magic.cost_scale": 1.0, "magic.backlash": 1.0, "magic.cast_variance": 1.0, "magic.will_regen": 1.0,
 	"perf.matter_radius_m": 24.0, "sim.fire_response": "organised", "sim.fire_response_delay_s": 20.0,
-	"systems.fire_spread": true,
+	"systems.fire_spread": true, "systems.magic": true, "magic.prevalence": "common",
 }
+## How fast Will comes back where magic is rare or everywhere (New Journey, magic.prevalence); in a world without it no
+## spell answers at all (magic_silent).
+const PREVALENCE_WILL := {"none": 0.0, "rare": 0.5, "common": 1.0, "everywhere": 2.0}
+const NO_MAGIC := "no magic here"
 var sites: Array[ValleyMatterSite] = []
 var magic_of := {}                  # site id -> MagicSystem
 var views := {}                     # site id -> Node3D (holder with the site transform) when visuals are on
@@ -121,6 +125,12 @@ var _time := 0.0
 var _will_t := 0.0                  # Will's clock (advanced by tick, or by step_once when a test steps directly)
 var _in_tick := false
 var _frame_us := 0
+## Cloud WE (docs/cloud/we/fire.md): the weather that acts on the sites, a sim or whatever carries one (WeatherActs);
+## the bound session unless a test sets its own. The rain falls inside each step, the wind asks once a second.
+var weather_src: Variant = null:
+	get:
+		return weather_src if weather_src != null or _session_w == null else _session_w.get_ref()
+var fire_wind := ValleyFireWind.new()
 var _session_w: WeakRef = null      # the bound ValleySession: its notice board knows the spells a player has learned
 ## A learned spell's staff tracer and audio key, by its substance (the three SPELLS rows use these keys).
 const ELEMENT_OF_SUBSTANCE := {"heat": "fire", "water": "water", "charge": "charge", "cold": "frost"}
@@ -152,6 +162,7 @@ func bind_session(session: Object) -> void:
 	_session_w = weakref(session)
 	_JourneyKnobs.apply_caster(knobs, _JourneyKnobs.overrides_of(session))   # the journey's magic and fire knobs (c-config)
 	settlement_id = int(session.get("active_settlement_id"))
+	fire_wind.world_seed = int(session.get("world_seed")) if session.get("world_seed") != null else 1
 	var sess_bridge: Variant = session.get("m9_spell_bridge")
 	if sess_bridge is _M9Bridge:
 		m9_bridge = sess_bridge as _M9Bridge
@@ -296,6 +307,8 @@ static func refusal_line(why: String) -> String:
 	if w == "rot_today":                       # cloud SK magic: the theme's words (magic/walked.json)
 		var d: Variant = DataPacks.theme_json("magic/walked.json")
 		return String(((d as Dictionary).get("refuse", {}) as Dictionary).get("cast_rot_today", "")) if d is Dictionary else ""
+	if w.begins_with(NO_MAGIC):
+		return "Nothing answers: there is no magic in this world."
 	if w.begins_with("not enough will"):
 		return "The spell fizzles: your will is spent."
 	if w.begins_with("too many cells"):
@@ -520,6 +533,14 @@ func ensure_site_near(world_p: Vector3) -> ValleyMatterSite:
 	return null
 
 
+## Cloud WE: the wind is bringing fire to this building, so it wakes (on a worker thread, or here with `sync_build`).
+func wake_plan_site(st: Dictionary) -> void:
+	if sync_build:
+		add_site({id = String(st["id"]), kind = String(st["type"]), seed = int(st["seed"]), xf = site_xf(st)})
+	elif not _pending.has(String(st["id"])):
+		_start_build(st)
+
+
 ## A site plan row's local -> world transform (voxel_overworld.gd: Basis(UP, rot * PI / 2), ground height).
 func site_xf(st: Dictionary) -> Transform3D:
 	var p2: Vector2 = st["pos"]
@@ -530,6 +551,8 @@ func site_xf(st: Dictionary) -> Transform3D:
 func _drop_cold_site() -> bool:
 	for i in sites.size():
 		var s := sites[i]
+		if fire_wind.heat.has(s.site_id) or s.region.tick - s.lit_tick < 120:
+			continue                      # sparks are on it, or it has just been lit and nobody has seen the flame yet
 		if s.watch.fires.is_empty() and (magic_of[s.site_id] as MagicSystem).bolts.is_empty() and (magic_of[s.site_id] as MagicSystem).casts.is_empty():
 			remove_site(s)
 			return true
@@ -603,6 +626,11 @@ func set_resident_position(rid: int, world_pos: Vector3) -> void:
 
 # ------------------------------------------------------------------ casting
 
+## True in a journey begun without magic (New Journey: systems.magic off, or magic.prevalence none).
+func magic_silent() -> bool:
+	return not bool(knobs.get("systems.magic", true)) or String(knobs.get("magic.prevalence", "common")) == "none"
+
+
 ## Casts the slot's selected spell from `world_origin` (the hand) at `world_point` (the crosshair point).
 ## A bolt or touch that lands on no matter site has no matter effect (the staff tracer still flies).
 ## Returns {ok, matter, spell, element, site, why}.
@@ -611,6 +639,11 @@ func cast(player_slot: int, world_origin: Vector3, world_point: Vector3, touch :
 	var spell := String(sp.touch if touch else sp.bolt)
 	var out := {ok = false, matter = false, spell = spell, element = String(sp.element), school = String(sp.school),
 		site = "", why = ""}
+	if magic_silent():
+		out.why = NO_MAGIC
+		cast_refused.emit(player_slot, spell, NO_MAGIC)
+		cast_submitted.emit(player_slot, out)
+		return out
 	var p: Dictionary = players.get(player_slot, {})
 	if p.is_empty():
 		out.why = "slot %d has no body" % player_slot
@@ -883,7 +916,7 @@ func _regen_will(dt: float) -> void:
 		if _will_t < float(w.get("hushed_until", -1e9)):
 			continue                             # cloud SK magic: hush_will
 		if _will_t - float(w.last_cast) >= float(rg.wait_s) and float(w.cur) < float(w.max):
-			w.cur = minf(float(w.max), float(w.cur) + float(w.max) * 0.015 * float(knobs["magic.will_regen"]) * float(rg.rate_mult) * dt)
+			w.cur = minf(float(w.max), float(w.cur) + float(w.max) * 0.015 * float(knobs["magic.will_regen"]) * float(PREVALENCE_WILL.get(String(knobs["magic.prevalence"]), 1.0)) * float(rg.rate_mult) * dt)
 
 
 # ------------------------------------------------------------------ stepping
@@ -983,9 +1016,10 @@ func step_once() -> void:
 	var sim_us := 0
 	for s in stepping:
 		var ts := Time.get_ticks_usec()
-		s.region.step_once()
+		s.step_matter()
 		sim_us += Time.get_ticks_usec() - ts
 	_post_step(stepping, {})
+	fire_wind.step(self)
 	step_ms.append((Time.get_ticks_usec() - t0) / 1000.0)
 	sim_ms.append(sim_us / 1000.0)
 	_trim()
@@ -1007,6 +1041,7 @@ func _tick_async(delta: float) -> void:
 ## Async: one step for every site that should step now, on a worker thread. The main thread's part (focus points,
 ## the ladder's knobs, MagicSystem.tick: casts released, bolts flown, impacts written into the sim) runs here first.
 func _kick() -> void:
+	fire_wind.step(self)                 # between two steps: no worker holds a sim now
 	var stepping := _pre_step()
 	if stepping.is_empty():
 		return
@@ -1029,7 +1064,7 @@ func _worker_step(job: Dictionary) -> void:
 	var sim_us := 0
 	for s: ValleyMatterSite in job.sites:
 		var ts := Time.get_ticks_usec()
-		s.region.step_once()
+		s.step_matter()
 		sim_us += Time.get_ticks_usec() - ts
 		s.watch.prefetch()              # the building's lattice count for the next watch step, read here, not on the main thread
 		if bool(job.meshes):
@@ -1080,7 +1115,9 @@ func _pre_step() -> Array[ValleyMatterSite]:
 	var out: Array[ValleyMatterSite] = []
 	var r := ladder.rung()
 	var radius := float(knobs["perf.matter_radius_m"]) * float(r.focus_scale)
+	var damp := WeatherActs.damp01(weather_src)
 	for s in sites:
+		s.rain_now = damp
 		var pts: Array = []
 		var near := false
 		var in_focus := false
@@ -1232,13 +1269,17 @@ func _on_deed(site: ValleyMatterSite, d: Dictionary) -> void:
 			arson["kind_name"] = "Arson"
 			arson["from_kind"] = String(d.kind_name)
 			sunk = deed_sink.call(arson)
+			if sunk is Dictionary and bool((sunk as Dictionary).get("smoulder", false)):
+				_reported.erase(key)       # cloud WE: the rain put it out and nothing burned yet; if it takes after all, it is told
 		elif not (burn and ps >= 0):
 			sunk = deed_sink.call(rec)
 	if first_burn:
 		# The sink may own this building's Chronicle deed (the tithe granary: ValleyDeeds.burn_granary submits it). Then
 		# the caster does not submit its own: no Chronicle deed is sent twice.
 		var sd: Dictionary = sunk if sunk is Dictionary else {}
-		if String(sd.get("chronicle", "")) != "":
+		if bool(sd.get("smoulder", false)):
+			pass
+		elif String(sd.get("chronicle", "")) != "":
 			rec["chronicle"] = {"ok": bool(sd.get("chronicle_ok", false)), "action": "DEED_BURN_BUILDING", "via": "deed_sink",
 				"deed": String(sd.get("chronicle", "")), "tick": int((sd.get("chronicle_result", {}) as Dictionary).get("tick", 0)),
 				"site": site.site_id}

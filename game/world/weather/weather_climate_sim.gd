@@ -177,6 +177,14 @@ var slot_shelter_bps: Dictionary = {}   # str(slot) -> int roof_factor_bps (mult
 var dune_bury_bps: Dictionary = {}      # str(poi_instance_id) -> int (0..10000)
 var weather_history: Array[Dictionary] = []
 
+# What the weather has left on the ground (cloud WE; read through WeatherActs). Integer, stepped at every full hour of
+# the sim's own ticks, so a night slept away leaves the same mud as one watched. Saved only when not 0.
+var ground_soak_bps: int = 0            # 0..10000 standing wet: mud on an unpaved way
+var ground_snow_bps: int = 0            # 0..10000 lying snow
+var ground_ice_bps: int = 0             # 0..10000 ice on still water
+var ground_pass_bps: int = 0            # 0..10000 snow up on the passes: this same front, taken colder by the height
+var knob_consequences: float = 1.0      # weather.consequences: how hard the weather acts (0 = it is only seen)
+
 var _biome_catalog: Dictionary = {}     # biome_id -> parsed immutable profile Dictionary
 var _biome_order: Array[String] = []
 var _manual_override_active: bool = false
@@ -290,6 +298,10 @@ func apply_knobs(overrides: Dictionary) -> void:
 		var raw_s: Variant = overrides["weather.severity"]
 		if (raw_s is float or raw_s is int) and not (raw_s is bool) and is_finite(float(raw_s)):
 			knob_severity = clampf(float(raw_s), 0.0, 2.0)
+	if overrides.has("weather.consequences"):
+		var raw_c: Variant = overrides["weather.consequences"]
+		if (raw_c is float or raw_c is int) and not (raw_c is bool) and is_finite(float(raw_c)):
+			knob_consequences = clampf(float(raw_c), 0.0, 2.0)
 	if overrides.has("weather.biome_specials"):
 		knob_biome_specials = bool(overrides["weather.biome_specials"])
 	if overrides.has("biomes.quirk_intensity"):
@@ -1071,6 +1083,7 @@ func advance_ticks(ticks: int) -> Dictionary:
 	_manual_override_active = false
 	var prev_day := day
 	var start_block := current_tick / 360
+	var ground_from := current_tick
 	current_tick += ticks
 	weather_duration_ticks += ticks
 	var end_block := current_tick / 360
@@ -1081,10 +1094,13 @@ func advance_ticks(ticks: int) -> Dictionary:
 	if not systems_weather_enabled:
 		weather_state = "clear"
 		prev_weather_state = "clear"
+		_step_ground(ground_from, current_tick)
 		_recompute_microclimate(transition_count)
 		return get_snapshot()
 
 	for b in range(start_block + 1, end_block + 1):
+		_step_ground(ground_from, b * 360)
+		ground_from = b * 360
 		var b_day := (b * 360) / TICKS_PER_DAY
 		var b_slot := posmod(b, 4)
 		var b_base_season := (posmod(b_day, DAYS_PER_YEAR) / season_days) % 4
@@ -1100,8 +1116,100 @@ func advance_ticks(ticks: int) -> Dictionary:
 		else:
 			transition_count += 1
 
+	_step_ground(ground_from, current_tick)
 	_recompute_microclimate(transition_count)
 	return get_snapshot()
+
+
+## The ground under this weather for the full hours in (from_tick, to_tick]: rain soaks it, sun, heat and wind dry it,
+## snow lies while it freezes and melts into the soak, still water freezes and thaws. The hour's warmth is the season's
+## own curve with the state's shift (no roll), so the ground never depends on when it is asked for.
+const PASS_COLDER_DC := 95              # a pass lies some 1500 m over the valley
+const RAIN_NO_COLDER_DC := 8               # rain and storm fall no colder than this (deci-degrees)
+const _GROUND_DRY_BPS := {"clear": 330, "overcast": 190, "fog": 80, "rain": 0, "storm": 0, "snow": 20, "blizzard": 20,
+	"sandstorm": 380, "heatwave": 420}
+@warning_ignore("integer_division")
+func _step_ground(from_tick: int, to_tick: int) -> void:
+	var h0 := from_tick / TICKS_PER_HOUR
+	var h1 := to_tick / TICKS_PER_HOUR
+	if h1 <= h0:
+		return
+	if surface_precipitation_blocked:       # below ground (a delve): the country's own ground is left as it was
+		return
+	if h1 - h0 > 24 * 40:                   # years at a stride: no ground remembers more than its last weeks
+		h0 = h1 - 24 * 40
+	var day_i := (h1 * TICKS_PER_HOUR) / TICKS_PER_DAY
+	var base_season := (posmod(day_i, DAYS_PER_YEAR) / season_days) % 4
+	var s_i := posmod(base_season + _season_offset, 4) if knob_seasons else clampi(_locked_season_index, 0, 3)
+	var prof := get_biome_seasonal_profile(biome_id, s_i)
+	var day_dc := int(prof["mean_day_temp_dc"])
+	var night_dc := int(prof["mean_night_temp_dc"])
+	var tel: Dictionary = _STATE_TELEMETRY.get(weather_state, _STATE_TELEMETRY["clear"])
+	var falls := int(tel["precip_bps"])
+	var frozen_fall := weather_state == "snow" or weather_state == "blizzard"
+	for h in range(h0 + 1, h1 + 1):
+		var t_dc := (day_dc + night_dc) / 2 + ((day_dc - night_dc) / 2 * cos_milli(posmod((posmod(h, 24) - 15) * 15, 360))) / 1000 \
+			+ int(tel["temp_dc"])
+		if frozen_fall:
+			t_dc = mini(t_dc, -15)
+			ground_snow_bps += falls / 9        # a snowy half day lies deep
+		else:
+			if weather_state == "rain" or weather_state == "storm":
+				t_dc = maxi(t_dc, RAIN_NO_COLDER_DC)     # as the air has it
+			ground_soak_bps += falls / 13       # half a day's rain is a road under water
+		if t_dc > 0:
+			var melt := mini(ground_snow_bps, t_dc * 6)
+			ground_snow_bps -= melt
+			ground_soak_bps += melt / 2
+			ground_ice_bps -= 40 + t_dc * 7
+		else:
+			ground_ice_bps += 20 + (-t_dc) * 3
+		var pass_dc := t_dc - PASS_COLDER_DC
+		if pass_dc <= 0:
+			ground_pass_bps += falls / 45       # rain below is snow above
+		else:
+			ground_pass_bps -= pass_dc * 3
+		ground_pass_bps -= ground_pass_bps / 400   # it settles, and the road wardens dig
+		ground_pass_bps = clampi(ground_pass_bps, 0, BPS_SCALE)
+		var dry := int(_GROUND_DRY_BPS.get(weather_state, 100))
+		ground_soak_bps -= ground_soak_bps / 80     # what runs off by itself
+		ground_soak_bps -= dry * clampi(60 + t_dc / 2, 20, 260) / 100
+		ground_soak_bps = clampi(ground_soak_bps, 0, BPS_SCALE)
+		ground_snow_bps = clampi(ground_snow_bps, 0, BPS_SCALE)
+		ground_ice_bps = clampi(ground_ice_bps, 0, BPS_SCALE)
+
+
+## The ground a new journey opens on: what the season has already left there (a winter start has its snow and ice).
+@warning_ignore("integer_division")
+func prime_ground() -> void:
+	ground_soak_bps = 0
+	ground_snow_bps = 0
+	ground_ice_bps = 0
+	ground_pass_bps = 0
+	if surface_precipitation_blocked or not systems_weather_enabled:
+		return
+	var prof := get_biome_seasonal_profile(biome_id, season_index)
+	var mean := (int(prof["mean_day_temp_dc"]) + int(prof["mean_night_temp_dc"])) / 2
+	var weights: Dictionary = prof["state_weights_bps"]
+	var wet := int(weights.get("rain", 0)) + int(weights.get("storm", 0))
+	var white := int(weights.get("snow", 0)) + int(weights.get("blizzard", 0))
+	ground_soak_bps = clampi(wet * 6 / 10, 0, 3000)
+	if mean < PASS_COLDER_DC:
+		ground_pass_bps = clampi((PASS_COLDER_DC - mean) * 35, 0, 7000)
+	if mean < 0:
+		ground_snow_bps = clampi(white + (-mean) * 10, 0, 7000)
+		ground_ice_bps = clampi(1500 + (-mean) * 60, 0, BPS_SCALE)
+
+
+## The clock moves to `target_tick` under a weather held by hand (a scripted front): no turn of the front, the ground
+## still takes what falls.
+func hold_to_tick(target_tick: int) -> void:
+	var t := maxi(0, target_tick)
+	if t > current_tick:
+		_step_ground(current_tick, t)
+		weather_duration_ticks += t - current_tick
+	current_tick = t
+	_sync_calendar_from_tick()
 
 
 func step_hours(hours: int = 1) -> Dictionary:
@@ -1120,6 +1228,27 @@ func advance_to_tick(target_tick: int) -> Dictionary:
 	_sync_calendar_from_tick()
 	_recompute_microclimate(transition_count)
 	return get_snapshot()
+
+
+## What the next `turns` turns of the weather (every six hours) will bring here if nobody meddles: [{in_ticks, state}],
+## read ahead on the sim's own seeded chain, nothing moved. This is what the signs (birds, sky, an old knee) tell of.
+@warning_ignore("integer_division")
+func peek_turns(turns: int = 1) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not systems_weather_enabled or surface_precipitation_blocked:
+		return out
+	var st := weather_state
+	var seq := transition_count
+	var start_block := current_tick / 360
+	for b in range(start_block + 1, start_block + 1 + clampi(turns, 0, 12)):
+		if not _manual_override_active:
+			var b_day := (b * 360) / TICKS_PER_DAY
+			var base_s := (posmod(b_day, DAYS_PER_YEAR) / season_days) % 4
+			var b_season := posmod(base_s + _season_offset, 4) if knob_seasons else clampi(_locked_season_index, 0, 3)
+			st = _pick_state_from_weights(get_markov_row(biome_id, b_season, st), b_day, posmod(b, 4), seq + 1)
+			seq += 1
+		out.append({"in_ticks": b * 360 - current_tick, "state": st})
+	return out
 
 
 ## Deterministic state override for controlled testing, seasonal showcase captures, and scripted weather events.
@@ -1236,6 +1365,8 @@ func _recompute_microclimate(seq: int) -> void:
 		ambient_temp_dc = -85
 	elif weather_state == "heatwave" and ambient_temp_dc < 330:
 		ambient_temp_dc = 365
+	elif (weather_state == "rain" or weather_state == "storm") and ambient_temp_dc < RAIN_NO_COLDER_DC:
+		ambient_temp_dc = RAIN_NO_COLDER_DC      # below it it would be snow
 
 	# 2. Fixed-point Wind Speed (deci-knots) & Azimuth (0..359)
 	if surface_precipitation_blocked:
@@ -1973,15 +2104,23 @@ func export_state_dict(include_checksum: bool = true) -> Dictionary:
 		"dune_bury_bps": dune_bury_bps.duplicate(true),
 		"weather_history": weather_history.duplicate(true),
 	}
+	if ground_soak_bps != 0:
+		body["ground_soak_bps"] = ground_soak_bps
+	if ground_snow_bps != 0:
+		body["ground_snow_bps"] = ground_snow_bps
+	if ground_ice_bps != 0:
+		body["ground_ice_bps"] = ground_ice_bps
+	if ground_pass_bps != 0:
+		body["ground_pass_bps"] = ground_pass_bps
+	if not is_equal_approx(knob_consequences, 1.0):
+		body["knob_consequences_bps"] = clampi(int(round(knob_consequences * float(BPS_SCALE))), 0, 20000)
 	if not is_equal_approx(knob_quirk_intensity, 1.0):
 		body["knob_quirk_intensity_bps"] = clampi(int(round(knob_quirk_intensity * float(BPS_SCALE))), 0, 20000)
 	if knob_dynamic_overlays:
 		body["knob_dynamic_overlays"] = true
 	if not dynamic_overlays.is_empty():
 		body["dynamic_overlays"] = dynamic_overlays.duplicate(true)
-	if include_checksum:
-		body["checksum_sha256"] = RealmRng.hash_variant(body)
-	return body
+	return RealmRng.sealed(body, "checksum_sha256") if include_checksum else body
 
 
 ## Transactional state restore: validates format, schema version, checksum, and field types before mutating!
@@ -2049,6 +2188,11 @@ func import_state_dict(snap: Variant, require_checksum: bool = true) -> Dictiona
 	lightning_risk_bps = int(d["lightning_risk_bps"])
 	dune_drift_rate_bps = int(d["dune_drift_rate_bps"])
 	last_event_id = int(d["last_event_id"])
+	ground_soak_bps = clampi(int(d.get("ground_soak_bps", 0)), 0, BPS_SCALE)      # older saves: a dry road
+	ground_snow_bps = clampi(int(d.get("ground_snow_bps", 0)), 0, BPS_SCALE)
+	ground_ice_bps = clampi(int(d.get("ground_ice_bps", 0)), 0, BPS_SCALE)
+	ground_pass_bps = clampi(int(d.get("ground_pass_bps", 0)), 0, BPS_SCALE)
+	knob_consequences = clampf(float(int(d.get("knob_consequences_bps", BPS_SCALE))) / float(BPS_SCALE), 0.0, 2.0)
 	_manual_override_active = bool(d.get("manual_override_active", false))
 	knob_variability = clampf(float(int(d.get("knob_variability_bps", BPS_SCALE))) / float(BPS_SCALE), 0.0, 2.0)
 	knob_severity = clampf(float(int(d.get("knob_severity_bps", BPS_SCALE))) / float(BPS_SCALE), 0.0, 2.0)

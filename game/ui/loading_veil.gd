@@ -47,6 +47,7 @@ var _vignette: TextureRect
 var _title: Label
 var _line: Label
 var _place: Label
+var _doing: Label                      # what is being built just now, under the rule (tell)
 var _bar_back: ColorRect
 var _bar_fill: ColorRect
 var _bar_glint: TextureRect
@@ -184,6 +185,9 @@ func _build() -> void:
 		l.modulate.a = 0.0
 		_head_box.add_child(l)
 		_heads.append(l)
+	_doing = _label(UiArtT.FONT_BODY_ITALIC, 20, pal["muted"] as Color)
+	_doing.custom_minimum_size = Vector2(760, 26)      # its room is kept, so nothing on the card moves when it speaks
+	col.add_child(_doing)
 
 
 func _label(font_path: String, size: int, c: Color) -> Label:
@@ -207,9 +211,26 @@ func _rule(c: Color) -> ColorRect:
 	return r
 
 
+## The player's text size (accessibility.text_size). The title is large as it is; the lines under it follow, up to
+## what the card's width holds.
+func set_text_scale(v: float) -> void:
+	if _line == null:
+		return
+	var k := clampf(v, 0.85, 1.75)
+	_line.add_theme_font_size_override(&"font_size", roundi(26.0 * minf(k, 1.35)))
+	_place.add_theme_font_size_override(&"font_size", roundi(22.0 * minf(k, 1.5)))
+
+
 ## The next tip (a fixed rotation, no RNG).
+## The tips under the place's name: the theme's own (`card.tips`, "|" between them), else the game's.
+static func tips() -> PackedStringArray:
+	var own := ThemeData.word("card.tips", "")
+	return own.split("|") if own != "" else PackedStringArray(TIPS)
+
+
 func next_tip() -> String:
-	var t := TIPS[_tip_i % TIPS.size()]
+	var said := tips()
+	var t := said[_tip_i % said.size()]
 	_tip_i += 1
 	return InputPrompt.fill(t)   # "[@interact]" reads as the key or pad button the player has now
 
@@ -222,6 +243,7 @@ func raise(title: String, line: String = "", place: String = "", progress: float
 	_place.text = place
 	_place.visible = place != ""
 	set_headlines(PackedStringArray())
+	tell("")
 	set_progress(progress)
 	raised += 1
 	longest_still_ms = 0
@@ -283,6 +305,12 @@ func drawn() -> void:
 		await RenderingServer.frame_post_draw
 		_hide_3d(true)
 		_last_pump_ms = Time.get_ticks_msec()
+
+
+## What is being built just now ("" for nothing to say).
+func tell(what: String) -> void:
+	if _doing.text != what:
+		_doing.text = what
 
 
 ## A known step of the load (0..1): the rule never goes back, and the timed creep (_animate) starts from here.

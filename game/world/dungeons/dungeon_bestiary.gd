@@ -47,6 +47,7 @@ const MATTER_COLORS := {
 	"fire": Color(1.0, 0.55, 0.16),
 	"ash": Color(0.32, 0.31, 0.30),
 	"char": Color(0.16, 0.13, 0.11),
+	"ice": Color(0.72, 0.86, 0.94),          # theme-lint: ok (matter, as the five above)
 }
 const IMPACT_MATERIAL := {"skeleton": "bone", "giant_spider": "leather", "goblin_tribe": "flesh"}
 const RADIUS_M := {"skeleton": 0.36, "giant_spider": 0.55, "goblin_tribe": 0.32}
@@ -107,7 +108,7 @@ var _crowd_2h: Dictionary = {}          # crowd key -> true when the variant swi
 
 ## The creature kit's figure for an occupant species whose id differs (round eight: creatures' risen skeleton). Drawn
 ## only once the kit has it (CreatureLibrary.has), so without it the barrow keeps its baked figure.
-const CREATURE_OF := {"skeleton": "skeleton_risen", "skeleton_host": "skeleton_risen"}
+const CREATURE_OF := {"skeleton": "skeleton_risen", "skeleton_host": "skeleton_risen", "storm_eel": "giant_serpent"}
 ## Its looks, picked by the occupant's uid % 2: [name, outfits, coat, two-handed]. Each look is a crowd (a draw call);
 ## round nine dropped the bare one so the faction stays inside its six calls (ws8b S6 counted seven with three).
 const CREATURE_VARIANTS := {"skeleton": [
@@ -139,6 +140,9 @@ var pre_planned: Dictionary = {}
 ## A delve setting's profile (cloud DB difficulty, DelveSettings.profile): {} here leaves every body as it was (the
 ## barrow, the wild lairs); a site level's bestiary is handed its journey's setting before setup (DelveWits).
 var delve: Dictionary = {}
+## Cloud DB: bodies that stand here beside the faction (rows in the layout's shape, set before setup: the barrow's king,
+## DbBarrow.guests). They fight like the rest; the faction's plan, its layout hash and its save know nothing of them.
+var guests: Array = []
 
 
 ## Builds the occupants of `built` (DungeonGrammar.build) on the stand cells of `reach`. `world_base` and `off`
@@ -279,6 +283,11 @@ func wall_between(a: Vector3, b: Vector3) -> bool:
 	return false
 
 
+## A wall or anything shut between two places: bars too, which one sees and shoots through, but which stop a body.
+func parted(a: Vector3, b: Vector3) -> bool:
+	return wall_between(a, b) or (paths != null and paths.shut_between(a, b))
+
+
 ## A post or a corner stands between it and a hero in arm's reach: it steps round to where it has a clear line,
 ## instead of striking at the stone. True when it did (or when there is no way round from here: it only waits).
 const ROUND_M := 3.0
@@ -370,7 +379,7 @@ func _go_round(rec: Dictionary, rows: Array) -> bool:
 	if q.is_empty():
 		return false
 	var on: Dictionary = rec.get("way", {})
-	if not on.is_empty() and float(on.len) > 6.0 and sim_time < float(rec.get("look_at", 0.0)) and int(on.i) < (on.way as PackedVector3Array).size() - 1 \
+	if not rec.has("cover") and not on.is_empty() and float(on.len) > 6.0 and sim_time < float(rec.get("look_at", 0.0)) and int(on.i) < (on.way as PackedVector3Array).size() - 1 \
 			and _along(rec, on, AI_WALK_MPS * maxf(float(rec.pace), 1.0) * HURRY):
 		return true                          # far from him and on its way: it looks up only every LOOK_UP_S
 	rec["look_at"] = sim_time + LOOK_UP_S
@@ -383,6 +392,8 @@ func _go_round(rec: Dictionary, rows: Array) -> bool:
 		rec["still_t"] = sim_time
 	var held := sim_time - float(rec.get("still_t", sim_time)) > STILL_S and me.distance_to(hero) * S > float(rec.radius) + PLAYER_RADIUS_M + float(rec.reach_m)
 	var walled := wall_between(me, hero)
+	if _from_archer(rec, hw, hero, walled):
+		return true
 	if held and not walled and me.distance_to(hero) * S <= (short - 3.0) * S + FROM_HERE_M and not _token_held_by_other(rec, rows):
 		# something low keeps it a hand's breadth out of its reach: it strikes from where it is
 		var ai0: MonsterAI = rec.ai
@@ -415,6 +426,85 @@ func _go_round(rec: Dictionary, rows: Array) -> bool:
 		rec["round"] = false                 # as near as there is a way: he is over there
 		_face(rec, hw)
 		return wall_between(me, hero)
+	return true
+
+
+## Cloud DB: shot at by somebody no way leads to (a window, a gap, water, a shut gate). Whoever has a door of his own to
+## open opens it and comes (rec.opens, a boss's: DbBossLive._open_for); whoever has none leaves the archer's sight, waits
+## there, and comes again when there is a way. Arrows hurt as they always do. True when this step went to that.
+const SHOT_S := 4.0              # so long after a hit he counts as shot at
+const COVER_S := 10.0            # and so long after the last hit he stays out of sight
+const COVER_FAR := 320.0         # cells: how far he goes for it
+const COVER_TRIES := 40
+static var from_afar := true     # (a test plants false: whom no way leads to him stands and is shot)
+
+func _from_archer(rec: Dictionary, hw: Vector3, hero: Vector3, walled: bool) -> bool:
+	var shot := float(rec.get("shot_t", -INF))
+	var cover: Dictionary = rec.get("cover", {})
+	if not from_afar or (cover.is_empty() and sim_time - shot > SHOT_S):
+		return false
+	var w := _way_to(rec, hero)
+	if bool(w.get("later", false)):
+		return not cover.is_empty()
+	if bool(w.whole) or (not cover.is_empty() and sim_time - shot > COVER_S):
+		rec.erase("cover")
+		return false
+	if cover.is_empty():
+		var opens: Variant = rec.get("opens", null)
+		if opens is Callable and (opens as Callable).is_valid() and bool((opens as Callable).call(rec, hero)):
+			rec.erase("way")                     # there is a way now
+			return false
+		if walled:
+			return false                         # he is out of the line as he stands
+		cover = _cover_from(rec, hero)
+		if cover.is_empty():
+			return false
+		rec["cover"] = cover
+	var hidden_at: Vector3 = (cover.way as PackedVector3Array)[-1]
+	if not _along(rec, cover, AI_WALK_MPS * maxf(float(rec.pace), 1.0) * HURRY):
+		if not walled:
+			rec.erase("cover")                   # (the archer has moved, or it could not stand there: another place)
+			var bad: Array = rec.get_or_add("cover_bad", [])
+			bad.append(hidden_at)
+			if bad.size() > 8:
+				bad.pop_front()
+			return false
+		_face(rec, hw)
+	return true
+
+
+## The nearest place a body at `me` can walk to that nobody at `hero` sees: the way there, {} when there is none.
+func _cover_from(rec: Dictionary, hero: Vector3) -> Dictionary:
+	var me := Vector3(rec.cell)
+	var bad: Array = rec.get("cover_bad", [])       # places it stood at and was seen all the same
+	var near: Array = []
+	for i: int in paths.graph.get_point_ids():
+		var at := paths.graph.get_point_position(i)
+		var d := at.distance_to(me)
+		if d < COVER_FAR:
+			near.append([d, i])
+	near.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]) or (float(a[0]) == float(b[0]) and int(a[1]) < int(b[1])))
+	var tried := 0
+	for n: Array in near:
+		var at := paths.graph.get_point_position(int(n[1]))
+		if not wall_between(at, hero) or not _well_hidden(at, hero) or bad.any(func(q: Vector3) -> bool: return q.distance_to(at) < COVER_SPARE):
+			continue
+		tried += 1
+		if tried > COVER_TRIES:
+			break
+		var pts := paths.way(me, at, _wide(rec))
+		if not pts.is_empty() and pts[-1].distance_to(at) < 2.0:
+			return {way = pts, i = 0, t = sim_time}
+	return {}
+
+
+## Out of sight with an arm's length to spare on every side: a body sways, and an archer shifts his feet.
+const COVER_SPARE := 12.0        # cells
+
+func _well_hidden(at: Vector3, hero: Vector3) -> bool:
+	for off: Vector3 in [Vector3(COVER_SPARE, 0.0, 0.0), Vector3(-COVER_SPARE, 0.0, 0.0), Vector3(0.0, 0.0, COVER_SPARE), Vector3(0.0, 0.0, -COVER_SPARE)]:
+		if paths.walk_clear(at, at + off) and not wall_between(at + off, hero):
+			return false
 	return true
 
 
@@ -578,7 +668,9 @@ func _spawn_occupants() -> void:
 	var led := {}                             # the first body of a hero-room line leads it, and wears its leader's look
 	for ln: Dictionary in (_roster if not _roster.is_empty() else DungeonOccupants.ROSTER):
 		led[String(ln.species)] = String(ln.get("where", "")) != "hero_room"
-	for o: Dictionary in layout.get("occupants", []):
+	for g: Dictionary in guests:
+		led[String(g.species)] = false
+	for o: Dictionary in (layout.get("occupants", []) as Array) + guests:
 		var sid := String(o.species)
 		var figure := creature_of(sid)
 		var st := MonsterLook.stature(figure) if MonsterLook.has(figure) else {}
@@ -782,7 +874,8 @@ func _apply_tuning(rec: Dictionary, ai: MonsterAI) -> void:
 
 ## How near this player may come before the body notices him.
 func wake_radius(_rec: Dictionary, _row: Dictionary) -> float:
-	return float(_rec.get("wake_m", WAKE_M))   # cloud DB: a delve setting's wits
+	var base := float(_rec.get("wake_m", WAKE_M))   # cloud DB: a delve setting's wits
+	return PostHold.wake(self, _rec, _row, base) if _rec.has("asleep") or _rec.has("unaware") or _rec.has("post") else base   # cloud DB: a sleeper, a back turned
 
 
 ## A species' looks as [name, outfits, coat, two-handed], or none.
@@ -969,6 +1062,8 @@ func get_lock_on_candidates(_slot: int = 0, _lockable_only := true) -> Array:
 			"windup_sec": _cur_windup(rec),
 			"swing": String(rec.get("side", "")) if winding else "",
 			"heavy": winding and bool(rec.get("guard_break_blow", false)),   # cloud DB: no guard holds it, shown in the other colour
+			"tell": String(rec.get("tell", "")) if winding else "",           # cloud DB: a boss's stroke by name (DbBossLive._shape)
+			"gaze_s": maxf(0.0, float(rec.get("gaze_until", 0.0)) - sim_time),    # cloud DB: a gaze lands in so long (the lock lets go)
 			"hostile": true,
 			"aggro": bool(rec.awake),
 			"node": null,
@@ -976,6 +1071,7 @@ func get_lock_on_candidates(_slot: int = 0, _lockable_only := true) -> Array:
 			"radius": float(rec.radius),
 			"yaw": float(rec.yaw),
 			"target_slot": ai.target_slot,
+			"boss": rec.has("db_boss"),
 		})
 	return out
 
@@ -994,6 +1090,26 @@ func _height_of(rec: Dictionary) -> float:
 
 func _impact_of(rec: Dictionary) -> String:
 	return String(IMPACT_MATERIAL.get(rec.species, MonsterLook.impact(String(rec.get("figure", "")))))
+
+
+## For the awareness eye: who here could notice, or has noticed, the player of target row `row` ({slot, gait}) at `pos`:
+## [{id, name, dist, notice_m, knows}], by the rule `_step_one` wakes them with. One that lurks unseen is not in it.
+func awareness_rows(row: Dictionary, pos: Vector3) -> Array:
+	var out: Array = []
+	for rec: Dictionary in occupants:
+		if not bool(rec.alive) or bool(rec.get("lurk", false)):
+			continue
+		var d := pos.distance_to(cell_to_world(rec.cell))
+		var near := wake_radius(rec, row)
+		if not bool(rec.awake) and (d > near * AWARE_FAR or not _knows_of(rec, row, pos)):
+			continue
+		if bool(rec.awake) and (rec.ai as MonsterAI).target_slot != int(row.get("slot", 0)):
+			continue
+		out.append({"id": String(rec.id), "name": String(rec.display_name), "dist": d, "notice_m": near, "knows": bool(rec.awake)})
+	return out
+
+
+const AWARE_FAR := 2.5                # the eye looks this many times as far as a body notices him
 
 
 func is_player_in_combat(slot: int = 0) -> bool:
@@ -1070,6 +1186,8 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 			arow["active"] = true
 			arow["alive"] = true
 			arow["hp"] = maxf(1.0, float(arow.get("hp", 1.0)))
+	if source != "melee" and source != "room" and source != "matter":
+		rec["shot_t"] = sim_time                       # cloud DB: struck from afar (_from_archer)
 	var tk: Variant = rec.get("taken_k", null)        # cloud DB: a boss's ward and known weakness (DbBossLive._taken_k)
 	if tk is Callable and (tk as Callable).is_valid():
 		raw *= float((tk as Callable).call(rec, dtype, slot))
@@ -1190,9 +1308,20 @@ static func _loot_text(rec: Dictionary, loot: Dictionary) -> String:
 	for it: Variant in loot.get("items", []):
 		if it is ItemModel:
 			bits.append((it as ItemModel).display_name if (it as ItemModel).display_name != "" else String((it as ItemModel).base_id).replace("_", " "))
-	if bits.is_empty():
-		return "The %s falls. It carried nothing of worth." % String(rec.display_name).to_lower()
-	return "The %s falls. You take: %s." % [String(rec.display_name).to_lower(), ", ".join(bits)]
+	# cloud DB: the same thing several times over is said once with its number, and a lord by his name as it is written
+	var said: Array[String] = []
+	for b: String in bits:
+		if not said.has(b):
+			said.append(b)
+	for i in said.size():
+		var n := bits.count(said[i])
+		if n > 1:
+			said[i] = "%d × %s" % [n, said[i]]
+	var nm := String(rec.display_name)
+	var who := nm if rec.has("db_boss") and nm != nm.to_lower() else "The " + nm.to_lower().trim_prefix("the ")
+	if said.is_empty():
+		return "%s falls. It carried nothing of worth." % who
+	return "%s falls. You take: %s." % [who.left(1).to_upper() + who.substr(1), ", ".join(said)]
 
 
 # ------------------------------------------------------------------ tick
@@ -1317,7 +1446,7 @@ func _keep_apart() -> void:
 
 ## One occupant's AI step. Returns true when it sensed its lair's matter (at most one body a step may: `may_sense`).
 func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -> bool:
-	if not bool(rec.alive):
+	if not bool(rec.alive) or bool(rec.get("db_seated", false)):      # cloud DB: a boss on his seat waits for who comes in
 		return false
 	if float(rec.hold_t) > 0.0 or float(rec.rise_anim_t) >= 0.0 or float(rec.reel_t) > 0.0:
 		return false
@@ -1381,6 +1510,8 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 	rec.awake = true
 	if float(rec.seen_t) >= 0.0:
 		_face(rec, _nearest_pos(rec, rows))
+		return false
+	if rec.has("post") and PostHold.step(self, rec, rows):      # cloud DB: one that keeps a post stands to it, and looses from there
 		return false
 	# (no spitting through a wall: who has one before him goes round it first)
 	var walled := not bool(rec.get("lurk", false)) and wall_between(Vector3(rec.cell), world_to_cell(_nearest_pos(rec, rows)))
@@ -1514,6 +1645,7 @@ func _move_clamped(_rec: Dictionary, from: Vector3, to: Vector3) -> Vector3:
 	var has := paths.room(from, w) if w > DungeonPaths.TIGHT else w
 	var way_out := paths.out_of(from, w) if has < w else Vector3.INF
 	var delta := Vector3(to.x - from.x, 0.0, to.z - from.z)
+	var shut := paths != null and not paths.shut.is_empty()
 	if delta.length() < 0.01:
 		var s0 := _stand_at(from)
 		return Vector3(from.x, float(s0.y), from.z) if s0.x >= 0 else from
@@ -1524,10 +1656,23 @@ func _move_clamped(_rec: Dictionary, from: Vector3, to: Vector3) -> Vector3:
 		if s.x >= 0 and _stand_at(Vector3(s) + Vector3(3, 0, 0)).x >= 0 and _stand_at(Vector3(s) - Vector3(3, 0, 0)).x >= 0 \
 				and _stand_at(Vector3(s) + Vector3(0, 0, 3)).x >= 0 and _stand_at(Vector3(s) - Vector3(0, 0, 3)).x >= 0:
 			var next := Vector3(cand.x, float(s.y), cand.z)
+			if _rec.has("post") and not PostHold.may_step(_rec, from, next):
+				continue                         # cloud DB: it does not leave its post
 			if w > DungeonPaths.TIGHT and not paths.room_at(next, w) and (has >= w or (paths.room(next, w) < has
 					and not (way_out.is_finite() and next.distance_squared_to(way_out) < from.distance_squared_to(way_out)))):
 				continue
+			if shut and paths.shut_between(from, next):
+				continue                     # (a long step or a leap does not carry it over a thin leaf)
 			return next
+	if shut:
+		var off := paths.off_leaf(from)          # the leaf holds it: out, to its own side
+		if off.is_finite():
+			_rec["leaf_out"] = off
+		elif _rec.has("leaf_out") and not paths.room_at(from):
+			off = _rec.leaf_out                  # (clear of the wood already, on his way through a tight place)
+		if off.is_finite():
+			var o := from.move_toward(off, maxf(delta.length(), 1.0))
+			return Vector3(o.x, off.y, o.z)
 	return from
 
 
@@ -1938,6 +2083,8 @@ static func _hook_unless(resolved: Dictionary, kind: String) -> Array:
 ## The wind-up the body is holding now: its special's, or its first attack's.
 func _cur_windup(rec: Dictionary) -> float:
 	if String(rec.special) != "":
+		if rec.has("special_s"):
+			return float(rec["special_s"])       # cloud DB: a holder's bow (PostHold)
 		return maxf(0.05, float(_attack((rec.ai as MonsterAI).species_data, String(rec.special)).get("windup_s", 0.5)))
 	return float(rec.windup_s)
 
@@ -2140,6 +2287,11 @@ func _begin_special(rec: Dictionary, rows: Array) -> bool:
 	if bool(rec.lurk):
 		if q.is_empty():
 			return true
+		if parted(Vector3(rec.cell), world_to_cell((q.actor as RigActor).global_position)):
+			return true                         # he is behind a door or a wall: it stays up
+		if rec.has("feels") and not bool((rec["feels"] as Callable).call(rec, q)):   # cloud DB: the thread it hangs by (DbBarrowTraps)
+			rec["stir_t"] = -1.0
+			return true
 		var drop := _attack(ai.species_data, "drop")
 		var d := float(q.dist)
 		if _another_down(rec):
@@ -2191,11 +2343,15 @@ func _resolve_special(rec: Dictionary, rows: Array, out: Dictionary) -> void:
 	rec.special_slot = -1
 	var row := _row_for(rows, slot)
 	var actor := row.get("actor") as RigActor if not row.is_empty() else null
+	if actor != null and is_instance_valid(actor) and parted(Vector3(rec.cell), world_to_cell(actor.global_position)):
+		return                               # a door fell shut between them while it gathered itself
 	if kind == "drop":
 		rec.lurk = false
 	if actor == null or not is_instance_valid(actor) or actor.is_down() or bool(row.get("untouchable", false)):
 		return
 	match kind:
+		"post_shot":
+			PostHold.loose(self, rec, actor, out)      # cloud DB
 		"drop":
 			# It lets go of the ceiling and lands at the quarry's side, fangs first.
 			var pc := world_to_cell(actor.global_position)
@@ -2322,6 +2478,7 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 	if rec.is_empty() or not bool(rec.alive):
 		rec = {}
 		var best_d := 0.45
+		var from_c := world_to_cell(hit_pos - dir * 0.25)      # (a hand's breadth back, on the side it came from)
 		for r: Dictionary in occupants:
 			if not bool(r.alive):
 				continue
@@ -2330,7 +2487,8 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 			if hit_pos.y < tp.y - 0.2 or hit_pos.y > tp.y + h + 0.2:
 				continue
 			var dd := Vector2(hit_pos.x - tp.x, hit_pos.z - tp.z).length() - float(r.radius)
-			if dd < best_d:
+			# (not one who stands behind the door or the wall it stuck in)
+			if dd < best_d and not parted(Vector3(from_c.x, float(r.cell.y), from_c.z), Vector3(r.cell)):
 				best_d = dd
 				rec = r
 	var res := {"hit": false, "target_id": "", "damage": 0.0}
@@ -2347,7 +2505,8 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 			res["matter"] = m
 		if String(ELEMENT_DTYPE.get(element, "")) == "heat":
 			for b: Dictionary in occupants:
-				if not bool(b.alive) and float(b.rise_at) >= 0.0 and cell_to_world(b.cell).distance_to(hit_pos) <= BONES_REACH_M + 0.6:
+				if not bool(b.alive) and float(b.rise_at) >= 0.0 and cell_to_world(b.cell).distance_to(hit_pos) <= BONES_REACH_M + 0.6 \
+						and not parted(Vector3(world_to_cell(hit_pos - dir * 0.25).x, b.cell.y, world_to_cell(hit_pos - dir * 0.25).z), Vector3(b.cell)):
 					res["bones"] = _break_bones(b, "burned", slot)
 	return res
 
@@ -2496,12 +2655,17 @@ const TEMP_EPS_C := 2                 # a cell within this many whole degrees of
 const SAVE_AI_STATES := ["idle", "stalk", "flank", "flee", "enrage"]
 
 
+## The faction's own bodies come first in `occupants`, its guests after them.
+func own_count() -> int:
+	return occupants.size() - guests.size()
+
+
 ## The shared (section 255) state: per occupant alive/dead, hp, a coarse position (whole voxels, 1/16 m) and facing,
 ## loot taken, the skeleton's rise; per lair arena its boxes and the silk, straw, ash and char cells. Whole numbers
 ## only, so the save reads back byte for byte.
 func capture_state() -> Dictionary:
 	var occ: Array = []
-	for rec: Dictionary in occupants:
+	for rec: Dictionary in occupants.slice(0, own_count()):
 		var ai: MonsterAI = rec.ai
 		var c := Vector3(rec.cell)
 		occ.append({
@@ -2587,9 +2751,9 @@ func validate_state(d: Dictionary) -> String:
 	elif String(d.get("layout_hash", "")) != String(layout.get("layout_hash", "")):
 		return "barrow state is for another barrow (layout %s)" % String(d.get("layout_hash", "")).substr(0, 12)
 	var occ: Variant = d.get("occupants", null)
-	if not (occ is Array) or (occ as Array).size() != occupants.size():
-		return "barrow state has %s occupants, the barrow %d" % [str((occ as Array).size()) if occ is Array else "no", occupants.size()]
-	for i in occupants.size():
+	if not (occ is Array) or (occ as Array).size() != own_count():
+		return "barrow state has %s occupants, the barrow %d" % [str((occ as Array).size()) if occ is Array else "no", own_count()]
+	for i in own_count():
 		var o: Variant = (occ as Array)[i]
 		if not (o is Dictionary) or String((o as Dictionary).get("id", "")) != String(occupants[i].id):
 			return "barrow occupant %d does not match" % i
@@ -2607,7 +2771,7 @@ func restore_state(d: Dictionary) -> String:
 		return err
 	var occ: Array = d.occupants
 	var moved := int(d.get("schema_version", 0)) < SAVE_SCHEMA_HALLS
-	for i in occupants.size():
+	for i in own_count():
 		var rec: Dictionary = occupants[i]
 		var o: Dictionary = occ[i]
 		var ai: MonsterAI = rec.ai
@@ -3135,7 +3299,7 @@ func _sync_crowds(dt: float) -> void:
 			clip = "strike"
 			phase = lerpf(STRIKE_LANDS, 1.0, clampf(float(rec.attack_t) / 0.35, 0.0, 1.0))
 			lunge = float(rec.get("lunged", 0.0))
-		elif float(rec.hurt_t) >= 0.0 or float(rec.reel_t) > 0.0:
+		elif float(rec.hurt_t) >= 0.0 or (float(rec.reel_t) > 0.0 and not bool(rec.get("db_held", false))):   # cloud DB: a held escort stands, it does not cower
 			clip = "hurt"
 			phase = clampf(float(rec.hurt_t) / 0.25, 0.0, 1.0) if float(rec.hurt_t) >= 0.0 else 0.4
 		elif float(rec.seen_t) >= 0.0:

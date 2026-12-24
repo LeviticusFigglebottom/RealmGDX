@@ -139,6 +139,9 @@ public:
     Array envoys(int64_t actor_id) const;                     // cloud U: the courts a ruler may send to
     Array embassies(int64_t actor_id) const;                  // cloud U: those that wait for a ruler's answer
     Array war_calls(int64_t actor_id) const;                  // cloud U: calls to arms not yet answered
+    bool set_road_weather(bool known, int64_t pass, const godot::String &why, double haul_loss, double host_loss);   // cloud WE, §20.18
+    godot::Dictionary get_road_weather() const;
+    bool road_over_mountain(int64_t from_id, int64_t to_id) const;
     bool debug_set_host_troops(int64_t army_id, int64_t troops);   // cloud U: journaled test setup (a stronger host)
 
 protected:

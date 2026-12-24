@@ -71,7 +71,7 @@ func _region_off() -> void:
 			n += 1
 			if vw.terrain_field_at(x, z) != f:
 				bad["field"] = int(bad.get("field", 0)) + 1
-			if vw.terrain_y_at(x, z) != f.height_at(x, z):
+			if vw.terrain_y_at(x, z) != f.surface_at(x, z):
 				bad["height"] = int(bad.get("height", 0)) + 1
 			if vw.road_edge_at(x, z) != f.road_edge_at(x, z):
 				bad["road"] = int(bad.get("road", 0)) + 1
@@ -151,7 +151,7 @@ func _region_on() -> void:
 	var inside_same := true
 	for p: Vector2 in _page_points(Vector2i(0, 0), 16):
 		if vw.terrain_field_at(p.x, p.y) != bel or vw.road_edge_at(p.x, p.y) != bel.road_edge_at(p.x, p.y) \
-			or vw.terrain_y_at(p.x, p.y) != bel.height_at(p.x, p.y):
+			or vw.terrain_y_at(p.x, p.y) != bel.surface_at(p.x, p.y):
 			inside_same = false
 	_ok(inside_same, "inside Belorgard the queries are Belorgard's field's own with the region on")
 	_reach_water(vw, rg, bel)
@@ -190,7 +190,7 @@ func _region_on() -> void:
 	# Field and query agree exactly on the built page.
 	bad = {}
 	for p: Vector2 in _page_points(Vector2i(1, 0), 24):
-		if vw.road_edge_at(p.x, p.y) != page.road_edge_at(p.x, p.y) or vw.terrain_y_at(p.x, p.y) != page.height_at(p.x, p.y) \
+		if vw.road_edge_at(p.x, p.y) != page.road_edge_at(p.x, p.y) or vw.terrain_y_at(p.x, p.y) != page.surface_at(p.x, p.y) \
 			or vw.river_edge_at(p.x, p.y) != page.river_edge_at(p.x, p.y) or vw.ground_mat_at(p.x, p.y) != page.mat_at(p.x, p.y) \
 			or vw.height_range_at(p.x, p.y, 0.5, 0.5) != page.height_range(p.x, p.y, 0.5, 0.5) or vw.water_level_at(p.x, p.y) != page.water_at(p.x, p.y):
 			bad["any"] = int(bad.get("any", 0)) + 1

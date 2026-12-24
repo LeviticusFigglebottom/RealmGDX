@@ -624,6 +624,10 @@ func _section_4_guide_hygiene_and_digest(base_orphans: int) -> void:
 		"LIVING VALLEY", "Halungard Hamlet", "Sunken Flagon", "Sunken Vault",
 		"Photo mode", "F5", "F9", ".rlmsav", "Save Journey", "Return to Title",
 		"J  Journal", "I  Inventory", "M  Map", "L  Chronicle", "Chronicle book",
+		# 2026-12-22: the pad with its held layers, and changing the controls (the keys themselves are checked
+		# against data/input/actions.json by tools/release_pkg/tests).
+		"CONTROLS (KEYBOARD AND MOUSE", "CONTROLS (GAMEPAD", "HOLD LB", "HOLD RB", "HOLD VIEW", "Settings > Controls",
+		"second key", "HOLD OR TOGGLE", "Text Size", "Interface Scale", "Left Hand: Arrow Keys", "Left Hand: Number Pad",
 	]
 	var miss_legacy: Array[String] = []
 	for tok: String in legacy_tokens:

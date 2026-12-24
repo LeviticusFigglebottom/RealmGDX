@@ -38,6 +38,7 @@ const DUNGEON_WORLD_OFFSET := Vector3(8192.0, 0.0, 0.0)
 const DUNGEON_SLOT_M := 512.0
 const DUNGEON_WORLD_OFFSET_V1 := Vector3(1400.0, 0.0, 0.0)   # where player records of schema 1 have the barrow
 const PLANTS_FAR_M := 24.0              # a body moved farther than this waits for the plants round it to stand
+const HOUSES_WAIT_S := 90.0             # ... and this long for the houses of a place (a first visit may have to grow them)
 const PLANTS_WAIT_S := 6.0              # ... but no longer than this once its ground is live
 const ARRIVAL_LIFT := 0.05
 const SWIM_COVE_RECT := Rect2i(92, 608, 168, 120)
@@ -76,6 +77,10 @@ var legacy_no_collision := false     # Negative control: omit collision to prove
 var landscape: ValleyLandscapeBuilder
 var water_level: float = _LandscapeBuilderT.WATER_LEVEL
 var world_bounds: Rect2 = _LandscapeBuilderT.WORLD_BOUNDS
+var canopy_fade := CanopyFade.new()      # the crowns between the lens and a foe who fights him (_clear_fight)
+var fight_ctrl_fn := Callable()          # -> the PlayerController whose foes those are (LivingValley sets it)
+var _fight_scan := 0.0
+var _fight_rows: Array[Dictionary] = []
 var ground_carpet: GroundCarpet = null   # the small plants and small life near every lens (world/nature)
 var nature_voice: NatureVoice = null     # birds, bees and far wolves (world/nature)
 var wild_monsters: WildMonsters = null  # the lairs of the open country (AiDirector owns it), null with the region off
@@ -174,6 +179,7 @@ var _caravan_root: Node3D
 var _dungeon_root: Node3D
 ## Region on: the site dungeon levels standing in roster slots (WIRING.md items 5-6); null until a slot asks.
 var site_dungeons: ValleySiteDungeons = null
+var barrow: DbBarrow = null                    # cloud DB: slot 0 as the site dungeons' boss, loot and save see it
 const SITE_LEVEL_BUDGET_US := 1500
 var _sim_time := 0.0
 
@@ -181,6 +187,9 @@ var respawns: int:
 	get: return fall_net.respawns if fall_net != null else 0
 
 ## Arrivals (docs/slice/b1/SAFETY.md): a body set down where the ground is still to come is held there.
+## Belorgard stands on another ground than before in this same ValleyWorld (a journey of another home land was loaded into a running
+## one). Who sets things on that ground once and outlives a load listens and sets them again; what hangs under this node is built anew by every load.
+signal ground_is_another
 signal arrival_held(body: Node3D, at: Vector3)
 signal arrival_released(body: Node3D, at: Vector3, corrected: bool)
 var built_hamlet_idx := 0            # which of the session's hamlets this world was built as (the hub with the region on)
@@ -234,12 +243,15 @@ func _init_materials() -> void:
 ## Whether a new valley gets the country round Belorgard (world/region) when `build` is not told: the REALM_REGION
 ## switch build_valley reads. Static, so the menu (JourneyPlaces) can ask before any world exists.
 static func region_on() -> bool:
-	return DataRoot.country_on()
+	return DataRoot.country_on() and ThemeTown.country()   # B5: a theme's small world may stand alone
 
 
 ## Clean alias supporting both `build(session, hamlet_idx, opts)` and standalone `build(null, 0, opts)`.
 func build(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Dictionary = {}) -> Dictionary:
 	return build_valley(p_session, hamlet_idx, opts)
+
+
+var _home_ground := Vector2i.MIN          # the home land last built here: [seed, number]
 
 
 ## Builds the complete 512 m x 512 m sculpted Living Valley + 2 km mountain horizon scene!
@@ -278,9 +290,17 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	# Belorgard's ground, plots and growth are the journey's home land, whatever the switches say today: the houses, chests and
 	# heroes of its saves stand on it. (A country of another seed does not yet join its rim: owed before the country is on.)
 	var ground_seed := world_seed_val
-	if session != null and hamlet_idx == 0:
-		ground_seed = session.home_land_seed
+	var land_rev := ValleySession.GROUND_REV
+	if session != null:
+		land_rev = session.home_land_rev        # the other hamlets' own basins as well: all are cut from one field
+		if hamlet_idx == 0:
+			ground_seed = session.home_land_seed
 
+	var another := false
+	if hamlet_idx == 0:
+		var land := Vector2i(ground_seed, land_rev)
+		another = _home_ground != Vector2i.MIN and land != _home_ground
+		_home_ground = land
 	_clear_roots()
 	structures.clear()
 	villagers.clear()
@@ -288,6 +308,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	dungeon_built.clear()
 	dungeon_walk_report.clear()
 	dungeon_bestiary = null
+	barrow = null
 	dungeon_view = null
 	dungeon_water_field = null
 	foliage_stats.clear()
@@ -305,7 +326,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	landscape = _LandscapeBuilderT.new()
 	if session != null and session.get(&"chronicle") != null:
 		landscape.burnt = ValleySiege.burnt_sites(session, int(session.active_settlement_id))
-	landscape.prepare(ground_seed, biome_id, build_visuals_enabled or (build_collision and not legacy_no_collision))
+	landscape.prepare(ground_seed, biome_id, build_visuals_enabled or (build_collision and not legacy_no_collision), land_rev)
 	water_level = _LandscapeBuilderT.WATER_LEVEL
 	world_bounds = _LandscapeBuilderT.WORLD_BOUNDS
 	kill_y = landscape.min_height - 14.0
@@ -316,8 +337,10 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		region.name = "RegionPager"
 		region.use_native = OS.get_environment("REALM_REGION_NATIVE") != "0"
 		var rplan := RegionDesign.plan_for(session, settlement_id, world_seed_val, opts)
-		var settle_in := SettlementPlanner.journey_inputs(session, rplan)
+		var settle_in := SettlementPlanner.journey_inputs(session, rplan, RegionLay.key_of(world_seed_val, settlement_id))
 		settle_in["roadside"] = RegionRoadside.journey_facts(session, rplan, String(culture_id))   # cloud L roadside
+		if session != null:
+			SitePlansAhead.start(rplan, preload("res://core/journey_knobs.gd").overrides_of(session))
 		region.prepare(landscape, world_seed_val, rplan, settle_in)
 		world_bounds = region.bounds()
 	# Every player's camera sees to the end of the far ring with the region on (the sky's green ground showed past
@@ -361,6 +384,27 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 			overworld.ring_look = region.look          # cloud L looks: the far ring in the biomes' hue
 			overworld.ring_holes.append(region.design.extent())
 		place_clearings = ValleySight.clear_for_places(overworld, landscape, session)   # lane N review: wild places in a clearing, seen from the road
+		if session != null and hamlet_idx == 0:
+			KeptPlaces.take_up(session, self)
+			overworld.kept = session.kept_places
+		var built: RefCounted = (load("res://world/nature/built_ground.gd") as GDScript).new()
+		built.call(&"setup", landscape.site_plan, landscape.voxel_field)
+		if hamlet_idx == 0:
+			built.call(&"add_pens", AiData.load_doc("yard_animals").get("pens", []), landscape.landmarks)
+			for spec: Dictionary in ValleyGroundedProps.SPECS + ValleyTravelPlaces.PLACE_SPECS + ValleyLordPlaces.LORD_SPECS:
+				var spot: Vector2 = spec["want"]
+				var wide := ValleyGroundedProps.footprint_of(String(spec["id"])).size.length()
+				built.call(&"add_thing", Transform3D(Basis.IDENTITY, Vector3(spot.x, 0.0, spot.y)), Vector2(wide, wide))
+			# The sellswords' camp by the training yard (ValleySellswords): its row of tents, the banner and the captain's place.
+			var yard: Variant = (landscape.combat_anchors.get("village_training_yard", {}) as Dictionary).get("center")
+			if yard is Vector3:
+				var hire: Dictionary = SellswordContract.doc().get("camp", {})
+				var o3: Array = hire.get("offset_from_yard", [-9.0, 0.0, 7.5])
+				var off := Vector3(float(o3[0]), 0.0, float(o3[2]))
+				var turned := Basis(Vector3.UP, atan2(-off.x, -off.z))
+				var row := float(clampi(int(hire.get("tents", 3)), 0, 6)) * 4.2
+				built.call(&"add_thing", Transform3D(turned, yard as Vector3 + off - turned.z * 3.2), Vector2(maxf(row, 5.0), 8.5))
+		overworld.built_ground = built
 		var ow_stats := overworld.build(landscape, landscape.voxel_field, {"seed": ground_seed, "visuals": build_visuals_enabled})
 		mill_wheel = overworld.mill_wheel
 		if region != null:
@@ -461,11 +505,22 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	# Bind unified water query across BOTH Valley River/Millpond AND Flooded Reliquary dungeon basins!
 	if session != null and session.swim != null:
 		session.swim.water_query = query_water_y
+	if build_visuals_enabled and DisplayServer.get_name() != "headless":
+		# The view from under the river: its murk, the shafts of light, silt drifting by the eye.
+		var under := Underwater.new()
+		under.name = "UnderwaterView"
+		under.river_height = query_water_y
+		under.river = true
+		if region != null and region.look != null:
+			under.river_look = region.look.dress_water
+		add_child(under)
 
 	# 10. Initialize native MatterSim material table for live physics-to-deed arson proof.
 	_setup_matter_sim()
 
 	_stage("lights_matter_sim")
+	if another:
+		ground_is_another.emit()
 	return {
 		"ok": true,
 		"settlement_id": settlement_id,
@@ -687,7 +742,7 @@ func terrain_field_at(x: float, z: float) -> VoxelTerrainField:
 func terrain_y_at(x: float, z: float) -> float:
 	var f := terrain_field_at(x, z)
 	if f != null:
-		return f.height_at(x, z)
+		return f.surface_at(x, z)
 	return region.design.sample_height(x, z) if region != null else ground_y_at(x, z)
 
 
@@ -1216,7 +1271,7 @@ func arrive(body: Node3D, world_p: Vector3, from_net := false) -> Dictionary:
 		p = nearest_ground(world_p)
 		corrected = true
 		_arrival_note("%s was bound for %s, where there is no ground; set down at %s instead" % [body.name, _FallNetT.pos_str(world_p), _FallNetT.pos_str(p)])
-	if in_dungeon(p) or (ground_live_at(p.x, p.z) and (from_net or body.global_position.distance_to(p) < PLANTS_FAR_M or plants_stand(p))):
+	if in_dungeon(p) or (ground_live_at(p.x, p.z) and (from_net or body.global_position.distance_to(p) < PLANTS_FAR_M or (plants_stand(p) and houses_stand(p)))):
 		_set_down(body, mount, p, from_net)
 		if corrected:
 			arrival_released.emit(body, p, true)
@@ -1243,6 +1298,24 @@ func plants_stand(p: Vector3) -> bool:
 		return false
 	var ff: FloraField = overworld.field_nodes if overworld != null else null
 	return ff == null or not ff.is_inside_tree() or ff.stands_at(p)
+
+
+## True when the places round `p` stand whole, as far as they can be told from their silhouettes (RegionPager.houses_stand).
+func houses_stand(p: Vector3) -> bool:
+	return region == null or in_dungeon(p) or region.houses_stand(p)
+
+
+## The loading card's line while the houses round `p` are still to come ("" when none are), in the world's words.
+func houses_words(p: Vector3) -> String:
+	var w: Dictionary = region.houses_to_come(p) if region != null and not in_dungeon(p) else {}
+	if w.is_empty():
+		return ""
+	var there := String(w["name"])
+	if not bool(w["near"]):
+		return "Far roofs rise along the skyline%s." % (", those of %s first" % there if there != "" else "")
+	if int(w["done"]) >= int(w["of"]):
+		return "%s: the last doors are hung." % (there if there != "" else "Close by")
+	return "%s is being raised: %d of %d kinds of building have their timbers up." % [there if there != "" else "What stands close by", w["done"], w["of"]]
 
 
 ## True while `body` (or the mount under it) waits for its ground.
@@ -1359,7 +1432,7 @@ func _tick_holds(dt: float) -> void:
 		var gy := ground_y_at(h.at.x, h.at.z)
 		if _ground_live_round(h.at.x, h.at.z):
 			h.t_ground += dt
-			if not h.net and h.t_ground < PLANTS_WAIT_S and (h.t < 0.1 or not plants_stand(h.at)):
+			if not h.net and ((h.t_ground < PLANTS_WAIT_S and (h.t < 0.1 or not plants_stand(h.at))) or (h.t_ground < HOUSES_WAIT_S and not houses_stand(h.at))):
 				if h.rider == null:                    # pinned on until the plants in view stand
 					h.body.global_position = h.at
 					if h.body is CharacterBody3D:
@@ -1774,6 +1847,7 @@ func _draw_levels() -> void:
 func _process(dt: float) -> void:
 	_sim_time += dt
 	_draw_levels()
+	_clear_fight(dt)
 	if site_dungeons != null:
 		site_dungeons.advance(SITE_LEVEL_BUDGET_US)      # a prefetched site level is assembled a little a frame
 	if granary_mesh != null:
@@ -1782,6 +1856,31 @@ func _process(dt: float) -> void:
 	# Rotate the undershot wooden watermill paddlewheel smoothly in the river current!
 	if mill_wheel != null and is_instance_valid(mill_wheel):
 		mill_wheel.rotation.x -= dt * 0.78
+
+
+## No crown hides a foe who fights the player, whichever view he plays in: the tree material's cut follows those who know
+## of him, and the one he is locked on, within CanopyFade.FOE_M. Four looks a second while there is none, twenty once
+## there is: a wolf at a run comes 0.4 m between two of them, well inside the gap (CanopyFade.RADIUS).
+func _clear_fight(dt: float) -> void:
+	if overworld == null or not fight_ctrl_fn.is_valid():
+		return
+	var pc := fight_ctrl_fn.call() as PlayerController
+	if pc == null or not is_instance_valid(pc.actor) or not pc.actor.is_inside_tree():
+		return
+	_fight_scan -= dt
+	if _fight_scan <= 0.0:
+		_fight_rows = CombatReadiness.foes_near(pc.actor, pc.lock, get_tree(), CanopyFade.FOE_M + 2.0)
+		_fight_scan = 0.25 if _fight_rows.is_empty() else 0.05
+	if _fight_rows.is_empty() and canopy_fade.cut <= 0.0:
+		return
+	var feet: Array = []
+	for r: Dictionary in _fight_rows:
+		if not bool(r.get("hostile", r.get("aggro", true))) and String(r["id"]) != pc.lock.target_id:
+			continue
+		var p: Vector3 = r["point"]
+		var f: Vector3 = r.get("feet", p - Vector3(0.0, 1.0, 0.0))
+		feet.append(Vector4(f.x, f.y, f.z, clampf(p.y - f.y, 0.4, 6.0)))
+	canopy_fade.follow([overworld.tree_material()], pc.actor.global_position, feet, true, dt)
 
 
 func _granary_mesh() -> ValleyGranaryMesh:
@@ -1850,6 +1949,7 @@ func _build_embedded_dungeon() -> void:
 	dungeon_built = _dungeon_pre[1]
 	var d_walk: Dictionary = _dungeon_pre[2]
 	var d_pre_best: Dictionary = _dungeon_pre[3] if _dungeon_pre.size() > 3 else {}
+	var d_found: Dictionary = _dungeon_pre[4] if _dungeon_pre.size() > 4 and dungeon_spec.is_empty() else {}
 	_dungeon_pre = []
 	var d_reach: Dictionary = d_walk.get("reach", {})
 	d_walk.erase("reach")
@@ -1868,8 +1968,11 @@ func _build_embedded_dungeon() -> void:
 	dungeon_bestiary = DungeonBestiary.new()
 	_dungeon_root.add_child(dungeon_bestiary)
 	dungeon_bestiary.pre_planned = d_pre_best
+	barrow = DbBarrow.new(self)
+	dungeon_bestiary.guests = barrow.guests(d_found, d_seed, d_pre_best.get("monster_data", null))   # cloud DB: the king, beside the faction
 	dungeon_bestiary.setup(dungeon_built, d_reach, d_seed, DUNGEON_WORLD_OFFSET, d_off, build_visuals_enabled, _barrow_roster)
 	DungeonBarrowSave.bind(session, dungeon_bestiary)  # WS8b: a loaded (or carried-over) faction state
+	barrow.stand(_dungeon_root, dungeon_bestiary, dungeon_built, d_off, d_seed, build_visuals_enabled)
 	LoadTrace.add("dungeon.bestiary", lt)
 	lt = Time.get_ticks_usec()
 
@@ -1996,7 +2099,7 @@ func _start_dungeon_prefetch() -> void:
 	var d_pack: Array = dungeon_spec.get("pack", [])       # tools only, like the rest of dungeon_spec
 	_barrow_roster = DungeonOccupants.world_roster(TownWorld.levels(preload("res://core/journey_knobs.gd").overrides_of(session))) if session != null and d_pack.is_empty() else []
 	var d_roster := _barrow_roster
-	var out: Array = [null, {}, {}, {}]
+	var out: Array = [null, {}, {}, {}, {}]
 	_dungeon_pre = out
 	var mesh_out: Array = [[], null]
 	_dungeon_pre_mesh = mesh_out
@@ -2029,6 +2132,7 @@ func _start_dungeon_prefetch() -> void:
 		# P1 perf (round six): the bestiary's data, stand columns and occupant plan here too (were 400-1000 ms of
 		# dungeon.bestiary on the main thread at Continue); DungeonBestiary.setup takes them as pre_planned.
 		out[3] = DungeonBestiary.plan_data(built, (out[2] as Dictionary).get("reach", {}), d_seed, d_roster)
+		out[4] = DbBarrow.survey(built, (out[2] as Dictionary).get("reach", {}), ((out[3] as Dictionary)["layout"] as Dictionary).get("occupants", []))
 		WorkerThreadPool.wait_for_task_completion(geo),
 		true, "valley dungeon prefetch")
 

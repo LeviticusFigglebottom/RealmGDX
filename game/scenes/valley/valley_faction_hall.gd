@@ -95,6 +95,9 @@ func on_valley_tick(v: Node, _dt: float) -> void:
 	var rv := c.rank_verbs()
 	if rv != null:
 		rv.regard_row(_slot())          # cloud X rank: what the town knows of him begins with the rank he comes with
+	var w := v.get(&"world") as ValleyWorld
+	if w != null and not w.ground_is_another.is_connected(_on_ground):
+		w.ground_is_another.connect(_on_ground)
 	if not _props_built:
 		_build_banner(v)
 	if _seen_seq < 0 or c.outcome_seq < _seen_seq:
@@ -412,6 +415,15 @@ func _slept(then: Callable) -> void:
 
 
 # ------------------------------------------------------------------ the banner at the door
+
+## The door stands on another ground (ValleyWorld.ground_is_another): the banner is set there again.
+func _on_ground() -> void:
+	var old := lv.get_node_or_null(PROPS_NODE) if lv != null and is_instance_valid(lv) else null
+	if old != null:
+		lv.remove_child(old)
+		old.queue_free()
+	_props_built = false
+
 
 func _build_banner(v: Node) -> void:
 	_props_built = true

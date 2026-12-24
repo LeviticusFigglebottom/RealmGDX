@@ -137,8 +137,9 @@ func write_back(world: VoxelVolume) -> void:
 func settle(n: int) -> void:
 	var keep: PackedVector3Array = sim.get_focus_points()
 	sim.set_focus(Vector3(size) * 0.5, 1e6)
+	var ms: MatterSim = sim                  # by its type: op_lint would follow the bare name into the walked valley's caster
 	for k in n:
-		sim.step_once()
+		ms.step_once()
 	sim.take_dirty_chunks()
 	sim.take_fluid_chunks()
 	sim.set_focus_points(keep, focus_radius_m / voxel_m)
@@ -247,7 +248,7 @@ func step(delta: float) -> int:
 ## One tick regardless of real time (tests, fixed-step hosts).
 func step_once() -> void:
 	var t0 := Time.get_ticks_usec()
-	sim.step_once()
+	(sim as MatterSim).step_once()
 	tick += 1
 	var t1 := Time.get_ticks_usec()
 	_census_t += 1

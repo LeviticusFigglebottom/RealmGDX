@@ -125,6 +125,8 @@ var trim_db: Dictionary = {}
 var body_fn := Callable()
 ## PeopleVoice, asked first about such a sound: (cue, pos, slot) -> true when it has made its own of it.
 var ask_fn := Callable()
+## FolkVoices: (speaker, profile, line, slot) says a bark of MaterialAudio in place of the formula.
+var bark_fn := Callable()
 var music_yields := false                  # ScoreVoice plays the music (world/score_voice.gd): set_music begins nothing
 var _music_players: Array[AudioStreamPlayer] = []
 var _music_ch_cues: Array[StringName] = [&"", &""]
@@ -552,18 +554,23 @@ func resolve_cover(tag: String, seed: int = 0, slot: int = 0, seq: int = 0) -> S
 # Asset-First Resolution + On-Demand ProceduralFoley Caching
 # ==============================================================================
 
+## What warm() still reads is waited for: else it would come in after the clearing, and a bank freed next (its tree never
+## entered, so no _exit_tree) would go from under the worker's feet.
 func clear_cache() -> void:
+	_take_warm(true)
 	_stream_cache.clear()
 
 
 ## Reads every effect and loop of the manifest on a worker (7 MB in all), so that no sound is read from the disk in the
 ## frame that first needs it: the first blow of a journey stood still for it.
-func warm() -> void:
+func warm(only := "") -> void:                    # `only`: the cues of one manifest ("deed_sounds.json")
 	if _warm_task >= 0:
 		return
 	var want: Array[String] = []
 	for n: StringName in _entries:
 		var kind := String((_entries[n] as Dictionary).get("kind", ""))
+		if only != "" and String((_entries[n] as Dictionary).get("manifest", "")) != only:
+			continue
 		if (kind == "sfx" or kind == "loop") and not _stream_cache.has("disk:%s" % String(n)):
 			want.append(String(n))
 			_warm_out[String(n)] = {"kind": kind}
@@ -597,7 +604,7 @@ func _take_warm(wait: bool) -> void:
 		var row: Dictionary = _warm_out[n]
 		var got: Dictionary = row.get("got", {})
 		if got.get("stream", null) != null and not _stream_cache.has("disk:%s" % n):
-			_stream_cache["disk:%s" % n] = {"stream": got["stream"], "source": "disk", "path": String(got["path"]), "kind": row["kind"]}
+			_stream_cache["disk:%s" % n] = {"stream": got["stream"], "source": "disk", "path": String(got["path"]), "kind": row["kind"], "lent": true}
 	_warm_out = {}
 
 
@@ -1509,6 +1516,11 @@ func _on_material_bark_voiced(ev: Dictionary) -> void:
 	var speaker := String(ev.get("speaker", ""))
 	var profile := String(ev.get("profile", "hearthfolk"))
 	var text := String(ev.get("text", ""))
+	if bark_fn.is_valid():                             # FolkVoices: a voice made beforehand, or none; nothing is made here
+		bark_fn.call(speaker, profile, text, slot)
+		if text.strip_edges() != "":
+			emit_caption(slot, StringName("voice_%s" % (speaker.to_lower() if speaker != "" else "line")), text, BUS_VOICE, speaker, false)
+		return
 	var notes: Array = ev.get("notes_hz", []) if ev.get("notes_hz") is Array else []
 	var cadence := float(ev.get("cadence_s", 0.08))
 	var sseq := int(ev.get("slot_seq", 0))

@@ -270,6 +270,8 @@ func note_shown(text: String, kind := "") -> void:
 
 ## A feedback-line notice: shown now, or queued.
 func offer(text: String, kind: String, duration := 3.5) -> void:
+	if not ThemeTown.offers("notice:" + kind):
+		return                       # B5: the active theme's town does not speak of this
 	if may_show(text, kind):
 		_show(text, kind, duration)
 		return
@@ -304,6 +306,8 @@ func feed_gate(item: Dictionary) -> int:
 			or float(item.get("importance", 0.0)) >= float(_r("urgent_importance", 0.95))
 	var kind := String((_r("feed_kinds", {}) as Dictionary).get(key.trim_prefix("event."), "news"))
 	var seq := int(item.get("seq", 0))
+	if not ThemeTown.offers("notice:" + kind):
+		return NoticeBarT.GATE_DROP
 	if urgent or may_show(text, kind):
 		waiting.erase(seq)
 		note_shown(text, "" if urgent else kind)
@@ -560,6 +564,8 @@ func goal() -> String:
 			if obj != "" and (g == "" or String(e.get("quest_id", "")) == pin):
 				g = obj
 	if g == "":
+		g = ThemeLife.goal_for(host, slot)      # B5: the theme's own first days (ThemeLife), "" for the default theme
+	if g == "":
 		g = war_goal(host, slot)
 	if g == "" and tlife != null:
 		g = TownDuty.goal(tlife, host, true)                             # else: who has work for him today
@@ -581,6 +587,13 @@ static func war_goal(p_host: Node, slot: int) -> String:
 	if not (ex is Dictionary) or String(JourneyExperiences.find(String((ex as Dictionary).get("id", ""))).get("begins", "")) != "at_war":
 		return ""
 	var sv := ValleyService.of(p_host)
-	if String(sv.state(slot).get("status", "")) != "" or not sv.banners().any(func(b: Dictionary) -> bool: return ValleyService.calls_to(b) != ""):
+	var calling := sv.banners().filter(func(b: Dictionary) -> bool: return ValleyService.calls_to(b) != "")
+	if String(sv.state(slot).get("status", "")) != "" or calling.is_empty():
 		return ""
-	return UiPanelModel.shared_strings().tr_key("hud.goal.war", {"who": sv.serjeant_name()})
+	var b0: Dictionary = calling[0]         # which war: named (QA AUDIT_6 no. 5), in the short names people use, to stay on one line
+	return UiPanelModel.shared_strings().tr_key("hud.goal.war", {"who": sv.serjeant_name(), "realm": short_realm(String(b0.get("name", ""))), "foe": short_realm(String(b0.get("enemy_name", "")))})
+
+
+## "the Holy See of Torimund" -> "Torimund"; a name without "of" stays whole.
+static func short_realm(full: String) -> String:
+	return full.get_slice(" of ", 1) if full.contains(" of ") else full

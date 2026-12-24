@@ -40,7 +40,7 @@ const JourneyStartT := preload("res://scenes/valley/journey_start.gd")
 
 ## What realm travel carries between scenes (WS1): the journey's world and the player's choices.
 const JOURNEY_KEYS: Array[String] = [
-	"seed", "home_land_seed", "preset", "overrides", "settlement_id", "settlement_name", "background", "adopt_person", "opening_preset",
+	"seed", "home_land_seed", "home_land_rev", "preset", "overrides", "settlement_id", "settlement_name", "background", "adopt_person", "opening_preset",
 	"creator",   # P5: the character (appearance, lifepath, discipline), so every scene dresses the same body
 	"experience",   # VISION P2: the way the journey began ({id, road}), so the opening's road holds in every scene
 ]
@@ -169,7 +169,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	AutosaveManager.settle_all()                     # a save being written behind play is on disk before the program ends
-	for pw: Node in [_parked_valley, _parked_inn]:   # P1 perf: their detached WorldEnvironments go with them
+	for pw: Node in [_parked_valley, _parked_inn, _inn_build]:   # P1 perf: their detached WorldEnvironments go with them (the inn still being built behind play too)
 		if pw != null and is_instance_valid(pw):
 			WorldParkingT.discard(pw)
 	_teardown_realm_travel_ui(false)
@@ -364,6 +364,7 @@ func ensure_core_initialized() -> Dictionary:
 			prefs_store.load_slot(slot)
 			if is_host_caller:
 				prefs_store.load_host()
+		AccessibilityLive.apply_ui_scale(self, prefs_store, slot)   # also for a world started without the Title
 		if input_binder == null:
 			input_binder = InputBinder.new(true, "", prefs_dir)
 			input_binder.load_slot(slot)
@@ -680,10 +681,11 @@ func _on_menu_start_world(session_config: Dictionary) -> void:
 		return
 	if active_world != null and is_instance_valid(active_world) and (menu_node == null or not menu_node.visible):
 		return
+	ThemeData.set_active(String(session_config.get("theme_id", active_theme_id)))      # B5: the card speaks the chosen setting's words
 	var where := String(session_config.get("settlement_name", ""))
 	if where != "" and String(session_config.get("scene", SCENE_VALLEY)) == SCENE_VALLEY:
 		where = ValleyMap.HOME_NAME
-	_veiled(where if where != "" else "The Living Valley", JourneyStartT.opening_line(JourneyStartT.start_hour_from_config(session_config)),
+	_veiled(where if where != "" else "The Living Valley", ThemeData.word("card.begin", JourneyStartT.opening_line(JourneyStartT.start_hour_from_config(session_config))),
 		"A new journey", _start_and_prewarm.bind(start_world_from_config.bind(session_config)))
 	if _veiled_busy:                  # the card is up: what happened in this very world before him passes on it
 		loading_veil().call(&"set_headlines", HistoryHeadlinesT.lines(session_config.get("chronicle") as Object))
@@ -694,6 +696,7 @@ func _on_menu_load_world(save_path: String, header: Dictionary) -> void:
 		return
 	if active_world != null and is_instance_valid(active_world) and (menu_node == null or not menu_node.visible):
 		return
+	ThemeData.set_active(String(header.get("theme_id", "")))      # B5: the card of the save's own setting
 	var where := String(header.get("settlement_name", header.get("label", "")))
 	_veiled("The Living Valley", "", where if where != "" else "The journey goes on",
 		_start_and_prewarm.bind(load_world_from_save.bind(save_path, header)))
@@ -1037,9 +1040,13 @@ func loading_veil() -> CanvasLayer:
 	return _veil
 
 
+var last_card: Array = []      # the words of the last loading card, [title, line ("" = a tip), place]: headless raises none, tests read these
+
+
 ## Runs `job` (a world swap that blocks) behind the loading card: the card is drawn first, so the player never sees
 ## a frozen game frame, and it swallows input until the new place has drawn a few frames.
 func _veiled(title: String, line: String, place: String, job: Callable) -> void:
+	last_card = [title, line, place]
 	if not use_loading_veil or DisplayServer.get_name() == "headless" or not is_inside_tree():
 		job.call()
 		return
@@ -1096,17 +1103,20 @@ func _build_then_calm(job: Callable) -> void:
 		calm = calm + 1 if (Time.get_ticks_usec() - t) / 1000.0 < CALM_MS else 0
 
 
-## Behind the card: waits until the plants the player will see first stand (at most ValleyWorld.PLANTS_WAIT_S), so the card
-## never lifts off bare ground.
+## Behind the card: waits until the plants and houses the player will see first stand (at most ValleyWorld.PLANTS_WAIT_S and
+## HOUSES_WAIT_S), so the card never lifts off bare ground or on half a town.
 func _ground_grown() -> void:
 	var w: Variant = active_world.get(&"world") if active_world != null and is_instance_valid(active_world) else null
 	var who: Variant = active_world.get(&"player_actor") if w is ValleyWorld else null
 	if not (who is Node3D) or not (who as Node3D).is_inside_tree():
 		return
-	var until := Time.get_ticks_msec() + int(ValleyWorld.PLANTS_WAIT_S * 1000.0)
-	while Time.get_ticks_msec() < until and is_instance_valid(w) and is_instance_valid(who) and (w as Node).is_inside_tree():
-		if (w as ValleyWorld).plants_stand((who as Node3D).global_position):
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < int(ValleyWorld.HOUSES_WAIT_S * 1000.0) and is_instance_valid(w) and is_instance_valid(who) and (w as Node).is_inside_tree():
+		var at := (who as Node3D).global_position
+		var plants := (w as ValleyWorld).plants_stand(at) or Time.get_ticks_msec() - t0 > int(ValleyWorld.PLANTS_WAIT_S * 1000.0)
+		if plants and (w as ValleyWorld).houses_stand(at):
 			return
+		loading_veil().call(&"tell", (w as ValleyWorld).houses_words(at))
 		await get_tree().process_frame
 
 
@@ -1771,7 +1781,7 @@ func _mount_realm_travel_for_world(world_inst: Node, scene_id: String, eff_slot:
 	_teardown_realm_travel_ui(false)
 	_teardown_realm_travel_waypost()
 
-	if enable_realm_travel_ui:
+	if enable_realm_travel_ui and ThemeTown.runs("waypost"):      # B5: other realms are not this theme's to travel to
 		var sp := RealmTravelSignpostT.new()
 		sp.active_slot = eff_slot
 		sp.current_scene_id = scene_id
@@ -1785,7 +1795,7 @@ func _mount_realm_travel_for_world(world_inst: Node, scene_id: String, eff_slot:
 		realm_travel_signpost = sp
 		_travel_journal_state = sp.export_state_dict()
 
-	if enable_realm_travel_waypost_3d and world_inst != null and is_instance_valid(world_inst):
+	if enable_realm_travel_waypost_3d and ThemeTown.runs("waypost") and world_inst != null and is_instance_valid(world_inst):
 		var placement := RealmTravelWaypost3DT.compute_grounded_placement(scene_id, world_inst)
 		if bool(placement.get("ok", false)):
 			var wp := RealmTravelWaypost3DT.new()

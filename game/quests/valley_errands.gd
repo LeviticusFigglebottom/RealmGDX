@@ -3,8 +3,8 @@ extends RefCounted
 ## Errands: small authored quests that data packs post on the notice board (docs/MODDING.md, B8 modding kit).
 ##
 ## The rows live in data/quests/errands.json, read through DataRoot (so the layered loader adds a pack's rows); the
-## game ships one, for a board with nothing else on it that the player could do (`when_idle`). A row carries its own
-## words (the pack's), a goal (a market good brought to the board, or a named foe slain) and a reward (money, a loot hoard rolled into the
+## game ships none, so with no pack enabled this class offers nothing and changes nothing. A row carries its own
+## words (the pack's), a goal (a market good brought to the board) and a reward (money, a loot hoard rolled into the
 ## player's inventory, a spell the player learns). Nothing in a row is executed.
 ##
 ## Work that one person gives (the theme's quests/giver_work.json: the guild's clerk, the temple's sister, the lord) is a
@@ -67,7 +67,41 @@ static func giver_word(key: String) -> String:
 
 
 func _giver_rows(giver: String) -> Array:
-	return rows().filter(func(r: Dictionary) -> bool: return giver != "" and String(r.get("giver", "")) == giver)
+	var for_him := acting_for(giver)
+	return rows().filter(func(r: Dictionary) -> bool: return giver != "" and String(r.get("giver", "")) in [giver, for_him])
+
+
+## Why a person of the town is not there: "levy" (marched with the host), "fell", or "" for one who is (RealmWatch).
+func away(key: String) -> String:
+	var rw: Variant = session.get(&"realm_watch") if session != null and key != "" else null
+	return String((rw as RealmWatch).absent_keys.get(key, "")) if rw is RealmWatch else ""
+
+
+## Who hands out `giver`'s work now: themselves, or while they are away the first of their deputies who is in town.
+func stands_for(giver: String) -> String:
+	if away(giver) == "":
+		return giver
+	for k: Variant in ((giver_doc().get("deputies", {}) as Dictionary).get(giver, {}) as Dictionary).get("keys", []):
+		if away(String(k)) == "":
+			return String(k)
+	return giver
+
+
+## The absent giver whose list `key` holds, "" for nobody's.
+func acting_for(key: String) -> String:
+	for g: String in (giver_doc().get("deputies", {}) as Dictionary):
+		if g != key and stands_for(g) == key:
+			return g
+	return ""
+
+
+## `t` as it is said now: by the giver, or by the deputy who reads it from their list (`how`: "levy", "fell" or "done").
+func _said(giver: String, how: String, t: String) -> String:
+	var w := String(((giver_doc().get("deputies", {}) as Dictionary).get(giver, {}) as Dictionary).get(how, "")) if stands_for(giver) != giver else ""
+	if w == "":
+		return t
+	var words := _name_of(giver).split(" ", false)
+	return w.replace("{first}", words[maxi(0, words.size() - 2)] if not words.is_empty() else "").replace("{offer}", t)
 
 
 ## Whether `giver` (a cast key) has work of their own to give, now or ever.
@@ -103,7 +137,7 @@ func offer_of(slot: int, giver: String) -> Dictionary:
 		var e := _entry(slot, String(r["id"]))
 		if not e.is_empty():
 			last = maxi(last, int(e.get("closed_tick", 0)))
-		elif next.is_empty():
+		elif next.is_empty() and away(String((r["goal"] as Dictionary).get("tell", ""))) == "":
 			next = r
 	return quest_of(next) if not next.is_empty() and _tick() - last >= int(giver_doc().get("gap_days", 1)) * 1440 else {}
 
@@ -151,16 +185,16 @@ func _settlement_of(r: Dictionary) -> int:
 ## The errand as a quest record (the shape QuestDirector's quests have, so the journal and the board read it alike).
 func quest_of(r: Dictionary) -> Dictionary:
 	var goal: Dictionary = r["goal"]
-	var clock := {"days_remaining": maxi(1, int(r.get("days", DEFAULT_DAYS))), "stage": "simmer", "clock_kind": "standard"}
-	if goal.has("slain"):
-		clock["words"] = ""                 # it stands as long as the foe does
+	var giver := String(r.get("giver", ""))
+	var who := _name_of(stands_for(giver))
+	var offer := _said(giver, away(giver), String(r.get("offer", "")))
+	var objective := String(r.get("objective", "")).replace(_name_of(giver), who) if who != "" else String(r.get("objective", ""))
 	return {
-		"when_idle": bool(r.get("when_idle", false)),
-		"quest_id": quest_id_of(String(r["id"])), "giver_name": _name_of(String(r.get("giver", ""))), "state": "active", "state_token": "open", "quest_kind": QUEST_KIND,
+		"quest_id": quest_id_of(String(r["id"])), "giver_name": who, "state": "active", "state_token": "open", "quest_kind": QUEST_KIND,
 		"situation_kind": QUEST_KIND, "settlement_id": _settlement_of(r), "template_id": String(r["id"]),
-		"surfaces": {"title": String(r.get("title", r["id"])), "notice": String(r.get("offer", "")),
-			"objective": String(r.get("objective", "")), "journal_full": String(r.get("offer", r.get("objective", "")))},
-		"clock": clock,
+		"surfaces": {"title": String(r.get("title", r["id"])), "notice": offer,
+			"objective": objective, "journal_full": offer if offer != "" else objective},
+		"clock": {"days_remaining": maxi(1, int(r.get("days", DEFAULT_DAYS))), "stage": "simmer", "clock_kind": "standard"},
 		"goal": {"good": String(goal.get("good", "")), "count": maxi(0, int(goal.get("count", 0)))},
 	}
 
@@ -189,23 +223,11 @@ func open_for(slot: int) -> Array:
 		var e := _entry(slot, String(r["id"]))
 		if r.has("giver") or not e.is_empty() and String(e.get("status", "")) != "active":
 			continue
-		if e.is_empty() and (r["goal"] as Dictionary).has("slain") and not _lives(String(r["goal"]["slain"])):
-			continue                        # nobody asks for what is done
 		var q := quest_of(r)
 		q["accepted"] = not e.is_empty()
 		q["ready"] = not e.is_empty() and goal_met(slot, String(r["id"]))
 		out.append(q)
 	return out
-
-
-## Whether the person `key` of the town's cast (people/data/valley_cast.json) lives.
-func _lives(key: String) -> bool:
-	var s := session
-	if s == null or s.get(&"deeds") == null:
-		return false
-	s.deeds.ensure()
-	var id := int(s.deeds.store.person_by_key(StringName(key)))
-	return id == 0 or (int(s.deeds.store.persons[id].flags) & PeopleEnums.P_ALIVE) != 0
 
 
 func goal_met(slot: int, errand_id: String) -> bool:
@@ -214,8 +236,6 @@ func goal_met(slot: int, errand_id: String) -> bool:
 	if r.is_empty() or s == null or s.get(&"surfaces") == null or not s.surfaces.has_player(slot):
 		return false
 	var g: Dictionary = r["goal"]
-	if g.has("slain"):
-		return not _lives(String(g["slain"]))
 	if g.has("tell"):
 		return _told(slot, r)
 	var good := String(g.get("good", ""))
@@ -275,7 +295,7 @@ func turn_in(slot: int, errand_id: String) -> Dictionary:
 		item_ids = (got.get("item_ids", []) as Array).duplicate()
 	if s.get(&"purse") != null:   # theme-lint: ok (ValleySession member name)
 		s.purse.reconcile(slot)   # theme-lint: ok (ValleySession member name)
-	var line := String(r.get("done_line", ""))
+	var line := _said(String(r.get("giver", "")), "done", String(r.get("done_line", "")))
 	s.quest_log.complete_quest(slot, qid, _tick(), line)
 	return {"ok": true, "quest_id": qid, "pay": pay, "item_ids": item_ids, "spell": String(rw.get("spell", "")), "line": line}
 

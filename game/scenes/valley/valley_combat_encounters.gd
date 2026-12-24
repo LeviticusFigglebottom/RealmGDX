@@ -117,6 +117,10 @@ var ally_rows_fn: Callable = Callable()
 ## Lane M instanced battle (game/world/realm/valley_battle.gd): (fighter, rows) -> the rows a battle soldier (a fighter
 ## with a "side") fights: the other side's soldiers as rows, and the player/war band rows for the side against them.
 var battle_rows_fn: Callable = Callable()
+## Cloud WE: how much of their sight those who look at a player keep now is on his target row ("eyes" for people,
+## "scent" for beasts: the better of eyes and nose; absent = 1.0). When a foe would have noticed him on a clear day and
+## does not, it is noted here for the valley to tell him ({kind, id}, taken by WeWeatherLife); {} otherwise.
+var weather_hid := {}
 var _rows: Array = []
 ## Play review 7 (lane N fights): places where the crag's own men leave a player be (name -> [Vector3, radius m]): the
 ## chief's lookout while he parleys there (ValleyVillains). They do not notice a player inside, and a chase that
@@ -187,8 +191,10 @@ func build_encounters(world: ValleyWorld, p_seed: int = 1, build_visuals: bool =
 	_tokens = _pool_for(0)
 
 	var anchors := _resolve_anchors(world)
-	_build_training_yard(anchors["village_training_yard"] as Dictionary)
-	_build_bandit_outpost(anchors["watchtower_bandit_camp"] as Dictionary)
+	if ThemeTown.runs("yard"):
+		_build_training_yard(anchors["village_training_yard"] as Dictionary)
+	if ThemeTown.runs("outlaws"):
+		_build_bandit_outpost(anchors["watchtower_bandit_camp"] as Dictionary)
 	_build_wolf_pack(anchors["deepwood_wolf_pack"] as Dictionary)
 	_build_woodland_stags(anchors["woodland_stags"] as Dictionary)
 
@@ -795,6 +801,7 @@ func _at_the_mouth(f: Dictionary, was: Vector3, door: Vector2, speed: float, dt:
 			var line := String(lines[RealmRng.draw_int_range(world_seed, int(f["eid"]), RealmRng.STREAM_MON_HUNT, 9, int(sim_time) & 0xFFFF, 0, lines.size() - 1)])
 			called_out += 1
 			BarkLabel.spawn(_encounters_root, was + Vector3(0.0, 1.9, 0.0), line, 3.0, 30, int(f["eid"]))
+			WorldSound.utter(self, {"id": int(f["eid"]), "sex": "m"}, line, was + Vector3.UP * 1.55, true)   # cloud AU
 	return to3
 
 
@@ -1591,7 +1598,8 @@ func _target_rows(player_pos: Vector3, blocking: bool, parry_window: bool, sprin
 			continue
 		out.append({"slot": int(r.get("slot", a.slot)), "actor": a, "pos": a.global_position,
 			"sprinting": bool(r.get("sprinting", a.sprint)), "gait": String(r.get("gait", "")),
-			"untouchable": bool(r.get("untouchable", false)), "held": bool(r.get("held", false)), "down": a.is_down(), "proxy": false})
+			"untouchable": bool(r.get("untouchable", false)), "held": bool(r.get("held", false)), "down": a.is_down(), "proxy": false,
+			"eyes": float(r.get("eyes", 1.0)), "scent": float(r.get("scent", 1.0))})
 	var allies: Array = []
 	if ally_rows_fn.is_valid():
 		var a_rows: Variant = ally_rows_fn.call()
@@ -1810,6 +1818,11 @@ func _report_blow(info: Dictionary, src: Dictionary, source: String) -> void:
 	elif res == "dodged":       # b-combat-sys: rolls in a row draw a delayed strike (combat_systems.json ai_reactions)
 		src["player_dodges"] = int(src.get("player_dodges", 0)) + 1
 		src["player_blocks"] = 0
+	if res in ["blocked", "parried", "parry", "dodged"] and bool(src.get("spar_active", false)):
+		src["met"] = int(src.get("met", 0)) + 1
+	if res == "guard_broken" and bool(src.get("spar_active", false)) and target != null and target.guard_broken_row() == 2 and not bool(src.get("said_press", false)):
+		src["said_press"] = true
+		duelist_said.emit("\"Twice I have beaten that guard down. The third time I come through it. Move your feet.\"", false)
 	src["attack_connected"] = true
 	if res == "parry":
 		_parry_seq += 1
@@ -1899,6 +1912,24 @@ func get_lock_on_candidates(_slot: int = 0, lockable_only := true) -> Array:
 	return out
 
 
+## For the awareness eye: who here could notice, or has noticed, a player at `pos`: [{id, name, dist, notice_m, knows}].
+## The same distances and the same exceptions as the outlaws' and the wolves' own ticks (a truce, a held card, a pack that
+## lies low, one on its way home); a body that is no foe or has left the fight is not in it.
+func awareness_rows(pos: Vector3) -> Array:
+	var out: Array = []
+	for f: Dictionary in _fighters + _wolves:
+		var wolf := String(f["kind"]) == "wolf"
+		if not bool(f["alive"]) or not bool(f.get("present", true)) or String(f["state"]) in ["yielded", "defeated", "parted", "return", "flee"] \
+				or not (wolf or String(f["kind"]) == "bandit"):
+			continue
+		var knows := bool(f.get("aggro", false))
+		if not knows and (bool(f.get("held", false)) or (wolf and wolves_lie_low) or (not wolf and not f.has("side") and in_truce(pos))):
+			continue
+		out.append({"id": String(f["id"]), "name": String(f.get("display_name", "")), "dist": _flat_dist(f["pos"] as Vector3, pos),
+			"notice_m": WOLF_AGGRO_RADIUS_M if wolf else BANDIT_AGGRO_RADIUS_M, "knows": knows})
+	return out
+
+
 ## P3 combat-feel: a knockback slide (CombatFeelHooks), on the record only: the next tick grounds it and places
 ## the body there. Nothing moves a target that is down or away.
 func nudge_target(id: String, delta: Vector3) -> void:
@@ -1921,6 +1952,47 @@ func spell_stagger(id: String, seconds: float) -> bool:
 		return false
 	_stagger_target(t, seconds)
 	return true
+
+
+## Thrown off his feet by something he cannot stand against (a couched lance at the gallop): down for `secs`, or for good if
+## the blow has killed him, and `metres` along `way`, short of a wall. False: he keeps his feet (a beast, a straw man, one
+## taller than THROWN_MAX_M): he reels.
+const THROWN_MAX_M := 2.2
+const THROWN_REEL_S := 1.2
+func throw_down(id: String, way: Vector3, metres: float, secs := 2.9) -> bool:
+	var t: Dictionary = _targets_by_id.get(id, {})
+	if t.is_empty() or String(t.get("kind", "")) == "dummy" or String(t.get("state", "")) in ["yielded", "parted"]:
+		return false
+	var standing := bool(t.get("alive", false))
+	if t.get("actor", null) == null or float(t.get("height", 1.7)) > THROWN_MAX_M:
+		if standing:
+			_stagger_target(t, THROWN_REEL_S)
+		return false
+	if standing:
+		_stagger_target(t, secs)
+	t["thrown_left"] = metres
+	t["thrown_way"] = Vector3(way.x, 0.0, way.z).normalized()
+	return true
+
+
+func _tick_thrown(f: Dictionary, dt: float) -> void:
+	var left := float(f.get("thrown_left", 0.0))
+	if left <= 0.0:
+		return
+	var way: Vector3 = f["thrown_way"]
+	var go := minf(left, maxf(left, 0.25) * 8.0 * dt)
+	var p: Vector3 = f["pos"]
+	var chest := p + Vector3(0.0, 0.8, 0.0)
+	if is_inside_tree() and HitSweeper.world_blocks(get_world_3d().direct_space_state, chest, chest + way * (go + 0.5)):
+		f["thrown_left"] = 0.0
+		return
+	f["thrown_left"] = left - go
+	p += way * go
+	p.y = _ground_y(p.x, p.z, p.y)
+	f["pos"] = p
+	var actor := f.get("actor", null) as EncounterActor
+	if actor != null and is_instance_valid(actor):
+		actor.global_position = p
 
 
 ## P3: a riposte ends the opening it punished: the target stops reeling within `left` seconds.
@@ -1984,6 +2056,7 @@ func tick_encounters(
 
 	# 2. Step Humanoid Fighters (Ser Aldric + 3 Watchtower Bandits) with <= 95 m culling
 	for f: Dictionary in _fighters:
+		_tick_thrown(f, safe_dt)
 		if not bool(f["alive"]):
 			_tick_corpse(f, safe_dt)
 			continue
@@ -2176,6 +2249,12 @@ func _brain_init(f: Dictionary) -> void:
 ## Loads the next attack of the enemy's pattern into the fighter record (wind-up with the 0.40 s floor applied).
 func _brain_select_attack(f: Dictionary, forced_id: String) -> void:
 	var id := String(f["id"])
+	if forced_id == "":
+		var every: Dictionary = _brain.enemy(id).get("every", {})      # a blow that comes each so-manieth time (Ser Aldric's sweep)
+		var ready := int(f.get("met", 0)) >= int(_brain.enemy(id).get("every_after_met", 0))
+		for e: String in every:
+			if ready and (int(f.get("swings", 0)) + 1) % maxi(1, int(every[e])) == 0:
+				forced_id = e
 	var a: Dictionary = _brain.attack(id, forced_id) if forced_id != "" else _brain.next_attack(id, String(f.get("last_attack", "")), int(f.get("player_blocks", 0)))
 	if a.is_empty():
 		f["windup_sec"] = maxf(float(f["windup_sec"]), _brain.floor_s)
@@ -2244,6 +2323,8 @@ func _attack_spec(f: Dictionary) -> Dictionary:
 		"overhead_chop":
 			spec["dir"] = "overhead"
 			spec["heavy"] = true
+		"sweep":
+			spec["heavy"] = bool(spec["guard_break"])    # the one no guard holds is drawn back as far as a heavy cut goes
 		"buckler_bash":
 			spec["dir"] = "thrust"
 			spec["seg"] = EncounterActor.SEG_SHIELD
@@ -2292,6 +2373,9 @@ func _brain_begin_windup(f: Dictionary, pool: CombatBrain.TokenPool) -> bool:
 	f["blocking"] = false
 	f["attack_connected"] = false
 	f["swings"] = int(f.get("swings", 0)) + 1
+	if bool(f.get("spar_active", false)) and String(f["attack_id"]) == "sweep" and not bool(f.get("said_sweep", false)):
+		f["said_sweep"] = true
+		duelist_said.emit("\"Now the wide one. No guard holds it and no blade turns it. Step out of it!\"", false)
 	peak_simultaneous_swings = maxi(peak_simultaneous_swings, pool.swinging.size())
 	return true
 
@@ -2352,6 +2436,8 @@ func set_duelist_present(on: bool) -> bool:
 			f["state"] = "idle"
 			if actor != null and is_instance_valid(actor):
 				actor.place(f["pos"] as Vector3, float(f["yaw"]))
+				if not bool(f.get("spar_active", false)):
+					actor.at_peace(true, true)           # he comes to the yard with his blade in its scabbard
 	return want and visuals_built
 
 
@@ -2391,8 +2477,11 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 
 	# Bandits notice a player within 22 m; the camp then takes its ALERT beat before anybody attacks.
 	if is_bandit and not held and not truce and not bool(f["aggro"]) and state != "return" and dist <= BANDIT_AGGRO_RADIUS_M:
-		_alert_bandit_camp(id)
-		state = String(f["state"])
+		if dist <= BANDIT_AGGRO_RADIUS_M * float(row.get("eyes", 1.0)):
+			_alert_bandit_camp(id)
+			state = String(f["state"])
+		elif bool(f["alive"]):
+			weather_hid = {"kind": kind, "id": id}
 
 	var engaged := (kind == "duelist" and bool(f["spar_active"])) or ((is_bandit or kind in ["soldier", "chief"]) and bool(f["aggro"]))
 	var move_speed_actual := 0.0
@@ -2484,7 +2573,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 			# Leash: the camp does not follow a player across the valley.
 			if is_bandit:
 				var lz: Dictionary = _brain.leash("bandit")
-				f["far_t"] = float(f["far_t"]) + dt if dist > 30.0 else 0.0
+				f["far_t"] = float(f["far_t"]) + dt if dist > WeatherActs.loses_at(30.0, float(row.get("eyes", 1.0)), "foe_loses") else 0.0
 				if truce or _flat_dist(player_pos, home) > float(lz.get("leash_target_from_home_m", 40.0)) \
 						or float(f["far_t"]) >= float(lz.get("leash_no_sight_no_damage_s", 10.0)):
 					_release_tokens(id)
@@ -2654,7 +2743,10 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	actor.move_speed_now = move_speed_actual
 	actor.anim.shield_raised = bool(f.get("blocking", false))
 	# The drill master is on his guard only while a bout is on; before and after it blade and shield hang.
-	actor.anim.ready = kind != "duelist" or bool(f["spar_active"])
+	if kind == "duelist" or bool(f.get("at_ease", false)):
+		actor.at_peace(not bool(f["spar_active"]) and not (kind != "duelist" and bool(f["aggro"])))
+	else:
+		actor.anim.ready = true
 	actor.overlay = _fighter_overlay(f)
 	# Lane M battle perf: a soldier not swinging, struck or staggered is posed every other tick (alternating), as the
 	# war band's walking members are; the skipped tick's time goes into the next one.
@@ -2856,8 +2948,11 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 	w["held"] = has_target and bool(row.get("held", false))
 
 	if not wolves_lie_low and not bool(w["held"]) and not bool(w["aggro"]) and state != "return" and dist <= WOLF_AGGRO_RADIUS_M:
-		_alert_wolf_pack(id)
-		state = String(w["state"])
+		if dist <= WOLF_AGGRO_RADIUS_M * float(row.get("scent", 1.0)):
+			_alert_wolf_pack(id)
+			state = String(w["state"])
+		elif bool(w["alive"]):
+			weather_hid = {"kind": "wolf", "id": id}
 
 	w["cooldown_t"] = maxf(0.0, float(w["cooldown_t"]) - dt)
 	w["state_t"] = float(w["state_t"]) + dt
@@ -3180,6 +3275,7 @@ func _fire_marksman_arrow(f: Dictionary, player_pos: Vector3) -> void:
 		0.15,
 		9000 + _fighters.find(f)
 	)
+	proj.wind = WeatherActs.arrow_push(get_parent())      # cloud WE: the wind takes his shots as it takes the hero's
 	var col: StaticBody3D = f.get("collider", null) as StaticBody3D
 	if col != null and is_instance_valid(col):
 		proj.exclude_rids.append(col.get_rid())
@@ -3208,7 +3304,7 @@ func _tick_stag(s: Dictionary, dt: float, near: Dictionary) -> void:
 		gait = player_gait if player_gait != "" else "walk"
 	if bool(near.get("sprinting", false)):
 		gait = "sprint"
-	var flee_thresh := float(_stag_flee_m.get(gait, _stag_flee_m.get("run", 14.0)))
+	var flee_thresh := float(_stag_flee_m.get(gait, _stag_flee_m.get("run", 14.0))) * float(near.get("scent", 1.0))
 
 	if dist <= flee_thresh:
 		var away := Vector3(pos.x - player_pos.x, 0.0, pos.z - player_pos.z)
@@ -3365,6 +3461,12 @@ func start_sparring_duel() -> Dictionary:
 	duelist["hp"] = float(duelist["max_hp"])
 	duelist["poise"] = float(duelist["max_poise"])
 	duelist["spar_active"] = true
+	duelist["said_press"] = false
+	duelist["said_sweep"] = false
+	duelist["swings"] = 0
+	duelist["met"] = 0
+	if _brain != null and duelist.has("brain_ready"):
+		_brain_select_attack(duelist, "")
 	duelist["spar_t"] = 0.0
 	duelist["spar_far_t"] = 0.0
 	duelist["state"] = "chase"
@@ -3472,6 +3574,14 @@ func is_player_in_combat(slot: int = -1) -> bool:
 		if bool(w["alive"]) and bool(w.get("aggro", false)):
 			if slot < 0 or int(w.get("target_slot", -1)) < 0 or int(w.get("target_slot", -1)) == slot:
 				return true
+	return false
+
+
+## A bout with a sparring partner is on.
+func bout_on() -> bool:
+	for f: Dictionary in _fighters:
+		if bool(f.get("spar_active", false)):
+			return true
 	return false
 
 
