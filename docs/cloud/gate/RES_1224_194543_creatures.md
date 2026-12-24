@@ -2,7 +2,9 @@
 - branch: claude/prod-creatures-bodies @ 99aa609e; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
 - **0 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
-**Taken by GT9, 19:48 UTC, all of it.**
+**Taken by GT9, 24 December 19:48 UTC, all of it: the two runs the lane asked for.**
+
+**First run (dragon_skeleton, termite_cathedral, mammoth_graveyard, fossil_bed), 24 of 32: one pattern, BS3.** Eight of the acts at the thing are red, and always for the same part of the check: the prompt is right, E does it and he is told what came of it, but the body's `vdigest` is the same before and after ("changed false"). So the act happens and the body does not show it (or its digest does not count it). Red: dragon_skeleton rob, respects, read; mammoth_graveyard rob, respects, read; fossil_bed respects, read. fossil_bed rob does change the body.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
