@@ -80,6 +80,21 @@ class RegionTerrain extends CountryTerrain:
 		return (d.call(&"_query_river_info", x, z) as Vector2).x
 	func building_clear(x: float, z: float) -> bool:
 		return bool((d.call(&"sample_biome", x, z) as Dictionary).get("building_clear", true))
+	func taken(mid: Vector2, half: Vector2, yaw: float) -> bool:
+		var box := PoiBody.corners(mid, half, yaw)
+		var far := half.length() + 90.0
+		for st: Dictionary in d.get(&"sites"):
+			if (st["pos"] as Vector2).distance_to(mid) > far:
+				continue
+			for rc: Rect2 in st.get("keep_rects", []):
+				if rc.grow(1.0).intersects(Rect2(mid - Vector2.ONE * half.length(), Vector2.ONE * half.length() * 2.0)) \
+						and not Geometry2D.intersect_polygons(box, PackedVector2Array([rc.position, Vector2(rc.end.x, rc.position.y), rc.end, Vector2(rc.position.x, rc.end.y)])).is_empty():
+					return true
+			for kc: Vector3 in st.get("keep_clear", []):
+				var c := Vector2(kc.x, kc.y)
+				if c.distance_to(mid) < half.length() + kc.z and (Geometry2D.is_point_in_polygon(c, box) or PoiBody.box_dist(box, c) < kc.z):
+					return true
+		return false
 	func biome(x: float, z: float) -> String:
 		return String(d.call(&"biome_at", x, z))
 	func roads() -> Array:

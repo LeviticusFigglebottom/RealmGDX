@@ -263,6 +263,7 @@ static func _guests(c: PoiCanvas, spec: Dictionary, hx: float, hz: float, gx: fl
 					break
 	else:
 		D.put(c, D.CART, -stable_side * 4.0, 3.2, 0, {"broken": true})
+	D.own_thing(c, spec, [Vector2(-7.4, hz + 1.7), Vector2(9.6, hz + 1.8), Vector2(-stable_side * 4.4, -1.6), Vector2(-9.4, hz + 1.6)])
 	# Without the wall: a hitching rail and a trough for who does not come in.
 	D.hitch(c, gx + 6.0, hz + 1.6, 3.0)
 	D.trough(c, gx + 6.0, hz + 2.4, 2.5)

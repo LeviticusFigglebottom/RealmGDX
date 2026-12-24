@@ -9,31 +9,43 @@ const D := preload("res://world/pois/bodies/w/w_draw.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
-	var nx := c.rint(3, 4)
+	var nx := c.rint(2, 5)
 	var nz := c.rint(2, 3)
-	var w := 22.0 / float(nx)
-	var d := (13.0 if nz == 3 else 11.0) / float(nz)
+	var w := c.rrange(17.5, 22.0) / float(nx)
+	var d := (13.0 if nz == 3 else c.rrange(8.5, 11.0)) / float(nz)
+	var gap := c.rint(0, nx * nz * 2)                        # a pan given up long ago, where there is one
+	var skew := c.rrange(-0.9, 0.9)
 	var x0 := -14.0
 	var z1 := 10.5
 	var hut_back := c.r01() < 0.5
 	var dry := c.r01()
 	for r in nz:
 		for q in nx:
-			var a := x0 + float(q) * w + (0.75 if r % 2 == 1 else 0.0)
+			var a := x0 + float(q) * w + (skew if r % 2 == 1 else 0.0)
 			var b := z1 - float(r + 1) * d
 			# Nearest the sea it is still water; the last row is salt.
 			var ripe := (float(r) + c.h(q, r, 3) * 0.9 + dry * 0.6) / float(nz)
-			_pan(c, a, b, a + w - 0.5, b + d - 0.5, ripe, spec)
+			if r * nx + q == gap and r > 0:
+				D.patch(c, "ground", a + w * 0.4, b + d * 0.4, w * 0.4, d * 0.4)
+				continue
+			_pan(c, a, b, a + w - 0.5, b + d - 0.5, PoiSky.ripe(spec, ripe), spec)      # rain fills them, a drought ripens them (cloud WE)
 	# The feed ditch along the sea side, boarded, and the sluice that takes the tide.
-	D.box(c, "soil", x0 - 0.5, 0.0, z1 - 0.25, x0 + 22.75, 0.375, z1 + 1.25)
-	D.cut(c, x0, 0.125, z1 + 0.125, x0 + 22.25, 0.375, z1 + 0.875)
-	D.box(c, "water", x0, 0.0, z1 + 0.125, x0 + 22.25, 0.25, z1 + 0.875)
+	var long := w * float(nx)
+	D.box(c, "soil", x0 - 0.5, 0.0, z1 - 0.25, x0 + long + 0.75, 0.375, z1 + 1.25)
+	D.cut(c, x0, 0.125, z1 + 0.125, x0 + long + 0.25, 0.375, z1 + 0.875)
+	D.box(c, "water", x0, 0.0, z1 + 0.125, x0 + long + 0.25, 0.25, z1 + 0.875)
 	for q2 in nx + 1:
 		var bx := x0 + float(q2) * w + 0.5
 		D.box(c, "plank", bx, 0.0, z1 - 0.25, bx + 0.625, 0.75, z1 - 0.125)
 		D.box(c, "timber", bx + 0.25, 0.75, z1 - 0.25, bx + 0.375, 1.125, z1 - 0.125)
 	_pump(c, _pump_at(spec))
-	_store(c, spec, 11.2, 5.5)
+	if D.of_seed(spec, 31) < 0.7:
+		_store(c, spec, 11.7, c.rrange(3.6, 7.6))
+	else:                                                     # no store: great ricks of salt under rushes
+		for rk in 3:
+			var rz := 2.4 + float(rk) * 2.7
+			D.heap(c, "snow", 11.8, rz, 1.15, 1.6)
+			c.cone("straw", c.vi(11.8), c.vk(rz), c.vy(1.0), c.vn(1.0), 8.0, 1.0)
 	_house(c, spec, 12.0 if hut_back else 11.7, -4.6)
 	if D.alive(c):
 		D.barrow(c, x0 + w * 1.5, z1 - d - 0.1, "snow")
@@ -53,7 +65,10 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	if D.did(spec, "help"):                                              # what he raked together lies on the bank
 		D.heap(c, "snow", 2.0, -3.6, 0.7, 0.9)
 		D.heap(c, "snow", 3.6, -3.4, 0.55, 0.7)
+	D.own_thing(c, spec, [Vector2(-9.0, -8.8), Vector2(-6.4, -10.4), Vector2(-12.4, -6.2), Vector2(9.0, -10.4)])
 	D.turn_about(c)
+	if D.of_seed(spec, 32) < 0.5:
+		D.mirror(c)
 	D.way(c, spec)
 
 
@@ -118,8 +133,8 @@ static func _store(c: PoiCanvas, spec: Dictionary, x: float, z: float) -> void:
 
 ## The boiling house: open on two sides, the lead pan on a brick hearth, a hood in the roof the steam leaves by.
 static func _house(c: PoiCanvas, _spec: Dictionary, x: float, z: float) -> void:
-	var hw := 2.6
-	var hd := 2.75
+	var hw := 2.25 + 0.125 * float(c.rint(0, 4))
+	var hd := 2.5 + 0.25 * float(c.rint(0, 3))
 	D.patch(c, "path", x - 1.0, z, 3.4, 3.4)
 	D.box(c, "wall", x - hw, 0.0, z - hd, x + hw, 2.5, z - hd + 0.25)
 	D.box(c, "wall", x + hw - 0.25, 0.0, z - hd, x + hw, 2.5, z + hd)
@@ -162,7 +177,7 @@ static func _house(c: PoiCanvas, _spec: Dictionary, x: float, z: float) -> void:
 # ------------------------------------------------------------------ the scoop mill: a little post mill that lifts the tide
 
 static func _pump_at(spec: Dictionary) -> Vector2:
-	return Vector2([-9.0, -3.0, 3.0][int(spec.get("seed", 0)) % 3], 11.1)
+	return Vector2([-12.0, -9.0, -6.0, -3.0, 1.0][int(D.of_seed(spec, 33) * 4.999)], 11.1)
 
 
 static func _pump(c: PoiCanvas, at: Vector2) -> void:
@@ -182,7 +197,7 @@ static func parts(spec: Dictionary) -> Array:
 	if String(spec["state"]) == "ruined":
 		return []
 	var at := _pump_at(spec)
-	return [{"id": "sails", "at": Vector3(-at.x, 3.9, -at.y - 0.75), "axis": Vector3(0, 0, 1), "half": Vector3(2.1, 2.1, 0.5), "motion": "wind", "when": "always", "rate": 2.2}]
+	return [{"id": "sails", "at": Vector3(at.x if D.of_seed(spec, 32) < 0.5 else -at.x, 3.9, -at.y - 0.75), "axis": Vector3(0, 0, 1), "half": Vector3(2.1, 2.1, 0.5), "motion": "wind", "when": "always", "rate": 2.2}]
 
 
 static func draw_part(_id: String, c: PoiCanvas, _spec: Dictionary) -> void:

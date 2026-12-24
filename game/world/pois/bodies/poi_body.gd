@@ -11,7 +11,7 @@ extends RefCounted
 ## place's ground. PoiBodyStand sets it down in the world.
 
 const DIR := "surfacing/bodies/"
-const LANES: Array[String] = ["y", "sk", "w", "ct", "dg", "db", "cr", "u"]
+const LANES: Array[String] = ["y", "sk", "w", "ct", "dg", "db", "cr", "u", "we"]
 const S := PoiCanvas.S
 const FAR := 4                           # a far cell is this many voxels (0.5 m)
 const RELIEF := 17                       # the ground under a body is read at so many points a side
@@ -21,6 +21,8 @@ const DEEP_MIN_M := 1.0                  # foundations go this far under the flo
 const DEEP_MAX_M := 6.0
 const DID_DAYS := 8                      # what was done here is seen for so many days
 const EARTH: Array[String] = ["ground", "soil", "path", "sand", "ash", "char", "snow", "moss", "stain", "accent"]      # what lies on the ground
+const SHIFTS := 8
+const SHIFT_M := 6.0
 const FRAY := 7                          # a ground patch frays out over so many voxels
 const CROSSINGS: Array[String] = ["bridge", "channel"]      # these stand only where worldgen laid them, with a bank at either end
 const LAYS: Array[String] = ["level", "open"]
@@ -119,6 +121,10 @@ static func keep_of(kind: String, lie: Dictionary, at: Vector2, way := PackedVec
 		var u := float(i) / float(maxi(n - 1, 1)) * 2.0 - 1.0 if n > 1 else 0.0
 		var q := mid + turn(Vector2(u * (half.x - r), 0.0) if half.x > half.y else Vector2(0.0, u * (half.y - r)), yaw)
 		clear.append(Vector3(q.x, q.y, r + 1.0))
+	var c := r * 0.35                                        # ... and its four corners, which no round ground within it reaches
+	for s: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+		var q := mid + turn(s * (half - Vector2(c, c)), yaw)
+		clear.append(Vector3(q.x, q.y, c * 1.42 + 0.5))
 	clear.append(Vector3(at.x, at.y, 2.5))
 	for w in way:
 		clear.append(Vector3(w.x, w.y, 2.0))
@@ -142,9 +148,13 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 	var open := String(row(kind).get("lay", "level")) == "open"
 	var best := {}
 	var best_s := INF
-	for k in 16:
-		var yaw := TAU * float(k) / 16.0
+	for k in 16 * (1 + SHIFTS):                                  # no way it can face is clear: a few steps aside, still within its call
+		if k == 16 and bool(best["clear"]):
+			break
+		var yaw := TAU * float(k % 16) / 16.0
 		var mid := at - turn(spot, yaw)
+		if k >= 16:
+			mid += Vector2.from_angle(TAU * float(k / 16 - 1) / float(SHIFTS)) * SHIFT_M
 		var lo := INF
 		var hi := -INF
 		var s := 0.0
@@ -157,10 +167,15 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 				lo = minf(lo, h)
 				hi = maxf(hi, h)
 				hs.append(h)
-				if t.road_edge(q.x, q.y) < 0.5 or t.river_edge(q.x, q.y) < 1.0 or not t.building_clear(q.x, q.y):
-					s += 40.0
-					clear = false
+		var way := crossed(t, mid, half, yaw)                    # a road, water, a house
+		if way > 0:
+			s += 40.0 * float(way)
+			clear = false
+		if t.taken(mid, half, yaw):                             # a hamlet's plots, a set piece, a mouth
+			s += 400.0
+			clear = false
 		s += (hi - lo) * (1.0 if open else 4.0)
+		s += 3.0 if k >= 16 else 0.0
 		s -= clampf(t.road_edge(mid.x, mid.y) - t.road_edge(at.x, at.y), -6.0, 6.0) * 0.15      # its back is to the wild
 		if s < best_s - 0.0001:
 			best_s = s
@@ -178,6 +193,36 @@ static func floor_of(hs: PackedFloat32Array) -> float:
 	var all := hs.duplicate()
 	all.sort()
 	return maxf(top, all[15])
+
+
+## At how many points of its ground, no further apart than a lane is wide, a road, water or a house lies.
+static func crossed(t: WildPlaces.Terrain, mid: Vector2, half: Vector2, yaw: float) -> int:
+	var far := half.length() + 1.0
+	if t.road_edge(mid.x, mid.y) > far and t.river_edge(mid.x, mid.y) > far and far < 8.0:
+		return 0
+	var nx := maxi(int(ceil(half.x * 2.0 / 2.5)), 2)
+	var nz := maxi(int(ceil(half.y * 2.0 / 2.5)), 2)
+	var roads := t.road_edge(mid.x, mid.y) <= far
+	var rivers := t.river_edge(mid.x, mid.y) <= far
+	var n := 0
+	for j in nz + 1:
+		for i in nx + 1:
+			var q := mid + turn(Vector2((float(i) / float(nx) * 2.0 - 1.0) * half.x, (float(j) / float(nz) * 2.0 - 1.0) * half.y), yaw)
+			if (roads and t.road_edge(q.x, q.y) < 0.5) or (rivers and t.river_edge(q.x, q.y) < 1.0) or ((i % 3 == 0 and j % 3 == 0) and not t.building_clear(q.x, q.y)):
+				n += 1
+	return n
+
+
+static func corners(mid: Vector2, half: Vector2, yaw: float) -> PackedVector2Array:
+	return PackedVector2Array([mid + turn(Vector2(-half.x, -half.y), yaw), mid + turn(Vector2(half.x, -half.y), yaw), mid + turn(half, yaw), mid + turn(Vector2(-half.x, half.y), yaw)])
+
+
+## How far a point lies from a box's sides.
+static func box_dist(box: PackedVector2Array, p: Vector2) -> float:
+	var d := INF
+	for i in box.size():
+		d = minf(d, Geometry2D.get_closest_point_to_segment(p, box[i], box[(i + 1) % box.size()]).distance_to(p))
+	return d
 
 
 ## The ground worldgen laid for a place while it designed the country (PLACES_GROUND.md: `ground` of a row of RegionDesign.places), or {}.
@@ -246,10 +291,11 @@ static func land_at(spec: Dictionary, x: float, z: float) -> float:
 ##   band     which of the row's `bands` of hours it is, -1 none; extras: what the ground says of a bridge (span_half, lane_half, drop_m)
 ##   ground, water (the water's height over the floor, NAN none), back_m, way (local points to the road)
 ##   relief   the ground (land_at)
+##   sky      the weather that lies on it (PoiSky, docs/cloud/we/places.md)
 static func spec_of(kind: String, seed_v: int, biome := "temperate_meadow", culture := "hearthfolk", more := {}) -> Dictionary:
 	var out := {"kind": kind, "seed": seed_v, "biome": biome, "culture": culture, "state": "intact", "gore": "low", "era": "", "cause": "",
 		"wear": VoxelVolume.hash3(seed_v, 71, 5), "marks": {"did": {}}, "facts": {"war": false, "famine": false, "prosperity": 1.0, "years": -1},
-		"ground": String(row(kind).get("ground", "level")), "water": NAN, "back_m": 0.0, "way": PackedVector2Array(), "band": -1, "extras": {}, "relief": PackedFloat32Array()}
+		"ground": String(row(kind).get("ground", "level")), "water": NAN, "back_m": 0.0, "way": PackedVector2Array(), "band": -1, "extras": {}, "relief": PackedFloat32Array(), "sky": PoiSky.MILD}
 	out.merge(more, true)
 	if not (out["marks"] as Dictionary).has("did"):
 		out["marks"]["did"] = {}
@@ -312,6 +358,8 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 	var r := row(kind)
 	var scr: GDScript = load(String(r["script"]))
 	var style := PoiStyle.make(String(spec["culture"]), String(spec["biome"]))
+	(style["pal"] as VoxelPalette).register_group(&"pane", PoiStyle.group_hexes("pane", {}), 0.0, true)      # last, so no other shade moves
+	(style["roles"] as Dictionary)["pane"] = &"pane"
 	style["road_lane_m"] = float(r.get("road_lane_m", 3.2))
 	var open := String(r.get("lay", "level")) == "open"
 	var g: PackedFloat32Array = spec["relief"]
@@ -324,6 +372,7 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 	var bank := clampf(-lo * 1.7, 0.0, BANK_M) if not open and lo < -0.2 and String(r.get("ground", "level")) not in CROSSINGS else 0.0
 	var c := PoiCanvas.new(style, half_of(kind) + Vector2.ONE * bank, float(r.get("height", 6.0)) + (hi if open else 0.0), deep, int(spec["seed"]), String(spec["state"]), String(spec["gore"]))
 	c.coursed = true
+	c.lived = String(spec["state"]) in ["intact", "occupied"]
 	c.traits = c.traits.duplicate()
 	c.traits["snow_cap"] = 0.0                                   # the overworld's own material lays the snow, by land and weather
 	c.half = half_of(kind)                                       # what the kind may use; the rest is for the bank
@@ -343,6 +392,7 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 		PoiSetpieceGrammar._biome_pass(c, spec)
 	if bool(r.get("fray", true)):
 		_fray(c, land, open)
+	PoiSky.lay(c, spec)
 	_found(c, land, open)
 	if bank > 0.0:
 		_bank(c, land)
