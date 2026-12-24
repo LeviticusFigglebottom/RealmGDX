@@ -812,7 +812,7 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 		return out
 	match choice_id:
 		"greet":
-			out["text"] = fill(String(td.get("reply_greet", "")) if not harmed else String(td.get("reply_harmed", "")), v)
+			out["text"] = fill(_greeting(td, p) if not harmed else String(td.get("reply_harmed", "")), v)
 		"news":
 			if harmed:
 				return {"ok": false, "error": "they will not talk to you"}
@@ -829,7 +829,7 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 			return out
 		"back":
 			_talk_mode = "talk"
-			_present_talk(lv, fill(String(td.get("reply_greet", "")), v))
+			_present_talk(lv, fill(_greeting(td, p), v))
 			last_outcome = out
 			return out
 		"help":
@@ -929,6 +929,12 @@ func _greet_line(p: Dictionary) -> String:
 	if lines.is_empty():
 		return ""
 	return String(lines[posmod(absi(int(p.get("id", 0))), lines.size())])
+
+
+## What this party answers to a greeting: its own words, the same each time, not those of the last one he met (QA AUDIT_1).
+static func _greeting(td: Dictionary, p: Dictionary) -> String:
+	var said: Array = td.get("reply_greet", [])
+	return String(said[absi(hash(String(p.get("sid", "")))) % said.size()]) if not said.is_empty() else ""
 
 
 static func fill(t: String, v: Dictionary) -> String:

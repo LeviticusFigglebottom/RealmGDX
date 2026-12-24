@@ -849,7 +849,13 @@
       "Every town asks us which side we're for. We're for getting home.",
       "If you see banners, get off the road and let them by. We do."
     ],
-    "reply_greet": "\"And to you. We are bound for {to}, out of {from}.\"",
+    "reply_greet": [
+      "\"And to you. We are bound for {to}, out of {from}.\"",
+      "\"Well met. We make for {to}, if the road is kind.\"",
+      "\"And yours. We left {from} behind us, and it is still a good way to {to}.\"",
+      "\"Good to hear a friendly word. It is a long road from {from}.\"",
+      "\"To {to}, and glad of anybody who only wants to talk.\""
+    ],
     "reply_way": "\"This is {road}. Back that way lies {from}; on ahead, {to}, some {dist} on.\"",
     "reply_news_none": "\"Nothing worth the telling. The road's been quiet.\"",
     "news_war": "\"There's fighting: {realm} against {enemy}. The roads empty when the levy's called.\"",
