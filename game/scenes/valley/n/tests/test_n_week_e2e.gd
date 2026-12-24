@@ -279,7 +279,20 @@ func day_quarry(_d: int) -> void:
 	await leave()
 
 
+## An honest man reads the card at the wood: where the game is the ruler's (cloud U's forest law) he buys the hunter's leave
+## at the notice board first. Without it the watch took him for a poacher and the inn let him no bed. The clerk's own call.
+func hunters_leave() -> void:
+	var book := RealmLawBook.of(v.session)
+	if book != null and book.stands("forest_law") and book.days_left(v.local_slot, "hunt_until") <= 0:
+		var c0 := purse()
+		if bool(book.ask(v.local_slot, "hunt").get("ok", false)):
+			print("      the hunter's leave (%d)" % (c0 - purse()))
+		else:
+			refuse("no hunter's leave (purse %d)" % purse())
+
+
 func day_hunt(_d: int) -> void:
+	await hunters_leave()
 	if not land.has_tool(v.local_slot, "bow"):
 		if not await trade("hunt", "buy:bow"):
 			return
