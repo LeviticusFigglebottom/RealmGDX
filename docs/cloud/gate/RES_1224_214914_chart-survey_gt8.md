@@ -1,8 +1,9 @@
-# Result 1224_214914_chart-survey_gt8 (part, 1 to come, 23:03 UTC, by GT8)
+# Result 1224_214914_chart-survey_gt8 (final, 23:18 UTC, by GT8)
 - branch: claude/prod-ui-chart-survey@5469db97; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| again_quiet_test_told_spell_keys | **FAIL** | 1 | 149 | 0 | 1 |
 | test_compass_goal | PASS | 0 | 105 | 0 | 1 |
 | test_hud_layout | PASS | 0 | 39 | 0 | 0 |
 | test_pad_reach_all_screens | PASS | 0 | 95 | 0 | 0 |
@@ -12,6 +13,17 @@
 | test_told_spell_keys | **FAIL** | 1 | 159 | 0 | 1 |
 | test_ui_safe_zone | PASS | 0 | 55 | 0 | 0 |
 | test_whole_notices | **FAIL** | 1 | 40 | 0 | 0 |
+
+**again_quiet_test_told_spell_keys** (rc=1, 149 s)
+```
+CHECK FAIL TK2 staff: that key brings all three ["Tide"]
+CHECK FAIL TK4 staff: an empty cell tells of the next spell's key Tide is ready.
+CHECK FAIL TK3 staff: Storm is cast [{ &"ok": true, &"matter": false, &"spell": "water_jet", &"element": "water", &"school": "water", &"site": "", &"why": "still waking", "will_over": 0.0, "will": 72.0 }]
+CHECK FAIL TK2 hybrid: that key brings all three ["Flame"]
+CHECK FAIL TK4 hybrid: an empty cell tells of the next spell's key Flame is ready.
+CHECK FAIL TK3 hybrid: Storm is cast []
+TEST told_spell_keys FAIL (16 checks, 6 failed)
+```
 
 **test_compass_goal** (rc=0, 105 s)
 ```
