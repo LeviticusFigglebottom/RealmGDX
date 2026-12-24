@@ -1,6 +1,6 @@
-# Result 1224_213831_country-pt3_gt10 (part, 1 to come, by GT10)
+# Result 1224_213831_country-pt3_gt10 (complete, by GT10)
 - branch: claude/pc-country-pt3 @ bff5aa4f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **5 pass, 3 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **6 pass, 3 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
 
 **Taken by GT10, 21:40 UTC: test_projectile_aim, test_cloak_falls, test_shoulder_closed, test_hand_grip, test_saddle_fight, test_throwing.** What is not named here is free.
 
@@ -16,6 +16,7 @@
 | test_shoulder_closed | bff5aa4f | pass | 530 | 2.7 | 0 |
 | test_throwing (again) [--fixed-fps 60] | bff5aa4f | **FAIL** rc=1 | 183 | 3.9 | 0 |
 | trace_gt10_throwing (copy_that_prints_the_target) [--fixed-fps 60] | bff5aa4f | **FAIL** rc=1 | 191 | 3.8 | 0 |
+| test_throwing (parent_playtest3) [--fixed-fps 60] | 8e62a8a1 | pass | 118 | 3.2 | 0 |
 
 **test_throwing [--fixed-fps 60]** @ bff5aa4f (rc=1, 246 s)
 ```
