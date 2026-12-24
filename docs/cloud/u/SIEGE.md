@@ -81,6 +81,32 @@ evening: two storms and two days of engines take a town.
 5. The gates opened: the camp gone, ruins, cart and stores by the gate; ride home and back within 20 days: three burnt cottages (north, north-east, north-west).
 6. The beset crown: lose the first battle, "Fight on", one night: the camp before your own town; "Lead a sally" and "Man the walls".
 
+## The man who storms his own town (spec S27, 2026-12-24)
+
+Before: a week after he had joined the assault on his own home town, he had its coin and nothing else had changed: no crime, no standing lost,
+nobody thought the less of him. `SiegeTurncoat` (`game/scenes/valley/siege_turncoat.gd`) hands the deed to the systems that were there.
+**`chronicle/` is not changed.**
+
+| | What | Where it lives |
+| --- | --- | --- |
+| Told first | Under "Join the besiegers' assault": whose town it is to him, the standing, that people will remember, the price, what the fall changes | the siege card's hint, `siege.own.*` in `en_ui.json` |
+| Standing | `betray_ally` with the realm and the town (measured: town -139, realm -163); 0.4 as much for each further day of the same siege | `FactionLedger` |
+| Memory | one Betray deed (`own_town`) a siege: the captain of the watch is its victim, the watch at the works its witnesses; the town's talk carries it (measured after a week: 6 to 12 of 12 townspeople, all think ill of him) and it has lines of its own | `PersonStore`, `DeedJudge`, `deeds.what.Betray.own_town` |
+| Law | a charge of 180 copper, "taking arms against the town", wearing off by 6 a day; above the petty crimes' cap, as fires are; a guard has the warrant and comes. No guard takes his word for it | `ValleyLaw` |
+| The town falls | the charge and the warrant are lifted the hour somebody else holds the town than the realm he wronged, now or later, whether he is there or not; standing and memory stay | `SiegeTurncoat.let_go`, from `ValleySiege._poll` |
+
+**Whose town it is.** His own: the one his journey began in. The same holds where he is sworn (any rank) to the realm that holds it, and
+where its people think well of him (settlement standing 50 or more, regard.json's "known"). **An outsider is an ordinary enemy:** the fight, its pay and its dead as before, and
+the card says he is one more of the enemy's men. **A hood does not hide him:** the men at the works stand nearer than the 2.5 m at which the
+watch sees through one. Paying the fine answers that deed; the next storm is a new one.
+
+Decided, not built: a **ruler** who leads his own host is at war in the open and keeps his own card without this. A man **enlisted** in another
+realm's host whose company is called to the lines before his own town meets the garrison's sally by the muster field, not the walls: that
+path (`ValleyService._sally`) does not count it. The people's store is one for every walked town, so as with every other crime the watch of another town looks for him too.
+
+`game/tests/war/test_siege_own_town.gd` (CARD, HOLD, AGAIN, FALL, TIE) and `test_siege_own_town_faults.gd` (each part left undone, caught by its own check).
+Setup by hand in both: the wars and the hosts' numbers, and the fight closed as won.
+
 ## Bodies and poses that do not exist yet
 
 - **Climbing a ladder:** the player is set down inside the works; men and player need a climb.

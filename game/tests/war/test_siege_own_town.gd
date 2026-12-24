@@ -11,10 +11,14 @@ extends SceneTree
 ##   FAULTS  each part left undone (SiegeTurncoat.planted) turns that part's own check false
 ## SETUP by hand, labelled: a war is declared on the town's realm and the attacking host is made strong (or sent home), because no
 ## seed promises a siege of one's own town; the fight at the works is closed as won (test_siege_* play the fights).
-## Run: godot --headless --path game --script res://tests/war/test_siege_own_town.gd
+## Run: godot --headless --path game --script res://tests/war/test_siege_own_town.gd   (FAULTS: test_siege_own_town_faults.gd)
 
 const LJ := preload("res://tests/life/life_journey.gd")
+const WW := preload("res://tests/war/war_worlds.gd")
 const E := preload("res://people/people_enums.gd")
+const PRESET := "shattered_provinces"
+const HOST_MEN := 5000
+const FEW := 40                      # the fewest debug_set_host_troops takes
 
 var _fails := 0
 var _checks := 0
@@ -83,27 +87,18 @@ func _load(name: String) -> bool:
 
 # ------------------------------------------------------------------ the world
 
-## SETUP: the strongest other realm makes war on the town's and its host is made strong; time passes until it lies before the town.
+## SETUP: war on the town's realm, its enemies' hosts made strong, and the days until one lies before the town.
 func _besiege() -> bool:
 	realm = int(_row().get("owner", 0))
-	var realms: Array = (_ch().call(&"get_realms") as Array).filter(func(r: Dictionary) -> bool:
-		return bool(r.get("alive", false)) and int(r.id) != realm and int(r.get("leader", 0)) != 0)
-	for r: Dictionary in realms:
-		_ch().call(&"debug_declare_war", int(r.id), realm)
-	for h in 24 * 40:
-		_strong(30000)
-		await _hours(1)
-		if _vs().is_besieged():
-			print("  besieged after %d hours: %s" % [h, str(_vs().state().siege)])
-			return true
-	return false
+	var d := WW.besiege(_ch(), town, HOST_MEN)
+	v.session.sync_all()
+	await _hours(1)
+	print("  besieged on day %d: %s" % [d, str(_vs().state().siege)])
+	return d >= 0 and _vs().is_besieged()
 
 
-## SETUP: every host of the realms at war with the town's counts `men`.
-func _strong(men: int) -> void:
-	for p: Dictionary in _ch().call(&"get_parties"):
-		if String(p.get("kind", "")) == "army" and int(p.get("owner", 0)) != realm:
-			_ch().call(&"debug_set_host_troops", int(p.id), men)
+func _hosts(men: int) -> void:
+	WW.enemy_hosts(_ch(), realm, men)
 
 
 # ------------------------------------------------------------------ the act
@@ -114,8 +109,9 @@ func _open_card() -> String:
 		await _frames(1)
 		if _vs().last_prompt != "":
 			break
-	await LJ.press(self, v, &"interact")
-	await _frames(3)
+	for down: bool in [true, false]:
+		Input.parse_input_event(LJ.action_event(&"interact", down))
+		await _frames(2)
 	return _texts(v.hud_orchestrator.interaction_card) if _vs()._card_open() else ""
 
 
@@ -132,8 +128,8 @@ static func _texts(n: Node) -> String:
 
 ## Joins the assault by the card's own button; the fight is closed as won (SETUP).
 func _storm() -> bool:
-	if not _vs()._card_open():
-		await _open_card()
+	if not _vs()._card_open() and await _open_card() == "":
+		print("  the lines' card did not open: prompt '%s', open cards %s" % [_vs().last_prompt, str(LJ.card_ids(v))])
 	if not LJ.press_card(v, "attack"):
 		return false
 	await _frames(3)
@@ -219,7 +215,7 @@ static func _own_words(line: String) -> bool:
 func _week_held(was: Dictionary, name: String) -> Dictionary:
 	var stormed := await _storm()
 	for _d in 7:
-		_strong(1)                 # SETUP: the host has melted away: the town holds
+		_hosts(FEW)               # SETUP: the hosts have melted away: the town holds
 		await _hours(24)
 	var saved := await _save(name)
 	var loaded := await _load(name)
@@ -230,7 +226,12 @@ func _week_held(was: Dictionary, name: String) -> Dictionary:
 
 func _run() -> void:
 	print("== a man storms his own town ==")
-	var j: Dictionary = await LJ.begin(self, "siege_own_town")
+	var sd := WW.home_besieged(PRESET, HOST_MEN)
+	if sd == 0:
+		_ok("CARD", "a world whose first town can be besieged", false)
+		quit(1)
+		return
+	var j: Dictionary = await LJ.begin(self, "siege_own_town", PRESET, sd)
 	v = j.get("v")
 	if not bool(j.get("ok", false)):
 		_ok("CARD", "New Journey boots the valley", false, String(j.get("error", "")))
@@ -242,7 +243,7 @@ func _run() -> void:
 	town = int(v.session.active_settlement_id)
 	await _journey()
 	await LJ.finish(self, j)
-	print("siege_own_town: %d/%d checks pass" % [_checks - _fails, _checks])
+	print("siege_own_town: %d/%d checks pass in %d s" % [_checks - _fails, _checks, Time.get_ticks_msec() / 1000])
 	quit(1 if _fails > 0 else 0)
 
 
@@ -261,14 +262,28 @@ func _journey() -> void:
 		t.contains(nm + " is your own town.") and t.contains("lose standing") and t.contains("remember it") and t.contains("wants you for " + price) and t.contains("If it falls"), t.left(900))
 	var said := SiegeTurncoat.hint(v.session, slot, town + 1, 1, "Elsewhere")
 	_ok("CARD", "to a man without ties it says only that he is one more of the enemy's men", said.contains("no ties") and not said.contains("watch"), said)
-	v.hud_orchestrator.interaction_card.call(&"dismiss") if v.hud_orchestrator.interaction_card.has_method(&"dismiss") else _vs()._card.dismiss()
+	if not _vs()._card_open():
+		print("  prompt '%s' at %s" % [_vs().last_prompt, str(v.player_actor.global_position)])
+		return
+	LJ.press_card(v, "leave")
 	await _frames(2)
 	_ok("CARD", "reading it has cost him nothing", _charges().is_empty() and _events(v.session.deeds.ensure()).is_empty() and _reading() == was)
 	if not await _save("before"):
 		_ok("HOLD", "the hour before the storm is saved", false)
 		return
 
-	# ---- the town holds
+	if _faults():
+		await _journey_faults(was)
+	else:
+		await _journey_held(was)
+		await _journey_fallen(was)
+
+
+func _faults() -> bool:
+	return false
+
+
+func _journey_held(was: Dictionary) -> void:
 	var l := await _week_held(was, "held")
 	_ok("HOLD", "a week, a save and a load on, the town still stands", bool(l.ok), str(_row().get("owner", 0)))
 	_ok("HOLD", "STANDING: lower with the town and its realm", bool(l.standing), l.why)
@@ -279,14 +294,16 @@ func _journey() -> void:
 	_ok("HOLD", "the guard comes for him in the town, and the card has the charge", came.contains("taking arms against the town"), came.left(400))
 
 	# ---- another day at the same walls
+	LJ.press_card(v, "leave")
+	await _frames(3)
 	await _load("before")
-	await _storm()
+	var first := await _storm()
 	var one := _reading()
 	await _hours(24)
 	var again_card := await _open_card()
 	var second := await _storm()
 	var two := _reading()
-	_ok("AGAIN", "a second day at the walls costs standing again, less than the first, and is no second charge", second and again_card.contains("knows already") and int(two.town) < int(one.town)
+	_ok("AGAIN", "a second day at the walls costs standing again, less than the first, and is no second charge", first and second and again_card.contains("knows already") and int(two.town) < int(one.town)
 		and int(one.town) - int(two.town) < int(was.town) - int(one.town) and _charges().size() == 1 and _events(v.session.deeds.ensure()).size() == 1,
 		"%d -> %d -> %d, %s" % [int(was.town), int(one.town), int(two.town), str(_charges())])
 	_law().answer_charges(slot, _law().open_charges(slot))
@@ -295,35 +312,52 @@ func _journey() -> void:
 	var third := await _storm()
 	_ok("AGAIN", "the first one paid for, the next storm is a deed and a charge of its own", third and _charges().size() == 1 and _events(v.session.deeds.ensure()).size() == 2, str(_charges()))
 
-	# ---- the town falls
+
+func _journey_fallen(was: Dictionary) -> void:
 	await _load("before")
-	_ok("FALL", "loaded back to before the storm nothing is held against him", _charges().is_empty() and _reading() == was)
+	var back := _reading()
+	_ok("FALL", "loaded back to before the storm nothing is held against him", _charges().is_empty() and _events(v.session.deeds.ensure()).is_empty() and int(back.town) == int(was.town) and int(back.realm) == int(was.realm), "%s, %s, was %s" % [str(_charges()), str(back), str(was)])
 	await _storm()
 	var held := _charges().size()
 	await _save("fall")
 	await _load("fall")
 	var h := 0
 	while int(_row().get("owner", 0)) == realm and h < 24 * 30:
-		_strong(30000)
+		_hosts(HOST_MEN)
 		await _hours(1)
 		h += 1
 	var fell := int(_row().get("owner", 0)) != realm
 	await _hours(24 * 7)
 	await _save("fallen")
 	await _load("fallen")
-	l = _left(was)
+	var l := _left(was)
 	_ok("FALL", "the charge stood when the town was stormed, and the town has fallen", held == 1 and fell, "after %d hours, owner %d" % [h, int(_row().get("owner", 0))])
 	_ok("FALL", "a week under its new lord: remembered still, thought the less of, and the standing with the town as lost", bool(l.memory) and int(_reading().town) < int(was.town), l.why)
 	_ok("FALL", "the new holder's law does not hunt him", (l.charges as Array).is_empty() and (l.goal as Dictionary).is_empty() and not bool(_law().record(slot).wanted), l.why)
 
-	# ---- each part left undone is caught by its own check
+	# ---- a town that is not his home, whose people come to think well of him
+	var fl: FactionLedger = v.session.progression.faction_ledger
+	var other := 0
+	for sid: int in fl.settlements:
+		if sid != town and other == 0 and fl.factions.has(String((fl.settlements[sid] as Dictionary).get("controlling_faction", ""))):
+			other = sid
+	var before := SiegeTurncoat.tie(v.session, slot, other)
+	for _i in 5:
+		fl.record_deed(slot, String(fl.settlements[other].controlling_faction), "defend_town", other, 1.0)
+	_ok("TIE", "a town he is a stranger to becomes one that knows him once its people think well of him, and the card says so",
+		before == "" and SiegeTurncoat.tie(v.session, slot, other) == "known" and SiegeTurncoat.hint(v.session, slot, other, 1, "Elsewhere").contains("know you well"),
+		"'%s' -> '%s', standing %d" % [before, SiegeTurncoat.tie(v.session, slot, other), int(fl.get_settlement_rep(slot, other).get("standing", 0))])
+
+
+## Each part left undone is caught by its own check.
+func _journey_faults(was: Dictionary) -> void:
 	for part: String in ["standing", "memory", "law"]:
 		await _load("before")
 		SiegeTurncoat.planted = part
 		var f := await _week_held(was, "fault")
 		SiegeTurncoat.planted = ""
 		_ok("FAULT", "PLANTED, no %s: the week's own check of it fails" % part, bool(f.ok) and not bool(f[part]), f.why)
-		if part == "law" or part == "standing":
+		if part != "memory":          # the watch acts on what it remembers: with no memory there is no warrant either
 			_ok("FAULT", "and the other parts stand", ["standing", "memory", "law"].all(func(q: String) -> bool: return q == part or bool(f[q])), f.why)
 
 

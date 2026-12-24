@@ -62,6 +62,8 @@ static func tie(session: Object, slot: int, sid: int) -> String:
 	if led != null and led.has_slot(slot) and led.settlements.has(sid) \
 			and int(led.get_settlement_rep(slot, sid).get("standing", 0)) >= int(cfg("known_standing", 50)):
 		return "known"
+	if not _open_turn(session, slot, sid).is_empty():
+		return "known"                       # the first storm cost him their good opinion; they know him no less
 	return ""
 
 
