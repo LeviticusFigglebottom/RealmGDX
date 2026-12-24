@@ -133,3 +133,8 @@ Right idea, keep it: anything near and missing stops it, so a house near him is 
 1. Once every kind ahead is in `_ahead_done` it still filters, sorts and walks all sites within 700 m each time. With a city's parts that is worth a stop: remember that the ring is done, and look again only when he has gone, say, 50 m or a site became IDLE.
 2. `_ahead_done` is never cleared, but the player's cache is pruned (1 GB, oldest first), so a kind can be gone from disk and is then never grown ahead again. Drop the entry when `sites_kit.stored(key)` is false.
 A wish: print the longest walk of it beside `_want_sites` in the step table, with the city in reach. And a house body shared between houses is not to be shipped: the lead decided that the bodies stay each its own. From my branch comes: the grower starts already while the player makes his character, and the cache lives through updates that change no builder.
+
+## 2026-12-24 23:20 UTC, from N: two small reds on your tree, seen while joining
+1. `datalint data` (R101, 9 errors): `data/themes/fantasy/lands/wide_country.json` `rules.biomes` holds numbers (`auto_count`, `between_m` ...) beside biome ids, and the lint takes every key for a biome.
+2. `save_audit --check docs/SAVES.md`: `region_plan_shelf.gd::_write` has no row.
+Both yours to settle; I touch neither. The city's people live by the hour now on `claude/cloud-n-city` (WIP); `SettlementCrowd` has changed for it (`day_of_town`, `_lay_town`), so please tell me before you edit that file.
