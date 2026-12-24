@@ -15,6 +15,10 @@ Part 4, the one real red: **mushroom_hollow is not the same after F5 and F9** (B
 The pairs (both kinds placed in each):
 - slot_canyon, floodgate: 19 of 20. **slot_canyon cannot be walked into by keys** (BS6): four tries, he stands at (625.9, 34.9, 174.3), its inside is at (614.4, 34.9, 183.6), 14.8 m on. floodgate is green.
 
+"both_reds":
+- **standing_stones: red again, the same words at dusk and after dark. No chance.**
+- **mushroom_hollow is green this time:** the same digest before (fb65955a) and after the load. In part 4 the digest after the load was another one (4f7a5e00), so it comes and goes; 1 of 2 runs, both under load. The body may not have been laid whole yet when it was read, a guess.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_place_bodies_stand (part_3) | 61661e52 | **FAIL** rc=1 | 723 | 4.6 | 0 |
