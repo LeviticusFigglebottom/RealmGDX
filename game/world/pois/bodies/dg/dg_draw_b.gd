@@ -527,7 +527,7 @@ static func ramp(c: PoiCanvas, r: String, a: Vector3, b: Vector3, wide: float, t
 			var y := c.gy + int(roundf(lerpf(a.y, b.y, t / ln) * INV)) - 1
 			if y < c.gy - 1:
 				continue
-			c.fill_id(c.shade(r, int(t / 0.1875) / (4 if solid else 2), 3, 1), i, c.gy if solid else maxi(y - thick + 1, 1), k, i, maxi(y, c.gy - 1), k)
+			c.fill_id(c.shade(r, int(t / 0.1875) / (6 if solid else 3), 3, 1), i, c.gy if solid else maxi(y - thick + 1, 1), k, i, maxi(y, c.gy - 1), k)
 
 
 ## Boards on posts from a to b (metres, their tops at the points' y, the same at both ends), `wide` m; the posts go down to
@@ -547,8 +547,11 @@ static func boardwalk(c: PoiCanvas, a: Vector3, b: Vector3, wide: float, bed: fl
 				x0 += 0.375
 			else:
 				x1 -= 0.375
+		f.one_shade = true                                   # a run of boards from one tree
+		f.shade_salt = q / 5 - 1
 		f.box("plank", Vector3(x0, a.y - 0.125, ln * float(q) / float(n)), Vector3(x1, a.y, ln * float(q + 1) / float(n)))
-	var m := maxi(int(roundf(ln / 2.0)), 1)
+	f.one_shade = false
+	var m := maxi(int(roundf(ln / 2.4)), 1)
 	for s: float in [-1.0, 1.0]:
 		f.box("timber", Vector3(s * wide * 0.36 - 0.07, a.y - 0.3, 0.0), Vector3(s * wide * 0.36 + 0.07, a.y - 0.125, ln))
 		for q2 in m + 1:

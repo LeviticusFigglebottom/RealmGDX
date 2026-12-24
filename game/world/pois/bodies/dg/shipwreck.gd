@@ -23,7 +23,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	D.role(c, "weed", ["kelp", "seagrass", "moss"])
 	D.role(c, "tarred", ["tar", "dplank"])
 	var l := D.Lines.new()
-	l.ln = c.rrange(17.0, 19.5)
+	l.ln = c.rrange(17.0, 19.0)
 	l.beam = c.rrange(5.3, 6.1)
 	l.depth = c.rrange(3.55, 3.75)
 	l.sheer = c.rrange(0.9, 1.5)

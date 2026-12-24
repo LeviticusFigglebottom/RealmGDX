@@ -209,7 +209,7 @@ static func _slit(f: D.Frame, ax: int, face: float, y: float) -> void:
 ## The tower's roof: a spire where they build steep, two swept tiers where ridges sweep, a low cap elsewhere.
 static func _cap(f: D.Frame, hw: float, y: float, gone: float) -> void:
 	var c := f.c
-	var tiers := [[hw + 0.45, 0.0, minf(D.pitch(c) * 1.25, 1.35) * hw]]
+	var tiers := [[hw + 0.45, 0.0, minf(D.pitch(c) * 1.25, 1.15) * hw]]
 	if D.swept(c):
 		tiers = [[hw + 0.9, 0.0, 1.5], [hw * 0.62, 1.3, 2.6]]
 	var tip := 0.0
@@ -355,8 +355,8 @@ static func _loft(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, x: float, z: flo
 static func _core(f: D.Frame, w: float, d: float, hv: float) -> void:
 	f.box("wall", Vector3(-w * 0.5, 0.0, -d * 0.5), Vector3(w * 0.5, hv, d * 0.5))
 	for s: float in [-1.0, 1.0]:
-		for q in 4:
-			var x := lerpf(-w * 0.5 + 0.1, w * 0.5 - 0.1, float(q) / 3.0)
+		for q in 3:
+			var x := lerpf(-w * 0.5 + 0.1, w * 0.5 - 0.1, float(q) / 2.0)
 			f.box("timber", Vector3(x - 0.1, 0.9, s * d * 0.5 - 0.08), Vector3(x + 0.1, hv, s * d * 0.5 + 0.08))
 
 
