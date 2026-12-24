@@ -79,3 +79,4 @@
 - heartbeat 2026-12-23 19:10 UTC: running h8.byhand_s7_ k5.byhand_s5_ k5.byhand_s6_ pt.418_BASE_818bd4e4_test_db_boss_duels; 52 parts waiting
 - heartbeat 2026-12-23 19:29 UTC: running h9.byhand_s12_ k6.byhand_borrowed_supper k6.byhand_drowned_choir k6.byhand_pure; 43 parts waiting
 - heartbeat 2026-12-23 19:46 UTC: running k6.test_door_in_a_fight k6.test_s_site_dungeon_reach k6.test_valley_site_dungeon_mount t1.test_sellsword_muster_journey; 36 parts waiting
+- 2026-12-24 00:34 UTC: new GT8 session started on a fresh box (4 cores, 15 GB). Building the Linux toolchain next, then the open parts of 1223_185006.
