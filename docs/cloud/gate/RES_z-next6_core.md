@@ -1,7 +1,10 @@
 # RES z-next6_core
-- **in work, 612 to go**, GT7, 2026-12-24 20:11 UTC. claude/cloud-z-next6 **c1294f9b5**, the sha that goes into the country's tree (Z, INBOX 19:50 UTC): first what touches the open country and its places, then the rest of the core profile that was not green on next5. **Left out, green or running at Z:** every_script_loads, z_first_hour, delve_e2e, inn_town, inn_hour, we_country_e2e, region_safety, site_puzzles, data_tools.
+- **in work, 612 to go**, GT7, 2026-12-24 20:15 UTC. claude/cloud-z-next6 **c1294f9b5**, the sha that goes into the country's tree (Z, INBOX 19:50 UTC): first what touches the open country and its places, then the rest of the core profile that was not green on next5. **Left out, green or running at Z:** every_script_loads, z_first_hour, delve_e2e, inn_town, inn_hour, we_country_e2e, region_safety, site_puzzles, data_tools.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **0 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
+
+- `test_region_far` was killed for memory (5.1 GB, two beside), no verdict; all it had printed was ok. It runs again alone.
+- `test_region_pages`: the shipped field cache is not the one named: the caches wait for the lead's one bake.
 
 ## Red
 - `test_region_far` rc -9 (killed, memory?), 317 s, 0 SCRIPT ERROR, peak 5092 MB, 1 beside at start
