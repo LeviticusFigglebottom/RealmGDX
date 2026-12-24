@@ -4,22 +4,23 @@ extends RefCounted
 ## from within. Differs by the cap's shape (dome, bell or plate), its colour, its lean and how many stand round it.
 
 const B := preload("res://world/pois/bodies/ct/ct_bodies.gd")
+const Y := preload("res://world/pois/bodies/ct/ct_yard.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
-	var hv := c.rint(40, 54)
+	var hv := c.rint(36, 62)
 	var shape: String = ["dome", "bell", "plate"][c.rint(0, 2)]
 	var cap: String = ["door", "accent", "hide"][c.rint(0, 2)]
-	var rr := c.rint(42, 50)
-	var z := -20
+	var rr := c.rint(30, 50)
+	var z := c.rint(-28, -14)
 	var ci := c.cx
 	var ck := c.cz + z
 	# the stem, wide at the foot, hollow to twice a man's height
-	for y in range(0, hv, 2):
+	for y in range(0, hv, 3):
 		var f := float(y) / float(hv)
 		var r := 23.0 - 9.0 * sin(clampf(f, 0.0, 1.0) * PI * 0.62) + 2.0 * maxf(0.0, 0.12 - f) * 20.0
-		c.ring("canvas", ci, ck, r, 14.5 if y < 24 else 0.0, c.gy + y, c.gy + mini(y + 1, hv - 1))
-		if y % 10 == 4 and y > 24:
+		c.ring("canvas", ci, ck, r, 14.5 if y < 24 else 0.0, c.gy + y, c.gy + mini(y + 2, hv - 1))
+		if y % 12 == 3 and y > 24:
 			c.ring("bone", ci, ck, r + 0.8, r - 1.0, c.gy + y, c.gy + y)
 	c.disc("plank", ci, ck, 14.5, c.gy, c.gy, 1)
 	c.ring("bone", ci, ck, 21.0, 14.0, c.gy + 24, c.gy + 25)
@@ -43,20 +44,6 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		var a2 := 0.15 + q * 0.32
 		var y2 := 4 + q * 6
 		B.lump(c, "hide" if q % 2 else "bone", Vector3(cos(a2) * 21.0, y2, z - sin(a2) * 21.0), Vector3(5, 1.6, 5), 0.12)
-	# its kin
-	var n := c.rint(5, 8)
-	for q2 in n:
-		var a3 := q2 * TAU / n + c.rrange(-0.25, 0.25)
-		if absf(wrapf(a3 - PI * 0.5, -PI, PI)) < 0.45:
-			continue
-		small(c, int(cos(a3) * c.rrange(50, 62)), z + 16 + int(sin(a3) * c.rrange(38, 48)), c.rint(9, 24), q2 % 2 == 0, cap)
-	# a bench of planks, baskets of caps, drying strings
-	B.box(c, "plank", 24, 4, 30, 40, 4, 34)
-	for lx: int in [25, 39]:
-		B.box(c, "timber", lx, 0, 31, lx, 3, 33)
-	for q3 in 3:
-		c.disc("straw", c.cx - 26 - q3 * 8, c.cz + 34 + q3 * 3, 3.0, c.gy, c.gy + 2, 1)
-		c.disc("bone" if q3 % 2 else cap, c.cx - 26 - q3 * 8, c.cz + 34 + q3 * 3, 2.2, c.gy + 3, c.gy + 3, 1)
 	B.way_in(c, [Vector3i(0, 0, 22), Vector3i(0, 1, z + 26), Vector3i(0, 1, z + 6)])
 	if B.done(spec, "caps"):
 		for q4 in 2:
@@ -66,8 +53,28 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	B.at(c, "enter", c.cx, c.gy + 1, c.cz + z + 23)
 	B.at(c, "stand:talk", c.cx, c.gy, c.cz + 22)
 	B.at(c, "act:gift", c.cx, c.gy + 1, c.cz + z + 8)
-	B.at(c, "person:day", c.cx + 30, c.gy, c.cz + 40)
 	B.at(c, "person:night", c.cx + 3, c.gy + 1, c.cz + z)
+	# baskets of caps, where there is room
+	var k := Y.spot_for(c, spec, 13, 6, 0)
+	if k.x > 900:
+		k = Vector2i(-40, 50)
+	for q3 in 3 + (2 if B.done(spec, "caps") else 0):
+		var kx := k.x - 8 + q3 % 3 * 8
+		var ky := 5 if q3 > 2 else 0
+		c.disc("straw", c.cx + kx, c.cz + k.y, 3.0, c.gy + ky, c.gy + ky + 2, 1)
+		c.disc("bone" if q3 % 2 else cap, c.cx + kx, c.cz + k.y, 2.2, c.gy + ky + 3, c.gy + ky + 4, 1)
+	var to := Y.beside(spec, k, 12, 4)
+	B.at(c, "act:caps", c.cx + to.x, c.gy, c.cz + to.y)
+	var by := Y.beside(spec, k, 12, 4, 7, 9)
+	B.at(c, "person:day", c.cx + by.x, c.gy, c.cz + by.y)
+	# its kin: a few great ones or many small
+	var great := c.r01() < 0.4
+	for q2 in (c.rint(2, 4) if great else c.rint(5, 10)):
+		var hh := c.rint(22, 40) if great else c.rint(7, 20)
+		var at := Y.spot_for(c, spec, maxi(int(hh * 0.3), 4), maxi(int(hh * 0.3), 4))
+		if at.x < 900:
+			small(c, at.x, at.y, hh, q2 % 2 == 0, cap)
+	Y.about(c, spec, c.rint(1, 3), ["bench", "woodpile", "rack", "stump", "boulder", "butt", "line", "thorn", "stones"])
 
 
 static func _cap(c: PoiCanvas, ci: int, ck: int, hv: int, r: int, shape: String, cap: String) -> void:
@@ -81,8 +88,8 @@ static func _cap(c: PoiCanvas, ci: int, ck: int, hv: int, r: int, shape: String,
 			"plate": rad = r * (0.94 + 0.14 * f) if t < 7 else r * (1.05 - (f - 0.5) * 1.1)
 		c.disc(cap, ci, ck, rad, c.gy + hv + t, c.gy + hv + t + 1, 2)
 	# gills: ribs of pale stuff under the cap, lit between
-	for a in 24:
-		var ang := a * TAU / 24.0
+	for a in 14:
+		var ang := a * TAU / 14.0
 		for d in range(12, r - 3):
 			var i := ci + int(roundf(cos(ang) * d))
 			var k := ck + int(roundf(sin(ang) * d))
@@ -118,8 +125,8 @@ static func _room(c: PoiCanvas, z: int, spec: Dictionary) -> void:
 static func small(c: PoiCanvas, x: int, z: int, hv: int, lit: bool, cap: String) -> void:
 	var r := hv * 0.55
 	B.limb(c, "canvas", Vector3(x, -2, z), Vector3(x + c.rint(-2, 2), hv, z), maxf(1.4, hv * 0.12), maxf(1.0, hv * 0.09))
-	for t in int(r * 0.7) + 1:
-		c.disc(cap, c.cx + x, c.cz + z, r * sqrt(maxf(0.0, 1.0 - pow(t / (r * 0.75), 2.0))), c.gy + hv + t, c.gy + hv + t, 1)
+	for t in range(0, int(r * 0.7) + 1, 2):
+		c.disc(cap, c.cx + x, c.cz + z, r * sqrt(maxf(0.0, 1.0 - pow(t / (r * 0.75), 2.0))), c.gy + hv + t, c.gy + hv + t + 1, 2)
 	c.disc("glow" if lit else "bone", c.cx + x, c.cz + z, r * 0.75, c.gy + hv - 1, c.gy + hv - 1, 1)
 	if lit and hv > 14:
 		B.lit(c, c.at_m(c.cx + x, c.gy + hv - 3, c.cz + z), "fen3", 0.7, 5.0)

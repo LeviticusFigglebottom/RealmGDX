@@ -4,27 +4,50 @@ extends RefCounted
 ## rack of spikes at the back that is used, or not, as content.gore says. Differs by the stage's size, its cloth, its steps.
 
 const B := preload("res://world/pois/bodies/ct/ct_bodies.gd")
-const FY := 10
+const Y := preload("res://world/pois/bodies/ct/ct_yard.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
+	B.shifted(c, c.rint(-14, 14), c.rint(-8, 6), func() -> void: _stage(c, spec))
+	# the post with the sentence, the crier's step: where there is room to read and to hear
+	var p := Y.spot_for(c, spec, 5, 4, 0)
+	if p.x > 900:
+		p = Vector2i(-50, 46)
+	B.box(c, "timber", p.x, 0, p.y, p.x + 1, 20, p.y + 1)
+	B.box(c, "canvas", p.x - 3, 11, p.y + 2, p.x + 4, 18, p.y + 2)
+	for ly: int in [13, 15, 17]:
+		B.box(c, "dark", p.x - 2, ly, p.y + 3, p.x + 2, ly, p.y + 3)
+	B.at(c, "look:sentence", c.cx + p.x, c.gy, c.cz + p.y + 9)
+	B.at(c, "stand:listen", c.cx, c.gy, c.cz + 40)
+	var k := Y.spot_for(c, spec, 6, 6)
+	if k.x < 900:
+		B.stones(c, "stone", k.x - 5, 0, k.y - 5, k.x + 5, 3, k.y + 5)
+	Y.about(c, spec, c.rint(1, 4), ["well", "bench", "stones", "wreck", "butt", "pole", "hurdles", "trough", "corner", "crowpole", "woodpile", "stump"])
+
+
+static func _stage(c: PoiCanvas, spec: Dictionary) -> void:
 	var laid := B.done(spec, "laid")
-	var hx := c.rint(28, 34)
+	var hx := c.rint(20, 36)
+	var FY := c.rint(5, 13)
+	var stone := c.r01() < 0.4
 	var s := -1 if c.r01() < 0.5 else 1
-	var z0 := -34
+	var z0 := -c.rint(26, 44)
 	var z1 := 6
 	for x in range(-hx, hx + 1, hx):
 		for z: int in [z0, (z0 + z1) / 2, z1 - 1]:
 			B.box(c, "timber", clampi(x, -hx, hx - 1), 0, z, clampi(x, -hx, hx - 1) + 1, FY - 1, z + 1)
+	if stone:                             # a platform of the town's own stone, kept for it
+		B.stones(c, "stone", -hx, 0, z0, hx, FY - 1, z1)
 	B.box(c, "timber", -hx, FY - 2, z1, hx, FY - 1, z1)
 	for bz in range(z0, z1 + 1, 3):
 		B.box(c, "plank", -hx - 1, FY, bz, hx + 1, FY, mini(bz + 2, z1 + 1))
-	B.box(c, "cloth", -hx, 2, z1 + 1, hx, FY - 1, z1 + 1)
-	for fx in range(-hx, hx + 1, 6):       # the cloth hangs in folds
+	if not stone:
+		B.box(c, "cloth", -hx, 2, z1 + 1, hx, FY - 1, z1 + 1)
+	for fx in (range(-hx, hx + 1, 6) if not stone else []):       # the cloth hangs in folds
 		B.box(c, "dark", fx, 2, z1 + 1, fx, FY - 2, z1 + 1)
 	var sx := 0
 	B.cut(c, sx - 11, 0, z1 + 1, sx + 11, FY - 1, z1 + 1)
-	for t in 10:
+	for t in FY:
 		B.box(c, "timber", sx - 11, 0, z1 + 1 + t * 2, sx + 11, FY - 1 - t, z1 + 2 + t * 2)
 	for r: Array in [[-hx, z0, hx, z0], [-hx, z0, -hx, z1], [hx, z0, hx, z1]]:
 		B.box(c, "timber", r[0], FY + 9, r[1], r[2], FY + 9, r[3])
@@ -50,6 +73,21 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	B.box(c, "timber", ax - 3, FY + 8, z0 + 3, ax + 3, FY + 8, z0 + 3)
 	B.box(c, "timber", ax, FY + 1, z0 + 4, ax, FY + 14, z0 + 4)
 	B.box(c, PoiCanvas.METAL, ax - 4, FY + 11, z0 + 4, ax - 1, FY + 15, z0 + 4)
+	match c.rint(0, 3):
+		0, 1: _spikes(c, z0, laid)
+		2: _seat(c, s, hx, z0, FY)
+		3: _pillory(c, -s * (hx - 9), FY, z0 + 12)
+	if laid:
+		B.laid_out(c, -s * 17, FY + 1, -10)
+	if not B.done(spec, "looted"):
+		B.box(c, "door", s * 13 - 1, FY + 1, -4, s * 13 + 2, FY + 2, -2)
+	B.at(c, "act:take", c.cx + s * 8, c.gy + FY + 1, c.cz + 1)
+	B.at(c, "act:lay", c.cx - s * 8, c.gy + FY + 1, c.cz + 1)
+	B.at(c, "ghost:night", c.cx + 12, c.gy + FY + 1, c.cz - 22)
+	c.add_struct(c.cx - hx - 2, c.cz + z0 - 2, c.cx + hx + 2, c.cz + z1 + 2, c.gy, c.gy + 20, 0.5)
+
+
+static func _spikes(c: PoiCanvas, z0: int, laid: bool) -> void:
 	# spikes on a beam behind the rail
 	for px: int in [-14, 14]:
 		B.box(c, "timber", px, 0, z0 - 6, px + 1, 27, z0 - 5)
@@ -60,19 +98,22 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		if c.gore == "full" and not laid and q2 % 2 == 0:       # sacked: no face
 			B.box(c, "canvas", x2 - 1, 31, z0 - 7, x2 + 1, 34, z0 - 5)
 			B.box(c, "rope", x2 - 1, 31, z0 - 7, x2 + 1, 31, z0 - 5)
-	# the crier's step and the post with the sentence
-	B.stones(c, "stone", -s * (hx + 4) - 5, 0, 22, -s * (hx + 4) + 5, 3, 32)
-	B.box(c, "timber", -s * 14, 0, 22, -s * 14 + 1, 20, 23)
-	B.box(c, "canvas", -s * 14 - 3, 11, 24, -s * 14 + 4, 18, 24)
-	for ly: int in [13, 15, 17]:
-		B.box(c, "dark", -s * 14 - 2, ly, 25, -s * 14 + 2, ly, 25)
-	if laid:
-		B.laid_out(c, -s * 17, FY + 1, -10)
-	if not B.done(spec, "looted"):
-		B.box(c, "door", s * 13 - 1, FY + 1, -4, s * 13 + 2, FY + 2, -2)
-	B.at(c, "act:take", c.cx + s * 8, c.gy + FY + 1, c.cz + 1)
-	B.at(c, "stand:listen", c.cx + 2, c.gy, c.cz + 34)
-	B.at(c, "act:lay", c.cx - s * 8, c.gy + FY + 1, c.cz + 1)
-	B.at(c, "look:sentence", c.cx - s * 14, c.gy, c.cz + 32)
-	B.at(c, "ghost:night", c.cx + 12, c.gy + FY + 1, c.cz - 22)
-	c.add_struct(c.cx - hx - 2, c.cz + z0 - 2, c.cx + hx + 2, c.cz + z1 + 2, c.gy, c.gy + 20, 0.5)
+
+
+## A judge's chair, raised, under a canopy.
+static func _seat(c: PoiCanvas, s: int, hx: int, z0: int, fy: int) -> void:
+	var x := s * (hx - 9)
+	B.box(c, "timber", x - 6, fy + 1, z0 + 2, x + 6, fy + 5, z0 + 11)
+	B.box(c, "cloth", x - 3, fy + 6, z0 + 4, x + 3, fy + 9, z0 + 8)
+	B.box(c, "timber", x - 4, fy + 6, z0 + 3, x + 4, fy + 20, z0 + 3)
+	for e: int in [-7, 7]:
+		B.box(c, "timber", x + e, fy + 1, z0 + 2, x + e, fy + 27, z0 + 2)
+		B.box(c, "timber", x + e, fy + 1, z0 + 11, x + e, fy + 27, z0 + 11)
+	B.box(c, "cloth", x - 8, fy + 28, z0 + 1, x + 8, fy + 29, z0 + 12)
+
+
+static func _pillory(c: PoiCanvas, x: int, fy: int, z: int) -> void:
+	B.box(c, "timber", x, fy + 1, z, x + 1, fy + 12, z + 1)
+	B.box(c, "plank", x - 6, fy + 11, z, x + 7, fy + 15, z + 1)
+	for e: int in [-4, 0, 5]:
+		B.cut(c, x + e, fy + 13, z, x + e + (1 if e == 0 else 0), fy + 13, z + 1)
