@@ -727,7 +727,7 @@ func _hours_under(a: Agent, asks: StringName) -> PackedInt32Array:
 	if asks == &"" or a.under_roof < 0 or a.on_duty or (asks == &"wet" and not a.idle):
 		return out
 	for h in 24:
-		if not bool((a.spots[out[h]] as Dictionary)["indoors"]):
+		if not bool((a.spots[out[h]] as Dictionary)["indoors"]) and String((a.spots[out[h]] as Dictionary)["kind"]) != "queue":      # hunger and a fire do not wait for the sun
 			out[h] = int(a.within.get(out[h], a.under_roof))
 	return out
 

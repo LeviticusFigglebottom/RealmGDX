@@ -2,7 +2,7 @@ extends SceneTree
 ## Lane N, the city's life by keys (docs/cloud/n/CITY_LIFE.md): from New Journey with the wide country, in its far city. The road there
 ## is test_wide_journey's; here he is set down inside the gate (code), and from then on E, the card's buttons, F5 and F9 are his.
 ##   CE0 THERE    the city is awake and has its day (TownCity gave it)
-##   CE1 HOURS    at five in the morning the baker's is open and he can buy a loaf by keys, while the smith's is shut and no smith stands
+##   CE1 HOURS    at half past four in the morning the baker's is open and he can buy a loaf by keys, while the smith's is shut and no smith stands
 ##                there; at three in the afternoon it is the other way round
 ##   CE2 GUEST    on market day a villager is spoken to by E and says where he is from; the dusk bell before it named the villages
 ##   CE3 DEEDS    in the guildhall, the court, the changer's and the theatre one thing each is done by its row, and costs what it said
@@ -204,7 +204,7 @@ func _hours() -> void:
 	if baker.is_empty() or smith.is_empty():
 		_ok("CE1", false, "the city has a baker and a smith", str(TownCity.shops_of(tl, v, sid).values()))
 		return
-	await day_to(plain_day(TownLife.today(v) + 1), 5.0)
+	await day_to(plain_day(TownLife.today(v) + 1), 4.5)
 	say(baker)
 	say(smith)
 	var b5 := at_work(baker)
@@ -232,7 +232,7 @@ func _hours() -> void:
 	print("NOTE at three: %s" % card_text().left(120))
 	tl.put_down()
 	_ok("CE1", b5 > 0 and s5 == 0 and in_buy and got and paid > 0 and shut_smith and b15 == 0 and s15 > 0 and shut_baker, "the baker's morning and the smith's afternoon, card and man alike",
-		"at five: %d at the oven, %d at the forge, something baked for %d; at three: %d and %d; shut doors %s %s" % [b5, s5, paid, b15, s15, shut_smith, shut_baker])
+		"at half past four: %d at the oven, %d at the forge, something baked for %d; at three: %d and %d; shut doors %s %s" % [b5, s5, paid, b15, s15, shut_smith, shut_baker])
 
 
 func _guest() -> void:
@@ -386,7 +386,7 @@ func _fire() -> void:
 	var h0 := TownLife.now_min(v)
 	var ok: bool = await D.click("city:carry")
 	await D.frames(6)
-	_ok("CE8", part.fire != null and hands >= 8 and ok and TownLifeLog.of(v.session).fame(v.local_slot, sid) > f0 and TownLife.now_min(v) - h0 >= 55.0, "a house of the city burns while the Chronicle has a fire there; he carries water with %d others" % hands, card_text().left(160))
+	_ok("CE8", part.fire != null and hands >= 8 and ok and TownLifeLog.of(v.session).fame(v.local_slot, sid) > f0 and TownLife.now_min(v) - h0 >= 55.0, "a house of the city burns while the Chronicle has a fire there; he carries water with %d others" % hands, "sky '%s'; " % SettlementTalk.crowd_of(v).sky_asks + card_text().left(160))
 	tl.put_down()
 
 
@@ -455,5 +455,5 @@ func _dearth() -> void:
 	var again: Control = v.hud_orchestrator.interaction_card
 	var b2: Button = again.call(&"choice_button", "city:wait") as Button if bool(again.call(&"is_open")) else null
 	_ok("CE4", real and line >= 8 and ok and p0 > purse() and TownLife.now_min(v) - h0 >= 40.0 and (b2 == null or b2.disabled), "a dearth in the city: %d in line, and he among them for a loaf" % line,
-		"%d burnings, crises %s; %d coppers, %d minutes; a second time %s; card: %s" % [burnt, str(tl.crises_at(v, sid)), p0 - purse(), int(TownLife.now_min(v) - h0), "refused" if b2 == null or b2.disabled else "OFFERED", body.left(160)])
+		"%d burnings, crises %s; %d coppers, %d minutes; sky %s; a second time %s; card: %s" % [burnt, str(tl.crises_at(v, sid)), p0 - purse(), int(TownLife.now_min(v) - h0), SettlementTalk.crowd_of(v).sky_asks, "refused" if b2 == null or b2.disabled else "OFFERED", body.left(160)])
 	tl.put_down()

@@ -29,6 +29,7 @@ var _fire_town := -1
 var _fires: Dictionary = {}      # town index -> the building that burns there
 var _news: Dictionary = {}       # town index -> what its crier has (news)
 var _crowd_id := 0
+var _held: Dictionary = {}       # "town|day|crises" -> whether its market is held (_give_village)
 var _last_min := -1.0
 var _rung: Dictionary = {}
 
@@ -151,7 +152,14 @@ func _give_village(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: Settlemen
 	var vid := String(tw.rec["id"])
 	for ti: int in crowd.guests.keys():
 		var of: Dictionary = (crowd.guests[ti] as Dictionary).get(vid, {})
-		if not of.is_empty() and market_held(tl, lv, sid_of(crowd.towns[ti]), day):
+		if of.is_empty():
+			continue
+		var hk := "%d|%d|%s" % [ti, day, ",".join(PackedStringArray(tl.crises_at(lv, sid_of(crowd.towns[ti]))))]
+		if not _held.has(hk):                       # a day of the calendar costs a millisecond: asked once
+			if _held.size() > 64:
+				_held.clear()
+			_held[hk] = market_held(tl, lv, sid_of(crowd.towns[ti]), day)
+		if bool(_held[hk]):
 			absent.merge(of)
 	var key := "%d|%d" % [day, absent.size()]
 	if _given.get(tw.idx, "") == key:

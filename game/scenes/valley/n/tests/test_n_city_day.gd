@@ -321,8 +321,10 @@ func _run() -> void:
 		if String((a.spots[a.by_hour[10]] as Dictionary)["kind"]) == "work" and String((a.spots[a.by_hour[10]] as Dictionary)["anchor"]) == "b:" + wid:
 			trades += 1
 			kept_in += int(String((a.spots[a.hours[10]] as Dictionary)["anchor"]) == "b:" + wid)
+	give(st_on(pd, ["famine"]))
+	var wet_line := at(7.75 * 60.0).filter(func(x: Dictionary) -> bool: return x["kind"] == "queue" and x["phase"] == "at").size()
 	sc.sky(&"", 600.0, true)
-	_ok(trades > 20 and kept_in == trades and wet == 0, "CD4 a cloudburst: nobody without a duty stands in it, and each of the %d at work goes into his own shop, not home" % trades, "%d there, %d stand in the street" % [kept_in, wet])
+	_ok(trades > 20 and kept_in == trades and wet == 0 and wet_line >= 8, "CD4 a cloudburst: nobody without a duty stands in it, and each of the %d at work goes into his own shop, not home" % trades, "%d there, %d stand in the street; the hungry stay in their line: %d" % [kept_in, wet, wet_line])
 
 	# ---- CD5
 	give(st_on(pd, [], {"feast": true}))
