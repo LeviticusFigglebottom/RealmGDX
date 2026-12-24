@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-24 19:30 UTC (running: 1224_025000_cloud-x-join4b test_db_bots, 1224_192508_country_gt6 test_far_water, 1224_190344_people test_every_script_loads, 1224_190344_people test_body_rules; 19 suites waiting)
+Heartbeat: 2026-12-24 19:44 UTC (running: 1224_192508_country_gt6 test_out_of_the_water, 1224_193057_country_gt6 test_wild_country_places, 1224_192911_look_gt6 test_settlement_build; 18 suites waiting)
 
 ## HANDOFF 23 Dec
 Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of it. Kept true until the session stops; the log at the end of this file is newer where the two differ.
