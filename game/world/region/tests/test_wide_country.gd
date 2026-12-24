@@ -1,0 +1,180 @@
+extends SceneTree
+## The wide country (RegionLay.COUNTRY_REV 1, PLAN_FORMAT.md section 13): in every world a real town and a real, far city of the
+## Chronicle, at their true bearing, in the order of their distance, reached by road from home; and the near country of a journey
+## begun before, to the bit. Planted faults: a city cut off, a town out of its bearing, a country chosen by nearness alone.
+##   godot --headless --path game --script res://world/region/tests/test_wide_country.gd -- seeds=1-3 presets=old_empire
+
+const D := preload("res://world/region/region_design.gd")
+const Inputs := preload("res://world/region/region_plan_inputs.gd")
+const Planner := preload("res://world/region/region_planner.gd")
+const Timed := preload("res://world/region/tools/timed_planner.gd")
+const Validator := preload("res://world/region/region_plan_validator.gd")
+
+var passed := 0
+var failed := 0
+
+
+func _ok(c: bool, what: String, detail := "") -> void:
+	passed += 1 if c else 0
+	failed += 0 if c else 1
+	print("  [%s] %s%s" % ["PASS" if c else "FAIL", what, "" if detail == "" else " -- " + detail])
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+static func world_rows(preset: String, seed_v: int) -> Array:
+	var ch: Object = ClassDB.instantiate(&"Chronicle")
+	ch.call(&"set_threads", 2)
+	if not ch.call(&"create", DataRoot.preset_path(preset), seed_v, DataRoot.schema_path()):
+		return []
+	ch.call(&"run_years", 2)
+	return ch.call(&"get_settlements")
+
+
+## The faults of a wide plan, in words; empty when it is right.
+static func faults(plan: Dictionary, inputs: Dictionary) -> PackedStringArray:
+	var out := PackedStringArray()
+	var far: Dictionary = inputs["rules"]["far"]
+	var by_id := {}
+	for s: Dictionary in inputs["settlements"]:
+		by_id[int(s["id"])] = s
+	var home: Dictionary = by_id[int(plan["inputs"]["focus_settlement_id"])]
+	var ends := {}
+	for h: Dictionary in plan["hamlets"]:
+		if ["town", "city"].has(String(h.get("part", ""))):
+			ends[String(h["part"])] = h
+	var greater := 0                          # how many real towns and cities this world has beside home
+	var city_there := false
+	var town_there := false
+	for s2: Dictionary in inputs["settlements"]:
+		if int(s2["id"]) != int(home["id"]):
+			city_there = city_there or int(s2["tier"]) > int(far["town_tier"])
+			town_there = town_there or int(s2["tier"]) == int(far["town_tier"])
+	for part: String in ["town", "city"]:
+		if not ends.has(part):
+			out.append("no %s" % part)
+			continue
+		var h2: Dictionary = ends[part]
+		var t := int(h2["tier"])
+		if (part == "city" and city_there and t <= int(far["town_tier"])) or (part == "town" and town_there and t != int(far["town_tier"])):
+			out.append("the %s '%s' is of tier %d, and this world has a real one" % [part, h2["name"], t])
+		var rec: Dictionary = by_id.get(int(h2["settlement_id"]), {})
+		if rec.is_empty():
+			out.append("the %s is no settlement of the Chronicle" % part)
+			continue
+		var true_dir := Vector2(int(rec["x"]) - int(home["x"]), int(rec["z"]) - int(home["z"])).normalized()
+		var off := rad_to_deg(absf(true_dir.angle_to((h2["pos"] as Vector2).normalized())))
+		if off > 20.0:
+			out.append("the %s lies %.0f degrees off its bearing" % [part, off])
+	if ends.size() == 2:
+		var a: Dictionary = ends["town"]
+		var b: Dictionary = ends["city"]
+		var da := (a["pos"] as Vector2).length()
+		var db := (b["pos"] as Vector2).length()
+		var bands: Array = far["bands_m"]
+		if minf(da, db) < float(bands[0][0]) or minf(da, db) > float(bands[0][1]) or maxf(da, db) < float(bands[1][0]) or maxf(da, db) > float(bands[1][1]):
+			out.append("town at %.0f m, city at %.0f m: out of their bands" % [da, db])
+		var ra := _true_m(by_id, home, a)
+		var rb := _true_m(by_id, home, b)
+		if ra != rb and (ra < rb) != (da < db):
+			out.append("town and city stand in the wrong order")
+	# by road from home
+	var way := road_m(plan)
+	for h3: Dictionary in plan["hamlets"]:
+		if not way.has(String(h3["node"])):
+			out.append("%s '%s' is cut off" % [String(h3.get("part", "place")), h3["name"]])
+	return out
+
+
+static func _true_m(by_id: Dictionary, home: Dictionary, h: Dictionary) -> float:
+	var r: Dictionary = by_id[int(h["settlement_id"])]
+	return Vector2(int(r["x"]) - int(home["x"]), int(r["z"]) - int(home["z"])).length()
+
+
+## Metres by road from the hub to every node it reaches.
+static func road_m(plan: Dictionary) -> Dictionary:
+	var adj := {}
+	for r: Dictionary in plan["roads"]:
+		var a := String(r["from"])
+		var b := String(r["to"])
+		if a == "" or b == "":
+			continue
+		(adj.get_or_add(a, []) as Array).append([b, float(r["length_m"])])
+		(adj.get_or_add(b, []) as Array).append([a, float(r["length_m"])])
+	var best := {"hub": 0.0}
+	var open := ["hub"]
+	while not open.is_empty():
+		var cur: String = open.pop_front()
+		for e: Array in adj.get(cur, []):
+			var d := float(best[cur]) + float(e[1])
+			if d < float(best.get(e[0], INF)):
+				best[e[0]] = d
+				open.append(e[0])
+	return best
+
+
+func _run() -> void:
+	var args := {}
+	for a in OS.get_cmdline_user_args():
+		var kv := a.split("=", true, 1)
+		args[kv[0]] = kv[1] if kv.size() > 1 else ""
+	var span := String(args.get("seeds", "1-3")).split("-")
+	var presets := String(args.get("presets", "old_empire,dark_age,frontier_colonies")).split(",")
+	var climates := String(args.get("climates", "temperate")).split(",")
+	for pn in presets:
+		for s in range(span[0].to_int(), span[span.size() - 1].to_int() + 1):
+			var rows := world_rows(pn, s)
+			if rows.is_empty():
+				_ok(false, "%s seed %d: the Chronicle makes its world" % [pn, s])
+				continue
+			for cl in climates:
+				_one(pn, s, rows, {} if cl == "temperate" else {"world.climate": cl}, cl)
+	if args.has("planted") or not args.has("seeds"):
+		_planted()
+	print("SUMMARY %d passed, %d failed" % [passed, failed])
+	quit(0 if failed == 0 else 1)
+
+
+func _one(pn: String, s: int, rows: Array, over: Dictionary, cl: String) -> void:
+	var inputs := Inputs.build(s, rows, 0, over, "?", 1)
+	var t0 := Time.get_ticks_msec()
+	var planner := Timed.new()
+	var plan := planner.run(inputs)
+	var ms := Time.get_ticks_msec() - t0
+	var where := "%s seed %d %s" % [pn, s, cl]
+	if plan.has("error"):
+		_ok(false, where, String(plan["error"]))
+		return
+	var way := road_m(plan)
+	var said := ""
+	for h: Dictionary in plan["hamlets"]:
+		said += " %s:%s t%d %.0fm/road %.0f" % [String(h.get("part", "home")), h["name"], int(h["tier"]), (h["pos"] as Vector2).length(), float(way.get(String(h["node"]), -1.0))]
+	var bad := faults(plan, inputs)
+	_ok(bad.is_empty(), "%s: a town and a city, true and reached by road" % where, "; ".join(bad))
+	var v: Dictionary = Validator.validate(plan, inputs, {})
+	_ok(bool(v["ok"]), "%s: the plan is valid" % where, "; ".join(PackedStringArray((v["errors"] as Array).slice(0, 6))))
+	print("    %.1f km, %d ms %s, %s |%s | %s" % [float(plan["bounds"]["size_m"]) / 1000.0, ms, str(planner.split), String(plan["digest"]).left(8), said, str(plan["stats"])])
+
+
+func _planted() -> void:
+	var rows := world_rows("old_empire", 1)
+	var inputs := Inputs.build(1, rows, 0, {}, "?", 1)
+	var plan := Planner.plan(inputs)
+	_ok(String(Planner.plan(inputs)["digest"]) == String(plan["digest"]), "made twice, the same country to the bit")
+	var near := Planner.plan(Inputs.build(1, rows, 0, {}))
+	_ok(String(near["digest"]) == String(D.make_plan(1, rows)["digest"]) and float(near["bounds"]["size_m"]) == 2000.0, "a journey begun before keeps the near country")
+	_ok(not faults(near, inputs).is_empty(), "planted: a country chosen by nearness alone is caught", "; ".join(faults(near, inputs)))
+	var city := ""
+	for h: Dictionary in plan["hamlets"]:
+		if String(h.get("part", "")) == "city":
+			city = String(h["node"])
+	var cut := plan.duplicate(true)
+	cut["roads"] = (plan["roads"] as Array).filter(func(r: Dictionary) -> bool: return String(r["from"]) != city and String(r["to"]) != city)
+	_ok("; ".join(faults(cut, inputs)).contains("cut off"), "planted: a city cut off is caught", "; ".join(faults(cut, inputs)))
+	var turned := plan.duplicate(true)
+	for h2: Dictionary in turned["hamlets"]:
+		if String(h2.get("part", "")) == "town":
+			h2["pos"] = (h2["pos"] as Vector2).rotated(1.0)
+	_ok("; ".join(faults(turned, inputs)).contains("bearing"), "planted: a town out of its bearing is caught")

@@ -5,6 +5,8 @@ extends RefCounted
 
 const RULES_REL := "world/region_rules.json"
 const BASIN_REL := "world/region_basin.json"
+## What the wide country changes in the rules, under the active theme. Not under data/world: that folder is the shipped caches' key.
+const WIDE_REL := "lands/wide_country.json"
 const LandscapeBuilder := preload("res://scenes/valley/valley_landscape_builder.gd")
 const P := preload("res://world/region/region_plan.gd")
 const HomeLand := preload("res://world/region/home_land.gd")
@@ -163,6 +165,14 @@ static func load_overlays(biomes_dir := "") -> Array:
 	return out
 
 
+## `over` laid over a copy of `base`, table by table; a list or a number is replaced whole.
+static func _laid_over(base: Dictionary, over: Dictionary) -> Dictionary:
+	var out := base.duplicate()
+	for k: Variant in over:
+		out[k] = _laid_over(out[k], over[k]) if over[k] is Dictionary and out.get(k) is Dictionary else over[k]
+	return out
+
+
 static func _range(v: Variant, lo: float, hi: float) -> Array:
 	if v is Array and (v as Array).size() >= 2:
 		return [float(v[0]), float(v[1])]
@@ -219,14 +229,20 @@ static func demo_settlements() -> Array:
 
 ## Builds the planner's inputs. `settlements` is Chronicle.get_settlements() (or any array of such records);
 ## `overrides` holds schema keys ("world.size": "tiny"). Returns {"error": "..."} when a data file is missing.
+## `country_rev` (RegionLay.COUNTRY_REV): 0 the near country, by region_rules.json alone; 1 the wide one, wide_country.json laid over it.
 ## The basin is the land it wears in this climate (HomeLand): `home_land` when a journey says which, else as a new journey draws it.
-static func build(seed: int, settlements: Array, focus_settlement_id: int = 0, overrides: Dictionary = {}, home_land := "?") -> Dictionary:
+static func build(seed: int, settlements: Array, focus_settlement_id: int = 0, overrides: Dictionary = {}, home_land := "?", country_rev := 0) -> Dictionary:
 	var knobs := resolve_knobs(overrides)
 	if knobs.is_empty():
 		return {"error": "config schema not found at %s" % DataRoot.schema_path()}
 	var rules: Variant = DataRoot.load_json(RULES_REL)
 	if not (rules is Dictionary):
 		return {"error": "missing %s" % DataRoot.path(RULES_REL)}
+	if country_rev >= 1:
+		var wide: Variant = ThemeData.load_json(WIDE_REL)
+		if not (wide is Dictionary) or not ((wide as Dictionary).get("rules") is Dictionary):
+			return {"error": "missing %s" % WIDE_REL}
+		rules = _laid_over(rules as Dictionary, (wide as Dictionary)["rules"])
 	var basin: Variant = DataRoot.load_json(BASIN_REL)
 	if not (basin is Dictionary):
 		return {"error": "missing %s" % DataRoot.path(BASIN_REL)}

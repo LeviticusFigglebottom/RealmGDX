@@ -10,6 +10,9 @@ extends RefCounted
 
 const SUB_NAME := "region_lay"
 const SCHEMA_VERSION := 1
+## The country a journey begun today gets (ValleySession.country_rev). Raised by one whenever new journeys get another kind of country;
+## what a lower number means is never changed again (RegionPlanInputs.build).
+const COUNTRY_REV := 1
 
 var records: Dictionary = {}          # "seed:focus" -> {"rows": String, "facts": String}
 

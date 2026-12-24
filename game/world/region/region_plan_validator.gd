@@ -323,6 +323,16 @@ func _check_hamlets(minimal: bool, rules: Dictionary) -> void:
 					_err("%s: %.0f m from '%s', under %.0f m" % [where, (o["pos"] as Vector2).distance_to(pos), String(o["id"]), min_sp])
 	if hubs != 1:
 		_err("hamlets: %d hubs, wants 1" % hubs)
+	var far: Dictionary = rules.get("far", {})
+	if not far.is_empty():                  # the wide country: home's own, a town, a city and the villages round the way
+		var parts := {}
+		for h2: Variant in hamlets:
+			if h2 is Dictionary:
+				var part := String((h2 as Dictionary).get("part", ""))
+				parts[part] = int(parts.get(part, 0)) + 1
+		if int(parts.get("town", 0)) != 1 or int(parts.get("city", 0)) != 1:
+			_err("hamlets: %d towns and %d cities, the wide country wants one of each" % [int(parts.get("town", 0)), int(parts.get("city", 0))])
+		outlying -= int(parts.get("town", 0)) + int(parts.get("city", 0)) + int(parts.get("village", 0))
 	if not minimal and (outlying < 3 or outlying > 4):
 		_err("hamlets: %d outlying hamlets, wants 3 or 4" % outlying)
 

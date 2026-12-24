@@ -85,6 +85,9 @@ const GROUND_REV := VoxelTerrainField.NEWEST_REV
 ## The number the home valley's cells are made by, kept for the journey's whole life: begun before the natural slopes (under 2), it
 ## stays on its stepped ground, to the last cell (VoxelTerrainField.land_rev). A save without the field is of the ground its ground_rev says.
 var home_land_rev: int = GROUND_REV
+## Which country this journey was begun in (RegionLay.COUNTRY_REV), kept for its whole life: 0 = the near country of a few hamlets,
+## 1 = the wide one with a real town and a real, far city (docs/slice/region/PLAN_FORMAT.md section 13). A save without the field is of 0.
+var country_rev: int = RegionLay.COUNTRY_REV
 var ground_rev: int = GROUND_REV               # what a save writes
 var saved_ground_rev: int = GROUND_REV         # what the save this journey was loaded from said
 var plants_rev: int = KeptPlaces.REV           # whose plants he has walked among (a save without the number: older ones)
@@ -829,6 +832,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	# on stands on its own seed for now, because the country's plan meets the valley's rim by it.
 	home_land_seed = int(opts.get("home_land_seed", world_seed if _DataRoot.country_on() else HOME_LAND))
 	home_land_rev = int(opts.get("home_land_rev", GROUND_REV))
+	country_rev = int(opts.get("country_rev", RegionLay.COUNTRY_REV))
 	var land_word := String(opts.get("home_land", HomeLandT.begin(preset_name, own_rules, overrides, world_seed)))
 	lands_told = land_word != "?"          # "?": on the road in a journey from before the word
 	home_land = HomeLandT.known(land_word)
@@ -3306,6 +3310,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		plants_rev = 0
 		kept_places = []
 		home_land_rev = 0
+		country_rev = 0
 		home_land_seed = world_seed      # a save from before the valley kept its own state
 		home_land = ""
 		lands_told = false
@@ -3813,6 +3818,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			"world_seed": _session.world_seed,
 			"home_land_seed": _session.home_land_seed,
 			"home_land_rev": _session.home_land_rev,
+			"country_rev": _session.country_rev,
 			"ground_rev": _session.ground_rev,
 			"plants_rev": _session.plants_rev,
 			"jump_in_year": _session.jump_in_year,
@@ -3902,6 +3908,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		_session.plants_rev = int(vs.get("plants_rev", 0))
 		_session.kept_places = KeptPlaces.from_save(vs.get("kept_places"))
 		_session.home_land_rev = int(vs.get("home_land_rev", _session.saved_ground_rev))
+		_session.country_rev = int(vs.get("country_rev", 0))
 		restored_shared = true
 		_session.jump_in_year = int(vs.get("jump_in_year", _session.jump_in_year))
 		_session.active_settlement_id = int(vs.get("active_settlement_id", _session.active_settlement_id))
@@ -4077,7 +4084,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			return "TRVL.kept_places must be an Array"
 		if vs.has("journey") and not (vs["journey"] is Dictionary):
 			return "TRVL.journey must be a Dictionary"
-		for nk: String in ["world_seed", "home_land_seed", "home_land_rev", "ground_rev", "plants_rev", "jump_in_year", "active_settlement_id"]:
+		for nk: String in ["world_seed", "home_land_seed", "home_land_rev", "country_rev", "ground_rev", "plants_rev", "jump_in_year", "active_settlement_id"]:
 			if vs.has(nk) and not ValleySession._is_num(vs[nk]):
 				return "TRVL.%s must be numeric" % nk
 		var st: Variant = vs.get("structure_states", {})
