@@ -1,7 +1,7 @@
 # RES 1224_233500_switch-first-a_gt7
-- **in work, 9 to go**, GT7, 2026-12-24 23:56 UTC. claude/cloud-t-switch d7bfed25c, REALM_REGION unset (the open country ON). **Taken by GT7, 23:28 UTC the last of them: test_esc_hamlet_inn, test_we_horse_e2e, test_inn_hour, test_town_work_time, test_town_fair_day, test_wild_encounter_save, test_world_furnished_inn, test_orientation_save_and_multislot, test_flagon_night_counts, test_ws9_census_inn, test_inn_town, test_four_slot_lockstep_soak, test_db_site_after, test_db_barrow_traps.** What is not named here is not mine.
+- **in work, 7 to go**, GT7, 2026-12-24 23:58 UTC. claude/cloud-t-switch d7bfed25c, REALM_REGION unset (the open country ON). **Taken by GT7, 23:28 UTC the last of them: test_esc_hamlet_inn, test_we_horse_e2e, test_inn_hour, test_town_work_time, test_town_fair_day, test_wild_encounter_save, test_world_furnished_inn, test_orientation_save_and_multislot, test_flagon_night_counts, test_ws9_census_inn, test_inn_town, test_four_slot_lockstep_soak, test_db_site_after, test_db_barrow_traps.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **4 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 5 suites.
+- **6 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 7 suites.
 
 - **`test_we_horse_e2e`: the switch's.** Country on: AWAY, BUY, BAGS, SAVE red (4); the same sha with REALM_REGION=0: green. In another town horses of home stand at a rail ([3, 1]), beside her the prompt is "Harrow's Stable" and not her name, and after the load he is not in the saddle.
 - `test_esc_hamlet_inn` is green but reaches 8.1 GB with the country on.
@@ -22,3 +22,5 @@
 | test_esc_hamlet_inn | d7bfed25c | pass | 324 | 8.1 | yes |
 | test_town_work_time | d7bfed25c | pass | 173 | 4.1 | yes |
 | test_town_fair_day | d7bfed25c | pass | 279 | 4.2 | yes |
+| test_world_furnished_inn | d7bfed25c | pass | 96 | 3.4 | yes |
+| test_orientation_save_and_multislot | d7bfed25c | pass | 64 | 2.5 | yes |
