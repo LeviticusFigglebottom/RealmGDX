@@ -13,6 +13,7 @@ Taken by GT6, 24 December 01:14 UTC, since GT7 has more than 500 rows of next5 b
 - **test_w_watch_comes WF2, WF3:** after the granary's fire 0 of 8 speak of it; the town's reasons hold only "plenty" and its fire is empty. Green on the playtest line 5ab9c11b (GT3). Runs on the base next6 now (row "base_next6").
 - **Names:** test_people_save is on no commit; test_ws5b_people_save, the nearest, runs in its place. test_town_rhythm is not on this commit either.
 - **test_sk_magic_law ML5** runs on the base next6 too (row "base_next6").
+  Cause: the row wants exactly one message on the screen (`toasts.size() == 1`). The licence warning came once, as it should; "Isolde of Quenunmund is asking for you: outside the Flagon." came beside it. The law itself held.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
