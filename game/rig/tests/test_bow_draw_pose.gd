@@ -48,7 +48,7 @@ func _measure(actor: RigActor, bow: Node3D) -> Dictionary:
 func _aimed(actor: RigActor, bow: Node3D, up: float) -> float:
 	for i in 20:
 		actor.anim.aim_off = Vector2(0.0, deg_to_rad(up))
-		actor.anim.aim_w = 1.0
+		actor.anim.aim_w = 1.0 + DT / RigAnimator.AIM_UP_S      # (no wind-up runs here: the animator takes a tick's worth off again)
 		actor._pose(actor.anim.evaluate(DT))
 	var way := actor.global_transform.basis.orthonormalized() * RigAim.way(0.0, deg_to_rad(up))
 	return rad_to_deg((bow.get("arrow_node") as Node3D).global_basis.z.angle_to(way))

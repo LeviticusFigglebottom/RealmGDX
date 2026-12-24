@@ -357,8 +357,10 @@ const BOW_DRAWN := {hips = Vector3(0, -78, 0), torso = Vector3(0, -6, 0), head =
 	r = {fist = Vector3(-7.2, 6.8, 2.4), fwd = Vector3(-0.25, 0.93, -0.28), up = Vector3(-0.5, 0.0, -0.87)}}
 
 ## The nock (bow wind-up, before the draw): the string hand goes back to the quiver at the right hip, the body
-## still in its ready turn (combat-anim; RigAnimator._bow_spec).
+## still in its ready turn (combat-anim; RigAnimator._bow_spec), the bow before his breast, clear of his face: it comes up
+## to the eye with the arrow on it.
 const BOW_NOCK := {hips = Vector3(0, -48, 0), torso = Vector3(0, -18, 0), head = Vector3(0, 62, 0),
+	l = {fist = Vector3(11.5, 3.2, 5.6), fwd = Vector3(-0.013, 0.990, 0.119), up = Vector3(-0.995, 0.0, -0.105), pole = Vector3(0.2, -1.0, -0.4)},
 	r = {wrist = Vector3(-6.6, 3.0, -0.8), out = Vector3(-1.0, 0.0, 0.0), pole = Vector3(-0.6, -0.4, 0.6)}}
 
 ## The loose: the string hand flies back past the right ear, open; the bow hand punches through and sags; the

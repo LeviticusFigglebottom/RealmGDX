@@ -90,7 +90,7 @@ var _aim := Vector3.ZERO          # the pose's &"aim" (RigAim)
 # The arm that draws the string: the elbow behind the hand on the arrow's own line, a little over it, and the shoulder blade
 # goes (voxels at most) to where that elbow can be.
 static var STRING_RISE := 0.10            # m of up to a metre back
-static var STRING_BLADE := 2.8
+static var STRING_BLADE := 3.2
 const STRING_FORE := 0.25
 var _string_line := Vector3.ZERO          # world, while that arm is laid
 var _string_w := 0.0
