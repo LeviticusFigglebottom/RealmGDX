@@ -2,6 +2,10 @@
 - branch: claude/prod-weapons-aim @ 7c73c530; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 8 pass, 1 not green; SCRIPT ERROR 0
 
+GT3 ran all rows of this request (RES_1224_023119_weapons.md); these are the last eight a second time.
+
+**test_fix_companions, FC8: chance, not this branch. One of three runs on 7c73c530 is red (mine; my repeat and GT3's are green).** In the red one the words of the rest stood there, but by the time E went down a follower had come nearer and the prompt was "Speak with Vespera the Cutpurse": the key opened her talk and not the inn's card, so nobody slept. It can happen to a player with a full party at the Flagon as well; the place's prompt could hold its own while a mere follower walks by. For the people lane, no hurry.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_overhaul_p6a_weapons | --fixed-fps 60 | PASS | 4 | 0.3 | 0 | - | 7c73c530 |
