@@ -1,4 +1,4 @@
-# Result 1224_191029_dungeons (part, 3 to come, 21:41 UTC, by GT8)
+# Result 1224_191029_dungeons (part, 4 to come, 21:42 UTC, by GT8)
 - branch: claude/prod-cave-walls@0f9df624; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -156,4 +156,6 @@ test_site_dungeon_build runs at its own seeds in four parts by --kinds (build_1 
 **test_site_presets P2b is the old one of the content branch:** tower_downward, one way 40 wide where 48 are wanted, red on claude/prod-content 98de7669 too (RES_1224_013708); green on claude/prod-puzzles-by-hand 162dd335 and claude/prod-words-whole 5f76546d.
 
 **test_site_puzzles is red only in T1, and that is the branch, not the load: 113.4 s of 90 with every other game suspended** (119.4 s with three beside it). On the same box, quiet: 56.7 s on claude/prod-words-whole 5f76546d (alone) and 64.6 s on claude/prod-hands-torch a7a073fd (nearly alone). So the plans or their riddles take about twice as long here; which of them is not traced. (This branch does not hold 162dd335 yet, and the test file itself is older here, so a merge may already mend it.) Every other row is green.
+
+**test_wide_bodies WB4: one boss stays stuck,** ice_cavern seed 1 level 1, room L1R00, 1.13 m wide, put at (872, 24, 328). BASE_162dd335_wide_bodies_ice_cavern is the same kind on claude/prod-puzzles-by-hand, without the content branch.
 
