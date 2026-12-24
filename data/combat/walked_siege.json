@@ -18,6 +18,8 @@
   "assault": {"town_n": 5, "besieger_n": 5, "per_day": 1, "pay_cp": 60, "relief_days_on_hold": 1},
   "sneak": {"cost_cp": 30, "grain": 600, "base_chance": 0.55, "per_standing": 0.08, "per_breach": -0.05, "min_chance": 0.2, "max_chance": 0.85, "caught_hours": 8, "hours": 4, "per_day": 1},
   "bargain": {"cp_per_troop": 2, "min_cp": 40, "max_cp": 400, "truce_days": 3},
+  "own_town_doc": "Joining the assault on a town one has ties to (game/scenes/valley/siege_turncoat.gd): the deed of the faction ledger and how heavy it is the first day of a siege and each further one; the standing with the town from which its people know him well; the price the watch asks, over the petty crimes' cap (120) and at most 300, wearing off by 6 a day like any other.",
+  "own_town": {"ledger_deed": "betray_ally", "magnitude": 1.0, "again_magnitude": 0.4, "known_standing": 50, "fine_cp": 180},
   "after_days": 20,
   "burnt_sites": ["cottage_ne", "cottage_n", "cottage_nw"],
   "wall_dist_m": 24.0,

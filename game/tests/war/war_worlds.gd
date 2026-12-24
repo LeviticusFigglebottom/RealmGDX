@@ -69,6 +69,48 @@ static func town_where(preset: String, way: String, fits: Callable, first := 11)
 	return 0
 
 
+## SETUP (S27): every other living realm makes war on the realm of town `sid`, the hosts of its enemies count `men`, and `ch` runs until
+## one of them lies before the town (at most `days`). The days it took, -1 when none came.
+static func besiege(ch: Object, sid: int, men: int, days := 70) -> int:
+	var owner := int(row_of(ch, sid).get("owner", 0))
+	for r: Dictionary in ch.call(&"get_realms"):
+		if bool(r.get("alive", false)) and int(r.id) != owner and int(r.get("leader", 0)) != 0:
+			ch.call(&"debug_declare_war", int(r.id), owner)
+	for q in days * 4:
+		enemy_hosts(ch, owner, men)
+		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 360)
+		var row := row_of(ch, sid)
+		if int(row.get("owner", 0)) != owner:
+			return -1
+		if bool(row.get("besieged", false)):
+			return q / 4
+	return -1
+
+
+## SETUP: every host that is not realm `owner`'s counts `men`.
+static func enemy_hosts(ch: Object, owner: int, men: int) -> void:
+	for p: Dictionary in ch.call(&"get_parties"):
+		if String(p.get("kind", "")) == "army" and int(p.get("owner", 0)) != owner:
+			ch.call(&"debug_set_host_troops", int(p.id), men)
+
+
+static func row_of(ch: Object, sid: int) -> Dictionary:
+	for t: Dictionary in ch.call(&"get_settlements"):
+		if int(t.id) == sid:
+			return t
+	return {}
+
+
+## The first seed of `preset` whose largest town, where a newcomer begins, can be besieged so.
+static func home_besieged(preset: String, men: int, first := 7) -> int:
+	for sd: int in [first] + range(1, 21):
+		var ch := grow(preset, sd, "")
+		if besiege(ch, int(Knobs.first_town(ch).get("id", 0)), men) >= 0:
+			print("  the world: %s, seed %d (his town under siege)" % [preset, sd])
+			return sd
+	return 0
+
+
 # ------------------------------------------------------------------ what a journey may need
 
 ## What the crown of `r` could declare, the most men first.
