@@ -1,15 +1,15 @@
-# Result 1224_215139_country-map_gt8 (final, 22:03 UTC, by GT8)
+# Result 1224_215139_country-map_gt8 (final, 22:50 UTC, by GT8)
 - branch: claude/prod-ui-country-map@1a506f24; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
-| part | rc | s | SCRIPT ERROR | leak lines |
-|---|---|---|---|---|
-| test_compass_goal | 1 | 160 | 0 | 1 |
-| test_controls_remap_page | 0 | 96 | 0 | 0 |
-| test_map_country | 1 | 283 | 0 | 1 |
-| test_map_old_save | 0 | 230 | 0 | 1 |
-| test_map_truth | 1 | 202 | 0 | 1 |
-| test_map_wide | 0 | 3 | 0 | 0 |
-| test_text_fit_largest | 0 | 105 | 0 | 0 |
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| test_compass_goal | **FAIL** | 1 | 160 | 0 | 1 |
+| test_controls_remap_page | PASS | 0 | 96 | 0 | 0 |
+| test_map_country | **FAIL** | 1 | 283 | 0 | 1 |
+| test_map_old_save | PASS | 0 | 230 | 0 | 1 |
+| test_map_truth | **FAIL** | 1 | 202 | 0 | 1 |
+| test_map_wide | PASS | 0 | 3 | 0 | 0 |
+| test_text_fit_largest | PASS | 0 | 105 | 0 | 0 |
 
 **test_compass_goal** (rc=1, 160 s)
 ```
