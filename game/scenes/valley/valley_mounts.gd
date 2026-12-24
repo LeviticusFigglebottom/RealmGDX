@@ -136,6 +136,16 @@ func _actor(slot: int) -> RigActor:
 
 # ------------------------------------------------------------------ building
 
+const RAIL_M := 7.9                  # the hitching rail stands no further from the road's edge
+
+var _stale := false                   # the ground under it is another (ValleyWorld.ground_is_another)
+
+
+func _on_ground() -> void:
+	_stale = true
+	build.call_deferred(world, visuals)
+
+
 ## Places the stable, the stablemaster and the horses on `p_world` (idempotent per world), wires the save capture,
 ## and puts back what the last load restored.
 func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "headless") -> void:
@@ -145,9 +155,12 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 	var ad := ValleyMountSave.adapter_of(sess) if sess != null else null
 	if ad != null:
 		ad.capture_slot = Callable(self, &"capture_slot")
-	if p_world != world or stable.is_empty():
+	if not p_world.ground_is_another.is_connected(_on_ground):
+		p_world.ground_is_another.connect(_on_ground)
+	if p_world != world or stable.is_empty() or _stale:
 		var lt := Time.get_ticks_usec()       # P1 perf round nine: load-trace spans for the parts of the build
 		_clear()
+		_stale = false
 		world = p_world
 		visuals = p_visuals
 		terrain = HorseTerrain.new(world)
@@ -206,9 +219,13 @@ func _place_stable() -> void:
 	var spec := {"id": String(sd.get("prop", "belorgard_stable")), "kind": "stable", "mech": "stable", "prop": String(sd.get("name", "")),
 		"want": Vector2(float(want_a[0]), float(want_a[1])), "search": float(sd.get("search", 14.0)),
 		"face": String(sd.get("face", "road")), "road_min": float(sd.get("road_min", 2.0))}
+	if world.landscape.land_rev >= VoxelTerrainField.SLOPES_REV:
+		spec["road_max"] = RAIL_M        # on the slopes level ground lies in more places, some far from the road; an old journey's stays where it is
+		spec["further"] = 26.0
 	var gp := ValleyGroundedProps.of(host)
 	var rec: Dictionary = {}
 	var lt := Time.get_ticks_usec()
+	gp.build(world, visuals)               # they come first, on this ground
 	if gp.world == world:
 		rec = gp._place(spec)
 	LoadTrace.add("mounts.stable_place", lt)
@@ -368,7 +385,7 @@ func ground_kind(p: Vector3, on_road := false) -> StringName:
 	match s:
 		VoxelPalette.Surface.GRASS, VoxelPalette.Surface.LEAF:
 			return &"dirt" if on_road else &"turf"
-		VoxelPalette.Surface.STONE, VoxelPalette.Surface.METAL, VoxelPalette.Surface.GLASS:
+		VoxelPalette.Surface.STONE, VoxelPalette.Surface.METAL, VoxelPalette.Surface.GLASS, VoxelPalette.Surface.PANE:
 			return &"stone"
 		VoxelPalette.Surface.WOOD:
 			return &"wood"
@@ -547,6 +564,8 @@ func mount(slot: int, horse_id: String = "bramble") -> Dictionary:
 		var pc := ctrl as PlayerController
 		_cam_saved[slot] = {"dist": pc.tp_distance, "height": pc.tp_height, "fov": pc.tp_fov_offset}
 		pc.swing_view(hb.heading)
+	if slot == _slot():
+		_sync_prompt()
 	mounted.emit(slot, horse_id)
 	return {"ok": true, "error": ""}
 
@@ -826,7 +845,7 @@ func _own_interact_target(slot: int) -> Dictionary:
 		if StringName(by.get("act", &"")) == &"barrow" and float(by["distance_m"]) < best_d:
 			best = {}
 			best_d = INF
-	if not stable.is_empty():
+	if not stable.is_empty() and not AwayTown.is_away(host):   # cloud Y: Harrow's Stable is the home town's
 		var dc := Vector2(a.global_position.x - stable_anchor().x, a.global_position.z - stable_anchor().z).length()
 		if dc <= STABLE_REACH_M and dc < best_d:
 			best_d = dc
@@ -932,6 +951,9 @@ func _toast(line: String) -> void:
 ## The prompt the local player should read now ("" none): "[@interact] Dismount", "[@interact] Mount Bramble".
 ## The marker names the action; the HUD draws the key the player has bound to it (UiKeyCap.marker_cap).
 func prompt_for(slot: int) -> String:
+	var a := _actor(slot)
+	if a != null and a.anim != null and a.anim.mount_active():
+		return ""                                # on his way up, or down
 	if riding.has(slot):
 		return "[@interact] %s" % MountData.prompt("dismount")
 	match String(interact_target(slot).get("kind", "")):
@@ -978,7 +1000,7 @@ func open_stable_card(slot: int) -> void:
 ## mount-b: whether Maud is up and about (her schedule has her somewhere in the yard, not asleep in the loft). She
 ## trades only then.
 func master_awake() -> bool:
-	return String(master_entry_at(_clock_minute()).get("at", "")) != ""
+	return not AwayTown.is_away(host) and String(master_entry_at(_clock_minute()).get("at", "")) != ""
 
 
 func card_choices(slot: int) -> Array:
@@ -1168,7 +1190,7 @@ static func _door_x(x: float) -> float:
 
 func _tick_master(dt: float) -> void:
 	master_entry = master_entry_at(_clock_minute())
-	var at := String(master_entry.get("at", ""))
+	var at := String(master_entry.get("at", "")) if not AwayTown.is_away(host) else ""
 	var goal := at if at != "" else "stall_l"
 	var target: Vector3 = stable.get(goal + "_groom", stable.get(goal, master_pos))
 	if goal != _master_goal or master_path.is_empty():

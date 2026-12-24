@@ -255,7 +255,7 @@ Before the journey: new_journey, theme_choice, mods stay as they are.
 - The **codex** (pause menu, title) still has chapters VII-X quoting the old houses' and pillars' tables, and the
   waystones still mark three of a chapter's entries as discovered (`test_waystone_stones` expects it): the codex's owner.
 - The **joined businesses** are all region-only kinds (`docs/cloud/ct/REACH.md`): with the region off a default journey
-  meets Belorgard's seven, not these. They are proved in a planned city laid into the valley (`town_life_extra_towns`).
+  meets Belorgard's seven, not these. They are proved in the country's own city (Quenarbrook, seed 5, `REALM_REGION=1`).
 - The **guild** and **learned** standings now come from a person's role only, since the institutions hub is no longer
   built by opening the ledger (`who_may.gd`).
 - **Homestead**: hiding the page removes the only panel view of N's family records; N's family is met at its own cards.

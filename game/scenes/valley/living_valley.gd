@@ -60,6 +60,9 @@ const DEV_SHORTCUT_ARG := "--dev-shortcuts"
 ## P1 perf: an autosave is read off the session at once and written on a worker, so play does not stop for it. Off in
 ## headless runs: their checks read the file the moment the call returns (test_autosave_background covers the worker).
 var autosave_behind_play := DisplayServer.get_name() != "headless"
+## Cloud X: the hours of a sleep or a long wait pass a little a frame behind the loading card (ValleyOrientation.pass_then).
+## Off headless for the same reason; test_sleep_frame turns it on and holds both ways to the same world.
+var hours_behind_card := DisplayServer.get_name() != "headless"
 ## Opt-in toggle for legacy village-square booth props (false by default for a clean Belorgard Village Green).
 @export var show_legacy_kiosk_props := false
 
@@ -273,6 +276,7 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 	var travel_back := mode == "realm_travel" and _initial_load_path != "" and FileAccess.file_exists(_initial_load_path)
 	if int(session_config.get("home_land_seed", 0)) > 0:      # back from another scene: the ground this journey stands on
 		opts["home_land_seed"] = int(session_config["home_land_seed"])
+		opts["home_land_rev"] = int(session_config.get("home_land_rev", ValleySession.GROUND_REV))
 	if travel_back:
 		# The travel snapshot replaces the whole session right after boot, so boot the cheapest world.
 		opts["jump_in_year"] = 0
@@ -309,7 +313,7 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 ## The journey as realm travel carries it (WS1): seed, preset, overrides, start settlement, background, the OPENING
 ## preset for the inn, and the theme. The launcher merges this into every hop so no realm boots seed 1 by default.
 func journey_state() -> Dictionary:
-	ValleyPassage.finish(self)             # a defeat's hours are whole before anything is carried on
+	settle_fall()             # a defeat's hours are whole before anything is carried on
 	var out := {
 		"seed": valley_seed,
 		"preset": String(session_config.get("preset", "old_empire")),
@@ -320,6 +324,7 @@ func journey_state() -> Dictionary:
 	if session != null:
 		out["seed"] = session.world_seed
 		out["home_land_seed"] = session.home_land_seed
+		out["home_land_rev"] = session.home_land_rev
 		out["preset"] = session.preset_name
 		out["theme_id"] = session.theme_id
 		out["settlement_id"] = session.active_settlement_id
@@ -362,7 +367,7 @@ func _register_hero_name() -> void:
 func export_travel_snapshot(path: String) -> Dictionary:
 	if session == null or session.chronicle == null:
 		return {"ok": false, "error": "session not booted"}
-	ValleyPassage.finish(self)
+	settle_fall()
 	var summary := session.last_voxel_state_summary.duplicate(true)
 	if road_encounters != null and is_instance_valid(road_encounters):
 		summary["road_encounters_state"] = road_encounters.export_state_dict()
@@ -1724,6 +1729,7 @@ func _spawn_local_player() -> void:
 	player_ctrl.can_recapture_mouse = Callable(self, &"_can_recapture_live_mouse")
 	# Camera numbers are PlayerController's own now (framed for a scale-1.0 hero); the valley adds nothing.
 	player_ctrl.host_owns_weapon_swap = true
+	world.fight_ctrl_fn = _fighting_controller
 	player_ctrl.cam_pitch = PlayerController.TP_INITIAL_PITCH
 	player_ctrl.set_view(_starting_view())
 	_bind_lock_on_and_aim_hud()
@@ -1765,6 +1771,8 @@ func _plan_defeat() -> void:
 	var traits: Dictionary = (attacker as RigActor).traits if attacker is RigActor else {}
 	var vk := StringName(_down_info.get("victor_kind", &"bandit"))
 	defeat_plan = _ValleyDefeat.resolve(vk, traits, ov, maxi(coin, 0), hash([valley_seed, local_slot, _defeat_seq]))
+	if StringName(_down_info.get("cause", &"")) == &"drown":
+		defeat_plan = _ValleyDefeat.by_water(defeat_plan, maxi(coin, 0))
 	_down_info = {}
 
 
@@ -1786,6 +1794,15 @@ func _wake_from_defeat() -> void:
 		return
 	ValleyOrientation.pass_minutes(self, minutes)
 	_rise_from_defeat(plan)
+
+
+## Nothing is written while he lies there: the fall is told to its end first (its price, its hours, where he wakes), so no
+## save made in those seconds gives him back what it costs.
+func settle_fall() -> void:
+	if player_actor != null and is_instance_valid(player_actor) and player_actor.is_down() and not player_actor.dead and not _bout_lost \
+			and session != null and not ValleyPassage.is_running(self):
+		_wake_from_defeat()
+	ValleyPassage.finish(self)
 
 
 func _rise_from_defeat(plan: Dictionary) -> void:
@@ -1838,6 +1855,12 @@ func _wake_clear_of_foes() -> void:
 		if String(last_defeat.get("outcome", "")) in ["rescued", "debt"] and not delve:
 			to = town
 			woke = "town"
+		elif bool(last_defeat.get("water", false)) and not delve:
+			to = ValleyWater.of(self).nearest_bank(p)      # the water gives him back on the nearest bank
+			woke = "bank"
+			if not to.is_finite():
+				to = town
+				woke = "town"
 		elif not foe_at.is_empty():
 			var flat := Vector2(town.x - p.x, town.z - p.z)
 			var dir := flat.normalized() if flat.length() > 1.0 else Vector2(0.0, 1.0)
@@ -1858,7 +1881,7 @@ func _wake_clear_of_foes() -> void:
 				to = town
 				woke = "town"
 		if to != Vector3.INF:
-			to.y = float(world.landscape.ground_y_at(to.x, to.z)) + 0.1
+			to.y = float(world.ground_y_at(to.x, to.z)) + 0.1
 			world.teleport_player(player_actor, to)
 			player_actor.velocity = Vector3.ZERO
 	if combat_encounters != null and is_instance_valid(combat_encounters):
@@ -1874,6 +1897,11 @@ func _starting_view() -> StringName:
 			and String(prefs_store.get_pref(local_slot, "camera.perspective")) == "first_person":
 		return &"fp"
 	return &"tp"
+
+
+## Whose fight opens the crowns before the lens (ValleyWorld._clear_fight).
+func _fighting_controller() -> PlayerController:
+	return player_ctrl if is_instance_valid(player_ctrl) else null
 
 
 func _lock_on_candidates(p_slot: int = 0) -> Array:
@@ -2564,13 +2592,23 @@ func request_valley_autosave(trigger: String, label: String = "", flush_now: boo
 func flush_valley_autosave(label: String = "", opts: Dictionary = {}) -> Dictionary:
 	if autosave_manager == null or session == null or session.game_session == null or not enable_autosave or is_automated_mode():
 		return {"ok": false, "saved": false, "reason": "disabled"}
+	if player_actor != null and is_instance_valid(player_actor) and player_actor.is_down():
+		settle_fall()
 	var fl_opts := opts.duplicate(true)
 	fl_opts["background"] = bool(opts.get("background", autosave_behind_play))
 	if label != "":
 		fl_opts["label"] = label
+	if bool(fl_opts["background"]) and autosave_manager.can_trigger_now():   # a sleep's save is read behind its card
+		var held := session.game_session
+		if ValleyPassage.hold_save(self, func() -> void: _flush_autosave(held, fl_opts)):
+			return {"ok": true, "code": "", "saved": false, "deferred": false, "started": true, "error": ""}
+	return _flush_autosave(session.game_session, fl_opts)
+
+
+func _flush_autosave(gs: GameSession, fl_opts: Dictionary) -> Dictionary:
 	if autosave_manager.has_pending() and autosave_manager.poll():
 		_unsaved_when_taken = _unsaved_s
-	return autosave_manager.flush_pending(session.game_session, fl_opts)
+	return autosave_manager.flush_pending(gs, fl_opts)
 
 
 func _poll_active_notice_bar(now_ms: int = -1) -> int:
@@ -3046,21 +3084,31 @@ func action_rest_tavern() -> Dictionary:
 		if hud != null:
 			hud.show_toast("The innkeeper looks past you to the door. \"The watch is asking after you. No room here until that's settled.\"")
 		return {"ok": false, "error": "wanted"}
+	var fighting := ValleyRest.fight_refusal(self, local_slot)  # lane N: no room is let in a fight or while a battle is open
+	if fighting != "":
+		if hud != null:
+			hud.show_toast(fighting)
+		return {"ok": false, "error": "fight"}
 	var rests_before := int(session.surfaces.player_state(local_slot).get("rest_count", 0)) if session.surfaces.has_player(local_slot) else 0
 	session.surfaces.submit(local_slot, &"rent_room", {inn_id = &"sunken_flagon", nights = 1})
 	session.surfaces.submit(local_slot, &"rest", {kind = &"sleep", hours = 8})
 	session.surfaces.flush()
-	ValleyOrientation.after_rest(self, rests_before, true)  # prod-quest: a night's rest runs the living clock to first light
 	var rests_after := int(session.surfaces.player_state(local_slot).get("rest_count", 0)) if session.surfaces.has_player(local_slot) else 0
 	if rests_after <= rests_before:  # cloud X: no room was paid for, so no night passed; say so instead of a sleep
 		if hud != null:
 			hud.show_toast("The innkeeper shakes their head: a room is %s and your purse cannot pay it." % VoiceWords.money(session.surfaces.room_rate(&"sunken_flagon")))
 		return {"ok": false, "error": "no_room"}
+	var out := {}
+	var moved := ValleyOrientation.after_rest(self, rests_before, _wake_at_tavern.bind(rests_before, out), true)  # prod-quest: a night's rest runs the living clock to first light
+	return out if not out.is_empty() else moved
+
+
+func _wake_at_tavern(rests_before: int, out: Dictionary) -> void:
 	ValleyNeeds.of(self).after_sleep(local_slot, rests_before)  # lane N needs: the night drained as sleep, then rested
 	if hud != null:
 		hud.refresh(session, world, current_camera_label(), _in_dungeon)
 		hud.show_toast("You take a room for the night and sleep. You wake warm, dry and rested.")
-	return request_valley_autosave(AutosaveManager.TRIGGER_SLEEP, "%s — Tavern Rest" % session.settlement_name(), true)
+	out.merge(request_valley_autosave(AutosaveManager.TRIGGER_SLEEP, "%s — Tavern Rest" % session.settlement_name(), true))
 
 
 ## The waystone speaks on the interaction card. `open_codex_overlay` true opens the codex at its chapter instead
@@ -3668,7 +3716,7 @@ func action_quick_save(quiet := false) -> Dictionary:
 		if hud != null:
 			hud.show_toast("This journey keeps itself: there is no quick save in Ironman.")
 		return err_res
-	ValleyPassage.finish(self)             # a defeat's hours are whole before they are written
+	settle_fall()             # a defeat's hours are whole before they are written
 	var save_summary := session.last_voxel_state_summary.duplicate(true)
 	if road_encounters != null and is_instance_valid(road_encounters):
 		save_summary["road_encounters_state"] = road_encounters.export_state_dict()
@@ -3690,6 +3738,7 @@ func action_quick_load(quiet := false) -> Dictionary:
 	_town_name = _TownName.swap(_town_name, session.recorded_name(session.valley_map.hub_settlement_id()))
 	if bool(res.get("ok", false)):
 		_forget_defeat()
+		ValleyWarBand.of(self).forget_bodies()
 		_unsaved_s = 0.0
 		_unsaved_when_taken = 0.0
 		var idx := hamlet_index_for(session.active_settlement_id)
@@ -3907,6 +3956,12 @@ func _mount_combat_stack() -> void:
 		combat_encounters.enemy_attack_resolved.connect(_on_enemy_attack_resolved)
 
 
+## What a resident says in passing of the town: its quarrel (cloud MQ), else its troubles (ValleyDeeds.town_bark).
+func _town_line(key: String, max_chars: int) -> String:
+	var quarrel := ValleyMatters.town_bark(self, key, max_chars)
+	return quarrel if quarrel != "" else session.deeds.town_bark(local_slot, key, max_chars)
+
+
 ## AI track. `session_config.ai_stack = false` leaves the valley without residents, traffic and wildlife.
 func _ai_stack_enabled() -> bool:
 	return bool(session_config.get("ai_stack", true))
@@ -3934,9 +3989,7 @@ func _mount_ai_stack(force_visuals: bool = false) -> void:
 	})
 	# Cloud P: the residents' barks name the town's troubles (ValleyDeeds.town_bark through TownTalk).
 	if ai_director.residents != null and session != null and session.deeds != null:
-		var dl: ValleyDeeds = session.deeds
-		var sl := local_slot
-		ai_director.residents.town_line_fn = func(key: String, max_chars: int) -> String: return dl.town_bark(sl, key, max_chars)
+		ai_director.residents.town_line_fn = _town_line
 	# Cloud X voice: the residents and road people speak through the session's LineMemory (no line twice in a day),
 	# by the weather.
 	if ai_director.gate != null and session != null:
@@ -5491,6 +5544,8 @@ func _sync_district_banner(force: bool = false) -> bool:
 	if world == null or hud == null or player_actor == null or not is_instance_valid(player_actor):
 		return false
 	var dist_name := dungeon_place_name() if _in_dungeon else world.get_district_at(player_actor.global_position, _last_district_name)
+	if AwayTown.is_away(session):   # cloud Y: the same ground, another town's name on it
+		dist_name = dist_name.replace(ValleyMap.HOME_NAME, session.settlement_name())
 	if not force and dist_name == _last_district_name:
 		return false
 	_last_district_name = dist_name

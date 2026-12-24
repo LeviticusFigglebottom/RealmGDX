@@ -15,6 +15,8 @@ instance uniform float glow_boost = 1.0;   // VoxelGear.StaffRig: the crystal br
 // 0 = solid .. 1 = gone: an ordered-dither cut (no blending, no sorting, no extra draw), set per character
 // by ActorFader when the figure stands between a third-person camera and its hero. Shadows stay whole.
 instance uniform float fade = 0.0;
+// 0 dry .. 1 come out of the water: hair, cloth and leather darker, with a little sheen (VoxelRig.soak)
+instance uniform float wet = 0.0;
 // Wood and leather: a hint of sheen only. At 0.25 the side of a brown boot in a low sun turned as pale as a bare foot.
 // No test sees a highlight: after a change look at rig/figure/tools/heads.gd only=leather.
 uniform float leather_spec = 0.06;
@@ -99,6 +101,13 @@ void fragment() {
 			ALBEDO *= mix(vec3(1.0), vec3(1.0, 0.94, 0.86), pale);
 			EMISSION = ALBEDO * vec3(0.115, 0.072, 0.036) * pale;
 		}
+	}
+	if (wet > 0.0 && glow < 0.5 && mirror <= 0.0) {
+		float skin = abs(kind - KIND_SKIN) < 0.5 ? 1.0 : 0.0;
+		ALBEDO *= mix(1.0, mix(0.62, 0.92, skin), wet);
+		EMISSION *= 1.0 - 0.6 * wet;
+		rough = mix(rough, 0.45, wet);
+		spec = mix(spec, 0.22, wet);
 	}
 	METALLIC = mirror;
 	ROUGHNESS = mirror > 0.0 ? metal_polish : rough;

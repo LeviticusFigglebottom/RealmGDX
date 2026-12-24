@@ -39,6 +39,9 @@ var _tree_shadow := {}              # species -> MultiMeshInstance3D (shadows on
 var _shadow_focus: Array[Vector3] = []
 var _shadow_used := {}             # species -> slots written at the last refresh
 var keep_clear: Array = []          # [Vector3(x, z, radius)] circles flora and cover stay out of (vignettes, buildings)
+var kept: Array[Vector3] = []       # KeptPlaces: where his things lie in an older journey; no plant, but the grass grows
+var built_ground: RefCounted = null         # nature/built_ground.gd: no plant in a fence, a pen, a prop's place or a field, nor within a metre of it
+var _plant_spots := {}              # Belorgard: lattice cell (SCATTER_M) -> Vector3(x, z, half its foot) of every tree, shrub and stone
 var keep_lanes: Array = []          # [[Vector2 a, Vector2 b, half width]] lanes flora stays out of (a wild place's way from the road)
 var keep_rects: Array = []          # [Rect2] lots and yards flora and cover stay out of
 var mill_wheel: Node3D = null       # the watermill's wheel (ValleyWorld turns it)
@@ -106,6 +109,7 @@ func glow_material() -> ShaderMaterial:
 func build(p_landscape: ValleyLandscapeBuilder, p_field: F, opts: Dictionary = {}) -> Dictionary:
 	landscape = p_landscape
 	field = p_field
+	_watering = SitePlan.watering(field.land_rev)
 	world_seed = int(opts.get("seed", 1))
 	visuals = bool(opts.get("visuals", true))
 	var t0 := Time.get_ticks_msec()
@@ -259,6 +263,7 @@ func _mesh_terrain(out: Array, relief: PackedFloat32Array) -> void:
 # the shipped files uses the terrain shipped with it (kind "terrain", the field's identity); any other field only the
 # user cache. A field built without a cache (REALM_NO_FIELD_CACHE) is meshed every time.
 
+var _watering: Array = []            # ValleySitePlan.watering of this ground
 const TERRAIN_CACHE_VERSION := 1
 const TERRAIN_MAGIC := 0x56544D31       # "VTM1"
 const TERRAIN_CACHE_PREFIX := "voxel_terrain_"
@@ -626,6 +631,8 @@ static func _h2(ix: int, iz: int, s: int) -> float:
 
 
 func _clear_of_keepouts(x: float, z: float, pad: float) -> bool:
+	if pad >= 1.5 and KeptPlaces.bars(kept, x, z, pad > 2.0):
+		return false
 	for rc: Rect2 in keep_rects:
 		if x > rc.position.x - pad and z > rc.position.y - pad and x < rc.end.x + pad and z < rc.end.y + pad:
 			return false
@@ -651,6 +658,7 @@ func _xf(x: float, z: float, rot: int, sink := 0.0) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, float(rot) * PI * 0.5), Vector3(sx, field.surface_at(sx, sz) - sink, sz))
 
 
+const FOOT_M := 1.4                  # no shrub, stone or log stands nearer to a tree: its bole would come up through it
 const SCATTER_M := 3.0               # one tree or shrub candidate per cell of this lattice (cell 0 starts at world -256)
 
 
@@ -670,6 +678,8 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 	# cell is filled exactly as the one loop did. A page's block is scanned in line: it is already on a worker.
 	var rows_out: Array = []
 	rows_out.resize(n)
+	var flora_of: RefCounted = page_flora if is_instance_valid(page_flora) else home_flora
+	var climbers := is_instance_valid(flora_of)
 	var scan_row := func(k: int) -> void:
 		var gj := gj0 + k
 		var row: Array = []
@@ -687,7 +697,7 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 			if road < 2.2 or river < 1.2 or y < field.water_level + 0.3:
 				continue
 			var slope := field.slope_at(x, z)
-			if slope > 0.8:
+			if slope > (0.95 if climbers else 0.8):
 				continue
 			var fw := float(b["forest_weight"])
 			var clump := ValleyLandscapeBuilder._vnoise(x * 0.028 + 9.0, z * 0.028 - 4.0, s + 211)
@@ -705,7 +715,9 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 			if mat == F.Mat.SOIL or mat == F.Mat.STUBBLE or mat == F.Mat.YARD or mat == F.Mat.COBBLE or mat == F.Mat.COBBLE_Z or mat == F.Mat.FLAG or mat == F.Mat.KERB or mat == F.Mat.WET:
 				continue
 			var vname := ""
+			var stands_as := ""             # the kind whose hold on a slope counts
 			var is_tree := false
+			var for_tree := false           # it stands in a tree's place, a low plant of a dry land too
 			# Region pages: each point's biome picks its own trees, shrubs and rocks (RegionFlora). Belorgard: none.
 			var pf: Array = page_flora.call(&"choose", x, z, gi, gj, s, b, road, clump, copse) if is_instance_valid(page_flora) else (home_flora.call(&"choose_home", x, z, gi, gj, s, b, road, clump, copse) if is_instance_valid(home_flora) else [])
 			if not pf.is_empty():
@@ -713,7 +725,9 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 					continue
 				vname = pf[0]
 				is_tree = bool(pf[1])
-				if not _clear_of_keepouts(x, z, 3.5 if is_tree else 1.5):
+				stands_as = String(pf[2]) if pf.size() > 2 else vname
+				for_tree = bool(pf[3]) if pf.size() > 3 else is_tree
+				if not _clear_of_keepouts(x, z, 3.5 if for_tree else 1.5):
 					continue
 			elif roll < p_tree:
 				if not _clear_of_keepouts(x, z, 3.5):
@@ -734,16 +748,23 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 					vname = "rocks" if pk < 0.15 + rw * 0.5 else ("deadfall" if (pk > 0.86 and fw > 0.3) else "thicket")
 			if vname == "":
 				continue
+			if is_instance_valid(built_ground) and bool(built_ground.call(&"bars", x, z, is_tree or for_tree)):
+				continue
 			var hr := field.height_range(x, z, 0.7, 0.7)
 			# Trees may straddle a step (the trunk foot is buried); undergrowth stands on one plateau, or a terrace
 			# would cut it into loose bits.
-			if is_tree:
-				if hr.y - hr.x > 0.55:
+			var rise := hr.y - hr.x
+			var steep := rise > 0.55 or slope > 0.8
+			if is_tree or steep:
+				# On a slope only what can hold there, never on bare rock nor on a road's cut bank.
+				if steep and (not climbers or road < 8.0 or mat == F.Mat.ROCK or mat == F.Mat.SCREE or mat == F.Mat.GRAVEL):
 					continue
-			elif not field.is_flat(x, z, 1.5, 1.5):
+				if steep and rise > float(flora_of.call(&"climb", stands_as)):
+					continue
+			elif not field.is_flat(x, z, 1.5, 1.5) and not (climbers and rise > 0.0 and float(flora_of.call(&"climb", stands_as)) > 0.0 and road >= 8.0):
 				continue
 			var xf := _xf(x, z, int(_h2(gi, gj, s + 7) * 4.0))
-			var foot := field.surface_range(x, z, 0.35, 0.35)
+			var foot := field.surface_range(xf.origin.x, xf.origin.z, 0.35, 0.35)      # where it stands, not where it was drawn: a step may lie between
 			xf.origin.y = foot.x - (0.0 if foot.x == foot.y else 0.06)
 			if is_tree:
 				xf.basis = xf.basis.scaled(Vector3.ONE * Bank.TREE_SCALE)
@@ -756,14 +777,24 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 	else:
 		var scan_grp := WorkerThreadPool.add_group_task(scan_row, n, -1, true, "voxel flora scan")
 		LoadTrace.wait_group(scan_grp)
+	var feet := {}                      # lattice cell -> where its tree stands
+	for k in n:
+		for e: Array in rows_out[k]:
+			if bool(e[2]):
+				var foot := Vector2(float(e[3]), float(e[4]))
+				feet[Vector2i(((foot + Vector2(256.0, 256.0)) / G).floor())] = foot
 	for k in n:
 		for e: Array in rows_out[k]:
 			var key: String = e[0]
+			if not bool(e[2]) and _at_a_foot(feet, Vector2(float(e[3]), float(e[4])), within):
+				continue
 			if not buckets.has(key):
 				buckets[key] = []
 			(buckets[key] as Array).append(e[1])
 			var x := float(e[3])
 			var z := float(e[4])
+			if not _page:
+				_plant_spots[Vector2i(int(floor((x + 256.0) / G)), int(floor((z + 256.0) / G)))] = Vector3(x, z, 0.75 if bool(e[2]) else 0.35)
 			if bool(e[2]):
 				tree_n += 1
 				_tree_cells[Vector2i(int(floor(x / 4.0)), int(floor(z / 4.0)))] = true
@@ -774,6 +805,31 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 	return Vector2i(tree_n, under_n)
 
 
+## True if one of Belorgard's trees, shrubs or stones has its foot within `way` of (x, z): for what is put up after them.
+func plant_within(x: float, z: float, way: float) -> bool:
+	var at := Vector2i(int(floor((x + 256.0) / SCATTER_M)), int(floor((z + 256.0) / SCATTER_M)))
+	for j in range(-1, 2):
+		for i in range(-1, 2):
+			var p: Variant = _plant_spots.get(at + Vector2i(i, j))
+			if p is Vector3 and Vector2((p as Vector3).x - x, (p as Vector3).y - z).length() < way + (p as Vector3).z:
+				return true
+	return false
+
+
+## True if a shrub at `p` would stand in a tree's foot. A page's block knows nothing of the trees beyond its edge, which belong to the
+## next one, so there it keeps the same way from the edge itself.
+func _at_a_foot(feet: Dictionary, p: Vector2, within: Rect2) -> bool:
+	if _page and not within.grow(-FOOT_M).has_point(p):
+		return true
+	var at := Vector2i(((p + Vector2(256.0, 256.0)) / SCATTER_M).floor())
+	for j in range(-1, 2):
+		for i in range(-1, 2):
+			var foot: Vector2 = feet.get(at + Vector2i(i, j), Vector2.INF)
+			if foot.distance_squared_to(p) < FOOT_M * FOOT_M:
+				return true
+	return false
+
+
 # ---- what RegionPager uses of this class: a page block's scatter, cover and water are Belorgard's own code over the
 # page's field; the trees that cast shadows are one set for the whole region.
 
@@ -781,6 +837,7 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 func setup_page(p_design: ValleyLandscapeBuilder, p_field: F, from: VoxelOverworld, p_seed: int) -> void:
 	landscape = p_design
 	field = p_field
+	_watering = SitePlan.watering(field.land_rev)
 	bank = from.bank
 	_tuft_inv = from._tuft_inv
 	world_seed = p_seed
@@ -803,6 +860,8 @@ func add_shadow_trees(species: String, cells: Dictionary) -> void:
 		if not _tree_hash.has(species):
 			_tree_hash[species] = {}
 		(_tree_hash[species] as Dictionary).merge(cells, true)
+		if has_meta(&"tree_stock"):         # felled trees stay felled when their page comes again (tree_stock.gd)
+			(get_meta(&"tree_stock") as Object).call(&"laid", species, cells)
 		return
 	if not _tree_shadow.has(species) and not _add_shadow_set(species):
 		return
@@ -1137,7 +1196,7 @@ static func release_shapes(b: CollisionObject3D) -> void:
 ## Trees, rocks, thickets and deadfall collide: one static body per 128 m region, its boxes (Bank.boxes) shared
 ## between every instance of a variant. No child nodes: the shapes hang on the body's shape owners.
 func _build_flora_collision(buckets: Dictionary) -> void:
-	var shapes := {}                    # "name|k" -> BoxShape3D
+	var shapes := {}                    # "name|k" -> its shape
 	var bodies := {}                    # "rx|rz" -> StaticBody3D; what a shot flies through on another, "rx|rz|open"
 	var croot := Node3D.new()
 	croot.name = "FloraCollision"
@@ -1159,7 +1218,7 @@ func _build_flora_collision(buckets: Dictionary) -> void:
 			var qs := xf.basis.x.length() if fine else sc
 			for k in bl.size():
 				var open := Bank.lets_through(bl[k])
-				var wood := not open and (bl[k] as Array).size() > 2
+				var wood := Bank.only_shots(bl[k])
 				var bkey := parts[0] + "|" + parts[1] + ("|open" if open else ("|wood" if wood else ""))
 				if not bodies.has(bkey):
 					var body := StaticBody3D.new()
@@ -1173,11 +1232,9 @@ func _build_flora_collision(buckets: Dictionary) -> void:
 				var b: StaticBody3D = bodies[bkey]
 				var skey := "%s|%d|%.2f" % [vname, k, qs]
 				if not shapes.has(skey):
-					var bs := BoxShape3D.new()
-					bs.size = (bl[k][1] as Vector3) * qs
-					shapes[skey] = bs
+					shapes[skey] = Bank.shape_of((bl[k][1] as Vector3) * qs, Bank.is_round(bl[k]), Bank.corners_of(bl[k]))
 				var o := b.create_shape_owner(b)
-				b.shape_owner_add_shape(o, shapes[skey] as BoxShape3D)
+				b.shape_owner_add_shape(o, shapes[skey] as Shape3D)
 				b.shape_owner_set_transform(o, Transform3D(rot * Bank.lie_of(bl[k]), xf * (bl[k][0] as Vector3)))
 				n += 0 if wood else 1
 	stats["flora_col_boxes"] = n
@@ -1383,6 +1440,7 @@ func bare_cells() -> Dictionary:
 
 func _process(dt: float) -> void:
 	_lod_timer -= dt
+	_within_step(dt, _lod_timer <= 0.0)
 	if _lod_timer > 0.0:
 		return
 	_lod_timer = 0.25
@@ -1432,6 +1490,64 @@ func _follow_the_night() -> void:
 		return
 	var count := get_tree().get_node_count_in_group(WINDOW_LIGHTS)
 	set_night((rig as AtmosphereRig).get_night_factor(), count != _lights_seen)
+
+
+## A window is one pane with two sides. Seen from the street by day it holds the dim of the room; seen from the room it is where the
+## light comes from. The glass cannot know which side the eye is on, so each local camera under a roof between walls is told to the
+## glow shader (`within`: where it is, and how far it has come in, 0 to 1).
+const WITHIN_MAX := 4
+const WITHIN_FADE_S := 0.35
+const WITHIN_UP_M := 7.0
+const WITHIN_SIDE_M := 11.0
+var _within: Array[Vector4] = []
+var _within_goal: Array[float] = []
+
+
+func _within_step(dt: float, look: bool) -> void:
+	if look:
+		var eyes: Array[Vector3] = []
+		if focus_fn.is_valid():
+			eyes = focus_fn.call()
+		var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+		if eyes.is_empty() and cam != null:
+			eyes.append(cam.global_position)
+		var n := mini(eyes.size(), WITHIN_MAX)
+		while _within.size() > n:
+			_within.pop_back()
+			_within_goal.pop_back()
+		for i in n:
+			if i >= _within.size():
+				_within.append(Vector4.ZERO)
+				_within_goal.append(0.0)
+			_within[i] = Vector4(eyes[i].x, eyes[i].y, eyes[i].z, _within[i].w)
+			_within_goal[i] = 1.0 if under_roof(eyes[i]) else 0.0
+	var moved := look
+	for i in _within.size():
+		var w := move_toward(_within[i].w, _within_goal[i], dt / WITHIN_FADE_S)
+		if w != _within[i].w:
+			_within[i].w = w
+			moved = true
+	if moved and visuals:
+		var row := PackedVector4Array()
+		row.resize(WITHIN_MAX)
+		for i in _within.size():
+			row[i] = _within[i]
+		glow_material().set_shader_parameter(&"within", row)
+
+
+## Whether an eye at `p` is in a room: something over it, and walls on six sides of eight at least. (Of four sides three were
+## not enough: under a tavern's eaves its wall, a cottage over the way and a post made a room of the yard.)
+func under_roof(p: Vector3) -> bool:
+	if not is_inside_tree():
+		return false
+	var space := get_world_3d().direct_space_state
+	if space == null or space.intersect_ray(PhysicsRayQueryParameters3D.create(p, p + Vector3(0.0, WITHIN_UP_M, 0.0), 1)).is_empty():
+		return false
+	var walls := 0
+	for k in 8:
+		var d := Vector3.RIGHT.rotated(Vector3.UP, TAU * float(k) / 8.0)
+		walls += 0 if space.intersect_ray(PhysicsRayQueryParameters3D.create(p, p + d * WITHIN_SIDE_M, 1)).is_empty() else 1
+	return walls >= 6
 
 
 ## Sets the lit windows for night factor `t` (0 day .. 1 night); a step under 0.02 is let be.
@@ -1816,6 +1932,18 @@ func _build_dressing(between := Callable()) -> void:
 		elif not bool(st.get("over_road", false)):
 			var fp: Vector3 = pf["size"]
 			keep_clear.append(Vector3(pos.x, pos.y, maxf(float(st["radius"]), minf(maxf(fp.x, fp.z) * 0.4, 6.0))))
+			if is_instance_valid(built_ground):
+				built_ground.call(&"add_thing", xf, Vector2(fp.x, fp.z))
+		if is_instance_valid(built_ground) and not (pf["col"] as PackedVector3Array).is_empty():
+			# What one bumps into, a house's porch and steps too, and it need not lie round the site's middle.
+			if not pf.has("col_box"):
+				var solid: PackedVector3Array = pf["col"]
+				var box := AABB(solid[0], Vector3.ZERO)
+				for v: Vector3 in solid:
+					box = box.expand(v)
+				pf["col_box"] = box
+			var cb: AABB = pf["col_box"]
+			built_ground.call(&"add_thing", xf * Transform3D(Basis.IDENTITY, cb.get_center()), Vector2(cb.size.x, cb.size.z))
 		if pf.has("top") and (pf["top"] as Vector3).is_finite() and String(st["id"]) in smokers:
 			chimneys.append(xf * (pf["top"] as Vector3))
 		if visuals and pf.has("wheel") and mill_wheel == null:
@@ -2585,19 +2713,19 @@ static func _mill_bank(x: float, z: float) -> bool:
 
 
 ## Within `r` of the watering place or the path to it: no bush of the bank grows into it.
-static func _by_watering(p: Vector2, r: float) -> bool:
-	for wp: Array in SitePlan.WATERING:
+func _by_watering(p: Vector2, r: float) -> bool:
+	for wp: Array in _watering:
 		if (wp[0] as Vector2).distance_to(p) < float(wp[1]) + r:
 			return true
 	return false
 
 
 ## How trodden the bank is at (x, z), 0..1: bare damp earth on the watering place and the path to it, no turf (WaterSurface.mesh `worn`).
-static func _trodden(x: float, z: float) -> float:
+func _trodden(x: float, z: float) -> float:
 	if x < -86.0 or x > -72.0 or z < 0.0 or z > 15.0:
 		return 0.0
 	var out := 0.0
-	for wp: Array in SitePlan.WATERING:
+	for wp: Array in _watering:
 		out = maxf(out, 1.0 - smoothstep(float(wp[1]) + 0.1, float(wp[1]) + 0.9, (wp[0] as Vector2).distance_to(Vector2(x, z))))
 	return out
 

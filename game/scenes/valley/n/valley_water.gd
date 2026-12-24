@@ -11,8 +11,9 @@ extends Node3D
 ##     tied up there).
 ##   - Swimming is SwimController's (ValleySession.swim over ValleyWorld.query_water_y: the millpond and the river).
 ##     The valley's rules on top: a swimmer spends stamina (stroking more than treading) and is told to make for the
-##     bank when it runs out; nobody drowns: at no breath the swimmer is forced up gasping and loses a little health
-##     (never below 1), and is warned before that.
+##     bank when it runs out. Under water without breath he has a few seconds (drown_s) to come up, his health running
+##     out; then he is downed, and wakes to a rescue and its price (ValleyDefeat.by_water). He is warned before that, and
+##     told when his armour drags him down.
 ## One node under LivingValley (`of()`), built from ValleyEconomyBinding.after_world_ready, keyed by player slot; the
 ## local slot's interact arrives here before the scene's own (a later child gets _unhandled_input first).
 
@@ -131,6 +132,14 @@ func rowboats() -> RowboatSim:
 
 # ------------------------------------------------------------------ building
 
+var _stale := false                   # the ground under it is another (ValleyWorld.ground_is_another)
+
+
+func _on_ground() -> void:
+	_stale = true
+	build.call_deferred(world, visuals)
+
+
 ## Places the post and the boats' carriers on `p_world` (idempotent per world), wires the save capture and puts back
 ## what the last load restored.
 func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "headless") -> void:
@@ -140,8 +149,12 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 	var ad := ValleyWaterSave.adapter_of(sess) if sess != null else null
 	if ad != null:
 		ad.capture_boats = Callable(self, &"capture_slot")
-	if p_world != world:
+		ad.capture_body = Callable(self, &"capture_body")
+	if not p_world.ground_is_another.is_connected(_on_ground):
+		p_world.ground_is_another.connect(_on_ground)
+	if p_world != world or _stale:
 		_clear()
+		_stale = false
 		world = p_world
 		visuals = p_visuals
 		post_pos = _find_post()
@@ -149,6 +162,8 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 			_build_post_visual()
 	if ad != null and ad.load_seq != _seen_load:
 		_seen_load = ad.load_seq
+		var body: Variant = ad.take_restored(_slot(), "body")
+		restore_body(_slot(), body as Dictionary if body is Dictionary else {})
 		var r: Variant = ad.take_restored(_slot(), "hire")
 		apply_restored(_slot(), r as Dictionary if r is Dictionary else {})
 	_sync_boats()
@@ -172,6 +187,7 @@ func _exit_tree() -> void:
 	var ad := ValleyWaterSave.adapter_of(sess) if sess != null else null
 	if ad != null:
 		ad.capture_boats = Callable()
+		ad.capture_body = Callable()
 	for slot: Variant in aboard.keys():
 		_release_rider(int(slot), false)      # the valley is going: nothing to take up again
 	aboard.clear()
@@ -703,23 +719,44 @@ func _tick_swim(slot: int, dt: float) -> void:
 		_warn(slot, "breath", prompt("breath"))
 	elif breath > rf("swim", "warn_breath", 35.0):
 		_warned.erase("%d:breath" % slot)
-	if breath <= 0.0 and under and not _gasp_lock.has(slot):
-		_gasp(slot, a, float(sst.get("water_y", a.global_position.y)))
-	elif breath > 10.0:
+	if under and float(sst.get("armour_mass_kg", 0.0)) > SwimController.HEAVY_ARMOUR_KG:
+		_warn(slot, "armour", prompt("armour"))
+	elif not under:
+		_warned.erase("%d:armour" % slot)
+	if a.is_down() or a.vitals == null:
 		_gasp_lock.erase(slot)
+	elif breath <= 0.0 and under:
+		_gasp_lock[slot] = true
+		_drown(a, dt)
+	elif not under and _gasp_lock.has(slot):
+		_gasp_lock.erase(slot)
+		gasps += 1
+		_toast(prompt("gasp"))
+		gasped.emit(slot)
 
 
-## Nobody drowns: forced to the surface, a little health lost (never below 1).
-func _gasp(slot: int, a: RigActor, water_y: float) -> void:
-	_gasp_lock[slot] = true
-	gasps += 1
-	if is_finite(water_y):
-		a.global_position.y = water_y - SwimController.BODY_HEIGHT * SwimController.TARGET_FLOAT_FRAC
-	a.velocity.y = 0.0
-	if a.vitals != null:
-		a.vitals.hp = maxf(1.0, a.vitals.hp - rf("swim", "gasp_hp", 8.0))
-	_toast(prompt("gasp"))
-	gasped.emit(slot)
+## No breath and still under: a few seconds in which he can yet come up, and then the water has him. That is a defeat like
+## any other (ValleyDefeat.by_water: a rescue and its price), a death only where the journey has permadeath.
+func _drown(a: RigActor, dt: float) -> void:
+	a.vitals.hp = maxf(0.0, a.vitals.hp - a.vitals.max_hp * dt / maxf(rf("swim", "drown_s", 4.0), 0.1))
+	if a.vitals.hp <= 0.0:
+		a.drown()
+
+
+## The nearest dry, walkable ground to `p` (where the water gives a man back). Vector3.INF: none within 60 m.
+func nearest_bank(p: Vector3) -> Vector3:
+	if world == null:
+		return Vector3.INF
+	var r := 1.0
+	while r <= 60.0:
+		var n := maxi(12, int(r * 3.0))
+		for k in n:
+			var g := TAU * float(k) / float(n)
+			var q := Vector2(p.x + cos(g) * r, p.z + sin(g) * r)
+			if _dry_walkable(q):
+				return Vector3(q.x, world.ground_y_at(q.x, q.y), q.y)
+		r += 1.0
+	return Vector3.INF
 
 
 func _warn(slot: int, kind: String, text: String) -> void:
@@ -847,6 +884,23 @@ func capture_slot(slot: int) -> Dictionary:
 		return {}
 	var h: Dictionary = hires[slot]
 	return {"boat_id": int(h["boat_id"]), "deposit_cp": int(h.get("deposit_cp", 0))}
+
+
+## How he is, for the save: a load must not heal him (nor give him back the breath he drowns for: that is in the swim state).
+func capture_body(slot: int) -> Dictionary:
+	var a := _actor(slot)
+	if a == null or a.vitals == null or a.is_down():
+		return {}
+	return {"hp_pm": clampi(roundi(a.vitals.hp / maxf(a.vitals.max_hp, 1.0) * 1000.0), 1, 1000),
+		"wind_pm": clampi(roundi(a.vitals.stamina / maxf(a.vitals.max_stamina, 1.0) * 1000.0), 0, 1000)}
+
+
+func restore_body(slot: int, d: Dictionary) -> void:
+	var a := _actor(slot)
+	if a == null or a.vitals == null or d.is_empty():
+		return
+	a.vitals.hp = a.vitals.max_hp * float(d.get("hp_pm", 1000)) / 1000.0
+	a.vitals.stamina = a.vitals.max_stamina * float(d.get("wind_pm", 1000)) / 1000.0
 
 
 ## Puts back what a load read for `slot`: the hire; and whoever was aboard is seated again (_sync_boats).

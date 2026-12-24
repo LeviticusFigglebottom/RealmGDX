@@ -59,18 +59,14 @@ crisis rows with what the keeper says.
 | Save inside, come back after a siege | W | W* | TJ15, CW4-CW6 |
 | No two of a kind alike in ten | - | H | CW7 |
 
-W*: reached by walking and the card in a town or city; the walked world has none yet (see below), so the city walk
-lays a planned city's records on open ground beside Belorgard (`town_life_extra_towns`) and walks it by player
-commands; with `REALM_REGION=1` any region settlement's buildings take businesses the same way (`region_towns`).
+W*: reached by walking and the card in a town or city of the country (`REALM_REGION=1`, the switch that will be on for
+every player). The proofs walk the generated city of seed 5 (Quenarbrook, 607 m from Belorgard's start); nothing is laid in.
 
 ## Open (honest)
 
-- **No walked city exists yet.** Region off (the default) the walked world is Belorgard, a village; region on at
-  seed 11 it adds three hamlets (Halafell, Belunford, Beliawyn: two businesses each). Towns and cities to walk are the
-  PC towns lane's (`claude/prod-worldgen2`). When a town's settlement record lands with building types, its businesses
-  appear with no change here. Until then the 30-kind walk (CW) lays a planned city's records into the live valley.
-- A siege in the city walk is set through `town_life_crises` (scaffolding); Belorgard's own crises come from the
-  Chronicle's town reasons (TownPressure), proven in the model tests, not yet by a real siege in a journey.
+- **Region off (still the default) the walked world is Belorgard, a village.** Towns and cities are met with the region on.
+- No journey sees an army besiege a town it walks: a Chronicle siege is proved through TownLife without the walked world
+  (`test_town_crises`); the city walk meets a fire lit in the Chronicle.
 - Interiors: a business is used at its door (or, in Belorgard, at a spot inside the Flagon and the yards). Rooms to
   walk into are cloud S's blueprints and the PC's to build; the card is the counter.
 - Buffs this lane gives (`haggled`, `drilled`, `blessed`, `inspired`...) are read by this lane's own parts (prices,

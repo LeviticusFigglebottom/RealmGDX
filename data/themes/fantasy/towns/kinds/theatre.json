@@ -43,7 +43,7 @@
  "till": [100, 260, 550, 1100],
  "acts": [
   {
-   "id": "watch_play",
+   "id": "watch_play", "minutes": 120,
    "label": "Watch tonight's play from the pit (3 copper)",
    "hint": "Kings, ghosts, a clown and a sword fight. You leave thinking bigger thoughts than you came in with.",
    "cost": 3,
@@ -52,7 +52,7 @@
    "text": "The ghost is terrifying, the clown is filthy, and when the old king dies the whole pit goes quiet. You walk out under the stars feeling capable of anything."
   },
   {
-   "id": "heckle",
+   "id": "heckle", "minutes": 60,
    "label": "Heckle the villain",
    "hint": "Timing is everything. A good line and the whole pit roars and the player has to answer you; a bad one and you get an apple core in the ear.",
    "once_per_day": true,
@@ -63,7 +63,7 @@
     "lose_text": "Your line lands in silence. Then the apple core lands, behind your ear. The doorkeeper suggests you watch quietly."}
   },
   {
-   "id": "join_extra",
+   "id": "join_extra", "minutes": 120,
    "label": "Join the company as an extra in the battle scene",
    "hint": "A tin helmet, a wooden sword and one line: \"They come, my lord!\" Fluff it and you are a laughing-stock; nail it and the manager pays and asks you back.",
    "once_per_day": true,
@@ -74,7 +74,7 @@
     "lose_text": "\"They lord, my come!\" The pit will be quoting it for a month. You die early, and with relief."}
   },
   {
-   "id": "audition",
+   "id": "audition", "minutes": 180,
    "label": "Audition for the messenger's part tonight",
    "hint": "Six lines and a death in the fourth act. Read for the manager; win the part and you play it to a full pit, which may take to you or turn on you.",
    "once_per_day": true,
@@ -85,7 +85,7 @@
     "lose_text": "You win the part and lose the pit. The fourth line will not come, a slow hand-clap starts in the yard, and the prompter reads the rest for you."}
   },
   {
-   "id": "lampoon",
+   "id": "lampoon", "minutes": 90,
    "label": "Work the puppets in the lampoon of the lord",
    "hint": "The company's sharpest piece: the lord as a pig in a crown. It fills the pit and empties the purses into the hat, unless the magistrate's clerk is in the gallery.",
    "once_per_day": true,
@@ -96,7 +96,7 @@
     "lose_text": "The clerk was in the gallery after all. The watch shuts the booth before the second act and writes your name in the book; the pit, at least, cheers you out."}
   },
   {
-   "id": "open_yard",
+   "id": "open_yard", "minutes": 240,
    "label": "Take the play out to the inn yard",
    "hint": "No roof and twice the crowd, so twice the takings. If the rain comes the takings go back into wet hands, and the hire of the yard is lost.",
    "cost": 4,
@@ -119,7 +119,7 @@
    "lose_text": "\"Cutpurse!\" The groundlings turn on you faster than any actor ever moved. The doorkeeper sits on you until the watch comes."}
  },
  "lord": {
-  "id": "command_performance",
+  "id": "command_performance", "minutes": 180,
   "label": "Command a play in your honour",
   "hint": "Your right as lord: the company plays your house's glorious history, at their own cost.",
   "rank_min": 3,
@@ -128,7 +128,7 @@
   "text": "The company rewrites the last act overnight. Your ancestor slays a dragon he certainly never met."
  },
  "friend": {
-  "id": "backstage",
+  "id": "backstage", "minutes": 60,
   "label": "Go backstage after the show",
   "hint": "For friends of the company: wine in the tiring-house, the players unmasked, the gossip of the town.",
   "min_friend": 50,

@@ -550,6 +550,7 @@ func _commit(slot: int, root: Node3D, rel: Vector3, prep: Dictionary, ctx: Dicti
 		reach_n = int(prep.reach_n), walk_ok = bool(prep.walk_ok), occupants = prep.occupants, lights = prep.lights,
 		local_off = off, node = n, cleared = prep.cleared, rel = rel, root = root, bestiary = ctx.bestiary, water_field = prep.get("water_field", null),
 		pack_bodies = (prep.get("pack_bodies", {}) as Dictionary).duplicate(true), view_rooms = view_rooms}
+	slots[slot]["lines"] = _put_ladders(n, built, off)
 	var works := SitePuzzleStage.make(self, slot, built, site.plan)
 	if works != null:
 		n.add_child(works)
@@ -580,6 +581,67 @@ static func _whole_things(built: Dictionary, off: Vector3, to_world: Transform3D
 			var host: Node3D = works.get_node_or_null("%s_%s" % [String(w.id), String(p.id)]) if works != null else null
 			out.append({box = to_world * AABB((mid + off - half) * S, Vector3(half.x * 2.0, float(p.high) + 14.0, half.z * 2.0) * S), host = host, gone = 0.0})
 	return out
+
+
+## The level's ladders, for bodies to climb: [[ClimbLine, link id, the end that leads on (m up it)]].
+static func _put_ladders(n: Node3D, built: Dictionary, off: Vector3) -> Array:
+	var out: Array = []
+	for l: Dictionary in built.get("ladders", []):
+		var c := ClimbLine.put(n, ((l.foot as Vector3) + off) * S, ((l.top as Vector3) + off) * S, -(l.face as Vector3), &"ladder", float(l.w) * S, float(l.rung))
+		c.top_out = bool(l.down)                    # a shaft down is entered over its edge; one that leads up ends in the dark
+		if float((l.foot as Vector3).y) < 0.0:
+			_put_well(n, built, off, l)
+		out.append([c, String(l.link), 0.0 if bool(l.down) else c.high - LineClimb.TOP_GAP])
+	return out
+
+
+## The part of a shaft that lies under the level's own volume: its four walls, its foot and its rungs, a small body of its own.
+static func _put_well(n: Node3D, built: Dictionary, off: Vector3, l: Dictionary) -> void:
+	var pal := built.pal as VoxelPalette
+	var sh: Rect2i = l.shaft
+	var deep := -int((l.foot as Vector3).y)
+	var vol := VoxelVolume.new()
+	vol.create(Vector3i(sh.size.x + 4, deep + 2, sh.size.y + 4))
+	pal.apply_to(vol)
+	var stone: Array = pal.groups[&"drock"]
+	var foot: Array = pal.groups[&"dmortar"]
+	var iron := int((pal.groups[&"iron"] as Array)[0])
+	var at := l.foot as Vector3
+	var face := l.face as Vector3
+	for x in sh.size.x + 4:
+		for z in sh.size.y + 4:
+			var inside := x >= 2 and z >= 2 and x < sh.size.x + 2 and z < sh.size.y + 2
+			for y in (2 if inside else deep + 2):
+				var ids: Array = foot if inside else stone
+				vol.set_voxel(x, y, z, int(ids[int(VoxelVolume.hash3(floori((x + sh.position.x) / 5.0), floori(y / 4.0), floori((z + sh.position.y) / 5.0)) * 0.999 * ids.size())]))
+	for y2 in range(4, deep, 4):
+		for q in range(-2, 3):
+			var r := Vector3(at.x, 0.0, at.z) + face * 0.5 + face.cross(Vector3.UP) * q
+			vol.set_voxel(floori(r.x) - sh.position.x + 2, y2 + 2, floori(r.z) - sh.position.y + 2, iron)
+	var sz := vol.get_size()
+	var where := (Vector3(sh.position.x - 2, -deep - 2, sh.position.y - 2) + off) * S
+	var body := StaticBody3D.new()
+	body.name = "Well"
+	body.collision_layer = 1
+	body.collision_mask = 0
+	body.position = where
+	_as_shape(body, 0, vol.build_collision(Vector2i.ZERO, Vector2i(sz.x, sz.z), S, Vector3.ZERO))
+	var mi := MeshInstance3D.new()
+	mi.mesh = vol.build_mesh_merged(Vector2i.ZERO, Vector2i(sz.x, sz.z), S, Vector3.ZERO)
+	body.add_child(mi)
+	n.add_child(body)
+
+
+## The link whose far end somebody at `w` has reached by climbing, or "".
+func climbed_to(slot: int, w: Vector3) -> String:
+	for l: Array in (slots.get(slot, {}) as Dictionary).get("lines", []):
+		var c := l[0] as ClimbLine
+		if not is_instance_valid(c) or link_target(slot, String(l[1])).is_empty():
+			continue
+		var p := c.of(w)
+		if absf(p.x - float(l[2])) <= 0.35 and absf(p.y) <= 0.6 and p.z > -0.1 and p.z < 1.0:
+			return String(l[1])
+	return ""
 
 
 static func _vis_node(i: int, mesh: ArrayMesh, view: Variant) -> MeshInstance3D:
@@ -631,8 +693,10 @@ func _on_site_hit(hit: Dictionary, slot: int) -> void:
 		if int(p[1]) == 0:
 			var session: Object = world.get(&"session")
 			if session != null and session.has_method(&"submit_sim_command"):
-				session.call(&"submit_sim_command", int(hit.get("slot", 0)), &"site_dungeon_progress",
+				var sent: Variant = session.call(&"submit_sim_command", int(hit.get("slot", 0)), &"site_dungeon_progress",
 					{site_id = String(st.site_id), action = "slay", arg = String(p[0])})
+				if sent is Dictionary:
+					SiteLoot.on_hoard(world.get_parent(), int(hit.get("slot", 0)), sent as Dictionary)   # cloud DB: what the boss kept is told
 		return
 
 
@@ -841,6 +905,9 @@ func nearest_use(slot: int, w: Vector3, in_fight := false, look := Vector3.ZERO)
 			if (bps[id] as Vector3).distance_to(w) <= POINT_REACH_M and d < bd:
 				bd = d
 				best = {kind = "b", id = "b|" + String(id), pos = bps[id]}
+	var at_end := climbed_to(slot, w)               # at the far end of a ladder: nothing else is nearer
+	if at_end != "":
+		return {kind = "link", id = at_end, pos = w}
 	var lps: Dictionary = built.get("link_points", {})
 	var lids := lps.keys()
 	lids.sort()

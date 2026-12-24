@@ -43,8 +43,11 @@ extends Node3D
 ## simulation reads any of it.
 
 const S := 1.0 / 16.0
+const SOCKET := 1.0 * S                      # the most a shoulder leaves its socket, in any pose (6 cm)
+const HAFT_GAP := 0.025                      # so far off its place on a haft a hand still holds it (m; test_hand_grip allows 3 cm)
+const MAIN_GIVES := 0.08                     # the most the main hand comes in for the other one on a haft (m)
 ## Fist centre below the wrist joint, in voxels (fist rows are the 3 under the wrist): where a grip sits.
-const GRIP_REACH := 10.9         # voxels a shoulder can put a fist from its rest joint (arm 9.5 + roll 1.4)
+const GRIP_REACH := 10.5         # voxels a shoulder can put a fist from its rest joint (arm 9.5 + roll 1.0, SOCKET)
 const PLANT_FULL := 2.5          # gear_ik.z at which a staff is wholly planted (RigStances._STAFF_PLANTED)
 const GRIP_MIN := 2.5            # closest the forward hand slides to the rear one on a haft (voxels)
 const QUIVER_AT := Vector3(-4.1, 1.4, -0.6)     # vox from the hips joint: the quiver's mouth, right hip
@@ -259,16 +262,18 @@ func _add_skin(sk: MeshInstance3D, layers: int) -> void:
 		_attach_skeleton(sk)
 	if fade > 0.0:
 		sk.set_instance_shader_parameter(&"fade", fade)
+	if wetness > 0.0:
+		sk.set_instance_shader_parameter(&"wet", wetness)
 
 
 # ---------- the sculpted figure ----------
 
 ## Bone indices per render layer, in RigParts.BONES order.
-func _layer_groups() -> Dictionary:
+func _layer_groups(moved: Array = [], to := 0) -> Dictionary:
 	var out := {}
 	for i in RigParts.BONES.size():
 		var mi: MeshInstance3D = meshes.get(RigParts.BONES[i], null)
-		var l: int = mi.layers if mi != null else 1
+		var l: int = to if mi != null and moved.has(RigParts.BONES[i]) else mi.layers if mi != null else 1
 		if not out.has(l):
 			out[l] = PackedInt32Array()
 		var a: PackedInt32Array = out[l]
@@ -354,6 +359,15 @@ func _figure_step() -> void:
 				_rebake()
 		elif FigureModel.start(j):
 			_job = j
+		return
+	if not _layers_due.is_empty() and _full:
+		var j := _new_job(true)
+		j.groups = _layer_groups(_layers_due[0] as Array, int(_layers_due[1])).values()
+		if j.groups.all(func(g: PackedInt32Array) -> bool: return figure.full.has(FigureModel.key(g))):
+			_layers_due = []
+		elif FigureModel.start(j):
+			_job = j
+			_layers_due = []
 		return
 	_look_tick += 1
 	if _look_tick % 16 != 0:
@@ -585,6 +599,10 @@ func _hands_step() -> void:
 	var off := held(&"weapon_l")
 	if off != null and off.get_parent() != null and off.get_parent().name in ["shield_back", "buckler_belt"]:
 		off = null                       # slung: the hand is free
+	if main != null and main.has_meta(&"in_hand"):
+		main = null                      # put away (_stow_step)
+	if off != null and off.has_meta(&"in_hand"):
+		off = null
 	if main != null and main.get_meta(&"gear_mount", &"") == &"weapon_l":
 		off = main                       # a bow: carried in the main slot, held in the left fist
 		main = null
@@ -741,8 +759,12 @@ func sync_skin(dt := 0.0) -> void:
 		var away := TickSmooth.fraction(self, _tick_posed) if _fb.call(&"kept") else 1.0
 		var inside := is_inside_tree()
 		_fb.call(&"sync", global_transform if inside else Transform3D.IDENTITY, inside, dt, away, _full, now_s if now_s >= 0.0 else Time.get_ticks_msec() * 0.001)
+		if cloth_wet > 0.0 and _full:
+			_cloak_afloat(dt)
 		return
 	_sync_script(dt)
+	if cloth_wet > 0.0 and _full:
+		_cloak_afloat(dt)
 
 
 ## A body bone as the skin draws it, in the rig's space (what is held in a hand is drawn with it: TickSmooth).
@@ -833,6 +855,86 @@ func _skirt_step(g: Array[Transform3D], moved: int, dt: float) -> void:
 		_was_at = at
 		drag = ((global_transform.basis * g[0].basis).inverse() * _going * -0.22).limit_length(0.8)
 	_cloth_on = _cloth.call(&"step", _skeleton, FigureOps.bone_index(&"panel_0a"), g[0], legs, drag, dt)
+
+
+## In the water (RigActor._swim_look): how far a cloak floats (0 dry .. 1), the way he goes (world, m/s), the kick's lift.
+var cloth_wet := 0.0
+const DRY_S := 50.0
+var wetness := 0.0                # 1 in the water; the clothes are dry again DRY_S after it
+var _wet_shown := 0.0
+
+
+func soak(wet: bool, dt: float) -> void:
+	wetness = move_toward(wetness, 1.0 if wet else 0.0, dt * (2.0 if wet else 1.0 / DRY_S))
+	if absf(wetness - _wet_shown) < 0.03 and (wetness > 0.0 or _wet_shown == 0.0) and wetness < 1.0:
+		return
+	if wetness == _wet_shown:
+		return
+	_wet_shown = wetness
+	for sk in skins:
+		if is_instance_valid(sk):
+			sk.set_instance_shader_parameter(&"wet", wetness)
+
+
+var cloth_flow := Vector3.ZERO
+var cloth_kick := 0.0
+var cloth_roof := INF                 # the water's face over him (world y): wet cloth does not stand out of it
+var _wet_t := 0.0
+var _wet_trail := 0.0
+
+
+## A cloak in the water. It hangs on one bone whose hold on the cloth grows evenly from the neck to the hem, so a shear that
+## grows the same way bends the cloth in a curve: near the shoulders it goes with him, the hem lags, and a slow wave runs
+## down it. It streams the way the water passes him, or floats out round him when he is still, and spreads.
+func _cloak_afloat(dt: float) -> void:
+	var c := FigureOps.bone_index(&"cloak_low")
+	if not _sway.has(c):
+		return
+	var s: Dictionary = _sway[c]
+	var at: Vector3 = s.at
+	var tip: Vector3 = s.tip
+	var long := at.distance_to(tip)
+	var down := (tip - at) / long
+	var out: Vector3 = s.free
+	var torso := drawn_bone(int(s.on))
+	var world := (global_transform.basis * torso.basis).orthonormalized()
+	var flow := world.inverse() * -cloth_flow
+	var pace := cloth_flow.length()
+	var going := smoothstep(0.3, 1.4, pace)
+	var trail := 0.34 + 0.10 * (world.inverse() * Vector3.UP).dot(out)           # still: it floats up and off his back
+	if pace > 0.3:
+		trail = lerpf(trail, clampf(flow.dot(out) / maxf(flow.dot(down), 0.35 * pace), 0.05, 0.55), going)
+	_wet_t += dt * lerpf(1.6, 4.4, going)
+	_wet_trail = lerpf(_wet_trail, trail, 1.0 - exp(-3.0 * dt))
+	var lift := 0.08 * cloth_kick * going
+	var wave := lerpf(1.0, 0.55, going)
+	var a := _wet_trail * 0.35 + 0.13 * wave * sin(_wet_t)
+	var b := _wet_trail * 0.65 + lift + 0.20 * wave * sin(_wet_t - 2.1)
+	a = maxf(a, lerpf(0.04, 0.075, going)) * long                                                     # never into his back
+	b *= long
+	var rise := world * out                                                      # the hem lies just under the water's face, softly held there
+	if rise.y > 0.2 and is_finite(cloth_roof):
+		var hem := (global_transform * torso * tip).y
+		var room := maxf((cloth_roof + lerpf(-0.07, 0.0, going) - hem) / rise.y, 0.02 * long)
+		if a + b > room:
+			b = room - a - 0.03 * (1.0 - exp(-(a + b - room) / 0.10))
+	b = maxf(b, 0.02 * long - a)
+	var side := down.cross(out).normalized()
+	var spread := lerpf(0.34, 0.20, going)
+	var twist := 0.16 * sin(_wet_t * 0.7 + 1.0) * wave
+	var flat := 0.55 * going                                                     # drawn out by the water it is no longer a bell
+	var bas := Basis.IDENTITY
+	for i in 3:
+		var e := Vector3.ZERO
+		e[i] = 1.0
+		bas[i] = e + out * (b / long * down[i] + twist * side[i]) + side * (spread * side[i]) - out * (flat * out[i])
+	var free := Transform3D(bas, at - bas * at + out * a)
+	var hangs := s.x as Transform3D if _fb == null else Transform3D.IDENTITY
+	var k := smoothstep(0.0, 1.0, cloth_wet)
+	for i in 3:
+		free.basis[i] = hangs.basis[i].lerp(free.basis[i], k)
+	free.origin = hangs.origin.lerp(free.origin, k)
+	_put_bone(c, torso * free)
 
 
 ## Hair, beards and cloaks: each is a weight on a string that wants to hang where it was cut, is slower than the body and
@@ -949,6 +1051,11 @@ func set_pose(pose: Dictionary, far := false) -> void:
 	_sling_step()
 
 
+## The posed body lifted by `up` metres until the next pose (a roll lies on the floor, RigActor._roll_on_floor).
+func raise_body(up: float) -> void:
+	_body.position.y += up
+
+
 ## The same sums in script (the library's are FigureBones.pose).
 func _pose_script(pose: Dictionary, far: bool) -> void:
 	for b: StringName in (TRUNK_AND_LEGS if far else RigParts.BONES):
@@ -971,9 +1078,9 @@ func _pose_script(pose: Dictionary, far: bool) -> void:
 		ho.z = maxf(step_room, 0.0)
 	(bones[&"hips"] as Node3D).position = (rest[&"hips"] as Vector3) + ho
 	if pose.has(&"shoulder_r") and not far:
-		(bones[&"upper_arm_r"] as Node3D).position = (rest[&"upper_arm_r"] as Vector3) + (pose[&"shoulder_r"] as Vector3)
+		(bones[&"upper_arm_r"] as Node3D).position = (rest[&"upper_arm_r"] as Vector3) + (pose[&"shoulder_r"] as Vector3).limit_length(SOCKET)
 	if pose.has(&"shoulder_l") and not far:
-		(bones[&"upper_arm_l"] as Node3D).position = (rest[&"upper_arm_l"] as Vector3) + (pose[&"shoulder_l"] as Vector3)
+		(bones[&"upper_arm_l"] as Node3D).position = (rest[&"upper_arm_l"] as Vector3) + (pose[&"shoulder_l"] as Vector3).limit_length(SOCKET)
 	var rr: Vector3 = pose.get(&"root_rot", Vector3.ZERO)
 	var pivot: Vector3 = pose.get(&"root_pivot", Vector3.ZERO)
 	var bas := Basis.from_euler(rr)
@@ -1081,10 +1188,68 @@ func _make_strap(m: Mesh) -> MeshInstance3D:
 ## Puts the held shield on the back (or the buckler on the belt) while the body's stance is one of SLING_STANCES,
 ## and back where it is carried otherwise. Reads the stance from the RigActor this is the body of.
 func _sling_step() -> void:
+	_stow_step()
 	var a := get_parent()
 	var anim: Variant = a.get(&"anim") if a != null and &"anim" in a else null
 	var st: StringName = (anim as RigAnimator).get_effective_weapon_stance() if anim is RigAnimator else &""
+	if anim is RigAnimator and (anim as RigAnimator).climb >= 0.0:
+		st = &"bow_draw"                    # both hands on the edge: any shield goes on the back
 	sling(st if st in SLING_STANCES else &"")
+
+
+## Put away (lane prod-motion: a rider has his hands for the reins): what is in the hands hangs where ArmsWorn hangs what is
+## put away, a sword in the empty scabbard it left at the hip, the shield on the back. `stowed` is set by whoever's body this
+## is (RigActor._put_away); the next pose puts the things there. What is held stays held (`held`): only where it hangs
+## changes. The sockets are this rig's own, beside arms_hip and arms_back, which ArmsWorn.hang empties.
+var stowed := false
+
+
+func _stow_step() -> void:
+	for slot: StringName in [&"weapon_r", &"weapon_l"]:
+		var it := held(slot)
+		if it == null or it.get_meta(&"family", &"") == &"shield" or not it.has_meta(&"gear_voxel"):
+			continue
+		var away := it.has_meta(&"in_hand")
+		if stowed == away:
+			continue
+		TickSmooth.carries_anew(get_parent())
+		if stowed:
+			var rest := ArmsWorn.rest(self, it)
+			if rest.is_empty():
+				continue
+			var at := _stow_socket(rest[0], &"stow_back" if ArmsWorn.on_back(it) else &"stow_hip")
+			it.set_meta(&"in_hand", it.transform)
+			it.set_meta(&"in_hand_at", it.get_parent().name)
+			it.get_parent().remove_child(it)
+			at.add_child(it)
+			it.transform = rest[1]
+			# Into the empty scabbard that hangs there; where nobody hung one, it brings its own: no bare blade at a leg.
+			if ArmsWorn.sheathed(it) and not it.has_node(^"Scabbard") and (rest[0] as Node3D).find_child("Scabbard*", false, false) == null:
+				var shell := ArmsWorn._scabbard(it)
+				shell.name = "Scabbard"
+				shell.set_meta(&"for_stow", true)
+				it.add_child(shell)
+		else:
+			it.get_parent().remove_child(it)
+			(sockets[StringName(it.get_meta(&"in_hand_at"))] as Node3D).add_child(it)
+			it.transform = it.get_meta(&"in_hand")
+			it.remove_meta(&"in_hand")
+			it.remove_meta(&"in_hand_at")
+			var shell := it.get_node_or_null(^"Scabbard")
+			if shell != null and shell.has_meta(&"for_stow"):
+				it.remove_child(shell)
+				shell.queue_free()
+
+
+func _stow_socket(beside: Node3D, name: StringName) -> Node3D:
+	var n := sockets.get(name) as Node3D
+	if n == null or not is_instance_valid(n):
+		n = Node3D.new()
+		n.name = String(name)
+		beside.get_parent().add_child(n)
+		sockets[name] = n
+	n.transform = beside.transform
+	return n
 
 
 ## The held shield's place for a stance: &"" carries it as built (forearm or fist), &"bow_draw" slings any shield,
@@ -1096,7 +1261,9 @@ func sling(stance: StringName) -> void:
 		return
 	var home: StringName = sh.get_meta(&"gear_mount", &"weapon_l")
 	var to := home
-	if stance == &"bow_draw" or (stance == &"staff_channel" and home == &"shield_l"):
+	if stowed:
+		to = &"shield_back"
+	elif stance == &"bow_draw" or (stance == &"staff_channel" and home == &"shield_l"):
 		to = &"shield_back" if home == &"shield_l" else &"buckler_belt"
 	if not sockets.has(to):
 		to = home
@@ -1106,6 +1273,7 @@ func sling(stance: StringName) -> void:
 		return
 	sh.get_parent().remove_child(sh)
 	at.add_child(sh)
+	TickSmooth.carries_anew(get_parent())
 	sh.transform = Transform3D.IDENTITY if to == home else _sling_place(sh, to)
 
 
@@ -1121,10 +1289,21 @@ func _sling_place(sh: Node3D, to: StringName) -> Transform3D:
 	# the real corners, not the turned box (that hung a canted kite a hand lower than it need be)
 	var lo := Vector3.INF
 	var hi := -Vector3.INF
+	var pts := PackedVector3Array()
 	for v: Vector3 in (mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array):
 		var p := b * (mi.transform * v)
+		pts.append(p)
 		lo = lo.min(p)
 		hi = hi.max(p)
+	# On the back the board's rim lies against him: the grip and straps in its hollow give way (they stood it a hand off).
+	if back:
+		var mid := (lo + hi) * 0.5
+		var half := (hi - lo) * 0.5
+		var rim := INF
+		for p: Vector3 in pts:
+			if absf(p.x - mid.x) > half.x * 0.8 or absf(p.y - mid.y) > half.y * 0.8:
+				rim = minf(rim, p.z)
+		lo.z = rim if rim < INF else lo.z
 	var rise := float(SLING_RISE.get(String(sh.get_meta(&"shield_kind", "")), 0.0)) * S if back else 0.0
 	var y := rise - hi.y if back else -(lo.y + hi.y) * 0.5
 	return Transform3D(b, Vector3(-(lo.x + hi.x) * 0.5, y, -lo.z))
@@ -1148,6 +1327,8 @@ func _show_strap(on: bool) -> void:
 		t.add_child(s)
 	if s != null:
 		s.visible = on
+		if on and meshes.has(&"torso"):                 # what does not see the trunk does not see its strap (his own eyes)
+			(s as MeshInstance3D).layers = (meshes[&"torso"] as MeshInstance3D).layers
 
 
 ## A bone's transform in the body's frame with every joint at rest (the bind pose).
@@ -1384,6 +1565,8 @@ func _gear_ik(g: Vector3) -> void:
 		carried.position = Vector3(0.0, slide + haft_out, 0.0)
 	if g.x > 0.001:
 		var main := held(&"weapon_r")
+		if main != null and main.has_meta(&"in_hand"):
+			main = null
 		var grip := main.get_node_or_null("GripL") as Node3D if main != null else null
 		if grip != null:
 			# The forward hand slides along the haft toward the rear hand until it can reach (never closer
@@ -1413,6 +1596,21 @@ func _gear_ik(g: Vector3) -> void:
 					and g.x > 0.999 and grip.position.y > least + 0.001:
 				grip.position.y = maxf(grip.position.y - 0.4 * S, least)
 				target = grip.global_position
+			# Still short of it (the end of a wide cut): the shoulder gives no more, so the main hand comes nearer by what
+			# is missing, the weapon with it, and the left hand has it.
+			var hl := bones[&"hand_l"] as Node3D
+			var short := target - hl.global_transform * Vector3(0.0, -FIST_DROP * S, 0.0)
+			short -= short.limit_length(HAFT_GAP)
+			if short.length() > 0.001:
+				var hr := bones[&"hand_r"] as Node3D
+				var kept := hr.global_basis
+				# (the elbow follows into line with the hand, or the wrist breaks as the hand comes in)
+				var elbow_r := (bones[&"lower_arm_r"] as Node3D).global_position
+				var along := (kept * (bind.get(&"hand_r", Basis.IDENTITY) as Basis)).y.normalized()
+				var straight := hr.global_position + along * elbow_r.distance_to(hr.global_position)
+				reach(&"_r", hr.global_position - short.limit_length(MAIN_GIVES), elbow_r.lerp(straight, minf(short.length() / 0.015, 1.0) * 0.7), 0.0)
+				hr.global_basis = kept
+				_take(&"_l", target - short.limit_length(MAIN_GIVES), main.global_transform.basis.y, pole, g.x, Vector3(0.0, -FIST_DROP * S, 0.0), true)
 	var bow := _held_with(&"set_draw_amount")
 	if bow != null:
 		if not is_equal_approx(float(bow.get(&"draw_amount")), g.y):
@@ -1444,7 +1642,7 @@ func _take(side: StringName, at: Vector3, axis: Vector3, pole: Vector3, w: float
 			turned = turned * RigPoseKit.UNSLANT
 		if w < 0.999:
 			turned = was.slerp(turned, w)
-		reach(side, at - turned * hook * size, pole, 0.0, 1.4 * S)
+		reach(side, at - turned * hook * size, pole, 0.0)
 	hand.global_basis = turned.scaled(Vector3.ONE * size) * (_bind_inv.get(StringName("hand" + side), Basis.IDENTITY) as Basis)
 	return hand.global_position.distance_to(at - turned * hook * size)
 
@@ -1459,6 +1657,7 @@ func _held_with(method: StringName) -> Node3D:
 
 ## Puts a part's mesh on given render layers (e.g. hide the player's own head from the 1st-person camera).
 func set_part_layers(parts: Array, layers: int) -> void:
+	_layers_due = []
 	var changed := false
 	for b: StringName in parts:
 		if meshes.has(b) and (meshes[b] as MeshInstance3D).layers != layers:
@@ -1466,6 +1665,26 @@ func set_part_layers(parts: Array, layers: int) -> void:
 			changed = true
 	if changed:
 		_rebake()
+
+
+## The same for parts that come into sight close before the lens: they change only when the meshes cut for these layers are
+## made in full (in the background), so the coarse ones are never seen there. True when they are; ask again until then.
+var _layers_due: Array = []           # [parts, layers] whose meshes are being made
+
+
+func show_part_layers(parts: Array, layers: int, only_make := false) -> bool:
+	if figure == null:
+		if not only_make:
+			set_part_layers(parts, layers)
+		return true
+	var groups := _layer_groups(parts, layers)
+	for l: int in groups:
+		if not figure.full.has(FigureModel.key(groups[l])):
+			_layers_due = [parts, layers]
+			return false
+	if not only_make:
+		set_part_layers(parts, layers)
+	return true
 
 
 ## Dither-fades the whole figure and what it holds (0 solid .. 1 gone; no extra draw, shadows unchanged).
@@ -1573,7 +1792,7 @@ func eye_global() -> Vector3:
 ## `protract` metres toward the target first, the way a shoulder rolls forward on a two-handed grip.
 ## When the pose just set carried &"gear_ik" the hands already hold what the stance says they hold (or are
 ## deliberately free, like a caster's left hand): a reach asked from outside is then ignored.
-func reach(side: StringName, target: Vector3, pole: Vector3, fist := 2.0 * S, protract := 3.0 * S) -> void:
+func reach(side: StringName, target: Vector3, pole: Vector3, fist := 2.0 * S, protract := SOCKET) -> void:
 	if _hands_posed and not _in_gear_ik:
 		return
 	var up: Node3D = bones[StringName("upper_arm" + side)]
@@ -1586,7 +1805,7 @@ func reach(side: StringName, target: Vector3, pole: Vector3, fist := 2.0 * S, pr
 	var sh := parent * up.position
 	var excess := sh.distance_to(target) - (l1 + l2) * 0.98
 	if excess > 0.0:
-		var shift := (target - sh).normalized() * minf(excess, protract)
+		var shift := (target - sh).normalized() * minf(excess, protract * parent.basis.get_scale().y)
 		up.position += parent.basis.inverse() * shift
 		sh += shift
 	var to := target - sh
