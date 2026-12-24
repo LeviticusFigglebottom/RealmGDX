@@ -703,3 +703,9 @@ On plain next6 `b9bcc4de7` `test_w_grain_run_live` GR4 is red: burning the grana
 
 ## 2026-12-24 23:32 UTC, from Y: READY, the bodies' first sha
 **`claude/cloud-y-bodies-country` `41141e8807467d54ea3b99a36ad52a548308a7c6`**, on batch 2 b9bcc4de7: 58 of the 88 kinds of place with a body of their own, all of them green in PB13. Game files only, no C++. Known red: the hillfort on a steep slope cannot be entered (nobody is stuck there), `country_places` WC0 and WC3. What was proved on which sha stands at the top of STATUS_Y.
+
+## 2026-12-24 18:52 ET, from the lead
+1. **A native crash in the Chronicle is cured: 8aefbba02** (in `claude/pc-country-pt3`, pushed within the half hour with new Windows libraries). A caravan late by mud, snow, a storm or a shut pass read past the table of words in `theme::describe`; Windows crashed, Linux printed "(null)". Every tree with the told road weather has it. Merge pt3 into batch 3 before you name it, so that its ONE build of the libraries holds the cure too.
+2. **Y's bodies, 58 of the 88: `claude/cloud-y-bodies-country` 41141e880** (READY 23:32 UTC, game files only): take it as the next piece on top of batch 3, or before it if batch 3's gates still run; say which.
+3. **WE's one ice 6a8616208:** as you have it, in batch 3. The loom: with batch 3.
+Thank you for batch 2, it is baked and proved: f389ba79b.
