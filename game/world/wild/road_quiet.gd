@@ -7,7 +7,8 @@ extends RefCounted
 ##           by the road less than ahead_m ahead: what comes next is that;
 ##   loop    he walks on: quiet. He stops by somebody: that is a wish, and everyone he stands by may speak;
 ##   bounds  an offer that is up stays until he leaves it; nothing outside the everyday (`everyday` names providers; a candidate
-##           may call itself so: `everyday`) is ever held back.
+##           may call itself so: `everyday`) is ever held back. Those named in `passing` (the road posts) are not held back
+##           either, but reading one is no deed: the wait for something worth acting on runs on.
 ## The encounters ask it too (WildEncounters): nobody is set on the road while other words have only just gone.
 ## One a valley and local slot; nothing to save: after a load the first offer comes at once.
 
@@ -25,7 +26,7 @@ var _rest := 0                        # frames in a row without a step
 var _now := 0.0
 var _last := -INF
 var _deed := 0.0
-var offered: Array = []               # the providers' everyday offers the last filter let through
+var offered: Array = []               # the offers the last filter let through that are no deed (everyday, `passing`)
 var _any := -INF                      # when words of any kind were last up
 var _ahead_m := PackedFloat32Array()   # how far each town and each place with words by the road is, and whether it comes closer
 var _nearing: Array[bool] = []
@@ -107,7 +108,8 @@ func standing() -> bool:
 ## The candidates that may show their words now (ValleyLife's: provider, id, pos).
 func filter(cands: Array, pos: Vector3) -> Array:
 	var out := _filter(cands, pos)
-	offered = out.filter(func(c: Dictionary) -> bool: return String(c.get("provider", "")) in (rules.get("everyday", []) as Array))
+	var no_deed: Array = (rules.get("everyday", []) as Array) + (rules.get("passing", []) as Array)
+	offered = out.filter(func(c: Dictionary) -> bool: return String(c.get("provider", "")) in no_deed)
 	return out
 
 

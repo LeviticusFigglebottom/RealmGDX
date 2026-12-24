@@ -8,7 +8,8 @@ extends SceneTree
 ##   RQ5  after anybody's words (a townsman's, a toll's) the everyday is silent for two minutes, and so it is with a town just ahead;
 ##        going away from the town, or stopping, it speaks (planted: without the two rules it speaks at once in both)
 ##   RQ6  the caravan on its way and a farmstead count as everyday; their words come with the next filter once, not twice
-##   RQ7  the wait for something worth acting on runs through the everyday's words and ends with anybody else's
+##   RQ7  the wait for something worth acting on runs through the everyday's words and a road post's, and ends with anybody else's
+##        (planted: with the post not named in `passing` it ends the wait)
 ##
 ## Run: godot --headless --path game --script res://tests/wild/test_road_quiet.gd
 
@@ -95,6 +96,18 @@ static func _at_town(way: float, change: Dictionary) -> int:
 	return n
 
 
+## Twenty seconds along road posts: [the wait since a deed, how many of a post's words show in passing].
+static func _post(change: Dictionary) -> Array:
+	var q := RoadQuiet.new(_rules(change))
+	var n := 0
+	for i in 600:
+		var at := Vector3(WALK * DT * i, 0, 0)
+		q.tick(at, DT)
+		n = q.filter([_c("rumours", "post", at)], at).size()
+		q.heard(not q.offered.is_empty())
+	return [roundi(q.since_deed()), n]
+
+
 static func _least(ts: Array[float]) -> float:
 	var m := INF
 	for i in range(1, ts.size()):
@@ -174,5 +187,7 @@ func _run() -> void:
 			for i in 300:
 				wait.tick(Vector3(wx, 0, 0), DT)
 			seen.append(roundi(wait.since_deed()))
-	_gate("RQ7", seen == [200, 0, 10, 0], "greeting travellers is not something worth acting on; an encounter or a townsman is", str(seen))
+	var posts: Array = [_post({}), _post({"passing": []})]
+	_gate("RQ7", seen == [200, 0, 10, 0] and posts == [[20, 1], [0, 1]], "greeting travellers and reading a post are not something worth acting on; an encounter or a townsman is",
+		"%s; a post %s" % [str(seen), str(posts)])
 	_gate("RQ4", names.size() == 1 and one.standing(), "one voice at a time; set down by a trip he stands", str(names.keys()))
