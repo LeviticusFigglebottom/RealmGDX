@@ -1,5 +1,5 @@
 # RES 1224_180801_cloud-y-join6_b_gt7
-- **in work, 4 to go**, GT7, 2026-12-24 21:32 UTC. claude/cloud-y-join7 dfbac0b5d. **Taken by GT7, 20:31 UTC: test_wild_country_places, test_n_hunt_e2e, test_n_angling_e2e, test_n_copper_ahead, test_n_fast_road_e2e, test_n_hands_e2e, test_n_home_e2e, test_n_horse_e2e, test_n_month_e2e, test_n_share_e2e, test_n_water_e2e, test_n_week_e2e.** What is not named here is not mine.
+- **in work, 3 to go**, GT7, 2026-12-24 21:34 UTC. claude/cloud-y-join7 dfbac0b5d. **Taken by GT7, 20:31 UTC: test_wild_country_places, test_n_hunt_e2e, test_n_angling_e2e, test_n_copper_ahead, test_n_fast_road_e2e, test_n_hands_e2e, test_n_home_e2e, test_n_horse_e2e, test_n_month_e2e, test_n_share_e2e, test_n_water_e2e, test_n_week_e2e.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **6 green, 6 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 8 suites.
 
@@ -32,7 +32,7 @@
     - claude/cloud-z-next6 c1294f9b5, which it holds: RED too (rc 2): [FAIL] MO01 :: fed, watered and rested all month -- { "hunger": 28.1103333333333, "thirst": 12.5913333333333, "fatigue": 100.0 } // [FAIL] MO04 :: the work neither dries up nor runs away -- first ten days 981, last ten 1297 275 s
 - `test_n_water_e2e` rc 1, 399 s, 0 SCRIPT ERROR, peak 4248 MB, 2 beside at start
     - [FAIL] SADDLE :: and the steel is in him -- 0.42 m from his body
-    - claude/cloud-z-next6 c1294f9b5, which it holds: still to run
+    - claude/cloud-z-next6 c1294f9b5, which it holds: RED too (rc 1): [FAIL] SADDLE :: and the steel is in him -- 0.39 m from his body 415 s
 - `test_n_week_e2e` rc -9 (killed, memory?), 365 s, 0 SCRIPT ERROR, peak 4205 MB, 2 beside at start
     - [FAIL] WK01 :: a week by 'quarry' leaves more than it began with -- 150 -> 86
     - claude/cloud-z-next6 c1294f9b5, which it holds: still to run
