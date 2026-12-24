@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 02:23 UTC, renewed by a script every quarter of an hour)
+(state of 02:39 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -40,15 +40,19 @@ Each RES file continued today has today's rows on top and the rows of the sessio
 | request | branch, commit | done | running (lost if the box goes) | waiting |
 |---|---|---|---|---|
 | 1223_161446_motion | claude/prod-motion-swim-one f133c89ee | 0 green, 0 not | - | test_config_live_camera.on_78f6c796, test_defeat_frame.on_78f6c796, test_items_valley_live.on_78f6c796, test_shipped_cache_fresh.on_78f6c796, test_sleep_frame.on_78f6c796, test_strike_window.on_78f6c796, test_tight_camera.on_78f6c796 |
-| 1223_162523_worldgen | claude/prod-worldgen-water 4a4ee9105 | 0 green, 0 not | - | test_great_water_plant_dry.on_43174f3a, test_great_water_plant_mountain.on_43174f3a, test_great_water_plant_puddle.on_43174f3a, test_great_water_seeds_4.on_43174f3a |
+| 1223_162523_worldgen | claude/prod-worldgen-water 4a4ee9105 | 0 green, 0 not | - | test_great_water_plant_dry.on_a289a286, test_great_water_plant_mountain.on_a289a286, test_great_water_plant_puddle.on_a289a286, test_great_water_seeds_4.on_a289a286 |
 | 1223_163937_motion | claude/prod-motion-swim-one 08002f070 | 0 green, 0 not | - | test_n_water_rules.on_78f6c796 |
-| 1223_174337_worldgen | claude/prod-worldgen-water 43174f3a8 | 0 green, 0 not | - | test_great_water_word, test_great_water_word_plant_forget.MUST_FAIL, test_great_water_word_plant_old.MUST_FAIL |
-| 1223_180636_creatures | claude/prod-roost-beast 2e38a2e42 | 2 green, 0 not | - | test_creature_voices.on_999af14f |
-| 1223_181215_worldgen | claude/prod-worldgen-home 200a955b7 | 0 green, 0 not | - | test_region_far.on_43c67ffa, test_region_sweep.on_43c67ffa |
-| 1224_001704_nature | claude/prod-nature-bodies 2f2e7c5ab | 7 green, 0 not | test_biome_flora, test_out_of_the_water | test_home_land, test_home_plants |
-| 1224_002159_look | claude/look-round-walls-one 1f298c7d7 | 2 green, 0 not | - | test_vault_interior_cut |
+| 1223_174337_worldgen | claude/prod-worldgen-water 43174f3a8 | 0 green, 0 not | - | test_great_water_word.on_a289a286, test_great_water_word_plant_forget.on_a289a286.MUST_FAIL, test_great_water_word_plant_old.on_a289a286.MUST_FAIL |
+| 1223_180636_creatures | claude/prod-roost-beast 2e38a2e42 | 2 green, 0 not | - | test_creature_voices.on_d7c2d764 |
+| 1223_181215_worldgen | claude/prod-worldgen-home 200a955b7 | 0 green, 0 not | - | test_region_far.on_50d05687, test_region_sweep.on_50d05687 |
+| 1223_182700_motion-swim | claude/prod-motion-swim-one 78f6c796c | 4 green, 2 not | test_out_of_the_water.run2 | - |
 | 1224_005753_chart-survey | claude/prod-ui-chart-survey 305f912a4 | 6 green, 0 not | - | test_compass_goal, test_map_old_save, test_map_truth, test_mouse_capture_modals, test_pages_ahead, test_playable_wave4_wiring, test_playable_wave5_integrated, test_player_words, test_sk_lore, test_text_fit_largest, test_told_spell_keys, test_ui_skin, test_whole_notices, test_z_long_play |
-| 1224_015438_worldgen | claude/prod-worldgen-home 43c67ffa8 | 8 green, 2 not | - | test_biome_flora, test_every_place_stands, test_every_place_stands_b, test_home_land, test_home_land_climate, test_kept_ground, test_out_of_the_water, test_settlement_build, test_settlement_doors, test_settlement_placement.on_6c4a625e, test_settlement_reasons, test_street_net, test_z_belorgard_fit |
+| 1224_015438_worldgen | claude/prod-worldgen-home 43c67ffa8 | 8 green, 4 not | - | test_biome_flora.on_50d05687, test_every_place_stands.on_50d05687, test_every_place_stands_b.on_50d05687, test_home_land.on_50d05687, test_home_land_climate.on_50d05687, test_kept_ground.on_50d05687, test_out_of_the_water.on_50d05687, test_settlement_build.on_50d05687, test_settlement_doors.on_50d05687, test_settlement_reasons.on_50d05687, test_street_net.on_50d05687, test_z_belorgard_fit.on_50d05687 |
+| 1224_022847_creatures | claude/prod-roost-beast d7c2d764b | 3 green, 0 not | - | test_barrow_halls, test_beast_hunt, test_beast_warns, test_biome_fauna, test_db_kinds, test_dungeon_roost, test_dungeon_space, test_every_script_loads, test_roost_beast, test_site_dungeon_build, test_site_dungeon_plan, test_wild_monsters |
+| 1224_023043_nature | claude/prod-nature-bodies 22fed4fa1 | 0 green, 0 not | - | test_biome_flora, test_boles, test_canopy_fade, test_home_land, test_home_plants, test_nature, test_out_of_the_water, test_plant_bodies, test_shots_and_shrubs, test_shots_fly_through |
+| 1224_023119_weapons | claude/prod-weapons-aim 7c73c5307 | 7 green, 2 not | test_shot_as_drawn, test_shots_and_shrubs, test_shoulder_attach | test_bout_and_guard, test_fix_companions, test_life_companions, test_overhaul_p6a_weapons, test_overhaul_p6b_live_combat, test_saddle_fight, test_soles, test_story_claim, test_throwing |
+| 1224_023213_worldgen | claude/prod-worldgen-home 50d056878 | 0 green, 0 not | - | test_region_pages |
+| 1224_023229_worldgen | claude/prod-worldgen-water a289a2864 | 0 green, 0 not | - | test_every_script_loads, test_great_water, test_out_of_the_water, test_region_pages, test_region_plan, test_region_sweep |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
