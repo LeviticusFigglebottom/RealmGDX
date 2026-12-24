@@ -4,6 +4,7 @@ extends SceneTree
 ## what the waystone asks for a journey. He never reads the weather's own numbers for his diary; the checks do.
 ##   WE_BOT=week   seven autumn days with hard weather, looked at every three hours of the day (the default)
 ##   WE_BOT=month  thirty winter days, looked at twice a day
+##   WE_BOT=country  seven autumn days in the open country (REALM_REGION=1): bot_we_country_week.gd, checks WC1 to WC9, plants there
 ##   WE_BOT_PLANT=off  PLANTED: weather.consequences 0; the bot then notices less and WB2 and WB3 must fail
 ## The diary is printed ("DIARY ...") and written to user://we_bot_<mode>.md.
 ##   WB1  the days saw at least three kinds of weather, and the sky that is drawn is always the weather that acts
@@ -15,6 +16,7 @@ extends SceneTree
 
 const LJ := preload("res://tests/life/life_journey.gd")
 const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
+const CountryWeek := preload("res://tests/we/bot_we_country_week.gd")
 const FOUL := ["rain", "storm", "snow", "blizzard", "sandstorm"]
 
 var checks := 0
@@ -79,9 +81,11 @@ func _begin(mode: String, off: bool) -> Dictionary:
 	await _frames(3)
 	var menu := launcher.menu_node
 	menu.select_preset("old_empire")
-	menu.set_world_seed(11)
+	menu.set_world_seed(OS.get_environment("WE_BOT_SEED").to_int() if OS.get_environment("WE_BOT_SEED") != "" else 11)
 	menu.schema_config.set_knob("time.start_season", "winter" if mode == "month" else "autumn")
 	menu.schema_config.set_knob("weather.severity", 2.0)
+	if mode == "country":
+		menu.schema_config.set_knob("player.needs", "full")       # what the air does to a body is only whole with them
 	if off:
 		menu.schema_config.set_knob("weather.consequences", 0.0)
 	if not bool(menu.start_watch_world(5).get("ok", false)):
@@ -181,6 +185,8 @@ func _mean(by: Dictionary, hours: Array) -> float:
 func _run() -> void:
 	var mode := OS.get_environment("WE_BOT") if OS.get_environment("WE_BOT") != "" else "week"
 	var off := OS.get_environment("WE_BOT_PLANT") == "off"
+	if mode == "country":
+		OS.set_environment("REALM_REGION", "1")
 	var j := await _begin(mode, off)
 	_gate("WB0", bool(j["ok"]), "New Journey", j["error"])
 	if not bool(j["ok"]):
@@ -189,6 +195,11 @@ func _run() -> void:
 	var chosen := "winter" if mode == "month" else "autumn"
 	_gate("WB6", v.session.weather_sim.season.to_lower() == chosen, "the season he chose is the one he begins in", [chosen, v.session.weather_sim.season])
 	await _frames(30)
+	if mode == "country":
+		var n := OS.get_environment("WE_BOT_DAYS").to_int()
+		await CountryWeek.new(self, OS.get_environment("WE_BOT_PLANT")).live(n if n > 0 else 7)
+		await _close(mode)
+		return
 	var days := 30 if mode == "month" else (2 if mode == "save" else 7)
 	var looks := [9, 15] if mode == "month" else [6, 9, 12, 15, 18, 21]
 	var same := true
@@ -227,6 +238,11 @@ func _run() -> void:
 		_gate("WB2", not both.is_empty() and a < b - 2.0, "fewer people out in foul weather", "%.1f foul, %.1f fair, at the hours %s" % [a, b, both])
 		_gate("WB3", _hours.size() > ValleyRoadTravel.of(v).destinations(v.local_slot).size() and not _road_words.is_empty(), "the roads answered the weather, and said why", [_hours, _road_words.keys()])
 	_tell("In the end: %.1f people out in foul weather against %.1f in fair at the same hours; the roads asked %s." % [a, b, _hours.keys()])
+	await _close(mode)
+
+
+## The diary written down, the game left.
+func _close(mode: String) -> void:
 	var f := FileAccess.open("user://we_bot_%s.md" % mode, FileAccess.WRITE)
 	if f != null:
 		f.store_string("\n\n".join(diary) + "\n")
