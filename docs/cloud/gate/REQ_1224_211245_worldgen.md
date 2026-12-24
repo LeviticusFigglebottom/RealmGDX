@@ -1,0 +1,5 @@
+# Request 1224_211245_worldgen
+- lane: worldgen
+- branch: claude/prod-worldgen-country
+- commit: 5d4d54550d5886b59916828db3522d2ab7bfa961
+- suites: test_settlement_dress test_dress_countries test_gate_roads_clear test_ways_ridden_set_0 test_ways_ridden_set_3 test_every_script_loads test_biome_flora test_settlement_placement test_settlement_looks test_home_roads_ridden
