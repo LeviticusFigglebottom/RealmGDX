@@ -2,6 +2,8 @@
 
 **2026-12-24 00:57 UTC: new session started (fresh account).** The shas of the handoff match origin.
 
+**2026-12-24 17:15 UTC: new session started after the usage limit.** Goes on from `claude/cloud-db-hands` 15a6b2a7c, onto next6 0515da930.
+
 ## NOW (2026-12-24 01:50 UTC; the HANDOFF below is the state it started from)
 | Branch | What | State |
 |---|---|---|
