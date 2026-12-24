@@ -1,0 +1,11 @@
+{
+ "format": "realm-place-bodies/1",
+ "doc": "Lane Y's kinds of place (docs/cloud/y/BODIES.md has every key).",
+ "kinds": {
+  "standing_stones": {
+   "half": [10.5, 10.5], "height": 6.5, "lay": "open", "ground": "rise",
+   "spot": [0.0, 2.2], "seen": 600.0,
+   "by_card": ["look"]
+  }
+ }
+}
