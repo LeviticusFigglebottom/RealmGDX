@@ -4,4 +4,8 @@
 - commit: 61661e52da638a1ed0e846dbd67c9702eae1eeba
 - suites, light: test_place_bodies (1.6 GB, 10 to 15 minutes; its rows PB13 may be red, no other) test_place_bodies_walk (--fixed-fps 60) test_places_apart (env Y_SEEDS=1,5,11) test_wild_places_data test_wild_scenic_lands test_sk_bodies test_ct_bodies data_tools
 - suites, a country journey each (4 to 4.7 GB): test_opening_g32_scene_gate test_wild_country_places test_wild_places_reach test_wild_places_change
-- **test_place_bodies_stand walks to every kind the country holds, by keys (30 to 60 minutes, give it 4000 s):** once with env REALM_REGION=1 Y_COUNTRY_SEED=5, once with REALM_REGION=1 Y_COUNTRY_SEED=11; two runners may share it. Its row BS0 counts how many of the 58 this seed holds and may be red.
+- **test_place_bodies_stand walks to every kind by keys, F5 and F9 with it, over a minute a kind.** Four parts, each with env REALM_REGION=1 and 2400 s; runners may share them:
+  - part 1: Y_COUNTRY_SEED=5 Y_BODIES=hot_spring,wishing_well,natural_arch,windmill,fishing_weir,peat_cuttings,troll_bridge,skyshard_isle,sulfur_vent,witch_hut,oracle_cave,gallows_hill,pirate_gibbets,battlefield,bog_body_site
+  - part 2: Y_COUNTRY_SEED=5 Y_BODIES=fairy_ring,waterfall_grotto,tor,caravanserai,charcoal_burners_clearing,obsidian_quarry,spore_shrine,inverted_waterfall,lighthouse,hunting_lodge,leper_colony,gibbet_cage,kurgan,plague_pit,cliff_dwellings
+  - part 3: Y_COUNTRY_SEED=11 Y_BODIES=wayshrine,standing_stones,slot_canyon,floodgate,woodcutters_camp,waterhole,glass_garden,mirage_pool,shepherd_hut,nomad_camp,plague_village,hanging_tree,hillfort,mausoleum_row
+  - part 4: Y_COUNTRY_SEED=11 Y_BODIES=ice_shrine,giant_tree,chalk_figure,salt_pans,beehive_garden,toll_bridge,resonance_spire,mirage_shrine,hermit_cottage,mushroom_hollow,haunted_manor,execution_block,ruined_tower,giant_grave
