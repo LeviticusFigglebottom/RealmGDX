@@ -1,6 +1,6 @@
-# Result 1224_021700_cloud-ct-civic (part, 18:22 UTC, 16 to come)
+# Result 1224_021700_cloud-ct-civic (part, 19:21 UTC, 15 to come)
 - branch: claude/cloud-ct-civic (asked at a64c2505); run on 214b4d29, 98760ac9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 1 pass, 2 not green; SCRIPT ERROR 0
+- 2 pass, 2 not green; SCRIPT ERROR 0
 
 The first rows ran on 214b4d29, all others run on the newest head 98760ac9 (next6 0515da93 merged in). The three crisis rows stand in RES_1224_030000_cloud-ct-civic2.md.
 **test_data_packs: only the shipped-cache row (the default inn has no shipped file for this data key). The caches are older than the data and want the bake after the join (`tools/ci/shipped_cache_check.sh --write`, or a DATA_SKIP_FILES entry if the changed table does not feed them); the same row was red on the people lane and next3 before theirs. Not run on next6 itself.**
@@ -12,6 +12,7 @@ The first rows ran on 214b4d29, all others run on the newest head 98760ac9 (next
 | test_data_packs | - | RED (exit 1) | 120 | 2.7 | 0 | - | 214b4d29 |
 | test_panel_models | - | RED (exit 1) | 37 | 2.4 | 0 | - | 214b4d29 |
 | test_every_script_loads | - | PASS | 127 | 2.4 | 0 | - | 98760ac9 |
+| test_z_belorgard_fit | - | PASS | 1573 | 3.6 | 0 | 371 | 98760ac9 |
 
 test_data_packs, the failing lines:
 ```
@@ -23,7 +24,7 @@ test_panel_models, the failing lines:
 FAIL every decree kind and refusal has its words (["directive.reason.cold"])
 ```
 
-To come: test_z_belorgard_fit, test_z_first_hour, test_quickload_lets_go, test_town_towns_journey, test_town_city_walk, test_town_every_house, test_town_joins_a, test_town_joins_b, test_town_three_days, test_town_home_country, test_press_every_button, test_ledger_as_player, test_m_collectors_live, test_life_property, test_life_factions, overhaul
+To come: test_z_first_hour, test_quickload_lets_go, test_town_towns_journey, test_town_city_walk, test_town_every_house, test_town_joins_a, test_town_joins_b, test_town_three_days, test_town_home_country, test_press_every_button, test_ledger_as_player, test_m_collectors_live, test_life_property, test_life_factions, overhaul
 
 ## Rows of the session before (23 and 24 Dec)
 - branch: claude/cloud-ct-civic @ a64c2505; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
