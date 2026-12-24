@@ -3,6 +3,8 @@ extends RefCounted
 ## land, marks on a face, the small things people leave. Static, worker safe; every shade by role, light and dark told apart by eye.
 
 const S := PoiCanvas.S
+const METAL := "iron"                     # theme-lint: ok (a role of pois/_style.json)
+const BRIGHT := "gold"                    # theme-lint: ok (a role of pois/_style.json)
 
 
 ## One of `n` by the seed: which of its layouts a body has.
@@ -249,17 +251,17 @@ static func gift(c: PoiCanvas, what: String, x: float, z: float) -> void:
 				c.fill("dark", i + s, y + 1, k + 2, i + s, y + 1, k + 2)
 				c.fill("bone", i + s * 2, y + 2, k, i + s * 3, y + 3, k)
 				c.fill("bone", i + s * 4, y + 1, k, i + s * 4, y + 2, k + 1)
-		"bread":
+		"loaf":
 			c.fill("crop", i - 1, y, k, i + 1, y, k + 1)
-		"coins":
+		"glints":
 			for q in 4:
 				var a := i + int(c.h(i, q, 1) * 5.0) - 2
 				var b := k + int(c.h(k, q, 2) * 5.0) - 2
-				c.fill("gold", a, top_at(c, a, b), b, a, top_at(c, a, b), b)
-		"horseshoe":
-			c.fill("iron", i - 2, y, k - 1, i - 2, y, k + 2)
-			c.fill("iron", i + 2, y, k - 1, i + 2, y, k + 2)
-			c.fill("iron", i - 1, y, k - 2, i + 1, y, k - 2)
+				c.fill(BRIGHT, a, top_at(c, a, b), b, a, top_at(c, a, b), b)
+		"shoe":
+			c.fill(METAL, i - 2, y, k - 1, i - 2, y, k + 2)
+			c.fill(METAL, i + 2, y, k - 1, i + 2, y, k + 2)
+			c.fill(METAL, i - 1, y, k - 2, i + 1, y, k - 2)
 		"bird":                                                         # a child's carving on a stick
 			c.fill("timber", i, y, k, i, y + 1, k)
 			c.fill("plank", i - 1, y + 2, k, i + 2, y + 2, k)
@@ -296,7 +298,7 @@ static func sat_here(c: PoiCanvas, x: float, z: float) -> void:
 	var y := c.ground_m(x, z)
 	c.fill("char", c.vi(x) - 1, y, c.vk(z), c.vi(x) + 2, y, c.vk(z))
 	c.fill("ember", c.vi(x), y, c.vk(z) + 1, c.vi(x), y, c.vk(z) + 1)
-	c.light(Vector3(x, float(y - c.gy) * S + 0.4, z), Color("#ff9a50"), 0.8, 4.0)
+	c.lamp_light("ember", Vector3(x, float(y - c.gy) * S + 0.4, z), 0.8, 4.0)
 
 
 ## A hook on the ground at (x, z); with `out` it steps that way until a man has room there.
@@ -342,6 +344,18 @@ static func crown_turf(c: PoiCanvas, from: int, much := 0.5) -> void:
 			if absi(c.vol.get_column_top(i + 3, k) - t) > 3 or absi(c.vol.get_column_top(i - 3, k) - t) > 3 or absi(c.vol.get_column_top(i, k + 3) - t) > 3 or absi(c.vol.get_column_top(i, k - 3) - t) > 3:
 				continue
 			c.vol.fill_box(Vector3i(i, t, k), Vector3i(i + q - 1, t, k + q - 1), tone(tn, VoxelVolume.value_noise(i * 0.09, k * 0.09, c.seed_v + 33)))
+
+
+## Snow on every flat of the rock from layer `from` up, one shade, blown off the edges here and there (a body that lays its own).
+static func snow_lies(c: PoiCanvas, from: int) -> void:
+	if family(c) != "cold":
+		return
+	var id_v := tones(c, "snow")[1]
+	for k in range(4, c.sz - 5, 2):
+		for i in range(4, c.sx - 5, 2):
+			var t := c.vol.get_column_top(i, k)
+			if t >= from and VoxelVolume.value_noise(i * 0.08, k * 0.08, c.seed_v + 35) > 0.22 and c.vol.get_voxel(i + 1, t, k + 1) != 0:
+				c.vol.fill_box(Vector3i(i, t, k), Vector3i(i + 1, t, k + 1), id_v)
 
 
 static func seat_marks(spec: Dictionary) -> Dictionary:

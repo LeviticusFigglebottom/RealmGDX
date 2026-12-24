@@ -179,7 +179,7 @@ static func _memory(c: PoiCanvas, spec: Dictionary, p: Dictionary) -> void:
 	var sz := c.vk(4.7)
 	var sg := c.ground_at(sx, sz)
 	c.disc("door", sx, sz, 3.3, sg, sg, 1)                                  # a shield, face up, moss at its rim
-	c.fill("iron", sx, sg + 1, sz, sx, sg + 1, sz)
+	c.fill(L.METAL, sx, sg + 1, sz, sx, sg + 1, sz)
 	if bone:
 		c.fill("rust", sx - 6, sg, sz + 1, sx - 4, sg + 1, sz + 3)
 		c.fill("bone", sx - 5, sg, sz + 4, sx - 5, sg, sz + 4)
@@ -221,7 +221,7 @@ static func _acts(c: PoiCanvas, spec: Dictionary, p: Dictionary, tn: PackedInt32
 			L.ground_id(c, c.vi(x), c.vk(z), c.shade("accent" if q % 3 != 0 else "cloth", q))
 		for q in 6:
 			L.gift(c, "candle_lit" if q % 2 == 0 else "flowers", (1.35 + 0.2 * c.h(q, 65)) * (1.0 if q < 3 else -1.0), -1.4 + 1.3 * float(q % 3))
-		c.light(Vector3(0.0, 1.2, 0.0), Color("#ffd6a0"), 1.2, 6.0)
+		c.lamp_light("lamp", Vector3(0.0, 1.2, 0.0), 1.2, 6.0)
 	L.hook(c, "act:ritual", 0.0, 0.2, PI)
 	var x := side * 2.6
 	var z := 4.4

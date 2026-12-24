@@ -203,7 +203,7 @@ static func _king(c: PoiCanvas, spec: Dictionary, tn: PackedInt32Array, at: Vect
 	L.hand(c, pale[0], i - 5, g + 6, front, 0, -1)                                  # hands before his, long dried
 	L.hand(c, pale[0], i + 4, g + 5, front, 0, -1)
 	var m := L.seat_marks(spec)
-	var gifts: Array = ["skull", "bowl", "jar", "bread", "doll", "candle", "coins", "candle"]
+	var gifts: Array = ["skull", "bowl", "jar", "loaf", "doll", "candle", "glints", "candle"]
 	var n := 3 + int(c.h(9, 5) * 3.0) if not m["forsaken"] else 1
 	for q in n:
 		var side := -1.0 if q % 2 == 0 else 1.0
@@ -213,7 +213,7 @@ static func _king(c: PoiCanvas, spec: Dictionary, tn: PackedInt32Array, at: Vect
 		for q in 9:
 			var a := PI * (0.06 + 0.11 * float(q))
 			L.gift(c, "candle_lit" if q % 2 == 0 else "flowers", hx + cos(a) * 1.5, at.y + d * 0.5 + 0.1 + sin(a) * 1.3)
-		c.light(Vector3(at.x, 1.4, at.y + d * 0.5 + 0.5), Color("#9ad0ff"), 1.0, 5.0)
+		c.lamp_light("glow", Vector3(at.x, 1.4, at.y + d * 0.5 + 0.5), 1.0, 5.0)
 	elif m["tended"]:
 		for q in 4:
 			L.gift(c, "flowers", hx - 0.9 + 0.6 * q, at.y + d * 0.5 + 0.4)

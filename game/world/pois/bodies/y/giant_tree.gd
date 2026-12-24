@@ -252,10 +252,10 @@ static func _low_bough(c: PoiCanvas, spec: Dictionary, p: Dictionary, bark: Pack
 		var long := 4 + int(c.h(q, 62) * 7.0)
 		if q % 4 == 3:
 			c.vol.fill_column(i, k, y - long, y, c.ids("rope")[0])
-			c.fill("iron", i, y - long - 1, k, i, y - long - 1, k)
+			c.fill(L.METAL, i, y - long - 1, k, i, y - long - 1, k)
 			c.fill("lamp", i, y - long - 2, k, i, y - long - 2, k)
-			c.fill("iron", i, y - long - 3, k, i, y - long - 3, k)
-			c.light(c.at_m(i, y - long - 2, k), Color("#ffc878"), 0.7, 5.0)
+			c.fill(L.METAL, i, y - long - 3, k, i, y - long - 3, k)
+			c.lamp_light("lamp", c.at_m(i, y - long - 2, k), 0.7, 5.0)
 		else:
 			c.vol.fill_column(i, k, y - long, y, c.shade(cols[q % 4], q))
 
@@ -298,7 +298,7 @@ static func _hollow(c: PoiCanvas, o: Vector3, r: float, m: Dictionary) -> void:
 		for i: int in [-4, -3, 4]:
 			c.fill("bone", c.cx + i, g + 4, k + 1, c.cx + i, g + 4, k + 1)
 			c.fill("lamp", c.cx + i, g + 5, k + 1, c.cx + i, g + 5, k + 1)
-		c.light(Vector3(0, 1.3, 0.1), Color("#ffb060"), 1.6, 5.0)
+		c.lamp_light("lamp", Vector3(0, 1.3, 0.1), 1.6, 5.0)
 
 
 static func _acts(c: PoiCanvas, spec: Dictionary, p: Dictionary, o: Vector3, bark: PackedInt32Array, m: Dictionary) -> Array:
@@ -332,7 +332,7 @@ static func _acts(c: PoiCanvas, spec: Dictionary, p: Dictionary, o: Vector3, bar
 					if q % 4 == 0:
 						c.vol.set_voxel(ii, y, front - t + 2, c.ids("accent")[0])
 					break
-		c.light(Vector3(x, 1.5, float(p["r"]) + 0.8), Color("#b8f0b0"), 1.0, 5.0)
+		c.lamp_light("glow", Vector3(x, 1.5, float(p["r"]) + 0.8), 1.0, 5.0)
 	acts.append(["act:ritual", x, float(kp - c.cz) * 0.125 + 0.6, PI])
 	# The bay of two roots, moss for a seat.
 	var sx := side * 2.6
@@ -351,7 +351,7 @@ static func _acts(c: PoiCanvas, spec: Dictionary, p: Dictionary, o: Vector3, bar
 
 
 static func _gifts(c: PoiCanvas, spec: Dictionary, p: Dictionary, m: Dictionary) -> void:
-	var all := ["horseshoe", "bird", "coins", "doll", "bowl", "candle", "jar", "bird", "flowers", "bread"]
+	var all := ["shoe", "bird", "glints", "doll", "bowl", "candle", "jar", "bird", "flowers", "loaf"]
 	var n := 9 if not m["forsaken"] else 3
 	for q in n:
 		var s := -1.0 if q % 2 == 0 else 1.0
@@ -364,7 +364,7 @@ static func _gifts(c: PoiCanvas, spec: Dictionary, p: Dictionary, m: Dictionary)
 			for d in range(-2, 3):
 				if y < 5 or absi(d) < 2:
 					L.mark(c, c.shade("door", d) if absi(d) < 2 and y < 5 else c.ids("timber")[0], i + d, g + y, c.vk(3.4), 0, -1, 24)
-		L.mark(c, c.ids("gold")[0], i + 1, g + 2, c.vk(3.4), 0, -1, 24)
+		L.mark(c, c.ids(L.BRIGHT)[0], i + 1, g + 2, c.vk(3.4), 0, -1, 24)
 
 
 static func _floor(c: PoiCanvas, m: Dictionary) -> void:
