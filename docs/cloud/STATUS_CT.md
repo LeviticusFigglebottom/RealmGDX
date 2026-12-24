@@ -1,6 +1,16 @@
 # STATUS CT: cities that work (buildings with a purpose, staff and something to do)
 
-**2026-12-24 02:15 UTC: new session started (fresh account).** Shas checked against origin: `cloud-ct-civic` 891ec0090 holds worlds, joined, election, council, cards and fair whole; `cloud-ct-cards2` 3e54f1f38 has 8 commits more. First: civic onto `claude/cloud-z-next6`, its whole list, READY.
+## HANDOFF, kept true (24 December, 02:55 UTC, session of 02:10 UTC)
+| Branch | State |
+| --- | --- |
+| `claude/cloud-ct-civic` a64c2505f | on next6 9431500c1 (two small conflicts) + one cure (the interaction card's scroll bar could end the game). **The whole list runs on it**: half here, half at GT4 (REQ_1224_021700_cloud-ct-civic). Not READY yet |
+| `claude/cloud-ct-cards2` | on civic. SP's S12 (17:30 UTC): a choice that would be refused is grey with its reason, over the road's card, the exchequer, the realm's hall and the house. And QA's barred shop: the hand in the till goes with the door, the back shutter is a night's work of its own (21:00 to 04:00, half an hour, one a night in the whole town, a broken lock and a theft when caught). Second sha for Z, after civic |
+| `claude/cloud-ct-penance` | on cards2. A48's last half, confession in the temple, on X's `ValleyLaw.atone` (thank you, X). WIP, its test runs. **Goes in after X's join4** |
+
+**Green on civic so far:** every script loads; data CI (audio_audit's row on its own, the box lacked scipy); town model, fair, election and their sessions, council session; the eight cards 35/35, givers 17/17, town life journey 20/20, market day 12/12.
+**Green on cards2 so far:** town model (new row TM35), work time by keys 14/14 (WT7: the barred shop).
+**For whoever runs suites:** a valley journey on next6 takes 3.6 to 4 GB; three at once is the most a 15 GB box carries. Four of mine were killed by the kernel (rc 137) before I saw it; they run again.
+**For Z:** `cloud-ct-cards2` and `cloud-x-join4` conflict in six files (registries, SAVES, valley_deeds_presenter, valley_homes, valley_homes_life, home_visits). Whichever is taken second, CT settles it on request.
 
 **2026-12-22 17:05 UTC: new session started.** Shas of the Handoff checked against the repository: `cloud-ct-ready`, `cloud-ct-ledger`, `cloud-ct-towns-culture` match; `cloud-ct-towns` is one commit further, `5f659536` (a probe's uid file). Next: steps 2 to 6 on `claude/cloud-z-step34`.
 
