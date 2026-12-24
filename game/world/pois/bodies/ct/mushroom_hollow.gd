@@ -57,6 +57,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		c.disc("bone" if q3 % 2 else cap, c.cx - 26 - q3 * 8, c.cz + 34 + q3 * 3, 2.2, c.gy + 3, c.gy + 3, 1)
 	B.at(c, "enter", c.cx, c.gy + 1, c.cz + z + 23)
 	B.at(c, "stand:talk", c.cx, c.gy, c.cz + 22)
+	B.at(c, "act:gift", c.cx, c.gy + 1, c.cz + z + 8)
 	B.at(c, "person:day", c.cx + 30, c.gy, c.cz + 40)
 	B.at(c, "person:night", c.cx + 3, c.gy + 1, c.cz + z)
 

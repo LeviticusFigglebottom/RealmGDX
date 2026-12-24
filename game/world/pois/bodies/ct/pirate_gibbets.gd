@@ -52,9 +52,9 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		B.chest(c, -40, -30, true, -2)
 	if laid:
 		B.laid_out(c, 20, 0, -20)
-	B.at(c, "stand:take", c.cx - 36, c.gy, c.cz - 18)
+	B.at(c, "act:take", c.cx - 36, c.gy, c.cz - 18)
 	B.at(c, "stand:listen", c.cx - 6, c.gy, c.cz - 26)
-	B.at(c, "stand:lay", c.cx + 20, c.gy, c.cz - 32)
+	B.at(c, "act:lay", c.cx + 20, c.gy, c.cz - 32)
 	B.at(c, "ghost:night", c.cx + 6, c.gy, c.cz - 2)
 	B.at(c, "bird:day", c.cx - 62, c.gy + 40, c.cz + 8)
 
@@ -72,3 +72,11 @@ static func _hoops(m: PoiCanvas, t: int, gone: bool) -> void:
 	m.fill("bone", m.cx - 1, t - 12, m.cz, m.cx + 1, t - 9, m.cz)
 	m.fill("dark" if m.gore == "full" else "canvas", m.cx - 1, t - 20, m.cz - 1, m.cx + 1, t - 13, m.cz + 1)
 	m.fill("bone", m.cx, t - 25, m.cz, m.cx, t - 21, m.cz)
+
+
+static func parts(spec: Dictionary) -> Array:
+	return B.parts_of(draw, spec)
+
+
+static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
+	B.part_of(draw, id, c, spec)

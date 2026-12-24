@@ -34,7 +34,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		B.box(c, "cloth" if q2 % 2 else "hide", int(cos(a3) * 14.0) - 3, 0, 8 + int(sin(a3) * 14.0) - 2, int(cos(a3) * 14.0) + 3, 1, 8 + int(sin(a3) * 14.0) + 2)
 	B.at(c, "stand:talk", c.cx + 3, c.gy + 1, c.cz + 24)
 	B.at(c, "person:day", c.cx - 12, c.gy + 1, c.cz + 14)
-	B.at(c, "person:day", c.cx + 13, c.gy + 1, c.cz + 4)
+	B.at(c, "person:day2", c.cx + 13, c.gy + 1, c.cz + 4)
 	_lines(c, -74 if c.r01() < 0.5 else 74, 72)
 	_cart(c, c.rint(-20, 20), 88)
 	# the standard: a pole, a ring, three tails
@@ -91,7 +91,7 @@ static func _tent(c: PoiCanvas, x: int, z: int, r: int, face: float, elder: bool
 	B.at(c, "enter", ci + int(out.x * r), c.gy, ck + int(out.y * r))
 	if elder:
 		B.at(c, "person:night", ci + int(out.x * 6.0), c.gy + 1, ck + int(out.y * 6.0))
-		B.at(c, "stand:gift", ci + int(out.x * (r + 6)), c.gy, ck + int(out.y * (r + 6)))
+		B.at(c, "act:gift", ci + int(out.x * (r + 6)), c.gy, ck + int(out.y * (r + 6)))
 		if B.done(spec, "gift"):
 			B.box(c, "straw", x + int(back.x) - 1, 5, z + int(back.y) - 1, x + int(back.x) + 1, 5, z + int(back.y) + 1)
 	c.take(x / B.INV, z / B.INV, r / B.INV + 0.5, r / B.INV + 0.5)
@@ -103,7 +103,7 @@ static func _lines(c: PoiCanvas, x: int, z: int) -> void:
 		B.box(c, "timber", x - 24 + q * 16, 0, z, x - 23 + q * 16, 10, z + 1)
 	B.box(c, "rope", x - 24, 9, z, x + 24, 9, z)
 	for q2 in 3:
-		B.at(c, "beast:horse", c.cx + x - 16 + q2 * 16, c.gy, c.cz + z + 9)
+		B.at(c, ["beast:horse", "beast:horse2", "beast:horse3"][q2], c.cx + x - 16 + q2 * 16, c.gy, c.cz + z + 9)
 		B.lump(c, "straw", Vector3(x - 16 + q2 * 16, 0, z - 4), Vector3(3, 2, 2), 0.3)
 
 
@@ -114,3 +114,11 @@ static func _cart(c: PoiCanvas, x: int, z: int) -> void:
 		B.wheel(c, "timber", x, 6, z + (7 if e > 0 else -8), 6, "z")
 		B.rod(c, "timber", Vector3(x + 11, 6, z + e / 2), Vector3(x + 27, 0, z + e / 2), 2)
 	B.lump(c, "hide", Vector3(x - 3, 8, z), Vector3(6, 3, 4), 0.25)
+
+
+static func parts(spec: Dictionary) -> Array:
+	return B.parts_of(draw, spec)
+
+
+static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
+	B.part_of(draw, id, c, spec)

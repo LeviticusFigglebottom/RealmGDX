@@ -43,8 +43,16 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	if not B.done(spec, "looted"):
 		c.disc("door", c.cx + 20, c.cz + 10, 2.0, c.gy, c.gy, 1)
 		B.box(c, "gold", 20, 1, 10, 20, 1, 10)
-	B.at(c, "stand:take", c.cx + 20, c.gy, c.cz + 18)
+	B.at(c, "act:take", c.cx + 20, c.gy, c.cz + 18)
 	B.at(c, "stand:listen", c.cx + 6, c.gy, c.cz + 26)
-	B.at(c, "stand:lay", c.cx + 28, c.gy, c.cz + 6)
+	B.at(c, "act:lay", c.cx + 28, c.gy, c.cz + 6)
 	B.at(c, "ghost:night", c.cx - 18, c.gy, c.cz + 8)
 	B.at(c, "bird:day", c.cx + 4, c.gy + hv, c.cz)
+
+
+static func parts(spec: Dictionary) -> Array:
+	return B.parts_of(draw, spec)
+
+
+static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
+	B.part_of(draw, id, c, spec)

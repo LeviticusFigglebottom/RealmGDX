@@ -66,8 +66,16 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	B.box(c, "accent", 9, 0, 20, 10, 1, 21)
 	if laid:
 		B.laid_out(c, 0, 0, 34)
-	B.at(c, "stand:take", c.cx, c.gy, c.cz + 20)
+	B.at(c, "act:take", c.cx, c.gy, c.cz + 20)
 	B.at(c, "stand:listen", c.cx + 14, c.gy, c.cz + 38)
-	B.at(c, "stand:lay", c.cx - 10, c.gy, c.cz + 40)
+	B.at(c, "act:lay", c.cx - 10, c.gy, c.cz + 40)
 	B.at(c, "ghost:night", c.cx - 26, c.gy, c.cz + 22)
 	B.at(c, "bird:day", c.cx + int(hang[0].x), c.gy + int(hang[0].y) + 3, c.cz + int(hang[0].z))
+
+
+static func parts(spec: Dictionary) -> Array:
+	return B.parts_of(draw, spec)
+
+
+static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
+	B.part_of(draw, id, c, spec)

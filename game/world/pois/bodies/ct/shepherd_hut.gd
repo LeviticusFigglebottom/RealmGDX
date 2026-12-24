@@ -65,6 +65,7 @@ static func _hut(c: PoiCanvas, x: int, z: int, spec: Dictionary) -> void:
 	if B.lived_in(c):
 		c.light(c.at_m(c.cx + x + 8, c.gy + fy + 14, c.cz + z1 + 3), Color(1.0, 0.75, 0.45), 0.8, 5.0)
 	B.at(c, "enter", c.cx + x, c.gy + fy, c.cz + z1)
+	B.at(c, "act:gift", c.cx + x, c.gy, c.cz + z1 + 20)
 	B.at(c, "stand:talk", c.cx + x + 14, c.gy, c.cz + z1 + 14)
 	B.at(c, "person:day", c.cx + x + 20, c.gy, c.cz + z1 + 18)
 	B.at(c, "person:night", c.cx + x + 2, c.gy + fy + 1, c.cz + z + 14)
@@ -91,4 +92,4 @@ static func _fold(c: PoiCanvas, x: int, z: int, hx: int, hz: int) -> void:
 		B.box(c, "timber", x + lx, 0, z, x + lx, 8, z)
 	B.lump(c, "straw", Vector3(x, 5, z), Vector3(6, 3, 3), 0.25)
 	for q2 in 3:
-		B.at(c, "beast:sheep", c.cx + x + (q2 - 1) * 11, c.gy, c.cz + z + 9 + (q2 % 2) * 4)
+		B.at(c, ["beast:sheep", "beast:sheep2", "beast:sheep3"][q2], c.cx + x + (q2 - 1) * 11, c.gy, c.cz + z + 9 + (q2 % 2) * 4)

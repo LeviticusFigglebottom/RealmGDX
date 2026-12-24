@@ -602,7 +602,7 @@ func hire_staff(player_slot: int, business_id: String, staff_name: String, role:
 	var bdef: Dictionary = BUSINESS_TYPES[String(biz["kind"])]
 	var sid := int(st["next_staff_id"])
 	st["next_staff_id"] = sid + 1
-	var wage := daily_wage_cp if daily_wage_cp > 0 else int(bdef["default_wage_cp"])
+	var wage := daily_wage_cp if daily_wage_cp >= 0 else int(bdef["default_wage_cp"])   # 0: paid by the week elsewhere (ValleyHands)
 	var rec := {
 		"staff_id": sid,
 		"name": staff_name.strip_edges() if staff_name.strip_edges() != "" else ("Hireling #%d" % sid),

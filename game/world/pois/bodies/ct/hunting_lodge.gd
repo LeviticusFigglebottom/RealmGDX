@@ -39,6 +39,9 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		antlers(c, Vector3(mx - 20 + q2 * 20, 18, z0 + 3 if q2 != 1 else z0 + 6), Vector3(1, 0, 0), 5)
 	B.box(c, "hide", mx - 9, 1, z0 + 20, mx + 8, 1, z0 + 34)      # a bearskin
 	B.box(c, "hide", mx - 2, 1, z0 + 35, mx + 1, 2, z0 + 37)
+	if PoiBody.did(spec, "gift"):
+		B.box(c, "straw", mx - 20, 7, z0 + 20, mx - 17, 8, z0 + 22)
+	B.at(c, "act:gift", c.cx + mx - 18, c.gy + 1, c.cz + z0 + 32)
 	B.at(c, "enter", c.cx + mx, c.gy + 1, c.cz + z1)
 	B.at(c, "stand:talk", c.cx + mx, c.gy + 1, c.cz + z1 + 8)
 	B.at(c, "person:night", c.cx + mx - 4, c.gy + 1, c.cz + z0 + 16)
@@ -73,7 +76,7 @@ static func _kennel(c: PoiCanvas, x: int, z: int, s: int) -> void:
 		B.cut(c, x - 6, 1, z0 + 2, x + 6, 7, z0 + 10)
 		B.cut(c, x - 8 if s > 0 else x + 7, 1, z0 + 3, x - 7 if s > 0 else x + 8, 7, z0 + 9)
 		B.box(c, "straw", x - 6, 0, z0 + 2, x + 6, 0, z0 + 10)
-		B.at(c, "beast:hound", c.cx + x - s * 16, c.gy, c.cz + z0 + 6)
+		B.at(c, ["beast:hound", "beast:hound2", "beast:hound3"][q], c.cx + x - s * 16, c.gy, c.cz + z0 + 6)
 	for t in 20:
 		B.box(c, "roof", x - s * 10 + s * t, 9 + (19 - absi(t - 0)) / 5, z - 26, x - s * 10 + s * t, 10 + (19 - t) / 5, z + 17)
 	for y: int in [2, 5, 8]:             # the run
@@ -115,3 +118,11 @@ static func _poacher(c: PoiCanvas, x: int, z: int, spec: Dictionary) -> void:
 	# the snare that hanged him, nailed to the post
 	B.box(c, "rope", x - 1, 14, z, x - 1, 17, z)
 	B.at(c, "look:law", c.cx + x + 4, c.gy, c.cz + z + 8)
+
+
+static func parts(spec: Dictionary) -> Array:
+	return B.parts_of(draw, spec)
+
+
+static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
+	B.part_of(draw, id, c, spec)

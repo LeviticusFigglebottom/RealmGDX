@@ -30,7 +30,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	if B.done(spec, "gift"):
 		B.lump(c, "straw", Vector3(s * 26, 8, 78), Vector3(3, 2, 2), 0.2)
 		B.box(c, "canvas", s * 26 + 4, 7, 76, s * 26 + 6, 8, 80)
-	B.at(c, "stand:gift", c.cx + s * 26, c.gy, c.cz + 90)
+	B.at(c, "act:gift", c.cx + s * 26, c.gy, c.cz + 90)
 	B.at(c, "stand:talk", c.cx - s * 6, c.gy, c.cz + 70)
 	B.at(c, "enter", c.cx, c.gy, c.cz + 56)
 	# huts round the yard
@@ -55,7 +55,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	_chapel(c, s * 80 - 14, c.rint(-48, -36))
 	_well(c, c.rint(-10, 10), c.rint(-34, -20))
 	B.at(c, "person:day", c.cx - 8, c.gy, c.cz - 14)
-	B.at(c, "person:day", c.cx + s * 40, c.gy, c.cz + 22)
+	B.at(c, "person:day2", c.cx + s * 40, c.gy, c.cz + 22)
 	# a garden, kept; graves, kept
 	var gd := -s * 36 - 17
 	if n == 5:
@@ -102,3 +102,11 @@ static func _well(c: PoiCanvas, x: int, z: int) -> void:
 		B.box(c, "roof", x - 10, 20 + t, z - 6 + t, x + 10, 20 + t, z + 6 - t)
 	B.box(c, "rope", x, 9, z, x, 15, z)
 	B.box(c, "plank", x - 1, 7, z - 1, x + 1, 9, z + 1)
+
+
+static func parts(spec: Dictionary) -> Array:
+	return B.parts_of(draw, spec)
+
+
+static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
+	B.part_of(draw, id, c, spec)

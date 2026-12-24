@@ -73,7 +73,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		c.light(c.at_m(c.cx + cx, c.gy + 8, c.cz + cz - 14), Color(1.0, 0.76, 0.46), 0.9, 6.0)
 	B.at(c, "enter", c.cx, c.gy, c.cz + 10)
 	B.at(c, "stand:talk", c.cx + cx, c.gy + 1, c.cz + cz + 13)
-	B.at(c, "stand:gift", c.cx + cx - 8, c.gy + 1, c.cz + cz - 10)
+	B.at(c, "act:gift", c.cx + cx - 8, c.gy + 1, c.cz + cz - 10)
 	B.at(c, "person:day", c.cx + cx - 7, c.gy + 1, c.cz + cz + 2)
 	B.at(c, "person:night", c.cx + cx - 7, c.gy + 1, c.cz + cz + 2)
 	# the way up to it: worn steps, two small cairns

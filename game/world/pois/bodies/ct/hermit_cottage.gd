@@ -21,6 +21,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		B.shelf(c, x0 + 13, x0 + w - 21, y, -43, ["bone", "door", "cloth", "canvas", "plank"])
 	B.at(c, "enter", c.cx + x0 + 15, c.gy + 1, c.cz - 13)
 	B.at(c, "stand:talk", c.cx + x0 + 15, c.gy, c.cz - 5)
+	B.at(c, "act:gift", c.cx + x0 + w - 17, c.gy + 1, c.cz - 27)
 	B.at(c, "person:night", c.cx + x0 + w - 12, c.gy + 1, c.cz - 33)
 	c.add_struct(c.cx + x0 - 2, c.cz - 48, c.cx + x0 + w + 2, c.cz - 10, c.gy, c.gy + int(h["top"]))
 	# the chopping block, kindling

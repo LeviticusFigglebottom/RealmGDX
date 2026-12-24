@@ -1,94 +1,17 @@
 class_name CtBodies
 extends RefCounted
-## Cloud CT's sixteen places with a body of their own (docs/cloud/PLACE_BODIES.md): one script a kind beside this file,
-## `static func draw(c: PoiCanvas, spec: Dictionary) -> void`, grown on the set pieces' canvas (PoiCanvas, 1/8 m) in the
-## land's and the people's own stuff (PoiStyle). This file grows one, holds the brushes they share, and says what a kind's
-## foot is. Pure: a spec gives the same voxels on any thread (every draw is a hash of its seed).
-##
-## A spec: {kind, seed, culture, biome, state: "occupied"|"intact"|"abandoned"|"ruined", gore: "off"|"low"|"full",
-##   done: [what has been done here: "laid", "looted"], night: bool}.
-## What comes back (grow): the canvas with its lights, flames and hooks ({kind, pos}: "stand:<choice>" is where a card's
-## choice is done, "person" where its people stand, "enter" the threshold), and `movers`: what moves, each a small canvas of
-## its own: {name, pivot (m, local), canvas, motion: {kind: "swing"|"turn", deg, period_s, axis}}.
+## The brushes of cloud CT's sixteen places (docs/cloud/PLACE_BODIES.md, contract docs/cloud/y/BODIES.md): houses one walks into,
+## hearths, beds, ropes and cages. Voxels relative to the canvas' middle and its first layer above the floor, 1/8 m each.
+## What moves is drawn within `draw`, where its post is known, on a canvas of its own (`mover`); `parts_of` and `part_of` hand
+## it to PoiBody. Hooks beside the contract's: "enter" a threshold, "stand:<choice>" where talk is had, "look:<x>", "ghost:night",
+## "bird:day", "indoors:night" one behind a shut door. Pure: every draw is a hash of the spec's seed.
 
-const DIR := "res://world/pois/bodies/ct/"
 const INV := PoiCanvas.INV
-## kind -> [half x, half z, height] in metres. A row's script is <kind>.gd.
-const FOOT := {
-	"lighthouse": [9.0, 9.0, 27.0],
-	"shepherd_hut": [9.0, 8.0, 7.0],
-	"hermit_cottage": [8.5, 8.5, 9.0],
-	"witch_hut": [8.0, 8.0, 12.0],
-	"hunting_lodge": [12.0, 11.0, 12.0],
-	"nomad_camp": [15.0, 14.0, 7.0],
-	"mushroom_hollow": [9.5, 9.5, 14.0],
-	"oracle_cave": [10.0, 11.0, 10.0],
-	"leper_colony": [15.0, 14.0, 9.0],
-	"plague_village": [19.0, 18.0, 10.0],
-	"haunted_manor": [16.0, 15.0, 15.0],
-	"gallows_hill": [9.0, 9.0, 9.0],
-	"gibbet_cage": [5.0, 5.0, 7.5],
-	"hanging_tree": [9.0, 9.0, 14.0],
-	"execution_block": [7.5, 7.0, 6.5],
-	"pirate_gibbets": [11.0, 6.0, 8.0],
-}
 const DOOR_W := 5                      # half a doorway's width in voxels: 1.4 m clear
 const DOOR_H := 17                     # 2.1 m clear
 
-
-static func kinds() -> Array:
-	return FOOT.keys()
-
-
-static func has(kind: String) -> bool:
-	return FOOT.has(kind)
-
-
-## Grows one place. {canvas, movers, sdigest, vdigest, ms, floaters}.
-static func grow(spec: Dictionary) -> Dictionary:
-	var t0 := Time.get_ticks_usec()
-	var kind := String(spec["kind"])
-	var f: Array = FOOT[kind]
-	var c := PoiCanvas.new(PoiStyle.make(String(spec.get("culture", "")), String(spec.get("biome", ""))), Vector2(f[0], f[1]), float(f[2]), 1.0,
-		int(spec["seed"]), String(spec.get("state", "occupied")), String(spec.get("gore", "low")))
-	c.set_meta(&"movers", [])
-	(load(DIR + kind + ".gd") as GDScript).call(&"draw", c, spec)
-	_weather(c)
-	c.footing()
-	c.clear_border()
-	c.sweep_floaters()
-	return {"canvas": c, "movers": c.get_meta(&"movers"), "sdigest": c.structure_digest(), "vdigest": c.voxel_digest(),
-		"ms": (Time.get_ticks_usec() - t0) / 1000.0, "floaters": c.removed_floaters}
-
-
-## The finished prefab, as PoiSetpieceGrammar.prefab gives it, and `movers`: [{name, pivot, motion, mesh}].
-static func prefab(spec: Dictionary) -> Dictionary:
-	var t0 := Time.get_ticks_usec()
-	var g := grow(spec)
-	var c: PoiCanvas = g["canvas"]
-	var off := Vector3(-float(c.cx), -float(c.gy), -float(c.cz))
-	var col := PackedVector3Array()
-	var faces: Variant = c.vol.build_collision(Vector2i(0, 0), Vector2i(c.sx, c.sz), PoiCanvas.S, off)
-	if faces is PackedVector3Array:
-		col = faces
-	var movers: Array = []
-	for m: Dictionary in g["movers"]:
-		var mc: PoiCanvas = m["canvas"]
-		movers.append({"name": m["name"], "pivot": m["pivot"], "motion": m["motion"],
-			"mesh": mc.vol.build_mesh_merged(Vector2i(0, 0), Vector2i(mc.sx, mc.sz), PoiCanvas.S, Vector3(-float(mc.cx), -float(mc.sy - 4), -float(mc.cz)))})
-	return {"mesh": c.vol.build_mesh_merged(Vector2i(0, 0), Vector2i(c.sx, c.sz), PoiCanvas.S, off), "col": col,
-		"size": Vector3(c.sx, c.sy, c.sz) * PoiCanvas.S, "lights": c.lights, "flames": c.flames, "hooks": c.hooks, "movers": movers,
-		"grow_ms": (Time.get_ticks_usec() - t0) / 1000.0, "canvas_ms": g["ms"], "sdigest": g["sdigest"], "vdigest": g["vdigest"],
-		"palette_ids": c.pal._entries.size() - 1, "floaters": g["floaters"]}
-
-
-static func _weather(c: PoiCanvas) -> void:
-	var t := c.traits
-	var wv := float({"ruined": 1.0, "abandoned": 0.65, "intact": 0.15, "occupied": 0.1}.get(c.state, 0.2))
-	if c.state in ["ruined", "abandoned"]:
-		c.drift_pass(float(t.get("drift", 0.0)) * wv)
-	c.moss_pass(float(t.get("moss", 0.3)) * wv)
-	c.snow_pass(float(t.get("snow_cap", 0.0)))
+static var _made: Dictionary = {}      # thread -> {key, movers}: from draw to its parts, on the one worker that grows it
+static var _lock := Mutex.new()
 
 
 # ------------------------------------------------------------------ what a place says of itself
@@ -97,8 +20,12 @@ static func lived_in(c: PoiCanvas) -> bool:
 	return c.state == "occupied"
 
 
+## "laid", "looted" and "gift": what a card's choice left here, while it lasts.
 static func done(spec: Dictionary, what: String) -> bool:
-	return what in (spec.get("done", []) as Array)
+	match what:
+		"laid": return PoiBody.marked(spec, "laid") or PoiBody.did(spec, "lay")
+		"looted": return PoiBody.marked(spec, "looted") or PoiBody.did(spec, "take")
+	return PoiBody.did(spec, what)
 
 
 ## A place to do a card's choice, or where somebody stands: voxel column and layer.
@@ -385,11 +312,52 @@ static func chest(c: PoiCanvas, x: int, z: int, empty: bool, y := 0) -> void:
 # ------------------------------------------------------------------ what moves
 
 ## A thing that hangs or turns, on a canvas of its own whose top layer is the pivot. `half` in metres. Draw it with the
-## brushes and voxel layers from `top(mc)` downward.
+## brushes and voxel layers from `hang_top(mc)` downward. motion: {motion, rate, amp, axis, when}, the contract's words.
 static func mover(c: PoiCanvas, name_s: String, pivot: Vector3, half: Vector2, height_m: float, motion: Dictionary) -> PoiCanvas:
-	var mc := PoiCanvas.new(c.style, half, height_m, 0.5, c.seed_v + (c.get_meta(&"movers") as Array).size() * 101 + 7, c.state, c.gore)
-	(c.get_meta(&"movers") as Array).append({"name": name_s, "pivot": pivot, "canvas": mc, "motion": motion})
+	var all: Array = c.get_meta(&"movers", [])
+	var mc := PoiCanvas.new(c.style, half, height_m, 0.5, c.seed_v + all.size() * 101 + 7, c.state, c.gore)
+	all.append({"id": name_s, "at": pivot, "canvas": mc, "half": Vector3(half.x, height_m + 0.75, half.y)}.merged(motion))
+	c.set_meta(&"movers", all)
 	return mc
+
+
+static func _movers(draw: Callable, spec: Dictionary) -> Array:
+	var key := hash([spec["kind"], spec["seed"], spec["biome"], spec["culture"], spec["state"], spec["gore"], spec["marks"]])
+	var me := OS.get_thread_caller_id()
+	_lock.lock()
+	var got: Dictionary = _made.get(me, {})
+	_lock.unlock()
+	if got.get("key") != key:
+		var r := PoiBody.row(String(spec["kind"]))
+		var c := PoiCanvas.new(PoiStyle.make(String(spec["culture"]), String(spec["biome"])), PoiBody.half_of(String(spec["kind"])), float(r["height"]), 1.0,
+			int(spec["seed"]), String(spec["state"]), String(spec["gore"]))
+		draw.call(c, spec)
+		got = {"key": key, "movers": c.get_meta(&"movers", [])}
+		_lock.lock()
+		_made[me] = got
+		_lock.unlock()
+	return got["movers"]
+
+
+static func parts_of(draw: Callable, spec: Dictionary) -> Array:
+	return _movers(draw, spec).map(func(m: Dictionary) -> Dictionary:
+		var p := m.duplicate()
+		p.erase("canvas")
+		return p)
+
+
+## The mover's own voxels, its top at the part's middle.
+static func part_of(draw: Callable, id: String, c: PoiCanvas, spec: Dictionary) -> void:
+	for m: Dictionary in _movers(draw, spec):
+		if String(m["id"]) != id:
+			continue
+		var mc: PoiCanvas = m["canvas"]
+		for y in range(1, mc.sy):
+			for k in mc.sz:
+				for i in mc.sx:
+					var v := mc.vol.get_voxel(i, y, k)
+					if v != 0:
+						c.vol.set_voxel(i - mc.cx + c.cx, y - hang_top(mc) + c.gy, k - mc.cz + c.cz, v)
 
 
 static func hang_top(mc: PoiCanvas) -> int:
@@ -451,8 +419,5 @@ static func cage(mc: PoiCanvas, y: int, gone := false) -> void:
 	mc.fill("bone", x, y - 8, z, x + 1, y - 6, z + 1)
 
 
-const SWING := {"kind": "swing", "deg": 5.0, "period_s": 3.4, "axis": "x"}
-
-
 static func swing(c: PoiCanvas, deg := 5.0) -> Dictionary:
-	return {"kind": "swing", "deg": deg * c.rrange(0.7, 1.3), "period_s": c.rrange(2.8, 4.2), "axis": "x" if c.r01() < 0.5 else "z"}
+	return {"motion": "sway", "amp": deg_to_rad(deg * c.rrange(0.7, 1.3)), "rate": TAU / c.rrange(2.8, 4.2), "axis": Vector3(1, 0, 0) if c.r01() < 0.5 else Vector3(0, 0, 1), "when": "always"}

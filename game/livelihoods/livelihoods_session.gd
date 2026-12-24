@@ -319,10 +319,17 @@ func execute_command(cmd: GameCommand) -> Dictionary:
 	return res
 
 
+## Lane N: Callable(player_slot), called at the start of each day a slot lives, however many pass at once: the hired hands
+## do their day's work before the crops grow and the stall trades (ValleyHands.day). Derived; not saved.
+var before_day := Callable()
+
+
 ## Advances one full game day across farming, fish freshness, pets, and businesses for `player_slot`.
 func advance_slot_day(player_slot: int, weather: Dictionary = {}, season_override: String = "") -> Dictionary:
 	if not is_valid_slot(player_slot) or not has_slot(player_slot):
 		return {"ok": false, "error": "invalid_slot"}
+	if before_day.is_valid():
+		before_day.call(player_slot)
 	var sea := season_override if season_override != "" else season_now()
 	var f_res := farming_fishing.tick_farm_day(player_slot, current_day, sea, weather)
 	var pet_res := family.tick_pets_day(player_slot)

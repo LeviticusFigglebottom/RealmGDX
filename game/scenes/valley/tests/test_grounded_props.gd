@@ -195,6 +195,8 @@ func _gate_open(sc: LivingValley, gp: ValleyGroundedProps) -> void:
 		sc.player_actor.face_yaw = atan2(-out.x, -out.z)   # looking at it: the interact key uses what the player looks at (InteractPick)
 		await _frames(1)
 		var reach := Vector2(stand.x - use.x, stand.z - use.z).length()
+		var hunt := WildHunt.of(sc)
+		hunt.last_line = ""
 		sc.action_context_interact()
 		await _frames(1)
 		var mech := String(rec["mech"])
@@ -210,6 +212,9 @@ func _gate_open(sc: LivingValley, gp: ValleyGroundedProps) -> void:
 				is_open = sc.is_road_encounter_open()
 			"craft":   # cloud W craft: the crafting card
 				is_open = ValleyCraftStations.of(sc).is_open() and ValleyCraftStations.of(sc).open_station == mech
+		if WildHunt.LED.has(mech):        # cloud Y, the hunt: these two say where the game stands, and open no card
+			is_open = not is_open and hunt.last_line != ""
+			what = hunt.last_line
 		var rh := ValleyEconomyBinding.of(sc).nearest_rehost(stand)
 		var right := String(rh.get("id", "")) == mech
 		if is_open and right:

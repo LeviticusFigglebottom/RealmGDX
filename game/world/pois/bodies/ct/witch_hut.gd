@@ -103,7 +103,7 @@ static func _inside(c: PoiCanvas, x0: int, z0: int, spec: Dictionary) -> void:
 		B.box(c, "timber", hx, 19, z0 + 14, hx, 21, z0 + 14)
 		B.box(c, "leaf" if q % 2 else "accent", hx - 1, 16, z0 + 13, hx + 1, 18, z0 + 15)
 	B.box(c, "timber", x0 + 2, 21, z0 + 14, 18, 21, z0 + 14)
-	B.at(c, "stand:gift", c.cx + 6, c.gy + 1, c.cz + z0 + 21)
+	B.at(c, "act:gift", c.cx + 6, c.gy + 1, c.cz + z0 + 21)
 	if B.done(spec, "gift"):
 		B.box(c, "straw", 10, 7, z0 + 25, 12, 8, z0 + 26)
 
@@ -135,3 +135,11 @@ static func _yard(c: PoiCanvas, spec: Dictionary) -> void:
 		var bz := 32 + c.rint(0, 10)
 		c.disc("canvas" if q2 % 2 else "door", c.cx + bx, c.cz + bz, c.rrange(1.5, 2.6), c.gy + 2, c.gy + 3, 1)
 		B.box(c, "bone", bx, 0, bz, bx, 1, bz)
+
+
+static func parts(spec: Dictionary) -> Array:
+	return B.parts_of(draw, spec)
+
+
+static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
+	B.part_of(draw, id, c, spec)

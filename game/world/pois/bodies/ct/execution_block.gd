@@ -70,9 +70,9 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		B.laid_out(c, -16, FY + 1, -20)
 	if not B.done(spec, "looted"):
 		B.box(c, "door", 20 * s - 2, FY + 1, -28, 20 * s + 1, FY + 2, -26)
-	B.at(c, "stand:take", c.cx + 20 * s, c.gy + FY + 1, c.cz - 20)
+	B.at(c, "act:take", c.cx + 20 * s, c.gy + FY + 1, c.cz - 20)
 	B.at(c, "stand:listen", c.cx + 2, c.gy, c.cz + 34)
-	B.at(c, "stand:lay", c.cx - 14 if s > 0 else c.cx + 14, c.gy + FY + 1, c.cz - 6)
+	B.at(c, "act:lay", c.cx - 14 if s > 0 else c.cx + 14, c.gy + FY + 1, c.cz - 6)
 	B.at(c, "look:sentence", c.cx - s * 14, c.gy, c.cz + 32)
 	B.at(c, "ghost:night", c.cx + 12, c.gy + FY + 1, c.cz - 22)
 	c.add_struct(c.cx - hx - 2, c.cz + z0 - 2, c.cx + hx + 2, c.cz + z1 + 2, c.gy, c.gy + 20, 0.5)

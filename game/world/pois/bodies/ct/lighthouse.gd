@@ -111,12 +111,12 @@ static func _lamp(c: PoiCanvas, ci: int, ck: int, hv: int, sides: int, spec: Dic
 	# the lamp on the newel
 	c.disc("stone2", ci, ck, 3.4, y, y + 5, 2)
 	c.disc("iron", ci, ck, 4.4, y + 6, y + 6, 1)
-	if B.lived_in(c) and bool(spec.get("lamp", true)):
+	if B.lived_in(c):
 		c.disc("ember", ci, ck, 3.0, y + 7, y + 7, 1)
 		c.disc("lamp", ci, ck, 2.2, y + 8, y + 10, 1)
 		c.flame(c.at_m(ci, y + 9, ck), 1.5)
 		c.light(c.at_m(ci, y + 11, ck), Color(1.0, 0.8, 0.5), 3.2, 26.0)
-		var sh := B.mover(c, "shutter", c.at_m(ci, y + 20, ck), Vector2(1.2, 1.2), 2.2, {"kind": "turn", "period_s": 14.0, "axis": "y"})
+		var sh := B.mover(c, "shutter", c.at_m(ci, y + 20, ck), Vector2(1.2, 1.2), 2.2, {"motion": "turn", "rate": TAU / 14.0, "axis": Vector3.UP, "when": "night"})
 		var t := B.hang_top(sh)
 		sh.fill("iron", sh.cx, t - 1, sh.cz, sh.cx, t, sh.cz)
 		sh.fill("iron", sh.cx - 7, t - 2, sh.cz, sh.cx + 7, t - 2, sh.cz)
@@ -140,7 +140,16 @@ static func _house(c: PoiCanvas, side: int, spec: Dictionary) -> void:
 	B.box(c, "canvas", x0 + 35, 7, -7, x0 + 38, 7, -4)      # the log he keeps of ships
 	B.at(c, "stand:talk", c.cx + x0 + 24, c.gy + 1, c.cz - 4)
 	B.at(c, "person:day", c.cx + x0 + 32, c.gy + 1, c.cz - 12)
+	B.at(c, "act:gift", c.cx + x0 + 38, c.gy + 1, c.cz + 1)
 	B.at(c, "enter", c.cx + x0 + 24, c.gy + 1, c.cz + 9)
 	c.add_struct(c.cx + x0, c.cz - 26, c.cx + x0 + 48, c.cz + 10, c.gy, c.gy + int(h["top"]))
 	if B.done(spec, "gift"):
 		B.box(c, "straw", x0 + 39, 7, -6, x0 + 41, 8, -5)
+
+
+static func parts(spec: Dictionary) -> Array:
+	return B.parts_of(draw, spec)
+
+
+static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
+	B.part_of(draw, id, c, spec)

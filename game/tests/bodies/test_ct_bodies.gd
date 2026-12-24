@@ -1,19 +1,16 @@
 extends SceneTree
-## Cloud CT's sixteen bodies (CtBodies, docs/cloud/PLACE_BODIES.md), by themselves: no valley, no ground.
-##   CB1  the same spec gives the same voxels; three of a kind differ in plan
-##   CB2  every kind keeps inside its foot, on the ground, with no floater left and its palette within the budget
-##   CB3  a man can walk (9 cm voxel steps he takes without a jump, his own width and height) from the edge of its foot to every
-##        "stand", "person" and "enter" it names, in every one of the seeds; planted: a door walled up is caught
-##   CB4  what a card does is seen: laid to rest and looted each change the place (the kinds whose card offers it), a gift too
-##   CB5  content.gore: "off" shows no remains (no bone, blood, stain or flesh role in what hangs or lies), "full" is not "off"
-##   CB6  every state and a cold, a dry and a wet land grow without a fault; planted: an empty canvas is caught
+## Cloud CT's sixteen bodies, what test_place_bodies.gd (the contract's own test) does not ask: the insides, the gore, the states.
+##   CB3  a man can walk (steps he takes without a jump, his own width and height, stairs and doors) from the edge of its foot
+##        to every "act", "stand", "person", "enter" and "look" it names, four seeds; planted: a door walled up is caught
+##   CB5  content.gore: "off" shows no remains in what hangs or lies in the open, "full" is not "off"
+##   CB6  every state and a cold, a dry and a wet land grow
 ## Run: godot --headless --path game --script res://tests/bodies/test_ct_bodies.gd [-- only=<kind>]
 
 const STEP := 2                        # voxels of 1/8 m climbed without a jump (RigActor.MAX_STEP 4 of 1/16 m)
 const HEAD := 14                       # his height in voxels (1.63 m), and a hand's breadth
 const R := 2                           # his half width in voxels (0.28 m)
-const HAUNTS: Array[String] = ["plague_village", "haunted_manor", "gallows_hill", "gibbet_cage", "hanging_tree", "execution_block", "pirate_gibbets"]
-const GIFTS: Array[String] = ["lighthouse", "shepherd_hut", "hermit_cottage", "witch_hut", "nomad_camp", "mushroom_hollow", "oracle_cave", "leper_colony"]
+## The kinds whose row in data/biomes/_pois.json names gore_variants.
+const GORE: Array[String] = ["witch_hut", "hunting_lodge", "plague_village", "gallows_hill", "gibbet_cage", "hanging_tree", "execution_block", "pirate_gibbets"]
 
 var checks := 0
 var fails := 0
@@ -29,13 +26,28 @@ func _gate(id: String, ok: bool, what: String, detail := "") -> void:
 	print("%s %s %s%s" % ["PASS" if ok else "FAIL", id, what, ("  [" + detail + "]") if detail != "" else ""])
 
 
-func _spec(kind: String, s: int, more := {}) -> Dictionary:
-	return {"kind": kind, "seed": s, "culture": "hearthfolk", "biome": "temperate_meadow", "state": "occupied", "gore": "low", "done": []}.merged(more, true)
+static func grow(kind: String, s: int, more := {}) -> Dictionary:
+	return PoiBody.make(PoiBody.spec_of(kind, s, String(more.get("biome", "temperate_meadow")), String(more.get("culture", "hearthfolk")), {"state": "occupied", "keep_canvas": true}.merged(more, true)), false)
 
 
-func _digest(kind: String, s: int, more := {}) -> String:
-	var g := CtBodies.grow(_spec(kind, s, more))
-	return String(g["vdigest"]) + "".join(PackedStringArray((g["movers"] as Array).map(func(m: Dictionary) -> String: return (m["canvas"] as PoiCanvas).voxel_digest())))
+static func _digest(kind: String, more: Dictionary) -> String:
+	var spec := PoiBody.spec_of(kind, 1, "temperate_meadow", "hearthfolk", {"state": "occupied", "keep_canvas": true}.merged(more, true))
+	var out := String(PoiBody.make(spec, false)["vdigest"])
+	var scr: GDScript = load(String(PoiBody.row(kind)["script"]))
+	for p: Dictionary in _parts(scr, spec):
+		out += (p["c"] as PoiCanvas).voxel_digest()
+	return out
+
+
+static func _parts(scr: GDScript, spec: Dictionary) -> Array:
+	var out: Array = []
+	if scr.has_method(&"parts"):
+		for p: Dictionary in scr.call(&"parts", spec):
+			var h: Vector3 = p["half"]
+			var c := PoiCanvas.new(PoiStyle.make(String(spec["culture"]), String(spec["biome"])), Vector2(h.x, h.z), h.y, h.y, 1, "occupied", String(spec["gore"]))
+			scr.call(&"draw_part", String(p["id"]), c, spec)
+			out.append({"id": p["id"], "c": c})
+	return out
 
 
 func _run() -> void:
@@ -43,61 +55,42 @@ func _run() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("only="):
 			only = a.get_slice("=", 1)
-	var bad := {"CB1": [], "CB2": [], "CB3": [], "CB4": [], "CB5": [], "CB6": []}
-	var slow := 0.0
+	PoiBody.warm()
+	var shut: Array = []
+	var gore: Array = []
+	var bare: Array = []
 	var spots := 0
-	for kind: String in CtBodies.kinds():
-		if only != "" and kind != only:
+	for kind: String in PoiBody.rows():
+		if String(PoiBody.row(kind)["lane"]) != "ct" or (only != "" and kind != only):
 			continue
-		var plans := {}
 		for s in [1, 2, 3, 4]:
-			var g := CtBodies.grow(_spec(kind, s))
-			plans[g["sdigest"]] = true
-			slow = maxf(slow, float(g["ms"]))
+			var g := grow(kind, s)
 			var c: PoiCanvas = g["canvas"]
-			if s == 1 and String(CtBodies.grow(_spec(kind, s))["vdigest"]) != String(g["vdigest"]):
-				bad["CB1"].append(kind + " twice")
-			if c.sweep_floaters() != 0 or c.palette_used() > 96:
-				bad["CB2"].append("%s %d: floaters %d, shades %d" % [kind, s, c.removed_floaters, c.palette_used()])
-			var solid := c.vol.get_data()
-			if solid.size() - solid.count(0) < 400:
-				bad["CB2"].append("%s %d is empty" % [kind, s])
 			var seen := walk(c)
+			for h: Dictionary in g["hooks"]:
+				if String(h["kind"]).get_slice(":", 0) in ["act", "stand", "person", "enter", "look"]:
+					spots += 1
+					if not reached(c, seen, h["pos"]):
+						shut.append("%s %d %s %s" % [kind, s, h["kind"], str(h["pos"])])
 			if only != "":
 				var most := 0
 				for n: int in seen:
 					most = maxi(most, n / (c.sx * c.sz) - c.gy)
-				print("  seed %d: he climbs to layer %d, %d places" % [s, most, seen.size()])
-			for h: Dictionary in c.hooks:
-				if not (String(h["kind"]).get_slice(":", 0) in ["stand", "person", "enter", "look"]):
-					continue
-				spots += 1
-				if not reached(c, seen, h["pos"]):
-					bad["CB3"].append("%s %d %s %s" % [kind, s, h["kind"], str(h["pos"])])
-		if plans.size() < 4:
-			bad["CB1"].append("%s: %d plans of 4" % [kind, plans.size()])
-		var plain := _digest(kind, 1)
-		for d: String in (["laid", "looted"] if kind in HAUNTS else (["gift"] if kind in GIFTS else [])):
-			if _digest(kind, 1, {"done": [d]}) == plain:
-				bad["CB4"].append(kind + " " + d)
-		if kind != "haunted_manor" and (kind in HAUNTS or kind in ["witch_hut", "hunting_lodge"]):      # the kinds whose registry row names gore_variants
-			if _digest(kind, 1, {"gore": "off"}) == _digest(kind, 1, {"gore": "full"}):
-				bad["CB5"].append(kind + " off is full")
+				print("  seed %d: he climbs to layer %d, %d places, %.0f ms" % [s, most, seen.size(), g["ms"]])
+		if kind in GORE:
+			if _digest(kind, {"gore": "off"}) == _digest(kind, {"gore": "full"}):
+				gore.append(kind + " off is full")
 			for role: String in _remains(kind):
-				bad["CB5"].append("%s off shows %s" % [kind, role])
+				gore.append("%s off shows %s" % [kind, role])
 		for more: Dictionary in [{"state": "ruined", "biome": "desert_dunes", "culture": "wellfolk"}, {"state": "abandoned", "biome": "tundra", "culture": "fjordfolk"}, {"state": "intact", "biome": "fen", "culture": "fenfolk"}]:
-			var g2 := CtBodies.grow(_spec(kind, 5, more))
-			var d2: PackedByteArray = (g2["canvas"] as PoiCanvas).vol.get_data()
+			var d2: PackedByteArray = (grow(kind, 5, more)["canvas"] as PoiCanvas).vol.get_data()
 			if d2.size() - d2.count(0) < 400:
-				bad["CB6"].append("%s %s" % [kind, more["state"]])
+				bare.append("%s %s" % [kind, more["state"]])
 		print("  %s" % kind)
-	_gate("CB1", bad["CB1"].is_empty(), "the same seed gives the same place, four seeds four plans", str(bad["CB1"]))
-	_gate("CB2", bad["CB2"].is_empty(), "nothing floats, no canvas is empty, the shades keep their budget (slowest %.0f ms)" % slow, str(bad["CB2"]))
-	_gate("CB3", bad["CB3"].is_empty() and spots > 0, "%d places to stand are walked to from outside" % spots, str(bad["CB3"]))
-	_gate("CB4", bad["CB4"].is_empty(), "what a card does is seen on the place", str(bad["CB4"]))
-	_gate("CB5", bad["CB5"].is_empty(), "with gore off nothing is left of anybody", str(bad["CB5"]))
-	_gate("CB6", bad["CB6"].is_empty(), "every state and a cold, a dry and a wet land grow", str(bad["CB6"]))
-	if only == "":
+	_gate("CB3", shut.is_empty() and spots > 0, "%d places to stand are walked to from outside" % spots, str(shut))
+	_gate("CB5", gore.is_empty(), "with gore off nothing is left of anybody", str(gore))
+	_gate("CB6", bare.is_empty(), "every state and a cold, a dry and a wet land grow", str(bare))
+	if only == "" or only == "hermit_cottage":
 		_planted()
 	print("CT BODIES: %d/%d passed" % [checks - fails, checks])
 	quit(1 if fails > 0 else 0)
@@ -106,10 +99,10 @@ func _run() -> void:
 ## With gore off: the roles of remains that stand in the movers (ropes, cages) or lie in the open of a haunt.
 func _remains(kind: String) -> Array:
 	var out: Array = []
-	var g := CtBodies.grow(_spec(kind, 1, {"gore": "off"}))
-	var all: Array = [g["canvas"]] if kind in ["gallows_hill", "gibbet_cage", "execution_block"] else []
-	for m: Dictionary in g["movers"]:
-		all.append(m["canvas"])
+	var spec := PoiBody.spec_of(kind, 1, "temperate_meadow", "hearthfolk", {"state": "occupied", "gore": "off", "keep_canvas": true})
+	var all: Array = [PoiBody.make(spec, false)["canvas"]] if kind in ["gallows_hill", "gibbet_cage", "execution_block"] else []
+	for m: Dictionary in _parts(load(String(PoiBody.row(kind)["script"])), spec):
+		all.append(m["c"])
 	for c: PoiCanvas in all:
 		var data := c.vol.get_data()
 		for role: String in ["bone", "stain", "flesh"]:
@@ -192,7 +185,7 @@ static func reached(c: PoiCanvas, seen: Dictionary, p: Vector3) -> bool:
 
 
 func _planted() -> void:
-	var g := CtBodies.grow(_spec("hermit_cottage", 1))
+	var g := grow("hermit_cottage", 1)
 	var c: PoiCanvas = g["canvas"]
 	var inside: Vector3 = Vector3.ZERO
 	var door := Vector3.ZERO

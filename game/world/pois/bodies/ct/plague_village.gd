@@ -37,7 +37,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			B.rod(c, "plank", Vector3(dx - 9, 0, z1 + 4), Vector3(dx + 5, 1, z1 + 9), 2)
 			_room(c, x0, z0, w, d, spec)
 			B.at(c, "enter", c.cx + dx, c.gy + 1, c.cz + z1)
-			B.at(c, "stand:take", c.cx + x0 + w - 12, c.gy + 1, c.cz + z0 + 14)
+			B.at(c, "act:take", c.cx + x0 + w - 12, c.gy + 1, c.cz + z0 + 14)
 		cross(c, dx + 12, z1 + 1)
 		if laid:
 			B.candle(c, dx + 10, 0, z1 + 5)
@@ -60,7 +60,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	if laid:
 		B.laid_out(c, 0, 1, 34)
 	B.at(c, "stand:listen", c.cx, c.gy + 1, c.cz + 48)
-	B.at(c, "stand:lay", c.cx + 6, c.gy + 1, c.cz + 48)
+	B.at(c, "act:lay", c.cx + 6, c.gy + 1, c.cz + 48)
 	B.at(c, "ghost:night", c.cx, c.gy + 1, c.cz - 20)
 
 

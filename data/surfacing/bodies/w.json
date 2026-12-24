@@ -1,0 +1,17 @@
+{
+ "format": "realm-place-bodies/1",
+ "doc": "Lane W's kinds of place (docs/cloud/y/BODIES.md has every key).",
+ "kinds": {
+  "windmill": {
+   "half": [6.5, 8.5], "height": 13.0, "lay": "level", "ground": "rise",
+   "spot": [1.6, 7.2], "seen": 700.0,
+   "by_card": ["news"],
+   "people": [
+    {"hook": "person:miller", "look": {"role": "baker", "sex": "m"}, "holds": "sack", "does": "idle_look", "hours": [6.0, 19.5]}
+   ],
+   "beasts": [
+    {"hook": "beast:hen", "species": "hen", "clip": "stand"}
+   ]
+  }
+ }
+}

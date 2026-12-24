@@ -89,8 +89,16 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	if not B.done(spec, "looted"):
 		B.lump(c, "cloth", Vector3(-38, 7, 22), Vector3(3, 2, 2.5), 0.3)
 		B.box(c, "iron", -34, 6, 20, -33, 6, 25)
-	B.at(c, "stand:take", c.cx - 38, c.gy, c.cz + 35)
+	B.at(c, "act:take", c.cx - 38, c.gy, c.cz + 35)
 	B.at(c, "stand:listen", c.cx + 6, c.gy, c.cz + 40)
-	B.at(c, "stand:lay", c.cx + 40, c.gy, c.cz - 6)
+	B.at(c, "act:lay", c.cx + 40, c.gy, c.cz - 6)
 	B.at(c, "ghost:night", c.cx, c.gy + (15 if form == "stage" else 0), c.cz - 1)
 	B.at(c, "bird:day", c.cx, c.gy + hv + 3, c.cz - 9)
+
+
+static func parts(spec: Dictionary) -> Array:
+	return B.parts_of(draw, spec)
+
+
+static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
+	B.part_of(draw, id, c, spec)

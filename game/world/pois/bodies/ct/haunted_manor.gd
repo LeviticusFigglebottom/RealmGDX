@@ -56,7 +56,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	_grounds(c, s)
 	B.at(c, "enter", c.cx, c.gy + 1, c.cz + z1)
 	B.at(c, "stand:listen", c.cx, c.gy + 1, c.cz - 52)
-	B.at(c, "stand:lay", c.cx + s * 12, c.gy + 1, c.cz - 46)
+	B.at(c, "act:lay", c.cx + s * 12, c.gy + 1, c.cz - 46)
 	B.at(c, "look:gallery", c.cx - s * 20, c.gy + F2 + 2, c.cz + z0 + 14)
 	B.at(c, "ghost:night", c.cx + s * 20, c.gy + F2 + 2, c.cz + z0 + 14)
 	c.add_struct(c.cx + x0 - 2, c.cz + z0 - 2, c.cx + x1 + 2, c.cz + z1 + 2, c.gy, c.gy + hv + 20, 0.35)
@@ -102,7 +102,7 @@ static func _hall(c: PoiCanvas, z0: int, z1: int, s: int, spec: Dictionary) -> v
 	B.box(c, "cloth", hx - 2, 18, z0 + 7, hx + 2, 20, z0 + 7)
 	B.box(c, "bone", hx - 1, 21, z0 + 7, hx + 1, 22, z0 + 7)
 	B.chest(c, s * 30 - 4, z0 + 6, B.done(spec, "looted"))
-	B.at(c, "stand:take", c.cx + s * 30, c.gy + 1, c.cz + z0 + 17)
+	B.at(c, "act:take", c.cx + s * 30, c.gy + 1, c.cz + z0 + 17)
 	for w in 6:                            # webs in the corners
 		B.box(c, "web", -58 + w * 23, F2 - 3, z0 + 22, -55 + w * 23, F2 - 3, z0 + 22)
 	if B.done(spec, "laid"):
