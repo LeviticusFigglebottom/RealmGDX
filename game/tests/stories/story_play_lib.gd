@@ -685,6 +685,7 @@ func sleep_flagon(why := "") -> int:
 		why += " (wait key: %s)" % w
 	step("sleep at the Flagon (E on the forecourt) " + why, "HUD said '%s'; clock +%d min; %s" % [pr, took, v.hud.get(&"_status_toast_lbl").text.left(120) if v.hud.get(&"_status_toast_lbl") != null else ""])
 	await close_all()
+	await idle(1.5)                                    # he wakes and looks about him: the goal line is written anew twice a second
 	return took
 
 
