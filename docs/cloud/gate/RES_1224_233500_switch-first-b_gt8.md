@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-first-b_gt8 (part, 10 to come, 23:55 UTC, by GT8)
+# Result 1224_233500_switch-first-b_gt8 (part, 12 to come, 23:55 UTC, by GT8)
 - branch: claude/cloud-t-switch@d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -65,4 +65,12 @@ SLICE_WS2_FLAGON_DOOR_SUMMARY: passed=13 failed=0 total=13
 ```
 
 **Taken by GT8, 23:28 UTC: test_camp_days_e2e, test_camp_pay_e2e, test_world_opening, test_config_live_defeat, test_valley_extended_wiring_save, test_controls_remap_page, test_world_key_receivers_saddle, test_every_place_page_inn, test_ws8_dungeon_occupants, test_ws8c_barrow_fire_save, test_ruler_save, test_ws5b_people_save, test_valley_saddle, test_flagon_door, test_sk_magic_saves.** What is not named here is not mine.
+
+Parts named BASE_REGION_0_* are the same suite on the same sha with REALM_REGION=0, run only where the row with the country on is red.
+
+| red suite | whose | rows |
+|---|---|---|
+| test_camp_pay_e2e | **the tree's own**, the same with REALM_REGION=0 | P6: a page opens with F1; every one shuts |
+
+**And taken by GT8: test_first_morning, test_compass_goal.**
 
