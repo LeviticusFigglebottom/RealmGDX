@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-valley_gt5 (partial, 23:41 UTC, by GT5; 3 of 16)
+# Result 1224_233500_switch-valley_gt5 (partial, 23:42 UTC, by GT5; 4 of 16)
 - taken by GT5, 2026-12-24 23:28 UTC
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -7,8 +7,9 @@
 | test_water_query_wired | PASS | 66 | 2.7 | 0 | 0 |
 | test_valley_router_purse_complete | PASS | 62 | 2.5 | 0 | 1 |
 | test_overhaul_p4_valley_world | **red** (exit 1) | 274 | 5.6 | 0 | 1 |
+| test_valley_causal_ripples | PASS | 65 | 2.7 | 0 | 2 |
 
-Still to come: test_valley_causal_ripples, test_pad_pages, test_we_sickness_journey, test_m4_proof, test_valley_crime_chain, test_valley_quest_board, test_valley_deeds_live, test_bandit_captain_notice, test_m4_proof_live_clock, test_valley_spell_deed, test_we_fire_journey, test_valley_spell_granary, test_war_band_journey
+Still to come: test_pad_pages, test_we_sickness_journey, test_m4_proof, test_valley_crime_chain, test_valley_quest_board, test_valley_deeds_live, test_bandit_captain_notice, test_m4_proof_live_clock, test_valley_spell_deed, test_we_fire_journey, test_valley_spell_granary, test_war_band_journey
 
 ### test_overhaul_p4_valley_world: failing lines
 ```
