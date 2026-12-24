@@ -2222,7 +2222,7 @@ settlements of its province, so no realm gains a new neighbour) are a pure funct
   store (beasts only food) and, one time in four, a life.
 - *Help:* at most once a month a road neighbour that is fed and whose notables hold the founder at 100 or more sends food when the
   place is hungry or was just robbed.
-- *Going*, once a week, one household: no roof or hearth; food under 15 %; a siege; or fear, 60 % a week while safety is under 0.25
+- *Going*, once a week, one household: no roof or hearth (at once); else six times in ten: food under 15 %, a siege, or fear, while safety is under 0.25
   **and** a road neighbour is safer by 0.05 than the place is without the fright of its last raid (`refuge`) **and** it is no fright that
   passes: two raids or more within the year (`often_robbed`; one that the founder answered with half the loot or more is not
   counted), or the country itself leaves the place under 0.25.

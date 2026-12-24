@@ -47,7 +47,9 @@ Shape shape_of(const World& w) {
     Shape s;
     double sum = 0, sq = 0, top = 0;
     for (const Faction& f : w.factions) if ((f.flags & FF_ALIVE) && !f.settlements.empty()) {
-        const double n = (double)f.settlements.size();
+        double n = 0;                                                   // a hamlet of a player is no town: the same towns are counted in every history
+        for (EntityId t : f.settlements) n += !w.place_of(t);
+        if (n == 0) continue;
         ++s.realms; sum += n; sq += n * n; top = std::max(top, n);
     }
     if (sum > 0) { s.eff = sum * sum / sq; s.top = top / sum; }
