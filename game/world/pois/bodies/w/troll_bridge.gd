@@ -37,7 +37,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		if c.is_free(tx, tz, 1.0, 1.0):
 			D.put(c, "deadtree", tx, tz)
 	if D.of_seed(spec, 42) < 0.5:
-		D.put(c, "cart", -side * (lane + 4.6), -span - 5.0, 0, {"broken": true})
+		D.put(c, D.CART, -side * (lane + 4.6), -span - 5.0, 0, {"broken": true})
 	else:
 		c.blob("stone2", Vector3(c.vi(-side * (lane + 4.4)), c.gy + 4, c.vk(-span - 4.4)), Vector3(18.0, 7.0, 9.0), 0.35)
 		c.take(-side * (lane + 4.4), -span - 4.4, 2.4, 1.3)
