@@ -603,8 +603,6 @@
        "cell x",
        "cell z"
       ],
-      "biome": "temperate_meadow",
-      "species_from": "data/biomes/temperate_meadow.json fauna",
       "bounds_m": 225,
       "keep_out": [
        {
@@ -1448,8 +1446,6 @@
        "cell x",
        "cell z"
       ],
-      "biome": "temperate_meadow",
-      "species_from": "data/biomes/temperate_meadow.json fauna",
       "bounds_m": 225,
       "keep_out": [
        {
@@ -2793,8 +2789,6 @@
        "cell x",
        "cell z"
       ],
-      "biome": "temperate_meadow",
-      "species_from": "data/biomes/temperate_meadow.json fauna",
       "bounds_m": 225,
       "keep_out": [
        {
@@ -4102,8 +4096,6 @@
        "cell x",
        "cell z"
       ],
-      "biome": "temperate_meadow",
-      "species_from": "data/biomes/temperate_meadow.json fauna",
       "bounds_m": 225,
       "keep_out": [
        {
@@ -7613,8 +7605,6 @@
        "cell x",
        "cell z"
       ],
-      "biome": "temperate_meadow",
-      "species_from": "data/biomes/temperate_meadow.json fauna",
       "bounds_m": 225,
       "keep_out": [
        {
@@ -13155,8 +13145,6 @@
        "cell x",
        "cell z"
       ],
-      "biome": "temperate_meadow",
-      "species_from": "data/biomes/temperate_meadow.json fauna",
       "bounds_m": 225,
       "keep_out": [
        {
@@ -14515,8 +14503,6 @@
        "cell x",
        "cell z"
       ],
-      "biome": "temperate_meadow",
-      "species_from": "data/biomes/temperate_meadow.json fauna",
       "bounds_m": 225,
       "keep_out": [
        {
@@ -15282,8 +15268,6 @@
        "cell x",
        "cell z"
       ],
-      "biome": "temperate_meadow",
-      "species_from": "data/biomes/temperate_meadow.json fauna",
       "bounds_m": 225,
       "keep_out": [
        {
@@ -16935,8 +16919,6 @@
        "cell x",
        "cell z"
       ],
-      "biome": "temperate_meadow",
-      "species_from": "data/biomes/temperate_meadow.json fauna",
       "bounds_m": 225,
       "keep_out": [
        {
@@ -17449,8 +17431,6 @@
        "cell x",
        "cell z"
       ],
-      "biome": "temperate_meadow",
-      "species_from": "data/biomes/temperate_meadow.json fauna",
       "bounds_m": 225,
       "keep_out": [
        {
@@ -17968,8 +17948,6 @@
        "cell x",
        "cell z"
       ],
-      "biome": "temperate_meadow",
-      "species_from": "data/biomes/temperate_meadow.json fauna",
       "bounds_m": 225,
       "keep_out": [
        {
