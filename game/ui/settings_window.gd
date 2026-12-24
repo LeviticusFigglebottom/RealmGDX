@@ -423,11 +423,14 @@ func _build() -> void:
 	_status.custom_minimum_size = Vector2(200, 0)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_win.footer_row.add_child(_status)
+	# The row has its width only once it is laid out: fitted before, the names stood too small until the next change.
+	(_win.tab_row.get_parent() as Control).resized.connect(func() -> void: _fit_tabs.call_deferred())
 	_status.resized.connect(func() -> void: _fit_status.call_deferred())
 	_btn_defaults = Button.new()
 	_btn_defaults.name = "RestoreDefaultsButton"
 	_btn_defaults.text = "Restore Defaults"
 	_btn_defaults.focus_mode = Control.FOCUS_ALL
+	_btn_defaults.size_flags_vertical = Control.SIZE_SHRINK_CENTER      # its own height, however much room the line keeps
 	_btn_defaults.visible = prefs != null
 	_btn_defaults.pressed.connect(_on_defaults_pressed)
 	_win.footer_row.add_child(_btn_defaults)
@@ -1032,7 +1035,7 @@ func _fit_tabs() -> void:
 			tabs.append(ch as Button)
 	if tabs.is_empty():
 		return
-	var row_w: float = _win.tab_row.size.x
+	var row_w: float = (_win.tab_row.get_parent() as Control).size.x      # the room there is, not what the names take
 	if row_w <= 1.0:
 		row_w = _win.window_rect().size.x - 140.0
 	var sep := float(_win.tab_row.get_theme_constant(&"separation"))

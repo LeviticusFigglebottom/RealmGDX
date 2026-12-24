@@ -451,6 +451,13 @@ func _r17_footer() -> void:
 	var box := sw.find_child("SettingsPage_controls", true, false) as ScrollContainer
 	box.ensure_control_visible(lbl)
 	await u.frames(3)
+	# Headless the window is 2 x 2 whatever it is told, and a mouse outside it is over nothing: the picture is stretched
+	# to the size the page is laid out for.
+	var was := [root.content_scale_mode, root.content_scale_aspect, root.content_scale_size]
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
+	root.content_scale_size = Vector2i(1600, 900)
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	await u.frames(2)
 	root.notification(Node.NOTIFICATION_VP_MOUSE_ENTER)
 	for k in 2:
 		var mm := InputEventMouseMotion.new()
@@ -459,7 +466,15 @@ func _r17_footer() -> void:
 		mm.relative = Vector2(3, 0)
 		root.push_input(mm, true)
 		await u.frames(2)
-	u.ok(_footer() == page.call(&"sentence_of", "dodge"), "R17 the mouse: %s (on %s; the name at %s, the page %s, the window %s)" % [_footer(), root.gui_get_hovered_control(), lbl.get_global_rect(), box.get_global_rect(), root.get_visible_rect()])
+	# A mouse outside the picture proves nothing either way: that is said, and is no pass.
+	if not root.get_visible_rect().has_point(lbl.get_global_rect().position + Vector2(23, 10)):
+		print("  NOT RUN: R17 the mouse: the row lies at %s, outside the picture %s" % [lbl.get_global_rect(), root.get_visible_rect()])
+	else:
+		u.ok(_footer() == page.call(&"sentence_of", "dodge"), "R17 the mouse: %s (over %s)" % [_footer(), root.gui_get_hovered_control()])
+	root.content_scale_mode = was[0]
+	root.content_scale_aspect = was[1]
+	root.content_scale_size = was[2]
+	await u.frames(2)
 	await u.walk_to(page.call(&"key_button", "move_back"))
 	await u.frames(2)
 	u.ok(_footer() == plain, "R17 a name that says it all leaves the footer's own line (%s)" % _footer())
@@ -484,7 +499,7 @@ func _r17_footer() -> void:
 			"R17 text %.2f: the longest line is whole and the page above does not move (%d lines, %.0f and %.0f)" % [size, status.get_line_count(), h0, box.size.y])
 	sw.call(&"set_text_scale", 1.0)
 	await u.frames(3)
-	u.ok(is_equal_approx(box.size.y, scroll_h), "R17 back at text 1.0 the page has its height again")
+	u.ok(is_equal_approx(box.size.y, scroll_h), "R17 back at text 1.0 the page has its height again (%.0f, %.0f before)" % [box.size.y, scroll_h])
 
 
 ## Column -> how many different places its buttons begin at, over the rows whose buttons stand on the name's line.
@@ -496,8 +511,6 @@ func _places() -> Dictionary:
 			var row := page.find_child("ControlsRow_" + aid, true, false)
 			var b := row.get_node_or_null(col + aid) as Control
 			if b != null and is_zero_approx(b.position.y):
-				if not xs.has(roundi(b.position.x)):
-					print("    %s%s at %d, %d wide, wants %d; %s; page %d" % [col, aid, b.position.x, b.size.x, b.get_minimum_size().x, (b as Button).text, page.size.x])
 				xs[roundi(b.position.x)] = true
 		out[col] = xs.size()
 	return out
@@ -509,11 +522,10 @@ func _r18_columns() -> void:
 		await u.frames(5)
 		var p := _places()
 		u.ok(p.values().all(func(n: int) -> bool: return n == 1), "R18 text %.1f: each column begins at one place (%s)" % [size, p])
-	for g: Dictionary in (page.get(&"_rows") as Dictionary).values():
-		if g.has("gap"):
-			(g["gap"] as Control).custom_minimum_size.x = 60.0
+	(page.find_child("ControlsRow_dodge", true, false) as Control).add_theme_constant_override(&"h_separation", 30)
 	await u.frames(3)
 	var p := _places()
-	u.ok(int(p["Key_"]) > 1, "R18 planted: a gap of another width is found (%s)" % p)
+	u.ok(int(p["Key_"]) > 1, "R18 planted: a row with wider gaps is found (%s)" % p)
+	(page.find_child("ControlsRow_dodge", true, false) as Control).add_theme_constant_override(&"h_separation", 10)
 	sw.call(&"set_text_scale", 1.0)
 	await u.frames(4)

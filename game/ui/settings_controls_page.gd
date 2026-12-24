@@ -31,6 +31,7 @@ signal bindings_changed(action_id: String)
 const Art := preload("res://ui/kit/ui_art.gd")
 
 const CAPTURE_TIMEOUT_S := 8.0
+const NAME_DU := 156.0                 # the least an action's name keeps; more when a single word is longer
 ## Axis travel that counts as a stick or trigger "press" during pad capture.
 const AXIS_CAPTURE := 0.6
 ## Groups in the order a player meets them, with their headings.
@@ -236,7 +237,7 @@ func _build_row(a: Dictionary) -> void:
 	lbl.name = "ActionName"
 	lbl.text = String(a.get("label", aid.replace("_", " ").capitalize()))
 	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lbl.custom_minimum_size = Vector2(180, 0)
+	lbl.custom_minimum_size = Vector2(NAME_DU, 0)
 	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var about := func() -> String: return sentence_of(aid)
 	_tells(lbl, about)
@@ -318,32 +319,42 @@ func _tells(c: Control, words: Callable) -> void:
 	c.mouse_entered.connect(tell)
 
 
-## One width for each column, whatever the text size, so that the buttons stand in line from row to row; if that leaves
-## the names no room the keys' column gives way first, and only a longer binding stands out of the line.
+## One width for each column, whatever the text size, so that the buttons stand in line from row to row. Each is as wide as
+## its widest words want; when they do not all fit beside the names, a long binding goes on to a second line in its button.
 func _even_columns() -> void:
-	if not is_inside_tree() or is_capturing() or _rows.is_empty():
+	if not is_inside_tree() or is_capturing() or _rows.is_empty() or size.x < 100.0:
 		return
-	var w := {"key": 200.0, "pad": 210.0, "mode": 100.0, "reset": 90.0}
+	var w := {"key": 160.0, "pad": 210.0, "mode": 100.0, "reset": 90.0}
+	var name_w := NAME_DU
+	for rec: Dictionary in _rows.values():
+		var l := (rec["row"] as Node).get_node("ActionName") as Label
+		for word: String in l.text.split(" "):
+			name_w = maxf(name_w, ceilf(l.get_theme_font(&"font").get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size(&"font_size")).x) + 2.0)
 	for rec: Dictionary in _rows.values():
 		for k: String in w:
 			var b := rec.get(k) as Button
 			if b == null:
 				continue
-			w[k] = maxf(float(w[k]), b.get_minimum_size().x)
-			if k == "mode":                                # room for either word
-				var now := b.text
-				b.text = "Hold" if now == "Toggle" else "Toggle"
-				w[k] = maxf(float(w[k]), b.get_minimum_size().x)
-				b.text = now
-	var over := 180.0 + 40.0 + float(w["key"]) + float(w["pad"]) + float(w["mode"]) + float(w["reset"]) - size.x
-	if over > 0.0:
-		w["key"] = maxf(minf(200.0, float(w["key"])), float(w["key"]) - over)
+			var now := b.text
+			b.autowrap_mode = TextServer.AUTOWRAP_OFF
+			b.custom_minimum_size.x = 0.0
+			for t: String in ([now] if k != "mode" else ["Hold", "Toggle"]):      # room for either word
+				b.text = t
+				w[k] = maxf(w[k], b.get_minimum_size().x)
+			b.text = now
+	var room := size.x - name_w - 40.0 - float(w["mode"]) - float(w["reset"])
+	if float(w["key"]) + float(w["pad"]) > room:
+		w["key"] = minf(w["key"], room * 0.45)
+		w["pad"] = floorf(room - float(w["key"]))
 	for rec: Dictionary in _rows.values():
+		((rec["row"] as Node).get_node("ActionName") as Control).custom_minimum_size.x = name_w
 		for k: String in w:
-			if rec.has(k):
-				(rec[k] as Control).custom_minimum_size.x = float(w[k])
+			var b := rec.get(k) as Button
+			if b != null:
+				b.custom_minimum_size.x = w[k]
+				b.autowrap_mode = TextServer.AUTOWRAP_WORD
 		if rec.has("gap"):
-			(rec["gap"] as Control).custom_minimum_size.x = float(w["mode"])
+			(rec["gap"] as Control).custom_minimum_size.x = w["mode"]
 
 
 func _notification(what: int) -> void:
