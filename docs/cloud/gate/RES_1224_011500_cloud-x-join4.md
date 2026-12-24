@@ -1,6 +1,6 @@
-# Result 1224_011500_cloud-x-join4 (part, 9 to come, by GT6)
+# Result 1224_011500_cloud-x-join4 (part, 8 to come, by GT6)
 - branch: claude/cloud-x-join4 @ 41145e8b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **8 pass, 5 red, 9 to come**; SCRIPT ERROR lines: 12; leak or orphan lines: 18
+- **8 pass, 6 red, 8 to come**; SCRIPT ERROR lines: 12; leak or orphan lines: 19
 
 1 name(s) not on the branch, not run.
 
@@ -24,6 +24,7 @@ Taken by GT6, 24 December 01:14 UTC, since GT7 has more than 500 rows of next5 b
 | test_vault_journey | 41145e8b | pass | 311 | 5.7 | 0 |
 | test_rumours_journey | 41145e8b | pass | 213 | 4.0 | 0 |
 | test_valley_mounts | 41145e8b | **FAIL** rc=1 | 255 | 4.2 | 0 |
+| test_sk_magic_law | 41145e8b | **FAIL** rc=1 | 383 | 4.3 | 0 |
 | test_we_poaching_e2e | 41145e8b | pass | 171 | 4.0 | 0 |
 | test_we_horse_e2e | 41145e8b | pass | 189 | 4.1 | 0 |
 | test_w_watch_comes | 41145e8b | **FAIL** rc=2 | 132 | 3.8 | 0 |
@@ -81,6 +82,12 @@ SCRIPT ERROR: Invalid call. Nonexistent function 'dismiss' in base 'Nil'.
 ```
   [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 104.4 us, idle 5.7 us, live average 124.1 us
 SUMMARY 111/112
+```
+
+**test_sk_magic_law** @ 41145e8b (rc=1, 383 s)
+```
+FAIL ML5 the first Flame seen is a warning in words  [{ "what": "warned", "form": "bolt", "crime": "unlicensed", "regime": "licensed", "witnesses": [72057594037927938, 72057594037927948], "rec": {  } } said ["Isolde of Quenunmund is asking for you: outside the Flagon.", "Orin: \"You need a licence to cast that in town. The assize sells them. Next time I call the watch.\""]]
+sk_magic_law: 13 checks, 1 failed
 ```
 
 **test_w_watch_comes** @ 41145e8b (rc=2, 132 s)
