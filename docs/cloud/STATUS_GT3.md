@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 21:56 UTC, renewed by a script every quarter of an hour)
+(state of 22:11 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -10,7 +10,8 @@
 
 **Session of 24 December, second one (since 17:06 UTC, after the usage limit; a fresh box). Next steps, in the lead's order (INBOX 24 Dec 12:10 ET, 23 Dec 19:20 ET):**
 1. The order is `gate/QUEUE.md` of 24 December 14:20 ET (one list for all runners, taken in PARTS; struck requests are named there). Parts of others' requests are answered in RES files ending in `_gt3`.
-2. Then 1224_184226_worldgen (prod-worldgen-country 86450d4b), 1224_182119_worldgen with its base rows 182130 (places), 1224_173052_creatures, the two chart-survey lists.
+2. In hand at 22:10 UTC (parts, RES files ending in _gt3): 1224_215813_weapons, 1224_213831_country-pt3, 1224_220750_country-map, 1224_220525_perf-way4, 1224_195612_worldgen (great water); then the free leftovers 1224_182119 and 182130 (places), 173052 (creatures), 025705 and 025722 (chart-survey).
+3. Before data_tools of a tree with next6 in it: `pip install scipy`. `partreq.sh <req> <tree> <prio> suite...` claims a part and skips what others have named. Weapons', motion's and pt3's suites run with --fixed-fps 60 where their head says so.
 Each RES file continued today has today's rows on top and the earlier sessions' part below under a heading of its own.
 
 **Which tests prove what**
@@ -41,17 +42,15 @@ Each RES file continued today has today's rows on top and the earlier sessions' 
 | 1223_180636_creatures | claude/prod-roost-beast 2e38a2e42 | 0 green, 0 not | - | test_creature_voices.on_63390e37 |
 | 1224_025705_chart-survey | claude/prod-ui-chart-survey 16d80cc18 | 2 green, 0 not | - | test_compass_goal, test_every_script_loads, test_map_truth, test_pad_reach_all_screens, test_playable_wave4_wiring, test_player_words, test_text_fit_largest, test_told_spell_keys, test_ui_safe_zone, test_whole_notices |
 | 1224_025722_chart-survey-b | claude/prod-ui-chart-survey 16d80cc18 | 0 green, 0 not | - | test_map_old_save, test_mouse_capture_modals, test_pages_ahead, test_playable_wave5_integrated, test_sk_lore, test_ui_skin, test_z_long_play |
-| 1224_173052_creatures | claude/prod-roost-beast 63390e37b | 1 green, 3 not | - | test_barrow_halls, test_beast_hunt, test_beast_warns, test_biome_fauna, test_db_kinds, test_dungeon_roost, test_every_script_loads, test_fauna_life, test_lord_bodies, test_roost_beast, test_site_dungeon_build, test_site_dungeon_plan, test_wild_monsters |
-| 1224_180801_cloud-y-join6_b_gt3 | claude/cloud-y-join7 dfbac0b5d | 3 green, 2 not | test_n_week_e2e.on_next6_c1294f9b, test_n_week_e2e.run2 | - |
-| 1224_182119_worldgen | claude/prod-worldgen-places c63762ad2 | 1 green, 0 not | - | test_place_ground, test_poi_setpieces, test_region_sites, test_settlement_placement, test_settlement_planner, test_wild_country_encounters |
+| 1224_173052_creatures | claude/prod-roost-beast 63390e37b | 2 green, 3 not | test_barrow_halls | test_beast_hunt, test_beast_warns, test_biome_fauna, test_db_kinds, test_dungeon_roost, test_every_script_loads, test_fauna_life, test_lord_bodies, test_roost_beast, test_site_dungeon_build, test_site_dungeon_plan |
+| 1224_182119_worldgen | claude/prod-worldgen-places c63762ad2 | 2 green, 0 not | test_settlement_planner | test_place_ground, test_poi_setpieces, test_region_sites, test_wild_country_encounters |
 | 1224_182130_worldgen | claude/prod-worldgen-home 8436e2571 | 0 green, 0 not | - | test_poi_setpieces, test_wild_country_encounters |
 | 1224_195612_worldgen_gt3 | claude/prod-worldgen-water 3ff09c795 | 0 green, 1 not | - | test_great_water, test_great_water_word, test_region_sites |
-| 1224_202756_perf-way1_gt3 | claude/prod-perf-way d21035ecb | 0 green, 3 not | - | test_country_holds, test_region_sites |
-| 1224_205607_cloud-y-join8_gt3 | claude/cloud-y-join8 2d5f2a343 | 0 green, 1 not | - | test_opening_g32_scene_gate |
-| 1224_210319_perf-way3_gt3 | claude/prod-perf-way e1f196404 | 1 green, 0 not | - | test_arrival_view |
 | 1224_212733_motion-ride_gt3 | claude/prod-motion-ride fc2a37b60 | 3 green, 2 not | - | test_horse_river_country.run2 |
-| 1224_213831_country-pt3_gt3 | claude/pc-country-pt3 bff5aa4fd | 0 green, 0 not | - | data_tools, test_text_fit_largest |
-| 1224_214431_weapons_gt3 | claude/prod-weapons-sight 030323e50 | 0 green, 0 not | test_lock_sight | - |
+| 1224_213831_country-pt3_gt3 | claude/pc-country-pt3 bff5aa4fd | 0 green, 0 not | data_tools | test_text_fit_largest |
+| 1224_215813_weapons_gt3 | claude/prod-weapons-throw 04cdc90d6 | 2 green, 0 not | test_shot_as_drawn | - |
+| 1224_220525_perf-way4_gt3 | claude/prod-perf-way a56ef8ab9 | 0 green, 0 not | - | test_country_holds, test_no_unseen_wall, test_region_sites |
+| 1224_220750_country-map_gt3 | claude/prod-ui-country-map b29f773c6 | 0 green, 0 not | - | test_map_country, test_map_old_save, test_map_truth, test_map_wide, test_place_book, test_place_signs |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
