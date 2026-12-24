@@ -1,12 +1,13 @@
-# Result 1223_191548_creatures (part, 4 to come, 00:50 UTC, by GT3)
+# Result 1223_191548_creatures (part, 3 to come, 02:15 UTC, by GT3)
 - branch: claude/prod-roost-beast @ 999af14f6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-2 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+3 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_dungeon_roost | PASS | 65 | 2.9 | 3 |
 | test_roost_beast | PASS | 77 | 3.0 | 3 |
+| test_site_dungeon_plan | PASS | 253 | 2.2 | 3 |
 
 
 ## The rows of the session before (23 December)
