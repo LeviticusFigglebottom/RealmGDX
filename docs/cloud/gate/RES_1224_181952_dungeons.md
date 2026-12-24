@@ -1,10 +1,11 @@
-# Result 1224_181952_dungeons (part, 2 to come, 18:32 UTC, by GT8)
+# Result 1224_181952_dungeons (part, 1 to come, 18:35 UTC, by GT8)
 - branch: claude/prod-hands-torch@a7a073fd; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | signal_fit | 0 | 85 | 0 | 0 |
 | test_every_script_loads | 0 | 219 | 0 | 0 |
+| test_site_puzzles | 1 | 194 | 0 | 0 |
 | test_torch_at_brazier | 0 | 218 | 0 | 1 |
 
 **signal_fit** (rc=0, 85 s)
@@ -14,6 +15,21 @@
 
 **test_every_script_loads** (rc=0, 219 s)
 ```
+```
+
+**test_site_puzzles** (rc=1, 194 s)
+```
+  [FAIL] [T1] runtime under 90 s -- 97951 ms
+=== 24 passed, 1 failed ===
+(tail)
+  [PASS] [F2] planted: a clue behind its own puzzle is rejected (the honest one passes) -- L0R03 behind L0R02: ["CLUE_BEHIND_PUZZLE:t_seal:L0R03"]
+  [PASS] [F3] planted: a main-way puzzle without another way is rejected -- ["SPINE_NO_ALT:t_plates"]
+  [PASS] [F4] planted: a puzzle whose only skips need an item is rejected -- ["NO_SKIP:t_beam"]
+  [PASS] [S12] 3320 throws of 12 models: each starts unsolved and has a way -- []
+  [PASS] [F12] planted: two linked rings, one of them moved alone, are rejected (167 of the throws would be so) -- ["NO_LOGIC_WAY:t_dials"]
+  sample: The ancestors' niches | grade 2 | room L1R01 | clue in L0R00: An inscription: 'Seorric, child of Eachann, laid beside the one who bore them.' | clue in L0R04: An inscription: 'Ciaread, child of Somhairle, laid beside the one who bore them.' | clue in L0R04: An inscription: 'Eachann, child 
+  [FAIL] [T1] runtime under 90 s -- 97951 ms
+=== 24 passed, 1 failed ===
 ```
 
 **test_torch_at_brazier** (rc=0, 218 s)
