@@ -1,0 +1,5 @@
+# Request 1224_022847_creatures
+- lane: creatures
+- branch: claude/prod-roost-beast
+- commit: d7c2d764bb711533a3c576257f88cb90795bb583
+- suites: test_creatures test_lord_bodies test_fauna_life test_biome_fauna test_beast_hunt test_beast_warns test_wild_monsters test_dungeon_roost test_roost_beast test_site_dungeon_plan test_site_dungeon_build test_dungeon_space test_barrow_halls test_every_script_loads test_db_kinds
