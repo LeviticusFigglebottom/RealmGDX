@@ -1,8 +1,9 @@
-# Result 1224_025000_cloud-x-join4b (part, 21 to come, by GT6)
+# Result 1224_025000_cloud-x-join4b (part, 24 to come, by GT6)
 - branch: claude/cloud-x-join4 @ 6062716f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 0 red, 21 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 0 red, 24 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 Taken by GT6, 24 December 02:46 UTC.
+Names that are not on the commit, and what runs in their place: test_db_delve_bots -> test_db_bots; test_we_weather -> test_we_fire_weather and test_weather_acts; test_fight_prompts has nothing like it here (it lives on the PC's ui branches).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
