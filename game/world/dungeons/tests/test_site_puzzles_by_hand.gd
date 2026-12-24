@@ -330,6 +330,12 @@ func _other_ways(world: DelveBotWorld, plans: Dictionary) -> void:
 				var lit := int((st.state_of(pid).v as Array)[cold])
 				var wet := st.struck_at(at + up, 0, "water")
 				_ok(arrow == "" and fire != "" and lit == 1 and wet == fire and int((st.state_of(pid).v as Array)[cold]) == 0, "PH5 fire lights a cold brazier, water smothers it, a plain arrow does neither", name)
+				var lamp := WeHandLight.of(world.get_parent())      # (planted by the row itself: with nothing in the hand the words are others)
+				var bare := st.prompt("%s/fire%d" % [pid, cold])
+				lamp.lit = 1
+				var held := st.prompt("%s/fire%d" % [pid, cold])
+				lamp.free()
+				_ok(held != "" and held != bare and held.contains(String((SitePuzzleStage.words().get("prompts", {}) as Dictionary).get("fire.torch", "?"))), "PH5 with a torch in his hand he lights it from the torch", "%s / %s" % [bare, held])
 			elif model == "levers":            # one tries the handle; the other comes later and sees the needle where it stayed
 				var P: Dictionary = pz.params
 				for i in int(P.n):                     # all right but the first
