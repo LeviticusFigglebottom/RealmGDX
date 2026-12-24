@@ -1,12 +1,18 @@
 # RES 1224_233500_switch-first-a_gt7
-- **in work, 13 to go**, GT7, 2026-12-24 23:47 UTC. claude/cloud-t-switch d7bfed25c, REALM_REGION unset (the open country ON). **Taken by GT7, 23:28 UTC the last of them: test_esc_hamlet_inn, test_we_horse_e2e, test_inn_hour, test_town_work_time, test_town_fair_day, test_wild_encounter_save, test_world_furnished_inn, test_orientation_save_and_multislot, test_flagon_night_counts, test_ws9_census_inn, test_inn_town, test_four_slot_lockstep_soak, test_db_site_after, test_db_barrow_traps.** What is not named here is not mine.
+- **in work, 12 to go**, GT7, 2026-12-24 23:49 UTC. claude/cloud-t-switch d7bfed25c, REALM_REGION unset (the open country ON). **Taken by GT7, 23:28 UTC the last of them: test_esc_hamlet_inn, test_we_horse_e2e, test_inn_hour, test_town_work_time, test_town_fair_day, test_wild_encounter_save, test_world_furnished_inn, test_orientation_save_and_multislot, test_flagon_night_counts, test_ws9_census_inn, test_inn_town, test_four_slot_lockstep_soak, test_db_site_after, test_db_barrow_traps.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **1 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
+- **2 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 3 suites.
 
 ## Red
-none
+- `test_we_horse_e2e` rc 4, 241 s, 0 SCRIPT ERROR, peak 4163 MB, 1 beside at start
+    - [FAIL] AWAY :: in another town nobody of home has a horse at a rail -- [3, 1], then [3, 1]
+    - [FAIL] BUY :: beside her the words name her -- [@interact] Harrow's Stable
+    - [FAIL] BAGS :: at the shoulder the key mounts, as ever
+    - [FAIL] SAVE :: he is in the saddle of the horse he took -- {  }
+    - the same sha with REALM_REGION=0 (green there = it is the switch, red there = it is the tree): still to run
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
 |---|---|---|---|---|---|
 | test_inn_hour | d7bfed25c | pass | 68 | 4.3 | yes |
+| test_esc_hamlet_inn | d7bfed25c | pass | 324 | 8.1 | yes |
