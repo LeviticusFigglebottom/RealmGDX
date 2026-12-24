@@ -3,8 +3,8 @@ extends SceneTree
 ## can stand in with the steepest ground about it she comes out again, on the country's own ground as it is built.
 ##   CR0  the valley boots with the region on, and there is water of that sort in it
 ##   CR1  wherever a rider can get in from the land there is a way out again; and mostly riding straight on finds it
-##   CR2  out of the water he can get down: beside her on the bank there is a place; where the bank itself is a hillside no man can
-##        stand on, riding the same way on brings him to a place within ON_M
+##   CR2  out of the water he can get down: beside her on the bank there is a place; where no man can stand
+##        there, she can walk to such a place within ON_M
 ##   CR3  PLANTED: with the old rule (HorseBody.scramble off) she is caught at one spot or more
 ##   godot --headless --path game --script res://mounts/tests/test_horse_river_country.gd
 
@@ -93,18 +93,31 @@ func _why(mo: ValleyMounts, hb: HorseBody) -> String:
 	return ", ".join(out)
 
 
-## She has come out along a hillside where no man can stand: ridden the same way on, how far to a place where he can get down?
-func _rides_on(mo: ValleyMounts, hb: HorseBody) -> bool:
-	if mo.world.is_walkable(hb.global_position):
-		return false                                      # (he could stand here: then there must be a place here)
-	var from := hb.global_position
-	var d := hb.forward()
-	for i in 240:
-		hb._step(d, false, false, 1.0 / 30.0, true, true)
-		if i % 6 == 0 and mo.dismount_spot(0) != Vector3.INF:
-			print("  a hillside no man can stand on at %s; a place to get down %.1f m on" % [str(from.snapped(Vector3.ONE * 0.1)), hb.global_position.distance_to(from)])
-			return hb.global_position.distance_to(from) <= ON_M
-	return false
+## She has come out on a ledge or a hillside where no man can stand (he is told there is no room): is there a place where he can get
+## down within ON_M that she can walk to? Where he could stand beside her there must be a place at once: then this is false.
+func _place_near(asks: Object, mo: ValleyMounts, hb: HorseBody) -> bool:
+	var c := hb.global_position
+	var f := hb.forward()
+	var r := Vector3(f.z, 0.0, -f.x)
+	for q0: Vector3 in [r * 1.2, r * -1.2, r * 1.8, r * -1.8, f * (HorseBody.BODY_HALF + 1.0), f * -(HorseBody.BODY_HALF + 1.0)]:
+		var q := c + q0
+		q.y = hb.terrain.ground_y(q.x, q.z)
+		var w := hb.terrain.water_y(q)
+		if absf(q.y - hb.terrain.ground_y(c.x, c.z)) <= 0.6 and mo.world.is_walkable(q) and not (is_finite(w) and w - q.y > 0.5):
+			return false
+	var mid := Vector2(c.x, c.z)
+	var here: Array[Vector2i] = [Vector2i(roundi(c.x), roundi(c.z))]
+	var seen: Dictionary = asks.call(&"_reach", hb, here, mid, false)
+	var best := INF
+	for n: Vector2i in seen:
+		var d := Vector2(n).distance_to(mid)
+		if d < best and d <= ON_M:
+			hb.global_position = Vector3(n.x, hb.terrain.ground_y(n.x, n.y), n.y)
+			if mo.dismount_spot(0) != Vector3.INF:
+				best = d
+	hb.global_position = c
+	print("  no man can stand beside her at %s; the nearest place to get down is %.1f m on" % [str(c.snapped(Vector3.ONE * 0.1)), best])
+	return best <= ON_M
 
 
 ## Ridden straight on from `p` twelve ways: how far she comes, how high the ground there, and what stops her.
@@ -198,7 +211,7 @@ func _run() -> void:
 				print("  [FAIL] HELD " + held[-1].substr(q, 380))
 		else:
 			mo.riding[0] = "bramble"
-			if mo.dismount_spot(0) == Vector3.INF and not _rides_on(mo, hb):
+			if mo.dismount_spot(0) == Vector3.INF and not _place_near(asks, mo, hb):
 				up_there.append("%s at %s: %s" % [str(p), str(hb.global_position.snapped(Vector3.ONE * 0.1)), _why(mo, hb)])
 			mo.riding.clear()
 			HorseBody.scramble = false
