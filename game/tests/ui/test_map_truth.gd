@@ -331,6 +331,18 @@ func _go() -> void:
 	var hero_row: Dictionary = (mp.get(&"_map_canvas") as Control).call(&"layout").filter(func(w: Dictionary) -> bool: return w["what"] == "hero")[0]
 	u.check(on_chart.all(func(w: Dictionary) -> bool: return not (w["mark"] as Rect2).grow(-0.5).intersects(hero_row["mark"])) and not (on_chart[0]["mark"] as Rect2).grow(-0.5).intersects(on_chart[1]["mark"]),
 		"MT11: neither covers his arrow, nor the other", [hero_row["mark"], on_chart.map(func(w: Dictionary) -> Rect2: return w["mark"])])
+	var filled: Array[int] = []
+	while atlas.slot(0)["notes"].size() < MapKnowledge.NOTES_MAX:
+		filled.append(atlas.note(0, Vector3(-60.0 - filled.size(), 0, 60), "", 0, "cache"))
+	mp.call(&"_read_chart")
+	await _frames(3)
+	u.check((button.call("Mark_danger") as Button).disabled and mp.find_child("MarksFull", true, false) != null and atlas.note(0, foot, "", 0, "errand") == 0,
+		"MT11: with the chart full of his marks he is told so, and none of them gives way", atlas.slot(0)["notes"].size())
+	for id: int in filled:
+		atlas.unpin(0, id)
+	mp.call(&"_read_chart")
+	await _frames(3)
+	u.check(not (button.call("Mark_danger") as Button).disabled and mp.find_child("MarksFull", true, false) == null, "MT11 planted: with room again nothing is said")
 	for scale: float in [1.0, 1.5]:
 		mp.set(&"text_scale", scale)
 		mp.call(&"_render_all")

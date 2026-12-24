@@ -824,6 +824,7 @@ $godotSuites = @(
     @{ Name = "test_wayside_journey"; Script = "res://tests/wayside/test_wayside_journey.gd" },
     # Cloud U parts 4/5: the teller table, rumour regulation and decay, the map's fog, danger, filters and save (pure, seconds).
     @{ Name = "test_rumours_model"; Script = "res://tests/rumours/test_rumours_model.gd" },
+    @{ Name = "test_map_wide"; Script = "res://tests/rumours/test_map_wide.gd" },
     # Cloud U parts 4/5: from New Journey, Marta's rumour, walking there resolves it, a signpost, a bought map, save/load (about 3 min).
     @{ Name = "test_rumours_journey"; Script = "res://tests/rumours/test_rumours_journey.gd" },
     # Cloud U: the valley's map on a market stall's card: one price, the same knowledge, once a slot (about 4 min).

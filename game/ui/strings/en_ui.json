@@ -3055,6 +3055,7 @@
     "screen.map.chart": "Chart",
     "screen.map.charted": "Charted places",
     "screen.map.marks": "Mark this spot",
+    "screen.map.marks_full": "Your chart has room for no more marks. Lift one you no longer need.",
     "screen.map.seen": "You have seen {pct}% of the land.",
     "screen.map.sight": "You can see for {far} from here.",
     "screen.map.sight_thick": "The weather closes in: you can see for {far}.",

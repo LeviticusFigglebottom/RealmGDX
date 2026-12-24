@@ -1209,6 +1209,9 @@ func _offer_survey() -> void:
 		var head := _said("MarksHead")
 		head.theme_type_variation = "SectionLabel"
 		head.text = _words("marks")
+		var full := (_chart["marks"] as Array).size() >= MapKnowledge.NOTES_MAX
+		if full:                                           # none of his own gives way to a new one: he is told, and lifts one himself
+			_said("MarksFull").text = _words("marks_full")
 		var row := HBoxContainer.new()                     # one row at every text size: the five share the column's width
 		row.name = "MarkKinds"
 		row.add_theme_constant_override("separation", 4)
@@ -1216,6 +1219,7 @@ func _offer_survey() -> void:
 		for k: String in MARK_KINDS:
 			var b := Button.new()
 			b.name = "Mark_" + k
+			b.disabled = full
 			b.custom_minimum_size = Vector2(36, 42 * lerpf(1.0, text_scale, 0.6))
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			b.draw.connect(func() -> void: _map_canvas.draw_sign(b, "mark", b.size * 0.5, minf(20.0 * lerpf(1.0, text_scale, 0.6), b.size.x * 0.37), {"sign": k}))

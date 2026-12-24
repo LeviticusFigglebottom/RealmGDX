@@ -8,7 +8,7 @@ knows of the walked world: a GameSession subsystem (`map_knowledge`, chunk PLYR,
 
 | Part | Shape | Filled by |
 | --- | --- | --- |
-| Fog | a bit grid of 16 m cells, 128 x 128 over -1024..1024 m (the map screen's chart frame, -1000..1000) | walking (36 m round the player every half second), high places (90 m + 6 m per metre above the square, at most 260 m), a bought map (40 m band along every road), a signpost (the band along its roads), the tales (24 m round each place named) |
+| Fog | a bit grid of 16 m cells, 512 x 512 over -4096..4096 m (a country of 6.4 km and its rim); a point beyond it is refused aloud, once a kilometre | walking (36 m round the player every half second), high places (90 m + 6 m per metre above the square, at most 260 m), a bought map (40 m band along every road), a signpost (the band along its roads), the tales (24 m round each place named) |
 | Roads | id -> {klass: arterial / lane / trail, how: walked / told / sign / map, tick} | walking on one (within 5 m), a rumour that lies along one (told), a signpost, a bought map. Walked is never downgraded. |
 | Marks | id -> {kind: rumour / sign / map / tales, pos, words (the teller's), source, truth (what was meant), state: rumoured / true / exaggerated / false / faded / known, tick, resolved_tick} | `ValleyRumours.tell` (rumoured), arriving (true / exaggerated / false, reworded), fading (faded), a signpost / map / tales (known) |
 | Notes, pins | the player's own: `note(slot, pos, text)`, `pin(slot, pos, label)`, `unpin(slot, id)` | the drawn map's "Set a pin" / "Write a note" / "Take it off"; the map page's pin on the chart, and marks of five kinds where he stands (`note(..., kind)`) |
@@ -31,7 +31,7 @@ level (now), heard_tick, age_days, words}], filters}`. Never saved.
 | --- | --- |
 | Mean | the open marks follow the rumour regulation (RUMOURS.md: about 4, at most 8). |
 | Loop back | marks resolve or fade with their rumours; danger fades by half every 3 days and is pruned under 0.1. |
-| Bounds | `MARKS_MAX` 48 (resolved and faded marks go first, oldest first; open marks last), `NOTES_MAX` 32, `PINS_MAX` 32, `DANGERS_MAX` 24 (oldest heard goes), `ROADS_MAX` 64; the grid is fixed (2 KB a slot). A save over these bounds is refused. |
+| Bounds | `MARKS_MAX` 512 (resolved and faded marks go first, oldest first; open marks last), `NOTES_MAX` 128, `PINS_MAX` 128 (his own: a new one is refused and the page says so), `DANGERS_MAX` 96 (oldest heard goes), `ROADS_MAX` 256 (the oldest not walked goes); the grid is fixed (32 KB a slot in memory, in the save only the window he has seen). A save over these bounds is refused. |
 | Knobs | `view` and `danger` blocks in `data/surfacing/rumours.json`; the half-life and cell size are constants in the class. |
 
 ## How it reaches the screen
@@ -103,8 +103,8 @@ as told"; standing where it is moves it there, "set right by your own hand". The
 
 ## Saves
 
-`PLYR` slot section `map_knowledge`: schema 1; fog as base64 (must be exactly 2048 bytes), roads, marks, notes, pins,
-dangers (level in thousandths), seq. `from_dict` refuses a malformed section whole (bad schema, fog length, unknown
+`PLYR` slot section `map_knowledge`: schema 1; fog as base64 (the window he has seen: `fog_window` {cell_m, origin_m, size}; without it the first form, exactly 2048 bytes over -1024..1024 m), roads, marks, notes, pins,
+dangers (level in thousandths), seq. `from_dict` refuses a malformed section whole (bad schema, window, fog length, unknown
 mark state or road class, bad positions, over its bounds) and the slot keeps what it had. Row in `docs/SAVES.md`.
 
 ## Tests
