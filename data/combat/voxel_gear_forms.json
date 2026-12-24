@@ -226,7 +226,7 @@
  "kind": "bow", "socket": "weapon_l", "data_row": "wpn.ranged.longbow", "hands": 2, "length_vox": 18, "cell_m": 0.0104166667,
  "doc": "Yew limbs that sweep back and turn away again at the horn ears, a leather riser, sinew bindings. The limbs keep their length as they bend and the string keeps its own.",
  "markers": {"pivot": [0, 51.0]},
- "bow": {"mid": 56.25, "limb": [[0.6, 10], [1.2, 13], [5.6, 23], [12.6, 34], [18.75, 43.75], [18.6, 50], [13.6, 55.6]], "nock": [18.75, 43.75], "string_y": [18.75, 50], "lean": 0.7, "steps": 9, "string_r": 0.28},
+ "bow": {"mid": 56.25, "limb": [[0.6, 10], [1.2, 13], [5.6, 23], [12.6, 34], [18.75, 43.75], [18.6, 50], [13.6, 55.6]], "nock": [18.75, 43.75], "string_y": [18.75, 54.3], "lean": 0.7, "steps": 9, "string_r": 0.28},
  "bounds": [[-4, -8, -2], [4, 42, 115]],
  "parts": [
   {"name": "limbs", "op": "limbs", "role": "yew", "mid": 56.25, "r": [[0, 1.25], [0.1, 1.4], [0.35, 1.05], [0.75, 0.75], [1, 0.6]], "flat": 1.7, "s": {"k": "facet", "s": [0.4, 1, 2]},
@@ -805,7 +805,7 @@
  "kind": "bow", "socket": "weapon_l", "data_row": "wpn.ranged.shortbow", "hands": 2, "length_vox": 15, "family": "ranged", "cell_m": 0.0104166667,
  "doc": "A hunter's flat bow, short enough for a thicket: one plain bend, cord nocks, a scrap of hide for a grip.",
  "markers": {"pivot": [0, 41.75]},
- "bow": {"mid": 47, "limb": [[0.4, 8], [1.2, 14], [4.4, 25], [9.4, 35.5], [14.6, 44], [15.4, 47]], "nock": [14.6, 44], "string_y": [14.6, 47], "lean": 0.75, "steps": 9, "string_r": 0.28},
+ "bow": {"mid": 47, "limb": [[0.4, 8], [1.2, 14], [4.4, 25], [9.4, 35.5], [14.6, 44], [15.4, 47]], "nock": [14.6, 44], "string_y": [14.6, 52], "lean": 0.75, "steps": 9, "string_r": 0.28},
  "bounds": [[-4, -8, -4], [4, 46, 100]],
  "parts": [
   {"name": "limbs", "op": "limbs", "role": "wood", "mid": 47, "r": [[0, 0.8], [0.12, 1.25], [0.4, 1.1], [0.8, 0.8], [1, 0.55]], "flat": 2.1, "s": {"k": "facet", "s": [0.8, 1.4, 2.2]}, "tip": [{"span": [0.9, 1.0], "role": "wood", "r": 0.62, "flat": 1.6, "s": 2.4}, {"span": [0.83, 0.88], "role": "cord", "r": 0.85, "flat": 1.8, "s": 1.2}, {"span": [0.3, 0.35], "role": "cord", "r": 1.25, "flat": 2.1, "s": 1.6}]},
@@ -820,7 +820,7 @@
  "kind": "bow", "socket": "weapon_l", "data_row": "wpn.ranged.longbow", "hands": 2, "length_vox": 25, "family": "ranged", "cell_m": 0.0104166667,
  "doc": "The war bow: one stave of yew as tall as the archer, horn at the ends.",
  "markers": {"pivot": [0, 74.75]},
- "bow": {"mid": 80, "limb": [[0.2, 10], [0.8, 20], [3.4, 38], [8.0, 55], [14.6, 71], [16.4, 75]], "nock": [14.6, 71], "string_y": [14.6, 50], "lean": 0.8, "steps": 9, "string_r": 0.28},
+ "bow": {"mid": 80, "limb": [[0.2, 10], [0.8, 20], [3.4, 38], [8.0, 55], [14.6, 71], [16.4, 75]], "nock": [14.6, 71], "string_y": [14.6, 54.3], "lean": 0.8, "steps": 9, "string_r": 0.28},
  "bounds": [[-4, -8, -4], [4, 48, 162]],
  "parts": [
   {"name": "limbs", "op": "limbs", "role": "yew", "mid": 80, "r": [[0, 1.3], [0.12, 1.5], [0.45, 1.4], [0.8, 1.0], [1, 0.65]], "flat": 1.15, "s": {"k": "facet", "s": [0.2, 1.1, 2.2]}, "tip": [{"span": [0.93, 1.0], "role": "horn", "r": 0.85, "flat": 1.0, "s": 0.5}, {"span": [0.89, 0.92], "role": "cord", "r": 1.0, "flat": 1.0, "s": 1.6}, {"span": [0.48, 0.5], "role": "cord", "r": 1.42, "flat": 1.15, "s": 1.6}]},

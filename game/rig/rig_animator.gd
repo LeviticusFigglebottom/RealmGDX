@@ -460,10 +460,10 @@ func evaluate(dt: float) -> Dictionary:
 
 ## The body goes along the shot from the moment the bow comes up until the follow-through is over; a crossbow while it is
 ## shouldered; a staff while it is charged and thrust; a throw from the arm going back to its following through.
-const AIM_UP_S := 0.13
+const AIM_UP_S := 0.11
 func _aim_on(dt: float, helpless: bool) -> void:
 	var want := 0.0
-	if not helpless and fsm != null and _mclip == &"":
+	if not helpless and fsm != null and _mclip == &"" and (saddle == null or not saddle.shoots() or saddle.bears()):
 		var attacking := fsm.is_attack()
 		if _last_weapon_stance == &"bow_draw" or (saddle != null and saddle.shoots()):
 			var rel := 1.0 - smoothstep(0.3, 0.62, _bow_rel_t) if _bow_rel_t >= 0.0 else 0.0

@@ -15,6 +15,7 @@ extends SceneTree
 
 const OFF := 3.0              # degrees
 const TURN_S := 0.45
+const RAISED := 8              # ticks to the shoulder; the earliest shot leaves in the twelfth
 
 var lv: LivingValley
 var a: RigActor
@@ -65,6 +66,8 @@ func _shoot(hold_ticks: int, mid := Callable()) -> Dictionary:
 	a.command(&"attack_press", {"dir": &"auto"})
 	var last := Vector3.ZERO
 	var swung := false
+	var way_was := Vector3.ZERO
+	var bolt := GearHolds.model(_weapon()) == "crossbow"      # its bolt lies on it while it is carried too: measured once it can be shouldered
 	for i in hold_ticks + 60:
 		_hold()
 		if mid.is_valid() and i == 45:
@@ -82,11 +85,13 @@ func _shoot(hold_ticks: int, mid := Callable()) -> Dictionary:
 				r.loose = rad_to_deg(last.angle_to(v))
 			break
 		var d := _drawn(_weapon())
-		if d == Vector3.ZERO or a.fsm.state != ActionFSM.State.WINDUP or a.anim.bow_draw_weight < 0.12:
+		var way := (lv.call(&"_hero_shot_way") as Vector3).normalized()
+		var before := way_was if way_was != Vector3.ZERO else way
+		way_was = way
+		if d == Vector3.ZERO or a.fsm.state != ActionFSM.State.WINDUP or a.anim.bow_draw_weight <= 0.0 or (bolt and i < RAISED):
 			continue
 		last = d
-		var way := (lv.call(&"_hero_shot_way") as Vector3).normalized()
-		var off := rad_to_deg(d.angle_to(way))
+		var off := rad_to_deg(minf(d.angle_to(way), d.angle_to(before)))      # (the body was posed on the way of the tick before)
 		if swung:
 			if off <= OFF and int(r.back) < 0:
 				r.back = i - 45
@@ -177,11 +182,15 @@ func _saddle() -> void:
 	vm.grant_horse(0, "bramble", "earned")
 	vm.saddle_horse(0)
 	var hb := vm.body(0)
+	var vs := lv.find_child(ValleySaddle.NODE_NAME, true, false) as ValleySaddle
+	vs.owned[0] = ["war_saddle"]
+	vs.fit(0, "war_saddle")
+	await _go(60)
 	hb.place(a.global_position + Vector3(1.5, 0.1, 0.0), yaw)
 	await _go(20)
-	vm.mount(0)
+	var got := vm.mount(0)
 	await _go(150)
-	_ok("AS4", a.saddle != null, "he sits on her")
+	_ok("AS4", a.saddle != null and vs.can_fight(0), "he sits in the war saddle %s" % got)
 	if a.saddle == null:
 		return
 	var arc := a.saddle.arc()
