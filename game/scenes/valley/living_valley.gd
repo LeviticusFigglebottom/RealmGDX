@@ -4548,14 +4548,16 @@ const LET_DOWN := 4.0             # draws a second
 func _hero_shot_way() -> Vector3:
 	var speed := 34.0
 	var grav := 1.2
-	if player_actor.throwing == player_actor.fsm.swing_id and player_actor.fsm.is_attack():
+	var throws := player_actor.throwing == player_actor.fsm.swing_id and player_actor.fsm.is_attack()
+	if throws:
 		speed = float(Throwing.force(player_actor.fsm.heavy).get("speed_mps", 20.0))
 		grav = RangedArrowProjectile.GRAVITY
 	elif _active_archetype() == "recurve_bow":
 		speed = _bow_speed(maxf(0.45, _bow_draw_t))
 		grav = RangedArrowProjectile.GRAVITY
 	# (while the button is down he follows the lens; let go at once, the shot goes where he looked at the press)
-	return _solve_shot(speed, grav, 0.55, not player_actor.fsm.charging)["velocity"]
+	var way: Vector3 = _solve_shot(speed, grav, 0.55, not player_actor.fsm.charging)["velocity"]
+	return Throwing.lofted(way, _player_aim_ray()["forward"], Throwing.model(_equipped_world_weapon)) if throws else way
 
 
 func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "arrow") -> Dictionary:
@@ -5037,7 +5039,7 @@ func action_throw(hard: bool) -> Dictionary:
 	var mv := weapon_loadout.get_active_moveset()
 	var tier := String(weapon_loadout.get_active_loadout().get("material_tier", "steel"))
 	var shot := _solve_shot(float(f.get("speed_mps", 20.0)), RangedArrowProjectile.GRAVITY)
-	var vel: Vector3 = shot["velocity"]
+	var vel := Throwing.lofted(shot["velocity"], _player_aim_ray()["forward"], name)
 	if player_actor.is_riding():
 		vel += player_actor.velocity * 0.5            # her way goes with it, half: he aims for the rest
 	var proj := RangedArrowProjectile.create_launched(shot["muzzle"], vel, name, tier,

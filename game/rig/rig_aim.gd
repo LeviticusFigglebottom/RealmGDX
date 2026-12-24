@@ -10,10 +10,12 @@ const WAIST := deg_to_rad(96.0)        # how far the trunk may stand round from 
 const ARMS := deg_to_rad(72.0)         # ... and the arms from the trunk
 const BEND := 0.42                      # what the waist takes of what the hips have left of a shot up or down; the shoulders have the rest
 const BEND_MAX := deg_to_rad(34.0)
+const THROWN_BACK := deg_to_rad(5.0)    # ... and of a throw that climbs: the arm sends it up, the weight goes forward
 const NECK := deg_to_rad(82.0)
 const SHAFT_NEAR := Vector2(0.9, 1.2)    # rad
 
 static var old_tiller := false         # a planted fault: a crossbow aimed by its grip, 90 degrees round (test_shot_as_drawn)
+static var leans := false              # a planted fault: a throw bent for as a bow's shot is (test_shot_as_drawn)
 static var off := false                # a planted fault: the body as it was before (test_shot_as_drawn)
 
 
@@ -34,6 +36,8 @@ static func turn(rig: VoxelRig, aim: Vector3, weapon: Node3D) -> void:
 	var trunk := angle_difference(hips_yaw, _front(rig, &"torso", g).x)
 	var ty := clampf(trunk + dyaw, -maxf(WAIST, absf(trunk)), maxf(WAIST, absf(trunk))) - trunk
 	var tup := clampf(dup * BEND, -BEND_MAX, BEND_MAX)
+	if not leans and weapon != null and is_instance_valid(weapon) and Throwing.model(weapon) != "":
+		tup = minf(tup, THROWN_BACK)
 	_turn(torso, g, ty, tup, to.x)
 	# the arms make up the rest, exactly: the bow and what lies on it are carried by them
 	var now := _angles(g, line(rig, weapon, aim, Vector2(ty, tup)))

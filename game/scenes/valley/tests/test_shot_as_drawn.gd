@@ -13,6 +13,7 @@ extends SceneTree
 ##   AS8  a spell and a throw have no arrow: when they leave, the hand that sends them is before him within SENT_OFF
 ##        of the shot's own plane, his eyes on the mark; standing, up, down, walking, crouched
 ##   AS9  the same from the saddle. A javelin besides lies along the way it goes, held back (within SHAFT_OFF), on foot and astride
+##   AS10 held back for a level throw he does not bend away from the mark (within LEAN); planted: he does
 ##   AS7  at every full draw above: shoulder, elbow, hand and arrow in one line as an archer has them. The forearm against the
 ##        arrow from above and from the side, and the elbow behind the shoulder
 ##   ASQ  planted: the elbow thrown forward (the pose of the first repair) fails AS7
@@ -39,6 +40,7 @@ var want := ""                 # only=foot|crossbow|cast|saddle|saddle_sent|foe:
 
 
 const SHAFT_OFF := 6.0
+const LEAN := 16.0
 const SENT := [["a spell", "spell_staff", "masterwork_gilt"], ["a javelin", "wpn.thrown.javelin", "steel"], ["a knife", "wpn.thrown.knife", "steel"]]
 
 
@@ -363,6 +365,15 @@ func _foe() -> void:
 	_ok("AS6", ticks > 10 and most <= OFF and loose >= 0.0 and loose <= OFF, "the camp's marksman: at most %.1f degrees off in %d ticks, %.1f at the loose" % [most, ticks, loose])
 
 
+## How far his trunk is tipped back from upright, away from where he throws.
+func _leans_back() -> float:
+	var t := (a.rig.bones[&"torso"] as Node3D).global_position
+	var neck := (a.rig.bones[&"head"] as Node3D).global_position
+	var way: Vector3 = lv.call(&"_hero_shot_way")
+	var up := neck - t
+	return rad_to_deg(atan2(-up.dot(Vector3(way.x, 0.0, way.z).normalized()), up.y))
+
+
 ## A cast or a throw: the staff's head, or the hand that throws, stands out from the shoulders along the shot when it leaves.
 func _sent(id: String, what: String, arm: Array) -> void:
 	lv.action_equip_weapon_in_slot(1, arm[1], arm[2])       # (what was thrown lies out there)
@@ -373,6 +384,16 @@ func _sent(id: String, what: String, arm: Array) -> void:
 	if String(arm[1]).ends_with("javelin"):
 		var lies := rad_to_deg(_weapon().global_basis.y.angle_to(lv.call(&"_hero_shot_way")))
 		_ok(id, lies <= SHAFT_OFF, "%s, held back: the shaft lies %.1f degrees off its way" % [what, lies])
+	if pitch == 0.0 and String(arm[1]).contains("thrown") and a.saddle == null:
+		var back := _leans_back()
+		_ok("AS10", back <= LEAN, "%s, held back: his trunk leans %.0f degrees back from the mark" % [what, back])
+		if what.ends_with("level"):
+			RigAim.leans = true
+			await _go(20)
+			var was := _leans_back()
+			RigAim.leans = false
+			await _go(20)
+			_ok("AS10", was > back + 4.0, "planted, bent for as a bow's shot: %.0f degrees back" % was)
 	a.command(&"attack_release", {})
 	var staff := String(arm[1]) == "spell_staff"
 	var off := -1.0

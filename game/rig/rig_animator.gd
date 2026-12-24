@@ -472,6 +472,8 @@ const AIM_HIPS := 0.24
 const AIM_PELVIS := Vector2(1.6, 1.9)       # voxels at a right angle: toward the mark, and down
 func _aim_from_the_hips(out: Dictionary) -> void:
 	var up := aim_off.y * aim_w * (1.0 - ride_w) * (1.0 - sit_w)
+	if throwing != &"" and up > 0.0 and not RigAim.leans:
+		return                                 # (who throws goes forward into it: RigAim.THROWN_BACK)
 	if absf(up) < 0.01:
 		return
 	var face := Basis(Vector3.UP, aim_off.x)
