@@ -1,0 +1,8 @@
+# Result 1224_010227_look-ahead (partial, 01:03 UTC, by GT5; 0 of 11)
+- taken by GT5, 2026-12-24 01:03 UTC
+- branch: claude/prod-ui-build-ahead @ 3228a2e1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
+
+| suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
+|---|---|---|---|---|---|
+
+Still to come: test_every_script_loads, test_pages_ahead, test_map_truth, test_map_old_save, test_ten_screens_host, test_player_screens, test_atlas_sheet, test_compass_goal, test_z_first_hour, test_playable_wave4_wiring, test_playable_wave5_integrated
