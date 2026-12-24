@@ -4,22 +4,27 @@ extends RefCounted
 ## the way the hut faces its fold, the pen's shape, how far the roof is patched, and what hangs on the wall.
 
 const B := preload("res://world/pois/bodies/ct/ct_bodies.gd")
+const Y := preload("res://world/pois/bodies/ct/ct_yard.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var s := -1 if c.r01() < 0.5 else 1
-	_hut(c, -s * 26, -30, spec)
-	_fold(c, s * 26, -8, c.rint(24, 30), c.rint(20, 26), B.done(spec, "fold"))
-	# the dog's box, a trough, turnips
-	var dx := -s * 56
-	B.bands(c, "plank", dx - 6, 0, 2, dx + 5, 7, 12, 2)
-	B.cut(c, dx - 4, 1, 4, dx + 3, 6, 12)
-	B.box(c, "roof", dx - 8, 8, 0, dx + 7, 9, 14)
-	B.box(c, "straw", dx - 4, 0, 4, dx + 3, 0, 12)
-	B.at(c, "beast:dog", c.cx + dx, c.gy, c.cz + 18)
-	B.box(c, "timber", s * 34 - 9, 0, 38, s * 34 + 9, 4, 44)
-	B.cut(c, s * 34 - 8, 2, 39, s * 34 + 8, 4, 43)
-	B.box(c, "water", s * 34 - 8, 2, 39, s * 34 + 8, 2, 43)
+	var at := c.rint(12, 36)
+	var hx := c.rint(15, 29)
+	var hz := c.rint(14, 26)
+	var fx := clampi(c.rint(18, 44), 25 + hx - at, 69 - hx)
+	var fz := c.rint(-62 + hz, 20 - hz / 2)
+	_hut(c, -s * at, c.rint(-56, -18), spec)
+	_fold(c, s * fx, fz, hx, hz, B.done(spec, "fold"), c.r01() < 0.4)
+	# the dog's box, against the hut's far side or by the fold's gate
+	var dx := -s * (at + 27)
+	var dz := c.rint(-40, 6)
+	B.bands(c, "plank", dx - 6, 0, dz, dx + 5, 7, dz + 10, 2)
+	B.cut(c, dx - 4, 1, dz + 2, dx + 3, 6, dz + 10)
+	B.box(c, "roof", dx - 8, 8, dz - 2, dx + 7, 9, dz + 12)
+	B.box(c, "straw", dx - 4, 0, dz + 2, dx + 3, 0, dz + 10)
+	B.at(c, "beast:dog", c.cx + dx, c.gy, c.cz + dz + 16)
+	Y.about(c, spec, c.rint(2, 5), ["trough", "hayrick", "hurdles", "woodpile", "stump", "boulder", "thorn", "line", "shed", "butt", "fence", "cairn", "bench"])
 
 
 static func _hut(c: PoiCanvas, x: int, z: int, spec: Dictionary) -> void:
@@ -75,15 +80,20 @@ static func _hut(c: PoiCanvas, x: int, z: int, spec: Dictionary) -> void:
 	c.add_struct(c.cx + x - w - 3, c.cz + z - 2, c.cx + x + w + 3, c.cz + z1 + 3, c.gy, c.gy + hv + 9)
 
 
+static func _rim(x: int, z: int, hx: int, hz: int, a: float, square: bool) -> Vector3:
+	var f := 1.0 / maxf(absf(cos(a)), absf(sin(a))) if square else 1.0
+	return Vector3(x + cos(a) * hx * f, 0, z + sin(a) * hz * f)
+
+
 ## Hurdles on stakes round trodden ground, a gap for a gate, hay in a rack.
-static func _fold(c: PoiCanvas, x: int, z: int, hx: int, hz: int, shut: bool) -> void:
+static func _fold(c: PoiCanvas, x: int, z: int, hx: int, hz: int, shut: bool, square: bool) -> void:
 	c.disc("soil", c.cx + x, c.cz + z, float(mini(hx, hz)) - 3.0, c.gy, c.gy, 1)
 	var n := 22
 	for a in n:
 		if a == 5 or a == 6:             # the gate, toward the front
 			continue
-		var p := Vector3(x + cos(a * TAU / n) * hx, 0, z + sin(a * TAU / n) * hz)
-		var q := Vector3(x + cos((a + 1) * TAU / n) * hx, 0, z + sin((a + 1) * TAU / n) * hz)
+		var p := _rim(x, z, hx, hz, a * TAU / n, square)
+		var q := _rim(x, z, hx, hz, (a + 1) * TAU / n, square)
 		B.box(c, "timber", int(p.x), 0, int(p.z), int(p.x), 9, int(p.z))
 		if a != 4:
 			for y: int in [2, 4, 6, 8]:

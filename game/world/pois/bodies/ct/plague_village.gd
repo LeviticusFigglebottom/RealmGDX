@@ -5,6 +5,7 @@ extends RefCounted
 ## crosses have candles under them and the cart is empty. Differs by the houses, which door is open, how much has fallen in.
 
 const B := preload("res://world/pois/bodies/ct/ct_bodies.gd")
+const Y := preload("res://world/pois/bodies/ct/ct_yard.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:

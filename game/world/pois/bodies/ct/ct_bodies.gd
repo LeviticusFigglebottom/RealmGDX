@@ -41,6 +41,43 @@ static func way_in(c: PoiCanvas, points: Array) -> void:
 		at(c, "inside" if q == points.size() - 1 else "way:%d" % q, c.cx + p.x, c.gy + p.y, c.cz + p.z)
 
 
+## Draws a part of the place with its middle moved by (ox, oz) voxels: hooks, lights and what moves go with it.
+static func shifted(c: PoiCanvas, ox: int, oz: int, part: Callable) -> void:
+	var n := [c.hooks.size(), c.lights.size(), c.flames.size(), (c.get_meta(&"movers", []) as Array).size()]
+	c.cx += ox
+	c.cz += oz
+	part.call()
+	c.cx -= ox
+	c.cz -= oz
+	var by := Vector3(ox, 0, oz) * PoiCanvas.S
+	for i in range(int(n[0]), c.hooks.size()):
+		c.hooks[i]["pos"] += by
+	for i in range(int(n[1]), c.lights.size()):
+		c.lights[i]["pos"] += by
+	for i in range(int(n[2]), c.flames.size()):
+		c.flames[i]["pos"] += by
+	var ms: Array = c.get_meta(&"movers", [])
+	for i in range(int(n[3]), ms.size()):
+		ms[i]["at"] += by
+
+
+## A lean-to of planks or stone against a wall: nobody goes in. `out`: the side its roof falls to (-1 or 1 along x).
+static func annex(c: PoiCanvas, x0: int, z0: int, x1: int, z1: int, hv: int, out: int, walls := "plank") -> void:
+	if walls == "stone":
+		stones(c, "stone", x0, 0, z0, x1, hv - 1, z1)
+	else:
+		stones(c, "stone", x0, 0, z0, x1, 1, z1)
+		bands(c, walls, x0, 2, z0, x1, hv - 1, z1, 2)
+	var w := x1 - x0 + 1
+	for x in range(x0 - (1 if out < 0 else 0), x1 + (2 if out > 0 else 1)):
+		var up := int(float((x1 - x) if out > 0 else (x - x0)) / w * w * 0.5)
+		box(c, walls if walls != "stone" else "stone", x, hv, z0, x, hv + maxi(up, 0), z1)
+		box(c, "roof", x, hv + maxi(up, 0), z0 - 2, x, hv + maxi(up, 0) + 1, z1 + 2)
+	var mz := (z0 + z1) / 2
+	var fx := x1 + 1 if out > 0 else x0 - 1
+	box(c, "door", fx, 1, mz - 3, fx, mini(12, hv - 1), mz + 3)
+
+
 # ------------------------------------------------------------------ brushes (voxels, relative to the canvas' middle and ground)
 
 ## A box, corners relative to the place's middle and its ground.
@@ -111,7 +148,7 @@ static func house(c: PoiCanvas, x0: int, z0: int, x1: int, z1: int, hv: int, o :
 	for x3 in range(x0 + th, x1 - th + 1, 3) if not bool(o.get("shut_up", false)) else []:        # boards
 		c.fill("timber" if (x3 / 3) % 5 == 0 else "plank", c.cx + x3, c.gy, c.cz + z0 + th, c.cx + mini(x3 + 2, x1 - th), c.gy, c.cz + z1 - th)
 	var dx := int(o.get("door_x", (x0 + x1) / 2))
-	doorway(c, dx, z1, th, hv, String(o.get("leaf", "open")))
+	doorway(c, dx, z1, th, hv, String(o.get("leaf", "open")), int(o.get("leaf_side", -1)))
 	for w: Array in o.get("windows", []):            # [side: "n"|"s"|"e"|"w", place along it, half width]
 		window(c, x0, z0, x1, z1, th, w)
 	var top := hv
@@ -124,7 +161,7 @@ static func house(c: PoiCanvas, x0: int, z0: int, x1: int, z1: int, hv: int, o :
 
 ## A doorway in a wall whose outer face is z1: a clear way 1.4 m by 2.1 m, a frame, a sill one can step over, and its leaf:
 ## "open" (swung in against the wall), "none", "shut", "barred" (boards nailed over it).
-static func doorway(c: PoiCanvas, dx: int, z1: int, th: int, hv: int, leaf := "open") -> void:
+static func doorway(c: PoiCanvas, dx: int, z1: int, th: int, hv: int, leaf := "open", side := -1) -> void:
 	var dh := mini(DOOR_H, hv - 2)
 	cut(c, dx - DOOR_W, 1, z1 - th + 1, dx + DOOR_W, dh, z1)
 	box(c, "plank", dx - DOOR_W, 0, z1 - th + 1, dx + DOOR_W, 0, z1 + 1)
@@ -133,8 +170,8 @@ static func doorway(c: PoiCanvas, dx: int, z1: int, th: int, hv: int, leaf := "o
 	box(c, "timber", dx - DOOR_W - 1, dh + 1, z1, dx + DOOR_W + 1, dh + 2, z1 + 1)
 	match leaf:
 		"open":
-			box(c, "door", dx - DOOR_W, 1, z1 - th - 9, dx - DOOR_W, dh, z1 - th)
-			box(c, PoiCanvas.METAL, dx - DOOR_W + 1, 8, z1 - th - 8, dx - DOOR_W + 1, 8, z1 - th - 7)
+			box(c, "door", dx + side * DOOR_W, 1, z1 - th - 9, dx + side * DOOR_W, dh, z1 - th)
+			box(c, PoiCanvas.METAL, dx + side * (DOOR_W - 1), 8, z1 - th - 8, dx + side * (DOOR_W - 1), 8, z1 - th - 7)
 		"shut", "barred":
 			box(c, "door", dx - DOOR_W, 1, z1 - 1, dx + DOOR_W, dh, z1 - 1)
 			box(c, PoiCanvas.METAL, dx + DOOR_W - 2, 8, z1, dx + DOOR_W - 2, 9, z1)
@@ -330,20 +367,13 @@ static func chest(c: PoiCanvas, x: int, z: int, empty: bool, y := 0) -> void:
 		box(c, PoiCanvas.METAL, x + 7, y + 5, z, x + 7, y + 6, z + 5)
 
 
-## Flat stones from the floor's edge at z0 out to z1, going down with the land (never steeper than a man walks), `w` voxels
-## to each side of `x`, a gap of `gap` between them.
-static func path(c: PoiCanvas, spec: Dictionary, x: int, w: int, z0: int, z1: int, role := "path", slab := 5, gap := 1) -> void:
+## Flat stones from z0 out to z1, `w` voxels to each side of `x`, `gap` between them, at the floor's height: where the land falls
+## away the contract's earth bank goes down from the last of them.
+static func path(c: PoiCanvas, _spec: Dictionary, x: int, w: int, z0: int, z1: int, role := "path", slab := 5, gap := 1) -> void:
 	var z := z0
 	while z < z1:
-		var ze := mini(z + slab - 1, z1)
-		for zz in range(z, ze + 1):
-			var land := int(roundf(PoiBody.land_at(spec, float(x) / INV, float(zz) / INV) * INV))
-			var y := clampi(land, -int((zz - z0) * 0.6), 0) if land < -1 else 0
-			if zz < ze or y < 0:
-				box(c, role, x - w, mini(y, 0) - (5 if y < 0 else 0), zz, x + w, y, zz)
-		z = ze + 1 + gap
-		if gap > 0 and PoiBody.land_at(spec, float(x) / INV, float(z) / INV) < -0.2:
-			z -= gap
+		box(c, role, x - w + c.rint(-1, 1), 0, z, x + w + c.rint(-1, 1), 0, mini(z + slab - 1, z1))
+		z += slab + gap
 
 
 ## The land's moss and snow on a wide place, in patches of a metre (row `passes`: ["state"]): the contract's own passes go voxel
@@ -428,24 +458,28 @@ static func noose(mc: PoiCanvas, len_v: int) -> void:
 	mc.fill("rope", mc.cx - 1, b - 4, mc.cz, mc.cx + 1, b - 4, mc.cz)
 
 
-## What hangs where a man was hanged, by content.gore: "low" a figure in sacking from hood to foot, "full" one in his own
-## clothes with a sack over the head. No face, no wound. Hung from layer `y` downward.
+## What hangs where a man was hanged: a shrouded figure, wound from the hood to the feet and bound at neck, waist and ankles;
+## content.gore "full" leaves it the colour of its own clothes under the hood. No face, no wound. From layer `y` downward.
 static func hanged(mc: PoiCanvas, y: int) -> void:
 	var x := mc.cx
 	var z := mc.cz
-	var full := mc.gore == "full"
 	mc.fill("rope", x, y, z, x, hang_top(mc), z)
-	mc.fill("canvas", x - 1, y - 4, z - 1, x + 1, y - 1, z + 1)
-	mc.fill("rope", x - 1, y - 5, z - 1, x + 1, y - 5, z + 1)
-	mc.fill("cloth" if full else "canvas", x - 2, y - 11, z - 1, x + 2, y - 6, z + 1)
-	if full:
-		mc.fill("cloth", x - 3, y - 11, z, x - 3, y - 6, z)
-		mc.fill("cloth", x + 3, y - 11, z, x + 3, y - 6, z)
-		mc.fill("hide", x - 2, y - 17, z, x - 1, y - 12, z)
-		mc.fill("hide", x + 1, y - 17, z, x + 2, y - 12, z)
-	else:
-		mc.fill("canvas", x - 1, y - 16, z - 1, x + 1, y - 12, z + 1)
-		mc.fill("rope", x - 2, y - 9, z - 1, x + 2, y - 9, z + 1)
+	var stuff := "cloth" if mc.gore == "full" else "canvas"
+	# half width and half depth from the crown down: hood, neck, shoulders, chest, waist, hips, thighs, shins, feet
+	var form: Array = [[1.2, 1.2], [1.8, 1.7], [1.8, 1.8], [1.5, 1.6], [1.0, 1.0], [2.4, 1.3], [3.3, 1.6], [3.4, 1.8], [3.1, 1.8], [2.9, 1.7], [2.6, 1.6], [2.2, 1.4],
+		[2.4, 1.6], [2.5, 1.7], [2.4, 1.7], [2.2, 1.6], [2.0, 1.5], [1.8, 1.4], [1.6, 1.3], [1.5, 1.2], [1.2, 1.1], [1.3, 1.6], [0.9, 1.9]]
+	var id_h := mc.shade("canvas", 1)
+	var id_b := mc.shade(stuff, 2)
+	for t in form.size():
+		var w := float(form[t][0])
+		var d := float(form[t][1])
+		var id_v := id_h if t < 5 else id_b
+		if t in [4, 11, 20]:
+			id_v = mc.shade("rope", t)
+		for k in range(-2, 3):
+			for i in range(-4, 5):
+				if (i * i) / (w * w) + (k * k) / (d * d) <= 1.08:
+					mc.fill_id(id_v, x + i, y - 1 - t, z + k, x + i, y - 1 - t, z + k)
 
 
 ## An iron cage hung from its ring; what is in it follows content.gore. `gone`: opened and emptied.

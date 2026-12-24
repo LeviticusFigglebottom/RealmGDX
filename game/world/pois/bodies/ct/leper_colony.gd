@@ -4,13 +4,14 @@ extends RefCounted
 ## row of tended graves. Differs by the number of huts, their walls, the side the chapel stands on.
 
 const B := preload("res://world/pois/bodies/ct/ct_bodies.gd")
+const Y := preload("res://world/pois/bodies/ct/ct_yard.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var s := -1 if c.r01() < 0.5 else 1
 	# the wall, chest high, coped; the gate in its front
-	var wl := c.rint(102, 114)
-	var wr := c.rint(102, 114)
+	var wl := c.rint(98, 116)
+	var wr := c.rint(98, 116)
 	for r: Array in [[-wl, -104, wr, -101], [-wl, -104, -wl + 3, 58], [wr - 3, -104, wr, 58], [-wl, 55, -10, 58], [10, 55, wr, 58]]:
 		B.stones(c, "stone", r[0], 0, r[1], r[2], 10, r[3])
 		B.box(c, "stone2", r[0] - 1, 11, r[1] - 1, r[2] + 1, 11, r[3] + 1)
@@ -80,6 +81,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		B.box(c, "timber", gx - 2, 6, gz - 8, gx + 2, 6, gz - 8)
 		if g % 2 == 0:
 			B.box(c, "accent", gx - 1, 2, gz + 3, gx + 1, 2, gz + 3)
+	Y.about(c, spec, c.rint(2, 6), ["woodpile", "rack", "hives", "line", "coop", "bench", "thorn", "bed", "shed", "oven", "hayrick", "privy", "boulder", "butt"])
 	B.weather(c)
 
 
