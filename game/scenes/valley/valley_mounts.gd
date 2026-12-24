@@ -1085,7 +1085,10 @@ func _toast(line: String) -> void:
 ## The marker names the action; the HUD draws the key the player has bound to it (UiKeyCap.marker_cap).
 func prompt_for(slot: int) -> String:
 	if riding.has(slot):
-		return "[@interact] %s" % MountData.prompt("dismount")
+		# cloud Y (QA AUDIT_8): a rider reads where he is when he passes a place of the wild
+		var pl := ValleyLife.of(host).provider("places") as ValleyPlaces if host is LivingValley else null
+		var by := pl.place_beside(host, host.player_actor.global_position) if pl != null and host.player_actor != null else ""
+		return "[@interact] %s" % (MountData.prompt("dismount") if by == "" else MountData.prompt("dismount_at").replace("{place}", by))
 	var t := interact_target(slot)
 	match String(t.get("kind", "")):
 		"mount":
@@ -1607,7 +1610,7 @@ func _tick_keep() -> void:
 				rec["day"] = today
 			var e := ValleyHorseKeep.effect(rec) if keeps() else {"speed": 1.0, "drain": 1.0}
 			hb.keep_speed = float(e["speed"])
-			hb.keep_drain = float(e["drain"])
+			hb.keep_drain = float(e["drain"]) * ValleyPlaces.felt(host, slot, "mount")
 			hb.uneasy = keeps() and ValleyHorseKeep.belly_word(rec) == "hungry"
 
 

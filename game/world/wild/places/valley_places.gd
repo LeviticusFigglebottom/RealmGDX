@@ -366,7 +366,9 @@ func body_state(id: String, lv: Node) -> Dictionary:
 	var marks := {"did": {}}
 	for m: String in ["tended", "laid", "looted", "cleared"]:
 		marks[m] = int(pst.get(m + "_until", -1)) > day
-	for k: String in pst:
+	var keys: Array = pst.keys()
+	keys.sort()                                          # a load brings them in another order
+	for k: String in keys:
 		if k.begins_with(DID) and day - int(pst[k]) < PoiBody.DID_DAYS and day >= int(pst[k]):
 			marks["did"][k.trim_prefix(DID)] = day - int(pst[k])
 	if _facts_day != day:
@@ -609,6 +611,22 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		if Vector2(at.x - pos.x, at.z - pos.z).length() <= float(v.get("reach_m", REACH_DEFAULT_M)):
 			out.append({"id": CAND + VANTAGE_PREFIX + String(v["id"]), "pos": at, "reach": float(v.get("reach_m", REACH_DEFAULT_M)),
 				"fixed": true, "bias_deg": float(v.get("bias_deg", 0.0))})
+	return out
+
+
+## What a rider passes: the title of the nearest place he could call at from here, on foot a few steps on ("" none).
+const RIDER_M := 9.0
+
+func place_beside(lv: Node, pos: Vector3) -> String:
+	ensure_plan(lv)
+	var best := INF
+	var out := ""
+	for p: Dictionary in plan_list:
+		var at: Vector3 = p["pos"]
+		var d := Vector2(at.x - pos.x, at.z - pos.z).length()
+		if d < best and d <= reach_of(String(p["id"])) + RIDER_M:
+			best = d
+			out = String((wp.places.get(String(p["poi"]), {}) as Dictionary).get("title", ""))
 	return out
 
 
@@ -995,10 +1013,36 @@ func lore_facts(lv: Node, p: Dictionary) -> Dictionary:
 		var pick: Dictionary = evs[posmod(RealmRng.hash_string(String(p.get("id", ""))), evs.size())]
 		out["history"] = {"event": event_words(pick)}
 		out["death"] = {"event": event_words(pick)}
-		out["rumour"] = {"event": event_words(evs[evs.size() - 1] as Dictionary)}
+		var news := fresh_news(evs, store(lv).slot(_slot(lv))["used"], today(lv))
+		if news != "":
+			out["rumour"] = {"event": news}
 	if not site.is_empty() and String(site.get("story", "")) != "":
 		out["story"] = {"line": String(site.get("story", ""))}
 	return out
+
+
+## The newest thing of the town that nobody has told him in NEWS_DAYS days ("" when he has heard it all: then the roads are quiet).
+## Six places with one and the same news were QA's AUDIT_8.
+const NEWS := "news|"
+const NEWS_DAYS := 7
+
+static func fresh_news(evs: Array, used: Dictionary, day: int) -> String:
+	for i in range(evs.size() - 1, maxi(-1, evs.size() - 13), -1):
+		var line := event_words(evs[i] as Dictionary)
+		if line != "" and day - int(used.get(news_key(line), -99)) >= NEWS_DAYS:
+			return line
+	return ""
+
+
+static func news_key(line: String) -> String:
+	return NEWS + str(hash(line) & 0xFFFFFF)
+
+
+static func hear(used: Dictionary, line: String, day: int) -> void:
+	for k: String in used.keys():
+		if k.begins_with(NEWS) and day - int(used[k]) >= NEWS_DAYS:
+			used.erase(k)
+	used[news_key(line)] = day
 
 
 ## A Chronicle event as the valley would tell it: a sentence without the record's tag, date or state words
@@ -1183,6 +1227,18 @@ func has_boon_kind(lv: Node, what: String) -> bool:
 	return false
 
 
+## What a blessing of the wild is worth where it is felt: his wind (a factor), his horse's (what she spends), his warmth (added to his
+## clothes'), a keeper's price (basis points). Without one: nothing changed. Bounded: two of a kind are one.
+const FELT := {"wind": [1.0, 1.25], "mount": [1.0, 0.8], "warmth": [0.0, 0.3], "price": [0.0, -500.0]}
+
+static func felt(lv: Node, slot: int, what: String) -> float:
+	var f: Array = FELT[what]
+	if not lv is LivingValley or slot != _slot(lv):
+		return f[0]
+	var pl := ValleyLife.of(lv).provider("places") as ValleyPlaces
+	return f[1] if pl != null and pl.has_boon_kind(lv, "wind" if what == "mount" else what) else f[0]
+
+
 func _unfound_left(lv: Node) -> bool:
 	var st := store(lv)
 	if st == null:
@@ -1266,6 +1322,9 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 		b[String(r["boon"])] = maxi(int(b.get(String(r["boon"]), -1)), day + int(r.get("boon_days", 1)) - 1)
 	if String(r.get("used_key", "")) != "":
 		(st.slot(slot)["used"] as Dictionary)[String(r["used_key"])] = day
+	var told_now := String(((ctx["facts"] as Dictionary).get("rumour", {}) as Dictionary).get("event", ""))
+	if told_now != "" and String(r.get("text", "")).contains(told_now):
+		hear(st.slot(slot)["used"], told_now, day)
 	var pst := st.place(id)
 	if PoiBody.has_body(poi):                            # its body shows it
 		pst[DID + choice_id] = day

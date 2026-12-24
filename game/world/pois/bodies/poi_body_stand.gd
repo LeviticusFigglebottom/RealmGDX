@@ -148,12 +148,30 @@ func tend(eyes: Array[Vector3], hour: float, night: float) -> void:
 			_tend_one(id, d)
 	for id: String in _busy.keys():
 		var b: Dictionary = _busy[id]
-		if WorkerThreadPool.is_task_completed(int(b["task"])):
-			WorkerThreadPool.wait_for_task_completion(int(b["task"]))
+		if bool(b.get("done", false)) or WorkerThreadPool.is_task_completed(int(b["task"])):
+			if not bool(b.get("done", false)):
+				WorkerThreadPool.wait_for_task_completion(int(b["task"]))
+				b["done"] = true
+			if rows.has(id) and _would_shut_in(id, (b["out"] as Array)[0], eyes):
+				continue                                 # when he has stepped out of it
 			_busy.erase(id)
 			if rows.has(id):
 				_set_down(id, (b["out"] as Array)[0], int(b["sig"]))
 			break                                     # one a call
+
+
+## A body that comes and goes with the hour (row `bands`) is not exchanged round somebody who stands in it: its walls would close on him.
+## (What an act changes is exchanged under his eyes: it is drawn so that he has room at the thing, PB4.)
+func _would_shut_in(id: String, made: Dictionary, eyes: Array[Vector3]) -> bool:
+	if not _up.has(id) or int((_up[id]["made"] as Dictionary).get("band", -1)) == int(made.get("band", -1)):
+		return false
+	var lie: Dictionary = rows[id]["lie"]
+	var half := PoiBody.half_of(String(rows[id]["kind"]))
+	for e in eyes:
+		var q := PoiBody.turn(Vector2(e.x, e.z) - (lie["mid"] as Vector2), -float(lie["yaw"]))
+		if absf(q.x) <= half.x and absf(q.y) <= half.y:
+			return true
+	return false
 
 
 static func _far_from(eyes: Array[Vector3], at: Vector3) -> float:
@@ -386,7 +404,8 @@ func _tend_people(id: String, u: Dictionary, d: float) -> void:
 	for w: Dictionary in PoiBody.row(String(r["kind"])).get("people", []):
 		var pid := "%s/%s" % [id, String(w["hook"])]
 		var hs: Array = w.get("hours", [6.0, 19.5])
-		var here := d < PEOPLE_M and hour_in(_hour, float(hs[0]), float(hs[1])) and String(made.get("state", "intact")) in (w.get("states", ["intact", "occupied"]) as Array)
+		var here := d < PEOPLE_M and hour_in(_hour, float(hs[0]), float(hs[1])) and String(made.get("state", "intact")) in (w.get("states", ["intact", "occupied"]) as Array) \
+				and (not w.has("mark") or bool((made.get("marks", {}) as Dictionary).get(String(w["mark"]), false)))
 		if here and not (u["people"] as Array).has(pid):
 			var at := hooks_of(id, String(w["hook"]))
 			if at.is_empty():
@@ -436,6 +455,8 @@ static func move_parts(parts: Array, dt: float, t: float, wind: float, hour: flo
 		var rate := float(p.get("rate", 1.0))
 		var n: Node3D = q["node"]
 		var axis: Vector3 = (p.get("axis", Vector3.UP) as Vector3).normalized()
+		if p.has("shown"):                                     # lights that are only there by night, steam only by day
+			n.visible = day if String(p["shown"]) == "day" else not day
 		match String(p.get("motion", "still")):
 			"wind":
 				q["speed"] = move_toward(float(q.get("speed", 0.0)), rate * wind if on else 0.0, dt * 0.35)       # heavy: it gathers and it runs down
@@ -453,6 +474,9 @@ static func move_parts(parts: Array, dt: float, t: float, wind: float, hour: flo
 			"gate":                                            # goes `travel` metres along its axis while `open`
 				q["ang"] = move_toward(float(q["ang"]), float(p.get("travel", 1.0)) if bool(p.get("open", false)) else 0.0, dt * 0.4 * maxf(rate, 0.1))
 				n.position = axis * float(q["ang"])
+			"flow":                                            # runs along its axis and begins again: `travel` is where its pattern repeats
+				q["ang"] = fposmod(float(q["ang"]) + (rate * dt if on else 0.0), maxf(float(p.get("travel", 1.0)), 0.01))
+				n.position = axis * float(q["ang"])
 			"bob":
 				n.position = axis * (float(p.get("amp", 0.1)) * sin(t * rate) if on else 0.0)
 
@@ -468,5 +492,6 @@ func _drop(id: String) -> void:
 
 func _exit_tree() -> void:
 	for id: String in _busy:
-		WorkerThreadPool.wait_for_task_completion(int((_busy[id] as Dictionary)["task"]))
+		if not bool((_busy[id] as Dictionary).get("done", false)):
+			WorkerThreadPool.wait_for_task_completion(int((_busy[id] as Dictionary)["task"]))
 	_busy.clear()

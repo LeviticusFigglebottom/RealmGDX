@@ -13,7 +13,7 @@ extends RefCounted
 ## place's ground. PoiBodyStand sets it down in the world.
 
 const DIR := "surfacing/bodies/"
-const LANES: Array[String] = ["y", "sk", "w", "ct", "dg", "db", "cr"]
+const LANES: Array[String] = ["y", "sk", "w", "ct", "dg", "db", "cr", "u"]
 const S := PoiCanvas.S
 const FAR := 4                           # a far cell is this many voxels (0.5 m)
 const RELIEF := 17                       # the ground under a body is read at so many points a side (row `relief`: more, for what lies flat on it)
@@ -22,7 +22,7 @@ const DEEP_MIN_M := 1.0                  # foundations go this far under the flo
 const DEEP_MAX_M := 6.0
 const DID_DAYS := 8                      # what was done here is seen for so many days
 const LAYS: Array[String] = ["level", "open"]
-const MOTIONS: Array[String] = ["still", "wind", "turn", "sway", "bob", "toll", "gate"]
+const MOTIONS: Array[String] = ["still", "wind", "turn", "sway", "bob", "toll", "gate", "flow"]
 const WHENS: Array[String] = ["always", "day", "night", "work"]
 
 static var _rows: Dictionary = {}
@@ -256,6 +256,11 @@ static func spec_of(kind: String, seed_v: int, biome := "temperate_meadow", cult
 	return out
 
 
+## A part with "node": true is made by its own script's function of this name; this one is what a kind without any answers.
+static func node_part(_id: String, _spec: Dictionary) -> Node3D:
+	return null
+
+
 ## Was `choice` of its card taken here in the last DID_DAYS days?
 static func did(spec: Dictionary, choice: String) -> bool:
 	return ((spec["marks"] as Dictionary)["did"] as Dictionary).has(choice)
@@ -335,7 +340,7 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 	c.clear_border()
 	c.sweep_floaters(land)
 	var out := _shape(c, visuals, Vector3(-c.cx, -c.gy, -c.cz))
-	out.merge({"kind": kind, "state": String(spec["state"]), "lights": c.lights, "flames": c.flames, "hooks": c.hooks, "floaters": c.removed_floaters, "counts": c.counts,
+	out.merge({"kind": kind, "state": String(spec["state"]), "band": int(spec["band"]), "marks": spec["marks"], "lights": c.lights, "flames": c.flames, "hooks": c.hooks, "floaters": c.removed_floaters, "counts": c.counts,
 		"sdigest": c.structure_digest(), "vdigest": c.voxel_digest(), "tall": float(c.sy - c.gy) * S, "size": Vector3(c.sx, c.sy, c.sz) * S, "parts": []})
 	if scr.has_method(&"skin"):
 		out.merge(scr.call(&"skin", spec, visuals), true)
