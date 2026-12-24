@@ -1046,7 +1046,7 @@ func _attack_body(p: Dictionary, c: Dictionary, dt: float) -> void:
 		# The held strain is let go over the drive (with the hold's sink), not dropped on the blow's first tick.
 		charge = _tele_carry(c).z
 	var legs := (1.0 - gait_w) * (1.0 - crouch_w) * (1.0 - sit_w)
-	var bp := RigCombatMotion.attack_body(c, _tele_t(c), dir, heavy_body, charge, t, legs, scale)
+	var bp := RigCombatMotion.attack_body(c, _tele_t(c), dir, heavy_body, charge, t, legs, scale, 0.0 if throwing != &"" and not RigAim.leans else 1.0)
 	if _on_line():
 		for bn: StringName in [&"hips", &"head", &"upper_leg_l", &"upper_leg_r"]:
 			if bp.has(bn):

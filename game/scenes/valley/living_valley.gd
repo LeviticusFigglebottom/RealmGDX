@@ -4519,16 +4519,19 @@ func _solve_shot_from(aim: Dictionary, speed: float, gravity: float, muzzle_forw
 	var there := Vector3(aim_pt.x - chest.x, 0.0, aim_pt.z - chest.z)
 	# (his post or his shield may be what the crosshair is on: the same, but a corner abreast of him is looked round)
 	var before := there.normalized().dot(Vector3(fwd.x, 0.0, fwd.z).normalized())
-	var close := there.length() < BODY_CLOSE_M and there.length() > 0.05 and before > (0.0 if on_body else 0.25)
-	if close:
-		face = there.normalized()
-		muzzle_forward = clampf(there.length() - 0.3, 0.0, muzzle_forward)
+	# It comes to this by and by as the mark comes nearer: with the lens at its lowest the mark lies just there, and his mere
+	# breathing threw the hand from one place to the other, and the drawn arrow after it.
+	var least := 0.0 if on_body else 0.25
+	var close := 0.0 if there.length() <= 0.05 else (1.0 - smoothstep(BODY_CLOSE_M, BODY_CLOSE_M + CLOSE_OVER_M, there.length())) * smoothstep(least, least + 0.15, before)
+	if close > 0.0:
+		face = face.lerp(there.normalized(), close).normalized()
+		muzzle_forward = lerpf(muzzle_forward, clampf(there.length() - 0.3, 0.0, muzzle_forward), close)
 	var wanted := chest + face * muzzle_forward + Vector3(0.0, 0.12, 0.0)
 	var muzzle := AimSolver.clear_muzzle(space, chest, wanted, exclude)
 	# What lies under the crosshair may stand abreast of his hand or behind it (the corner he looks round): the shot goes out
 	# before him through the crosshair's line, never sideways or back.
-	var ahead := (aim_pt - muzzle).dot(fwd) if not close else INF
-	var vel := AimSolver.launch_velocity(muzzle, aim_pt + fwd * maxf(0.0, (BODY_AHEAD_M if on_body else WALL_AHEAD_M) - ahead), speed, gravity)
+	var ahead := (aim_pt - muzzle).dot(fwd)
+	var vel := AimSolver.launch_velocity(muzzle, aim_pt + fwd * maxf(0.0, (BODY_AHEAD_M if on_body else WALL_AHEAD_M) - ahead) * (1.0 - close), speed, gravity)
 	return {"muzzle": muzzle, "velocity": vel, "aim_point": aim_pt, "aim_hit": bool(ap["hit"]), "soft_locked": soft,
 		"on_body": on_body, "on_ground": not soft and bare.is_empty() and not _is_body(ap["collider"]) and (ap.get("normal", Vector3.ZERO) as Vector3).y >= 0.7}
 
@@ -4540,6 +4543,7 @@ func _solve_shot_from(aim: Dictionary, speed: float, gravity: float, muzzle_forw
 const WALL_AHEAD_M := 1.2
 const BODY_AHEAD_M := 0.5
 const BODY_CLOSE_M := 0.85
+const CLOSE_OVER_M := 0.4
 const BARE_NEAR_M := 1.2
 const BARE_IN_M := 0.4
 func _bare_body_on(from: Vector3, to: Vector3) -> Dictionary:

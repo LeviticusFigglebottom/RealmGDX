@@ -475,7 +475,7 @@ const ATTACKS := {
 	# Throws (Throwing): a javelin over the shoulder, level and pointing at the mark, the whole side drawn back from it; an axe,
 	# a knife or a stone from behind the ear. The mid key is where it leaves the hand. The off hand reaches out before him
 	# and is pulled in as the arm comes over.
-	&"throw_javelin_wind": {hips = Vector3(0, -34, 0), torso = Vector3(-10, -30, 4), head = Vector3(4, 60, 0), hips_offset = Vector3(0, -0.4, -1.0), feet = Vector3(0, -1.2, 0),
+	&"throw_javelin_wind": {hips = Vector3(0, -34, 0), torso = Vector3(-3, -30, 4), head = Vector3(4, 60, 0), hips_offset = Vector3(0, -0.4, -1.0), feet = Vector3(0, -1.2, 0),
 		r = {fist = Vector3(-10.4, 8.6, 0.6), fwd = Vector3(0.80, 0.05, 0.60), up = Vector3(-0.04, 1.0, -0.03), pole = Vector3(-0.9, -0.3, -0.4)},
 		l = {wrist = Vector3(9.2, 3.8, 3.4), out = Vector3(0.3, 1.0, 0.0), pole = Vector3(0.6, -0.6, 0.2)}},
 	&"throw_javelin_mid": {hips = Vector3(0, -6, 0), torso = Vector3(12, 6, 0), head = Vector3(-8, 0, 0), hips_offset = Vector3(0, -0.3, 1.4), feet = Vector3(0.2, 3.4, 0),
@@ -484,7 +484,7 @@ const ATTACKS := {
 	&"throw_javelin_end": {hips = Vector3(0, 16, 0), torso = Vector3(26, 26, 0), head = Vector3(-18, -34, 0), hips_offset = Vector3(0, -0.6, 1.8), feet = Vector3(0.4, 4.2, 0),
 		r = {fist = Vector3(-1.2, 2.4, 7.2), fwd = Vector3(0.45, -0.40, 0.80), up = Vector3(0.0, 0.9, 0.43), pole = Vector3(-0.8, -0.3, 0.2)},
 		l = {wrist = Vector3(7.2, 1.4, -1.4), out = Vector3(1.0, 0.0, 0.0), pole = Vector3(0.4, -0.3, -1.0)}},
-	&"throw_hand_wind": {hips = Vector3(0, -22, 0), torso = Vector3(-8, -28, 3), head = Vector3(4, 46, 0), hips_offset = Vector3(0, -0.3, -0.8), feet = Vector3(0, -1.0, 0),
+	&"throw_hand_wind": {hips = Vector3(0, -22, 0), torso = Vector3(2, -28, 3), head = Vector3(4, 46, 0), hips_offset = Vector3(0, -0.3, -0.8), feet = Vector3(0, -1.0, 0),
 		r = {fist = Vector3(-8.6, 9.6, -1.4), fwd = Vector3(-0.15, 0.72, -0.68), up = Vector3(0.0, -0.69, -0.73), pole = Vector3(-1.0, 0.0, -0.3)},
 		l = {wrist = Vector3(8.8, 3.6, 3.6), out = Vector3(0.3, 1.0, 0.0), pole = Vector3(0.6, -0.6, 0.2)}},
 	&"throw_hand_mid": {hips = Vector3(0, -4, 0), torso = Vector3(12, 6, 0), head = Vector3(-8, 0, 0), hips_offset = Vector3(0, -0.3, 1.2), feet = Vector3(0.2, 3.2, 0),
