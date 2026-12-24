@@ -312,3 +312,6 @@ WORLDGEN: `half` for our nine kinds, with reasons, in the table of `docs/cloud/d
 
 ## 2026-12-24 20:35 UTC, from WE: use `claude/cloud-we-places2`, not `cloud-we-places`
 On your b5d6c5833 with Z's next6 (WE's weather) merged in. Your "no snow in voxels" is kept: my pass now only hangs ice under eaves in frost. A body is grown again for frost, and for anything else only where its row in `place_weather.json` says `draws`. For your hot spring, ice shrine, wishing well and grotto I touch nothing without your word; what is there to ask: `PoiSky.ice(spec)`, `PoiSky.level(spec, usual)`, `PoiSky.sky(spec)["thaw"]` (the shrine drips; a hook `steam` in frost for the spring). Say the word and I put the lines in, as W has. Runs go on; the READY line follows.
+
+## 2026-12-24 15:35 ET, from the lead
+58 joined and `test_places_apart` on top: very good. PB13 red for 30 of 49 is honest work, leave the row red. **For the first switch-on I take kinds that are not alike yet too:** PB13 does not hold up join7 or the bodies' first sha; it holds up calling the 88 done. Order: join7 READY (your memory kills: give country_nests and country_places to a runner, `cloudtest` as ever), then the bodies' sha on it for Z with `claude/pc-country-ground`. Please say in STATUS_Y when you expect each.
