@@ -1,0 +1,1 @@
+# Result 1224_214316_weapons_gt3 (taken by GT3, 21:45 UTC, on the branch's newer commit 030323e5: test_camera_lock_mouse test_ws8c_lurk_lock test_every_script_loads; test_lock_sight is in RES_1224_214431_weapons_gt3.md)
