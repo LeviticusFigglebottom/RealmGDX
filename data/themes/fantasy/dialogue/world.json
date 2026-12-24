@@ -51,7 +51,13 @@
    "Big as it is, {place.faction} has never sent us a mason. The bridge we mended ourselves.",
    "You can't fall out with {place.faction}. There's nowhere to go and sulk.",
    "The soldiers pass through twice a year, and each time they ask the way.",
-   "There's a map of {place.faction} at the bench of justice. We're under the fold."
+   "There's a map of {place.faction} at the bench of justice. We're under the fold.",
+   "My cousin went to see the capital. He writes that he's nearly there. That was in spring.",
+   "When {place.ruler} sneezes it takes a month before we wish them good health.",
+   "They count us every ten years. I've been counted twice, and once as a barn.",
+   "There are people in {place.faction} who've never seen snow, and they pay the same tax for it.",
+   "Every law comes to us in a good hand, on good paper, and too late.",
+   "We had {place.ruler}'s father's name on the gate until last year. Nobody had told us."
   ],
   "world.rule.feuding": [
    "{place.ruler} is our lord this year. There are {world.realms_said} realms, and every one wants its neighbour's mill.",
@@ -228,6 +234,42 @@
     "when": [
      "world.wild <= 2"
     ]
+   },
+   {
+    "t": "Keep to the road and the road keeps to you. That's what we tell children.",
+    "when": [
+     "world.wild <= 2"
+    ]
+   },
+   {
+    "t": "If a thing out there has a bell on, it's a goat. If it hasn't, it's likely still a goat.",
+    "when": [
+     "world.wild <= 2"
+    ]
+   },
+   {
+    "t": "I'd fear the ditch before the wolf. The ditch has had four of us.",
+    "when": [
+     "world.wild <= 2"
+    ]
+   },
+   {
+    "t": "The dark's only the day with its hood up. I say that, and I walk faster.",
+    "when": [
+     "world.wild <= 2"
+    ]
+   },
+   {
+    "t": "Foxes, and one very bad-tempered swan.",
+    "when": [
+     "world.wild <= 1"
+    ]
+   },
+   {
+    "t": "We bar the door against the wind, mostly.",
+    "when": [
+     "world.wild <= 1"
+    ]
    }
   ],
   "world.ways": [
@@ -306,6 +348,30 @@
    },
    {
     "t": "Everyone knows everyone here. By tomorrow they'll know you as well."
+   },
+   {
+    "t": "We're quiet people. You'll hear us say so all day long."
+   },
+   {
+    "t": "You can tell the hour here by who is quarrelling with whom."
+   },
+   {
+    "t": "There's a right way to stack wood here, and you'll be told it."
+   },
+   {
+    "t": "Leave a gate open and they'll talk of it till harvest. Shut one that was open and it's worse."
+   },
+   {
+    "t": "We share the oven and the well and, most winters, the cough."
+   },
+   {
+    "t": "Nobody here is rich, but one or two of us are tidy."
+   },
+   {
+    "t": "If you help with a roof, somebody helps with yours. It's written nowhere."
+   },
+   {
+    "t": "Half of us are cousins. The other half married one."
    }
   ],
   "+town.quiet": [
@@ -434,6 +500,30 @@
    },
    {
     "t": "You picked a time to come. #world.fear#"
+   },
+   {
+    "t": "You came by the road, then. #world.fear#"
+   },
+   {
+    "t": "I'll save you asking. #world.rule_any#"
+   },
+   {
+    "t": "People always want to know how it is here. #world.fear#"
+   },
+   {
+    "t": "Before you hear it wrong. #world.rule_any#"
+   },
+   {
+    "t": "New boots, or new here? #world.rule_any#"
+   },
+   {
+    "t": "You'll be wanting to know what's what. #world.rule_any#"
+   },
+   {
+    "t": "Set your pack down a moment. #world.fear#"
+   },
+   {
+    "t": "There, a new face. #world.fear#"
    },
    {
     "t": "Come to get away from the war? #world.far_war#",
