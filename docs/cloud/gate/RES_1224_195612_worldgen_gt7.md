@@ -15,5 +15,9 @@
     - FAIL Belorgard's shipped field cache is the one named with the region on and off (true), and its cells equal the field built fresh (30121b6d81451869; shipped -; read this run: on false, off false, user:voxel_field_81b268aaae2051acd60cf524.bin and user:voxel_field_81b268aaae2051acd60cf524.bin)
     - REGION PAGES: 1 FAILED
 
-## Green (seconds)
-test_hamlets_whole 91, test_settlement_planner 187, test_region_far 328
+## Green
+| suite | commit | verdict | s | peak GB | orphan or leak lines |
+|---|---|---|---|---|---|
+| test_hamlets_whole | 3ff09c795 | pass | 91 | 2.1 | 0 |
+| test_settlement_planner | 3ff09c795 | pass | 187 | 2.2 | 0 |
+| test_region_far | 3ff09c795 | pass | 328 | 4.6 | 0 |

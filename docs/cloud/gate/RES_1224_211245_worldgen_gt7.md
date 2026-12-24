@@ -6,5 +6,8 @@
 ## Red
 none
 
-## Green (seconds)
-test_home_roads_ridden 123, test_ways_ridden:set=0 468
+## Green
+| suite | commit | verdict | s | peak GB | orphan or leak lines |
+|---|---|---|---|---|---|
+| test_home_roads_ridden | 5d4d54550 | pass | 123 | 2.8 | 0 |
+| test_ways_ridden -- set=0 | 5d4d54550 | pass | 468 | 3.9 | 0 |

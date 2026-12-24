@@ -39,5 +39,13 @@
     - [FAIL] WK01 :: a week by 'farm' leaves more than it began with -- 150 -> 90
     - claude/cloud-z-next6 c1294f9b5, which it holds: RED too (rc 3): [FAIL] WK01 :: a week by 'quarry' leaves more than it began with -- 150 -> 87 // [FAIL] WK04 :: no need at its worst -- { "hunger": 8.0, "thirst": 14.4, "fatigue": 100.0 } // [FAIL] WK01 :: a week by 'farm' leaves more than it began with -- 150 -> 77 588 s
 
-## Green (seconds)
-test_wild_country_places 520 (orphans/leak lines), test_n_hunt_e2e 229 (orphans/leak lines), test_n_copper_ahead 62, test_n_angling_e2e 355 (orphans/leak lines), test_n_fast_road_e2e 350 x2 (orphans/leak lines), test_n_hands_e2e 280 (orphans/leak lines), test_n_share_e2e 413 (orphans/leak lines)
+## Green
+| suite | commit | verdict | s | peak GB | orphan or leak lines |
+|---|---|---|---|---|---|
+| test_wild_country_places | dfbac0b5d | pass | 520 | 4.1 | yes |
+| test_n_hunt_e2e | dfbac0b5d | pass | 229 | 4.1 | yes |
+| test_n_copper_ahead | dfbac0b5d | pass | 62 | 2.5 | 0 |
+| test_n_angling_e2e | dfbac0b5d | pass | 355 | 3.8 | yes |
+| test_n_fast_road_e2e | dfbac0b5d | pass | 520 | 8.0 | yes |
+| test_n_hands_e2e | dfbac0b5d | pass | 280 | 3.9 | yes |
+| test_n_share_e2e | dfbac0b5d | pass | 413 | 4.1 | yes |

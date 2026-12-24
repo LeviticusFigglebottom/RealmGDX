@@ -13,5 +13,7 @@
     - REGION SWEEP: 2 FAILED
 - `test_region_sweep` rc 0, 633 s, 0 SCRIPT ERROR, peak 3391 MB, alone **green this time**
 
-## Green (seconds)
-test_region_far 300
+## Green
+| suite | commit | verdict | s | peak GB | orphan or leak lines |
+|---|---|---|---|---|---|
+| test_region_far | 118f6fbcc | pass | 300 | 4.5 | 0 |

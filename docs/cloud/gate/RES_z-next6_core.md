@@ -36,5 +36,9 @@
     - region settlement hamlet_3 "" at (-180, 560): grain, cross round green, 12 buildings, imperial, temperate_meadow
     - claude/cloud-z-next5 c51d725a4, which it holds: still to run
 
-## Green (seconds)
-test_region_sites 228, test_region_sweep 798, test_region_close 792
+## Green
+| suite | commit | verdict | s | peak GB | orphan or leak lines |
+|---|---|---|---|---|---|
+| test_region_sites | c1294f9b5 | pass | 228 | 3.4 | 0 |
+| test_region_sweep | c1294f9b5 | pass | 798 | 3.7 | 0 |
+| test_region_close | c1294f9b5 | pass | 792 | 5.3 | 0 |

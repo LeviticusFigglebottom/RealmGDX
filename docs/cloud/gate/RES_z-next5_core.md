@@ -51,14 +51,8 @@
     - FAIL [CALL] the league was called by the click
     - claude/one 5db69a54a (the trunk it stands on): does not exist there 0 s
 
-### Green, session of 23 December on e8bf19df (seconds)
-test_every_script_loads 106, test_z_opening_hour 32, test_w_feared_roads 32, test_war_march 327, test_life_law 476, test_z_belorgard_fit 890, test_first_ten_minutes 398, test_first_evening 263, test_orientation_live 271
 
-### Green, session of 23 December on 09fcc1d0 (seconds)
-test_siege_host 332, test_siege_town 684, test_siege_journey 954, test_war_people 28, test_war_prices 4, test_war_lose 283, test_war_recall 221, test_war_stay 353, test_war_walls 472
 
-### Green, session of 23 December on 51f024dd (seconds)
-test_war_preset_cities 199, test_war_preset_dark 279, test_war_preset_old 247, test_rumours_model 2, test_valley_matters 187, test_valley_matters_2 148, test_laws_journey 351, test_sk_magic_law_rules 32, test_sk_magic_law 293, test_n_needs_unit 28, test_story_play_war 921, test_town_life_journey 189, test_n_needs_e2e 178
 
 ### Notes, session of 24 December
 - `test_site_puzzles` T1 is a timing (90.9 s of 90 with jobs beside); it runs again alone.
@@ -68,6 +62,41 @@ test_war_preset_cities 199, test_war_preset_dark 279, test_war_preset_old 247, t
 - `test_wild_places_change` and `test_wild_road_party` RP4 are red on the trunk too.
 - **`test_onward_villages`: red on next5, green on the trunk (553 s).** The way out of town (VW1.a) never happens, VW8 shows Bridge-warden Edwin's card: the warden's toll stops the traveller and the test does not answer him, as in z_audit2 and w_travel_live before their mend. The log shows it: 'no waystone prompt', panel 'card:Bridge-warden Edwin' at d1 15:20 and again d4 08:06. MQ's `LJ.answer_official` (cloud-mq-next6) may serve. The SCRIPT ERROR is the test's own (line 445 reads the answer that never came).
 - **`test_wayside_journey` WJ7: red on next5, green on the trunk:** resting at the camp gives 0 minutes and mends nothing. It runs a second time.
+
+### Green, session of 23 December
+| suite | commit | verdict | s |
+|---|---|---|---|
+| test_every_script_loads | e8bf19df0 | pass | 106 |
+| test_z_opening_hour | e8bf19df0 | pass | 32 |
+| test_w_feared_roads | e8bf19df0 | pass | 32 |
+| test_war_march | e8bf19df0 | pass | 327 |
+| test_life_law | e8bf19df0 | pass | 476 |
+| test_z_belorgard_fit | e8bf19df0 | pass | 890 |
+| test_first_ten_minutes | e8bf19df0 | pass | 398 |
+| test_first_evening | e8bf19df0 | pass | 263 |
+| test_orientation_live | e8bf19df0 | pass | 271 |
+| test_siege_host | 09fcc1d0 | pass | 332 |
+| test_siege_town | 09fcc1d0 | pass | 684 |
+| test_siege_journey | 09fcc1d0 | pass | 954 |
+| test_war_people | 09fcc1d0 | pass | 28 |
+| test_war_prices | 09fcc1d0 | pass | 4 |
+| test_war_lose | 09fcc1d0 | pass | 283 |
+| test_war_recall | 09fcc1d0 | pass | 221 |
+| test_war_stay | 09fcc1d0 | pass | 353 |
+| test_war_walls | 09fcc1d0 | pass | 472 |
+| test_war_preset_cities | 51f024dd | pass | 199 |
+| test_war_preset_dark | 51f024dd | pass | 279 |
+| test_war_preset_old | 51f024dd | pass | 247 |
+| test_rumours_model | 51f024dd | pass | 2 |
+| test_valley_matters | 51f024dd | pass | 187 |
+| test_valley_matters_2 | 51f024dd | pass | 148 |
+| test_laws_journey | 51f024dd | pass | 351 |
+| test_sk_magic_law_rules | 51f024dd | pass | 32 |
+| test_sk_magic_law | 51f024dd | pass | 293 |
+| test_n_needs_unit | 51f024dd | pass | 28 |
+| test_story_play_war | 51f024dd | pass | 921 |
+| test_town_life_journey | 51f024dd | pass | 189 |
+| test_n_needs_e2e | 51f024dd | pass | 178 |
 
 ## Red
 - `test_site_puzzles` [c51d725a] rc 1, 135 s, 0 SCRIPT ERROR, peak 2281 MB, 2 beside at start
@@ -124,5 +153,55 @@ test_war_preset_cities 199, test_war_preset_dark 279, test_war_preset_old 247, t
     - FAILED (1)
     - claude/one 37ceeb025: RED too (rc 1): FAIL seed 4: every leg of a walk follows a street or a link (0 astray); without links 0 are found astray // FAILED (1) 50 s
 
-## Green on c51d725a (seconds)
-test_we_roads_unit 34, test_water_query_wired 36, test_config_live_road_sims 38, test_water 88, test_caption_places 4, test_hero_voice_place 36, test_places_voice 66, test_site_secrets 70, test_we_settlement_sky 99, test_config_region_reach 445, test_valley_region_on 48, test_valley_site_draw 204, test_site_presets 351, test_sk_magic_places 254, test_your_place 432, test_town_home_visits 40, test_region_defeat_wake 227, test_wild_director 34, test_town_home_journey 237, test_road_life_model 40, test_wild_places_data 34, test_wild_encounters_journey 245, test_wild_nests 34, test_road_life_journey 418, test_wild_country_encounters 402, test_wild_country_data 199, test_wild_country_places 411, test_wild_encounter_save 978, test_wild_scenic 46, test_wild_country_nests 479, test_onward_data 2, test_wild_scenic_reach 340, test_onward_journey 598, test_wayside_model 2, test_ws3_hamlet_talk_live 221, test_talk_face_hamlet 268, test_hamlet_resident_lod 298, test_hamlet_people_names 40, test_chronicle_sites_and_poi_events 2, test_m_caravan_road 46, test_region_plan 82, test_settlement_start 135, test_settlement_people 103, test_draw_call_count 399, test_valley_site_dungeons_live_backend 50, test_settlement_doors 443, test_db_site_after 54, test_s_site_dungeon_reach 208, test_valley_site_dungeon_mount 292
+## Green
+| suite | commit | verdict | s | peak GB | orphan or leak lines |
+|---|---|---|---|---|---|
+| test_we_roads_unit | c51d725a4 | pass | 34 | 2.3 | 0 |
+| test_water_query_wired | c51d725a4 | pass | 36 | 2.3 | 0 |
+| test_config_live_road_sims | c51d725a4 | pass | 38 | 2.3 | 0 |
+| test_water | c51d725a4 | pass | 88 | 3.2 | 0 |
+| test_caption_places | c51d725a4 | pass | 4 | 0.3 | 0 |
+| test_hero_voice_place | c51d725a4 | pass | 36 | 2.5 | 0 |
+| test_places_voice | c51d725a4 | pass | 66 | 2.3 | 0 |
+| test_site_secrets | c51d725a4 | pass | 70 | 2.3 | 0 |
+| test_we_settlement_sky | c51d725a4 | pass | 99 | 2.3 | yes |
+| test_config_region_reach | c51d725a4 | pass | 445 | 4.0 | 0 |
+| test_valley_region_on | c51d725a4 | pass | 48 | 2.2 | 0 |
+| test_valley_site_draw | c51d725a4 | pass | 204 | 5.3 | 0 |
+| test_site_presets | c51d725a4 | pass | 351 | 3.4 | 0 |
+| test_sk_magic_places | c51d725a4 | pass | 254 | 3.4 | yes |
+| test_your_place | c51d725a4 | pass | 432 | 3.9 | yes |
+| test_town_home_visits | c51d725a4 | pass | 40 | 2.5 | 0 |
+| test_region_defeat_wake | c51d725a4 | pass | 227 | 3.5 | yes |
+| test_wild_director | c51d725a4 | pass | 34 | 2.3 | 0 |
+| test_town_home_journey | c51d725a4 | pass | 237 | 3.9 | yes |
+| test_road_life_model | c51d725a4 | pass | 40 | 2.5 | 0 |
+| test_wild_places_data | c51d725a4 | pass | 34 | 2.5 | 0 |
+| test_wild_encounters_journey | c51d725a4 | pass | 245 | 3.6 | yes |
+| test_wild_nests | c51d725a4 | pass | 34 | 2.3 | 0 |
+| test_road_life_journey | c51d725a4 | pass | 418 | 3.5 | yes |
+| test_wild_country_encounters | c51d725a4 | pass | 402 | 3.5 | yes |
+| test_wild_country_data | c51d725a4 | pass | 199 | 2.3 | 0 |
+| test_wild_country_places | c51d725a4 | pass | 411 | 3.7 | yes |
+| test_wild_encounter_save | c51d725a4 | pass | 978 | 4.2 | yes |
+| test_wild_scenic | c51d725a4 | pass | 46 | 2.3 | 0 |
+| test_wild_country_nests | c51d725a4 | pass | 479 | 3.9 | yes |
+| test_onward_data | c51d725a4 | pass | 2 | 0.0 | 0 |
+| test_wild_scenic_reach | c51d725a4 | pass | 340 | 3.9 | yes |
+| test_onward_journey | c51d725a4 | pass | 598 | 3.9 | yes |
+| test_wayside_model | c51d725a4 | pass | 2 | 0.0 | 0 |
+| test_ws3_hamlet_talk_live | c51d725a4 | pass | 221 | 3.8 | yes |
+| test_talk_face_hamlet | c51d725a4 | pass | 268 | 3.8 | yes |
+| test_hamlet_resident_lod | c51d725a4 | pass | 298 | 5.4 | 0 |
+| test_hamlet_people_names | c51d725a4 | pass | 40 | 2.4 | 0 |
+| test_chronicle_sites_and_poi_events | c51d725a4 | pass | 2 | 0.0 | 0 |
+| test_m_caravan_road | c51d725a4 | pass | 46 | 2.2 | 0 |
+| test_region_plan | c51d725a4 | pass | 82 | 2.4 | yes |
+| test_settlement_start | c51d725a4 | pass | 135 | 2.3 | 0 |
+| test_settlement_people | c51d725a4 | pass | 103 | 2.3 | 0 |
+| test_draw_call_count | c51d725a4 | pass | 399 | 5.9 | 0 |
+| test_valley_site_dungeons_live_backend | c51d725a4 | pass | 50 | 2.3 | yes |
+| test_settlement_doors | c51d725a4 | pass | 443 | 4.8 | 0 |
+| test_db_site_after | c51d725a4 | pass | 54 | 2.3 | 0 |
+| test_s_site_dungeon_reach | c51d725a4 | pass | 208 | 3.6 | yes |
+| test_valley_site_dungeon_mount | c51d725a4 | pass | 292 | 4.0 | yes |

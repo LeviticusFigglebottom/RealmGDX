@@ -12,5 +12,8 @@
     - FAIL home land 55120011 of ground 3: no finder gives up ["ValleyHomestead: no clear ground for plot 2 near (-38.0, 26.0); standing it there anyway"]
     - SUMMARY 2 FAILED
 
-## Green (seconds)
-test_every_script_loads 147, test_home_land 927 x2 (orphans/leak lines)
+## Green
+| suite | commit | verdict | s | peak GB | orphan or leak lines |
+|---|---|---|---|---|---|
+| test_every_script_loads | 34bdca2a5 | pass | 147 | 2.1 | 0 |
+| test_home_land | 34bdca2a5 | pass | 1167 | 3.8 | yes |

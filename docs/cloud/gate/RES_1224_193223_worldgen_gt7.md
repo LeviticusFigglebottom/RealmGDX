@@ -6,5 +6,11 @@
 ## Red
 none
 
-## Green (seconds)
-test_street_net 71, test_region_sites 211, test_settlement_tiers 310, test_settlement_build 234, test_house_entries 442
+## Green
+| suite | commit | verdict | s | peak GB | orphan or leak lines |
+|---|---|---|---|---|---|
+| test_street_net | c9a11d2f6 | pass | 71 | 2.2 | 0 |
+| test_region_sites | c9a11d2f6 | pass | 211 | 3.1 | 0 |
+| test_settlement_tiers | c9a11d2f6 | pass | 310 | 2.2 | 0 |
+| test_settlement_build | c9a11d2f6 | pass | 234 | 4.9 | 0 |
+| test_house_entries | c9a11d2f6 | pass | 442 | 2.5 | 0 |

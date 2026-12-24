@@ -6,5 +6,7 @@
 ## Red
 none
 
-## Green (seconds)
-test_wild_places_reach 269 (orphans/leak lines)
+## Green
+| suite | commit | verdict | s | peak GB | orphan or leak lines |
+|---|---|---|---|---|---|
+| test_wild_places_reach | e9cb4dfeb | pass | 269 | 4.0 | yes |

@@ -14,5 +14,7 @@ none yet
 ## Red
 none
 
-## Green (seconds)
+## Green
+| suite | commit | verdict | s | peak GB | orphan or leak lines |
+|---|---|---|---|---|---|
 none yet

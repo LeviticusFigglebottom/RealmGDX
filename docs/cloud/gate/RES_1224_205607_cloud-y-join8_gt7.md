@@ -23,5 +23,9 @@
     - FAIL VW8 some days on the same person tells what came of it, once  [Bridge-warden Edwin
     - SCRIPT ERROR: Invalid access to property or key of type 'String' on a base object of type 'Dictionary'.
 
-## Green (seconds)
-test_wild_country_nests 321 (orphans/leak lines), test_wild_scenic_reach 304 (orphans/leak lines), test_wild_places_change 483 (orphans/leak lines)
+## Green
+| suite | commit | verdict | s | peak GB | orphan or leak lines |
+|---|---|---|---|---|---|
+| test_wild_country_nests | 2d5f2a343 | pass | 321 | 4.3 | yes |
+| test_wild_scenic_reach | 2d5f2a343 | pass | 304 | 4.1 | yes |
+| test_wild_places_change | 2d5f2a343 | pass | 483 | 3.7 | yes |
