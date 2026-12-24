@@ -4,11 +4,14 @@ extends SceneTree
 ##   LH1  `boss_clear` stands clear over every bit of floor inside the lord's ring (DungeonSpace.BOSS_R)
 ##   LH2  a cavern is at its highest over the middle of the ring, and there higher than at its rim
 ##   LH3  no crumb of rock hangs loose in a cavern's air (pieces of up to CRUMB voxels, corners count as touching)
-## Planted: one voxel hung in every hall fails LH1 and, in the caverns, LH3.
+##   LH4  a cavern's wall is no drum: of the rock seen from the floor's side, at most DRUM stands in upright runs of 2 m and more
+## Planted: one voxel hung in every hall fails LH1 and, in the caverns, LH3; the wall filled up straight again fails LH4.
 ## godot --headless --path game --script res://world/dungeons/tests/test_lord_halls.gd [-- --kinds a,b]
 
 const TIERS := [2, 5]
 const CRUMB := 400
+const RUN := 32
+const DRUM := 0.35
 
 var _pass := 0
 var _fail := 0
@@ -74,9 +77,49 @@ static func measure(plan: Dictionary, need: int, plant: bool) -> Dictionary:
 			if bool(out.cavern) and y < hi.y + 2 and _loose(d, sx, lay, size, Vector3i(x, y, z), seen):
 				out.crumbs += 1
 				out.hung[_group(pal, d[lay * y + i])] = [Vector3i(x, y - fy, z), _last]
+	out.drum = drum(d, size, lo, hi, fy, plant) if bool(out.cavern) else 0.0
 	out.rim = float(sums[0]) / maxf(1.0, float(sums[1]))
 	out.mid = float(sums[2]) / maxf(1.0, float(sums[3]))
 	return out
+
+
+## The part of the wall's bare faces that stands in upright runs of RUN voxels and more. `filled`: the rock behind the floor's
+## edge is put back first, straight up, as it was before the builder broke it.
+static func drum(d: PackedByteArray, size: Vector3i, lo: Vector3i, hi: Vector3i, fy: int, filled: bool) -> float:
+	var sx := size.x
+	var lay := size.x * size.z
+	var top := mini(hi.y - 4, size.y - 2)
+	var x0 := maxi(lo.x - 16, 2)
+	var x1 := mini(hi.x + 16, size.x - 2)
+	var z0 := maxi(lo.z - 16, 2)
+	var z1 := mini(hi.z + 16, size.z - 2)
+	var wall := PackedByteArray()
+	wall.resize(lay)
+	for z in range(z0, z1):
+		for x in range(x0, x1):
+			wall[x + sx * z] = int(d[lay * (fy + 1) + x + sx * z] != 0)
+	if filled:
+		for z in range(z0, z1):
+			for x in range(x0, x1):
+				if wall[x + sx * z] == 1:
+					for y in range(fy + 1, top):
+						d[lay * y + x + sx * z] = 1
+	var all := 0
+	var long := 0
+	for z in range(z0, z1):
+		for x in range(x0, x1):
+			if wall[x + sx * z] == 0:
+				continue
+			var run := 0
+			for y in range(fy + 4, top + 1):
+				var i := lay * y + x + sx * z
+				if y < top and d[i] != 0 and (d[i - 1] == 0 or d[i + 1] == 0 or d[i - sx] == 0 or d[i + sx] == 0):
+					run += 1
+					continue
+				all += run
+				long += run if run >= RUN else 0
+				run = 0
+	return float(long) / maxf(1.0, float(all))
 
 
 static func _group(pal: VoxelPalette, id: int) -> String:
@@ -144,13 +187,14 @@ func _run() -> void:
 	var low: Array[String] = []
 	var flat: Array[String] = []
 	var loose: Array[String] = []
+	var drums: Array[String] = []
 	var caverns := 0
 	var tried := 0
 	var caught := 0
 	for j in jobs.size():
 		var m: Dictionary = got[j][0]
 		var who := "%s %d" % [jobs[j][0], jobs[j][1]]
-		print("HALL %s: %d of %d floor low, least %d of %d at %s (%s), rim %.0f middle %.0f, crumbs %d %s" % [who, m.low, m.floor, m.least, jobs[j][2], m.at, m.over, m.rim, m.mid, m.crumbs, m.hung])
+		print("HALL %s: %d of %d floor low, least %d of %d at %s (%s), rim %.0f middle %.0f, crumbs %d %s, drum %.2f" % [who, m.low, m.floor, m.least, jobs[j][2], m.at, m.over, m.rim, m.mid, m.crumbs, m.hung, m.drum])
 		if int(m.low) > 0 or int(m.floor) == 0:
 			low.append(who)
 		if bool(m.cavern):
@@ -159,13 +203,16 @@ func _run() -> void:
 				flat.append(who)
 			if int(m.crumbs) > 0:
 				loose.append(who)
+			if float(m.drum) > DRUM:
+				drums.append(who)
 		var p: Dictionary = got[j][1]
 		if not p.is_empty():
 			tried += 1
-			caught += int(int(p.low) > int(m.low) and (not bool(p.cavern) or int(p.crumbs) > int(m.crumbs)))
+			caught += int(int(p.low) > int(m.low) and (not bool(p.cavern) or (int(p.crumbs) > int(m.crumbs) and float(p.drum) > DRUM)))
 	_ok("LH1", not jobs.is_empty() and low.is_empty(), "%d halls, %d with something lower than the lord needs: %s" % [jobs.size(), low.size(), ", ".join(low)])
 	_ok("LH2", caverns > 0 and flat.is_empty(), "%d caverns, %d no higher in the middle: %s" % [caverns, flat.size(), ", ".join(flat)])
 	_ok("LH3", loose.is_empty(), "%d caverns with rock loose in the air: %s" % [loose.size(), ", ".join(loose)])
+	_ok("LH4", drums.is_empty(), "%d caverns with a wall like a drum: %s" % [drums.size(), ", ".join(drums)])
 	_ok("PLANTED", tried > 0 and caught == tried, "a voxel hung in the hall is found in %d of %d" % [caught, tried])
 	print("SUMMARY: %d passed, %d failed" % [_pass, _fail])
 	quit(1 if _fail > 0 else 0)

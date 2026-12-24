@@ -493,6 +493,10 @@ class _B extends RefCounted:
 		_tick("_life")
 		_gore()
 		_tick("_gore")
+		for id: String in room_ids:
+			if (natural or bool(rooms[id].blobby)):
+				_scree(rooms[id])
+		_tick("scree")
 		var d := vol.get_data()
 		var sol := PackedByteArray()
 		sol.resize(256)
@@ -778,6 +782,8 @@ class _B extends RefCounted:
 	const ROUGH := 15
 	const ROUGH_KEEP := 7
 	const ROUGH_ROCK := 6
+	const ROUGH_FAR := 72
+	const ROUGH_LOOK: Array[int] = [2, 8, 14, 22, 30, 38, 46]
 
 	## A cave's wall is no drum. Over a foot of uneven height it goes back into the rock, here a hand's breadth and there a
 	## man's length, in slanting beds with ledges and overhangs, bays and buttresses. Rock is only taken away, and only
@@ -789,27 +795,22 @@ class _B extends RefCounted:
 		var lo: Vector3i = rm.lo
 		var hi: Vector3i = rm.hi
 		var fy := int(rm.fy)
-		var x0 := maxi(lo.x - ROUGH - 1, 5)
-		var z0 := maxi(lo.z - ROUGH - 1, 5)
-		var w := mini(hi.x + ROUGH + 1, size.x - 5) - x0
-		var n := mini(hi.z + ROUGH + 1, size.z - 5) - z0
+		var x0 := maxi(lo.x - ROUGH_FAR - 1, 5)
+		var z0 := maxi(lo.z - ROUGH_FAR - 1, 5)
+		var w := mini(hi.x + ROUGH_FAR + 1, size.x - 5) - x0
+		var n := mini(hi.z + ROUGH_FAR + 1, size.z - 5) - z0
 		var soft := wall_g == &"ddirt"
 		var d := vol.get_data()
 		var sx := size.x
 		var lay := size.x * size.z
 		var seed := int(VoxelVolume.hash3(int(rm.c.x), fy, int(rm.c.y)) * 9000.0)
-		var keep: Array[Rect2i] = []                    # the ways, stairs and shafts, and the other rooms
+		var keep: Array[Rect2i] = []                    # the ways, stairs and shafts
 		for b: Dictionary in corr_boxes:
 			var bl: Vector3i = b.lo
 			var bh: Vector3i = b.hi
 			if bh.y > fy - 4 and bl.y < hi.y + 4:
 				keep.append(Rect2i(bl.x, bl.z, bh.x - bl.x, bh.z - bl.z))
-		for q: Rect2i in rm.props:
-			keep.append(q)
-		for id: String in room_ids:
-			var o: Dictionary = rooms[id]
-			if id != String(rm.id) and int(o.hi.y) > fy - 4 and int(o.lo.y) < hi.y + 4:
-				keep.append(Rect2i(int(o.lo.x), int(o.lo.z), int(o.hi.x) - int(o.lo.x), int(o.hi.z) - int(o.lo.z)))
+		var ways := keep.size()
 		var far := PackedByteArray()             # 0 the open floor, 1.. steps into the rock, 255 beyond
 		far.resize(w * n)
 		far.fill(255)
@@ -817,6 +818,18 @@ class _B extends RefCounted:
 			for x in range(maxi(lo.x - 3, x0), mini(hi.x + 3, x0 + w)):
 				if d[lay * fy + x + sx * z] == 0:
 					far[x - x0 + w * (z - z0)] = 0
+		# where the wall must stay whole: the mouths of the ways (one that only runs by behind the rock has none), and close
+		# behind what stands in the room
+		var mouths: Array[Rect2i] = []
+		for k in ways:
+			var q := keep[k].grow(1)
+			var m := Rect2i()
+			for z in range(maxi(q.position.y, z0), mini(q.end.y, z0 + n)):
+				for x in range(maxi(q.position.x, x0), mini(q.end.x, x0 + w)):
+					if far[x - x0 + w * (z - z0)] == 0:
+						m = Rect2i(x, z, 1, 1) if m.size == Vector2i.ZERO else m.expand(Vector2i(x, z)).expand(Vector2i(x + 1, z + 1))
+			if m.size != Vector2i.ZERO:
+				mouths.append(m)
 		var src := PackedInt32Array()            # the place at the wall's foot each goes outward from
 		src.resize(w * n)
 		var at := PackedInt32Array()
@@ -846,11 +859,12 @@ class _B extends RefCounted:
 				y += 1
 			tops[k] = y - fy
 			var away := 99
-			for q in keep:
-				var gx := maxi(maxi(q.position.x - x, x - q.end.x + 1), 0)
-				var gz := maxi(maxi(q.position.y - z, z - q.end.y + 1), 0)
-				away = mini(away, maxi(gx, gz))
-			var near := clampf(float(away - ROUGH_KEEP) / 9.0, 0.0, 1.0)
+			var back_of := 99
+			for q in mouths:
+				away = mini(away, _gap(q, x, z))
+			for q: Rect2i in rm.props:
+				back_of = mini(back_of, _gap(q, x, z))
+			var near := minf(clampf(float(away - ROUGH_KEEP) / 9.0, 0.0, 1.0), clampf(float(back_of) / 3.0, 0.0, 1.0))
 			if near <= 0.0:
 				stand[k] = 1
 				continue
@@ -866,69 +880,207 @@ class _B extends RefCounted:
 				var g := (0.35 + 0.9 * bay) * (9.0 * lean + (9.0 if not soft else 4.0) * smoothstep(0.35, 0.65, bed)) - 4.0 + 5.0 * knob
 				g *= near * clampf((top - float(h)) / 7.0, 0.0, 1.0) * clampf((float(h) - foot + 2.0) / 5.0, 0.3, 1.0)
 				back[k * tall + h] = clampi(int(g), 0, ROUGH)
-		# outward from the foot, ring by ring
-		var mix := _shell_ids(rm) if StringName(rm.wall_g) == wall_g else ids(StringName(rm.wall_g))
-		var nm := float(mix.size())
-		var depth := 0
-		while depth < ROUGH + 2 and not at.is_empty():
-			depth += 1
+		# Outward from the foot, ring by ring. Over a low foot of rock the room may stand open further back (_lord_dome): that is
+		# still its own air, and the wall there is broken from where it stands.
+		var own := PackedByteArray()
+		own.resize(w * n)
+		var way_of := PackedByteArray()
+		way_of.resize(w * n)
+		for q in keep:
+			for z in range(maxi(q.position.y - 1, z0), mini(q.end.y + 1, z0 + n)):
+				for x in range(maxi(q.position.x - 1, x0), mini(q.end.x + 1, x0 + w)):
+					way_of[x - x0 + w * (z - z0)] = 1
+		var flood := at.duplicate()
+		var fi := 0
+		while fi < flood.size():
+			var i := flood[fi]
+			fi += 1
+			for k in 4:
+				var nx: int = i % w + ROUGH_DX[k]
+				var nz: int = i / w + ROUGH_DZ[k]
+				var j := nx + w * nz
+				if nx < 1 or nz < 1 or nx >= w - 1 or nz >= n - 1 or far[j] == 0 or own[j] == 1 or way_of[j] == 1:
+					continue
+				var c := x0 + nx + sx * (z0 + nz)
+				for h: int in ROUGH_LOOK:
+					if d[lay * mini(fy + h, size.y - 2) + c] == 0:
+						own[j] = 1
+						flood.append(j)
+						break
+		var most := PackedInt32Array()                   # by foot: the last ring that is still open over it
+		most.resize(ns)
+		var from := PackedInt32Array()                   # the place one ring further in
+		from.resize(w * n)
+		var rings: Array[PackedInt32Array] = []
+		while rings.size() < ROUGH_FAR and not at.is_empty():
+			var deep := rings.size() + 1
 			var next := PackedInt32Array()
 			for i in at:
-				if stand[src[i]] == 1:
+				var k0 := src[i]
+				if deep > most[k0] + ROUGH + 2 or (stand[k0] == 1 and far[i] > 0 and own[i] == 0):
 					continue
 				var x := i % w
 				var z := i / w
-				for k in (8 if depth % 2 == 0 else 4):       # round corners and not square ones
+				for k in (8 if deep % 2 == 0 else 4):       # round corners and not square ones
 					var nx: int = x + ROUGH_DX[k]
 					var nz: int = z + ROUGH_DZ[k]
 					var j := nx + w * nz
 					if nx < 0 or nz < 0 or nx >= w or nz >= n or far[j] != 255:
 						continue
-					far[j] = depth
-					src[j] = src[i]
+					far[j] = deep
+					src[j] = k0
+					from[j] = i
 					next.append(j)
-			at = PackedInt32Array()
-			for i in next:
+					if own[j] == 1:
+						most[k0] = deep
+			rings.append(next)
+			at = next
+		var mix := _shell_ids(rm) if StringName(rm.wall_g) == wall_g else ids(StringName(rm.wall_g))
+		var nm := float(mix.size())
+		var whole := PackedByteArray()                   # no rock is taken here, nor behind it
+		whole.resize(w * n)
+		var bare := PackedByteArray()
+		bare.resize(tall)
+		var in_rock := {}                                  # by place, for the last ring: how far behind the wall's face, at each height
+		for ring in rings:
+			var now := {}
+			for i in ring:
+				if whole[from[i]] == 1 or stand[src[i]] == 1:
+					whole[i] = 1
+					continue
 				var x := x0 + i % w
 				var z := z0 + i / w
 				var clear := true
-				if x < lo.x or x >= hi.x or z < lo.z or z >= hi.z:       # beyond the box: is there rock, and rock behind it?
-					for q in keep:
-						if q.grow(ROUGH_ROCK).has_point(Vector2i(x, z)):
-							clear = false
-							break
-					for k in 4:
+				for q in keep:                                   # rock stays about every way,
+					if _gap(q, x, z) < ROUGH_ROCK:
+						clear = false
+						break
+				for q: Rect2i in rm.props:                       # about what stands in the room, steps of rock too,
+					if clear and _gap(q, x, z) < 2:
+						clear = false
+				if clear:                                        # and between this room and whatever else is hollow
+					for k in 8:
 						var bx: int = x + ROUGH_DX[k] * ROUGH_ROCK
 						var bz: int = z + ROUGH_DZ[k] * ROUGH_ROCK
 						if not clear or bx < 2 or bz < 2 or bx >= size.x - 2 or bz >= size.z - 2:
 							clear = false
 							break
-						var mi := bx - x0 + w * (bz - z0)
-						if bx >= x0 and bz >= z0 and bx < x0 + w and bz < z0 + n and far[mi] < 255:
-							continue
-						for h: int in [2, 14, 30, 46]:
+						if bx >= x0 and bz >= z0 and bx < x0 + w and bz < z0 + n:
+							var mi := bx - x0 + w * (bz - z0)
+							if far[mi] == 0 or own[mi] == 1 or way_of[mi] == 1:
+								continue
+						for h: int in ROUGH_LOOK:
 							if d[lay * mini(fy + h, size.y - 2) + bx + sx * bz] == 0:
 								clear = false
 				if not clear:
+					whole[i] = 1
 					continue
-				at.append(i)
 				var row := src[i] * tall
 				var top := mini(tops[src[i]], tall)
+				var was: PackedByteArray = in_rock.get(from[i], bare)
+				var here := was.duplicate()
 				var run := -1                                       # one column of it: cut where the wall goes back this far
-				for h in range(1, top):
-					var b := back[row + h]
-					if depth <= b:
+				var c := x + sx * z
+				for h in range(2, top):
+					var solid_here := d[lay * (fy + h) + c] != 0
+					var in_by := 0 if not solid_here and own[i] == 1 else int(was[h]) + 1
+					here[h] = in_by
+					var b := int(back[row + h])
+					if solid_here and in_by <= b:
 						if run < 0:
 							run = h
 						continue
 					if run >= 0:
 						vol.fill_column(x, z, fy + run, fy + h, 0)
 						run = -1
-					if depth <= b + 2 and d[lay * (fy + h) + x + sx * z] != 0:
+					if solid_here and in_by <= b + 2:
 						var hue := VoxelVolume.value_noise((x + h * 0.6) / 15.0, (z - h * 0.5) / 15.0, seed + 31) * 0.6 + VoxelVolume.value_noise((x + z) / 60.0, (h + (x + z) * 0.12) / 6.0, seed + 33) * 0.3 + VoxelVolume.hash3(x, h, z) * 0.1
 						vol.set_voxel(x, fy + h, z, mix[clampi(int(hue * nm), 0, mix.size() - 1)])
 				if run >= 0:
 					vol.fill_column(x, z, fy + run, fy + top, 0)
+				now[i] = here
+			in_rock = now
+
+	## Voxels between a place and a rectangle, the longer way round a corner; 0 inside it.
+	static func _gap(q: Rect2i, x: int, z: int) -> int:
+		return maxi(maxi(maxi(q.position.x - x, x - q.end.x + 1), maxi(q.position.y - z, z - q.end.y + 1)), 0)
+
+	## What came down from a cave's wall lies at its foot: heaps of broken rock and single stones, highest against the wall and
+	## knee-high at most. Laid last, and only where nothing stands, hangs low, or is walked: lanes, ways and the lord's ring stay bare.
+	const SCREE_W := 11
+	func _scree(rm: Dictionary) -> void:
+		var lo: Vector3i = rm.lo
+		var hi: Vector3i = rm.hi
+		var fy := int(rm.fy)
+		var w := hi.x - lo.x
+		var n := hi.z - lo.z
+		var d := vol.get_data()
+		var sx := size.x
+		var lay := size.x * size.z
+		var seed := int(VoxelVolume.hash3(int(rm.c.x), fy + 1, int(rm.c.y)) * 9000.0)
+		var keep: Array[Rect2i] = []
+		for b: Dictionary in corr_boxes:
+			var bl: Vector3i = b.lo
+			var bh: Vector3i = b.hi
+			if bh.y > fy - 4 and bl.y < fy + 40:
+				keep.append(Rect2i(bl.x, bl.z, bh.x - bl.x, bh.z - bl.z).grow(12))
+		for q: Rect2i in rm.lanes:
+			keep.append(q)
+		for q: Rect2i in rm.props:
+			keep.append(q.grow(6))
+		var cr := int(rm.get("clear", 0)) + 3
+		var step := PackedByteArray()                    # steps from the wall
+		step.resize(w * n)
+		var at := PackedInt32Array()
+		for z in range(1, n - 1):
+			for x in range(1, w - 1):
+				var i := x + lo.x + sx * (z + lo.z) + lay * fy
+				if d[i] == 0 and d[i - lay] != 0 and (d[i - 1] != 0 or d[i + 1] != 0 or d[i - sx] != 0 or d[i + sx] != 0):
+					step[x + w * z] = 1
+					at.append(x + w * z)
+		var mix := _shell_ids(rm) if StringName(rm.wall_g) == wall_g else ids(StringName(rm.wall_g))
+		var deep := 1
+		while deep <= SCREE_W and not at.is_empty():
+			var next := PackedInt32Array()
+			for i in at:
+				var x := lo.x + i % w
+				var z := lo.z + i / w
+				for k in 4:
+					var nx: int = i % w + ROUGH_DX[k]
+					var nz: int = i / w + ROUGH_DZ[k]
+					var j := nx + w * nz
+					if nx > 0 and nz > 0 and nx < w - 1 and nz < n - 1 and step[j] == 0 and d[lay * fy + nx + lo.x + sx * (nz + lo.z)] == 0:
+						step[j] = deep + 1
+						next.append(j)
+				var full := smoothstep(0.42, 0.7, VoxelVolume.value_noise(x / 15.0, z / 15.0, seed))
+				var tall := full * 10.0 * (1.0 - float(deep) / float(SCREE_W)) + 2.5 * VoxelVolume.value_noise(x / 2.5, z / 2.5, seed + 3) - 1.4
+				var stone := VoxelVolume.value_noise(x / 3.0, z / 3.0, seed + 5) * full * 1.25
+				if stone > 0.72:
+					tall = maxf(tall, 2.0)
+				if tall < 1.0:
+					continue
+				var c := Vector2(x - int(rm.c.x), z - int(rm.c.y))
+				if cr > 3 and c.length_squared() < float(cr * cr):
+					continue
+				var free := true
+				for q in keep:
+					if q.has_point(Vector2i(x, z)):
+						free = false
+						break
+				var base := x + sx * z
+				if not free or d[lay * (fy - 1) + base] == 0:
+					continue
+				for y in range(fy, mini(fy + int(tall) + HEAD + 2, size.y - 1)):
+					if d[lay * y + base] != 0:
+						free = false
+						break
+				if not free:
+					continue
+				for h in mini(int(tall), 9):
+					var hue := VoxelVolume.value_noise((x + h) / 3.0, (z - h) / 3.0, seed + 7)
+					vol.set_voxel(x, fy + h, z, mix[clampi(int(hue * float(mix.size())), 0, mix.size() - 1)])
+			at = next
+			deep += 1
 
 	const ROUGH_DX: Array[int] = [1, -1, 0, 0, 1, 1, -1, -1]
 	const ROUGH_DZ: Array[int] = [0, 0, 1, -1, 1, -1, 1, -1]
@@ -1609,50 +1761,59 @@ class _B extends RefCounted:
 		var c: Vector2i = rm.c
 		var fy := int(rm.fy)
 		var order := R.shuffled([0, 1, 2, 3])
-		for side: int in order:
-			for off: int in [0, -1, 1, -2, 2]:
-				var r := Rect2i()
-				var shift := off * along / 2
-				match side:
-					0: r = Rect2i(hi.x + 1, c.y - along / 2 + shift, depth, along)
-					1: r = Rect2i(lo.x - 1 - depth, c.y - along / 2 + shift, depth, along)
-					2: r = Rect2i(c.x - along / 2 + shift, hi.z + 1, along, depth)
-					_: r = Rect2i(c.x - along / 2 + shift, lo.z - 1 - depth, along, depth)
-				# the throat (20 wide on the annex's centre line) must stay inside the room's own span
-				var mc := r.get_center()
-				if side < 2 and (mc.y - 12 < lo.z + 2 or mc.y + 12 > hi.z - 2):
-					continue
-				if side >= 2 and (mc.x - 12 < lo.x + 2 or mc.x + 12 > hi.x - 2):
-					continue
-				var g := r.grow(5)
-				if not all_rock(Vector3i(g.position.x, fy - 16, g.position.y), Vector3i(g.end.x, fy + HEAD + 14, g.end.y)):
-					continue
-				carve(Vector3i(r.position.x, fy, r.position.y), Vector3i(r.end.x, fy + HEAD + 8, r.end.y))
-				# the throat from the annex mouth to the centre
-				var m := r.get_center()
-				var w := 20
-				var mouth := Vector3i(m.x, fy, m.y)
-				if side < 2:
-					carve(Vector3i(mini(m.x, c.x), fy, m.y - w / 2), Vector3i(maxi(m.x, c.x) + 1, fy + HEAD + 4, m.y + w / 2))
-					carve(Vector3i(c.x - w / 2, fy, mini(m.y, c.y) - w / 2), Vector3i(c.x + w / 2, fy + HEAD + 4, maxi(m.y, c.y) + w / 2))
-					(rm.lanes as Array).append(Rect2i(mini(m.x, c.x), m.y - w / 2 - 2, absi(m.x - c.x) + 1, w + 4))
-				else:
-					carve(Vector3i(m.x - w / 2, fy, mini(m.y, c.y)), Vector3i(m.x + w / 2, fy + HEAD + 4, maxi(m.y, c.y) + 1))
-					carve(Vector3i(mini(m.x, c.x) - w / 2, fy, c.y - w / 2), Vector3i(maxi(m.x, c.x) + w / 2, fy + HEAD + 4, c.y + w / 2))
-					(rm.lanes as Array).append(Rect2i(m.x - w / 2 - 2, mini(m.y, c.y), w + 4, absi(m.y - c.y) + 1))
-				(rm.lanes as Array).append(Rect2i(c.x - w / 2 - 2, mini(m.y, c.y) - w / 2 - 2, w + 4, absi(m.y - c.y) + w + 4))
-				# floor and walls of the annex and its throat in the room's stone
-				for z in range(r.position.y - 1, r.end.y + 1):
-					for x in range(r.position.x - 1, r.end.x + 1):
-						if air(x, fy, z):
-							put_id(x, fy - 1, z, floor_id(x, z, fy))
-						else:
-							for y in range(fy, fy + HEAD + 9):
-								if solid(x, y, z):
-									put_id(x, y, z, wall_id(x, y, z, x + z, rm.wall_g, rm.wall_pat))
-				_fix_floor(Vector3i(mini(m.x, c.x) - w / 2, fy, mini(m.y, c.y) - w / 2), Vector3i(maxi(m.x, c.x) + w / 2 + 1, fy, maxi(m.y, c.y) + w / 2 + 1))
-				(rm.doors as Array).append({p = mouth, n = Vector3i.ZERO, w = w, h = HEAD + 4, edge = "annex", ax = 0 if side < 2 else 2, annex = true})
-				return r
+		for free: bool in [true, false]:                 # first where the throat meets nothing that stands in the room: it went through a stair once
+			for side: int in order:
+				for off: int in [0, -1, 1, -2, 2]:
+					var r := Rect2i()
+					var shift := off * along / 2
+					match side:
+						0: r = Rect2i(hi.x + 1, c.y - along / 2 + shift, depth, along)
+						1: r = Rect2i(lo.x - 1 - depth, c.y - along / 2 + shift, depth, along)
+						2: r = Rect2i(c.x - along / 2 + shift, hi.z + 1, along, depth)
+						_: r = Rect2i(c.x - along / 2 + shift, lo.z - 1 - depth, along, depth)
+					# the throat (20 wide on the annex's centre line) must stay inside the room's own span
+					var mc := r.get_center()
+					if side < 2 and (mc.y - 12 < lo.z + 2 or mc.y + 12 > hi.z - 2):
+						continue
+					if side >= 2 and (mc.x - 12 < lo.x + 2 or mc.x + 12 > hi.x - 2):
+						continue
+					if free:
+						var t1 := Rect2i(mini(mc.x, c.x) - 11, mc.y - 11, absi(mc.x - c.x) + 22, 22) if side < 2 else Rect2i(mc.x - 11, mini(mc.y, c.y) - 11, 22, absi(mc.y - c.y) + 22)
+						var t2 := Rect2i(c.x - 11, mini(mc.y, c.y) - 11, 22, absi(mc.y - c.y) + 22) if side < 2 else Rect2i(mini(mc.x, c.x) - 11, c.y - 11, absi(mc.x - c.x) + 22, 22)
+						var met := false
+						for pr: Rect2i in rm.props:
+							met = met or pr.intersects(t1) or pr.intersects(t2)
+						if met:
+							continue
+					var g := r.grow(5)
+					if not all_rock(Vector3i(g.position.x, fy - 16, g.position.y), Vector3i(g.end.x, fy + HEAD + 14, g.end.y)):
+						continue
+					carve(Vector3i(r.position.x, fy, r.position.y), Vector3i(r.end.x, fy + HEAD + 8, r.end.y))
+					# the throat from the annex mouth to the centre
+					var m := r.get_center()
+					var w := 20
+					var mouth := Vector3i(m.x, fy, m.y)
+					if side < 2:
+						carve(Vector3i(mini(m.x, c.x), fy, m.y - w / 2), Vector3i(maxi(m.x, c.x) + 1, fy + HEAD + 4, m.y + w / 2))
+						carve(Vector3i(c.x - w / 2, fy, mini(m.y, c.y) - w / 2), Vector3i(c.x + w / 2, fy + HEAD + 4, maxi(m.y, c.y) + w / 2))
+						(rm.lanes as Array).append(Rect2i(mini(m.x, c.x), m.y - w / 2 - 2, absi(m.x - c.x) + 1, w + 4))
+					else:
+						carve(Vector3i(m.x - w / 2, fy, mini(m.y, c.y)), Vector3i(m.x + w / 2, fy + HEAD + 4, maxi(m.y, c.y) + 1))
+						carve(Vector3i(mini(m.x, c.x) - w / 2, fy, c.y - w / 2), Vector3i(maxi(m.x, c.x) + w / 2, fy + HEAD + 4, c.y + w / 2))
+						(rm.lanes as Array).append(Rect2i(m.x - w / 2 - 2, mini(m.y, c.y), w + 4, absi(m.y - c.y) + 1))
+					(rm.lanes as Array).append(Rect2i(c.x - w / 2 - 2, mini(m.y, c.y) - w / 2 - 2, w + 4, absi(m.y - c.y) + w + 4))
+					# floor and walls of the annex and its throat in the room's stone
+					for z in range(r.position.y - 1, r.end.y + 1):
+						for x in range(r.position.x - 1, r.end.x + 1):
+							if air(x, fy, z):
+								put_id(x, fy - 1, z, floor_id(x, z, fy))
+							else:
+								for y in range(fy, fy + HEAD + 9):
+									if solid(x, y, z):
+										put_id(x, y, z, wall_id(x, y, z, x + z, rm.wall_g, rm.wall_pat))
+					_fix_floor(Vector3i(mini(m.x, c.x) - w / 2, fy, mini(m.y, c.y) - w / 2), Vector3i(maxi(m.x, c.x) + w / 2 + 1, fy, maxi(m.y, c.y) + w / 2 + 1))
+					(rm.doors as Array).append({p = mouth, n = Vector3i.ZERO, w = w, h = HEAD + 4, edge = "annex", ax = 0 if side < 2 else 2, annex = true})
+					return r
 		return Rect2i()
 
 	# ------------------------------------------------------------------------------------------ links
