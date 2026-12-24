@@ -1,5 +1,5 @@
 # RES z-next6_core
-- **FINAL**, GT7, 2026-12-24 23:22 UTC. **Closed 23:01 UTC on c1294f9b5: batch 2, b9bcc4de7, is named final (STATUS_Z, 22:35 UTC); the core goes on there, RES_z-next6b_core.md.** claude/cloud-z-next6 **c1294f9b5**, the sha that goes into the country's tree (Z, INBOX 19:50 UTC): first what touches the open country and its places, then the rest of the core profile that was not green on next5. **Left out, green or running at Z:** every_script_loads, z_first_hour, delve_e2e, inn_town, inn_hour, we_country_e2e, region_safety, site_puzzles, data_tools.
+- **FINAL**, GT7, 2026-12-24 23:24 UTC. **Closed 23:01 UTC on c1294f9b5: batch 2, b9bcc4de7, is named final (STATUS_Z, 22:35 UTC); the core goes on there, RES_z-next6b_core.md.** claude/cloud-z-next6 **c1294f9b5**, the sha that goes into the country's tree (Z, INBOX 19:50 UTC): first what touches the open country and its places, then the rest of the core profile that was not green on next5. **Left out, green or running at Z:** every_script_loads, z_first_hour, delve_e2e, inn_town, inn_hour, we_country_e2e, region_safety, site_puzzles, data_tools.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **3 green, 4 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 
