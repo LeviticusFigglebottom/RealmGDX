@@ -1,4 +1,4 @@
-# Result 1224_173611_dungeons-db-hands2 (part, 3 to come, 19:07 UTC, by GT8)
+# Result 1224_173611_dungeons-db-hands2 (part, 3 to come, 19:09 UTC, by GT8)
 - branch: claude/cloud-db-hands@9b092b2a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -20,6 +20,7 @@
 | byhand_s9_ | 0 | 472 | 0 | 0 |
 | byhand_tower_downward | 0 | 258 | 0 | 0 |
 | byhand_widows_light | 0 | 198 | 0 | 0 |
+| test_site_presets | 0 | 316 | 0 | 0 |
 | test_valley_site_dungeon_mount | 1 | 0 | 1 | 0 |
 
 **byhand_borrowed_supper** (rc=0, 250 s)
@@ -158,6 +159,11 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 SUMMARY: 22/22 PASS, 0 FAIL
 ```
 
+**test_site_presets** (rc=0, 316 s)
+```
+SUMMARY: 91/91 PASS, 0 FAIL, 282.0 s
+```
+
 **test_valley_site_dungeon_mount** (rc=1, 0 s)
 ```
 SCRIPT ERROR: Parse Error: There is already a variable named "stays" declared in this scope.
@@ -169,4 +175,6 @@ SCRIPT ERROR: Parse Error: There is already a variable named "stays" declared in
 ERROR: Failed to load script "res://scenes/valley/tests/test_valley_site_dungeon_mount.gd" with error "Parse error".
    at: load (modules/gdscript/gdscript_resource_format.cpp:50)
 ```
+
+**test_valley_site_dungeon_mount does not parse: `stays` is declared twice in one function (lines 447 and 462), the second time inside the reach of the first.** On the newest commit 993981a7 the two lines stand there still. No row of it ran. REPAIRED_COPY is the same test with the second one renamed (lines 462 and 467), kept local.
 
