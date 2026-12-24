@@ -1,12 +1,14 @@
-# Result 1223_155637_one-playtest3_b (part, 15 to come, 00:34 UTC, by GT3)
+# Result 1223_155637_one-playtest3_b (part, 13 to come, 00:36 UTC, by GT3)
 - branch: claude/pc-playtest3 @ 5ab9c11bf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-2 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: test_town_credit.on_5ab9c11b
+4 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: test_town_credit.on_5ab9c11b, test_town_life_journey.on_5ab9c11b, test_town_work_time.on_5ab9c11b
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_town_credit.on_5ab9c11b | PASS | 33 | 2.2 | 1 |
+| test_town_life_journey.on_5ab9c11b | PASS | 157 | 3.2 | 2 |
 | test_town_own_card.on_5ab9c11b | PASS | 33 | 2.2 | 0 |
+| test_town_work_time.on_5ab9c11b | PASS | 115 | 3.1 | 2 |
 
 
 ## The rows of the session before (23 December)
