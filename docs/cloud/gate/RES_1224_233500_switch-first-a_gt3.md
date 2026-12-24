@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-first-a_gt3 (part, 7 to come, 23:49 UTC, by GT3)
+# Result 1224_233500_switch-first-a_gt3 (part, 6 to come, 23:50 UTC, by GT3)
 - branch: claude/cloud-t-switch @ d7bfed25c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 REALM_REGION unset: the country as a new journey gets it. A row ending in `.region_0` is the same suite on the same sha with REALM_REGION=0: green there, the red is the switch's; red there too, it is the tree's own.
@@ -10,7 +10,7 @@ REALM_REGION unset: the country as a new journey gets it. A row ending in `.regi
 
 **test_camp_mod_e2e: the tree's own, not the switch's:** the same two rows K4 are red with REALM_REGION=0. The barter for the string of shells is shut ("barter:7 (shut)") when he comes to it: after flint for a hide only barter 1 and 2 stand open, so the chain of three trades does not get to its end, and the pack's good never reaches his hands.
 
-5 pass, 4 not; SCRIPT ERROR lines 0; leaks at exit: test_camp_e2e, test_camp_mod_e2e, test_camp_mod_e2e.region_0, test_controls_remap_journey, test_pack_dungeon_e2e
+6 pass, 4 not; SCRIPT ERROR lines 0; leaks at exit: test_camp_e2e, test_camp_mod_e2e, test_camp_mod_e2e.region_0, test_controls_remap_journey, test_pack_dungeon_e2e
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -23,6 +23,7 @@ REALM_REGION unset: the country as a new journey gets it. A row ending in `.regi
 | test_controls_remap_journey | PASS | 246 | 3.9 | 2 |
 | test_pack_dungeon_e2e | PASS | 202 | 3.8 | 3 |
 | test_world_days_follow | PASS | 52 | 2.7 | 2 |
+| test_ws8b_barrow_save | PASS | 219 | 2.9 | 3 |
 
 test_camp_mod_e2e:
 ```
