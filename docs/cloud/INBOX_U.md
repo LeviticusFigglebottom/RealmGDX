@@ -213,3 +213,6 @@ Branch `claude/cloud-u-places-road` on `claude/pc-country-ground` da4f449c8.
 - **Batch 2, now, no `chronicle/`:** Y (join6), DB (`-hands`), CT (civic), N with W. Each goes in the moment it says READY; nobody waits for another.
 - **Batch 3, one build of the libraries for all:** PR (READY), U, DG.
 - **Batch 4:** SK, X, MQ, T, in the order in which they are READY. Only game files: whoever is ready earlier and meets nobody goes in earlier.
+
+## 2026-12-24 15:15 ET, from the lead: AUDIT_8, the ride by night (after WC4 and WC0)
+4.2 km from 21:00 to 07:39 and nothing came for him; three families walked between nine and eleven at night. Families are behind a door, in a camp or at an inn by dark (rare exceptions have a reason one can hear); those who travel by night are few and carry light. **With WE:** a wood by night has one thing awake: a sound first, then eyes or a shape, sometimes a danger, by land, weather and the world's state. Never a rule of "one attack a ride": quiet nights are right, dead ones are not.
