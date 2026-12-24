@@ -111,9 +111,9 @@ static func keep_of(kind: String, lie: Dictionary, at: Vector2, way := PackedVec
 	var az := absf(sin(yaw)) * half.x + absf(cos(yaw)) * half.y
 	var clear: Array[Vector3] = []
 	var r := minf(half.x, half.y)
-	var n := maxi(int(ceil(maxf(half.x, half.y) / maxf(r, 0.5))), 1)
+	var n := maxi(int(ceil((maxf(half.x, half.y) - r) / maxf(r * 0.5, 0.5))) + 1, 1)      # a circle every half radius: the ends of a wide body are held too
 	for i in n:
-		var u := (float(i) + 0.5) / float(n) * 2.0 - 1.0
+		var u := float(i) / float(maxi(n - 1, 1)) * 2.0 - 1.0 if n > 1 else 0.0
 		var q := mid + turn(Vector2(u * (half.x - r), 0.0) if half.x > half.y else Vector2(0.0, u * (half.y - r)), yaw)
 		clear.append(Vector3(q.x, q.y, r + 1.0))
 	clear.append(Vector3(at.x, at.y, 2.5))

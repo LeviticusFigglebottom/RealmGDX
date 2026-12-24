@@ -134,6 +134,8 @@ func _one(kind: String, seed_v: int) -> void:
 		var hp: Vector3 = h["pos"]
 		if await _go(hp) > PoiBodyStand.ACT_M - 0.5:
 			bad.append("%s from the spot, stopped at %s" % [h["kind"], A.global_position.snappedf(0.1)])
+		elif absf(A.global_position.y - hp.y) > 2.0:         # it is offered within 2.2 m of his height: not from under it
+			bad.append("%s is %.1f m over or under him" % [h["kind"], hp.y - A.global_position.y])
 		elif await _go(spot) > 0.6:
 			bad.append("back from %s, stopped at %s" % [h["kind"], A.global_position.snappedf(0.1)])
 	_gate("PW2 " + tag, bad.is_empty(), "to each thing and back", ", ".join(bad))
@@ -158,7 +160,7 @@ func _one(kind: String, seed_v: int) -> void:
 	await _put(Vector3(-half.x - 3.0, 0.1, 0.0))
 	var round_ok := true
 	for q: Vector2 in [Vector2(-half.x - 1.5, -half.y - 1.5), Vector2(half.x + 1.5, -half.y - 1.5), Vector2(half.x + 1.5, 0.0)]:
-		round_ok = round_ok and await _go(Vector3(q.x, 0, q.y)) <= 0.6
+		round_ok = round_ok and await _go(Vector3(q.x, 0, q.y), 0.35, 8.0 + half.length() * 1.6) <= 0.6
 	_gate("PW4 " + tag, round_ok, "round behind it", str(A.global_position.snappedf(0.1)))
 	(u["node"] as Node).queue_free()
 	await physics_frame
