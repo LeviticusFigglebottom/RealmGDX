@@ -645,7 +645,7 @@ static func crystal_lining(b: RefCounted, rm: Dictionary, share: float) -> void:
 			druse(b, rm, at, 6.0 + 7.0 * float(b.R.f()) * (0.5 + share * 0.5), hang)
 	for i in (4 if share > 0.8 else 2):
 		var a := TAU * (float(i) + float(b.R.f())) / 4.0
-		anchor(b, "crystal", Vector3(rm.c.x + cos(a) * rm.hx * 0.6, hang + 6, rm.c.y + sin(a) * rm.hz * 0.6))
+		anchor(b, "crystal", Vector3(float(rm.c.x) + cos(a) * float(rm.hx) * 0.6, hang + 6, float(rm.c.y) + sin(a) * float(rm.hz) * 0.6))
 
 
 ## One druse on the rock about `at`, `r` voxels wide.
