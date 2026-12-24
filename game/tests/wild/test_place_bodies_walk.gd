@@ -192,7 +192,14 @@ func _hang(kind: String) -> void:
 	for h: Dictionary in _hooks(u["made"], "act"):
 		await _put(from)
 		await _go(Vector3(sp.x, 0, sp.y))
-		if await _go(h["pos"]) > PoiBodyStand.ACT_M - 0.5:
+		var left := await _go(h["pos"])
+		if left > PoiBodyStand.ACT_M - 0.5:                  # it is in a room: by the door, then
+			for w: Dictionary in _hooks(u["made"], "way"):
+				await _go(w["pos"])
+				left = minf(left, await _go(h["pos"], 0.35, 3.0))
+				if left <= PoiBodyStand.ACT_M - 0.5:
+					break
+		if left > PoiBodyStand.ACT_M - 0.5:
 			bad.append("%s, stopped at %s" % [h["kind"], A.global_position.snappedf(0.1)])
 	_gate("PW6 " + kind, bad.is_empty(), "up to it where the land falls away", ", ".join(bad))
 	ground.global_transform = was

@@ -15,8 +15,8 @@ const LANES: Array[String] = ["y", "sk", "w", "ct", "dg", "db", "cr", "u"]
 const S := PoiCanvas.S
 const FAR := 4                           # a far cell is this many voxels (0.5 m)
 const RELIEF := 17                       # the ground under a body is read at so many points a side
-const BANK_M := 3.0                       # an earth bank from a level floor down to the land reaches at the most this far out
-const RELIEF_PAST_M := 3.0               # ... this far past its half extents
+const BANK_M := 6.0                       # an earth bank from a level floor down to the land reaches at the most this far out
+const RELIEF_PAST_M := 6.0               # ... this far past its half extents
 const DEEP_MIN_M := 1.0                  # foundations go this far under the floor (worldgen: a plot's edge may fall by as much)
 const DEEP_MAX_M := 6.0
 const DID_DAYS := 8                      # what was done here is seen for so many days
@@ -392,10 +392,16 @@ static func _bank(c: PoiCanvas, land: PackedInt32Array) -> void:
 	seen.resize(c.sx * c.sz)
 	for k in range(PoiCanvas.BORDER, c.sz - PoiCanvas.BORDER):
 		for i in range(PoiCanvas.BORDER, c.sx - PoiCanvas.BORDER):
-			if c.vol.get_column_top(i, k) >= 0:
+			if c.vol.get_column_top(i, k) < 0:
+				continue
+			if c.vol.get_voxel(i, c.gy - 1, k) != 0:
 				seen[i + k * c.sx] = 1
-				if c.vol.get_voxel(i, c.gy - 1, k) != 0:
-					from.append(i + k * c.sx)
+				from.append(i + k * c.sx)
+				continue
+			for down: int in [0, 2, 3, 6, 10, 16, 24]:       # a pit, a pool; what is only overhead (an eave, a bough) lets the bank through
+				if c.gy - down > 0 and c.vol.get_voxel(i, c.gy - down, k) != 0:
+					seen[i + k * c.sx] = 1
+					break
 	var d := 0
 	while not from.is_empty() and d < int((BANK_M + 1.0) * PoiCanvas.INV):
 		d += 1
