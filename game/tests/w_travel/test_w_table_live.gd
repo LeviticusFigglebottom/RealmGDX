@@ -38,7 +38,7 @@ func _ok(id: String, good: bool, what: String, detail := "") -> void:
 func _breath() -> float:
 	var vit := p.v.player_actor.vitals
 	await p.close_all()
-	for _i in 12:
+	for _i in 48:          # (after a meal his hands are full for some seconds: he strikes until the blows cost him)
 		if vit.stamina < vit.max_stamina * 0.6:
 			break
 		Input.parse_input_event(TC.LJ.action_event(&"attack", true))
