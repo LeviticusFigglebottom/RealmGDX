@@ -1,6 +1,6 @@
-# Result 1224_011500_cloud-x-join4 (part, 2 to come, by GT6)
+# Result 1224_011500_cloud-x-join4 (part, 1 to come, by GT6)
 - branch: claude/cloud-x-join4 @ 41145e8b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **14 pass, 10 red, 2 to come**; SCRIPT ERROR lines: 24; leak or orphan lines: 26
+- **14 pass, 11 red, 1 to come**; SCRIPT ERROR lines: 24; leak or orphan lines: 26
 
 2 name(s) not on the branch, not run.
 
@@ -48,6 +48,7 @@ Taken by GT6, 24 December 01:14 UTC, since GT7 has more than 500 rows of next5 b
 | test_ws5b_people_save | 41145e8b | pass | 40 | 2.5 | 0 |
 | test_sk_magic_law (base_next6) | 2f63e23b | pass | 313 | 4.2 | 0 |
 | test_first_ten_minutes (again) | 41145e8b | **FAIL** rc=-15 | 191 | 5.0 | 0 |
+| test_sk_magic_law (again) | 41145e8b | **FAIL** rc=-15 | 182 | 3.8 | 0 |
 
 **test_first_ten_minutes** @ 41145e8b (rc=1, 526 s)
 ```
@@ -188,4 +189,16 @@ InnEvening: ready in 14683 ms { &"generate": 7763, &"region": 4090, &"world_mesh
   run A: inn seen on host frame 0, the people hold let go on host frame 4, the first ten minutes start on host frame 19 (stream lockstep=true, late=0, main-thread builds=0)
   [PASS] [TM02] the Flagon's door takes the player in; the inn runs the director's ARRIVAL mode for the wizard's preset -- preset=sellsword tie=debt_owed partner=Marta inn 18:00 hook="You drank on credit here last winter. Marta has not forgotten."
   [PASS] [TM03] 30 s of sim from the door: >= 2 quirk barks -- bark events=9, from quirk notables=9, distinct quirk speakers=["Brannoc", "Harl", "Mags", "Marta", "Odile", "Pip", "Tobble", "Wendel"], sim 30.0 s
+```
+
+**test_sk_magic_law (again)** @ 41145e8b (rc=-15, 182 s)
+```
+... last lines:
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+PASS ML0 the town holds each school as its culture does  [{ "heat": "licensed", "cold": "licensed", "charge": "licensed", "water": "free", "earth": "free", "rot": "banned", "sanctity": "free" } at 15:00]
+PASS ML1 the writing table says how each school is held  ['By licence: Flame, Frost, Storm. Banned: Rot.' [{ "k": "Flame", "v": "by licence, wherever it can hurt someone" }, { "k": "Frost", "v": "by licence, wherever it can hurt someone" }, { "k": "Storm", "v": "by licence, wherever it can hurt someone" }, { "k": "Tide", "v": "free to all" }, { "k": "Stone", "v": "free to all" }, { "k": "Rot", "v": "banned, and a crime in any shape" }, { "k": "Sanctity", "v": "free to all" }, { "k": "Casting licence", "v": "you hold none" }]]
+PASS ML2 Tide before eyes costs nothing  [eyes 2 { "what": "lawful", "form": "bolt", "crime": "", "regime": "free", "witnesses": [], "rec": {  } }]
+PASS ML3 Flame nobody sees costs nothing  [{ "what": "unseen", "form": "bolt", "crime": "unlicensed", "regime": "licensed", "witnesses": [], "rec": {  } } at (-0.0, 2.547657, 57.0), nearest 44 m, said []]
+PASS ML4 the training yard is open ground  [eyes 1 { "what": "practice", "form": "bolt", "crime": "unlicensed", "regime": "licensed", "witnesses": [], "rec": {  } }]
 ```
