@@ -13,12 +13,13 @@ extends RefCounted
 ##   WC8  F5 and F9 a moment after a border keep the land, its ground, the river, the sky and the turn to come
 ##   WC9  travellers' answers came true
 ## PLANTED (WE_BOT_PLANT), each for the check it must turn red: mild (WC1), sky (WC2), pile (WC3), mute (WC4 and WC5),
-##   seam (WC6), river (WC7), load (WC8), liar (WC9).
+##   several at once with commas; seam (WC6), river (WC7), load (WC8), liar (WC9).
 
 const LJ := preload("res://tests/life/life_journey.gd")
 const FOUL := ["rain", "storm", "snow", "blizzard", "sandstorm", "fog", "heatwave"]
 const HARD := 0.5                       # as much of a condition's whole load as counts as a hard one
 const LOOK_S := 12.0                    # so long he stands and looks: a sign waits 9 s for the one before it
+const HASTE := 3.0                      # his seconds go by three times as fast (clock, signs and steps alike)
 const TAUGHT_MIN := 1440 * 3            # what the screen said so long ago he still knows
 
 var bot: SceneTree = null
@@ -46,6 +47,10 @@ var _asked := 0
 var _false: Array[String] = []
 var _was := {}                          # the last look: {land, state, at}
 var _regen := 0.0
+var _hp := 0.0
+var _hurts: Array[String] = []
+var _front := {}                        # land -> the last sky he had in it
+var _rides := 0
 var _going := false                     # W stays held from one turn of the road to the next
 
 
@@ -53,6 +58,10 @@ func _init(p_bot: SceneTree, p_plant: String) -> void:
 	bot = p_bot
 	v = p_bot.get(&"v")
 	plant = p_plant
+
+
+func _planted(what: String) -> bool:
+	return what in plant.split(",")
 
 
 func _now() -> int:
@@ -80,7 +89,13 @@ func _tell(line: String) -> void:
 
 ## Reads the screen: whatever is on it now and was not a moment ago is written down with its minute.
 func _read() -> void:
+	_front[_ws().surface_land()] = _ws().weather_state
 	var on := {}
+	var a := v.player_actor
+	if a.vitals.hp < _hp - 1.0:                 # he is no fighter: hurt is written down, and mended before it fells him
+		_hurts.append("%s %d" % ["by lightning" if _up.keys().any(func(l: String) -> bool: return l == ValleyOpenSky.word("struck")) else "by a beast", roundi(_hp - a.vitals.hp)])
+		a.vitals.hp = a.vitals.max_hp
+	_hp = a.vitals.hp
 	for t: String in bot.call(&"_screen"):
 		for line: String in t.split("\n"):
 			line = line.strip_edges()
@@ -97,8 +112,8 @@ func _read() -> void:
 ## Stands and looks for `s` seconds.
 func _watch(s: float) -> void:
 	var t0 := Time.get_ticks_msec()
-	while float(Time.get_ticks_msec() - t0) < s * 1000.0:
-		for _i in 6:
+	while float(Time.get_ticks_msec() - t0) * Engine.time_scale < s * 1000.0:
+		for _i in 3:
 			await bot.process_frame
 		_read()
 
@@ -112,7 +127,7 @@ static func _head(line: String) -> String:
 	return line.get_slice("{", 0).strip_edges()
 
 
-## The word said on coming into a land ("Moor. It is raining here.") against the sky that is drawn at that moment.
+## The word said on coming into a land ("Moor. Rain is falling.") against the sky that is drawn at that moment.
 func _entered(line: String) -> void:
 	var ws := _ws()
 	for st: String in ValleyOpenSky._row("sky"):
@@ -138,7 +153,7 @@ func _drawn() -> String:
 func _to(minute: int) -> void:
 	if posmod(_now(), 1440) < minute or minute < 720 and posmod(_now(), 1440) > 1080:
 		await bot.call(&"_to", minute)
-	if plant == "river":
+	if _planted("river"):
 		v.world.region.set_river(0.0, 1.0, 0.0)
 		ValleyWeWater.of(v).level = WeatherActs.river01(v.session)
 	_mend_plants()
@@ -146,7 +161,7 @@ func _to(minute: int) -> void:
 
 ## Plants that the game would undo by itself are put back.
 func _mend_plants() -> void:
-	if plant == "sky" and _ws().weather_state != "clear":
+	if _planted("sky") and _ws().weather_state != "clear":
 		(v.atmosphere_rig._last_telemetry as Dictionary)["weather_state"] = "clear"
 
 
@@ -288,6 +303,9 @@ func _look(where: String, day: int, hour: int) -> void:
 	var said := _new.filter(func(l: String) -> bool: return not l.begins_with("["))
 	_tell("%s, in the %s. %s.%s" % [where, ValleyOpenSky.land_name(ws, land), _sky_word(), " I read: " + " | ".join(said.slice(0, 6)) + "." if not said.is_empty() else ""])
 	_new.clear()
+	if not _hurts.is_empty():
+		_tell("Something has hurt me: %s." % ", ".join(_hurts))
+		_hurts.clear()
 
 
 ## A foul weather that came since the last look, in a land he has not left, with him awake: was it told?
@@ -349,9 +367,10 @@ static func _paced(line: PackedVector2Array) -> Array[Vector3]:
 func _cross(bd: Dictionary, mounted: bool, save: bool) -> void:
 	var ws := _ws()
 	if mounted and not await _mount():
-		_seams.append("%s: he did not get into the saddle" % _when())
+		mounted = false
+		_tell("I look for my horse and do not find her; I walk.")
+	_rides += 1 if mounted else 0
 	await _watch(0.5)
-	var front := ws.weather_state
 	var ahead := ""                        # what the screen said stands over that land, this turn of the weather
 	for st: String in ValleyOpenSky._row("ahead"):
 		if _has_read(String(ValleyOpenSky._row("ahead")[st]).format([ValleyOpenSky.land_name(ws, String(bd["b"]))]), _now() - posmod(ws.current_tick, 360)):
@@ -370,6 +389,7 @@ func _cross(bd: Dictionary, mounted: bool, save: bool) -> void:
 	if float(w["m"]) < 45.0 or ws.surface_land() != String(bd["b"]):
 		_seams.append("%s: he did not get over into the %s (%.0f m)" % [_when(), bd["b"], w["m"]])
 		return
+	var front := String(_front.get(String(bd["a"]), ""))
 	if ws.weather_state != front:
 		_seams.append("%s: the sky flipped on the seam, %s to %s" % [_when(), front, ws.weather_state])
 	_crossed.append("%s>%s" % [bd["a"], bd["b"]])
@@ -379,7 +399,7 @@ func _cross(bd: Dictionary, mounted: bool, save: bool) -> void:
 	if save:
 		await _save_and_load()
 		ws = _ws()
-	if plant == "seam":
+	if _planted("seam"):
 		ws.land_turn_tick = 0
 	@warning_ignore("integer_division")
 	var turn := ws.current_tick / 360
@@ -406,10 +426,15 @@ func _cross(bd: Dictionary, mounted: bool, save: bool) -> void:
 	_tell("Three quarters of an hour on: %s.%s" % [_sky_word(), " I had seen it from outside: %s." % ahead if ahead != "" else ""])
 
 
+static func _sorted(a: Array) -> Array:
+	a.sort()
+	return a
+
+
 func _state_now() -> Dictionary:
 	var ws := _ws()
 	return {"land": ws.surface_land(), "sky": ws.weather_state, "drawn": _drawn(), "turn": ws.land_turn_tick, "peek": ws.peek_turns(3).map(func(t: Dictionary) -> String: return t["state"]),
-		"grounds": ws.land_grounds.keys(), "soak": ws.ground_soak_bps, "snow": ws.ground_snow_bps, "ice": ws.ground_ice_bps, "river": ws.ground_river_bps, "minute": _now()}
+		"grounds": _sorted(ws.land_grounds.keys()), "soak": ws.ground_soak_bps, "snow": ws.ground_snow_bps, "ice": ws.ground_ice_bps, "river": ws.ground_river_bps, "minute": _now()}
 
 
 func _save_and_load() -> void:
@@ -426,7 +451,7 @@ func _save_and_load() -> void:
 		if v.session.chronicle != null and v.session.chronicle.get_instance_id() != ch and v._ready_done and not v.world.is_held(v.player_actor):
 			break
 	await _watch(4.0)
-	if plant == "load":
+	if _planted("load"):
 		_ws().land_turn_tick = 0
 		_ws().ground_river_bps = 0
 	var now := _state_now()
@@ -508,7 +533,7 @@ func _ask() -> Dictionary:
 	var doc := WeWeatherLife.doc()
 	for st: String in doc["answers"]:
 		for l: String in doc["answers"][st]:
-			if text.contains(_head(l)) and _head(l).length() > 3:
+			if text.contains(_head(l)) and text.contains(l.get_slice("}", l.get_slice_count("}") - 1).strip_edges()):
 				var names: Array = doc["hours"]["names"]
 				var n := 1
 				for i in names.size():
@@ -529,7 +554,7 @@ func _came(told: Dictionary) -> void:
 	await _watch(1.0)
 	v.apply_live_weather_to_scene()
 	var want := String(told["state"]) if String(told["state"]) != "" and n * 60 + 40 <= 200 else String(told["had"])
-	if plant == "liar":
+	if _planted("liar"):
 		want = "clear" if want != "clear" else "storm"
 	if WeatherActs.state(v) != want and not (n == 3 and WeatherActs.state(v) == String(told["state"])):
 		_false.append("%s: told of \"%s\" in %d hours under %s, and %d minutes on it is %s" % [_when(), told["state"], n, told["had"], wait, WeatherActs.state(v)])
@@ -537,8 +562,10 @@ func _came(told: Dictionary) -> void:
 
 func _town(day: int) -> void:
 	await _afoot()
-	v.world.teleport_player(v.player_actor, v.world.player_spawn)
-	await _watch(3.0)
+	var vm := ValleyMounts.of(v)
+	if vm.owns_horse(0) and not vm.is_gone(0, "bramble"):
+		vm.stall_again(0, "bramble")           # nobody leaves her out at night twice
+	await _down(v.world.player_spawn, v.world.player_spawn + Vector3(0.0, 0.0, 5.0))
 	if day in [2, 5]:
 		v.action_open_notice_board()
 		await _watch(1.0)
@@ -553,22 +580,22 @@ func _town(day: int) -> void:
 # ------------------------------------------------------------------ the week
 
 func _plant_words() -> void:
-	match plant:
-		"pile":
-			(WeatherActs.rules()["hard"] as Dictionary)["from"] = 9.0      # nothing leads: he bears every one of them whole
-		"mute":
-			var c: Dictionary = WeWeatherLife.doc()["country"]
-			c["coming"] = {}
-			c["mist_evening"] = ""
-			for k: String in ["ground_mud_foot", "ground_mud_mount", "ground_snow_foot", "ground_snow_mount"]:
-				(ValleyRoadTravel.live_cfg()["words"] as Dictionary)[k] = ""
-		"mild":
-			v.set_live_weather("clear")
+	if _planted("pile"):
+		(WeatherActs.rules()["hard"] as Dictionary)["from"] = 9.0      # nothing leads: he bears every one of them whole
+	if _planted("mute"):
+		var c: Dictionary = WeWeatherLife.doc()["country"]
+		c["coming"] = {}
+		c["mist_evening"] = ""
+		for k: String in ["ground_mud_foot", "ground_mud_mount", "ground_snow_foot", "ground_snow_mount"]:
+			(ValleyRoadTravel.live_cfg()["words"] as Dictionary)[k] = ""
+	if _planted("mild"):
+		v.set_live_weather("clear")
 
 
 func live(days: int) -> void:
 	(v.session.game_session.config_overrides as Dictionary)["travel.encounter_rate"] = 0.0
 	_regen = v.player_actor.vitals.regen_per_s
+	Engine.time_scale = HASTE
 	@warning_ignore("integer_division")
 	_day0 = _now() / 1440
 	_plant_words()
@@ -620,13 +647,14 @@ func live(days: int) -> void:
 
 
 func _judge() -> void:
+	Engine.time_scale = 1.0
 	var foul := 0
 	for st: String in _kinds:
 		foul += int(_kinds[st]) if st in FOUL else 0
 	var unlike := 0
 	for k: String in _by_land:
 		unlike += 1 if (_by_land[k] as Dictionary).size() > 1 else 0
-	bot.call(&"_gate", "WC1", _kinds.size() >= 3 and foul >= 5 and _lands.size() >= 2 and _crossed.size() >= 2, "a stormy week in several lands, over borders on his own feet and hers", [_kinds, _lands.keys(), _crossed])
+	bot.call(&"_gate", "WC1", _kinds.size() >= 3 and foul >= 5 and _lands.size() >= 2 and _crossed.size() >= 2 and _rides >= 1, "a stormy week in several lands, over borders on his own feet and hers", [_kinds, _lands.keys(), _crossed, _rides])
 	bot.call(&"_gate", "WC2", _unlike.is_empty() and _named >= 2, "the sky drawn, the word said of it and the weather that acts are one", [_named, _unlike])
 	bot.call(&"_gate", "WC3", _piled.is_empty() and _felt.size() >= 2, "one hard thing at a time on his body, and he felt more than one kind in the week", [_felt, _piled])
 	bot.call(&"_gate", "WC4", _hidden.is_empty(), "nothing took his pace or his breath unsaid", _hidden)

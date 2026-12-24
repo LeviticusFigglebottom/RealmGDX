@@ -5704,10 +5704,12 @@ func _compute_hud_dirty_signature() -> String:
 	var br_i := int(roundf(float(sst.get("breath", 100.0))))
 	var wat_b := 1 if bool(sst.get("in_water", false)) else 0
 	var sid := session.active_settlement_id if session != null else 0
-	return "%d|%d|%d|%d|%d|%d|%s|%s|%s|%s|%d|%d|%s" % [
+	var nst: Dictionary = session.needs.state_of(local_slot) if (session != null and session.needs != null) else {}
+	var air := "%d%d%s" % [1 if float(nst.get("cold", 0.0)) >= 35.0 else 0, 1 if float(nst.get("wetness", 0.0)) >= 45.0 else 0, ValleyOpenSky.hud_word(nst)]      # cloud WE: "Chilled" waited for a step or a blow
+	return "%d|%d|%d|%d|%d|%d|%s|%s|%s|%s|%d|%d|%s|%s" % [
 		hp_i, st_i, br_i, sp_b, in_c, wat_b,
 		_last_district_name, current_camera_label(),
-		w_arch, w_tier, w_slot, sid, "1" if _in_dungeon else "0",
+		w_arch, w_tier, w_slot, sid, "1" if _in_dungeon else "0", air,
 	]
 
 

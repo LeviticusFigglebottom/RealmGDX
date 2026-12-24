@@ -89,7 +89,7 @@
   "country_doc": "The open country (ValleyOpenSky). enter: said once on coming into a land ({0} its name, {1} its sky, from `sky`). ahead: what is seen over the land ahead ({0} its name). coming: what the land shows before a change ({0} = rough time). says_ahead: added by a traveller who is asked. The rest: heat, the hum before lightning and what comes of it, a gale.",
   "country": {
     "enter": "{0}. {1}",
-    "sky": {"clear": "A clear sky.", "overcast": "Grey and dry.", "fog": "Fog lies on it.", "rain": "It is raining here.", "storm": "There is thunder in it.", "snow": "Snow is falling.", "blizzard": "A white wind blows.", "sandstorm": "Sand is blowing.", "heatwave": "The heat stands still."},
+    "sky": {"clear": "A clear sky.", "overcast": "Grey and dry.", "fog": "Fog lies on it.", "rain": "Rain is falling.", "storm": "There is thunder in it.", "snow": "Snow is falling.", "blizzard": "A white wind blows.", "sandstorm": "Sand is blowing.", "heatwave": "The heat stands still."},
     "ahead": {
       "fog": "White fog lies over the {0} ahead.",
       "rain": "A grey curtain of rain hangs over the {0} ahead.",
