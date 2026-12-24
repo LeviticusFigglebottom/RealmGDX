@@ -37,12 +37,20 @@ func _init(palette: Dictionary = {}) -> void:
 
 ## The prefab for `key` ("milestone|<shape>|<stone>|<mark>|<mark_kind>", "post|<post>|<cap>", "arm|<group>",
 ## "grave|<form>|<stone>|<v>", "cairn|<v>", "cart|broken|<v>", "cart|resting|<v>"), grown on first ask.
-func prefab(key: String) -> Dictionary:
+## Kept compressed (a tenth), and opened by the worker that sets it into its block (`drawn`).
+func prefab(key: String, drawn := true) -> Dictionary:
 	_mutex.lock()
 	if not _cache.has(key):
-		_cache[key] = _build(key)
+		var made := _build(key)
+		if made.has("surfaces"):
+			made["surfaces"] = RegionSites._zip(made["surfaces"])
+		_cache[key] = made
 	var out: Dictionary = _cache[key]
 	_mutex.unlock()
+	if not drawn or out.is_empty():
+		return out
+	out = out.duplicate()
+	out["surfaces"] = RegionSites._unzip(out["surfaces"])
 	return out
 
 

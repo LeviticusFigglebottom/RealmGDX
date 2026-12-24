@@ -847,7 +847,7 @@ func build_block(r: Rect2, ground: Callable, visuals: bool, mat: Material, glow_
 		var y := stand_y(ground, p, float(it["radius"]))
 		var fc: Vector2 = it["face"]
 		var xf := Transform3D(Basis(Vector3.UP, atan2(fc.x, fc.y)), Vector3(p.x, y, p.y))
-		var pf: Dictionary = kit.prefab(String(it["prefab"]))
+		var pf: Dictionary = kit.prefab(String(it["prefab"]), visuals)
 		if pf.is_empty():
 			continue
 		if visuals:
@@ -860,7 +860,7 @@ func build_block(r: Rect2, ground: Callable, visuals: bool, mat: Material, glow_
 					var fp: Vector3 = pf.get("face", Vector3(0, 0.6, 0.15))
 					labels.append(_label(String(it["text"]), xf * fp, xf.basis, float(_v("milestones.label_range_m", 22.0)), 0.0022, Color("#2a2018"), Color("#d8ccb0", 0.0)))
 			"signpost":
-				var arm: Dictionary = kit.prefab(String(it["arm_prefab"]))
+				var arm: Dictionary = kit.prefab(String(it["arm_prefab"]), visuals)
 				var k := 0
 				for a: Dictionary in it["arms"]:
 					var d: Vector2 = a["dir"]
