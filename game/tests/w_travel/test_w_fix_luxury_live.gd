@@ -30,7 +30,8 @@ const SOURCE := "Wilimere"
 var p: QP
 var _passed := 0
 var _failed := 0
-var _ws: Dictionary = {}
+var _ws: Dictionary = {}     # town -> its waystone as the survey found it: the ground built anew sets it elsewhere
+var _town := "Belorgard"
 var _clock: Array = []        # each trip: what the waystone said, the visible minute before and after
 
 
@@ -99,14 +100,15 @@ func _stall_with(id: String) -> Dictionary:
 
 
 func _waystone_card() -> Dictionary:
-	if _ws.is_empty():
-		await p.survey("waystone")
+	if not _ws.has(_town):
+		await p.close_all()
+		await p.survey("waystone" + _town)
 		var ws: Array = p.find(["waystone:admiralty_wayfarer_post"])
 		if ws.is_empty():
 			return {}
-		_ws = ws[0]
+		_ws[_town] = ws[0]
 	await p.close_all()
-	return await _open_waystone(_ws)
+	return await _open_waystone(_ws[_town])
 
 
 ## E at the waystone, and its card. The bridge's warden (cloud U) may stop him before it opens: he gets his toll.
@@ -142,6 +144,7 @@ func _trip(town: String) -> Dictionary:
 	var said := String(row.get("text", "")) + " " + String(row.get("hint", ""))
 	var t0 := ValleyOrientation.visible_minute(p.v)
 	await p.click_choice([String(row.id)])
+	_town = town
 	await p.frames(4)
 	_clock.append({"said": said, "from": t0, "to": ValleyOrientation.visible_minute(p.v)})
 	await p.frames(56)

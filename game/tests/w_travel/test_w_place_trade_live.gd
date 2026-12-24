@@ -4,7 +4,7 @@ extends "res://tests/wild/test_wild_places_change.gd"
 ##   TL2  the card offers a load for the market with its price and what the town would pay; bought, it is grain in the
 ##        purse and in the one ledger, the price paid to the copper
 ##   TL3  no second load that day; F5 and F9 keep that; the next day there is one again
-##   TL4  no line with a state tag, a doubled article or an unfilled word; no SCRIPT ERROR
+##   TL4  no line with a state tag, a doubled article or an unfilled word; no script error
 ##   TL5  planted: silent as before, no word of a town and nothing sent
 ##   godot --headless --path game --script res://tests/w_travel/test_w_place_trade_live.gd   (exit 0 = all pass)
 
@@ -80,6 +80,6 @@ func _run() -> void:
 	_gate("TL3", String(two.get("refused", "")) == "today" and String(kept.get("refused", "")) == "today" and bool(next.get("ok", false)), "one load a day, kept over a load of the save",
 		"%s / %s / %s" % [two.get("text", ""), kept.get("text", ""), next.get("text", "")])
 	var bad := told.filter(func(t: String) -> bool: return slip(t) != "")
-	_gate("TL4", bad.is_empty() and told.size() >= 5 and p.trap.count == 0, "every word whole, no SCRIPT ERROR", "%d told; %s %s" % [told.size(), bad, p.trap.lines.slice(0, 3)])
+	_gate("TL4", bad.is_empty() and told.size() >= 5 and p.trap.count == 0, "every word whole, no script error", "%d told; %s %s" % [told.size(), bad, p.trap.lines.slice(0, 3)])
 	await p.close_all()
 	_end(p)
