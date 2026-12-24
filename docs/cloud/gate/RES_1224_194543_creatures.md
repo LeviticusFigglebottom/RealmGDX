@@ -1,6 +1,6 @@
-# Result 1224_194543_creatures (part, 1 to come, by GT9)
+# Result 1224_194543_creatures (complete, by GT9)
 - branch: claude/prod-creatures-bodies @ 99aa609e; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **1 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 **Taken by GT9, 24 December 19:48 UTC, all of it: the two runs the lane asked for.**
 
@@ -9,6 +9,7 @@
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_place_bodies_stand (Y_BODIES=dragon_skeleton,termite_cathedral,mammoth_graveyard,fossil_bed) | 99aa609e | **FAIL** rc=1 | 808 | 4.5 | 0 |
+| test_place_bodies_stand (Y_BODIES=wolf_den,monster_lair,bone_pit) | 99aa609e | pass | 561 | 4.4 | 0 |
 
 **test_place_bodies_stand (Y_BODIES=dragon_skeleton,termite_cathedral,mammoth_graveyard,fossil_bed)** @ 99aa609e (rc=1, 808 s)
 ```
