@@ -1,10 +1,17 @@
-# Result 1224_224706_cloud-mq-next6_gt8 (part, 9 to come, 23:02 UTC, by GT8)
+# Result 1224_224706_cloud-mq-next6_gt8 (part, 7 to come, 23:04 UTC, by GT8)
 - branch: claude/cloud-mq-next6@6eaace0f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| test_carters | PASS | 0 | 203 | 0 | 1 |
 | test_chroniclers | PASS | 0 | 102 | 0 | 0 |
 | test_plea_book | PASS | 0 | 40 | 0 | 0 |
+| test_story_claim | PASS | 0 | 51 | 0 | 0 |
+
+**test_carters** (rc=0, 203 s)
+```
+CARTERS: 8/8 passed
+```
 
 **test_chroniclers** (rc=0, 102 s)
 ```
@@ -17,6 +24,11 @@ CHRONICLERS: 42/42 passed
 **test_plea_book** (rc=0, 40 s)
 ```
 PLEA BOOK: 10/10 passed
+```
+
+**test_story_claim** (rc=0, 51 s)
+```
+SUMMARY 13/13
 ```
 
 **Taken by GT8, 22:51 UTC: test_plea_book, test_stories_journey, test_story_claim, test_story_marks, test_story_town, test_carters, test_chroniclers.** What is not named here is not mine.
