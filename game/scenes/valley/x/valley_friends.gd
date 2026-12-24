@@ -401,6 +401,11 @@ func _send_off(lv: Node, slot: int, cid: String, key: String) -> void:
 		r._begin(a, {"zone": "homes", "activity": "asleep"}, true)
 
 
+## Whether the Person `pid` is out on the road with a player: the night, the bench and their own door ask it.
+static func on_road(st: Object, pid: int) -> bool:
+	return st != null and (st.persons as Dictionary).has(pid) and (int(st.persons[pid].flags) & E.P_COMPANION) != 0
+
+
 static func _flag(lv: Node, key: String, on: bool) -> void:
 	var st: Object = _deeds(lv).store
 	var pid := int(st.person_by_key(StringName(key)))

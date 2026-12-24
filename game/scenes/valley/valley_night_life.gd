@@ -577,7 +577,7 @@ func _at_home(lv: Node) -> Array:
 		if a.phase != ValleyResidents.PH_INDOORS or a.summoned or a.age == "child" or res.external_hold.has(a.eid) or res.table.absent.has(a.key):
 			continue
 		var id := int(s.person_by_key(StringName(a.key)))
-		if id == 0 or not law.sentence_of(id).is_empty() or ((int(s.bonds(id, pid)) | int(s.bonds(pid, id))) & (E.B_KIN | E.B_SPOUSE | E.B_LOVER | E.B_COMPANION)) != 0:
+		if id == 0 or ValleyFriends.on_road(s, id) or not law.sentence_of(id).is_empty() or ((int(s.bonds(id, pid)) | int(s.bonds(pid, id))) & (E.B_KIN | E.B_SPOUSE | E.B_LOVER | E.B_COMPANION)) != 0:
 			continue
 		out.append(id)
 	return out

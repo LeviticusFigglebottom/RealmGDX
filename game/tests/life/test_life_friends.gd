@@ -21,6 +21,8 @@ extends "res://tests/life/test_fix_crime.gd"
 ##   FA12 the band's keys: told to hold they stay where they stand while he walks off, told to follow they come
 ##   FA13 PLANTED FAULTS: with the post forgotten the one asked along is in two places; with the wish unheard the deed
 ##        leaves it open; with the band upright he is seen creeping as if he walked
+##   FA14 (after FA2) whoever is out with him is not the night's thief, not on the bench's docket, not in bed at home;
+##        planted fault: the town forgets they are away
 ##   CR12 zero script errors, zero orphan nodes
 ##   godot --headless --path game --script res://tests/life/test_life_friends.gd
 
@@ -237,6 +239,21 @@ func _live() -> void:
 		"a yes with terms: the first wage paid, they walk with him as themselves, their place in town is empty", "purse %d -> %d, %s, body %s" % [p2, purse(), nm, body != null])
 	if m.is_empty():
 		return
+	var pid2: int = dl.person_by_key(_asked)
+	var mine := func() -> Array:
+		var hh := HomeVisits.new().household(v, String(_res().agent(_asked).person.get("home", "")))
+		return [pid2 in ValleyNightLife.of(v)._at_home(v), not ValleyCourt.of(v)._busy({"docket": [], "stocks": {}, "gaol": []}, pid2),
+			hh.any(func(p: Dictionary) -> bool: return String(p["key"]) == _asked and (String(p["zone"]) == "homes" or bool(p["asleep"])))]
+	var gone2: Array = mine.call()
+	var lives2 := ValleyLivesLife.lives(v)
+	var rec2: Dictionary = lives2["away"]
+	lives2["away"] = {}
+	ValleyFriends._flag(v, _asked, false)
+	var red2: Array = mine.call()
+	lives2["away"] = rec2
+	ValleyFriends._flag(v, _asked, true)
+	_gate("FA14", gone2 == [false, false, false] and red2 == [true, true, true],
+		"who is out with him is no thief of the night, stands before no bench and is not in at their door; planted fault: with that forgotten, all three", "%s, planted %s" % [gone2, red2])
 	var spec := await _open(cid)
 	var f3 := _facts(spec)
 	_gate("FA3", VoiceWords.money(wage) in String(f3.get("Terms", "")) and "left" in String(f3.get("Terms", "")) and f3.has("Bond"), "their card has the terms", str(f3))

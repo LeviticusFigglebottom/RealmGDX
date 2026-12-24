@@ -257,6 +257,8 @@ func _alive_resident(store: Object, id: int) -> bool:
 
 
 func _busy(t: Dictionary, id: int) -> bool:
+	if ValleyFriends.on_road(_store(), id):      # out with a player: charged when they are home again
+		return true
 	for c: Dictionary in t["docket"]:
 		if int(c["accused"]) == id:
 			return true
