@@ -162,7 +162,8 @@ func _drawn() -> void:
 		return up
 	var g: Array = [gates.call({"frost": true, "flood": 1}), gates.call({}), gates.call({"flood": 1})]
 	_ok("PW8", float(g[2]) > float(g[1]) + 0.5 and is_equal_approx(float(g[0]), float(g[1])), "the gates: up in high water, down when frozen in", g)
-	var sails := func(sky: Dictionary) -> String: return String((_make("windmill", "temperate_meadow", {"sky": _sky(sky)})["parts"] as Array)[0]["vdigest"]) if ((_make("windmill", "temperate_meadow", {"sky": _sky(sky)})["parts"] as Array)[0] as Dictionary).has("vdigest") else str((((_make("windmill", "temperate_meadow", {"sky": _sky(sky)})["parts"] as Array)[0] as Dictionary)["faces"] as PackedVector3Array).size())
+	var sails := func(sky: Dictionary) -> int:                   # the faces of what turns: laths alone, or laths and cloth
+		return PB.tris((PoiBody.make(PoiBody.spec_of("windmill", 77, "temperate_meadow", "hearthfolk", {"sky": _sky(sky)}))["parts"] as Array)[0]["mesh"])
 	_ok("PW8", sails.call({"storm": true}) != sails.call({}), "the mill: its cloths are furled in a storm", [sails.call({}), sails.call({"storm": true})])
 	var hung := func(sky: Dictionary) -> int: return _count(_make("fishing_weir", "temperate_meadow", {"sky": _sky(sky)})["canvas"], "straw")
 	_ok("PW8", int(hung.call({"frost": true})) < int(hung.call({})), "the weir: no trap hangs under the ice", [hung.call({}), hung.call({"frost": true})])

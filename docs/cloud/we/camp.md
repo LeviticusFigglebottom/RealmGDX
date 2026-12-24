@@ -1,6 +1,6 @@
 # WE: the camp of felt tents that moves with the season (ledger A115)
 
-`game/world/pois/bodies/we/camp_rounds.gd` (`CampRounds`), on `claude/cloud-we-places`. The tents are CT's (`bodies/ct/nomad_camp.gd`), the empty ground is WE's (`bodies/we/camp_ground.gd`).
+`game/world/pois/bodies/we/camp_rounds.gd` (`CampRounds`), on `claude/cloud-we-places2`. The tents are CT's (`bodies/ct/nomad_camp.gd`), the empty ground is WE's (`bodies/we/camp_ground.gd`).
 
 ## What a player meets
 - **A camp has two or three grounds**, 260 m to 850 m apart: the one the country planned for spring and autumn, a low one in the lee and near water for winter, a high and open one for summer.
