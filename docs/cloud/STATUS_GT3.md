@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 22:57 UTC, renewed by a script every quarter of an hour)
+(state of 23:12 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -39,9 +39,12 @@ Each RES file continued today has today's rows on top and the earlier sessions' 
 
 | request | branch, commit | done | running (lost if the box goes) | waiting |
 |---|---|---|---|---|
-| 1223_180636_creatures | claude/prod-roost-beast 2e38a2e42 | 0 green, 0 not | - | test_creature_voices.on_63390e37 |
-| 1224_173052_creatures | claude/prod-roost-beast 63390e37b | 8 green, 3 not | - | test_biome_fauna, test_roost_beast, test_site_dungeon_build |
-| 1224_195612_worldgen_gt3 | claude/prod-worldgen-water 3ff09c795 | 0 green, 1 not | test_great_water, test_great_water_word, test_region_sites | - |
+| 1224_173052_creatures | claude/prod-roost-beast 63390e37b | 10 green, 3 not | test_site_dungeon_build | - |
+| 1224_230216_creatures_gt3 | claude/prod-creatures-bodies 7f5e40d72 | 0 green, 1 not | test_place_bodies | test_beast_lairs, test_place_bodies_stand.dragon_skeleton_and_2_more, test_place_bodies_stand.wolf_den_and_3_more, test_place_bodies_walk, test_places_apart, test_wild_nests |
+| 1224_230437_weapons_gt3 | claude/prod-weapons-throw 747608336 | 0 green, 1 not | - | test_shot_as_drawn |
+| 1224_230450_motion-ride_gt3 | claude/prod-motion-ride 7c1619355 | 0 green, 0 not | - | test_horse_river_country.on_a206c197, test_saddle_pass.on_a206c197 |
+| 1224_230612_motion-ride_gt3 | claude/prod-motion-ride a206c197c | 0 green, 0 not | - | test_ride_beats_running |
+| 1224_230801_worldgen_gt3 | claude/prod-worldgen-country 85cb80fd4 | 0 green, 0 not | - | test_n_home_e2e, test_n_land_e2e |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
@@ -556,3 +559,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 23:09 UTC: GT3 takes of 1224_230801_worldgen (85cb80fd): test_n_home_e2e test_n_land_e2e. Results in RES_1224_230801_worldgen_gt3.md.
 - 2026-12-24 23:09 UTC: **1224_230801_worldgen (country, 85cb80fd): GT6 has six, GT3 n_home_e2e, n_land_e2e, valley_mounts. Free for the third: test_region_sweep, test_no_read_back, test_dress_countries (every_script_loads: LOOK, green on ae00c249).**
 - 2026-12-24 23:10 UTC: Correction: test_valley_mounts of 1224_230801_worldgen is not GT3's; GT3 has n_home_e2e and n_land_e2e. Free now: nothing.
+- 2026-12-24 23:13 UTC: GT3 takes of 1224_231224_look (5eadbf68): test_snow_weather test_we_land_snow test_biome_looks test_snow_rule. Results in RES_1224_231224_look_gt3.md.

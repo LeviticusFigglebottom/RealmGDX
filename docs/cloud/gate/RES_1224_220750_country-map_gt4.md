@@ -4,6 +4,8 @@
 
 **No suite of the name test_l10n is in the tree; its two l10n suites run instead: test_l10n_runtime_leak_audit and test_l10n_locale_pack_override.** WJ11 of test_wild_places_journey is a known red of the trunk (GT7, 24 Dec 18:11 UTC).
 
+**test_controls_remap_journey J8 (both rows) is not this branch's:** it is the join of claude/pc-country-pt3 (bff5aa4f), green on both its parents; GT6 has traced it (the focus lands on Default beside Jump's pad button), see the hub's line of 22:03 UTC. Everything else on this list is green but WJ11, the trunk's.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_every_script_loads | - | PASS | 133 | 2.4 | 0 | - | b29f773c |

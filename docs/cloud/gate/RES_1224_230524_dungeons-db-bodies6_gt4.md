@@ -1,3 +1,10 @@
-# Result 1224_230524_dungeons-db-bodies6_gt4 (part)
-- branch: claude/cloud-db-bodies6 @ 3a1efe52
-- taken by GT4: test_overhaul_p4_valley_world, test_site_secrets, test_home_land, test_town_life_journey (the others of my first claim are GT7's and GT9's). What is not named here is free, 23:08 UTC
+# Result 1224_230524_dungeons-db-bodies6_gt4 (part, 23:13 UTC, 2 to come)
+- branch: claude/cloud-db-bodies6; run on 3a1efe52; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
+- 2 pass, 0 not green; SCRIPT ERROR 0
+
+| suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
+|---|---|---|---|---|---|---|---|
+| test_overhaul_p4_valley_world | --fixed-fps 60 | PASS | 128 | 5.5 | 0 | - | 3a1efe52 |
+| test_site_secrets | - | PASS | 104 | 2.5 | 0 | - | 3a1efe52 |
+
+To come: test_home_land, test_town_life_journey
