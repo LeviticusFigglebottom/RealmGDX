@@ -1,4 +1,4 @@
-# Result 1224_222820_motion-ride_gt5 (partial, 22:45 UTC, by GT5; 2 of 4)
+# Result 1224_222820_motion-ride_gt5 (partial, 22:52 UTC, by GT5; 3 of 4)
 - taken by GT5, 2026-12-24 22:29 UTC
 - branch: claude/prod-motion-ride @ 67e29b01; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -6,8 +6,9 @@
 |---|---|---|---|---|---|
 | test_horse_river_country | **red** (exit 1) | 478 | 3.7 | 0 | 1 |
 | test_n_water_e2e | PASS | 731 | 3.8 | 0 | 2 |
+| test_valley_saddle | PASS | 705 | 3.8 | 0 | 2 |
 
-Still to come: test_valley_saddle, test_ride_beats_running
+Still to come: test_ride_beats_running
 
 ### test_horse_river_country: failing lines
 ```
