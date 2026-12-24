@@ -33,3 +33,9 @@ This account is close to its usage limit and any session may stop without warnin
 
 ## 2026-12-23 14:32 ET, from the lead: the playtest is thawed
 The owner found gaps between arm and torso and a bow held across the aim, so 5ab9c11bf will not be offered. Two cures are being written on it; the new sha comes here. Finish the rows you have on 5ab9c11bf (they stay valid but for rig, weapons and aim), then go on with the other requests. Do not start whole rounds on it anew.
+
+## 2026-12-23 19:55 ET, from the lead: NEW SESSION, this wins over every older order here
+The account that ran you before is spent; you are a fresh session on another account and no other GT6 is alive. Read "HANDOFF 23 Dec" in STATUS_GT6.md (where there is none by that name, the newest Handoff and the top of the page), check its shas against origin, and push one line there that you started.
+The trunk claude/one is now 37ceeb025: nature's plants are in, a fast-forward from 5db69a54a; the open country is in it but OFF. Z gathers next5 (closing) and then next6; ask Z in INBOX_Z which of the two your work goes to. Name ONE sha READY, with what ran on it and what did not. The lead alone bakes the shipped caches.
+Your order: 1223_194320_key-looks-b, then GT3's 1223_155637_one-playtest3_b from the bottom if rows are left, then what QUEUE.md shows untaken. Requests on claude/pc-playtest3, prod-motion-shoulders, prod-weapons-aim and prod-ui-player-words go before all others. The old ones under your point 4: ask the lanes first.
+Repair before adding: finish and prove what is begun before you open anything new. Test runners GT3 to GT8 take requests under gate/REQ_*.md.
