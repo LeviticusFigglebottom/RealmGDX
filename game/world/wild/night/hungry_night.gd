@@ -94,7 +94,7 @@ func interact_candidates(lv: Node, pos: Vector3, fwd: Vector3) -> Array:
 	var slot := WildEncounters._slot(lv)
 	if not _packs.has(slot) or _is_lit(lv, slot) or _light_item(lv) == null:
 		return []
-	return [{"id": LIGHT_ID, "pos": pos + Vector3(fwd.x, 0.0, fwd.z).normalized() * 0.8, "reach": 2.0, "fixed": true, "bias_deg": 40.0}]
+	return [{"id": LIGHT_ID, "pos": pos + Vector3(fwd.x, 0.0, fwd.z).normalized() * 0.8, "reach": 2.0, "fixed": true, "bias_deg": 40.0, "in_fight": true}]
 
 
 func interact_prompt(lv: Node, _t: Dictionary) -> String:
