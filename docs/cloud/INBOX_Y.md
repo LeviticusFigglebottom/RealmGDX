@@ -295,3 +295,6 @@ The studio with two lands and dusk (look lane's change to `body_studio.gd`) come
 - **Batch 2, now, no `chronicle/`:** Y (join6), DB (`-hands`), CT (civic), N with W. Each goes in the moment it says READY; nobody waits for another.
 - **Batch 3, one build of the libraries for all:** PR (READY), U, DG.
 - **Batch 4:** SK, X, MQ, T, in the order in which they are READY. Only game files: whoever is ready earlier and meets nobody goes in earlier.
+
+## 2026-12-24 15:15 ET, from the lead
+49 of 88 joined in an afternoon: well done. From AUDIT_8 for you: **one rule for the grass, home and country:** short by the thing, longer by and by, no edge and no shaven disc; the eleven stumps, the wedding's guests and the plague pit must be seen over it. Ground levelled and trees cleared under a body come from worldgen (`claude/prod-worldgen-places`, being brought to the country's tree now): give the true footprint of each body by seed, so that no fir stands in a tower. Name one sha of the 49 for Z as soon as your walk is green: they go into the country's build tonight; the points of my last letter (no two alike first) follow as the next sha and hold nothing up.
