@@ -6,7 +6,7 @@ dealt one work in play.
 
 | file | what |
 |---|---|
-| `data/themes/fantasy/dungeons/own.json` | the list: 25 kinds, eight things each |
+| `data/themes/fantasy/dungeons/own.json` | the list: 27 kinds, eight things each |
 | `game/world/dungeons/db/site_own_things.gd` | `SiteOwnThings`: `of(plan)`, `fits(plan, room, row)`, the point, `use`, the stand-in, `lint` |
 | `game/world/dungeons/db/tests/test_db_own.gd` | list, dealing and play, each with planted faults |
 

@@ -48,7 +48,7 @@ func _list(kinds: Array) -> void:
 	var n := 0
 	for k: String in kinds:
 		n += SiteOwnThings.rows(k).size()
-	_ok("O1", bad.is_empty() and kinds.size() == 25, "%d things for %d kinds, clean" % [n, kinds.size()], str(bad.slice(0, 5)) if not bad.is_empty() else "")
+	_ok("O1", bad.is_empty() and kinds.size() == 27, "%d things for %d kinds, clean" % [n, kinds.size()], str(bad.slice(0, 5)) if not bad.is_empty() else "")
 	var k0 := String(kinds[0])
 	var plant := func(what: String, want: String, break_it: Callable) -> void:
 		var X: Dictionary = D.duplicate(true)
