@@ -1,5 +1,5 @@
 # RES z-next5_core
-- **in work, 488 to go**, GT7, 2026-12-24 19:15 UTC. claude/cloud-z-next5 **c51d725a4** (its newest; 51f024dd1 before), the core profile, carried on by the session of 24 December (counts below are of this session; the earlier 31 green and 8 red stand in the notes). **Left out, Z runs or ran them:** region_sweep, out_of_the_water, shut_leaf, home_land, we_ice_e2e, we_roads_e2e, fix_companions, foes_come, every_foe_hurts, w_travel_live, z_first_hour, first_evening, rumours_journey, crime_seen, fix_crime, z_audit2, war_campaign_journey. Known: test_data_packs is red until the lead's bake.
+- **in work, 487 to go**, GT7, 2026-12-24 19:16 UTC. claude/cloud-z-next5 **c51d725a4** (its newest; 51f024dd1 before), the core profile, carried on by the session of 24 December (counts below are of this session; the earlier 31 green and 8 red stand in the notes). **Left out, Z runs or ran them:** region_sweep, out_of_the_water, shut_leaf, home_land, we_ice_e2e, we_roads_e2e, fix_companions, foes_come, every_foe_hurts, w_travel_live, z_first_hour, first_evening, rumours_journey, crime_seen, fix_crime, z_audit2, war_campaign_journey. Known: test_data_packs is red until the lead's bake.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **35 green, 9 red.** SCRIPT ERROR lines: 1. Orphan or leak lines: 20 suites.
 
@@ -100,7 +100,7 @@ test_war_preset_cities 199, test_war_preset_dark 279, test_war_preset_old 247, t
     - claude/one 37ceeb025: still to run
 - `test_wayside_journey` [c51d725a] rc 1, 664 s, 0 SCRIPT ERROR, peak 3589 MB, 2 beside at start
     - FAIL WJ7 resting at the camp: an hour passes (the sky with it) and hurts mend  [0 min, hp 40/100, sky 18.16 -> 18.16]
-    - claude/one 37ceeb025: still to run
+    - claude/one 37ceeb025: green 481 s
 - `test_onward_villages` [c51d725a] rc 124 (guard: cut for time), 1801 s, 1 SCRIPT ERROR, peak 4077 MB, 2 beside at start
     - FAIL VW1.a the road brings him to another town, in its own words  [Belorgard (, rich) d1 15:20: ~]
     - FAIL VW2.a nobody of the home town stands there or is on the HUD  [met ["Orin Hartley", "Marta Quillfeather", "Maelis Pryor", "Vela Ashcombe", "Dain Holloway", "Tessa Merrow", "Wendel Marsh", "Harl Tenpenny", "Odile Vane", "Ser Aldric", "Torwald Reed", "Garren Pike", "Lyra Fenwick", "Watchman Jory Wick", "Rowan Ash", "Edyth Barrow", "Goodwife Berta Lowe", "Nell Barrow", "Kit Marsh", "waiting comp_bram", "waiting comp
