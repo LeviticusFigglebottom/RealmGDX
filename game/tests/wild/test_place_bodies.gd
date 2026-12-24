@@ -307,6 +307,9 @@ const TOP := Vector2i(-99, -99)      # in an outline: how high its highest thing
 
 ## What stands where, by the metre: cell -> how high (in steps of a metre and a half).
 static func outline(kind: String, seed_v: int) -> Dictionary:
+	var scr := load(String(PoiBody.row(kind)["script"])) as GDScript
+	if scr.has_method(&"skin"):                               # a mesh of its own (the beasts' places): read from its walls
+		return outline_of_faces(PoiBody.make(PoiBody.spec_of(kind, seed_v, LANDS[0][0], LANDS[0][1]), false)["faces"])
 	var c: PoiCanvas = PoiBody.make(PoiBody.spec_of(kind, seed_v, LANDS[0][0], LANDS[0][1], {"only_canvas": true}), false)["canvas"]
 	var out := {}
 	var top := 0
@@ -319,6 +322,22 @@ static func outline(kind: String, seed_v: int) -> Dictionary:
 				out[Vector2i(i / 8, k / 8)] = (t - c.gy) / 12
 				top = maxi(top, t - c.gy)
 	out[TOP] = top / 4
+	return out
+
+
+## The same of a body that is no voxels: every triangle's highest point over the metres its corners and middle lie on.
+static func outline_of_faces(f: PackedVector3Array) -> Dictionary:
+	var out := {}
+	var top := 0.0
+	for t in range(0, f.size() - 2, 3):
+		var y := maxf(f[t].y, maxf(f[t + 1].y, f[t + 2].y))
+		if y < 0.25:
+			continue
+		top = maxf(top, y)
+		for q: Vector3 in [f[t], f[t + 1], f[t + 2], (f[t] + f[t + 1] + f[t + 2]) / 3.0]:
+			var c := Vector2i(floori(q.x), floori(q.z))
+			out[c] = maxi(int(out.get(c, 0)), int(y / 1.5))
+	out[TOP] = int(top * 2.0)
 	return out
 
 
