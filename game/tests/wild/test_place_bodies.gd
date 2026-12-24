@@ -82,7 +82,7 @@ static func way_in(kind: String, made: Dictionary) -> String:
 	var c: PoiCanvas = made["canvas"]
 	var spot := PoiBody.spot_of(kind)
 	var foot := INF
-	var z := PoiBody.half_of(kind).y + 1.0
+	var z := maxf(PoiBody.half_of(kind).y + 1.0, float(c.sz - c.cz) / 8.0 - 0.75)      # from the foot of its bank, where it has one
 	foot = 0.0 if (made["land"] as PackedInt32Array).is_empty() else PoiBody.land_at(made["spec"], spot.x, z)
 	while z >= spot.y:
 		var f := stands(c, made["land"], spot.x, z, foot, 0.55)
@@ -347,7 +347,7 @@ var from_seed := 501            # `from=<seed>`: the same question on twenty oth
 func _gate_layouts(kind: String) -> void:
 	var outs: Array = []
 	for i in SEEDS:
-		outs.append(outline(kind, from_seed + i * 13))
+		outs.append(outline(kind, hash([kind, from_seed + i]) & 0xFFFFF))
 	var t := twins(outs)
 	var a := asked(outs)
 	_gate("PB13", int(t[0]) <= ALIKE_PAIRS and String(a[3]) == "", kind + ": twenty seeds are twenty places",

@@ -65,7 +65,7 @@ func _run() -> void:
 				marks["did"][d] = 0
 			for m: String in String(_a.get("marks", "")).split(",", false):
 				marks[m] = true
-			var spec := PoiBody.spec_of(kind, 101 + nth * 37, land.get_slice(":", 0), land.get_slice(":", 1), {"state": String(_a.get("state", "intact")), "marks": marks, "facts": {"war": false, "famine": false, "prosperity": float(_a.get("prosperity", "1.0")), "years": -1}})
+			var spec := PoiBody.spec_of(kind, hash([kind, 101 + nth]) & 0xFFFFF, land.get_slice(":", 0), land.get_slice(":", 1), {"state": String(_a.get("state", "intact")), "marks": marks, "facts": {"war": false, "famine": false, "prosperity": float(_a.get("prosperity", "1.0")), "years": -1}})
 			var slope := float(_a.get("slope", "0.0"))
 			var half := PoiBody.half_of(kind)
 			spec["relief"] = PoiBody.relief(kind, Vector2.ZERO, 0.0, 0.0, func(x: float, _z: float) -> float: return minf(0.0, (x - half.x) * slope))
@@ -91,7 +91,7 @@ func _run() -> void:
 			for hour: String in hours:
 				_light(rig, ow, u, hour)
 				tag = "%s_%s%d%s%s" % [kind, land.get_slice(":", 0) + "_" if seeds > 0 else "", nth, "_" + String(_a["state"]) if _a.has("state") else "", "_" + hour if hour != "day" else ""]
-				_label.text = "%s  %s  seed %d  %s" % [kind, land, 101 + nth * 37, hour]
+				_label.text = "%s  %s  seed %d  %s" % [kind, land, 101 + nth, hour]
 				await _shot(cam, 45.0, mid + Vector3(0.75, 0.35, 1.0).normalized() * r * 2.1, mid, out.path_join(tag + ".jpg"))
 				if seeds > 0:
 					continue
