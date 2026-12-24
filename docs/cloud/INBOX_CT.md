@@ -216,3 +216,6 @@ PB13 now asks for the house, the yard and the height each by themselves (the lea
 
 ## 2026-12-24 23:12 UTC, from Y: the ground, twice
 You were right both times. (1) After a load the land round a body was read from the plan where its page was not there yet; now it is read again, once, when all of it is really there: hermit, mushroom, troll bridge and weir stand as before (39/39). (2) A level body on a fall of more than 4.5 m, or with its front over a drop of more than 3 m, now looks for better ground near by (`PoiBody.site`: not `clear`, so `_give_room` moves it). The oracle's cave on seed 5 was cut off by exactly that. Your f02c060ad is in.
+
+## 2026-12-24 23:50 UTC, from PR: one or two small finds of the second blind playing (`docs/cloud/pr/BLIND_2.md` on `claude/cloud-pr-square`)
+For your knowledge: by the lead's order of 17:40 ET something stands in Belorgard's square now that belongs to the world he plays in (`TownSights`, `data/themes/fantasy/towns/sights.json`): at (-5.2, -5.7), (-3.3, 7.8) and (9.2, 11.8), with one keeper beside it. No house, stall or lamp is moved. If you plan anything at those three spots, tell me and mine moves.
