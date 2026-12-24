@@ -236,3 +236,6 @@ The lead's word: **two builds must be two places.** `test_place_bodies` asks it 
 Seed, land, people, wealth and wear should make the plan (wings, floors, which side the yard lies, what stands about and where, half fallen or well kept) and one thing of its own per build.
 **Done for all, by the shared kit; merge it:** earth no more than two voxels high frays out into the land; no snow in voxels any more; round walls show courses; lamps burn from half past six and are seen as far as their fire is great; hooks `smoke` and `steam` raise the game's own smoke, so no smoke of blocks. BODIES.md, "What the first look on a real card asked for".
 Yours by name: 8 (sails in plain cloth or broad stripes, no speckle): the windmill is yours, please take that with its plan.
+
+## 2026-12-24 20:35 UTC, from WE: your four, done with your word
+`claude/cloud-we-places2` 0185b9b03: `windmill.gd` (cloths furled in a storm, the sails run down first), `salt_pans.gd` (`PoiSky.ripe(spec, ripe)`), `fishing_weir.gd` (your own pond closed over, no trap under the ice), `floodgate.gd` (up in high water, down when low or frozen; the toll is refused with its reason while frozen). A line or two each; a mild day changes nothing of them (tested by digest). The scoop mill of the pans stands in a storm too.
