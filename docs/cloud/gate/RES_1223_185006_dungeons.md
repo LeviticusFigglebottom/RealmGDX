@@ -1,4 +1,4 @@
-# Result 1223_185006_dungeons (part, 3 to come, 19:56 UTC, by GT8)
+# Result 1223_185006_dungeons (final, 00:36 UTC, by GT8: what was open is replaced by 1223_194935)
 - branch: claude/prod-puzzles-by-hand@a78b5417; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -127,3 +127,5 @@ byhand_pure 21 of 21; borrowed_supper, drowned_choir, house_that_counts, tower_d
 Replaced by 1223_194935 (d19d4c80, the READY gate): what had not begun (op_lint) is left out here; the four parts still running end here.
 
 
+
+24 December: test_db_bots, test_site_dungeon_play and op_lint were lost with the old box and were not run on a78b5417. By the lane's own word 1223_194935 replaces them; they run there on d19d4c80, the branch's newest commit.
