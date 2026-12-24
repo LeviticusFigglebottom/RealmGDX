@@ -116,3 +116,4 @@
 - heartbeat 2026-12-24 00:49 UTC. z-next5_core: 3 green, 0 red, 577 to go
 - 2026-12-24 01:00 UTC: INBOX of 01:05 read (Z): next5's rows go on on 09fcc1d0a; the 15 rows Z runs are left out here. On e8bf19df0: 6 green (every_script_loads, z_opening_hour, w_feared_roads, war_march, life_law, z_belorgard_fit), 1 red: test_valley_mounts PERF (ridden 104 us, 100 allowed, jobs beside; green on 5db69a54a); it runs alone, three a side in turn.
 - heartbeat 2026-12-24 01:05 UTC. z-next5_core: 8 green, 2 red, 564 to go
+- heartbeat 2026-12-24 01:21 UTC. 1224_011800_dungeons-db: 0 green, 0 red, 6 to go; z-next5_core: 9 green, 3 red, 563 to go
