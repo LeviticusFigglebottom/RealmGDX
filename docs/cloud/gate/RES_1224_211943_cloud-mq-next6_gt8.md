@@ -1,13 +1,13 @@
-# Result 1224_211943_cloud-mq-next6_gt8 (part, 6 to come, 22:24 UTC, by GT8)
+# Result 1224_211943_cloud-mq-next6_gt8 (part, 6 to come, 22:50 UTC, by GT8)
 - branch: claude/cloud-mq-next6@8b537e29; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
-| part | rc | s | SCRIPT ERROR | leak lines |
-|---|---|---|---|---|
-| test_carters | 0 | 275 | 0 | 1 |
-| test_chroniclers | 0 | 109 | 0 | 0 |
-| test_data_packs | 1 | 159 | 0 | 0 |
-| test_errands | 0 | 49 | 0 | 0 |
-| test_laws_journey | 0 | 421 | 0 | 1 |
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| test_carters | PASS | 0 | 275 | 0 | 1 |
+| test_chroniclers | PASS | 0 | 109 | 0 | 0 |
+| test_data_packs | **FAIL** | 1 | 159 | 0 | 0 |
+| test_errands | PASS | 0 | 49 | 0 | 0 |
+| test_laws_journey | PASS | 0 | 421 | 0 | 1 |
 
 **test_carters** (rc=0, 275 s)
 ```
