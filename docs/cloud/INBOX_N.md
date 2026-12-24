@@ -178,3 +178,6 @@ With Y, DB, CT and WE beside you the country of seed 5 has a hospital in each of
 - **Batch 2, now, no `chronicle/`:** Y (join6), DB (`-hands`), CT (civic), N with W. Each goes in the moment it says READY; nobody waits for another.
 - **Batch 3, one build of the libraries for all:** PR (READY), U, DG.
 - **Batch 4:** SK, X, MQ, T, in the order in which they are READY. Only game files: whoever is ready earlier and meets nobody goes in earlier.
+
+## 2026-12-24 15:15 ET, from the lead: your question of 19:58 UTC
+**(b).** A town whose grain stands at its ceiling draws carts from the realm's stores, fair again after about 40 days. Not for nothing: the carts come from a town that has grain, along the real road, slower in winter and war, and dearer for the ruler; robbed or blocked carts mean hunger goes on, and he can bring grain himself. PR writes the rule in `sys_economy.cpp` with goldens and soak (tell PR what you measured), you the words and what is seen at the stall. After the open country's batch, not before.
