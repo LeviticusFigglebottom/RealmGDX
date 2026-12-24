@@ -10,6 +10,7 @@ extends "res://tests/wild/test_wild_scenic_stand.gd"
 ##   BS6  where it has an inside he walks in by keys
 ##   BS7  no SCRIPT ERROR, never through the floor; the biggest cost of a frame it was set down in is told
 ##   BS9  a rider ten metres off reads the place's name beside "Dismount"
+##   BS10 light feet, warm bones, a humble heart: his wind, his horse's, his warmth and a price are other than before
 ##   BS8  planted: the same reading before any act shows no act done
 ## Env: Y_COUNTRY_SEED (5), Y_BODIES=<kind,kind> (default all)
 ## Run: godot --headless --path game --script res://tests/wild/test_place_bodies_stand.gd   (some minutes)
@@ -54,9 +55,30 @@ func _run() -> void:
 	for t: Array in todo:
 		await _body(p, String(t[0]), String(t[1]), wear)
 	pl = ValleyLife.of(v).provider("places") as ValleyPlaces
+	await _blessings(p, pl)
 	_gate("BS7", p.trap.count == 0 and v.world.respawns == falls0, "no SCRIPT ERROR; never through the floor", "%d %s falls %d; %s" % [p.trap.count, str(p.trap.lines.slice(0, 4)), v.world.respawns - falls0, str(pl.bodies.stats)])
 	print("  wall %.0f s" % ((Time.get_ticks_msec() - wall) / 1000.0))
 	_end(p)
+
+
+## BS10: the blessings he can feel, given by code and read where the game reads them; without one nothing is changed.
+func _blessings(p: Variant, pl: ValleyPlaces) -> void:
+	var v: LivingValley = p.v
+	var slot := int(v.local_slot)
+	var boons: Dictionary = pl.store(v).slot(slot)["boons"]
+	boons.clear()
+	var read := func() -> Array: return [TownBlessing.stamina_mult(v, slot), ValleyPlaces.felt(v, slot, "mount"), ValleyWeRoads.insulation_of(v, slot), TownBlessing.new().price_bp(null, v, {})]
+	await p.frames(70)
+	var before: Array = read.call()
+	for b: String in ["light_feet", "warm_bones", "humble_heart"]:
+		boons[b] = ValleyPlaces.today(v)
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 1200:              # his warmth is read once a second
+		await p.frames(5)
+	var after: Array = read.call()
+	_gate("BS10", float(after[0]) > float(before[0]) and float(after[1]) < float(before[1]) and float(after[2]) > float(before[2]) and int(after[3]) < int(before[3]),
+		"wind, his horse's, warmth and a price are felt", "%s -> %s" % [before, after])
+	boons.clear()
 
 
 func _up(p: Variant, pl: ValleyPlaces, id: String) -> bool:

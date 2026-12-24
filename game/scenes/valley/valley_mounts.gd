@@ -1610,7 +1610,7 @@ func _tick_keep() -> void:
 				rec["day"] = today
 			var e := ValleyHorseKeep.effect(rec) if keeps() else {"speed": 1.0, "drain": 1.0}
 			hb.keep_speed = float(e["speed"])
-			hb.keep_drain = float(e["drain"])
+			hb.keep_drain = float(e["drain"]) * ValleyPlaces.felt(host, slot, "mount")
 			hb.uneasy = keeps() and ValleyHorseKeep.belly_word(rec) == "hungry"
 
 
