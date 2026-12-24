@@ -467,6 +467,11 @@ func destinations(slot: int) -> Array[Dictionary]:
 		if String(plan.get("pass", "")) == "shut":
 			plan["guide"] = s.plan_settlement_travel(slot, sid, "trot", "guide")
 		out.append({"idx": i, "settlement_id": sid, "name": String(h.get("name", s.settlement_name(sid))), "plan": plan})
+	if hams.any(func(h2: Dictionary) -> bool: return String(h2.get("part", "")) == "city"):      # a wide country has a dozen: the nearest first
+		out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			var da := float((a["plan"] as Dictionary).get("distance_km", 0.0))
+			var db := float((b["plan"] as Dictionary).get("distance_km", 0.0))
+			return da < db if da != db else int(a["idx"]) < int(b["idx"]))
 	return out
 
 

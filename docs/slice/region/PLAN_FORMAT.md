@@ -280,3 +280,34 @@ Values are the resolved numbers (`RegionPlanInputs` reads enum values from `data
 | Hamlet site plans | `hamlets` (settlement id, pad, biome, culture), the roads that end at the hamlet's node (which way the street runs), `RegionPlan.elevation_at` |
 | Biome palettes, flora, weather | `biomes.ids`, `RegionPlan.biome_weights_at`, `RegionPlan.dominant_biome_at` |
 | Caravans, map, consequences | `nodes` and `roads` as a graph (`from`, `to`, `length_m`), `bridges`, `sites` (`poi`, `seed`, `node`), hamlet `settlement_id` |
+
+## 13. The wide country (journeys begun from 24 December 2026)
+
+A plan with the key `wide` is of the wide country: home's own hamlets as ever, and beyond them a real town, a real and far city of the
+Chronicle, villages, and ways between them. Everything above holds for it but what this section says. `version` and `planner_rev` are
+unchanged: a reader that ignores keys it does not know reads a wide plan rightly.
+
+- **Which journeys.** `ValleySession.country_rev` (save chunk `TRVL`), set when a journey is begun (`RegionLay.COUNTRY_REV`, 1) and kept
+  for its life. A save without it is 0: the near country, by `data/world/region_rules.json` alone, to the bit. For 1,
+  `RegionPlanInputs.build(..., country_rev)` lays `rules` of `data/themes/fantasy/lands/wide_country.json` over those rules. That file is
+  not under `data/world`, whose files are the key of the shipped caches.
+- **Where the plan is kept.** With the journey (`RegionLay.plan`, about 200 KB), so a planner that changes later does not move a journey
+  begun before; and on disk by a hash of its inputs and of the planner (`region_plan_shelf.gd`, `user://cache/plan_*.bin`), so the menu
+  can make it while the player makes his character.
+- **`bounds`:** as small as holds town and city with `far.edge_m` behind them. Home stays in the middle; `half_m` is at most 3920.
+- **`hamlets`:** more than four. New optional key `part`: `"town"`, `"city"` or `"village"`; absent on the hub and home's own. Exactly one
+  town and one city. `tier` is the Chronicle's own: where a world has no city its greatest place has the part `city` with the tier it
+  has, and `stats.far_stands_in` names it. **Ask `tier` whether a place is a city, and `part` where it stands.**
+- **Distances:** of the two, the one nearer in the Chronicle stands within `far.bands_m[0]` of home and the other within `bands_m[1]`. A
+  village stands between those it lies between. Bearings are the Chronicle's, within some 10 degrees as the ground allows.
+- **Roads:** a gate's highroad runs through the town, the city or both (rule 6c holds: it still ends on an edge of its own). Lanes make
+  a second way, so that home, town and city lie on a ring. Trails run to ground with no way near it, each to a dungeon's mouth.
+- **`wide`:** `rev` (1), and what the lanes that fill the country read: `places` (WildCountry's rules), `dens` (WildCountryNests'),
+  `pois` (PoiSetpiecePlan's).
+- **`biomes`:** fewer, wider lands. No piece under `scrap_km2` but the largest of its kind; lands side by side agree in heat and rain
+  (`RegionPlanner.lands_agree`), or a third lies between them. `stats.lands_at_odds` counts what could not be helped.
+- **Validity:** rule 5 counts home's own hamlets apart from the others and wants one town and one city; rule 7 counts the dungeons at the
+  trails' ends (`stats.wild_sites`) as well.
+
+Tests: `test_wide_country` (many seeds and climates), `test_wide_places` (nowhere empty), `test_wide_far` (far ground),
+`test_wide_journey` (by keys, with a save in the city), `test_far_words`.

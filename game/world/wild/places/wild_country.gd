@@ -214,8 +214,8 @@ func _spaced(p: Vector2, poi: String, out: Array) -> bool:
 
 
 ## The kind for a spot: drawn by weight from the biome's deck, the first that is not too near its own kind.
-func _pick(world_seed: int, t: CountryTerrain, at: Vector2, out: Array, key: int, tries := 6) -> String:
-	var b := t.biome(at.x, at.y)
+func _pick(world_seed: int, t: CountryTerrain, at: Vector2, out: Array, key: int, tries := 6, land := "") -> String:
+	var b := t.biome(at.x, at.y) if land == "" else land
 	var deck := deck_of(b if b != "" else String(_r("default_biome", "temperate_meadow")))
 	if deck.is_empty():
 		deck = deck_of(String(_r("default_biome", "temperate_meadow")))
@@ -418,6 +418,11 @@ func _fill_empty(world_seed: int, t: CountryTerrain, out: Array, key: int, max_n
 				continue
 			_like_k = turn[1]                 # a wide land has few kinds of its own: rather a like one a good way off than nothing
 			var poi := _pick(world_seed, t, Vector2(q.x, q.z), out, key, 40)
+			if poi == "":                     # none of its own left that far from its like: one of a land that lies next to it
+				for way in 8:
+					var nb := t.biome(q.x + cos(TAU * way / 8.0) * 1000.0, q.z + sin(TAU * way / 8.0) * 1000.0)
+					if poi == "" and nb != "" and nb != t.biome(q.x, q.z):
+						poi = _pick(world_seed, t, Vector2(q.x, q.z), out, key, 40, nb)
 			var ok := poi != "" and _spaced(Vector2(q.x, q.z), poi, out)
 			_like_k = 1.0
 			no_kind = no_kind or not ok
