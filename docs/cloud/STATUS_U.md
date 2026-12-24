@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec (written 20:05 UTC; kept true from here on)
 **2026-12-24 00:56 UTC: new U session started** (INBOX_U 19:55 ET). Shas below checked against origin: they agree; `cloud-u-plot` is at f08bf48f4. First: plot into next.
-01:10 UTC: `claude/cloud-u-next` 6aa71fecb = U whole with `cloud-u-plot` f08bf48f4, `cloud-z-next5` e8bf19df0 and `claude/one` 37ceeb025; WIP, rows running. In work beside it: S27 on `claude/cloud-u-besieger`. The ladder waits: `ClimbLine` is still only on `prod-motion-swim`, not in the trunk nor in next5.
+01:25 UTC: **the branch to follow is `claude/cloud-u-next6`** = U whole with the plots, on `cloud-z-next6` 2f63e23b4 (it holds next5 and the trunk 37ceeb025; no conflict; `chronicle/` is U's as on `cloud-u-next`). WIP, rows running; READY comes with one sha. `cloud-u-next` is only its base now. Beside it: S27 on `claude/cloud-u-besieger`. The ladder waits: `ClimbLine` is only on `prod-motion-swim-one`, in neither the trunk nor next6.
 
 **Read this section; the rest is history.** A stranger can go on from here.
 
