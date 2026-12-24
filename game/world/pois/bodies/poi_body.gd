@@ -126,13 +126,14 @@ static func keep_of(kind: String, lie: Dictionary, at: Vector2, way := PackedVec
 ## How a body lies when its visitor's spot is `at` (x, z) on ground `t` (WildPlaces.Terrain): the sixteen ways it can face are
 ## tried, and the best is the one with the evenest ground under it, off roads, water and houses, its front to the road.
 ## {mid: Vector2, yaw, y (its floor), fall (highest less lowest ground under it), clear: is nothing in its way}.
-## A row that worldgen planned (`half` and `y` in it) is taken as it is.
+## A row that worldgen laid (`planned`) is taken as it is.
 static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictionary:
 	var at3: Vector3 = r["pos"]
 	var at := Vector2(at3.x, at3.z)
 	var half := half_of(kind)
-	if r.has("ground") and r.has("y"):
-		return {"mid": at, "yaw": float(r.get("yaw", 0.0)), "y": float(r["y"]), "fall": 0.0, "clear": true}
+	var gr := planned(r)
+	if not gr.is_empty():
+		return {"mid": gr["pos"], "yaw": float(gr["yaw"]), "y": float(gr["y"]), "fall": 0.0, "clear": true}
 	var spot := spot_of(kind)
 	var open := String(row(kind).get("lay", "level")) == "open"
 	var best := {}
@@ -144,12 +145,14 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 		var hi := -INF
 		var s := 0.0
 		var clear := true
+		var hs := PackedFloat32Array()
 		for j in 5:
 			for i in 5:
 				var q := mid + turn(Vector2((float(i) * 0.5 - 1.0) * half.x, (float(j) * 0.5 - 1.0) * half.y), yaw)
 				var h := t.height(q.x, q.y)
 				lo = minf(lo, h)
 				hi = maxf(hi, h)
+				hs.append(h)
 				if t.road_edge(q.x, q.y) < 0.5 or t.river_edge(q.x, q.y) < 1.0 or not t.building_clear(q.x, q.y):
 					s += 40.0
 					clear = false
@@ -157,8 +160,44 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 		s -= clampf(t.road_edge(mid.x, mid.y) - t.road_edge(at.x, at.y), -6.0, 6.0) * 0.15      # its back is to the wild
 		if s < best_s - 0.0001:
 			best_s = s
-			best = {"mid": mid, "yaw": yaw, "y": t.height(mid.x, mid.y) if open else hi, "fall": hi - lo, "clear": clear}
+			best = {"mid": mid, "yaw": yaw, "y": t.height(mid.x, mid.y) if open else floor_of(hs), "fall": hi - lo, "clear": clear}
 	return best
+
+
+## A level body's floor over 5 x 5 heights of its ground, row by row: over the highest in its middle half, where its walls are, and not
+## under what most of the rest is. A corner may be a hump of grass; nobody is given a terrace to climb.
+static func floor_of(hs: PackedFloat32Array) -> float:
+	var top := -INF
+	for j in range(1, 4):
+		for i in range(1, 4):
+			top = maxf(top, hs[j * 5 + i])
+	var all := hs.duplicate()
+	all.sort()
+	return maxf(top, all[15])
+
+
+## The ground worldgen laid for a place while it designed the country (PLACES_GROUND.md: `ground` of a row of RegionDesign.places), or {}.
+static func planned(r: Dictionary) -> Dictionary:
+	var g: Variant = r.get("ground")
+	return g as Dictionary if g is Dictionary and (g as Dictionary).has_all(["pos", "y", "yaw"]) else {}
+
+
+## What a planned ground tells the body: its word, the water over its floor, the hill behind, its way (local points), and in `extras`
+## what a bridge, a channel or a shore gives (span_half, lane_half, drop_m, deck_y, edge_z).
+static func told(g: Dictionary) -> Dictionary:
+	if g.is_empty():
+		return {}
+	var out := {"ground": String(g.get("ground", "level")), "back_m": float(g.get("back_m", 0.0)), "extras": {}}
+	if g.get("water_y") is float and is_finite(float(g["water_y"])) and g.has("water_at"):
+		out["water"] = float(g.get("water_y", NAN)) - float(g["y"])
+	for k: String in ["span_half", "lane_half", "drop_m", "deck_y", "edge_z"]:
+		if g.has(k):
+			out["extras"][k] = float(g[k]) - (float(g["y"]) if k == "deck_y" else 0.0)
+	var way := PackedVector2Array()
+	for q: Vector2 in (g["way"] if g.get("way") is PackedVector2Array else PackedVector2Array()):
+		way.append(turn(q - (g["pos"] as Vector2), -float(g["yaw"])))
+	out["way"] = way
+	return out
 
 
 ## (x, z) turned as a node with this yaw turns it.
@@ -245,12 +284,12 @@ static func steps(c: PoiCanvas, spec: Dictionary, from: Vector2, to: Vector2, wi
 	var fall := -land_at(spec, to.x, to.y)
 	if fall < 0.2:
 		return
-	var n := maxi(int(ceil(from.distance_to(to) / 0.25)), 1)
+	var n := maxi(int(ceil(from.distance_to(to) / S)), 1)              # one voxel a step: a riser of two holds him
 	var dir := (to - from).normalized()
 	var side := Vector2(-dir.y, dir.x)
 	for s in n + 1:
 		var q := from.lerp(to, float(s) / float(n))
-		var top := c.gy - 1 - int(roundf(fall * float(s) / float(n) * 4.0)) * 2
+		var top := c.gy - 1 - int(roundf(fall * float(s) / float(n) * PoiCanvas.INV))
 		for e in range(-int(wide * 4.0), int(wide * 4.0) + 1):
 			var p := q + side * float(e) * S
 			c.fill(role, c.vi(p.x), maxi(top - 5, 1), c.vk(p.y), c.vi(p.x) + 1, top, c.vk(p.y) + 1)

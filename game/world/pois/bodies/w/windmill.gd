@@ -17,7 +17,7 @@ static func plan(spec: Dictionary) -> Dictionary:
 	var s := int(spec["seed"])
 	var u := func(n: int) -> float: return VoxelVolume.hash3(s, n, 13)
 	return {"base": ["trestle", "round", "mound"][int(float(u.call(1)) * 2.999)],
-		"w": 1.875 + 0.25 * floorf(float(u.call(2)) * 2.0), "l": 2.25 + 0.25 * floorf(float(u.call(3)) * 3.0),
+		"w": 1.875 + 0.25 * floorf(float(u.call(2)) * 2.0), "l": 2.125 + 0.125 * floorf(float(u.call(3)) * 4.0),
 		"h": 4.0 + 0.375 * floorf(float(u.call(4)) * 3.0), "side": 1.0 if float(u.call(5)) < 0.5 else -1.0,
 		"cloth": "cloth" if float(u.call(6)) < 0.4 else "canvas", "sails": 4, "ang": float(u.call(7)) * 1.4 + 0.1}
 
@@ -52,7 +52,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	_house(c, spec, p, w, l, fy, eave, old)
 	_stair(c, p, l, fy)
 	# The tail pole, by which the house is turned, and the post it is made fast to.
-	var side := -float(p["side"])
+	var side := -1.0                                          # the yard's goods are on the other
 	c.beam("timber", Vector3(c.cx + int(side) * 9, fy - 3, c.cz + l), Vector3(c.cx + int(side) * 14, c.gy + 7, c.cz + c.vn(6.6)), 2)
 	c.post("timber", c.cx + int(side) * 14, c.cz + c.vn(6.6), c.gy + 8, 2)
 	c.take(side * 1.5, 5.0, 0.8, 2.0)
@@ -132,61 +132,57 @@ static func _house(c: PoiCanvas, spec: Dictionary, p: Dictionary, w: int, l: int
 	c.hook("inside", Vector3(0.0, FLOOR + 0.125, 0.4), PI)
 
 
-## Up to the door: treads of a quarter metre between two strings, a landing at the top, a rail on one side.
+## Up to the door: treads of one voxel (two hold a man: BODIES.md, "Steps") between two strings, a landing at the top, a rail on one side.
 static func _stair(c: PoiCanvas, p: Dictionary, l: int, fy: int) -> void:
 	var z0 := c.cz + l + 1
-	c.bands("plank", c.cx - 6, fy - 1, z0, c.cx + 6, fy, z0 + 9, 1)
-	c.post("timber", c.cx - 6, z0 + 8, fy - 2)
-	c.post("timber", c.cx + 5, z0 + 8, fy - 2)
-	var n := (fy - c.gy) / 2
+	var rail := c.cx + 7 * int(p["side"])
+	c.bands("plank", c.cx - 7, fy - 1, z0, c.cx + 7, fy, z0 + 5, 1)
+	c.post("timber", c.cx - 7, z0 + 4, fy - 2)
+	c.post("timber", c.cx + 6, z0 + 4, fy - 2)
+	var n := fy - c.gy
 	for s in n:
-		var top := fy - 2 * (s + 1)
-		if top < c.gy:
-			break
-		var z := z0 + 10 + s * 3
-		c.fill("plank", c.cx - 5, top, z, c.cx + 5, top, z + 2)
-		for e: int in [-6, 6]:
-			c.fill("timber", c.cx + e, top - 1, z, c.cx + e, top, z + 2)
-		if (s % 3) == 0:
-			c.post("timber", c.cx + 6 * int(p["side"]), z, top + 8, 1)
-	c.beam("timber", Vector3(c.cx + 6 * int(p["side"]), fy + 8, z0 + 9), Vector3(c.cx + 6 * int(p["side"]), c.gy + 9, z0 + 10 + (n - 1) * 3), 1)
-	c.post("timber", c.cx + 6 * int(p["side"]), z0 + 9, fy + 8, 1)
+		var top := fy - 1 - s
+		var z := z0 + 6 + s * 3 / 2
+		var e := z0 + 6 + (s + 1) * 3 / 2 - 1
+		c.fill("plank" if (s % 2) == 0 else "timber", c.cx - 6, top - 1, z, c.cx + 6, top, e)
+		for x: int in [-7, 7]:
+			c.fill("timber", c.cx + x, top - 2, z, c.cx + x, top, e)
+		if (s % 6) == 0:
+			c.post("timber", rail, z, top + 8, 1)
+	c.beam("timber", Vector3(rail, fy + 8, z0 + 5), Vector3(rail, c.gy + 8, z0 + 6 + n * 3 / 2), 1)
 	c.take(0.0, float(l + 12) * 0.125 + 1.6, 0.9, 2.6)
-	c.hook("way", Vector3(0.0, 0.0, float(l + 11 + n * 3) * 0.125 + 0.6), PI)              # its foot, and the door
+	c.hook("way", Vector3(0.0, 0.0, float(l + 7 + n * 3 / 2) * 0.125 + 0.45), PI)          # its foot, and the door
 	c.hook("way", Vector3(0.0, FLOOR + 0.125, float(l + 5) * 0.125), PI)
 
 
 ## The yard before the stair: trodden earth, the sacks (more when he helped, one less when he bought), a worn stone leaning, a cart.
 static func _yard(c: PoiCanvas, spec: Dictionary, p: Dictionary) -> void:
-	var side := float(p["side"])
-	for k in range(c.vk(1.0), c.vk(6.4)):
+	for k in range(c.vk(1.0), c.vk(8.2)):
 		for i in range(c.vi(-3.4), c.vi(3.4) + 1):
 			if VoxelVolume.value_noise(float(i) / 9.0, float(k) / 9.0, c.seed_v) > 0.42 - 0.2 * (1.0 - absf(float(i - c.cx)) / 28.0):
 				c.fill_id(c.shade("path", i / 3, k / 3), i, c.gy - 1, k, i, c.gy - 1, k)
-	var spot := PoiBody.spot_of("windmill")
-	PoiBody.steps(c, spec, Vector2(spot.x, 6.4), Vector2(spot.x, 8.3), 1.4)               # where the ground falls away before it
+	PoiBody.steps(c, spec, Vector2(0.0, 8.2), Vector2(0.0, 9.2), 3.3)               # where the ground falls away before it
 	if String(spec["state"]) in ["ruined", "abandoned"]:
 		return
 	var n := 5 - (1 if PoiBody.did(spec, "buy") else 0)
-	var at := Vector2(side * 2.9, 4.6)
+	var at := Vector2(3.4, 2.7)
 	for q in n:
 		var row := q % 3
 		var lvl := q / 3
 		var o := Vector3(c.vi(at.x), c.gy + 2 + lvl * 4, c.vk(at.y) + (row - 1) * 6)
 		c.blob("canvas", o, Vector3(3.2, 2.3, 3.0), 0.1)
-	c.hook("act:buy", Vector3(at.x - side * 1.0, 0.0, at.y + 0.6), side * PI * 0.5)
-	c.hook("person:miller", Vector3(at.x - side * 0.6, 0.0, at.y - 1.5), 0.0)
-	c.hook("beast:hen", Vector3(-side * 2.3, 0.0, 5.7), side)
-	# Across the yard, where a hand is wanted: grain in open sacks to be carried up; what he filled stands beside them.
-	var gx := -side * 3.0
+	c.hook("act:buy", Vector3(2.3, 0.0, 2.7), PI * 0.5)
+	c.hook("person:miller", Vector3(3.3, 0.0, 4.2), 0.0)
+	c.hook("beast:hen", Vector3(-2.4, 0.0, 5.7), 1.0)
+	# At the yard's mouth, where a hand is wanted: grain in open sacks to be carried up; what he filled stands beside them.
 	for q2 in 2 + (4 if PoiBody.did(spec, "help") else 0):
-		var o2 := Vector3(c.vi(gx - side * float(q2 / 3) * 0.75), c.gy + 2, c.vk(4.0) + (q2 % 3) * 6)
+		var o2 := Vector3(c.vi(3.2 + float(q2 / 3) * 0.75), c.gy + 2, c.vk(5.2) + (q2 % 3) * 6)
 		c.blob("canvas", o2, Vector3(2.6, 3.4, 2.6), 0.1)
 		if q2 < 2:
 			c.fill("crop", int(o2.x) - 1, int(o2.y) + 2, int(o2.z) - 1, int(o2.x) + 1, int(o2.y) + 3, int(o2.z) + 1)
-	c.hook("act:help", Vector3(gx + side * 1.0, 0.0, 4.3), -side * PI * 0.5)
+	c.hook("act:help", Vector3(2.3, 0.0, 5.6), PI * 0.5)
 	# A millstone past its use, against its post.
-	var mx := c.vi(-side * 3.4)
+	var mx := c.vi(-3.4)
 	c.post("timber", mx, c.vk(2.6), c.gy + 7, 2)
 	for dy in range(-6, 7):
 		var e := int(sqrt(maxf(38.0 - float(dy * dy), 0.0)))
