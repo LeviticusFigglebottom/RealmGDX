@@ -20,6 +20,7 @@ const WAIT_MS := 300000
 
 var fails := 0
 var passes := 0
+var hero: RigActor = null
 var _tmp_dirs: Array[String] = []
 
 
@@ -39,8 +40,12 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
+## He does not fight back here and the levels' foes are awake: on a slow machine they had him down (and out at the mouth)
+## before he stood at the point. These tests prove what the key does there, not that he lives: he is kept whole.
 func _frames(n: int) -> void:
 	for _i in n:
+		if hero != null and hero.vitals != null:
+			hero.vitals.hp = hero.vitals.max_hp
 		await physics_frame
 
 
@@ -59,7 +64,7 @@ func _enter(lv: LivingValley, vw: ValleyWorld, e: Dictionary) -> bool:
 	vw.teleport_player(lv.player_actor, Vector3(m.x - to_arch.x * 0.5, vw.ground_y_at(m.x, m.y) + 0.4, m.y - to_arch.y * 0.5))
 	var t0 := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < WAIT_MS and vw.is_held(lv.player_actor):
-		await physics_frame
+		await _frames(1)
 	await _frames(20)
 	lv.player_actor.face_yaw = atan2(to_arch.x, to_arch.y)
 	lv.player_actor.rotation.y = lv.player_actor.face_yaw
@@ -105,6 +110,11 @@ func _use(lv: LivingValley, vw: ValleyWorld, slot: int, pid: String) -> Dictiona
 	return {used = used, nearest = String(near.get("id", "")), loot = lv.get_meta(&"db_loot_last", {})}
 
 
+func _priced(vw: ValleyWorld, slot: int, room: String) -> bool:
+	var plan: Dictionary = vw.site_dungeons.site_for_slot(slot).plan
+	return SitePosts.rewards(plan).any(func(r: Dictionary) -> bool: return String(r.room) == room and bool(r.get("priced", false)))
+
+
 func _db_items(led: ItemLedger, slot: int) -> Dictionary:
 	var out := {}
 	for it: ItemModel in led.list_items(slot):
@@ -132,6 +142,7 @@ func _run() -> void:
 		return
 	vw.arrival_timeout_s = 280.0
 	var sess: ValleySession = lv.session
+	hero = lv.player_actor
 	var ps_slot := lv.local_slot
 	var led: ItemLedger = sess.m9_world.item_ledger
 	var save := SiteDungeonSave.of(sess)
@@ -156,6 +167,8 @@ func _run() -> void:
 			has0 = has0 or id.begins_with("reward:")
 		if has0 and pick.is_empty():
 			pick = {e = e, plan = st.plan}
+	# (a chest that asks a price takes more than one press: test_db_posts_e2e has those; one a riddle holds is opened below by its solving)
+	keeps = keeps.filter(func(k: Dictionary) -> bool: return not _priced(vw, int(k.e.slot), String(k.room)))
 	for k: Dictionary in keeps:
 		print("     keepsake: slot %d level %d room %s" % [int(k.e.slot), int(k.level), k.room])
 		if keep.is_empty() or (int(keep.level) == 0 and int(k.level) > 0):
@@ -257,6 +270,9 @@ func _run() -> void:
 	for pid: String in (sd.state(kslot).built.mission_points as Dictionary).keys():
 		if pid.begins_with("reward:") and String((sd.state(kslot).built.mission_points as Dictionary)[pid].get("room", "")) == String(keep.room):
 			kpid = pid
+	var riddle := SiteLive.guard_of(sd.state(kslot).plan, "reward", String(keep.room))
+	if riddle != "":                      # worked by the player's own command, as SiteLive sends it when the last move is made
+		sess.submit_sim_command(ps_slot, &"site_dungeon_progress", {site_id = String(sd.state(kslot).site_id), action = "solve_puzzle", arg = riddle})
 	var kl := await _use(lv, vw, kslot, kpid) if kpid != "" else {loot = {}}
 	var kid := ""
 	var kitem := 0
@@ -267,6 +283,8 @@ func _run() -> void:
 	var pr := SiteLootBook.promises(save, ps_slot)
 	var prom: Dictionary = pr.get(kid, {})
 	print("     out %s in %s level %d want level %d room %s point '%s' nearest '%s' used %s" % [out_ok, in2, int(sd.state(kslot).level), int(keep.level), keep.room, kpid, kl.get("nearest", "?"), kl.get("used", "?")])
+	if not bool(kl.get("used", false)):
+		print("     not used: he is at %s, hp %.0f, in a dungeon %s, last beaten: %s" % [lv.player_actor.global_position, lv.player_actor.vitals.hp, lv._in_dungeon, str(lv.last_defeat).left(300)])
 	print("     toast: " + " ".join(PackedStringArray((kl.loot as Dictionary).get("lines", []))))
 	_ok(out_ok and in2 and on1 and kid != "" and led.get_item(ps_slot, kitem) != null and String(prom.get("state", "")) == "open" and String(prom.get("name", "")) != "",
 		"DL5 out by the mouth, into slot %d, down its stair: %s found; %s is promised it in the save" % [kslot, cat.row("keepsakes", kid).get("name", kid), prom.get("name", "?")])

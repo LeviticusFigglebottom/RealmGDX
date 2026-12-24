@@ -72,3 +72,33 @@ def test_report(tmp_path):
 
 def test_repo_passes_its_own_baseline():
     assert rl.main(["check"]) == 0
+
+
+def test_one_planted_call_turns_the_gate_red(tmp_path):
+    """SPEC_LEDGER P105: the gate as CI writes it, over real files of the simulation, the world's making and the content,
+    with the repository's own baseline: green as they are, red with one raw call planted in any of them."""
+    import re
+    import shutil
+    import subprocess
+
+    sh = (rl.ROOT / "tools/ci/data_tools_ci.sh").read_text(encoding="utf-8")
+    line = re.search(r'^gate "raw_rng_lint check"\s+\$PY (.+)$', sh, re.M)
+    assert line, "the gate is gone from tools/ci/data_tools_ci.sh"
+    words = line[1].split()
+    assert words == ["-I", "-B", "tools/determinism_lint/raw_rng_lint.py", "check"]
+    real = [sorted((rl.ROOT / "game" / d).rglob("*.gd"))[0].relative_to(rl.ROOT) for d in ("people", "world/worldgen", "world/stories")]
+    for rel in real:
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(rl.ROOT / rel, tmp_path / rel)
+
+    def gate():
+        return subprocess.run([sys.executable, *words[:3], "--root", str(tmp_path), *words[3:]], cwd=rl.ROOT, capture_output=True, text=True)
+
+    assert gate().returncode == 0
+    for rel in real:
+        whole = (tmp_path / rel).read_text(encoding="utf-8")
+        (tmp_path / rel).write_text(whole + "\n\nfunc planted() -> float:\n\treturn randf()\n", encoding="utf-8")
+        red = gate()
+        assert red.returncode == 1 and f"R01 {rel.as_posix()}: 1 global" in red.stdout, red.stdout
+        (tmp_path / rel).write_text(whole, encoding="utf-8")
+    assert gate().returncode == 0

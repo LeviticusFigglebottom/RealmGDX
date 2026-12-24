@@ -32,6 +32,9 @@ static var _cache: Dictionary = {}
 var data: Dictionary = {}
 var model: Dictionary = {}
 var by_id: Dictionary = {}     # id -> record (nests and grounds), with "kind" = "nest" | "ground"
+## What the journey's rules put on the dens (JourneyWilds.den_scales, data/surfacing/journey_wilds.json): {keep, growth,
+## raids, resettle, spring, hunger, world, game}, 1 where a rule says nothing. {} in a journey left alone.
+var rules: Dictionary = {}
 var ids: Array[String] = []    # nests then grounds, in data order
 
 
@@ -96,14 +99,25 @@ func activity_at(hour: float) -> float:
 
 
 func roam_of(season: String) -> float:
-	return float((model.get("roam", {}) as Dictionary).get(season, 1.0))
+	var r := float((model.get("roam", {}) as Dictionary).get(season, 1.0))
+	return lerpf(1.0, r, rule("hunger")) if rules.has("hunger") else r
+
+
+## The journey's multiplier on `what` (1 where its rules say nothing).
+func rule(what: String) -> float:
+	return float(rules.get(what, 1.0))
+
+
+## How much of its usual number the land keeps here: beasts of the dens and the game of the grounds have a rule each.
+func _keep_of(id: String) -> float:
+	return rule("game" if String(rec(id).get("kind", "")) == "ground" else "keep")
 
 
 # ------------------------------------------------------------------ the population
 
 func fresh_state(id: String) -> Dictionary:
 	var r := rec(id)
-	return {"n": float(r.get("start", 0)), "cleared_day": -1, "resettle_day": -1, "paused_until": -1, "hunted": 0, "day": -1}
+	return {"n": float(r.get("start", 0)) * _keep_of(id), "cleared_day": -1, "resettle_day": -1, "paused_until": -1, "hunted": 0, "day": -1}
 
 
 ## The land's keep for this place under the world's pressure, held inside K_BAND.
@@ -112,13 +126,13 @@ func k_eff(id: String, world: Dictionary) -> float:
 	var k := float(r.get("capacity", 1))
 	var m := 1.0
 	if bool(world.get("famine", false)):
-		m *= float(model.get("famine_k", 0.75))
+		m *= maxf(0.0, lerpf(1.0, float(model.get("famine_k", 0.75)), rule("world")))
 	if bool(world.get("war", false)):
-		m *= float(model.get("war_k", 1.15))
+		m *= lerpf(1.0, float(model.get("war_k", 1.15)), rule("world"))
 	if bool(r.get("history", false)) and world.has("den"):       # as strong as the den is in the Chronicle (ValleyPlaces.history_den)
 		m *= 0.8 + 0.4 * clampf(float(world["den"]) / float(model.get("den_full", 24)), 0.0, 1.0)
 	var band: Array = model.get("k_band", [0.6, 1.2])
-	return k * clampf(m, float(band[0]), float(band[1]))
+	return k * clampf(m, float(band[0]), float(band[1])) * _keep_of(id)
 
 
 ## The fewest a ground can be hunted down to (FLOOR_PAIRS); nests can be cleared to 0.
@@ -140,7 +154,9 @@ func step_day(id: String, st: Dictionary, day: int, world: Dictionary) -> Array:
 		out.append({"kind": "resettled", "id": id, "day": day})
 	if n > 0.0:
 		var g := float((model.get("season_growth", {}) as Dictionary).get(season, 1.0))
-		n += float(r.get("growth_r", 0.02)) * g * n * (1.0 - n / ke)
+		if String(r.get("kind", "")) == "nest":
+			g = (minf(g, 1.0) if rule("spring") <= 0.0 else g) * rule("growth")
+		n += float(r.get("growth_r", 0.02)) * g * n * (1.0 - n / maxf(ke, 0.001))
 		if season == "winter":
 			n -= n * float(model.get("winter_dieoff_per_day", 0.0))
 		n = clampf(n, minf(floor_of(id), n), ke)    # never past the land's keep; the floor only holds, never lifts
@@ -181,7 +197,7 @@ func take(id: String, st: Dictionary, count: int) -> int:
 func clear(id: String, st: Dictionary, day: int) -> void:
 	st["n"] = 0.0
 	st["cleared_day"] = day
-	st["resettle_day"] = day + int(rec(id).get("resettle_days", 30))
+	st["resettle_day"] = day + int(round(float(rec(id).get("resettle_days", 30)) * rule("resettle")))
 
 
 func is_cleared(st: Dictionary) -> bool:
@@ -208,7 +224,7 @@ func pressure(id: String, st: Dictionary, day: int, hour: float) -> float:
 	if is_cleared(st) or int(st.get("paused_until", -1)) > day:
 		return 0.0
 	var frac := float(st.get("n", 0.0)) / maxf(1.0, float(rec(id).get("capacity", 1)))
-	return frac * roam_of(season_of_day(day)) * activity_at(hour)
+	return frac * roam_of(season_of_day(day)) * activity_at(hour) * rule("raids")
 
 
 ## The chance a stalk succeeds: thick game and a moving hour help; reading the sign first helps more.

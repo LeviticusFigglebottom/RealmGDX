@@ -1,0 +1,17 @@
+{
+ "format": "realm-score/1", "id": "ballad", "title": "A ballad", "about": "one voice without words over one player's hands, as a people sings in its taverns", "use": "culture", "slower": 0.86, "seed": 71,
+ "meter": "4/4", "bpm": 88, "tonic": "C", "mode": "dorian", "room": "chamber", "lufs": -22, "layer_lufs": {"man": -20.5, "woman": -20.5}, "mono": true, "seconds": [45, 130], "most_a_second": 20,
+ "form": "intro A B A: the people's own tune (data/music/cultures.json, 'ballad' says whose hands and whose voice); each singer is a layer of its own, laid over the hands when somebody is there who sings",
+ "cast": ["man", "woman", "hand", "low", "beat"],
+ "players": {
+  "man": {"instrument": "singer_man", "role": "voice", "octave": 3, "pan": 0, "gain": -2.5, "layer": "man", "loose_ms": 16},
+  "woman": {"instrument": "singer_woman", "role": "voice", "octave": 4, "pan": 0, "gain": -2.5, "layer": "woman", "loose_ms": 16}
+ },
+ "figures": {}, "sections": {"intro": "home/intro", "A": "home/A", "B": "home/B"},
+ "order": [
+  {"sec": "intro", "hand": "@hand", "beat": "%beat-", "dyn": "mp"},
+  {"sec": "A", "man": "tune", "woman": "tune", "hand": "@hand-", "low": "bass-", "beat": "%beat-", "dyn": "mp"},
+  {"sec": "B", "man": "tune", "woman": "tune", "hand": "@hand-", "low": "bass-", "beat": "%beat-", "dyn": "mf"},
+  {"sec": "A", "mark": "A2", "man": "tune", "woman": "tune", "hand": "@hand-", "low": "bass-", "beat": "%beat-", "dyn": "mp", "rit": 0.72}
+ ]
+}

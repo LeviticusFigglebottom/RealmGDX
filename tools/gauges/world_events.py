@@ -41,7 +41,9 @@ def build():
     src = os.path.join(ROOT, "tools/gauges/world_events.cpp")
     if os.path.exists(BIN) and os.path.getmtime(BIN) > max(os.path.getmtime(p) for p in objs + [src]):
         return
-    subprocess.run(["g++", "-std=c++20", "-O2", "-Wall", "-Wextra", "-Wno-missing-field-initializers", "-Isrc", "-Itheme", src]
+    tokens = open(os.path.join(CH, "src/core_tokens.h"), encoding="utf-8").read()
+    has = ["-DHAS_SIEGE_LAID"] if "EK_SIEGE_LAID" in tokens else []          # sieges are events only since cloud U's history
+    subprocess.run(["g++", "-std=c++20", "-O2", "-Wall", "-Wextra", "-Wno-missing-field-initializers", "-Isrc", "-Itheme", *has, src]
                    + objs + ["-o", BIN, "-pthread"], cwd=CH, check=True)
 
 

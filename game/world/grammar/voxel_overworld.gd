@@ -1176,6 +1176,7 @@ func _group_far_trees(root: Node3D, groups: Dictionary) -> void:
 ## Removing them from the last one first is linear. Only the server's shapes go; the nodes are being freed anyway.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
+		CraftCellPatch.cancel_all(self)
 		release_flora_collision()
 
 

@@ -88,13 +88,23 @@
      "role": "secret",
      "purpose": "mortal_bower",
      "label": "the borrowed bed"
+    },
+    "larder": {
+     "at": [670, 315],
+     "half": [48, 44],
+     "floor": 28,
+     "ceil": 50,
+     "shape": "rect",
+     "role": "side",
+     "purpose": "hob_pantry",
+     "label": "the borrowed things"
     }
    },
    "edges": [
     {"a": "stair", "b": "pegs", "side_a": "n", "at_a": 30, "side_b": "s", "at_b": -40, "w": 52},
     {"a": "pegs", "b": "ring", "side_a": "e", "side_b": "w", "at_b": -40, "w": 52, "lock": {"id": "lock0", "kind": "lever", "key": "pegs"}},
     {"a": "ring", "b": "seats", "w": 52},
-    {"a": "ring", "b": "seats", "loop": true, "w": 40, "side_a": "e", "at_a": -20, "side_b": "e", "at_b": 20, "via": [[700, 130], [700, 500]]},
+    {"a": "ring", "b": "larder", "loop": true, "w": 40, "side_a": "e", "at_a": -20, "side_b": "n", "at_b": 20},
     {
      "a": "seats",
      "b": "hall",
@@ -106,13 +116,15 @@
      "lock": {"id": "lock1", "kind": "seal", "key": "seats"}
     },
     {"a": "hall", "b": "stair", "kind": "oneway", "from": "hall", "side_a": "w", "at_a": 90, "side_b": "s", "w": 40, "shortcut": true},
-    {"a": "pegs", "b": "bower", "w": 36, "h": 40, "secret": {"id": "sec0", "room": "bower", "tell": "draught"}}
+    {"a": "pegs", "b": "bower", "w": 36, "h": 40, "secret": {"id": "sec0", "room": "bower", "tell": "draught"}},
+    {"a": "larder", "b": "seats", "loop": true, "side_a": "s", "at_a": 20, "side_b": "e", "at_b": 20, "w": 40}
    ],
    "views": [{"kind": "window", "from": "stair", "to": "hall", "lo": [160, 34, 310], "hi": [256, 96, 350]}]
   }
  ],
  "links": [],
  "mission": {
+  "own": {"id": "bare_hook", "room": "larder", "at": "any", "piece": "shelf", "do": "Give something back", "line": "Shelves and shelves of other people's things, each with a name tied to it. One hook is bare, and the label on it is yours.", "after": "You hang up a spoon of your own. Somewhere in the hollow somebody says thank you, and nothing here will trip you now.", "does": {"mends": 40, "warns": true}},
   "boss": "hall",
   "rewards": [{"room": "hall", "kind": "relic", "tier": 2}, {"room": "bower", "kind": "cache", "secret": true, "tier": 1}],
   "traps": [{"room": "ring", "kind": "snare", "dc": 11}],
