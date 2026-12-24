@@ -468,7 +468,7 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 ## The keeper on the grain a ruler has sent while bread is dear: on its way, lost on the road, or just come ("" none).
 func _relief_said(keeper: int) -> String:
 	var s := _session()
-	var sid := s.active_settlement_id
+	var sid: int = s.active_settlement_id
 	var at := float(stall_cfg().get("dear_at", 1.5))
 	var goods: Array = (s.chronicle.call(&"prices", sid) as Dictionary).get("goods", [])
 	if not goods.any(func(g: Dictionary) -> bool: return String(g.get("theme_id", "")) == "grain" and float(g.get("index_ratio", 1.0)) >= at):
