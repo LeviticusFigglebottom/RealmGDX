@@ -243,6 +243,9 @@ static func hours_word(in_hours: float) -> String:
 ## What `a` remarks of the weather that is coming, in at most `room` characters ("" when there is nothing to say or it
 ## was said today). The old always, others one time in three.
 func sign_line(key: String, room: int) -> String:
+	var ill := ValleySickness.cough_line(director, key, room)
+	if ill != "":
+		return ill
 	var r := director.residents if director != null else null
 	var a := r.agent(key) if r != null else null
 	if a == null or director.gate == null or a.age == CHILD:
@@ -277,7 +280,13 @@ func answer(npc: int, old := false) -> String:
 	var t := String(pool[posmod(pick, pool.size())])
 	if not c.is_empty():
 		t = t.replace("{when}", when_word(_minute(), float(c["in_hours"]))).replace("{hours}", hours_word(float(c["in_hours"])))
+	if v != null and v.get(&"world") is ValleyWorld and (v.get(&"world") as ValleyWorld).region != null:
+		t += String((doc().get("river", {}) as Dictionary).get(String(WeatherActs.river_state(v)), ""))
 	var knee: Array = doc().get("knee", [])
+	var ws := WeatherActs.sim_of(v)
+	var dry: Array = doc().get("drought", [])
+	if ws != null and ws.dry_spell and not dry.is_empty() and not (String(c.get("state", "")) in ["rain", "storm"]):
+		return String(dry[posmod(pick, dry.size())]) + t
 	return (String(knee[posmod(pick, knee.size())]) if old and not knee.is_empty() else "") + t
 
 
@@ -367,7 +376,9 @@ func _call(c: Dictionary, l: Dictionary) -> bool:
 ## A shut stall while its keeper is in out of the weather: who is gone, when he is back, and who still trades. "" when
 ## the weather has sent no keeper in.
 func shut_stall_line() -> String:
-	if shelter != &"hard" or director == null or director.table == null or director.residents == null:
+	if shelter != &"hard":
+		return ValleySickness.shut_stall_line(director)
+	if director == null or director.table == null or director.residents == null:
 		return ""
 	var gone: Array = []
 	var still: Array = []
@@ -388,11 +399,12 @@ func shut_stall_line() -> String:
 	return out + (word("stall_still").format([" and ".join(PackedStringArray(still.slice(0, 2)))]) if not still.is_empty() else "")
 
 
-## A cloth over the counter of each stall nobody keeps while the weather is hard.
+## A cloth over the counter of each stall nobody keeps while the weather is hard, or a plague keeps the keepers in.
 func _cover_stalls() -> void:
 	var r := director.residents if director != null else null
 	var h := _minute() / 60.0
-	var want := shelter == &"hard" and h >= STALLS_FROM_H and h < STALLS_TO_H and r != null and r.places != null
+	var ill := ValleySickness.on(_valley())
+	var want := (shelter == &"hard" or ill != null and ill.plague) and h >= STALLS_FROM_H and h < STALLS_TO_H and r != null and r.places != null
 	if not want:
 		if _covers != null and is_instance_valid(_covers):
 			_covers.queue_free()
