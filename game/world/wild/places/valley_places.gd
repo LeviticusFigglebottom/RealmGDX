@@ -31,6 +31,7 @@ extends RefCounted
 
 const PROVIDER := "places"
 const CAND := "places:"
+const BASIN := Rect2(-256, -256, 512, 512)      # Belorgard's own page (WildCountry.CountryTerrain.basin)
 const REACH_DEFAULT_M := 5.0   # a place's prompt is offered this near (flat), unless wild_places.json valley.reach_m says
 const VANTAGE_PREFIX := "vantage:"
 const DISCOVER_M := 16.0       # a valley place is found within this when seen (wild_places.json valley.sight.sight_m)
@@ -167,6 +168,7 @@ func ensure_plan(lv: Node) -> void:
 	plan_list = lay["places"]
 	_plan_country(lv)
 	plan_list.append_array(country_list)
+	plan_list.append_array(_war_places(lv, w))
 	for r: Dictionary in country_nests:
 		nest_list.append({"id": String(r["id"]), "kind": String(r["kind"]), "pos": r["pos"]})
 	_build_markers(lv)
@@ -217,6 +219,21 @@ func _plan_country(lv: Node) -> void:
 	wc.add_scenic(_seed(lv), t, country_list, country_nests, float(wcn.rules.get("place_clear_m", 260.0)))
 	wn.set_country(country_nests)
 	country_ms = float(wc.stats.get("ms", 0.0)) + float(wcn.stats.get("ms", 0.0))
+
+
+## Cloud U: the places war makes in the open country today (WarPlaces): camps, lines, border posts, fresh battlefields. They come and
+## go with the day's plan and never stand where one of the country's own places does.
+func _war_places(lv: Node, w: ValleyWorld) -> Array:
+	var region: Object = w.get(&"region")
+	if region == null or region.get(&"design") == null:
+		return []
+	var t := WildCountry.RegionTerrain.new(region.get(&"design"), w.get(&"hamlet_places") if w.get(&"hamlet_places") is Array else [])
+	var out := WarPlaces.of_world(lv, t, BASIN)
+	for p: Dictionary in out:
+		var at: Vector3 = p["pos"]
+		p["pos"] = Vector3(at.x, t.height(at.x, at.z), at.z)
+	return out.filter(func(p: Dictionary) -> bool:
+		return country_list.all(func(c: Dictionary) -> bool: return Vector2((c["pos"] as Vector3).x - (p["pos"] as Vector3).x, (c["pos"] as Vector3).z - (p["pos"] as Vector3).z).length() > 30.0))
 
 
 func place_by_id(id: String) -> Dictionary:
@@ -343,7 +360,7 @@ func reach_of(id: String) -> float:
 	if not p.is_empty():
 		var poi := String(p["poi"])
 		var tpl := String((wp.places.get(poi, {}) as Dictionary).get("template", ""))
-		var bonus := float((wp.data.get("country", {}) as Dictionary).get("reach_bonus_m", 0.0)) if String(p.get("source", "")) == WildCountry.SOURCE else 0.0
+		var bonus := float((wp.data.get("country", {}) as Dictionary).get("reach_bonus_m", 0.0)) if String(p.get("source", "")) in [WildCountry.SOURCE, WarPlaces.SOURCE] else 0.0
 		return bonus + float((rm.get("places", {}) as Dictionary).get(poi, (rm.get("templates", {}) as Dictionary).get(tpl, rm.get("default", REACH_DEFAULT_M))))
 	var r := wn.rec(id)
 	if not r.is_empty():
@@ -500,7 +517,7 @@ func sight_m_of(id: String) -> float:
 	var base := float((wp.valley.get("sight", {}) as Dictionary).get("sight_m", DISCOVER_M))
 	var p := plan_row(id)
 	if not p.is_empty():
-		return float((wp.data.get("country", {}) as Dictionary).get("sight_m", base)) if String(p.get("source", "")) == WildCountry.SOURCE else base
+		return float((wp.data.get("country", {}) as Dictionary).get("sight_m", base)) if String(p.get("source", "")) in [WildCountry.SOURCE, WarPlaces.SOURCE] else base
 	return maxf(base, float(wcn.rules.get("sight_m", base)) if wn.is_country(id) else reach_of(id) + 6.0)
 
 

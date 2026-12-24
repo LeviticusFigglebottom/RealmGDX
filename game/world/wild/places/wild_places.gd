@@ -78,7 +78,7 @@ const SCENIC := "sc:"             # a scenic place's kind: sc:<id>; each stands 
 
 ## The whole of the wild places' data: the registry's kinds, the scenic places, the nature lane's set pieces.
 static func whole(acts: Dictionary) -> Dictionary:
-	return with_acts(with_acts(load_json(DATA_REL), load_json(SCENIC_REL)), acts)
+	return with_acts(with_acts(with_acts(load_json(DATA_REL), load_json(SCENIC_REL)), load_json(WarPlaces.ACTS_REL)), acts)
 
 
 ## The registry's POI ids (data/biomes/_pois.json), in registry order.

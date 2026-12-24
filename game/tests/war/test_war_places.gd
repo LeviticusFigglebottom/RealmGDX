@@ -1,0 +1,128 @@
+extends SceneTree
+## Cloud U: the places war makes in the open country (WarPlaces, pure; docs/cloud/u/WAR_PLACES.md), on the small net of
+## test_road_routes. Each check has its planted fault.
+##   WP1  a border post half way between two towns of two realms, none between towns of one; shut in war
+##   WP2  a besieged town has the lines before its gate, and the host in them no second camp
+##   WP3  a host that lies still has its camp beside the road; one on the march has none
+##   WP4  a battlefield is fresh for FRESH_DAYS and gone after; its card has the dead and both realms
+##   WP5  never on unfit ground, on Belorgard's page, on top of one another, or more than MAX
+##   WP6  every kind has a card, a way out of it, and words that fill
+## Run: godot --headless --path game --script res://tests/war/test_war_places.gd
+
+const RT := preload("res://tests/roadlife/test_road_routes.gd")
+
+var checks := 0
+var fails := 0
+
+
+func _initialize() -> void:
+	_run()
+	print("RESULT war_places %d checks, %d failed" % [checks, fails])
+	quit(1 if fails > 0 else 0)
+
+
+func _gate(id: String, ok: bool, what: String, detail := "") -> void:
+	checks += 1
+	fails += 0 if ok else 1
+	print("%s %s %s%s" % ["PASS" if ok else "FAIL", id, what, ("  [" + detail + "]") if detail != "" else ""])
+
+
+static func _roads() -> Dictionary:
+	var at := {"hub": Vector2.ZERO, "junction_1": Vector2(600, 0), "hamlet_1": Vector2(600, 800), "hamlet_2": Vector2(-900, 800), "edge_1": Vector2(1400, 0)}
+	var out := {}
+	for e: Array in [["r1", "hub", "junction_1"], ["r2", "hamlet_1", "junction_1"], ["r3", "hub", "hamlet_2"], ["r4", "hamlet_2", "hamlet_1"], ["r5", "junction_1", "edge_1"]]:
+		out[e[0]] = RT._road(at[e[1]], at[e[2]])
+	return out
+
+
+static func _w() -> Dictionary:
+	return {"day": 100, "basin": Rect2(-256, -256, 512, 512), "realms": {10: {"name": "Vararford", "enemies": []}, 20: {"name": "Haledor", "enemies": []}},
+		"towns": {1: {"pos": Vector2.ZERO, "radius": 54.0, "name": "Aford", "owner": 10}, 2: {"pos": Vector2(600, 800), "radius": 50.0, "name": "Beton", "owner": 20}, 3: {"pos": Vector2(-900, 800), "radius": 50.0, "name": "Cewold", "owner": 10}},
+		"hosts": [], "sieges": [], "battles": []}
+
+
+static func _of(rows: Array, poi: String) -> Array:
+	return rows.filter(func(r: Dictionary) -> bool: return r["poi"] == poi)
+
+
+func _run() -> void:
+	var net := RT._net()
+	var roads := _roads()
+	var yes := func(_p: Vector2) -> bool: return true
+	var plan := func(w: Dictionary) -> Array: return WarPlaces.plan(w, net, roads, yes)
+
+	var posts := _of(plan.call(_w()), "border_post")
+	var war := _w()
+	war["realms"][10]["enemies"] = [20]
+	var wposts := _of(plan.call(war), "border_post")
+	_gate("WP1", posts.size() == 2 and not bool(posts[0]["site"]["war"]) and String(posts[0]["site"]["story"]).contains("at peace") and String(wposts[0]["site"]["story"]).contains("at war"),
+		"a post on each road between two realms, open in peace, shut in war", str(posts.map(func(r: Dictionary) -> Array: return [r["id"], r["pos"]])))
+	var one := _w()
+	one["towns"][2]["owner"] = 10
+	_gate("WP1p", _of(plan.call(one), "border_post").is_empty(), "planted: one realm on both sides, no post")
+
+	var sg := _w()
+	sg["hosts"] = [{"id": 7, "realm": 10, "troops": 600, "road": "r2", "s": 95.0, "still": true}]
+	sg["sieges"] = [{"sid": 2, "host": 7, "realm": 10, "men": 600, "day": 97}]
+	var rows: Array = plan.call(sg)
+	var lines := _of(rows, "siege_lines")
+	var off := Vector2((lines[0]["pos"] as Vector3).x, (lines[0]["pos"] as Vector3).z).distance_to(Vector2(600, 800)) if not lines.is_empty() else 0.0
+	_gate("WP2", lines.size() == 1 and off > 80.0 and off < 160.0 and _of(rows, "war_camp").is_empty() and String(lines[0]["site"]["story"]).contains("600 men of Vararford lie before Beton"), "the lines before the gate, and no second camp", "%.0f m off; %s" % [off, str(lines)])
+	var lifted := sg.duplicate(true)
+	lifted["sieges"] = []
+	_gate("WP2p", _of(plan.call(lifted), "siege_lines").is_empty() and _of(plan.call(lifted), "war_camp").size() == 1, "planted: the siege lifted, the lines are gone and the host has its camp")
+
+	var camp := _w()
+	camp["hosts"] = [{"id": 8, "realm": 20, "troops": 300, "road": "r5", "s": 300.0, "still": true, "from": "Beton", "to": "Aford"}]
+	var c := _of(plan.call(camp), "war_camp")
+	var d := WarPlaces._point(roads["r5"], 300.0)[0] as Vector2
+	_gate("WP3", c.size() == 1 and Vector2((c[0]["pos"] as Vector3).x, (c[0]["pos"] as Vector3).z).distance_to(d) < 40.0, "a host that lies still has its camp by the road", str(c))
+	camp["hosts"][0]["still"] = false
+	_gate("WP3p", _of(plan.call(camp), "war_camp").is_empty(), "planted: on the march, none")
+
+	var b := _w()
+	b["battles"] = [{"id": 5, "pos": Vector2(620, -300), "day": 88, "year": 3, "a": 10, "b": 20, "dead": 212}]
+	var f := _of(plan.call(b), "battlefield")
+	_gate("WP4", f.size() == 1 and int(f[0]["site"]["source"]["dead"]) == 212 and f[0]["site"]["source"]["sides"] == [10, 20] and String(f[0]["site"]["story"]).contains("12 days ago"), "a battle of twelve days ago lies where it was fought", str(f))
+	b["day"] = 88 + WarPlaces.FRESH_DAYS + 1
+	_gate("WP4p", _of(plan.call(b), "battlefield").is_empty(), "planted: two months on it is no fresh field")
+
+	var many := _w()
+	for i in 30:
+		many["battles"].append({"id": 100 + i, "pos": Vector2(300 + 20 * i, -500), "day": 99, "year": 3, "a": 10, "b": 20, "dead": 9})
+	many["battles"].append({"id": 99, "pos": Vector2(50, 50), "day": 99, "year": 3, "a": 10, "b": 20, "dead": 9})
+	var m: Array = plan.call(many)
+	_gate("WP5", _clash(m) == "" and m.size() == WarPlaces.MAX and WarPlaces.plan(many, net, roads, func(_p: Vector2) -> bool: return false).is_empty(), "spaced, bounded, off Belorgard's page, never on unfit ground", _clash(m))
+	var bad := m.duplicate(true)
+	bad[0]["pos"] = bad[1]["pos"]
+	_gate("WP5p", _clash(bad) != "", "planted: two in one place are found")
+
+	var wp: Dictionary = WildPlaces.whole({})
+	var lame := _lame(wp)
+	_gate("WP6", lame.is_empty(), "every kind has a card with a way out and words", str(lame))
+	var cut := wp.duplicate(true)
+	(cut["templates"] as Dictionary).erase("war_camp")
+	_gate("WP6p", _lame(cut) == ["war_camp"], "planted: a kind without its card is found")
+
+
+static func _clash(rows: Array) -> String:
+	for i in rows.size():
+		var a: Vector3 = rows[i]["pos"]
+		if absf(a.x) < 256.0 and absf(a.z) < 256.0:
+			return "%s on Belorgard's page" % rows[i]["id"]
+		for j in i:
+			if (rows[j]["pos"] as Vector3).distance_to(a) < WarPlaces.SPACE_M - 0.01:
+				return "%s by %s" % [rows[i]["id"], rows[j]["id"]]
+	return ""
+
+
+static func _lame(wp: Dictionary) -> Array:
+	var out: Array = []
+	for k: String in ["war_camp", "siege_lines", "border_post"]:
+		var e: Dictionary = (wp["places"] as Dictionary).get(k, {})
+		var t: Dictionary = (wp["templates"] as Dictionary).get(String(e.get("template", "")), {})
+		var free := (t.get("choices", []) as Array).filter(func(c: Dictionary) -> bool: return String(c["id"]) == "leave")
+		var acts := (t.get("choices", []) as Array).filter(func(c: Dictionary) -> bool: return String(c["id"]) != "leave" and String(c.get("result", "")) != "")
+		if String(e.get("prompt", "")) == "" or free.size() != 1 or acts.is_empty():
+			out.append(k)
+	return out

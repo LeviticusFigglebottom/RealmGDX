@@ -369,6 +369,19 @@ static func load_words(man: Variant) -> String:
 	return "" if w.is_empty() else (String(w[0]) if w.size() == 1 else ", ".join(w.slice(0, -1)) + " and " + String(w[-1]))
 
 
+## The country's roads as a net (RoadRoutes.graph), {} without the open country; and its plan.
+func net() -> Dictionary:
+	return _net
+
+
+static func plan_of(lv: Node) -> Dictionary:
+	var w: Variant = lv.get(&"world")
+	var reg: Variant = (w as Object).get(&"region") if w is Object and w != null else null
+	if reg is Object and is_instance_valid(reg) and (reg as Object).get(&"design") is RegionDesign:
+		return ((reg as Object).get(&"design") as RegionDesign).plan
+	return {}
+
+
 ## Every Chronicle party on this country's ways now: {chronicle id: [its record on each road]} (tests, the map).
 func under_way() -> Dictionary:
 	return _under_way
@@ -456,9 +469,9 @@ func _ensure_roads(lv: Node) -> void:
 	_roads = build_roads(lv)
 	_net = {}
 	_under_way = {}
-	var reg: Variant = w.get(&"region") if w != null else null
-	if reg is Object and is_instance_valid(reg) and (reg as Object).get(&"design") is RegionDesign:
-		_net = RoadRoutes.graph(_roads, ((reg as Object).get(&"design") as RegionDesign).plan)
+	var plan := plan_of(lv)
+	if not plan.is_empty():
+		_net = RoadRoutes.graph(_roads, plan)
 	_facts_t = -INF                                  # another town's roads: the Chronicle's parties are read anew
 
 

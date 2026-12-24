@@ -1,0 +1,47 @@
+{
+ "format": "realm-war-places",
+ "schema_version": 1,
+ "doc": "Cloud U (docs/cloud/u/WAR_PLACES.md): the cards of the places war makes in the open country, joined to wild_places.json as nature_acts.json is (WildPlaces.with_acts). Where they stand and why: game/world/realm/war_places.gd. {lore_text} is the row's own story: whose men, how many, since when. The fresh battlefield uses wild_places.json's own battlefield.",
+ "reach_m": {"war_camp": 9.0, "siege_lines": 10.0, "border_post": 7.0},
+ "places": {
+  "war_camp": {"template": "war_camp", "title": "the host's camp", "prompt": "Go up to the host's pickets", "line": "Tents in rows, horse lines, cook fires. A picket has seen you long before you saw him.", "pay": 6, "lore": "story",
+   "occupants": {"day": "a picket, and men mending gear", "night": "a picket by his fire; the camp sleeps", "default": "a picket"}},
+  "siege_lines": {"template": "siege_lines", "title": "the besiegers' lines", "prompt": "Go up to the siege lines", "line": "A ditch, a bank of earth and wicker, and beyond it the shut gate of the town. Nobody here has washed in a week.", "pay": 8, "lore": "story",
+   "occupants": {"day": "men digging, and men watching the wall", "night": "watch fires all along the bank", "default": "men watching the wall"}},
+  "border_post": {"template": "border_post", "title": "the border post", "prompt": "Go up to the border post", "line": "A bar across the road, a hut, and two shields nailed up side by side.", "pay": 0, "lore": "story",
+   "occupants": {"day": "a guard with a ledger", "night": "a guard with a lantern", "default": "a guard"}}
+ },
+ "templates": {
+  "war_camp": {
+   "doc": "A host's camp by the road: hear whose it is, carry for the cooks by day, warm yourself; nobody robs a host.",
+   "states": ["day", "night"],
+   "choices": [
+    {"id": "ask", "text": "Ask whose host this is", "hint": "How many, and where they go.", "effect": {"lore": "story"}, "result": "{lore_text}"},
+    {"id": "help", "text": "Carry water and wood for the cooks ({pay} copper)", "hint": "Day work, once a day.", "effect": {"pay_cp": "{pay}", "once_per_day": true, "hours": "day"},
+     "result": "You carry until your arms shake. A cook counts {pay} copper into your hand and gives you the end of a loaf.", "refused_hours": "The fires are banked. Come back by day."},
+    {"id": "news", "text": "Ask what they have seen on the road", "hint": "A host's scouts have been everywhere.", "effect": {"lore": "rumour", "reveal": true}, "result": "{lore_text}"},
+    {"id": "leave", "text": "Go on your way", "effect": {}}
+   ]
+  },
+  "siege_lines": {
+   "doc": "The lines before a besieged town of the country. To fight in one is the matter of the walked siege (ValleySiege) in his own town; here he may ask, dig for pay, or carry bread and be remembered for it.",
+   "states": ["day", "night"],
+   "choices": [
+    {"id": "ask", "text": "Ask how the siege stands", "hint": "Whose men, how many, how long.", "effect": {"lore": "story"}, "result": "{lore_text}"},
+    {"id": "help", "text": "Dig in the ditch ({pay} copper)", "hint": "Day work, once a day, and arrows now and then.", "effect": {"pay_cp": "{pay}", "once_per_day": true, "hours": "day", "hurt": 0.05},
+     "result": "You dig till the light goes yellow. An arrow comes over, tired, and scores your sleeve. {pay} copper.", "refused_hours": "Nobody digs by night: a spade is loud. Come back by day."},
+    {"id": "news", "text": "Ask what lies round about", "hint": "They have eaten the country bare and know every yard of it.", "effect": {"lore": "rumour", "reveal": true}, "result": "{lore_text}"},
+    {"id": "leave", "text": "Go back the way you came", "effect": {}}
+   ]
+  },
+  "border_post": {
+   "doc": "Where one realm ends on the road and the next begins.",
+   "states": ["day", "night"],
+   "choices": [
+    {"id": "ask", "text": "Ask whose land this is", "hint": "Two realms, and how they stand.", "effect": {"lore": "story"}, "result": "{lore_text}"},
+    {"id": "news", "text": "Ask who has come through", "hint": "It is all in the ledger.", "effect": {"lore": "rumour", "reveal": true}, "result": "{lore_text}"},
+    {"id": "leave", "text": "Give your name and go through", "effect": {}}
+   ]
+  }
+ }
+}
