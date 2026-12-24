@@ -12,6 +12,7 @@ extends SceneTree
 ##   PB9  it lies with its front to its visitor, off the road, a few steps aside at the most (PoiBody.site)
 ##   PB11 it tells the ground it holds as the design's sites do (keep_rects, keep_clear): nature's set pieces and the woods keep off it
 ##   PB13 twenty seeds are twenty places: no two with nearly the same outline and heights (lead, 24 December); planted: a kind that
+##        ... and its house, its yard and its height are each asked by themselves (the lead, 24 Dec)
 ##        ignores its seed
 ##   PB15 windows: glass that is lit from dusk where somebody lives (PoiCanvas.pane), none in an empty house
 ##   PB14 the grass round it: short by its edge, longer by and by
@@ -302,10 +303,13 @@ const SEEDS := 20
 const ALIKE := 0.86            # as much of two outlines and heights the same, metre by metre: one plan twice
 const ALIKE_PAIRS := 2         # of 190 pairs: chance may bring two together
 
+const TOP := Vector2i(-99, -99)      # in an outline: how high its highest thing is, in half metres
+
 ## What stands where, by the metre: cell -> how high (in steps of a metre and a half).
 static func outline(kind: String, seed_v: int) -> Dictionary:
 	var c: PoiCanvas = PoiBody.make(PoiBody.spec_of(kind, seed_v, LANDS[0][0], LANDS[0][1], {"only_canvas": true}), false)["canvas"]
 	var out := {}
+	var top := 0
 	for k in range(4, c.sz - 4, 8):
 		for i in range(4, c.sx - 4, 8):
 			var t := -1
@@ -313,14 +317,16 @@ static func outline(kind: String, seed_v: int) -> Dictionary:
 				t = maxi(t, c.vol.get_column_top(mini(i + q.x, c.sx - 1), mini(k + q.y, c.sz - 1)))
 			if t > c.gy + 1:                                 # what lies flat is no layout
 				out[Vector2i(i / 8, k / 8)] = (t - c.gy) / 12
+				top = maxi(top, t - c.gy)
+	out[TOP] = top / 4
 	return out
 
 
 static func alike(a: Dictionary, b: Dictionary) -> float:
 	var same := 0
 	for q: Vector2i in a:
-		same += int(b.has(q) and absi(int(b[q]) - int(a[q])) <= 1)
-	return float(same) / float(maxi(a.size() + b.size() - same, 1))
+		same += int(q != TOP and b.has(q) and absi(int(b[q]) - int(a[q])) <= 1)
+	return float(same) / float(maxi(a.size() - int(a.has(TOP)) + b.size() - int(b.has(TOP)) - same, 1))
 
 
 static func twins(outs: Array) -> Array:
@@ -343,7 +349,39 @@ func _gate_layouts(kind: String) -> void:
 	for i in SEEDS:
 		outs.append(outline(kind, from_seed + i * 13))
 	var t := twins(outs)
-	_gate("PB13", int(t[0]) <= ALIKE_PAIRS, kind + ": twenty seeds are twenty places", "%d of 190 pairs are one plan; most alike %.2f, on average %.2f" % t)
+	var a := asked(outs)
+	_gate("PB13", int(t[0]) <= ALIKE_PAIRS and String(a[3]) == "", kind + ": twenty seeds are twenty places",
+		"%d of 190 pairs are one plan; most alike %.2f, on average %.2f; " % t + "house alike %.2f, yard alike %.2f, %d heights%s" % a)
+
+
+## The lead's three questions (24 Dec, the windmill eight times): what stands tall, what lies about it, and how high it is, each by
+## itself: on average no more than HOUSE_ALIKE and YARD_ALIKE of two houses and two yards the same, and HEIGHTS different heights, by the half metre.
+## A kind that has no tall part, or nothing about it, is not asked for that one. [house, yard, heights, what fails]
+const TALL := 2                # steps of a metre and a half: from here on it is the house, below it the yard
+const HOUSE_ALIKE := 0.75
+const YARD_ALIKE := 0.60
+const HEIGHTS := 4
+
+static func asked(outs: Array) -> Array:
+	var houses: Array = []
+	var yards: Array = []
+	var tops := {}
+	for o: Dictionary in outs:
+		var h := {}
+		var y := {}
+		for q: Vector2i in o:
+			if q == TOP:
+				continue
+			(h if int(o[q]) >= TALL else y)[q] = o[q]
+		houses.append(h)
+		yards.append(y)
+		tops[int(o.get(TOP, 0))] = true
+	var hs := houses.all(func(h: Dictionary) -> bool: return h.size() >= 4)
+	var ys := yards.all(func(y: Dictionary) -> bool: return y.size() >= 4)
+	var ha := float(twins(houses)[2]) if hs else 0.0
+	var ya := float(twins(yards)[2]) if ys else 0.0
+	var says := (" [one house]" if ha > HOUSE_ALIKE else "") + (" [one yard]" if ya > YARD_ALIKE else "") + (" [one height]" if hs and tops.size() < HEIGHTS else "")
+	return [ha, ya, tops.size(), says]
 
 
 static func act_seen(kind: String, choice: String, before: Dictionary, plant := false) -> bool:
@@ -376,6 +414,6 @@ func _planted(wp: WildPlaces) -> void:
 	var none := keeps_nothing("windmill", {"keep_rects": [], "keep_clear": []}, {"mid": Vector2.ZERO, "yaw": 0.0}) != "" \
 		and keeps_nothing("windmill", {"keep_rects": [Rect2(-wm * 2.0, wm * 4.0)], "keep_clear": [Vector3(0, 0, minf(wm.x, wm.y) + 1.0)]}, {"mid": Vector2.ZERO, "yaw": 0.0}) != ""      # its corners open
 	var one := outline("windmill", 11)
-	none = none and int(twins([one, one, one])[0]) == 3
+	none = none and int(twins([one, one, one])[0]) == 3 and String(asked([one, one, one])[3]).contains("one house") and String(asked([one, one, one])[3]).contains("one height")
 	_gate("PB10", clean and stone and hung and act and unseen and none, "the same looks catch a stone on the spot, a floor on air, an act of no card, an act nobody sees, a body that keeps no ground, a kind that ignores its seed",
 		"%s" % [[clean, stone, hung, act, unseen, none]])
