@@ -5,6 +5,7 @@ extends SceneTree
 ##   WC2  PLANTED FAULT: nobody carries it: an hour later the watch still does not know
 ##   WC3  with the word carried, the watch knows within the hour
 ##   WC4  and comes: the arrest card is before him while he stands in the square
+##   WF0  the granary burns (a thatch the day has wetted only smokes: then the sky is dried first)
 ##   WF1  PLANTED FAULT: the granary's fire is no word to the town
 ##   WF2  the same evening the town's trouble is the fire, and most of whom he asks speak of it
 ##   WF4  with the granary gone nobody praises the harvest; and only who knows it was he says so
@@ -138,9 +139,16 @@ func _run() -> void:
 
 	# The granary, burnt in the afternoon with nobody by.
 	await _to_hour(16)
-	preload("res://tests/life/life_journey.gd").dry_sky(lv)      # wet thatch only smokes (cloud WE)
 	ValleyDeeds.planted_mute_fire = true
-	d.burn_granary(0, ValleyDeeds.GRANARY_POS + Vector3(-5.0, 0.0, 1.0), [])
+	# A wet thatch only smokes (cloud WE): the day this world draws may be a wet one, and this row asks after a fire that took.
+	var ws := WeatherActs.sim_of(lv.session)
+	print("      the sky at four: %s, the thatch %s" % [ws.weather_state, "would burn" if WeatherActs.thatch_refuses(lv.session) == &"" else "refuses: " + String(WeatherActs.thatch_refuses(lv.session))])
+	if WeatherActs.thatch_refuses(lv.session) != &"":
+		ws.set_weather_override("clear")
+		ws.ground_soak_bps = 0
+		ws.ground_snow_bps = 0
+	var fire := d.burn_granary(0, ValleyDeeds.GRANARY_POS + Vector3(-5.0, 0.0, 1.0), [])
+	_ok("WF0", not fire.has("smoulder") and bool((lv.session.get_structure_state(0) as Dictionary).get("granary_burned", false)), "the granary's thatch took fire", String(WeatherActs.thatch_refuses(lv.session)))
 	await _to_hour(18)
 	d.update_town_pressure()
 	var mute := await _speak_of_fire()

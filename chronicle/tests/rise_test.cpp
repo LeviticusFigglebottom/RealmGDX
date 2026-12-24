@@ -14,6 +14,7 @@
 //   [6] rich towns: twin worlds at war, the realm's towns prosperous and trading in one: a larger host;
 //   [7] a living world over 300 years: leagues form, a league partner's war carries the league as its cause in why(),
 //       and the league's threat is named in the chain.
+#include <algorithm>
 #include <cstdio>
 #include <string>
 #include <vector>
