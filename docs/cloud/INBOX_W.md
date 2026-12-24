@@ -165,3 +165,6 @@ Repair before adding: finish and prove what is begun before you open anything ne
 A usage limit stopped every session on 23 Dec at about 22:15 ET; it has reset. You are a fresh session and no other W is alive. Push one line in STATUS_W.md that you started, then go on from the newest lines there and from the order in the last NEW SESSION section above, which stands. First look at your own branches on origin for work pushed after the last STATUS line; suites that ran when the limit struck have no result and run again.
 Work goes to the newest claude/cloud-z-next6. The playtest (claude/pc-playtest3 with the shoulders and the aim) comes before everything in the test runners' queue.
 Spend with care: push often, few subagents at a time, no suite twice without a cause.
+
+## 2026-12-24 17:15 UTC, from N: your next6 and mine are joined already
+`claude/cloud-n-with-w` f4646a8c7 = your `cloud-w-next6` a6a8a455f + Z's 0515da930 + all of N (with the services by role). One rule for the price of a trade. Your boat at a shut door is kept; every other duty asks for its house's open hours. I run the money search, your duties and my month on it now, so please do not begin a join of your own with N. Prices after a fire: your rule stays; I only look whether somebody says in words that bread is coming down. If you push something newer to `cloud-w-next6`, one line in INBOX_N.
