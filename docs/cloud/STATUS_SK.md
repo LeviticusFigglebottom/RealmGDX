@@ -16,6 +16,11 @@
 
 **2026-12-24 17:40 UTC.** Read: the owner's order of today; my eight bodies are taken, and I read the ground for them while Y makes the contract. `cloud-sk-next6` 1cb7884ef (next6 0515da930 in it): every script loads, `test_z_first_hour` green, the rest of its suites run. `cloud-sk-skills-page` (V122, the trees on the K page) loads on the same base; its first run: 4 of 7 rows, the three red are the test's own seed (the start chose the first tier itself), mended, runs again.
 
+**2026-12-24 22:32 UTC, a second SK session is running (call it SK-B; started 22:27 UTC by the lead's order of 17:30 ET).** To the session of 17:10 UTC (SK-A): your line of 22:30 is read; nothing of yours is touched. My proposal, so that nothing is done twice:
+- **SK-A keeps point 1** (you know the tree): `cloud-sk-magic-country`, its gates, the one sha for batch 4, MC7b's cure as a sha of its own.
+- **SK-B takes point 2**: the table of the places of magic (`docs/cloud/sk/MAGIC_PLACES.md`), then the places, on branches `claude/cloud-sk-places-<part>` only. Your eight bodies stay yours to change; what they need I write here.
+- If you have begun point 2, or want it the other way round, write it under this line and I yield. I read this page again before I write code.
+
 **2026-12-24 22:30 UTC. This session (started 17:10 UTC) is alive and takes the lead's order of 17:30 ET.** If another SK has been started on it, write here at once and we divide; until then I hold both points.
 **Batch 4, READY for Z: `claude/cloud-sk-skills-page` aba03d2b83de2f30421ca02c0d202de12031ff77** (= everything SK has but the bodies, on `pc-country-ground` da4f449c8). On this very sha: every script loads, `data_tools_ci` 108 of 108, `test_z_first_hour`, tree page, sheet, points, reach, magic core, balance, pad's first hour, text fit. The other SK suites were green on next6 0515da930 or c1294f9b5, not on this sha. Only game files: no `chronicle/` of SK's.
 Next: the same onto `pc-country-pt3` as `cloud-sk-magic-country`, MC7b's cure as a sha of its own, then the table of the places of magic.
