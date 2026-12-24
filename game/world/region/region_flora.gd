@@ -267,7 +267,8 @@ func choose_home(x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, ro
 		b["forest_weight"] = maxf(float(b["forest_weight"]), _woods * near)
 	var got := _choose_of(e, 61, "home", x, z, gi, gj, s, b, road, clump, copse)
 	if not _home_as.is_empty() and got.size() > 1:
-		got.append(got[0])                               # the scatter asks the temperate kind how steep it may stand
+		got.append(got[0])                               # the scatter asks the temperate kind how steep it may stand,
+		got.append(bool(got[1]))                         # and gives a low plant no room where its tree had none
 		var now := _of_climate(String(got[0]), bool(got[1]), gi, gj, s, road)
 		if now == "":
 			return [""]

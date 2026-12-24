@@ -34,6 +34,7 @@ var reach_k := 1.0                     # REACH of the preset in force
 var _dirty := false
 var _task := -1
 var _out := {}
+var _gone := {}                         # cell -> {spot: true}: plants taken away (tree_stock.gd), left out of every set drawn
 var _far := {}                         # species -> {quad: buffer}
 var _far_shape := {}                   # species -> [outline, size, tint]
 var _far_dirty := {}                   # [outline, tile] -> true
@@ -57,6 +58,45 @@ static func pose(xf: Transform3D, tree: bool) -> Transform3D:
 static func size_class(xf: Transform3D) -> int:
 	var u := NatureDesign.h2(int(floor(xf.origin.x * 16.0 + 0.5)), int(floor(xf.origin.z * 16.0 + 0.5)), 4113)
 	return 0 if u < 0.12 else (1 if u < 0.34 else (2 if u < 0.66 else (3 if u < 0.88 else 4)))
+
+
+## The 1/16 m place a plant stands on: its name in the world.
+static func spot(x: float, z: float) -> Vector2i:
+	return Vector2i(int(floor(x * 16.0 + 0.5)), int(floor(z * 16.0 + 0.5)))
+
+
+## The plant at `at` (spot) is drawn no more, near or far, on whatever page it comes; `on` false: it is drawn again.
+func leave_out(at: Vector2i, on: bool) -> void:
+	var k := Vector2i(int(floor(float(at.x) / 16.0 / CELL_M)), int(floor(float(at.y) / 16.0 / CELL_M)))
+	var now := _gone.duplicate(true)               # the workers read the old one
+	if not now.has(k):
+		now[k] = {}
+	if on:
+		now[k][at] = true
+	else:
+		(now[k] as Dictionary).erase(at)
+	if (now[k] as Dictionary).is_empty():
+		now.erase(k)
+	_gone = now
+	_dirty = true
+	var quad := Vector2i(int(floor(float(at.x) / 16.0 / 128.0)) * 128, int(floor(float(at.y) / 16.0 / 128.0)) * 128)
+	for id: Array in _far_nodes:
+		if id[1] == _tile_of(quad) or (id[1] == _tile_of(Vector2i.ZERO) and maxi(absi(at.x), absi(at.y)) <= 256 * 16):
+			_far_dirty[id] = true
+
+
+## The buffers of a cell without the plants taken away.
+func _left(list: Array, k: Vector2i) -> Array:
+	return list if not _gone.has(k) else list.map(func(b: PackedFloat32Array) -> PackedFloat32Array: return without(b, _gone))
+
+
+static func without(b: PackedFloat32Array, gone: Dictionary) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	for o in range(0, b.size(), STRIDE):
+		var k := Vector2i(int(floor(b[o + 3] / CELL_M)), int(floor(b[o + 11] / CELL_M)))
+		if not gone.has(k) or not (gone[k] as Dictionary).has(spot(b[o + 3], b[o + 11])):
+			out.append_array(b.slice(o, o + STRIDE))
+	return out
 
 
 ## {cell: buffer} of a list of plants (world transforms). Any thread.
@@ -133,9 +173,13 @@ func _far_step() -> void:
 		jobs.append([id2, rows])
 	_far_dirty = {}
 	_far_out = {}
+	var gone := _gone
 	_far_task = WorkerThreadPool.add_task(func() -> void:
 		var out := {}
 		for j: Array in jobs:
+			if not gone.is_empty():
+				for r: Array in j[1]:
+					r[0] = (r[0] as Array).map(func(b: PackedFloat32Array) -> PackedFloat32Array: return without(b, gone))
 			var buf := _join_far(j[1])
 			out[j[0]] = [buf, _far_box(buf), _far_size(buf)]
 		_far_out = out, false, "far trees")
@@ -317,11 +361,12 @@ func _process(_dt: float) -> void:
 			for f in focus:
 				d = minf(d, c.distance_to(Vector2(f.x, f.z)))
 			if d < reach + half:
-				mid.append_array(mine[k])
+				var row := _left(mine[k], k)
+				mid.append_array(row)
 				if d < NEAR_M * reach_k + half:
-					near.append_array(mine[k])
+					near.append_array(row)
 				if d < (SHADE_M if tree else NEAR_M) * reach_k + half * 0.3:
-					dusk.append_array(mine[k])
+					dusk.append_array(row)
 		jobs.append([v, mid, near, bank.call(&"shade_of", v), bank.call(&"mid_of", v), dusk])
 	_out = {}
 	_task = WorkerThreadPool.add_task(_fill.bind(jobs, _at.duplicate(), NEAR_M * reach_k, _out), true, "flora field")
