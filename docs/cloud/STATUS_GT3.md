@@ -2,16 +2,15 @@
 
 ## HANDOFF 23 Dec
 
-(state of 18:54 UTC, renewed by a script every quarter of an hour)
+(state of 19:09 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
 **Branches of mine:** only `claude/cloud-gt3-runner`: the scripts I run with and the queue as it stood (README there; works as it is, no game code, nothing to merge). `claude/cloud-gt3-peoples` is an older session's.
 
 **Session of 24 December, second one (since 17:06 UTC, after the usage limit; a fresh box). Next steps, in the lead's order (INBOX 24 Dec 12:10 ET, 23 Dec 19:20 ET):**
-1. New requests on claude/pc-playtest3, claude/prod-motion-shoulders, claude/prod-weapons-aim, claude/prod-ui-player-words go first, whenever they come.
-2. 1224_173557_country, 1224_030402_worldgen (prod-worldgen-shapes), 1224_180226_worldgen and 1224_171704_worldgen (prod-worldgen-home 8436e257), 1224_023229_worldgen (water).
-3. (1224_171650_weapons is done.) 1224_025705_chart-survey, 1224_173052_creatures and 025722_chart-survey-b (they replace 005753), then the leftovers of 23 December in the table.
+1. The order is `gate/QUEUE.md` of 24 December 14:20 ET (one list for all runners, taken in PARTS; struck requests are named there). Parts of others' requests are answered in RES files ending in `_gt3`.
+2. Then 1224_184226_worldgen (prod-worldgen-country 86450d4b), 1224_182119_worldgen with its base rows 182130 (places), 1224_173052_creatures, the two chart-survey lists.
 Each RES file continued today has today's rows on top and the earlier sessions' part below under a heading of its own.
 
 **Which tests prove what**
@@ -39,24 +38,16 @@ Each RES file continued today has today's rows on top and the earlier sessions' 
 
 | request | branch, commit | done | running (lost if the box goes) | waiting |
 |---|---|---|---|---|
-| 1223_161446_motion | claude/prod-motion-swim-one f133c89ee | 0 green, 0 not | - | test_config_live_camera.on_78f6c796, test_defeat_frame.on_78f6c796, test_items_valley_live.on_78f6c796, test_shipped_cache_fresh.on_78f6c796, test_sleep_frame.on_78f6c796, test_strike_window.on_78f6c796, test_tight_camera.on_78f6c796 |
-| 1223_162523_worldgen | claude/prod-worldgen-water 4a4ee9105 | 0 green, 0 not | - | test_great_water_plant_dry.on_a289a286, test_great_water_plant_mountain.on_a289a286, test_great_water_plant_puddle.on_a289a286, test_great_water_seeds_4.on_a289a286 |
-| 1223_163937_motion | claude/prod-motion-swim-one 08002f070 | 0 green, 0 not | - | test_n_water_rules.on_78f6c796 |
-| 1223_174337_worldgen | claude/prod-worldgen-water 43174f3a8 | 0 green, 0 not | - | test_great_water_word.on_a289a286, test_great_water_word_plant_forget.on_a289a286.MUST_FAIL, test_great_water_word_plant_old.on_a289a286.MUST_FAIL |
 | 1223_180636_creatures | claude/prod-roost-beast 2e38a2e42 | 0 green, 0 not | - | test_creature_voices.on_63390e37 |
-| 1224_023229_worldgen | claude/prod-worldgen-water a289a2864 | 0 green, 0 not | - | test_every_script_loads, test_great_water, test_out_of_the_water, test_region_pages, test_region_plan, test_region_sweep |
 | 1224_025705_chart-survey | claude/prod-ui-chart-survey 16d80cc18 | 0 green, 0 not | - | test_compass_goal, test_every_script_loads, test_hud_layout, test_map_truth, test_pad_reach_all_screens, test_playable_wave4_wiring, test_player_screens, test_player_words, test_text_fit_largest, test_told_spell_keys, test_ui_safe_zone, test_whole_notices |
 | 1224_025722_chart-survey-b | claude/prod-ui-chart-survey 16d80cc18 | 0 green, 0 not | - | test_map_old_save, test_mouse_capture_modals, test_pages_ahead, test_playable_wave5_integrated, test_sk_lore, test_ui_skin, test_z_long_play |
-| 1224_030402_worldgen | claude/prod-worldgen-shapes 9715e9a1b | 9 green, 7 not | - | test_region_sweep, test_settlement_actors, test_settlement_build, test_settlement_people, test_settlement_reasons, test_settlement_services |
-| 1224_171704_worldgen | claude/prod-worldgen-home f9c0508bc | 1 green, 3 not | - | data_tools.on_86450d4b, test_every_place_stands.on_86450d4b, test_every_place_stands_b.on_86450d4b, test_home_land.on_86450d4b, test_kept_ground.on_86450d4b, test_land_of.on_86450d4b, test_region_far.on_86450d4b, test_region_landforms.on_86450d4b, test_region_sweep.on_86450d4b, test_settlement_people.on_86450d4b, test_z_belorgard_fit.on_86450d4b |
 | 1224_173052_creatures | claude/prod-roost-beast 63390e37b | 0 green, 3 not | - | test_barrow_halls, test_beast_hunt, test_beast_warns, test_biome_fauna, test_creatures, test_db_kinds, test_dungeon_roost, test_every_script_loads, test_fauna_life, test_lord_bodies, test_roost_beast, test_site_dungeon_build, test_site_dungeon_plan, test_wild_monsters |
-| 1224_173557_country | claude/pc-country 7b80328fc | 9 green, 1 not | - | test_overhaul_p4_valley_world.on_163e5867 |
-| 1224_180226_worldgen | claude/prod-worldgen-home 8436e2571 | 7 green, 0 not | test_out_of_the_water | test_every_script_loads, test_settlement_doors |
-| 1224_180834_country | claude/pc-country 163e5867d | 4 green, 1 not | - | test_site_puzzles_by_hand_only_borrowed_supper, test_site_puzzles_by_hand_only_drowned_choir, test_site_puzzles_by_hand_only_house_that_counts, test_site_puzzles_by_hand_only_last_shift, test_site_puzzles_by_hand_only_s10_, test_site_puzzles_by_hand_only_s11_, test_site_puzzles_by_hand_only_s12_, test_site_puzzles_by_hand_only_s5_, test_site_puzzles_by_hand_only_s6_, test_site_puzzles_by_hand_only_s7_, test_site_puzzles_by_hand_only_s8_, test_site_puzzles_by_hand_only_s9_, test_site_puzzles_by_hand_only_tower_downward, test_site_puzzles_by_hand_only_widows_light |
+| 1224_174114_nature_gt3 | claude/prod-nature-dry 20ab51842 | 0 green, 0 not | - | test_camp_ground, test_home_land, test_home_plants, test_out_of_the_water, test_tree_stock |
+| 1224_180226_worldgen | claude/prod-worldgen-home 8436e2571 | 8 green, 2 not | test_every_script_loads | - |
 | 1224_182119_worldgen | claude/prod-worldgen-places c63762ad2 | 0 green, 0 not | - | test_place_ground, test_poi_setpieces, test_region_sites, test_settlement_placement, test_settlement_planner, test_wild_country_data, test_wild_country_encounters |
 | 1224_182130_worldgen | claude/prod-worldgen-home 8436e2571 | 0 green, 0 not | - | test_poi_setpieces, test_wild_country_encounters |
 | 1224_184226_worldgen | claude/prod-worldgen-country 86450d4bc | 0 green, 0 not | - | test_biome_flora, test_biome_looks, test_far_water, test_hamlets_whole, test_home_land_climate, test_region_pages, test_region_plan, test_region_sites, test_ways_ridden_set_0, test_ways_ridden_set_1, test_ways_ridden_set_2, test_ways_ridden_set_3, test_ways_ridden_set_4, test_ways_ridden_set_5, test_ways_ridden_set_6 |
-| 1224_184440_weapons | claude/prod-weapons-aim 36c1defc0 | 10 green, 1 not | test_shoulder_closed, test_shot_as_drawn | test_anim_events, test_arms_worn, test_bout_and_guard, test_cover, test_life_companions, test_overhaul_p6a_weapons, test_overhaul_p6b_live_combat, test_projectile_aim, test_ride_pose, test_shots_and_shrubs, test_soles, test_throwing, test_windup_pose_face, test_z_first_hour |
+| 1224_184440_weapons | claude/prod-weapons-aim 36c1defc0 | 24 green, 1 not | test_bout_and_guard, test_life_companions | - |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
