@@ -21,6 +21,8 @@ const DEEP_MIN_M := 1.0                  # foundations go this far under the flo
 const DEEP_MAX_M := 6.0
 const DID_DAYS := 8                      # what was done here is seen for so many days
 const EARTH: Array[String] = ["ground", "soil", "path", "sand", "ash", "char", "snow", "moss", "stain", "accent"]      # what lies on the ground
+const SHIFTS := 8
+const SHIFT_M := 6.0
 const FRAY := 7                          # a ground patch frays out over so many voxels
 const CROSSINGS: Array[String] = ["bridge", "channel"]      # these stand only where worldgen laid them, with a bank at either end
 const LAYS: Array[String] = ["level", "open"]
@@ -142,9 +144,13 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 	var open := String(row(kind).get("lay", "level")) == "open"
 	var best := {}
 	var best_s := INF
-	for k in 16:
-		var yaw := TAU * float(k) / 16.0
+	for k in 16 * (1 + SHIFTS):                                  # no way it can face is clear: a few steps aside, still within its call
+		if k == 16 and bool(best["clear"]):
+			break
+		var yaw := TAU * float(k % 16) / 16.0
 		var mid := at - turn(spot, yaw)
+		if k >= 16:
+			mid += Vector2.from_angle(TAU * float(k / 16 - 1) / float(SHIFTS)) * SHIFT_M
 		var lo := INF
 		var hi := -INF
 		var s := 0.0
@@ -164,6 +170,7 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 			s += 400.0
 			clear = false
 		s += (hi - lo) * (1.0 if open else 4.0)
+		s += 3.0 if k >= 16 else 0.0
 		s -= clampf(t.road_edge(mid.x, mid.y) - t.road_edge(at.x, at.y), -6.0, 6.0) * 0.15      # its back is to the wild
 		if s < best_s - 0.0001:
 			best_s = s

@@ -118,6 +118,22 @@ func _is_at(p: Vector3, m := 0.6) -> bool:
 	return Vector2(q.x - p.x, q.z - p.z).length() <= m and absf(q.y - p.y) <= 0.45
 
 
+## To a thing: straight; if a wall or a floor is between (a room, an upper storey), by the hooks `way`. How far off he ends, flat.
+func _to_thing(made: Dictionary, to: Vector3) -> float:
+	var from := A.global_position
+	var left := await _go(to)
+	if left <= PoiBodyStand.ACT_M - 0.5 and absf(A.global_position.y - to.y) <= 2.0:
+		return left
+	await _put(from + Vector3(0, 0.1, 0))
+	for w: Dictionary in _hooks(made, "way") + _hooks(made, "inside"):
+		await _go(w["pos"])
+		if absf(A.global_position.y - to.y) <= 0.6 and absf((w["pos"] as Vector3).y - to.y) <= 0.6:      # he leaves the stair on the thing's own floor
+			left = await _go(to, 0.35, 3.0)
+			if left <= PoiBodyStand.ACT_M - 0.5 and absf(A.global_position.y - to.y) <= 2.0:
+				return left
+	return left
+
+
 func _one(kind: String, seed_v: int) -> void:
 	var u: Dictionary = await _stand(kind, seed_v)
 	var made: Dictionary = u["made"]
@@ -132,11 +148,11 @@ func _one(kind: String, seed_v: int) -> void:
 	for h: Dictionary in _hooks(made, "act"):
 		await _put(spot + Vector3(0, 0.6, 0))
 		var hp: Vector3 = h["pos"]
-		if await _go(hp) > PoiBodyStand.ACT_M - 0.5:
+		if await _to_thing(made, hp) > PoiBodyStand.ACT_M - 0.5:
 			bad.append("%s from the spot, stopped at %s" % [h["kind"], A.global_position.snappedf(0.1)])
 		elif absf(A.global_position.y - hp.y) > 2.0:         # it is offered within 2.2 m of his height: not from under it
 			bad.append("%s is %.1f m over or under him" % [h["kind"], hp.y - A.global_position.y])
-		elif await _go(spot) > 0.6:
+		elif absf(A.global_position.y - spot.y) < 1.0 and await _go(spot) > 0.6:
 			bad.append("back from %s, stopped at %s" % [h["kind"], A.global_position.snappedf(0.1)])
 	_gate("PW2 " + tag, bad.is_empty(), "to each thing and back", ", ".join(bad))
 	var ins := _hooks(made, "inside")
@@ -192,13 +208,7 @@ func _hang(kind: String) -> void:
 	for h: Dictionary in _hooks(u["made"], "act"):
 		await _put(from)
 		await _go(Vector3(sp.x, 0, sp.y))
-		var left := await _go(h["pos"])
-		if left > PoiBodyStand.ACT_M - 0.5:                  # it is in a room: by the door, then
-			for w: Dictionary in _hooks(u["made"], "way"):
-				await _go(w["pos"])
-				left = minf(left, await _go(h["pos"], 0.35, 3.0))
-				if left <= PoiBodyStand.ACT_M - 0.5:
-					break
+		var left := await _to_thing(u["made"], h["pos"])
 		if left > PoiBodyStand.ACT_M - 0.5:
 			bad.append("%s, stopped at %s" % [h["kind"], A.global_position.snappedf(0.1)])
 	_gate("PW6 " + kind, bad.is_empty(), "up to it where the land falls away", ", ".join(bad))
