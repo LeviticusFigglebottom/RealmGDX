@@ -155,7 +155,7 @@ func _ways_out(_was: int) -> void:
 				var far := Vector2(v.player_actor.global_position.x, v.player_actor.global_position.z).length()
 				_ok("ESCAPE", "out: he is past the last house, banished, and hunted", far > 70.0 and not lw.serving(0) and bool(_plot().outlaw) and lw.bounty(0) > 0, "%.0f m, %s" % [far, str(lw.record(0)).left(120)])
 				var cell_save := v.quick_save_base          # the border keeps a save of its own: the one in the cell is wanted again
-				v.quick_save_base = cell_save.get_basename() + "_border." + cell_save.get_extension()
+				v.quick_save_base = OS.get_user_data_dir().path_join("cell_border.rlmsav")
 				await _border(lw)
 				v.quick_save_base = cell_save
 		elif not caught:
