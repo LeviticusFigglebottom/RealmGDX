@@ -4328,10 +4328,10 @@ func _hand_turn() -> Vector2:
 
 ## Where a shot should leave from and how fast, so that it lands under the crosshair (AimSolver, spec 5.2):
 ## {muzzle, velocity, aim_point, aim_hit, soft_locked, on_body}.
-func _solve_shot(speed: float, gravity: float, muzzle_forward := 0.55) -> Dictionary:
+func _solve_shot(speed: float, gravity: float, muzzle_forward := 0.55, hasty := true) -> Dictionary:
 	var aim := _player_aim_ray()
 	var shot := _solve_shot_from(aim, speed, gravity, muzzle_forward)
-	if not bool(shot["on_body"]) and _quick_shot():
+	if hasty and not bool(shot["on_body"]) and _quick_shot():
 		var turn := _hand_turn() - _press_hand           # (the little he did turn counts)
 		var fwd := _press_fwd.rotated(Vector3.UP, turn.x)
 		aim["origin"] = player_actor.global_position + _press_lens
@@ -4526,6 +4526,8 @@ func _bow_speed(draw: float) -> float:
 	return lerpf(28.0, maxf(46.0, float(weapon_loadout.get_active_moveset().get("projectile_speed_mps", 58.0))), d) * (bk.fx(local_slot, "ranged.arrow_speed_mult") if bk != null else 1.0)
 
 
+const LET_DOWN := 4.0             # draws a second
+
 ## The way his shot, his cast or his throw would leave now: his body draws, casts and throws along it (RigActor.shot_way, RigAim).
 func _hero_shot_way() -> Vector3:
 	var speed := 34.0
@@ -4536,7 +4538,8 @@ func _hero_shot_way() -> Vector3:
 	elif _active_archetype() == "recurve_bow":
 		speed = _bow_speed(maxf(0.45, _bow_draw_t))
 		grav = RangedArrowProjectile.GRAVITY
-	return _solve_shot(speed, grav)["velocity"]
+	# (while the button is down he follows the lens; let go at once, the shot goes where he looked at the press)
+	return _solve_shot(speed, grav, 0.55, not player_actor.fsm.charging)["velocity"]
 
 
 func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "arrow") -> Dictionary:
@@ -4612,6 +4615,7 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 		"ok": true,
 		"variant": arrow_variant,
 		"speed_mps": speed,
+		"velocity": shot["velocity"],
 		"damage": dmg,
 		"armor_pierce": ap,
 		"draw": clamped_draw,
@@ -5046,10 +5050,12 @@ func action_throw(hard: bool) -> Dictionary:
 	return last_projectile_fired
 
 
+## The bow in his own view. The one others see is drawn by the hand that draws it (VoxelRig._gear_ik): told the draw from
+## here as well, it showed an arrow lying across him while the hand was still at the quiver.
 func _set_bow_rig_draw(amount: float) -> void:
-	for w: Node3D in [_equipped_world_weapon, _equipped_vm_weapon]:
-		if w != null and is_instance_valid(w) and w.has_method(&"set_draw_amount"):
-			w.call(&"set_draw_amount", amount)
+	var w := _equipped_vm_weapon
+	if w != null and is_instance_valid(w) and w.has_method(&"set_draw_amount"):
+		w.call(&"set_draw_amount", amount)
 
 
 const SPELL_GESTURES := {"fire": &"flame", "water": &"tide", "charge": &"storm"}
@@ -5123,7 +5129,12 @@ func _tick_live_combat(dt: float) -> void:
 		_note_press(fsm, dt)             # (a thrown thing is aimed the same way)
 		if active_arch == "recurve_bow" and fsm.state == ActionFSM.State.WINDUP:
 			drawing = true
-			_bow_draw_t = fsm.draw_amount() if not fsm.tuning.is_empty() else clampf(_bow_draw_t + dt * 1.4, 0.0, 1.0)
+			var drawn := fsm.draw_amount() if not fsm.tuning.is_empty() else clampf(_bow_draw_t + dt * 1.4, 0.0, 1.0)
+			if player_actor.saddle != null and not player_actor.saddle.bears():
+				drawn = move_toward(_bow_draw_t, 0.0, dt * LET_DOWN)      # where no rider can bring it round he lets it down
+			elif drawn > _bow_draw_t and player_actor.saddle != null:
+				drawn = minf(drawn, _bow_draw_t + dt * LET_DOWN)
+			_bow_draw_t = drawn
 			_set_bow_rig_draw(_bow_draw_t)
 			if player_actor.anim != null:
 				player_actor.anim.bow_draw_weight = _bow_draw_t

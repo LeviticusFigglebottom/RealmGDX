@@ -204,7 +204,7 @@ func encounter_tick(dt: float) -> Vector3:
 				weapon.call(&"set_draw_amount", draw)
 		if rests_arms:
 			_put_away(dt)
-		_aim_along()
+		_aim_along(dt)
 		_pose(anim.evaluate(dt))
 	_was_at = global_position
 	if downed_t >= 0.0:

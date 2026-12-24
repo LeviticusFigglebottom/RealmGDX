@@ -1051,7 +1051,7 @@ func _animate(dt: float) -> void:
 	anim.throwing = Throwing.row(Throwing.model(weapon)).get("pose", &"") if throwing == fsm.swing_id and fsm.is_attack() else &""
 	anim.yaw_rate = _yaw_rate if is_on_floor() else 0.0
 	anim.aim_pitch = aim_pitch
-	_aim_along()
+	_aim_along(dt)
 	anim.move_bank_rad = move_bank_rad
 	anim.torso_lead_rad = torso_lead_rad
 	anim.sprint_blend = sprint_blend
@@ -1068,14 +1068,23 @@ var shot_way := Callable()
 var shot_dir := Vector3.ZERO          # ... or simply written here each tick (a foe's archer)
 
 
-func _aim_along() -> void:
+const AIM_TURN := 18.0                # rad/s: how fast a drawn shot is brought round: a flick of the lens is a swing of the bow, not a jump
+const AIM_ON := deg_to_rad(3.0)
+var _aim_yaw := 0.0
+
+
+func _aim_along(dt: float) -> void:
 	var w := shot_way.call() as Vector3 if shot_way.is_valid() and (anim.aim_w > 0.0 or fsm.is_attack()) else shot_dir
 	var yaw := face_yaw if saddle == null else saddle.look_yaw
 	var up := aim_pitch
 	if w.length_squared() > 1e-6:
 		yaw = atan2(w.x, w.z)
 		up = asin(clampf(w.normalized().y, -1.0, 1.0))
-	anim.aim_off = Vector2(angle_difference(global_rotation.y, yaw), up)
+	var fp := String(fsm.tuning.get("profile", "tp")) == "fp"
+	_aim_yaw = yaw if anim.aim_w <= 0.0 or fp else rotate_toward(_aim_yaw, yaw, AIM_TURN * dt)
+	# He looses when the arrow is on its way, never across it: the string waits the tenth of a second the bow needs.
+	fsm.astray = not fp and anim.aim_w > 0.0 and fsm.is_ranged_draw() and absf(angle_difference(_aim_yaw, yaw)) > AIM_ON
+	anim.aim_off = Vector2(angle_difference(global_rotation.y, _aim_yaw), up)
 
 
 ## The room before the body for a blow's drawn step (VoxelRig.step_room): the capsule does not move with the lunge,

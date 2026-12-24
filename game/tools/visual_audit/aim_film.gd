@@ -168,12 +168,15 @@ func _run() -> void:
 		vm.grant_horse(0, "bramble", "earned")
 		vm.saddle_horse(0)
 		var hb := vm.body(0)
+		var vs := lv.find_child(ValleySaddle.NODE_NAME, true, false) as ValleySaddle
+		vs.owned[0] = ["war_saddle"]
+		vs.fit(0, "war_saddle")
 		hb.place(a.global_position + Vector3(1.5, 0.1, 0.0), y0)
 		await _go(20)
 		print("AIM mount: ", vm.mount(0))
 		await _go(150)
 		var h0 := hb.heading
-		for r: Array in [["ahead", 0.0, 0.0], ["left60", 60.0, 0.0], ["right60", -60.0, 0.0], ["back", 180.0, 0.0], ["left_up30", 60.0, 30.0]]:
+		for r: Array in [["ahead", 0.0, 0.0], ["left60", 60.0, 0.0], ["right60", -60.0, 0.0], ["left140", 140.0, 0.0], ["right20", -20.0, 0.0], ["back", 180.0, 0.0], ["left_up30", 60.0, 30.0]]:
 			yaw = h0 + PI + deg_to_rad(float(r[1]))
 			pitch = minf(deg_to_rad(float(r[2])), PlayerController.TP_PITCH_MAX)
 			await _go(30)

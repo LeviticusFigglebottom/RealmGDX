@@ -7,7 +7,7 @@ extends RefCounted
 ## `aim` (the pose's &"aim", from RigAnimator): x = the way, radians to the left of the rig's front; y = up; z = how much of it, 0..1.
 
 const WAIST := deg_to_rad(96.0)        # how far the trunk may stand round from the hips
-const ARMS := deg_to_rad(52.0)         # ... and the arms from the trunk
+const ARMS := deg_to_rad(72.0)         # ... and the arms from the trunk
 const BEND := 0.6                      # what the waist takes of a shot up or down; the shoulders have the rest
 const BEND_MAX := deg_to_rad(34.0)
 const NECK := deg_to_rad(82.0)

@@ -87,6 +87,7 @@ var _body: Node3D        # the whole body (root_rot turns this about the feet)
 var _hands_posed := false
 var _in_gear_ik := false
 var _aim := Vector3.ZERO          # the pose's &"aim" (RigAim)
+const STRING_POLE := Vector3(-0.9, 0.6, 0.17)         # the string arm's elbow: up behind the arrow and out from his head, not down before his chest
 const GRIP_POLE := Vector3(0.35, -0.3, 0.35)   # the forward hand's elbow out and forward: the arm passes before the chest
 var _grip_pole := GRIP_POLE
 var _skeleton := RID()   # RenderingServer skeleton shared by the skin meshes
@@ -888,14 +889,15 @@ func _sway_step(g: Array[Transform3D], moved: int, dt: float) -> void:
 		var rest := (s.tip as Vector3) - (s.at as Vector3)
 		var off := to.normalized() * len2 - rest
 		var free: Vector3 = s.free
-		var back := off.dot(free) + 0.03 * len2
+		var push := _cloak_push(g[0], g[on], s) if b == CLOAK_LOW else 0.0
+		var back := off.dot(free) + 0.03 * len2 - push
 		if back < 0.0:
 			off -= free * back                 # the body is there
 		var dir := (rest + off).normalized()
 		var r0 := rest.normalized()
 		var ang := acos(clampf(r0.dot(dir), -1.0, 1.0))
 		if _pinned and b == CLOAK_LOW:       # what is strapped over it holds the cloak to his back
-			ang = minf(ang, PINNED)
+			ang = minf(ang, PINNED + push / len2)      # (his own hips push it off all the same)
 		var now := Transform3D.IDENTITY
 		if ang > 0.002:
 			var ax := r0.cross(dir).normalized()
@@ -905,6 +907,22 @@ func _sway_step(g: Array[Transform3D], moved: int, dt: float) -> void:
 		if moved & (1 << on) or not now.is_equal_approx(s.x) or dt <= 0.0:
 			s.x = now
 			_put_bone(b, g[on] * now)
+
+
+## How far (m, at its hem) the cloak must stand off because the hips under it are turned or bent out of line with the trunk
+## it hangs from: he is broader than deep, so side-on over his own hips the gown's flank came through its back.
+const HIPS_HALF := Vector2(5.4, 3.7)       # voxels: a gown's half breadth and half depth at the hips
+func _cloak_push(hips: Transform3D, trunk: Transform3D, s: Dictionary) -> float:
+	if not bind.is_empty():
+		return 0.0
+	var rel := trunk.affine_inverse() * hips
+	var at: Vector3 = s.at
+	var drop := (s.tip as Vector3).y - at.y
+	var mid := rel * Vector3(0.0, -5.0 * S, 0.0)
+	var turned := rel.basis.get_euler().y
+	var deep := Vector2(HIPS_HALF.x * sin(turned), HIPS_HALF.y * cos(turned)).length() - HIPS_HALF.y
+	var need := deep * S - mid.z
+	return maxf(need, 0.0) * clampf(drop / minf(mid.y - at.y, -0.1), 0.5, 2.0)
 
 
 ## A pose's hips_offset (metres, written for the builders' short legs) on legs `k` times as long whose hips rest at `at`.
@@ -1921,7 +1939,7 @@ func _gear_ik(g: Vector3) -> void:
 	if bow != null:
 		var nock := bow.get_node_or_null("StringNock") as Node3D
 		if nock != null and g.y > 0.02:
-			_take(&"_r", nock.global_position, bow.global_transform.basis.y, torso.global_transform * Vector3(-0.9, 0.1, -0.35), 1.0,
+			_take(&"_r", nock.global_position, bow.global_transform.basis.y, torso.global_transform * STRING_POLE, 1.0,
 				HandMesh.string_at(true, float((desc.get("physique", {}) as Dictionary).get("hand", RigPhysique.HAND)) / RigPhysique.HAND), false)
 
 
