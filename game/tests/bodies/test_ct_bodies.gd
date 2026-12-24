@@ -6,7 +6,7 @@ extends SceneTree
 ##   CB6  every state and a cold, a dry and a wet land grow
 ## Run: godot --headless --path game --script res://tests/bodies/test_ct_bodies.gd [-- only=<kind>]
 
-const STEP := 2                        # voxels of 1/8 m climbed without a jump (RigActor.MAX_STEP 4 of 1/16 m)
+const STEP := 1                        # a riser of one voxel (0.125 m) he climbs; one of two holds him in the living physics (Y)
 const HEAD := 14                       # his height in voxels (1.63 m), and a hand's breadth
 const R := 2                           # his half width in voxels (0.28 m)
 ## The kinds whose row in data/biomes/_pois.json names gore_variants.

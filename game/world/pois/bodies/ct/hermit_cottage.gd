@@ -12,7 +12,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var w := c.rint(38, 44)
 	var walls: String = ["stone", "log", "wall"][c.rint(0, 2)]
 	var h := B.house(c, x0, -46, x0 + w, -12, 20, {"walls": walls, "roof": "gable", "windows": [["s", x0 + w - 8, 2], ["w" if s > 0 else "e", -30, 2]],
-		"door_x": x0 + 15, "leaf": "open" if c.state != "intact" else "shut"})
+		"door_x": x0 + 15, "leaf": "open"})
 	B.hearth(c, x0 + w - 12, -43, int(h["top"]))
 	B.bed(c, x0 + 4, -42, "hide")
 	B.table(c, x0 + w - 13, -24)
@@ -21,7 +21,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		B.shelf(c, x0 + 13, x0 + w - 21, y, -43, ["bone", "door", "cloth", "canvas", "plank"])
 	B.at(c, "enter", c.cx + x0 + 15, c.gy + 1, c.cz - 13)
 	B.at(c, "stand:talk", c.cx + x0 + 15, c.gy, c.cz - 5)
-	B.at(c, "act:gift", c.cx + x0 + w - 17, c.gy + 1, c.cz - 27)
+	B.way_in(c, [Vector3i(x0 + 15, 0, -2), Vector3i(x0 + 15, 1, -13), Vector3i(x0 + 17, 1, -26)])
+	B.at(c, "act:gift", c.cx + x0 + 21, c.gy, c.cz - 5)
 	B.at(c, "person:night", c.cx + x0 + w - 12, c.gy + 1, c.cz - 33)
 	c.add_struct(c.cx + x0 - 2, c.cz - 48, c.cx + x0 + w + 2, c.cz - 10, c.gy, c.gy + int(h["top"]))
 	# the chopping block, kindling
@@ -40,7 +41,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		1: _stones(c, s * 38, -30)
 		2: _birds(c, s * 38, -28)
 	if B.done(spec, "gift"):
-		B.box(c, "straw", x0 + w - 10, 7, -23, x0 + w - 8, 8, -22)
+		B.box(c, "straw", x0 + 22, 0, -11, x0 + 25, 1, -9)      # on the doorstep
+		B.box(c, "canvas", x0 + 23, 2, -10, x0 + 24, 2, -10)
 
 
 static func _garden(c: PoiCanvas, x: int, z: int) -> void:

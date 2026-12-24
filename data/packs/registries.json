@@ -3713,6 +3713,21 @@
    "collections": []
   },
   {
+   "id": "surfacing.bodies",
+   "match": "surfacing/bodies/*.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "map",
+     "required": [
+      "half",
+      "height",
+      "spot"
+     ]
+    }
+   ]
+  },
+  {
    "id": "themes.chronicle.calendar",
    "match": "themes/*/chronicle/calendar.json",
    "collections": []

@@ -37,7 +37,6 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			B.rod(c, "plank", Vector3(dx - 9, 0, z1 + 4), Vector3(dx + 5, 1, z1 + 9), 2)
 			_room(c, x0, z0, w, d, spec)
 			B.at(c, "enter", c.cx + dx, c.gy + 1, c.cz + z1)
-			B.at(c, "act:take", c.cx + x0 + w - 12, c.gy + 1, c.cz + z0 + 14)
 		cross(c, dx + 12, z1 + 1)
 		if laid:
 			B.candle(c, dx + 10, 0, z1 + 5)
@@ -47,21 +46,21 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			c.vol.fill_blob(Vector3(c.cx + x0 + w / 3, c.gy + int(h["top"]) - 2, c.cz + z0 + d / 2), Vector3(13, 15, 14), PackedInt32Array([0]), 0.4, c.seed_v, false)
 			B.lump(c, "roof", Vector3(x0 + w / 3, 2, z0 + d / 2), Vector3(8, 3, 7), 0.4)
 	_barricade(c, 126)
-	_cart(c, -2 if c.r01() < 0.5 else 3, 70, laid)
+	_cart(c, -6 if c.r01() < 0.5 else -3, 70, laid, B.done(spec, "looted"))
 	_pit(c, side * 104, -84 if side > 0 else -92, laid)
 	# the well, its lid chained
-	c.ring("stone", c.cx - side * 34, c.cz + 92, 7.0, 4.4, c.gy, c.gy + 6)
-	c.disc("plank", c.cx - side * 34, c.cz + 92, 7.0, c.gy + 7, c.gy + 7, 1)
-	B.box(c, "iron", -side * 34 - 8, 8, 92, -side * 34 + 8, 8, 92)
-	B.box(c, "iron", -side * 34, 8, 84, -side * 34, 8, 100)
+	c.ring("stone", c.cx - 34, c.cz + 92, 7.0, 4.4, c.gy, c.gy + 6)
+	c.disc("plank", c.cx - 34, c.cz + 92, 7.0, c.gy + 7, c.gy + 7, 1)
+	B.box(c, "iron", -34 - 8, 8, 92, -34 + 8, 8, 92)
+	B.box(c, "iron", -34, 8, 84, -34, 8, 100)
 	if c.gore != "off" and not laid:
 		for q2 in (3 if c.gore == "low" else 5):
 			shrouded(c, c.rint(-9, 9), 8 + q2 * 15, c.gore == "full")
 	if laid:
-		B.laid_out(c, 0, 1, 34)
+		B.laid_out(c, 4, 1, 36)
 	B.weather(c)
 	B.at(c, "stand:listen", c.cx, c.gy + 1, c.cz + 48)
-	B.at(c, "act:lay", c.cx + 6, c.gy + 1, c.cz + 48)
+	B.at(c, "act:lay", c.cx + 12, c.gy + 1, c.cz + 46)
 	B.at(c, "ghost:night", c.cx, c.gy + 1, c.cz - 20)
 
 
@@ -83,7 +82,7 @@ static func _room(c: PoiCanvas, x0: int, z0: int, w: int, d: int, spec: Dictiona
 	B.table(c, x0 + w - 15, z0 + d - 16)
 	B.box(c, "plank", x0 + w - 24, 1, z0 + d - 14, x0 + w - 19, 2, z0 + d - 12)      # a stool on its side
 	B.shelf(c, x0 + w - 16, x0 + w - 4, 12, z0 + 2, ["door", "leaf", "bone"])
-	B.chest(c, x0 + w - 13, z0 + 4, B.done(spec, "looted"))
+	B.chest(c, x0 + w - 13, z0 + 4, true)
 	for q in 5:
 		B.box(c, "leaf", x0 + 6 + q * 7, 1, z0 + d - 8 + q % 2, x0 + 7 + q * 7, 1, z0 + d - 8 + q % 2)
 	if c.gore != "off" and not B.done(spec, "laid"):
@@ -104,7 +103,7 @@ static func _barricade(c: PoiCanvas, z: int) -> void:
 	B.at(c, "look:sign", c.cx + 34, c.gy, c.cz + z + 10)
 
 
-static func _cart(c: PoiCanvas, x: int, z: int, empty: bool) -> void:
+static func _cart(c: PoiCanvas, x: int, z: int, empty: bool, took: bool) -> void:
 	B.box(c, "plank", x - 7, 6, z - 12, x + 7, 6, z + 12)
 	B.box(c, "timber", x - 8, 7, z - 12, x - 8, 10, z + 12)
 	B.box(c, "timber", x + 8, 7, z - 12, x + 8, 10, z + 12)
@@ -117,6 +116,10 @@ static func _cart(c: PoiCanvas, x: int, z: int, empty: bool) -> void:
 		if c.gore != "off":
 			for q in 3:
 				B.box(c, "canvas", x - 6 + q * 4, 8, z - 9 + q, x - 4 + q * 4, 10, z + 6 + q)
+	if not empty and not took:             # what nobody stayed to carry in
+		B.box(c, "door", x - 5, 0, z + 14, x - 1, 3, z + 17)
+		B.lump(c, "cloth", Vector3(x + 4, 1, z + 16), Vector3(3, 2, 2), 0.3)
+	B.at(c, "act:take", c.cx + x + 14, c.gy + 1, c.cz + z + 16)
 	B.at(c, "look:cart", c.cx + x + 16, c.gy, c.cz + z)
 
 

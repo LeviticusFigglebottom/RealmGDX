@@ -39,8 +39,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			B.bands(c, "plank", -28, 14, -28, 28, 14, 8, 1)
 			B.cut(c, -4, 14, -14, 4, 14, -6)       # the drop, hanging open
 			B.box(c, "plank", -4, 6, -14, 4, 13, -14)
-			for t in 7:                          # steps up its front
-				B.box(c, "timber", -22, 0, 9 + (6 - t) * 3, -10, 1 + t * 2, 11 + (6 - t) * 3)
+			for t in 14:                         # steps up its front
+				B.box(c, "timber", -22, 0, 9 + (13 - t) * 2, -10, t, 10 + (13 - t) * 2)
 			for px3: int in [-20, 18]:
 				B.box(c, "timber", px3, 15, -11, px3 + 2, hv, -9)
 			B.box(c, "timber", -23, hv, -11, 23, hv + 2, -9)

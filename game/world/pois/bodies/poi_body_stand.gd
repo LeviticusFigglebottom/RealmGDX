@@ -84,8 +84,7 @@ static func ground_held(t: WildPlaces.Terrain, list: Array) -> Array:
 		var lie := lie_of(t, r)
 		var half := PoiBody.half_of(kind)
 		var mid: Vector2 = lie["mid"]
-		circles.append(Vector3(mid.x, mid.y, maxf(half.x, half.y) + 1.0))
-		circles.append(Vector3((r["pos"] as Vector3).x, (r["pos"] as Vector3).z, 2.5))
+		circles.append_array(PoiBody.keep_of(kind, lie, Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z))["keep_clear"])
 		if String(PoiBody.row(kind).get("lay", "level")) == "level":
 			floors.append([mid, float(lie["yaw"]), half])
 	return [circles, floors]
@@ -149,12 +148,30 @@ func tend(eyes: Array[Vector3], hour: float, night: float) -> void:
 			_tend_one(id, d)
 	for id: String in _busy.keys():
 		var b: Dictionary = _busy[id]
-		if WorkerThreadPool.is_task_completed(int(b["task"])):
-			WorkerThreadPool.wait_for_task_completion(int(b["task"]))
+		if bool(b.get("done", false)) or WorkerThreadPool.is_task_completed(int(b["task"])):
+			if not bool(b.get("done", false)):
+				WorkerThreadPool.wait_for_task_completion(int(b["task"]))
+				b["done"] = true
+			if rows.has(id) and _would_shut_in(id, (b["out"] as Array)[0], eyes):
+				continue                                 # when he has stepped out of it
 			_busy.erase(id)
 			if rows.has(id):
 				_set_down(id, (b["out"] as Array)[0], int(b["sig"]))
 			break                                     # one a call
+
+
+## A body that comes and goes with the hour (row `bands`) is not exchanged round somebody who stands in it: its walls would close on him.
+## (What an act changes is exchanged under his eyes: it is drawn so that he has room at the thing, PB4.)
+func _would_shut_in(id: String, made: Dictionary, eyes: Array[Vector3]) -> bool:
+	if not _up.has(id) or int((_up[id]["made"] as Dictionary).get("band", -1)) == int(made.get("band", -1)):
+		return false
+	var lie: Dictionary = rows[id]["lie"]
+	var half := PoiBody.half_of(String(rows[id]["kind"]))
+	for e in eyes:
+		var q := PoiBody.turn(Vector2(e.x, e.z) - (lie["mid"] as Vector2), -float(lie["yaw"]))
+		if absf(q.x) <= half.x and absf(q.y) <= half.y:
+			return true
+	return false
 
 
 static func _far_from(eyes: Array[Vector3], at: Vector3) -> float:
@@ -173,37 +190,37 @@ static func wind_now() -> float:
 func spec_for(id: String) -> Dictionary:
 	var r: Dictionary = rows[id]
 	var more: Dictionary = state_of.call(id) if state_of.is_valid() else {}
-	for k: String in ["water", "back_m", "way", "ground"]:
-		if (r["row"] as Dictionary).has(k):
-			more[k] = r["row"][k]
+	more["band"] = PoiBody.band_at(String(r["kind"]), _hour)
+	more.merge(PoiBody.told(PoiBody.planned(r["row"])), true)
 	return PoiBody.spec_of(String(r["kind"]), int(r["seed"]), String(r["biome"]), String(r["culture"]), more)
 
 
 static func _sig(spec: Dictionary) -> int:
 	var m: Dictionary = (spec["marks"] as Dictionary).duplicate()
 	m["did"] = (m["did"] as Dictionary).keys()                    # that it was done, not how long ago
-	return hash([spec["state"], m, spec["facts"], spec["cause"]])
+	return hash([spec["state"], m, spec["facts"], spec["cause"], spec["band"]])
 
 
 func _y(x: float, z: float) -> float:
 	return float(world.call(&"ground_y_at", x, z)) if is_instance_valid(world) and world.has_method(&"ground_y_at") else terrain.height(x, z)
 
 
-## Its floor, on the ground as it lies now: worldgen's own where it planned one, else over the highest (level) or at the middle (open).
+## Its floor, on the ground as it lies now: worldgen's own where it planned one, else PoiBody.floor_of (level) or the land at its middle (open).
 func _floor(r: Dictionary) -> float:
 	var lie: Dictionary = r["lie"]
 	var row: Dictionary = r["row"]
-	if row.has("ground") and row.has("y"):
-		return float(row["y"])
+	if not PoiBody.planned(row).is_empty():
+		return float(PoiBody.planned(row)["y"])
 	var mid: Vector2 = lie["mid"]
-	var top := _y(mid.x, mid.y)
-	if String(PoiBody.row(String(r["kind"])).get("lay", "level")) == "level":
-		var half := PoiBody.half_of(String(r["kind"]))
-		for j in 5:
-			for i in 5:
-				var q := mid + PoiBody.turn(Vector2((float(i) * 0.5 - 1.0) * half.x, (float(j) * 0.5 - 1.0) * half.y), float(lie["yaw"]))
-				top = maxf(top, _y(q.x, q.y))
-	return top
+	if String(PoiBody.row(String(r["kind"])).get("lay", "level")) != "level":
+		return _y(mid.x, mid.y)
+	var half := PoiBody.half_of(String(r["kind"]))
+	var hs := PackedFloat32Array()
+	for j in 5:
+		for i in 5:
+			var q := mid + PoiBody.turn(Vector2((float(i) * 0.5 - 1.0) * half.x, (float(j) * 0.5 - 1.0) * half.y), float(lie["yaw"]))
+			hs.append(_y(q.x, q.y))
+	return PoiBody.floor_of(hs)
 
 
 func _ground_moved(r: Dictionary) -> bool:
@@ -242,7 +259,7 @@ func _set_down(id: String, made: Dictionary, sig: int) -> void:
 	var turned := {}
 	if _up.has(id):
 		for p: Dictionary in _up[id]["parts"]:
-			turned[p["id"]] = p["ang"]
+			turned[p["id"]] = {"ang": p["ang"], "toll": p.get("toll", 0.0)}
 		_drop(id)
 	var r: Dictionary = rows[id]
 	var lie: Dictionary = r["lie"]
@@ -254,7 +271,8 @@ func _set_down(id: String, made: Dictionary, sig: int) -> void:
 	add_child(node)
 	node.global_transform = Transform3D(Basis(Vector3.UP, float(lie["yaw"])), Vector3(mid.x, float(r["floor"]) + LIFT_M, mid.y))
 	for p: Dictionary in u["parts"]:
-		p["ang"] = float(turned.get(p["id"], 0.0))
+		p["ang"] = float((turned.get(p["id"], {}) as Dictionary).get("ang", 0.0))
+		p["toll"] = float((turned.get(p["id"], {}) as Dictionary).get("toll", 0.0))
 	var bs: Array = PoiBody.row(String(r["kind"])).get("beasts", [])
 	if visuals and not bs.is_empty():
 		var si := StandIns.make(self, "Beasts")
@@ -311,7 +329,11 @@ static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Materi
 		hub.transform = part_rest(p)
 		var spin := Node3D.new()
 		hub.add_child(spin)
-		if p_visuals:
+		if p_visuals and bool(p.get("node", false)):
+			var made_node: Variant = (p["script"] as GDScript).call(&"node_part", String(p["id"]), p["spec"])
+			if made_node is Node3D:
+				spin.add_child(made_node as Node3D)
+		elif p_visuals:
 			_meshes(spin, p, mat, glow, seen)
 		_wall(body, p, part_rest(p))
 		(out["parts"] as Array).append({"node": spin, "id": String(p["id"]), "p": p, "ang": 0.0})
@@ -413,6 +435,14 @@ func _process(dt: float) -> void:
 			move_parts(parts, dt, _t, _wind, _hour, working(id))
 
 
+## An act was just done at `id`: what is to answer it does (a bell tolls and dies away; a gate goes to its new place when the body is
+## grown again with the act in its spec).
+func answer(id: String, choice: String) -> void:
+	for q: Dictionary in (_up[id]["parts"] as Array) if _up.has(id) else []:
+		if String((q["p"] as Dictionary).get("on", "")) == choice and String((q["p"] as Dictionary).get("motion", "")) == "toll":
+			q["toll"] = 1.0
+
+
 static func move_parts(parts: Array, dt: float, t: float, wind: float, hour: float, at_work: bool) -> void:
 	for q: Dictionary in parts:
 		var p: Dictionary = q["p"]
@@ -433,6 +463,12 @@ static func move_parts(parts: Array, dt: float, t: float, wind: float, hour: flo
 				n.basis = Basis(axis, float(q["ang"]))
 			"sway":
 				n.basis = Basis(axis, float(p.get("amp", 0.1)) * minf(wind, 1.6) * sin(t * rate) if on else 0.0)
+			"toll":                                            # swings when its act is done, and dies away in some twenty seconds
+				q["toll"] = maxf(float(q.get("toll", 0.0)) - dt / 20.0, 0.0)
+				n.basis = Basis(axis, float(p.get("amp", 0.5)) * float(q["toll"]) * sin(t * rate * 2.6))
+			"gate":                                            # goes `travel` metres along its axis while `open`
+				q["ang"] = move_toward(float(q["ang"]), float(p.get("travel", 1.0)) if bool(p.get("open", false)) else 0.0, dt * 0.4 * maxf(rate, 0.1))
+				n.position = axis * float(q["ang"])
 			"bob":
 				n.position = axis * (float(p.get("amp", 0.1)) * sin(t * rate) if on else 0.0)
 
@@ -448,5 +484,6 @@ func _drop(id: String) -> void:
 
 func _exit_tree() -> void:
 	for id: String in _busy:
-		WorkerThreadPool.wait_for_task_completion(int((_busy[id] as Dictionary)["task"]))
+		if not bool((_busy[id] as Dictionary).get("done", false)):
+			WorkerThreadPool.wait_for_task_completion(int((_busy[id] as Dictionary)["task"]))
 	_busy.clear()

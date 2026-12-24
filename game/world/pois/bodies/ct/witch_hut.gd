@@ -44,6 +44,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	_roof(c, x0, z0, x1, z1, hv, lean)
 	_inside(c, x0, z0, spec)
 	_yard(c, spec)
+	B.way_in(c, [Vector3i(0, 0, 10), Vector3i(0, 1, -1), Vector3i(1, 1, -13)])
 	B.at(c, "enter", c.cx, c.gy + 1, c.cz - 1)
 	B.at(c, "stand:talk", c.cx, c.gy, c.cz + 9)
 	B.at(c, "person:night", c.cx + 1, c.gy + 1, c.cz - 15)

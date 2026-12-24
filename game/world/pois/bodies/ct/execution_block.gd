@@ -22,10 +22,10 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	B.box(c, "cloth", -hx, 2, z1 + 1, hx, FY - 1, z1 + 1)
 	for fx in range(-hx, hx + 1, 6):       # the cloth hangs in folds
 		B.box(c, "dark", fx, 2, z1 + 1, fx, FY - 2, z1 + 1)
-	var sx := s * (hx - 9)
-	B.cut(c, sx - 7, 0, z1 + 1, sx + 7, FY - 1, z1 + 1)
-	for t in 5:
-		B.box(c, "timber", sx - 7, 0, z1 + 1 + t * 4, sx + 7, FY - 2 - t * 2, z1 + 4 + t * 4)
+	var sx := 0
+	B.cut(c, sx - 11, 0, z1 + 1, sx + 11, FY - 1, z1 + 1)
+	for t in 10:
+		B.box(c, "timber", sx - 11, 0, z1 + 1 + t * 2, sx + 11, FY - 1 - t, z1 + 2 + t * 2)
 	for r: Array in [[-hx, z0, hx, z0], [-hx, z0, -hx, z1], [hx, z0, hx, z1]]:
 		B.box(c, "timber", r[0], FY + 9, r[1], r[2], FY + 9, r[3])
 		B.box(c, "timber", r[0], FY + 5, r[1], r[2], FY + 5, r[3])
@@ -67,12 +67,12 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	for ly: int in [13, 15, 17]:
 		B.box(c, "dark", -s * 14 - 2, ly, 25, -s * 14 + 2, ly, 25)
 	if laid:
-		B.laid_out(c, -16, FY + 1, -20)
+		B.laid_out(c, -s * 17, FY + 1, -10)
 	if not B.done(spec, "looted"):
-		B.box(c, "door", 20 * s - 2, FY + 1, -28, 20 * s + 1, FY + 2, -26)
-	B.at(c, "act:take", c.cx + 20 * s, c.gy + FY + 1, c.cz - 20)
+		B.box(c, "door", s * 13 - 1, FY + 1, -4, s * 13 + 2, FY + 2, -2)
+	B.at(c, "act:take", c.cx + s * 8, c.gy + FY + 1, c.cz + 1)
 	B.at(c, "stand:listen", c.cx + 2, c.gy, c.cz + 34)
-	B.at(c, "act:lay", c.cx - 14 if s > 0 else c.cx + 14, c.gy + FY + 1, c.cz - 6)
+	B.at(c, "act:lay", c.cx - s * 8, c.gy + FY + 1, c.cz + 1)
 	B.at(c, "look:sentence", c.cx - s * 14, c.gy, c.cz + 32)
 	B.at(c, "ghost:night", c.cx + 12, c.gy + FY + 1, c.cz - 22)
 	c.add_struct(c.cx - hx - 2, c.cz + z0 - 2, c.cx + hx + 2, c.cz + z1 + 2, c.gy, c.gy + 20, 0.5)

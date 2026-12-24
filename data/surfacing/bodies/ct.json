@@ -154,11 +154,11 @@
    "by_card": ["listen"]
   },
   "pirate_gibbets": {
-   "half": [11, 6],
+   "half": [10.5, 7],
    "height": 8,
    "lay": "level",
    "ground": "shore",
-   "spot": [-0.8, 5.2],
+   "spot": [-0.8, 6.0],
    "seen": 420,
    "beasts": [{"hook": "bird:day", "species": "crow", "clip": "stand"}],
    "by_card": ["listen"]

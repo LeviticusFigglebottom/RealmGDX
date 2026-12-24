@@ -40,8 +40,9 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	B.box(c, "hide", mx - 9, 1, z0 + 20, mx + 8, 1, z0 + 34)      # a bearskin
 	B.box(c, "hide", mx - 2, 1, z0 + 35, mx + 1, 2, z0 + 37)
 	if PoiBody.did(spec, "gift"):
-		B.box(c, "straw", mx - 20, 7, z0 + 20, mx - 17, 8, z0 + 22)
-	B.at(c, "act:gift", c.cx + mx - 18, c.gy + 1, c.cz + z0 + 32)
+		B.box(c, "straw", mx + 7, 1, z1 + 2, mx + 10, 3, z1 + 4)
+	B.at(c, "act:gift", c.cx + mx + 3, c.gy, c.cz + z1 + 21)
+	B.way_in(c, [Vector3i(mx, 0, z1 + 24), Vector3i(mx, 1, z1 + 8), Vector3i(mx, 1, z1 - 1), Vector3i(mx, 1, z0 + 30)])
 	B.at(c, "enter", c.cx + mx, c.gy + 1, c.cz + z1)
 	B.at(c, "stand:talk", c.cx + mx, c.gy + 1, c.cz + z1 + 8)
 	B.at(c, "person:night", c.cx + mx - 4, c.gy + 1, c.cz + z0 + 16)

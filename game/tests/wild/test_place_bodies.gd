@@ -10,6 +10,8 @@ extends SceneTree
 ##   PB7  its people and beasts have their hook, and are known kinds
 ##   PB8  on falling ground nothing hangs: what stands on its floor goes down into the land
 ##   PB9  it lies with its front to its visitor, off the road (PoiBody.site)
+##   PB11 it tells the ground it holds as the design's sites do (keep_rects, keep_clear): nature's set pieces and the woods keep off it
+##   PB12 a ground laid by worldgen (RegionDesign.places) is read as it is
 ##   PB10 the same looks catch planted faults: a stone on the spot, a floor with no foundation, an act of no card, an act nobody sees
 ## Run: godot --headless --path game --script res://tests/wild/test_place_bodies.gd [-- kinds=windmill,crypt lane=w]
 
@@ -18,7 +20,7 @@ const NEAR_TRIS := 140000
 const FAR_TRIS := 14000
 const WALL_TRIS := 24000
 const MAX_MS := 2500.0
-const KEYS: Array[String] = ["half", "height", "lay", "ground", "spot", "seen", "found", "people", "beasts", "by_card", "passes", "deep", "road_lane_m", "script", "lane", "doc"]
+const KEYS: Array[String] = ["half", "height", "lay", "ground", "spot", "seen", "found", "people", "beasts", "by_card", "passes", "bands", "deep", "road_lane_m", "script", "lane", "doc"]
 
 var checks := 0
 var fails := 0
@@ -157,6 +159,7 @@ func _run() -> void:
 			continue
 		n += 1
 		_one(kind, wp)
+	_laid()
 	_gate("PB0", n > 0, "bodies looked at", str(n))
 	_planted(wp)
 
@@ -245,7 +248,36 @@ func _one(kind: String, wp: WildPlaces) -> void:
 	var lie := PoiBody.site(gr, kind, {"pos": Vector3(0, 0, half.y + 9.0)})
 	var mid: Vector2 = lie["mid"]
 	var back := (mid + PoiBody.turn(spot, float(lie["yaw"]))).distance_to(Vector2(0, half.y + 9.0))
+	var bare := keeps_nothing(kind, PoiBody.keep_of(kind, lie, Vector2(0, half.y + 9.0)), lie)
+	_gate("PB11", bare == "", kind + ": it tells what ground it holds (keep_rects, keep_clear)", bare)
 	_gate("PB9", back < 0.01 and bool(lie["clear"]), kind + ": lies off the road, its spot where he comes to", "%.2f m off, clear %s" % [back, lie["clear"]])
+
+
+## Does what it tells to keep cover it? "" or what is left out.
+static func keeps_nothing(kind: String, keep: Dictionary, lie: Dictionary) -> String:
+	if (keep["keep_rects"] as Array).is_empty() or (keep["keep_clear"] as Array).is_empty():
+		return "it tells none"
+	var half := PoiBody.half_of(kind)
+	for q: Vector2 in [Vector2.ZERO, Vector2(half.x, 0) * 0.9, Vector2(-half.x, 0) * 0.9, Vector2(0, half.y) * 0.9, Vector2(0, -half.y) * 0.9, PoiBody.spot_of(kind)]:
+		var w: Vector2 = (lie["mid"] as Vector2) + PoiBody.turn(q, float(lie["yaw"]))
+		if not (keep["keep_rects"] as Array).any(func(r: Rect2) -> bool: return r.has_point(w)):
+			return "no rect holds %s" % q
+		if not (keep["keep_clear"] as Array).any(func(k: Vector3) -> bool: return Vector2(k.x, k.y).distance_to(w) <= k.z):
+			return "no circle holds %s" % q
+	return ""
+
+
+## A row as worldgen lays it (PLACES_GROUND.md) is taken as it lies.
+func _laid() -> void:
+	var g := {"kind": "windmill", "ground": "rise", "pos": Vector2(300, -40), "y": 12.5, "yaw": PI * 0.5, "back_m": 1.5, "water": "river", "water_y": 11.0, "water_at": Vector2(290, -40),
+		"way": PackedVector2Array([Vector2(310, -40), Vector2(330, -40)]), "span_half": 6.0}
+	var row := {"id": "wc:windmill:1_1", "poi": "windmill", "pos": Vector3(309, 12.5, -40), "ground": g}
+	var lie := PoiBody.site(SlopeGround.new(), "windmill", row)
+	var t := PoiBody.told(PoiBody.planned(row))
+	var plain := PoiBody.told(PoiBody.planned({"pos": Vector3.ZERO, "ground": "rise"}))
+	_gate("PB12", lie["mid"] == g["pos"] and float(lie["y"]) == 12.5 and float(lie["yaw"]) == PI * 0.5 and is_equal_approx(float(t["water"]), -1.5)
+		and float(t["extras"]["span_half"]) == 6.0 and (t["way"][0] as Vector2).is_equal_approx(Vector2(0, 10)) and plain.is_empty(),
+		"a ground worldgen laid is taken as it lies, its way in front; a row without one is not", "%s %s" % [lie, t])
 
 
 static func act_seen(kind: String, choice: String, before: Dictionary, plant := false) -> bool:
@@ -274,5 +306,6 @@ func _planted(wp: WildPlaces) -> void:
 	var card := card_of(wp, "windmill")
 	var act := not acts_wrong(card, [{"kind": "act:juggle"}], []).is_empty()
 	var unseen := not act_seen("windmill", "help", grow("windmill", 11, LANDS[0]), true)
-	_gate("PB10", clean and stone and hung and act and unseen, "the same looks catch a stone on the spot, a floor on air, an act of no card, an act nobody sees",
-		"%s" % [[clean, stone, hung, act, unseen]])
+	var none := keeps_nothing("windmill", {"keep_rects": [], "keep_clear": []}, {"mid": Vector2.ZERO, "yaw": 0.0}) != ""
+	_gate("PB10", clean and stone and hung and act and unseen and none, "the same looks catch a stone on the spot, a floor on air, an act of no card, an act nobody sees, a body that keeps no ground",
+		"%s" % [[clean, stone, hung, act, unseen, none]])

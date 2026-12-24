@@ -55,6 +55,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	for q3 in 3:
 		c.disc("straw", c.cx - 26 - q3 * 8, c.cz + 34 + q3 * 3, 3.0, c.gy, c.gy + 2, 1)
 		c.disc("bone" if q3 % 2 else cap, c.cx - 26 - q3 * 8, c.cz + 34 + q3 * 3, 2.2, c.gy + 3, c.gy + 3, 1)
+	B.way_in(c, [Vector3i(0, 0, 22), Vector3i(0, 1, z + 26), Vector3i(0, 1, z + 6)])
 	B.at(c, "enter", c.cx, c.gy + 1, c.cz + z + 23)
 	B.at(c, "stand:talk", c.cx, c.gy, c.cz + 22)
 	B.at(c, "act:gift", c.cx, c.gy + 1, c.cz + z + 8)

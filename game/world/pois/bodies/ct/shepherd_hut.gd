@@ -11,15 +11,15 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	_hut(c, -s * 26, -30, spec)
 	_fold(c, s * 26, -8, c.rint(24, 30), c.rint(20, 26))
 	# the dog's box, a trough, turnips
-	var dx := -s * 30
-	B.bands(c, "plank", dx - 6, 0, 26, dx + 5, 7, 36, 2)
-	B.cut(c, dx - 4, 1, 28, dx + 3, 6, 36)
-	B.box(c, "roof", dx - 8, 8, 24, dx + 7, 9, 38)
-	B.box(c, "straw", dx - 4, 0, 28, dx + 3, 0, 36)
-	B.at(c, "beast:dog", c.cx + dx, c.gy, c.cz + 42)
-	B.box(c, "timber", s * 6 - 9, 0, 38, s * 6 + 9, 4, 44)
-	B.cut(c, s * 6 - 8, 2, 39, s * 6 + 8, 4, 43)
-	B.box(c, "water", s * 6 - 8, 2, 39, s * 6 + 8, 2, 43)
+	var dx := -s * 56
+	B.bands(c, "plank", dx - 6, 0, 2, dx + 5, 7, 12, 2)
+	B.cut(c, dx - 4, 1, 4, dx + 3, 6, 12)
+	B.box(c, "roof", dx - 8, 8, 0, dx + 7, 9, 14)
+	B.box(c, "straw", dx - 4, 0, 4, dx + 3, 0, 12)
+	B.at(c, "beast:dog", c.cx + dx, c.gy, c.cz + 18)
+	B.box(c, "timber", s * 34 - 9, 0, 38, s * 34 + 9, 4, 44)
+	B.cut(c, s * 34 - 8, 2, 39, s * 34 + 8, 4, 43)
+	B.box(c, "water", s * 34 - 8, 2, 39, s * 34 + 8, 2, 43)
 
 
 static func _hut(c: PoiCanvas, x: int, z: int, spec: Dictionary) -> void:
@@ -45,8 +45,8 @@ static func _hut(c: PoiCanvas, x: int, z: int, spec: Dictionary) -> void:
 	# the half door, its steps, the window at the bunk
 	B.cut(c, x - 5, fy + 1, z1 - 1, x + 5, fy + 17, z1)
 	B.box(c, "door", x - 7, fy + 1, z1 + 1, x - 6, fy + 9, z1 + 9)
-	for st in 3:
-		B.box(c, "timber", x - 6, 0, z1 + 1 + st * 5, x + 6, fy - 1 - st * 2, z1 + 5 + st * 5)
+	for st in 6:
+		B.box(c, "timber", x - 6, 0, z1 + 1 + st * 2, x + 6, fy - 1 - st, z1 + 2 + st * 2)
 	B.cut(c, x - 4, fy + 9, z, x + 4, fy + 14, z + 1)
 	B.box(c, "timber", x, fy + 9, z, x, fy + 14, z)
 	B.bed(c, x - w + 3, z + 3, "hide", fy)
@@ -65,9 +65,10 @@ static func _hut(c: PoiCanvas, x: int, z: int, spec: Dictionary) -> void:
 	if B.lived_in(c):
 		c.light(c.at_m(c.cx + x + 8, c.gy + fy + 14, c.cz + z1 + 3), Color(1.0, 0.75, 0.45), 0.8, 5.0)
 	B.at(c, "enter", c.cx + x, c.gy + fy, c.cz + z1)
+	B.way_in(c, [Vector3i(x, 0, z1 + 20), Vector3i(x, fy + 1, z1 - 1), Vector3i(x + 2, fy + 1, z + 14)])
 	B.at(c, "act:gift", c.cx + x, c.gy, c.cz + z1 + 20)
 	B.at(c, "stand:talk", c.cx + x + 14, c.gy, c.cz + z1 + 14)
-	B.at(c, "person:day", c.cx + x + 20, c.gy, c.cz + z1 + 18)
+	B.at(c, "person:day", c.cx + x - signi(x) * 18, c.gy, c.cz + z1 + 20)
 	B.at(c, "person:night", c.cx + x + 2, c.gy + fy + 1, c.cz + z + 14)
 	if B.done(spec, "gift"):
 		B.box(c, "straw", x + 4, fy, z1 + 2, x + 6, fy + 1, z1 + 3)

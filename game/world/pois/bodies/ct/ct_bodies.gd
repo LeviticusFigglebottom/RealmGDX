@@ -16,8 +16,9 @@ static var _lock := Mutex.new()
 
 # ------------------------------------------------------------------ what a place says of itself
 
+## Somebody keeps it: a fire burns, a door stands open.
 static func lived_in(c: PoiCanvas) -> bool:
-	return c.state == "occupied"
+	return c.state in ["occupied", "intact"]
 
 
 ## "laid", "looted" and "gift": what a card's choice left here, while it lasts.
@@ -31,6 +32,13 @@ static func done(spec: Dictionary, what: String) -> bool:
 ## A place to do a card's choice, or where somebody stands: voxel column and layer.
 static func at(c: PoiCanvas, what: String, i: int, y: int, k: int) -> void:
 	c.hook(what, c.at_m(i, y, k))
+
+
+## The way into a room, for whoever walks it by keys: points (x, layer over the ground, z) from outside to the middle of it.
+static func way_in(c: PoiCanvas, points: Array) -> void:
+	for q in points.size():
+		var p: Vector3i = points[q]
+		at(c, "inside" if q == points.size() - 1 else "way:%d" % q, c.cx + p.x, c.gy + p.y, c.cz + p.z)
 
 
 # ------------------------------------------------------------------ brushes (voxels, relative to the canvas' middle and ground)

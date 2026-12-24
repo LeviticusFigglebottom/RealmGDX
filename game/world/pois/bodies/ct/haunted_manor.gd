@@ -27,7 +27,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 				B.box(c, "stone", i, 0, k, mini(i + 7, x1 - 4), 0, mini(k + 7, z1 - 4))
 	# the upper floor stands over the back half: a gallery looks down into the hall
 	B.bands(c, "plank", x0 + 4, F2, z0 + 4, x1 - 4, F2 + 1, z0 + 24, 1)
-	for bx in range(x0 + 10, x1 - 6, 18):
+	for bx in range(x0 + 19, x1 - 6, 18):
 		B.box(c, "timber", bx, F2 - 2, z0 + 4, bx + 1, F2 - 1, z0 + 24)
 		B.box(c, "timber", bx, 1, z0 + 23, bx + 1, F2 - 1, z0 + 24)
 	for rx in range(x0 + 4, x1 - 3, 8):
@@ -55,9 +55,10 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	_tower(c, -s * 76, -72, s)
 	_grounds(c, spec, s)
 	B.weather(c)
+	B.way_in(c, [Vector3i(0, 1, -26), Vector3i(0, 1, -35), Vector3i(0, 1, -43), Vector3i(-s * 10, 1, z0 + 30), Vector3i(-s * 58, F2 + 2, z0 + 30), Vector3i(-s * 55, F2 + 2, z0 + 14)])
 	B.at(c, "enter", c.cx, c.gy + 1, c.cz + z1)
 	B.at(c, "stand:listen", c.cx, c.gy + 1, c.cz - 43)
-	B.at(c, "act:lay", c.cx + s * 12, c.gy + 1, c.cz - 43)
+	B.at(c, "act:lay", c.cx + s * 4, c.gy + 1, c.cz - 45)
 	B.at(c, "look:gallery", c.cx - s * 20, c.gy + F2 + 2, c.cz + z0 + 14)
 	B.at(c, "ghost:night", c.cx + s * 20, c.gy + F2 + 2, c.cz + z0 + 14)
 	c.add_struct(c.cx + x0 - 2, c.cz + z0 - 2, c.cx + x1 + 2, c.cz + z1 + 2, c.gy, c.gy + hv + 20, 0.35)
@@ -71,18 +72,18 @@ static func _tall(c: PoiCanvas, x: int, y: int, z: int) -> void:
 	B.box(c, "stone2", x - 3, y + 6, z - 1, x + 3, y + 6, z - 1)
 
 
-## One flight along the gallery's edge up to its landing by the wall: 28 up in 35.
+## One flight along the gallery's edge up to its landing by the wall: 28 up in 42, a voxel at a time.
 static func _stair(c: PoiCanvas, x0: int, z0: int, s: int) -> void:
 	var za := z0 + 25
-	for t in 35:
-		B.stones(c, "stone", -s * (22 + t), 0, za, -s * (22 + t), int(ceil((t + 1) * 0.8)), za + 10)
+	for t in 42:
+		B.stones(c, "stone", -s * (15 + t), 0, za, -s * (15 + t), int((t + 2) * 0.64), za + 10)
 	B.stones(c, "stone", mini(-s * 57, -s * 60), 0, za, maxi(-s * 57, -s * 60), F2 + 1, za + 10)
 	B.cut(c, mini(-s * 50, -s * 60), F2 + 2, z0 + 24, maxi(-s * 50, -s * 60), F2 + 9, z0 + 24)
 
 
 static func _hall(c: PoiCanvas, z0: int, z1: int, s: int, spec: Dictionary) -> void:
 	# the long table, still laid for nine
-	var tx := s * 12 - 20
+	var tx := s * 38 - 20
 	B.table(c, tx, -61, 41, 9)
 	for q in 5:
 		B.stool(c, tx + 2 + q * 8, -66)
@@ -100,12 +101,12 @@ static func _hall(c: PoiCanvas, z0: int, z1: int, s: int, spec: Dictionary) -> v
 	B.box(c, "dark", hx - 4, 18, z0 + 6, hx + 4, 23, z0 + 6)
 	B.box(c, "cloth", hx - 2, 18, z0 + 7, hx + 2, 20, z0 + 7)
 	B.box(c, "bone", hx - 1, 21, z0 + 7, hx + 1, 22, z0 + 7)
-	B.chest(c, s * 30 - 4, z0 + 6, B.done(spec, "looted"))
-	B.at(c, "act:take", c.cx + s * 30, c.gy + 1, c.cz + z0 + 14)
+	B.chest(c, s * 2 - 4, z0 + 6, B.done(spec, "looted"))
+	B.at(c, "act:take", c.cx + s * 2, c.gy + 1, c.cz + z0 + 14)
 	for w in 6:                            # webs in the corners
 		B.box(c, "web", -58 + w * 23, F2 - 3, z0 + 22, -55 + w * 23, F2 - 3, z0 + 22)
 	if B.done(spec, "laid"):
-		B.laid_out(c, s * 30, 1, -44)
+		B.laid_out(c, s * 14, 1, -46)
 	else:
 		c.light(c.at_m(c.cx + s * 20, c.gy + F2 + 10, c.cz + z0 + 12), Color(0.62, 0.8, 1.0), 0.9, 6.5)
 

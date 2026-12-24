@@ -53,7 +53,9 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			B.at(c, "enter", c.cx + x0 + w - 10, c.gy + 1, c.cz + z0 + 27)
 			B.at(c, "person:night" if q == 0 else "person:night2", c.cx + x0 + w - 9, c.gy + 1, c.cz + z0 + 14)
 		c.add_struct(c.cx + x0 - 3, c.cz + z0 - 3, c.cx + x0 + w + 3, c.cz + z0 + 31, c.gy, c.gy + int(h["top"]))
-	_chapel(c, s * 80 - 14, c.rint(-48, -36))
+	var cz := c.rint(-48, -36)
+	_chapel(c, s * 80 - 14, cz)
+	B.way_in(c, [Vector3i(0, 0, 68), Vector3i(0, 0, 48), Vector3i(0, 0, 4), Vector3i(s * 80, 0, cz + 45), Vector3i(s * 80, 1, cz + 37), Vector3i(s * 80, 1, cz + 24)])
 	_well(c, c.rint(-10, 10), c.rint(-34, -20))
 	B.at(c, "person:day", c.cx - 8, c.gy, c.cz - 14)
 	B.at(c, "person:day2", c.cx + s * 40, c.gy, c.cz + 22)
@@ -67,7 +69,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			B.box(c, "crop" if row % 2 else "leaf", i, 2, 14 + row * 8, i + 1, c.rint(2, 4), 15 + row * 8)
 	for g in 6:
 		var gx := s * (34 + (g % 3) * 22)
-		var gz := 14 + (g / 3) * 20
+		var gz := 25 + (g / 3) * 19
 		B.lump(c, "ground", Vector3(gx, 0, gz), Vector3(3, 2, 7), 0.15)
 		B.box(c, "timber", gx, 0, gz - 8, gx, 8, gz - 8)
 		B.box(c, "timber", gx - 2, 6, gz - 8, gx + 2, 6, gz - 8)

@@ -40,21 +40,21 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	B.rod(c, "bone", Vector3(-6, 16, -12), Vector3(6, 13, -12))
 	# drift, a broken cask, net and weed
 	for q2 in 6:
-		var dx := c.rint(-72, 60)
+		var dx := c.rint(30, 62) * (-1 if q2 % 2 else 1) - 8
 		var dz := c.rint(22, 36)
 		B.limb(c, "deadwood", Vector3(dx, 0, dz), Vector3(dx + c.rint(8, 18), 1, dz + c.rint(-7, 7)), 1.5, 0.9)
 		B.lump(c, "moss", Vector3(c.rint(-70, 70), 0, c.rint(10, 34)), Vector3(4, 1.3, 2), 0.4)
 	B.barrel(c, 34, -26)
 	B.cut(c, 32, 4, -28, 37, 8, -26)
 	if not B.done(spec, "looted"):
-		B.chest(c, -40, -30, false, -2)
+		B.chest(c, -32, 20, false, -2)
 	else:
-		B.chest(c, -40, -30, true, -2)
+		B.chest(c, -32, 20, true, -2)
 	if laid:
-		B.laid_out(c, 20, 0, -20)
-	B.at(c, "act:take", c.cx - 36, c.gy, c.cz - 18)
+		B.laid_out(c, 14, 0, 26)
+	B.at(c, "act:take", c.cx - 26, c.gy, c.cz + 32)
 	B.at(c, "stand:listen", c.cx - 6, c.gy, c.cz - 26)
-	B.at(c, "act:lay", c.cx + 20, c.gy, c.cz - 32)
+	B.at(c, "act:lay", c.cx + 12, c.gy, c.cz + 38)
 	B.at(c, "ghost:night", c.cx + 6, c.gy, c.cz - 2)
 	B.at(c, "bird:day", c.cx - 62, c.gy + 40, c.cz + 8)
 
