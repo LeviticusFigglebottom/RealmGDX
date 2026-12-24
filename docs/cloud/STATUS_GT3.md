@@ -492,3 +492,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 19:24 UTC: 1224_184226_worldgen: all rows are with GT5, GT6 and GT10; GT3 runs none of them.
 - 2026-12-24 19:24 UTC: GT3 takes of 1224_192352_worldgen (0ba9f26c): test_house_entries test_settlement_doors test_settlement_placement test_settlement_planner. Results in RES_1224_192352_worldgen_gt3.md.
 - 2026-12-24 19:26 UTC: GT3 takes of 1224_192508_country (cd8bfaac): test_torch_at_brazier test_every_script_loads test_far_water test_region_plan test_hub_bridge_ridden. Results in RES_1224_192508_country_gt3.md.
+- 2026-12-24 19:26 UTC: 1224_192508_country: GT3 has the five short ones; **free for others: test_region_far, home_land, out_of_the_water, overhaul_p4_valley_world, region_ride, wild_country_places, border_walk_1, data_tools.**
