@@ -706,6 +706,7 @@ func wait_key() -> String:
 	order.push_front("wait_meeting")
 	var chose := await _press_rest(order)
 	await LJ.through_night(tree, v)          # lane N: a night waited out in the open may be broken
+	await idle(1.0)                          # he looks about him: the goal line is written anew twice a second
 	return chose
 
 

@@ -13,6 +13,7 @@ extends SceneTree
 ##   PL7  he walked away from it: it lapses, and nobody is left standing
 ##   PL8  PLANTED (PleaBook.planted_nobody): the board as it was: a siege on it, nobody to do anything with
 ##   PL10 a foe of a great story can be hurt (he was spawned as the drill-master's duelist, whom no blow touches out of a bout)
+##   PL11 a stray at the feet of whoever waits for him leaves him the key (planted: it takes it)
 ##   PL9  0 SCRIPT ERROR
 ##   godot --headless --path game --script res://tests/pleas/test_pleas_live.gd [-- kinds=feud,debt]   (exit = failures)
 
@@ -182,7 +183,43 @@ func _speak(qid: String, role: String, after := false, tries := 2) -> String:
 	await process_frame
 	if String(vp._ctx.get("qid", "")) != qid and tries > 0 and await LJ.answer_official(self, v):
 		return await _speak(qid, role, after, tries - 1)      # the bridge's man had his question first
-	return "" if String(vp._ctx.get("qid", "")) == qid else "no card of theirs: %s" % str(LJ.card_ids(v))
+	if String(vp._ctx.get("qid", "")) == qid:
+		return ""
+	var was := String(vp._ctx.get("qid", ""))
+	for _i in 12:
+		await process_frame
+	var talk := ValleyTalk.of(v)
+	return "no card of theirs: %s; then %s, now %s; talk open %s with %s; the key says '%s' now; on the screen '%s' (its own %s), down %s; modal %s, fight '%s'" % [str(LJ.card_ids(v)), was, vp._ctx.get("qid", ""),
+		talk != null and talk.is_open(), talk.talking_key if talk != null else "", LJ.prompt(v), v.hud.prompt_text(), v.hud.prompt_is_manual(), v.player_actor.is_down(), v._is_any_modal_open(), ValleyKeyGate.fight_on(v)]
+
+
+## PL11: a stray sits at the feet of whoever waits for him.
+func _hound_beside(qid: String) -> void:
+	vp.sync(v)
+	var sp: Array = vp.spots(v).filter(func(x: Dictionary) -> bool: return String(x["qid"]) == qid)
+	if sp.is_empty():
+		_ok("PL11", false, "somebody stands there")
+		return
+	var fam := ValleyFamily.of(v)
+	var sid: String = String(fam.stray_pos.keys()[0])
+	var home: Vector3 = fam.stray_pos[sid]
+	var at: Vector3 = sp[0]["pos"]
+	LJ.stand(v, at + Vector3(1.6, 0.0, 0.0), at)
+	fam.stray_pos[sid] = v.player_actor.global_position + Vector3(-0.5, 0.0, 0.5)
+	var seen: Array = []
+	for hound_first: bool in [false, true]:
+		ValleyFamily.planted_hound_first = hound_first
+		for _i in 20:
+			await process_frame
+		seen.append(v.hud.prompt_text())
+	ValleyFamily.planted_hound_first = false
+	LJ.face(v, fam.stray_pos[sid] + (fam.stray_pos[sid] - at))
+	for _i in 20:
+		await process_frame
+	seen.append(v.hud.prompt_text())
+	fam.stray_pos[sid] = home
+	_ok("PL11", String(seen[0]).contains(String(sp[0]["who"])) and not String(seen[1]).contains(String(sp[0]["who"])) and String(seen[2]) == String(seen[1]),
+		"a hound beside him does not take the key from whoever waits (planted: it does); turned to the hound, he has the hound", seen)
 
 
 func _deeds_since(ev0: int) -> int:
@@ -236,6 +273,7 @@ func _run(only: Array) -> void:
 			_ok("PL1", on and why == "" and ids.has("take") and String(run["state"]) == "asked" and String(v.session.quest_log.get_entry(v.local_slot, qid).get("status", "")) == "active",
 				"on the board, and asked in the street without it", [on, why, ids, run["state"]])
 			LJ.press_card(v, "close")
+			await _hound_beside(qid)
 		else:
 			var r := v.session.quest_board.accept(v.local_slot, qid)
 			if not bool(r.get("ok", false)):

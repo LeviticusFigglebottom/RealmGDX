@@ -65,6 +65,7 @@ func _hear_them(max_s := 200.0) -> String:
 	vm._run_cool = 300.0
 	t.came = {}
 	if not await _until(func() -> bool: return String(vm.state()["phase"]) == "linger", max_s):
+		print("  not heard: %s, why '%s', hour %.1f, he stands at %s" % [str(vm.state()).left(400), vm._why, v.ai_director.clock.hour_f(), v.player_actor.global_position])
 		return ""
 	var m := ValleyMatters._middle(vm._spot)
 	await LJ.walk_to(self, v, Vector3(m.x, 0.0, m.y), 1.9)
