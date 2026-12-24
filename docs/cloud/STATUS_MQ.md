@@ -1,6 +1,13 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
 **2026-12-24 17:12 UTC: new session started (seventh, after the usage limit).** Pushed after the last lines here: `cloud-mq-next6` dcd59dc9d, `cloud-mq-goals` 2298781c2. I join both with the newest next6 0515da930 on `claude/cloud-mq-next6`, run its suites anew and name ONE sha.
+**19:05 UTC, the owner's order of today read: I finish what is begun, name one sha, and open nothing new without asking.** First round of the suites on the join: 37 green, five red, each looked into:
+- **The end of an errand by keys (EW1 to EW3) is green for the first time.**
+- **Two real faults, mended:** an honest man who refused a purse took a second one "for silence" about the first; an errand run or grain brought was told back as "you gave me coin".
+- **Three were the tests':** the realm's man at the bridge stood unanswered (`story_marks`, green now); the walker never jumped and stayed in a cottage garden (a player gets out by its gate or over the rail, measured); the example mod's story lacked what every line now needs.
+- **Open:** `carters` CA1 (no town wants grain in that seed any more), `valley_matters_2` VM13 (once red, runs again).
+- **Next by itself:** these again, 24 neighbours, then the quest suites **with the open country ON**, because that is where the player will be.
+
 **17:55 UTC:** joined as `e423636fe` (next6 0515da930 + goals 2298781c2, no conflict). **Every script loads; `data_tools_ci` 108 of 108.** Suites run, three at a time; the fourteen plays of the great lines are with GT6. Red so far: `test_carters` CA1 (its seed 13 has no town that wants grain any more; being looked at). `test_pleas_chronicle` and `_left` were killed for memory by a fourth Godot of mine and run again.
 
 **2026-12-24 02:20 UTC: new session started (sixth, fresh account).** There is no "HANDOFF 23 Dec" here, so I work from the newest entry below, its shas checked against origin.
