@@ -2998,6 +2998,34 @@
     "w": 3
    },
    {
+    "t": "wagons of grain on the road, by the ruler's own order. There's hunger {fact.at}.",
+    "when": [
+     "fact.kind == event.Relief"
+    ],
+    "w": 3
+   },
+   {
+    "t": "somebody opened a barn for the hungry {fact.at}. Somebody else will count what's left in it.",
+    "when": [
+     "fact.kind == event.Relief"
+    ],
+    "w": 3
+   },
+   {
+    "t": "they've sent bread {fact.at}. Real bread, on real wheels. I'd stopped expecting it.",
+    "when": [
+     "fact.kind == event.Relief"
+    ],
+    "w": 3
+   },
+   {
+    "t": "the hungry {fact.at} are to have grain, if the wagons get through.",
+    "when": [
+     "fact.kind == event.Relief"
+    ],
+    "w": 3
+   },
+   {
     "t": "there's famine {fact.at}. Folk eating bark.",
     "when": [
      "fact.kind == event.Famine"
