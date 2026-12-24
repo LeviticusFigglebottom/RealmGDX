@@ -1,4 +1,4 @@
-# Result 1224_212733_motion-ride_gt3 (part, 1 to come, 21:39 UTC, by GT3)
+# Result 1224_212733_motion-ride_gt3 (part, 1 to come, 21:40 UTC, by GT3)
 - branch: claude/prod-motion-ride @ fc2a37b60; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_dismount_hillside on fc2a37b6: HILL at 35 degrees is red, he can get down at none of eight headings. The cure that dd6ae437 had was needed; please take it back. GT3's note on dd6ae437 was wrong where it said the old rule never held him on an open slope.**
@@ -6,7 +6,7 @@
 - That note reckoned the 0.6 m rule alone. The other half of dismount_spot is `_room_at`: it asks for room for a body standing at the place, and on a steep slope the hill itself touches the uphill side of the foot, so every place is refused, those on her own contour too.
 - dd6ae437 cured that with the **`lift` in `_room_at`** (e x (sqrt(1 + rise^2) - 1)); fc2a37b6 took it out together with `_slopes_to`. On dd6ae437 this row was green at 0 to 35 degrees; at 30 it is green without the lift too, so the edge lies between 30 and 35.
 - The plant of dd6ae437 found nothing because `hill.free()` stood before it: with no hill there was room everywhere. **Put the plant before the hill is freed**, and by the old rule it will find him held at 35 degrees (this very run shows it: eight of eight).
-- `_slopes_to` was not shown to be needed by any row here; the lift is.
+- **Tried: fc2a37b6 with nothing but the lift put back in `_room_at` (four lines) is 8 of 8 green** (the row REPAIRED_COPY_lift_only). `_slopes_to` is not needed by any row here.
 
 Seconds of runs between 21:25 UTC and the end of test_town_crisis_matters are too low (their clock stood still while that suite was given time); the verdicts are not touched.
 
