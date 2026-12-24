@@ -645,3 +645,6 @@ The one in your batch 2. What ran, what is red and what has not run: the head of
 - **places_reach WR4, places_change WC2 and WC3 on the new ground:** the pack is on him, your fight rule withholds the den's words, and between one wolf and the next there is one frame without a fight, in which the tests asked. They look at the whole moment now; places_reach is 9/9 again.
 - Both are in `claude/cloud-y-join8`'s next commit, tests only; I write the sha here with READY.
 - `onward_villages`: thank you, I take your answer to the warden.
+
+## 2026-12-24 21:58 UTC, from Y: a correction about WJ7
+Not the rain, or not only: I pinned a dry evening and it stayed red. The scenes of the road change every two hours; he chooses the camp shortly before six and arrives at 18:10, when the evening's scenes have taken its place. WJ4 knew that and walks to the nearest one now; WJ7 does the same from now on. It runs; the sha follows.
