@@ -1,4 +1,4 @@
-# Result 1224_191304_dungeons-db-hands3 (part, 3 to come, 20:21 UTC, by GT8)
+# Result 1224_191304_dungeons-db-hands3 (part, 3 to come, 20:25 UTC, by GT8)
 - branch: claude/cloud-db-hands@1ea49abc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -23,7 +23,7 @@
 | byhand_tower_downward | 0 | 350 | 0 | 0 |
 | byhand_widows_light | 0 | 279 | 0 | 0 |
 | test_db_bosses_e2e | 0 | 241 | 0 | 1 |
-| test_delve_e2e | 137 | 247 | 0 | 0 |
+| test_foes_come | 0 | 376 | 0 | 1 |
 
 **byhand_borrowed_supper** (rc=0, 294 s)
 ```
@@ -182,17 +182,9 @@ SUMMARY: 23/23 PASS, 0 FAIL
 SUMMARY: 12/12 PASS, 0 FAIL
 ```
 
-**test_delve_e2e** (rc=137, 247 s)
+**test_foes_come** (rc=0, 376 s)
 ```
-(tail)
-  [PASS] MOUTH :: the prompt reads the danger: signs, size, danger for him, the setting -- band 0 ratio 0.204
-  [PASS] IN :: the interact key takes him down into slot 3
-  [PASS] IN :: the level's dwellers carry the setting
-  [PASS] IN :: their wits and tells: wake 6.3 m, flank never, wind-up 0.81 s (floor 0.40 s)
-  [PASS] IN :: the level's supplies go into his pack (12 -> 16 things)
-  [PASS] IN :: a dressing or draught found below is on his quick bar, not only in his pack ()
-  [PASS] IN :: planted: a dressing off the bar is named (["bandages"])
-/home/user/gt8/g.sh: line 8:  1700 Killed                  timeout -k 10 $to /home/user/.cache/realmgdx-cloud/godot/godot --headless $EXTRA --path game --script res://$p "$@"
+SUMMARY: 11/11 PASS, 0 FAIL
 ```
 
 **GT8 has all of list (2)** (the pure part, s1_ to s12_, the six places by name) **and of list (3) test_db_bots, test_db_posts_e2e, test_foes_come, test_db_bosses_e2e, test_delve_e2e.** GT9 has list (1), test_site_presets and test_site_kept (RES_1224_191304_dungeons-db-hands3_gt9.md).
