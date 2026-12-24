@@ -188,7 +188,7 @@ func _place(slot: String, f: StringName, room: StringName, w: int, dep: int, h: 
 		if _served(seen, p):
 			use = Vector3i(p.x, o.y, p.y)
 			break
-	_put(slot, o, o + a * (w - 1) + d * (dep - 1), a, d, w, h, use, func() -> void: _piece(slot, o, a, d, w), f, to)
+	_put(slot, o, o + a * (w - 1) + d * (dep - 1), a, d, w, h, use, func() -> void: _fit_piece(slot, o, a, d, w), f, to)
 	_home[to][slot]["size"] = [w, dep, h]
 	return true
 
@@ -215,7 +215,7 @@ func _score(slot: String, f: StringName) -> Callable:
 	return _any()
 
 
-func _piece(slot: String, o: Vector3i, a: Vector3i, d: Vector3i, w: int) -> void:
+func _fit_piece(slot: String, o: Vector3i, a: Vector3i, d: Vector3i, w: int) -> void:
 	match slot:
 		"bed":
 			if w >= 16:
