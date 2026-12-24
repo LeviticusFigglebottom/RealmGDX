@@ -255,6 +255,7 @@ const BIOME_FAMILY_ALIASES := {
 
 static var _biome_family_cache: Dictionary = {}
 static var _biome_index_loaded: bool = false
+static var _biome_index_country: bool = false     # read while the country was on: it has lands of its own
 
 var sound_bank: SoundBank = null
 var auto_tick: bool = true
@@ -1538,9 +1539,10 @@ func resolve_biome_ambience_cue(biome_id: String) -> StringName:
 
 
 static func _ensure_biome_index_loaded() -> void:
-	if _biome_index_loaded:
+	if _biome_index_loaded and _biome_index_country == DataRoot.country_on():
 		return
 	_biome_index_loaded = true
+	_biome_index_country = DataRoot.country_on()
 	var parsed: Variant = DataRoot.load_json("biomes/_index.json")
 	if parsed is Dictionary and (parsed as Dictionary).get("biomes") is Array:
 		for item_v: Variant in ((parsed as Dictionary)["biomes"] as Array):
