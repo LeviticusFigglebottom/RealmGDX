@@ -81,7 +81,7 @@ func tick(host: LivingValley, dt: float, ready: Dictionary) -> void:
 			host.aim_hud.set_wind_mark(true, mark["land"])
 			if not _told_far and host.hud != null:
 				_told_far = true
-				host.hud.show_toast(UiStrings.new().t("notice.throw_too_far"))
+				host.hud.show_toast(UiStrings.new().tr_key("notice.throw_too_far"))
 			return
 	mark = landing(shot, accel)
 	if (mark["drift"] as Vector3).length() < SHOW_M:

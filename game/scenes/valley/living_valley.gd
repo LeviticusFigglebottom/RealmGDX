@@ -4522,7 +4522,7 @@ func _solve_shot_from(aim: Dictionary, speed: float, gravity: float, muzzle_forw
 	# It comes to this by and by as the mark comes nearer: with the lens at its lowest the mark lies just there, and his mere
 	# breathing threw the hand from one place to the other, and the drawn arrow after it.
 	var least := 0.0 if on_body else 0.25
-	var close := 0.0 if there.length() <= 0.05 else (1.0 - smoothstep(BODY_CLOSE_M, BODY_CLOSE_M + CLOSE_OVER_M, there.length())) * smoothstep(least, least + 0.15, before)
+	var close := 0.0 if there.length() <= 0.05 else (1.0 - smoothstep(BODY_CLOSE_M, BODY_CLOSE_M + maxf(close_over_m, 0.001), there.length())) * smoothstep(least, least + 0.15, before)
 	if close > 0.0:
 		face = face.lerp(there.normalized(), close).normalized()
 		muzzle_forward = lerpf(muzzle_forward, clampf(there.length() - 0.3, 0.0, muzzle_forward), close)
@@ -4543,7 +4543,7 @@ func _solve_shot_from(aim: Dictionary, speed: float, gravity: float, muzzle_forw
 const WALL_AHEAD_M := 1.2
 const BODY_AHEAD_M := 0.5
 const BODY_CLOSE_M := 0.85
-const CLOSE_OVER_M := 0.4
+static var close_over_m := 0.4         # (0 = the old switch, a planted fault: test_shot_as_drawn AS11)
 const BARE_NEAR_M := 1.2
 const BARE_IN_M := 0.4
 func _bare_body_on(from: Vector3, to: Vector3) -> Dictionary:
@@ -4698,7 +4698,7 @@ func _shot_in_hand(drawing: bool, arch: String) -> Dictionary:
 	if arch == "recurve_bow":
 		return _bow_shot(clampf(maxf(0.45, _bow_draw_t), 0.25, 1.0))
 	if player_actor.fsm != null and player_actor.throwing == player_actor.fsm.swing_id:
-		return {"speed": float(Throwing.force(player_actor.fsm.heavy).get("speed_mps", 20.0)), "variant": Throwing.model(_equipped_world_weapon), "thrown": true}
+		return {"speed": float(Throwing.force(_throws_hard()).get("speed_mps", 20.0)), "variant": Throwing.model(_equipped_world_weapon), "thrown": true}
 	return {}
 
 
@@ -4715,7 +4715,7 @@ func _hero_shot_way() -> Vector3:
 	var grav := 1.2
 	var throws := player_actor.throwing == player_actor.fsm.swing_id and player_actor.fsm.is_attack()
 	if throws:
-		speed = float(Throwing.force(player_actor.fsm.heavy).get("speed_mps", 20.0))
+		speed = float(Throwing.force(_throws_hard()).get("speed_mps", 20.0))
 		grav = RangedArrowProjectile.GRAVITY
 	elif _active_archetype() == "recurve_bow":
 		speed = _bow_speed(maxf(0.45, _bow_draw_t))
@@ -5229,6 +5229,13 @@ func _throw_wanted() -> bool:
 	if weapon_loadout == null or Throwing.model(_equipped_world_weapon) == "" or not _equipped_world_weapon.visible:
 		return false
 	return dungeon_fight().pick_target(local_slot, Throwing.NEAR_M, 0.5).is_empty()
+
+
+## Will what he holds back go hard? The fight calls it heavy only as the button is let go (ActionFSM.release_attack): asked
+## before that, his body and the feather reckoned with a flick, and the hard throw then went half as far again.
+func _throws_hard() -> bool:
+	var f := player_actor.fsm
+	return f.heavy or (f.charging and f.hold >= ActionFSM.HOLD_T)
 
 
 ## How a throw leaves for `shot`'s mark (_solve_shot): never steeper than its loft. The feather asks here too.
