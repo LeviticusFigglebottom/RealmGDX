@@ -2563,6 +2563,8 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 			# wind-up ends is the FSM's business (_sync_fighter).
 			f["blocking"] = false
 			f["yaw"] = _lerp_angle_step(float(f["yaw"]), yaw_to_p, _brain.turn_rate("windup", actor.windup_clock, float(f["windup_sec"])) * dt)
+			if String(f.get("attack_token", "melee")) == "ranged":
+				actor.shot_dir = _marksman_way(f, player_pos)
 			if String(f.get("attack_token", "melee")) == "ranged" and actor.windup_clock >= float(f["windup_sec"]) - dt * 0.5:
 				actor.loose()
 		elif state == "active" or state == "recover":
@@ -3252,20 +3254,18 @@ func _live_arrow(rec: Dictionary) -> RangedArrowProjectile:
 	return node_v as RangedArrowProjectile
 
 
+## The velocity a marksman's arrow leaves with to come down on `at`'s breast: he draws along it (RigActor.shot_dir), and it flies so.
+func _marksman_way(f: Dictionary, at: Vector3) -> Vector3:
+	var delta := at + Vector3(0.0, 1.12, 0.0) - (f["pos"] as Vector3) - Vector3(0.0, 1.38, 0.0)
+	var flight_t := clampf(Vector2(delta.x, delta.z).length() / 34.0, 0.05, 2.0)
+	return Vector3(delta.x / flight_t, (delta.y + 0.5 * RangedArrowProjectile.GRAVITY * flight_t * flight_t) / flight_t, delta.z / flight_t)
+
+
 func _fire_marksman_arrow(f: Dictionary, player_pos: Vector3) -> void:
 	if _projectiles_root == null or not is_instance_valid(_projectiles_root):
 		return
 	var origin: Vector3 = (f["pos"] as Vector3) + Vector3(0.0, 1.38, 0.0)
-	var target_p := player_pos + Vector3(0.0, 1.12, 0.0)
-	var delta := target_p - origin
-	var horiz := Vector2(delta.x, delta.z).length()
-	var speed := 34.0
-	var flight_t := clampf(horiz / speed, 0.05, 2.0)
-	var aim_vel := Vector3(
-		delta.x / flight_t,
-		(delta.y + 0.5 * RangedArrowProjectile.GRAVITY * flight_t * flight_t) / flight_t,
-		delta.z / flight_t
-	)
+	var aim_vel := _marksman_way(f, player_pos)
 	var proj := RangedArrowProjectile.create_launched(
 		origin + aim_vel.normalized() * 0.45,
 		aim_vel,

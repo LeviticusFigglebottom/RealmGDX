@@ -103,6 +103,7 @@ const TP_PROFILES := {
 	&"aim": {"pivot": 1.62, "distance": 2.4, "shoulder": 0.80, "fov_add": -8.0, "look_above": 0.0},   # over the shoulder: bow and helm left of the mark
 	&"tight": {"pivot": 1.30, "distance": 4.0, "shoulder": 0.0, "fov_add": 4.0, "look_above": 0.04},
 }
+const AIM_CROUCH_M := 0.42
 const YIELD_HOLD := 1.0
 const BOB_AMP_Y := 0.032
 const BOB_AMP_X := 0.018
@@ -1682,6 +1683,8 @@ func update_camera(dt: float = -1.0) -> void:
 	var want_shoulder := tp_shoulder
 	if tp_profile == &"aim":
 		want_shoulder = float(prof["shoulder"]) * (signf(tp_shoulder) if absf(tp_shoulder) > 0.01 else 1.0)
+		if actor.anim != null:
+			want_pivot_h -= AIM_CROUCH_M * actor.anim.crouch_w      # crouched he is as far down the picture as he stands in it
 	elif tp_profile == &"locked":
 		want_shoulder = float(prof["shoulder"]) * (_lock_side if lock_tight else lock.side_sign)
 	elif tp_profile == &"tight":

@@ -53,6 +53,7 @@ static func configure(opts: Dictionary) -> void:
 	_cfg = opts.duplicate(true)
 	_ready = false
 	_mutex.unlock()
+	DataRoot.forget_shared()
 
 
 ## Forgets `configure` and re-reads everything on next use.
@@ -61,6 +62,7 @@ static func reset() -> void:
 	_cfg = {}
 	_ready = false
 	_mutex.unlock()
+	DataRoot.forget_shared()
 
 
 ## The theme whose documents `theme_rel` answers with and whose overrides/ tree is the theme layer. The caller
@@ -71,6 +73,7 @@ static func set_active_theme(theme_id: String) -> void:
 		_cfg["theme"] = theme_id
 		_ready = false
 	_mutex.unlock()
+	DataRoot.forget_shared()
 
 
 static func active_theme() -> String:
