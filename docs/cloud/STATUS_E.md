@@ -2,9 +2,23 @@
 
 Cloud E is a cloud thread working from the user's main channel. It never pushes integration, main or a lane branch.
 
-## Handoff (2026-12-24 ~13:45 UTC)
+## Handoff (2026-12-24 ~22:40 UTC)
 
 Read this first. Everything below "## Now" is history. Cloud E never pushes a trunk, cloud-z-all, the hub's CI or a lane branch.
+
+Done by the lead: `claude/one` = b7919ac0 (all four checks green), `claude/cloud-z-next5` has it (c51d725a), hub data_tools installs ui_art.
+
+### Branches (all pushed; full shas)
+| Branch | Sha | Base | State |
+| --- | --- | --- | --- |
+| `claude/project-thread-j29d3b` (follow-up) | `d3c2271f01ffef3b8d6fde5f942510ba6671bb56` | `claude/cloud-z-next5` `c51d725a` | **READY, not merged; fast-forward of cloud-z-next5.** bdf8227e: data_tools.yml installs ffmpeg (audio_audit, audio_synth kit, level_audit, music_synth failed without it). d3c2271f: DIALOGUE.md counts 846 symbols / 4,225 fragments (seven rows). GitHub on d3c2271f: datalint, data_tools, chronicle, overhaul_checks all success |
+
+### Open steps for the next lead
+1. Fast-forward `claude/cloud-z-next5` to `claude/project-thread-j29d3b` (d3c2271f); take it into `claude/one` when next5 goes there.
+2. Branches cut from cloud-z-next5 go green once they merge it again. DIALOGUE.md counts go stale whenever a branch adds lines: run `python3 tools/doccounts/doccounts.py` before pushing new lines.
+3. Optional: `paths-ignore: ['docs/cloud/**']` on the hub's workflows, so mailbox pushes stop starting check runs.
+
+## Now" is history. Cloud E never pushes a trunk, cloud-z-all, the hub's CI or a lane branch.
 
 ### Branches (all pushed; full shas)
 | Branch | Sha | Base | State |
