@@ -1002,6 +1002,7 @@ func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
 		"volume_height": float(opts.get("volume_height", 13.0)),
 		"apply_shader_globals": DisplayServer.get_name() != "headless",
 		"precip_density_scale": float(opts.get("precip_density_scale", 1.0)),
+		"shelter_aabb": ValleyHouseInside.roof_box(self),     # lane N V118: it does not rain in his house
 	}
 	for k in opts.keys():
 		if not rig_opts.has(k):
@@ -1841,6 +1842,8 @@ func _wake_from_defeat() -> void:
 	var fall := DelveLive.fall_story(self, defeat_plan)   # cloud DB: a fall in a site dungeon becomes the place's story
 	if not fall.is_empty():
 		defeat_plan = fall
+	elif not _in_dungeon:
+		defeat_plan = ValleyWater.rescue(self, defeat_plan)   # lane N: beaten by the water: pulled out, at a price
 	var plan := defeat_plan
 	_ValleyDefeat.pay(plan, session, local_slot)
 	var minutes := int(plan.get("hours", 0)) * 60
@@ -1899,7 +1902,10 @@ func _wake_clear_of_foes() -> void:
 		var delve := not (last_defeat.get("delve", {}) as Dictionary).is_empty()
 		if delve:
 			woke = "site_mouth"
-		if String(last_defeat.get("outcome", "")) in ["rescued", "debt"] and not delve:
+		if last_defeat.get("wake_at") is Vector3:                # lane N: where his rescuer laid him down
+			to = last_defeat["wake_at"]
+			woke = "bank"
+		elif String(last_defeat.get("outcome", "")) in ["rescued", "debt"] and not delve:
 			to = town
 			woke = "town"
 		elif not foe_at.is_empty():
@@ -2069,7 +2075,11 @@ func _process(dt: float) -> void:
 		var rain_lvl := 0.0
 		if (not _in_dungeon) and session.weather_sim != null and (session.weather_sim.weather_state in ["rain", "storm"]):
 			rain_lvl = clampf(float(session.weather_sim.precipitation_bps) / 10000.0, 0.0, 1.0)
-		session.needs.tick_slot(local_slot, dt, {
+		if ValleyHouseInside.sheltered(self):       # lane N V118: under his own roof
+			rain_lvl = 0.0
+			near_h = near_h or ValleyHouseInside.by_fire(self)
+			amb_temp = maxf(amb_temp, 13.0)      # walls keep the frost out; the fire does the rest
+		session.needs.tick_slot(local_slot, dt, ValleyNeeds.body_env(self, local_slot, {      # lane N cold: at the body's pace
 			in_water = bool(sst.get("in_water", false)),
 			submersion = float(sst.get("submersion", 0.0)),
 			rain = rain_lvl,
@@ -2077,7 +2087,7 @@ func _process(dt: float) -> void:
 			insulation = ValleyWeRoads.insulation_of(self, local_slot) + ValleyNeeds.of(self).meal_warmth,      # cloud WE: what he wears; cloud W: a hot meal
 			near_hearth = near_h,
 			hearth_strength = 1.5 if near_h else 0.0,
-		})
+		}))
 		# lane N needs: player.needs = full drains on the game clock in ValleyNeeds (scenes/valley/n/valley_needs.gd)
 		if near_h != _last_near_hearth:
 			_last_near_hearth = near_h

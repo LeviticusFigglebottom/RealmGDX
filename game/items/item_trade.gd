@@ -7,6 +7,7 @@ extends RefCounted
 
 const SHOP_ASKS := 1.2
 const SHOP_PAYS := 0.55
+const MARK_KEY := "mark"      # craft_spec: whose mark a thing bears; sold cheap to be used, and nobody buys it on (lane N)
 const FENCE_PAYS := 0.35
 const PAYS_INDEX_MAX := 1.3        # dear as metal may be here, he pays no more than another town's smith asks (0.6 x SHOP_ASKS)
 const KEEP_BOUGHT := 10
@@ -124,6 +125,8 @@ func _own_work(it: ItemModel) -> String:
 func refuses(it: ItemModel) -> String:
 	if it.craft_spec.has(ValleyGear.LOAN_KEY):
 		return "That is %s's. Give it back to him." % String(it.craft_spec[ValleyGear.LOAN_KEY])
+	if it.craft_spec.has(MARK_KEY):
+		return "That bears %s's mark. It was let go cheap to be used, not sold." % String(it.craft_spec[MARK_KEY])
 	if it.is_stolen():
 		return "That has another's mark on it. Take it away."
 	var k := GearCatalog.kind(it)

@@ -150,6 +150,25 @@ static func stand_for_rest(tree: SceneTree, v: LivingValley, tries := 12) -> boo
 	return false
 
 
+## Lane N waking: when a party near his camp has broken the night, he lies still, says nothing if they find him, and
+## sleeps (or waits) on until first light. Nothing to do on a whole night. True when he was woken.
+static func through_night(tree: SceneTree, v: LivingValley) -> bool:
+	var wk := ValleyWaking.of(v)
+	var woken := false
+	for _i in 4:
+		await tree.process_frame
+		if not wk.card_open():
+			break
+		woken = true
+		for id: String in ["sleep_on", "wait_on", "hide", "lie"]:
+			if card_ids(v).has(id):
+				press_card(v, id)
+				break
+		for _f in 3:
+			await tree.process_frame
+	return woken
+
+
 static func card_ids(v: LivingValley) -> PackedStringArray:
 	var card: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
 	if card == null or not bool(card.call(&"is_open")):

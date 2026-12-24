@@ -64,12 +64,17 @@ func _save_check() -> void:
 		"site out of range": func(d: Dictionary) -> void: d["site"] = 500,
 		"plan not a string": func(d: Dictionary) -> void: d["plan"] = 4,
 		"fractional days": func(d: Dictionary) -> void: d["work_days"] = 1.5,
+		"a piece nobody sells moved": func(d: Dictionary) -> void: d["places"] = {"throne": 1},
+		"a third place": func(d: Dictionary) -> void: d["places"] = {"bed": 2},
+		"places not a dictionary": func(d: Dictionary) -> void: d["places"] = ["bed"],
 		"negative settlement": func(d: Dictionary) -> void: d["settlement"] = -3,
 	}
 	for name: String in plants.keys():
 		var d := good.duplicate(true)
 		(plants[name] as Callable).call(d)
 		_ok("SAVE", "planted fault caught: %s" % name, ValleyHomesteadSave.validate(d) != "", ValleyHomesteadSave.validate(d))
+	var moved := ValleyHomesteadSave.make_slot(0, "plot_cottage", {"stone": 3}, 1, 1, "", 12, {"bed": 1, "chest": 0})
+	_ok("SAVE", "a moved bed is kept, and passes; who moved nothing keeps his old bytes", moved["places"] == {"bed": 1} and ValleyHomesteadSave.validate(moved) == "" and not good.has("places"), str(moved))
 	var ad := ValleyHomesteadSave.Adapter.new()
 	var bad := good.duplicate(true)
 	bad["pile"] = {"stone": -1}

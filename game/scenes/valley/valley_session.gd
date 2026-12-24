@@ -737,6 +737,8 @@ func _register_session_subsystems() -> void:
 	ServiceLog.register(self)  # cloud U enlist: the slot's service in a realm's host (PLYR, war_service)
 	RumourBook.register(self); MapKnowledge.register(self)  # cloud U parts 4/5: rumours heard, the map's knowledge (PLYR, rumours / map_knowledge)
 	ValleyNeedsSave.register(self)  # lane N needs: Belorgard's fever (TRVL, valley_needs)
+	ValleyShareSave.register(self)  # lane N share: the slot's loads on the carts (TRVL, valley_share)
+	ValleyWakingSave.register(self)  # lane N waking: the slot's last broken night, and who stands over him (TRVL, valley_waking)
 	ValleyHomesteadSave.register(self)  # lane N home: the slot's plot, plan, site and shop (TRVL, valley_homestead)
 	LineMemory.register(self)  # cloud X voice: the lines each slot's player heard today (PLYR, line_memory)
 
@@ -968,6 +970,8 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		if not (JourneyExperiences.find(String(journey["experience"].get("id", ""))).get("own_business", []) as Array).is_empty():
 			journey["experience_business"] = ""      # a shop to be handed over (TownOwn.start_shop), once, on a fresh journey only
 
+	if weather_sim != null:      # lane N: the season he chose is the season of the day he arrives
+		weather_sim.begin_at(int(chronicle.call(&"get_tick")))
 	sync_weather_to_world("", _current_chronicle_tick(), false)
 	if overrides.has("time.start_season"):  # cloud WE: the season he chose holds for the day he begins on, not for the calendar's first
 		weather_sim.apply_knobs({"time.start_season": overrides["time.start_season"]})
@@ -3169,6 +3173,8 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	ValleyCourt.begin_load(self)  # W lord play: the court
 	ValleyExtendedSave.begin_load(self)
 	ValleyNeedsSave.begin_load(self)  # lane N needs
+	ValleyShareSave.begin_load(self)  # lane N share
+	ValleyWakingSave.begin_load(self)  # lane N waking
 	ValleyHomesteadSave.begin_load(self)  # lane N home
 	WildEncounterLog.begin_load(self)  # cloud Y: a save from before encounters keeps nobody on the road
 	OnwardLog.begin_load(self)  # cloud Y: a save from before the threads begins them afresh

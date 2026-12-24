@@ -265,6 +265,7 @@ static func pass_minutes(valley: Node, minutes: int) -> Dictionary:
 	if minutes <= 0:
 		return {"ok": true, "from_tick": t0, "to_tick": t0, "target_tick": now, "advanced_min": 0}
 	var target := now + minutes
+	var day := _sky_day_at(valley, now, target)
 	var clock: Variant = valley.get(&"living_clock")
 	var lc: LivingClock = clock as LivingClock if (clock is LivingClock and is_instance_valid(clock)) else null
 	if target > t0:
@@ -274,7 +275,7 @@ static func pass_minutes(valley: Node, minutes: int) -> Dictionary:
 		else:
 			ch.call(&"run_to_tick", target)
 			s.call(&"sync_all")
-	var t1 := _set_sky(valley, target)
+	var t1 := _set_sky(valley, target, day)
 	return {"ok": true, "from_tick": t0, "to_tick": t1, "target_tick": target, "advanced_min": minutes}
 
 
@@ -285,18 +286,33 @@ static func begin_minutes(valley: Node, minutes: int) -> Dictionary:
 	if minutes <= 0 or not (clock is LivingClock and is_instance_valid(clock)) or (clock as LivingClock).session == null \
 			or (clock as LivingClock).session.chronicle == null:
 		return {}
-	var target := visible_minute(valley) + minutes
+	var now := visible_minute(valley)
+	var target := now + minutes
+	var day := _sky_day_at(valley, now, target)
 	(clock as LivingClock).begin_passage(target - int((clock as LivingClock).session.chronicle.call(&"get_tick")))
-	return {"clock": clock, "target_tick": target}
+	return {"clock": clock, "target_tick": target, "day": day}
 
 
 static func end_minutes(valley: Node, move: Dictionary) -> void:
-	_set_sky(valley, int(move["target_tick"]))
+	_set_sky(valley, int(move["target_tick"]), int(move.get("day", -1)))
 
 
-## The sky shows the minute `target`; what the Chronicle's whole steps did not take is owed on the clock. Returns the
+static var planted_day_stands := false     # a planted fault for test_n_waking_e2e: the day stands, as it did
+
+
+## The day the sky's clock counts at `target`, `now` being the minute it shows: one more for every midnight between. Setting
+## the hour alone left it where it was (lane N waking): after a night slept the roads had yesterday's people on them again,
+## each in yesterday's place, and no market day ever came to one who slept (ValleyClock follows this day). -1 without a sky.
+static func _sky_day_at(valley: Node, now: int, target: int) -> int:
+	var rig: Variant = valley.get(&"atmosphere_rig")
+	if not (rig is AtmosphereRig and is_instance_valid(rig)) or planted_day_stands:
+		return -1
+	return (rig as AtmosphereRig).get_day() + floori(float(target) / 1440.0) - floori(float(now) / 1440.0)
+
+
+## The sky shows the minute `target` of its day `day`; what the Chronicle's whole steps did not take is owed on the clock. Returns the
 ## Chronicle's tick.
-static func _set_sky(valley: Node, target: int) -> int:
+static func _set_sky(valley: Node, target: int, day := -1) -> int:
 	var t1 := int(((valley.get(&"session") as Object).get(&"chronicle") as Object).call(&"get_tick"))
 	var clock: Variant = valley.get(&"living_clock")
 	var lc: LivingClock = clock as LivingClock if (clock is LivingClock and is_instance_valid(clock)) else null
@@ -304,6 +320,8 @@ static func _set_sky(valley: Node, target: int) -> int:
 	if rig is AtmosphereRig and is_instance_valid(rig):
 		var r := rig as AtmosphereRig
 		r.set_hour(float(posmod(target, 1440)) / 60.0, r.is_clock_held())
+		if day >= 0:
+			r.set_day(day)
 		r.acknowledge_tick(t1)
 	if lc != null:
 		lc.settle(target - t1)

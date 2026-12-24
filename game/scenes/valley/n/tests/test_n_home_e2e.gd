@@ -19,6 +19,7 @@ extends SceneTree
 ##   ORPHANS none at teardown
 ## Exit code = failures. Run: godot --headless --path game --script res://scenes/valley/n/tests/test_n_home_e2e.gd
 
+const LJ := preload("res://tests/life/life_journey.gd")
 const SCENE_LAUNCHER := "res://scenes/launcher.tscn"
 const PLAN := "plot_shopfront"
 const SHOP := "bakery"  # theme-lint: ok (HomesteadBusinessSim business kind id)
@@ -216,6 +217,7 @@ func _camp_until_day(lv: LivingValley, hs: ValleyHomestead, slot: int) -> int:
 		if not hs.card_open():
 			break
 		await _pick(hs, "camp")
+		await LJ.through_night(self, lv)       # now and then somebody wakes him (test_n_waking_e2e)
 		await _frames(4)
 		n += 1
 	return n

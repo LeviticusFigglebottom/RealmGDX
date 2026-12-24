@@ -47,6 +47,9 @@ var births := 0
 var successions := 0
 
 var _stake: Dictionary = {}          # slot -> chosen stake (cp)
+var _sleight: Dictionary = {}        # slot -> true while he means to cheat at the table (ValleyTavern)
+var _hand: Dictionary = {}           # the hand of one-and-twenty on the table: {slot, round_id, stake, draws, sleight}
+var _songs := false                  # the barrel's card shows tonight's ballads
 var _card: InteractionCardPresenter = null
 var _card_kind := ""
 var _card_ref := ""
@@ -213,6 +216,8 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 		stray_pos[String(sd["pet_id"])] = _ground(_off(door, out, side, sd.get("offset", [4.0, 0.0])))
 	green_pos = _ground(world.world_pos(Vector3(world.anchors.green_centre))) if world.anchors.has("green_centre") else door
 	_name_lineage(_slot())
+	if _family() != null:
+		_family().heir_ready = _heir_ready
 	_place_pets(_slot())
 	_build_visuals()
 	_day_seen = day()
@@ -299,6 +304,8 @@ func _exit_tree() -> void:
 	if _card != null and is_instance_valid(_card):
 		_card.dismiss()
 	_clear_prompt()
+	if _family() != null and _family().heir_ready == Callable(self, &"_heir_ready"):
+		_family().heir_ready = Callable()
 	var r := _residents()
 	if r != null:
 		for k: Variant in _orig_home.keys():
@@ -486,6 +493,49 @@ func is_spouse(slot: int, npc: int) -> bool:
 	return npc != 0 and int((state(slot).get("spouse", {}) as Dictionary).get("npc_id", 0)) == npc
 
 
+## Planted fault for the tests: nobody asks whose child the heir is (QA ROWS_3: "Court Orin", his own parent).
+static var planted_kin_blind := false
+
+
+## Kin of the slot's hero: his parents, his children, whoever was wed to the one whose road he took up, and the parents'
+## own kin (an uncle, a cousin).
+func is_kin(slot: int, npc: int) -> bool:
+	var store: Object = _store()
+	var pid := _player_person(slot)
+	if store == null or pid == 0 or npc == 0 or npc == pid or planted_kin_blind:
+		return false
+	var near := E.B_KIN | (0 if is_spouse(slot, npc) else E.B_SPOUSE)     # a saved journey from before knows the parent only as the old spouse
+	if ((int(store.call(&"bonds", npc, pid)) | int(store.call(&"bonds", pid, npc))) & near) != 0:
+		return true
+	for r_v: Variant in (store.call(&"relationships", pid) as Array):
+		var r := r_v as Dictionary
+		var other := int(r.get("to", r.get("id", 0)))
+		if (int(r.get("bonds", 0)) & E.B_KIN) != 0 and other != 0 and (int(store.call(&"bonds", npc, other)) & E.B_KIN) != 0:
+			return true
+	return false
+
+
+## The child who would take up the road now: the named heir when grown, else the eldest who is; {} when none is.
+func grown_heir(slot: int) -> Dictionary:
+	var h := heir_of(slot)
+	if not h.is_empty() and is_grown(h):
+		return h
+	for c_v: Variant in (state(slot).get("children", []) as Array):
+		if is_grown(c_v as Dictionary):
+			return c_v as Dictionary
+	return {}
+
+
+## FamilyHeirPetsSim.heir_ready while this valley stands.
+func _heir_ready(_slot_i: int, c: Dictionary) -> bool:
+	return is_grown(c)
+
+
+## Whether child `c` is old enough to take up the road, by choice or after a death (`children.grown_after_days`).
+func is_grown(c: Dictionary) -> bool:
+	return planted_any_age or day() - int(c.get("born_day", -999999)) >= int(sec("children").get("grown_after_days", 20))
+
+
 ## Whether `npc` may be courted by `slot`: {"ok", "why"}. Grown, not wed to another, not set against the player,
 ## and the player not already wed.
 func court_status(slot: int, npc: int) -> Dictionary:
@@ -499,6 +549,8 @@ func court_status(slot: int, npc: int) -> Dictionary:
 	var key := _npc_key(npc)
 	if key in (c.get("skip_keys", []) as Array) or key.begins_with("family_"):
 		return {"ok": false, "why": "skip"}
+	if is_kin(slot, npc):
+		return {"ok": false, "why": "kin"}
 	var p: Dictionary = store.call(&"person", npc)
 	if p.is_empty() or not (String(p.get("age_band", "adult")) in (c.get("ages", ["adult"]) as Array)):
 		return {"ok": false, "why": "age"}
@@ -659,7 +711,7 @@ func _household_menu(slot: int) -> Array:
 		if String(c["heir_id"]) != String(st.get("designated_heir_id", "")):
 			m.append({"id": "family:heir:" + String(c["heir_id"]), "label": word("household_heir") % String(c["given_name"])})
 	var h := heir_of(slot)
-	if not h.is_empty():
+	if not h.is_empty() and is_grown(h):
 		m.append({"id": "family:retire", "label": word("household_retire") % String(h["given_name"])})
 	m.append({"id": "family:back", "label": word("court_back")})
 	m.append({"id": "farewell", "label": "Farewell"})
@@ -710,6 +762,8 @@ func talk_choice(talk: ResidentTalk, choice: String) -> Dictionary:
 		var h := heir_of(slot)
 		if h.is_empty():
 			return _resp(talk, npc, [word("retire_not_ready")], _household_menu(slot))
+		if not is_grown(h):
+			return _resp(talk, npc, [word("retire_small") % String(h["given_name"])], _household_menu(slot))
 		var line := word("retire_line") % String(h["given_name"])
 		var res := hand_on(slot, "retirement")
 		var out := _resp(talk, npc, [line], [{"id": "farewell", "label": "Farewell"}], "succeeded" if bool(res.get("ok", false)) else "")
@@ -801,7 +855,10 @@ func household_line(slot: int) -> String:
 		var c := c_v as Dictionary
 		var heir := String(c["heir_id"]) == String(st.get("designated_heir_id", ""))
 		names.append(String(c["given_name"]) + (" (heir)" if heir else ""))
-	return word("household_none") if names.is_empty() else word("household_line") % ", ".join(names)
+	if names.is_empty():
+		return word("household_none")
+	var h := heir_of(slot)
+	return word("household_line") % ", ".join(names) + ("" if is_grown(h) else " " + word("retire_small") % String(h["given_name"]))
 
 
 ## The betrothed suitor of `slot` ({} none): accepted a proposal, not yet wed.
@@ -859,10 +916,19 @@ func hold_wedding(slot: int) -> Dictionary:
 
 ## Hands the family's road to the heir ("retirement" by choice, "permadeath" on death): the sim's atomic succession
 ## through the bus (the causal ripple moves deeds, items and heirlooms), then the store's records and the town's word.
+## Planted fault for the tests: a newborn may take the seat (QA AUDIT_5 no. 4: wedding on day 4, emperor on day 6).
+static var planted_any_age := false
+
+
 func hand_on(slot: int, cause: String) -> Dictionary:
 	var before := state(slot)
 	if (before.get("children", []) as Array).is_empty():
 		return {"ok": false, "error": "no_eligible_heir"}
+	var next := grown_heir(slot)
+	if next.is_empty():
+		return {"ok": false, "error": "heir_too_small"}
+	if String(next["heir_id"]) != String(before.get("designated_heir_id", "")):
+		submit(slot, &"family_designate_heir", {"heir_id": String(next["heir_id"])})     # the named one is still small: the grown one takes it up
 	var parent := String(before.get("full_name", ""))
 	var r := submit(slot, &"heir_succeed", {"cause": cause})
 	last_result = r
@@ -886,6 +952,15 @@ func hand_on(slot: int, cause: String) -> Dictionary:
 		names[pid] = {"name": heir_full, "first": String(st.get("given_name", ""))}
 		(store.get(&"persons") as Dictionary)[pid]["spouse"] = 0
 		(store.get(&"persons") as Dictionary)[pid]["parent"] = parent_id
+		# The one wed to the parent is the heir's own mother or father now: kin, and no longer his spouse.
+		var other := int((before.get("spouse", {}) as Dictionary).get("npc_id", 0))
+		if other != 0 and (store.get(&"persons") as Dictionary).has(other):
+			for pair: Array in [[other, pid], [pid, other]]:
+				var old: Dictionary = store.call(&"rel", int(pair[0]), int(pair[1]))
+				store.call(&"set_rel", int(pair[0]), int(pair[1]), int(old.get("opinion", 0)), int(old.get("familiarity", 0)),
+					(int(old.get("bonds", 0)) & ~E.B_SPOUSE) | E.B_KIN)
+			(store.get(&"persons") as Dictionary)[other]["spouse"] = 0 if cause == "permadeath" else parent_id
+			store.call(&"_touch", "persons", other)
 		store.call(&"_touch", "persons", pid)
 	_tell_chronicle(slot, heir_full if heir_full.to_utf8_buffer().size() <= 24 else String(st.get("given_name", "")), cause == "permadeath")
 	_notice(slot, "event.Remembrance", word("notice_remember") % [parent, heir_full])
@@ -915,18 +990,18 @@ func _tell_chronicle(slot: int, heir_name: String, died: bool) -> bool:
 
 
 func _on_player_died() -> void:
-	if not (state(_slot()).get("children", []) as Array).is_empty():
+	if not grown_heir(_slot()).is_empty():
 		_death_pending = 0.0
 
 
 ## combat.permadeath (an ironman journey): "death ends the character". The valley's hero is downed rather than killed
-## (RigActor reads the combat defaults), so under permadeath a fall with an heir to follow is that death; without an
-## heir, or without permadeath, the hero gets up as before.
+## (RigActor reads the combat defaults), so under permadeath a fall with a grown heir to follow is that death; without
+## one, or without permadeath, the hero gets up as before.
 func _on_player_downed(_info: Variant = null) -> void:
 	var s := _session()
 	if s == null or s.game_session == null or not AutosaveManager.is_ironman_session(s.game_session):
 		return
-	if not (state(_slot()).get("children", []) as Array).is_empty():
+	if not grown_heir(_slot()).is_empty():
 		_death_pending = 0.0
 
 
@@ -1232,14 +1307,28 @@ func card_choices(slot: int) -> Array:
 	var out: Array = []
 	match _card_kind:
 		"table":
+			if not _hand.is_empty():
+				return [{"id": "hit", "text": word("hand_hit"), "hint": "", "enabled": int(_hand["draws"]) < FamilyHeirPetsSim.MAX_HAND},
+					{"id": "hold", "text": word("hand_hold"), "hint": "", "enabled": true}]
 			var stake := stake_of(slot)
 			out.append({"id": "stake", "text": word("stake") % stake, "hint": "", "enabled": true})
 			var ok := dice_allowed(slot, stake)
 			for c_v: Variant in (sec("table").get("calls", []) as Array):
 				var c := c_v as Dictionary
 				out.append({"id": "call:" + String(c["id"]), "text": String(c["label"]), "hint": String(ok.get("why", "")), "enabled": bool(ok["ok"])})
+			out.append({"id": "cards", "text": word("cards_deal"), "hint": String(ok.get("why", "")) if not bool(ok["ok"]) else word("cards_hint"), "enabled": bool(ok["ok"])})
+			out.append({"id": "sleight", "text": word("sleight_on" if sleight_on(slot) else "sleight_off"),
+				"hint": ValleyTavern.risk_words(self, slot) if sleight_on(slot) else "", "enabled": true})
 		"stage":
 			var can := perform_allowed(slot)
+			if _songs and bool(can["ok"]):
+				var tonight := night_of(now_minutes())
+				for so_v: Variant in ValleyTavern.subjects(self, slot, tonight):
+					var so := so_v as Dictionary
+					out.append({"id": "song:" + String(so["id"]), "text": word("song_row") % String(so["title"]),
+						"hint": word("song_stale") if ValleyTavern.stale(self, slot, tonight, String(so["id"])) else String(so["hint"]), "enabled": true})
+				out.append({"id": "songs_back", "text": word("song_back"), "hint": "", "enabled": true})
+				return out
 			for a_v: Variant in (sec("stage").get("acts", []) as Array):
 				var ad := a_v as Dictionary
 				out.append({"id": "act:" + String(ad["id"]), "text": String(ad["label"]), "hint": "" if bool(can["ok"]) else word("stage_done"), "enabled": bool(can["ok"])})
@@ -1271,7 +1360,10 @@ func _present(notice: Dictionary) -> void:
 		"table":
 			title = word("table_title")
 			sub = word("table_sub") % int(sec("table").get("house_limit_cp", 100))
-			body = word("table_body")
+			body = word("table_body") + " " + ValleyTavern.house_line(self)
+			if not _hand.is_empty():
+				title = word("cards_title")
+				body = ValleyTavern.hand_body(self, slot, _hand)
 		"stage":
 			title = word("stage_title")
 			sub = word("stage_sub")
@@ -1299,6 +1391,23 @@ func card_choose(choice_id: String) -> void:
 	var line := ""
 	if choice_id == "stake":
 		cycle_stake(slot)
+	elif choice_id == "sleight":
+		_sleight[slot] = not sleight_on(slot)
+	elif choice_id == "cards":
+		line = String(deal_cards(slot).get("line", ""))
+	elif choice_id == "hit":
+		line = String(draw_card().get("line", ""))
+	elif choice_id == "hold":
+		line = String(hold_cards().get("line", ""))
+	elif choice_id == "act:ballad" and not _songs and bool(perform_allowed(slot)["ok"]):
+		_songs = true
+	elif choice_id == "songs_back":
+		_songs = false
+	elif choice_id.begins_with("song:"):
+		var sung := start_set(slot, "ballad", choice_id.trim_prefix("song:"))
+		if bool(sung.get("ok", false)):
+			return
+		line = String(sung.get("line", ""))
 	elif choice_id.begins_with("call:"):
 		var r := play_dice(slot, choice_id.trim_prefix("call:"))
 		line = String(r.get("line", ""))
@@ -1330,6 +1439,9 @@ func card_choose(choice_id: String) -> void:
 
 
 func _on_card_dismissed() -> void:
+	_songs = false
+	if not _hand.is_empty():
+		hold_cards()          # Esc with cards on the table: he holds what he has
 	if set_playing():
 		finish_set(false)     # Esc during the set: the rest of the hour passes at once, the hat still goes round
 	if host != null and host.has_method(&"sync_modal_input_state"):
@@ -1363,8 +1475,15 @@ func table_today(slot: int) -> Dictionary:
 	return {"rounds": n, "wagered": w}
 
 
+func sleight_on(slot: int) -> bool:
+	return bool(_sleight.get(slot, false))
+
+
 func dice_allowed(slot: int, stake: int) -> Dictionary:
 	var tb: Dictionary = sec("table")
+	var shut := ValleyTavern.closed_until(self, slot)
+	if shut >= 0:
+		return {"ok": false, "why": word("table_closed") if shut - day() > 1 else word("table_closed_one")}
 	var t := table_today(slot)
 	if int(t["rounds"]) >= int(tb.get("rounds_per_day", 8)):
 		return {"ok": false, "why": word("toast_no_rounds")}
@@ -1384,7 +1503,7 @@ func play_dice(slot: int, call: String) -> Dictionary:
 	var t := table_today(slot)
 	var round_id := day() * 1000 + int(t["rounds"]) + 1
 	var r := submit(slot, &"tavern_gamble", {"wager_cp": stake, "target_call": call, "round_id": round_id,
-		"opponent_id": 101, "table_rules": {"max_wager_cp": int(sec("table").get("max_wager_cp", 25))}})
+		"opponent_id": ValleyTavern.OPPONENT, "table_rules": _table_rules(ValleyTavern.try_sleight(self, slot, round_id))})
 	last_result = r
 	if not bool(r.get("ok", false)):
 		return {"ok": false, "error": String(r.get("error", "")), "line": String(r.get("error", ""))}
@@ -1397,8 +1516,75 @@ func play_dice(slot: int, call: String) -> Dictionary:
 			_crowd_remark("win", table_pos)
 		"push":
 			line += word("toast_push")
+		"caught":
+			line = _caught(slot, -net)
 		_:
 			line += word("toast_lose") % -net
+			_crowd_remark("lose", table_pos)
+	_toast(line)
+	return {"ok": true, "round": rnd, "line": line}
+
+
+func _table_rules(sleight: String) -> Dictionary:
+	return {"max_wager_cp": int(sec("table").get("max_wager_cp", 25)), "house_cut_pm": ValleyTavern.house_cut_pm(self), "sleight": sleight}
+
+
+## The cheat is seen: the table shuts to him, the room knows it. Returns the line.
+func _caught(slot: int, lost: int) -> String:
+	_sleight.erase(slot)
+	ValleyTavern.on_caught(self, slot)
+	_crowd_remark("caught", table_pos)
+	return word("toast_caught") % [lost, int((sec("table").get("sleight", {}) as Dictionary).get("closed_days", 4))]
+
+
+# ------------------------------------------------------------------ one-and-twenty at the same table (ValleyTavern)
+
+## Two cards each. A look at the next card is dared as the cards are dealt: seen, the hand ends there.
+func deal_cards(slot: int) -> Dictionary:
+	var stake := stake_of(slot)
+	var ok := dice_allowed(slot, stake)
+	if not bool(ok["ok"]) or not _hand.is_empty():
+		return {"ok": false, "line": String(ok["why"])}
+	var round_id := day() * 1000 + int(table_today(slot)["rounds"]) + 1
+	_hand = {"slot": slot, "round_id": round_id, "stake": stake, "draws": 2, "sleight": ValleyTavern.try_sleight(self, slot, round_id)}
+	return hold_cards() if String(_hand["sleight"]) == "caught" else {"ok": true, "line": ""}
+
+
+## One more card; past twenty-one the hand is over.
+func draw_card() -> Dictionary:
+	if _hand.is_empty() or int(_hand["draws"]) >= FamilyHeirPetsSim.MAX_HAND:
+		return {"ok": false, "line": ""}
+	_hand["draws"] = int(_hand["draws"]) + 1
+	var mine := _family().hand_of(int(_hand["slot"]), ValleyTavern.OPPONENT, int(_hand["round_id"]), "player", int(_hand["draws"]))
+	return hold_cards() if FamilyHeirPetsSim.hand_total(mine) >= 21 else {"ok": true, "line": ""}
+
+
+## The house draws, the hand is settled.
+func hold_cards() -> Dictionary:
+	if _hand.is_empty():
+		return {"ok": false, "line": ""}
+	var h := _hand
+	_hand = {}
+	var slot := int(h["slot"])
+	var r := submit(slot, &"tavern_gamble", {"wager_cp": int(h["stake"]), "target_call": "cards", "round_id": int(h["round_id"]),
+		"draws": int(h["draws"]), "opponent_id": ValleyTavern.OPPONENT, "table_rules": _table_rules(String(h["sleight"]))})
+	last_result = r
+	if not bool(r.get("ok", false)):
+		return {"ok": false, "error": String(r.get("error", "")), "line": ""}
+	var rnd: Dictionary = (r.get("result", {}) as Dictionary).get("round", {})
+	var net := int(rnd.get("net_cp", 0))
+	var line := word("cards_over") % [ValleyTavern.cards_text(rnd["dice"]), int(rnd["total"])] if int(rnd["total"]) > 21 \
+		else word("cards_end") % [ValleyTavern.cards_text(rnd["dice"]), int(rnd["total"]), ValleyTavern.cards_text(rnd["opp_dice"]), int(rnd["opp_total"])]
+	match String(rnd.get("outcome", "")):
+		"win":
+			line += " " + word("toast_win") % net
+			_crowd_remark("win", table_pos)
+		"push":
+			line += " " + word("toast_push")
+		"caught":
+			line = _caught(slot, -net)
+		_:
+			line += " " + word("toast_lose") % -net
 			_crowd_remark("lose", table_pos)
 	_toast(line)
 	return {"ok": true, "round": rnd, "line": line}
@@ -1463,7 +1649,7 @@ func skill_of(slot: int) -> int:
 
 ## A set on the barrel: it takes `stage.minutes` of the valley's time (the living clock, as ValleyLand's work does)
 ## and `stage.stamina` of the hero's, and pays once a night, bounded by tip_cap.
-func perform(slot: int, act: String, played_min: int = 0) -> Dictionary:
+func perform(slot: int, act: String, played_min: int = 0, subject: String = "") -> Dictionary:
 	if not bool(perform_allowed(slot)["ok"]):
 		_toast(word("stage_done"))
 		return {"ok": false, "error": "done_today", "line": word("stage_done")}
@@ -1478,6 +1664,11 @@ func perform(slot: int, act: String, played_min: int = 0) -> Dictionary:
 	var crowd := crowd_size(slot)
 	var cap := tip_cap(slot, crowd)
 	var tonight := night_of(now_minutes())
+	# What a ballad is about changes what it brings (ValleyTavern.subjects); one they heard last night brings little.
+	var song := ValleyTavern.subject_of(self, slot, tonight, subject) if act == "ballad" and subject != "" else {}
+	var old_hat := not song.is_empty() and ValleyTavern.stale(self, slot, tonight, subject)
+	if not song.is_empty():
+		cap = clampi(roundi(cap * float(song["factor"]) * (float(sg.get("stale_pay", 0.6)) if old_hat else 1.0)), 1, int(sg.get("tips_max_cp", 14)))
 	var s := _session()
 	if s != null and s.chronicle != null and host != null:
 		ValleyLand.of(host).pass_time(int(sg.get("minutes", 60)) - played_min)   # the set is played out before the hat goes round
@@ -1491,12 +1682,18 @@ func perform(slot: int, act: String, played_min: int = 0) -> Dictionary:
 		var rec := perfs[perfs.size() - 1] as Dictionary
 		rec["day"] = day()          # the valley's day (the sim dates by its own counter)
 		rec["night"] = tonight      # the night it was played (once a night, saved with the family's performances)
+		if not song.is_empty():
+			rec["subject"] = subject
 	var perf: Dictionary = (r.get("result", {}) as Dictionary).get("performance", {})
 	var q := float(perf.get("quality", 1.0))
 	var band := "perform_good" if q >= 1.1 else ("perform_fair" if q >= 0.85 else "perform_poor")
 	_crowd_remark(band, stage_pos)
 	var tips := int(perf.get("tips_cp", 0))
 	var line := word("toast_tips") % [tips, crowd]
+	if not song.is_empty():
+		var said := word("song_stale") if old_hat else ValleyTavern.answer_line(ValleyTavern.crowd_answers(self, slot, song))
+		if said != "":
+			line += " " + said
 	_toast(line)
 	if band == "perform_good":
 		_goodwill(slot, stage_pos)
@@ -1509,7 +1706,7 @@ func perform(slot: int, act: String, played_min: int = 0) -> Dictionary:
 ## then the hat goes round (perform, with the minutes already played). "Pass the hat now" or Esc plays the rest at
 ## once. Bounded: a few real seconds, one set a night, the card stays up (the player cannot walk off mid-set).
 ## {"ok": true} when the set began; else perform's refusal ({"ok": false, "line"}).
-func start_set(slot: int, act: String) -> Dictionary:
+func start_set(slot: int, act: String, subject: String = "") -> Dictionary:
 	if set_playing():
 		return {"ok": false, "error": "playing", "line": ""}
 	if not bool(perform_allowed(slot)["ok"]):
@@ -1519,7 +1716,9 @@ func start_set(slot: int, act: String) -> Dictionary:
 	if a != null and a.vitals != null and (a.vitals.stamina < float(sec("stage").get("stamina", 15)) or a.vitals.winded > 0.0):
 		_toast(word("stage_tired"))
 		return {"ok": false, "error": "tired", "line": word("stage_tired")}
-	_set = {"slot": slot, "act": act, "beat": 0, "t": 0.0, "played": 0, "crowd": crowd_size(slot), "lines": []}
+	_songs = false
+	_set = {"slot": slot, "act": act, "subject": subject,
+		"title": String(ValleyTavern.subject_of(self, slot, night_of(now_minutes()), subject).get("title", "")), "beat": 0, "t": 0.0, "played": 0, "crowd": crowd_size(slot), "lines": []}
 	_set_beat()
 	return {"ok": true}
 
@@ -1555,6 +1754,10 @@ func _set_beat() -> void:
 		var text := String(lines[i])
 		if text.contains("%d"):
 			text = text % int(_set["crowd"])
+		if i == 1 and String(_set.get("title", "")) != "":
+			text = word("song_sung") % String(_set["title"])
+		elif i == 2 and String(_set.get("title", "")) != "":
+			text = String(((sec("stage").get("subjects", {}) as Dictionary).get(String(_set["subject"]), {}) as Dictionary).get("verse", text))
 		(_set["lines"] as Array).append(text)
 	_set["beat"] = i + 1
 	_set["t"] = 0.0
@@ -1589,7 +1792,7 @@ func finish_set(show := true) -> Dictionary:
 		return {}
 	var st := _set
 	_set = {}
-	var r := perform(int(st["slot"]), String(st["act"]), int(st["played"]))
+	var r := perform(int(st["slot"]), String(st["act"]), int(st["played"]), String(st.get("subject", "")))
 	last_set = {"lines": st["lines"], "result": r}
 	if show and _card != null and is_instance_valid(_card) and _card.is_open():
 		_card_kind = "stage"
