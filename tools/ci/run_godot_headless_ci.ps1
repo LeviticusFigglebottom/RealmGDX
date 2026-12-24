@@ -80,6 +80,7 @@ $godotSuites = @(
     # Cloud WE: heat, lightning on a height, dawn mist, gales, the land ahead: the rules (seconds).
     @{ Name = "test_we_open_sky"; Script = "res://scenes/valley/we/tests/test_we_open_sky.gd" },
     @{ Name = "test_foes_come"; Script = "res://scenes/valley/tests/test_foes_come.gd" },
+    @{ Name = "test_barrow_pieces"; Script = "res://scenes/valley/tests/test_barrow_pieces.gd" },
     @{ Name = "test_bout_and_guard"; Script = "res://scenes/valley/tests/test_bout_and_guard.gd" },
     @{ Name = "test_door_in_a_fight"; Script = "res://scenes/valley/tests/test_door_in_a_fight.gd" },
     @{ Name = "test_aldric_sweep"; Script = "res://scenes/valley/tests/test_aldric_sweep.gd" },
@@ -365,6 +366,7 @@ $godotSuites = @(
     @{ Name = "test_site_content"; Script = "res://world/dungeons/tests/test_site_content.gd" },
     @{ Name = "test_site_kept"; Script = "res://world/dungeons/tests/test_site_kept.gd" },
     @{ Name = "test_site_puzzles_by_hand"; Script = "res://world/dungeons/tests/test_site_puzzles_by_hand.gd" },
+    @{ Name = "test_torch_at_brazier"; Script = "res://scenes/valley/tests/test_torch_at_brazier.gd" },
     @{ Name = "test_site_closed"; Script = "res://world/dungeons/tests/test_site_closed.gd" },
     @{ Name = "test_near_things"; Script = "res://world/dungeons/tests/test_near_things.gd" },
     # Cloud DB kinds and sizes: the twelve new kinds (text, species, programmes, region reach), dens and size bands,
@@ -932,6 +934,12 @@ $godotSuites = @(
     # Lane c-region (B1): the region plan for the 2 x 2 km valley: format, validator, the untouched basin, golden
     # digests (Linux-measured), every honoured knob, real Chronicle settlements (docs/slice/region/README.md).
     @{ Name = "test_region_plan"; Script = "res://world/region/tests/test_region_plan.gd" },
+    @{ Name = "test_arrival_view"; Script = "res://world/region/tests/test_arrival_view.gd" },
+    # Out of the home land on foot, 18 ways a side on two grounds, in four parts (about 5 minutes each).
+    @{ Name = "test_border_walk_1"; Script = "res://world/region/tests/test_border_walk_1.gd" },
+    @{ Name = "test_border_walk_2"; Script = "res://world/region/tests/test_border_walk_2.gd" },
+    @{ Name = "test_border_walk_3"; Script = "res://world/region/tests/test_border_walk_3.gd" },
+    @{ Name = "test_border_walk_4"; Script = "res://world/region/tests/test_border_walk_4.gd" },
     @{ Name = "test_hub_bridge_ridden"; Script = "res://world/region/tests/test_hub_bridge_ridden.gd" },
     # Chronicle read-only POI/dungeon site & positioned event views (RECORDS.md §4; unblocks Cloud K & L).
     @{ Name = "test_chronicle_sites_and_poi_events"; Script = "res://tests/world/test_chronicle_sites_and_poi_events.gd" },

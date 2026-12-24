@@ -334,7 +334,10 @@ func _other_ways(world: DelveBotWorld, plans: Dictionary) -> void:
 				var bare := st.prompt("%s/fire%d" % [pid, cold])
 				lamp.lit = 1
 				var held := st.prompt("%s/fire%d" % [pid, cold])
+				lamp.lit = 0
+				var gone := st.prompt("%s/fire%d" % [pid, cold])
 				lamp.free()
+				_ok(gone == bare, "PH5 planted: the torch put out, the words are the old ones", gone)
 				_ok(held != "" and held != bare and held.contains(String((SitePuzzleStage.words().get("prompts", {}) as Dictionary).get("fire.torch", "?"))), "PH5 with a torch in his hand he lights it from the torch", "%s / %s" % [bare, held])
 			elif model == "levers":            # one tries the handle; the other comes later and sees the needle where it stayed
 				var P: Dictionary = pz.params

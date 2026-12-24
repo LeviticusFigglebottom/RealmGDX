@@ -22,6 +22,7 @@ extends RefCounted
 
 const S := 1.0 / 16.0
 const CHUNK := 32               # one collision shape a chunk: its tree is built on the main thread, a chunk a step
+const MeshKit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const VIS_CHUNK := 128             # voxels a side of a drawn piece of a level: what the lens cannot see is not drawn
 const NODE_PREFIX := "DungeonSlot_"
 const POINT_REACH_M := 2.2
@@ -158,11 +159,33 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 	}
 
 
-## The drawn piece of the level whose first column is `at` (VIS_CHUNK a side), null when it is empty.
-static func vis_mesh(vol: VoxelVolume, at: Vector2i, off: Vector3) -> ArrayMesh:
+## The drawn piece of the level whose first column is `at` (VIS_CHUNK a side), null when it is empty. What sways (roots, moss,
+## webs) is one surface with the stone: indoors both wear the same material (_dress_mesh), and each piece was drawn in two calls.
+## With `glows` given, what glows goes there instead of into the piece (glow_piece).
+static func vis_mesh(vol: VoxelVolume, at: Vector2i, off: Vector3, glows: MeshKit.Batch = null) -> ArrayMesh:
 	var sz := vol.get_size()
-	var m: ArrayMesh = vol.build_mesh_merged(at, Vector2i(mini(sz.x, at.x + VIS_CHUNK), mini(sz.z, at.y + VIS_CHUNK)), S, off)
-	return m if is_instance_valid(m) and m.get_surface_count() > 0 else null
+	var bt := MeshKit.Batch.new()
+	var recs: Array = vol.mesh_surfaces(at, Vector2i(mini(sz.x, at.x + VIS_CHUNK), mini(sz.z, at.y + VIS_CHUNK)), S, off, true)
+	for rec: Array in recs:
+		bt.add_arrays(rec[0] as Array, Transform3D.IDENTITY, bool(rec[1]))
+	if is_instance_valid(glows):
+		bt.move_glow_to(glows)
+	return _named_mesh(bt)
+
+
+## Every glowing crumb of a level as one piece (a few hundred triangles in all), null when there is none.
+static func glow_piece(glows: MeshKit.Batch) -> ArrayMesh:
+	return _named_mesh(glows)
+
+
+static func _named_mesh(bt: MeshKit.Batch) -> ArrayMesh:
+	if bt.is_empty():
+		return null
+	var m := bt.commit(null, null)
+	m.surface_set_name(m.get_surface_count() - 1, "solid" if bt.gv.is_empty() else "glow")
+	if m.get_surface_count() > 1:
+		m.surface_set_name(0, "solid")
+	return m
 
 
 ## The bestiary's roster lines for a site level's occupant rows (SiteDungeonOccupants.plan), without the packs in
