@@ -1,10 +1,11 @@
-# Result 1224_200521_motion-ride_gt4 (part, 20:11 UTC, 3 to come)
+# Result 1224_200521_motion-ride_gt4 (part, 20:11 UTC, 2 to come)
 - branch: claude/prod-motion-ride; run on 59508262; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 0 pass, 1 not green; SCRIPT ERROR 0
+- 1 pass, 1 not green; SCRIPT ERROR 0
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_creatures | - | RED (exit 1) | 51 | 0.3 | 0 | - | 59508262 |
+| test_every_script_loads | - | PASS | 142 | 2.5 | 0 | - | 59508262 |
 
 test_creatures, the failing lines:
 ```
@@ -12,4 +13,4 @@ test_creatures, the failing lines:
 SUMMARY 894/895
 ```
 
-To come: test_we_horse_e2e, test_n_water_e2e, test_every_script_loads
+To come: test_we_horse_e2e, test_n_water_e2e
