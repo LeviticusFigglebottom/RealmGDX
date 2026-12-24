@@ -9,7 +9,7 @@ extends RefCounted
 ## At most MAX rows; none nearer another than SPACE_M, nor on Belorgard's own page (ValleySiege and the valley's war have that).
 ##
 ## w: {day, basin: Rect2, towns: {sid: {pos: Vector2, radius, name, owner}}, realms: {id: {name, enemies: [id]}},
-##     hosts: [{id, realm, troops, road, s, still}], sieges: [{sid, realm, men, day}], battles: [{id, pos: Vector2, day, year, a, b, dead}]}
+##     hosts: [{id, realm, troops, road, s, still}], sieges: [{sid, host, realm, men, progress}], battles: [{id, pos: Vector2, day, year, a, b, dead}]}
 ## roads: RoadLife's records {id: {pts, cum, len, ...}}; net: RoadRoutes.graph
 
 const SOURCE := "war"
@@ -121,12 +121,14 @@ static func _sieges(w: Dictionary, net: Dictionary, roads: Dictionary) -> Array:
 		var spots: Array = []
 		for e: Dictionary in net["ways"][node]:           # each road out of the town, the longest way first
 			var r: Dictionary = roads[e["road"]]
-			var out_m := float(t["radius"]) + LINES_OUT_M
-			spots.append_array(_by_road(r, out_m if bool(e["fwd"]) else float(r["len"]) - out_m, LINES_OFF_M))
+			for more: float in [0.0, 25.0, 50.0]:         # a little further out where the ground is taken
+				var out_m := float(t["radius"]) + LINES_OUT_M + more
+				if out_m < float(r["len"]):
+					spots.append_array(_by_road(r, out_m if bool(e["fwd"]) else float(r["len"]) - out_m, LINES_OFF_M))
 		if spots.is_empty():
 			continue
 		out.append(_row("siege_lines", str(s["sid"]), spots[0], spots.slice(1), {"kind": "war", "realm": int(s["realm"]), "town": int(s["sid"]), "men": int(s["men"]), "war": true,
-			"story": "%d men of %s lie before %s, and nothing goes in or out but by night. They have been here %s." % [int(s["men"]), _name(w, int(s["realm"])), String(t["name"]), _days(int(w["day"]) - int(s["day"]))]}))
+			"story": "%d men of %s lie before %s, and nothing goes in or out but by night. %s" % [int(s["men"]), _name(w, int(s["realm"])), String(t["name"]), _how_far(float(s.get("progress", 0.0)))]}))
 	return out
 
 
@@ -208,8 +210,11 @@ static func _through_town(net: Dictionary, way: Array, nodes: Dictionary, a: int
 	return false
 
 
-static func _days(n: int) -> String:
-	return "since today" if n <= 0 else ("a day" if n == 1 else "%d days" % n)
+## How far a siege has come (the Chronicle's own measure, 0 to 1), as a digger tells it.
+static func _how_far(p: float) -> String:
+	if p < 0.2:
+		return "The walls are as good as new."
+	return "There are cracks in the wall now, and bread is short in there." if p < 0.6 else "The wall will not stand much longer, nor will they."
 
 
 static func _ago(n: int) -> String:
@@ -308,7 +313,7 @@ static func read(ch: Object, net: Dictionary, country: Dictionary, basin: Rect2)
 		w["towns"][sid] = {"pos": at[sid]["pos"], "radius": float(at[sid].get("radius_m", 50.0)), "name": String(st["name"]), "owner": int(st["owner"])}
 		if bool(st.get("besieged", false)):
 			var h: Dictionary = hosts.get(int(st["besieger"]), {})
-			w["sieges"].append({"sid": sid, "host": int(st["besieger"]), "realm": int(h.get("owner", 0)), "men": int(h.get("troops", 0)), "day": day})
+			w["sieges"].append({"sid": sid, "host": int(st["besieger"]), "realm": int(h.get("owner", 0)), "men": int(h.get("troops", 0)), "progress": float(st.get("siege_progress", 0.0))})
 	var ids: Array = hosts.keys()
 	ids.sort()
 	for id: int in ids:

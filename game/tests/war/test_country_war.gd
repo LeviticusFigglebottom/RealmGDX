@@ -53,7 +53,8 @@ func _run() -> void:
 	if lines.is_empty():
 		await _end(j)
 		return
-	var r: Dictionary = lines.filter(func(q: Dictionary) -> bool: return int(q["site"]["town"]) == town)[0]
+	var r: Dictionary = lines[0]                    # a war besieges where it will: the lines that are there
+	town = int(r["site"]["town"])
 	var at := Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z)
 	var tp: Vector2 = Vector2.ZERO
 	for h: Dictionary in RoadLife.plan_of(v)["hamlets"]:

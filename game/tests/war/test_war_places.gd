@@ -87,11 +87,11 @@ func _run() -> void:
 
 	var sg := _w()
 	sg["hosts"] = [{"id": 7, "realm": 10, "troops": 600, "road": "r2", "s": 95.0, "still": true}]
-	sg["sieges"] = [{"sid": 2, "host": 7, "realm": 10, "men": 600, "day": 97}]
+	sg["sieges"] = [{"sid": 2, "host": 7, "realm": 10, "men": 600, "progress": 0.4}]
 	var rows: Array = plan.call(sg)
 	var lines := _of(rows, "siege_lines")
 	var off := Vector2((lines[0]["pos"] as Vector3).x, (lines[0]["pos"] as Vector3).z).distance_to(Vector2(600, 800)) if not lines.is_empty() else 0.0
-	_gate("WP2", lines.size() == 1 and off > 80.0 and off < 170.0 and _of(rows, "war_camp").is_empty() and String(lines[0]["site"]["story"]).contains("600 men of Vararford lie before Beton"), "the lines before the gate, and no second camp", "%.0f m off; %s" % [off, str(lines)])
+	_gate("WP2", lines.size() == 1 and off > 80.0 and off < 170.0 and _of(rows, "war_camp").is_empty() and String(lines[0]["site"]["story"]).contains("600 men of Vararford lie before Beton") and String(lines[0]["site"]["story"]).contains("cracks in the wall"), "the lines before the gate, and no second camp", "%.0f m off; %s" % [off, str(lines)])
 	var out := (Vector2((lines[0]["pos"] as Vector3).x, (lines[0]["pos"] as Vector3).z) - Vector2(600, 800)).normalized()
 	_gate("WP2", (lines[0]["face"] as Vector2).dot(out) > 0.99 and (posts[0]["face"] as Vector2).length() > 0.9, "one comes to the lines from the country's side, their bank toward the town; a post looks to its road")
 	var lifted := sg.duplicate(true)
