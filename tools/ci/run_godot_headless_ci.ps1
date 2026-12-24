@@ -344,6 +344,9 @@ $godotSuites = @(
     @{ Name = "test_village"; Script = "res://actors/player/tests/test_village.gd" },
     # Bow draw pose and NPC / inn-patron kits (WS10).
     @{ Name = "test_bow_draw_pose"; Script = "res://rig/tests/test_bow_draw_pose.gd" },
+    @{ Name = "test_shot_as_drawn"; Script = "res://scenes/valley/tests/test_shot_as_drawn.gd" },
+    @{ Name = "test_cloak_falls"; Script = "res://rig/tests/test_cloak_falls.gd" },
+    @{ Name = "test_throw_clear"; Script = "res://rig/tests/test_throw_clear.gd" },
     @{ Name = "test_npc_kits"; Script = "res://rig/tests/test_npc_kits.gd" },
     # combat-anim: the anim_event hooks P3 drives feel from, hit-stop pose freeze, reel vs knockdown (P2).
     @{ Name = "test_anim_events"; Script = "res://rig/tests/test_anim_events.gd" },
@@ -358,6 +361,7 @@ $godotSuites = @(
     @{ Name = "test_ws8b_species_hooks"; Script = "res://world/dungeons/tests/test_ws8b_species_hooks.gd" },
     # WS8c: no lock-on or marker on a lurking spider (the marker on its body once it drops); the lair's fire and the
     # occupants' awareness in the save (Continue mid-fire byte-exact); a load without the barrow resets it.
+    @{ Name = "test_lock_sight"; Script = "res://actors/player/tests/test_lock_sight.gd" },
     @{ Name = "test_ws8c_lurk_lock"; Script = "res://world/dungeons/tests/test_ws8c_lurk_lock.gd" },
     @{ Name = "test_ws8c_barrow_fire_save"; Script = "res://world/dungeons/tests/test_ws8c_barrow_fire_save.gd" },
     # Cloud S: room programmes and blueprints (validator rules and planted faults, furnish over 25 kinds x tiers x seeds).
@@ -850,6 +854,12 @@ $godotSuites = @(
     # Cloud Z, AUDIT_6 no. 6: his old teacher in the valley is his old teacher in the Flagon (1 min).
     @{ Name = "test_z_one_teacher"; Script = "res://tests/z/test_z_one_teacher.gd" },
     @{ Name = "test_z_stations_kept"; Script = "res://tests/z/test_z_stations_kept.gd" },
+    # The guided first day by the clock: the kept stall, rooms from dusk, no side button in a lesson, the straw men (1 min); QA's own row for the stall.
+    @{ Name = "test_first_morning"; Script = "res://tests/ui/test_first_morning.gd" },
+    @{ Name = "test_q6_morning_errand"; Script = "res://tests/qa/pt6/test_q6_morning_errand.gd" },
+    @{ Name = "test_q6_lent_arms"; Script = "res://tests/qa/pt6/test_q6_lent_arms.gd" },
+    # The main thread alone runs above other programs; the process and its loading workers do not (seconds, Windows only).
+    @{ Name = "test_main_thread_priority"; Script = "res://tests/prod_perf/test_main_thread_priority.gd" },
     @{ Name = "test_z_one_on_the_way"; Script = "res://tests/z/test_z_one_on_the_way.gd" },
     # Cloud Z, QA audit 2: no trip while the country is off, the first evening, one shrine, the words at every frame.
     @{ Name = "test_z_audit2"; Script = "res://tests/z/test_z_audit2.gd" },
@@ -939,6 +949,8 @@ $godotSuites = @(
     # digests (Linux-measured), every honoured knob, real Chronicle settlements (docs/slice/region/README.md).
     @{ Name = "test_region_plan"; Script = "res://world/region/tests/test_region_plan.gd" },
     @{ Name = "test_arrival_view"; Script = "res://world/region/tests/test_arrival_view.gd" },
+    # Nobody stops before a house that is not there: three countries' roads and streets, with no builder and with a slow one.
+    @{ Name = "test_no_unseen_wall"; Script = "res://world/region/tests/test_no_unseen_wall.gd" },
     # Out of the home land on foot, 18 ways a side on two grounds, in four parts (about 5 minutes each).
     @{ Name = "test_border_walk_1"; Script = "res://world/region/tests/test_border_walk_1.gd" },
     @{ Name = "test_border_walk_2"; Script = "res://world/region/tests/test_border_walk_2.gd" },

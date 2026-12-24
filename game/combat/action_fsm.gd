@@ -65,6 +65,7 @@ var is_npc := false           # NPC actors: third-person table and the telegraph
 var telegraph_min := 0.0      # seconds; windups shorter than this are stretched (NPCs only)
 var patient := false          # the wind-up is held as long as the button is down (a throw being aimed)
 var stay := false             # hold the wound-up pose though the button is up (SaddleFight: the foe is not alongside yet)
+var astray := false           # ... or because the drawn arrow is still coming round to the mark after a sharp turn (RigActor._aim_along)
 var stance_speed := 1.0       # stance attack speed while a table is in use (weapon speed is in the table)
 var dodge_cd := 0.0           # seconds until the next dodge may start
 var _pending_tuning: Array = []      # [table, shared, telegraph] waiting for the next state entry
@@ -446,7 +447,7 @@ func tick(dt: float) -> void:
 					var min_hold := _heavy_min_hold()
 					if clip_t >= w - EPS and state_t < min_hold:
 						pass
-					elif stay and clip_t + adv >= w - EPS:
+					elif (stay or astray) and clip_t + adv >= w - EPS:
 						clip_t = w
 					else:
 						clip_t = minf(clip_t + adv, w)
