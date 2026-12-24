@@ -17,6 +17,7 @@ const DT := 1.0 / 60.0
 ## The most a shoulder joint may move off its rest place, in voxels (6 cm): about what a real shoulder girdle
 ## gives when it reaches or braces. The shield shoulder's deliberate brace is 1.4.
 const LIMIT_VOX := 1.6
+const HEAD_Y := -0.03               # m from the joint down to the middle of the head (figures before ShoulderJoint)
 const HEAD_M := 0.01                # m the drawn arm's head may leave its socket in the trunk
 const DIRS: Array[StringName] = [&"right", &"left", &"overhead", &"thrust"]
 
@@ -83,17 +84,19 @@ const ARM := {"r": 3, "l": 6}        # RigParts.BONES
 var _heads := {}
 
 
-## The middle of each drawn upper arm at the height of its joint, on the arm.
+## The middle of each drawn upper arm at the height of its round head, on the arm: about that it turns, so it stays where the
+## trunk has its socket.
 func _heads_of(rig: VoxelRig) -> Dictionary:
 	var lo := {3: Vector3.INF, 6: Vector3.INF}
 	var hi := {3: -Vector3.INF, 6: -Vector3.INF}
+	var y := (rig.figure.sculpt.heads()[0] as Vector3).y if rig.figure.sculpt.has_method(&"heads") else HEAD_Y
 	for sk in rig.skins:
 		var a := sk.mesh.surface_get_arrays(0)
 		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 		var on: PackedInt32Array = a[Mesh.ARRAY_BONES]
 		for i in v.size():
 			var b := on[i * 4]
-			if lo.has(b) and absf(v[i].y) < 0.012:
+			if lo.has(b) and absf(v[i].y - y) < 0.012:
 				lo[b] = (lo[b] as Vector3).min(v[i])
 				hi[b] = (hi[b] as Vector3).max(v[i])
 	return {"r": ((lo[3] as Vector3) + (hi[3] as Vector3)) * 0.5, "l": ((lo[6] as Vector3) + (hi[6] as Vector3)) * 0.5}
