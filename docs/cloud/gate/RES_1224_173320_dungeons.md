@@ -4,6 +4,8 @@
 
 Taken by GT6 whole, 24 December 17:35 UTC. `pure` and s1_ run exactly as asked; s2_ to s6_ with REALM_PZ_QUICK=1 as well, which plays the same places in PH6 and only leaves out what `pure` does in full for all places.
 
+**Superseded by 1224_180301_dungeons (162dd335), which GT6 runs now.** Every part on 6b6113f8 was green here, s1_ too.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_site_puzzles_by_hand (pure) | 6b6113f8 | pass | 883 | 2.9 | 0 |
