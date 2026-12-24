@@ -1227,7 +1227,8 @@ func ask_innkeeper(title := "") -> String:
 		if bool(at_door.call()):
 			await key(KEY_E)
 			break
-		print("  INN no way out yet (try %d): %.1f m from the door, HUD kind '%s'" % [attempt + 1, _flat(pc.actor.global_position, out_at), String((inn.call(&"interaction") as Dictionary).get("kind", ""))])
+		print("  INN no way out yet (try %d): %.1f m from the door at %s, HUD kind '%s', panel open %s, seated %s, physics %s" % [attempt + 1, _flat(pc.actor.global_position, out_at), pc.actor.global_position, String((inn.call(&"interaction") as Dictionary).get("kind", "")),
+			panel != null and bool(panel.get(&"visible")), str(inn.get(&"seated")), pc.is_physics_processing()])
 		await idle(1.0)
 		var me: Vector3 = pc.actor.global_position         # a guest or a bench in the straight line: round it, one side and then the other
 		var ahead := Vector3(out_at.x - me.x, 0.0, out_at.z - me.z).normalized()
