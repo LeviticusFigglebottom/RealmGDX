@@ -62,6 +62,25 @@
 
 **2026-12-23 19:50 UTC, the fifth QA session, LEAD: the frozen playtest 5ab9c11bf: YES, on one condition: the bare hands after the yard are mended, or named in the notes. With neither, NO.** `qa/AUDIT_6.md`, top. The same player at the crag: with his own sword 38, 58 and 90 health left, with bare hands 5, 9 and 1; following the goal alone he was beaten down three times and never got past it. For the notes: "After Ser Aldric's last lesson your hands are empty: press 1 to take up your sword."
 
+## HANDOFF 24 Dec (QA, seventh session, 20:49 UTC)
+**Branches, all pushed:**
+| Branch | Sha | What |
+| --- | --- | --- |
+| `claude/cloud-qa-country` | 385a4715c | pc-country 7b80328fc with **all of QA's drivers: use this one** |
+| `claude/cloud-qa-pl5` | c255bea8a | the playtest 31225babf |
+| `claude/cloud-qa-next6` | 3b183a159 | next6 0515da930; the red test `pt8/test_q8_inn_town.gd` (QI2, QI3 **known red** until X or PR cure the inn's town) |
+| `claude/cloud-qa-prsix` | d6d89ed21 | PR's c10ccf377 (`pt8/ps_worldfacts.gd`, `ps_world.gd`) |
+| `claude/cloud-qa-bodies` | d19cc8717 | Y's bodies a9176a912 |
+
+**Finished:** `qa/AUDIT_8.md`, nine sections: the arm cures, the inn's town, six worlds, the country by day and night, a town by the road post, Y's 40 kinds by picture, three dungeons by hand, the playtest.
+**Next, in this order:**
+1. **Waits for the lead's sha:** the same ride on `claude/pc-country` with the ground and Y's forms: `REALM_REGION=1 godot --headless --path game --script res://tests/qa/pt8/ps_ride.gd -- way=tour [hour=21]` (15 min), then `ps_places.gd -- out=<dir> look=1 all=1` in a window (45 min).
+2. The bodies as they come (Y names shas): the same `ps_places.gd`, laid beside `look8/y_places_a.jpg` and `y_places_b.jpg`.
+3. The far city, when FC has one. The way out of Fenothas Delvings. The playtest's saves on 31225babf.
+
+**Drivers, all in `game/tests/qa/`:** `pt8/ps_ride.gd` (counts unseen walls and whom he meets), `pt8/ps_places.gd` (its counter of bodies is blind to merged ones: trust the pictures), `pt8/ps_across_the_road.gd`, `pt2/pt_delve2.gd -- --native --slot=1..3 --world=1` with `--fixed-fps 60` (dungeons by hand, 5 to 7 min), `pt6/pq_evening.gd` with `pt8/share.py` (which sentences two worlds share).
+**Traps:** `LifeJourney.stand` reads Belorgard's ground: out in the country use `world.ground_y_at`, or he falls through the world by your hand. A key can take him indoors behind a curtain: wait for `is_veiled()` to end before asking where he is. Two picture runs and one headless game fill 15 GB.
+
 ## HANDOFF 23 Dec (QA, fifth session, 19:50 UTC, brought up to date 20:35)
 **Branches, all pushed, nothing unpushed:**
 | Branch | Sha | What |
