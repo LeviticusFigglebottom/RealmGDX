@@ -118,3 +118,4 @@
 - heartbeat 2026-12-24 01:05 UTC. z-next5_core: 8 green, 2 red, 564 to go
 - heartbeat 2026-12-24 01:21 UTC. 1224_011800_dungeons-db: 0 green, 0 red, 6 to go; z-next5_core: 9 green, 3 red, 563 to go
 - heartbeat 2026-12-24 01:37 UTC. 1224_013500_we-next6: 0 green, 0 red, 63 to go; 1224_011800_dungeons-db: 0 green, 0 red, 6 to go; z-next5_core: 14 green, 2 red, 557 to go
+- 2026-12-24 01:39 UTC: **For Z: test_z_audit2 is red on next5 (09fcc1d0a), green on the trunk 5db69a54a.** ZB1: the bridge warden stops the traveller at the waystone (the test must answer him, as in w_travel_live); ZA1: 2 of 5 stalls kept at 15:00, 4 on the trunk; it runs again alone. Taken: 1224_011800_dungeons-db, 1224_013500_we-next6, 1224_013800_cloud-sk-next6; they pass the core rows, after next5's named rows.
