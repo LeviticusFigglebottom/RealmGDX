@@ -263,11 +263,6 @@ static func _qty_words(q: float) -> String:
 	return str(int(round(q))) if absf(q - round(q)) < 0.05 else "%.1f" % q
 
 
-## "12 each", or "about 12 each" when the units of one trade did not all cost the same.
-static func _each_words(total: int, qty: int) -> String:
-	return "%d each" % (total / qty) if total % qty == 0 else "about %d each" % roundi(float(total) / float(qty))
-
-
 ## True when the slot can pay `total_cp` at the market: its purse, or under a barter exchange its goods.
 func can_pay(player_slot: int, total_cp: int) -> bool:
 	if exchange != null:
@@ -380,6 +375,14 @@ func _ask(player_slot: int, good: StringName, now_bp: int, after_bp: int, relief
 	var back := _stall_pays(good, after_bp, sell_ratio_bp)
 	return maxi(_perk_price(player_slot, good, now_bp, relief_bp), back + 1 if back > 1 else 1)
 
+## What a stall whose board stands at `mult_bp` pays for a unit, before any perk.
+static func _stall_pays(good: StringName, mult_bp: int) -> int:
+	return maxi(1, (int(BASE_PRICES.get(good, 10)) * mult_bp * SELL_RATIO_BP) / (BP * BP))
+
+
+## The board's price at `mult_bp` (less the council's relief) x the slot's buying perk.
+func _perk_price(player_slot: int, good: StringName, mult_bp: int, relief_bp: int) -> int:
+	return _my_buy(player_slot, good, maxi(1, (int(BASE_PRICES.get(good, 10)) * mult_bp * (BP - relief_bp)) / (BP * BP)))
 
 func _bid(player_slot: int, good: StringName, now_bp: int, after_bp: int, relief_bp: int, deal_bp := BP) -> int:
 	var unit := _no_loop(_stall_pays(good, after_bp, sell_ratio_bp), _perk_price(player_slot, good, after_bp, relief_bp))

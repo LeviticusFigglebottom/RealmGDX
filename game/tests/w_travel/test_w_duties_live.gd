@@ -41,7 +41,7 @@ static func _lacking(tl: TownLife, v: LivingValley) -> Array:
 		if sid == 0:
 			continue
 		for r: Dictionary in TownDuties.rows():
-			if not bool(TownDuties.at(tl, v, sid, String(r["id"]))["ok"]):
+			if r.has("station") and not bool(TownDuties.at(tl, v, sid, String(r["id"]))["ok"]):
 				out.append("%s: %s" % [String((t["town"] as Dictionary)["name"]), String(r["id"])])
 	return out
 

@@ -3558,7 +3558,7 @@ func pick_words(t: Dictionary) -> String:
 		"land":  # lane N land
 			return ValleyLand.prompt_for(t)
 		"needs":  # lane N needs
-			return ValleyNeeds.prompt_of(String(t.get("ref", ""))) + (RealmLawLife.well_suffix(self) if String(t.get("ref", "")) == "well" else "")
+			return ValleyNeeds.of(self).prompt_of(String(t.get("ref", ""))) + (RealmLawLife.well_suffix(self) if String(t.get("ref", "")) == "well" else "")
 		"theme_site":
 			var tsp := get_node_or_null(ThemeSites.NODE_NAME) as ThemeSites
 			return tsp.prompt_for(t) if tsp != null else ""

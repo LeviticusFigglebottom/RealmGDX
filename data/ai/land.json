@@ -144,6 +144,20 @@
       {"id": "feast_day", "who": "ser_aldric", "good": "meat_fish", "n": [5, 7], "days": 6, "ask": "I am to have guests of some rank, and my larder would shame a hermit.", "after": "My guests asked twice where the meat came from. I told them, naturally."},
       {"id": "clerk_store", "who": "rowan_ash", "good": "grain", "n": [3, 5], "days": 7, "ask": "By my count the granary is short, and my count is never wrong. A few measures will spare me a very long letter.", "after": "The granary's count came out even, for once. I framed the page. I am not joking."}
     ],
+    "town_kinds": [
+      {"id": "t_hearth", "of": ["inn", "tavern", "cookshop"], "good": "meat_fish", "n": [3, 5], "days": 5, "ask": "The house is full to the rafters this week and the spit is bare. Meat or fish, whichever you come by.",
+       "after": "They ate like wolves and paid like lords. I kept you back a plate, and then the cook ate it."},
+      {"id": "t_shoes", "of": ["smith", "stable", "armourer"], "good": "iron", "n": [1, 2], "days": 8, "ask": "Half the horses in the place want shoeing and I am down to bent nails. A bar or two of iron.",
+       "after": "Every beast shod, and the ring of it all down the street. That was your iron."},
+      {"id": "t_alms", "of": ["temple", "hospital", "churchyard"], "good": "grain", "n": [3, 6], "days": 7, "ask": "There are more hands held out at the door than I have bread to put in them. Grain, if you can.",
+       "after": "Nobody went from the door with nothing. I said your name when I shared it out."},
+      {"id": "t_wall", "of": ["mill", "quarry", "guard_tower", "stable", "smith", "general_shop", "cookshop"], "good": "stone", "n": [3, 4], "days": 6, "ask": "The back wall has slumped and the wind walks in as it likes. A few good stones would stop it.",
+       "after": "The wind has had to find another house. I sleep on the warm side now."},
+      {"id": "t_linen", "of": ["apothecary", "hospital", "tailor", "inn"], "good": "cloth", "n": [2, 3], "days": 9, "ask": "I have torn up my last clean sheet. Cloth, plain will do, as long as it is whole.",
+       "after": "White as you like, and folded in the press. I count them for pleasure."},
+      {"id": "t_oven", "of": ["bakery", "tavern", "mill", "general_shop", "temple", "smith", "inn"], "good": "grain", "n": [3, 5], "days": 7, "ask": "The bin sounds hollow and the next cart is a week off, if it comes at all. Grain, and I will not quibble.",
+       "after": "The cart never did come. Without your grain it would have been a quiet week here."}
+    ],
     "words": {
       "fact": "Wanted",
       "fact_v": "{qty} {good} for {who}",
@@ -162,7 +176,7 @@
       "broken": "{who} waited for the {good} you promised, and it did not come.",
       "today": "tonight at the latest", "tomorrow": "by tomorrow", "days": "within {n} days"
     },
-    "doc": "ValleyOrders (docs/cloud/n/reach/month.md): a neighbour's order at the produce buyer. who: the resident's key (belorgard_residents.json); good, n: what and how much; days: how long it stands; ask / after: what they say when they want it, and to the player's face thanks_after_days after it was brought (kept thanks_keep_days). recent: so many wishes pass before the same one is asked again. pay_over_bp: over the good's worth with the stalls empty. opinion, familiarity, opinion_broken: what a kept or broken promise does to their opinion of the player (thousandths)."
+    "doc": "ValleyOrders (docs/cloud/n/reach/month.md): a neighbour's order at the produce buyer. town_kinds: the same at any country town's buyer (docs/cloud/n/reach/roles.md): `of`, whose keeper asks (kinds of house, the first the town has). who: the resident's key (belorgard_residents.json); good, n: what and how much; days: how long it stands; ask / after: what they say when they want it, and to the player's face thanks_after_days after it was brought (kept thanks_keep_days). recent: so many wishes pass before the same one is asked again. pay_over_bp: over the good's worth with the stalls empty. opinion, familiarity, opinion_broken: what a kept or broken promise does to their opinion of the player (thousandths)."
   },
   "lines": {
     "buyer_broke": "The buyer turns her purse out. \"Not a copper left till the carts are in. Come back in the morning.\"",

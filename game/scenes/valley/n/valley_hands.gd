@@ -788,7 +788,7 @@ func _crop(_slot_id: int, rec: Dictionary) -> String:
 	if String(rec["crop"]) in can:
 		return String(rec["crop"])
 	for c: String in can:
-		if String(ValleyLand.good_of(FarmingFishingSim.CROPS[c])) == "grain":
+		if ValleyLand.good_of(FarmingFishingSim.CROPS[c]) == "grain":
 			return c
 	return String(can[0]) if not can.is_empty() else ""
 

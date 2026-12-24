@@ -267,6 +267,12 @@ func wait(minutes: int) -> Dictionary:
 	return res
 
 
+## Waits `minutes` under somebody's roof in any town (ValleyTownHouse): the Flagon's common room, wherever it stands.
+func wait_indoors(minutes: int) -> Dictionary:
+	_mode = "inn"
+	return wait(minutes)
+
+
 func _waited(m: int) -> void:
 	var now := ValleyOrientation.visible_minute(host)
 	_toast(word("waited", {"h": m / 60, "m": m % 60, "now": clock_text(now)}) if m % 60 != 0 else word("waited_h", {"h": m / 60, "now": clock_text(now)}))

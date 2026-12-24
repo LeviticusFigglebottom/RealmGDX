@@ -23,6 +23,8 @@ static var planted_deaf_town := false         ## every song pleases everybody al
 # ------------------------------------------------------------------ the house
 
 static func _greed(vf: ValleyFamily) -> int:
+	if not vf._there.is_empty():
+		return ValleyTownHouse.greed(vf.host, vf._there)
 	var store: Object = vf._store()
 	if store == null:
 		return 0
@@ -52,7 +54,7 @@ static func closed_until(vf: ValleyFamily, slot: int) -> int:
 	var till := -1
 	for r_v: Variant in (vf.state(slot).get("gambling_ledger", []) as Array):
 		var r := r_v as Dictionary
-		if String(r.get("sleight", "")) == "caught":
+		if String(r.get("sleight", "")) == "caught" and int(r.get("town", 0)) == vf.town_id():
 			till = maxi(till, int(r.get("round_id", 0)) / 1000 + int(_sl().get("closed_days", 4)))
 	return till if till > vf.day() else -1
 
@@ -68,14 +70,7 @@ static func tries_tonight(vf: ValleyFamily, slot: int) -> int:
 
 ## Folk who could see the table now.
 static func eyes(vf: ValleyFamily) -> int:
-	var n := 0
-	var r := vf._residents()
-	if r != null:
-		for a: ValleyResidents.Agent in r.agents:
-			if (a.phase == ValleyResidents.PH_AT or a.phase == ValleyResidents.PH_WALK) \
-					and a.pos.distance_to(vf.table_pos) <= float(_sl().get("eyes_m", 10.0)):
-				n += 1
-	return mini(n, int(_sl().get("eyes_max", 6)))
+	return mini(vf.folk(vf.table_at(), float(_sl().get("eyes_m", 10.0))).size(), int(_sl().get("eyes_max", 6)))
 
 
 ## The chance somebody sees it (0..1).
@@ -107,6 +102,10 @@ static func try_sleight(vf: ValleyFamily, slot: int, round_id: int) -> String:
 
 ## What follows a cheat seen: those who saw it know a cheat, and tell it (a Lie before witnesses, no crime).
 static func on_caught(vf: ValleyFamily, slot: int) -> void:
+	if not vf._there.is_empty():      # a country town: its own word of him, and the keeper's, get worse
+		ValleyTownHouse.fame(vf.host, slot, vf._there, int(ValleyTownHouse.doc().get("fame_cheat", -4)))
+		ValleyTownHouse.keeper_minds(vf.host, vf._there, int(ValleyTownHouse.doc().get("keeper_cheat", -15)))
+		return
 	var s := vf._session()
 	if s == null or s.deeds == null or vf.host == null:
 		return
@@ -171,22 +170,23 @@ static func own_deed(vf: ValleyFamily, slot: int) -> Dictionary:
 static func subjects(vf: ValleyFamily, slot: int, night: int) -> Array:
 	var sg: Dictionary = ValleyFamily.sec("stage")
 	var sub: Dictionary = sg.get("subjects", {})
-	var nm := _names(vf)
-	var mood := _town_mood(vf)
+	var there := ValleyTownHouse.matters(vf.host, vf._there) if not vf._there.is_empty() else {}      # that town, its ruler and its troubles
+	var nm: Dictionary = there.get("names", _names(vf))
+	var mood := int(there["mood"]) if not there.is_empty() else _town_mood(vf)
 	var out: Array = [_subject(sub, "old", {}, mood)]
 	if String(nm.get("ruler", "")) != "":
 		out.append(_subject(sub, "praise" if posmod(night, 2) == 0 else "mock", nm, mood))
 	var store: Object = vf._store()
 	var topic := ""
 	if store != null:
-		for r: Variant in (store.get(&"town_reasons") as Array):
+		for r: Variant in (there["reasons"] if not there.is_empty() else store.get(&"town_reasons")) as Array:
 			if (sg.get("town_songs", {}) as Dictionary).has(String(r)) and (String(r) != "war" or String(nm.get("enemy", "")) != ""):
 				topic = String(r)
 				break
 	var own := own_deed(vf, slot)
 	if not own.is_empty() and (topic == "" or posmod(night, 3) != 0):
 		var o := _subject(sub, "own", nm, mood)
-		o["title"] = String(own["title"]).format(nm)
+		o["title"] = String(own["title"]).format(_names(vf))      # his deeds were done at home
 		o["event"] = int(own["event"])
 		out.append(o)
 	elif topic != "":
@@ -216,7 +216,7 @@ static func subject_of(vf: ValleyFamily, slot: int, night: int, id: String) -> D
 static func stale(vf: ValleyFamily, slot: int, night: int, id: String) -> bool:
 	for p_v: Variant in (vf.state(slot).get("performances", []) as Array):
 		var p := p_v as Dictionary
-		if String(p.get("subject", "")) == id and night - int(p.get("night", -999999)) <= int(ValleyFamily.sec("stage").get("stale_nights", 2)):
+		if String(p.get("subject", "")) == id and int(p.get("town", 0)) == vf.town_id() and night - int(p.get("night", -999999)) <= int(ValleyFamily.sec("stage").get("stale_nights", 2)):
 			return true
 	return false
 
@@ -225,6 +225,8 @@ static func stale(vf: ValleyFamily, slot: int, night: int, id: String) -> bool:
 ## song about his own deed tells it to who had not heard. Returns {"liked", "soured", "told"}.
 static func crowd_answers(vf: ValleyFamily, slot: int, subject: Dictionary) -> Dictionary:
 	var res := {"liked": 0, "soured": 0, "told": 0}
+	if not vf._there.is_empty():
+		return _strangers_answer(vf, slot, subject, res)
 	var r := vf._residents()
 	var s := vf._session()
 	var pid := vf._player_person(slot)
@@ -256,6 +258,20 @@ static func crowd_answers(vf: ValleyFamily, slot: int, subject: Dictionary) -> D
 			res["told"] += 1
 	if int(res["told"]) > 0:
 		store.call(&"advance_ticks", 0)
+	return res
+
+
+## The same in a country town, whose people have no opinions of him one by one: its word of him moves by how most took it.
+static func _strangers_answer(vf: ValleyFamily, slot: int, subject: Dictionary, res: Dictionary) -> Dictionary:
+	var d: Dictionary = (ValleyFamily.sec("stage").get("subjects", {}) as Dictionary).get(String(subject["id"]), {})
+	var folk := int(d.get("folk_hard" if bool(subject.get("hard", false)) and d.has("folk_hard") else "folk", 0))
+	for a: Dictionary in vf.folk(vf.stage_at(), float(ValleyFamily.sec("stage").get("crowd_m", 20.0))):
+		var by := int(d.get("court", folk)) if StringName(String(a["role"])) in GUARDISH and not planted_deaf_town else folk
+		if by != 0:
+			res["liked" if by > 0 else "soured"] += 1
+		if String(subject["id"]) == "own":
+			res["told"] += 1      # none of them knew
+	ValleyTownHouse.fame(vf.host, slot, vf._there, signi(int(res["liked"]) - int(res["soured"])))
 	return res
 
 

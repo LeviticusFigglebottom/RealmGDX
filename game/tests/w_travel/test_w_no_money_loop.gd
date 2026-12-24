@@ -626,7 +626,7 @@ func _shops(d: int, sid: int) -> Dictionary:
 		sf.credit_goods(SLOT, g2, 3)
 		var p0 := tl.sell_price(host, b, String(g2))
 		sf.credit_goods(SLOT, g2, -1)
-		sf.emit_signal(&"sold_aside", SLOT, g2, 1)
+		sf.emit_signal(&"sold_aside", SLOT, g2, 1, &"")
 		(out["flat"] as Array).append([String(g2), p0, tl.sell_price(host, b, String(g2))])
 	return out
 
