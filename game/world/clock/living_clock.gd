@@ -160,6 +160,8 @@ func _poll_prewarm() -> void:
 
 func bind_session(p_session: ValleySession) -> void:
 	session = p_session
+	if session != null:
+		session.before_save = catch_up
 	_known_tick = _tick()
 	_event_cursor = _event_count()
 	_jobs.clear()
@@ -227,6 +229,18 @@ func restore_minutes(d: Dictionary) -> void:
 
 
 # ------------------------------------------------------------------------------ the clock
+
+## Lives the whole hours the sky is ahead by, now. A save holds one hour of the difference at most (`ahead_c`): what was
+## over it was lost, and the Chronicle stayed hours behind the sky from that load on (GT6, test_health_and_minute HM2).
+func catch_up() -> void:
+	if rig == null or not is_instance_valid(rig) or rig.is_clock_held() or not enabled or passing():
+		return
+	for _i in 48:
+		if _pending_minutes + maxf(0.0, rig.get_run_minutes() - _last_run_minutes) < float(step_minutes):
+			return
+		flush_jobs()
+		pump()
+
 
 ## One frame of the clock: at most ONE of (a queued refresh job, a Chronicle step). Returns what it did.
 func pump() -> StringName:

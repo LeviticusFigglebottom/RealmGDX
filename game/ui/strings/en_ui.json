@@ -2982,7 +2982,7 @@
     "screen.l10n.pseudo": "Stretched test text",
     "screen.map.btn_atlas": "Survey and sky",
     "screen.map.souls": "{n} souls on its rolls",
-    "screen.map.stand": "WHERE YOU STAND",
+    "screen.map.stand": "Where you stand",
     "screen.map.stand_below": "Underground, below {place}.",
     "screen.map.stand_by": "By {place}.",
     "screen.map.stand_in": "{town}. {where}",
