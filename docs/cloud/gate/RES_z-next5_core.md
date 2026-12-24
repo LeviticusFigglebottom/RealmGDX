@@ -1,7 +1,7 @@
 # RES z-next5_core
-- **in work, 501 to go**, GT7, 2026-12-24 18:07 UTC. claude/cloud-z-next5 **c51d725a4** (its newest; 51f024dd1 before), the core profile, carried on by the session of 24 December (counts below are of this session; the earlier 31 green and 8 red stand in the notes). **Left out, Z runs or ran them:** region_sweep, out_of_the_water, shut_leaf, home_land, we_ice_e2e, we_roads_e2e, fix_companions, foes_come, every_foe_hurts, w_travel_live, z_first_hour, first_evening, rumours_journey, crime_seen, fix_crime, z_audit2, war_campaign_journey. Known: test_data_packs is red until the lead's bake.
+- **in work, 501 to go**, GT7, 2026-12-24 18:08 UTC. claude/cloud-z-next5 **c51d725a4** (its newest; 51f024dd1 before), the core profile, carried on by the session of 24 December (counts below are of this session; the earlier 31 green and 8 red stand in the notes). **Left out, Z runs or ran them:** region_sweep, out_of_the_water, shut_leaf, home_land, we_ice_e2e, we_roads_e2e, fix_companions, foes_come, every_foe_hurts, w_travel_live, z_first_hour, first_evening, rumours_journey, crime_seen, fix_crime, z_audit2, war_campaign_journey. Known: test_data_packs is red until the lead's bake.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **24 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 9 suites.
+- **24 green, 4 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 10 suites.
 
 **Notes**
 - `test_z_audit2`, red on 09fcc1d0a, is mended on 51f024dd1 and green at Z's.
@@ -69,6 +69,9 @@ test_war_preset_cities 199, test_war_preset_dark 279, test_war_preset_old 247, t
     - claude/one 37ceeb025: does not exist there 0 s
 - `test_wild_places_journey` [c51d725a] rc 1, 257 s, 0 SCRIPT ERROR, peak 3728 MB, 2 beside at start
     - FAIL WJ11 at the den: scout it, drive the pack off, and the roads are quiet of it  [[] |  | ]
+    - claude/one 37ceeb025: still to run
+- `test_wild_places_reach` [c51d725a] rc 1, 283 s, 0 SCRIPT ERROR, peak 3528 MB, 2 beside at start
+    - FAIL WR4 the wolf den: the prompt is up where the explorer stood  [HUD '' at (120,137) 13 m from the place, d1 16:05, hp 100]
     - claude/one 37ceeb025: still to run
 
 ## Green on c51d725a (seconds)
