@@ -77,6 +77,12 @@ func _run() -> void:
 	var slot := p.v.local_slot
 	var led := p.v.session.m9_world.item_ledger
 	await _forge_card()
+	# In a world that opens at war the smith may have marched: then the forge says so and takes no order; he comes home for the rest.
+	if RealmWatch.on_levy(p.v.session, "orin_forge"):
+		_ok("SO0", not bool(_row("order:open").get("on", true)) and String(_row("order:open").get("hint", "")).contains("levy"), "with the smith away the forge takes no orders and says why", str(_row("order:open")))
+		p.v.session.realm_watch.absent_keys.erase("orin_forge")
+		await p.frames(5)
+		await _forge_card()
 	_ok("SO1", bool(_row("order:open").get("on", false)), "the forge's card offers an order", str(_row("order:open")))
 	await p.click_choice(["order:open"])
 	var asks: Array = []
