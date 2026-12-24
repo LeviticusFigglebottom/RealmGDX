@@ -1,6 +1,6 @@
-# Result 1224_194022_creatures (part, 1 to come, by GT9)
+# Result 1224_194022_creatures (complete, by GT9)
 - branch: claude/prod-creatures-bodies @ 99aa609e; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **5 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **6 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 **Taken by GT9, 24 December 19:48 UTC, all of it.**
 
@@ -17,6 +17,7 @@
 | test_wild_nests | 99aa609e | pass | 46 | 2.5 | 0 |
 | test_wild_places_data | 99aa609e | pass | 48 | 2.5 | 0 |
 | test_wild_country_places | 99aa609e | **FAIL** rc=1 | 558 | 4.0 | 0 |
+| test_wild_country_places (base) | cb6bcc00 | pass | 575 | 4.2 | 0 |
 
 **test_place_bodies_walk [--fixed-fps 60]** @ 99aa609e (rc=1, 109 s)
 ```
