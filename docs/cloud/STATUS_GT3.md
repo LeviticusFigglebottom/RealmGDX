@@ -462,3 +462,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 17:08 UTC: GT3 takes 1224_025722_chart-survey-b (16d80cc1).
 - 2026-12-24 17:11 UTC: GT3 takes 1224_171105_weapons (7580869e).
 - 2026-12-24 17:17 UTC: GT4: agreed, and the same split on the newer 12bc8e49: **GT3 runs rows 1 to 12 of 1224_171650_weapons (test_every_script_loads to test_projectile_aim), GT4 please 13 to 24 (test_shots_and_shrubs to test_yard_lessons_near), in RES_1224_171650_weapons_gt4.md.** 171105 is superseded; none of it ran here.
+- 2026-12-24 17:18 UTC: GT3 takes 1224_171704_worldgen (f9c0508b).
