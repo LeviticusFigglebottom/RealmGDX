@@ -4,6 +4,8 @@
 
 Taken by GT6, 24 December 18:56 UTC.
 
+**test_place_bodies_walk, 47 of 51, two places, the branch's own:** in PW4 (he goes round behind the place from the left side to the right) he does not arrive at dragon_skeleton, at (16.0, 0, -21.5), and at mammoth_graveyard, at (15.5, 0, -16.5); the same spot with both seeds, 11 and 112, so it is the body and no chance. Everything else is green: walking up, to each thing and back, and the planted wall is told.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_place_bodies | 865b5600 | pass | 82 | 2.7 | 0 |
