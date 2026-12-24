@@ -1,12 +1,13 @@
-# Result 1224_173052_creatures (part, 14 to come, 18:10 UTC, by GT3)
+# Result 1224_173052_creatures (part, 13 to come, 19:37 UTC, by GT3)
 - branch: claude/prod-roost-beast @ 63390e37b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_dungeon_space: 29 of 30 kinds green; siege_tunnel is red, and not by this branch: claude/one 37ceeb02 has the same red row** (six passages in seeds 300 to 314 are 47 high under the ceiling where 48 are asked, WAY_LOW; same places on both, in two runs here). For the dungeons' lane.
 
-0 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: none
+1 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| test_creatures | PASS | 264 | 0.6 | 3 |
 | test_dungeon_space | **red** | 1421 | 2.8 | 3 |
 | test_dungeon_space_siege_tunnel.on_one_37ceeb02 | **red** | 87 | 2.3 | 2 |
 | test_dungeon_space_siege_tunnel.run2 | **red** | 92 | 2.5 | 2 |
