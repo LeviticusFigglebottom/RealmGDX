@@ -22,6 +22,26 @@ static func kind(id: String) -> Dictionary:
 	return {}
 
 
+## How many of what kind `k` asks for make one measure: 1, or the field's bunches a measure when it counts bunches.
+static func per(k: Dictionary) -> int:
+	return ValleyLand.per_measure(String(k["good"])) if k.has("bunches") else 1
+
+
+## What he has of what `k` asks for: `goods` measures in the pack, for bunches with those hanging in the barn (`hung`).
+static func have(k: Dictionary, goods: int, hung: int) -> int:
+	return goods * per(k) + (hung if k.has("bunches") else 0)
+
+
+## Handing over `qty` for `k`: [measures out of the pack, bunches left hanging in the barn]. The loose ones go first; a
+## measure is opened only for what they lack.
+static func hand_over(k: Dictionary, qty: int, hung: int) -> Vector2i:
+	if not k.has("bunches"):
+		return Vector2i(qty, hung)
+	var lack := maxi(0, qty - hung)
+	var opened := ceili(float(lack) / float(per(k)))
+	return Vector2i(opened, hung + opened * per(k) - qty)
+
+
 ## The order kinds that may be asked now: none of the last few (`last`, "a,b,c"), in season, the asker alive (`lives`: Callable(key) ->
 ## bool), the good the least glutted first (`glut`: Callable(good) -> int), data order among equals.
 static func candidates(last: String, season: String, lives: Callable, glut: Callable) -> Array:
@@ -65,7 +85,8 @@ static func turn(rec: Dictionary, d: int, cands: Array, draw: Callable, worth: C
 	var k: Dictionary = cands[int(draw.call(1, 0, mini(cands.size(), maxi(3, cands.size() / 2)) - 1))]
 	var n: Array = k["n"]
 	var qty := int(draw.call(2, int(n[0]), int(n[1])))
-	var pay := int(round(float(worth.call(String(k["good"])) * qty) * (1.0 + float(c.get("pay_over_bp", 500)) / 10000.0)))
+	# A wish for bunches is worth its part of a measure.
+	var pay := int(round(float(worth.call(String(k["good"])) * qty) / float(per(k)) * (1.0 + float(c.get("pay_over_bp", 500)) / 10000.0)))
 	rec["order"] = {"id": String(k["id"]), "good": String(k["good"]), "qty": qty, "until": d + int(k.get("days", c.get("open_days", 5))), "pay": pay, "taken": 0}
 	return "asked"
 

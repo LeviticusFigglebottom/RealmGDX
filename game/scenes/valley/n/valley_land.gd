@@ -672,7 +672,7 @@ func order_word(key: String, o: Dictionary, more: Dictionary = {}) -> String:
 	var w: Dictionary = ValleyOrders.cfg().get("words", {})
 	var k := ValleyOrders.kind(String(o.get("id", "")))
 	var left := int(o.get("until", 0)) - _day()
-	var args := {"who": String(o["who"]) if o.has("who") else asker_name(String(k.get("who", ""))), "ask": String(k.get("ask", "")), "good": ValleySurfaces.display_name(StringName(String(k.get("good", "")))),
+	var args := {"who": String(o["who"]) if o.has("who") else asker_name(String(k.get("who", ""))), "ask": String(k.get("ask", "")), "good": String(k.get("bunches", ValleySurfaces.display_name(StringName(String(k.get("good", "")))))),
 		"qty": int(o.get("qty", 0)), "pay": VoiceWords.money(int(o.get("pay", 0))),
 		"when": String(w["today"]) if left <= 0 else (String(w["tomorrow"]) if left == 1 else String(w["days"]).format({"n": left}))}
 	args.merge(more, true)
@@ -688,7 +688,7 @@ func order_rows(slot: int) -> Dictionary:
 
 
 func _rows_of(slot: int, o: Dictionary) -> Dictionary:
-	var have := _goods(slot, StringName(String(o["good"])))
+	var have := _order_have(slot, o)
 	var more := {"have": have}
 	if int(o["taken"]) == 0:
 		return {"body": order_word("ask", o), "choices": [{"id": "order:take", "text": order_word("take", o), "enabled": true, "hint": order_word("take_hint", o)}, {"id": "order:pass", "text": order_word("pass", o), "enabled": true, "hint": order_word("pass_hint", o)}],
@@ -743,6 +743,12 @@ func town_order(slot: int, here: Dictionary, what: String) -> Dictionary:
 	return out
 
 
+## What he could hand over for order `o`, in what it counts (measures, or bunches).
+func _order_have(slot: int, o: Dictionary) -> int:
+	var good := String(o["good"])
+	return ValleyOrders.have(ValleyOrders.kind(String(o["id"])), _goods(slot, StringName(good)), int((_ensure_slot(slot).get("bunches", {}) as Dictionary).get(good, 0)))
+
+
 func _order(slot: int, what: String) -> Dictionary:
 	var rec := _ensure_slot(slot)
 	var o: Dictionary = rec.get("order", {})
@@ -759,11 +765,19 @@ func _order(slot: int, what: String) -> Dictionary:
 		ValleyOrders.pass_by(rec, _day())
 		return {"ok": true, "line": order_word("passed", o)}
 	var good := StringName(String(o["good"]))
-	var have := _goods(slot, good)
+	var have := _order_have(slot, o)
 	if int(o["taken"]) != 1 or have < int(o["qty"]):
 		return {"ok": false, "line": order_word("give_short", o, {"have": have})}
 	var said := order_word("gave", o)
-	_give(slot, good, -int(o["qty"]))
+	var kept: Dictionary = rec.get("bunches", {})
+	var out := ValleyOrders.hand_over(ValleyOrders.kind(String(o["id"])), int(o["qty"]), int(kept.get(String(good), 0)))
+	if out.x > 0:
+		_give(slot, good, -out.x)
+	if out.y > 0:
+		kept[String(good)] = out.y
+		rec["bunches"] = kept
+	else:
+		kept.erase(String(good))
 	_give_back(slot, int(o["pay"]))
 	_regard(slot, String(ValleyOrders.kind(String(o["id"])).get("who", "")), int(ValleyOrders.cfg().get("opinion", 90)), int(ValleyOrders.cfg().get("familiarity", 20)))
 	ValleyOrders.fulfil(rec, _day())
