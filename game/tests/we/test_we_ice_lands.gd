@@ -10,6 +10,7 @@ extends SceneTree
 ## godot --headless --path game --script res://tests/we/test_we_ice_lands.gd
 
 const LJ := preload("res://tests/life/life_journey.gd")
+const ZJ := preload("res://tests/z/z_journey.gd")
 const QP := preload("res://tests/qa/qa_play_lib.gd")
 
 var checks := 0
@@ -37,8 +38,12 @@ func _frames(n: int) -> void:
 func _run() -> void:
 	OS.set_environment("REALM_REGION", "1")
 	var p := QP.new(self, "we_ice_lands")
-	var ok: bool = await p.boot(false, "old_empire", 7, {"world.climate": "frozen", "travel.encounter_rate": 0.0})
+	p.j = await ZJ.begin(self, "we_ice_lands", "old_empire", 7, "market_craft", {"world.climate": "frozen", "travel.encounter_rate": 0.0})
+	p.v = p.j.get("v")
 	v = p.v
+	var ok := bool(p.j.get("ok", false)) and v != null
+	if ok:
+		await p.frames(90)
 	if not ok or v.world.region == null:
 		_gate("IL0", false, "New Journey boots in a frozen world with the country on")
 		quit(1)
@@ -50,7 +55,7 @@ func _run() -> void:
 	var sound := _way(b, "sound", "")
 	_gate("IL1", not sound.is_empty(), "a bank with bearing ice before it at home", sound)
 	if not sound.is_empty():
-		await _walk_on(sound, 3.0)
+		await _walk_on(sound, 1.6)
 		var a := v.player_actor
 		_gate("IL1", not a.in_water and ice.last_word == ValleyRoadTravel.word("ice_holds") and ice.carries(a.global_position)
 			and v._resolve_valley_surface(a, a.global_position) == VoxelPalette.Surface.GLASS, "it bears him dry and says so", "%s, '%s'" % [a.global_position, ice.last_word])
@@ -97,10 +102,12 @@ func _way(area: Rect2, kind: String, not_first: String, country := false) -> Dic
 					continue
 				var y := w.ground_y_at(off.x, off.y)
 				var top := ice._top_at(Vector3(on.x, 0, on.y))
-				if ice.kind_at(Vector3(off.x, 0, off.y)) != "" or is_finite(w.query_water_y(Vector3(off.x, y, off.y))) or y < top - 0.1 or y > top + 0.8:
+				if ice.kind_at(Vector3(off.x, 0, off.y)) != "" or v.world.overworld.on_ice(Vector3(off.x, v.world.water_level, off.y)) or is_finite(w.query_water_y(Vector3(off.x, y, off.y))) or y < top - 0.1 or y > top + (0.4 if kind == "thin" else 0.8):
+					continue
+				if not w.is_walkable(Vector3(off.x, y, off.y)) or _barred(Vector3(off.x, y, off.y), Vector3(on.x - dir.x, top, on.y - dir.y)):
 					continue
 				var deep := on - dir * 1.0                     # and water worth falling into a stride on
-				if kind == "thin" and (ice.kind_at(Vector3(deep.x, 0, deep.y)) != "thin" or top - w.ground_y_at(deep.x, deep.y) < 0.5):
+				if kind == "thin" and (ice.kind_at(Vector3(deep.x, 0, deep.y)) != "thin" or top - w.ground_y_at(deep.x, deep.y) < 0.5 or top - w.ground_y_at(on.x, on.y) < 0.3):
 					continue
 				if kind == "sound" and [2.0, 3.0, 4.0].any(func(m: float) -> bool: return ice.kind_at(Vector3(on.x - dir.x * m, 0, on.y - dir.y * m)) != "sound"):
 					continue
@@ -108,7 +115,13 @@ func _way(area: Rect2, kind: String, not_first: String, country := false) -> Dic
 	return {}
 
 
-func _walk_on(way: Dictionary, secs: float) -> void:
+## Does anything stand between the two, a hand over the ground (a trunk, a boulder, reeds)?
+func _barred(from: Vector3, to: Vector3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(from + Vector3(0, 0.9, 0), to + Vector3(0, 0.9, 0), 1)
+	return not v.world.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
+func _walk_on(way: Dictionary, secs: float, stop := Callable()) -> void:
 	var from: Vector3 = way["from"]
 	var d: Vector3 = way["dir"]
 	LJ.stand(v, from, from + d)
@@ -119,7 +132,10 @@ func _walk_on(way: Dictionary, secs: float) -> void:
 	ice._said = -1000000
 	v.player_ctrl.cam_yaw = atan2(-d.x, -d.z)
 	Input.action_press(&"move_forward")
-	await _frames(int(secs * 60.0))
+	for _i in int(secs * 60.0):
+		await physics_frame
+		if stop.is_valid() and stop.call():
+			break
 	Input.action_release(&"move_forward")
 	await _frames(10)
 
@@ -136,7 +152,7 @@ func _thin(id: String, way: Dictionary) -> void:
 	v.hud.shown_hook = func(m: String) -> void:
 		heard[0] += int(m == ValleyRoadTravel.word("ice_thin"))
 		heard[1] += int(m == ValleyRoadTravel.word("ice_breaks"))
-	await _walk_on(way, 0.9)                                # a stride and a half, and he stands on it
+	await _walk_on(way, 3.0, func() -> bool: return heard[0] > 0 and ice._deep(a.global_position, ice._top_at(a.global_position)))      # he hears it, and stands still where it is deep
 	for _i in 60 * 5:
 		if ice.breaks > n:
 			break

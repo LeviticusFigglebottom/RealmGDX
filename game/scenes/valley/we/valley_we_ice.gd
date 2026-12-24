@@ -16,6 +16,7 @@ const RADIUS := 17.0
 const CELL := 0.5
 const THICK := 0.3
 const COLD_BATH := 55.0
+const SHALLOW_M := 0.5
 const HOLE_M := 2.6                 # so wide round where he went in it is open water till it freezes over
 const RAFT := Vector3(1.6, 0.25, 1.6)
 const PALETTE: Array[Color] = [Color("#9cc8da"), Color("#b8dcea"), Color("#82b2c8")]
@@ -85,6 +86,11 @@ func kind_at(p: Vector3) -> String:
 	var slack := 1.0 - smoothstep(0.25, 0.7, w.river_current(p).length())
 	var shore := 1.0 - smoothstep(1.2, 3.4, -float((w.region.design._query_river_info(p.x, p.z) as Vector2).x))
 	return "thin" if w.region.look.shore_ice(p.x, top, p.z) * slack * shore > 0.45 else ""
+
+
+## Water worth falling into: at the very rim he goes through to the bed, and nobody need tell him to swim.
+func _deep(p: Vector3, top: float) -> bool:
+	return top - _world().ground_y_at(p.x, p.z) >= SHALLOW_M
 
 
 ## The top of the water at `p`, as a foot on its ice has it.
@@ -180,7 +186,14 @@ func _lands(a: RigActor, dt: float) -> bool:
 	if cracked >= _num("warn_s", 2.5):
 		holes.append([here, now + int(_num("hole_min", 180.0))])
 		_lay(false, Vector3.ZERO)
-		_goes(a, s)
+		if _deep(p, top):
+			_goes(a, s)
+		else:                                                  # to his shins: wet boots, and a word that is true
+			breaks += 1
+			cracked = 0.0
+			_sound(&"splash", p, -6.0, 1.3)
+			s.needs.chill(a.slot, COLD_BATH * 0.3)
+			_say("ice_rim", s, true)
 	return true
 
 

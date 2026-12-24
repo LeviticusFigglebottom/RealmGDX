@@ -76,6 +76,7 @@ Two ices lay in the joined country: the pond's, by the weather (WE), and in a la
 drawn and let him fall through without a word. Now one rule answers for all of it, `ValleyWeIce.kind_at`: "sound", "thin" or "".
 - **It bears:** the same line once a day, glass under foot. In a land with a slab of its own the weather lays no second floor on the pond.
 - **It is thin** (the shelf at home; the shore ice drawn on the country's slack water): a small floor goes with him, it cracks and says so for `ice.warn_s`, and goes: cold water, a hole of 2.6 m that closes after `ice.hole_min` minutes.
+  At the rim, over less than half a metre of water, it goes as well, but he only wets his boots and is told so.
   A swimmer breaks through it from below: nobody is shut in under it. Not saved: after a load the hole is closed, as the pond's is.
 - A horse is carried by none of it. Others walk on none of it but the slab.
 `tests/we/test_we_ice_lands.gd` (a frozen world, W). Not proved: any frame. The drawn ice of the lands does not follow the weather until look reads its numbers (`land_snow.md`).
