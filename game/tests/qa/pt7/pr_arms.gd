@@ -21,6 +21,9 @@ var part := Vector2i(0, 1)
 var vp: SubViewport
 var cam: Camera3D
 var cells: Array = []
+var pics := true          # pics=0: only the numbers, without a window (fit for CI): godot --headless --fixed-fps 60 ...
+var worst := {}
+var kit := ""
 
 
 func sim(sec: float) -> void:
@@ -32,6 +35,8 @@ func _run() -> void:
 	for s: String in OS.get_cmdline_user_args():
 		if s.begins_with("out="):
 			out = s.trim_prefix("out=")
+		elif s == "pics=0":
+			pics = false
 		elif s.begins_with("only="):
 			only = s.trim_prefix("only=").split(",", false)
 		elif s.begins_with("part="):
@@ -90,6 +95,7 @@ func _run() -> void:
 	for i in list.size():
 		if i % part.y == part.x:
 			await one(list[i])
+	print("[arms] WORST of all: %s" % str(worst))
 	print("[arms] errors %d %s" % [p.trap.count, str(p.trap.lines).left(900)])
 	quit(0)
 
@@ -118,6 +124,7 @@ func one(id: String) -> void:
 	if not await hold_it(id):
 		return
 	cells.clear()
+	kit = id
 	var a := p.v.player_actor
 	var pc := p.v.player_ctrl
 	var shoots := id.contains("ranged") or id.contains("thrown") or id.contains("focus")
@@ -244,13 +251,44 @@ func air(rig: VoxelRig) -> Dictionary:
 	return r
 
 
+## How far the round head of each upper arm, as it is drawn, stands from its socket in the trunk, in centimetres. This is what
+## sees an arm that hangs on by one corner, which air() does not. Where ShoulderJoint draws the arm from its socket this is 0 by
+## construction: it guards the cure, it does not judge it (that the pictures do, and test_shoulder_closed).
+const SOCKET_CM := 2.0
+const HERO_HEADS: PackedVector3Array = [Vector3(0.05106, -0.05177, -0.01612), Vector3(0.01075, -0.275, 0.0), Vector3(-0.05106, -0.05177, -0.01612), Vector3(-0.01075, -0.275, 0.0)]   # the hero of seed 1, for a tree without heads()
+var heads := PackedVector3Array()          # right head, right elbow, left head, left elbow, on their own bones
+
+
+func socket(rig: VoxelRig) -> Dictionary:
+	if heads.is_empty():
+		heads = rig.figure.sculpt.call(&"heads") if rig.figure.sculpt.has_method(&"heads") else HERO_HEADS
+	var r := {}
+	for n: Array in [["head_r", 3, &"upper_arm_r", 0], ["head_l", 6, &"upper_arm_l", 2]]:
+		if not rig._put.has(n[1]):
+			continue
+		var h := heads[n[3]]
+		var now := ((rig._put[1] as Transform3D).affine_inverse() * (rig._put[n[1]] as Transform3D)) * h
+		var home := Transform3D((rig.bind.get(&"torso", Basis.IDENTITY) as Basis) * (rig._bind_inv.get(n[2], Basis.IDENTITY) as Basis), rig.rest[n[2]]) * h
+		r[n[0]] = snappedf(now.distance_to(home) * 100.0, 0.1)
+	return r
+
+
 func row(state: String) -> void:
 	await process_frame
 	var a := p.v.player_actor
 	var st := str(ActionFSM.State.keys()[a.fsm.state])
 	var o := off_aim()
 	var g := air(a.rig)
-	print("[arms]   %s | %s | %s | air %s%s" % [state, st, o, str(g), "  <<< FLOATS" if g.values().any(func(x: float) -> bool: return x > AIR_CM) else ""])
+	var so := socket(a.rig)
+	for k: String in so:
+		if float(so[k]) > float((worst.get(k, [0.0]) as Array)[0]):
+			worst[k] = [so[k], kit, state]
+	for k: String in g:
+		if float(g[k]) > float((worst.get(k, [0.0]) as Array)[0]):
+			worst[k] = [g[k], kit, state]
+	print("[arms]   %s | %s | %s | air %s | head out of its socket %s%s" % [state, st, o, str(g), str(so), "  <<< FLOATS" if g.values().any(func(x: float) -> bool: return x > AIR_CM) or so.values().any(func(x: float) -> bool: return x > SOCKET_CM) else ""])
+	if not pics:
+		return
 	var at := a.global_position + Vector3(0, 1.0, 0)
 	var f := -Basis(Vector3.UP, p.v.player_ctrl.cam_yaw).z          # where he looks
 	var r := f.cross(Vector3.UP)
@@ -274,6 +312,8 @@ func grab(t: Transform3D, fov: float) -> Image:
 
 
 func sheet(id: String) -> void:
+	if not pics:
+		return
 	var im := Image.create(W * 5, H * cells.size(), false, Image.FORMAT_RGB8)
 	for y in cells.size():
 		for x in 5:

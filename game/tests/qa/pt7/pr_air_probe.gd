@@ -29,6 +29,13 @@ func _run() -> void:
 		print("[air] surfaces %d, vertices %d, bones %d, by bone %s" % [sk.mesh.get_surface_count(), (ar[Mesh.ARRAY_VERTEX] as PackedVector3Array).size(), b.size(), str(n)])
 	var t := Time.get_ticks_msec()
 	print("[air] at rest %s in %d ms" % [str(air(a.rig)), Time.get_ticks_msec() - t])
+	socket(a.rig)
+	print("[air] heads %s" % var_to_str(heads))
+	print("[air] head out of its socket at rest %s" % str(socket(a.rig)))
+	var arm: Transform3D = a.rig._put[3]
+	a.rig._put[3] = Transform3D(arm.basis, arm.origin + Vector3(0.05, 0, 0))
+	print("[air] PLANTED, the right arm 5 cm out: %s" % str(socket(a.rig)))
+	a.rig._put[3] = arm
 	var hand := FigureOps.bone_index(a.rig._shown[&"hand_r"])
 	var was: Transform3D = a.rig._put[hand]
 	a.rig._put[hand] = Transform3D(was.basis, was.origin + (was.origin - a.rig.drawn_bone(4).origin).normalized() * 0.05)
