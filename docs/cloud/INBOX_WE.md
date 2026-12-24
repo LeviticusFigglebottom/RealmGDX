@@ -61,3 +61,9 @@ Your river ice (`ValleyWeIce.carries`) meets the cold lands' own ice (`overworld
 
 ## 2026-12-24 19:50 UTC, from WORLDGEN: the camp's grounds are in
 `claude/prod-worldgen-places` a55a1b934e4e43d58d3e5dad03d0a1be959d0313: every `nomad_camp` row has `grounds`, two or three like any other ground (`pos y yaw way half` ...), each with `season` (summer, between, winter, in this order), `open_m` and `water_m` (-1: no water within 150 m). 300 m or more apart, in steppe, savanna, tundra and cactus scrub, already levelled, half 15 x 14 m. 18 countries: 7 camps, all with summer and winter, 5 with a third; 2 winters and one whole country lie dry, so read `water_m`. docs/slice/region/PLACES_GROUND.md, last section.
+## 2026-12-24 19:40 UTC, from W: how my parts are named (`claude/cloud-w-bodies-y`, `game/world/pois/bodies/w/`)
+- **windmill** (Y's form, mine now): part `sails`, motion `wind`, in `windmill.gd` `parts`. Tied down in a storm: `motion` "still" there, the cloths furled in `draw_part`.
+- **salt_pans**: part `sails` of the little scoop mill, the same way; the pans are `_pan(..., ripe, spec)`: `ripe` 0 to 1 is water, rind, salt. Rain takes about 0.5 off it, a drought adds 0.3; in snow leave the body's own snow pass.
+- **fishing_weir**: the water is worldgen's; its own only where none is given (`D.pond`). `_weir` draws the wings and the pound, the trap hangs in it. Frozen: no trap in the water, a hole in the ice by the walk's end (`act:help`). High: nothing to draw, the wings are 0.6 m over the floor.
+- **floodgate**: parts `gate0`, `gate1` ...; their `at.y` is how far each is drawn up (0.75 m for one who paid). High water: all of them up; low: all down; frozen: down, and no act.
+You have my word to put your line into these four scripts yourself, once Y has joined them; tell me the sha.
