@@ -285,5 +285,26 @@
    "price_bp": 12500,
    "stock_bp": 7000
   }
+ },
+ "rare": {
+  "id": "saffron_wax",
+  "words": "a thumb of saffron sealed in wax",
+  "price": 34,
+  "qty": [
+   1,
+   1
+  ],
+  "use": {
+   "eat": {
+    "nutrition": 12.0,
+    "buff": {
+     "id": "saffron",
+     "label": "Saffron in the blood",
+     "hours": 48,
+     "stamina": 0.25,
+     "warmth": 0.1
+    }
+   }
+  }
  }
 }

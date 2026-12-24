@@ -1316,6 +1316,8 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 		choices.append({"id": String(c["id"]), "text": String(c["text"]), "hint": hint if barred == "" else barred, "enabled": barred == ""})
 	if String(e.get("template", "")) == "shrine":          # cloud SK magic: a vigil teaches one school
 		choices = choices.slice(0, choices.size() - 1) + ValleyMagicLife.shrine_choices(lv) + choices.slice(choices.size() - 1)
+	var trade := PlaceTrade.choices(lv, _slot(lv), p)      # cloud W: a load of what is made here, for the market
+	choices = choices.slice(0, choices.size() - 1) + trade + choices.slice(choices.size() - 1)
 	var card := {"title": WildPlaces.cap(String(e.get("title", poi))), "subtitle": "" if String(e.get("title", poi)).to_lower().trim_prefix("the ") == String(wp.registry_row(poi).get("name", "")).to_lower() else String(wp.registry_row(poi).get("name", "")),
 		"body": String(e.get("line", "")), "facts": facts, "notice": notice, "choices": choices, "show_hints": true}
 	OldRites.on_card(lv, self, id, card)                  # cloud SK magic: the one thing done here and nowhere else
@@ -1422,6 +1424,8 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 	var barred := PoiSky.shut(poi, choice_id, sky_of_place(lv, p))      # what the weather forbids is refused with its reason
 	if barred != "":
 		return {"ok": false, "text": barred, "weather": true}
+	if choice_id == PlaceTrade.LOAD:
+		return PlaceTrade.buy(lv, _slot(lv), p, ctx["st"], int(ctx["day"]), wp.in_hours("day", float(ctx["hour"])))
 	var r := wp.resolve(poi, choice_id, ctx)
 	if not bool(r.get("ok", false)) or bool(r.get("leave", false)):
 		return r
@@ -1440,6 +1444,8 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 	_pay(lv, int(r.get("pay_cp", 0)) - int(r.get("cost_cp", 0)))
 	if int(r.get("minutes", 0)) > 0 and int(s.surfaces.slots.count()) <= 1:       # cloud CT: an hour's work takes its hour (TownLife._pass_time's rule)
 		ValleyOrientation.pass_minutes(lv, int(r["minutes"]))
+	if choice_id == "help":                       # cloud W: what he made reaches the nearest town
+		r["text"] = (String(r["text"]) + " " + PlaceTrade.helped(lv, slot, p)).strip_edges()
 	if float(r.get("drink", 0.0)) > 0.0:
 		var vn := ValleyNeeds.of(lv)
 		if vn != null and vn.active():

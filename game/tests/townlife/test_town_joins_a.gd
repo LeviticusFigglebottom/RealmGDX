@@ -189,16 +189,16 @@ func _sleep_at_inn(v: LivingValley, inn: Dictionary) -> bool:
 	await _click("back")
 	await _click("leave")
 	await D.frames(4)
-	return slept and TownLife.now_min(v) > t0 + 300.0
+	return slept and TownLife.now_min(v) > t0 + 60.0      # gone to bed at two in the morning, he still wakes at seven
 
 
 ## Beds at the inn until the next day's morning (a bed taken by day wakes the player in the evening).
 func _next_morning(v: LivingValley, inn: Dictionary) -> bool:
-	var d0 := TownLife.today(v)
+	var t0 := TownLife.now_min(v)      # hours slept, not a new day's number: he may go to bed after midnight
 	for _i in 4:
 		if not await _sleep_at_inn(v, inn):
 			return false
-		if TownLife.today(v) > d0 and TownLife.hour_of(v) >= 5.5 and TownLife.hour_of(v) < 10.0:
+		if TownLife.now_min(v) - t0 >= 60.0 and TownLife.hour_of(v) >= 5.5 and TownLife.hour_of(v) < 10.0:
 			return true
 	return false
 

@@ -171,7 +171,7 @@ func dress(slot: int, place_id: String) -> Dictionary:
 	var n: Array = k["meat"]
 	var parts := land._draw_int(slot, 70, int(n[0]), int(n[1])) + int(land._ensure_slot(slot).get("scraps", 0))
 	var per := int(cfg()["parts_per_measure"])
-	var qty := parts / per
+	var qty := JourneyWilds.gathered(land._session(), parts / per, land._part(slot, 71))      # New Journey's rule on gathering
 	var rec := land._ensure_slot(slot)
 	rec["scraps"] = parts % per                # what does not fill a measure is kept for the next
 	rec["hunted"] = int(rec["hunted"]) + 1
@@ -181,7 +181,8 @@ func dress(slot: int, place_id: String) -> Dictionary:
 	var hide := int(k.get("hide", 0))
 	WildHunt.give_hide(land.host, hide)
 	land.pass_time(int(k["dress_min"]))
-	return {"ok": true, "qty": qty, "hide": hide, "line": ValleyLand.line(("stalk_dressed_hide" if hide > 0 else "stalk_dressed") if qty > 0 else "stalk_scraps") % ([String(k["name"]), qty] if qty > 0 else [String(k["name"])])}
+	var said := ValleyLand.line(("stalk_dressed_hide" if hide > 0 else "stalk_dressed") if qty > 0 else "stalk_scraps") % ([String(k["name"]), qty] if qty > 0 else [String(k["name"])])
+	return {"ok": true, "qty": qty, "hide": hide, "line": (said + " " + RealmLawLife.took_game(land.host, slot)).strip_edges()}      # cloud U: the realm's forest law
 
 
 func _clear_away(id: int) -> void:
