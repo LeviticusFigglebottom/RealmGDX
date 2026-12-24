@@ -27,6 +27,7 @@ extends "res://scenes/dungeon/dungeon.gd"
 const BubbleT := preload("res://scenes/inn/inn_bubble.gd")
 const ViewT := preload("res://scenes/inn/inn_matter_view.gd")
 const HudT := preload("res://scenes/inn/inn_hud.gd")
+const InnCompass := preload("res://scenes/inn/inn_compass.gd")
 const MenuT := preload("res://scenes/inn/pause_menu.gd")
 const PrefsT := preload("res://scenes/inn/player_prefs.gd")
 const ProcessPriorityT := preload("res://core/process_priority.gd")
@@ -1716,7 +1717,7 @@ func _blp_join_body() -> void:
 	input_binder.apply_slot_to_input_map(local_slot)
 	_ensure_screen_actions()
 	var lt := Time.get_ticks_usec()
-	var p: Dictionary = bubble.join_player(local_slot, local_name, "a road-stained cloak and a short sword", _mat_voxel, _mat_glow, Vector3.INF, local_preset)
+	var p: Dictionary = bubble.join_player(local_slot, local_name, "a road-stained cloak and a short sword", _mat_voxel, _mat_glow, Vector3.INF, local_preset, String(interior_purse.get("tie_partner", "*")))
 	LoadTrace.add("inn.people_join_player", lt)
 	var kv: Node = FlagonDoor.launcher_of(self) if is_interior() else null      # cloud X rank: the Flagon's people know who he is
 	var pv: Variant = kv.get(&"_parked_valley") if kv != null else null
@@ -2720,6 +2721,7 @@ func _process(delta: float) -> void:
 		elif activity_open or tales_open:
 			_enforce_activity_modal_hud_suppression()
 		# Station prompts ("Read the bounty notices") come from InnHud.update_from in player words (P4 ui).
+		InnCompass.tick(self, vpos(DOORWAY_V))
 	if world_hud != null and bubble != null and bubble.store != null:
 		var cur_tick := int(bubble.store.tick)
 		if cur_tick != _last_calendar_tick:

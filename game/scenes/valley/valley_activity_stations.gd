@@ -2076,6 +2076,8 @@ func export_state_dict() -> Dictionary:
 func import_state_dict(d: Dictionary) -> Dictionary:
 	if not (d is Dictionary):
 		return {"ok": false, "error": "state_not_dict"}
+	if d.get("state_tag_i64") is int:       # the loader has decoded the whole save already (SP's S25): its big numbers stand bare
+		d = RealmRng.encode_json_safe(d, true) as Dictionary
 	var outer_only: Dictionary = {}
 	for k: Variant in d.keys():
 		if String(k) != "sub_sims":

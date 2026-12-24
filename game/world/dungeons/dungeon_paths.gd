@@ -148,13 +148,73 @@ func open_door(id: String) -> void:
 		break
 
 
+static var thin_grow := 1        # (tests set it to 0 to show what it was: ways and bodies went through a leaf one cell thick)
+
 func in_shut(x: int, y: int, z: int) -> bool:
 	for b: Array in shut.values():      # (nothing is shut while a worker builds)
 		var lo: Vector3i = b[0]
 		var hi: Vector3i = b[1]
-		if x >= lo.x and x < hi.x and z >= lo.z and z < hi.z and y + 24 >= lo.y and y < hi.y:
+		# (a leaf is one cell thick, and a walk is felt at the middle and three cells either way in steps of up to three:
+		# between two of those a thin leaf slipped through, and whoever was shut out walked through the wood)
+		var gx := thin_grow if hi.x - lo.x < TIGHT else 0
+		var gz := thin_grow if hi.z - lo.z < TIGHT else 0
+		if x >= lo.x - gx and x < hi.x + gx and z >= lo.z - gz and z < hi.z + gz and y + 24 >= lo.y and y < hi.y:
 			return true
 	return false
+
+
+## Does a shut door, gate or seal stand between two bodies whose feet are at `a` and `b` (cells)?
+func shut_between(a: Vector3, b: Vector3) -> bool:
+	for box: Array in shut.values():
+		var lo: Vector3i = box[0]
+		var hi: Vector3i = box[1]
+		if AABB(Vector3(lo), Vector3(hi - lo)).intersects_segment(a + Vector3.UP * 14.0, b + Vector3.UP * 14.0) != null:
+			return true
+	return false
+
+
+## A body whose middle stands in a shut leaf, or so near that it has no room there, gets out to the side it is on: that
+## place, a little clear of the wood. INF: none holds it.
+func off_leaf(c: Vector3) -> Vector3:
+	for box: Array in shut.values():
+		var lo: Vector3 = Vector3(box[0] as Vector3i)
+		var hi: Vector3 = Vector3(box[1] as Vector3i)
+		var near := float(TIGHT + thin_grow) + 0.5
+		if c.x < lo.x - near or c.x > hi.x + near or c.z < lo.z - near or c.z > hi.z + near or c.y + 24.0 < lo.y or c.y >= hi.y:
+			continue
+		var out := Vector3(1, 0, 0) if hi.x - lo.x < hi.z - lo.z else Vector3(0, 0, 1)
+		var off := (c - (lo + hi) * 0.5).dot(out)
+		var half := (hi - lo).dot(out) * 0.5
+		for side: float in [signf(off) if off != 0.0 else 1.0, -signf(off) if off != 0.0 else -1.0]:
+			if side * off < 0.0 and absf(off) > half:
+				break                                # (it stands before the wood: never to the other side of it)
+			var to := c + out * (side * (half + near + 1.0) - off)
+			if room_at(to):
+				return Vector3(to.x, stand(to), to.z)
+			var free := _free_beside(c, (lo + hi) * 0.5, out * side, half)
+			if free.is_finite():
+				return free
+			var y := stand(to)                       # (no room anywhere on that side: at least out of the wood)
+			if y >= 0:
+				return Vector3(to.x, y, to.z)
+	return Vector3.INF
+
+
+## The nearest place with room for a body on one side of a leaf, when there is none straight out from it (a narrow place
+## behind a secret door): within FREE_M cells, and never past the wood.
+const FREE_M := 16
+
+func _free_beside(c: Vector3, mid: Vector3, out: Vector3, half: float) -> Vector3:
+	var best := Vector3.INF
+	var bd := INF
+	for dx in range(-FREE_M, FREE_M + 1):
+		for dz in range(-FREE_M, FREE_M + 1):
+			var p := Vector3(roundf(c.x) + dx, c.y, roundf(c.z) + dz)
+			var d := Vector2(p.x - c.x, p.z - c.z).length_squared()
+			if d < bd and (p - mid).dot(out) > half and room_at(p):
+				bd = d
+				best = Vector3(p.x, stand(p), p.z)
+	return best
 
 
 const ROUND: Array[Vector2i] = [Vector2i(3, 0), Vector2i(-3, 0), Vector2i(0, 3), Vector2i(0, -3), Vector2i(2, 2), Vector2i(2, -2), Vector2i(-2, 2), Vector2i(-2, -2)]
@@ -239,6 +299,10 @@ func walk_clear(a: Vector3, b: Vector3, short := 0.0, w := TIGHT) -> bool:
 ## The place of the graph a body at `c` steps to first: the nearest it can walk to, else the nearest of all.
 func _near(c: Vector3, w := TIGHT) -> int:
 	_fit(w)
+	if not shut.is_empty():
+		var off := off_leaf(c)
+		if off.is_finite():
+			c = off                          # (against a shut leaf: not to a place behind it)
 	var has := w if w == TIGHT or room_at(c, w) else TIGHT     # (one that stands in a tight place has to get out of it first)
 	var b := Vector3i(floori(c.x / BLOCK), floori(c.y / LEVEL), floori(c.z / BLOCK))
 	var best := -1

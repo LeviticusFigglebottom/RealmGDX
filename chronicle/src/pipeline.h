@@ -285,7 +285,8 @@ void release_plot_prisoners(World& w, Tick t);    // daily, serial, only with pl
 // Live caravan hazards (sys_economy.cpp, §20.11): serial, daily before the caravan pass, only while a player slot
 // is active (the caller checks World::live_player). Weather, war detours and road raids on TRV_* streams.
 void caravan_hazards(World& w, Tick t);
-const char* caravan_hazard_token(u8 hazard);      // "weather" | "war" | "bandits" | "beasts"
+fx outlaw_danger(const World& w, const Settlement& s);   // 0..1: outlaws on the way to a town (§20.11)
+const char* caravan_hazard_token(u8 hazard);      // "weather" | "war" | "bandits" | "beasts" | "mud" | "snow" | "storm" | "pass_shut"
 const char* directive_kind_token(u8 kind);        // "raise_taxes" ...
 const char* directive_reject_token(u8 reason);    // "not_officer" ...
 // The realm's monthly tax rate (sys_politics.cpp): the ruler's greed, then an active tax directive.

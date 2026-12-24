@@ -539,6 +539,14 @@ func _spots(b: WarBand, slot: int, order: String, n: int, lp: Vector3, lyaw: flo
 	return out
 
 
+## A foe that is up and angry within the calm radius of the leader.
+static func _foe_up(foes: Array, lp: Vector3) -> bool:
+	for f: Dictionary in foes:
+		if bool(f.get("aggro", false)) and _flat(lp, f["pos"]) <= float(WarBandData.morale().get("calm_radius_m", 25.0)):
+			return true
+	return false
+
+
 func _pick_target(bd: Dictionary, spot: Vector3, foes: Array, lp: Vector3, order: String, routed: bool) -> Dictionary:
 	if routed:
 		return {}
@@ -711,8 +719,13 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 	actor.targets = []                               # a member's blow is resolved by the encounter's rules, not the sweep
 	actor.move_speed_now = moved
 	actor.overlay = _overlay(state)
+	# With no foe about and a leader at peace, blades are put away, in a camp that holds its ground as well; they come out when
+	# the leader's does or a foe is up, near the leader or near where they stand.
+	var lead_body := leader(slot)
+	var calm_now := state == "form" and not _foe_up(foes, lp) and not _foe_up(foes, pos) and (lead_body == null or not lead_body.anim.ready)
+	actor.at_peace(calm_now)
 	var shielded := String(m["shield"]) != "" and state != "rout" and not actor.fsm.is_attack()
-	actor.anim.shield_raised = shielded and (order == "hold" or state == "engage")
+	actor.anim.shield_raised = shielded and ((order == "hold" and not calm_now) or state == "engage")
 	# P1 perf: a member walking in formation (no swing, no stagger) is posed every other frame, alternating across the
 	# band; one fighting, struck or swinging is posed every frame.
 	var pose_dt := float(bd.get("pose_acc", 0.0)) + dt
@@ -1148,6 +1161,7 @@ func _spawn_body(slot: int, m: Dictionary, at: Vector3, yaw: float) -> void:
 	var p := at
 	p.y = _ground(p.x, p.z, at.y)
 	actor.place(p, yaw)
+	actor.at_peace(true, true)                       # he joins as he waited; the next step says whether there is a foe
 	actor.vitals.max_hp = float(m["max_hp"])
 	actor.vitals.hp = maxf(1.0, float(m["hp"]))
 	if bool(m.get("down", false)):

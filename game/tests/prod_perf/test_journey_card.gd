@@ -1,5 +1,7 @@
 extends SceneTree
-## A journey asked for on the map with the country off builds the next village behind the launcher's card. Here the launcher is a
+## Setting a player down in another village (country off: `_on_map_travel_requested`, tools and tests) builds it behind the
+## launcher's card, and so does a quick load. The map itself sends nobody there while the roads are shut (QA audit 2 #2): its
+## button is grey and the page says why. Here the launcher is a
 ## stand-in that keeps the job, so the time under the card can be looked at: what a player can still do then, and what can reach him.
 ##   godot --headless --path game --script res://tests/prod_perf/test_journey_card.gd
 
@@ -46,9 +48,16 @@ func _frames(n: int) -> void:
 		await process_frame
 
 
-## The journey asked for as a player does it: a place picked on the map, then its button.
-func _ask(sc: LivingValley, to: int) -> Button:
-	return await _press(sc, int(sc.session.valley_map.hamlets[to]["settlement_id"]))
+func _sid(sc: LivingValley, to: int) -> int:
+	return int(sc.session.valley_map.hamlets[to]["settlement_id"])
+
+
+## Set out from the open map, past its button.
+func _set_out(sc: LivingValley, sid: int) -> void:
+	sc.hud_orchestrator.screens_host.open_screen(&"map")
+	await _frames(3)
+	sc._on_map_travel_requested(sid)
+	await _frames(2)
 
 
 ## Picks the place and presses the button itself, if it can be pressed.
@@ -62,6 +71,13 @@ func _press(sc: LivingValley, sid: int) -> Button:
 	if b != null and not b.disabled:
 		b.pressed.emit()
 	return b
+
+
+func _says(n: Node, words: String) -> bool:
+	for c: Node in n.find_children("*", "Label", true, false):
+		if (c as Label).is_visible_in_tree() and (c as Label).text.contains(words):
+			return true
+	return false
 
 
 func _zone(sc: LivingValley, kind: String) -> int:
@@ -100,19 +116,26 @@ func _run() -> void:
 	var to := (home + 1) % sc.session.valley_map.hamlets.size()
 	_ok("he can move before", sc.player_ctrl.input_enabled)
 
-	var b := await _ask(sc, home)
+	var b := await _press(sc, _sid(sc, home))
 	_ok("where he stands the button says so and does nothing", b != null and b.disabled and b.text == "You are here" and st.cards.is_empty(), b.text if b != null else "no button")
 	b = await _press(sc, _zone(sc, "landmark"))
 	_ok("a place without a road: the button says so and does nothing", b != null and b.disabled and b.text == "No road leads there" and st.cards.is_empty() and not sc._in_dungeon, b.text if b != null else "no button")
 	b = await _press(sc, _zone(sc, "dungeon"))
 	await _frames(3)
-	_ok("the barrow's button takes him there", sc._in_dungeon and not sc.hud_orchestrator.is_screens_open())
-	b = await _ask(sc, home)
+	_ok("the barrow is near: the map's button does not carry him there", b != null and b.disabled and not sc._in_dungeon)
+	b = await _press(sc, _sid(sc, to))
 	await _frames(3)
-	_ok("and the village's button up again", not sc._in_dungeon and sc._hamlet_idx == home and st.cards.is_empty())
+	_ok("the roads are shut: the next village's button is grey", b != null and b.disabled and st.cards.is_empty() and sc._hamlet_idx == home)
+	_ok("and the page says why", _says(sc.hud_orchestrator.screens_host.map_screen, ValleyRoadTravel.word("roads_shut")))
+	await _set_out(sc, _zone(sc, "dungeon"))
+	await _frames(3)
+	_ok("set down at the barrow, he is in it", sc._in_dungeon and not sc.hud_orchestrator.is_screens_open())
+	await _set_out(sc, _sid(sc, home))
+	await _frames(3)
+	_ok("and up again to the village", not sc._in_dungeon and sc._hamlet_idx == home and st.cards.is_empty())
 
-	b = await _ask(sc, to)
-	_ok("the map's button asks for the journey", st.cards.size() == 1 and not sc.hud_orchestrator.is_screens_open(), "cards %s" % [st.cards])
+	await _set_out(sc, _sid(sc, to))
+	_ok("the journey is asked for", st.cards.size() == 1 and not sc.hud_orchestrator.is_screens_open(), "cards %s" % [st.cards])
 	_ok("nothing is built before the card is drawn", sc._hamlet_idx == home)
 	_ok("he is held under the card", not sc.player_ctrl.input_enabled and sc._is_any_modal_open())
 	sc._on_map_travel_requested(int(sc.session.valley_map.hamlets[(to + 1) % 4]["settlement_id"]))
@@ -141,7 +164,7 @@ func _run() -> void:
 	_ok("he is there, at night, and free again", sc._hamlet_idx == to and sc.player_ctrl.input_enabled and not sc.on_the_road)
 	_ok("he stands on that village's ground", absf(sc.player_actor.global_position.y - sc.world.ground_y_at(sc.player_actor.global_position.x, sc.player_actor.global_position.z)) < 1.0)
 
-	b = await _ask(sc, home)
+	await _set_out(sc, _sid(sc, home))
 	_ok("the way back home is asked for", st.cards.size() == 2)
 	await _ride(sc, st)
 	_ok("he is home, and free", sc._hamlet_idx == home and sc.player_ctrl.input_enabled)

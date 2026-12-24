@@ -155,15 +155,23 @@ enum Op : u16 {
     // A player's heir takes up the road (cloud U; SIM_CONTRACT 20.17): the slot's person is the heir from now on, the parent gets a
     // record of their own. target = 1 the parent died of it, 0 they step down; a0..a2 = the heir's name, UTF-8, at most 24 bytes.
     OP_P_SUCCEED,
+    // The weather that lies on the roads round the players (cloud WE; SIM_CONTRACT §20.18), journaled as host/system
+    // input: a0 = 1 known / 0 forgotten (the season's own dice again), a1 = pass (RoadPass) | why (CaravanHazard) << 8 |
+    // what a loaded cart loses of its day << 16 | what a host loses << 32 (both in basis points, 0..10000).
+    OP_ROAD_WEATHER,
 };
 // EK_FEAST.subkind: how a town kept its harvest feast; a town that could keep none has no event that year. APPEND-ONLY.
 enum FeastKind : u8 { FEAST_PLAIN = 1, FEAST_RICH = 2 };
+// How the ways over the high ground lie (World::road_weather, OP_ROAD_WEATHER a1 & 255). APPEND-ONLY.
+enum RoadPass : u8 { RP_OPEN = 0, RP_HARD = 1, RP_SHUT = 2, RP_COUNT };
 // OP_P_TAX outcomes (a1) and rejections (diagnostics reason = 300 + code). APPEND-ONLY.
 enum TaxOutcome : u8 { TAX_PAID = 0, TAX_PLEADED = 1, TAX_REFUSED = 2, TAX_OUTCOME_COUNT };
 enum TaxReject : u8 { TR_OK = 0, TR_NO_ACTOR = 1, TR_BAD_REALM = 2, TR_BAD_OUTCOME = 3, TR_BAD_AMOUNT = 4, TR_BAD_SETTLEMENT = 5, TR_COUNT };
 // Why a caravan was held up or lost on the road while a player is joined (EK_CARAVAN_DELAYED.subkind, and
 // EK_CARAVAN_LOST.subkind of a road loss; 0 = the classic army raid). APPEND-ONLY.
-enum CaravanHazard : u8 { CH_NONE = 0, CH_WEATHER = 1, CH_WAR = 2, CH_BANDITS = 3, CH_BEASTS = 4, CH_COUNT };
+enum CaravanHazard : u8 { CH_NONE = 0, CH_WEATHER = 1, CH_WAR = 2, CH_BANDITS = 3, CH_BEASTS = 4,
+    // The weather that really was, where the host has told it (OP_ROAD_WEATHER); CH_WEATHER stays the season's dice.
+    CH_MUD = 5, CH_SNOW = 6, CH_STORM = 7, CH_PASS_SHUT = 8, CH_COUNT };
 // EK_SIEGE_LIFTED.subkind. APPEND-ONLY.
 enum SiegeEnd : u8 { SE_MARCHED_OFF = 0, SE_HOST_GONE = 1, SE_PEACE = 2, SE_DRIVEN_OFF = 3 };
 // OP_P_BATTLE phases (a1 & 15) and outcomes (a1 >> 4 & 15). APPEND-ONLY.

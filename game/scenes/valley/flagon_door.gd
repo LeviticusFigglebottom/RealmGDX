@@ -190,7 +190,7 @@ func first_visit() -> bool:
 
 
 ## Tests only: the shared journeys (test_flagon_door.make_launcher) ask for a room on their first afternoon and wait for dusk
-## in the common room, as somebody Marta knows; they turn this off. test_z_one_on_the_way OW5 holds the rule itself.
+## in the common room, as somebody Marta knows; they turn this off. test_z_one_on_the_way OW6 holds the rule itself.
 static var one_verb := true
 
 
@@ -289,8 +289,10 @@ func enter() -> Dictionary:
 	if launcher == null:
 		if host != null and host.get("hud") != null:
 			host.get("hud").call(&"show_toast", "The Flagon's door is barred for the night.")
+			WorldSound.tell(host, "door:locked", (entry().get("door", Vector3.ZERO) as Vector3) + Vector3.UP)   # cloud AU
 		return {"ok": false, "reason": "no_launcher"}
 	_entering = true
+	WorldSound.tell(host, "door:open", (entry().get("door", Vector3.ZERO) as Vector3) + Vector3.UP)   # cloud AU
 	var slot := int(host.get("local_slot"))
 	var actor: Variant = host.get("player_actor")
 	var pos: Vector3 = (actor as Node3D).global_position if actor is Node3D else Vector3.ZERO
@@ -366,7 +368,7 @@ func _hang_lamp() -> void:
 func _process(_dt: float) -> void:
 	var rig: Variant = host.get("atmosphere_rig") if _lamp != null and host != null else null
 	if rig is AtmosphereRig and is_instance_valid(rig):
-		_lamp.burn((rig as AtmosphereRig).get_hour())
+		_lamp.burn(WeatherActs.lamp_hour(host, (rig as AtmosphereRig).get_hour()))
 
 
 ## The valley as the player walks out: the Chronicle as it was left (the snapshot), then moved on by the minutes

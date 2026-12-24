@@ -614,6 +614,7 @@ func _announce(lv: Node, pos: Vector3) -> void:
 		_toast(lv, WaysideModel.fill(d, String(w.get("toast_" + kind, "")), _vars(lv, sc)))
 		if kind == "hanging" or kind == "funeral":
 			_hear(lv, sc, kind + "_seen")
+			WorldSound.tell(lv, "death", pos)      # cloud AU: the bell tolls
 
 
 # ------------------------------------------------------------------ bodies (only when the valley draws)

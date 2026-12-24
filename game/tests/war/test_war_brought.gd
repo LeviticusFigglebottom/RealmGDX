@@ -93,8 +93,17 @@ func _journey_call() -> void:
 	if th.is_empty():
 		await _quit_journey()
 		return
-	var partner: Dictionary = (th.bound as Array)[0]
-	_declares(int(th.realm), int(partner.realm))
+	# The league's member he can attack: one bound to him by a pact of its own is not attacked (the first of them, in this world).
+	var partner: Dictionary = {}
+	for b: Dictionary in th.bound:
+		_declares(int(th.realm), int(b.realm))
+		if int((v.session.chronicle.call(&"get_realm_policy", int(b.realm)) as Dictionary).get("wars", 0)) > 0:
+			partner = b
+			break
+	if partner.is_empty():
+		_ok("CALL", "one of the league can be attacked", false, str(th.bound))
+		await _quit_journey()
+		return
 	_ok("RIDER", "no card opens by itself while the rider is on the road", not _wc().is_card_open())
 	var r := await _hear_person("call", "Hear the rider")
 	_ok("RIDER", "the league's rider finds the ruler, and is heard by the interact key", bool(r.ok), String(r.detail))

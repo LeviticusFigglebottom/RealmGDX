@@ -1389,10 +1389,16 @@ static func digest(design: RegionDesign) -> String:
 
 # ------------------------------------------------------------------ the build (a block's worker) and the flora
 
-static func _prefab(sites: Object, craft: Craft, type: String, sd: int) -> Dictionary:
+static func _prefab(sites: Object, craft: Craft, type: String, sd: int, drawn := true) -> Dictionary:
 	if not DressProps.has(type):
-		# RegionSites lets a prefab's mesh go once its surfaces are read (sites merge from those): ask for one to draw.
-		return sites.call(&"prefab_drawable" if sites.has_method(&"prefab_drawable") else &"prefab", {"id": "dress", "kind": "prop", "type": type, "seed": sd})
+		# RegionSites holds a prop's surfaces, not its mesh: they come with it, under "arrays".
+		var part := {"id": "dress", "kind": "prop", "type": type, "seed": sd}
+		if not drawn or not sites.has_method(&"prop_surfaces"):
+			return sites.call(&"prefab", part)
+		var got: Dictionary = sites.call(&"prop_surfaces", part)
+		var with: Dictionary = (got["pf"] as Dictionary).duplicate()
+		with["arrays"] = got["arrays"]
+		return with
 	var key := "%s|%d" % [type, sd]
 	_mutex.lock()
 	var pf: Dictionary = _prefabs.get(key, {})
@@ -1439,7 +1445,7 @@ static func build(st: Dictionary, sites: Object, node: Node3D, faces: PackedVect
 		craft: Craft, batch: Kit.Batch, chimneys: PackedVector3Array, ups: Variant = null) -> PackedVector3Array:
 	var d: Dictionary = st["dress"]
 	for p: Dictionary in d["props"]:
-		var pf := _prefab(sites, craft, String(p["type"]), Craft.kit_seed(int(p["kit"]), int(p["seed"])) if p.has("kit") else int(p["seed"]))
+		var pf := _prefab(sites, craft, String(p["type"]), Craft.kit_seed(int(p["kit"]), int(p["seed"])) if p.has("kit") else int(p["seed"]), visuals)
 		if pf.is_empty():
 			continue
 		var xf := RegionSites.part_xf(p)
@@ -1448,7 +1454,10 @@ static func build(st: Dictionary, sites: Object, node: Node3D, faces: PackedVect
 			faces.append_array(xf * cf)
 		if not visuals or not pf.has("mesh"):
 			continue
-		if is_instance_valid(sites) and sites.has_method(&"mesh_arrays"):
+		if pf.has("arrays"):
+			for sa: Array in pf["arrays"]:
+				batch.add_arrays(sa[0] as Array, xf, bool(sa[1]))
+		elif is_instance_valid(sites) and sites.has_method(&"mesh_arrays"):
 			for sf: Array in sites.call(&"mesh_arrays", pf["mesh"]):      # read from the renderer once a mesh, not once a prop
 				batch.add_arrays(sf[0] as Array, xf, bool(sf[1]))
 		else:
@@ -1559,7 +1568,8 @@ static func add_trees(sites: Array, gen: VoxelOverworld, buckets: Dictionary, r:
 			if hr.y - hr.x > 0.55:
 				continue
 			var xf: Transform3D = gen._xf(x, z, int(t[3]))
-			xf.origin.y = hr.x - (0.0 if hr.x == hr.y else 0.06)
+			var foot: Vector2 = gen.field.surface_range(x, z, 0.35, 0.35)
+			xf.origin.y = foot.x - (0.0 if foot.x == foot.y else 0.06)
 			if is_tree:
 				xf.basis = xf.basis.scaled(Vector3.ONE * Bank.TREE_SCALE)
 			var key := "%d|%d|%s" % [int((x + 256.0) / VoxelOverworld.REGION_M), int((z + 256.0) / VoxelOverworld.REGION_M), vname]

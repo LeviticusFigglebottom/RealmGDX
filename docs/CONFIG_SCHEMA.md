@@ -251,7 +251,7 @@ Every response act is a Deed with a cause: the player can join the chain, which 
 
 ## 11. Knob reference (generated from `schema.json`)
 
-Schema version 2. There are 337 knobs: 32 basic, 273 advanced and 32 hidden (52 flagged *live*, changeable during play). By scope: 290 world, 37 player, 10 machine (§3). Strikethrough options are declared but unavailable.
+Schema version 2. There are 338 knobs: 32 basic, 274 advanced and 32 hidden (52 flagged *live*, changeable during play). By scope: 291 world, 37 player, 10 machine (§3). Strikethrough options are declared but unavailable.
 
 ### How hard it is (`difficulty`)
 
@@ -518,6 +518,7 @@ Front variability, severity, biome specials.
 | `weather.severity` | float | 0.0..2.0 | `1.0` | advanced | weather | weather.fronts | Shifts front weights toward downpour/storm. |
 | `weather.biome_specials` | bool |  | `true` | advanced | weather | weather.fronts | Biome special weather (ashfall, sandstorm, aurora, spore bloom, mist banks...). |
 | `weather.seasons` | bool |  | `true` | advanced | weather, content.flora, chronicle.economy | - | Seasonal cycle (off = eternal default season). |
+| `weather.consequences` | float | 0.0..2.0 | `1.0` | advanced | weather | - | How hard the weather acts on fire, sight, arrows, roads and trade (0 = it is only seen and heard). Staged: enters KNOB only when set. |
 
 ### Monsters (`monsters`)
 

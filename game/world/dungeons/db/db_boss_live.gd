@@ -444,7 +444,7 @@ func _room_tick(rec: Dictionary, now: float) -> void:
 						_say(DbBossBook.line(card, "room/fire"))
 				for row: Dictionary in best._rows:
 					var act := row.get("actor") as RigActor
-					if act != null and is_instance_valid(act) and _flat(act.global_position, h.at as Vector3) <= float(fr.get("radius_m", 1.2)):
+					if act != null and is_instance_valid(act) and _flat(act.global_position, h.at as Vector3) <= float(fr.get("radius_m", 1.2)) and _open_to(act, h.at as Vector3):
 						_hurt(act, float(fr.get("hurt", 5.0)), "room/fire_hurt")
 			keep.append(h)
 	hazards = keep
@@ -456,7 +456,7 @@ func _stone(h: Dictionary, rec: Dictionary) -> void:
 	var hit_any := false
 	for row: Dictionary in best._rows:
 		var act := row.get("actor") as RigActor
-		if act != null and is_instance_valid(act) and _flat(act.global_position, h.at as Vector3) <= rad:
+		if act != null and is_instance_valid(act) and _flat(act.global_position, h.at as Vector3) <= rad and _open_to(act, h.at as Vector3):
 			_hurt(act, float(r.get("hurt", 16.0)), "room/collapse")
 			hit_any = true
 	if bool(rec.alive) and _flat(best.cell_to_world(rec.cell), h.at as Vector3) <= rad + float(rec.radius):
@@ -467,6 +467,11 @@ func _stone(h: Dictionary, rec: Dictionary) -> void:
 		_say(DbBossBook.line(card, "room/collapse_boss"))
 	elif not hit_any:
 		pass
+
+
+## No shut door and no wall between a man and what burns or falls there.
+func _open_to(act: RigActor, at: Vector3) -> bool:
+	return not best.wall_between(best.world_to_cell(Vector3(at.x, act.global_position.y, at.z)), best.world_to_cell(act.global_position))
 
 
 static func _flat(a: Vector3, b: Vector3) -> float:

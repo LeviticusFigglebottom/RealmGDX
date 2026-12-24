@@ -527,6 +527,7 @@ void intent_army(Ctx& c) {
     auto move_to = [&](i32 tx, i32 tz) {
         i64 d = dist(a.x, a.z, tx, tz), step = (i64)a.speed * TICKS_PER_HOUR;
         if (w.P.army_speed != FX_ONE && w.live_player()) step = std::max<i64>(1, step * (i64)w.P.army_speed / (i64)FX_ONE);
+        if (w.road_weather.host_loss && w.road_weather_at(a.x, a.z)) step = std::max<i64>(1, step * (10000 - w.road_weather.host_loss) / 10000);   // §20.18
         if (d <= step) c.emit(OP_ARMY_MOVE, a.id, tx, tz);
         else c.emit(OP_ARMY_MOVE, a.id, a.x + (tx - a.x) * step / d, a.z + (tz - a.z) * step / d);
     };
@@ -585,6 +586,8 @@ void intent_army(Ctx& c) {
         RngCursor rs = c.rng(Stream::FIRE_Ignite, goal);         // will the town be put to the torch?
         fx hour = fx_min(prog, F(1, 240));
         if (w.P.siege_rate != FX_ONE && w.live_player()) hour = fx_mul(hour, w.P.siege_rate);
+        // §20.18: a host that lies before a town in deep mud or snow digs and carries by so much less.
+        if (w.road_weather.host_loss && w.road_weather_at(g.x, g.z)) hour = fx_mul(hour, FXR(10000 - w.road_weather.host_loss, 10000));
         // A decree war (cloud U, players.cpp): a realm whose host is beaten and gone cannot hold a town for months. Its
         // siege is over within politics.war_siege_days, so a war already lost comes to its end.
         if (!w.directives.empty() && directive_war(w, a.owner, g.owner) && !party_alive(w, w.faction(g.owner).army))

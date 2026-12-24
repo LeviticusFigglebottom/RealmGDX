@@ -651,7 +651,7 @@ class _M4CottageShell extends CottageBuilder:
 
 	func build() -> void:
 		var floor_g: StringName = _m.floor
-		var found: int = pal.groups[_m.found][1]
+		var found: int = pal.second(_m.found)
 		if stilt_foundation:
 			_fill(Vector3i(x0 + 1, y0 + 6, z0 + 1), Vector3i(x1 - 1, y0 + 6, z1 - 1), func(x: int, _y: int, z: int) -> int:
 				return pal.pick(floor_g, x, 0, z / 3))
@@ -834,7 +834,7 @@ class _M4CottageShell extends CottageBuilder:
 						for h: int in [_win_lo, _win_lo + 1]:
 							var f: Vector3i = at.call(u, h, d)
 							var edge: bool = d == 3 or u == a or u == b or h == _win_lo
-							vol.set_voxel(f.x, f.y, f.z, pal.pick(_m.box, f.x, h, f.z) if edge else pal.groups[_m.soil][1])
+							vol.set_voxel(f.x, f.y, f.z, pal.pick(_m.box, f.x, h, f.z) if edge else pal.second(_m.soil))
 					var top: Vector3i = at.call(u, _win_lo + 2, 2)
 					var hv := VoxelVolume.hash3(top.x, 3, top.z)
 					if hv > 0.25:
@@ -846,6 +846,12 @@ class _M4CottageShell extends CottageBuilder:
 				for d: int in [1, 2]:
 					var s: Vector3i = at.call(u, _win_lo - 1, d)
 					vol.set_voxel(s.x, s.y, s.z, _timber(s.x, s.y, s.z, false))
+
+	## The flower box's earth: the soil's second shade, or its only one (a palette with a single soil left the whole shop unbuilt).
+	func _soil_shade() -> int:
+		var g: Array[int] = []
+		g.assign(pal.groups[_m.soil])
+		return g[mini(1, g.size() - 1)] if not g.is_empty() else 0
 
 	func _wall_cell(u: int, h: int, a: int, b: int, length: int, kind: String) -> String:
 		if _post_at(u, length):
@@ -926,16 +932,13 @@ class _M4CottageShell extends CottageBuilder:
 		return _pane(lu, h)
 
 	func _pane(lu: int, h: int) -> int:
-		if posmod(lu + h, 4) == 0 or posmod(lu - h, 4) == 0:
-			return pal.groups[_m.lead][0]
-		var pg: Array = pal.groups[_m.pane]
-		return pg[mini(pg.size() - 1, posmod(lu + h, 8) / 4)]
+		return pal.groups[_m.pane][0]                    # the leading is voxel_glow.gdshader's
 
 	func _door_plank(lu: int, h: int) -> int:
 		if (h >= 12 and h <= 13 or h >= 27 and h <= 28) and lu <= 9:
 			return pal.groups[_m.iron][0]
 		if lu == 10 and h == 20:
-			return pal.groups[_m.iron][1]
+			return pal.second(_m.iron)
 		var plank := (lu - 1) / 3
 		var g: Array = pal.groups[_m.door]
 		if (lu - 1) % 3 == 2:
@@ -1641,13 +1644,13 @@ static func _build_boxed_stair(st: _BuildState, cb: CottageBuilder, foot_x: int,
 					st.put_w(Vector3i(x, y, side_z), st.pal.groups[timber_g][0])
 			else:
 				st.put_w(Vector3i(x, rail_y, side_z), st.pal.groups[timber_g][0])
-				st.put_w(Vector3i(x, mid_y, side_z), st.pal.groups[plank_g][1])
+				st.put_w(Vector3i(x, mid_y, side_z), st.pal.second(plank_g))
 				if prev_rail_y >= 0 and prev_rail_y != rail_y:
 					for y in range(mini(prev_rail_y, rail_y), maxi(prev_rail_y, rail_y) + 1):
 						st.put_w(Vector3i(x, y, side_z), st.pal.groups[timber_g][0])
 				if prev_mid_y >= 0 and prev_mid_y != mid_y:
 					for y in range(mini(prev_mid_y, mid_y), maxi(prev_mid_y, mid_y) + 1):
-						st.put_w(Vector3i(x, y, side_z), st.pal.groups[plank_g][1])
+						st.put_w(Vector3i(x, y, side_z), st.pal.second(plank_g))
 			prev_rail_y = rail_y
 			prev_mid_y = mid_y
 
@@ -1662,7 +1665,7 @@ static func _build_boxed_stair(st: _BuildState, cb: CottageBuilder, foot_x: int,
 				for y in range(u_y, u_y + 14):
 					st.put_w(Vector3i(x, y, side_z), st.pal.groups[timber_g][0])
 			else:
-				st.put_w(Vector3i(x, u_y + 7, side_z), st.pal.groups[plank_g][1])
+				st.put_w(Vector3i(x, u_y + 7, side_z), st.pal.second(plank_g))
 				st.put_w(Vector3i(x, u_y + 13, side_z), st.pal.groups[timber_g][0])
 	var back_rail_x := cut_x0 - 1 if dir_x > 0 else cut_x1 + 1
 	if back_rail_x > cb.x0 and back_rail_x < cb.x1:
@@ -1674,7 +1677,7 @@ static func _build_boxed_stair(st: _BuildState, cb: CottageBuilder, foot_x: int,
 				for y in range(u_y, u_y + 14):
 					st.put_w(Vector3i(back_rail_x, y, z), st.pal.groups[timber_g][0])
 			else:
-				st.put_w(Vector3i(back_rail_x, u_y + 7, z), st.pal.groups[plank_g][1])
+				st.put_w(Vector3i(back_rail_x, u_y + 7, z), st.pal.second(plank_g))
 				st.put_w(Vector3i(back_rail_x, u_y + 13, z), st.pal.groups[timber_g][0])
 
 	var foot_pos := Vector3i(foot_x - dir_x * 5, g_y, z_lo + W / 2)
@@ -1771,7 +1774,7 @@ static func _wall_shield(st: _BuildState, center: Vector3i, inward: Vector3i, se
 			var face := center + along * du + Vector3i(0, dy, 0)
 			var back := face - inward
 			st.put_w(face, st.pal.groups[g][clampi(s, 0, (st.pal.groups[g] as Array).size() - 1)])
-			st.put_w(back, st.pal.groups[st.mats.timber][1])
+			st.put_w(back, st.pal.second(st.mats.timber))
 
 
 ## Decorative hanging cloth banner/tapestry mounted cleanly flush against an interior wall.
@@ -1850,7 +1853,7 @@ static func _hanging_lantern_beam(st: _BuildState, cb: CottageBuilder, x: int, z
 	for zz in range(za, zb + 1):
 		for dy in 2:
 			st.put_w(Vector3i(x, y_beam + dy, zz), st.pal.groups[tg][0])
-			st.put_w(Vector3i(x + 1, y_beam + dy, zz), st.pal.groups[tg][1])
+			st.put_w(Vector3i(x + 1, y_beam + dy, zz), st.pal.second(tg))
 	_hanging_lantern(st, Vector3i(x, y_beam - 1, z), drop)
 
 
@@ -2166,7 +2169,7 @@ static func _build_granary(st: _BuildState) -> void:
 	var hy := cb.wall_top - 4
 	for dz in range(0, 12):
 		st.put_w(Vector3i(hx, hy, cb.rz1 + dz), st.pal.groups[st.mats.timber][0])
-		st.put_w(Vector3i(hx + 1, hy, cb.rz1 + dz), st.pal.groups[st.mats.timber][1])
+		st.put_w(Vector3i(hx + 1, hy, cb.rz1 + dz), st.pal.second(st.mats.timber))
 	for dz in range(2, 6):
 		st.put_w(Vector3i(hx, hy - 1, cb.rz1 + dz), st.pal.groups[st.mats.timber][0])
 	st.put_w(Vector3i(hx, hy - 1, cb.rz1 + 10), st.pal.groups[&"iron"][0])
@@ -2289,7 +2292,7 @@ static func _build_watermill(st: _BuildState) -> void:
 				if axle_y + dy >= g_y:
 					var cog := d >= 7.2 and posmod(dy + dz, 2) == 0
 					st.put_w(Vector3i(cb.x1 - 4, axle_y + dy, wz_w + dz), st.pal.groups[&"iron" if cog else tg][0])
-					st.put_w(Vector3i(cb.x1 - 3, axle_y + dy, wz_w + dz), st.pal.groups[tg][1])
+					st.put_w(Vector3i(cb.x1 - 3, axle_y + dy, wz_w + dz), st.pal.second(tg))
 	for y in range(g_y, g_y + 5):
 		for dz in range(-1, 2):
 			st.put_w(Vector3i(cb.x1 - 5, y, wz_w + dz), st.pal.groups[tg][0])
@@ -2524,7 +2527,7 @@ static func _build_trading_post(st: _BuildState) -> void:
 			var stripe := posmod((x - cb.x0) / 3, 2) == 0
 			var ag: StringName = &"dpaint" if stripe else &"canvas"
 			st.put_w(Vector3i(x, ay, cb.z1 + dz), st.pal.groups[ag][0])
-			st.put_w(Vector3i(x, ay - 1, cb.z1 + dz), st.pal.groups[ag][1])
+			st.put_w(Vector3i(x, ay - 1, cb.z1 + dz), st.pal.second(ag))
 
 	_hanging_sign(st, cb.x0 + 66, cb.y0 + 38, cb.z1 + 1, &"dpaint")
 
@@ -2765,9 +2768,9 @@ static func _build_chapel(st: _BuildState) -> void:
 						st.put_w(Vector3i(px + dx, g_y + y, z), st.pal.groups[st.mats.timber][0])
 				if y == 7:
 					for dx in 4:
-						st.put_w(Vector3i(px + dx, g_y + 7, z), st.pal.groups[st.mats.plank][1])
+						st.put_w(Vector3i(px + dx, g_y + 7, z), st.pal.second(st.mats.plank))
 				if y >= 7:
-					st.put_w(Vector3i(px, g_y + y, z), st.pal.groups[st.mats.timber][1])
+					st.put_w(Vector3i(px, g_y + y, z), st.pal.second(st.mats.timber))
 		for z in range(zc + 9, cb.z1 - 4):
 			for y in range(0, 14):
 				if y <= 7 and (z == zc + 9 or z == cb.z1 - 5):
@@ -2775,9 +2778,9 @@ static func _build_chapel(st: _BuildState) -> void:
 						st.put_w(Vector3i(px + dx, g_y + y, z), st.pal.groups[st.mats.timber][0])
 				if y == 7:
 					for dx in 4:
-						st.put_w(Vector3i(px + dx, g_y + 7, z), st.pal.groups[st.mats.plank][1])
+						st.put_w(Vector3i(px + dx, g_y + 7, z), st.pal.second(st.mats.plank))
 				if y >= 7:
-					st.put_w(Vector3i(px, g_y + y, z), st.pal.groups[st.mats.timber][1])
+					st.put_w(Vector3i(px, g_y + y, z), st.pal.second(st.mats.timber))
 
 	var fx := cb.x0 + 8
 	var fz := cb.z1 - 9
