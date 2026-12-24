@@ -15,6 +15,7 @@ var _was := NAN
 var _end := NAN
 var _dir := 0
 var _mark := ""
+var told := 0
 
 
 func begins(what: String) -> void:
@@ -48,6 +49,9 @@ func watch() -> void:
 	if not is_nan(_was) and _mark == now_does:
 		b.most = maxf(b.most, absf(hem - _was))
 		b.over += int(absf(hem - _was) > HEM_FRAME)
+		if absf(hem - _was) > HEM_FRAME and told < 40:
+			told += 1
+			print("[cloak]    %s, frame %d: hem %.0f -> %.0f mm, asked for %.0f, he goes %.1f m/s, blow %.2f aim %.2f, stowed %s, %s" % [now_does, b.n, _was * 1000.0, hem * 1000.0, r._cloak_want.x * 1000.0, a.velocity.length(), r._blow, r._aim.z, r.stowed, ActionFSM.State.keys()[a.fsm.state]])
 	b.lo = minf(b.lo, hem)
 	b.hi = maxf(b.hi, hem)
 	var short := r._cloak_want.x - hem
@@ -172,6 +176,13 @@ func one(id: String) -> void:
 	if not a.rig._skeleton.is_valid():
 		a.rig._skeleton = root.get_world_3d().space       # (as test_cloak_falls: nothing is drawn here, any id will do)
 	print("[cloak] near body %s, the cloak on it %s, bones known %s, eye %.1f m" % [a.rig._full, a.rig._sway.has(VoxelRig.CLOAK_LOW), a.rig._skeleton.is_valid(), a.rig._eye_m])
+	if OS.get_cmdline_user_args().has("bare=1"):             # nothing at his belt or on his back
+		for w: String in ["off_hand", "main_hand"]:
+			if g.worn(w) != null:
+				g.unequip(w)
+		for q in 10:
+			g.set_quick(q, {})
+		await sim(2.0)
 	pc.cam_yaw = -PI * 0.5
 	begins("stands")
 	await sim(3.0)
@@ -203,6 +214,9 @@ func one(id: String) -> void:
 			p.raw_key(KEY_W, false)
 		await sim(0.5)
 		await look(k[0])
+	if OS.get_cmdline_user_args().has("foot=1"):
+		tell()
+		return
 	begins("")
 	await hold_it("wpn.blade.arming+shd.heater")
 	begins("sword: blows")
@@ -225,6 +239,11 @@ func one(id: String) -> void:
 	begins("")
 	await hold_it("wpn.blade.arming+shd.heater")
 	await ride()
+	tell()
+
+
+func tell() -> void:
+	var a := p.v.player_actor
 	begins("")
 	process_frame.disconnect(watch)
 	print("[cloak] === %s" % ("PLANTED, the control" if VoxelRig.cloak_flaps else "as it is"))

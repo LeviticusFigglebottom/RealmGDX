@@ -22,12 +22,14 @@ func full() -> Dictionary:
 	var ids := {}
 	var twice: Array = []
 	for it: ItemModel in p.ledger().list_items(0):
-		var id := String(it.item_id)
+		var id := str(it.item_id)
 		if ids.has(id):
 			twice.append(id)
 		ids[id] = true
 	s["ids_n"] = ids.size()
-	s["ids_hash"] = str(ids.keys().map(func(x: String) -> String: return x)).md5_text().left(8) if _sorted(ids) else ""
+	var names := ids.keys()
+	names.sort()
+	s["ids"] = ",".join(names)
 	s["ids_twice"] = twice
 	var who := {}
 	var dbl: Array = []
@@ -40,11 +42,6 @@ func full() -> Dictionary:
 	if p.v._in_dungeon and p.v.world.dungeon_bestiary != null:
 		s["below_alive"] = p.v.world.dungeon_bestiary.alive_count()
 	return s
-
-
-func _sorted(ids: Dictionary) -> bool:
-	ids.sort()
-	return true
 
 
 func _run() -> void:
@@ -75,10 +72,18 @@ func _run() -> void:
 		"inn":
 			var e := FlagonDoor.of(p.v).entry()
 			await p.go((e["door"] as Vector3) + (e["out_dir"] as Vector3) * 3.0, 0.6)
-			p.v.atmosphere_rig.call("set_hour", 21.0, true)          # HARNESS: the hour
-			await p.idle(2.0)
+			for _i in 9:                                  # by keys: the dusk, then hour by hour
+				if float(p.v.atmosphere_rig.get_hour()) >= 20.5:
+					break
+				await p.key("N")
+				await p.idle(0.8)
+				var c := PT.choose(p.card_ids(), ["wait_dusk", "wait_hour"], ["leave", "close"])
+				await p.press_card(c)
+				await p.idle(2.0)
+				await p.close_all()
+			print("[save] he has waited till %s" % p.clock_str())
 			await both("nine in the evening, before the Flagon's door")
-			await in_the_flagon()
+			await inside()
 	print("[save] errors %d %s" % [p.trap.count, str(p.trap.lines).left(1500)])
 	print("[save] DONE %s" % at)
 	quit(0)
@@ -183,3 +188,60 @@ func barrow() -> void:
 	await p.idle(1.0)
 	print("[save] two rooms in: %.1f m from the stair" % from.distance_to(p.v.player_actor.global_position))
 	await both("in the barrow")
+
+
+## In at the door at night; F5 in there; Esc, the way to the title, "Save and leave"; Continue: where does he wake, and when?
+func inside() -> void:
+	var la: RealmLauncher = p.j.launcher
+	var e := FlagonDoor.of(p.v).entry()
+	await p.go((e["door"] as Vector3) + (e["out_dir"] as Vector3) * 1.2, 0.5)
+	p.look_at(e["door"])
+	await p.idle(0.6)
+	var before := full()
+	print("[save] at the door at %s: '%s'" % [p.clock_str(), p.hud_prompt()])
+	await p.key("E")
+	var t := Time.get_ticks_msec()
+	while la.active_scene_id != "inn" and Time.get_ticks_msec() - t < 90000:
+		await process_frame
+	print("[save] in: %s" % la.active_scene_id)
+	for _i in 200:
+		await process_frame
+	await p_key("F5")
+	for _i in 120:
+		await process_frame
+	print("[save] F5 in there says saved: %s" % str(texts(root).contains("Journey saved")))
+	await p_key("ESC")
+	for _i in 60:
+		await process_frame
+	var was: Array = buttons(root)
+	for b: Button in was:
+		if b.text.containsn("return to title"):
+			print("[save] presses '%s'" % b.text)
+			b.pressed.emit()
+			break
+	t = Time.get_ticks_msec()
+	var asked := false
+	while Time.get_ticks_msec() - t < 90000 and not (la.menu_node != null and la.menu_node.visible and la.active_world == null):
+		await process_frame
+		if not asked:
+			for b2: Button in buttons(root):
+				if not was.has(b2) and b2.text.containsn("save"):
+					print("[save] he is asked, and presses '%s'" % b2.text)
+					asked = true
+					b2.pressed.emit()
+					break
+	for _i in 60:
+		await process_frame
+	var c := la.menu_node.find_child("ContinueButton", true, false) as Button if la.menu_node != null else null
+	print("[save] on the title after %d ms: %s, Continue %s" % [Time.get_ticks_msec() - t, str(la.menu_node != null and la.menu_node.visible), str(c != null and not c.disabled)])
+	if c == null or c.disabled:
+		return
+	c.pressed.emit()
+	if not await wait_valley(la, 240000):
+		print("[save] Continue: scene '%s', world %s" % [la.active_scene_id, str(la.active_world)])
+		return
+	await p.idle(4.0)
+	report("saved inside the Flagon at night, title and Continue (before = at its door)", before, full())
+	var from := p.v.player_actor.global_position
+	await p.walk_keys(from + Vector3(4, 0, 4), 1.0, 5.0)
+	print("[save] he walks on after it: %.1f m" % from.distance_to(p.v.player_actor.global_position))
