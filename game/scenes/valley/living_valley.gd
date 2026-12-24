@@ -2078,6 +2078,7 @@ func _process(dt: float) -> void:
 			rain = rain_lvl,
 			ambient_temp_c = amb_temp,
 			insulation = ValleyWeRoads.insulation_of(self, local_slot),      # cloud WE
+			cold_most = 100.0 if _in_dungeon else WeatherActs.cold_most(session, float(session.needs.state_of(local_slot).get("wetness", 0.0)), ValleyWeRoads.insulation_of(self, local_slot)),
 			near_hearth = near_h,
 			hearth_strength = 1.5 if near_h else 0.0,
 			heat_load = ValleyOpenSky.load_of(self),      # cloud WE: the open country's sun

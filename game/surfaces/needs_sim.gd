@@ -133,7 +133,8 @@ static func _finite_float(val: Variant, fallback: float) -> float:
 
 
 ## Deterministic fixed-step update for one valid player slot.
-## `env`: {in_water, submersion, rain, tide_wet, ambient_temp_c, near_hearth, hearth_strength, wind_chill, insulation, heat_load}
+## `env`: {in_water, submersion, rain, tide_wet, ambient_temp_c, near_hearth, hearth_strength, wind_chill, insulation, heat_load,
+## cold_most: the cold (0..100) this sky ends at for him out of the water; without it any air under 15 C goes on to 100}
 func tick_slot(player_slot: int, dt: float, env: Dictionary = {}) -> Dictionary:
 	if not is_valid_slot(player_slot):
 		return {}
@@ -184,6 +185,8 @@ func tick_slot(player_slot: int, dt: float, env: Dictionary = {}) -> Dictionary:
 		cold -= 5.0 * step_dt
 	else:
 		cold += total_chill * step_dt
+	if env.has("cold_most") and not in_water:                    # cloud WE: this sky chills him so far and no farther
+		cold = minf(cold, maxf(_finite_float(env["cold_most"], 100.0), float(st["cold"]) - 4.0 * step_dt))
 	cold = clampf(cold, 0.0, 100.0)
 	st["cold"] = cold
 

@@ -10,6 +10,8 @@ extends SceneTree
 ##   OS7 the foggy lands of the data are the foggy lands of the sim
 ##   OS8 the land ahead: what is seen over it is what he meets when he goes in
 ##   OS9 a gale is felt in the face, not in the back
+##   OS11 the cold ends where the air and the wet put it: a mild day chills nobody through, frost does, and under thunder it is
+##        no second hard thing (fault: the same minutes without that end go on to a body cold to the bone)
 ##   OS10 every sign that can be asked for has its words
 ## Run: godot --headless --path game --script res://scenes/valley/we/tests/test_we_open_sky.gd
 
@@ -52,6 +54,7 @@ func _run() -> void:
 	_mist()
 	_ahead()
 	_gale()
+	_cold()
 	_words()
 
 
@@ -244,6 +247,32 @@ func _gale() -> void:
 	var side := WeOpenSky.gale_pace(ws, Vector3(0, 0, 3))
 	ws.wind_vec_x_milli = 5000
 	_pair("OS9", "in the face, not in the back, and none in a breeze", face < 0.8 and face > 0.6 and back == 1.0 and side > 0.99 and WeOpenSky.gale_pace(ws, Vector3(-3, 0, 0)) == 1.0, back < 0.8, "%.2f" % face)
+
+
+# ------------------------------------------------------------------ the cold
+
+## The cold in him after two minutes out under `ws`, in thin clothes; `bounded`: with the end the valley gives it.
+func _cold_after(ws: WeatherClimateSim, bounded: bool) -> float:
+	var n := NeedsSim.new()
+	for _i in 240:
+		var env := {"rain": WeatherActs.rain01(ws), "ambient_temp_c": WeatherActs.air_c(ws), "insulation": 0.15}
+		if bounded:
+			env["cold_most"] = WeatherActs.cold_most(ws, float(n.state_of(0)["wetness"]), 0.15)
+		n.tick_slot(0, 0.5, env)
+	return float(n.state_of(0)["cold"])
+
+
+func _cold() -> void:
+	var mild := _sim("temperate_meadow", "clear", 13, "autumn")
+	mild.ambient_temp_dc = 100
+	var frost := _sim("temperate_meadow", "clear", 13, "winter")
+	frost.ambient_temp_dc = -120
+	var thunder := _sim("temperate_meadow", "storm", 13, "autumn")
+	thunder.ambient_temp_dc = 30
+	_pair("OS11", "a dry day of ten degrees does not chill him", _cold_after(mild, true) < 35.0, _cold_after(mild, false) < 35.0, "%.0f, without an end %.0f" % [_cold_after(mild, true), _cold_after(mild, false)])
+	_pair("OS11", "a hard frost does", _cold_after(frost, true) >= 50.0, _cold_after(mild, true) >= 50.0, "%.0f" % _cold_after(frost, true))
+	_pair("OS11", "soaked under thunder he is cold, but not hard cold", _cold_after(thunder, true) < 50.0 and _cold_after(thunder, true) >= 35.0, _cold_after(thunder, false) < 50.0,
+		"%.0f, without an end %.0f" % [_cold_after(thunder, true), _cold_after(thunder, false)])
 
 
 # ------------------------------------------------------------------ words

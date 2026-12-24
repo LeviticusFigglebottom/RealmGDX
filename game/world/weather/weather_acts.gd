@@ -368,6 +368,16 @@ static func air_c(from: Variant) -> float:
 	return heat_from + (t - heat_from) * bears(ws, &"heat") if t > heat_from else t
 
 
+## How cold (NeedsSim `cold`, 0..100) this air makes him in the end, as wet and as dressed as he is: a mild day never chills
+## him through, and while something else leads the cold is no second hard thing.
+static func cold_most(from: Variant, wet: float, insulation: float) -> float:
+	var most := NeedsSim.chill_level(wet, air_c(from), 0.0, insulation)
+	var first := lead(from)
+	if first == &"" or first == &"cold":
+		return most
+	return minf(most, 100.0 * (float((rules().get("hard", {}) as Dictionary).get("from", 0.5)) - 0.01))
+
+
 # ------------------------------------------------------------------ the rivers (docs/cloud/we/water.md)
 
 static func river_num(key: String, d: float) -> float:

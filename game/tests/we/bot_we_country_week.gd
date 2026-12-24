@@ -4,7 +4,7 @@ extends RefCounted
 ## by itself. His diary is what the screen shows and people say; the checks beside it ask the world whether that was so.
 ## He is set down between his places (LJ.stand); needs are full, and each dawn he has eaten, drunk and slept.
 ##   WC1  he saw three kinds of weather or more, foul ones among them, in two lands or more, and crossed borders by W
-##   WC2  the sky drawn, the word beside the clock and the word said on coming into a land are the same weather
+##   WC2  the sky drawn is the weather that acts, and so is the word said on coming into a land
 ##   WC3  never more than one hard thing on him at once, measured on his body: pace, breath, the bolts over him
 ##   WC4  no hidden penalty: whatever takes a share of his pace or breath had been read on the screen
 ##   WC5  whatever foul weather came while he was awake had been told before it came
@@ -35,6 +35,7 @@ var _piled: Array[String] = []
 var _hidden: Array[String] = []
 var _untold: Array[String] = []
 var _told := 0
+var _named := 0
 var _felt := {}                         # what bore on him -> looks
 var _crossed: Array[String] = []
 var _seams: Array[String] = []
@@ -45,7 +46,7 @@ var _asked := 0
 var _false: Array[String] = []
 var _was := {}                          # the last look: {land, state, at}
 var _regen := 0.0
-var _peeked := {}
+var _going := false                     # W stays held from one turn of the road to the next
 
 
 func _init(p_bot: SceneTree, p_plant: String) -> void:
@@ -87,7 +88,8 @@ func _read() -> void:
 				on[line] = true
 				if not _up.has(line):
 					heard.append([_now(), line])
-					if line.length() > 14 and not line.contains("°C"):
+					_entered(line)
+					if line.length() > 14:
 						_new.append(line)
 	_up = on
 
@@ -110,11 +112,20 @@ static func _head(line: String) -> String:
 	return line.get_slice("{", 0).strip_edges()
 
 
-func _clock_word() -> String:
-	for line: String in _up:
-		if line.contains("°C"):
-			return line
-	return ""
+## The word said on coming into a land ("Moor. It is raining here.") against the sky that is drawn at that moment.
+func _entered(line: String) -> void:
+	var ws := _ws()
+	for st: String in ValleyOpenSky._row("sky"):
+		if line == ValleyOpenSky.word("enter").format([String(ws.get_biome_meta(ws.surface_land())["name"]), ValleyOpenSky._row("sky")[st]]):
+			_named += 1
+			_mend_plants()
+			if st != _drawn():
+				_unlike.append("%s: \"%s\" under a sky of %s" % [_when(), line, _drawn()])
+
+
+## What he sees overhead, in a word.
+func _sky_word() -> String:
+	return String(WeatherClimateSim._STATE_DISPLAY_LABELS.get(_drawn(), "?"))
 
 
 func _drawn() -> String:
@@ -123,8 +134,10 @@ func _drawn() -> String:
 
 # ------------------------------------------------------------------ getting about
 
+## The clock to `minute` of the day; nothing when a slow box has let it go by already.
 func _to(minute: int) -> void:
-	await bot.call(&"_to", minute)
+	if posmod(_now(), 1440) < minute or minute < 720 and posmod(_now(), 1440) > 1080:
+		await bot.call(&"_to", minute)
 	if plant == "river":
 		v.world.region.set_river(0.0, 1.0, 0.0)
 		ValleyWeWater.of(v).level = WeatherActs.river01(v.session)
@@ -199,7 +212,8 @@ func _walk(d: Vector3, m: float, s: float) -> Dictionary:
 					await bot.physics_frame
 				Input.action_release(side)
 			last = _him()
-	Input.action_release(&"move_forward")
+	if not _going:
+		Input.action_release(&"move_forward")
 	return {"m": (_him() - from).dot(d.normalized()), "least": least}
 
 
@@ -260,19 +274,19 @@ func _feel(where: String) -> void:
 func _look(where: String, day: int, hour: int) -> void:
 	await _watch(LOOK_S)
 	_mend_plants()
+	print("     memory %d MB" % (OS.get_static_memory_usage() / 1048576))
 	var ws := _ws()
 	var st := _drawn()
 	var land := ws.surface_land()
-	var clock := _clock_word()
 	_kinds[st] = int(_kinds.get(st, 0)) + 1
 	_lands[land] = true
 	(_by_land.get_or_add("%d %d" % [day, hour], {}) as Dictionary)[land] = st
-	if st != WeatherActs.state(v) or not clock.contains(String(WeatherClimateSim._STATE_DISPLAY_LABELS.get(st, "?"))):
-		_unlike.append("%s: drawn %s, on the clock \"%s\", acting %s" % [_when(), st, clock, WeatherActs.state(v)])
+	if st != WeatherActs.state(v):
+		_unlike.append("%s: drawn %s, acting %s" % [_when(), st, WeatherActs.state(v)])
 	_foretold(land, st)
 	_was = {"land": land, "state": st, "at": _now()}
 	var said := _new.filter(func(l: String) -> bool: return not l.begins_with("["))
-	_tell("%s, in the %s. %s.%s" % [where, ValleyOpenSky.land_name(ws, land), clock, " I read: " + " | ".join(said.slice(0, 6)) + "." if not said.is_empty() else ""])
+	_tell("%s, in the %s. %s.%s" % [where, ValleyOpenSky.land_name(ws, land), _sky_word(), " I read: " + " | ".join(said.slice(0, 6)) + "." if not said.is_empty() else ""])
 	_new.clear()
 
 
@@ -290,44 +304,50 @@ func _foretold(land: String, st: String) -> void:
 
 # ------------------------------------------------------------------ over a border
 
-## Places where one land ends and another begins, out in the country: {at, to, a, b}.
+## Places on the country's roads where one land ends and another begins: {path (some 70 m of the road), at, to, a, b}.
 func _borders(n: int) -> Array:
+	var d := v.world.region.design
 	var look := v.world.region.look
-	var c := v.player_actor.global_position
+	var home := String(v.world.biome_id)
 	var out: Array = []
 	var pairs := {}
-	for r in range(420, 1500, 60):
-		for k in 32:
-			var a := TAU * float(k) / 32.0
-			var p := Vector3(c.x + sin(a) * r, 0.0, c.z + cos(a) * r)
-			for d: Vector3 in [Vector3.RIGHT, Vector3.BACK, Vector3.LEFT, Vector3.FORWARD]:
-				var q := p + d * 60.0
-				var one := look.biome_at(p)
-				var two := look.biome_at(q)
-				var home := String(v.world.biome_id)
-				if one == two or one == home or two == home or pairs.has("%s %s" % [one, two]) or pairs.has("%s %s" % [two, one]):
-					continue
-				if float(look.weights_at(p)[one]) < 0.75 or float(look.weights_at(q)[two]) < 0.75 or not _dry(p, q):
-					continue
-				pairs["%s %s" % [one, two]] = true
-				out.append({"at": p, "to": q, "a": one, "b": two})
-				if out.size() >= n:
-					return out
+	for id: String in d.road_ids:
+		var way := _paced(d.road_splines[id])
+		for i in range(9, way.size() - 9):
+			var p := way[i - 9]
+			var q := way[i + 9]
+			var one := look.biome_at(p)
+			var two := look.biome_at(q)
+			if one == two or one == home or two == home or pairs.has("%s %s" % [one, two]) or pairs.has("%s %s" % [two, one]):
+				continue
+			if float(look.weights_at(p)[one]) < 0.7 or float(look.weights_at(q)[two]) < 0.7:
+				continue
+			var path: Array[Vector3] = way.slice(i - 9, i + 10)
+			if path.any(func(m: Vector3) -> bool: return v.world.region.water_y(m.x, m.z) > -900.0 or v.world.hamlet_containing(m) >= 0):
+				continue
+			pairs["%s %s" % [one, two]] = true
+			out.append({"path": path, "at": p, "to": q, "a": one, "b": two, "road": id})
+			if out.size() >= n:
+				return out
 	return out
 
 
-func _dry(p: Vector3, q: Vector3) -> bool:
-	for i in 13:
-		var m := p.lerp(q, float(i) / 12.0)
-		if v.world.region.water_y(m.x, m.z) > -900.0 or v.world.hamlet_containing(m) >= 0:
-			return false
-	return true
+## A road's line as points 4 m apart.
+static func _paced(line: PackedVector2Array) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	var left := 0.0
+	for i in line.size() - 1:
+		var leg := line[i].distance_to(line[i + 1])
+		while left < leg:
+			var p := line[i].lerp(line[i + 1], left / leg)
+			out.append(Vector3(p.x, 0.0, p.y))
+			left += 4.0
+		left -= leg
+	return out
 
 
 func _cross(bd: Dictionary, mounted: bool, save: bool) -> void:
 	var ws := _ws()
-	var from: Vector3 = bd["at"]
-	var d := (bd["to"] as Vector3) - from
 	if mounted and not await _mount():
 		_seams.append("%s: he did not get into the saddle" % _when())
 	await _watch(0.5)
@@ -336,7 +356,14 @@ func _cross(bd: Dictionary, mounted: bool, save: bool) -> void:
 	for st: String in ValleyOpenSky._row("ahead"):
 		if _has_read(String(ValleyOpenSky._row("ahead")[st]).format([ValleyOpenSky.land_name(ws, String(bd["b"]))]), _now() - posmod(ws.current_tick, 360)):
 			ahead = st
-	var w := await _walk(d, 58.0, 45.0)
+	var w := {"m": 0.0}
+	_going = true
+	for p: Vector3 in bd["path"]:                      # along the road, W held, turning with it
+		var d := Vector3(p.x - _him().x, 0.0, p.z - _him().z)
+		if d.length() > 1.5:
+			w["m"] = float(w["m"]) + float((await _walk(d, d.length() - 1.0, 8.0))["m"])
+	_going = false
+	Input.action_release(&"move_forward")
 	var t0 := Time.get_ticks_msec()
 	while ws.surface_land() != String(bd["b"]) and Time.get_ticks_msec() - t0 < 110000:
 		await _watch(0.5)
@@ -354,13 +381,16 @@ func _cross(bd: Dictionary, mounted: bool, save: bool) -> void:
 		ws = _ws()
 	if plant == "seam":
 		ws.land_turn_tick = 0
-	var turn := posmod(ws.current_tick, 360)
+	@warning_ignore("integer_division")
+	var turn := ws.current_tick / 360
 	ValleyOrientation.pass_minutes(v, 45)
 	await _watch(1.5)
 	v.apply_live_weather_to_scene()
 	_mend_plants()
-	if turn > 360 - 46:
-		return                             # the weather's own turn fell into this hour: nothing to compare
+	@warning_ignore("integer_division")
+	if ws.current_tick / 360 != turn:
+		_tell("The weather's own turn fell into the hour after the border: %s." % _sky_word())
+		return                             # nothing to compare
 	var own := ws._dried(ws.land_states(String(bd["b"]), ws.current_tick / 360, ws.current_tick / 360)[0])
 	_met += 1
 	var here := ws.weather_state
@@ -373,12 +403,12 @@ func _cross(bd: Dictionary, mounted: bool, save: bool) -> void:
 			_told += 1
 		else:
 			_untold.append("%s: the %s of the %s came over him past the border untold" % [_when(), own, bd["b"]])
-	_tell("Three quarters of an hour on: %s.%s" % [_clock_word(), " I had seen it from outside: %s." % ahead if ahead != "" else ""])
+	_tell("Three quarters of an hour on: %s.%s" % [_sky_word(), " I had seen it from outside: %s." % ahead if ahead != "" else ""])
 
 
 func _state_now() -> Dictionary:
 	var ws := _ws()
-	return {"land": ws.surface_land(), "sky": ws.weather_state, "drawn": _drawn(), "clock": _clock_word().get_slice(" ", 0), "turn": ws.land_turn_tick, "peek": ws.peek_turns(3).map(func(t: Dictionary) -> String: return t["state"]),
+	return {"land": ws.surface_land(), "sky": ws.weather_state, "drawn": _drawn(), "turn": ws.land_turn_tick, "peek": ws.peek_turns(3).map(func(t: Dictionary) -> String: return t["state"]),
 		"grounds": ws.land_grounds.keys(), "soak": ws.ground_soak_bps, "snow": ws.ground_snow_bps, "ice": ws.ground_ice_bps, "river": ws.ground_river_bps, "minute": _now()}
 
 
@@ -388,6 +418,7 @@ func _save_and_load() -> void:
 	var was := _state_now()
 	ValleyOrientation.pass_minutes(v, 600)
 	await _watch(1.0)
+	_mend_plants()
 	var ch := v.session.chronicle.get_instance_id()
 	await LJ.press(bot, v, &"quick_load")
 	for _i in 2400:
@@ -443,10 +474,12 @@ func _at_river(bk: Dictionary, day: int) -> void:
 	for w: String in ["low", "high", "flood"]:
 		if _has_read(ValleyRoadTravel.word("river_" + w), since):
 			word = w
+	if word == "" and not _river.is_empty():
+		word = String(_river[-1][2])           # nothing new is said of it: it is as he was told last
 	_river.append([day, up, word])
 	if word != stands:
 		_river_bad.append("day %d: it stands %.2f m up (%s) and the word was \"%s\"" % [day, up, stands, word])
-	_tell("The river stands %.2f m over its low mark%s." % [up, ", and I am told it is " + word if word != "" else ", and nobody says what it is"])
+	_tell("The river stands %.2f m over its low mark%s." % [up, ", and as I am told it is " + word if word != "" else ", and nobody says what it is"])
 
 
 # ------------------------------------------------------------------ people and the board
@@ -527,8 +560,8 @@ func _plant_words() -> void:
 			var c: Dictionary = WeWeatherLife.doc()["country"]
 			c["coming"] = {}
 			c["mist_evening"] = ""
-			ValleyWeRoads.of(v).set_process(true)
-			ValleyWeRoads.of(v).said_day = {0: "all"}
+			for k: String in ["ground_mud_foot", "ground_mud_mount", "ground_snow_foot", "ground_snow_mount"]:
+				(ValleyRoadTravel.live_cfg()["words"] as Dictionary)[k] = ""
 		"mild":
 			v.set_live_weather("clear")
 
@@ -541,7 +574,8 @@ func live(days: int) -> void:
 	_plant_words()
 	var bds := _borders(2)
 	var bk := _bank()
-	print("     places: %s; bank %s" % [bds, bk])
+	for b: Dictionary in bds:
+		print("     border %s > %s on %s at %s" % [b["a"], b["b"], b["road"], b["at"]])
 	bot.call(&"_gate", "WC0", v.world.region != null and bds.size() == 2 and not bk.is_empty(), "the open country, two borders and a river bank", bds.size())
 	if bds.size() < 2:
 		return
@@ -551,7 +585,9 @@ func live(days: int) -> void:
 			full[k] = 0.0                      # he has eaten, drunk and slept
 		var bd: Dictionary = bds[day % 2]
 		if day % 4 >= 2:                       # and back over it the other way
-			bd = {"at": bd["to"], "to": bd["at"], "a": bd["b"], "b": bd["a"]}
+			var back: Array[Vector3] = (bd["path"] as Array[Vector3]).duplicate()
+			back.reverse()
+			bd = {"path": back, "at": bd["to"], "to": bd["at"], "a": bd["b"], "b": bd["a"]}
 		var mounted := day % 2 == 0
 		await _to(6 * 60 + 25)
 		await _down(bd["at"], bd["to"])
@@ -591,7 +627,7 @@ func _judge() -> void:
 	for k: String in _by_land:
 		unlike += 1 if (_by_land[k] as Dictionary).size() > 1 else 0
 	bot.call(&"_gate", "WC1", _kinds.size() >= 3 and foul >= 5 and _lands.size() >= 2 and _crossed.size() >= 2, "a stormy week in several lands, over borders on his own feet and hers", [_kinds, _lands.keys(), _crossed])
-	bot.call(&"_gate", "WC2", _unlike.is_empty(), "the sky drawn, the word by the clock and the weather that acts are one", _unlike)
+	bot.call(&"_gate", "WC2", _unlike.is_empty() and _named >= 2, "the sky drawn, the word said of it and the weather that acts are one", [_named, _unlike])
 	bot.call(&"_gate", "WC3", _piled.is_empty() and _felt.size() >= 2, "one hard thing at a time on his body, and he felt more than one kind in the week", [_felt, _piled])
 	bot.call(&"_gate", "WC4", _hidden.is_empty(), "nothing took his pace or his breath unsaid", _hidden)
 	bot.call(&"_gate", "WC5", _untold.is_empty() and _told >= 2, "foul weather was told before it came", [_told, _untold])
