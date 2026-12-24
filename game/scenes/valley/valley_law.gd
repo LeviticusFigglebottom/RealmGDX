@@ -81,6 +81,7 @@ const COIN_WORD := "coppers"
 ## Resisting the watch (AUDIT_1 item 9): an Assault deed on the guard with this subkind, and the guard's blow.
 const RESIST_SUBKIND := "resist_arrest"
 const RESIST_BLOW_HP := 15
+const BREAK_SUBKIND := "lockup_break"      # lane DG ways: out of the lock-up by a hole under its bars
 ## Cloud SK magic: the crime of a prisoner who got out (a Vandalism deed: the bars).
 const ESCAPE_SUBKIND := "escape.lockup"
 
@@ -700,6 +701,8 @@ func charge_words(slot: int, charges: Array = []) -> String:
 static func _crime_word(kind: String, subtype: String = "") -> String:
 	if subtype == RESIST_SUBKIND:
 		return "resisting the watch"
+	if subtype == BREAK_SUBKIND:
+		return EarthWays.word("cell_crime")   # lane DG ways
 	if subtype == ESCAPE_SUBKIND:
 		return PrisonBars.word("crime")
 	if kind == "IllegalCasting":            # cloud SK magic
@@ -1151,6 +1154,51 @@ func held_count(slot: int) -> int:
 	return n
 
 
+# lane DG ways: the lock-up broken out of (EarthWaysCell)
+
+## Whether the watch holds anything of the slot's.
+func held_any(slot: int) -> bool:
+	return serving(slot) and (held_count(slot) > 0 or not ((_st(slot)["sentence"] as Dictionary).get("held_inv", {}) as Dictionary).is_empty())
+
+
+## `h` hours more to sit, never past `max_left` hours from now.
+func add_hours(slot: int, h: int, max_left: int) -> void:
+	if serving(slot) and h > 0:
+		var sn: Dictionary = _st(slot)["sentence"]
+		sn["release_tick"] = clampi(int(sn.release_tick) + h * 60, now_tick(), now_tick() + max_left * 60)
+
+
+## Out under the bars: the sentence stops and its remainder is owed, as by `break_out` below; without `pack` what the
+## watch holds stays with the watch until he is let out for good. Nobody has missed him yet: `charge_break` comes later.
+func dig_out(slot: int, pack: bool) -> Dictionary:
+	if not serving(slot):
+		return {}
+	var sn: Dictionary = _st(slot)["sentence"]
+	_st(slot)["owed"] = {"minutes": maxi(1, minutes_left(slot)), "held_inv": {} if pack else sn.get("held_inv", {}), "held_goods": [] if pack else sn.get("held_goods", [])}
+	if not pack:
+		sn["held_inv"] = {}
+		sn["held_goods"] = []
+	sn["hours"] = 0
+	sn["broke_out"] = true
+	return release(slot, true)
+
+
+## The round finds the cell empty: a crime of its own on the sheet, and the watch captain has the name.
+func charge_break(slot: int, pos: Vector3) -> int:
+	var d := deeds()
+	if d == null:
+		return -1
+	var rec: Dictionary = d.call(&"record", slot, &"LockPicked", {"pos": pos, "observers": [], "magnitude": 1.0, "subkind": BREAK_SUBKIND, "place_key": "market"})
+	var ev := int(rec.get("event", 0))
+	if ev == 0:
+		return -1
+	var added := post_bounty(slot, ev)
+	if not _hue.has(slot):
+		_hue[slot] = []
+	(_hue[slot] as Array).append({"guard": ValleyDeeds.WATCH_CAPTAIN_KEY, "ev": ev, "teller": int(store().person_by_key(StringName(ValleyDeeds.WATCH_CAPTAIN_KEY)))})
+	return added
+
+
 ## Lets the slot out when the time is served (or `force`): the held goods and his own wares come back; what bears the
 ## stolen mark stays with the watch, for whoever lost it (QA audit 3: given back, theft paid). {} when not due.
 func release(slot: int, force := false) -> Dictionary:
@@ -1171,7 +1219,7 @@ func release(slot: int, force := false) -> Dictionary:
 	var kept := 0
 	var own: Array = []
 	for r: Variant in (sn.get("held_goods", []) as Array):
-		if r is Dictionary and bool((r as Dictionary).get("stolen", false)):
+		if r is Dictionary and bool((r as Dictionary).get("stolen", false)) and not bool(sn.get("broke_out", false)):   # lane DG ways: who takes his pack off the peg takes all of it
 			kept += int((r as Dictionary).get("count", 0))
 		else:
 			own.append(r)
@@ -1181,8 +1229,9 @@ func release(slot: int, force := false) -> Dictionary:
 	_at_large(slot)
 	st["served_h"] = int(st["served_h"]) + int(sn.get("hours", 0))
 	st["sentence"] = {}
-	_journal(slot, "Let out", "You served your time and the watch let you out. " + ("They gave back what they held." if kept == 0
-		else "They gave back what was yours and kept what was stolen."))
+	if not bool(sn.get("broke_out", false)):   # lane DG ways
+		_journal(slot, "Let out", "You served your time and the watch let you out. " + ("They gave back what they held." if kept == 0
+			else "They gave back what was yours and kept what was stolen."))
 	return {"ok": true, "held_inv": held_inv.duplicate(), "items_back": back, "items_kept": kept, "hours": int(sn.get("hours", 0))}
 
 

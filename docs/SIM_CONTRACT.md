@@ -2224,6 +2224,61 @@ why, haul_loss, host_loss)`, `get_road_weather()`, `road_over_mountain(from, to)
   snow the besieger loses `host loss / 500` of its men an hour more.
 - **State.** `World::road_weather`, optional chunk `RWTH` v1 (as `DIRV`: absent, unhashed and unsaved while nobody told it),
   its own delta row. Goldens and every world that never sees the op are unchanged. Tests: `chronicle/tests/road_weather.sh`.
+### 20.19 A player's place (2026-12-23)
+
+Houses and a hearth that a player raised become an **ordinary settlement**: a new row at the end of `SETL` with its `SITE`,
+sworn to the realm of the nearest town, in that town's province. The economy, the monthly levy (§7 `intent_faction`), wars,
+sieges, fires, situations and demography then treat it as they treat every town. `chronicle/src/places.cpp` holds the rest.
+
+**Op.** `OP_P_PLACE` (appended `Op`) is a player command whose journal `ext` is `{place, action, words...}`
+(`Chronicle::submit_place`, binding `submit_place`): `found 1 {x, z, houses | hearth << 8 | fence << 16, metres to the road,
+name}`, `state 2 {houses | hearth << 8 | fence << 16, metres}`, `rename 3 {name}`, `give 4 {good, units}`, `answer 5
+{the raid's event id, permille of the loot taken back}`. A name is at most 40
+bytes of UTF-8. The Bubble counts houses, hearth, fence and road by geometry; houses leave out the founder's own. A refusal is
+logged as `{tick, slot, seq, 600 + PlaceReject}` (`no_actor 1, bad_action 2, has_place 3, too_close 4` (60 m from another
+green)`, off_map 5, water 6, no_houses 7, no_hearth 8, name 9, not_yours 10, bad_goods 11, no_raid 12`).
+
+**State.** `PLCE` v1, a staged optional chunk like `DIRV`: absent, unsaved and unhashed while empty. One row a founded place:
+founder, slot, name, houses, hearth, fence, road, and who came from where and why. The place's roads (to the three nearest older
+settlements of its province, so no realm gains a new neighbour) are a pure function of `SETL` and are laid again after a load
+(`attach_place_roads`). The old towns' street plans and site plans leave such a road out.
+
+**The day (`place_day`, serial, only while a row exists).**
+- *Safety* has one owner, `keep_watch`: a tenth a day toward 0.75, less the outlaws of the next town's roads (`outlaw_danger`, §20.11),
+  less 0.15 x the threat of the den that hunts round that town, +0.1 with a fence, -0.15 for a month after a raid, -0.35 with a hostile
+  host within 4 km; never under 0.10. The yearly healing of the towns' roads in `caravan_hazards` leaves a place out.
+- *Raids:* at most one a month, and only of a place with people and ten of food in store. Robbers: `outlaw_danger` x 4 % a day; a hostile
+  host within 2 km: 15 %; halved by a fence, scaled by `economy.caravan_raid_rate`. A den raids by its own month (`lairs_day`): one raid
+  has one victim, the town or, with 1/2 (fenced 1/4), a place on that town's ground (`place_takes_raid`). A raid takes 30 to 60 % of the
+  store (beasts only food) and, one time in four, a life.
+- *Help:* at most once a month a road neighbour that is fed and whose notables hold the founder at 100 or more sends food when the
+  place is hungry or was just robbed.
+- *Going*, once a week, one household: no roof or hearth (at once); else six times in ten: food under 15 %, a siege, or fear, while safety is under 0.25
+  **and** a road neighbour is safer by 0.05 than the place is without the fright of its last raid (`refuge`) **and** it is no fright that
+  passes: two raids or more within the year (`often_robbed`; one that the founder answered with half the loot or more is not
+  counted), or the country itself leaves the place under 0.25.
+- *Coming*, once a week, one household, when nothing is lacking (`place_needs`): hearth, a free house, 20 days of food (not asked
+  of houses that stood empty for a year: who comes there brings 20 days along), a road within 250 m, no siege, fire or plague, and
+  safety 0.4 with fewer than two raids within the year, or no road neighbour that is safer. The heaviest true push of a road
+  neighbour (war 10, fire 9, hunger 8, sickness 7, a host near 6, fear 5, levy 4 to 5, regard 3, land 1) sets who and why.
+- *Empty* it is no prize: hosts pass it by (`empty_place` in `intent_army`), it is held by whoever holds the next town, and no realm
+  lives on in it. It revives by itself, as above.
+
+Neither yearly migration (P8) nor a crowd of the hungry (`intent_demography`) picks a place as its goal, and no den is dug for it nor a
+migrating pack sent to it. Draws: `DEM_Migration` and `TRV_Encounter`, entity = the place, key = tick ^ "PLCE" << 32 (^ 1 who goes or
+comes this week, ^ 2 whether a den's raid falls on it).
+
+**Events (appended).** `EK_PLACE_FOUNDED 107`, `EK_HOUSEHOLD_CAME` and `EK_HOUSEHOLD_LEFT` (subkind = `PlaceReason`, first cause = what
+drove them, payload = heads, people there now), `EK_PLACE_RAIDED` (subkind = `CaravanHazard`, payload = food lost, dead),
+`EK_PLACE_HELPED` (payload = food, regard).
+
+**A raid answered (2026-12-23, appended).** While a raid of the place is less than a day old the founder may meet the robbers in the
+Bubble, and `answer` says once how it went: that share of the food in the raid's payload goes back into the store, safety rises by
+up to 0.25 and unrest falls by up to 0.10. `EK_PLACE_HELD 112` (first cause = the raid, payload = food kept, permille) tells it and
+is what makes the raid answered, so `PLCE` stays v1. Without `answer` everything is as the raid left it. The dead stay dead.
+
+**No player's place, no change:** goldens 6/6 and 18/18 as they were. Tests: `chronicle/tests/places.sh`,
+`chronicle/tests/places_centuries.sh` (lives of 100 years; `docs/cloud/dg/CENTURIES.md` has the survey of 200 to 300).
 
 ### 20.20 The history keeps to the world's own rule (2026-12-24, cloud PR)
 `politics.max_realm_share` was a rule of the opening map only: by the year a journey begins the greatest realm stood past it in 28 to 40 seeds of 40. Under `politics.model = living` it now holds in play, by what happens there and never by a cut:

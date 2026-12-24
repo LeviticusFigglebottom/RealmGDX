@@ -737,10 +737,12 @@ func _register_session_subsystems() -> void:
 	ValleyPeopleSave.register(self)  # WS5b: Belorgard's people, the notice board and M5 director, Council and Crime pages
 	ValleyMountSave.register(self)  # prod-mount: the slot's horses (TRVL, valley_mounts)
 	ValleyLandSave.register(self)  # lane N land: tools, the strip's lease, the pen, the places' stocks, the market's glut (ECON, valley_land)
+	ValleyEarthSave.register(self)  # lane DG: the cells of ground hands have changed, and the digger's clods (ECON, valley_earth)
 	ValleyWaterSave.register(self)  # lane N water: boat hire and horse gear (TRVL, n_water)
 	RealmWatch.register(self)  # lane M: the realm watch's levy roll and heralds (NOTB, valley_realm_watch)
 	WarBandSave.register(self)  # P5 war band: the slot's band (TRVL, valley_warband)
 	ValleySiege.register(self)  # a Chronicle siege of the walked town (TRVL, valley_siege)
+	EarthWaysSave.register(self)  # lane DG ways: what became of holes, graves and caches (TRVL, earth_ways)
 	ValleyCourt.register(self)  # W lord play: the town's court (CRIM, valley_court)
 	ValleyRankVerbs.register(self)  # P5: rank verbs in the valley (PLYR, rank_verbs)
 	SkillBook.of(self)  # cloud SK: skill trees (PLYR, skill_book)
@@ -773,6 +775,8 @@ func _register_session_subsystems() -> void:
 	ValleyWakingSave.register(self)  # lane N waking: the slot's last broken night, and who stands over him (TRVL, valley_waking)
 	ValleySickness.register(self)  # cloud WE: which towns' plague he was told of (TRVL, valley_sickness)
 	ValleyHomesteadSave.register(self)  # lane N home: the slot's plot, plan, site and shop (TRVL, valley_homestead)
+	ValleyWorksSave.register(self)  # lane DG: what each slot has built piece by piece (TRVL, valley_works)
+	ValleyHamletSave.register(self)  # lane DG: the slot's place in the walked valley (TRVL, valley_hamlet)
 	LineMemory.register(self)  # cloud X voice: the lines each slot's player heard today (PLYR, line_memory)
 
 
@@ -3216,6 +3220,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	ValleyPeopleSave.begin_load(self)
 	ValleyMountSave.begin_load(self)  # prod-mount
 	ValleyLandSave.begin_load(self)  # lane N land
+	ValleyEarthSave.begin_load(self)  # lane DG
 	ValleyWaterSave.begin_load(self)  # lane N water
 	if realm_watch != null and realm_watch._adapter != null:
 		realm_watch._adapter.begin_staged_load()  # lane M
@@ -3229,6 +3234,8 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	ValleyWakingSave.begin_load(self)  # lane N waking
 	ValleySickness.begin_load(self)  # cloud WE
 	ValleyHomesteadSave.begin_load(self)  # lane N home
+	ValleyWorksSave.begin_load(self)  # lane DG: built pieces
+	ValleyHamletSave.begin_load(self)  # lane DG
 	WildEncounterLog.begin_load(self)  # cloud Y: a save from before encounters keeps nobody on the road
 	OnwardLog.begin_load(self)  # cloud Y: a save from before the threads begins them afresh
 	var pre_ext := ValleyExtendedSave.snapshot_all(self)

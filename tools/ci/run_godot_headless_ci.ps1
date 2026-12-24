@@ -1134,9 +1134,13 @@ $godotSuites = @(
     @{ Name = "test_m12_structure_registry_planner_coverage"; Script = "res://world/structures/tests/test_m12_structure_registry_planner_coverage.gd" },
     @{ Name = "test_m13_sdk_scaffold_roundtrip"; Script = "res://core/tests/test_m13_sdk_scaffold_roundtrip.gd" },
     # lane N land: the strip, the race, the quarry, the wood, the pen and the produce buyer (unit; e2e from New Journey, ~2 min).
+    @{ Name = "test_dg_hamlet_unit"; Script = "res://scenes/valley/dg/tests/test_dg_hamlet_unit.gd" },
+    @{ Name = "test_dg_hamlet_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_hamlet_e2e.gd" },
     @{ Name = "test_n_land_unit"; Script = "res://scenes/valley/n/tests/test_n_land_unit.gd" },
     # lane N: bought and sold again at the same stall, nothing is gained; the old rule planted (~40 s).
     @{ Name = "test_n_copper_ahead"; Script = "res://scenes/valley/n/tests/test_n_copper_ahead.gd" },
+    @{ Name = "test_earth_ground"; Script = "res://world/earth/tests/test_earth_ground.gd" },
+    @{ Name = "test_dg_earth_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_earth_e2e.gd" },
     @{ Name = "test_n_land_e2e"; Script = "res://scenes/valley/n/tests/test_n_land_e2e.gd" },
     # lane N: the rod in hand: the float, the strike by the interact key, the millpond (~4 min).
     @{ Name = "test_n_angling_e2e"; Script = "res://scenes/valley/n/tests/test_n_angling_e2e.gd" },
@@ -1152,6 +1156,22 @@ $godotSuites = @(
     @{ Name = "test_n_home_e2e"; Script = "res://scenes/valley/n/tests/test_n_home_e2e.gd" },
     # lane N V118: the finished homestead is walked into: door, places, chest, hearth, family, bed; F9 and Continue (docs/cloud/n/reach/home_inside.md; ~6 min).
     @{ Name = "test_n_home_inside_e2e"; Script = "res://scenes/valley/n/tests/test_n_home_inside_e2e.gd" },
+    # lane DG build: houses raised piece by piece (docs/cloud/dg/BUILD.md): the rules, look and save (seconds); the e2e from New Journey ~3 min.
+    @{ Name = "test_works_unit"; Script = "res://world/works/tests/test_works_unit.gd" },
+    @{ Name = "test_dg_bot_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_bot_e2e.gd" },
+    @{ Name = "test_dg_works_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_works_e2e.gd" },
+    # lane DG alive: what a player built or dug is in the way of all who walk (HandBars; seconds), and the walked valley proves it from New Journey (~5 min).
+    @{ Name = "test_hand_bars"; Script = "res://ai/tests/test_hand_bars.gd" },
+    @{ Name = "test_road_breaks"; Script = "res://ai/tests/test_road_breaks.gd" },
+    @{ Name = "test_dg_alive_walls_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_alive_walls_e2e.gd" },
+    # lane DG alive: a house the player raised burns on the matter simulation (~10 min); the raid the Chronicle tells of, met and answered (needs a chronicle built with PLA_ANSWER).
+    @{ Name = "test_dg_alive_fire_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_alive_fire_e2e.gd" },
+    @{ Name = "test_dg_alive_raid_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_alive_raid_e2e.gd" },
+    @{ Name = "test_dg_two_slots_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_two_slots_e2e.gd" },
+    # lane DG perils: a fire of the player's place, seen
+    @{ Name = "test_dg_perils_fire_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_perils_fire_e2e.gd" },
+    @{ Name = "test_dg_perils_beasts_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_perils_beasts_e2e.gd" },
+    @{ Name = "test_dg_perils_dead_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_perils_dead_e2e.gd" },
     # lane N water: rowboats, swimming, horse gear and fighting from the saddle (rules fast; the e2e from New Journey ~4 min).
     @{ Name = "test_n_water_rules"; Script = "res://scenes/valley/n/tests/test_n_water_rules.gd" },
     @{ Name = "test_n_water_e2e"; Script = "res://scenes/valley/n/tests/test_n_water_e2e.gd" },
@@ -1222,6 +1242,23 @@ $godotSuites = @(
     @{ Name = "test_n_upland_e2e"; Script = "res://scenes/valley/n/tests/test_n_upland_e2e.gd" }
     # lane N: a month of honest work: the mare, land, a house built, a bed, a stall, promises kept (~5 min).
     @{ Name = "test_n_month_e2e"; Script = "res://scenes/valley/n/tests/test_n_month_e2e.gd" }
+    # lane DG ways: the rules (a hole under a wall, the save, fire over a trench in a real cottage's matter, ditch water, the mine's heap, the siege's numbers, the words) (~4 min).
+    @{ Name = "test_dg_ways_unit"; Script = "res://scenes/valley/dg/tests/test_dg_ways_unit.gd" }
+    # lane DG ways: out of the lock-up by a hole under its bars, from New Journey (a theft, the watch, the spoon, the pick, the round, the stone floor) (~5 min).
+    @{ Name = "test_dg_ways_cell_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_ways_cell_e2e.gd" }
+    # lane DG ways: a sap under the besiegers' palisade, from New Journey: the raid, the props fired, the next assault smaller (~5 min).
+    @{ Name = "test_dg_ways_siege_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_ways_siege_e2e.gd" }
+    # lane DG ways: the unburied man, a mound robbed and mended, the leaning cairn, his own cache, a ditch and a trench, from New Journey (~5 min).
+    @{ Name = "test_dg_ways_ground_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_ways_ground_e2e.gd" }
+    # lane DG ore: seams at the old quarry and on the crag's slope, by keys from New Journey, kept by a save; what ten hours of digging pay against honest work (~6 min).
+    @{ Name = "test_dg_ore_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_ore_e2e.gd" }
+    # lane DG ore: the forgotten cellar and one under his own house: food keeps there and rots in a hole (~5 min).
+    @{ Name = "test_dg_cellar_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_cellar_e2e.gd" }
+    # lane DG ore: a pit on a page of the open country (sets REALM_REGION=1 itself): walked away from, unloaded, come back to, saved and loaded (~8 min).
+    @{ Name = "test_dg_country_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_country_e2e.gd" }
+    @{ Name = "test_dg_country_build_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_country_build_e2e.gd" }
+    # lane DG ore: shots, the horse, the river and a passage against dug ground; two hundred strokes' time on the main thread (DG_HITCH_MS widens the 4 ms bound on a crowded box) (~4 min).
+    @{ Name = "test_dg_hold_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_hold_e2e.gd" }
 )
 
 if ($Profile -eq "full") {

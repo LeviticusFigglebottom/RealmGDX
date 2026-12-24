@@ -754,7 +754,7 @@ func _assault(slot: int, defend: bool) -> Dictionary:
 	ss["assaults"] = int(ss.get("assaults", 0)) + 1
 	ss["sided"] = "town" if defend else "besiegers"
 	var tn := int(ad.get("town_n", 5))
-	var bn := int(ad.get("besieger_n", 5))
+	var bn := EarthWaysSiege.besiegers(s, int(ad.get("besieger_n", 5)))   # lane DG ways: fewer with their stakes down
 	var center := TOWN_ANCHOR + dir() * (float(doc().get("lines_dist_m", 44.0)) - 14.0)
 	center.y = _ground(center.x, center.z)
 	var face := dir() if defend else -dir()

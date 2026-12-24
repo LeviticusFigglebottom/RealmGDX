@@ -1623,6 +1623,14 @@ func _give(slot: int, good: StringName, qty: int) -> void:
 	_reconcile(slot)
 
 
+## lane DG: goods out of the pack (a block set into the ground).
+func _take_good(slot: int, good: StringName, qty: int) -> void:
+	var s := _session()
+	if qty > 0 and s != null and s.surfaces != null:
+		s.surfaces.credit_goods(slot, good, -qty)
+		_reconcile(slot)
+
+
 func _reconcile(slot: int) -> void:
 	var s := _session()
 	if s == null:
@@ -1827,6 +1835,12 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 					"enabled": purse >= int(tq.get("price_cp", 30)), "hint": String(tq.get("seller", ""))})
 			else:
 				choices.append({"id": "dig", "text": "Work the face", "enabled": true, "hint": "Hard work: it tires you"})
+			if not has_tool(slot, "spade"):          # lane DG: a spade for the open ground (ValleyEarthHand)
+				var ts := tool_row("spade")
+				choices.append({"id": "buy:spade", "text": "Buy %s (%d)" % [String(ts["name"]), int(ts["price_cp"])],
+					"enabled": purse >= int(ts["price_cp"]), "hint": String(ts["seller"])})
+			if keeper_here(place_id):                # lane DG: he knows where the ore comes to the day (ValleyEarth.lodes)
+				choices.append({"id": "ask:ore", "text": ValleyEarth.word("ask_ore"), "enabled": true, "hint": ""})
 		"hunt":
 			var hc := cfg("hunt")
 			facts.append({"k": "Game in the wood", "v": _stock_word(stock("hunt"), int(hc.get("stock_max", 6)))})
@@ -1961,6 +1975,8 @@ func _choose(slot: int, place_id: String, choice_id: String) -> Dictionary:
 	var rec := _ensure_slot(slot)
 	if choice_id.begins_with("buy:"):
 		return _buy(slot, choice_id.substr(4))
+	if choice_id == "ask:ore":                   # lane DG
+		return {"ok": true, "line": ValleyEarth.of(host).tell_ore(slot)}
 	if choice_id.begins_with("order:"):
 		return _order(slot, choice_id.substr(6))
 	if choice_id == "shed" or choice_id.begins_with("hire:") or place_id.begins_with(ValleyHands.HAND):

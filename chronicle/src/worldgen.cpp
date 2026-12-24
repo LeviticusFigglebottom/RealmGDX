@@ -223,7 +223,16 @@ fx culture_affinity(const World& w, const CultureDef& c, u8 rb) {
 u32 tier_for_pop(u32 pop) { return pop < 150 ? 0 : pop < 500 ? 1 : pop < 1500 ? 2 : pop < 5000 ? 3 : 4; }
 
 // Mean resources of a site: the cell and 8 points 12 cells out (about 200 m), plus "water near".
-void site_resources(const World& w, i32 x, i32 z, fx out[NUM_RES]) {
+fx site_score(const fx r[NUM_RES]) {
+    fx s = fx_add(r[RES_FERTILITY], fx_mul(F(1, 2), r[RES_PASTURE]));
+    s = fx_add(s, fx_add(fx_mul(F(3, 10), r[RES_FOREST]), fx_mul(F(25, 100), r[RES_STONE])));
+    s = fx_add(s, fx_add(fx_mul(F(6, 10), r[RES_ORE]), fx_mul(F(35, 100), r[RES_WATER])));
+    return s;
+}
+} // namespace
+
+// The land around a spot: the mean of nine cells of the Map (also places.cpp).
+void site_resources(const World& w, i32 x, i32 z, fx* out) {
     const Map& m = w.map;
     i32 cx = x / m.cell_vox, cz = z / m.cell_vox, r = std::max(2, 3072 / m.cell_vox);
     static const i32 dx[9] = {0, 1, 1, 0, -1, -1, -1, 0, 1}, dz[9] = {0, 0, 1, 1, 1, 0, -1, -1, -1};
@@ -236,14 +245,6 @@ void site_resources(const World& w, i32 x, i32 z, fx out[NUM_RES]) {
     for (int i = 0; i < NUM_RES; ++i) out[i] = fx_narrow(acc[i] / 9);
     if (out[RES_WATER] > 0) out[RES_WATER] = FX_ONE;
 }
-fx site_score(const fx r[NUM_RES]) {
-    fx s = fx_add(r[RES_FERTILITY], fx_mul(F(1, 2), r[RES_PASTURE]));
-    s = fx_add(s, fx_add(fx_mul(F(3, 10), r[RES_FOREST]), fx_mul(F(25, 100), r[RES_STONE])));
-    s = fx_add(s, fx_add(fx_mul(F(6, 10), r[RES_ORE]), fx_mul(F(35, 100), r[RES_WATER])));
-    return s;
-}
-} // namespace
-
 u32 settlement_tier_for_pop(u32 pop) { return tier_for_pop(pop); }
 
 void spawn_caravan(World& w, EntityId sid) {

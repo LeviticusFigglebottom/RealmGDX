@@ -2098,7 +2098,7 @@ func _process(dt: float) -> void:
 	if player_actor != null and is_instance_valid(player_actor):
 		var sst: Dictionary = session.swim.state_of(local_slot)
 		var hearth_w := ValleyGround.on_ground(world, ValleyWorld.SWIM_HEARTH_VOX)   # B1 readers: on the ground, not at GROUND_Y
-		var near_h := (not _in_dungeon) and player_actor.global_position.distance_to(hearth_w) < 4.5
+		var near_h := (not _in_dungeon) and (player_actor.global_position.distance_to(hearth_w) < 4.5 or ValleyWorks.of(self).near_hearth(player_actor.global_position))  # lane DG: or a fire he built
 		var amb_temp := 8.0 if _in_dungeon else WeatherActs.air_c(session)
 		var rain_lvl := 0.0
 		if (not _in_dungeon) and session.weather_sim != null and (session.weather_sim.weather_state in ["rain", "storm"]):
@@ -3440,7 +3440,10 @@ func interact_candidates() -> Array:
 	out.append_array(ValleyRoadTravel.of(self).interact_candidates(pos))   # W travel: counting house, ferry, the road's party
 	out.append_array(ValleyLordWorks.of(self).interact_candidates(pos))   # W lord play: tax notice, levy, wall works
 	out.append_array(ValleyLand.of(self).interact_candidates(pos))  # lane N land: the strip, the race, the quarry, the wood, the pen, the buyer
+	out.append_array(ValleyEarth.of(self).interact_candidates(pos))  # lane DG: out of a pit too deep to climb
+	out.append_array(ValleyWorks.of(self).interact_candidates(pos))  # lane DG: the doors, beds and fires players built
 	out.append_array(ValleyNeeds.of(self).interact_candidates(pos))  # lane N needs: the well, the river, the hatch, the healer
+	out.append_array(ValleyHamlet.of(self).interact_candidates(pos))  # lane DG: the hearth of the player's place
 	# A region settlement's inn bed or stall (region on only; worldgen: the start settlement's inn shows its prompt).
 	if SettlementServices.design_of(self) != null:
 		var sp := SettlementServices.of(self).point_near(pos)
@@ -3594,12 +3597,16 @@ func pick_words(t: Dictionary) -> String:
 			return RealmArrivalsView.prompt_for(t)
 		ValleyLife.KIND:
 			return ValleyLife.of(self).prompt(self, t)
-		"w_travel", "w_lord":
+		"w_travel", "w_lord", "works":  # lane DG: works
 			return String(t.get("prompt", ""))
 		"land":  # lane N land
 			return ValleyLand.prompt_for(t)
+		"earth_out":                                # lane DG
+			return ValleyEarth.of(self).prompt_for(t)
 		"needs":  # lane N needs
 			return ValleyNeeds.of(self).prompt_of(String(t.get("ref", ""))) + (RealmLawLife.well_suffix(self) if String(t.get("ref", "")) == "well" else "")
+		ValleyHamlet.KIND:  # lane DG
+			return ValleyHamlet.of(self).prompt()
 		"theme_site":
 			var tsp := get_node_or_null(ThemeSites.NODE_NAME) as ThemeSites
 			return tsp.prompt_for(t) if tsp != null else ""
@@ -3684,10 +3691,16 @@ func use_interact_target(t: Dictionary) -> bool:
 			return ValleyRoadTravel.of(self).interact(t)
 		"w_lord":
 			return ValleyLordWorks.of(self).interact(t)
+		"works":  # lane DG: a door, a bed or a fire somebody built
+			return ValleyWorks.of(self).interact(t)
 		"land":  # lane N land
 			return ValleyLand.of(self).interact(t)
+		"earth_out":                                # lane DG
+			return ValleyEarth.of(self).interact(local_slot, t)
 		"needs":  # lane N needs
 			return ValleyNeeds.of(self).interact(t)
+		ValleyHamlet.KIND:  # lane DG
+			return ValleyHamlet.of(self).interact(t)
 		"theme_site":
 			var tsu := get_node_or_null(ThemeSites.NODE_NAME) as ThemeSites
 			return tsu != null and tsu.interact(String(t.ref))
@@ -4295,11 +4308,15 @@ func action_equip_weapon_in_slot(
 func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
 	if weapon_loadout == null or player_actor == null or not is_instance_valid(player_actor):
 		return
-	var st := weapon_loadout.get_active_loadout()
-	var mv := weapon_loadout.get_active_moveset()
+	var digger := ValleyEarth.of(self).hand(local_slot)      # lane DG: a spade or a pick in hand
+	var tool_load := digger.loadout() if digger != null else null
+	var st := weapon_loadout.get_active_loadout() if tool_load == null else tool_load.get_active_loadout()
+	var mv := weapon_loadout.get_active_moveset() if tool_load == null else tool_load.get_active_moveset()
 	var hands := int(mv.get("hands", 1))
 	var stowed := not hands_stowed_by.is_empty()   # lane N cards (review item 29): aboard a boat, in the lock-up
 	var rig_fam: StringName = &"" if stowed else (&"heavy" if hands >= 2 else (&"blade" if weapon_loadout.is_armed() else &""))
+	if tool_load != null and not stowed:
+		rig_fam = &"heavy"
 
 	player_actor.family = rig_fam
 	if player_actor.fsm != null:
@@ -4310,8 +4327,8 @@ func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
 		player_actor.anim.bow_draw_weight = 0.0
 	player_actor.set_weapon_stance(StringName(String(mv.get("stance_id", "blade_1h"))))
 
-	var world_wpn := weapon_loadout.build_active_weapon_node() if not stowed else null
-	var world_sh := weapon_loadout.build_active_shield_node() if not stowed else null
+	var world_wpn := (digger.tool_node() if tool_load != null else weapon_loadout.build_active_weapon_node()) if not stowed else null
+	var world_sh := weapon_loadout.build_active_shield_node() if not stowed and tool_load == null else null
 	if player_actor.rig != null:
 		player_actor.rig.hold(&"weapon_r", world_wpn)
 		player_actor.rig.hold(&"weapon_l", world_sh)
@@ -4329,10 +4346,10 @@ func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
 			PlayerController._layer_all(world_sh, PlayerController.FP_HIDE_LAYER)
 		player_ctrl._weapon_seen = world_wpn
 		if player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
-			vm_wpn = weapon_loadout.build_active_weapon_node() if not stowed else null
+			vm_wpn = (digger.tool_node() if tool_load != null else weapon_loadout.build_active_weapon_node()) if not stowed else null
 			player_ctrl.vm.set_weapon(vm_wpn, rig_fam)
 			# First person carries what the body carries: the shield rides the view model's left forearm.
-			player_ctrl.vm.set_shield(weapon_loadout.build_active_shield_node() if not stowed else null)
+			player_ctrl.vm.set_shield(weapon_loadout.build_active_shield_node() if not stowed and tool_load == null else null)
 			_equipped_vm_weapon = vm_wpn
 		else:
 			_equipped_vm_weapon = null
@@ -4964,6 +4981,7 @@ func _valley_spells() -> ValleySpellCaster:
 		_fire_crew.bind(_spells, ai_director.residents)
 		_fire_crew.thrown.connect(func(from: Vector3, to: Vector3) -> void:
 			spell_form_vfx().play("water", "cone", from, from + (to - from).limit_length(4.0), {}))
+	ValleyWorks.of(self).fire.bind(_spells)      # lane DG: what a player raised burns as a cottage does
 	_spells.spell_selected.connect(func(_ps: int, _i: int, spell_name: String) -> void:
 		if hud != null:
 			hud.show_toast("%s is ready." % spell_name))

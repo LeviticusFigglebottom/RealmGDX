@@ -545,7 +545,7 @@ func _blocked_along(d: Vector3, reach: float, from_p := Vector3.INF) -> StringNa
 	var far := BODY_HALF * 0.5 + PROBE_FAR * maxf(reach, 1.0) - near
 	_last_grade = (gb - ga) / far
 	_last_front = ga
-	var in_water := scramble and is_finite(wy0) and wy0 - g0 > 0.1
+	var in_water := scramble and (is_finite(wy0) and wy0 - g0 > 0.1 or terrain.dug(p.x, p.z))      # lane DG: a pit somebody dug is as good a trap
 	if in_water:
 		_wet_at = Vector2(p.x, p.z)
 	else:

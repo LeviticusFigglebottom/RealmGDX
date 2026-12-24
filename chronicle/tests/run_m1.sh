@@ -145,6 +145,15 @@ bash tests/old_names.sh > $OUT/m1_old_names.txt; onrc=$?
 cat $OUT/m1_old_names.txt
 (( onrc == 0 )) || fail "old_names"
 bash tests/old_names.sh --plant > /dev/null && fail "old_names does not catch its planted fault"
+echo "== (4m) a player's place (tests/places.sh): founding, one household at a time with a true reason, leaving, levy, raid, help, save/load + delta, 22 planted faults"
+bash tests/places.sh > $OUT/m1_places.txt; plcrc=$?
+tail -12 $OUT/m1_places.txt
+(( plcrc == 0 )) || fail "places"
+
+echo "== (4n) a player's place over the centuries (tests/places_centuries.sh): lived in and no machine, one owner of its safety, empty houses no prize, heirs, deaths, fallen realms, threads, save/load + delta, 22 planted faults"
+bash tests/places_centuries.sh > $OUT/m1_places_centuries.txt; pcrc=$?
+cat $OUT/m1_places_centuries.txt
+(( pcrc == 0 )) || fail "places_centuries"
 
 echo "== (5) fire outcomes at default settings (3 presets x 3 seeds x 100 y)"
 bash tests/fire_stats.sh 100

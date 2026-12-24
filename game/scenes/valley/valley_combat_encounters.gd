@@ -982,6 +982,57 @@ func _build_wolf_pack(anchor: Dictionary) -> void:
 		_targets_by_id[ids[i]] = rec
 
 
+## Lane DG perils: a wolf of another pack than the wood's (`pack`), for as long as it is wanted: the same record, body and
+## brain (the row `as_id` of combat_enemies.json), a home of its own. The wood's pack neither wakes nor breaks off with it,
+## nor it with them. Taken away again by remove_battle_beast.
+func spawn_battle_beast(id: String, as_id: String, pack: String, at: Vector3, pack_home: Vector3, nm: String) -> Dictionary:
+	var like: Dictionary = {}
+	for w: Dictionary in _wolves:
+		if String(w["id"]) == as_id:
+			like = w
+	if like.is_empty() or _encounters_root == null or _brain == null:
+		return {}
+	var n := Node3D.new()
+	n.name = "Beast_" + id
+	n.position = at
+	_encounters_root.add_child(n)
+	var body := _create_hit_collider(id, "flesh", "hide", 0.44, 0.88, Vector3(0.0, 0.48, 0.0))
+	n.add_child(body)
+	_brain.aliases[id] = as_id
+	var rec := {"id": id, "display_name": nm, "pack": pack, "pack_home": pack_home, "hp": like["max_hp"], "poise": like["max_poise"], "aggro": false, "alive": true,
+		"state": "patrol", "state_t": 0.0, "cooldown_t": 0.9, "stagger_t": 0.0, "attack_connected": false, "pos": at, "home_pos": at, "yaw": 0.0,
+		"gait_phase": 0.0, "patrol_points": [at], "patrol_idx": 0, "strafe_sign": 1.0, "node": n, "collider": body, "hits_taken": 0, "striker": BeastStriker.new(),
+		"frame": "stand", "target_slot": -1, "hurt_by_slot": -1, "hurt_at": -100.0, "corpse_t": -1.0}
+	for k: String in ["kind", "faction", "armor_type", "armor_dr", "impact_material", "max_hp", "max_poise", "windup_sec", "active_sec", "recover_sec", "reach_m",
+			"move_speed", "hostile", "radius", "height", "head_y", "scale"]:
+		rec[k] = like[k]
+	rec["attack_damage"] = float(like.get("base_damage", like["attack_damage"]))      # hunger is in it already
+	rec["attack_poise"] = float(like.get("base_poise", like["attack_poise"]))
+	_wolves.append(rec)
+	_targets_by_id[id] = rec
+	return rec
+
+
+func remove_battle_beast(id: String) -> void:
+	var w: Dictionary = _targets_by_id.get(id, {})
+	if not w.has("pack"):
+		return
+	_wolf_tokens.release(id, sim_time)
+	_wolves.erase(w)
+	_targets_by_id.erase(id)
+	_brain.aliases.erase(id)
+	(w["node"] as Node).queue_free()
+
+
+## The wolves that hunt with `w`.
+func _pack_of(w: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for o: Dictionary in _wolves:
+		if String(o.get("pack", "")) == String(w.get("pack", "")):
+			out.append(o)
+	return out
+
+
 # ==============================================================================
 # D. Woodland Red Stags (3 Graceful Sculpted Antlered Stags)
 # ==============================================================================
@@ -1417,7 +1468,7 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 			if kind == "bandit":
 				_alert_bandit_camp()
 			elif kind == "wolf":
-				_alert_wolf_pack()
+				_alert_wolf_pack(tid)
 		elif kind == "stag":
 			target["fleeing"] = true
 			target["flee_timer"] = 8.0
@@ -2731,7 +2782,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 			move_speed_actual = Vector2(pos.x - was.x, pos.z - was.z).length() / maxf(dt, 0.001)
 		if fw.gives_up(f) and String(f["state"]) == "chase":
 			_give_up(f)
-	pos.y = _ground_y(pos.x, pos.z, pos.y)
+	pos.y = HandBars.height(was.y, _ground_y(pos.x, pos.z, pos.y), Vector2(pos.x, pos.z), dt)      # lane DG: up a pit's side, not in one frame
 	if fw != null:
 		pos.y = fw.feet_y(pos, pos.y)
 	f["pos"] = pos
@@ -2938,6 +2989,8 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 		return
 	var id := String(w["id"])
 	var pos: Vector3 = w["pos"] as Vector3
+	if w.has("pack") and battle_rows_fn.is_valid():
+		rows = battle_rows_fn.call(w, rows)      # lane DG perils: a place's own people stand against its pack too
 	var row := _pick_target(w, rows)
 	var has_target := not row.is_empty()
 	var player_pos: Vector3 = (row["pos"] as Vector3) if has_target else pos + Vector3(0.0, 0.0, 4000.0)
@@ -2947,7 +3000,7 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 	var state := String(w["state"])
 	w["held"] = has_target and bool(row.get("held", false))
 
-	if not wolves_lie_low and not bool(w["held"]) and not bool(w["aggro"]) and state != "return" and dist <= WOLF_AGGRO_RADIUS_M:
+	if (not wolves_lie_low or w.has("pack")) and not bool(w["held"]) and not bool(w["aggro"]) and state != "return" and dist <= WOLF_AGGRO_RADIUS_M:
 		if dist <= WOLF_AGGRO_RADIUS_M * float(row.get("scent", 1.0)):
 			_alert_wolf_pack(id)
 			state = String(w["state"])
@@ -3025,12 +3078,16 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 			# Circling. The alpha holds the player's front, the stalker and the runner take the flanks at 70 degrees.
 			var lz: Dictionary = _brain.leash("wolf")
 			var wounded := 0
-			for o: Dictionary in _wolves:
+			var pack := _pack_of(w)                # lane DG perils
+			var pack_home: Vector3 = w.get("pack_home", _wolf_home)
+			for o: Dictionary in pack:
 				if not bool(o["alive"]) or float(o["hp"]) < float(o["max_hp"]) * float(pk.get("break_off_hp_frac", 0.4)):
 					wounded += 1
-			if not has_target or _flat_dist(player_pos, _wolf_home) > float(lz.get("leash_target_from_home_m", 35.0)) * wolf_hunger() \
+			if not has_target or _flat_dist(player_pos, pack_home) > float(lz.get("leash_target_from_home_m", 35.0)) * wolf_hunger() \
 					or wounded >= int(pk.get("break_off_wounded_count", 2)) + (1 if wolf_hunger() >= 1.5 else 0):
-				_wolf_pack_break_off()
+				for o2: Dictionary in pack:                      # lane DG perils: beaten off, not only shaken off
+					o2["driven"] = wounded >= int(pk.get("break_off_wounded_count", 2))
+				_wolf_pack_break_off(String(w.get("pack", "")))
 			else:
 				w["yaw"] = _lerp_angle_step(float(w["yaw"]), yaw_to_p, 7.0 * dt)
 				var ring: Array = pk.get("circle_ring_m", [4.5, 6.0]) as Array
@@ -3062,7 +3119,7 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 				# is darts in from the ring to lunge range (the lunge carries 2.5 m), crouches, then springs.
 				var lunge_from := 3.1
 				var my_turn := float(w["cooldown_t"]) <= 0.0 and not far \
-					and (_wolf_tokens.swinging.is_empty() and (String(w.get("darting", "")) != "" or _wolf_darter() == ""))
+					and (_wolf_tokens.swinging.is_empty() and (String(w.get("darting", "")) != "" or _wolf_darter(pack) == ""))
 				if my_turn:
 					w["darting"] = "1"
 					var want := "nip" if (role == "stalker" and dist <= 1.9) else "lunge"
@@ -3083,7 +3140,7 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 				elif to_slot.length() > 0.35:
 					pos += to_slot.normalized() * minf(sp * dt, to_slot.length())
 					move_spd = sp
-			pos = _brain_separate(w, pos, _wolves)
+			pos = _brain_separate(w, pos, pack)
 	else:
 		_wolf_tokens.release(id, sim_time)
 		var ppts: Array = w["patrol_points"] as Array
@@ -3137,7 +3194,7 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 			w["committed"] = false
 			w["cooldown_t"] = 1.4 if role == "runner" else (3.2 if role == "alpha" else 2.4)
 
-	pos = WalkRound.of(w).next(w["pos"], pos, dt)
+	pos = WalkRound.of(w, false).next(w["pos"], pos, dt)
 	if w.has("sf_pace"):
 		pos = (w["pos"] as Vector3).lerp(pos, float(w["sf_pace"]))   # cloud SK magic: a slowed body
 	var fw := water()
@@ -3145,8 +3202,8 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 		pos = fw.step(self, w, w["pos"], pos, player_pos if bool(w["aggro"]) and has_target and String(w["state"]) != "return" else Vector3.INF, 4.0 * float(w.get("sf_pace", 1.0)), dt)
 		if fw.gives_up(w):
 			w.erase("fw_cut")
-			_wolf_pack_break_off()
-	pos.y = _ground_y(pos.x, pos.z, pos.y)
+			_wolf_pack_break_off(String(w.get("pack", "")))
+	pos.y = HandBars.height((w["pos"] as Vector3).y, _ground_y(pos.x, pos.z, pos.y), Vector2(pos.x, pos.z), dt)      # lane DG: up a pit's side, not in one frame
 	if fw != null:
 		pos.y = fw.feet_y(pos, pos.y)
 	w["pos"] = pos
@@ -3162,8 +3219,8 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 
 
 ## The id of the wolf already running in for its lunge ("" when the ring is whole).
-func _wolf_darter() -> String:
-	for o: Dictionary in _wolves:
+func _wolf_darter(pack: Array[Dictionary]) -> String:
+	for o: Dictionary in pack:
 		if bool(o["alive"]) and String(o.get("darting", "")) != "" and String(o["state"]) == "circle":
 			return String(o["id"])
 	return ""
@@ -3187,7 +3244,7 @@ func stand_down() -> int:
 		if bool(w["alive"]) and bool(w.get("aggro", false)):
 			n += 1
 	if _wolf_tokens != null:
-		_wolf_pack_break_off()
+		_wolf_pack_break_off("", true)
 	return n
 
 
@@ -3213,11 +3270,13 @@ func set_wolf_prowl(to: Vector3) -> bool:
 	if _flat_dist(at, _wolf_home) < 1.0:
 		return true
 	for w: Dictionary in _wolves:
-		if bool(w["alive"]) and bool(w["aggro"]):
+		if bool(w["alive"]) and bool(w["aggro"]) and not w.has("pack"):
 			return false
 	var by := at - _wolf_home
 	_wolf_home = Vector3(at.x, _ground_y(at.x, at.z, at.y), at.z)
 	for w: Dictionary in _wolves:
+		if w.has("pack"):
+			continue
 		var h: Vector3 = (w["home_pos"] as Vector3) + by
 		w["home_pos"] = Vector3(h.x, _ground_y(h.x, h.z, at.y), h.z)
 		w["patrol_points"] = (w["patrol_points"] as Array).map(func(p: Vector3) -> Vector3: return Vector3(p.x + by.x, _ground_y(p.x + by.x, p.z + by.z, at.y), p.z + by.z))
@@ -3227,9 +3286,9 @@ func set_wolf_prowl(to: Vector3) -> bool:
 	return true
 
 
-func _wolf_pack_break_off() -> void:
+func _wolf_pack_break_off(pack := "", every := false) -> void:
 	for o: Dictionary in _wolves:
-		if not bool(o["alive"]):
+		if not bool(o["alive"]) or (not every and String(o.get("pack", "")) != pack):
 			continue
 		_wolf_tokens.release(String(o["id"]), sim_time)
 		o["aggro"] = false
@@ -3350,8 +3409,8 @@ func _tick_stag(s: Dictionary, dt: float, near: Dictionary) -> void:
 			s["graze_phase"] = fmod(float(s["graze_phase"]) + dt * 0.85, TAU * 16.0)
 	s["walking"] = walking
 
-	pos = WalkRound.of(s).next(s["pos"], pos, dt)
-	pos.y = _ground_y(pos.x, pos.z, pos.y)
+	pos = WalkRound.of(s, false).next(s["pos"], pos, dt)
+	pos.y = HandBars.height((s["pos"] as Vector3).y, _ground_y(pos.x, pos.z, pos.y), Vector2(pos.x, pos.z), dt)
 	s["pos"] = pos
 	s["gait_phase"] = fmod(float(s["gait_phase"]) + dt * (1.2 + move_spd * 2.1), TAU * 16.0)
 	if move_spd > 0.5:
@@ -3765,8 +3824,9 @@ func wolf_hunger() -> float:
 func _alert_wolf_pack(spotter_id: String = "") -> void:
 	var n := 0
 	wolf_hunger()
+	var pack := String((_targets_by_id.get(spotter_id, {}) as Dictionary).get("pack", ""))
 	for w: Dictionary in _wolves:
-		if not bool(w["alive"]):
+		if not bool(w["alive"]) or String(w.get("pack", "")) != pack:
 			continue
 		n += 1
 		var was := bool(w["aggro"])

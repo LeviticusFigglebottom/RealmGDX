@@ -1,6 +1,7 @@
 // World helpers. Query helpers are pure; mutation helpers run only in APPLY/REDUCE (serial).
 #include <algorithm>
 #include "lairs.h"
+#include "pipeline.h"
 #include "world.h"
 
 namespace chr {
@@ -660,6 +661,7 @@ void World::rebuild_derived() {
     for (size_t i = events.size(); i-- > 0;) if (moves_a_border(events[i].kind)) { border_moved = events[i].tick; break; }
     sett_rng.clear();
     party_rng.clear();
+    if (routes.size() < settlements.size()) attach_place_roads(*this);   // places.cpp: a founded place's roads are not saved
     for (auto& s : settlements) s.households.clear();
     for (auto& h : households) if (h.flags & HF_ALIVE) settlement(h.settlement).households.push_back(h.id);
     for (auto& s : settlements) { rebuild_settlement_cache(s, false); s.buildings_dirty = true; }
@@ -1026,6 +1028,10 @@ i8 fact_valence(const World& w, const Person& p, const Event& e) {
         if (!home) return 0;
         if (e.payload[0] == SO_RESOLVED || e.payload[0] == SO_MOOT) return (i8)20;
         return (i8)-20;
+    case EK_PLACE_FOUNDED: case EK_PLACE_HELPED: case EK_PLACE_HELD: return home ? (i8)30 : (i8)cl(8 + t[T_KIND] / 8);
+    case EK_HOUSEHOLD_CAME: return home ? (i8)15 : 0;
+    case EK_HOUSEHOLD_LEFT: return home ? (i8)-12 : 0;
+    case EK_PLACE_RAIDED: return home ? (i8)-45 : (i8)cl(-10 - t[T_KIND] / 8);
     case EK_SITE_CLEARED: case EK_CARAVAN_RECOVERED: case EK_RECONCILED: case EK_DEBT_FORGIVEN:
         return home ? (i8)25 : 0;
     case EK_THREAT_ESCALATED: case EK_MONSTER_RAID: case EK_FEUD_ESCALATED: case EK_MISSING_PRESUMED_DEAD:

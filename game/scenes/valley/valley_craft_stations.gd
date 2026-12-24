@@ -247,6 +247,10 @@ func choices(station: String) -> Array:
 		_mend_row(out, sess, sc, slot)
 	if station == "kitchen":
 		_eat_row(out, sess, slot)
+	if station == "forge" and host != null and is_instance_valid(host):  # lane DG: the smith sells a mallet and a saw
+		var tools := ValleyWorks.of(host).tool_choice(slot)
+		if not tools.is_empty():
+			out.append(tools)
 	var scrap := sc.scrap_piece(sess, slot) if station == "forge" else null      # cloud SK act: smithing.act_melt
 	if scrap != null:
 		var coal := sc.shortfall(sess, slot, {"goods": {"timber": 1}, "flora": {}})
@@ -362,6 +366,11 @@ func _on_choice(id: String) -> void:
 	var res: Dictionary = {}
 	if id == "leave":
 		close()
+		return
+	if id == "works_tool":  # lane DG
+		last_result = ValleyWorks.of(host).buy_tool(_slot())
+		last_line = String(last_result["line"])
+		_present({"title": String(StationCraft.STATION_SPECS[st]["title"]), "text": last_line})
 		return
 	if id.begins_with("mode:"):
 		res = send(&"station_mode", {"station": st, "mode": id.substr(5)})

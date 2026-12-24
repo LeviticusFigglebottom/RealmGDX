@@ -39,6 +39,7 @@ static func of(lv: Node) -> ValleyLife:
 func register_all(_lv: Node) -> void:
 	add_provider("any_sword", AnySword.new())  # cloud PR: the levy's notice and the way to the recruiting serjeant (game/people/any_sword.gd)
 	add_provider("companions", ValleyCompanionLife.new())  # B2 part 3: recruit, follow, opinions, camp, gear
+	add_provider("earth_ways", EarthWays.new())  # lane DG: the ways digging matters (game/scenes/valley/dg/)
 	add_provider("council_hall", TownCouncilHall.new())  # cloud CT, V91: the council's chamber under its hall (game/world/townlife/council_hall.gd)
 	add_provider("entering", PlaceTroubles.new())  # cloud Y (G128): what is wrong in a town, found on coming into it (game/world/wild/entering)
 	add_provider("factions", ValleyFactionHall.new())  # the realm's hall: join, rank, council, members' door
