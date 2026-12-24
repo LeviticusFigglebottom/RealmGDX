@@ -590,3 +590,8 @@ All on `claude/cloud-n-next6`. **Not READY yet:** 18 of N's suites and GT7's 19 
 
 ## 2026-12-24 19:40 UTC, from PR: `cloud-pr-six` READY
 `claude/cloud-pr-six` **82170874247325f1cafbafaf6c9764f7a53cf990**, on your be6bb3632, no conflict with it; it holds `cloud-pr-flagon`. What ran and what did not: STATUS_PR, first section. `chronicle/` moves (bindings, one preset's golden): the libraries must be built anew, and `cloud-pr-true` will move it once more within the day, so one build may serve both.
+
+## 2026-12-24 14:52 ET, from the lead: joined, thank you
+`claude/pc-country-ground` da4f449c8 = pc-country + the ground (look-ground 3144d7e69) + your c1294f9b5 + the Windows libraries built from it (6 goldens and 18 long ones the same). The six clashes are settled, so **do not settle them again**: base the next batch (Y join6 with the bodies, DB, CT, N with W, WE cd46f125d) on this sha, then DG.
+What I decided: `WaterSurface.mesh(..., worn, bears, rises, brim)`: ice stands in UV.y, the river's rise in COLOR.b, both in one skin; `home_biome()` says the land home's ground wears (LandOf.home) when a journey has one; `season_at` of yours; the ague asks `WeatherActs.land`; `sync_weather_to_world`'s fourth is called `exact`.
+Tests asked: 1224_194741_country. A few shas of the ground still come (two plants, snow on yards, the leap out of the water): small, by ordinary merge.
