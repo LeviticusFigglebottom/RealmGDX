@@ -98,7 +98,7 @@ func _up(p: Variant, pl: ValleyPlaces, id: String) -> bool:
 func _beside(p: Variant, to: Vector3, m: float) -> float:
 	var left: float = await p.walk_keys(to, m, 20.0, true)
 	await p.frames(12)
-	if absf(to.y - (p.v as LivingValley).player_actor.global_position.y) > 1.6:      # he stands under it, or over it: the stair is another way
+	if absf(to.y - (p.v as LivingValley).player_actor.global_position.y) >= 2.2:      # the key's own measure (PoiBodyStand.acts_near): he stands under it, or over it: the stair is another way
 		return maxf(left, 9.0)
 	return left
 
@@ -165,7 +165,9 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	var look0 := String(pl.bodies.made_of(id)["vdigest"])
 	var none: bool = not (pl.store(v).place(id) as Dictionary).keys().any(func(k: String) -> bool: return k.begins_with(ValleyPlaces.DID))
 	_gate("BS8 " + kind, none and (pl.body_state(id, v)["marks"]["did"] as Dictionary).is_empty(), "planted: before any act none is told", look0)
-	for h: Dictionary in pl.bodies.hooks_of(id, "act"):
+	var acts := pl.bodies.hooks_of(id, "act")
+	acts.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return absf(a["pos"].y - at.y) < absf(b["pos"].y - at.y) - 0.5)      # what is up a stair last
+	for h: Dictionary in acts:
 		var choice := String(h["kind"]).get_slice(":", 1)
 		if not pl._choice_open(v, id, choice):
 			print("  act %s: not on its card just now" % choice)
@@ -237,7 +239,10 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	await p.frames(2)
 	var trots: String = p.hud_prompt()
 	await p.key("E")
-	await p.frames(90)
+	for i in 300:                                         # downhill she takes a little longer
+		await p.frames(1)
+		if i > 60 and absf(hb.speed) < 0.3:
+			break
 	var asked: bool = vm.is_mounted(v.local_slot) and absf(hb.speed) < 0.3 and String(p.hud_prompt()) == reads
 	_gate("BS11 " + kind, trots.contains(String(rec["title"])) and trots != reads and asked, "at a trot the key reins in and asks; the next one sets him down", "'%s' -> '%s', %.1f m/s" % [trots, p.hud_prompt(), hb.speed])
 	await p.key("E")

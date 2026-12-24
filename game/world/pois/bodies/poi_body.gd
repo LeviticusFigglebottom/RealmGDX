@@ -24,6 +24,7 @@ const EARTH: Array[String] = ["ground", "soil", "path", "sand", "ash", "char", "
 const SHIFTS := 8
 const DOWN_M := 3.0                      # as far as the land before its front may lie under its floor (oracle's cave, seed 5: 5 m, and a wall at the bank's end)
 const FALL_M := 4.5                      # a level body asks for evener ground than this, if there is any near (CT: 27 of 108 real places lay on more than 3.5)
+const OPEN_FALL_M := 3.6                 # ... and an open one, per ten metres of its half (hillfort, seed 5: 8.5 m under 32 m, and nobody got in)
 const UP_M := 2.5                        # ... or over it
 const SHIFT_M := 6.0
 const FRAY := 7                          # a ground patch frays out over so many voxels
@@ -183,6 +184,9 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 			if down > DOWN_M or down < -UP_M or hi - lo > FALL_M:
 				s += 60.0 + 20.0 * absf(down)
 				clear = false
+		elif hi - lo > OPEN_FALL_M * maxf(half.x, half.y) / 10.0:
+			s += 60.0                                            # too steep to walk up into, though it lies as the land lies
+			clear = false
 		s += (hi - lo) * (1.0 if open else 4.0)
 		s += 3.0 if k >= 16 else 0.0
 		s -= clampf(t.road_edge(mid.x, mid.y) - t.road_edge(at.x, at.y), -6.0, 6.0) * 0.15      # its back is to the wild
