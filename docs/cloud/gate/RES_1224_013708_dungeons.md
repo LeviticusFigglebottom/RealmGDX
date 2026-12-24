@@ -1,4 +1,4 @@
-# Result 1224_013708_dungeons (part, 8 to come, 01:53 UTC, by GT8)
+# Result 1224_013708_dungeons (part, 8 to come, 01:54 UTC, by GT8)
 - branch: claude/prod-content@98de7669; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -60,4 +60,6 @@ SUMMARY: 3 passed, 1 failed
 ```
 
 test_site_closed is not on this branch (it lives on the line of claude/prod-puzzles-by-hand), so it was not run here.
+
+**test_lord_halls LH3, read from the HALL lines:** every floor column is clear (0 low in all 50 halls). What hangs loose is mostly not rock: beast_nest 2 and 5 have one piece of `rope` each, 18 voxels, at y 8; lair 5 has 3 pieces, among them the same 18 voxels of rope and one single voxel of `drock` at (864, 54, 722). Only lair 2 is rock alone: 81 voxels of `drock` at (447, 54, 462).
 
