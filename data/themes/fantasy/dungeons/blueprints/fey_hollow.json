@@ -60,7 +60,8 @@
   }
  },
  "programme": {
-  "built_for": "grown, not built: the roots of an old tree drew back to make halls for the folk under the hill",
+  "built_for": "the folk under the hill",
+  "wild_origin": "This was grown and not built: the roots of an old tree drew back to make halls for the folk under the hill",
   "rooms": [
    {
     "purpose": "root_gate",

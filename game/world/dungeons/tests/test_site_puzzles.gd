@@ -59,6 +59,7 @@ func _run() -> void:
 	var vias := {}
 	var n_pz := 0
 	var n_plans := 0
+	var us := [0, 0, 0]                    # where the time goes: the plans, their riddles, the proofs
 	var n_main := 0
 	var bad: Array[String] = []
 	var nondet := ""
@@ -75,15 +76,21 @@ func _run() -> void:
 		for tier in range(1, 7):
 			for s in SEEDS:
 				var seed := 5000 + s * 7919 + tier * 131
+				var t_a := Time.get_ticks_usec()
 				var p := SiteDungeonPlanner.plan(_rec(kind, seed, tier), knobs, RU, TH)
+				us[0] += Time.get_ticks_usec() - t_a
 				n_plans += 1
 				var before := _canon(p)
+				t_a = Time.get_ticks_usec()
 				var doc := SitePuzzles.generate(p)
+				us[1] += Time.get_ticks_usec() - t_a
 				if _canon(p) != before or SiteDungeonPlanner.digest(p) != String(p.digest):
 					touched = "%s seed %d tier %d" % [kind, seed, tier]
 				if s == 0 and _canon(SitePuzzles.generate(p)) != _canon(doc):
 					nondet = "%s seed %d tier %d" % [kind, seed, tier]
+				t_a = Time.get_ticks_usec()
 				var chk := SitePuzzleSolver.check(p, doc)
+				us[2] += Time.get_ticks_usec() - t_a
 				for v: String in chk.violations:
 					if bad.size() < 12:
 						bad.append("%s/%d/t%d %s" % [kind, seed, tier, v])
@@ -98,7 +105,7 @@ func _run() -> void:
 					for sol: Dictionary in pz.solutions:
 						vias[String(sol.via)] = int(vias.get(String(sol.via), 0)) + 1
 					# replay the solver's own shortest path through act, one player command at a time
-					var sv := SitePuzzleSolver.solve(pz)
+					var sv: Dictionary = (chk.ways as Dictionary)[String(pz.id)]
 					if bool(sv.ok) and not SitePuzzleSolver.replay(pz, sv.path) and replay_bad == "":
 						replay_bad = "%s %s" % [pz.id, pz.family]
 					for c: Dictionary in pz.clues:
@@ -253,7 +260,7 @@ func _run() -> void:
 		"planted: two linked rings, one of them moved alone, are rejected (%d of the throws would be so)" % tight, str(c12.violations))
 
 	print("  sample: %s" % _sample(P))
-	_ok("T1", ms_total < 90000, "runtime under 90 s", "%d ms" % ms_total)
+	_ok("T1", ms_total < 90000, "runtime under 90 s", "%d ms: the plans %d, their riddles %d, the proofs %d" % [ms_total, us[0] / 1000, us[1] / 1000, us[2] / 1000])
 	print("=== %d passed, %d failed ===" % [_pass, _fail])
 	quit(0 if _fail == 0 else 1)
 

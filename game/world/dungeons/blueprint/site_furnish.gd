@@ -240,11 +240,13 @@ static func story_of(plan: Dictionary, lib: Dictionary, assigned: Dictionary, h:
 		var a: Dictionary = assigned[id]
 		if String(a.use) != String(a.purpose) and not reused.has([String(a.purpose), String(a.use)]):
 			reused.append([String(a.purpose), String(a.use)])
-	return {kind = String(plan.get("kind", "")), built_for = String(prog.get("built_for", "")), builder_culture = String(h.builder_culture),
+	return {kind = String(plan.get("kind", "")), built_for = String(prog.get("built_for", "")),
+		wild_origin = String(prog.get("wild_origin", "")), builder_culture = String(h.builder_culture),
 		years_ago = int(h.years_ago), breach_cause = String(h.breach_cause), faction = String(h.faction), reused = reused}
 
 
-## "Built by <culture> <years> years ago for <built_for>; <breach>; now <faction>, who use <purpose> as <use>."
+## "Built by <culture> <years> years ago for <built_for>. <breach>. It belongs to <faction> now, with the <purpose> made over
+## into the <use>." A place no hands made (no builder's culture) says how it came to be instead (`wild_origin`).
 ## Every word from data/themes/<theme>/dungeons/furnish_text.json; missing parts are left out.
 static func story_line(s: Dictionary) -> String:
 	var T := text()
@@ -253,7 +255,9 @@ static func story_line(s: Dictionary) -> String:
 	var cultures: Dictionary = T.get("cultures", {})
 	var factions: Dictionary = T.get("factions", {})
 	var causes: Dictionary = T.get("breach", {})
-	if String(s.built_for) != "":
+	if String(s.builder_culture) == "" and String(s.get("wild_origin", "")) != "":
+		parts.append(String(s.wild_origin))
+	elif String(s.built_for) != "":
 		var who := String(cultures.get(String(s.builder_culture), String(cultures.get("", ""))))
 		parts.append(String(tpl.get("built", "{built_for}")).format({who = who, years = int(s.years_ago), built_for = String(s.built_for)}))
 	if String(s.breach_cause) != "" and causes.has(String(s.breach_cause)):

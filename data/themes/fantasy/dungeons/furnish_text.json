@@ -4,10 +4,10 @@
  "theme": "fantasy",
  "doc": "Words of the furnish layer (game/world/dungeons/blueprint/site_furnish.gd): the generated one-line story of a site dungeon and the names of programme purposes that site_text.json does not name. docs/cloud/s/BLUEPRINTS.md.",
  "story": {
-  "built": "built by {who} {years} years ago for {built_for}",
-  "now": "now {faction} live here",
-  "reuse": ", who use the {purpose} as {use}",
-  "join": "; ",
+  "built": "Built by {who} {years} years ago for {built_for}",
+  "now": "It belongs to {faction} now",
+  "reuse": ", with the {purpose} made over into the {use}",
+  "join": ". ",
   "end": "."
  },
  "cultures": {
@@ -24,10 +24,10 @@
   "wellfolk": "the wellfolk"
  },
  "breach": {
-  "delving": "later delvers dug through it",
-  "collapse": "part of it fell in",
-  "flood": "a flood came through it",
-  "rebuild": "squatters walled parts of it anew"
+  "delving": "Later delvers dug through it",
+  "collapse": "Part of it fell in",
+  "flood": "A flood came through it",
+  "rebuild": "Squatters walled parts of it anew"
  },
  "factions": {
   "restless_dead": "the restless dead",
@@ -85,6 +85,10 @@
     "Names cut over a lintel, and under them a line of thanks to {who}, who made this place for {built_for}."
    ],
    "reveals": "Beneath it someone has scratched a small mark and an arrow, pointing to what they hid.",
+   "history_wild": [
+    "Words cut small into the rock by someone who had time: \"{wild_origin}.\"",
+    "A page in a dead man's coat, folded small: \"{wild_origin}.\""
+   ],
    "history_unknown": [
     "A worn inscription, most of it chipped away: only a count of years survives, {years} of them.",
     "Scratched tallies on the wall, rows of them, kept by someone who waited here a long time."

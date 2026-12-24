@@ -1,0 +1,87 @@
+extends SceneTree
+## A line of the feedback panel is never broken off in the middle: what its three lines do not hold comes after it.
+##   TW1 the longest first line of a place under ground is told whole, in order, no panel over three lines
+##   TW2 it stands long enough to be read
+##   TW3 a line that comes while a long one is unread: the new one first, and the old one whole after it
+##   TW4 in another place nothing more is said of the one before
+##   TW5 planted: as it was, the end of the line is never seen
+## godot --headless --path game --script res://tests/ui/test_toast_whole.gd
+
+const HudT := preload("res://scenes/valley/valley_hud.gd")
+
+var _good := 0
+var _bad := 0
+
+
+func _ok(cond: bool, what: String, detail := "") -> void:
+	_good += int(cond)
+	_bad += int(not cond)
+	print("  [%s] %s%s" % ["PASS" if cond else "FAIL", what, " -- " + detail if detail != "" else ""])
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	_run.call_deferred()
+
+
+## Every panel that stands until all is said: [words, visible lines, all lines, seconds].
+func _panels(hud: HudT) -> Array:
+	var out: Array = []
+	var lbl := hud._status_toast_lbl
+	var last := ""
+	for t in 2400:
+		if hud._status_toast_timer <= 0.0:
+			break
+		if lbl.text != last:
+			last = lbl.text
+			await process_frame
+			await process_frame
+			out.append([last, lbl.get_visible_line_count(), lbl.get_line_count(), 0.0])
+		out[-1][3] = float(out[-1][3]) + 0.05
+		hud.tick_hud_effects(0.05)
+	return out
+
+
+static func _all(panels: Array) -> String:
+	return " ".join(PackedStringArray(panels.map(func(p: Array) -> String: return String(p[0]).replace("\n", " "))))
+
+
+func _run() -> void:
+	root.size = Vector2i(1600, 900)
+	var hud: HudT = HudT.new()
+	root.add_child(hud)
+	await process_frame
+	await process_frame
+	hud.set_process(false)
+	# the longest line a place says at its door: its name, its room, its story, its kind and size, what it is known for
+	var plan := SitePresetProof.plan_for("house_that_counts")
+	var story := String(SiteFurnish.furnish(plan).story_line)
+	var long := "%s: the chapel. %s %s. The bells are rung for each of the dead, and they still count." % [SiteDungeonStory.title_name(plan, {}), story, SiteSize.label(plan)]
+	hud.show_toast(long)
+	var p: Array = await _panels(hud)
+	_ok(_all(p) == long and p.size() >= 2 and p.all(func(x: Array) -> bool: return int(x[1]) >= int(x[2]) and int(x[2]) <= 3), "TW1 told whole, in %d panels" % p.size(), str(p))
+	_ok(p.all(func(x: Array) -> bool: return float(x[3]) >= String(x[0]).length() / 25.0), "TW2 each stands as long as it takes to read")
+	hud.show_toast(long)
+	hud.tick_hud_effects(0.2)
+	hud.show_toast("The Hollow: a store of jars")
+	p = await _panels(hud)
+	var said := _all(p)
+	var at := 0
+	for w: String in long.split(". "):
+		at = said.find(w.trim_suffix("."), at)
+		if at < 0:
+			break
+	_ok(String(p[0][0]).begins_with("The Hollow") and at > 0 and p.all(func(x: Array) -> bool: return int(x[2]) <= 3), "TW3 the new line first, the old one whole after it", str(p))
+	hud.show_toast(long)
+	hud.toasts_anew()
+	hud.show_toast("The Borrowed Supper: the pantry of pegs")
+	p = await _panels(hud)
+	_ok(_all(p) == "The Borrowed Supper: the pantry of pegs", "TW4 another place: nothing more of the one before", str(p))
+	HudT.planted_cut = true
+	hud.show_toast(long)
+	p = await _panels(hud)
+	HudT.planted_cut = false
+	_ok(p.size() == 1 and int(p[0][1]) < int(p[0][2]), "TW5 planted: three lines and the rest gone is seen", str(p))
+	print("SUMMARY: %d/%d PASS, %d FAIL" % [_good, _good + _bad, _bad])
+	hud.free()
+	quit(0 if _bad == 0 else 1)

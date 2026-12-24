@@ -175,10 +175,13 @@ static func plan_secrets(plan: Dictionary, furnish: Dictionary) -> Dictionary:
 			continue
 		var RL := R.fork(200 + li)
 		var pick: Array = spots[RL.i(0, spots.size() - 1)]
-		var lines: Array = T.get("lore", {}).get("history" if String(st.get("built_for", "")) != "" else "history_unknown", [""])
+		var pool := "history" if String(st.get("built_for", "")) != "" else "history_unknown"
+		if String(st.get("builder_culture", "")) == "":        # no builder to thank and no years to count
+			pool = "history_wild" if String(st.get("wild_origin", "")) != "" else "history_unknown"
+		var lines: Array = T.get("lore", {}).get(pool, [""])
 		var line := String(lines[RL.fork(1).i(0, maxi(0, lines.size() - 1))]) if not lines.is_empty() else ""
 		(out.lore as Array).append({id = "lore:%d" % li, level = li, room = String(pick[0]), pos = pick[1], reveals = reveals,
-			text = line.format({built_for = String(st.get("built_for", "")), years = int(st.get("years_ago", 0)),
+			text = line.format({wild_origin = String(st.get("wild_origin", "")), built_for = String(st.get("built_for", "")), years = int(st.get("years_ago", 0)),
 				who = String((SiteFurnish.text().get("cultures", {}) as Dictionary).get(String(st.get("builder_culture", "")), ""))})
 				+ ((" " + _line(T, "lore", "reveals")) if reveals != "" else "")})
 	SitePreset.secrets_words(plan, furnish, out)      # a dungeon laid out by hand says it in its author's words

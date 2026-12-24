@@ -1005,6 +1005,13 @@ var toasts_cut := 0
 var toasts_stacked := 0
 var toasts_cut_lines: Array[String] = []
 var _toast_dur := 0.0
+## What did not go into the panel's lines is not cut off in the middle of a sentence: it waits here and comes when what
+## stands there has been read. A long line stands as long as it takes to read. (test_toast_whole)
+const TOAST_LINES := 3
+const TOAST_WAITING := 4
+const TOAST_READ_CPS := 22.0
+static var planted_cut := false      # tests only: as before, three lines and the rest gone
+var _toasts_waiting: Array[String] = []
 
 
 func show_toast(msg: String, duration := 3.5) -> void:
@@ -1022,10 +1029,18 @@ func show_toast(msg: String, duration := 3.5) -> void:
 			toasts_stacked += 1
 			var lines := Array(_status_toast_lbl.text.split("\n"))
 			lines.push_front(text)
-			text = "\n".join(PackedStringArray(lines.slice(0, TOAST_STACK)))
+			var top := lines.slice(0, TOAST_STACK)
+			while top.size() > 1 and not planted_cut and _toast_lines("\n".join(PackedStringArray(top))) > TOAST_LINES:
+				_toast_waits(String(top.pop_back()), true)
+			text = "\n".join(PackedStringArray(top))
 			duration = maxf(duration, _status_toast_timer)
 	elif unread and text != "" and _status_toast_lbl.text.split("\n").has(text):
 		return                                   # the same line again while it is still up
+	if not planted_cut and _toast_lines(text) > TOAST_LINES:
+		var head := _toast_head(text)
+		_toast_waits(text.substr(head.length()).strip_edges(), true)
+		text = head.strip_edges()
+	duration = maxf(duration, text.length() / TOAST_READ_CPS)
 	_toast_dur = duration
 	_status_toast_lbl.text = text
 	if shown_hook.is_valid() and msg.strip_edges() != "":
@@ -1039,12 +1054,56 @@ func show_toast(msg: String, duration := 3.5) -> void:
 	_sync_ambient_visibility()
 
 
+func _toast_lines(text: String) -> int:
+	var font := _status_toast_lbl.get_theme_font(&"font")
+	var fs := _status_toast_lbl.get_theme_font_size(&"font_size")
+	if font == null or text == "":
+		return 0
+	return roundi(font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, 518.0, fs).y / maxf(font.get_height(fs), 1.0))
+
+
+## As much of `text` as the panel holds: whole sentences, or whole words where one sentence is longer than that.
+func _toast_head(text: String) -> String:
+	for stops: Array in [[". ", "! ", "? "], [" "]]:
+		var at := text.length()
+		while at > 0:
+			var next := -1
+			for s: String in stops:
+				next = maxi(next, text.rfind(s, at - 1))
+			if next <= 0:
+				break
+			if _toast_lines(text.left(next + 1).strip_edges()) <= TOAST_LINES:
+				return text.left(next + 1)
+			at = next
+	return text
+
+
+func _toast_waits(line: String, first := false) -> void:
+	if line == "" or _toasts_waiting.has(line):
+		return
+	if first:
+		_toasts_waiting.push_front(line)
+	else:
+		_toasts_waiting.append(line)
+	_toasts_waiting = _toasts_waiting.slice(0, TOAST_WAITING)
+
+
+## He has come to another place: what was still to be said of the one before is not said here.
+func toasts_anew() -> void:
+	_toasts_waiting.clear()
+	_status_toast_timer = 0.0
+	if _status_toast_panel != null:
+		_status_toast_panel.visible = false
+
+
 func tick_hud_effects(dt: float) -> void:
 	var step := maxf(0.0, dt)
 	_tick_stamina_vignette(step)
 	if _status_toast_timer > 0.0:
 		_status_toast_timer = maxf(0.0, _status_toast_timer - step)
-		if _status_toast_timer <= 0.0 and _status_toast_panel != null:
+		if _status_toast_timer <= 0.0 and not _toasts_waiting.is_empty():
+			show_toast(_toasts_waiting.pop_front())
+		elif _status_toast_timer <= 0.0 and _status_toast_panel != null:
 			_status_toast_panel.visible = false
 
 	var target_on := _target_timer > 0.0 or _target_locked

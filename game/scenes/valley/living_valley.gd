@@ -123,6 +123,7 @@ var _in_dungeon := false
 ## Site dungeons (WIRING.md item 5): the room the banner last named in the site level the player is in, and a clock.
 var _site_room := ""
 var _site_room_t := 0.0
+var _site_told := ""                   # the place under ground the last room line was of
 var _dark_dread_override := false
 var _last_near_hearth := false
 var _look_key := ""                  # cloud L looks: the region biome blend last applied to the sky
@@ -3011,6 +3012,10 @@ func site_dungeon_room_tick(dt: float) -> String:
 	_site_room = rid
 	var b := world.site_dungeons.banner(slot, rid, local_slot)
 	if hud != null and not b.is_empty():
+		var told := "%s|%s" % [String(b.get("site_id", "")), String(b.get("title", ""))]
+		if _site_told != "" and _site_told != told:
+			hud.toasts_anew()                       # the words of the place he has left do not stand in this one
+		_site_told = told
 		var line := "%s: %s" % [String(b.get("title", "")), String(b.get("room_label", ""))]
 		if String(b.get("era_line", "")) != "":
 			line += ". " + String(b.era_line)

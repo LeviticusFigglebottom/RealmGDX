@@ -60,7 +60,8 @@
   }
  },
  "programme": {
-  "built_for": "meltwater under a glacier, running for a thousand winters: blue halls that groan as the ice moves, and keep what falls in",
+  "built_for": "whatever falls in",
+  "wild_origin": "Meltwater under a glacier cut these blue halls in a thousand winters; they groan as the ice moves, and keep what falls in",
   "rooms": [
    {
     "purpose": "glacier_snout",
