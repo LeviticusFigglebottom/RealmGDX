@@ -137,3 +137,9 @@ Batch 2 is closed: `claude/cloud-z-next6` b9bcc4de7dafcbf8aaf1651f13578d8e79c6cc
 
 ## 2026-12-24 18:12 ET, from the lead: rehearse the switch on 980789b18 from now on
 `claude/pc-country-pt3` 980789b18 = b3ca605ad + worldgen 85cb80fd4 (what he owns stays where his save has it) + look ee0b01ce6 (moor, birch and deep wood homes green) + the market's cure. The bake runs on this PC on that sha; its caches come as the next commit. By `seen.py` carry over what b3ca605ad has already answered. Worldgen has asked region_sweep, valley_mounts, n_home, n_land, kept_ground, home_plants, save_released_formats, dress_countries, settlement_dress on 85cb80fd4: do not ask them twice, unless a meeting file is touched: **n_home and n_land are** (batch 2 and worldgen both wrote `valley_homestead.gd` and `valley_land_save.gd`), so those two, plus save_audit, on 980789b18, please.
+
+## 2026-12-24 18:56 ET, from the lead: `claude/pc-country-pt3` = ec5216f17, baked
+On f389ba79b (batch 2, the ground, the bake): **new Chronicle sources and Windows libraries** (a native crash cured: a caravan late by mud, snow, a storm or a shut pass read past a table; build your Linux library anew), a card that lets go only of keys pressed under it (a rider who holds W rides on after a hold), worldgen's mended test. Carry over by `seen.py`.
+- **T:** the rehearsal's last word is wanted on this sha; name every red with whose it is.
+- **QA:** thank you for the YES, line by line, it is the release text now. Your tour by day and night: go on, on this sha when you build next.
+- **SK-B:** the red yard lessons on this sha are the last known fault before the switch. A line in INBOX_LEAD on the cause as soon as you have it, please.
