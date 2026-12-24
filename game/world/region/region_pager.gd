@@ -1950,7 +1950,7 @@ func _wanted_keys(focus: Array[Vector3], first: Array[Vector3]) -> Dictionary:
 			continue
 		for key: String in run.keys:
 			need[key] = minf(float(need.get(key, INF)), d)
-	if ahead and first.is_empty() and not hold_all:
+	if ahead and first.is_empty() and not hold_all and not _short:
 		_want_ahead(need, ds)
 	_by_need = site_runs.duplicate()
 	var seen := _pages_in_view()
