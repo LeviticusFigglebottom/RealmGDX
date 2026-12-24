@@ -4,6 +4,15 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2026-12-24 02:20 UTC: new session started (fresh account).** The branch shas below match origin. Joining `cloud-n-trunk` 27c9646b2 (it holds `cloud-n-full` and `cloud-n-places`) to `cloud-z-next6` 9431500c1 on `claude/cloud-n-next6`; then the month's reds with W.
 
+## Now (sixth session, 24 December; kept true)
+| Branch | What | State |
+| --- | --- | --- |
+| `claude/cloud-n-next6` | `cloud-n-trunk` (= `-full` + `-places`) on `cloud-z-next6` 9431500c1 | **WIP.** 15 files settled by hand; 2,754 scripts load, unit tests green so far, the end-to-end tests run now |
+| `claude/cloud-n-with-w` | W's `cloud-w-next6` 143c1e1ee + the above + `cloud-n-roles` | **WIP.** One rule for the price of a trade out of W's and mine; the month and its three reds are measured here |
+
+What the join changed: her keep (hunger, shoes, slate) counts for each of WE's horses, and a stolen or a taken one is billed to nobody; the season moves a lot's price as it moves the board's; a beast hunted with the bow falls under U's forest law and the journey's rule on gathering.
+**To W:** `tests/w_ledger/test_w_ledger_barter.gd` does not load on your 143c1e1ee (`var gave` twice in one scope, lines 173 and 239). Cured on `cloud-n-with-w`.
+
 **2026-12-22 16:58 UTC: new session started.** Handoff shas checked against the repository: `cloud-n-review` 6986c59e and the six parts match.
 
 ### Fifth session, 2026-12-23: read this first
