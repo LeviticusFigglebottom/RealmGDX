@@ -1,1 +1,1 @@
-{"req": "1224_171704_worldgen", "name": "data_tools", "wt": "/home/user/w/mbase", "cmd": "bash tools/ci/data_tools_ci.sh", "guard": 2400, "mem": 2.5}
+{"req": "1224_171704_worldgen", "name": "data_tools.on_8436e257", "wt": "/home/user/w/mbase", "cmd": "bash tools/ci/data_tools_ci.sh", "guard": 2400, "mem": 2.6}

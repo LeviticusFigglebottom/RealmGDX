@@ -4,7 +4,7 @@
 
 **Session of 24 December, second one (since 17:06 UTC, after the usage limit; a fresh box). Next steps, in the lead's order (INBOX 24 Dec 12:10 ET, 23 Dec 19:20 ET):**
 1. New requests on claude/pc-playtest3, claude/prod-motion-shoulders, claude/prod-weapons-aim, claude/prod-ui-player-words go first, whenever they come.
-2. 1224_173557_country, 1224_030402_worldgen (prod-worldgen-shapes), 1224_171704_worldgen (prod-worldgen-home f9c0508b), 1224_023229_worldgen (water).
+2. 1224_173557_country, 1224_030402_worldgen (prod-worldgen-shapes), 1224_180226_worldgen and 1224_171704_worldgen (prod-worldgen-home 8436e257), 1224_023229_worldgen (water).
 3. (1224_171650_weapons is done.) 1224_025705_chart-survey, 1224_173052_creatures and 025722_chart-survey-b (they replace 005753), then the leftovers of 23 December in the table.
 Each RES file continued today has today's rows on top and the earlier sessions' part below under a heading of its own.
 

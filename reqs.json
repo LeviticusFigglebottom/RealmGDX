@@ -54,5 +54,9 @@
  "1224_173557_country": {
   "branch": "claude/pc-country",
   "commit": "7b80328fc"
+ },
+ "1224_180226_worldgen": {
+  "branch": "claude/prod-worldgen-home",
+  "commit": "8436e2571"
  }
 }
