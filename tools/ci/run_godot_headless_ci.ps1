@@ -638,6 +638,10 @@ $godotSuites = @(
     @{ Name = "test_town_home_journey"; Script = "res://tests/townlife/test_town_home_journey.gd" },
     # Cloud CT, V45: the rooms behind the trade houses, the keeper at work, one job done in each (about 5 min).
     @{ Name = "test_town_trade_rooms"; Script = "res://tests/townlife/test_town_trade_rooms.gd" },
+    # Cloud CT, V91/A52: the council's chamber: the keeper, the sitting evening, listen, speak, the vote and its effect (about 5 min).
+    @{ Name = "test_town_council_hall"; Script = "res://tests/townlife/test_town_council_hall.gd" },
+    # The same chamber against a session without a world: the chosen councillor, ballots, two players, 22:00, the stall toll (under a minute).
+    @{ Name = "test_town_council_session"; Script = "res://world/townlife/tests/test_town_council_session.gd" },
     # Cloud X defeat frame: the lost hours behind the card: the same hash as in one call, no frame over 0.1 s, and a second
     # blow, a save, a load and leaving in the middle (about 2 min).
     @{ Name = "test_defeat_frame"; Script = "res://tests/life/test_defeat_frame.gd" },
@@ -732,10 +736,19 @@ $godotSuites = @(
     @{ Name = "test_town_credit"; Script = "res://world/townlife/tests/test_town_credit.gd" },
     # Cloud CT, A48: what a prayer gives, once a day, with an end and a number (pure).
     @{ Name = "test_town_blessing"; Script = "res://world/townlife/tests/test_town_blessing.gd" },
+    # Cloud CT, A110: the fair's rules (the four days, the rare things, the butts' and the ring's odds), pure.
+    @{ Name = "test_town_fair"; Script = "res://world/townlife/tests/test_town_fair.gd" },
+    # Cloud CT, A51: the election day's rules (the days, the roll, who wins, once per election, the chair), pure.
+    @{ Name = "test_town_election"; Script = "res://world/townlife/tests/test_town_election.gd" },
+    @{ Name = "test_town_election_session"; Script = "res://world/townlife/tests/test_town_election_session.gd" },
     # Cloud CT: Belorgard's businesses from New Journey by player commands (shut at dusk, sleep, buy, haggle, work, save, steal).
     @{ Name = "test_town_life_journey"; Script = "res://tests/townlife/test_town_life_journey.gd" },
     @{ Name = "test_town_work_time"; Script = "res://tests/townlife/test_town_work_time.gd" },
+    # Cloud CT, S12: eight cards that said something happened now take their time and give their skill or coin, or are shut with the reason.
+    @{ Name = "test_cards_keep_their_word"; Script = "res://tests/townlife/test_cards_keep_their_word.gd" },
     @{ Name = "test_town_market_day"; Script = "res://tests/townlife/test_town_market_day.gd" },
+    @{ Name = "test_town_fair_day"; Script = "res://tests/townlife/test_town_fair_day.gd" },
+    @{ Name = "test_town_election_day"; Script = "res://tests/townlife/test_town_election_day.gd" },
     @{ Name = "test_town_givers"; Script = "res://tests/townlife/test_town_givers.gd" },
     # Cloud CT, A40 and V109: a stall of his own founded, staffed and run for two weeks by keys.
     @{ Name = "test_town_own_week"; Script = "res://tests/townlife/test_town_own_week.gd" },
@@ -778,11 +791,14 @@ $godotSuites = @(
     # The six forms built last (scenic_forms_d.gd): whole, bounded, solid where they are hard, the same each time (headless, seconds).
     @{ Name = "test_wild_scenic_forms_d"; Script = "res://tests/wild/test_wild_scenic_forms_d.gd" },
     @{ Name = "test_we_places"; Script = "res://tests/we/test_we_places.gd" },
+    @{ Name = "test_we_camp"; Script = "res://tests/we/test_we_camp.gd" },
+    @{ Name = "test_we_places_journey"; Script = "res://tests/we/test_we_places_journey.gd" },
     @{ Name = "test_place_bodies"; Script = "res://tests/wild/test_place_bodies.gd" },
     # Cloud SK's eight strange places: the isle climbed, the garden walked through, the shrine's two hours, the lake that keeps off, water that climbs (~1 min).
     @{ Name = "test_sk_bodies"; Script = "res://tests/sk/test_sk_bodies.gd" },
     @{ Name = "test_place_bodies_walk"; Script = "res://tests/wild/test_place_bodies_walk.gd" },
     @{ Name = "test_place_bodies_stand"; Script = "res://tests/wild/test_place_bodies_stand.gd" },
+    @{ Name = "test_ct_bodies"; Script = "res://tests/bodies/test_ct_bodies.gd" },
     # cloud Y: each land's two scenic places stand wherever the land lies, near enough to a road to be met (six real countries, ~2 min).
     @{ Name = "test_wild_scenic_lands"; Script = "res://tests/wild/test_wild_scenic_lands.gd" },
     # The same as a player meets one: REALM_REGION=1 set by the test, by keys to the nearest, its card, a load (about 10 min).

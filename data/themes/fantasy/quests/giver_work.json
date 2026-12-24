@@ -6,6 +6,15 @@
  "only_own": [
   "odile_vane"
  ],
+ "deputies_doc": "A giver who can be called to the host (RealmWatch) leaves his list with the first of `keys` who is in town: that person asks in his place until he is back, for good when he fell. {first} is the giver's given name, {offer} his words, read from the list. Work whose word would have to go to somebody who is away is not given out.",
+ "deputies": {
+  "rowan_ash": {
+   "keys": ["lyra_fenwick", "garren_pike", "edyth_barrow"],
+   "levy": "\"{first} marched with the host and left me the guild's list. I read it as it stands.\" {offer}",
+   "fell": "\"{first} is not coming back. Somebody has to hold the guild's list, so I hold it. I read it in {first}'s words.\" {offer}",
+   "done": "\"I will write on {first}'s list that it was done, and who did it.\" The guild's coppers are counted out twice, the way {first} does it."
+  }
+ },
  "words": {
   "turn_in": "It's done: {title}",
   "days": "{n} days to do it in",

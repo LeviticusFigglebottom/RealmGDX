@@ -22,6 +22,9 @@ var absent: Dictionary = {}
 var sick: Dictionary = {}
 const SICK := "sick"
 const SICK_IN := "sick_in"         # and in foul weather
+## Residents asked to stand elsewhere for some hours (store key -> {zone, activity}): the hustings and its crowd on an election
+## day (TownElection sets it, and clears it when the town has other cares). Those away with the levy stay away.
+var posted: Dictionary = {}
 ## B5: people of the active theme who are not here now (their row's `when`, ThemeLife): key -> true, kept by ThemeSites.
 var hidden: Dictionary = {}
 ## The town's TownPressure reason tokens (PersonStore.town_reasons, worst first). `town_acts` in the residents data
@@ -192,6 +195,10 @@ func at_person(person: Dictionary, minute: int, market_day: bool = false) -> Dic
 		return {"zone": "crossroads", "activity": "road_traffic", "source": "absent",
 			"brain_state": String(absent[String(person["key"])]), "brain_zone": ""}
 	var res := at(String(person["row_key"]), minute, market_day, int(person.get("shift_min", 0)))
+	if posted.has(String(person.get("key", ""))):
+		res.merge(posted[String(person["key"])] as Dictionary, true)
+		res["source"] = "posted"
+		return res
 	if _town_rules.is_empty():
 		return res
 	var reasons := current_town_reasons()

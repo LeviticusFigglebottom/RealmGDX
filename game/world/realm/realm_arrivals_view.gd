@@ -679,6 +679,9 @@ func card_spec(walker_id: String, notice: Dictionary = {}) -> Dictionary:
 func _on_card_choice(choice_id: String) -> void:
 	var w: Walker = walkers.get(_card_ref, null)
 	var rc := collectors()
+	if w != null and rc != null and choice_id == "why" and String(w.spec.role) == "toll_keeper":
+		_card.present(card_spec(_card_ref, {"title": String(w.spec.get("name", "")), "text": rc.toll_answer(local_slot())}))
+		return
 	if w != null and rc != null and String(w.spec.role) == "toll_keeper" and choice_id in ["pay", "owe", "refuse"]:
 		_card.dismiss()
 		_toast(String((rc.refuse_toll(local_slot()) if choice_id == "refuse" else rc.pass_toll(local_slot())).get("text", "")))
