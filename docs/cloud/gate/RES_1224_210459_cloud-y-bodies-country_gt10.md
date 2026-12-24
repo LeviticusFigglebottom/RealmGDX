@@ -12,6 +12,9 @@ Part 3, the one real red: **standing_stones, the ritual cannot be done** (BS3): 
 
 Part 4, the one real red: **mushroom_hollow is not the same after F5 and F9** (BS5): the store holds the same acts (did_caps, did_gift), but the voxels differ (fb65955a before, 4f7a5e00 after). Both reds, this and the standing stones' ritual, run once more in the row "both_reds".
 
+The pairs (both kinds placed in each):
+- slot_canyon, floodgate: 19 of 20. **slot_canyon cannot be walked into by keys** (BS6): four tries, he stands at (625.9, 34.9, 174.3), its inside is at (614.4, 34.9, 183.6), 14.8 m on. floodgate is green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_place_bodies_stand (part_3) | 61661e52 | **FAIL** rc=1 | 723 | 4.6 | 0 |
