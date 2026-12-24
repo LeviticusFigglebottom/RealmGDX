@@ -296,7 +296,3 @@ static func parts(spec: Dictionary) -> Array:
 
 static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
 	D.part_draw(id, c, spec)
-
-
-static func node_part(id: String, spec: Dictionary) -> Node3D:
-	return D.node_of(id, spec)

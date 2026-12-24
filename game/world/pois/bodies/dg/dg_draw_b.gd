@@ -713,19 +713,18 @@ static func lean_to(f: Frame, w: float, d: float, hv: float, skin_role: String, 
 			f.box("cloth", Vector3(0.25, 0.0, -d * 0.5 + 0.3), Vector3(w * 0.5 - 0.3, 0.2, 0.0))
 
 
-## The way in from the front, x across and z0..z1 along: trodden earth flush with the grass, and where the land falls away
-## under a level body, steps cut down to it.
+## The way in from the front, x across and z0..z1 along: trodden earth flush with the grass, frayed at its rim. (Where
+## the land falls away under a level body, its bank goes down by itself.)
 static func tread(c: PoiCanvas, spec: Dictionary, x: float, z0: float, z1: float, hw: float) -> void:
 	for k in range(c.vk(z0), c.vk(z1)):
 		var zz := (float(k - c.cz) + 0.5) * S
 		if zz > z1 - 3.0 and PoiBody.land_at(spec, x, zz) < -0.15:
-			break                                   # here the steps begin
+			break                                   # here the bank begins
 		for i in range(c.vi(x - hw), c.vi(x + hw)):
 			var u := absf((float(i - c.cx) + 0.5) * S - x) / hw
 			var ends := maxf(1.0 - (zz - z0) / 1.2, 0.0) + maxf(1.0 - (z1 - zz) / 1.6, 0.0)
 			if u * u * 0.9 + ends * 0.7 + (VoxelVolume.value_noise(float(i) / 5.0, float(k) / 7.0, c.seed_v + 13) - 0.5) * 1.1 < 0.62 and c.vol.get_voxel(i, c.gy, k) == 0:
 				c.vol.fill_column(i, k, 1, c.gy - 1, c.shade("path", i / 5, k / 5))
-	PoiBody.steps(c, spec, Vector2(x, maxf(z0, z1 - 3.0)), Vector2(x, z1), hw, "path")
 
 
 ## A flat spread with uneven edges, a voxel thick: trodden ground, mud, ash.
@@ -881,15 +880,18 @@ static func lantern(c: PoiCanvas, p: Vector3, lit: bool, rng := 8.0, energy := 1
 	c.fill("lamp" if lit else "dark", i - 1, y - 4, k - 1, i + 1, y - 3, k + 1)
 	c.fill("iron", i - 1, y - 5, k - 1, i + 1, y - 5, k + 1)
 	if lit:
-		c.light(c.at_m(i, y - 4, k), c.pal.color_of(c.ids("lamp")[0]).lerp(c.pal.color_of(c.ids("ember")[0]), 0.3), energy, rng)
+		c.lamp_light("lamp", c.at_m(i, y - 4, k), energy, rng)
 
 
 ## A second canvas over the same ground for what is seen and bars nobody: rigging, rags, reeds, stakes, small litter. It
 ## is drawn along with the body and becomes a still part without walls (`dress_part`, `dress_draw`), so that what one
 ## walks on stays plain for the feet. It shares the body's free places, lamps and hooks.
 static func dress(c: PoiCanvas, spec: Dictionary) -> PoiCanvas:
-	var e := PoiCanvas.new(c.style, c.half, float(c.sy - 4 - c.gy) * S, float(c.gy) * S, c.seed_v, c.state, c.gore)
+	# (The canvas may be wider than the body: its bank lies round it.)
+	var wide := Vector2(float(c.sx - PoiCanvas.BORDER * 2 - 8), float(c.sz - PoiCanvas.BORDER * 2 - 8)) * S * 0.5
+	var e := PoiCanvas.new(c.style, wide, float(c.sy - 4 - c.gy) * S, float(c.gy) * S, c.seed_v, c.state, c.gore)
 	e._salt = 7000
+	e.half = c.half
 	e.stand = c.stand
 	e.taken = c.taken
 	e.lights = c.lights
@@ -901,7 +903,10 @@ static func dress(c: PoiCanvas, spec: Dictionary) -> PoiCanvas:
 
 ## Light of a role's own colour (lamp, ember, cold): the palette is the theme's, no colour stands here.
 static func glow(c: PoiCanvas, r: String, p: Vector3, energy := 1.0, rng := 6.0) -> void:
-	c.light(p, c.pal.color_of(c.ids(r)[0]).lerp(c.pal.color_of(c.ids("ember")[0]), 0.3 if r == "lamp" else 0.0), energy, rng)
+	if r in ["lamp", "ember", "glow", "crystal"]:
+		c.lamp_light(r, p, energy, rng)
+	else:
+		c.light(p, c.pal.color_of(c.ids(r)[0]), energy, rng)
 
 
 ## What the wind moves: a part with its pivot at `at` (metres), drawn by `strokes(canvas)` round that pivot, turning about
@@ -912,14 +917,7 @@ static func sway(spec: Dictionary, id: String, at: Vector3, axis: Vector3, half:
 	(spec["_moves"] as Array).append({"id": id, "at": at, "axis": axis, "motion": "sway", "rate": rate, "amp": amp, "half": half, "height": over, "footing": under, "solid": false, "strokes": strokes})
 
 
-## Smoke over a hearth where somebody is: particles, a part that is no voxel.
-static func smoke(spec: Dictionary, at: Vector3, thick := false) -> void:
-	if not spec.has("_moves"):
-		spec["_moves"] = []
-	(spec["_moves"] as Array).append({"id": "smoke" if not thick else "smoke_thick", "at": at, "node": true})
-
-
-## Everything of a body that is a part: its dress, what sways, its smoke. (`draw` has told the spec what there is.)
+## Everything of a body that is a part: its dress, what sways. (`draw` has told the spec what there is.)
 static func parts_of(spec: Dictionary) -> Array:
 	var out := dress_part(spec)
 	for m: Dictionary in spec.get("_moves", []):
@@ -936,34 +934,6 @@ static func part_draw(id: String, c: PoiCanvas, spec: Dictionary) -> void:
 	for m: Dictionary in spec.get("_moves", []):
 		if String(m["id"]) == id and m.has("strokes"):
 			(m["strokes"] as Callable).call(c)
-
-
-static func node_of(id: String, _spec: Dictionary) -> Node3D:
-	if not id.begins_with("smoke"):
-		return null
-	var sm: Dictionary = (WaysideModel.doc().get("looks", {}) as Dictionary).get("smoke", {})
-	var p := CPUParticles3D.new()
-	p.amount = int(sm.get("amount_thick", 24)) if id == "smoke_thick" else int(sm.get("amount", 10))
-	p.lifetime = float(sm.get("lifetime_s", 6.0))
-	p.preprocess = p.lifetime
-	p.direction = Vector3.UP
-	p.spread = 9.0
-	p.gravity = Vector3(0.2, 0.3, 0.05)
-	p.initial_velocity_min = 0.35
-	p.initial_velocity_max = 0.65
-	p.scale_amount_min = 0.4
-	p.scale_amount_max = 1.3
-	var qm := QuadMesh.new()
-	qm.size = Vector2(0.7, 0.7)
-	var mat := StandardMaterial3D.new()
-	var cv: Array = sm.get("colour", [0.5, 0.5, 0.5, 0.35])
-	mat.albedo_color = Color(float(cv[0]), float(cv[1]), float(cv[2]), float(cv[3]))
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	qm.material = mat
-	p.mesh = qm
-	return p
 
 
 ## The last thing a body does: what of it holds by nothing falls, first of the body, then of its dress - a shroud whose mast
@@ -1013,7 +983,7 @@ static func dress_part(spec: Dictionary) -> Array:
 	var e: PoiCanvas = spec.get("_dress")
 	if e == null:
 		return []
-	return [{"id": "dress", "at": Vector3.ZERO, "axis": Vector3.UP, "motion": "still", "half": e.half, "height": float(e.sy - 4 - e.gy) * S, "footing": float(e.gy) * S, "solid": false}]
+	return [{"id": "dress", "at": Vector3.ZERO, "axis": Vector3.UP, "motion": "still", "half": Vector2(float(e.sx - PoiCanvas.BORDER * 2 - 8), float(e.sz - PoiCanvas.BORDER * 2 - 8)) * S * 0.5, "height": float(e.sy - 4 - e.gy) * S, "footing": float(e.gy) * S, "solid": false}]
 
 
 static func dress_draw(c: PoiCanvas, spec: Dictionary) -> void:

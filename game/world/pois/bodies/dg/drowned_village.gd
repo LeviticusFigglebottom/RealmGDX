@@ -343,7 +343,7 @@ static func _loft(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, x: float, z: flo
 	var tie := f.w(Vector3(front * 1.0, eave + d * 0.5 * D.pitch(c) - 0.35, 0.0))
 	if D.alive(c):
 		D.lantern(c, tie, true, 9.0)
-		D.smoke(spec, f.w(Vector3(-front * (w * 0.5 + 0.4), eave + d * 0.5 * D.pitch(c) + 1.4, 0.0)))
+		c.hook("smoke", f.w(Vector3(-front * (w * 0.5 + 0.4), eave + d * 0.5 * D.pitch(c) + 1.4, 0.0)))
 		# Eel traps on a line under the gable, the catch over a pole.
 		for q in 4:
 			var p := f.w(Vector3(front * (w * 0.5 + 0.35), eave + 1.0, -2.6 + float(q) * 0.5 + (2.9 if q > 1 else 0.0)))
@@ -511,7 +511,3 @@ static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
 		if q > 1:
 			c.disc("dark", c.cx, c.cz, maxf(r * 8.0 - 1.6, 0.6), c.vy(y), c.vy(y), 1)
 	f.bar("iron", Vector3(0.0, -1.0, 0.0), Vector3(0.0, -1.35, 0.0), 0.16)
-
-
-static func node_part(id: String, spec: Dictionary) -> Node3D:
-	return D.node_of(id, spec)

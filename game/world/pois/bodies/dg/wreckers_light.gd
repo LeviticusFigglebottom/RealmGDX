@@ -176,7 +176,9 @@ static func _hut(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, p: Dictionary, li
 	for q3 in 3:
 		var wx := (float(q3) - 1.0) * 1.15
 		f.box("trim", Vector3(wx - 0.46, 1.0, d * 0.5 + 0.02), Vector3(wx + 0.46, 2.0, d * 0.5 + 0.2))
-		f.box("lamp" if lived else "dark", Vector3(wx - 0.32, 1.12, d * 0.5 + 0.05), Vector3(wx + 0.32, 1.88, d * 0.5 + 0.22))
+		f.box("dark", Vector3(wx - 0.32, 1.12, d * 0.5 + 0.05), Vector3(wx + 0.32, 1.88, d * 0.5 + 0.22))
+		if lived:
+			c.pane(c.vi(x + wx - 0.3), c.vy(1.12), c.vk(z + d * 0.5 + 0.12), c.vi(x + wx + 0.3) - 1, c.vy(1.88) - 1, c.vk(z + d * 0.5 + 0.12))
 		f.box("timber", Vector3(wx - 0.05, 1.12, d * 0.5 + 0.05), Vector3(wx + 0.05, 1.88, d * 0.5 + 0.24))
 	o.box("timber", Vector3(-1.3, 2.1, d * 0.5 + 0.15), Vector3(1.3, 2.36, d * 0.5 + 0.28))
 	if lived:
@@ -200,7 +202,7 @@ static func _hut(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, p: Dictionary, li
 	c.take(t.at.x, t.at.z, 0.6, 1.0)
 	_chests(c, e, p, raided)
 	if lived:
-		D.smoke(spec, f.w(Vector3(-0.8, hv + 1.4, -0.8)))
+		c.hook("smoke", f.w(Vector3(-0.8, hv + 1.4, -0.8)))
 	o.box("iron", Vector3(-0.95, hv + 0.3, -0.95), Vector3(-0.65, hv + 1.3, -0.65))
 
 
@@ -223,7 +225,8 @@ static func _hut_top(c: PoiCanvas, _e: PoiCanvas, f: D.Frame, how: int, w: float
 		2:
 			f.box("plank", Vector3(-w * 0.32, hv + 0.3, -d * 0.5), Vector3(w * 0.32, hv + 1.9, d * 0.14))
 			f.box("trim", Vector3(-w * 0.2, hv + 0.8, d * 0.12), Vector3(w * 0.2, hv + 1.55, d * 0.17))
-			f.box("lamp" if c.state in ["occupied", "intact"] else "dark", Vector3(-w * 0.14, hv + 0.9, d * 0.12), Vector3(w * 0.14, hv + 1.45, d * 0.19))
+			f.box("dark", Vector3(-w * 0.14, hv + 0.9, d * 0.12), Vector3(w * 0.14, hv + 1.45, d * 0.19))
+			c.pane(c.vi(f.at.x - w * 0.14), c.vy(hv + 0.9), c.vk(f.at.z + d * 0.17), c.vi(f.at.x + w * 0.14) - 1, c.vy(hv + 1.45) - 1, c.vk(f.at.z + d * 0.17))
 			f.box("timber", Vector3(-w * 0.38, hv + 1.9, -d * 0.55), Vector3(w * 0.38, hv + 2.05, d * 0.2))
 
 
@@ -357,7 +360,3 @@ static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
 	for s: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
 		f.box("iron", Vector3(s.x * 0.32 - 0.06, -1.6, s.y * 0.32 - 0.06), Vector3(s.x * 0.32 + 0.06, -0.85, s.y * 0.32 + 0.06))
 	f.box("iron", Vector3(-0.38, -1.75, -0.38), Vector3(0.38, -1.6, 0.38))
-
-
-static func node_part(id: String, spec: Dictionary) -> Node3D:
-	return D.node_of(id, spec)

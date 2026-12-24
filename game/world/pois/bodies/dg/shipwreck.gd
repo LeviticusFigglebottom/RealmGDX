@@ -415,7 +415,7 @@ static func _beach(solid: PoiCanvas, c: PoiCanvas, spec: Dictionary, way: float)
 		D.put(c, "bedroll", sx - 0.7, 9.7, 0, {})
 		c.take(sx, 9.8, 2.2, 1.9)
 		D.put(c, "fire", sx - way * 3.0, 11.0, 0, {})
-		D.smoke(spec, Vector3(sx - way * 3.0, 0.5, 11.0))
+		solid.hook("smoke", Vector3(sx - way * 3.0, 0.5, 11.0))
 		var sl := D.Frame.new(c, Vector3(sx + way * 1.4, 0.0, 6.9))
 		sl.boards("plank", Vector3(-1.1, 0.2, -0.5), Vector3(1.1, 0.7, 0.5), 1, 0.25)
 		sl.bar("timber", Vector3(-1.4, 0.1, -0.5), Vector3(1.4, 0.1, -0.5), 0.2)
@@ -434,7 +434,3 @@ static func parts(spec: Dictionary) -> Array:
 
 static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
 	D.part_draw(id, c, spec)
-
-
-static func node_part(id: String, spec: Dictionary) -> Node3D:
-	return D.node_of(id, spec)

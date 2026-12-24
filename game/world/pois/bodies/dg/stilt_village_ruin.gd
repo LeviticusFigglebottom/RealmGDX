@@ -163,7 +163,7 @@ static func _hall(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, z: float, gone: 
 		g.boards("plank", Vector3(1.0, 0.0, 1.2), Vector3(2.2, 0.25, 1.9), 0, 0.3, 0.3)
 	if D.alive(c):
 		D.glow(c, "ember", h.w(Vector3(hx, 0.8, hy)), 1.5, 7.0)
-		D.smoke(spec, g.w(Vector3(hx, hv + d * 0.5 * D.pitch(c) + 0.4, hy)))
+		c.hook("smoke", g.w(Vector3(hx, hv + d * 0.5 * D.pitch(c) + 0.4, hy)))
 		h.box("hide", Vector3(-2.3, 0.0, 1.2), Vector3(-1.5, 0.25, 3.0))
 		h.box("cloth", Vector3(-2.2, 0.25, 1.3), Vector3(-1.6, 0.35, 2.3))
 	for q2 in 4:
@@ -305,7 +305,3 @@ static func parts(spec: Dictionary) -> Array:
 
 static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
 	D.part_draw(id, c, spec)
-
-
-static func node_part(id: String, spec: Dictionary) -> Node3D:
-	return D.node_of(id, spec)

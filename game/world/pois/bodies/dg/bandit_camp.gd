@@ -133,17 +133,16 @@ static func _lookout(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, x: float, hig
 	c.hook("person:lookout", f.w(Vector3(0.1, 0.0, 0.2)))
 
 
-## Trodden earth, flush with the grass; where the land falls away before the gap, steps cut in it.
+## Trodden earth, flush with the grass.
 static func _ground(c: PoiCanvas, spec: Dictionary) -> void:
 	for k in range(c.vk(-3.4), c.vk(13.6)):
 		if k > c.vk(10.6) and PoiBody.land_at(spec, 0.0, float(k - c.cz) * D.S) < -0.15:
-			break                                   # here the steps begin
+			break                                   # here the bank begins
 		for i in range(c.vi(-6.0), c.vi(6.0)):
 			var p := c.at_m(i, c.gy, k)
 			var d := minf(Vector2(p.x / 5.6, (p.z - 1.0) / 4.4).length(), maxf(absf(p.x) / 1.5, absf(p.z - 9.0) / 4.4))
 			if d + (VoxelVolume.value_noise(float(i) / 6.0, float(k) / 6.0, c.seed_v + 13) - 0.5) * 0.4 < 0.9 and c.vol.get_voxel(i, c.gy, k) == 0:
 				c.vol.set_voxel(i, c.gy - 1, k, c.shade("path", i / 4, k / 4))
-	PoiBody.steps(c, spec, Vector2(0.0, 10.6), Vector2(0.0, 14.6), 1.6, "path")
 
 
 ## The fire with its pot on three poles, logs to sit on, the leader's board.
@@ -162,7 +161,7 @@ static func _fire(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, side: float, liv
 			f.bar("bark", Vector3(cos(a2) * 0.6, 0.1, sin(a2) * 0.6), Vector3(-cos(a2) * 0.08, 0.42, -sin(a2) * 0.08), 0.15)
 		e.fill("ember", c.vi(fx) - 2, c.gy + 1, c.vk(0.6) - 2, c.vi(fx) + 2, c.gy + 2, c.vk(0.6) + 2)
 		D.glow(c, "ember", Vector3(fx, 0.9, 0.6), 2.2, 12.0)
-		D.smoke(spec, Vector3(fx, 0.7, 0.6))
+		c.hook("smoke", Vector3(fx, 0.7, 0.6))
 		c.flame(Vector3(fx, 0.4, 0.6), 1.2)
 	else:
 		f.bar("char", Vector3(-0.6, 0.12, 0.1), Vector3(0.5, 0.16, -0.2), 0.16)
@@ -400,7 +399,3 @@ static func parts(spec: Dictionary) -> Array:
 
 static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
 	D.part_draw(id, c, spec)
-
-
-static func node_part(id: String, spec: Dictionary) -> Node3D:
-	return D.node_of(id, spec)

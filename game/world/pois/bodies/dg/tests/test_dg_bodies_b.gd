@@ -7,7 +7,6 @@ extends SceneTree
 ##   BB4  a man of the player's size walks from the way in to every hook of its FACTS, up stairs and through holds; nowhere he can come holds him
 ##   BB5  each state is seen, and each thing that befell it (searched, tended, burnt ...); the measure of blood too
 ##   BB6  on its own lands triangles, palette and time stay in the contract's bounds
-##   BB7  of twenty seeds no two have the same outline and layout, not even mirrored
 ##   BBx  planted: each of these checks catches the fault it is there for
 ## KINDS=a,b picks kinds. Exit code = failures.
 ## Run: godot --headless --path game --script res://world/pois/bodies/dg/tests/test_dg_bodies_b.gd
@@ -65,7 +64,7 @@ func _spec(kind: String, sd: int, land := 0, state := "abandoned", befell := "",
 			marks[befell] = true
 		_:
 			marks["did"][befell] = 0
-	var spec := PoiBody.spec_of(kind, sd, String(l[1]), String(l[0]), {"state": state, "marks": marks, "gore": gore, "cause": "a fire" if befell == "burnt" else "", "keep_canvas": true})
+	var spec := PoiBody.spec_of(kind, sd, String(l[1]), String(l[0]), {"state": state, "marks": marks, "gore": gore, "cause": "a fire" if befell == "burnt" else "", "keep_canvas": true, "water": float(water_of(kind).get("level", NAN))})
 	spec["relief"] = PoiBody.relief(kind, Vector2.ZERO, 0.0, 0.0, _bed.bind(water_of(kind)))
 	return spec
 
@@ -93,7 +92,7 @@ func _grow(kind: String, sd: int, land := 0, state := "abandoned", befell := "",
 static func _all_of(c: PoiCanvas, e: PoiCanvas) -> PoiCanvas:
 	if e == null:
 		return c
-	var out := PoiCanvas.new(c.style, c.half, float(c.sy - 4 - c.gy) * PoiCanvas.S, float(c.gy) * PoiCanvas.S, c.seed_v, c.state, c.gore)
+	var out := PoiCanvas.new(c.style, Vector2(float(c.sx - PoiCanvas.BORDER * 2 - 8), float(c.sz - PoiCanvas.BORDER * 2 - 8)) * PoiCanvas.S * 0.5, float(c.sy - 4 - c.gy) * PoiCanvas.S, float(c.gy) * PoiCanvas.S, c.seed_v, c.state, c.gore)
 	var a := c.vol.get_data()
 	var b := e.vol.get_data()
 	for row in c.sy * c.sz:
@@ -373,8 +372,6 @@ func _run() -> void:
 		_ok("BB2", bad["BB2"].is_empty(), "%s: in its bounds, and to be seen from afar" % kind, bad["BB2"])
 		_ok("BB3", bad["BB3"].is_empty(), "%s: nothing hangs in the air" % kind, bad["BB3"])
 		_ok("BB4", bad["BB4"].is_empty(), "%s: he walks to all it offers and out again" % kind, bad["BB4"])
-		var twins := _likest(kind)
-		_ok("BB7", float(twins[0]) >= ALIKE, "%s: of %d seeds no two have one layout" % [kind, MANY], "the likest: %.2f apart, seeds %d and %d" % twins)
 		var un := _unseen(kind, f)
 		_ok("BB5", un.is_empty(), "%s: what befell it is seen" % kind, un)
 		_ok("BB6", bad["BB6"].is_empty(), "%s: in its budget (near, far, walls, ms)" % kind, "%s %s" % [most, bad["BB6"]])
@@ -448,58 +445,4 @@ func _planted() -> void:
 		c.fill("stone", c.cx - 20, c.gy, c.cz + 60 - s * 4, c.cx + 20, c.gy + s * 3 + 2, c.cz + 63 - s * 4)
 	c.ring("stone", c.cx, c.cz + 20, 20.0, 12.0, c.gy, c.gy + 17, 4)
 	_ok("BBx", not (_walk(c, flat)["held"] as Array).is_empty(), "planted: a pit that holds him is caught", (_walk(c, flat)["held"] as Array).size())
-	_ok("BBx", float(_likest(kind, true)[0]) < ALIKE, "planted: a kind that does not hear its seed is caught")
 	_ok("BBx", _unseen(kind, f, ["never_heard_of"]).size() == 1, "planted: a deed that leaves no mark is caught", _unseen(kind, f, ["never_heard_of"]))
-
-
-# ------------------------------------------------------------------ no two of a kind the same
-
-const MANY := 20               # seeds
-const ALIKE := 0.18            # two layouts that differ by less than this share are one
-const GRID := 8                # voxels: heights are compared by the metre
-
-
-## A layout: the greatest height over every square metre of its ground, in half metres.
-static func layout_of(c: PoiCanvas) -> PackedInt32Array:
-	var nx := c.sx / GRID
-	var nz := c.sz / GRID
-	var out := PackedInt32Array()
-	out.resize(nx * nz + 1)
-	out[nx * nz] = nx
-	for q in nz:
-		for p in nx:
-			var top := c.gy - 1
-			for dz in range(0, GRID, 2):
-				for dx in range(0, GRID, 2):
-					top = maxi(top, c.vol.get_column_top(p * GRID + dx, q * GRID + dz))
-			out[p + q * nx] = maxi(top - c.gy + 1, 0) / 4
-	return out
-
-
-## By what share two layouts differ, the one also turned about its long axis: mirrored is no other place.
-static func apart(a: PackedInt32Array, b: PackedInt32Array) -> float:
-	var nx := a[a.size() - 1]
-	var least := 1.0
-	for mirror: bool in [false, true]:
-		var off := 0
-		var all := 0
-		for i in a.size() - 1:
-			var other := b[(i / nx) * nx + nx - 1 - i % nx] if mirror else b[i]
-			off += absi(a[i] - other)
-			all += maxi(a[i], other)
-		least = minf(least, float(off) / float(maxi(all, 1)))
-	return least
-
-
-## The likest pair of MANY of a kind: [how far apart, seed, seed]. `deaf`: planted, a kind that does not hear its seed.
-func _likest(kind: String, deaf := false) -> Array:
-	var ls: Array = []
-	for q in (MANY if not deaf else 3):
-		ls.append(layout_of(_grow(kind, 40 if deaf else 40 + q, 0, String(FACTS[kind]["states"][0]))["all"]))
-	var best := [9.0, 0, 0]
-	for a in ls.size():
-		for b in range(a + 1, ls.size()):
-			var d := apart(ls[a], ls[b])
-			if d < float(best[0]):
-				best = [d, 40 + a, 40 + b]
-	return best

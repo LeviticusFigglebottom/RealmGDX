@@ -236,7 +236,7 @@ static func _outside(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, side: float, 
 	if lived:
 		D.box(e, "ash", -side * 2.6 - 0.4, 0.0, 6.6, -side * 2.6 + 0.4, 0.1, 7.3)
 	if lived:
-		D.smoke(spec, Vector3(-side * 2.6, 0.2, 7.0))
+		c.hook("smoke", Vector3(-side * 2.6, 0.2, 7.0))
 
 
 static func parts(spec: Dictionary) -> Array:
@@ -245,7 +245,3 @@ static func parts(spec: Dictionary) -> Array:
 
 static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
 	D.part_draw(id, c, spec)
-
-
-static func node_part(id: String, spec: Dictionary) -> Node3D:
-	return D.node_of(id, spec)
