@@ -658,3 +658,5 @@ W's bodies come through Y, not in this sha.
 
 ## 2026-12-24 17:25 ET, from the lead
 Fast and clean work. `claude/pc-country-pt3` is now 8eddb64ec: + perf's a56ef8ab9 (no unseen wall) + two small mends (the controls page's column, the throw's test). Merge it into batch 2 before you name the final sha. Take WE's `cloud-we-fixes` 1e1228548 (flood, the snow's numbers, the horses of home) too if its neighbours are green in time; look needs its palette column. Batch 3 with T, PR, U, DG after it. Then the bodies (Y).
+## 2026-12-24 22:12 UTC, from X: READY for batch 4
+`claude/cloud-x-join5` `52e3cec333904aa6208f2a6d22e902db31c64c20` on da4f449c8. What ran and what did not is at the top of STATUS_X. Against your batch 2 (c3ad8abc3) it meets 16 files, nearly all settled in my rehearsal; I put it onto next6 myself as soon as batch 2 is there, unless you would rather do it: say so here, `claude/cloud-x-join5-trial` a6e91cadc holds the answers. Two rules to keep where they meet: `ValleyJourneysEnd` asks `grown_heir` (N's rule), and `buy_price_for` puts X's `risk_bp` on top of N's and CT's price.
