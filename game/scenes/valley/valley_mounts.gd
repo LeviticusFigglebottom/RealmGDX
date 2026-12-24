@@ -684,7 +684,7 @@ func dismount_spot(slot: int, toward := Vector3.ZERO) -> Vector3:
 	for p: Vector3 in cands:
 		var gy := terrain.ground_y(p.x, p.z)
 		var q := Vector3(p.x, gy, p.z)
-		if absf(gy - terrain.ground_y(c.x, c.z)) > 0.6:
+		if absf(gy - terrain.ground_y(c.x, c.z)) > 0.6 and not (hillside and _slopes_to(c, q)):
 			continue
 		if world != null and not world.is_walkable(q):
 			continue
@@ -695,6 +695,25 @@ func dismount_spot(slot: int, toward := Vector3.ZERO) -> Vector3:
 			continue
 		return q + Vector3(0.0, 0.02, 0.0)
 	return Vector3.INF
+
+
+static var hillside := true           # (a test sets it to false to show what it was: no way down on a steep hill)
+
+
+## The ground runs from her to `q` as a slope she could walk, with no ledge in it. (Judged by height alone, a hillside of more
+## than 27 degrees kept him in the saddle, though she climbs to `max_climb_deg`.)
+func _slopes_to(c: Vector3, q: Vector3) -> bool:
+	var far := Vector2(q.x - c.x, q.z - c.z).length()
+	var n := maxi(1, ceili(far / 0.3))
+	var most := far / n * tan(deg_to_rad(MountData.rf("max_climb_deg", 36.0))) + 0.12
+	var y := terrain.ground_y(c.x, c.z)
+	for i in range(1, n + 1):
+		var u := float(i) / n
+		var yn := terrain.ground_y(lerpf(c.x, q.x, u), lerpf(c.z, q.z, u))
+		if absf(yn - y) > most:
+			return false
+		y = yn
+	return true
 
 
 func _room_at(q: Vector3, hb: HorseBody) -> bool:
@@ -709,7 +728,11 @@ func _room_at(q: Vector3, hb: HorseBody) -> bool:
 	var qp := PhysicsShapeQueryParameters3D.new()
 	qp.shape = cap
 	qp.collision_mask = 1
-	qp.transform = Transform3D(Basis.IDENTITY, q + Vector3(0.0, RigActor.HEIGHT * 0.5 + 0.05, 0.0))
+	# (On a slope a round foot touches uphill of its middle: lifted by that much, or the hill itself took the room.)
+	var e := RigActor.RADIUS
+	var rise := Vector2(terrain.ground_y(q.x + e, q.z) - terrain.ground_y(q.x - e, q.z), terrain.ground_y(q.x, q.z + e) - terrain.ground_y(q.x, q.z - e)).length() / (2.0 * e)
+	var lift := e * (sqrt(1.0 + minf(rise, 1.0) * minf(rise, 1.0)) - 1.0) if hillside else 0.0
+	qp.transform = Transform3D(Basis.IDENTITY, q + Vector3(0.0, RigActor.HEIGHT * 0.5 + 0.05 + lift, 0.0))
 	qp.exclude = hb.exclude
 	return space.intersect_shape(qp, 1).is_empty()
 
