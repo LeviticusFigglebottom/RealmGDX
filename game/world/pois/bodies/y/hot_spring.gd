@@ -173,7 +173,6 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		var at2 := Vector2(cos(an2) * 5.9, sin(an2) * 5.6)
 		if absf(at2.x) > 1.6 or at2.y < 0.0:
 			Kit.tuft(c, spec, at2.x, at2.y)
-	Kit.snow(c, func(x: float, z: float) -> bool: return off(spec, q0, x, z) > 2.6 + 0.8 * Kit.noise(c.seed_v, x, z, 1.0) or c.vol.get_column_top(c.vi(x), c.vk(z)) > c.vy(2.4))
 
 
 ## The vent behind the upper pool: a cone of crust with a dark throat, a runnel down to the water.
@@ -320,10 +319,6 @@ static func parts(spec: Dictionary) -> Array:
 	var h := float(q0["h"])
 	if p["form"] != "terraces":
 		out.append({"id": "bubbles", "at": Vector3(v.x, h - 0.1, v.y), "axis": Vector3.UP, "half": Vector3(0.9, 0.5, 0.9), "motion": "bob", "rate": 5.0, "amp": 0.05})
-	var top := h + (1.4 if p["form"] == "terraces" else 0.15)
-	out.append({"id": "steam0", "at": Vector3(v.x, top, v.y), "axis": Vector3.UP, "half": Vector3(2.4, 7.0, 2.4), "motion": "turn", "rate": 0.22})
-	out.append({"id": "steam1", "at": Vector3(a0.x - 0.8, h + 0.1, a0.y + 0.4), "axis": Vector3.UP, "half": Vector3(1.6, 3.0, 1.6), "motion": "turn", "rate": -0.3})
-	out.append({"id": "steam2", "at": Vector3(a0.x + 1.0, h + 0.1, a0.y - 0.2), "axis": Vector3.UP, "half": Vector3(1.6, 3.4, 1.6), "motion": "turn", "rate": 0.26})
 	return out
 
 
@@ -349,7 +344,3 @@ static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
 			var k2 := c.cz + int(sin(a) * d)
 			c.fill("snow" if q2 % 3 == 0 else "pool", i2, c.gy, k2, i2 + q2 % 2, c.gy, k2)
 		return
-	if id == "steam0":
-		Kit.vapour(c, 6.6, 0.4, 1.7, 0.85)
-	else:
-		Kit.vapour(c, 2.6, 0.7, 1.2, 0.5)

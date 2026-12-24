@@ -1,7 +1,7 @@
 extends RefCounted
 ## What the places of water and faith share (hot_spring, fairy_ring, wayshrine, ice_shrine, wishing_well, waterfall_grotto):
 ## ground heaped from a height function and blocky crags, a few more roles read from the palettes of the lands, water as a part
-## that is waded through, vapour, stone laid round, a thorn tree, cloths, coins and candles. Worker-safe: spec and data only.
+## that is waded through, a thing drawn apart and set down turned or mirrored, what stands about a place, a thorn tree, cloths, candles. Worker-safe: spec and data only.
 
 const S := PoiCanvas.S
 const NONE := -99.0
@@ -93,25 +93,6 @@ static func noise(seed_v: int, x: float, z: float, wide: float) -> float:
 	return VoxelVolume.value_noise((x + 50.0) / wide, (z + 50.0) / wide, seed_v)
 
 
-## Vapour in a part's canvas: thin white flakes in a leaning, widening column, denser below.
-static func vapour(c: PoiCanvas, high: float, r0: float, r1: float, thick := 0.5) -> void:
-	var n := c.vn(high)
-	var lean := Vector2(c.rrange(-1.0, 1.0), c.rrange(-1.0, 1.0)) * 2.0
-	var ph := c.r01() * TAU
-	for y in n:
-		var t := float(y) / float(n)
-		var r := lerpf(r0, r1, sqrt(t)) * PoiCanvas.INV * (0.75 + 0.25 * sin(t * 11.0 + ph))
-		var m := lean * t * 2.0 + Vector2(cos(t * 7.0 + ph), sin(t * 7.0 + ph)) * 2.5 * t
-		for dk in range(-int(r), int(r) + 1):
-			for di in range(-int(r), int(r) + 1):
-				var d := sqrt(float(di * di + dk * dk)) / maxf(r, 1.0)
-				if d > 1.0:
-					continue
-				var v := VoxelVolume.value_noise(float(di + y / 3) / 3.5, float(dk) / 3.5 + float(y) / 4.0, c.seed_v)
-				if v * (1.2 - d * 0.6) * (1.15 - t * 0.6) > 0.72 - thick * 0.4:
-					c.fill("snow", c.cx + int(m.x) + di, c.gy + y, c.cz + int(m.y) + dk, c.cx + int(m.x) + di, c.gy + y, c.cz + int(m.y) + dk)
-
-
 ## A cloth over a rail along X or Z between two posts; `n` cloths. Metres.
 static func rail(c: PoiCanvas, spec: Dictionary, a: Vector2, b: Vector2, cloths: Array, high := 1.25) -> void:
 	var top := 0
@@ -158,10 +139,10 @@ static func candle(c: PoiCanvas, i: int, k: int, y: int, high: int, lit: bool) -
 
 
 ## A gnarled thorn: a leaning trunk, crooked boughs, flat pads of leaf. `at` metres, `high` metres; returns the bough ends (voxels).
-static func thorn(c: PoiCanvas, spec: Dictionary, at: Vector2, high: float, lean: Vector2, leaf := "leaf", bare := false) -> Array[Vector3]:
+static func thorn(c: PoiCanvas, spec: Dictionary, at: Vector2, high: float, lean: Vector2, leaf := "leaf", bare := false, on := -1) -> Array[Vector3]:
 	var i := c.vi(at.x)
 	var k := c.vk(at.y)
-	var y0 := maxi(c.vol.get_column_top(i, k), land(c, spec, i, k) - 1)
+	var y0 := maxi(c.vol.get_column_top(i, k), land(c, spec, i, k) - 1) if on < 0 else on - 1
 	var hv := high * PoiCanvas.INV
 	var p0 := Vector3(i, y0 - 3, k)
 	var p1 := p0 + Vector3(lean.x * hv * 0.12, hv * 0.3, lean.y * hv * 0.12)
@@ -209,17 +190,6 @@ static func ribbons(c: PoiCanvas, ends: Array[Vector3], roles: Array, n: int) ->
 			c.fill(String(roles[q % roles.size()]), i, low, k, i, y - 1, k)
 
 
-## Snow of a cold land where `where(x, z)` says so (a body that keeps its warmth or its lamp clear takes "land" out of its passes).
-static func snow(c: PoiCanvas, where: Callable) -> void:
-	if float(c.traits.get("snow_cap", 0.0)) <= 0.0:
-		return
-	for k in range(PoiCanvas.BORDER, c.sz - PoiCanvas.BORDER):
-		for i in range(PoiCanvas.BORDER, c.sx - PoiCanvas.BORDER):
-			var t := c.vol.get_column_top(i, k)
-			if t >= c.ground_at(i, k) and t < c.sy - 3 and bool(where.call(float(i - c.cx) * S, float(k - c.cz) * S)):
-				c.fill_id(c.shade("snow", i / 5, k / 5), i, t + 1, k, i, t + 1, k)
-
-
 ## A tuft of grass or fern: a few blades.
 static func tuft(c: PoiCanvas, spec: Dictionary, x: float, z: float, r := "tuft", high := 3) -> void:
 	if r == "tuft" and not c.roles.has("tuft"):
@@ -234,8 +204,8 @@ static func tuft(c: PoiCanvas, spec: Dictionary, x: float, z: float, r := "tuft"
 
 
 ## A loose stone sunk a third into what is there. Metres.
-static func boulder(c: PoiCanvas, spec: Dictionary, x: float, z: float, r: float, role_n := "rubble") -> void:
-	var y := foot(c, spec, x, z)
+static func boulder(c: PoiCanvas, spec: Dictionary, x: float, z: float, r: float, role_n := "rubble", on := NONE) -> void:
+	var y := foot(c, spec, x, z) if on == NONE else on
 	var n := c.vn(r)
 	for dk in range(-n, n + 1):
 		for di in range(-n, n + 1):
@@ -333,3 +303,281 @@ static func wet_feet(c: PoiCanvas, a: Vector2, b: Vector2) -> void:
 			var top := c.vol.get_column_top(i, k)
 			if top >= c.gy - 1:
 				c.fill("stain", i, top, k, i, top, k)
+
+
+# ------------------------------------------------------------------ two builds are two places
+
+## How rich the land is: 0 poor (nobody can spare a copper), 1 as most are, 2 rich.
+static func wealth(spec: Dictionary) -> int:
+	var w := float((spec["facts"] as Dictionary).get("prosperity", 1.0))
+	return 0 if w < 0.35 else (2 if w >= 1.4 else 1)
+
+
+## Is it far gone: by its state, or by its years where nobody has the means?
+static func fallen(spec: Dictionary) -> bool:
+	return String(spec["state"]) in ["ruined", "abandoned"] or float(spec["wear"]) > (0.55 if wealth(spec) == 0 else 0.8)
+
+
+## The same spec on flat ground: for what is drawn apart (`apart`).
+static func flat(spec: Dictionary) -> Dictionary:
+	var out := spec.duplicate()
+	out["relief"] = PackedFloat32Array()
+	return out
+
+
+## A canvas of its own for the heart of a place, to be set down by `stamp`.
+static func apart(c: PoiCanvas, half: Vector2, high: float) -> PoiCanvas:
+	var sub := PoiCanvas.new(c.style, half, high, 1.0, c.seed_v, c.state, c.gore)
+	sub.coursed = c.coursed
+	sub.traits = c.traits
+	return sub
+
+
+## (x, z) of a thing drawn apart, as it lies when mirrored and turned by quarters.
+static func laid(p: Vector2, at: Vector2, quarter: int, mirror: bool) -> Vector2:
+	var q := Vector2(-p.x if mirror else p.x, p.y)
+	for t in posmod(quarter, 4):
+		q = Vector2(q.y, -q.x)
+	return q + at
+
+
+## Sets down what was drawn apart: its middle at `at` (metres), mirrored, turned by quarters (1: its front to +X); hooks, lamps and walls with it.
+static func stamp(c: PoiCanvas, sub: PoiCanvas, at: Vector2, quarter: int, mirror: bool) -> void:
+	c.pal.apply_to(c.vol)
+	var ai := c.vi(at.x)
+	var ak := c.vk(at.y)
+	var dy := c.gy - sub.gy
+	var q := posmod(quarter, 4)
+	for k in range(PoiCanvas.BORDER, sub.sz - PoiCanvas.BORDER):
+		for i in range(PoiCanvas.BORDER, sub.sx - PoiCanvas.BORDER):
+			var top := sub.vol.get_column_top(i, k)
+			if top < 0:
+				continue
+			var d := Vector2i(sub.cx - i if mirror else i - sub.cx, k - sub.cz)
+			for t in q:
+				d = Vector2i(d.y, -d.x)
+			var y := maxi(0, -dy)
+			while y <= top:
+				var v := sub.vol.get_voxel(i, y, k)
+				var ye := y
+				while ye < top and sub.vol.get_voxel(i, ye + 1, k) == v:
+					ye += 1
+				if v != 0:
+					c.fill_id(v, ai + d.x, y + dy, ak + d.y, ai + d.x, ye + dy, ak + d.y)
+				y = ye + 1
+	for h: Dictionary in sub.hooks:
+		var p: Vector3 = h["pos"]
+		var o := laid(Vector2(p.x, p.z), at, q, mirror)
+		c.hook(String(h["kind"]), Vector3(o.x, p.y, o.y), wrapf(float(h["yaw"]) * (-1.0 if mirror else 1.0) + PI * 0.5 * float(q), -PI, PI))
+	for l: Dictionary in sub.lights:
+		var p2: Vector3 = l["pos"]
+		var o2 := laid(Vector2(p2.x, p2.z), at, q, mirror)
+		c.light(Vector3(o2.x, p2.y, o2.y), l["color"], float(l["energy"]), float(l["range"]))
+	for s: Dictionary in sub.structs:
+		var a := laid(Vector2(float(int(s["i0"]) - sub.cx), float(int(s["k0"]) - sub.cz)) * S, at, q, mirror)
+		var b := laid(Vector2(float(int(s["i1"]) - sub.cx), float(int(s["k1"]) - sub.cz)) * S, at, q, mirror)
+		c.add_struct(c.vi(a.x), c.vk(a.y), c.vi(b.x), c.vk(b.y), int(s["y0"]) + dy, int(s["y1"]) + dy, float(s["ruin"]))
+
+
+## One upper corner of a thing has come down and lies at its foot. `r` metres, `y_m` how high the break begins.
+static func breach(c: PoiCanvas, at: Vector2, y_m: float, r: float, role_n := "stone") -> void:
+	c.vol.fill_blob(Vector3(c.vi(at.x), c.vy(y_m + r * 0.7), c.vk(at.y)), Vector3(r, r, r) * PoiCanvas.INV, PackedInt32Array([0]), 0.35, c.seed_v, false)
+	for q in 5:
+		var i := c.vi(at.x * 1.25 + (c.h(q, 201) - 0.5) * 1.3)
+		var k := c.vk(at.y * 1.1 + (c.h(q, 203) - 0.5) * 1.3)
+		if c.vol.get_column_top(i, k) < c.gy + 2:
+			c.fill(role_n, i, c.gy - 1, k, i + 1 + q % 3, c.gy, k + 1 + q % 2)
+
+
+## The ways that must stay open: from the visitor's spot to every act and person. Each [from, to].
+static func lanes(c: PoiCanvas, kind: String) -> Array:
+	var spot := PoiBody.spot_of(kind)
+	var out: Array = [[spot, Vector2(spot.x, PoiBody.half_of(kind).y + 1.0)]]
+	for h: Dictionary in c.hooks:
+		var hk := String(h["kind"])
+		if hk.begins_with("act:") or hk.begins_with("person:") or hk in ["way", "inside"]:
+			var p: Vector3 = h["pos"]
+			out.append([spot, Vector2(p.x, p.z)])
+	return out
+
+
+## How far (x, z) is from the nearest of these ways.
+static func off_lanes(o: Vector2, ways: Array) -> float:
+	var d := INF
+	for w: Array in ways:
+		d = minf(d, Geometry2D.get_closest_point_to_segment(o, w[0], w[1]).distance_to(o))
+	return d
+
+
+## Nothing soft grows where feet go: grass, flowers, fallen leaves and roots are gone from the ways to the acts. Last of all.
+static func tread(c: PoiCanvas, kind: String) -> void:
+	var soft := {}
+	for r: String in ["tuft", "bloom", "accent", "litter", "leaf", "fern", "bark", "may"]:
+		if c.roles.has(r):
+			for v: int in c.ids(r):
+				soft[v] = true
+	for w: Array in lanes(c, kind):
+		var a: Vector2 = w[0]
+		var e: Vector2 = w[1]
+		for k in range(c.vk(minf(a.y, e.y) - 0.45), c.vk(maxf(a.y, e.y) + 0.45) + 1):
+			for i in range(c.vi(minf(a.x, e.x) - 0.45), c.vi(maxf(a.x, e.x) + 0.45) + 1):
+				var o := Vector2(float(i - c.cx) * S, float(k - c.cz) * S)
+				if Geometry2D.get_closest_point_to_segment(o, a, e).distance_to(o) > 0.42:
+					continue
+				var g0 := c.ground_at(i, k)
+				for y in range(g0, mini(g0 + 16, c.sy - 1)):
+					if soft.has(c.vol.get_voxel(i, y, k)):
+						c.fill_id(0, i, y, k, i, y, k)
+
+
+## What stands about a place: `n` things out of `of`, where the seed and the room say. `held` are circles already taken (x, z, radius);
+## what is set down is added to it. Returns how many found room.
+static func about(c: PoiCanvas, spec: Dictionary, kind: String, of: Array, n: int, held: Array, salt := 0) -> int:
+	var half := PoiBody.half_of(kind)
+	var ways := lanes(c, kind)
+	var done := 0
+	for q in n:
+		var what := String(of[mini(int(u(spec, 700 + salt + q * 7) * of.size()), of.size() - 1)])
+		var r: float = ROOM.get(what, 1.2)
+		for t in 14:
+			var at := Vector2((u(spec, 701 + salt + q * 7, 31 + t) * 2.0 - 1.0) * (half.x - r - 0.2), (u(spec, 702 + salt + q * 7, 31 + t) * 2.0 - 1.0) * (half.y - r - 0.2))
+			var free := true
+			for h: Vector3 in held:
+				free = free and Vector2(h.x, h.y).distance_to(at) > h.z + r
+			for w: Array in ways:
+				free = free and Geometry2D.get_closest_point_to_segment(at, w[0], w[1]).distance_to(at) > 0.55 + minf(r, 1.4)
+			if free:
+				thing(c, spec, what, at, 900 + salt + q)
+				held.append(Vector3(at.x, at.y, r))
+				done += 1
+				break
+	return done
+
+
+## How much room each takes (metres round its middle).
+const ROOM := {"wall": 1.5, "stones": 1.1, "boulders": 1.2, "thorn": 1.7, "dead": 1.3, "hedge": 1.3, "graves": 1.4, "cairn": 1.0, "logs": 1.2, "fence": 1.5, "way_post": 0.5,
+	"stump": 0.7, "pots": 0.8, "crag": 1.6}
+
+
+## What a land has standing about in it.
+static func of_land(c: PoiCanvas) -> Array:
+	match String(c.traits.get("family", "")):
+		"cold": return ["boulders", "logs", "stones", "cairn", "dead", "fence", "crag"]
+		"arid", "hot": return ["boulders", "wall", "pots", "dead", "stones", "crag"]
+		"dark", "volcanic": return ["graves", "dead", "stones", "wall", "crag", "boulders"]
+		"highland": return ["cairn", "stones", "wall", "crag", "boulders", "thorn"]
+	return ["hedge", "wall", "thorn", "stump", "fence", "boulders", "logs", "stones"]
+
+
+static func thing(c: PoiCanvas, spec: Dictionary, what: String, at: Vector2, n: int) -> void:
+	var a := TAU * u(spec, n, 41)
+	var big := u(spec, n, 43)
+	var d := Vector2(cos(a), sin(a))
+	match what:
+		"wall":                                                                        # a length of dry wall, broken down at one end
+			for q in 22:
+				var o := at + d * (float(q) - 10.5) * 0.125
+				var hh := int((0.55 + 1.3 * big) * 8.0 * pow(1.0 - float(q) / 26.0, 0.8) + 2.0 * c.h(q / 3, n))
+				_column(c, spec, "stone", o, 2, hh, q / 3)
+		"stones":
+			for q in 2 + int(big * 2.5):
+				var o := at + Vector2(cos(a + 2.1 * float(q)), sin(a + 2.1 * float(q))) * 0.62
+				_column(c, spec, "stone", o, 3, int((0.7 + 1.5 * big * (1.0 if q == 0 else 0.55)) * 8.0), q)
+		"boulders":
+			boulder(c, spec, at.x, at.y, 0.6 + 0.5 * big, "stone", float(c.ground_at(c.vi(at.x), c.vk(at.y)) - c.gy) * S)
+			boulder(c, spec, at.x + d.x * 0.9, at.y + d.y * 0.9, 0.35 + 0.2 * big, "stone", float(c.ground_at(c.vi(at.x), c.vk(at.y)) - c.gy) * S)
+		"crag":
+			boulder(c, spec, at.x, at.y, 1.1 + 0.4 * big, "stone", float(c.ground_at(c.vi(at.x), c.vk(at.y)) - c.gy) * S)
+			boulder(c, spec, at.x + d.x * 0.7, at.y + d.y * 0.7, 0.9 + 0.3 * big, "stone", float(c.ground_at(c.vi(at.x), c.vk(at.y)) - c.gy) * S)
+		"thorn", "dead":
+			thorn(c, spec, at, 4.2 + 1.4 * big, d * 0.5, "leaf", what == "dead", vy_foot(c, spec, at))
+		"hedge":
+			for q in 4:
+				var o := at + d * (float(q) - 1.5) * 0.62
+				var y := vy_foot(c, spec, o)
+				c.blob("leaf", Vector3(c.vi(o.x), y + 2, c.vk(o.y)), Vector3(4.0, 4.0 + 6.0 * big * c.h(q, n), 4.0), 0.35, true)
+		"graves":
+			for q in 2 + int(big * 1.9):
+				var o := at + d * (float(q) - 1.0) * 0.95
+				var y := vy_foot(c, spec, o)
+				c.fill("soil", c.vi(o.x) - 2, y - 1, c.vk(o.y) - 5, c.vi(o.x) + 2, y + 1, c.vk(o.y) + 5)
+				c.fill("stone", c.vi(o.x) - 2, y - 2, c.vk(o.y) - 7, c.vi(o.x) + 2, y + 5 + int(c.h(q, n) * 3.0), c.vk(o.y) - 6)
+		"cairn":
+			var hv := 7 + int(big * 9.0)
+			c.cone("stone", c.vi(at.x), c.vk(at.y), vy_foot(c, spec, at) - 1, hv, 6.5, 1.5)
+		"logs":
+			for row in 2 + int(big * 2.0):
+				for q in 4 - row:
+					for s in 17:
+						var o := at + d * (float(s) - 8.0) * 0.125 + Vector2(-d.y, d.x) * (float(q) * 0.32 - 0.48 + float(row) * 0.16)
+						var y := vy_foot(c, spec, at) + row * 2
+						c.fill_id(c.shade("deadwood", q, row, n), c.vi(o.x), y - (2 if row == 0 else 0), c.vk(o.y), c.vi(o.x) + 1, y + 1, c.vk(o.y) + 1)
+		"fence":
+			for q in 4:
+				_column(c, spec, "timber", at + d * (float(q) - 1.5) * 0.8, 1, 8 if q != 2 or big < 0.6 else 4, 1)
+			for hh: float in [0.45, 0.8]:
+				var y := float(vy_foot(c, spec, at)) + hh * 8.0
+				line(c, "timber", Vector3(c.vi(at.x - d.x * 1.2), y, c.vk(at.y - d.y * 1.2)), Vector3(c.vi(at.x + d.x * (1.2 if big < 0.6 else 0.4)), y, c.vk(at.y + d.y * (1.2 if big < 0.6 else 0.4))))
+		"way_post":
+			_column(c, spec, "timber", at, 1, 19, 1)
+			for q in 2:
+				var y := vy_foot(c, spec, at) - 5 - q * 4
+				c.fill("plank", c.vi(at.x) - (6 if q == 0 else 1), y, c.vk(at.y) + 1, c.vi(at.x) + (1 if q == 0 else 6), y + 2, c.vk(at.y) + 1)
+		"stump":
+			var y2 := vy_foot(c, spec, at)
+			c.cone("deadwood", c.vi(at.x), c.vk(at.y), y2 - 2, 6 + int(big * 5.0), 5.0, 3.6)
+			disc(c, c.shade("plank", n), c.vi(at.x), c.vk(at.y), 2.8, y2 + 4 + int(big * 5.0), y2 + 4 + int(big * 5.0))
+		"pots":
+			for q in 3:
+				var o := at + Vector2(cos(a + 2.1 * float(q)), sin(a + 2.1 * float(q))) * 0.42
+				var y := vy_foot(c, spec, o)
+				var hh := 4 + int(4.0 * c.h(q, n))
+				c.cone("rust", c.vi(o.x), c.vk(o.y), y - 1, hh, 2.6, 2.0)
+				disc(c, c.shade("dark", 1), c.vi(o.x), c.vk(o.y), 1.2, y + hh - 2, y + hh - 2)
+
+
+## The first free layer of the ground there, whatever boughs hang over it.
+static func vy_foot(c: PoiCanvas, _spec: Dictionary, o: Vector2) -> int:
+	return c.ground_at(c.vi(o.x), c.vk(o.y))
+
+
+## A square stub `w` + 1 voxels thick and `hh` high, from under the land.
+static func _column(c: PoiCanvas, spec: Dictionary, r: String, o: Vector2, w: int, hh: int, n: int) -> void:
+	var i := c.vi(o.x)
+	var k := c.vk(o.y)
+	var l := vy_foot(c, spec, o)
+	var y := l - 3
+	while y < l + hh:
+		c.fill_id(c.shade(r, n, y / 3), i, maxi(y, 1), k, i + w, mini(y + 2, l + hh - 1), k + w)
+		y += 3
+
+
+## A skull or a small dry skeleton leaning on something, one thing of its own of some builds.
+static func bones(c: PoiCanvas, i: int, y: int, k: int, hat := "") -> void:
+	c.fill("bone", i - 1, y, k - 1, i + 1, y, k + 1)
+	c.fill("bone", i, y + 1, k - 1, i, y + 4, k - 1)
+	for q in 2:
+		c.fill("bone", i - 1, y + 2 + q * 2, k - 1, i + 1, y + 2 + q * 2, k)
+	c.fill("bone", i - 1, y + 5, k - 1, i + 1, y + 7, k)
+	c.fill("dark", i - 1, y + 6, k, i - 1, y + 6, k)
+	c.fill("dark", i + 1, y + 6, k, i + 1, y + 6, k)
+	c.fill("bone", i - 1, y, k + 2, i - 1, y, k + 5)
+	c.fill("bone", i + 1, y, k + 2, i + 1, y, k + 5)
+	if hat != "":
+		c.fill(hat, i - 2, y + 8, k - 2, i + 2, y + 8, k + 1)
+		c.fill(hat, i - 1, y + 9, k - 1, i + 1, y + 10, k)
+
+
+## A blade standing in what is there, its hilt up.
+static func blade(c: PoiCanvas, i: int, y: int, k: int, r := "metal") -> void:
+	c.fill(r, i, y - 1, k, i, y + 5, k)
+	c.fill("gleam", i - 1, y + 6, k, i + 1, y + 6, k)
+	c.fill("hide", i, y + 7, k, i, y + 8, k)
+
+
+## A nest of sticks with two pale eggs, or the bird's place on it.
+static func nest(c: PoiCanvas, i: int, y: int, k: int, r := 4.0) -> void:
+	disc(c, c.shade("deadwood", 1), i, k, r, y, y)
+	c.ring("deadwood", i, k, r + 0.7, r - 1.3, y + 1, y + 2)
+	c.fill("egg", i - 1, y + 1, k, i - 1, y + 1, k)
+	c.fill("egg", i + 1, y + 1, k + 1, i + 1, y + 1, k + 1)

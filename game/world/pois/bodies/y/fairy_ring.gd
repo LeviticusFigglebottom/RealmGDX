@@ -82,7 +82,6 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	for q in 3:                                                                              # by night the ring is lit from within itself
 		var a := TAU * (float(q) + 0.5) / 3.0
 		c.lamp_light("shine", _on(c, at + Vector2(sin(a), cos(a)) * (r - 0.3)) + Vector3(0, 0.55, 0), 0.7, 4.5)
-	Kit.snow(c, func(x: float, z: float) -> bool: return (Vector2(x, z) - at).length() > r + 0.35)
 
 
 static func _on(c: PoiCanvas, q: Vector2) -> Vector3:

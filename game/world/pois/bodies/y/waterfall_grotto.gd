@@ -129,7 +129,6 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	Kit.seat(c, spec, Vector2(-side * 2.9, 4.4), Vector2(0.0, 0.6), PoiBody.did(spec, "rest"))
 	_green(c, spec, p)
 	PoiBody.steps(c, spec, Vector2(0.0, 5.9), Vector2(0.0, 7.4), 1.4)
-	Kit.snow(c, func(x: float, z: float) -> bool: return off(spec, x, z) > 1.0 and Kit.noise(sd + 30, x, z, 0.9) > 0.3)
 
 
 ## The hollow behind the water: an arched room in the rock, its walls wet, moss on what is flat.
