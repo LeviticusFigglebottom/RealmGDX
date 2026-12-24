@@ -1,6 +1,6 @@
-# Result 1224_230801_worldgen_gt9 (part, 2 to come, by GT9)
+# Result 1224_230801_worldgen_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-worldgen-country @ 85cb80fd; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **1 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 **Taken by GT9, 23:09 UTC: test_region_sweep, test_valley_mounts, test_no_read_back** (seen.py: RUN or LOOK, and the sweep was red on 70c33753). test_kept_ground and test_home_plants are GT6's.
 
@@ -8,6 +8,7 @@
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| test_region_sweep | 85cb80fd | pass | 717 | 3.9 | 0 |
 | test_valley_mounts | 85cb80fd | **FAIL** rc=1 | 265 | 4.3 | 0 |
 | test_no_read_back | 85cb80fd | **FAIL** rc=1 | 191 | 4.3 | 0 |
 
