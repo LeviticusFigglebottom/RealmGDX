@@ -195,5 +195,9 @@
  "1224_230801_worldgen_gt3": {
   "branch": "claude/prod-worldgen-country",
   "commit": "85cb80fd4"
+ },
+ "1224_231224_look_gt3": {
+  "branch": "claude/look-weather",
+  "commit": "5eadbf686"
  }
 }

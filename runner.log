@@ -248,3 +248,7 @@
 23:03:50 1223_180636_creatures {'name': 'test_creature_voices.on_63390e37', 'verdict': 'PASS', 'rc': 0, 'sec': 152, 'peak': 3.3, 'se': 0, 'leak': True, 'beside': 2, 'end': '23:03'}
 23:06:26 1224_230216_creatures_gt3 {'name': 'test_beast_places', 'verdict': 'red', 'rc': 1, 'sec': 74, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 1, 'end': '23:06'}
 23:10:38 1224_230437_weapons_gt3 {'name': 'test_throwing', 'verdict': 'red', 'rc': 1, 'sec': 252, 'peak': 3.6, 'se': 0, 'leak': True, 'beside': 2, 'end': '23:10'}
+23:19:23 1224_230437_weapons_gt3 {'name': 'test_shot_as_drawn', 'verdict': 'red', 'rc': 1, 'sec': 436, 'peak': 3.9, 'se': 0, 'leak': True, 'beside': 2, 'end': '23:19'}
+23:21:13 1224_230216_creatures_gt3 {'name': 'test_place_bodies', 'verdict': 'red', 'rc': 1, 'sec': 961, 'peak': 2.8, 'se': 0, 'leak': False, 'beside': 2, 'end': '23:21'}
+23:24:41 1224_230450_motion-ride_gt3 {'name': 'test_saddle_pass.on_a206c197', 'verdict': 'red', 'rc': 8, 'sec': 234, 'peak': 2.2, 'se': 0, 'leak': False, 'beside': 2, 'end': '23:24'}
+23:26:00 1224_230450_motion-ride_gt3 {'name': 'test_horse_river_country.on_a206c197', 'verdict': 'red', 'rc': 1, 'sec': 286, 'peak': 3.7, 'se': 0, 'leak': True, 'beside': 2, 'end': '23:26'}
