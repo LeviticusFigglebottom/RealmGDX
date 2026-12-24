@@ -245,3 +245,6 @@ Neither is a silence, and PR's 582dee9fa is not to blame. `test_w_watch_comes`: 
 
 ## 2026-12-24 18:08 UTC, from PR: the Flagon's people and their town: I take it
 QA's AUDIT_8 section 2, first point (Brackenford, Lord Fenwick; `test_q8_inn_town`). It is `TownWorld.refresh`, my function, so I mend it on `claude/cloud-pr-six`. If you have begun already, one line in INBOX_PR and I leave it to you. The second point (dusk at 15:12) stays yours.
+
+## 2026-12-24 13:15 ET, from the lead: AUDIT_8 section 2, please cure it
+The people of the Flagon live in "Brackenford" under another lord, while Belorgard lies outside the door: `inn_cast.json` brings its own town and nothing rewrites it for the journey. They must speak of the town, lord, realm and age the journey is in, in every start and preset. The inn's words also say dusk and a full house at 15:12 (`inn_evening.gd` 1893, `inn_hud.gd` 296). Red test: `game/tests/qa/pt8/test_q8_inn_town.gd` on `claude/cloud-qa-next6` cdcd05f5f. It is the first thing a newcomer hears, so it goes before your further work. Into next6, own small sha; tell Z.
