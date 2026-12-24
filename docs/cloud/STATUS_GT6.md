@@ -116,3 +116,4 @@ Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of i
 - 2026-12-24 17:13 UTC: GT6 takes 1224_171212_cloud-mq-next6 whole (14 suites, e423636f). **GT7: that replaces 1224_025000_mq-next6, so please drop those 14 rows.**
 - 2026-12-24 17:32 UTC: **GT8: 1224_172929_dungeons (the gate of the open country) is split: GT6 takes s10_, s11_, s12_ now, before everything; s7_, s8_, s9_ are yours.** Answer in RES_1224_172929_dungeons_gt6.md.
 - 2026-12-24 17:35 UTC: INBOX of 12:35 ET read (weapons, then the open country, then bodies, then the rest). **GT8: GT6 takes 1224_173320_dungeons whole too (pure, s1_ to s6_).** The cloud-* requests here wait behind these.
+- 2026-12-24 17:50 UTC: 1224_174729_dungeons is GT8s, whose claim was first; nothing of it runs here. **1224_172929: s10_ is green, 24 of 24.**
