@@ -1,5 +1,7 @@
 # STATUS QA (independent auditor)
 
+**2026-12-24 22:27 UTC, the eighth QA session: started.** On the order of 17:26 ET: three plays on `claude/pc-playtest3` 8e62a8a1b at once (saves at five moments; a cloaked hero on foot and in the saddle; another seed's first morning), then YES or NO.
+
 **2026-12-24 20:48 UTC, LEAD: the playtest `claude/pc-playtest3` 31225babf: YES** (`qa/AUDIT_8.md` section 9). The first day by goal and compass to its end, sword in hand at the crag, 92 health left, 0 errors; both red tests of AUDIT_6 green; 45 kits without a gap (0.4 cm at most); bow and crossbow dead on the aim, and the crossbow lies in both hands now. For your eye: he bends very far back to throw a knife. Tree `claude/cloud-qa-pl5`.
 - All three dungeons by the country's roads are cleared by hand (section 7).
 
