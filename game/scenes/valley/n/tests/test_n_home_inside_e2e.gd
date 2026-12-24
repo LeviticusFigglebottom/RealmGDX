@@ -488,7 +488,7 @@ func _people() -> void:
 	((live["children"] as Array)[-1] as Dictionary)["person"] = vf._add_child_person(sl, (live["children"] as Array)[-1])
 	await _frames(60)
 	_ok("HI06", "%s lives in the house" % ag.speaker, vf.spouse_home(sl) == w.lot_id(sl), vf.spouse_home(sl))
-	# to an hour the schedule has them out, then to one it has them in
+	# to an hour the schedule has them out, then to one it has them in (in this order: the talk below wants them in)
 	var met := {"out": false, "in": false}
 	var seen_out := ""
 	var seen_in := ""
@@ -499,7 +499,7 @@ func _people() -> void:
 			met["out"] = true
 			seen_out = "%.1f h %s within %s" % [hour(), ag.activity, str(hi.within.keys())]
 			_ok("HI06", "at an hour they are about, nobody stands in the hall", hi.within.is_empty() and not ValleyHouseInside.in_house(hi.geo(), ag.pos), seen_out)
-		if indoors and hi.is_in and (hi.within.has(ag.key) or _plant("nohold")):
+		if indoors and met["out"] and hi.is_in and (hi.within.has(ag.key) or _plant("nohold")):
 			if _plant("nohold"):
 				hi._release(r, ag.key)
 			met["in"] = true
