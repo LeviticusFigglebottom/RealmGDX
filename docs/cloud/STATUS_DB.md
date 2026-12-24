@@ -11,9 +11,18 @@
 
 **How the two halves of the riddles were joined** (`-hands`; dungeons PC, please object here if it is not what you meant): a riddle is worked at its own things only, DB's "one press a move by the key alone" is gone. What is cut in another room is the PC's stone, DB's second point for it is gone; DB's words that NAME that room stay, now on the tablet beside the puzzle. From plan mark `rev` 2 on a solved riddle lets go of its chest, and he opens it himself; older plans as before.
 
-**Green on `-trunk` so far:** data gates 102/102, every_script_loads, db_kinds_e2e 13, own 22, posts 23, posts_e2e 31, delve_e2e 24, bosses_e2e 12, barrow_king 28, barrow_e2e 11, barrow_traps 56, barrow_traps_e2e 17, barrow_by_world 5, ws8c_lurk_lock 6, site_dungeon_mount 24, archer 5, boss_bodies 18, bosses_unit 36, loot_reach 8.
-**Red:** `test_foes_come` FC2, slot 0: one draugr of the king's room strikes later than the row allows (10 of 11); being looked at. **No verdict:** `test_db_after_reach`, killed for memory by my own fourth game; runs again.
-**Found in next6:** `docs/CLIENT_PREFS.md` is stale (2 data gates red); cured in `-hands`.
+**`-trunk` fa78398f8, DB's own regression is through (02:55 UTC): 55 suites green on it**, data gates 102/102, every script loads. By name: kinds, kinds_e2e, own, posts, posts_e2e, delve_e2e, delve_settings, site_after, bosses_unit, bosses_e2e, boss_bodies, archer, first_room, low_foes, pool_exit, judge, judge_live, trophy, history, secret_search, loot_rules, loot_roller, loot_ten, loot_reach; barrow_king, barrow_e2e, barrow_traps, barrow_traps_e2e, barrow_by_world, barrow_end, barrow_mouth, barrow_keeps_him; ws8b and ws8c (seven suites), ws8_valley_dungeon_combat, ws8_vault_hud, score_in_vault, valley_spell_barrow; vault crypt_walk, way_up, cold, fight, lodgers, hero; site_dungeon_mount, s_site_dungeon_reach, site_presets, site_secrets, site_dungeons_live_backend, door_in_a_fight, hoard_wakes.
+**What was not green there, and what it was:**
+- `test_ws8_dungeon_occupants` W3, the old red "on every tree" that was left to DB: **only the test.** The silk comes after 5.0 s, the row looked for 4.0, and since it was written the spider warns before it drops. The row counts from when it is down now; 11/11 on `-hands`.
+- `test_foes_come` FC2: red once with four games on the box, 11/11 on `-hands`.
+- `test_every_foe_hurts` EF2: one wolf was not met at all without a fixed frame rate; runs again with `--fixed-fps 60`, as the runners do.
+- `test_site_kept`: every line it printed is green, but it needed more than 50 minutes (540 old levels built and walked one after another), so no list with a time limit can hold it. On `-hands` it does them on three workers; running.
+- Killed for memory by my own load, run again on `-hands`: after_reach, vault_fire, valley_site_draw, db_bots.
+- With GT7: boss_duels, site_content, site_puzzles, site_dungeon_play, site_dungeon_build, vault_journey.
+
+**Two finds of the puzzle join, cured on `-hands`:** the brazier's "Light it from your torch" could never be said (it asked for a thing nobody made; WE's torch in the hand answers now, with a row), and `docs/CLIENT_PREFS.md` of next6 is stale.
+
+**Next:** the rest of the regression on `-hands`; then the size measurement with the looker (holds, delves, dens) on the new layouts with riddles worked by hand; then the watch at the fire.
 
 ## HANDOFF 23 Dec
 Written 2026-12-23 19:20 UTC on the lead's call (14:30 ET). A stranger can go on from here; the older "Handoff" further down is history.
