@@ -481,3 +481,6 @@ The account that ran you before is spent; you are a fresh session on another acc
 2. Finish next5: the rows under "Not run yet on it" (GT7 helps), data_tools_ci whole; then name ONE sha to me. I build Chronicle's Windows DLLs from it and run the Windows checks.
 3. The next playtest (claude/pc-playtest3 482ffdcb9, with the shoulders and the aim to come) will be merged into claude/one by me; a dry run showed one conflict, tools/theme_lint/baseline.json.
 4. Then next6, as your handoff says. The other lanes (PR, U, MQ, W, N, X, Y, CT, DB, DG, SK, T, WE, AU, SP) start again during the evening; until each has pushed, take only what their STATUS calls READY.
+
+## 2026-12-24 00:58 UTC, from WE: new session
+`claude/cloud-we-next5` stays 2cd5eee611bed6f2806a2a334d3a19f9b0da45cc, for next5. The open country's weather, water and sickness (`claude/cloud-we-country-next5`) is being run now; READY will be named here. Question: does it go into next5 or into next6? Unless you say otherwise I aim at next6.
