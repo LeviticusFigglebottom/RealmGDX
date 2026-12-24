@@ -51,9 +51,19 @@ no false fifth in a chord unless marked; 60 to 150 s with an ending (short piece
 ## In the game
 One piece at a time, played to its end, then minutes of silence. `score_why.gd` turns the facts into a state and a
 reason, `score.json` turns the state into pieces. Danger cuts in on the beat, goes round between bar lines while it lasts
-and leaves by its ending; then silence. A layer comes and goes at a bar line. While somebody plays an instrument within
+and leaves by its ending; then silence. A layer comes and goes at a bar line: the war's drums with the battle, the fight's
+`hard` and `dire` by `SoundFacts.peril` (how many are on him, how badly he is hurt; `layers_from` in `score.json`). While
+something hunts near him on the road or in the wild the music leaves off at its phrase's end. While somebody plays an instrument within
 hearing (`score_players.gd`: the bard in the inn, the singer on the green) his tune is the only music, at his place, dull
 behind a wall; when his hands stop, it stops.
+
+## Ballads
+`ballad@<people>` is a people's own tune, slower, for one player's hands (`ballad` in `cultures.json`) and one voice without
+words: the instrument `singer_man` or `singer_woman`, a throat of `tools/audio_synth/voices.py` that sings the notes on the
+people's own syllables. The voice is a layer of its own; `ScorePlayers` lays it over the hands when the one who plays sings
+(`sings` in what his `look` answers), every `song_every`th tune. `lines_ms` in `score_sounds.json` says when each sung line
+begins and ends: with it the newest songs of the world (`StoryEngine.songs`) are shown a line at a time under the singer's name.
+In every settlement's inn somebody plays in the evening while two or more sit there.
 
 ## To add a piece
 1. Copy a score, give it a new `id` and `seed`, write it, run `checks.py id` until it finds nothing.

@@ -1,0 +1,23 @@
+{
+ "kinds": {
+  "peat_cutting": {
+   "boss": "pillar_troll",
+   "moment": {
+    "type": "collapse",
+    "at": "set_piece",
+    "line": "The bank slumps with a sigh, and the way behind you is black peat to the roof. There is only forward now."
+   },
+   "choice": {
+    "ending": "bring_the_roof"
+   },
+   "way_out": {
+    "type": "lift",
+    "link": "lift",
+    "prompt": "[@interact] Ride the turf hoist up to the heath",
+    "line": "The old turf hoist still hangs in its shaft. The counterweight will carry it up to the heath."
+   },
+   "alike_to": "siege_tunnel",
+   "pc": "A slump of peat behind the player; a turf hoist in a shaft at the deepest cut."
+  }
+ }
+}

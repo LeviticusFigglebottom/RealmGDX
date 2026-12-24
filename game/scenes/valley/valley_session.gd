@@ -63,6 +63,7 @@ var _post_m14_epoch_captured: bool = false
 var theme_id: String = ThemeData.DEFAULT_ID
 var player_needs_mode: StringName = NeedsSim.MODE_WET_COLD
 var preset_name: String = "old_empire"
+var pack_preset: Dictionary = {}        # V173: a mod's world preset, whole, so that the journey lasts without the mod (saved)
 var own_rules: Dictionary = {}          # the rows the player changed in New Journey (saved; the world's own come from preset_name)
 var site_plans_rev := 2                 # which published build's planner made the dungeons of a save that has no plans (SiteKept)
 var rules_kept := true                  # false: loaded from a save older than the rules field; it plays on by the rules it had
@@ -791,6 +792,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	# Lane M live cadence (SIM_CONTRACT §20.9): the one switch is LiveCadence.ENABLED_BY_DEFAULT (or opts.live_cadence).
 	# Off: overrides unchanged. On: the staged live-politics knobs join the world overrides (they act only after a join).
 	own_rules = _JourneyKnobs.own_rows(preset_name, overrides).duplicate(true)
+	pack_preset = PackPresets.to_save(preset_name)
 	rules_kept = true
 	var sim_overrides := LiveCadence.with_live_knobs(overrides, opts)   # what the Chronicle is told: it knows its preset itself
 	overrides = LiveCadence.with_live_knobs(_JourneyKnobs.world_rules(preset_name, overrides), opts)
@@ -817,7 +819,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		world_seed = int(wizard_ch.call(&"get_seed"))
 	# Decided once, here, and then only read: the switch may have moved when the save is opened. A journey begun with the country
 	# on stands on its own seed for now, because the country's plan meets the valley's rim by it.
-	home_land_seed = int(opts.get("home_land_seed", world_seed if _DataRoot.country_on() else HOME_LAND))
+	home_land_seed = int(opts.get("home_land_seed", world_seed if _DataRoot.country_on() and ThemeTown.country() else HOME_LAND))
 	home_land_rev = int(opts.get("home_land_rev", GROUND_REV))
 	var adopt_person := maxi(0, int(opts.get("adopt_person", 0)))
 	var bg_in: Dictionary = (opts.get("background") as Dictionary).duplicate(true) if opts.get("background") is Dictionary else {}
@@ -1178,6 +1180,8 @@ var _start_who := {}                  # player_slot -> {creator, background}, se
 
 
 func _grant_starting_gear(player_slot: int, person_id: int) -> Dictionary:
+	if not ThemeTown.runs("start_gear"):
+		return {"ok": true, "kind": "none", "items": []}    # B5: this theme's newcomer carries its goods, not the default kit
 	var who: Dictionary = (_start_who.get(player_slot, {}) as Dictionary).duplicate()
 	who["person"] = person_id
 	who["seed"] = world_seed
@@ -3887,12 +3891,14 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			"voxel_summary": _session.last_voxel_state_summary.duplicate(true),
 			"valley_map": _session.valley_map.to_dict(),
 		}
-		if _session.site_plans_rev < 2:
-			out["site_plans_rev"] = _session.site_plans_rev
 		if not _session.kept_places.is_empty():
 			out["kept_places"] = KeptPlaces.to_save(_session.kept_places)
+		if _session.site_plans_rev < 2:
+			out["site_plans_rev"] = _session.site_plans_rev
 		if _session.rules_kept:
 			out["own_rules"] = _session.own_rules.duplicate(true)
+		if not _session.pack_preset.is_empty():
+			out["pack_preset"] = _session.pack_preset.duplicate(true)
 		if _session.weather_sim != null:
 			out["weather_state"] = _session.weather_sim.export_state_dict(true)
 		if _session.m9_world != null and not _session.m9_world.active_slots().is_empty():
@@ -3958,6 +3964,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		# A save from before the rules were kept (every published one) plays on by the rules it had: none of its preset's.
 		_session.rules_kept = vs.has("own_rules")
 		_session.own_rules = (vs.get("own_rules", {}) as Dictionary).duplicate(true)
+		_session.pack_preset = (vs.get("pack_preset", {}) as Dictionary).duplicate(true)
+		PackPresets.keep(_session.preset_name, _session.pack_preset)
 		_session.world_seed = int(vs.get("world_seed", _session.world_seed))
 		_session.site_plans_rev = SiteKept.rev_of(vs)
 		_session.home_land_seed = int(vs.get("home_land_seed", _session.world_seed))
@@ -4134,6 +4142,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			return "TRVL.preset_name must be a String"
 		if vs.has("own_rules") and not (vs["own_rules"] is Dictionary):
 			return "TRVL.own_rules must be a Dictionary"
+		if vs.has("pack_preset") and not (vs["pack_preset"] is Dictionary):
+			return "TRVL.pack_preset must be a Dictionary"
 		if vs.has("kept_places") and not (vs["kept_places"] is Array):
 			return "TRVL.kept_places must be an Array"
 		if vs.has("journey") and not (vs["journey"] is Dictionary):

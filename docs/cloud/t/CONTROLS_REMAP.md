@@ -11,7 +11,8 @@ mouse/controller/hold-toggle rows, a **Key Bindings** page (`game/ui/settings_co
 
 - Top row: **Left Hand: Arrow Keys**, **Left Hand: Number Pad** (the presets), **Reset All**.
 - Groups in the order a player meets them: Moving, Looking, Using Things, Fighting, Magic, Screens, Talking, Menus.
-- Each row: the action's name, a **key/mouse button**, a **pad button** (both show what is bound now; chords read
+- Each row: the action's name, its **first and second key** (or mouse button), **Clear** while there is a second, a
+  **pad button** (they show what is bound now; chords read
   "Ctrl + F", "LB + R3"), a **Hold / Toggle** switch on every toggleable hold action (sprint, crouch, attack, block,
   yield, spell radial; it writes the same `input.toggle_<id>` pref as the rows above), and **Default**.
 - Locked rows (pause, menu confirm, menu back, dialogue close and choices, map select) show their binding and "Fixed",
@@ -21,6 +22,14 @@ Binding: press a binding button (Enter / A / click). The button reads "Press a k
 what to do. The next key or mouse button binds (keyboard column); the next pad button, stick or trigger direction binds
 (pad column). Chords: hold Ctrl/Shift/Alt and press a key ("Ctrl + F"); hold LB, RB or View and press a button or pull
 a trigger ("LB + R3"). A modifier pressed and let go alone binds itself (Shift for sprint; LB alone).
+
+Two keys (2026-12-22): "Add" in the second column binds one; both act, prompts name the first. The actions that ship with
+two (crouch, dodge, the menu and conversation arrows with W A S D, page turning) show both. A capture changes only its
+own column. A key the action has in its other column trades places. Clashes are found across both keys of every action;
+Swap puts this column's old key where the other action lost its own; from an empty second key there is nothing to give, so
+only Replace and Cancel are offered. Files are unchanged in form (`[keys] jump=["KEY_SPACE", "KEY_HOME"]`), so older
+ones load as they were. Code: `InputBinder.set_key_slot`, `clear_second_key`; proof: `test_controls_remap_page` R17,
+`test_controls_remap_journey` J9.
 
 Clash: "E is already used by Interact / Talk." with **Swap** (the other action takes this row's old binding),
 **Replace** (the other action loses it and may be left unbound) and **Cancel**. A key fixed to a locked action is
@@ -50,14 +59,14 @@ shared context on one key or pad button; `apply_preset` refuses (changing nothin
 
 ## Proof (registered in `tools/ci/run_godot_headless_ci.ps1`)
 
-- `game/tests/ui/test_controls_remap_page.gd` (57 checks, ~30 s, Title only): R1 rows and order, locked rows; R2-R6
+- `game/tests/ui/test_controls_remap_page.gd` (75 checks, ~30 s, Title only): R1 rows and order, locked rows; R2-R6
   capture by keys, Esc / pad button / timeout end it, a key binds at once; R7 clash Cancel / Replace / Swap; R8 a click
   on Cancel vs a captured middle click; R9 Ctrl + F chord and Alt alone; R10 locked key refused; R11 the pad column by
   pad (d-pad, A, Y Swap by A, LT by axis Replace, Start cancels, LB + R3 chord); R12 hold/toggle switch; R13 Default
   and Reset All with confirm; R14 presets; R15 saved per slot; R16 clash probe. Planted faults: a preset with a clash
   is refused naming both actions; a preset with a locked action is refused and changes nothing; a page that does not
   save is caught by the disk probe; a capture that ignores the clash is caught by the clash probe.
-- `game/tests/ui/test_controls_remap_journey.gd` (28 checks, ~3 min, LivingValley through the launcher): J1-J3 all 66
+- `game/tests/ui/test_controls_remap_journey.gd` (32 checks, ~3 min, LivingValley through the launcher): J1-J3 all 66
   remappable world actions remapped on the Title by arrows, Enter and the new key (one Swap, the rest Replace), no clash
   afterwards, the retired keys (W A S D Space E I M F5, left mouse) act on no world action; J4 New Journey; J5 walk
   (Up), jump (Num 0), strike (Num 5), satchel (B), map (G), talk (Enter, in front of a resident: the body is put
@@ -73,10 +82,26 @@ Both tests set `root.content_scale_mode = DISABLED`: on a 0x0 headless root the 
 input event logs an `affine_invert` engine error and mouse positions are zeroed (the same quirk `valley_hud.gd` works
 around).
 
+## Keys that another action took (2026-12-22)
+
+In the valley Tab opened photo mode and never stepped the spell: photo mode was filed as a debug-only action, so the clash
+check, which compares keys within a context, did not see that both were read in the world. Now Tab is the next spell (the
+one wanted in a fight) in the valley and the Flagon, and photo mode is a player's action of its own, remappable, under
+Looking: `-` and RB + Menu, in the valley, the hamlet and the Flagon (the vault has none; its walk / fly camera is a
+developer's tool on the same action). The left-hand presets use neither `-` nor RB + Menu and keep their own next-spell
+keys, so they are unchanged.
+
+`test_world_key_receivers` (on foot), `..._below` (in the barrow) and `..._saddle` (mounted) are the same sweep: it fires every remappable world action (67; quick load is left to `test_pad_first_hour`) by itself, then presses its default
+key(s) and its pad route, and compares what changed. Nothing else was taken. Exceptions: `steal` and `companion_order`, which no scene
+of the valley answers (owner X). With no effect to see: the two lock switches (they need a locked foe); below ground the
+horse's call and the war band's four orders (both stay above, by design, and nothing tells the player so); in the saddle the
+horse's call. The Flagon, the hamlet and the vault are held by the lint (H05: a debug-only action read in a walked scene without the developer gate).
+
+Saved files: an action a file does not mention gives up a default that one of the file's own keys or buttons already
+uses (`InputBinder._defaults_give_way`), so a player who had put something on `-` keeps it and photo mode starts unbound.
+
 ## Left / not done
 
-- Only one key per action from the page (a capture replaces the list); actions that ship with two keys (crouch C and
-  Ctrl, dodge Alt and Mouse 4) keep both until rebound. A second-key column is not there.
 - The pad part's `PadLayerRouter` still sees pad events during pad capture: letting a layer button go alone may also
   fire that button's tap action (harmless in Settings: the world is paused or absent).
 - Debug-context actions are not on the page (dev only). The number-pad preset's keys are also the dev render-feature
