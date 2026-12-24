@@ -2,9 +2,9 @@
 - branch: claude/prod-creatures-bodies @ 99aa609e; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
 - **5 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
-**Taken by GT9, 19:48 UTC, all of it.**
+**Taken by GT9, 24 December 19:48 UTC, all of it.**
 
-**test_place_bodies_walk, 135 of 139:** see the red lines below. On 865b5600 (1224_185242) dragon_skeleton and mammoth_graveyard were red in PW4, both seeds.
+**test_place_bodies_walk, 135 of 139, the two old rows:** PW4 (round behind it) still does not arrive at dragon_skeleton (16.0, 0, -21.5) and mammoth_graveyard (15.5, 0, -16.5), with both seeds. They are the same places, at the same spots, as on 865b5600 (1224_185242). Everything else in the suite is green.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
