@@ -167,7 +167,10 @@ static func _cover(b: RefCounted, rm: Dictionary) -> void:
 		var lane: int = int(d.w) / 2 + 6
 		var spots: Array[Vector3i] = [Vector3i(-out * (lane + 22), 0, 60), Vector3i(out * (lane + 14), 0, 104), Vector3i(-out * (lane + 20), 0, 148)]
 		var in_most := Vector2(float(p.x + spots[2].x - c.x), float(wall_z - spots[2].z - c.y))       # the one that stands furthest in
-		var free_mid: Vector2 = -in_most.normalized() * float(DungeonSpace.ROOST_FLOOR - DungeonSpace.ROOST_R - 4)
+		var free_way: Vector2 = -in_most.normalized()
+		if free_way.y > -0.3:                    # a way in from the side: away from the hoard on the north wall too
+			free_way = (free_way + Vector2(0.0, 1.0)).normalized()
+		var free_mid: Vector2 = free_way * float(DungeonSpace.ROOST_FLOOR - DungeonSpace.ROOST_R - 4)
 		for i: int in spots.size():
 			var s: Vector3i = spots[i]
 			var at := Vector3i(p.x + s.x, fy, wall_z - s.z)
@@ -179,7 +182,7 @@ static func _cover(b: RefCounted, rm: Dictionary) -> void:
 			var half := Vector3(17.0 + float(b.R.i(0, 5)), 22.0 + float(b.R.i(0, 5)), 13.0 + float(b.R.i(0, 4)))
 			# none may stand in the open floor: that round lies as far to the other side of the roost as its walls allow
 			var off: Vector2 = Vector2(float(at.x - c.x), float(at.z - c.y)) - free_mid
-			var least: float = float(DungeonSpace.ROOST_R) + maxf(half.x, half.z) * BOULDER_OUT + 4.0
+			var least: float = float(DungeonSpace.ROOST_R) + maxf(half.x, half.z) * BOULDER_OUT + 8.0
 			if off.length() < least:
 				off = free_mid + off.normalized() * least
 				at = Vector3i(c.x + int(off.x), fy, c.y + int(off.y))
