@@ -657,8 +657,13 @@ func choices_of(poi: String, states: Array[String]) -> Array:
 	for m_v: Variant in e.get("more", []):                 # acts only this place has, before the last ("go on your way")
 		rows.insert(maxi(0, rows.size() - 1), m_v)
 	var also: Dictionary = e.get("also", {})               # what a template's act does besides, here: {choice id: effect keys}
+	var says: Dictionary = e.get("says", {})               # its own words for what a template's act brings: {choice id: words; choice id + "_day": refused by day}
 	for c_v: Variant in rows:
 		var c: Dictionary = (c_v as Dictionary).duplicate(true)
+		if says.has(String(c.get("id", ""))):
+			c["result"] = String(says[String(c["id"])])
+		if says.has(String(c.get("id", "")) + "_day"):
+			c["refused_hours"] = String(says[String(c["id"]) + "_day"])
 		var eff: Dictionary = c.get("effect", {})
 		eff.merge(also.get(String(c.get("id", "")), {}) as Dictionary, true)
 		for k: Variant in eff.keys():
