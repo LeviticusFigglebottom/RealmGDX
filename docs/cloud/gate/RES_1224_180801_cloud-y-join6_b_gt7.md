@@ -1,7 +1,7 @@
 # RES 1224_180801_cloud-y-join6_b_gt7
-- **in work, 7 to go**, GT7, 2026-12-24 20:55 UTC. claude/cloud-y-join7 dfbac0b5d. **Taken by GT7, 20:31 UTC: test_wild_country_places, test_n_hunt_e2e, test_n_angling_e2e, test_n_copper_ahead, test_n_fast_road_e2e, test_n_hands_e2e, test_n_home_e2e, test_n_horse_e2e, test_n_month_e2e, test_n_share_e2e, test_n_water_e2e, test_n_week_e2e.** What is not named here is not mine.
+- **in work, 7 to go**, GT7, 2026-12-24 20:58 UTC. claude/cloud-y-join7 dfbac0b5d. **Taken by GT7, 20:31 UTC: test_wild_country_places, test_n_hunt_e2e, test_n_angling_e2e, test_n_copper_ahead, test_n_fast_road_e2e, test_n_hands_e2e, test_n_home_e2e, test_n_horse_e2e, test_n_month_e2e, test_n_share_e2e, test_n_water_e2e, test_n_week_e2e.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **5 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 4 suites.
+- **5 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 5 suites.
 
 ## Red
 - `test_n_fast_road_e2e` rc -9 (killed, memory?), 350 s, 0 SCRIPT ERROR, peak 7151 MB, 2 beside at start
@@ -12,6 +12,10 @@
     -   .. the road to hamlet
     -   [PASS] FR02 :: Halungard stands two hours on, sky and card -- left 15:01, there 17:01, its card 17:01
     -   .. the road to valley
+    - claude/cloud-z-next6 c1294f9b5, which it holds: still to run
+- `test_n_home_e2e` rc 1, 272 s, 0 SCRIPT ERROR, peak 4122 MB, 2 beside at start
+    - [FAIL] SHOP :: grain bought at the market (what it has, up to 10) goes on the counter, 3 units a measure; the shop opens -- grain=10 stock=30 purse 820->677
+    - [FAIL] SHOP :: the price cannot go under the band -- 3
     - claude/cloud-z-next6 c1294f9b5, which it holds: still to run
 
 ## Green (seconds)
