@@ -11,3 +11,5 @@ What GT5 ran with on 23 December, as it stood. Paths are the cloud box's: `/home
 4. `look.sh SECONDS`: looks every three minutes and returns when something needs a person: a new open request, an inbox change, a red, a failed build, an empty queue.
 5. `note.sh REQ "text"`: a line under Notes and one in STATUS. `red.sh`: a red playtest row once more alone and on the trunk.
 6. `push.sh`: put your own session's attribution lines into it first.
+7. `t.sh REQ PLACE`: takes a request as its REQ names it, with the usual memory a suite, at a place in the queue. `what.sh OUT`: what woke the watcher, and the failing lines of new reds. `go.sh`: the first start of a fresh box.
+8. A suite above 5 GB never fits beside two others and is passed over again and again: give test_country_holds `alone` with `drain`.
