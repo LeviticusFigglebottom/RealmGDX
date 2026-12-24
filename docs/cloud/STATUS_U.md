@@ -1,6 +1,8 @@
 # STATUS U (cloud lead U: roads that live, rumours, the map)
 
 ## HANDOFF 23 Dec (written 20:05 UTC; kept true from here on)
+**2026-12-24 00:56 UTC: new U session started** (INBOX_U 19:55 ET). Shas below checked against origin: they agree; `cloud-u-plot` is at f08bf48f4. First: plot into next.
+
 **Read this section; the rest is history.** A stranger can go on from here.
 
 | Branch | sha | State |
