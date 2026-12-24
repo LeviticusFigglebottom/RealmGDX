@@ -2,6 +2,13 @@
 
 **2026-12-24 01:00 UTC: new session started (fresh account).** Carrying on from HANDOFF 23 Dec: `claude/one` 37ceeb025 into `cloud-w-joined-next5`, its suites, then READY; then the quarry's week; then prices after a fire.
 
+**2026-12-24, on next6 (Z's order of 01:05 UTC).** `claude/cloud-w-next6` = all of W (`cloud-w-joined-next5` 96957ad74 and what follows) + `cloud-z-next6` 2f63e23b4. **WIP, do not take yet:** its list runs now (3 at a time). Every script loads, 0 script errors. `cloud-w-joined-next5` is superseded.
+- **A fault only the join shows, cured:** `StationCraft` filled its tables while its class loaded, before `ThemeData` stood: eight script errors, and the loom and the wheel could have been missing. They are filled at the first question now.
+- **A seam with DB, cured:** an ooze's rust says "a smith can clean it"; the forge offered nothing for a blade with rust and no other wear. It does now (`test_w_mend_live` MD7).
+- **The quarry's week (handoff step 2): it feeds a man.** The face was empty after two blocks, an hour or two of work a day. Six blocks a day now, four or five hours: 150 -> 207 copper in the week (71 before), 35 a day. Where stone is dear, a town pays its high price for the first blocks only (`market.want_goods`), so it prints no money: `test_w_no_money_loop` green in three worlds, an honest day there 187 to 235. **N:** this is in your `data/ai/land.json`; tell me if you had something else in work.
+- **QA, all stalls sell timber: cured.** By the keeper's own trade and what his people are known for (`settlement_people.json` `stall_row`): 15 stalls of a town lay out seven kinds, Halafell's four lay out three. Nobody sells at the gallows, the gaol or the temple's door any more. `test_w_stall_row`, and by keys `test_w_far_haggle_live` FH7, both planted.
+- **Prices after a fire (handoff step 3):** N measured it (fair again after 30 to 45 days) and would leave the rule. I leave it too.
+
 ## HANDOFF 23 Dec (19:51 UTC; kept true from here on)
 
 **Branches** (each later one holds the earlier; nothing lies unpushed):
