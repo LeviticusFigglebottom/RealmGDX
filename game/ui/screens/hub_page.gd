@@ -18,6 +18,12 @@ static var _culture_pages: Dictionary = {}   # Theme (culture) -> Theme (page)
 static var _compact: Dictionary = {}         # StyleBox -> {"h|v": StyleBox}
 
 
+## " coppers": the money's name after a number, for the table's sentences that carry {money}. After a 1 the table's reader
+## puts it in the singular (VoiceWords.say).
+static func money() -> String:
+	return " " + VoiceWords.unit()
+
+
 static func clear_cache() -> void:
 	_culture_pages.clear()
 	_compact.clear()
