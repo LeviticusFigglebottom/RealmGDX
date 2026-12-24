@@ -1,6 +1,6 @@
-# Result 1224_214914_chart-survey_gt10 (part, 8 to come, by GT10)
+# Result 1224_214914_chart-survey_gt10 (part, 7 to come, by GT10)
 - branch: claude/prod-ui-chart-survey @ 5469db97; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 0 red, 8 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **3 pass, 1 red, 7 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 2 name(s) not on the branch, not run.
 
@@ -8,12 +8,16 @@
 
 **test_map_knowledge and test_valley_rumours are on no branch: these are the names of the scripts map_knowledge.gd and valley_rumours.gd, there is no suite so called** (1224_220750_country-map asks for the same two). In their place GT10 runs test_rumours_model and test_rumours_journey, which use them and are not in the list; test_map_truth, test_map_old_save and test_compass_goal, which are in it, use map_knowledge.gd too.
 
+**test_whole_notices, one row of ten, and no notice is cut:** WN1 at text size 1.0 has 3 lines and shows 3. It is red for the other half of its condition, `lbl.get_line_count() > 3`: the long notice fits into three lines here. Either the notice's field has become wider or the sample must be longer (or Linux's font sets it narrower; not compared with the PC). At size 1.5 the row is green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | 5469db97 | pass | 151 | 2.1 | 0 |
+| test_map_truth | 5469db97 | pass | 263 | 3.4 | 0 |
 | test_map_old_save | 5469db97 | pass | 131 | 3.3 | 0 |
 | test_map_knowledge | 5469db97 | **NOT RUN** | 0 |  | 0 |
 | test_valley_rumours | 5469db97 | **NOT RUN** | 0 |  | 0 |
+| test_whole_notices | 5469db97 | **FAIL** rc=1 | 42 | 2.1 | 0 |
 
 **test_map_knowledge** @ 5469db97 (rc=-2, 0 s)
 ```
@@ -23,4 +27,10 @@ no such suite on this commit
 **test_valley_rumours** @ 5469db97 (rc=-2, 0 s)
 ```
 no such suite on this commit
+```
+
+**test_whole_notices** @ 5469db97 (rc=1, 42 s)
+```
+CHECK FAIL WN1 1.0: every word of a long notice [3, 3]
+TEST whole_notices FAIL (10 checks, 1 failed)
 ```
