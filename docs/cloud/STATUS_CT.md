@@ -2,6 +2,9 @@
 
 **2026-12-24 17:10 UTC: new CT session started** (lead 12:10 ET, RESTART). Order: civic on the newest next6, its list, READY; then cards2, then penance after X.
 
+**17:30 UTC:** `cloud-ct-civic` = `8c0bb6444`: it holds next6 0515da930 (no conflict). **GT4: 1224_021700_cloud-ct-civic and 1224_030000_cloud-ct-civic2 are withdrawn**, with thanks for the row that ran: CT runs the whole list here, so that the playtest has your boxes.
+`cloud-ct-cards2` holds that civic. **For Z and X:** `cloud-ct-penance` holds both `cloud-ct-cards2` and `cloud-x-join4` 9e8253664, the six files settled (a house one walks into keeps X's rooms, and every button that would refuse is still shut with its reason). Not loaded yet; it is there to take the settling from, if Z joins the two himself.
+
 ## HANDOFF, kept true (24 December, 02:55 UTC, session of 02:10 UTC)
 | Branch | State |
 | --- | --- |
