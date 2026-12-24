@@ -360,6 +360,28 @@ static func due_quest(lv: Node, slot: int) -> String:
 	return best
 
 
+const PEACE_M := 45.0
+## Tests only (test_story_den): beasts care nothing for a meeting, as before.
+static var planted_no_peace := false
+
+
+## Does a meeting somebody has agreed to stand open within PEACE_M of `at`? The beasts that live there start on nobody meanwhile
+## (ValleyPlaces._calm_pack): the wood sent him to the stones to stand still, and the wolves' den is twenty metres off. From the
+## morning of its day, so that he may come early; until it is held. A blow still wakes them.
+static func keeps_peace(lv: Node, at: Vector3) -> bool:
+	var e := _engine(lv)
+	if e == null or planted_no_peace or AwayTown.is_away(lv):
+		return false
+	for slot: Variant in e.slots:
+		for run: Dictionary in (e.runs(int(slot)) as Dictionary).values():
+			if String(run.get("state", "")) != "active" or e.due_day(run) > e.day:
+				continue
+			var a := anchor_pos(String(e.stage_of(run).get("at", "")))
+			if Vector2(a.x - at.x, a.z - at.z).length() <= PEACE_M:
+				return true
+	return false
+
+
 ## The soonest meeting he has agreed to that is not held yet: {who, minutes}, {} when there is none (the wait card).
 static func next_meeting_in(lv: Node) -> Dictionary:
 	var e := _engine(lv)

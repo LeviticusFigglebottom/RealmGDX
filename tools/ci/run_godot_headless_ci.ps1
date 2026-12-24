@@ -804,6 +804,8 @@ $godotSuites = @(
     # Cloud MQ: what an ended line leaves in the town (words, a thing to see), one strong voice a day, the goal line's due meeting (about 15 s); every mark on open ground, read with E (about 2 min).
     @{ Name = "test_story_town"; Script = "res://tests/stories/test_story_town.gd" },
     @{ Name = "test_story_marks"; Script = "res://tests/stories/test_story_marks.gd" },
+    # Cloud MQ: the meeting at the standing stones, twenty metres from the wolves' den: the pack leaves him alone till it is held (planted: it does not; about 3 min).
+    @{ Name = "test_story_den"; Script = "res://tests/stories/test_story_den.gd" },
     # Cloud MQ: a theme's words for the lines (data/themes/<theme>/stories): real keys, valid placeholders, full coverage, no fantasy words, 6 planted faults (seconds).
     @{ Name = "test_story_theme_words"; Script = "res://tests/stories/test_story_theme_words.gd" },
     # Cloud MQ, "the world draws him in": the rules of the town's quarrels (about 5 s), then in the walked valley: overheard, joined, saved, ended, a
