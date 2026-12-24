@@ -253,6 +253,8 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	out = ValleyMatters.talk_decorate(self, out, npc, opening)  # cloud MQ: the town's quarrel, the paper for names, a week later
 	out = ValleyFamily.of(host).decorate_talk(self, out, npc, opening)  # lane N family: the Court row, the household, remembrance
 	out = _hamlet_talk(out, npc, opening)  # lane DG: the people of the player's place
+	if opening:
+		_shut_in_line(out, npc)            # lane DG: walled in with no door, that is what they speak of
 	var tl := _town_life()
 	if tl != null:
 		out = (tl.get(&"handlers") as Dictionary)["duty"].decorate_talk(tl, host, out, _resident_key(npc))  # cloud PR: who gives one that serves his day's work
@@ -631,6 +633,17 @@ func _scene_choice(choice: String) -> Dictionary:
 func _hamlet_talk(resp: Dictionary, npc: int, opening: bool) -> Dictionary:
 	var hm := host.get_node_or_null(ValleyHamlet.NODE_NAME) as ValleyHamlet if host != null else null
 	return hm.people.decorate_talk(self, resp, npc, opening) if hm != null and hm.people != null else resp
+
+
+## Lane DG: somebody walled in on all sides says so (HandBars.shut_in; words of data/progression/works.json).
+func _shut_in_line(resp: Dictionary, npc: int) -> void:
+	var key := _resident_key(npc)
+	for c: Dictionary in _candidates():
+		if String(c.key) == key and HandBars.shut_in(Vector2((c.pos as Vector3).x, (c.pos as Vector3).z)):
+			var lines: Array = (resp.get("lines", []) as Array).duplicate()
+			lines.append({"who": npc, "text": ValleyWorks.shut_line("shut_talk", npc & 0xFFFF), "kind": "hamlet"})
+			resp["lines"] = lines
+			return
 
 
 func _hamlet_answer(choice: String) -> Dictionary:

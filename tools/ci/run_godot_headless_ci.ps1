@@ -1026,10 +1026,12 @@ $godotSuites = @(
     @{ Name = "test_dg_works_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_works_e2e.gd" },
     # lane DG alive: what a player built or dug is in the way of all who walk (HandBars; seconds), and the walked valley proves it from New Journey (~5 min).
     @{ Name = "test_hand_bars"; Script = "res://ai/tests/test_hand_bars.gd" },
+    @{ Name = "test_road_breaks"; Script = "res://ai/tests/test_road_breaks.gd" },
     @{ Name = "test_dg_alive_walls_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_alive_walls_e2e.gd" },
     # lane DG alive: a house the player raised burns on the matter simulation (~10 min); the raid the Chronicle tells of, met and answered (needs a chronicle built with PLA_ANSWER).
     @{ Name = "test_dg_alive_fire_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_alive_fire_e2e.gd" },
     @{ Name = "test_dg_alive_raid_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_alive_raid_e2e.gd" },
+    @{ Name = "test_dg_two_slots_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_two_slots_e2e.gd" },
     # lane N water: rowboats, swimming, horse gear and fighting from the saddle (rules fast; the e2e from New Journey ~4 min).
     @{ Name = "test_n_water_rules"; Script = "res://scenes/valley/n/tests/test_n_water_rules.gd" },
     @{ Name = "test_n_water_e2e"; Script = "res://scenes/valley/n/tests/test_n_water_e2e.gd" },
@@ -1088,6 +1090,7 @@ $godotSuites = @(
     @{ Name = "test_dg_cellar_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_cellar_e2e.gd" }
     # lane DG ore: a pit on a page of the open country (sets REALM_REGION=1 itself): walked away from, unloaded, come back to, saved and loaded (~8 min).
     @{ Name = "test_dg_country_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_country_e2e.gd" }
+    @{ Name = "test_dg_country_build_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_country_build_e2e.gd" }
     # lane DG ore: shots, the horse, the river and a passage against dug ground; two hundred strokes' time on the main thread (DG_HITCH_MS widens the 4 ms bound on a crowded box) (~4 min).
     @{ Name = "test_dg_hold_e2e"; Script = "res://scenes/valley/dg/tests/test_dg_hold_e2e.gd" }
 )

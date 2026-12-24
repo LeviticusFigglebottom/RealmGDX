@@ -377,6 +377,28 @@ static func knock(p: Vector2, dir: Vector2) -> void:
 			knocks[key] = Time.get_ticks_msec()
 
 
+## Whether whoever stands at `p` has walls on every side and no door: no way leads out of what is built round about.
+static func shut_in(p: Vector2, hands := true) -> bool:
+	if not about(p):
+		return false
+	for cl: Dictionary in _find_clusters():
+		var r: Rect2i = cl["r"]
+		var k := cell(p)
+		if not r.has_point(k):
+			continue
+		if r.size.x > SPAN_MAX or r.size.y > SPAN_MAX:
+			r = Rect2i(k, Vector2i.ONE).grow(64).intersection(r)
+		var g := _grid(cl, r, hands)
+		var from := _free_near(g, k)
+		var hi := r.end - Vector2i.ONE
+		for to: Vector2i in [Vector2i(r.position.x, k.y), Vector2i(hi.x, k.y), Vector2i(k.x, r.position.y), Vector2i(k.x, hi.y), r.position, hi]:
+			var out := _free_near(g, to)
+			if not g.is_point_solid(out) and not g.get_id_path(from, out).is_empty():
+				return false
+		return true
+	return false
+
+
 # ------------------------------------------------------------------ ways
 
 ## The clusters: touching sectors with something in them. One whose sectors did not change keeps its grids.

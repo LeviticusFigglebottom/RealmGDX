@@ -111,6 +111,12 @@ static func word(key: String, args: Dictionary = {}) -> String:
 	return VoiceWords.fill(String((cfg().get("words", {}) as Dictionary).get(key, key)), args)
 
 
+## One of the lines of `key` (a list of the data's words): what somebody walled in with no door says.
+static func shut_line(key: String, pick: int) -> String:
+	var l: Array = (cfg().get("words", {}) as Dictionary).get(key, [""])
+	return String(l[posmod(pick, l.size())])
+
+
 static func piece_def(piece: String) -> Dictionary:
 	for p: Dictionary in (cfg().get("pieces", []) as Array):
 		if String(p["id"]) == piece:
@@ -251,6 +257,7 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 		_seen_load = ad.load_seq
 		put_away()
 		state.clear()
+		fire.forget_embers()
 		_clear_nodes()
 		for s_v: Variant in ad.restored.keys():
 			apply_restored(int(s_v), ad.take_restored(int(s_v)))
@@ -267,7 +274,7 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 func capture_slot(slot: int) -> Dictionary:
 	if not state.has(slot) or _all(slot).is_empty() and int(_st(slot)["next_id"]) == 1:
 		return {}
-	return ValleyWorksSave.make_slot(_all(slot), int(_st(slot)["next_id"]))
+	return ValleyWorksSave.make_slot(_all(slot), int(_st(slot)["next_id"]), fire.alight(slot))
 
 
 func apply_restored(slot: int, d: Dictionary) -> void:
@@ -278,6 +285,7 @@ func apply_restored(slot: int, d: Dictionary) -> void:
 	for p: Dictionary in (d["pieces"] as Array):
 		list.append(WorksRules.canonical(p))
 	state[slot] = {"next_id": int(d["next_id"]), "pieces": list}
+	fire.relight(slot, d.get("alight", []) as Array)
 
 
 func _exit_tree() -> void:

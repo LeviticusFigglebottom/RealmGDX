@@ -53,7 +53,7 @@ class Adapter extends RefCounted:
 		var err := ValleyWorksSave.validate(dd)
 		if err != "":
 			return {"ok": false, "error": "valley_works[%d]: %s" % [slot, err]}
-		_slots[slot] = ValleyWorksSave.make_slot(dd["pieces"] as Array, int(dd["next_id"]))
+		_slots[slot] = ValleyWorksSave.make_slot(dd["pieces"] as Array, int(dd["next_id"]), ValleyWorksSave.whole_ids(dd.get("alight", []) as Array))
 		restored[slot] = (_slots[slot] as Dictionary).duplicate(true)
 		return {"ok": true, "error": ""}
 
@@ -64,12 +64,23 @@ class Adapter extends RefCounted:
 		return d
 
 
-## A slot's section in its one shape: the pieces by number, every number whole.
-static func make_slot(pieces: Array, next_id: int) -> Dictionary:
+## A slot's section in its one shape: the pieces by number, every number whole. `alight` (only while a house burns): the
+## numbers of the pieces that burn, lit again after the load.
+static func make_slot(pieces: Array, next_id: int, alight: Array[int] = []) -> Dictionary:
 	var out: Array = []
 	for p_v: Variant in pieces:
 		out.append(WorksRules.canonical(p_v as Dictionary))
-	return {"schema_version": SCHEMA_VERSION, "next_id": next_id, "pieces": out}
+	var d := {"schema_version": SCHEMA_VERSION, "next_id": next_id, "pieces": out}
+	if not alight.is_empty():
+		d["alight"] = alight
+	return d
+
+
+static func whole_ids(from: Array) -> Array[int]:
+	var out: Array[int] = []
+	for v: Variant in from:
+		out.append(int(v))
+	return out
 
 
 static func validate(d: Dictionary) -> String:
@@ -91,6 +102,12 @@ static func validate(d: Dictionary) -> String:
 		if seen.has(id) or id >= int(d["next_id"]):
 			return "piece %d is there twice or out of its count" % id
 		seen[id] = true
+	var alight: Variant = d.get("alight", [])
+	if not (alight is Array) or (alight as Array).size() > PIECES_MAX:
+		return "alight must be a list"
+	for a_v: Variant in (alight as Array):
+		if not WorksRules._whole(a_v) or not seen.has(int(a_v)):
+			return "alight names a piece that is not there"
 	return ""
 
 

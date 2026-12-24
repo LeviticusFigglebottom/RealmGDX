@@ -175,8 +175,11 @@ func capture_shared() -> Dictionary:
 	return ledger.to_dict() if ledger.count > 0 else {}
 
 
+## A slot whose hands are not here (another player's) keeps what was last known of them.
 func capture_slot(slot: int) -> Dictionary:
-	return (hands[slot] as ValleyEarthHand).capture() if hands.has(slot) else {}
+	if hands.has(slot):
+		return (hands[slot] as ValleyEarthHand).capture()
+	return ValleyEarthSave.take_slot(_session(), slot) if planted != &"no_other_hands" else {}
 
 
 func hand(slot: int) -> ValleyEarthHand:

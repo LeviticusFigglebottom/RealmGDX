@@ -34,6 +34,8 @@
     "haft": "#7c6446", "iron": "#494b4f"
   },
   "limits": {"depth_cells": 32, "spoil_max": 60, "reach_m": 2.6, "road_m": 0.8, "water_m": 0.4, "town_r": 62.0, "story_r": 9.0},
+  "carts_doc": "Carts at a road dug through (game/ai/road_breaks.gd, metres and seconds): half_m the width of road they need, body_half_m half a cart's own, length_m team and cart, stop_m how far off they stand, round_m how far beside the road they look for a way round a hole at most round_len_m long, wait_s until they turn back, say_m who hears the carter.",
+  "carts": {"half_m": 1.75, "body_half_m": 1.1, "length_m": 5.0, "stop_m": 6.5, "look_m": 12.0, "round_m": 9.0, "round_len_m": 14.0, "wait_s": 40.0, "back_mps": 1.0, "say_m": 14.0},
   "story_sites": ["wayside_shrine", "standing_stones", "sunken_barrow", "stone_bridge", "watermill", "waterfall_cascade", "watchtower_crag", "market_cross", "village_well"],
   "owned": [{"near": "farmland_barn", "r": 46.0, "who": "the farmer"}, {"near": "wheat_terraces", "r": 34.0, "who": "the farmer"}],
   "words": {
@@ -72,6 +74,8 @@
     "seam_out": "It is worked out. What is left would not pay for the pick.",
     "way_out": "You work a few holds into the side and climb out.",
     "way_out_prompt": "[@interact] Climb out",
+    "cart_stopped": ["Road's cut. We wait.", "Who digs up a road?", "No cart gets over that."],
+    "cart_news": "They cannot get on: somebody has dug the road through ahead of them.",
     "prompt": "{tool}: {ground}",
     "prompt_part": "{tool}: {ground} ({n} of {of})"
   },
