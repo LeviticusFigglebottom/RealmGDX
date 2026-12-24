@@ -538,3 +538,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 21:45 UTC: heartbeat (running: 1224_180801_cloud-y-join6_b_gt3 test_town_crisis_matters; 51 waiting)
 - 2026-12-24 21:45 UTC: GT3 takes of 1224_214431_weapons (030323e5): test_lock_sight. Results in RES_1224_214431_weapons_gt3.md.
 - 2026-12-24 21:45 UTC: GT3 takes 1224_214316_weapons and 1224_214431_weapons, both on 030323e5.
+- 2026-12-24 21:45 UTC: 1224_214316_weapons runs on c8cd54c0 as asked (030323e5 is its parent, the red before the cure, 1224_214431).
