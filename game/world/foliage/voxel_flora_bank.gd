@@ -41,12 +41,9 @@ const FAR_SUFFIX := "@far"      # trees also get a 1/4 m mesh for regions far fr
 ## clearance (30 voxels) is a real 2.55 m and the hero walks under every bough.
 const TREE_SCALE := 1.36
 const SOLID: Array[String] = ["oak_a", "oak_b", "birch_a", "pine_a", "pine_b", "thicket", "rocks", "deadfall"]
-## Shrubs a bolt, an arrow or a thrown weapon flies through: their boxes are far wider than their leaves. They still
-## stop bodies and the lens. Such boxes hang on bodies of their own, which bear the meta SHOTS_PASS; whoever casts for
-## a shot goes on past such a body.
+## Shrubs a bolt, an arrow or a thrown weapon flies through. Fine ones have no box at all (Fine.solids); a young oak's and the voxel
+## ones' hang, as every crown does, on bodies of their own, which bear the meta SHOTS_PASS; whoever casts for a shot goes on past.
 const SHOTS_FLY_THROUGH: Array[String] = ["hazel", "hawthorn", "holly", "briar", "oak_young", "thicket", "juniper_low", "gorse", "maquis", "bay_shrub", "creosote_bush", "thornbush", "witch_bramble"]  # theme-lint: ok (a plant's name in biome_flora.json)
-## Of these only the wood stops a shot: their old boxes stay for bodies and the lens, and narrow ones inside them take the shot.
-const SHOTS_MEET_WOOD: Array[String] = ["deadfall"]
 const SHOTS_PASS := &"shots_pass"
 
 ## Belorgard's shared variants as fine shaped meshes (world/nature/fine_flora.gd): form, palette groups, numbers.
@@ -70,6 +67,7 @@ var arrays := {}        # name -> mesh arrays
 var voxels := {}        # name -> PackedInt32Array [dx, dy, dz, id, ...] from the pivot, for 1/16 m variants (gate dumps)
 var meshes := {}        # name -> ArrayMesh
 var boxes := {}         # SOLID name -> Array of [centre: Vector3, size: Vector3] (mesh space): what it collides with
+var spans := {}         # what is no tree -> boxes over all that is drawn of it, fronds and all: for whoever asks how much room it takes
 var pal: VoxelPalette
 var build_ms := 0
 
@@ -120,8 +118,11 @@ func finish(mat: Material) -> void:
 		var res: Array = _out[i]
 		arrays[_names[i]] = res[0]
 		if String(_names[i]) in SOLID:
-			boxes[_names[i]] = Fine.boxes(res[0], String(_names[i]) in TREES) if res.size() > 2 else boxes_of(res[0], 5)
-			boxes[_names[i]] = for_shots(_names[i], res[0], boxes[_names[i]], res.size() > 2, res[3] if res.size() > 3 else null)
+			var tree := String(_names[i]) in TREES
+			boxes[_names[i]] = (Fine.boxes(res[0]) if tree else Fine.solids(res[2], String(FINE_SPECS[_names[i]]["form"]))) if res.size() > 2 else boxes_of(res[0], 5)
+			if not tree:
+				spans[_names[i]] = boxes_of(res[0], 5)
+			boxes[_names[i]] = for_shots(_names[i], boxes[_names[i]], res[3] if res.size() > 3 else null)
 		meshes[_names[i]] = Kit.to_mesh(res[0], mat)
 		if res.size() > 1:
 			voxels[_names[i]] = res[1]
@@ -187,8 +188,7 @@ func _chooser(design: RegionDesign) -> RegionFloraT:
 		region = _set_script().new()
 	var key := design.get_instance_id()
 	if not _choosers.has(key):
-		var land: Variant = design.get(&"home_land")
-		_choosers[key] = RegionFloraT.new(design, region.get(&"data"), 0, str(land) if land is String else "")
+		_choosers[key] = RegionFloraT.new(design, region.get(&"data"), 0, design.home_land)
 	var ch: RegionFloraT = _choosers[key]
 	_rmutex.unlock()
 	return ch
@@ -241,7 +241,7 @@ func _flora_data() -> Dictionary:
 ## Whose near mesh throws the shade of `v`, and at what size: its look-alike's (data `far_as`, `shade_as`), so twenty
 ## species near a player are a handful of draws in each of the sun's cascades. [] for soft growth nobody can bump into.
 func shade_of(v: String) -> Array:
-	if not is_tree(v) and boxes_for(v).is_empty():
+	if not is_tree(v) and spans_for(v).is_empty():
 		return []
 	if region != null:
 		var d: Dictionary = region.get(&"data")
@@ -331,6 +331,13 @@ func boxes_for(v: String) -> Array:
 	if boxes.has(v):
 		return boxes[v]
 	return (region.get(&"boxes") as Dictionary).get(v, []) as Array if is_instance_valid(region) else []
+
+
+## How much room a plant takes, as boxes: a tree's own, of all else the ones over everything drawn of it.
+func spans_for(v: String) -> Array:
+	if is_tree(v):
+		return boxes_for(v)
+	return spans[v] if spans.has(v) else ((region.get(&"spans") as Dictionary).get(v, []) as Array if is_instance_valid(region) else [])
 
 
 ## [arrays] of a shared variant as a fine mesh; a tree's near mesh rides along under its own name (finish()).
@@ -457,6 +464,9 @@ static func corners_of(bx: Array) -> PackedVector3Array:
 
 ## The collision shape of a box of boxes_for(), `size` as it stands in the world. A round one has the corners `corners`, or eight sides,
 ## that lie on the bole as it is drawn: a square one stopped shots and shoulders a hand's breadth beside the bark. One shape either way.
+## More corners than MOST_CORNERS are no hull but the drawn sides, three to each (Fine.sides).
+const MOST_CORNERS := 64
+
 static func shape_of(size: Vector3, eight: bool, corners := PackedVector3Array()) -> Shape3D:
 	if not eight:
 		var bs := BoxShape3D.new()
@@ -465,6 +475,11 @@ static func shape_of(size: Vector3, eight: bool, corners := PackedVector3Array()
 	var pts := PackedVector3Array()
 	for q: Vector3 in corners:
 		pts.append(q * size)
+	if corners.size() > MOST_CORNERS:
+		var sides := ConcavePolygonShape3D.new()
+		sides.set_faces(pts)
+		sides.set_meta(&"size", size)
+		return sides
 	for k in (8 if corners.is_empty() else 0):
 		var a := TAU * (float(k) + 0.5) / 8.0
 		for y: float in [-0.5, 0.5]:
@@ -488,19 +503,17 @@ static func lie_of(bx: Array) -> Basis:
 
 
 ## The boxes `bl` of a plant (`stout`: a tree's thick wood, FineMesh), each with a third entry where shots are told apart: true, a shot flies through; false, wood added for
-## shots alone, inside the others (Fine.wood_boxes).
-static func for_shots(v: String, _arr: Array, bl: Array, fine: bool, stout: Variant = null) -> Array:
-	var wood: Array = Fine.wood_boxes(v, bl) if fine and v in SHOTS_MEET_WOOD else []
+## shots alone.
+static func for_shots(v: String, bl: Array, stout: Variant = null) -> Array:
 	var tree := not v in SHOTS_FLY_THROUGH and stout is Array
-	if not v in SHOTS_FLY_THROUGH and wood.is_empty() and not tree:
+	if not v in SHOTS_FLY_THROUGH and not tree:
 		return bl
 	var out: Array = []
 	for bx: Array in bl:
 		# A tree's crown is leaves to a shot; its post stops one as it stops a walker.
 		var crown := (bx[0] as Vector3).y - (bx[1] as Vector3).y * 0.5 > Fine.CLEAR_M
-		var open := crown or not tree or not wood.is_empty()
+		var open := crown or not tree
 		out.append([bx[0], bx[1], true] + bx.slice(3) if open else bx)
-	out.append_array(wood)
 	if tree:
 		out.append_array(Fine.stout_boxes(stout as Array))
 	return out

@@ -20,6 +20,7 @@ uniform float sky_floor = 0.28;      // fill left in fully enclosed spots (light
 uniform float translucency = 1.0;    // light passing through leaves toward the viewer (0 = off)
 uniform float albedo_gain = 1.0;     // overworld: the valley rig lights far harder than the hamlet set, so its voxels sit darker
 uniform bool snowy = false;          // a land with snow is laid (RegionBiomeLook.dress_plants): it lies on roofs, walls and sills as on the ground
+uniform vec4 leaf_hue = vec4(1.0, 1.0, 1.0, 0.0);      // another land's leaves: a hue, and how far they go to it (RegionBiomeLook.dress_plants)
 uniform float conditions = 1.0;      // 0 = off: ignore the simulated wetness
 uniform sampler3D wetness_grid : filter_linear, repeat_disable;
 uniform vec3 grid_origin;            // world position of the grid's (0,0,0) corner
@@ -126,6 +127,9 @@ void fragment() {
 		float streak = fract(sin(dot(vx.xz, vec2(12.9898, 78.233))) * 43758.5453);
 		alb *= mix(vec3(1.0), vec3(0.60, 0.55, 0.46), clamp(grime * (0.35 + 0.65 * streak), 0.0, 0.8));
 	}
+	if (foliage > 0.5) {
+		alb = mix(alb, dot(alb, vec3(0.3, 0.59, 0.11)) * leaf_hue.rgb, leaf_hue.a);
+	}
 	float rough = 0.92;
 	float spec = 0.25;
 	if (conditions > 0.5) {
@@ -140,10 +144,11 @@ void fragment() {
 		rough = mix(rough, 0.55, r.z * film);
 		spec = mix(spec, 0.42, r.z * film);
 	}
-	if (snowy && foliage < 0.5 && openness > 0.45) {
+	if (snowy && openness > 0.45) {
 		vec3 n_s = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
 		// A thatch's steps are finer than its snow: their fronts are covered with their treads.
-		float holds = n_s.y > 0.5 ? 1.0 : (abs(kind - 7.0) < 0.5 && abs(n_s.y) < 0.5 ? 0.85 : 0.0);
+		// Hedges and bushes carry it on the leaves that lie flat.
+		float holds = foliage > 0.5 ? 0.9 * smoothstep(0.3, 0.6, abs(n_s.y)) : n_s.y > 0.5 ? 1.0 : (abs(kind - 7.0) < 0.5 && abs(n_s.y) < 0.5 ? 0.85 : 0.0);
 		if (holds > 0.0) {
 			vec3 vx = floor(world_pos * 16.0 + 0.01) / 16.0;
 			float lies = look_snow_on(world_pos, 0.35) * holds * smoothstep(0.45, 0.65, openness);

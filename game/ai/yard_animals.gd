@@ -106,7 +106,7 @@ func setup(p_world: Object, p_clock: ValleyClock, p_nav: TownNav, opts: Dictiona
 	# another settlement brings its own in `opts` and gets none of the data's.
 	settlement = String(opts.get("settlement", _doc.get("settlement", "")))
 	var own := opts.get("flocks", null) is Array
-	var flocks: Array = opts["flocks"] if own else _of_here(_doc.get("flocks", []) as Array)
+	var flocks: Array = opts["flocks"] if own else _by_land(_of_here(_doc.get("flocks", []) as Array))
 	var rows: Array = (opts.get("pens", []) as Array) if own else _of_here(_doc.get("pens", []) as Array)
 	_draw_m = float(_doc.get("draw_radius_m", 110.0))
 	_shadow_m = float(_doc.get("shadow_m", 28.0))
@@ -156,6 +156,20 @@ func setup(p_world: Object, p_clock: ValleyClock, p_nav: TownNav, opts: Dictiona
 func _of_here(rows: Array) -> Array:
 	var home := String(_doc.get("settlement", ""))
 	return rows.filter(func(r: Variant) -> bool: return String((r as Dictionary).get("settlement", home)) == settlement)
+
+
+## Who grazes here follows the land the valley wears (HomeLand.wear, `herds`): goats where it is dry, horses on the steppe.
+func _by_land(rows: Array) -> Array:
+	var land: Variant = world.get(&"home_land") if world != null else null
+	var herds: Dictionary = preload("res://world/region/home_land.gd").wear(land if land is String else "").get("herds", {})
+	if herds.is_empty():
+		return rows
+	var out: Array = []
+	for r: Dictionary in rows:
+		var f := r.merged(herds.get(String(r["id"]), {}) as Dictionary, true)
+		if int(f.get("n", 1)) > 0:
+			out.append(f)
+	return out
 
 
 func _place(f: Dictionary, centre: Vector2) -> void:
@@ -275,6 +289,9 @@ static func flora_solids(p_world: Object) -> PackedVector2Array:
 			var gy: Variant = p_world.call(&"ground_y_at", at.x, at.z) if p_world.has_method(&"ground_y_at") else 0.0
 			if at.y - size.y * 0.5 < float(gy) + 1.2:
 				out.append(Vector2(at.x, at.z))
+	var shrubs: Variant = (ow as Node).get(&"shrub_at")      # they stop nobody, but a beast does not choose to lie down in one
+	if shrubs is PackedVector2Array:
+		out.append_array(shrubs)
 	return out
 
 

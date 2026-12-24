@@ -53,6 +53,8 @@ static func surface_at(world: ValleyWorld, at: Vector3) -> int:
 	var wy := world.query_water_y(at)
 	if is_finite(wy) and at.y < wy:
 		return VoxelPalette.Surface.SEEP
+	if world.overworld != null and world.overworld.on_ice(at):
+		return VoxelPalette.Surface.GLASS              # hard and clear underfoot
 	var ls := world.landscape
 	if ls != null and ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(Vector2(x, z)):
 		var by := ls.sample_bridge_deck_y(x, z)

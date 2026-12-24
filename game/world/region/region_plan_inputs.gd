@@ -7,6 +7,7 @@ const RULES_REL := "world/region_rules.json"
 const BASIN_REL := "world/region_basin.json"
 const LandscapeBuilder := preload("res://scenes/valley/valley_landscape_builder.gd")
 const P := preload("res://world/region/region_plan.gd")
+const HomeLand := preload("res://world/region/home_land.gd")
 
 ## The knobs the planner honours: schema key -> key in inputs.knobs.
 const KNOB_MAP := {
@@ -94,7 +95,9 @@ static func load_biomes(biomes_dir := "") -> Array:
 	var own: Dictionary = DataRoot.country_registry() if biomes_dir == "" else {}
 	var listed: Array = (index as Dictionary).get("biomes", [])
 	if not DataRoot.country_on():                  # a plan asked for by hand (tests, tools): the list came without them
-		listed = listed + own.get("add", [])
+		var more: Array = own.get("add", [])
+		listed = listed.duplicate()
+		listed.append_array(more)
 	var ids: Array = []
 	for e: Variant in listed:
 		if e is Dictionary and not bool((e as Dictionary).get("overlay", false)) \
@@ -156,7 +159,7 @@ static func load_overlays(biomes_dir := "") -> Array:
 		out.append({"def": {"id": id, "habitability": float((b as Dictionary).get("habitability", 0.3)), "pois": pois},
 			"hosts": ov.get("hosts", ["*"]), "max_share": float(ov.get("max_share", 0.03)), "asked": trig != "worldgen"})
 	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:
-		return String(x["def"]["id"]) < String(y["def"]["id"]) if x["asked"] == y["asked"] else not bool(x["asked"]))
+		return String(x["def"]["id"]) < String(y["def"]["id"]) if bool(x["asked"]) == bool(y["asked"]) else not bool(x["asked"]))
 	return out
 
 
@@ -218,7 +221,8 @@ static func demo_settlements() -> Array:
 
 ## Builds the planner's inputs. `settlements` is Chronicle.get_settlements() (or any array of such records);
 ## `overrides` holds schema keys ("world.size": "tiny"). Returns {"error": "..."} when a data file is missing.
-static func build(seed: int, settlements: Array, focus_settlement_id: int = 0, overrides: Dictionary = {}) -> Dictionary:
+## The basin is the land it wears in this climate (HomeLand): `home_land` when a journey says which, else as a new journey draws it.
+static func build(seed: int, settlements: Array, focus_settlement_id: int = 0, overrides: Dictionary = {}, home_land := "?") -> Dictionary:
 	var knobs := resolve_knobs(overrides)
 	if knobs.is_empty():
 		return {"error": "config schema not found at %s" % DataRoot.schema_path()}
@@ -228,6 +232,9 @@ static func build(seed: int, settlements: Array, focus_settlement_id: int = 0, o
 	var basin: Variant = DataRoot.load_json(BASIN_REL)
 	if not (basin is Dictionary):
 		return {"error": "missing %s" % DataRoot.path(BASIN_REL)}
+	var wears := home_land if home_land != "?" else HomeLand.of(overrides, seed)
+	if wears != "":
+		basin = (basin as Dictionary).merged({"biome": wears}, true)
 	var biomes := load_biomes()
 	if biomes.is_empty():
 		return {"error": "no biomes under %s" % DataRoot.biomes_dir()}
