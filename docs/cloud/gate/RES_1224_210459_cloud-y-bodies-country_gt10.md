@@ -1,6 +1,6 @@
-# Result 1224_210459_cloud-y-bodies-country_gt10 (part, 3 to come, by GT10)
+# Result 1224_210459_cloud-y-bodies-country_gt10 (part, 2 to come, by GT10)
 - branch: claude/cloud-y-bodies-country @ 61661e52; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Taken by GT10, 21:06 UTC: test_place_bodies_stand part 3 and part 4, test_places_apart (Y_SEEDS=1,5,11), test_wild_places_data, test_sk_bodies, test_ct_bodies.** What is not named here is not mine.
 
@@ -8,9 +8,17 @@
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| test_place_bodies_stand (part_3) | 61661e52 | **FAIL** rc=1 | 723 | 4.6 | 0 |
 | test_wild_places_data | 61661e52 | pass | 40 | 2.6 | 0 |
 | test_places_apart | 61661e52 | **FAIL** rc=1 | 213 | 2.7 | 0 |
 | test_sk_bodies | 61661e52 | pass | 145 | 2.7 | 0 |
+
+**test_place_bodies_stand (part_3)** @ 61661e52 (rc=1, 723 s)
+```
+FAIL BS0 every kind asked for has a place in this country  [4 of 14]
+FAIL BS3 standing_stones ritual done at the thing, and seen  [0.6 m short, '[@interact] Touch the tallest stone as the sun goes down' (his words: 'Touch the tallest stone as the sun goes down') | Nothing happens. The place keeps its secret until dusk. / after dark: Nothing happens. The place keeps its secret until dusk. | changed false]
+PASS BS7 no SCRIPT ERROR; never through the floor  [0 [] falls 0; { "built": 32, "dropped": 29, "make_ms_max": 4434.741, "set_ms_max": 258.078, "faces": 34428 }]
+```
 
 **test_places_apart** @ 61661e52 (rc=1, 213 s)
 ```
