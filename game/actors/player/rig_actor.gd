@@ -858,8 +858,23 @@ func _seek_line() -> void:
 	if move_dir.length_squared() < 0.01 and is_on_floor():
 		return
 	var l := LineClimb.seek(self, move_dir)
-	if l == null:
-		return
+	if l != null:
+		_onto(l)
+
+
+## Takes hold of `c` from where he stands beside its foot, by a key instead of walking at it (cloud U, the storm's ladders).
+func take_line(c: ClimbLine) -> bool:
+	if climbing() or yielded or dead or is_down() or saddle != null or sitting != &"" or fsm.state in [ActionFSM.State.HITSTUN, ActionFSM.State.STAGGER]:
+		return false
+	var l := LineClimb.new()
+	l.line = c
+	l.from = global_position
+	l.s = clampf(c.of(global_position).x, l.lowest(), l.highest())
+	_onto(l)
+	return true
+
+
+func _onto(l: LineClimb) -> void:
 	var leg := ((rig.rest[&"lower_leg_l"] as Vector3).length() + (rig.rest[&"foot_l"] as Vector3).length()) * rig.scale.y
 	l.stride = l.line.rung * maxf(1.0, floorf(0.9 * leg / l.line.rung)) if l.line.kind != &"rope" else 0.3
 	l.kg = swim_controller.armour_of(SwimController.actor_key(slot, actor_id)) if swim_controller != null else 0.0

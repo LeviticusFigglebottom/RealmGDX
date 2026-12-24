@@ -75,38 +75,116 @@ const RUNS := 5
 const BREACH_RUN: Array[int] = [0, 1, -1]
 
 
+const V := 1.0 / 16.0
+const WALK_M := 58.0 * V           # the walk's height (tools/ai_props/aip_places.py, siege_wall)
+const FACE_M := 0.75               # the wall's faces are so far from its middle
+const LADDERS: Array = [[-3.2, -1], [0.0, 0], [3.2, 1]]      # along the wall, and the run each leans on
+const MERLONS: Array = [[-39, -36], [-19, -8], [9, 19], [36, 39]]     # voxels along a run; between them a ladder may lean
+const STAIR_STEPS := 14
+const STAIR_FROM := -45            # voxels along the run its lowest step begins
+
+
 static func works(root: Node3D, wall: Vector3, dir: Vector3, ground: Callable, clear: Callable) -> Node3D:
 	var holder := Node3D.new()
 	holder.name = "Works"
 	root.add_child(holder)
 	var side := Vector3(dir.z, 0.0, -dir.x)
+	var yaw := atan2(dir.x, dir.z)
+	var runs := {}
 	for i in RUNS:
 		var k := i - RUNS / 2
 		var p := wall + side * (RUN_M * float(k))
 		if not bool(clear.call(p.x, p.z)):
 			continue
 		p.y = _low(ground, p, 1.2)
-		var run := _model(holder, "works_rampart", p, atan2(dir.x, dir.z), "Run%d" % k)
+		var run := AiVoxelModels.make("siege_wall", true)
+		run.name = "Run%d" % k
+		holder.add_child(run)
+		run.position = p
+		run.rotation.y = yaw
 		run.set_meta(&"run", k)
+		var boxes: Array[AABB] = [AABB(Vector3(-39.0, 0.0, -12.0) * V, Vector3(78.0, 58.0, 24.0) * V)]
+		for m: Array in MERLONS:
+			boxes.append(AABB(Vector3(float(m[0]), 58.0, 8.0) * V, Vector3(float(m[1]) - float(m[0]), 6.0, 4.0) * V))
+		_solid(run, boxes, "Solid")
+		runs[k] = run
+	# One stair down to the town, behind the first run that has room for it.
+	for k: int in [-1, 1, -2, 2, 0]:
+		if not runs.has(k):
+			continue
+		var run: Node3D = runs[k]
+		var low := run.position + side * (float(STAIR_FROM) * V) - dir * 1.25
+		var mid := run.position - dir * 1.25
+		if not bool(clear.call(low.x, low.z)) or not bool(clear.call(mid.x, mid.z)):
+			continue
+		var st := AiVoxelModels.make("siege_stair", true)
+		st.name = "Stair"
+		run.add_child(st)
+		st.position = Vector3(float(STAIR_FROM) * V, 0.0, -20.0 * V)
+		var steps: Array[AABB] = []
+		for n in STAIR_STEPS:
+			steps.append(AABB(st.position + Vector3(6.0 * float(n), 0.0, -8.0) * V, Vector3(6.0, 4.0 * float(n + 1), 16.0) * V))
+		_solid(run, steps, "StairSolid")
+		break
+	# The ladders lean where a run stands; the drawn rungs are climbed (ClimbLine).
 	var ladders := Node3D.new()
 	ladders.name = "Ladders"
 	ladders.visible = false
 	root.add_child(ladders)
-	for x: float in [-3.2, 0.0, 3.2]:
-		var l := wall + side * x + dir * 0.9
-		l.y = float(ground.call(l.x, l.z))
-		var mi := AiVoxelModels.make("siege_ladder", true)     # no body: the interact key takes a man up it
-		mi.name = "Ladder%d" % roundi(x)
+	for r: Array in LADDERS:
+		if not runs.has(int(r[1])):
+			continue
+		var l := wall + side * float(r[0]) + dir * (FACE_M + 0.04)
+		var toe := l + dir * (14.5 * V)
+		l.y = float(ground.call(toe.x, toe.z))
+		var mi := AiVoxelModels.make("siege_ladder", true)     # no body: whoever walks at it goes up it
+		mi.name = "Ladder%d" % int(r[1])
 		ladders.add_child(mi)
 		mi.position = l
-		mi.rotation.y = atan2(dir.x, dir.z)
+		mi.rotation.y = yaw
+		mi.set_meta(&"run", int(r[1]))
+		var up := (runs[int(r[1])] as Node3D).position.y + WALK_M - l.y
+		var line := ClimbLine.put(mi, Vector3(0.0, 0.0, 14.5 * V), Vector3(0.0, up, (14.5 - 14.0 * up / (62.0 * V)) * V), Vector3(0.0, 0.0, 1.0), &"ladder", 0.8, 0.31)
+		line.name = "Line"
 	return holder
+
+
+## A body of plain boxes under `node`, which whoever walks without physics goes round.
+static func _solid(node: Node3D, boxes: Array[AABB], nm: String) -> void:
+	var b := StaticBody3D.new()
+	b.name = nm
+	b.collision_layer = 1
+	b.collision_mask = 0
+	var foot := Rect2(boxes[0].position.x, boxes[0].position.z, boxes[0].size.x, boxes[0].size.z)
+	for a: AABB in boxes:
+		var cs := CollisionShape3D.new()
+		var x := BoxShape3D.new()
+		x.size = a.size
+		cs.shape = x
+		cs.position = a.get_center()
+		b.add_child(cs)
+		foot = foot.merge(Rect2(a.position.x, a.position.z, a.size.x, a.size.z))
+	b.tree_entered.connect(func() -> void: WalkRound.stand(b, foot))
+	b.tree_exiting.connect(WalkRound.gone.bind(b.get_instance_id()))
+	node.add_child(b)
 
 
 static func set_ladders(root: Node3D, on: bool) -> void:
 	var l := root.get_node_or_null(^"Ladders") as Node3D
 	if l != null:
 		l.visible = on
+
+
+## The ladders that can be climbed now.
+static func ladder_lines(root: Node3D) -> Array[ClimbLine]:
+	var out: Array[ClimbLine] = []
+	var l := root.get_node_or_null(^"Ladders") if root != null else null
+	if l != null:
+		for m: Node in l.get_children():
+			var c := m.get_node_or_null(^"Line") as ClimbLine
+			if c != null and c.is_visible_in_tree():
+				out.append(c)
+	return out
 
 
 ## The trebuchet and the ram, or the char a sally left of them.
@@ -145,7 +223,11 @@ static func set_breaches(root: Node3D, n: int, wall: Vector3, dir: Vector3, grou
 			(run as Node3D).visible = not open
 			for b: Node in run.get_children():
 				if b is StaticBody3D:
-					(b as StaticBody3D).collision_layer = 0 if open else 1        # PropSolids' own layer
+					(b as StaticBody3D).collision_layer = 0 if open else 1
+	var ladders := root.get_node_or_null(^"Ladders")
+	if ladders != null:                          # nothing leans on a run that is gone
+		for l: Node in ladders.get_children():
+			(l as Node3D).visible = not int(l.get_meta(&"run", 99)) in gone
 	var side := Vector3(dir.z, 0.0, -dir.x)
 	for i in mini(n, BREACH_RUN.size()):
 		var p := wall + side * (RUN_M * float(BREACH_RUN[i])) + dir * 1.2

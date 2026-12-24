@@ -24,6 +24,9 @@ func _run() -> void:
 	quit(1 if _fails > 0 else 0)
 
 
+var _climbs_seen: Array[Dictionary] = []
+
+
 func _vs() -> ValleySiege:
 	return ValleySiege.of(v)
 
@@ -63,7 +66,8 @@ func _fight_out(max_ms := 300000) -> Dictionary:
 	await _swing_until_over(vb, t_end)
 	var climbed := false
 	if not _vs().command.climb.is_empty():
-		await _walk(_vs().command.climb_pos() + _vs().dir() * 0.6, 0.0)
+		var rung := _vs().command.ladder()
+		await _walk(_vs().command.climb_pos() + _vs().dir() * (0.6 if rung == null else 1.0), 0.0)
 		for _i in 60:
 			await _frames(1)
 			if _vs().last_prompt.contains("ladder") or _vs().last_prompt.contains("breach"):
@@ -71,11 +75,37 @@ func _fight_out(max_ms := 300000) -> Dictionary:
 		var said := _vs().last_prompt
 		await _press(&"interact")
 		await _frames(4)
+		if rung != null:
+			await _climb_over(rung, vb)
 		climbed = vb.is_active()
 		if not climbed:
 			print("  no climb: prompt '%s', player %s, ladder %s" % [said, str(v.player_actor.global_position), str(_vs().command.climb_pos())])
 		await _swing_until_over(vb, t_end)
 	return {"over": not vb.is_active(), "climbed": climbed, "last": vb.history.back() if not vb.history.is_empty() else {}}
+
+
+## Hand over hand up the ladder (the key took hold of it, forward goes up), and down the stair behind the wall where there is one.
+func _climb_over(rung: ClimbLine, vb: ValleyBattle) -> void:
+	var me := v.player_actor
+	var on := me.on_line != null
+	var foot := rung.global_position.y
+	var into := -_vs().dir()
+	var t_end := Time.get_ticks_msec() + 40000
+	Input.action_press(&"move_forward")
+	while not vb.is_active() and Time.get_ticks_msec() < t_end:
+		if v.player_ctrl != null:
+			v.player_ctrl.cam_yaw = atan2(-into.x, -into.z)
+		await _frames(1)
+	Input.action_release(&"move_forward")
+	var up := me.global_position.y - foot
+	_climbs_seen.append({"on": on, "up": up})
+	print("  the ladder: on it %s, %.2f m up when the fight goes on" % [str(on), up])
+	for run: Node in _vs().props.get_node(^"Works").get_children():
+		var st := run.get_node_or_null(^"Stair") as Node3D
+		if st != null and (run as Node3D).visible:
+			await _walk(st.global_transform * (Vector3(80.0, 0.0, 0.0) / 16.0), 0.0)
+			await _walk(st.global_transform * (Vector3(-22.0, 0.0, 0.0) / 16.0), 0.0)
+			print("  down the stair: %s" % str(me.global_position))
 
 
 ## The player fights in the line by keys: W toward the nearest foe, the left mouse button in reach.
@@ -177,6 +207,7 @@ func _journey_host() -> void:
 		days += 1
 	_ok("HOST", "what the player does at the walls moves the Chronicle's own siege", moved, str(acts))
 	_ok("HOST", "the climb: up the ladder or through the breach by the interact key, and the fight goes on inside", climbs > 0, "%d climbs in %d storms" % [climbs, int(acts.get("storm", 0))])
+	_ok("HOST", "a ladder is climbed hand over hand to the walk of the wall", not _climbs_seen.is_empty() and _climbs_seen.all(func(c: Dictionary) -> bool: return bool(c.on) and float(c.up) > 3.0), str(_climbs_seen))
 	_ok("HOST", "the town is taken", int(_row(town).get("owner", 0)) != 0 and not _vs().is_besieged() and String(ValleySiege.aftermath(v.session, town).get("outcome", "")) == "taken",
 		"after %d days: %s" % [days, str(ValleySiege.aftermath(v.session, town))])
 	await _after("HOST", town, true)

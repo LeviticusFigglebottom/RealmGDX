@@ -526,6 +526,8 @@ func _sync_props() -> void:
 	if on and props == null:
 		props = ValleySiegeProps.build(self, TOWN_ANCHOR, dir(), camp_pos(), lines_pos(), _ground)
 		ValleySiegeProps.works(props, wall_pos(), dir(), _ground, _clear_at)
+		for l: Node in props.get_node(^"Ladders").get_children():
+			(l.get_node(^"Line") as ClimbLine).left.connect(command.on_ladder)
 		_man_the_camp()
 	elif not on and props != null:
 		props.queue_free()

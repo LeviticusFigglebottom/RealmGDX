@@ -506,6 +506,7 @@ $godotSuites = @(
     @{ Name = "test_war_brought"; Script = "res://tests/war/test_war_brought.gd" },
     @{ Name = "test_siege_host"; Script = "res://tests/war/test_siege_host.gd" },
     @{ Name = "test_siege_town"; Script = "res://tests/war/test_siege_town.gd" },
+    @{ Name = "test_siege_ladder"; Script = "res://tests/war/test_siege_ladder.gd" },
     # Cloud U: Rule a Realm offers three crowns of the living world: the picker (5 seeds), the menu, a journey each.
     @{ Name = "test_three_crowns"; Script = "res://tests/war/test_three_crowns.gd" },
     # Cloud U enlist: the rules of serving in a realm's host and the slot's saved service (seconds); then war for one who

@@ -212,6 +212,60 @@ def rubble():
     return s
 
 
+WALL_X = 39                 # half a run of the town's wall, in voxels: 4.9 m a run
+WALL_WALK = 58              # the walk is so high: 3.6 m
+LADDERS_AT = (-28, 0, 27)   # where a ladder leans against a run there is no parapet
+
+
+def _blocks(s, x0, x1, y0, top, z, salt):
+    """A face of laid blocks at depth z: courses 5 high, blocks 9 to 12 long, dark joints, each block one tone.
+    `top(x)` is the highest voxel of the column."""
+    for x in range(x0, x1 + 1):
+        for y in range(y0, top(x) + 1):
+            course = (y - y0) // 5
+            long = 9 + hash3(course, salt, 1, 7) % 4
+            at = x - x0 + hash3(course, salt, 2, 7) % long
+            joint = (y - y0) % 5 == 4 or at % long == 0
+            s.put(x, y, z, "stone_d" if joint or hash3(at // long, course, salt, 11) % 5 == 0 else "stone")
+
+
+def siege_wall():
+    """A run of town wall that is stormed: ashlar on a battered footing, 3.6 m to a walk 1.4 m deep; on the field side
+    (+z) broad merlons with open crenels between them, as wide as a ladder and the man on it. Runs join end to end."""
+    s = _place()
+    a, b = -WALL_X, WALL_X - 1
+    s.box(a, 0, -11, b, WALL_WALK - 2, 10, "stone_d")                      # the fill behind the faces
+    _blocks(s, a, b, 3, lambda x: WALL_WALK - 2, 11, 7)
+    _blocks(s, a, b, 3, lambda x: WALL_WALK - 2, -12, 5)
+    for y in range(3):                                                     # the footing steps out
+        s.box(a, y, -12 - (3 - y) // 2, b, y, 11 + (3 - y) // 2, "stone_d")
+    for x in range(a, b + 1):                                              # the walk: flags, worn paler in the middle
+        for z in range(-12, 12):
+            joint = (x - a) % 9 == 0 or (z + 12) % 8 == 0
+            s.put(x, WALL_WALK - 1, z, "stone_d" if joint else ("stone" if hash3(x // 9, 0, z // 8, 3) % 4 else "stone_d"))
+    for x in range(a, b + 1):
+        if min(abs(x - at) for at in LADDERS_AT) > 8:
+            s.box(x, WALL_WALK, 8, x, 63, 11, "stone_d" if (x - a) % 5 == 0 else "stone")
+            s.put(x, 63, 11, "stone_d")
+    return s
+
+
+STAIR_UP, STAIR_ON = 4, 6   # a step: 25 cm up, 37 cm on
+
+
+def siege_stair():
+    """The stair behind a run of wall, along its back (-z is the town): solid steps 1 m wide from the ground up to the walk."""
+    s = _place()
+    n = WALL_WALK // STAIR_UP
+    for i in range(n):
+        x = i * STAIR_ON
+        s.box(x, 0, -8, x + STAIR_ON - 1, (i + 1) * STAIR_UP - 1, 7, "stone_d")
+        s.box(x, (i + 1) * STAIR_UP - 1, -8, x + STAIR_ON - 1, (i + 1) * STAIR_UP - 1, 7, "stone")
+        s.box(x, (i + 1) * STAIR_UP - 1, -8, x, (i + 1) * STAIR_UP - 1, 7, "stone_d")      # the worn edge
+    _blocks(s, 0, n * STAIR_ON - 1, 0, lambda x: (x // STAIR_ON + 1) * STAIR_UP - 2, -8, 3)
+    return s
+
+
 def siege_ladder():
     """A scaling ladder leaning on a wall behind it (-z): two ash poles on a prop, lashed rungs, iron hooks over the top."""
     s = _place()
@@ -770,7 +824,7 @@ def build():
     out = {
         "camp_tent": camp_tent(), "palisade": palisade(), "trebuchet": trebuchet(), "ram_shed": ram_shed(),
         "banner_red": _banner("red", "wine_d", CHEVRON), "banner_blue": _banner("blue", "blue_d", TOWER),
-        "banner_grey": _banner("grey", "grey_d", HELM), "rubble": rubble(), "siege_ladder": siege_ladder(), "lockup": lockup(),
+        "banner_grey": _banner("grey", "grey_d", HELM), "rubble": rubble(), "siege_ladder": siege_ladder(), "siege_wall": siege_wall(), "siege_stair": siege_stair(), "lockup": lockup(),
         "wanted_post": wanted_post(), "planter": planter(), "dice_table": dice_table(), "boat_hire": boat_hire(),
         "waycairn": waycairn(), "gibbet": gibbet(), "altar": altar(), "barrow_mouth": barrow_mouth(),
         "tower_stump": tower_stump(), "hut": hut(), "mine_mouth": mine_mouth(), "fairy_ring": fairy_ring(), "windmill": windmill(),
@@ -781,6 +835,7 @@ def build():
 
 SHEETS = [
     ("pl_camp", "Camps: tent, palisade, trebuchet, ram, rubble, ladder", ["camp_tent", "palisade", "trebuchet", "ram_shed", "rubble", "siege_ladder"]),
+    ("pl_wall", "The town's wall in a siege: a run, its stair, a ladder", ["siege_wall", "siege_stair", "siege_ladder"]),
     ("pl_banners", "Banners: the besiegers, the realm's muster, the free company", ["banner_red", "banner_blue", "banner_grey"]),
     ("pl_town", "Town: lock-up, wanted post, planter, dice, Wade's board", ["lockup", "wanted_post", "planter", "dice_table", "boat_hire"]),
     ("pl_wild_a", "Wild places: cairn, gibbet, altar, barrow, tower", ["waycairn", "gibbet", "altar", "barrow_mouth", "tower_stump"]),

@@ -6,8 +6,8 @@ extends RefCounted
 ##
 ##   HOST (the besieging realm's ruler, in his camp)
 ##     storm   the walls, by the ladders or, once the engines have made one, by the breach. Fought in two parts: the line
-##             before the wall, then the climb: the player goes up himself (the interact key at the ladder's foot, within
-##             climb_s) with the men who are left, against those who hold the top. Won: a third of the siege and a breach.
+##             before the wall, then the climb: the player goes up a ladder hand over hand (ClimbLine; within
+##             climb_s) and down the stair behind the wall, with the men who are left, against those who hold the top. Won: a third of the siege and a breach.
 ##     press   a day of engines and hunger. After breach_days of them a breach opens. The town may come out at the camp
 ##             (sally_chance, a counter draw), with a warning: stand and meet them that day, or they burn the engines.
 ##     parley  the gates are asked for: opened once half the siege is done, refused in plain words before.
@@ -318,7 +318,22 @@ func _on_line_broken(outcome: int, lost: Array, b: Dictionary, slot: int, top: i
 	return line
 
 
+## The ladder nearest the player, null where the way is the breach (or no run of the works has room for a ladder).
+func ladder() -> ClimbLine:
+	if climb.is_empty() or bool(climb.get("breach", false)):
+		return null
+	var a := vs._leader()
+	var best: ClimbLine = null
+	for c: ClimbLine in ValleySiegeProps.ladder_lines(vs.props):
+		if best == null or a != null and a.global_position.distance_to(c.global_position) < a.global_position.distance_to(best.global_position):
+			best = c
+	return best
+
+
 func climb_pos() -> Vector3:
+	var c := ladder()
+	if c != null:
+		return c.global_position
 	var p := vs.wall_pos() + vs.dir() * 2.0
 	p.y = vs._ground(p.x, p.z)
 	return p
@@ -330,11 +345,34 @@ func climb_prompt() -> String:
 
 func near_climb() -> bool:
 	var a := vs._leader()
-	return not climb.is_empty() and a != null and Vector2(a.global_position.x - climb_pos().x, a.global_position.z - climb_pos().z).length() <= cfg("climb_reach_m", 3.0)
+	if climb.is_empty() or a == null or a is RigActor and (a as RigActor).climbing():
+		return false
+	var reach := cfg("climb_reach_m", 3.0) if ladder() == null else cfg("ladder_reach_m", 1.3)
+	return a.global_position.distance_to(Vector3(climb_pos().x, a.global_position.y, climb_pos().z)) <= reach and absf(a.global_position.y - climb_pos().y) < 1.5
 
 
-## The interact key at the ladder's foot, or before the breach: the player goes first, and the fight goes on inside.
+## The interact key at a ladder's foot takes hold of it (walking at it does too); he climbs it himself.
+func take_ladder() -> bool:
+	var a := vs._leader() as RigActor
+	var c := ladder()
+	return a != null and c != null and a.take_line(c)
+
+
+## Off a ladder. Over its top the fight goes on inside; from its foot, or thrown down, he may try again while it stands free.
+func on_ladder(who: RigActor, how: StringName) -> void:
+	if how == &"top" and not climb.is_empty() and who == vs._leader():
+		climb["over"] = true
+
+
+## Before the breach (or where no ladder has room): the player goes first, and the fight goes on inside.
 func go_up() -> Dictionary:
+	if take_ladder():
+		return {"ok": true}
+	return _inside(true)
+
+
+## The fight for the town's side of the works. `carry`: he is set down behind them, as no ladder took him there.
+func _inside(carry: bool) -> Dictionary:
 	var c := climb
 	climb = {}
 	var slot := int(c.slot)
@@ -342,7 +380,7 @@ func go_up() -> Dictionary:
 	inside.y = vs._ground(inside.x, inside.z) + 0.1
 	var w: Variant = vs.host.get(&"world")
 	var a := vs._leader()
-	if w != null and a is RigActor:
+	if carry and w != null and a is RigActor:
 		(w as Object).call(&"teleport_player", a as RigActor, inside)
 	return _open(slot, [int(c.left), int(c.top)], false, vs.wall_pos() - vs.dir() * 11.0, -vs.dir(), _on_top.bind(slot, c), words("climb.up_breach" if bool(c.breach) else "climb.up"))
 
@@ -359,7 +397,11 @@ func tick(dt: float) -> void:
 		return
 	if vs.state().siege.is_empty():
 		climb = {}
-	elif _t - float(climb.t) > cfg("climb_s", 90.0):
+	elif bool(climb.get("over", false)):
+		var up := vs._leader() as RigActor
+		if up == null or not up.climbing():         # he stands on the walk
+			_inside(false)
+	elif _t - float(climb.t) > cfg("climb_s", 90.0) and not (vs._leader() is RigActor and (vs._leader() as RigActor).on_line != null):
 		var c := climb
 		climb = {}
 		vs._say(words("climb.late"), int(c.slot) == vs.local_slot())
