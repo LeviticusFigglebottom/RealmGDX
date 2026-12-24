@@ -770,6 +770,11 @@ void fragment() {
 	if (region_look && skin.w > 0.02 && abs(world_nrm.y) <= 0.04 && !far_ground) {
 		alb = ice_seam(alb, world_pos.xz, skin.w);
 	}
+	if (region_look && !far_ground && (mat == M_DIRT || mat == M_RUT || mat == M_VERGE) && world_nrm.y > 0.9) {
+		// A way is graded over three metres and its slope still jumps where two steps meet: a low sun drew a dark bar over the
+		// road at each. It is lit as one bed that leans a little.
+		NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz, 0.78));
+	}
 	if (lean != 0.0) {
 		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(WIND.x * lean, 0.0, WIND.y * lean, 0.0)).xyz);
 	}
