@@ -3733,6 +3733,11 @@
    "collections": []
   },
   {
+   "id": "surfacing.hungry_night",
+   "match": "surfacing/hungry_night.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.wild_nests",
    "match": "surfacing/wild_nests.json",
    "collections": []
@@ -4249,6 +4254,11 @@
    "collections": []
   },
   {
+   "id": "themes.towns.kin",
+   "match": "themes/*/towns/kin.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.matters",
    "match": "themes/*/towns/matters.json",
    "collections": [
@@ -4535,6 +4545,11 @@
    "collections": []
   },
   {
+   "id": "themes.towns.anyone",
+   "match": "themes/*/towns/anyone.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.duty",
    "match": "themes/*/towns/duty.json",
    "collections": []
@@ -4681,6 +4696,32 @@
    "id": "themes.realm.weather_words",
    "match": "themes/*/realm/weather_words.json",
    "collections": []
+  },
+  {
+   "id": "themes.realm.muster_words",
+   "match": "themes/*/realm/muster_words.json",
+   "collections": []
+  },
+  {
+   "id": "themes.quests.ways_down",
+   "match": "themes/*/quests/ways_down.json",
+   "collections": [
+    {
+     "path": "jobs",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "deep",
+      "door",
+      "goal",
+      "notice",
+      "start",
+      "back",
+      "ends"
+     ]
+    }
+   ]
   },
   {
    "id": "themes.realm.sickness_words",

@@ -29,6 +29,7 @@ static std::string seeded_name(u64 seed) {
     u64 h = mix64(seed);
     return std::string(kGiven[h % 32]) + " of " + place_name((u32)(h >> 20));
 }
+std::string given_name(u32 name_seed) { return seeded_name(name_seed); }
 std::string person_name_at(const World& w, EntityId id, Tick t) {
     if (!id || !w.person_exists(id)) return "nobody";
     const Heir* now = nullptr;                              // the last heir who had the id by then
@@ -358,6 +359,11 @@ std::string describe(const World& w, const Event& e) {
                       (long long)e.payload[0], e.payload[0] == 1 ? "" : "s");
         break;
     }
+    case EK_RELIEF:
+        if (e.subkind == RELIEF_CAME) std::snprintf(b, sizeof b, "RELIEF    wagons from %s bring %lld measures of grain to %s", town(w, A(1)).c_str(), (long long)e.payload[0], town(w, e.place).c_str());
+        else std::snprintf(b, sizeof b, "RELIEF    %s sends grain from %s to hungry %s: %lld measures, %lld day%s on the road", person_name(w, A(2)).c_str(), town(w, A(1)).c_str(),
+                           town(w, e.place).c_str(), (long long)e.payload[0], (long long)e.payload[1], e.payload[1] == 1 ? "" : "s");
+        break;
     case EK_SIEGE_LAID:
         std::snprintf(b, sizeof b, "SIEGE     %s lays siege to %s of %s with %lld men", realm_name(w, A(0)).c_str(), town(w, e.place).c_str(), realm_name(w, A(1)).c_str(), (long long)e.payload[0]);
         break;

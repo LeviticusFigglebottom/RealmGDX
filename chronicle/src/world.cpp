@@ -184,6 +184,12 @@ void World::set_person_liege(Person& p, EntityId new_liege) {
     }
 }
 
+i32 World::towns_allowed() const {
+    if (!P.bounded) return INT32_MAX;
+    i32 n = 0;
+    for (auto& s : settlements) if (s.population > 0) ++n;
+    return std::max<i32>(1, fx_floor(fx_add(fx_mul(fx_from_int(n), P.max_realm_share), FXR(1, 100))));
+}
 u32 World::realm_population(EntityId f) const {
     u32 n = 0;
     for (EntityId s : faction(f).settlements) n += settlement(s).population;
@@ -419,7 +425,7 @@ void World::meet_locals(EntityId pid) {
 
 // Genesis (§4.4, §7.1): name, traits and attributes are a pure function of the new ID, its culture
 // and (for children of individuals) the parents' traits. parent2 = the other parent (0 = unknown).
-static void genesis(World& w, Person& p, const Person* par1, const Person* par2) {
+static void genesis(const World& w, Person& p, const Person* par1, const Person* par2) {
     RngCursor gn(w.R, p.id, Stream::GEN_Name, 0);
     p.name_seed = gn.next_u32();
     p.sex = (u8)gn.below(2);
@@ -459,6 +465,27 @@ EntityId World::spawn_person(EntityId residence, EntityId liege, TagId role, Ent
         set_opinion(person(id), faction(liege).leader, (i16)std::clamp(150 + compat_cont(person(id), person(faction(liege).leader)), -1000, 1000), BOND_LIEGE);
     meet_locals(id);
     return id;
+}
+
+// The same ID and the same genesis as promote_member below, without the row: hosts name and show a household's people
+// before one of them is promoted (§5.3 "anyone can compute the ID before promotion").
+Person World::member_person(EntityId hid, u32 mi) const {
+    Person p;
+    if (id_type(hid) != T_HOUSEHOLD || !id_serial(hid) || id_index(hid) >= households.size()) return p;
+    const Household& h = household(hid);
+    if (!(h.flags & HF_ALIVE) || mi >= h.members.size() || h.members[mi].promoted_id) return p;
+    const Member& m = h.members[mi];
+    for (u32 retry = 0;; ++retry) {
+        p.id = promoted_id(h.settlement, h.household_slot, m.birth_tick, m.twin_index, retry);
+        const Person* o = hperson(p.id);
+        if (!o) break;
+        if (o->origin_settlement == h.settlement && o->origin_household_slot == h.household_slot && o->birth_tick == m.birth_tick
+            && o->twin_index == m.twin_index) return Person();   // two of one birth with one twin index: the first was promoted
+    }
+    p.birth_tick = m.birth_tick; p.household = hid; p.residence = h.settlement; p.culture = h.culture; p.role = h.role;
+    genesis(*this, p, nullptr, nullptr);
+    p.sex = m.sex;
+    return p;
 }
 
 // Promotion (§5.3, §11.2 "Systems: a commoner chosen for an office ... -> Permanent").
@@ -919,7 +946,7 @@ static EntityId fact_subject(const World& w, const Person& p, const Event& e) {
         return leader_of(w, p.liege == e.actors[0].id ? e.actors[0].id : e.actors[1].id);
     case EK_EXECUTION: return e.actors[1].id;
     case EK_PLOT_REVEALED: return leader_of(w, e.actors[0].id);
-    case EK_FAMINE: case EK_FIRE_CONTAINED: case EK_CARAVAN_LOST: case EK_REBUILT:
+    case EK_FAMINE: case EK_FIRE_CONTAINED: case EK_CARAVAN_LOST: case EK_REBUILT: case EK_RELIEF:
         return e.place && id_type(e.place) == T_SETTLEMENT ? leader_of(w, w.settlement(e.place).owner) : 0;
     case EK_FELL_IN_BATTLE: return e.actors[0].id;
     case EK_INJECTOR_STARTED: return e.subkind == INK_PROPHET ? e.actors[0].id : 0;
@@ -967,6 +994,7 @@ i8 fact_valence(const World& w, const Person& p, const Event& e) {
     case EK_SIEGE_LIFTED:
         if (p.liege == e.actors[0].id) return (i8)(home ? 50 : 20);
         return p.liege == e.actors[1].id ? (i8)-10 : 0;
+    case EK_RELIEF: return home ? (i8)cl(25 + t[T_LOYAL] / 5) : 0;   // bread in the worst week
     case EK_EXECUTION: return (i8)cl(-t[T_KIND] / 2 - t[T_HONEST] / 5 + (t[T_LOYAL] > 0 ? t[T_LOYAL] / 5 : 0));
     case EK_PLOT_REVEALED: return p.liege == e.actors[0].id ? (i8)cl(t[T_LOYAL] / 3) : 0;
     case EK_FAMINE: return home ? (i8)-35 : 0;

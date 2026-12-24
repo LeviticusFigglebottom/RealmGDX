@@ -1,0 +1,44 @@
+{
+ "format": "realm-take-over-anyone",
+ "schema_version": 1,
+ "doc": "New Journey's \"live as someone who is already here\" (game/scenes/menu/town_folk.gd, TownFolk): the whole town, page by page. The people with a name in the Chronicle come first by standing, then the grown members of its households. The Chronicle keeps households by trade and has none for the poor or for those in service, so TownFolk says who they are, the same for the same town and day: `beggars` (who has the fewest at home, eldest first) and `servants` (hands of the town, `per_house` to each of the `houses`). Whoever is chosen is raised in the Chronicle with that role when the journey begins. `first_page` are the lives the first page always ends with. `groups` are the ways to look at the list. `names` says which given names are a woman's or a man's; any other name goes by the household's own record.",
+ "page": 12,
+ "first_page": ["servant", "beggar"],
+ "beggars": {"per_hundred": 1, "least": 1, "age": [18, 48]},
+ "servants": {"per_house": 2, "age": [16, 50], "role": "laborer", "houses": ["ruler", "noble", "heir", "official", "merchant"]},
+ "styles": {"f": "my lady", "m": "my lord"},
+ "role_words": {"laborer": "labourer"},
+ "groups": [
+  {"id": "all", "label": "Everyone"},
+  {"id": "rule", "label": "Rulers and lords", "roles": ["ruler", "heir", "noble", "official"]},
+  {"id": "learned", "label": "Priests and scholars", "roles": ["priest", "scholar", "healer"]},
+  {"id": "watch", "label": "The watch", "roles": ["guard", "soldier"]},
+  {"id": "trades", "label": "Trades", "roles": ["merchant", "artisan", "entertainer"]},
+  {"id": "land", "label": "Field, flock and mine", "roles": ["farmer", "herder", "fisher", "miner", "laborer"]},
+  {"id": "service", "label": "Servants", "station": "servant"},
+  {"id": "poor", "label": "The poor", "roles": ["beggar", "criminal", "gravedigger", "executioner"]}
+ ],
+ "names": {
+  "f": ["Brana", "Dagna", "Edda", "Gisla", "Isolde", "Katla", "Maud", "Petra", "Ragna", "Thora", "Bertha", "Delia", "Hilde", "Juta"],
+  "m": ["Aldric", "Cedric", "Fulk", "Hamon", "Leofric", "Njal", "Odo", "Sigurd", "Ulf", "Yvain", "Ansel", "Corwin", "Emeric", "Godric", "Ivo"]
+ },
+ "words": {
+  "heading": "Or live as someone who is already here",
+  "lead": "Step into the life of someone in {town}: their household, standing and history become yours.",
+  "count": "{n} grown people live here. These are {from} to {to}.",
+  "count_group": "{n} of them. These are {from} to {to}.",
+  "previous": "Earlier page",
+  "next": "Next page",
+  "page": "Page {page} of {pages}",
+  "servant_role": "servant in the house of {master}",
+  "servant_title": "Servant in the House of {master}",
+  "servant_summary": "You live as {name}, servant in the house of {master} in {town}, aged {age}. You carry, sweep, fetch and keep your ears open.{kin}{nature} You answer to {master}.",
+  "beggar_summary": "You live as {name}, a beggar of {town}, aged {age}. You own the rags you wear and a bowl.{kin}{nature} You answer to nobody, and nobody answers for you.",
+  "alone": " You have nobody at home.",
+  "with": " You share a roof with {who}.",
+  "with_more": " You share a roof with {who} and {more}.",
+  "more": ["one other", "{n} others"],
+  "one_of_house": "{name} ({age})",
+  "married": " You are married to {who}."
+ }
+}

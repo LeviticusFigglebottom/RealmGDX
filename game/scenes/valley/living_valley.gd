@@ -2961,6 +2961,9 @@ func site_dungeon_prompt() -> String:
 	if slot < 0:                    # the barrow is no roster site: its lord's things first (cloud DB), then its end and its way out
 		if not _in_dungeon or world == null or player_actor == null:
 			return ""
+		var below := ValleyWaysDown.below_prompt(self)      # cloud PR: what somebody above asked him to bring
+		if below != "":
+			return below
 		var lords: String = world.barrow.words_at(player_actor.global_position) if world.barrow != null else ""
 		return lords if lords != "" or world.barrow_end == null else world.barrow_end.prompt(player_actor.global_position)
 	if world.site_dungeons.at_mouth(slot, player_actor.global_position):
@@ -2980,6 +2983,8 @@ func at_way_out(pos: Vector3) -> bool:
 ## True when something was in reach.
 func site_dungeon_interact() -> bool:
 	var slot := site_dungeon_slot_here()
+	if slot < 0 and ValleyWaysDown.below_use(self):
+		return true
 	if slot < 0:
 		if world.barrow != null and world.barrow.interact(self, player_actor.global_position, local_slot):
 			return true                # cloud DB: the lord's things

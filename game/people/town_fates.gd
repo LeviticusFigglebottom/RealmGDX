@@ -69,9 +69,9 @@ static func pick(rows: Array, owner: int, sits: Dictionary) -> Array:
 	return ours + others
 
 
-## Does this person bring it up unasked? The same few for as long as it is news.
+## Does this person bring it up unasked? The same few for as long as it is news (`always`: a town's fall, TownFalls).
 static func brings_up(npc: int, f: Dictionary) -> bool:
-	return int(f.get("days", 9999)) <= UNASKED_DAYS and posmod(R.mix64(npc ^ (int(f.get("event", 0)) * 0x9E37)), TELLERS) == 0
+	return (int(f.get("days", 9999)) <= UNASKED_DAYS or bool(f.get("always", false))) and posmod(R.mix64(npc ^ (int(f.get("event", 0)) * 0x9E37)), TELLERS) == 0
 
 
 static func ago(days: int) -> String:

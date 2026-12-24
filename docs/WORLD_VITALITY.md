@@ -17,6 +17,8 @@ Runs of `tools/world_vitality/world_vitality.py` on `chronicle_cli` built from `
 | AA. **Now: cloud PR** | the ceiling as a band; presets that differ in what they lack; a feared crown nobody joins | classic **5 of 6** (free_cities, one probe, 0.064 against 0.060), held-out seeds 11-20 **6 of 6** (see run AA) |
 | U. The history with coups, sieges that are events, free cities that plot (cloud U, `claude/cloud-u-ready`, 2026-12-23) | `world.generator = v2`, `politics.model = living`, `economy.model = living` | **6 of 6** (run U at the end) |
 | UA. The same on `cloud-z-next5` (cloud PR's presets, feasts and feared crowns; `claude/cloud-u-next`) | the same | **5 of 6**: shattered_provinces misses one probe of the small causes (the fire's shift of effective realms, over two standard errors). On seeds 11-20 that probe is inside and another misses (the player's shift of the top share); PR's history without U misses none there. No band of the long run is missed |
+| UB. UA's one miss counted on more seeds (cloud PR, 2026-12-24, `claude/cloud-pr-six`) | shattered_provinces, year 100, seeds 1 to 100, the three small causes | **Noise.** The fire's shift of effective realms is +2.03 standard errors on seeds 1 to 10 (limit 2.0) and +0.74 on all hundred; paired by seed t = 0.89. Of the ten blocks of ten seeds only the first misses anything. The player's shift of the top share, missed by UA on seeds 11 to 20, is +1.24 on all hundred (paired t = 1.28). Nine such figures are tested in each preset, so one chance miss in six presets is what to expect. No rule changed |
+| UC. The whole lane PR with U, W and WE on one tree (cloud PR, 2026-12-24, `claude/cloud-pr-six` 7bec67662) | all six, seeds 1 to 10, 300 years, living politics and economy, all probes | **6 of 6 within every band.** Effective realms at year 100 / 300 (median): old_empire 1.37 / 4.22 (counted from year 200, its premise), dark_age 2.52 / 2.78, frontier_colonies 3.84 / 4.02, free_cities 2.73 / 3.12, shattered_provinces 5.36 / 5.22, daggerfall_classic 4.80 / 5.47. A small realm rose in 5, 4, 3, 7, 1 and 0 runs of 10. `world_events.py`, 60 histories: longest famine 4.1 years; plots in a hundred years 0, 2, 1, 1, 11, 112 (median); no plot within them in 6 of 10 seeds of old_empire; coups by year 300 20, 0, 0, 0, 3, 27 |
 
 Regenerate:
 
@@ -1135,6 +1137,10 @@ two turns of the year (`SF_FAMINE_LONG`). Longest famine now 1,130 days in 7,682
 | `daggerfall_classic` | 6.5 / 8 / 9.5 | 0.33 / 0.37 / 0.31 | 0.93 | 0.30 | within every band |
 
 Free Cities were soaked again with `world.climate` warm: within every band.
+
+And again without a monarchy in `politics.government_mix` (free_city 0.75, council 0.25, monarchy 0; 2026-12-23, seeds 1 to 10, 300 years,
+all probes): within every band. Realms 4 / 4.5 / 4, top realm's share 0.43 / 0.43 / 0.46, people 1.11, ceiling in the opening years 0.12;
+a small realm rose in 7 of 10 runs, over the target of a half. The 0 must be written out: a mix that leaves the monarchy out counts it as 1.
 
 **Still open.** The rise target (a small realm rises in 25 to 50 % of runs) is met by dark_age alone: frontier_colonies 2 of 10, daggerfall_classic
 1, shattered_provinces 0, free_cities 9 (7 when warm). Up to year 6 a Dark Age still has 2 of 40 unseen seeds over the opening band; a Dark Age journey begins at year 150 unless the

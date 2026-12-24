@@ -120,6 +120,12 @@ rise_test: build/linux/rise_test
 .PHONY: rise_test
 
 # Lairs that live, and the guard against a standstill (src/lairs.cpp; tests/lairs.sh)
+build/linux/relief_test: tests/relief_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/relief_test.cpp $(LIB_LOBJ) -o $@ -pthread
+relief_test: build/linux/relief_test
+.PHONY: relief_test
+
 build/linux/lairs_test: tests/lairs_test.cpp $(LIB_LOBJ) $(HDR)
 	@mkdir -p build/linux
 	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/lairs_test.cpp $(LIB_LOBJ) -o $@ -pthread
