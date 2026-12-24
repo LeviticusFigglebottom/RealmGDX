@@ -41,7 +41,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		if robbed:
 			y = minf(y, maxf(Vector2(x - hand.x, z - hand.y + 0.8).length() - 0.9, 0.0) * 1.2)
 		if absf(z - zc) < 1.0 and (plan != 2 or u < 0.0):       # a way up from the feet and along him, one up for two along
-			y = minf(h, (u + 1.0) * ln * 0.42)
+			y = minf(h, maxf((u + 1.0) * ln - 0.6, 0.0) * 0.42)
 		return y if y > 0.1 else 0.0, "rubble", "rubble", "stone", [], 4, 2, func(x2: float, z2: float) -> bool: return x2 * side < ln * 0.3 and absf(z2 - zc) < 1.0)
 	# The kerb: slabs on edge along both sides.
 	for q in 40:

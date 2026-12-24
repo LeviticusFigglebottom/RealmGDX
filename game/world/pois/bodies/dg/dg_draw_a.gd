@@ -260,6 +260,7 @@ static func land(c: PoiCanvas, r: Rect2, rule: Callable, top := "ground", under 
 				if e < 0.9:
 					t = maxi(g, int(roundf(lerpf(float(pad_y[n]), float(t), clampf(e / 0.9, 0.0, 1.0)))))
 			hs[p + q * w] = mini(t, cap)
+	var pt := 56 if lift > 2 else 16      # how broad a patch of one shade is: the great banks can not afford small ones
 	var tid := c.ids(top)
 	var uid := c.ids(under)
 	var sid := c.ids(side if side != "" else under)
@@ -282,7 +283,7 @@ static func land(c: PoiCanvas, r: Rect2, rule: Callable, top := "ground", under 
 							t3 = maxi(g3, int(roundf(lerpf(float(pad_y[n3]), float(t3), clampf(e3 / 0.9, 0.0, 1.0)))))
 					if t3 <= g3:
 						continue
-					c.vol.fill_box(Vector3i(i3, maxi(g3 - 2, 1), k3), Vector3i(i3 + 1, t3 - 1, k3 + 1), tid[int(VoxelVolume.hash3(i3 / 56, k3 / 56, c.seed_v + 5) * tid.size()) % tid.size()])
+					c.vol.fill_box(Vector3i(i3, maxi(g3 - 2, 1), k3), Vector3i(i3 + 1, t3 - 1, k3 + 1), tid[int(VoxelVolume.hash3(i3 / pt, k3 / pt, c.seed_v + 5) * tid.size()) % tid.size()])
 					for v3 in 4:
 						c.stand[i3 + (v3 & 1) + (k3 + (v3 >> 1)) * c.sx] = t3
 				continue
@@ -297,8 +298,8 @@ static func land(c: PoiCanvas, r: Rect2, rule: Callable, top := "ground", under 
 			var kk := k0 + q2 * G
 			var steep := t2 - lo > maxi(lift, 4)
 			var bot := clampi(g2 - 2, 1, t2 - 1)
-			var idt := tid[int(VoxelVolume.hash3(ii / 56, kk / 56, c.seed_v + 5) * tid.size()) % tid.size()]
-			var idu := uid[int(VoxelVolume.hash3(ii / 56, kk / 56, c.seed_v + 6) * uid.size()) % uid.size()]
+			var idt := tid[int(VoxelVolume.hash3(ii / pt, kk / pt, c.seed_v + 5) * tid.size()) % tid.size()]
+			var idu := uid[int(VoxelVolume.hash3(ii / pt, kk / pt, c.seed_v + 6) * uid.size()) % uid.size()]
 			c.vol.fill_box(Vector3i(ii, bot, kk), Vector3i(ii + G - 1, t2 - 1, kk + G - 1), idu)
 			if steep:
 				# Laid stones or logs: by course and by place along the face, in lengths that the half-metre body far off can join too.
@@ -306,7 +307,7 @@ static func land(c: PoiCanvas, r: Rect2, rule: Callable, top := "ground", under 
 					c.vol.fill_box(Vector3i(ii, maxi(row * 4, bot), kk), Vector3i(ii + G - 1, mini(row * 4 + 3, t2 - 1), kk + G - 1),
 						sid[int(VoxelVolume.hash3((ii + kk + (row & 1) * 8) / 24, row, (ii - kk) / 40 + c.seed_v) * sid.size()) % sid.size()])
 			else:
-				c.vol.fill_box(Vector3i(ii, maxi(t2 - lift, bot), kk), Vector3i(ii + G - 1, t2 - 1, kk + G - 1), idt)
+				c.vol.fill_box(Vector3i(ii, maxi(mini(t2 - lift, lo), bot), kk), Vector3i(ii + G - 1, t2 - 1, kk + G - 1), idt)
 			for dk2 in G:
 				for di2 in G:
 					c.stand[ii + di2 + (kk + dk2) * c.sx] = t2

@@ -38,8 +38,9 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			_lamp(c, s2 * (LANE + 0.35), z2, tended)
 	# The plot of those who had no house: small stones, and one place left bare between them.
 	var pz := 15.4
-	for q2 in 4:
-		D.grave(c, side * (5.6 + float(q2) * 1.5), pz + 0.6, false, 1)
+	var kept := c.rint(0, 2)
+	for q2 in kept * 2:
+		D.grave(c, side * (5.6 + float(q2 % 4) * 1.5), pz + 0.6 + float(kept - 1) * 0.5, false, 1)
 	var oz := OPEN_Z
 	D.crows(c, 0.0, -15.5, 2, 1.8)
 	D.weather(c, spec, 0.5)

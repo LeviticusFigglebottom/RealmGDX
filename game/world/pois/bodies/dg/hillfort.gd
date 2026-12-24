@@ -80,8 +80,13 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		var a2 := a0 + (float(q2) - float(n2 - 1) * 0.5) * (1.05 if n2 == 4 else 1.25)
 		var r := c.rrange(2.1, 2.5) if q2 != 1 else 2.8
 		var p: Vector2 = ring_at.call(-3.0 - r, a2)
+		# None where the way up to the crest runs.
+		if q2 != 1 and Geometry2D.get_closest_point_to_segment(p, way_a, way_b).distance_to(p) < r + 2.4:
+			r = 0.0
 		homes.append(p)
 		radii.append(r)
+		if r == 0.0:
+			continue
 		pads.append(Vector4(p.x, p.y, r + 0.7, FLOOR))
 	# Banks in half-metre steps, too high to run up; the gate and the way up to the crest inside in single voxels.
 	D.land(c, Rect2(-c.half.x, -c.half.y, c.half.x * 2.0, c.half.y * 2.0), rule, "ground", "soil", ["ground", "deadwood" if not live else "timber", "stone"][plan], pads, 4, 4, func(x: float, z: float) -> bool:
@@ -107,6 +112,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	D.trail(c, PackedVector2Array([Vector2(g2, gz + 1.4), post]), 1.4)
 	if OS.get_environment("X") == "3gate": return
 	for q3 in n2:
+		if radii[q3] == 0.0:
+			continue
 		var keep := (2 if q3 < 2 else 0) if live else (1 if q3 == 1 else 0)
 		D.roundhouse(c, homes[q3].x, homes[q3].y, radii[q3], (post - homes[q3]).angle(), keep)
 		if burnt:
