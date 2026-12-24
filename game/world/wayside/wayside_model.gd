@@ -86,16 +86,20 @@ static func sites_for(d: Dictionary, roads: Dictionary, anchors: Array, water_fn
 	var out: Array = []
 	var ids: Array = roads.keys()
 	ids.sort()
+	var first_at: Array[Vector2] = []          # where each would stand if no place were there
 	# The vignettes first (on the road nearest them).
 	for a_v: Variant in anchors:
 		var a: Dictionary = a_v
 		var ap: Vector3 = a.get("pos", Vector3.ZERO)
 		var p := Vector2(ap.x, ap.z)
-		if p.distance_to(town) < town_clear or in_other_town(p, others) or in_other_town(p, grounds):
+		if p.distance_to(town) < town_clear or in_other_town(p, others):
 			continue
 		var vt := String(a.get("catalogue_type", a.get("type", "")))
 		var near := nearest_road(roads, p)
 		if String(near["road"]) == "" or float(near["dist"]) > 20.0:
+			continue
+		first_at.append(p)
+		if in_other_town(p, grounds):
 			continue
 		var kinds: Array = (vg.get(vt, []) as Array).duplicate()
 		out.append(_site("v:" + String(a.get("id", vt)), String(near["road"]), float(near["s"]), p, vt, kinds, water_fn, junctions, town, ford, jm, near_town))
@@ -126,14 +130,15 @@ static func sites_for(d: Dictionary, roads: Dictionary, anchors: Array, water_fn
 			var p := road_xz(r, s)
 			if p.distance_to(town) >= town_clear and not in_other_town(p, others):
 				var taken := false
-				for st: Dictionary in out:
-					if (st["pos"] as Vector2).distance_to(p) < clear:
+				for sq: Vector2 in first_at:
+					if sq.distance_to(p) < clear:
 						taken = true
 						break
 				if not taken:
 					var dir := road_dir(r, s)
 					var side := 1.0 if (k % 2) == 0 else -1.0
 					var sp := p + Vector2(-dir.y, dir.x) * side * side_m
+					first_at.append(sp)
 					if in_other_town(sp, grounds):       # the road's other side, where that is clear of the place's ground; else nothing here
 						sp = p - Vector2(-dir.y, dir.x) * side * side_m
 					if not in_other_town(sp, grounds):

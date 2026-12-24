@@ -3,16 +3,17 @@ extends SceneTree
 ## roads have places along them. On the real designs of many seeds (RegionDesign, no world), headless.
 ##   RC1  every kind of place there is (wild_places.json `places`), set by a road where a scene would stand: no scene is offered
 ##        within its reach (planted fault: the sites asked without the grounds stand on it)
-##   RC2  the countries of U_ROAD_SEEDS (default 3,5,11; "1-40" for all forty): no scene's reach meets a place's
+##   RC2  the countries of U_ROAD_SEEDS (default 5,12,40; "1-40" for all forty): no scene's reach meets a place's
 ##        (planted fault: the same without the grounds: some do)
 ##   RC3  the same countries: at least 3 places along the roads of each, and no stretch longer than ROAD_EMPTY_M without one of any sort
-##        near the road (planted fault, seed 5: a spot without room costs a whole gap, as it did)
+##        near the road (planted fault, seed 12: its short roads are not gone along once more)
 ##   RC4  a scene that gives way takes nothing from the others: all sites clear of the grounds are the same with them and without
 ##
 ## Run: U_ROAD_SEEDS=1-40 godot --headless --path game --script res://tests/wayside/test_roadside_clear.gd
 
 const M := preload("res://world/wayside/wayside_model.gd")
 const MIN_ROAD_PLACES := 3
+const FAULT_SEED := 12
 const ROAD_EMPTY_M := 1900.0
 const NEAR_ROAD_M := 90.0
 
@@ -78,7 +79,7 @@ static func _seeds() -> Array:
 	var s := OS.get_environment("U_ROAD_SEEDS")
 	if s.contains("-"):
 		return range(int(s.get_slice("-", 0)), int(s.get_slice("-", 1)) + 1)
-	return Array((s if s != "" else "3,5,11").split(",")).map(func(x: String) -> int: return int(x))
+	return Array((s if s != "" else "5,12,40").split(",")).map(func(x: String) -> int: return int(x))
 
 
 ## The longest way along any one road with no place near it, and which road.
@@ -103,7 +104,7 @@ func _countries(pl: ValleyPlaces) -> void:
 	var few: Array = []
 	var changed: Array = []
 	var fault_on := 0
-	var fault_few := true
+	var fault_few := not FAULT_SEED in _seeds()
 	var seeds := _seeds()
 	for sd: int in seeds:
 		var bel := ValleyLandscapeBuilder.new()
@@ -140,13 +141,12 @@ func _countries(pl: ValleyPlaces) -> void:
 			float(pl.wc.stats["roads_m"]), by_road.size(), rows.size(), float(empty[0]), str(empty[1]), with.size(), _on(without, g).size()])
 		if thin:
 			few.append("seed %d: %d, %.0f m" % [sd, by_road.size(), float(empty[0])])
-		if sd == 5:                                  # as before: a spot without room cost the whole gap
+		if sd == FAULT_SEED:                         # its short roads end before their first gap does
 			pl.wc.rules = pl.wc.rules.duplicate()
-			var retry: Variant = pl.wc.rules["road_retry_m"]
-			pl.wc.rules["road_retry_m"] = pl.wc.mean_gap_m()
+			pl.wc.rules["road_least"] = 0
 			fault_few = pl.wc.plan(sd, t).filter(func(r: Dictionary) -> bool: return String(r["how"]) == "road").size() < MIN_ROAD_PLACES
-			pl.wc.rules["road_retry_m"] = retry
+			pl.wc.rules["road_least"] = MIN_ROAD_PLACES
 	_gate("RC2", bad.is_empty() and fault_on > 0, "in %d countries no scene by the road takes a place's key (planted fault: without the grounds some do)" % seeds.size(),
 		"%s; without: %d" % [str(bad.slice(0, 6)), fault_on])
-	_gate("RC3", few.is_empty() and fault_few, "every country has places along its roads (planted fault: a whole gap lost for each spot without room leaves seed 5 too few)", str(few))
+	_gate("RC3", few.is_empty() and fault_few, "every country has places along its roads (planted fault: seed 12, whose short roads are not gone along once more, has too few)", str(few))
 	_gate("RC4", changed.is_empty(), "a scene that gives way changes no other", str(changed.slice(0, 6)))

@@ -218,6 +218,35 @@ func _spaced(p: Vector2, poi: String, out: Array) -> bool:
 	return true
 
 
+## A country of many short roads can end each of them before its first gap does (seeds 12, 15, 27 of forty had two places by the road):
+## then its roads are gone along once more, step by step, until road_least places stand by them.
+func _least_by_road(world_seed: int, t: CountryTerrain, out: Array, key0: int) -> void:
+	var n := out.filter(func(o: Dictionary) -> bool: return String(o["how"]) == "road").size()
+	var step := float(_r("road_retry_m", 60.0))
+	var key := key0 + 0x10000                       # draws of its own: the hamlets' and pages' stay as they are
+	for rd: Dictionary in t.roads():
+		var pts: PackedVector2Array = rd["points"]
+		var along := 0.0
+		var next := step
+		for i in range(1, pts.size()):
+			var a := pts[i - 1]
+			var seg := a.distance_to(pts[i])
+			while seg > 0.01 and along + seg >= next:
+				if n >= int(_r("road_least", 3)) or out.size() >= int(_r("max_places", 40)):
+					return
+				var at := a.lerp(pts[i], (next - along) / seg)
+				next += step
+				key += 1
+				if ground_ok(t, at.x, at.y) in ["edge", "basin", "town", "keep_out"]:
+					continue
+				var poi := _pick(world_seed, t, at, out, key)
+				var q := _beside(t, poi, at, (pts[i] - a).normalized(), key, world_seed) if poi != "" else Vector3.INF
+				if q.is_finite() and _spaced(Vector2(q.x, q.z), poi, out):
+					out.append(_row(poi, q, "road", {"road": String(rd["id"])}))
+					n += 1
+			along += seg
+
+
 ## No place of any kind within `m` metres of `p`?
 static func _apart(p: Vector2, m: float, out: Array) -> bool:
 	return not out.any(func(o: Dictionary) -> bool: return Vector2((o["pos"] as Vector3).x - p.x, (o["pos"] as Vector3).z - p.y).length() < m)
@@ -396,6 +425,7 @@ func plan(world_seed: int, t: CountryTerrain, known: Array = []) -> Array:
 				else:                                # no room here (a town, a mouth, a slope, water): a little further on, not a whole gap lost
 					next += float(_r("road_retry_m", 60.0))
 			along += seg
+	_least_by_road(world_seed, t, out, key)
 	# round the outlying hamlets
 	var ring: Array = _r("hamlet_ring_m", [70.0, 120.0])
 	for tw: Dictionary in t.towns():
