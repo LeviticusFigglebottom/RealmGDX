@@ -4,10 +4,11 @@ Linux headless only; any render is `llvmpipe / NOT GPU-verified`. How the parts 
 
 **2026-12-24 17:15 UTC: new session started** (fifth, after the usage limit). Found on origin after the last line: `claude/cloud-dg-join6` 4a3b065f9 = `cloud-dg-next6` + centuries + `cloud-z-next6` 0515da930. I go on from that: toolchain, keep and perils proved and joined, then one sha.
 
-## Now, 24 December 18:00 UTC (fifth session)
+## Now, 24 December 18:58 UTC (fifth session)
 | Branch | State |
 |---|---|
-| `claude/cloud-dg-join7` | **the next READY, not yet**: the whole joined tree on `cloud-z-next6` 0515da930 with centuries, keep (country, second player, fire over a save, carts) and perils (fire, beasts, the dead, settlers who stand) in it. The new suites have run for the first time; most rows green, the reds so far were faults of the suites themselves, mended and running again |
+| `claude/cloud-dg-ready` a4afae7a3 | **the next READY, not yet**: join7 with `cloud-z-next6` ef1aaf9ca. Chronicle: lint, `places.sh` with every planted fault, goldens 6/6 green. Data gates: none red so far. New suites green (on join7, the same game code): two_slots 23/23, road_breaks, hamlet_unit; perils_dead 14 of 15 and perils_fire 13 of 14, the one red of each a time measured on a crowded box, to be run alone. Open: beasts (needed a world whose den raids; found, seed 41), country_build (looks for ground on natural slopes), alive_fire (killed for memory). GT7 has the lane's older suites and the neighbours (`1224_181222`) |
+| `claude/cloud-dg-join7` | where the suites are mended; joined into `cloud-dg-ready` when they are green |
 | `claude/cloud-dg-bodies-a` | the owner's order: kurgan, hillfort, ruined_tower, then battlefield, plague_pit, mausoleum_row, giant_grave, bog_body_site, cliff_dwellings (one worker) |
 | `claude/cloud-dg-bodies-b` | shipwreck, drowned_village, bandit_camp, then frozen_ship, stilt_village_ruin, sand_swallowed_caravan, smugglers_cove, wreckers_light (one worker) |
 
