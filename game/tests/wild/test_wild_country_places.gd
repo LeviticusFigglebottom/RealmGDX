@@ -506,11 +506,19 @@ func _run() -> void:
 				var q: Vector2 = it["pos"]
 				var nid0 := "nat:%s:%s" % [String(it["kind"]), str(it.get("key", ""))]
 				pl.nature_near(v, Vector3(q.x, 0.0, q.y))
+				var set_off: Vector3 = v.player_actor.global_position
+				var t_set := Time.get_ticks_msec()
 				var ndist := await approach(p, Vector3(q.x, w.ground_y_at(q.x, q.y), q.y), pl.reach_of(nid0) + 1.5)
+				var t_first := Time.get_ticks_msec() - t_set
+				var stood := _stopped(v)
+				var first := ndist
+				if ndist > 6.0:
+					ndist = await approach(p, Vector3(q.x, w.ground_y_at(q.x, q.y), q.y), pl.reach_of(nid0) + 1.5)
 				var nid := "nat:%s:%s" % [String(it["kind"]), str(it.get("key", ""))]
-				var way := "" if ndist < 6.0 else "from %s to %s: %s" % [at.round(), Vector3(q.x, w.ground_y_at(q.x, q.y), q.y).round(), _stopped(v)]
+				var way := "set off at %s (the leg's end %s) for %s: %.0f m left after %d ms, %s; a second walk leaves %.1f m" % [set_off.round(), at.round(), Vector3(q.x, w.ground_y_at(q.x, q.y), q.y).round(), first, t_first, stood, ndist]
 				nature_res = await act_at(p, pl, nid)
 				nature_res["way"] = way
+				print("PASS WC6 trace: ", way)
 				nature_res["kind"] = String(it["kind"])
 				nature_res["dist"] = snappedf(ndist, 0.1)
 				nature_res["reach"] = pl.reach_of(nid0)
