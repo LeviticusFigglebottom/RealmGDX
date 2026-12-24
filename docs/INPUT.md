@@ -128,9 +128,9 @@ Every action entry in `actions[]` declares:
 | Action ID | Label | Default keys | Gamepad | Mode | Hold-toggle | Remap | Notes |
 |---|---|---|---|---|---|---|---|
 | `cast_bolt` | Cast Spell | `KEY_G` | `JOY_BUTTON_LEFT_SHOULDER` | `press` | no | yes | The one cast (Stage 3): the readied spell's touch form at what is within reach under the crosshair, else its bolt; the staff's attack casts the same way. Replaced the separate `cast_touch` (removed) |
-| `spell_slot_1` | Quick Slot 5 | `KEY_5` | — | `press` | no | yes | Replaces raw `KEY_4` in `inn_evening.gd` |
-| `spell_slot_2` | Quick Slot 6 | `KEY_6` | — | `press` | no | yes | Replaces raw `KEY_5` in `inn_evening.gd` |
-| `spell_slot_3` | Quick Slot 7 | `KEY_7` | — | `press` | no | yes | Replaces raw `KEY_6` in `inn_evening.gd` |
+| `spell_slot_1` | Quick Bar 5 | `KEY_5` | — | `press` | no | yes | Replaces raw `KEY_4` in `inn_evening.gd` |
+| `spell_slot_2` | Quick Bar 6 | `KEY_6` | — | `press` | no | yes | Replaces raw `KEY_5` in `inn_evening.gd` |
+| `spell_slot_3` | Quick Bar 7 | `KEY_7` | — | `press` | no | yes | Replaces raw `KEY_6` in `inn_evening.gd` |
 | `spell_radial` | Spell & Belt Radial / Cycle | `KEY_TAB` | `JOY_BUTTON_DPAD_RIGHT` | `hold` | **yes** | yes | Tap cycles spell; hold opens radial wheel (G-34) |
 
 #### World interaction (`group: world`)
@@ -392,10 +392,10 @@ read only when the game runs with `--dev-shortcuts`.
 | `lock_on_switch_left` | Lock On: Target to the Left | `KEY_COMMA` | — | `world` | `press` | yes |
 | `lock_on_switch_right` | Lock On: Target to the Right | `KEY_PERIOD` | — | `world` | `press` | yes |
 | `use_quick_item` | Use Quick Item | `KEY_EQUAL` | `JOY_BUTTON_DPAD_UP` | `world` | `press` | yes |
-| `weapon_slot_1` | Quick Slot 1 | `KEY_1` | — | `world` | `press` | yes |
-| `weapon_slot_2` | Quick Slot 2 | `KEY_2` | — | `world` | `press` | yes |
-| `weapon_slot_3` | Quick Slot 3 | `KEY_3` | — | `world` | `press` | yes |
-| `weapon_slot_4` | Quick Slot 4 | `KEY_4` | — | `world` | `press` | yes |
+| `weapon_slot_1` | Quick Bar 1 | `KEY_1` | — | `world` | `press` | yes |
+| `weapon_slot_2` | Quick Bar 2 | `KEY_2` | — | `world` | `press` | yes |
+| `weapon_slot_3` | Quick Bar 3 | `KEY_3` | — | `world` | `press` | yes |
+| `weapon_slot_4` | Quick Bar 4 | `KEY_4` | — | `world` | `press` | yes |
 | `open_companions` | Open Companions | `KEY_P` | — | `world` | `toggle` | yes |
 | `open_council` | Open Council | `KEY_O` | — | `world` | `toggle` | yes |
 | `open_crime` | Open Standing | `KEY_U` | — | `world` | `toggle` | yes |
