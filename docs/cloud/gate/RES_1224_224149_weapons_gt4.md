@@ -1,6 +1,6 @@
-# Result 1224_224149_weapons_gt4 (part, 23:00 UTC, 1 to come)
-- branch: claude/prod-weapons-throw; run on ae00c249; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 4 pass, 2 not green; SCRIPT ERROR 1
+# Result 1224_224149_weapons_gt4 (final)
+- branch: claude/prod-weapons-throw; run on ae00c249, da4f449c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
+- 4 pass, 3 not green; SCRIPT ERROR 1
 
 **test_throwing on ae00c249: 26 of 29, and one SCRIPT ERROR. New on this branch (bed54f79):**
 1. **`valley_wind_aim.gd` line 84 calls `UiStrings.new().t(...)`; UiStrings has no `t`, its function is `tr_key`.** In play too: the first throw at something too far ends the frame's fight tick with an error, and "notice.throw_too_far" is never shown.
@@ -16,6 +16,7 @@
 | test_yard_lessons_near | --fixed-fps 60 | RED (exit 1) | 378 | 3.9 | 0 | 371 | ae00c249 |
 | test_every_script_loads | - | PASS | 130 | 2.4 | 0 | - | ae00c249 |
 | test_overhaul_p6b_live_combat | --fixed-fps 60 | PASS | 148 | 5.6 | 0 | 371 | ae00c249 |
+| yard_lessons_near_on_pc-country-ground | --fixed-fps 60 | RED (exit 1) | 343 | 3.8 | 0 | 371 | da4f449c |
 
 test_throwing, the failing lines:
 ```
@@ -38,4 +39,15 @@ test_yard_lessons_near, the failing lines:
 SUMMARY: 28/36 PASS, 8 FAIL
 ```
 
-To come: yard_lessons_near_on_pc-country-ground
+yard_lessons_near_on_pc-country-ground, the failing lines:
+```
+  [FAIL] YN1 tp planted: the touch, which 4 of them were by reach alone, strikes nobody
+  [FAIL] YN6 tp planted: measured to where the lens has slid by the release, the same bolt is 0.00 m off
+  [FAIL] YN8 tp: no scorch hangs on the straw man (0), one lies on the ground when that is struck (2)
+  [FAIL] YN8 tp: the cast is drawn from the staff's head, (0.0, 0.0, 0.0) m from where the shot starts
+  [FAIL] YN1 fp planted: the touch, which 3 of them were by reach alone, strikes nobody
+  [FAIL] YN5 fp: pressed looking past him and turned onto him, it strikes at { 1.0: false, 2.0: false, 4.0: false } m
+  [FAIL] YN8 fp: no scorch hangs on the straw man (0), one lies on the ground when that is struck (2)
+  [FAIL] YN8 fp: the cast is drawn from the staff's head, (0.0, 0.0, 0.0) m from where the shot starts
+SUMMARY: 28/36 PASS, 8 FAIL
+```
