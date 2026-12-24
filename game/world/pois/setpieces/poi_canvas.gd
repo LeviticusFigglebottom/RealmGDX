@@ -9,6 +9,8 @@ extends RefCounted
 
 const S := 0.125                       # metres per voxel
 const INV := 8.0
+const METAL := "iron"                   # theme-lint: ok (PoiStyle roles by a neutral name, for the bodies)
+const BRIGHT := "gold"                  # theme-lint: ok (the same)
 const BORDER := 2                       # empty voxels kept round the canvas (the floater sweep needs no bounds checks)
 
 var vol: VoxelVolume
@@ -422,9 +424,9 @@ func snow_pass(amount: float) -> void:
 				continue
 			if hot.has(vol.get_voxel(i, t, k)):
 				continue
-			if h(i, k, 19) > amount:
-				continue
-			vol.set_voxel(i, t + 1, k, sid[int(h(i, t, k) * sid.size()) % sid.size()])
+			if h(i / 3, k / 3, 19) > amount:                  # it lies and melts by the clod, not by the grain: a mesh of
+				continue                                       # single voxels cost a wide roof fifty thousand triangles
+			vol.set_voxel(i, t + 1, k, sid[int(h(i / 7, 3, k / 7) * sid.size()) % sid.size()])
 
 
 ## Sand (or ash) drifted against every structure: the dry lands half bury their ruins.

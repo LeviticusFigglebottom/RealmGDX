@@ -117,9 +117,9 @@ static func line_now(lv: Node) -> String:
 static func stamina_mult(lv: Node, slot: int) -> float:
 	if lv == null or lv.get(&"session") == null:
 		return 1.0
-	return 1.0 + float(bp(TownLifeLog.of(lv.get(&"session")), slot, TownLife.now_min(lv), "stamina_bp")) / BP
+	return maxf(1.0 + float(bp(TownLifeLog.of(lv.get(&"session")), slot, TownLife.now_min(lv), "stamina_bp")) / BP, ValleyPlaces.felt(lv, slot, "wind"))      # a stone of the wild gives wind too: the larger holds
 
 
 ## TownLife's part hook: what every keeper adds to or takes off his prices for this player now.
 func price_bp(_tl: Object, lv: Node, _biz: Dictionary) -> int:
-	return bp(TownLifeLog.of(lv.get(&"session")), TownLife._slot(lv), TownLife.now_min(lv), "price_bp")
+	return mini(bp(TownLifeLog.of(lv.get(&"session")), TownLife._slot(lv), TownLife.now_min(lv), "price_bp"), roundi(ValleyPlaces.felt(lv, TownLife._slot(lv), "price")))
