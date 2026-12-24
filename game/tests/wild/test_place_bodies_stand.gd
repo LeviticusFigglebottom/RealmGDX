@@ -163,8 +163,15 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 		var was := String(pl.bodies.made_of(id)["vdigest"])
 		var gone := await _beside(p, h["pos"], 0.7)
 		if gone > 1.2:                                    # somebody or something in his way: round it, from the front
-			await p.walk_keys(at, 1.0, 15.0, true)
+			await p.walk_keys(at, 0.6, 15.0, true)
 			gone = await _beside(p, h["pos"], 0.7)
+			if gone > 1.2:                                # it lies within: by the body's own way in, a stair, a bend
+				await p.walk_keys(at, 0.6, 15.0, true)
+				for w: Dictionary in pl.bodies.hooks_of(id, "way"):
+					await p.walk_keys(w["pos"], 0.5, 12.0, true)
+					if Vector2(w["pos"].x - h["pos"].x, w["pos"].z - h["pos"].z).length() < 2.5 and absf(w["pos"].y - h["pos"].y) < 0.8:
+						break
+				gone = await _beside(p, h["pos"], 0.7)
 		var pr: String = p.hud_prompt()
 		await p.key("E")
 		await p.frames(6)
@@ -195,6 +202,7 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 		var q := v.player_actor.global_position
 		while tries < 4 and (Vector2(q.x - to.x, q.z - to.z).length() > 1.2 or absf(q.y - to.y) > 0.6):
 			tries += 1
+			await p.walk_keys(at, 0.6, 15.0, true)                    # from the front, as one comes to it: not over the log he sat on
 			for w: Dictionary in pl.bodies.hooks_of(id, "way"):       # its own way in: the foot of a stair, a door
 				await p.walk_keys(w["pos"], 0.5, 12.0, true)
 			await p.walk_keys(to, 0.8, 12.0, true)
